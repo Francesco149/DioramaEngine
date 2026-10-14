@@ -605,6 +605,7 @@ static void finish(const char *why)
     rh_dinput_report();
     rh_sound_report();
     rh_thread_report();
+    rh_d3dpx_report();
     rh_log("scrub: %ld thunks, %llu dirty pages zeroed; d3d create flags %08x\n", rh_scrub_thunks(), (unsigned long long)rh_scrub_pages(), rh_d3d_create_flags());
     if (is_dump_frame(0xffffffffu)) dump_now("end");
     for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == 0xffffffffu) rh_shot("end");
@@ -631,7 +632,7 @@ static void usage(void)
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
                     "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
-                    "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber]\n"
+                    "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx]\n"
                     "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
     ExitProcess(2);
 }
@@ -675,6 +676,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--no-arena")) O.no_arena = 1;
         else if (!strcmp(a, "--no-overlay")) O.no_overlay = 1;
         else if (!strcmp(a, "--no-fiber")) O.no_fiber = 1;
+        else if (!strcmp(a, "--no-d3dpx")) O.no_d3dpx = 1;
         else if (!strcmp(a, "--log-files")) O.log_files = 1;
         else if (!strcmp(a, "--log-heap")) O.log_heap = 1;
         else if (!strcmp(a, "--log-ext")) O.log_ext = 1;
@@ -772,6 +774,7 @@ int main(int argc, char **argv)
     g_log = stdout;
     if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
     if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
+    if (rh_d3dpx_reserve()) rh_fatal("d3d proxy region reservation failed");
     stacks_init();
     GetFullPathNameA(O.gamedir, sizeof g_gamedir_abs, g_gamedir_abs, NULL);
     for (size_t l = strlen(g_gamedir_abs); l && g_gamedir_abs[l - 1] == '\\'; ) g_gamedir_abs[--l] = 0;
@@ -845,6 +848,7 @@ int main(int argc, char **argv)
     rh_dinput_install();
     rh_sound_install();
     rh_d3d_install(on_present);
+    rh_d3dpx_install();
     int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
     rh_log("hooks: security cookie init %d site(s)\n", nc);
     load_volatile();
@@ -867,8 +871,8 @@ int main(int argc, char **argv)
     }
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
-    rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d\n",
-           O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber);
+    rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d\n",
+           O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx);
     rh_dinput_frame(0);
     if (!O.record && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
     call_on_stack((void *)(uintptr_t)img.entry, NULL, MAIN_STACK_LO, MAIN_STACK_HI - 192);   /* CRT entry: never returns */

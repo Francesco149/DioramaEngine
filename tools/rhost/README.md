@@ -19,6 +19,7 @@ python3 tools/rhost/rhost.py record NAME                 # HUMAN PLAY on the Win
 python3 tools/rhost/rhost.py coverage                    # first-hit coverage of every IDA function
 python3 tools/rhost/rhost.py boot --extra "--watch-write 5da35c@0"   # who writes this address? (@0 = from entry)
 python3 tools/rhost/rhost.py boot --extra "--trap 4d8710"            # registers at an instruction
+                                     # (both perturb retail: never compare state from these runs)
 python3 tools/rhost/rhost.py port --frames 300           # the PORT on the desktop (own dir, UserProfileHere=1)
 ```
 Results land in `$DIORAMA_EPHE/rhost-runs/<batch>/<run>/` (`rhost.log`, last line
@@ -56,6 +57,7 @@ count — the siblings' schema. `rhost.py record` writes the same format.
 | sound | DirectSound8 + 3D listener; streams refilled from `GetCurrentPosition` | silent fake DirectSound8, cursors on the virtual clock, fixed-address buffer pool (`rh_sound.c`); EAX reported absent |
 | registry / system info | D3D `LoadDebugRuntime` probe; memory / disk-space queries | registry keys absent; fixed `GlobalMemoryStatus` / `GetDiskFreeSpaceA` |
 | D3D device | `CreateDevice` without `FPU_PRESERVE` (x87 → 24-bit, as on a real launch) | wrapped: retail's params kept, the real call gets `PresentationInterval = IMMEDIATE`; Present/Reset patched |
+| COM pointer values | the draw-list sort keys on `IDirect3DTexture9*` (engine quirk #9) | every D3D9 object retail sees is a **proxy at a fixed address** (`rh_d3dpx.c`, 0x5f100000.., slots in creation order): counting forwarder thunk per (interface, slot), wrappers unwrap/wrap interface arguments; D3DX loaders run on the real device; `--no-d3dpx` = real objects |
 
 Residual run-to-run differences: slots holding system-DLL/COM pointers and copies of the
 window handle, listed in `volatile.dx9.txt` (calibrated by `rhost.py det SCEN --calibrate`,
@@ -70,6 +72,12 @@ shifts every host function by 4 KB — the hash must not move (verified 2026-10-
 **Measured 2026-10-14 (Windows 11, en-US):** boot → Falcom logo movie → title, 600 frames:
 one semantic hash across runs and rebuilds (`5d89abd26e867a7a`; `7640eeab…` before the
 EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer differing dwords.
+
+**Observer effects (measured 2026-10-14):** `--watch-write` / `--trap` raise exceptions inside
+retail code; the dispatch and the handler run on retail's stack, and the replay drifts:
+`newgame-intro` to f26754 ends at `mt=91` with four hot watchpoints, `mt=330` without them (with or
+without the D3D proxies). Retail evidently reads uninitialized stack somewhere (unlocated). Use
+these flags to find writers, never to compare state.
 
 ## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
 
@@ -113,5 +121,6 @@ virtual clock.
 - DirectShow movies run on the real graph (the logo movie is deterministic in measurements so far
   — the player pulls frames — but boot runs at ~40 fps while it plays); virtualize its clock.
 - `--audible` (real DirectSound output) for human recording sessions.
-- D3D9 COM vtable scrub (if a stack-garbage diff ever shows up), D3D call-stream capture.
+- D3D9 COM calls on the system stack (if a stack-garbage diff ever shows up) and D3D call-stream
+  capture — both belong in the proxy layer (`rh_d3dpx.c`: every call already passes through it).
 - the port-side runner (port vs rhost by frame number), wine target.

@@ -9,8 +9,9 @@
  * touches the retail stack. Callbacks into retail during an external call (WndProc from
  * DispatchMessage) run on the system stack; their nested external calls go direct.
  * Calls made while ESP is below RETAIL_LO (the sound fiber's own stack, already the system
- * stack) go direct. COM vtables (Direct3D 9) are not wrapped yet — add when the det gate shows
- * stack-garbage diffs. --scrub-kb 0 disables everything. (OpenSummoners origin.)
+ * stack) go direct. Direct3D 9 COM calls (through the rh_d3dpx.c proxies) still run on the
+ * retail stack — move them when the det gate shows stack-garbage diffs. --scrub-kb 0 disables
+ * everything. (OpenSummoners origin.)
  *
  *   thunk:  if (tid != main || esp < RETAIL_LO) jmp target
  *           save ret/esp; copy [esp+4..+68) → SYS_TOP-64; push post; esp = sys; jmp target

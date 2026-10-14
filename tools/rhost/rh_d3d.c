@@ -81,6 +81,7 @@ static HRESULT WINAPI my_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEVTYPE type,
         g_dev = *out;
         rh_patch_vtbl(g_dev, 17, (void *)my_Present, (void **)&r_Present);
         rh_patch_vtbl(g_dev, 16, (void *)my_Reset, (void **)&r_Reset);
+        *out = rh_d3dpx_device(*out);   /* retail gets the fixed-address proxy (rh_d3dpx.c) */
     }
     return r;
 }

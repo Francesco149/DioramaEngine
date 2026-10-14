@@ -65,9 +65,9 @@ def classify(da, db, va, a, b):
 
 def is_det(v):
     # host image (incl. the retail image inside its hole), heap arena + fixed stack, call stubs,
-    # fixed objects, the fixed sound pool (rh_sound.c) — addresses that are a pure function of the run
+    # fixed objects + D3D proxies (rh_d3dpx.c), the fixed sound pool (rh_sound.c) — addresses that are a pure function of the run
     return (0x200000 <= v < 0x1000000) or (0x20000000 <= v < 0x59000000) or \
-        (0x5f000000 <= v < 0x5f090000) or (0x60000000 <= v < 0x68000000)
+        (0x5f000000 <= v < 0x5f300000) or (0x60000000 <= v < 0x68000000)
 
 
 def diff(pa, pb, show=40, out=sys.stdout):

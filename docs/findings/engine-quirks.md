@@ -83,3 +83,20 @@ Evidence for #6–#8: the port (`src/ini.c`) implements them, its host tests ass
 rhost differential hooks (`ini_int`/`ini_float`/`ini_str`) agree with retail on an ini containing
 each case (2026-10-14).
 
+
+## 9. Draw order depends on Direct3D texture addresses
+
+The per-layer draw lists (14 layers, records from `FUN_004dd6b0`, flushed by `FUN_004dd9b0`) of
+sorted layers go through an unstable quicksort, `FUN_004dd4d0` (insertion sort `FUN_004dd3d0`
+below 9 records): key = `rec[1]` descending, then `rec[0]` descending. For the 36-byte object
+records of `FUN_0042a760` (callback `0x429a00`), `rec[1]` = 10000 × a squared camera distance
+quantized to 3-unit cells, and `rec[0]` = the object's `IDirect3DTexture9*` (texture table
+`0x578620`, or the model's via `0x577d34`) — state batching by texture **address**. Ties on
+distance are therefore ordered by where d3d9.dll happened to allocate the textures: run-to-run
+different on a real machine; and because the partitioning depends on every key, a changed
+pointer order also permutes records that share a texture. The
+dynamic vertex buffer's running offset (`0x569f08`, `FUN_004e0ee0` `this+0x20`) follows the
+order. Measured: the `newgame-intro` replay ended with the same records in a different order and
+`0x569f08` = 0x68 vs 0x70 (2026-10-14). Consequence for the port: within a distance bucket retail
+draw order is implementation-defined; parity of the D3D call stream needs the same pointer
+order, so rhost hands retail fixed-address COM proxies (`tools/rhost/rh_d3dpx.c`, creation order).

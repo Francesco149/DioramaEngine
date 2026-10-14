@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**57 functions / 19,329 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.06% of bytes); 9 with an rhost hook.
+**69 functions / 21,155 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.25% of bytes); 18 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -20,6 +20,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
 | `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
+| `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
+| `0x40cf50` | `CRandom__Next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
+| `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
+| `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
@@ -41,7 +45,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cf8f0` | `sub_4CF8F0` | 40 |  | src/system.c, src/system.h |
 | `0x4cf920` | `sub_4CF920` | 31 |  | src/system.c, src/system.h |
 | `0x4cfa60` | `sub_4CFA60` | 119 |  | src/system.c |
-| `0x4cfcf0` | `sub_4CFCF0` | 516 |  | src/app.c, src/system.c, src/system.h |
+| `0x4cfcf0` | `sub_4CFCF0` | 516 |  | src/app.c, src/crandom.h, src/system.c, src/system.h |
 | `0x4cff00` | `sub_4CFF00` | 946 |  | src/app.c |
 | `0x4d2d30` | `HashString_4D2D30` | 69 | `nnk_hash` | src/nnk.c, src/nnk.h |
 | `0x4d2d80` | `LoadNNKFile_4D2D80` | 433 |  | src/nnk.c, src/nnk.h |
@@ -64,6 +68,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dcfc0` | `sub_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
 | `0x4dd060` | `sub_4DD060` | 561 | `pacer_measure` | src/pacer.c, src/pacer.h |
 | `0x4dd2a0` | `sub_4DD2A0` | 205 | `pacer_init` | src/app.c, src/pacer.c, src/pacer.h |
+| `0x4dd3d0` | `sub_4DD3D0` | 113 |  | src/drawlist.c |
+| `0x4dd450` | `sub_4DD450` | 113 |  | src/drawlist.c |
+| `0x4dd4d0` | `sub_4DD4D0` | 195 | `draw_sort_depth` | src/drawlist.c, src/drawlist.h |
+| `0x4dd5c0` | `sub_4DD5C0` | 195 | `draw_sort_batch` | src/drawlist.c, src/drawlist.h |
+| `0x4dd6b0` | `AllocFromPool_4DD6B0` | 64 | `draw_alloc` | src/drawlist.c, src/drawlist.h |
+| `0x4dd6f0` | `PoolFillFreeList_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
+| `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
+| `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

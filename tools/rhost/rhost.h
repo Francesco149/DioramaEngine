@@ -45,7 +45,7 @@ typedef struct {
     int quiet;                  /* window off-screen, never activated, no taskbar button */
     int audible;                /* real DirectSound output (default: only in --record) */
     int silent;                 /* force audible off (also in --record) */
-    int no_arena, no_overlay, no_fiber;
+    int no_arena, no_overlay, no_fiber, no_d3dpx;
     int log_files, log_heap, log_ext, log_sound, log_input, log_thread;
     const char *coverage;
     uint32_t stall_ms;
@@ -93,6 +93,12 @@ void rh_heap_meta_free(void *m);
 void rh_files_install(void);
 const char *rh_files_resolve(const char *path, int want_write, char *out, size_t n);
 const char *rh_files_appdata(void);   /* the fake roaming AppData dir (inside the game dir) */
+
+/* rh_d3dpx.c — Direct3D 9 COM proxies at fixed addresses */
+int  rh_d3dpx_reserve(void);
+void rh_d3dpx_install(void);
+void *rh_d3dpx_device(void *real);
+void rh_d3dpx_report(void);
 
 /* rh_gdi.c — fake GDI handle numbering */
 void rh_gdi_install(void);
