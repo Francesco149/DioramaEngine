@@ -25,9 +25,9 @@ into it.
 | P0-3 | headless IDA export (dx9 + dx8) | `tools/ida/ida.py export` → 0 decompile failures; RTTI table | ✅ 2026-10-14 |
 | P0-4 | archive format (`.ni`/`.na`) verified against the exe | spec in `docs/formats/` citing VAs; host-tested C decoder; every `data*.ni` entry extracts | ✅ 2026-10-14 |
 | P0-5 | port skeleton | `build/diorama.exe` opens the window + D3D9 device the way retail does (`FUN_` cited); mounts the archives | ☐ |
-| P0-6 | rhost for ys6 | retail boots to the title inside `de-rhost.exe` on `ssh win`; `det` gate: 3 runs, identical state hash apart from calibrated pointer slots | ☐ |
+| P0-6 | rhost for ys6 | retail boots to the title inside `de-rhost.exe` on `ssh win`; `det` gate: 3 runs, identical state hash apart from calibrated pointer slots | ✅ 2026-10-14 |
 | P0-7 | scenario corpus + record | `rhost.py record` by the owner; replays deterministically | ☐ |
-| P0-8 | first hybrid proof | ≥1 port function shadowed over a scenario with 0 divergences; and `replace:` keeps the end state identical | ☐ |
+| P0-8 | first hybrid proof | ≥1 port function shadowed over a scenario with 0 divergences; and `replace:` keeps the end state identical | ✅ 2026-10-14 (boot; archive VFS) |
 | P0-9 | CI | GitHub Actions: build + host suite + asset gate in the `.#ci` shell | ☐ |
 
 ## rhost for ys6 — what differs from the siblings (design notes, R3)
@@ -50,7 +50,8 @@ Measured/expected sources of run-to-run difference and the planned layer:
 | registry | `Software\Microsoft\Direct3D\` probe, others | fake registry view with fixed values |
 | network | WSOCK32 by ordinal | identify; stub |
 
-Each layer gets a row in the rhost README's determinism table once measured.
+Each layer gets a row in the rhost README's determinism table once measured (done 2026-10-14:
+`tools/rhost/README.md`; movies still run on the real DirectShow graph).
 
 ## Order
 

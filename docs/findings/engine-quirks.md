@@ -40,3 +40,23 @@ Every other one of the 13,951 `.Z` entries inflates cleanly.
 `FUN_004d3240` counts bytes read into `DAT_005db110`; past 2 MiB it calls
 `SleepEx(1, TRUE)` and resets the counter — a deliberate yield during big loads. Under a
 virtual clock (rhost) this is a source of `Sleep` calls tied to load volume.
+
+## 4. "Windowed=1" alone does not give a window
+
+`ys6_win.ini` `[renderer] Windowed=1` makes `CreateWindowExA` build a windowed frame, but the D3D
+setup (`FUN_004d8100`) treats an unset `Device` (−1, the default) as "not configured" and resets
+the whole renderer config struct to its defaults (`FUN_004d7df0`) — fullscreen — so the device is
+still created fullscreen in a windowed-style window. Only with `Device`/`Adapter` set (as the
+config tool writes them) does the windowed flag survive. Measured with rhost write watches on
+`0x5da35c` (2026-10-14); `docs/findings/in-process-retail-host.md`.
+
+## 5. The engine's x87 runs at 24-bit precision
+
+The D3D9 device is created without `D3DCREATE_FPU_PRESERVE` (flags 0x50), so the runtime drops
+the main thread's x87 control word from 0x027F to 0x007F (single precision) at `CreateDevice`.
+Observed in rhost: `cw=037f` at the first Present (something in between — the DirectShow/xvid
+initialisation of the logo movie is the suspect — reset it to 64-bit), `cw=007f` at every later
+status line (f300…f3000). Which precision each piece of game logic actually runs under must be
+measured per function (log the CW at hooks) before porting float code; a faithful port has to
+reproduce it.
+

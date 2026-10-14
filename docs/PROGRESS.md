@@ -3,6 +3,19 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-14 — rhost: retail Ys VI deterministic inside our process (P0-6, P0-8)
+- `tools/rhost/` re-targeted from the siblings to ys6 (D3D9 / DInput8 / DSound8 / one sound thread
+  / QPC pacing). New for ys6: the virtual clock steps exactly 1/60 s per Present so the pacer
+  (`FUN_004dd060`) sees 1.0 frame; the sound thread runs as a Win32 fiber once per Present; fixed
+  thread ids + EncodePointer key + /GS cookie (the VC9 CRT mixes per-run values into .data);
+  AppData / Steam / Galaxy whited out; an ini template (`Device`/`Adapter` needed for a real
+  window — quirk #4).
+- Evidence: boot → Falcom logo → title, 600 frames: 7 runs, one semantic hash; `det boot` PASS.
+  First hybrid proof: the port's archive lookup / cipher / hash shadow retail with 0 divergences
+  (4,444 lookups over boot) and `replace:` leaves the end state identical.
+- Findings: `docs/findings/in-process-retail-host.md` (boot path, pacing, threads, config, x87
+  CW); quirks #4 (windowed needs `Device`) and #5 (D3D drops the x87 to 24-bit).
+
 ## 2026-10-14 — archive VFS verified + ported (P0-4)
 - `docs/formats/archive.md` from the exe (`FUN_004cff00` mount order, `FUN_004d2d80` index,
   `FUN_004d3850` overlay merge, `FUN_004d36e0` lookup, `FUN_004d3240` read, `FUN_004c1f00` `.Z`).
