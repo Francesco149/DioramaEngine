@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-14 — first port modules verified in-game; the port boots; CI
+- `src/pacer.c` (the frame pacer, 5 functions) from the asm with the x87 store points kept;
+  retail-layout state behind pointers + `src/sysapi.h` so rhost binds it to retail's globals and
+  virtual clock. Full-state shadow over the boot: 603 / 1,199 / 1 calls, 0 divergences.
+- `src/ini.c` (retail's ini reader): differential hooks agree with retail on 120 queries and on
+  an ini built to hit quirks #6–#8. Found a status-code slip (0x80FF00xx, not 0x8107xxxx).
+- Hybrid: archive lookup/cipher + the pacer substituted for retail → end state identical.
+- `src/app.c`: WinMain → system startup (OS index as retail computes it) → app init → the
+  "Falcom" window → archives + D3D9 (flags 0x50; x87 027f → 007f like retail) → the paced pump;
+  runs on the Windows desktop (`rhost.py port`). The game proper is PORT-DEBT.
+- Derived status pages (`tools/gen_port_ledger.py`), CI (`tools/ci/build_all.sh` in `.#ci`).
+
 ## 2026-10-14 — rhost: retail Ys VI deterministic inside our process (P0-6, P0-8)
 - `tools/rhost/` re-targeted from the siblings to ys6 (D3D9 / DInput8 / DSound8 / one sound thread
   / QPC pacing). New for ys6: the virtual clock steps exactly 1/60 s per Present so the pacer

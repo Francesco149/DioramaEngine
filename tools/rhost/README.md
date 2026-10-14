@@ -19,6 +19,7 @@ python3 tools/rhost/rhost.py record NAME                 # HUMAN PLAY on the Win
 python3 tools/rhost/rhost.py coverage                    # first-hit coverage of every IDA function
 python3 tools/rhost/rhost.py boot --extra "--watch-write 5da35c@0"   # who writes this address? (@0 = from entry)
 python3 tools/rhost/rhost.py boot --extra "--trap 4d8710"            # registers at an instruction
+python3 tools/rhost/rhost.py port --frames 300           # the PORT on the desktop (own dir, UserProfileHere=1)
 ```
 Results land in `$DIORAMA_EPHE/rhost-runs/<batch>/<run>/` (`rhost.log`, last line
 `RESULT key=value…`; shots `shot_fNNNNNN.png`; dumps `state_*.rhs`). The driver rebuilds +

@@ -21,13 +21,18 @@
   semantic hash at f600); `det boot` PASS.
 - ✅ P0-8 first hybrid proof: `nnk_hash`/`nnk_decrypt`/`nnk_find` shadow 0 divergences over boot;
   `replace:` keeps the end state identical.
-- ☐ **★ NEXT: P0-5 port skeleton** — WinMain (`FUN_0040abe0` → `FUN_0040aa50`): system
-  startup `FUN_004cfcf0` (scratch 0xA00000, OS index, time/RNG seeding), app init
-  `FUN_0040a320` (ini, window), subsystem startup `FUN_004cff00` (mount order already
-  ported), D3D9 device (`FUN_004d8800`; the `Device`/windowed quirk #4), the pump
-  `FUN_0040b0a0`/`FUN_0040ae90` + pacer `FUN_004dd060`. Verify each piece against rhost.
+- ✅ P0-5 port skeleton: `src/app.c` boots like retail to a windowed D3D9 device and runs the
+  paced pump (`rhost.py port`); the pacer (`src/pacer.c`) and the ini reader (`src/ini.c`) are
+  verified in-game (0 divergences); the game itself is PORT-DEBT (`docs/port-debt.md`).
+- ☐ **★ NEXT: Phase 1 — the title screen.** Port what runs between boot and the idle title,
+  in retail order, each piece verified in rhost before the next: the CRandom generator
+  (`0x4dee40` / `0x40c550`), D3D config validation (`0x4d8100`, quirk #4), the frame-pre
+  hook `0x4461d0`, the update `0x4390c0` and render chain (`0x4dd9b0`, `0x436500`,
+  `0x40bfc0`, `0x40bd20`), the title scene. Use `rhost.py coverage` on the boot run to list
+  exactly which retail functions run before the title.
 - ☐ rhost: virtualize the DirectShow movie clock (logo plays at ~40 fps wall); log the x87 CW
-  at hooks (quirk #5: which precision each function really runs under).
+  at hooks (quirk #5: which precision each function really runs under); a port-side
+  determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item).
 - ✅ P0-9 CI: `.github/workflows/ci.yml` = `tools/ci/build_all.sh` in the `.#ci` shell (port, rhost,
   asset gate, host suite, derived-status freshness).
 

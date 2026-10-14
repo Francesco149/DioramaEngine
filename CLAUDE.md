@@ -45,9 +45,11 @@ Dense on purpose; auto-loads every session. **The repo is the source of truth**;
   - `../openrecet`, `../OpenSummoners` — methodology, rhost and tooling origin.
 
 ## Methodology (sibling-proven, `docs/plans/phase0-foundation.md`)
-**Verification foundation = rhost:** retail runs INSIDE our process, deterministically
-(virtual clocks, fixed heap/stacks/handles, scripted input, hermetic files). Same save +
-input script ⇒ byte-identical retail state. Not built yet for ys6 — Phase 0.
+**Verification foundation = rhost** (`tools/rhost/`, README): retail runs INSIDE our process,
+deterministically — one virtual clock stepping exactly 1/60 s per Present, the sound thread as
+a fiber, fixed heap/stacks/handles/ids, scripted DInput8, silent virtual-cursor DSound8,
+hermetic files (AppData / Steam / Galaxy whited out). Same save + input ⇒ the same retail state
+hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-runner` queue.
 
 **Porting loop (per function):**
 1. **Read:** IDA pseudocode + disasm: `$DIORAMA_EPHE/decompiled-ida/dx9/all_ida.c`,
@@ -55,9 +57,15 @@ input script ⇒ byte-identical retail state. Not built yet for ys6 — Phase 0.
    (classes/vtables), `data_xrefs.tsv`, `strings_ida.tsv`, `imports_ida.tsv`.
    Regenerate: `python3 tools/ida/ida.py export [--kb] [--fresh]`.
 2. **Write** the C port with retail semantics; cite the VA (`FUN_00xxxxxx`, see Conventions).
-3. **Verify vs retail on identical state** (rhost shadow/replace hooks, once Phase 0
-   lands); a port fn must never call its own retail VA. Pure functions: host tests.
-4. **Commit with an evidence line** (what was compared, how many calls/frames, divergences).
+3. **Verify vs retail on identical state:** a wrapper + row in `tools/rhost/rh_hooks.c`
+   (+ `VERIFY_HOOKS` in `rhost.py`), then `rhost.py verify` (shadow: per call, or full-state
+   `rh_shadow_ex` closures for functions with side effects) and `rhost.py boot|run --hook
+   replace:NAME` (hybrid: end state must equal pure retail). Port state that retail keeps in
+   globals uses retail-layout structs behind pointers (rhost binds them to retail's addresses);
+   OS time goes through `src/sysapi.h`. A port fn must never call its own retail VA. Pure
+   functions: host tests too.
+4. **Commit with an evidence line** (`rhost shadow: N calls, 0 divergences; replace: end state
+   identical`), or the divergence and why.
 
 ## Parity rules
 - **Attribute a divergence before suspecting logic:** upstream inputs → RNG → phase → logic.
@@ -78,7 +86,16 @@ input script ⇒ byte-identical retail state. Not built yet for ys6 — Phase 0.
 - **Port:** `nix develop --command make -C src -j16` → `build/diorama.exe` (GUI) +
   `build/diorama-debug.exe` (console). Don't override `CC`.
 - **Host tests:** `nix develop --command make -C tests run` (ASan/UBSan, native gcc).
-- **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8] [--kb] [--fresh]`.
+- **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8] [--kb] [--fresh]`;
+  one function: `python3 tools/ida/show.py <va|name> [--asm|--xrefs]`.
+- **rhost:** `python3 tools/rhost/rhost.py boot|run|det|verify|corpus|record|coverage|diff`
+  (auto build + stage; results in `$DIORAMA_EPHE/rhost-runs/`). Gates: `det boot -n 3`
+  (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
+- **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
+  `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).
+- **Everything (= CI):** `bash tools/ci/build_all.sh` (port, rhost, asset gate, host suite,
+  derived-status freshness). Status pages are derived: `python3 tools/gen_port_ledger.py`
+  (the pre-commit hook runs it).
 - **Game data** for tools on maximus: `$DIORAMA_GAME` (default `/mnt/ephemeral/ys6-decomp/game`).
 
 ## Conventions
@@ -102,7 +119,9 @@ input script ⇒ byte-identical retail state. Not built yet for ys6 — Phase 0.
 - **Human verification:** one-command setup + exactly what to look for.
 
 ## Where to read next
+- Status / coverage (derived): `docs/STATUS.md`, `docs/port-ledger.md`, `docs/port-debt.md`.
 - Binary identity, imports, editions: `docs/reference/vendor-exe.md`.
+- What retail does at boot, pacing, threads, config: `docs/findings/in-process-retail-host.md`.
 - Phase 0 plan: `docs/plans/phase0-foundation.md`.
 - RE writeups: `docs/findings/INDEX.md`; formats: `docs/formats/`.
 - History: `docs/PROGRESS.md`. Delegation: `docs/AGENT-WORKFLOW.md`.

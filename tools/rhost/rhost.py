@@ -12,6 +12,7 @@
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
   rhost.py record NAME [--save DIR|TGZ]   HUMAN PLAY on the Windows desktop (realtime) → trace
+  rhost.py port [--frames N]              build + run the PORT (diorama-debug.exe) on the desktop, print its log
 
 Common opts: --frames N --hook SPEC --dump-at F,..|end --shot-at F,..|end --shot-every N
              --hash-every N -j J --extra "raw rhost args"
@@ -96,7 +97,7 @@ def cmd_build(a=None):
 def cmd_stage(a=None):
     ssh_win(f"New-Item -ItemType Directory -Force {WROOT}\\bin,{WROOT}\\runs,{WROOT}\\queue,{WROOT}\\game | Out-Null; exit 0")
     scp(os.path.join(BUILD, "rhost.exe"), f"{WIN}:C:/de-rhost/bin/{WEXE}")
-    for f in ("runner.ps1", "install-runner.ps1", "stage-game.ps1"):
+    for f in ("runner.ps1", "install-runner.ps1", "stage-game.ps1", "port-run.ps1"):
         scp(os.path.join(HERE, "win", f), f"{WIN}:C:/de-rhost/{f}")
     print("staged", BUILD, "->", WROOT)
 
@@ -457,6 +458,20 @@ def cmd_record(a):
     print(f"recorded → {out_dir}/trace.jsonl (verify: rhost.py det {name})")
 
 
+def cmd_port(a):
+    """the port on the Windows desktop (its own game dir, UserProfileHere=1, the rhost ini)"""
+    ensure_staged()
+    sh(["nix", "develop", ROOT, "--command", "make", "-s", "-C", os.path.join(ROOT, "src"), "-j16"])
+    scp(os.path.join(ROOT, "build", "diorama-debug.exe"), f"{WIN}:C:/de-rhost/bin/diorama-debug.exe")
+    scp(INI_TEMPLATE, f"{WIN}:C:/de-rhost/bin/ys6_win.ini")
+    job = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-port"
+    ps = os.path.join(LOCAL_RUNS, job + ".ps1")
+    os.makedirs(LOCAL_RUNS, exist_ok=True)
+    open(ps, "w").write(f"& powershell -NoProfile -ExecutionPolicy Bypass -File {WROOT}\\port-run.ps1 -Frames {a.frames or 300}\r\n")
+    scp(ps, f"{WIN}:C:/de-rhost/{job}.ps1")
+    print(win_job(job, f"{WROOT}\\{job}.ps1"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -486,6 +501,7 @@ def main():
     p = sub.add_parser("verify"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
+    p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)
     p = sub.add_parser("record"); p.add_argument("name"); p.add_argument("--save"); p.add_argument("--force", action="store_true")
     common(p); p.set_defaults(fn=cmd_record)
     a = ap.parse_args()
