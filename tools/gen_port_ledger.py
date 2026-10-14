@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""gen_port_ledger.py — the derived status pages (run by the pre-commit hook).
+
+  python3 tools/gen_port_ledger.py [--check]
+
+Inputs: src/*.c|h (FUN_<va> citations = ported retail functions; PORT-DEBT(tag, kind, va) tags),
+tools/rhost/rh_hooks.c (which ported functions have an rhost hook = in-game evidence), the IDA
+export functions_ida.tsv (names, sizes, FLIRT-library flag; $DIORAMA_EPHE/decompiled-ida/dx9 —
+optional: without it sizes are carried over from the previous ledger), docs/FRONT.md.
+Outputs: docs/STATUS.md, docs/port-ledger.md, docs/port-debt.md. --check exits 3 if stale.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+DOCS = os.path.join(ROOT, "docs")
+EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
+IDA = os.path.join(os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida")), "dx9", "functions_ida.tsv")
+FUN = re.compile(r"\bFUN_([0-9a-fA-F]{8})\b")
+DEBT = re.compile(r"PORT-DEBT\(([\w-]+),\s*([\w-]+),\s*([^)]*)\)\s*:?\s*([^\n]*?)\s*(?:\*/.*)?$")
+KINDS = ("stub", "simplified", "hardcode", "scaffold")
+
+
+def src_files():
+    for d, _, fs in os.walk(SRC):
+        for f in sorted(fs):
+            if f.endswith((".c", ".h")) and "host" not in os.path.relpath(d, SRC).split(os.sep):
+                yield os.path.join(d, f)
+
+
+def scan():
+    ported, debts = {}, []
+    for p in src_files():
+        rel = os.path.relpath(p, ROOT)
+        for i, line in enumerate(open(p, encoding="utf-8", errors="replace"), 1):
+            for va in FUN.findall(line):
+                ported.setdefault(int(va, 16), set()).add(rel)
+            m = DEBT.search(line)
+            if m:
+                debts.append((m.group(1), m.group(2), m.group(3).strip(), f"{rel}:{i}", m.group(4).strip()))
+    return ported, debts
+
+
+def hooked():
+    p = os.path.join(ROOT, "tools", "rhost", "rh_hooks.c")
+    if not os.path.exists(p):
+        return {}
+    return {int(va, 16): name for name, va in re.findall(r'\{\s*"(\w+)",\s*0x([0-9a-fA-F]+)u', open(p).read())}
+
+
+def ida_table():
+    rows = {}
+    if os.path.exists(IDA):
+        for l in open(IDA, encoding="utf-8"):
+            c = l.rstrip("\n").split("\t")
+            if c[0] == "va":
+                continue
+            rows[int(c[0], 16)] = (c[2], int(c[1]), c[3] == "1")
+    return rows
+
+
+def prev_sizes():
+    """carry name/size over from the previous ledger when the IDA export is absent (CI)"""
+    out, total = {}, None
+    p = os.path.join(DOCS, "port-ledger.md")
+    if os.path.exists(p):
+        for l in open(p, encoding="utf-8"):
+            m = re.match(r"\| `0x([0-9a-f]{6,8})` \| `([^`]*)` \| (\d+) \|", l)
+            if m:
+                out[int(m.group(1), 16)] = (m.group(2), int(m.group(3)), False)
+            m = re.search(r"<!-- game: (\d+) functions, (\d+) bytes -->", l)
+            if m:
+                total = (int(m.group(1)), int(m.group(2)))
+    return out, total
+
+
+def render():
+    ported, debts = scan()
+    hooks = hooked()
+    ida = ida_table()
+    carried, carried_total = prev_sizes()
+    info = ida or carried
+    if ida:
+        game = [(va, r) for va, r in ida.items() if not r[2]]
+        total = (len(game), sum(r[1] for _, r in game))
+    else:
+        total = carried_total or (0, 0)
+    rows = []
+    for va in sorted(ported):
+        name, size, _ = info.get(va, ("?", 0, False))
+        rows.append((va, name, size, hooks.get(va, ""), ", ".join(sorted(ported[va]))))
+    pbytes = sum(r[2] for r in rows)
+    ledger = ["# Port ledger", "",
+              "> **DERIVED** by `tools/gen_port_ledger.py` (pre-commit hook) — do not edit.", "",
+              "Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the function has a shadow /",
+              "replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).", "",
+              f"<!-- game: {total[0]} functions, {total[1]} bytes -->",
+              f"**{len(rows)} functions / {pbytes:,} bytes** cited, of {total[0]:,} non-library functions / "
+              f"{total[1]:,} bytes in `ys6_win_dx9.exe` ({100.0 * pbytes / max(1, total[1]):.2f}% of bytes); "
+              f"{sum(1 for r in rows if r[3])} with an rhost hook.", "",
+              "| VA | IDA name | bytes | rhost hook | port source |", "|---|---|---|---|---|"]
+    for va, name, size, hook, srcs in rows:
+        ledger.append(f"| `0x{va:06x}` | `{name}` | {size} | {('`' + hook + '`') if hook else ''} | {srcs} |")
+    debt = ["# PORT-DEBT registry", "",
+            "> **DERIVED** by `tools/gen_port_ledger.py` from `PORT-DEBT(tag, kind, retail)` comments in `src/` —",
+            "> do not edit. Kinds: `stub` (call boundary wired, body missing), `simplified` (reduced control",
+            "> flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with",
+            "> no engine counterpart). Retire them; never let one silently cap parity.", "",
+            f"**{len(debts)} open debts** — " + ", ".join(f"{k} {sum(1 for d in debts if d[1] == k)}" for k in KINDS), ""]
+    bad = [d for d in debts if d[1] not in KINDS]
+    if bad:
+        debt += [f"> ⚠️ unknown kind in: " + ", ".join(f"`{d[0]}` ({d[1]})" for d in bad), ""]
+    debt += ["| tag | kind | retail | where | what's missing |", "|---|---|---|---|---|"]
+    for tag, kind, va, where, what in sorted(debts, key=lambda d: d[3]):
+        debt.append(f"| `{tag}` | {kind} | `{va}` | {where} | {what} |")
+    front = open(os.path.join(DOCS, "FRONT.md"), encoding="utf-8").read()
+    m = re.search(r"<!-- FRONT:BEGIN -->\n(.*?)<!-- FRONT:END -->", front, re.S)
+    status = ["# Status", "", "> **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from",
+              "> `docs/FRONT.md`. Do not edit.", "",
+              f"- Port: **{len(rows)} retail functions** cited ({pbytes:,} of {total[1]:,} game bytes, "
+              f"{100.0 * pbytes / max(1, total[1]):.2f}%), {sum(1 for r in rows if r[3])} with an rhost hook "
+              "— `docs/port-ledger.md`.",
+              f"- PORT-DEBT: **{len(debts)}** open — `docs/port-debt.md`.", "", "## Current front", "",
+              (m.group(1).strip() if m else "(see docs/FRONT.md)")]
+    return {"port-ledger.md": "\n".join(ledger) + "\n", "port-debt.md": "\n".join(debt) + "\n", "STATUS.md": "\n".join(status) + "\n"}
+
+
+def main():
+    out = render()
+    stale = [f for f, t in out.items() if not os.path.exists(os.path.join(DOCS, f)) or open(os.path.join(DOCS, f), encoding="utf-8").read() != t]
+    if "--check" in sys.argv:
+        if stale:
+            print("stale: " + ", ".join(stale))
+            sys.exit(3)
+        return
+    for f, t in out.items():
+        open(os.path.join(DOCS, f), "w", encoding="utf-8").write(t)
+    print("wrote " + ", ".join(sorted(out)) + (" (stale: " + ", ".join(stale) + ")" if stale else ""))
+
+
+if __name__ == "__main__":
+    main()

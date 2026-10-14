@@ -1,0 +1,69 @@
+# Port ledger
+
+> **DERIVED** by `tools/gen_port_ledger.py` (pre-commit hook) — do not edit.
+
+Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the function has a shadow /
+replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
+
+<!-- game: 4175 functions, 938608 bytes -->
+**57 functions / 19,329 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.06% of bytes); 9 with an rhost hook.
+
+| VA | IDA name | bytes | rhost hook | port source |
+|---|---|---|---|---|
+| `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
+| `0x406960` | `sub_406960` | 2466 |  | src/app.c |
+| `0x408720` | `SetFullscreenMode_408720` | 248 |  | src/app.c |
+| `0x408820` | `sub_408820` | 1039 |  | src/app.c |
+| `0x408f40` | `std__string___Copy_408F40` | 676 |  | src/app.c |
+| `0x40a320` | `sub_40A320` | 1274 |  | src/app.c |
+| `0x40aa50` | `sub_40AA50` | 377 |  | src/app.c |
+| `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
+| `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
+| `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
+| `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
+| `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
+| `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
+| `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
+| `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |
+| `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |
+| `0x4c8b90` | `sub_4C8B90` | 268 |  | src/ini.c, src/ini.h |
+| `0x4c8ca0` | `sub_4C8CA0` | 297 | `ini_str` | src/ini.c, src/ini.h |
+| `0x4c8f10` | `Config4C8__sub_4C8F10` | 110 | `ini_int` | src/ini.c, src/ini.h |
+| `0x4c8f80` | `Config4C8__sub_4C8F80` | 74 | `ini_float` | src/ini.c, src/ini.h |
+| `0x4c91d0` | `Config4C8__sub_4C91D0` | 40 |  | src/ini.c, src/ini.h |
+| `0x4cbfe0` | `sub_4CBFE0` | 197 |  | src/ini.c, src/ini.h |
+| `0x4cc0b0` | `sub_4CC0B0` | 201 |  | src/ini.c, src/ini.h |
+| `0x4cc180` | `sub_4CC180` | 362 |  | src/ini.c, src/ini.h |
+| `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 |  | src/ini.h |
+| `0x4cc310` | `sub_4CC310` | 319 |  | src/ini.c, src/ini.h |
+| `0x4cf1e0` | `Time_InitPeriod_4CF1E0` | 41 |  | src/system.c, src/system.h |
+| `0x4cf300` | `sub_4CF300` | 1519 |  | src/system.c, src/system.h |
+| `0x4cf8f0` | `sub_4CF8F0` | 40 |  | src/system.c, src/system.h |
+| `0x4cf920` | `sub_4CF920` | 31 |  | src/system.c, src/system.h |
+| `0x4cfa60` | `sub_4CFA60` | 119 |  | src/system.c |
+| `0x4cfcf0` | `sub_4CFCF0` | 516 |  | src/app.c, src/system.c, src/system.h |
+| `0x4cff00` | `sub_4CFF00` | 946 |  | src/app.c |
+| `0x4d2d30` | `HashString_4D2D30` | 69 | `nnk_hash` | src/nnk.c, src/nnk.h |
+| `0x4d2d80` | `LoadNNKFile_4D2D80` | 433 |  | src/nnk.c, src/nnk.h |
+| `0x4d2f40` | `get_4d2f40` | 13 |  | src/nnk.c |
+| `0x4d2f50` | `sub_4D2F50` | 196 |  | src/nnk.c |
+| `0x4d3020` | `_Open_Rec_4D30A0__QAEHPBDH_Z_4D3020` | 127 |  | src/nnk.c, src/nnk.h |
+| `0x4d30f0` | `Rec_4D30F0__Release_4D30F0` | 173 |  | src/nnk.c, src/nnk.h |
+| `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/nnk.h |
+| `0x4d3240` | `sub_4D3240` | 351 |  | src/nnk.c, src/nnk.h |
+| `0x4d3450` | `sub_4D3450` | 527 |  | src/nnk.c, src/nnk.h |
+| `0x4d3660` | `sub_4D3660` | 125 |  | src/nnk.c, src/nnk.h |
+| `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
+| `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 |  | src/nnk.c, src/nnk.h |
+| `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
+| `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
+| `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
+| `0x4dcf10` | `sub_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
+| `0x4dcf70` | `RecordTimeStamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |
+| `0x4dcfc0` | `sub_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
+| `0x4dd060` | `sub_4DD060` | 561 | `pacer_measure` | src/pacer.c, src/pacer.h |
+| `0x4dd2a0` | `sub_4DD2A0` | 205 | `pacer_init` | src/app.c, src/pacer.c, src/pacer.h |
+| `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
+| `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
+| `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

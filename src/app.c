@@ -3,8 +3,8 @@
  *
  * Retail order (dx9 VAs): WinMain FUN_0040abe0 → FUN_0040aa50: system startup FUN_004cfcf0,
  * app init FUN_0040a320 (common.ini, ys6_win.ini, single instance, window FUN_00408f40, engine
- * config + subsystem startup FUN_00406960 → FUN_004cff00), FUN_0040ad10, SleepEx(500), the pump
- * FUN_0040b0a0 (frame FUN_0040ae90), shutdown FUN_0040a820. */
+ * config + subsystem startup FUN_00406960 → FUN_004cff00), 0x40ad10, SleepEx(500), the pump
+ * FUN_0040b0a0 (frame FUN_0040ae90), shutdown 0x40a820 (unported VAs are cited bare). */
 #include "app.h"
 #include "ini.h"
 #include "mbcs.h"
