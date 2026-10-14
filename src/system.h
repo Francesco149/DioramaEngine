@@ -1,5 +1,5 @@
-/* system.h — retail `.\core\system.cpp` state: OS identification and the unpack scratch block.
- * Startup (FUN_004cfcf0's remaining body) is ported in a later step. */
+/* system.h — retail `.\core\system.cpp`: OS identification, timer period, the unpack scratch
+ * block, system startup. */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -16,3 +16,8 @@ extern uint32_t g_scratch_size;    /* DAT_005dab98 — the size asked for */
 
 void *scratch_take(uint32_t size);   /* FUN_004cf8f0 */
 void *scratch_give(void *p);         /* FUN_004cf920 */
+
+extern char g_os_name[400];          /* DAT_005dabb8 "Microsoft Windows …" */
+void os_identify(void);              /* FUN_004cf300 */
+void time_init_period(void);         /* FUN_004cf1e0 */
+void system_startup(uint32_t scratch_bytes);   /* FUN_004cfcf0 */
