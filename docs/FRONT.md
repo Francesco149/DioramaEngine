@@ -24,8 +24,9 @@
   in retail order, each piece verified in rhost before the next: the CRandom generator
   (`0x4dee40` / `0x40c550`), D3D config validation (`0x4d8100`, quirk #4), the frame-pre
   hook `0x4461d0`, the update `0x4390c0` and render chain (`0x4dd9b0`, `0x436500`,
-  `0x40bfc0`, `0x40bd20`), the title scene. Use `rhost.py coverage` on the boot run to list
-  exactly which retail functions run before the title.
+  `0x40bfc0`, `0x40bd20`), the title scene. Work list: `rhost.py coverage --frames 1500`
+  (2026-10-14: boot → idle title runs 692 non-library functions = 177,490 of 938,608 game
+  bytes; `coverage_union.tsv` in the run dir).
 - ☐ rhost: virtualize the DirectShow movie clock (logo plays at ~40 fps wall); log the x87 CW
   at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item).
