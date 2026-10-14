@@ -1,4 +1,4 @@
-/* rview.h — the camera transforms (retail dx9 .data 0x5da630..0x5daaf0, built by 0x4c5dd0 /
+/* rview.h — the camera transforms (retail dx9 .data 0x5da630..0x5dab50, built by 0x4c5dd0 /
  * 0x4c5850): projection and view matrices, their product, the transposes the vertex shaders get
  * as constants, a second projection with its own clip range, the eye / look-at / up vectors.
  * Retail layout behind g_view (tools/rhost binds 0x5da630). docs/findings/renderer-state.md. */
@@ -37,6 +37,7 @@ typedef struct rview {                    /* retail 0x5da630 */
     float at[3];                          /* 0x5daaa4 */
     float eye_view[4];                    /* 0x5daab0 the eye in view space */
     float corners[4][3];                  /* 0x5daac0 the unit quad's corners through billboard */
+    float planes[6][4];                   /* 0x5daaf0 the view frustum (0x4c5290): inside when n·p + d > 0 */
 } rview;
 
 #if UINTPTR_MAX == 0xffffffffu
@@ -44,7 +45,7 @@ _Static_assert(__builtin_offsetof(rview, yaw) == 0x30, "rview.yaw");
 _Static_assert(__builtin_offsetof(rview, proj) == 0x50, "rview.proj");
 _Static_assert(__builtin_offsetof(rview, viewproj2_t) == 0x410, "rview.viewproj2_t");
 _Static_assert(__builtin_offsetof(rview, eye) == 0x468, "rview.eye");
-_Static_assert(sizeof(rview) == 0x4c0, "rview");
+_Static_assert(sizeof(rview) == 0x520, "rview");
 #endif
 
 extern rview *g_view;

@@ -3,6 +3,11 @@
 #include "rstate.h"
 #include "rxform.h"
 #include "rscene.h"
+#include "rview.h"
+#include "rflush.h"
+#include "drawlist.h"
+#include <string.h>
+#include <d3dx9math.h>
 
 #define DEV (g_rd->dev)
 #define TEX(t) ((IDirect3DBaseTexture9 *)(uintptr_t)(t))
@@ -16,6 +21,8 @@ rvsc rs_vsc_tab = {
     { 0, 0x1.333334p-3f, 0x1p+0f, 0, 0x1p-1f, 0x1.921fb6p+1f, 0x1.921fb6p+2f, 0x1.45f306p-3f,
       0x1p+0f, -0x1p-1f, 0x1.555556p-5f, -0x1.6c16c2p-10f, 0x1p+0f, -0x1.555556p-3f, 0x1.111112p-7f, -0x1.a01a02p-13f },};
 rvsc *g_vsc = &rs_vsc_tab;
+float rs_morph_c3_tab[4] = { 0, 0x1.47ae14p-7f, 0, 0 };   /* .data 0x5697d8 */
+float *g_morph_c3 = rs_morph_c3_tab;
 
 /* FUN_00427600 / FUN_004d8db0: two identical SetVertexShaderConstantF wrappers */
 static HRESULT vsc(uint32_t reg, const void *p, uint32_t n) { return IDirect3DDevice9_SetVertexShaderConstantF(DEV, reg, (const float *)p, n); }
@@ -43,10 +50,10 @@ HRESULT rs_mesh_material(rmesh_ctx *ctx, rmodel *model, rmaterial *mat, uint32_t
         g_rs->stream_vb[0] = (uint32_t)(uintptr_t)st[0].vb;
         IDirect3DDevice9_SetStreamSource(DEV, 0, st[0].vb, 0, st[0].stride);
     }
-    IDirect3DDevice9_SetIndices(DEV, *model->ib);
+    IDirect3DDevice9_SetIndices(DEV, model->ind->ib);
     rspecial *X = g_rspecial;
     rscene *S = g_scene;
-    if (!ctx->textured) {
+    if (!ctx->materials) {
         if (g_rs->tex[0]) { g_rs->tex[0] = 0; IDirect3DDevice9_SetTexture(DEV, 0, NULL); }
         uint32_t vs;
         if (model->skinned) {
@@ -206,4 +213,184 @@ HRESULT rs_mesh_end(rmesh_ctx *m)
     }
     m->morph = NULL;
     return hr;
+}
+
+/* FUN_00427620 */
+HRESULT rs_draw_indexed(uint32_t type, int32_t base, uint32_t minv, uint32_t nverts, uint32_t start, uint32_t prims)
+{
+    return IDirect3DDevice9_DrawIndexedPrimitive(DEV, (D3DPRIMITIVETYPE)type, base, minv, nverts, start, prims);
+}
+
+/* FUN_00427720: a sphere against the six frustum planes — 0 when it lies wholly outside one
+ * (n·c + d + r <= 0, summed y, x, z, d, r as retail; a NaN distance counts as inside) */
+uint8_t rs_frustum_sphere(const float c[3], float r)
+{
+    for (int i = 0; i < 6; i++) {
+        const float *p = g_view->planes[i];
+        float d = p[1] * c[1] + p[0] * c[0] + p[2] * c[2] + p[3] + r;
+        if (d <= 0) return 0;
+    }
+    return 1;
+}
+
+/* FUN_004e2f80: a submesh record for the flush (type 1) */
+uint32_t rs_rec_mesh(drawrec_mesh *r, rmesh_ctx *ctx, rmodel *m, rmaterial *mt, const rsubmesh *s, const D3DMATRIX *world, uint8_t flags)
+{
+    r->ctx = ctx; r->model = m; r->mat = mt; r->sub = s; r->world = world;
+    r->h.flags = flags;
+    return (uint32_t)(uintptr_t)world;
+}
+/* FUN_004e2f30: a triangle record for the flush (type 3) */
+void rs_rec_tri(drawrec_tri *r, uint32_t mode, rmesh_ctx *ctx, rmodel *m, rmaterial *mt, const rsubmesh *s, const D3DMATRIX *world,
+                const uint16_t idx[3], uint8_t flags)
+{
+    r->mode = mode; r->ctx = ctx; r->model = m; r->mat = mt; r->sub = s; r->world = world;
+    memcpy(r->idx, idx, 6);
+    r->h.flags = flags;
+}
+
+static int32_t next_key(void) { return (int32_t)(g_rspecial->seq++ & 0xFFFFFFu); }
+
+/* FUN_004e4b10 (thiscall on the context): object-space lights + world constants, then per
+ * submesh (hidden materials and zero alpha skipped): flag 4 → a record on layer 11; flags 0/3
+ * with sorted alpha (config) or flag 3 → one record per triangle on layer 11, keyed by the
+ * squared distance of its centroid to the eye × 10000; mode bit 0x40 → layer 10 keyed by the
+ * submeshes left; else drawn now — or, while the flush has an overlay pending, a record on
+ * layer 5. A failed allocation falls through to the next way. Then the mesh end. */
+void rs_draw_model(rmesh_ctx *ctx, rmodel *m, const D3DMATRIX *world, uint32_t flags)
+{
+    if (!m->streams || !m->ind) return;
+    rs_upload_lights(world);
+    rs_upload_world(world);
+    uint8_t sorted = g_rd->cfg.sort_alpha_tex;
+    if (!ctx->materials) return;
+    int32_t n = m->nsub;
+    for (int32_t i = 0; i < n; i++) {
+        const rsubmesh *s = &m->subs[i];
+        rmaterial *mt = &ctx->materials[s->mat];
+        if (mt->flags & 0x10) continue;
+        float a = ctx->alpha * m->alpha * mt->alpha;
+        if (a == 0) continue;
+        drawrec_mesh *r;
+        if (mt->flags & 4) {
+            if ((r = draw_alloc(11, 1, 32))) {
+                r->h.key0 = next_key(); r->h.key1 = 0;
+                rs_rec_mesh(r, ctx, m, mt, s, world, (uint8_t)flags);
+                continue;
+            }
+        } else if (mt->flags & 9) {
+            if (sorted || (mt->flags & 8)) {
+                int32_t key = next_key(), cnt = (int32_t)s->tris;
+                uint8_t *t = draw_alloc_n(11, 3, 0x34, &cnt);
+                if (t) {
+                    const uint16_t (*tri)[3] = &m->ind->tris[s->first_tri];
+                    const float (*cen)[3] = &m->ind->centroids[s->first_tri];
+                    const float *eye = g_view->eye;
+                    for (uint32_t k = 0; k < (uint32_t)cnt; k++, t += 0x34) {
+                        drawrec_tri *q = (drawrec_tri *)t;
+                        float dx = eye[0] - cen[k][0], dy = eye[1] - cen[k][1], dz = eye[2] - cen[k][2];
+                        q->h.key0 = key;
+                        q->h.key1 = (int32_t)(((dy * dy + dx * dx) + dz * dz) * 10000.0);
+                        rs_rec_tri(q, mt->mode | 0x800, ctx, m, mt, s, world, tri[k], (uint8_t)flags);
+                    }
+                    continue;
+                }
+            }
+        } else if (mt->mode & 0x40) {
+            if ((r = draw_alloc(10, 1, 32))) {
+                r->h.key0 = next_key(); r->h.key1 = n - i;
+                rs_rec_mesh(r, ctx, m, mt, s, world, (uint8_t)flags);
+                continue;
+            }
+        }
+        if (g_scene->overlay || g_scene->unk_2a8) {
+            if ((r = draw_alloc(5, 1, 32))) {
+                r->h.key0 = next_key(); r->h.key1 = 0;
+                rs_rec_mesh(r, ctx, m, mt, s, world, (uint8_t)flags);
+            }
+            continue;
+        }
+        rs_mesh_material(ctx, m, mt, flags, a);
+        rs_draw_indexed(D3DPT_TRIANGLELIST, 0, s->min_index, s->num_verts, 3 * s->first_tri, s->tris);
+    }
+    rs_mesh_end(ctx);
+}
+
+/* FUN_004e4800 (thiscall on the context): flag 8 tests the bounding sphere against the frustum.
+ * Skinned models: the light in world space (flag 0x200) or object space, and per submesh its bone
+ * palette — (bone pair product × view)ᵀ into c24 + 3 per slot — before the material and the draw;
+ * others: lights + world constants, then material + draw. Every submesh is drawn now (alpha 0 and
+ * hidden materials skipped); without materials the flat pass gets an unused material pointer. */
+void rs_draw_model_culled(rmesh_ctx *ctx, rmodel *m, const D3DMATRIX *world, uint32_t flags)
+{
+    if (!m->streams || !m->ind) return;
+    if (flags & 8) {
+        D3DXVECTOR3 c;
+        D3DXVec3TransformCoord(&c, (const D3DXVECTOR3 *)m->center, (const D3DXMATRIX *)world);
+        if (!rs_frustum_sphere((const float *)&c, m->radius)) return;
+    }
+    if (m->skinned) {
+        if (flags & 0x200) rs_upload_light_world();
+        else rs_upload_lights(world);
+    } else {
+        rs_upload_lights(world);
+        rs_upload_world(world);
+    }
+    int32_t n = m->nsub;
+    for (int32_t i = 0; i < n; i++) {
+        const rsubmesh *s = &m->subs[i];
+        rmaterial *mt = (rmaterial *)((uintptr_t)ctx->materials + s->mat * sizeof(rmaterial));
+        float a = ctx->alpha * m->alpha;
+        if (ctx->materials) {
+            if (mt->flags & 0x10) continue;
+            a = mt->alpha * a;
+        }
+        if (a == 0) continue;
+        if (m->skinned) {
+            for (int32_t j = 0; j < m->nbones; j++) {
+                int32_t b = s->bones[j];
+                if (b == -1) continue;
+                const D3DMATRIX *bm = m->bone_mats[b];
+                D3DXMATRIX t __attribute__((aligned(16)));
+                D3DXMatrixMultiply(&t, (const D3DXMATRIX *)bm, (const D3DXMATRIX *)(bm + 1));
+                D3DXMatrixMultiplyTranspose(&t, &t, (const D3DXMATRIX *)&g_view->view);   /* in place, as retail */
+                vsc(24 + 3 * (uint32_t)j, &t, 3);
+            }
+        }
+        rs_mesh_material(ctx, m, mt, flags, a);
+        IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, 0, s->min_index, s->num_verts, 3 * s->first_tri, s->tris);
+    }
+}
+
+/* FUN_004e4e20 / FUN_004e4e90 (thiscall): a node's model with the node's world matrix, then its
+ * children, depth first */
+void rs_walk_models(rmesh_ctx *ctx, rnode *n, uint32_t flags)
+{
+    if (n->model) rs_draw_model(ctx, n->model, &n->world, flags);
+    for (rnode *c = n->child; c; c = c->next) rs_walk_models(ctx, c, flags);
+}
+void rs_walk_models_culled(rmesh_ctx *ctx, rnode *n, uint32_t flags)
+{
+    if (n->model) rs_draw_model_culled(ctx, n->model, &n->world, flags);
+    for (rnode *c = n->child; c; c = c->next) rs_walk_models_culled(ctx, c, flags);
+}
+
+/* FUN_004e4e70 (thiscall) */
+void rs_draw_tree(rmesh_ctx *ctx, uint32_t flags) { rs_walk_models(ctx, ctx->root, flags); }
+
+/* FUN_004e4ee0 (thiscall): with a morph (weight t, or a target pair set) the morphing shaders get
+ * c3 = {0, 0.01, t, 1 - t}; the tree through 0x4e4800; then the mesh end (its result returned) */
+HRESULT rs_draw_tree_morphed(rmesh_ctx *ctx, uint32_t flags, const rmorph *mo)
+{
+    if (mo && (mo->t != 0 || mo->a != 0)) {
+        ctx->morph = mo;
+        float t = mo->t;
+        g_morph_c3[2] = t;
+        g_morph_c3[3] = 1.0f - t;
+        vsc(3, g_morph_c3, 1);
+    } else {
+        ctx->morph = NULL;
+    }
+    rs_walk_models_culled(ctx, ctx->root, flags);
+    return rs_mesh_end(ctx);
 }

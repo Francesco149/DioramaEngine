@@ -47,6 +47,15 @@ HRESULT rs_upload_lights(const D3DMATRIX *world)
     return VSC(22, &b, 1);
 }
 
+/* FUN_004da0c0: light term 4 as it is (world space: skinned models), normalized, w forced to 1 → c19 */
+HRESULT rs_upload_light_world(void)
+{
+    D3DXVECTOR4 a;
+    D3DXVec4Normalize(&a, (const D3DXVECTOR4 *)g_scene->light[4]);
+    a.w = 1.0f;
+    return VSC(19, &a, 1);
+}
+
 /* FUN_0043bb30: the camera without a world: c36 identity (cover path), c28 view^T, c24 viewproj^T,
  * c4 proj^T */
 HRESULT rs_upload_camera(void)

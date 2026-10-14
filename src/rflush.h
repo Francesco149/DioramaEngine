@@ -37,7 +37,6 @@ typedef struct rquads {                   /* retail 0x5e2930 */
 } rquads;
 
 /* the record layouts by type (header: drawlist.h) */
-typedef struct rsubmesh { uint32_t unk_0, first_tri, tris, min_index, num_verts; } rsubmesh;
 typedef struct drawrec_cb {               /* type 0 */
     drawrec h;
     void (*fn)(drawrec *r, uint32_t arg); /* +C cdecl */
@@ -60,14 +59,15 @@ typedef struct drawrec_quad {             /* type 2: batched by key0 */
 } drawrec_quad;
 typedef struct drawrec_tri {              /* type 3: one triangle of a mesh, batched by key0 */
     drawrec h;
-    uint32_t unk_c;
+    uint32_t mode;                        /* +C the material's mode | 0x800 (0x4e4b10) */
     rmesh_ctx *ctx;                       /* +10 */
     rmodel *model;                        /* +14 */
     rmaterial *mat;                       /* +18 */
     const rsubmesh *sub;                  /* +1C */
     const D3DMATRIX *world;               /* +20 */
     uint16_t idx[3];                      /* +24 */
-} drawrec_tri;
+    uint8_t unk_2a[10];
+} drawrec_tri;                            /* 0x34 bytes */
 
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(rbatch, recs) == 0x5de780 - 0x5dd77c, "rbatch.recs");
@@ -76,7 +76,8 @@ _Static_assert(__builtin_offsetof(rquads, lists) == 0x5e6130 - 0x5e2930, "rquads
 _Static_assert(sizeof(rtrilist) == 20, "rtrilist");
 _Static_assert(__builtin_offsetof(drawrec_mesh, world) == 0x1c, "drawrec_mesh");
 _Static_assert(__builtin_offsetof(drawrec_quad, verts) == 0x18, "drawrec_quad");
-_Static_assert(__builtin_offsetof(drawrec_tri, idx) == 0x24, "drawrec_tri");
+_Static_assert(__builtin_offsetof(drawrec_tri, idx) == 0x24 && sizeof(drawrec_tri) == 0x34, "drawrec_tri");
+_Static_assert(sizeof(drawrec_mesh) == 0x20, "drawrec_mesh");
 #endif
 
 extern rbatch *g_rbatch;

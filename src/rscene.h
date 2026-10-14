@@ -34,7 +34,8 @@ typedef struct rspecial {                 /* retail 0x5e2780 (proxy pointers und
     uint32_t overlay_rt, overlay_ds;      /* 0x5e279c / 0x5e27a0 the flush's layer-12 overlay targets (0x4da4b0) */
     uint32_t overlay_tex;                 /* 0x5e27a4 the texture the layer-12 quads sample */
     uint32_t tex_7a8;                     /* 0x5e27a8 (0x4e3e80) */
-    uint32_t unk_7ac[3];                  /* 0x5e27ac */
+    uint32_t unk_7ac[2];                  /* 0x5e27ac */
+    uint32_t seq;                         /* 0x5e27b4 draw-record sequence: key0 = seq++ & 0xffffff */
 } rspecial;
 
 #if UINTPTR_MAX == 0xffffffffu

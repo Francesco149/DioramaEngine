@@ -8,6 +8,7 @@
 
 HRESULT rs_upload_world(const D3DMATRIX *world);     /* FUN_004d9e80 */
 HRESULT rs_upload_lights(const D3DMATRIX *world);    /* FUN_004da020 */
+HRESULT rs_upload_light_world(void);                 /* FUN_004da0c0 */
 HRESULT rs_upload_camera(void);                      /* FUN_0043bb30 */
 HRESULT rs_upload_camera2(void);                     /* FUN_004a2990 */
 uint32_t rs_material_shader(uint32_t id);            /* FUN_004dae80 */

@@ -36,6 +36,20 @@ and wind (`0x56a090`: time) shaders when the config enables them. An alpha ≠ 1
 texture factor's alpha (mode bit 0x1000); flags 0/3 blend; the combiner picks the stage textures.
 Callers: the flush, `0x4e4aa0`, `0x4e4800`, `0x4e4b10`, `0x4f1330`.
 
+## Model trees `0x4e4e70` / `0x4e4ee0` (`src/rmesh.c`)
+
+A draw context (`+0x1b4` 388-byte materials, `+0x1bc` node tree, `+0x1d0` alpha) is drawn by
+walking its nodes (`+0x40` world, `+0x130` child, `+0x134` next, `+0x13c` model) depth first:
+`0x4e4e70` → `0x4e4e20` → `0x4e4b10` per model: lights + world constants, then per submesh (32-byte
+entries: material index, triangles, index range, bone slots) — hidden materials and alpha 0
+skipped — material flag 4 → a type-1 record on layer 11; flags 0/3 with sorted alpha (config
+`+0x3b`) or flag 3 → one type-3 record per triangle on layer 11 (depth key = squared centroid–eye
+distance × 10000, truncated; batch key from the sequence `0x5e27b4`); mode bit 0x40 → layer 10;
+else drawn now, or deferred to layer 5 while an overlay is pending. `0x4e4ee0` (morph: c3 =
+`{0, 0.01, t, 1 - t}` at `0x5697d8`) → `0x4e4e90` → `0x4e4800`: optional frustum test of the model's
+bounding sphere (`0x427720`, planes at `0x5daaf0`), skinned models with a bone palette ((pair
+product × view)ᵀ into c24 + 3·slot), everything drawn now.
+
 ## Per-frame flow (the pump `FUN_0040ae90`)
 
 Game objects append records to 14 **draw layers** during the update; the frame end runs

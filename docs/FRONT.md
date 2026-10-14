@@ -36,10 +36,12 @@
   the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` path runs in
   newgame-intro), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
   retail call gates; radial blur unexercised), the mesh material `0x4e3e80` (`src/rmesh.c`; flat and
-  skinned paths unexercised by newgame-intro). **★ NEXT:** the resolve pass `0x4f17f0` (+ its twin
-  flush `0x4f1330`, `0x4d7bc0` clear, `0x4dd840`), the other mesh draws `0x4e4800` / `0x4e4b10`,
-  then up the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`); a field / combat scenario (human
-  queue) would exercise the unexercised paths. Gate = `rhost.py hybrid`.
+  skinned paths unexercised by newgame-intro), the model trees `0x4e4e70` / `0x4e4ee0` and their
+  renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised). **★ NEXT:** the
+  resolve pass `0x4f17f0` (+ its twin flush `0x4f1330`, `0x4d7bc0` clear, `0x4dd840`), then up the
+  render chain (`0x436500`, `0x40bfc0`, `0x40bd20`) and the tree callers (the actors' draw
+  callbacks); a field / combat scenario (human queue) would exercise the unexercised paths.
+  Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692

@@ -26,6 +26,12 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - The D3D stream hashed input-pointer values: a port passing its own tables could never match.
   Content-hashed input pointers are DATA markers now; expected.json re-blessed (det PASS). Hybrid:
   45 port functions → = pure. All 241 shipped `.vso` are whole dwords (new real-data test).
+- `src/rmesh.c`: the model trees (`FUN_004e4e70` / `FUN_004e4ee0` and their walks), the model
+  renderers `FUN_004e4b10` (draw now, or records for the flush: per-triangle sorted alpha keyed
+  by eye distance) and `FUN_004e4800` (frustum test `FUN_00427720`, bone palettes), the record
+  fillers, the DIP wrapper, the world-space light `FUN_004da0c0`; context / node / model /
+  submesh / index structs from the asm (the context's `+0x1b4` is its material array). Hybrid: 64
+  port functions → = pure (22,716 tree draws; no skinned or culled model in newgame-intro).
 - `src/rmesh.c`: the mesh material `FUN_004e3e80` (flat pass; skinned / morph / kind 26 / 73
   families over the 145-entry shader block; wind / water constants bound at `0x56a090`; alpha as
   texture factor), the cached stream setter `FUN_004d8e40`; the flush now calls it directly (its
