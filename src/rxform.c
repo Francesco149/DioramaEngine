@@ -66,17 +66,46 @@ HRESULT rs_upload_camera2(void)
     return VSC(4, &g_view->proj2_t, 4);
 }
 
-/* .rdata 0x538e14..0x538e78: vertex shader by light count (0..4), five tables in one block
- * (rshader.c names: b_dst1_cover*, b_dst1 / _lN, b_dst1 / _sN, b_dt1 / _lN, b_dt1 / _sN) */
-static const uint8_t s_vs_by_lights[25] = {
-    4, 5, 6, 7, 8,   3, 9, 10, 11, 12,   3, 13, 14, 15, 16,   17, 18, 19, 20, 21,   17, 22, 23, 24, 25,
+/* .rdata 0x538e14..0x539058: vertex shader by the scene's light count (0..4), 29 tables of 5 in one
+ * block, named by their retail address (RS_VST). The first five are the plain material families
+ * (b_dst1_cover*, b_dst1 + _lN, + _sN, b_dt1 + _lN, + _sN); the rest serve 0x4e3e80. */
+const uint8_t rs_vs_by_lights[RS_VS_N] = {
+      4,   5,   6,   7,   8,   /* 0x538e14 */
+      3,   9,  10,  11,  12,   /* 0x538e28 */
+      3,  13,  14,  15,  16,   /* 0x538e3c */
+     17,  18,  19,  20,  21,   /* 0x538e50 */
+     17,  22,  23,  24,  25,   /* 0x538e64 */
+     27,  28,  29,  30,  31,   /* 0x538e78 */
+     26,  32,  33,  34,  35,   /* 0x538e8c */
+     26,  36,  37,  38,  39,   /* 0x538ea0 */
+     40,  41,  42,  43,  44,   /* 0x538eb4 */
+     45,  46,  47,  48,  49,   /* 0x538ec8 */
+     54,  55,  56,  57,  58,   /* 0x538edc */
+     45,  50,  51,  52,  53,   /* 0x538ef0 */
+     60,  61,  62,  63,  64,   /* 0x538f04 */
+     59,  65,  66,  67,  68,   /* 0x538f18 */
+     59,  69,  70,  71,  72,   /* 0x538f2c */
+     74,  75,  76,  77,  78,   /* 0x538f40 */
+     73,  79,  80,  81,  82,   /* 0x538f54 */
+     73,  83,  84,  85,  86,   /* 0x538f68 */
+     87,  88,  89,  90,  91,   /* 0x538f7c */
+     92,  93,  94,  95,  96,   /* 0x538f90 */
+     97,  98,  99, 100, 101,   /* 0x538fa4 */
+    106, 110, 114, 114, 114,   /* 0x538fb8 */
+    118, 122, 126, 126, 126,   /* 0x538fcc */
+    130, 134, 138, 138, 138,   /* 0x538fe0 */
+    142, 146, 150, 150, 150,   /* 0x538ff4 */
+    166, 170, 174, 174, 174,   /* 0x539008 */
+    178, 182, 186, 186, 186,   /* 0x53901c */
+    190, 194, 198, 198, 198,   /* 0x539030 */
+    202, 206, 210, 210, 210,   /* 0x539044 */
 };
 uint32_t rs_vs_for(int table)
 {
     uint32_t i = (uint32_t)table + g_scene->lights;
     /* PORT-DEBT(rs-lights-range, simplified, 0x4dae80): a light count past the block (retail reads
      * on through .rdata unchecked) takes the table's first entry */
-    return s_vs_by_lights[i < 25 ? i : (uint32_t)table];
+    return rs_vs_by_lights[i < RS_VS_N ? i : (uint32_t)table];
 }
 
 /* FUN_004dae80: bind a material's vertex shader for render mode `id` and return the mode to

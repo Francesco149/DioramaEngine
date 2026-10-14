@@ -52,6 +52,18 @@ extern d3dibuf *g_ibufs;                          /* [RS_NIB] */
 uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t);              /* FUN_00424aa0 */
 uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value);             /* FUN_00442750 */
 uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value);          /* FUN_0043dba0 */
+uint32_t rs_set_stream(uint32_t n, IDirect3DVertexBuffer9 *vb, uint32_t stride); /* FUN_004d8e40 */
+void rs_set_rs_cached(D3DRENDERSTATETYPE state, uint32_t value);  /* retail's inline compare-then-set */
+
+/* a strength in [0, 1) as the texture factor's alpha: the mantissa bits of (s + 1), saturated at 2
+ * (inlined in retail: x87 sum stored as a float, under the in-game 24-bit precision control) */
+static inline uint32_t rs_alpha_factor(float s)
+{
+    float v = s + 1.0;
+    uint32_t b;
+    __builtin_memcpy(&b, &v, 4);
+    return -(b >> 30) | (b << 9) | 0xFFFFFFu;
+}
 HRESULT rs_bind_shader(uint32_t idx);                                            /* FUN_004d9e10 */
 HRESULT rs_invalidate(void);                                                     /* FUN_004e2cd0 */
 HRESULT rs_defaults(void);                                                       /* FUN_004e1220 */

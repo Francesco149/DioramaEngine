@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **105 retail functions** cited (33,549 of 938,608 game bytes, 3.57%), 56 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **29** open — `docs/port-debt.md`.
+- Port: **109 retail functions** cited (36,065 of 938,608 game bytes, 3.84%), 58 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **28** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -39,10 +39,11 @@
   the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus),
   the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` path runs in
   newgame-intro), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
-  retail call gates; radial blur unexercised). **★ NEXT: the mesh path** — `0x4e3e80` (2.4 KB: a
-  mesh's streams, textures, render mode, shader, c2; callees `0x427600`, `0x4d8db0`, `0x4d8e40`),
-  then the resolve pass `0x4f17f0` (+ its twin flush `0x4f1330`, `0x4d7bc0`, `0x4dd840`); gate =
-  `rhost.py hybrid`.
+  retail call gates; radial blur unexercised), the mesh material `0x4e3e80` (`src/rmesh.c`; flat and
+  skinned paths unexercised by newgame-intro). **★ NEXT:** the resolve pass `0x4f17f0` (+ its twin
+  flush `0x4f1330`, `0x4d7bc0` clear, `0x4dd840`), the other mesh draws `0x4e4800` / `0x4e4b10`,
+  then up the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`); a field / combat scenario (human
+  queue) would exercise the unexercised paths. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692
@@ -55,5 +56,9 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- (none) — P0-7 done 2026-10-14: `tests/scenarios/newgame-intro` recorded by the owner.
-  Next recordings via `python3 tools/rhost/rhost.py record NAME` (focus the game window; silent).
+- **A second recording** (unblocks verification of paths newgame-intro never runs: render
+  combiners 3–7, the radial blur, skinned / flat mesh materials, the cover-map and `_sN` shader
+  families): `python3 tools/rhost/rhost.py record field-combat`, focus the game window, walk out of
+  town into a field area, fight a few enemies, take a hit, open the menu and the map, ~3–5 min,
+  close the window. Look for: the run ends and `tests/scenarios/field-combat/trace.jsonl`
+  exists; then `rhost.py corpus --bless` + `rhost.py hybrid`.

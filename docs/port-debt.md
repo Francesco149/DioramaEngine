@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**29 open debts** — stub 22, simplified 7, hardcode 0, scaffold 0
+**28 open debts** — stub 21, simplified 7, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -29,12 +29,11 @@
 | `se-translator` | stub | `0x4074a0` | src/app.c:400 | structured-exception → C++ translation + crash report |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:128 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
-| `mesh-material` | stub | `0x4e3e80` | src/rflush.c:17 | a mesh's material setup (vertex streams, textures, |
-| `resolve` | stub | `0x4f17f0` | src/rflush.c:23 | the resolve pass (clear + a second flush 0x4f1330 into |
+| `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `rterror-report` | stub | `0x4c3f70` | src/rshader.c:181 | retail formats the message from the status |
-| `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:107 | TextureFilter >= 9 (a hand-edited ini) makes |
+| `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:122 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
-| `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:77 | a light count past the block (retail reads |
+| `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:106 | a light count past the block (retail reads |
 | `cpu-detect` | stub | `0x4ed790` | src/system.c:102 | CPUID feature detection (and whatever it selects) |
 | `new-handler` | stub | `0x4cfc00` | src/system.c:111 | _set_new_handler / invalid-parameter handler |
 | `disk-info` | stub | `0x4cfcf0` | src/system.c:112 | GetDiskFreeSpaceA / GetDriveTypeA of the exe's drive |

@@ -429,7 +429,7 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rs_set_texture", "rs_set_tss", "rs_set_sampler", "rs_bind_shader", "rs_invalidate", "rs_defaults",
                  "rs_select", "rs_select_cached", "rs_load_shaders", "rs_release_shaders",
                  "rs_upload_world", "rs_upload_lights", "rs_upload_camera", "rs_upload_camera2", "rs_material_shader", "rs_mesh_end",
-                 "rs_draw_mesh_rec", "rs_flush",
+                 "rs_draw_mesh_rec", "rs_flush", "rs_mesh_material", "rs_set_stream",
                  "rs_bind_vb_tl_ds", "rs_bind_vb_tl_d_t1", "rs_bind_vb_tl_ds_t1", "rs_bind_vb_tl_ds_t2", "rs_bind_vb_quads",
                  "rs_set_indices_0", "rs_set_indices_1", "rs_set_indices_2", "rs_set_indices_3"]
 

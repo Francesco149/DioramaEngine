@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**105 functions / 33,549 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.57% of bytes); 56 with an rhost hook.
+**109 functions / 36,065 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.84% of bytes); 58 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
+| `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
@@ -69,6 +70,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
 | `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
+| `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
+| `0x4d8e40` | `sub_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
 | `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |
 | `0x4d9680` | `sub_4D9680` | 119 | `rs_bind_vb_tl_d_t1` | src/rstate.c, src/rstate.h |
 | `0x4d9700` | `sub_4D9700` | 119 | `rs_bind_vb_tl_ds_t1` | src/rstate.c, src/rstate.h |
@@ -109,6 +112,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
 | `0x4e3e10` | `Reset_4E3E10` | 105 | `rs_mesh_end` | src/rmesh.c, src/rmesh.h |
+| `0x4e3e80` | `sub_4E3E80` | 2397 | `rs_mesh_material` | src/rmesh.c, src/rmesh.h |
 | `0x4e4aa0` | `sub_4E4AA0` | 108 | `rs_draw_mesh_rec` | src/rflush.c, src/rflush.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |

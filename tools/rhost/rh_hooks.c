@@ -67,7 +67,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
        H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE, H_RS_SAMPLER, H_RS_SELECT, H_RS_SELECT_CACHED, H_RS_DEFAULTS,
        H_RS_LOAD_SHADERS, H_RS_RELEASE_SHADERS, H_RS_UP_WORLD, H_RS_UP_LIGHTS, H_RS_UP_CAMERA, H_RS_UP_CAMERA2,
-       H_RS_MAT_SHADER, H_RS_MESH_END, H_RS_DRAW_MESH, H_RS_FLUSH,
+       H_RS_MAT_SHADER, H_RS_MESH_END, H_RS_DRAW_MESH, H_RS_FLUSH, H_RS_MESH_MATERIAL, H_RS_SET_STREAM,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -244,7 +244,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_DRAW_MESH };
+enum { GC_FLUSH = 1 };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -267,29 +267,18 @@ static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, ui
     g_hook_top = old;
     return r;
 }
-static uint32_t gate_sp(int site)
+/* the flush's call sites 0x4ddce5 (callback) and 0x4dd9dc (resolve): retail's body ESP */
+static uint32_t gate_sp_flush(void)
 {
-    if (!g_gc_n) rh_fatal("gates: a gated call without a replaced caller");
-    int k = g_gc_kind[g_gc_n - 1]; uint32_t e = g_gc_esp[g_gc_n - 1];
-    if (site == 1)   /* 0x4e4ad2 in 0x4e4aa0 (entry E1; 2 pushes + its float slot): E1 - 8; under the flush E1 = F - 8 */
-        return k == GC_DRAW_MESH ? e - 8 : flush_esp(e) - 16;
-    if (k != GC_FLUSH) rh_fatal("gates: a flush call site outside the flush");
-    return flush_esp(e);                                     /* 0x4ddb13, 0x4dd9dc, 0x4ddce5: the flush's body ESP */
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_FLUSH) rh_fatal("gates: a flush call site outside the flush");
+    return flush_esp(g_gc_esp[g_gc_n - 1]);
 }
 static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
 {
     uint32_t a[2] = { A(r), arg };
-    gate_call(A(fn), gate_sp(0), 0, a, 2);
+    gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
-static int b_material(int site, rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f)
-{
-    uint32_t a[4] = { model, A(mat), flags, 0 };
-    memcpy(&a[3], &f, 4);
-    return (int)gate_call(0x4e3e80u, gate_sp(site), A(c), a, 4);   /* thiscall, pops 16 */
-}
-static int b_material_tris(rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f) { return b_material(0, c, model, mat, flags, f); }
-static int b_material_mesh(rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f) { return b_material(1, c, model, mat, flags, f); }
-static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp(0), 0, NULL, 0); }
+static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -314,9 +303,9 @@ static void bind_port(void)
     g_rbatch = (rbatch *)(uintptr_t)0x5dd77cu;
     g_rquads = (rquads *)(uintptr_t)0x5e2930u;
     g_rflush_calls.draw_cb = b_draw_cb;
-    g_rflush_calls.material_tris = b_material_tris;
-    g_rflush_calls.material_mesh = b_material_mesh;
     g_rflush_calls.resolve = b_resolve;
+    g_rmatfx = (rmatfx *)(uintptr_t)0x5dd770u;
+    g_vsc = (rvsc *)(uintptr_t)0x56a090u;
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -331,7 +320,11 @@ static void check_port_tables(void)
     for (int k = 0; k < RS_NSHADER; k++)
         if (!r[k].name != !rs_vsrc_tab[k].name || (r[k].name && strcmp(r[k].name, rs_vsrc_tab[k].name)) || r[k].decl != rs_vsrc_tab[k].decl)
             rh_fatal("port table: shader record %d differs from retail ('%s')", k, r[k].name ? r[k].name : "");
-    rh_log("port tables: %d vertex declarations, %d shader records = retail\n", RS_NDECL, RS_NSHADER);
+    for (int i = 0; i < RS_VS_N; i++)
+        if (G32(0x538e14u + 4 * i) != rs_vs_by_lights[i]) rh_fatal("port table: shader-by-lights entry %d differs from retail", i);
+    if (memcmp(&rs_vsc_tab, (const void *)(uintptr_t)0x56a090u, sizeof rs_vsc_tab)) rh_fatal("port table: the wind / water constants differ from retail");
+    rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants = retail\n",
+           RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -551,19 +544,32 @@ static void rep_rs_mat_shader(hframe *f)
     g_mat_lights[g_scene->lights & 7]++;
     f->r_eax = rs_material_shader(f->a[0]);
 }
-static void rep_rs_draw_mesh(hframe *f)
+static void rep_rs_draw_mesh(hframe *f) { f->r_eax = (uint32_t)rs_draw_mesh_rec((drawrec_mesh *)(uintptr_t)f->a[0]); }
+static long g_mm[8];   /* rs_mesh_material paths (hooked calls): flat, skinned, kind 26, kind 73, other kind; water, wind, alpha != 1 */
+static void rep_rs_mesh_material(hframe *f)          /* thiscall: ecx = the draw context; the alpha as raw bits */
 {
-    gc_push(GC_DRAW_MESH, f->esp);
-    f->r_eax = (uint32_t)rs_draw_mesh_rec((drawrec_mesh *)(uintptr_t)f->a[0]);
-    gc_pop();
+    float alpha; memcpy(&alpha, &f->a[3], 4);
+    rmesh_ctx *c = (rmesh_ctx *)(uintptr_t)f->ecx; rmodel *m = (rmodel *)(uintptr_t)f->a[0]; rmaterial *mt = (rmaterial *)(uintptr_t)f->a[1];
+    g_mm[!c->textured ? 0 : m->skinned ? 1 : m->kind == 26 ? 2 : m->kind == 73 ? 3 : 4]++;
+    if (c->textured) { g_mm[5] += (mt->flags & 0x20) != 0; g_mm[6] += (mt->flags & 0x40) != 0; g_mm[7] += alpha != 1.0f; }
+    f->r_eax = (uint32_t)rs_mesh_material((rmesh_ctx *)(uintptr_t)f->ecx, (rmodel *)(uintptr_t)f->a[0], (rmaterial *)(uintptr_t)f->a[1],
+                                          f->a[2], alpha);
 }
-static long g_fl_type[5], g_fl_fx[3];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
+static void rep_rs_set_stream(hframe *f) { f->r_eax = rs_set_stream(f->a[0], (IDirect3DVertexBuffer9 *)(uintptr_t)f->a[1], f->a[2]); }
+static long g_fl_type[5], g_fl_fx[3], g_fl_mm[8];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
 static void rep_rs_flush(hframe *f)                     /* retail: xor eax,eax; mov al,1 */
 {
     for (int i = 0; i < DRAW_LAYERS; i++)
         for (uint32_t off = 0, n = 0; off < g_drawlayers[i].used && n < RB_RECS; n++) {
             drawrec *r = (drawrec *)(g_drawlayers[i].base + off);
             g_fl_type[r->type < 4 ? r->type : 4]++;
+            if (r->type == 1 || r->type == 3) {                     /* the material paths these records take */
+                rmesh_ctx *c = r->type == 1 ? ((drawrec_mesh *)r)->ctx : ((drawrec_tri *)r)->ctx;
+                rmodel *m = r->type == 1 ? ((drawrec_mesh *)r)->model : ((drawrec_tri *)r)->model;
+                rmaterial *mt = r->type == 1 ? ((drawrec_mesh *)r)->mat : ((drawrec_tri *)r)->mat;
+                g_fl_mm[!c->textured ? 0 : m->skinned ? 1 : m->kind == 26 ? 2 : m->kind == 73 ? 3 : 4]++;
+                if (c->textured) { g_fl_mm[5] += (mt->flags & 0x20) != 0; g_fl_mm[6] += (mt->flags & 0x40) != 0; g_fl_mm[7] += mt->alpha != 1.0f; }
+            }
             off += r->size;
         }
     g_fl_fx[0] += g_scene->overlay != 0; g_fl_fx[1] += g_scene->fade != 0; g_fl_fx[2] += g_scene->blur != 0 && g_scene->blur_n;
@@ -636,6 +642,8 @@ static hook_t H[H_N] = {
     [H_RS_MESH_END]     = { "rs_mesh_end",         0x4e3e10u, 0, NULL, NULL, rep_rs_mesh_end },
     [H_RS_DRAW_MESH]    = { "rs_draw_mesh_rec",    0x4e4aa0u, 0, NULL, NULL, rep_rs_draw_mesh },
     [H_RS_FLUSH]        = { "rs_flush",            0x4dd9b0u, 0, NULL, NULL, rep_rs_flush },
+    [H_RS_MESH_MATERIAL] = { "rs_mesh_material",   0x4e3e80u, 16, NULL, NULL, rep_rs_mesh_material },
+    [H_RS_SET_STREAM]   = { "rs_set_stream",       0x4d8e40u, 0, NULL, NULL, rep_rs_set_stream },
     [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
     [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
     [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
@@ -690,8 +698,13 @@ void rh_hooks_report(void)
         rh_log("hook-note rs_select by combiner: %ld %ld %ld %ld %ld %ld %ld %ld; id bits set %08x, clear %08x\n", g_sel_case[0],
                g_sel_case[1], g_sel_case[2], g_sel_case[3], g_sel_case[4], g_sel_case[5], g_sel_case[6], g_sel_case[7], g_sel_or, ~g_sel_and);
     if (H[H_RS_FLUSH].mode == 2)
-        rh_log("hook-note rs_flush records by type 0-3: %ld %ld %ld %ld (other %ld); frames with overlay %ld fade %ld blur %ld\n",
-               g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2]);
+        rh_log("hook-note rs_flush records by type 0-3: %ld %ld %ld %ld (other %ld); frames with overlay %ld fade %ld blur %ld; "
+               "mesh records flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",
+               g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2],
+               g_fl_mm[0], g_fl_mm[1], g_fl_mm[2], g_fl_mm[3], g_fl_mm[4], g_fl_mm[5], g_fl_mm[6], g_fl_mm[7]);
+    if (H[H_RS_MESH_MATERIAL].mode == 2)
+        rh_log("hook-note rs_mesh_material (hooked calls) flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",
+               g_mm[0], g_mm[1], g_mm[2], g_mm[3], g_mm[4], g_mm[5], g_mm[6], g_mm[7]);
     if (H[H_RS_MAT_SHADER].mode == 2)
         rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],

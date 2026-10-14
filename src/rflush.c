@@ -11,32 +11,15 @@ static rquads s_rquads;
 rbatch *g_rbatch = &s_rbatch;
 rquads *g_rquads = &s_rquads;
 
-static int no_mesh_material(rmesh_ctx *ctx, uint32_t model, uint32_t *mat, uint32_t flags, float f)
-{
-    (void)ctx; (void)model; (void)mat; (void)flags; (void)f;
-    /* PORT-DEBT(mesh-material, stub, 0x4e3e80): a mesh's material setup (vertex streams, textures,
-     * render mode, shader, c2) is not ported — rhost gates retail's */
-    return 0;
-}
 static void no_resolve(void)
 {
     /* PORT-DEBT(resolve, stub, 0x4f17f0): the resolve pass (clear + a second flush 0x4f1330 into
      * the resolve targets) is not ported — rhost gates retail's */
 }
 static void call_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg) { fn(r, arg); }
-rflush_calls g_rflush_calls = { call_cb, no_mesh_material, no_mesh_material, no_resolve };
+rflush_calls g_rflush_calls = { call_cb, no_resolve };
 
 #define DEV (g_rd->dev)
-
-/* the flush's inline render-state compare-then-set */
-static void rs_cached(D3DRENDERSTATETYPE st, uint32_t v)
-{
-    if (g_rs->rs[st] == v) return;
-    g_rs->rs[st] = v;
-    IDirect3DDevice9_SetRenderState(DEV, st, v);
-}
-
-static float mat_f(const uint32_t *mat) { float f; memcpy(&f, mat + 3, 4); return f; }
 
 /* FUN_004e4aa0: one submesh: object-space lights, transforms, the material, the draw, the end.
  * Returns the mesh end's result, or the draw's when the end had nothing to reset (retail's EAX). */
@@ -44,7 +27,7 @@ int rs_draw_mesh_rec(drawrec_mesh *r)
 {
     rs_upload_lights(r->world);
     rs_upload_world(r->world);
-    g_rflush_calls.material_mesh(r->ctx, r->model, r->mat, r->h.flags, mat_f(r->mat));
+    rs_mesh_material(r->ctx, r->model, r->mat, r->h.flags, r->mat->alpha);
     const rsubmesh *s = r->sub;
     HRESULT hr = IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, 0, s->min_index, s->num_verts,
                                                        3 * s->first_tri, s->tris);
@@ -67,7 +50,7 @@ static uint32_t draw_quads(uint32_t k, uint32_t n)
         if (cnt >= RQ_QUADS) break;
     }
     rs_select_cached(rs_material_shader(r->mode));
-    rs_cached(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
+    rs_set_rs_cached(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
     rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)r->tex);
     rs_upload_world(r->world);
     d3dvbuf *vb = rs_bind_vb_quads();
@@ -100,7 +83,7 @@ static uint32_t draw_tris(uint32_t k, uint32_t n)
     uint32_t cnt = j - k;
     rs_upload_lights(r->world);
     rs_upload_world(r->world);
-    g_rflush_calls.material_tris(r->ctx, r->model, r->mat, r->h.flags, mat_f(r->mat));
+    rs_mesh_material(r->ctx, r->model, r->mat, r->h.flags, r->mat->alpha);
     d3dibuf *ib = rs_set_indices_0();
     uint32_t start;
     void *p = d3dibuf_lock_ring(ib, 3 * cnt, &start, 2 * ib->pos, 6 * cnt);
@@ -139,16 +122,6 @@ static void layer5_lists(void)
         }
     }
     rs_upload_camera();
-}
-
-/* the fade / blur strengths turn into the texture factor's alpha: the mantissa bits of (s + 1),
- * saturated at 2 (x87: the sum rounds to a float) */
-static uint32_t factor_of(float s)
-{
-    float v = s + 1.0;
-    uint32_t b;
-    memcpy(&b, &v, 4);
-    return -(b >> 30) | (b << 9) | 0xFFFFFFu;
 }
 
 /* the screen quad of the scene (VB 5, strip) */
@@ -237,21 +210,21 @@ static void layer12_effects(int overlay)
         IDirect3DDevice9_SetDepthStencilSurface(DEV, (IDirect3DSurface9 *)(uintptr_t)X->overlay_ds);
         g_rbatch->rt_state = 4;
         rs_select_cached(1);
-        rs_cached(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
+        rs_set_rs_cached(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
         rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)X->overlay_tex);
         draw_screen_quad(vb, S->quad);
     }
     if (S->fade != 0) {
-        uint32_t f = factor_of(S->fade);
+        uint32_t f = rs_alpha_factor(S->fade);
         rs_select_cached(0x1041);
-        rs_cached(D3DRS_TEXTUREFACTOR, f);
+        rs_set_rs_cached(D3DRS_TEXTUREFACTOR, f);
         rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)X->overlay_tex);
         draw_screen_quad(vb, S->quad);
     }
     if (S->blur != 0 && S->blur_n) {
-        uint32_t f = factor_of(S->blur);
+        uint32_t f = rs_alpha_factor(S->blur);
         rs_select_cached(0x5041);
-        rs_cached(D3DRS_TEXTUREFACTOR, f);
+        rs_set_rs_cached(D3DRS_TEXTUREFACTOR, f);
         rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)X->overlay_tex);
         draw_blur(vb);
     }

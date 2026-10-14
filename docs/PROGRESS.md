@@ -26,6 +26,11 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - The D3D stream hashed input-pointer values: a port passing its own tables could never match.
   Content-hashed input pointers are DATA markers now; expected.json re-blessed (det PASS). Hybrid:
   45 port functions → = pure. All 241 shipped `.vso` are whole dwords (new real-data test).
+- `src/rmesh.c`: the mesh material `FUN_004e3e80` (flat pass; skinned / morph / kind 26 / 73
+  families over the 145-entry shader block; wind / water constants bound at `0x56a090`; alpha as
+  texture factor), the cached stream setter `FUN_004d8e40`; the flush now calls it directly (its
+  two gates removed). Hybrid: 55 port functions → = pure (kinds 26 / 73, wind, water, alpha run;
+  flat and skinned never in newgame-intro).
 - `src/rflush.c`: the draw-list flush `FUN_004dd9b0` and the submesh record `FUN_004e4aa0` (the
   x87 radial-blur maths runs under the in-game 24-bit precision control, so float C matches).
   Its first hybrid ran the draw callbacks on the hook stack and broke three ways, each now fixed

@@ -3,8 +3,8 @@
  * callbacks, meshes, batched quads, batched mesh triangles — with extra passes after layer 5 (the
  * scene's 10 triangle lists) and layer 12 (overlay / fade / radial-blur quads). Its staging
  * buffers are retail .bss and part of the state: retail layout behind g_rbatch / g_rquads
- * (tools/rhost binds 0x5dd77c / 0x5e2930). The mesh material setup (0x4e3e80), the resolve pass
- * (0x4f17f0) and the draw callbacks are reached through g_rflush_calls.
+ * (tools/rhost binds 0x5dd77c / 0x5e2930). The resolve pass (0x4f17f0) and the draw callbacks are
+ * reached through g_rflush_calls.
  * docs/findings/renderer-state.md. */
 #pragma once
 #include <stdint.h>
@@ -46,8 +46,8 @@ typedef struct drawrec_cb {               /* type 0 */
 typedef struct drawrec_mesh {             /* type 1: one submesh */
     drawrec h;
     rmesh_ctx *ctx;                       /* +C */
-    uint32_t model;                       /* +10 the second argument of 0x4e3e80 */
-    uint32_t *mat;                        /* +14 material (float at +0xC goes along) */
+    rmodel *model;                        /* +10 */
+    rmaterial *mat;                       /* +14 (its alpha goes along) */
     const rsubmesh *sub;                  /* +18 */
     const D3DMATRIX *world;               /* +1C */
 } drawrec_mesh;
@@ -62,8 +62,8 @@ typedef struct drawrec_tri {              /* type 3: one triangle of a mesh, bat
     drawrec h;
     uint32_t unk_c;
     rmesh_ctx *ctx;                       /* +10 */
-    uint32_t model;                       /* +14 */
-    uint32_t *mat;                        /* +18 */
+    rmodel *model;                        /* +14 */
+    rmaterial *mat;                       /* +18 */
     const rsubmesh *sub;                  /* +1C */
     const D3DMATRIX *world;               /* +20 */
     uint16_t idx[3];                      /* +24 */
@@ -87,8 +87,6 @@ extern rquads *g_rquads;
  * zeroed in every run). The port's defaults: direct calls / PORT-DEBT stubs. */
 typedef struct rflush_calls {
     void (*draw_cb)(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg);   /* 0x4ddce7 type-0 callback */
-    int (*material_tris)(rmesh_ctx *ctx, uint32_t model, uint32_t *mat, uint32_t flags, float f);  /* 0x4ddb13 → 0x4e3e80 */
-    int (*material_mesh)(rmesh_ctx *ctx, uint32_t model, uint32_t *mat, uint32_t flags, float f);  /* 0x4e4ad2 → 0x4e3e80 */
     void (*resolve)(void);                                                        /* 0x4dd9dc → 0x4f17f0 */
 } rflush_calls;
 extern rflush_calls g_rflush_calls;

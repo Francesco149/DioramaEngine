@@ -12,6 +12,11 @@ HRESULT rs_upload_camera(void);                      /* FUN_0043bb30 */
 HRESULT rs_upload_camera2(void);                     /* FUN_004a2990 */
 uint32_t rs_material_shader(uint32_t id);            /* FUN_004dae80 */
 
-/* the vertex shader by the scene's light count from one of the five tables at .rdata 0x538e14 */
-enum { RS_VS_COVER = 0, RS_VS_L = 5, RS_VS_S = 10, RS_VS_DT_L = 15, RS_VS_DT_S = 20 };
+/* the vertex shader by the scene's light count from one of the 29 five-entry tables at .rdata
+ * 0x538e14..0x539058 (RS_VST(va): the table at retail address va) */
+#define RS_VS_N 145
+#define RS_VST(va) ((int)(((va) - 0x538e14u) / 4))
+enum { RS_VS_COVER = RS_VST(0x538e14), RS_VS_L = RS_VST(0x538e28), RS_VS_S = RS_VST(0x538e3c),
+       RS_VS_DT_L = RS_VST(0x538e50), RS_VS_DT_S = RS_VST(0x538e64) };
+extern const uint8_t rs_vs_by_lights[RS_VS_N];
 uint32_t rs_vs_for(int table);

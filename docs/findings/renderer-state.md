@@ -20,6 +20,22 @@ target, the fade quad (mode 0x1041) and the radial blur fan (mode 0x5041, ≤ 8 
 a centre; u, v by the power-of-two back buffer); the texture factor's alpha comes from the
 mantissa bits of strength + 1. Everything restored after; the flush clears `0x5e62a4..0x5e62ab`.
 
+## The mesh material `0x4e3e80` (`src/rmesh.c`)
+
+Thiscall on the draw context (`+0x1b4` textured, `+0x1d4` morph pair, `+0x1d8` c2 set, `+0x1dc` /
+`+0x1e0` water wave), with the model (`+0x50` skinned shader base, `+0x54` skinned, `+0x58` kind,
+`+0x64` 32-byte vertex streams, `+0x68` index buffer), the material (`+0` flags, `+4` factor RGB,
+`+8` render-mode bits, `+0xc` alpha, `+0x18` c2, `+0x88/8c/90` textures), the record's flag byte
+and the alpha. Stream 0 + indices always; untextured contexts take the flat pass (mode 0x3d00,
+pixel shader 0, shader 2 / 3 / 17 by the stream's FVF or the skinned base + 101 / 161). Otherwise
+the vertex shader comes from the light-count tables `0x538e78..0x539044` by model kind (26, 73,
+skinned with or without morph targets; any other kind is itself the shader index) and flags:
+cover map (c3, stage-1 cover texture), the second-texture path (`0x5e2788`, `id_bits2`), `0x400`
+(texture `0x5e27a8`), water (c32..c35 from `0x56a0d0`: time × 0.05, the context's wave, × 0.75)
+and wind (`0x56a090`: time) shaders when the config enables them. An alpha ≠ 1 becomes the
+texture factor's alpha (mode bit 0x1000); flags 0/3 blend; the combiner picks the stage textures.
+Callers: the flush, `0x4e4aa0`, `0x4e4800`, `0x4e4b10`, `0x4f1330`.
+
 ## Per-frame flow (the pump `FUN_0040ae90`)
 
 Game objects append records to 14 **draw layers** during the update; the frame end runs

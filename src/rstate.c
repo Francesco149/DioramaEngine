@@ -43,6 +43,21 @@ uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value)
     return (uint32_t)IDirect3DDevice9_SetSamplerState(DEV, stage, (D3DSAMPLERSTATETYPE)type, value);
 }
 
+/* FUN_004d8e40: stream n's vertex buffer through the cache (offset 0); the stream when cached */
+uint32_t rs_set_stream(uint32_t n, IDirect3DVertexBuffer9 *vb, uint32_t stride)
+{
+    if (g_rs->stream_vb[n] == (uint32_t)(uintptr_t)vb) return n;
+    g_rs->stream_vb[n] = (uint32_t)(uintptr_t)vb;
+    return (uint32_t)IDirect3DDevice9_SetStreamSource(DEV, n, vb, 0, stride);
+}
+
+void rs_set_rs_cached(D3DRENDERSTATETYPE state, uint32_t value)
+{
+    if (g_rs->rs[state] == value) return;
+    g_rs->rs[state] = value;
+    IDirect3DDevice9_SetRenderState(DEV, state, value);
+}
+
 /* the inline render-state compare-then-set of 0x4e1880: `keep` when cached, else SetRenderState's result */
 static uint32_t set_rs(D3DRENDERSTATETYPE state, uint32_t value, uint32_t keep)
 {
