@@ -10,9 +10,9 @@
 
 /* status codes retail returns */
 #define NNK_E_FAIL     ((int32_t)0x80004005)
-#define NNK_E_NOTFOUND ((int32_t)0x81070009)
-#define NNK_E_READ     ((int32_t)0x8107000A)
-#define NNK_E_SEEK     ((int32_t)0x8107000C)
+#define NNK_E_NOTFOUND ((int32_t)0x80FF0009)
+#define NNK_E_READ     ((int32_t)0x80FF000A)
+#define NNK_E_SEEK     ((int32_t)0x80FF000C)
 
 typedef struct nnk_rec {
     uint32_t hash;      /* +0 FUN_004d2d30(name); table sorted ascending */

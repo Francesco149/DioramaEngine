@@ -60,3 +60,26 @@ status line (f300…f3000). Which precision each piece of game logic actually ru
 measured per function (log the CW at hooks) before porting float code; a faithful port has to
 reproduce it.
 
+## 6. "Key = value" defines the key "Key "
+
+The ini reader (`FUN_004c7a00` tokenizer → `FUN_004cc180`) collapses runs of blanks but keeps one
+before `=`, and the key is everything before `=`. `Windowed = 1` therefore defines the key
+`"Windowed "`, which an exact, case-sensitive lookup (`FUN_004c8b90`) for `"Windowed"` never
+finds — the setting is silently ignored. Only `Key=value` works (blanks after `=` are skipped).
+Section names, by contrast, match case-insensitively.
+
+## 7. Unquoted ini strings lose their first character
+
+The string getter (`FUN_004c8ca0`) assumes a quoted value: it starts copying at the 2nd character
+and cuts at the last `"`. `PlayerName=Adol` reads back as `dol`. The config tool always writes
+quotes, so only hand-edited files hit this.
+
+## 8. A lead byte followed by '0' ends a copy
+
+The bounded MBCS copy `FUN_004c34c0` (used for ini keys) stops when an SJIS lead byte is followed
+by the *character* `'0'` (it compares the trail byte with 48 instead of 0). Harmless for ASCII keys.
+
+Evidence for #6–#8: the port (`src/ini.c`) implements them, its host tests assert them, and the
+rhost differential hooks (`ini_int`/`ini_float`/`ini_str`) agree with retail on an ini containing
+each case (2026-10-14).
+

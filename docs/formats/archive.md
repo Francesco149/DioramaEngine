@@ -101,7 +101,7 @@ return h % 0xFFF1;
 ## Reading — `FUN_004d3820` (open) / `FUN_004d3240` (read)
 
 A file handle is `{entry *e; uint32_t pos;}` (`FUN_004d31e0` resets it). Open = lookup
-(fails with `0x81070009` when absent). Read clamps to `e->size - pos`, then by slot:
+(fails with `0x80FF0009` when absent). Read clamps to `e->size - pos`, then by slot:
 - mapped `.na` (slot's view at `+268`) → `memcpy`;
 - `.na` opened `FILE_FLAG_OVERLAPPED` (`+12` flags bit 30, chosen when `DAT_005dac1c >= 0xB`)
   → `ReadFileEx` + `SleepEx(INFINITE, TRUE)`;

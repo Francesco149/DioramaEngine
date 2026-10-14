@@ -111,3 +111,17 @@ unsigned char *mbcs_rchr(const unsigned char *s, unsigned c)
     }
     return (unsigned char *)r;
 }
+
+unsigned char *mbcs_chr(const unsigned char *s, unsigned c)
+{
+    if (!g_cp) mbcs_init(0);
+    for (const unsigned char *p = s;; p++) {
+        if (g_lead[*p]) {
+            if (!p[1]) return NULL;
+            p++;
+            continue;
+        }
+        if (*p == c) return (unsigned char *)p;
+        if (!*p) return NULL;
+    }
+}

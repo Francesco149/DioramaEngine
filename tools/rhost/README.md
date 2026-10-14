@@ -77,6 +77,8 @@ calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `
 | `pacer_measure` | `FUN_004dd060` | `pacer_measure` | full-state shadow 603 / 0 |
 | `pacer_substep` | `FUN_004dcf10` | `pacer_substep` | full-state shadow 1,199 / 0 |
 
+| `ini_int` / `ini_float` / `ini_str` | `FUN_004c8f10` / `FUN_004c8f80` / `FUN_004c8ca0` (thiscall, STL object) | `src/ini.c` — differential: the port parses the same file, selects the section retail has selected | boot: 76 / 4 / 40 queries, 0 diverge (also on an ini built to hit quirks #6–#8) |
+
 Hybrid (2026-10-14): `replace:` nnk_find + nnk_decrypt + pacer_init + pacer_measure +
 pacer_substep over the boot → `state_sem` identical to pure retail (`7640eeabe7087a7a`).
 Port code reaches OS time through `src/sysapi.h` (`g_sys`), which the hooks rebind to rhost's

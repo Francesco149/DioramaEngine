@@ -15,3 +15,4 @@ uint32_t mbcs_codepage(void);
 int mbcs_islead(uint8_t c);
 unsigned char *mbcs_upr(unsigned char *s);         /* _mbsupr (FUN_004fcf08 wraps _mbsupr_s_l) */
 unsigned char *mbcs_rchr(const unsigned char *s, unsigned c);   /* _mbsrchr */
+unsigned char *mbcs_chr(const unsigned char *s, unsigned c);    /* _mbschr */

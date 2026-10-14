@@ -13,6 +13,7 @@
 #include "mbcs.h"
 #include "pacer.h"
 #include "sysapi.h"
+#include "ini.h"
 
 typedef struct {
     const char *name; uint32_t va; void *wrapper;
@@ -22,7 +23,7 @@ typedef struct {
 } hook_t;
 
 static hook_t H[];
-enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_N };
+enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -128,6 +129,67 @@ static uint8_t __cdecl w_pacer_measure(void) { pctx_t c = { 0, 0, 0 }; return sh
 static uint8_t __cdecl w_pacer_substep(void) { pctx_t c = { 0, 0, 0 }; return shadow_closure(&H[H_PACER_SUBSTEP], r_substep, p_substep, &c); }
 static uint8_t __cdecl w_pacer_init(uint32_t a, uint32_t b) { pctx_t c = { a, b, 0 }; return shadow_closure(&H[H_PACER_INIT], r_init, p_init, &c); }
 
+/* ---- the ini getters (FUN_004c8f10 int, FUN_004c8f80 float, FUN_004c8ca0 string; thiscall on an
+ * STL-based object): differential — the port parses the same file (path = the object's std::string
+ * at +0), selects the section retail has selected (index +52 into the 52-byte section vector at
+ * +40, each starting with its name std::string) and must return the same status and value ---- */
+static const char *stdstr(uint32_t s) { return G32(s + 24) >= 16 ? (const char *)(uintptr_t)G32(s + 4) : (const char *)(uintptr_t)(s + 4); }
+static ini g_pini; static char g_pini_path[MAX_PATH]; static FILETIME g_pini_t;
+static ini *port_ini_for(void *self)
+{
+    const char *path = stdstr((uint32_t)(uintptr_t)self);
+    char rp[MAX_PATH];
+    const char *q = rh_files_resolve(path, 0, rp, sizeof rp);
+    WIN32_FILE_ATTRIBUTE_DATA fa; memset(&fa, 0, sizeof fa);
+    GetFileAttributesExA(q, GetFileExInfoStandard, &fa);
+    if (strcmp(g_pini_path, q) || memcmp(&fa.ftLastWriteTime, &g_pini_t, sizeof g_pini_t)) {
+        if (g_pini.secs) ini_free(&g_pini);
+        ini_init(&g_pini, q);
+        ini_load(&g_pini);
+        snprintf(g_pini_path, sizeof g_pini_path, "%s", q);
+        g_pini_t = fa.ftLastWriteTime;
+    }
+    uint32_t idx = G32((uint32_t)(uintptr_t)self + 52), sec = G32((uint32_t)(uintptr_t)self + 40) + 52 * idx;
+    ini_select(&g_pini, stdstr(sec));
+    return &g_pini;
+}
+typedef int32_t (__attribute__((thiscall)) *gint_t)(void *, const char *, int32_t *);
+typedef int32_t (__attribute__((thiscall)) *gflt_t)(void *, const char *, float *);
+typedef int32_t (__attribute__((thiscall)) *gstr_t)(void *, const char *, char *, int, int);
+static int32_t __attribute__((thiscall)) w_ini_int(void *self, const char *key, int32_t *out)
+{
+    hook_t *h = &H[H_INI_INT];
+    int32_t r = ((gint_t)(uintptr_t)h->va)(self, key, out);
+    if (sample(h)) {
+        int32_t pv = 0, pr = ini_get_int(port_ini_for(self), key, &pv);
+        h->compared++;
+        if (pr != r || (r >= 0 && pv != *out)) diverged(h, "[%s] %s: retail %08x/%d port %08x/%d", g_pini.secs[g_pini.cur].name, key, r, r >= 0 ? *out : 0, pr, pv);
+    }
+    return r;
+}
+static int32_t __attribute__((thiscall)) w_ini_float(void *self, const char *key, float *out)
+{
+    hook_t *h = &H[H_INI_FLOAT];
+    int32_t r = ((gflt_t)(uintptr_t)h->va)(self, key, out);
+    if (sample(h)) {
+        float pv = 0; int32_t pr = ini_get_float(port_ini_for(self), key, &pv);
+        h->compared++;
+        if (pr != r || (r >= 0 && memcmp(&pv, out, 4))) diverged(h, "%s: retail %08x port %08x", key, r, pr);
+    }
+    return r;
+}
+static int32_t __attribute__((thiscall)) w_ini_str(void *self, const char *key, char *out, int n, int esc)
+{
+    hook_t *h = &H[H_INI_STR];
+    int32_t r = ((gstr_t)(uintptr_t)h->va)(self, key, out, n, esc);
+    if (sample(h)) {
+        char pv[1100] = { 0 }; int32_t pr = ini_get_str(port_ini_for(self), key, pv, n < (int)sizeof pv ? n : (int)sizeof pv, esc);
+        h->compared++;
+        if (pr != r || (r >= 0 && strcmp(pv, out))) diverged(h, "%s: retail %08x '%s' port %08x '%s'", key, r, r >= 0 ? out : "", pr, pv);
+    }
+    return r;
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]    = { "nnk_hash",    0x4d2d30u, (void *)w_nnk_hash },
     [H_NNK_DECRYPT] = { "nnk_decrypt", 0x4e5b00u, (void *)w_nnk_decrypt },
@@ -135,6 +197,9 @@ static hook_t H[H_N] = {
     [H_PACER_MEASURE] = { "pacer_measure", 0x4dd060u, (void *)w_pacer_measure },
     [H_PACER_SUBSTEP] = { "pacer_substep", 0x4dcf10u, (void *)w_pacer_substep },
     [H_PACER_INIT]    = { "pacer_init",    0x4dd2a0u, (void *)w_pacer_init },
+    [H_INI_INT]       = { "ini_int",       0x4c8f10u, (void *)w_ini_int },
+    [H_INI_FLOAT]     = { "ini_float",     0x4c8f80u, (void *)w_ini_float },
+    [H_INI_STR]       = { "ini_str",       0x4c8ca0u, (void *)w_ini_str },
 };
 
 void rh_hooks_install(void)
