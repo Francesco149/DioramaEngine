@@ -73,6 +73,14 @@ calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `
 | `nnk_hash` | `FUN_004d2d30` | `src/nnk.c nnk_hash` | shadow 4,444 calls / 0 diverge |
 | `nnk_decrypt` | `FUN_004e5b00` | `nnk_decrypt` | shadow 8 / 0; replace: end state identical |
 | `nnk_find` | `FUN_004d36e0` (thiscall on the VFS at 0x5dac28) | `nnk_find` | shadow 4,444 / 0; replace: end state identical |
+| `pacer_init` | `FUN_004dd2a0` | `src/pacer.c` (bound to retail's 0x56a030 / 0x5e64d0 + the virtual clock) | full-state shadow 1 / 0 |
+| `pacer_measure` | `FUN_004dd060` | `pacer_measure` | full-state shadow 603 / 0 |
+| `pacer_substep` | `FUN_004dcf10` | `pacer_substep` | full-state shadow 1,199 / 0 |
+
+Hybrid (2026-10-14): `replace:` nnk_find + nnk_decrypt + pacer_init + pacer_measure +
+pacer_substep over the boot → `state_sem` identical to pure retail (`7640eeabe7087a7a`).
+Port code reaches OS time through `src/sysapi.h` (`g_sys`), which the hooks rebind to rhost's
+virtual clock.
 
 ## Windows plumbing (separate from the siblings — all can run at once)
 

@@ -9,7 +9,7 @@ LDF=(-Wl,--image-base,0x200000 -Wl,--large-address-aware -Wl,--disable-dynamicba
 PORT_FLAGS=(-std=gnu11 -O2 -march=i686 -mfpmath=387)
 mkdir -p "$B"
 PORT_OBJS=()
-for f in nnk mbcs system rterror inflate; do
+for f in nnk mbcs system rterror inflate pacer sysapi; do
     $CC "${PORT_FLAGS[@]}" -I"$S" -c -o "$B/port_$f.o" "$S/$f.c"
     PORT_OBJS+=("$B/port_$f.o")
 done

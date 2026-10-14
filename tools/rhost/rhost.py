@@ -362,7 +362,7 @@ def cmd_corpus(a):
     return 0 if done == len(names) else 1
 
 
-VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find"]
+VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep"]
 
 
 def cmd_verify(a):

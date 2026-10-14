@@ -11,6 +11,8 @@
 #include "rhost.h"
 #include "nnk.h"
 #include "mbcs.h"
+#include "pacer.h"
+#include "sysapi.h"
 
 typedef struct {
     const char *name; uint32_t va; void *wrapper;
@@ -20,7 +22,7 @@ typedef struct {
 } hook_t;
 
 static hook_t H[];
-enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_N };
+enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -85,10 +87,54 @@ static nnk_rec *__attribute__((thiscall)) w_nnk_find(void *self, const char *nam
     return r;
 }
 
+/* ---- the frame pacer (src/pacer.c bound to retail's globals 0x56a030 / 0x5e64d0 and to rhost's
+ * virtual clock): closure shadows — retail, then the port on the identical pre-state, every state
+ * dword compared (rh_shadow_ex) ---- */
+static DWORD (WINAPI *r_tgt)(void);
+static BOOL (WINAPI *r_qpc)(LARGE_INTEGER *);
+static BOOL (WINAPI *r_qpf)(LARGE_INTEGER *);
+static uint32_t b_tgt(void) { return r_tgt(); }
+static int b_qpc(int64_t *o) { LARGE_INTEGER v; int r = r_qpc(&v); *o = v.QuadPart; return r; }
+static int b_qpf(int64_t *o) { LARGE_INTEGER v; int r = r_qpf(&v); *o = v.QuadPart; return r; }
+static void bind_port(void)
+{
+    r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
+    g_sys.timeGetTime = b_tgt; g_sys.QueryPerformanceCounter = b_qpc; g_sys.QueryPerformanceFrequency = b_qpf;
+    g_pacer_cfg = (pacer_cfg *)(uintptr_t)0x56a030u;
+    g_pacer = (pacer_state *)(uintptr_t)0x5e64d0u;
+    g_pacer_on_lag = (void (*)(void))(uintptr_t)0x4d3bf0u;
+}
+typedef struct { uint32_t a, b; uint8_t ret; } pctx_t;
+static void r_measure(void *c) { ((pctx_t *)c)->ret = ((uint8_t (__cdecl *)(void))(uintptr_t)H[H_PACER_MEASURE].va)(); }
+static void p_measure(void *c) { ((pctx_t *)c)->ret = (uint8_t)pacer_measure(); }
+static void r_substep(void *c) { ((pctx_t *)c)->ret = ((uint8_t (__cdecl *)(void))(uintptr_t)H[H_PACER_SUBSTEP].va)(); }
+static void p_substep(void *c) { ((pctx_t *)c)->ret = (uint8_t)pacer_substep(); }
+static void r_init(void *c) { pctx_t *x = c; x->ret = ((uint8_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)H[H_PACER_INIT].va)(x->a, x->b); }
+static void p_init(void *c) { pctx_t *x = c; x->ret = (uint8_t)pacer_init(x->a, x->b); }
+static uint8_t shadow_closure(hook_t *h, void (*rf)(void *), void (*pf)(void *), pctx_t *c)
+{
+    if (h->mode == 2) { h->calls++; pf(c); return c->ret; }
+    if (!sample(h)) { rf(c); return c->ret; }
+    char why[256];
+    pctx_t pc = *c;
+    int r = rh_shadow_ex(h->name, rf, pf, c, why, sizeof why);
+    if (r < 0) { h->skipped++; return c->ret; }
+    h->compared++;
+    (void)pc;
+    if (r) diverged(h, "%s", why);
+    return c->ret;
+}
+static uint8_t __cdecl w_pacer_measure(void) { pctx_t c = { 0, 0, 0 }; return shadow_closure(&H[H_PACER_MEASURE], r_measure, p_measure, &c); }
+static uint8_t __cdecl w_pacer_substep(void) { pctx_t c = { 0, 0, 0 }; return shadow_closure(&H[H_PACER_SUBSTEP], r_substep, p_substep, &c); }
+static uint8_t __cdecl w_pacer_init(uint32_t a, uint32_t b) { pctx_t c = { a, b, 0 }; return shadow_closure(&H[H_PACER_INIT], r_init, p_init, &c); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]    = { "nnk_hash",    0x4d2d30u, (void *)w_nnk_hash },
     [H_NNK_DECRYPT] = { "nnk_decrypt", 0x4e5b00u, (void *)w_nnk_decrypt },
     [H_NNK_FIND]    = { "nnk_find",    0x4d36e0u, (void *)w_nnk_find },
+    [H_PACER_MEASURE] = { "pacer_measure", 0x4dd060u, (void *)w_pacer_measure },
+    [H_PACER_SUBSTEP] = { "pacer_substep", 0x4dcf10u, (void *)w_pacer_substep },
+    [H_PACER_INIT]    = { "pacer_init",    0x4dd2a0u, (void *)w_pacer_init },
 };
 
 void rh_hooks_install(void)
@@ -96,6 +142,7 @@ void rh_hooks_install(void)
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
     if (!O.hooks) return;
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
+    bind_port();
     char b[512]; snprintf(b, sizeof b, "%s", O.hooks);
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
         char *c = strchr(t, ':'); if (!c) rh_fatal("bad hook spec %s", t);

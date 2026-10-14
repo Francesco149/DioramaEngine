@@ -1,0 +1,17 @@
+/* sysapi.c — see sysapi.h. */
+#include "sysapi.h"
+#include "win32.h"
+
+#ifdef _WIN32
+#include <mmsystem.h>
+static uint32_t real_timeGetTime(void) { return timeGetTime(); }
+static int real_qpc(int64_t *o) { LARGE_INTEGER v; int r = QueryPerformanceCounter(&v); *o = v.QuadPart; return r; }
+static int real_qpf(int64_t *o) { LARGE_INTEGER v; int r = QueryPerformanceFrequency(&v); *o = v.QuadPart; return r; }
+#else
+#include <time.h>
+static uint32_t real_timeGetTime(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint32_t)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
+static int real_qpc(int64_t *o) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); *o = (int64_t)t.tv_sec * 10000000 + t.tv_nsec / 100; return 1; }
+static int real_qpf(int64_t *o) { *o = 10000000; return 1; }
+#endif
+
+sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf };

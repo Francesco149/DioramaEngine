@@ -9,9 +9,10 @@
 CC      := gcc
 SAN     := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 CFLAGS  := -std=gnu11 -g -O1 -Wall -Wextra -Wno-unused-parameter -I../src -I. $(SAN) -MMD -MP
-LDFLAGS := $(SAN)
+LDFLAGS := $(SAN) -lm
 
 PORT    := ../src/inflate.c ../src/mbcs.c ../src/nnk.c ../src/unpack.c ../src/system.c ../src/rterror.c \
+           ../src/pacer.c ../src/sysapi.c \
            ../src/host/win32_host.c
 TESTS   := $(wildcard test_*.c)
 B       := build
