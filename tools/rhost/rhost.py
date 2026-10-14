@@ -365,7 +365,9 @@ def cmd_corpus(a):
     return 0 if done == len(names) else 1
 
 
-VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep", "ini_int", "ini_float", "ini_str"]
+VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep", "ini_int", "ini_float", "ini_str",
+                "crandom_init", "crandom_reload", "random_u32", "random_u15", "random_discard",
+                "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch"]
 
 
 def cmd_verify(a):

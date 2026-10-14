@@ -14,6 +14,8 @@
 #include "pacer.h"
 #include "sysapi.h"
 #include "ini.h"
+#include "crandom.h"
+#include "drawlist.h"
 
 typedef struct {
     const char *name; uint32_t va; void *wrapper;
@@ -23,7 +25,9 @@ typedef struct {
 } hook_t;
 
 static hook_t H[];
-enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR, H_N };
+enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
+       H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
+       H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -104,6 +108,8 @@ static void bind_port(void)
     g_pacer_cfg = (pacer_cfg *)(uintptr_t)0x56a030u;
     g_pacer = (pacer_state *)(uintptr_t)0x5e64d0u;
     g_pacer_on_lag = (void (*)(void))(uintptr_t)0x4d3bf0u;
+    g_crandom = (crandom *)(uintptr_t)0x5e6520u;
+    g_drawlayers = (drawlayer *)(uintptr_t)0x5e27b8u;
 }
 typedef struct { uint32_t a, b; uint8_t ret; } pctx_t;
 static void r_measure(void *c) { ((pctx_t *)c)->ret = ((uint8_t (__cdecl *)(void))(uintptr_t)H[H_PACER_MEASURE].va)(); }
@@ -190,6 +196,115 @@ static int32_t __attribute__((thiscall)) w_ini_str(void *self, const char *key, 
     return r;
 }
 
+/* ---- the random generator (src/crandom.c bound to retail's instance 0x5e6520): its whole state is
+ * the 0x580-byte block — block shadow: snapshot, retail, restore, the port, compare block + result;
+ * retail's outcome is what stays ---- */
+#define RND_SZ sizeof(crandom)
+typedef struct { crandom *r; const uint32_t *seed; uint32_t n, ret; } rctx_t;
+static void block_shadow(hook_t *h, void (*rf)(rctx_t *), void (*pf)(rctx_t *), rctx_t *c)
+{
+    if (h->mode == 2) { h->calls++; pf(c); return; }
+    if (!sample(h)) { rf(c); return; }
+    crandom pre, ret;   /* locals: retail's draw nests a reload shadow */
+    memcpy(&pre, c->r, RND_SZ);
+    rf(c);
+    uint32_t rv = c->ret;
+    memcpy(&ret, c->r, RND_SZ);
+    memcpy(c->r, &pre, RND_SZ);
+    c->ret = 0;
+    pf(c);
+    h->compared++;
+    if (c->ret != rv) diverged(h, "result retail %08x port %08x (idx %u)", rv, c->ret, pre.idx);
+    else if (memcmp(&ret, c->r, RND_SZ)) {
+        int i = 0; while (((uint32_t *)&ret)[i] == ((uint32_t *)c->r)[i]) i++;
+        diverged(h, "state dword %d retail %08x port %08x (idx %u)", i, ((uint32_t *)&ret)[i], ((uint32_t *)c->r)[i], pre.idx);
+    }
+    memcpy(c->r, &ret, RND_SZ);
+    c->ret = rv;
+}
+static void r_rinit(rctx_t *c) { ((void (__attribute__((thiscall)) *)(crandom *, const uint32_t *))(uintptr_t)H[H_RND_INIT].va)(c->r, c->seed); }
+static void p_rinit(rctx_t *c) { crandom_init(c->r, c->seed); }
+static void r_reload(rctx_t *c) { ((void (__attribute__((thiscall)) *)(crandom *))(uintptr_t)H[H_RND_RELOAD].va)(c->r); }
+static void p_reload(rctx_t *c) { crandom_reload(c->r); }
+static void r_u32(rctx_t *c) { c->ret = ((uint32_t (__cdecl *)(void))(uintptr_t)H[H_RND_U32].va)(); }
+static void p_u32(rctx_t *c) { c->ret = random_u32(); }
+static void r_u15(rctx_t *c) { c->ret = ((uint32_t (__cdecl *)(void))(uintptr_t)H[H_RND_U15].va)(); }
+static void p_u15(rctx_t *c) { c->ret = random_u15(); }
+static void r_discard(rctx_t *c) { ((void (__cdecl *)(uint32_t))(uintptr_t)H[H_RND_DISCARD].va)(c->n); }
+static void p_discard(rctx_t *c) { random_discard(c->n & 0xFFFFu); }   /* retail's parameter is a short */
+static void __attribute__((thiscall)) w_rnd_init(crandom *self, const uint32_t *seed)
+{ rctx_t c = { self, seed, 0, 0 }; block_shadow(&H[H_RND_INIT], r_rinit, p_rinit, &c); }
+static void __attribute__((thiscall)) w_rnd_reload(crandom *self)
+{ rctx_t c = { self, NULL, 0, 0 }; block_shadow(&H[H_RND_RELOAD], r_reload, p_reload, &c); }
+static uint32_t __cdecl w_rnd_u32(void)
+{ rctx_t c = { g_crandom, NULL, 0, 0 }; block_shadow(&H[H_RND_U32], r_u32, p_u32, &c); return c.ret; }
+static uint32_t __cdecl w_rnd_u15(void)
+{ rctx_t c = { g_crandom, NULL, 0, 0 }; block_shadow(&H[H_RND_U15], r_u15, p_u15, &c); return c.ret; }
+static void __cdecl w_rnd_discard(uint32_t n)
+{ rctx_t c = { g_crandom, NULL, n, 0 }; block_shadow(&H[H_RND_DISCARD], r_discard, p_discard, &c); }
+
+/* ---- the draw lists (src/drawlist.c bound to retail's layer table 0x5e27b8) ----
+ * sorts (cdecl, in place on the record-pointer array; retail's recursion re-enters the wrapper):
+ * the port sorts a copy of the same input, the permutations must match. allocators: snapshot the
+ * layer entry + the bytes the record headers land in, retail, restore, the port, compare. */
+typedef void (__cdecl *dsort_t)(drawrec **, int32_t);
+static void sort_shadow(hook_t *h, void (*port)(drawrec **, int32_t), drawrec **a, int32_t n)
+{
+    if (h->mode == 2) { h->calls++; port(a, n); return; }
+    int cmp = sample(h) && n > 0 && n <= 0x10000;
+    drawrec **copy = cmp ? malloc((size_t)n * 4) : NULL;
+    if (copy) memcpy(copy, a, (size_t)n * 4);
+    ((dsort_t)(uintptr_t)h->va)(a, n);
+    if (!copy) { if (!cmp) h->skipped++; return; }
+    port(copy, n);
+    h->compared++;
+    if (memcmp(copy, a, (size_t)n * 4)) {
+        int i = 0; while (copy[i] == a[i]) i++;
+        diverged(h, "n %d: slot %d retail %p (%08x,%08x) port %p", n, i, (void *)a[i], a[i]->key0, a[i]->key1, (void *)copy[i]);
+    }
+    free(copy);
+}
+static void __cdecl w_draw_sort_depth(drawrec **a, int32_t n) { sort_shadow(&H[H_DRAW_SORT_DEPTH], draw_sort_depth, a, n); }
+static void __cdecl w_draw_sort_batch(drawrec **a, int32_t n) { sort_shadow(&H[H_DRAW_SORT_BATCH], draw_sort_batch, a, n); }
+
+typedef struct { uint32_t layer, type, size; int32_t *count; void *ret; } actx_t;
+static void alloc_shadow(hook_t *h, actx_t *c, void (*rf)(actx_t *), void (*pf)(actx_t *))
+{
+    if (h->mode == 2) { h->calls++; pf(c); return; }
+    if (!sample(h) || c->layer >= DRAW_LAYERS) { rf(c); return; }
+    drawlayer *l = &g_drawlayers[c->layer], lpre = *l, lret;
+    uint32_t want = c->count ? (uint32_t)*c->count * c->size : c->size;
+    uint32_t room = l->cap > l->used ? l->cap - l->used : 0;
+    uint32_t span = (want < room ? want : room) + 12;
+    if (span > (16u << 20)) { h->skipped++; rf(c); return; }
+    uint8_t *win = l->base + l->used, *pre = malloc(span), *ret = malloc(span);
+    int32_t cnt0 = c->count ? *c->count : 0, cnt_r = 0;
+    memcpy(pre, win, span);
+    rf(c);
+    void *rr = c->ret;
+    lret = *l; memcpy(ret, win, span);
+    if (c->count) cnt_r = *c->count;
+    *l = lpre; memcpy(win, pre, span);
+    if (c->count) *c->count = cnt0;
+    pf(c);
+    h->compared++;
+    if (c->ret != rr || memcmp(&lret, l, sizeof lret) || memcmp(ret, win, span) || (c->count && *c->count != cnt_r))
+        diverged(h, "layer %u type %u size %u: ret %p/%p used %u/%u count %d/%d", c->layer, c->type, c->size, rr, c->ret,
+                 lret.used, l->used, cnt_r, c->count ? *c->count : 0);
+    *l = lret; memcpy(win, ret, span);
+    if (c->count) *c->count = cnt_r;
+    c->ret = rr;
+    free(pre); free(ret);
+}
+static void r_alloc(actx_t *c) { c->ret = ((void *(__cdecl *)(uint32_t, uint32_t, uint32_t))(uintptr_t)H[H_DRAW_ALLOC].va)(c->layer, c->type, c->size); }
+static void p_alloc(actx_t *c) { c->ret = draw_alloc(c->layer, c->type, c->size); }
+static void r_alloc_n(actx_t *c) { c->ret = ((void *(__cdecl *)(uint32_t, uint32_t, uint32_t, int32_t *))(uintptr_t)H[H_DRAW_ALLOC_N].va)(c->layer, c->type, c->size, c->count); }
+static void p_alloc_n(actx_t *c) { c->ret = draw_alloc_n(c->layer, c->type, c->size, c->count); }
+static void *__cdecl w_draw_alloc(uint32_t layer, uint32_t type, uint32_t size)
+{ actx_t c = { layer, type, size, NULL, NULL }; alloc_shadow(&H[H_DRAW_ALLOC], &c, r_alloc, p_alloc); return c.ret; }
+static void *__cdecl w_draw_alloc_n(uint32_t layer, uint32_t type, uint32_t size, int32_t *count)
+{ actx_t c = { layer, type, size, count, NULL }; alloc_shadow(&H[H_DRAW_ALLOC_N], &c, r_alloc_n, p_alloc_n); return c.ret; }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]    = { "nnk_hash",    0x4d2d30u, (void *)w_nnk_hash },
     [H_NNK_DECRYPT] = { "nnk_decrypt", 0x4e5b00u, (void *)w_nnk_decrypt },
@@ -200,6 +315,15 @@ static hook_t H[H_N] = {
     [H_INI_INT]       = { "ini_int",       0x4c8f10u, (void *)w_ini_int },
     [H_INI_FLOAT]     = { "ini_float",     0x4c8f80u, (void *)w_ini_float },
     [H_INI_STR]       = { "ini_str",       0x4c8ca0u, (void *)w_ini_str },
+    [H_RND_INIT]      = { "crandom_init",   0x4dedf0u, (void *)w_rnd_init },
+    [H_RND_RELOAD]    = { "crandom_reload", 0x40c550u, (void *)w_rnd_reload },
+    [H_RND_U32]       = { "random_u32",     0x429050u, (void *)w_rnd_u32 },
+    [H_RND_U15]       = { "random_u15",     0x40cfa0u, (void *)w_rnd_u15 },
+    [H_RND_DISCARD]   = { "random_discard", 0x4dee40u, (void *)w_rnd_discard },
+    [H_DRAW_ALLOC]      = { "draw_alloc",      0x4dd6b0u, (void *)w_draw_alloc },
+    [H_DRAW_ALLOC_N]    = { "draw_alloc_n",    0x4dd6f0u, (void *)w_draw_alloc_n },
+    [H_DRAW_SORT_DEPTH] = { "draw_sort_depth", 0x4dd4d0u, (void *)w_draw_sort_depth },
+    [H_DRAW_SORT_BATCH] = { "draw_sort_batch", 0x4dd5c0u, (void *)w_draw_sort_batch },
 };
 
 void rh_hooks_install(void)

@@ -6,6 +6,7 @@
  * config + subsystem startup FUN_00406960 → FUN_004cff00), 0x40ad10, SleepEx(500), the pump
  * FUN_0040b0a0 (frame FUN_0040ae90), shutdown 0x40a820 (unported VAs are cited bare). */
 #include "app.h"
+#include "crandom.h"
 #include "ini.h"
 #include "mbcs.h"
 #include "nnk.h"
@@ -393,6 +394,8 @@ int WINAPI WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmd, int show)
     __asm__ volatile("fldcw %0" : : "m"(cw));
     setlocale(LC_ALL, "jpn");
     mbcs_init(0);   /* MSVC 2008 CRT startup: _setmbcp(_MB_CP_ANSI) — quirk #1 */
+    static const uint32_t seed = CRANDOM_SEED;
+    crandom_init(g_crandom, &seed);   /* the CRT static initializer 0x529eb0 */
     rt_set_handler(on_runtime_error);
     /* PORT-DEBT(se-translator, stub, 0x4074a0): structured-exception → C++ translation + crash report */
     return app_main(hinst);

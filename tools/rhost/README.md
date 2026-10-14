@@ -76,15 +76,18 @@ EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer di
 **Observer effects (measured 2026-10-14):** `--watch-write` / `--trap` raise exceptions inside
 retail code; the dispatch and the handler run on retail's stack, and the replay drifts:
 `newgame-intro` to f26754 ends at `mt=91` with four hot watchpoints, `mt=330` without them (with or
-without the D3D proxies). Retail evidently reads uninitialized stack somewhere (unlocated). Use
-these flags to find writers, never to compare state.
+without the D3D proxies). The 18-hook `verify` run drifts too (`mt=143`), although every shadow
+restores retail's outcome: host frames on retail's stack change what retail later finds below
+its ESP. Retail evidently reads uninitialized stack somewhere (unlocated). Use watch/trap to find
+writers, never to compare state; shadow evidence (port vs retail on one pre-state) stands, but a
+`replace:` end-state comparison is only meaningful once hooks are stack-neutral.
 
 ## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
 
 `rh_hooks.c` registry; port code is linked in with the port's own flags. A port function never
 calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `rhost.py`.
 
-| hook | retail | port | evidence (boot, 600 frames) |
+| hook | retail | port | evidence (boot, 600 frames; `newgame-intro` = 26,754 frames, 2026-10-14) |
 |---|---|---|---|
 | `nnk_hash` | `FUN_004d2d30` | `src/nnk.c nnk_hash` | shadow 4,444 calls / 0 diverge |
 | `nnk_decrypt` | `FUN_004e5b00` | `nnk_decrypt` | shadow 8 / 0; replace: end state identical |
@@ -92,8 +95,15 @@ calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `
 | `pacer_init` | `FUN_004dd2a0` | `src/pacer.c` (bound to retail's 0x56a030 / 0x5e64d0 + the virtual clock) | full-state shadow 1 / 0 |
 | `pacer_measure` | `FUN_004dd060` | `pacer_measure` | full-state shadow 603 / 0 |
 | `pacer_substep` | `FUN_004dcf10` | `pacer_substep` | full-state shadow 1,199 / 0 |
-
 | `ini_int` / `ini_float` / `ini_str` | `FUN_004c8f10` / `FUN_004c8f80` / `FUN_004c8ca0` (thiscall, STL object) | `src/ini.c` — differential: the port parses the same file, selects the section retail has selected | boot: 76 / 4 / 40 queries, 0 diverge (also on an ini built to hit quirks #6–#8) |
+| `crandom_init` / `crandom_reload` | `FUN_004dedf0` / `FUN_0040c550` (thiscall on 0x5e6520) | `src/crandom.c` (bound to retail's instance) — block shadow: the 0x580-byte state + result | newgame-intro: 1 / 225, 0 diverge |
+| `random_u32` / `random_u15` / `random_discard` | `FUN_00429050` / `FUN_0040cfa0` / `FUN_004dee40` | `random_u32` / `random_u15` / `random_discard` | newgame-intro: 48,438 / 2,947 / 1, 0 diverge |
+| `draw_alloc` / `draw_alloc_n` | `FUN_004dd6b0` / `FUN_004dd6f0` | `src/drawlist.c` (bound to the layer table 0x5e27b8) — layer entry + written headers | newgame-intro: 472,207 / 21,304, 0 diverge |
+| `draw_sort_depth` / `draw_sort_batch` | `FUN_004dd4d0` / `FUN_004dd5c0` (+ insertion sorts `0x4dd3d0` / `0x4dd450`) | `draw_sort_depth` / `draw_sort_batch` — same input copy, same permutation | newgame-intro: 1,575,538 / 14,417 (recursion included), 0 diverge |
+
+`rhost.py verify` over `newgame-intro` (2026-10-14, 26,754 frames, every hook above in one run,
+~20 min — the pacer's full-state shadows dominate): 18 hooks, 0 divergences; also nnk_hash /
+nnk_find 5,865, pacer_measure 26,771, pacer_substep 53,507.
 
 Hybrid (2026-10-14): `replace:` nnk_find + nnk_decrypt + pacer_init + pacer_measure +
 pacer_substep over the boot → `state_sem` identical to pure retail (then `7640eeabe7087a7a`).

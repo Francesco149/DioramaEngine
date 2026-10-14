@@ -1,6 +1,7 @@
 /* system.c — see system.h. */
 #include "system.h"
 #include "rterror.h"
+#include "crandom.h"
 #include "sysapi.h"
 #include "win32.h"
 #include <stdio.h>
@@ -106,8 +107,7 @@ void system_startup(uint32_t scratch_bytes)
     }
     time_init_period();
     srand(g_sys.timeGetTime());
-    /* PORT-DEBT(crandom-discard, stub, 0x4dee40): the CRandom generator and its time-seeded discard */
-    (void)g_sys.timeGetTime();
+    random_discard(g_sys.timeGetTime());
     /* PORT-DEBT(new-handler, stub, 0x4cfc00): _set_new_handler / invalid-parameter handler */
     /* PORT-DEBT(disk-info, stub, 0x4cfcf0): GetDiskFreeSpaceA / GetDriveTypeA of the exe's drive */
     if (scratch_bytes) {
