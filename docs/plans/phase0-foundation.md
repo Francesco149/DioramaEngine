@@ -26,7 +26,7 @@ into it.
 | P0-4 | archive format (`.ni`/`.na`) verified against the exe | spec in `docs/formats/` citing VAs; host-tested C decoder; every `data*.ni` entry extracts | ✅ 2026-10-14 |
 | P0-5 | port skeleton | `build/diorama.exe` opens the window + D3D9 device the way retail does (`FUN_` cited); mounts the archives | ☐ |
 | P0-6 | rhost for ys6 | retail boots to the title inside `de-rhost.exe` on `ssh win`; `det` gate: 3 runs, identical state hash apart from calibrated pointer slots | ✅ 2026-10-14 |
-| P0-7 | scenario corpus + record | `rhost.py record` by the owner; replays deterministically | ☐ |
+| P0-7 | scenario corpus + record | `rhost.py record` by the owner; replays deterministically | ◐ recorded 2026-10-14 (`newgame-intro`, 26,634 frames); replay determinism open (FRONT) |
 | P0-8 | first hybrid proof | ≥1 port function shadowed over a scenario with 0 divergences; and `replace:` keeps the end state identical | ✅ 2026-10-14 (boot; archive VFS) |
 | P0-9 | CI | GitHub Actions: build + host suite + asset gate in the `.#ci` shell | ✅ 2026-10-14 |
 

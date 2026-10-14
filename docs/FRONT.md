@@ -20,7 +20,16 @@
 - ✅ P0-5 port skeleton: `src/app.c` boots like retail to a windowed D3D9 device and runs the
   paced pump (`rhost.py port`); the pacer (`src/pacer.c`) and the ini reader (`src/ini.c`) are
   verified in-game (0 divergences); the game itself is PORT-DEBT (`docs/port-debt.md`).
-- ☐ **★ NEXT: Phase 1 — the title screen.** Port what runs between boot and the idle title,
+- ☐ **★ NEXT: make `newgame-intro` deterministic** (the owner's recording, 26,634 frames: new
+  game → intro → first save, NPC talks, menus, houses). `det newgame-intro -n 2 --frames 26634`
+  (2026-10-14): both replays complete with the recording's RNG position (`mt=201`), but 31
+  non-pointer dwords differ: counter `0x569f08` (0x68 vs 0x70) and the table
+  `0x5e037c..0x5e041c` holding the SAME arena pointers in a different ORDER (a list ordered by
+  something run-dependent — sound-thread scheduling is the first suspect); + 375 new external-
+  pointer slots to calibrate. No direct xrefs: find the owner with
+  `--watch-write 5e037c@0` / `--watch-write 569f08@0` on a replay. Then `det … --calibrate`,
+  `corpus --bless`, and use the scenario for Phase 1 (rendering + movement).
+- ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next: the CRandom generator
   (`0x4dee40` / `0x40c550`), D3D config validation (`0x4d8100`, quirk #4), the frame-pre
   hook `0x4461d0`, the update `0x4390c0` and render chain (`0x4dd9b0`, `0x436500`,
@@ -34,9 +43,6 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **P0-7 first scenario recording** (unblocks input-driven verification past the title):
-  `python3 tools/rhost/rhost.py record newgame-intro` — the game window opens on the Windows
-  desktop (top-left, ~646×509) and should have focus; if keys do nothing, click it once.
-  New Game → play ~2 min of the intro; close the window to stop. Silent (no `--audible` yet).
-  Keys reach the recording only while the game window is focused.
+- (none) — P0-7 done 2026-10-14: `tests/scenarios/newgame-intro` recorded by the owner.
+  Next recordings via `python3 tools/rhost/rhost.py record NAME` (focus the game window; silent).
 <!-- FRONT:END -->

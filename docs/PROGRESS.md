@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-14 (evening) — first owner recording; record fixes
+- `record` showed no window (hidden launch → hidden first show) and the runner kept a Windows
+  Terminal tab: visible runs launch Normal, rhost is a GUI exe that takes focus, the runner runs
+  under `conhost --headless`. A hash leak surfaced and was fixed (CRT-cached EncodePointer
+  addresses now fixed-address thunks; stable under a 4 KB host layout shift).
+- The owner recorded `newgame-intro` (26,634 frames: intro → first save, NPCs, menus, houses).
+  Replays reach the same RNG position but differ in 31 dwords (an arena-pointer table in a
+  different order + one counter) — next session's first task.
+
 ## 2026-10-14 — first port modules verified in-game; the port boots; CI
 - `src/pacer.c` (the frame pacer, 5 functions) from the asm with the x87 store points kept;
   retail-layout state behind pointers + `src/sysapi.h` so rhost binds it to retail's globals and
