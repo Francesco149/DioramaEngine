@@ -1,17 +1,19 @@
-/* rstate.h — the renderer's Direct3D state shadow (retail: .data 0x5d9568..0x5da308 + the
- * current pixel shader at 0x5da518) and its compare-then-set setters. Every state write goes
+/* rstate.h — the renderer's Direct3D state shadow (retail: .data 0x5d9568..0x5da308) and its
+ * compare-then-set setters, plus the packed render-mode select on top of it. Every state write goes
  * through the shadow, so retail issues a D3D call only when a value changes; the shadow is
- * invalidated after CreateDevice / Reset. docs/findings/renderer-state.md.
+ * invalidated after CreateDevice / Reset, then filled with the defaults. docs/findings/renderer-state.md.
  *
  * All state has retail's exact layout and is reached through pointers, so tools/rhost can bind
- * the port to retail's own globals (dx9: g_rs 0x5d9568, g_rs_ps 0x5da518, g_rdev 0x5da320,
- * g_vbufs 0x569e98, g_ibufs 0x5e289c). The cached values are what retail passed to D3D (proxy
- * pointers under rhost). Not ported: 0x4e2ef0 / 0x4e3220 (set the pixel shader through the
- * cache) and 0x4e11f0 (forget shaders + streams) — no call or pointer to them in this build. */
+ * the port to retail's own globals (dx9: g_rs 0x5d9568, g_rd 0x5da308 — the device, the config,
+ * the caps, the current pixel shader —, g_vbufs 0x569e98, g_ibufs 0x5e289c). The cached values are
+ * what retail passed to D3D (proxy pointers under rhost). Not ported: 0x4e2ef0 / 0x4e3220 (set the
+ * pixel shader through the cache), 0x4e11f0 (forget shaders + streams), 0x442790 (cached SetFVF) —
+ * no direct call to them in this build. */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
 #include "d3dbuf.h"
+#include "rdevice.h"
 
 #define RS_NVB 8                                  /* the fixed dynamic vertex buffers */
 #define RS_NIB 4                                  /* the fixed index buffers */
@@ -44,15 +46,21 @@ _Static_assert(sizeof(rstate) == 0xda0, "rstate");
 #endif
 
 extern rstate *g_rs;
-extern uint32_t *g_rs_ps;                         /* current pixel shader (0x5da518) */
-extern IDirect3DDevice9 **g_rdev;                 /* the device (0x5da320) */
 extern d3dvbuf *g_vbufs;                          /* [RS_NVB] */
 extern d3dibuf *g_ibufs;                          /* [RS_NIB] */
 
 uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t);              /* FUN_00424aa0 */
 uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value);             /* FUN_00442750 */
+uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value);          /* FUN_0043dba0 */
 HRESULT rs_bind_shader(uint32_t idx);                                            /* FUN_004d9e10 */
 HRESULT rs_invalidate(void);                                                     /* FUN_004e2cd0 */
+HRESULT rs_defaults(void);                                                       /* FUN_004e1220 */
+
+/* The render mode: one packed id selects the texture-stage combiner, addressing, filtering, cull,
+ * depth, blend, alpha test and fog (FUN_004e1880; bits in rstate.c). rs_select_cached skips it when
+ * `id` is the current mode (FUN_00424a80). Both return what retail leaves in EAX. */
+uint32_t rs_select(uint32_t id);
+uint32_t rs_select_cached(uint32_t id);
 
 /* bind fixed vertex buffer k to stream 0 (the four pre-transformed formats also set their FVF) */
 d3dvbuf *rs_bind_vb_tl_ds(void);        /* FUN_004d9600: VB 4, FVF XYZRHW|DIFFUSE|SPECULAR, 24 bytes */

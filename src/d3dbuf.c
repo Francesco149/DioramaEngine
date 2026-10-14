@@ -1,14 +1,12 @@
 /* d3dbuf.c — the renderer's vertex / index buffer wrappers. See d3dbuf.h. */
 #include "d3dbuf.h"
-
-static uint8_t s_swvp;
-uint8_t *g_d3d_swvp = &s_swvp;
+#include "rdevice.h"
 
 /* FUN_004e0e10 */
 HRESULT d3dvbuf_create(d3dvbuf *b, IDirect3DDevice9 *dev, uint32_t fvf, uint32_t count, uint32_t stride,
                        uint32_t pool, uint32_t usage)
 {
-    if (*g_d3d_swvp) { usage |= D3DUSAGE_SOFTWAREPROCESSING; pool = D3DPOOL_SYSTEMMEM; }
+    if (g_rd->swvp) { usage |= D3DUSAGE_SOFTWAREPROCESSING; pool = D3DPOOL_SYSTEMMEM; }
     b->discard = (usage >> 9) & 1;                     /* D3DUSAGE_DYNAMIC */
     b->pos = 0;
     b->cap = count;
@@ -67,7 +65,7 @@ void d3dvbuf_release(d3dvbuf *b)
 HRESULT d3dibuf_create(d3dibuf *b, IDirect3DDevice9 *dev, uint32_t count, uint32_t isize, uint32_t pool,
                        uint32_t usage)
 {
-    if (*g_d3d_swvp) { usage |= D3DUSAGE_SOFTWAREPROCESSING; pool = D3DPOOL_SYSTEMMEM; }
+    if (g_rd->swvp) { usage |= D3DUSAGE_SOFTWAREPROCESSING; pool = D3DPOOL_SYSTEMMEM; }
     D3DFORMAT fmt = isize != 2 ? D3DFMT_INDEX32 : D3DFMT_INDEX16;
     b->pos = 0;
     b->cap = count;

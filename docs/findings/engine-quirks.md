@@ -126,3 +126,23 @@ a game frame that depends on the machine's speed (measured under rhost, `newgame
 instead of ~220: frames 14–104 show other logo frames, and the run ends on another state). rhost
 removes the clock (`AMMSF_NOCLOCK`, `tools/rhost/rh_movie.c`): every frame is shown, as on a fast
 machine. The port's movie player should do the same.
+
+## 12. Render mode 5 writes texture stage 4 through a 4-stage cache
+
+The state shadow keeps texture-stage states for stages 0–3 (`0x5d9db0`, 33 per stage), but the
+render-mode select `FUN_004e1880`, combiner 5 (four textured stages), disables stage 4 through
+it: it compares and sets `0x5d9fc4` = `0x5d9db0 + (4·33 + 1)·4` — the render-state cache's slot 1,
+which is no `D3DRENDERSTATETYPE` and nothing else writes. After a create / reset (`0x4e2cd0` fills
+it with `0x7F7FFFFF`) the first mode-5 select therefore issues `SetTextureStageState(4, COLOROP,
+DISABLE)` and later ones skip it, whatever stage 4 holds by then. The defaults (`0x4e1220`) cover
+stages 0–3 only. Harmless as long as nothing else touches stage 4; a port reproduces retail's call
+pattern by indexing the cache flat (`src/rstate.c` `tss_slot`).
+
+## 13. TextureFilter is an unchecked table row
+
+`[renderer] TextureFilter` (config `+0x28`, `0x5da350`) indexes the 16-byte `{min, mag, mip}`
+filter rows at `0x5392d0` (0 point, 1 bilinear, 2 trilinear) in `FUN_004e1220` and
+`FUN_004e1880` with no range check — the config validation (`0x4d8100`) never reads it, and only
+the defaults path (`0x4d7df0`, an unset `Device`) writes 1 or 2. A hand-edited 3..8 reads the
+colour-op / cull / alpha-ref tables that follow as filter types (3 → min 4, mag LINEAR, mip 3:
+not valid `D3DTEXTUREFILTERTYPE`s); 9+ reads unrelated `.rdata`. The config tool only writes 0–2.

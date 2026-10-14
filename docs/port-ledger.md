@@ -6,12 +6,12 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**91 functions / 22,866 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.44% of bytes); 40 with an rhost hook.
+**95 functions / 28,648 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.05% of bytes); 44 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
-| `0x406960` | `sub_406960` | 2466 |  | src/app.c |
+| `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/rdevice.h |
 | `0x408720` | `SetFullscreenMode_408720` | 248 |  | src/app.c |
 | `0x408820` | `sub_408820` | 1039 |  | src/app.c |
 | `0x408f40` | `std__string___Copy_408F40` | 676 |  | src/app.c |
@@ -23,8 +23,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40cf50` | `CRandom__Next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
+| `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
@@ -97,6 +99,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1030` | `D3DResource4E0__Lock20b_4E1030` | 106 | `d3dibuf_lock_ring` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e10a0` | `D3DResource4E0__Release24_4E10A0` | 49 | `d3dvbuf_release` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e10e0` | `D3DResource4E0__Release20_4E10E0` | 49 | `d3dibuf_release` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e1220` | `sub_4E1220` | 1626 | `rs_defaults` | src/rstate.c, src/rstate.h |
+| `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |

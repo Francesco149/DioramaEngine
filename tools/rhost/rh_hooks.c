@@ -56,7 +56,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, 
        H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
        H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
        H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
-       H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE,
+       H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE, H_RS_SAMPLER, H_RS_SELECT, H_RS_SELECT_CACHED, H_RS_DEFAULTS,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -214,10 +214,8 @@ static void bind_port(void)
     g_pacer_on_lag = (void (*)(void))(uintptr_t)0x4d3bf0u;
     g_crandom = (crandom *)(uintptr_t)0x5e6520u;
     g_drawlayers = (drawlayer *)(uintptr_t)0x5e27b8u;
-    g_d3d_swvp = (uint8_t *)(uintptr_t)0x5da318u;
     g_rs = (rstate *)(uintptr_t)0x5d9568u;
-    g_rs_ps = (uint32_t *)(uintptr_t)0x5da518u;
-    g_rdev = (IDirect3DDevice9 **)(uintptr_t)0x5da320u;
+    g_rd = (rdevice *)(uintptr_t)0x5da308u;
     g_vbufs = (d3dvbuf *)(uintptr_t)0x569e98u;
     g_ibufs = (d3dibuf *)(uintptr_t)0x5e289cu;
 }
@@ -416,6 +414,16 @@ static void rep_rs_shader(hframe *f)
     f->r_eax = bound ? f->eax : (uint32_t)hr;
 }
 static void rep_rs_invalidate(hframe *f) { f->r_eax = (uint32_t)rs_invalidate(); }
+static void rep_rs_sampler(hframe *f) { f->r_eax = rs_set_sampler(f->a[0], f->a[1], f->a[2]); }
+static long g_sel_case[8];               /* rs_select calls by combiner (id & 7) + the id bits ever set / ever clear: */
+static uint32_t g_sel_or, g_sel_and = ~0u; /* which paths the run exercised */
+static void rep_rs_select(hframe *f)
+{
+    g_sel_case[f->a[0] & 7]++; g_sel_or |= f->a[0]; g_sel_and &= f->a[0];
+    f->r_eax = rs_select(f->a[0]);
+}
+static void rep_rs_select_cached(hframe *f) { f->r_eax = rs_select_cached(f->a[0]); }
+static void rep_rs_defaults(hframe *f) { f->r_eax = (uint32_t)rs_defaults(); }
 static void rep_rs_vb_tl_ds(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds()); }
 static void rep_rs_vb_tl_d_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_d_t1()); }
 static void rep_rs_vb_tl_ds_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds_t1()); }
@@ -458,6 +466,10 @@ static hook_t H[H_N] = {
     [H_RS_TSS]          = { "rs_set_tss",          0x442750u, 0, NULL, NULL, rep_rs_tss },
     [H_RS_SHADER]       = { "rs_bind_shader",      0x4d9e10u, 0, NULL, NULL, rep_rs_shader },
     [H_RS_INVALIDATE]   = { "rs_invalidate",       0x4e2cd0u, 0, NULL, NULL, rep_rs_invalidate },
+    [H_RS_SAMPLER]      = { "rs_set_sampler",      0x43dba0u, 0, NULL, NULL, rep_rs_sampler },
+    [H_RS_SELECT]       = { "rs_select",           0x4e1880u, 0, NULL, NULL, rep_rs_select },
+    [H_RS_SELECT_CACHED] = { "rs_select_cached",   0x424a80u, 0, NULL, NULL, rep_rs_select_cached },
+    [H_RS_DEFAULTS]     = { "rs_defaults",         0x4e1220u, 0, NULL, NULL, rep_rs_defaults },
     [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
     [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
     [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
@@ -507,4 +519,7 @@ void rh_hooks_report(void)
                    h->skipped, h->compared, h->diverge ? " first: " : "", h->diverge ? h->first : "");
         else rh_log("hook-result replace %s calls=%ld\n", h->name, h->calls);
     }
+    if (H[H_RS_SELECT].mode == 2)
+        rh_log("hook-note rs_select by combiner: %ld %ld %ld %ld %ld %ld %ld %ld; id bits set %08x, clear %08x\n", g_sel_case[0],
+               g_sel_case[1], g_sel_case[2], g_sel_case[3], g_sel_case[4], g_sel_case[5], g_sel_case[6], g_sel_case[7], g_sel_or, ~g_sel_and);
 }

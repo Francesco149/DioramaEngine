@@ -3,6 +3,21 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the render-mode select, the device defaults, the device block
+- `src/rdevice.h`: retail's renderer device block `0x5da308..0x5da51c` as one struct (fog range /
+  colours, capability flags, device, IDirect3D9, the 0x88-byte config decoded from the ini reader
+  `0x406960`, D3DCAPS9, present parameters, current PS); the separate device / PS / swvp pointers
+  folded into it. The finding had the IDirect3D9 at `0x5da31c` — it is `0x5da324`.
+- `src/rstate.c`: the 4 KB render-mode select `FUN_004e1880` (8 combiner layouts + addressing,
+  filtering, cull, MSAA, depth, blend, alpha test, fog from one packed id), its cached wrapper
+  `FUN_00424a80`, the cached sampler setter `FUN_0043dba0`, the post-create/reset defaults
+  `FUN_004e1220`. Tables `0x5392d0..0x539360` as one block; enum values checked against retail's
+  numbers with a mingw probe. Quirks #12 (mode 5 writes stage 4 through the 4-stage cache → slot
+  `rs[1]`), #13 (TextureFilter is an unchecked row).
+- `rhost.py hybrid`: 41 port functions replacing retail → state hash + D3D stream = pure
+  (rs_select 456,463 calls; combiners 0 / 1 / 2 only — 3–7 and id bits 2, 3, 13, 15, 19, 24–31
+  never occur in newgame-intro).
+
 ## 2026-10-14 (night) — newgame-intro deterministic; D3D stream; neutral hooks; first Phase 1 ports
 - The replay's 31-dword diff was retail's draw list: `FUN_004dd4d0` sorts by (distance, texture
   POINTER) — quirk #9. `rh_d3dpx.c`: every D3D9 object retail sees is a proxy at a fixed address

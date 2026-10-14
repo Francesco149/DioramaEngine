@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**24 open debts** — stub 19, simplified 5, hardcode 0, scaffold 0
+**25 open debts** — stub 19, simplified 6, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@
 | `se-translator` | stub | `0x4074a0` | src/app.c:400 | structured-exception → C++ translation + crash report |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:126 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
+| `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:107 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `cpu-detect` | stub | `0x4ed790` | src/system.c:102 | CPUID feature detection (and whatever it selects) |
 | `new-handler` | stub | `0x4cfc00` | src/system.c:111 | _set_new_handler / invalid-parameter handler |

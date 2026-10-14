@@ -11,8 +11,8 @@
  *
  * Both structs have retail's exact layout (dx9 instances: vertex buffers 0x28 apart from
  * 0x569e98, index buffers 0x24 apart from 0x5e28c0), so tools/rhost can run the port on
- * retail's own objects. `g_d3d_swvp` = retail's software-vertex-processing flag (dx9 0x5da318):
- * when set, creation adds D3DUSAGE_SOFTWAREPROCESSING and uses D3DPOOL_SYSTEMMEM. */
+ * retail's own objects. With software vertex processing (`g_rd->swvp`, rdevice.h) creation adds
+ * D3DUSAGE_SOFTWAREPROCESSING and uses D3DPOOL_SYSTEMMEM. */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
@@ -39,8 +39,6 @@ typedef struct d3dibuf {              /* 0x24 bytes */
 _Static_assert(sizeof(d3dvbuf) == 0x28 && __builtin_offsetof(d3dvbuf, pos) == 0x20, "d3dvbuf");
 _Static_assert(sizeof(d3dibuf) == 0x24 && __builtin_offsetof(d3dibuf, locked) == 0x20, "d3dibuf");
 #endif
-
-extern uint8_t *g_d3d_swvp;
 
 HRESULT d3dvbuf_create(d3dvbuf *b, IDirect3DDevice9 *dev, uint32_t fvf, uint32_t count, uint32_t stride,
                        uint32_t pool, uint32_t usage);                                             /* FUN_004e0e10 */

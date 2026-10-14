@@ -1,8 +1,9 @@
 # Renderer: draw lists, buffers, the D3D state shadow (dx9)
 
-> **Status:** layout from data xrefs + the functions cited (read in the exe, 2026-10-14);
-> draw lists + buffers ported and verified (`src/drawlist.c`, `src/d3dbuf.c`); the state shadow
-> not yet ported. Leads (ys6-decomp names) marked as such.
+> **Status:** layout from data xrefs + the functions cited (read in the exe, 2026-10-14/15);
+> draw lists + buffers ported and verified (`src/drawlist.c`, `src/d3dbuf.c`); the state shadow,
+> the render-mode select and the device defaults ported (`src/rstate.c`, `src/rdevice.h`; hybrid
+> gate). Leads (ys6-decomp names) marked as such.
 
 ## Per-frame flow (the pump `FUN_0040ae90`)
 
@@ -42,11 +43,35 @@ Every D3D state set goes through a compare-then-set cache in `.data`:
 | `0x5d9db0` | texture-stage states `[4][33]` (by `D3DTEXTURESTAGESTATETYPE`) | `0x4e1880`, `0x442750` |
 | `0x5d9fc0` | render states `[210]` (by `D3DRENDERSTATETYPE`; e.g. `0x5da0b0` = RS 60) | `0x4e1220` (defaults after create/reset), flush |
 
-`0x4e1880` (4 KB) maps a packed state id (blend mode in bits 0–2, alpha/fog/filter bits, two
-4-bit texture-op selectors in the top byte) to the sampler / TSS / RS writes, each through the
-shadow. `0x4e1220` writes the defaults (from `0x4d8560` / `0x4d8800`, i.e. after CreateDevice /
-Reset). Next to it: `0x5da318` software-vertex-processing flag, `0x5da31c` IDirect3D9,
-`0x5da320` the device, `0x5da328` the window / config block, `0x5da518` the current pixel shader
-(cache of `0x4e2ef0` / `0x4e3220`). `0x4e2cd0` (after CreateDevice / Reset) invalidates the
-shadow: render states ← `0x7F7FFFFF`, TSS ← `0x7FFFFFFF`, VS / PS ← 0, streams ← `0x7FFFFFFF`,
-textures ← 0 (with `SetTexture(i, NULL)`); `0x4e11f0` resets VS / PS / streams only.
+`0x4e2cd0` (after CreateDevice / Reset) invalidates the shadow: render states ← `0x7F7FFFFF`, TSS ←
+`0x7FFFFFFF`, VS / PS ← 0, streams ← `0x7FFFFFFF`, textures ← 0 (with `SetTexture(i, NULL)`);
+then `0x4e1220` writes the defaults unconditionally (30 render states, multisample = config
+`+0x6d`, dither = back buffer R5G6B5; stage 0 modulate texture × diffuse, stages 1–3 disabled;
+samplers MIRROR-addressed, mip / min / mag / anisotropy from the TextureFilter row). Both run
+from `0x4d8800` (create) and `0x4d8560` (reset), each followed by `mode = -1`. `0x4e11f0` resets
+VS / PS / streams only. Cached setters: `0x424aa0` texture, `0x442750` TSS, `0x43dba0` sampler,
+`0x442790` FVF (no direct caller).
+
+## The render mode `0x4e1880`
+
+One packed id (the current one at `0x5d95c0`; `0x424a80` skips an unchanged id) sets the whole
+fixed-function pipeline through the shadow: bits 0–2 pick one of 8 combiner layouts (untextured;
+1 texture; 2 textures; texture colour × factor alpha; dot3 on 3 / 4 stages; vertex colour; alpha
+replicate), bits 24–27 / 28–31 two colour ops (table `0x539300`), bits 12 / 13 stage-0 second
+arguments (`0x539358`), bits 16–19 addressing, bit 20 anisotropy, then cull (bits 8 / 15),
+multisample (off when blended, only with `D3DPRASTERCAPS_MULTISAMPLE_TOGGLE`), z test / write
+(10 / 11), alpha blend / test (6 / 14), blend factors (bit 7 additive, bit 3 ZERO·INVSRCCOLOR,
+else SRCALPHA·INVSRCALPHA), alpha ref (4–5, `0x539348`), fog (9) with the colour by blend (bit 7:
+`0x5da314`, black). Full bit map: `src/rstate.c`. Tables `0x5392d0..0x539360` are one block
+(engine quirks #12, #13).
+
+## The device block `0x5da308..0x5da51c` (`src/rdevice.h`)
+
+`0x5da308` / `0x5da30c` fog end / start (300 / 5, set at create), `0x5da310` fog colour (from
+`0x43b430`) and `0x5da314` the additive one (.bss, 0), `0x5da318` software vertex processing,
+`0x5da319` it was requested, `0x5da31a` pixel shaders ≥ 1.0, `0x5da31b` / `0x5da31c` two
+capability flags, `0x5da320` the device, `0x5da324` the IDirect3D9, `0x5da328` the 0x88-byte
+renderer config (the ini reader `0x406960` builds it; `0x4d8710` copies it here: `+0x20`
+MultiSampleType, `+0x28` TextureFilter, `+0x2c` Anisotropy, `+0x34..+0x45` the byte flags,
+`+0x68..+0x77` device capabilities from `0x4d6ed0`, `+0x78` DeviceIdentifier), `0x5da3b0` the
+`D3DCAPS9`, `0x5da4e0` the `D3DPRESENT_PARAMETERS`, `0x5da518` the current pixel shader.
