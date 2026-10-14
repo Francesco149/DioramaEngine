@@ -28,7 +28,7 @@ into it.
 | P0-6 | rhost for ys6 | retail boots to the title inside `de-rhost.exe` on `ssh win`; `det` gate: 3 runs, identical state hash apart from calibrated pointer slots | ✅ 2026-10-14 |
 | P0-7 | scenario corpus + record | `rhost.py record` by the owner; replays deterministically | ☐ |
 | P0-8 | first hybrid proof | ≥1 port function shadowed over a scenario with 0 divergences; and `replace:` keeps the end state identical | ✅ 2026-10-14 (boot; archive VFS) |
-| P0-9 | CI | GitHub Actions: build + host suite + asset gate in the `.#ci` shell | ☐ |
+| P0-9 | CI | GitHub Actions: build + host suite + asset gate in the `.#ci` shell | ✅ 2026-10-14 |
 
 ## rhost for ys6 — what differs from the siblings (design notes, R3)
 

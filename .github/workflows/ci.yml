@@ -1,0 +1,25 @@
+# CI — build the port and rhost, gate on no embedded game data, run the host unit suite, check the
+# derived status pages. Lean `.#ci` shell (mingw + native gcc + make + python); no game assets.
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request: {}
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Build + test (tools/ci/build_all.sh in the .#ci shell)
+        run: SHELL_ATTR=.#ci bash tools/ci/build_all.sh

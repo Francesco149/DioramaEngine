@@ -24,7 +24,8 @@
   `FUN_0040b0a0`/`FUN_0040ae90` + pacer `FUN_004dd060`. Verify each piece against rhost.
 - ☐ rhost: virtualize the DirectShow movie clock (logo plays at ~40 fps wall); log the x87 CW
   at hooks (quirk #5: which precision each function really runs under).
-- ☐ P0-9 CI.
+- ✅ P0-9 CI: `.github/workflows/ci.yml` = `tools/ci/build_all.sh` in the `.#ci` shell (port, rhost,
+  asset gate, host suite, derived-status freshness).
 
 ### Human queue
 - **P0-7 first scenario recording** (unblocks input-driven verification past the title):
