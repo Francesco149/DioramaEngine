@@ -126,10 +126,14 @@ shadows leave retail's stack byte-identical to a direct call.
 | `random_u32` / `random_u15` / `random_discard` | `FUN_00429050` / `FUN_0040cfa0` / `FUN_004dee40` | `random_u32` / `random_u15` / `random_discard` | newgame-intro: 48,438 / 2,947 / 1, 0 diverge |
 | `draw_alloc` / `draw_alloc_n` | `FUN_004dd6b0` / `FUN_004dd6f0` | `src/drawlist.c` (bound to the layer table 0x5e27b8) — layer entry + written headers | newgame-intro: 472,207 / 21,304, 0 diverge |
 | `draw_sort_depth` / `draw_sort_batch` | `FUN_004dd4d0` / `FUN_004dd5c0` (+ insertion sorts `0x4dd3d0` / `0x4dd450`) | `draw_sort_depth` / `draw_sort_batch` — same input copy, same permutation | newgame-intro: 1,575,538 / 14,417 (recursion included), 0 diverge |
+| `d3dvbuf_*` / `d3dibuf_*` (create, lock, lock_ring, unlock, release) | `FUN_004e0e10` `FUN_004e0ee0` `FUN_004e0df0` `FUN_004e10a0` / `FUN_004e0f70` `FUN_004e0fe0` `FUN_004e1030` `FUN_004e0f50` `FUN_004e10e0` (thiscall on retail's buffer objects) | `src/d3dbuf.c` — **replace only** (they call Direct3D) | hybrid newgame-intro: VB ring 574,002 locks, IB ring 170,495, creates 8 + 4 → state + D3D stream = pure (release: 0 calls) |
 
 `rhost.py verify` over `newgame-intro` (2026-10-14, 26,754 frames, every hook above in one run,
 ~20 min — the pacer's full-state shadows dominate): 18 hooks, 0 divergences; also nnk_hash /
 nnk_find 5,865, pacer_measure 26,771, pacer_substep 53,507.
+
+**`rhost.py hybrid`** = every scenario with ALL replaceable port functions (`REPLACE_HOOKS`) standing
+in for retail; frame, RNG position, state hash and D3D stream must equal `expected.json`.
 
 Hybrid (2026-10-14): `replace:` nnk_find + nnk_decrypt + pacer_init + pacer_measure +
 pacer_substep over the boot → `state_sem` identical to pure retail (then `7640eeabe7087a7a`).

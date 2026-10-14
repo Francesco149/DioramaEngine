@@ -27,6 +27,7 @@
 #include "ini.h"
 #include "crandom.h"
 #include "drawlist.h"
+#include "d3dbuf.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -52,7 +53,8 @@ struct hframe {
 static hook_t H[];
 enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
        H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
-       H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH, H_N };
+       H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
+       H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -209,6 +211,7 @@ static void bind_port(void)
     g_pacer_on_lag = (void (*)(void))(uintptr_t)0x4d3bf0u;
     g_crandom = (crandom *)(uintptr_t)0x5e6520u;
     g_drawlayers = (drawlayer *)(uintptr_t)0x5e27b8u;
+    g_d3d_swvp = (uint8_t *)(uintptr_t)0x5da318u;
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -379,6 +382,22 @@ static void post_alloc(hframe *f)
 }
 static void rep_alloc(hframe *f) { f->r_eax = A(port_alloc(f)); }
 
+/* ---- the vertex / index buffer wrappers (src/d3dbuf.c on retail's own objects; thiscall). They
+ * call Direct3D, which cannot run twice: replace only — the gate is a hybrid run whose state hash
+ * AND D3D call stream (--d3d) equal the pure run's ---- */
+#define VB(f) ((d3dvbuf *)(uintptr_t)(f)->ecx)
+#define IB(f) ((d3dibuf *)(uintptr_t)(f)->ecx)
+#define DEVA(f) ((IDirect3DDevice9 *)(uintptr_t)(f)->a[0])
+static void rep_vb_create(hframe *f) { f->r_eax = (uint32_t)d3dvbuf_create(VB(f), DEVA(f), f->a[1], f->a[2], f->a[3], f->a[4], f->a[5]); }
+static void rep_vb_lock_ring(hframe *f) { f->r_eax = A(d3dvbuf_lock_ring(VB(f), f->a[0], (uint32_t *)(uintptr_t)f->a[1], f->a[2], f->a[3])); }
+static void rep_vb_unlock(hframe *f) { d3dvbuf_unlock(VB(f)); }
+static void rep_vb_release(hframe *f) { d3dvbuf_release(VB(f)); }
+static void rep_ib_create(hframe *f) { f->r_eax = (uint32_t)d3dibuf_create(IB(f), DEVA(f), f->a[1], f->a[2], f->a[3], f->a[4]); }
+static void rep_ib_lock(hframe *f) { f->r_eax = A(d3dibuf_lock(IB(f), f->a[0], (uint32_t *)(uintptr_t)f->a[1], f->a[2], f->a[3])); }
+static void rep_ib_lock_ring(hframe *f) { f->r_eax = A(d3dibuf_lock_ring(IB(f), f->a[0], (uint32_t *)(uintptr_t)f->a[1], f->a[2], f->a[3])); }
+static void rep_ib_unlock(hframe *f) { d3dibuf_unlock(IB(f)); }
+static void rep_ib_release(hframe *f) { d3dibuf_release(IB(f)); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -398,6 +417,15 @@ static hook_t H[H_N] = {
     [H_DRAW_ALLOC_N]    = { "draw_alloc_n",    0x4dd6f0u, 0,  pre_alloc,       post_alloc,       rep_alloc },
     [H_DRAW_SORT_DEPTH] = { "draw_sort_depth", 0x4dd4d0u, 0,  pre_sort,        post_sort,        rep_sort },
     [H_DRAW_SORT_BATCH] = { "draw_sort_batch", 0x4dd5c0u, 0,  pre_sort,        post_sort,        rep_sort },
+    [H_VB_CREATE]       = { "d3dvbuf_create",    0x4e0e10u, 24, NULL, NULL, rep_vb_create },
+    [H_VB_LOCK_RING]    = { "d3dvbuf_lock_ring", 0x4e0ee0u, 16, NULL, NULL, rep_vb_lock_ring },
+    [H_VB_UNLOCK]       = { "d3dvbuf_unlock",    0x4e0df0u, 0,  NULL, NULL, rep_vb_unlock },
+    [H_VB_RELEASE]      = { "d3dvbuf_release",   0x4e10a0u, 0,  NULL, NULL, rep_vb_release },
+    [H_IB_CREATE]       = { "d3dibuf_create",    0x4e0f70u, 20, NULL, NULL, rep_ib_create },
+    [H_IB_LOCK]         = { "d3dibuf_lock",      0x4e0fe0u, 16, NULL, NULL, rep_ib_lock },
+    [H_IB_LOCK_RING]    = { "d3dibuf_lock_ring", 0x4e1030u, 16, NULL, NULL, rep_ib_lock_ring },
+    [H_IB_UNLOCK]       = { "d3dibuf_unlock",    0x4e0f50u, 0,  NULL, NULL, rep_ib_unlock },
+    [H_IB_RELEASE]      = { "d3dibuf_release",   0x4e10e0u, 0,  NULL, NULL, rep_ib_release },
 };
 
 void rh_hooks_install(void)
@@ -418,6 +446,7 @@ void rh_hooks_install(void)
         if (!h->va) { rh_log("hook %s: no VA for edition %s — skipped\n", name, g_ed->tag); continue; }
         h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : 0;
         if (h->mode == 2 && !h->rep) rh_fatal("hook %s: differential only (no replace mode)", name);
+        if (h->mode == 1 && !h->post) rh_fatal("hook %s: replace only (calls Direct3D: gate = hybrid state + --d3d stream)", name);
         h->every = every;
         if (!h->mode) continue;
         int n = redirect_calls_chain(h->va, entry_stub((int)(h - H)));

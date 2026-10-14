@@ -9,6 +9,7 @@
   rhost.py det SCEN|boot [-n N] [--calibrate]   N runs, dump at end, diff (determinism gate)
   rhost.py corpus [--only RE] [--check|--bless] every scenario; expected.json gate
   rhost.py verify [--only RE]             every scenario × every shadow hook → evidence table
+  rhost.py hybrid [--only RE]             every scenario with ALL port functions replacing retail → must equal expected.json
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
   rhost.py record NAME [--save DIR|TGZ]   HUMAN PLAY on the Windows desktop (realtime) → trace
@@ -419,6 +420,38 @@ def cmd_verify(a):
     return 0 if all(tot.get(h, [0, 0])[1] == 0 for h in VERIFY_HOOKS) else 1
 
 
+# every port function that can stand in for retail (the differential ini getters cannot)
+REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep",
+                 "crandom_init", "crandom_reload", "random_u32", "random_u15", "random_discard",
+                 "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch",
+                 "d3dvbuf_create", "d3dvbuf_lock_ring", "d3dvbuf_unlock", "d3dvbuf_release",
+                 "d3dibuf_create", "d3dibuf_lock", "d3dibuf_lock_ring", "d3dibuf_unlock", "d3dibuf_release"]
+
+
+def cmd_hybrid(a):
+    """the hybrid gate: every scenario with ALL port functions replacing retail; frame, RNG position,
+    state hash and D3D stream must equal expected.json (blessed from pure retail)"""
+    names = all_scenarios(a.only)
+    a.hook = ",".join("replace:" + h for h in REPLACE_HOOKS)
+    a.d3d = True
+    runs = resolve_runs(names)
+    batch, bdir, res, out = run_batch(a, runs, "hybrid", fetch=("rhost.log", "d3d_*.txt"))
+    print_results(res, names)
+    bad = 0
+    for n in names:
+        ep = os.path.join(SCEN, n, "expected.json")
+        if not os.path.exists(ep):
+            print(f"  {n}: no expected.json (corpus --bless first)"); bad += 1; continue
+        exp = json.load(open(ep))
+        got = res.get(n, {})
+        diff = {k: (exp.get(k), got.get(k)) for k in ("frame", "mt", "state_sem", "d3d") if exp.get(k) != got.get(k)}
+        if diff:
+            bad += 1
+            print(f"  HYBRID DIFFERS {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
+    print(f"HYBRID ({len(REPLACE_HOOKS)} port functions replacing retail): {'PASS' if not bad else 'FAIL'} — {len(names) - bad}/{len(names)} scenarios equal pure retail")
+    return 1 if bad else 0
+
+
 def cmd_coverage(a):
     tsv = os.path.join(IDA_DIR, a.edition or "dx9", "functions_ida.tsv")
     vas = [l.split("\t")[0] for l in open(tsv).readlines()[1:]]
@@ -529,6 +562,7 @@ def main():
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
     p.add_argument("--check", action="store_true"); common(p); p.set_defaults(fn=cmd_corpus)
     p = sub.add_parser("verify"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("hybrid"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_hybrid)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)
