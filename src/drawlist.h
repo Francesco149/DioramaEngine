@@ -19,7 +19,8 @@ typedef struct drawrec {          /* the header every record starts with */
     int32_t key1;                 /* +4 depth key (e.g. 10000 × a quantized squared distance) */
     uint8_t size;                 /* +8 record bytes: the flush's stride */
     uint8_t type;                 /* +9 the flush's dispatch (0 = callback at +0xC with arg +0x10) */
-    uint16_t tag_hi;              /* +A the allocators write +8 as one dword: size + (type << 8) */
+    uint8_t unk_a;                /* +A the allocators write +8 as one dword: size + (type << 8) */
+    uint8_t flags;                /* +B per type (meshes: the material flags handed to 0x4e3e80) */
 } drawrec;
 
 typedef struct drawlayer {        /* retail 0x5e27b8, 16 bytes per layer */

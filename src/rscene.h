@@ -11,21 +11,30 @@ typedef struct rscene {                   /* retail 0x5e6298 */
     uint32_t alt_lights;                  /* 0x5e62a0 the _sN shader family */
     uint32_t overlay;                     /* 0x5e62a4 the flush's layer-12 quad (cleared after each flush) */
     uint32_t unk_2a8;                     /* 0x5e62a8 */
-    uint32_t fx_2ac[6];                   /* 0x5e62ac..0x5e62c0 layer-12 effect parameters (the flush) */
+    float fade;                           /* 0x5e62ac layer 12: the quad again, mode 0x1041, alpha from fade */
+    float blur;                           /* 0x5e62b0 layer 12: radial blur strength (with blur_n) */
+    uint32_t blur_n;                      /* 0x5e62b4 radial blur rings (at most 8 drawn) */
+    float blur_step;                      /* 0x5e62b8 scale step per ring */
+    float blur_cx, blur_cy;               /* 0x5e62bc the blur centre, screen pixels */
     uint8_t quad[0x70];                   /* 0x5e62c4 4 pre-transformed vertices, 28 bytes each */
     uint32_t c3[4];                       /* 0x5e6334 VS constant c3 (floats); c3[2] (0x5e633c), tested as a
                                              dword, also selects the cover-map path */
     uint32_t id_bits;                     /* 0x5e6344 OR'd into a material's render mode (cover path) */
     uint32_t id_bits2;                    /* 0x5e6348 (0x4e3e80) */
     uint32_t resolve;                     /* 0x5e634c the flush first runs 0x4f17f0 */
-    uint8_t quad2[0x70];                  /* 0x5e6350 */
+    uint8_t quad2[0x70];                  /* 0x5e6350 the radial blur's ring quad */
     uint32_t unk_3c0, unk_3c4;            /* 0x5e63c0 */
     float light[5][4];                    /* 0x5e63c8 light terms; [2] → c22, [4] → c19 (0x4da020) */
 } rscene;
 
-typedef struct rspecial {                 /* retail 0x5e2780 */
+typedef struct rspecial {                 /* retail 0x5e2780 (proxy pointers under rhost) */
     uint32_t tex[3];                      /* 0x5e2780 textures set by 0x43dc20 / 0x43dc10 / 0x43dc00; [1] the cover map */
-    uint32_t unk_78c[11];                 /* 0x5e278c render targets (0x4da4b0 / 0x4daa60), more textures */
+    uint32_t unk_78c;                     /* 0x5e278c (0x4daa60) */
+    uint32_t resolve_rt, unk_794, resolve_ds;   /* 0x5e2790 / 0x5e2798 targets of 0x4f17f0 */
+    uint32_t overlay_rt, overlay_ds;      /* 0x5e279c / 0x5e27a0 the flush's layer-12 overlay targets (0x4da4b0) */
+    uint32_t overlay_tex;                 /* 0x5e27a4 the texture the layer-12 quads sample */
+    uint32_t tex_7a8;                     /* 0x5e27a8 (0x4e3e80) */
+    uint32_t unk_7ac[3];                  /* 0x5e27ac */
 } rspecial;
 
 #if UINTPTR_MAX == 0xffffffffu

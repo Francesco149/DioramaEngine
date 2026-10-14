@@ -8,12 +8,13 @@
  * ESP + the callee's own pop count (stdcall/cdecl alike) and returns to retail. DLL code never
  * touches the retail stack. Callbacks into retail during an external call (WndProc from
  * DispatchMessage) run on the system stack; their nested external calls go direct.
- * Calls made while ESP is below RETAIL_LO (the sound fiber's own stack, already the system
- * stack) go direct. Direct3D 9 COM calls switch to this stack in their rh_d3dpx.c proxy thunks
+ * Calls made while ESP is outside [SYS_TOP, RETAIL_HI) (already the system stack, or the sound
+ * fiber's own stack) go direct; calls from the hook stack (retail code a port function called)
+ * switch like calls from retail's stack. Direct3D 9 COM calls switch to this stack in their rh_d3dpx.c proxy thunks
  * (below D3D_TOP; the per-Present scrub then clears below retail's saved ESP). --scrub-kb 0
  * disables the IAT part. (OpenSummoners origin.)
  *
- *   thunk:  if (tid != main || esp < RETAIL_LO) jmp target
+ *   thunk:  if (tid != main || esp < SYS_TOP || esp >= RETAIL_HI) jmp target
  *           save ret/esp; copy [esp+4..+68) → SYS_TOP-64; push post; esp = sys; jmp target
  *   post:   ecx = esp - esp_at_call (4 + callee pops); esp = retail_esp + ecx; jmp saved ret */
 #include "rhost.h"
@@ -54,6 +55,7 @@ static volatile uint32_t g_save_esp;
 #define SYS_TOP   0x58700000u
 _Static_assert(SYS_TOP < 0x58800000u, "system stack below the retail stack");       /* system stack [STACK_FLOOR, SYS_TOP); guard gap below RETAIL_LO */
 #define RETAIL_LO 0x58800000u       /* retail's own stack [RETAIL_LO, 0x59000000) */
+#define RETAIL_HI 0x59000000u       /* [SYS_TOP, RETAIL_LO): the hook stack (rh_hooks.c) */
 static volatile uint32_t g_depth, g_ret[64], g_resp[64], g_scall[64];
 
 static void build_post(void)
@@ -98,9 +100,13 @@ static void *thunk(uint32_t target)
     *p++ = 0x64; *p++ = 0xA1; p = emit32(p, 0x24);
     *p++ = 0x3D; p = emit32(p, g_main_tid);
     *p++ = 0x75; uint8_t *j1 = p++;
-    /* cmp esp, RETAIL_LO; jb direct_pop   (already on the system stack: nested) */
-    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, RETAIL_LO);
+    /* cmp esp, SYS_TOP; jb direct_pop   (already on the system stack: nested, or a fiber's own stack)
+     * cmp esp, RETAIL_HI; jae direct_pop  — retail's stack AND the hook stack (retail code a port
+     * function called: draw callbacks under the port's flush) switch, like pure retail would */
+    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, SYS_TOP);
     *p++ = 0x72; uint8_t *j2 = p++;
+    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, RETAIL_HI);
+    *p++ = 0x73; uint8_t *j3 = p++;
     /* push ecx; push esi; push edi   (retail stack, above-esp writes only) */
     *p++ = 0x51; *p++ = 0x56; *p++ = 0x57;
     /* mov ecx,[g_depth]; mov eax,[esp+16] (ret); mov [g_ret+ecx*4],eax */
@@ -128,7 +134,7 @@ static void *thunk(uint32_t target)
     *p++ = 0xE9; p = emit32(p, target - ((uint32_t)(uintptr_t)p + 4));
     /* direct_pop: pop eax; jmp target */
     uint8_t *dp = p;
-    *j1 = (uint8_t)(dp - (j1 + 1)); *j2 = (uint8_t)(dp - (j2 + 1));
+    *j1 = (uint8_t)(dp - (j1 + 1)); *j2 = (uint8_t)(dp - (j2 + 1)); *j3 = (uint8_t)(dp - (j3 + 1));
     *p++ = 0x58;
     *p++ = 0xE9; p = emit32(p, target - ((uint32_t)(uintptr_t)p + 4));
     g_code = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
@@ -176,10 +182,10 @@ static const uint32_t SCRUB_AFTER_DX9[] = {
     0 };
 static volatile uint32_t g_adepth, g_aret[64], g_asv_eax, g_asv_edx, g_asv_esp;
 static uint8_t *g_apost;
-static long g_after_calls;
-static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi)
+static long g_after_calls, g_gate_calls;
+/* zero retail's dead stack below hi (page by page, until 8 consecutive clean pages) */
+static void zero_dead(uint32_t hi)
 {
-    g_after_calls++;
     hi &= ~3u;
     int clean = 0;
     uint32_t fill = O.stack_fill;
@@ -197,6 +203,12 @@ static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi)
         hi = lo;
     }
 }
+static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi) { g_after_calls++; zero_dead(hi); }
+static void __cdecl __attribute__((used)) scrub_gate(uint32_t hi) { g_gate_calls++; zero_dead(hi); }
+/* retail call gates, hybrid side (rh_hooks.c): the dead stack below a gated call, zeroed exactly as
+ * the scrub-before stubs zero it in every run */
+void rh_scrub_gate(uint32_t hi) { scrub_gate(hi); }
+long rh_scrub_gate_calls(void) { return g_gate_calls; }
 static void build_after_post(void)
 {
     uint8_t *p = g_apost = g_code;
@@ -248,6 +260,69 @@ void rh_scrub_after_install(void)
     rh_log("scrub: %d retail entry points scrub retail's dead stack on return (%d call sites)\n", n, sites);
 }
 long rh_scrub_after_calls(void) { return g_after_calls; }
+
+/* ---- scrub-before: retail call sites a port function may make instead of retail (rh_hooks.c retail
+ * call gates). Every run zeroes retail's dead stack below the callee's frame right before these
+ * calls, so the callee — retail code, which reads uninitialized stack, and system COM code it calls
+ * directly (the movie's DirectShow) — finds the same stack whether retail or a port function made
+ * the call (the gate makes it at the same ESP). E8 sites: the call is retargeted to a stub that
+ * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
+ * is replaced whole. Stubs live on the fixed stub page (hooks chain through their final jmp). */
+typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call */
+static const scrub_site SCRUB_BEFORE_DX9[] = {
+    { 0x4ddb13u, 0 },   /* flush, type-3 batch → 0x4e3e80 (mesh material) */
+    { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
+    { 0x4dd9dcu, 0 },   /* flush → 0x4f17f0 (resolve) */
+    { 0x4ddce5u, 1 },   /* flush, type-0 record: push ecx; push ebp; call edx; add esp,8 */
+    { 0, 0 } };
+static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
+static uint8_t *emit_gate_scrub(uint8_t *p)
+{   /* on retail's stack only: save regs, zero below ESP from the system stack, restore */
+    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, RETAIL_LO); *p++ = 0x72; uint8_t *j1 = p++;      /* cmp esp,LO; jb skip */
+    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, RETAIL_HI); *p++ = 0x73; uint8_t *j2 = p++;      /* cmp esp,HI; jae skip */
+    *p++ = 0xA3; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_eax);                         /* mov [eax_sv],eax */
+    *p++ = 0x89; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_ecx);             /* mov [ecx_sv],ecx */
+    *p++ = 0x89; *p++ = 0x15; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_edx);             /* mov [edx_sv],edx */
+    *p++ = 0x89; *p++ = 0x25; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_esp);             /* mov [esp_sv],esp */
+    *p++ = 0xBC; p = emit32(p, SYS_TOP - 0x200);                                           /* mov esp, sys */
+    *p++ = 0xFF; *p++ = 0x35; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_esp);             /* push [esp_sv] */
+    *p++ = 0xB8; p = emit32(p, (uint32_t)(uintptr_t)scrub_gate);                           /* mov eax,scrub_gate */
+    *p++ = 0xFF; *p++ = 0xD0;                                                              /* call eax (position-independent: */
+    *p++ = 0x8B; *p++ = 0x25; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_esp);             /*  the stub is copied) mov esp,[esp_sv] */
+    *p++ = 0xA1; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_eax);                          /* mov eax,[eax_sv] */
+    *p++ = 0x8B; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_ecx);             /* mov ecx,[ecx_sv] */
+    *p++ = 0x8B; *p++ = 0x15; p = emit32(p, (uint32_t)(uintptr_t)&g_bsv_edx);             /* mov edx,[edx_sv] */
+    *j1 = (uint8_t)(p - (j1 + 1)); *j2 = (uint8_t)(p - (j2 + 1));
+    return p;
+}
+void rh_scrub_before_install(void)
+{
+    if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
+    static const uint8_t cb_orig[7] = { 0x51, 0x55, 0xFF, 0xD2, 0x83, 0xC4, 0x08 };
+    int n = 0;
+    for (const scrub_site *t = SCRUB_BEFORE_DX9; t->va; t++) {
+        uint8_t *q = (uint8_t *)(uintptr_t)t->va, code[96], *p = code;
+        if (t->kind == 0) {
+            if (q[0] != 0xE8) { rh_log("scrub-before @%08x: not a call — skipped\n", t->va); continue; }
+            uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);              /* the current target (a hook stub, maybe) */
+            p = emit_gate_scrub(p);
+            *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(tgt - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
+        } else {
+            if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); continue; }
+            p = emit_gate_scrub(p);
+            memcpy(p, cb_orig, 7); p += 7;                                 /* push ecx; push ebp; call edx; add esp,8 */
+            *p++ = 0xE9; p += 4;                                           /* jmp va+7 */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 7 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90;
+        }
+        n++;
+    }
+    rh_log("scrub: %d retail call sites zero the dead stack before the call (retail call gates)\n", n);
+}
 /* our own host code on the retail stack (pre_flip: logging, dumps, shots — msvcrt heap
  * pointers, system calls) leaves garbage too: zero below the caller's frame */
 void __attribute__((noinline)) rh_scrub_here(void)

@@ -45,7 +45,7 @@ typedef struct {
     int quiet;                  /* window off-screen, never activated, no taskbar button */
     int audible;                /* real DirectSound output (default: only in --record) */
     int silent;                 /* force audible off (also in --record) */
-    int no_arena, no_overlay, no_fiber, no_d3dpx;
+    int no_arena, no_overlay, no_fiber, no_d3dpx, no_uninit;
     int d3d_stream;             /* per-frame D3D call-stream hashes → d3d_stream.txt (rh_d3dpx.c) */
     int d3d_log; uint32_t d3d_log_lo, d3d_log_hi;   /* text log of every D3D call in these frames → d3d_log.txt */
     int log_files, log_heap, log_ext, log_sound, log_input, log_thread;
@@ -72,6 +72,7 @@ int  iat_try(const char *name, void *fn);
 void *iat_lookup(const char *name);
 void *iat_override_ord(const char *dll, int ord, void *fn);
 int  redirect_calls(uint32_t va, void *hook);
+int  rh_uninit_install(void);
 int  redirect_calls_chain(uint32_t va, void *hook);
 void *rh_fixed_alloc(size_t n);   /* host objects retail may point at: fixed VA (0x5f080000..) */
 void *rh_fixed_code(const void *code, size_t n);   /* host CODE retail may point at: the fixed stub page */
@@ -163,6 +164,9 @@ long rh_scrub_thunks(void);
 void rh_scrub_here(void);
 void rh_scrub_after_install(void);
 long rh_scrub_after_calls(void);
+void rh_scrub_before_install(void);
+void rh_scrub_gate(uint32_t hi);
+long rh_scrub_gate_calls(void);
 uint64_t rh_scrub_pages(void);
 
 /* rh_hooks.c */

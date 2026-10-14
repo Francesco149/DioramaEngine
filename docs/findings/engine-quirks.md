@@ -112,7 +112,9 @@ machine that garbage comes from system DLLs (d3d9.dll, DirectShow) and differs p
 it is retail's own, deterministic (`tools/rhost/README.md`, stack garbage). A port that zeroes or
 omits the 4th vertex renders identically; its D3D stream differs from retail's only in those
 28 bytes. Found by the D3D call-stream capture (`newgame-intro` frame 1, `vb.Unlock` called from
-`0x4e0e07`, draw at `0x437dba`; 2026-10-14).
+`0x4e0e07`, draw at `0x437dba`; 2026-10-14). The function is a draw-list callback: once the port's
+flush calls it, the garbage depends on who called — rhost's uninit-fix (`tools/rhost/rh_uninit.c`)
+widens its `memset` to all four vertices in every run (`0x437d61`: `push 54h` → `push 70h`).
 
 ## 11. A movie lasts as many game frames as the machine can show
 
@@ -146,3 +148,22 @@ filter rows at `0x5392d0` (0 point, 1 bilinear, 2 trilinear) in `FUN_004e1220` a
 the defaults path (`0x4d7df0`, an unset `Device`) writes 1 or 2. A hand-edited 3..8 reads the
 colour-op / cull / alpha-ref tables that follow as filter types (3 → min 4, mag LINEAR, mip 3:
 not valid `D3DTEXTUREFILTERTYPE`s); 9+ reads unrelated `.rdata`. The config tool only writes 0–2.
+
+## 14. The archive inflater stores half-initialized Huffman entries
+
+The `.Z` unpacker (`FUN_004c1df0`) uses zlib 1.1's inflate; its table builder `huft_build`
+(`FUN_004f4720`) fills a local 8-byte `inflate_huft r` — `Exop` and `Bits` bytes and the `base`
+dword — and stores it whole, but never writes the upper half of `r.word` (the `pad`), so every
+table entry carries two bytes of whatever the stack held (on rhost: halves of stack addresses,
+`0x58ff` from retail's stack, `0x587e` when the load happened under port code on the hook stack).
+Harmless — the decoder reads only `Exop` / `Bits` / `base` — but the tables live in the heap
+(the inflate state), so the bytes are state. rhost zeroes them (`[esp+0x36]` after the prologue,
+`0x4f473a`). Found with the hybrid census (2026-10-15: `--watch-write` on a differing heap dword).
+
+## 15. The resource cache copies a record's padding
+
+`FUN_004dccd0` (load a resource by name into one of the caches at `0x5e64c8`) builds a 136-byte
+record on the stack — `+8` type byte, `+9` flag byte, then two padding bytes it never writes —
+and `push_back` (`0x4dcb70`) copies all 136 bytes into the cache's heap vector. The padding is
+stack garbage in state (seen as `0x00500200` vs `0x00000200`). rhost zeroes it where the two
+bytes are stored (`[esp+0x32]` at `0x4dce02`).

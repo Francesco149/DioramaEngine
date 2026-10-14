@@ -71,10 +71,7 @@ HRESULT rs_upload_camera2(void)
 static const uint8_t s_vs_by_lights[25] = {
     4, 5, 6, 7, 8,   3, 9, 10, 11, 12,   3, 13, 14, 15, 16,   17, 18, 19, 20, 21,   17, 22, 23, 24, 25,
 };
-#define VS_COVER 0
-#define VS_L 5
-#define VS_S 10
-static uint32_t vs_for(int table)
+uint32_t rs_vs_for(int table)
 {
     uint32_t i = (uint32_t)table + g_scene->lights;
     /* PORT-DEBT(rs-lights-range, simplified, 0x4dae80): a light count past the block (retail reads
@@ -90,10 +87,10 @@ uint32_t rs_material_shader(uint32_t id)
 {
     uint32_t vs = 3;
     if (g_scene->alt_lights) {
-        if (!(id & 0x80)) { rs_bind_shader(vs_for(VS_S)); return id; }
+        if (!(id & 0x80)) { rs_bind_shader(rs_vs_for(RS_VS_S)); return id; }
     } else if (cover()) {
         if (!(id & 0x80)) {
-            uint32_t v = vs_for(VS_COVER);
+            uint32_t v = rs_vs_for(RS_VS_COVER);
             rs_set_texture(1, (IDirect3DBaseTexture9 *)(uintptr_t)g_rspecial->tex[1]);
             uint32_t r = g_scene->id_bits | (id & 0xFFF3FFFAu) | 2;
             VSC(3, g_scene->c3, 1);
@@ -101,7 +98,7 @@ uint32_t rs_material_shader(uint32_t id)
             return r;
         }
     } else if (!(id & 0x80)) {
-        vs = vs_for(VS_L);
+        vs = rs_vs_for(RS_VS_L);
     }
     rs_bind_shader(vs);
     return id;

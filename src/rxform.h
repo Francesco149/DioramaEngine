@@ -11,3 +11,7 @@ HRESULT rs_upload_lights(const D3DMATRIX *world);    /* FUN_004da020 */
 HRESULT rs_upload_camera(void);                      /* FUN_0043bb30 */
 HRESULT rs_upload_camera2(void);                     /* FUN_004a2990 */
 uint32_t rs_material_shader(uint32_t id);            /* FUN_004dae80 */
+
+/* the vertex shader by the scene's light count from one of the five tables at .rdata 0x538e14 */
+enum { RS_VS_COVER = 0, RS_VS_L = 5, RS_VS_S = 10, RS_VS_DT_L = 15, RS_VS_DT_S = 20 };
+uint32_t rs_vs_for(int table);

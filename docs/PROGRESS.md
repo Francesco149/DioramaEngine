@@ -26,6 +26,16 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - The D3D stream hashed input-pointer values: a port passing its own tables could never match.
   Content-hashed input pointers are DATA markers now; expected.json re-blessed (det PASS). Hybrid:
   45 port functions → = pure. All 241 shipped `.vso` are whole dwords (new real-data test).
+- `src/rflush.c`: the draw-list flush `FUN_004dd9b0` and the submesh record `FUN_004e4aa0` (the
+  x87 radial-blur maths runs under the in-game 24-bit precision control, so float C matches).
+  Its first hybrid ran the draw callbacks on the hook stack and broke three ways, each now fixed
+  in rhost for good: nested hooks clobbered the live port frames (trampoline nests, movable
+  hook-stack top); retail copied stale stack bytes into state (uninit-fix sites: quirk #10's
+  vertex, zlib 1.1 `huft_build`'s pad — quirk #14 —, a resource record's padding — #15); the
+  movie's DirectShow behaved by its stack (retail call gates: retail callees run at retail's own
+  ESP over a zeroed dead stack, zeroed at the same retail call sites in every run). Hybrid: 53
+  port functions incl. the flush → = pure (records: 15.4 M mesh triangles, 331 k callbacks, 83 k
+  quads, 44 k submeshes; radial blur never runs in newgame-intro).
 - `src/rxform.c` / `src/rmesh.c`: the per-draw VS constants (`FUN_004d9e80`, `FUN_004da020`,
   `FUN_0043bb30`, `FUN_004a2990`), the material shader choice by light count (`FUN_004dae80`),
   the mesh end (`FUN_004e3e10`); retail-layout camera block (`src/rview.h`, `0x5da630`, decoded

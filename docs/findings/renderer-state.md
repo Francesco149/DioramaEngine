@@ -5,6 +5,21 @@
 > the render-mode select and the device defaults ported (`src/rstate.c`, `src/rdevice.h`; hybrid
 > gate). Leads (ys6-decomp names) marked as such.
 
+## The flush `0x4dd9b0` (`src/rflush.c`)
+
+Per layer (0–13): the records are collected by their size bytes (at most 4,096 pointers, `.bss`
+`0x5de780`), sorted (layer flag: depth-first `0x4dd4d0` or batch-first `0x4dd5c0`) and dispatched by
+type: 0 callback `(rec, arg)`; 1 one submesh (`0x4e4aa0`: object-space lights, world constants, the
+mesh material `0x4e3e80`, `DrawIndexedPrimitive`, `0x4e3e10`); 2 a run of quads with equal key0 (at
+most 128, staged at `0x5e2930`, VB 2 + the quad index pattern); 3 a run of mesh triangles with
+equal key0 (indices staged at `0x5dd780`, 682 slots — the triangle that fills the last slot is not
+counted and starts the next batch — through the dynamic IB). After layer 5: the scene's 10
+triangle lists (`0x5e6130`, VB 1, the second projection; list 9 with shader 17). After layer 12:
+stage 1 unbound, MSAA and anisotropic / mip filtering off, then the overlay quad into its own
+target, the fade quad (mode 0x1041) and the radial blur fan (mode 0x5041, ≤ 8 rings scaled about
+a centre; u, v by the power-of-two back buffer); the texture factor's alpha comes from the
+mantissa bits of strength + 1. Everything restored after; the flush clears `0x5e62a4..0x5e62ab`.
+
 ## Per-frame flow (the pump `FUN_0040ae90`)
 
 Game objects append records to 14 **draw layers** during the update; the frame end runs

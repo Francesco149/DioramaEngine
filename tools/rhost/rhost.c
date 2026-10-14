@@ -608,8 +608,8 @@ static void finish(const char *why)
     rh_thread_report();
     rh_d3dpx_report();
     rh_movie_report();
-    rh_log("scrub: %ld thunks, %llu dirty pages zeroed, %ld scrub-after returns; d3d create flags %08x\n", rh_scrub_thunks(),
-           (unsigned long long)rh_scrub_pages(), rh_scrub_after_calls(), rh_d3d_create_flags());
+    rh_log("scrub: %ld thunks, %llu dirty pages zeroed, %ld scrub-after returns, %ld gated calls; d3d create flags %08x\n",
+           rh_scrub_thunks(), (unsigned long long)rh_scrub_pages(), rh_scrub_after_calls(), rh_scrub_gate_calls(), rh_d3d_create_flags());
     if (is_dump_frame(0xffffffffu)) dump_now("end");
     for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == 0xffffffffu) rh_shot("end");
     char hs[256]; rh_heap_stats(hs, sizeof hs);
@@ -637,7 +637,7 @@ static void usage(void)
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
                     "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
-                    "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx]\n"
+                    "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
                     "  [--d3d-stream] [--d3d-log F[-F]]\n"
                     "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
     ExitProcess(2);
@@ -685,6 +685,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--no-overlay")) O.no_overlay = 1;
         else if (!strcmp(a, "--no-fiber")) O.no_fiber = 1;
         else if (!strcmp(a, "--no-d3dpx")) O.no_d3dpx = 1;
+        else if (!strcmp(a, "--no-uninit-fix")) O.no_uninit = 1;
         else if (!strcmp(a, "--d3d-stream")) O.d3d_stream = 1;
         else if (!strcmp(a, "--d3d-log")) {
             char *e; O.d3d_log = 1;
@@ -867,6 +868,7 @@ int main(int argc, char **argv)
     rh_log("hooks: security cookie init %d site(s)\n", nc);
     load_volatile();
     rh_trace_init();
+    if (!O.no_uninit) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15)\n", rh_uninit_install());
     rh_hooks_install();
     if (O.coverage) cov_install();
     if (g_nw) {
@@ -884,6 +886,7 @@ int main(int argc, char **argv)
         rh_scrub_skip[k] = NULL;
     }
     rh_scrub_after_install();                         /* retail entry points that run system COM code on its stack */
+    rh_scrub_before_install();                        /* retail call sites the port's gates mirror */
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
     rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d\n",

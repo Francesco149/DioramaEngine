@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **103 retail functions** cited (30,477 of 938,608 game bytes, 3.25%), 54 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **27** open — `docs/port-debt.md`.
+- Port: **105 retail functions** cited (33,549 of 938,608 game bytes, 3.57%), 56 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **29** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -38,12 +38,11 @@
   `src/rdevice.h`; combiners 3–7 unexercised by newgame-intro — a field scenario will cover them),
   the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus),
   the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` path runs in
-  newgame-intro).
-  **★ NEXT: the draw-list flush `0x4dd9b0`** — its leaves are ported except the mesh path
-  (`0x4e3e80` material setup 2.4 KB → `0x427600`, `0x4d8db0`, `0x4d8e40`; `0x4e4aa0` type-1
-  records) and `0x4f17f0` (resolve); port the flush with those behind rhost-bound callee pointers
-  (the `g_pacer_on_lag` pattern), then the mesh path as its own piece. The layer-12 effects use
-  x87 (`fx_2ac` floats → bit tricks into RS 60): measure / mind the CW. Gate = `rhost.py hybrid`.
+  newgame-intro), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
+  retail call gates; radial blur unexercised). **★ NEXT: the mesh path** — `0x4e3e80` (2.4 KB: a
+  mesh's streams, textures, render mode, shader, c2; callees `0x427600`, `0x4d8db0`, `0x4d8e40`),
+  then the resolve pass `0x4f17f0` (+ its twin flush `0x4f1330`, `0x4d7bc0`, `0x4dd840`); gate =
+  `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**103 functions / 30,477 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.25% of bytes); 54 with an rhost hook.
+**105 functions / 33,549 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.57% of bytes); 56 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -93,6 +93,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd5c0` | `sub_4DD5C0` | 195 | `draw_sort_batch` | src/drawlist.c, src/drawlist.h |
 | `0x4dd6b0` | `AllocFromPool_4DD6B0` | 64 | `draw_alloc` | src/drawlist.c, src/drawlist.h |
 | `0x4dd6f0` | `PoolFillFreeList_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
+| `0x4dd9b0` | `sub_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
 | `0x4e0df0` | `D3DResource4E0__Unlock24_4E0DF0` | 29 | `d3dvbuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |
@@ -108,6 +109,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
 | `0x4e3e10` | `Reset_4E3E10` | 105 | `rs_mesh_end` | src/rmesh.c, src/rmesh.h |
+| `0x4e4aa0` | `sub_4E4AA0` | 108 | `rs_draw_mesh_rec` | src/rflush.c, src/rflush.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
 | `0x4ef700` | `sub_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |

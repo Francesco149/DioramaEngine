@@ -17,8 +17,11 @@
  * return-address slot swapped for the post stub. Post: switch to the hook stack, put the
  * caller's return address back into the (now dead) slot, run hook_leave (the port on the
  * pre-state + compare, retail's outcome restored), return with retail's eax/edx. Host frames,
- * snapshots and the port never touch retail's stack. (Callee-cleaned bytes per hook: `pops`;
- * no hooked function returns in st0.) */
+ * snapshots and the port never touch retail's stack. NESTING: a port function may call retail
+ * code (an unported callee, a draw callback) that enters another hook; a stub entered while ESP is
+ * already off retail's stack (the hook stack, or the sound fiber's) stays where it is instead of
+ * resetting to HOOK_TOP, and the single-slot globals are put back for the outer frame afterwards.
+ * (Callee-cleaned bytes per hook: `pops`; no hooked function returns in st0.) */
 #include "rhost.h"
 #include "nnk.h"
 #include "mbcs.h"
@@ -34,6 +37,7 @@
 #include "rmesh.h"
 #include "rview.h"
 #include "rscene.h"
+#include "rflush.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -63,7 +67,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
        H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE, H_RS_SAMPLER, H_RS_SELECT, H_RS_SELECT_CACHED, H_RS_DEFAULTS,
        H_RS_LOAD_SHADERS, H_RS_RELEASE_SHADERS, H_RS_UP_WORLD, H_RS_UP_LIGHTS, H_RS_UP_CAMERA, H_RS_UP_CAMERA2,
-       H_RS_MAT_SHADER, H_RS_MESH_END,
+       H_RS_MAT_SHADER, H_RS_MESH_END, H_RS_DRAW_MESH, H_RS_FLUSH,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -77,7 +81,10 @@ static void diverged(hook_t *h, const char *fmt, ...)
 
 /* ---- the trampoline ---- */
 #define HOOK_TOP 0x587f0000u             /* the hook stack grows down from here (>= 0x58710000 is free) */
+#define RETAIL_STACK_LO 0x58800000u      /* retail's own stack [0x58800000, 0x59000000) (rh_scrub.c) */
 static hframe g_hf[64]; static int g_hd;
+static volatile uint32_t g_hook_top = HOOK_TOP;   /* where a hook entered from retail's stack switches to: lowered
+                                                   while a port function on the hook stack calls into retail */
 static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp;
 static uint8_t *g_tcode, *g_common, *g_post;
 
@@ -92,8 +99,8 @@ static uint32_t __cdecl __attribute__((used)) hook_enter(void)
     memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
     h->calls++;
     if (h->mode == 2) {
-        h->rep(f);
-        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops;
+        h->rep(f);   /* may call retail code that enters other hooks (nested: they reuse the g_e_ / g_p_ slots) */
+        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops; g_e_esp = f->esp;
         g_hd--;
         return 1;
     }
@@ -105,10 +112,12 @@ static uint32_t __cdecl __attribute__((used)) hook_enter(void)
 static uint32_t __cdecl __attribute__((used)) hook_leave(void)
 {
     hframe *f = &g_hf[--g_hd];
-    f->r_eax = g_p_eax; f->r_edx = g_p_edx;
+    uint32_t peax = g_p_eax, pedx = g_p_edx, pesp = g_p_esp;
+    f->r_eax = peax; f->r_edx = pedx;
     G32(f->esp) = f->ret;                /* the dead slot holds what a direct call leaves there */
-    if (f->cmp) f->h->post(f);
+    if (f->cmp) f->h->post(f);           /* a port run may enter other hooks: put this frame's slots back */
     free(f->buf); f->buf = NULL;
+    g_p_eax = peax; g_p_edx = pedx; g_p_esp = pesp;
     return f->ret;
 }
 static uint8_t *e8(uint8_t *p, uint8_t b) { *p = b; return p + 1; }
@@ -123,7 +132,9 @@ static void build_common(void)
     p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov [e_ecx],ecx */
     p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_e_edx));                     /* mov [e_edx],edx */
     p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_e_esp));                     /* mov [e_esp],esp */
-    p = e8(p, 0xBC); p = e32(p, HOOK_TOP);                                  /* mov esp,HOOK_TOP */
+    p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
+    p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
+    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_hook_top));                  /* mov esp,[g_hook_top] */
     p = e8(p, 0xE8); p = REL(p, hook_enter);                                /* call hook_enter */
     p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_e_esp));                     /* mov esp,[e_esp] */
     p = e8(e8(p, 0x85), 0xC0);                                              /* test eax,eax */
@@ -145,7 +156,9 @@ static void build_common(void)
     p = e8(p, 0xA3); p = e32(p, A(&g_p_eax));                               /* mov [p_eax],eax */
     p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_p_edx));                     /* mov [p_edx],edx */
     p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_p_esp));                     /* mov [p_esp],esp */
-    p = e8(p, 0xBC); p = e32(p, HOOK_TOP);                                  /* mov esp,HOOK_TOP */
+    p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
+    p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
+    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_hook_top));                  /* mov esp,[g_hook_top] */
     p = e8(p, 0xE8); p = REL(p, hook_leave);                                /* call hook_leave → eax = ret */
     p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_p_esp));                     /* mov esp,[p_esp] */
     p = e8(p, 0xA3); p = e32(p, A(&g_jmp));                                 /* mov [g_jmp],eax */
@@ -223,6 +236,60 @@ static int b_qpf(int64_t *o) { LARGE_INTEGER v; int r = r_qpf(&v); *o = v.QuadPa
 /* retail's CRT operator new[] / delete[] (FLIRT: ??_U@YAPAXI@Z, ??_V@YAXPAX@Z): blocks from retail's arena */
 static void *b_new_arr(uint32_t n) { return ((void *(__cdecl *)(uint32_t))(uintptr_t)0x4f5c68u)(n); }
 static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e66u)(p); }
+/* ---- RETAIL CALL GATES: a port function calling retail code (an unported callee, a draw callback)
+ * runs it where retail's own call would run — on retail's stack, at the ESP retail has at that
+ * call site (derived from the replaced function's entry ESP and retail's frame layout there), with
+ * retail's dead stack below zeroed; every run zeroes it at the retail call site too (rh_scrub.c
+ * scrub-before), so the callee finds the same stack either way. Retail reads uninitialized stack,
+ * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
+ * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
+ * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
+enum { GC_FLUSH = 1, GC_DRAW_MESH };
+static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
+static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
+static void gc_pop(void) { g_gc_n--; }
+/* FUN_004dd9b0's body ESP: push ebp; and esp,~7; sub esp,400h; 4 pushes */
+static uint32_t flush_esp(uint32_t entry) { return ((entry - 4) & ~7u) - 0x410; }
+static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)
+{
+    rh_scrub_gate(sp);                          /* zero retail's dead stack below the call */
+    uint32_t top = sp - 4u * (uint32_t)n;
+    for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];
+    uint32_t here, old = g_hook_top, r;
+    __asm__ volatile("mov %%esp, %0" : "=r"(here));
+    g_hook_top = (here - 512) & ~15u;
+    __asm__ volatile(
+        "mov %%esp, %%esi\n\t"
+        "mov %[top], %%esp\n\t"
+        "call *%[fn]\n\t"
+        "mov %%esi, %%esp\n\t"
+        : "=a"(r), "+c"(ecx) : [top] "r"(top), [fn] "r"(fn) : "esi", "edx", "memory", "cc");
+    g_hook_top = old;
+    return r;
+}
+static uint32_t gate_sp(int site)
+{
+    if (!g_gc_n) rh_fatal("gates: a gated call without a replaced caller");
+    int k = g_gc_kind[g_gc_n - 1]; uint32_t e = g_gc_esp[g_gc_n - 1];
+    if (site == 1)   /* 0x4e4ad2 in 0x4e4aa0 (entry E1; 2 pushes + its float slot): E1 - 8; under the flush E1 = F - 8 */
+        return k == GC_DRAW_MESH ? e - 8 : flush_esp(e) - 16;
+    if (k != GC_FLUSH) rh_fatal("gates: a flush call site outside the flush");
+    return flush_esp(e);                                     /* 0x4ddb13, 0x4dd9dc, 0x4ddce5: the flush's body ESP */
+}
+static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
+{
+    uint32_t a[2] = { A(r), arg };
+    gate_call(A(fn), gate_sp(0), 0, a, 2);
+}
+static int b_material(int site, rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f)
+{
+    uint32_t a[4] = { model, A(mat), flags, 0 };
+    memcpy(&a[3], &f, 4);
+    return (int)gate_call(0x4e3e80u, gate_sp(site), A(c), a, 4);   /* thiscall, pops 16 */
+}
+static int b_material_tris(rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f) { return b_material(0, c, model, mat, flags, f); }
+static int b_material_mesh(rmesh_ctx *c, uint32_t model, uint32_t *mat, uint32_t flags, float f) { return b_material(1, c, model, mat, flags, f); }
+static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp(0), 0, NULL, 0); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -244,6 +311,12 @@ static void bind_port(void)
     g_view = (rview *)(uintptr_t)0x5da630u;
     g_scene = (rscene *)(uintptr_t)0x5e6298u;
     g_rspecial = (rspecial *)(uintptr_t)0x5e2780u;
+    g_rbatch = (rbatch *)(uintptr_t)0x5dd77cu;
+    g_rquads = (rquads *)(uintptr_t)0x5e2930u;
+    g_rflush_calls.draw_cb = b_draw_cb;
+    g_rflush_calls.material_tris = b_material_tris;
+    g_rflush_calls.material_mesh = b_material_mesh;
+    g_rflush_calls.resolve = b_resolve;
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -478,6 +551,26 @@ static void rep_rs_mat_shader(hframe *f)
     g_mat_lights[g_scene->lights & 7]++;
     f->r_eax = rs_material_shader(f->a[0]);
 }
+static void rep_rs_draw_mesh(hframe *f)
+{
+    gc_push(GC_DRAW_MESH, f->esp);
+    f->r_eax = (uint32_t)rs_draw_mesh_rec((drawrec_mesh *)(uintptr_t)f->a[0]);
+    gc_pop();
+}
+static long g_fl_type[5], g_fl_fx[3];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
+static void rep_rs_flush(hframe *f)                     /* retail: xor eax,eax; mov al,1 */
+{
+    for (int i = 0; i < DRAW_LAYERS; i++)
+        for (uint32_t off = 0, n = 0; off < g_drawlayers[i].used && n < RB_RECS; n++) {
+            drawrec *r = (drawrec *)(g_drawlayers[i].base + off);
+            g_fl_type[r->type < 4 ? r->type : 4]++;
+            off += r->size;
+        }
+    g_fl_fx[0] += g_scene->overlay != 0; g_fl_fx[1] += g_scene->fade != 0; g_fl_fx[2] += g_scene->blur != 0 && g_scene->blur_n;
+    gc_push(GC_FLUSH, f->esp);
+    f->r_eax = rs_flush();
+    gc_pop();
+}
 static void rep_rs_mesh_end(hframe *f)
 {
     rmesh_ctx *m = (rmesh_ctx *)(uintptr_t)f->ecx;
@@ -541,6 +634,8 @@ static hook_t H[H_N] = {
     [H_RS_UP_CAMERA2]   = { "rs_upload_camera2",   0x4a2990u, 0, NULL, NULL, rep_rs_up_camera2 },
     [H_RS_MAT_SHADER]   = { "rs_material_shader",  0x4dae80u, 0, NULL, NULL, rep_rs_mat_shader },
     [H_RS_MESH_END]     = { "rs_mesh_end",         0x4e3e10u, 0, NULL, NULL, rep_rs_mesh_end },
+    [H_RS_DRAW_MESH]    = { "rs_draw_mesh_rec",    0x4e4aa0u, 0, NULL, NULL, rep_rs_draw_mesh },
+    [H_RS_FLUSH]        = { "rs_flush",            0x4dd9b0u, 0, NULL, NULL, rep_rs_flush },
     [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
     [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
     [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
@@ -594,6 +689,9 @@ void rh_hooks_report(void)
     if (H[H_RS_SELECT].mode == 2)
         rh_log("hook-note rs_select by combiner: %ld %ld %ld %ld %ld %ld %ld %ld; id bits set %08x, clear %08x\n", g_sel_case[0],
                g_sel_case[1], g_sel_case[2], g_sel_case[3], g_sel_case[4], g_sel_case[5], g_sel_case[6], g_sel_case[7], g_sel_or, ~g_sel_and);
+    if (H[H_RS_FLUSH].mode == 2)
+        rh_log("hook-note rs_flush records by type 0-3: %ld %ld %ld %ld (other %ld); frames with overlay %ld fade %ld blur %ld\n",
+               g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2]);
     if (H[H_RS_MAT_SHADER].mode == 2)
         rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],

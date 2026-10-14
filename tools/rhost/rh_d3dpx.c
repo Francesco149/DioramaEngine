@@ -596,7 +596,7 @@ static HRESULT WINAPI my_D3DXCreateTextureFromFileExA(IDirect3DDevice9 *d, LPCST
  *              call [target]; esp = saved; ret 4·m
  *   direct:    push esp; push id; call px_log; add esp, 8; jmp [target]
  *   forwarder: this = proxy->real; jmp [real vtbl + 4s]          (any stdcall signature) */
-#define RETAIL_LO 0x58800000u      /* = rh_scrub.c: retail's own stack [RETAIL_LO, RETAIL_HI) */
+#define SWITCH_LO 0x58700000u      /* = rh_scrub.c SYS_TOP: retail's stack and the hook stack switch */
 #define RETAIL_HI 0x59000000u
 #define D3D_TOP   0x586fff00u      /* just below rh_scrub.c's SYS_TOP − its argument block */
 static volatile uint32_t g_sv_esp;   /* retail ESP while a switched call runs (0 = none) */
@@ -618,7 +618,7 @@ static void build_vtables(void)
             g_vt[k][s] = p;
             uint32_t m = 1u + D3DTAB_ARGS[k][s], base = D3D_TOP - 4 * m, id = (uint32_t)(k << 8 | s);
             uint8_t *j1, *j2, *loop;
-            *p++ = 0x81; *p++ = 0xFC; p = e32(p, RETAIL_LO); *p++ = 0x72; j1 = p++;               /* cmp esp,LO; jb direct */
+            *p++ = 0x81; *p++ = 0xFC; p = e32(p, SWITCH_LO); *p++ = 0x72; j1 = p++;               /* cmp esp,LO; jb direct */
             *p++ = 0x81; *p++ = 0xFC; p = e32(p, RETAIL_HI); *p++ = 0x73; j2 = p++;               /* cmp esp,HI; jae direct */
             *p++ = 0x89; *p++ = 0xE0;                                                               /* mov eax,esp */
             *p++ = 0xA3; p = e32(p, (uint32_t)(uintptr_t)&g_sv_esp);                                /* mov [sv],eax */

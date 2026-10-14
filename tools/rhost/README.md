@@ -117,7 +117,29 @@ switches to the hook stack (0x587f0000 down, inside the main stack reservation) 
 the post stub; post puts the caller's return address back into the dead slot and runs `post` (the
 port on the restored pre-state, compare, retail's outcome restored) on the hook stack. In
 replace mode `rep` runs on the hook stack and the stub returns with the callee's pop count. So
-shadows leave retail's stack byte-identical to a direct call.
+shadows leave retail's stack byte-identical to a direct call. Hooks NEST: a stub entered while
+ESP is already off retail's stack (the hook stack, a fiber's) stays there; one entered from
+retail's stack switches to `g_hook_top` (HOOK_TOP, or just below the live port frames while a
+port function is calling into retail); the single-slot globals are put back for the outer frame.
+
+**Retail call gates (2026-10-15):** a port function that calls retail code — an unported callee,
+a draw callback — does it through a per-call-site pointer (e.g. `src/rflush.h` `g_rflush_calls`),
+which rhost binds to a gate: the callee runs on retail's stack at the ESP retail's own call would
+have (from the replaced function's entry ESP — the replace wrappers push it as a context — and
+retail's frame layout at that site), after retail's dead stack below is zeroed. Every run zeroes
+it at the same retail call sites too (`rh_scrub.c` scrub-before, pure runs included), so the
+callee finds the same stack whether retail or the port made the call. Needed because retail
+reads uninitialized stack and the system COM code it calls directly (the movie's DirectShow)
+behaves by its stack: before gates, draw callbacks run under the port's flush on the hook stack
+left stack-address halves in heap tables (quirk #14) and DirectShow allocated differently.
+External calls (IAT, D3D) from the hook stack switch to the system stack like calls from
+retail's stack; only calls already outside `[SYS_TOP, RETAIL_HI)` go direct.
+
+**Uninit-fix (`rh_uninit.c`, OpenSummoners origin):** sites where retail copies uninitialized
+bytes into state or the D3D stream are zeroed in every run (quirks #10, #14, #15; the corpus is
+blessed with them; `--no-uninit-fix` = raw retail). Census recipe for the next one: per-100-frame
+`--hash-every` pure vs hybrid → `--dump-at` both → `rhs.py` → `--watch-write VA@F` on a differing
+dword → read the writer.
 
 | hook | retail | port | evidence (boot, 600 frames; `newgame-intro` = 26,754 frames, 2026-10-14) |
 |---|---|---|---|
@@ -135,6 +157,7 @@ shadows leave retail's stack byte-identical to a direct call.
 | `d3dvbuf_*` / `d3dibuf_*` (create, lock, lock_ring, unlock, release) | `FUN_004e0e10` `FUN_004e0ee0` `FUN_004e0df0` `FUN_004e10a0` / `FUN_004e0f70` `FUN_004e0fe0` `FUN_004e1030` `FUN_004e0f50` `FUN_004e10e0` (thiscall on retail's buffer objects) | `src/d3dbuf.c` — **replace only** (they call Direct3D) | hybrid newgame-intro: VB ring 574,002 locks, IB ring 170,495, creates 8 + 4 → state + D3D stream = pure (release: 0 calls) |
 | `nnk_open` / `nnk_read` | `FUN_004d3820` / `FUN_004d3240` (thiscall on a `{entry, pos}` handle; the VFS pointer 0x5db118 and the read counter 0x5db110 bound) | `src/nnk.c` — replace | hybrid newgame-intro: 1,881 / 4,994 → = pure |
 | `rs_load_shaders` / `rs_release_shaders` | `FUN_004ef700` / `FUN_004ef650` (cdecl; the source table 0x56a190 + prefix 0x5da520 bound; blocks from retail's `new[]` via `g_sys.new_arr`; at startup rhost checks the port's transcribed declarations + shader records equal retail's) | `src/rshader.c` — **replace only** | hybrid newgame-intro: load 1 → = pure (release: 0 calls) |
+| `rs_flush`, `rs_draw_mesh_rec` | `FUN_004dd9b0` (the draw-list flush) / `FUN_004e4aa0` (cdecl; staging 0x5dd77c / 0x5e2930 bound; its retail callees through gates: callbacks, `0x4e3e80`, `0x4f17f0`) | `src/rflush.c` — **replace only** | hybrid newgame-intro: 26,754 flushes → = pure; records: callbacks 331,172, submeshes 44,141, quads 83,328, mesh triangles 15,426,183; overlay 1 frame, fade 66, radial blur never |
 | `rs_upload_world` / `_lights` / `_camera` / `_camera2`, `rs_material_shader`, `rs_mesh_end` | `FUN_004d9e80` `FUN_004da020` `FUN_0043bb30` `FUN_004a2990` `FUN_004dae80` `FUN_004e3e10` (camera block 0x5da630, scene state 0x5e6298, special textures 0x5e2780 bound; D3DX from the same d3dx9_43.dll) | `src/rxform.c`, `src/rmesh.c` — **replace only** | hybrid newgame-intro: world 533,506, lights 236,288, camera 35,400, camera2 26,754, material 88,404 (the `hook-note` line: only the `_lN` path, light counts 0 / 1), mesh_end 192,147 → = pure |
 | `rs_*` (set_texture, set_tss, set_sampler, bind_shader, invalidate, defaults, select, select_cached, the 5 fixed-VB binders, the 4 SetIndices) | `FUN_00424aa0` `FUN_00442750` `FUN_0043dba0` `FUN_004d9e10` `FUN_004e2cd0` `FUN_004e1220` `FUN_004e1880` `FUN_00424a80` `FUN_004d9600/680/700/780/860` `FUN_004d9980/99a0/99c0/99e0` (cdecl, on retail's state shadow 0x5d9568 + device block 0x5da308) | `src/rstate.c` — **replace only** | hybrid newgame-intro: select 456,463 (+ cached 269,166; the `hook-note` line counts combiners — 0 / 1 / 2 only — and the id bits seen), bind_shader 712,731, set_texture 624,327, binders 255,281, SetIndices 305,801, invalidate + defaults 1 → = pure (0 calls: `0x4d9780`, `0x4d99e0`; set_tss / set_sampler run inside the port's select) |
 
@@ -143,9 +166,9 @@ shadows leave retail's stack byte-identical to a direct call.
 pure run's state hash and D3D stream (neutral): nnk_hash / nnk_find 5,868, pacer_measure 26,771,
 pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,576,856.
 
-`rhost.py hybrid` (2026-10-15): 51 port functions replacing retail at once → PASS (frame, mt=330,
-state_sem `c7fd890b69980627`, d3d `fbb82e0ffbc4f0ba` — re-blessed after data pointers became
-DATA markers), 1,352 fps.
+`rhost.py hybrid` (2026-10-15): 53 port functions replacing retail at once, the draw-list flush
+included → PASS (frame, mt=330, state_sem `eb65bdbe082c0627`, d3d `1d5d4865127afef1` — blessed with
+data pointers as DATA markers and the uninit-fix sites), ~1,100 fps.
 
 **`rhost.py hybrid`** = every scenario with ALL replaceable port functions (`REPLACE_HOOKS`) standing
 in for retail; frame, RNG position, state hash and D3D stream must equal `expected.json`.
