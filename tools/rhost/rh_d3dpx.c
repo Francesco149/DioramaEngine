@@ -171,7 +171,7 @@ static int kind_of_iid(REFIID id)
 /* ---- the call stream (--d3d-stream / --d3d-log A-B) ----
  * Every proxied call enters px_log first (from its thunk, before the real call): it counts the
  * call and, when capturing, folds into the frame's hash: (interface, slot), the proxy (a fixed
- * address), every stack argument raw (the run's window handles masked), the data the
+ * address), every stack argument (window handles and stack addresses masked: arg_key), the data the
  * argument pointers name (matrices, viewports, constants, UP vertex/index data, declarations,
  * shader tokens, rects), and at Unlock/UnlockRect the bytes retail wrote into the mapped
  * region (recorded by the Lock/LockRect wrappers; texture rows = width × bytes per pixel, never
@@ -258,6 +258,16 @@ static uint32_t decl_len(const D3DVERTEXELEMENT9 *e)
     return 8 * (n + 1);
 }
 
+/* an argument as the stream sees it: the run's window handles (different per run) and addresses
+ * inside the main stack reservation (out-pointers to a caller's locals: retail's stack, or the
+ * hook stack when a port function makes the call) are replaced by markers; what an input pointer
+ * names is hashed separately below */
+static uint32_t arg_key(uint32_t v, uint32_t hw0, uint32_t hw1)
+{
+    if (v && (v == hw0 || v == hw1)) return 0x484e4457u;   /* "HWND" */
+    if (v >= 0x58000000u && v < 0x59000000u) return 0x4b415453u;   /* "STAK" */
+    return v;
+}
 static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
 {
     uint32_t k = id >> 8, s = id & 0xff;
@@ -267,8 +277,8 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     const uint32_t *a = sp + 2;
     int na = D3DTAB_ARGS[k][s];
     uint64_t h = mix64(mix64(0x6a09e667f3bcc908ull, id), sp[1]);
-    uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);   /* window handles differ per run */
-    for (int i = 0; i < na; i++) h = mix64(h, a[i] && (a[i] == hw0 || a[i] == hw1) ? 0x484e4457u : a[i]);
+    uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);
+    for (int i = 0; i < na; i++) h = mix64(h, arg_key(a[i], hw0, hw1));
     if (k == K_DEV) switch (s) {
     case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp); break; }
     case 17: h = ptr_hash(h, a[0], 16); h = ptr_hash(h, a[1], 16); break;
@@ -308,7 +318,7 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     g_fcalls++;
     if (g_log_f && g_frame >= O.d3d_log_lo && g_frame <= O.d3d_log_hi) {
         fprintf(g_log_f, "f%u @%06x %s#%u.%s(", g_frame, sp[0], KNAME[k], self->serial, D3DTAB_NAME[k][s]);
-        for (int i = 0; i < na; i++) fprintf(g_log_f, i ? " %08x" : "%08x", a[i] && (a[i] == hw0 || a[i] == hw1) ? 0x484e4457u : a[i]);
+        for (int i = 0; i < na; i++) fprintf(g_log_f, i ? " %08x" : "%08x", a[i]);
         fprintf(g_log_f, ") %016llx\n", (unsigned long long)h);
     }
     if (k == K_DEV && s == 17) {   /* Present: the frame is complete (g_frame = Presents before this one) */

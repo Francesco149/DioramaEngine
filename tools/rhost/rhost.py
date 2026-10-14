@@ -360,13 +360,14 @@ def cmd_det(a):
 
 
 def cmd_corpus(a):
+    a.d3d = True   # the D3D stream is part of the expected outcome
     names = all_scenarios(a.only)
     runs = resolve_runs(names)
     batch, bdir, res, out = run_batch(a, runs, "corpus", fetch=("rhost.log",))
     print_results(res, names)
     done = sum(1 for n in names if res.get(n, {}).get("complete") == "1")
     print(f"CORPUS: {done}/{len(names)} complete; results in {bdir}")
-    keys = ("frame", "mt", "state_sem")
+    keys = ("frame", "mt", "state_sem", "d3d")
     bad = 0
     for n in names:
         ep = os.path.join(SCEN, n, "expected.json")

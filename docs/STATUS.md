@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **69 retail functions** cited (21,155 of 938,608 game bytes, 2.25%), 18 with an rhost hook — `docs/port-ledger.md`.
+- Port: **78 retail functions** cited (21,819 of 938,608 game bytes, 2.32%), 27 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **24** open — `docs/port-debt.md`.
 
 ## Current front
@@ -24,25 +24,27 @@
 - ✅ P0-5 port skeleton: `src/app.c` boots like retail to a windowed D3D9 device and runs the
   paced pump (`rhost.py port`); the pacer (`src/pacer.c`) and the ini reader (`src/ini.c`) are
   verified in-game (0 divergences); the game itself is PORT-DEBT (`docs/port-debt.md`).
-- ☐ **★ NEXT: make `newgame-intro` deterministic** (the owner's recording, 26,634 frames: new
-  game → intro → first save, NPC talks, menus, houses). `det newgame-intro -n 2 --frames 26634`
-  (2026-10-14): both replays complete with the recording's RNG position (`mt=201`), but 31
-  non-pointer dwords differ: counter `0x569f08` (0x68 vs 0x70) and the table
-  `0x5e037c..0x5e041c` holding the SAME arena pointers in a different ORDER (a list ordered by
-  something run-dependent — sound-thread scheduling is the first suspect); + 375 new external-
-  pointer slots to calibrate. No direct xrefs: find the owner with
-  `--watch-write 5e037c@0` / `--watch-write 569f08@0` on a replay. Then `det … --calibrate`,
-  `corpus --bless`, and use the scenario for Phase 1 (rendering + movement).
+- ✅ `newgame-intro` deterministic (2026-10-14): `det newgame-intro -n 2 --d3d` PASS — one state
+  hash and the whole D3D9 call stream identical over 26,754 frames (D3D COM proxies at fixed
+  addresses, D3D/movie garbage off retail's stack); corpus blessed (`expected.json` incl. `d3d`).
+- ✅ Gates for Phase 1 (2026-10-14): `--d3d` call-stream capture (rendering ground truth); hooks
+  are stack-neutral (shadows and hybrids reproduce the pure run's state AND stream).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
-  in retail order, each piece verified in rhost before the next: the CRandom generator
-  (`0x4dee40` / `0x40c550`), D3D config validation (`0x4d8100`, quirk #4), the frame-pre
-  hook `0x4461d0`, the update `0x4390c0` and render chain (`0x4dd9b0`, `0x436500`,
+  in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
+  allocators + sorts (verify 0 divergences; hybrid identical). **★ NEXT: the draw-list flush
+  `0x4dd9b0` bottom-up** — the dynamic VB/IB helpers (`0x4e0df0`..`0x4e1030`, a `D3DVERTEXBUFFER_DESC`
+  + ring offset + lock flags per buffer), the D3D state caches (texture `0x5d95c4`, shader/FVF
+  select `0x4e1880`), the record-type handlers (`0x4e4aa0`, …), then the flush; gate = `replace:`
+  + `--d3d` stream identical to pure. Then D3D config validation (`0x4d8100`, quirk #4), the
+  frame-pre hook `0x4461d0`, the update `0x4390c0`, the rest of the render chain (`0x436500`,
   `0x40bfc0`, `0x40bd20`), the title scene. Work list: `rhost.py coverage --frames 1500`
   (2026-10-14: boot → idle title runs 692 non-library functions = 177,490 of 938,608 game
   bytes; `coverage_union.tsv` in the run dir).
 - ☐ rhost: virtualize the DirectShow movie clock (logo plays at ~40 fps wall); log the x87 CW
   at hooks (quirk #5: which precision each function really runs under); a port-side
-  determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item).
+  determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
+  `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
+  call): sample them (`@N`) or shadow on a state subset.
 - ✅ P0-9 CI: `.github/workflows/ci.yml` = `tools/ci/build_all.sh` in the `.#ci` shell (port, rhost,
   asset gate, host suite, derived-status freshness).
 

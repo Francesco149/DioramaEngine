@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**69 functions / 21,155 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.25% of bytes); 18 with an rhost hook.
+**78 functions / 21,819 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.32% of bytes); 27 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -76,6 +76,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd6f0` | `PoolFillFreeList_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
 | `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
+| `0x4e0df0` | `D3DResource4E0__Unlock24_4E0DF0` | 29 | `d3dvbuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e0e10` | `D3DResource4E0_Stage24__Ctor_4E0E10` | 116 | `d3dvbuf_create` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e0ee0` | `D3DResource4E0_Stage24__Lock24b_4E0EE0` | 106 | `d3dvbuf_lock_ring` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e0f50` | `D3DResource4E0__Unlock20_4E0F50` | 29 | `d3dibuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e0f70` | `sub_4E0F70` | 108 | `d3dibuf_create` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e0fe0` | `D3DResource4E0__Lock20_4E0FE0` | 72 | `d3dibuf_lock` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e1030` | `D3DResource4E0__Lock20b_4E1030` | 106 | `d3dibuf_lock_ring` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e10a0` | `D3DResource4E0__Release24_4E10A0` | 49 | `d3dvbuf_release` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e10e0` | `D3DResource4E0__Release20_4E10E0` | 49 | `d3dibuf_release` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

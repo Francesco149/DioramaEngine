@@ -587,6 +587,7 @@ static void on_present(void)
     g_calls_since_present = 0;
     rh_dinput_frame(g_frame);
     rh_thread_frame();
+    if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
     if (O.realtime) {
         LARGE_INTEGER q; QueryPerformanceCounter(&q);
         double due = g_frame * (1000.0 / 60.0), now = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
@@ -674,6 +675,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--qpf")) O.qpf = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--scrub-kb")) O.scrub_kb = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--stack-fill")) O.stack_fill = strtoul(ARG(), 0, 16);
+        else if (!strcmp(a, "--slow-ms")) O.slow_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
         else if (!strcmp(a, "--show")) O.quiet = 0;

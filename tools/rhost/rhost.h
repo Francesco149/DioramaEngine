@@ -58,6 +58,7 @@ typedef struct {
     uint32_t trap_max;          /* --trap: log the first N hits (default 50) */
     uint32_t scrub_kb;          /* system stack for external calls (0 = off) */
     uint32_t stack_fill;        /* experiment: the per-Present dead-stack scrub writes this word, not 0 */
+    uint32_t slow_ms;           /* experiment: sleep this long at every Present (wall-clock leaks) */
 } rh_opts_t;
 
 extern rh_opts_t O;

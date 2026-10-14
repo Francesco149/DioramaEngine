@@ -88,7 +88,8 @@ and D3D stream.
 ## D3D9 call stream (`--d3d`; `--extra "--d3d-log A-B"`)
 
 Every proxied call passes `px_log` (`rh_d3dpx.c`): the (interface, slot), the proxy, every
-argument (the run's window handles masked), the data argument pointers name (matrices,
+argument (the run's window handles and addresses inside the stack reservation masked — so a port
+function calling from the hook stack hashes like retail), the data argument pointers name (matrices,
 viewports, lights, constants, UP vertex/index data, rects, declarations, shader tokens), and at
 Unlock/UnlockRect the bytes retail wrote into the mapped region (texture rows = width × bytes per
 pixel, never pitch padding) fold into a per-frame hash: `d3d_stream.txt` = one line
