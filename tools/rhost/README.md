@@ -48,7 +48,7 @@ count — the siblings' schema. `rhost.py record` writes the same format.
 | `EncodePointer` | the VC9 CRT encodes its pointer tables with a per-process OS secret (fetched by `GetProcAddress`) | fixed-key XOR |
 | heap placement | VC9 CRT heap (`HeapCreate`/`HeapAlloc`), the 10 MB unpack block (`VirtualAlloc`) | fixed-address arena 0x20000000.. (`rh_heap.c`) |
 | kernel / GDI handle numbers | archive file + mapping handles, the thread handle, glyph-rasterizer font/DC | sequence-numbered fakes (`rh_handles.c`, `rh_gdi.c`) |
-| stack garbage from system DLLs | (none measured yet) | every IAT call runs on a separate system stack (`rh_scrub.c`); D3D9 COM vtables not wrapped yet |
+| stack garbage from system DLLs | retail reads uninitialized stack: `FUN_00437d30` uploads 4 vertices from a 3-vertex local (the 4th = whatever lies below) | every IAT call runs on a separate system stack (`rh_scrub.c`); every proxied D3D9 call too (`rh_d3dpx.c` thunks); the movie class's entry points (`Object_425A10`, DirectShow/DirectDraw through raw vtables) zero retail's dead stack on return (scrub-after); the dead stack below the Present call is zeroed every frame |
 | window messages | WM_ACTIVATEAPP drives the pump's active flag; Alt+Enter / SC_MAXIMIZE toggle fullscreen | WndProc filter drops OS activation/focus/input/timer/paint; one synthetic WM_ACTIVATEAPP(1) at first show |
 | single instance | `FindWindowA("Falcom")`, mutex `MutexYs6Game` | FindWindowA finds nothing; unnamed mutex |
 | files | archives read-only; config + saves under `%APPDATA%\FALCOM\ys6_win\` | overlay: game dir read-only, writes copy-on-write into the run dir; `SHGetKnownFolderPath` (fetched by `GetProcAddress`) → `<game>\appdata` (whited-out unless the run dir has it); `steam_api.dll` / `Galaxy.dll` whited out ⇒ retail runs without Steam/GOG |
@@ -73,14 +73,29 @@ shifts every host function by 4 KB — the hash must not move (verified 2026-10-
 one semantic hash across runs and rebuilds (`5d89abd26e867a7a`; `7640eeab…` before the
 EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer differing dwords.
 
-**Observer effects (measured 2026-10-14):** `--watch-write` / `--trap` raise exceptions inside
-retail code; the dispatch and the handler run on retail's stack, and the replay drifts:
-`newgame-intro` to f26754 ends at `mt=91` with four hot watchpoints, `mt=330` without them (with or
-without the D3D proxies). The 18-hook `verify` run drifts too (`mt=143`), although every shadow
-restores retail's outcome: host frames on retail's stack change what retail later finds below
-its ESP. Retail evidently reads uninitialized stack somewhere (unlocated). Use watch/trap to find
-writers, never to compare state; shadow evidence (port vs retail on one pre-state) stands, but a
-`replace:` end-state comparison is only meaningful once hooks are stack-neutral.
+**Measured 2026-10-14, `newgame-intro` (26,754 frames):** `det -n 2 --d3d` PASS — one semantic
+hash (`c7fd890b69980627`) and the whole D3D9 call stream identical frame by frame
+(`d3d=b59a23a9872a0316`).
+
+**Observer effects (measured 2026-10-14):** anything that runs host code on retail's stack can
+change what retail later reads below its ESP (see "stack garbage" above). `--watch-write` /
+`--trap` raise exceptions inside retail code — dispatch and handler run on retail's stack — and
+drift the replay (`mt=91` instead of `mt=330` at f26754 with four hot watchpoints): use them to find
+writers, never to compare state. Hooks drift too (18 shadows: `mt=143`): their C frames sit
+between the caller and retail.
+
+## D3D9 call stream (`--d3d`; `--extra "--d3d-log A-B"`)
+
+Every proxied call passes `px_log` (`rh_d3dpx.c`): the (interface, slot), the proxy, every
+argument (the run's window handles masked), the data argument pointers name (matrices,
+viewports, lights, constants, UP vertex/index data, rects, declarations, shader tokens), and at
+Unlock/UnlockRect the bytes retail wrote into the mapped region (texture rows = width × bytes per
+pixel, never pitch padding) fold into a per-frame hash: `d3d_stream.txt` = one line
+`frame calls hash` per Present, `RESULT … d3d=` the hash over all frames, `det --d3d` compares two
+runs frame by frame. `--d3d-log A-B` writes every call of frames A..B to `d3d_log.txt` with
+retail's return address (`@va`) and the bytes of each unlocked region. The rendering gate: a
+hybrid run must reproduce pure retail's stream. Slot names and argument counts come from the
+toolchain's `d3d9.h` (`gen_d3dtab.py` → `rh_d3dtab.h`).
 
 ## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
 
@@ -131,6 +146,6 @@ virtual clock.
 - DirectShow movies run on the real graph (the logo movie is deterministic in measurements so far
   — the player pulls frames — but boot runs at ~40 fps while it plays); virtualize its clock.
 - `--audible` (real DirectSound output) for human recording sessions.
-- D3D9 COM calls on the system stack (if a stack-garbage diff ever shows up) and D3D call-stream
-  capture — both belong in the proxy layer (`rh_d3dpx.c`: every call already passes through it).
+- DirectShow/DirectDraw COM calls still run on retail's stack (only scrubbed after the movie
+  class's entry points): wrap their vtables if another uninitialized read ever shows up.
 - the port-side runner (port vs rhost by frame number), wine target.

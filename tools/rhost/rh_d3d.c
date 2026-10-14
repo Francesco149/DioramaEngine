@@ -90,7 +90,7 @@ static IDirect3D9 *WINAPI my_Direct3DCreate9(UINT sdk)
     IDirect3D9 *d = r_Direct3DCreate9(sdk);
     rh_log("d3d: Direct3DCreate9(%u) = %p\n", sdk, (void *)d);
     if (d) rh_patch_vtbl(d, 16, (void *)my_CreateDevice, (void **)&r_CreateDevice);
-    return d;
+    return rh_d3dpx_d3d(d);   /* retail gets the fixed-address proxy (rh_d3dpx.c) */
 }
 
 void rh_d3d_install(void (*on_present)(void))

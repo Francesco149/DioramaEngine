@@ -9,9 +9,9 @@
  * touches the retail stack. Callbacks into retail during an external call (WndProc from
  * DispatchMessage) run on the system stack; their nested external calls go direct.
  * Calls made while ESP is below RETAIL_LO (the sound fiber's own stack, already the system
- * stack) go direct. Direct3D 9 COM calls (through the rh_d3dpx.c proxies) still run on the
- * retail stack — move them when the det gate shows stack-garbage diffs. --scrub-kb 0 disables
- * everything. (OpenSummoners origin.)
+ * stack) go direct. Direct3D 9 COM calls switch to this stack in their rh_d3dpx.c proxy thunks
+ * (below D3D_TOP; the per-Present scrub then clears below retail's saved ESP). --scrub-kb 0
+ * disables the IAT part. (OpenSummoners origin.)
  *
  *   thunk:  if (tid != main || esp < RETAIL_LO) jmp target
  *           save ret/esp; copy [esp+4..+68) → SYS_TOP-64; push post; esp = sys; jmp target
@@ -39,8 +39,13 @@ static void __attribute__((noinline, used)) scrub_pages(uint32_t hi, uint32_t fl
         if (lo < floor) lo = floor;
         volatile uint32_t *p = (volatile uint32_t *)(uintptr_t)lo, *e = (volatile uint32_t *)(uintptr_t)hi;
         int dirty = 0;
-        for (volatile uint32_t *q = p; q < e; q++) if (*q) { dirty = 1; break; }
-        if (dirty) { memset((void *)(uintptr_t)lo, 0, hi - lo); clean = 0; g_scrubbed_pages++; }
+        uint32_t fill = O.stack_fill;   /* experiment (--stack-fill): a page of 0s or fill words counts as clean */
+        for (volatile uint32_t *q = p; q < e; q++) if (*q && *q != fill) { dirty = 1; break; }
+        if (dirty) {
+            if (!fill) memset((void *)(uintptr_t)lo, 0, hi - lo);
+            else for (volatile uint32_t *q = p; q < e; q++) *q = fill;
+            clean = 0; g_scrubbed_pages++;
+        }
         else clean++;
         hi = lo;
     }
@@ -157,12 +162,103 @@ void rh_scrub_iat(void)
 }
 
 long rh_scrub_thunks(void) { return g_nthunks; }
+
+/* ---- scrub-after: retail functions that drive system COM objects through raw vtables ----
+ * The movie class (Object_425A10, DirectShow + DirectDraw) calls quartz/amstream/ddraw methods
+ * on retail's stack; their worker threads make the code path (and the garbage it leaves below
+ * ESP) run-dependent, and retail reads uninitialized stack: FUN_00437d30 copies 4 vertices out
+ * of a 3-vertex local, the 4th from such garbage (newgame-intro frame 1). Each listed entry
+ * point's call sites get a thunk: the return address is swapped for a shared post stub, which
+ * moves to the system stack, zeroes every dirty page below retail's ESP (deep scan: stops after
+ * 8 clean pages), and returns with the callee's eax/edx. */
+static const uint32_t SCRUB_AFTER_DX9[] = {
+    0x425940, 0x425a10, 0x425a60, 0x425ab0, 0x425d70, 0x425e00, 0x426770,   /* Object_425A10 entry points */
+    0 };
+static volatile uint32_t g_adepth, g_aret[64], g_asv_eax, g_asv_edx, g_asv_esp;
+static uint8_t *g_apost;
+static long g_after_calls;
+static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi)
+{
+    g_after_calls++;
+    hi &= ~3u;
+    int clean = 0;
+    uint32_t fill = O.stack_fill;
+    while (hi > RETAIL_LO && clean < 8) {
+        uint32_t lo = (hi - 1) & ~0xfffu;
+        if (lo < RETAIL_LO) lo = RETAIL_LO;
+        volatile uint32_t *p = (volatile uint32_t *)(uintptr_t)lo, *e = (volatile uint32_t *)(uintptr_t)hi;
+        int dirty = 0;
+        for (volatile uint32_t *q = p; q < e; q++) if (*q && *q != fill) { dirty = 1; break; }
+        if (dirty) {
+            if (!fill) memset((void *)(uintptr_t)lo, 0, hi - lo);
+            else for (volatile uint32_t *q = p; q < e; q++) *q = fill;
+            clean = 0; g_scrubbed_pages++;
+        } else clean++;
+        hi = lo;
+    }
+}
+static void build_after_post(void)
+{
+    uint8_t *p = g_apost = g_code;
+    *p++ = 0x81; *p++ = 0xFC; p = emit32(p, RETAIL_LO);                           /* cmp esp,RETAIL_LO */
+    *p++ = 0x72; uint8_t *j = p++;                                                 /* jb restore (on the system stack already) */
+    *p++ = 0xA3; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_eax);                 /* mov [eax_sv],eax */
+    *p++ = 0x89; *p++ = 0x15; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_edx);     /* mov [edx_sv],edx */
+    *p++ = 0x89; *p++ = 0x25; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_esp);     /* mov [esp_sv],esp */
+    *p++ = 0xBC; p = emit32(p, SYS_TOP - 0x200);                                   /* mov esp, sys */
+    *p++ = 0xFF; *p++ = 0x35; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_esp);     /* push [esp_sv] */
+    *p++ = 0xE8; p = emit32(p, (uint32_t)(uintptr_t)scrub_dead - ((uint32_t)(uintptr_t)p + 4));
+    *p++ = 0x8B; *p++ = 0x25; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_esp);     /* mov esp,[esp_sv] */
+    *p++ = 0xA1; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_eax);                  /* mov eax,[eax_sv] */
+    *p++ = 0x8B; *p++ = 0x15; p = emit32(p, (uint32_t)(uintptr_t)&g_asv_edx);     /* mov edx,[edx_sv] */
+    *j = (uint8_t)(p - (j + 1));                                                   /* restore: */
+    *p++ = 0x8B; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov ecx,[depth] */
+    *p++ = 0x49;                                                                   /* dec ecx */
+    *p++ = 0x89; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov [depth],ecx */
+    *p++ = 0xFF; *p++ = 0x34; *p++ = 0x8D; p = emit32(p, (uint32_t)(uintptr_t)g_aret);   /* push [aret+ecx*4] */
+    *p++ = 0xC3;                                                                   /* ret */
+    g_code = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+}
+static void *after_thunk(uint32_t target)
+{
+    uint8_t *s = g_code, *p = s;
+    *p++ = 0x50; *p++ = 0x51;                                                      /* push eax; push ecx */
+    *p++ = 0x8B; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov ecx,[depth] */
+    *p++ = 0x8B; *p++ = 0x44; *p++ = 0x24; *p++ = 0x08;                            /* mov eax,[esp+8] (ret) */
+    *p++ = 0x89; *p++ = 0x04; *p++ = 0x8D; p = emit32(p, (uint32_t)(uintptr_t)g_aret);   /* mov [aret+ecx*4],eax */
+    *p++ = 0x41;                                                                   /* inc ecx */
+    *p++ = 0x89; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov [depth],ecx */
+    *p++ = 0xC7; *p++ = 0x44; *p++ = 0x24; *p++ = 0x08; p = emit32(p, (uint32_t)(uintptr_t)g_apost);   /* mov [esp+8],post */
+    *p++ = 0x59; *p++ = 0x58;                                                      /* pop ecx; pop eax */
+    *p++ = 0xE9; p = emit32(p, target - ((uint32_t)(uintptr_t)p + 4));             /* jmp target */
+    g_code = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+    return s;
+}
+void rh_scrub_after_install(void)
+{
+    if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
+    if (!g_code) {
+        g_code = VirtualAlloc((void *)(uintptr_t)CODE_LO, 0x40000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (g_code != (uint8_t *)(uintptr_t)CODE_LO) rh_fatal("rh_scrub: cannot map thunks at %08x", CODE_LO);
+        build_post();
+    }
+    build_after_post();
+    int sites = 0, n = 0;
+    for (const uint32_t *v = SCRUB_AFTER_DX9; *v; v++, n++) sites += redirect_calls(*v, after_thunk(*v));
+    rh_log("scrub: %d retail entry points scrub retail's dead stack on return (%d call sites)\n", n, sites);
+}
+long rh_scrub_after_calls(void) { return g_after_calls; }
 /* our own host code on the retail stack (pre_flip: logging, dumps, shots — msvcrt heap
  * pointers, system calls) leaves garbage too: zero below the caller's frame */
 void __attribute__((noinline)) rh_scrub_here(void)
 {
     if (!O.scrub_kb) return;
     uint32_t sp; __asm__ volatile("mov %%esp, %0" : "=r"(sp));
+    if (sp < RETAIL_LO) {   /* inside a D3D call moved to the system stack (Present): retail's stack ends at its ESP */
+        uint32_t r = rh_d3dpx_retail_esp();
+        if (r) scrub_pages(r, RETAIL_LO);
+        return;
+    }
     scrub_pages(sp - 512, 0x58800000u);   /* below this frame and scrub_pages' own, retail stack only */
 }
 uint64_t rh_scrub_pages(void) { return g_scrubbed_pages; }

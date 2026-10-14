@@ -19,15 +19,16 @@
 #define INITGUID
 #include "rhost.h"
 #include <d3d9.h>
+#include "rh_d3dtab.h"
 
 #define PX_LO 0x5f100000u
 #define PX_SZ 0x00200000u            /* 64K proxies */
 #define PX_NMAX (PX_SZ / sizeof(px_t))
 
-enum { K_DEV, K_SWAP, K_TEX, K_CUBE, K_VOLTEX, K_SURF, K_VOL, K_VB, K_IB, K_SB, K_DECL, K_VS, K_PS, K_QUERY, K_N };
+enum { K_DEV, K_SWAP, K_TEX, K_CUBE, K_VOLTEX, K_SURF, K_VOL, K_VB, K_IB, K_SB, K_DECL, K_VS, K_PS, K_QUERY, K_D3D, K_N };
 static const char *const KNAME[K_N] = { "device", "swapchain", "texture", "cubetex", "voltex", "surface", "volume",
-                                        "vb", "ib", "stateblock", "vdecl", "vs", "ps", "query" };
-static const int KSLOTS[K_N] = { 119, 10, 22, 22, 22, 17, 11, 14, 14, 6, 5, 5, 5, 8 };
+                                        "vb", "ib", "stateblock", "vdecl", "vs", "ps", "query", "d3d" };
+static const int KSLOTS[K_N] = { 119, 10, 22, 22, 22, 17, 11, 14, 14, 6, 5, 5, 5, 8, 17 };
 
 typedef struct px {
     void **vtbl;
@@ -41,7 +42,8 @@ _Static_assert(sizeof(px_t) == 32, "proxy slot size");
 
 static px_t *g_px;                   /* = PX_LO */
 static uint32_t g_px_top, g_px_free, g_px_live, g_px_hi, g_px_serial;   /* g_px_free: index + 1 */
-static void *g_vt[K_N][128];
+static void *g_vt[K_N][128];       /* what retail's proxies point at: the logging thunks */
+static void *g_target[K_N][128];   /* where each thunk continues: the forwarder, or a C wrapper */
 static uint32_t g_cnt[K_N][128];
 static uint32_t g_made[K_N], g_freed[K_N];
 static px_t *g_devpx;
@@ -158,19 +160,206 @@ static int kind_of_iid(REFIID id)
     if (IsEqualGUID(id, &IID_IDirect3DVertexShader9)) return K_VS;
     if (IsEqualGUID(id, &IID_IDirect3DPixelShader9)) return K_PS;
     if (IsEqualGUID(id, &IID_IDirect3DQuery9)) return K_QUERY;
+    if (IsEqualGUID(id, &IID_IDirect3D9)) return K_D3D;
     return -1;   /* IUnknown, IDirect3DResource9, IDirect3DBaseTexture9: same object, kind kept */
 }
 
-#define CNT(k, s) (g_cnt[k][s]++)
 #define SELF(T) T *r = (T *)((px_t *)self)->real
 /* out-parameter wrap after a successful real call */
 #define WRAP_OUT(pp, k, par, fresh) do { if (hr == D3D_OK && (pp) && *(pp)) *(pp) = wrap(*(pp), k, par, fresh); } while (0)
+
+/* ---- the call stream (--d3d-stream / --d3d-log A-B) ----
+ * Every proxied call enters px_log first (from its thunk, before the real call): it counts the
+ * call and, when capturing, folds into the frame's hash: (interface, slot), the proxy (a fixed
+ * address), every stack argument raw (the run's window handles masked), the data the
+ * argument pointers name (matrices, viewports, constants, UP vertex/index data, declarations,
+ * shader tokens, rects), and at Unlock/UnlockRect the bytes retail wrote into the mapped
+ * region (recorded by the Lock/LockRect wrappers; texture rows = width × bytes per pixel, never
+ * the pitch padding). Present closes the frame: one line "frame calls hash" in d3d_stream.txt. */
+static int g_cap;
+static FILE *g_stream_f, *g_log_f;
+static uint64_t g_fh, g_total;
+static uint32_t g_fcalls;
+typedef struct { const uint8_t *p; uint32_t rowbytes, rows, pitch; } lockrec_t;
+static lockrec_t g_lock[PX_NMAX];
+
+static uint64_t mix64(uint64_t h, uint64_t w) { h ^= w; h *= 0x9E3779B97F4A7C15ull; return h ^ (h >> 29); }
+static uint64_t hash_bytes(uint64_t h, const void *p, size_t n)
+{
+    const uint8_t *b = p;
+    h = mix64(h, n);
+    for (; n >= 8; n -= 8, b += 8) { uint64_t w; memcpy(&w, b, 8); h = mix64(h, w); }
+    if (n) { uint64_t w = 0; memcpy(&w, b, n); h = mix64(h, w); }
+    return h;
+}
+static uint32_t prim_verts(uint32_t type, uint32_t n)
+{
+    switch (type) {
+    case D3DPT_POINTLIST: return n;
+    case D3DPT_LINELIST: return 2 * n;
+    case D3DPT_LINESTRIP: return n + 1;
+    case D3DPT_TRIANGLELIST: return 3 * n;
+    default: return n + 2;   /* strips, fans */
+    }
+}
+/* bytes per pixel (block formats: bytes per 4×4 block, *blk = 1); 0 = unknown */
+static uint32_t fmt_bytes(D3DFORMAT f, int *blk)
+{
+    *blk = 0;
+    switch ((uint32_t)f) {
+    case D3DFMT_DXT1: *blk = 1; return 8;
+    case D3DFMT_DXT2: case D3DFMT_DXT3: case D3DFMT_DXT4: case D3DFMT_DXT5: *blk = 1; return 16;
+    case D3DFMT_A8R8G8B8: case D3DFMT_X8R8G8B8: case D3DFMT_A8B8G8R8: case D3DFMT_X8B8G8R8: case D3DFMT_A2R10G10B10:
+    case D3DFMT_A2B10G10R10: case D3DFMT_G16R16: case D3DFMT_R32F: case D3DFMT_G16R16F: case D3DFMT_D24S8: case D3DFMT_D24X8:
+    case D3DFMT_D32: return 4;
+    case D3DFMT_R8G8B8: return 3;
+    case D3DFMT_R5G6B5: case D3DFMT_X1R5G5B5: case D3DFMT_A1R5G5B5: case D3DFMT_A4R4G4B4: case D3DFMT_X4R4G4B4:
+    case D3DFMT_A8L8: case D3DFMT_L16: case D3DFMT_R16F: case D3DFMT_A8R3G3B2: case D3DFMT_D16: case D3DFMT_A8P8: return 2;
+    case D3DFMT_A8: case D3DFMT_L8: case D3DFMT_P8: case D3DFMT_A4L4: case D3DFMT_R3G3B2: return 1;
+    case D3DFMT_A16B16G16R16: case D3DFMT_A16B16G16R16F: case D3DFMT_G32R32F: return 8;
+    case D3DFMT_A32B32G32R32F: return 16;
+    default: return 0;
+    }
+}
+static void lock_rect_record(px_t *p, const D3DSURFACE_DESC *d, const D3DLOCKED_RECT *lr, const RECT *rc)
+{
+    uint32_t w = d->Width, h = d->Height;
+    if (rc) { w = (uint32_t)(rc->right - rc->left); h = (uint32_t)(rc->bottom - rc->top); }
+    int blk; uint32_t b = fmt_bytes(d->Format, &blk);
+    lockrec_t *L = &g_lock[p - g_px];
+    if (!b) {
+        static int warned;
+        if (!warned++) rh_log("d3dpx: LockRect of format %u: unknown pixel size — hashing whole pitch rows\n", d->Format);
+        b = 0; L->rowbytes = (uint32_t)lr->Pitch;
+    } else L->rowbytes = blk ? (w + 3) / 4 * b : w * b;
+    L->rows = blk ? (h + 3) / 4 : h;
+    L->pitch = (uint32_t)lr->Pitch;
+    L->p = lr->pBits;
+}
+static uint64_t lock_hash(px_t *p, uint64_t h)
+{
+    lockrec_t *L = &g_lock[p - g_px];
+    if (!L->p) return h;
+    for (uint32_t y = 0; y < L->rows; y++) h = hash_bytes(h, L->p + (size_t)y * L->pitch, L->rowbytes);
+    L->p = NULL;
+    return h;
+}
+static uint64_t ptr_hash(uint64_t h, uint32_t va, size_t n) { return va && n ? hash_bytes(h, (const void *)(uintptr_t)va, n) : mix64(h, 0); }
+static uint32_t tokens_len(const uint32_t *t)   /* shader token stream incl. the end token */
+{
+    uint32_t n = 0; if (!t) return 0;
+    while (t[n] != 0x0000FFFFu && n < (1u << 20)) n++;
+    return 4 * (n + 1);
+}
+static uint32_t decl_len(const D3DVERTEXELEMENT9 *e)
+{
+    uint32_t n = 0; if (!e) return 0;
+    while (e[n].Stream != 0xFF && n < 64) n++;
+    return 8 * (n + 1);
+}
+
+static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
+{
+    uint32_t k = id >> 8, s = id & 0xff;
+    g_cnt[k][s]++;
+    if (!g_cap) return;
+    px_t *self = (px_t *)(uintptr_t)sp[1];
+    const uint32_t *a = sp + 2;
+    int na = D3DTAB_ARGS[k][s];
+    uint64_t h = mix64(mix64(0x6a09e667f3bcc908ull, id), sp[1]);
+    uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);   /* window handles differ per run */
+    for (int i = 0; i < na; i++) h = mix64(h, a[i] && (a[i] == hw0 || a[i] == hw1) ? 0x484e4457u : a[i]);
+    if (k == K_DEV) switch (s) {
+    case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp); break; }
+    case 17: h = ptr_hash(h, a[0], 16); h = ptr_hash(h, a[1], 16); break;
+    case 21: h = ptr_hash(h, a[2], sizeof(D3DGAMMARAMP)); break;
+    case 30: h = ptr_hash(h, a[1], 16); h = ptr_hash(h, a[3], 8); break;
+    case 34: h = ptr_hash(h, a[1], 16); h = ptr_hash(h, a[3], 16); break;
+    case 35: h = ptr_hash(h, a[1], 16); break;
+    case 43: h = ptr_hash(h, a[1], (size_t)a[0] * 16); break;
+    case 44: case 46: h = ptr_hash(h, a[1], 64); break;
+    case 47: h = ptr_hash(h, a[0], sizeof(D3DVIEWPORT9)); break;
+    case 49: h = ptr_hash(h, a[0], sizeof(D3DMATERIAL9)); break;
+    case 51: h = ptr_hash(h, a[1], sizeof(D3DLIGHT9)); break;
+    case 55: h = ptr_hash(h, a[1], 16); break;
+    case 75: h = ptr_hash(h, a[0], 16); break;
+    case 83: h = ptr_hash(h, a[2], (size_t)prim_verts(a[0], a[1]) * a[3]); break;
+    case 84: h = ptr_hash(h, a[4], (size_t)prim_verts(a[0], a[3]) * (a[5] == D3DFMT_INDEX32 ? 4 : 2));
+             h = ptr_hash(h, a[6], (size_t)(a[1] + a[2]) * a[7]); break;
+    case 86: h = ptr_hash(h, a[0], decl_len((const D3DVERTEXELEMENT9 *)(uintptr_t)a[0])); break;
+    case 91: case 106: h = ptr_hash(h, a[0], tokens_len((const uint32_t *)(uintptr_t)a[0])); break;
+    case 94: case 96: case 109: case 111: h = ptr_hash(h, a[1], (size_t)a[2] * 16); break;
+    case 98: case 113: h = ptr_hash(h, a[1], (size_t)a[2] * 4); break;
+    }
+    else if (k == K_D3D && s == 16) {   /* CreateDevice: the parameters, window masked */
+        D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[4]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp);
+    }
+    else if (((k == K_VB || k == K_IB) && s == 12) || (k == K_TEX && s == 20) || (k == K_SURF && s == 14)) {
+        lockrec_t *L = &g_lock[self - g_px];
+        if (g_log_f && L->p && g_frame >= O.d3d_log_lo && g_frame <= O.d3d_log_hi) {   /* the bytes, for the log */
+            uint32_t n = L->rowbytes < 128 ? L->rowbytes : 128;
+            fprintf(g_log_f, "  data[%u]", L->rowbytes);
+            for (uint32_t i = 0; i < n; i += 4) { uint32_t w; memcpy(&w, L->p + i, 4); fprintf(g_log_f, " %08x", w); }
+            fprintf(g_log_f, "\n");
+        }
+        h = lock_hash(self, h);
+    }
+    g_fh = mix64(g_fh, h);
+    g_fcalls++;
+    if (g_log_f && g_frame >= O.d3d_log_lo && g_frame <= O.d3d_log_hi) {
+        fprintf(g_log_f, "f%u @%06x %s#%u.%s(", g_frame, sp[0], KNAME[k], self->serial, D3DTAB_NAME[k][s]);
+        for (int i = 0; i < na; i++) fprintf(g_log_f, i ? " %08x" : "%08x", a[i] && (a[i] == hw0 || a[i] == hw1) ? 0x484e4457u : a[i]);
+        fprintf(g_log_f, ") %016llx\n", (unsigned long long)h);
+    }
+    if (k == K_DEV && s == 17) {   /* Present: the frame is complete (g_frame = Presents before this one) */
+        if (g_stream_f) fprintf(g_stream_f, "%u %u %016llx\n", g_frame, g_fcalls, (unsigned long long)g_fh);
+        g_total = mix64(g_total, g_fh);
+        g_fh = 0; g_fcalls = 0;
+    }
+}
+
+/* ---- Lock / LockRect: remember the mapped region for the Unlock hash ---- */
+typedef HRESULT (WINAPI *blk_t)(IUnknown *, UINT, UINT, void **, DWORD);
+static HRESULT WINAPI buf_Lock(IUnknown *self, UINT off, UINT size, void **pp, DWORD fl)
+{
+    px_t *p = (px_t *)self;
+    HRESULT hr = ((blk_t)(*(void ***)p->real)[11])(p->real, off, size, pp, fl);
+    if (g_cap && hr == D3D_OK && pp && *pp && !(fl & D3DLOCK_READONLY)) {
+        uint32_t total;
+        if (p->kind == K_VB) { D3DVERTEXBUFFER_DESC d; IDirect3DVertexBuffer9_GetDesc((IDirect3DVertexBuffer9 *)p->real, &d); total = d.Size; }
+        else { D3DINDEXBUFFER_DESC d; IDirect3DIndexBuffer9_GetDesc((IDirect3DIndexBuffer9 *)p->real, &d); total = d.Size; }
+        lockrec_t *L = &g_lock[p - g_px];
+        L->p = *pp; L->rowbytes = size ? size : (total > off ? total - off : 0); L->rows = 1; L->pitch = 0;
+    }
+    return hr;
+}
+static HRESULT WINAPI tex_LockRect(IDirect3DTexture9 *self, UINT lv, D3DLOCKED_RECT *lr, const RECT *rc, DWORD fl)
+{
+    px_t *p = (px_t *)self;
+    IDirect3DTexture9 *r = (IDirect3DTexture9 *)p->real;
+    HRESULT hr = IDirect3DTexture9_LockRect(r, lv, lr, rc, fl);
+    if (g_cap && hr == D3D_OK && lr && !(fl & D3DLOCK_READONLY)) {
+        D3DSURFACE_DESC d; IDirect3DTexture9_GetLevelDesc(r, lv, &d);
+        lock_rect_record(p, &d, lr, rc);
+    }
+    return hr;
+}
+static HRESULT WINAPI surf_LockRect(IDirect3DSurface9 *self, D3DLOCKED_RECT *lr, const RECT *rc, DWORD fl)
+{
+    px_t *p = (px_t *)self;
+    IDirect3DSurface9 *r = (IDirect3DSurface9 *)p->real;
+    HRESULT hr = IDirect3DSurface9_LockRect(r, lr, rc, fl);
+    if (g_cap && hr == D3D_OK && lr && !(fl & D3DLOCK_READONLY)) {
+        D3DSURFACE_DESC d; IDirect3DSurface9_GetDesc(r, &d);
+        lock_rect_record(p, &d, lr, rc);
+    }
+    return hr;
+}
 
 /* ---- IUnknown, every kind ---- */
 static HRESULT WINAPI px_QueryInterface(IUnknown *self, REFIID id, void **out)
 {
     px_t *p = (px_t *)self;
-    CNT(p->kind, 0);
     HRESULT hr = p->real->lpVtbl->QueryInterface(p->real, id, out);
     if (hr != S_OK || !out || !*out) return hr;
     if (*out == (void *)p->real) { *out = p; return hr; }
@@ -185,7 +374,6 @@ static HRESULT WINAPI px_QueryInterface(IUnknown *self, REFIID id, void **out)
 static ULONG WINAPI px_Release(IUnknown *self)
 {
     px_t *p = (px_t *)self;
-    CNT(p->kind, 2);
     ULONG n = p->real->lpVtbl->Release(p->real);
     if (n == 0) px_free(p);
     return n;
@@ -194,7 +382,6 @@ static ULONG WINAPI px_Release(IUnknown *self)
 static HRESULT WINAPI px_GetDevice(IUnknown *self, IDirect3DDevice9 **out)
 {
     px_t *p = (px_t *)self;
-    CNT(p->kind, p->kind == K_SWAP ? 8 : 3);
     typedef HRESULT (WINAPI *gd_t)(IUnknown *, IDirect3DDevice9 **);
     HRESULT hr = ((gd_t)(*(void ***)p->real)[p->kind == K_SWAP ? 8 : 3])(p->real, out);
     if (hr == D3D_OK && out && *out) *out = (IDirect3DDevice9 *)wrap(*out, K_DEV, NULL, 0);
@@ -205,7 +392,6 @@ static HRESULT WINAPI px_GetContainer(IUnknown *self, REFIID id, void **out)
 {
     px_t *p = (px_t *)self;
     int slot = p->kind == K_VOL ? 7 : 11;
-    CNT(p->kind, slot);
     typedef HRESULT (WINAPI *gc_t)(IUnknown *, REFIID, void **);
     HRESULT hr = ((gc_t)(*(void ***)p->real)[slot])(p->real, id, out);
     if (hr != D3D_OK || !out || !*out) return hr;
@@ -221,21 +407,21 @@ static HRESULT WINAPI px_GetContainer(IUnknown *self, REFIID id, void **out)
 /* ---- textures: the level getters ---- */
 static HRESULT WINAPI tex_GetSurfaceLevel(IDirect3DTexture9 *self, UINT l, IDirect3DSurface9 **out)
 {
-    SELF(IDirect3DTexture9); CNT(K_TEX, 18);
+    SELF(IDirect3DTexture9);
     HRESULT hr = IDirect3DTexture9_GetSurfaceLevel(r, l, out);
     WRAP_OUT(out, K_SURF, (px_t *)self, 0);
     return hr;
 }
 static HRESULT WINAPI cube_GetCubeMapSurface(IDirect3DCubeTexture9 *self, D3DCUBEMAP_FACES f, UINT l, IDirect3DSurface9 **out)
 {
-    SELF(IDirect3DCubeTexture9); CNT(K_CUBE, 18);
+    SELF(IDirect3DCubeTexture9);
     HRESULT hr = IDirect3DCubeTexture9_GetCubeMapSurface(r, f, l, out);
     WRAP_OUT(out, K_SURF, (px_t *)self, 0);
     return hr;
 }
 static HRESULT WINAPI voltex_GetVolumeLevel(IDirect3DVolumeTexture9 *self, UINT l, IDirect3DVolume9 **out)
 {
-    SELF(IDirect3DVolumeTexture9); CNT(K_VOLTEX, 18);
+    SELF(IDirect3DVolumeTexture9);
     HRESULT hr = IDirect3DVolumeTexture9_GetVolumeLevel(r, l, out);
     WRAP_OUT(out, K_VOL, (px_t *)self, 0);
     return hr;
@@ -244,12 +430,12 @@ static HRESULT WINAPI voltex_GetVolumeLevel(IDirect3DVolumeTexture9 *self, UINT 
 /* ---- swap chain ---- */
 static HRESULT WINAPI swap_GetFrontBufferData(IDirect3DSwapChain9 *self, IDirect3DSurface9 *s)
 {
-    SELF(IDirect3DSwapChain9); CNT(K_SWAP, 4);
+    SELF(IDirect3DSwapChain9);
     return IDirect3DSwapChain9_GetFrontBufferData(r, REAL(s));
 }
 static HRESULT WINAPI swap_GetBackBuffer(IDirect3DSwapChain9 *self, UINT i, D3DBACKBUFFER_TYPE t, IDirect3DSurface9 **out)
 {
-    SELF(IDirect3DSwapChain9); CNT(K_SWAP, 5);
+    SELF(IDirect3DSwapChain9);
     HRESULT hr = IDirect3DSwapChain9_GetBackBuffer(r, i, t, out);
     WRAP_OUT(out, K_SURF, NULL, 0);
     return hr;
@@ -257,55 +443,57 @@ static HRESULT WINAPI swap_GetBackBuffer(IDirect3DSwapChain9 *self, UINT i, D3DB
 
 /* ---- the device ---- */
 #define DEV SELF(IDirect3DDevice9)
+static HRESULT WINAPI dev_GetDirect3D(IDirect3DDevice9 *self, IDirect3D9 **out)
+{ DEV; HRESULT hr = IDirect3DDevice9_GetDirect3D(r, out); WRAP_OUT(out, K_D3D, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateAdditionalSwapChain(IDirect3DDevice9 *self, D3DPRESENT_PARAMETERS *pp, IDirect3DSwapChain9 **out)
-{ DEV; CNT(K_DEV, 13); HRESULT hr = IDirect3DDevice9_CreateAdditionalSwapChain(r, pp, out); WRAP_OUT(out, K_SWAP, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateAdditionalSwapChain(r, pp, out); WRAP_OUT(out, K_SWAP, NULL, 1); return hr; }
 static HRESULT WINAPI dev_GetSwapChain(IDirect3DDevice9 *self, UINT i, IDirect3DSwapChain9 **out)
-{ DEV; CNT(K_DEV, 14); HRESULT hr = IDirect3DDevice9_GetSwapChain(r, i, out); WRAP_OUT(out, K_SWAP, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetSwapChain(r, i, out); WRAP_OUT(out, K_SWAP, NULL, 0); return hr; }
 static HRESULT WINAPI dev_GetBackBuffer(IDirect3DDevice9 *self, UINT sc, UINT i, D3DBACKBUFFER_TYPE t, IDirect3DSurface9 **out)
-{ DEV; CNT(K_DEV, 18); HRESULT hr = IDirect3DDevice9_GetBackBuffer(r, sc, i, t, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetBackBuffer(r, sc, i, t, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateTexture(IDirect3DDevice9 *self, UINT w, UINT h, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DTexture9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 23); HRESULT hr = IDirect3DDevice9_CreateTexture(r, w, h, lv, u, f, pl, out, sh); WRAP_OUT(out, K_TEX, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateTexture(r, w, h, lv, u, f, pl, out, sh); WRAP_OUT(out, K_TEX, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateVolumeTexture(IDirect3DDevice9 *self, UINT w, UINT h, UINT d, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DVolumeTexture9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 24); HRESULT hr = IDirect3DDevice9_CreateVolumeTexture(r, w, h, d, lv, u, f, pl, out, sh); WRAP_OUT(out, K_VOLTEX, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateVolumeTexture(r, w, h, d, lv, u, f, pl, out, sh); WRAP_OUT(out, K_VOLTEX, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateCubeTexture(IDirect3DDevice9 *self, UINT e, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DCubeTexture9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 25); HRESULT hr = IDirect3DDevice9_CreateCubeTexture(r, e, lv, u, f, pl, out, sh); WRAP_OUT(out, K_CUBE, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateCubeTexture(r, e, lv, u, f, pl, out, sh); WRAP_OUT(out, K_CUBE, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateVertexBuffer(IDirect3DDevice9 *self, UINT n, DWORD u, DWORD fvf, D3DPOOL pl, IDirect3DVertexBuffer9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 26); HRESULT hr = IDirect3DDevice9_CreateVertexBuffer(r, n, u, fvf, pl, out, sh); WRAP_OUT(out, K_VB, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateVertexBuffer(r, n, u, fvf, pl, out, sh); WRAP_OUT(out, K_VB, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateIndexBuffer(IDirect3DDevice9 *self, UINT n, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DIndexBuffer9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 27); HRESULT hr = IDirect3DDevice9_CreateIndexBuffer(r, n, u, f, pl, out, sh); WRAP_OUT(out, K_IB, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateIndexBuffer(r, n, u, f, pl, out, sh); WRAP_OUT(out, K_IB, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateRenderTarget(IDirect3DDevice9 *self, UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE ms, DWORD q, BOOL lk, IDirect3DSurface9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 28); HRESULT hr = IDirect3DDevice9_CreateRenderTarget(r, w, h, f, ms, q, lk, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateRenderTarget(r, w, h, f, ms, q, lk, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateDepthStencilSurface(IDirect3DDevice9 *self, UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE ms, DWORD q, BOOL dc, IDirect3DSurface9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 29); HRESULT hr = IDirect3DDevice9_CreateDepthStencilSurface(r, w, h, f, ms, q, dc, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateDepthStencilSurface(r, w, h, f, ms, q, dc, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
 static HRESULT WINAPI dev_UpdateSurface(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *sr, IDirect3DSurface9 *d, const POINT *pt)
-{ DEV; CNT(K_DEV, 30); return IDirect3DDevice9_UpdateSurface(r, REAL(s), sr, REAL(d), pt); }
+{ DEV; return IDirect3DDevice9_UpdateSurface(r, REAL(s), sr, REAL(d), pt); }
 static HRESULT WINAPI dev_UpdateTexture(IDirect3DDevice9 *self, IDirect3DBaseTexture9 *s, IDirect3DBaseTexture9 *d)
-{ DEV; CNT(K_DEV, 31); return IDirect3DDevice9_UpdateTexture(r, REAL(s), REAL(d)); }
+{ DEV; return IDirect3DDevice9_UpdateTexture(r, REAL(s), REAL(d)); }
 static HRESULT WINAPI dev_GetRenderTargetData(IDirect3DDevice9 *self, IDirect3DSurface9 *s, IDirect3DSurface9 *d)
-{ DEV; CNT(K_DEV, 32); return IDirect3DDevice9_GetRenderTargetData(r, REAL(s), REAL(d)); }
+{ DEV; return IDirect3DDevice9_GetRenderTargetData(r, REAL(s), REAL(d)); }
 static HRESULT WINAPI dev_GetFrontBufferData(IDirect3DDevice9 *self, UINT sc, IDirect3DSurface9 *d)
-{ DEV; CNT(K_DEV, 33); return IDirect3DDevice9_GetFrontBufferData(r, sc, REAL(d)); }
+{ DEV; return IDirect3DDevice9_GetFrontBufferData(r, sc, REAL(d)); }
 static HRESULT WINAPI dev_StretchRect(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *sr, IDirect3DSurface9 *d, const RECT *dr, D3DTEXTUREFILTERTYPE ft)
-{ DEV; CNT(K_DEV, 34); return IDirect3DDevice9_StretchRect(r, REAL(s), sr, REAL(d), dr, ft); }
+{ DEV; return IDirect3DDevice9_StretchRect(r, REAL(s), sr, REAL(d), dr, ft); }
 static HRESULT WINAPI dev_ColorFill(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *rc, D3DCOLOR c)
-{ DEV; CNT(K_DEV, 35); return IDirect3DDevice9_ColorFill(r, REAL(s), rc, c); }
+{ DEV; return IDirect3DDevice9_ColorFill(r, REAL(s), rc, c); }
 static HRESULT WINAPI dev_CreateOffscreenPlainSurface(IDirect3DDevice9 *self, UINT w, UINT h, D3DFORMAT f, D3DPOOL pl, IDirect3DSurface9 **out, HANDLE *sh)
-{ DEV; CNT(K_DEV, 36); HRESULT hr = IDirect3DDevice9_CreateOffscreenPlainSurface(r, w, h, f, pl, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateOffscreenPlainSurface(r, w, h, f, pl, out, sh); WRAP_OUT(out, K_SURF, NULL, 1); return hr; }
 static HRESULT WINAPI dev_SetRenderTarget(IDirect3DDevice9 *self, DWORD i, IDirect3DSurface9 *s)
-{ DEV; CNT(K_DEV, 37); return IDirect3DDevice9_SetRenderTarget(r, i, REAL(s)); }
+{ DEV; return IDirect3DDevice9_SetRenderTarget(r, i, REAL(s)); }
 static HRESULT WINAPI dev_GetRenderTarget(IDirect3DDevice9 *self, DWORD i, IDirect3DSurface9 **out)
-{ DEV; CNT(K_DEV, 38); HRESULT hr = IDirect3DDevice9_GetRenderTarget(r, i, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetRenderTarget(r, i, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
 static HRESULT WINAPI dev_SetDepthStencilSurface(IDirect3DDevice9 *self, IDirect3DSurface9 *s)
-{ DEV; CNT(K_DEV, 39); return IDirect3DDevice9_SetDepthStencilSurface(r, REAL(s)); }
+{ DEV; return IDirect3DDevice9_SetDepthStencilSurface(r, REAL(s)); }
 static HRESULT WINAPI dev_GetDepthStencilSurface(IDirect3DDevice9 *self, IDirect3DSurface9 **out)
-{ DEV; CNT(K_DEV, 40); HRESULT hr = IDirect3DDevice9_GetDepthStencilSurface(r, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetDepthStencilSurface(r, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateStateBlock(IDirect3DDevice9 *self, D3DSTATEBLOCKTYPE t, IDirect3DStateBlock9 **out)
-{ DEV; CNT(K_DEV, 59); HRESULT hr = IDirect3DDevice9_CreateStateBlock(r, t, out); WRAP_OUT(out, K_SB, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateStateBlock(r, t, out); WRAP_OUT(out, K_SB, NULL, 1); return hr; }
 static HRESULT WINAPI dev_EndStateBlock(IDirect3DDevice9 *self, IDirect3DStateBlock9 **out)
-{ DEV; CNT(K_DEV, 61); HRESULT hr = IDirect3DDevice9_EndStateBlock(r, out); WRAP_OUT(out, K_SB, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_EndStateBlock(r, out); WRAP_OUT(out, K_SB, NULL, 1); return hr; }
 static HRESULT WINAPI dev_GetTexture(IDirect3DDevice9 *self, DWORD st, IDirect3DBaseTexture9 **out)
 {
-    DEV; CNT(K_DEV, 64);
+    DEV;
     HRESULT hr = IDirect3DDevice9_GetTexture(r, st, out);
     if (hr == D3D_OK && out && *out) {
         uint32_t m = map_get((uint32_t)(uintptr_t)*out);
@@ -316,38 +504,38 @@ static HRESULT WINAPI dev_GetTexture(IDirect3DDevice9 *self, DWORD st, IDirect3D
     return hr;
 }
 static HRESULT WINAPI dev_SetTexture(IDirect3DDevice9 *self, DWORD st, IDirect3DBaseTexture9 *t)
-{ DEV; CNT(K_DEV, 65); return IDirect3DDevice9_SetTexture(r, st, REAL(t)); }
+{ DEV; return IDirect3DDevice9_SetTexture(r, st, REAL(t)); }
 static HRESULT WINAPI dev_ProcessVertices(IDirect3DDevice9 *self, UINT si, UINT di, UINT n, IDirect3DVertexBuffer9 *d, IDirect3DVertexDeclaration9 *decl, DWORD fl)
-{ DEV; CNT(K_DEV, 85); return IDirect3DDevice9_ProcessVertices(r, si, di, n, REAL(d), REAL(decl), fl); }
+{ DEV; return IDirect3DDevice9_ProcessVertices(r, si, di, n, REAL(d), REAL(decl), fl); }
 static HRESULT WINAPI dev_CreateVertexDeclaration(IDirect3DDevice9 *self, const D3DVERTEXELEMENT9 *e, IDirect3DVertexDeclaration9 **out)
-{ DEV; CNT(K_DEV, 86); HRESULT hr = IDirect3DDevice9_CreateVertexDeclaration(r, e, out); WRAP_OUT(out, K_DECL, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateVertexDeclaration(r, e, out); WRAP_OUT(out, K_DECL, NULL, 1); return hr; }
 static HRESULT WINAPI dev_SetVertexDeclaration(IDirect3DDevice9 *self, IDirect3DVertexDeclaration9 *d)
-{ DEV; CNT(K_DEV, 87); return IDirect3DDevice9_SetVertexDeclaration(r, REAL(d)); }
+{ DEV; return IDirect3DDevice9_SetVertexDeclaration(r, REAL(d)); }
 static HRESULT WINAPI dev_GetVertexDeclaration(IDirect3DDevice9 *self, IDirect3DVertexDeclaration9 **out)
-{ DEV; CNT(K_DEV, 88); HRESULT hr = IDirect3DDevice9_GetVertexDeclaration(r, out); WRAP_OUT(out, K_DECL, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetVertexDeclaration(r, out); WRAP_OUT(out, K_DECL, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateVertexShader(IDirect3DDevice9 *self, const DWORD *fn, IDirect3DVertexShader9 **out)
-{ DEV; CNT(K_DEV, 91); HRESULT hr = IDirect3DDevice9_CreateVertexShader(r, fn, out); WRAP_OUT(out, K_VS, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreateVertexShader(r, fn, out); WRAP_OUT(out, K_VS, NULL, 1); return hr; }
 static HRESULT WINAPI dev_SetVertexShader(IDirect3DDevice9 *self, IDirect3DVertexShader9 *s)
-{ DEV; CNT(K_DEV, 92); return IDirect3DDevice9_SetVertexShader(r, REAL(s)); }
+{ DEV; return IDirect3DDevice9_SetVertexShader(r, REAL(s)); }
 static HRESULT WINAPI dev_GetVertexShader(IDirect3DDevice9 *self, IDirect3DVertexShader9 **out)
-{ DEV; CNT(K_DEV, 93); HRESULT hr = IDirect3DDevice9_GetVertexShader(r, out); WRAP_OUT(out, K_VS, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetVertexShader(r, out); WRAP_OUT(out, K_VS, NULL, 0); return hr; }
 static HRESULT WINAPI dev_SetStreamSource(IDirect3DDevice9 *self, UINT n, IDirect3DVertexBuffer9 *vb, UINT off, UINT stride)
-{ DEV; CNT(K_DEV, 100); return IDirect3DDevice9_SetStreamSource(r, n, REAL(vb), off, stride); }
+{ DEV; return IDirect3DDevice9_SetStreamSource(r, n, REAL(vb), off, stride); }
 static HRESULT WINAPI dev_GetStreamSource(IDirect3DDevice9 *self, UINT n, IDirect3DVertexBuffer9 **out, UINT *off, UINT *stride)
-{ DEV; CNT(K_DEV, 101); HRESULT hr = IDirect3DDevice9_GetStreamSource(r, n, out, off, stride); WRAP_OUT(out, K_VB, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetStreamSource(r, n, out, off, stride); WRAP_OUT(out, K_VB, NULL, 0); return hr; }
 static HRESULT WINAPI dev_SetIndices(IDirect3DDevice9 *self, IDirect3DIndexBuffer9 *ib)
-{ DEV; CNT(K_DEV, 104); return IDirect3DDevice9_SetIndices(r, REAL(ib)); }
+{ DEV; return IDirect3DDevice9_SetIndices(r, REAL(ib)); }
 static HRESULT WINAPI dev_GetIndices(IDirect3DDevice9 *self, IDirect3DIndexBuffer9 **out)
-{ DEV; CNT(K_DEV, 105); HRESULT hr = IDirect3DDevice9_GetIndices(r, out); WRAP_OUT(out, K_IB, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetIndices(r, out); WRAP_OUT(out, K_IB, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreatePixelShader(IDirect3DDevice9 *self, const DWORD *fn, IDirect3DPixelShader9 **out)
-{ DEV; CNT(K_DEV, 106); HRESULT hr = IDirect3DDevice9_CreatePixelShader(r, fn, out); WRAP_OUT(out, K_PS, NULL, 1); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_CreatePixelShader(r, fn, out); WRAP_OUT(out, K_PS, NULL, 1); return hr; }
 static HRESULT WINAPI dev_SetPixelShader(IDirect3DDevice9 *self, IDirect3DPixelShader9 *s)
-{ DEV; CNT(K_DEV, 107); return IDirect3DDevice9_SetPixelShader(r, REAL(s)); }
+{ DEV; return IDirect3DDevice9_SetPixelShader(r, REAL(s)); }
 static HRESULT WINAPI dev_GetPixelShader(IDirect3DDevice9 *self, IDirect3DPixelShader9 **out)
-{ DEV; CNT(K_DEV, 108); HRESULT hr = IDirect3DDevice9_GetPixelShader(r, out); WRAP_OUT(out, K_PS, NULL, 0); return hr; }
+{ DEV; HRESULT hr = IDirect3DDevice9_GetPixelShader(r, out); WRAP_OUT(out, K_PS, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateQuery(IDirect3DDevice9 *self, D3DQUERYTYPE t, IDirect3DQuery9 **out)
 {
-    DEV; CNT(K_DEV, 118);
+    DEV;
     HRESULT hr = IDirect3DDevice9_CreateQuery(r, t, out);
     WRAP_OUT(out, K_QUERY, NULL, 1);   /* out == NULL: a support probe, nothing created */
     return hr;
@@ -380,35 +568,83 @@ static HRESULT WINAPI my_D3DXCreateTextureFromFileExA(IDirect3DDevice9 *d, LPCST
     return hr;
 }
 
-/* ---- vtables: a counting forwarder per (kind, slot), then the wrappers ---- */
+/* ---- vtables: per (kind, slot) a logging thunk → the forwarder or a C wrapper ----
+ * Called on retail's main stack [RETAIL_LO, RETAIL_HI), the thunk moves the call onto the system
+ * stack (rh_scrub.c's, free whenever retail runs): it copies this + the slot's arguments below
+ * D3D_TOP, runs px_log and the target there, and returns to retail with `ret 4·(1+n)` — d3d9.dll
+ * never touches retail's stack (retail reads uninitialized stack: a frame-1 vertex buffer upload
+ * carried d3d9's garbage, different every run). Called anywhere else (a WndProc callback during
+ * an external call, already on the system stack) it runs direct.
+ *   switched:  copy; esp = D3D_TOP-4·m; push retail_esp; push id; call px_log; add esp,8;
+ *              call [target]; esp = saved; ret 4·m
+ *   direct:    push esp; push id; call px_log; add esp, 8; jmp [target]
+ *   forwarder: this = proxy->real; jmp [real vtbl + 4s]          (any stdcall signature) */
+#define RETAIL_LO 0x58800000u      /* = rh_scrub.c: retail's own stack [RETAIL_LO, RETAIL_HI) */
+#define RETAIL_HI 0x59000000u
+#define D3D_TOP   0x586fff00u      /* just below rh_scrub.c's SYS_TOP − its argument block */
+static volatile uint32_t g_sv_esp;   /* retail ESP while a switched call runs (0 = none) */
+static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
 static void build_vtables(void)
 {
-    uint8_t *code = VirtualAlloc(NULL, K_N * 128 * 32, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    size_t span = (size_t)K_N * 128 * 160;
+    uint8_t *code = VirtualAlloc(NULL, span, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     if (!code) rh_fatal("d3dpx: no thunk page");
     for (int k = 0; k < K_N; k++)
         for (int s = 0; s < KSLOTS[k]; s++) {
-            uint8_t *p = code + (k * 128 + s) * 32;
+            uint8_t *f = code + (k * 128 + s) * 160, *p = f + 32;
+            g_target[k][s] = f;
+            *f++ = 0x8B; *f++ = 0x44; *f++ = 0x24; *f++ = 0x04;                                     /* mov eax,[esp+4] */
+            *f++ = 0x8B; *f++ = 0x40; *f++ = 0x04;                                                  /* mov eax,[eax+4] */
+            *f++ = 0x89; *f++ = 0x44; *f++ = 0x24; *f++ = 0x04;                                     /* mov [esp+4],eax */
+            *f++ = 0x8B; *f++ = 0x08;                                                               /* mov ecx,[eax]   */
+            *f++ = 0xFF; *f++ = 0xA1; e32(f, (uint32_t)(4 * s));                                    /* jmp [ecx+4s]    */
             g_vt[k][s] = p;
-            *p++ = 0xFF; *p++ = 0x05; *(uint32_t *)p = (uint32_t)(uintptr_t)&g_cnt[k][s]; p += 4;   /* inc dword [cnt] */
-            *p++ = 0x8B; *p++ = 0x44; *p++ = 0x24; *p++ = 0x04;                                     /* mov eax,[esp+4] */
-            *p++ = 0x8B; *p++ = 0x40; *p++ = 0x04;                                                  /* mov eax,[eax+4] */
-            *p++ = 0x89; *p++ = 0x44; *p++ = 0x24; *p++ = 0x04;                                     /* mov [esp+4],eax */
-            *p++ = 0x8B; *p++ = 0x08;                                                               /* mov ecx,[eax]   */
-            *p++ = 0xFF; *p++ = 0xA1; *(uint32_t *)p = (uint32_t)(4 * s);                           /* jmp [ecx+4s]    */
+            uint32_t m = 1u + D3DTAB_ARGS[k][s], base = D3D_TOP - 4 * m, id = (uint32_t)(k << 8 | s);
+            uint8_t *j1, *j2, *loop;
+            *p++ = 0x81; *p++ = 0xFC; p = e32(p, RETAIL_LO); *p++ = 0x72; j1 = p++;               /* cmp esp,LO; jb direct */
+            *p++ = 0x81; *p++ = 0xFC; p = e32(p, RETAIL_HI); *p++ = 0x73; j2 = p++;               /* cmp esp,HI; jae direct */
+            *p++ = 0x89; *p++ = 0xE0;                                                               /* mov eax,esp */
+            *p++ = 0xA3; p = e32(p, (uint32_t)(uintptr_t)&g_sv_esp);                                /* mov [sv],eax */
+            *p++ = 0xB9; p = e32(p, m);                                                             /* mov ecx,m */
+            loop = p;
+            *p++ = 0x8B; *p++ = 0x14; *p++ = 0x88;                                                  /* mov edx,[eax+ecx*4] */
+            *p++ = 0x89; *p++ = 0x14; *p++ = 0x8D; p = e32(p, base - 4);                            /* mov [ecx*4+base-4],edx */
+            *p++ = 0x49;                                                                            /* dec ecx */
+            *p++ = 0x75; *p = (uint8_t)(loop - (p + 1)); p++;                                       /* jnz loop */
+            *p++ = 0xBC; p = e32(p, base);                                                          /* mov esp,base */
+            *p++ = 0x50;                                                                            /* push eax */
+            *p++ = 0x68; p = e32(p, id);                                                            /* push id */
+            *p++ = 0xE8; p = e32(p, (uint32_t)(uintptr_t)px_log - ((uint32_t)(uintptr_t)p + 4));  /* call px_log */
+            *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                                                  /* add esp,8 */
+            *p++ = 0xFF; *p++ = 0x15; p = e32(p, (uint32_t)(uintptr_t)&g_target[k][s]);           /* call [target] */
+            *p++ = 0x8B; *p++ = 0x25; p = e32(p, (uint32_t)(uintptr_t)&g_sv_esp);                  /* mov esp,[sv] */
+            *p++ = 0xC7; *p++ = 0x05; p = e32(p, (uint32_t)(uintptr_t)&g_sv_esp); p = e32(p, 0);   /* mov dword [sv],0 */
+            *p++ = 0xC2; *p++ = (uint8_t)(4 * m); *p++ = (uint8_t)((4 * m) >> 8);                   /* ret 4m */
+            *j1 = (uint8_t)(p - (j1 + 1)); *j2 = (uint8_t)(p - (j2 + 1));
+            *p++ = 0x54;                                                                            /* direct: push esp */
+            *p++ = 0x68; p = e32(p, id);                                                            /* push id */
+            *p++ = 0xE8; p = e32(p, (uint32_t)(uintptr_t)px_log - ((uint32_t)(uintptr_t)p + 4));  /* call px_log */
+            *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                                                  /* add esp,8 */
+            *p++ = 0xFF; *p++ = 0x25; p = e32(p, (uint32_t)(uintptr_t)&g_target[k][s]);           /* jmp [target] */
+            if (p > code + (k * 128 + s) * 160 + 160) rh_fatal("d3dpx: thunk overflow");
         }
-    FlushInstructionCache(GetCurrentProcess(), code, K_N * 128 * 32);
-    for (int k = 0; k < K_N; k++) { g_vt[k][0] = (void *)px_QueryInterface; g_vt[k][2] = (void *)px_Release; }
-    for (int k = K_TEX; k < K_N; k++) g_vt[k][3] = (void *)px_GetDevice;   /* resources, volume, sb, decl, shaders, query */
-    g_vt[K_SWAP][8] = (void *)px_GetDevice;
-    g_vt[K_SURF][11] = (void *)px_GetContainer;
-    g_vt[K_VOL][7] = (void *)px_GetContainer;
-    g_vt[K_TEX][18] = (void *)tex_GetSurfaceLevel;
-    g_vt[K_CUBE][18] = (void *)cube_GetCubeMapSurface;
-    g_vt[K_VOLTEX][18] = (void *)voltex_GetVolumeLevel;
-    g_vt[K_SWAP][4] = (void *)swap_GetFrontBufferData;
-    g_vt[K_SWAP][5] = (void *)swap_GetBackBuffer;
-    void **d = g_vt[K_DEV];
-    d[13] = dev_CreateAdditionalSwapChain; d[14] = dev_GetSwapChain; d[18] = dev_GetBackBuffer;
+    FlushInstructionCache(GetCurrentProcess(), code, span);
+    for (int k = 0; k < K_N; k++) { g_target[k][0] = (void *)px_QueryInterface; g_target[k][2] = (void *)px_Release; }
+    for (int k = K_TEX; k <= K_QUERY; k++) g_target[k][3] = (void *)px_GetDevice;   /* resources, volume, sb, decl, shaders, query */
+    g_target[K_SWAP][8] = (void *)px_GetDevice;
+    g_target[K_SURF][11] = (void *)px_GetContainer;
+    g_target[K_VOL][7] = (void *)px_GetContainer;
+    g_target[K_TEX][18] = (void *)tex_GetSurfaceLevel;
+    g_target[K_CUBE][18] = (void *)cube_GetCubeMapSurface;
+    g_target[K_VOLTEX][18] = (void *)voltex_GetVolumeLevel;
+    g_target[K_SWAP][4] = (void *)swap_GetFrontBufferData;
+    g_target[K_SWAP][5] = (void *)swap_GetBackBuffer;
+    g_target[K_VB][11] = (void *)buf_Lock;
+    g_target[K_IB][11] = (void *)buf_Lock;
+    g_target[K_TEX][19] = (void *)tex_LockRect;
+    g_target[K_SURF][13] = (void *)surf_LockRect;
+    void **d = g_target[K_DEV];
+    d[6] = dev_GetDirect3D; d[13] = dev_CreateAdditionalSwapChain; d[14] = dev_GetSwapChain; d[18] = dev_GetBackBuffer;
     d[23] = dev_CreateTexture; d[24] = dev_CreateVolumeTexture; d[25] = dev_CreateCubeTexture;
     d[26] = dev_CreateVertexBuffer; d[27] = dev_CreateIndexBuffer; d[28] = dev_CreateRenderTarget;
     d[29] = dev_CreateDepthStencilSurface; d[30] = dev_UpdateSurface; d[31] = dev_UpdateTexture;
@@ -437,9 +673,29 @@ void rh_d3dpx_install(void)
     r_xfile = (xfile_t)iat_lookup("D3DXCreateTextureFromFileExA");
     if (r_xmem) iat_override("D3DXCreateTextureFromFileInMemoryEx", my_D3DXCreateTextureFromFileInMemoryEx);
     if (r_xfile) iat_override("D3DXCreateTextureFromFileExA", my_D3DXCreateTextureFromFileExA);
+    char path[MAX_PATH];
+    if (O.d3d_stream) {
+        snprintf(path, sizeof path, "%s\\d3d_stream.txt", O.rundir);
+        if (!(g_stream_f = fopen(path, "w"))) rh_fatal("d3dpx: cannot write %s", path);
+        g_cap = 1;
+    }
+    if (O.d3d_log) {
+        snprintf(path, sizeof path, "%s\\d3d_log.txt", O.rundir);
+        if (!(g_log_f = fopen(path, "w"))) rh_fatal("d3dpx: cannot write %s", path);
+        g_cap = 1;
+    }
     g_on = 1;
 }
-/* rh_d3d.c CreateDevice: what retail gets */
+/* RESULT: the hash of every completed frame's stream (0 = not capturing) */
+uint64_t rh_d3dpx_stream_hash(void) { return g_cap ? g_total : 0; }
+/* rh_d3d.c Direct3DCreate9 / CreateDevice: what retail gets */
+void *rh_d3dpx_d3d(void *real)
+{
+    if (!g_on || !real) return real;
+    return wrap(real, K_D3D, NULL, 1);
+}
+/* the retail ESP a switched call (here: Present → the frame hook) left behind; 0 = none */
+uint32_t rh_d3dpx_retail_esp(void) { return g_sv_esp; }
 void *rh_d3dpx_device(void *real)
 {
     if (!g_on || !real) return real;
@@ -454,14 +710,13 @@ void rh_d3dpx_report(void)
     for (int k = 0; k < K_N; k++)
         if (g_made[k]) o += snprintf(b + o, sizeof b - o, " %s=%u/%u", KNAME[k], g_made[k] - g_freed[k], g_made[k]);
     rh_log("d3dpx: live/made%s; live %u peak %u slots %u; d3dx mem=%u file=%u\n", b, g_px_live, g_px_hi, g_px_top, g_xmem_n, g_xfile_n);
-    o = 0; b[0] = 0;
-    for (int s = 0; s < KSLOTS[K_DEV]; s++)
-        if (g_cnt[K_DEV][s] && o < sizeof b - 24) o += snprintf(b + o, sizeof b - o, " %d:%u", s, g_cnt[K_DEV][s]);
-    rh_log("d3dpx: device calls by slot%s\n", b);
-    for (int k = 1; k < K_N; k++) {
-        o = 0; b[0] = 0;
+    for (int k = 0; k < K_N; k++) {
+        char c[4096]; size_t q = 0; c[0] = 0;
         for (int s = 0; s < KSLOTS[k]; s++)
-            if (g_cnt[k][s] && o < sizeof b - 24) o += snprintf(b + o, sizeof b - o, " %d:%u", s, g_cnt[k][s]);
-        if (o) rh_log("d3dpx: %s calls by slot%s\n", KNAME[k], b);
+            if (g_cnt[k][s] && q < sizeof c - 64) q += snprintf(c + q, sizeof c - q, " %s:%u", D3DTAB_NAME[k][s], g_cnt[k][s]);
+        if (q) rh_log("d3dpx: %s calls%s\n", KNAME[k], c);
     }
+    if (g_stream_f) fclose(g_stream_f);
+    if (g_log_f) fclose(g_log_f);
+    g_stream_f = g_log_f = NULL;
 }

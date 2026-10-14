@@ -14,6 +14,9 @@
   rhost.py record NAME [--save DIR|TGZ]   HUMAN PLAY on the Windows desktop (realtime) → trace
   rhost.py port [--frames N]              build + run the PORT (diorama-debug.exe) on the desktop, print its log
 
+  --d3d: capture retail's D3D9 call stream (per-frame hashes → d3d_stream.txt; RESULT d3d=; det compares);
+  --extra "--d3d-log A-B": a text log of every D3D call in frames A..B (d3d_log.txt)
+
 Common opts: --frames N --hook SPEC --dump-at F,..|end --shot-at F,..|end --shot-every N
              --hash-every N -j J --extra "raw rhost args"
 Windows: `ssh win` (OpenSSH, PowerShell) + the interactive-session queue runner `de-rhost-runner`
@@ -180,6 +183,8 @@ def rhost_args(a, run_win, trace_win, edition):
         args += ["--coverage", f"{run_win}\\coverage_in.txt"]
     if getattr(a, "show", False):
         args += ["--show"]
+    if getattr(a, "d3d", False):
+        args += ["--d3d-stream"]
     if getattr(a, "extra", None):
         args += shlex.split(a.extra)
     return args
@@ -273,7 +278,7 @@ def print_results(results, names):
 
 
 # ---------------------------------------------------------------- commands
-FETCH_RUN = ("rhost.log", "shot_*.png", "stdout.txt", "stderr.txt")
+FETCH_RUN = ("rhost.log", "shot_*.png", "stdout.txt", "stderr.txt", "d3d_*.txt")
 
 
 def cmd_run(a):
@@ -297,6 +302,17 @@ def cmd_boot(a):
     return 0 if res.get("boot", {}).get("status") == "ok" else 1
 
 
+def d3d_stream_diff(pa, pb):
+    """two d3d_stream.txt files (frame calls hash per line) → 'identical' or the first differing frame"""
+    if not (os.path.exists(pa) and os.path.exists(pb)):
+        return "missing"
+    A, B = open(pa).read().split("\n"), open(pb).read().split("\n")
+    for x, y in zip(A, B):
+        if x != y:
+            return f"first difference at frame {x.split()[0] if x else '?'}: {x} | {y}"
+    return "identical" if len(A) == len(B) else f"length {len(A)} vs {len(B)}"
+
+
 def cmd_det(a):
     import rhs
     if a.scenario == "boot":
@@ -306,7 +322,7 @@ def cmd_det(a):
         tr, save, ed = scenario_inputs(a.scenario)
     a.dump_at = (a.dump_at + ",end") if a.dump_at else "end"
     runs = [(f"r{i}", tr, save, ed) for i in range(a.n)]
-    batch, bdir, res, out = run_batch(a, runs, "det-" + os.path.basename(a.scenario), fetch=("rhost.log", "state_end.rhs"))
+    batch, bdir, res, out = run_batch(a, runs, "det-" + os.path.basename(a.scenario), fetch=("rhost.log", "state_end.rhs", "d3d_*.txt"))
     print_results(res, [r[0] for r in runs])
     base = os.path.join(bdir, "r0", "state_end.rhs")
     bad, learned = 0, set()
@@ -319,6 +335,11 @@ def cmd_det(a):
         real = [r for r in rows if r[3] not in ("ext-ptr(both)", "ext-ptr(stale)", "volatile-addr", "hwnd")]
         bad += len(real)
         learned |= {r[0] for r in rows if r[3] in ("ext-ptr(both)", "ext-ptr(stale)", "hwnd")}
+    if a.d3d:
+        for i in range(1, a.n):
+            d = d3d_stream_diff(os.path.join(bdir, "r0", "d3d_stream.txt"), os.path.join(bdir, f"r{i}", "d3d_stream.txt"))
+            print(f"--- d3d stream r0 vs r{i}: {d}")
+            bad += d != "identical"
     sems = {res.get(r[0], {}).get("state_sem") for r in runs}
     print(f"DETERMINISM {'PASS' if not bad else 'FAIL'}: {bad} non-pointer differing dwords; "
           f"semantic hashes: {len(sems)} distinct; external-pointer slots seen: {len(learned)}")
@@ -494,6 +515,7 @@ def main():
         p.add_argument("--stall-ms", type=int)
         p.add_argument("--edition", choices=sorted(EXES))
         p.add_argument("--show", action="store_true")
+        p.add_argument("--d3d", action="store_true", help="capture the D3D call stream (d3d_stream.txt; det compares it)")
         p.add_argument("-j", "--jobs", type=int, default=6)
         p.add_argument("--extra")
     sub.add_parser("build").set_defaults(fn=cmd_build)

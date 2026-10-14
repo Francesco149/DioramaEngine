@@ -606,7 +606,8 @@ static void finish(const char *why)
     rh_sound_report();
     rh_thread_report();
     rh_d3dpx_report();
-    rh_log("scrub: %ld thunks, %llu dirty pages zeroed; d3d create flags %08x\n", rh_scrub_thunks(), (unsigned long long)rh_scrub_pages(), rh_d3d_create_flags());
+    rh_log("scrub: %ld thunks, %llu dirty pages zeroed, %ld scrub-after returns; d3d create flags %08x\n", rh_scrub_thunks(),
+           (unsigned long long)rh_scrub_pages(), rh_scrub_after_calls(), rh_d3d_create_flags());
     if (is_dump_frame(0xffffffffu)) dump_now("end");
     for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == 0xffffffffu) rh_shot("end");
     char hs[256]; rh_heap_stats(hs, sizeof hs);
@@ -616,10 +617,12 @@ static void finish(const char *why)
     LARGE_INTEGER q; QueryPerformanceCounter(&q);
     double ms = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
     uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
-    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x %s\n",
+    char d3ds[40] = "";
+    if (rh_d3dpx_stream_hash()) snprintf(d3ds, sizeof d3ds, " d3d=%016llx", (unsigned long long)rh_d3dpx_stream_hash());
+    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x%s %s\n",
            !strcmp(why, "fatal") ? "fatal" : !strcmp(why, "game-exit") ? "exit" : "ok", why, g_frame, G32(g_ed->mt_index), rh_vms(),
            (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked, h.bytes, ms, ms > 0 ? g_frame * 1000.0 / ms : 0.0,
-           g_creep_ms, cw, rh_trace_status());
+           g_creep_ms, cw, d3ds, rh_trace_status());
     if (O.stall_ms) Sleep(O.stall_ms);
     if (g_logf) fclose(g_logf);
     ExitProcess(0);
@@ -633,6 +636,7 @@ static void usage(void)
                     "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx]\n"
+                    "  [--d3d-stream] [--d3d-log F[-F]]\n"
                     "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
     ExitProcess(2);
 }
@@ -669,6 +673,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--stall-wall")) O.stall_wall_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--qpf")) O.qpf = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--scrub-kb")) O.scrub_kb = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--stack-fill")) O.stack_fill = strtoul(ARG(), 0, 16);
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
         else if (!strcmp(a, "--show")) O.quiet = 0;
@@ -677,6 +682,11 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--no-overlay")) O.no_overlay = 1;
         else if (!strcmp(a, "--no-fiber")) O.no_fiber = 1;
         else if (!strcmp(a, "--no-d3dpx")) O.no_d3dpx = 1;
+        else if (!strcmp(a, "--d3d-stream")) O.d3d_stream = 1;
+        else if (!strcmp(a, "--d3d-log")) {
+            char *e; O.d3d_log = 1;
+            O.d3d_log_lo = strtoul(ARG(), &e, 10); O.d3d_log_hi = *e == '-' ? strtoul(e + 1, NULL, 10) : O.d3d_log_lo;
+        }
         else if (!strcmp(a, "--log-files")) O.log_files = 1;
         else if (!strcmp(a, "--log-heap")) O.log_heap = 1;
         else if (!strcmp(a, "--log-ext")) O.log_ext = 1;
@@ -869,6 +879,7 @@ int main(int argc, char **argv)
         for (int i = 0; rh_handles_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_handles_noscrub[i];
         rh_scrub_skip[k] = NULL;
     }
+    rh_scrub_after_install();                         /* retail entry points that run system COM code on its stack */
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
     rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d\n",

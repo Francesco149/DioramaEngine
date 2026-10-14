@@ -46,6 +46,8 @@ typedef struct {
     int audible;                /* real DirectSound output (default: only in --record) */
     int silent;                 /* force audible off (also in --record) */
     int no_arena, no_overlay, no_fiber, no_d3dpx;
+    int d3d_stream;             /* per-frame D3D call-stream hashes → d3d_stream.txt (rh_d3dpx.c) */
+    int d3d_log; uint32_t d3d_log_lo, d3d_log_hi;   /* text log of every D3D call in these frames → d3d_log.txt */
     int log_files, log_heap, log_ext, log_sound, log_input, log_thread;
     const char *coverage;
     uint32_t stall_ms;
@@ -55,6 +57,7 @@ typedef struct {
     uint32_t stall_wall_ms;     /* watchdog: no Present for this long (wall) → RESULT status=stalled */
     uint32_t trap_max;          /* --trap: log the first N hits (default 50) */
     uint32_t scrub_kb;          /* system stack for external calls (0 = off) */
+    uint32_t stack_fill;        /* experiment: the per-Present dead-stack scrub writes this word, not 0 */
 } rh_opts_t;
 
 extern rh_opts_t O;
@@ -98,7 +101,10 @@ const char *rh_files_appdata(void);   /* the fake roaming AppData dir (inside th
 int  rh_d3dpx_reserve(void);
 void rh_d3dpx_install(void);
 void *rh_d3dpx_device(void *real);
+void *rh_d3dpx_d3d(void *real);
+uint32_t rh_d3dpx_retail_esp(void);
 void rh_d3dpx_report(void);
+uint64_t rh_d3dpx_stream_hash(void);
 
 /* rh_gdi.c — fake GDI handle numbering */
 void rh_gdi_install(void);
@@ -149,6 +155,8 @@ uint32_t rh_d3d_create_flags(void);
 void rh_scrub_iat(void);
 long rh_scrub_thunks(void);
 void rh_scrub_here(void);
+void rh_scrub_after_install(void);
+long rh_scrub_after_calls(void);
 uint64_t rh_scrub_pages(void);
 
 /* rh_hooks.c */
