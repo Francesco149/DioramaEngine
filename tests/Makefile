@@ -11,7 +11,8 @@ SAN     := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-fram
 CFLAGS  := -std=gnu11 -g -O1 -Wall -Wextra -Wno-unused-parameter -I../src -I. $(SAN) -MMD -MP
 LDFLAGS := $(SAN)
 
-PORT    := ../src/inflate.c
+PORT    := ../src/inflate.c ../src/mbcs.c ../src/nnk.c ../src/unpack.c ../src/system.c ../src/rterror.c \
+           ../src/host/win32_host.c
 TESTS   := $(wildcard test_*.c)
 B       := build
 OBJS    := $(patsubst ../src/%.c,$(B)/src/%.o,$(PORT)) $(patsubst %.c,$(B)/%.o,$(TESTS) t_main.c)

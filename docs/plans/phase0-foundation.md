@@ -23,7 +23,7 @@ into it.
 | P0-1 | repo, devshell, hooks, docs skeleton | `nix develop` works; hooks installed | ✅ 2026-10-14 |
 | P0-2 | reference-binary identity | `docs/reference/vendor-exe.md`; sha256 checked by `tools/ida/ida.py` | ✅ 2026-10-14 |
 | P0-3 | headless IDA export (dx9 + dx8) | `tools/ida/ida.py export` → 0 decompile failures; RTTI table | ✅ 2026-10-14 |
-| P0-4 | archive format (`.ni`/`.na`) verified against the exe | spec in `docs/formats/` citing VAs; host-tested C decoder; every `data*.ni` entry extracts | ☐ |
+| P0-4 | archive format (`.ni`/`.na`) verified against the exe | spec in `docs/formats/` citing VAs; host-tested C decoder; every `data*.ni` entry extracts | ✅ 2026-10-14 |
 | P0-5 | port skeleton | `build/diorama.exe` opens the window + D3D9 device the way retail does (`FUN_` cited); mounts the archives | ☐ |
 | P0-6 | rhost for ys6 | retail boots to the title inside `de-rhost.exe` on `ssh win`; `det` gate: 3 runs, identical state hash apart from calibrated pointer slots | ☐ |
 | P0-7 | scenario corpus + record | `rhost.py record` by the owner; replays deterministically | ☐ |

@@ -11,9 +11,11 @@
 - ✅ repo, devshell, hooks, docs; reference binary pinned (`docs/reference/vendor-exe.md`).
 - ✅ headless IDA export, dx9 + dx8 (`tools/ida/ida.py`), RTTI classes, ys6-decomp names
   as leads (`--kb`).
-- ☐ **★ NEXT: P0-4 archive format** — read the exe's `.ni`/`.na` loader in IDA, write
-  `docs/formats/archive.md` (ys-rendering's spec = lead), C decoder + host tests.
-- ☐ P0-5 port skeleton: WinMain → window → D3D9 device as retail does.
+- ✅ P0-4 archive VFS: `docs/formats/archive.md` (verified vs the exe + every shipped entry),
+  `src/{nnk,unpack,inflate,mbcs}.c`, host suite incl. a real-data sweep.
+- ☐ **★ NEXT: P0-5 port skeleton** — WinMain (`FUN_0040abe0` → `FUN_0040aa50`): system
+  startup `FUN_004cfcf0` (scratch 0xA00000, OS index, time/RNG seeding), window, subsystem
+  startup `FUN_004cff00` (mount order already ported), D3D9 device.
 - ☐ P0-6 rhost for ys6 (design table in the plan).
 - ☐ P0-9 CI.
 
