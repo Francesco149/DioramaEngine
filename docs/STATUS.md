@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **94 retail functions** cited (22,983 of 938,608 game bytes, 2.45%), 42 with an rhost hook — `docs/port-ledger.md`.
+- Port: **91 retail functions** cited (22,866 of 938,608 game bytes, 2.44%), 40 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **24** open — `docs/port-debt.md`.
 
 ## Current front
@@ -28,20 +28,23 @@
   hash and the whole D3D9 call stream identical over 26,754 frames (D3D COM proxies at fixed
   addresses, D3D/movie garbage off retail's stack); corpus blessed (`expected.json` incl. `d3d`).
 - ✅ Gates for Phase 1 (2026-10-14): `--d3d` call-stream capture (rendering ground truth); hooks
-  are stack-neutral (shadows and hybrids reproduce the pure run's state AND stream).
+  are stack-neutral; movies play without a clock (replays independent of wall-clock speed, quirk
+  #11); `rhost.py hybrid` = every scenario with all replaceable port functions standing in for
+  retail must reproduce `expected.json` (state hash AND D3D stream).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
-  allocators + sorts (verify 0 divergences; hybrid identical). **★ NEXT: the draw-list flush
-  `0x4dd9b0` bottom-up** — the dynamic VB/IB helpers (`0x4e0df0`..`0x4e1030`, a `D3DVERTEXBUFFER_DESC`
-  + ring offset + lock flags per buffer), the D3D state caches (texture `0x5d95c4`, shader/FVF
-  select `0x4e1880`), the record-type handlers (`0x4e4aa0`, …), then the flush; gate = `replace:`
-  + `--d3d` stream identical to pure. Then D3D config validation (`0x4d8100`, quirk #4), the
+  allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the first state-shadow setters
+  (`src/rstate.c`). **★ NEXT: the draw-list flush `0x4dd9b0` bottom-up** — the rest of the D3D
+  state shadow (`docs/findings/renderer-state.md`: the 4 KB state select `0x4e1880`, device
+  defaults `0x4e1220` — needs the D3D config block `0x5da328..` — the shader loader `0x4ef700`),
+  the record-type handlers (`0x4e4aa0`, …), the transform uploads (`0x4d9e80`, `0x4da020`: D3DX
+  + x87 — measure the CW), then the flush; gate = `rhost.py hybrid`. Then D3D config validation
+  (`0x4d8100`, quirk #4), the
   frame-pre hook `0x4461d0`, the update `0x4390c0`, the rest of the render chain (`0x436500`,
   `0x40bfc0`, `0x40bd20`), the title scene. Work list: `rhost.py coverage --frames 1500`
   (2026-10-14: boot → idle title runs 692 non-library functions = 177,490 of 938,608 game
   bytes; `coverage_union.tsv` in the run dir).
-- ☐ rhost: virtualize the DirectShow movie clock (logo plays at ~40 fps wall); log the x87 CW
-  at hooks (quirk #5: which precision each function really runs under); a port-side
+- ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
   `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
   call): sample them (`@N`) or shadow on a state subset.

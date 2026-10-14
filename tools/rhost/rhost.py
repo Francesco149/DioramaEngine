@@ -425,7 +425,10 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_mea
                  "crandom_init", "crandom_reload", "random_u32", "random_u15", "random_discard",
                  "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch",
                  "d3dvbuf_create", "d3dvbuf_lock_ring", "d3dvbuf_unlock", "d3dvbuf_release",
-                 "d3dibuf_create", "d3dibuf_lock", "d3dibuf_lock_ring", "d3dibuf_unlock", "d3dibuf_release"]
+                 "d3dibuf_create", "d3dibuf_lock", "d3dibuf_lock_ring", "d3dibuf_unlock", "d3dibuf_release",
+                 "rs_set_texture", "rs_set_tss", "rs_bind_shader", "rs_invalidate",
+                 "rs_bind_vb_tl_ds", "rs_bind_vb_tl_d_t1", "rs_bind_vb_tl_ds_t1", "rs_bind_vb_tl_ds_t2", "rs_bind_vb_quads",
+                 "rs_set_indices_0", "rs_set_indices_1", "rs_set_indices_2", "rs_set_indices_3"]
 
 
 def cmd_hybrid(a):

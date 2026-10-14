@@ -1,0 +1,68 @@
+/* rstate.h — the renderer's Direct3D state shadow (retail: .data 0x5d9568..0x5da308 + the
+ * current pixel shader at 0x5da518) and its compare-then-set setters. Every state write goes
+ * through the shadow, so retail issues a D3D call only when a value changes; the shadow is
+ * invalidated after CreateDevice / Reset. docs/findings/renderer-state.md.
+ *
+ * All state has retail's exact layout and is reached through pointers, so tools/rhost can bind
+ * the port to retail's own globals (dx9: g_rs 0x5d9568, g_rs_ps 0x5da518, g_rdev 0x5da320,
+ * g_vbufs 0x569e98, g_ibufs 0x5e289c). The cached values are what retail passed to D3D (proxy
+ * pointers under rhost). Not ported: 0x4e2ef0 / 0x4e3220 (set the pixel shader through the
+ * cache) and 0x4e11f0 (forget shaders + streams) — no call or pointer to them in this build. */
+#pragma once
+#include <stdint.h>
+#include <d3d9.h>
+#include "d3dbuf.h"
+
+#define RS_NVB 8                                  /* the fixed dynamic vertex buffers */
+#define RS_NIB 4                                  /* the fixed index buffers */
+#define RS_UNKNOWN 0x7FFFFFFFu                    /* "no value cached" (streams, TSS) */
+#define RS_RS_UNKNOWN 0x7F7FFFFFu                 /* "no value cached" (render states) */
+
+typedef struct rs_shader { IDirect3DVertexDeclaration9 *decl; IDirect3DVertexShader9 *vs; } rs_shader;
+
+typedef struct rstate {                           /* retail 0x5d9568 */
+    IDirect3DVertexDeclaration9 *decl[15];        /* 0x5d9568 created by 0x4ef700 */
+    uint32_t unk_5a4;                             /* 0x5d95a4 (no xrefs) */
+    uint32_t stream_vb[4];                        /* 0x5d95a8 SetStreamSource cache (IDirect3DVertexBuffer9*) */
+    uint32_t vs;                                  /* 0x5d95b8 current vertex shader */
+    uint32_t fvf;                                 /* 0x5d95bc current FVF (0 after a shader bind) */
+    uint32_t mode;                                /* 0x5d95c0 current blend/state id (0x4e1880) */
+    uint32_t tex[4];                              /* 0x5d95c4 SetTexture cache */
+    IDirect3DPixelShader9 *ps[3];                 /* 0x5d95d4 */
+    rs_shader shader[222];                        /* 0x5d95e0 vertex declaration + shader pairs */
+    uint32_t samp[4][14];                         /* 0x5d9cd0 by D3DSAMPLERSTATETYPE */
+    uint32_t tss[4][33];                          /* 0x5d9db0 by D3DTEXTURESTAGESTATETYPE */
+    uint32_t rs[210];                             /* 0x5d9fc0 by D3DRENDERSTATETYPE */
+} rstate;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(rstate, stream_vb) == 0x40, "rstate.stream_vb");
+_Static_assert(__builtin_offsetof(rstate, shader) == 0x78, "rstate.shader");
+_Static_assert(__builtin_offsetof(rstate, samp) == 0x768, "rstate.samp");
+_Static_assert(__builtin_offsetof(rstate, rs) == 0xa58, "rstate.rs");
+_Static_assert(sizeof(rstate) == 0xda0, "rstate");
+#endif
+
+extern rstate *g_rs;
+extern uint32_t *g_rs_ps;                         /* current pixel shader (0x5da518) */
+extern IDirect3DDevice9 **g_rdev;                 /* the device (0x5da320) */
+extern d3dvbuf *g_vbufs;                          /* [RS_NVB] */
+extern d3dibuf *g_ibufs;                          /* [RS_NIB] */
+
+uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t);              /* FUN_00424aa0 */
+uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value);             /* FUN_00442750 */
+HRESULT rs_bind_shader(uint32_t idx);                                            /* FUN_004d9e10 */
+HRESULT rs_invalidate(void);                                                     /* FUN_004e2cd0 */
+
+/* bind fixed vertex buffer k to stream 0 (the four pre-transformed formats also set their FVF) */
+d3dvbuf *rs_bind_vb_tl_ds(void);        /* FUN_004d9600: VB 4, FVF XYZRHW|DIFFUSE|SPECULAR, 24 bytes */
+d3dvbuf *rs_bind_vb_tl_d_t1(void);      /* FUN_004d9680: VB 5, XYZRHW|DIFFUSE|TEX1, 28 */
+d3dvbuf *rs_bind_vb_tl_ds_t1(void);     /* FUN_004d9700: VB 6, XYZRHW|DIFFUSE|SPECULAR|TEX1, 32 */
+d3dvbuf *rs_bind_vb_tl_ds_t2(void);     /* FUN_004d9780: VB 7, XYZRHW|DIFFUSE|SPECULAR|TEX2, 40 */
+d3dvbuf *rs_bind_vb_quads(void);        /* FUN_004d9860: VB 2 (28-byte stride), shader path: no FVF */
+
+/* SetIndices(fixed index buffer k), uncached */
+d3dibuf *rs_set_indices_0(void);        /* FUN_004d9980 */
+d3dibuf *rs_set_indices_1(void);        /* FUN_004d99a0 */
+d3dibuf *rs_set_indices_2(void);        /* FUN_004d99c0 */
+d3dibuf *rs_set_indices_3(void);        /* FUN_004d99e0 */

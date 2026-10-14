@@ -29,13 +29,15 @@ Every D3D state set goes through a compare-then-set cache in `.data`:
 
 | VA | field | users (examples) |
 |---|---|---|
-| `0x5d9568` | `IDirect3DPixelShader9 *ps[15]` | released with the shader pairs by `0x4ef650` |
-| `0x5d95a8` | stream-0..3 vertex buffer cache (`0x7FFFFFFF` = unknown; reset `0x4e11f0`) | `0x4d9680`, `0x4d9860` (SetStreamSource for fixed VBs) |
-| `0x5d95b8` | current vertex shader | `0x4d9e10` (bind decl+VS pair), `0x4d9680` |
-| `0x5d95bc` | current FVF (0 after a shader bind) | `0x4d9680` |
+| `0x5d9568` | `IDirect3DVertexDeclaration9 *decl[15]` (element tables at `0x56a150`; `lowlv\d3d\d3d_shader.cpp`) | created by `0x4ef700`, released by `0x4ef650` |
+| `0x5d95a4` | (no xrefs) | |
+| `0x5d95a8` | stream-0..3 vertex buffer cache (`0x7FFFFFFF` = unknown) | `0x4d9600/680/700/780/860` (bind a fixed VB) |
+| `0x5d95b8` | current vertex shader | `0x4d9e10` (bind a decl+VS pair), the FVF binders (→ NULL) |
+| `0x5d95bc` | current FVF (0 after a shader bind) | FVF binders |
 | `0x5d95c0` | current blend/state id (`0x4e1880`'s argument) | flush, `0x437d30`, … (62 refs) |
-| `0x5d95c4` | `tex[7]` SetTexture cache | `0x424aa0` (cached SetTexture), 109 refs |
-| `0x5d95e0` | `{decl, vs} shader[222]` (a source buffer per pair at `0x56a190`, 12-byte records; released by `0x4ef650`) | `0x4d9e10` |
+| `0x5d95c4` | `tex[4]` SetTexture cache | `0x424aa0` (cached SetTexture), 109 refs |
+| `0x5d95d4` | `IDirect3DPixelShader9 *ps[3]` | `0x4e3220` (bind ps[i] through the PS cache) |
+| `0x5d95e0` | `{decl, vs} shader[222]` (decl AddRef'd from `decl[]`; VS from a source buffer kept at `0x56a190`, 12-byte records) | `0x4d9e10`; created `0x4ef700`, released `0x4ef650` |
 | `0x5d9cd0` | sampler states `[4][14]` (by `D3DSAMPLERSTATETYPE`) | `0x4e1880` |
 | `0x5d9db0` | texture-stage states `[4][33]` (by `D3DTEXTURESTAGESTATETYPE`) | `0x4e1880`, `0x442750` |
 | `0x5d9fc0` | render states `[210]` (by `D3DRENDERSTATETYPE`; e.g. `0x5da0b0` = RS 60) | `0x4e1220` (defaults after create/reset), flush |
@@ -44,4 +46,7 @@ Every D3D state set goes through a compare-then-set cache in `.data`:
 4-bit texture-op selectors in the top byte) to the sampler / TSS / RS writes, each through the
 shadow. `0x4e1220` writes the defaults (from `0x4d8560` / `0x4d8800`, i.e. after CreateDevice /
 Reset). Next to it: `0x5da318` software-vertex-processing flag, `0x5da31c` IDirect3D9,
-`0x5da320` the device, `0x5da328` the window / config block.
+`0x5da320` the device, `0x5da328` the window / config block, `0x5da518` the current pixel shader
+(cache of `0x4e2ef0` / `0x4e3220`). `0x4e2cd0` (after CreateDevice / Reset) invalidates the
+shadow: render states ← `0x7F7FFFFF`, TSS ← `0x7FFFFFFF`, VS / PS ← 0, streams ← `0x7FFFFFFF`,
+textures ← 0 (with `SetTexture(i, NULL)`); `0x4e11f0` resets VS / PS / streams only.

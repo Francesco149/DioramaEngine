@@ -3,6 +3,26 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-14 (night) — newgame-intro deterministic; D3D stream; neutral hooks; first Phase 1 ports
+- The replay's 31-dword diff was retail's draw list: `FUN_004dd4d0` sorts by (distance, texture
+  POINTER) — quirk #9. `rh_d3dpx.c`: every D3D9 object retail sees is a proxy at a fixed address
+  (creation order). The RNG position matched the recording session (mt=201 at f26634).
+- `--d3d` call-stream capture (per-frame hash of every call, args, pointed-to data, unlocked
+  bytes). It exposed retail reading uninitialized stack (quirk #10: `FUN_00437d30` uploads a 4th
+  vertex from a 3-vertex local), carrying d3d9/DirectShow garbage: D3D calls now switch to the
+  system stack, the movie class's entry points scrub retail's dead stack on return. det PASS:
+  state + stream identical over 26,754 frames.
+- Hooks were not neutral (18 shadows drifted to mt=143; watchpoints drift too): rewritten onto a
+  stack-neutral trampoline (retail entered at the caller's ESP; host work on a hook stack). 15
+  shadows and a 15-function hybrid now reproduce the pure run's state hash and D3D stream.
+- Port: `src/crandom.c` (MT11213B, 6 functions) and `src/drawlist.c` (layer allocators + record
+  sorts, wrapping-difference compares): shadow 0 divergences (draw_sort_depth 1.58 M calls);
+  `src/d3dbuf.c` (dynamic VB/IB wrappers) and the first `src/rstate.c` setters: replace-only
+  (they call D3D), gated by the new `rhost.py hybrid` (state + stream = pure).
+- Slow runs still drifted: the movies (`logo.avi`, `opening.avi`) ran on a reference clock and
+  dropped late frames (quirk #11). `rh_movie.c` opens them with `AMMSF_NOCLOCK`: a 24 fps replay
+  now ends exactly like a 1,300 fps one, D3D stream included.
+
 ## 2026-10-14 (evening) — first owner recording; record fixes
 - `record` showed no window (hidden launch → hidden first show) and the runner kept a Windows
   Terminal tab: visible runs launch Normal, rhost is a GUI exe that takes focus, the runner runs

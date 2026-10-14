@@ -28,6 +28,7 @@
 #include "crandom.h"
 #include "drawlist.h"
 #include "d3dbuf.h"
+#include "rstate.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -54,7 +55,9 @@ static hook_t H[];
 enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
        H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
        H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
-       H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE, H_N };
+       H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
+       H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE,
+       H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -212,6 +215,11 @@ static void bind_port(void)
     g_crandom = (crandom *)(uintptr_t)0x5e6520u;
     g_drawlayers = (drawlayer *)(uintptr_t)0x5e27b8u;
     g_d3d_swvp = (uint8_t *)(uintptr_t)0x5da318u;
+    g_rs = (rstate *)(uintptr_t)0x5d9568u;
+    g_rs_ps = (uint32_t *)(uintptr_t)0x5da518u;
+    g_rdev = (IDirect3DDevice9 **)(uintptr_t)0x5da320u;
+    g_vbufs = (d3dvbuf *)(uintptr_t)0x569e98u;
+    g_ibufs = (d3dibuf *)(uintptr_t)0x5e289cu;
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -398,6 +406,26 @@ static void rep_ib_lock_ring(hframe *f) { f->r_eax = A(d3dibuf_lock_ring(IB(f), 
 static void rep_ib_unlock(hframe *f) { d3dibuf_unlock(IB(f)); }
 static void rep_ib_release(hframe *f) { d3dibuf_release(IB(f)); }
 
+/* ---- the D3D state shadow (src/rstate.c on retail's globals; cdecl; replace only) ---- */
+static void rep_rs_tex(hframe *f) { f->r_eax = rs_set_texture(f->a[0], (IDirect3DBaseTexture9 *)(uintptr_t)f->a[1]); }
+static void rep_rs_tss(hframe *f) { f->r_eax = rs_set_tss(f->a[0], f->a[1], f->a[2]); }
+static void rep_rs_shader(hframe *f)
+{
+    int bound = g_rs->vs == (uint32_t)(uintptr_t)g_rs->shader[f->a[0]].vs;   /* retail then leaves EAX untouched */
+    HRESULT hr = rs_bind_shader(f->a[0]);
+    f->r_eax = bound ? f->eax : (uint32_t)hr;
+}
+static void rep_rs_invalidate(hframe *f) { f->r_eax = (uint32_t)rs_invalidate(); }
+static void rep_rs_vb_tl_ds(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds()); }
+static void rep_rs_vb_tl_d_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_d_t1()); }
+static void rep_rs_vb_tl_ds_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds_t1()); }
+static void rep_rs_vb_tl_ds_t2(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds_t2()); }
+static void rep_rs_vb_quads(hframe *f) { f->r_eax = A(rs_bind_vb_quads()); }
+static void rep_rs_ib0(hframe *f) { f->r_eax = A(rs_set_indices_0()); }
+static void rep_rs_ib1(hframe *f) { f->r_eax = A(rs_set_indices_1()); }
+static void rep_rs_ib2(hframe *f) { f->r_eax = A(rs_set_indices_2()); }
+static void rep_rs_ib3(hframe *f) { f->r_eax = A(rs_set_indices_3()); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -426,6 +454,19 @@ static hook_t H[H_N] = {
     [H_IB_LOCK_RING]    = { "d3dibuf_lock_ring", 0x4e1030u, 16, NULL, NULL, rep_ib_lock_ring },
     [H_IB_UNLOCK]       = { "d3dibuf_unlock",    0x4e0f50u, 0,  NULL, NULL, rep_ib_unlock },
     [H_IB_RELEASE]      = { "d3dibuf_release",   0x4e10e0u, 0,  NULL, NULL, rep_ib_release },
+    [H_RS_TEX]          = { "rs_set_texture",      0x424aa0u, 0, NULL, NULL, rep_rs_tex },
+    [H_RS_TSS]          = { "rs_set_tss",          0x442750u, 0, NULL, NULL, rep_rs_tss },
+    [H_RS_SHADER]       = { "rs_bind_shader",      0x4d9e10u, 0, NULL, NULL, rep_rs_shader },
+    [H_RS_INVALIDATE]   = { "rs_invalidate",       0x4e2cd0u, 0, NULL, NULL, rep_rs_invalidate },
+    [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
+    [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
+    [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
+    [H_RS_VB_TL_DS_T2]  = { "rs_bind_vb_tl_ds_t2", 0x4d9780u, 0, NULL, NULL, rep_rs_vb_tl_ds_t2 },
+    [H_RS_VB_QUADS]     = { "rs_bind_vb_quads",    0x4d9860u, 0, NULL, NULL, rep_rs_vb_quads },
+    [H_RS_IB0]          = { "rs_set_indices_0",    0x4d9980u, 0, NULL, NULL, rep_rs_ib0 },
+    [H_RS_IB1]          = { "rs_set_indices_1",    0x4d99a0u, 0, NULL, NULL, rep_rs_ib1 },
+    [H_RS_IB2]          = { "rs_set_indices_2",    0x4d99c0u, 0, NULL, NULL, rep_rs_ib2 },
+    [H_RS_IB3]          = { "rs_set_indices_3",    0x4d99e0u, 0, NULL, NULL, rep_rs_ib3 },
 };
 
 void rh_hooks_install(void)
@@ -435,7 +476,7 @@ void rh_hooks_install(void)
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
     bind_port();
     build_common();
-    char b[512]; snprintf(b, sizeof b, "%s", O.hooks);
+    char *b = strdup(O.hooks);   /* a full hybrid spec runs past 1 KB */
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
         char *c = strchr(t, ':'); if (!c) rh_fatal("bad hook spec %s", t);
         *c = 0; const char *mode = t; char *name = c + 1;
@@ -453,6 +494,7 @@ void rh_hooks_install(void)
         rh_log("hook %s:%s @%08x every=%u: %d call sites\n", mode, name, h->va, every, n);
         if (!n) rh_fatal("hook %s: no direct call sites", name);
     }
+    free(b);
 }
 
 void rh_hooks_report(void)
