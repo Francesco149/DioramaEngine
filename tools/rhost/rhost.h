@@ -107,6 +107,10 @@ uint32_t rh_d3dpx_retail_esp(void);
 void rh_d3dpx_report(void);
 uint64_t rh_d3dpx_stream_hash(void);
 
+/* rh_movie.c — retail's movies without a clock */
+void rh_movie_install(void);
+void rh_movie_report(void);
+
 /* rh_gdi.c — fake GDI handle numbering */
 void rh_gdi_install(void);
 void *rh_gdi_real(void *h);

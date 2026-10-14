@@ -49,6 +49,7 @@ count — the siblings' schema. `rhost.py record` writes the same format.
 | heap placement | VC9 CRT heap (`HeapCreate`/`HeapAlloc`), the 10 MB unpack block (`VirtualAlloc`) | fixed-address arena 0x20000000.. (`rh_heap.c`) |
 | kernel / GDI handle numbers | archive file + mapping handles, the thread handle, glyph-rasterizer font/DC | sequence-numbered fakes (`rh_handles.c`, `rh_gdi.c`) |
 | stack garbage from system DLLs | retail reads uninitialized stack: `FUN_00437d30` uploads 4 vertices from a 3-vertex local (the 4th = whatever lies below) | every IAT call runs on a separate system stack (`rh_scrub.c`); every proxied D3D9 call too (`rh_d3dpx.c` thunks); the movie class's entry points (`Object_425A10`, DirectShow/DirectDraw through raw vtables) zero retail's dead stack on return (scrub-after); the dead stack below the Present call is zeroed every frame |
+| movies | `logo.avi` / `opening.avi` play on the stream's reference clock: a loop slower than the movie drops frames, so a movie's length in game frames followed wall-clock speed (engine quirk #11) | `rh_movie.c`: `IAMMultiMediaStream::OpenFile` always gets `AMMSF_NOCLOCK` — every frame shown, one per game frame (and the loop is no longer paced by the movie: ~1,300 fps) |
 | window messages | WM_ACTIVATEAPP drives the pump's active flag; Alt+Enter / SC_MAXIMIZE toggle fullscreen | WndProc filter drops OS activation/focus/input/timer/paint; one synthetic WM_ACTIVATEAPP(1) at first show |
 | single instance | `FindWindowA("Falcom")`, mutex `MutexYs6Game` | FindWindowA finds nothing; unnamed mutex |
 | files | archives read-only; config + saves under `%APPDATA%\FALCOM\ys6_win\` | overlay: game dir read-only, writes copy-on-write into the run dir; `SHGetKnownFolderPath` (fetched by `GetProcAddress`) → `<game>\appdata` (whited-out unless the run dir has it); `steam_api.dll` / `Galaxy.dll` whited out ⇒ retail runs without Steam/GOG |
@@ -77,13 +78,16 @@ EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer di
 hash (`c7fd890b69980627`) and the whole D3D9 call stream identical frame by frame
 (`d3d=b59a23a9872a0316`).
 
-**Observer effects (measured 2026-10-14):** anything that runs host code on retail's stack can
-change what retail later reads below its ESP (see "stack garbage" above). `--watch-write` /
-`--trap` raise exceptions inside retail code — dispatch and handler run on retail's stack — and
-drift the replay (`mt=91` instead of `mt=330` at f26754 with four hot watchpoints): use them to find
-writers, never to compare state. Hooks used to drift too (18 shadows: `mt=143`); they now run on
-the stack-neutral trampoline (below) and a 15-shadow replay ends with the pure run's state hash
-and D3D stream.
+**Observer effects (measured 2026-10-14):** two channels let an observer change the replay.
+(1) Host code on retail's stack changes what retail later reads below its ESP (see "stack
+garbage"): the old shadow wrappers drifted a full-speed replay; hooks now run on the stack-neutral
+trampoline (below) and a 15-shadow replay ends with the pure run's state hash and D3D stream.
+(2) Wall-clock speed reached retail through the clocked movies (quirk #11): every slow run drifted
+— 18 shadows at 24 fps (`mt=143`/`289`), four hot watchpoints (`mt=91`), `--slow-ms 40` (`mt=347`),
+even periodic `--hash-every` stalls, sometimes — until `rh_movie.c` removed the movie clock; a
+24 fps replay now ends exactly like a 1,300 fps one, stream included. `--watch-write` / `--trap`
+still dispatch exceptions on retail's stack (channel 1): use them to find writers, never to
+compare state.
 
 ## D3D9 call stream (`--d3d`; `--extra "--d3d-log A-B"`)
 
@@ -158,8 +162,9 @@ virtual clock.
 
 ## Not yet
 
-- DirectShow movies run on the real graph (the logo movie is deterministic in measurements so far
-  — the player pulls frames — but boot runs at ~40 fps while it plays); virtualize its clock.
+- The movie graph itself still runs (real decode threads; an audio stream, when retail adds one
+  — flag `0x5676aa` — goes to DirectShow's own audio renderer, not rhost's fake DirectSound); only
+  its clock is gone.
 - `--audible` (real DirectSound output) for human recording sessions.
 - DirectShow/DirectDraw COM calls still run on retail's stack (only scrubbed after the movie
   class's entry points): wrap their vtables if another uninitialized read ever shows up.

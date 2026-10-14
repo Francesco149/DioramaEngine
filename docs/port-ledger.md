@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**78 functions / 21,819 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.32% of bytes); 27 with an rhost hook.
+**94 functions / 22,983 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (2.45% of bytes); 42 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -23,7 +23,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40cf50` | `CRandom__Next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
+| `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
@@ -63,6 +65,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
 | `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
+| `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |
+| `0x4d9680` | `sub_4D9680` | 119 | `rs_bind_vb_tl_d_t1` | src/rstate.c, src/rstate.h |
+| `0x4d9700` | `sub_4D9700` | 119 | `rs_bind_vb_tl_ds_t1` | src/rstate.c, src/rstate.h |
+| `0x4d9780` | `sub_4D9780` | 119 | `rs_bind_vb_tl_ds_t2` | src/rstate.c, src/rstate.h |
+| `0x4d9860` | `sub_4D9860` | 48 | `rs_bind_vb_quads` | src/rstate.c, src/rstate.h |
+| `0x4d9980` | `D3D_SetIndices_5E289C_4D9980` | 29 | `rs_set_indices_0` | src/rstate.c, src/rstate.h |
+| `0x4d99a0` | `D3D_SetIndices_5E28C0_4D99A0` | 29 | `rs_set_indices_1` | src/rstate.c, src/rstate.h |
+| `0x4d99c0` | `D3D_SetIndices_5E28E4_4D99C0` | 29 | `rs_set_indices_2` | src/rstate.c, src/rstate.h |
+| `0x4d99e0` | `D3D_SetIndices_5E2908_4D99E0` | 29 | `rs_set_indices_3` | src/rstate.c, src/rstate.h |
+| `0x4d9e10` | `BindShader_4D9E10` | 79 | `rs_bind_shader` | src/rstate.c, src/rstate.h |
 | `0x4dcf10` | `sub_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
 | `0x4dcf70` | `RecordTimeStamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |
 | `0x4dcfc0` | `sub_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
@@ -85,6 +97,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1030` | `D3DResource4E0__Lock20b_4E1030` | 106 | `d3dibuf_lock_ring` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e10a0` | `D3DResource4E0__Release24_4E10A0` | 49 | `d3dvbuf_release` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e10e0` | `D3DResource4E0__Release20_4E10E0` | 49 | `d3dibuf_release` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x4e11f0` | `sub_4E11F0` | 38 | `rs_forget_shaders` | src/rstate.c, src/rstate.h |
+| `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
+| `0x4e2ef0` | `D3D_NotifyCache_4E2EF0` | 36 |  | src/rstate.c, src/rstate.h |
+| `0x4e3220` | `D3D_NotifyCacheIndexed_4E3220` | 43 | `rs_set_ps_index` | src/rstate.c, src/rstate.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

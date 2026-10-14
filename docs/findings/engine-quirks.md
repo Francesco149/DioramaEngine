@@ -100,3 +100,29 @@ order. Measured: the `newgame-intro` replay ended with the same records in a dif
 `0x569f08` = 0x68 vs 0x70 (2026-10-14). Consequence for the port: within a distance bucket retail
 draw order is implementation-defined; parity of the D3D call stream needs the same pointer
 order, so rhost hands retail fixed-address COM proxies (`tools/rhost/rh_d3dpx.c`, creation order).
+
+## 10. A vertex upload reads uninitialized stack
+
+`FUN_00437d30` (a per-frame overlay pass) zeroes an 84-byte local — three 28-byte vertices — and
+then hands `Obj428720__CopyData_428720` a count of **4**: 112 bytes go into the dynamic vertex
+buffer, the last 28 from whatever the stack holds beyond the local (the start of the adjacent
+5,600-byte buffer, not yet written). The following `DrawPrimitive(TRIANGLESTRIP, …, 1)` uses three
+vertices, so the picture never shows it; but the uploaded bytes are stack garbage. On a real
+machine that garbage comes from system DLLs (d3d9.dll, DirectShow) and differs per run; in rhost
+it is retail's own, deterministic (`tools/rhost/README.md`, stack garbage). A port that zeroes or
+omits the 4th vertex renders identically; its D3D stream differs from retail's only in those
+28 bytes. Found by the D3D call-stream capture (`newgame-intro` frame 1, `vb.Unlock` called from
+`0x4e0e07`, draw at `0x437dba`; 2026-10-14).
+
+## 11. A movie lasts as many game frames as the machine can show
+
+The movie class (`Object_425A10`: `release\logo.avi` at boot, `release\opening.avi`) opens an
+`AMMultiMediaStream` with `OpenFile(path, 0)` — on the stream's reference clock — and pulls one
+frame per game frame with a synchronous `IStreamSample::Update` (`0x425ab0`), stopping on
+`MS_S_ENDOFSTREAM`. When the main loop runs faster than the movie, `Update` blocks until the next
+frame is due (one movie frame per game frame); when it runs slower or stalls, late frames are
+dropped and the movie ends after fewer game frames. Everything after a movie therefore starts on
+a game frame that depends on the machine's speed (measured under rhost, `newgame-intro` at 24 fps
+instead of ~220: frames 14–104 show other logo frames, and the run ends on another state). rhost
+removes the clock (`AMMSF_NOCLOCK`, `tools/rhost/rh_movie.c`): every frame is shown, as on a fast
+machine. The port's movie player should do the same.

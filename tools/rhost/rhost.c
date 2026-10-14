@@ -607,6 +607,7 @@ static void finish(const char *why)
     rh_sound_report();
     rh_thread_report();
     rh_d3dpx_report();
+    rh_movie_report();
     rh_log("scrub: %ld thunks, %llu dirty pages zeroed, %ld scrub-after returns; d3d create flags %08x\n", rh_scrub_thunks(),
            (unsigned long long)rh_scrub_pages(), rh_scrub_after_calls(), rh_d3d_create_flags());
     if (is_dump_frame(0xffffffffu)) dump_now("end");
@@ -861,6 +862,7 @@ int main(int argc, char **argv)
     rh_sound_install();
     rh_d3d_install(on_present);
     rh_d3dpx_install();
+    rh_movie_install();
     int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
     rh_log("hooks: security cookie init %d site(s)\n", nc);
     load_volatile();
