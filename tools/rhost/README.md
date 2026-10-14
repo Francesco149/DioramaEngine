@@ -81,8 +81,9 @@ hash (`c7fd890b69980627`) and the whole D3D9 call stream identical frame by fram
 change what retail later reads below its ESP (see "stack garbage" above). `--watch-write` /
 `--trap` raise exceptions inside retail code — dispatch and handler run on retail's stack — and
 drift the replay (`mt=91` instead of `mt=330` at f26754 with four hot watchpoints): use them to find
-writers, never to compare state. Hooks drift too (18 shadows: `mt=143`): their C frames sit
-between the caller and retail.
+writers, never to compare state. Hooks used to drift too (18 shadows: `mt=143`); they now run on
+the stack-neutral trampoline (below) and a 15-shadow replay ends with the pure run's state hash
+and D3D stream.
 
 ## D3D9 call stream (`--d3d`; `--extra "--d3d-log A-B"`)
 
@@ -100,7 +101,16 @@ toolchain's `d3d9.h` (`gen_d3dtab.py` → `rh_d3dtab.h`).
 ## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
 
 `rh_hooks.c` registry; port code is linked in with the port's own flags. A port function never
-calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `rhost.py`.
+calls its own retail VA. Add one = `pre`/`post`/`rep` functions + a table row (with the bytes the
+retail function pops) + `VERIFY_HOOKS` in `rhost.py`.
+
+**Stack-neutral trampoline:** a hooked call site jumps to a stub that writes nothing below ESP,
+switches to the hook stack (0x587f0000 down, inside the main stack reservation) for `pre`
+(snapshots), then enters retail at the caller's exact ESP with only the return slot swapped for
+the post stub; post puts the caller's return address back into the dead slot and runs `post` (the
+port on the restored pre-state, compare, retail's outcome restored) on the hook stack. In
+replace mode `rep` runs on the hook stack and the stub returns with the callee's pop count. So
+shadows leave retail's stack byte-identical to a direct call.
 
 | hook | retail | port | evidence (boot, 600 frames; `newgame-intro` = 26,754 frames, 2026-10-14) |
 |---|---|---|---|

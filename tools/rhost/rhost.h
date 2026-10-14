@@ -120,7 +120,8 @@ void rh_state_hash(rh_hash_t *h);
 int  rh_state_dump(const char *path);
 void rh_state_volatile_add(uint32_t va);
 void rh_state_ext_report(void);
-int  rh_shadow_ex(const char *name, void (*retail)(void *), void (*port)(void *), void *ctx, char *why, size_t whyn);
+int  rh_shadow_begin(void);
+int  rh_shadow_end(const char *name, void (*port)(void *), void *ctx, char *why, size_t whyn);
 
 /* rh_trace.c — input script / recorder (DIK scancode levels per frame) */
 void rh_trace_init(void);

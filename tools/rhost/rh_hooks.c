@@ -4,10 +4,21 @@
  *                            and every Nth call (default 1) is compared; divergences logged
  *   --hook replace:NAME      the port runs INSTEAD of retail (hybrid mode)
  * Hooks are call-site rewrites (all direct E8 calls to the VA). A port function never calls its
- * own retail VA. Add a function = one wrapper + one table row (+ rhost.py VERIFY_HOOKS).
+ * own retail VA. Add a function = one pre/post/rep set + one table row (+ rhost.py VERIFY_HOOKS).
  * Report lines (parsed by rhost.py verify):
  *   hook-result shadow NAME calls=C diverge=D skipped=S compared=K [first: ...]
- * (OpenSummoners / openrecet origin.) */
+ *
+ * STACK-NEUTRAL TRAMPOLINE. Retail reads uninitialized stack (FUN_00437d30 uploads a vertex
+ * from a stale local), so a hook must leave retail's stack exactly as a direct call would. The
+ * call site jumps to a per-hook entry stub that touches nothing below ESP: it saves the
+ * registers, switches to the hook stack [HOOK_LO, HOOK_TOP) (inside the main stack reservation,
+ * between rh_scrub.c's system stack and retail's), runs hook_enter (pre-snapshots, or the port
+ * itself in replace mode), comes back and enters retail AT THE CALLER'S ESP with only the
+ * return-address slot swapped for the post stub. Post: switch to the hook stack, put the
+ * caller's return address back into the (now dead) slot, run hook_leave (the port on the
+ * pre-state + compare, retail's outcome restored), return with retail's eax/edx. Host frames,
+ * snapshots and the port never touch retail's stack. (Callee-cleaned bytes per hook: `pops`;
+ * no hooked function returns in st0.) */
 #include "rhost.h"
 #include "nnk.h"
 #include "mbcs.h"
@@ -17,12 +28,26 @@
 #include "crandom.h"
 #include "drawlist.h"
 
+typedef struct hframe hframe;
 typedef struct {
-    const char *name; uint32_t va; void *wrapper;
-    int mode;              /* 0 off, 1 shadow, 2 replace */
+    const char *name; uint32_t va;
+    uint8_t pops;                        /* bytes the retail function pops on return (thiscall/stdcall args) */
+    void (*pre)(hframe *);               /* shadow: before retail runs (snapshots) */
+    void (*post)(hframe *);              /* shadow: after — the port on the pre-state, compare */
+    void (*rep)(hframe *);               /* replace: the port instead of retail (NULL: shadow only) */
+    int mode;                            /* 0 off, 1 shadow, 2 replace */
     uint32_t every;
     long calls, compared, diverge, skipped; char first[256];
 } hook_t;
+struct hframe {
+    hook_t *h;
+    uint32_t esp, ret;                   /* ESP at entry (→ the return address), the return address */
+    uint32_t eax, ecx, edx;              /* registers at entry (thiscall: ecx = this) */
+    uint32_t a[8];                       /* stack arguments at entry (callees may overwrite their own) */
+    uint32_t r_eax, r_edx;               /* the results */
+    int cmp;                             /* this call is compared */
+    void *buf; size_t n; uint32_t aux[8];   /* per-hook scratch (pre → post) */
+};
 
 static hook_t H[];
 enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
@@ -37,64 +62,138 @@ static void diverged(hook_t *h, const char *fmt, ...)
         rh_log("DIVERGE %s frame %u: %s\n", h->name, g_frame, h->first);
     }
 }
-static int sample(hook_t *h) { h->calls++; return h->every <= 1 || h->calls % h->every == 0; }
+
+/* ---- the trampoline ---- */
+#define HOOK_TOP 0x587f0000u             /* the hook stack grows down from here (>= 0x58710000 is free) */
+static hframe g_hf[64]; static int g_hd;
+static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp;
+static uint8_t *g_tcode, *g_common, *g_post;
+
+static uint32_t __cdecl __attribute__((used)) hook_enter(void)
+{
+    hook_t *h = &H[g_e_idx];
+    if (g_hd >= 64) rh_fatal("hooks: nesting deeper than 64");
+    hframe *f = &g_hf[g_hd++];
+    memset(f, 0, sizeof *f);
+    f->h = h; f->esp = g_e_esp; f->ret = G32(g_e_esp);
+    f->eax = g_e_eax; f->ecx = g_e_ecx; f->edx = g_e_edx;
+    memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
+    h->calls++;
+    if (h->mode == 2) {
+        h->rep(f);
+        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops;
+        g_hd--;
+        return 1;
+    }
+    f->cmp = h->every <= 1 || h->calls % h->every == 0;
+    if (f->cmp && h->pre) h->pre(f);
+    g_jmp = h->va;
+    return 0;
+}
+static uint32_t __cdecl __attribute__((used)) hook_leave(void)
+{
+    hframe *f = &g_hf[--g_hd];
+    f->r_eax = g_p_eax; f->r_edx = g_p_edx;
+    G32(f->esp) = f->ret;                /* the dead slot holds what a direct call leaves there */
+    if (f->cmp) f->h->post(f);
+    free(f->buf); f->buf = NULL;
+    return f->ret;
+}
+static uint8_t *e8(uint8_t *p, uint8_t b) { *p = b; return p + 1; }
+static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
+#define A(x) ((uint32_t)(uintptr_t)(x))
+#define REL(p, t) e32(p, A(t) - (A(p) + 4))
+static void build_common(void)
+{
+    uint8_t *p = g_tcode = VirtualAlloc(NULL, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    if (!p) rh_fatal("hooks: no code page");
+    g_common = p;                                                           /* entry: eax, idx saved by the stub */
+    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov [e_ecx],ecx */
+    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_e_edx));                     /* mov [e_edx],edx */
+    p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_e_esp));                     /* mov [e_esp],esp */
+    p = e8(p, 0xBC); p = e32(p, HOOK_TOP);                                  /* mov esp,HOOK_TOP */
+    p = e8(p, 0xE8); p = REL(p, hook_enter);                                /* call hook_enter */
+    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_e_esp));                     /* mov esp,[e_esp] */
+    p = e8(e8(p, 0x85), 0xC0);                                              /* test eax,eax */
+    p = e8(p, 0x75); uint8_t *jrep = p++;                                   /* jnz replaced */
+    p = e8(e8(e8(p, 0xC7), 0x04), 0x24); uint8_t *postimm = p; p = e32(p, 0);   /* mov dword [esp],post */
+    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov ecx,[e_ecx] */
+    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_e_edx));                     /* mov edx,[e_edx] */
+    p = e8(p, 0xA1); p = e32(p, A(&g_e_eax));                               /* mov eax,[e_eax] */
+    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
+    *jrep = (uint8_t)(p - (jrep + 1));                                      /* replaced: */
+    p = e8(e8(e8(p, 0x8B), 0x0C), 0x24);                                    /* mov ecx,[esp] (the caller's ret) */
+    p = e8(e8(p, 0x03), 0x25); p = e32(p, A(&g_e_pops));                    /* add esp,[e_pops] */
+    p = e8(e8(e8(p, 0x83), 0xC4), 0x04);                                    /* add esp,4 */
+    p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
+    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
+    p = e8(e8(p, 0xFF), 0xE1);                                              /* jmp ecx */
+    p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+    g_post = p;                                                             /* post: retail returned */
+    p = e8(p, 0xA3); p = e32(p, A(&g_p_eax));                               /* mov [p_eax],eax */
+    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_p_edx));                     /* mov [p_edx],edx */
+    p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_p_esp));                     /* mov [p_esp],esp */
+    p = e8(p, 0xBC); p = e32(p, HOOK_TOP);                                  /* mov esp,HOOK_TOP */
+    p = e8(p, 0xE8); p = REL(p, hook_leave);                                /* call hook_leave → eax = ret */
+    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_p_esp));                     /* mov esp,[p_esp] */
+    p = e8(p, 0xA3); p = e32(p, A(&g_jmp));                                 /* mov [g_jmp],eax */
+    p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
+    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
+    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
+    e32(postimm, A(g_post));
+    g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+}
+static void *entry_stub(int idx)
+{
+    uint8_t *s = g_tcode, *p = s;
+    p = e8(p, 0xA3); p = e32(p, A(&g_e_eax));                               /* mov [e_eax],eax */
+    p = e8(e8(p, 0xC7), 0x05); p = e32(p, A(&g_e_idx)); p = e32(p, (uint32_t)idx);   /* mov dword [e_idx],idx */
+    p = e8(p, 0xE9); p = REL(p, g_common);                                  /* jmp common */
+    g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+    return s;
+}
 
 /* ---- FUN_004d2d30 name hash (cdecl, pure) vs src/nnk.c nnk_hash ---- */
-typedef uint32_t (__cdecl *hash_t)(const char *);
-static uint32_t __cdecl w_nnk_hash(const char *s)
+static void post_nnk_hash(hframe *f)
 {
-    hook_t *h = &H[H_NNK_HASH];
-    if (h->mode == 2) { h->calls++; return nnk_hash(s); }
-    uint32_t r = ((hash_t)(uintptr_t)h->va)(s);
-    if (sample(h)) {
-        uint32_t p = nnk_hash(s);
-        h->compared++;
-        if (p != r) diverged(h, "'%s' retail %x port %x", s, r, p);
-    }
-    return r;
+    uint32_t p = nnk_hash((const char *)(uintptr_t)f->a[0]);
+    f->h->compared++;
+    if (p != f->r_eax) diverged(f->h, "'%s' retail %x port %x", (const char *)(uintptr_t)f->a[0], f->r_eax, p);
 }
+static void rep_nnk_hash(hframe *f) { f->r_eax = nnk_hash((const char *)(uintptr_t)f->a[0]); }
 
-/* ---- FUN_004e5b00 index cipher (cdecl, in place) vs nnk_decrypt: the port decrypts a copy of
- * the same input; the bytes must match ---- */
-typedef void (__cdecl *dec_t)(uint32_t, uint8_t *, uint8_t *);
-static void __cdecl w_nnk_decrypt(uint32_t seed, uint8_t *b, uint8_t *e)
+/* ---- FUN_004e5b00 index cipher (cdecl, in place) vs nnk_decrypt: the port decrypts a copy of the
+ * input; the bytes must match retail's output ---- */
+static void pre_nnk_decrypt(hframe *f)
 {
-    hook_t *h = &H[H_NNK_DECRYPT];
-    if (h->mode == 2) { h->calls++; nnk_decrypt(seed, b, e); return; }
-    int cmp = sample(h) && e > b && e - b < (64 << 20);
-    uint8_t *copy = cmp ? malloc((size_t)(e - b)) : NULL;
-    if (copy) memcpy(copy, b, (size_t)(e - b));
-    ((dec_t)(uintptr_t)h->va)(seed, b, e);
-    if (copy) {
-        nnk_decrypt(seed, copy, copy + (e - b));
-        h->compared++;
-        if (memcmp(copy, b, (size_t)(e - b))) {
-            size_t i = 0; while (copy[i] == b[i]) i++;
-            diverged(h, "seed %x len %u: first byte %u retail %02x port %02x", seed, (unsigned)(e - b), (unsigned)i, b[i], copy[i]);
-        }
-        free(copy);
-    } else if (!cmp) h->skipped++;
+    uint8_t *b = (uint8_t *)(uintptr_t)f->a[1], *e = (uint8_t *)(uintptr_t)f->a[2];
+    if (e > b && e - b < (64 << 20) && (f->buf = malloc((size_t)(e - b)))) { memcpy(f->buf, b, (size_t)(e - b)); f->n = (size_t)(e - b); }
 }
-
-/* ---- FUN_004d36e0 lookup (thiscall on the VFS object 0x5dac28 — nnk_vfs is retail's layout)
- * vs nnk_find; pure (stack only) ---- */
-typedef nnk_rec *(__attribute__((thiscall)) *find_t)(void *, const char *);
-static nnk_rec *__attribute__((thiscall)) w_nnk_find(void *self, const char *name)
+static void post_nnk_decrypt(hframe *f)
 {
-    hook_t *h = &H[H_NNK_FIND];
-    if (h->mode == 2) { h->calls++; return nnk_find((nnk_vfs *)self, name); }
-    nnk_rec *r = ((find_t)(uintptr_t)h->va)(self, name);
-    if (sample(h)) {
-        nnk_rec *p = nnk_find((nnk_vfs *)self, name);
-        h->compared++;
-        if (p != r) diverged(h, "'%s' retail %p port %p", name, (void *)r, (void *)p);
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *b = (uint8_t *)(uintptr_t)f->a[1], *c = f->buf;
+    nnk_decrypt(f->a[0], c, c + f->n);
+    f->h->compared++;
+    if (memcmp(c, b, f->n)) {
+        size_t i = 0; while (c[i] == b[i]) i++;
+        diverged(f->h, "seed %x len %u: first byte %u retail %02x port %02x", f->a[0], (unsigned)f->n, (unsigned)i, b[i], c[i]);
     }
-    return r;
 }
+static void rep_nnk_decrypt(hframe *f) { nnk_decrypt(f->a[0], (uint8_t *)(uintptr_t)f->a[1], (uint8_t *)(uintptr_t)f->a[2]); }
+
+/* ---- FUN_004d36e0 lookup (thiscall on the VFS object 0x5dac28 — nnk_vfs is retail's layout) vs
+ * nnk_find; pure (stack only) ---- */
+static void post_nnk_find(hframe *f)
+{
+    nnk_rec *p = nnk_find((nnk_vfs *)(uintptr_t)f->ecx, (const char *)(uintptr_t)f->a[0]);
+    f->h->compared++;
+    if (A(p) != f->r_eax) diverged(f->h, "'%s' retail %08x port %p", (const char *)(uintptr_t)f->a[0], f->r_eax, (void *)p);
+}
+static void rep_nnk_find(hframe *f) { f->r_eax = A(nnk_find((nnk_vfs *)(uintptr_t)f->ecx, (const char *)(uintptr_t)f->a[0])); }
 
 /* ---- the frame pacer (src/pacer.c bound to retail's globals 0x56a030 / 0x5e64d0 and to rhost's
- * virtual clock): closure shadows — retail, then the port on the identical pre-state, every state
- * dword compared (rh_shadow_ex) ---- */
+ * virtual clock): full-state shadows — every state dword + the clock + the return byte ---- */
 static DWORD (WINAPI *r_tgt)(void);
 static BOOL (WINAPI *r_qpc)(LARGE_INTEGER *);
 static BOOL (WINAPI *r_qpf)(LARGE_INTEGER *);
@@ -111,29 +210,26 @@ static void bind_port(void)
     g_crandom = (crandom *)(uintptr_t)0x5e6520u;
     g_drawlayers = (drawlayer *)(uintptr_t)0x5e27b8u;
 }
-typedef struct { uint32_t a, b; uint8_t ret; } pctx_t;
-static void r_measure(void *c) { ((pctx_t *)c)->ret = ((uint8_t (__cdecl *)(void))(uintptr_t)H[H_PACER_MEASURE].va)(); }
-static void p_measure(void *c) { ((pctx_t *)c)->ret = (uint8_t)pacer_measure(); }
-static void r_substep(void *c) { ((pctx_t *)c)->ret = ((uint8_t (__cdecl *)(void))(uintptr_t)H[H_PACER_SUBSTEP].va)(); }
-static void p_substep(void *c) { ((pctx_t *)c)->ret = (uint8_t)pacer_substep(); }
-static void r_init(void *c) { pctx_t *x = c; x->ret = ((uint8_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)H[H_PACER_INIT].va)(x->a, x->b); }
-static void p_init(void *c) { pctx_t *x = c; x->ret = (uint8_t)pacer_init(x->a, x->b); }
-static uint8_t shadow_closure(hook_t *h, void (*rf)(void *), void (*pf)(void *), pctx_t *c)
+static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
+static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
+static void port_substep(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_substep(); }
+static void port_init(void *c) { hframe *f = c; f->aux[0] = (uint8_t)pacer_init(f->a[0], f->a[1]); }
+static void post_full(hframe *f, void (*port)(void *))
 {
-    if (h->mode == 2) { h->calls++; pf(c); return c->ret; }
-    if (!sample(h)) { rf(c); return c->ret; }
     char why[256];
-    pctx_t pc = *c;
-    int r = rh_shadow_ex(h->name, rf, pf, c, why, sizeof why);
-    if (r < 0) { h->skipped++; return c->ret; }
-    h->compared++;
-    (void)pc;
-    if (r) diverged(h, "%s", why);
-    return c->ret;
+    if (f->aux[7]) { f->h->skipped++; return; }
+    int r = rh_shadow_end(f->h->name, port, f, why, sizeof why);
+    if (r < 0) { f->h->skipped++; return; }
+    f->h->compared++;
+    if (r) diverged(f->h, "%s", why);
+    else if ((uint8_t)f->r_eax != (uint8_t)f->aux[0]) diverged(f->h, "returned retail %u port %u", (uint8_t)f->r_eax, (uint8_t)f->aux[0]);
 }
-static uint8_t __cdecl w_pacer_measure(void) { pctx_t c = { 0, 0, 0 }; return shadow_closure(&H[H_PACER_MEASURE], r_measure, p_measure, &c); }
-static uint8_t __cdecl w_pacer_substep(void) { pctx_t c = { 0, 0, 0 }; return shadow_closure(&H[H_PACER_SUBSTEP], r_substep, p_substep, &c); }
-static uint8_t __cdecl w_pacer_init(uint32_t a, uint32_t b) { pctx_t c = { a, b, 0 }; return shadow_closure(&H[H_PACER_INIT], r_init, p_init, &c); }
+static void post_measure(hframe *f) { post_full(f, port_measure); }
+static void post_substep(hframe *f) { post_full(f, port_substep); }
+static void post_init(hframe *f) { post_full(f, port_init); }
+static void rep_measure(hframe *f) { f->r_eax = (uint8_t)pacer_measure(); }
+static void rep_substep(hframe *f) { f->r_eax = (uint8_t)pacer_substep(); }
+static void rep_init(hframe *f) { f->r_eax = (uint8_t)pacer_init(f->a[0], f->a[1]); }
 
 /* ---- the ini getters (FUN_004c8f10 int, FUN_004c8f80 float, FUN_004c8ca0 string; thiscall on an
  * STL-based object): differential — the port parses the same file (path = the object's std::string
@@ -141,9 +237,9 @@ static uint8_t __cdecl w_pacer_init(uint32_t a, uint32_t b) { pctx_t c = { a, b,
  * +40, each starting with its name std::string) and must return the same status and value ---- */
 static const char *stdstr(uint32_t s) { return G32(s + 24) >= 16 ? (const char *)(uintptr_t)G32(s + 4) : (const char *)(uintptr_t)(s + 4); }
 static ini g_pini; static char g_pini_path[MAX_PATH]; static FILETIME g_pini_t;
-static ini *port_ini_for(void *self)
+static ini *port_ini_for(uint32_t self)
 {
-    const char *path = stdstr((uint32_t)(uintptr_t)self);
+    const char *path = stdstr(self);
     char rp[MAX_PATH];
     const char *q = rh_files_resolve(path, 0, rp, sizeof rp);
     WIN32_FILE_ATTRIBUTE_DATA fa; memset(&fa, 0, sizeof fa);
@@ -155,175 +251,153 @@ static ini *port_ini_for(void *self)
         snprintf(g_pini_path, sizeof g_pini_path, "%s", q);
         g_pini_t = fa.ftLastWriteTime;
     }
-    uint32_t idx = G32((uint32_t)(uintptr_t)self + 52), sec = G32((uint32_t)(uintptr_t)self + 40) + 52 * idx;
+    uint32_t idx = G32(self + 52), sec = G32(self + 40) + 52 * idx;
     ini_select(&g_pini, stdstr(sec));
     return &g_pini;
 }
-typedef int32_t (__attribute__((thiscall)) *gint_t)(void *, const char *, int32_t *);
-typedef int32_t (__attribute__((thiscall)) *gflt_t)(void *, const char *, float *);
-typedef int32_t (__attribute__((thiscall)) *gstr_t)(void *, const char *, char *, int, int);
-static int32_t __attribute__((thiscall)) w_ini_int(void *self, const char *key, int32_t *out)
+static void post_ini_int(hframe *f)
 {
-    hook_t *h = &H[H_INI_INT];
-    int32_t r = ((gint_t)(uintptr_t)h->va)(self, key, out);
-    if (sample(h)) {
-        int32_t pv = 0, pr = ini_get_int(port_ini_for(self), key, &pv);
-        h->compared++;
-        if (pr != r || (r >= 0 && pv != *out)) diverged(h, "[%s] %s: retail %08x/%d port %08x/%d", g_pini.secs[g_pini.cur].name, key, r, r >= 0 ? *out : 0, pr, pv);
-    }
-    return r;
+    const char *key = (const char *)(uintptr_t)f->a[0]; int32_t r = (int32_t)f->r_eax, *out = (int32_t *)(uintptr_t)f->a[1];
+    int32_t pv = 0, pr = ini_get_int(port_ini_for(f->ecx), key, &pv);
+    f->h->compared++;
+    if (pr != r || (r >= 0 && pv != *out)) diverged(f->h, "[%s] %s: retail %08x/%d port %08x/%d", g_pini.secs[g_pini.cur].name, key, r, r >= 0 ? *out : 0, pr, pv);
 }
-static int32_t __attribute__((thiscall)) w_ini_float(void *self, const char *key, float *out)
+static void post_ini_float(hframe *f)
 {
-    hook_t *h = &H[H_INI_FLOAT];
-    int32_t r = ((gflt_t)(uintptr_t)h->va)(self, key, out);
-    if (sample(h)) {
-        float pv = 0; int32_t pr = ini_get_float(port_ini_for(self), key, &pv);
-        h->compared++;
-        if (pr != r || (r >= 0 && memcmp(&pv, out, 4))) diverged(h, "%s: retail %08x port %08x", key, r, pr);
-    }
-    return r;
+    const char *key = (const char *)(uintptr_t)f->a[0]; int32_t r = (int32_t)f->r_eax; float *out = (float *)(uintptr_t)f->a[1];
+    float pv = 0; int32_t pr = ini_get_float(port_ini_for(f->ecx), key, &pv);
+    f->h->compared++;
+    if (pr != r || (r >= 0 && memcmp(&pv, out, 4))) diverged(f->h, "%s: retail %08x port %08x", key, r, pr);
 }
-static int32_t __attribute__((thiscall)) w_ini_str(void *self, const char *key, char *out, int n, int esc)
+static void post_ini_str(hframe *f)
 {
-    hook_t *h = &H[H_INI_STR];
-    int32_t r = ((gstr_t)(uintptr_t)h->va)(self, key, out, n, esc);
-    if (sample(h)) {
-        char pv[1100] = { 0 }; int32_t pr = ini_get_str(port_ini_for(self), key, pv, n < (int)sizeof pv ? n : (int)sizeof pv, esc);
-        h->compared++;
-        if (pr != r || (r >= 0 && strcmp(pv, out))) diverged(h, "%s: retail %08x '%s' port %08x '%s'", key, r, r >= 0 ? out : "", pr, pv);
-    }
-    return r;
+    const char *key = (const char *)(uintptr_t)f->a[0]; int32_t r = (int32_t)f->r_eax; char *out = (char *)(uintptr_t)f->a[1];
+    int n = (int)f->a[2], esc = (int)f->a[3];
+    char pv[1100] = { 0 }; int32_t pr = ini_get_str(port_ini_for(f->ecx), key, pv, n < (int)sizeof pv ? n : (int)sizeof pv, esc);
+    f->h->compared++;
+    if (pr != r || (r >= 0 && strcmp(pv, out))) diverged(f->h, "%s: retail %08x '%s' port %08x '%s'", key, r, r >= 0 ? out : "", pr, pv);
 }
 
 /* ---- the random generator (src/crandom.c bound to retail's instance 0x5e6520): its whole state is
- * the 0x580-byte block — block shadow: snapshot, retail, restore, the port, compare block + result;
+ * the 0x580-byte block — block shadow: snapshot, (retail), restore, the port, compare block + result;
  * retail's outcome is what stays ---- */
 #define RND_SZ sizeof(crandom)
-typedef struct { crandom *r; const uint32_t *seed; uint32_t n, ret; } rctx_t;
-static void block_shadow(hook_t *h, void (*rf)(rctx_t *), void (*pf)(rctx_t *), rctx_t *c)
+static crandom *rnd_of(hframe *f) { return f->h == &H[H_RND_INIT] || f->h == &H[H_RND_RELOAD] ? (crandom *)(uintptr_t)f->ecx : g_crandom; }
+static void pre_rnd(hframe *f) { if ((f->buf = malloc(2 * RND_SZ))) memcpy(f->buf, rnd_of(f), RND_SZ); }
+static void port_rnd(hframe *f)
 {
-    if (h->mode == 2) { h->calls++; pf(c); return; }
-    if (!sample(h)) { rf(c); return; }
-    crandom pre, ret;   /* locals: retail's draw nests a reload shadow */
-    memcpy(&pre, c->r, RND_SZ);
-    rf(c);
-    uint32_t rv = c->ret;
-    memcpy(&ret, c->r, RND_SZ);
-    memcpy(c->r, &pre, RND_SZ);
-    c->ret = 0;
-    pf(c);
-    h->compared++;
-    if (c->ret != rv) diverged(h, "result retail %08x port %08x (idx %u)", rv, c->ret, pre.idx);
-    else if (memcmp(&ret, c->r, RND_SZ)) {
-        int i = 0; while (((uint32_t *)&ret)[i] == ((uint32_t *)c->r)[i]) i++;
-        diverged(h, "state dword %d retail %08x port %08x (idx %u)", i, ((uint32_t *)&ret)[i], ((uint32_t *)c->r)[i], pre.idx);
+    crandom *r = rnd_of(f);
+    switch (f->h - H) {
+    case H_RND_INIT: crandom_init(r, (const uint32_t *)(uintptr_t)f->a[0]); break;
+    case H_RND_RELOAD: crandom_reload(r); break;
+    case H_RND_U32: f->r_eax = random_u32(); break;
+    case H_RND_U15: f->r_eax = random_u15(); break;
+    case H_RND_DISCARD: random_discard(f->a[0] & 0xFFFFu); break;   /* retail's parameter is a short */
     }
-    memcpy(c->r, &ret, RND_SZ);
-    c->ret = rv;
 }
-static void r_rinit(rctx_t *c) { ((void (__attribute__((thiscall)) *)(crandom *, const uint32_t *))(uintptr_t)H[H_RND_INIT].va)(c->r, c->seed); }
-static void p_rinit(rctx_t *c) { crandom_init(c->r, c->seed); }
-static void r_reload(rctx_t *c) { ((void (__attribute__((thiscall)) *)(crandom *))(uintptr_t)H[H_RND_RELOAD].va)(c->r); }
-static void p_reload(rctx_t *c) { crandom_reload(c->r); }
-static void r_u32(rctx_t *c) { c->ret = ((uint32_t (__cdecl *)(void))(uintptr_t)H[H_RND_U32].va)(); }
-static void p_u32(rctx_t *c) { c->ret = random_u32(); }
-static void r_u15(rctx_t *c) { c->ret = ((uint32_t (__cdecl *)(void))(uintptr_t)H[H_RND_U15].va)(); }
-static void p_u15(rctx_t *c) { c->ret = random_u15(); }
-static void r_discard(rctx_t *c) { ((void (__cdecl *)(uint32_t))(uintptr_t)H[H_RND_DISCARD].va)(c->n); }
-static void p_discard(rctx_t *c) { random_discard(c->n & 0xFFFFu); }   /* retail's parameter is a short */
-static void __attribute__((thiscall)) w_rnd_init(crandom *self, const uint32_t *seed)
-{ rctx_t c = { self, seed, 0, 0 }; block_shadow(&H[H_RND_INIT], r_rinit, p_rinit, &c); }
-static void __attribute__((thiscall)) w_rnd_reload(crandom *self)
-{ rctx_t c = { self, NULL, 0, 0 }; block_shadow(&H[H_RND_RELOAD], r_reload, p_reload, &c); }
-static uint32_t __cdecl w_rnd_u32(void)
-{ rctx_t c = { g_crandom, NULL, 0, 0 }; block_shadow(&H[H_RND_U32], r_u32, p_u32, &c); return c.ret; }
-static uint32_t __cdecl w_rnd_u15(void)
-{ rctx_t c = { g_crandom, NULL, 0, 0 }; block_shadow(&H[H_RND_U15], r_u15, p_u15, &c); return c.ret; }
-static void __cdecl w_rnd_discard(uint32_t n)
-{ rctx_t c = { g_crandom, NULL, n, 0 }; block_shadow(&H[H_RND_DISCARD], r_discard, p_discard, &c); }
+static void post_rnd(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    crandom *r = rnd_of(f), *pre = f->buf, *ret = pre + 1;
+    uint32_t rv = f->r_eax;
+    memcpy(ret, r, RND_SZ);
+    memcpy(r, pre, RND_SZ);
+    port_rnd(f);
+    f->h->compared++;
+    int retv = f->h == &H[H_RND_U32] || f->h == &H[H_RND_U15];
+    if (retv && f->r_eax != rv) diverged(f->h, "result retail %08x port %08x (idx %u)", rv, f->r_eax, pre->idx);
+    else if (memcmp(ret, r, RND_SZ)) {
+        int i = 0; while (((uint32_t *)ret)[i] == ((uint32_t *)r)[i]) i++;
+        diverged(f->h, "state dword %d retail %08x port %08x (idx %u)", i, ((uint32_t *)ret)[i], ((uint32_t *)r)[i], pre->idx);
+    }
+    memcpy(r, ret, RND_SZ);
+    f->r_eax = rv;
+}
+static void rep_rnd(hframe *f) { port_rnd(f); }
 
 /* ---- the draw lists (src/drawlist.c bound to retail's layer table 0x5e27b8) ----
- * sorts (cdecl, in place on the record-pointer array; retail's recursion re-enters the wrapper):
- * the port sorts a copy of the same input, the permutations must match. allocators: snapshot the
- * layer entry + the bytes the record headers land in, retail, restore, the port, compare. */
-typedef void (__cdecl *dsort_t)(drawrec **, int32_t);
-static void sort_shadow(hook_t *h, void (*port)(drawrec **, int32_t), drawrec **a, int32_t n)
+ * sorts (cdecl, in place on the record-pointer array; retail's recursion re-enters the hook): the
+ * port sorts a copy of the same input, the permutations must match. allocators: snapshot the
+ * layer entry + the bytes the record headers land in, (retail), restore, the port, compare. */
+static void pre_sort(hframe *f)
 {
-    if (h->mode == 2) { h->calls++; port(a, n); return; }
-    int cmp = sample(h) && n > 0 && n <= 0x10000;
-    drawrec **copy = cmp ? malloc((size_t)n * 4) : NULL;
-    if (copy) memcpy(copy, a, (size_t)n * 4);
-    ((dsort_t)(uintptr_t)h->va)(a, n);
-    if (!copy) { if (!cmp) h->skipped++; return; }
-    port(copy, n);
-    h->compared++;
-    if (memcmp(copy, a, (size_t)n * 4)) {
-        int i = 0; while (copy[i] == a[i]) i++;
-        diverged(h, "n %d: slot %d retail %p (%08x,%08x) port %p", n, i, (void *)a[i], a[i]->key0, a[i]->key1, (void *)copy[i]);
-    }
-    free(copy);
+    int32_t n = (int32_t)f->a[1];
+    if (n > 0 && n <= 0x10000 && (f->buf = malloc((size_t)n * 4))) { memcpy(f->buf, (void *)(uintptr_t)f->a[0], (size_t)n * 4); f->n = (size_t)n; }
 }
-static void __cdecl w_draw_sort_depth(drawrec **a, int32_t n) { sort_shadow(&H[H_DRAW_SORT_DEPTH], draw_sort_depth, a, n); }
-static void __cdecl w_draw_sort_batch(drawrec **a, int32_t n) { sort_shadow(&H[H_DRAW_SORT_BATCH], draw_sort_batch, a, n); }
-
-typedef struct { uint32_t layer, type, size; int32_t *count; void *ret; } actx_t;
-static void alloc_shadow(hook_t *h, actx_t *c, void (*rf)(actx_t *), void (*pf)(actx_t *))
+static void post_sort(hframe *f)
 {
-    if (h->mode == 2) { h->calls++; pf(c); return; }
-    if (!sample(h) || c->layer >= DRAW_LAYERS) { rf(c); return; }
-    drawlayer *l = &g_drawlayers[c->layer], lpre = *l, lret;
-    uint32_t want = c->count ? (uint32_t)*c->count * c->size : c->size;
+    if (!f->buf) { f->h->skipped++; return; }
+    drawrec **a = (drawrec **)(uintptr_t)f->a[0], **c = f->buf;
+    (f->h == &H[H_DRAW_SORT_DEPTH] ? draw_sort_depth : draw_sort_batch)(c, (int32_t)f->n);
+    f->h->compared++;
+    if (memcmp(c, a, f->n * 4)) {
+        int i = 0; while (c[i] == a[i]) i++;
+        diverged(f->h, "n %u: slot %d retail %p (%08x,%08x) port %p", (unsigned)f->n, i, (void *)a[i], a[i]->key0, a[i]->key1, (void *)c[i]);
+    }
+}
+static void rep_sort(hframe *f) { (f->h == &H[H_DRAW_SORT_DEPTH] ? draw_sort_depth : draw_sort_batch)((drawrec **)(uintptr_t)f->a[0], (int32_t)f->a[1]); }
+
+/* aux: 0..3 the layer entry, 4 *count before, 5 the window's span; buf: [pre window | ret window] */
+static int is_alloc_n(hframe *f) { return f->h == &H[H_DRAW_ALLOC_N]; }
+static void pre_alloc(hframe *f)
+{
+    uint32_t layer = f->a[0], size = f->a[2];
+    if (layer >= DRAW_LAYERS) return;
+    drawlayer *l = &g_drawlayers[layer];
+    int32_t *count = is_alloc_n(f) ? (int32_t *)(uintptr_t)f->a[3] : NULL;
+    uint32_t want = count ? (uint32_t)*count * size : size;
     uint32_t room = l->cap > l->used ? l->cap - l->used : 0;
     uint32_t span = (want < room ? want : room) + 12;
-    if (span > (16u << 20)) { h->skipped++; rf(c); return; }
-    uint8_t *win = l->base + l->used, *pre = malloc(span), *ret = malloc(span);
-    int32_t cnt0 = c->count ? *c->count : 0, cnt_r = 0;
-    memcpy(pre, win, span);
-    rf(c);
-    void *rr = c->ret;
-    lret = *l; memcpy(ret, win, span);
-    if (c->count) cnt_r = *c->count;
-    *l = lpre; memcpy(win, pre, span);
-    if (c->count) *c->count = cnt0;
-    pf(c);
-    h->compared++;
-    if (c->ret != rr || memcmp(&lret, l, sizeof lret) || memcmp(ret, win, span) || (c->count && *c->count != cnt_r))
-        diverged(h, "layer %u type %u size %u: ret %p/%p used %u/%u count %d/%d", c->layer, c->type, c->size, rr, c->ret,
-                 lret.used, l->used, cnt_r, c->count ? *c->count : 0);
-    *l = lret; memcpy(win, ret, span);
-    if (c->count) *c->count = cnt_r;
-    c->ret = rr;
-    free(pre); free(ret);
+    if (span > (16u << 20) || !(f->buf = malloc(2 * (size_t)span))) return;
+    memcpy(f->aux, l, sizeof *l);
+    f->aux[4] = count ? (uint32_t)*count : 0;
+    f->aux[5] = span;
+    memcpy(f->buf, l->base + l->used, span);
 }
-static void r_alloc(actx_t *c) { c->ret = ((void *(__cdecl *)(uint32_t, uint32_t, uint32_t))(uintptr_t)H[H_DRAW_ALLOC].va)(c->layer, c->type, c->size); }
-static void p_alloc(actx_t *c) { c->ret = draw_alloc(c->layer, c->type, c->size); }
-static void r_alloc_n(actx_t *c) { c->ret = ((void *(__cdecl *)(uint32_t, uint32_t, uint32_t, int32_t *))(uintptr_t)H[H_DRAW_ALLOC_N].va)(c->layer, c->type, c->size, c->count); }
-static void p_alloc_n(actx_t *c) { c->ret = draw_alloc_n(c->layer, c->type, c->size, c->count); }
-static void *__cdecl w_draw_alloc(uint32_t layer, uint32_t type, uint32_t size)
-{ actx_t c = { layer, type, size, NULL, NULL }; alloc_shadow(&H[H_DRAW_ALLOC], &c, r_alloc, p_alloc); return c.ret; }
-static void *__cdecl w_draw_alloc_n(uint32_t layer, uint32_t type, uint32_t size, int32_t *count)
-{ actx_t c = { layer, type, size, count, NULL }; alloc_shadow(&H[H_DRAW_ALLOC_N], &c, r_alloc_n, p_alloc_n); return c.ret; }
+static void *port_alloc(hframe *f)
+{
+    return is_alloc_n(f) ? draw_alloc_n(f->a[0], f->a[1], f->a[2], (int32_t *)(uintptr_t)f->a[3]) : draw_alloc(f->a[0], f->a[1], f->a[2]);
+}
+static void post_alloc(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    drawlayer *l = &g_drawlayers[f->a[0]], lpre, lret = *l;
+    memcpy(&lpre, f->aux, sizeof lpre);
+    uint32_t span = f->aux[5];
+    uint8_t *win = lpre.base + lpre.used, *pre = f->buf, *ret = pre + span;
+    int32_t *count = is_alloc_n(f) ? (int32_t *)(uintptr_t)f->a[3] : NULL, cnt_r = count ? *count : 0;
+    memcpy(ret, win, span);
+    *l = lpre; memcpy(win, pre, span);
+    if (count) *count = (int32_t)f->aux[4];
+    void *pr = port_alloc(f);
+    f->h->compared++;
+    if (A(pr) != f->r_eax || memcmp(&lret, l, sizeof lret) || memcmp(ret, win, span) || (count && *count != cnt_r))
+        diverged(f->h, "layer %u type %u size %u: ret %08x/%p used %u/%u count %d/%d", f->a[0], f->a[1], f->a[2], f->r_eax, pr,
+                 lret.used, l->used, cnt_r, count ? *count : 0);
+    *l = lret; memcpy(win, ret, span);
+    if (count) *count = cnt_r;
+}
+static void rep_alloc(hframe *f) { f->r_eax = A(port_alloc(f)); }
 
 static hook_t H[H_N] = {
-    [H_NNK_HASH]    = { "nnk_hash",    0x4d2d30u, (void *)w_nnk_hash },
-    [H_NNK_DECRYPT] = { "nnk_decrypt", 0x4e5b00u, (void *)w_nnk_decrypt },
-    [H_NNK_FIND]    = { "nnk_find",    0x4d36e0u, (void *)w_nnk_find },
-    [H_PACER_MEASURE] = { "pacer_measure", 0x4dd060u, (void *)w_pacer_measure },
-    [H_PACER_SUBSTEP] = { "pacer_substep", 0x4dcf10u, (void *)w_pacer_substep },
-    [H_PACER_INIT]    = { "pacer_init",    0x4dd2a0u, (void *)w_pacer_init },
-    [H_INI_INT]       = { "ini_int",       0x4c8f10u, (void *)w_ini_int },
-    [H_INI_FLOAT]     = { "ini_float",     0x4c8f80u, (void *)w_ini_float },
-    [H_INI_STR]       = { "ini_str",       0x4c8ca0u, (void *)w_ini_str },
-    [H_RND_INIT]      = { "crandom_init",   0x4dedf0u, (void *)w_rnd_init },
-    [H_RND_RELOAD]    = { "crandom_reload", 0x40c550u, (void *)w_rnd_reload },
-    [H_RND_U32]       = { "random_u32",     0x429050u, (void *)w_rnd_u32 },
-    [H_RND_U15]       = { "random_u15",     0x40cfa0u, (void *)w_rnd_u15 },
-    [H_RND_DISCARD]   = { "random_discard", 0x4dee40u, (void *)w_rnd_discard },
-    [H_DRAW_ALLOC]      = { "draw_alloc",      0x4dd6b0u, (void *)w_draw_alloc },
-    [H_DRAW_ALLOC_N]    = { "draw_alloc_n",    0x4dd6f0u, (void *)w_draw_alloc_n },
-    [H_DRAW_SORT_DEPTH] = { "draw_sort_depth", 0x4dd4d0u, (void *)w_draw_sort_depth },
-    [H_DRAW_SORT_BATCH] = { "draw_sort_batch", 0x4dd5c0u, (void *)w_draw_sort_batch },
+    [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
+    [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
+    [H_NNK_FIND]        = { "nnk_find",        0x4d36e0u, 4,  NULL,            post_nnk_find,    rep_nnk_find },
+    [H_PACER_MEASURE]   = { "pacer_measure",   0x4dd060u, 0,  pre_full,        post_measure,     rep_measure },
+    [H_PACER_SUBSTEP]   = { "pacer_substep",   0x4dcf10u, 0,  pre_full,        post_substep,     rep_substep },
+    [H_PACER_INIT]      = { "pacer_init",      0x4dd2a0u, 0,  pre_full,        post_init,        rep_init },
+    [H_INI_INT]         = { "ini_int",         0x4c8f10u, 8,  NULL,            post_ini_int,     NULL },
+    [H_INI_FLOAT]       = { "ini_float",       0x4c8f80u, 8,  NULL,            post_ini_float,   NULL },
+    [H_INI_STR]         = { "ini_str",         0x4c8ca0u, 16, NULL,            post_ini_str,     NULL },
+    [H_RND_INIT]        = { "crandom_init",    0x4dedf0u, 4,  pre_rnd,         post_rnd,         rep_rnd },
+    [H_RND_RELOAD]      = { "crandom_reload",  0x40c550u, 0,  pre_rnd,         post_rnd,         rep_rnd },
+    [H_RND_U32]         = { "random_u32",      0x429050u, 0,  pre_rnd,         post_rnd,         rep_rnd },
+    [H_RND_U15]         = { "random_u15",      0x40cfa0u, 0,  pre_rnd,         post_rnd,         rep_rnd },
+    [H_RND_DISCARD]     = { "random_discard",  0x4dee40u, 0,  pre_rnd,         post_rnd,         rep_rnd },
+    [H_DRAW_ALLOC]      = { "draw_alloc",      0x4dd6b0u, 0,  pre_alloc,       post_alloc,       rep_alloc },
+    [H_DRAW_ALLOC_N]    = { "draw_alloc_n",    0x4dd6f0u, 0,  pre_alloc,       post_alloc,       rep_alloc },
+    [H_DRAW_SORT_DEPTH] = { "draw_sort_depth", 0x4dd4d0u, 0,  pre_sort,        post_sort,        rep_sort },
+    [H_DRAW_SORT_BATCH] = { "draw_sort_batch", 0x4dd5c0u, 0,  pre_sort,        post_sort,        rep_sort },
 };
 
 void rh_hooks_install(void)
@@ -332,6 +406,7 @@ void rh_hooks_install(void)
     if (!O.hooks) return;
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
     bind_port();
+    build_common();
     char b[512]; snprintf(b, sizeof b, "%s", O.hooks);
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
         char *c = strchr(t, ':'); if (!c) rh_fatal("bad hook spec %s", t);
@@ -342,9 +417,10 @@ void rh_hooks_install(void)
         if (!h) rh_fatal("unknown hook %s", name);
         if (!h->va) { rh_log("hook %s: no VA for edition %s — skipped\n", name, g_ed->tag); continue; }
         h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : 0;
+        if (h->mode == 2 && !h->rep) rh_fatal("hook %s: differential only (no replace mode)", name);
         h->every = every;
         if (!h->mode) continue;
-        int n = redirect_calls_chain(h->va, h->wrapper);
+        int n = redirect_calls_chain(h->va, entry_stub((int)(h - H)));
         rh_log("hook %s:%s @%08x every=%u: %d call sites\n", mode, name, h->va, every, n);
         if (!n) rh_fatal("hook %s: no direct call sites", name);
     }
