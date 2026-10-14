@@ -597,7 +597,7 @@ static void rep_rs_draw_tree_morphed(hframe *f)
     f->r_eax = (uint32_t)rs_draw_tree_morphed(CTX(f), f->a[0], (const rmorph *)(uintptr_t)f->a[1]);
 }
 static void rep_rs_set_stream(hframe *f) { f->r_eax = rs_set_stream(f->a[0], (IDirect3DVertexBuffer9 *)(uintptr_t)f->a[1], f->a[2]); }
-static long g_fl_type[5], g_fl_fx[3], g_fl_mm[8];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
+static long g_fl_type[5], g_fl_fx[4], g_fl_mm[8];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
 static void rep_rs_flush(hframe *f)                     /* retail: xor eax,eax; mov al,1 */
 {
     for (int i = 0; i < DRAW_LAYERS; i++)
@@ -613,7 +613,7 @@ static void rep_rs_flush(hframe *f)                     /* retail: xor eax,eax; 
             }
             off += r->size;
         }
-    g_fl_fx[0] += g_scene->overlay != 0; g_fl_fx[1] += g_scene->fade != 0; g_fl_fx[2] += g_scene->blur != 0 && g_scene->blur_n;
+    g_fl_fx[0] += g_scene->overlay != 0; g_fl_fx[1] += g_scene->fade != 0; g_fl_fx[2] += g_scene->blur != 0 && g_scene->blur_n; g_fl_fx[3] += g_scene->resolve != 0;
     gc_push(GC_FLUSH, f->esp);
     f->r_eax = rs_flush();
     gc_pop();
@@ -748,9 +748,9 @@ void rh_hooks_report(void)
         rh_log("hook-note rs_select by combiner: %ld %ld %ld %ld %ld %ld %ld %ld; id bits set %08x, clear %08x\n", g_sel_case[0],
                g_sel_case[1], g_sel_case[2], g_sel_case[3], g_sel_case[4], g_sel_case[5], g_sel_case[6], g_sel_case[7], g_sel_or, ~g_sel_and);
     if (H[H_RS_FLUSH].mode == 2)
-        rh_log("hook-note rs_flush records by type 0-3: %ld %ld %ld %ld (other %ld); frames with overlay %ld fade %ld blur %ld; "
+        rh_log("hook-note rs_flush records by type 0-3: %ld %ld %ld %ld (other %ld); frames with overlay %ld fade %ld blur %ld resolve %ld; "
                "mesh records flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",
-               g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2],
+               g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2], g_fl_fx[3],
                g_fl_mm[0], g_fl_mm[1], g_fl_mm[2], g_fl_mm[3], g_fl_mm[4], g_fl_mm[5], g_fl_mm[6], g_fl_mm[7]);
     if (H[H_RS_MESH_MATERIAL].mode == 2)
         rh_log("hook-note rs_mesh_material (hooked calls) flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",

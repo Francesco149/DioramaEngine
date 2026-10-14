@@ -38,10 +38,12 @@
   retail call gates; radial blur unexercised), the mesh material `0x4e3e80` (`src/rmesh.c`; flat and
   skinned paths unexercised by newgame-intro), the model trees `0x4e4e70` / `0x4e4ee0` and their
   renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised). **★ NEXT:** the
-  resolve pass `0x4f17f0` (+ its twin flush `0x4f1330`, `0x4d7bc0` clear, `0x4dd840`), then up the
-  render chain (`0x436500`, `0x40bfc0`, `0x40bd20`) and the tree callers (the actors' draw
-  callbacks); a field / combat scenario (human queue) would exercise the unexercised paths.
-  Gate = `rhost.py hybrid`.
+  2D sprite channel `0x425500` (172-byte channels, 35 callers: the HUD) bottom-up — `0x4d9460`,
+  `0x4d7110` / `0x4d7130`, `0x4d74d0` / `0x4d74f0` (screen scaling), `0x4dfcd0`, `0x4e0720`; x87:
+  read the store points in the asm. Not exercised by newgame-intro (port when a scenario runs
+  them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
+  `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
+  rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692
