@@ -32,10 +32,14 @@
   allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the D3D state shadow setters,
   the render-mode select `0x4e1880` + defaults `0x4e1220` (`src/rstate.c`, device block
   `src/rdevice.h`; combiners 3–7 unexercised by newgame-intro — a field scenario will cover them),
-  the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus).
-  **★ NEXT: the draw-list flush `0x4dd9b0` bottom-up** — the record-type handlers (`0x4e4aa0`, …),
-  the transform uploads (`0x4d9e80`, `0x4da020`: D3DX + x87 — measure the CW), then the flush;
-  gate = `rhost.py hybrid`.
+  the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus),
+  the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` path runs in
+  newgame-intro).
+  **★ NEXT: the draw-list flush `0x4dd9b0`** — its leaves are ported except the mesh path
+  (`0x4e3e80` material setup 2.4 KB → `0x427600`, `0x4d8db0`, `0x4d8e40`; `0x4e4aa0` type-1
+  records) and `0x4f17f0` (resolve); port the flush with those behind rhost-bound callee pointers
+  (the `g_pacer_on_lag` pattern), then the mesh path as its own piece. The layer-12 effects use
+  x87 (`fx_2ac` floats → bit tricks into RS 60): measure / mind the CW. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**97 functions / 29,631 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.16% of bytes); 48 with an rhost hook.
+**103 functions / 30,477 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.25% of bytes); 54 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -26,8 +26,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
+| `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
@@ -77,6 +79,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d99c0` | `D3D_SetIndices_5E28E4_4D99C0` | 29 | `rs_set_indices_2` | src/rstate.c, src/rstate.h |
 | `0x4d99e0` | `D3D_SetIndices_5E2908_4D99E0` | 29 | `rs_set_indices_3` | src/rstate.c, src/rstate.h |
 | `0x4d9e10` | `BindShader_4D9E10` | 79 | `rs_bind_shader` | src/rstate.c, src/rstate.h |
+| `0x4d9e80` | `sub_4D9E80` | 190 | `rs_upload_world` | src/rxform.c, src/rxform.h |
+| `0x4da020` | `sub_4DA020` | 150 | `rs_upload_lights` | src/rxform.c, src/rxform.h |
+| `0x4dae80` | `sub_4DAE80` | 181 | `rs_material_shader` | src/rxform.c, src/rxform.h |
 | `0x4dcf10` | `sub_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
 | `0x4dcf70` | `RecordTimeStamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |
 | `0x4dcfc0` | `sub_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
@@ -102,6 +107,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1220` | `sub_4E1220` | 1626 | `rs_defaults` | src/rstate.c, src/rstate.h |
 | `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
+| `0x4e3e10` | `Reset_4E3E10` | 105 | `rs_mesh_end` | src/rmesh.c, src/rmesh.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
 | `0x4ef700` | `sub_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |

@@ -78,6 +78,29 @@ rounded down to whole dwords (all 241 shipped `.vso` are whole dwords), `CreateV
 96 zeroed VS constants. Errors throw `RuntimeError` (lines 750 / 774 / 789). The release frees the
 pairs and blocks, the declarations, the 3 pixel shaders.
 
+## Vertex-shader constants per draw (`src/rxform.c`)
+
+Registers (all matrices transposed): c4 projection, c24 world·view·projection, c28 world·view,
+c36 world (cover-map path only), c19 / c22 light terms 4 / 2 of `0x5e63c8` in object space
+(`0x4da020`: D3DX inverse + transform + normalize; c19.w = 1), c3 the cover constant, c2 a
+material colour (`0x4e3e80`; `0x4e3e10` zeroes it after the mesh). `0x4d9e80` uploads for a world
+matrix, `0x43bb30` / `0x4a2990` for none (identity on c36) through the main / second projection.
+`0x4dae80` picks a material's vertex shader by light count (`0x5e6298`, 0–4) from five 5-entry
+tables at `0x538e14` (`b_dst1_cover*`, `b_dst1` + `_lN`, `+ _sN`, `b_dt1` + `_lN`, `+ _sN`):
+`0x5e62a0` selects the `_sN` family; `c3.z` (`0x5e633c`, tested as a dword) the cover-map path,
+which also binds the cover map (`0x5e2784`) on stage 1 and makes the mode a two-texture one;
+additive materials (bit 7) always take shader 3.
+
+## The camera block `0x5da630..0x5daaf0` (`src/rview.h`)
+
+Built by `0x4c5dd0` (and `0x4c5850`): view = LookAtLH(eye `0x5daa98`, at `0x5daaa4`, up
+`0x5daa80`), proj = PerspectiveFovLH(fovy `0x5da66c`, aspect `0x5da670`, near `0x5da644`, far
+`0x5da640`), viewproj, their transposes (`0x5da740` / `0x5da780` / `0x5da7c0`), view inverse,
+`0x5da880` = viewproj·`0x5da840`, a billboard matrix (view inverse without translation) and the
+unit quad's corners through it, a yaw rotation, and a second projection (near / far `0x5da634` /
+`0x5da630`) with its viewproj and transposes (`0x5da980..0x5daa40`). Scene state the renderer
+reads: `0x5e6298..0x5e6418` (`src/rscene.h`).
+
 ## The device block `0x5da308..0x5da51c` (`src/rdevice.h`)
 
 `0x5da308` / `0x5da30c` fog end / start (300 / 5, set at create), `0x5da310` fog colour (from

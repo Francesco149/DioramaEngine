@@ -1,0 +1,108 @@
+/* rxform.c — per-draw vertex-shader constants. See rxform.h. The matrix / vector math is D3DX
+ * (d3dx9_43.dll, the same CPU-dispatched DLL retail imports); retail never aliases a D3DX output
+ * with an input except where noted, and neither does the port. */
+#include <d3dx9math.h>
+#include "rxform.h"
+#include "rstate.h"
+#include "rview.h"
+#include "rscene.h"
+
+#define DEV (g_rd->dev)
+#define VSC(reg, p, n) IDirect3DDevice9_SetVertexShaderConstantF(DEV, reg, (const float *)(p), n)
+
+static const D3DMATRIX s_identity = { ._11 = 1, ._22 = 1, ._33 = 1, ._44 = 1 };   /* .data 0x569ae0 */
+
+/* the cover-map path: c3.z non-zero as a dword (-0.0 counts) */
+static int cover(void) { return g_scene->c3[2] != 0; }
+
+/* FUN_004d9e80: c36 = world^T (cover path), c28 = (world x view)^T, c24 = (world x view x proj)^T */
+HRESULT rs_upload_world(const D3DMATRIX *world)
+{
+    D3DXMATRIX t, m, wv;
+    if (cover()) {
+        D3DXMatrixTranspose(&t, (const D3DXMATRIX *)world);
+        VSC(36, &t, 4);
+    }
+    D3DXMatrixMultiply(&m, (const D3DXMATRIX *)world, (const D3DXMATRIX *)&g_view->view);
+    wv = m;
+    D3DXMatrixTranspose(&t, &wv);
+    VSC(28, &t, 4);
+    D3DXMatrixMultiplyTranspose(&t, &wv, (const D3DXMATRIX *)&g_view->proj);
+    return VSC(24, &t, 4);
+}
+
+/* FUN_004da020: light terms 4 and 2 into the world's object space, normalized: c19 (w forced to 1)
+ * and c22. The normalizes run in place, as retail's. */
+HRESULT rs_upload_lights(const D3DMATRIX *world)
+{
+    D3DXMATRIX inv;
+    D3DXVECTOR4 a, b;
+    D3DXMatrixInverse(&inv, NULL, (const D3DXMATRIX *)world);
+    D3DXVec4Transform(&a, (const D3DXVECTOR4 *)g_scene->light[4], &inv);
+    D3DXVec4Normalize(&a, &a);
+    a.w = 1.0f;
+    VSC(19, &a, 1);
+    D3DXVec4Transform(&b, (const D3DXVECTOR4 *)g_scene->light[2], &inv);
+    D3DXVec4Normalize(&b, &b);
+    return VSC(22, &b, 1);
+}
+
+/* FUN_0043bb30: the camera without a world: c36 identity (cover path), c28 view^T, c24 viewproj^T,
+ * c4 proj^T */
+HRESULT rs_upload_camera(void)
+{
+    if (cover()) VSC(36, &s_identity, 4);
+    VSC(28, &g_view->view_t, 4);
+    VSC(24, &g_view->viewproj_t, 4);
+    return VSC(4, &g_view->proj_t, 4);
+}
+
+/* FUN_004a2990: the same through the second projection (c24 viewproj2^T, c4 proj2^T) */
+HRESULT rs_upload_camera2(void)
+{
+    if (cover()) VSC(36, &s_identity, 4);
+    VSC(28, &g_view->view_t, 4);
+    VSC(24, &g_view->viewproj2_t, 4);
+    return VSC(4, &g_view->proj2_t, 4);
+}
+
+/* .rdata 0x538e14..0x538e78: vertex shader by light count (0..4), five tables in one block
+ * (rshader.c names: b_dst1_cover*, b_dst1 / _lN, b_dst1 / _sN, b_dt1 / _lN, b_dt1 / _sN) */
+static const uint8_t s_vs_by_lights[25] = {
+    4, 5, 6, 7, 8,   3, 9, 10, 11, 12,   3, 13, 14, 15, 16,   17, 18, 19, 20, 21,   17, 22, 23, 24, 25,
+};
+#define VS_COVER 0
+#define VS_L 5
+#define VS_S 10
+static uint32_t vs_for(int table)
+{
+    uint32_t i = (uint32_t)table + g_scene->lights;
+    /* PORT-DEBT(rs-lights-range, simplified, 0x4dae80): a light count past the block (retail reads
+     * on through .rdata unchecked) takes the table's first entry */
+    return s_vs_by_lights[i < 25 ? i : (uint32_t)table];
+}
+
+/* FUN_004dae80: bind a material's vertex shader for render mode `id` and return the mode to
+ * select. Additive materials (bit 7) always take shader 3. The _sN family binds its variant; the
+ * cover path also puts the cover map on stage 1, uploads c3 and turns `id` into a two-texture
+ * mode (combiner 2, stage-1 addressing cleared) with the scene's extra bits. */
+uint32_t rs_material_shader(uint32_t id)
+{
+    uint32_t vs = 3;
+    if (g_scene->alt_lights) {
+        if (!(id & 0x80)) { rs_bind_shader(vs_for(VS_S)); return id; }
+    } else if (cover()) {
+        if (!(id & 0x80)) {
+            uint32_t v = vs_for(VS_COVER);
+            rs_set_texture(1, (IDirect3DBaseTexture9 *)(uintptr_t)g_rspecial->tex[1]);
+            uint32_t r = g_scene->id_bits | (id & 0xFFF3FFFAu) | 2;
+            VSC(3, g_scene->c3, 1);
+            rs_bind_shader(v);
+            return r;
+        }
+    } else if (!(id & 0x80)) {
+        vs = vs_for(VS_L);
+    }
+    rs_bind_shader(vs);
+    return id;
+}

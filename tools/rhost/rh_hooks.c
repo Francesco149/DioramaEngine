@@ -30,6 +30,10 @@
 #include "d3dbuf.h"
 #include "rstate.h"
 #include "rshader.h"
+#include "rxform.h"
+#include "rmesh.h"
+#include "rview.h"
+#include "rscene.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -58,7 +62,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
        H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
        H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE, H_RS_SAMPLER, H_RS_SELECT, H_RS_SELECT_CACHED, H_RS_DEFAULTS,
-       H_RS_LOAD_SHADERS, H_RS_RELEASE_SHADERS,
+       H_RS_LOAD_SHADERS, H_RS_RELEASE_SHADERS, H_RS_UP_WORLD, H_RS_UP_LIGHTS, H_RS_UP_CAMERA, H_RS_UP_CAMERA2,
+       H_RS_MAT_SHADER, H_RS_MESH_END,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -236,6 +241,9 @@ static void bind_port(void)
     g_ibufs = (d3dibuf *)(uintptr_t)0x5e289cu;
     g_vsrc = (rs_vsrc *)(uintptr_t)0x56a190u;
     g_vs_prefix = (const char *)(uintptr_t)0x5da520u;
+    g_view = (rview *)(uintptr_t)0x5da630u;
+    g_scene = (rscene *)(uintptr_t)0x5e6298u;
+    g_rspecial = (rspecial *)(uintptr_t)0x5e2780u;
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -459,6 +467,24 @@ static void rep_rs_select_cached(hframe *f) { f->r_eax = rs_select_cached(f->a[0
 static void rep_rs_defaults(hframe *f) { f->r_eax = (uint32_t)rs_defaults(); }
 static void rep_rs_load_shaders(hframe *f) { f->r_eax = (uint32_t)rs_load_shaders(); }
 static void rep_rs_release_shaders(hframe *f) { f->r_eax = (uint32_t)rs_release_shaders(); }
+static void rep_rs_up_world(hframe *f) { f->r_eax = (uint32_t)rs_upload_world((const D3DMATRIX *)(uintptr_t)f->a[0]); }
+static void rep_rs_up_lights(hframe *f) { f->r_eax = (uint32_t)rs_upload_lights((const D3DMATRIX *)(uintptr_t)f->a[0]); }
+static void rep_rs_up_camera(hframe *f) { f->r_eax = (uint32_t)rs_upload_camera(); }
+static void rep_rs_up_camera2(hframe *f) { f->r_eax = (uint32_t)rs_upload_camera2(); }
+static long g_mat_path[4], g_mat_lights[8];  /* rs_material_shader: _sN / cover / _lN / additive; light counts */
+static void rep_rs_mat_shader(hframe *f)
+{
+    g_mat_path[f->a[0] & 0x80 ? 3 : g_scene->alt_lights ? 0 : g_scene->c3[2] ? 1 : 2]++;
+    g_mat_lights[g_scene->lights & 7]++;
+    f->r_eax = rs_material_shader(f->a[0]);
+}
+static void rep_rs_mesh_end(hframe *f)
+{
+    rmesh_ctx *m = (rmesh_ctx *)(uintptr_t)f->ecx;
+    int set = m->c2_set != 0;                    /* without the reset retail leaves EAX untouched */
+    HRESULT hr = rs_mesh_end(m);
+    f->r_eax = set ? (uint32_t)hr : f->eax;
+}
 static void rep_rs_vb_tl_ds(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds()); }
 static void rep_rs_vb_tl_d_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_d_t1()); }
 static void rep_rs_vb_tl_ds_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds_t1()); }
@@ -509,6 +535,12 @@ static hook_t H[H_N] = {
     [H_RS_DEFAULTS]     = { "rs_defaults",         0x4e1220u, 0, NULL, NULL, rep_rs_defaults },
     [H_RS_LOAD_SHADERS] = { "rs_load_shaders",     0x4ef700u, 0, NULL, NULL, rep_rs_load_shaders },
     [H_RS_RELEASE_SHADERS] = { "rs_release_shaders", 0x4ef650u, 0, NULL, NULL, rep_rs_release_shaders },
+    [H_RS_UP_WORLD]     = { "rs_upload_world",     0x4d9e80u, 0, NULL, NULL, rep_rs_up_world },
+    [H_RS_UP_LIGHTS]    = { "rs_upload_lights",    0x4da020u, 0, NULL, NULL, rep_rs_up_lights },
+    [H_RS_UP_CAMERA]    = { "rs_upload_camera",    0x43bb30u, 0, NULL, NULL, rep_rs_up_camera },
+    [H_RS_UP_CAMERA2]   = { "rs_upload_camera2",   0x4a2990u, 0, NULL, NULL, rep_rs_up_camera2 },
+    [H_RS_MAT_SHADER]   = { "rs_material_shader",  0x4dae80u, 0, NULL, NULL, rep_rs_mat_shader },
+    [H_RS_MESH_END]     = { "rs_mesh_end",         0x4e3e10u, 0, NULL, NULL, rep_rs_mesh_end },
     [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
     [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
     [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
@@ -562,4 +594,8 @@ void rh_hooks_report(void)
     if (H[H_RS_SELECT].mode == 2)
         rh_log("hook-note rs_select by combiner: %ld %ld %ld %ld %ld %ld %ld %ld; id bits set %08x, clear %08x\n", g_sel_case[0],
                g_sel_case[1], g_sel_case[2], g_sel_case[3], g_sel_case[4], g_sel_case[5], g_sel_case[6], g_sel_case[7], g_sel_or, ~g_sel_and);
+    if (H[H_RS_MAT_SHADER].mode == 2)
+        rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
+               g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],
+               g_mat_lights[3], g_mat_lights[4]);
 }

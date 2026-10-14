@@ -26,6 +26,12 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - The D3D stream hashed input-pointer values: a port passing its own tables could never match.
   Content-hashed input pointers are DATA markers now; expected.json re-blessed (det PASS). Hybrid:
   45 port functions → = pure. All 241 shipped `.vso` are whole dwords (new real-data test).
+- `src/rxform.c` / `src/rmesh.c`: the per-draw VS constants (`FUN_004d9e80`, `FUN_004da020`,
+  `FUN_0043bb30`, `FUN_004a2990`), the material shader choice by light count (`FUN_004dae80`),
+  the mesh end (`FUN_004e3e10`); retail-layout camera block (`src/rview.h`, `0x5da630`, decoded
+  from `0x4c5dd0`) and scene state (`src/rscene.h`, `0x5e6298`, + special textures `0x5e2780`).
+  Hybrid: 51 port functions → = pure (world uploads 533,506; material shader only on the `_lN`
+  path with 0–1 lights in newgame-intro).
 
 ## 2026-10-14 (night) — newgame-intro deterministic; D3D stream; neutral hooks; first Phase 1 ports
 - The replay's 31-dword diff was retail's draw list: `FUN_004dd4d0` sorts by (distance, texture
