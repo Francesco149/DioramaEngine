@@ -62,7 +62,8 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
    `rh_shadow_ex` closures for functions with side effects) and `rhost.py boot|run --hook
    replace:NAME` (hybrid: end state must equal pure retail). Port state that retail keeps in
    globals uses retail-layout structs behind pointers (rhost binds them to retail's addresses);
-   OS time goes through `src/sysapi.h`. A port fn must never call its own retail VA. Pure
+   OS time and heap blocks retail also sees (`g_sys.new_arr`: retail's CRT `new[]` under rhost)
+   go through `src/sysapi.h`. A port fn must never call its own retail VA. Pure
    functions: host tests too.
 4. **Commit with an evidence line** (`rhost shadow: N calls, 0 divergences; replace: end state
    identical`), or the divergence and why.

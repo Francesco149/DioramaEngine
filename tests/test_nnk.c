@@ -148,7 +148,7 @@ TEST(nnk_mount_find_read)
     nnk_vfs v;
     mk_fixture(&v);
     char buf[64];
-    CHECK_EQ(g_nnk, &v);
+    CHECK_EQ(*g_nnk, &v);
     CHECK_EQ(v.nslots, 1);
     CHECK(v.slot[0].view != NULL);               /* base .na always mapped (names_size quirk) */
     CHECK_EQ(read_all("MAP\\A.DDS", buf, 64), sizeof D_A);

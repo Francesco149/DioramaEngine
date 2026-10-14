@@ -31,11 +31,11 @@
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
   allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the D3D state shadow setters,
   the render-mode select `0x4e1880` + defaults `0x4e1220` (`src/rstate.c`, device block
-  `src/rdevice.h`; combiners 3–7 unexercised by newgame-intro — a field scenario will cover them).
-  **★ NEXT: the draw-list flush `0x4dd9b0` bottom-up** — the shader loader `0x4ef700` / release
-  `0x4ef650` (reads `data\vs_dx9\*.vso` through the VFS reader `0x4d3820` / `0x4d3240`; the
-  source table `0x56a190`), the record-type handlers (`0x4e4aa0`, …), the transform uploads
-  (`0x4d9e80`, `0x4da020`: D3DX + x87 — measure the CW), then the flush; gate = `rhost.py hybrid`.
+  `src/rdevice.h`; combiners 3–7 unexercised by newgame-intro — a field scenario will cover them),
+  the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus).
+  **★ NEXT: the draw-list flush `0x4dd9b0` bottom-up** — the record-type handlers (`0x4e4aa0`, …),
+  the transform uploads (`0x4d9e80`, `0x4da020`: D3DX + x87 — measure the CW), then the flush;
+  gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
   Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692

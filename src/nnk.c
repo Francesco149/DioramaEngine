@@ -8,8 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-nnk_vfs *g_nnk;
-uint32_t g_nnk_read_since_yield;
+static nnk_vfs *s_nnk;
+static uint32_t s_read_since_yield;
+nnk_vfs **g_nnk = &s_nnk;
+uint32_t *g_nnk_read_since_yield = &s_read_since_yield;
 
 /* DAT_00569930: the game's own SJIS lead-byte table (0x81-0x9F, 0xE0-0xFB), independent of
  * the system code page — used by the path collapse below and other string code */
@@ -142,7 +144,7 @@ int32_t nnk_mount_base(nnk_vfs *v, const char *base, uint32_t map)
     if (r < 0) mount_fail(v, r, ni, 261);
     r = nnk_slot_open(&v->slot[v->nslots], na, v->names_size);
     if (r < 0) mount_fail(v, r, ni, 276);
-    g_nnk = v;
+    *g_nnk = v;
     v->nslots++;
     return 0;
 }
@@ -261,13 +263,13 @@ void nnk_release(nnk_vfs *v)
     }
     if (v->tab) { free(v->tab); v->tab = NULL; }
     if (v->names) { free(v->names); v->names = NULL; }
-    g_nnk = NULL;
+    *g_nnk = NULL;
 }
 
 /* FUN_004d3820 */
 int32_t nnk_open(nnk_file *f, const char *name)
 {
-    f->e = nnk_find(g_nnk, name);
+    f->e = nnk_find(*g_nnk, name);
     return f->e ? 0 : NNK_E_NOTFOUND;
 }
 
@@ -285,7 +287,7 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
     if (!f->e) return NNK_E_FAIL;
     int32_t r = 0, len = (int32_t)n;
     if ((uint32_t)len > f->e->size - f->pos) len = (int32_t)(f->e->size - f->pos);
-    nnk_slot *s = &g_nnk->slot[f->e->offset >> 30];
+    nnk_slot *s = &(*g_nnk)->slot[f->e->offset >> 30];
     uint32_t off = (f->e->offset & 0x3FFFFFFFu) + f->pos;
     if (len <= 0) {
         len = 0;
@@ -317,12 +319,12 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
         if (r < 0) return r;
     }
     if (got) *got = len;
-    g_nnk_read_since_yield += (uint32_t)len;
-    if (g_nnk_read_since_yield > 0x200000u) {
+    *g_nnk_read_since_yield += (uint32_t)len;
+    if (*g_nnk_read_since_yield > 0x200000u) {
 #ifdef _WIN32
         SleepEx(1, TRUE);
 #endif
-        g_nnk_read_since_yield = 0;
+        *g_nnk_read_since_yield = 0;
     }
     return r;
 }

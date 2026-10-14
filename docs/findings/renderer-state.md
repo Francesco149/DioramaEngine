@@ -65,6 +65,19 @@ else SRCALPHA·INVSRCALPHA), alpha ref (4–5, `0x539348`), fog (9) with the col
 `0x5da314`, black). Full bit map: `src/rstate.c`. Tables `0x5392d0..0x539360` are one block
 (engine quirks #12, #13).
 
+## Vertex shaders `0x4ef700` / `0x4ef650` (`src/rshader.c`)
+
+After the defaults, create / reset run the loader (`.\lowlv\d3d\d3d_shader.cpp`): 15 vertex
+declarations from the element lists at `0x56a150` (`.rdata 0x53a438..`) into `decl[]`, then for
+each of the 221 named records of `0x56a190` (`{bytecode block, name, declaration}`, 12 bytes;
+record 0 empty) `"%sdata\vs_dx9\%s.vso"` with the prefix `0x5da520` — never written, so `""`;
+the exe path the loader fetches first (`GetModuleFileNameA` + `_strlwr`) is never used — opened
+through the VFS (the index stores `VS_DX9\NAME.VSO`), read into a `new[]` block of the size
+rounded down to whole dwords (all 241 shipped `.vso` are whole dwords), `CreateVertexShader` into
+`shader[k].vs`, paired with `decl[rec.decl]` (AddRef'd, stored even when creation failed), then
+96 zeroed VS constants. Errors throw `RuntimeError` (lines 750 / 774 / 789). The release frees the
+pairs and blocks, the declarations, the 3 pixel shaders.
+
 ## The device block `0x5da308..0x5da51c` (`src/rdevice.h`)
 
 `0x5da308` / `0x5da30c` fog end / start (300 / 5, set at create), `0x5da310` fog colour (from

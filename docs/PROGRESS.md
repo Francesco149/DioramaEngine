@@ -17,6 +17,15 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - `rhost.py hybrid`: 41 port functions replacing retail → state hash + D3D stream = pure
   (rs_select 456,463 calls; combiners 0 / 1 / 2 only — 3–7 and id bits 2, 3, 13, 15, 19, 24–31
   never occur in newgame-intro).
+- `src/rshader.c`: the vertex-shader loader `FUN_004ef700` (15 declarations, 221 `.vso` through
+  the VFS, 96 zeroed constants) and release `FUN_004ef650`; tables transcribed from the exe and
+  checked against retail's at every rhost start. Port-owned heap blocks retail sees now come from
+  `g_sys.new_arr` (retail's CRT `new[]` under rhost — the arena sequence stays retail's); the VFS
+  pointer and read counter (`0x5db118`, `0x5db110`) are pointer-bound, so `nnk_open` / `nnk_read`
+  joined the hybrid.
+- The D3D stream hashed input-pointer values: a port passing its own tables could never match.
+  Content-hashed input pointers are DATA markers now; expected.json re-blessed (det PASS). Hybrid:
+  45 port functions → = pure. All 241 shipped `.vso` are whole dwords (new real-data test).
 
 ## 2026-10-14 (night) — newgame-intro deterministic; D3D stream; neutral hooks; first Phase 1 ports
 - The replay's 31-dword diff was retail's draw list: `FUN_004dd4d0` sorts by (distance, texture

@@ -133,6 +133,8 @@ shadows leave retail's stack byte-identical to a direct call.
 | `draw_alloc` / `draw_alloc_n` | `FUN_004dd6b0` / `FUN_004dd6f0` | `src/drawlist.c` (bound to the layer table 0x5e27b8) — layer entry + written headers | newgame-intro: 472,207 / 21,304, 0 diverge |
 | `draw_sort_depth` / `draw_sort_batch` | `FUN_004dd4d0` / `FUN_004dd5c0` (+ insertion sorts `0x4dd3d0` / `0x4dd450`) | `draw_sort_depth` / `draw_sort_batch` — same input copy, same permutation | newgame-intro: 1,575,538 / 14,417 (recursion included), 0 diverge |
 | `d3dvbuf_*` / `d3dibuf_*` (create, lock, lock_ring, unlock, release) | `FUN_004e0e10` `FUN_004e0ee0` `FUN_004e0df0` `FUN_004e10a0` / `FUN_004e0f70` `FUN_004e0fe0` `FUN_004e1030` `FUN_004e0f50` `FUN_004e10e0` (thiscall on retail's buffer objects) | `src/d3dbuf.c` — **replace only** (they call Direct3D) | hybrid newgame-intro: VB ring 574,002 locks, IB ring 170,495, creates 8 + 4 → state + D3D stream = pure (release: 0 calls) |
+| `nnk_open` / `nnk_read` | `FUN_004d3820` / `FUN_004d3240` (thiscall on a `{entry, pos}` handle; the VFS pointer 0x5db118 and the read counter 0x5db110 bound) | `src/nnk.c` — replace | hybrid newgame-intro: 1,881 / 4,994 → = pure |
+| `rs_load_shaders` / `rs_release_shaders` | `FUN_004ef700` / `FUN_004ef650` (cdecl; the source table 0x56a190 + prefix 0x5da520 bound; blocks from retail's `new[]` via `g_sys.new_arr`; at startup rhost checks the port's transcribed declarations + shader records equal retail's) | `src/rshader.c` — **replace only** | hybrid newgame-intro: load 1 → = pure (release: 0 calls) |
 | `rs_*` (set_texture, set_tss, set_sampler, bind_shader, invalidate, defaults, select, select_cached, the 5 fixed-VB binders, the 4 SetIndices) | `FUN_00424aa0` `FUN_00442750` `FUN_0043dba0` `FUN_004d9e10` `FUN_004e2cd0` `FUN_004e1220` `FUN_004e1880` `FUN_00424a80` `FUN_004d9600/680/700/780/860` `FUN_004d9980/99a0/99c0/99e0` (cdecl, on retail's state shadow 0x5d9568 + device block 0x5da308) | `src/rstate.c` — **replace only** | hybrid newgame-intro: select 456,463 (+ cached 269,166; the `hook-note` line counts combiners — 0 / 1 / 2 only — and the id bits seen), bind_shader 712,731, set_texture 624,327, binders 255,281, SetIndices 305,801, invalidate + defaults 1 → = pure (0 calls: `0x4d9780`, `0x4d99e0`; set_tss / set_sampler run inside the port's select) |
 
 `rhost.py verify` over `newgame-intro` (2026-10-14, 26,754 frames, all 18 shadow hooks in one run,
@@ -140,9 +142,9 @@ shadows leave retail's stack byte-identical to a direct call.
 pure run's state hash and D3D stream (neutral): nnk_hash / nnk_find 5,868, pacer_measure 26,771,
 pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,576,856.
 
-`rhost.py hybrid` (2026-10-15): 41 port functions replacing retail at once → PASS (frame, mt=330,
-state_sem `c7fd890b69980627`, d3d `3b5df5ad8cf03bda` under the previous stream hashing; the
-blessing is now `fbb82e0ffbc4f0ba`, data pointers as DATA markers).
+`rhost.py hybrid` (2026-10-15): 45 port functions replacing retail at once → PASS (frame, mt=330,
+state_sem `c7fd890b69980627`, d3d `fbb82e0ffbc4f0ba` — re-blessed after data pointers became
+DATA markers), 1,352 fps.
 
 **`rhost.py hybrid`** = every scenario with ALL replaceable port functions (`REPLACE_HOOKS`) standing
 in for retail; frame, RNG position, state hash and D3D stream must equal `expected.json`.

@@ -1,6 +1,7 @@
 /* sysapi.c — see sysapi.h. */
 #include "sysapi.h"
 #include "win32.h"
+#include <stdlib.h>
 
 #ifdef _WIN32
 #include <mmsystem.h>
@@ -14,4 +15,7 @@ static int real_qpc(int64_t *o) { struct timespec t; clock_gettime(CLOCK_MONOTON
 static int real_qpf(int64_t *o) { *o = 10000000; return 1; }
 #endif
 
-sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf };
+static void *real_new_arr(uint32_t n) { return malloc(n ? n : 1); }   /* MSVC new[](0) is a valid block */
+static void real_delete_arr(void *p) { free(p); }
+
+sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr };

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**95 functions / 28,648 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.05% of bytes); 44 with an rhost hook.
+**97 functions / 29,631 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (3.16% of bytes); 48 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -58,11 +58,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3020` | `_Open_Rec_4D30A0__QAEHPBDH_Z_4D3020` | 127 |  | src/nnk.c, src/nnk.h |
 | `0x4d30f0` | `Rec_4D30F0__Release_4D30F0` | 173 |  | src/nnk.c, src/nnk.h |
 | `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/nnk.h |
-| `0x4d3240` | `sub_4D3240` | 351 |  | src/nnk.c, src/nnk.h |
+| `0x4d3240` | `sub_4D3240` | 351 | `nnk_read` | src/nnk.c, src/nnk.h |
 | `0x4d3450` | `sub_4D3450` | 527 |  | src/nnk.c, src/nnk.h |
 | `0x4d3660` | `sub_4D3660` | 125 |  | src/nnk.c, src/nnk.h |
 | `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
-| `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 |  | src/nnk.c, src/nnk.h |
+| `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
 | `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
 | `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
@@ -103,5 +103,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
+| `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
+| `0x4ef700` | `sub_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

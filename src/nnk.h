@@ -54,8 +54,9 @@ typedef struct nnk_file {
     uint32_t pos;
 } nnk_file;
 
-extern nnk_vfs *g_nnk;                  /* DAT_005db118 */
-extern uint32_t g_nnk_read_since_yield; /* DAT_005db110 */
+/* retail globals, behind pointers so tools/rhost can bind them to retail's */
+extern nnk_vfs **g_nnk;                 /* DAT_005db118 the mounted VFS (nnk_open / nnk_read) */
+extern uint32_t *g_nnk_read_since_yield; /* DAT_005db110 bytes read since the last yield (quirk #3) */
 
 void nnk_decrypt(uint32_t seed, uint8_t *p, uint8_t *end);                       /* FUN_004e5b00 */
 uint32_t nnk_hash(const char *s);                                                /* FUN_004d2d30 */

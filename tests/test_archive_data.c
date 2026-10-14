@@ -118,3 +118,24 @@ TEST(archive_data_unpack_sweep)
     free(block);
     nnk_release(&v);
 }
+
+/* the vertex shaders FUN_004ef700 loads (data\vs_dx9\NAME.vso, 221 names in src/rshader.c): it
+ * reads `size` bytes into a block of size rounded down to whole dwords — every shipped one must
+ * be whole dwords (shader bytecode) or retail overruns the block; the port reads the rounded size */
+TEST(archive_data_vso_whole_dwords)
+{
+    nnk_vfs v;
+    int m = mount_all(&v);
+    if (!m) SKIP("no game data ($DIORAMA_GAME)");
+    CHECK_EQ(m, 1);
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < v.count; i++) {
+        const char *nm = v.names + v.tab[i].name;
+        if (strncmp(nm, "VS_DX9\\", 7) || !strstr(nm, ".VSO")) continue;   /* the index drops "data\\" */
+        n++;
+        CHECK_EQ(v.tab[i].size % 4, 0);
+    }
+    printf("  data\\vs_dx9: %u .vso entries\n", n);
+    CHECK(n >= 221);
+    nnk_release(&v);
+}

@@ -29,6 +29,7 @@
 #include "drawlist.h"
 #include "d3dbuf.h"
 #include "rstate.h"
+#include "rshader.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -52,11 +53,12 @@ struct hframe {
 };
 
 static hook_t H[];
-enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
+enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
        H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
        H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
        H_VB_CREATE, H_VB_LOCK_RING, H_VB_UNLOCK, H_VB_RELEASE, H_IB_CREATE, H_IB_LOCK, H_IB_LOCK_RING, H_IB_UNLOCK, H_IB_RELEASE,
        H_RS_TEX, H_RS_TSS, H_RS_SHADER, H_RS_INVALIDATE, H_RS_SAMPLER, H_RS_SELECT, H_RS_SELECT_CACHED, H_RS_DEFAULTS,
+       H_RS_LOAD_SHADERS, H_RS_RELEASE_SHADERS,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -197,6 +199,14 @@ static void post_nnk_find(hframe *f)
 }
 static void rep_nnk_find(hframe *f) { f->r_eax = A(nnk_find((nnk_vfs *)(uintptr_t)f->ecx, (const char *)(uintptr_t)f->a[0])); }
 
+/* ---- FUN_004d3820 open / FUN_004d3240 read (thiscall on a {entry, pos} handle; g_nnk + the read
+ * counter bound to retail's 0x5db118 / 0x5db110): replace ---- */
+static void rep_nnk_open(hframe *f) { f->r_eax = (uint32_t)nnk_open((nnk_file *)(uintptr_t)f->ecx, (const char *)(uintptr_t)f->a[0]); }
+static void rep_nnk_read(hframe *f)
+{
+    f->r_eax = (uint32_t)nnk_read((nnk_file *)(uintptr_t)f->ecx, (void *)(uintptr_t)f->a[0], f->a[1], (int32_t *)(uintptr_t)f->a[2]);
+}
+
 /* ---- the frame pacer (src/pacer.c bound to retail's globals 0x56a030 / 0x5e64d0 and to rhost's
  * virtual clock): full-state shadows — every state dword + the clock + the return byte ---- */
 static DWORD (WINAPI *r_tgt)(void);
@@ -205,10 +215,16 @@ static BOOL (WINAPI *r_qpf)(LARGE_INTEGER *);
 static uint32_t b_tgt(void) { return r_tgt(); }
 static int b_qpc(int64_t *o) { LARGE_INTEGER v; int r = r_qpc(&v); *o = v.QuadPart; return r; }
 static int b_qpf(int64_t *o) { LARGE_INTEGER v; int r = r_qpf(&v); *o = v.QuadPart; return r; }
+/* retail's CRT operator new[] / delete[] (FLIRT: ??_U@YAPAXI@Z, ??_V@YAXPAX@Z): blocks from retail's arena */
+static void *b_new_arr(uint32_t n) { return ((void *(__cdecl *)(uint32_t))(uintptr_t)0x4f5c68u)(n); }
+static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e66u)(p); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
     g_sys.timeGetTime = b_tgt; g_sys.QueryPerformanceCounter = b_qpc; g_sys.QueryPerformanceFrequency = b_qpf;
+    g_sys.new_arr = b_new_arr; g_sys.delete_arr = b_delete_arr;
+    g_nnk = (nnk_vfs **)(uintptr_t)0x5db118u;
+    g_nnk_read_since_yield = (uint32_t *)(uintptr_t)0x5db110u;
     g_pacer_cfg = (pacer_cfg *)(uintptr_t)0x56a030u;
     g_pacer = (pacer_state *)(uintptr_t)0x5e64d0u;
     g_pacer_on_lag = (void (*)(void))(uintptr_t)0x4d3bf0u;
@@ -218,6 +234,23 @@ static void bind_port(void)
     g_rd = (rdevice *)(uintptr_t)0x5da308u;
     g_vbufs = (d3dvbuf *)(uintptr_t)0x569e98u;
     g_ibufs = (d3dibuf *)(uintptr_t)0x5e289cu;
+    g_vsrc = (rs_vsrc *)(uintptr_t)0x56a190u;
+    g_vs_prefix = (const char *)(uintptr_t)0x5da520u;
+}
+/* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
+ * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
+static void check_port_tables(void)
+{
+    for (int i = 0; i < RS_NDECL; i++) {
+        const D3DVERTEXELEMENT9 *p = rs_decl_elems[i], *r = (const D3DVERTEXELEMENT9 *)(uintptr_t)G32(0x56a150u + 4 * i);
+        int n = 0; while (p[n].Stream != 0xFF) n++;
+        if (memcmp(p, r, (n + 1) * sizeof *p)) rh_fatal("port table: vertex declaration %d differs from retail", i);
+    }
+    const rs_vsrc *r = (const rs_vsrc *)(uintptr_t)0x56a190u;
+    for (int k = 0; k < RS_NSHADER; k++)
+        if (!r[k].name != !rs_vsrc_tab[k].name || (r[k].name && strcmp(r[k].name, rs_vsrc_tab[k].name)) || r[k].decl != rs_vsrc_tab[k].decl)
+            rh_fatal("port table: shader record %d differs from retail ('%s')", k, r[k].name ? r[k].name : "");
+    rh_log("port tables: %d vertex declarations, %d shader records = retail\n", RS_NDECL, RS_NSHADER);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -424,6 +457,8 @@ static void rep_rs_select(hframe *f)
 }
 static void rep_rs_select_cached(hframe *f) { f->r_eax = rs_select_cached(f->a[0]); }
 static void rep_rs_defaults(hframe *f) { f->r_eax = (uint32_t)rs_defaults(); }
+static void rep_rs_load_shaders(hframe *f) { f->r_eax = (uint32_t)rs_load_shaders(); }
+static void rep_rs_release_shaders(hframe *f) { f->r_eax = (uint32_t)rs_release_shaders(); }
 static void rep_rs_vb_tl_ds(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds()); }
 static void rep_rs_vb_tl_d_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_d_t1()); }
 static void rep_rs_vb_tl_ds_t1(hframe *f) { f->r_eax = A(rs_bind_vb_tl_ds_t1()); }
@@ -438,6 +473,8 @@ static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
     [H_NNK_FIND]        = { "nnk_find",        0x4d36e0u, 4,  NULL,            post_nnk_find,    rep_nnk_find },
+    [H_NNK_OPEN]        = { "nnk_open",        0x4d3820u, 4,  NULL,            NULL,             rep_nnk_open },
+    [H_NNK_READ]        = { "nnk_read",        0x4d3240u, 12, NULL,            NULL,             rep_nnk_read },
     [H_PACER_MEASURE]   = { "pacer_measure",   0x4dd060u, 0,  pre_full,        post_measure,     rep_measure },
     [H_PACER_SUBSTEP]   = { "pacer_substep",   0x4dcf10u, 0,  pre_full,        post_substep,     rep_substep },
     [H_PACER_INIT]      = { "pacer_init",      0x4dd2a0u, 0,  pre_full,        post_init,        rep_init },
@@ -470,6 +507,8 @@ static hook_t H[H_N] = {
     [H_RS_SELECT]       = { "rs_select",           0x4e1880u, 0, NULL, NULL, rep_rs_select },
     [H_RS_SELECT_CACHED] = { "rs_select_cached",   0x424a80u, 0, NULL, NULL, rep_rs_select_cached },
     [H_RS_DEFAULTS]     = { "rs_defaults",         0x4e1220u, 0, NULL, NULL, rep_rs_defaults },
+    [H_RS_LOAD_SHADERS] = { "rs_load_shaders",     0x4ef700u, 0, NULL, NULL, rep_rs_load_shaders },
+    [H_RS_RELEASE_SHADERS] = { "rs_release_shaders", 0x4ef650u, 0, NULL, NULL, rep_rs_release_shaders },
     [H_RS_VB_TL_DS]     = { "rs_bind_vb_tl_ds",    0x4d9600u, 0, NULL, NULL, rep_rs_vb_tl_ds },
     [H_RS_VB_TL_D_T1]   = { "rs_bind_vb_tl_d_t1",  0x4d9680u, 0, NULL, NULL, rep_rs_vb_tl_d_t1 },
     [H_RS_VB_TL_DS_T1]  = { "rs_bind_vb_tl_ds_t1", 0x4d9700u, 0, NULL, NULL, rep_rs_vb_tl_ds_t1 },
@@ -487,6 +526,7 @@ void rh_hooks_install(void)
     if (!O.hooks) return;
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
     bind_port();
+    check_port_tables();
     build_common();
     char *b = strdup(O.hooks);   /* a full hybrid spec runs past 1 KB */
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
