@@ -1,0 +1,91 @@
+# tools/rhost — in-process retail host (Ys VI)
+
+Runs the user's own `ys6_win_dx9.exe` **inside our process**, deterministically, so the retail
+side of every comparison is a reproducible function of (save, input trace). Ported from
+OpenSummoners' / openrecet's `tools/rhost` (their 2026-10-13/14 methodology) to ys6: MSVC 2008,
+Direct3D 9, DirectInput8, DirectSound8 (+ Ogg Vorbis streaming), a sound thread, DirectShow
+movies, QueryPerformanceCounter pacing. Findings: `docs/findings/in-process-retail-host.md`.
+
+## Quick use (from maximus; runs on the Windows box)
+
+```sh
+python3 tools/rhost/rhost.py setup                       # one-time: build, stage, runner task, game copy
+python3 tools/rhost/rhost.py boot --frames 600 --shot-at 300,599     # smoke: boot → logo → title
+python3 tools/rhost/rhost.py det boot -n 3 --frames 600  # determinism gate
+python3 tools/rhost/rhost.py verify                      # every scenario (or boot) × every shadow hook
+python3 tools/rhost/rhost.py boot --hook replace:nnk_find    # hybrid: the port INSTEAD of retail
+python3 tools/rhost/rhost.py run SCEN --shot-every 60    # replay tests/scenarios/SCEN/trace.jsonl
+python3 tools/rhost/rhost.py record NAME                 # HUMAN PLAY on the Windows desktop → trace
+python3 tools/rhost/rhost.py coverage                    # first-hit coverage of every IDA function
+python3 tools/rhost/rhost.py boot --extra "--watch-write 5da35c@0"   # who writes this address? (@0 = from entry)
+python3 tools/rhost/rhost.py boot --extra "--trap 4d8710"            # registers at an instruction
+```
+Results land in `$DIORAMA_EPHE/rhost-runs/<batch>/<run>/` (`rhost.log`, last line
+`RESULT key=value…`; shots `shot_fNNNNNN.png`; dumps `state_*.rhs`). The driver rebuilds +
+restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
+
+## Scenarios — `tests/scenarios/<name>/trace.jsonl`
+
+```
+# comments
+{"meta": {"edition": "dx9"}}                 optional; also "savefile": "<rel path to a FALCOM\ys6_win tree or .tgz>"
+{"frame": 620, "keys": [28]}                 from frame 620 on (620 Presents done), exactly DIK 0x1c is held
+{"frame": 624, "keys": []}                   …released
+```
+A LEVEL format (sticky until the next line) of DirectInput scancodes keyed on the Present
+count — the siblings' schema. `rhost.py record` writes the same format.
+
+## What makes a run deterministic
+
+| source of run-to-run difference | ys6 specifics | rhost layer |
+|---|---|---|
+| clocks | the pacer `FUN_004dd060` reads QPC (frames = Δ·60/freq), sound + timers read `timeGetTime`, the CRT reads `GetTickCount`/`GetSystemTimeAsFileTime` | ONE virtual clock advanced only at `IDirect3DDevice9::Present`: exactly 1/60 s per Present (QPF 6,000,000 ⇒ Δ·60/freq = 1.0 exactly ⇒ one logic tick per frame); after 2000 reads without a Present it creeps 1 ms/read (busy-wait breaker) |
+| the sound thread `FUN_004d59b0` (`_beginthreadex` → `CreateThread`) | 16 ms loop under a critical section; pause = `SuspendThread(self)`; stop = flag + `WaitForSingleObject` | a real Win32 **fiber** on the main thread (per-fiber FLS keeps the VC9 CRT's per-thread data apart), run once per Present; `SleepEx`/`SuspendThread`/`ExitThread` yield; alertable INFINITE `SleepEx` stays real (ReadFileEx completions) |
+| `timeSetEvent` (credits roll, 20 ms) | callback thread | fired on the main thread at Present when virtual time passes its period |
+| thread/process ids | the CRT stores `_tid`; the `/GS` cookie mixes pid/tid/time | fixed ids (main 0x1000, fibers 0x1001+); `___security_init_cookie` call redirected (cookie stays at its default) |
+| `EncodePointer` | the VC9 CRT encodes its pointer tables with a per-process OS secret (fetched by `GetProcAddress`) | fixed-key XOR |
+| heap placement | VC9 CRT heap (`HeapCreate`/`HeapAlloc`), the 10 MB unpack block (`VirtualAlloc`) | fixed-address arena 0x20000000.. (`rh_heap.c`) |
+| kernel / GDI handle numbers | archive file + mapping handles, the thread handle, glyph-rasterizer font/DC | sequence-numbered fakes (`rh_handles.c`, `rh_gdi.c`) |
+| stack garbage from system DLLs | (none measured yet) | every IAT call runs on a separate system stack (`rh_scrub.c`); D3D9 COM vtables not wrapped yet |
+| window messages | WM_ACTIVATEAPP drives the pump's active flag; Alt+Enter / SC_MAXIMIZE toggle fullscreen | WndProc filter drops OS activation/focus/input/timer/paint; one synthetic WM_ACTIVATEAPP(1) at first show |
+| single instance | `FindWindowA("Falcom")`, mutex `MutexYs6Game` | FindWindowA finds nothing; unnamed mutex |
+| files | archives read-only; config + saves under `%APPDATA%\FALCOM\ys6_win\` | overlay: game dir read-only, writes copy-on-write into the run dir; `SHGetKnownFolderPath` (fetched by `GetProcAddress`) → `<game>\appdata` (whited-out unless the run dir has it); `steam_api.dll` / `Galaxy.dll` whited out ⇒ retail runs without Steam/GOG |
+| config | `ys6_win.ini` read only when `IniVersion` = 259; the D3D path keeps `Windowed=1` only when `Device`/`Adapter` are configured (else it resets to fullscreen defaults) | `tools/rhost/ys6_win.ini` staged into every run (retail defaults + windowed 640×480) |
+| input | DirectInput8 keyboard + mouse; numpad via `GetAsyncKeyState`/`keybd_event` | fake DirectInput8 fed by the trace (`rh_dinput.c`); mouse never moves; no joysticks |
+| sound | DirectSound8 + 3D listener; streams refilled from `GetCurrentPosition` | silent fake DirectSound8, cursors on the virtual clock, fixed-address buffer pool (`rh_sound.c`); EAX reported absent |
+| registry / system info | D3D `LoadDebugRuntime` probe; memory / disk-space queries | registry keys absent; fixed `GlobalMemoryStatus` / `GetDiskFreeSpaceA` |
+| D3D device | `CreateDevice` without `FPU_PRESERVE` (x87 → 24-bit, as on a real launch) | wrapped: retail's params kept, the real call gets `PresentationInterval = IMMEDIATE`; Present/Reset patched |
+
+Residual run-to-run differences: slots holding system-DLL/COM pointers and copies of the
+window handle, listed in `volatile.dx9.txt` (calibrated by `rhost.py det SCEN --calibrate`,
+masked in `state_sem` by ADDRESS; `state_full` hashes every byte).
+
+**Measured 2026-10-14 (Windows 11, en-US):** boot → Falcom logo movie → title, 600 frames:
+7 runs, one semantic hash (`7640eeabe7087a7a`); `det` PASS with 0 non-pointer differing dwords.
+
+## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
+
+`rh_hooks.c` registry; port code is linked in with the port's own flags. A port function never
+calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `rhost.py`.
+
+| hook | retail | port | evidence (boot, 600 frames) |
+|---|---|---|---|
+| `nnk_hash` | `FUN_004d2d30` | `src/nnk.c nnk_hash` | shadow 4,444 calls / 0 diverge |
+| `nnk_decrypt` | `FUN_004e5b00` | `nnk_decrypt` | shadow 8 / 0; replace: end state identical |
+| `nnk_find` | `FUN_004d36e0` (thiscall on the VFS at 0x5dac28) | `nnk_find` | shadow 4,444 / 0; replace: end state identical |
+
+## Windows plumbing (separate from the siblings — all can run at once)
+
+- `ssh win` = Windows OpenSSH (PowerShell). sshd runs in session 0 (no desktop ⇒ no D3D), so
+  batches go through **`win/runner.ps1`**, a FIFO queue runner in the interactive logon
+  session: scheduled task **`de-rhost-runner`**, queue **`C:\de-rhost\queue`**.
+- `C:\de-rhost\{bin,game,runs,queue}`; binary **`de-rhost.exe`** (never a sibling's process name).
+- Game data: `C:\de-rhost\game\dx9\` (pristine copy, `win/stage-game.ps1`).
+
+## Not yet
+
+- DirectShow movies run on the real graph (the logo movie is deterministic in measurements so far
+  — the player pulls frames — but boot runs at ~40 fps while it plays); virtualize its clock.
+- `--audible` (real DirectSound output) for human recording sessions.
+- D3D9 COM vtable scrub (if a stack-garbage diff ever shows up), D3D call-stream capture.
+- the port-side runner (port vs rhost by frame number), wine target.

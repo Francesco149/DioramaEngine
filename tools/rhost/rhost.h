@@ -1,0 +1,149 @@
+/* rhost — in-process retail host for Ys VI (ys6_win_dx9.exe).
+ * Runs the user's own retail exe inside this process, deterministically: one virtual clock
+ * advanced per Present, fixed-address heap/stacks/objects, the sound thread as a fiber
+ * scheduled at frame boundaries, scripted input through a fake DirectInput8 keyboard, a
+ * virtual-cursor fake DirectSound8, hermetic file overlay. Modeled on openrecet /
+ * OpenSummoners tools/rhost (2026-10-13/14 methodology). See README.md. */
+#pragma once
+#include "retail_map.h"
+#include <stdarg.h>
+
+#define G32(va) (*(volatile uint32_t *)(uintptr_t)(va))
+#define G16(va) (*(volatile uint16_t *)(uintptr_t)(va))
+#define G8(va)  (*(volatile uint8_t *)(uintptr_t)(va))
+
+/* retail image layout, set from the PE headers at map time (rhost.c) */
+extern uint32_t RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI;
+#define RT_IMG_LO 0x400000u
+extern uint32_t RT_IMG_HI;
+
+/* ---- per-edition engine VAs (rhost.c: g_ed); 0 = unknown/unsupported ---- */
+typedef struct {
+    const char *tag;            /* "dx9", ... */
+    uint32_t image_size;        /* SizeOfImage — the identity check */
+    uint32_t entry;             /* AddressOfEntryPoint VA */
+    uint32_t d3d_slot;          /* DAT_ IDirect3D9* */
+    uint32_t device_slot;       /* DAT_ IDirect3DDevice9* */
+    uint32_t hwnd_slot[2];      /* DAT_ game HWND copies (kernel handle values: always masked) */
+    uint32_t fps_frames;        /* DAT_ Presents this second (FUN_004dd060 FPS counter) */
+    uint32_t mt_index;          /* DAT_ CRandom (MT, N=351) index — status line */
+    uint32_t mt_state;          /* DAT_ CRandom state block */
+} rh_edition_t;
+extern const rh_edition_t *g_ed;
+
+typedef struct {
+    const char *exe, *gamedir, *rundir, *edition;
+    uint32_t frames;            /* stop after this many Presents (0 = trace end + tail) */
+    const char *trace;          /* input trace (.jsonl: {"frame":N,"keys":[DIK..]} levels) */
+    const char *record;         /* realtime human play: write a flat trace */
+    uint32_t dump_at[16]; int n_dump;
+    uint32_t shot_at[64]; int n_shot; uint32_t shot_every;
+    uint32_t hash_every;        /* log state hash every N frames (0 = only at end) */
+    uint32_t log_every;         /* status line every N frames */
+    uint32_t tail;              /* frames after the last trace entry */
+    int realtime;               /* pace Presents at 60 Hz wall clock (human play) */
+    int quiet;                  /* window off-screen, never activated, no taskbar button */
+    int audible;                /* real DirectSound output (default: only in --record) */
+    int silent;                 /* force audible off (also in --record) */
+    int no_arena, no_overlay, no_fiber;
+    int log_files, log_heap, log_ext, log_sound, log_input, log_thread;
+    const char *coverage;
+    uint32_t stall_ms;
+    const char *hooks;          /* hook spec, see rh_hooks.c */
+    uint32_t watch[16]; int n_watch;   /* dwords appended to each status line */
+    uint32_t qpf;               /* virtual QueryPerformanceFrequency (a multiple of 60) */
+    uint32_t stall_wall_ms;     /* watchdog: no Present for this long (wall) → RESULT status=stalled */
+    uint32_t trap_max;          /* --trap: log the first N hits (default 50) */
+    uint32_t scrub_kb;          /* system stack for external calls (0 = off) */
+} rh_opts_t;
+
+extern rh_opts_t O;
+extern volatile uint32_t g_frame;      /* Presents completed */
+extern FILE *g_log;
+void rh_log(const char *fmt, ...);
+void rh_fatal(const char *fmt, ...);
+void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */
+void iat_override(const char *name, void *fn);
+int  iat_try(const char *name, void *fn);
+void *iat_lookup(const char *name);
+void *iat_override_ord(const char *dll, int ord, void *fn);
+int  redirect_calls(uint32_t va, void *hook);
+int  redirect_calls_chain(uint32_t va, void *hook);
+void *rh_fixed_alloc(size_t n);   /* host objects retail may point at: fixed VA (0x5f080000..) */
+void rh_patch_vtbl(void *obj, int slot, void *fn, void **orig);
+
+/* ---- the virtual clock (rhost.c): one tick = one Present = exactly 1/60 s ---- */
+uint64_t rh_vqpc(void);            /* virtual QueryPerformanceCounter */
+uint32_t rh_vms(void);             /* virtual milliseconds (timeGetTime/GetTickCount) */
+void rh_clock_save(uint32_t s[4]);
+void rh_clock_restore(const uint32_t s[4]);
+
+/* rh_heap.c */
+int  rh_heap_init(void);
+void rh_heap_install(void);
+int  rh_heap_ranges(uint32_t (*out)[2], int max);
+void rh_heap_stats(char *buf, size_t n);
+int  rh_is_det_addr(uint32_t v);
+void *rh_heap_meta_save(void);
+void rh_heap_meta_restore(void *m);
+void rh_heap_meta_free(void *m);
+
+/* rh_files.c */
+void rh_files_install(void);
+const char *rh_files_resolve(const char *path, int want_write, char *out, size_t n);
+const char *rh_files_appdata(void);   /* the fake roaming AppData dir (inside the game dir) */
+
+/* rh_gdi.c — fake GDI handle numbering */
+void rh_gdi_install(void);
+void *rh_gdi_real(void *h);
+
+/* rh_handles.c */
+void rh_handles_install(void);
+HANDLE rh_handle_fake(HANDLE real);   /* register a real handle, get the fake retail sees */
+
+/* rh_state.c */
+typedef struct { uint64_t full, semantic; uint32_t masked, ranges, bytes; } rh_hash_t;
+void rh_state_hash(rh_hash_t *h);
+int  rh_state_dump(const char *path);
+void rh_state_volatile_add(uint32_t va);
+void rh_state_ext_report(void);
+int  rh_shadow_ex(const char *name, void (*retail)(void *), void (*port)(void *), void *ctx, char *why, size_t whyn);
+
+/* rh_trace.c — input script / recorder (DIK scancode levels per frame) */
+void rh_trace_init(void);
+const uint8_t *rh_trace_keys(uint32_t frame);
+uint32_t rh_trace_last_frame(void);
+void rh_trace_record(uint32_t frame, const uint8_t keys[256]);
+void rh_trace_finish(void);
+const char *rh_trace_status(void);
+
+/* rh_dinput.c — fake DirectInput8 (keyboard fed by rh_trace; no joysticks) */
+void rh_dinput_install(void);
+void rh_dinput_frame(uint32_t frame);
+void rh_dinput_report(void);
+
+/* rh_sound.c — fake DirectSound8 on the virtual clock (silent unless --audible) */
+int  rh_sound_reserve(void);        /* at startup: the fixed buffer pool */
+void rh_sound_install(void);
+void rh_sound_report(void);
+
+/* rh_thread.c — retail threads as fibers, timer callbacks, sleeps/waits */
+void rh_thread_install(void);
+void rh_thread_frame(void);          /* frame boundary: due timers, then each runnable fiber once */
+void rh_thread_report(void);
+int  rh_in_retail_fiber(void);       /* 1 while a retail worker fiber runs */
+
+/* rh_d3d.c — Direct3D 9: device hooks, Present = the frame boundary, back-buffer shots */
+void rh_d3d_install(void (*on_present)(void));
+void rh_shot(const char *tag);
+uint32_t rh_d3d_create_flags(void);
+
+/* rh_scrub.c — external calls on a system stack */
+void rh_scrub_iat(void);
+long rh_scrub_thunks(void);
+void rh_scrub_here(void);
+uint64_t rh_scrub_pages(void);
+
+/* rh_hooks.c */
+void rh_hooks_install(void);
+void rh_hooks_report(void);

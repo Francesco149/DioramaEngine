@@ -1,0 +1,819 @@
+/* rhost — run retail Ys VI (ys6_win_dx9.exe) inside this process, deterministically.
+ * Ported from OpenSummoners' / openrecet's tools/rhost (2026-10-13/14) to an MSVC 2008, Direct3D 9,
+ * DirectInput8, DirectSound8, two-thread (main + sound) engine paced by QueryPerformanceCounter.
+ *
+ *   rhost.exe --exe ys6_win_dx9.exe --game <gamedir> --run <rundir> [options]
+ *
+ * Determinism (always on unless noted):
+ *   clock   ONE virtual clock, advanced only at IDirect3DDevice9::Present: exactly 1/60 s per
+ *           Present (QPC in units of --qpf/60, timeGetTime/GetTickCount = floor(ms)). The engine's
+ *           pacer (FUN_004dd060) measures QPC*60/freq ⇒ exactly 1.0 frame per Present ⇒ one logic
+ *           tick per rendered frame, no float residue. After 2000 clock reads without a Present
+ *           the clock creeps 1 ms per read (busy-wait breaker; a pure function of the call
+ *           sequence). Wall-clock dates come from the same clock.
+ *   threads the sound thread (FUN_004d59b0, created via _beginthreadex → CreateThread) runs as a
+ *           fiber on the main thread: one loop iteration per frame boundary (its SleepEx yields);
+ *           timeSetEvent callbacks fire on the main thread when virtual time passes their period
+ *           (rh_thread.c)                                                       [--no-fiber: real]
+ *   window  the WndProc sees no OS activation/timer/paint/input messages; one synthetic
+ *           WM_ACTIVATEAPP(1) when the game window is shown; FindWindowA (single-instance probe)
+ *           finds nothing; off-screen, never activated (--quiet, default)
+ *   arena   retail heap = fixed-address deterministic allocator (rh_heap.c)       [--no-arena]
+ *   overlay game dir read-only; writes copy-on-write to the run dir; the user's AppData/saves,
+ *           steam_api.dll and Galaxy.dll whited out (retail fopen-probes them: no Steam/Galaxy)
+ *   cookie  the /GS security cookie (0x511b89 mixes pid/tid/time) stays at its default
+ *   input   fake DirectInput8 keyboard fed by the trace (rh_dinput.c); no joysticks
+ *   sound   fake DirectSound8, play cursors on the virtual clock, silent (rh_sound.c)
+ * Output: <rundir>\rhost.log; last line "RESULT ..." (key=value, parsed by rhost.py). */
+#include "rhost.h"
+
+rh_opts_t O;
+volatile uint32_t g_frame;
+FILE *g_log;
+static FILE *g_logf;
+static char g_gamedir_abs[MAX_PATH];
+static int g_finished;
+uint32_t RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI, RT_IMG_HI;
+
+/* ---- editions ---- */
+static const rh_edition_t EDITIONS[] = {
+    /* tag    SizeOfImage entry       d3d        device     hwnd slots              fps_frames mt_index   mt_state */
+    { "dx9", 0x1ed000u, 0x4fc75bu, 0x5da324u, 0x5da320u, { 0x56eea4u, 0x5da328u }, 0x5e6518u, 0x5e6a9cu, 0x5e6520u },
+};
+const rh_edition_t *g_ed;
+#define COOKIE_INIT 0x511b89u    /* ___security_init_cookie (dx9) */
+
+void rh_log(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt); vfprintf(stdout, fmt, ap); va_end(ap); fflush(stdout);
+    if (g_logf) { va_start(ap, fmt); vfprintf(g_logf, fmt, ap); va_end(ap); fflush(g_logf); }
+}
+void rh_fatal(const char *fmt, ...)
+{
+    char b[512]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    rh_log("FATAL %s\nRESULT status=fatal frame=%u\n", b, g_frame);
+    ExitProcess(3);
+}
+
+/* ---- IAT + call-site patching (retail image only) ---- */
+static IMAGE_IMPORT_DESCRIPTOR *imports(void)
+{
+    IMAGE_NT_HEADERS32 *nt = (void *)(0x400000 + ((IMAGE_DOS_HEADER *)0x400000)->e_lfanew);
+    return (void *)(0x400000 + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
+}
+static uint32_t *iat_slot(const char *name)
+{
+    for (IMAGE_IMPORT_DESCRIPTOR *d = imports(); d->Name; d++) {
+        IMAGE_THUNK_DATA32 *ilt = (void *)(0x400000 + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        IMAGE_THUNK_DATA32 *iat = (void *)(0x400000 + d->FirstThunk);
+        for (; ilt->u1.AddressOfData; ilt++, iat++)
+            if (!(ilt->u1.Ordinal & IMAGE_ORDINAL_FLAG32) &&
+                !strcmp((char *)((IMAGE_IMPORT_BY_NAME *)(0x400000 + ilt->u1.AddressOfData))->Name, name))
+                return (uint32_t *)&iat->u1.Function;
+    }
+    return NULL;
+}
+void iat_override(const char *name, void *fn)
+{
+    uint32_t *s = iat_slot(name);
+    if (!s) rh_fatal("iat_override: retail does not import %s", name);
+    *s = (uint32_t)(uintptr_t)fn;
+}
+int iat_try(const char *name, void *fn) { uint32_t *s = iat_slot(name); if (s) *s = (uint32_t)(uintptr_t)fn; return s != NULL; }
+void *iat_lookup(const char *name) { uint32_t *s = iat_slot(name); return s ? (void *)(uintptr_t)*s : NULL; }
+void *iat_override_ord(const char *dll, int ord, void *fn)
+{
+    for (IMAGE_IMPORT_DESCRIPTOR *d = imports(); d->Name; d++) {
+        if (_stricmp((const char *)(0x400000 + d->Name), dll)) continue;
+        IMAGE_THUNK_DATA32 *ilt = (void *)(0x400000 + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        IMAGE_THUNK_DATA32 *iat = (void *)(0x400000 + d->FirstThunk);
+        for (; ilt->u1.AddressOfData; ilt++, iat++)
+            if ((ilt->u1.Ordinal & IMAGE_ORDINAL_FLAG32) && (int)(ilt->u1.Ordinal & 0xffff) == ord) {
+                void *old = (void *)(uintptr_t)iat->u1.Function;
+                iat->u1.Function = (uint32_t)(uintptr_t)fn;
+                return old;
+            }
+    }
+    return NULL;
+}
+static uint8_t *g_stub_top;
+#define STUB_LO 0x5f000000u
+int redirect_calls(uint32_t va, void *hook)
+{
+    int n = 0;
+    for (uint8_t *p = (uint8_t *)(uintptr_t)RT_TEXT_LO, *e = p + RT_TEXT_SZ - 5; p < e; p++) {
+        if (*p != 0xE8) continue;
+        uint32_t tgt = (uint32_t)(uintptr_t)p + 5 + *(int32_t *)(p + 1);
+        if (tgt != va) continue;
+        *(int32_t *)(p + 1) = (int32_t)((uint32_t)(uintptr_t)hook - ((uint32_t)(uintptr_t)p + 5));
+        n++;
+    }
+    return n;
+}
+int redirect_calls_chain(uint32_t va, void *hook)
+{
+    int n = redirect_calls(va, hook);
+    if (g_stub_top)
+        for (uint8_t *p = (uint8_t *)(uintptr_t)STUB_LO; p + 5 <= g_stub_top; p++) {
+            if (*p != 0xE9) continue;
+            uint32_t tgt = (uint32_t)(uintptr_t)p + 5 + *(int32_t *)(p + 1);
+            if (tgt != va) continue;
+            *(int32_t *)(p + 1) = (int32_t)((uint32_t)(uintptr_t)hook - ((uint32_t)(uintptr_t)p + 5));
+            n++;
+        }
+    return n;
+}
+void rh_patch_vtbl(void *obj, int slot, void *fn, void **orig)
+{
+    void **vt = *(void ***)obj;
+    if (vt[slot] == fn) return;
+    DWORD old; VirtualProtect(&vt[slot], 4, PAGE_READWRITE, &old);
+    if (orig) *orig = vt[slot];
+    vt[slot] = fn;
+    VirtualProtect(&vt[slot], 4, old, &old);
+}
+
+/* ---- fixed-address host objects (fake COM objects, command line, environment) ---- */
+#define FIXED_LO 0x5f080000u
+#define FIXED_SZ 0x10000u
+static uint8_t *g_fixed_top;
+void *rh_fixed_alloc(size_t n)
+{
+    if (!g_fixed_top) {
+        g_fixed_top = VirtualAlloc((void *)(uintptr_t)FIXED_LO, FIXED_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        if (g_fixed_top != (uint8_t *)(uintptr_t)FIXED_LO) rh_fatal("cannot map the fixed object page at %08x", FIXED_LO);
+    }
+    uint8_t *p = g_fixed_top;
+    g_fixed_top += (n + 15) & ~(size_t)15;
+    if (g_fixed_top > (uint8_t *)(uintptr_t)(FIXED_LO + FIXED_SZ)) rh_fatal("fixed object page exhausted");
+    return memset(p, 0, n);
+}
+
+/* ---- fixed-address main stack (TEB bounds set: SEH rejects records outside them) ---- */
+#define MAIN_STACK_LO 0x58000000u
+#define MAIN_STACK_HI 0x59000000u
+#define STACK_GUARD   0x10000u
+static void stacks_init(void)
+{
+    if (VirtualAlloc((void *)(uintptr_t)MAIN_STACK_LO, MAIN_STACK_HI - MAIN_STACK_LO, MEM_RESERVE, PAGE_READWRITE) != (void *)(uintptr_t)MAIN_STACK_LO)
+        rh_fatal("cannot reserve the fixed stack at %08x (err %lu)", MAIN_STACK_LO, GetLastError());
+    if (!VirtualAlloc((void *)(uintptr_t)(MAIN_STACK_LO + STACK_GUARD), MAIN_STACK_HI - MAIN_STACK_LO - STACK_GUARD, MEM_COMMIT, PAGE_READWRITE))
+        rh_fatal("cannot commit the fixed stack (err %lu)", GetLastError());
+}
+static uint32_t __attribute__((noinline)) call_on_stack(void *fn, void *arg, uint32_t lo, uint32_t top)
+{
+    NT_TIB *tib = (NT_TIB *)NtCurrentTeb();
+    void *ob = tib->StackBase, *ol = tib->StackLimit; struct _EXCEPTION_REGISTRATION_RECORD *oe = tib->ExceptionList;
+    tib->StackBase = (void *)(uintptr_t)MAIN_STACK_HI; tib->StackLimit = (void *)(uintptr_t)(lo + STACK_GUARD);
+    tib->ExceptionList = (void *)(uintptr_t)0xffffffffu;
+    uint32_t r;
+    __asm__ volatile(
+        "movl %%esp, %%esi\n\t"
+        "movl %3, %%esp\n\t"
+        "pushl %2\n\t"
+        "call *%1\n\t"
+        "movl %%esi, %%esp\n\t"
+        : "=a"(r) : "r"(fn), "r"(arg), "r"(top - 64) : "esi", "ecx", "edx", "memory", "cc");
+    tib->StackBase = ob; tib->StackLimit = ol; tib->ExceptionList = oe;
+    return r;
+}
+
+/* ---- the virtual clock ----
+ * tick = Presents completed. QPC = base + tick·(qpf/60) + creep·(qpf/1000); ms = base +
+ * tick·1000/60 + creep. Integer formulas: the pacer's Δqpc·60/qpf is exactly 1.0 per Present. */
+#define VMS_BASE 1000000u
+static uint32_t g_calls_since_present, g_creep_ms;
+#define CREEP_AFTER 2000u
+static void clock_read(void)
+{
+    if (++g_calls_since_present > CREEP_AFTER) g_creep_ms++;
+}
+uint64_t rh_vqpc(void)
+{
+    return (uint64_t)VMS_BASE * (O.qpf / 1000u) + (uint64_t)g_frame * (O.qpf / 60u) + (uint64_t)g_creep_ms * (O.qpf / 1000u);
+}
+uint32_t rh_vms(void) { return VMS_BASE + (uint32_t)((uint64_t)g_frame * 1000u / 60u) + g_creep_ms; }
+void rh_clock_save(uint32_t s[4]) { s[0] = g_frame; s[1] = g_calls_since_present; s[2] = g_creep_ms; s[3] = 0; }
+void rh_clock_restore(const uint32_t s[4]) { g_calls_since_present = s[1]; g_creep_ms = s[2]; }
+
+static BOOL WINAPI my_QueryPerformanceCounter(LARGE_INTEGER *c) { clock_read(); c->QuadPart = (LONGLONG)rh_vqpc(); return TRUE; }
+static BOOL WINAPI my_QueryPerformanceFrequency(LARGE_INTEGER *f) { f->QuadPart = O.qpf; return TRUE; }
+static DWORD WINAPI my_timeGetTime(void) { clock_read(); return rh_vms(); }
+static DWORD WINAPI my_GetTickCount(void) { clock_read(); return rh_vms(); }
+static void vtime(SYSTEMTIME *t)
+{
+    uint32_t ms = rh_vms() - VMS_BASE, s = ms / 1000u;
+    memset(t, 0, sizeof *t); t->wYear = 2018; t->wMonth = 4; t->wDay = 12; t->wDayOfWeek = 4;
+    t->wHour = (WORD)(12 + (s / 3600) % 12); t->wMinute = (WORD)((s / 60) % 60); t->wSecond = (WORD)(s % 60);
+    t->wMilliseconds = (WORD)(ms % 1000u);
+}
+static void WINAPI my_GetLocalTime(SYSTEMTIME *t) { vtime(t); }
+static void WINAPI my_GetSystemTime(SYSTEMTIME *t) { vtime(t); }
+static void WINAPI my_GetSystemTimeAsFileTime(FILETIME *f) { SYSTEMTIME t; vtime(&t); SystemTimeToFileTime(&t, f); }
+static DWORD WINAPI my_GetTimeZoneInformation(TIME_ZONE_INFORMATION *z) { memset(z, 0, sizeof *z); return TIME_ZONE_ID_UNKNOWN; }
+static MMRESULT WINAPI my_timeGetDevCaps(LPTIMECAPS c, UINT n) { if (c && n >= sizeof *c) { c->wPeriodMin = 1; c->wPeriodMax = 1000000; } return TIMERR_NOERROR; }
+static MMRESULT WINAPI my_timePeriod(UINT p) { (void)p; return TIMERR_NOERROR; }
+
+/* ---- process identity the CRT copies into retail memory at startup ---- */
+static char *g_cmdline, *g_envA;
+static WCHAR *g_envW;
+static LPSTR WINAPI my_GetCommandLineA(void) { return g_cmdline; }
+static LPCH WINAPI my_GetEnvironmentStrings(void) { return g_envA; }
+static LPWCH WINAPI my_GetEnvironmentStringsW(void) { return g_envW; }
+static BOOL WINAPI my_FreeEnvironmentStringsA(LPCH p) { (void)p; return TRUE; }
+static BOOL WINAPI my_FreeEnvironmentStringsW(LPWCH p) { (void)p; return TRUE; }
+static VOID WINAPI my_GetStartupInfoA(LPSTARTUPINFOA si) { memset(si, 0, sizeof *si); si->cb = sizeof *si; si->wShowWindow = SW_SHOWNORMAL; }
+static HANDLE WINAPI my_GetStdHandle(DWORD n) { (void)n; return INVALID_HANDLE_VALUE; }
+static HMODULE WINAPI my_GetModuleHandleA(LPCSTR n) { return n ? GetModuleHandleA(n) : (HMODULE)0x400000; }
+static DWORD WINAPI my_GetModuleFileNameA(HMODULE h, LPSTR buf, DWORD n)
+{
+    if (!h || h == (HMODULE)0x400000) { snprintf(buf, n, "%s\\ys6_win_dx9.exe", g_gamedir_abs); return (DWORD)strlen(buf); }
+    return GetModuleFileNameA(h, buf, n);
+}
+static LPTOP_LEVEL_EXCEPTION_FILTER WINAPI my_SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER f)
+{ SetUnhandledExceptionFilter(f); return NULL; }
+static BOOL WINAPI my_IsDebuggerPresent(void) { return FALSE; }   /* WinMain branches on it */
+static void WINAPI my_GlobalMemoryStatus(LPMEMORYSTATUS m)
+{
+    memset(m, 0, sizeof *m); m->dwLength = sizeof *m; m->dwMemoryLoad = 25;
+    m->dwTotalPhys = m->dwAvailPhys = 0x7ff00000u; m->dwTotalPageFile = m->dwAvailPageFile = 0x7ff00000u;
+    m->dwTotalVirtual = 0xfffe0000u; m->dwAvailVirtual = 0xc0000000u;
+}
+static BOOL WINAPI my_GetDiskFreeSpaceA(LPCSTR root, LPDWORD spc, LPDWORD bps, LPDWORD freec, LPDWORD totc)
+{
+    (void)root;
+    if (spc) *spc = 8;
+    if (bps) *bps = 512;
+    if (freec) *freec = 0x01000000u;
+    if (totc) *totc = 0x04000000u;
+    return TRUE;
+}
+static BOOL WINAPI my_GetUserNameA(LPSTR buf, LPDWORD n)
+{
+    static const char u[] = "rhost";
+    if (!n || *n < sizeof u) { if (n) *n = sizeof u; SetLastError(ERROR_INSUFFICIENT_BUFFER); return FALSE; }
+    memcpy(buf, u, sizeof u); *n = sizeof u; return TRUE;
+}
+/* single-instance: an unnamed mutex, and FindWindowA never finds another instance (parallel
+ * runs and a human playing the real game must not collide) */
+static HANDLE WINAPI my_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
+{ (void)name; HANDLE h = CreateMutexA(sa, own, NULL); SetLastError(0); return h; }
+static HANDLE WINAPI my_OpenMutexA(DWORD a, BOOL i, LPCSTR n) { (void)a; (void)i; (void)n; SetLastError(ERROR_FILE_NOT_FOUND); return NULL; }
+static HWND WINAPI my_FindWindowA(LPCSTR c, LPCSTR t) { (void)c; (void)t; return NULL; }
+static int WINAPI my_MessageBoxA(HWND h, LPCSTR text, LPCSTR cap, UINT t)
+{ (void)h; (void)t; rh_log("MessageBoxA [%s] %s (frame %u)\n", cap ? cap : "", text ? text : "", g_frame); return IDOK; }
+/* registry: a fresh machine — every key absent (D3D LoadDebugRuntime probe, …) */
+static LONG WINAPI my_RegOpenKeyExA(HKEY k, LPCSTR sub, DWORD o, REGSAM s, PHKEY out)
+{ (void)k; (void)o; (void)s; if (out) *out = NULL; rh_log("registry: RegOpenKeyExA(%s) -> not found\n", sub ? sub : ""); return ERROR_FILE_NOT_FOUND; }
+static LONG WINAPI my_RegCreateKeyExA(HKEY k, LPCSTR sub, DWORD r, LPSTR c, DWORD o, REGSAM s, LPSECURITY_ATTRIBUTES sa, PHKEY out, LPDWORD disp)
+{ (void)k; (void)r; (void)c; (void)o; (void)s; (void)sa; (void)disp; if (out) *out = NULL; rh_log("registry: RegCreateKeyExA(%s) -> refused\n", sub ? sub : ""); return ERROR_ACCESS_DENIED; }
+/* ShellExecute-likes / crash reporter: never spawn processes */
+static BOOL WINAPI my_CreateProcessA(LPCSTR a, LPSTR c, LPSECURITY_ATTRIBUTES p, LPSECURITY_ATTRIBUTES t, BOOL i, DWORD f, LPVOID e, LPCSTR d, LPSTARTUPINFOA si, LPPROCESS_INFORMATION pi)
+{ (void)a; (void)p; (void)t; (void)i; (void)f; (void)e; (void)d; (void)si; (void)pi; rh_log("CreateProcessA(%s) refused (frame %u)\n", c ? c : "", g_frame); SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
+
+/* COM (DirectShow movie playback, FUN_00425d80 / Object_425A10): logged, passed through */
+static HRESULT WINAPI my_CoCreateInstance(REFCLSID c, LPUNKNOWN o, DWORD ctx, REFIID i, LPVOID *out)
+{
+    HRESULT r = CoCreateInstance(c, o, ctx, i, out);
+    rh_log("CoCreateInstance({%08lx-%04x-%04x-…}, iid {%08lx-…}) = %08lx (frame %u)\n", (unsigned long)c->Data1, c->Data2, c->Data3,
+           (unsigned long)i->Data1, (unsigned long)r, g_frame);
+    return r;
+}
+
+/* the /GS cookie: keep the default (0xBB40E64E) — the CRT mixes pid/tid/time into it */
+static void __cdecl my_security_init_cookie(void) { G32(0x56c068) = ~G32(0x56c064); }
+
+/* ---- window + message hermeticity ---- */
+static WNDPROC g_wndproc_orig[4]; static int g_nclass;
+static int g_activated;
+static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
+{
+    switch (m) {
+    case WM_ACTIVATEAPP: case WM_ACTIVATE: case WM_NCACTIVATE: case WM_TIMER: case WM_SETFOCUS: case WM_KILLFOCUS:
+    case WM_KEYDOWN: case WM_KEYUP: case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
+    case WM_MOUSEMOVE: case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_RBUTTONDOWN: case WM_RBUTTONUP:
+    case WM_MBUTTONDOWN: case WM_MBUTTONUP: case WM_MOUSEWHEEL: case WM_SETCURSOR: case WM_NCHITTEST:
+    case WM_DISPLAYCHANGE: case WM_DEVICECHANGE: case WM_POWERBROADCAST: case WM_SYSCOMMAND:
+        return DefWindowProcA(h, m, w, l);
+    case WM_PAINT: { PAINTSTRUCT ps; BeginPaint(h, &ps); EndPaint(h, &ps); return 0; }
+    case WM_CLOSE:
+        if (O.record) rh_finish("window-closed");
+        return 0;
+    default:
+        return CallWindowProcA(orig, h, m, w, l);
+    }
+}
+static LRESULT CALLBACK filt0(HWND h, UINT m, WPARAM w, LPARAM l) { return filter_proc(h, m, w, l, g_wndproc_orig[0]); }
+static LRESULT CALLBACK filt1(HWND h, UINT m, WPARAM w, LPARAM l) { return filter_proc(h, m, w, l, g_wndproc_orig[1]); }
+static LRESULT CALLBACK filt2(HWND h, UINT m, WPARAM w, LPARAM l) { return filter_proc(h, m, w, l, g_wndproc_orig[2]); }
+static LRESULT CALLBACK filt3(HWND h, UINT m, WPARAM w, LPARAM l) { return filter_proc(h, m, w, l, g_wndproc_orig[3]); }
+static WNDPROC g_filt[4] = { filt0, filt1, filt2, filt3 };
+static ATOM WINAPI my_RegisterClassExA(const WNDCLASSEXA *wc)
+{
+    if (g_nclass >= 4) rh_fatal("more than 4 window classes");
+    WNDCLASSEXA c = *wc;
+    g_wndproc_orig[g_nclass] = c.lpfnWndProc;
+    c.lpfnWndProc = g_filt[g_nclass];
+    c.hbrBackground = rh_gdi_real(c.hbrBackground);
+    ATOM a = RegisterClassExA(&c);
+    rh_log("window class '%s' wndproc %p (filtered)\n", HIWORD((uintptr_t)c.lpszClassName) ? c.lpszClassName : "#", (void *)g_wndproc_orig[g_nclass]);
+    g_nclass++;
+    return a;
+}
+static HWND WINAPI my_CreateWindowExA(DWORD ex, LPCSTR cls, LPCSTR name, DWORD st, int x, int y, int w, int h, HWND p, HMENU m, HINSTANCE i, LPVOID lp)
+{
+    if (O.quiet) { ex |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW; x = -8000; y = -8000; }
+    HWND r = CreateWindowExA(ex, cls, name, st, x, y, w, h, p, m, i, lp);
+    rh_log("CreateWindowExA('%s', %dx%d style %08lx) = %p\n", name ? name : "", w, h, (unsigned long)st, (void *)r);
+    return r;
+}
+static void maybe_activate(HWND hw)
+{
+    if (g_activated) return;
+    WNDPROC orig = (WNDPROC)(uintptr_t)GetClassLongPtrA(hw, GCLP_WNDPROC);
+    for (int i = 0; i < g_nclass; i++) if (orig == g_filt[i]) {
+        g_activated = 1;
+        rh_log("synthetic WM_ACTIVATEAPP(1) to the game window (frame %u)\n", g_frame);
+        CallWindowProcA(g_wndproc_orig[i], hw, WM_ACTIVATEAPP, 1, 0);
+        CallWindowProcA(g_wndproc_orig[i], hw, WM_ACTIVATE, WA_ACTIVE, 0);
+        return;
+    }
+}
+static BOOL WINAPI my_SetWindowPos(HWND hw, HWND after, int x, int y, int cx, int cy, UINT fl)
+{
+    UINT f0 = fl;
+    if (O.quiet) { x = -8000; y = -8000; fl |= SWP_NOACTIVATE | SWP_NOZORDER; fl &= ~SWP_NOMOVE; after = NULL; }
+    BOOL r = SetWindowPos(hw, after, x, y, cx, cy, fl);
+    if (f0 & SWP_SHOWWINDOW) maybe_activate(hw);
+    return r;
+}
+static BOOL WINAPI my_MoveWindow(HWND hw, int x, int y, int w, int h, BOOL rp)
+{ if (O.quiet) { x = -8000; y = -8000; } return MoveWindow(hw, x, y, w, h, rp); }
+static BOOL WINAPI my_ShowWindow(HWND hw, int cmd)
+{
+    BOOL r = ShowWindow(hw, O.quiet && cmd != SW_HIDE ? SW_SHOWNOACTIVATE : cmd);
+    if (cmd != SW_HIDE) maybe_activate(hw);
+    return r;
+}
+static BOOL WINAPI my_SetForegroundWindow(HWND hw) { return O.quiet ? TRUE : SetForegroundWindow(hw); }
+static HWND WINAPI my_SetFocus(HWND hw) { return O.quiet ? hw : SetFocus(hw); }
+static HWND WINAPI my_GetForegroundWindow(void) { return O.quiet ? NULL : GetForegroundWindow(); }
+static HWND WINAPI my_GetActiveWindow(void) { return O.quiet ? NULL : GetActiveWindow(); }
+static BOOL WINAPI my_SetCursorPos(int x, int y) { (void)x; (void)y; return TRUE; }
+static BOOL WINAPI my_GetCursorPos(LPPOINT p) { p->x = p->y = 0; return TRUE; }
+static BOOL WINAPI my_ClipCursor(const RECT *r) { (void)r; return TRUE; }
+static BOOL WINAPI my_AttachThreadInput(DWORD a, DWORD b, BOOL f) { (void)a; (void)b; (void)f; return TRUE; }
+static BOOL WINAPI my_SystemParametersInfoA(UINT a, UINT u, PVOID p, UINT f)
+{
+    if (a == SPI_GETWORKAREA && p) { RECT *r = p; r->left = 0; r->top = 0; r->right = 1920; r->bottom = 1040; return TRUE; }
+    if (f & (SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) { rh_log("SystemParametersInfoA(%u) set refused\n", a); return TRUE; }
+    return SystemParametersInfoA(a, u, p, f);
+}
+static int WINAPI my_GetSystemMetrics(int i)
+{
+    switch (i) {
+    case SM_CXSCREEN: return 1920;
+    case SM_CYSCREEN: return 1080;
+    default: return GetSystemMetrics(i);
+    }
+}
+
+/* ---- coverage: one-shot INT3 at listed entries ---- */
+static uint32_t *g_cov_va; static uint8_t *g_cov_orig; static uint32_t *g_cov_hit; static int g_cov_n;
+static int cov_find(uint32_t va)
+{ int lo = 0, hi = g_cov_n - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (g_cov_va[m] == va) return m; if (g_cov_va[m] < va) lo = m + 1; else hi = m - 1; } return -1; }
+static LONG CALLBACK cov_veh(EXCEPTION_POINTERS *e)
+{
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT) return EXCEPTION_CONTINUE_SEARCH;
+    uint32_t a = (uint32_t)(uintptr_t)e->ExceptionRecord->ExceptionAddress;
+    int i = cov_find(a);
+    if (i < 0) return EXCEPTION_CONTINUE_SEARCH;
+    *(volatile uint8_t *)(uintptr_t)a = g_cov_orig[i];
+    if (!g_cov_hit[i]) g_cov_hit[i] = g_frame + 1;
+    e->ContextRecord->Eip = a;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+static int cmpu(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
+static void cov_install(void)
+{
+    FILE *f = fopen(O.coverage, "r"); if (!f) rh_fatal("cannot read %s", O.coverage);
+    unsigned v; int cap = 4096; g_cov_va = malloc(cap * 4);
+    while (fscanf(f, "%x", &v) == 1) {
+        if (v < RT_TEXT_LO || v >= RT_TEXT_LO + RT_TEXT_SZ) continue;
+        if (g_cov_n == cap) { cap *= 2; g_cov_va = realloc(g_cov_va, cap * 4); }
+        g_cov_va[g_cov_n++] = v;
+    }
+    fclose(f);
+    qsort(g_cov_va, g_cov_n, 4, cmpu);
+    g_cov_orig = malloc(g_cov_n); g_cov_hit = calloc(g_cov_n, 4);
+    AddVectoredExceptionHandler(1, cov_veh);
+    for (int i = 0; i < g_cov_n; i++) { g_cov_orig[i] = *(uint8_t *)(uintptr_t)g_cov_va[i]; *(uint8_t *)(uintptr_t)g_cov_va[i] = 0xCC; }
+    rh_log("coverage: %d entries armed\n", g_cov_n);
+}
+static void cov_dump(void)
+{
+    if (!g_cov_n) return;
+    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\coverage.txt", O.rundir);
+    FILE *f = fopen(p, "w"); if (!f) return;
+    int hits = 0;
+    for (int i = 0; i < g_cov_n; i++) if (g_cov_hit[i]) { fprintf(f, "%08x %u\n", g_cov_va[i], g_cov_hit[i] - 1); hits++; }
+    fclose(f);
+    rh_log("coverage: %d/%d hit\n", hits, g_cov_n);
+}
+
+/* ---- --watch-write VA@FRAME: hardware write watchpoints; --trap VA: register dumps ---- */
+static uint32_t g_wva[4], g_wfr[4], g_wlast[4]; static int g_nw, g_warmed; static long g_whits[4];
+#define WATCH_ARM_CODE 0xE0551001u
+static void stack_chain(char *b, size_t n, uint32_t esp)
+{
+    int k = 0; size_t o = 0; b[0] = 0;
+    for (int i = 0; i < 512 && k < 6; i++) {
+        uint32_t v = ((uint32_t *)(uintptr_t)esp)[i];
+        if (v >= RT_TEXT_LO && v < RT_TEXT_LO + RT_TEXT_SZ) { o += snprintf(b + o, n - o, "%s%x", k ? "<" : "", v); k++; }
+    }
+}
+static LONG CALLBACK watch_veh(EXCEPTION_POINTERS *e)
+{
+    CONTEXT *c = e->ContextRecord;
+    if (e->ExceptionRecord->ExceptionCode == WATCH_ARM_CODE) {
+        uint32_t dr7 = 0;
+        for (int i = 0; i < g_nw; i++) if (g_warmed & (1 << i)) {
+            (&c->Dr0)[i] = g_wva[i];
+            dr7 |= (1u << (2 * i)) | (1u << (16 + 4 * i)) | (3u << (18 + 4 * i));
+        }
+        c->Dr7 = dr7;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_SINGLE_STEP) return EXCEPTION_CONTINUE_SEARCH;
+    uint32_t dr6 = c->Dr6;
+    int hit = 0;
+    for (int i = 0; i < g_nw; i++) if (dr6 & (1u << i)) {
+        hit = 1;
+        if (c->Eip >= 0x5f010000u && c->Eip < 0x5f050000u) continue;
+        uint32_t nv = G32(g_wva[i]);
+        int changed = nv != g_wlast[i]; g_wlast[i] = nv;
+        if (g_whits[i]++ < 40 || (changed && g_whits[i] < 1000000)) {
+            char st[128]; stack_chain(st, sizeof st, c->Esp);
+            rh_log("watch %08x f%u eip=%08x val=%08x [%s]\n", g_wva[i], g_frame, c->Eip, G32(g_wva[i]), st);
+        }
+    }
+    if (!hit) return EXCEPTION_CONTINUE_SEARCH;
+    c->Dr6 = 0;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+static uint32_t g_tva[8]; static int g_ntrap; static uint8_t g_torig[8]; static long g_thits[8]; static int g_trearm = -1;
+static LONG CALLBACK trap_veh(EXCEPTION_POINTERS *e)
+{
+    CONTEXT *c = e->ContextRecord;
+    uint32_t a = (uint32_t)(uintptr_t)e->ExceptionRecord->ExceptionAddress;
+    if (e->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT) {
+        for (int i = 0; i < g_ntrap; i++) if (g_tva[i] == a) {
+            if (g_thits[i]++ < (long)O.trap_max)
+                rh_log("trap %08x f%u ret=%08x eax=%08lx ebx=%08lx ecx=%08lx edx=%08lx esi=%08lx edi=%08lx ebp=%08lx esp=%08lx\n", a, g_frame,
+                       *(uint32_t *)(uintptr_t)c->Esp, c->Eax, c->Ebx, c->Ecx, c->Edx, c->Esi, c->Edi, c->Ebp, c->Esp);
+            *(volatile uint8_t *)(uintptr_t)a = g_torig[i];
+            c->Eip = a; c->EFlags |= 0x100; g_trearm = i;
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    if (e->ExceptionRecord->ExceptionCode == EXCEPTION_SINGLE_STEP && g_trearm >= 0 && !(c->Dr6 & 0xf)) {
+        *(volatile uint8_t *)(uintptr_t)g_tva[g_trearm] = 0xCC; g_trearm = -1;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+static void watch_arm_due(void)
+{
+    int arm = 0;
+    for (int i = 0; i < g_nw; i++) if (!(g_warmed & (1 << i)) && g_wfr[i] == g_frame) { g_warmed |= 1 << i; arm = 1; }
+    if (arm) { RaiseException(WATCH_ARM_CODE, 0, 0, NULL); rh_log("watch: armed at frame %u\n", g_frame); }
+}
+
+/* ---- the frame boundary ---- */
+static void finish(const char *why);
+void rh_finish(const char *why) { finish(why); }
+static LARGE_INTEGER g_t0, g_qf;
+static int is_dump_frame(uint32_t f) { for (int i = 0; i < O.n_dump; i++) if (O.dump_at[i] == f) return 1; return 0; }
+static void dump_now(const char *tag)
+{
+    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\state_%s.rhs", O.rundir, tag);
+    rh_state_dump(p);
+}
+static void watch_str(char *wb, size_t n)
+{
+    size_t wo = 0; wb[0] = 0;
+    for (int i = 0; i < O.n_watch; i++) wo += snprintf(wb + wo, n - wo, " %x=%d", O.watch[i], (int)G32(O.watch[i]));
+}
+/* runs at the ENTRY of every Present (the frame's back buffer is complete): frame g_frame ends */
+static void on_present(void)
+{
+    if (g_finished) return;
+    if (g_nw) watch_arm_due();
+    char t[32]; snprintf(t, sizeof t, "f%06u", g_frame);
+    if (is_dump_frame(g_frame)) dump_now(t);
+    for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == g_frame) rh_shot(t);
+    if (O.shot_every && g_frame % O.shot_every == 0) rh_shot(t);
+    if (O.log_every && g_frame % O.log_every == 0) {
+        uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
+        char wb[256]; watch_str(wb, sizeof wb);
+        rh_log("frame %u vms=%u creep=%u mt=%u cw=%04x%s\n", g_frame, rh_vms(), g_creep_ms, G32(g_ed->mt_index), cw, wb);
+    }
+    if (O.hash_every && g_frame % O.hash_every == 0) {
+        rh_hash_t h; rh_state_hash(&h);
+        rh_log("hash f%u full=%016llx sem=%016llx masked=%u\n", g_frame, (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked);
+    }
+    if (g_frame >= O.frames) finish("frames");
+    g_frame++;
+    g_calls_since_present = 0;
+    rh_dinput_frame(g_frame);
+    rh_thread_frame();
+    if (O.realtime) {
+        LARGE_INTEGER q; QueryPerformanceCounter(&q);
+        double due = g_frame * (1000.0 / 60.0), now = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
+        if (due > now + 1) Sleep((DWORD)(due - now));
+    }
+    rh_scrub_here();
+}
+
+static void finish(const char *why)
+{
+    if (g_finished) return;
+    g_finished = 1;
+    rh_trace_finish();
+    cov_dump();
+    rh_hooks_report();
+    rh_dinput_report();
+    rh_sound_report();
+    rh_thread_report();
+    rh_log("scrub: %ld thunks, %llu dirty pages zeroed; d3d create flags %08x\n", rh_scrub_thunks(), (unsigned long long)rh_scrub_pages(), rh_d3d_create_flags());
+    if (is_dump_frame(0xffffffffu)) dump_now("end");
+    for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == 0xffffffffu) rh_shot("end");
+    char hs[256]; rh_heap_stats(hs, sizeof hs);
+    rh_log("%s\n", hs);
+    if (O.log_ext) rh_state_ext_report();
+    rh_hash_t h; rh_state_hash(&h);
+    LARGE_INTEGER q; QueryPerformanceCounter(&q);
+    double ms = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
+    uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
+    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x %s\n",
+           !strcmp(why, "fatal") ? "fatal" : !strcmp(why, "game-exit") ? "exit" : "ok", why, g_frame, G32(g_ed->mt_index), rh_vms(),
+           (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked, h.bytes, ms, ms > 0 ? g_frame * 1000.0 / ms : 0.0,
+           g_creep_ms, cw, rh_trace_status());
+    if (O.stall_ms) Sleep(O.stall_ms);
+    if (g_logf) fclose(g_logf);
+    ExitProcess(0);
+}
+static VOID WINAPI my_ExitProcess(UINT code) { if (!g_finished) { rh_log("retail ExitProcess(%u) at frame %u\n", code, g_frame); finish("game-exit"); } ExitProcess(code); }
+
+/* ---- CLI ---- */
+static void usage(void)
+{
+    fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
+                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
+                    "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
+                    "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber]\n"
+                    "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
+    ExitProcess(2);
+}
+static void parse_list(const char *s, uint32_t *out, int *n, int max)
+{
+    char b[512]; snprintf(b, sizeof b, "%s", s);
+    for (char *t = strtok(b, ","); t && *n < max; t = strtok(NULL, ","))
+        out[(*n)++] = !strcmp(t, "end") ? 0xffffffffu : strtoul(t, 0, 0);
+}
+static void parse(int argc, char **argv)
+{
+    O.tail = 120; O.log_every = 600; O.quiet = 1; O.qpf = 6000000u;
+    O.stall_wall_ms = 60000; O.scrub_kb = 32; O.trap_max = 50;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i];
+        #define ARG() (i + 1 < argc ? argv[++i] : (usage(), (char *)0))
+        if (!strcmp(a, "--exe")) O.exe = ARG();
+        else if (!strcmp(a, "--game")) O.gamedir = ARG();
+        else if (!strcmp(a, "--run")) O.rundir = ARG();
+        else if (!strcmp(a, "--edition")) O.edition = ARG();
+        else if (!strcmp(a, "--frames")) O.frames = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--trace")) O.trace = ARG();
+        else if (!strcmp(a, "--record")) { O.record = ARG(); O.realtime = 1; O.quiet = 0; }
+        else if (!strcmp(a, "--realtime")) O.realtime = 1;
+        else if (!strcmp(a, "--dump-at")) parse_list(ARG(), O.dump_at, &O.n_dump, 16);
+        else if (!strcmp(a, "--shot-at")) parse_list(ARG(), O.shot_at, &O.n_shot, 64);
+        else if (!strcmp(a, "--shot-every")) O.shot_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--hash-every")) O.hash_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--log-every")) O.log_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--tail")) O.tail = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--hook")) O.hooks = ARG();
+        else if (!strcmp(a, "--coverage")) O.coverage = ARG();
+        else if (!strcmp(a, "--stall-ms")) O.stall_ms = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--stall-wall")) O.stall_wall_ms = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--qpf")) O.qpf = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--scrub-kb")) O.scrub_kb = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--audible")) O.audible = 1;
+        else if (!strcmp(a, "--silent")) O.silent = 1;
+        else if (!strcmp(a, "--show")) O.quiet = 0;
+        else if (!strcmp(a, "--quiet")) O.quiet = 1;
+        else if (!strcmp(a, "--no-arena")) O.no_arena = 1;
+        else if (!strcmp(a, "--no-overlay")) O.no_overlay = 1;
+        else if (!strcmp(a, "--no-fiber")) O.no_fiber = 1;
+        else if (!strcmp(a, "--log-files")) O.log_files = 1;
+        else if (!strcmp(a, "--log-heap")) O.log_heap = 1;
+        else if (!strcmp(a, "--log-ext")) O.log_ext = 1;
+        else if (!strcmp(a, "--log-sound")) O.log_sound = 1;
+        else if (!strcmp(a, "--log-input")) O.log_input = 1;
+        else if (!strcmp(a, "--log-thread")) O.log_thread = 1;
+        else if (!strcmp(a, "--watch-write")) {
+            char b[256]; snprintf(b, sizeof b, "%s", ARG());
+            for (char *t = strtok(b, ","); t && g_nw < 4; t = strtok(NULL, ",")) {
+                char *at = strchr(t, '@'); g_wfr[g_nw] = at ? strtoul(at + 1, 0, 0) : 0; if (at) *at = 0;
+                g_wva[g_nw++] = strtoul(t, 0, 16) & ~3u;
+            }
+        }
+        else if (!strcmp(a, "--trap-max")) O.trap_max = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--trap")) {
+            char b[256]; snprintf(b, sizeof b, "%s", ARG());
+            for (char *t = strtok(b, ","); t && g_ntrap < 8; t = strtok(NULL, ",")) g_tva[g_ntrap++] = strtoul(t, 0, 16);
+        }
+        else if (!strcmp(a, "--watch")) {
+            char b[256]; snprintf(b, sizeof b, "%s", ARG());
+            for (char *t = strtok(b, ","); t && O.n_watch < 16; t = strtok(NULL, ",")) O.watch[O.n_watch++] = strtoul(t, 0, 16);
+        }
+        else { fprintf(stderr, "unknown option %s\n", a); usage(); }
+        #undef ARG
+    }
+    if (!O.exe || !O.gamedir || !O.rundir) usage();
+    if (O.qpf % 60000u) { fprintf(stderr, "--qpf must be a multiple of 60000\n"); usage(); }
+    static char rec_abs[MAX_PATH];
+    if (O.record && !strchr(O.record, ':') && O.record[0] != '\\') { snprintf(rec_abs, sizeof rec_abs, "%s\\%s", O.rundir, O.record); O.record = rec_abs; }
+    if (!O.frames) O.frames = O.record ? 0xfffffff0u : O.trace ? 0 : 3000u;
+}
+
+static void load_volatile(void)
+{
+    rh_state_volatile_add(g_ed->hwnd_slot[0]);
+    rh_state_volatile_add(g_ed->hwnd_slot[1]);
+    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\volatile.txt", O.rundir);
+    FILE *f = fopen(p, "r"); if (!f) return;
+    char line[256]; unsigned v; int n = 0;
+    while (fgets(line, sizeof line, f)) if (sscanf(line, "%x", &v) == 1) { rh_state_volatile_add(v); n++; }
+    fclose(f);
+    rh_log("volatile: %d masked addresses\n", n);
+}
+
+static void layout_from_pe(void)
+{
+    IMAGE_NT_HEADERS32 *nt = (void *)(0x400000 + ((IMAGE_DOS_HEADER *)0x400000)->e_lfanew);
+    RT_IMG_HI = 0x400000u + nt->OptionalHeader.SizeOfImage;
+    IMAGE_SECTION_HEADER *s = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        uint32_t lo = 0x400000u + s[i].VirtualAddress;
+        if (!memcmp(s[i].Name, ".text", 6)) { RT_TEXT_LO = lo; RT_TEXT_SZ = s[i].Misc.VirtualSize; }
+        if (!memcmp(s[i].Name, ".data", 6)) { RT_DATA_LO = lo; RT_DATA_HI = (lo + s[i].Misc.VirtualSize + 3u) & ~3u; }
+    }
+    for (size_t i = 0; i < sizeof EDITIONS / sizeof *EDITIONS; i++)
+        if (EDITIONS[i].image_size == nt->OptionalHeader.SizeOfImage &&
+            EDITIONS[i].entry == 0x400000u + nt->OptionalHeader.AddressOfEntryPoint &&
+            (!O.edition || !strcmp(O.edition, EDITIONS[i].tag))) g_ed = &EDITIONS[i];
+    if (!g_ed) rh_fatal("unsupported edition (SizeOfImage %08x entry %08x) — add its VAs to EDITIONS",
+                        nt->OptionalHeader.SizeOfImage, 0x400000u + nt->OptionalHeader.AddressOfEntryPoint);
+}
+
+/* wall-clock watchdog (host thread; reads g_frame only): no Present for --stall-wall ms → stalled */
+static DWORD WINAPI watchdog(LPVOID p)
+{
+    (void)p;
+    uint32_t last = 0xffffffffu; DWORD since = GetTickCount();
+    for (;;) {
+        Sleep(500);
+        if (g_finished) return 0;
+        if (g_frame != last) { last = g_frame; since = GetTickCount(); continue; }
+        if (GetTickCount() - since > O.stall_wall_ms) {
+            rh_log("STALL: no Present for %u ms wall at frame %u\nRESULT status=stalled reason=wall frame=%u mt=%u\n",
+                   O.stall_wall_ms, g_frame, g_frame, G32(g_ed->mt_index));
+            if (g_logf) fflush(g_logf);
+            ExitProcess(4);
+        }
+    }
+}
+
+/* host-only overrides that never enter a system DLL or that switch fibers: no scrub thunk */
+extern void *rh_thread_noscrub[], *rh_handles_noscrub[];
+void *rh_scrub_skip[64] = { (void *)my_QueryPerformanceCounter, (void *)my_QueryPerformanceFrequency,
+                            (void *)my_timeGetTime, (void *)my_GetTickCount, (void *)my_GetLocalTime, NULL };
+
+RETAIL_HOLE_DEFINE
+
+int main(int argc, char **argv)
+{
+    parse(argc, argv);
+    QueryPerformanceFrequency(&g_qf); QueryPerformanceCounter(&g_t0);
+    CreateDirectoryA(O.rundir, NULL);
+    char lp[MAX_PATH]; snprintf(lp, sizeof lp, "%s\\rhost.log", O.rundir);
+    g_logf = fopen(lp, "w");
+    g_log = stdout;
+    if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
+    if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
+    stacks_init();
+    GetFullPathNameA(O.gamedir, sizeof g_gamedir_abs, g_gamedir_abs, NULL);
+    for (size_t l = strlen(g_gamedir_abs); l && g_gamedir_abs[l - 1] == '\\'; ) g_gamedir_abs[--l] = 0;
+    char exe_abs[MAX_PATH]; GetFullPathNameA(O.exe, sizeof exe_abs, exe_abs, NULL);
+    if (!SetCurrentDirectoryA(g_gamedir_abs)) rh_fatal("cannot cd to %s", g_gamedir_abs);
+    retail_image_t img;
+    if (retail_map(exe_abs, &img, 1)) rh_fatal("map %s failed", exe_abs);
+    layout_from_pe();
+    rh_log("rhost: mapped %s edition=%s (imports %d resolved, %d stubbed) entry=%08x text=%08x+%x data=%08x..%08x\n",
+           exe_abs, g_ed->tag, img.n_imports_resolved, img.n_imports_stubbed, img.entry, RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI);
+    iat_override("GetModuleHandleA", my_GetModuleHandleA);
+    iat_override("GetModuleFileNameA", my_GetModuleFileNameA);
+    iat_try("SetUnhandledExceptionFilter", my_SetUnhandledExceptionFilter);
+    iat_override("ExitProcess", my_ExitProcess);
+    g_cmdline = rh_fixed_alloc(MAX_PATH + 8);
+    snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\ys6_win_dx9.exe\"", g_gamedir_abs);
+    static const char envA[] = "SystemRoot=C:\\Windows\0\0";
+    static const WCHAR envW[] = L"SystemRoot=C:\\Windows\0\0";
+    g_envA = rh_fixed_alloc(sizeof envA); memcpy(g_envA, envA, sizeof envA);
+    g_envW = rh_fixed_alloc(sizeof envW); memcpy(g_envW, envW, sizeof envW);
+    iat_override("GetCommandLineA", my_GetCommandLineA);
+    iat_try("GetEnvironmentStrings", my_GetEnvironmentStrings);
+    iat_try("GetEnvironmentStringsW", my_GetEnvironmentStringsW);
+    iat_try("FreeEnvironmentStringsA", my_FreeEnvironmentStringsA);
+    iat_try("FreeEnvironmentStringsW", my_FreeEnvironmentStringsW);
+    iat_override("GetStartupInfoA", my_GetStartupInfoA);
+    iat_override("GetStdHandle", my_GetStdHandle);
+    iat_override("QueryPerformanceCounter", my_QueryPerformanceCounter);
+    iat_override("QueryPerformanceFrequency", my_QueryPerformanceFrequency);
+    iat_override("timeGetTime", my_timeGetTime);
+    iat_override("GetTickCount", my_GetTickCount);
+    iat_override("GetLocalTime", my_GetLocalTime);
+    iat_override("GetSystemTime", my_GetSystemTime);
+    iat_override("GetSystemTimeAsFileTime", my_GetSystemTimeAsFileTime);
+    iat_override("GetTimeZoneInformation", my_GetTimeZoneInformation);
+    iat_override("timeGetDevCaps", my_timeGetDevCaps);
+    iat_override("timeBeginPeriod", my_timePeriod);
+    iat_override("timeEndPeriod", my_timePeriod);
+    iat_override("IsDebuggerPresent", my_IsDebuggerPresent);
+    iat_override("GlobalMemoryStatus", my_GlobalMemoryStatus);
+    iat_override("GetDiskFreeSpaceA", my_GetDiskFreeSpaceA);
+    iat_override("GetUserNameA", my_GetUserNameA);
+    iat_override("CreateMutexA", my_CreateMutexA);
+    iat_override("OpenMutexA", my_OpenMutexA);
+    iat_override("FindWindowA", my_FindWindowA);
+    iat_override("MessageBoxA", my_MessageBoxA);
+    iat_override("RegOpenKeyExA", my_RegOpenKeyExA);
+    iat_override("RegCreateKeyExA", my_RegCreateKeyExA);
+    iat_override("CreateProcessA", my_CreateProcessA);
+    iat_override("CoCreateInstance", my_CoCreateInstance);
+    iat_override("RegisterClassExA", my_RegisterClassExA);
+    iat_override("CreateWindowExA", my_CreateWindowExA);
+    iat_override("ShowWindow", my_ShowWindow);
+    iat_try("SetWindowPos", my_SetWindowPos);
+    iat_override("MoveWindow", my_MoveWindow);
+    iat_override("SetForegroundWindow", my_SetForegroundWindow);
+    iat_override("SetFocus", my_SetFocus);
+    iat_override("GetForegroundWindow", my_GetForegroundWindow);
+    iat_override("GetActiveWindow", my_GetActiveWindow);
+    iat_override("SetCursorPos", my_SetCursorPos);
+    iat_override("GetCursorPos", my_GetCursorPos);
+    iat_try("ClipCursor", my_ClipCursor);
+    iat_override("AttachThreadInput", my_AttachThreadInput);
+    iat_override("SystemParametersInfoA", my_SystemParametersInfoA);
+    iat_override("GetSystemMetrics", my_GetSystemMetrics);
+    if (!O.no_arena) rh_heap_install();
+    if (!O.no_overlay) rh_files_install();
+    rh_thread_install();                              /* before handles: thread handles are fakes */
+    rh_handles_install();                             /* after files/threads: wraps their overrides */
+    rh_gdi_install();
+    rh_dinput_install();
+    rh_sound_install();
+    rh_d3d_install(on_present);
+    int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
+    rh_log("hooks: security cookie init %d site(s)\n", nc);
+    load_volatile();
+    rh_trace_init();
+    rh_hooks_install();
+    if (O.coverage) cov_install();
+    if (g_nw) {
+        AddVectoredExceptionHandler(1, watch_veh);
+        watch_arm_due();   /* @0: armed before retail's entry (boot-time writes) */
+    }
+    if (g_ntrap) {
+        AddVectoredExceptionHandler(1, trap_veh);
+        for (int i = 0; i < g_ntrap; i++) { g_torig[i] = G8(g_tva[i]); G8(g_tva[i]) = 0xCC; }
+    }
+    {   /* fiber-switching / host-only thread overrides must run on the caller's stack */
+        int k = 0; while (rh_scrub_skip[k]) k++;
+        for (int i = 0; rh_thread_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_thread_noscrub[i];
+        for (int i = 0; rh_handles_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_handles_noscrub[i];
+        rh_scrub_skip[k] = NULL;
+    }
+    rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
+    if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
+    rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d\n",
+           O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber);
+    rh_dinput_frame(0);
+    if (!O.record && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
+    call_on_stack((void *)(uintptr_t)img.entry, NULL, MAIN_STACK_LO, MAIN_STACK_HI - 192);   /* CRT entry: never returns */
+    finish("entry-returned");
+    return 0;
+}
