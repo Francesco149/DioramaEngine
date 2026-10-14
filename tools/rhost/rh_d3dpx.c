@@ -260,14 +260,19 @@ static uint32_t decl_len(const D3DVERTEXELEMENT9 *e)
 
 /* an argument as the stream sees it: the run's window handles (different per run) and addresses
  * inside the main stack reservation (out-pointers to a caller's locals: retail's stack, or the
- * hook stack when a port function makes the call) are replaced by markers; what an input pointer
- * names is hashed separately below */
+ * hook stack when a port function makes the call) are replaced by markers. An input pointer whose
+ * data is hashed (rects, matrices, viewports, constants, UP vertex / index data, declarations,
+ * shader tokens) counts only as DATA / NULL: Direct3D copies what it names during the call, so
+ * where the caller keeps it (retail's .rdata, a port's own table) is not part of the stream.
+ * Out-pointers (where D3D stores a result) and object pointers keep their values. */
 static uint32_t arg_key(uint32_t v, uint32_t hw0, uint32_t hw1)
 {
     if (v && (v == hw0 || v == hw1)) return 0x484e4457u;   /* "HWND" */
     if (v >= 0x58000000u && v < 0x59000000u) return 0x4b415453u;   /* "STAK" */
     return v;
 }
+static uint64_t g_hd; static uint32_t g_dmask;   /* px_log: the data hash, which arguments it covers */
+static void dptr(const uint32_t *a, int i, size_t n) { g_hd = ptr_hash(g_hd, a[i], n); g_dmask |= 1u << i; }
 static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
 {
     uint32_t k = id >> 8, s = id & 0xff;
@@ -278,30 +283,32 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     int na = D3DTAB_ARGS[k][s];
     uint64_t h = mix64(mix64(0x6a09e667f3bcc908ull, id), sp[1]);
     uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);
-    for (int i = 0; i < na; i++) h = mix64(h, arg_key(a[i], hw0, hw1));
+    g_hd = 0; g_dmask = 0;
     if (k == K_DEV) switch (s) {
-    case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp); break; }
-    case 17: h = ptr_hash(h, a[0], 16); h = ptr_hash(h, a[1], 16); break;
-    case 21: h = ptr_hash(h, a[2], sizeof(D3DGAMMARAMP)); break;
-    case 30: h = ptr_hash(h, a[1], 16); h = ptr_hash(h, a[3], 8); break;
-    case 34: h = ptr_hash(h, a[1], 16); h = ptr_hash(h, a[3], 16); break;
-    case 35: h = ptr_hash(h, a[1], 16); break;
-    case 43: h = ptr_hash(h, a[1], (size_t)a[0] * 16); break;
-    case 44: case 46: h = ptr_hash(h, a[1], 64); break;
-    case 47: h = ptr_hash(h, a[0], sizeof(D3DVIEWPORT9)); break;
-    case 49: h = ptr_hash(h, a[0], sizeof(D3DMATERIAL9)); break;
-    case 51: h = ptr_hash(h, a[1], sizeof(D3DLIGHT9)); break;
-    case 55: h = ptr_hash(h, a[1], 16); break;
-    case 75: h = ptr_hash(h, a[0], 16); break;
-    case 83: h = ptr_hash(h, a[2], (size_t)prim_verts(a[0], a[1]) * a[3]); break;
-    case 84: h = ptr_hash(h, a[4], (size_t)prim_verts(a[0], a[3]) * (a[5] == D3DFMT_INDEX32 ? 4 : 2));
-             h = ptr_hash(h, a[6], (size_t)(a[1] + a[2]) * a[7]); break;
-    case 86: h = ptr_hash(h, a[0], decl_len((const D3DVERTEXELEMENT9 *)(uintptr_t)a[0])); break;
-    case 91: case 106: h = ptr_hash(h, a[0], tokens_len((const uint32_t *)(uintptr_t)a[0])); break;
-    case 94: case 96: case 109: case 111: h = ptr_hash(h, a[1], (size_t)a[2] * 16); break;
-    case 98: case 113: h = ptr_hash(h, a[1], (size_t)a[2] * 4); break;
+    case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; g_hd = hash_bytes(g_hd, &pp, sizeof pp); break; }
+    case 17: dptr(a, 0, 16); dptr(a, 1, 16); break;
+    case 21: dptr(a, 2, sizeof(D3DGAMMARAMP)); break;
+    case 30: dptr(a, 1, 16); dptr(a, 3, 8); break;
+    case 34: dptr(a, 1, 16); dptr(a, 3, 16); break;
+    case 35: dptr(a, 1, 16); break;
+    case 43: dptr(a, 1, (size_t)a[0] * 16); break;
+    case 44: case 46: dptr(a, 1, 64); break;
+    case 47: dptr(a, 0, sizeof(D3DVIEWPORT9)); break;
+    case 49: dptr(a, 0, sizeof(D3DMATERIAL9)); break;
+    case 51: dptr(a, 1, sizeof(D3DLIGHT9)); break;
+    case 55: dptr(a, 1, 16); break;
+    case 75: dptr(a, 0, 16); break;
+    case 83: dptr(a, 2, (size_t)prim_verts(a[0], a[1]) * a[3]); break;
+    case 84: dptr(a, 4, (size_t)prim_verts(a[0], a[3]) * (a[5] == D3DFMT_INDEX32 ? 4 : 2));
+             dptr(a, 6, (size_t)(a[1] + a[2]) * a[7]); break;
+    case 86: dptr(a, 0, decl_len((const D3DVERTEXELEMENT9 *)(uintptr_t)a[0])); break;
+    case 91: case 106: dptr(a, 0, tokens_len((const uint32_t *)(uintptr_t)a[0])); break;
+    case 94: case 96: case 109: case 111: dptr(a, 1, (size_t)a[2] * 16); break;
+    case 98: case 113: dptr(a, 1, (size_t)a[2] * 4); break;
     }
-    else if (k == K_D3D && s == 16) {   /* CreateDevice: the parameters, window masked */
+    for (int i = 0; i < na; i++) h = mix64(h, g_dmask >> i & 1 ? (a[i] ? 0x41544144u /* "DATA" */ : 0) : arg_key(a[i], hw0, hw1));
+    h = mix64(h, g_hd);
+    if (k == K_D3D && s == 16) {   /* CreateDevice: the parameters, window masked */
         D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[4]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp);
     }
     else if (((k == K_VB || k == K_IB) && s == 12) || (k == K_TEX && s == 20) || (k == K_SURF && s == 14)) {

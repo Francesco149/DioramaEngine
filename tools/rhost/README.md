@@ -94,7 +94,9 @@ compare state.
 Every proxied call passes `px_log` (`rh_d3dpx.c`): the (interface, slot), the proxy, every
 argument (the run's window handles and addresses inside the stack reservation masked — so a port
 function calling from the hook stack hashes like retail), the data argument pointers name (matrices,
-viewports, lights, constants, UP vertex/index data, rects, declarations, shader tokens), and at
+viewports, lights, constants, UP vertex/index data, rects, declarations, shader tokens — such an input
+pointer itself counts only as DATA / NULL: D3D copies the data during the call, so where a caller keeps
+it, retail's .rdata or a port's own table, is not part of the stream; out-pointers keep their value), and at
 Unlock/UnlockRect the bytes retail wrote into the mapped region (texture rows = width × bytes per
 pixel, never pitch padding) fold into a per-frame hash: `d3d_stream.txt` = one line
 `frame calls hash` per Present, `RESULT … d3d=` the hash over all frames, `det --d3d` compares two
@@ -139,7 +141,8 @@ pure run's state hash and D3D stream (neutral): nnk_hash / nnk_find 5,868, pacer
 pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,576,856.
 
 `rhost.py hybrid` (2026-10-15): 41 port functions replacing retail at once → PASS (frame, mt=330,
-state_sem `c7fd890b69980627`, d3d `3b5df5ad8cf03bda`), 1,347 fps.
+state_sem `c7fd890b69980627`, d3d `3b5df5ad8cf03bda` under the previous stream hashing; the
+blessing is now `fbb82e0ffbc4f0ba`, data pointers as DATA markers).
 
 **`rhost.py hybrid`** = every scenario with ALL replaceable port functions (`REPLACE_HOOKS`) standing
 in for retail; frame, RNG position, state hash and D3D stream must equal `expected.json`.
