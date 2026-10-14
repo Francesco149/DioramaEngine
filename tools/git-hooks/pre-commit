@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# pre-commit hook — keeps derived status current and runs the Linux-side
+# regression nets before a commit lands.
+#
+#   1. Regenerate the derived registries (docs/STATUS.md, port-ledger, port-debt)
+#      and stage them, so they always track HEAD with zero manual steps.
+#   2. Run the Python tool tests when Python tooling changed.
+#   3. Build + run the ASan/UBSan host suite when C sources or tests changed.
+#
+# Bypass for an emergency / WIP commit:  git commit --no-verify
+# Installed via:  git config core.hooksPath tools/git-hooks
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+run() { nix develop --command "$@"; }
+# Tests get a scrubbed git environment: a test that shells out to git in a temp
+# repo must never act on THIS repository through inherited GIT_* variables.
+run_tests() {
+    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX \
+        -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
+        nix develop --command "$@"
+}
+log="$(mktemp -t de-precommit.XXXXXX)"
+trap 'rm -f "$log"' EXIT
+
+# --- 1. derived registries ------------------------------------------------
+if [ -f tools/gen_port_ledger.py ]; then
+    if ! run python3 tools/gen_port_ledger.py >"$log" 2>&1; then
+        echo "pre-commit: port-ledger generation failed:" >&2; cat "$log" >&2; exit 1
+    fi
+    git add docs/STATUS.md docs/port-ledger.md docs/port-debt.md 2>/dev/null || true
+fi
+
+staged="$(git diff --cached --name-only)"
+
+# --- 2. Python tool tests -------------------------------------------------
+if [ -f tools/run_python_tests.py ] && echo "$staged" | grep -qE '^tools/.*\.py$'; then
+    echo "pre-commit: Python tools changed → running the Python suite..."
+    if ! run_tests python3 tools/run_python_tests.py >"$log" 2>&1; then
+        echo "pre-commit: Python suite FAILED — commit aborted:" >&2; tail -40 "$log" >&2; exit 1
+    fi
+    echo "pre-commit: $(tail -1 "$log")"
+fi
+
+# --- 3. C host suite ------------------------------------------------------
+if [ -f tests/Makefile ] && echo "$staged" | grep -qE '^(src|tests)/.*\.(c|h)$'; then
+    echo "pre-commit: C sources changed → building + running the host suite..."
+    if ! run_tests make -C tests run >"$log" 2>&1; then
+        echo "pre-commit: host suite FAILED — commit aborted:" >&2; tail -30 "$log" >&2
+        echo "(bypass with: git commit --no-verify)" >&2; exit 1
+    fi
+    echo "pre-commit: $(grep -E 'passed' "$log" | tail -1)"
+fi
