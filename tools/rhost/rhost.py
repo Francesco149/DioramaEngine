@@ -210,8 +210,10 @@ def make_batch(a, runs, tag):
         open(os.path.join(rdir, "argv.json"), "w").write(json.dumps(args))
         ps_args = ",".join("'" + x.replace("'", "''") + "'" for x in args)
         lines.append(f"while (@($procs | Where-Object {{ !$_.HasExited }}).Count -ge $J) {{ Start-Sleep -Milliseconds 50 }}")
+        # a hidden launch would also hide the game window's first show (STARTUPINFO): visible runs launch Normal
+        style = "Normal" if getattr(a, "show", False) else "Hidden"
         lines.append(f"$procs += Start-Process -FilePath '{WROOT}\\bin\\{WEXE}' -ArgumentList @({ps_args}) -PassThru "
-                     f"-WindowStyle Hidden -RedirectStandardOutput '{run_win}\\stdout.txt' -RedirectStandardError '{run_win}\\stderr.txt'")
+                     f"-WindowStyle {style} -RedirectStandardOutput '{run_win}\\stdout.txt' -RedirectStandardError '{run_win}\\stderr.txt'")
         names.append(name)
     lines.append("$procs | ForEach-Object { $_.WaitForExit() }")
     for name in names:
@@ -449,6 +451,9 @@ def cmd_record(a):
     src = os.path.join(bdir, name, "trace.jsonl")
     if not os.path.exists(src):
         raise SystemExit("no trace recorded")
+    if not any(json.loads(l).get("keys") for l in open(src) if l.strip().startswith("{")):
+        raise SystemExit(f"the recording has no key presses — nothing saved (raw trace: {src}). "
+                         "Was the game window visible and focused? (rhost.log 'window:' lines)")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "trace.jsonl"), "w") as f:
         f.write(f'{{"meta": {{"recorded": "{datetime.datetime.now().isoformat(timespec="seconds")}", "edition": "{a.edition or "dx9"}"}}}}\n')

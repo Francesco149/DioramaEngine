@@ -178,16 +178,16 @@ static BOOL WINAPI my_SHGetPathFromIDListA(LPCITEMIDLIST pidl, LPSTR path)
     return SHGetPathFromIDListA(pidl, path);
 }
 /* the VC9 CRT encodes its function-pointer tables with EncodePointer (fetched by name,
- * __encode_pointer 0x4fe8a4) — XOR with a per-process OS secret, different every run: a fixed key */
-#define PTR_KEY 0x5EED1E55u
-static PVOID WINAPI fake_EncodePointer(PVOID p) { return (PVOID)((uintptr_t)p ^ PTR_KEY); }
-static PVOID WINAPI fake_DecodePointer(PVOID p) { return (PVOID)((uintptr_t)p ^ PTR_KEY); }
+ * __encode_pointer 0x4fe8a4) — XOR with a per-process OS secret, different every run: a fixed key.
+ * The CRT also CACHES the two function addresses in every thread's _tiddata, so they are machine
+ * code on rhost's fixed stub page (a host function's address would move with every rebuild). */
+static FARPROC g_encode, g_decode;
 static FARPROC WINAPI my_GetProcAddress(HMODULE m, LPCSTR name)
 {
     if (HIWORD((uintptr_t)name)) {
         if (!strcmp(name, "SHGetKnownFolderPath")) return (FARPROC)my_SHGetKnownFolderPath;
-        if (!strcmp(name, "EncodePointer")) return (FARPROC)fake_EncodePointer;
-        if (!strcmp(name, "DecodePointer")) return (FARPROC)fake_DecodePointer;
+        if (!strcmp(name, "EncodePointer")) return g_encode;
+        if (!strcmp(name, "DecodePointer")) return g_decode;
     }
     return GetProcAddress(m, name);
 }
@@ -220,6 +220,10 @@ void rh_files_install(void)
     iat_override("FindFirstFileA", my_FindFirstFileA);
     iat_override("SHGetSpecialFolderLocation", my_SHGetSpecialFolderLocation);
     iat_override("SHGetPathFromIDListA", my_SHGetPathFromIDListA);
+    /* mov eax,[esp+4]; xor eax,0x5EED1E55; ret 4 */
+    static const uint8_t xor_thunk[] = { 0x8B, 0x44, 0x24, 0x04, 0x35, 0x55, 0x1E, 0xED, 0x5E, 0xC2, 0x04, 0x00 };
+    g_encode = (FARPROC)rh_fixed_code(xor_thunk, sizeof xor_thunk);
+    g_decode = (FARPROC)rh_fixed_code(xor_thunk, sizeof xor_thunk);
     iat_override("GetProcAddress", my_GetProcAddress);
     iat_override("LoadLibraryA", my_LoadLibraryA);
     char ap[MAX_PATH]; snprintf(ap, sizeof ap, "%s\\appdata", R);

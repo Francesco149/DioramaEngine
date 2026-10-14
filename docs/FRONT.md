@@ -35,6 +35,8 @@
 
 ### Human queue
 - **P0-7 first scenario recording** (unblocks input-driven verification past the title):
-  `python3 tools/rhost/rhost.py record newgame-intro` — a window opens on the Windows desktop;
+  `python3 tools/rhost/rhost.py record newgame-intro` — the game window opens on the Windows
+  desktop (top-left, ~646×509) and should have focus; if keys do nothing, click it once.
   New Game → play ~2 min of the intro; close the window to stop. Silent (no `--audible` yet).
+  Keys reach the recording only while the game window is focused.
 <!-- FRONT:END -->

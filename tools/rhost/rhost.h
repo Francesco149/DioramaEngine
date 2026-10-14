@@ -70,6 +70,7 @@ void *iat_override_ord(const char *dll, int ord, void *fn);
 int  redirect_calls(uint32_t va, void *hook);
 int  redirect_calls_chain(uint32_t va, void *hook);
 void *rh_fixed_alloc(size_t n);   /* host objects retail may point at: fixed VA (0x5f080000..) */
+void *rh_fixed_code(const void *code, size_t n);   /* host CODE retail may point at: the fixed stub page */
 void rh_patch_vtbl(void *obj, int slot, void *fn, void **orig);
 
 /* ---- the virtual clock (rhost.c): one tick = one Present = exactly 1/60 s ---- */

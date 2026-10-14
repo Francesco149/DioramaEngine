@@ -27,6 +27,11 @@
  * Output: <rundir>\rhost.log; last line "RESULT ..." (key=value, parsed by rhost.py). */
 #include "rhost.h"
 
+#ifdef RHOST_PERTURB_LAYOUT
+/* test knob (build.sh RHOST_CFLAGS=-DRHOST_PERTURB_LAYOUT): shift every host function by 4 KB —
+ * the state hash must not change (nothing retail stores may point into host code or data) */
+__attribute__((used, noinline)) void rh_layout_pad(void) { __asm__ volatile(".fill 4096, 1, 0x90"); }
+#endif
 rh_opts_t O;
 volatile uint32_t g_frame;
 FILE *g_log;
@@ -99,6 +104,23 @@ void *iat_override_ord(const char *dll, int ord, void *fn)
 }
 static uint8_t *g_stub_top;
 #define STUB_LO 0x5f000000u
+/* host CODE retail may keep a pointer to (the CRT caches EncodePointer's address per thread) lives
+ * on this fixed RWX page: its address must not move when rhost is rebuilt */
+static void stub_page(void)
+{
+    if (!g_stub_top) {
+        g_stub_top = VirtualAlloc((void *)(uintptr_t)STUB_LO, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (g_stub_top != (uint8_t *)(uintptr_t)STUB_LO) rh_fatal("cannot map the stub page at %08x", STUB_LO);
+    }
+}
+void *rh_fixed_code(const void *code, size_t n)
+{
+    stub_page();
+    uint8_t *p = g_stub_top;
+    memcpy(p, code, n);
+    g_stub_top = (uint8_t *)(((uintptr_t)p + n + 15) & ~(uintptr_t)15);
+    return p;
+}
 int redirect_calls(uint32_t va, void *hook)
 {
     int n = 0;
@@ -321,11 +343,39 @@ static ATOM WINAPI my_RegisterClassExA(const WNDCLASSEXA *wc)
     g_nclass++;
     return a;
 }
+/* --record: the recorder reads the keyboard only while the game window is in the foreground, and
+ * Windows keeps a process started from the background queue runner from taking focus by itself:
+ * borrow the current foreground thread's input state for the switch; otherwise flash the taskbar
+ * button so the player clicks it. Host-only: retail never sees these calls. */
+static void take_focus(HWND h)
+{
+    HWND fg = GetForegroundWindow();
+    DWORD me = GetCurrentThreadId(), other = fg ? GetWindowThreadProcessId(fg, NULL) : 0;
+    if (other && other != me) AttachThreadInput(other, me, TRUE);
+    BringWindowToTop(h);
+    SetForegroundWindow(h);
+    SetFocus(h);
+    if (other && other != me) AttachThreadInput(other, me, FALSE);
+    DWORD fpid = 0; HWND now = GetForegroundWindow();
+    if (now) GetWindowThreadProcessId(now, &fpid);
+    if (fpid != GetCurrentProcessId()) {
+        FLASHWINFO fw = { sizeof fw, h, FLASHW_ALL | FLASHW_TIMERNOFG, 0, 0 };
+        FlashWindowEx(&fw);
+        rh_log("window: could not take focus — CLICK THE GAME WINDOW to start recording keys\n");
+    } else rh_log("window: focused (recording keys)\n");
+}
 static HWND WINAPI my_CreateWindowExA(DWORD ex, LPCSTR cls, LPCSTR name, DWORD st, int x, int y, int w, int h, HWND p, HMENU m, HINSTANCE i, LPVOID lp)
 {
     if (O.quiet) { ex |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW; x = -8000; y = -8000; }
     HWND r = CreateWindowExA(ex, cls, name, st, x, y, w, h, p, m, i, lp);
     rh_log("CreateWindowExA('%s', %dx%d style %08lx) = %p\n", name ? name : "", w, h, (unsigned long)st, (void *)r);
+    if (r && !O.quiet && (st & WS_VISIBLE) && !IsWindowVisible(r)) {
+        /* the first show of a process follows its STARTUPINFO (a hidden launch hides it); any
+         * later ShowWindow is honoured */
+        ShowWindow(r, SW_SHOWNORMAL);
+        rh_log("window: was hidden by the launch's startup info — shown again\n");
+    }
+    if (r && O.record) take_focus(r);
     return r;
 }
 static void maybe_activate(HWND hw)
@@ -515,6 +565,14 @@ static void on_present(void)
     if (is_dump_frame(g_frame)) dump_now(t);
     for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == g_frame) rh_shot(t);
     if (O.shot_every && g_frame % O.shot_every == 0) rh_shot(t);
+    if (!O.quiet && (g_frame == 60 || (O.log_every && g_frame % O.log_every == 0))) {
+        HWND gw = (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]);
+        HWND fg = GetForegroundWindow(); DWORD fpid = 0;
+        if (fg) GetWindowThreadProcessId(fg, &fpid);
+        RECT wr = { 0, 0, 0, 0 }; if (gw) GetWindowRect(gw, &wr);
+        rh_log("window: visible=%d foreground=%s rect=%ld,%ld,%ld,%ld (frame %u)\n", gw ? IsWindowVisible(gw) : -1,
+               fpid == GetCurrentProcessId() ? "game" : "other", wr.left, wr.top, wr.right, wr.bottom, g_frame);
+    }
     if (O.log_every && g_frame % O.log_every == 0) {
         uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
         char wb[256]; watch_str(wb, sizeof wb);

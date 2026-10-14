@@ -61,8 +61,15 @@ Residual run-to-run differences: slots holding system-DLL/COM pointers and copie
 window handle, listed in `volatile.dx9.txt` (calibrated by `rhost.py det SCEN --calibrate`,
 masked in `state_sem` by ADDRESS; `state_full` hashes every byte).
 
+**Stable across rhost rebuilds:** anything retail may point at that rhost owns lives at a fixed VA
+— fake COM objects and the command line / environment (`rh_fixed_alloc`, 0x5f080000), host code
+retail keeps the address of (the CRT caches `EncodePointer`/`DecodePointer` per thread:
+`rh_fixed_code` thunks on the stub page 0x5f000000). Check: `RHOST_CFLAGS=-DRHOST_PERTURB_LAYOUT`
+shifts every host function by 4 KB — the hash must not move (verified 2026-10-14).
+
 **Measured 2026-10-14 (Windows 11, en-US):** boot → Falcom logo movie → title, 600 frames:
-7 runs, one semantic hash (`7640eeabe7087a7a`); `det` PASS with 0 non-pointer differing dwords.
+one semantic hash across runs and rebuilds (`5d89abd26e867a7a`; `7640eeab…` before the
+EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer differing dwords.
 
 ## Hooks — port functions vs retail on identical state (`--hook shadow:NAME[@N],replace:NAME`)
 
@@ -81,7 +88,7 @@ calls its own retail VA. Add one = a wrapper + a table row + `VERIFY_HOOKS` in `
 | `ini_int` / `ini_float` / `ini_str` | `FUN_004c8f10` / `FUN_004c8f80` / `FUN_004c8ca0` (thiscall, STL object) | `src/ini.c` — differential: the port parses the same file, selects the section retail has selected | boot: 76 / 4 / 40 queries, 0 diverge (also on an ini built to hit quirks #6–#8) |
 
 Hybrid (2026-10-14): `replace:` nnk_find + nnk_decrypt + pacer_init + pacer_measure +
-pacer_substep over the boot → `state_sem` identical to pure retail (`7640eeabe7087a7a`).
+pacer_substep over the boot → `state_sem` identical to pure retail (then `7640eeabe7087a7a`).
 Port code reaches OS time through `src/sysapi.h` (`g_sys`), which the hooks rebind to rhost's
 virtual clock.
 
@@ -89,7 +96,15 @@ virtual clock.
 
 - `ssh win` = Windows OpenSSH (PowerShell). sshd runs in session 0 (no desktop ⇒ no D3D), so
   batches go through **`win/runner.ps1`**, a FIFO queue runner in the interactive logon
-  session: scheduled task **`de-rhost-runner`**, queue **`C:\de-rhost\queue`**.
+  session: scheduled task **`de-rhost-runner`**, queue **`C:\de-rhost\queue`**. The task runs
+  it under `conhost.exe --headless` (Windows Terminal ignores `-WindowStyle Hidden` and would
+  open a visible tab). One job at a time: a running `record` blocks the queue until its window
+  is closed.
+- rhost is a GUI-subsystem exe (no console window). Quiet runs are launched hidden; `--show` /
+  `record` runs are launched Normal — a hidden launch would also hide the game window's first
+  show (STARTUPINFO). `record` takes keyboard focus for the game window (falls back to flashing
+  its taskbar button; rhost.log says `CLICK THE GAME WINDOW`) and refuses to save a recording
+  with no key presses.
 - `C:\de-rhost\{bin,game,runs,queue}`; binary **`de-rhost.exe`** (never a sibling's process name).
 - Game data: `C:\de-rhost\game\dx9\` (pristine copy, `win/stage-game.ps1`).
 
