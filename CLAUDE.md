@@ -1,0 +1,108 @@
+# DioramaEngine — agent entry point
+
+C reimplementation of the **Ys VI: The Ark of Napishtim** runtime (Nihon Falcom's
+"Napishtim" engine; XSEED Steam release, 2018 "gogfixes" build) as a drop-in Win32 +
+Direct3D 9 replacement for **`ys6_win_dx9.exe`**. Goal: **full structural parity with the
+retail engine**, proven behaviorally against the user's own exe — not an MVP, not
+byte-identical. Later maybe: the sibling Napishtim-engine games (Ys: The Oath in
+Felghana, Ys Origin) — keep edition-specific facts in tables, don't build for them yet.
+Legal line: **never redistribute game assets or decompiled code** (the user owns the game;
+we read their files at runtime; never commit game data, decompiler output or saves).
+
+Dense on purpose; auto-loads every session. **The repo is the source of truth**; the
+`~/.claude` auto-memory holds pointers only.
+
+## Session start
+1. `git log -n 5 --oneline`
+2. `docs/FRONT.md` — the active front, ★ next task, human-verification queue.
+3. At session end: report pending human items (FRONT §Human queue), ranked by what they unblock.
+
+## Hosts
+- **maximus** — this Arch box, primary agent host. Native `python3`/`gcc`/
+  `i686-w64-mingw32-gcc`/`wine`; `nix develop --command …` = the pinned devshell.
+- **`ssh win`** — Windows desktop (native OpenSSH, PowerShell shell). Game:
+  `C:\Program Files (x86)\Steam\steamapps\common\Ys VI\`. IDA Pro 9.4 headless. Our dirs:
+  `C:\de-ida\` (IDA DBs + exports), `C:\de-rhost\` (rhost, once built). sshd runs in
+  session 0 (no desktop ⇒ no D3D): GUI/D3D jobs go through a queue runner in the logon
+  session (openrecet's `tools/rhost/README.md` pattern; ours = task `de-rhost-runner`).
+  **Siblings own `C:\orc-*` / `C:\oss-*` and their tasks/processes: never touch them,
+  never kill processes by name.**
+- `ssh wslop` (WSL) is optional and only up while the owner has a WSL terminal open.
+
+## Paths
+- **Ephemeral root** `/mnt/ephemeral/diorama-engine/` (`$DIORAMA_EPHE`):
+  `decompiled-ida/<ed>/` (IDA export), `rhost-runs/`. Legacy content from an Aug-2026
+  Felghana-era attempt sits in the same root (`chamber*`, `dumps/`, `traces/`, `hud_*/`,
+  `ui_textures/`, …): unrelated to this repo, leave it alone.
+- **Game copy on maximus:** `/mnt/ephemeral/ys6-decomp/game/` (pristine Steam copy).
+- **Read-only references** (never commit to them):
+  - `../ys6-decomp` — archived byte-exact decomp of the same exe (owner decision
+    2026-10-13: decomp-loop repos become read-only once the rhost method reaches them).
+    Its ~2.9k function names feed the IDA knowledge pack as **leads**, never evidence.
+  - `../ys-rendering` — format + rendering RE for Felghana/Origin/VI (`.NA/.NI`, `.YMO`,
+    `.YCO`, `.SOB`). Enough to render maps; **not ground truth** — verify every field
+    against the exe before the port depends on it.
+  - `../openrecet`, `../OpenSummoners` — methodology, rhost and tooling origin.
+
+## Methodology (sibling-proven, `docs/plans/phase0-foundation.md`)
+**Verification foundation = rhost:** retail runs INSIDE our process, deterministically
+(virtual clocks, fixed heap/stacks/handles, scripted input, hermetic files). Same save +
+input script ⇒ byte-identical retail state. Not built yet for ys6 — Phase 0.
+
+**Porting loop (per function):**
+1. **Read:** IDA pseudocode + disasm: `$DIORAMA_EPHE/decompiled-ida/dx9/all_ida.c`,
+   `all_ida.asm`, `functions_ida.tsv` (callers/callees, FLIRT lib flag), `rtti_ida.tsv`
+   (classes/vtables), `data_xrefs.tsv`, `strings_ida.tsv`, `imports_ida.tsv`.
+   Regenerate: `python3 tools/ida/ida.py export [--kb] [--fresh]`.
+2. **Write** the C port with retail semantics; cite the VA (`FUN_00xxxxxx`, see Conventions).
+3. **Verify vs retail on identical state** (rhost shadow/replace hooks, once Phase 0
+   lands); a port fn must never call its own retail VA. Pure functions: host tests.
+4. **Commit with an evidence line** (what was compared, how many calls/frames, divergences).
+
+## Parity rules
+- **Attribute a divergence before suspecting logic:** upstream inputs → RNG → phase → logic.
+- **x87:** retail is MSVC 2008 x87 code. `IDirect3D9::CreateDevice` without
+  `D3DCREATE_FPU_PRESERVE` drops the calling thread to 24-bit precision — measure retail's
+  in-game control word (rhost status line) before porting float code; mind literal types
+  (`0.9` ≠ `0.9f`).
+- **D3DX9 math is a CPU-dispatched system DLL** (`d3dx9_43.dll`, DirectX redist — not a
+  game asset): the port imports the same functions rather than re-implementing them
+  (openrecet measured its D3DX8 twin differing Intel vs AMD).
+- **Rendering:** ground truth = retail's D3D9 call stream on identical state, not
+  ys-rendering's interpretation and not screenshots by eye.
+- **Full port, not MVP:** shortcuts are tagged `PORT-DEBT(tag, …)` with a row in
+  `docs/port-debt.md`. Retire them; don't let them silently cap parity.
+- Engine quirks (retail ground truth only) → `docs/findings/engine-quirks.md`.
+
+## Build / run / test
+- **Port:** `nix develop --command make -C src -j16` → `build/diorama.exe` (GUI) +
+  `build/diorama-debug.exe` (console). Don't override `CC`.
+- **Host tests:** `nix develop --command make -C tests run` (ASan/UBSan, native gcc).
+- **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8] [--kb] [--fresh]`.
+- **Game data** for tools on maximus: `$DIORAMA_GAME` (default `/mnt/ephemeral/ys6-decomp/game`).
+
+## Conventions
+- **Terse prose** (owner policy, shared with the siblings): telegraphic docs, commits and
+  replies; code, hex, identifiers, paths, numbers verbatim. Reasoning depth stays.
+- **Batch** independent tool calls. Delegate mechanical/search work to subagents; keep RE
+  interpretation, parity adjudication and cross-subsystem decisions (`docs/AGENT-WORKFLOW.md`).
+- **Commits:** logical units, without being asked; `master` only, no branches; push only
+  when asked. Subject `area: summary` (area ∈ `repo docs ida rhost port formats tools
+  tests ci findings`). Trailer = the session's **own exact model name**:
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` style — export
+  `DIORAMA_AI_COAUTHOR='<Model Name> <noreply@anthropic.com>'` and the commit-msg hook adds
+  it. Never write a model name you are not.
+- **Provenance:** a port function cites the retail function it mirrors as `FUN_00xxxxxx`
+  (8 hex digits) in its leading comment; the knowledge pack and ledger read those. An
+  **unported** callee is cited as a bare VA (`0x4xxxxx`) so it doesn't count as ported.
+- **Knowledge in `docs/`.** `FRONT.md` holds only open work; resolved arcs move to
+  `PROGRESS.md` or findings in the same edit (`docs/DOCUMENTATION.md`).
+- **If a tool can't show you something, improve the tool.** Never ship a curve-fit or
+  guessed constant in place of retail logic.
+- **Human verification:** one-command setup + exactly what to look for.
+
+## Where to read next
+- Binary identity, imports, editions: `docs/reference/vendor-exe.md`.
+- Phase 0 plan: `docs/plans/phase0-foundation.md`.
+- RE writeups: `docs/findings/INDEX.md`; formats: `docs/formats/`.
+- History: `docs/PROGRESS.md`. Delegation: `docs/AGENT-WORKFLOW.md`.
