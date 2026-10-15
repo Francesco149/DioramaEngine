@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the title screen's draw
+- `src/rtitle.c`: `FUN_00498a20`, the title's render task: the background picture (fitted to the 4:3 area on wide
+  screens, with the window's side channels; 640×480 or, 4:3 only, 1024×768 in its power-of-two texture), then two
+  overlays' fades stepped by `FUN_004c6460` (`src/gmath.c`, approach incl. its NaN paths) — the ranking `FUN_004a0590`
+  (a function-static gradient quad whose right edge's alpha comes from the float bits of 1 + fade, "* RANKING *",
+  record times by difficulty and in Catastrophe mode via `FUN_004459a0`) and `0x49f300` (4.7 KB, never run): kept
+  retail through a retail call gate (`GC_TITLE`, body ESP entry − 0x8C) + a scrub-before site at 0x498d75.
+  IDA's pseudocode drops the fit results and scrambles the vertex fill (an fst / fxch chain): traced by hand.
+- Evidence: shadow approach 4,947 calls → 0 diverge; hybrid 159 port functions → 8/8 = pure; pure corpus check PASS
+  with the new scrub site; boot `det` PASS. Every screen-channel caller the corpus runs is now ported.
+
 ## 2026-10-15 — the event-script picture
 - `src/rpicture.c`: `FUN_004a5f50`, the picture an event script shows (opcode 90 → GoXx state 8, `data\image\<name>.dds`;
   its state-8 update `0x4ab220` queues the draw): one textured strip, bottom-left at the script's position, vertex

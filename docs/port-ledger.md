@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**219 functions / 81,144 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (8.65% of bytes); 158 with an rhost hook.
+**223 functions / 83,264 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (8.87% of bytes); 162 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -92,12 +92,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444d60` | `sub_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
+| `0x4459a0` | `FormatTime_4459A0` | 140 | `fmt_time` | src/rtitle.c, src/rtitle.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
+| `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a5f50` | `sub_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
@@ -108,6 +111,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c35b0` | `sub_4C35B0` | 29 | `str_hexdigit` | src/strutil.c, src/strutil.h |
 | `0x4c35d0` | `sub_4C35D0` | 37 |  | src/strutil.c, src/strutil.h |
 | `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
+| `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |
 | `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |

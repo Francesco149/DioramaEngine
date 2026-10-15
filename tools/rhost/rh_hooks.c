@@ -51,6 +51,8 @@
 #include "rshop.h"
 #include "rcredits.h"
 #include "rpicture.h"
+#include "rtitle.h"
+#include "gmath.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -97,7 +99,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU,
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
-       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_N };
+       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -296,7 +298,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1 };
+enum { GC_FLUSH = 1, GC_TITLE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -331,6 +333,12 @@ static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
     gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
 static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
+/* the title's call site 0x498d75 (→ 0x49f300, ECX = the window): FUN_00498a20's body ESP (sub esp,88h; push ebp) */
+static void b_title_extra(const void *wnd)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_TITLE) rh_fatal("gates: the title's call site outside the title");
+    gate_call(0x49f300u, g_gc_esp[g_gc_n - 1] - 0x8c, A(wnd), NULL, 0);
+}
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -356,6 +364,8 @@ static void bind_port(void)
     g_rquads = (rquads *)(uintptr_t)0x5e2930u;
     g_rflush_calls.draw_cb = b_draw_cb;
     g_rflush_calls.resolve = b_resolve;
+    g_title = (rtitle_refs){ (rtitle_fx *)(uintptr_t)0x577d00u, (IDirect3DBaseTexture9 **)(uintptr_t)0x5780ccu, (const uint32_t *)(uintptr_t)0x5777acu,
+                             (const uint32_t *)(uintptr_t)0x577794u, (rtlvert1 *)(uintptr_t)0x5b8f08u, (uint32_t *)(uintptr_t)0x5b8f78u, b_title_extra };
     g_rmatfx = (rmatfx *)(uintptr_t)0x5dd770u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
@@ -430,7 +440,8 @@ static void check_port_tables(void)
     if (memcmp(rf_sys_widths, (const void *)(uintptr_t)0x52f968u, sizeof rf_sys_widths)) rh_fatal("port table: the system font's widths differ from retail");
     if (memcmp(g_u8f, (const void *)(uintptr_t)0x5373d0u, sizeof g_u8f)) rh_fatal("port table: the byte-to-unit table differs from retail");
     for (int k = 0; k < 3; k++)
-        if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k))) rh_fatal("port table: difficulty name %d differs from retail", k);
+        if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k)) || strcmp(title_diff_names[k], (const char *)(uintptr_t)G32(0x533e20u + 4 * k)))
+            rh_fatal("port table: difficulty name %d differs from retail", k);
     if (memcmp(ps_price_hard, (const void *)(uintptr_t)0x530b3cu, sizeof ps_price_hard)) rh_fatal("port table: item 22's prices differ from retail");
     if (memcmp(hud_quad_tab, (const void *)(uintptr_t)0x5309d8u, sizeof hud_quad_tab) || memcmp(hud_sword_tab, (const void *)(uintptr_t)0x530920u, sizeof hud_sword_tab)
         || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
@@ -1398,6 +1409,43 @@ static void rep_pic_draw(hframe *f)
     pic_draw((void *)(uintptr_t)f->a[0], p);
 }
 
+/* approach: aux[0] = *v before */
+static void pre_approach(hframe *f) { f->aux[0] = G32(f->a[0]); }
+static long g_appr[3];   /* approach (shadow): calls moving up, down, already there */
+static void post_approach(hframe *f)
+{
+    float v;
+    memcpy(&v, &f->aux[0], 4);
+    const float t = arg_f32(f, 1);
+    g_appr[t == v ? 2 : v < t ? 0 : 1]++;
+    uint8_t r = approach(&v, t, arg_f32(f, 2));
+    uint32_t vb;
+    memcpy(&vb, &v, 4);
+    f->h->compared++;
+    if (r != (f->r_eax & 0xff) || vb != G32(f->a[0]))
+        diverged(f->h, "%08x: %08x → target %g step %g: retail %08x al %u, port %08x al %u", f->a[0], f->aux[0], t, arg_f32(f, 2), G32(f->a[0]), f->r_eax & 0xff, vb, r);
+}
+static void rep_approach(hframe *f) { f->r_eax = (f->eax & ~0xffu) | approach((float *)(uintptr_t)f->a[0], arg_f32(f, 1), arg_f32(f, 2)); }
+static void post_fmt_time(hframe *f)
+{
+    char buf[64];
+    fmt_time(buf, f->a[1]);
+    f->h->compared++;
+    if (strcmp(buf, (const char *)(uintptr_t)f->a[0])) diverged(f->h, "%u ms: retail '%s' port '%s'", f->a[1], (const char *)(uintptr_t)f->a[0], buf);
+}
+static void rep_fmt_time(hframe *f) { fmt_time((char *)(uintptr_t)f->a[0], f->a[1]); }
+static long g_ttl[4];   /* title_draw: calls, wide, the second overlay (gated), the ranking */
+static void rep_title(hframe *f)
+{
+    if (f->h == &H[H_TITLE_RANK]) { title_rank((const void *)(uintptr_t)f->ecx); return; }
+    const rtitle_fx *fx = g_title.fx;
+    g_ttl[0]++; g_ttl[1] += rs_aspect_x(0) != 1.0;
+    gc_push(GC_TITLE, f->esp);
+    title_draw((void *)(uintptr_t)f->a[0], (const void *)(uintptr_t)f->a[1]);
+    gc_pop();
+    g_ttl[2] += 0.0 != fx->extra; g_ttl[3] += 0.0 != fx->rank;
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -1557,6 +1605,10 @@ static hook_t H[H_N] = {
     [H_CREDITS_DRAW]    = { "credits_draw",        0x40bd20u, 0, NULL, NULL, rep_credits_draw },
     [H_RS_CH_TEX_ID]    = { "rs_channel_tex_id",   0x424880u, 4, pre_rs_ch_any, post_rs_ch_any, rep_rs_ch_any },
     [H_PIC_DRAW]        = { "pic_draw",            0x4a5f50u, 0, NULL, NULL, rep_pic_draw, .entry = 1 },
+    [H_APPROACH]        = { "approach",            0x4c6460u, 0, pre_approach, post_approach, rep_approach },
+    [H_FMT_TIME]        = { "fmt_time",            0x4459a0u, 0, NULL, post_fmt_time, rep_fmt_time },
+    [H_TITLE_RANK]      = { "title_rank",          0x4a0590u, 0, NULL, NULL, rep_title },
+    [H_TITLE_DRAW]      = { "title_draw",          0x498a20u, 0, NULL, NULL, rep_title, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1643,6 +1695,8 @@ void rh_hooks_report(void)
     if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
+    if (H[H_TITLE_DRAW].mode == 2) rh_log("hook-note title_draw calls %ld wide %ld second-overlay %ld ranking %ld\n", g_ttl[0], g_ttl[1], g_ttl[2], g_ttl[3]);
+    if (H[H_APPROACH].mode == 1) rh_log("hook-note approach up %ld down %ld there %ld\n", g_appr[0], g_appr[1], g_appr[2]);
     if (H[H_PIC_DRAW].mode == 2) {
         rh_log("hook-note pic_draw calls %ld textured %ld fitted %ld; names:", g_pic[0], g_pic[1], g_pic[2]);
         for (int k = 0; k < g_pic_nn; k++) rh_log(" %s=%ld", g_pic_names[k], g_pic_name_n[k]);
