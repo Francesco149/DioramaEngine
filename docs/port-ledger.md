@@ -6,10 +6,12 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**257 functions / 100,492 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (10.71% of bytes); 185 with an rhost hook.
+**261 functions / 103,547 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (11.03% of bytes); 189 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
+| `0x403940` | `Vec3Length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
+| `0x4039a0` | `Vec3Normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
 | `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/rdevice.h |
 | `0x408720` | `SetFullscreenMode_408720` | 248 |  | src/app.c |
@@ -123,6 +125,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a47c0` | `sub_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4a00` | `sub_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4c20` | `sub_4A4C20` | 419 | `fx_bill_shadow_draw` | src/rfx.c, src/rfx.h |
+| `0x4a5410` | `sub_4A5410` | 1351 | `goxx_trail_draw` | src/rgoxx.c, src/rgoxx.h |
+| `0x4a5960` | `sub_4A5960` | 1513 | `goxx_flare_draw` | src/rgoxx.c, src/rgoxx.h |
 | `0x4a5f50` | `sub_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |

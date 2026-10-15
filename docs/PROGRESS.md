@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — GoXx's trail and lens flare, the vector helpers
+- `src/rgoxx.c`: GoXx state 3's trail `FUN_004a5410` (a strip of three vertex pairs along the position history, widened
+  across the camera's forward), state 5's lens flare `FUN_004a5960` (the light projected through m880; 19 sprites along
+  the line through the screen centre, faded by the distance), `vec3_length` `FUN_00403940` and `vec3_normalize`
+  `FUN_004039a0`. Retail's square root here is a table lookup on the float's bits (`0x403960`, inlined ~135 times):
+  not IEEE (sqrt 0 = the denormal 0x003504f6). Its 1280 dwords are bound under rhost, not transcribed (human queue).
+  Drafted by a delegated implementer, reviewed against the asm.
+- Evidence: hybrid 186 port functions → 9/9 = pure; the vector helpers replace retail at every call site (49 M + 4.6 M
+  calls, gameplay included).
+
 ## 2026-10-15 — the dialog window, the ripples
 - `src/rdialog.c`: GoWndDialog's draw `FUN_0049a9f0` — a 9-slice frame (4×4 vertices, 18 triangles through IB 0), an
   item icon, the advance cue `FUN_0049dde0` (also called by GoWndText's draw), one text object per line (choices dimmed

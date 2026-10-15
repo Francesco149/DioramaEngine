@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **257 retail functions** cited (100,492 of 938,608 game bytes, 10.71%), 185 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **39** open — `docs/port-debt.md`.
+- Port: **261 retail functions** cited (103,547 of 938,608 game bytes, 11.03%), 189 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **40** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -82,13 +82,13 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   With these every caller of the screen channel the corpus runs is ported.
   **★ NEXT: the flush's draw callbacks still retail** (the work list: `rhost.py hybrid`'s `hook-note rs_flush
   callbacks` line, records per callback; 2026-10-15, 9 scenarios): GoWndText's `0x49e040` (1.7 KB; creates its
-  textures inside the draw: `0x4018f0` / `0x401ef0` / `0x401cd0` / `0x401120`), GoXx's `0x4a5410` / `0x4a5960` (in
-  review: they inline a square-root lookup table — 1280 dwords at 0x535f68 — see the human queue). Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
+  textures inside the draw: `0x4018f0` / `0x401ef0` / `0x401cd0` / `0x401120`) — the last callback of the corpus. Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
   `0x4e31c0` (`src/ranim.c`), the boss's models `0x46f900` + glow `0x4d8fc0` and part `0x46fa20`, the effects' spin
   quad `0x4b7b10`, ribbon `0x4bb280`, particle `0x4a47c0`, GoPopup's band `0x4905b0`, the standing sprite + shadow
   `0x4a4a00` / `0x4a4c20`, the sky box `0x498010`, the flash `0x4429d0`, the banner `0x4b7780`, the sword trail `0x48de70`
   / `0x4ba860`, the title preview `0x499010` with the 2:1 fit `0x4d7570`, the dialog window `0x49a9f0` + cue `0x49dde0`,
-  the ripples `0x43bd80` (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`, `src/rdialog.c`, `src/rparticles.c`).
+  the ripples `0x43bd80`, GoXx's trail `0x4a5410` and lens flare `0x4a5960` with the vector helpers `0x403940` /
+  `0x4039a0` (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`, `src/rdialog.c`, `src/rparticles.c`, `src/rgoxx.c`).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
@@ -105,6 +105,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
+- **Decide: the table square root's 1280 dwords** (.rdata 0x535f68: a piecewise-linear sqrt on the float's bits,
+  inlined at ~135 sites — `src/rgoxx.c` `sqrt_tab`). Not committed: opaque exe data, larger than the transcribed tables
+  so far (cosines, HUD quads), and no generator found (a minimax linear fit per interval matches 373 of the 512 bases,
+  the slopes within ±4). rhost binds retail's, so verification works; the standalone port's copy is empty
+  (PORT-DEBT sqrt-table). Options: embed it (with the startup check, like the other tables), have the port read it from
+  the user's own `ys6_win_dx9.exe` at startup, or keep looking for the generator. Unblocks: the port standalone.
 - **A shop recording with a quantity purchase and a sword upgrade** (unblocks verification of: the shop's quantity
   box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
   ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from boss-1`, focus the window, Load

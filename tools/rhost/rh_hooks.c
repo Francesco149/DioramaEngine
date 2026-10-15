@@ -59,6 +59,7 @@
 #include "rlocus.h"
 #include "rdialog.h"
 #include "rparticles.h"
+#include "rgoxx.h"
 #include "gmath.h"
 
 typedef struct hframe hframe;
@@ -109,7 +110,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
        H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
-       H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW, H_N };
+       H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
+       H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -384,6 +386,7 @@ static void bind_port(void)
     g_items52 = (ritem52 *)(uintptr_t)0x57ca08u;
     g_dialog_cue_tmpl = (rtlvert *)(uintptr_t)0x5687d0u;
     g_particle_pool = (rparticle_pool *)(uintptr_t)0x55a074u;
+    g_sqrt_tab = (const uint32_t *)(uintptr_t)0x535f68u;
     g_map_z = (int32_t *)(uintptr_t)0x579944u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
@@ -464,6 +467,7 @@ static void check_port_tables(void)
     if (memcmp(hud_quad_tab, (const void *)(uintptr_t)0x5309d8u, sizeof hud_quad_tab) || memcmp(hud_sword_tab, (const void *)(uintptr_t)0x530920u, sizeof hud_sword_tab)
         || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
+    if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
     if (memcmp(dialog_frame_idx, (const void *)(uintptr_t)0x533a08u, sizeof dialog_frame_idx)
         || memcmp(dialog_cue_tmpl0, (const void *)(uintptr_t)0x5687d0u, sizeof dialog_cue_tmpl0)) rh_fatal("port table: the dialog's frame indices / cue differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
@@ -472,7 +476,7 @@ static void check_port_tables(void)
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1555,6 +1559,39 @@ static void rep_ripples(hframe *f)
     }
     particles_draw((drawrec *)(uintptr_t)f->a[0], (void *)(uintptr_t)f->a[1]);
 }
+/* the vector helpers (src/rgoxx.c; pure, st0 the float result; normalize may run in place): pre keeps the source */
+static void pre_vec3(hframe *f) { memcpy(f->aux, (const void *)(uintptr_t)(f->h == &H[H_VEC3_NORM] ? f->a[1] : f->a[0]), 12); }
+static void post_vec3(hframe *f)
+{
+    float src[3], out[3];
+    memcpy(src, f->aux, 12);
+    f->h->compared++;
+    if (f->h == &H[H_VEC3_NORM]) {
+        double r = vec3_normalize(out, src);
+        if (memcmp(&r, &f->r_st0, 8) || memcmp(out, (const void *)(uintptr_t)f->a[0], 12))
+            diverged(f->h, "(%08x %08x %08x): retail %.9g, port %.9g", f->aux[0], f->aux[1], f->aux[2], f->r_st0, r);
+    } else {
+        double r = vec3_length(src);
+        if (memcmp(&r, &f->r_st0, 8)) diverged(f->h, "(%08x %08x %08x): retail %.9g, port %.9g", f->aux[0], f->aux[1], f->aux[2], f->r_st0, r);
+    }
+}
+static void rep_vec3(hframe *f)
+{
+    if (f->h == &H[H_VEC3_NORM]) f->r_st0 = vec3_normalize((float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1]);
+    else f->r_st0 = vec3_length((const float *)(uintptr_t)f->a[0]);
+}
+static long g_gx[4];   /* goxx: trails, fading; flares, drawn (a > 0) */
+static void rep_goxx(hframe *f)
+{
+    if (f->h == &H[H_GOXX_TRAIL]) {
+        goxx_trail *o = (goxx_trail *)(uintptr_t)f->a[1];
+        g_gx[0]++; g_gx[1] += o->t > o->end - 20.0;
+        goxx_trail_draw((drawrec *)(uintptr_t)f->a[0], o);
+    } else {
+        g_gx[2]++;
+        goxx_flare_draw((drawrec *)(uintptr_t)f->a[0], (goxx_flare *)(uintptr_t)f->a[1]);
+    }
+}
 static long g_fxp[5];   /* fx_particle_draw: phases 0 / 1 / 2, yawed, additive */
 static void rep_fx_particle(hframe *f)
 {
@@ -1804,6 +1841,10 @@ static hook_t H[H_N] = {
     [H_DIALOG_DRAW]     = { "dialog_draw",         0x49a9f0u, 0, NULL, NULL, rep_dialog, .entry = 1 },
     [H_DIALOG_CUE]      = { "dialog_cue_draw",     0x49dde0u, 0, NULL, NULL, rep_dialog },
     [H_RIPPLES_DRAW]    = { "particles_draw",      0x43bd80u, 0, NULL, NULL, rep_ripples, .entry = 1 },
+    [H_VEC3_LEN]        = { "vec3_length",         0x403940u, 0, pre_vec3, post_vec3, rep_vec3, .fret = 1 },
+    [H_VEC3_NORM]       = { "vec3_normalize",      0x4039a0u, 0, pre_vec3, post_vec3, rep_vec3, .fret = 1 },
+    [H_GOXX_TRAIL]      = { "goxx_trail_draw",     0x4a5410u, 0, NULL, NULL, rep_goxx, .entry = 1 },
+    [H_GOXX_FLARE]      = { "goxx_flare_draw",     0x4a5960u, 0, NULL, NULL, rep_goxx, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1923,6 +1964,7 @@ void rh_hooks_report(void)
         rh_log("hook-note dialog_draw calls %ld frameless %ld icon %ld cue %ld choices %ld cursor %ld; cue (hooked) %ld\n", g_dlg[0], g_dlg[1],
                g_dlg[2], g_dlg[3], g_dlg[4], g_dlg[5], g_dlg[6]);
     if (H[H_RIPPLES_DRAW].mode == 2) rh_log("hook-note particles_draw calls %ld ripples %ld fading %ld oriented %ld\n", g_rip[0], g_rip[1], g_rip[2], g_rip[3]);
+    if (H[H_GOXX_TRAIL].mode == 2 || H[H_GOXX_FLARE].mode == 2) rh_log("hook-note goxx trails %ld fading %ld flares %ld\n", g_gx[0], g_gx[1], g_gx[2]);
     if (H[H_POPUP_DRAW].mode == 2) rh_log("hook-note popup_draw calls %ld pairs: sine %ld flat %ld cosine %ld\n", g_pop[0], g_pop[1], g_pop[2], g_pop[3]);
     if (H[H_FX_PARTICLE].mode == 2)
         rh_log("hook-note fx_particle_draw phases %ld %ld %ld yawed %ld additive %ld\n", g_fxp[0], g_fxp[1], g_fxp[2], g_fxp[3], g_fxp[4]);

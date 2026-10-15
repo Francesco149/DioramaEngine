@@ -266,3 +266,11 @@ values included (`0x4a677f..0x4a6852`), instead of the y fit `0x4d74f0` — on a
 y is mapped as if it were an x. Every other name fits only x (mode by name; "t…" by its x: left of 0 →
 the left edge, past 100 → the right). Read from the asm (2026-10-15); no corpus scenario shows "t230b".
 The port mirrors it (`src/rpicture.c`).
+
+## 24. The square root is a lookup table
+
+`FUN_00403940` (a vector's length) and some 135 inlined copies (e.g. `0x4a5710`, `0x4a5a98`) take square roots without
+`fsqrt`: on the float's bits b, `t[b >> 23] | (base[i] + ((b & 0x7fff) × slope[i] >> 17))` with `i = b >> 15 & 0x1ff`
+(tables .rdata 0x535f68: exponents [256], bases [512], slopes [512]). A piecewise-linear fit, about 1 ulp high
+(sqrt 1 = 1.0000002, sqrt 4 = 2.0000005) and never 0: sqrt 0 is the denormal 0x003504f6, so `0x4039a0`'s zero-length
+branch is unreachable through it. `src/rgoxx.c` reproduces it on retail's tables.

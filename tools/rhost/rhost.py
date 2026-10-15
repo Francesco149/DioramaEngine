@@ -546,7 +546,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find",
                 "str_hexdigit", "rf_build", "rf_measure", "rf_sys_measure", "rs_color_mul", "str_subst_find", "str_subst_apply",
                 "rs_channel_rect", "rm_flag_group", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rs_quad", "rs_channel_reset", "rs_channel_tex", "rs_channel_mode", "rm_icon15", "rm_icon20",
-                "ps_item_price", "rs_channel_text", "rs_channel_tex_id", "approach", "fmt_time", "rs_fit_wide", "rs_fit_wide_y"]
+                "ps_item_price", "rs_channel_text", "rs_channel_tex_id", "approach", "fmt_time", "rs_fit_wide", "rs_fit_wide_y", "vec3_length", "vec3_normalize"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -607,7 +607,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "fmt_time", "title_rank", "title_draw",
                  "rs_upload_glow", "rs_bind_vb_tris_vs17", "boss1_draw", "fx_spin_draw", "fx_ribbon_draw", "sky_draw",
                  "anim_pose", "actor_draw", "boss1_part_draw", "fx_particle_draw", "popup_draw", "fx_bill_draw", "fx_bill_shadow_draw",
-                 "rs_fit_wide", "rs_fit_wide_y", "title_preview_draw", "flash_draw", "banner_draw", "locus_draw", "locus_trail", "dialog_draw", "dialog_cue_draw", "particles_draw"]
+                 "rs_fit_wide", "rs_fit_wide_y", "title_preview_draw", "flash_draw", "banner_draw", "locus_draw", "locus_trail", "dialog_draw", "dialog_cue_draw", "particles_draw",
+                 "vec3_length", "vec3_normalize", "goxx_trail_draw", "goxx_flare_draw"]
 
 
 def cmd_hybrid(a):
