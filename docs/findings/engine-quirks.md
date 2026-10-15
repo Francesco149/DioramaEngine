@@ -232,3 +232,15 @@ footsteps by f6593 — while at 640×480 it stays frozen until f6588. The RNG po
 index 0x5e6a9c and the actor, `--trap 0x44b7ea`, state dumps at f6545). A faithful port must reproduce
 the frustum (projection from the backbuffer size) exactly; resolution variants are separate plays
 (`tests/scenarios/field-combat-720p`, `-5x4`).
+
+## 21. The system font measures a line break as width, and leaks a block without glyphs
+
+The system font (8×12 cells; `FUN_0042c860` measure, `FUN_0042c9d0` draw — the menus' item counts,
+the shop's price mark) keeps two accumulators, a line's advance and the "widest" one, plus a fixed
+height of 12. A `\n` resets the line but adds 12 to the widest value instead of to the height (which
+stays 12), and the line is compared with the widest only at the end: `"ab\ncd"` measures
+max(12, cd) × 12. The two disagree on a cell's advance: the measure adds the table's value, the draw
+the table's value + 1 (its pen moves by the value). The draw takes a `new[]` vertex block (56 ×
+(3·len + 300) bytes) and frees it only when at least one cell was emitted — a string of spaces or
+control bytes leaks the block (`0x42cee1` jumps past the `delete[]`; the bitmap font's `0x42e360`
+always frees). The port mirrors all three (`src/rfont.c`).

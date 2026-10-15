@@ -177,3 +177,131 @@ void rf_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float
     }
     if (buf) g_sys.delete_arr(buf);
 }
+
+/* ---- the system font ---- */
+
+static IDirect3DBaseTexture9 *s_rf_sys_tex;
+IDirect3DBaseTexture9 **g_rf_sys_tex = &s_rf_sys_tex;
+
+/* DAT_0052f968: a cell's advance − 1, signed bytes */
+const int8_t rf_sys_widths[320] = {
+    5, 5, 5, 7, 7, 7, 6, 3, 4, 4, 7, 7, 4, 6, 3, 7, 6, 6, 6, 6,
+    6, 6, 6, 6, 6, 6, 5, 5, 5, 6, 5, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4,
+    7, 4, 5, 5, 1, 6, 6, 5, 6, 6, 6, 6, 6, 3, 5, 5, 3, 7, 6, 6,
+    6, 6, 5, 6, 6, 6, 7, 7, 6, 6, 6, 5, 5, 5, 8, 5, 7, 7, 7, 7,
+    7, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+    5, 5, 5, 7, 7, 7, 6, 5, 5, 6, 5, 5, 5, 5, 6, 6, 6, 5, 5, 6,
+    6, 6, 5, 6, 6, 7, 7, 6, 6, 7, 7, 6, 5, 7, 6, 6, 6, 7, 7, 7,
+    7, 6, 7, 6, 6, 7, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 6, 6, 6, 7, 7, 7, 7, 7, 5, 5, 8, 8, 8, 7, 8, 8, 7, 6,
+    8, 8, 8, 8, 7, 8, 8, 7, 8, 8, 8, 7, 8, 8, 8, 8, 8, 8, 5, 7,
+    5, 5, 7, 7, 5, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 6, 6, 5, 4, 7,
+    6, 6, 6, 6, 6, 8, 5, 6, 6, 7, 6, 7, 6, 6, 7, 6, 6, 6, 7, 6,
+    6, 6, 7, 6, 6, 5, 7, 6, 6, 7, 7, 7, 5, 7, 6, 6, 7, 6, 6, 6,
+    6, 7, 6, 6, 6, 6, 5, 5, 8, 6, 7, 7, 8, 7, 8, 7, 8, 8, 7, 8,
+    8, 8, 8, 7, 8, 6, 7, 7, 8, 8, 7, 8, 8, 8, 5, 5, 5, 5, 5, 5,
+};
+
+/* the next byte of `*s`: its cell (≥ 0), −1 for a byte that draws nothing (a control byte, a space, a
+ * bank switch — *alt follows 0x9F / 0x9E), or −2 at the end */
+static int sys_cell(const uint8_t **s, int *alt, uint32_t *c)
+{
+    *c = *(*s)++;
+    if (*c <= 0x20) return *c ? -1 : -2;
+    if (*c <= 0x7f) return (int)*c - 32;
+    if (*c == 0x9f) { *alt = 1; return -1; }
+    if (*c == 0x9e) { *alt = 0; return -1; }
+    return *alt ? (int)*c - 32 : (int)*c + 64;
+}
+
+/* FUN_0042c860: `str`'s size in the system font — the widest line's advances (a cell its width, a
+ * space or tab 5); a line break adds 12 to the width instead of ending a line, the height is always
+ * 12 (quirk #21) */
+void rf_sys_measure(const char *str, float *size)
+{
+    if (!*str) {
+        if (size) size[0] = size[1] = 0.0f;
+        return;
+    }
+    const uint8_t *s = (const uint8_t *)str;
+    int alt = 0, k;
+    uint32_t c;
+    float w = 0.0f, line = 0.0f;
+    while ((k = sys_cell(&s, &alt, &c)) != -2) {
+        if (k >= 0) line = ((float)(rf_sys_widths[k] + 1) - 1.0) + line;
+        else if (c == '\n') { line = 0.0f; w = w + 12.0; }
+        else if (c == ' ' || c == '\t') line = line + 5.0;
+    }
+    if (line > w) w = line;
+    if (size) { size[0] = w; size[1] = 12.0f; }
+}
+
+/* FUN_0042c9d0: draw `str` in the system font now — two triangles per cell from the top-left (x, y) −
+ * 0.5 in VB 5 under render mode 0x41, mapped to the backbuffer (0x4d9460) or fitted on an anchored
+ * axis (0x4d71e0) from the unscaled position; *size as rf_sys_measure's, except that a cell adds
+ * its advance + 1 to the line. A string without a cell leaks its vertex block (quirk #21). */
+void rf_sys_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, float *size)
+{
+    if (!*str) {
+        if (size) size[0] = size[1] = 0.0f;
+        return;
+    }
+    float w = 0.0f, line = 0.0f;
+    uint64_t bytes = ((uint64_t)strlen(str) * 3 + 300) * 2 * 28;
+    uint8_t *buf = g_sys.new_arr(bytes > 0xffffffffu ? 0xffffffffu : (uint32_t)bytes), *o = buf;
+    uint32_t tris = 0, c;
+    int alt = 0, k;
+    float pen_x = x - 0.5;
+    const float x_start = pen_x;
+    float pen_y = y - 0.5;
+    const uint8_t *s = (const uint8_t *)str;
+    while ((k = sys_cell(&s, &alt, &c)) != -2) {
+        if (k >= 0) {
+            float adv = (float)(rf_sys_widths[k] + 1);
+            float q[4] = { pen_x, pen_y, pen_x + adv, pen_y + 12.0 };     /* x0, y0, x1, y1 */
+            const float x1 = q[2], y1 = q[3];
+            rs_screen_scale(2, q, 8);
+            if (anchor_x && rs_aspect_x(0) != 1.0) {
+                q[0] = (float)rs_fit_x(pen_x, anchor_x, 0);
+                q[2] = (float)rs_fit_x(x1, anchor_x, 0);
+            }
+            if (anchor_y && rs_aspect_y(0) != 1.0) {
+                q[1] = (float)rs_fit_y(pen_y, anchor_y, 0);
+                q[3] = (float)rs_fit_y(y1, anchor_y, 0);
+            }
+            /* the cell: 16 to a row of the 128 × 256 texture, 8 × 12 texels */
+            float cu = (float)(k & 15) * 8.0, cv = (float)(k / 16) * 12.0;
+            float u0 = cu * 0.0078125, v0 = cv * 0.00390625;
+            float u1 = (cu + adv) * 0.0078125, v1 = (cv + 12.0) * 0.00390625;
+            if (u0 <= 0.0f) u0 = 0.0f;
+            const float vx[6] = { q[0], q[2], q[0], q[2], q[2], q[0] }, vy[6] = { q[1], q[1], q[3], q[1], q[3], q[3] };
+            const float vu[6] = { u0, u1, u0, u1, u1, u0 }, vv[6] = { v0, v0, v1, v0, v1, v1 };
+            for (int i = 0; i < 6; i++) {
+                rtlvert1 v = { vx[i], vy[i], 0.0f, 1.0f, color, vu[i], vv[i] };
+                memcpy(o, &v, sizeof v);
+                o += sizeof v;
+            }
+            pen_x = (adv - 1.0) + pen_x;
+            line = adv + line;
+            tris += 2;
+        } else if (c == '\n') {
+            pen_x = x_start;
+            pen_y = pen_y + 12.0;
+            line = 0.0f;
+            w = w + 12.0;
+        } else if (c == ' ' || c == '\t') {
+            pen_x = pen_x + 5.0;
+            line = line + 5.0;
+        }
+    }
+    if (line > w) w = line;
+    if (size) { size[0] = w; size[1] = 12.0f; }
+    if (!tris) return;
+    if (g_rs->mode != RF_MODE) rs_select(RF_MODE);
+    rs_set_texture(0, *g_rf_sys_tex);
+    d3dvbuf *b = rs_bind_vb_tl_d_t1();
+    uint32_t start = 0;
+    if (d3dvbuf_put(b, buf, 3 * tris, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, tris);
+    if (buf) g_sys.delete_arr(buf);
+}

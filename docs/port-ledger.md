@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**171 functions / 54,205 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.78% of bytes); 110 with an rhost hook.
+**173 functions / 55,918 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.96% of bytes); 112 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -43,7 +43,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x42c860` | `sub_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x42c9d0` | `sub_42C9D0` | 1450 | `rf_sys_draw` | src/rfont.c, src/rfont.h |
 | `0x42d990` | `sub_42D990` | 281 |  | src/rfont.c |
 | `0x42dae0` | `sub_42DAE0` | 1818 | `rf_build` | src/rfont.c, src/rfont.h |
 | `0x42e200` | `EffectMgr__FormatTextParticle_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |

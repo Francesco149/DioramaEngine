@@ -7,7 +7,11 @@
  * Inline codes: `#>D` / `#<D` move the pen D (one hex digit) pixels right / left, `#$AARRGGBB`
  * switches the colour (`#$-`: back to the call's). Advances are the glyph's minus 2, times the
  * scale; a space or tab is half the font's space width. Retail layout (rhost runs the port on
- * retail's font objects). */
+ * retail's font objects).
+ *
+ * The system font (0x42c9d0, the menus' counts and prices): one 128 × 256 texture of 8 × 12 cells, 16
+ * to a row — bytes 33..127 at cell byte − 32, from 0x80 at byte + 64, or byte − 32 after a 0x9F (0x9E
+ * switches back); advances from a 320-byte table (+ 1), a space or tab 5. No inline codes. */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
@@ -38,3 +42,9 @@ uint32_t rf_build(uint32_t fvf, void *out, const char *str, float x, float y, ui
 void rf_measure(const char *str, const rbmfont *f, float *size);                              /* FUN_0042e200 */
 void rf_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, const rbmfont *f,
              float *size, int32_t screen, float scale);                                         /* FUN_0042e360 */
+
+extern IDirect3DBaseTexture9 **g_rf_sys_tex;   /* retail 0x578074 */
+extern const int8_t rf_sys_widths[320];       /* retail 0x52f968 */
+void rf_sys_measure(const char *str, float *size);                                             /* FUN_0042c860 */
+void rf_sys_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color,
+                 float *size);                                                                 /* FUN_0042c9d0 */

@@ -86,7 +86,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
        H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
-       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW,
+       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
        H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_ICON15, H_RM_ICON20, H_N };
 
@@ -355,6 +355,7 @@ static void bind_port(void)
     g_rm_grid9 = (rm_slot36 *)(uintptr_t)0x558c08u;
     g_rm_grid8 = (rm_slot36 *)(uintptr_t)0x558d50u;
     g_rm_grid15 = (rm_slot40 *)(uintptr_t)0x558e70u;
+    g_rf_sys_tex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578074u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -380,13 +381,14 @@ static void check_port_tables(void)
     for (int k = 0; k < 11; k++)
         if (strcmp(rt_tag_names[k], (const char *)(uintptr_t)G32(0x56a040u + 4 * k))) rh_fatal("port table: text tag %d differs from retail", k);
     if (memcmp(g_cos256, (const void *)(uintptr_t)0x5377d0u, sizeof g_cos256)) rh_fatal("port table: the cosine table differs from retail");
+    if (memcmp(rf_sys_widths, (const void *)(uintptr_t)0x52f968u, sizeof rf_sys_widths)) rh_fatal("port table: the system font's widths differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -989,6 +991,21 @@ static void rep_rf_draw(hframe *f)
     rf_draw((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5],
             (const rbmfont *)(uintptr_t)f->a[6], (float *)(uintptr_t)f->a[7], (int32_t)f->a[8], arg_f32(f, 9));
 }
+static void post_rf_sys_measure(hframe *f)
+{
+    if (!f->a[1]) { f->h->skipped++; return; }
+    float sz[2] = { -1.0f, -1.0f };
+    rf_sys_measure((const char *)(uintptr_t)f->a[0], sz);
+    f->h->compared++;
+    if (memcmp(sz, (void *)(uintptr_t)f->a[1], 8))
+        diverged(f->h, "'%s': retail %g x %g port %g x %g", (const char *)(uintptr_t)f->a[0], ((float *)(uintptr_t)f->a[1])[0], ((float *)(uintptr_t)f->a[1])[1],
+                 sz[0], sz[1]);
+}
+static void rep_rf_sys_measure(hframe *f) { rf_sys_measure((const char *)(uintptr_t)f->a[0], (float *)(uintptr_t)f->a[1]); }
+static void rep_rf_sys_draw(hframe *f)
+{
+    rf_sys_draw((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5], (float *)(uintptr_t)f->a[6]);
+}
 /* ---- the pause menu's draw (src/rmenu.c; the slot grids 0x558738.. bound): the drawers call Direct3D through
  * the channel — replace only; the icon getters are pure ---- */
 static void rep_rs_ch_colors(hframe *f) { f->r_eax = rs_channel_colors((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1]); }
@@ -1119,6 +1136,8 @@ static hook_t H[H_N] = {
     [H_RF_BUILD]        = { "rf_build",            0x42dae0u, 0, NULL, post_rf_build, rep_rf_build },
     [H_RF_MEASURE]      = { "rf_measure",          0x42e200u, 0, NULL, post_rf_measure, rep_rf_measure },
     [H_RF_DRAW]         = { "rf_draw",             0x42e360u, 0, NULL, NULL, rep_rf_draw },
+    [H_RF_SYS_MEASURE]  = { "rf_sys_measure",      0x42c860u, 0, NULL, post_rf_sys_measure, rep_rf_sys_measure },
+    [H_RF_SYS_DRAW]     = { "rf_sys_draw",         0x42c9d0u, 0, NULL, NULL, rep_rf_sys_draw },
     [H_RS_CH_COLORS]    = { "rs_channel_colors",   0x4247c0u, 8, NULL, NULL, rep_rs_ch_colors },
     [H_RS_CH_FADE]      = { "rs_channel_fade",     0x4247e0u, 12, NULL, NULL, rep_rs_ch_fade },
     [H_RM_PANEL2]       = { "rm_panel_2rows",      0x40ee70u, 0, NULL, NULL, rep_rm },

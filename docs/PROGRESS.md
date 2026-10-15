@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the system font
+- `src/rfont.c`: `FUN_0042c860` / `FUN_0042c9d0` — the 8×12-cell system font (the menus' item counts, the
+  shop's price mark): measure and draw (VB 5, render mode 0x41, the texture slot `0x578074`); the 320-byte
+  width table `0x52f968` transcribed (rhost checks it = retail at startup). Quirk #21: a line break widens
+  instead of heightening; a glyph-less string leaks its vertex block.
+- Evidence: shadow measure 38,796 calls → 0 diverge; hybrid 109 port functions → 7/7 = pure (town-shop-2:
+  8,663 draws through the port).
+
 ## 2026-10-15 — the town-shop scenarios
 - Owner recordings: `town-shop` (38,123 input frames, `--from field-menus`: Load Game slot 2; dialogue,
   enemies, a game over; saved slot 3) and `town-shop-2` (44,443, `--from town-shop`: grinding to 100 gold,
