@@ -80,13 +80,13 @@
   With these every caller of the screen channel the corpus runs is ported.
   **★ NEXT:** the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
-  them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
-  `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
+  them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
+  `0x4dcfc0`), the title's second overlay `0x49f300` (gated). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
-  `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
-  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,401 of 4,175 non-library functions =
-  497,447 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
+  `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`), the title scene.
+  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,402 of 4,175 non-library functions =
+  497,672 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
   town-shop-2 86 = 34,515; `coverage_union.tsv` in the run dir).
 - ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
@@ -96,12 +96,6 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A boss fight** (unblocks verification of the HUD's second object's gauge `0x444c10` and the third object's bar
-  `0x444d60` with its numbers, and the sword ring `0x4444e0` if magic is learned by then; all ported, never run):
-  `python3 tools/rhost/rhost.py record boss-1 --from menus-wide`, focus, Load Game → slot 6; walk to the next boss
-  and fight it (losing is fine — the bar shows either way); if sword magic is available, charge and use it. Save
-  if possible (slot 7); close the window. Look for `recorded → tests/scenarios/boss-1/trace.jsonl`; then `rhost.py det
-  boss-1 -n 2 --d3d`, `corpus --bless --only '^boss-1$'`, `hybrid`.
 - **A shop recording with a quantity purchase and a sword upgrade** (unblocks verification of: the shop's quantity
   box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
   ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from menus-wide`, focus the window, Load
@@ -110,3 +104,9 @@
   screen; equip an accessory if one is for sale or owned. Save to slot 7; close the window. Look for: `recorded →
   tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
   '^shop-upgrade$'`, `hybrid`.
+- **A boss fight** (unblocks verification of the HUD's second object's gauge `0x444c10` and the third object's bar
+  `0x444d60` with its numbers, and the sword ring `0x4444e0` if magic is learned by then; all ported, never run):
+  `python3 tools/rhost/rhost.py record boss-1 --from menus-wide`, focus, Load Game → slot 6; walk to the next boss
+  and fight it (losing is fine — the bar shows either way); if sword magic is available, charge and use it. Save
+  if possible (slot 7); close the window. Look for `recorded → tests/scenarios/boss-1/trace.jsonl`; then `rhost.py det
+  boss-1 -n 2 --d3d`, `corpus --bless --only '^boss-1$'`, `hybrid`.
