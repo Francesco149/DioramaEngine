@@ -34,7 +34,11 @@
 - ✅ Corpus = `newgame-intro` + `field-combat` (2026-10-15; fresh start → prologue → Quatera Woods
   combat, title options menus, saved slot 1) + its resolution variants `field-combat-720p` /
   `-5x4` (same input, other ini) + `field-menus` (from field-combat's save: the field pause menu,
-  every tab with empty item slots, shift-walk, saved slot 2; +9 functions, all menu channels). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
+  every tab with empty item slots, shift-walk, saved slot 2; +9 functions, all menu channels) + `town-shop`
+  (from field-menus: dialogue, enemies, a game over; saved slot 3) + `town-shop-2` (from town-shop: grinding
+  to 100 gold, a chest, healing items, the shop — leather armor bought and equipped; saved slots 4–5, the
+  next chain's start; +86 functions between the two: the shop window `0x49c8d0`.., its panels
+  `0x4201c0`..`0x424460`, the system font `0x42c9d0`). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
   `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
@@ -65,9 +69,9 @@
   rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
-  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,315 of 4,175 non-library functions =
-  462,932 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9;
-  `coverage_union.tsv` in the run dir).
+  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,401 of 4,175 non-library functions =
+  497,447 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
+  town-shop-2 86 = 34,515; `coverage_union.tsv` in the run dir).
 - ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
   `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
@@ -76,10 +80,4 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A town / shop recording** (field-menus ran with empty item slots; unblocks the inventory,
-  equip and shop UI, NPC dialogue): `python3 tools/rhost/rhost.py record town-shop --from field-menus`,
-  focus the game window, Load Game → slot 2 (field-menus' save), walk back to Rehda village, talk to
-  2–3 NPCs, buy a few items (a healing item, a piece of equipment) at the shop, then open the
-  pause menu: use an item, equip the gear, look at it in every tab; save to slot 3; ~3–5 min, close
-  the window. Look for: `recorded → tests/scenarios/town-shop/trace.jsonl` and a profile line with
-  `ys6_02.nacci`; then `rhost.py corpus --bless --only town-shop` + `rhost.py hybrid`.
+- (empty — next recording when the port needs more of the game: chain from `town-shop-2`, Load Game slot 5)

@@ -204,6 +204,8 @@ pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,5
 and the mesh material included → PASS (frame, mt=330, state_sem `eb65bdbe082c0627`, d3d `1d5d4865127afef1` — blessed with
 data pointers as DATA markers and the uninit-fix sites), ~1,100 fps.
 
+`rhost.py hybrid` (2026-10-15, the town-shop scenarios): 107 port functions over 7 scenarios → PASS.
+
 `rhost.py hybrid` (2026-10-15, the menu's leaf drawers): 107 port functions over 5 scenarios → PASS.
 
 `rhost.py hybrid` (2026-10-15, the bitmap fonts): 92 port functions over 5 scenarios → PASS.

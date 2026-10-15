@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the town-shop scenarios
+- Owner recordings: `town-shop` (38,123 input frames, `--from field-menus`: Load Game slot 2; dialogue,
+  enemies, a game over; saved slot 3) and `town-shop-2` (44,443, `--from town-shop`: grinding to 100 gold,
+  exploring, a chest, healing items used, leather armor bought at the shop and equipped; saved slots 4–5 —
+  the start of the next chain). Both replays write the recordings' saves byte-identically.
+- Quirk #15 extended: the resource cache record's tail `+0x60..+0x87` is stack garbage too (in town-shop-2
+  a system-DLL pointer → 2 state hashes); rhost widens the name memset (`0x4dcdf0`), the corpus re-blessed
+  (state_sem only).
+- Evidence: `det town-shop -n 2 --d3d` / `det town-shop-2 -n 2 --d3d` PASS (`state_sem 78af29384f9ef15e` /
+  `67e844a14ad94960`, d3d `24e6bbc11aac0cb5` / `4c9e3799f1f01e6a`); hybrid 107 port functions → 7/7 = pure.
+  Coverage +86 functions = 34,515 bytes (town-shop 9 alone, town-shop-2 52, both 25): the shop window
+  `GoWndShop2` (`0x49c8d0`, `0x49ca70`, `0x49d0a0`), its panels (`0x4201c0`..`0x424460`), the system font
+  `0x42c9d0`, the colour multiply `0x416da0`, the item description's helpers.
+
 ## 2026-10-15 — the pause menu's leaf drawers
 - `src/rmenu.c`: GoWndMain2's panel / slot-grid / status / tab-bar drawers and icon getters (13 functions,
   retail's menu objects at fixed channel offsets; the four slot grids bound as state); `src/rsprite.c`:
