@@ -449,6 +449,132 @@ void rt_layout(rtext *t, rtextline *l)
     }
 }
 
+/* FUN_004df680 (thiscall): measure `l` as rt_layout would lay it out, without drawing and without
+ * the reveal stop: l->w / h (and vw / vh), and l->done = the counted glyphs << 16. Differences from
+ * the layout, all retail's: <color> tags are skipped unparsed; every glyph goes through the cache
+ * (result unused) and then advances by its GGO_METRICS cell (none when that fails); for a `scaled`
+ * object an advance is widened by the 4:3 aspect factor (x87, truncated to 16 bits) and so are <x>
+ * offsets and the <ruby> x offset (from the last glyph's origin). Returns retail's EAX (vh for a
+ * scaled object, else w). */
+uint32_t rt_measure(rtext *t, rtextline *l)
+{
+    l->done = 0;
+    l->w = l->h = 0;
+    MAT2 mat;
+    fixed(&mat.eM11, 0x10000); fixed(&mat.eM12, 0); fixed(&mat.eM21, 0); fixed(&mat.eM22, 0x10000);
+    const MAT2 *pm = &mat;
+    rt_set_font(t, t->font, &mat);        /* retail inlines it */
+    int32_t line_h = t->tm.tmHeight;
+    GLYPHMETRICS gm;
+    memset(&gm, 0, sizeof gm);
+    int32_t x = 0, y = 0, max_x = 0, max_y = 0, save_x = 0, save_y = 0, angle = 0;
+    int32_t size = 0x10000, ruby_size = 0x10000, ruby_x = 0, ruby_y = 0, last_x = 0, last_y = 0;
+    int32_t vals[2] = { 0, 0 };           /* retail: uninitialized locals (see rt_layout) */
+    uint8_t nocount = 0, ruby = 0;
+    const int32_t W = g_rd->cfg.bb_width, H = g_rd->cfg.bb_height;
+    const uint8_t *str = (const uint8_t *)l->str;
+    uint32_t i = 0;
+    for (;;) {
+        uint32_t c = str[i++];
+        if (str_sjis_lead((uint8_t)c)) {
+            c = c << 8 | str[i++];
+            if (c == 0x8140) { x += t->space_full; continue; }
+        } else if (c <= 0x20) {
+            if (!c) break;
+            if (c == ' ' || c == '\t') { x = x ? x + t->space_half : 10; continue; }
+            if (c != '\n') continue;
+            y += line_h;
+            x = 0;
+            y += t->scaled ? mul32(l->gap, H) / 480 : l->gap;
+            line_h = t->tm.tmHeight;
+            continue;
+        } else if (c == '<') {
+            const char *p = (const char *)str + i;
+            const char *q = *p == '<' ? NULL : (const char *)mbcs_chr((const unsigned char *)p, '>');
+            if (q) {
+                uint32_t n = (uint32_t)(q - p);
+                i += n + 1;
+                if (n >= 0x100) continue;
+                char tag[256];
+                ini_strncpy_mb(tag, p, (int)n + 1);
+                const char *a = tag;
+                int32_t code = rt_tag(&a);
+                if (code == 3 || str_parse_ints(a, vals, 2, 0, 0, ',') < 0) continue;
+                switch (code) {
+                case 1:
+                    if (t->scaled) x = (int32_t)(rs_aspect_x(0) * (double)(mul32(vals[0], W) / 640) + (double)x);
+                    else x += vals[0];
+                    continue;
+                case 2: y += t->scaled ? mul32(vals[0], H) / 480 : vals[0]; continue;
+                case 4: angle = vals[0]; pm = NULL; continue;
+                case 5: size = rt_fixed(vals[0]); pm = NULL; continue;
+                case 6: save_x = x; save_y = y; continue;
+                case 7: x = save_x; y = save_y; continue;
+                case 8: c = (uint32_t)vals[0]; break;
+                case 9:
+                    if (l->fonts && (uint32_t)vals[0] < l->nfonts) {
+                        rt_set_font(t, l->fonts[vals[0]], pm);
+                        if (line_h < t->tm.tmHeight) line_h = t->tm.tmHeight;
+                    }
+                    continue;
+                case 10:
+                    ruby_size = size;
+                    size >>= 1;
+                    ruby_y = y;
+                    y = last_y;
+                    ruby_x = x;
+                    pm = NULL;
+                    if (t->scaled) {
+                        x = (int32_t)(rs_aspect_x(0) * (double)(mul32(vals[0], W) / 640) + (double)last_x);
+                        y += mul32(vals[1] + 1, H) / 480;
+                    } else {
+                        x = vals[0] + last_x;
+                        y = vals[1] + y + 1;
+                    }
+                    ruby = 1;
+                    continue;
+                case 11: size = ruby_size; x = ruby_x; y = ruby_y; pm = NULL; ruby = 0; continue;
+                case 12: nocount = 0; continue;
+                case 13: nocount = 1; continue;
+                default: continue;
+                }
+                if (c == ' ' || c == 0x8140) continue;
+            }
+        }
+        /* a glyph */
+        if (!pm) {
+            rt_mat2(angle, &mat, size);
+            pm = &mat;
+            rt_measure_spaces(t, &mat);
+        }
+        rt_glyph(t->dc, c, pm);
+        if (g_rt_gdi.GetGlyphOutlineA(t->dc, c, GGO_METRICS, &gm, 0, NULL, pm) != GDI_ERROR) {
+            int16_t inc = gm.gmCellIncX;
+            last_y = y - t->tm.tmHeight;
+            last_x = gm.gmptGlyphOrigin.x + x;
+            if (t->scaled) inc = (int16_t)(int32_t)(rs_aspect_x(0) * (double)inc);
+            x += inc;
+        }
+        if (!(ruby | nocount)) l->done += 0x10000;
+        if (max_x < x) max_x = x;
+        if (max_y < y) max_y = y;
+    }
+    if (max_x > 0) {
+        max_y += line_h;
+        if (max_y < y) max_y = y;
+    }
+    l->w = max_x;
+    l->h = max_y;
+    if (t->scaled) {
+        l->vw = (int32_t)((uint32_t)max_x * 640u / (uint32_t)W);
+        l->vh = (int32_t)((uint32_t)max_y * 480u / (uint32_t)H);
+        return (uint32_t)l->vh;
+    }
+    l->vw = max_x;
+    l->vh = max_y;
+    return (uint32_t)max_x;
+}
+
 /* FUN_004d93c0: virtual 640×480 positions → backbuffer pixel centres, floor((v + 0.5) · s) − 0.5,
  * the x, y of n vertices `stride` bytes apart (only when the backbuffer is not 640×480). n is
  * unsigned to retail. */

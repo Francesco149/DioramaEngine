@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**150 functions / 48,728 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.19% of bytes); 90 with an rhost hook.
+**151 functions / 50,289 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.36% of bytes); 91 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -121,6 +121,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4df2f0` | `sub_4DF2F0` | 377 | `rt_blit` | src/rtext.c, src/rtext.h |
 | `0x4df470` | `sub_4DF470` | 175 | `rt_tag` | src/rtext.c, src/rtext.h |
 | `0x4df550` | `FontObj4DF__SetFont_4DF550` | 56 | `rt_set_font` | src/rtext.c, src/rtext.h |
+| `0x4df680` | `sub_4DF680` | 1561 | `rt_measure` | src/rtext.c, src/rtext.h |
 | `0x4dfcd0` | `sub_4DFCD0` | 2587 | `rt_layout` | src/rtext.c, src/rtext.h |
 | `0x4e0720` | `sub_4E0720` | 1716 | `rt_draw` | src/rtext.c, src/rtext.h |
 | `0x4e0df0` | `D3DResource4E0__Unlock24_4E0DF0` | 29 | `d3dvbuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |

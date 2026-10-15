@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the text measure pass
+- `src/rtext.c`: `FUN_004df680`, the layout without a texture or reveal stop (size + glyph count << 16;
+  `scaled` objects widen advances and `<x>` / `<ruby>` offsets by the aspect factor in x87, advances
+  truncated to 16 bits; `<color>` skipped unparsed). Evidence: replace → corpus state + D3D = pure (10–212
+  calls / scenario, 720p with aspect ≠ 1); hybrid, 88 port functions → 5/5 = pure.
+
 ## 2026-10-15 — the text layout and the glyph cache
 - `src/rtext.c`: the text layout `FUN_004dfcd0` (markup tags, reveal count + fade, ruby, the per-object
   layout cache; traced from the asm), the glyph-bitmap cache `FUN_004ecc90` / `_4ecab0` / `_4ecbb0` /

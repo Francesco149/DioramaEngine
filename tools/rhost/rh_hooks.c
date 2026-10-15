@@ -83,7 +83,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW,
        H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
        H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
-       H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_N };
+       H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -916,6 +916,15 @@ static void rep_rt_layout(hframe *f)
     rt_layout(t, l);
     g_lay[3] += l->done != 0;
 }
+static long g_meas[2];   /* rt_measure: calls on scaled objects, glyphs counted (<< 16) */
+static void rep_rt_measure(hframe *f)
+{
+    rtext *t = (rtext *)(uintptr_t)f->ecx;
+    rtextline *l = (rtextline *)(uintptr_t)f->a[0];
+    g_meas[0] += t->scaled != 0;
+    f->r_eax = rt_measure(t, l);
+    g_meas[1] += l->done >> 16;
+}
 
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
@@ -1008,6 +1017,7 @@ static hook_t H[H_N] = {
     [H_RT_SET_FONT]     = { "rt_set_font",         0x4df550u, 8, NULL, NULL, rep_rt_set_font },
     [H_RT_BLIT]         = { "rt_blit",             0x4df2f0u, 20, NULL, NULL, rep_rt_blit },
     [H_RT_LAYOUT]       = { "rt_layout",           0x4dfcd0u, 4, NULL, NULL, rep_rt_layout },
+    [H_RT_MEASURE]      = { "rt_measure",          0x4df680u, 4, NULL, NULL, rep_rt_measure },
 };
 
 void rh_hooks_install(void)
@@ -1077,6 +1087,7 @@ void rh_hooks_report(void)
                g_rt[0], g_rt[1], g_rt[2], g_rt[3], g_rt[4], g_rt[5]);
     if (H[H_RT_LAYOUT].mode == 2)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
+    if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);
     if (H[H_RT_GLYPH].mode == 2)
         rh_log("hook-note rt_glyph hits %ld misses-cached %ld too-big %ld failed %ld\n", g_gl[0], g_gl[1], g_gl[2], g_gl[3]);
     if (H[H_RT_TAG].mode)

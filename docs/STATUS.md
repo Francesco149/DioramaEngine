@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **150 retail functions** cited (48,728 of 938,608 game bytes, 5.19%), 90 with an rhost hook — `docs/port-ledger.md`.
+- Port: **151 retail functions** cited (50,289 of 938,608 game bytes, 5.36%), 91 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **29** open — `docs/port-debt.md`.
 
 ## Current front
@@ -56,10 +56,9 @@
   objects run — unscaled path and y fit never; quirk #17), **the text layout `0x4dfcd0`** with its glyph
   cache `0x4ecc90` (+ lookup / slot / compact, MSVC qsort `0x4fbff0` in `src/crt.c`), blitter `0x4df2f0`,
   fonts, the markup parser (`src/strutil.c`) and the clip (`src/image.c`) — quirks #18, #19; the corpus
-  uses the tags y / color / scale / count / nocount only. **★ NEXT:** the measure-only layout `0x4df680`
-  (1.5 KB, same helpers; 4 callers `0x49a0f0` `0x49a500` `0x49dbc0` `0x4b8e10`, runs in the corpus), then
-  the text objects' setup / release `0x4df590` / `0x4df270` and the glyph cache's `0x4ec970` (init code:
-  port with their callers), then the 35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
+  uses the tags y / color / scale / count / nocount only), the measure pass `0x4df680`. **★ NEXT:** the 35
+  HUD / menu callers of the channel (the 2D screen), then the text objects' setup / release `0x4df590` /
+  `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.

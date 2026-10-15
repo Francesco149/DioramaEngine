@@ -6,6 +6,9 @@
  * Instances: the screen channels' 0x573468 (rsprite.c), 0x57db48 (the HUD callers 0x417200,
  * 0x41d700) and objects' own (0x49a9f0, 0x49e040).
  *
+ * The measure pass 0x4df680 walks the same markup without a texture or a reveal stop: size and
+ * glyph count only (advances widened by the aspect factor for a `scaled` object).
+ *
  * Markup: `<x:N>` / `<y:N>` move the pen, `<color:ARGB>` (no value: the line's colour), `<rot:deg>`,
  * `<scale:N>` (16.16, or a whole number < 256), `<stpos>` / `<ldpos>` save and restore the pen,
  * `<code:N>` a character by code, `<font:N>` from the line's font table, `<ruby:dx,dy>` …
@@ -42,7 +45,8 @@ typedef struct rtext {                    /* 0xBC bytes, set up by 0x4df590 */
 typedef struct rtextline {                /* 0x3C bytes (a channel's +0x68) */
     int32_t w, h;                         /* +0x00 out: the laid-out text, texels */
     int32_t vw, vh;                       /* +0x08 out: … in virtual 640×480 pixels for a `scaled` object (else = w, h) */
-    uint32_t done;                        /* +0x10 out: 1 when the reveal stopped at the last character */
+    uint32_t done;                        /* +0x10 out: the layout: 1 when the reveal stopped at the last character;
+                                           * the measure pass: the counted glyphs << 16 (a reveal showing all) */
     const char *str;                      /* +0x14 the marked-up text (SJIS) */
     int32_t gap;                          /* +0x18 extra space between lines */
     HFONT *fonts;                         /* +0x1C the <font:N> table */
@@ -128,6 +132,7 @@ int32_t rt_tag(const char **p);                                      /* FUN_004d
 uint32_t rt_blit(const rimage *dst, const rimage *src, uint32_t color, int32_t x, int32_t y,
                  const int32_t *clip);                               /* FUN_004df2f0 (thiscall on dst) */
 void rt_layout(rtext *t, rtextline *l);                              /* FUN_004dfcd0 (thiscall) */
+uint32_t rt_measure(rtext *t, rtextline *l);                         /* FUN_004df680 (thiscall) */
 void rt_snap(int32_t n, float *xy, int32_t stride);                  /* FUN_004d93c0 */
 uint32_t rt_draw(rtext *t, const float pos[2], const rtextline *l, const float scale[2], uint32_t color,
                  uint32_t shadow, int32_t anchor_x, int32_t anchor_y); /* FUN_004e0720 (thiscall) */
