@@ -76,9 +76,11 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   title screen's task `0x498a20` with the ranking `0x4a0590`, `fmt_time` `0x4459a0`, `approach` `0x4c6460` (`src/rtitle.c`,
   `src/gmath.c`; its second overlay `0x49f300` (4.7 KB, never run) stays retail behind a call gate — PORT-DEBT title-extra).
   With these every caller of the screen channel the corpus runs is ported.
-  **★ NEXT: the flush's draw callbacks still retail** (the work list: `rhost.py hybrid`'s `hook-note rs_flush
-  callbacks` line, records per callback; 2026-10-15, 9 scenarios): GoWndText's `0x49e040` (1.7 KB; creates its
-  textures inside the draw: `0x4018f0` / `0x401ef0` / `0x401cd0` / `0x401120`) — the last callback of the corpus. Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
+  **★ NEXT: GoWndText's draw `0x49e040`** (1.7 KB, 40k records; the last of the 24 draw callbacks the corpus runs —
+  `rhost.py hybrid`'s `hook-note rs_flush callbacks` line): its face portrait is (re)built inside the draw from the
+  sprite-animation data (`ani_dat`: `0x401cd0` loads an archive on demand via `0x401540` with per-archive fixups;
+  `0x401120` entry data; texture objects `0x4018f0` create / `0x401ef0` lock + upload, shared with ChannelSubObj's
+  sprites). Port that layer first (or gate the four calls; a gate adds scrub sites → `corpus --check`). Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
   `0x4e31c0` (`src/ranim.c`), the boss's models `0x46f900` + glow `0x4d8fc0` and part `0x46fa20`, the effects' spin
   quad `0x4b7b10`, ribbon `0x4bb280`, particle `0x4a47c0`, GoPopup's band `0x4905b0`, the standing sprite + shadow
   `0x4a4a00` / `0x4a4c20`, the sky box `0x498010`, the flash `0x4429d0`, the banner `0x4b7780`, the sword trail `0x48de70`
