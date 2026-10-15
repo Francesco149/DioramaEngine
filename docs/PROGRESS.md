@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the boss's, the effects' and the sky box's draw callbacks
+- `src/ractor.c`: `FUN_0046f900`, the first boss's two models (morphed trees at its alpha; c23 = its glow through
+  `FUN_004d8fc0` and / or a flat glow, reset after). `src/rfx.c`: `FUN_004b7b10`, a spinning camera-facing quad (the
+  billboard matrix's translation = the effect's position; `fsin` / `fcos` as inline x87 — retail's wrappers return st0
+  unrounded into a 24-bit multiply; the fst / fxch corner chain traced by hand), `FUN_004bb280`, a ribbon (3n + 2
+  vertices, 12n indices through VB 1 / IB 0), `FUN_00498010`, the sky box (6 strips, image textures 41..46).
+  `src/rstate.c`: the VB-1 binder `FUN_004dad00` (shader pair 17).
+- Found with the new per-callback tally: the flush's still-retail callbacks are the render work list (FRONT).
+- Evidence: hybrid 165 port functions → 9/9 = pure (boss-1: models 39,315, spin quads 155,289, ribbons 12,366, sky
+  36,631). The HUD ring now runs too (boss-1: 1,680 frames).
+
 ## 2026-10-15 — `boss-1` (human recording)
 - From menus-wide's slot 6: to the first boss (GoBoss1) and its defeat after several game overs, poison cured;
   134,119 input frames → 134,239 Presents; saved slot 7.

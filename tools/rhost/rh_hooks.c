@@ -52,6 +52,8 @@
 #include "rcredits.h"
 #include "rpicture.h"
 #include "rtitle.h"
+#include "rfx.h"
+#include "ractor.h"
 #include "gmath.h"
 
 typedef struct hframe hframe;
@@ -99,7 +101,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU,
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
-       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW, H_N };
+       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
+       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -367,6 +370,9 @@ static void bind_port(void)
     g_title = (rtitle_refs){ (rtitle_fx *)(uintptr_t)0x577d00u, (IDirect3DBaseTexture9 **)(uintptr_t)0x5780ccu, (const uint32_t *)(uintptr_t)0x5777acu,
                              (const uint32_t *)(uintptr_t)0x577794u, (rtlvert1 *)(uintptr_t)0x5b8f08u, (uint32_t *)(uintptr_t)0x5b8f78u, b_title_extra };
     g_rmatfx = (rmatfx *)(uintptr_t)0x5dd770u;
+    g_glow = (float *)(uintptr_t)0x569918u;
+    g_dp3bump = (uint8_t *)(uintptr_t)0x5676adu;
+    g_imgtex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578060u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
     g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
@@ -1405,6 +1411,39 @@ static void rep_hud(hframe *f)
 static long g_cred;   /* credits_draw: calls with the roll on */
 static void rep_credits_draw(hframe *f) { (void)f; g_cred += *g_credits_on != 0; credits_draw(); }
 
+/* the boss / effect / sky draw callbacks (entry hooks: reached through draw records) and their helpers */
+static long g_glw[3];   /* rs_upload_glow: zero, above 1, other */
+static void rep_rs_glow(hframe *f)
+{
+    float s; memcpy(&s, &f->a[0], 4);
+    g_glw[s == 0.0 ? 0 : s > 1.0 ? 1 : 2]++;
+    f->r_eax = (uint32_t)rs_upload_glow(s);
+}
+static void rep_rs_vb_tris_vs17(hframe *f) { f->r_eax = A(rs_bind_vb_tris_vs17()); }
+static long g_b1d[4];   /* boss1_draw: calls, glow, flat glow, DP3Bump */
+static void rep_boss1_draw(hframe *f)
+{
+    rboss1 *b = (rboss1 *)(uintptr_t)f->a[1];
+    g_b1d[0]++; g_b1d[1] += !(0.0 == b->glow); g_b1d[2] += 0.0 != b->glow_flat; g_b1d[3] += *g_dp3bump != 0;
+    boss1_draw((drawrec *)(uintptr_t)f->a[0], b);
+}
+static long g_fxs[3];   /* fx_spin_draw: calls, fading (≤ 10), opaque */
+static void rep_fx_spin(hframe *f)
+{
+    rfx_spin *e = (rfx_spin *)(uintptr_t)f->a[1];
+    g_fxs[0]++; g_fxs[e->fade <= 10 ? 1 : 2]++;
+    fx_spin_draw((drawrec *)(uintptr_t)f->a[0], e);
+}
+static long g_fxr[3];   /* fx_ribbon_draw: calls, segments, alpha >= 1 (saturated) */
+static void rep_fx_ribbon(hframe *f)
+{
+    rfx_ribbon *e = (rfx_ribbon *)(uintptr_t)f->a[1];
+    g_fxr[0]++; g_fxr[1] += e->n; g_fxr[2] += e->alpha >= 1.0f;
+    fx_ribbon_draw((drawrec *)(uintptr_t)f->a[0], e);
+}
+static long g_sky;
+static void rep_sky_draw(hframe *f) { g_sky++; sky_draw((drawrec *)(uintptr_t)f->a[0], (rsky *)(uintptr_t)f->a[1]); }
+
 static long g_pic[4];   /* pic_draw: calls, textured, fitted (not 4:3), pillar-box names */
 static char g_pic_names[16][16]; static long g_pic_name_n[16]; static int g_pic_nn;
 static void rep_pic_draw(hframe *f)
@@ -1622,6 +1661,12 @@ static hook_t H[H_N] = {
     [H_FMT_TIME]        = { "fmt_time",            0x4459a0u, 0, NULL, post_fmt_time, rep_fmt_time },
     [H_TITLE_RANK]      = { "title_rank",          0x4a0590u, 0, NULL, NULL, rep_title },
     [H_TITLE_DRAW]      = { "title_draw",          0x498a20u, 0, NULL, NULL, rep_title, .entry = 1 },
+    [H_RS_GLOW]         = { "rs_upload_glow",      0x4d8fc0u, 0, NULL, NULL, rep_rs_glow },
+    [H_RS_VB_TRIS_VS17] = { "rs_bind_vb_tris_vs17", 0x4dad00u, 0, NULL, NULL, rep_rs_vb_tris_vs17 },
+    [H_BOSS1_DRAW]      = { "boss1_draw",          0x46f900u, 0, NULL, NULL, rep_boss1_draw, .entry = 1 },
+    [H_FX_SPIN]         = { "fx_spin_draw",        0x4b7b10u, 0, NULL, NULL, rep_fx_spin, .entry = 1 },
+    [H_FX_RIBBON]       = { "fx_ribbon_draw",      0x4bb280u, 0, NULL, NULL, rep_fx_ribbon, .entry = 1 },
+    [H_SKY_DRAW]        = { "sky_draw",            0x498010u, 0, NULL, NULL, rep_sky_draw, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1721,6 +1766,11 @@ void rh_hooks_report(void)
         rh_log("\n");
     }
     if (H[H_CREDITS_DRAW].mode == 2) rh_log("hook-note credits_draw roll on %ld\n", g_cred);
+    if (H[H_RS_GLOW].mode == 2) rh_log("hook-note rs_upload_glow (hooked calls) zero %ld above-1 %ld other %ld\n", g_glw[0], g_glw[1], g_glw[2]);
+    if (H[H_BOSS1_DRAW].mode == 2) rh_log("hook-note boss1_draw calls %ld glow %ld flat-glow %ld dp3bump %ld\n", g_b1d[0], g_b1d[1], g_b1d[2], g_b1d[3]);
+    if (H[H_FX_SPIN].mode == 2) rh_log("hook-note fx_spin_draw calls %ld fading %ld opaque %ld\n", g_fxs[0], g_fxs[1], g_fxs[2]);
+    if (H[H_FX_RIBBON].mode == 2) rh_log("hook-note fx_ribbon_draw calls %ld segments %ld saturated %ld\n", g_fxr[0], g_fxr[1], g_fxr[2]);
+    if (H[H_SKY_DRAW].mode == 2) rh_log("hook-note sky_draw calls %ld\n", g_sky);
     if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld ring %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3], g_ht[4]);
     if (H[H_HUD_QUADS].mode == 2)
         rh_log("hook-note hud_quads shown %ld trail %ld ring-quads %ld sword-icon %ld lifted %ld catastrophe %ld\n", g_hq[0], g_hq[1], g_hq[2], g_hq[3], g_hq[4], g_hq[5]);

@@ -81,6 +81,12 @@ d3dvbuf *rs_bind_vb_tl_ds_t1(void);     /* FUN_004d9700: VB 6, XYZRHW|DIFFUSE|SP
 d3dvbuf *rs_bind_vb_tl_ds_t2(void);     /* FUN_004d9780: VB 7, XYZRHW|DIFFUSE|SPECULAR|TEX2, 40 */
 d3dvbuf *rs_bind_vb_quads(void);        /* FUN_004d9860: VB 2 (28-byte stride), shader path: no FVF */
 d3dvbuf *rs_bind_vb_quads_vs3(void);    /* FUN_004dad80: shader pair 3, then VB 2 */
+d3dvbuf *rs_bind_vb_tris_vs17(void);    /* FUN_004dad00: shader pair 17, then VB 1 (24-byte stride) */
+
+/* renderer.DP3Bump (ys6_win.ini, read by 0x407c70; cleared without the device cap 0x5da39d): the model
+ * draw callbacks then pass tree flags 0x300 instead of 0x100. Retail .data 0x5676ad; the port's engine
+ * config does not read it yet (PORT-DEBT engine-config) */
+extern uint8_t *g_dp3bump;
 
 /* SetIndices(fixed index buffer k), uncached */
 d3dibuf *rs_set_indices_0(void);        /* FUN_004d9980 */

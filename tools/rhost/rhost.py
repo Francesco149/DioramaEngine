@@ -604,7 +604,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rm_grid8", "rm_grid15", "rm_gauge", "rm_pair", "rm_status", "rm_tabs", "rm_infobar_draw", "rm_cgrid12", "rm_cgrid32", "rm_cgrid24", "rs_channel_rect", "rm_flag_group", "rm_flags_panel", "rm_save_list", "rm_stats_panel", "rm_stats_preview", "rm_stats_preview_equip", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rm_menu_draw", "rs_quad", "rs_channel_reset", "rs_channel_tex", "rs_channel_mode", "hud_text", "hud_time", "hud_draw", "rm_icon15", "rm_icon20",
                  "ps_item_price", "rs_channel_text", "sh_cgrid12", "sh_cgrid4", "sh_list", "sh_panel", "sh_panel2", "sh_qty", "sh_upgrade",
                  "sh_upanel", "sh_uresult", "sh_draw", "rs_bind_vb_quads_vs3", "d3dvbuf_put2", "hud_quads", "hud_gauge", "hud_bar", "hud_task", "credits_draw", "rs_channel_tex_id", "pic_draw", "approach",
-                 "fmt_time", "title_rank", "title_draw"]
+                 "fmt_time", "title_rank", "title_draw",
+                 "rs_upload_glow", "rs_bind_vb_tris_vs17", "boss1_draw", "fx_spin_draw", "fx_ribbon_draw", "sky_draw"]
 
 
 def cmd_hybrid(a):

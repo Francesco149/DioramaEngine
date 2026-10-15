@@ -12,6 +12,11 @@ HRESULT rs_upload_light_world(void);                 /* FUN_004da0c0 */
 HRESULT rs_upload_camera(void);                      /* FUN_0043bb30 */
 HRESULT rs_upload_camera2(void);                     /* FUN_004a2990 */
 uint32_t rs_material_shader(uint32_t id);            /* FUN_004dae80 */
+HRESULT rs_upload_glow(float s);                     /* FUN_004d8fc0: c23 */
+
+/* c23's staging (retail .data 0x569918): a model's glow colour; written by rs_upload_glow and, with
+ * one value in all four, by some draw callbacks before they upload it themselves */
+extern float *g_glow;
 
 /* the vertex shader by the scene's light count from one of the 29 five-entry tables at .rdata
  * 0x538e14..0x539058 (RS_VST(va): the table at retail address va) */

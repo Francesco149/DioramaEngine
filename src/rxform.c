@@ -11,6 +11,8 @@
 #define VSC(reg, p, n) IDirect3DDevice9_SetVertexShaderConstantF(DEV, reg, (const float *)(p), n)
 
 static const D3DMATRIX s_identity = { ._11 = 1, ._22 = 1, ._33 = 1, ._44 = 1 };   /* .data 0x569ae0 */
+static float s_glow[4];
+float *g_glow = s_glow;
 
 /* the cover-map path: c3.z non-zero as a dword (-0.0 counts) */
 static int cover(void) { return g_scene->c3[2] != 0; }
@@ -140,4 +142,21 @@ uint32_t rs_material_shader(uint32_t id)
     }
     rs_bind_shader(vs);
     return id;
+}
+
+/* FUN_004d8fc0: c23 = the glow of strength s — zero for 0 (any sign; integer zeros), else a fixed orange
+ * (0.2098, 0.1078, 0.0373) × s with alpha s / 2, s above 1 first lowered by 0.65 (as a float) */
+HRESULT rs_upload_glow(float s)
+{
+    if (s == 0.0) {
+        uint32_t *z = (uint32_t *)g_glow;
+        z[0] = z[1] = z[2] = z[3] = 0;
+    } else {
+        if (s > 1.0) s = s - 0.6499999761581421;
+        g_glow[0] = 0.20980392396450043 * s;
+        g_glow[1] = 0.10784313827753067 * s;
+        g_glow[2] = 0.037254903465509415 * s;
+        g_glow[3] = s * 0.5;
+    }
+    return VSC(23, g_glow, 1);
 }

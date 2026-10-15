@@ -4,9 +4,11 @@
 static rstate s_rs;
 static d3dvbuf s_vbufs[RS_NVB];
 static d3dibuf s_ibufs[RS_NIB];
+static uint8_t s_dp3bump;
 rstate *g_rs = &s_rs;
 d3dvbuf *g_vbufs = s_vbufs;
 d3dibuf *g_ibufs = s_ibufs;
+uint8_t *g_dp3bump = &s_dp3bump;
 
 #define DEV (g_rd->dev)
 
@@ -350,6 +352,18 @@ d3dvbuf *rs_bind_vb_quads_vs3(void)
 {
     rs_bind_shader(3);
     return rs_bind_vb_quads();
+}
+
+/* FUN_004dad00: shader pair 17 (0x4d9e10's body) and VB 1's stream, 24-byte stride */
+d3dvbuf *rs_bind_vb_tris_vs17(void)
+{
+    rs_bind_shader(17);
+    d3dvbuf *b = &g_vbufs[1];
+    if (g_rs->stream_vb[0] != (uint32_t)(uintptr_t)b->vb) {
+        g_rs->stream_vb[0] = (uint32_t)(uintptr_t)b->vb;
+        IDirect3DDevice9_SetStreamSource(DEV, 0, b->vb, 0, 24);
+    }
+    return b;
 }
 
 static d3dibuf *set_indices(int k) { IDirect3DDevice9_SetIndices(DEV, g_ibufs[k].ib); return &g_ibufs[k]; }
