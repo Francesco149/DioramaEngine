@@ -26,7 +26,21 @@ static uint32_t g_pool_top, g_pool_free[32];
 /* reserved at startup, before retail's imports load DLLs into the address space */
 int rh_sound_reserve(void)
 {
-    if (VirtualAlloc((void *)(uintptr_t)POOL_LO, POOL_SZ, MEM_RESERVE, PAGE_READWRITE) != (void *)(uintptr_t)POOL_LO) return -1;
+    if (VirtualAlloc((void *)(uintptr_t)POOL_LO, POOL_SZ, MEM_RESERVE, PAGE_READWRITE) != (void *)(uintptr_t)POOL_LO) {
+        /* say what is in the way (a module that loaded there, a thread stack, …) */
+        for (uint32_t a = POOL_LO; a < POOL_LO + POOL_SZ;) {
+            MEMORY_BASIC_INFORMATION mi;
+            if (!VirtualQuery((void *)(uintptr_t)a, &mi, sizeof mi)) break;
+            if (mi.State != MEM_FREE) {
+                char mod[MAX_PATH] = "";
+                GetModuleFileNameA((HMODULE)mi.AllocationBase, mod, sizeof mod);
+                rh_log("sound pool: %08x..%08x in use (allocation %08x, state %lx, type %lx) %s\n", a, a + (uint32_t)mi.RegionSize,
+                       (uint32_t)(uintptr_t)mi.AllocationBase, mi.State, mi.Type, mod);
+            }
+            a += (uint32_t)mi.RegionSize;
+        }
+        return -1;
+    }
     g_pool_top = POOL_LO;
     return 0;
 }
