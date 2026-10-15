@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**183 functions / 59,762 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.37% of bytes); 122 with an rhost hook.
+**184 functions / 61,074 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.51% of bytes); 123 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -39,6 +39,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41a7d0` | `sub_41A7D0` | 482 | `rm_cgrid24` | src/rmenu.c, src/rmenu.h |
 | `0x41ab30` | `ChannelObj11__Update_41AB30` | 73 | `rm_gauge` | src/rmenu.c, src/rmenu.h |
 | `0x41b340` | `ChannelObj12__Update_41B340` | 143 | `rm_status` | src/rmenu.c, src/rmenu.h |
+| `0x41d700` | `sub_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `Obj_41E550__ResetAll_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `ChannelObj_174__Update_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
 | `0x424630` | `Channel172__sub_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |

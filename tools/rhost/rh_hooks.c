@@ -88,7 +88,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
        H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
-       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_SAVE_LIST, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -369,6 +369,7 @@ static void bind_port(void)
     g_rm_active_id = (int32_t *)(uintptr_t)0x579a24u;
     g_rm_flags = (uint8_t *)(uintptr_t)0x57a16cu;
     g_rm_flag_group = (const int32_t *)(uintptr_t)0x558474u;
+    g_rm_saves = (rm_saveinfo *)(uintptr_t)0x572e48u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
@@ -397,13 +398,15 @@ static void check_port_tables(void)
     if (memcmp(g_cos256, (const void *)(uintptr_t)0x5377d0u, sizeof g_cos256)) rh_fatal("port table: the cosine table differs from retail");
     if (memcmp(rf_sys_widths, (const void *)(uintptr_t)0x52f968u, sizeof rf_sys_widths)) rh_fatal("port table: the system font's widths differ from retail");
     if (memcmp(g_u8f, (const void *)(uintptr_t)0x5373d0u, sizeof g_u8f)) rh_fatal("port table: the byte-to-unit table differs from retail");
+    for (int k = 0; k < 3; k++)
+        if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k))) rh_fatal("port table: difficulty name %d differs from retail", k);
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1107,6 +1110,7 @@ static void rep_rm(hframe *f)
     case H_RM_CGRID12: rm_cgrid12(p); break;
     case H_RM_CGRID32: rm_cgrid32(p); break;
     case H_RM_CGRID24: rm_cgrid24(p); break;
+    case H_RM_SAVE_LIST: rm_save_list(p); break;
     case H_RM_FLAGS_PANEL: {
         int32_t st = *(int32_t *)p;
         int body = (((rchannel *)((uint8_t *)p + 0x2c0))->diffuse & 0xff000000u) != 0;
@@ -1258,6 +1262,7 @@ static hook_t H[H_N] = {
     [H_RM_CGRID24]      = { "rm_cgrid24",          0x41a7d0u, 0, NULL, NULL, rep_rm },
     [H_RM_FLAG_GROUP]   = { "rm_flag_group",       0x4107e0u, 4, NULL, post_rm_flag_group, rep_rm_flag_group },
     [H_RM_FLAGS_PANEL]  = { "rm_flags_panel",      0x410980u, 0, NULL, NULL, rep_rm },
+    [H_RM_SAVE_LIST]    = { "rm_save_list",        0x41d700u, 0, NULL, NULL, rep_rm },
     [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },

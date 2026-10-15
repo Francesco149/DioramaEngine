@@ -54,6 +54,27 @@ _Static_assert(__builtin_offsetof(rm_infobar, price) == 0x3f8 && __builtin_offse
 _Static_assert(__builtin_offsetof(rm_infobar, box) == 0x9b8, "rm_infobar");
 #endif
 
+typedef struct rm_saveinfo {              /* 168 bytes: a save slot's summary (retail 0x572e48, 8 of them) */
+    uint32_t unk_0;
+    int32_t level;                        /* +0x04 */
+    uint8_t unk_8[0x10];
+    int32_t difficulty;                   /* +0x18 0..2: Normal, Hard, Nightmare */
+    uint32_t unk_1c;
+    int32_t catastrophe;                  /* +0x20 > 0: a Catastrophe-mode save */
+    int32_t mode;                         /* +0x24 3: the slot's text tinted */
+    uint8_t unk_28[8];
+    char date[11];                        /* +0x30 */
+    char time[0x39];                      /* +0x3B */
+    int32_t status;                       /* +0x74 0 no file, 1 loaded, else broken */
+    char place[0x30];                     /* +0x78 laid out through the menus' text object */
+} rm_saveinfo;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(rm_saveinfo) == 168 && __builtin_offsetof(rm_saveinfo, status) == 0x74, "rm_saveinfo");
+#endif
+
+extern rm_saveinfo *g_rm_saves;           /* retail 0x572e48 */
+extern const char *const rm_difficulty[3];   /* retail 0x530b30 */
 extern rtext *g_rm_text;                  /* retail 0x57db48: the menus' text object */
 extern rbmfont *g_rm_font;                /* retail 0x57d378: the menus' bitmap font */
 extern rm_slot40 *g_rm_grid20;            /* retail 0x558738 */
@@ -81,6 +102,7 @@ void rm_tabs(void *p);                    /* FUN_0041e550 (thiscall) */
 void rm_infobar_draw(rm_infobar *b);     /* FUN_00417200 (thiscall) */
 int rm_flag_group(int32_t g);             /* FUN_004107e0 (stdcall) */
 void rm_flags_panel(void *p);             /* FUN_00410980 (thiscall) */
+void rm_save_list(void *p);               /* FUN_0041d700 (thiscall) */
 void rm_cgrid12(void *p);                 /* FUN_004142b0 (thiscall) */
 void rm_cgrid32(void *p);                 /* FUN_00418f60 (thiscall) */
 void rm_cgrid24(void *p);                 /* FUN_0041a7d0 (thiscall) */

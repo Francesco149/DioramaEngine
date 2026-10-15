@@ -1,4 +1,5 @@
 /* rmenu.c — the pause menu's draw. See rmenu.h. */
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "rmenu.h"
@@ -9,6 +10,7 @@ static rm_slot36 s_grid9[9], s_grid8[8];
 static rm_cslot s_cgrid12[12], s_cgrid32[32], s_cgrid24[24];
 static int32_t s_active_id;
 static uint8_t s_flags[15];
+static rm_saveinfo s_saves[8];
 static int32_t s_flag_group[15 * 10];
 /* PORT-DEBT(menu-grids, stub, 0x558738): the slot grids' initial .data contents (0x558738..0x5598a8:
  * positions, icons, links) are not transcribed — the menu logic that reads them is not ported either */
@@ -21,6 +23,9 @@ rm_cslot *g_rm_cgrid32 = s_cgrid32;
 rm_cslot *g_rm_cgrid24 = s_cgrid24;
 int32_t *g_rm_active_id = &s_active_id;
 uint8_t *g_rm_flags = s_flags;
+rm_saveinfo *g_rm_saves = s_saves;
+/* DAT_00530b30 */
+const char *const rm_difficulty[3] = { "Normal", "Hard", "Nightmare" };
 const int32_t *g_rm_flag_group = s_flag_group;
 static rtext s_rm_text;
 static rbmfont s_rm_font;
@@ -100,6 +105,64 @@ static void cgrid(void *p, const rm_cslot *g, int n, uint32_t icons, int first)
         if (i >= first) count_label(c, g[i].n);
     }
 }
+/* FUN_0041d700: the save slot list — the frame +4, eight rows from +0x15C, then per slot (page +0xC1C,
+ * eight to a page) its channel +0x6BC: "No.NN" tinted by the channel's blue byte b (b/256 · (240, 210,
+ * 180)), and for a loaded slot its level, difficulty, date, time, a system-font "Catastrophe" and the
+ * place (the menus' text object, at whole pixels) in the channel's colour (pale yellow for mode 3, pink
+ * for Catastrophe), else "No Data" / "Broken Data"; the cursor +0xB0 when the list has the focus */
+void rm_save_list(void *p)
+{
+    char buf[268];
+    draw(p, 0x4);
+    for (int i = 0; i < 8; i++) draw(p, 0x15c + 0xac * (uint32_t)i);
+    for (int k = 0; k < 8; k++) {
+        const rm_saveinfo *sv = &g_rm_saves[k];
+        rchannel *c = (rchannel *)((uint8_t *)p + 0x6bc + 0xac * (uint32_t)k);
+        rs_channel_draw(c);
+        uint32_t col = c->diffuse;
+        float f = (float)(col & 0xff) * 0.00390625;
+        uint32_t tint = (((uint32_t)(int32_t)(f * 240.0) | 0xffffff00u) << 8 | (uint32_t)(int32_t)(f * 210.0)) << 8 | (uint32_t)(int32_t)(f * 180.0);
+        snprintf(buf, sizeof buf, "No.%02d", k + 8 * i32(p, 0xc1c) + 1);
+        rf_draw(buf, 2, 0, c->x + 8.0, c->y + 14.0, tint, g_rm_font, NULL, 1, 1.0f);
+        if (sv->status == 0) {
+            rf_draw("-------------- No Data ----------------", 2, 0, c->x + 80.0, c->y + 12.0, col, g_rm_font, NULL, 1, 1.0f);
+            continue;
+        }
+        if (sv->status != 1) {
+            rf_draw("----------- Broken Data --------------", 2, 0, c->x + 80.0, c->y + 12.0, col, g_rm_font, NULL, 1, 1.0f);
+            continue;
+        }
+        if (sv->mode == 3) col = sv->catastrophe > 0 ? 0xffffcfcfu : 0xffffffcfu;
+        snprintf(buf, sizeof buf, "Lv.%2d", sv->level);
+        rf_draw(buf, 2, 0, c->x + 60.0, c->y + 5.0, col, g_rm_font, NULL, 1, 1.0f);
+        /* PORT-DEBT(save-difficulty-range, simplified, 0x41d9b1): a difficulty past 2 makes retail read the
+         * name pointer from unrelated .rdata after the table; the port draws nothing */
+        if ((uint32_t)sv->difficulty < 3)
+            rf_draw(rm_difficulty[sv->difficulty], 2, 0, c->x + 60.0, c->y + 21.0, col, g_rm_font, NULL, 1, 1.0f);
+        snprintf(buf, sizeof buf, "%s", sv->date);
+        rf_draw(buf, 2, 0, c->x + 141.0, c->y + 5.0, col, g_rm_font, NULL, 1, 1.0f);
+        snprintf(buf, sizeof buf, "%s", sv->time);
+        rf_draw(buf, 2, 0, c->x + 153.0, c->y + 21.0, col, g_rm_font, NULL, 1, 1.0f);
+        if (sv->catastrophe > 0) rf_sys_draw("Catastrophe", 2, 0, c->x + 250.0, c->y + 4.0, 0xffff8080u, NULL);
+        rtextline l;
+        memset(&l, 0, sizeof l);
+        l.clear = 1;
+        l.cache = 1;
+        l.str = sv->place;
+        l.reveal = 0x7fff0000u;
+        l.color = 0xffffffffu;
+        rt_layout(g_rm_text, &l);
+        float t = c->x + 250.0, pos[2], scale[2] = { 1.0f, 1.0f };
+        t = floor(t);
+        pos[0] = t - 0.5;
+        t = c->y + 12.0;
+        t = floor(t);
+        pos[1] = t - 0.5;
+        rt_draw(g_rm_text, pos, &l, scale, col, 0xff000000u, 2, 0);
+    }
+    if (i32(p, 0)) draw(p, 0xb0);
+}
+
 /* FUN_004142b0: the 12-slot counted grid — the slot whose id is the active one gets the frame +0x1188
  * placed on its cell; every slot's count; the cursor +0xBC when the panel has the focus */
 void rm_cgrid12(void *p)

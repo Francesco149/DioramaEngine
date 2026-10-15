@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the save list
+- `src/rmenu.c`: `FUN_0041d700`, the load / save slot list: per slot "No.NN" (tinted from the channel's blue
+  byte, truncating x87 conversions), level, difficulty (Normal / Hard / Nightmare, 0x530b30 transcribed),
+  date, time, a system-font "Catastrophe", the place through the menus' text object at whole pixels
+  (CRT floor); "No Data" / "Broken Data". Save summaries 0x572e48 bound (`rm_saveinfo`).
+  PORT-DEBT(save-difficulty-range): a difficulty past 2 reads unrelated .rdata in retail.
+- Evidence: hybrid 120 port functions → 7/7 = pure (4,335 lists). Never run: broken saves, mode 3, Catastrophe.
+
 ## 2026-10-15 — the flags panel; replace mode keeps ECX / EDX
 - `src/rmenu.c`: the tab-1 flags panel `FUN_00410980` and the flag-group test `FUN_004107e0` (15 flag bytes at
   0x57a16c in 7 groups; the dimmed second pass restores each row's FIRST channel's colour onto all).
