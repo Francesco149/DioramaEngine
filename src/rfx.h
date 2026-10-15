@@ -2,7 +2,7 @@
  * retail's): a spinning billboard quad (0x4b7b10, queued by 0x4b7d80), a ribbon of triangles (0x4bb280: the
  * bosses' trails, queued by 0x4700a0 / 0x4831c0), a particle (0x4a47c0: alpha and size by three time keys), the sky
  * box's six faces, GoPopup's band of triangle pairs (0x4905b0), a standing
- * sprite and its ground shadow (0x4a4a00 / 0x4a4c20) (0x498010, queued by 0x4981a0 or called
+ * sprite and its ground shadow (0x4a4a00 / 0x4a4c20), a screen flash (0x4429d0) (0x498010, queued by 0x4981a0 or called
  * from it directly). Retail layouts; tools/rhost binds the globals to retail's. */
 #pragma once
 #include <stdint.h>
@@ -86,6 +86,15 @@ typedef struct rfx_bill {                 /* 0x4a4a00 / 0x4a4c20's record argume
     rvert28 v[4];                         /* +0x1d4 a strip; x preset */
 } rfx_bill;
 
+typedef struct rtlvert_ds { float x, y, z, rhw; uint32_t diffuse, specular; } rtlvert_ds;   /* VB 4 (FVF 0xC4) */
+
+typedef struct rflash {                   /* Obj442980 (updated by 0x443080 in the game update): a screen flash */
+    float alpha;                          /* +0 the alpha factor's strength */
+    uint8_t unk_04[8];
+    uint32_t rgb, rgb2;                   /* +0xc diffuse, +0x10 specular, under the alpha */
+    rtlvert_ds v[4];                      /* +0x14 a pre-transformed strip */
+} rflash;
+
 typedef struct rsky {                     /* 0x498010's record argument (GoSkyBox) */
     uint8_t unk_000[0x20];
     D3DMATRIX world;                      /* +0x20 */
@@ -98,6 +107,7 @@ typedef struct rsky {                     /* 0x498010's record argument (GoSkyBo
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(rfx_spin, fade) == 0x160 && __builtin_offsetof(rfx_spin, v) == 0x178, "rfx_spin");
 _Static_assert(sizeof(rfx_ribbon) == 0x14, "rfx_ribbon");
+_Static_assert(__builtin_offsetof(rflash, v) == 0x14 && sizeof(rflash) == 0x74, "rflash");
 _Static_assert(__builtin_offsetof(rfx_bill, back) == 0x188 && __builtin_offsetof(rfx_bill, ground) == 0x19c &&
                __builtin_offsetof(rfx_bill, v) == 0x1d4, "rfx_bill");
 _Static_assert(__builtin_offsetof(rpopup, n) == 0x194 && __builtin_offsetof(rpopup, verts) == 0x298, "rpopup");
@@ -120,3 +130,4 @@ void fx_particle_draw(drawrec *r, rfx_particle *p);   /* FUN_004a47c0 */
 void popup_draw(drawrec *r, rpopup *w);           /* FUN_004905b0 */
 void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */
 void fx_bill_shadow_draw(drawrec *r, rfx_bill *b);    /* FUN_004a4c20 */
+void flash_draw(drawrec *r, rflash *f);               /* FUN_004429d0 */

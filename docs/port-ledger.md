@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**247 functions / 92,293 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (9.83% of bytes); 175 with an rhost hook.
+**254 functions / 96,338 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (10.26% of bytes); 182 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
+| `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x4444e0` | `sub_4444E0` | 1825 | `hud_quads` | src/rhud.c, src/rhud.h |
@@ -102,11 +103,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x46f900` | `sub_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `sub_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
+| `0x48de70` | `sub_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
 | `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
 | `0x498010` | `sub_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
+| `0x499010` | `sub_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
@@ -120,7 +123,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a5f50` | `sub_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
+| `0x4b7780` | `sub_4B7780` | 905 | `banner_draw` | src/rhud.c, src/rhud.h |
 | `0x4b7b10` | `sub_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
+| `0x4ba860` | `sub_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `sub_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
@@ -169,6 +174,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d71e0` | `sub_4D71E0` | 740 | `rs_fit` | src/rsprite.c, src/rsprite.h |
 | `0x4d74d0` | `sub_4D74D0` | 31 | `rs_fit_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d74f0` | `sub_4D74F0` | 31 | `rs_fit_y` | src/rsprite.c, src/rsprite.h |
+| `0x4d7570` | `sub_4D7570` | 699 | `rs_fit_wide` | src/rsprite.c, src/rsprite.h |
+| `0x4d7850` | `sub_4D7850` | 31 | `rs_fit_wide_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
 | `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |

@@ -74,3 +74,17 @@ void hud_quads(rhud *h, rtlvert1 *out, int32_t *n);                             
 void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n);                               /* FUN_00444c10 (thiscall) */
 void hud_bar(rhud *h);                                                            /* FUN_00444d60 (thiscall) */
 void hud_task(void *rec, uint32_t arg);                                           /* FUN_00437d30 (the HUD's render task) */
+
+typedef struct rbanner {                  /* a screen banner (its update 0x4b7d00 counts `count` down from 150 and queues
+                                             the draw on layer 13) */
+    uint8_t unk_000[0x160];
+    uint32_t count;                       /* +0x160 150 → 0: fading in over 150..105, out over 45..0 */
+    uint8_t unk_164[4];
+    uint32_t alt;                         /* +0x168 non-zero: at (63.5, 111.5) and x fitted centred */
+    uint32_t blend2;                      /* +0x16c non-zero: render mode 0x4042 (else 0x40C1) */
+    IDirect3DBaseTexture9 *tex;           /* +0x170 */
+} rbanner;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(rbanner, count) == 0x160 && __builtin_offsetof(rbanner, tex) == 0x170, "rbanner");
+#endif
+void banner_draw(void *rec, rbanner *b);                                          /* FUN_004b7780 (a draw callback) */

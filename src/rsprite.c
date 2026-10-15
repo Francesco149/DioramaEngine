@@ -77,6 +77,47 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
 double rs_fit_x(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 0, mode, cover); }
 double rs_fit_y(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 1, mode, cover); }
 
+/* FUN_004d7570: rs_fit for the 2:1 content area — 2H × H (with `cover`, a wider backbuffer: W × W / 2), the
+ * wide aspect factors [2] / [3], vertical reference 320; no StretchAspect early-out */
+double rs_fit_wide(double v, int32_t axis, int32_t mode, uint8_t cover)
+{
+    int32_t W = (int32_t)g_rd->pp.BackBufferWidth, H = (int32_t)g_rd->pp.BackBufferHeight;
+    double w = W, h = H;
+    double cw = (double)add32(H, H), ch = h;
+    if (!cover) {
+        if ((axis == 1 ? g_rd->cfg.aspect[3] : g_rd->cfg.aspect[2]) == 1.0) return v;
+        if (w < cw) { ch = h * (w / cw); cw = w; }
+    } else if (w > cw) {
+        ch = (double)(W / 2); cw = w;
+    }
+    int vert = axis == 2 ? H > W : axis == 3 ? H < W : axis != 0;
+    int fitted = (mode >= 1 && mode <= 3) || cover;
+    double ref = vert ? 320.0 : 640.0;
+    double dst = vert ? (fitted ? ch : h) : (fitted ? cw : w);
+    if (dst == ref) {
+        if (!vert) {
+            if (mode == 3) return (double)add32(ftol(v), W) - cw;
+            if (mode == 2) return (w - cw) * 0.5 + (double)ftol(v);
+            return v;
+        }
+        if (mode == 3) return (double)add32(ftol(v), H) - ch;
+        if (mode == 2) return (h - ch) * 0.5 + (double)ftol(v);
+        return v;
+    }
+    double s = v / ref * dst;
+    if (!vert) {
+        if (mode == 3) return ftol((w - cw) + s);
+        if (mode == 2) return ftol(s + (w - cw) * 0.5);
+        return ftol(s);
+    }
+    if (mode == 3) return ftol(s + (h - ch));
+    if (mode == 2) return ftol(s + (h - ch) * 0.5);
+    return ftol(s);
+}
+
+/* FUN_004d7850 */
+double rs_fit_wide_y(double v, int32_t mode, uint8_t cover) { return rs_fit_wide(v, 1, mode, cover); }
+
 /* FUN_00425500 (thiscall): draw the channel now — a 4-vertex strip from VB 6 under its render mode
  * and texture, or its text line (white on a black shadow, scale 1). Returns retail's EAX
  * (DrawPrimitive's result; 0 when the lock fails). Retail fits an anchored channel's y into vertices 0, 1, 2, 3 as y0, y0, y1, y1 — vertices

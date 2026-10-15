@@ -22,7 +22,7 @@ if [ ! -s "$DLIB" ]; then
     i686-w64-mingw32-dlltool -k -d "$B/d3dx9_43.def" -y "$DLIB"
 fi
 PORT_OBJS=()
-for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim; do
+for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus; do
     $CC "${PORT_FLAGS[@]}" -I"$S" -c -o "$B/port_$f.o" "$S/$f.c"
     PORT_OBJS+=("$B/port_$f.o")
 done

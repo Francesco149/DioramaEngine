@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the 2:1 fit, the title preview, the flash, the banner, the sword trail
+- `src/rsprite.c`: `FUN_004d7570`, the fit for a 2:1 content area (2H × H; with cover W × W/2; the wide aspect factors;
+  vertical reference 320; no StretchAspect early-out) and its y dispatcher `FUN_004d7850`. `src/rtitle.c`: the load
+  window's preview `FUN_00499010` (IDA's pseudocode mislabels the fill; traced from the fst / fxch chain). `src/rfx.c`:
+  the screen flash `FUN_004429d0` (the fixed-function path, FVF 0xC4). `src/rhud.c`: the area banner `FUN_004b7780`
+  (fades over a 150-frame countdown; with the y aspect ≠ 1 it swaps vertices 1 and 2 like the channels — quirk #16).
+  `src/rlocus.c`: GoLocusSword's trail `FUN_0048de70` → `FUN_004ba860` (key frames blended by the fraction; drafted by a
+  delegated implementer, reviewed against the asm).
+- Evidence: hybrid 179 port functions → 9/9 = pure.
+
 ## 2026-10-15 — the actor draw and the pose chain; particles, popups, standing sprites
 - `src/ranim.c`: the model pose `FUN_004e3b80` → per track `FUN_004e3250` (combined keys, whole-matrix keys — the
   nearer one past fraction 0.5 —, or separate scale / rotation / translation keys; blended toward the node's blend

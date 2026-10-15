@@ -10,6 +10,7 @@
 #include "rmenu.h"
 #include "pacer.h"
 #include "gmath.h"
+#include "d3dbuf.h"
 
 #define DEV (g_rd->dev)
 
@@ -150,4 +151,40 @@ void title_draw(void *rec, const void *wnd)
     approach(&fx->rank, t, step);
     if (0.0 != fx->extra) g_title.extra(wnd);
     if (0.0 != fx->rank) title_rank(wnd);
+}
+
+/* the smallest power of two >= v that is a multiple of v's lowest set bit (0 for 0) */
+static uint32_t pow2_from(uint32_t v)
+{
+    uint32_t p = v & -v;
+    while (p < v) p += p;
+    return p;
+}
+
+/* FUN_00499010: the load window's preview — the selected save's picture across the whole backbuffer width, between
+ * the 2:1 area's y of 0 and of 320 (0x4d7850, centred), uv up to its size in its power-of-two texture; render mode
+ * 1, VB 5, one pre-transformed strip */
+void title_preview_draw(void *rec, const rtitle_load *l)
+{
+    (void)rec;
+    const float W = (uint32_t)g_rd->pp.BackBufferWidth;
+    const float u = (double)(int32_t)l->w / (double)pow2_from(l->w);
+    const float v = (double)(int32_t)l->h / (double)pow2_from(l->h);
+    const float y0 = rs_fit_wide_y(0.0, 2, 0);
+    const float y1 = rs_fit_wide_y(320.0, 2, 0);
+    rtlvert1 q[4] = {
+        { 0.0f, y0, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, 0.0f },
+        { 0.0f, y1, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, v },
+        { W, y0, 0.0f, 1.0f, 0xFFFFFFFFu, u, 0.0f },
+        { W, y1, 0.0f, 1.0f, 0xFFFFFFFFu, u, v },
+    };
+    if (g_rs->mode != 1) rs_select(1);
+    IDirect3DBaseTexture9 *t = l->pic->tex;
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)t) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)t;
+        IDirect3DDevice9_SetTexture(g_rd->dev, 0, t);
+    }
+    d3dvbuf *vb = rs_bind_vb_tl_d_t1();
+    uint32_t start;
+    if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }

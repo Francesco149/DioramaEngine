@@ -59,6 +59,8 @@ double rs_aspect_y(uint8_t wide);                                    /* FUN_004d
 double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover);  /* FUN_004d71e0 (axis 0 x, 1 y; 2 / 3: by orientation) */
 double rs_fit_x(double v, int32_t mode, uint8_t cover);              /* FUN_004d74d0 */
 double rs_fit_y(double v, int32_t mode, uint8_t cover);              /* FUN_004d74f0 */
+double rs_fit_wide(double v, int32_t axis, int32_t mode, uint8_t cover);   /* FUN_004d7570: the 2:1 area */
+double rs_fit_wide_y(double v, int32_t mode, uint8_t cover);         /* FUN_004d7850 */
 uint32_t rs_channel_draw(rchannel *c);                               /* FUN_00425500 (thiscall) */
 uint32_t rs_channel_colors(rchannel *c, uint32_t diffuse, uint32_t specular);              /* FUN_004247c0 (thiscall) */
 uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float speed);   /* FUN_004247e0 (thiscall) */

@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **247 retail functions** cited (92,293 of 938,608 game bytes, 9.83%), 175 with an rhost hook — `docs/port-ledger.md`.
+- Port: **254 retail functions** cited (96,338 of 938,608 game bytes, 10.26%), 182 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **39** open — `docs/port-debt.md`.
 
 ## Current front
@@ -81,12 +81,14 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `src/gmath.c`; its second overlay `0x49f300` (4.7 KB, never run) stays retail behind a call gate — PORT-DEBT title-extra).
   With these every caller of the screen channel the corpus runs is ported.
   **★ NEXT: the flush's draw callbacks still retail** (the work list: `rhost.py hybrid`'s `hook-note rs_flush
-  callbacks` line, records per callback; 2026-10-15, 9 scenarios): `0x48de70` (→ `0x4ba860`, 1.5 KB), `0x49e040`
-  (1.7 KB), `0x43bd80` (1.1 KB), `0x4429d0`, `0x4a5410` (1.4 KB), `0x499010`, `0x49a9f0` (2.4 KB), `0x4b7780`,
-  `0x4a5960` (1.5 KB). Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
+  callbacks` line, records per callback; 2026-10-15, 9 scenarios): GoWndText's `0x49e040` (1.7 KB; creates its
+  textures inside the draw: `0x4018f0` / `0x401ef0` / `0x401cd0` / `0x401120`), the particle list `0x43bd80`, GoXx's
+  `0x4a5410` / `0x4a5960`, GoWndDialog's `0x49a9f0` (in progress). Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
   `0x4e31c0` (`src/ranim.c`), the boss's models `0x46f900` + glow `0x4d8fc0` and part `0x46fa20`, the effects' spin
   quad `0x4b7b10`, ribbon `0x4bb280`, particle `0x4a47c0`, GoPopup's band `0x4905b0`, the standing sprite + shadow
-  `0x4a4a00` / `0x4a4c20`, the sky box `0x498010` (`src/ractor.c`, `src/rfx.c`). Then the text objects' setup / release `0x4df590` /
+  `0x4a4a00` / `0x4a4c20`, the sky box `0x498010`, the flash `0x4429d0`, the banner `0x4b7780`, the sword trail `0x48de70`
+  / `0x4ba860`, the title preview `0x499010` with the 2:1 fit `0x4d7570` (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`).
+  Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
   `0x4dcfc0`), the title's second overlay `0x49f300` (gated). `0x436500` is the object pools' dead-object sweep (virtual destructors), not

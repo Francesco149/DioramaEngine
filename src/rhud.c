@@ -8,6 +8,7 @@
 #include "rmenu.h"
 #include "pstats.h"
 #include "rdevice.h"
+#include "rxform.h"
 
 #define DEV (g_rd->dev)
 
@@ -394,4 +395,54 @@ void hud_task(void *rec, uint32_t arg)
     hud_flush(vb, v, n);
     if (o[0].on) hud_draw(&o[0], vb);
     if (o[2].on) hud_bar(&o[2]);
+}
+
+/* FUN_004b7780: the banner — 512 × 128 at (15.5, 15.5) (`alt`: (63.5, 111.5)), white with the float-bits alpha of
+ * count / 45 below 46 and of (150 − count) / 45 from 105 (between: opaque), render mode 0x40C1 / 0x4042, the camera
+ * constants; screen-scaled, then x re-fitted (mode 1, `alt` 2) and y re-fitted (mode 0) where the aspect factors are
+ * not 1 — y as y0, y0, y1, y1: vertices 1 and 2 swapped as the channels' (quirk #16, 0x4b7a95); VB 5, one strip */
+void banner_draw(void *rec, rbanner *b)
+{
+    (void)rec;
+    rs_upload_camera();
+    if (!b->blend2) {
+        if (g_rs->mode != 0x40c1u) rs_select(0x40c1u);
+    } else if (g_rs->mode != 0x4042u) {
+        rs_select(0x4042u);
+    }
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)b->tex) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)b->tex;
+        IDirect3DDevice9_SetTexture(DEV, 0, b->tex);
+    }
+    d3dvbuf *vb = rs_bind_vb_tl_d_t1();
+    float x0, y0;
+    if (b->alt) { x0 = 63.5f; y0 = 111.5f; }
+    else { x0 = 15.5f; y0 = 15.5f; }
+    const float x1 = 512.0 + x0;
+    const float y1 = 128.0 + y0;
+    uint32_t col = 0xFFFFFFFFu;
+    const uint32_t n = b->count;
+    if (n <= 45) col = rs_alpha_factor((float)((double)n / 45.0));
+    else if (n >= 105) col = rs_alpha_factor((float)((double)(uint32_t)(150 - n) / 45.0));
+    rtlvert1 q[4] = {
+        { x0, y0, 0.0f, 1.0f, col, 0.0f, 0.0f },
+        { x0, y1, 0.0f, 1.0f, col, 0.0f, 1.0f },
+        { x1, y0, 0.0f, 1.0f, col, 1.0f, 0.0f },
+        { x1, y1, 0.0f, 1.0f, col, 1.0f, 1.0f },
+    };
+    rs_screen_scale(4, &q[0].x, sizeof *q);
+    if (rs_aspect_x(0) != 1.0) {
+        q[0].x = rs_fit_x(x0, (b->alt != 0) + 1, 0);
+        q[1].x = rs_fit_x(x0, (b->alt != 0) + 1, 0);
+        q[2].x = rs_fit_x(x1, (b->alt != 0) + 1, 0);
+        q[3].x = rs_fit_x(x1, (b->alt != 0) + 1, 0);
+    }
+    if (rs_aspect_y(0) != 1.0) {
+        q[0].y = rs_fit_y(y0, 0, 0);
+        q[1].y = rs_fit_y(y0, 0, 0);
+        q[2].y = rs_fit_y(y1, 0, 0);
+        q[3].y = rs_fit_y(y1, 0, 0);
+    }
+    uint32_t start;
+    if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }

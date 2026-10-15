@@ -184,7 +184,9 @@ and stores them as y0, y0, y1, y1 (`0x425767` / `0x425786` / `0x4257a5` / `0x425
 `Src[9]`, `Src[17]`, `Src[25]`): vertices 1 and 2 get each other's y, so the quad draws as a
 sheared triangle pair. The x path stores x0, x0, x1, x1 into the right slots. Read in the exe;
 not yet seen at runtime (no y-anchored channel in the corpus, `field-combat-5x4` included).
-`src/rsprite.c` reproduces it.
+`src/rsprite.c` reproduces it. The screen banner's draw `FUN_004b7780` (an area name, 512 × 128; its update
+`0x4b7d00` — no function in IDA's export) does the same: with the y aspect factor ≠ 1 it re-fits y0, y0, y1, y1
+(`0x4b7a7b` / `0x4b7a95` / `0x4b7aaf` / `0x4b7ac9`) after re-fitting x correctly; `src/rhud.c` reproduces it.
 
 ## 17. The text quads' shadow and anchors are offset inconsistently
 

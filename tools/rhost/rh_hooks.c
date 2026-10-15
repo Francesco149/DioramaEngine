@@ -24,6 +24,7 @@
  * (Callee-cleaned bytes per hook: `pops`.) X87 RETURNS (`fret`): retail's st0 is popped into a slot by
  * the post stub before any host code runs (host code needs an empty x87 stack) and reloaded on the way
  * out; in replace mode the port's double is loaded into st0. */
+#include <math.h>
 #include "rhost.h"
 #include "nnk.h"
 #include "mbcs.h"
@@ -55,6 +56,7 @@
 #include "rfx.h"
 #include "ractor.h"
 #include "ranim.h"
+#include "rlocus.h"
 #include "gmath.h"
 
 typedef struct hframe hframe;
@@ -104,7 +106,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
        H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
-       H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW, H_N };
+       H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
+       H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -376,6 +379,8 @@ static void bind_port(void)
     g_dp3bump = (uint8_t *)(uintptr_t)0x5676adu;
     g_imgtex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578060u;
     g_models = (rmesh_ctx **)(uintptr_t)0x577d34u;
+    g_items52 = (ritem52 *)(uintptr_t)0x57ca08u;
+    g_map_z = (int32_t *)(uintptr_t)0x579944u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
     g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
@@ -792,6 +797,8 @@ static double port_fit(hframe *f)
     case H_RS_ASPECT_Y: return rs_aspect_y((uint8_t)f->a[0]);
     case H_RS_FIT_X: return rs_fit_x(arg_f64(f, 0), (int32_t)f->a[2], (uint8_t)f->a[3]);
     case H_RS_FIT_Y: return rs_fit_y(arg_f64(f, 0), (int32_t)f->a[2], (uint8_t)f->a[3]);
+    case H_RS_FIT_WIDE: return rs_fit_wide(arg_f64(f, 0), (int32_t)f->a[2], (int32_t)f->a[3], (uint8_t)f->a[4]);
+    case H_RS_FIT_WIDE_Y: return rs_fit_wide_y(arg_f64(f, 0), (int32_t)f->a[2], (uint8_t)f->a[3]);
     default: return rs_fit(arg_f64(f, 0), (int32_t)f->a[2], (int32_t)f->a[3], (uint8_t)f->a[4]);
     }
 }
@@ -1491,6 +1498,31 @@ static void rep_fx_bill(hframe *f)
     g_bill[!b->back ? 0 : b->lit != 1 ? 1 : 2]++;
     fx_bill_draw((drawrec *)(uintptr_t)f->a[0], b);
 }
+static long g_tprev, g_flash[2];   /* title_preview_draw calls; flash_draw calls, with a texture bound before */
+static void rep_title_preview(hframe *f) { g_tprev++; title_preview_draw((void *)(uintptr_t)f->a[0], (const rtitle_load *)(uintptr_t)f->a[1]); }
+static void rep_flash(hframe *f) { g_flash[0]++; g_flash[1] += g_rs->tex[0] != 0; flash_draw((drawrec *)(uintptr_t)f->a[0], (rflash *)(uintptr_t)f->a[1]); }
+static long g_ban[5];   /* banner_draw: fading in, opaque, fading out; alt; x fitted */
+static void rep_banner(hframe *f)
+{
+    rbanner *b = (rbanner *)(uintptr_t)f->a[1];
+    g_ban[b->count <= 45 ? 2 : b->count >= 105 ? 0 : 1]++; g_ban[3] += b->alt != 0; g_ban[4] += rs_aspect_x(0) != 1.0;
+    banner_draw((void *)(uintptr_t)f->a[0], b);
+}
+static long g_loc[5];   /* locus_trail: calls, no frames, blended (f != 0), colours rewritten; dimmed (locus_draw) */
+static void rep_locus(hframe *f)
+{
+    if (f->h == &H[H_LOCUS_TRAIL]) {
+        ritem52 *it = (ritem52 *)(uintptr_t)f->ecx;
+        float fr, a, sc; memcpy(&fr, &f->a[0], 4); memcpy(&a, &f->a[2], 4); memcpy(&sc, &f->a[3], 4);
+        locus_trail(it, fr, (IDirect3DBaseTexture9 *)(uintptr_t)f->a[1], a, sc, f->a[4]);
+        return;
+    }
+    rlocus *o = (rlocus *)(uintptr_t)f->a[1];
+    ritem52 *it = &g_items52[o->item];
+    g_loc[0]++; g_loc[1] += it->nframes == 0; g_loc[4] += *g_map_z == 1;
+    if (it->nframes) { const float fl = floor(o->frame); g_loc[2] += o->frame - (int32_t)fl != 0.0f; }
+    locus_draw((drawrec *)(uintptr_t)f->a[0], o);
+}
 static long g_fxp[5];   /* fx_particle_draw: phases 0 / 1 / 2, yawed, additive */
 static void rep_fx_particle(hframe *f)
 {
@@ -1730,6 +1762,13 @@ static hook_t H[H_N] = {
     [H_POPUP_DRAW]      = { "popup_draw",          0x4905b0u, 0, NULL, NULL, rep_popup, .entry = 1 },
     [H_FX_BILL]         = { "fx_bill_draw",        0x4a4a00u, 0, NULL, NULL, rep_fx_bill, .entry = 1 },
     [H_FX_BILL_SHADOW]  = { "fx_bill_shadow_draw", 0x4a4c20u, 0, NULL, NULL, rep_fx_bill, .entry = 1 },
+    [H_RS_FIT_WIDE]     = { "rs_fit_wide",         0x4d7570u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_FIT_WIDE_Y]   = { "rs_fit_wide_y",       0x4d7850u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_TITLE_PREVIEW]   = { "title_preview_draw",  0x499010u, 0, NULL, NULL, rep_title_preview, .entry = 1 },
+    [H_FLASH_DRAW]      = { "flash_draw",          0x4429d0u, 0, NULL, NULL, rep_flash, .entry = 1 },
+    [H_BANNER_DRAW]     = { "banner_draw",         0x4b7780u, 0, NULL, NULL, rep_banner, .entry = 1 },
+    [H_LOCUS_DRAW]      = { "locus_draw",          0x48de70u, 0, NULL, NULL, rep_locus, .entry = 1 },
+    [H_LOCUS_TRAIL]     = { "locus_trail",         0x4ba860u, 0x14, NULL, NULL, rep_locus },
 };
 
 void rh_hooks_install(void)
@@ -1841,6 +1880,10 @@ void rh_hooks_report(void)
     if (H[H_BOSS1_PART].mode == 2) rh_log("hook-note boss1_part_draw calls %ld\n", g_b1p);
     if (H[H_FX_BILL].mode == 2 || H[H_FX_BILL_SHADOW].mode == 2)
         rh_log("hook-note fx_bill_draw near %ld far-dimmed %ld far-lit %ld; shadows %ld\n", g_bill[0], g_bill[1], g_bill[2], g_bill[3]);
+    if (H[H_TITLE_PREVIEW].mode == 2) rh_log("hook-note title_preview_draw calls %ld\n", g_tprev);
+    if (H[H_FLASH_DRAW].mode == 2) rh_log("hook-note flash_draw calls %ld texture-bound %ld\n", g_flash[0], g_flash[1]);
+    if (H[H_BANNER_DRAW].mode == 2) rh_log("hook-note banner_draw fading-in %ld opaque %ld fading-out %ld alt %ld x-fitted %ld\n", g_ban[0], g_ban[1], g_ban[2], g_ban[3], g_ban[4]);
+    if (H[H_LOCUS_DRAW].mode == 2) rh_log("hook-note locus_draw calls %ld no-frames %ld blended %ld dimmed %ld\n", g_loc[0], g_loc[1], g_loc[2], g_loc[4]);
     if (H[H_POPUP_DRAW].mode == 2) rh_log("hook-note popup_draw calls %ld pairs: sine %ld flat %ld cosine %ld\n", g_pop[0], g_pop[1], g_pop[2], g_pop[3]);
     if (H[H_FX_PARTICLE].mode == 2)
         rh_log("hook-note fx_particle_draw phases %ld %ld %ld yawed %ld additive %ld\n", g_fxp[0], g_fxp[1], g_fxp[2], g_fxp[3], g_fxp[4]);

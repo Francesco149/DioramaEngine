@@ -319,3 +319,30 @@ void fx_bill_shadow_draw(drawrec *r, rfx_bill *b)
     uint32_t start;
     if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
+
+/* FUN_004429d0: a screen flash — diffuse and specular RGB under the alpha factor's byte; render mode 0x40, no texture,
+ * the fixed-function path (vertex shader off, FVF 0xC4), VB 4, one pre-transformed strip */
+void flash_draw(drawrec *r, rflash *f)
+{
+    (void)r;
+    const uint32_t a = rs_alpha_factor(f->alpha) & 0xFF000000u;
+    const uint32_t d = f->rgb | a;
+    for (int i = 3; i >= 0; i--) f->v[i].diffuse = d;
+    const uint32_t sp = f->rgb2 | a;
+    for (int i = 3; i >= 0; i--) f->v[i].specular = sp;
+    if (g_rs->mode != 0x40u) rs_select(0x40u);
+    set_tex0(NULL);
+    if (g_rs->fvf != 0xC4u) {
+        g_rs->vs = 0;
+        IDirect3DDevice9_SetVertexShader(DEV, NULL);
+        g_rs->fvf = 0xC4u;
+        IDirect3DDevice9_SetFVF(DEV, 0xC4u);
+    }
+    d3dvbuf *vb = rs_bind_vb_tl_ds();
+    uint32_t start;
+    void *p = d3dvbuf_lock_ring(vb, 4, &start, 24 * vb->pos, 0x60);
+    if (!p) return;
+    memcpy(p, f->v, 0x60);
+    d3dvbuf_unlock(vb);
+    IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}

@@ -29,3 +29,17 @@ extern const char *const title_diff_names[3];   /* retail 0x533e20 (the same str
 void fmt_time(char *buf, uint32_t ms);              /* FUN_004459a0 */
 void title_rank(const void *wnd);                   /* FUN_004a0590 (ECX: the window, unused) */
 void title_draw(void *rec, const void *wnd);        /* FUN_00498a20 (a render task) */
+
+typedef struct rtexobj {                  /* a loaded picture (0x4018f0) */
+    uint8_t unk_00[0x30];
+    IDirect3DBaseTexture9 *tex;           /* +0x30 */
+} rtexobj;
+typedef struct rtitle_load {              /* the title's load window (0x499520 queues its preview) */
+    uint8_t unk_000[0x2c4];
+    const rtexobj *pic;                   /* +0x2c4 the selected save's picture */
+    uint32_t w, h;                        /* +0x2c8 its size in its power-of-two texture */
+} rtitle_load;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(rtitle_load, pic) == 0x2c4 && __builtin_offsetof(rtexobj, tex) == 0x30, "rtitle_load");
+#endif
+void title_preview_draw(void *rec, const rtitle_load *l);   /* FUN_00499010 (a draw callback) */
