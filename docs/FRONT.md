@@ -27,27 +27,31 @@
   are stack-neutral; movies play without a clock (replays independent of wall-clock speed, quirk
   #11); `rhost.py hybrid` = every scenario with all replaceable port functions standing in for
   retail must reproduce `expected.json` (state hash AND D3D stream).
+- ✅ Corpus = `newgame-intro` + `field-combat` (2026-10-15; fresh start → prologue → Quatera Woods
+  combat, title options menus, saved slot 1). Saves chain between scenarios: `"savefile":
+  "@scenario:NAME"` / `record --from NAME` (`tools/rhost/README.md` § Profiles).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
   allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the D3D state shadow setters,
   the render-mode select `0x4e1880` + defaults `0x4e1220` (`src/rstate.c`, device block
-  `src/rdevice.h`; combiners 3–7 unexercised by newgame-intro — a field scenario will cover them),
+  `src/rdevice.h`; combiner 6 first runs in field-combat — 389 calls = pure; 3, 4, 5, 7 never run),
   the vertex-shader loader / release (`src/rshader.c`; release unexercised: no reset in the corpus),
-  the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` path runs in
-  newgame-intro), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
+  the per-draw VS constants + material shader choice (`src/rxform.c`; only the `_lN` + additive paths
+  run in the corpus, always 0 lights), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
   retail call gates; radial blur unexercised), the mesh material `0x4e3e80` (`src/rmesh.c`; flat and
-  skinned paths unexercised by newgame-intro), the model trees `0x4e4e70` / `0x4e4ee0` and their
+  skinned paths unexercised by the corpus), the model trees `0x4e4e70` / `0x4e4ee0` and their
   renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised). **★ NEXT:** the
   2D sprite channel `0x425500` (172-byte channels, 35 callers: the HUD) bottom-up — `0x4d9460`,
   `0x4d7110` / `0x4d7130`, `0x4d74d0` / `0x4d74f0` (screen scaling), `0x4dfcd0`, `0x4e0720`; x87:
-  read the store points in the asm. Not exercised by newgame-intro (port when a scenario runs
+  read the store points in the asm; field-combat runs the in-field HUD. Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
-  Work list: `rhost.py coverage --frames 1500` (2026-10-14: boot → idle title runs 692
-  non-library functions = 177,490 of 938,608 game bytes; `coverage_union.tsv` in the run dir).
+  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,304 of 4,175 non-library functions =
+  459,513 of 938,608 game bytes; field-combat alone adds 109 = 50,785; `coverage_union.tsv` in the
+  run dir).
 - ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
   `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
@@ -56,10 +60,13 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A second recording** (unblocks verification of paths newgame-intro never runs: render
-  combiners 3–7, the radial blur, skinned / flat mesh materials, the cover-map and `_sN` shader
-  families): `python3 tools/rhost/rhost.py record field-combat`, focus the game window, walk out of
-  town into a field area, fight a few enemies, take a hit, open the menu and the map, ~3–5 min,
-  close the window. Look for: the run ends and `tests/scenarios/field-combat/trace.jsonl`
-  exists; then `rhost.py corpus --bless` + `rhost.py hybrid`.
+- **A field-menus recording** (field-combat covered the title options menus, not the in-game
+  ones; unblocks the menu / inventory UI and more 2D-channel callers):
+  `python3 tools/rhost/rhost.py record field-menus --from field-combat`, focus the game window; the
+  title cursor starts on Load Game → load slot 1 (`Lv. 1 Normal 04/12/2018 12:06:25`, you appear at
+  the Quatera Woods save crystal). Open the field menu and visit every tab (items, equipment,
+  status, map, system …), equip / use something, talk to an NPC or a shop if one is near, save to
+  slot 2, ~3–5 min, close the window. Look for: `recorded → tests/scenarios/field-menus/trace.jsonl`
+  and `profile → …/profiles/field-menus: ys6_00.nacci, ys6_01.nacci, ys6_win.ini`; then
+  `rhost.py corpus --bless --only field-menus` + `rhost.py hybrid`.
 <!-- FRONT:END -->
