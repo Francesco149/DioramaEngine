@@ -1,11 +1,14 @@
-/* rhud.h — the field HUD's overlay (0x4450b0, from the HUD task 0x437d30): the sword frame and the active
- * item's icon with its count bottom-right, the HP numbers, and the time-attack timers. Its globals are
- * retail's (tools/rhost binds them). */
+/* rhud.h — the field HUD: its render task 0x437d30 draws the HUD's quads (0x4444e0: the HP and Exp bars,
+ * the sword ring, the gold and Emel counters; 0x444c10: a second object's gauge) through the shared quad
+ * index buffer, then the overlay (0x4450b0: the sword frame and the active item's icon with its count
+ * bottom-right, the HP numbers, the time-attack timers) and a third object's bar (0x444d60, with its
+ * numbers). Its globals are retail's (tools/rhost binds them). */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
 #include "d3dbuf.h"
 #include "rfont.h"
+#include "rtext.h"
 
 typedef struct rhud_refs {                /* where the HUD's inputs live (retail addresses in the comments) */
     int32_t *hidden_a, *hidden_b;         /* 0x559ff0 / 0x55a014: either set hides the overlay */
@@ -18,19 +21,56 @@ typedef struct rhud_refs {                /* where the HUD's inputs live (retail
     int32_t *ta_stage;                    /* 0x579cf8 */
     const uint32_t *ta_records;           /* 0x577a50: record times (ms), 54 per difficulty, 3 per stage */
     rbmfont *timer_font;                  /* 0x57cba8 */
+    IDirect3DBaseTexture9 **tex_quads;    /* 0x578124: the HUD task's quads */
+    IDirect3DBaseTexture9 **tex_bar;      /* 0x578128: the third object's bar */
+    struct rhud *objs;                    /* 0x567700: three HUD objects, 0x44 apart */
+    struct rhud_dyn *dyn;                 /* 0x567628 */
+    const int32_t *charged;               /* 0x57a0d8: by worn sword; 1 picks render mode 0xC1 and pulses the gauge */
+    const int32_t *pulse;                 /* 0x57a128: the pulse's counter */
+    const int32_t *ring;                  /* 0x57a12c: three ring angles (0: not shown) */
+    const float *ring_rot;                /* 0x57a138: the ring's rotation */
+    const float *exp_base;                /* 0x57a11c: the Exp the level started at */
+    const uint8_t *lift;                  /* 0x578c10: 1 moves the counters down 48 */
 } rhud_refs;
 extern rhud_refs g_hud;
 
-typedef struct rhud {                     /* the HUD object (thiscall) */
-    uint8_t unk_0[8];
+typedef struct rhud {                     /* 0x44 bytes: a HUD object (thiscall) */
+    uint32_t unk_0;
+    int32_t on;                           /* +0x04 */
     uint8_t flags;                        /* +0x08 bit 2: show the HP numbers */
     uint8_t unk_9[0x27];
     float hp;                             /* +0x30 */
-    uint32_t unk_34;
+    float hp_trail;                       /* +0x34 the bar's trailing value (its own quad while it differs) */
     float max_hp;                         /* +0x38 */
+    uint8_t unk_3c[8];
 } rhud;
+
+typedef struct rhud_dyn {                 /* retail .data 0x567628: quads the HUD rewrites as it builds them */
+    float emel_uv[4];                     /* 0x567628 an Emel digit's (u written) */
+    float gold_uv[4];                     /* 0x567638 a gold digit's (u written) */
+    float ring_rect[4];                   /* 0x567648 (x, y written) */
+    float ring_uv[3][4];                  /* 0x567658 (v written) */
+    float gauge_rect[4];                  /* 0x567688 (y, h written) */
+    float gauge_uv[4];                    /* 0x567698 (v, dv written) */
+} rhud_dyn;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(rhud) == 0x44 && __builtin_offsetof(rhud, hp) == 0x30, "rhud");
+_Static_assert(sizeof(rhud_dyn) == 0x80, "rhud_dyn");
+#endif
+
+/* .rdata, transcribed (tools/rhost checks them = retail) */
+extern const float hud_quad_tab[36];      /* 0x5309d8: four (rect, uv) pairs, drawn last to first; then the gauge's u by sword */
+extern const float hud_sword_tab[20];     /* 0x530920: the sword icon's rect, then its uv by sword (0..3) */
+extern const float hud_gold_uv[4];        /* 0x530908 */
+extern const float hud_emel_uv[4];        /* 0x5308d0 */
+extern const float hud_bar_uv[4];         /* 0x530aa0 */
 
 void hud_text(const char *s, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, float *size,
               float scale);                                                       /* FUN_00444040 */
 float hud_time(uint32_t t, float x, float y, float scale, int32_t frames);        /* FUN_00444090 (st0: x) */
 void hud_draw(rhud *h, d3dvbuf *vb);                                              /* FUN_004450b0 (thiscall) */
+void hud_quads(rhud *h, rtlvert1 *out, int32_t *n);                               /* FUN_004444e0 (thiscall) */
+void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n);                               /* FUN_00444c10 (thiscall) */
+void hud_bar(rhud *h);                                                            /* FUN_00444d60 (thiscall) */
+void hud_task(void *rec, uint32_t arg);                                           /* FUN_00437d30 (the HUD's render task) */

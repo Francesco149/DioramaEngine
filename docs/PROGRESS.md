@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the HUD's render task, the credits roll's draw
+- `src/rhud.c`: `FUN_00437d30`, the HUD's render task (entry hook): texture 0 off, a degenerate strip through shader
+  pair 3 (`FUN_004dad80`, `FUN_00428720` = 0x42c970; quirk #10's upload — the port zeroes all four vertices as
+  rhost's uninit-fix makes retail do), then in VB 5: the second HUD object's gauge `FUN_00444c10` (render mode 0xC1
+  when the worn sword is charged: a cos-table alpha pulse), the player's quads `FUN_004444e0` (four fixed quads, the
+  HP bar + trailing quad, the Exp bar, the ring of up to three 20×20 quads on a radius-30 circle, the worn sword's
+  icon, gold and Emel as icon + ≤ 6 digits), the overlay `0x4450b0`, the third object's bar `FUN_00444d60` ("hp/max",
+  frame, 204-wide bar + trail). The x87 stack is empty at every call (traced): straight C in retail's operand order.
+  Sword id −1 reads one table entry before (retail's word before the counts, the rect as uv): tables transcribed
+  with that neighbour. `src/rcredits.c`: `FUN_0040bd20`, the credits' 94 channels while the roll is on.
+- Evidence: hybrid 153 port functions → 8/8 = pure (task 212,414 frames); the builders alone (task retail) → 5
+  scenarios = pure (`hud_quads` 104,639 frames, HP trail 265). Never run: the ring, the gauge, the bar (no boss),
+  the credits' body.
+
 ## 2026-10-15 — the shop window
 - `src/rshop.c`: `FUN_0049d520`, the shop's render task (GoWndShop2's update queues it): camera constants, the
   back channel, the status panel previewing the selected entry; the item shop — the held-items grid `FUN_004230e0`

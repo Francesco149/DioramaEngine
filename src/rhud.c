@@ -1,4 +1,4 @@
-/* rhud.c — the field HUD's overlay. See rhud.h. x87: retail's operand order. */
+/* rhud.c — the field HUD. See rhud.h. x87: retail's operand order. */
 #include <stdio.h>
 #include <string.h>
 #include "rhud.h"
@@ -7,14 +7,42 @@
 #include "rmesh.h"
 #include "rmenu.h"
 #include "pstats.h"
+#include "rdevice.h"
+
+#define DEV (g_rd->dev)
 
 static int32_t s_hidden_a, s_hidden_b, s_ta_on, s_ta_hold, s_ta_stage;
 static uint32_t s_color, s_ta_now, s_ta_split, s_ta_records[3 * 54];
 static uint8_t s_ta_unset;
-static IDirect3DBaseTexture9 *s_tex, *s_icons[90];
+static IDirect3DBaseTexture9 *s_tex, *s_icons[90], *s_tex_quads, *s_tex_bar;
 static rbmfont s_timer_font;
+static rhud s_objs[3];
+/* .data initial values (0x567628..0x5676a8) */
+static rhud_dyn s_dyn = {
+    { 0.0009765625f, 0.2890625f, 0.03125f, 0.03515625f }, { 0.0009765625f, 0.2421875f, 0.03125f, 0.03515625f },
+    { 0.0f, 0.0f, 20.0f, 20.0f },
+    { { 0.0f, 0.0f, 0.078125f, 0.078125f }, { 0.078125f, 0.0f, 0.078125f, 0.078125f }, { 0.15625f, 0.0f, 0.078125f, 0.078125f } },
+    { 14.599998474121094f, 0.0f, 60.0f, 0.0f }, { 0.765625f, 0.0f, 0.234375f, 0.0f } };
+static int32_t s_charged[4], s_pulse, s_ring[3];
+static float s_ring_rot, s_exp_base;
+static uint8_t s_lift;
 rhud_refs g_hud = { &s_hidden_a, &s_hidden_b, &s_color, &s_tex, s_icons, &s_ta_on, &s_ta_hold, &s_ta_unset,
-                    &s_ta_now, &s_ta_split, &s_ta_stage, s_ta_records, &s_timer_font };
+                    &s_ta_now, &s_ta_split, &s_ta_stage, s_ta_records, &s_timer_font, &s_tex_quads, &s_tex_bar, s_objs, &s_dyn,
+                    s_charged + 1, &s_pulse, s_ring, &s_ring_rot, &s_exp_base, &s_lift };
+
+const float hud_quad_tab[36] = {
+    94.5f, 453.5f, 40.0f, 8.0f, 0.5625f, 0.203125f, 0.15625f, 0.03125f,
+    93.5f, 463.5f, 200.0f, 12.0f, 0.0f, 0.0f, 0.78125f, 0.046875f,
+    115.5f, 448.5f, 72.0f, 32.0f, 0.453125f, 0.875f, 0.28125f, 0.125f,
+    -0.5f, 384.5f, 116.0f, 96.0f, 0.0f, 0.62890625f, 0.453125f, 0.37109375f,
+    0.296875f, 0.53125f, 0.765625f, 0.0f };
+const float hud_sword_tab[20] = {
+    26.599998474121094f, 424.25f, 36.0f, 36.0f, 0.0f, 0.328125f, 0.140625f, 0.140625f,
+    0.140625f, 0.328125f, 0.140625f, 0.140625f, 0.28125f, 0.328125f, 0.140625f, 0.140625f,
+    0.421875f, 0.328125f, 0.140625f, 0.140625f };
+const float hud_gold_uv[4] = { 0.93359375f, 0.0f, 0.06640625f, 0.0625f };
+const float hud_emel_uv[4] = { 0.8828125f, 0.0f, 0.046875f, 0.0625f };
+const float hud_bar_uv[4] = { 0.0f, 0.25f, 1.0f, 1.0f };
 
 /* FUN_00444040: a timer-font text (the bitmap font 0x57cba8 on screen) */
 void hud_text(const char *s, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, float *size, float scale)
@@ -104,4 +132,266 @@ void hud_draw(rhud *h, d3dvbuf *vb)
     } else x = hud_time(g_hud.ta_records[54 * d], 535.0f, 20.0f, 0.7f, 0);
     hud_text("/", 3, 0, x - 9.800000190734863, 20.0f, 0xffffffffu, NULL, 0.7f);
     hud_time(g_hud.ta_records[54 * d + 3 * k], x - 112.0, 20.0f, 0.7f, 0);
+}
+
+/* a counter's digits right to left from `rect` (8 × 9 each, 8 apart), at most six: each digit's u into uv[0] */
+static void hud_digits(rtlvert1 *out, int32_t *n, float *rect, float *uv, int32_t v, uint32_t col)
+{
+    for (int32_t k = 0;;) {
+        int32_t d = v % 10;
+        v /= 10;
+        uv[0] = ((double)(8 * d) + 0.25) * 0.00390625;
+        rs_quad(out + *n, rect, col, uv, 3, 0);
+        *n += 4;
+        rect[0] = rect[0] - 8.0;
+        if (!v || ++k >= 6) break;
+    }
+}
+
+/* FUN_004444e0 (thiscall, the player's object): unless hidden — four fixed quads; the HP bar (97.5, 466.5,
+ * 185 × HP / max wide; while the trailing value differs, its own quad beyond); the Exp bar (95.5, 462.5, 196
+ * × the level's progress); per shown ring angle a 20 × 20 quad on a radius-30 circle (cos table) around
+ * (55.1, 452.75), the worn sword's highlighted; the worn sword's icon while held; gold and Emel, each an icon
+ * and up to six digits (32 right in Catastrophe mode, 48 down when lifted or the third object is on) — into
+ * `out` from vertex *n, *n advanced by 4 a quad */
+void hud_quads(rhud *h, rtlvert1 *out, int32_t *n)
+{
+    if (*g_hud.hidden_a || *g_hud.hidden_b) return;
+    const int32_t sel = g_ps->sword;
+    const uint32_t col = *g_hud.color;
+    rhud_dyn *dy = g_hud.dyn;
+    float rect[4], uv[4];
+    for (int k = 3; k >= 0; k--) {
+        rs_quad(out + *n, &hud_quad_tab[8 * k], col, &hud_quad_tab[8 * k + 4], 1, 0);
+        *n += 4;
+    }
+    const float r = h->hp / h->max_hp;
+    const float hw = r * 185.0;
+    if (h->hp_trail != h->hp) {
+        const float t = h->hp_trail / h->max_hp;
+        rect[0] = (98.0 + hw) - 0.5;
+        rect[1] = 466.5f;
+        const float tw = 185.0 * t;
+        rect[2] = tw - hw;
+        rect[3] = 7.0f;
+        uv[0] = hw * 0.00390625;
+        uv[1] = 0.078125f;
+        uv[2] = (t - r) * 0.72265625;
+        uv[3] = 0.02734375f;
+        rs_quad(out + *n, rect, col, uv, 1, 0);
+        *n += 4;
+    }
+    rect[0] = 97.5f;
+    rect[1] = 466.5f;
+    rect[2] = hw;
+    rect[3] = 7.0f;
+    uv[0] = 0.0f;
+    uv[1] = 0.05078125f;
+    uv[2] = r * 0.72265625;
+    uv[3] = 0.02734375f;
+    rs_quad(out + *n, rect, col, uv, 1, 0);
+    *n += 4;
+    const float span = g_ps->next_exp - *g_hud.exp_base;
+    float f = 0.0f;
+    if (span != 0.0f) {
+        const float left = g_ps->next_exp - g_ps->stats.exp;
+        f = 1.0 - left / span;
+    }
+    const float ew = f * 196.0;
+    rect[0] = 95.5f;
+    rect[1] = 462.5f;
+    rect[2] = ew;
+    rect[3] = 1.0f;
+    uv[0] = 0.0f;
+    uv[1] = 0.15625f;
+    uv[2] = ew * 0.00390625;
+    uv[3] = 0.00390625f;
+    rs_quad(out + *n, rect, col, uv, 1, 0);
+    *n += 4;
+    for (int32_t i = 0; i < 3; i++) {
+        const int32_t a = g_hud.ring[i];
+        if (!a) continue;
+        const int32_t t = (int32_t)((((double)a + *g_hud.ring_rot) * 256.0) / 360.0);
+        const uint32_t ci = (uint32_t)(t - 64) & 0xff, cj = (uint32_t)t & 0xff;
+        const float x = (g_cos256[ci] + g_cos256[cj]) * 30.0 + 45.09999847412109;
+        const float y = 30.0 * (g_cos256[cj] - g_cos256[ci]) + 442.75;
+        float v = 0.546875f;
+        if (sel == i) v = 0.46875f;
+        dy->ring_rect[0] = (x - 10.0) - 0.5;
+        dy->ring_rect[1] = (y - 10.0) - 0.5;
+        dy->ring_uv[i][1] = v;
+        rs_quad(out + *n, dy->ring_rect, col, dy->ring_uv[i], 1, 0);
+        *n += 4;
+    }
+    if (g_ps->count[sel] > -1) {   /* no sword (−1): retail reads the word before the counts, and the rect as uv; sword ids −1..3 */
+        rs_quad(out + *n, hud_sword_tab, col, &hud_sword_tab[4 + 4 * sel], 1, 0);
+        *n += 4;
+    }
+    float xo = 0.0f, yo = 0.0f;
+    if (*g_ps_catastrophe > 0) xo = 32.0f;
+    if (*g_hud.lift == 1 || g_hud.objs[2].on) yo = 48.0f;
+    rect[0] = ((xo + 528.0) - 1.0) - 0.5;
+    rect[1] = (yo + 444.0) - 0.5;
+    rect[2] = 17.0f;
+    rect[3] = 16.0f;
+    rs_quad(out + *n, rect, col, hud_gold_uv, 3, 0);
+    *n += 4;
+    rect[1] = (yo + 448.0) - 0.5;
+    rect[2] = 8.0f;
+    rect[3] = 9.0f;
+    const float dx = (((xo + 528.25) + 18.0) - 0.5) + 40.0;
+    rect[0] = dx;
+    hud_digits(out, n, rect, dy->gold_uv, g_ps->stats.gold, col);
+    rect[0] = (xo + 530.0) - 0.5;
+    const float ey = yo + 462.0;
+    rect[1] = ey - 0.5;
+    rect[2] = 12.0f;
+    rect[3] = 16.0f;
+    rs_quad(out + *n, rect, col, hud_emel_uv, 3, 0);
+    *n += 4;
+    rect[1] = (ey + 4.0) - 0.5;
+    rect[2] = 8.0f;
+    rect[3] = 9.0f;
+    rect[0] = dx;
+    hud_digits(out, n, rect, dy->emel_uv, g_ps->emel, col);
+}
+
+/* FUN_00444c10 (thiscall, the second object): unless hidden or the worn sword is 3 — a vertical gauge
+ * (14.6, 60 high, emptied from the top by the object's HP / max) in the HUD colour with alpha × 0x90 / 256,
+ * or pulsing (0xCC − cos × −51, on the counter) when the sword is charged; u by sword */
+void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n)
+{
+    if (*g_hud.hidden_a || *g_hud.hidden_b) return;
+    const int32_t s = g_ps->sword;
+    if (s == 3) return;
+    const uint32_t col = *g_hud.color;
+    uint8_t a = 0x90;
+    if (g_hud.charged[s] == 1) {
+        const int32_t t = (int32_t)((double)*g_hud.pulse * -0.7111111283302307);
+        const uint32_t ci = (uint32_t)(-64 - t) & 0xff;
+        a = (uint8_t)(0xcc - (uint8_t)(int32_t)(g_cos256[ci] * -51.0));
+    }
+    rhud_dyn *dy = g_hud.dyn;
+    const float e = 1.0 - h->hp / h->max_hp;
+    const double g = e * 60.0;
+    dy->gauge_rect[1] = (g + 412.75) - 0.5;
+    dy->gauge_rect[3] = 60.0 - g;
+    const double q = e * 0.234375;
+    dy->gauge_uv[1] = hud_quad_tab[32 + s] + q;   /* no sword (−1): the uv before the table */
+    dy->gauge_uv[3] = 0.234375 - q;
+    const uint32_t hi = ((col >> 8) & 0xffff0000u) * a, al = ((col >> 8) & 0xff0000u) * a;
+    rs_quad(out + *n, dy->gauge_rect, ((hi ^ col) & 0xffffffu) ^ al, dy->gauge_uv, 1, 0);
+    *n += 4;
+}
+
+/* FUN_00444d60 (thiscall, the third object): unless hidden — its HP numbers "hp/max" (flag bit 2) at (501,
+ * 403) right-aligned; a frame (383.5, 407.5, 256 × 48) and a 204-wide bar at (409.5, 420.5) emptied from the
+ * left (the trailing value its own quad), all 48 lower in Catastrophe mode; drawn at once through the quad
+ * index buffer */
+void hud_bar(rhud *h)
+{
+    char buf[32];
+    if (*g_hud.hidden_a || *g_hud.hidden_b) return;
+    float yo = 0.0f;
+    if (*g_ps_catastrophe > 0) yo = 48.0f;
+    const uint32_t col = *g_hud.color;
+    if (h->flags & 4) {
+        snprintf(buf, sizeof buf, "%d/%d", (int32_t)h->hp, (int32_t)h->max_hp);
+        rf_draw(buf, 3, 0, 501.0f, (yo + 408.0) - 5.0, (col & 0xffa1e4c9u) | 0xa1e4c9u, g_rm_font, NULL, 1, 1.0f);
+    }
+    if (g_rs->mode != 0x20041u) rs_select(0x20041u);
+    IDirect3DBaseTexture9 *tx = *g_hud.tex_bar;
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)tx) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)tx;
+        IDirect3DDevice9_SetTexture(DEV, 0, tx);
+    }
+    d3dvbuf *vb = rs_bind_vb_tl_d_t1();
+    rtlvert1 v[12];
+    float rect[4] = { 383.5f, (yo + 408.0) - 0.5, 256.0f, 48.0f }, uv[4];
+    rs_quad(v, rect, col, hud_bar_uv, 3, 0);
+    uint32_t k = 4;
+    const float r = h->hp / h->max_hp;
+    if (h->hp_trail != h->hp) {
+        const float t = h->hp_trail / h->max_hp;
+        const float tw = (t - r) * 204.0;
+        const float tx0 = 204.0 * (1.0 - t);
+        rect[0] = 409.5 + tx0;
+        rect[1] = (yo + 421.0) - 0.5;
+        rect[2] = tw;
+        rect[3] = 4.0f;
+        uv[0] = tx0 * 0.00390625;
+        uv[1] = 0.125f;
+        uv[2] = 0.00390625 * tw;
+        uv[3] = 0.0625f;
+        rs_quad(v + 4, rect, col, uv, 3, 0);
+        k = 8;
+    }
+    const float w = r * 204.0;
+    const double x0 = 204.0 - w;
+    rect[0] = x0 + 409.5;
+    rect[1] = (yo + 421.0) - 0.5;
+    rect[2] = w;
+    rect[3] = 4.0f;
+    uv[0] = x0 * 0.00390625;
+    uv[1] = 0.0625f;
+    uv[2] = 0.00390625 * w;
+    uv[3] = 0.0625f;
+    rs_quad(v + k, rect, col, uv, 3, 0);
+    k += 4;
+    uint32_t start = 0;
+    if (d3dvbuf_put(vb, v, k, &start)) {
+        rs_set_indices_2();
+        IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, k, 0, k >> 1);
+    }
+}
+
+static void hud_flush(d3dvbuf *vb, const rtlvert1 *v, int32_t n)
+{
+    if (!n) return;
+    uint32_t prims = (uint32_t)n >> 1, start = 0;
+    if (d3dvbuf_put(vb, v, (uint32_t)n, &start)) {
+        rs_set_indices_2();
+        IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, (UINT)n, 0, prims);
+    }
+}
+
+/* FUN_00437d30: the HUD's render task — texture 0 off; a degenerate strip of four zeroed vertices through
+ * shader pair 3 (retail zeroes three and uploads the stack word after them: quirk #10 — rhost zeroes all
+ * four in every run); then in VB 5 with the HUD texture: the second object's gauge (render mode 0xC1 when
+ * the worn sword is charged, else 0x41) when the player's and its objects are on, the player's quads
+ * (mode 0x20041), the overlay (0x4450b0), the third object's bar */
+void hud_task(void *rec, uint32_t arg)
+{
+    (void)rec;
+    (void)arg;
+    rtlvert1 dummy[4], v[200];
+    uint32_t start = 0;
+    int32_t n;
+    if (g_rs->tex[0]) {
+        g_rs->tex[0] = 0;
+        IDirect3DDevice9_SetTexture(DEV, 0, NULL);
+    }
+    memset(dummy, 0, sizeof dummy);
+    if (g_rs->mode) rs_select(0);
+    d3dvbuf *qb = rs_bind_vb_quads_vs3();
+    if (d3dvbuf_put2(qb, dummy, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 1);
+    d3dvbuf *vb = rs_bind_vb_tl_d_t1();
+    n = 0;
+    IDirect3DBaseTexture9 *tx = *g_hud.tex_quads;
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)tx) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)tx;
+        IDirect3DDevice9_SetTexture(DEV, 0, tx);
+    }
+    if (g_hud.charged[g_ps->sword] == 1) {
+        if (g_rs->mode != 0xc1u) rs_select(0xc1u);
+    } else if (g_rs->mode != 0x41u) rs_select(0x41u);
+    rhud *o = g_hud.objs;
+    if (o[0].on && o[1].on) hud_gauge(&o[1], v, &n);
+    hud_flush(vb, v, n);
+    n = 0;
+    if (g_rs->mode != 0x20041u) rs_select(0x20041u);
+    if (o[0].on) hud_quads(&o[0], v, &n);
+    hud_flush(vb, v, n);
+    if (o[0].on) hud_draw(&o[0], vb);
+    if (o[2].on) hud_bar(&o[2]);
 }

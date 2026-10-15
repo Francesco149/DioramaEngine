@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**210 functions / 72,470 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.72% of bytes); 149 with an rhost hook.
+**217 functions / 76,261 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (8.12% of bytes); 156 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
 | `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
+| `0x40bd20` | `sub_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
 | `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40cc20` | `CEmprAnimeCtrl__UpdateStatusHUD_40CC20` | 810 | `sh_uresult` | src/rshop.c, src/rshop.h |
 | `0x40cf50` | `CRandom__Next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
@@ -68,6 +69,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
+| `0x428720` | `Obj428720__CopyData_428720` | 92 | `d3dvbuf_put2` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x42c860` | `sub_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
@@ -78,11 +80,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e360` | `EffectMgr__SpawnTextParticle_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e870` | `sub_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
+| `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
+| `0x4444e0` | `sub_4444E0` | 1825 | `hud_quads` | src/rhud.c, src/rhud.h |
+| `0x444c10` | `sub_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
+| `0x444d60` | `sub_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
@@ -158,6 +164,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d9e80` | `sub_4D9E80` | 190 | `rs_upload_world` | src/rxform.c, src/rxform.h |
 | `0x4da020` | `sub_4DA020` | 150 | `rs_upload_lights` | src/rxform.c, src/rxform.h |
 | `0x4da0c0` | `sub_4DA0C0` | 53 | `rs_upload_light_world` | src/rxform.c, src/rxform.h |
+| `0x4dad80` | `sub_4DAD80` | 120 | `rs_bind_vb_quads_vs3` | src/rstate.c, src/rstate.h |
 | `0x4dae80` | `sub_4DAE80` | 181 | `rs_material_shader` | src/rxform.c, src/rxform.h |
 | `0x4dcf10` | `sub_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
 | `0x4dcf70` | `RecordTimeStamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |

@@ -59,6 +59,9 @@ uint8_t d3dvbuf_put(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start)
     return 1;
 }
 
+/* FUN_00428720 (thiscall): byte-identical to 0x42c970 */
+uint8_t d3dvbuf_put2(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start) { return d3dvbuf_put(b, src, n, start); }
+
 /* FUN_004e10a0: a buffer still locked without a D3D object is left alone */
 void d3dvbuf_release(d3dvbuf *b)
 {

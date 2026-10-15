@@ -80,6 +80,7 @@ d3dvbuf *rs_bind_vb_tl_d_t1(void);      /* FUN_004d9680: VB 5, XYZRHW|DIFFUSE|TE
 d3dvbuf *rs_bind_vb_tl_ds_t1(void);     /* FUN_004d9700: VB 6, XYZRHW|DIFFUSE|SPECULAR|TEX1, 32 */
 d3dvbuf *rs_bind_vb_tl_ds_t2(void);     /* FUN_004d9780: VB 7, XYZRHW|DIFFUSE|SPECULAR|TEX2, 40 */
 d3dvbuf *rs_bind_vb_quads(void);        /* FUN_004d9860: VB 2 (28-byte stride), shader path: no FVF */
+d3dvbuf *rs_bind_vb_quads_vs3(void);    /* FUN_004dad80: shader pair 3, then VB 2 */
 
 /* SetIndices(fixed index buffer k), uncached */
 d3dibuf *rs_set_indices_0(void);        /* FUN_004d9980 */

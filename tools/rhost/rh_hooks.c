@@ -49,6 +49,7 @@
 #include "rmenu.h"
 #include "rhud.h"
 #include "rshop.h"
+#include "rcredits.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -95,7 +96,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU,
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
-       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_N };
+       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -383,12 +384,18 @@ static void bind_port(void)
                          (IDirect3DBaseTexture9 **)(uintptr_t)0x57812cu, (IDirect3DBaseTexture9 **)(uintptr_t)0x578940u,
                          (int32_t *)(uintptr_t)0x579cf0u, (int32_t *)(uintptr_t)0x579d1cu, (uint8_t *)(uintptr_t)0x578c12u,
                          (uint32_t *)(uintptr_t)0x577cfcu, (uint32_t *)(uintptr_t)0x577cf8u, (int32_t *)(uintptr_t)0x579cf8u,
-                         (const uint32_t *)(uintptr_t)0x577a50u, (rbmfont *)(uintptr_t)0x57cba8u };
+                         (const uint32_t *)(uintptr_t)0x577a50u, (rbmfont *)(uintptr_t)0x57cba8u,
+                         (IDirect3DBaseTexture9 **)(uintptr_t)0x578124u, (IDirect3DBaseTexture9 **)(uintptr_t)0x578128u,
+                         (rhud *)(uintptr_t)0x567700u, (rhud_dyn *)(uintptr_t)0x567628u, (const int32_t *)(uintptr_t)0x57a0d8u,
+                         (const int32_t *)(uintptr_t)0x57a128u, (const int32_t *)(uintptr_t)0x57a12cu, (const float *)(uintptr_t)0x57a138u,
+                         (const float *)(uintptr_t)0x57a11cu, (const uint8_t *)(uintptr_t)0x578c10u };
     g_ps_items = (pitem *)(uintptr_t)0x57dc08u;
     g_ps_catastrophe = (int32_t *)(uintptr_t)0x57a014u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rs_channel_fonts = (HFONT *)(uintptr_t)0x577790u;
     g_sh = (uint8_t *)(uintptr_t)0x5b5310u;
+    g_credits_on = (int32_t *)(uintptr_t)0x56ef18u;
+    g_credits = (rchannel *)(uintptr_t)0x56ef20u;
     g_sh_swords = (sh_sword *)(uintptr_t)0x558280u;
     g_sh_held12 = (const int32_t *)(uintptr_t)0x559960u;
     g_sh_held4 = (const int32_t *)(uintptr_t)0x559b10u;
@@ -423,13 +430,16 @@ static void check_port_tables(void)
     for (int k = 0; k < 3; k++)
         if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k))) rh_fatal("port table: difficulty name %d differs from retail", k);
     if (memcmp(ps_price_hard, (const void *)(uintptr_t)0x530b3cu, sizeof ps_price_hard)) rh_fatal("port table: item 22's prices differ from retail");
+    if (memcmp(hud_quad_tab, (const void *)(uintptr_t)0x5309d8u, sizeof hud_quad_tab) || memcmp(hud_sword_tab, (const void *)(uintptr_t)0x530920u, sizeof hud_sword_tab)
+        || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
+        || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1333,6 +1343,40 @@ static void rep_sh_draw(hframe *f)
     sh_draw((void *)(uintptr_t)f->a[0], wnd);
 }
 
+static void rep_rs_vb_quads_vs3(hframe *f) { f->r_eax = A(rs_bind_vb_quads_vs3()); }
+static void rep_vb_put2(hframe *f)
+{
+    f->r_eax = d3dvbuf_put2((d3dvbuf *)(uintptr_t)f->ecx, (const void *)(uintptr_t)f->a[0], f->a[1], (uint32_t *)(uintptr_t)f->a[2]);
+}
+static long g_hq[6];   /* hud_quads: calls (shown), HP trail, ring quads, the sword icon, lifted, Catastrophe */
+static long g_ht[4];   /* hud_task: calls, the gauge (both objects on), the player's quads, the bar */
+static void rep_hud(hframe *f)
+{
+    rhud *h = (rhud *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_HUD_QUADS:
+        if (!*g_hud.hidden_a && !*g_hud.hidden_b) {
+            g_hq[0]++; g_hq[1] += h->hp_trail != h->hp;
+            for (int i = 0; i < 3; i++) g_hq[2] += g_hud.ring[i] != 0;
+            g_hq[3] += g_ps->count[g_ps->sword] > -1;
+            g_hq[4] += *g_hud.lift == 1 || g_hud.objs[2].on; g_hq[5] += *g_ps_catastrophe > 0;
+        }
+        hud_quads(h, (rtlvert1 *)(uintptr_t)f->a[0], (int32_t *)(uintptr_t)f->a[1]);
+        break;
+    case H_HUD_GAUGE: hud_gauge(h, (rtlvert1 *)(uintptr_t)f->a[0], (int32_t *)(uintptr_t)f->a[1]); break;
+    case H_HUD_BAR: hud_bar(h); break;
+    default: {
+        const rhud *o = g_hud.objs;
+        g_ht[0]++; g_ht[1] += o[0].on && o[1].on; g_ht[2] += o[0].on != 0; g_ht[3] += o[2].on != 0;
+        hud_task((void *)(uintptr_t)f->a[0], f->a[1]);
+        break;
+    }
+    }
+}
+
+static long g_cred;   /* credits_draw: calls with the roll on */
+static void rep_credits_draw(hframe *f) { (void)f; g_cred += *g_credits_on != 0; credits_draw(); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -1483,6 +1527,13 @@ static hook_t H[H_N] = {
     [H_SH_UPANEL]       = { "sh_upanel",           0x40d570u, 0, NULL, NULL, rep_sh },
     [H_SH_URESULT]      = { "sh_uresult",          0x40cc20u, 0, NULL, NULL, rep_sh },
     [H_SH_DRAW]         = { "sh_draw",             0x49d520u, 0, NULL, NULL, rep_sh_draw, .entry = 1 },
+    [H_RS_VB_QUADS_VS3] = { "rs_bind_vb_quads_vs3", 0x4dad80u, 0, NULL, NULL, rep_rs_vb_quads_vs3 },
+    [H_VB_PUT2]         = { "d3dvbuf_put2",        0x428720u, 12, NULL, NULL, rep_vb_put2 },
+    [H_HUD_QUADS]       = { "hud_quads",           0x4444e0u, 8, NULL, NULL, rep_hud },
+    [H_HUD_GAUGE]       = { "hud_gauge",           0x444c10u, 8, NULL, NULL, rep_hud },
+    [H_HUD_BAR]         = { "hud_bar",             0x444d60u, 0, NULL, NULL, rep_hud },
+    [H_HUD_TASK]        = { "hud_task",            0x437d30u, 0, NULL, NULL, rep_hud, .entry = 1 },
+    [H_CREDITS_DRAW]    = { "credits_draw",        0x40bd20u, 0, NULL, NULL, rep_credits_draw },
 };
 
 void rh_hooks_install(void)
@@ -1569,6 +1620,10 @@ void rh_hooks_report(void)
     if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
+    if (H[H_CREDITS_DRAW].mode == 2) rh_log("hook-note credits_draw roll on %ld\n", g_cred);
+    if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3]);
+    if (H[H_HUD_QUADS].mode == 2)
+        rh_log("hook-note hud_quads shown %ld trail %ld ring-quads %ld sword-icon %ld lifted %ld catastrophe %ld\n", g_hq[0], g_hq[1], g_hq[2], g_hq[3], g_hq[4], g_hq[5]);
     if (H[H_SH_DRAW].mode == 2) rh_log("hook-note sh_draw item-shop %ld catastrophe %ld upgrade %ld\n", g_shd[0], g_shd[1], g_shd[2]);
     if (H[H_SH_LIST].mode == 2) rh_log("hook-note sh_list calls %ld rows %ld sold-out %ld\n", g_shl[0], g_shl[1], g_shl[2]);
     if (H[H_SH_QTY].mode == 2) rh_log("hook-note sh_qty shown %ld box %ld\n", g_shq[0], g_shq[1]);

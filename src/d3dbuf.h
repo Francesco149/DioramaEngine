@@ -46,6 +46,7 @@ void *d3dvbuf_lock_ring(d3dvbuf *b, uint32_t count, uint32_t *start, uint32_t of
 void d3dvbuf_unlock(d3dvbuf *b);                                                                   /* FUN_004e0df0 */
 void d3dvbuf_release(d3dvbuf *b);                                                                  /* FUN_004e10a0 */
 uint8_t d3dvbuf_put(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start);                    /* FUN_0042c970: 28-byte vertices */
+uint8_t d3dvbuf_put2(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start);   /* FUN_00428720 (thiscall) */
 
 HRESULT d3dibuf_create(d3dibuf *b, IDirect3DDevice9 *dev, uint32_t count, uint32_t isize, uint32_t pool,
                        uint32_t usage);                                                            /* FUN_004e0f70 */

@@ -345,6 +345,13 @@ d3dvbuf *rs_bind_vb_quads(void)
     return b;
 }
 
+/* FUN_004dad80: shader pair 3 (0x4d9e10's body) and VB 2's stream (0x4d9860's) */
+d3dvbuf *rs_bind_vb_quads_vs3(void)
+{
+    rs_bind_shader(3);
+    return rs_bind_vb_quads();
+}
+
 static d3dibuf *set_indices(int k) { IDirect3DDevice9_SetIndices(DEV, g_ibufs[k].ib); return &g_ibufs[k]; }
 /* FUN_004d9980 */
 d3dibuf *rs_set_indices_0(void) { return set_indices(0); }
