@@ -144,33 +144,95 @@ def ensure_staged():
 
 # ---------------------------------------------------------------- scenarios
 def trace_header(tr):
-    """→ (savefile ref or None, edition or None) from a trace's header lines"""
-    ref, ed = None, None
+    """a trace's header objects → {savefile, edition, inputs: refs or None; ini: {section: {key: value}}}"""
+    h = {"savefile": None, "edition": None, "inputs": None, "ini": {}}
     for line in open(tr):
         line = line.strip()
-        if line.startswith("{") and '"savefile"' in line:
-            ref = re.search(r'"savefile"\s*:\s*"([^"]*)"', line).group(1)
-        if line.startswith("{") and '"edition"' in line:
-            ed = re.search(r'"edition"\s*:\s*"([^"]*)"', line).group(1)
-    return ref, ed
+        if not line.startswith("{") or is_event(line):
+            continue
+        o = json.loads(line)
+        h["edition"] = (o.get("meta") or {}).get("edition") or h["edition"]
+        for k in ("savefile", "inputs", "edition"):
+            h[k] = o.get(k, h[k])
+        for sec, kv in (o.get("ini") or {}).items():
+            h["ini"].setdefault(sec, {}).update(kv)
+    return h
+
+
+def is_event(line):
+    return '"frame"' in line and '"keys"' in line
+
+
+def scenario_ref(ref, what):
+    if not ref.startswith("@scenario:"):
+        raise SystemExit(f"{what}: expected @scenario:NAME, got {ref}")
+    return ref[len("@scenario:"):]
+
+
+def trace_events(tr, chain=()):
+    """a trace's input lines — its own, or ("inputs": "@scenario:NAME") NAME's"""
+    h = trace_header(tr)
+    if not h["inputs"]:
+        return [l for l in open(tr).read().splitlines() if is_event(l)]
+    base = scenario_ref(h["inputs"], tr)
+    if base in chain:
+        raise SystemExit(f"inputs chain loops: {' → '.join(chain + (base,))}")
+    return trace_events(os.path.join(SCEN, base, "trace.jsonl"), chain + (base,))
+
+
+def write_trace(tr, dst):
+    """the trace rhost reads: the header lines, then the input lines (a variant's from its base)"""
+    lines = [l for l in open(tr).read().splitlines() if not is_event(l)] + trace_events(tr)
+    open(dst, "w").write("\n".join(lines) + "\n")
+
+
+def apply_ini(path, over):
+    """{section: {key: value}} into an ini file ("" = the keys before the first section)"""
+    raw = open(path, newline="").read()
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.splitlines()
+    for sec, kv in over.items():
+        for k, v in kv.items():
+            if sec:
+                hdr = [i for i, l in enumerate(lines) if l.strip().lower() == f"[{sec.lower()}]"]
+                if not hdr:
+                    lines.append(f"[{sec}]")
+                    hdr = [len(lines) - 1]
+                start = hdr[0] + 1
+            else:
+                start = 0
+            end = next((i for i in range(start, len(lines)) if lines[i].strip().startswith("[")), len(lines))
+            hit = [i for i in range(start, end) if lines[i].split("=", 1)[0].strip().lower() == k.lower()]
+            if hit:
+                lines[hit[0]] = f"{k}={v}"
+            else:
+                lines.insert(end, f"{k}={v}")
+    open(path, "w", newline="").write(nl.join(lines) + nl)
 
 
 def scenario_inputs(name, chain=()):
     """→ (trace path, save dir/tgz or None, edition). "savefile": "@fresh" | "@scenario:NAME" (the profile
-    scenario NAME ends with) | a path relative to the trace (a FALCOM\\ys6_win tree or .tar.gz)"""
+    scenario NAME ends with) | a path relative to the trace (a FALCOM\\ys6_win tree or .tar.gz). A variant
+    ("inputs": "@scenario:NAME") replays NAME's input from NAME's start unless it names its own savefile."""
     if name.endswith(".jsonl") and os.path.exists(name):
         tr = os.path.abspath(name)
     else:
         tr = os.path.join(SCEN, name, "trace.jsonl")
         if not os.path.exists(tr):
             raise SystemExit(f"no trace: {tr}")
-    ref, ed = trace_header(tr)
+    h = trace_header(tr)
+    ref, ed, base_dir = h["savefile"], h["edition"], os.path.dirname(tr)
+    src = h
+    while src["inputs"] and ref is None:          # the start of the play it replays
+        btr = os.path.join(SCEN, scenario_ref(src["inputs"], tr), "trace.jsonl")
+        src = trace_header(btr)
+        ref, ed, base_dir = src["savefile"], ed or src["edition"], os.path.dirname(btr)
     if not ref or ref == "@fresh":
         save = None
     elif ref.startswith("@scenario:"):
         save = ensure_profile(ref[len("@scenario:"):], chain + (name,))
     else:
-        save = os.path.normpath(os.path.join(os.path.dirname(tr), ref))
+        save = os.path.normpath(os.path.join(base_dir, ref))
     return tr, save, ed
 
 
@@ -276,8 +338,11 @@ def make_batch(a, runs, tag):
         run_win = f"{WROOT}\\runs\\{batch}\\{name}"
         trace_win = None
         if trace:
-            shutil.copy(trace, os.path.join(rdir, "trace.jsonl"))
+            write_trace(trace, os.path.join(rdir, "trace.jsonl"))
             trace_win = f"{run_win}\\trace.jsonl"
+            over = trace_header(trace)["ini"]
+            if over:
+                apply_ini(os.path.join(rdir, INI_REL), over)
         if getattr(a, "coverage_file", None):
             shutil.copy(a.coverage_file, os.path.join(rdir, "coverage_in.txt"))
         args = rhost_args(a, run_win, trace_win, ed)
@@ -334,7 +399,7 @@ def all_scenarios(only=None):
     if not os.path.isdir(SCEN):
         return []
     names = sorted(d for d in os.listdir(SCEN) if os.path.exists(os.path.join(SCEN, d, "trace.jsonl"))
-                   and any('"keys"' in l for l in open(os.path.join(SCEN, d, "trace.jsonl"))))
+                   and any('"keys"' in l or '"inputs"' in l for l in open(os.path.join(SCEN, d, "trace.jsonl"))))
     return [n for n in names if not only or re.search(only, n)]
 
 
@@ -461,7 +526,7 @@ def cmd_corpus(a):
                 bad += 1
                 print(f"  REGRESSION {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
     for n in names:
-        ref = trace_header(os.path.join(SCEN, n, "trace.jsonl"))[0] or ""
+        ref = trace_header(os.path.join(SCEN, n, "trace.jsonl"))["savefile"] or ""
         if ref.startswith("@scenario:") and ref[len("@scenario:"):] in changed:
             print(f"  NOTE {n} started from {ref[len('@scenario:'):]}'s previous profile: bless again")
     if a.check:
@@ -472,7 +537,8 @@ def cmd_corpus(a):
 
 VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep", "ini_int", "ini_float", "ini_str",
                 "crandom_init", "crandom_reload", "random_u32", "random_u15", "random_discard",
-                "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch"]
+                "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch",
+                "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y"]
 
 
 def cmd_verify(a):
@@ -515,7 +581,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rs_draw_indexed", "rs_frustum_sphere", "rs_upload_light_world", "rs_draw_model", "rs_draw_model_culled",
                  "rs_walk_models", "rs_walk_models_culled", "rs_draw_tree", "rs_draw_tree_morphed",
                  "rs_bind_vb_tl_ds", "rs_bind_vb_tl_d_t1", "rs_bind_vb_tl_ds_t1", "rs_bind_vb_tl_ds_t2", "rs_bind_vb_quads",
-                 "rs_set_indices_0", "rs_set_indices_1", "rs_set_indices_2", "rs_set_indices_3"]
+                 "rs_set_indices_0", "rs_set_indices_1", "rs_set_indices_2", "rs_set_indices_3",
+                 "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y", "rs_channel_draw"]
 
 
 def cmd_hybrid(a):

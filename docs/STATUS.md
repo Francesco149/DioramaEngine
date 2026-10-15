@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **120 retail functions** cited (38,074 of 938,608 game bytes, 4.06%), 67 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **28** open — `docs/port-debt.md`.
+- Port: **127 retail functions** cited (40,160 of 938,608 game bytes, 4.28%), 74 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **30** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -32,8 +32,12 @@
   #11); `rhost.py hybrid` = every scenario with all replaceable port functions standing in for
   retail must reproduce `expected.json` (state hash AND D3D stream).
 - ✅ Corpus = `newgame-intro` + `field-combat` (2026-10-15; fresh start → prologue → Quatera Woods
-  combat, title options menus, saved slot 1). Saves chain between scenarios: `"savefile":
-  "@scenario:NAME"` / `record --from NAME` (`tools/rhost/README.md` § Profiles).
+  combat, title options menus, saved slot 1) + its resolution variants `field-combat-720p` /
+  `-5x4` (same input, other ini). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
+  `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
+- ☐ Retail's play depends on the backbuffer size: the RNG position drifts between frames 6000 and
+  6600 of field-combat (+3 draws at 720p, −1 at 5:4; plays part ways by f26000). Attribute the draw
+  (`--hash-every` / `--watch-write` on the RNG index between f6000–6600) before porting that code.
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
   allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the D3D state shadow setters,
@@ -44,10 +48,13 @@
   run in the corpus, always 0 lights), **the draw-list flush `0x4dd9b0`** (`src/rflush.c`; retail callees through rhost's
   retail call gates; radial blur unexercised), the mesh material `0x4e3e80` (`src/rmesh.c`; flat and
   skinned paths unexercised by the corpus), the model trees `0x4e4e70` / `0x4e4ee0` and their
-  renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised). **★ NEXT:** the
-  2D sprite channel `0x425500` (172-byte channels, 35 callers: the HUD) bottom-up — `0x4d9460`,
-  `0x4d7110` / `0x4d7130`, `0x4d74d0` / `0x4d74f0` (screen scaling), `0x4dfcd0`, `0x4e0720`; x87:
-  read the store points in the asm; field-combat runs the in-field HUD. Not exercised by the corpus (port when a scenario runs
+  renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised), the 2D screen
+  channel `0x425500` + the screen scale `0x4d9460` + the 4:3 fit `0x4d71e0` (`src/rsprite.c`; x
+  fit verified at 720p; text channels, y-anchored ones — quirk #16 — and the fit's `cover` never
+  run). **★ NEXT:** the channel's text path, hit in the corpus by other callers (`0x417200`,
+  `0x41d700`, `0x49a9f0`, `0x49e040`): the text quads `0x4e0720` (1.7 KB x87; callees `0x4d93c0`,
+  `0x42c970`) then the glyph cache `0x4dfcd0` (2.6 KB, GDI outlines into the text texture); then
+  the 35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.

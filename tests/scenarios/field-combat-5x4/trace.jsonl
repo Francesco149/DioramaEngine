@@ -1,0 +1,5 @@
+# field-combat's play at 1280×1024 (5:4): the screen scale and the 4:3 fit on y (the backbuffer is
+# taller than 4:3 — y-anchored quads, quirk #16)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-combat"}
+{"ini": {"renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 1024}}}

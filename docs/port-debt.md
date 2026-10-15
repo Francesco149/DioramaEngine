@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**28 open debts** — stub 21, simplified 7, hardcode 0, scaffold 0
+**30 open debts** — stub 23, simplified 7, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -31,6 +31,8 @@
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `rterror-report` | stub | `0x4c3f70` | src/rshader.c:181 | retail formats the message from the status |
+| `text-glyphs` | stub | `0x4dfcd0` | src/rsprite.c:17 | the glyph cache (GDI outlines into the text |
+| `text-quads` | stub | `0x4e0720` | src/rsprite.c:24 | the text line's quads (and their drop shadow) are not |
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:122 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:115 | a light count past the block (retail reads |

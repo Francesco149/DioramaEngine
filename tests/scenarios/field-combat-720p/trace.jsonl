@@ -1,0 +1,5 @@
+# field-combat's play at 1280×720 (16:9): the virtual-640×480 screen scale (0x4d9460) and the
+# 4:3 fit on x (0x4d71e0: the backbuffer is wider than 4:3) run; 640×480 runs neither
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-combat"}
+{"ini": {"renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 720}}}

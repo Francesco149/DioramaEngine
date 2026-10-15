@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**120 functions / 38,074 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (4.06% of bytes); 67 with an rhost hook.
+**127 functions / 40,160 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (4.28% of bytes); 74 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
+| `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
@@ -69,11 +70,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
 | `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
+| `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
+| `0x4d71e0` | `sub_4D71E0` | 740 | `rs_fit` | src/rsprite.c, src/rsprite.h |
+| `0x4d74d0` | `sub_4D74D0` | 31 | `rs_fit_x` | src/rsprite.c, src/rsprite.h |
+| `0x4d74f0` | `sub_4D74F0` | 31 | `rs_fit_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
 | `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `sub_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
+| `0x4d9460` | `sub_4D9460` | 192 | `rs_screen_scale` | src/rsprite.c, src/rsprite.h |
 | `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |
 | `0x4d9680` | `sub_4D9680` | 119 | `rs_bind_vb_tl_d_t1` | src/rstate.c, src/rstate.h |
 | `0x4d9700` | `sub_4D9700` | 119 | `rs_bind_vb_tl_ds_t1` | src/rstate.c, src/rstate.h |
