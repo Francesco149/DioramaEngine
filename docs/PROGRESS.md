@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the field-menus scenario
+- Owner recording `field-menus` (9,485 input frames, `--from field-combat`: Load Game slot 1 → Quatera
+  Woods; the field pause menu with every tab — item slots all empty, nothing to equip or use; shift-walk
+  for the first time; saved slot 2 → profile `ys6_01.nacci`).
+- Evidence: `det field-menus -n 2 --d3d` PASS (`state_sem 61aa5b2e8c60b2cc`, d3d `c490628959bcbc3f`, f9605);
+  hybrid 71 port functions → 5/5 scenarios = pure. Coverage +9 functions (the menu channel objects
+  `0x412b90` `0x412c90` `0x4137c0` `0x4142b0` `0x4144b0` `0x415da0`, `0x4248c0`, `0x42eca0`, `0x43ca80`):
+  the title options menus already ran most of the menu code; shift-walk runs no new function.
+
 ## 2026-10-15 — the 2D screen channel; resolution variants; x87-returning hooks
 - `src/rsprite.c`: the channel draw `FUN_00425500` (4-vertex strip in VB 6, or the text line through
   retail call gates to `0x4dfcd0` / `0x4e0720`), the virtual-640×480 screen scale `FUN_004d9460`, the

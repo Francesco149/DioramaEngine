@@ -33,7 +33,8 @@
   retail must reproduce `expected.json` (state hash AND D3D stream).
 - ✅ Corpus = `newgame-intro` + `field-combat` (2026-10-15; fresh start → prologue → Quatera Woods
   combat, title options menus, saved slot 1) + its resolution variants `field-combat-720p` /
-  `-5x4` (same input, other ini). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
+  `-5x4` (same input, other ini) + `field-menus` (from field-combat's save: the field pause menu,
+  every tab with empty item slots, shift-walk, saved slot 2; +9 functions, all menu channels). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
   `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
 - ☐ Retail's play depends on the backbuffer size: the RNG position drifts between frames 6000 and
   6600 of field-combat (+3 draws at 720p, −1 at 5:4; plays part ways by f26000). Attribute the draw
@@ -60,9 +61,9 @@
   rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`, `0x40bd20`), the title scene.
-  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,304 of 4,175 non-library functions =
-  459,513 of 938,608 game bytes; field-combat alone adds 109 = 50,785; `coverage_union.tsv` in the
-  run dir).
+  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,315 of 4,175 non-library functions =
+  462,932 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9;
+  `coverage_union.tsv` in the run dir).
 - ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
   determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
   `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
@@ -71,12 +72,10 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A field-menus recording** (field-combat covered the title options menus, not the in-game
-  ones; unblocks the menu / inventory UI and more 2D-channel callers):
-  `python3 tools/rhost/rhost.py record field-menus --from field-combat`, focus the game window; the
-  title cursor starts on Load Game → load slot 1 (`Lv. 1 Normal 04/12/2018 12:06:25`, you appear at
-  the Quatera Woods save crystal). Open the field menu and visit every tab (items, equipment,
-  status, map, system …), equip / use something, talk to an NPC or a shop if one is near, save to
-  slot 2, ~3–5 min, close the window. Look for: `recorded → tests/scenarios/field-menus/trace.jsonl`
-  and `profile → …/profiles/field-menus: ys6_00.nacci, ys6_01.nacci, ys6_win.ini`; then
-  `rhost.py corpus --bless --only field-menus` + `rhost.py hybrid`.
+- **A town / shop recording** (field-menus ran with empty item slots; unblocks the inventory,
+  equip and shop UI, NPC dialogue): `python3 tools/rhost/rhost.py record town-shop --from field-menus`,
+  focus the game window, Load Game → slot 2 (field-menus' save), walk back to Rehda village, talk to
+  2–3 NPCs, buy a few items (a healing item, a piece of equipment) at the shop, then open the
+  pause menu: use an item, equip the gear, look at it in every tab; save to slot 3; ~3–5 min, close
+  the window. Look for: `recorded → tests/scenarios/town-shop/trace.jsonl` and a profile line with
+  `ys6_02.nacci`; then `rhost.py corpus --bless --only town-shop` + `rhost.py hybrid`.
