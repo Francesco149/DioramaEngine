@@ -1,5 +1,6 @@
 /* strutil.c — see strutil.h. */
 #include <stdlib.h>
+#include <string.h>
 #include "strutil.h"
 #include "mbcs.h"
 
@@ -120,4 +121,60 @@ int str_parse_ints(const char *str, int32_t *out, uint32_t n, uint32_t prefix, u
     }
     for (int32_t i = count; i < (int32_t)n; i += 2) out[i] = 0;
     return count;
+}
+
+static str_substs s_str_substs;
+str_substs *g_str_substs = &s_str_substs;
+
+/* FUN_00446f50: the first substitution whose source is a prefix of `s` (`n` bytes left), or NULL */
+const str_subst *str_subst_find(const char *s, int32_t n)
+{
+    for (int32_t i = 0; i < g_str_substs->n; i++) {
+        const str_subst *r = &g_str_substs->rec[i];
+        if (r->from_len <= n && r->from_len >= 0 && !memcmp(r->from, s, (size_t)r->from_len)) return r;
+    }
+    return NULL;
+}
+
+/* FUN_00447270: rewrite `s` in place through the substitutions — at each SJIS lead byte the first
+ * matching source becomes its replacement (else the two bytes stay), other bytes stay; the output
+ * takes at most `cap` − 1 bytes: a piece that does not fit is dropped, later smaller ones still go in.
+ * 0 when the table is not loaded (s untouched). */
+int str_subst_apply(char *s, uint32_t cap)
+{
+    if (!g_str_substs->on) return 0;
+    if (!cap) return 1;
+    uint32_t len = (uint32_t)strlen(s), left = len;
+    char *copy = malloc(len + 1), *o = s;
+    const uint8_t *p = (const uint8_t *)copy;
+    memcpy(copy, s, len + 1);
+    memset(s, 0, len + 1);
+    while (left) {
+        if (!str_sjis_lead(*p)) {
+            if (cap > 1) { *o++ = (char)*p; cap--; }
+            p++;
+            left--;
+            continue;
+        }
+        const str_subst *r = str_subst_find((const char *)p, (int32_t)left);
+        if (r) {
+            if (cap > (uint32_t)r->to_len) {
+                memcpy(o, r->to, (size_t)r->to_len);
+                o += r->to_len;
+                cap -= (uint32_t)r->to_len;
+            }
+            p += r->from_len;
+            left -= (uint32_t)r->from_len;
+            continue;
+        }
+        if (cap > 2) { o[0] = (char)p[0]; o[1] = (char)p[1]; o += 2; cap -= 2; }
+        p += 2;
+        /* PORT-DEBT(subst-lone-lead, simplified, 0x447270): a lead byte last in the string makes retail
+         * step past the terminator (left wraps) and read on up its stack; the port stops there */
+        if (left < 2) break;
+        left -= 2;
+    }
+    *o = 0;
+    free(copy);
+    return 1;
 }

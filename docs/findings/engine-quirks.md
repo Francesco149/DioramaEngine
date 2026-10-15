@@ -244,3 +244,13 @@ the table's value + 1 (its pen moves by the value). The draw takes a `new[]` ver
 (3·len + 300) bytes) and frees it only when at least one cell was emitted — a string of spaces or
 control bytes leaks the block (`0x42cee1` jumps past the `delete[]`; the bitmap font's `0x42e360`
 always frees). The port mirrors all three (`src/rfont.c`).
+
+## 22. The colour multiply leaks 0x7F into the next channel
+
+`FUN_00416da0` multiplies two ARGB colours channel by channel through the unit table `0x5373d0`
+(`i / 255` as 6-decimal literals) and packs each product back with the float trick `bits(p + 1.0)`:
+from 2.0 up → 255, up to 1.0 → 0, else `bits >> 15` — without the `& 0xFF`, so a product strictly
+between 0 and 1 yields `0x7F00 | m` (m = its top mantissa byte), and the shift-or packing ORs the
+`0x7F` into the next channel up (red's into alpha, green's into red, blue's into green): any partial
+channel makes its neighbour ≥ 0x7F. Callers: the item description's price tint (`0x417200`, by
+`0xFFD0D000`) and the shop (`0x421ef0`). The port mirrors it (`src/rsprite.c rs_color_mul`).

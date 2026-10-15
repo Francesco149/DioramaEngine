@@ -1,6 +1,7 @@
 /* rmenu.c — the pause menu's draw. See rmenu.h. */
+#include <string.h>
 #include "rmenu.h"
-#include "rsprite.h"
+#include "strutil.h"
 
 static rm_slot40 s_grid20[20], s_grid15[15];
 static rm_slot36 s_grid9[9], s_grid8[8];
@@ -10,6 +11,10 @@ rm_slot40 *g_rm_grid20 = s_grid20;
 rm_slot36 *g_rm_grid9 = s_grid9;
 rm_slot36 *g_rm_grid8 = s_grid8;
 rm_slot40 *g_rm_grid15 = s_grid15;
+static rtext s_rm_text;
+static rbmfont s_rm_font;
+rtext *g_rm_text = &s_rm_text;
+rbmfont *g_rm_font = &s_rm_font;
 
 static void draw(void *o, uint32_t off) { rs_channel_draw((rchannel *)((uint8_t *)o + off)); }
 static int shown(void *o, uint32_t off) { return (((rchannel *)((uint8_t *)o + off))->diffuse & 0xff000000u) != 0; }
@@ -114,3 +119,43 @@ void rm_tabs(void *p)
 int32_t rm_icon15(const int32_t *sel) { return sel[0] == 1 ? (int32_t)g_rm_grid15[sel[1]].icon : -1; }
 /* FUN_0049b970: … in the 20-grid */
 int32_t rm_icon20(const int32_t *sel) { return sel[0] == 1 ? (int32_t)g_rm_grid20[sel[1]].icon : -1; }
+
+/* FUN_00417200 (thiscall): the description (laid out again when it changed; the text substitutions
+ * applied) at (15.5, 441.5); when the price box shows: the two back channels, the box, its "Sell Price"
+ * caption, the price right-aligned in the box tinted by 0xFFD0D000 and a system-font "G" (not for
+ * "Priceless"), then the box's top-left and bottom-right texts */
+void rm_infobar_draw(rm_infobar *b)
+{
+    if (strcmp(b->laid, b->desc)) {
+        strcpy(b->laid, b->desc);
+        strcpy(b->shown, b->desc);
+        str_subst_apply(b->shown, 128);
+    }
+    rtextline l;
+    memset(&l, 0, sizeof l);
+    l.str = b->shown;
+    l.reveal = 0x7fff0000u;
+    l.color = 0xffffffffu;
+    l.clear = 1;
+    l.cache = 1;
+    rt_layout(g_rm_text, &l);
+    const float pos[2] = { 15.5f, 441.5f }, scale[2] = { 1.0f, 1.0f };
+    rt_draw(g_rm_text, pos, &l, scale, 0xffffffffu, 0xff000000u, 2, 0);
+    if (!(b->box.diffuse & 0xff000000u)) return;
+    rs_channel_draw(&b->frame);
+    rs_channel_draw(&b->back);
+    rs_channel_draw(&b->box);
+    const rchannel *r = &b->box;
+    float sz[2];
+    if (b->price[0]) {
+        rf_measure(b->price, g_rm_font, sz);
+        rf_draw("Sell Price", 2, 0, r->x + 8.0, r->y - 38.0, r->diffuse, g_rm_font, NULL, 1, 1.0f);
+        uint32_t tint = rs_color_mul(r->diffuse, 0xffd0d000u);
+        rf_draw(b->price, 2, 0, ((r->x + r->w) - sz[0]) - 14.0, (r->y - sz[1]) - 2.0, tint, g_rm_font, NULL, 1, 1.0f);
+        if (strcmp(b->price, "Priceless")) rf_sys_draw("G", 2, 0, (r->x + r->w) - 14.0, r->y - 15.0, r->diffuse, NULL);
+    }
+    if (!b->top[0]) return;
+    rf_draw(b->top, 2, 0, 8.0 + r->x, r->y + 8.0, r->diffuse, g_rm_font, NULL, 1, 1.0f);
+    rf_measure(b->bottom, g_rm_font, sz);
+    rf_draw(b->bottom, 2, 0, ((r->w + r->x) - sz[0]) - 4.0, (r->h + r->y) - sz[1], r->diffuse, g_rm_font, NULL, 1, 1.0f);
+}

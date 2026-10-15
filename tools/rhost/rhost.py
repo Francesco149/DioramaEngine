@@ -540,7 +540,8 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch",
                 "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y", "rt_snap",
                 "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find",
-                "str_hexdigit", "rf_build", "rf_measure", "rf_sys_measure", "rm_icon15", "rm_icon20"]
+                "str_hexdigit", "rf_build", "rf_measure", "rf_sys_measure", "rs_color_mul", "str_subst_find", "str_subst_apply",
+                "rm_icon15", "rm_icon20"]
 
 
 def cmd_verify(a):
@@ -588,9 +589,9 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "d3dvbuf_put", "rt_snap", "rt_draw",
                  "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find", "rt_glyph_slot",
                  "rt_glyph_compact", "rt_glyph", "rt_measure_spaces", "rt_set_font", "rt_blit", "rt_layout", "rt_measure",
-                 "str_hexdigit", "rf_build", "rf_measure", "rf_draw", "rf_sys_measure", "rf_sys_draw",
+                 "str_hexdigit", "rf_build", "rf_measure", "rf_draw", "rf_sys_measure", "rf_sys_draw", "rs_color_mul", "str_subst_find", "str_subst_apply",
                  "rs_channel_colors", "rs_channel_fade", "rm_panel_2rows", "rm_panel_3rows_a", "rm_panel_3rows_b", "rm_grid20", "rm_grid9",
-                 "rm_grid8", "rm_grid15", "rm_gauge", "rm_pair", "rm_status", "rm_tabs", "rm_icon15", "rm_icon20"]
+                 "rm_grid8", "rm_grid15", "rm_gauge", "rm_pair", "rm_status", "rm_tabs", "rm_infobar_draw", "rm_icon15", "rm_icon20"]
 
 
 def cmd_hybrid(a):

@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **173 retail functions** cited (55,918 of 938,608 game bytes, 5.96%), 112 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **30** open — `docs/port-debt.md`.
+- Port: **177 retail functions** cited (57,576 of 938,608 game bytes, 6.13%), 116 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **31** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -59,11 +59,13 @@
   fonts, the markup parser (`src/strutil.c`) and the clip (`src/image.c`) — quirks #18, #19; the corpus
   uses the tags y / color / scale / count / nocount only), the measure pass `0x4df680`, the bitmap fonts
   `0x42dae0` / `0x42e200` / `0x42e360` (`src/rfont.c`: `#>` `#<` `#$` codes, two triangles a glyph), the system
-  font `0x42c860` / `0x42c9d0` (`src/rfont.c`; quirk #21; anchored fits never run). **★ NEXT:** the 35
+  font `0x42c860` / `0x42c9d0` (`src/rfont.c`; quirk #21; anchored fits never run), the item description bar
+  `0x417200` with the colour multiply `0x416da0` (quirk #22) and the text substitutions `0x447270` / `0x446f50`
+  (table never loaded; the bar's price texts never set — a recording that sells an item runs them). **★ NEXT:** the 35
   HUD / menu callers of the channel (the 2D screen; the pause menu's draw `0x49c450`, registered by
   `GoWndMain2` `0x49c730`, tab `0x5a1db8`, bottom-up — its leaf drawers are done (`src/rmenu.c`); left:
   `0x4142b0` `0x418f60` `0x41a7d0` (never runs) `0x410980` `0x41d700` `0x41cea0` → `0x41c330` (2.9 KB) / `0x42eca0`,
-  and `0x417200`, which also needs the string formatter `0x447270` and `0x416da0` (town-shop-2 only)), then the text objects' setup / release `0x4df590` /
+  then the draw itself `0x49c450`), then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not

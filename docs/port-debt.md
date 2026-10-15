@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**30 open debts** — stub 22, simplified 8, hardcode 0, scaffold 0
+**31 open debts** — stub 22, simplified 9, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -30,12 +30,13 @@
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:129 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
-| `menu-grids` | stub | `0x558738` | src/rmenu.c:7 | the slot grids' initial .data contents (positions, icons, |
+| `menu-grids` | stub | `0x558738` | src/rmenu.c:8 | the slot grids' initial .data contents (positions, icons, |
 | `rterror-report` | stub | `0x4c3f70` | src/rshader.c:181 | retail formats the message from the status |
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:122 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:115 | a light count past the block (retail reads |
-| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:84 | the linked CRT's atof, not VC9's (differs only where the two |
+| `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |
+| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:85 | the linked CRT's atof, not VC9's (differs only where the two |
 | `cpu-detect` | stub | `0x4ed790` | src/system.c:102 | CPUID feature detection (and whatever it selects) |
 | `new-handler` | stub | `0x4cfc00` | src/system.c:111 | _set_new_handler / invalid-parameter handler |
 | `disk-info` | stub | `0x4cfcf0` | src/system.c:112 | GetDiskFreeSpaceA / GetDriveTypeA of the exe's drive |

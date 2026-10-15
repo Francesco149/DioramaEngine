@@ -16,3 +16,16 @@ int str_hexdigit(uint32_t c);                                /* FUN_004c35b0: th
 int str_prefix_nocase(const char *s, const char *prefix);   /* FUN_004c3560: 0 = prefix matches, -1 s ends first, 1 differs */
 int str_skip_blanks(const char **p);                         /* FUN_004c35d0: spaces and tabs; returns how many */
 int str_parse_ints(const char *s, int32_t *out, uint32_t n, uint32_t prefix, uint32_t term, uint32_t sep);   /* FUN_004c37a0 */
+
+/* the text substitutions (retail 0x5a0890, loaded by 0x4486f0): byte sequences starting at an SJIS
+ * lead byte and what replaces them */
+typedef struct str_subst { const char *from, *to; int32_t from_len, to_len; } str_subst;
+typedef struct str_substs {
+    str_subst *rec;
+    uint32_t unk_4;
+    int32_t n;                            /* +0x08 */
+    uint8_t on;                           /* +0x0C the table is loaded */
+} str_substs;
+extern str_substs *g_str_substs;
+const str_subst *str_subst_find(const char *s, int32_t n);   /* FUN_00446f50 */
+int str_subst_apply(char *s, uint32_t cap);                  /* FUN_00447270 */

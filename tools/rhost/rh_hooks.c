@@ -86,9 +86,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
        H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
-       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW,
+       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
-       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -356,6 +356,9 @@ static void bind_port(void)
     g_rm_grid8 = (rm_slot36 *)(uintptr_t)0x558d50u;
     g_rm_grid15 = (rm_slot40 *)(uintptr_t)0x558e70u;
     g_rf_sys_tex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578074u;
+    g_str_substs = (str_substs *)(uintptr_t)0x5a0890u;
+    g_rm_text = (rtext *)(uintptr_t)0x57db48u;
+    g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -382,13 +385,14 @@ static void check_port_tables(void)
         if (strcmp(rt_tag_names[k], (const char *)(uintptr_t)G32(0x56a040u + 4 * k))) rh_fatal("port table: text tag %d differs from retail", k);
     if (memcmp(g_cos256, (const void *)(uintptr_t)0x5377d0u, sizeof g_cos256)) rh_fatal("port table: the cosine table differs from retail");
     if (memcmp(rf_sys_widths, (const void *)(uintptr_t)0x52f968u, sizeof rf_sys_widths)) rh_fatal("port table: the system font's widths differ from retail");
+    if (memcmp(g_u8f, (const void *)(uintptr_t)0x5373d0u, sizeof g_u8f)) rh_fatal("port table: the byte-to-unit table differs from retail");
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1002,6 +1006,45 @@ static void post_rf_sys_measure(hframe *f)
                  sz[0], sz[1]);
 }
 static void rep_rf_sys_measure(hframe *f) { rf_sys_measure((const char *)(uintptr_t)f->a[0], (float *)(uintptr_t)f->a[1]); }
+static void post_rs_color_mul(hframe *f)
+{
+    uint32_t r = rs_color_mul(f->a[0], f->a[1]);
+    f->h->compared++;
+    if (r != f->r_eax) diverged(f->h, "%08x * %08x: retail %08x port %08x", f->a[0], f->a[1], f->r_eax, r);
+}
+static void rep_rs_color_mul(hframe *f) { f->r_eax = rs_color_mul(f->a[0], f->a[1]); }
+static void post_str_subst_find(hframe *f)
+{
+    const str_subst *r = str_subst_find((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1]);
+    f->h->compared++;
+    if ((uint32_t)(uintptr_t)r != f->r_eax) diverged(f->h, "'%.16s' n %d: retail %08x port %08x", (const char *)(uintptr_t)f->a[0], (int)f->a[1], f->r_eax, (uint32_t)(uintptr_t)r);
+}
+static void rep_str_subst_find(hframe *f) { f->r_eax = (uint32_t)(uintptr_t)str_subst_find((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1]); }
+/* buf: [the bytes before | the port's copy], n = max(strlen + 1, cap) (cap ≤ 4096) */
+static void pre_str_subst_apply(hframe *f)
+{
+    size_t len = strlen((const char *)(uintptr_t)f->a[0]) + 1, n = f->a[1] > len ? f->a[1] : len;
+    if (f->a[1] > 4096 || !(f->buf = malloc(2 * n))) return;
+    memcpy(f->buf, (void *)(uintptr_t)f->a[0], n);
+    f->n = n;
+}
+static long g_subst[2];   /* str_subst_apply: calls with the table on, strings changed */
+static void post_str_subst_apply(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    char *c = (char *)f->buf + f->n;
+    memcpy(c, f->buf, f->n);
+    int r = str_subst_apply(c, f->a[1]);
+    g_subst[0] += g_str_substs->on != 0; g_subst[1] += memcmp(f->buf, c, f->n) != 0;
+    f->h->compared++;
+    if ((uint32_t)r != (f->r_eax & 0xff) || memcmp(c, (void *)(uintptr_t)f->a[0], f->n))
+        diverged(f->h, "'%s' cap %u: retail %u '%s' port %d '%s'", (const char *)f->buf, f->a[1], f->r_eax & 0xff, (const char *)(uintptr_t)f->a[0], r, c);
+}
+static void rep_str_subst_apply(hframe *f)
+{
+    int r = str_subst_apply((char *)(uintptr_t)f->a[0], f->a[1]);
+    f->r_eax = (f->r_eax & ~0xffu) | (uint32_t)r;
+}
 static void rep_rf_sys_draw(hframe *f)
 {
     rf_sys_draw((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5], (float *)(uintptr_t)f->a[6]);
@@ -1010,6 +1053,7 @@ static void rep_rf_sys_draw(hframe *f)
  * the channel — replace only; the icon getters are pure ---- */
 static void rep_rs_ch_colors(hframe *f) { f->r_eax = rs_channel_colors((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1]); }
 static void rep_rs_ch_fade(hframe *f) { f->r_eax = rs_channel_fade((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1], arg_f32(f, 2)); }
+static long g_rmib[5];   /* rm_infobar_draw: calls, box shown, price, "G", top / bottom */
 static void rep_rm(hframe *f)
 {
     void *p = (void *)(uintptr_t)f->ecx;
@@ -1024,6 +1068,14 @@ static void rep_rm(hframe *f)
     case H_RM_GAUGE: rm_gauge(p); break;
     case H_RM_PAIR: rm_pair(p); break;
     case H_RM_STATUS: rm_status(p); break;
+    case H_RM_INFOBAR: {
+        const rm_infobar *b = p;
+        int on = (b->box.diffuse & 0xff000000u) != 0;
+        g_rmib[0]++; g_rmib[1] += on; g_rmib[2] += on && b->price[0]; g_rmib[3] += on && b->price[0] && strcmp(b->price, "Priceless");
+        g_rmib[4] += on && b->top[0];
+        rm_infobar_draw(p);
+        break;
+    }
     default: rm_tabs(p); break;
     }
 }
@@ -1138,6 +1190,9 @@ static hook_t H[H_N] = {
     [H_RF_DRAW]         = { "rf_draw",             0x42e360u, 0, NULL, NULL, rep_rf_draw },
     [H_RF_SYS_MEASURE]  = { "rf_sys_measure",      0x42c860u, 0, NULL, post_rf_sys_measure, rep_rf_sys_measure },
     [H_RF_SYS_DRAW]     = { "rf_sys_draw",         0x42c9d0u, 0, NULL, NULL, rep_rf_sys_draw },
+    [H_RS_COLOR_MUL]    = { "rs_color_mul",        0x416da0u, 0, NULL, post_rs_color_mul, rep_rs_color_mul },
+    [H_STR_SUBST_FIND]  = { "str_subst_find",      0x446f50u, 0, NULL, post_str_subst_find, rep_str_subst_find },
+    [H_STR_SUBST_APPLY] = { "str_subst_apply",     0x447270u, 0, pre_str_subst_apply, post_str_subst_apply, rep_str_subst_apply },
     [H_RS_CH_COLORS]    = { "rs_channel_colors",   0x4247c0u, 8, NULL, NULL, rep_rs_ch_colors },
     [H_RS_CH_FADE]      = { "rs_channel_fade",     0x4247e0u, 12, NULL, NULL, rep_rs_ch_fade },
     [H_RM_PANEL2]       = { "rm_panel_2rows",      0x40ee70u, 0, NULL, NULL, rep_rm },
@@ -1151,6 +1206,7 @@ static hook_t H[H_N] = {
     [H_RM_PAIR]         = { "rm_pair",             0x41f310u, 0, NULL, NULL, rep_rm },
     [H_RM_STATUS]       = { "rm_status",           0x41b340u, 0, NULL, NULL, rep_rm },
     [H_RM_TABS]         = { "rm_tabs",             0x41e550u, 0, NULL, NULL, rep_rm },
+    [H_RM_INFOBAR]      = { "rm_infobar_draw",     0x417200u, 0, NULL, NULL, rep_rm },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
 };
@@ -1223,6 +1279,8 @@ void rh_hooks_report(void)
     if (H[H_RT_LAYOUT].mode == 2)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
     if (H[H_RF_BUILD].mode == 1) rh_log("hook-note rf_build screen %ld fitted %ld glyphs %ld\n", g_rfb[0], g_rfb[1], g_rfb[2]);
+    if (H[H_STR_SUBST_APPLY].mode == 1) rh_log("hook-note str_subst_apply table-on %ld changed %ld\n", g_subst[0], g_subst[1]);
+    if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
     if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);
     if (H[H_RT_GLYPH].mode == 2)
         rh_log("hook-note rt_glyph hits %ld misses-cached %ld too-big %ld failed %ld\n", g_gl[0], g_gl[1], g_gl[2], g_gl[3]);

@@ -6,6 +6,9 @@
  * the grids); the menu's logic (0x49bd50) is not ported. */
 #pragma once
 #include <stdint.h>
+#include "rsprite.h"
+#include "rtext.h"
+#include "rfont.h"
 
 typedef struct rm_slot40 {                /* 40 bytes: the 20- and 15-slot grids */
     uint32_t pos;                         /* row << 8 | column */
@@ -26,6 +29,25 @@ typedef struct rm_slot36 {                /* 36 bytes: the 9- and 8-slot grids *
 _Static_assert(sizeof(rm_slot40) == 40 && sizeof(rm_slot36) == 36, "rm_slot");
 #endif
 
+typedef struct rm_infobar {               /* the item description bar (retail 0x5b4730) */
+    rchannel frame;                       /* +0x000 */
+    rchannel back;                        /* +0x0AC */
+    char desc[0x2a0];                     /* +0x158 the description to show */
+    char price[0x40];                     /* +0x3F8 the sell price ("" none) */
+    char top[0x20];                       /* +0x438 a text at the price box's top-left… */
+    char bottom[0x20];                    /* +0x458 … and one at its bottom-right */
+    char laid[0x2a0];                     /* +0x478 the description last laid out… */
+    char shown[0x2a0];                    /* +0x718 … after the text substitutions */
+    rchannel box;                         /* +0x9B8 the price box: its alpha gates the bar */
+} rm_infobar;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(rm_infobar, price) == 0x3f8 && __builtin_offsetof(rm_infobar, laid) == 0x478, "rm_infobar");
+_Static_assert(__builtin_offsetof(rm_infobar, box) == 0x9b8, "rm_infobar");
+#endif
+
+extern rtext *g_rm_text;                  /* retail 0x57db48: the menus' text object */
+extern rbmfont *g_rm_font;                /* retail 0x57d378: the menus' bitmap font */
 extern rm_slot40 *g_rm_grid20;            /* retail 0x558738 */
 extern rm_slot36 *g_rm_grid9;             /* retail 0x558c08 */
 extern rm_slot36 *g_rm_grid8;             /* retail 0x558d50 */
@@ -42,5 +64,6 @@ void rm_gauge(void *p);                   /* FUN_0041ab30 (thiscall) */
 void rm_pair(void *p);                    /* FUN_0041f310 (thiscall) */
 void rm_status(void *p);                  /* FUN_0041b340 (thiscall) */
 void rm_tabs(void *p);                    /* FUN_0041e550 (thiscall) */
+void rm_infobar_draw(rm_infobar *b);     /* FUN_00417200 (thiscall) */
 int32_t rm_icon15(const int32_t *sel);    /* FUN_0049b950 (thiscall) */
 int32_t rm_icon20(const int32_t *sel);    /* FUN_0049b970 (thiscall) */

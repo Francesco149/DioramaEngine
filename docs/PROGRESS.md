@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the item description bar
+- `src/rmenu.c`: `FUN_00417200` — the pause menu's / shop's description line (text object `0x57db48`) and
+  price box (`rm_infobar`, retail 0x5b4730 layout); `src/rsprite.c`: the colour multiply `FUN_00416da0` + the
+  unit table `0x5373d0` (6-decimal literals, checked); `src/strutil.c`: the text substitutions `FUN_00447270` /
+  `FUN_00446f50` (table `0x5a0890` bound). Quirk #22: the colour pack ORs 0x7F into the next channel.
+  PORT-DEBT(subst-lone-lead): retail runs past a string ending in a lone lead byte.
+- Evidence: shadow colour 2,990 / substitutions 1,054 → 0 diverge; hybrid 113 port functions → 7/7 = pure
+  (the bar: 17,474 draws, box shown 2,357). Unexercised: the substitution table (never loaded), the bar's
+  price / top / bottom texts (never set in the corpus).
+
 ## 2026-10-15 — the system font
 - `src/rfont.c`: `FUN_0042c860` / `FUN_0042c9d0` — the 8×12-cell system font (the menus' item counts, the
   shop's price mark): measure and draw (VB 5, render mode 0x41, the texture slot `0x578074`); the 320-byte

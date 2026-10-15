@@ -62,3 +62,5 @@ double rs_fit_y(double v, int32_t mode, uint8_t cover);              /* FUN_004d
 uint32_t rs_channel_draw(rchannel *c);                               /* FUN_00425500 (thiscall) */
 uint32_t rs_channel_colors(rchannel *c, uint32_t diffuse, uint32_t specular);              /* FUN_004247c0 (thiscall) */
 uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float speed);   /* FUN_004247e0 (thiscall) */
+extern const float g_u8f[256];            /* retail 0x5373d0: a byte as a unit float, 6-decimal literals */
+uint32_t rs_color_mul(uint32_t a, uint32_t b);                       /* FUN_00416da0 */
