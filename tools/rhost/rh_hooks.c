@@ -41,6 +41,7 @@
 #include "rscene.h"
 #include "rflush.h"
 #include "rsprite.h"
+#include "rtext.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -76,7 +77,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_DIP, H_RS_FRUSTUM, H_RS_LIGHT_WORLD, H_RS_DRAW_MODEL, H_RS_DRAW_MODEL_CULLED, H_RS_WALK, H_RS_WALK_CULLED,
        H_RS_DRAW_TREE, H_RS_DRAW_TREE_MORPHED,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3,
-       H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW, H_N };
+       H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW,
+       H_VB_PUT, H_RT_SNAP, H_RT_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -305,20 +307,15 @@ static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
     gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
 static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
-/* FUN_00425500's body ESP: push ebp; and esp,~3Fh; sub esp,0B8h; push esi; push edi — its call sites
- * 0x4258ba (glyphs) and 0x42590f (text quads), thiscall on the glyph cache 0x573468 */
+/* FUN_00425500's body ESP: push ebp; and esp,~3Fh; sub esp,0B8h; push esi; push edi — its call site
+ * 0x4258ba (glyphs), thiscall on the text object 0x573468 */
 static uint32_t channel_esp(uint32_t entry) { return ((entry - 4) & ~0x3Fu) - 0xC0; }
 static uint32_t gate_sp_channel(void)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CHANNEL) rh_fatal("gates: a channel call site outside the channel draw");
     return channel_esp(g_gc_esp[g_gc_n - 1]);
 }
-static void b_glyphs(void *t) { uint32_t a[1] = { A(t) }; gate_call(0x4dfcd0u, gate_sp_channel(), 0x573468u, a, 1); }
-static uint32_t b_text(const float pos[2], void *t, const float sc[2], uint32_t color, uint32_t shadow, int32_t ax, int32_t ay)
-{
-    uint32_t a[7] = { A(pos), A(t), A(sc), color, shadow, (uint32_t)ax, (uint32_t)ay };
-    return gate_call(0x4e0720u, gate_sp_channel(), 0x573468u, a, 7);
-}
+static void b_glyphs(rtext *t, rtextline *l) { uint32_t a[1] = { A(l) }; gate_call(0x4dfcd0u, gate_sp_channel(), A(t), a, 1); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -350,7 +347,7 @@ static void bind_port(void)
     g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
     g_rscreen_on = (uint8_t *)(uintptr_t)0x5e2898u;
     g_rsprite_calls.glyphs = b_glyphs;
-    g_rsprite_calls.text = b_text;
+    g_rtext_channel = (rtext *)(uintptr_t)0x573468u;
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -728,7 +725,7 @@ static void post_screen_scale(hframe *f)
     uint8_t *v = (uint8_t *)(uintptr_t)f->a[1], *pre = f->buf, *ret = pre + f->n;
     memcpy(ret, v, f->n);
     memcpy(v, pre, f->n);
-    rs_screen_scale((int32_t)f->a[0], (float *)v, (int32_t)f->a[2]);
+    (f->h == &H[H_RT_SNAP] ? rt_snap : rs_screen_scale)((int32_t)f->a[0], (float *)v, (int32_t)f->a[2]);
     f->h->compared++;
     if (memcmp(ret, v, f->n)) {
         size_t i = 0; while (ret[i] == v[i]) i++;
@@ -751,6 +748,27 @@ static void rep_rs_channel(hframe *f)
     gc_push(GC_CHANNEL, f->esp);
     f->r_eax = rs_channel_draw(c);
     gc_pop();
+}
+
+/* ---- the text renderer (src/rtext.c; the channels' text object 0x573468 bound): the snap works in place
+ * (shadow: the vertices, as the screen scale); the VB put and the text quads call Direct3D: replace only ---- */
+static void rep_rt_snap(hframe *f) { rt_snap((int32_t)f->a[0], (float *)(uintptr_t)f->a[1], (int32_t)f->a[2]); }
+static void rep_vb_put(hframe *f)          /* retail's EAX above AL: what the unlock left (callers test AL) */
+{
+    f->r_eax = d3dvbuf_put((d3dvbuf *)(uintptr_t)f->ecx, (const void *)(uintptr_t)f->a[0], f->a[1], (uint32_t *)(uintptr_t)f->a[2]);
+}
+static long g_rt[6];   /* rt_draw: scaled, unscaled, x fitted, y fitted, screen-scaled, no texture */
+static void rep_rt_draw(hframe *f)
+{
+    rtext *t = (rtext *)(uintptr_t)f->ecx;
+    int32_t ax = (int32_t)f->a[5], ay = (int32_t)f->a[6];
+    if (!t->tex) { g_rt[5]++; f->r_eax = f->eax; return; }   /* retail leaves EAX alone */
+    g_rt[t->scaled ? 0 : 1]++;
+    g_rt[2] += ax && g_rd->cfg.aspect[0] != 1.0;
+    g_rt[3] += ay && g_rd->cfg.aspect[1] != 1.0;
+    g_rt[4] += *g_rscreen_on != 0;
+    f->r_eax = rt_draw(t, (const float *)(uintptr_t)f->a[0], (const rtextline *)(uintptr_t)f->a[1], (const float *)(uintptr_t)f->a[2],
+                       f->a[3], f->a[4], ax, ay);
 }
 
 static hook_t H[H_N] = {
@@ -828,6 +846,9 @@ static hook_t H[H_N] = {
     [H_RS_FIT_X]        = { "rs_fit_x",            0x4d74d0u, 0, NULL, post_fit, rep_fit, .fret = 1 },
     [H_RS_FIT_Y]        = { "rs_fit_y",            0x4d74f0u, 0, NULL, post_fit, rep_fit, .fret = 1 },
     [H_RS_CHANNEL_DRAW] = { "rs_channel_draw",     0x425500u, 0, NULL, NULL, rep_rs_channel },
+    [H_VB_PUT]          = { "d3dvbuf_put",         0x42c970u, 12, NULL, NULL, rep_vb_put },
+    [H_RT_SNAP]         = { "rt_snap",             0x4d93c0u, 0, pre_screen_scale, post_screen_scale, rep_rt_snap },
+    [H_RT_DRAW]         = { "rt_draw",             0x4e0720u, 28, NULL, NULL, rep_rt_draw },
 };
 
 void rh_hooks_install(void)
@@ -892,6 +913,9 @@ void rh_hooks_report(void)
     if (H[H_RS_CHANNEL_DRAW].mode == 2)
         rh_log("hook-note rs_channel_draw quads %ld text %ld; unscaled %ld x-fitted %ld y-fitted %ld screen-scaled %ld\n",
                g_ch[0], g_ch[1], g_ch[2], g_ch[3], g_ch[4], g_ch[5]);
+    if (H[H_RT_DRAW].mode == 2)
+        rh_log("hook-note rt_draw scaled %ld unscaled %ld; x-fitted %ld y-fitted %ld screen-scaled %ld; no texture %ld\n",
+               g_rt[0], g_rt[1], g_rt[2], g_rt[3], g_rt[4], g_rt[5]);
     if (H[H_RS_MAT_SHADER].mode == 2)
         rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],

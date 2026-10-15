@@ -12,21 +12,13 @@ static uint8_t s_rscreen_on;
 rscreen *g_rscreen = &s_rscreen;
 uint8_t *g_rscreen_on = &s_rscreen_on;
 
-static void no_glyphs(void *textobj)
+static void no_glyphs(rtext *t, rtextline *l)
 {
-    /* PORT-DEBT(text-glyphs, stub, 0x4dfcd0): the glyph cache (GDI outlines into the text
-     * texture) is not ported — rhost gates retail's */
-    (void)textobj;
+    /* PORT-DEBT(text-glyphs, stub, 0x4dfcd0): the glyph pass (markup layout, GDI outlines into the
+     * text texture) is not ported — rhost gates retail's */
+    (void)t; (void)l;
 }
-static uint32_t no_text(const float pos[2], void *textobj, const float scale[2], uint32_t color, uint32_t shadow,
-                        int32_t anchor_x, int32_t anchor_y)
-{
-    /* PORT-DEBT(text-quads, stub, 0x4e0720): the text line's quads (and their drop shadow) are not
-     * ported — rhost gates retail's */
-    (void)pos; (void)textobj; (void)scale; (void)color; (void)shadow; (void)anchor_x; (void)anchor_y;
-    return 0;
-}
-rsprite_calls g_rsprite_calls = { no_glyphs, no_text };
+rsprite_calls g_rsprite_calls = { no_glyphs };
 
 #define DEV (g_rd->dev)
 
@@ -94,8 +86,8 @@ double rs_fit_x(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 0, mod
 double rs_fit_y(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 1, mode, cover); }
 
 /* FUN_00425500 (thiscall): draw the channel now — a 4-vertex strip from VB 6 under its render mode
- * and texture, or its text line. Returns retail's EAX (DrawPrimitive's result; 0 when the lock
- * fails). Retail fits an anchored channel's y into vertices 0, 1, 2, 3 as y0, y0, y1, y1 — vertices
+ * and texture, or its text line (white on a black shadow, scale 1). Returns retail's EAX
+ * (DrawPrimitive's result; 0 when the lock fails). Retail fits an anchored channel's y into vertices 0, 1, 2, 3 as y0, y0, y1, y1 — vertices
  * 1 and 2 swapped (quirk #16); x and the unanchored layout are x0/y0, x0/y1, x1/y0, x1/y1. */
 uint32_t rs_channel_draw(rchannel *c)
 {
@@ -126,9 +118,9 @@ uint32_t rs_channel_draw(rchannel *c)
         }
     }
     if (c->text) {
-        g_rsprite_calls.glyphs(c->textobj);
+        g_rsprite_calls.glyphs(g_rtext_channel, &c->line);
         const float pos[2] = { c->x - 0.5, c->y - 0.5 }, scale[2] = { 1.0f, 1.0f };
-        return g_rsprite_calls.text(pos, c->textobj, scale, 0xFFFFFFFFu, 0xFF000000u, c->anchor_x, c->anchor_y);
+        return rt_draw(g_rtext_channel, pos, &c->line, scale, 0xFFFFFFFFu, 0xFF000000u, c->anchor_x, c->anchor_y);
     }
     if (g_rs->mode != c->mode) rs_select(c->mode);
     rs_set_texture(0, c->tex);

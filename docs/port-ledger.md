@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**127 functions / 40,160 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (4.28% of bytes); 74 with an rhost hook.
+**130 functions / 42,120 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (4.49% of bytes); 77 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
@@ -80,6 +81,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `sub_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
+| `0x4d93c0` | `sub_4D93C0` | 152 | `rt_snap` | src/rtext.c, src/rtext.h |
 | `0x4d9460` | `sub_4D9460` | 192 | `rs_screen_scale` | src/rsprite.c, src/rsprite.h |
 | `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |
 | `0x4d9680` | `sub_4D9680` | 119 | `rs_bind_vb_tl_d_t1` | src/rstate.c, src/rstate.h |
@@ -109,6 +111,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd9b0` | `sub_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
+| `0x4e0720` | `sub_4E0720` | 1716 | `rt_draw` | src/rtext.c, src/rtext.h |
 | `0x4e0df0` | `D3DResource4E0__Unlock24_4E0DF0` | 29 | `d3dvbuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e0e10` | `D3DResource4E0_Stage24__Ctor_4E0E10` | 116 | `d3dvbuf_create` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e0ee0` | `D3DResource4E0_Stage24__Lock24b_4E0EE0` | 106 | `d3dvbuf_lock_ring` | src/d3dbuf.c, src/d3dbuf.h |

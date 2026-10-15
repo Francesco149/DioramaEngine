@@ -1,6 +1,6 @@
 /* rsprite.h — the 2D screen channels (retail's 172-byte channel objects; 35 callers: the HUD,
  * the menus, the title): a textured, coloured screen rectangle — or a line of text through the
- * glyph cache 0x573468 — drawn at once as a pre-transformed strip in vertex buffer 6.
+ * text object 0x573468 (rtext.h) — drawn at once as a pre-transformed strip in vertex buffer 6.
  * Positions are in a virtual 640×480 screen: 0x4d9460 scales them to the backbuffer, or, for a
  * channel anchored to an edge or the centre (+0xA4 / +0xA8), the 4:3 fit 0x4d71e0 places them
  * (anchor 573: neither). The fit's modes: 0 stretch over the backbuffer, 1 the 4:3 area's
@@ -9,10 +9,11 @@
  *
  * The screen-scale globals keep retail's layout behind pointers (tools/rhost binds 0x569fd8 /
  * 0x5e2898); the fit reads the device block (rdevice.h: StretchAspect, the aspect factors, the
- * backbuffer size). The text path is still retail (g_rsprite_calls). */
+ * backbuffer size). The glyph pass is still retail (g_rsprite_calls). */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
+#include "rtext.h"
 
 typedef struct rscreen {                  /* retail 0x569fd8, set by 0x4d9210 */
     float sx, sy;                         /* backbuffer / 640×480 */
@@ -31,18 +32,18 @@ typedef struct rchannel {                 /* 0xAC bytes */
     uint8_t unk_20[8];
     uint32_t diffuse, specular;           /* +0x28 / +0x2C */
     uint8_t unk_30[0xc];
-    uint8_t text;                         /* +0x3C draw the text line +0x68 instead */
+    uint8_t text;                         /* +0x3C draw the text line +0x68 instead (g_rtext_channel) */
     uint8_t unk_3d[0x13];
     float u0, v0, u1, v1;                 /* +0x50 (0x424860) */
     IDirect3DBaseTexture9 *tex;           /* +0x60 by index from the table 0x573388 (0x424880) */
     uint32_t mode;                        /* +0x64 render mode (rs_select; 0x4248b0) */
-    uint8_t textobj[0x3c];                /* +0x68 the text line (0x4dfcd0 / 0x4e0720) */
+    rtextline line;                       /* +0x68 the text line (0x4dfcd0 / 0x4e0720) */
     int32_t anchor_x, anchor_y;           /* +0xA4 / +0xA8 the fit modes (0x424630); 573: unscaled */
 } rchannel;
 
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(rchannel, text) == 0x3c && __builtin_offsetof(rchannel, u0) == 0x50, "rchannel");
-_Static_assert(__builtin_offsetof(rchannel, textobj) == 0x68 && sizeof(rchannel) == 0xac, "rchannel");
+_Static_assert(__builtin_offsetof(rchannel, line) == 0x68 && sizeof(rchannel) == 0xac, "rchannel");
 _Static_assert(sizeof(rtlvert) == 32, "rtlvert");
 #endif
 
@@ -54,9 +55,7 @@ extern uint8_t *g_rscreen_on;             /* retail 0x5e2898: the backbuffer is 
 /* Retail functions the channel still reaches, one pointer per RETAIL CALL SITE (tools/rhost: retail
  * call gates, rflush.h). The port's defaults: PORT-DEBT stubs. */
 typedef struct rsprite_calls {
-    void (*glyphs)(void *textobj);                                   /* 0x4258ba → 0x4dfcd0 (thiscall, 0x573468) */
-    uint32_t (*text)(const float pos[2], void *textobj, const float scale[2], uint32_t color,
-                     uint32_t shadow, int32_t anchor_x, int32_t anchor_y);    /* 0x42590f → 0x4e0720 (thiscall, 0x573468) */
+    void (*glyphs)(rtext *t, rtextline *l);                          /* 0x4258ba → 0x4dfcd0 (thiscall on t) */
 } rsprite_calls;
 extern rsprite_calls g_rsprite_calls;
 

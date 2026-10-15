@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **127 retail functions** cited (40,160 of 938,608 game bytes, 4.28%), 74 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **30** open — `docs/port-debt.md`.
+- Port: **130 retail functions** cited (42,120 of 938,608 game bytes, 4.49%), 77 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **29** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -51,11 +51,14 @@
   skinned paths unexercised by the corpus), the model trees `0x4e4e70` / `0x4e4ee0` and their
   renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised), the 2D screen
   channel `0x425500` + the screen scale `0x4d9460` + the 4:3 fit `0x4d71e0` (`src/rsprite.c`; x
-  fit verified at 720p; text channels, y-anchored ones — quirk #16 — and the fit's `cover` never
-  run). **★ NEXT:** the channel's text path, hit in the corpus by other callers (`0x417200`,
-  `0x41d700`, `0x49a9f0`, `0x49e040`): the text quads `0x4e0720` (1.7 KB x87; callees `0x4d93c0`,
-  `0x42c970`) then the glyph cache `0x4dfcd0` (2.6 KB, GDI outlines into the text texture); then
-  the 35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
+  fit verified at 720p; y-anchored channels — quirk #16 — and the fit's `cover` never run), the text
+  quads `0x4e0720` + the pixel snap `0x4d93c0` + the VB put `0x42c970` (`src/rtext.c`; field-menus runs
+  the channels' text path; only `scaled` text objects run — unscaled path and y fit never; quirk #17).
+  **★ NEXT:** the glyph pass `0x4dfcd0` (2.6 KB: markup tags `<…>` 1–13, MBCS, `GetGlyphOutlineA`
+  through rh_gdi's fake handles into the locked text texture; callees `0x4ecc90` glyph-bitmap cache,
+  `0x4df2f0` blit, Image8 / Image16 `0x4014f0` / `0x4c2270`, fonts `0x4df550` / `0x4df1b0`, the text
+  layout cache in the object) bottom-up, then the text objects' setup (texture + DC + font), then the
+  35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.

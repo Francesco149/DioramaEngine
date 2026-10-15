@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the text quads
+- `src/rtext.c`: the text quads `FUN_004e0720` (the laid-out text texture drawn as shadow + text, 12
+  vertices in VB 5 under render mode 0x4041; traced from the asm — the decompiler drops the fits' st0
+  returns), the pixel snap `FUN_004d93c0`; `src/d3dbuf.c`: the 28-byte VB put `FUN_0042c970` (15 callers).
+  The channel calls the port's text quads directly; only its glyph pass `0x4dfcd0` is still gated.
+  Quirk #17: the shadow's bottom edge adds scale.x; a scaled object's anchored corner comes from the
+  shadow's position.
+- Evidence: shadow — snap 72k calls (720p / 5:4 scaling), 0 diverge; `corpus --check --d3d` with
+  `replace:rt_draw` (15,582 calls / scenario incl. 720p x-fitted) and with `replace:d3dvbuf_put` → PASS;
+  hybrid, 74 port functions → 5/5 = pure (field-menus: 1,514 channel text draws through the port).
+
 ## 2026-10-15 — the field-menus scenario
 - Owner recording `field-menus` (9,485 input frames, `--from field-combat`: Load Game slot 1 → Quatera
   Woods; the field pause menu with every tab — item slots all empty, nothing to equip or use; shift-walk

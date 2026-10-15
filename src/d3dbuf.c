@@ -1,4 +1,5 @@
 /* d3dbuf.c — the renderer's vertex / index buffer wrappers. See d3dbuf.h. */
+#include <string.h>
 #include "d3dbuf.h"
 #include "rdevice.h"
 
@@ -45,6 +46,17 @@ void d3dvbuf_unlock(d3dvbuf *b)
         IDirect3DVertexBuffer9_Unlock(b->vb);
         b->locked = 0;
     }
+}
+
+/* FUN_0042c970 (thiscall): append n 28-byte vertices to the ring (lock, copy, unlock); 1 when written.
+ * Retail returns the flag in AL (its callers test AL only). */
+uint8_t d3dvbuf_put(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start)
+{
+    void *p = d3dvbuf_lock_ring(b, n, start, 28 * b->pos, 28 * n);
+    if (!p) return 0;
+    memcpy(p, src, 28 * n);
+    d3dvbuf_unlock(b);
+    return 1;
 }
 
 /* FUN_004e10a0: a buffer still locked without a D3D object is left alone */

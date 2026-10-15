@@ -178,3 +178,17 @@ and stores them as y0, y0, y1, y1 (`0x425767` / `0x425786` / `0x4257a5` / `0x425
 sheared triangle pair. The x path stores x0, x0, x1, x1 into the right slots. Read in the exe;
 not yet seen at runtime (no y-anchored channel in the corpus, `field-combat-5x4` included).
 `src/rsprite.c` reproduces it.
+
+## 17. The text quads' shadow and anchors are offset inconsistently
+
+`FUN_004e0720` (the text quads) draws a drop shadow at (−scale.x, +scale.y) from the text, with three
+inconsistencies (read in the exe; `src/rtext.c` reproduces them):
+- the shadow's bottom edge gets `+ scale.x`, not `+ scale.y` (`0x4e0893` / `0x4e0911`: `fadd dword
+  ptr [esi]`, esi = the scale pair; the fitted y path too) — a non-square scale stretches it;
+- a `scaled` text object (`+0x22`: snapped to backbuffer pixels) with an anchor fits the SHADOW's
+  position (x − scale.x, y + 2·scale.y) but uses the result as the text's corner, then offsets the
+  shadow once more: anchored text sits one scale step left / down of where it sits unanchored;
+- an unscaled object's anchored far edges are fitted from `pos − 0.5 + scale·size`; unanchored ones
+  carry no −0.5.
+The screen channels pass scale (1, 1). The corpus runs only `scaled` text objects, x-anchored at 720p
+(`field-combat-720p`: 15,582 draws, = pure in hybrid).
