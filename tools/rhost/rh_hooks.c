@@ -21,7 +21,9 @@
  * code (an unported callee, a draw callback) that enters another hook; a stub entered while ESP is
  * already off retail's stack (the hook stack, or the sound fiber's) stays where it is instead of
  * resetting to HOOK_TOP, and the single-slot globals are put back for the outer frame afterwards.
- * (Callee-cleaned bytes per hook: `pops`; no hooked function returns in st0.) */
+ * (Callee-cleaned bytes per hook: `pops`.) X87 RETURNS (`fret`): retail's st0 is popped into a slot by
+ * the post stub before any host code runs (host code needs an empty x87 stack) and reloaded on the way
+ * out; in replace mode the port's double is loaded into st0. */
 #include "rhost.h"
 #include "nnk.h"
 #include "mbcs.h"
@@ -38,6 +40,7 @@
 #include "rview.h"
 #include "rscene.h"
 #include "rflush.h"
+#include "rsprite.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -46,6 +49,7 @@ typedef struct {
     void (*pre)(hframe *);               /* shadow: before retail runs (snapshots) */
     void (*post)(hframe *);              /* shadow: after — the port on the pre-state, compare */
     void (*rep)(hframe *);               /* replace: the port instead of retail (NULL: shadow only) */
+    uint8_t fret;                        /* returns a double in st0 (rows: `.fret = 1`) */
     int mode;                            /* 0 off, 1 shadow, 2 replace */
     uint32_t every;
     long calls, compared, diverge, skipped; char first[256];
@@ -56,6 +60,7 @@ struct hframe {
     uint32_t eax, ecx, edx;              /* registers at entry (thiscall: ecx = this) */
     uint32_t a[8];                       /* stack arguments at entry (callees may overwrite their own) */
     uint32_t r_eax, r_edx;               /* the results */
+    double r_st0;                        /* … and st0 (fret hooks) */
     int cmp;                             /* this call is compared */
     void *buf; size_t n; uint32_t aux[8];   /* per-hook scratch (pre → post) */
 };
@@ -70,7 +75,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_MAT_SHADER, H_RS_MESH_END, H_RS_DRAW_MESH, H_RS_FLUSH, H_RS_MESH_MATERIAL, H_RS_SET_STREAM,
        H_RS_DIP, H_RS_FRUSTUM, H_RS_LIGHT_WORLD, H_RS_DRAW_MODEL, H_RS_DRAW_MODEL_CULLED, H_RS_WALK, H_RS_WALK_CULLED,
        H_RS_DRAW_TREE, H_RS_DRAW_TREE_MORPHED,
-       H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3, H_N };
+       H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3,
+       H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -84,11 +90,15 @@ static void diverged(hook_t *h, const char *fmt, ...)
 /* ---- the trampoline ---- */
 #define HOOK_TOP 0x587f0000u             /* the hook stack grows down from here (>= 0x58710000 is free) */
 #define RETAIL_STACK_LO 0x58800000u      /* retail's own stack [0x58800000, 0x59000000) (rh_scrub.c) */
+#define A(x) ((uint32_t)(uintptr_t)(x))
 static hframe g_hf[64]; static int g_hd;
 static volatile uint32_t g_hook_top = HOOK_TOP;   /* where a hook entered from retail's stack switches to: lowered
                                                    while a port function on the hook stack calls into retail */
 static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp;
-static uint8_t *g_tcode, *g_common, *g_post;
+static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
+static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
+static volatile double g_p_st0;
+static uint8_t *g_tcode, *g_common, *g_post, *g_post_fp;
 
 static uint32_t __cdecl __attribute__((used)) hook_enter(void)
 {
@@ -103,11 +113,13 @@ static uint32_t __cdecl __attribute__((used)) hook_enter(void)
     if (h->mode == 2) {
         h->rep(f);   /* may call retail code that enters other hooks (nested: they reuse the g_e_ / g_p_ slots) */
         g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops; g_e_esp = f->esp;
+        g_p_st0 = f->r_st0; g_e_fret = h->fret;
         g_hd--;
         return 1;
     }
     f->cmp = h->every <= 1 || h->calls % h->every == 0;
     if (f->cmp && h->pre) h->pre(f);
+    g_post_sel = A(h->fret ? g_post_fp : g_post);
     g_jmp = h->va;
     return 0;
 }
@@ -115,16 +127,17 @@ static uint32_t __cdecl __attribute__((used)) hook_leave(void)
 {
     hframe *f = &g_hf[--g_hd];
     uint32_t peax = g_p_eax, pedx = g_p_edx, pesp = g_p_esp;
-    f->r_eax = peax; f->r_edx = pedx;
+    double pst0 = g_p_st0;
+    f->r_eax = peax; f->r_edx = pedx; f->r_st0 = pst0;
     G32(f->esp) = f->ret;                /* the dead slot holds what a direct call leaves there */
     if (f->cmp) f->h->post(f);           /* a port run may enter other hooks: put this frame's slots back */
     free(f->buf); f->buf = NULL;
-    g_p_eax = peax; g_p_edx = pedx; g_p_esp = pesp;
+    g_p_eax = peax; g_p_edx = pedx; g_p_esp = pesp; g_p_st0 = pst0;
+    g_l_fret = f->h->fret;
     return f->ret;
 }
 static uint8_t *e8(uint8_t *p, uint8_t b) { *p = b; return p + 1; }
 static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
-#define A(x) ((uint32_t)(uintptr_t)(x))
 #define REL(p, t) e32(p, A(t) - (A(p) + 4))
 static void build_common(void)
 {
@@ -141,7 +154,8 @@ static void build_common(void)
     p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_e_esp));                     /* mov esp,[e_esp] */
     p = e8(e8(p, 0x85), 0xC0);                                              /* test eax,eax */
     p = e8(p, 0x75); uint8_t *jrep = p++;                                   /* jnz replaced */
-    p = e8(e8(e8(p, 0xC7), 0x04), 0x24); uint8_t *postimm = p; p = e32(p, 0);   /* mov dword [esp],post */
+    p = e8(p, 0xA1); p = e32(p, A(&g_post_sel));                            /* mov eax,[post_sel] */
+    p = e8(e8(e8(p, 0x89), 0x04), 0x24);                                    /* mov [esp],eax */
     p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov ecx,[e_ecx] */
     p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_e_edx));                     /* mov edx,[e_edx] */
     p = e8(p, 0xA1); p = e32(p, A(&g_e_eax));                               /* mov eax,[e_eax] */
@@ -152,7 +166,14 @@ static void build_common(void)
     p = e8(e8(e8(p, 0x83), 0xC4), 0x04);                                    /* add esp,4 */
     p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
     p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
+    p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_e_fret)); p = e8(p, 0);      /* cmp byte [e_fret],0 */
+    p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
+    p = e8(e8(p, 0xDD), 0x05); p = e32(p, A(&g_p_st0));                     /* fld qword [p_st0] */
     p = e8(e8(p, 0xFF), 0xE1);                                              /* jmp ecx */
+    p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
+    g_post_fp = p;                                                          /* post, fret: pop retail's st0 first */
+    p = e8(e8(p, 0xDD), 0x1D); p = e32(p, A(&g_p_st0));                     /* fstp qword [p_st0] */
+    p = e8(e8(p, 0xEB), 0x08);                                              /* jmp post (the next 16-byte slot) */
     p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
     g_post = p;                                                             /* post: retail returned */
     p = e8(p, 0xA3); p = e32(p, A(&g_p_eax));                               /* mov [p_eax],eax */
@@ -166,8 +187,11 @@ static void build_common(void)
     p = e8(p, 0xA3); p = e32(p, A(&g_jmp));                                 /* mov [g_jmp],eax */
     p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
     p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
+    p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_l_fret)); p = e8(p, 0);      /* cmp byte [l_fret],0 */
+    p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
+    p = e8(e8(p, 0xDD), 0x05); p = e32(p, A(&g_p_st0));                     /* fld qword [p_st0] */
     p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
-    e32(postimm, A(g_post));
+    if (g_post - g_post_fp != 16) rh_fatal("hooks: post stub layout");
     g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
 }
 static void *entry_stub(int idx)
@@ -246,7 +270,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1 };
+enum { GC_FLUSH = 1, GC_CHANNEL };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -281,6 +305,20 @@ static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
     gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
 static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
+/* FUN_00425500's body ESP: push ebp; and esp,~3Fh; sub esp,0B8h; push esi; push edi — its call sites
+ * 0x4258ba (glyphs) and 0x42590f (text quads), thiscall on the glyph cache 0x573468 */
+static uint32_t channel_esp(uint32_t entry) { return ((entry - 4) & ~0x3Fu) - 0xC0; }
+static uint32_t gate_sp_channel(void)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CHANNEL) rh_fatal("gates: a channel call site outside the channel draw");
+    return channel_esp(g_gc_esp[g_gc_n - 1]);
+}
+static void b_glyphs(void *t) { uint32_t a[1] = { A(t) }; gate_call(0x4dfcd0u, gate_sp_channel(), 0x573468u, a, 1); }
+static uint32_t b_text(const float pos[2], void *t, const float sc[2], uint32_t color, uint32_t shadow, int32_t ax, int32_t ay)
+{
+    uint32_t a[7] = { A(pos), A(t), A(sc), color, shadow, (uint32_t)ax, (uint32_t)ay };
+    return gate_call(0x4e0720u, gate_sp_channel(), 0x573468u, a, 7);
+}
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -309,6 +347,10 @@ static void bind_port(void)
     g_rmatfx = (rmatfx *)(uintptr_t)0x5dd770u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
+    g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
+    g_rscreen_on = (uint8_t *)(uintptr_t)0x5e2898u;
+    g_rsprite_calls.glyphs = b_glyphs;
+    g_rsprite_calls.text = b_text;
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -635,6 +677,82 @@ static void rep_rs_ib1(hframe *f) { f->r_eax = A(rs_set_indices_1()); }
 static void rep_rs_ib2(hframe *f) { f->r_eax = A(rs_set_indices_2()); }
 static void rep_rs_ib3(hframe *f) { f->r_eax = A(rs_set_indices_3()); }
 
+/* ---- the 2D screen channels (src/rsprite.c; the screen scale 0x569fd8 / 0x5e2898 and the device block
+ * bound): the fit and its getters are pure, st0 — shadow compares the double's bits; the screen scale
+ * works in place (shadow: the vertices); the channel draw calls Direct3D: replace only ---- */
+static double arg_f64(hframe *f, int i) { double d; memcpy(&d, &f->a[i], 8); return d; }
+static long g_fit[3], g_fit_mode[5], g_fit_cover;   /* rs_fit: StretchAspect / aspect 1 / fitted; modes 0-3, other; cover */
+static double port_fit(hframe *f)
+{
+    switch (f->h - H) {
+    case H_RS_ASPECT_X: return rs_aspect_x((uint8_t)f->a[0]);
+    case H_RS_ASPECT_Y: return rs_aspect_y((uint8_t)f->a[0]);
+    case H_RS_FIT_X: return rs_fit_x(arg_f64(f, 0), (int32_t)f->a[2], (uint8_t)f->a[3]);
+    case H_RS_FIT_Y: return rs_fit_y(arg_f64(f, 0), (int32_t)f->a[2], (uint8_t)f->a[3]);
+    default: return rs_fit(arg_f64(f, 0), (int32_t)f->a[2], (int32_t)f->a[3], (uint8_t)f->a[4]);
+    }
+}
+static void tally_fit(hframe *f)
+{
+    if (f->h != &H[H_RS_FIT]) return;
+    int32_t axis = (int32_t)f->a[2], mode = (int32_t)f->a[3];
+    uint8_t cover = (uint8_t)f->a[4];
+    g_fit[g_rd->cfg.stretch_aspect ? 0 : !cover && (axis == 1 ? g_rd->cfg.aspect[1] : g_rd->cfg.aspect[0]) == 1.0 ? 1 : 2]++;
+    g_fit_mode[mode >= 0 && mode <= 3 ? mode : 4]++;
+    g_fit_cover += cover != 0;
+}
+static void post_fit(hframe *f)
+{
+    tally_fit(f);
+    double p = port_fit(f);
+    f->h->compared++;
+    if (memcmp(&p, &f->r_st0, 8))
+        diverged(f->h, "args %08x%08x %d %d %d: retail %.9g port %.9g", f->a[1], f->a[0], (int32_t)f->a[2], (int32_t)f->a[3],
+                 (int32_t)f->a[4], f->r_st0, p);
+}
+static void rep_fit(hframe *f) { tally_fit(f); f->r_st0 = port_fit(f); }
+/* the vertices' bytes: n of `stride`, x and y of each */
+static size_t scale_span(hframe *f)
+{
+    int32_t n = (int32_t)f->a[0], stride = (int32_t)f->a[2];
+    return n > 0 && n <= 4096 && stride >= 8 && stride <= 256 ? (size_t)(n - 1) * (size_t)stride + 8 : 0;
+}
+static void pre_screen_scale(hframe *f)
+{
+    size_t n = scale_span(f);
+    if (n && (f->buf = malloc(2 * n))) { memcpy(f->buf, (void *)(uintptr_t)f->a[1], n); f->n = n; }
+}
+static void post_screen_scale(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *v = (uint8_t *)(uintptr_t)f->a[1], *pre = f->buf, *ret = pre + f->n;
+    memcpy(ret, v, f->n);
+    memcpy(v, pre, f->n);
+    rs_screen_scale((int32_t)f->a[0], (float *)v, (int32_t)f->a[2]);
+    f->h->compared++;
+    if (memcmp(ret, v, f->n)) {
+        size_t i = 0; while (ret[i] == v[i]) i++;
+        diverged(f->h, "n %d stride %d: byte %u retail %02x port %02x", (int32_t)f->a[0], (int32_t)f->a[2], (unsigned)i, ret[i], v[i]);
+    }
+    memcpy(v, ret, f->n);
+}
+static void rep_screen_scale(hframe *f) { rs_screen_scale((int32_t)f->a[0], (float *)(uintptr_t)f->a[1], (int32_t)f->a[2]); }
+static long g_ch[6];   /* rs_channel_draw: quads, text; unscaled (573), x fitted, y fitted, screen-scaled */
+static void rep_rs_channel(hframe *f)
+{
+    rchannel *c = (rchannel *)(uintptr_t)f->ecx;
+    g_ch[c->text ? 1 : 0]++;
+    if (c->anchor_x == RCH_UNSCALED || c->anchor_y == RCH_UNSCALED) g_ch[2]++;
+    else {
+        g_ch[3] += c->anchor_x && g_rd->cfg.aspect[0] != 1.0;
+        g_ch[4] += c->anchor_y && g_rd->cfg.aspect[1] != 1.0;
+    }
+    g_ch[5] += *g_rscreen_on != 0;
+    gc_push(GC_CHANNEL, f->esp);
+    f->r_eax = rs_channel_draw(c);
+    gc_pop();
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -703,6 +821,13 @@ static hook_t H[H_N] = {
     [H_RS_IB1]          = { "rs_set_indices_1",    0x4d99a0u, 0, NULL, NULL, rep_rs_ib1 },
     [H_RS_IB2]          = { "rs_set_indices_2",    0x4d99c0u, 0, NULL, NULL, rep_rs_ib2 },
     [H_RS_IB3]          = { "rs_set_indices_3",    0x4d99e0u, 0, NULL, NULL, rep_rs_ib3 },
+    [H_RS_SCREEN_SCALE] = { "rs_screen_scale",     0x4d9460u, 0, pre_screen_scale, post_screen_scale, rep_screen_scale },
+    [H_RS_ASPECT_X]     = { "rs_aspect_x",         0x4d7110u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_ASPECT_Y]     = { "rs_aspect_y",         0x4d7130u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_FIT]          = { "rs_fit",              0x4d71e0u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_FIT_X]        = { "rs_fit_x",            0x4d74d0u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_FIT_Y]        = { "rs_fit_y",            0x4d74f0u, 0, NULL, post_fit, rep_fit, .fret = 1 },
+    [H_RS_CHANNEL_DRAW] = { "rs_channel_draw",     0x425500u, 0, NULL, NULL, rep_rs_channel },
 };
 
 void rh_hooks_install(void)
@@ -761,6 +886,12 @@ void rh_hooks_report(void)
             rh_log("hook-note %s models %ld skinned %ld no-materials %ld frustum-tested %ld; submeshes flag4 %ld alpha %ld mode40 %ld opaque %ld\n",
                    k ? "rs_draw_tree_morphed" : "rs_draw_tree", g_tree[k][0], g_tree[k][1], g_tree[k][2], g_tree[k][3], g_tree[k][4],
                    g_tree[k][5], g_tree[k][6], g_tree[k][7]);
+    if (H[H_RS_FIT].mode)
+        rh_log("hook-note rs_fit paths: StretchAspect %ld aspect-1 %ld fitted %ld; modes 0-3: %ld %ld %ld %ld other %ld; cover %ld\n",
+               g_fit[0], g_fit[1], g_fit[2], g_fit_mode[0], g_fit_mode[1], g_fit_mode[2], g_fit_mode[3], g_fit_mode[4], g_fit_cover);
+    if (H[H_RS_CHANNEL_DRAW].mode == 2)
+        rh_log("hook-note rs_channel_draw quads %ld text %ld; unscaled %ld x-fitted %ld y-fitted %ld screen-scaled %ld\n",
+               g_ch[0], g_ch[1], g_ch[2], g_ch[3], g_ch[4], g_ch[5]);
     if (H[H_RS_MAT_SHADER].mode == 2)
         rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],

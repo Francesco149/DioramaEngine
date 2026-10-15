@@ -8,6 +8,9 @@
 #include <stdint.h>
 #include <d3d9.h>
 
+typedef double rd_double __attribute__((aligned(4)));   /* keeps sizeof(rdevice) retail's 0x214 (an
+                                                         * 8-aligned double would pad the block's end) */
+
 typedef struct rcfg {                     /* retail 0x5da328 (ini keys: [renderer]) */
     HWND hwnd;                            /* +0x00 */
     uint32_t behavior;                    /* +0x04 CreateDevice flags (0x4d8800) */
@@ -25,7 +28,9 @@ typedef struct rcfg {                     /* retail 0x5da328 (ini keys: [rendere
     uint8_t triple_buffer, compressed_tex, lowreso_tex, sort_alpha_tex; /* +0x38 */
     uint8_t gamma_enable, unk_3d, simple_windowed, water_vs;            /* +0x3c */
     uint8_t wind_vs, cloud_vs, pointlight_vs, force_mt;                 /* +0x40 */
-    uint8_t mipmap, disable_movies, unk_46[0x22];                       /* +0x44 Mipmap, DisableMovies */
+    uint8_t mipmap, disable_movies, unk_46[2];                          /* +0x44 Mipmap, DisableMovies */
+    rd_double aspect[4];                  /* +0x48 0x4d6ff0: how much wider [0] / taller [1] the backbuffer is than
+                                             4:3, and [2] / [3] than 2:1 (1.0 when not) — 0x4d7110 / 0x4d7130 */
     uint32_t max_aniso;                   /* +0x68 the device's (0x4d6ed0, from D3DCAPS9) */
     uint8_t unk_6c;                       /* +0x6c */
     uint8_t msaa_ok;                      /* +0x6d some multisample type 1..16 is supported (0x4d6ed0) */
@@ -53,6 +58,7 @@ _Static_assert(sizeof(rcfg) == 0x88, "rcfg");
 _Static_assert(__builtin_offsetof(rcfg, msaa_type) == 0x20, "rcfg.msaa_type");
 _Static_assert(__builtin_offsetof(rcfg, mipmap) == 0x44, "rcfg.mipmap");
 _Static_assert(__builtin_offsetof(rcfg, msaa_ok) == 0x6d, "rcfg.msaa_ok");
+_Static_assert(__builtin_offsetof(rcfg, aspect) == 0x48 && __builtin_offsetof(rcfg, max_aniso) == 0x68, "rcfg.aspect");
 _Static_assert(__builtin_offsetof(rcfg, device_id) == 0x78, "rcfg.device_id");
 _Static_assert(__builtin_offsetof(rdevice, dev) == 0x18, "rdevice.dev");
 _Static_assert(__builtin_offsetof(rdevice, caps) == 0xa8, "rdevice.caps");

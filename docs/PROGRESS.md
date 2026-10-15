@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the 2D screen channel; resolution variants; x87-returning hooks
+- `src/rsprite.c`: the channel draw `FUN_00425500` (4-vertex strip in VB 6, or the text line through
+  retail call gates to `0x4dfcd0` / `0x4e0720`), the virtual-640×480 screen scale `FUN_004d9460`, the
+  4:3 fit `FUN_004d71e0` + wrappers / aspect getters (from the asm: the decompiler drops the x87
+  returns and reassociates `v17 + (H − sh)`). Quirk #16: a y-anchored channel on a taller-than-4:3
+  backbuffer gets vertices 1 and 2's y swapped (read in the exe). `rcfg.aspect[4]` named (0x5da370).
+- rhost: `fret` hooks (st0 returns: retail's st0 popped before host code, reloaded on return; the
+  port's double loaded in replace mode); scrub-before + gates at the channel's two text call sites
+  (pure corpus unchanged).
+- Variants: `"inputs": "@scenario:NAME"` + `"ini"` overrides; `field-combat-720p` / `-5x4` (det PASS,
+  blessed). Retail's RNG drifts with the resolution (FRONT).
+- Evidence: shadow — screen scale 2.39 M, fit 1.37 M (720p x, modes 1–3) + 1,344, 0 diverge, runs end =
+  pure; hybrid — 71 port functions, 4/4 scenarios = pure (209,786 channel quads, 54,793 x-fitted).
+
 ## 2026-10-15 — the field-combat scenario; saves chain between scenarios
 - Owner recording `field-combat` (26,445 frames: fresh start, the prologue again, Quatera Woods
   combat, the title options menus, saved slot 1). The previous recording's save never reached it:

@@ -167,3 +167,14 @@ record on the stack — `+8` type byte, `+9` flag byte, then two padding bytes i
 and `push_back` (`0x4dcb70`) copies all 136 bytes into the cache's heap vector. The padding is
 stack garbage in state (seen as `0x00500200` vs `0x00000200`). rhost zeroes it where the two
 bytes are stored (`[esp+0x32]` at `0x4dce02`).
+
+## 16. A y-anchored screen channel swaps two vertices on tall screens
+
+`FUN_00425500` (draw a 2D screen channel) builds its strip as x0/y0, x0/y1, x1/y0, x1/y1. When
+the channel is anchored on y (`+0xA8` ≠ 0, ≠ 573) and the backbuffer is taller than 4:3 (the
+aspect factor `0x5da378` ≠ 1, e.g. 1280×1024), it re-fits the four y values through `0x4d74f0`
+and stores them as y0, y0, y1, y1 (`0x425767` / `0x425786` / `0x4257a5` / `0x4257c1` → `Src[1]`,
+`Src[9]`, `Src[17]`, `Src[25]`): vertices 1 and 2 get each other's y, so the quad draws as a
+sheared triangle pair. The x path stores x0, x0, x1, x1 into the right slots. Read in the exe;
+not yet seen at runtime (no y-anchored channel in the corpus, `field-combat-5x4` included).
+`src/rsprite.c` reproduces it.

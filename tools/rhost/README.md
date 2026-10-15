@@ -35,11 +35,20 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 {"savefile": "@scenario:field-combat"}       optional: the run starts with this AppData profile (below);
                                              "@fresh" (default) | "@scenario:NAME" | a path relative to the
                                              trace (a FALCOM\ys6_win tree or .tar.gz)
+{"inputs": "@scenario:field-combat"}         a VARIANT: NAME's input lines (and NAME's start, unless a
+                                             savefile is given) — no input lines of its own
+{"ini": {"renderer": {"BackBufferWidth": 1280}}}   overrides in the run's ys6_win.ini (section "" = top)
 {"frame": 620, "keys": [28]}                 from frame 620 on (620 Presents done), exactly DIK 0x1c is held
 {"frame": 624, "keys": []}                   …released
 ```
 A LEVEL format (sticky until the next line) of DirectInput scancodes keyed on the Present
 count — the siblings' schema. `rhost.py record` writes the same format.
+
+**Variants (2026-10-15)** replay a scenario's input under another config: `field-combat-720p` (1280×720)
+and `field-combat-5x4` (1280×1024) run the virtual-640×480 screen scale and the 4:3 fit, which 640×480
+never does. Retail's play is NOT resolution-independent: the RNG position drifts between frames 6000
+and 6600 (+3 draws at 720p, −1 at 5:4) and the plays part ways later (by frame 26,000 Adol is elsewhere)
+— each variant is its own deterministic play (`det -n 2 --d3d` PASS), blessed separately.
 
 **Profiles — saves carried between scenarios (2026-10-15).** Retail keeps config + saves in
 `%APPDATA%\FALCOM\ys6_win\` (`ys6_NN.nacci`, slot N+1; the title probes 64 names with `CreateFileA`
@@ -178,6 +187,8 @@ dword → read the writer.
 | `rs_draw_tree` / `_morphed`, `rs_draw_model` / `_culled`, `rs_walk_models` / `_culled`, `rs_frustum_sphere`, `rs_draw_indexed`, `rs_upload_light_world` | `FUN_004e4e70` `FUN_004e4ee0` `FUN_004e4b10` `FUN_004e4800` `FUN_004e4e20` `FUN_004e4e90` (thiscall) `FUN_00427720` `FUN_00427620` `FUN_004da0c0` (+ the record fillers `FUN_004e2f80` / `FUN_004e2f30`, unhooked) | `src/rmesh.c`, `src/rxform.c` — **replace only** | hybrid newgame-intro: trees 21,240 + 1,476 morphed (models: none skinned / untextured / frustum-tested; submeshes opaque 410,218, sorted alpha 20,996, layer 10 44,879), frustum 87,421 calls from retail (23,265 outside) → = pure |
 | `rs_mesh_material`, `rs_set_stream` | `FUN_004e3e80` (thiscall, pops 16) / `FUN_004d8e40` (animation globals 0x5dd770 and the wind / water constants 0x56a090 bound; the 145-entry shader table and the constants checked against retail at startup) | `src/rmesh.c`, `src/rstate.c` — **replace only** | hybrid newgame-intro: 410,755 hooked calls (kind 26 410,218, kind 73 537) + the flush's own (mesh records: kind 26 only; wind 15.1 M, water 35,970, alpha 40,266) → = pure; flat and skinned paths never run |
 | `rs_upload_world` / `_lights` / `_camera` / `_camera2`, `rs_material_shader`, `rs_mesh_end` | `FUN_004d9e80` `FUN_004da020` `FUN_0043bb30` `FUN_004a2990` `FUN_004dae80` `FUN_004e3e10` (camera block 0x5da630, scene state 0x5e6298, special textures 0x5e2780 bound; D3DX from the same d3dx9_43.dll) | `src/rxform.c`, `src/rmesh.c` — **replace only** | hybrid newgame-intro: world 533,506, lights 236,288, camera 35,400, camera2 26,754, material 88,404 (the `hook-note` line: only the `_lN` path, light counts 0 / 1), mesh_end 192,147 → = pure |
+| `rs_screen_scale`, `rs_aspect_x` / `_y`, `rs_fit`, `rs_fit_x` / `_y` | `FUN_004d9460` `FUN_004d7110` `FUN_004d7130` `FUN_004d71e0` `FUN_004d74d0` `FUN_004d74f0` (cdecl; the fit and getters return in st0 — `fret` hooks: the post stub pops retail's st0 before host code runs and reloads it; the screen scale 0x569fd8 / 0x5e2898 bound) | `src/rsprite.c` | shadow (2026-10-15): screen scale 2.39 M calls, fit 1.37 M (720p: x, modes 1–3) + 1,248 (5:4: y, mode 0) + 96, 0 diverge, runs end = pure; cover and the y modes 1–3 never run |
+| `rs_channel_draw` | `FUN_00425500` (thiscall, the 2D screen channel; text path through retail call gates 0x4258ba → 0x4dfcd0, 0x42590f → 0x4e0720 on the glyph cache 0x573468) | `src/rsprite.c` — **replace only** | hybrid, 4 scenarios: 209,786 quads (720p: 66,345 screen-scaled, 54,793 x-fitted, 9,213 unscaled) → = pure; text channels and y-fitted never run |
 | `rs_*` (set_texture, set_tss, set_sampler, bind_shader, invalidate, defaults, select, select_cached, the 5 fixed-VB binders, the 4 SetIndices) | `FUN_00424aa0` `FUN_00442750` `FUN_0043dba0` `FUN_004d9e10` `FUN_004e2cd0` `FUN_004e1220` `FUN_004e1880` `FUN_00424a80` `FUN_004d9600/680/700/780/860` `FUN_004d9980/99a0/99c0/99e0` (cdecl, on retail's state shadow 0x5d9568 + device block 0x5da308) | `src/rstate.c` — **replace only** | hybrid newgame-intro: select 456,463 (+ cached 269,166; the `hook-note` line counts combiners — 0 / 1 / 2 only — and the id bits seen), bind_shader 712,731, set_texture 624,327, binders 255,281, SetIndices 305,801, invalidate + defaults 1 → = pure (0 calls: `0x4d9780`, `0x4d99e0`; set_tss / set_sampler run inside the port's select) |
 
 `rhost.py verify` over `newgame-intro` (2026-10-14, 26,754 frames, all 18 shadow hooks in one run,
@@ -188,6 +199,9 @@ pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,5
 `rhost.py hybrid` (2026-10-15): 64 port functions replacing retail at once, the draw-list flush
 and the mesh material included → PASS (frame, mt=330, state_sem `eb65bdbe082c0627`, d3d `1d5d4865127afef1` — blessed with
 data pointers as DATA markers and the uninit-fix sites), ~1,100 fps.
+
+`rhost.py hybrid` (2026-10-15, later): 71 port functions (+ the 2D screen channel, the screen scale, the 4:3 fit)
+over 4 scenarios (2 resolution variants) → PASS, profiles included.
 
 **`rhost.py hybrid`** = every scenario with ALL replaceable port functions (`REPLACE_HOOKS`) standing
 in for retail; frame, RNG position, state hash and D3D stream must equal `expected.json`.

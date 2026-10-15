@@ -274,6 +274,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
     { 0x4dd9dcu, 0 },   /* flush → 0x4f17f0 (resolve) */
     { 0x4ddce5u, 1 },   /* flush, type-0 record: push ecx; push ebp; call edx; add esp,8 */
+    { 0x4258bau, 0 },   /* channel draw 0x425500 → 0x4dfcd0 (glyphs) */
+    { 0x42590fu, 0 },   /* channel draw 0x425500 → 0x4e0720 (text quads) */
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)
