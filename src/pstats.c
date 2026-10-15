@@ -79,3 +79,17 @@ void ps_stats_with(pstats *s, const pequip *e, pequip_fx *fx)
     s->unk_10 = g_ps->base_unk;
     ps_equip_fx(s, e, fx);
 }
+
+/* FUN_00445960: an item's price — item 22 costs 80,000 on Hard and 200,000 on Nightmare (the table
+ * 0x530b3c, by difficulty − 1), else the item record's */
+const int32_t ps_price_hard[2] = { 80000, 200000 };
+int32_t ps_item_price(int32_t id)
+{
+    int32_t d = g_ps->difficulty;
+    if (d > 0 && id == 22) {
+        /* PORT-DEBT(price-difficulty-range, simplified, 0x445973): a difficulty past 2 makes retail read the
+         * price from unrelated .rdata after the table; the port uses the item record's */
+        if (d <= 2) return ps_price_hard[d - 1];
+    }
+    return g_ps_items[id].price;
+}

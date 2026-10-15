@@ -249,6 +249,27 @@ IDirect3DBaseTexture9 *rs_channel_tex(rchannel *c, IDirect3DBaseTexture9 *t) { r
 /* FUN_004248b0 (thiscall) */
 uint32_t rs_channel_mode(rchannel *c, uint32_t mode) { return c->mode = mode; }
 
+static HFONT s_channel_fonts[2];
+HFONT *g_rs_channel_fonts = s_channel_fonts;
+/* FUN_004248c0 (thiscall): show `str` as the channel's text line in `color` — the line cleared, then
+ * 4 pixels between lines, the channels' two fonts, all of it revealed, the texture cleared first; the
+ * layout cache only when the colour is the line's previous one. Returns the line (memset's EAX). */
+rtextline *rs_channel_text(rchannel *c, const char *str, uint32_t color)
+{
+    int same = c->line.color == color;
+    c->text = 1;
+    memset(&c->line, 0, sizeof c->line);
+    c->line.color = color;
+    c->line.str = str;
+    c->line.reveal = 0x7fff0000u;
+    c->line.clear = 1;
+    c->line.gap = 4;
+    c->line.fonts = g_rs_channel_fonts;
+    c->line.nfonts = 2;
+    c->line.cache = (uint32_t)same;
+    return &c->line;
+}
+
 /* FUN_004e5480: a screen quad's four vertices (strip order x0y0, x1y0, x0y1, x1y1) from the rectangle
  * {x, y, w, h} and the texture rectangle {u, v, du, dv} — mapped to the backbuffer, then either put back
  * unscaled (a fit mode of 573 on either axis) or fitted on each anchored axis from the unscaled values */

@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **198 retail functions** cited (68,180 of 938,608 game bytes, 7.26%), 137 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **33** open — `docs/port-debt.md`.
+- Port: **210 retail functions** cited (72,470 of 938,608 game bytes, 7.72%), 149 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **37** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -69,11 +69,11 @@
   panel `0x41c330` with its previews `0x41cea0` / `0x41d080` and the stat calculation `0x42eca0` / `0x42e870`
   (`src/pstats.c`, the player block 0x5799d0), and the pause menu's draw itself `0x49c450` (a render task:
   rhost entry hook) — the whole pause menu; the HUD overlay `0x4450b0` (`src/rhud.c`) with the quad builder
-  `0x4e5480` and the channel reset / setters (the active-item icon and time-attack timers never run).
+  `0x4e5480` and the channel reset / setters (the active-item icon and time-attack timers never run); **the shop
+  window** `0x49d520` (`src/rshop.c`, entry hook) with its panels, the item price `0x445960` and the channel text
+  setter `0x4248c0` (the quantity box's inner panel and the whole sword-upgrade layout never run).
   **★ NEXT:** the channel's other callers the corpus runs — `0x498a20`, `0x4a5f50` (4.8 KB), `0x40bd20`, the
-  HUD task `0x437d30` (quirk #10's upload; calls the overlay); the shop window
-  (town-shop-2 only: `0x49d620` / `0x49d520`, `0x420da0` `0x4210b0` `0x421ef0` `0x4230e0` `0x4243f0`) — then
-  the text objects' setup / release `0x4df590` /
+  HUD task `0x437d30` (quirk #10's upload; calls the overlay) — then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
@@ -91,4 +91,11 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- (none open)
+- **A shop recording with a quantity purchase and a sword upgrade** (unblocks verification of: the shop's quantity
+  box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
+  ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from menus-wide`, focus the window, Load
+  Game → slot 6 (menus-wide's save); at a shop buy a consumable in a quantity above 1 (move the count up and down
+  before confirming); if the sword upgrade is reachable (enough Emel), upgrade a sword once and watch the result
+  screen; equip an accessory if one is for sale or owned. Save to slot 7; close the window. Look for: `recorded →
+  tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
+  '^shop-upgrade$'`, `hybrid`.

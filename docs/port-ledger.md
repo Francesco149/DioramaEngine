@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**198 functions / 68,180 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.26% of bytes); 137 with an rhost hook.
+**210 functions / 72,470 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.72% of bytes); 149 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -21,8 +21,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
 | `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
+| `0x40cc20` | `CEmprAnimeCtrl__UpdateStatusHUD_40CC20` | 810 | `sh_uresult` | src/rshop.c, src/rshop.h |
 | `0x40cf50` | `CRandom__Next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
+| `0x40d570` | `ChannelObj2__Update_40D570` | 67 | `sh_upanel` | src/rshop.c, src/rshop.h |
+| `0x40e9b0` | `ChannelBoundsObj__Update_40E9B0` | 955 | `sh_upgrade` | src/rshop.c, src/rshop.h |
 | `0x40ee70` | `ChannelObj3__Update_40EE70` | 67 | `rm_panel_2rows` | src/rmenu.c, src/rmenu.h |
 | `0x40f680` | `ChannelObj4__Update_40F680` | 67 | `rm_panel_3rows_a` | src/rmenu.c, src/rmenu.h |
 | `0x40ff60` | `ChannelObj5__Update_40FF60` | 67 | `rm_panel_3rows_b` | src/rmenu.c, src/rmenu.h |
@@ -45,6 +48,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41d700` | `sub_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `Obj_41E550__ResetAll_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `ChannelObj_174__Update_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
+| `0x420da0` | `sub_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
+| `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
+| `0x421ef0` | `sub_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
+| `0x4230e0` | `sub_4230E0` | 328 | `sh_cgrid12` | src/rshop.c, src/rshop.h |
+| `0x423b70` | `sub_423B70` | 328 | `sh_cgrid4` | src/rshop.c, src/rshop.h |
+| `0x4243f0` | `Obj424460__Update_4243F0` | 100 | `sh_panel` | src/rshop.c, src/rshop.h |
 | `0x4245d0` | `Channel172__Reset_4245D0` | 92 | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `Channel172__sub_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x4247c0` | `Channel172__sub_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
@@ -52,6 +61,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424860` | `Channel172__sub_424860` | 31 | `rs_channel_uv` | src/rsprite.c, src/rsprite.h |
 | `0x4248a0` | `Channel172__sub_4248A0` | 10 | `rs_channel_tex` | src/rsprite.c, src/rsprite.h |
 | `0x4248b0` | `Channel172__sub_4248B0` | 10 | `rs_channel_mode` | src/rsprite.c, src/rsprite.h |
+| `0x4248c0` | `Channel172__sub_4248C0` | 119 | `rs_channel_text` | src/rsprite.c, src/rsprite.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
@@ -74,11 +84,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
+| `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
+| `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |

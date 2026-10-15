@@ -48,6 +48,7 @@
 #include "rfont.h"
 #include "rmenu.h"
 #include "rhud.h"
+#include "rshop.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -92,7 +93,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
        H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_SAVE_LIST, H_RM_STATS, H_RM_STATS_PREVIEW, H_RM_STATS_PREVIEW_EQ,
        H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU,
-       H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
+       H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
+       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -384,6 +387,12 @@ static void bind_port(void)
     g_ps_items = (pitem *)(uintptr_t)0x57dc08u;
     g_ps_catastrophe = (int32_t *)(uintptr_t)0x57a014u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
+    g_rs_channel_fonts = (HFONT *)(uintptr_t)0x577790u;
+    g_sh = (uint8_t *)(uintptr_t)0x5b5310u;
+    g_sh_swords = (sh_sword *)(uintptr_t)0x558280u;
+    g_sh_held12 = (const int32_t *)(uintptr_t)0x559960u;
+    g_sh_held4 = (const int32_t *)(uintptr_t)0x559b10u;
+    g_sh_results = (const char *const *)(uintptr_t)0x52d568u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -413,13 +422,14 @@ static void check_port_tables(void)
     if (memcmp(g_u8f, (const void *)(uintptr_t)0x5373d0u, sizeof g_u8f)) rh_fatal("port table: the byte-to-unit table differs from retail");
     for (int k = 0; k < 3; k++)
         if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k))) rh_fatal("port table: difficulty name %d differs from retail", k);
+    if (memcmp(ps_price_hard, (const void *)(uintptr_t)0x530b3cu, sizeof ps_price_hard)) rh_fatal("port table: item 22's prices differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1153,6 +1163,7 @@ static void post_rs_ch_any(hframe *f)
     switch (f->h - H) {
     case H_RS_CH_RESET: r = rs_channel_reset(&c) == &c ? f->ecx : 0; break;
     case H_RS_CH_TEX: r = (uint32_t)(uintptr_t)rs_channel_tex(&c, (IDirect3DBaseTexture9 *)(uintptr_t)f->a[0]); break;
+    case H_RS_CH_TEXT: r = rs_channel_text(&c, (const char *)(uintptr_t)f->a[0], f->a[1]) == &c.line ? f->ecx + 0x68 : 0; break;
     default: r = rs_channel_mode(&c, f->a[0]); break;
     }
     f->h->compared++;
@@ -1164,6 +1175,7 @@ static void rep_rs_ch_any(hframe *f)
     switch (f->h - H) {
     case H_RS_CH_RESET: rs_channel_reset(c); f->r_eax = f->ecx; break;
     case H_RS_CH_TEX: f->r_eax = (uint32_t)(uintptr_t)rs_channel_tex(c, (IDirect3DBaseTexture9 *)(uintptr_t)f->a[0]); break;
+    case H_RS_CH_TEXT: f->r_eax = (uint32_t)(uintptr_t)rs_channel_text(c, (const char *)(uintptr_t)f->a[0], f->a[1]); break;
     default: f->r_eax = rs_channel_mode(c, f->a[0]); break;
     }
 }
@@ -1275,6 +1287,51 @@ static void post_rm_icon(hframe *f)
     if ((uint32_t)r != f->r_eax) diverged(f->h, "sel %d %d: retail %d port %d", G32(f->ecx), G32(f->ecx + 4), (int)f->r_eax, r);
 }
 static void rep_rm_icon(hframe *f) { f->r_eax = (uint32_t)port_icon(f); }
+
+static void post_ps_item_price(hframe *f)
+{
+    int32_t r = ps_item_price((int32_t)f->a[0]);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax) diverged(f->h, "item %d: retail %d port %d", (int)f->a[0], (int)f->r_eax, r);
+}
+static void rep_ps_item_price(hframe *f) { f->r_eax = (uint32_t)ps_item_price((int32_t)f->a[0]); }
+static long g_shl[3];   /* sh_list: calls, rows, sold-out rows */
+static long g_shq[2];   /* sh_qty: calls shown, the box shown */
+static void rep_sh(hframe *f)
+{
+    void *p = (void *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_SH_CGRID12: sh_cgrid12(p); break;
+    case H_SH_CGRID4: sh_cgrid4(p); break;
+    case H_SH_LIST: {
+        int32_t first = *(int32_t *)((uint8_t *)p + 0x1328), rows = *(int32_t *)((uint8_t *)p + 0x1330);
+        const sh_entry *e = (const sh_entry *)((uint8_t *)p + 0xe28);
+        g_shl[0]++;
+        for (int32_t i = 0; i < rows; i++) { g_shl[1]++; g_shl[2] += e[first + i].stock == 0; }
+        sh_list(p);
+        break;
+    }
+    case H_SH_PANEL: sh_panel(p); break;
+    case H_SH_PANEL2: sh_panel2(p); break;
+    case H_SH_QTY: {
+        int on = (((rchannel *)((uint8_t *)p + 8))->diffuse & 0xff000000u) != 0;
+        g_shq[0] += on; g_shq[1] += on && (((rchannel *)((uint8_t *)p + 0x160))->diffuse & 0xff000000u);
+        sh_qty(p);
+        break;
+    }
+    case H_SH_UPGRADE: sh_upgrade(p); break;
+    case H_SH_UPANEL: sh_upanel(p); break;
+    default: sh_uresult(p); break;
+    }
+}
+static long g_shd[3];   /* sh_draw: the item shop, Catastrophe, the upgrade window */
+static void rep_sh_draw(hframe *f)
+{
+    const uint8_t *wnd = (const uint8_t *)(uintptr_t)f->a[1];
+    if (*(const int32_t *)(wnd + 0x164)) { g_shd[0]++; g_shd[1] += *g_ps_catastrophe > 0; }
+    else g_shd[2]++;
+    sh_draw((void *)(uintptr_t)f->a[0], wnd);
+}
 
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
@@ -1414,6 +1471,18 @@ static hook_t H[H_N] = {
     [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
+    [H_PS_ITEM_PRICE]   = { "ps_item_price",       0x445960u, 0, NULL, post_ps_item_price, rep_ps_item_price },
+    [H_RS_CH_TEXT]      = { "rs_channel_text",     0x4248c0u, 8, pre_rs_ch_any, post_rs_ch_any, rep_rs_ch_any },
+    [H_SH_CGRID12]      = { "sh_cgrid12",          0x4230e0u, 0, NULL, NULL, rep_sh },
+    [H_SH_CGRID4]       = { "sh_cgrid4",           0x423b70u, 0, NULL, NULL, rep_sh },
+    [H_SH_LIST]         = { "sh_list",             0x421ef0u, 0, NULL, NULL, rep_sh },
+    [H_SH_PANEL]        = { "sh_panel",            0x4243f0u, 0, NULL, NULL, rep_sh },
+    [H_SH_PANEL2]       = { "sh_panel2",           0x4210b0u, 0, NULL, NULL, rep_sh },
+    [H_SH_QTY]          = { "sh_qty",              0x420da0u, 0, NULL, NULL, rep_sh },
+    [H_SH_UPGRADE]      = { "sh_upgrade",          0x40e9b0u, 0, NULL, NULL, rep_sh },
+    [H_SH_UPANEL]       = { "sh_upanel",           0x40d570u, 0, NULL, NULL, rep_sh },
+    [H_SH_URESULT]      = { "sh_uresult",          0x40cc20u, 0, NULL, NULL, rep_sh },
+    [H_SH_DRAW]         = { "sh_draw",             0x49d520u, 0, NULL, NULL, rep_sh_draw, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1500,6 +1569,9 @@ void rh_hooks_report(void)
     if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
+    if (H[H_SH_DRAW].mode == 2) rh_log("hook-note sh_draw item-shop %ld catastrophe %ld upgrade %ld\n", g_shd[0], g_shd[1], g_shd[2]);
+    if (H[H_SH_LIST].mode == 2) rh_log("hook-note sh_list calls %ld rows %ld sold-out %ld\n", g_shl[0], g_shl[1], g_shl[2]);
+    if (H[H_SH_QTY].mode == 2) rh_log("hook-note sh_qty shown %ld box %ld\n", g_shq[0], g_shq[1]);
     if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);
     if (H[H_RT_GLYPH].mode == 2)
         rh_log("hook-note rt_glyph hits %ld misses-cached %ld too-big %ld failed %ld\n", g_gl[0], g_gl[1], g_gl[2], g_gl[3]);

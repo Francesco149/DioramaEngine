@@ -18,7 +18,7 @@ typedef struct pequip {                   /* 152 bytes (+0x00): what is worn */
     uint8_t unk_0[0x40];
     int32_t acc[5];                       /* +0x40 the accessories (−1: none; pstate.nacc of them count) */
     int32_t active;                       /* +0x54 (0x579a24: the menu frames the slot with this id) */
-    struct { float atk; uint8_t unk_4[12]; } sword[4];   /* +0x58 */
+    struct { float atk; uint8_t unk_4[8]; int32_t level; } sword[4];   /* +0x58 (+0xC: the sword's level, 1..11) */
 } pequip;
 
 typedef struct pstate {                   /* retail 0x5799d0 */
@@ -38,7 +38,8 @@ typedef struct pstate {                   /* retail 0x5799d0 */
 } pstate;
 
 typedef struct pitem {                    /* 184 bytes: an item's record (retail 0x57dc08) */
-    uint8_t unk_0[0x24];
+    char name[0x20];                      /* +0x00 (the upgrade window shows it as a channel's text) */
+    int32_t price;                        /* +0x20 */
     int32_t power;                        /* +0x24 */
     float param;                          /* +0x28 */
     uint8_t unk_2c[0x8c];
@@ -58,6 +59,7 @@ _Static_assert(sizeof(pequip) == 152 && sizeof(pstats) == 0x34 && sizeof(pequip_
 _Static_assert(__builtin_offsetof(pstate, next_exp) == 0xec && __builtin_offsetof(pstate, count) == 0xf8, "pstate");
 _Static_assert(__builtin_offsetof(pstate, difficulty) == 0x25c && __builtin_offsetof(pstate, sword) == 0x278, "pstate");
 _Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && sizeof(pitem) == 184, "pstate");
+_Static_assert(__builtin_offsetof(pitem, price) == 0x20 && __builtin_offsetof(pitem, power) == 0x24, "pitem");
 #endif
 
 extern pstate *g_ps;                      /* retail 0x5799d0 */
@@ -66,3 +68,5 @@ extern int32_t *g_ps_catastrophe;         /* retail 0x57a014: > 0 in Catastrophe
 
 void ps_equip_fx(pstats *s, const pequip *e, pequip_fx *fx);     /* FUN_0042e870 */
 void ps_stats_with(pstats *s, const pequip *e, pequip_fx *fx);   /* FUN_0042eca0 */
+int32_t ps_item_price(int32_t id);                                 /* FUN_00445960 */
+extern const int32_t ps_price_hard[2];   /* retail 0x530b3c: item 22's price on Hard, Nightmare */

@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the shop window
+- `src/rshop.c`: `FUN_0049d520`, the shop's render task (GoWndShop2's update queues it): camera constants, the
+  back channel, the status panel previewing the selected entry; the item shop — the held-items grid `FUN_004230e0`
+  (Catastrophe: `FUN_00423b70`, same body on the 4-slot table), the item list `FUN_00421ef0` (names as channel
+  texts, prices tinted 0xFFD0D000 + system-font "G", "---Sold Out---"), a panel `FUN_004243f0`, the description
+  bar, a two-row panel `FUN_004210b0`, the quantity box `FUN_00420da0`; the sword-upgrade layout — `FUN_0040e9b0`
+  (level / STR / next cost; floor → float → truncation), `FUN_0040d570`, the result `FUN_0040cc20`. `0x4210b0` and
+  `0x40d570` are byte-identical to the menus' `0x40ee70`. The shop's statics follow the menu's (0x5b5310) and share
+  its bar, status panel and top channel. `src/pstats.c`: the item price `FUN_00445960` (item 22: 80,000 / 200,000
+  on Hard / Nightmare); `src/rsprite.c`: the channel text setter `FUN_004248c0`.
+- Not transcribed (game text): the sword records 0x558280 and the result texts 0x52d568 — bound by rhost,
+  PORT-DEBT stubs in the port (`sword-table`, `upgrade-texts`), as the held grids (`shop-grids`).
+- Evidence: shadow price 22,994 calls, channel text 34,047 → 0 diverge; hybrid 146 port functions → 8/8 = pure;
+  the panels alone (task retail) → town-shop-2 + menus-wide = pure (21,345 list rows, 3,764 sold out). Never run:
+  the quantity box's inner panel, the Catastrophe grid, the upgrade window, item 22's Hard / Nightmare prices.
+
 ## 2026-10-15 — `menus-wide` (human recording)
 - From town-shop-2's slot 5 at 1280×720 (`record --ini`): every pause-menu tab, items sold at the shop, NPC
   talk; 13,434 input frames → 13,554 Presents; saved slot 6. No accessory owned yet (accessory effects in the
