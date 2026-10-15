@@ -57,10 +57,11 @@
   `0x42dae0` / `0x42e200` / `0x42e360` (`src/rfont.c`: `#>` `#<` `#$` codes, two triangles a glyph), the system
   font `0x42c860` / `0x42c9d0` (`src/rfont.c`; quirk #21; anchored fits never run), the item description bar
   `0x417200` with the colour multiply `0x416da0` (quirk #22) and the text substitutions `0x447270` / `0x446f50`
-  (table never loaded; the bar's price texts never set — a recording that sells an item runs them). **★ NEXT:** the 35
+  (table never loaded; the bar's price texts never set — a recording that sells an item runs them), the counted
+  grids `0x4142b0` / `0x418f60` / `0x41a7d0` (the last never runs) + the channel placer `0x424630`. **★ NEXT:** the 35
   HUD / menu callers of the channel (the 2D screen; the pause menu's draw `0x49c450`, registered by
   `GoWndMain2` `0x49c730`, tab `0x5a1db8`, bottom-up — its leaf drawers are done (`src/rmenu.c`); left:
-  `0x4142b0` `0x418f60` `0x41a7d0` (never runs) `0x410980` `0x41d700` `0x41cea0` → `0x41c330` (2.9 KB) / `0x42eca0`,
+  `0x410980` `0x41d700` `0x41cea0` → `0x41c330` (2.9 KB) / `0x42eca0`,
   then the draw itself `0x49c450`), then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,

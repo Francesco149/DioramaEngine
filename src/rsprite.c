@@ -202,3 +202,16 @@ uint32_t rs_color_mul(uint32_t a, uint32_t b)
     uint32_t ca = unit_byte(al), cr = unit_byte(r), cg = unit_byte(g), cb = unit_byte(bl);
     return ((ca << 8 | cr) << 8 | cg) << 8 | cb;
 }
+
+/* FUN_00424630 (thiscall): place the channel — the rectangle (and the "as set" copy) and the fit
+ * modes; returns anchor_x (retail's EAX) */
+int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y)
+{
+    c->x = c->x0 = x;
+    c->anchor_x = anchor_x;
+    c->anchor_y = anchor_y;
+    c->y = c->y0 = y;
+    c->w = c->w0 = w;
+    c->h = c->h0 = h;
+    return anchor_x;
+}

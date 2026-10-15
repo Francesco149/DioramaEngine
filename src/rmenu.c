@@ -1,16 +1,23 @@
 /* rmenu.c — the pause menu's draw. See rmenu.h. */
+#include <stdio.h>
 #include <string.h>
 #include "rmenu.h"
 #include "strutil.h"
 
 static rm_slot40 s_grid20[20], s_grid15[15];
 static rm_slot36 s_grid9[9], s_grid8[8];
-/* PORT-DEBT(menu-grids, stub, 0x558738): the slot grids' initial .data contents (positions, icons,
- * links) are not transcribed — the menu logic that reads them is not ported either */
+static rm_cslot s_cgrid12[12], s_cgrid32[32], s_cgrid24[24];
+static int32_t s_active_id;
+/* PORT-DEBT(menu-grids, stub, 0x558738): the slot grids' initial .data contents (0x558738..0x5598a8:
+ * positions, icons, links) are not transcribed — the menu logic that reads them is not ported either */
 rm_slot40 *g_rm_grid20 = s_grid20;
 rm_slot36 *g_rm_grid9 = s_grid9;
 rm_slot36 *g_rm_grid8 = s_grid8;
 rm_slot40 *g_rm_grid15 = s_grid15;
+rm_cslot *g_rm_cgrid12 = s_cgrid12;
+rm_cslot *g_rm_cgrid32 = s_cgrid32;
+rm_cslot *g_rm_cgrid24 = s_cgrid24;
+int32_t *g_rm_active_id = &s_active_id;
 static rtext s_rm_text;
 static rbmfont s_rm_font;
 rtext *g_rm_text = &s_rm_text;
@@ -66,6 +73,82 @@ void rm_grid9(void *p) { grid36(p, g_rm_grid9, 9, 0x774, 0xd80); }
 void rm_grid8(void *p) { grid36(p, g_rm_grid8, 8, 0x6c8, 0xc28); }
 /* FUN_00416040 */
 void rm_grid15(void *p) { grid40(p, g_rm_grid15, 15, 0x168, 0xb7c, 0x1590); }
+
+/* a counted slot's number, system font, right / bottom-aligned in the cell's 34×34 corner (red 0) */
+static void count_label(const rchannel *c, int32_t n)
+{
+    char buf[256];
+    float sz[2];
+    snprintf(buf, sizeof buf, "%d", n);
+    rf_sys_measure(buf, sz);
+    if (n < 0) return;
+    rf_sys_draw(buf, 2, 0, ((34.0 + c->x) - sz[0]) - 1.0, ((c->y + 34.0) - sz[1]) + 3.0, n ? 0xffffffffu : 0xffff0000u, NULL);
+}
+/* a counted grid's slots: the cell, the icon (cells + `icons`) unless the slot is empty, the count for
+ * the slots from `first` */
+static void cgrid(void *p, const rm_cslot *g, int n, uint32_t icons, int first)
+{
+    draw(p, 0x10);
+    for (int i = 0; i < n; i++) {
+        rchannel *c = (rchannel *)((uint8_t *)p + 0x168 + 0xac * (uint32_t)i);
+        rs_channel_draw(c);
+        if (g[i].n >= 0) draw(c, icons);
+        if (i >= first) count_label(c, g[i].n);
+    }
+}
+/* FUN_004142b0: the 12-slot counted grid — the slot whose id is the active one gets the frame +0x1188
+ * placed on its cell; every slot's count; the cursor +0xBC when the panel has the focus */
+void rm_cgrid12(void *p)
+{
+    draw(p, 0x10);
+    for (int i = 0; i < 12; i++) {
+        rchannel *c = (rchannel *)((uint8_t *)p + 0x168 + 0xac * (uint32_t)i);
+        rs_channel_draw(c);
+        if (*g_rm_active_id == g_rm_cgrid12[i].id) {
+            rchannel *f = (rchannel *)((uint8_t *)p + 0x1188);
+            rs_channel_rect(f, c->x, c->y, c->w, c->h, 2, 0);
+            rs_channel_draw(f);
+        }
+        if (g_rm_cgrid12[i].n >= 0) draw(c, 0x80c + 4);
+        count_label(c, g_rm_cgrid12[i].n);
+    }
+    if (i32(p, 0)) draw(p, 0xbc);
+}
+/* FUN_00418f60: the 32-slot counted grid (counts on slots 20..31); the cursor +0xBC unless the state
+ * (+0) is 0 or 3; the panel +0x2C68 (with its wide-screen pieces +0x2E78 / +0x2F24), +0x2DC4, +0x2D14
+ * when shown */
+void rm_cgrid32(void *p)
+{
+    cgrid(p, g_rm_cgrid32, 32, 0x1580, 20);
+    int32_t st = i32(p, 0);
+    if (st && st != 3) draw(p, 0xbc);
+    if (shown(p, 0x2c68)) {
+        draw(p, 0x2c68);
+        if (rs_aspect_x(0) != 1.0) {
+            draw(p, 0x2e78);
+            draw(p, 0x2f24);
+        }
+    }
+    if (shown(p, 0x2dc4)) draw(p, 0x2dc4);
+    if (shown(p, 0x2d14)) draw(p, 0x2d14);
+}
+/* FUN_0041a7d0: the 24-slot counted grid (counts on slots 20..23); as rm_cgrid32 with the panel
+ * +0x21A8 (wide-screen pieces +0x23B8 / +0x2464, each when shown), +0x2304, +0x2254 */
+void rm_cgrid24(void *p)
+{
+    cgrid(p, g_rm_cgrid24, 24, 0x1020, 20);
+    int32_t st = i32(p, 0);
+    if (st && st != 3) draw(p, 0xbc);
+    if (shown(p, 0x21a8)) {
+        draw(p, 0x21a8);
+        if (rs_aspect_x(0) != 1.0) {
+            if (shown(p, 0x23b8)) draw(p, 0x23b8);
+            if (shown(p, 0x2464)) draw(p, 0x2464);
+        }
+    }
+    if (shown(p, 0x2304)) draw(p, 0x2304);
+    if (shown(p, 0x2254)) draw(p, 0x2254);
+}
 
 /* FUN_0041ab30: the frame +0x14 (gating), two rows from +0x16C, the marker +0xC0 when +4 is 1 */
 void rm_gauge(void *p)

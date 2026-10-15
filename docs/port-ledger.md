@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**177 functions / 57,576 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.13% of bytes); 116 with an rhost hook.
+**181 functions / 58,997 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.29% of bytes); 120 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -27,15 +27,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40f680` | `ChannelObj4__Update_40F680` | 67 | `rm_panel_3rows_a` | src/rmenu.c, src/rmenu.h |
 | `0x40ff60` | `ChannelObj5__Update_40FF60` | 67 | `rm_panel_3rows_b` | src/rmenu.c, src/rmenu.h |
 | `0x412c90` | `ChannelObj7__Update_412C90` | 110 | `rm_grid20` | src/rmenu.c, src/rmenu.h |
+| `0x4142b0` | `sub_4142B0` | 411 | `rm_cgrid12` | src/rmenu.c, src/rmenu.h |
 | `0x414590` | `ChannelObj8__Update_414590` | 91 | `rm_grid9` | src/rmenu.c, src/rmenu.h |
 | `0x415200` | `ChannelObj9__Update_415200` | 91 | `rm_grid8` | src/rmenu.c, src/rmenu.h |
 | `0x416040` | `ChannelObj10__Update_416040` | 110 | `rm_grid15` | src/rmenu.c, src/rmenu.h |
 | `0x416da0` | `sub_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
 | `0x417200` | `sub_417200` | 868 | `rm_infobar_draw` | src/rmenu.c, src/rmenu.h |
+| `0x418f60` | `sub_418F60` | 466 | `rm_cgrid32` | src/rmenu.c, src/rmenu.h |
+| `0x41a7d0` | `sub_41A7D0` | 482 | `rm_cgrid24` | src/rmenu.c, src/rmenu.h |
 | `0x41ab30` | `ChannelObj11__Update_41AB30` | 73 | `rm_gauge` | src/rmenu.c, src/rmenu.h |
 | `0x41b340` | `ChannelObj12__Update_41B340` | 143 | `rm_status` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `Obj_41E550__ResetAll_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `ChannelObj_174__Update_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
+| `0x424630` | `Channel172__sub_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x4247c0` | `Channel172__sub_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
 | `0x4247e0` | `Channel172__sub_4247E0` | 24 | `rs_channel_fade` | src/rsprite.c, src/rsprite.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |

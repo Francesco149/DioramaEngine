@@ -88,7 +88,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
        H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
-       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -358,6 +358,10 @@ static void bind_port(void)
     g_rf_sys_tex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578074u;
     g_str_substs = (str_substs *)(uintptr_t)0x5a0890u;
     g_rm_text = (rtext *)(uintptr_t)0x57db48u;
+    g_rm_cgrid12 = (rm_cslot *)(uintptr_t)0x558a58u;
+    g_rm_cgrid32 = (rm_cslot *)(uintptr_t)0x5590c8u;
+    g_rm_cgrid24 = (rm_cslot *)(uintptr_t)0x559548u;
+    g_rm_active_id = (int32_t *)(uintptr_t)0x579a24u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
@@ -1051,6 +1055,23 @@ static void rep_rf_sys_draw(hframe *f)
 }
 /* ---- the pause menu's draw (src/rmenu.c; the slot grids 0x558738.. bound): the drawers call Direct3D through
  * the channel — replace only; the icon getters are pure ---- */
+/* buf: the channel before */
+static void pre_rs_ch_rect(hframe *f) { if ((f->buf = malloc(sizeof(rchannel)))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, sizeof(rchannel)); }
+static void post_rs_ch_rect(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rchannel c;
+    memcpy(&c, f->buf, sizeof c);
+    int32_t r = rs_channel_rect(&c, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3), (int32_t)f->a[4], (int32_t)f->a[5]);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax || memcmp(&c, (void *)(uintptr_t)f->ecx, sizeof c))
+        diverged(f->h, "%08x (%g, %g, %g, %g): retail %u port %d", f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3), f->r_eax, r);
+}
+static void rep_rs_ch_rect(hframe *f)
+{
+    f->r_eax = (uint32_t)rs_channel_rect((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3), (int32_t)f->a[4],
+                                         (int32_t)f->a[5]);
+}
 static void rep_rs_ch_colors(hframe *f) { f->r_eax = rs_channel_colors((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1]); }
 static void rep_rs_ch_fade(hframe *f) { f->r_eax = rs_channel_fade((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1], arg_f32(f, 2)); }
 static long g_rmib[5];   /* rm_infobar_draw: calls, box shown, price, "G", top / bottom */
@@ -1068,6 +1089,9 @@ static void rep_rm(hframe *f)
     case H_RM_GAUGE: rm_gauge(p); break;
     case H_RM_PAIR: rm_pair(p); break;
     case H_RM_STATUS: rm_status(p); break;
+    case H_RM_CGRID12: rm_cgrid12(p); break;
+    case H_RM_CGRID32: rm_cgrid32(p); break;
+    case H_RM_CGRID24: rm_cgrid24(p); break;
     case H_RM_INFOBAR: {
         const rm_infobar *b = p;
         int on = (b->box.diffuse & 0xff000000u) != 0;
@@ -1207,6 +1231,10 @@ static hook_t H[H_N] = {
     [H_RM_STATUS]       = { "rm_status",           0x41b340u, 0, NULL, NULL, rep_rm },
     [H_RM_TABS]         = { "rm_tabs",             0x41e550u, 0, NULL, NULL, rep_rm },
     [H_RM_INFOBAR]      = { "rm_infobar_draw",     0x417200u, 0, NULL, NULL, rep_rm },
+    [H_RM_CGRID12]      = { "rm_cgrid12",          0x4142b0u, 0, NULL, NULL, rep_rm },
+    [H_RM_CGRID32]      = { "rm_cgrid32",          0x418f60u, 0, NULL, NULL, rep_rm },
+    [H_RM_CGRID24]      = { "rm_cgrid24",          0x41a7d0u, 0, NULL, NULL, rep_rm },
+    [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
 };

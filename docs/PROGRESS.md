@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the counted grids
+- `src/rmenu.c`: the pause menu's counted item grids `FUN_004142b0` (12 slots, the active id's frame placed
+  on its cell), `FUN_00418f60` (32), `FUN_0041a7d0` (24) — counts in the system font, red at 0; `src/rsprite.c`:
+  the channel placer `FUN_00424630`. Grid tables 0x558a58 / 0x5590c8 / 0x559548 bound (initial `.data`:
+  PORT-DEBT menu-grids).
+- Evidence: shadow placer 18,754 calls → 0 diverge; hybrid 117 port functions → 7/7 = pure (12-grid 655,
+  32-grid 1,980 draws; the 24-grid never runs).
+
 ## 2026-10-15 — the item description bar
 - `src/rmenu.c`: `FUN_00417200` — the pause menu's / shop's description line (text object `0x57db48`) and
   price box (`rm_infobar`, retail 0x5b4730 layout); `src/rsprite.c`: the colour multiply `FUN_00416da0` + the

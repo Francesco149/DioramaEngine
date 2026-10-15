@@ -25,8 +25,16 @@ typedef struct rm_slot36 {                /* 36 bytes: the 9- and 8-slot grids *
     uint32_t nav[7];
 } rm_slot36;
 
+typedef struct rm_cslot {                 /* 36 bytes: the counted grids (12, 32, 24 slots) */
+    uint32_t pos;
+    int32_t id;                           /* +0x04 */
+    int32_t n;                            /* +0x08 the count shown (−1: empty slot) */
+    uint32_t nav[6];
+} rm_cslot;
+
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(sizeof(rm_slot40) == 40 && sizeof(rm_slot36) == 36, "rm_slot");
+_Static_assert(sizeof(rm_cslot) == 36, "rm_cslot");
 #endif
 
 typedef struct rm_infobar {               /* the item description bar (retail 0x5b4730) */
@@ -52,6 +60,10 @@ extern rm_slot40 *g_rm_grid20;            /* retail 0x558738 */
 extern rm_slot36 *g_rm_grid9;             /* retail 0x558c08 */
 extern rm_slot36 *g_rm_grid8;             /* retail 0x558d50 */
 extern rm_slot40 *g_rm_grid15;            /* retail 0x558e70 */
+extern rm_cslot *g_rm_cgrid12;            /* retail 0x558a58 */
+extern rm_cslot *g_rm_cgrid32;            /* retail 0x5590c8 */
+extern rm_cslot *g_rm_cgrid24;            /* retail 0x559548 */
+extern int32_t *g_rm_active_id;           /* retail 0x579a24: the 12-grid slot with this id gets a frame */
 
 void rm_panel_2rows(void *p);             /* FUN_0040ee70 (thiscall) */
 void rm_panel_3rows_a(void *p);           /* FUN_0040f680 (thiscall) */
@@ -65,5 +77,8 @@ void rm_pair(void *p);                    /* FUN_0041f310 (thiscall) */
 void rm_status(void *p);                  /* FUN_0041b340 (thiscall) */
 void rm_tabs(void *p);                    /* FUN_0041e550 (thiscall) */
 void rm_infobar_draw(rm_infobar *b);     /* FUN_00417200 (thiscall) */
+void rm_cgrid12(void *p);                 /* FUN_004142b0 (thiscall) */
+void rm_cgrid32(void *p);                 /* FUN_00418f60 (thiscall) */
+void rm_cgrid24(void *p);                 /* FUN_0041a7d0 (thiscall) */
 int32_t rm_icon15(const int32_t *sel);    /* FUN_0049b950 (thiscall) */
 int32_t rm_icon20(const int32_t *sel);    /* FUN_0049b970 (thiscall) */
