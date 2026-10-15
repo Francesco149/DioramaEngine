@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**32 open debts** — stub 22, simplified 10, hardcode 0, scaffold 0
+**33 open debts** — stub 22, simplified 11, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:138 | a difficulty past 2 makes retail read the |
 | `menu-grids` | stub | `0x558738` | src/rmenu.c:15 | the slot grids' initial .data contents (0x558738..0x5598a8: |
+| `save-difficulty-range` | simplified | `0x41cc78` | src/rmenu.c:243 | as the save list's |
 | `rterror-report` | stub | `0x4c3f70` | src/rshader.c:181 | retail formats the message from the status |
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:122 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |

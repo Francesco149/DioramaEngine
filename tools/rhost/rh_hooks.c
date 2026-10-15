@@ -88,7 +88,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
        H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
-       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_SAVE_LIST, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_SAVE_LIST, H_RM_STATS, H_RM_STATS_PREVIEW, H_RM_STATS_PREVIEW_EQ,
+       H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -370,6 +371,9 @@ static void bind_port(void)
     g_rm_flags = (uint8_t *)(uintptr_t)0x57a16cu;
     g_rm_flag_group = (const int32_t *)(uintptr_t)0x558474u;
     g_rm_saves = (rm_saveinfo *)(uintptr_t)0x572e48u;
+    g_ps = (pstate *)(uintptr_t)0x5799d0u;
+    g_ps_items = (pitem *)(uintptr_t)0x57dc08u;
+    g_ps_catastrophe = (int32_t *)(uintptr_t)0x57a014u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
@@ -1072,6 +1076,55 @@ static void post_rm_flag_group(hframe *f)
     if ((uint32_t)r != (f->r_eax & 0xff)) diverged(f->h, "group %d: retail %u port %d", (int)f->a[0], f->r_eax & 0xff, r);
 }
 static void rep_rm_flag_group(hframe *f) { f->r_eax = (f->a[0] & ~0xffu) | (uint32_t)rm_flag_group((int32_t)f->a[0]); }
+/* buf: s before (0x34) */
+static void pre_ps_equip_fx(hframe *f) { if ((f->buf = malloc(sizeof(pstats)))) memcpy(f->buf, (void *)(uintptr_t)f->a[0], sizeof(pstats)); }
+static long g_psfx[3];   /* ps_equip_fx: calls with a sword / armor / shield worn… (shadow) */
+static void post_ps_equip_fx(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    pstats s;
+    pequip_fx fx;
+    memcpy(&s, f->buf, sizeof s);
+    ps_equip_fx(&s, (const pequip *)(uintptr_t)f->a[1], &fx);
+    g_psfx[0] += g_ps->sword != -1; g_psfx[1] += g_ps->armor != -1; g_psfx[2] += g_ps->shield != -1;
+    f->h->compared++;
+    if (memcmp(&s, (void *)(uintptr_t)f->a[0], sizeof s) || memcmp(&fx, (void *)(uintptr_t)f->a[2], sizeof fx))
+        diverged(f->h, "worn %d/%d/%d nacc %d: max_hp retail %g port %g, str %g/%g, def %g/%g, flags %x/%x", g_ps->sword, g_ps->armor, g_ps->shield, g_ps->nacc,
+                 ((pstats *)(uintptr_t)f->a[0])->max_hp, s.max_hp, ((pstats *)(uintptr_t)f->a[0])->str, s.str, ((pstats *)(uintptr_t)f->a[0])->def, s.def,
+                 ((pequip_fx *)(uintptr_t)f->a[2])->flags, fx.flags);
+}
+static void rep_ps_equip_fx(hframe *f) { ps_equip_fx((pstats *)(uintptr_t)f->a[0], (const pequip *)(uintptr_t)f->a[1], (pequip_fx *)(uintptr_t)f->a[2]); }
+static void post_ps_stats_with(hframe *f)
+{
+    pstats s;
+    pequip_fx fx;
+    ps_stats_with(&s, (const pequip *)(uintptr_t)f->a[1], &fx);
+    f->h->compared++;
+    if (memcmp(&s, (void *)(uintptr_t)f->a[0], sizeof s) || memcmp(&fx, (void *)(uintptr_t)f->a[2], sizeof fx))
+        diverged(f->h, "worn %d/%d/%d: max_hp retail %g port %g, str %g/%g, def %g/%g", g_ps->sword, g_ps->armor, g_ps->shield,
+                 ((pstats *)(uintptr_t)f->a[0])->max_hp, s.max_hp, ((pstats *)(uintptr_t)f->a[0])->str, s.str, ((pstats *)(uintptr_t)f->a[0])->def, s.def);
+}
+static void rep_ps_stats_with(hframe *f) { ps_stats_with((pstats *)(uintptr_t)f->a[0], (const pequip *)(uintptr_t)f->a[1], (pequip_fx *)(uintptr_t)f->a[2]); }
+static void pre_rs_ch_uv(hframe *f) { if ((f->buf = malloc(sizeof(rchannel)))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, sizeof(rchannel)); }
+static void post_rs_ch_uv(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rchannel c;
+    memcpy(&c, f->buf, sizeof c);
+    rs_channel_uv(&c, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3));
+    f->h->compared++;
+    if (memcmp(&c, (void *)(uintptr_t)f->ecx, sizeof c)) diverged(f->h, "%08x (%g, %g, %g, %g)", f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3));
+}
+static void rep_rs_ch_uv(hframe *f) { rs_channel_uv((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3)); }
+static void rep_rm_stats(hframe *f)
+{
+    void *p = (void *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_RM_STATS: { pstats s; memcpy(&s, f->a, sizeof s); rm_stats_panel(p, &s); break; }
+    case H_RM_STATS_PREVIEW: rm_stats_preview(p, (int32_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2]); break;
+    default: rm_stats_preview_equip(p, (int32_t)f->a[0], (int32_t)f->a[1]); break;
+    }
+}
 /* buf: the channel before */
 static void pre_rs_ch_rect(hframe *f) { if ((f->buf = malloc(sizeof(rchannel)))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, sizeof(rchannel)); }
 static void post_rs_ch_rect(hframe *f)
@@ -1263,6 +1316,12 @@ static hook_t H[H_N] = {
     [H_RM_FLAG_GROUP]   = { "rm_flag_group",       0x4107e0u, 4, NULL, post_rm_flag_group, rep_rm_flag_group },
     [H_RM_FLAGS_PANEL]  = { "rm_flags_panel",      0x410980u, 0, NULL, NULL, rep_rm },
     [H_RM_SAVE_LIST]    = { "rm_save_list",        0x41d700u, 0, NULL, NULL, rep_rm },
+    [H_RM_STATS]        = { "rm_stats_panel",      0x41c330u, 0x34, NULL, NULL, rep_rm_stats },
+    [H_RM_STATS_PREVIEW] = { "rm_stats_preview",   0x41cea0u, 12, NULL, NULL, rep_rm_stats },
+    [H_RM_STATS_PREVIEW_EQ] = { "rm_stats_preview_equip", 0x41d080u, 8, NULL, NULL, rep_rm_stats },
+    [H_PS_EQUIP_FX]     = { "ps_equip_fx",         0x42e870u, 0, pre_ps_equip_fx, post_ps_equip_fx, rep_ps_equip_fx },
+    [H_PS_STATS_WITH]   = { "ps_stats_with",       0x42eca0u, 0, NULL, post_ps_stats_with, rep_ps_stats_with },
+    [H_RS_CH_UV]        = { "rs_channel_uv",       0x424860u, 16, pre_rs_ch_uv, post_rs_ch_uv, rep_rs_ch_uv },
     [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
@@ -1337,6 +1396,7 @@ void rh_hooks_report(void)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
     if (H[H_RF_BUILD].mode == 1) rh_log("hook-note rf_build screen %ld fitted %ld glyphs %ld\n", g_rfb[0], g_rfb[1], g_rfb[2]);
     if (H[H_STR_SUBST_APPLY].mode == 1) rh_log("hook-note str_subst_apply table-on %ld changed %ld\n", g_subst[0], g_subst[1]);
+    if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
     if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);

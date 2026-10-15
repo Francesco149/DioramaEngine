@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the status panel, the stat calculation
+- `src/rmenu.c`: the status panel `FUN_0041c330` (Lv, HP, STR, DEF, Exp / Next, difficulty, gold, Emel; a
+  preview's changed max HP / STR / DEF get an up / down arrow and the new value — max HP compares floats, STR
+  floored ints, DEF the new float with the floored current one) and its preview builders `FUN_0041cea0` (sword /
+  shield / armor / accessory slot) / `FUN_0041d080`; `src/pstats.c`: the player block (0x5799d0, `pstate`) and the
+  stat calculation `FUN_0042e870` / `FUN_0042eca0` (equipment effects, max HP ≤ 999); `src/rsprite.c`: the UV
+  setter `FUN_00424860`.
+- Evidence: shadow stat calc 20,560 calls (armor 1,292: town-shop-2's leather armor), wrapper 715, UV 126k → 0
+  diverge; hybrid 126 port functions → 7/7 = pure (panel 7,876 draws).
+- rhost: two batches failed to reserve the sound pool (`0x60000000`, likely an ASLR'd DLL); the fatal now
+  names what is in the way.
+
 ## 2026-10-15 — the save list
 - `src/rmenu.c`: `FUN_0041d700`, the load / save slot list: per slot "No.NN" (tinted from the channel's blue
   byte, truncating x87 conversions), level, difficulty (Normal / Hard / Nightmare, 0x530b30 transcribed),

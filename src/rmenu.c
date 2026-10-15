@@ -163,6 +163,153 @@ void rm_save_list(void *p)
     if (i32(p, 0)) draw(p, 0xb0);
 }
 
+/* a menu-font label ending at x (its measured width back from it) */
+static void rlabel(const char *str, int32_t x, int32_t y, uint32_t color, float *sz)
+{
+    rf_measure(str, g_rm_font, sz);
+    rf_draw(str, 2, 0, (float)x - sz[0], (float)y, color, g_rm_font, NULL, 1, 1.0f);
+}
+
+/* the change arrow +0xB4 (placed), up (red) or down (blue), and the new value at (vx, y) */
+static void change(void *p, int32_t y, int32_t vx, const char *val, int up)
+{
+    rchannel *a = (rchannel *)((uint8_t *)p + 0xb4);
+    if (up) rs_channel_uv(a, 0.0f, 0.875f, 0.015625f, 1.0f);
+    else rs_channel_uv(a, 0.015625f, 0.875f, 0.03125f, 1.0f);
+    rs_channel_draw(a);
+    rf_draw(val, 2, 0, (float)vx, (float)y, up ? 0xffff0000u : 0xff0000ffu, g_rm_font, NULL, 1, 1.0f);
+}
+
+/* FUN_0041c330: the status panel at the integer position (+0, +4) — the frame +8; level, HP / max HP,
+ * STR, DEF, Exp and Next (or "Next Enough" from level 60), the difficulty bottom-right (" (Catastrophe)"
+ * in that mode), the panels +0x160 / +0x20C, gold and Emel. `s` is a preview: where its max HP, STR or
+ * DEF differ from the current ones, the arrow +0xB4 (up red, down blue) and the new value follow —
+ * max HP compares the floats, STR the floored ints, DEF the new float with the floored current one. */
+void rm_stats_panel(void *p, const pstats *s)
+{
+    char buf[256], name[128];
+    float sz[2];
+    const pstats *cur = &g_ps->stats;
+    int32_t x = i32(p, 0), y = i32(p, 4);
+    draw(p, 8);
+    snprintf(buf, sizeof buf, "Lv.%2d", cur->level);
+    rlabel(buf, x + 64, y + 8, 0xffffffffu, sz);
+    snprintf(buf, sizeof buf, "HP %3d", (int32_t)cur->hp);
+    rlabel(buf, x + 168, y + 8, 0xffffffffu, sz);
+    snprintf(buf, sizeof buf, "/%3d", (int32_t)cur->max_hp);
+    rf_measure(buf, g_rm_font, sz);
+    rf_draw(buf, 2, 0, (float)(x + 168), (float)(y + 8), 0xffffffffu, g_rm_font, NULL, 1, 1.0f);
+    if (s->max_hp != cur->max_hp) {
+        int32_t dx = (int32_t)(sz[0] + 168.0f);
+        rs_channel_rect((rchannel *)((uint8_t *)p + 0xb4), (float)(x + dx), (float)(y + 8), 8.0f, 16.0f, 2, 0);
+        snprintf(buf, sizeof buf, "%d", (int32_t)s->max_hp);
+        rf_measure(buf, g_rm_font, sz);
+        change(p, y + 8, x + dx + 8, buf, s->max_hp > cur->max_hp);
+    }
+    float t = floor(cur->str);
+    int32_t old = (int32_t)t;
+    t = floor(s->str);
+    int32_t nw = (int32_t)t;
+    snprintf(buf, sizeof buf, "STR %3d", old);
+    rlabel(buf, x + 80, y + 40, 0xffffffffu, sz);
+    if (old != nw) {
+        rs_channel_rect((rchannel *)((uint8_t *)p + 0xb4), (float)(x + 80), (float)(y + 40), 8.0f, 16.0f, 2, 0);
+        snprintf(buf, sizeof buf, "%d", nw);
+        rf_measure(buf, g_rm_font, sz);
+        change(p, y + 40, x + 88, buf, old < nw);
+    }
+    t = floor(cur->def);
+    old = (int32_t)t;
+    t = floor(s->def);
+    nw = (int32_t)t;
+    snprintf(buf, sizeof buf, "DEF %3d", old);
+    rlabel(buf, x + 188, y + 40, 0xffffffffu, sz);
+    if (old != nw) {
+        rs_channel_rect((rchannel *)((uint8_t *)p + 0xb4), (float)(x + 188), (float)(y + 40), 8.0f, 16.0f, 2, 0);
+        snprintf(buf, sizeof buf, "%d", nw);
+        rf_measure(buf, g_rm_font, sz);
+        change(p, y + 40, x + 196, buf, s->def > old);
+    }
+    t = floor(cur->exp);
+    int32_t exp = (int32_t)t;
+    snprintf(buf, sizeof buf, "Exp %7d", exp);
+    rlabel(buf, x + 352, y + 8, 0xffffffffu, sz);
+    if (cur->level >= 60) snprintf(buf, sizeof buf, "Next Enough");
+    else {
+        t = floor(g_ps->next_exp);
+        snprintf(buf, sizeof buf, "Next %7d", (int32_t)t - exp);
+    }
+    rlabel(buf, x + 352, y + 40, 0xffffffffu, sz);
+    /* PORT-DEBT(save-difficulty-range, simplified, 0x41cc78): as the save list's */
+    const char *diff = (uint32_t)g_ps->difficulty < 3 ? rm_difficulty[g_ps->difficulty] : "";
+    if (*g_ps_catastrophe > 0) {
+        snprintf(name, sizeof name, "%s (Catastrophe)", diff);
+        diff = name;
+    }
+    rf_measure(diff, g_rm_font, sz);
+    rf_draw(diff, 2, 0, (640.0 - sz[0]) - 4.0, 447.0f, 0xffffffffu, g_rm_font, NULL, 1, 1.0f);
+    draw(p, 0x160);
+    draw(p, 0x20c);
+    snprintf(buf, sizeof buf, "%7d", cur->gold);
+    rlabel(buf, x + 456, y + 8, 0xffd0d000u, sz);
+    snprintf(buf, sizeof buf, "%7d", g_ps->emel);
+    rlabel(buf, x + 456, y + 40, 0xff00d0d0u, sz);
+}
+
+/* the previewed stats with one worn id swapped in for the calculation (retail swaps the global) */
+static void with_worn(int32_t *worn, int32_t id, pstats *s, const pequip *e)
+{
+    pequip_fx fx;
+    int32_t keep = *worn;
+    *worn = id;
+    ps_stats_with(s, e, &fx);
+    *worn = keep;
+}
+
+/* FUN_0041cea0: the status panel previewing the selection — category 2 / 3 / 4 a held sword / shield /
+ * armor `id` worn, 5–9 accessory `acc` in slot cat − 5 (taken off when it is already there, moved from
+ * another slot, or the slot emptied for a negative count); otherwise the current stats */
+void rm_stats_preview(void *p, int32_t cat, int32_t id, int32_t acc)
+{
+    pequip e = g_ps->equip;
+    pstats s = g_ps->stats;
+    pequip_fx fx;
+    const int32_t *count = g_ps->count;   /* indexed unchecked, as retail */
+    switch (cat) {
+    case 2: if (id != -1 && count[id] > 0) with_worn(&g_ps->sword, id, &s, &e); break;
+    case 3: if (id != -1 && count[id] > 0) with_worn(&g_ps->shield, id, &s, &e); break;
+    case 4: if (id != -1 && count[id] > 0) with_worn(&g_ps->armor, id, &s, &e); break;
+    case 5: case 6: case 7: case 8: case 9: {
+        if (acc == -1 || !count[acc]) break;
+        int32_t *slots = (int32_t *)((uint8_t *)&e + __builtin_offsetof(pequip, acc)), *slot = &slots[cat - 5];
+        if (count[acc] < 0) *slot = -1;
+        else if (*slot == acc) *slot = -1;
+        else {
+            int32_t was = *slot;
+            for (int32_t i = 0; i < g_ps->nacc; i++)
+                if (slots[i] == acc) { slots[i] = was; break; }
+            *slot = acc;
+        }
+        ps_stats_with(&s, &e, &fx);
+        break;
+    }
+    default: break;
+    }
+    rm_stats_panel(p, &s);
+}
+
+/* FUN_0041d080: the status panel previewing category 4's `id` — 4–9 as the shield, 10–15 as the armor */
+void rm_stats_preview_equip(void *p, int32_t cat, int32_t id)
+{
+    pequip e = g_ps->equip;
+    pstats s = g_ps->stats;
+    if (cat == 4) {
+        if (id >= 4 && id <= 9) with_worn(&g_ps->shield, id, &s, &e);
+        else if (id >= 10 && id <= 15) with_worn(&g_ps->armor, id, &s, &e);
+    }
+    rm_stats_panel(p, &s);
+}
+
 /* FUN_004142b0: the 12-slot counted grid — the slot whose id is the active one gets the frame +0x1188
  * placed on its cell; every slot's count; the cursor +0xBC when the panel has the focus */
 void rm_cgrid12(void *p)

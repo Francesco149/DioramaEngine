@@ -65,3 +65,4 @@ uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float
 extern const float g_u8f[256];            /* retail 0x5373d0: a byte as a unit float, 6-decimal literals */
 uint32_t rs_color_mul(uint32_t a, uint32_t b);                       /* FUN_00416da0 */
 int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y);   /* FUN_00424630 (thiscall) */
+void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1);                       /* FUN_00424860 (thiscall) */

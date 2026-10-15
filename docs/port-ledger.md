@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**184 functions / 61,074 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.51% of bytes); 123 with an rhost hook.
+**190 functions / 65,349 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.96% of bytes); 129 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -39,12 +39,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41a7d0` | `sub_41A7D0` | 482 | `rm_cgrid24` | src/rmenu.c, src/rmenu.h |
 | `0x41ab30` | `ChannelObj11__Update_41AB30` | 73 | `rm_gauge` | src/rmenu.c, src/rmenu.h |
 | `0x41b340` | `ChannelObj12__Update_41B340` | 143 | `rm_status` | src/rmenu.c, src/rmenu.h |
+| `0x41c330` | `sub_41C330` | 2925 | `rm_stats_panel` | src/rmenu.c, src/rmenu.h |
+| `0x41cea0` | `sub_41CEA0` | 443 | `rm_stats_preview` | src/rmenu.c, src/rmenu.h |
+| `0x41d080` | `sub_41D080` | 200 | `rm_stats_preview_equip` | src/rmenu.c, src/rmenu.h |
 | `0x41d700` | `sub_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `Obj_41E550__ResetAll_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `ChannelObj_174__Update_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
 | `0x424630` | `Channel172__sub_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x4247c0` | `Channel172__sub_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
 | `0x4247e0` | `Channel172__sub_4247E0` | 24 | `rs_channel_fade` | src/rsprite.c, src/rsprite.h |
+| `0x424860` | `Channel172__sub_424860` | 31 | `rs_channel_uv` | src/rsprite.c, src/rsprite.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
@@ -59,6 +63,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42dae0` | `sub_42DAE0` | 1818 | `rf_build` | src/rfont.c, src/rfont.h |
 | `0x42e200` | `EffectMgr__FormatTextParticle_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |
 | `0x42e360` | `EffectMgr__SpawnTextParticle_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
+| `0x42e870` | `sub_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
+| `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |

@@ -215,3 +215,12 @@ int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t
     c->h = c->h0 = h;
     return anchor_x;
 }
+
+/* FUN_00424860 (thiscall): the texture rectangle */
+void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1)
+{
+    c->u0 = u0;
+    c->v0 = v0;
+    c->u1 = u1;
+    c->v1 = v1;
+}

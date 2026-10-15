@@ -9,6 +9,7 @@
 #include "rsprite.h"
 #include "rtext.h"
 #include "rfont.h"
+#include "pstats.h"
 
 typedef struct rm_slot40 {                /* 40 bytes: the 20- and 15-slot grids */
     uint32_t pos;                         /* row << 8 | column */
@@ -103,6 +104,9 @@ void rm_infobar_draw(rm_infobar *b);     /* FUN_00417200 (thiscall) */
 int rm_flag_group(int32_t g);             /* FUN_004107e0 (stdcall) */
 void rm_flags_panel(void *p);             /* FUN_00410980 (thiscall) */
 void rm_save_list(void *p);               /* FUN_0041d700 (thiscall) */
+void rm_stats_panel(void *p, const pstats *s);                       /* FUN_0041c330 (thiscall, s by value) */
+void rm_stats_preview(void *p, int32_t cat, int32_t id, int32_t acc);   /* FUN_0041cea0 (thiscall) */
+void rm_stats_preview_equip(void *p, int32_t cat, int32_t id);        /* FUN_0041d080 (thiscall) */
 void rm_cgrid12(void *p);                 /* FUN_004142b0 (thiscall) */
 void rm_cgrid32(void *p);                 /* FUN_00418f60 (thiscall) */
 void rm_cgrid24(void *p);                 /* FUN_0041a7d0 (thiscall) */
