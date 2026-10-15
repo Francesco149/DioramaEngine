@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**289 functions / 114,371 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (12.19% of bytes); 204 with an rhost hook.
+**295 functions / 115,349 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (12.29% of bytes); 208 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -30,6 +30,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
 | `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
+| `0x40bce0` | `sub_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
+| `0x40bd00` | `sub_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd20` | `sub_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
 | `0x40c550` | `CRandom__Reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40cc20` | `CEmprAnimeCtrl__UpdateStatusHUD_40CC20` | 810 | `sh_uresult` | src/rshop.c, src/rshop.h |
@@ -110,6 +112,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
 | `0x4459a0` | `FormatTime_4459A0` | 140 | `fmt_time` | src/rtitle.c, src/rtitle.h |
+| `0x4461d0` | `sub_4461D0` | 354 | `frame_pre` | src/app.c, src/gframe.c, src/gframe.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x46f900` | `sub_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
@@ -209,6 +212,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `sub_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
 | `0x4d8fc0` | `sub_4D8FC0` | 148 | `rs_upload_glow` | src/rxform.c, src/rxform.h |
+| `0x4d9110` | `sub_4D9110` | 195 | `rs_scene_reset` | src/rscene.c, src/rscene.h |
+| `0x4d91e0` | `sub_4D91E0` | 39 | `rs_c3_reset` | src/rscene.c, src/rscene.h |
 | `0x4d93c0` | `sub_4D93C0` | 152 | `rt_snap` | src/rtext.c, src/rtext.h |
 | `0x4d9460` | `sub_4D9460` | 192 | `rs_screen_scale` | src/rsprite.c, src/rsprite.h |
 | `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |
@@ -224,6 +229,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d9e80` | `sub_4D9E80` | 190 | `rs_upload_world` | src/rxform.c, src/rxform.h |
 | `0x4da020` | `sub_4DA020` | 150 | `rs_upload_lights` | src/rxform.c, src/rxform.h |
 | `0x4da0c0` | `sub_4DA0C0` | 53 | `rs_upload_light_world` | src/rxform.c, src/rxform.h |
+| `0x4dab30` | `sub_4DAB30` | 336 | `rs_lights_reset` | src/rscene.c, src/rscene.h |
 | `0x4dad00` | `sub_4DAD00` | 120 | `rs_bind_vb_tris_vs17` | src/rstate.c, src/rstate.h |
 | `0x4dad80` | `sub_4DAD80` | 120 | `rs_bind_vb_quads_vs3` | src/rstate.c, src/rstate.h |
 | `0x4dae80` | `sub_4DAE80` | 181 | `rs_material_shader` | src/rxform.c, src/rxform.h |

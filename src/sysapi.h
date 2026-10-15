@@ -16,6 +16,7 @@ typedef struct sysapi {
     int (*QueryPerformanceFrequency)(int64_t *out);
     void *(*new_arr)(uint32_t n);
     void (*delete_arr)(void *p);
+    uint32_t (*SleepEx)(uint32_t ms, int alertable);   /* rhost: retail's import (its virtual timers fire there) */
 } sysapi_t;
 
 extern sysapi_t g_sys;

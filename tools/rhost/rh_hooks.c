@@ -66,6 +66,7 @@
 #include "rwndtext.h"
 #include "system.h"
 #include "d3denum.h"
+#include "gframe.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -118,7 +119,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
        H_ANI_GET, H_ANI_LOAD, H_ANI_FIND, H_ANI_FRAME, H_ANITEX_CREATE, H_ANITEX_UPLOAD, H_IMG32_CLEAR, H_IMG16_CLEAR,
-       H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT, H_N };
+       H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT,
+       H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -306,6 +308,8 @@ static DWORD (WINAPI *r_tgt)(void);
 static BOOL (WINAPI *r_qpc)(LARGE_INTEGER *);
 static BOOL (WINAPI *r_qpf)(LARGE_INTEGER *);
 static uint32_t b_tgt(void) { return r_tgt(); }
+static DWORD (WINAPI *r_sleepex)(DWORD, BOOL);
+static uint32_t b_sleepex(uint32_t ms, int alertable) { return r_sleepex(ms, alertable); }
 static int b_qpc(int64_t *o) { LARGE_INTEGER v; int r = r_qpc(&v); *o = v.QuadPart; return r; }
 static int b_qpf(int64_t *o) { LARGE_INTEGER v; int r = r_qpf(&v); *o = v.QuadPart; return r; }
 /* retail's CRT operator new[] / delete[] (FLIRT: ??_U@YAPAXI@Z, ??_V@YAXPAX@Z): blocks from retail's arena */
@@ -319,7 +323,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI };
+enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -360,6 +364,14 @@ static void b_title_extra(const void *wnd)
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_TITLE) rh_fatal("gates: the title's call site outside the title");
     gate_call(0x49f300u, g_gc_esp[g_gc_n - 1] - 0x8c, A(wnd), NULL, 0);
 }
+/* FUN_004461d0 has no frame: its call sites 0x4461ed (→ 0x436900) and 0x446314 (→ 0x4405c0) run at its entry ESP */
+static uint32_t gate_sp_framepre(void)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_FRAMEPRE) rh_fatal("gates: a frame-pre call site outside 0x4461d0");
+    return g_gc_esp[g_gc_n - 1];
+}
+static void b_objs_reset(void) { gate_call(0x436900u, gate_sp_framepre(), 0, NULL, 0); }
+static void b_gload(void) { gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
  * and esp,~7; sub esp,53Ch; 3 pushes): its entry ESP from a replaced 0x401cd0, or from GoWndText's draw FUN_0049e040
  * (push ebp; and esp,~3Fh; sub esp,634h; 3 pushes) calling it at 0x49e2fd / 0x49e3f0 (one pushed argument each) */
@@ -456,6 +468,12 @@ static void bind_port(void)
     g_ani = (ani_refs){ (ani_file *)(uintptr_t)0x57a1d8u, (const uint8_t *)(uintptr_t)0x5da362u, (const uint8_t *)(uintptr_t)0x5da31bu, b_ani_load };
     g_dialog_count = (uint32_t *)(uintptr_t)0x559fccu;
     g_rd_fogvs = (float *)(uintptr_t)0x5697b8u;
+    g_gframe = (gframe_refs){ (uint32_t *)(uintptr_t)0x578bf4u, (uint32_t *)(uintptr_t)0x57a184u, (uint32_t *)(uintptr_t)0x578c08u,
+                              (uint8_t *)(uintptr_t)0x5db114u, (uint8_t *)(uintptr_t)0x56eed0u, (uint8_t *)(uintptr_t)0x56eed1u,
+                              b_objs_reset, b_gload };
+    r_sleepex = iat_lookup("SleepEx");
+    if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
+    g_sys.SleepEx = b_sleepex;
     static const char *const rd_names[2] = { (const char *)(uintptr_t)0x53a8a8u, (const char *)(uintptr_t)0x53a8a4u };
     g_rd_devtype_names = rd_names;
     g_rd_os.Direct3DCreate9 = iat_lookup("Direct3DCreate9");     /* rh_d3d's proxying wrapper by now */
@@ -1879,6 +1897,62 @@ static void rep_rd_init(hframe *f)
     g_rdi[1] = g_rd->cfg.behavior;
 }
 
+/* ---- the frame glue (src/gframe.c): frame_pre replaces (its two unported callees through retail call gates); the
+ * renderer's scene resets (src/rscene.c) are stores to bound globals — full-state shadows: retail's outcome saved,
+ * the pre-state put back, the port run on it, the regions compared (retail's outcome stays) ---- */
+static const struct { uint32_t va, n; } SCENE_REGIONS[] = {
+    { 0x5e27b8u, 0xe0u }, { 0x5e6298u, 0x180u }, { 0x5e2780u, 0x38u }, { 0x5dd77cu, 4u }, { 0x5e6130u, 0xe8u } };
+#define SCENE_BYTES (0xe0u + 0x180u + 0x38u + 4u + 0xe8u)
+static void snap_scene(uint8_t *b)
+{
+    for (size_t i = 0; i < sizeof SCENE_REGIONS / sizeof *SCENE_REGIONS; i++) {
+        memcpy(b, (const void *)(uintptr_t)SCENE_REGIONS[i].va, SCENE_REGIONS[i].n);
+        b += SCENE_REGIONS[i].n;
+    }
+}
+static void put_scene(const uint8_t *b)
+{
+    for (size_t i = 0; i < sizeof SCENE_REGIONS / sizeof *SCENE_REGIONS; i++) {
+        memcpy((void *)(uintptr_t)SCENE_REGIONS[i].va, b, SCENE_REGIONS[i].n);
+        b += SCENE_REGIONS[i].n;
+    }
+}
+static void pre_scene(hframe *f) { if ((f->buf = malloc(3 * SCENE_BYTES))) snap_scene(f->buf); }
+static void post_scene(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + SCENE_BYTES, *port = ret + SCENE_BYTES;
+    snap_scene(ret);
+    put_scene(pre);
+    if (f->h == &H[H_RS_SCENE_RESET]) rs_scene_reset();
+    else if (f->h == &H[H_RS_C3_RESET]) rs_c3_reset();
+    else rs_lights_reset();
+    snap_scene(port);
+    put_scene(ret);
+    f->h->compared++;
+    if (memcmp(port, ret, SCENE_BYTES)) {
+        uint32_t i = 0; while (port[i] == ret[i]) i++;
+        size_t r = 0; uint32_t o = i;
+        while (o >= SCENE_REGIONS[r].n) { o -= SCENE_REGIONS[r].n; r++; }
+        diverged(f->h, "%08x: retail %02x port %02x", SCENE_REGIONS[r].va + o, ret[i], port[i]);
+    }
+}
+static void rep_scene(hframe *f)
+{
+    if (f->h == &H[H_RS_SCENE_RESET]) rs_scene_reset();
+    else if (f->h == &H[H_RS_C3_RESET]) rs_c3_reset();
+    else rs_lights_reset();
+}
+static long g_fp[3];     /* frame_pre: calls, scene changes, continue / load */
+static void rep_frame_pre(hframe *f)
+{
+    const uint32_t fl = *g_gframe.flags;
+    g_fp[0]++; g_fp[1] += (fl & 2) != 0; g_fp[2] += (fl & 1) != 0;
+    gc_push(GC_FRAMEPRE, f->esp);
+    f->r_eax = (uint32_t)frame_pre();
+    gc_pop();
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -2084,6 +2158,10 @@ static hook_t H[H_N] = {
     [H_RD_CLAMP]        = { "rd_enum_clamp",       0x4efa80u, 12, pre_rd_clamp, post_rd_clamp, NULL },
     [H_RD_CAPS]         = { "rd_cfg_caps",         0x4d6ed0u, 12, pre_rd_caps, post_rd_caps, NULL },
     [H_RD_INIT]         = { "rd_init",             0x4d8800u, 0, NULL, NULL, rep_rd_init },
+    [H_FRAME_PRE]       = { "frame_pre",           0x4461d0u, 0, NULL, NULL, rep_frame_pre },
+    [H_RS_SCENE_RESET]  = { "rs_scene_reset",      0x4d9110u, 0, pre_scene, post_scene, rep_scene },
+    [H_RS_C3_RESET]     = { "rs_c3_reset",         0x4d91e0u, 0, pre_scene, post_scene, rep_scene },
+    [H_RS_LIGHTS_RESET] = { "rs_lights_reset",     0x4dab30u, 0, pre_scene, post_scene, rep_scene },
 };
 
 void rh_hooks_install(void)
@@ -2210,6 +2288,7 @@ void rh_hooks_report(void)
         rh_log("hook-note anitex creates %ld (32-bit %ld) uploads %ld (32-bit %ld)\n", g_atx[0], g_atx[1], g_atx[2], g_atx[3]);
     if (H[H_IMG32_RLE].mode == 1 || H[H_IMG16_RLE].mode == 1) rh_log("hook-note img_rle pixels 32-bit %ld 16-bit %ld\n", g_rle[0], g_rle[1]);
     if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
+    if (H[H_FRAME_PRE].mode == 2) rh_log("hook-note frame_pre calls %ld scene changes %ld continue/load %ld\n", g_fp[0], g_fp[1], g_fp[2]);
     if (H[H_RD_INIT].mode == 2) rh_log("hook-note rd_init calls %ld behavior %08lx\n", g_rdi[0], (unsigned long)g_rdi[1]);
     if (H[H_WNDTEXT_DRAW].mode == 2)
         rh_log("hook-note wndtext_draw calls %ld faces %ld beside %ld face changes %ld uploads %ld texts %ld cues %ld\n", g_wt[0], g_wt[1], g_wt[2],

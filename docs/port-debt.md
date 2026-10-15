@@ -10,23 +10,23 @@
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
 | `rterror-report` | stub | `0x4c3f70` | src/ani.c:51 | retail formats the message from the status code and the |
-| `activate-side-effects` | stub | `0x408720` | src/app.c:105 | working-set sizes, sound pause/resume |
-| `wndproc` | simplified | `0x408820` | src/app.c:130 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
-| `subsys` | stub | `0x4cff00` | src/app.c:192 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
-| `engine-config` | simplified | `0x406960` | src/app.c:212 | audio / input config blocks, key assignments, priority + affinity |
-| `profile-dir` | simplified | `0x4d8b40` | src/app.c:228 | Win9x / pre-Vista branches (fsetup.dll, |
-| `engine-ini` | simplified | `0x4068e0` | src/app.c:268 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x40a320` | src/app.c:282 | command line (0x406270), axis tables (0x4347d0), |
-| `device-lost` | stub | `0x40ae30` | src/app.c:301 | D3DERR_DEVICENOTRESET → full device reset |
-| `frame-pre` | stub | `0x4461d0` | src/app.c:304 |  |
-| `lag` | stub | `0x4d3bf0` | src/app.c:305 |  |
-| `input-poll` | stub | `0x4d3fe0` | src/app.c:317 |  |
-| `update` | stub | `0x4390c0` | src/app.c:320 | the game's per-sub-step update (regions, actors, …) |
-| `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:322 | the game's render |
-| `mode-switch` | stub | `0x40ae30` | src/app.c:352 | windowed ↔ fullscreen device reset |
-| `post-init` | stub | `0x40ad10` | src/app.c:368 |  |
-| `shutdown` | stub | `0x40a820` | src/app.c:373 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:399 | structured-exception → C++ translation + crash report |
+| `activate-side-effects` | stub | `0x408720` | src/app.c:106 | working-set sizes, sound pause/resume |
+| `wndproc` | simplified | `0x408820` | src/app.c:131 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
+| `subsys` | stub | `0x4cff00` | src/app.c:193 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
+| `engine-config` | simplified | `0x406960` | src/app.c:213 | audio / input config blocks, key assignments, priority + affinity |
+| `profile-dir` | simplified | `0x4d8b40` | src/app.c:229 | Win9x / pre-Vista branches (fsetup.dll, |
+| `engine-ini` | simplified | `0x4068e0` | src/app.c:269 | SSTPEnable, HighResoText |
+| `app-init` | stub | `0x40a320` | src/app.c:283 | command line (0x406270), axis tables (0x4347d0), |
+| `device-lost` | stub | `0x40ae30` | src/app.c:302 | D3DERR_DEVICENOTRESET → full device reset |
+| `lag` | stub | `0x4d3bf0` | src/app.c:306 |  |
+| `input-poll` | stub | `0x4d3fe0` | src/app.c:318 |  |
+| `update` | stub | `0x4390c0` | src/app.c:321 | the game's per-sub-step update (regions, actors, …) |
+| `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:323 | the game's render |
+| `mode-switch` | stub | `0x40ae30` | src/app.c:353 | windowed ↔ fullscreen device reset |
+| `post-init` | stub | `0x40ad10` | src/app.c:369 |  |
+| `shutdown` | stub | `0x40a820` | src/app.c:374 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:400 | structured-exception → C++ translation + crash report |
+| `frame-pre-calls` | stub | `0x436900` | src/gframe.c:11 | the object pools' reset and the continue / load |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:129 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |

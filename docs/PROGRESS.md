@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the frame-pre hook, the scene resets
+- `src/gframe.c`: `FUN_004461d0` (before each frame's update: a new scene → the object pools' reset, the renderer's scene
+  reset, c3, the default lights, their copy into the save block, one forced lag step; a continue / load → around it the
+  credits timer held (`FUN_0040bce0` / `FUN_0040bd00`) and the yield flag off). `src/rscene.c`: `FUN_004d9110`,
+  `FUN_004d91e0`, `FUN_004dab30`. The port's frame calls it (retires PORT-DEBT frame-pre); its callees `0x436900` /
+  `0x4405c0` stay retail behind gates (2 scrub-before sites; corpus --check PASS). `g_sys.SleepEx` (rhost: retail's import).
+- Evidence: verify 0 divergences (`rs_scene_reset` 346,859 calls, `rs_c3_reset` / `rs_lights_reset` 206); hybrid 201
+  port functions → 9/9 = pure.
+
 ## 2026-10-15 — the Direct3D device init
 - `src/d3denum.c`: the DirectX-SDK-style enumeration `FUN_004f0500` (adapters × HAL / REF × display sizes: depth formats
   `FUN_004efb50` / `0x4efb10`, multisampling, texture formats, vertex processing, refresh rates; sizes sorted by

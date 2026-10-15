@@ -18,4 +18,10 @@ static int real_qpf(int64_t *o) { *o = 10000000; return 1; }
 static void *real_new_arr(uint32_t n) { return malloc(n ? n : 1); }   /* MSVC new[](0) is a valid block */
 static void real_delete_arr(void *p) { free(p); }
 
-sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr };
+#ifdef _WIN32
+static uint32_t real_SleepEx(uint32_t ms, int alertable) { return SleepEx(ms, alertable); }
+#else
+static uint32_t real_SleepEx(uint32_t ms, int alertable) { (void)ms; (void)alertable; return 0; }
+#endif
+
+sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr, real_SleepEx };

@@ -48,3 +48,7 @@ _Static_assert(sizeof(rspecial) == 0x38, "rspecial");
 
 extern rscene *g_scene;
 extern rspecial *g_rspecial;
+
+void rs_scene_reset(void);                /* FUN_004d9110: the layers emptied, the batches' bookkeeping reset */
+void rs_c3_reset(void);                   /* FUN_004d91e0: VS c3 = 0, 0, 0.0125, 0.4 */
+void rs_lights_reset(void);               /* FUN_004dab30: the default light terms */

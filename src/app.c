@@ -7,6 +7,7 @@
  * FUN_0040b0a0 (frame FUN_0040ae90), shutdown 0x40a820 (unported VAs are cited bare). */
 #include "app.h"
 #include "crandom.h"
+#include "gframe.h"
 #include "ini.h"
 #include "mbcs.h"
 #include "nnk.h"
@@ -301,7 +302,7 @@ static int32_t frame(void)
         /* PORT-DEBT(device-lost, stub, 0x40ae30): D3DERR_DEVICENOTRESET → full device reset */
         return r == D3DERR_DEVICELOST || r == D3DERR_DEVICENOTRESET ? 0 : r;
     }
-    /* PORT-DEBT(frame-pre, stub, 0x4461d0) */
+    frame_pre();                                                        /* FUN_004461d0 */
     if (pacer_measure()) { /* PORT-DEBT(lag, stub, 0x4d3bf0) */ }
     if ((g_pump_iter & 0xF) == 0) SleepEx(g_rd->cfg.wait_vsync != 0, TRUE);
     g_pump_iter++;

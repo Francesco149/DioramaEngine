@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **289 retail functions** cited (114,371 of 938,608 game bytes, 12.19%), 204 with an rhost hook — `docs/port-ledger.md`.
+- Port: **295 retail functions** cited (115,349 of 938,608 game bytes, 12.29%), 208 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **42** open — `docs/port-debt.md`.
 
 ## Current front
@@ -96,9 +96,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `0x4efad0`, `0x4efa80`, `0x4efa50`, `0x4f0ed0`), the config validation `0x4d8100` (quirk #4) and reset `0x4d7df0` /
   `0x4d2c90` / `0x4d6ed0`, `0x4d8710`, `0x4d78d0`, the gamma ramp `0x4d7c40` (its pow: PORT-DEBT gamma-pow), and the port's
   own boot goes through it (`app.c` reads the `[renderer]` block of `0x406960`; `ini_get_guid` `0x4c9060`).
-  **★ NEXT: the frame-pre hook `0x4461d0`** (354 B; every frame) with its callees — `0x4405c0` (868 B: the "continue" /
-  "load" handling and the animation table's sweep, which frees the archives not used since the last map change),
-  `0x436900`, `0x40bce0` / `0x40bd00`, `0x4d9110` / `0x4d91e0`, `0x4dab30`.
+  The frame-pre hook `0x4461d0` is ported (`src/gframe.c`; the scene resets `0x4d9110` / `0x4d91e0` / `0x4dab30` in
+  `src/rscene.c`); its two gameplay callees stay retail behind call gates (PORT-DEBT frame-pre-calls).
+  **★ NEXT: the object pools** — the frame's dead-object sweep `0x436500` (1 KB, every frame: virtual destructors through
+  gates) and the pools' reset `0x436900` (1.8 KB, gated from frame_pre); the pool manager (`0x435d20` alloc / `0x435e10` /
+  `0x497100` remove) and the live lists (`0x559f80`, `0x559fc0` GoWndDialog's, `0x55a02c` GoWndText's, the particles'
+  `0x55a074`, …) they share. Then continue / load `0x4405c0` (868 B: the animation table's sweep among it).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
