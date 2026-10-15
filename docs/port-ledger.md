@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**190 functions / 65,349 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.96% of bytes); 129 with an rhost hook.
+**191 functions / 66,005 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.03% of bytes); 130 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -72,6 +72,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
+| `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |

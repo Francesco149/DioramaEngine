@@ -155,6 +155,15 @@ that never touch them — `0x41172b` loads a flag's group into EDX, calls `0x410
 Before, replace returned EDX = 0 and ECX = the return address: town-shop-2 then placed one channel's UVs
 differently (shadow saw nothing — the return value was right).
 
+**Entry hooks (2026-10-15):** a function reached only through pointers (a render task the flush calls by
+register) has no call site to redirect; its row's `.entry = 1` makes replace mode also write a `jmp` to the
+hook stub over its first instruction (the stack there is a call site's, so the stub is the same). Replace
+only — shadow needs retail's body.
+
+**d3dx9_43.dll is delay-loaded (2026-10-15):** a static import mapped it before `main()` reserved the fixed
+ranges, and its ASLR base persists while any process maps it — once it sat at 0x66cb0000, inside the sound
+pool. `build.sh` links a dlltool delay library; the DLL loads after the reservations.
+
 **Retail call gates (2026-10-15):** a port function that calls retail code — an unported callee,
 a draw callback — does it through a per-call-site pointer (e.g. `src/rflush.h` `g_rflush_calls`),
 which rhost binds to a gate: the callee runs on retail's stack at the ESP retail's own call would
@@ -205,6 +214,7 @@ dword → read the writer.
 | `rm_flag_group`, `rm_flags_panel` | `FUN_004107e0` (stdcall; the flag bytes 0x57a16c bound) / `FUN_00410980` (thiscall on 0x5afb70; the flags' group table 0x558474 bound) | `src/rmenu.c` — the group test shadow + replace, the panel **replace only** | shadow (2026-10-15): group test 528 calls → 0 diverge; hybrid 119 functions → 7/7 = pure (needs replace's ECX / EDX hand-back: 0x41172b), the panel 1,980 draws — only its head: the body (+0x2C0 shown, states 3–4) never runs |
 | `rm_save_list` | `FUN_0041d700` (thiscall; the save summaries 0x572e48 bound, the difficulty names 0x530b30 transcribed + checked) | `src/rmenu.c` — **replace only** | hybrid (2026-10-15) 120 functions → 7/7 = pure: 4,335 lists (loaded slots: town-shop-2 5, empty ones). Never run: a broken save, mode 3, a Catastrophe save |
 | `ps_equip_fx`, `ps_stats_with`, `rs_channel_uv`, `rm_stats_panel` / `_preview` / `_preview_equip` | `FUN_0042e870` / `FUN_0042eca0` (cdecl; the player block 0x5799d0, the item table 0x57dc08, the Catastrophe flag 0x57a014 bound) / `FUN_00424860` (thiscall, pops 16) / `FUN_0041c330` (thiscall, 13 dwords by value, pops 0x34) `FUN_0041cea0` `FUN_0041d080` | `src/pstats.c`, `src/rsprite.c`, `src/rmenu.c` — the stat calculation, its wrapper and the UV setter shadow + replace (both output blocks compared); the panel and its builders **replace only** | shadow (2026-10-15): stat calc 20,560 calls (worn sword / shield everywhere, armor 1,292 in town-shop-2), wrapper 715, UV 126k → 0 diverge; hybrid 126 functions → 7/7 = pure (panel 7,876 draws). Accessories: not counted |
+| `rm_menu_draw` | `FUN_0049c450` (cdecl render task; the menu's statics 0x5a1db0.. bound; **entry hook**: no direct call sites) | `src/rmenu.c` — **replace only** | hybrid (2026-10-15) 127 functions → 7/7 = pure: 14,882 menu frames, tabs 0–6 all drawn |
 | `rt_snap`, `rt_draw`, `d3dvbuf_put` | `FUN_004d93c0` (cdecl, in place) / `FUN_004e0720` (thiscall on a text object, pops 28) / `FUN_0042c970` (thiscall on a VB, 28-byte vertices; callers test AL) | `src/rtext.c`, `src/d3dbuf.c` — snap: shadow + replace; the others **replace only** | shadow (2026-10-15): snap 72k calls (720p / 5:4 scaling), 0 diverge; hybrid, 5 scenarios: text quads 15,582 / scenario (field-menus 8,865 incl. the channels'), VB puts ~80k → = pure; only `scaled` text objects run (unscaled path, y fit never) |
 | `rs_*` (set_texture, set_tss, set_sampler, bind_shader, invalidate, defaults, select, select_cached, the 5 fixed-VB binders, the 4 SetIndices) | `FUN_00424aa0` `FUN_00442750` `FUN_0043dba0` `FUN_004d9e10` `FUN_004e2cd0` `FUN_004e1220` `FUN_004e1880` `FUN_00424a80` `FUN_004d9600/680/700/780/860` `FUN_004d9980/99a0/99c0/99e0` (cdecl, on retail's state shadow 0x5d9568 + device block 0x5da308) | `src/rstate.c` — **replace only** | hybrid newgame-intro: select 456,463 (+ cached 269,166; the `hook-note` line counts combiners — 0 / 1 / 2 only — and the id bits seen), bind_shader 712,731, set_texture 624,327, binders 255,281, SetIndices 305,801, invalidate + defaults 1 → = pure (0 calls: `0x4d9780`, `0x4d99e0`; set_tss / set_sampler run inside the port's select) |
 
@@ -216,6 +226,8 @@ pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,5
 `rhost.py hybrid` (2026-10-15): 64 port functions replacing retail at once, the draw-list flush
 and the mesh material included → PASS (frame, mt=330, state_sem `eb65bdbe082c0627`, d3d `1d5d4865127afef1` — blessed with
 data pointers as DATA markers and the uninit-fix sites), ~1,100 fps.
+
+`rhost.py hybrid` (2026-10-15, the pause menu's draw): 127 port functions over 7 scenarios → PASS.
 
 `rhost.py hybrid` (2026-10-15, the status panel + stat calculation): 126 port functions over 7 scenarios → PASS.
 

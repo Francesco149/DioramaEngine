@@ -76,6 +76,19 @@ _Static_assert(sizeof(rm_saveinfo) == 168 && __builtin_offsetof(rm_saveinfo, sta
 
 extern rm_saveinfo *g_rm_saves;           /* retail 0x572e48 */
 extern const char *const rm_difficulty[3];   /* retail 0x530b30 */
+/* the pause menu's objects (GoWndMain2's statics, retail .bss 0x5a1db0..0x5b5304), by offset from g_rm_menu */
+enum {
+    RM_TABS = 0x0,                        /* the tab bar (0x41e550); its +8 = the open tab */
+    RM_GRID9 = 0x820, RM_GRID8 = 0x1bb0,  /* their +4: the selected row */
+    RM_GRID15 = 0x2d38, RM_GRID20 = 0x4ce0, RM_CGRID12 = 0x7698, RM_CGRID32 = 0x88d0, RM_CGRID24 = 0xb8a8,
+    RM_FLAGS = 0xddc0, RM_SAVES = 0xfe48, RM_PANEL3A = 0x10a70, RM_PANEL3B = 0x10de0, RM_PANEL2 = 0x11150,
+    RM_STATUS = 0x11418, RM_STATS = 0x126c8, RM_INFOBAR = 0x12980,
+    RM_TOP = 0x133f0,                     /* +8 a channel drawn last unless the byte +0xB4 is set */
+    RM_SHADE = 0x134a8,                   /* the channel between a tab's panels */
+    RM_MENU_SIZE = 0x13554
+};
+extern uint8_t *g_rm_menu;                /* retail 0x5a1db0 */
+
 extern rtext *g_rm_text;                  /* retail 0x57db48: the menus' text object */
 extern rbmfont *g_rm_font;                /* retail 0x57d378: the menus' bitmap font */
 extern rm_slot40 *g_rm_grid20;            /* retail 0x558738 */
@@ -107,6 +120,7 @@ void rm_save_list(void *p);               /* FUN_0041d700 (thiscall) */
 void rm_stats_panel(void *p, const pstats *s);                       /* FUN_0041c330 (thiscall, s by value) */
 void rm_stats_preview(void *p, int32_t cat, int32_t id, int32_t acc);   /* FUN_0041cea0 (thiscall) */
 void rm_stats_preview_equip(void *p, int32_t cat, int32_t id);        /* FUN_0041d080 (thiscall) */
+void rm_menu_draw(void *unused, const void *wnd);   /* FUN_0049c450 (the render task GoWndMain2 0x49c730 registers) */
 void rm_cgrid12(void *p);                 /* FUN_004142b0 (thiscall) */
 void rm_cgrid32(void *p);                 /* FUN_00418f60 (thiscall) */
 void rm_cgrid24(void *p);                 /* FUN_0041a7d0 (thiscall) */

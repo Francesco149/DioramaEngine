@@ -4,6 +4,7 @@
 #include <string.h>
 #include "rmenu.h"
 #include "strutil.h"
+#include "rxform.h"
 
 static rm_slot40 s_grid20[20], s_grid15[15];
 static rm_slot36 s_grid9[9], s_grid8[8];
@@ -11,6 +12,8 @@ static rm_cslot s_cgrid12[12], s_cgrid32[32], s_cgrid24[24];
 static int32_t s_active_id;
 static uint8_t s_flags[15];
 static rm_saveinfo s_saves[8];
+static uint8_t s_menu[RM_MENU_SIZE] __attribute__((aligned(16)));
+uint8_t *g_rm_menu = s_menu;
 static int32_t s_flag_group[15 * 10];
 /* PORT-DEBT(menu-grids, stub, 0x558738): the slot grids' initial .data contents (0x558738..0x5598a8:
  * positions, icons, links) are not transcribed — the menu logic that reads them is not ported either */
@@ -519,4 +522,69 @@ void rm_infobar_draw(rm_infobar *b)
     rf_draw(b->top, 2, 0, 8.0 + r->x, r->y + 8.0, r->diffuse, g_rm_font, NULL, 1, 1.0f);
     rf_measure(b->bottom, g_rm_font, sz);
     rf_draw(b->bottom, 2, 0, ((r->w + r->x) - sz[0]) - 4.0, (r->h + r->y) - sz[1], r->diffuse, g_rm_font, NULL, 1, 1.0f);
+}
+
+#define M(off) ((void *)(g_rm_menu + (off)))
+
+/* FUN_0049c450: the pause menu — the camera constants, the tab bar, the item description, then the open
+ * tab: 0 the item lists (the category list, the shade, the status panel previewing the selected
+ * item, the list the category selects), 1 the flags tab (its 32- or 24-slot grid; unless that is in
+ * state 2: the shade, the status panel, the flags panel), 2 / 5 and 4 the save lists (load / save) with
+ * their panels, 3 / 6 the status tab (the shade fading to white, or to clear in state 4). Catastrophe
+ * mode swaps the 9-row list for the 8-row one (no 12-grid) and the 32-grid for the 24-grid. Last the
+ * top channel (retail's shared tail 0x40b1c0). `wnd`: GoWndMain2, its +0x170 the preview category. */
+void rm_menu_draw(void *unused, const void *wnd)
+{
+    (void)unused;
+#define CAT (*(const int32_t *)((const uint8_t *)wnd + 0x170))
+    rs_upload_camera();
+    rm_tabs(M(RM_TABS));
+    rm_infobar_draw(M(RM_INFOBAR));
+    switch (i32(M(RM_TABS), 8)) {
+    case 0: {
+        int cata = *g_ps_catastrophe > 0;
+        void *list = M(cata ? RM_GRID8 : RM_GRID9);
+        if (cata) rm_grid8(list);
+        else rm_grid9(list);
+        rs_channel_draw(M(RM_SHADE));
+        int32_t acc = rm_icon20(M(RM_GRID20)), id = rm_icon15(M(RM_GRID15));
+        rm_stats_preview(M(RM_STATS), CAT, id, acc);
+        uint32_t row = (uint32_t)i32(list, 4);
+        if (row <= 2) rm_grid15(M(RM_GRID15));
+        else if (row <= 7) rm_grid20(M(RM_GRID20));
+        else if (row == 8 && !cata) rm_cgrid12(M(RM_CGRID12));
+        break;
+    }
+    case 1: {
+        void *g = M(*g_ps_catastrophe > 0 ? RM_CGRID24 : RM_CGRID32);
+        if (*g_ps_catastrophe > 0) rm_cgrid24(g);
+        else rm_cgrid32(g);
+        if (i32(g, 0) == 2) break;
+        rs_channel_draw(M(RM_SHADE));
+        rm_stats_preview(M(RM_STATS), CAT, -1, -1);
+        rm_flags_panel(M(RM_FLAGS));
+        break;
+    }
+    case 2: case 5:
+        rm_save_list(M(RM_SAVES));
+        rs_channel_draw(M(RM_SHADE));
+        rm_panel_3rows_a(M(RM_PANEL3A));
+        rm_panel_2rows(M(RM_PANEL2));
+        break;
+    case 4:
+        rm_save_list(M(RM_SAVES));
+        rs_channel_draw(M(RM_SHADE));
+        rm_panel_3rows_b(M(RM_PANEL3B));
+        rm_panel_2rows(M(RM_PANEL2));
+        break;
+    case 3: case 6:
+        rm_status(M(RM_STATUS));
+        rs_channel_draw(M(RM_SHADE));
+        if (i32(M(RM_STATUS), 0) == 4) rs_channel_fade(M(RM_SHADE), 0x00ffffffu, 0, 16.0f);
+        else rs_channel_fade(M(RM_SHADE), 0xffffffffu, 0, 56.0f);
+        break;
+    default: break;
+    }
+    if (!*((uint8_t *)M(RM_TOP) + 0xb4)) draw(M(RM_TOP), 8);
+#undef CAT
 }

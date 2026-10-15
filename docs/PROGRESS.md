@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the pause menu's draw; rhost entry hooks, D3DX delay-loaded
+- `src/rmenu.c`: `FUN_0049c450`, the pause menu's render task (GoWndMain2 registers it): camera constants, tab
+  bar, item description, the open tab's panels (items, flags, load / save, status; Catastrophe-mode variants),
+  the top channel (retail's tail 0x40b1c0). The menu's statics bound as one block (`g_rm_menu`, 0x5a1db0).
+  With it the whole pause menu draws through the port.
+- rhost: `.entry` hooks — replace-only hooks for functions reached through pointers patch a jmp at the entry
+  (retail's flush calls render tasks by register: no call sites). `d3dx9_43.dll` is delay-loaded: its ASLR
+  base (0x66cb0000, kept while another process maps it) sat in the sound pool, killing every run at frame 0.
+- Evidence: hybrid 127 port functions → 7/7 = pure; menu frames 14,882, every tab value 0–6 drawn.
+
 ## 2026-10-15 — the status panel, the stat calculation
 - `src/rmenu.c`: the status panel `FUN_0041c330` (Lv, HP, STR, DEF, Exp / Next, difficulty, gold, Emel; a
   preview's changed max HP / STR / DEF get an up / down arrow and the new value — max HP compares floats, STR

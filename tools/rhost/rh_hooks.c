@@ -56,6 +56,7 @@ typedef struct {
     void (*post)(hframe *);              /* shadow: after — the port on the pre-state, compare */
     void (*rep)(hframe *);               /* replace: the port instead of retail (NULL: shadow only) */
     uint8_t fret;                        /* returns a double in st0 (rows: `.fret = 1`) */
+    uint8_t entry;                       /* reached through pointers (a render task): replace also jmps from the entry */
     int mode;                            /* 0 off, 1 shadow, 2 replace */
     uint32_t every;
     long calls, compared, diverge, skipped; char first[256];
@@ -89,7 +90,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
        H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_SAVE_LIST, H_RM_STATS, H_RM_STATS_PREVIEW, H_RM_STATS_PREVIEW_EQ,
-       H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -372,6 +373,7 @@ static void bind_port(void)
     g_rm_flag_group = (const int32_t *)(uintptr_t)0x558474u;
     g_rm_saves = (rm_saveinfo *)(uintptr_t)0x572e48u;
     g_ps = (pstate *)(uintptr_t)0x5799d0u;
+    g_rm_menu = (uint8_t *)(uintptr_t)0x5a1db0u;
     g_ps_items = (pitem *)(uintptr_t)0x57dc08u;
     g_ps_catastrophe = (int32_t *)(uintptr_t)0x57a014u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
@@ -1116,6 +1118,13 @@ static void post_rs_ch_uv(hframe *f)
     if (memcmp(&c, (void *)(uintptr_t)f->ecx, sizeof c)) diverged(f->h, "%08x (%g, %g, %g, %g)", f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3));
 }
 static void rep_rs_ch_uv(hframe *f) { rs_channel_uv((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3)); }
+static long g_rmm[8];   /* rm_menu_draw by open tab (7: other) */
+static void rep_rm_menu(hframe *f)
+{
+    uint32_t t = (uint32_t)*(int32_t *)(g_rm_menu + RM_TABS + 8);
+    g_rmm[t < 7 ? t : 7]++;
+    rm_menu_draw((void *)(uintptr_t)f->a[0], (const void *)(uintptr_t)f->a[1]);
+}
 static void rep_rm_stats(hframe *f)
 {
     void *p = (void *)(uintptr_t)f->ecx;
@@ -1321,6 +1330,7 @@ static hook_t H[H_N] = {
     [H_RM_STATS_PREVIEW_EQ] = { "rm_stats_preview_equip", 0x41d080u, 8, NULL, NULL, rep_rm_stats },
     [H_PS_EQUIP_FX]     = { "ps_equip_fx",         0x42e870u, 0, pre_ps_equip_fx, post_ps_equip_fx, rep_ps_equip_fx },
     [H_PS_STATS_WITH]   = { "ps_stats_with",       0x42eca0u, 0, NULL, post_ps_stats_with, rep_ps_stats_with },
+    [H_RM_MENU]         = { "rm_menu_draw",        0x49c450u, 0, NULL, NULL, rep_rm_menu, .entry = 1 },
     [H_RS_CH_UV]        = { "rs_channel_uv",       0x424860u, 16, pre_rs_ch_uv, post_rs_ch_uv, rep_rs_ch_uv },
     [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
@@ -1349,9 +1359,17 @@ void rh_hooks_install(void)
         if (h->mode == 1 && !h->post) rh_fatal("hook %s: replace only (calls Direct3D: gate = hybrid state + --d3d stream)", name);
         h->every = every;
         if (!h->mode) continue;
-        int n = redirect_calls_chain(h->va, entry_stub((int)(h - H)));
-        rh_log("hook %s:%s @%08x every=%u: %d call sites\n", mode, name, h->va, every, n);
-        if (!n) rh_fatal("hook %s: no direct call sites", name);
+        void *stub = entry_stub((int)(h - H));
+        int n = redirect_calls_chain(h->va, stub);
+        if (h->entry && h->mode == 2) {
+            /* callers through pointers (retail's flush calls render tasks by register): the stack at the entry is
+             * a call site's, so the stub runs unchanged; retail's body is never entered (replace only) */
+            uint8_t *q = (uint8_t *)(uintptr_t)h->va;
+            q[0] = 0xE9;
+            *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)stub - (h->va + 5));
+        }
+        rh_log("hook %s:%s @%08x every=%u: %d call sites%s\n", mode, name, h->va, every, n, h->entry && h->mode == 2 ? " + the entry" : "");
+        if (!n && !(h->entry && h->mode == 2)) rh_fatal("hook %s: no direct call sites%s", name, h->entry ? " (entry hooks: replace only)" : "");
     }
     free(b);
 }
@@ -1396,6 +1414,7 @@ void rh_hooks_report(void)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
     if (H[H_RF_BUILD].mode == 1) rh_log("hook-note rf_build screen %ld fitted %ld glyphs %ld\n", g_rfb[0], g_rfb[1], g_rfb[2]);
     if (H[H_STR_SUBST_APPLY].mode == 1) rh_log("hook-note str_subst_apply table-on %ld changed %ld\n", g_subst[0], g_subst[1]);
+    if (H[H_RM_MENU].mode == 2) rh_log("hook-note rm_menu_draw tabs %ld %ld %ld %ld %ld %ld %ld other %ld\n", g_rmm[0], g_rmm[1], g_rmm[2], g_rmm[3], g_rmm[4], g_rmm[5], g_rmm[6], g_rmm[7]);
     if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);

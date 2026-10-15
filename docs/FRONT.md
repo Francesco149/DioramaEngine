@@ -61,10 +61,11 @@
   grids `0x4142b0` / `0x418f60` / `0x41a7d0` (the last never runs) + the channel placer `0x424630`, the flags
   panel `0x410980` + its group test `0x4107e0` (the panel's body never runs), the save list `0x41d700`, the status
   panel `0x41c330` with its previews `0x41cea0` / `0x41d080` and the stat calculation `0x42eca0` / `0x42e870`
-  (`src/pstats.c`, the player block 0x5799d0). **★ NEXT:** the 35
-  HUD / menu callers of the channel (the 2D screen; the pause menu's draw `0x49c450`, registered by
-  `GoWndMain2` `0x49c730`, tab `0x5a1db8` — all its drawers are done (`src/rmenu.c`); left: the draw itself
-  `0x49c450`), then the text objects' setup / release `0x4df590` /
+  (`src/pstats.c`, the player block 0x5799d0), and the pause menu's draw itself `0x49c450` (a render task:
+  rhost entry hook) — the whole pause menu. **★ NEXT:** the channel's other callers the corpus runs — the
+  HUD `0x4450b0` (1.3 KB, every scenario), `0x498a20`, `0x4a5f50` (4.8 KB), `0x40bd20`; the shop window
+  (town-shop-2 only: `0x49d620` / `0x49d520`, `0x420da0` `0x4210b0` `0x421ef0` `0x4230e0` `0x4243f0`) — then
+  the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
