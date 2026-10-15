@@ -168,6 +168,13 @@ and `push_back` (`0x4dcb70`) copies all 136 bytes into the cache's heap vector. 
 stack garbage in state (seen as `0x00500200` vs `0x00000200`). rhost zeroes it where the two
 bytes are stored (`[esp+0x32]` at `0x4dce02`).
 
+The record's tail is garbage too: the name is zeroed `+0x10..+0x5F` (`memset` 0x50), the texture
+loader `0x4de6e0` zeroes its image info `+0x60..+0x7B`, the model loader `0x4e7ff0` writes only
+`+4` — so `+0x7C..+0x87` (textures) and `+0x60..+0x87` (models) keep whatever the stack held. Usually
+retail's own (deterministic) values; in `town-shop-2` a texture record (`data\menu\Back00.dds`) kept
+a pointer a system DLL had left there — a different address every run (2 state hashes over
+`det -n 2`). rhost widens the `memset` to `0x78` (`push 50h` → `push 78h` at `0x4dcdf0`).
+
 ## 16. A y-anchored screen channel swaps two vertices on tall screens
 
 `FUN_00425500` (draw a 2D screen channel) builds its strip as x0/y0, x0/y1, x1/y0, x1/y1. When

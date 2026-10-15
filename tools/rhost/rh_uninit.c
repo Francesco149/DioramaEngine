@@ -32,6 +32,10 @@ static const uninit_site SITES[] = {
      * whole (0x4dcb70): zero the padding where the two bytes are stored ([esp+0x30] here) */
     { "dx9", "4dccd0 record padding", 0x4dce02u, 8, { 0x88, 0x4C, 0x24, 0x30, 0x89, 0x54, 0x24, 0x34 }, { 0 },
       { 0x66, 0xC7, 0x44, 0x24, 0x32, 0x00, 0x00 }, 7 },   /* mov word [esp+0x32],0 */
+    /* quirk #15, the tail: the same record's +0x60..+0x87 — the texture loader 0x4de6e0 zeroes
+     * +0x60..+0x7B only, the model loader 0x4e7ff0 none of it: widen the name's memset (+0x10, 0x50
+     * bytes, before either loader runs) to the record's end */
+    { "dx9", "4dccd0 record tail", 0x4dcdf0u, 2, { 0x6A, 0x50 }, { 0x6A, 0x78 }, { 0 }, 0 },
 };
 
 int rh_uninit_install(void)
