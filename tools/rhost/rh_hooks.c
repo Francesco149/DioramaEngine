@@ -61,6 +61,10 @@
 #include "rparticles.h"
 #include "rgoxx.h"
 #include "gmath.h"
+#include "ani.h"
+#include "rani.h"
+#include "rwndtext.h"
+#include "system.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -111,7 +115,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
-       H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE, H_N };
+       H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
+       H_ANI_GET, H_ANI_LOAD, H_ANI_FIND, H_ANI_FRAME, H_ANITEX_CREATE, H_ANITEX_UPLOAD, H_IMG32_CLEAR, H_IMG16_CLEAR,
+       H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -129,7 +135,7 @@ static void diverged(hook_t *h, const char *fmt, ...)
 static hframe g_hf[64]; static int g_hd;
 static volatile uint32_t g_hook_top = HOOK_TOP;   /* where a hook entered from retail's stack switches to: lowered
                                                    while a port function on the hook stack calls into retail */
-static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp, g_r_ret;
+static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_ecx, g_p_edx, g_p_esp, g_jmp, g_r_ret;
 static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
 static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
 static volatile double g_p_st0;
@@ -164,13 +170,13 @@ static uint32_t __cdecl __attribute__((used)) hook_enter(void)
 static uint32_t __cdecl __attribute__((used)) hook_leave(void)
 {
     hframe *f = &g_hf[--g_hd];
-    uint32_t peax = g_p_eax, pedx = g_p_edx, pesp = g_p_esp;
+    uint32_t peax = g_p_eax, pecx = g_p_ecx, pedx = g_p_edx, pesp = g_p_esp;
     double pst0 = g_p_st0;
     f->r_eax = peax; f->r_edx = pedx; f->r_st0 = pst0;
     G32(f->esp) = f->ret;                /* the dead slot holds what a direct call leaves there */
     if (f->cmp) f->h->post(f);           /* a port run may enter other hooks: put this frame's slots back */
     free(f->buf); f->buf = NULL;
-    g_p_eax = peax; g_p_edx = pedx; g_p_esp = pesp; g_p_st0 = pst0;
+    g_p_eax = peax; g_p_ecx = pecx; g_p_edx = pedx; g_p_esp = pesp; g_p_st0 = pst0;
     g_l_fret = f->h->fret;
     return f->ret;
 }
@@ -217,7 +223,8 @@ static void build_common(void)
     p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
     g_post = p;                                                             /* post: retail returned */
     p = e8(p, 0xA3); p = e32(p, A(&g_p_eax));                               /* mov [p_eax],eax */
-    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_p_edx));                     /* mov [p_edx],edx */
+    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_p_ecx));                     /* mov [p_ecx],ecx (retail's callers (LTCG) may */
+    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_p_edx));                     /*  keep ECX across a leaf: 0x401120 / 0x4010e0) */
     p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_p_esp));                     /* mov [p_esp],esp */
     p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
     p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
@@ -226,6 +233,7 @@ static void build_common(void)
     p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_p_esp));                     /* mov esp,[p_esp] */
     p = e8(p, 0xA3); p = e32(p, A(&g_jmp));                                 /* mov [g_jmp],eax */
     p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
+    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_p_ecx));                     /* mov ecx,[p_ecx] */
     p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
     p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_l_fret)); p = e8(p, 0);      /* cmp byte [l_fret],0 */
     p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
@@ -310,7 +318,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_TITLE };
+enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -350,6 +358,18 @@ static void b_title_extra(const void *wnd)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_TITLE) rh_fatal("gates: the title's call site outside the title");
     gate_call(0x49f300u, g_gc_esp[g_gc_n - 1] - 0x8c, A(wnd), NULL, 0);
+}
+/* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
+ * and esp,~7; sub esp,53Ch; 3 pushes): its entry ESP from a replaced 0x401cd0, or from GoWndText's draw FUN_0049e040
+ * (push ebp; and esp,~3Fh; sub esp,634h; 3 pushes) calling it at 0x49e2fd / 0x49e3f0 (one pushed argument each) */
+static int32_t b_ani_load(ani_file *f, int32_t id)
+{
+    if (!g_gc_n) rh_fatal("gates: the archive load outside 0x401cd0's callers");
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    if (g_gc_kind[g_gc_n - 1] == GC_WNDTEXT) e = (((e - 4) & ~0x3fu) - 0x634 - 12) - 8;
+    else if (g_gc_kind[g_gc_n - 1] != GC_ANI) rh_fatal("gates: the archive load outside 0x401cd0's callers");
+    const uint32_t a[1] = { (uint32_t)id };
+    return (int32_t)gate_call(0x401540u, ((e - 4) & ~7u) - 0x53c - 12, A(f), a, 1);
 }
 static void bind_port(void)
 {
@@ -432,6 +452,8 @@ static void bind_port(void)
     g_sh_held12 = (const int32_t *)(uintptr_t)0x559960u;
     g_sh_held4 = (const int32_t *)(uintptr_t)0x559b10u;
     g_sh_results = (const char *const *)(uintptr_t)0x52d568u;
+    g_ani = (ani_refs){ (ani_file *)(uintptr_t)0x57a1d8u, (const uint8_t *)(uintptr_t)0x5da362u, (const uint8_t *)(uintptr_t)0x5da31bu, b_ani_load };
+    g_dialog_count = (uint32_t *)(uintptr_t)0x559fccu;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -468,6 +490,10 @@ static void check_port_tables(void)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
+    for (int k = 0; k < ANI_N; k++)
+        if (strcmp(ani_names[k], (const char *)(uintptr_t)G32(0x557000u + 4 * k))) rh_fatal("port table: archive name %d differs from retail", k);
+    if (memcmp(wndtext_band_tmpl, (const void *)(uintptr_t)0x5686f0u, sizeof wndtext_band_tmpl)
+        || memcmp(wndtext_face_tmpl, (const void *)(uintptr_t)0x568680u, sizeof wndtext_face_tmpl)) rh_fatal("port table: GoWndText's quads differ from retail");
     if (memcmp(dialog_frame_idx, (const void *)(uintptr_t)0x533a08u, sizeof dialog_frame_idx)
         || memcmp(dialog_cue_tmpl0, (const void *)(uintptr_t)0x5687d0u, sizeof dialog_cue_tmpl0)) rh_fatal("port table: the dialog's frame indices / cue differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
@@ -476,7 +502,7 @@ static void check_port_tables(void)
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the square root's table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the square root's table, the archive names, GoWndText's quads, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1655,6 +1681,138 @@ static void rep_title(hframe *f)
     g_ttl[2] += 0.0 != fx->extra; g_ttl[3] += 0.0 != fx->rank;
 }
 
+/* ---- the sprite-animation layer (src/ani.c, src/rani.c, src/image.c) and GoWndText's draw (src/rwndtext.c) ----
+ * ani_get replaces (its load through the retail call gate b_ani_load: retail's file layer — the zlib statics, the
+ * CRT heap — keeps loading); ani_load shadows on a private copy: the port's own unpack (nnk_open / nnk_read on
+ * retail's VFS, the read counter restored) into a private scratch block and host heap, the bytes and the table
+ * compared. The lookups are pure (shadow + replace); the textures call Direct3D (replace only); the RLE decoders
+ * shadow into a copy of the view's rows (+ a sentinel tail: no write past the view) and replace. */
+static long g_ag[2];     /* ani_get: calls, loads */
+static void rep_ani_get(hframe *f)
+{
+    g_ag[0]++; g_ag[1] += !g_ani.tab[(int32_t)f->a[0]].data;
+    gc_push(GC_ANI, f->esp);
+    f->r_eax = A(ani_get((int32_t)f->a[0]));
+    gc_pop();
+}
+static void pre_ani_load(hframe *f) { memcpy(f->aux, (const void *)(uintptr_t)f->ecx, sizeof(ani_file)); }
+static uint8_t *g_ld_scratch; static uint32_t g_ld_n;
+static void *ld_new(uint32_t n) { g_ld_n = n; return malloc(n ? n : 1); }
+static long g_ald[3];    /* ani_load (shadow): loads, failed, palettes converted */
+static void post_ani_load(hframe *f)
+{
+    const ani_file *rf = (const ani_file *)(uintptr_t)f->ecx;
+    ani_file pf;
+    memcpy(&pf, f->aux, sizeof pf);
+    if (!g_ld_scratch && !(g_ld_scratch = VirtualAlloc(NULL, 16u << 20, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE))) { f->h->skipped++; return; }
+    void *s0 = g_scratch, *o0 = g_scratch_owner; const uint32_t c0 = g_scratch_cap, z0 = g_scratch_size;
+    g_scratch = g_ld_scratch; g_scratch_cap = 16u << 20; g_scratch_owner = NULL; g_scratch_size = 0;
+    const sysapi_t sv = g_sys; g_sys.new_arr = ld_new;
+    const uint32_t ry = *g_nnk_read_since_yield;
+    g_ld_n = 0;
+    const int32_t r = ani_load(&pf, (int32_t)f->a[0]);
+    *g_nnk_read_since_yield = ry; g_sys = sv;
+    g_scratch = s0; g_scratch_owner = o0; g_scratch_cap = c0; g_scratch_size = z0;
+    g_ald[0]++; g_ald[1] += r != 0; g_ald[2] += !*g_ani.tex32;
+    f->h->compared++;
+    const uint8_t *pd = pf.data, *rd = rf->data;
+#define OFF(x, b) ((uint32_t)((const uint8_t *)(x) - (b)))
+    if ((uint32_t)r != f->r_eax) diverged(f->h, "archive %u: retail %08x port %08x", f->a[0], f->r_eax, (uint32_t)r);
+    else if (r == 0 && memcmp(pd, rd, g_ld_n)) {
+        uint32_t i = 0; while (pd[i] == rd[i]) i++;
+        diverged(f->h, "archive %u (%u bytes): byte %u retail %02x port %02x", f->a[0], g_ld_n, i, rd[i], pd[i]);
+    } else if (r == 0 && (pf.id != rf->id || pf.ent0 != rf->ent0 || pf.used != rf->used || OFF(pf.ent, pd) != OFF(rf->ent, rd)
+                          || OFF(pf.frame, pd) != OFF(rf->frame, rd) || OFF(pf.pal, pd) != OFF(rf->pal, rd) || OFF(pf.pix, pd) != OFF(rf->pix, rd)))
+        diverged(f->h, "archive %u: the table entry differs (ent0 retail %d port %d)", f->a[0], rf->ent0, pf.ent0);
+#undef OFF
+    if (pf.data != ((const ani_file *)f->aux)->data) free(pf.data);
+}
+static void post_ani_find(hframe *f)
+{
+    const ani_ent *e = ani_find((ani_file *)(uintptr_t)f->ecx, (int32_t)f->a[0]);
+    f->h->compared++;
+    if (A(e) != f->r_eax) diverged(f->h, "archive %d id %d: retail %08x port %08x", ((ani_file *)(uintptr_t)f->ecx)->id, (int32_t)f->a[0], f->r_eax, A(e));
+}
+static void rep_ani_find(hframe *f) { f->r_eax = A(ani_find((ani_file *)(uintptr_t)f->ecx, (int32_t)f->a[0])); }
+static void post_ani_frame(hframe *f)
+{
+    const uint32_t k = ani_frame_index((ani_file *)(uintptr_t)f->ecx, (int32_t)f->a[0], f->a[1], f->a[2]);
+    f->h->compared++;
+    if (k != f->r_eax) diverged(f->h, "archive %d id %d dir %u frame %u: retail %u port %u", ((ani_file *)(uintptr_t)f->ecx)->id,
+                                (int32_t)f->a[0], f->a[1], f->a[2], f->r_eax, k);
+}
+static void rep_ani_frame(hframe *f) { f->r_eax = ani_frame_index((ani_file *)(uintptr_t)f->ecx, (int32_t)f->a[0], f->a[1], f->a[2]); }
+static long g_atx[4];    /* anitex: creates, 32-bit; uploads, 32-bit */
+static void rep_anitex(hframe *f)
+{
+    anitex *t = (anitex *)(uintptr_t)f->ecx;
+    if (f->h == &H[H_ANITEX_CREATE]) {
+        g_atx[0]++; g_atx[1] += f->a[2] == D3DFMT_A8R8G8B8;
+        f->r_eax = (uint32_t)anitex_create(t, (int32_t)f->a[0], (int32_t)f->a[1], f->a[2], arg_f32(f, 3));
+    } else {
+        g_atx[2]++; g_atx[3] += t->fmt == D3DFMT_A8R8G8B8;
+        f->r_eax = (uint32_t)anitex_upload(t, (const uint8_t *)(uintptr_t)f->a[0], (const uint32_t *)(uintptr_t)f->a[1], (const ani_frame *)(uintptr_t)f->a[2]);
+    }
+}
+static void rep_img_clear(hframe *f)
+{
+    if (f->h == &H[H_IMG32_CLEAR]) img32_clear((rimage *)(uintptr_t)f->ecx, (const int32_t *)(uintptr_t)f->a[0]);
+    else img16_clear((rimage *)(uintptr_t)f->ecx, (const int32_t *)(uintptr_t)f->a[0]);
+}
+#define RLE_SLACK 4096u
+static void pre_img_rle(hframe *f)
+{
+    const rimage *m = (const rimage *)(uintptr_t)f->ecx;
+    const size_t bpp = f->h == &H[H_IMG32_RLE] ? 4 : 2;
+    if (m->w <= 0 || m->h <= 0 || m->pitch < (int32_t)bpp * m->w) return;
+    const size_t n = (size_t)(m->h - 1) * (size_t)m->pitch + bpp * (size_t)m->w;
+    if (n > (64u << 20) || !(f->buf = malloc(n + RLE_SLACK))) return;
+    memcpy(f->buf, m->bits, n);
+    memset((uint8_t *)f->buf + n, 0xcd, RLE_SLACK);
+    f->n = n;
+}
+static long g_rle[2];    /* img32_rle / img16_rle (shadow): pixels compared */
+static void post_img_rle(hframe *f)
+{
+    const rimage *m = (const rimage *)(uintptr_t)f->ecx;
+    const int is32 = f->h == &H[H_IMG32_RLE];
+    if (!f->buf) { f->h->skipped++; return; }
+    rimage c = *m;
+    c.bits = f->buf;
+    const uint8_t *src = (const uint8_t *)(uintptr_t)f->a[1];
+    const uint8_t *e = is32 ? img32_rle(&c, (const uint32_t *)(uintptr_t)f->a[0], src) : img16_rle(&c, (const uint32_t *)(uintptr_t)f->a[0], src);
+    g_rle[!is32] += (long)m->w * m->h;
+    f->h->compared++;
+    const uint8_t *b = f->buf;
+    size_t k = 0;
+    while (k < RLE_SLACK && b[f->n + k] == 0xcd) k++;
+    if (A(e) != f->r_eax) diverged(f->h, "%dx%d: stream end retail +%u port +%u", m->w, m->h, f->r_eax - f->a[1], A(e) - f->a[1]);
+    else if (memcmp(b, m->bits, f->n)) {
+        size_t i = 0; while (b[i] == m->bits[i]) i++;
+        diverged(f->h, "%dx%d pitch %d: row %u byte %u retail %02x port %02x", m->w, m->h, m->pitch, (unsigned)(i / (size_t)m->pitch),
+                 (unsigned)(i % (size_t)m->pitch), m->bits[i], b[i]);
+    } else if (k != RLE_SLACK) diverged(f->h, "%dx%d: the port wrote past the view (+%u)", m->w, m->h, (unsigned)k);
+}
+static void rep_img_rle(hframe *f)
+{
+    if (f->h == &H[H_IMG32_RLE]) f->r_eax = A(img32_rle((rimage *)(uintptr_t)f->ecx, (const uint32_t *)(uintptr_t)f->a[0], (const uint8_t *)(uintptr_t)f->a[1]));
+    else f->r_eax = A(img16_rle((rimage *)(uintptr_t)f->ecx, (const uint32_t *)(uintptr_t)f->a[0], (const uint8_t *)(uintptr_t)f->a[1]));
+}
+static long g_wt[7];     /* wndtext_draw: calls, faces, beside (an entry), face changes, entry changes, texts, cues */
+static void rep_wndtext(hframe *f)
+{
+    rwndtext *w = (rwndtext *)(uintptr_t)f->a[1];
+    g_wt[0]++;
+    if (w->face != -1) {
+        g_wt[1]++;
+        if (w->expr != -1) { g_wt[2]++; g_wt[3] += w->face_cur != w->face; g_wt[4] += w->face_cur != w->face || w->expr_cur != w->expr; }
+    }
+    g_wt[5] += w->reveal != 0; g_wt[6] += w->cue_t && !*g_dialog_count;
+    gc_push(GC_WNDTEXT, f->esp);
+    wndtext_draw((drawrec *)(uintptr_t)f->a[0], w);
+    gc_pop();
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -1845,6 +2003,17 @@ static hook_t H[H_N] = {
     [H_VEC3_NORM]       = { "vec3_normalize",      0x4039a0u, 0, pre_vec3, post_vec3, rep_vec3, .fret = 1 },
     [H_GOXX_TRAIL]      = { "goxx_trail_draw",     0x4a5410u, 0, NULL, NULL, rep_goxx, .entry = 1 },
     [H_GOXX_FLARE]      = { "goxx_flare_draw",     0x4a5960u, 0, NULL, NULL, rep_goxx, .entry = 1 },
+    [H_ANI_GET]         = { "ani_get",             0x401cd0u, 0, NULL, NULL, rep_ani_get },
+    [H_ANI_LOAD]        = { "ani_load",            0x401540u, 4, pre_ani_load, post_ani_load, NULL },
+    [H_ANI_FIND]        = { "ani_find",            0x4010e0u, 4, NULL, post_ani_find, rep_ani_find },
+    [H_ANI_FRAME]       = { "ani_frame_index",     0x401120u, 12, NULL, post_ani_frame, rep_ani_frame },
+    [H_ANITEX_CREATE]   = { "anitex_create",       0x4018f0u, 16, NULL, NULL, rep_anitex },
+    [H_ANITEX_UPLOAD]   = { "anitex_upload",       0x401ef0u, 12, NULL, NULL, rep_anitex },
+    [H_IMG32_CLEAR]     = { "img32_clear",         0x4c24c0u, 4, NULL, NULL, rep_img_clear },
+    [H_IMG16_CLEAR]     = { "img16_clear",         0x4c4750u, 4, NULL, NULL, rep_img_clear },
+    [H_IMG32_RLE]       = { "img32_rle",           0x401960u, 8, pre_img_rle, post_img_rle, rep_img_rle },
+    [H_IMG16_RLE]       = { "img16_rle",           0x401ab0u, 8, pre_img_rle, post_img_rle, rep_img_rle },
+    [H_WNDTEXT_DRAW]    = { "wndtext_draw",        0x49e040u, 0, NULL, NULL, rep_wndtext, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1965,6 +2134,14 @@ void rh_hooks_report(void)
                g_dlg[2], g_dlg[3], g_dlg[4], g_dlg[5], g_dlg[6]);
     if (H[H_RIPPLES_DRAW].mode == 2) rh_log("hook-note particles_draw calls %ld ripples %ld fading %ld oriented %ld\n", g_rip[0], g_rip[1], g_rip[2], g_rip[3]);
     if (H[H_GOXX_TRAIL].mode == 2 || H[H_GOXX_FLARE].mode == 2) rh_log("hook-note goxx trails %ld fading %ld flares %ld\n", g_gx[0], g_gx[1], g_gx[2]);
+    if (H[H_ANI_GET].mode == 2) rh_log("hook-note ani_get calls %ld loads (gated) %ld\n", g_ag[0], g_ag[1]);
+    if (H[H_ANI_LOAD].mode == 1) rh_log("hook-note ani_load loads %ld failed %ld 16-bit palettes %ld\n", g_ald[0], g_ald[1], g_ald[2]);
+    if (H[H_ANITEX_CREATE].mode == 2 || H[H_ANITEX_UPLOAD].mode == 2)
+        rh_log("hook-note anitex creates %ld (32-bit %ld) uploads %ld (32-bit %ld)\n", g_atx[0], g_atx[1], g_atx[2], g_atx[3]);
+    if (H[H_IMG32_RLE].mode == 1 || H[H_IMG16_RLE].mode == 1) rh_log("hook-note img_rle pixels 32-bit %ld 16-bit %ld\n", g_rle[0], g_rle[1]);
+    if (H[H_WNDTEXT_DRAW].mode == 2)
+        rh_log("hook-note wndtext_draw calls %ld faces %ld beside %ld face changes %ld uploads %ld texts %ld cues %ld\n", g_wt[0], g_wt[1], g_wt[2],
+               g_wt[3], g_wt[4], g_wt[5], g_wt[6]);
     if (H[H_POPUP_DRAW].mode == 2) rh_log("hook-note popup_draw calls %ld pairs: sine %ld flat %ld cosine %ld\n", g_pop[0], g_pop[1], g_pop[2], g_pop[3]);
     if (H[H_FX_PARTICLE].mode == 2)
         rh_log("hook-note fx_particle_draw phases %ld %ld %ld yawed %ld additive %ld\n", g_fxp[0], g_fxp[1], g_fxp[2], g_fxp[3], g_fxp[4]);

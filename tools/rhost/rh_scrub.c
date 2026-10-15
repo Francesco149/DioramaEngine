@@ -277,6 +277,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4258bau, 0 },   /* channel draw 0x425500 → 0x4dfcd0 (the text layout; its tag values start uninitialized) */
     { 0x42590fu, 0 },   /* channel draw 0x425500 → 0x4e0720 (text quads) — both ported now, the scrub keeps the corpus */
     { 0x498d75u, 0 },   /* title 0x498a20 → 0x49f300 (the second overlay; never reached in the corpus) */
+    { 0x401d09u, 0 },   /* 0x401cd0 → 0x401540 (an archive's load: retail's file layer, gated) */
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)

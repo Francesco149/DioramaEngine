@@ -76,24 +76,28 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   title screen's task `0x498a20` with the ranking `0x4a0590`, `fmt_time` `0x4459a0`, `approach` `0x4c6460` (`src/rtitle.c`,
   `src/gmath.c`; its second overlay `0x49f300` (4.7 KB, never run) stays retail behind a call gate — PORT-DEBT title-extra).
   With these every caller of the screen channel the corpus runs is ported.
-  **★ NEXT: GoWndText's draw `0x49e040`** (1.7 KB, 40k records; the last of the 24 draw callbacks the corpus runs —
-  `rhost.py hybrid`'s `hook-note rs_flush callbacks` line): its face portrait is (re)built inside the draw from the
-  sprite-animation data (`ani_dat`: `0x401cd0` loads an archive on demand via `0x401540` with per-archive fixups;
-  `0x401120` entry data; texture objects `0x4018f0` create / `0x401ef0` lock + upload, shared with ChannelSubObj's
-  sprites). Port that layer first (or gate the four calls; a gate adds scrub sites → `corpus --check`). Done: the actor draw `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` /
-  `0x4e31c0` (`src/ranim.c`), the boss's models `0x46f900` + glow `0x4d8fc0` and part `0x46fa20`, the effects' spin
-  quad `0x4b7b10`, ribbon `0x4bb280`, particle `0x4a47c0`, GoPopup's band `0x4905b0`, the standing sprite + shadow
-  `0x4a4a00` / `0x4a4c20`, the sky box `0x498010`, the flash `0x4429d0`, the banner `0x4b7780`, the sword trail `0x48de70`
-  / `0x4ba860`, the title preview `0x499010` with the 2:1 fit `0x4d7570`, the dialog window `0x49a9f0` + cue `0x49dde0`,
-  the ripples `0x43bd80`, GoXx's trail `0x4a5410` and lens flare `0x4a5960` with the vector helpers `0x403940` /
-  `0x4039a0` (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`, `src/rdialog.c`, `src/rparticles.c`, `src/rgoxx.c`).
+  All 24 draw callbacks the corpus runs are ported (`rhost.py hybrid`'s `hook-note rs_flush callbacks` line): the actor draw
+  `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` / `0x4e31c0` (`src/ranim.c`), the boss's models
+  `0x46f900` + glow `0x4d8fc0` and part `0x46fa20`, the effects' spin quad `0x4b7b10`, ribbon `0x4bb280`, particle
+  `0x4a47c0`, GoPopup's band `0x4905b0`, the standing sprite + shadow `0x4a4a00` / `0x4a4c20`, the sky box `0x498010`, the
+  flash `0x4429d0`, the banner `0x4b7780`, the sword trail `0x48de70` / `0x4ba860`, the title preview `0x499010` with the
+  2:1 fit `0x4d7570`, the dialog window `0x49a9f0` + cue `0x49dde0`, the ripples `0x43bd80`, GoXx's trail `0x4a5410` and
+  lens flare `0x4a5960` with the vector helpers `0x403940` / `0x4039a0`, **GoWndText's draw `0x49e040`** with the
+  sprite-animation layer (`src/ani.c`, `docs/formats/aia.md`: the table `0x401cd0`, its lookups `0x4010e0` / `0x401120`; the
+  texture object `0x4018f0` / `0x401ef0` and the RLE decoders `0x401960` / `0x401ab0` + clears `0x4c24c0` / `0x4c4750`;
+  the load `0x401540` is ported and shadow-verified but stays retail under rhost behind a call gate — its file layer, the
+  zlib statics and the CRT heap, is retail's) (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`, `src/rdialog.c`,
+  `src/rparticles.c`, `src/rgoxx.c`, `src/rwndtext.c`, `src/rani.c`).
+  **★ NEXT: D3D config validation `0x4d8100`** (1.1 KB, quirk #4; retires PORT-DEBT d3d-config: the port's `src/app.c`
+  boot still simplifies it — adapters / modes enumeration `0x4d6ed0` / `0x4d7df0`, the index clamp `0x4efa80`), then the
+  frame-pre hook `0x4461d0` (354 B: its callees include the animation table's sweep `0x4405c0`, which frees the
+  archives not used since the last map change).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
   `0x4dcfc0`), the title's second overlay `0x49f300` (gated). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.
-  Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
-  `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`), the title scene.
+  Then the update `0x4390c0`, the rest of the frame `0x40ae90` (`0x436500`, `0x40bfc0`), the title scene.
   Work list: `rhost.py coverage` (2026-10-15, corpus: 1,477 of 4,175 non-library functions =
   526,610 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
   town-shop-2 86 = 34,515, boss-1 75 = 28,938; `coverage_union.tsv` in the run dir).

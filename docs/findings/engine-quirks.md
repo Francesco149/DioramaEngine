@@ -276,3 +276,12 @@ The port mirrors it (`src/rpicture.c`).
 branch is unreachable through it. The exponent table is `((e − 127) >> 1) + 127 << 23` except e = 0 (→ 0) and 255
 (→ 0x7f800000); the bases and slopes have no known generator. `src/rgoxx.c` embeds all 1280 dwords (owner decision
 2026-10-15), checked = retail at rhost startup.
+
+## 25. LowResoTexture never reaches the low-res animation archives
+
+The animation loader `FUN_00401540` (`docs/formats/aia.md`) tries `data\ani\l\NAME.aia.z` first when
+`renderer.LowResoTexture` is set — but it tests the name with `0x4c1cf0`, a `CreateFileA` on the OS file system,
+not with the archive lookup. The Steam install has no loose `data\` directory, so the test always fails and the
+loader falls back to `data\ani\NAME.aia.z`; the `ANI\L\` entries shipped inside the archives (C_200, M_200, …) are
+never loaded. Read from the asm (2026-10-15; the corpus runs with the option off). The port mirrors it
+(`src/ani.c`, `file_exists` in `src/unpack.c`).

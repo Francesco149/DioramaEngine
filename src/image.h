@@ -21,3 +21,12 @@ _Static_assert(sizeof(rimage) == 0x18, "rimage");
  * source rectangle, when given) by as much; *w, *h = the clipped size. Nonzero when both are > 0
  * (*h is not written when the width is empty). Edge tests are on the wrapped differences. */
 int rect_clip(const int32_t *clip, int32_t *w, int32_t *h, int32_t *rect, int32_t *acc);
+
+/* the views' rectangle clears and the sprite-animation frames' RLE decoders (retail's Image32 / Image16 methods, the
+ * texture upload 0x401ef0's): `rect` {l, t, r, b}, NULL the whole view; signed extents, nothing when either is ≤ 0 */
+void img32_clear(rimage *m, const int32_t *rect);                                   /* FUN_004c24c0 (thiscall) */
+void img16_clear(rimage *m, const int32_t *rect);                                   /* FUN_004c4750 (thiscall) */
+/* decode one frame into the view (bits, pitch, w × h): per row, big-endian 16-bit run headers until the row's count
+ * reaches w (runs may overshoot it — the next row starts pitch − w pixels on regardless); returns the stream's end */
+const uint8_t *img32_rle(rimage *m, const uint32_t *pal, const uint8_t *src);      /* FUN_00401960 (thiscall) */
+const uint8_t *img16_rle(rimage *m, const uint32_t *pal, const uint8_t *src);      /* FUN_00401ab0 (thiscall) */

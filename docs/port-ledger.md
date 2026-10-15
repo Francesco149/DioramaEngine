@@ -6,10 +6,18 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**261 functions / 103,547 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (11.03% of bytes); 189 with an rhost hook.
+**274 functions / 107,945 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (11.50% of bytes); 200 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
+| `0x4010e0` | `ArchiveFile__FindEntry_4010E0` | 62 | `ani_find` | src/ani.c, src/ani.h |
+| `0x401120` | `ArchiveFile__GetEntryData_401120` | 80 | `ani_frame_index` | src/ani.c, src/ani.h |
+| `0x401540` | `ArchiveFile__Load_401540` | 622 | `ani_load` | src/ani.c, src/ani.h |
+| `0x4018f0` | `TextureObj__Create_4018F0` | 108 | `anitex_create` | src/rani.c, src/rani.h |
+| `0x401960` | `Image32__DecompressRLE_401960` | 330 | `img32_rle` | src/image.c, src/image.h |
+| `0x401ab0` | `Image16__DecompressRLE_401AB0` | 340 | `img16_rle` | src/image.c, src/image.h |
+| `0x401cd0` | `sub_401CD0` | 443 | `ani_get` | src/ani.c, src/ani.h |
+| `0x401ef0` | `TextureObj__LockAndUpdate_401EF0` | 432 | `anitex_upload` | src/rani.c, src/rani.h |
 | `0x403940` | `Vec3Length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
 | `0x4039a0` | `Vec3Normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
@@ -119,6 +127,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
 | `0x49dde0` | `sub_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
+| `0x49e040` | `sub_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `sub_4A2C90` | 266 |  | src/rfx.c |
@@ -134,14 +143,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b7b10` | `sub_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
 | `0x4ba860` | `sub_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `sub_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
+| `0x4c1cf0` | `sub_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c2120` | `ClipRect_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
+| `0x4c24c0` | `Obj4C2270__Clear_4C24C0` | 96 | `img32_clear` | src/image.c, src/image.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
 | `0x4c3560` | `StrPrefixNoCase_4C3560` | 79 | `str_prefix_nocase` | src/strutil.c, src/strutil.h |
 | `0x4c35b0` | `sub_4C35B0` | 29 | `str_hexdigit` | src/strutil.c, src/strutil.h |
 | `0x4c35d0` | `sub_4C35D0` | 37 |  | src/strutil.c, src/strutil.h |
+| `0x4c36d0` | `sub_4C36D0` | 24 |  | src/unpack.c, src/unpack.h |
 | `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
+| `0x4c4750` | `Obj4C4__Clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
 | `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |

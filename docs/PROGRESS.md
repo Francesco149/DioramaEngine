@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — GoWndText's draw, the sprite-animation layer
+- `src/rwndtext.c`: GoWndText's draw `FUN_0049e040` (the talk window: the band, the advance cue while no GoWndDialog is
+  up, the speaker's face, the text) — the last of the 24 draw callbacks the corpus runs. Its face is decoded inside the
+  draw from the sprite-animation archives: `src/ani.c` (`docs/formats/aia.md`) the table `FUN_00401cd0`, the load
+  `FUN_00401540`, the lookups `FUN_004010e0` / `FUN_00401120`; `src/rani.c` the texture object `FUN_004018f0` /
+  `FUN_00401ef0`; `src/image.c` the RLE decoders `FUN_00401960` / `FUN_00401ab0` and the clears `FUN_004c24c0` /
+  `FUN_004c4750`; `src/unpack.c` `FUN_004c36d0`, `FUN_004c1cf0`. Quirk #25: LowResoTexture's `ANI\L\` archives are
+  never loaded (the probe asks the OS file system).
+- Under rhost the load stays retail behind a call gate (0x401d09, a new scrub-before site; corpus --check PASS): its file
+  layer keeps retail's zlib statics and heap. The gate's ESP comes through two port frames (the draw → `ani_get`).
+- rhost: the shadow post-stub now hands back retail's ECX — `0x401120` keeps ECX across `0x4010e0` (LTCG), so a shadow on
+  it crashed the replay.
+- Evidence: hybrid 196 port functions → 9/9 = pure (state + D3D stream; 40k GoWndText draws, 2.9 M `ani_get`); verify:
+  `ani_load` 510 loads, `ani_find` 2.87 M, `ani_frame_index` 2.75 M, `img32_rle` 167k frames, 0 divergences; host: all
+  239 names (29 not shipped) load, every frame of the 210 archives decodes in both pixel formats under ASan.
+
 ## 2026-10-15 — GoXx's trail and lens flare, the vector helpers
 - `src/rgoxx.c`: GoXx state 3's trail `FUN_004a5410` (a strip of three vertex pairs along the position history, widened
   across the camera's forward), state 5's lens flare `FUN_004a5960` (the light projected through m880; 19 sprites along
