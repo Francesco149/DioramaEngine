@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the Direct3D device init
+- `src/d3denum.c`: the DirectX-SDK-style enumeration `FUN_004f0500` (adapters × HAL / REF × display sizes: depth formats
+  `FUN_004efb50` / `0x4efb10`, multisampling, texture formats, vertex processing, refresh rates; sizes sorted by
+  `FUN_004efad0` through the ported MSVC qsort; the refresh rates are distinct, so the std::sort `0x4f0410` is any
+  ascending sort), its ctor / clamp / wrapper `FUN_004efa50` / `FUN_004efa80` / `FUN_004f0ed0`. IDA's stack tracking is 8
+  bytes off inside `0x4f0500` (its labels alias different slots) — read from the raw displacements. Quirk #26: it never
+  picks a device (0x82000004 every boot, ignored).
+- `src/rdevice.c`: `FUN_004d8800` (Subsys D3D::Initialize), `FUN_004d8710`, the validation `FUN_004d8100` (quirk #4's full
+  rule), the reset `FUN_004d7df0`, `FUN_004d2c90`, the capability bytes `FUN_004d6ed0`, `FUN_004d78d0`, the gamma ramp
+  `FUN_004d7c40`, the registry key helpers. The device block's bytes got names (`tex32`, `listed22`, `dp3`, …). `src/app.c`
+  now boots through it (the `[renderer]` block of `0x406960`; `ini_get_guid` `FUN_004c9060`): retires PORT-DEBT
+  d3d-config. The standalone port on the desktop: 640×480 windowed, X8R8G8B8 + D24S8, behavior 0x50, x87 CW 027f → 007f.
+- Evidence: verify — the whole 443,188-byte enumeration object byte for byte, the clamp, the capability bytes (9 / 0 each);
+  hybrid 197 port functions → 9/9 = pure, the boot's D3D stream included (the port's enumeration object lives on the
+  stack like retail's: its out-pointers to Direct3D are masked alike).
+
 ## 2026-10-15 — GoWndText's draw, the sprite-animation layer
 - `src/rwndtext.c`: GoWndText's draw `FUN_0049e040` (the talk window: the band, the advance cue while no GoWndDialog is
   up, the speaker's face, the text) — the last of the 24 draw callbacks the corpus runs. Its face is decoded inside the

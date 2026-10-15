@@ -38,4 +38,5 @@ int32_t ini_get_int(ini *f, const char *key, int32_t *out);                 /* F
 int32_t ini_get_byte(ini *f, const char *key, uint8_t *out);                /* FUN_004c91d0 */
 int32_t ini_get_float(ini *f, const char *key, float *out);                 /* FUN_004c8f80 */
 int32_t ini_get_str(ini *f, const char *key, char *out, int n, int escapes); /* FUN_004c8ca0 */
+int32_t ini_get_guid(ini *f, const char *key, uint8_t out[16]);           /* FUN_004c9060: "{8-4-4-4-12}" */
 char *ini_strncpy_mb(char *dst, const char *src, int n);                   /* FUN_004c34c0 */

@@ -59,7 +59,7 @@ _Static_assert(__builtin_offsetof(ani_frame, x0) == 0x18 && __builtin_offsetof(a
 typedef struct ani_refs {                 /* where the layer's inputs live (retail addresses in the comments) */
     ani_file *tab;                        /* 0x57a1d8 [ANI_N] */
     const uint8_t *lowreso;               /* 0x5da362 renderer.LowResoTexture (rdevice cfg.lowreso_tex) */
-    const uint8_t *tex32;                 /* 0x5da31b 32-bit textures (rdevice unk_31b): else the palettes go A4R4G4B4 */
+    const uint8_t *tex32;                 /* 0x5da31b 32-bit textures (rdevice tex32): else the palettes go A4R4G4B4 */
     int32_t (*load)(ani_file *f, int32_t id);   /* the call 0x401d09 (→ 0x401540; rhost: a retail call gate) */
 } ani_refs;
 extern ani_refs g_ani;

@@ -88,10 +88,13 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   the load `0x401540` is ported and shadow-verified but stays retail under rhost behind a call gate — its file layer, the
   zlib statics and the CRT heap, is retail's) (`src/ractor.c`, `src/rfx.c`, `src/rlocus.c`, `src/rdialog.c`,
   `src/rparticles.c`, `src/rgoxx.c`, `src/rwndtext.c`, `src/rani.c`).
-  **★ NEXT: D3D config validation `0x4d8100`** (1.1 KB, quirk #4; retires PORT-DEBT d3d-config: the port's `src/app.c`
-  boot still simplifies it — adapters / modes enumeration `0x4d6ed0` / `0x4d7df0`, the index clamp `0x4efa80`), then the
-  frame-pre hook `0x4461d0` (354 B: its callees include the animation table's sweep `0x4405c0`, which frees the
-  archives not used since the last map change).
+  The device init is ported (`src/rdevice.c`, `src/d3denum.c`): `0x4d8800` with the enumeration `0x4f0500` (+ `0x4efb50`,
+  `0x4efad0`, `0x4efa80`, `0x4efa50`, `0x4f0ed0`), the config validation `0x4d8100` (quirk #4) and reset `0x4d7df0` /
+  `0x4d2c90` / `0x4d6ed0`, `0x4d8710`, `0x4d78d0`, the gamma ramp `0x4d7c40` (its pow: PORT-DEBT gamma-pow), and the port's
+  own boot goes through it (`app.c` reads the `[renderer]` block of `0x406960`; `ini_get_guid` `0x4c9060`).
+  **★ NEXT: the frame-pre hook `0x4461d0`** (354 B; every frame) with its callees — `0x4405c0` (868 B: the "continue" /
+  "load" handling and the animation table's sweep, which frees the archives not used since the last map change),
+  `0x436900`, `0x40bce0` / `0x40bd00`, `0x4d9110` / `0x4d91e0`, `0x4dab30`.
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

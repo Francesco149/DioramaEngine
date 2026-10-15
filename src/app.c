@@ -11,6 +11,7 @@
 #include "mbcs.h"
 #include "nnk.h"
 #include "pacer.h"
+#include "rdevice.h"
 #include "rterror.h"
 #include "system.h"
 #include "sysapi.h"
@@ -31,10 +32,6 @@ uint32_t g_pump_iter;                  /* DAT_0056ee98 */
 float g_tick_acc;                      /* flt_578C04: logic-tick accumulator */
 uint8_t g_tick_now;                    /* byte_578C01 */
 uint8_t g_render_on = 1;               /* byte_578C00 */
-uint8_t g_wait_vsync;                  /* byte_5DA35E ([renderer] WaitVSync) */
-IDirect3D9 *g_d3d;                     /* DAT_005da324 */
-IDirect3DDevice9 *g_dev;               /* DAT_005da320 */
-static D3DPRESENT_PARAMETERS g_pp;     /* DAT_005da4e0 */
 static ini g_cfg;                      /* the ys6_win.ini object */
 static nnk_vfs g_vfs;                  /* DAT_005dac28 */
 static char g_basedir[260];            /* DAT_0056ed90 (common.ini BaseDir) */
@@ -138,52 +135,45 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
     }
 }
 
-/* ---- Direct3D 9: FUN_004d8800 (windowed branch of FUN_004d8710) ---- */
-static int32_t d3d_init(void)
+/* ---- FUN_00406960's [renderer] block: the device configuration (rdevice.h rcfg) from ys6_win.ini, over the defaults
+ * (0x4d2c90), with the window and its Windowed choice (0x4068e0) ---- */
+static void renderer_config(rcfg *c)
 {
-    g_d3d = Direct3DCreate9(D3D_SDK_VERSION);
-    if (!g_d3d) return (int32_t)0x80004005;
-    /* PORT-DEBT(d3d-config, simplified, 0x4d8100): retail enumerates adapters/modes
-     * (Obj4EFA50), validates [renderer] Device/Adapter/DeviceIdentifier/mode and may reset the
-     * config to its defaults (quirk #4); the port takes the configured values as given */
-    int32_t w = 640, h = 480;
-    uint8_t triple = 0;
+    rd_cfg_defaults(c);
+    c->windowed = g_windowed;
+    c->hwnd = g_hwnd;
     ini_select(&g_cfg, "renderer");
-    ini_get_int(&g_cfg, "BackBufferWidth", &w);
-    ini_get_int(&g_cfg, "BackBufferHeight", &h);
-    ini_get_byte(&g_cfg, "WaitVSync", &g_wait_vsync);
-    ini_get_byte(&g_cfg, "TripleBuffer", &triple);
-    memset(&g_pp, 0, sizeof g_pp);
-    g_pp.hDeviceWindow = g_hwnd;
-    g_pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
-    g_pp.EnableAutoDepthStencil = TRUE;
-    g_pp.BackBufferWidth = (UINT)w;
-    g_pp.BackBufferHeight = (UINT)h;
-    g_pp.BackBufferCount = triple ? 2 : 1;
-    g_pp.Windowed = g_windowed;
-    D3DDISPLAYMODE dm;
-    IDirect3D9_GetAdapterDisplayMode(g_d3d, 0, &dm);
-    g_pp.BackBufferFormat = g_windowed ? dm.Format : D3DFMT_X8R8G8B8;
-    g_pp.AutoDepthStencilFormat = D3DFMT_D16;
-    g_pp.PresentationInterval = g_wait_vsync ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE;
-    /* flags 0x50 = HARDWARE_VERTEXPROCESSING | PUREDEVICE, measured on retail under rhost; no
-     * FPU_PRESERVE: the runtime drops this thread's x87 to 24-bit precision as for retail */
-    uint16_t cw0, cw1;
-    __asm__ volatile("fnstcw %0" : "=m"(cw0));
-    HRESULT r = IDirect3D9_CreateDevice(g_d3d, 0, D3DDEVTYPE_HAL, g_hwnd, 0x50, &g_pp, &g_dev);
-    __asm__ volatile("fnstcw %0" : "=m"(cw1));
-    dev_log("d3d: CreateDevice %ux%u windowed %d interval %08x -> %08lx; x87 cw %04x -> %04x\n", g_pp.BackBufferWidth,
-            g_pp.BackBufferHeight, g_pp.Windowed, g_pp.PresentationInterval, (unsigned long)r, cw0, cw1);
-    if (r < 0) {
-        char m[300];
-        snprintf(m, sizeof m, "Failed to create D3D device.\r\nYour hardware may not\r\nmeet the requirements.\r\n");
-        rt_throw(697, ".\\lowlv\\d3d\\d3d_core.cpp", m);
-    }
-    return 0;
+    ini_get_int(&g_cfg, "Device", &c->device);
+    ini_get_int(&g_cfg, "Adapter", &c->adapter);
+    ini_get_int(&g_cfg, "BackBufferWidth", &c->bb_width);
+    ini_get_int(&g_cfg, "BackBufferHeight", &c->bb_height);
+    ini_get_byte(&g_cfg, "BackBufferFormat32", &c->bb_format32);
+    ini_get_byte(&g_cfg, "StretchAspect", &c->stretch_aspect);
+    ini_get_int(&g_cfg, "RefreshRate", &c->refresh_rate);
+    ini_get_int(&g_cfg, "MultiSampleType(dx9)", (int32_t *)&c->msaa_type);
+    ini_get_int(&g_cfg, "MultiSampleQuality(dx9)", (int32_t *)&c->msaa_quality);
+    ini_get_int(&g_cfg, "TextureFilter", (int32_t *)&c->tex_filter);
+    ini_get_int(&g_cfg, "Anisotropy", (int32_t *)&c->anisotropy);
+    ini_get_byte(&g_cfg, "ForceMultiThreaded", &c->force_mt);
+    ini_get_byte(&g_cfg, "WaitVSync", &c->wait_vsync);
+    ini_get_byte(&g_cfg, "TripleBuffer", &c->triple_buffer);
+    ini_get_byte(&g_cfg, "CompressedTexture", &c->compressed_tex);
+    ini_get_byte(&g_cfg, "LowResoTexture", &c->lowreso_tex);
+    ini_get_byte(&g_cfg, "SortAlphaTexture", &c->sort_alpha_tex);
+    ini_get_byte(&g_cfg, "ForceSoftwareVP", &c->force_swvp);
+    ini_get_guid(&g_cfg, "DeviceIdentifier", (uint8_t *)&c->device_id);
+    ini_get_byte(&g_cfg, "GammaEnable", &c->gamma_enable);
+    ini_get_float(&g_cfg, "GammaValue", &c->gamma);
+    ini_get_byte(&g_cfg, "WindVS", &c->wind_vs);
+    ini_get_byte(&g_cfg, "WaterVS", &c->water_vs);
+    ini_get_byte(&g_cfg, "CloudVS", &c->cloud_vs);
+    ini_get_byte(&g_cfg, "PointLightVS", &c->pointlight_vs);
+    ini_get_byte(&g_cfg, "Mipmap", &c->mipmap);
+    ini_get_byte(&g_cfg, "DisableMovies", &c->disable_movies);
 }
 
 /* ---- FUN_004cff00 (subsystem startup), the parts ported so far ---- */
-static int32_t subsys_startup(const char *base, uint32_t map_archives, uint32_t clamp_min, uint32_t clamp_max, char *err)
+static int32_t subsys_startup(const char *base, uint32_t map_archives, uint32_t clamp_min, uint32_t clamp_max, const rcfg *rc, char *err)
 {
     memset(&g_vfs, 0, sizeof g_vfs);
     for (int i = 0; i < NNK_MAX_SLOTS; i++) g_vfs.slot[i].file = INVALID_HANDLE_VALUE;
@@ -191,7 +181,14 @@ static int32_t subsys_startup(const char *base, uint32_t map_archives, uint32_t 
     if (nnk_mount_overlay(&g_vfs, "data_1201", map_archives) < 0) { strcpy(err, "failed: release\\data_1201.? not found(3)."); return NNK_E_FAIL; }
     if (nnk_mount_overlay(&g_vfs, "data_a00", map_archives) < 0) { strcpy(err, "failed: release\\data_a00.? not found(3)."); return NNK_E_FAIL; }
     if (nnk_mount_overlay(&g_vfs, "data_us", map_archives) < 0) { strcpy(err, "failed: release\\data_us.? not found(2)."); return NNK_E_FAIL; }
-    if (d3d_init() < 0) { strcpy(err, "failed: Subsys D3D::Initialize"); return NNK_E_FAIL; }
+    uint16_t cw0, cw1;
+    __asm__ volatile("fnstcw %0" : "=m"(cw0));
+    const HRESULT dr = rd_init(rc);                                     /* FUN_004d8800 */
+    __asm__ volatile("fnstcw %0" : "=m"(cw1));
+    dev_log("d3d: device %ux%u windowed %d format %u depth %u behavior %02x interval %08x -> %08lx; x87 cw %04x -> %04x\n",
+            g_rd->pp.BackBufferWidth, g_rd->pp.BackBufferHeight, g_rd->pp.Windowed, (unsigned)g_rd->pp.BackBufferFormat,
+            (unsigned)g_rd->pp.AutoDepthStencilFormat, g_rd->cfg.behavior, g_rd->pp.PresentationInterval, (unsigned long)dr, cw0, cw1);
+    if (dr < 0) { strcpy(err, "failed: Subsys D3D::Initialize"); return dr; }
     /* PORT-DEBT(subsys, stub, 0x4cff00): DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570),
      * audio manager (0x4d5b90), resource manager (0x4dcc20), renderer (0x4da100), tables (0x4cd460) */
     pacer_init(clamp_min, clamp_max);   /* FUN_004dd2a0 */
@@ -212,9 +209,11 @@ static int32_t engine_init(char *err)
     else if (cmax > 10000) cmax = 10000;
     if (cmin > cmax) cmin = cmax;
     ini_get_byte(&g_cfg, "AccessArchiveViaMemoryMappedFile", &mapped);
-    /* PORT-DEBT(engine-config, simplified, 0x406960): audio / input / renderer config blocks,
-     * key assignments, priority + affinity knobs */
-    return subsys_startup("release\\", mapped, (uint32_t)cmin, (uint32_t)cmax, err);
+    /* PORT-DEBT(engine-config, simplified, 0x406960): audio / input config blocks, key assignments, priority + affinity
+     * knobs, window position (the renderer block is renderer_config) */
+    static rcfg rc;
+    renderer_config(&rc);
+    return subsys_startup("release\\", mapped, (uint32_t)cmin, (uint32_t)cmax, &rc, err);
 }
 
 /* ---- the profile dir: FUN_004c72b0 / FUN_004d8b40 / FUN_004f1050 ---- */
@@ -286,10 +285,10 @@ static int32_t app_init(char *err)
     if (r < 0) return r;
     r = engine_init(err);
     if (r < 0) return r;
-    IDirect3DDevice9_Clear(g_dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
-    IDirect3DDevice9_BeginScene(g_dev);
-    IDirect3DDevice9_EndScene(g_dev);
-    IDirect3DDevice9_Present(g_dev, NULL, NULL, NULL, NULL);
+    IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
+    IDirect3DDevice9_BeginScene(g_rd->dev);
+    IDirect3DDevice9_EndScene(g_rd->dev);
+    IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, NULL, NULL);
     return 0;
 }
 
@@ -297,14 +296,14 @@ static int32_t app_init(char *err)
 static uint32_t g_presents;
 static int32_t frame(void)
 {
-    HRESULT r = IDirect3DDevice9_TestCooperativeLevel(g_dev);
+    HRESULT r = IDirect3DDevice9_TestCooperativeLevel(g_rd->dev);
     if (r < 0) {
         /* PORT-DEBT(device-lost, stub, 0x40ae30): D3DERR_DEVICENOTRESET → full device reset */
         return r == D3DERR_DEVICELOST || r == D3DERR_DEVICENOTRESET ? 0 : r;
     }
     /* PORT-DEBT(frame-pre, stub, 0x4461d0) */
     if (pacer_measure()) { /* PORT-DEBT(lag, stub, 0x4d3bf0) */ }
-    if ((g_pump_iter & 0xF) == 0) SleepEx(g_wait_vsync != 0, TRUE);
+    if ((g_pump_iter & 0xF) == 0) SleepEx(g_rd->cfg.wait_vsync != 0, TRUE);
     g_pump_iter++;
     int input_done = 0;
     while (pacer_substep()) {
@@ -321,10 +320,10 @@ static int32_t frame(void)
         /* PORT-DEBT(update, stub, 0x4390c0): the game's per-sub-step update (regions, actors, …) */
         if (g_render_on) {
             /* PORT-DEBT(render, stub, 0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20): the game's render */
-            IDirect3DDevice9_Clear(g_dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
-            IDirect3DDevice9_BeginScene(g_dev);
-            IDirect3DDevice9_EndScene(g_dev);
-            IDirect3DDevice9_Present(g_dev, NULL, NULL, g_hwnd, NULL);
+            IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
+            IDirect3DDevice9_BeginScene(g_rd->dev);
+            IDirect3DDevice9_EndScene(g_rd->dev);
+            IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, g_hwnd, NULL);
             g_pacer->frames++;
             g_presents++;
         }

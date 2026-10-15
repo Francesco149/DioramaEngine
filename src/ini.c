@@ -1,6 +1,7 @@
 /* ini.c — retail's ini reader. See ini.h. */
 #include "ini.h"
 #include "mbcs.h"
+#include "strutil.h"
 #include "win32.h"
 #include <ctype.h>
 #include <stdlib.h>
@@ -265,4 +266,35 @@ int32_t ini_get_str(ini *f, const char *key, char *out, int n, int escapes)
     *o = 0;
     free(t);
     return 0;
+}
+
+/* FUN_004c9060: a GUID string read as a quoted value (40 bytes); 38 characters or more are parsed by position — Data1
+ * from [1..8], Data2 [10..13], Data3 [15..18], Data4 [20..23] and [25..36] — each digit through 0x4c35b0 (−1 for a
+ * non-digit, accumulated as is); shorter: 0x80004005 */
+int32_t ini_get_guid(ini *f, const char *key, uint8_t out[16])
+{
+    char s[40];
+    const int32_t r = ini_get_str(f, key, s, sizeof s, 0);
+    if (r < 0) return r;
+    if (strlen(s) < 0x26) return (int32_t)0x80004005u;
+    uint32_t d1 = 0;
+    for (int i = 0; i < 8; i++) d1 = (uint32_t)str_hexdigit((uint8_t)s[1 + i]) + 16u * d1;
+    memcpy(out, &d1, 4);
+    uint16_t w = 0;
+    for (int i = 0; i < 4; i++) w = (uint16_t)(str_hexdigit((uint8_t)s[10 + i]) + 16 * w);
+    memcpy(out + 4, &w, 2);
+    w = 0;
+    for (int i = 0; i < 4; i++) w = (uint16_t)(str_hexdigit((uint8_t)s[15 + i]) + 16 * w);
+    memcpy(out + 6, &w, 2);
+    for (int k = 0; k < 2; k++) {
+        uint8_t b = 0;
+        for (int i = 0; i < 2; i++) b = (uint8_t)(str_hexdigit((uint8_t)s[20 + 2 * k + i]) + 16 * b);
+        out[8 + k] = b;
+    }
+    for (int k = 0; k < 6; k++) {
+        uint8_t b = 0;
+        for (int i = 0; i < 2; i++) b = (uint8_t)(str_hexdigit((uint8_t)s[25 + 2 * k + i]) + 16 * b);
+        out[10 + k] = b;
+    }
+    return r;
 }

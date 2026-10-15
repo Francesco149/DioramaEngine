@@ -82,3 +82,17 @@ TEST(ini_mb_copy_quirk)
     CHECK_STR(d, "abc");
     ini_free(&F);
 }
+
+/* FUN_004c9060: a quoted GUID, parsed by position (little-endian Data1..3, then the bytes) */
+TEST(ini_guid)
+{
+    load("a=\"{D7B71E3E-4340-11CF-8A6E-0123456789AB}\"\nb=\"{D7B71E3E}\"\n");
+    uint8_t g[16];
+    memset(g, 0xEE, sizeof g);
+    CHECK_EQ(ini_get_guid(&F, "a", g), 0);
+    static const uint8_t want[16] = { 0x3E, 0x1E, 0xB7, 0xD7, 0x40, 0x43, 0xCF, 0x11, 0x8A, 0x6E, 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB };
+    CHECK(!memcmp(g, want, 16));
+    CHECK_EQ(ini_get_guid(&F, "b", g), (int32_t)0x80004005u);   /* shorter than 38: untouched */
+    CHECK(!memcmp(g, want, 16));
+    CHECK_EQ(ini_get_guid(&F, "c", g), INI_E_NOKEY);
+}

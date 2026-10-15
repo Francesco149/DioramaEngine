@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**274 functions / 107,945 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (11.50% of bytes); 200 with an rhost hook.
+**289 functions / 114,371 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (12.19% of bytes); 204 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -163,6 +163,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c8ca0` | `sub_4C8CA0` | 297 | `ini_str` | src/ini.c, src/ini.h |
 | `0x4c8f10` | `Config4C8__sub_4C8F10` | 110 | `ini_int` | src/ini.c, src/ini.h |
 | `0x4c8f80` | `Config4C8__sub_4C8F80` | 74 | `ini_float` | src/ini.c, src/ini.h |
+| `0x4c9060` | `sub_4C9060` | 354 |  | src/ini.c, src/ini.h |
 | `0x4c91d0` | `Config4C8__sub_4C91D0` | 40 |  | src/ini.c, src/ini.h |
 | `0x4cbfe0` | `sub_4CBFE0` | 197 |  | src/ini.c, src/ini.h |
 | `0x4cc0b0` | `sub_4CC0B0` | 201 |  | src/ini.c, src/ini.h |
@@ -176,6 +177,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cfa60` | `sub_4CFA60` | 119 |  | src/system.c |
 | `0x4cfcf0` | `sub_4CFCF0` | 516 |  | src/app.c, src/crandom.h, src/system.c, src/system.h |
 | `0x4cff00` | `sub_4CFF00` | 946 |  | src/app.c |
+| `0x4d2c90` | `Viewport136__Reset_4D2C90` | 72 |  | src/rdevice.c, src/rdevice.h |
 | `0x4d2d30` | `HashString_4D2D30` | 69 | `nnk_hash` | src/nnk.c, src/nnk.h |
 | `0x4d2d80` | `LoadNNKFile_4D2D80` | 433 |  | src/nnk.c, src/nnk.h |
 | `0x4d2f40` | `get_4d2f40` | 13 |  | src/nnk.c |
@@ -189,6 +191,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
 | `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d6ed0` | `sub_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d71e0` | `sub_4D71E0` | 740 | `rs_fit` | src/rsprite.c, src/rsprite.h |
@@ -196,8 +199,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d74f0` | `sub_4D74F0` | 31 | `rs_fit_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d7570` | `sub_4D7570` | 699 | `rs_fit_wide` | src/rsprite.c, src/rsprite.h |
 | `0x4d7850` | `sub_4D7850` | 31 | `rs_fit_wide_y` | src/rsprite.c, src/rsprite.h |
-| `0x4d8710` | `sub_4D8710` | 228 |  | src/app.c |
-| `0x4d8800` | `sub_4D8800` | 820 |  | src/app.c |
+| `0x4d78d0` | `sub_4D78D0` | 619 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d7c40` | `sub_4D7C40` | 420 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d7df0` | `sub_4D7DF0` | 281 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d8100` | `sub_4D8100` | 1117 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d8710` | `sub_4D8710` | 228 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d8800` | `sub_4D8800` | 820 | `rd_init` | src/app.c, src/rdevice.c, src/rdevice.h |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `sub_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
@@ -277,8 +284,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ecbb0` | `AllocateOrEvictBone_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
 | `0x4ecc10` | `CompactElements4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |
 | `0x4ecc90` | `sub_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
+| `0x4ef610` | `RegKey4EF__Open_4EF610` | 59 |  | src/rdevice.c |
 | `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
 | `0x4ef700` | `sub_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |
+| `0x4efa50` | `Obj4EFA50__Obj4EFA50` | 43 |  | src/d3denum.c, src/d3denum.h |
+| `0x4efa80` | `Obj4EFA50__ClampIndices_4EFA80` | 79 | `rd_enum_clamp` | src/d3denum.c, src/d3denum.h |
+| `0x4efad0` | `CompareQueueItems_4EFAD0` | 59 |  | src/d3denum.c, src/d3denum.h |
+| `0x4efb10` | `sub_4EFB10` | 61 |  | src/d3denum.c |
+| `0x4efb50` | `sub_4EFB50` | 436 |  | src/d3denum.c, src/d3denum.h |
+| `0x4f0500` | `sub_4F0500` | 2501 | `rd_enum_devices` | src/d3denum.c, src/d3denum.h |
+| `0x4f0ed0` | `sub_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4fbf30` | `_swap` | 34 |  | src/crt.c |
 | `0x4fbf60` | `_shortsort` | 131 |  | src/crt.c |

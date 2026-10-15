@@ -65,6 +65,7 @@
 #include "rani.h"
 #include "rwndtext.h"
 #include "system.h"
+#include "d3denum.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -117,7 +118,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
        H_ANI_GET, H_ANI_LOAD, H_ANI_FIND, H_ANI_FRAME, H_ANITEX_CREATE, H_ANITEX_UPLOAD, H_IMG32_CLEAR, H_IMG16_CLEAR,
-       H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_N };
+       H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -454,6 +455,14 @@ static void bind_port(void)
     g_sh_results = (const char *const *)(uintptr_t)0x52d568u;
     g_ani = (ani_refs){ (ani_file *)(uintptr_t)0x57a1d8u, (const uint8_t *)(uintptr_t)0x5da362u, (const uint8_t *)(uintptr_t)0x5da31bu, b_ani_load };
     g_dialog_count = (uint32_t *)(uintptr_t)0x559fccu;
+    g_rd_fogvs = (float *)(uintptr_t)0x5697b8u;
+    static const char *const rd_names[2] = { (const char *)(uintptr_t)0x53a8a8u, (const char *)(uintptr_t)0x53a8a4u };
+    g_rd_devtype_names = rd_names;
+    g_rd_os.Direct3DCreate9 = iat_lookup("Direct3DCreate9");     /* rh_d3d's proxying wrapper by now */
+    g_rd_os.RegOpenKeyExA = iat_lookup("RegOpenKeyExA");
+    g_rd_os.RegQueryValueExA = iat_lookup("RegQueryValueExA");
+    g_rd_os.RegCloseKey = iat_lookup("RegCloseKey");
+    if (!g_rd_os.Direct3DCreate9 || !g_rd_os.RegOpenKeyExA || !g_rd_os.RegQueryValueExA || !g_rd_os.RegCloseKey) rh_fatal("bind: retail's D3D / registry imports");
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -490,6 +499,7 @@ static void check_port_tables(void)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
+    if (strcmp((const char *)(uintptr_t)0x53a8a8u, "HAL") || strcmp((const char *)(uintptr_t)0x53a8a4u, "REF")) rh_fatal("port table: the device type names differ from retail");
     for (int k = 0; k < ANI_N; k++)
         if (strcmp(ani_names[k], (const char *)(uintptr_t)G32(0x557000u + 4 * k))) rh_fatal("port table: archive name %d differs from retail", k);
     if (memcmp(wndtext_band_tmpl, (const void *)(uintptr_t)0x5686f0u, sizeof wndtext_band_tmpl)
@@ -1813,6 +1823,62 @@ static void rep_wndtext(hframe *f)
     gc_pop();
 }
 
+/* ---- the device init (src/rdevice.c, src/d3denum.c): boot-time, once. The enumeration shadows on a copy of its object
+ * (443,188 bytes, every byte compared: the port queries the same proxied IDirect3D9 again), the index clamp and the
+ * capability bytes shadow on copies; the whole init 0x4d8800 replaces (hybrid: the D3D stream + state). ---- */
+static void pre_rd_enum(hframe *f)
+{
+    if ((f->buf = malloc(sizeof(rd_enum)))) memcpy(f->buf, (const void *)(uintptr_t)f->ecx, sizeof(rd_enum));
+}
+static long g_rde[3];    /* rd_enum_devices (shadow): adapters, devices, modes */
+static void post_rd_enum(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rd_enum *c = f->buf;
+    const rd_enum *r = (const rd_enum *)(uintptr_t)f->ecx;
+    const HRESULT hr = rd_enum_devices(c, (IDirect3D9 *)(uintptr_t)f->a[0]);
+    g_rde[0] += r->nadapters;
+    for (uint32_t i = 0; i < r->nadapters && i < RD_ADAPTERS; i++)
+        for (uint32_t k = 0; k < r->adapter[i].ndev && k < RD_DEVTYPES; k++) { g_rde[1]++; g_rde[2] += r->adapter[i].dev[k].nmodes; }
+    f->h->compared++;
+    if ((uint32_t)hr != f->r_eax) diverged(f->h, "retail %08x port %08x", f->r_eax, (uint32_t)hr);
+    else if (memcmp(c, r, sizeof *c)) {
+        const uint8_t *a = (const uint8_t *)c, *b = (const uint8_t *)r;
+        size_t i = 0; while (a[i] == b[i]) i++;
+        diverged(f->h, "object byte 0x%x retail %02x port %02x (adapter %u +0x%x)", (unsigned)i, b[i], a[i], (unsigned)(i / sizeof(rd_adapter)),
+                 (unsigned)(i % sizeof(rd_adapter)));
+    }
+}
+static void pre_rd_clamp(hframe *f) { f->aux[0] = G32(f->a[0]); f->aux[1] = G32(f->a[1]); f->aux[2] = G32(f->a[2]); }
+static void post_rd_clamp(hframe *f)
+{
+    uint32_t x[3] = { f->aux[0], f->aux[1], f->aux[2] };
+    const uint32_t r = rd_enum_clamp((rd_enum *)(uintptr_t)f->ecx, &x[0], &x[1], &x[2]);
+    f->h->compared++;
+    if (r != f->r_eax || x[0] != G32(f->a[0]) || x[1] != G32(f->a[1]) || x[2] != G32(f->a[2]))
+        diverged(f->h, "%u/%u/%u: retail %u/%u/%u → %u, port %u/%u/%u → %u", f->aux[0], f->aux[1], f->aux[2], G32(f->a[0]), G32(f->a[1]),
+                 G32(f->a[2]), f->r_eax, x[0], x[1], x[2], r);
+}
+static void pre_rd_caps(hframe *f) { if ((f->buf = malloc(sizeof(rcfg)))) memcpy(f->buf, (const void *)(uintptr_t)f->ecx, sizeof(rcfg)); }
+static void post_rd_caps(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rd_cfg_caps(f->buf, (const D3DCAPS9 *)(uintptr_t)f->a[0], (const rd_devtype *)(uintptr_t)f->a[1], (const rd_mode *)(uintptr_t)f->a[2]);
+    f->h->compared++;
+    if (memcmp(f->buf, (const void *)(uintptr_t)f->ecx, sizeof(rcfg))) {
+        const uint8_t *a = f->buf, *b = (const uint8_t *)(uintptr_t)f->ecx;
+        size_t i = 0; while (a[i] == b[i]) i++;
+        diverged(f->h, "rcfg +0x%x retail %02x port %02x", (unsigned)i, b[i], a[i]);
+    }
+}
+static long g_rdi[2];    /* rd_init: calls, behavior */
+static void rep_rd_init(hframe *f)
+{
+    g_rdi[0]++;
+    f->r_eax = (uint32_t)rd_init((const rcfg *)(uintptr_t)f->a[0]);
+    g_rdi[1] = g_rd->cfg.behavior;
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -2014,6 +2080,10 @@ static hook_t H[H_N] = {
     [H_IMG32_RLE]       = { "img32_rle",           0x401960u, 8, pre_img_rle, post_img_rle, rep_img_rle },
     [H_IMG16_RLE]       = { "img16_rle",           0x401ab0u, 8, pre_img_rle, post_img_rle, rep_img_rle },
     [H_WNDTEXT_DRAW]    = { "wndtext_draw",        0x49e040u, 0, NULL, NULL, rep_wndtext, .entry = 1 },
+    [H_RD_ENUM]         = { "rd_enum_devices",     0x4f0500u, 4, pre_rd_enum, post_rd_enum, NULL },
+    [H_RD_CLAMP]        = { "rd_enum_clamp",       0x4efa80u, 12, pre_rd_clamp, post_rd_clamp, NULL },
+    [H_RD_CAPS]         = { "rd_cfg_caps",         0x4d6ed0u, 12, pre_rd_caps, post_rd_caps, NULL },
+    [H_RD_INIT]         = { "rd_init",             0x4d8800u, 0, NULL, NULL, rep_rd_init },
 };
 
 void rh_hooks_install(void)
@@ -2139,6 +2209,8 @@ void rh_hooks_report(void)
     if (H[H_ANITEX_CREATE].mode == 2 || H[H_ANITEX_UPLOAD].mode == 2)
         rh_log("hook-note anitex creates %ld (32-bit %ld) uploads %ld (32-bit %ld)\n", g_atx[0], g_atx[1], g_atx[2], g_atx[3]);
     if (H[H_IMG32_RLE].mode == 1 || H[H_IMG16_RLE].mode == 1) rh_log("hook-note img_rle pixels 32-bit %ld 16-bit %ld\n", g_rle[0], g_rle[1]);
+    if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
+    if (H[H_RD_INIT].mode == 2) rh_log("hook-note rd_init calls %ld behavior %08lx\n", g_rdi[0], (unsigned long)g_rdi[1]);
     if (H[H_WNDTEXT_DRAW].mode == 2)
         rh_log("hook-note wndtext_draw calls %ld faces %ld beside %ld face changes %ld uploads %ld texts %ld cues %ld\n", g_wt[0], g_wt[1], g_wt[2],
                g_wt[3], g_wt[4], g_wt[5], g_wt[6]);

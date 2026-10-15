@@ -26,15 +26,22 @@ typedef struct rcfg {                     /* retail 0x5da328 (ini keys: [rendere
     float gamma;                          /* +0x30 GammaValue */
     uint8_t bb_format32, windowed, wait_vsync, force_swvp;              /* +0x34 */
     uint8_t triple_buffer, compressed_tex, lowreso_tex, sort_alpha_tex; /* +0x38 */
-    uint8_t gamma_enable, unk_3d, simple_windowed, water_vs;            /* +0x3c */
+    uint8_t gamma_enable, nv_old, simple_windowed, water_vs;            /* +0x3c (nv_old: 0x4d8100's NVIDIA 6.13.10.x < 2832 test) */
     uint8_t wind_vs, cloud_vs, pointlight_vs, force_mt;                 /* +0x40 */
     uint8_t mipmap, disable_movies, unk_46[2];                          /* +0x44 Mipmap, DisableMovies */
     rd_double aspect[4];                  /* +0x48 0x4d6ff0: how much wider [0] / taller [1] the backbuffer is than
                                              4:3, and [2] / [3] than 2:1 (1.0 when not) — 0x4d7110 / 0x4d7130 */
     uint32_t max_aniso;                   /* +0x68 the device's (0x4d6ed0, from D3DCAPS9) */
-    uint8_t unk_6c;                       /* +0x6c */
-    uint8_t msaa_ok;                      /* +0x6d some multisample type 1..16 is supported (0x4d6ed0) */
-    uint8_t unk_6e[10];                   /* +0x6e device capability bytes (0x4d6ed0) */
+    /* +0x6c.. what the chosen mode / device supports (0x4d6ed0; set, never cleared there) */
+    uint8_t listed22;                     /* +0x6c the size is listed in X8R8G8B8 */
+    uint8_t msaa_ok;                      /* +0x6d some multisample type 1..16 is supported */
+    uint8_t tex_x8r8g8b8, tex_a8r8g8b8;   /* +0x6e texture formats */
+    uint8_t tex_dxt1, tex_dxt3, tex_v8u8; /* +0x70 */
+    uint8_t mip_linear;                   /* +0x73 D3DPTFILTERCAPS_MIPFLINEAR */
+    uint8_t blendop;                      /* +0x74 D3DPMISCCAPS_BLENDOP */
+    uint8_t dp3;                          /* +0x75 ≥ 2 blend stages and D3DTEXOPCAPS_DOTPRODUCT3 */
+    uint8_t bumpenv;                      /* +0x76 D3DTEXOPCAPS_BUMPENVMAP with V8U8 textures */
+    uint8_t fullscreen_gamma;             /* +0x77 D3DCAPS2_FULLSCREENGAMMA */
     GUID device_id;                       /* +0x78 DeviceIdentifier */
 } rcfg;
 
@@ -44,7 +51,9 @@ typedef struct rdevice {                  /* retail 0x5da308 */
     uint8_t swvp;                         /* 0x5da318 software vertex processing (buffers in system memory) */
     uint8_t swvp_req;                     /* 0x5da319 behaviour asks for software / mixed vertex processing */
     uint8_t has_ps;                       /* 0x5da31a PixelShaderVersion >= 1.0 */
-    uint8_t unk_31b, unk_31c, pad_31d[3]; /* 0x5da31b / 0x5da31c from cfg +0x6f / +0x6e when bb_format32 */
+    uint8_t tex32;                        /* 0x5da31b 32-bit textures: bb_format32 and A8R8G8B8 textures (0x4d8800) */
+    uint8_t tex32x;                       /* 0x5da31c bb_format32 and X8R8G8B8 textures */
+    uint8_t pad_31d[3];
     IDirect3DDevice9 *dev;                /* 0x5da320 */
     IDirect3D9 *d3d;                      /* 0x5da324 */
     rcfg cfg;                             /* 0x5da328 */
@@ -67,3 +76,27 @@ _Static_assert(sizeof(rdevice) == 0x214, "rdevice");
 #endif
 
 extern rdevice *g_rd;
+extern float *g_rd_fogvs;                 /* retail .data 0x5697b8 [2]: the vertex shaders' fog, −1 / (end − start) and
+                                           * end / (end − start) (0x4d8800; 0x43b520 rewrites them) */
+
+/* the OS / runtime entry points the device init calls (rhost binds them to retail's imports: its D3D proxies, its
+ * registry stand-in) */
+typedef struct rd_os {
+    IDirect3D9 *(WINAPI *Direct3DCreate9)(UINT sdk);
+    LONG (WINAPI *RegOpenKeyExA)(HKEY key, LPCSTR sub, DWORD opt, REGSAM sam, PHKEY out);
+    LONG (WINAPI *RegQueryValueExA)(HKEY key, LPCSTR name, LPDWORD res, LPDWORD type, LPBYTE data, LPDWORD n);
+    LONG (WINAPI *RegCloseKey)(HKEY key);
+} rd_os;
+extern rd_os g_rd_os;
+
+struct rd_enum;
+struct rd_devtype;
+struct rd_mode;
+void rd_cfg_defaults(rcfg *c);                                                   /* FUN_004d2c90 (thiscall) */
+void rd_cfg_caps(rcfg *c, const D3DCAPS9 *caps, const struct rd_devtype *d, const struct rd_mode *m);   /* FUN_004d6ed0 */
+uint8_t rd_cfg_reset(rcfg *c, struct rd_enum *e);                               /* FUN_004d7df0 (thiscall) */
+void rd_validate(struct rd_enum *e);                                            /* FUN_004d8100 (cdecl) */
+void rd_params(const rcfg *src, struct rd_enum *e);                             /* FUN_004d8710 (cdecl) */
+void rd_describe(char *buf);                                                    /* FUN_004d78d0 (cdecl) */
+void rd_gamma(uint8_t on);                                                      /* FUN_004d7c40 (cdecl) */
+HRESULT rd_init(const rcfg *src);                                               /* FUN_004d8800 (cdecl) */

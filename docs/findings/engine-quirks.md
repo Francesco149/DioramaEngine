@@ -49,6 +49,10 @@ the whole renderer config struct to its defaults (`FUN_004d7df0`) — fullscreen
 still created fullscreen in a windowed-style window. Only with `Device`/`Adapter` set (as the
 config tool writes them) does the windowed flag survive. Measured with rhost write watches on
 `0x5da35c` (2026-10-14); `docs/findings/in-process-retail-host.md`.
+The full rule (read from the asm, ported in `src/rdevice.c`, 2026-10-15): the configuration is kept when `Device` ≠ −1
+(Adapter / Device then clamped to what exists), `DeviceIdentifier` is unset or the adapter's, and the device lists
+`BackBufferWidth` × `BackBufferHeight` — windowed, any mode at least that large also keeps it (with the configured
+size); a `RefreshRate` the mode does not list becomes 0. Anything else resets.
 
 ## 5. The engine's x87 runs at 24-bit precision
 
@@ -285,3 +289,13 @@ not with the archive lookup. The Steam install has no loose `data\` directory, s
 loader falls back to `data\ani\NAME.aia.z`; the `ANI\L\` entries shipped inside the archives (C_200, M_200, …) are
 never loaded. Read from the asm (2026-10-15; the corpus runs with the option off). The port mirrors it
 (`src/ani.c`, `file_exists` in `src/unpack.c`).
+
+## 26. The Direct3D enumeration never picks a device
+
+The DirectX-SDK-style enumeration `FUN_004f0500` (`src/d3denum.c`) ends by choosing the first adapter / device whose
+"windowed-capable" flag (+0x55A4 of a device record) is set — but nothing ever sets it: every boot it returns
+0x82000004 (its caller `0x4d8100` ignores the result), the current adapter / device stay 0 / 0, and every reader of
+the flag takes its fullscreen branch (the fullscreen multisample table, no GammaEnable veto). It also reads one flag
+from stale stack: "A8R8G8B8 textures" is set when a check succeeds and never cleared, so on a device without them it
+carries whatever the stack held (the port starts it at 0). The whole 443,188-byte object matches retail byte for byte
+under rhost (verify, 2026-10-15).
