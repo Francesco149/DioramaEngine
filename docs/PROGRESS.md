@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — `menus-wide` (human recording)
+- From town-shop-2's slot 5 at 1280×720 (`record --ini`): every pause-menu tab, items sold at the shop, NPC
+  talk; 13,434 input frames → 13,554 Presents; saved slot 6. No accessory owned yet (accessory effects in the
+  stat calculation still never run).
+- `det menus-wide -n 2 --d3d` PASS (one semantic hash, D3D stream identical); blessed. Hybrid 134 port
+  functions → = pure. Verify (all 49 shadow hooks) → 0 diverge; `ps_stats_with` first compared (389 calls).
+- Newly run ported paths (traps + hook notes): the description bar's price box (1,631 frames: "Sell Price",
+  the price, the system-font "G"), the system font's anchored x fit (`0x42cbef`), x-fitted channels 99,070.
+  Still never run: the price box's top / bottom texts, every y fit (no tall screen in the recording).
+- Coverage: +1 function (`0x41f5e0`, the status tab's logic) → 1,402 of 4,175.
+
 ## 2026-10-15 — the HUD overlay
 - `src/rhud.c`: `FUN_004450b0` (the sword frame quad, the active item's icon + count, the HP numbers, the
   time-attack timers) with `FUN_00444040` / `FUN_00444090` (timer text; returns its x in st0 — the decompile

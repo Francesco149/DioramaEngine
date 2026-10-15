@@ -38,7 +38,9 @@
   (from field-menus: dialogue, enemies, a game over; saved slot 3) + `town-shop-2` (from town-shop: grinding
   to 100 gold, a chest, healing items, the shop — leather armor bought and equipped; saved slots 4–5, the
   next chain's start; +86 functions between the two: the shop window `0x49c8d0`.., its panels
-  `0x4201c0`..`0x424460`, the system font `0x42c9d0`). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
+  `0x4201c0`..`0x424460`, the system font `0x42c9d0`) + `menus-wide` (from town-shop-2 at 1280×720: every pause
+  menu tab, items sold, NPC talk; saved slot 6; +1 function `0x41f5e0`, but runs the price box, the system
+  font's x fit, the stat preview's `0x42eca0`). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
   `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
@@ -89,12 +91,4 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A widescreen menu + selling recording** (unblocks verification of: the system font's anchored fits, the menus'
-  wide-screen pieces, the item bar's price box "Sell Price" / price / "G", accessory effects in the stat
-  calculation — all ported, never run by the corpus):
-  `python3 tools/rhost/rhost.py record menus-wide --from town-shop-2 --ini renderer.BackBufferWidth=1280 --ini renderer.BackBufferHeight=720`,
-  focus the window, Load Game → slot 5 (town-shop-2's save, Rehdan Village); open the pause menu and visit every
-  tab, in each select an entry and confirm where the game allows (Esc back); in the item tab move over items
-  that show counts; equip an accessory if you have one. Then the shop: Sell, highlight a few items, sell one.
-  Save to slot 6; ~3 min; close the window. Look for: `recorded → tests/scenarios/menus-wide/trace.jsonl` with an
-  `"ini"` line; then `rhost.py det menus-wide -n 2 --d3d`, `corpus --bless --only '^menus-wide$'`, `hybrid`.
+- (none open)
