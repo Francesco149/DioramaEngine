@@ -16,6 +16,7 @@ python3 tools/rhost/rhost.py verify                      # every scenario (or bo
 python3 tools/rhost/rhost.py boot --hook replace:nnk_find    # hybrid: the port INSTEAD of retail
 python3 tools/rhost/rhost.py run SCEN --shot-every 60    # replay tests/scenarios/SCEN/trace.jsonl
 python3 tools/rhost/rhost.py record NAME                 # HUMAN PLAY on the Windows desktop → trace
+python3 tools/rhost/rhost.py record NAME --from SCEN     # …starting with the saves SCEN ends with (Load Game)
 python3 tools/rhost/rhost.py coverage                    # first-hit coverage of every IDA function
 python3 tools/rhost/rhost.py boot --extra "--watch-write 5da35c@0"   # who writes this address? (@0 = from entry)
 python3 tools/rhost/rhost.py boot --extra "--trap 4d8710"            # registers at an instruction
@@ -30,12 +31,28 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 
 ```
 # comments
-{"meta": {"edition": "dx9"}}                 optional; also "savefile": "<rel path to a FALCOM\ys6_win tree or .tgz>"
+{"meta": {"edition": "dx9"}}                 optional
+{"savefile": "@scenario:field-combat"}       optional: the run starts with this AppData profile (below);
+                                             "@fresh" (default) | "@scenario:NAME" | a path relative to the
+                                             trace (a FALCOM\ys6_win tree or .tar.gz)
 {"frame": 620, "keys": [28]}                 from frame 620 on (620 Presents done), exactly DIK 0x1c is held
 {"frame": 624, "keys": []}                   …released
 ```
 A LEVEL format (sticky until the next line) of DirectInput scancodes keyed on the Present
 count — the siblings' schema. `rhost.py record` writes the same format.
+
+**Profiles — saves carried between scenarios (2026-10-15).** Retail keeps config + saves in
+`%APPDATA%\FALCOM\ys6_win\` (`ys6_NN.nacci`, slot N+1; the title probes 64 names with `CreateFileA`
+and puts the cursor on Load Game when one exists). Every run fetches the tree retail ends with
+(`<run>/appdata_end/`); `expected.json` pins it by hash (`"profile": {file: sha256[:16]}`, part of the
+corpus and hybrid gates); `corpus --bless` and `record` keep the bytes in `$DIORAMA_EPHE/profiles/<scenario>/`
+(saves are never committed). A scenario with `"savefile": "@scenario:NAME"` starts from NAME's stored
+profile; missing or not matching NAME's blessed hashes ⇒ rhost.py replays NAME (pure) to regenerate it,
+which must reproduce the blessed hashes. So a chain needs only the traces: the save bytes are a
+function of (exe, parent trace). Measured: the `field-combat` replay writes `ys6_00.nacci` byte-identical
+to the recording's (`dfe94f32…`); a trace from it loads slot 1 into Quatera Woods. Retail never reads a
+save's file times (`GetFileTime` / `_findfirst32` users `0x4c1d30`, `0x4c7800` are uncalled), and the save's
+own date comes from the virtual clock (04/12/2018 12:06:25 in slot 1).
 
 ## What makes a run deterministic
 
