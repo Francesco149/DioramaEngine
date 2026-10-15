@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — why the resolution variants play differently (quirk #20)
+- field-combat's RNG drift between 640×480 and 1280×720 (FRONT since the variants) attributed: actors
+  animate only inside the view frustum (`0x452c10` → `0x427720`) and footsteps (an RNG draw each,
+  `0x44b710`) need the actor visible; the wider 16:9 frustum wakes an enemy at f6356 that 4:3 sees only at
+  f6588. Tools: `--watch-write` on the RNG index → first extra draw at f6551 from `0x44b7ef`; `--trap
+  0x44b7ea` → the actor; `--dump-at 6545` + `rhs.py` → its differing fields; `--watch-write` on them →
+  first divergence f6356.
+
 ## 2026-10-15 — the bitmap fonts
 - `src/rfont.c`: the glyph-quad builder `FUN_0042dae0` (screen or 24-byte vertices; advances (w − 2)·scale;
   inline `#>D` `#<D` `#$AARRGGBB` `#$-` via `FUN_0042d990`), the measure `FUN_0042e200`, the draw

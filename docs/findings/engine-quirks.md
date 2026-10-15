@@ -210,3 +210,18 @@ record that moved out of it — two records then point at one slot, and the free
 lost. A later miss filling that tail record overwrites the moved glyph's bitmap. Only after a
 GetGlyphOutlineA failure that passed the size query (GDI_ERROR is −1, below the slot size); never seen in
 the corpus. `src/rtext.c` reproduces it.
+
+## 20. Actors only animate (and step) inside the view frustum — play depends on the aspect ratio
+
+An actor's per-frame draw preparation (`GoActor` virtual 8 → `FUN_00452c10`) tests its bounding
+sphere against the view frustum (`FUN_00427720`). Inside, it advances the actor's animation
+(`0x4024a0`; e.g. the frame counter `+0x8e0`) and clears the hidden flag `+0x3ac`; outside, it only sets
+`+0x3ac = 1` — the animation pauses. Footstep sounds (`FUN_0044b710`, from the character update
+`0x44b810`) need `+0x3ac == 0` and draw a random pitch / variant (`0x40cfa0`, an RNG draw). The frustum's
+width follows the backbuffer's aspect ratio, so a 16:9 window sees, animates and hears actors a 4:3 one
+does not: in `field-combat` an enemy (`0x30003920`) enters the 1280×720 frustum at f6356 and walks — four
+footsteps by f6593 — while at 640×480 it stays frozen until f6588. The RNG position then drifts (+3 at
+720p, −1 at 1280×1024 by f6600) and the plays part ways. Measured with rhost (`--watch-write` on the RNG
+index 0x5e6a9c and the actor, `--trap 0x44b7ea`, state dumps at f6545). A faithful port must reproduce
+the frustum (projection from the backbuffer size) exactly; resolution variants are separate plays
+(`tests/scenarios/field-combat-720p`, `-5x4`).

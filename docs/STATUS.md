@@ -36,9 +36,6 @@
   `-5x4` (same input, other ini) + `field-menus` (from field-combat's save: the field pause menu,
   every tab with empty item slots, shift-walk, saved slot 2; +9 functions, all menu channels). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
   `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
-- ☐ Retail's play depends on the backbuffer size: the RNG position drifts between frames 6000 and
-  6600 of field-combat (+3 draws at 720p, −1 at 5:4; plays part ways by f26000). Attribute the draw
-  (`--hash-every` / `--watch-write` on the RNG index between f6000–6600) before porting that code.
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
   allocators + sorts, the dynamic VB/IB wrappers (`src/d3dbuf.c`), the D3D state shadow setters,
