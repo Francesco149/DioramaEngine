@@ -103,13 +103,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **Decide: the table square root's 1280 dwords** (.rdata 0x535f68: a piecewise-linear sqrt on the float's bits,
-  inlined at ~135 sites — `src/rgoxx.c` `sqrt_tab`). Not committed: opaque exe data, larger than the transcribed tables
-  so far (cosines, HUD quads), and no generator found (a minimax linear fit per interval matches 373 of the 512 bases,
-  the slopes within ±4). rhost binds retail's, so verification works; the standalone port's copy is empty
-  (PORT-DEBT sqrt-table). Options: embed it (with the startup check, like the other tables), have the port read it from
-  the user's own `ys6_win_dx9.exe` at startup, or keep looking for the generator. Unblocks: the port standalone.
-- **A shop recording with a quantity purchase and a sword upgrade** (unblocks verification of: the shop's quantity
+- **A shop recording with a quantity purchase and a sword upgrade** — waits: sword upgrades open after the second
+  boss (owner, 2026-10-15); record it from the scenario that reaches them (unblocks verification of: the shop's quantity
   box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
   ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from boss-1`, focus the window, Load
   Game → slot 7 (boss-1's save, after the first boss: more Emel); at a shop buy a consumable in a quantity above 1

@@ -386,7 +386,6 @@ static void bind_port(void)
     g_items52 = (ritem52 *)(uintptr_t)0x57ca08u;
     g_dialog_cue_tmpl = (rtlvert *)(uintptr_t)0x5687d0u;
     g_particle_pool = (rparticle_pool *)(uintptr_t)0x55a074u;
-    g_sqrt_tab = (const uint32_t *)(uintptr_t)0x535f68u;
     g_map_z = (int32_t *)(uintptr_t)0x579944u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
@@ -468,6 +467,7 @@ static void check_port_tables(void)
         || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
+    if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
     if (memcmp(dialog_frame_idx, (const void *)(uintptr_t)0x533a08u, sizeof dialog_frame_idx)
         || memcmp(dialog_cue_tmpl0, (const void *)(uintptr_t)0x5687d0u, sizeof dialog_cue_tmpl0)) rh_fatal("port table: the dialog's frame indices / cue differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
@@ -476,7 +476,7 @@ static void check_port_tables(void)
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the square root's table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }

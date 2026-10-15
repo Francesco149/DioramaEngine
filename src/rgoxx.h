@@ -57,7 +57,7 @@ _Static_assert(__builtin_offsetof(goxx_flare, test_occlusion) == 0x182 && sizeof
 /* retail's table square root (inlined; the instance in FUN_00403940 at 0x403960..0x403998): a piecewise-linear
  * fit on the float's bits — not IEEE sqrt (sqrt(0) is a denormal, 0x003504f6) */
 float sqrt_tab(float s);
-extern const uint32_t *g_sqrt_tab;        /* retail .rdata 0x535f68 [1280] (see rgoxx.c: not transcribed) */
+extern const uint32_t g_sqrt_tab[1280];  /* retail .rdata 0x535f68 (transcribed, checked = retail at rhost startup) */
 
 typedef struct flare_sprite {             /* .rdata 0x534ad8 [19], 16 bytes */
     float v;                              /* +0 the sheet row (v .. v + 0.125; u 0 .. 1) */

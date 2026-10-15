@@ -273,4 +273,6 @@ The port mirrors it (`src/rpicture.c`).
 `fsqrt`: on the float's bits b, `t[b >> 23] | (base[i] + ((b & 0x7fff) × slope[i] >> 17))` with `i = b >> 15 & 0x1ff`
 (tables .rdata 0x535f68: exponents [256], bases [512], slopes [512]). A piecewise-linear fit, about 1 ulp high
 (sqrt 1 = 1.0000002, sqrt 4 = 2.0000005) and never 0: sqrt 0 is the denormal 0x003504f6, so `0x4039a0`'s zero-length
-branch is unreachable through it. `src/rgoxx.c` reproduces it on retail's tables.
+branch is unreachable through it. The exponent table is `((e − 127) >> 1) + 127 << 23` except e = 0 (→ 0) and 255
+(→ 0x7f800000); the bases and slopes have no known generator. `src/rgoxx.c` embeds all 1280 dwords (owner decision
+2026-10-15), checked = retail at rhost startup.

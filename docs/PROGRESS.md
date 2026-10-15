@@ -8,7 +8,7 @@ Reverse-chronological, dated narrative. Append-only; never source current status
   across the camera's forward), state 5's lens flare `FUN_004a5960` (the light projected through m880; 19 sprites along
   the line through the screen centre, faded by the distance), `vec3_length` `FUN_00403940` and `vec3_normalize`
   `FUN_004039a0`. Retail's square root here is a table lookup on the float's bits (`0x403960`, inlined ~135 times):
-  not IEEE (sqrt 0 = the denormal 0x003504f6). Its 1280 dwords are bound under rhost, not transcribed (human queue).
+  not IEEE (sqrt 0 = the denormal 0x003504f6). Its 1280 dwords: bound under rhost at first; embedded 2026-10-15 (owner decision; checked = retail at rhost startup).
   Drafted by a delegated implementer, reviewed against the asm.
 - Evidence: hybrid 186 port functions → 9/9 = pure; the vector helpers replace retail at every call site (49 M + 4.6 M
   calls, gameplay included).
