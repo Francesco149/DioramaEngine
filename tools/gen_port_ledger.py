@@ -47,7 +47,14 @@ def hooked():
     p = os.path.join(ROOT, "tools", "rhost", "rh_hooks.c")
     if not os.path.exists(p):
         return {}
-    return {int(va, 16): name for name, va in re.findall(r'\{\s*"(\w+)",\s*0x([0-9a-fA-F]+)u', open(p).read())}
+    src = open(p).read()
+    rows = {int(va, 16): name for name, va in re.findall(r'\{\s*"(\w+)",\s*0x([0-9a-fA-F]+)u', src)}
+    # rows filled at install from a VA table (a template's copies): (hook_t){ "name", TABLE[i], ... }
+    for name, tab in re.findall(r'\(hook_t\)\{\s*"(\w+)",\s*(\w+)\[\w+\]', src):
+        m = re.search(r'\b' + tab + r'\[\d*\]\s*=\s*\{([^}]*)\}', src)
+        for va in re.findall(r'0x([0-9a-fA-F]+)u', m.group(1) if m else ""):
+            rows[int(va, 16)] = name
+    return rows
 
 
 def ida_table():
