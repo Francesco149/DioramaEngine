@@ -13,7 +13,8 @@
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
   rhost.py record NAME [--from SCEN]      HUMAN PLAY on the Windows desktop (realtime) → trace; --from SCEN = start
-                                          with the saves SCEN ends with (load them at the title)
+                                          with the saves SCEN ends with (load them at the title); --ini S.K=V
+                                          overrides ys6_win.ini (kept in the trace)
   rhost.py port [--frames N]              build + run the PORT (diorama-debug.exe) on the desktop, print its log
 
   --d3d: capture retail's D3D9 call stream (per-frame hashes → d3d_stream.txt; RESULT d3d=; det compares);
@@ -335,6 +336,8 @@ def make_batch(a, runs, tag):
         if os.path.exists(volatile_file(ed)):
             shutil.copy(volatile_file(ed), os.path.join(rdir, "volatile.txt"))
         stage_run_dir(save, rdir)
+        if getattr(a, "ini_over", None):
+            apply_ini(os.path.join(rdir, INI_REL), a.ini_over)
         run_win = f"{WROOT}\\runs\\{batch}\\{name}"
         trace_win = None
         if trace:
@@ -671,6 +674,13 @@ def cmd_record(a):
     save_ref = f"@scenario:{a.from_scen}" if a.from_scen else os.path.relpath(a.save, out_dir) if a.save else None
     if save:
         print(f"[starting from {save}: {', '.join(profile_hashes(save) if os.path.isdir(save) else [save])}]")
+    a.ini_over = {}
+    for kv in a.ini or []:
+        k, _, v = kv.partition("=")
+        sec, _, key = k.rpartition(".")
+        if not key or not _:
+            raise SystemExit(f"--ini {kv}: expected SECTION.KEY=VALUE (an empty SECTION = the keys before the first section)")
+        a.ini_over.setdefault(sec, {})[key] = v
     a.show = True
     a.extra = ((a.extra or "") + " --record trace.jsonl").strip()
     a.jobs = 1
@@ -688,6 +698,8 @@ def cmd_record(a):
         f.write(f'{{"meta": {{"recorded": "{datetime.datetime.now().isoformat(timespec="seconds")}", "edition": "{a.edition or "dx9"}"}}}}\n')
         if save_ref:
             f.write(f'{{"savefile": "{save_ref}"}}\n')
+        if a.ini_over:
+            f.write(json.dumps({"ini": a.ini_over}) + "\n")
         f.write(open(src).read())
     end = os.path.join(bdir, name, END_PROFILE_REL)
     if os.path.isdir(end):
@@ -744,6 +756,8 @@ def main():
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)
     p = sub.add_parser("record"); p.add_argument("name"); p.add_argument("--save"); p.add_argument("--force", action="store_true")
     p.add_argument("--from", dest="from_scen", metavar="SCEN", help="start with the profile (saves) scenario SCEN ends with")
+    p.add_argument("--ini", action="append", metavar="SECTION.KEY=VALUE",
+                   help="override the run's ys6_win.ini (repeatable); the trace keeps it as an \"ini\" line for replays")
     common(p); p.set_defaults(fn=cmd_record)
     a = ap.parse_args()
     if not hasattr(a, "jobs"):

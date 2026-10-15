@@ -50,6 +50,10 @@ never does. Retail's play is NOT resolution-independent: the RNG position drifts
 and 6600 (+3 draws at 720p, −1 at 5:4) and the plays part ways later (by frame 26,000 Adol is elsewhere)
 — each variant is its own deterministic play (`det -n 2 --d3d` PASS), blessed separately.
 
+**Recording under another config (2026-10-15):** `record NAME --ini SECTION.KEY=VALUE` (repeatable) patches
+the run's ys6_win.ini and writes the same `{"ini": …}` line into the trace, so replays run it too — a play
+recorded at 1280×720 is its own scenario (not a variant: plays at other sizes part ways, quirk #20).
+
 **Profiles — saves carried between scenarios (2026-10-15).** Retail keeps config + saves in
 `%APPDATA%\FALCOM\ys6_win\` (`ys6_NN.nacci`, slot N+1; the title probes 64 names with `CreateFileA`
 and puts the cursor on Load Game when one exists). Every run fetches the tree retail ends with

@@ -87,4 +87,12 @@
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- (empty — next recording when the port needs more of the game: chain from `town-shop-2`, Load Game slot 5)
+- **A widescreen menu + selling recording** (unblocks verification of: the system font's anchored fits, the menus'
+  wide-screen pieces, the item bar's price box "Sell Price" / price / "G", accessory effects in the stat
+  calculation — all ported, never run by the corpus):
+  `python3 tools/rhost/rhost.py record menus-wide --from town-shop-2 --ini renderer.BackBufferWidth=1280 --ini renderer.BackBufferHeight=720`,
+  focus the window, Load Game → slot 5 (town-shop-2's save, Rehdan Village); open the pause menu and visit every
+  tab, in each select an entry and confirm where the game allows (Esc back); in the item tab move over items
+  that show counts; equip an accessory if you have one. Then the shop: Sell, highlight a few items, sell one.
+  Save to slot 6; ~3 min; close the window. Look for: `recorded → tests/scenarios/menus-wide/trace.jsonl` with an
+  `"ini"` line; then `rhost.py det menus-wide -n 2 --d3d`, `corpus --bless --only '^menus-wide$'`, `hybrid`.
