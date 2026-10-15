@@ -9,7 +9,7 @@
  *
  * The screen-scale globals keep retail's layout behind pointers (tools/rhost binds 0x569fd8 /
  * 0x5e2898); the fit reads the device block (rdevice.h: StretchAspect, the aspect factors, the
- * backbuffer size). The glyph pass is still retail (g_rsprite_calls). */
+ * backbuffer size). */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
@@ -51,13 +51,6 @@ _Static_assert(sizeof(rtlvert) == 32, "rtlvert");
 
 extern rscreen *g_rscreen;
 extern uint8_t *g_rscreen_on;             /* retail 0x5e2898: the backbuffer is not 640×480 */
-
-/* Retail functions the channel still reaches, one pointer per RETAIL CALL SITE (tools/rhost: retail
- * call gates, rflush.h). The port's defaults: PORT-DEBT stubs. */
-typedef struct rsprite_calls {
-    void (*glyphs)(rtext *t, rtextline *l);                          /* 0x4258ba → 0x4dfcd0 (thiscall on t) */
-} rsprite_calls;
-extern rsprite_calls g_rsprite_calls;
 
 void rs_screen_scale(int32_t n, float *xy, int32_t stride);          /* FUN_004d9460 */
 double rs_aspect_x(uint8_t wide);                                    /* FUN_004d7110 */

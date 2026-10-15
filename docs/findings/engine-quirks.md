@@ -192,3 +192,21 @@ inconsistencies (read in the exe; `src/rtext.c` reproduces them):
   carry no −0.5.
 The screen channels pass scale (1, 1). The corpus runs only `scaled` text objects, x-anchored at 720p
 (`field-combat-720p`: 15,582 draws, = pure in hybrid).
+
+## 18. The markup value parser zero-fills every other slot
+
+`FUN_004c37a0` (parse up to n integers from a tag's argument list) clears the slots it did not store
+with a stride of 2 (`0x4c3bc7: add ecx, 2`): after `<ruby>` with no values, slot 1 keeps the previous
+tag's second value — and before the first tag of a text pass (`FUN_004dfcd0`), whatever its stack held
+(rhost zeroes it at the channel's call site; the port starts both slots at 0). `<<` draws a '<' without
+consuming the second one. `src/strutil.c` / `src/rtext.c` reproduce both.
+
+## 19. Glyph-cache compaction makes two records share a bitmap slot
+
+The glyph cache (`0x5e6b2c`: sorted 52-byte records, each owning one fixed slot of a bitmap pool) frees a
+record whose rasterization failed by compacting (`FUN_004ecc10`): live records move down whole
+(`rep movsd`, the slot pointer `+0x30` included), so the vacated tail record keeps the slot pointer of the
+record that moved out of it — two records then point at one slot, and the freed record's own slot is
+lost. A later miss filling that tail record overwrites the moved glyph's bitmap. Only after a
+GetGlyphOutlineA failure that passed the size query (GDI_ERROR is −1, below the slot size); never seen in
+the corpus. `src/rtext.c` reproduces it.

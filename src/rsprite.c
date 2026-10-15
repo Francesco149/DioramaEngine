@@ -12,14 +12,6 @@ static uint8_t s_rscreen_on;
 rscreen *g_rscreen = &s_rscreen;
 uint8_t *g_rscreen_on = &s_rscreen_on;
 
-static void no_glyphs(rtext *t, rtextline *l)
-{
-    /* PORT-DEBT(text-glyphs, stub, 0x4dfcd0): the glyph pass (markup layout, GDI outlines into the
-     * text texture) is not ported — rhost gates retail's */
-    (void)t; (void)l;
-}
-rsprite_calls g_rsprite_calls = { no_glyphs };
-
 #define DEV (g_rd->dev)
 
 /* __ftol2_sse: truncation toward zero (0x80000000 out of range, as the x87 store) */
@@ -118,7 +110,7 @@ uint32_t rs_channel_draw(rchannel *c)
         }
     }
     if (c->text) {
-        g_rsprite_calls.glyphs(g_rtext_channel, &c->line);
+        rt_layout(g_rtext_channel, &c->line);
         const float pos[2] = { c->x - 0.5, c->y - 0.5 }, scale[2] = { 1.0f, 1.0f };
         return rt_draw(g_rtext_channel, pos, &c->line, scale, 0xFFFFFFFFu, 0xFF000000u, c->anchor_x, c->anchor_y);
     }

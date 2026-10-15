@@ -3,6 +3,23 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the text layout and the glyph cache
+- `src/rtext.c`: the text layout `FUN_004dfcd0` (markup tags, reveal count + fade, ruby, the per-object
+  layout cache; traced from the asm), the glyph-bitmap cache `FUN_004ecc90` / `_4ecab0` / `_4ecbb0` /
+  `_4ecc10` / hash `_4ec920`, the A4R4G4B4 blitter `FUN_004df2f0`, fonts / space metrics `FUN_004df550` /
+  `_4df1b0`, the tag reader `FUN_004df470`, MAT2 `FUN_004df100` / `_4df190`. `src/strutil.c`: prefix test,
+  blanks, the value parser `FUN_004c37a0`; `src/image.c`: retail's image view + `FUN_004c2120` clip;
+  `src/crt.c`: libcmt's `_qsort` (VS2005+ algorithm, from the asm). GDI through a call table (rhost:
+  retail's import slots = rh_gdi). Transcribed: the 11 tag names, the 256-entry cosine table (a literal
+  table, 13 entries off cos in the 6th decimal; rhost checks both); the char-class tables as predicates.
+- The channel calls the port's layout: no retail call gate left in it.
+- Quirks #18 (the parser zero-fills with stride 2), #19 (compaction makes glyph records share a slot).
+- Evidence: shadow over 5 scenarios — qsort 386 (incl. the archive merge: 13,457 records, 1,495 tied
+  neighbours, byte-identical), prefix 336k, parser 104k, tag reader 105k, clip 145k, glyph lookup 415k →
+  0 diverge; replace (the whole pass) → state + D3D stream (texel bytes included) = pure; hybrid, 87 port
+  functions → 5/5 = pure. Host suite +6 tests (40). Never run: unscaled objects, uncachable glyphs, the
+  tags x / rot / stpos / ldpos / code / font / ruby / endruby.
+
 ## 2026-10-15 — the text quads
 - `src/rtext.c`: the text quads `FUN_004e0720` (the laid-out text texture drawn as shadow + text, 12
   vertices in VB 5 under render mode 0x4041; traced from the asm — the decompiler drops the fits' st0

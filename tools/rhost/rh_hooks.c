@@ -42,6 +42,9 @@
 #include "rflush.h"
 #include "rsprite.h"
 #include "rtext.h"
+#include "crt.h"
+#include "strutil.h"
+#include "image.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -78,7 +81,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_DRAW_TREE, H_RS_DRAW_TREE_MORPHED,
        H_RS_VB_TL_DS, H_RS_VB_TL_D_T1, H_RS_VB_TL_DS_T1, H_RS_VB_TL_DS_T2, H_RS_VB_QUADS, H_RS_IB0, H_RS_IB1, H_RS_IB2, H_RS_IB3,
        H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW,
-       H_VB_PUT, H_RT_SNAP, H_RT_DRAW, H_N };
+       H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
+       H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
+       H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -272,7 +277,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_CHANNEL };
+enum { GC_FLUSH = 1 };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -307,15 +312,6 @@ static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
     gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
 static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
-/* FUN_00425500's body ESP: push ebp; and esp,~3Fh; sub esp,0B8h; push esi; push edi — its call site
- * 0x4258ba (glyphs), thiscall on the text object 0x573468 */
-static uint32_t channel_esp(uint32_t entry) { return ((entry - 4) & ~0x3Fu) - 0xC0; }
-static uint32_t gate_sp_channel(void)
-{
-    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CHANNEL) rh_fatal("gates: a channel call site outside the channel draw");
-    return channel_esp(g_gc_esp[g_gc_n - 1]);
-}
-static void b_glyphs(rtext *t, rtextline *l) { uint32_t a[1] = { A(l) }; gate_call(0x4dfcd0u, gate_sp_channel(), A(t), a, 1); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -346,8 +342,14 @@ static void bind_port(void)
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
     g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
     g_rscreen_on = (uint8_t *)(uintptr_t)0x5e2898u;
-    g_rsprite_calls.glyphs = b_glyphs;
     g_rtext_channel = (rtext *)(uintptr_t)0x573468u;
+    g_rt_tabs = (rtext_tabs *)(uintptr_t)0x5e6aa0u;
+    g_rglyphs = (rglyphs *)(uintptr_t)0x5e6b2cu;
+    g_rt_alpha_key = (int32_t *)(uintptr_t)0x56a084u;
+    g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
+    g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
+    g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
+    if (!g_rt_gdi.SelectObject || !g_rt_gdi.GetTextMetricsA || !g_rt_gdi.GetGlyphOutlineA) rh_fatal("bind: retail's GDI imports");
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -366,8 +368,16 @@ static void check_port_tables(void)
         if (G32(0x538e14u + 4 * i) != rs_vs_by_lights[i]) rh_fatal("port table: shader-by-lights entry %d differs from retail", i);
     if (memcmp(&rs_vsc_tab, (const void *)(uintptr_t)0x56a090u, sizeof rs_vsc_tab)) rh_fatal("port table: the wind / water constants differ from retail");
     if (memcmp(rs_morph_c3_tab, (const void *)(uintptr_t)0x5697d8u, 16)) rh_fatal("port table: the morph c3 differs from retail");
-    rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants = retail\n",
-           RS_NDECL, RS_NSHADER, RS_VS_N);
+    for (int k = 0; k < 11; k++)
+        if (strcmp(rt_tag_names[k], (const char *)(uintptr_t)G32(0x56a040u + 4 * k))) rh_fatal("port table: text tag %d differs from retail", k);
+    if (memcmp(g_cos256, (const void *)(uintptr_t)0x5377d0u, sizeof g_cos256)) rh_fatal("port table: the cosine table differs from retail");
+    for (uint32_t c = 0; c < 256; c++) {
+        if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
+        if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
+        if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
+    }
+    rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
+           "the text tags, the cosine table, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -745,9 +755,7 @@ static void rep_rs_channel(hframe *f)
         g_ch[4] += c->anchor_y && g_rd->cfg.aspect[1] != 1.0;
     }
     g_ch[5] += *g_rscreen_on != 0;
-    gc_push(GC_CHANNEL, f->esp);
     f->r_eax = rs_channel_draw(c);
-    gc_pop();
 }
 
 /* ---- the text renderer (src/rtext.c; the channels' text object 0x573468 bound): the snap works in place
@@ -769,6 +777,144 @@ static void rep_rt_draw(hframe *f)
     g_rt[4] += *g_rscreen_on != 0;
     f->r_eax = rt_draw(t, (const float *)(uintptr_t)f->a[0], (const rtextline *)(uintptr_t)f->a[1], (const float *)(uintptr_t)f->a[2],
                        f->a[3], f->a[4], ax, ay);
+}
+
+/* ---- the text pass (src/rtext.c, src/crt.c, src/strutil.c, src/image.c): the sort, the parser, the tag
+ * reader, the prefix test, the clip and the glyph lookup are pure on memory — shadow on copies; the rest
+ * touches GDI, the glyph cache or the texture: replace only ---- */
+static void pre_qsort(hframe *f)          /* buf: [pre | port] */
+{
+    uint64_t n = (uint64_t)f->a[1] * f->a[2];
+    if (f->a[0] && n && n <= (8u << 20) && (f->buf = malloc(2 * (size_t)n))) { memcpy(f->buf, (void *)(uintptr_t)f->a[0], (size_t)n); f->n = (size_t)n; }
+}
+static long g_qs_ties[2];   /* crt_qsort shadow: compared calls with equal keys, their tied neighbours */
+static uint32_t g_qs_tie_ret, g_qs_tie_n;
+static void post_qsort(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *c = (uint8_t *)f->buf + f->n, *r = (uint8_t *)(uintptr_t)f->a[0];
+    memcpy(c, f->buf, f->n);
+    crt_qsort(c, f->a[1], f->a[2], (crt_cmp)(uintptr_t)f->a[3]);
+    long ties = 0;
+    for (uint32_t i = 1; i < f->a[1]; i++) ties += ((crt_cmp)(uintptr_t)f->a[3])(r + (i - 1) * f->a[2], r + i * f->a[2]) == 0;
+    g_qs_ties[0] += ties != 0; g_qs_ties[1] += ties;
+    if (ties) { g_qs_tie_ret = f->ret; g_qs_tie_n = f->a[1]; }
+    f->h->compared++;
+    if (memcmp(c, r, f->n)) {
+        size_t i = 0; while (c[i] == r[i]) i++;
+        diverged(f->h, "n %u width %u cmp %08x: byte %u (element %u) retail %02x port %02x", f->a[1], f->a[2], f->a[3], (unsigned)i,
+                 (unsigned)(i / f->a[2]), r[i], c[i]);
+    }
+}
+static void rep_qsort(hframe *f) { crt_qsort((void *)(uintptr_t)f->a[0], f->a[1], f->a[2], (crt_cmp)(uintptr_t)f->a[3]); }
+static void post_str_prefix(hframe *f)
+{
+    int r = str_prefix_nocase((const char *)(uintptr_t)f->a[0], (const char *)(uintptr_t)f->a[1]);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax) diverged(f->h, "'%s' '%s': retail %d port %d", (const char *)(uintptr_t)f->a[0], (const char *)(uintptr_t)f->a[1], (int)f->r_eax, r);
+}
+static void rep_str_prefix(hframe *f) { f->r_eax = (uint32_t)str_prefix_nocase((const char *)(uintptr_t)f->a[0], (const char *)(uintptr_t)f->a[1]); }
+static long g_parse[4];   /* str_parse_ints: returns -1, 0, 1, 2+ */
+static void pre_str_parse(hframe *f)      /* buf: [pre out | port out] */
+{
+    uint32_t n = f->a[2];
+    if (n <= 64 && (f->buf = malloc(8 * (size_t)(n ? n : 1)))) { if (n) memcpy(f->buf, (void *)(uintptr_t)f->a[1], 4 * (size_t)n); f->n = 4 * (size_t)n; }
+}
+static void post_str_parse(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    int32_t *c = (int32_t *)((uint8_t *)f->buf + f->n);
+    memcpy(c, f->buf, f->n);
+    int r = str_parse_ints((const char *)(uintptr_t)f->a[0], c, f->a[2], f->a[3], f->a[4], f->a[5]);
+    g_parse[r < 0 ? 0 : r > 2 ? 3 : r + 1]++;
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax || memcmp(c, (void *)(uintptr_t)f->a[1], f->n))
+        diverged(f->h, "'%s' n %u: retail %d [%d %d] port %d [%d %d]", (const char *)(uintptr_t)f->a[0], f->a[2], (int)f->r_eax,
+                 f->n ? ((int32_t *)(uintptr_t)f->a[1])[0] : 0, f->n > 4 ? ((int32_t *)(uintptr_t)f->a[1])[1] : 0, r, f->n ? c[0] : 0, f->n > 4 ? c[1] : 0);
+}
+static void rep_str_parse(hframe *f)
+{
+    int r = str_parse_ints((const char *)(uintptr_t)f->a[0], (int32_t *)(uintptr_t)f->a[1], f->a[2], f->a[3], f->a[4], f->a[5]);
+    g_parse[r < 0 ? 0 : r > 2 ? 3 : r + 1]++;
+    f->r_eax = (uint32_t)r;
+}
+/* aux: the pre values of *w, *h; buf: rect + acc before (32 bytes) */
+static void pre_rect_clip(hframe *f)
+{
+    if (!(f->buf = malloc(32))) return;
+    memcpy(f->buf, (void *)(uintptr_t)f->a[3], 16);
+    if (f->a[4]) memcpy((uint8_t *)f->buf + 16, (void *)(uintptr_t)f->a[4], 16);
+    f->aux[0] = G32(f->a[1]); f->aux[1] = G32(f->a[2]);
+}
+static void post_rect_clip(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    int32_t rc[4], acc[4], w = (int32_t)f->aux[0], h = (int32_t)f->aux[1];
+    memcpy(rc, f->buf, 16); memcpy(acc, (uint8_t *)f->buf + 16, 16);
+    int r = rect_clip((const int32_t *)(uintptr_t)f->a[0], &w, &h, rc, f->a[4] ? acc : NULL);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax || (uint32_t)w != G32(f->a[1]) || (uint32_t)h != G32(f->a[2]) || memcmp(rc, (void *)(uintptr_t)f->a[3], 16)
+        || (f->a[4] && memcmp(acc, (void *)(uintptr_t)f->a[4], 16)))
+        diverged(f->h, "retail %u %dx%d port %d %dx%d", f->r_eax, (int32_t)G32(f->a[1]), (int32_t)G32(f->a[2]), r, w, h);
+}
+static void rep_rect_clip(hframe *f)
+{
+    f->r_eax = (uint32_t)rect_clip((const int32_t *)(uintptr_t)f->a[0], (int32_t *)(uintptr_t)f->a[1], (int32_t *)(uintptr_t)f->a[2],
+                                   (int32_t *)(uintptr_t)f->a[3], (int32_t *)(uintptr_t)f->a[4]);
+}
+static long g_tag[15];   /* rt_tag by code + 1 (-1 .. 13) */
+static void pre_rt_tag(hframe *f) { f->aux[0] = G32(f->a[0]); }
+static void post_rt_tag(hframe *f)
+{
+    const char *p = (const char *)(uintptr_t)f->aux[0];
+    int32_t r = rt_tag(&p);
+    if (r >= -1 && r <= 13) g_tag[r + 1]++;
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax || A(p) != G32(f->a[0]))
+        diverged(f->h, "'%s': retail %d +%d port %d +%d", (const char *)(uintptr_t)f->aux[0], (int)f->r_eax, (int)(G32(f->a[0]) - f->aux[0]), r,
+                 (int)(A(p) - f->aux[0]));
+}
+static void rep_rt_tag(hframe *f)
+{
+    int32_t r = rt_tag((const char **)(uintptr_t)f->a[0]);
+    if (r >= -1 && r <= 13) g_tag[r + 1]++;
+    f->r_eax = (uint32_t)r;
+}
+static void post_rt_glyph_find(hframe *f)
+{
+    rglyph *r = rt_glyph_find(f->a[0], (const MAT2 *)(uintptr_t)f->a[1]);
+    f->h->compared++;
+    if (A(r) != f->r_eax) diverged(f->h, "ch %04x: retail %08x port %p (count %d)", f->a[0], f->r_eax, (void *)r, g_rglyphs->count);
+}
+static void rep_rt_glyph_find(hframe *f) { f->r_eax = A(rt_glyph_find(f->a[0], (const MAT2 *)(uintptr_t)f->a[1])); }
+static void rep_rt_glyph_slot(hframe *f) { f->r_eax = A(rt_glyph_slot()); }
+static void rep_rt_glyph_compact(hframe *f) { rt_glyph_compact(); f->r_eax = (uint32_t)g_rglyphs->cap; }   /* retail's EAX: the tail loop's end */
+static long g_gl[4];     /* rt_glyph: hits, misses cached, too big, failed */
+static void rep_rt_glyph(hframe *f)
+{
+    const MAT2 *m = (const MAT2 *)(uintptr_t)f->a[2];
+    int hit = rt_glyph_find(f->a[1], m) != NULL;     /* pure */
+    rglyph *r = rt_glyph((HDC)(uintptr_t)f->a[0], f->a[1], m);
+    g_gl[r ? !hit : g_rglyphs->need == 0xffffffffu ? 3 : 2]++;
+    f->r_eax = A(r);
+}
+static void rep_rt_spaces(hframe *f) { f->r_eax = rt_measure_spaces((rtext *)(uintptr_t)f->ecx, (const MAT2 *)(uintptr_t)f->a[0]); }
+static void rep_rt_set_font(hframe *f) { f->r_eax = rt_set_font((rtext *)(uintptr_t)f->ecx, (HFONT)(uintptr_t)f->a[0], (const MAT2 *)(uintptr_t)f->a[1]); }
+static void rep_rt_blit(hframe *f)
+{
+    f->r_eax = rt_blit((const rimage *)(uintptr_t)f->ecx, (const rimage *)(uintptr_t)f->a[0], f->a[1], (int32_t)f->a[2], (int32_t)f->a[3],
+                       (const int32_t *)(uintptr_t)f->a[4]);
+}
+static long g_lay[4];    /* rt_layout: cached returns, cleared, scaled, revealed-partially */
+static void rep_rt_layout(hframe *f)
+{
+    rtext *t = (rtext *)(uintptr_t)f->ecx;
+    rtextline *l = (rtextline *)(uintptr_t)f->a[0];
+    g_lay[0] += l->cache && t->cache_key == l->reveal;
+    g_lay[1] += l->clear != 0;
+    g_lay[2] += t->scaled != 0;
+    rt_layout(t, l);
+    g_lay[3] += l->done != 0;
 }
 
 static hook_t H[H_N] = {
@@ -849,6 +995,19 @@ static hook_t H[H_N] = {
     [H_VB_PUT]          = { "d3dvbuf_put",         0x42c970u, 12, NULL, NULL, rep_vb_put },
     [H_RT_SNAP]         = { "rt_snap",             0x4d93c0u, 0, pre_screen_scale, post_screen_scale, rep_rt_snap },
     [H_RT_DRAW]         = { "rt_draw",             0x4e0720u, 28, NULL, NULL, rep_rt_draw },
+    [H_CRT_QSORT]       = { "crt_qsort",           0x4fbff0u, 0, pre_qsort, post_qsort, rep_qsort },
+    [H_STR_PREFIX]      = { "str_prefix_nocase",   0x4c3560u, 0, NULL, post_str_prefix, rep_str_prefix },
+    [H_STR_PARSE]       = { "str_parse_ints",      0x4c37a0u, 0, pre_str_parse, post_str_parse, rep_str_parse },
+    [H_RECT_CLIP]       = { "rect_clip",           0x4c2120u, 0, pre_rect_clip, post_rect_clip, rep_rect_clip },
+    [H_RT_TAG]          = { "rt_tag",              0x4df470u, 0, pre_rt_tag, post_rt_tag, rep_rt_tag },
+    [H_RT_GLYPH_FIND]   = { "rt_glyph_find",       0x4ecab0u, 0, NULL, post_rt_glyph_find, rep_rt_glyph_find },
+    [H_RT_GLYPH_SLOT]   = { "rt_glyph_slot",       0x4ecbb0u, 0, NULL, NULL, rep_rt_glyph_slot },
+    [H_RT_GLYPH_COMPACT] = { "rt_glyph_compact",   0x4ecc10u, 0, NULL, NULL, rep_rt_glyph_compact },
+    [H_RT_GLYPH]        = { "rt_glyph",            0x4ecc90u, 0, NULL, NULL, rep_rt_glyph },
+    [H_RT_SPACES]       = { "rt_measure_spaces",   0x4df1b0u, 4, NULL, NULL, rep_rt_spaces },
+    [H_RT_SET_FONT]     = { "rt_set_font",         0x4df550u, 8, NULL, NULL, rep_rt_set_font },
+    [H_RT_BLIT]         = { "rt_blit",             0x4df2f0u, 20, NULL, NULL, rep_rt_blit },
+    [H_RT_LAYOUT]       = { "rt_layout",           0x4dfcd0u, 4, NULL, NULL, rep_rt_layout },
 };
 
 void rh_hooks_install(void)
@@ -916,6 +1075,16 @@ void rh_hooks_report(void)
     if (H[H_RT_DRAW].mode == 2)
         rh_log("hook-note rt_draw scaled %ld unscaled %ld; x-fitted %ld y-fitted %ld screen-scaled %ld; no texture %ld\n",
                g_rt[0], g_rt[1], g_rt[2], g_rt[3], g_rt[4], g_rt[5]);
+    if (H[H_RT_LAYOUT].mode == 2)
+        rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
+    if (H[H_RT_GLYPH].mode == 2)
+        rh_log("hook-note rt_glyph hits %ld misses-cached %ld too-big %ld failed %ld\n", g_gl[0], g_gl[1], g_gl[2], g_gl[3]);
+    if (H[H_RT_TAG].mode)
+        rh_log("hook-note rt_tag by code -1..13: %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", g_tag[0], g_tag[1], g_tag[2],
+               g_tag[3], g_tag[4], g_tag[5], g_tag[6], g_tag[7], g_tag[8], g_tag[9], g_tag[10], g_tag[11], g_tag[12], g_tag[13], g_tag[14]);
+    if (H[H_CRT_QSORT].mode == 1) rh_log("hook-note crt_qsort compared calls with equal keys %ld (tied neighbours %ld; last: return %08x, %u elements)\n", g_qs_ties[0], g_qs_ties[1], g_qs_tie_ret, g_qs_tie_n);
+    if (H[H_STR_PARSE].mode)
+        rh_log("hook-note str_parse_ints returns -1 %ld, 0 %ld, 1 %ld, 2+ %ld\n", g_parse[0], g_parse[1], g_parse[2], g_parse[3]);
     if (H[H_RS_MAT_SHADER].mode == 2)
         rh_log("hook-note rs_material_shader paths _sN %ld cover %ld _lN %ld additive %ld; lights 0-4: %ld %ld %ld %ld %ld\n",
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],

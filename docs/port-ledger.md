@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**130 functions / 42,120 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (4.49% of bytes); 77 with an rhost hook.
+**150 functions / 48,728 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.19% of bytes); 90 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -37,7 +37,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4c1df0` | `sub_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `sub_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
+| `0x4c2120` | `ClipRect_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
+| `0x4c3560` | `StrPrefixNoCase_4C3560` | 79 | `str_prefix_nocase` | src/strutil.c, src/strutil.h |
+| `0x4c35d0` | `sub_4C35D0` | 37 |  | src/strutil.c, src/strutil.h |
+| `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |
 | `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |
@@ -111,6 +115,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd9b0` | `sub_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
+| `0x4df100` | `sub_4DF100` | 137 |  | src/rtext.c, src/rtext.h |
+| `0x4df190` | `sub_4DF190` | 21 |  | src/rtext.c, src/rtext.h |
+| `0x4df1b0` | `Obj4DF270__MeasureSpaces_4DF1B0` | 106 | `rt_measure_spaces` | src/rtext.c, src/rtext.h |
+| `0x4df2f0` | `sub_4DF2F0` | 377 | `rt_blit` | src/rtext.c, src/rtext.h |
+| `0x4df470` | `sub_4DF470` | 175 | `rt_tag` | src/rtext.c, src/rtext.h |
+| `0x4df550` | `FontObj4DF__SetFont_4DF550` | 56 | `rt_set_font` | src/rtext.c, src/rtext.h |
+| `0x4dfcd0` | `sub_4DFCD0` | 2587 | `rt_layout` | src/rtext.c, src/rtext.h |
 | `0x4e0720` | `sub_4E0720` | 1716 | `rt_draw` | src/rtext.c, src/rtext.h |
 | `0x4e0df0` | `D3DResource4E0__Unlock24_4E0DF0` | 29 | `d3dvbuf_unlock` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x4e0e10` | `D3DResource4E0_Stage24__Ctor_4E0E10` | 116 | `d3dvbuf_create` | src/d3dbuf.c, src/d3dbuf.h |
@@ -136,7 +147,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e4e90` | `Obj4E4E__TraverseAndDispatch4800_4E4E90` | 73 | `rs_walk_models_culled` | src/rmesh.c, src/rmesh.h |
 | `0x4e4ee0` | `sub_4E4EE0` | 128 | `rs_draw_tree_morphed` | src/rmesh.c, src/rmesh.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
+| `0x4ec910` | `sub_4EC910` | 15 |  | src/rtext.c |
+| `0x4ec920` | `UnpackBits_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
+| `0x4ecab0` | `sub_4ECAB0` | 245 | `rt_glyph_find` | src/rtext.c, src/rtext.h |
+| `0x4ecbb0` | `AllocateOrEvictBone_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
+| `0x4ecc10` | `CompactElements4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |
+| `0x4ecc90` | `sub_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
 | `0x4ef650` | `sub_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
 | `0x4ef700` | `sub_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
+| `0x4fbf30` | `_swap` | 34 |  | src/crt.c |
+| `0x4fbf60` | `_shortsort` | 131 |  | src/crt.c |
+| `0x4fbff0` | `_qsort` | 589 | `crt_qsort` | src/crt.c, src/crt.h |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |

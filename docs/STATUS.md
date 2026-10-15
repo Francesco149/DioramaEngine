@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **130 retail functions** cited (42,120 of 938,608 game bytes, 4.49%), 77 with an rhost hook — `docs/port-ledger.md`.
+- Port: **150 retail functions** cited (48,728 of 938,608 game bytes, 5.19%), 90 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **29** open — `docs/port-debt.md`.
 
 ## Current front
@@ -52,13 +52,14 @@
   renderers + the frustum test (`src/rmesh.c`; skinned / culled paths unexercised), the 2D screen
   channel `0x425500` + the screen scale `0x4d9460` + the 4:3 fit `0x4d71e0` (`src/rsprite.c`; x
   fit verified at 720p; y-anchored channels — quirk #16 — and the fit's `cover` never run), the text
-  quads `0x4e0720` + the pixel snap `0x4d93c0` + the VB put `0x42c970` (`src/rtext.c`; field-menus runs
-  the channels' text path; only `scaled` text objects run — unscaled path and y fit never; quirk #17).
-  **★ NEXT:** the glyph pass `0x4dfcd0` (2.6 KB: markup tags `<…>` 1–13, MBCS, `GetGlyphOutlineA`
-  through rh_gdi's fake handles into the locked text texture; callees `0x4ecc90` glyph-bitmap cache,
-  `0x4df2f0` blit, Image8 / Image16 `0x4014f0` / `0x4c2270`, fonts `0x4df550` / `0x4df1b0`, the text
-  layout cache in the object) bottom-up, then the text objects' setup (texture + DC + font), then the
-  35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
+  quads `0x4e0720` + the pixel snap `0x4d93c0` + the VB put `0x42c970` (`src/rtext.c`; only `scaled` text
+  objects run — unscaled path and y fit never; quirk #17), **the text layout `0x4dfcd0`** with its glyph
+  cache `0x4ecc90` (+ lookup / slot / compact, MSVC qsort `0x4fbff0` in `src/crt.c`), blitter `0x4df2f0`,
+  fonts, the markup parser (`src/strutil.c`) and the clip (`src/image.c`) — quirks #18, #19; the corpus
+  uses the tags y / color / scale / count / nocount only. **★ NEXT:** the measure-only layout `0x4df680`
+  (1.5 KB, same helpers; 4 callers `0x49a0f0` `0x49a500` `0x49dbc0` `0x4b8e10`, runs in the corpus), then
+  the text objects' setup / release `0x4df590` / `0x4df270` and the glyph cache's `0x4ec970` (init code:
+  port with their callers), then the 35 HUD callers of the channel. Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.
