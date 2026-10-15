@@ -1,0 +1,46 @@
+/* rmenu.h — the pause menu's draw (GoWndMain2: 0x49c730 registers 0x49c450 as its render task; the
+ * open tab in 0x5a1db8). Each tab is a few panel objects, each a set of screen channels (rsprite.h)
+ * at fixed offsets, drawn in a fixed order; a panel's first channel's alpha gates the whole panel.
+ * The item panels show one channel per slot of a slot grid (static .data tables the menu logic
+ * fills: the item in a slot, a "new" mark). The objects and grids are retail's (tools/rhost binds
+ * the grids); the menu's logic (0x49bd50) is not ported. */
+#pragma once
+#include <stdint.h>
+
+typedef struct rm_slot40 {                /* 40 bytes: the 20- and 15-slot grids */
+    uint32_t pos;                         /* row << 8 | column */
+    uint32_t icon;                        /* +0x04 (0x49b950 / 0x49b970 return it) */
+    int32_t item;                         /* +0x08 the slot's item, −1 none */
+    uint8_t mark, pad[3];                 /* +0x0C */
+    uint32_t nav[6];                      /* +0x10 neighbours / links */
+} rm_slot40;
+
+typedef struct rm_slot36 {                /* 36 bytes: the 9- and 8-slot grids */
+    uint16_t pos;
+    uint8_t mark, pad;                    /* +0x02 */
+    int32_t item;                         /* +0x04 −1 none */
+    uint32_t nav[7];
+} rm_slot36;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(rm_slot40) == 40 && sizeof(rm_slot36) == 36, "rm_slot");
+#endif
+
+extern rm_slot40 *g_rm_grid20;            /* retail 0x558738 */
+extern rm_slot36 *g_rm_grid9;             /* retail 0x558c08 */
+extern rm_slot36 *g_rm_grid8;             /* retail 0x558d50 */
+extern rm_slot40 *g_rm_grid15;            /* retail 0x558e70 */
+
+void rm_panel_2rows(void *p);             /* FUN_0040ee70 (thiscall) */
+void rm_panel_3rows_a(void *p);           /* FUN_0040f680 (thiscall) */
+void rm_panel_3rows_b(void *p);           /* FUN_0040ff60 (thiscall) */
+void rm_grid20(void *p);                  /* FUN_00412c90 (thiscall) */
+void rm_grid9(void *p);                   /* FUN_00414590 (thiscall) */
+void rm_grid8(void *p);                   /* FUN_00415200 (thiscall) */
+void rm_grid15(void *p);                  /* FUN_00416040 (thiscall) */
+void rm_gauge(void *p);                   /* FUN_0041ab30 (thiscall) */
+void rm_pair(void *p);                    /* FUN_0041f310 (thiscall) */
+void rm_status(void *p);                  /* FUN_0041b340 (thiscall) */
+void rm_tabs(void *p);                    /* FUN_0041e550 (thiscall) */
+int32_t rm_icon15(const int32_t *sel);    /* FUN_0049b950 (thiscall) */
+int32_t rm_icon20(const int32_t *sel);    /* FUN_0049b970 (thiscall) */

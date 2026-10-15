@@ -125,3 +125,20 @@ uint32_t rs_channel_draw(rchannel *c)
     d3dvbuf_unlock(b);
     return (uint32_t)IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
+
+/* FUN_004247c0: both colours now (and as the fade targets); returns retail's EAX */
+uint32_t rs_channel_colors(rchannel *c, uint32_t diffuse, uint32_t specular)
+{
+    c->diffuse_to = c->diffuse = diffuse;
+    c->specular_to = c->specular = specular;
+    return specular;
+}
+
+/* FUN_004247e0: fade toward the colours at `speed`; returns retail's EAX */
+uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float speed)
+{
+    c->fade = speed;
+    c->diffuse_to = diffuse;
+    c->specular_to = specular;
+    return diffuse;
+}

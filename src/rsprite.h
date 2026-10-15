@@ -31,7 +31,8 @@ typedef struct rchannel {                 /* 0xAC bytes */
     float x0, y0, w0, h0;                 /* +0x10 as set (0x424630) */
     uint8_t unk_20[8];
     uint32_t diffuse, specular;           /* +0x28 / +0x2C */
-    uint8_t unk_30[0xc];
+    uint32_t diffuse_to, specular_to;     /* +0x30 / +0x34 fade targets (the channel update moves toward them) */
+    float fade;                           /* +0x38 fade speed */
     uint8_t text;                         /* +0x3C draw the text line +0x68 instead (g_rtext_channel) */
     uint8_t unk_3d[0x13];
     float u0, v0, u1, v1;                 /* +0x50 (0x424860) */
@@ -59,3 +60,5 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover);  /* FUN_004d
 double rs_fit_x(double v, int32_t mode, uint8_t cover);              /* FUN_004d74d0 */
 double rs_fit_y(double v, int32_t mode, uint8_t cover);              /* FUN_004d74f0 */
 uint32_t rs_channel_draw(rchannel *c);                               /* FUN_00425500 (thiscall) */
+uint32_t rs_channel_colors(rchannel *c, uint32_t diffuse, uint32_t specular);              /* FUN_004247c0 (thiscall) */
+uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float speed);   /* FUN_004247e0 (thiscall) */

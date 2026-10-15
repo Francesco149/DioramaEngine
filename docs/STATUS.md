@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **156 retail functions** cited (53,130 of 938,608 game bytes, 5.66%), 95 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **29** open — `docs/port-debt.md`.
+- Port: **171 retail functions** cited (54,205 of 938,608 game bytes, 5.78%), 110 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **30** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -56,8 +56,9 @@
   uses the tags y / color / scale / count / nocount only), the measure pass `0x4df680`, the bitmap fonts
   `0x42dae0` / `0x42e200` / `0x42e360` (`src/rfont.c`: `#>` `#<` `#$` codes, two triangles a glyph). **★ NEXT:** the 35
   HUD / menu callers of the channel (the 2D screen; the pause menu's draw `0x49c450`, registered by
-  `GoWndMain2` `0x49c730`, tab `0x5a1db8`, bottom-up; `0x417200` also needs the string formatter `0x447270`,
-  `0x42c9d0` and `0x416da0`), then the text objects' setup / release `0x4df590` /
+  `GoWndMain2` `0x49c730`, tab `0x5a1db8`, bottom-up — its leaf drawers are done (`src/rmenu.c`); left:
+  `0x4142b0` `0x418f60` `0x41a7d0` `0x410980` `0x41d700` `0x41cea0` → `0x41c330` (2.9 KB) / `0x42eca0`, and
+  `0x417200`, which also needs the string formatter `0x447270`, `0x42c9d0` and `0x416da0`), then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not

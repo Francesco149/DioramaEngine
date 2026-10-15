@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the pause menu's leaf drawers
+- `src/rmenu.c`: GoWndMain2's panel / slot-grid / status / tab-bar drawers and icon getters (13 functions,
+  retail's menu objects at fixed channel offsets; the four slot grids bound as state); `src/rsprite.c`:
+  the channel colour snap / fade setters `FUN_004247c0` / `FUN_004247e0` (rchannel +0x30..0x38 named).
+  The grids' initial `.data` is PORT-DEBT(menu-grids) until the menu logic is ported.
+- Evidence: hybrid, 107 port functions → 5/5 = pure (field-menus: tab bar 5,602 draws, status 1,596).
+
 ## 2026-10-15 — why the resolution variants play differently (quirk #20)
 - field-combat's RNG drift between 640×480 and 1280×720 (FRONT since the variants) attributed: actors
   animate only inside the view frustum (`0x452c10` → `0x427720`) and footsteps (an RNG draw each,

@@ -46,6 +46,7 @@
 #include "strutil.h"
 #include "image.h"
 #include "rfont.h"
+#include "rmenu.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -85,7 +86,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
        H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
-       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_N };
+       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW,
+       H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -348,6 +351,10 @@ static void bind_port(void)
     g_rt_tabs = (rtext_tabs *)(uintptr_t)0x5e6aa0u;
     g_rglyphs = (rglyphs *)(uintptr_t)0x5e6b2cu;
     g_rt_alpha_key = (int32_t *)(uintptr_t)0x56a084u;
+    g_rm_grid20 = (rm_slot40 *)(uintptr_t)0x558738u;
+    g_rm_grid9 = (rm_slot36 *)(uintptr_t)0x558c08u;
+    g_rm_grid8 = (rm_slot36 *)(uintptr_t)0x558d50u;
+    g_rm_grid15 = (rm_slot40 *)(uintptr_t)0x558e70u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
     g_rt_gdi.GetGlyphOutlineA = iat_lookup("GetGlyphOutlineA");
@@ -982,6 +989,39 @@ static void rep_rf_draw(hframe *f)
     rf_draw((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5],
             (const rbmfont *)(uintptr_t)f->a[6], (float *)(uintptr_t)f->a[7], (int32_t)f->a[8], arg_f32(f, 9));
 }
+/* ---- the pause menu's draw (src/rmenu.c; the slot grids 0x558738.. bound): the drawers call Direct3D through
+ * the channel — replace only; the icon getters are pure ---- */
+static void rep_rs_ch_colors(hframe *f) { f->r_eax = rs_channel_colors((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1]); }
+static void rep_rs_ch_fade(hframe *f) { f->r_eax = rs_channel_fade((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1], arg_f32(f, 2)); }
+static void rep_rm(hframe *f)
+{
+    void *p = (void *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_RM_PANEL2: rm_panel_2rows(p); break;
+    case H_RM_PANEL3A: rm_panel_3rows_a(p); break;
+    case H_RM_PANEL3B: rm_panel_3rows_b(p); break;
+    case H_RM_GRID20: rm_grid20(p); break;
+    case H_RM_GRID9: rm_grid9(p); break;
+    case H_RM_GRID8: rm_grid8(p); break;
+    case H_RM_GRID15: rm_grid15(p); break;
+    case H_RM_GAUGE: rm_gauge(p); break;
+    case H_RM_PAIR: rm_pair(p); break;
+    case H_RM_STATUS: rm_status(p); break;
+    default: rm_tabs(p); break;
+    }
+}
+static int32_t port_icon(hframe *f)
+{
+    const int32_t *sel = (const int32_t *)(uintptr_t)f->ecx;
+    return f->h == &H[H_RM_ICON15] ? rm_icon15(sel) : rm_icon20(sel);
+}
+static void post_rm_icon(hframe *f)
+{
+    int32_t r = port_icon(f);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax) diverged(f->h, "sel %d %d: retail %d port %d", G32(f->ecx), G32(f->ecx + 4), (int)f->r_eax, r);
+}
+static void rep_rm_icon(hframe *f) { f->r_eax = (uint32_t)port_icon(f); }
 
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
@@ -1079,6 +1119,21 @@ static hook_t H[H_N] = {
     [H_RF_BUILD]        = { "rf_build",            0x42dae0u, 0, NULL, post_rf_build, rep_rf_build },
     [H_RF_MEASURE]      = { "rf_measure",          0x42e200u, 0, NULL, post_rf_measure, rep_rf_measure },
     [H_RF_DRAW]         = { "rf_draw",             0x42e360u, 0, NULL, NULL, rep_rf_draw },
+    [H_RS_CH_COLORS]    = { "rs_channel_colors",   0x4247c0u, 8, NULL, NULL, rep_rs_ch_colors },
+    [H_RS_CH_FADE]      = { "rs_channel_fade",     0x4247e0u, 12, NULL, NULL, rep_rs_ch_fade },
+    [H_RM_PANEL2]       = { "rm_panel_2rows",      0x40ee70u, 0, NULL, NULL, rep_rm },
+    [H_RM_PANEL3A]      = { "rm_panel_3rows_a",    0x40f680u, 0, NULL, NULL, rep_rm },
+    [H_RM_PANEL3B]      = { "rm_panel_3rows_b",    0x40ff60u, 0, NULL, NULL, rep_rm },
+    [H_RM_GRID20]       = { "rm_grid20",           0x412c90u, 0, NULL, NULL, rep_rm },
+    [H_RM_GRID9]        = { "rm_grid9",            0x414590u, 0, NULL, NULL, rep_rm },
+    [H_RM_GRID8]        = { "rm_grid8",            0x415200u, 0, NULL, NULL, rep_rm },
+    [H_RM_GRID15]       = { "rm_grid15",           0x416040u, 0, NULL, NULL, rep_rm },
+    [H_RM_GAUGE]        = { "rm_gauge",            0x41ab30u, 0, NULL, NULL, rep_rm },
+    [H_RM_PAIR]         = { "rm_pair",             0x41f310u, 0, NULL, NULL, rep_rm },
+    [H_RM_STATUS]       = { "rm_status",           0x41b340u, 0, NULL, NULL, rep_rm },
+    [H_RM_TABS]         = { "rm_tabs",             0x41e550u, 0, NULL, NULL, rep_rm },
+    [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
+    [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
 };
 
 void rh_hooks_install(void)
