@@ -148,6 +148,13 @@ ESP is already off retail's stack (the hook stack, a fiber's) stays there; one e
 retail's stack switches to `g_hook_top` (HOOK_TOP, or just below the live port frames while a
 port function is calling into retail); the single-slot globals are put back for the outer frame.
 
+**Replace mode returns the caller's ECX / EDX (2026-10-15):** a replaced function hands back EAX (and
+st0 for `fret`), EDX only when the port sets `r_edx`, and otherwise the ECX / EDX the caller passed. Retail
+is built with whole-program optimization: callers keep live values in registers across calls to leaves
+that never touch them — `0x41172b` loads a flag's group into EDX, calls `0x4107e0` and compares EDX after.
+Before, replace returned EDX = 0 and ECX = the return address: town-shop-2 then placed one channel's UVs
+differently (shadow saw nothing — the return value was right).
+
 **Retail call gates (2026-10-15):** a port function that calls retail code — an unported callee,
 a draw callback — does it through a per-call-site pointer (e.g. `src/rflush.h` `g_rflush_calls`),
 which rhost binds to a gate: the callee runs on retail's stack at the ESP retail's own call would

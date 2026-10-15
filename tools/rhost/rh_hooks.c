@@ -106,7 +106,7 @@ static void diverged(hook_t *h, const char *fmt, ...)
 static hframe g_hf[64]; static int g_hd;
 static volatile uint32_t g_hook_top = HOOK_TOP;   /* where a hook entered from retail's stack switches to: lowered
                                                    while a port function on the hook stack calls into retail */
-static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp;
+static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_edx, g_p_esp, g_jmp, g_r_ret;
 static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
 static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
 static volatile double g_p_st0;
@@ -123,8 +123,11 @@ static uint32_t __cdecl __attribute__((used)) hook_enter(void)
     memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
     h->calls++;
     if (h->mode == 2) {
+        /* ECX / EDX come back as the caller passed them unless the port returns EDX: retail's callers (LTCG)
+         * keep values in them across leaves that never touch them (0x41172b: EDX across 0x4107e0) */
+        f->r_edx = f->edx;
         h->rep(f);   /* may call retail code that enters other hooks (nested: they reuse the g_e_ / g_p_ slots) */
-        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops; g_e_esp = f->esp;
+        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops; g_e_esp = f->esp; g_e_ecx = f->ecx;
         g_p_st0 = f->r_st0; g_e_fret = h->fret;
         g_hd--;
         return 1;
@@ -174,14 +177,16 @@ static void build_common(void)
     p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
     *jrep = (uint8_t)(p - (jrep + 1));                                      /* replaced: */
     p = e8(e8(e8(p, 0x8B), 0x0C), 0x24);                                    /* mov ecx,[esp] (the caller's ret) */
+    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_r_ret));                     /* mov [r_ret],ecx */
     p = e8(e8(p, 0x03), 0x25); p = e32(p, A(&g_e_pops));                    /* add esp,[e_pops] */
     p = e8(e8(e8(p, 0x83), 0xC4), 0x04);                                    /* add esp,4 */
     p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
     p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
+    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov ecx,[e_ecx] (the caller's) */
     p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_e_fret)); p = e8(p, 0);      /* cmp byte [e_fret],0 */
     p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
     p = e8(e8(p, 0xDD), 0x05); p = e32(p, A(&g_p_st0));                     /* fld qword [p_st0] */
-    p = e8(e8(p, 0xFF), 0xE1);                                              /* jmp ecx */
+    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_r_ret));                     /* jmp [r_ret] */
     p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
     g_post_fp = p;                                                          /* post, fret: pop retail's st0 first */
     p = e8(e8(p, 0xDD), 0x1D); p = e32(p, A(&g_p_st0));                     /* fstp qword [p_st0] */
