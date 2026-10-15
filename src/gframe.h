@@ -10,7 +10,7 @@ typedef struct gframe_refs {
     uint32_t *unk_578c08;                 /* 0x578c08 (0x438230 / 0x446380 / 0x446490 read it) */
     uint8_t *yield;                       /* 0x5db114 (cleared around the load) */
     uint8_t *timer_on, *timer_held;       /* 0x56eed0 / 0x56eed1: the credits roll's multimedia timer, held */
-    void (*objs_reset)(void);             /* the call 0x4461ed (→ 0x436900: the object pools emptied) */
+    void (*objs_reset)(void);             /* the call 0x4461ed (→ 0x436900 objs_reset; rhost: a retail call gate) */
     void (*load)(void);                   /* the call 0x446314 (→ 0x4405c0: continue / load) */
 } gframe_refs;
 extern gframe_refs g_gframe;

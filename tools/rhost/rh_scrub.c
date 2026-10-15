@@ -268,7 +268,8 @@ long rh_scrub_after_calls(void) { return g_after_calls; }
  * the call (the gate makes it at the same ESP). E8 sites: the call is retargeted to a stub that
  * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
  * is replaced whole. Stubs live on the fixed stub page (hooks chain through their final jmp). */
-typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call */
+typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call; 2: a virtual
+                                                               * delete `mov r,[r+4]; push 1; call r` (va: the call) */
 static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4ddb13u, 0 },   /* flush, type-3 batch → 0x4e3e80 (mesh material) */
     { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
@@ -280,6 +281,16 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x401d09u, 0 },   /* 0x401cd0 → 0x401540 (an archive's load: retail's file layer, gated) */
     { 0x4461edu, 0 },   /* frame-pre 0x4461d0 → 0x436900 (the object pools' reset) */
     { 0x446314u, 0 },   /* frame-pre 0x4461d0 → 0x4405c0 (continue / load) */
+    /* the dead-object sweep 0x436500's virtual deletes (gobj.c ORDER) */
+    { 0x43653au, 2 }, { 0x436560u, 2 }, { 0x43658eu, 2 }, { 0x4365b5u, 2 }, { 0x4365d5u, 2 }, { 0x4365f5u, 2 },
+    { 0x436615u, 2 }, { 0x43664au, 2 }, { 0x43667fu, 2 }, { 0x4366bau, 2 }, { 0x4366efu, 2 }, { 0x43672au, 2 },
+    { 0x43675fu, 2 }, { 0x43679au, 2 }, { 0x4367cfu, 2 }, { 0x43680au, 2 }, { 0x436831u, 2 }, { 0x436851u, 2 },
+    { 0x436871u, 2 }, { 0x436891u, 2 }, { 0x4368b1u, 2 }, { 0x4368d1u, 2 }, { 0x4368f1u, 2 },
+    /* the pools' reset 0x436900's */
+    { 0x436964u, 2 }, { 0x4369a6u, 2 }, { 0x436a04u, 2 }, { 0x436a47u, 2 }, { 0x436a82u, 2 }, { 0x436abeu, 2 },
+    { 0x436af9u, 2 }, { 0x436b49u, 2 }, { 0x436bb4u, 2 }, { 0x436c14u, 2 }, { 0x436c74u, 2 }, { 0x436cd4u, 2 },
+    { 0x436d34u, 2 }, { 0x436d94u, 2 }, { 0x436df4u, 2 }, { 0x436e54u, 2 }, { 0x436ea0u, 2 }, { 0x436ed7u, 2 },
+    { 0x436f0fu, 2 }, { 0x436f46u, 2 }, { 0x436f7eu, 2 }, { 0x436fb5u, 2 }, { 0x436fedu, 2 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)
@@ -316,6 +327,17 @@ void rh_scrub_before_install(void)
             uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(tgt - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
+        } else if (t->kind == 2) {
+            q -= 5;
+            if (q[0] != 0x8B || q[2] != 0x04 || q[3] != 0x6A || q[4] != 0x01 || q[5] != 0xFF || (q[6] & 0xF8) != 0xD0) {
+                rh_log("scrub-before @%08x: not a virtual delete — skipped\n", t->va); continue;
+            }
+            p = emit_gate_scrub(p);
+            memcpy(p, q, 7); p += 7;                                       /* mov r,[r+4]; push 1; call r */
+            *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
         } else {
             if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); continue; }
             p = emit_gate_scrub(p);

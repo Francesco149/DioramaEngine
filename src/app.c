@@ -280,7 +280,7 @@ static int32_t app_init(char *err)
         HANDLE mx = CreateMutexA(NULL, TRUE, "MutexYs6Game");
         if (!mx || GetLastError() == ERROR_ALREADY_EXISTS) return (int32_t)0x80004005;
     }
-    /* PORT-DEBT(app-init, stub, 0x40a320): command line (0x406270), axis tables (0x4347d0),
+    /* PORT-DEBT(app-init, stub, 0x40a320): command line (0x406270), the object pools (0x4347d0, gobj.h),
      * 0x406840, Steam / Galaxy (0x408180) */
     int32_t r = window_create();
     if (r < 0) return r;
@@ -320,7 +320,8 @@ static int32_t frame(void)
         }
         /* PORT-DEBT(update, stub, 0x4390c0): the game's per-sub-step update (regions, actors, …) */
         if (g_render_on) {
-            /* PORT-DEBT(render, stub, 0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20): the game's render */
+            /* PORT-DEBT(render, stub, 0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20): the game's render (rs_flush, objs_sweep
+             * and credits_draw are ported; no scene or pools yet for them to run on) */
             IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
             IDirect3DDevice9_BeginScene(g_rd->dev);
             IDirect3DDevice9_EndScene(g_rd->dev);

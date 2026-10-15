@@ -3,6 +3,19 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the object pools
+- `src/gobj.c`: the yeti mempool (`yeti/core/mempool.h`; head 0x24 bytes: base, slots, live, n, low, cap, flags, align,
+  block) — its alloc (`FUN_00435d20` + 24 byte-identical copies) and free (`FUN_00435c70` + 24); the 23 GoBase classes'
+  pools and the ripples' in one .data run at 0x559d38 (class ↔ pool from each deleting destructor's free); the actor kill
+  `FUN_00448ed0`; the dead-object sweep `FUN_00436500` (after the render: dead and unheld deleted) and the reset
+  `FUN_00436900` (every object killed and deleted, the ripples freed; quirk #27: GoWndZzz's window left to the next sweep).
+  frame_pre now calls the port's reset (PORT-DEBT frame-pre-calls keeps only `0x4405c0`); `rparticle_pool` folded into
+  `gpool`. Host tests: `tests/test_gobj.c`.
+- rhost: a hook spec selects every row of its name (the template copies); scrub-before kind 2 (a virtual delete
+  `mov r,[r+4]; push 1; call r`, 46 sites); the stub page checks its bound.
+- Evidence: verify 0 divergences (alloc 201,762, free 200,921, actor_kill 1,082); corpus --check PASS; hybrid 206 port
+  functions → 9/9 = pure (346,653 sweeps, 206 resets, 162,737 gated virtual deletes).
+
 ## 2026-10-15 — the frame-pre hook, the scene resets
 - `src/gframe.c`: `FUN_004461d0` (before each frame's update: a new scene → the object pools' reset, the renderer's scene
   reset, c3, the default lights, their copy into the save block, one forced lag step; a continue / load → around it the

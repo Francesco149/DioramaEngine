@@ -1,0 +1,157 @@
+/* gobj.c — the game objects' pools and their sweeps. See gobj.h. */
+#include "gobj.h"
+#include <stdio.h>
+#include "rterror.h"
+
+/* 0x4347d0's statics (cap, flags 0, align); the port's own build builds no pool (PORT-DEBT app-init) */
+static gpool s_pools[GP_N] = {
+    [GP_ACTOR] = { .cap = 80, .align = 16 },     [GP_SKYBOX] = { .cap = 2, .align = 16 },
+    [GP_BOSS1] = { .cap = 1, .align = 16 },      [GP_BOSS2] = { .cap = 1, .align = 16 },
+    [GP_BOSS3] = { .cap = 1, .align = 16 },      [GP_BOSS4] = { .cap = 1, .align = 16 },
+    [GP_BOSS5] = { .cap = 1, .align = 16 },      [GP_BOSS7] = { .cap = 1, .align = 16 },
+    [GP_BOSS8] = { .cap = 1, .align = 16 },      [GP_EFFECT] = { .cap = 256, .align = 16 },
+    [GP_EMOTION] = { .cap = 32, .align = 16 },   [GP_LOCUS] = { .cap = 8, .align = 16 },
+    [GP_MESH] = { .cap = 512, .align = 16 },     [GP_PARTICLE] = { .cap = 2048, .align = 16 },
+    [GP_POPUP] = { .cap = 32, .align = 16 },     [GP_SCRIPT] = { .cap = 256, .align = 16 },
+    [GP_XX] = { .cap = 512, .align = 16 },       [GP_WNDDEMO] = { .cap = 1, .align = 16 },
+    [GP_WNDDIALOG] = { .cap = 2, .align = 16 },  [GP_WNDMAIN2] = { .cap = 1, .align = 16 },
+    [GP_WNDSHOP2] = { .cap = 1, .align = 16 },   [GP_WNDTEXT] = { .cap = 1, .align = 16 },
+    [GP_WNDZZZ] = { .cap = 1, .align = 16 },     [GP_RIPPLES] = { .cap = 256, .align = 8 },
+};
+static void call_destroy(gobj *o, uint32_t site) { o->vt->destroy(o, 1); }
+static uint8_t *s_no_kinds;
+static int32_t s_counted;
+gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
+
+/* FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
+ * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
+ * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 (mempool.h's alloc, one
+ * per pool type): the slot at n goes live; full, 0 — or with flags bit 0, RuntimeError("capa:<cap>") at line 137 */
+void *pool_alloc(gpool *p, uint32_t size)
+{
+    if (p->n < p->cap) {
+        p->live[p->n] = p->slots[p->n];
+        return p->slots[p->n++];
+    }
+    if (p->flags & 1) {
+        char msg[24];
+        /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from E_OUTOFMEMORY and "capa:%d" */
+        snprintf(msg, sizeof msg, "capa:%d", (int)p->cap);
+        rt_throw(137, "z:\\ys_napishtim\\source\\ys6_win\\sara\\src\\builds\\20180412-gogfixes\\yeti\\../yeti/core/mempool.h", msg);
+    }
+    return 0;
+}
+
+/* FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
+ * FUN_0043d840 FUN_0043d9a0 FUN_0043db00 FUN_00445b30 FUN_00445c90 FUN_004496d0 FUN_0044eed0 FUN_0046f870 FUN_00472be0
+ * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 (mempool.h's free): o
+ * found among the first n − 1 live closes its gap (not found: taken to be the last); the last live slot cleared, o the
+ * free slot at the new n. 0 is ignored. */
+void pool_free(gpool *p, void *o)
+{
+    if (!o) return;
+    if (p->low > p->n) p->low = p->n;
+    const int32_t last = (int32_t)p->n - 1;
+    int32_t i = 0;
+    if (last > 0) {
+        while (p->live[i] != o)
+            if (++i >= last) goto done;
+        for (; i < last; i++) p->live[i] = p->live[i + 1];
+    }
+done:
+    p->n--;
+    p->live[p->n] = 0;
+    p->slots[p->n] = o;
+}
+
+/* FUN_00448ed0: a live actor killed — its kind's live count down, a counted one (flags bit 3) off 0x579bfc while
+ * positive; dead, flags bit 7 cleared */
+void actor_kill(gobj *a)
+{
+    if (a->state & 2) return;
+    uint32_t *live = (uint32_t *)(*g_gobj.actor_kinds + ((uint32_t)a->kind << 7) + 0x70);
+    --*live;
+    if ((a->flags & 8) && *g_gobj.counted > 0) --*g_gobj.counted;
+    a->state |= 2;
+    a->flags &= ~0x80u;
+}
+
+/* both sweeps visit the pools in this order; the retail call sites of their virtual deletes (0x436900's last seven
+ * after its pop ebp) */
+static const struct { uint8_t pool, list; uint32_t sweep_site, reset_site; } ORDER[23] = {
+    { GP_SCRIPT, 1, 0x43653au, 0x436964u },   { GP_WNDZZZ, 0, 0x436560u, 0x4369a6u },
+    { GP_WNDDIALOG, 1, 0x43658eu, 0x436a04u }, { GP_WNDTEXT, 0, 0x4365b5u, 0x436a47u },
+    { GP_WNDMAIN2, 0, 0x4365d5u, 0x436a82u }, { GP_WNDSHOP2, 0, 0x4365f5u, 0x436abeu },
+    { GP_WNDDEMO, 0, 0x436615u, 0x436af9u },  { GP_ACTOR, 1, 0x43664au, 0x436b49u },
+    { GP_LOCUS, 1, 0x43667fu, 0x436bb4u },    { GP_POPUP, 1, 0x4366bau, 0x436c14u },
+    { GP_EMOTION, 1, 0x4366efu, 0x436c74u },  { GP_EFFECT, 1, 0x43672au, 0x436cd4u },
+    { GP_PARTICLE, 1, 0x43675fu, 0x436d34u }, { GP_XX, 1, 0x43679au, 0x436d94u },
+    { GP_MESH, 1, 0x4367cfu, 0x436df4u },     { GP_SKYBOX, 1, 0x43680au, 0x436e54u },
+    { GP_BOSS1, 0, 0x436831u, 0x436ea0u },    { GP_BOSS2, 0, 0x436851u, 0x436ed7u },
+    { GP_BOSS3, 0, 0x436871u, 0x436f0fu },    { GP_BOSS4, 0, 0x436891u, 0x436f46u },
+    { GP_BOSS5, 0, 0x4368b1u, 0x436f7eu },    { GP_BOSS7, 0, 0x4368d1u, 0x436fb5u },
+    { GP_BOSS8, 0, 0x4368f1u, 0x436fedu },
+};
+
+/* FUN_00436500: every dead object nothing holds (+0x18 = 0) deleted. A list's base and count are read once, the count
+ * and index stepped back per delete (the delete frees it from this pool); a one-slot pool's object is live[0]. */
+void objs_sweep(void)
+{
+    for (int k = 0; k < 23; k++) {
+        gpool *p = &g_gobj.pool[ORDER[k].pool];
+        if (ORDER[k].list) {
+            gobj **live = (gobj **)p->live;
+            for (uint32_t i = 0, n = p->n; i < n; i++) {
+                gobj *o = live[i];
+                if ((o->state & 2) && !o->hold) {
+                    g_gobj.destroy(o, ORDER[k].sweep_site);
+                    n--; i--;
+                }
+            }
+        } else {
+            gobj *o = (gobj *)p->live[0];
+            if (o && (o->state & 2) && !o->hold) g_gobj.destroy(o, ORDER[k].sweep_site);
+        }
+    }
+}
+
+static void kill(gobj *o)
+{
+    o->state |= 2;
+    o->flags &= ~0x80u;
+}
+
+/* FUN_00436900: every object killed and deleted, held or not. A list: all killed (actors by actor_kill), then the
+ * dead deleted as the sweep does (base and count re-read). A one-slot pool: live[0] killed, then deleted — except
+ * GoWndZzz's: retail's delete test there reads GoWndDialog's live[0] (deleted if dead; GoWndZzz's own is left, dead,
+ * to the next sweep: quirk #27). Then the ripples all freed. */
+void objs_reset(void)
+{
+    for (int k = 0; k < 23; k++) {
+        gpool *p = &g_gobj.pool[ORDER[k].pool];
+        if (ORDER[k].list) {
+            gobj **live = (gobj **)p->live;
+            for (uint32_t i = 0, n = p->n; i < n; i++)
+                if (!(live[i]->state & 2)) {
+                    if (ORDER[k].pool == GP_ACTOR) actor_kill(live[i]);
+                    else kill(live[i]);
+                }
+            live = (gobj **)p->live;
+            for (uint32_t i = 0, n = p->n; i < n; i++) {
+                gobj *o = live[i];
+                if (o->state & 2) {
+                    g_gobj.destroy(o, ORDER[k].reset_site);
+                    n--; i--;
+                }
+            }
+        } else {
+            gobj *o = (gobj *)p->live[0];
+            if (o && !(o->state & 2)) kill(o);
+            if (ORDER[k].pool == GP_WNDZZZ) o = (gobj *)g_gobj.pool[GP_WNDDIALOG].live[0];
+            else o = (gobj *)p->live[0];
+            if (o && (o->state & 2)) g_gobj.destroy(o, ORDER[k].reset_site);
+        }
+    }
+    gpool *r = &g_gobj.pool[GP_RIPPLES];
+    while (r->live[0]) pool_free(r, r->live[0]);
+}

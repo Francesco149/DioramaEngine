@@ -9,9 +9,6 @@
 #include "rdevice.h"
 #include "d3dbuf.h"
 
-static rparticle_pool s_pool = { .cap = RPARTICLE_POOL_CAP, .align = 8 };   /* 0x4347d0's statics; empty */
-rparticle_pool *g_particle_pool = &s_pool;
-
 #define DEV (g_rd->dev)
 #define IMGTEX_RIPPLE 29        /* data\image\ripple.dds: retail reads the slot as .data 0x5780d4 */
 
@@ -47,13 +44,14 @@ void particles_draw(drawrec *r, void *arg)
 {
     (void)r;
     (void)arg;
-    rparticle **list = g_particle_pool->active;
+    const gpool *pool = &g_gobj.pool[GP_RIPPLES];
+    rparticle **list = (rparticle **)pool->live;
     uint32_t nv = 0;
     /* var_600C: the loop's scratch (last: the bits of the last ripple's x + h or −c) and the lock's start out-param;
      * a lock that maps without D3D_OK draws from the stale bits (retail: stack garbage when the list is empty) */
     uint32_t start = 0;
     rvert24 *v = s_verts;
-    for (uint32_t i = 0; i < g_particle_pool->n; i++, v += 4, nv += 4) {
+    for (uint32_t i = 0; i < pool->n; i++, v += 4, nv += 4) {
         const rparticle *p = list[i];
         uint32_t col = 0xFF000000u;
         /* 0x43bdc6 fld 35.0f; fcomp age; test ah, 41h; jp: 35 > age or unordered keep 0xff */

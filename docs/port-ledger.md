@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**295 functions / 115,349 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (12.29% of bytes); 208 with an rhost hook.
+**348 functions / 126,601 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.49% of bytes); 261 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x401ab0` | `Image16__DecompressRLE_401AB0` | 340 | `img16_rle` | src/image.c, src/image.h |
 | `0x401cd0` | `sub_401CD0` | 443 | `ani_get` | src/ani.c, src/ani.h |
 | `0x401ef0` | `TextureObj__LockAndUpdate_401EF0` | 432 | `anitex_upload` | src/rani.c, src/rani.h |
+| `0x403680` | `ItemQueue__Alloc_403680` | 234 | `pool_alloc` | src/gobj.c |
+| `0x403770` | `ItemQueue__MoveToOther_403770` | 100 | `pool_free` | src/gobj.c |
 | `0x403940` | `Vec3Length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
 | `0x4039a0` | `Vec3Normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
@@ -80,6 +82,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
+| `0x426f80` | `PoolManager427070__Alloc_426F80` | 234 | `pool_alloc` | src/gobj.c |
+| `0x427070` | `PoolManager427070__Remove_427070` | 100 | `pool_free` | src/gobj.c |
+| `0x4270e0` | `PoolManager4271D0__Alloc_4270E0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4271d0` | `PoolManager4271D0__Remove_4271D0` | 100 | `pool_free` | src/gobj.c |
+| `0x427240` | `PoolManager427240__Remove_427240` | 100 | `pool_free` | src/gobj.c |
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
@@ -97,10 +104,28 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e200` | `EffectMgr__FormatTextParticle_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |
 | `0x42e360` | `EffectMgr__SpawnTextParticle_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e870` | `sub_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
+| `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
+| `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
+| `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
+| `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
+| `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
+| `0x436500` | `sub_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
+| `0x436900` | `sub_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
+| `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
+| `0x43ac40` | `PoolManager43AC40__Remove_43AC40` | 100 | `pool_free` | src/gobj.c |
+| `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
+| `0x43d5f0` | `PoolManager43D6E0__Alloc_43D5F0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x43d6e0` | `PoolManager43D6E0__Remove_43D6E0` | 100 | `pool_free` | src/gobj.c |
+| `0x43d750` | `PoolManager43D840__Alloc_43D750` | 234 | `pool_alloc` | src/gobj.c |
+| `0x43d840` | `PoolManager43D840__Remove_43D840` | 100 | `pool_free` | src/gobj.c |
+| `0x43d8b0` | `PoolManager43D9A0__Alloc_43D8B0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x43d9a0` | `PoolManager43D9A0__Remove_43D9A0` | 100 | `pool_free` | src/gobj.c |
+| `0x43da10` | `PoolManager43DB00__Alloc_43DA10` | 234 | `pool_alloc` | src/gobj.c |
+| `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
@@ -112,16 +137,44 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
 | `0x4459a0` | `FormatTime_4459A0` | 140 | `fmt_time` | src/rtitle.c, src/rtitle.h |
+| `0x445a40` | `PoolManager445B30__Alloc_445A40` | 234 | `pool_alloc` | src/gobj.c |
+| `0x445b30` | `PoolManager445B30__Remove_445B30` | 100 | `pool_free` | src/gobj.c |
+| `0x445ba0` | `PoolManager445C90__Alloc_445BA0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | `pool_free` | src/gobj.c |
 | `0x4461d0` | `sub_4461D0` | 354 | `frame_pre` | src/app.c, src/gframe.c, src/gframe.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
+| `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
+| `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
+| `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `sub_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `sub_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
+| `0x472be0` | `PoolManager472BE0__Remove_472BE0` | 100 | `pool_free` | src/gobj.c |
+| `0x4758b0` | `PoolManager4758B0__Remove_4758B0` | 100 | `pool_free` | src/gobj.c |
+| `0x4789f0` | `PoolManager4789F0__Remove_4789F0` | 100 | `pool_free` | src/gobj.c |
+| `0x47dd00` | `PoolManager47DD00__Remove_47DD00` | 100 | `pool_free` | src/gobj.c |
+| `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
+| `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48de70` | `sub_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
+| `0x48fb60` | `MempoolAlloc_48FB60` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
 | `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
+| `0x495df0` | `MempoolAlloc_495DF0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x495ee0` | `MempoolAlloc_495EE0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x495fd0` | `MempoolAlloc_495FD0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4960c0` | `MempoolAlloc_4960C0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4961b0` | `MempoolAlloc_4961B0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4962a0` | `MempoolAlloc_4962A0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x496390` | `MempoolAlloc_496390` | 234 | `pool_alloc` | src/gobj.c |
+| `0x497010` | `PoolManager497100__Alloc_497010` | 234 | `pool_alloc` | src/gobj.c |
+| `0x497100` | `PoolManager497100__Remove_497100` | 100 | `pool_free` | src/gobj.c |
 | `0x498010` | `sub_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
+| `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | `pool_alloc` | src/gobj.c |
+| `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x499010` | `sub_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
 | `0x49a9f0` | `sub_49A9F0` | 2450 | `dialog_draw` | src/rdialog.c, src/rdialog.h |

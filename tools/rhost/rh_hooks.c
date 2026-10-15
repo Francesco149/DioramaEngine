@@ -67,6 +67,7 @@
 #include "system.h"
 #include "d3denum.h"
 #include "gframe.h"
+#include "gobj.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -120,7 +121,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
        H_ANI_GET, H_ANI_LOAD, H_ANI_FIND, H_ANI_FRAME, H_ANITEX_CREATE, H_ANITEX_UPLOAD, H_IMG32_CLEAR, H_IMG16_CLEAR,
        H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT,
-       H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET, H_N };
+       H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET,
+       H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -323,7 +325,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE };
+enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -370,7 +372,23 @@ static uint32_t gate_sp_framepre(void)
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_FRAMEPRE) rh_fatal("gates: a frame-pre call site outside 0x4461d0");
     return g_gc_esp[g_gc_n - 1];
 }
-static void b_objs_reset(void) { gate_call(0x436900u, gate_sp_framepre(), 0, NULL, 0); }
+static void b_objs_reset(void) { gate_call(0x436900u, gate_sp_framepre(), 0, NULL, 0); }   /* objs_reset replaced: its entry hook */
+/* the sweeps' virtual deletes `push 1; call [vt+4]` (thiscall, retn 4): FUN_00436500 pushes 4 registers before its first
+ * call; FUN_00436900 pushes 3, ebp at 0x43693e, pops it at 0x436e65 (its last seven deletes: 3 pushes) */
+static long g_od[2];     /* the virtual deletes: the sweep's, the reset's */
+static void b_destroy(gobj *o, uint32_t site)
+{
+    if (!g_gc_n) rh_fatal("gates: a virtual delete (%08x) outside the sweeps", site);
+    const int k = g_gc_kind[g_gc_n - 1];
+    const uint32_t e = g_gc_esp[g_gc_n - 1];
+    uint32_t sp = 0;
+    if (k == GC_OBJSWEEP && site >= 0x436500u && site < 0x4368f8u) sp = e - 16, g_od[0]++;
+    else if (k == GC_OBJRESET && site >= 0x436900u && site < 0x436e65u) sp = e - 16, g_od[1]++;
+    else if (k == GC_OBJRESET && site >= 0x436e65u && site < 0x437018u) sp = e - 12, g_od[1]++;
+    else rh_fatal("gates: the virtual delete at %08x outside its function", site);
+    const uint32_t a[1] = { 1 };
+    gate_call(G32(G32(A(o)) + 4), sp, A(o), a, 1);
+}
 static void b_gload(void) { gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
  * and esp,~7; sub esp,53Ch; 3 pushes): its entry ESP from a replaced 0x401cd0, or from GoWndText's draw FUN_0049e040
@@ -418,7 +436,7 @@ static void bind_port(void)
     g_models = (rmesh_ctx **)(uintptr_t)0x577d34u;
     g_items52 = (ritem52 *)(uintptr_t)0x57ca08u;
     g_dialog_cue_tmpl = (rtlvert *)(uintptr_t)0x5687d0u;
-    g_particle_pool = (rparticle_pool *)(uintptr_t)0x55a074u;
+    g_gobj = (gobj_refs){ (gpool *)(uintptr_t)0x559d38u, (uint8_t **)(uintptr_t)0x578bf0u, (int32_t *)(uintptr_t)0x579bfcu, b_destroy };
     g_map_z = (int32_t *)(uintptr_t)0x579944u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
@@ -1607,8 +1625,9 @@ static long g_rip[4];   /* particles_draw: calls, ripples, fading (age >= 35), o
 static void rep_ripples(hframe *f)
 {
     g_rip[0]++;
-    for (uint32_t i = 0; i < g_particle_pool->n; i++) {
-        const rparticle *p = g_particle_pool->active[i];
+    const gpool *pool = &g_gobj.pool[GP_RIPPLES];
+    for (uint32_t i = 0; i < pool->n; i++) {
+        const rparticle *p = pool->live[i];
         g_rip[1]++; g_rip[2] += 35.0f <= p->age; g_rip[3] += p->oriented != 0;
     }
     particles_draw((drawrec *)(uintptr_t)f->a[0], (void *)(uintptr_t)f->a[1]);
@@ -1953,6 +1972,92 @@ static void rep_frame_pre(hframe *f)
     gc_pop();
 }
 
+/* ---- the object pools (src/gobj.c). The mempool's alloc / free (25 byte-identical copies each: one row per copy, one
+ * name) and the actor kill: full-state shadows (the pool head, live[0..n], slots[n−1..n] / the actor's state, flags,
+ * its kind's live count, 0x579bfc: retail's outcome saved, the pre-state put back, the port run, compared, retail's
+ * outcome put back) + replace. The sweeps: replace only (their virtual deletes through retail call gates). ---- */
+static const uint32_t POOL_ALLOC_VA[25] = { 0x403680u, 0x426f80u, 0x4270e0u, 0x42eb20u, 0x435d20u, 0x43ab50u, 0x43b9e0u,
+    0x43d5f0u, 0x43d750u, 0x43d8b0u, 0x43da10u, 0x445a40u, 0x445ba0u, 0x4495e0u, 0x44ede0u, 0x48fb60u, 0x495df0u, 0x495ee0u,
+    0x495fd0u, 0x4960c0u, 0x4961b0u, 0x4962a0u, 0x496390u, 0x497010u, 0x4984f0u };
+static const uint32_t POOL_FREE_VA[25] = { 0x403770u, 0x427070u, 0x4271d0u, 0x427240u, 0x42ec10u, 0x435c70u, 0x435e10u,
+    0x43ac40u, 0x43d6e0u, 0x43d840u, 0x43d9a0u, 0x43db00u, 0x445b30u, 0x445c90u, 0x4496d0u, 0x44eed0u, 0x46f870u, 0x472be0u,
+    0x4758b0u, 0x4789f0u, 0x47dd00u, 0x482290u, 0x487df0u, 0x497100u, 0x4985e0u };
+/* the snapshot: the head (9 dwords), live[0..n], slots[n−1], slots[n] — addresses from the pre-state */
+static uint32_t pool_snap_n(const gpool *p) { return 9 + (p->n + 1) + 2; }
+static void pool_snap(const gpool *p, uint32_t n, void **live, void **slots, uint32_t *b)
+{
+    memcpy(b, p, 0x24); b += 9;
+    memcpy(b, live, 4 * (n + 1)); b += n + 1;
+    b[0] = n ? A(slots[n - 1]) : 0; b[1] = n < p->cap ? A(slots[n]) : 0;
+}
+static void pool_put(gpool *p, uint32_t n, void **live, void **slots, const uint32_t *b)
+{
+    memcpy(p, b, 0x24); b += 9;
+    memcpy(live, b, 4 * (n + 1)); b += n + 1;
+    if (n) slots[n - 1] = (void *)(uintptr_t)b[0];
+    if (n < p->cap) slots[n] = (void *)(uintptr_t)b[1];
+}
+static void pre_pool(hframe *f)
+{
+    const gpool *p = (const gpool *)(uintptr_t)f->ecx;
+    if (p->n > p->cap || (f->h >= &H[H_POOL_FREE] && (!p->n || !f->a[0]))) return;   /* a free from empty / of 0: not compared */
+    const uint32_t k = pool_snap_n(p);
+    if (!(f->buf = malloc(3 * 4 * k))) return;
+    f->n = k; f->aux[0] = p->n; f->aux[1] = A(p->live); f->aux[2] = A(p->slots);
+    pool_snap(p, p->n, p->live, p->slots, f->buf);
+}
+static void post_pool(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    gpool *p = (gpool *)(uintptr_t)f->ecx;
+    const uint32_t n = f->aux[0], k = (uint32_t)f->n;
+    void **live = (void **)(uintptr_t)f->aux[1], **slots = (void **)(uintptr_t)f->aux[2];
+    uint32_t *pre = f->buf, *ret = pre + k, *port = ret + k, r = 0;
+    pool_snap(p, n, live, slots, ret);
+    pool_put(p, n, live, slots, pre);
+    if (f->h >= &H[H_POOL_FREE]) pool_free(p, (void *)(uintptr_t)f->a[0]);
+    else r = A(pool_alloc(p, f->a[0]));
+    pool_snap(p, n, live, slots, port);
+    pool_put(p, n, live, slots, ret);
+    f->h->compared++;
+    if (f->h < &H[H_POOL_FREE] && r != f->r_eax) diverged(f->h, "%08x pool %08x n %u: retail %08x port %08x", f->h->va, f->ecx, n, f->r_eax, r);
+    else if (memcmp(port, ret, 4 * k)) {
+        uint32_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%08x pool %08x n %u: dword %u (head 0..8, live 9.., slots last 2): retail %08x port %08x", f->h->va, f->ecx, n,
+                 i, ret[i], port[i]);
+    }
+}
+static long g_pl[3];     /* pool frees, allocs, failed allocs */
+static void rep_pool(hframe *f)
+{
+    gpool *p = (gpool *)(uintptr_t)f->ecx;
+    if (f->h >= &H[H_POOL_FREE]) { g_pl[0]++; pool_free(p, (void *)(uintptr_t)f->a[0]); return; }
+    f->r_eax = A(pool_alloc(p, f->a[0]));
+    g_pl[1]++; g_pl[2] += !f->r_eax;
+}
+static uint32_t *actor_live(const gobj *a) { return (uint32_t *)(uintptr_t)(A(*g_gobj.actor_kinds) + ((uint32_t)a->kind << 7) + 0x70); }
+static void actor_snap(const gobj *a, uint32_t *b) { b[0] = a->state; b[1] = a->flags; b[2] = *actor_live(a); b[3] = (uint32_t)*g_gobj.counted; }
+static void actor_put(gobj *a, const uint32_t *b) { a->state = (uint8_t)b[0]; a->flags = b[1]; *actor_live(a) = b[2]; *g_gobj.counted = (int32_t)b[3]; }
+static void pre_actor_kill(hframe *f) { actor_snap((const gobj *)(uintptr_t)f->ecx, f->aux); }
+static void post_actor_kill(hframe *f)
+{
+    gobj *a = (gobj *)(uintptr_t)f->ecx;
+    uint32_t ret[4], port[4];
+    actor_snap(a, ret);
+    actor_put(a, f->aux);
+    actor_kill(a);
+    actor_snap(a, port);
+    actor_put(a, ret);
+    f->h->compared++;
+    for (int i = 0; i < 4; i++)
+        if (port[i] != ret[i]) { diverged(f->h, "actor %08x kind %d field %d (state, flags, kind live, counted): retail %08x port %08x", f->ecx, a->kind, i, ret[i], port[i]); break; }
+}
+static long g_ak[2];     /* actor kills: calls, of live actors */
+static void rep_actor_kill(hframe *f) { g_ak[0]++; g_ak[1] += !(((gobj *)(uintptr_t)f->ecx)->state & 2); actor_kill((gobj *)(uintptr_t)f->ecx); }
+static long g_os[2];     /* sweeps, resets */
+static void rep_objs_sweep(hframe *f) { g_os[0]++; gc_push(GC_OBJSWEEP, f->esp); objs_sweep(); gc_pop(); }
+static void rep_objs_reset(hframe *f) { g_os[1]++; gc_push(GC_OBJRESET, f->esp); objs_reset(); gc_pop(); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -2162,10 +2267,18 @@ static hook_t H[H_N] = {
     [H_RS_SCENE_RESET]  = { "rs_scene_reset",      0x4d9110u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_C3_RESET]     = { "rs_c3_reset",         0x4d91e0u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_LIGHTS_RESET] = { "rs_lights_reset",     0x4dab30u, 0, pre_scene, post_scene, rep_scene },
+    [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
+    [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
+    [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
+    /* H_POOL_ALLOC / H_POOL_FREE: rh_hooks_install fills them (POOL_ALLOC_VA, POOL_FREE_VA) */
 };
 
 void rh_hooks_install(void)
 {
+    for (int i = 0; i < 25; i++) {
+        H[H_POOL_ALLOC + i] = (hook_t){ "pool_alloc", POOL_ALLOC_VA[i], 4, pre_pool, post_pool, rep_pool };
+        H[H_POOL_FREE + i] = (hook_t){ "pool_free", POOL_FREE_VA[i], 4, pre_pool, post_pool, rep_pool };
+    }
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
     if (!O.hooks) return;
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
@@ -2177,26 +2290,30 @@ void rh_hooks_install(void)
         char *c = strchr(t, ':'); if (!c) rh_fatal("bad hook spec %s", t);
         *c = 0; const char *mode = t; char *name = c + 1;
         uint32_t every = 1; char *at = strchr(name, '@'); if (at) { *at = 0; every = strtoul(at + 1, 0, 0); }
-        hook_t *h = NULL;
-        for (int i = 0; i < H_N; i++) if (!strcmp(H[i].name, name)) h = &H[i];
-        if (!h) rh_fatal("unknown hook %s", name);
-        if (!h->va) { rh_log("hook %s: no VA for edition %s — skipped\n", name, g_ed->tag); continue; }
-        h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : 0;
-        if (h->mode == 2 && !h->rep) rh_fatal("hook %s: differential only (no replace mode)", name);
-        if (h->mode == 1 && !h->post) rh_fatal("hook %s: replace only (calls Direct3D: gate = hybrid state + --d3d stream)", name);
-        h->every = every;
-        if (!h->mode) continue;
-        void *stub = entry_stub((int)(h - H));
-        int n = redirect_calls_chain(h->va, stub);
-        if (h->entry && h->mode == 2) {
-            /* callers through pointers (retail's flush calls render tasks by register): the stack at the entry is
-             * a call site's, so the stub runs unchanged; retail's body is never entered (replace only) */
-            uint8_t *q = (uint8_t *)(uintptr_t)h->va;
-            q[0] = 0xE9;
-            *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)stub - (h->va + 5));
+        int found = 0;   /* a template's copies: one row each, one name */
+        for (int i = 0; i < H_N; i++) {
+            if (!H[i].name || strcmp(H[i].name, name)) continue;
+            hook_t *h = &H[i];
+            found++;
+            if (!h->va) { rh_log("hook %s: no VA for edition %s — skipped\n", name, g_ed->tag); continue; }
+            h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : 0;
+            if (h->mode == 2 && !h->rep) rh_fatal("hook %s: differential only (no replace mode)", name);
+            if (h->mode == 1 && !h->post) rh_fatal("hook %s: replace only (calls Direct3D: gate = hybrid state + --d3d stream)", name);
+            h->every = every;
+            if (!h->mode) continue;
+            void *stub = entry_stub((int)(h - H));
+            int n = redirect_calls_chain(h->va, stub);
+            if (h->entry && h->mode == 2) {
+                /* callers through pointers (retail's flush calls render tasks by register): the stack at the entry is
+                 * a call site's, so the stub runs unchanged; retail's body is never entered (replace only) */
+                uint8_t *q = (uint8_t *)(uintptr_t)h->va;
+                q[0] = 0xE9;
+                *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)stub - (h->va + 5));
+            }
+            rh_log("hook %s:%s @%08x every=%u: %d call sites%s\n", mode, name, h->va, every, n, h->entry && h->mode == 2 ? " + the entry" : "");
+            if (!n && !(h->entry && h->mode == 2)) rh_fatal("hook %s: no direct call sites%s", name, h->entry ? " (entry hooks: replace only)" : "");
         }
-        rh_log("hook %s:%s @%08x every=%u: %d call sites%s\n", mode, name, h->va, every, n, h->entry && h->mode == 2 ? " + the entry" : "");
-        if (!n && !(h->entry && h->mode == 2)) rh_fatal("hook %s: no direct call sites%s", name, h->entry ? " (entry hooks: replace only)" : "");
+        if (!found) rh_fatal("unknown hook %s", name);
     }
     free(b);
 }
@@ -2289,6 +2406,10 @@ void rh_hooks_report(void)
     if (H[H_IMG32_RLE].mode == 1 || H[H_IMG16_RLE].mode == 1) rh_log("hook-note img_rle pixels 32-bit %ld 16-bit %ld\n", g_rle[0], g_rle[1]);
     if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
     if (H[H_FRAME_PRE].mode == 2) rh_log("hook-note frame_pre calls %ld scene changes %ld continue/load %ld\n", g_fp[0], g_fp[1], g_fp[2]);
+    if (H[H_POOL_FREE].mode == 2) rh_log("hook-note pool frees %ld allocs %ld (full %ld)\n", g_pl[0], g_pl[1], g_pl[2]);
+    if (H[H_ACTOR_KILL].mode == 2) rh_log("hook-note actor_kill calls %ld of live actors %ld\n", g_ak[0], g_ak[1]);
+    if (H[H_OBJS_SWEEP].mode == 2 || H[H_OBJS_RESET].mode == 2)
+        rh_log("hook-note objs sweeps %ld resets %ld; virtual deletes (gated) sweep %ld reset %ld\n", g_os[0], g_os[1], g_od[0], g_od[1]);
     if (H[H_RD_INIT].mode == 2) rh_log("hook-note rd_init calls %ld behavior %08lx\n", g_rdi[0], (unsigned long)g_rdi[1]);
     if (H[H_WNDTEXT_DRAW].mode == 2)
         rh_log("hook-note wndtext_draw calls %ld faces %ld beside %ld face changes %ld uploads %ld texts %ld cues %ld\n", g_wt[0], g_wt[1], g_wt[2],

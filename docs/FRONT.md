@@ -93,17 +93,18 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `0x4d2c90` / `0x4d6ed0`, `0x4d8710`, `0x4d78d0`, the gamma ramp `0x4d7c40` (its pow: PORT-DEBT gamma-pow), and the port's
   own boot goes through it (`app.c` reads the `[renderer]` block of `0x406960`; `ini_get_guid` `0x4c9060`).
   The frame-pre hook `0x4461d0` is ported (`src/gframe.c`; the scene resets `0x4d9110` / `0x4d91e0` / `0x4dab30` in
-  `src/rscene.c`); its two gameplay callees stay retail behind call gates (PORT-DEBT frame-pre-calls).
-  **★ NEXT: the object pools** — the frame's dead-object sweep `0x436500` (1 KB, every frame: virtual destructors through
-  gates) and the pools' reset `0x436900` (1.8 KB, gated from frame_pre); the pool manager (`0x435d20` alloc / `0x435e10` /
-  `0x497100` remove) and the live lists (`0x559f80`, `0x559fc0` GoWndDialog's, `0x55a02c` GoWndText's, the particles'
-  `0x55a074`, …) they share. Then continue / load `0x4405c0` (868 B: the animation table's sweep among it).
+  `src/rscene.c`); its continue / load callee stays retail behind a call gate (PORT-DEBT frame-pre-calls).
+  The object pools are ported (`src/gobj.c`): the mempool's alloc / free (25 copies each), the actor kill `0x448ed0`, the
+  dead-object sweep `0x436500` and the reset `0x436900` (quirk #27); the 23 GoBase classes' virtual deletes stay retail behind
+  gates. **★ NEXT: continue / load `0x4405c0`** (868 B, gated from frame_pre: the save block's decrypt `0x4e5b00` — ported —,
+  the scene's statics, the animation table's sweep, the map load `0x43fac0` and the region / effect managers `0x4397e0`
+  `0x4391e0` `0x43b290` `0x43b2d0` `0x43b340` `0x43aaa0` behind gates; the small ones ported with it).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
-  `0x4dcfc0`), the title's second overlay `0x49f300` (gated). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
-  rendering. Gate = `rhost.py hybrid`.
-  Then the update `0x4390c0`, the rest of the frame `0x40ae90` (`0x436500`, `0x40bfc0`), the title scene.
+  `0x4dcfc0`), the title's second overlay `0x49f300` (gated). Gate = `rhost.py hybrid`.
+  Then the update `0x4390c0`, the rest of the frame `0x40ae90` (`0x40bfc0`), the title scene; the pools' build `0x4347d0`
+  with the app init.
   Work list: `rhost.py coverage` (2026-10-15, corpus: 1,477 of 4,175 non-library functions =
   526,610 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
   town-shop-2 86 = 34,515, boss-1 75 = 28,938; `coverage_union.tsv` in the run dir).

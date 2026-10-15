@@ -548,7 +548,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "rs_channel_rect", "rm_flag_group", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rs_quad", "rs_channel_reset", "rs_channel_tex", "rs_channel_mode", "rm_icon15", "rm_icon20",
                 "ps_item_price", "rs_channel_text", "rs_channel_tex_id", "approach", "fmt_time", "rs_fit_wide", "rs_fit_wide_y", "vec3_length", "vec3_normalize",
                 "ani_load", "ani_find", "ani_frame_index", "img32_rle", "img16_rle", "rd_enum_devices", "rd_enum_clamp", "rd_cfg_caps",
-                "rs_scene_reset", "rs_c3_reset", "rs_lights_reset"]
+                "rs_scene_reset", "rs_c3_reset", "rs_lights_reset", "pool_alloc", "pool_free", "actor_kill"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -613,7 +613,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "vec3_length", "vec3_normalize", "goxx_trail_draw", "goxx_flare_draw",
                  "ani_get", "ani_find", "ani_frame_index", "anitex_create", "anitex_upload", "img32_clear", "img16_clear",
                  "img32_rle", "img16_rle", "wndtext_draw", "rd_init",
-                 "frame_pre", "rs_scene_reset", "rs_c3_reset", "rs_lights_reset"]
+                 "frame_pre", "rs_scene_reset", "rs_c3_reset", "rs_lights_reset",
+                 "pool_alloc", "pool_free", "actor_kill", "objs_sweep", "objs_reset"]
 
 
 def cmd_hybrid(a):

@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "gobj.h"
 #include "pacer.h"
 #include "rscene.h"
 #include "sysapi.h"
@@ -8,9 +9,9 @@ static uint32_t s_flags, s_saved_lights[20], s_578c08;
 static uint8_t s_yield, s_timer_on, s_timer_held;
 static void no_call(void) {}
 gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held,
-                         /* PORT-DEBT(frame-pre-calls, stub, 0x436900): the object pools' reset and the continue / load
-                          * (0x4405c0) are not ported — the port's own build calls nothing there */
-                         no_call, no_call };
+                         /* PORT-DEBT(frame-pre-calls, stub, 0x4405c0): the continue / load is not ported — the port's own
+                          * build calls nothing there */
+                         objs_reset, no_call };
 
 /* FUN_0040bce0: with the credits roll's timer running, one alertable 1 ms sleep (its callback may run); held */
 void timer_hold(void)

@@ -117,6 +117,7 @@ void *rh_fixed_code(const void *code, size_t n)
 {
     stub_page();
     uint8_t *p = g_stub_top;
+    if ((uintptr_t)p + n > STUB_LO + 0x10000u) rh_fatal("the stub page at %08x is full", STUB_LO);
     memcpy(p, code, n);
     g_stub_top = (uint8_t *)(((uintptr_t)p + n + 15) & ~(uintptr_t)15);
     return p;

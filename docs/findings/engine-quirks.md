@@ -299,3 +299,12 @@ the flag takes its fullscreen branch (the fullscreen multisample table, no Gamma
 from stale stack: "A8R8G8B8 textures" is set when a check succeeds and never cleared, so on a device without them it
 carries whatever the stack held (the port starts it at 0). The whole 443,188-byte object matches retail byte for byte
 under rhost (verify, 2026-10-15).
+
+## 27. The scene reset leaves the GoWndZzz window to the next sweep
+
+The pools' reset `FUN_00436900` (`src/gobj.c` `objs_reset`; a new scene, frame-pre bit 1, or the shutdown 0x446080)
+kills every object of every class and deletes it — each one-slot pool's live[0] is killed and then deleted if dead.
+At GoWndZzz's (pool 0x55a050) the delete test reads GoWndDialog's live[0] instead (`mov ecx, dword_559FC8` at
+0x43698e, where the other singles reload their own pool): the dialog's first window is deleted there if already
+dead, GoWndZzz's own window stays in its pool, dead, until the next dead-object sweep `0x436500` (after that
+frame's render) deletes it — unless something holds it (+0x18). Read from the asm (2026-10-16); the port mirrors it.

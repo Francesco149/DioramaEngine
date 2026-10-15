@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**42 open debts** — stub 29, simplified 13, hardcode 0, scaffold 0
+**43 open debts** — stub 30, simplified 13, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -16,17 +16,18 @@
 | `engine-config` | simplified | `0x406960` | src/app.c:213 | audio / input config blocks, key assignments, priority + affinity |
 | `profile-dir` | simplified | `0x4d8b40` | src/app.c:229 | Win9x / pre-Vista branches (fsetup.dll, |
 | `engine-ini` | simplified | `0x4068e0` | src/app.c:269 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x40a320` | src/app.c:283 | command line (0x406270), axis tables (0x4347d0), |
+| `app-init` | stub | `0x40a320` | src/app.c:283 | command line (0x406270), the object pools (0x4347d0, gobj.h), |
 | `device-lost` | stub | `0x40ae30` | src/app.c:302 | D3DERR_DEVICENOTRESET → full device reset |
 | `lag` | stub | `0x4d3bf0` | src/app.c:306 |  |
 | `input-poll` | stub | `0x4d3fe0` | src/app.c:318 |  |
 | `update` | stub | `0x4390c0` | src/app.c:321 | the game's per-sub-step update (regions, actors, …) |
-| `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:323 | the game's render |
-| `mode-switch` | stub | `0x40ae30` | src/app.c:353 | windowed ↔ fullscreen device reset |
-| `post-init` | stub | `0x40ad10` | src/app.c:369 |  |
-| `shutdown` | stub | `0x40a820` | src/app.c:374 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:400 | structured-exception → C++ translation + crash report |
-| `frame-pre-calls` | stub | `0x436900` | src/gframe.c:11 | the object pools' reset and the continue / load |
+| `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:323 | the game's render (rs_flush, objs_sweep |
+| `mode-switch` | stub | `0x40ae30` | src/app.c:354 | windowed ↔ fullscreen device reset |
+| `post-init` | stub | `0x40ad10` | src/app.c:370 |  |
+| `shutdown` | stub | `0x40a820` | src/app.c:375 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:401 | structured-exception → C++ translation + crash report |
+| `frame-pre-calls` | stub | `0x4405c0` | src/gframe.c:12 | the continue / load is not ported — the port's own |
+| `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:129 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |
