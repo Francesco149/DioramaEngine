@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**254 functions / 96,338 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (10.26% of bytes); 182 with an rhost hook.
+**257 functions / 100,492 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (10.71% of bytes); 185 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -88,6 +88,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
+| `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
@@ -110,10 +111,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x498010` | `sub_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x499010` | `sub_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
+| `0x49a9f0` | `sub_49A9F0` | 2450 | `dialog_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
+| `0x49dde0` | `sub_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `sub_4A2C90` | 266 |  | src/rfx.c |

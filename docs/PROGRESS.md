@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the dialog window, the ripples
+- `src/rdialog.c`: GoWndDialog's draw `FUN_0049a9f0` — a 9-slice frame (4×4 vertices, 18 triangles through IB 0), an
+  item icon, the advance cue `FUN_0049dde0` (also called by GoWndText's draw), one text object per line (choices dimmed
+  unless selected), the cursor. `src/rparticles.c`: the ripples `FUN_0043bd80` (flat quads in the XZ plane, axis-aligned
+  or turned by a direction; the alpha from the age through a chopped 64-bit `fistp`). Both drafted by delegated
+  implementers from the asm (compile-only), reviewed here; the dialog's transcribed frame indices and cue template
+  checked = retail at rhost startup.
+- Evidence: hybrid 182 port functions → 9/9 = pure.
+
 ## 2026-10-15 — the 2:1 fit, the title preview, the flash, the banner, the sword trail
 - `src/rsprite.c`: `FUN_004d7570`, the fit for a 2:1 content area (2H × H; with cover W × W/2; the wide aspect factors;
   vertical reference 320; no StretchAspect early-out) and its y dispatcher `FUN_004d7850`. `src/rtitle.c`: the load

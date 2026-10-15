@@ -57,6 +57,8 @@
 #include "ractor.h"
 #include "ranim.h"
 #include "rlocus.h"
+#include "rdialog.h"
+#include "rparticles.h"
 #include "gmath.h"
 
 typedef struct hframe hframe;
@@ -107,7 +109,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
        H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
-       H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_N };
+       H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -380,6 +382,8 @@ static void bind_port(void)
     g_imgtex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578060u;
     g_models = (rmesh_ctx **)(uintptr_t)0x577d34u;
     g_items52 = (ritem52 *)(uintptr_t)0x57ca08u;
+    g_dialog_cue_tmpl = (rtlvert *)(uintptr_t)0x5687d0u;
+    g_particle_pool = (rparticle_pool *)(uintptr_t)0x55a074u;
     g_map_z = (int32_t *)(uintptr_t)0x579944u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
@@ -460,13 +464,15 @@ static void check_port_tables(void)
     if (memcmp(hud_quad_tab, (const void *)(uintptr_t)0x5309d8u, sizeof hud_quad_tab) || memcmp(hud_sword_tab, (const void *)(uintptr_t)0x530920u, sizeof hud_sword_tab)
         || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
+    if (memcmp(dialog_frame_idx, (const void *)(uintptr_t)0x533a08u, sizeof dialog_frame_idx)
+        || memcmp(dialog_cue_tmpl0, (const void *)(uintptr_t)0x5687d0u, sizeof dialog_cue_tmpl0)) rh_fatal("port table: the dialog's frame indices / cue differ from retail");
     for (uint32_t c = 0; c < 256; c++) {
         if (!*(const uint8_t *)(uintptr_t)(0x535920u + c) != !str_numchar(c)) rh_fatal("port table: number character %02x differs from retail", c);
         if (!*(const uint8_t *)(uintptr_t)(0x569930u + c) != !str_sjis_lead((uint8_t)c)) rh_fatal("port table: SJIS lead %02x differs from retail", c);
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -1523,6 +1529,32 @@ static void rep_locus(hframe *f)
     if (it->nframes) { const float fl = floor(o->frame); g_loc[2] += o->frame - (int32_t)fl != 0.0f; }
     locus_draw((drawrec *)(uintptr_t)f->a[0], o);
 }
+static long g_dlg[7];   /* dialog_draw: calls, frameless, icon (drawn), cue, choices dimmed frames, cursor; cue (hooked: 0x49e040's) */
+static void rep_dialog(hframe *f)
+{
+    if (f->h == &H[H_DIALOG_CUE]) {
+        float x, y; memcpy(&x, &f->a[2], 4); memcpy(&y, &f->a[3], 4);
+        g_dlg[6]++;
+        dialog_cue_draw((int32_t)f->a[0], f->a[1], x, y, (uint8_t)f->a[4]);
+        return;
+    }
+    rdialog *w = (rdialog *)(uintptr_t)f->a[1];
+    g_dlg[0]++; g_dlg[1] += w->frameless != 0; g_dlg[2] += w->icon != -1 && w->icon != 0xff;
+    g_dlg[3] += w->icon != -1 && w->focus && w->cue_t;
+    const int choosing = !w->no_select && w->revealed && w->input;
+    g_dlg[4] += choosing && w->line[1].str[0]; g_dlg[5] += choosing;
+    dialog_draw((drawrec *)(uintptr_t)f->a[0], w);
+}
+static long g_rip[4];   /* particles_draw: calls, ripples, fading (age >= 35), oriented */
+static void rep_ripples(hframe *f)
+{
+    g_rip[0]++;
+    for (uint32_t i = 0; i < g_particle_pool->n; i++) {
+        const rparticle *p = g_particle_pool->active[i];
+        g_rip[1]++; g_rip[2] += 35.0f <= p->age; g_rip[3] += p->oriented != 0;
+    }
+    particles_draw((drawrec *)(uintptr_t)f->a[0], (void *)(uintptr_t)f->a[1]);
+}
 static long g_fxp[5];   /* fx_particle_draw: phases 0 / 1 / 2, yawed, additive */
 static void rep_fx_particle(hframe *f)
 {
@@ -1769,6 +1801,9 @@ static hook_t H[H_N] = {
     [H_BANNER_DRAW]     = { "banner_draw",         0x4b7780u, 0, NULL, NULL, rep_banner, .entry = 1 },
     [H_LOCUS_DRAW]      = { "locus_draw",          0x48de70u, 0, NULL, NULL, rep_locus, .entry = 1 },
     [H_LOCUS_TRAIL]     = { "locus_trail",         0x4ba860u, 0x14, NULL, NULL, rep_locus },
+    [H_DIALOG_DRAW]     = { "dialog_draw",         0x49a9f0u, 0, NULL, NULL, rep_dialog, .entry = 1 },
+    [H_DIALOG_CUE]      = { "dialog_cue_draw",     0x49dde0u, 0, NULL, NULL, rep_dialog },
+    [H_RIPPLES_DRAW]    = { "particles_draw",      0x43bd80u, 0, NULL, NULL, rep_ripples, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1884,6 +1919,10 @@ void rh_hooks_report(void)
     if (H[H_FLASH_DRAW].mode == 2) rh_log("hook-note flash_draw calls %ld texture-bound %ld\n", g_flash[0], g_flash[1]);
     if (H[H_BANNER_DRAW].mode == 2) rh_log("hook-note banner_draw fading-in %ld opaque %ld fading-out %ld alt %ld x-fitted %ld\n", g_ban[0], g_ban[1], g_ban[2], g_ban[3], g_ban[4]);
     if (H[H_LOCUS_DRAW].mode == 2) rh_log("hook-note locus_draw calls %ld no-frames %ld blended %ld dimmed %ld\n", g_loc[0], g_loc[1], g_loc[2], g_loc[4]);
+    if (H[H_DIALOG_DRAW].mode == 2)
+        rh_log("hook-note dialog_draw calls %ld frameless %ld icon %ld cue %ld choices %ld cursor %ld; cue (hooked) %ld\n", g_dlg[0], g_dlg[1],
+               g_dlg[2], g_dlg[3], g_dlg[4], g_dlg[5], g_dlg[6]);
+    if (H[H_RIPPLES_DRAW].mode == 2) rh_log("hook-note particles_draw calls %ld ripples %ld fading %ld oriented %ld\n", g_rip[0], g_rip[1], g_rip[2], g_rip[3]);
     if (H[H_POPUP_DRAW].mode == 2) rh_log("hook-note popup_draw calls %ld pairs: sine %ld flat %ld cosine %ld\n", g_pop[0], g_pop[1], g_pop[2], g_pop[3]);
     if (H[H_FX_PARTICLE].mode == 2)
         rh_log("hook-note fx_particle_draw phases %ld %ld %ld yawed %ld additive %ld\n", g_fxp[0], g_fxp[1], g_fxp[2], g_fxp[3], g_fxp[4]);
