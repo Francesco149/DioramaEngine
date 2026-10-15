@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the event-script picture
+- `src/rpicture.c`: `FUN_004a5f50`, the picture an event script shows (opcode 90 → GoXx state 8, `data\image\<name>.dds`;
+  its state-8 update `0x4ab220` queues the draw): one textured strip, bottom-left at the script's position, vertex
+  colours with the fade's alpha; on a backbuffer not 4:3 the quad's x is fitted by the picture's name and some "v"
+  pictures get pillar-box side panels (cSprite textures 30..53, 16:9 from aspect 1.21, else 16:10). Quirk #23: "t230b"
+  is fitted on both axes with the x fit. `src/rsprite.c`: the channel texture-by-id `FUN_00424880` (table 0x573388).
+- Drafted by a delegated implementer (worktree, compile-only) from the asm; verified here: the shared fit tail only
+  serves mode 2 (all five jumps), the t230b block read.
+- Evidence: shadow texture-by-id 4,128 calls → 0 diverge; hybrid 155 port functions → 8/8 = pure (720p: 3,748
+  fitted frames incl. Vis1 / Vis2 / plain panels). Never run: the 16:10 panels, several name branches (README).
+
 ## 2026-10-15 — the HUD's render task, the credits roll's draw
 - `src/rhud.c`: `FUN_00437d30`, the HUD's render task (entry hook): texture 0 off, a degenerate strip through shader
   pair 3 (`FUN_004dad80`, `FUN_00428720` = 0x42c970; quirk #10's upload — the port zeroes all four vertices as

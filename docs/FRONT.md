@@ -69,9 +69,10 @@
   window** `0x49d520` (`src/rshop.c`, entry hook) with its panels, the item price `0x445960` and the channel text
   setter `0x4248c0` (the quantity box's inner panel and the whole sword-upgrade layout never run); **the HUD's render task**
   `0x437d30` with its quad builders `0x4444e0` / `0x444c10` / `0x444d60` (`src/rhud.c`; the ring, the second object's
-  gauge and the third object's bar never run) and the credits roll's draw `0x40bd20` (`src/rcredits.c`; body never runs).
-  **★ NEXT:** the channel's other callers the corpus runs — `0x4a5f50` (the event-script picture; drafted, to verify),
-  `0x498a20` (+ `0x4a0590`, `0x49f300`, `Approach_4C6460`) — then the text objects' setup / release `0x4df590` /
+  gauge and the third object's bar never run) and the credits roll's draw `0x40bd20` (`src/rcredits.c`; body never runs);
+  the event-script picture `0x4a5f50` (`src/rpicture.c`; widescreen pillar-box panels — the 16:10 ones never run).
+  **★ NEXT:** the channel's last caller the corpus runs — `0x498a20` (+ `0x4a0590`, `0x49f300`, `Approach_4C6460`) —
+  then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not

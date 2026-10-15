@@ -67,6 +67,10 @@ uint32_t rs_color_mul(uint32_t a, uint32_t b);                       /* FUN_0041
 int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y);   /* FUN_00424630 (thiscall) */
 void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1);                       /* FUN_00424860 (thiscall) */
 rchannel *rs_channel_reset(rchannel *c);                                                       /* FUN_004245d0 (thiscall) */
+#define RS_NSPRITE_TEX 55
+extern IDirect3DBaseTexture9 **g_rs_sprite_tex;   /* retail 0x573388: the cSprite textures (0x424af0 loads the list
+                                                   * .rdata 0x52f400, data\menu\*.dds; 30..53 the pillar-box panels) */
+uint32_t rs_channel_tex_id(rchannel *c, uint32_t id);                                          /* FUN_00424880 (thiscall) */
 IDirect3DBaseTexture9 *rs_channel_tex(rchannel *c, IDirect3DBaseTexture9 *t);                  /* FUN_004248a0 (thiscall) */
 uint32_t rs_channel_mode(rchannel *c, uint32_t mode);                                          /* FUN_004248b0 (thiscall) */
 extern HFONT *g_rs_channel_fonts;         /* retail 0x577790: the screen channels' two fonts (<font:N>) */

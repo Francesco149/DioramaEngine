@@ -50,6 +50,7 @@
 #include "rhud.h"
 #include "rshop.h"
 #include "rcredits.h"
+#include "rpicture.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -96,7 +97,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_PS_EQUIP_FX, H_PS_STATS_WITH, H_RS_CH_UV, H_RM_MENU,
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
-       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_N };
+       H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -396,6 +397,7 @@ static void bind_port(void)
     g_sh = (uint8_t *)(uintptr_t)0x5b5310u;
     g_credits_on = (int32_t *)(uintptr_t)0x56ef18u;
     g_credits = (rchannel *)(uintptr_t)0x56ef20u;
+    g_rs_sprite_tex = (IDirect3DBaseTexture9 **)(uintptr_t)0x573388u;
     g_sh_swords = (sh_sword *)(uintptr_t)0x558280u;
     g_sh_held12 = (const int32_t *)(uintptr_t)0x559960u;
     g_sh_held4 = (const int32_t *)(uintptr_t)0x559b10u;
@@ -1174,6 +1176,7 @@ static void post_rs_ch_any(hframe *f)
     case H_RS_CH_RESET: r = rs_channel_reset(&c) == &c ? f->ecx : 0; break;
     case H_RS_CH_TEX: r = (uint32_t)(uintptr_t)rs_channel_tex(&c, (IDirect3DBaseTexture9 *)(uintptr_t)f->a[0]); break;
     case H_RS_CH_TEXT: r = rs_channel_text(&c, (const char *)(uintptr_t)f->a[0], f->a[1]) == &c.line ? f->ecx + 0x68 : 0; break;
+    case H_RS_CH_TEX_ID: r = rs_channel_tex_id(&c, f->a[0]); break;
     default: r = rs_channel_mode(&c, f->a[0]); break;
     }
     f->h->compared++;
@@ -1186,6 +1189,7 @@ static void rep_rs_ch_any(hframe *f)
     case H_RS_CH_RESET: rs_channel_reset(c); f->r_eax = f->ecx; break;
     case H_RS_CH_TEX: f->r_eax = (uint32_t)(uintptr_t)rs_channel_tex(c, (IDirect3DBaseTexture9 *)(uintptr_t)f->a[0]); break;
     case H_RS_CH_TEXT: f->r_eax = (uint32_t)(uintptr_t)rs_channel_text(c, (const char *)(uintptr_t)f->a[0], f->a[1]); break;
+    case H_RS_CH_TEX_ID: f->r_eax = rs_channel_tex_id(c, f->a[0]); break;
     default: f->r_eax = rs_channel_mode(c, f->a[0]); break;
     }
 }
@@ -1377,6 +1381,23 @@ static void rep_hud(hframe *f)
 static long g_cred;   /* credits_draw: calls with the roll on */
 static void rep_credits_draw(hframe *f) { (void)f; g_cred += *g_credits_on != 0; credits_draw(); }
 
+static long g_pic[4];   /* pic_draw: calls, textured, fitted (not 4:3), pillar-box names */
+static char g_pic_names[16][16]; static long g_pic_name_n[16]; static int g_pic_nn;
+static void rep_pic_draw(hframe *f)
+{
+    const rpicture *p = (const rpicture *)(uintptr_t)f->a[1];
+    g_pic[0]++;
+    if (p->tex) {
+        g_pic[1]++;
+        if (rs_aspect_x(0) != 1.0) g_pic[2]++;
+        int k = 0;
+        while (k < g_pic_nn && strncmp(g_pic_names[k], p->name, 15)) k++;
+        if (k == g_pic_nn && k < 16) { snprintf(g_pic_names[k], 16, "%s", p->name); g_pic_nn++; }
+        if (k < 16) g_pic_name_n[k]++;
+    }
+    pic_draw((void *)(uintptr_t)f->a[0], p);
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -1534,6 +1555,8 @@ static hook_t H[H_N] = {
     [H_HUD_BAR]         = { "hud_bar",             0x444d60u, 0, NULL, NULL, rep_hud },
     [H_HUD_TASK]        = { "hud_task",            0x437d30u, 0, NULL, NULL, rep_hud, .entry = 1 },
     [H_CREDITS_DRAW]    = { "credits_draw",        0x40bd20u, 0, NULL, NULL, rep_credits_draw },
+    [H_RS_CH_TEX_ID]    = { "rs_channel_tex_id",   0x424880u, 4, pre_rs_ch_any, post_rs_ch_any, rep_rs_ch_any },
+    [H_PIC_DRAW]        = { "pic_draw",            0x4a5f50u, 0, NULL, NULL, rep_pic_draw, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1620,6 +1643,11 @@ void rh_hooks_report(void)
     if (H[H_PS_EQUIP_FX].mode == 1) rh_log("hook-note ps_equip_fx sword %ld armor %ld shield %ld\n", g_psfx[0], g_psfx[1], g_psfx[2]);
     if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
+    if (H[H_PIC_DRAW].mode == 2) {
+        rh_log("hook-note pic_draw calls %ld textured %ld fitted %ld; names:", g_pic[0], g_pic[1], g_pic[2]);
+        for (int k = 0; k < g_pic_nn; k++) rh_log(" %s=%ld", g_pic_names[k], g_pic_name_n[k]);
+        rh_log("\n");
+    }
     if (H[H_CREDITS_DRAW].mode == 2) rh_log("hook-note credits_draw roll on %ld\n", g_cred);
     if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3]);
     if (H[H_HUD_QUADS].mode == 2)

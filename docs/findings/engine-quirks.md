@@ -254,3 +254,13 @@ between 0 and 1 yields `0x7F00 | m` (m = its top mantissa byte), and the shift-o
 `0x7F` into the next channel up (red's into alpha, green's into red, blue's into green): any partial
 channel makes its neighbour ≥ 0x7F. Callers: the item description's price tint (`0x417200`, by
 `0xFFD0D000`) and the shop (`0x421ef0`). The port mirrors it (`src/rsprite.c rs_color_mul`).
+
+## 23. One event picture is fitted to the 4:3 area with the x fit on both axes
+
+The event-script picture's draw `FUN_004a5f50` (script opcode 90 → `0x4979e0`; textures
+`data\image\<name>.dds`) fits its quad to the 4:3 area by the picture's name when the backbuffer is not
+4:3. For "t230b" it calls the **x** fit `0x4d74d0` (mode 2, `cover` 1) for all eight coordinates, the y
+values included (`0x4a677f..0x4a6852`), instead of the y fit `0x4d74f0` — on a wide screen the picture's
+y is mapped as if it were an x. Every other name fits only x (mode by name; "t…" by its x: left of 0 →
+the left edge, past 100 → the right). Read from the asm (2026-10-15); no corpus scenario shows "t230b".
+The port mirrors it (`src/rpicture.c`).

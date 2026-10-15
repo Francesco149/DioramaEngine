@@ -244,6 +244,19 @@ rchannel *rs_channel_reset(rchannel *c)
     c->u1 = c->v1 = 1.0f;
     return c;
 }
+static IDirect3DBaseTexture9 *s_sprite_tex[RS_NSPRITE_TEX];
+IDirect3DBaseTexture9 **g_rs_sprite_tex = s_sprite_tex;
+/* FUN_00424880 (thiscall): the cSprite texture `id`, none past the table; returns retail's EAX (the
+ * texture, or `id` when out of range) */
+uint32_t rs_channel_tex_id(rchannel *c, uint32_t id)
+{
+    if (id > RS_NSPRITE_TEX - 1) {
+        c->tex = NULL;
+        return id;
+    }
+    c->tex = g_rs_sprite_tex[id];
+    return (uint32_t)(uintptr_t)c->tex;
+}
 /* FUN_004248a0 (thiscall) */
 IDirect3DBaseTexture9 *rs_channel_tex(rchannel *c, IDirect3DBaseTexture9 *t) { return c->tex = t; }
 /* FUN_004248b0 (thiscall) */
