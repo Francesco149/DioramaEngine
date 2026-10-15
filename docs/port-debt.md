@@ -27,7 +27,7 @@
 | `post-init` | stub | `0x40ad10` | src/app.c:369 |  |
 | `shutdown` | stub | `0x40a820` | src/app.c:374 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:400 | structured-exception → C++ translation + crash report |
-| `rterror-report` | stub | `0x4c3f70` | src/nnk.c:128 | retail first formats the message together |
+| `rterror-report` | stub | `0x4c3f70` | src/nnk.c:129 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `rterror-report` | stub | `0x4c3f70` | src/rshader.c:181 | retail formats the message from the status |

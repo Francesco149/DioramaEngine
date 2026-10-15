@@ -1,6 +1,7 @@
 /* nnk.c — the archive VFS (retail `.\core\nnk_file.cpp`). See nnk.h, docs/formats/archive.md.
  * Mirrors retail's Win32 calls one-for-one (same APIs, flags and order). */
 #include "nnk.h"
+#include "crt.h"
 #include "mbcs.h"
 #include "rterror.h"
 #include "system.h"
@@ -211,7 +212,8 @@ int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
             memcpy(dst, pool + recs[i].name, len + 1);
             dst += len + 1;
         }
-        qsort(v->tab, v->count, sizeof(nnk_rec), cmp_hash);
+        crt_qsort(v->tab, v->count, sizeof(nnk_rec), cmp_hash);   /* retail's libcmt qsort: equal hashes (1,495 in the
+                                                                     * merged table) keep retail's order */
     }
     free(recs);
     free(pool);
