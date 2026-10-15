@@ -224,3 +224,57 @@ void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1)
     c->u1 = u1;
     c->v1 = v1;
 }
+
+/* FUN_004245d0 (thiscall): a channel's defaults — off-screen at (1280, 960) 1 × 1, white, the full
+ * texture, no texture, render mode 1, no text; the rest (fade speed, the text line, the fit modes) is
+ * left as it was */
+rchannel *rs_channel_reset(rchannel *c)
+{
+    c->x = c->x0 = 1280.0f;
+    c->y = c->y0 = 960.0f;
+    c->w = c->h = c->w0 = c->h0 = 1.0f;
+    c->text = 0;
+    c->unk_3d[0] = 0;
+    c->unk_3d[0x48 - 0x3d] = 0;
+    c->diffuse = c->diffuse_to = 0xffffffffu;
+    c->specular = c->specular_to = 0;
+    c->tex = NULL;
+    c->mode = 1;
+    c->u0 = c->v0 = 0.0f;
+    c->u1 = c->v1 = 1.0f;
+    return c;
+}
+/* FUN_004248a0 (thiscall) */
+IDirect3DBaseTexture9 *rs_channel_tex(rchannel *c, IDirect3DBaseTexture9 *t) { return c->tex = t; }
+/* FUN_004248b0 (thiscall) */
+uint32_t rs_channel_mode(rchannel *c, uint32_t mode) { return c->mode = mode; }
+
+/* FUN_004e5480: a screen quad's four vertices (strip order x0y0, x1y0, x0y1, x1y1) from the rectangle
+ * {x, y, w, h} and the texture rectangle {u, v, du, dv} — mapped to the backbuffer, then either put back
+ * unscaled (a fit mode of 573 on either axis) or fitted on each anchored axis from the unscaled values */
+rtlvert1 *rs_quad(rtlvert1 *out, const float *rect, uint32_t color, const float *uv, int32_t anchor_x, int32_t anchor_y)
+{
+    float q[4] = { rect[0], rect[1], rect[0] + rect[2], rect[3] + rect[1] };
+    rs_screen_scale(2, q, 8);
+    if (anchor_x == RCH_UNSCALED || anchor_y == RCH_UNSCALED) {
+        q[0] = rect[0];
+        q[1] = rect[1];
+        q[2] = rect[0] + rect[2];
+        q[3] = rect[3] + rect[1];
+    } else {
+        if (anchor_x && rs_aspect_x(0) != 1.0) {
+            q[0] = (float)rs_fit_x(rect[0], anchor_x, 0);
+            q[2] = (float)rs_fit_x(rect[0] + rect[2], anchor_x, 0);
+        }
+        if (anchor_y && rs_aspect_y(0) != 1.0) {
+            q[1] = (float)rs_fit_y(rect[1], anchor_y, 0);
+            q[3] = (float)rs_fit_y(rect[3] + rect[1], anchor_y, 0);
+        }
+    }
+    const float u1 = uv[0] + uv[2], v1 = uv[1] + uv[3];
+    out[0] = (rtlvert1){ q[0], q[1], 0.0f, 1.0f, color, uv[0], uv[1] };
+    out[1] = (rtlvert1){ q[2], q[1], 0.0f, 1.0f, color, u1, uv[1] };
+    out[2] = (rtlvert1){ q[0], q[3], 0.0f, 1.0f, color, uv[0], v1 };
+    out[3] = (rtlvert1){ q[2], q[3], 0.0f, 1.0f, color, u1, v1 };
+    return out;
+}

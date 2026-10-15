@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**191 functions / 66,005 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.03% of bytes); 130 with an rhost hook.
+**198 functions / 68,180 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (7.26% of bytes); 137 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -45,10 +45,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41d700` | `sub_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `Obj_41E550__ResetAll_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `ChannelObj_174__Update_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
+| `0x4245d0` | `Channel172__Reset_4245D0` | 92 | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `Channel172__sub_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x4247c0` | `Channel172__sub_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
 | `0x4247e0` | `Channel172__sub_4247E0` | 24 | `rs_channel_fade` | src/rsprite.c, src/rsprite.h |
 | `0x424860` | `Channel172__sub_424860` | 31 | `rs_channel_uv` | src/rsprite.c, src/rsprite.h |
+| `0x4248a0` | `Channel172__sub_4248A0` | 10 | `rs_channel_tex` | src/rsprite.c, src/rsprite.h |
+| `0x4248b0` | `Channel172__sub_4248B0` | 10 | `rs_channel_mode` | src/rsprite.c, src/rsprite.h |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
@@ -68,6 +71,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
+| `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
+| `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
+| `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
@@ -187,6 +193,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e4e70` | `Obj4E4E__sub_4E4E70` | 20 | `rs_draw_tree` | src/rmesh.c, src/rmesh.h |
 | `0x4e4e90` | `Obj4E4E__TraverseAndDispatch4800_4E4E90` | 73 | `rs_walk_models_culled` | src/rmesh.c, src/rmesh.h |
 | `0x4e4ee0` | `sub_4E4EE0` | 128 | `rs_draw_tree_morphed` | src/rmesh.c, src/rmesh.h |
+| `0x4e5480` | `sub_4E5480` | 449 | `rs_quad` | src/rsprite.c, src/rsprite.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ec910` | `sub_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `UnpackBits_4EC920` | 78 |  | src/rtext.c, src/rtext.h |

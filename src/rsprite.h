@@ -66,3 +66,7 @@ extern const float g_u8f[256];            /* retail 0x5373d0: a byte as a unit f
 uint32_t rs_color_mul(uint32_t a, uint32_t b);                       /* FUN_00416da0 */
 int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y);   /* FUN_00424630 (thiscall) */
 void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1);                       /* FUN_00424860 (thiscall) */
+rchannel *rs_channel_reset(rchannel *c);                                                       /* FUN_004245d0 (thiscall) */
+IDirect3DBaseTexture9 *rs_channel_tex(rchannel *c, IDirect3DBaseTexture9 *t);                  /* FUN_004248a0 (thiscall) */
+uint32_t rs_channel_mode(rchannel *c, uint32_t mode);                                          /* FUN_004248b0 (thiscall) */
+rtlvert1 *rs_quad(rtlvert1 *out, const float *rect, uint32_t color, const float *uv, int32_t anchor_x, int32_t anchor_y);   /* FUN_004e5480 */

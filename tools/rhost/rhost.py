@@ -544,7 +544,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y", "rt_snap",
                 "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find",
                 "str_hexdigit", "rf_build", "rf_measure", "rf_sys_measure", "rs_color_mul", "str_subst_find", "str_subst_apply",
-                "rs_channel_rect", "rm_flag_group", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rm_icon15", "rm_icon20"]
+                "rs_channel_rect", "rm_flag_group", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rs_quad", "rs_channel_reset", "rs_channel_tex", "rs_channel_mode", "rm_icon15", "rm_icon20"]
 
 
 def cmd_verify(a):
@@ -594,7 +594,7 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rt_glyph_compact", "rt_glyph", "rt_measure_spaces", "rt_set_font", "rt_blit", "rt_layout", "rt_measure",
                  "str_hexdigit", "rf_build", "rf_measure", "rf_draw", "rf_sys_measure", "rf_sys_draw", "rs_color_mul", "str_subst_find", "str_subst_apply",
                  "rs_channel_colors", "rs_channel_fade", "rm_panel_2rows", "rm_panel_3rows_a", "rm_panel_3rows_b", "rm_grid20", "rm_grid9",
-                 "rm_grid8", "rm_grid15", "rm_gauge", "rm_pair", "rm_status", "rm_tabs", "rm_infobar_draw", "rm_cgrid12", "rm_cgrid32", "rm_cgrid24", "rs_channel_rect", "rm_flag_group", "rm_flags_panel", "rm_save_list", "rm_stats_panel", "rm_stats_preview", "rm_stats_preview_equip", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rm_menu_draw", "rm_icon15", "rm_icon20"]
+                 "rm_grid8", "rm_grid15", "rm_gauge", "rm_pair", "rm_status", "rm_tabs", "rm_infobar_draw", "rm_cgrid12", "rm_cgrid32", "rm_cgrid24", "rs_channel_rect", "rm_flag_group", "rm_flags_panel", "rm_save_list", "rm_stats_panel", "rm_stats_preview", "rm_stats_preview_equip", "ps_equip_fx", "ps_stats_with", "rs_channel_uv", "rm_menu_draw", "rs_quad", "rs_channel_reset", "rs_channel_tex", "rs_channel_mode", "hud_text", "hud_time", "hud_draw", "rm_icon15", "rm_icon20"]
 
 
 def cmd_hybrid(a):

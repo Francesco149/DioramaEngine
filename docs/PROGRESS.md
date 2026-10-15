@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the HUD overlay
+- `src/rhud.c`: `FUN_004450b0` (the sword frame quad, the active item's icon + count, the HP numbers, the
+  time-attack timers) with `FUN_00444040` / `FUN_00444090` (timer text; returns its x in st0 — the decompile
+  shows a constant); `src/rsprite.c`: the screen quad `FUN_004e5480` (scaled first, then put back unscaled for
+  fit mode 573 or fitted per axis), the channel reset `FUN_004245d0` and setters `FUN_004248a0` / `FUN_004248b0`.
+- Evidence: shadow quad 2.0 M calls (720p 236k fitted), reset / setters 21k → 0 diverge; hybrid 134 port
+  functions → 7/7 = pure. Never run: the item icon (no active item), time attack, Catastrophe.
+
 ## 2026-10-15 — the pause menu's draw; rhost entry hooks, D3DX delay-loaded
 - `src/rmenu.c`: `FUN_0049c450`, the pause menu's render task (GoWndMain2 registers it): camera constants, tab
   bar, item description, the open tab's panels (items, flags, load / save, status; Catastrophe-mode variants),

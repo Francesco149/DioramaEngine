@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **191 retail functions** cited (66,005 of 938,608 game bytes, 7.03%), 130 with an rhost hook — `docs/port-ledger.md`.
+- Port: **198 retail functions** cited (68,180 of 938,608 game bytes, 7.26%), 137 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **33** open — `docs/port-debt.md`.
 
 ## Current front
@@ -66,8 +66,10 @@
   panel `0x410980` + its group test `0x4107e0` (the panel's body never runs), the save list `0x41d700`, the status
   panel `0x41c330` with its previews `0x41cea0` / `0x41d080` and the stat calculation `0x42eca0` / `0x42e870`
   (`src/pstats.c`, the player block 0x5799d0), and the pause menu's draw itself `0x49c450` (a render task:
-  rhost entry hook) — the whole pause menu. **★ NEXT:** the channel's other callers the corpus runs — the
-  HUD `0x4450b0` (1.3 KB, every scenario), `0x498a20`, `0x4a5f50` (4.8 KB), `0x40bd20`; the shop window
+  rhost entry hook) — the whole pause menu; the HUD overlay `0x4450b0` (`src/rhud.c`) with the quad builder
+  `0x4e5480` and the channel reset / setters (the active-item icon and time-attack timers never run).
+  **★ NEXT:** the channel's other callers the corpus runs — `0x498a20`, `0x4a5f50` (4.8 KB), `0x40bd20`, the
+  HUD task `0x437d30` (quirk #10's upload; calls the overlay); the shop window
   (town-shop-2 only: `0x49d620` / `0x49d520`, `0x420da0` `0x4210b0` `0x421ef0` `0x4230e0` `0x4243f0`) — then
   the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
