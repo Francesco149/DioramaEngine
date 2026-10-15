@@ -54,6 +54,7 @@
 #include "rtitle.h"
 #include "rfx.h"
 #include "ractor.h"
+#include "ranim.h"
 #include "gmath.h"
 
 typedef struct hframe hframe;
@@ -102,7 +103,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
-       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_N };
+       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
+       H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -373,6 +375,7 @@ static void bind_port(void)
     g_glow = (float *)(uintptr_t)0x569918u;
     g_dp3bump = (uint8_t *)(uintptr_t)0x5676adu;
     g_imgtex = (IDirect3DBaseTexture9 **)(uintptr_t)0x578060u;
+    g_models = (rmesh_ctx **)(uintptr_t)0x577d34u;
     g_vsc = (rvsc *)(uintptr_t)0x56a090u;
     g_morph_c3 = (float *)(uintptr_t)0x5697d8u;
     g_rscreen = (rscreen *)(uintptr_t)0x569fd8u;
@@ -1443,6 +1446,59 @@ static void rep_fx_ribbon(hframe *f)
 }
 static long g_sky;
 static void rep_sky_draw(hframe *f) { g_sky++; sky_draw((drawrec *)(uintptr_t)f->a[0], (rsky *)(uintptr_t)f->a[1]); }
+static long g_pose[3];   /* anim_pose (hooked calls): calls, tracks sampled, blended (blend != 0) */
+static void rep_anim_pose(hframe *f)
+{
+    rmesh_ctx *m = (rmesh_ctx *)(uintptr_t)f->ecx;
+    float t, blend; memcpy(&t, &f->a[2], 4); memcpy(&blend, &f->a[5], 4);
+    g_pose[0]++; g_pose[1] += m->ntracks; g_pose[2] += blend != 0.0f;
+    anim_pose(m, (const D3DMATRIX *)(uintptr_t)f->a[0], (const D3DMATRIX *)(uintptr_t)f->a[1], t, (int32_t)f->a[3], (int32_t)f->a[4], blend);
+}
+/* actor_draw: models (no context), uv scrolled, model 0xAB, strips, camera-facing, world quads, untextured, kind 0 */
+static long g_act[9];
+static void rep_actor_draw(hframe *f)
+{
+    ractor *a = (ractor *)(uintptr_t)f->a[1];
+    const ractor_def *d = a->spr.def;
+    if (d->flags & 0x200) {
+        rmesh_ctx *m = g_models[d->model];
+        g_act[m ? 0 : 1]++;
+        if (m) {
+            const float u = a->spr.uv_scroll[0] + d->frame[a->spr.frame][0], v = a->spr.uv_scroll[1] + d->frame[a->spr.frame][1];
+            uint32_t ub, vb; memcpy(&ub, &u, 4); memcpy(&vb, &v, 4);
+            g_act[2] += (ub | vb) != 0; g_act[3] += d->model == 0xab;
+        }
+    } else if (!d->ntex) g_act[7]++;
+    else if (!(d->flags & 7)) g_act[8]++;
+    else g_act[d->flags & 8 ? 4 : d->flags & 0x100 ? 5 : 6]++;
+    actor_draw_cb((drawrec *)(uintptr_t)f->a[0], a);
+}
+static long g_b1p;
+static long g_pop[4];   /* popup_draw: calls, pairs by branch: sine, flat, cosine */
+static void rep_popup(hframe *f)
+{
+    rpopup *w = (rpopup *)(uintptr_t)f->a[1];
+    g_pop[0]++;
+    float t = w->t; const float len = (uint32_t)(w->n + 30);
+    for (uint32_t k = 0; k < w->n >> 1; k++, t = t - 2.0) g_pop[!(t < 16.0f) ? (t >= len ? 3 : 2) : 1]++;
+    popup_draw((drawrec *)(uintptr_t)f->a[0], w);
+}
+static long g_bill[4];   /* fx_bill_draw: near, far dimmed, far lit; shadows */
+static void rep_fx_bill(hframe *f)
+{
+    rfx_bill *b = (rfx_bill *)(uintptr_t)f->a[1];
+    if (f->h == &H[H_FX_BILL_SHADOW]) { g_bill[3]++; fx_bill_shadow_draw((drawrec *)(uintptr_t)f->a[0], b); return; }
+    g_bill[!b->back ? 0 : b->lit != 1 ? 1 : 2]++;
+    fx_bill_draw((drawrec *)(uintptr_t)f->a[0], b);
+}
+static long g_fxp[5];   /* fx_particle_draw: phases 0 / 1 / 2, yawed, additive */
+static void rep_fx_particle(hframe *f)
+{
+    rfx_particle *p = (rfx_particle *)(uintptr_t)f->a[1];
+    g_fxp[!(p->k1 > p->t) ? (!(p->k2 > p->t) ? 2 : 1) : 0]++; g_fxp[3] += p->yawed != 0; g_fxp[4] += (p->mode & 0x80) != 0;
+    fx_particle_draw((drawrec *)(uintptr_t)f->a[0], p);
+}
+static void rep_boss1_part(hframe *f) { g_b1p++; boss1_part_draw((drawrec *)(uintptr_t)f->a[0], (rboss1 *)(uintptr_t)f->a[1]); }
 
 static long g_pic[4];   /* pic_draw: calls, textured, fitted (not 4:3), pillar-box names */
 static char g_pic_names[16][16]; static long g_pic_name_n[16]; static int g_pic_nn;
@@ -1667,6 +1723,13 @@ static hook_t H[H_N] = {
     [H_FX_SPIN]         = { "fx_spin_draw",        0x4b7b10u, 0, NULL, NULL, rep_fx_spin, .entry = 1 },
     [H_FX_RIBBON]       = { "fx_ribbon_draw",      0x4bb280u, 0, NULL, NULL, rep_fx_ribbon, .entry = 1 },
     [H_SKY_DRAW]        = { "sky_draw",            0x498010u, 0, NULL, NULL, rep_sky_draw, .entry = 1 },
+    [H_ANIM_POSE]       = { "anim_pose",           0x4e3b80u, 0x18, NULL, NULL, rep_anim_pose },
+    [H_ACTOR_DRAW]      = { "actor_draw",          0x429a00u, 0, NULL, NULL, rep_actor_draw, .entry = 1 },
+    [H_BOSS1_PART]      = { "boss1_part_draw",     0x46fa20u, 0, NULL, NULL, rep_boss1_part, .entry = 1 },
+    [H_FX_PARTICLE]     = { "fx_particle_draw",    0x4a47c0u, 0, NULL, NULL, rep_fx_particle, .entry = 1 },
+    [H_POPUP_DRAW]      = { "popup_draw",          0x4905b0u, 0, NULL, NULL, rep_popup, .entry = 1 },
+    [H_FX_BILL]         = { "fx_bill_draw",        0x4a4a00u, 0, NULL, NULL, rep_fx_bill, .entry = 1 },
+    [H_FX_BILL_SHADOW]  = { "fx_bill_shadow_draw", 0x4a4c20u, 0, NULL, NULL, rep_fx_bill, .entry = 1 },
 };
 
 void rh_hooks_install(void)
@@ -1771,6 +1834,16 @@ void rh_hooks_report(void)
     if (H[H_FX_SPIN].mode == 2) rh_log("hook-note fx_spin_draw calls %ld fading %ld opaque %ld\n", g_fxs[0], g_fxs[1], g_fxs[2]);
     if (H[H_FX_RIBBON].mode == 2) rh_log("hook-note fx_ribbon_draw calls %ld segments %ld saturated %ld\n", g_fxr[0], g_fxr[1], g_fxr[2]);
     if (H[H_SKY_DRAW].mode == 2) rh_log("hook-note sky_draw calls %ld\n", g_sky);
+    if (H[H_ANIM_POSE].mode == 2) rh_log("hook-note anim_pose (hooked calls) %ld tracks %ld blended %ld\n", g_pose[0], g_pose[1], g_pose[2]);
+    if (H[H_ACTOR_DRAW].mode == 2)
+        rh_log("hook-note actor_draw models %ld (no context %ld; uv-scrolled %ld, 0xAB %ld) strips %ld camera-facing %ld world quads %ld; "
+               "untextured %ld kind-0 %ld\n", g_act[0], g_act[1], g_act[2], g_act[3], g_act[4], g_act[5], g_act[6], g_act[7], g_act[8]);
+    if (H[H_BOSS1_PART].mode == 2) rh_log("hook-note boss1_part_draw calls %ld\n", g_b1p);
+    if (H[H_FX_BILL].mode == 2 || H[H_FX_BILL_SHADOW].mode == 2)
+        rh_log("hook-note fx_bill_draw near %ld far-dimmed %ld far-lit %ld; shadows %ld\n", g_bill[0], g_bill[1], g_bill[2], g_bill[3]);
+    if (H[H_POPUP_DRAW].mode == 2) rh_log("hook-note popup_draw calls %ld pairs: sine %ld flat %ld cosine %ld\n", g_pop[0], g_pop[1], g_pop[2], g_pop[3]);
+    if (H[H_FX_PARTICLE].mode == 2)
+        rh_log("hook-note fx_particle_draw phases %ld %ld %ld yawed %ld additive %ld\n", g_fxp[0], g_fxp[1], g_fxp[2], g_fxp[3], g_fxp[4]);
     if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld ring %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3], g_ht[4]);
     if (H[H_HUD_QUADS].mode == 2)
         rh_log("hook-note hud_quads shown %ld trail %ld ring-quads %ld sword-icon %ld lifted %ld catastrophe %ld\n", g_hq[0], g_hq[1], g_hq[2], g_hq[3], g_hq[4], g_hq[5]);

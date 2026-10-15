@@ -1,13 +1,15 @@
 /* rfx.h — draw callbacks of effects and the sky box (type-0 draw records; the update code that queues them is
  * retail's): a spinning billboard quad (0x4b7b10, queued by 0x4b7d80), a ribbon of triangles (0x4bb280: the
- * bosses' trails, queued by 0x4700a0 / 0x4831c0), the sky box's six faces (0x498010, queued by 0x4981a0 or called
+ * bosses' trails, queued by 0x4700a0 / 0x4831c0), a particle (0x4a47c0: alpha and size by three time keys), the sky
+ * box's six faces, GoPopup's band of triangle pairs (0x4905b0), a standing
+ * sprite and its ground shadow (0x4a4a00 / 0x4a4c20) (0x498010, queued by 0x4981a0 or called
  * from it directly). Retail layouts; tools/rhost binds the globals to retail's. */
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
 #include "drawlist.h"
+#include "rstate.h"
 
-typedef struct rvert24 { float x, y, z; uint32_t color; float u, v; } rvert24;   /* VB 1 */
 
 typedef struct rfx_spin {                 /* 0x4b7b10's record argument */
     uint8_t unk_000[0x50];
@@ -29,6 +31,61 @@ typedef struct rfx_ribbon {               /* 0x4bb280's record argument (20-byte
     const uint16_t *idx;                  /* +0x10 12n indices */
 } rfx_ribbon;
 
+typedef struct rfx_particle {             /* 0x4a47c0's record argument (queued by 0x4a7250 / 0x4a7bf0) */
+    uint8_t unk_000[0x50];
+    float pos[3];                         /* +0x50 */
+    uint8_t unk_05c[0x104];
+    IDirect3DBaseTexture9 *tex;           /* +0x160 */
+    uint32_t mode;                        /* +0x164 render mode (bit 7: additive) */
+    uint8_t unk_168[4];
+    uint32_t rgb;                         /* +0x16c the vertex colour under the alpha */
+    uint8_t unk_170[4];
+    uint32_t yawed;                       /* +0x174 non-zero: turned by the view's yaw, not facing the camera */
+    float t;                              /* +0x178 */
+    uint8_t unk_17c[4];
+    float depth;                          /* +0x180 moved along the camera's forward */
+    float sx, sy;                         /* +0x184 half extents at size 1 */
+    float k_end, k1, k2;                  /* +0x18c the time keys: phases 0..k1, k1..k2, k2..k_end */
+    float alpha[4];                       /* +0x198 by key */
+    float size[4];                        /* +0x1a8 by key */
+    rvert28 v[4];                         /* +0x1b8 a strip */
+} rfx_particle;
+
+typedef struct rpopup {                   /* GoPopup: 0x4905b0's record argument (queued by its update 0x490800) */
+    uint8_t unk_000[0x50];
+    float pos[3];                         /* +0x50 */
+    uint8_t unk_05c[0x10c];
+    uint32_t rgb;                         /* +0x168 */
+    float alpha;                          /* +0x16c the vertex alpha (float-bits factor) */
+    float t;                              /* +0x170 the first pair's phase; each next one 2 less */
+    uint8_t unk_174[0x20];
+    uint32_t n;                           /* +0x194 triangles (pairs n / 2, six vertices each) */
+    float y[32][2];                       /* +0x198 by pair: the base heights of its two rows */
+    rvert24 *verts;                       /* +0x298 3n vertices; y and colour written per draw */
+} rpopup;
+
+typedef struct rfx_bill {                 /* 0x4a4a00 / 0x4a4c20's record argument (queued by 0x4ad530): a sprite standing
+                                             facing the camera, and its shadow on the ground */
+    uint8_t unk_000[0x50];
+    float pos[3];                         /* +0x50 */
+    uint8_t unk_05c[0x104];
+    IDirect3DBaseTexture9 *tex;           /* +0x160 */
+    uint32_t mode;                        /* +0x164 the sprite's render mode (through the material shader) */
+    uint32_t color;                       /* +0x168 the sprite's vertex colour */
+    uint32_t shadow_color;                /* +0x16c */
+    uint32_t d1;                          /* +0x170 the sprite's vertices' 5th dword */
+    uint8_t unk_174[0x14];
+    uint8_t back;                         /* +0x188 0: the sprite drawn 0.15 nearer the camera */
+    uint8_t unk_189;
+    uint8_t lit;                          /* +0x18a back and not 1: the sprite's RGB halved */
+    uint8_t unk_18b[0x11];
+    float ground;                         /* +0x19c the shadow's height */
+    uint8_t unk_1a0[4];
+    float h[4];                           /* +0x1a4 the corners' heights (the shadow's depths) */
+    uint8_t unk_1b4[0x20];
+    rvert28 v[4];                         /* +0x1d4 a strip; x preset */
+} rfx_bill;
+
 typedef struct rsky {                     /* 0x498010's record argument (GoSkyBox) */
     uint8_t unk_000[0x20];
     D3DMATRIX world;                      /* +0x20 */
@@ -41,14 +98,25 @@ typedef struct rsky {                     /* 0x498010's record argument (GoSkyBo
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(rfx_spin, fade) == 0x160 && __builtin_offsetof(rfx_spin, v) == 0x178, "rfx_spin");
 _Static_assert(sizeof(rfx_ribbon) == 0x14, "rfx_ribbon");
+_Static_assert(__builtin_offsetof(rfx_bill, back) == 0x188 && __builtin_offsetof(rfx_bill, ground) == 0x19c &&
+               __builtin_offsetof(rfx_bill, v) == 0x1d4, "rfx_bill");
+_Static_assert(__builtin_offsetof(rpopup, n) == 0x194 && __builtin_offsetof(rpopup, verts) == 0x298, "rpopup");
+_Static_assert(__builtin_offsetof(rfx_particle, tex) == 0x160 && __builtin_offsetof(rfx_particle, k_end) == 0x18c &&
+               __builtin_offsetof(rfx_particle, v) == 0x1b8, "rfx_particle");
 _Static_assert(__builtin_offsetof(rsky, vd) == 0x164 && __builtin_offsetof(rsky, face) == 0x170, "rsky");
 #endif
 
-/* the image textures (data\image\*.dds, loaded by 0x443f40 into slots 1..; retail .data 0x578060): the sky's
- * faces are 41..46 */
+/* the image textures (data\image\*.dds, 643 names from .data 0x55a330, loaded by 0x443f40 into slots 1..; retail
+ * .data 0x578060): the sky's faces are 41..46; actor sprites' textures from 368 (retail reads them as 0x578620) */
 #define IMGTEX_SKY 41
+#define IMGTEX_ACTOR 368
+#define IMGTEX_POPUP 7
 extern IDirect3DBaseTexture9 **g_imgtex;
 
 void fx_spin_draw(drawrec *r, rfx_spin *e);       /* FUN_004b7b10 */
 void fx_ribbon_draw(drawrec *r, rfx_ribbon *e);   /* FUN_004bb280 */
 void sky_draw(drawrec *r, rsky *s);               /* FUN_00498010 */
+void fx_particle_draw(drawrec *r, rfx_particle *p);   /* FUN_004a47c0 */
+void popup_draw(drawrec *r, rpopup *w);           /* FUN_004905b0 */
+void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */
+void fx_bill_shadow_draw(drawrec *r, rfx_bill *b);    /* FUN_004a4c20 */

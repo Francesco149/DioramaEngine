@@ -67,19 +67,36 @@ typedef struct rmorph {                   /* morph targets: streams[a + 1], stre
 
 typedef struct rnode {                    /* a node of a context's model tree */
     uint8_t unk_000[0x40];
-    D3DMATRIX world;                      /* +0x40 */
-    uint8_t unk_080[0xb0];
+    D3DMATRIX world;                      /* +0x40 local × the parent's world (0x4e31c0) */
+    D3DMATRIX local;                      /* +0x80 the pose: scale × rotation × translation, or a key's matrix (0x4e3250) */
+    float base_pos[3];                    /* +0xC0 the translation of a track without translation keys */
+    float scale[3];                       /* +0xCC the sampled scale */
+    float blend_scale[3];                 /* +0xD8 the scale the pose blends toward by its weight */
+    float pos[3];                         /* +0xE4 the sampled translation */
+    float blend_pos[3];                   /* +0xF0 */
+    float rot[4];                         /* +0xFC the sampled rotation (quaternion x y z w; w negated) */
+    float blend_rot[4];                   /* +0x10C */
+    float rot_ex[4];                      /* +0x11C an extra rotation: q × slerp(identity, rot_ex, rot_ex_w) */
+    float rot_ex_w;                       /* +0x12C 0: none */
     struct rnode *child, *next;           /* +0x130 / +0x134 */
     uint8_t unk_138[4];
     rmodel *model;                        /* +0x13C */
 } rnode;
 
+struct ranim_track;                       /* ranim.h */
+
 typedef struct rmesh_ctx {                /* the `this` of the model draw path (draw record +0x10) */
-    uint8_t unk_000[0x1b4];
+    D3DMATRIX world;                      /* +0x00 the model's world matrix (0x4e3b80 copies it in) */
+    uint8_t unk_040[0x14];
+    uint32_t nmat;                        /* +0x54 materials */
+    uint8_t unk_058[0xc];
+    uint32_t ntracks;                     /* +0x64 animation tracks */
+    uint8_t unk_068[0x14c];
     rmaterial *materials;                 /* +0x1b4 NULL: the flat pass (mode 0x3d00, pixel shader 0) */
     uint8_t unk_1b8[4];
     rnode *root;                          /* +0x1bc */
-    uint8_t unk_1c0[0x10];
+    struct ranim_track *tracks;           /* +0x1c0 [ntracks] */
+    uint8_t unk_1c4[0xc];
     float alpha;                          /* +0x1d0 */
     const rmorph *morph;                  /* +0x1d4 */
     uint32_t c2_set;                      /* +0x1d8 VS constant c2 holds the material colour */
@@ -108,8 +125,23 @@ _Static_assert(sizeof(rsubmesh) == 32, "rsubmesh");
 _Static_assert(__builtin_offsetof(rindices, centroids) == 0x18, "rindices");
 _Static_assert(__builtin_offsetof(rmaterial, tex_a) == 0x88, "rmaterial.tex_a");
 _Static_assert(sizeof(rmaterial) == 0x184, "rmaterial");
+_Static_assert(__builtin_offsetof(rnode, world) == 0x40, "rnode.world");
+_Static_assert(__builtin_offsetof(rnode, local) == 0x80, "rnode.local");
+_Static_assert(__builtin_offsetof(rnode, base_pos) == 0xc0, "rnode.base_pos");
+_Static_assert(__builtin_offsetof(rnode, scale) == 0xcc, "rnode.scale");
+_Static_assert(__builtin_offsetof(rnode, blend_scale) == 0xd8, "rnode.blend_scale");
+_Static_assert(__builtin_offsetof(rnode, pos) == 0xe4, "rnode.pos");
+_Static_assert(__builtin_offsetof(rnode, blend_pos) == 0xf0, "rnode.blend_pos");
+_Static_assert(__builtin_offsetof(rnode, rot) == 0xfc, "rnode.rot");
+_Static_assert(__builtin_offsetof(rnode, blend_rot) == 0x10c, "rnode.blend_rot");
+_Static_assert(__builtin_offsetof(rnode, rot_ex) == 0x11c, "rnode.rot_ex");
+_Static_assert(__builtin_offsetof(rnode, rot_ex_w) == 0x12c, "rnode.rot_ex_w");
+_Static_assert(__builtin_offsetof(rnode, child) == 0x130, "rnode.child");
 _Static_assert(__builtin_offsetof(rnode, model) == 0x13c, "rnode.model");
+_Static_assert(__builtin_offsetof(rmesh_ctx, nmat) == 0x54 && __builtin_offsetof(rmesh_ctx, ntracks) == 0x64, "rmesh_ctx");
 _Static_assert(__builtin_offsetof(rmesh_ctx, root) == 0x1bc, "rmesh_ctx.root");
+_Static_assert(__builtin_offsetof(rmesh_ctx, materials) == 0x1b4, "rmesh_ctx.materials");
+_Static_assert(__builtin_offsetof(rmesh_ctx, tracks) == 0x1c0, "rmesh_ctx.tracks");
 _Static_assert(__builtin_offsetof(rmesh_ctx, alpha) == 0x1d0, "rmesh_ctx.alpha");
 _Static_assert(__builtin_offsetof(rmesh_ctx, c2_set) == 0x1d8, "rmesh_ctx.c2_set");
 _Static_assert(__builtin_offsetof(rmesh_ctx, wave_b) == 0x1e0, "rmesh_ctx.wave_b");

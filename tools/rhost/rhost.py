@@ -10,7 +10,7 @@
   rhost.py corpus [--only RE] [--check|--bless] every scenario; expected.json gate
   rhost.py verify [--only RE]             every scenario × every shadow hook → evidence table
                                           (the pacer's full-state shadows: every 1000th call; --pacer-every 1 = all)
-  rhost.py hybrid [--only RE]             every scenario with ALL port functions replacing retail → must equal expected.json
+  rhost.py hybrid [--only RE] [--except NAME,..]  every scenario with ALL port functions replacing retail → must equal expected.json
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
   rhost.py record NAME [--from SCEN]      HUMAN PLAY on the Windows desktop (realtime) → trace; --from SCEN = start
@@ -605,14 +605,19 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "ps_item_price", "rs_channel_text", "sh_cgrid12", "sh_cgrid4", "sh_list", "sh_panel", "sh_panel2", "sh_qty", "sh_upgrade",
                  "sh_upanel", "sh_uresult", "sh_draw", "rs_bind_vb_quads_vs3", "d3dvbuf_put2", "hud_quads", "hud_gauge", "hud_bar", "hud_task", "credits_draw", "rs_channel_tex_id", "pic_draw", "approach",
                  "fmt_time", "title_rank", "title_draw",
-                 "rs_upload_glow", "rs_bind_vb_tris_vs17", "boss1_draw", "fx_spin_draw", "fx_ribbon_draw", "sky_draw"]
+                 "rs_upload_glow", "rs_bind_vb_tris_vs17", "boss1_draw", "fx_spin_draw", "fx_ribbon_draw", "sky_draw",
+                 "anim_pose", "actor_draw", "boss1_part_draw", "fx_particle_draw", "popup_draw", "fx_bill_draw", "fx_bill_shadow_draw"]
 
 
 def cmd_hybrid(a):
     """the hybrid gate: every scenario with ALL port functions replacing retail; frame, RNG position,
     state hash and D3D stream must equal expected.json (blessed from pure retail)"""
     names = all_scenarios(a.only)
-    a.hook = ",".join("replace:" + h for h in REPLACE_HOOKS)
+    skip = set(filter(None, (a.except_ or "").split(",")))
+    if skip - set(REPLACE_HOOKS):
+        raise SystemExit(f"--except: not replace hooks: {', '.join(sorted(skip - set(REPLACE_HOOKS)))}")
+    hooks = [h for h in REPLACE_HOOKS if h not in skip]
+    a.hook = ",".join("replace:" + h for h in hooks)
     a.d3d = True
     runs = resolve_runs(names)
     batch, bdir, res, out = run_batch(a, runs, "hybrid", fetch=("rhost.log", "d3d_*.txt"))
@@ -628,7 +633,7 @@ def cmd_hybrid(a):
         if diff:
             bad += 1
             print(f"  HYBRID DIFFERS {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
-    print(f"HYBRID ({len(REPLACE_HOOKS)} port functions replacing retail): {'PASS' if not bad else 'FAIL'} — {len(names) - bad}/{len(names)} scenarios equal pure retail")
+    print(f"HYBRID ({len(hooks)} port functions replacing retail{f', except {len(skip)}' if skip else ''}): {'PASS' if not bad else 'FAIL'} — {len(names) - bad}/{len(names)} scenarios equal pure retail")
     return 1 if bad else 0
 
 
@@ -763,7 +768,9 @@ def main():
     p = sub.add_parser("verify"); p.add_argument("--only")
     p.add_argument("--pacer-every", type=int, default=1000, help="compare every Nth call of the pacer's full-state shadows (1 = all)")
     common(p); p.set_defaults(fn=cmd_verify)
-    p = sub.add_parser("hybrid"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_hybrid)
+    p = sub.add_parser("hybrid"); p.add_argument("--only")
+    p.add_argument("--except", dest="except_", help="NAME,.. replace hooks left out (bisect a divergence)")
+    common(p); p.set_defaults(fn=cmd_hybrid)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)

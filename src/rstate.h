@@ -74,6 +74,9 @@ HRESULT rs_defaults(void);                                                      
 uint32_t rs_select(uint32_t id);
 uint32_t rs_select_cached(uint32_t id);
 
+typedef struct rvert24 { float x, y, z; uint32_t color; float u, v; } rvert24;     /* VB 1 */
+typedef struct rvert28 { float x, y, z; uint32_t d0, d1; float u, v; } rvert28;    /* VB 2 (shader pairs 3, 17…) */
+
 /* bind fixed vertex buffer k to stream 0 (the four pre-transformed formats also set their FVF) */
 d3dvbuf *rs_bind_vb_tl_ds(void);        /* FUN_004d9600: VB 4, FVF XYZRHW|DIFFUSE|SPECULAR, 24 bytes */
 d3dvbuf *rs_bind_vb_tl_d_t1(void);      /* FUN_004d9680: VB 5, XYZRHW|DIFFUSE|TEX1, 28 */

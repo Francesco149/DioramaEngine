@@ -1,5 +1,7 @@
 /* rfx.c — effect and sky box draw callbacks. See rfx.h. */
+#include <math.h>
 #include <string.h>
+#include <d3dx9math.h>
 #include "rfx.h"
 #include "rstate.h"
 #include "rxform.h"
@@ -115,4 +117,205 @@ void sky_draw(drawrec *r, rsky *s)
         rs_set_indices_1();
         IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLESTRIP, (INT)start, 0, 4, 0, 2);
     }
+}
+
+/* FUN_004a2c90 (thiscall): the particle's quad at scale s — every vertex's colour rgb | (int64)floor(alpha) << 24,
+ * corners ±(sx·s, sy·s) as 0x4b7b10's */
+static void particle_quad(rfx_particle *p, float s, float alpha)
+{
+    const float fl = floor(alpha);
+    const uint32_t col = (uint32_t)(int64_t)fl << 24 | p->rgb;
+    p->v[3].d0 = col;
+    p->v[2].d0 = col;
+    p->v[1].d0 = col;
+    p->v[0].d0 = col;
+    const float A = p->sx * s;
+    const float B = s * p->sy;
+    const float nA = -A, nB = -B;
+    p->v[0].x = nA - nB;
+    const float m = nA - B;
+    p->v[1].x = m;
+    p->v[2].x = A - nB;
+    const float q = A - B;
+    p->v[3].x = q;
+    p->v[0].y = B + A;
+    p->v[1].y = B - A;
+    p->v[2].y = q;
+    p->v[3].y = m;
+}
+
+/* FUN_004a47c0: a particle — the phase by its time (k1 / k2 compares taking the later phase when unordered: 0x4a47e4,
+ * 0x4a4803), alpha and size interpolated between the phase's keys, the quad (0x4a2c90) at its position + depth × the
+ * camera's forward, facing the camera (the billboard) or turned by the view's yaw; its render mode and texture, VB 2
+ * with the material shader for the mode's additive bit, one strip */
+void fx_particle_draw(drawrec *r, rfx_particle *p)
+{
+    (void)r;
+    uint32_t ph;
+    float f;
+    if (!(p->k1 > p->t)) {
+        if (!(p->k2 > p->t)) {
+            f = (p->t - p->k2) / (p->k_end - p->k2);
+            ph = 2;
+        } else {
+            f = (p->t - p->k1) / (p->k2 - p->k1);
+            ph = 1;
+        }
+    } else {
+        f = p->t / p->k1;
+        ph = 0;
+    }
+    const float a0 = p->alpha[ph], s0 = p->size[ph];
+    const float w = a0 + (p->alpha[ph + 1] - a0) * f;
+    const float sz = s0 + f * (p->size[ph + 1] - s0);
+    particle_quad(p, sz, w);
+    const float d = p->depth;
+    float off[3], at[3];
+    off[0] = g_view->view_t._31 * d;
+    off[1] = g_view->view_t._32 * d;
+    off[2] = d * g_view->view_t._33;
+    at[0] = p->pos[0] + off[0];
+    at[1] = p->pos[1] + off[1];
+    at[2] = p->pos[2] + off[2];
+    if (p->yawed) {
+        D3DXMATRIX m;
+        D3DXMatrixTranslation(&m, at[0], at[1], at[2]);
+        D3DXMatrixMultiply(&m, (const D3DXMATRIX *)&g_view->yaw_rot, &m);
+        rs_upload_world(&m);
+    } else {
+        memcpy(&g_view->billboard._41, at, 12);
+        rs_upload_world(&g_view->billboard);
+    }
+    if (g_rs->mode != p->mode) rs_select(p->mode);
+    set_tex0(p->tex);
+    d3dvbuf *vb = rs_bind_vb_quads();
+    rs_material_shader(p->mode & 0x80);
+    uint32_t start;
+    if (d3dvbuf_put2(vb, p->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}
+
+/* FUN_004905b0: GoPopup's band — per pair of triangles the heights base + s, s = sin(t · π/32) below t 16 (0x4901a0), else 1
+ * rising as 2 − cos((t − (n + 30)) · 3π/72) (0x4901b0) once t reaches n + 30 (unordered: 0x490647 the cosine branch,
+ * 0x490679 keeps 1); t falls by 2 a pair. Every vertex coloured rgb under the alpha factor's byte; at its position
+ * facing the camera, render mode 0x41, image texture 7, 3n vertices through VB 1, a triangle list */
+void popup_draw(drawrec *r, rpopup *w)
+{
+    (void)r;
+    rvert24 *v = w->verts;
+    float t = w->t;
+    const uint32_t pairs = w->n >> 1;
+    const float len = (uint32_t)(w->n + 30);
+    const uint32_t col = (rs_alpha_factor(w->alpha) & 0xFF000000u) | w->rgb;
+    for (uint32_t k = 0; k < pairs; k++, v += 6) {
+        float s;
+        if (!(t < 16.0f)) {
+            s = 1.0f;
+            if (t >= len) {
+                const float a = (t - len) * 0.13089969754219055;
+                s = (1.0 - x87_fcos(a)) + 1.0;
+            }
+        } else {
+            const float a = t * 0.09817477315664291;
+            s = x87_fsin(a);
+        }
+        const float y0 = w->y[k][0] + s;
+        v[0].y = y0;
+        v[1].y = y0;
+        v[3].y = y0;
+        const float y1 = s + w->y[k][1];
+        v[5].color = col;
+        v[4].color = col;
+        v[3].color = col;
+        v[2].color = col;
+        v[1].color = col;
+        v[0].color = col;
+        v[5].y = y1;
+        v[4].y = y1;
+        v[2].y = y1;
+        t = t - 2.0;
+    }
+    memcpy(&g_view->billboard._41, w->pos, 12);
+    rs_upload_world(&g_view->billboard);
+    if (g_rs->mode != 0x41u) rs_select(0x41u);
+    set_tex0(g_imgtex[IMGTEX_POPUP]);
+    d3dvbuf *vb = rs_bind_vb_tris_vs17();
+    const uint32_t n = w->n;
+    uint32_t start;
+    void *p = d3dvbuf_lock_ring(vb, 3 * n, &start, 24 * vb->pos, 72 * n);
+    if (!p) return;
+    memcpy(p, w->verts, 72 * n);
+    d3dvbuf_unlock(vb);
+    IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, n);
+}
+
+/* FUN_004a4a00: the standing sprite — at its position lifted 0.1 (nearer the camera by 0.15 of its forward unless
+ * `back`; back and not `lit`: RGB halved) and 0.075 of the camera's up, facing the camera; corners' heights as y, z 0;
+ * the render mode through the material shader, VB 2, one strip */
+void fx_bill_draw(drawrec *r, rfx_bill *b)
+{
+    (void)r;
+    float p[3];
+    memcpy(&p[0], &b->pos[0], 4);
+    p[1] = b->pos[1] + 0.10000000149011612;
+    memcpy(&p[2], &b->pos[2], 4);
+    uint32_t col = b->color;
+    if (!b->back) {
+        float o[3];
+        o[0] = g_view->view_t._31 * -0.15000000596046448;
+        o[1] = g_view->view_t._32 * -0.15000000596046448;
+        o[2] = -0.15000000596046448 * g_view->view_t._33;
+        p[0] = o[0] + p[0];
+        p[1] = o[1] + p[1];
+        p[2] = p[2] + o[2];
+    } else if (b->lit != 1) {
+        col = ((col >> 1) & 0x7F7F7Fu) | (col & 0xFF000000u);
+    }
+    float u[3];
+    u[0] = g_view->view_t._21 * 0.07500000298023224;
+    u[1] = g_view->view_t._22 * 0.07500000298023224;
+    u[2] = 0.07500000298023224 * g_view->view_t._23;
+    for (int i = 3; i >= 0; i--) b->v[i].d0 = col;
+    for (int i = 3; i >= 0; i--) b->v[i].d1 = b->d1;
+    p[0] = u[0] + p[0];
+    p[1] = u[1] + p[1];
+    p[2] = u[2] + p[2];
+    for (int i = 3; i >= 0; i--) b->v[i].z = 0.0f;
+    for (int i = 0; i < 4; i++) b->v[i].y = b->h[i];
+    memcpy(&g_view->billboard._41, p, 12);
+    rs_upload_world(&g_view->billboard);
+    const uint32_t mode = rs_material_shader(b->mode);
+    if (g_rs->mode != mode) rs_select(mode);
+    set_tex0(b->tex);
+    d3dvbuf *vb = rs_bind_vb_quads();
+    uint32_t start;
+    if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}
+
+/* FUN_004a4c20: its shadow — the quad laid flat (y 0, the corners' heights as z, the shadow colour, 5th dword 0) at
+ * (x, ground, z) nearer the camera by 0.15 of its forward; render mode 0x4646, shader pair 3 + VB 2, one strip */
+void fx_bill_shadow_draw(drawrec *r, rfx_bill *b)
+{
+    (void)r;
+    for (int i = 3; i >= 0; i--) b->v[i].y = 0.0f;
+    for (int i = 3; i >= 0; i--) b->v[i].d0 = b->shadow_color;
+    for (int i = 0; i < 4; i++) b->v[i].z = b->h[i];
+    for (int i = 3; i >= 0; i--) b->v[i].d1 = 0;
+    float p[3], o[3];
+    p[0] = b->pos[0];
+    p[1] = b->ground;
+    p[2] = b->pos[2];
+    o[0] = g_view->view_t._31 * -0.15000000596046448;
+    o[1] = g_view->view_t._32 * -0.15000000596046448;
+    o[2] = -0.15000000596046448 * g_view->view_t._33;
+    p[0] = o[0] + p[0];
+    p[1] = o[1] + p[1];
+    p[2] = o[2] + p[2];
+    D3DXMATRIX m;
+    D3DXMatrixTranslation(&m, p[0], p[1], p[2]);
+    rs_upload_world(&m);
+    if (g_rs->mode != 0x4646u) rs_select(0x4646u);
+    set_tex0(b->tex);
+    d3dvbuf *vb = rs_bind_vb_quads_vs3();
+    uint32_t start;
+    if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }

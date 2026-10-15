@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**231 functions / 85,050 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (9.06% of bytes); 168 with an rhost hook.
+**247 functions / 92,293 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (9.83% of bytes); 175 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -64,14 +64,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4248a0` | `Channel172__sub_4248A0` | 10 | `rs_channel_tex` | src/rsprite.c, src/rsprite.h |
 | `0x4248b0` | `Channel172__sub_4248B0` | 10 | `rs_channel_mode` | src/rsprite.c, src/rsprite.h |
 | `0x4248c0` | `Channel172__sub_4248C0` | 119 | `rs_channel_text` | src/rsprite.c, src/rsprite.h |
+| `0x424a60` | `D3D_DrawPrimitive_424A60` | 32 |  | src/ractor.c |
 | `0x424a80` | `SetRenderStateCached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `D3D_SetTextureCached_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `Channel172__sub_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `D3D_DrawIndexedPrimitive_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
+| `0x427770` | `D3D_SetVertexShaderConstantF_Reg2_427770` | 26 |  | src/ractor.c |
+| `0x427790` | `SetCameraVectorAndDispatch_427790` | 42 |  | src/ractor.c |
 | `0x428720` | `Obj428720__CopyData_428720` | 92 | `d3dvbuf_put2` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x428790` | `sub_428790` | 2047 |  | src/ractor.c, src/ractor.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x429a00` | `sub_429A00` | 17 | `actor_draw` | src/ractor.c, src/ractor.h |
 | `0x42c860` | `sub_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x42c9d0` | `sub_42C9D0` | 1450 | `rf_sys_draw` | src/rfont.c, src/rfont.h |
@@ -96,6 +101,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x46f900` | `sub_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
+| `0x46fa20` | `sub_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
+| `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
+| `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
+| `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
 | `0x498010` | `sub_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
@@ -104,6 +113,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
 | `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
+| `0x4a2c90` | `sub_4A2C90` | 266 |  | src/rfx.c |
+| `0x4a47c0` | `sub_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
+| `0x4a4a00` | `sub_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
+| `0x4a4c20` | `sub_4A4C20` | 419 | `fx_bill_shadow_draw` | src/rfx.c, src/rfx.h |
 | `0x4a5f50` | `sub_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
@@ -217,6 +230,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
 | `0x4e2f30` | `Obj4E2__SetParamsExtended_4E2F30` | 69 |  | src/rmesh.c, src/rmesh.h |
 | `0x4e2f80` | `Obj4E2__SetParams_4E2F80` | 45 |  | src/rmesh.c, src/rmesh.h |
+| `0x4e31c0` | `SceneGraph__TransformHierarchy_4E31C0` | 65 |  | src/ranim.c, src/ranim.h |
+| `0x4e3250` | `sub_4E3250` | 2349 |  | src/ranim.c, src/ranim.h |
+| `0x4e3b80` | `sub_4E3B80` | 170 | `anim_pose` | src/ranim.c, src/ranim.h |
 | `0x4e3e10` | `Reset_4E3E10` | 105 | `rs_mesh_end` | src/rmesh.c, src/rmesh.h |
 | `0x4e3e80` | `sub_4E3E80` | 2397 | `rs_mesh_material` | src/rmesh.c, src/rmesh.h |
 | `0x4e4800` | `sub_4E4800` | 657 | `rs_draw_model_culled` | src/rmesh.c, src/rmesh.h |

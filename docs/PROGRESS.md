@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the actor draw and the pose chain; particles, popups, standing sprites
+- `src/ranim.c`: the model pose `FUN_004e3b80` → per track `FUN_004e3250` (combined keys, whole-matrix keys — the
+  nearer one past fraction 0.5 —, or separate scale / rotation / translation keys; blended toward the node's blend
+  pose; an extra rotation slerped from identity) → the node tree's world matrices `FUN_004e31c0`. Drafted by a delegated
+  implementer from the asm (compile-only, worktree), reviewed here against it: every D3DX call runs on an empty x87
+  stack in retail too (the stack-resident `fldz` / blend are consumed first), unordered compares take retail's branch.
+- `src/ractor.c`: the actor draw `FUN_00429a00` → `FUN_00428790` — a model (uv scroll into its materials' c2, the
+  frame's texture over material 0, alpha from the colour byte, posed, a morphed tree; model 0xAB re-aims light 4) or a
+  textured strip / camera-facing quad / world quad; the boss's part `FUN_0046fa20`. `src/rfx.c`: the particle
+  `FUN_004a47c0` (+ its quad `FUN_004a2c90`), GoPopup's band `FUN_004905b0`, a standing sprite and its ground shadow
+  `FUN_004a4a00` / `FUN_004a4c20`.
+- rhost: `hybrid --except NAME,..` (leave hooks out: test around an unfinished dependency, bisect a divergence).
+- Evidence: hybrid 172 port functions → 9/9 = pure; the actor draw 2,841,440 records (= the flush's tally for it).
+
 ## 2026-10-15 — the boss's, the effects' and the sky box's draw callbacks
 - `src/ractor.c`: `FUN_0046f900`, the first boss's two models (morphed trees at its alpha; c23 = its glow through
   `FUN_004d8fc0` and / or a flat glow, reset after). `src/rfx.c`: `FUN_004b7b10`, a spinning camera-facing quad (the
