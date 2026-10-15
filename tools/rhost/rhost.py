@@ -9,6 +9,7 @@
   rhost.py det SCEN|boot [-n N] [--calibrate]   N runs, dump at end, diff (determinism gate)
   rhost.py corpus [--only RE] [--check|--bless] every scenario; expected.json gate
   rhost.py verify [--only RE]             every scenario × every shadow hook → evidence table
+                                          (the pacer's full-state shadows: every 1000th call; --pacer-every 1 = all)
   rhost.py hybrid [--only RE]             every scenario with ALL port functions replacing retail → must equal expected.json
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
@@ -548,9 +549,14 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "ps_item_price", "rs_channel_text", "rs_channel_tex_id", "approach", "fmt_time"]
 
 
+# full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
+FULL_STATE_HOOKS = ("pacer_measure", "pacer_substep")
+
+
 def cmd_verify(a):
     names = all_scenarios(a.only) or ["boot"]
-    a.hook = ",".join("shadow:" + h for h in VERIFY_HOOKS)
+    a.hook = ",".join("shadow:" + h + (f"@{a.pacer_every}" if h in FULL_STATE_HOOKS and a.pacer_every > 1 else "")
+                      for h in VERIFY_HOOKS)
     runs = resolve_runs([n for n in names if n != "boot"]) + ([("boot", None, None, None)] if "boot" in names else [])
     if "boot" in names:
         a.frames = a.frames or 1500
@@ -753,7 +759,9 @@ def main():
     p.add_argument("--calibrate", action="store_true"); common(p); p.set_defaults(fn=cmd_det)
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
     p.add_argument("--check", action="store_true"); common(p); p.set_defaults(fn=cmd_corpus)
-    p = sub.add_parser("verify"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("verify"); p.add_argument("--only")
+    p.add_argument("--pacer-every", type=int, default=1000, help="compare every Nth call of the pacer's full-state shadows (1 = all)")
+    common(p); p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("hybrid"); p.add_argument("--only"); common(p); p.set_defaults(fn=cmd_hybrid)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)

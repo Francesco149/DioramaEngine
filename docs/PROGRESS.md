@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — `boss-1` (human recording)
+- From menus-wide's slot 6: to the first boss (GoBoss1) and its defeat after several game overs, poison cured;
+  134,119 input frames → 134,239 Presents; saved slot 7.
+- `det boss-1 -n 2 --d3d` PASS (one semantic hash, D3D stream identical); blessed. Hybrid 159 port functions →
+  9/9 = pure. Verify (55 shadow hooks; the pacer's full-state shadows sampled, now `verify`'s default) → 0 diverge.
+- Newly run ported paths: the HUD's second-object gauge `0x444c10` (1,853 frames) and the boss's bar `0x444d60`
+  (38,720), skinned morphed trees (124,359 models). Poison and its cure touch no ported code.
+- Coverage: +75 functions = 28,938 bytes (the boss's update `0x4700a0`, the sky box, the effect draws, the event
+  script's boss opcodes) → 1,477 of 4,175.
+- Tools: `hook-note rs_flush callbacks` (type-0 records per callback: the render work list), `tools/ida/peek.py`
+  (typed values at a VA of the exe: the constants IDA only names).
+
 ## 2026-10-15 — the title screen's draw
 - `src/rtitle.c`: `FUN_00498a20`, the title's render task: the background picture (fitted to the 4:3 area on wide
   screens, with the window's side channels; 640×480 or, 4:3 only, 1024×768 in its power-of-two texture), then two

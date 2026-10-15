@@ -722,12 +722,24 @@ static void rep_rs_draw_tree_morphed(hframe *f)
 }
 static void rep_rs_set_stream(hframe *f) { f->r_eax = rs_set_stream(f->a[0], (IDirect3DVertexBuffer9 *)(uintptr_t)f->a[1], f->a[2]); }
 static long g_fl_type[5], g_fl_fx[4], g_fl_mm[8];   /* rs_flush coverage: records by type (4 = other); overlay / fade / blur */
+#define FL_CBS 64
+static struct { uint32_t fn; long n; } g_fl_cb[FL_CBS];   /* type-0 records by callback (the render work list) */
+static long g_fl_cb_more;
+static void tally_cb(uint32_t fn)
+{
+    for (int i = 0; i < FL_CBS; i++) {
+        if (g_fl_cb[i].fn == fn) { g_fl_cb[i].n++; return; }
+        if (!g_fl_cb[i].fn) { g_fl_cb[i].fn = fn; g_fl_cb[i].n = 1; return; }
+    }
+    g_fl_cb_more++;
+}
 static void rep_rs_flush(hframe *f)                     /* retail: xor eax,eax; mov al,1 */
 {
     for (int i = 0; i < DRAW_LAYERS; i++)
         for (uint32_t off = 0, n = 0; off < g_drawlayers[i].used && n < RB_RECS; n++) {
             drawrec *r = (drawrec *)(g_drawlayers[i].base + off);
             g_fl_type[r->type < 4 ? r->type : 4]++;
+            if (r->type == 0) tally_cb((uint32_t)(uintptr_t)((drawrec_cb *)r)->fn);
             if (r->type == 1 || r->type == 3) {                     /* the material paths these records take */
                 rmesh_ctx *c = r->type == 1 ? ((drawrec_mesh *)r)->ctx : ((drawrec_tri *)r)->ctx;
                 rmodel *m = r->type == 1 ? ((drawrec_mesh *)r)->model : ((drawrec_tri *)r)->model;
@@ -1364,7 +1376,7 @@ static void rep_vb_put2(hframe *f)
     f->r_eax = d3dvbuf_put2((d3dvbuf *)(uintptr_t)f->ecx, (const void *)(uintptr_t)f->a[0], f->a[1], (uint32_t *)(uintptr_t)f->a[2]);
 }
 static long g_hq[6];   /* hud_quads: calls (shown), HP trail, ring quads, the sword icon, lifted, Catastrophe */
-static long g_ht[4];   /* hud_task: calls, the gauge (both objects on), the player's quads, the bar */
+static long g_ht[5];   /* hud_task: calls, the gauge (both objects on), the player's quads, the bar, frames with ring quads */
 static void rep_hud(hframe *f)
 {
     rhud *h = (rhud *)(uintptr_t)f->ecx;
@@ -1383,6 +1395,7 @@ static void rep_hud(hframe *f)
     default: {
         const rhud *o = g_hud.objs;
         g_ht[0]++; g_ht[1] += o[0].on && o[1].on; g_ht[2] += o[0].on != 0; g_ht[3] += o[2].on != 0;
+        g_ht[4] += o[0].on && !*g_hud.hidden_a && !*g_hud.hidden_b && (g_hud.ring[0] || g_hud.ring[1] || g_hud.ring[2]);
         hud_task((void *)(uintptr_t)f->a[0], f->a[1]);
         break;
     }
@@ -1666,6 +1679,11 @@ void rh_hooks_report(void)
                "mesh records flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",
                g_fl_type[0], g_fl_type[1], g_fl_type[2], g_fl_type[3], g_fl_type[4], g_fl_fx[0], g_fl_fx[1], g_fl_fx[2], g_fl_fx[3],
                g_fl_mm[0], g_fl_mm[1], g_fl_mm[2], g_fl_mm[3], g_fl_mm[4], g_fl_mm[5], g_fl_mm[6], g_fl_mm[7]);
+    if (H[H_RS_FLUSH].mode == 2 && g_fl_cb[0].fn) {
+        char buf[64 * 24], *o = buf;
+        for (int i = 0; i < FL_CBS && g_fl_cb[i].fn; i++) o += sprintf(o, " %08x=%ld", g_fl_cb[i].fn, g_fl_cb[i].n);
+        rh_log("hook-note rs_flush callbacks (fn=records):%s; untallied %ld\n", buf, g_fl_cb_more);
+    }
     if (H[H_RS_MESH_MATERIAL].mode == 2)
         rh_log("hook-note rs_mesh_material (hooked calls) flat %ld skinned %ld kind26 %ld kind73 %ld other %ld; water %ld wind %ld alpha %ld\n",
                g_mm[0], g_mm[1], g_mm[2], g_mm[3], g_mm[4], g_mm[5], g_mm[6], g_mm[7]);
@@ -1703,7 +1721,7 @@ void rh_hooks_report(void)
         rh_log("\n");
     }
     if (H[H_CREDITS_DRAW].mode == 2) rh_log("hook-note credits_draw roll on %ld\n", g_cred);
-    if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3]);
+    if (H[H_HUD_TASK].mode == 2) rh_log("hook-note hud_task calls %ld gauge %ld quads %ld bar %ld ring %ld\n", g_ht[0], g_ht[1], g_ht[2], g_ht[3], g_ht[4]);
     if (H[H_HUD_QUADS].mode == 2)
         rh_log("hook-note hud_quads shown %ld trail %ld ring-quads %ld sword-icon %ld lifted %ld catastrophe %ld\n", g_hq[0], g_hq[1], g_hq[2], g_hq[3], g_hq[4], g_hq[5]);
     if (H[H_SH_DRAW].mode == 2) rh_log("hook-note sh_draw item-shop %ld catastrophe %ld upgrade %ld\n", g_shd[0], g_shd[1], g_shd[2]);

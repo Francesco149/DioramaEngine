@@ -40,7 +40,9 @@
   next chain's start; +86 functions between the two: the shop window `0x49c8d0`.., its panels
   `0x4201c0`..`0x424460`, the system font `0x42c9d0`) + `menus-wide` (from town-shop-2 at 1280×720: every pause
   menu tab, items sold, NPC talk; saved slot 6; +1 function `0x41f5e0`, but runs the price box, the system
-  font's x fit, the stat preview's `0x42eca0`). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
+  font's x fit, the stat preview's `0x42eca0`) + `boss-1` (from menus-wide: to the first boss and its defeat after
+several game overs, poison cured; saved slot 7; 134,239 frames; +75 functions = 28,938 bytes: the boss `GoBoss1`, the
+sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + bar `0x444d60` — ported, now = pure). Saves chain between scenarios: `"savefile": "@scenario:NAME"` /
   `record --from NAME`; variants: `"inputs"` + `"ini"` (`tools/rhost/README.md` § Variants, Profiles).
 - ☐ Phase 1 — the title screen, then the field. Port what runs between boot and the idle title,
   in retail order, each piece verified in rhost before the next. Done: CRandom, the draw-list
@@ -78,35 +80,32 @@
   title screen's task `0x498a20` with the ranking `0x4a0590`, `fmt_time` `0x4459a0`, `approach` `0x4c6460` (`src/rtitle.c`,
   `src/gmath.c`; its second overlay `0x49f300` (4.7 KB, never run) stays retail behind a call gate — PORT-DEBT title-extra).
   With these every caller of the screen channel the corpus runs is ported.
-  **★ NEXT:** the text objects' setup / release `0x4df590` /
+  **★ NEXT: the flush's draw callbacks still retail** (the work list: `rhost.py hybrid`'s `hook-note rs_flush
+  callbacks` line, records per callback; 2026-10-15, 9 scenarios): `0x429a00` → the actor draw `0x428790` (2.84 M
+  records, every scenario; poses through `0x4e3b80` → the keyframe sampler `0x4e3250`), `0x4a47c0` (873k), the
+  boss's `0x4b7b10` (155k) / `0x46f900` + `0x4d8fc0` (39k) / `0x4bb280` / `0x46fa20`, `0x4905b0`, `0x4a4a00`,
+  `0x4a4c20`, `0x48de70`, `0x49e040`, `0x43bd80`, `0x4429d0`, `0x4a5410`, `0x499010`, `0x49a9f0`, `0x4b7780`,
+  `0x4a5960`, the sky box's `0x498010` (1 record). Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,
   `0x4dcfc0`), the title's second overlay `0x49f300` (gated). `0x436500` is the object pools' dead-object sweep (virtual destructors), not
   rendering. Gate = `rhost.py hybrid`.
   Then D3D config validation (`0x4d8100`, quirk #4), the frame-pre hook `0x4461d0`, the update
   `0x4390c0`, the rest of the render chain (`0x436500`, `0x40bfc0`), the title scene.
-  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,402 of 4,175 non-library functions =
-  497,672 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
-  town-shop-2 86 = 34,515; `coverage_union.tsv` in the run dir).
+  Work list: `rhost.py coverage` (2026-10-15, corpus: 1,477 of 4,175 non-library functions =
+  526,610 of 938,608 game bytes; field-combat alone adds 109 = 50,785, field-menus 9, town-shop +
+  town-shop-2 86 = 34,515, boss-1 75 = 28,938; `coverage_union.tsv` in the run dir).
 - ☐ rhost: log the x87 CW at hooks (quirk #5: which precision each function really runs under); a port-side
-  determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item);
-  `verify` takes ~20 min on newgame-intro (the pacer's full-state shadows copy 44 MB twice per
-  call): sample them (`@N`) or shadow on a state subset.
+  determinism mode so port and rhost runs align by frame number (siblings' Phase 0 item).
 - ✅ P0-9 CI: `.github/workflows/ci.yml` = `tools/ci/build_all.sh` in the `.#ci` shell (port, rhost,
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
 - **A shop recording with a quantity purchase and a sword upgrade** (unblocks verification of: the shop's quantity
   box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
-  ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from menus-wide`, focus the window, Load
-  Game → slot 6 (menus-wide's save); at a shop buy a consumable in a quantity above 1 (move the count up and down
-  before confirming); if the sword upgrade is reachable (enough Emel), upgrade a sword once and watch the result
-  screen; equip an accessory if one is for sale or owned. Save to slot 7; close the window. Look for: `recorded →
+  ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from boss-1`, focus the window, Load
+  Game → slot 7 (boss-1's save, after the first boss: more Emel); at a shop buy a consumable in a quantity above 1
+  (move the count up and down before confirming); upgrade a sword once if the Emel suffices and watch the result
+  screen; equip an accessory if one is for sale or owned. Save to slot 8; close the window. Look for: `recorded →
   tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
   '^shop-upgrade$'`, `hybrid`.
-- **A boss fight** (unblocks verification of the HUD's second object's gauge `0x444c10` and the third object's bar
-  `0x444d60` with its numbers, and the sword ring `0x4444e0` if magic is learned by then; all ported, never run):
-  `python3 tools/rhost/rhost.py record boss-1 --from menus-wide`, focus, Load Game → slot 6; walk to the next boss
-  and fight it (losing is fine — the bar shows either way); if sword magic is available, charge and use it. Save
-  if possible (slot 7); close the window. Look for `recorded → tests/scenarios/boss-1/trace.jsonl`; then `rhost.py det
-  boss-1 -n 2 --d3d`, `corpus --bless --only '^boss-1$'`, `hybrid`.
