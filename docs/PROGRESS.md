@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the bitmap fonts
+- `src/rfont.c`: the glyph-quad builder `FUN_0042dae0` (screen or 24-byte vertices; advances (w − 2)·scale;
+  inline `#>D` `#<D` `#$AARRGGBB` `#$-` via `FUN_0042d990`), the measure `FUN_0042e200`, the draw
+  `FUN_0042e360` (VB 5, render mode 0x41); `str_hexdigit` `FUN_004c35b0`. Fonts: 99 glyph records + line
+  height, space, texture (0x7CC bytes).
+- rhost: hooks capture 16 stack arguments (were 8; the builder takes 12 — its first shadow run compared
+  against garbage scale / anchors).
+- Evidence: shadow — builder 174k calls (1.45 M glyphs; 720p anchored fits), measure 36k, hex digit 54k →
+  0 diverge; hybrid, 92 port functions → 5/5 = pure.
+
 ## 2026-10-15 — the text measure pass
 - `src/rtext.c`: `FUN_004df680`, the layout without a texture or reveal stop (size + glyph count << 16;
   `scaled` objects widen advances and `<x>` / `<ruby>` offsets by the aspect factor in x87, advances

@@ -45,6 +45,7 @@
 #include "crt.h"
 #include "strutil.h"
 #include "image.h"
+#include "rfont.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -62,7 +63,7 @@ struct hframe {
     hook_t *h;
     uint32_t esp, ret;                   /* ESP at entry (→ the return address), the return address */
     uint32_t eax, ecx, edx;              /* registers at entry (thiscall: ecx = this) */
-    uint32_t a[8];                       /* stack arguments at entry (callees may overwrite their own) */
+    uint32_t a[16];                      /* stack arguments at entry (callees may overwrite their own) */
     uint32_t r_eax, r_edx;               /* the results */
     double r_st0;                        /* … and st0 (fret hooks) */
     int cmp;                             /* this call is compared */
@@ -83,7 +84,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_SCREEN_SCALE, H_RS_ASPECT_X, H_RS_ASPECT_Y, H_RS_FIT, H_RS_FIT_X, H_RS_FIT_Y, H_RS_CHANNEL_DRAW,
        H_VB_PUT, H_RT_SNAP, H_RT_DRAW,
        H_CRT_QSORT, H_STR_PREFIX, H_STR_PARSE, H_RECT_CLIP, H_RT_TAG, H_RT_GLYPH_FIND, H_RT_GLYPH_SLOT, H_RT_GLYPH_COMPACT,
-       H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE, H_N };
+       H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
+       H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -925,6 +927,61 @@ static void rep_rt_measure(hframe *f)
     f->r_eax = rt_measure(t, l);
     g_meas[1] += l->done >> 16;
 }
+/* ---- the bitmap fonts (src/rfont.c): the builder and the measure are pure on memory — shadow into scratch;
+ * the draw calls Direct3D: replace only ---- */
+static float arg_f32(hframe *f, int i) { float v; memcpy(&v, &f->a[i], 4); return v; }
+static void post_str_hexdigit(hframe *f)
+{
+    int r = str_hexdigit(f->a[0]);
+    f->h->compared++;
+    if ((uint32_t)r != f->r_eax) diverged(f->h, "%08x: retail %d port %d", f->a[0], (int)f->r_eax, r);
+}
+static void rep_str_hexdigit(hframe *f) { f->r_eax = (uint32_t)str_hexdigit(f->a[0]); }
+static long g_rfb[3];    /* rf_build: screen calls, fitted (aspect != 1 with an anchor), glyph quads */
+static void post_rf_build(hframe *f)
+{
+    uint32_t n = f->r_eax, stride = f->a[0] == 0x144 ? 28 : 24;
+    size_t bytes = (size_t)n * 3 * stride;
+    uint8_t *c = malloc(bytes ? bytes : 1);
+    if (!c) { f->h->skipped++; return; }
+    float sz[2] = { -1.0f, -1.0f };
+    uint32_t r = rf_build(f->a[0], c, (const char *)(uintptr_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5], (const rbmfont *)(uintptr_t)f->a[6],
+                          f->a[7] ? sz : NULL, (int32_t)f->a[8], arg_f32(f, 9), (int32_t)f->a[10], (int32_t)f->a[11]);
+    g_rfb[0] += f->a[8] != 0; g_rfb[1] += f->a[8] && ((f->a[10] && g_rd->cfg.aspect[0] != 1.0) || (f->a[11] && g_rd->cfg.aspect[1] != 1.0)); g_rfb[2] += n / 2;
+    f->h->compared++;
+    if (r != n) diverged(f->h, "'%s': retail %u triangles port %u", (const char *)(uintptr_t)f->a[2], n, r);
+    else if (memcmp(c, (void *)(uintptr_t)f->a[1], bytes)) {
+        size_t i = 0; const uint8_t *rv = (const uint8_t *)(uintptr_t)f->a[1]; while (c[i] == rv[i]) i++;
+        float a, b; memcpy(&a, rv + (i & ~3u), 4); memcpy(&b, c + (i & ~3u), 4);
+        diverged(f->h, "'%s' fvf %x x %.9g y %.9g scale %.9g screen %u: vertex byte %u retail %.9g (%08x) port %.9g (%08x)", (const char *)(uintptr_t)f->a[2],
+                 f->a[0], arg_f32(f, 3), arg_f32(f, 4), arg_f32(f, 9), f->a[8], (unsigned)i, a, G32(f->a[1] + (i & ~3u)), b, *(uint32_t *)(c + (i & ~3u)));
+    } else if (f->a[7] && memcmp(sz, (void *)(uintptr_t)f->a[7], 8))
+        diverged(f->h, "'%s': size retail %g x %g port %g x %g", (const char *)(uintptr_t)f->a[2], ((float *)(uintptr_t)f->a[7])[0],
+                 ((float *)(uintptr_t)f->a[7])[1], sz[0], sz[1]);
+    free(c);
+}
+static void rep_rf_build(hframe *f)
+{
+    f->r_eax = rf_build(f->a[0], (void *)(uintptr_t)f->a[1], (const char *)(uintptr_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5],
+                        (const rbmfont *)(uintptr_t)f->a[6], (float *)(uintptr_t)f->a[7], (int32_t)f->a[8], arg_f32(f, 9), (int32_t)f->a[10],
+                        (int32_t)f->a[11]);
+}
+static void post_rf_measure(hframe *f)
+{
+    if (!f->a[2]) { f->h->skipped++; return; }
+    float sz[2] = { -1.0f, -1.0f };
+    rf_measure((const char *)(uintptr_t)f->a[0], (const rbmfont *)(uintptr_t)f->a[1], sz);
+    f->h->compared++;
+    if (memcmp(sz, (void *)(uintptr_t)f->a[2], 8))
+        diverged(f->h, "'%s': retail %g x %g port %g x %g", (const char *)(uintptr_t)f->a[0], ((float *)(uintptr_t)f->a[2])[0], ((float *)(uintptr_t)f->a[2])[1],
+                 sz[0], sz[1]);
+}
+static void rep_rf_measure(hframe *f) { rf_measure((const char *)(uintptr_t)f->a[0], (const rbmfont *)(uintptr_t)f->a[1], (float *)(uintptr_t)f->a[2]); }
+static void rep_rf_draw(hframe *f)
+{
+    rf_draw((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], arg_f32(f, 3), arg_f32(f, 4), f->a[5],
+            (const rbmfont *)(uintptr_t)f->a[6], (float *)(uintptr_t)f->a[7], (int32_t)f->a[8], arg_f32(f, 9));
+}
 
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
@@ -1018,6 +1075,10 @@ static hook_t H[H_N] = {
     [H_RT_BLIT]         = { "rt_blit",             0x4df2f0u, 20, NULL, NULL, rep_rt_blit },
     [H_RT_LAYOUT]       = { "rt_layout",           0x4dfcd0u, 4, NULL, NULL, rep_rt_layout },
     [H_RT_MEASURE]      = { "rt_measure",          0x4df680u, 4, NULL, NULL, rep_rt_measure },
+    [H_STR_HEXDIGIT]    = { "str_hexdigit",        0x4c35b0u, 0, NULL, post_str_hexdigit, rep_str_hexdigit },
+    [H_RF_BUILD]        = { "rf_build",            0x42dae0u, 0, NULL, post_rf_build, rep_rf_build },
+    [H_RF_MEASURE]      = { "rf_measure",          0x42e200u, 0, NULL, post_rf_measure, rep_rf_measure },
+    [H_RF_DRAW]         = { "rf_draw",             0x42e360u, 0, NULL, NULL, rep_rf_draw },
 };
 
 void rh_hooks_install(void)
@@ -1087,6 +1148,7 @@ void rh_hooks_report(void)
                g_rt[0], g_rt[1], g_rt[2], g_rt[3], g_rt[4], g_rt[5]);
     if (H[H_RT_LAYOUT].mode == 2)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
+    if (H[H_RF_BUILD].mode == 1) rh_log("hook-note rf_build screen %ld fitted %ld glyphs %ld\n", g_rfb[0], g_rfb[1], g_rfb[2]);
     if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);
     if (H[H_RT_GLYPH].mode == 2)
         rh_log("hook-note rt_glyph hits %ld misses-cached %ld too-big %ld failed %ld\n", g_gl[0], g_gl[1], g_gl[2], g_gl[3]);

@@ -52,8 +52,11 @@
   objects run — unscaled path and y fit never; quirk #17), **the text layout `0x4dfcd0`** with its glyph
   cache `0x4ecc90` (+ lookup / slot / compact, MSVC qsort `0x4fbff0` in `src/crt.c`), blitter `0x4df2f0`,
   fonts, the markup parser (`src/strutil.c`) and the clip (`src/image.c`) — quirks #18, #19; the corpus
-  uses the tags y / color / scale / count / nocount only), the measure pass `0x4df680`. **★ NEXT:** the 35
-  HUD / menu callers of the channel (the 2D screen), then the text objects' setup / release `0x4df590` /
+  uses the tags y / color / scale / count / nocount only), the measure pass `0x4df680`, the bitmap fonts
+  `0x42dae0` / `0x42e200` / `0x42e360` (`src/rfont.c`: `#>` `#<` `#$` codes, two triangles a glyph). **★ NEXT:** the 35
+  HUD / menu callers of the channel (the 2D screen; the pause menu's draw `0x49c450`, registered by
+  `GoWndMain2` `0x49c730`, tab `0x5a1db8`, bottom-up; `0x417200` also needs the string formatter `0x447270`,
+  `0x42c9d0` and `0x416da0`), then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll (`0x40bd20`,
   `0x40bfc0`). `0x436500` is the object pools' dead-object sweep (virtual destructors), not

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**151 functions / 50,289 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.36% of bytes); 91 with an rhost hook.
+**156 functions / 53,130 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (5.66% of bytes); 95 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -31,6 +31,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
+| `0x42d990` | `sub_42D990` | 281 |  | src/rfont.c |
+| `0x42dae0` | `sub_42DAE0` | 1818 | `rf_build` | src/rfont.c, src/rfont.h |
+| `0x42e200` | `EffectMgr__FormatTextParticle_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |
+| `0x42e360` | `EffectMgr__SpawnTextParticle_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
@@ -40,6 +44,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c2120` | `ClipRect_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
 | `0x4c34c0` | `sub_4C34C0` | 96 |  | src/ini.c, src/ini.h |
 | `0x4c3560` | `StrPrefixNoCase_4C3560` | 79 | `str_prefix_nocase` | src/strutil.c, src/strutil.h |
+| `0x4c35b0` | `sub_4C35B0` | 29 | `str_hexdigit` | src/strutil.c, src/strutil.h |
 | `0x4c35d0` | `sub_4C35D0` | 37 |  | src/strutil.c, src/strutil.h |
 | `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |

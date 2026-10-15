@@ -34,7 +34,7 @@
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:122 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:115 | a light count past the block (retail reads |
-| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:77 | the linked CRT's atof, not VC9's (differs only where the two |
+| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:84 | the linked CRT's atof, not VC9's (differs only where the two |
 | `cpu-detect` | stub | `0x4ed790` | src/system.c:102 | CPUID feature detection (and whatever it selects) |
 | `new-handler` | stub | `0x4cfc00` | src/system.c:111 | _set_new_handler / invalid-parameter handler |
 | `disk-info` | stub | `0x4cfcf0` | src/system.c:112 | GetDiskFreeSpaceA / GetDriveTypeA of the exe's drive |

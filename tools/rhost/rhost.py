@@ -539,7 +539,8 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "crandom_init", "crandom_reload", "random_u32", "random_u15", "random_discard",
                 "draw_alloc", "draw_alloc_n", "draw_sort_depth", "draw_sort_batch",
                 "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y", "rt_snap",
-                "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find"]
+                "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find",
+                "str_hexdigit", "rf_build", "rf_measure"]
 
 
 def cmd_verify(a):
@@ -586,7 +587,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rs_screen_scale", "rs_aspect_x", "rs_aspect_y", "rs_fit", "rs_fit_x", "rs_fit_y", "rs_channel_draw",
                  "d3dvbuf_put", "rt_snap", "rt_draw",
                  "crt_qsort", "str_prefix_nocase", "str_parse_ints", "rect_clip", "rt_tag", "rt_glyph_find", "rt_glyph_slot",
-                 "rt_glyph_compact", "rt_glyph", "rt_measure_spaces", "rt_set_font", "rt_blit", "rt_layout", "rt_measure"]
+                 "rt_glyph_compact", "rt_glyph", "rt_measure_spaces", "rt_set_font", "rt_blit", "rt_layout", "rt_measure",
+                 "str_hexdigit", "rf_build", "rf_measure", "rf_draw"]
 
 
 def cmd_hybrid(a):

@@ -3,6 +3,13 @@
 #include "strutil.h"
 #include "mbcs.h"
 
+/* FUN_004c35b0 */
+int str_hexdigit(uint32_t c)
+{
+    uint32_t d = (c - '0') & 0xff;
+    return d <= 0x36 ? str_hexval(d) : -1;
+}
+
 /* FUN_004c3560: ASCII letters fold to lower case; an empty prefix matches */
 int str_prefix_nocase(const char *s, const char *prefix)
 {
