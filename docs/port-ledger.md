@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**181 functions / 58,997 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.29% of bytes); 120 with an rhost hook.
+**183 functions / 59,762 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (6.37% of bytes); 122 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40ee70` | `ChannelObj3__Update_40EE70` | 67 | `rm_panel_2rows` | src/rmenu.c, src/rmenu.h |
 | `0x40f680` | `ChannelObj4__Update_40F680` | 67 | `rm_panel_3rows_a` | src/rmenu.c, src/rmenu.h |
 | `0x40ff60` | `ChannelObj5__Update_40FF60` | 67 | `rm_panel_3rows_b` | src/rmenu.c, src/rmenu.h |
+| `0x4107e0` | `sub_4107E0` | 203 | `rm_flag_group` | src/rmenu.c, src/rmenu.h |
+| `0x410980` | `sub_410980` | 562 | `rm_flags_panel` | src/rmenu.c, src/rmenu.h |
 | `0x412c90` | `ChannelObj7__Update_412C90` | 110 | `rm_grid20` | src/rmenu.c, src/rmenu.h |
 | `0x4142b0` | `sub_4142B0` | 411 | `rm_cgrid12` | src/rmenu.c, src/rmenu.h |
 | `0x414590` | `ChannelObj8__Update_414590` | 91 | `rm_grid9` | src/rmenu.c, src/rmenu.h |

@@ -88,7 +88,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RT_GLYPH, H_RT_SPACES, H_RT_SET_FONT, H_RT_BLIT, H_RT_LAYOUT, H_RT_MEASURE,
        H_STR_HEXDIGIT, H_RF_BUILD, H_RF_MEASURE, H_RF_DRAW, H_RF_SYS_MEASURE, H_RF_SYS_DRAW, H_RS_COLOR_MUL, H_STR_SUBST_FIND, H_STR_SUBST_APPLY,
        H_RS_CH_COLORS, H_RS_CH_FADE, H_RM_PANEL2, H_RM_PANEL3A, H_RM_PANEL3B, H_RM_GRID20, H_RM_GRID9, H_RM_GRID8, H_RM_GRID15,
-       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_ICON15, H_RM_ICON20, H_N };
+       H_RM_GAUGE, H_RM_PAIR, H_RM_STATUS, H_RM_TABS, H_RM_INFOBAR, H_RM_CGRID12, H_RM_CGRID32, H_RM_CGRID24, H_RS_CH_RECT, H_RM_FLAG_GROUP, H_RM_FLAGS_PANEL, H_RM_ICON15, H_RM_ICON20, H_N };
 
 static void diverged(hook_t *h, const char *fmt, ...)
 {
@@ -367,6 +367,8 @@ static void bind_port(void)
     g_rm_cgrid32 = (rm_cslot *)(uintptr_t)0x5590c8u;
     g_rm_cgrid24 = (rm_cslot *)(uintptr_t)0x559548u;
     g_rm_active_id = (int32_t *)(uintptr_t)0x579a24u;
+    g_rm_flags = (uint8_t *)(uintptr_t)0x57a16cu;
+    g_rm_flag_group = (const int32_t *)(uintptr_t)0x558474u;
     g_rm_font = (rbmfont *)(uintptr_t)0x57d378u;
     g_rt_gdi.SelectObject = iat_lookup("SelectObject");          /* rh_gdi's fake-handle wrappers by now */
     g_rt_gdi.GetTextMetricsA = iat_lookup("GetTextMetricsA");
@@ -1060,6 +1062,13 @@ static void rep_rf_sys_draw(hframe *f)
 }
 /* ---- the pause menu's draw (src/rmenu.c; the slot grids 0x558738.. bound): the drawers call Direct3D through
  * the channel — replace only; the icon getters are pure ---- */
+static void post_rm_flag_group(hframe *f)
+{
+    int r = rm_flag_group((int32_t)f->a[0]);
+    f->h->compared++;
+    if ((uint32_t)r != (f->r_eax & 0xff)) diverged(f->h, "group %d: retail %u port %d", (int)f->a[0], f->r_eax & 0xff, r);
+}
+static void rep_rm_flag_group(hframe *f) { f->r_eax = (f->a[0] & ~0xffu) | (uint32_t)rm_flag_group((int32_t)f->a[0]); }
 /* buf: the channel before */
 static void pre_rs_ch_rect(hframe *f) { if ((f->buf = malloc(sizeof(rchannel)))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, sizeof(rchannel)); }
 static void post_rs_ch_rect(hframe *f)
@@ -1079,6 +1088,7 @@ static void rep_rs_ch_rect(hframe *f)
 }
 static void rep_rs_ch_colors(hframe *f) { f->r_eax = rs_channel_colors((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1]); }
 static void rep_rs_ch_fade(hframe *f) { f->r_eax = rs_channel_fade((rchannel *)(uintptr_t)f->ecx, f->a[0], f->a[1], arg_f32(f, 2)); }
+static long g_rmfp[4];   /* rm_flags_panel: calls, body shown, … in state 3, in state 4 */
 static long g_rmib[5];   /* rm_infobar_draw: calls, box shown, price, "G", top / bottom */
 static void rep_rm(hframe *f)
 {
@@ -1097,6 +1107,13 @@ static void rep_rm(hframe *f)
     case H_RM_CGRID12: rm_cgrid12(p); break;
     case H_RM_CGRID32: rm_cgrid32(p); break;
     case H_RM_CGRID24: rm_cgrid24(p); break;
+    case H_RM_FLAGS_PANEL: {
+        int32_t st = *(int32_t *)p;
+        int body = (((rchannel *)((uint8_t *)p + 0x2c0))->diffuse & 0xff000000u) != 0;
+        g_rmfp[0]++; g_rmfp[1] += body; g_rmfp[2] += body && st == 3; g_rmfp[3] += body && st == 4;
+        rm_flags_panel(p);
+        break;
+    }
     case H_RM_INFOBAR: {
         const rm_infobar *b = p;
         int on = (b->box.diffuse & 0xff000000u) != 0;
@@ -1239,6 +1256,8 @@ static hook_t H[H_N] = {
     [H_RM_CGRID12]      = { "rm_cgrid12",          0x4142b0u, 0, NULL, NULL, rep_rm },
     [H_RM_CGRID32]      = { "rm_cgrid32",          0x418f60u, 0, NULL, NULL, rep_rm },
     [H_RM_CGRID24]      = { "rm_cgrid24",          0x41a7d0u, 0, NULL, NULL, rep_rm },
+    [H_RM_FLAG_GROUP]   = { "rm_flag_group",       0x4107e0u, 4, NULL, post_rm_flag_group, rep_rm_flag_group },
+    [H_RM_FLAGS_PANEL]  = { "rm_flags_panel",      0x410980u, 0, NULL, NULL, rep_rm },
     [H_RS_CH_RECT]      = { "rs_channel_rect",     0x424630u, 24, pre_rs_ch_rect, post_rs_ch_rect, rep_rs_ch_rect },
     [H_RM_ICON15]       = { "rm_icon15",           0x49b950u, 0, NULL, post_rm_icon, rep_rm_icon },
     [H_RM_ICON20]       = { "rm_icon20",           0x49b970u, 0, NULL, post_rm_icon, rep_rm_icon },
@@ -1313,6 +1332,7 @@ void rh_hooks_report(void)
         rh_log("hook-note rt_layout cached %ld cleared %ld scaled %ld stopped-by-reveal %ld\n", g_lay[0], g_lay[1], g_lay[2], g_lay[3]);
     if (H[H_RF_BUILD].mode == 1) rh_log("hook-note rf_build screen %ld fitted %ld glyphs %ld\n", g_rfb[0], g_rfb[1], g_rfb[2]);
     if (H[H_STR_SUBST_APPLY].mode == 1) rh_log("hook-note str_subst_apply table-on %ld changed %ld\n", g_subst[0], g_subst[1]);
+    if (H[H_RM_FLAGS_PANEL].mode == 2) rh_log("hook-note rm_flags_panel calls %ld body %ld state3 %ld state4 %ld\n", g_rmfp[0], g_rmfp[1], g_rmfp[2], g_rmfp[3]);
     if (H[H_RM_INFOBAR].mode == 2) rh_log("hook-note rm_infobar_draw calls %ld box %ld price %ld G %ld top %ld\n", g_rmib[0], g_rmib[1], g_rmib[2], g_rmib[3], g_rmib[4]);
     if (H[H_RT_MEASURE].mode == 2) rh_log("hook-note rt_measure scaled %ld, glyphs counted %ld\n", g_meas[0], g_meas[1]);
     if (H[H_RT_GLYPH].mode == 2)

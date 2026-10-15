@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-15 — the flags panel; replace mode keeps ECX / EDX
+- `src/rmenu.c`: the tab-1 flags panel `FUN_00410980` and the flag-group test `FUN_004107e0` (15 flag bytes at
+  0x57a16c in 7 groups; the dimmed second pass restores each row's FIRST channel's colour onto all).
+- rhost: replacing `0x4107e0` broke town-shop-2's state although every return value matched — its caller
+  `0x41172b` keeps a value in EDX across the call (LTCG). Replace mode now hands back the caller's ECX / EDX.
+- Evidence: shadow group test 528 calls → 0 diverge; hybrid 119 port functions → 7/7 = pure. The panel's
+  body (states 3–4) never runs in the corpus.
+
 ## 2026-10-15 — the counted grids
 - `src/rmenu.c`: the pause menu's counted item grids `FUN_004142b0` (12 slots, the active id's frame placed
   on its cell), `FUN_00418f60` (32), `FUN_0041a7d0` (24) — counts in the system font, red at 0; `src/rsprite.c`:

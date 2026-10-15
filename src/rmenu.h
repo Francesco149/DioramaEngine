@@ -64,6 +64,8 @@ extern rm_cslot *g_rm_cgrid12;            /* retail 0x558a58 */
 extern rm_cslot *g_rm_cgrid32;            /* retail 0x5590c8 */
 extern rm_cslot *g_rm_cgrid24;            /* retail 0x559548 */
 extern int32_t *g_rm_active_id;           /* retail 0x579a24: the 12-grid slot with this id gets a frame */
+extern uint8_t *g_rm_flags;               /* retail 0x57a16c: 15 flag bytes in 7 groups (0x4107e0) */
+extern const int32_t *g_rm_flag_group;    /* retail 0x558474: each flag's group, a 40-byte record apiece */
 
 void rm_panel_2rows(void *p);             /* FUN_0040ee70 (thiscall) */
 void rm_panel_3rows_a(void *p);           /* FUN_0040f680 (thiscall) */
@@ -77,6 +79,8 @@ void rm_pair(void *p);                    /* FUN_0041f310 (thiscall) */
 void rm_status(void *p);                  /* FUN_0041b340 (thiscall) */
 void rm_tabs(void *p);                    /* FUN_0041e550 (thiscall) */
 void rm_infobar_draw(rm_infobar *b);     /* FUN_00417200 (thiscall) */
+int rm_flag_group(int32_t g);             /* FUN_004107e0 (stdcall) */
+void rm_flags_panel(void *p);             /* FUN_00410980 (thiscall) */
 void rm_cgrid12(void *p);                 /* FUN_004142b0 (thiscall) */
 void rm_cgrid32(void *p);                 /* FUN_00418f60 (thiscall) */
 void rm_cgrid24(void *p);                 /* FUN_0041a7d0 (thiscall) */

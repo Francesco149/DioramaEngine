@@ -8,6 +8,8 @@ static rm_slot40 s_grid20[20], s_grid15[15];
 static rm_slot36 s_grid9[9], s_grid8[8];
 static rm_cslot s_cgrid12[12], s_cgrid32[32], s_cgrid24[24];
 static int32_t s_active_id;
+static uint8_t s_flags[15];
+static int32_t s_flag_group[15 * 10];
 /* PORT-DEBT(menu-grids, stub, 0x558738): the slot grids' initial .data contents (0x558738..0x5598a8:
  * positions, icons, links) are not transcribed — the menu logic that reads them is not ported either */
 rm_slot40 *g_rm_grid20 = s_grid20;
@@ -18,6 +20,8 @@ rm_cslot *g_rm_cgrid12 = s_cgrid12;
 rm_cslot *g_rm_cgrid32 = s_cgrid32;
 rm_cslot *g_rm_cgrid24 = s_cgrid24;
 int32_t *g_rm_active_id = &s_active_id;
+uint8_t *g_rm_flags = s_flags;
+const int32_t *g_rm_flag_group = s_flag_group;
 static rtext s_rm_text;
 static rbmfont s_rm_font;
 rtext *g_rm_text = &s_rm_text;
@@ -148,6 +152,70 @@ void rm_cgrid24(void *p)
     }
     if (shown(p, 0x2304)) draw(p, 0x2304);
     if (shown(p, 0x2254)) draw(p, 0x2254);
+}
+
+/* FUN_004107e0: whether any flag of group g is set — the groups: {0}, {1}, {2–4}, {5–6}, {7–8},
+ * {9–11}, {12–14}; 0 for any other g */
+int rm_flag_group(int32_t g)
+{
+    static const uint8_t first[8] = { 0, 1, 2, 5, 7, 9, 12, 15 };
+    if ((uint32_t)g > 6) return 0;
+    for (int i = first[g]; i < first[g + 1]; i++)
+        if (g_rm_flags[i]) return 1;
+    return 0;
+}
+
+/* a flag's record matches the panel's current group (+0x1F24) and the flag is set */
+static int flag_shown(void *p, int i) { return g_rm_flag_group[10 * i] == i32(p, 0x1f24) && g_rm_flags[i]; }
+
+/* FUN_00410980: the tab-1 panel — its head (+0x10, gated by its alpha: two rows, +0xBC), then the
+ * body (+0x2C0's alpha: the wide-screen pieces +0x1F2C / +0x1FD8, the body) and in states 3–4 the
+ * seven group channels (+0x444, those with a flag set) and +0x8F8; state 4 adds the current group's
+ * flags (+0x9A4 and +0x1464), +0x1E78, both rows again dimmed (0xA0FFFFFF) — each channel then gets its
+ * row's FIRST channel's colour back — and +0x13B8; last +0x388 when shown */
+void rm_flags_panel(void *p)
+{
+    if (shown(p, 0x10)) {
+        draw(p, 0x10);
+        for (int i = 0; i < 2; i++) draw(p, 0x168 + 0xac * (uint32_t)i);
+        draw(p, 0xbc);
+    }
+    if (shown(p, 0x2c0)) {
+        if (rs_aspect_x(0) != 1.0) {
+            draw(p, 0x1f2c);
+            draw(p, 0x1fd8);
+        }
+        draw(p, 0x2c0);
+        int32_t st = i32(p, 0);
+        if (st >= 3 && st <= 4) {
+            for (int j = 0; j < 7; j++)
+                if (rm_flag_group(j)) draw(p, 0x444 + 0xac * (uint32_t)j);
+            if (st == 4) {
+                for (int i = 0; i < 15; i++)
+                    if (flag_shown(p, i)) draw(p, 0x9a4 + 0xac * (uint32_t)i);
+                uint32_t c0 = (uint32_t)i32(p, 0x444 + 0x28), c1 = (uint32_t)i32(p, 0x9a4 + 0x28);
+                for (int i = 0; i < 15; i++)
+                    if (flag_shown(p, i)) draw(p, 0x1464 + 0xac * (uint32_t)i);
+                draw(p, 0x1e78);
+                for (int j = 0; j < 7; j++) {
+                    rchannel *c = (rchannel *)((uint8_t *)p + 0x444 + 0xac * (uint32_t)j);
+                    rs_channel_colors(c, 0xa0ffffffu, 0);
+                    rs_channel_draw(c);
+                    rs_channel_colors(c, c0, 0);
+                }
+                for (int i = 0; i < 15; i++) {
+                    if (!flag_shown(p, i)) continue;
+                    rchannel *c = (rchannel *)((uint8_t *)p + 0x9a4 + 0xac * (uint32_t)i);
+                    rs_channel_colors(c, 0xa0ffffffu, 0);
+                    rs_channel_draw(c);
+                    rs_channel_colors(c, c1, 0);
+                }
+                draw(p, 0x13b8);
+            }
+            draw(p, 0x8f8);
+        }
+    }
+    if (shown(p, 0x388)) draw(p, 0x388);
 }
 
 /* FUN_0041ab30: the frame +0x14 (gating), two rows from +0x16C, the marker +0xC0 when +4 is 1 */
