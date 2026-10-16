@@ -171,3 +171,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   screen; equip an accessory if one is for sale or owned. Save to slot 8; close the window. Look for: `recorded →
   tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
   '^shop-upgrade$'`, `hybrid`.
+- **A time-attack recording from the title** (any time; ~2 minutes): unblocks GoWndZzz's update `0x4a0ad0` (the title's
+  time-attack menu: an unreviewed compile-only draft waits in `$DIORAMA_EPHE/drafts/`) and the time attack's start
+  `0x4a0a20` (never run). `python3 tools/rhost/rhost.py record time-attack --from boss-1`, focus the window; at the title
+  open Time Attack, move through a few stages with the arrows (and the mouse over the list), back out once, re-enter
+  and start the first unlocked boss; fight a few seconds, then quit to the title. Close the window. Look for: `recorded →
+  tests/scenarios/time-attack/trace.jsonl`; then `rhost.py det time-attack -n 2 --d3d`, `corpus --bless --only
+  '^time-attack$'`.
