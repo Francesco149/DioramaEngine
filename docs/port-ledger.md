@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**390 functions / 138,057 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.71% of bytes); 299 with an rhost hook.
+**395 functions / 138,453 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.75% of bytes); 302 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40a320` | `sub_40A320` | 1274 |  | src/app.c |
 | `0x40aa50` | `sub_40AA50` | 377 |  | src/app.c |
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
+| `0x40ad60` | `sub_40AD60` | 14 |  | src/gframe.c |
 | `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
 | `0x40bce0` | `sub_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
@@ -113,9 +114,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
 | `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
+| `0x436200` | `sub_436200` | 31 |  | src/gframe.c |
 | `0x436500` | `sub_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `sub_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
+| `0x4390c0` | `Region_UpdateAndProcess_4390C0` | 66 | `gstep_update` | src/gframe.c, src/gframe.h |
 | `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
 | `0x439160` | `RegionPool__Allocate_439160` | 56 | `gcams_slot` | src/gregion.c, src/gregion.h |
 | `0x4391e0` | `RegionPool__GetOrCreateSlot_4391E0` | 21 | `gcams_first` | src/gregion.c, src/gregion.h |
@@ -153,9 +156,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43da10` | `PoolManager43DB00__Alloc_43DA10` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
+| `0x43ded0` | `sub_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
 | `0x4405c0` | `sub_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
+| `0x443080` | `Obj442980__Update_443080` | 240 | `fade_update` | src/gfade.c, src/gfade.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x4444e0` | `sub_4444E0` | 1825 | `hud_quads` | src/rhud.c, src/rhud.h |

@@ -88,11 +88,15 @@ typedef struct rfx_bill {                 /* 0x4a4a00 / 0x4a4c20's record argume
 
 typedef struct rtlvert_ds { float x, y, z, rhw; uint32_t diffuse, specular; } rtlvert_ds;   /* VB 4 (FVF 0xC4) */
 
-typedef struct rflash {                   /* Obj442980 (updated by 0x443080 in the game update): a screen flash */
-    float alpha;                          /* +0 the alpha factor's strength */
-    uint8_t unk_04[8];
+typedef struct rflash {                   /* Obj442980 (0x579628; updated by 0x443080 in the game update): the screen
+                                           * flash, the map transition's fade (gfade.h) */
+    float alpha;                          /* +0 the alpha factor's strength: the fade's value */
+    float target;                         /* +4 it moves toward */
+    float speed;                          /* +8 by speed × the pacer's step (0.05 after a reset) */
     uint32_t rgb, rgb2;                   /* +0xc diffuse, +0x10 specular, under the alpha */
     rtlvert_ds v[4];                      /* +0x14 a pre-transformed strip */
+    int32_t pending_map;                  /* +0x74 the map changed to once the fade arrives (an exit sets it) */
+    uint8_t spawn[0x64];                  /* +0x78 its entrance record (→ the visit block 0x5798cc) */
 } rflash;
 
 typedef struct rsky {                     /* 0x498010's record argument (GoSkyBox) */
@@ -107,7 +111,7 @@ typedef struct rsky {                     /* 0x498010's record argument (GoSkyBo
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(rfx_spin, fade) == 0x160 && __builtin_offsetof(rfx_spin, v) == 0x178, "rfx_spin");
 _Static_assert(sizeof(rfx_ribbon) == 0x14, "rfx_ribbon");
-_Static_assert(__builtin_offsetof(rflash, v) == 0x14 && sizeof(rflash) == 0x74, "rflash");
+_Static_assert(__builtin_offsetof(rflash, v) == 0x14 && __builtin_offsetof(rflash, pending_map) == 0x74 && sizeof(rflash) == 0xdc, "rflash");
 _Static_assert(__builtin_offsetof(rfx_bill, back) == 0x188 && __builtin_offsetof(rfx_bill, ground) == 0x19c &&
                __builtin_offsetof(rfx_bill, v) == 0x1d4, "rfx_bill");
 _Static_assert(__builtin_offsetof(rpopup, n) == 0x194 && __builtin_offsetof(rpopup, verts) == 0x298, "rpopup");

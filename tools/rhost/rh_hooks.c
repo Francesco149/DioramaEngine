@@ -70,6 +70,7 @@
 #include "gobj.h"
 #include "gload.h"
 #include "gregion.h"
+#include "gfade.h"
 #include "crt.h"
 
 typedef struct hframe hframe;
@@ -131,6 +132,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
+       H_GSTEP, H_FADE_UPDATE, H_FADE_DONE,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -335,7 +337,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -460,6 +462,29 @@ static uint32_t gate_sp_exit(int k)
     g_xg[k]++;
     return e - 0x18;
 }
+/* the step FUN_004390c0 (push ebp; mov ebp,esp; sub esp,38h; 2 pushes): its call 0x4390d9 (→ 0x438230) at entry − 0x44; the
+ * fade-done FUN_0043ded0 (no frame): its call 0x43deda (→ 0x43dcb0, two pushed arguments) at its entry ESP — from a replaced
+ * 0x43ded0, the fade's update FUN_00443080 (2 pushes, three pushed arguments: its entry − 0x18) or the step (0x443080's entry
+ * = the step's body − 4) */
+static long g_stg[2];
+static void b_game_update(void)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_STEP) rh_fatal("gates: 0x4390c0's call site outside it");
+    g_stg[0]++;
+    gate_call(0x438230u, g_gc_esp[g_gc_n - 1] - 0x44, 0, NULL, 0);
+}
+static int32_t b_map_change(int32_t map, int32_t force)
+{
+    if (!g_gc_n) rh_fatal("gates: 0x43ded0's call site outside it");
+    const int kind = g_gc_kind[g_gc_n - 1];
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    if (kind == GC_STEP) e = e - 0x48 - 0x18;
+    else if (kind == GC_FADE) e = e - 0x18;
+    else if (kind != GC_FADEDONE) rh_fatal("gates: 0x43ded0's call site outside it (%d)", kind);
+    g_stg[1]++;
+    const uint32_t a[2] = { (uint32_t)map, (uint32_t)force };
+    return (int32_t)gate_call(0x43dcb0u, e, 0, a, 2);
+}
 static void *b_script_new(void *o) { return (void *)(uintptr_t)gate_call(0x490b30u, gate_sp_exit(0), A(o), NULL, 0); }
 static void b_script_init(void *o) { gate_call(0x490bc0u, gate_sp_exit(1), A(o), NULL, 0); }
 static void b_script_start(void *o, int32_t a) { const uint32_t v[1] = { (uint32_t)a }; gate_call(0x491020u, gate_sp_exit(2), A(o), v, 1); }
@@ -564,7 +589,13 @@ static void bind_port(void)
     g_rd_fogvs = (float *)(uintptr_t)0x5697b8u;
     g_gframe = (gframe_refs){ (uint32_t *)(uintptr_t)0x578bf4u, (uint32_t *)(uintptr_t)0x57a184u, (uint32_t *)(uintptr_t)0x578c08u,
                               (uint8_t *)(uintptr_t)0x5db114u, (uint8_t *)(uintptr_t)0x56eed0u, (uint8_t *)(uintptr_t)0x56eed1u,
-                              b_objs_reset, b_gload };
+                              b_objs_reset, b_gload, (ginput *)(uintptr_t)0x5db228u, (const int32_t *)(uintptr_t)0x5db224u,
+                              (rflash *)(uintptr_t)0x579628u, b_game_update };
+    g_gfade = (gfade_refs){ (const uint32_t *)(uintptr_t)0x573590u, (const uint8_t *)(uintptr_t)0x578c00u, (const uint8_t *)(uintptr_t)0x579980u,
+                            (const float *)(uintptr_t)0x579a6cu, (const uint8_t *)(uintptr_t)0x577d05u, (const uint8_t *)(uintptr_t)0x577d04u,
+                            (uint8_t *)(uintptr_t)0x5798ccu, (void (*)(drawrec *, uint32_t))(uintptr_t)0x442af0u,
+                            (void (*)(drawrec *, uint32_t))(uintptr_t)0x4429d0u };
+    g_gfade_calls = (gfade_calls){ b_map_change };
     g_gload = (gload_refs){ (uint8_t *)(uintptr_t)0x579818u, (uint8_t *)(uintptr_t)0x578cb8u, (gvisit *)(uintptr_t)0x5798ccu,
                             (int32_t *)(uintptr_t)0x579cfcu, (float *)(uintptr_t)0x57a0e8u, (float *)(uintptr_t)0x57a0f4u,
                             (float *)(uintptr_t)0x57a144u, (int32_t *)(uintptr_t)0x579cf0u, (uint8_t *)(uintptr_t)0x577cf5u,
@@ -2584,6 +2615,20 @@ static void rep_env(hframe *f)
     else if (f->h == &H[H_GENTRIES_UPDATE]) { g_env[1]++; gc_push(GC_ENTUPD, f->esp); gentries_update((gentries *)(uintptr_t)f->ecx); gc_pop(); }
     else { g_env[0]++; gc_push(GC_ENVUPD, f->esp); genv_update(); gc_pop(); }
 }
+/* ---- the step and the transition's fade (src/gframe.c, src/gfade.c): replace only (the game's update, the map change, the
+ * draw records they queue: hybrid's state hash and D3D stream) ---- */
+static long g_stp[3];    /* steps, fade updates, fade-dones (replaced) */
+static void rep_step(hframe *f)
+{
+    if (f->h == &H[H_GSTEP]) { g_stp[0]++; gc_push(GC_STEP, f->esp); gstep_update(); gc_pop(); }
+    else if (f->h == &H[H_FADE_UPDATE]) { g_stp[1]++; gc_push(GC_FADE, f->esp); fade_update((rflash *)(uintptr_t)f->ecx); gc_pop(); }
+    else {
+        g_stp[2]++;
+        gc_push(GC_FADEDONE, f->esp);
+        f->r_eax = (uint32_t)fade_done((int32_t)f->a[0], (const uint8_t *)(uintptr_t)f->a[1], (int32_t)f->a[2]);
+        gc_pop();
+    }
+}
 static long g_camu;      /* updates replaced */
 static void rep_cam(hframe *f)
 {
@@ -2891,6 +2936,9 @@ static hook_t H[H_N] = {
     [H_GENTRY_EXIT]     = { "gentry_exit",         0x43acd0u, 4, pre_env, post_env, rep_env },
     [H_GENTRIES_UPDATE] = { "gentries_update",     0x43aeb0u, 0, NULL, NULL, rep_env },
     [H_GENV_UPDATE]     = { "genv_update",         0x435a30u, 0, NULL, NULL, rep_env, .entry = 1 },   /* 0x448f20's table: jmp edx */
+    [H_GSTEP]           = { "gstep_update",        0x4390c0u, 0, NULL, NULL, rep_step },
+    [H_FADE_UPDATE]     = { "fade_update",         0x443080u, 0, NULL, NULL, rep_step },
+    [H_FADE_DONE]       = { "fade_done",           0x43ded0u, 0, NULL, NULL, rep_step },
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
@@ -3041,6 +3089,9 @@ void rh_hooks_report(void)
     if (H[H_GCAMS_RESET].mode == 2 || H[H_GCAM_RESET].mode == 2)
         rh_log("hook-note regions replaced: camera resets %ld slots %ld firsts %ld fog resets %ld entry resets %ld; class resets camera %ld "
                "fog %ld entry %ld\n", g_rg[0], g_rg[1], g_rg[2], g_rg[3], g_rg[4], g_rgc[0], g_rgc[1], g_rgc[2]);
+    if (H[H_GSTEP].mode == 2 || H[H_FADE_UPDATE].mode == 2)
+        rh_log("hook-note gstep steps %ld fade updates %ld fade-dones %ld; gates game update %ld map change %ld\n", g_stp[0], g_stp[1], g_stp[2],
+               g_stg[0], g_stg[1]);
     if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
         rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
                g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);

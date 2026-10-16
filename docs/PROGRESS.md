@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the step update, the transition's fade
+- `src/gframe.c`: `FUN_004390c0` (the current input state kept across the game's update `0x438230` — a gate —, then the
+  fade, then put back; `FUN_0040ad60` / `FUN_00436200`); the port's frame calls it (PORT-DEBT update → game-update).
+  `src/gfade.c`: the fade `FUN_00443080` (Obj442980 at 0x579628 = rfx.h's rflash: value, target, speed, the pending map
+  and its entrance record — an exit sets them; arrived: `FUN_0043ded0` starts the change through `0x43dcb0`, a gate:
+  Steam's rich presence; the transition's and the flash's records queued on layer 13 with retail's callback addresses
+  under rhost).
+- Evidence: corpus --check PASS (2 new sites); hybrid 247 port functions → 9/9 = pure (346,653 steps, 184 map changes
+  from the fade).
+
 ## 2026-10-16 — the environment frame
 - `src/gregion.c`: `FUN_00435a30` (unless paused: the entries and the fog, then the camera regions), the entries' update
   `FUN_0043aeb0` (the player inside an exit fires `FUN_0043acd0` — the next map and the entrance record taken, the player

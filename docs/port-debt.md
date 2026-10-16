@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**47 open debts** — stub 32, simplified 15, hardcode 0, scaffold 0
+**49 open debts** — stub 34, simplified 15, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -20,13 +20,15 @@
 | `device-lost` | stub | `0x40ae30` | src/app.c:302 | D3DERR_DEVICENOTRESET → full device reset |
 | `lag` | stub | `0x4d3bf0` | src/app.c:306 |  |
 | `input-poll` | stub | `0x4d3fe0` | src/app.c:318 |  |
-| `update` | stub | `0x4390c0` | src/app.c:321 | the game's per-sub-step update (regions, actors, …) |
 | `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:323 | the game's render (rs_flush, objs_sweep |
 | `mode-switch` | stub | `0x40ae30` | src/app.c:354 | windowed ↔ fullscreen device reset |
 | `post-init` | stub | `0x40ad10` | src/app.c:370 |  |
 | `shutdown` | stub | `0x40a820` | src/app.c:375 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:401 | structured-exception → C++ translation + crash report |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
+| `transition-draw` | stub | `0x442af0` | src/gfade.c:14 | the transition's draw callback is not ported — the port's own build queues |
+| `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own |
+| `game-update` | stub | `0x438230` | src/gframe.c:15 | the game's update (regions' scripts, actors, the HUD, …) is not ported — the |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:109 | a difficulty past 2 makes retail read the floats after the |
 | `gload-calls` | stub | `0x43fac0` | src/gload.c:26 | the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |

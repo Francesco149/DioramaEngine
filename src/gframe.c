@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "gfade.h"
 #include "gload.h"
 #include "gobj.h"
 #include "pacer.h"
@@ -8,7 +9,14 @@
 
 static uint32_t s_flags, s_saved_lights[20], s_578c08;
 static uint8_t s_yield, s_timer_on, s_timer_held;
-gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held, objs_reset, gload };
+static ginput s_in_slots[2];
+static int32_t s_in_idx;
+static rflash s_fade;
+/* PORT-DEBT(game-update, stub, 0x438230): the game's update (regions' scripts, actors, the HUD, …) is not ported — the
+ * port's own build updates only what is ported around it */
+static void no_game_update(void) {}
+gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held, objs_reset, gload,
+                         s_in_slots, &s_in_idx, &s_fade, no_game_update };
 
 /* FUN_0040bce0: with the credits roll's timer running, one alertable 1 ms sleep (its callback may run); held */
 void timer_hold(void)
@@ -59,4 +67,18 @@ int32_t frame_pre(void)
         *g_gframe.yield = 1;
     }
     return 0;
+}
+
+/* FUN_0040ad60: the current input state */
+static ginput *input_slot(void) { return &g_gframe.in_slots[*g_gframe.in_idx]; }
+
+/* FUN_004390c0: one sub-step — the current input state kept, the game's update (0x438230), the transition's fade
+ * (0x443080), the input state put back (FUN_00436200, into the slot current by then). 0x402270's result (the game block)
+ * goes to a local nothing reads. */
+void gstep_update(void)
+{
+    const ginput saved = *input_slot();
+    g_gframe.game_update();
+    fade_update(g_gframe.fade);
+    *input_slot() = saved;
 }
