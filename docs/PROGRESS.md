@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the cursor
+- `src/rcursor.c` (drafted compile-only by a worktree subagent from the asm, reviewed here against it): `FUN_004352c0`
+  (the menu / busy flags, the mouse placed `FUN_00434d00`, the move / idle / aim timers, the two fades `FUN_004c63e0`,
+  the angles about the screen centre / the player's screen point / the player's projection, the stick from the cursor
+  while button 0x1000 holds → the input slot `FUN_00434e50`, its record), its draw `FUN_00435040` (the quad turned to the
+  player or upright, the wide-screen squaring), fsin / fcos `FUN_00434be0` / `FUN_00434bd0`. The game update calls it.
+  Quirk #29.
+- Evidence: corpus --check PASS; verify 0 divergences (cursor_place 346,662); hybrid 281 port functions → 9/9 = pure;
+  the standalone port presents 600 frames. Unrun: the fades, aim, stick and draw (the mouse never moves under rhost).
+
 ## 2026-10-16 — GoEffect's update
 - `src/rfx.c`: `FUN_004284b0` (dead unless alive; attached: the transform from the local one × the parent, + the parent's
   translation, or + the player's position; moving: t += rate × step to 1 (dies), the position lerped a → b; the one-time

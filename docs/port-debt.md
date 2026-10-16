@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**59 open debts** — stub 42, simplified 17, hardcode 0, scaffold 0
+**60 open debts** — stub 43, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -37,8 +37,8 @@
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:27 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4352c0` | src/gupdate.c:34 | the time attack's start (0x4a0a20), 0x4352c0 and the objects' virtual updates |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:28 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:35 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:106 | a difficulty outside 0..2 makes retail read unrelated .rdata |
@@ -46,6 +46,7 @@
 | `aura-calls` | stub | `0x429a20` | src/pstats.c:238 | the auras' effect and its transform (0x4283c0) are not ported — the port's own build |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:94 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
+| `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |
 | `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:356 | retail formats the message with the status code (300-byte buffer) |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |

@@ -70,6 +70,7 @@
 #include "gobj.h"
 #include "gload.h"
 #include "rinput.h"
+#include "rcursor.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -136,7 +137,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
-       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
+       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK,
+       H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
@@ -516,8 +518,7 @@ static int32_t b_map_change(int32_t map, int32_t force)
     return (int32_t)gate_call(0x43dcb0u, e, 0, a, 2);
 }
 /* the game's update FUN_00438230 (sub esp,2Ch; push ebx: entry − 0x30 — the time attack's start 0x438300 runs there; then 3
- * pushes: its body, entry − 0x3c, where every other call site runs: 0x438564 (→ 0x4dd770, one pushed argument) 0x438625
- * (→ 0x4352c0, ECX) 0x4388f6 (→ 0x4362f0, ECX) 0x43901b
+ * pushes: its body, entry − 0x3c, where every other call site runs: 0x438564 (→ 0x4dd770, one pushed argument) 0x4388f6 (→ 0x4362f0, ECX) 0x43901b
  * (→ 0x43c1e0) and the 24 virtual updates `call [vt+8]` (gupdate.c gupdate_sites) */
 static long g_gug[9];
 static uint32_t gate_sp_gupd(int k, uint32_t off)
@@ -527,7 +528,6 @@ static uint32_t gate_sp_gupd(int k, uint32_t off)
     return g_gc_esp[g_gc_n - 1] - off;
 }
 static void b_ta_start(void) { gate_call(0x4a0a20u, gate_sp_gupd(0, 0x30), 0, NULL, 0); }
-static void b_u4352c0(void *o) { gate_call(0x4352c0u, gate_sp_gupd(2, 0x3c), A(o), NULL, 0); }
 static void b_vupdate(gobj *o, uint32_t site) { gate_call(G32(G32(A(o)) + 8), gate_sp_gupd(8, 0x3c), A(o), NULL, 0); }
 /* the frame FUN_0040ae90 (push ecx; push ebx: entry − 8 — its device reset 0x40aebb, frame_pre 0x40aec5, lag notice 0x40aedb
  * run there; then 2 pushes: the sub-step loop's entry − 0x10 — 0x40af6f (→ 0x4d3fe0) 0x40afcb (→ 0x446380, one pushed
@@ -807,7 +807,7 @@ static void bind_port(void)
                                 (const uint8_t *)(uintptr_t)0x5676aeu, (void *)(uintptr_t)0x578c18u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437f50u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x437d30u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437440u };
-    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_u4352c0, b_vupdate };
+    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_vupdate };
     g_rs_overlay_vp = (const D3DVIEWPORT9 *)(uintptr_t)0x569e68u;
     g_ripples_cb = (void (*)(drawrec *, uint32_t))(uintptr_t)0x43bd80u;
     g_identity = (const float *)(uintptr_t)0x569ae0u;
@@ -830,6 +830,9 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_rcursor = (rcursor_refs){ (const int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (const uint8_t *)(uintptr_t)0x578c01u,
+                                (const uint8_t *)(uintptr_t)0x578c00u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,
+                                (gplayer *const *)(uintptr_t)0x578a80u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x435040u };
     g_geffect_calls = (geffect_calls){ b_check_state };
     g_geffect_player = (gplayer *const *)(uintptr_t)0x578a80u;
     g_rsky = (rsky_refs){ (const int32_t *)(uintptr_t)0x579ce0u, (const uint8_t *)(uintptr_t)0x578c00u, (const float *)(uintptr_t)0x57977cu,
@@ -3098,6 +3101,57 @@ static void post_stick(hframe *f)
         diverged(f->h, "stick (%08x %08x): angle %08x/%08x mag %08x/%08x dir %u/%u", f->a[3], f->a[4], ret[0], port[0], ret[1], port[1],
                  ret[2], port[2]);
 }
+/* ---- the cursor (src/rcursor.c): its update replace only (a draw record, the input slot), its draw an entry hook (reached
+ * through its record: D3D); the mouse's placement (the object), the clamp (its float, AL), the stick's slot write —
+ * shadows ---- */
+static long g_cur[5];    /* updates, draws replaced; placements, clamps, stick writes compared */
+static void rep_cur(hframe *f)
+{
+    float x; memcpy(&x, &f->a[1], 4);
+    switch (f->h - H) {
+    case H_CURSOR_UPDATE: g_cur[0]++; cursor_update((rcursor *)(uintptr_t)f->ecx); break;
+    case H_CURSOR_DRAW: g_cur[1]++; cursor_draw((drawrec *)(uintptr_t)f->a[0], (rcursor *)(uintptr_t)f->a[1]); break;
+    case H_CURSOR_PLACE: cursor_place((rcursor *)(uintptr_t)f->ecx); break;
+    case H_ADD_CLAMP01: f->r_eax = (f->r_eax & ~0xffu) | add_clamp01((float *)(uintptr_t)f->a[0], x); break;
+    case H_CURSOR_STICK: { float a0, m; memcpy(&a0, &f->a[0], 4); memcpy(&m, &f->a[1], 4); cursor_stick(a0, m, (int32_t)f->a[2]); break; }
+    }
+}
+static int cur_region(hframe *f, uint8_t **p, size_t *n)
+{
+    switch (f->h - H) {
+    case H_CURSOR_PLACE: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(rcursor); return 1;
+    case H_ADD_CLAMP01: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = 4; return 1;
+    case H_CURSOR_STICK: *p = (uint8_t *)(uintptr_t)(0x5db228u + 0x34u * G32(0x5db224u)); *n = sizeof(ginput); return 1;
+    }
+    return 0;
+}
+static void pre_cur(hframe *f)
+{
+    uint8_t *p; size_t n;
+    if (!cur_region(f, &p, &n)) return;
+    if ((f->buf = malloc(3 * n))) { f->n = n; memcpy(f->buf, p, n); }
+}
+static void post_cur(hframe *f)
+{
+    uint8_t *p = NULL; size_t n = 0;
+    if (!f->buf || !cur_region(f, &p, &n)) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + n, *port = ret + n;
+    memcpy(ret, p, n);
+    memcpy(p, pre, n);
+    const uint32_t eax = f->r_eax;
+    rep_cur(f);
+    const uint32_t peax = f->r_eax;
+    f->r_eax = eax;
+    memcpy(port, p, n);
+    memcpy(p, ret, n);
+    f->h->compared++;
+    g_cur[f->h == &H[H_CURSOR_PLACE] ? 2 : f->h == &H[H_ADD_CLAMP01] ? 3 : 4]++;
+    if (f->h == &H[H_ADD_CLAMP01] && (uint8_t)eax != (uint8_t)peax) diverged(f->h, "clamp: retail %u port %u", eax & 0xff, peax & 0xff);
+    else if (memcmp(port, ret, n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%08x +%x: retail %02x port %02x", A(p), (unsigned)i, ret[i], port[i]);
+    }
+}
 static long g_camu;      /* updates replaced */
 static void rep_cam(hframe *f)
 {
@@ -3420,6 +3474,11 @@ static hook_t H[H_N] = {
     [H_MESH_XFORM]      = { "mesh_xform",          0x48efd0u, 0, pre_mesh, post_mesh, rep_u10, .tail = 1 },   /* 0x43637c / 0x43641d: jmp */
     [H_INPUT_POLL]      = { "input_poll",          0x4d3fe0u, 0, NULL, NULL, rep_inp, .entry = 1 },   /* the frame's gate */
     [H_STICK_ANGLE]     = { "stick_angle",         0x4d3f00u, 0, pre_stick, post_stick, rep_inp },
+    [H_CURSOR_UPDATE]   = { "cursor_update",       0x4352c0u, 0, NULL, NULL, rep_cur },
+    [H_CURSOR_DRAW]     = { "cursor_draw",         0x435040u, 0, NULL, NULL, rep_cur, .entry = 1 },   /* its record */
+    [H_CURSOR_PLACE]    = { "cursor_place",        0x434d00u, 0, pre_cur, post_cur, rep_cur },
+    [H_ADD_CLAMP01]     = { "add_clamp01",         0x4c63e0u, 0, pre_cur, post_cur, rep_cur },
+    [H_CURSOR_STICK]    = { "cursor_stick",        0x434e50u, 0, pre_cur, post_cur, rep_cur },
     [H_HUD_UPDATE]      = { "hud_update",          0x4442c0u, 0, pre_hudu, post_hudu, rep_hudu },
     [H_MAP_LOAD]        = { "map_load",            0x43fac0u, 0, NULL, NULL, rep_ml },
     [H_MAP_DIR]         = { "map_dir",             0x43d020u, 0, pre_ml, post_ml, rep_ml },
@@ -3615,14 +3674,17 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_CURSOR_UPDATE].mode || H[H_CURSOR_PLACE].mode || H[H_ADD_CLAMP01].mode)
+        rh_log("hook-note cursor updates %ld draws %ld; compared placements %ld clamps %ld stick writes %ld\n",
+               g_cur[0], g_cur[1], g_cur[2], g_cur[3], g_cur[4]);
     if (H[H_INPUT_POLL].mode == 2 || H[H_STICK_ANGLE].mode)
         rh_log("hook-note input polls replaced %ld; stick angles compared %ld\n", g_inp[0], g_inp[1]);
     if (H[H_HUD_UPDATE].mode || H[H_HUD_COLOR].mode)
         rh_log("hook-note hud_update calls %ld main %ld ring turned %ld wrapped %ld trail down %ld up %ld reached %ld; hud_color %ld\n",
                g_hudu[0], g_hudu[1], g_hudu[2], g_hudu[3], g_hudu[4], g_hudu[5], g_hudu[6], g_hudc);
     if (H[H_GAME_UPDATE].mode == 2)
-        rh_log("hook-note game_update gates ta %ld 4352c0 %ld virtual updates %ld\n",
-               g_gug[0], g_gug[2], g_gug[8]);
+        rh_log("hook-note game_update gates ta %ld virtual updates %ld\n",
+               g_gug[0], g_gug[8]);
     if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
         rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
                g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);

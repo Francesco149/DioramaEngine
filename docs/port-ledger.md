@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**430 functions / 156,530 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.68% of bytes); 331 with an rhost hook.
+**437 functions / 159,099 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.95% of bytes); 336 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -113,6 +113,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
 | `0x42ecf0` | `sub_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
+| `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/rcursor.c, src/rcursor.h |
+| `0x434be0` | `Math_Cos_434BE0` | 9 |  | src/rcursor.c, src/rcursor.h |
+| `0x434d00` | `CWindowMgr__Update_434D00` | 209 | `cursor_place` | src/rcursor.c, src/rcursor.h |
+| `0x434e50` | `sub_434E50` | 39 | `cursor_stick` | src/rcursor.c, src/rcursor.h |
+| `0x435040` | `sub_435040` | 626 | `cursor_draw` | src/rcursor.c, src/rcursor.h |
+| `0x4352c0` | `sub_4352C0` | 1619 | `cursor_update` | src/rcursor.c, src/rcursor.h |
 | `0x435a30` | `sub_435A30` | 49 | `genv_update` | src/gregion.c, src/gregion.h |
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
@@ -273,6 +279,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c5290` | `sub_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
 | `0x4c5dd0` | `sub_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6150` | `sub_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |
+| `0x4c63e0` | `sub_4C63E0` | 58 | `add_clamp01` | src/rcursor.c, src/rcursor.h |
 | `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
 | `0x4c64d0` | `ClampPointToBox_4C64D0` | 173 | `box_clamp` | src/gmath.c, src/gmath.h |
 | `0x4c6d50` | `sub_4C6D50` | 183 | `box_test_rot` | src/gmath.c, src/gmath.h |

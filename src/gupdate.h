@@ -33,7 +33,7 @@ typedef struct gupdate_refs {             /* where its inputs live (retail addre
     const uint32_t *equip_flags;          /* 0x579a0c bit 8: the brighter lantern (no draw record) */
     uint32_t *zero3;                      /* 0x578054 [3] cleared each update */
     const uint8_t *hud_extra;             /* 0x5676ae the second HUD record */
-    void *obj578c18;                      /* 0x578c18 (0x4352c0's object) */
+    void *obj578c18;                      /* 0x578c18 the cursor (rcursor.h; 0x4352c0's object) */
     void (*cb_lantern)(drawrec *r, uint32_t arg);   /* the lantern's draw: retail 0x437f50 (unported) */
     void (*cb_hud)(drawrec *r, uint32_t arg);       /* the HUD's: 0x437d30 (rhud.c hud_task) */
     void (*cb_hud2)(drawrec *r, uint32_t arg);      /* 0x437440 (unported) */
@@ -42,7 +42,6 @@ extern gupdate_refs g_gupdate;
 
 typedef struct gupdate_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*ta_start)(void);               /* 0x438300 → 0x4a0a20 */
-    void (*u4352c0)(void *o);             /* 0x438625 → 0x4352c0 (thiscall) */
     void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` */
 } gupdate_calls;
 extern gupdate_calls g_gupdate_calls;

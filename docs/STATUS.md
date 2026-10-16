@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **430 retail functions** cited (156,530 of 938,608 game bytes, 16.68%), 331 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **59** open — `docs/port-debt.md`.
+- Port: **437 retail functions** cited (159,099 of 938,608 game bytes, 16.95%), 336 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **60** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -133,8 +133,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   PORT-DEBT script-calls), the main menu's toggle `0x446380`, the music's start `0x43df10` / `0x43d1d0`, the sword
   gauge `0x44ea80`, and the input poll `0x4d3fe0` (`src/rinput.c`: the devices `0x4d09d0`.., the cursor, the
   direction, the buttons' edges, the repeat; the stick's angle `0x4d3f00`; quirk #28), the player's status auras
-  `0x44f1b0`. **★ NEXT: the cursor manager `0x4352c0`** (per game update, + `0x434d00` `0x434e50` `0x4c63e0` and its draw
-  `0x435040`; a subagent's compile-only draft in progress), then the objects' virtual updates (the game update's 24
+  `0x44f1b0`, the cursor `0x4352c0` (`src/rcursor.c`, + `0x434d00` `0x434e50` `0x4c63e0`, its draw `0x435040`;
+  quirk #29; its fades / aim / draw unrun: rhost's mouse never moves). **★ NEXT:** the objects' virtual updates (the game update's 24
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0` done; next
   GoParticle's `0x48ff70` (its step `0x42a760` is 8 KB), GoPopup's `0x490800`; GoScript's `0x494700` → the interpreter
   `0x491660`). Skip for now: `0x4c03c0`

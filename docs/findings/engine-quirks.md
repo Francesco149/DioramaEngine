@@ -335,3 +335,21 @@ frame's render) deletes it — unless something holds it (+0x18). Read from the 
 - The stick's angle (`FUN_004d3f00`) is from the raw (x, y), its magnitude from |(x·x′, y·y′)| / 1024 with x′ the
   dead-zoned, scaled value (so a diagonal reads short of 1).
 - The key repeat beats on the 1st and 28th poll held, then every 5th (33 → 28); Escape always adds bit 0x10.
+
+## 29. The cursor: a summed busy flag, a discarded stick, a transposed upright quad
+
+The cursor object 0x578c18 (`src/rcursor.c`; its update `FUN_004352c0`, its draw `FUN_00435040`, read from the asm
+2026-10-16):
+- Busy is `0x5a1d38 + 0x5a1d3c` non-zero (a sum: 1 and −1 cancel) or a GoWndText live. A mouse move is `|Δ| > 1` per
+  axis through cdq / xor / sub (INT_MIN: not moved). The idle count runs to 62 and hides the cursor; it starts on a
+  direction, a non-zero magnitude (NaN too) or any held button but 0x10000. GoWndDemo's +0x2C0 = 1 hides it.
+- While button 0x1000 holds, `0x4d3f00`'s angle and magnitude are thrown away: the input slot gets the cursor's angle,
+  magnitude 1, and the direction from (x·3.2, y·4.3537) about the screen centre (320, 216) — not about the player. The
+  hold ends once the player's projection is within 0.5 pixel (squared 0.25).
+- The record is queued when either colour (+0x24 / +0x28) is set, but the draw only draws +0x28; nothing here draws
+  +0x24.
+- The upright quad (a menu up, or no player) has corners 1 and 2 swapped against the turned quad's at angle 0 (v1 steps
+  along y instead of x: the texture transposed relative to it); the wide-screen squaring (aspect ≠ 1, unordered too)
+  takes the width from v2 − v0 and the height from v1 − v0 — the upright layout's — and is applied to the turned quad
+  as well.
+- `FUN_004c63e0` (add, clamp to [0, 1]) returns 1 only when it clamps: landing on 0 or 1 exactly, or NaN, returns 0.
