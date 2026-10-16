@@ -75,7 +75,8 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - **x87:** retail is MSVC 2008 x87 code. `IDirect3D9::CreateDevice` without
   `D3DCREATE_FPU_PRESERVE` drops the calling thread to 24-bit precision — measure retail's
   in-game control word (rhost status line) before porting float code; mind literal types
-  (`0.9` ≠ `0.9f`).
+  (`0.9` ≠ `0.9f`). IDA's `--asm` listing names typed stack slots without `qword ptr` (a double
+  temporary reads like a float): read x87 stores / operands with `show.py --raw`.
 - **D3DX9 math is a CPU-dispatched system DLL** (`d3dx9_43.dll`, DirectX redist — not a
   game asset): the port imports the same functions rather than re-implementing them
   (openrecet measured its D3DX8 twin differing Intel vs AMD).
@@ -90,7 +91,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   `build/diorama-debug.exe` (console). Don't override `CC`.
 - **Host tests:** `nix develop --command make -C tests run` (ASan/UBSan, native gcc).
 - **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8] [--kb] [--fresh]`;
-  one function: `python3 tools/ida/show.py <va|name> [--asm|--xrefs]`.
+  one function: `python3 tools/ida/show.py <va|name> [--asm|--raw|--xrefs]` (`--raw`: objdump of the exe's bytes).
 - **rhost:** `python3 tools/rhost/rhost.py boot|run|det|verify|corpus|record|coverage|diff`
   (auto build + stage; results in `$DIORAMA_EPHE/rhost-runs/`). Gates: `det boot -n 3`
   (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
