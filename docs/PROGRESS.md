@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — GoParticle's update
+- `src/gupdate.c`: `FUN_0048ff70` (its system stepped — `0x42a760`, gated —; none left: dead; unless held or frozen:
+  the transform from the local one, 0x48fe50, and with an attack on: the hit sphere — the position raised, the radius the
+  mean of the system's scale × extent × its owner's — and the hit test 0x46f0a0, gated; PORT-DEBT particle-calls).
+- Evidence: corpus --check PASS; hybrid 288 port functions → 9/9 = pure (3,999,904 updates); the standalone port
+  presents 600 frames.
+
 ## 2026-10-16 — GoMesh's update
 - `src/gupdate.c`: `FUN_0048f8d0` (on: unfrozen — the animation stepped; a whole sub-step with flag 0x80: the hit sphere's
   centre and `FUN_00448da0` (the records' counts down); +0x390 follows +0xD8; +0x384 approaches +0x388 —; drawing: culled

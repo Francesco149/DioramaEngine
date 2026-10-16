@@ -87,6 +87,13 @@ typedef struct gmesh_calls {              /* the unported callees, one per retai
     void (*draw_now)(gmeshobj *m);        /* 0x48f75c → 0x48f050 (the records' draw, called directly) */
 } gmesh_calls;
 extern gmesh_calls g_gmesh_calls;
+typedef struct gparticle_calls {          /* GoParticle's update's unported callees, one per retail call site (rhost: gates) */
+    void (*step)(void *sys, void *p);     /* 0x48ff7e → 0x42a760 (thiscall, ECX its system +0x160: the particles' step) */
+    void (*u48fe50)(void *p);             /* 0x48ffd3 → 0x48fe50 (thiscall) */
+    void (*hit)(void *a, void *p, const float *at, float r);   /* 0x49008a → 0x46f0a0 (its attack's hit test) */
+} gparticle_calls;
+extern gparticle_calls g_gparticle_calls;
+void particle_update(void *p);            /* FUN_0048ff70 (thiscall: GoParticle's virtual update) */
 void obj_dec_counts(void *o);             /* FUN_00448da0 (thiscall: +0xCC records of 8 bytes at +0xD0, each count > 0 −1) */
 void mesh_update(gmeshobj *m);            /* FUN_0048f8d0 (thiscall: GoMesh's virtual update) */
 void mesh_xform(gmeshobj *m);             /* FUN_0048efd0 (thiscall) */

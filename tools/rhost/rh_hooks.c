@@ -138,7 +138,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
-       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_MAIN2_UPDATE,
+       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_MAIN2_UPDATE,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
@@ -348,7 +348,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -737,6 +737,19 @@ static void b_anim_step(void *a, float dt) { uint32_t v[1]; memcpy(v, &dt, 4); g
 static void b_anim_pose(void *a, const D3DMATRIX *x, const D3DMATRIX *p) { const uint32_t v[2] = { A(x), A(p) }; gate_call(0x4e8a00u, gate_sp_mesh(1, 0x10), A(a), v, 2); }
 static void b_mesh_draw_now(gmeshobj *m) { const uint32_t v[2] = { 0, A(m) }; gate_call(0x48f050u, gate_sp_mesh(2, 0x14), 0, v, 2); }
 static void rep_mesh_update(hframe *f) { g_msg[3]++; gc_push(GC_MESH, f->esp); mesh_update((gmeshobj *)(uintptr_t)f->ecx); gc_pop(); }
+/* GoParticle's update FUN_0048ff70 (push ecx; push ebx; push ebp: its body ESP entry − 0xc, where its 3 call sites run;
+ * context `GC_PARTICLE`: an entry hook — the virtual-update gates enter it) */
+static long g_ptg[4];
+static uint32_t gate_sp_particle(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_PARTICLE) rh_fatal("gates: a particle-update call site outside 0x48ff70");
+    g_ptg[k]++;
+    return g_gc_esp[g_gc_n - 1] - 0xc;
+}
+static void b_pstep(void *sys, void *p) { const uint32_t v[1] = { A(p) }; gate_call(0x42a760u, gate_sp_particle(0), A(sys), v, 1); }
+static void b_p48fe50(void *p) { gate_call(0x48fe50u, gate_sp_particle(1), A(p), NULL, 0); }
+static void b_phit(void *a, void *p, const float *at, float r) { uint32_t v[4] = { A(a), A(p), A(at), 0 }; memcpy(&v[3], &r, 4); gate_call(0x46f0a0u, gate_sp_particle(2), 0, v, 4); }
+static void rep_particle_update(hframe *f) { g_ptg[3]++; gc_push(GC_PARTICLE, f->esp); particle_update((void *)(uintptr_t)f->ecx); gc_pop(); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -868,6 +881,7 @@ static void bind_port(void)
     g_gmesh = (gmesh_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                             (void (*)(drawrec *, uint32_t))(uintptr_t)0x48f050u };
     g_gmesh_calls = (gmesh_calls){ b_anim_step, b_anim_pose, b_mesh_draw_now };
+    g_gparticle_calls = (gparticle_calls){ b_pstep, b_p48fe50, b_phit };
     g_gwnd = (gwnd_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                           (void (*)(drawrec *, uint32_t))(uintptr_t)0x49c450u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49d520u };
     g_gwnd_calls = (gwnd_calls){ b_main2_step, b_shop2_step };
@@ -3529,6 +3543,7 @@ static hook_t H[H_N] = {
     [H_CURSOR_PLACE]    = { "cursor_place",        0x434d00u, 0, pre_cur, post_cur, rep_cur },
     [H_ADD_CLAMP01]     = { "add_clamp01",         0x4c63e0u, 0, pre_cur, post_cur, rep_cur },
     [H_DEC_COUNTS]      = { "obj_dec_counts",      0x448da0u, 0, pre_cur, post_cur, rep_cur },
+    [H_PARTICLE_UPDATE] = { "particle_update",     0x48ff70u, 0, NULL, NULL, rep_particle_update, .entry = 1 },   /* GoParticle's slot 2 */
     [H_MESH_UPDATE]     = { "mesh_update",         0x48f8d0u, 0, NULL, NULL, rep_mesh_update, .entry = 1 },   /* GoMesh's slot 2 */
     [H_INPUT_CLEAR]     = { "input_clear",         0x4d3bc0u, 0, pre_cur, post_cur, rep_cur },
     [H_MAIN2_UPDATE]    = { "main2_update",        0x49c730u, 0, NULL, NULL, rep_wnd, .entry = 1 },   /* GoWndMain2's slot 2 */
@@ -3730,6 +3745,8 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_PARTICLE_UPDATE].mode == 2)
+        rh_log("hook-note particle_update replaced %ld gates step %ld 48fe50 %ld hit %ld\n", g_ptg[3], g_ptg[0], g_ptg[1], g_ptg[2]);
     if (H[H_MESH_UPDATE].mode == 2)
         rh_log("hook-note mesh_update replaced %ld gates anim %ld pose %ld draw %ld\n", g_msg[3], g_msg[0], g_msg[1], g_msg[2]);
     if (H[H_MAIN2_UPDATE].mode == 2 || H[H_SHOP2_UPDATE].mode == 2)

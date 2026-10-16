@@ -298,6 +298,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
     /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */
     { 0x49c755u, 0 }, { 0x49d674u, 0 },
+    /* GoParticle's update 0x48ff70 (gupdate.c): its step, 0x48fe50, the hit test */
+    { 0x48ff7eu, 0 }, { 0x48ffd3u, 0 }, { 0x49008au, 0 },
     /* GoMesh's update 0x48f8d0 (gupdate.c): the animation's step, the pose (0x48f800), the direct draw (0x48f720) */
     { 0x48f900u, 0 }, { 0x48f823u, 0 }, { 0x48f75cu, 0 },
     /* GoEffect's update 0x4284b0 (rfx.c): its one-time check */

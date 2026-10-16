@@ -524,3 +524,37 @@ void mesh_update(gmeshobj *m)
     if (kind == 0) mesh_queue0(m);                                      /* 0x48f800 (a tail call) */
     else if (kind == 1) mesh_queue1(m);                                 /* 0x48f720 */
 }
+
+/* PORT-DEBT(particle-calls, stub, 0x42a760): the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are
+ * not ported — the port's own build steps no GoParticle */
+static void no_pstep(void *sys, void *p) {}
+static void no_p48fe50(void *p) {}
+static void no_phit(void *a, void *p, const float *at, float r) {}
+gparticle_calls g_gparticle_calls = { no_pstep, no_p48fe50, no_phit };
+
+/* FUN_0048ff70: its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
+ * local one, 0x48fe50 (+0x250, a whole sub-step), and with an attack (+0x264) on (+0x150): the hit sphere — the position
+ * raised by +0x14C, the radius the mean of the system's scale × its extent (+0x190) × its owner's +0x87C — and its hit
+ * test (a whole sub-step, 0x577d06 clear) */
+void particle_update(void *p)
+{
+    g_gparticle_calls.step((uint8_t *)p + 0x160, p);
+    gobj *o = p;
+    if (!MF(int32_t, p, 0x180)) {
+        o->state |= 2;
+        o->flags &= ~0x80u;
+        return;
+    }
+    if (MF(uint8_t, p, 0x17b) | *g_gmesh.paused) return;
+    memcpy((uint8_t *)p + 0x20, (uint8_t *)p + 0x60, 0x40);
+    if (MF(uint8_t, p, 0x250) && *g_gmesh.whole) g_gparticle_calls.u48fe50(p);
+    uint8_t *atk = MF(uint8_t *, p, 0x264);
+    if (!atk || !MF(int32_t, p, 0x150)) return;
+    memcpy((uint8_t *)p + 0x114, o->pos, 12);
+    MF(float, p, 0x118) = f32((long double)MF(float, p, 0x14c) + MF(float, p, 0x118));
+    const float *d = MF(const float *, (uint8_t *)p + 0x160, 0);        /* the system's definition */
+    const float m = f32(((long double)d[0x170 / 4] * MF(float, p, 0x194) + (long double)d[0x16c / 4] * MF(float, p, 0x190)
+                         + (long double)d[0x174 / 4] * MF(float, p, 0x198)) * 0x1.555556p-2);   /* .rdata 0x52f920 (1/3) */
+    MF(float, p, 0x110) = f32((long double)m * MF(float, MF(uint8_t *, p, 0x168), 0x87c));
+    if (*g_gmesh.whole && !*g_gupdate.paused2) g_gparticle_calls.hit(MF(void *, atk, 4), p, 0, 0.0f);
+}

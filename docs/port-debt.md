@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**62 open debts** — stub 45, simplified 17, hardcode 0, scaffold 0
+**63 open debts** — stub 46, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:29 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
 | `update-calls` | stub | `0x4a0a20` | src/gupdate.c:36 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
 | `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:434 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
+| `particle-calls` | stub | `0x42a760` | src/gupdate.c:528 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
