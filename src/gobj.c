@@ -3,20 +3,22 @@
 #include <stdio.h>
 #include "rterror.h"
 
-/* 0x4347d0's statics (cap, flags 0, align); the port's own build builds no pool (PORT-DEBT app-init) */
+/* 0x4347d0's statics (cap, flags 0, align); the port's own build builds no pool (PORT-DEBT app-init): their live lists are
+ * one NULL, so the sweeps and the update see them empty */
+static void *s_none[1];
 static gpool s_pools[GP_N] = {
-    [GP_ACTOR] = { .cap = 80, .align = 16 },     [GP_SKYBOX] = { .cap = 2, .align = 16 },
-    [GP_BOSS1] = { .cap = 1, .align = 16 },      [GP_BOSS2] = { .cap = 1, .align = 16 },
-    [GP_BOSS3] = { .cap = 1, .align = 16 },      [GP_BOSS4] = { .cap = 1, .align = 16 },
-    [GP_BOSS5] = { .cap = 1, .align = 16 },      [GP_BOSS7] = { .cap = 1, .align = 16 },
-    [GP_BOSS8] = { .cap = 1, .align = 16 },      [GP_EFFECT] = { .cap = 256, .align = 16 },
-    [GP_EMOTION] = { .cap = 32, .align = 16 },   [GP_LOCUS] = { .cap = 8, .align = 16 },
-    [GP_MESH] = { .cap = 512, .align = 16 },     [GP_PARTICLE] = { .cap = 2048, .align = 16 },
-    [GP_POPUP] = { .cap = 32, .align = 16 },     [GP_SCRIPT] = { .cap = 256, .align = 16 },
-    [GP_XX] = { .cap = 512, .align = 16 },       [GP_WNDDEMO] = { .cap = 1, .align = 16 },
-    [GP_WNDDIALOG] = { .cap = 2, .align = 16 },  [GP_WNDMAIN2] = { .cap = 1, .align = 16 },
-    [GP_WNDSHOP2] = { .cap = 1, .align = 16 },   [GP_WNDTEXT] = { .cap = 1, .align = 16 },
-    [GP_WNDZZZ] = { .cap = 1, .align = 16 },     [GP_RIPPLES] = { .cap = 256, .align = 8 },
+    [GP_ACTOR] = { .live = s_none, .cap = 80, .align = 16 },     [GP_SKYBOX] = { .live = s_none, .cap = 2, .align = 16 },
+    [GP_BOSS1] = { .live = s_none, .cap = 1, .align = 16 },      [GP_BOSS2] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_BOSS3] = { .live = s_none, .cap = 1, .align = 16 },      [GP_BOSS4] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_BOSS5] = { .live = s_none, .cap = 1, .align = 16 },      [GP_BOSS7] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_BOSS8] = { .live = s_none, .cap = 1, .align = 16 },      [GP_EFFECT] = { .live = s_none, .cap = 256, .align = 16 },
+    [GP_EMOTION] = { .live = s_none, .cap = 32, .align = 16 },   [GP_LOCUS] = { .live = s_none, .cap = 8, .align = 16 },
+    [GP_MESH] = { .live = s_none, .cap = 512, .align = 16 },     [GP_PARTICLE] = { .live = s_none, .cap = 2048, .align = 16 },
+    [GP_POPUP] = { .live = s_none, .cap = 32, .align = 16 },     [GP_SCRIPT] = { .live = s_none, .cap = 256, .align = 16 },
+    [GP_XX] = { .live = s_none, .cap = 512, .align = 16 },       [GP_WNDDEMO] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_WNDDIALOG] = { .live = s_none, .cap = 2, .align = 16 },  [GP_WNDMAIN2] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_WNDSHOP2] = { .live = s_none, .cap = 1, .align = 16 },   [GP_WNDTEXT] = { .live = s_none, .cap = 1, .align = 16 },
+    [GP_WNDZZZ] = { .live = s_none, .cap = 1, .align = 16 },     [GP_RIPPLES] = { .live = s_none, .cap = 256, .align = 8 },
 };
 static void call_destroy(gobj *o, uint32_t site) { o->vt->destroy(o, 1); }
 static uint8_t *s_no_kinds;

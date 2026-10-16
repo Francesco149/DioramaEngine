@@ -297,6 +297,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43ad6eu, 0 }, { 0x43ad8bu, 0 }, { 0x43ad94u, 0 },   /* the exit 0x43acd0 → its GoScript's 0x490b30 0x490bc0 0x491020 */
     { 0x4390d9u, 0 },   /* the step 0x4390c0 → 0x438230 (the game's update) */
     { 0x43dedau, 0 },   /* the fade-done 0x43ded0 → 0x43dcb0 (the map change's start) */
+    /* the frame 0x40ae90 (gframe.c pump_frame): every call site */
+    { 0x40aebbu, 0 }, { 0x40aec5u, 0 }, { 0x40aedbu, 0 }, { 0x40af6fu, 0 }, { 0x40afcbu, 0 }, { 0x40affeu, 0 }, { 0x40b03eu, 0 },
+    { 0x40b043u, 0 }, { 0x40b048u, 0 }, { 0x40b04du, 0 },
     /* the game's update 0x438230 (gupdate.c): its unported callees and its 24 virtual updates */
     { 0x438300u, 0 }, { 0x438564u, 0 }, { 0x438625u, 0 }, { 0x43862au, 0 }, { 0x43864cu, 0 }, { 0x4388f6u, 0 }, { 0x438ebbu, 0 },
     { 0x43901bu, 0 },

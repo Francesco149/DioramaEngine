@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**397 functions / 142,278 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.16% of bytes); 303 with an rhost hook.
+**397 functions / 142,278 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.16% of bytes); 304 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40aa50` | `sub_40AA50` | 377 |  | src/app.c |
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
 | `0x40ad60` | `sub_40AD60` | 14 |  | src/gframe.c |
-| `0x40ae90` | `sub_40AE90` | 515 |  | src/app.c |
+| `0x40ae90` | `sub_40AE90` | 515 | `pump_frame` | src/app.c, src/gframe.c, src/gframe.h |
 | `0x40b0a0` | `sub_40B0A0` | 171 |  | src/app.c |
 | `0x40bce0` | `sub_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd00` | `sub_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
@@ -176,7 +176,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x445b30` | `PoolManager445B30__Remove_445B30` | 100 | `pool_free` | src/gobj.c |
 | `0x445ba0` | `PoolManager445C90__Alloc_445BA0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | `pool_free` | src/gobj.c |
-| `0x4461d0` | `sub_4461D0` | 354 | `frame_pre` | src/app.c, src/gframe.c, src/gframe.h |
+| `0x4461d0` | `sub_4461D0` | 354 | `frame_pre` | src/gframe.c, src/gframe.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |

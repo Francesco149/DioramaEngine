@@ -5,32 +5,29 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**50 open debts** — stub 35, simplified 15, hardcode 0, scaffold 0
+**47 open debts** — stub 32, simplified 15, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
 | `rterror-report` | stub | `0x4c3f70` | src/ani.c:51 | retail formats the message from the status code and the |
-| `activate-side-effects` | stub | `0x408720` | src/app.c:106 | working-set sizes, sound pause/resume |
-| `wndproc` | simplified | `0x408820` | src/app.c:131 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
-| `subsys` | stub | `0x4cff00` | src/app.c:193 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
-| `engine-config` | simplified | `0x406960` | src/app.c:213 | audio / input config blocks, key assignments, priority + affinity |
-| `profile-dir` | simplified | `0x4d8b40` | src/app.c:229 | Win9x / pre-Vista branches (fsetup.dll, |
-| `engine-ini` | simplified | `0x4068e0` | src/app.c:269 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x40a320` | src/app.c:283 | command line (0x406270), the object pools (0x4347d0, gobj.h), |
-| `device-lost` | stub | `0x40ae30` | src/app.c:302 | D3DERR_DEVICENOTRESET → full device reset |
-| `lag` | stub | `0x4d3bf0` | src/app.c:306 |  |
-| `input-poll` | stub | `0x4d3fe0` | src/app.c:318 |  |
-| `render` | stub | `0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20` | src/app.c:323 | the game's render (rs_flush, objs_sweep |
-| `mode-switch` | stub | `0x40ae30` | src/app.c:354 | windowed ↔ fullscreen device reset |
-| `post-init` | stub | `0x40ad10` | src/app.c:370 |  |
-| `shutdown` | stub | `0x40a820` | src/app.c:375 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:401 | structured-exception → C++ translation + crash report |
+| `activate-side-effects` | stub | `0x408720` | src/app.c:102 | working-set sizes, sound pause/resume |
+| `wndproc` | simplified | `0x408820` | src/app.c:127 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
+| `subsys` | stub | `0x4cff00` | src/app.c:189 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
+| `engine-config` | simplified | `0x406960` | src/app.c:209 | audio / input config blocks, key assignments, priority + affinity |
+| `profile-dir` | simplified | `0x4d8b40` | src/app.c:225 | Win9x / pre-Vista branches (fsetup.dll, |
+| `engine-ini` | simplified | `0x4068e0` | src/app.c:265 | SSTPEnable, HighResoText |
+| `app-init` | stub | `0x40a320` | src/app.c:279 | command line (0x406270), the object pools (0x4347d0, gobj.h), |
+| `mode-switch` | stub | `0x40ae30` | src/app.c:313 | windowed ↔ fullscreen device reset |
+| `post-init` | stub | `0x40ad10` | src/app.c:329 |  |
+| `shutdown` | stub | `0x40a820` | src/app.c:334 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:14 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own |
+| `frame-calls` | stub | `0x4d3fe0` | src/gframe.c:97 | the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll, the pause |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:109 | a difficulty past 2 makes retail read the floats after the |
 | `gload-calls` | stub | `0x43fac0` | src/gload.c:26 | the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are |
-| `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
+| `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:25 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |

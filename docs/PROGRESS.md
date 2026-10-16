@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the frame
+- `src/gframe.c`: `FUN_0040ae90` `pump_frame` (the device's cooperative level, frame_pre, the pacer's measure — a lag
+  notice —, every 16th frame an alertable sleep; each sub-step: the accumulator (a whole step runs the environment; the
+  frame's first polls the input: the pause key opens the pause menu outside boss fights and transitions, or is held while
+  the HUD hides; later ones clear the poll's edge words), the step's update, Steam's and Galaxy's callbacks, and when it
+  draws the flush, the sweep, the credits roll, EndScene, Present). app.c's skeleton frame now calls it (its device-lost,
+  lag, input-poll and render debts become PORT-DEBT frame-calls); the port's own pools get an empty live list so its
+  update and sweeps see them empty (the standalone port: 600 presents).
+- rhost: frame_pre, the step, the flush, the sweep and the credits draw are entry hooks (the frame's gates enter them).
+- Evidence: corpus --check PASS (10 new sites); hybrid 249 port functions → 9/9 = pure; `rhost.py port --frames 600`.
+
 ## 2026-10-16 — the game's update
 - `src/gupdate.c`: `FUN_00438230` — every sub-step: the pause / follow / active flags (the pacer's sub-step count), the
   frame's BeginScene and scene reset, the time attack's clock; the scripts' updates; unless frozen the radial blur and the

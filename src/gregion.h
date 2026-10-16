@@ -225,7 +225,7 @@ typedef struct genv_refs {                /* the environment frame's other input
     gfog *fog;                            /* 0x5797b8 */
     gentries *entries;                    /* 0x57980c */
     const uint8_t *paused;                /* 0x577d07 none of it runs */
-    const uint8_t *on;                    /* 0x578c01 the entries and the fog run */
+    uint8_t *on;                          /* 0x578c01 the entries and the fog run (the frame sets it: a whole sub-step) */
     const uint8_t *no_exit;               /* 0x577d05 the exits don't fire */
     const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (either: no exit) */
     const int32_t *exit_lock;             /* 0x579bf0 */

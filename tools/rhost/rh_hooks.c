@@ -133,7 +133,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
-       H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE,
+       H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -338,7 +338,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -506,6 +506,27 @@ static void b_mesh_pre(void *o) { gate_call(0x4362f0u, gate_sp_gupd(5, 0x3c), A(
 static void b_u4daf50(void) { gate_call(0x4daf50u, gate_sp_gupd(6, 0x3c), 0, NULL, 0); }
 static void b_u43c1e0(void) { gate_call(0x43c1e0u, gate_sp_gupd(7, 0x3c), 0, NULL, 0); }
 static void b_vupdate(gobj *o, uint32_t site) { gate_call(G32(G32(A(o)) + 8), gate_sp_gupd(8, 0x3c), A(o), NULL, 0); }
+/* the frame FUN_0040ae90 (push ecx; push ebx: entry − 8 — its device reset 0x40aebb, frame_pre 0x40aec5, lag notice 0x40aedb
+ * run there; then 2 pushes: the sub-step loop's entry − 0x10 — 0x40af6f (→ 0x4d3fe0) 0x40afcb (→ 0x446380, one pushed
+ * argument) 0x40affe (→ 0x4390c0) 0x40b03e (→ 0x4dd9b0) 0x40b043 (→ 0x436500) 0x40b048 (→ 0x40bfc0) 0x40b04d (→ 0x40bd20)).
+ * The ported callees are entered through their hooks (entry hooks), which push their own contexts. */
+static long g_pfg[10];
+static uint32_t gate_sp_pump(int k, uint32_t off)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_PUMP) rh_fatal("gates: a call site of 0x40ae90 outside it");
+    g_pfg[k]++;
+    return g_gc_esp[g_gc_n - 1] - off;
+}
+static void b_pf_device_reset(void) { gate_call(0x40ae30u, gate_sp_pump(0, 8), 0, NULL, 0); }
+static int32_t b_pf_frame_pre(void) { return (int32_t)gate_call(0x4461d0u, gate_sp_pump(1, 8), 0, NULL, 0); }
+static void b_pf_lag(void) { gate_call(0x4d3bf0u, gate_sp_pump(2, 8), 0, NULL, 0); }
+static void b_pf_input_poll(void) { gate_call(0x4d3fe0u, gate_sp_pump(3, 0x10), 0, NULL, 0); }
+static void b_pf_pause_open(int32_t a) { const uint32_t v[1] = { (uint32_t)a }; gate_call(0x446380u, gate_sp_pump(4, 0x10), 0, v, 1); }
+static void b_pf_step(void) { gate_call(0x4390c0u, gate_sp_pump(5, 0x10), 0, NULL, 0); }
+static uint8_t b_pf_flush(void) { return (uint8_t)gate_call(0x4dd9b0u, gate_sp_pump(6, 0x10), 0, NULL, 0); }
+static void b_pf_sweep(void) { gate_call(0x436500u, gate_sp_pump(7, 0x10), 0, NULL, 0); }
+static void b_pf_credits_update(void) { gate_call(0x40bfc0u, gate_sp_pump(8, 0x10), 0, NULL, 0); }
+static void b_pf_credits_draw(void) { gate_call(0x40bd20u, gate_sp_pump(9, 0x10), 0, NULL, 0); }
 static void *b_script_new(void *o) { return (void *)(uintptr_t)gate_call(0x490b30u, gate_sp_exit(0), A(o), NULL, 0); }
 static void b_script_init(void *o) { gate_call(0x490bc0u, gate_sp_exit(1), A(o), NULL, 0); }
 static void b_script_start(void *o, int32_t a) { const uint32_t v[1] = { (uint32_t)a }; gate_call(0x491020u, gate_sp_exit(2), A(o), v, 1); }
@@ -631,6 +652,11 @@ static void bind_port(void)
     g_gupdate_calls = (gupdate_calls){ b_ta_start, b_render_setup, b_u4352c0, b_u42ecf0, b_hud_obj, b_mesh_pre, b_u4daf50, b_u43c1e0,
                                        b_vupdate };
     g_rplight = (rplight *)(uintptr_t)0x5e6278u;
+    g_gpump = (gpump_refs){ (uint32_t *)(uintptr_t)0x56ee98u, (float *)(uintptr_t)0x578c04u, (const int32_t *)(uintptr_t)0x559fa8u,
+                            (const uint8_t *)(uintptr_t)0x56eeacu, (const uint8_t *)(uintptr_t)0x56eeaeu, (const uint8_t *)(uintptr_t)0x56eeadu,
+                            (const uint8_t *)(uintptr_t)0x557840u, (void (**)(void))(uintptr_t)0x56ec5cu, (void *(**)(void))(uintptr_t)0x56ec38u };
+    g_gpump_calls = (gpump_calls){ b_pf_device_reset, b_pf_frame_pre, b_pf_lag, b_pf_input_poll, b_pf_pause_open, b_pf_step, b_pf_flush,
+                                   b_pf_sweep, b_pf_credits_update, b_pf_credits_draw };
     g_gload = (gload_refs){ (uint8_t *)(uintptr_t)0x579818u, (uint8_t *)(uintptr_t)0x578cb8u, (gvisit *)(uintptr_t)0x5798ccu,
                             (int32_t *)(uintptr_t)0x579cfcu, (float *)(uintptr_t)0x57a0e8u, (float *)(uintptr_t)0x57a0f4u,
                             (float *)(uintptr_t)0x57a144u, (int32_t *)(uintptr_t)0x579cf0u, (uint8_t *)(uintptr_t)0x577cf5u,
@@ -644,7 +670,7 @@ static void bind_port(void)
                             (const int32_t *)(uintptr_t)0x5a0ae4u, (const uint8_t *)(uintptr_t)0x578c00u, (const uint8_t *)(uintptr_t)0x5676abu };
     g_gcams_calls = (gcams_calls){ b_listener };
     g_genv = (genv_refs){ (gcams *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u, (gentries *)(uintptr_t)0x57980cu,
-                          (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x577d05u,
+                          (const uint8_t *)(uintptr_t)0x577d07u, (uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x577d05u,
                           (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu, (const int32_t *)(uintptr_t)0x579bf0u,
                           (int32_t *)(uintptr_t)0x579934u, (float *)(uintptr_t)0x579628u, (int32_t *)(uintptr_t)0x57969cu,
                           (uint8_t *)(uintptr_t)0x5796a0u, (const uint8_t *)(uintptr_t)0x579983u, (const uint8_t *)(uintptr_t)0x5da36au };
@@ -2657,6 +2683,7 @@ static void rep_step(hframe *f)
 {
     if (f->h == &H[H_GSTEP]) { g_stp[0]++; gc_push(GC_STEP, f->esp); gstep_update(); gc_pop(); }
     else if (f->h == &H[H_GAME_UPDATE]) { g_stp[3]++; gc_push(GC_GUPD, f->esp); game_update(); gc_pop(); }
+    else if (f->h == &H[H_PUMP]) { gc_push(GC_PUMP, f->esp); f->r_eax = (uint32_t)pump_frame(); gc_pop(); }
     else if (f->h == &H[H_FADE_UPDATE]) { g_stp[1]++; gc_push(GC_FADE, f->esp); fade_update((rflash *)(uintptr_t)f->ecx); gc_pop(); }
     else {
         g_stp[2]++;
@@ -2773,7 +2800,7 @@ static hook_t H[H_N] = {
     [H_RS_MAT_SHADER]   = { "rs_material_shader",  0x4dae80u, 0, NULL, NULL, rep_rs_mat_shader },
     [H_RS_MESH_END]     = { "rs_mesh_end",         0x4e3e10u, 0, NULL, NULL, rep_rs_mesh_end },
     [H_RS_DRAW_MESH]    = { "rs_draw_mesh_rec",    0x4e4aa0u, 0, NULL, NULL, rep_rs_draw_mesh },
-    [H_RS_FLUSH]        = { "rs_flush",            0x4dd9b0u, 0, NULL, NULL, rep_rs_flush },
+    [H_RS_FLUSH]        = { "rs_flush",            0x4dd9b0u, 0, NULL, NULL, rep_rs_flush, .entry = 1 },   /* the frame's gate */
     [H_RS_MESH_MATERIAL] = { "rs_mesh_material",   0x4e3e80u, 16, NULL, NULL, rep_rs_mesh_material },
     [H_RS_SET_STREAM]   = { "rs_set_stream",       0x4d8e40u, 0, NULL, NULL, rep_rs_set_stream },
     [H_RS_DIP]          = { "rs_draw_indexed",     0x427620u, 0, NULL, NULL, rep_rs_dip },
@@ -2882,7 +2909,7 @@ static hook_t H[H_N] = {
     [H_HUD_GAUGE]       = { "hud_gauge",           0x444c10u, 8, NULL, NULL, rep_hud },
     [H_HUD_BAR]         = { "hud_bar",             0x444d60u, 0, NULL, NULL, rep_hud },
     [H_HUD_TASK]        = { "hud_task",            0x437d30u, 0, NULL, NULL, rep_hud, .entry = 1 },
-    [H_CREDITS_DRAW]    = { "credits_draw",        0x40bd20u, 0, NULL, NULL, rep_credits_draw },
+    [H_CREDITS_DRAW]    = { "credits_draw",        0x40bd20u, 0, NULL, NULL, rep_credits_draw, .entry = 1 },   /* the frame's gate */
     [H_RS_CH_TEX_ID]    = { "rs_channel_tex_id",   0x424880u, 4, pre_rs_ch_any, post_rs_ch_any, rep_rs_ch_any },
     [H_PIC_DRAW]        = { "pic_draw",            0x4a5f50u, 0, NULL, NULL, rep_pic_draw, .entry = 1 },
     [H_APPROACH]        = { "approach",            0x4c6460u, 0, pre_approach, post_approach, rep_approach },
@@ -2931,7 +2958,7 @@ static hook_t H[H_N] = {
     [H_RD_CLAMP]        = { "rd_enum_clamp",       0x4efa80u, 12, pre_rd_clamp, post_rd_clamp, NULL },
     [H_RD_CAPS]         = { "rd_cfg_caps",         0x4d6ed0u, 12, pre_rd_caps, post_rd_caps, NULL },
     [H_RD_INIT]         = { "rd_init",             0x4d8800u, 0, NULL, NULL, rep_rd_init },
-    [H_FRAME_PRE]       = { "frame_pre",           0x4461d0u, 0, NULL, NULL, rep_frame_pre },
+    [H_FRAME_PRE]       = { "frame_pre",           0x4461d0u, 0, NULL, NULL, rep_frame_pre, .entry = 1 },   /* the frame's gate */
     [H_RS_SCENE_RESET]  = { "rs_scene_reset",      0x4d9110u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_C3_RESET]     = { "rs_c3_reset",         0x4d91e0u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_LIGHTS_RESET] = { "rs_lights_reset",     0x4dab30u, 0, pre_scene, post_scene, rep_scene },
@@ -2972,13 +2999,14 @@ static hook_t H[H_N] = {
     [H_GENTRY_EXIT]     = { "gentry_exit",         0x43acd0u, 4, pre_env, post_env, rep_env },
     [H_GENTRIES_UPDATE] = { "gentries_update",     0x43aeb0u, 0, NULL, NULL, rep_env },
     [H_GENV_UPDATE]     = { "genv_update",         0x435a30u, 0, NULL, NULL, rep_env, .entry = 1 },   /* 0x448f20's table: jmp edx */
-    [H_GSTEP]           = { "gstep_update",        0x4390c0u, 0, NULL, NULL, rep_step },
+    [H_GSTEP]           = { "gstep_update",        0x4390c0u, 0, NULL, NULL, rep_step, .entry = 1 },   /* the frame's gate */
     [H_FADE_UPDATE]     = { "fade_update",         0x443080u, 0, NULL, NULL, rep_step },
     [H_FADE_DONE]       = { "fade_done",           0x43ded0u, 0, NULL, NULL, rep_step },
     [H_GAME_UPDATE]     = { "game_update",         0x438230u, 0, NULL, NULL, rep_step, .entry = 1 },   /* the step's gate */
+    [H_PUMP]            = { "pump_frame",          0x40ae90u, 0, NULL, NULL, rep_step },
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
-    [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
+    [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep, .entry = 1 },   /* the frame's gate */
     [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
     /* H_POOL_ALLOC / H_POOL_FREE: rh_hooks_install fills them (POOL_ALLOC_VA, POOL_FREE_VA) */
 };
@@ -3129,6 +3157,9 @@ void rh_hooks_report(void)
     if (H[H_GSTEP].mode == 2 || H[H_FADE_UPDATE].mode == 2)
         rh_log("hook-note gstep steps %ld fade updates %ld fade-dones %ld game updates %ld; gates game update %ld map change %ld\n", g_stp[0],
                g_stp[1], g_stp[2], g_stp[3], g_stg[0], g_stg[1]);
+    if (H[H_PUMP].mode == 2)
+        rh_log("hook-note pump_frame gates device reset %ld frame_pre %ld lag %ld input %ld pause %ld step %ld flush %ld sweep %ld credits %ld/%ld\n",
+               g_pfg[0], g_pfg[1], g_pfg[2], g_pfg[3], g_pfg[4], g_pfg[5], g_pfg[6], g_pfg[7], g_pfg[8], g_pfg[9]);
     if (H[H_GAME_UPDATE].mode == 2)
         rh_log("hook-note game_update gates ta %ld render %ld 4352c0 %ld 42ecf0 %ld hud obj %ld mesh pre %ld 4daf50 %ld 43c1e0 %ld virtual updates %ld\n",
                g_gug[0], g_gug[1], g_gug[2], g_gug[3], g_gug[4], g_gug[5], g_gug[6], g_gug[7], g_gug[8]);

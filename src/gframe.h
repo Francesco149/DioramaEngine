@@ -22,5 +22,32 @@ extern gframe_refs g_gframe;
 
 void timer_hold(void);                    /* FUN_0040bce0 */
 void timer_release(void);                 /* FUN_0040bd00 */
+typedef struct gpump_refs {               /* the frame's own state (retail addresses in the comments) */
+    uint32_t *iter;                       /* 0x56ee98 frames run (every 16th sleeps) */
+    float *acc;                           /* 0x578c04 the sub-steps' accumulator: each whole one runs the environment */
+    const int32_t *h559fa8;               /* 0x559fa8 (with the HUD's two hidden flags: the pause key held, not taken) */
+    const uint8_t *steam_on, *steam_off;  /* 0x56eeac / 0x56eeae */
+    const uint8_t *galaxy_on, *galaxy_ok; /* 0x56eead / 0x557840 */
+    void (**steam_run)(void);             /* 0x56ec5c SteamAPI_RunCallbacks (resolved at startup) */
+    void *(**galaxy_get)(void);           /* 0x56ec38 galaxy::api::GalaxyFactory::GetInstance */
+} gpump_refs;
+extern gpump_refs g_gpump;
+typedef struct gpump_calls {              /* its callees, one per retail call site (rhost: retail call gates — for the ported
+                                           * ones with gates of their own, into their hooks) */
+    void (*device_reset)(void);           /* 0x40aebb → 0x40ae30 */
+    int32_t (*frame_pre)(void);           /* 0x40aec5 → 0x4461d0 */
+    void (*lag)(void);                    /* 0x40aedb → 0x4d3bf0 */
+    void (*input_poll)(void);             /* 0x40af6f → 0x4d3fe0 */
+    void (*pause_open)(int32_t a);        /* 0x40afcb → 0x446380 (cdecl) */
+    void (*step)(void);                   /* 0x40affe → 0x4390c0 */
+    uint8_t (*flush)(void);               /* 0x40b03e → 0x4dd9b0 */
+    void (*sweep)(void);                  /* 0x40b043 → 0x436500 */
+    void (*credits_update)(void);         /* 0x40b048 → 0x40bfc0 */
+    void (*credits_draw)(void);           /* 0x40b04d → 0x40bd20 */
+} gpump_calls;
+extern gpump_calls g_gpump_calls;
+extern uint32_t g_gpump_presents;         /* the port's own count of Presents (dev: DIORAMA_FRAMES; not retail state) */
+
 int32_t frame_pre(void);                  /* FUN_004461d0 (cdecl; returns 0) */
+int32_t pump_frame(void);                 /* FUN_0040ae90: one iteration of the pump */
 void gstep_update(void);                  /* FUN_004390c0 (the update of one sub-step) */

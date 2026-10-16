@@ -3,6 +3,12 @@
 #include "gfade.h"
 #include "gload.h"
 #include "gupdate.h"
+#include <d3d9.h>
+#include "gregion.h"
+#include "rcredits.h"
+#include "rdevice.h"
+#include "rflush.h"
+#include "rhud.h"
 #include "gobj.h"
 #include "pacer.h"
 #include "rscene.h"
@@ -79,4 +85,86 @@ void gstep_update(void)
     g_gframe.game_update();
     fade_update(g_gframe.fade);
     *input_slot() = saved;
+}
+
+static uint32_t s_iter;
+static float s_acc;
+static int32_t s_h559fa8;
+static uint8_t s_steam_on, s_steam_off, s_galaxy_on, s_galaxy_ok;
+static void (*s_steam_run)(void);
+static void *(*s_galaxy_get)(void);
+gpump_refs g_gpump = { &s_iter, &s_acc, &s_h559fa8, &s_steam_on, &s_steam_off, &s_galaxy_on, &s_galaxy_ok, &s_steam_run, &s_galaxy_get };
+/* PORT-DEBT(frame-calls, stub, 0x4d3fe0): the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll, the pause
+ * menu's opening (0x446380) and the credits roll's update (0x40bfc0) are not ported — the port's own build calls nothing
+ * there */
+static void no_call(void) {}
+static void no_pause(int32_t a) {}
+gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, no_call, no_pause, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
+uint32_t g_gpump_presents;
+
+/* FUN_0040ae90: the device lost: 0 (not reset: reset it); frame_pre; a lagging measure notices; every 16th frame one
+ * alertable sleep (1 ms with vsync waits); then each sub-step: the accumulator by the step — a whole one runs the environment
+ * and, the frame's first, polls the input (the pause key, outside a boss fight and transitions, opens the pause menu, or is
+ * held while the HUD hides); later whole ones clear the poll's edge words — the step's update, Steam's and Galaxy's
+ * callbacks, and when it draws: the flush, the sweep, the credits roll, EndScene, Present */
+int32_t pump_frame(void)
+{
+    const gpump_calls *c = &g_gpump_calls;
+    const HRESULT hr = IDirect3DDevice9_TestCooperativeLevel(g_rd->dev);
+    if (hr < 0) {
+        if (hr == D3DERR_DEVICELOST) return 0;
+        if (hr != D3DERR_DEVICENOTRESET) return hr;
+        c->device_reset();
+        return 0;
+    }
+    const int32_t r = c->frame_pre();
+    if (r < 0) return r;
+    if (pacer_measure()) c->lag();
+    if (!(*g_gpump.iter & 0xf)) g_sys.SleepEx(g_rd->cfg.wait_vsync != 0, 1);
+    ++*g_gpump.iter;
+    uint8_t polled = 0;
+    if (!pacer_substep()) return 0;
+    do {
+        *g_genv.on = 0;
+        *g_gpump.acc = (float)((long double)g_pacer_cfg->step + *g_gpump.acc);
+        if (*g_gpump.acc >= 1.0f) {
+            *g_gpump.acc = (float)((long double)*g_gpump.acc - 1.0);
+            *g_genv.on = 1;
+            ginput *in = &g_gframe.in_slots[*g_gframe.in_idx];
+            if (polled) {
+                in->w[9] = 0;
+                in->w[11] = 0;
+                in->w[12] = 0;
+            } else {
+                polled = 1;
+                c->input_poll();
+                in = &g_gframe.in_slots[*g_gframe.in_idx];
+                if ((in->w[9] & 0x10) && !*g_gcams.boss_on && (uint32_t)*g_genv.busy_a + (uint32_t)*g_genv.busy_b == 0 &&
+                    0.0f == g_gframe.fade->alpha) {
+                    if (*g_hud.hidden_a || *g_hud.hidden_b || *g_gpump.h559fa8) {
+                        in->w[9] &= ~0x10u;
+                        in->w[9] |= 0x4000u;
+                    } else c->pause_open(0);
+                }
+            }
+        }
+        c->step();
+        if (*g_gpump.steam_on && !*g_gpump.steam_off) (*g_gpump.steam_run)();
+        if (*g_gpump.galaxy_on && *g_gpump.galaxy_ok && (*g_gpump.galaxy_get)()) {
+            void *inst = (*g_gpump.galaxy_get)();
+            typedef void (__attribute__((thiscall)) *vfn)(void *);
+            ((vfn)(*(void ***)inst)[0x48 / 4])(inst);
+        }
+        if (*g_gupdate.follow) {
+            c->flush();
+            c->sweep();
+            c->credits_update();
+            c->credits_draw();
+            IDirect3DDevice9_EndScene(g_rd->dev);
+            IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, g_rd->cfg.hwnd, NULL);
+            g_pacer->frames++;
+            g_gpump_presents++;
+        }
+    } while (pacer_substep());
+    return 0;
 }

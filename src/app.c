@@ -29,10 +29,6 @@ uint8_t g_windowed;                    /* DAT_0056ed8e ([renderer] Windowed) */
 uint8_t g_user_profile_here;           /* DAT_0056ed8c (common.ini UserProfileHere) */
 uint8_t g_app_active;                  /* DAT_00557817 (WM_ACTIVATEAPP) */
 uint32_t g_pump_flags;                 /* DAT_0056eea8 (bit 1: device reset wanted) */
-uint32_t g_pump_iter;                  /* DAT_0056ee98 */
-float g_tick_acc;                      /* flt_578C04: logic-tick accumulator */
-uint8_t g_tick_now;                    /* byte_578C01 */
-uint8_t g_render_on = 1;               /* byte_578C00 */
 static ini g_cfg;                      /* the ys6_win.ini object */
 static nnk_vfs g_vfs;                  /* DAT_005dac28 */
 static char g_basedir[260];            /* DAT_0056ed90 (common.ini BaseDir) */
@@ -106,7 +102,7 @@ static void set_active(uint8_t on)
         /* PORT-DEBT(activate-side-effects, stub, 0x408720): working-set sizes, sound pause/resume
          * (0x4cfb70), device re-acquire (0x4cfc60 / 0x40ae30 / 0x40ae20) */
     }
-    g_pump_iter = 0;
+    *g_gpump.iter = 0;
 }
 
 /* ---- the window procedure: FUN_00408820 ---- */
@@ -293,45 +289,8 @@ static int32_t app_init(char *err)
     return 0;
 }
 
-/* ---- FUN_0040ae90: one pump iteration ---- */
-static uint32_t g_presents;
-static int32_t frame(void)
-{
-    HRESULT r = IDirect3DDevice9_TestCooperativeLevel(g_rd->dev);
-    if (r < 0) {
-        /* PORT-DEBT(device-lost, stub, 0x40ae30): D3DERR_DEVICENOTRESET → full device reset */
-        return r == D3DERR_DEVICELOST || r == D3DERR_DEVICENOTRESET ? 0 : r;
-    }
-    frame_pre();                                                        /* FUN_004461d0 */
-    if (pacer_measure()) { /* PORT-DEBT(lag, stub, 0x4d3bf0) */ }
-    if ((g_pump_iter & 0xF) == 0) SleepEx(g_rd->cfg.wait_vsync != 0, TRUE);
-    g_pump_iter++;
-    int input_done = 0;
-    while (pacer_substep()) {
-        g_tick_now = 0;
-        g_tick_acc = g_pacer_cfg->step + g_tick_acc;
-        if (g_tick_acc >= 1.0f) {
-            g_tick_now = 1;
-            g_tick_acc = (float)(g_tick_acc - 1.0);
-            if (!input_done) {
-                input_done = 1;
-                /* PORT-DEBT(input-poll, stub, 0x4d3fe0) */
-            }
-        }
-        gstep_update();                   /* 0x4390c0 (the objects' updates inside it: PORT-DEBT update-calls) */
-        if (g_render_on) {
-            /* PORT-DEBT(render, stub, 0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20): the game's render (rs_flush, objs_sweep
-             * and credits_draw are ported; no scene or pools yet for them to run on) */
-            IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
-            IDirect3DDevice9_BeginScene(g_rd->dev);
-            IDirect3DDevice9_EndScene(g_rd->dev);
-            IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, g_hwnd, NULL);
-            g_pacer->frames++;
-            g_presents++;
-        }
-    }
-    return 0;
-}
+/* ---- FUN_0040ae90: one pump iteration (gframe.c pump_frame) ---- */
+static int32_t frame(void) { return pump_frame(); }
 
 /* ---- FUN_0040b0a0: the message pump ---- */
 static void pump(void)
@@ -355,7 +314,7 @@ static void pump(void)
         } else if (frame() < 0) {
             return;
         }
-        if (max && g_presents >= max) return;
+        if (max && g_gpump_presents >= max) return;
     }
 }
 
@@ -371,7 +330,7 @@ static int app_main(HINSTANCE hinst)
         SleepEx(500, TRUE);
         pump();
     }
-    dev_log("pump: %u presents, fps(last second) %d\n", g_presents, g_pacer->fps);
+    dev_log("pump: %u presents, fps(last second) %d\n", g_gpump_presents, g_pacer->fps);
     /* PORT-DEBT(shutdown, stub, 0x40a820): ini write-back, subsystem teardown */
     if (err[0]) MessageBoxA(NULL, err, "Ys VI: The Ark of Napishtim", 0);
     return 0;
