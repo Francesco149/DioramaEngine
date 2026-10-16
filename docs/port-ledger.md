@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**413 functions / 146,838 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.64% of bytes); 320 with an rhost hook.
+**414 functions / 148,406 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.81% of bytes); 321 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -111,6 +111,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
+| `0x42ecf0` | `sub_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
 | `0x435a30` | `sub_435A30` | 49 | `genv_update` | src/gregion.c, src/gregion.h |
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |

@@ -291,7 +291,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
     { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x43fd70u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
-    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440185u, 0 }, { 0x44019au, 0 }, { 0x4401b3u, 0 }, { 0x440223u, 0 },
+    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440185u, 0 }, { 0x44019au, 0 }, { 0x440223u, 0 },
+    /* the stats update 0x42ecf0 (pstats.c): the level-up's popup, effect, sound; the heal, 0x46c760 */
+    { 0x42eee3u, 0 }, { 0x42efceu, 0 }, { 0x42f03bu, 0 }, { 0x42f088u, 0 }, { 0x42f094u, 0 }, { 0x42f2a8u, 0 }, { 0x42f2e5u, 0 },
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */
     /* the regions' virtual resets (gregion.c g_gregion_calls) */
     { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */
@@ -304,7 +306,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x40aebbu, 0 }, { 0x40aec5u, 0 }, { 0x40aedbu, 0 }, { 0x40af6fu, 0 }, { 0x40afcbu, 0 }, { 0x40affeu, 0 }, { 0x40b03eu, 0 },
     { 0x40b043u, 0 }, { 0x40b048u, 0 }, { 0x40b04du, 0 },
     /* the game's update 0x438230 (gupdate.c): its unported callees and its 24 virtual updates */
-    { 0x438300u, 0 }, { 0x438625u, 0 }, { 0x43862au, 0 },
+    { 0x438300u, 0 }, { 0x438625u, 0 },
     { 0x43833bu, 5 }, { 0x438672u, 5 }, { 0x43872cu, 5 }, { 0x438766u, 5 }, { 0x438788u, 5 }, { 0x4387aau, 5 }, { 0x4387c3u, 5 },
     { 0x43891eu, 5 }, { 0x438d39u, 5 }, { 0x438d68u, 5 }, { 0x438d95u, 5 }, { 0x438dc4u, 5 }, { 0x438df4u, 5 }, { 0x438e24u, 5 },
     { 0x438e54u, 5 }, { 0x438e84u, 5 }, { 0x438eb4u, 5 }, { 0x438ee6u, 5 }, { 0x438f14u, 5 }, { 0x438f56u, 5 }, { 0x438f86u, 5 },

@@ -135,7 +135,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
-       H_HUD_SET, H_ITEM_CAP,
+       H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -340,7 +340,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -446,7 +446,6 @@ static void b_u4c03c0(void) { gate_call(0x4c03c0u, gate_sp_mapload(8, 0), 0, NUL
 static void b_u44f1b0(void) { gate_call(0x44f1b0u, gate_sp_mapload(9, 0), 0, NULL, 0); }
 static void b_u44ea80(void) { gate_call(0x44ea80u, gate_sp_mapload(10, 0), 0, NULL, 0); }
 static void b_bgm_play(int32_t id, int32_t x) { const uint32_t a[2] = { (uint32_t)id, (uint32_t)x }; gate_call(0x43df10u, gate_sp_mapload(11, 0), 0, a, 2); }
-static void b_ml_42ecf0(void) { gate_call(0x42ecf0u, gate_sp_mapload(12, 0), 0, NULL, 0); }
 static void b_u4d5d90(const void *p) { const uint32_t a[1] = { A(p) }; gate_call(0x4d5d90u, gate_sp_mapload(13, 0), 0, a, 1); }
 static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(3), 0, NULL, 0); }
 /* the regions' virtual resets (thiscall, slot 0 of the object's vtable): 0x4397ff in FUN_004397e0 (sub esp,0Ch; 4 pushes:
@@ -521,7 +520,7 @@ static int32_t b_map_change(int32_t map, int32_t force)
 }
 /* the game's update FUN_00438230 (sub esp,2Ch; push ebx: entry − 0x30 — the time attack's start 0x438300 runs there; then 3
  * pushes: its body, entry − 0x3c, where every other call site runs: 0x438564 (→ 0x4dd770, one pushed argument) 0x438625
- * (→ 0x4352c0, ECX) 0x43862a (→ 0x42ecf0) 0x4388f6 (→ 0x4362f0, ECX) 0x43901b
+ * (→ 0x4352c0, ECX) 0x4388f6 (→ 0x4362f0, ECX) 0x43901b
  * (→ 0x43c1e0) and the 24 virtual updates `call [vt+8]` (gupdate.c gupdate_sites) */
 static long g_gug[9];
 static uint32_t gate_sp_gupd(int k, uint32_t off)
@@ -532,7 +531,6 @@ static uint32_t gate_sp_gupd(int k, uint32_t off)
 }
 static void b_ta_start(void) { gate_call(0x4a0a20u, gate_sp_gupd(0, 0x30), 0, NULL, 0); }
 static void b_u4352c0(void *o) { gate_call(0x4352c0u, gate_sp_gupd(2, 0x3c), A(o), NULL, 0); }
-static void b_u42ecf0(void) { gate_call(0x42ecf0u, gate_sp_gupd(3, 0x3c), 0, NULL, 0); }
 static void b_vupdate(gobj *o, uint32_t site) { gate_call(G32(G32(A(o)) + 8), gate_sp_gupd(8, 0x3c), A(o), NULL, 0); }
 /* the frame FUN_0040ae90 (push ecx; push ebx: entry − 8 — its device reset 0x40aebb, frame_pre 0x40aec5, lag notice 0x40aedb
  * run there; then 2 pushes: the sub-step loop's entry − 0x10 — 0x40af6f (→ 0x4d3fe0) 0x40afcb (→ 0x446380, one pushed
@@ -575,6 +573,45 @@ static int32_t b_ani_load(ani_file *f, int32_t id)
     const uint32_t a[1] = { (uint32_t)id };
     return (int32_t)gate_call(0x401540u, ((e - 4) & ~7u) - 0x53c - 12, A(f), a, 1);
 }
+/* the stats update FUN_0042ecf0 (push −1; push handler; push fs:0; sub esp,84h; 3 pushes: its body ESP entry − 0x9c, where every
+ * call site runs). Its context: it replaced (its entry ESP), or a port caller's at its call site: the game update's body
+ * (entry − 0x3c) − 4, the map load's (entry − 0x160) − 4, the map load under the map change's port */
+static long g_psg[8];
+static uint32_t gate_sp_psupd(int k)
+{
+    if (!g_gc_n) rh_fatal("gates: a stats-update call site outside 0x42ecf0");
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    switch (g_gc_kind[g_gc_n - 1]) {
+    case GC_PSUPD: break;
+    case GC_GUPD: e = e - 0x3c - 4; break;
+    case GC_MAPLOAD: e = e - 0x160 - 4; break;
+    case GC_GLOAD: e = e - 0x38 - 4 - 0x160 - 4; break;
+    default: rh_fatal("gates: a stats-update call site outside 0x42ecf0 (%d)", g_gc_kind[g_gc_n - 1]);
+    }
+    g_psg[k]++;
+    return e - 0x9c;
+}
+static uint32_t fb32(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
+static void *b_popup_new(void *o) { return (void *)(uintptr_t)gate_call(0x490520u, gate_sp_psupd(0), A(o), NULL, 0); }
+static void *b_fx_spawn(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h, float i,
+                        int32_t j, int32_t k, int32_t l)
+{
+    const uint32_t v[12] = { (uint32_t)id, A(a), A(b), A(c), (uint32_t)e, (uint32_t)f, (uint32_t)g, fb32(h), fb32(i), (uint32_t)j, (uint32_t)k, (uint32_t)l };
+    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_psupd(1), 0, v, 12);
+}
+static void b_fx_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d)
+{
+    const uint32_t v[5] = { A(m), A(a), A(b), A(c), (uint32_t)d };
+    gate_call(0x4283c0u, gate_sp_psupd(2), A(fx), v, 5);
+}
+static void b_popup_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale)
+{
+    const uint32_t v[4] = { (uint32_t)a, A(s), rgb, fb32(scale) };
+    gate_call(0x4901f0u, gate_sp_psupd(3), A(o), v, 4);
+}
+static void b_se_play(int32_t a, int32_t b) { const uint32_t v[2] = { (uint32_t)a, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_psupd(4), 0, v, 2); }
+static void b_heal(gplayer *pl, float x) { const uint32_t v[1] = { fb32(x) }; gate_call(0x46c7a0u, gate_sp_psupd(5), A(pl), v, 1); }
+static void b_u46c760(void) { gate_call(0x46c760u, gate_sp_psupd(6), 0, NULL, 0); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -680,7 +717,7 @@ static void bind_port(void)
                                 (const uint8_t *)(uintptr_t)0x5676aeu, (void *)(uintptr_t)0x578c18u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437f50u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x437d30u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437440u };
-    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_u4352c0, b_u42ecf0, b_vupdate };
+    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_u4352c0, b_vupdate };
     g_rs_overlay_vp = (const D3DVIEWPORT9 *)(uintptr_t)0x569e68u;
     g_ripples_cb = (void (*)(drawrec *, uint32_t))(uintptr_t)0x43bd80u;
     g_identity = (const float *)(uintptr_t)0x569ae0u;
@@ -700,13 +737,16 @@ static void bind_port(void)
                             (const uint32_t *)(uintptr_t)0x5780f8u, (gcams *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u,
                             (gentries *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
     g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_tex_sweep };
+    g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
+                                    (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
+    g_ps_update_calls = (ps_update_calls){ b_popup_new, b_fx_spawn, b_fx_xform, b_popup_text, b_se_play, b_heal, b_u46c760 };
     g_gmapload = (gmapload_refs){ (int32_t *)(uintptr_t)0x5676f8u, (uint8_t *)(uintptr_t)0x577d05u, (uint8_t *)(uintptr_t)0x577d04u,
                                   (uint8_t *const *)(uintptr_t)0x578bfcu, (const uint32_t *)(uintptr_t)0x577cecu, (float *)(uintptr_t)0x5777c4u,
                                   (float *)(uintptr_t)0x577cd8u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,
                                   (const int32_t *)(uintptr_t)0x578c14u, (const uint8_t *)(uintptr_t)0x5676acu, (uint32_t *)(uintptr_t)0x578a78u,
                                   (float *)(uintptr_t)0x578a74u };
     g_gmapload_calls = (gmapload_calls){ b_demo_new, b_demo_start, b_title_start, b_ml_fade, b_region_load, b_xx_new, b_xx_setup,
-                                         b_place, b_u4c03c0, b_u44f1b0, b_u44ea80, b_bgm_play, b_ml_42ecf0, b_u4d5d90 };
+                                         b_place, b_u4c03c0, b_u44f1b0, b_u44ea80, b_bgm_play, b_u4d5d90 };
     g_gregion_calls = (gregion_calls){ b_cam, b_cam_first, b_zone, b_entry };
     g_gcams = (gcams_refs){ (gplayer **)(uintptr_t)0x578a7cu, (gplayer **)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c5cu,
                             (const int32_t *)(uintptr_t)0x5a0ae4u, (const uint8_t *)(uintptr_t)0x578c00u, (const uint8_t *)(uintptr_t)0x5676abu };
@@ -2787,6 +2827,10 @@ static void rep_ml(hframe *f)
 {
     if (f->h == &H[H_MAP_LOAD]) { g_mls[0]++; gc_push(GC_MAPLOAD, f->esp); f->r_eax = (uint32_t)map_load(); gc_pop(); }
     else if (f->h == &H[H_ITEM_CAP]) { g_mls[7]++; f->r_eax = (uint32_t)ps_item_cap(); }
+    else if (f->h == &H[H_PS_UPDATE]) {
+        g_psg[7] += g_ps->dirty != 0;
+        gc_push(GC_PSUPD, f->esp); ps_update(); gc_pop();
+    }
     else ml_port(f);
 }
 static long g_env[4];    /* environment frames, entries updates, fog blends, exits (replaced) */
@@ -3209,6 +3253,7 @@ static hook_t H[H_N] = {
     [H_RV_CLIP]         = { "rv_clip",             0x4c5100u, 0, pre_ml, post_ml, rep_ml },
     [H_HUD_SET]         = { "hud_set",             0x444270u, 16, pre_ml, post_ml, rep_ml },
     [H_ITEM_CAP]        = { "ps_item_cap",         0x445990u, 0, NULL, post_ml, rep_ml },
+    [H_PS_UPDATE]       = { "ps_update",           0x42ecf0u, 0, NULL, NULL, rep_ml },
     [H_HUD_COLOR]       = { "hud_color",           0x444190u, 0, pre_hudu, post_hudu, rep_hudu, .tail = 1 },   /* 0x4444a4 / 0x4444ca: jmp */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
@@ -3368,10 +3413,13 @@ void rh_hooks_report(void)
     if (H[H_PUMP].mode == 2)
         rh_log("hook-note pump_frame gates device reset %ld frame_pre %ld lag %ld input %ld pause %ld step %ld flush %ld sweep %ld credits %ld/%ld\n",
                g_pfg[0], g_pfg[1], g_pfg[2], g_pfg[3], g_pfg[4], g_pfg[5], g_pfg[6], g_pfg[7], g_pfg[8], g_pfg[9]);
+    if (H[H_PS_UPDATE].mode == 2)
+        rh_log("hook-note ps_update replaced dirty %ld gates popup %ld fx %ld xform %ld text %ld se %ld heal %ld 46c760 %ld\n",
+               g_psg[7], g_psg[0], g_psg[1], g_psg[2], g_psg[3], g_psg[4], g_psg[5], g_psg[6]);
     if (H[H_MAP_LOAD].mode == 2)
         rh_log("hook-note map_load loads %ld gates demo new %ld start %ld title %ld fade %ld region %ld xx new %ld setup %ld place %ld "
-               "4c03c0 %ld 44f1b0 %ld 44ea80 %ld bgm %ld 42ecf0 %ld 4d5d90 %ld\n", g_mls[0], g_mlg[0], g_mlg[1], g_mlg[2], g_mlg[3], g_mlg[4],
-               g_mlg[5], g_mlg[6], g_mlg[7], g_mlg[8], g_mlg[9], g_mlg[10], g_mlg[11], g_mlg[12], g_mlg[13]);
+               "4c03c0 %ld 44f1b0 %ld 44ea80 %ld bgm %ld 4d5d90 %ld\n", g_mls[0], g_mlg[0], g_mlg[1], g_mlg[2], g_mlg[3], g_mlg[4],
+               g_mlg[5], g_mlg[6], g_mlg[7], g_mlg[8], g_mlg[9], g_mlg[10], g_mlg[11], g_mlg[13]);
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
@@ -3379,8 +3427,8 @@ void rh_hooks_report(void)
         rh_log("hook-note hud_update calls %ld main %ld ring turned %ld wrapped %ld trail down %ld up %ld reached %ld; hud_color %ld\n",
                g_hudu[0], g_hudu[1], g_hudu[2], g_hudu[3], g_hudu[4], g_hudu[5], g_hudu[6], g_hudc);
     if (H[H_GAME_UPDATE].mode == 2)
-        rh_log("hook-note game_update gates ta %ld 4352c0 %ld 42ecf0 %ld virtual updates %ld\n",
-               g_gug[0], g_gug[2], g_gug[3], g_gug[8]);
+        rh_log("hook-note game_update gates ta %ld 4352c0 %ld virtual updates %ld\n",
+               g_gug[0], g_gug[2], g_gug[8]);
     if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
         rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
                g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);

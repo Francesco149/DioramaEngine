@@ -1,6 +1,7 @@
 /* gupdate.c — the game's update. See gupdate.h. x87: retail's float stores forced (f32), its constants are the doubles
  * of float values (hex literals). */
 #include "gupdate.h"
+#include "pstats.h"
 #include <string.h>
 #include <d3d9.h>
 #include <d3dx9math.h>
@@ -22,20 +23,20 @@
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
 static uint32_t s_ta_now, s_ta_split, s_hud_color, s_equip, s_zero3[3];
-static float s_map_ready, s_blur, s_blur_rate, s_fade, s_fade_rate, s_hud_alpha, s_hud_dim;
+static float s_hp, s_blur, s_blur_rate, s_fade, s_fade_rate, s_hud_alpha, s_hud_dim;
 /* PORT-DEBT(update-draws, stub, 0x437f50): the lantern's draw and the second HUD record's 0x437440 are not ported — the
  * port's own build queues no record for them */
 static void cb_hud(drawrec *r, uint32_t arg) { hud_task(r, arg); }
-gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799b8, &s_frames, &s_ta_on, &s_ta_run, &s_map_ready,
+gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799b8, &s_frames, &s_ta_on, &s_ta_run, &s_hp,
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, 0,
                            0, cb_hud, 0 };
-/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0 and the objects' virtual
- * updates are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0 and the objects' virtual updates
+ * are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
 static void no_obj(void *o) {}
 static void no_vupdate(gobj *o, uint32_t site) {}
-gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_vupdate };
+gupdate_calls g_gupdate_calls = { no_call, no_obj, no_vupdate };
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 const float *g_identity = s_identity;
 
@@ -265,7 +266,7 @@ void game_update(void)
         const int32_t ta = *g->ta_on;
         ++*g->frames;
         if (ta) {
-            if (*g->ta_run && 1.0f <= *g->map_ready) {
+            if (*g->ta_run && 1.0f <= *g->hp) {
                 ++*g->ta_now;
                 ++*g->ta_split;
             }
@@ -292,7 +293,7 @@ void game_update(void)
         g_rmatfx->wind_t = f32((long double)v->wave * 0x1.921fb6p-6);   /* 0x52feb0 (2π/256) */
     }
     g_gupdate_calls.u4352c0(g->obj578c18);
-    g_gupdate_calls.u42ecf0();
+    ps_update();                                                /* 0x42ecf0 */
     if (!frozen && *g_genv.on)
         for (int k = 0; k < 3; k++)
             if (g_hud.objs[k].on) hud_update(&g_hud.objs[k]);   /* 0x4442c0 */

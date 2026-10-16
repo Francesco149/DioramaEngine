@@ -19,7 +19,7 @@ typedef struct gupdate_refs {             /* where its inputs live (retail addre
     int32_t *frames;                      /* 0x579d0c frames run */
     int32_t *ta_on;                       /* 0x579cf0 time attack (2: start it, 0x4a0a20) */
     const int32_t *ta_run;                /* 0x579cf4 its clock runs */
-    const float *map_ready;               /* 0x579a6c */
+    const float *hp;                      /* 0x579a6c the player's HP (pstate.stats) */
     uint32_t *ta_now, *ta_split;          /* 0x577cfc / 0x577cf8 */
     float *blur, *blur_rate;              /* 0x579950 / 0x579954 the radial blur toward 0 or 1 */
     float *fade, *fade_rate;              /* 0x579948 / 0x57994c the layer-12 fade */
@@ -43,7 +43,6 @@ extern gupdate_refs g_gupdate;
 typedef struct gupdate_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*ta_start)(void);               /* 0x438300 → 0x4a0a20 */
     void (*u4352c0)(void *o);             /* 0x438625 → 0x4352c0 (thiscall) */
-    void (*u42ecf0)(void);                /* 0x43862a → 0x42ecf0 */
     void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` */
 } gupdate_calls;
 extern gupdate_calls g_gupdate_calls;

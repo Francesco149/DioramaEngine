@@ -116,7 +116,6 @@ typedef struct gmapload_calls {           /* the unported callees, one per retai
     void (*u44f1b0)(void);                /* 0x44015a → 0x44f1b0 */
     void (*u44ea80)(void);                /* 0x440185 → 0x44ea80 */
     void (*bgm_play)(int32_t id, int32_t a);   /* 0x44019a → 0x43df10 */
-    void (*u42ecf0)(void);                /* 0x4401b3 → 0x42ecf0 */
     void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (the light set and its scale, 8 bytes) */
 } gmapload_calls;
 extern gmapload_calls g_gmapload_calls;

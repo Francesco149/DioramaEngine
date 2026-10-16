@@ -10,7 +10,7 @@ typedef struct gfade_refs {               /* where its inputs live (retail addre
     uint32_t *key;                        /* 0x573590 the records' batch key (0x09000000 after a reset; the transition's + 1) */
     const uint8_t *follow;                /* 0x578c00 the view follows the camera (no records without it) */
     const uint8_t *transition;            /* 0x579980 (gvisit.unk_980) the transition's record */
-    const float *map_ready;               /* 0x579a6c ≥ 1: an arrived fade changes the map … */
+    const float *hp;                      /* 0x579a6c the player's HP (pstate.stats): alive, an arrived fade changes the map … */
     const uint8_t *no_exit;               /* 0x577d05 … unless exits are off — */
     const uint8_t *fade_bgm;              /* 0x577d04 — or always while the music fades out */
     uint8_t *visit_spawn;                 /* 0x5798cc [0x64] the visit block's entrance record */

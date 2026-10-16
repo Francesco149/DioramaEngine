@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **413 retail functions** cited (146,838 of 938,608 game bytes, 15.64%), 320 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **50** open — `docs/port-debt.md`.
+- Port: **414 retail functions** cited (148,406 of 938,608 game bytes, 15.81%), 321 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **51** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -126,9 +126,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   (`src/rhud.c`; the ring's turn unrun: no sword switch in the corpus), and the map load `0x43fac0` (`src/gload.c`: the
   title / demo windows, the chained region loads, the HUD's setter `0x444270`, the flash's reset `0x442980` / `0x442810` /
   `0x4426d0`, the clip range `0x4c5100`, the item cap `0x445990`, the directory `0x43d020`; 14 callees behind gates:
-  PORT-DEBT mapload-calls; unrun: GoXx's set-up on s_020c, the player's placement, `0x4d5d90`). **★ NEXT: `0x42ecf0`**
-  (1.5 KB, per game update and per map load: gated twice), then **the region load `0x43e070`** (2.8 KB, under the map
-  load), the input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
+  PORT-DEBT mapload-calls; unrun: GoXx's set-up on s_020c, the player's placement, `0x4d5d90`), and the stats update
+  `0x42ecf0` (`src/pstats.c`: the swords' attack, the level-ups with their popup, the base stats, the equipment, the
+  player's copy; PORT-DEBT psupdate-calls). **★ NEXT: the region load `0x43e070`** (2.8 KB, under the map load), then the
+  input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

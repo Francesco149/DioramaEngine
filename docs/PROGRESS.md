@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the stats update
+- `src/pstats.c`: `FUN_0042ecf0` (pstate's dirty bits: 0x10 the swords' attack from the status curves 0x578aa0 by level;
+  1 the level from the Exp — the next level's Exp and the current one's start summed from the curve, a level-up (to 60)
+  queues the "Level Up" popup with its effect over the player and a sound —; 4 the base stats lerped by (level − 1) / 59,
+  floored, plus the bonuses (max HP keeps the HP's distance); 0x20 the stats = base + equipment (0x42e870 on the equip
+  block's first 0x40 bytes), a level-up heals; 0x40 the player's copy). The game update and the map load call it
+  directly. Named: pstate.bonus / unk_e8 / dirty, `pcurve`, `gplayer.stats` / kind / unk_46e / unk_8e8; the field the
+  fade and the game update called map_ready is the player's HP.
+- Evidence: corpus --check PASS; hybrid 266 port functions → 9/9 = pure (6 level-ups, 5 heals); the standalone port
+  presents 600 frames.
+
 ## 2026-10-16 — the map load
 - `src/gload.c`: `FUN_0043fac0` (the flash reset after the first change; the map's state reset — the light set, the music,
   the wind's phases, the bounds, the boss / time-attack flags, the actor kinds' counts, the clip range 1 / 500 —; the

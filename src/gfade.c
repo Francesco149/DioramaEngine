@@ -11,10 +11,10 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 
 static uint32_t s_key;
 static uint8_t s_follow, s_transition, s_no_exit, s_fade_bgm, s_visit_spawn[0x64];
-static float s_map_ready;
+static float s_hp;
 /* PORT-DEBT(transition-draw, stub, 0x442af0): the transition's draw callback is not ported — the port's own build queues
  * no record for it */
-gfade_refs g_gfade = { &s_key, &s_follow, &s_transition, &s_map_ready, &s_no_exit, &s_fade_bgm, s_visit_spawn, 0,
+gfade_refs g_gfade = { &s_key, &s_follow, &s_transition, &s_hp, &s_no_exit, &s_fade_bgm, s_visit_spawn, 0,
                        flash_cb };
 /* PORT-DEBT(map-change-start, stub, 0x43dcb0): Steam's rich presence and the change's flags are not ported — the port's own
  * build refuses the change */
@@ -46,7 +46,7 @@ void fade_update(rflash *f)
     if (!(f->target == f->alpha)) {
         approach(&f->alpha, f->target, f32((long double)f->speed * g_pacer_cfg->step));
     } else if (f->pending_map) {
-        if ((1.0f <= *g_gfade.map_ready && !*g_gfade.no_exit) || *g_gfade.fade_bgm) fade_done(f->pending_map, f->spawn, 1);
+        if ((1.0f <= *g_gfade.hp && !*g_gfade.no_exit) || *g_gfade.fade_bgm) fade_done(f->pending_map, f->spawn, 1);
         f->pending_map = 0;
     }
     if (!*g_gfade.follow) return;

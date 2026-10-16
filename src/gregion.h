@@ -5,6 +5,7 @@
  * pointers; tools/rhost binds them. */
 #pragma once
 #include <stdint.h>
+#include "pstats.h"
 
 typedef struct gplayer {                  /* the actor fields the camera, the exits and the checkpoint use (the player
                                            * 0x578a80, the camera's subject 0x578a7c) */
@@ -13,8 +14,10 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     uint8_t unk_018[0x38];
     float pos[3];                         /* +0x50 */
     uint8_t unk_05c[0x78];
-    float max_hp, hp;                     /* +0xD4 */
-    uint8_t unk_0dc[0x90];
+    pstats stats;                         /* +0x0D4 the player's: a copy of pstate's (0x42ecf0) */
+    uint8_t unk_108[0x5c];
+    int32_t kind;                         /* +0x164 (GoActor's record; 13 the player's) */
+    uint8_t unk_168[4];
     uint32_t flags16c;                    /* +0x16C bit 5 */
     uint8_t unk_170[0x210];
     float unk_380;                        /* +0x380 (+ unk_408: the camera's height on it) */
@@ -28,12 +31,16 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     float walk_to[2];                     /* +0x43C x, z */
     uint8_t unk_444[4];
     float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
-    uint8_t unk_450[0x88];
+    uint8_t unk_450[0x1e];
+    uint8_t unk_46e;                      /* +0x46E (the level-up effect's argument) */
+    uint8_t unk_46f[0x69];
     float unk_4d8;                        /* +0x4D8 */
     uint8_t unk_4dc[0xb2];
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5 */
     uint8_t unk_58f[0x125];
     int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
+    uint8_t unk_6b8[0x230];
+    int32_t unk_8e8;                      /* +0x8E8 (5: a level-up doesn't heal) */
 } gplayer;
 
 typedef struct gshape {                   /* a region's volume: a box about an origin, turned about y */
@@ -153,7 +160,8 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 } gentries;
 
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(gplayer) == 0x6b8 && __builtin_offsetof(gplayer, hp) == 0xd8 && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
+_Static_assert(sizeof(gplayer) == 0x8ec && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
+               __builtin_offsetof(gplayer, unk_46e) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");

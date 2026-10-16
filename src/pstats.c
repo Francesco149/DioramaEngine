@@ -1,6 +1,10 @@
 /* pstats.c — the player's stats from the equipment. See pstats.h. x87: retail's operand order. */
 #include <string.h>
 #include "pstats.h"
+#include "gregion.h"
+#include "gobj.h"
+#include "crt.h"
+#include <math.h>
 
 static pstate s_ps;
 static pitem s_items[90];
@@ -102,4 +106,129 @@ int32_t ps_item_cap(void)
     /* PORT-DEBT(cap-difficulty-range, simplified, 0x445995): a difficulty outside 0..2 makes retail read unrelated .rdata
      * around the table; the port returns 0 */
     return d >= 0 && d <= 2 ? ps_cap_tab[d] : 0;
+}
+
+static pcurve s_curve;
+static int32_t s_sword_lv[3], s_hp_at_level;
+static float s_exp_base;
+static gplayer *s_player;
+ps_update_refs g_ps_update = { &s_curve, s_sword_lv, &s_hp_at_level, &s_exp_base, &s_player };
+/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0), effect (0x429a20 0x4283c0) and sound
+ * (0x4432a0), the heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
+static void *no_new(void *o) { return 0; }
+static void *no_fx(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h, float i,
+                   int32_t j, int32_t k, int32_t l) { return 0; }
+static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
+static void no_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale) {}
+static void no_se(int32_t a, int32_t b) {}
+static void no_heal(gplayer *pl, float v) {}
+static void no_call(void) {}
+ps_update_calls g_ps_update_calls = { no_new, no_fx, no_xform, no_text, no_se, no_heal, no_call };
+
+static inline float pf32(long double x) { volatile float v = (float)x; return v; }
+
+/* the level-up: the popup "Level Up" over the player (its effect 99 on the player's transform), the sound */
+static void level_up(void)
+{
+    const ps_update_calls *c = &g_ps_update_calls;
+    void *o = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);              /* 0x42eb20 */
+    /* (retail's EH frame frees the slot if the constructor throws: as the map load's, PORT-DEBT ctor-unwind) */
+    if (o) o = c->popup_new(o);
+    if (o) {
+        char text[32] = "Level Up";                                  /* .rdata 0x52fbfc, the rest zeros */
+        gplayer *p = *g_ps_update.player;
+        if (p) {
+            const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537380 / 0x537390 */
+            float a[3], b[3], d[3];
+            memcpy(a, one, 12); memcpy(b, zero, 12); memcpy(d, zero, 12);
+            void *fx = c->fx_spawn(99, d, b, a, p->unk_46e, 0, 0, 0.0f, 1.0f, 0, 0, -1);
+            if (fx) {
+                float e[3], f[3], g[3];
+                memcpy(e, zero, 12); memcpy(f, zero, 12); memcpy(g, one, 12);
+                c->fx_xform(fx, (const uint8_t *)p + 0x20, e, f, g, 2);
+            }
+            float *at = (float *)((uint8_t *)o + 0x50);              /* GoPopup's position */
+            at[0] = p->pos[0];
+            at[1] = pf32((long double)p->pos[1] + 0.5);              /* .rdata 0x52dab8 */
+            at[2] = p->pos[2];
+            c->popup_text(o, 0, text, 0xff00u, 0x1.4cccccp-1f);      /* .rdata 0x52f824 (0.65) */
+        }
+    }
+    c->se_play(5, 0x400);
+}
+
+/* a level's lerp, floored, plus its bonus */
+static float lerp_floor(const float *lh, float u) { return pf32(floor(pf32(((long double)lh[1] - lh[0]) * u + lh[0]))); }
+
+/* FUN_0042ecf0: the swords' attack from their levels (0x10); the level from the Exp — while it reaches the next level's,
+ * level up (to 60) with the popup —, the next level's Exp and the current one's start (1, while alive); the base stats
+ * from the level (4: max HP keeps the HP's distance to it); the stats = the base + the equipment (0x20, the HP at most the
+ * max; a level-up while alive heals); the player's copy (0x40, once it is the player) */
+void ps_update(void)
+{
+    pstate *ps = g_ps;
+    const pcurve *cv = g_ps_update.curve;
+    const ps_update_calls *c = &g_ps_update_calls;
+    if (!ps->dirty) return;
+    int up = 0;
+    if (ps->dirty & 0x10) {
+        ps->dirty = (ps->dirty ^ 0x10) | 0x20;
+        for (int k = 0; k < 3; k++) {
+            ps->equip.sword[k].atk = cv->atk[k][ps->equip.sword[k].level];
+            g_ps_update.sword_lv[k] = ps->equip.sword[k].level;
+        }
+        ps->equip.sword[3].atk = cv->atk3;
+    }
+    if (ps->dirty & 1) {
+        ps->dirty = (ps->dirty ^ 1) | 0x40;
+        if (ps->stats.hp >= 1.0f) {
+            for (;;) {
+                if ((uint32_t)ps->stats.level >= 60) { ps->next_exp = 0.0f; *g_ps_update.exp_base = 0.0f; break; }
+                ps->next_exp = 0.0f;
+                *g_ps_update.exp_base = 0.0f;
+                const uint32_t n = (uint32_t)ps->stats.level;
+                const float d = pf32((long double)cv->exp[1] - cv->exp[0]);
+                for (uint32_t i = 0; i < n; i++)
+                    ps->next_exp = pf32((long double)i / 59.0 * d + cv->exp[0] + ps->next_exp);   /* .rdata 0x52fc08 */
+                for (uint32_t i = 0; i < n - 1; i++)
+                    *g_ps_update.exp_base = pf32((long double)i / 59.0 * d + cv->exp[0] + *g_ps_update.exp_base);
+                if (!(ps->stats.exp >= ps->next_exp)) break;
+                *g_ps_update.hp_at_level = crt_ftol(ps->stats.hp);
+                ps->dirty |= 4;
+                ps->stats.level = (int32_t)(n + 1);
+                up = 1;
+                level_up();
+            }
+        }
+    }
+    if (ps->dirty & 4) {
+        ps->dirty = (ps->dirty ^ 4) | 0x60;
+        const float u = pf32(pf32((long double)(uint32_t)ps->stats.level - 1.0) / 59.0);   /* .rdata 0x52c080, 0x52fc08 */
+        const float mh = pf32((long double)lerp_floor(cv->hp, u) + ps->bonus[0]);
+        ps->stats.hp = pf32((long double)mh - ps->base_max_hp + ps->stats.hp);
+        ps->base_max_hp = mh;
+        ps->base_str = pf32((long double)lerp_floor(cv->str, u) + ps->bonus[1]);
+        ps->base_def = pf32((long double)lerp_floor(cv->def, u) + ps->bonus[2]);
+        ps->base_unk = pf32((long double)ps->unk_e8 * cv->unk_mul + cv->unk_add);
+    }
+    gplayer *pl;
+    if (ps->dirty & 0x20) {
+        ps->stats.max_hp = ps->base_max_hp;
+        ps->stats.str = ps->base_str;
+        ps->stats.def = ps->base_def;
+        ps->stats.unk_10 = ps->base_unk;
+        ps->dirty = (ps->dirty ^ 0x20) | 0x40;
+        ps_equip_fx(&ps->stats, &ps->equip, (pequip_fx *)&ps->equip);   /* the effects: the equip block's first 0x40 bytes */
+        if (ps->stats.max_hp < ps->stats.hp) ps->stats.hp = ps->stats.max_hp;
+        pl = *g_ps_update.player;
+        if (up && pl && pl->stats.hp >= 1.0f && pl->unk_8e8 != 5) c->heal(pl, 9999.0f);   /* .rdata 0x52fbf8 */
+    }
+    pl = *g_ps_update.player;
+    if (ps->dirty & 0x40) {
+        if (pl && pl->kind == 13) {
+            memcpy(&pl->stats, &ps->stats, sizeof(pstats));
+            ps->dirty ^= 0x40;
+        }
+        c->u46c760();
+    }
 }
