@@ -124,7 +124,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
-       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_SKY_UPDATE, H_EFFECT_UPDATE,
+       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_SKY_UPDATE, H_EFFECT_UPDATE, H_POPUP_UPDATE,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
@@ -830,6 +830,8 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_rpopup = (rpopup_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
+                              (void (*)(drawrec *, uint32_t))(uintptr_t)0x4905b0u };
     g_rcursor = (rcursor_refs){ (const int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (const uint8_t *)(uintptr_t)0x578c01u,
                                 (const uint8_t *)(uintptr_t)0x578c00u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,
                                 (gplayer *const *)(uintptr_t)0x578a80u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x435040u };
@@ -1947,6 +1949,8 @@ static void rep_fx_ribbon(hframe *f)
 static long g_sky;
 static void rep_sky_draw(hframe *f) { g_sky++; sky_draw((drawrec *)(uintptr_t)f->a[0], (rsky *)(uintptr_t)f->a[1]); }
 static long g_skyu;
+static long g_ppu;
+static void rep_popup_update(hframe *f) { g_ppu++; popup_update((rpopup *)(uintptr_t)f->ecx); }
 static void rep_effect_update(hframe *f) { g_efg[1]++; gc_push(GC_EFFECT, f->esp); effect_update((geffect *)(uintptr_t)f->ecx); gc_pop(); }
 static void rep_sky_update(hframe *f) { g_skyu++; sky_update((rsky *)(uintptr_t)f->ecx); }
 static long g_pose[3];   /* anim_pose (hooked calls): calls, tracks sampled, blended (blend != 0) */
@@ -3383,6 +3387,7 @@ static hook_t H[H_N] = {
     [H_FX_RIBBON]       = { "fx_ribbon_draw",      0x4bb280u, 0, NULL, NULL, rep_fx_ribbon, .entry = 1 },
     [H_SKY_DRAW]        = { "sky_draw",            0x498010u, 0, NULL, NULL, rep_sky_draw, .entry = 1 },
     [H_EFFECT_UPDATE]   = { "effect_update",       0x4284b0u, 0, NULL, NULL, rep_effect_update, .entry = 1 },   /* GoEffect's slot 2 */
+    [H_POPUP_UPDATE]    = { "popup_update",        0x490800u, 0, NULL, NULL, rep_popup_update, .entry = 1 },   /* GoPopup's slot 2 */
     [H_SKY_UPDATE]      = { "sky_update",          0x4981a0u, 0, NULL, NULL, rep_sky_update, .entry = 1 },   /* GoSkyBox's slot 2: virtual calls */
     [H_ANIM_POSE]       = { "anim_pose",           0x4e3b80u, 0x18, NULL, NULL, rep_anim_pose },
     [H_ACTOR_DRAW]      = { "actor_draw",          0x429a00u, 0, NULL, NULL, rep_actor_draw, .entry = 1 },
@@ -3615,6 +3620,7 @@ void rh_hooks_report(void)
     if (H[H_FX_RIBBON].mode == 2) rh_log("hook-note fx_ribbon_draw calls %ld segments %ld saturated %ld\n", g_fxr[0], g_fxr[1], g_fxr[2]);
     if (H[H_SKY_DRAW].mode == 2) rh_log("hook-note sky_draw calls %ld\n", g_sky);
     if (H[H_SKY_UPDATE].mode == 2) rh_log("hook-note sky_update calls %ld\n", g_skyu);
+    if (H[H_POPUP_UPDATE].mode == 2) rh_log("hook-note popup_update calls %ld\n", g_ppu);
     if (H[H_EFFECT_UPDATE].mode == 2) rh_log("hook-note effect_update calls %ld checks %ld\n", g_efg[1], g_efg[0]);
     if (H[H_ANIM_POSE].mode == 2) rh_log("hook-note anim_pose (hooked calls) %ld tracks %ld blended %ld\n", g_pose[0], g_pose[1], g_pose[2]);
     if (H[H_ACTOR_DRAW].mode == 2)

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**437 functions / 159,099 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.95% of bytes); 336 with an rhost hook.
+**438 functions / 159,458 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.99% of bytes); 337 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -225,6 +225,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
 | `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
+| `0x490800` | `method_GoPopup_virtual_8_490800` | 359 | `popup_update` | src/rfx.c, src/rfx.h |
 | `0x495150` | `sub_495150` | 122 | `box_test` | src/gmath.c, src/gmath.h |
 | `0x495df0` | `MempoolAlloc_495DF0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x495ee0` | `MempoolAlloc_495EE0` | 234 | `pool_alloc` | src/gobj.c |

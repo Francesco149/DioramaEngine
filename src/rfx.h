@@ -54,7 +54,9 @@ typedef struct rfx_particle {             /* 0x4a47c0's record argument (queued 
 typedef struct rpopup {                   /* GoPopup: 0x4905b0's record argument (queued by its update 0x490800) */
     uint8_t unk_000[0x50];
     float pos[3];                         /* +0x50 */
-    uint8_t unk_05c[0x10c];
+    uint8_t unk_05c[0x104];
+    const struct gobj *owner;             /* +0x160 it follows (0.75 above its position) */
+    uint32_t age;                         /* +0x164 whole sub-steps lived: fades in over 14, holds n + 21, fades out over 8 */
     uint32_t rgb;                         /* +0x168 */
     float alpha;                          /* +0x16c the vertex alpha (float-bits factor) */
     float t;                              /* +0x170 the first pair's phase; each next one 2 less */
@@ -114,7 +116,8 @@ _Static_assert(sizeof(rfx_ribbon) == 0x14, "rfx_ribbon");
 _Static_assert(__builtin_offsetof(rflash, v) == 0x14 && __builtin_offsetof(rflash, pending_map) == 0x74 && sizeof(rflash) == 0xdc, "rflash");
 _Static_assert(__builtin_offsetof(rfx_bill, back) == 0x188 && __builtin_offsetof(rfx_bill, ground) == 0x19c &&
                __builtin_offsetof(rfx_bill, v) == 0x1d4, "rfx_bill");
-_Static_assert(__builtin_offsetof(rpopup, n) == 0x194 && __builtin_offsetof(rpopup, verts) == 0x298, "rpopup");
+_Static_assert(__builtin_offsetof(rpopup, n) == 0x194 && __builtin_offsetof(rpopup, verts) == 0x298 &&
+               __builtin_offsetof(rpopup, owner) == 0x160 && __builtin_offsetof(rpopup, rgb) == 0x168, "rpopup");
 _Static_assert(__builtin_offsetof(rfx_particle, tex) == 0x160 && __builtin_offsetof(rfx_particle, k_end) == 0x18c &&
                __builtin_offsetof(rfx_particle, v) == 0x1b8, "rfx_particle");
 _Static_assert(__builtin_offsetof(rsky, vd) == 0x164 && __builtin_offsetof(rsky, face) == 0x170, "rsky");
@@ -174,6 +177,14 @@ extern struct gplayer *const *g_geffect_player;   /* retail 0x578a80 */
 void effect_update(geffect *e);           /* FUN_004284b0 (thiscall: GoEffect's virtual update) */
 void fx_particle_draw(drawrec *r, rfx_particle *p);   /* FUN_004a47c0 */
 void popup_draw(drawrec *r, rpopup *w);           /* FUN_004905b0 */
+typedef struct rpopup_refs {              /* GoPopup's update's inputs (retail addresses in the comments) */
+    const uint8_t *paused;                /* 0x577d07 the update is frozen */
+    const uint8_t *whole;                 /* 0x578c01 a whole sub-step */
+    const uint8_t *follow;                /* 0x578c00 this sub-step draws */
+    void (*cb)(drawrec *r, uint32_t arg); /* the record's callback: retail 0x4905b0 (popup_draw) */
+} rpopup_refs;
+extern rpopup_refs g_rpopup;
+void popup_update(rpopup *w);             /* FUN_00490800 (thiscall: GoPopup's virtual update) */
 void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */
 void fx_bill_shadow_draw(drawrec *r, rfx_bill *b);    /* FUN_004a4c20 */
 void flash_draw(drawrec *r, rflash *f);               /* FUN_004429d0 */

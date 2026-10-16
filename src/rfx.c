@@ -3,6 +3,7 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "rfx.h"
+#include "gobj.h"
 #include "gregion.h"
 #include "rgoxx.h"
 #include "pacer.h"
@@ -444,4 +445,49 @@ void effect_update(geffect *e)
         e->dir[1] = sf32((long double)e->dir[1] * s);
         e->dir[2] = sf32((long double)s * e->dir[2]);
     }
+}
+
+static void popup_cb(drawrec *r, uint32_t arg) { popup_draw(r, (rpopup *)(uintptr_t)arg); }
+static uint8_t s_pp_paused, s_pp_whole, s_pp_follow;
+rpopup_refs g_rpopup = { &s_pp_paused, &s_pp_whole, &s_pp_follow, popup_cb };
+
+/* FUN_00490800: unfrozen: on its owner (0.75 above); a whole sub-step ages it — alpha age / 14 for the first 14, held
+ * until n + 35, then (n + 43 − age) / 8, dead at n + 43 —; its phase advances by the step. Drawing with triangles: its
+ * record on layer 13 (key 0x0C000007, 10000 × its squared distance to the eye) */
+void popup_update(rpopup *w)
+{
+    const rpopup_refs *g = &g_rpopup;
+    if (!*g->paused) {
+        if (w->owner) {
+            memcpy(w->pos, w->owner->pos, 12);
+            w->pos[1] = sf32((long double)w->pos[1] + 0.75);                   /* .rdata 0x52f928 */
+        }
+        if (*g->whole) {
+            const uint32_t a = ++w->age;
+            if (a < 14) w->alpha = sf32((long double)a / 14.0);                 /* 0x52daf8 */
+            else {
+                const uint32_t e = w->n + 35;
+                if (a >= e) {
+                    if (a >= e + 8) {
+                        gobj *o = (gobj *)w;
+                        o->state |= 2;
+                        o->flags &= ~0x80u;
+                        return;
+                    }
+                    w->alpha = sf32((long double)(e - a + 8) * 0.125);          /* 0x52ce60 */
+                }
+            }
+        }
+        w->t = sf32((long double)w->t + g_pacer_cfg->step);
+    }
+    if (!*g->follow || !w->n) return;
+    const float dx = sf32((long double)g_view->eye[0] - w->pos[0]);
+    const float dy = sf32((long double)g_view->eye[1] - w->pos[1]);
+    const float dz = sf32((long double)g_view->eye[2] - w->pos[2]);
+    drawrec_cb *r = draw_alloc(13, 0, 36);
+    if (!r) return;
+    r->h.key0 = 0x0c000007;
+    r->h.key1 = crt_ftol(((long double)dy * dy + (long double)dx * dx + (long double)dz * dz) * 10000.0);   /* .rdata 0x531250 */
+    r->fn = g->cb;
+    r->arg = (uint32_t)(uintptr_t)w;
 }

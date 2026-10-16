@@ -3,6 +3,11 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — GoPopup's update
+- `src/rfx.c`: `FUN_00490800` (unfrozen: on its owner 0.75 above; a whole sub-step ages it — alpha in over 14, held to
+  n + 35, out over 8, dead at n + 43 —; the phase by the step; drawing: its record on layer 13 by the squared distance).
+- Evidence: hybrid 282 port functions → 9/9 = pure (73,233 updates); the standalone port presents 600 frames.
+
 ## 2026-10-16 — the cursor
 - `src/rcursor.c` (drafted compile-only by a worktree subagent from the asm, reviewed here against it): `FUN_004352c0`
   (the menu / busy flags, the mouse placed `FUN_00434d00`, the move / idle / aim timers, the two fades `FUN_004c63e0`,
