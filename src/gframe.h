@@ -7,7 +7,8 @@ typedef struct gframe_refs {
     uint32_t *flags;                      /* 0x578bf4: bit 1 a new scene (set by 0x43cf70 / 0x43dcb0 / 0x4456f0), bit 0 a
                                            * map change to make (0x4405c0, gload.h) */
     uint32_t *saved_lights;               /* 0x57a184 [5][4]: the scene's light terms as the save block keeps them */
-    uint32_t *unk_578c08;                 /* 0x578c08 (0x438230 / 0x446380 / 0x446490 read it) */
+    uint32_t *unk_578c08;                 /* 0x578c08 bit 0 the main menu is open (0x446380 toggles it), bit 1 (cleared on
+                                           * opening); 0x438230 / 0x446490 read it */
     uint8_t *yield;                       /* 0x5db114 (cleared around the load) */
     uint8_t *timer_on, *timer_held;       /* 0x56eed0 / 0x56eed1: the credits roll's multimedia timer, held */
     void (*objs_reset)(void);             /* the call 0x4461ed (→ 0x436900 objs_reset; rhost: a retail call gate) */
@@ -51,3 +52,10 @@ extern uint32_t g_gpump_presents;         /* the port's own count of Presents (d
 int32_t frame_pre(void);                  /* FUN_004461d0 (cdecl; returns 0) */
 int32_t pump_frame(void);                 /* FUN_0040ae90: one iteration of the pump */
 void gstep_update(void);                  /* FUN_004390c0 (the update of one sub-step) */
+
+typedef struct gpause_calls {             /* the menu toggle's unported callees, one per retail call site (rhost: retail call gates) */
+    void *(*menu_new)(void *o);           /* 0x446411 → 0x49ba10 (thiscall: GoWndMain2's constructor) */
+    void (*menu_open)(void *o, int32_t a);   /* 0x44642d → 0x49bb60 (thiscall) */
+} gpause_calls;
+extern gpause_calls g_gpause_calls;
+void pause_toggle(int32_t a);             /* FUN_00446380 (cdecl): the main menu opened, or closed */

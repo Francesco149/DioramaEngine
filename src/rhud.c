@@ -521,3 +521,23 @@ void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp)
     h->unk_3c = hf32(((long double)h->unk_18 - 2.0) / max_hp);              /* .rdata 0x52e900 */
     hud_color(h);
 }
+
+const int16_t hud_charge_tab[4][2] = { { 2999, 3000 }, { 2999, 3000 }, { 2999, 3000 }, { 2999, 3000 } };
+const int16_t hud_charge_n[4] = { 2, 2, 2, 2 };
+static const int16_t *const s_charge_tab[4] = { hud_charge_tab[0], hud_charge_tab[1], hud_charge_tab[2], hud_charge_tab[3] };
+static float s_charge[4];
+rhud_gauge_refs g_hud_gauge = { s_charge, s_charge_tab, hud_charge_n };
+
+/* FUN_0044ea80: objs[1] owned by the player (0 without one), flags 0, its value the worn sword's charge of the max
+ * (as 0x44ea50; no sword: 0 of 0) */
+void hud_gauge_set(void)
+{
+    float hi = 0.0f, lo = 0.0f;
+    const int32_t s = g_ps->sword;
+    if (s != -1) {
+        hi = (float)(g_hud_gauge.charge_tab[s][g_hud_gauge.charge_n[s] - 1] + 1);   /* fild: exact */
+        lo = g_hud_gauge.charge[s];
+    }
+    const gplayer *pl = *g_hud.player;
+    hud_set(&g_hud.objs[1], pl ? pl->id : 0, 0, lo, hi);
+}

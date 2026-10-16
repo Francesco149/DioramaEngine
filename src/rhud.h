@@ -88,6 +88,14 @@ void hud_task(void *rec, uint32_t arg);                                         
 void hud_color(rhud *h);                                                          /* FUN_00444190 (thiscall) */
 void hud_update(rhud *h);                                                         /* FUN_004442c0 (thiscall) */
 void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp);    /* FUN_00444270 (thiscall) */
+typedef struct rhud_gauge_refs {          /* the sword gauge's inputs (the HUD's second object, objs[1]) */
+    const float *charge;                  /* 0x57a0c8 [4] by sword */
+    const int16_t *const *charge_tab;     /* .data 0x567a70 [4] → .rdata 0x5310f4: the charge's levels by sword … */
+    const int16_t *charge_n;              /* .rdata 0x531104 [4] … their counts (the last + 1: the gauge's max) */
+} rhud_gauge_refs;
+extern rhud_gauge_refs g_hud_gauge;
+extern const int16_t hud_charge_tab[4][2], hud_charge_n[4];        /* the port's copies (checked = retail at rhost startup) */
+void hud_gauge_set(void);                                          /* FUN_0044ea80: objs[1] ← the worn sword's charge */
 
 typedef struct rbanner {                  /* a screen banner (its update 0x4b7d00 counts `count` down from 150 and queues
                                              the draw on layer 13) */

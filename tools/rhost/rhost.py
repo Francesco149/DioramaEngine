@@ -552,7 +552,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put", "rv_build", "rv_planes", "inv_sqrt",
                 "rv_look", "rv_follow", "gcams_reset", "gcams_slot", "gcams_first", "fog_reset", "gentries_reset",
                 "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
-                "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap"]
+                "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "bgm_find", "hud_gauge_set"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -624,7 +624,7 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "gcams_reset", "gcams_slot", "gcams_first", "fog_reset", "gentries_reset", "gcam_reset", "gzone_reset", "gentry_reset",
                  "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
                  "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit",
-                 "gentries_update", "genv_update", "gstep_update", "fade_update", "fade_done", "game_update", "pump_frame", "rs_render_setup", "rs_clear", "ripples_update", "rs_lights_upload", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_load", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "ps_update", "script_start"]
+                 "gentries_update", "genv_update", "gstep_update", "fade_update", "fade_done", "game_update", "pump_frame", "rs_render_setup", "rs_clear", "ripples_update", "rs_lights_upload", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_load", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "ps_update", "script_start", "pause_toggle", "bgm_play", "bgm_find", "hud_gauge_set"]
 
 
 def cmd_hybrid(a):

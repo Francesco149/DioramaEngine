@@ -291,7 +291,11 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
     { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
-    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440185u, 0 }, { 0x44019au, 0 }, { 0x440223u, 0 },
+    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440223u, 0 },
+    /* the music's start 0x43df10 (gload.c): its fade, its start */
+    { 0x43df52u, 0 }, { 0x43df7eu, 0 },
+    /* the main menu's toggle 0x446380 (gframe.c): GoWndMain2's constructor and opening */
+    { 0x446411u, 0 }, { 0x44642du, 0 },
     /* the script start 0x43e070 (gscript.c): GoScript's constructor, set-up, interpreter */
     { 0x43eaf1u, 0 }, { 0x43eb1eu, 0 }, { 0x43eb25u, 0 },
     /* the stats update 0x42ecf0 (pstats.c): the level-up's popup, effect, sound; the heal, 0x46c760 */

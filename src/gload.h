@@ -95,7 +95,7 @@ typedef struct gmapload_refs {            /* the map load's state outside the ga
     const uint32_t *nkinds;               /* 0x577cec the actor kinds' records (g_gobj.actor_kinds) */
     float *znear, *zfar;                  /* 0x5777c4 / 0x577cd8 the clip range (1 / 500 on a load) */
     const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (both 0: a map without a player places one) */
-    const int32_t *bgm;                   /* 0x578c14 the music playing */
+    int32_t *bgm;                         /* 0x578c14 the music playing (0: none) */
     const uint8_t *unk_5676ac;            /* 0x5676ac the light set goes to 0x4d5d90 */
     uint32_t *hud_color;                  /* 0x578a78 the HUD overlay's colour … */
     float *hud_alpha;                     /* 0x578a74 … and alpha (white, 0 unless the HUD stays on) */
@@ -113,14 +113,31 @@ typedef struct gmapload_calls {           /* the unported callees, one per retai
     void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (the player placed at the entrance) */
     void (*u4c03c0)(void);                /* 0x440151 → 0x4c03c0 */
     void (*u44f1b0)(void);                /* 0x44015a → 0x44f1b0 */
-    void (*u44ea80)(void);                /* 0x440185 → 0x44ea80 */
-    void (*bgm_play)(int32_t id, int32_t a);   /* 0x44019a → 0x43df10 */
     void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (the light set and its scale, 8 bytes) */
 } gmapload_calls;
 extern gmapload_calls g_gmapload_calls;
 
 int32_t gload(void);                                              /* FUN_004405c0 (cdecl) */
 int32_t map_load(void);                                           /* FUN_0043fac0 (cdecl) */
+
+typedef struct gbgm {                     /* 20 bytes: a music record (the game's data) */
+    uint8_t unk_0[0x10];
+    int32_t id;                           /* +0x10 */
+} gbgm;
+typedef struct gbgm_refs {
+    const uint8_t *music_on;              /* 0x5676aa the music plays (no sound: nothing to fade or start) */
+    const uint32_t *nbgm;                 /* 0x578a8c */
+    gbgm *const *bgms;                    /* 0x578a94 [nbgm] */
+} gbgm_refs;
+extern gbgm_refs g_gbgm;
+typedef struct gbgm_calls {               /* the unported callees, one per retail call site (rhost: retail call gates) */
+    void (*fade)(int32_t ms);             /* 0x43df52 → 0x4d4e30 (the music fades out) */
+    void (*play)(const gbgm *b, int32_t a, int32_t b2);   /* 0x43df7e → 0x4d50a0 */
+    void (*missing)(int32_t id);          /* 0x43dfa0.. retail throws RuntimeError "Bgm_Play" */
+} gbgm_calls;
+extern gbgm_calls g_gbgm_calls;
+gbgm *bgm_find(int32_t id);                                       /* FUN_0043d1d0 (cdecl) */
+void bgm_play(int32_t id, int32_t a);                             /* FUN_0043df10 (cdecl): −1 the map's music, 0 none */
 void map_dir(char *dst, const char *path);                        /* FUN_0043d020 (cdecl): a path's last directory */
 void gload_ckpt(void);                                            /* FUN_004457f0 (cdecl) */
 uint32_t fpu_setup(void);                                         /* FUN_00406760 */

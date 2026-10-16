@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**415 functions / 151,190 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.11% of bytes); 322 with an rhost hook.
+**419 functions / 151,866 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.18% of bytes); 326 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -153,6 +153,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43c1e0` | `UpdateObj55A074_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
 | `0x43d020` | `ExtractFileName_43D020` | 85 | `map_dir` | src/gload.c, src/gload.h |
+| `0x43d1d0` | `sub_43D1D0` | 58 | `bgm_find` | src/gload.c, src/gload.h |
 | `0x43d5f0` | `PoolManager43D6E0__Alloc_43D5F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43d6e0` | `PoolManager43D6E0__Remove_43D6E0` | 100 | `pool_free` | src/gobj.c |
 | `0x43d750` | `PoolManager43D840__Alloc_43D750` | 234 | `pool_alloc` | src/gobj.c |
@@ -163,6 +164,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x43ded0` | `sub_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
+| `0x43df10` | `Bgm_Play_43DF10` | 240 | `bgm_play` | src/gload.c, src/gload.h |
 | `0x43e070` | `sub_43E070` | 2784 | `script_start` | src/gscript.c, src/gscript.h |
 | `0x43fac0` | `sub_43FAC0` | 2043 | `map_load` | src/gload.c, src/gload.h |
 | `0x4405c0` | `sub_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
@@ -190,12 +192,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x445ba0` | `PoolManager445C90__Alloc_445BA0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | `pool_free` | src/gobj.c |
 | `0x4461d0` | `sub_4461D0` | 354 | `frame_pre` | src/gframe.c, src/gframe.h |
+| `0x446380` | `sub_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
 | `0x448f30` | `ActorObj448__GetAdjustedPosition_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
+| `0x44ea80` | `sub_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |

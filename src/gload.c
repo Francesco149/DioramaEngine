@@ -46,18 +46,17 @@ static float s_znear, s_zfar, s_hud_alpha;
 gmapload_refs g_gmapload = { &s_chain, &s_no_exit, &s_fade_bgm, &s_maps, &s_nkinds, &s_znear, &s_zfar, &s_busy_a, &s_busy_b,
                              &s_bgm, &s_5676ac, &s_hud_color, &s_hud_alpha };
 /* PORT-DEBT(mapload-calls, stub, 0x43f4a0): the player's placement, the title's and the demos'
- * windows (0x498350 0x498da0 0x499520), GoXx's (0x4a12e0 0x4a4070), the music (0x43df10), the sounds' fade (0x4d54f0) and
- * 0x4c03c0 0x44f1b0 0x44ea80 0x4d5d90 are not ported — the port's own build calls nothing there */
+ * windows (0x498350 0x498da0 0x499520), GoXx's (0x4a12e0 0x4a4070), the sounds' fade (0x4d54f0) and
+ * 0x4c03c0 0x44f1b0 0x4d5d90 are not ported — the port's own build calls nothing there */
 static void *no_new(void *o, int k) { return 0; }
 static void *no_new1(void *o) { return 0; }
 static void no_demo(void *o, const char *m, int32_t k) {}
 static void no_title(void *o, const char *m) {}
 static void no_setup(void *o, const float *v) {}
 static void no_place(gvisit *v, float y) {}
-static void no_bgm(int32_t id, int32_t a) {}
 static void no_ptr(const void *p) {}
 gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, no_new1, no_setup, no_place, no_call, no_call,
-                                    no_call, no_bgm, no_ptr };
+                                    no_ptr };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
 
@@ -299,10 +298,10 @@ int32_t map_load(void)
     if (pl) {
         c->u44f1b0();
         hud_set(&g_hud.objs[0], pl->id, 6, pl->stats.hp, pl->stats.max_hp);
-        c->u44ea80();
+        hud_gauge_set();                                            /* 0x44ea80 */
     }
 done:
-    if (*m->bgm != *GB(int32_t, 0x57a118)) c->bgm_play(*GB(int32_t, 0x57a118), 1);
+    if (*m->bgm != *GB(int32_t, 0x57a118)) bgm_play(*GB(int32_t, 0x57a118), 1);   /* 0x43df10 */
     g_sys.SleepEx(1, 1);
     g_ps->dirty |= 0x75;                                             /* 0x579ac0 */
     ps_update();                                                     /* 0x42ecf0 */
@@ -322,4 +321,36 @@ done:
         else { ani_get(14); ani_get(15); ani_get(16); }
     }
     return 0;
+}
+
+static uint8_t s_music_on;
+static uint32_t s_nbgm;
+static gbgm *s_bgms;
+gbgm_refs g_gbgm = { &s_music_on, &s_nbgm, &s_bgms };
+/* PORT-DEBT(bgm-calls, stub, 0x4d50a0): the music's fade (0x4d4e30) and start are not ported — the port's own build plays
+ * nothing. PORT-DEBT(bgm-missing, stub, 0x43dfa0): an unknown music throws RuntimeError in retail; the port goes on */
+static void no_bfade(int32_t ms) {}
+static void no_bplay(const gbgm *b, int32_t a, int32_t c) {}
+static void no_bmissing(int32_t id) {}
+gbgm_calls g_gbgm_calls = { no_bfade, no_bplay, no_bmissing };
+
+/* FUN_0043d1d0: the music record by id (0: none) */
+gbgm *bgm_find(int32_t id)
+{
+    for (uint32_t i = 0; i < *g_gbgm.nbgm; i++)
+        if ((*g_gbgm.bgms)[i].id == id) return &(*g_gbgm.bgms)[i];
+    return 0;
+}
+
+/* FUN_0043df10: none playing; the music faded out (3.5 s); then `id` (−1: the map's) started (1024, a) */
+void bgm_play(int32_t id, int32_t a)
+{
+    if (id == -1) id = *GB(int32_t, 0x57a118);
+    *g_gmapload.bgm = 0;
+    if (*g_gbgm.music_on) g_gbgm_calls.fade(3500);
+    if (!id) return;
+    const gbgm *b = bgm_find(id);                                   /* 0x43d1d0 */
+    if (!b) { g_gbgm_calls.missing(id); return; }
+    if (*g_gbgm.music_on) g_gbgm_calls.play(b, 0x400, a);
+    *g_gmapload.bgm = id;
 }

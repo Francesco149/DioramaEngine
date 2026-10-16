@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "pstats.h"
 #include "gfade.h"
 #include "gload.h"
 #include "gupdate.h"
@@ -94,12 +95,10 @@ static uint8_t s_steam_on, s_steam_off, s_galaxy_on, s_galaxy_ok;
 static void (*s_steam_run)(void);
 static void *(*s_galaxy_get)(void);
 gpump_refs g_gpump = { &s_iter, &s_acc, &s_h559fa8, &s_steam_on, &s_steam_off, &s_galaxy_on, &s_galaxy_ok, &s_steam_run, &s_galaxy_get };
-/* PORT-DEBT(frame-calls, stub, 0x4d3fe0): the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll, the pause
- * menu's opening (0x446380) and the credits roll's update (0x40bfc0) are not ported — the port's own build calls nothing
- * there */
+/* PORT-DEBT(frame-calls, stub, 0x4d3fe0): the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll and the
+ * credits roll's update (0x40bfc0) are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
-static void no_pause(int32_t a) {}
-gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, no_call, no_pause, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
+gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, no_call, pause_toggle, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
 uint32_t g_gpump_presents;
 
 /* FUN_0040ae90: the device lost: 0 (not reset: reset it); frame_pre; a lagging measure notices; every 16th frame one
@@ -167,4 +166,34 @@ int32_t pump_frame(void)
         }
     } while (pacer_substep());
     return 0;
+}
+
+/* PORT-DEBT(pause-calls, stub, 0x49ba10): GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build
+ * opens no menu */
+static void *no_menu_new(void *o) { return 0; }
+static void no_menu_open(void *o, int32_t a) {}
+gpause_calls g_gpause_calls = { no_menu_new, no_menu_open };
+
+/* FUN_00446380: open → closed (an open main menu asked to close: its +0x160); closed with a main menu still up → it is
+ * asked to close; dead → nothing to open; else the shop window asked to close, bit 1 cleared, GoWndMain2 built and
+ * opened with `a`, bit 0 set */
+void pause_toggle(int32_t a)
+{
+    uint32_t *m = g_gframe.unk_578c08;
+    const gpool *main2 = &g_gobj.pool[GP_WNDMAIN2], *shop2 = &g_gobj.pool[GP_WNDSHOP2];
+    if (*m & 1) {
+        if (main2->n) ((uint8_t *)main2->live[0])[0x160] = 1;
+    } else if (main2->n) {
+        ((uint8_t *)main2->live[0])[0x160] = 1;
+    } else if (g_ps->stats.hp >= 1.0f) {
+        if (shop2->n) ((uint8_t *)shop2->live[0])[0x160] = 1;
+        *m &= ~2u;
+        void *o = pool_alloc(&g_gobj.pool[GP_WNDMAIN2], 0x180);     /* 0x445a40 */
+        /* (retail's EH frame frees the slot if the constructor throws: as the map load's, PORT-DEBT ctor-unwind) */
+        o = o ? g_gpause_calls.menu_new(o) : 0;
+        if (o) g_gpause_calls.menu_open(o, a);
+        *m |= 1;
+        return;
+    }
+    *m &= ~1u;
 }

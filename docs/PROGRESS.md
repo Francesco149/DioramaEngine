@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the main menu's toggle, the music's start, the sword gauge
+- `src/gframe.c`: `FUN_00446380` (open: close the main menu; closed with it still up: ask it to close; alive: the shop
+  window asked to close, GoWndMain2 built and opened — gated, PORT-DEBT pause-calls). `src/gload.c`: `FUN_0043df10` (−1
+  the map's music; the current one faded, the record `FUN_0043d1d0` started; music fade / start gated, PORT-DEBT
+  bgm-calls; an unknown id throws in retail, PORT-DEBT bgm-missing). `src/rhud.c`: `FUN_0044ea80` (objs[1] ← the worn
+  sword's charge of its last level + 1). The pump and the map load call them.
+- Evidence: corpus --check PASS; verify 0 divergences (bgm_find 94, hud_gauge_set 180); hybrid 271 port functions →
+  9/9 = pure; the standalone port presents 600 frames.
+
 ## 2026-10-16 — the script start
 - `src/gscript.c`: `FUN_0043e070` (.\game\g_scene.cpp's StartScript — what the FRONT called the region load: the 31
   player aliases "\x1…" → "Adol…" in retail's order (one checked twice), no start while a GoScript runs by either name,
