@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**61 open debts** — stub 44, simplified 17, hardcode 0, scaffold 0
+**62 open debts** — stub 45, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -37,8 +37,9 @@
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:28 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:35 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:29 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:36 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:434 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |

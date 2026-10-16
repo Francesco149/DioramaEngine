@@ -1,6 +1,7 @@
 /* gupdate.c — the game's update. See gupdate.h. x87: retail's float stores forced (f32), its constants are the doubles
  * of float values (hex literals). */
 #include "gupdate.h"
+#include "rview.h"
 #include "rcursor.h"
 #include "pstats.h"
 #include <string.h>
@@ -426,4 +427,100 @@ void game_update(void)
     if (!follow_saved) return;
     if (*g->hud_color) queue(0x07000001u, g->cb_hud);
     if (*g->hud_extra) queue(0x01000000u, g->cb_hud2);
+}
+
+static uint8_t s_gm_paused, s_gm_whole, s_gm_follow;
+gmesh_refs g_gmesh = { &s_gm_paused, &s_gm_whole, &s_gm_follow, 0 };
+/* PORT-DEBT(mesh-calls, stub, 0x4e8850): a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are
+ * not ported — the port's own build animates and draws no GoMesh */
+static void no_anim_step(void *a, float dt) {}
+static void no_anim_pose(void *a, const D3DMATRIX *x, const D3DMATRIX *p) {}
+static void no_draw_now(gmeshobj *m) {}
+gmesh_calls g_gmesh_calls = { no_anim_step, no_anim_pose, no_draw_now };
+
+#define MF(T, m, off) (*(T *)((uint8_t *)(m) + (off)))   /* a GoMesh field by its offset (gmeshobj names the rest) */
+
+/* FUN_00448da0 */
+void obj_dec_counts(void *o)
+{
+    const uint32_t n = MF(uint32_t, o, 0xcc);
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t *c = (uint32_t *)(MF(uint8_t *, o, 0xd0) + 8 * i + 4);
+        if (*c) --*c;
+    }
+}
+
+/* the record (layer, the sequence's key, 10000 × the squared distance to the eye; the callback 0x48f050) */
+static void mesh_record(gmeshobj *m, uint32_t layer)
+{
+    drawrec_cb *r = draw_alloc(layer, 0, 36);
+    if (!r) return;
+    const float dx = f32((long double)g_view->eye[0] - m->xform._41);
+    const float dy = f32((long double)g_view->eye[1] - m->xform._42);
+    const float dz = f32((long double)g_view->eye[2] - m->xform._43);
+    r->h.key0 = (int32_t)(g_rspecial->seq++ & 0xffffffu);
+    r->h.key1 = crt_ftol(((long double)dy * dy + (long double)dx * dx + (long double)dz * dz) * 10000.0);   /* .rdata 0x531250 */
+    r->fn = g_gmesh.cb;
+    r->arg = (uint32_t)(uintptr_t)m;
+}
+
+/* FUN_0048f800 (kind 0): opaque (+0x384 ≥ 1): posed and its tree drawn now; else a record on layer 6 */
+static void mesh_queue0(gmeshobj *m)
+{
+    if (MF(float, m, 0x384) >= 1.0f) {
+        g_gmesh_calls.anim_pose((uint8_t *)m + 0x2e0, &m->xform, &m->pre);
+        rs_draw_tree(MF(rmesh_ctx *, m, 0x1e0), 0);                    /* 0x4e4e70 */
+    } else mesh_record(m, 6);
+}
+
+/* FUN_0048f720 (kind 1): direct (+0x2BF) and opaque without the layer-12 overlay: drawn now; else a record on its layer
+ * (+0x404) */
+static void mesh_queue1(gmeshobj *m)
+{
+    if (MF(uint8_t, m, 0x2bf) && MF(float, m, 0x384) >= 1.0f && !(g_scene->overlay | g_scene->unk_2a8)) {
+        g_gmesh_calls.draw_now(m);
+        return;
+    }
+    mesh_record(m, MF(uint32_t, m, 0x404));
+}
+
+/* FUN_0048f8d0: on (+0x2BC): unfrozen — the animation stepped; a whole sub-step with the object's flag 0x80: its hit
+ * sphere's centre (+0xAC: the position + its offset +0x394 + the model's centre) and the records' counts down; the model
+ * animated (+0x58): +0x390 follows +0xD8; +0x384 approaches +0x388 at +0x38C × the step —; drawing: culled to the frustum
+ * (+0x2BD, the model's sphere) or queued by kind (+0x1E4: 0 / 1) */
+void mesh_update(gmeshobj *m)
+{
+    const gmesh_refs *g = &g_gmesh;
+    if (!MF(uint8_t, m, 0x2bc)) return;
+    const uint8_t *model;
+    const float *pos = &m->xform._41;
+    if (!*g->paused) {
+        g_gmesh_calls.anim_step((uint8_t *)m + 0x2e0, g_pacer_cfg->step);
+        if (*g->whole && (MF(uint32_t, m, 0xa0) & 0x80)) {
+            const float *c = (const float *)(MF(const uint8_t *, m, 0x1e0) + 0x94);   /* (each use reloads +0x1E0) */
+            const float a = f32((long double)MF(float, m, 0x394) + pos[0]);
+            const float b = f32((long double)MF(float, m, 0x398) + pos[1]);
+            const float e = f32((long double)MF(float, m, 0x39c) + pos[2]);
+            MF(float, m, 0xac) = f32((long double)a + c[0]);
+            MF(float, m, 0xb0) = f32((long double)c[1] + b);
+            MF(float, m, 0xb4) = f32((long double)c[2] + e);
+            obj_dec_counts(m);                                          /* 0x448da0 */
+        }
+        model = MF(const uint8_t *, m, 0x1e0);
+        if (*(const uint32_t *)(model + 0x58) && MF(float, m, 0xd8) != MF(float, m, 0x390)) MF(float, m, 0x390) = MF(float, m, 0xd8);
+        if (MF(float, m, 0x388) != MF(float, m, 0x384))
+            approach(&MF(float, m, 0x384), MF(float, m, 0x388), f32((long double)MF(float, m, 0x38c) * g_pacer_cfg->step));   /* 0x4c6460 */
+    }
+    if (!*g->follow) return;
+    model = MF(const uint8_t *, m, 0x1e0);
+    const float *c = (const float *)(model + 0x94);
+    const float p[3] = { f32((long double)c[0] + pos[0]), f32((long double)pos[1] + c[1]), f32((long double)pos[2] + c[2]) };
+    if (MF(uint8_t, m, 0x2bd) && !rs_frustum_sphere(p, c[3])) {        /* 0x427720 (+0xA0: the radius) */
+        MF(uint8_t, m, 0x2be) = 1;
+        return;
+    }
+    MF(uint8_t, m, 0x2be) = 0;
+    const uint32_t kind = MF(uint32_t, m, 0x1e4);
+    if (kind == 0) mesh_queue0(m);                                      /* 0x48f800 (a tail call) */
+    else if (kind == 1) mesh_queue1(m);                                 /* 0x48f720 */
 }

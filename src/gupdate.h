@@ -74,6 +74,21 @@ _Static_assert(__builtin_offsetof(gmeshobj, target) == 0x3f0 && sizeof(gmeshobj)
 #endif
 extern const float *g_identity;           /* retail .data 0x569ae0: the identity matrix */
 
+typedef struct gmesh_refs {               /* GoMesh's update's inputs (retail addresses in the comments) */
+    const uint8_t *paused;                /* 0x577d07 */
+    const uint8_t *whole;                 /* 0x578c01 */
+    const uint8_t *follow;                /* 0x578c00 */
+    void (*cb)(drawrec *r, uint32_t arg); /* the records' callback: retail 0x48f050 (unported) */
+} gmesh_refs;
+extern gmesh_refs g_gmesh;
+typedef struct gmesh_calls {              /* the unported callees, one per retail call site (rhost: retail call gates) */
+    void (*anim_step)(void *anim, float dt);   /* 0x48f900 → 0x4e8850 (thiscall: the mesh's animation, +0x2E0) */
+    void (*anim_pose)(void *anim, const D3DMATRIX *xform, const D3DMATRIX *pre);   /* 0x48f823 → 0x4e8a00 (thiscall) */
+    void (*draw_now)(gmeshobj *m);        /* 0x48f75c → 0x48f050 (the records' draw, called directly) */
+} gmesh_calls;
+extern gmesh_calls g_gmesh_calls;
+void obj_dec_counts(void *o);             /* FUN_00448da0 (thiscall: +0xCC records of 8 bytes at +0xD0, each count > 0 −1) */
+void mesh_update(gmeshobj *m);            /* FUN_0048f8d0 (thiscall: GoMesh's virtual update) */
 void mesh_xform(gmeshobj *m);             /* FUN_0048efd0 (thiscall) */
 void mesh_home(gmeshobj *m);              /* FUN_004362f0 (thiscall: the meshes' pre-pass) */
 void game_update(void);                   /* FUN_00438230 */

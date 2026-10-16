@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**441 functions / 159,774 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.02% of bytes); 340 with an rhost hook.
+**445 functions / 160,694 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.12% of bytes); 342 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -202,6 +202,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446380` | `sub_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x448da0` | `Obj448DA0__DecCounts_448DA0` | 47 | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
 | `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
 | `0x448f30` | `ActorObj448__GetAdjustedPosition_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
@@ -221,6 +222,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48de70` | `sub_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
 | `0x48efd0` | `sub_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
+| `0x48f720` | `sub_48F720` | 218 |  | src/gupdate.c |
+| `0x48f800` | `sub_48F800` | 198 |  | src/gupdate.c |
+| `0x48f8d0` | `method_GoMesh_virtual_8_48F8D0` | 457 | `mesh_update` | src/gupdate.c, src/gupdate.h |
 | `0x48fb60` | `MempoolAlloc_48FB60` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |

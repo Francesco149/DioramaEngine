@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — GoMesh's update
+- `src/gupdate.c`: `FUN_0048f8d0` (on: unfrozen — the animation stepped; a whole sub-step with flag 0x80: the hit sphere's
+  centre and `FUN_00448da0` (the records' counts down); +0x390 follows +0xD8; +0x384 approaches +0x388 —; drawing: culled
+  to the frustum, then by kind `FUN_0048f800` (opaque: posed and its tree drawn now, else a record on layer 6) /
+  `FUN_0048f720` (direct and opaque without the overlay: drawn now, else a record on its layer)). Animation step / pose
+  and the records' draw gated (PORT-DEBT mesh-calls).
+- Evidence: corpus --check PASS; verify 0 divergences (obj_dec_counts 701,945); hybrid 287 port functions → 9/9 = pure
+  (492,497 updates); the standalone port presents 600 frames.
+
 ## 2026-10-16 — the main menu's and the shop's window updates, the input clear
 - `src/gwnd.c`: `FUN_0049c730` / `FUN_0049d620` (asked to close: dead; a whole sub-step steps the window — 0: nothing
   more this sub-step, else the stats recomputed 0x75 and the input cleared —; drawing, the render task on layer 13; the
