@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**361 functions / 129,309 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.78% of bytes); 272 with an rhost hook.
+**364 functions / 130,250 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.88% of bytes); 274 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -115,6 +115,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436500` | `sub_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `sub_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
+| `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
+| `0x439580` | `sub_439580` | 597 | `rv_follow` | src/rview.c, src/rview.h |
 | `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43ac40` | `PoolManager43AC40__Remove_43AC40` | 100 | `pool_free` | src/gobj.c |
 | `0x43b210` | `Obj43B210__AllocEntry_43B210` | 58 | `fog_slot` | src/gload.c, src/gload.h |
@@ -220,6 +222,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c4750` | `Obj4C4__Clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
 | `0x4c5290` | `sub_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
 | `0x4c5dd0` | `sub_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
+| `0x4c6150` | `sub_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |
 | `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |

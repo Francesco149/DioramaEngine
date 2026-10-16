@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the camera update
+- `src/rview.c`: `FUN_00439580` (the camera from a base toward a target: forward, right = up × forward, up' = forward ×
+  right, each stored; the offset (+ the visit's 0x57996c while 0x579978) turned into that frame, added to both ends;
+  fovy, fovy · 0.7778, 0.4 · fsin — `FUN_00439140`, a twin of the x87 wrappers) and `FUN_004c6150` (eye / at / up, the
+  translation, dir and dist). `rview` fields named (dist, dir, unk_664 / unk_668), `gvisit.unk_96c`.
+- Evidence: verify 0 divergences (rv_follow 292,125, rv_look 292,125); hybrid 219 port functions → 9/9 = pure.
+
 ## 2026-10-16 — the camera transforms
 - `src/rview.c`: `FUN_004c5dd0` (view = LookAtLH, its transpose / inverse, the eye in view space, the heading from
   view_t through the CRT's `_CIatan2` + π/2 wrapped — the constants are the doubles of the float values, retail's float

@@ -125,7 +125,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT,
        H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET,
        H_GLOAD, H_GLOAD_CKPT, H_NNK_ENCRYPT, H_FPU_SETUP, H_FOG_PARAM, H_FOG_SLOT, H_FOG_PUT, H_ANI_FREE,
-       H_RV_BUILD, H_RV_PLANES, H_INV_SQRT,
+       H_RV_BUILD, H_RV_PLANES, H_INV_SQRT, H_RV_LOOK, H_RV_FOLLOW,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -445,6 +445,7 @@ static void bind_port(void)
     g_vsrc = (rs_vsrc *)(uintptr_t)0x56a190u;
     g_vs_prefix = (const char *)(uintptr_t)0x5da520u;
     g_view = (rview *)(uintptr_t)0x5da630u;
+    g_rview = (rview_refs){ (const float *)(uintptr_t)0x569a88u, (const int32_t *)(uintptr_t)0x579978u, (const float *)(uintptr_t)0x57996cu };
     g_scene = (rscene *)(uintptr_t)0x5e6298u;
     g_rspecial = (rspecial *)(uintptr_t)0x5e2780u;
     g_rbatch = (rbatch *)(uintptr_t)0x5dd77cu;
@@ -2232,9 +2233,17 @@ static long g_af[2];     /* ani_free: calls, of loaded archives */
  * retail's outcome saved, the pre-state put back, the port run, compared, retail's outcome put back) + replace; the
  * inverse square root (pure, st0) ---- */
 #define RV_PLANES_OFF 0x4c0u
+static void rv_run(hframe *f)
+{
+    if (f->h == &H[H_RV_BUILD]) rv_build();
+    else if (f->h == &H[H_RV_PLANES]) rv_planes();
+    else if (f->h == &H[H_RV_LOOK]) rv_look((const float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1], (const float *)(uintptr_t)f->a[2]);
+    else rv_follow(a_f32(f->a[0]), a_f32(f->a[1]), (const float *)(uintptr_t)f->a[2], (const float *)(uintptr_t)f->a[3],
+                   (const float *)(uintptr_t)f->a[4]);
+}
 static void pre_rv(hframe *f)
 {
-    const size_t n = f->h == &H[H_RV_BUILD] ? sizeof(rview) : 0x60;
+    const size_t n = f->h == &H[H_RV_PLANES] ? 0x60 : sizeof(rview);
     if ((f->buf = malloc(3 * n))) { f->n = n; memcpy(f->buf, (const uint8_t *)g_view + (n == 0x60 ? RV_PLANES_OFF : 0), n); }
 }
 static void post_rv(hframe *f)
@@ -2244,7 +2253,7 @@ static void post_rv(hframe *f)
     uint8_t *at = (uint8_t *)g_view + off, *pre = f->buf, *ret = pre + n, *port = ret + n;
     memcpy(ret, at, n);
     memcpy(at, pre, n);
-    if (f->h == &H[H_RV_BUILD]) rv_build(); else rv_planes();
+    rv_run(f);
     memcpy(port, at, n);
     memcpy(at, ret, n);
     f->h->compared++;
@@ -2256,7 +2265,8 @@ static void post_rv(hframe *f)
     }
 }
 static long g_rvb;       /* rv_build calls */
-static void rep_rv(hframe *f) { if (f->h == &H[H_RV_BUILD]) g_rvb++, rv_build(); else rv_planes(); }
+static long g_rvf;       /* rv_follow calls */
+static void rep_rv(hframe *f) { g_rvb += f->h == &H[H_RV_BUILD]; g_rvf += f->h == &H[H_RV_FOLLOW]; rv_run(f); }
 static uint32_t f32_bits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 static void post_inv_sqrt(hframe *f)
 {
@@ -2487,6 +2497,8 @@ static hook_t H[H_N] = {
     [H_RV_BUILD]        = { "rv_build",            0x4c5dd0u, 0, pre_rv, post_rv, rep_rv },
     [H_RV_PLANES]       = { "rv_planes",           0x4c5290u, 0, pre_rv, post_rv, rep_rv },
     [H_INV_SQRT]        = { "inv_sqrt",            0x4e2e10u, 0, NULL, post_inv_sqrt, rep_inv_sqrt, .fret = 1 },
+    [H_RV_LOOK]         = { "rv_look",             0x4c6150u, 0, pre_rv, post_rv, rep_rv },
+    [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
     [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
@@ -2634,7 +2646,7 @@ void rh_hooks_report(void)
     if (H[H_FPU_SETUP].mode == 1)
         rh_log("hook-note fpu_setup changed the x87 word %u times; the first: cw %04x mxcsr %08x -> cw %04x mxcsr %08x\n", g_fpu[0],
                g_fpu[1], g_fpu[2], g_fpu[3], g_fpu[4]);
-    if (H[H_RV_BUILD].mode == 2) rh_log("hook-note rv_build calls %ld\n", g_rvb);
+    if (H[H_RV_BUILD].mode == 2 || H[H_RV_FOLLOW].mode == 2) rh_log("hook-note rv_build calls %ld rv_follow calls %ld\n", g_rvb, g_rvf);
     if (H[H_ANI_FREE].mode == 2) rh_log("hook-note ani_free calls %ld of loaded archives %ld\n", g_af[0], g_af[1]);
     if (H[H_POOL_FREE].mode == 2) rh_log("hook-note pool frees %ld allocs %ld (full %ld)\n", g_pl[0], g_pl[1], g_pl[2]);
     if (H[H_ACTOR_KILL].mode == 2) rh_log("hook-note actor_kill calls %ld of live actors %ld\n", g_ak[0], g_ak[1]);

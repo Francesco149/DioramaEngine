@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **361 retail functions** cited (129,309 of 938,608 game bytes, 13.78%), 272 with an rhost hook — `docs/port-ledger.md`.
+- Port: **364 retail functions** cited (130,250 of 938,608 game bytes, 13.88%), 274 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **45** open — `docs/port-debt.md`.
 
 ## Current front
@@ -106,7 +106,11 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0`, the region / zone managers' resets `0x4397e0`
   `0x4391e0` `0x43b290` `0x43aaa0` (virtual resets of retail-built objects) and the texture sweep `0x4dc250`. The camera
   transforms `0x4c5dd0` are ported (`src/rview.c`: D3DX, the CRT's x87 atan2 `0x4fb33a`, the frustum planes `0x4c5290`, the
-  inverse square root `0x4e2e10`). **★ NEXT: the camera update `0x439580`** + the look-at setter `0x4c6150`.
+  inverse square root `0x4e2e10`), with the camera update `0x439580` and the look-at setter `0x4c6150` (every caller of
+  the transforms is the port's). **★ NEXT: the camera regions** — the reset `0x4397e0` (+ `0x4391e0` / `0x439160`, the
+  RegionCamera reset `0x439940` its virtual slot 0: a scrub kind for `lea ecx; mov eax,[edx]; call eax`), then the
+  per-frame region update `0x43a240` (1.7 KB; `0x439e90`, `0x439d80`, `0x439ac0`, the shape test `0x4c6d50`) that calls
+  `0x439580`; the fog zones' reset `0x43b290` / blend `0x43b520` and the zones `0x43aaa0` alike (all from `0x435a30`).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

@@ -18,7 +18,8 @@ typedef struct gvisit {                   /* retail 0x5798cc..0x5799b8, in the g
     int32_t map, next_map, prev_map;      /* 0x579930 indices into the map records (0x578bfc, 232 bytes each) */
     int32_t unk_93c;                      /* 0x57993c (−1 after a change) */
     int32_t unk_940;                      /* 0x579940 (0x43fac0: 1 with a demo window) */
-    uint8_t unk_944[0x34];
+    uint8_t unk_944[0x28];
+    float unk_96c[3];                     /* 0x57996c added to the camera's offset while unk_978 (0x439580) */
     int32_t unk_978;                      /* 0x579978 */
     uint32_t unk_97c;                     /* 0x57997c (0x30ff9000 after a change; 0x442af0 reads it) */
     uint8_t unk_980, unk_981;             /* 0x579980 */

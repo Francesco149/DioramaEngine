@@ -3,10 +3,16 @@
 #include "rview.h"
 #include <d3dx9math.h>
 #include "crt.h"
+#include <string.h>
 #include "gmath.h"
+#include "rgoxx.h"
 
 static rview s_view;
 rview *g_view = &s_view;
+static const float s_up[3] = { 0.0f, 1.0f, 0.0f };
+static const int32_t s_ofs_on;
+static const float s_ofs[3];
+rview_refs g_rview = { s_up, &s_ofs_on, s_ofs };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
@@ -70,4 +76,59 @@ void rv_build(void)
     D3DXMatrixTranspose((D3DXMATRIX *)&v->proj2_t, (const D3DXMATRIX *)&v->proj2);
     D3DXMatrixMultiply((D3DXMATRIX *)&v->viewproj2, (const D3DXMATRIX *)&v->view, (const D3DXMATRIX *)&v->proj2);
     D3DXMatrixTranspose((D3DXMATRIX *)&v->viewproj2_t, (const D3DXMATRIX *)&v->viewproj2);
+}
+
+/* FUN_004c6150: eye and at set, m940 = Translation(eye); dir = at − eye (stored), dist = its length (0x403940), dir
+ * scaled by the stored 1 / dist unless dist is 0; up set, unk_a8c = (1, 0, 0) */
+void rv_look(const float *eye, const float *at, const float *up)
+{
+    rview *v = g_view;
+    memcpy(v->eye, eye, 12);
+    memcpy(v->at, at, 12);
+    D3DXMatrixTranslation((D3DXMATRIX *)&v->m940, v->eye[0], v->eye[1], v->eye[2]);
+    const float dx = f32(at[0] - eye[0]);
+    v->dir[0] = dx;
+    v->dir[1] = f32(at[1] - eye[1]);
+    v->dir[2] = f32(at[2] - eye[2]);
+    v->dist = vec3_length(v->dir);
+    if (v->dist != 0.0f) {
+        const float inv = f32(1.0L / v->dist);
+        v->dir[0] = dx * inv;
+        v->dir[1] = v->dir[1] * inv;
+        v->dir[2] = inv * v->dir[2];
+    }
+    memcpy(v->up, up, 12);
+    v->unk_a8c[0] = 1.0f;
+    v->unk_a8c[1] = 0.0f;
+    v->unk_a8c[2] = 0.0f;
+}
+
+/* FUN_00439580: the camera from base toward target — f = normalize(target − base), r = normalize(up × f), u = f × r
+ * (each stored); the offset (+ the visit's while it is on) turned into that frame, w = (r·o.x + u·o.y) + f·o.z per
+ * axis, eye = base + w, at = target + w; fovy, fovy · 0.7778, 0.4 · fsin(sway) (0x439140; the double constants of
+ * the float values); 0x4c6150, 0x4c5dd0 */
+void rv_follow(float fovy, float sway, const float *base, const float *target, const float *ofs)
+{
+    rview *v = g_view;
+    const float *U = g_rview.up;
+    float f[3] = { f32(target[0] - base[0]), f32(target[1] - base[1]), f32(target[2] - base[2]) };
+    vec3_normalize(f, f);
+    float r[3] = { f32(U[1] * f[2] - U[2] * f[1]), f32(U[2] * f[0] - U[0] * f[2]), f32(U[0] * f[1] - U[1] * f[0]) };
+    vec3_normalize(r, r);
+    const float u[3] = { f32(f[1] * r[2] - f[2] * r[1]), f32(f[2] * r[0] - r[2] * f[0]), f32(r[1] * f[0] - f[1] * r[0]) };
+    float o[3] = { ofs[0], ofs[1], ofs[2] };
+    if (*g_rview.ofs_on)
+        for (int k = 0; k < 3; k++) o[k] = f32(o[k] + g_rview.ofs[k]);
+    float w[3];
+    for (int k = 0; k < 3; k++) w[k] = f32((r[k] * o[0] + o[1] * u[k]) + f[k] * o[2]);
+    float e[3], t[3];
+    for (int k = 0; k < 3; k++) {
+        e[k] = f32(base[k] + w[k]);
+        t[k] = f32(w[k] + target[k]);
+    }
+    v->fovy = fovy;
+    v->unk_668 = (float)((long double)fovy * 0x1.8e3e18p-1);    /* .rdata 0x52fed8 (double)0.7778175f */
+    v->unk_664 = (float)(x87_fsin(sway) * 0x1.99999ap-2);       /* 0x52fee0 (double)0.4f */
+    rv_look(e, t, U);
+    rv_build();
 }
