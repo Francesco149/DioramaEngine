@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**405 functions / 144,381 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.38% of bytes); 312 with an rhost hook.
+**413 functions / 146,838 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.64% of bytes); 320 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -151,6 +151,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43c1e0` | `UpdateObj55A074_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
+| `0x43d020` | `ExtractFileName_43D020` | 85 | `map_dir` | src/gload.c, src/gload.h |
 | `0x43d5f0` | `PoolManager43D6E0__Alloc_43D5F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43d6e0` | `PoolManager43D6E0__Remove_43D6E0` | 100 | `pool_free` | src/gobj.c |
 | `0x43d750` | `PoolManager43D840__Alloc_43D750` | 234 | `pool_alloc` | src/gobj.c |
@@ -161,13 +162,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x43ded0` | `sub_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
+| `0x43fac0` | `sub_43FAC0` | 2043 | `map_load` | src/gload.c, src/gload.h |
 | `0x4405c0` | `sub_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
+| `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
+| `0x442810` | `Obj442980__sub_442810` | 102 | `flash_layout` | src/gfade.c, src/gfade.h |
+| `0x442980` | `Obj442980__Reset_442980` | 74 | `flash_reset` | src/gfade.c, src/gfade.h |
 | `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
 | `0x443080` | `Obj442980__Update_443080` | 240 | `fade_update` | src/gfade.c, src/gfade.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x444190` | `Obj444270__sub_444190` | 215 | `hud_color` | src/rhud.c, src/rhud.h |
+| `0x444270` | `Obj444270__SetAnimation_444270` | 73 | `hud_set` | src/rhud.c, src/rhud.h |
 | `0x4442c0` | `sub_4442C0` | 529 | `hud_update` | src/rhud.c, src/rhud.h |
 | `0x4444e0` | `sub_4444E0` | 1825 | `hud_quads` | src/rhud.c, src/rhud.h |
 | `0x444c10` | `sub_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
@@ -175,6 +181,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
 | `0x4457f0` | `sub_4457F0` | 167 | `gload_ckpt` | src/gload.c, src/gload.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
+| `0x445990` | `GetDifficultyMultiplier_445990` | 13 | `ps_item_cap` | src/pstats.h |
 | `0x4459a0` | `FormatTime_4459A0` | 140 | `fmt_time` | src/rtitle.c, src/rtitle.h |
 | `0x445a40` | `PoolManager445B30__Alloc_445A40` | 234 | `pool_alloc` | src/gobj.c |
 | `0x445b30` | `PoolManager445B30__Remove_445B30` | 100 | `pool_free` | src/gobj.c |
@@ -253,6 +260,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c36d0` | `sub_4C36D0` | 24 |  | src/unpack.c, src/unpack.h |
 | `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c4750` | `Obj4C4__Clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
+| `0x4c5100` | `sub_4C5100` | 57 | `rv_clip` | src/rview.c, src/rview.h |
 | `0x4c5290` | `sub_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
 | `0x4c5dd0` | `sub_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6150` | `sub_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |

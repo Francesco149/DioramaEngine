@@ -288,7 +288,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x446314u, 0 },   /* frame-pre 0x4461d0 → 0x4405c0 (the map change) */
     /* the map change 0x4405c0's unported callees (gload.c g_gload_calls) */
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
-    { 0x440878u, 0 },   /* → 0x43fac0 (the map load) */
+    /* the map load 0x43fac0 (gload.c): its unported callees */
+    { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
+    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x43fd70u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
+    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440185u, 0 }, { 0x44019au, 0 }, { 0x4401b3u, 0 }, { 0x440223u, 0 },
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */
     /* the regions' virtual resets (gregion.c g_gregion_calls) */
     { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */

@@ -507,3 +507,17 @@ void hud_update(rhud *h)
     }
     hud_color(h);
 }
+
+/* FUN_00444270: the owner, its HP and max (a new owner's trail starts at the HP, the same owner's at the old HP), the flags;
+ * unk_c 0, unk_3c (unk_18 − 2) / max_hp; recoloured */
+void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp)
+{
+    h->hp_trail = h->on == owner ? h->hp : hp;
+    h->hp = hp;
+    h->on = owner;
+    h->max_hp = max_hp;
+    h->flags = flags;
+    h->unk_c = 0;
+    h->unk_3c = hf32(((long double)h->unk_18 - 2.0) / max_hp);              /* .rdata 0x52e900 */
+    hud_color(h);
+}

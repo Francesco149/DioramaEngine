@@ -8,6 +8,15 @@
 #include "rscene.h"
 #include "rview.h"
 #include "sysapi.h"
+#include <float.h>
+#include "ani.h"
+#include "crandom.h"
+#include "rdevice.h"
+#include "rstate.h"
+#include "rhud.h"
+#include "gfade.h"
+#include "gframe.h"
+#include "gobj.h"
 
 static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
 static uint8_t s_ta_sword, s_fade_bgm, s_loaded, s_5a1d40;
@@ -23,12 +32,32 @@ gload_refs g_gload = { s_live, s_ckpt, (gvisit *)(s_live + 0xb4), (int32_t *)(s_
                        (float *)(s_live + 0x8dc), (float *)(s_live + 0x92c), (int32_t *)(s_live + 0x4d8), &s_ta_sword, &s_ta_now, &s_ta_split,
                        &s_fade_bgm, &s_loaded, &s_5a1d40, s_label, s_def_tex, &s_regions, &s_fog, &s_zones, s_aso, &s_player };
 
-/* PORT-DEBT(gload-calls, stub, 0x43fac0): the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are
- * not ported — the port's own build calls nothing there */
+/* PORT-DEBT(gload-calls, stub, 0x4d54f0): the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the
+ * port's own build calls nothing there */
 static void no_fade(int32_t ms, int32_t all) {}
 static void no_call(void) {}
-static int32_t no_map_load(void) { return 0; }
-gload_calls g_gload_calls = { no_fade, no_fade, no_map_load, no_call };
+gload_calls g_gload_calls = { no_fade, no_fade, no_call };
+
+static int32_t s_chain = -1, s_busy_a, s_busy_b, s_bgm;
+static uint8_t s_no_exit, s_5676ac, *s_maps;
+static uint32_t s_nkinds, s_hud_color;
+static float s_znear, s_zfar, s_hud_alpha;
+gmapload_refs g_gmapload = { &s_chain, &s_no_exit, &s_fade_bgm, &s_maps, &s_nkinds, &s_znear, &s_zfar, &s_busy_a, &s_busy_b,
+                             &s_bgm, &s_5676ac, &s_hud_color, &s_hud_alpha };
+/* PORT-DEBT(mapload-calls, stub, 0x43e070): the region load, the player's placement (0x43f4a0), the title's and the demos'
+ * windows (0x498350 0x498da0 0x499520), GoXx's (0x4a12e0 0x4a4070), the music (0x43df10), the sounds' fade (0x4d54f0) and
+ * 0x4c03c0 0x44f1b0 0x44ea80 0x42ecf0 0x4d5d90 are not ported — the port's own build calls nothing there */
+static void *no_new(void *o, int k) { return 0; }
+static void *no_new1(void *o) { return 0; }
+static void no_demo(void *o, const char *m, int32_t k) {}
+static void no_title(void *o, const char *m) {}
+static void no_region(const char *d, int32_t a, int32_t b, int32_t c, int32_t e) {}
+static void no_setup(void *o, const float *v) {}
+static void no_place(gvisit *v, float y) {}
+static void no_bgm(int32_t id, int32_t a) {}
+static void no_ptr(const void *p) {}
+gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, no_region, no_new1, no_setup, no_place, no_call, no_call,
+                                    no_call, no_bgm, no_call, no_ptr };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
 
@@ -135,7 +164,7 @@ int32_t gload(void)
     for (int i = 0; i < 3; i++) g_hud.objs[i].on = 0;
     fpu_setup();
     pacer_measure();
-    const int32_t r = c->map_load();
+    const int32_t r = map_load();                                  /* 0x43fac0 */
     for (int i = ANI_N - 1; i >= 0; i--)
         if (g_ani.tab[i].data && !g_ani.tab[i].used) ani_free(&g_ani.tab[i]);
     c->tex_sweep();
@@ -149,4 +178,149 @@ int32_t gload(void)
     *g_gload.loaded = 1;
     if (load) gload_ckpt();
     return r;
+}
+
+/* FUN_0043d020: the path's last directory — after the last '\\' that has something behind it, up to the next '\\' */
+void map_dir(char *dst, const char *path)
+{
+    const char *s = path, *p = strchr(s, '\\');
+    while (p && *++p) s = p, p = strchr(s, '\\');
+    strcpy(dst, s);
+    char *q = strrchr(dst, '\\');
+    if (q) *q = 0;
+}
+
+#define GB(T, va) ((T *)(g_gload.live + ((va) - 0x579818u)))   /* a game-block field by its retail address */
+
+static inline float lf32(long double x) { volatile float v = (float)x; return v; }
+
+/* FUN_0043fac0 (from the map change): the flash reset (after the first change), the exits and the music's fade cleared, the
+ * map's state reset (the light set, the music, the wind's phases, the bounds, the boss and time-attack flags, the actor
+ * kinds' counts, the clip range 1 / 500); the title or a demo opens its window instead of a map; else the sounds fade, the
+ * region loads (and may chain another map), the player's HUD and the items held are set up; then the music, the clip
+ * range, the LOD bias 0, the light set's sound environment and the field's archives */
+int32_t map_load(void)
+{
+    static const char *const demo_map[6] = { "demo1\\", "demo2\\", "demo3\\", "demo4\\", "demo5\\", "demo6\\" };   /* .rdata 0x530580.. */
+    static const char *const demo_dir[6] = { "s_02\\s_020a\\", "s_66\\s_6600\\", "s_40\\s_4011\\", "s_45\\s_4519\\",
+                                             "s_05\\s_0563\\", "title\\" };      /* .rdata 0x530538.. */
+    gmapload_refs *m = &g_gmapload;
+    const gmapload_calls *c = &g_gmapload_calls;
+    gvisit *v = g_gload.visit;
+    *m->chain = -1;
+    if (*g_gload.loaded) { flash_reset(g_gframe.fade); flash_unit(g_gframe.fade); }
+    *m->no_exit = 0;
+    *m->fade_bgm = 0;
+    float *ready = GB(float, 0x579a6c);
+    if (*ready < 1.0f) *ready = *GB(float, 0x579a68);
+    const uint8_t *rec;
+    for (;;) {
+        rec = *m->maps + 0xe8 * v->map;
+        v->lantern_on = 0;
+        *GB(int32_t, 0x579944) = 0;                                 /* the map's .z (rlocus.h g_map_z) */
+        *GB(float, 0x57a114) = 1.0f;
+        *GB(int32_t, 0x57a110) = rec[2];                             /* the light set */
+        *GB(int32_t, 0x57a118) = 0;
+        v->wave_t = lf32((long double)random_f() * 0x1.921fb6p+2);   /* .rdata 0x52c0a0 (2π, a float's) */
+        const long double r = random_f();
+        v->wave_on = 0;
+        *GB(uint8_t, 0x5799b8) = 0;
+        v->wave = lf32(r * 0x1.921fb6p+2);
+        v->lantern = 0.0f;
+        *GB(int32_t, 0x57a118) = rec[3];                             /* the music (retail compares the byte with −1 first) */
+        *GB(float, 0x5799bc) = *GB(float, 0x5799c0) = -FLT_MAX;      /* .rdata 0x530594 */
+        g_ps->unk_29c = v->spawn_arg;                                /* 0x579c6c */
+        *GB(int32_t, 0x579c70) = 0;
+        *GB(float, 0x5799c4) = *GB(float, 0x5799c8) = FLT_MAX;       /* 0x52f8d8 */
+        *GB(int32_t, 0x579c5c) = 0;                                  /* a boss fight (gregion.h boss_on) */
+        *GB(int32_t, 0x579bf4) = 0;
+        *GB(int32_t, 0x579bfc) = 0;                                  /* the counted actors (gobj.h) */
+        *GB(int32_t, 0x579ce0) = 0;
+        *GB(int32_t, 0x579ce4) = 0;
+        *GB(int32_t, 0x579cf4) = 0;                                  /* the time attack's clock runs */
+        *GB(int32_t, 0x579d00) = 1;
+        *GB(int32_t, 0x579d04) = 0;
+        *GB(int32_t, 0x579d10) = 0;
+        *GB(int32_t, 0x579c20) = 0;
+        if (*g_gload.ta_on) *GB(float, 0x579aac) = *GB(float, 0x579ab0) = *GB(float, 0x579ab4) = 0.0f;
+        *g_gload.ta_split = 0;
+        for (uint32_t i = 0; i < *m->nkinds; i++) *(uint32_t *)(*g_gobj.actor_kinds + 0x80 * i + 0x70) = 0;
+        *m->znear = 1.0f;
+        *m->zfar = 500.0f;                                           /* .rdata 0x530590 */
+        *GB(int32_t, 0x579c08) = 0;
+        *GB(int32_t, 0x579cd0) = 1;                                  /* the HUD on */
+        memset(GB(uint8_t, 0x579c80), 0, 0x40);
+        const char *map = (const char *)rec + 4;
+        /* PORT-DEBT(ctor-unwind, simplified, 0x43fac0): retail's EH frame frees a window's slot if its constructor throws; the
+         * port has no exceptions across the gates */
+        if (!crt_stricmp(map, "title\\")) {
+            void *o = pool_alloc(&g_gobj.pool[GP_WNDDEMO], 0x3d0);   /* 0x43da10 */
+            if (o) o = c->demo_new(o, 0);
+            if (o) { c->title_start(o, "s_05\\s_0551\\"); v->unk_940 = 1; }
+            goto done;
+        }
+        for (int k = 0; k < 6; k++)
+            if (!crt_stricmp(map, demo_map[k])) {
+                void *o = pool_alloc(&g_gobj.pool[GP_WNDDEMO], 0x3d0);
+                if (o) o = c->demo_new(o, k + 1);
+                if (o) { c->demo_start(o, demo_dir[k], k); v->unk_940 = 1; }
+                goto done;
+            }
+        c->snd_fade(1500, 0);
+        char dir[260];
+        map_dir(dir, map);
+        c->region_load(dir, 0, 0, 0, 0);
+        if (*m->chain == -1) break;
+        v->map = *m->chain;
+        *m->chain = -1;
+    }
+    if (!*GB(int32_t, 0x579cd0)) { *m->hud_color = 0xffffffu; *m->hud_alpha = 0.0f; }
+    if (*g_gload.ta_on) {
+        const int32_t s = (int8_t)*g_gload.ta_sword;
+        if (g_ps->count[s] > 0) g_ps->sword = s;
+        *g_gload.ta_sword = (uint8_t)g_ps->sword;
+    }
+    if (!crt_stricmp((const char *)rec + 4, "s_02\\s_020c\\")) {          /* the last record loaded */
+        void *o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);           /* 0x403680 */
+        if (o) o = c->xx_new(o);
+        if (o) {
+            static const float k[11] = { -55.5f, 0.025f, 60.9f, -55.0f, 0.225f, 60.9f, -54.5f, 3.2f, 60.9f, 90.0f, 90.0f };   /* .rdata
+                                          * 0x5304e4 0x52fee8 0x5304e0 0x5304dc 0x5304d8 0x5304e0 0x5304d4 0x5304d0 0x5304e0 0x5304cc ×2 */
+            float a[11];
+            memcpy(a, k, sizeof a);
+            c->xx_setup(o, a);
+        }
+    }
+    gplayer *pl = *g_gload.player;
+    if (!pl && !(*m->busy_a + *m->busy_b)) c->place(v, v->spawn_yaw);
+    const int32_t cap = ps_item_cap();
+    for (int i = 0; i < 73; i++)                                     /* 0x579ac8 .. 0x579bec */
+        if (cap < g_ps->count[i]) g_ps->count[i] = cap;
+    c->u4c03c0();
+    if (pl) {
+        c->u44f1b0();
+        hud_set(&g_hud.objs[0], pl->id, 6, pl->hp, pl->max_hp);
+        c->u44ea80();
+    }
+done:
+    if (*m->bgm != *GB(int32_t, 0x57a118)) c->bgm_play(*GB(int32_t, 0x57a118), 1);
+    g_sys.SleepEx(1, 1);
+    g_ps->unk_f0_flags |= 0x75;                                      /* 0x579ac0 */
+    c->u42ecf0();
+    rv_clip(*m->znear, *m->zfar);
+    if (g_rs->samp[0][D3DSAMP_MIPMAPLODBIAS] != 0) {                 /* the bits of 0.0f */
+        g_rs->samp[0][D3DSAMP_MIPMAPLODBIAS] = 0;
+        IDirect3DDevice9_SetSamplerState(g_rd->dev, 0, D3DSAMP_MIPMAPLODBIAS, 0);
+    }
+    if (*m->unk_5676ac) {
+        struct { int32_t set; float scale; } p = { *GB(int32_t, 0x57a110), *GB(float, 0x57a114) };
+        c->u4d5d90(&p);
+        *GB(int32_t, 0x5799cc) = *GB(int32_t, 0x57a110);
+    }
+    if (crt_stricmp((const char *)*m->maps + 0xe8 * v->map + 4, "demo6\\")) {
+        ani_get(13);
+        if (g_ps->count[3]) ani_get(17);
+        else { ani_get(14); ani_get(15); ani_get(16); }
+    }
+    return 0;
 }

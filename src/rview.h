@@ -9,7 +9,7 @@
 typedef struct rview {                    /* retail 0x5da630 */
     float zfar2, znear2;                  /* 0x5da630 the second projection's clip range */
     float dist;                           /* 0x5da638 |at − eye| (0x4c6150) */
-    uint8_t unk_63c[4];
+    float range;                          /* 0x5da63c zfar − znear (0x4c5100) */
     float zfar, znear;                    /* 0x5da640 */
     D3DVIEWPORT9 vp;                      /* 0x5da648 the frame's viewport (0x4dd770 sets it without the overlay) */
     float yaw;                            /* 0x5da660 the view's heading + pi/2, wrapped to (-pi, pi] */
@@ -62,5 +62,6 @@ extern rview_refs g_rview;
 
 void rv_build(void);                      /* FUN_004c5dd0: every transform from the eye, look-at, up, fov, aspect, ranges */
 void rv_planes(void);                     /* FUN_004c5290: the frustum's planes from viewproj */
+void rv_clip(float znear, float zfar);    /* FUN_004c5100 (cdecl): the clip ranges */
 void rv_look(const float *eye, const float *at, const float *up);   /* FUN_004c6150 (cdecl) */
 void rv_follow(float fovy, float sway, const float *base, const float *target, const float *ofs);   /* FUN_00439580 (cdecl) */

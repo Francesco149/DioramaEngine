@@ -99,7 +99,7 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates. The map change `0x4405c0` is ported (`src/gload.c`): a continue's checkpoint restore, the visit's resets, the
   archive tables' sweep, the checkpoint `0x4457f0` + its cipher `0x4e5070`, the FPU set-up `0x406760` (quirk #5), the fog
   zone's parameters / slot / put `0x43b2d0` / `0x43b210` / `0x43b340`, the archive free `0x4010c0`; behind gates (PORT-DEBT
-  gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0` and the texture sweep `0x4dc250`. The regions'
+  gload-calls): the sounds' fade `0x4d54f0` and the texture sweep `0x4dc250`. The regions'
   resets are ported (`src/gregion.c`: the managers `0x4397e0` / `0x4391e0` / `0x439160`, `0x43b290`, `0x43aaa0` and the
   classes' virtual resets RegionCamera `0x439940`, RegionFog `0x43b8e0`, RegionEntry `0x43b110`, through gates). The camera
   transforms `0x4c5dd0` are ported (`src/rview.c`: D3DX, the CRT's x87 atan2 `0x4fb33a`, the frustum planes `0x4c5290`, the
@@ -119,9 +119,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   notice and the device reset behind gates: PORT-DEBT frame-calls); with the frame's render setup `0x4dd770` / `0x4d7bc0`,
   the ripples' ageing `0x43c1e0`, the meshes' homing `0x4362f0` / `0x48efd0` and the light constants `0x4daf50`
   (`src/rscene.c`: the point lights 0x5e6218 [4] packed into VS c8..), the HUD objects' update `0x4442c0` / `0x444190`
-  (`src/rhud.c`; the ring's turn unrun: no sword switch in the corpus). **★ NEXT: the map load `0x43fac0`** (2 KB: the map
-  record's demo / title branches, the region load `0x43e070`, the player's placement `0x43f4a0`, the BGM, the archives'
-  marks — behind a gate from the map change), or the input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
+  (`src/rhud.c`; the ring's turn unrun: no sword switch in the corpus), and the map load `0x43fac0` (`src/gload.c`: the
+  title / demo windows, the chained region loads, the HUD's setter `0x444270`, the flash's reset `0x442980` / `0x442810` /
+  `0x4426d0`, the clip range `0x4c5100`, the item cap `0x445990`, the directory `0x43d020`; 14 callees behind gates:
+  PORT-DEBT mapload-calls; unrun: GoXx's set-up on s_020c, the player's placement, `0x4d5d90`). **★ NEXT: `0x42ecf0`**
+  (1.5 KB, per game update and per map load: gated twice), then **the region load `0x43e070`** (2.8 KB, under the map
+  load), the input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

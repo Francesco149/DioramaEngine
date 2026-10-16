@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the map load
+- `src/gload.c`: `FUN_0043fac0` (the flash reset after the first change; the map's state reset — the light set, the music,
+  the wind's phases, the bounds, the boss / time-attack flags, the actor kinds' counts, the clip range 1 / 500 —; the
+  title / demo windows instead of a map; else the sounds' fade, the region load and its chain, the HUD overlay, the time
+  attack's sword, GoXx on s_020c, the player's placement, the items capped by difficulty, the player's HUD; then the
+  music, the clip range, the LOD bias, the light set's sound environment, the field's archives) and `FUN_0043d020` (the
+  path's last directory). Its small callees: `src/gfade.c` `FUN_00442980` / `FUN_00442810` / `FUN_004426d0` (the flash's
+  reset, its strip over the back buffer, unit), `src/rview.c` `FUN_004c5100` (the clip ranges), `src/rhud.c`
+  `FUN_00444270` (a HUD object's owner / HP / max), `src/pstats.c` `FUN_00445990` (the cap). 14 callees gated (PORT-DEBT
+  mapload-calls); retail's EH unwind of a throwing constructor not modelled (PORT-DEBT ctor-unwind).
+- Evidence: corpus --check PASS (20 new scrub sites); verify 0 divergences (flash_reset 206, flash_layout 215, flash_unit
+  197, rv_clip 206, hud_set 25,830, map_dir 185, ps_item_cap 191); hybrid 265 port functions → 9/9 = pure (206 map loads);
+  the standalone port presents 600 frames. Unrun: GoXx's set-up, the player's placement, 0x4d5d90.
+
 ## 2026-10-16 — the HUD objects' update
 - `src/rhud.c`: `FUN_004442c0` (the main object sets the sword ring's angles from the swords held, turns the ring by 12 ×
   the player's switch direction toward the worn sword's angle, wraps it, pulses while no text window is open; every

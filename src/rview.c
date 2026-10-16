@@ -132,3 +132,14 @@ void rv_follow(float fovy, float sway, const float *base, const float *target, c
     rv_look(e, t, U);
     rv_build();
 }
+
+/* FUN_004c5100: the clip range, its length, the second projection's (near + 0.005, far + 0.015: doubles) */
+void rv_clip(float znear, float zfar)
+{
+    rview *v = g_view;
+    v->znear = znear;
+    v->zfar = zfar;
+    v->range = f32((long double)zfar - znear);
+    v->znear2 = f32((long double)znear + 0x1.47ae14p-8);                     /* .rdata 0x531470 */
+    v->zfar2 = f32((long double)zfar + 0x1.eb851ep-7);                       /* .rdata 0x534cd8 */
+}

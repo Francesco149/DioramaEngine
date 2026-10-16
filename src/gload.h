@@ -80,13 +80,49 @@ extern gload_refs g_gload;
 typedef struct gload_calls {              /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*fade_load)(int32_t ms, int32_t all);   /* 0x4406a7 → 0x4d54f0 (the sounds faded out) */
     void (*fade)(int32_t ms, int32_t all);        /* 0x4406e7 → 0x4d54f0 */
-    int32_t (*map_load)(void);            /* 0x440878 → 0x43fac0 */
     void (*tex_sweep)(void);              /* 0x4408a0 → 0x4dc250 (unreferenced textures released) */
 } gload_calls;
 extern gload_calls g_gload_calls;
 
 extern const float gload_diff_mul[3];     /* .rdata 0x5305a0 (checked = retail at rhost startup) */
 
+typedef struct gmapload_refs {            /* the map load's state outside the game block (retail addresses in the comments) */
+    int32_t *chain;                       /* 0x5676f8 a map the region load chains to (−1: none) */
+    uint8_t *no_exit;                     /* 0x577d05 */
+    uint8_t *fade_bgm;                    /* 0x577d04 */
+    uint8_t *const *maps;                 /* 0x578bfc the map records (232 bytes: +2 the light set, +3 the music, +4 the
+                                           * directory, "s_02\\s_020c\\") */
+    const uint32_t *nkinds;               /* 0x577cec the actor kinds' records (g_gobj.actor_kinds) */
+    float *znear, *zfar;                  /* 0x5777c4 / 0x577cd8 the clip range (1 / 500 on a load) */
+    const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (both 0: a map without a player places one) */
+    const int32_t *bgm;                   /* 0x578c14 the music playing */
+    const uint8_t *unk_5676ac;            /* 0x5676ac the light set goes to 0x4d5d90 */
+    uint32_t *hud_color;                  /* 0x578a78 the HUD overlay's colour … */
+    float *hud_alpha;                     /* 0x578a74 … and alpha (white, 0 unless the HUD stays on) */
+} gmapload_refs;
+extern gmapload_refs g_gmapload;
+
+typedef struct gmapload_calls {           /* the unported callees, one per retail call site (rhost: retail call gates) */
+    void *(*demo_new)(void *o, int k);    /* 0x43fdb5 (title) 0x43fe0c 0x43fe64 0x43fea9 0x43fef1 0x43ff39 0x43ff81 (demo k)
+                                           * → 0x498350 (thiscall: GoWndDemo's constructor) */
+    void (*demo_start)(void *o, const char *map, int32_t k);   /* 0x43fe2c → 0x498da0 (thiscall) */
+    void (*title_start)(void *o, const char *map);             /* 0x43fdd4 → 0x499520 (thiscall) */
+    void (*snd_fade)(int32_t ms, int32_t all);                 /* 0x43fd57 → 0x4d54f0 */
+    void (*region_load)(const char *dir, int32_t a, int32_t b, int32_t c, int32_t d);   /* 0x43fd70 → 0x43e070 */
+    void *(*xx_new)(void *o);             /* 0x440025 → 0x4a12e0 (thiscall: GoXx's constructor) */
+    void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (thiscall: 11 floats copied) */
+    void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (the player placed at the entrance) */
+    void (*u4c03c0)(void);                /* 0x440151 → 0x4c03c0 */
+    void (*u44f1b0)(void);                /* 0x44015a → 0x44f1b0 */
+    void (*u44ea80)(void);                /* 0x440185 → 0x44ea80 */
+    void (*bgm_play)(int32_t id, int32_t a);   /* 0x44019a → 0x43df10 */
+    void (*u42ecf0)(void);                /* 0x4401b3 → 0x42ecf0 */
+    void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (the light set and its scale, 8 bytes) */
+} gmapload_calls;
+extern gmapload_calls g_gmapload_calls;
+
 int32_t gload(void);                                              /* FUN_004405c0 (cdecl) */
+int32_t map_load(void);                                           /* FUN_0043fac0 (cdecl) */
+void map_dir(char *dst, const char *path);                        /* FUN_0043d020 (cdecl): a path's last directory */
 void gload_ckpt(void);                                            /* FUN_004457f0 (cdecl) */
 uint32_t fpu_setup(void);                                         /* FUN_00406760 */

@@ -4,6 +4,7 @@
 #include "gmath.h"
 #include "pacer.h"
 #include "rflush.h"
+#include "rdevice.h"
 
 static void flash_cb(drawrec *r, uint32_t arg) { flash_draw(r, (rflash *)(uintptr_t)arg); }
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
@@ -52,3 +53,32 @@ void fade_update(rflash *f)
     if (*g_gfade.transition) queue(*g_gfade.key + 1, g_gfade.cb_transition, f);
     if (0.0f != f->alpha) queue(*g_gfade.key, g_gfade.cb_flash, f);
 }
+
+/* FUN_00442810: the strip covers the back buffer — x −0.5 / width − 0.5, y −0.5 / height − 0.5 (the sizes as unsigned) */
+void flash_layout(rflash *f)
+{
+    const float lo = -0.5f;                                                  /* .rdata 0x52fe54 */
+    f->v[2].x = f->v[0].x = lo;
+    const float w = f32((long double)g_rd->pp.BackBufferWidth - 0.5);         /* 0x5da4e0; .rdata 0x52dab8 */
+    f->v[3].x = f->v[1].x = w;
+    f->v[1].y = f->v[0].y = lo;
+    const float h = f32((long double)g_rd->pp.BackBufferHeight - 0.5);        /* 0x5da4e4 */
+    f->v[3].y = f->v[2].y = h;
+}
+
+/* FUN_00442980: cleared; value 1, target 0, speed 0.05, the strip's rhw 1, no pending map; the batch key back to 0x09000000;
+ * the strip laid out (0x442810: a tail call) */
+void flash_reset(rflash *f)
+{
+    memset(f, 0, sizeof *f);
+    f->speed = 0x1.99999ap-5f;                                               /* .rdata 0x5307f4 (0.05) */
+    f->pending_map = 0;
+    for (int k = 0; k < 4; k++) f->v[k].rhw = 1.0f;
+    f->alpha = 1.0f;
+    f->target = 0.0f;
+    *g_gfade.key = 0x09000000u;
+    flash_layout(f);
+}
+
+/* FUN_004426d0: value 1, target 0 */
+void flash_unit(rflash *f) { f->alpha = 1.0f; f->target = 0.0f; }

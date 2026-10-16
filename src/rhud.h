@@ -37,16 +37,19 @@ extern rhud_refs g_hud;
 
 typedef struct rhud {                     /* 0x44 bytes: a HUD object (thiscall) */
     uint32_t kind;                        /* +0x00 0: the main one (its update also turns the sword ring) */
-    int32_t on;                           /* +0x04 */
-    uint8_t flags;                        /* +0x08 bit 2: show the HP numbers */
-    uint8_t unk_9[0x17];
+    int32_t on;                           /* +0x04 its owner's id (0: off; the same owner keeps the trail) */
+    uint32_t flags;                       /* +0x08 bit 2: show the HP numbers */
+    uint32_t unk_c;                       /* +0x0C (0x444270 clears it) */
+    uint8_t unk_10[8];
+    float unk_18;                         /* +0x18 (− 2, / max_hp → unk_3c) */
+    uint8_t unk_1c[4];
     uint32_t color_lo, color_hi;          /* +0x20 / +0x24 the bar's colour at 0 / at max_hp (0x444190) */
     uint8_t unk_28[4];
     float rate;                           /* +0x2C the trail's step: × max_hp per update */
     float hp;                             /* +0x30 */
     float hp_trail;                       /* +0x34 the bar's trailing value (its own quad while it differs) */
     float max_hp;                         /* +0x38 */
-    uint8_t unk_3c[4];
+    float unk_3c;                         /* +0x3C */
     uint32_t color;                       /* +0x40 */
 } rhud;
 #if UINTPTR_MAX == 0xffffffffu
@@ -84,6 +87,7 @@ void hud_bar(rhud *h);                                                          
 void hud_task(void *rec, uint32_t arg);                                           /* FUN_00437d30 (the HUD's render task) */
 void hud_color(rhud *h);                                                          /* FUN_00444190 (thiscall) */
 void hud_update(rhud *h);                                                         /* FUN_004442c0 (thiscall) */
+void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp);    /* FUN_00444270 (thiscall) */
 
 typedef struct rbanner {                  /* a screen banner (its update 0x4b7d00 counts `count` down from 150 and queues
                                              the draw on layer 13) */

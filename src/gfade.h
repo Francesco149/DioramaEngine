@@ -7,7 +7,7 @@
 #include "rfx.h"
 
 typedef struct gfade_refs {               /* where its inputs live (retail addresses in the comments) */
-    const uint32_t *key;                  /* 0x573590 the records' batch key (0x09000000 after a reset; the transition's + 1) */
+    uint32_t *key;                        /* 0x573590 the records' batch key (0x09000000 after a reset; the transition's + 1) */
     const uint8_t *follow;                /* 0x578c00 the view follows the camera (no records without it) */
     const uint8_t *transition;            /* 0x579980 (gvisit.unk_980) the transition's record */
     const float *map_ready;               /* 0x579a6c ≥ 1: an arrived fade changes the map … */
@@ -25,3 +25,6 @@ extern gfade_calls g_gfade_calls;
 
 int32_t fade_done(int32_t map, const uint8_t *spawn, int32_t force);   /* FUN_0043ded0 (cdecl) */
 void fade_update(rflash *f);                                       /* FUN_00443080 (thiscall) */
+void flash_reset(rflash *f);                                       /* FUN_00442980 (thiscall) */
+void flash_layout(rflash *f);                                      /* FUN_00442810 (thiscall: the strip over the back buffer) */
+void flash_unit(rflash *f);                                        /* FUN_004426d0 (thiscall) */

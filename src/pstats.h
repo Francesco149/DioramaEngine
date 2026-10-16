@@ -27,7 +27,8 @@ typedef struct pstate {                   /* retail 0x5799d0 */
     float base_max_hp, base_str, base_def, base_unk;   /* +0x0CC the stats before equipment */
     uint8_t unk_dc[0x10];
     float next_exp;                       /* +0x0EC */
-    uint8_t unk_f0[8];
+    uint32_t unk_f0_flags;                /* +0x0F0 (0x579ac0: the map load sets 0x75) */
+    uint8_t unk_f4[4];
     int32_t count[89];                    /* +0x0F8 items held, by id */
     int32_t difficulty;                   /* +0x25C 0..2 */
     uint8_t unk_260[0x18];
@@ -72,4 +73,6 @@ extern int32_t *g_ps_catastrophe;         /* retail 0x57a014: > 0 in Catastrophe
 void ps_equip_fx(pstats *s, const pequip *e, pequip_fx *fx);     /* FUN_0042e870 */
 void ps_stats_with(pstats *s, const pequip *e, pequip_fx *fx);   /* FUN_0042eca0 */
 int32_t ps_item_price(int32_t id);                                 /* FUN_00445960 */
+int32_t ps_item_cap(void);                                         /* FUN_00445990: items held at most, by difficulty */
+extern const int32_t ps_cap_tab[3];                                /* .rdata 0x530b44 (checked = retail at rhost startup) */
 extern const int32_t ps_price_hard[2];   /* retail 0x530b3c: item 22's price on Hard, Nightmare */

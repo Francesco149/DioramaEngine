@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**47 open debts** — stub 32, simplified 15, hardcode 0, scaffold 0
+**50 open debts** — stub 33, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -22,11 +22,13 @@
 | `shutdown` | stub | `0x40a820` | src/app.c:334 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
-| `transition-draw` | stub | `0x442af0` | src/gfade.c:14 | the transition's draw callback is not ported — the port's own build queues |
-| `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own |
+| `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
+| `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `frame-calls` | stub | `0x4d3fe0` | src/gframe.c:97 | the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll, the pause |
-| `diff-mul-range` | simplified | `0x440760` | src/gload.c:109 | a difficulty past 2 makes retail read the floats after the |
-| `gload-calls` | stub | `0x43fac0` | src/gload.c:26 | the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are |
+| `diff-mul-range` | simplified | `0x440760` | src/gload.c:138 | a difficulty past 2 makes retail read the floats after the |
+| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:254 | retail's EH frame frees a window's slot if its constructor throws; the |
+| `gload-calls` | stub | `0x4d54f0` | src/gload.c:35 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
+| `mapload-calls` | stub | `0x43e070` | src/gload.c:47 | the region load, the player's placement (0x43f4a0), the title's and the demos' |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
@@ -34,6 +36,7 @@
 | `update-calls` | stub | `0x4352c0` | src/gupdate.c:33 | the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0 and the objects' virtual |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
+| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:102 | a difficulty outside 0..2 makes retail read unrelated .rdata |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |

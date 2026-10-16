@@ -93,3 +93,13 @@ int32_t ps_item_price(int32_t id)
     }
     return g_ps_items[id].price;
 }
+
+const int32_t ps_cap_tab[3] = { 9, 5, 3 };
+
+int32_t ps_item_cap(void)
+{
+    const int32_t d = g_ps->difficulty;
+    /* PORT-DEBT(cap-difficulty-range, simplified, 0x445995): a difficulty outside 0..2 makes retail read unrelated .rdata
+     * around the table; the port returns 0 */
+    return d >= 0 && d <= 2 ? ps_cap_tab[d] : 0;
+}
