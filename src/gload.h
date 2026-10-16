@@ -34,17 +34,6 @@ typedef struct gvisit {                   /* retail 0x5798cc..0x5799b8, in the g
     uint32_t unk_9b4;                     /* 0x5799b4 */
 } gvisit;
 
-typedef struct gplayer {                  /* the fields of the player actor (0x578a80) a checkpoint keeps */
-    uint8_t unk_000[0x50];
-    float pos[3];                         /* +0x50 */
-    uint8_t unk_05c[0x3a0];
-    float yaw;                            /* +0x3FC */
-    uint8_t unk_400[8];
-    float unk_408;                        /* +0x408 subtracted from y with +0x4d8 */
-    uint8_t unk_40c[0xcc];
-    float unk_4d8;                        /* +0x4D8 */
-} gplayer;
-
 typedef struct aso_file {                 /* 16 bytes: an .aso archive's slot (ctor 0x445610: id −1, the rest 0) */
     int32_t id;                           /* +0x00 */
     uint8_t *data;                        /* +0x04 new[] (0x401e90 loads "data\ani\%s.aso") */
@@ -56,7 +45,6 @@ typedef struct aso_file {                 /* 16 bytes: an .aso archive's slot (c
 _Static_assert(__builtin_offsetof(gvisit, map) == 0x64 && __builtin_offsetof(gvisit, unk_978) == 0xac, "gvisit");
 _Static_assert(__builtin_offsetof(gvisit, unk_98c) == 0xc0 && sizeof(gvisit) == 0xec, "gvisit");
 _Static_assert(sizeof(aso_file) == 16, "aso_file");
-_Static_assert(__builtin_offsetof(gplayer, yaw) == 0x3fc && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
 #endif
 
 typedef struct gload_refs {               /* where the map change's state lives (retail addresses in the comments) */

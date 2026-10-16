@@ -134,6 +134,19 @@ int redirect_calls(uint32_t va, void *hook)
     }
     return n;
 }
+/* tail calls `jmp va` (E9 rel32) in retail's code: the stack there is the jumping function's caller's call site */
+int redirect_jumps(uint32_t va, void *hook)
+{
+    int n = 0;
+    for (uint8_t *p = (uint8_t *)(uintptr_t)RT_TEXT_LO, *e = p + RT_TEXT_SZ - 5; p < e; p++) {
+        if (*p != 0xE9) continue;
+        uint32_t tgt = (uint32_t)(uintptr_t)p + 5 + *(int32_t *)(p + 1);
+        if (tgt != va) continue;
+        *(int32_t *)(p + 1) = (int32_t)((uint32_t)(uintptr_t)hook - ((uint32_t)(uintptr_t)p + 5));
+        n++;
+    }
+    return n;
+}
 int redirect_calls_chain(uint32_t va, void *hook)
 {
     int n = redirect_calls(va, hook);

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**45 open debts** — stub 30, simplified 15, hardcode 0, scaffold 0
+**46 open debts** — stub 31, simplified 15, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:109 | a difficulty past 2 makes retail read the floats after the |
 | `gload-calls` | stub | `0x43fac0` | src/gload.c:26 | the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
+| `listener` | stub | `0x4d67c0` | src/gregion.c:17 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |

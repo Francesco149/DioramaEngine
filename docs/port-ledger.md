@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**372 functions / 131,215 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.98% of bytes); 282 with an rhost hook.
+**385 functions / 136,117 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.50% of bytes); 294 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -118,9 +118,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
 | `0x439160` | `RegionPool__Allocate_439160` | 56 | `gcams_slot` | src/gregion.c, src/gregion.h |
 | `0x4391e0` | `RegionPool__GetOrCreateSlot_4391E0` | 21 | `gcams_first` | src/gregion.c, src/gregion.h |
+| `0x4393e0` | `SafeAcos_4393E0` | 49 | `ease01` | src/gmath.c, src/gmath.h |
+| `0x4394c0` | `RegionEntity__TransformPointAroundOrigin_4394C0` | 99 | `gshape_xform` | src/gregion.c, src/gregion.h |
 | `0x439580` | `sub_439580` | 597 | `rv_follow` | src/rview.c, src/rview.h |
 | `0x4397e0` | `sub_4397E0` | 337 | `gcams_reset` | src/gregion.c, src/gregion.h |
 | `0x439940` | `method_RegionCamera_virtual_0_439940` | 380 | `gcam_reset` | src/gregion.c, src/gregion.h |
+| `0x439ac0` | `sub_439AC0` | 703 | `gcam_spec_eval` | src/gregion.c, src/gregion.h |
+| `0x439d80` | `sub_439D80` | 260 | `gcam_terms_update` | src/gregion.c, src/gregion.h |
+| `0x439e90` | `sub_439E90` | 867 | `gcams_pick` | src/gregion.c, src/gregion.h |
+| `0x43a240` | `sub_43A240` | 1732 | `gcams_update` | src/gregion.c, src/gregion.h |
 | `0x43aaa0` | `Manager43AAA0__ResetAll_43AAA0` | 42 | `gentries_reset` | src/gregion.c, src/gregion.h |
 | `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43ac40` | `PoolManager43AC40__Remove_43AC40` | 100 | `pool_free` | src/gobj.c |
@@ -162,6 +168,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446f50` | `FindResource_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
+| `0x448f30` | `ActorObj448__GetAdjustedPosition_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
@@ -180,6 +187,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
 | `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
+| `0x495150` | `sub_495150` | 122 | `box_test` | src/gmath.c, src/gmath.h |
 | `0x495df0` | `MempoolAlloc_495DF0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x495ee0` | `MempoolAlloc_495EE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x495fd0` | `MempoolAlloc_495FD0` | 234 | `pool_alloc` | src/gobj.c |
@@ -232,6 +240,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c5dd0` | `sub_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6150` | `sub_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |
 | `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
+| `0x4c64d0` | `ClampPointToBox_4C64D0` | 173 | `box_clamp` | src/gmath.c, src/gmath.h |
+| `0x4c6d50` | `sub_4C6D50` | 183 | `box_test_rot` | src/gmath.c, src/gmath.h |
+| `0x4c6e10` | `sub_4C6E10` | 304 | `box_clamp_rot` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |
 | `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |
@@ -358,6 +369,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e4ee0` | `sub_4E4EE0` | 128 | `rs_draw_tree_morphed` | src/rmesh.c, src/rmesh.h |
 | `0x4e5070` | `Decrypt_4E5070` | 41 | `nnk_encrypt` | src/nnk.c, src/nnk.h |
 | `0x4e5480` | `sub_4E5480` | 449 | `rs_quad` | src/rsprite.c, src/rsprite.h |
+| `0x4e5650` | `sub_4E5650` | 113 | `ease` | src/gmath.c, src/gmath.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ec910` | `sub_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `UnpackBits_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
@@ -376,6 +388,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f0500` | `sub_4F0500` | 2501 | `rd_enum_devices` | src/d3denum.c, src/d3denum.h |
 | `0x4f0ed0` | `sub_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
+| `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f8ded` | `StreamGuard_4F8DED` | 82 |  | src/crt.c, src/crt.h |
 | `0x4fb33a` | `sub_4FB33A` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbf30` | `_swap` | 34 |  | src/crt.c |

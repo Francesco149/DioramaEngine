@@ -1,5 +1,7 @@
 /* gmath.c — small game math helpers. See gmath.h. x87: retail's comparisons (NaN paths included). */
 #include "gmath.h"
+#include "crt.h"
+#include "rtext.h"
 
 /* FUN_004c6460: move *v toward target by step (up while below it, else down), stopping on it; 1 when *v
  * is (now) the target. NaN anywhere: down, and not reached. */
@@ -26,5 +28,82 @@ float inv_sqrt(float x)
     volatile float s = (float)__builtin_sqrtl(x);
     if (s == 0.0f) return 0.0f;
     volatile float r = (float)(1.0L / s);
+    return r;
+}
+
+static inline float f32(long double x) { volatile float v = (float)x; return v; }
+
+/* FUN_004e5650: with a = 1 / (1 − t), b = 1 / t (stored), t², t³ (stored): t·a + (t²·((3 − 2a) − b) + ((a − 2) + b)·t³) */
+float ease(float t)
+{
+    const long double T = t;
+    const float t2 = f32(T * T);
+    const float a = f32(1.0L / (1.0L - T));
+    const float b = f32(1.0L / T);
+    const float t3 = f32((long double)t2 * T);
+    const long double A = ((long double)a - 2.0) + b;            /* .rdata 0x52e900 */
+    const long double B = (3.0 - 2.0 * (long double)a) - b;      /* 0x52ddc0 */
+    return f32(T * a + ((long double)t2 * B + A * t3));
+}
+
+/* FUN_004393e0: 0 at or below 0, 1 at or above 1, else ease(t) (NaN: ease) */
+float ease01(float t)
+{
+    if (t <= 0.0f) return 0.0f;
+    if (t >= 1.0f) return 1.0f;
+    return ease(t);
+}
+
+/* FUN_00495150: inside the box (each bound ± 0.0; NaN: outside) */
+int box_test(const float *p, const float *box)
+{
+    return p[0] >= box[0] && box[1] <= p[1] && box[2] <= p[2] && box[3] >= p[0] && box[4] >= p[1] && p[2] <= box[5];
+}
+
+/* the point turned about y by the table angle i (256 a turn): x c − z s, c z + s x */
+static void turn(float *q, const float *p, int32_t i)
+{
+    const float s = g_cos256[(uint32_t)(i - 64) & 0xff], c = g_cos256[(uint32_t)i & 0xff];
+    const float x = p[0], z = p[2];
+    q[0] = f32(x * c - z * s);
+    q[2] = f32(c * z + s * x);
+}
+
+/* FUN_004c6d50: an angle of 0: the box test; else the point turned by ang · 256/2π (truncated) first */
+int box_test_rot(const float *p, const float *box, float ang)
+{
+    if (ang == 0.0f) return box_test(p, box);
+    const int32_t i = crt_ftol((long double)ang * 0x1.45f306p+5);   /* .rdata 0x52f8c0 (double)40.743664f */
+    float q[3];
+    turn(q, p, i);
+    q[1] = p[1];
+    return box_test(q, box);
+}
+
+/* FUN_004c64d0: each axis to the box (above the max: the max; below the min: the min; NaN kept); 1 if any moved */
+uint8_t box_clamp(float *out, const float *p, const float *box)
+{
+    uint8_t moved = 0;
+    for (int k = 0; k < 3; k++) {
+        if (box[3 + k] < p[k]) out[k] = box[3 + k], moved = 1;
+        else if (box[k] > p[k]) out[k] = box[k], moved = 1;
+        else out[k] = p[k];
+    }
+    return moved;
+}
+
+/* FUN_004c6e10: an angle of 0: the clamp; else the point turned by i, clamped, turned back by −i */
+uint8_t box_clamp_rot(float *out, const float *p, const float *box, float ang)
+{
+    if (ang == 0.0f) return box_clamp(out, p, box);
+    const int32_t i = crt_ftol((long double)ang * 0x1.45f306p+5);
+    float q[3];
+    turn(q, p, i);
+    q[1] = p[1];
+    const uint8_t r = box_clamp(out, q, box);
+    float o[3] = { out[0], out[1], out[2] };
+    turn(o, o, -i);
+    out[0] = o[0];
+    out[2] = o[2];
     return r;
 }

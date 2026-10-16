@@ -81,6 +81,7 @@ typedef struct {
     void (*rep)(hframe *);               /* replace: the port instead of retail (NULL: shadow only) */
     uint8_t fret;                        /* returns a double in st0 (rows: `.fret = 1`) */
     uint8_t entry;                       /* reached through pointers (a render task): replace also jmps from the entry */
+    uint8_t tail;                        /* reached by tail calls (`jmp va`): those redirected too (shadow and replace) */
     int mode;                            /* 0 off, 1 shadow, 2 replace */
     uint32_t every;
     long calls, compared, diverge, skipped; char first[256];
@@ -128,6 +129,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GLOAD, H_GLOAD_CKPT, H_NNK_ENCRYPT, H_FPU_SETUP, H_FOG_PARAM, H_FOG_SLOT, H_FOG_PUT, H_ANI_FREE,
        H_RV_BUILD, H_RV_PLANES, H_INV_SQRT, H_RV_LOOK, H_RV_FOLLOW,
        H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
+       H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
+       H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -332,7 +335,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES };
+       GC_GENTRIES, GC_CAMUPD };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -428,6 +431,17 @@ static void b_cam(gcam *r) { gate_call(G32(G32(A(r))), gate_sp_region(0, GC_GCAM
 static void b_cam_first(gcam *r) { gate_call(G32(G32(A(r))), gate_sp_region(1, GC_GFIRST, 4), A(r), NULL, 0); }
 static void b_zone(gzone *z) { gate_call(G32(G32(A(z))), gate_sp_region(2, GC_FOGRESET, -8), A(z), NULL, 0); }
 static void b_entry(gentry *e) { gate_call(G32(G32(A(e))), gate_sp_region(3, GC_GENTRIES, -8), A(e), NULL, 0); }
+/* the camera regions' update FUN_0043a240 (sub esp,14h; 3 pushes; ebx pushed and popped before the call): its call 0x43a8f5
+ * (→ 0x4d67c0, the listener: two pushed arguments) at entry − 0x20 */
+static long g_lst;
+static void b_listener(const float *pos, float yaw)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CAMUPD) rh_fatal("gates: the listener's call site outside 0x43a240");
+    uint32_t y; memcpy(&y, &yaw, 4);
+    const uint32_t a[2] = { A(pos), y };
+    g_lst++;
+    gate_call(0x4d67c0u, g_gc_esp[g_gc_n - 1] - 0x20, 0, a, 2);
+}
 /* retail's CRT _control87 (FLIRT __control87; the x87 word and, SSE2 present, MXCSR) */
 static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)0x4f8054u)(v, m); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
@@ -539,6 +553,9 @@ static void bind_port(void)
                             (gentries *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
     g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_map_load, b_tex_sweep };
     g_gregion_calls = (gregion_calls){ b_cam, b_cam_first, b_zone, b_entry };
+    g_gcams = (gcams_refs){ (gplayer **)(uintptr_t)0x578a7cu, (gplayer **)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c5cu,
+                            (const int32_t *)(uintptr_t)0x5a0ae4u, (const uint8_t *)(uintptr_t)0x578c00u, (const uint8_t *)(uintptr_t)0x5676abu };
+    g_gcams_calls = (gcams_calls){ b_listener };
     g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
     if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
@@ -2322,6 +2339,169 @@ static void rep_rg(hframe *f)
     else { g_rg[4]++; gc_push(GC_GENTRIES, f->esp); gentries_reset((gentries *)(uintptr_t)m); gc_pop(); }
 }
 static long g_rgc[3];    /* the class resets (replaced, through the gates' vtables) */
+/* ---- the camera regions' update (src/gregion.c) and its geometry (src/gmath.c). The boxes, the ease, the subject's point:
+ * pure (the port on the same arguments; outputs into a scratch copy). The shape transform and the spec (their out may alias
+ * their in): the inputs saved before, the port run on them. The region's terms, the pick, the update: full-state shadows
+ * (the region / the manager and its regions + the out slot / + the view block: retail's outcome saved, the pre-state put
+ * back, the port run, compared, retail's outcome put back); the update's listener a recorder in the port's run, its position
+ * and the cosine-table pair it would set checked against what retail's 0x4d67c0 left at 0x569dd4.. ---- */
+static uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
+static void post_box(hframe *f)
+{
+    const float *p = (const float *)(uintptr_t)f->a[0], *b = (const float *)(uintptr_t)f->a[1];
+    const uint32_t r = f->h == &H[H_BOX_TEST] ? (uint32_t)box_test(p, b) : (uint32_t)box_test_rot(p, b, a_f32(f->a[2]));
+    f->h->compared++;
+    if (r != f->r_eax) diverged(f->h, "p %08x %08x %08x: retail %u port %u", fbits(p[0]), fbits(p[1]), fbits(p[2]), f->r_eax, r);
+}
+static void rep_box(hframe *f)
+{
+    const float *p = (const float *)(uintptr_t)f->a[0], *b = (const float *)(uintptr_t)f->a[1];
+    f->r_eax = f->h == &H[H_BOX_TEST] ? (uint32_t)box_test(p, b) : (uint32_t)box_test_rot(p, b, a_f32(f->a[2]));
+}
+static void post_clamp(hframe *f)
+{
+    const float *o = (const float *)(uintptr_t)f->a[0], *p = (const float *)(uintptr_t)f->a[1], *b = (const float *)(uintptr_t)f->a[2];
+    float t[3];
+    const uint8_t r = f->h == &H[H_BOX_CLAMP] ? box_clamp(t, p, b) : box_clamp_rot(t, p, b, a_f32(f->a[3]));
+    f->h->compared++;
+    if (r != (uint8_t)f->r_eax || memcmp(t, o, 12))
+        diverged(f->h, "retail %u %08x %08x %08x port %u %08x %08x %08x", f->r_eax & 0xff, fbits(o[0]), fbits(o[1]), fbits(o[2]), r,
+                 fbits(t[0]), fbits(t[1]), fbits(t[2]));
+}
+static void rep_clamp(hframe *f)
+{
+    float *o = (float *)(uintptr_t)f->a[0];
+    const float *p = (const float *)(uintptr_t)f->a[1], *b = (const float *)(uintptr_t)f->a[2];
+    const uint8_t r = f->h == &H[H_BOX_CLAMP] ? box_clamp(o, p, b) : box_clamp_rot(o, p, b, a_f32(f->a[3]));
+    f->r_eax = (f->r_eax & ~0xffu) | r;
+}
+static void post_ease(hframe *f)
+{
+    const float x = a_f32(f->a[0]), p = f->h == &H[H_EASE] ? ease(x) : ease01(x), r = (float)f->r_st0;
+    f->h->compared++;
+    if (fbits(p) != fbits(r)) diverged(f->h, "t %08x: retail %08x port %08x", f->a[0], fbits(r), fbits(p));
+}
+static void rep_ease(hframe *f) { const float x = a_f32(f->a[0]); f->r_st0 = f->h == &H[H_EASE] ? ease(x) : ease01(x); }
+static void post_subject(hframe *f)
+{
+    const float *o = (const float *)(uintptr_t)f->a[0];
+    float t[3];
+    gcam_subject((const gplayer *)(uintptr_t)f->ecx, t);
+    f->h->compared++;
+    if (memcmp(t, o, 12)) diverged(f->h, "y: retail %08x port %08x", fbits(o[1]), fbits(t[1]));
+}
+static void rep_subject(hframe *f) { gcam_subject((const gplayer *)(uintptr_t)f->ecx, (float *)(uintptr_t)f->a[0]); }
+/* the shape transform (ECX shape, a0 out, a1 in) and the spec (a2 out): the in / the pre-out saved */
+static void pre_xform(hframe *f)
+{
+    const float *in = (const float *)(uintptr_t)(f->h == &H[H_GSHAPE_XFORM] ? f->a[1] : f->a[2]);
+    memcpy(f->aux, in, 12);
+}
+static void post_xform(hframe *f)
+{
+    float t[3], *o = (float *)(uintptr_t)(f->h == &H[H_GSHAPE_XFORM] ? f->a[0] : f->a[2]);
+    float saved[3];
+    memcpy(saved, o, 12);
+    if (f->h == &H[H_GSHAPE_XFORM]) {
+        float in[3]; memcpy(in, f->aux, 12);
+        gshape_xform((const gshape *)(uintptr_t)f->ecx, t, in);
+    } else {
+        memcpy(o, f->aux, 12);                  /* the spec's out as it was (mode 2 leaves it) */
+        gcam_spec_eval((gcams *)(uintptr_t)f->a[0], (int32_t)f->a[1], o, (const gcam_spec *)(uintptr_t)f->a[3],
+                       (const float *)(uintptr_t)f->a[4], (const float *)(uintptr_t)f->a[5]);
+        memcpy(t, o, 12);
+        memcpy(o, saved, 12);
+    }
+    f->h->compared++;
+    if (memcmp(t, saved, 12)) {
+        uint32_t cw, mx; fpu_get(&cw, &mx);
+        if (f->h == &H[H_GCAM_SPEC_EVAL]) {
+            const gcam_spec *sp = (const gcam_spec *)(uintptr_t)f->a[3];
+            const float *c = (const float *)(uintptr_t)f->a[4];
+            diverged(f->h, "retail %08x %08x %08x port %08x %08x %08x cw %04x mode %d aim %d xf %d yaw %08x pitch %08x dist %08x c %08x %08x %08x",
+                     fbits(saved[0]), fbits(saved[1]), fbits(saved[2]), fbits(t[0]), fbits(t[1]), fbits(t[2]), cw, sp->mode, sp->aim, sp->xform,
+                     fbits(sp->yaw), fbits(sp->pitch), fbits(sp->dist), fbits(c[0]), fbits(c[1]), fbits(c[2]));
+        } else
+            diverged(f->h, "retail %08x %08x %08x port %08x %08x %08x cw %04x", fbits(saved[0]), fbits(saved[1]), fbits(saved[2]), fbits(t[0]),
+                     fbits(t[1]), fbits(t[2]), cw);
+    }
+}
+static void rep_xform(hframe *f)
+{
+    if (f->h == &H[H_GSHAPE_XFORM]) gshape_xform((const gshape *)(uintptr_t)f->ecx, (float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1]);
+    else gcam_spec_eval((gcams *)(uintptr_t)f->a[0], (int32_t)f->a[1], (float *)(uintptr_t)f->a[2], (const gcam_spec *)(uintptr_t)f->a[3],
+                        (const float *)(uintptr_t)f->a[4], (const float *)(uintptr_t)f->a[5]);
+}
+/* the full-state ones: up to three regions of memory */
+typedef struct { uint8_t *p[3]; size_t n[3]; int k; } cam_regions;
+static void cam_regions_of(hframe *f, cam_regions *c)
+{
+    memset(c, 0, sizeof *c);
+    if (f->h == &H[H_GCAM_TERMS]) { c->p[0] = (uint8_t *)(uintptr_t)f->ecx; c->n[0] = sizeof(gcam); c->k = 1; return; }
+    const gcams *m = (const gcams *)(uintptr_t)f->ecx;
+    c->p[0] = (uint8_t *)(uintptr_t)f->ecx; c->n[0] = sizeof(gcams);
+    c->p[1] = (uint8_t *)m->r; c->n[1] = 64 * sizeof(gcam);
+    if (f->h == &H[H_GCAMS_PICK]) { c->p[2] = (uint8_t *)(uintptr_t)f->a[0]; c->n[2] = 4; }
+    else { c->p[2] = (uint8_t *)g_view; c->n[2] = sizeof(rview); }
+    c->k = 3;
+}
+static size_t cam_total(const cam_regions *c) { size_t t = 0; for (int i = 0; i < c->k; i++) t += c->n[i]; return t; }
+static void cam_snap(uint8_t *b, const cam_regions *c) { for (int i = 0; i < c->k; i++) { memcpy(b, c->p[i], c->n[i]); b += c->n[i]; } }
+static void cam_put(const uint8_t *b, const cam_regions *c) { for (int i = 0; i < c->k; i++) { memcpy(c->p[i], b, c->n[i]); b += c->n[i]; } }
+static void pre_cam(hframe *f)
+{
+    cam_regions c; cam_regions_of(f, &c);
+    if (f->h != &H[H_GCAM_TERMS] && !((const gcams *)(uintptr_t)f->ecx)->r) return;
+    const size_t t = cam_total(&c);
+    if (!(f->buf = malloc(3 * t))) return;
+    f->n = t;
+    cam_snap(f->buf, &c);
+}
+static int g_lst_rec; static float g_lst_pos[3], g_lst_yaw;
+static void lst_record(const float *pos, float yaw) { g_lst_rec++; memcpy(g_lst_pos, pos, 12); g_lst_yaw = yaw; }
+static long g_cam_lst[2];   /* update shadows that called the listener, of which checked against retail's globals */
+static void post_cam(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    cam_regions c; cam_regions_of(f, &c);
+    uint8_t *pre = f->buf, *ret = pre + f->n, *port = ret + f->n;
+    cam_snap(ret, &c);
+    cam_put(pre, &c);
+    uint32_t r = f->r_eax;
+    const gcams_calls saved = g_gcams_calls;
+    g_lst_rec = 0;
+    g_gcams_calls.listener = lst_record;
+    if (f->h == &H[H_GCAM_TERMS]) gcam_terms_update((gcam *)(uintptr_t)f->ecx, (gcams *)(uintptr_t)f->a[0]);
+    else if (f->h == &H[H_GCAMS_PICK]) r = gcams_pick((gcams *)(uintptr_t)f->ecx, (int32_t *)(uintptr_t)f->a[0]);
+    else gcams_update((gcams *)(uintptr_t)f->ecx);
+    g_gcams_calls = saved;
+    cam_snap(port, &c);
+    cam_put(ret, &c);
+    f->h->compared++;
+    if (f->h == &H[H_GCAMS_PICK] && (uint8_t)r != (uint8_t)f->r_eax) { diverged(f->h, "retail %u port %u", f->r_eax & 0xff, r & 0xff); return; }
+    if (memcmp(port, ret, f->n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        int k = 0; size_t o = i; while (o >= c.n[k]) { o -= c.n[k]; k++; }
+        diverged(f->h, "%08x (region %d +%x): retail %02x port %02x", A(c.p[k]) + (uint32_t)o, k, (unsigned)o, ret[i], port[i]);
+        return;
+    }
+    if (f->h == &H[H_GCAMS_UPDATE] && g_lst_rec) {   /* 0x4d67c0: the position at 0x569dd4, the table pair by the yaw */
+        g_cam_lst[0]++;
+        const int32_t i = crt_ftol((long double)g_lst_yaw * 0x1.45f306p+5);
+        const float cs = g_cos256[(uint32_t)i & 0xff], sn = g_cos256[(uint32_t)(i - 64) & 0xff];
+        if (memcmp(g_lst_pos, (const void *)(uintptr_t)0x569dd4u, 12) || fbits(cs) != G32(0x569decu) || fbits(sn) != G32(0x569df4u))
+            diverged(f->h, "listener: port pos %08x %08x %08x cos %08x, retail %08x %08x %08x %08x", fbits(g_lst_pos[0]), fbits(g_lst_pos[1]),
+                     fbits(g_lst_pos[2]), fbits(cs), G32(0x569dd4u), G32(0x569dd8u), G32(0x569ddcu), G32(0x569decu));
+        else g_cam_lst[1]++;
+    }
+}
+static long g_camu;      /* updates replaced */
+static void rep_cam(hframe *f)
+{
+    if (f->h == &H[H_GCAM_TERMS]) gcam_terms_update((gcam *)(uintptr_t)f->ecx, (gcams *)(uintptr_t)f->a[0]);
+    else if (f->h == &H[H_GCAMS_PICK]) f->r_eax = (f->r_eax & ~0xffu) | gcams_pick((gcams *)(uintptr_t)f->ecx, (int32_t *)(uintptr_t)f->a[0]);
+    else { g_camu++; gc_push(GC_CAMUPD, f->esp); gcams_update((gcams *)(uintptr_t)f->ecx); gc_pop(); }
+}
 static void rep_rg_class(hframe *f)
 {
     if (f->h == &H[H_GCAM_RESET]) { g_rgc[0]++; gcam_reset((gcam *)(uintptr_t)f->ecx); }
@@ -2605,6 +2785,18 @@ static hook_t H[H_N] = {
     [H_GCAM_RESET]      = { "gcam_reset",          0x439940u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
     [H_GZONE_RESET]     = { "gzone_reset",         0x43b8e0u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
     [H_GENTRY_RESET]    = { "gentry_reset",        0x43b110u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
+    [H_BOX_TEST]        = { "box_test",            0x495150u, 0, NULL, post_box, rep_box },
+    [H_BOX_TEST_ROT]    = { "box_test_rot",        0x4c6d50u, 0, NULL, post_box, rep_box },
+    [H_BOX_CLAMP]       = { "box_clamp",           0x4c64d0u, 0, NULL, post_clamp, rep_clamp },
+    [H_BOX_CLAMP_ROT]   = { "box_clamp_rot",       0x4c6e10u, 0, NULL, post_clamp, rep_clamp },
+    [H_EASE]            = { "ease",                0x4e5650u, 0, NULL, post_ease, rep_ease, .fret = 1 },
+    [H_EASE01]          = { "ease01",              0x4393e0u, 0, NULL, post_ease, rep_ease, .fret = 1 },
+    [H_GCAM_SUBJECT]    = { "gcam_subject",        0x448f30u, 4, NULL, post_subject, rep_subject },
+    [H_GSHAPE_XFORM]    = { "gshape_xform",        0x4394c0u, 8, pre_xform, post_xform, rep_xform },
+    [H_GCAM_SPEC_EVAL]  = { "gcam_spec_eval",      0x439ac0u, 0x18, pre_xform, post_xform, rep_xform },
+    [H_GCAM_TERMS]      = { "gcam_terms_update",   0x439d80u, 4, pre_cam, post_cam, rep_cam },
+    [H_GCAMS_PICK]      = { "gcams_pick",          0x439e90u, 4, pre_cam, post_cam, rep_cam },
+    [H_GCAMS_UPDATE]    = { "gcams_update",        0x43a240u, 0, pre_cam, post_cam, rep_cam, .tail = 1 },   /* 0x435a5b: jmp */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
@@ -2642,6 +2834,7 @@ void rh_hooks_install(void)
             if (!h->mode) continue;
             void *stub = entry_stub((int)(h - H));
             int n = redirect_calls_chain(h->va, stub);
+            if (h->tail) n += redirect_jumps(h->va, stub);
             if (h->entry && h->mode == 2) {
                 /* callers through pointers (retail's flush calls render tasks by register): the stack at the entry is
                  * a call site's, so the stub runs unchanged; retail's body is never entered (replace only) */
@@ -2754,6 +2947,8 @@ void rh_hooks_report(void)
     if (H[H_GCAMS_RESET].mode == 2 || H[H_GCAM_RESET].mode == 2)
         rh_log("hook-note regions replaced: camera resets %ld slots %ld firsts %ld fog resets %ld entry resets %ld; class resets camera %ld "
                "fog %ld entry %ld\n", g_rg[0], g_rg[1], g_rg[2], g_rg[3], g_rg[4], g_rgc[0], g_rgc[1], g_rgc[2]);
+    if (H[H_GCAMS_UPDATE].mode == 2) rh_log("hook-note gcams_update calls %ld listener (gated) %ld\n", g_camu, g_lst);
+    if (H[H_GCAMS_UPDATE].mode == 1) rh_log("hook-note gcams_update shadows with the listener %ld, its globals = retail %ld\n", g_cam_lst[0], g_cam_lst[1]);
     if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);
     if (H[H_FPU_SETUP].mode == 1)
         rh_log("hook-note fpu_setup changed the x87 word %u times; the first: cw %04x mxcsr %08x -> cw %04x mxcsr %08x\n", g_fpu[0],

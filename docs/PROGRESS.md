@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the camera regions' update
+- `src/gregion.c`: `FUN_0043a240` (every frame: the subject's camera point `FUN_00448f30`; the region — the boss's
+  override `FUN_00439e90` (a weight eased toward its target, the first boss's arena by distance and height, the fifth's by
+  height, the second's / seventh's terms into the region), else the first region whose shape holds the subject
+  (`FUN_004c6d50`); a switch snapshots the terms and starts a blend at the regions' larger rate; both regions' terms
+  `FUN_00439d80` → `FUN_00439ac0` (fixed / the subject's point / an orbit via the CRT atan2, fsin / fcos) clamped into a
+  shape `FUN_004394c0` → `FUN_004c6e10` → `FUN_004c64d0`; the eased blend `FUN_004e5650` / `FUN_004393e0`; then the view
+  and the listener `0x4d67c0` (a gate)). The region record's layout: its shape, two 468-byte term specs, the eased look-at.
+- The orbit keeps the pitch's cosine and the centre as doubles (`fstp qword`): IDA's listing names those stack slots
+  without a size and the first port took them for floats — 4,641 one-ULP divergences in the prologue's scenarios, found
+  by brute force over the candidate roundings. `tools/ida/show.py --raw` (objdump of the exe's bytes) shows the sizes;
+  CLAUDE.md's x87 rule points at it.
+- rhost: hook flag `.tail` (E9 tail calls redirected like E8 calls; 0x435a5b → 0x43a240).
+- Evidence: verify 0 divergences (gcams_update 292,128 with the listener's arguments = retail's, gcam_spec_eval 608,842,
+  box tests 2.5 M, …); corpus --check PASS; hybrid 239 port functions → 9/9 = pure.
+
 ## 2026-10-16 — the regions' resets
 - `src/gregion.c` (RTTI RegionBase → RegionCamera / RegionFog / RegionEntry; one class per manager): the camera regions'
   reset `FUN_004397e0` (64 virtual resets, the camera's terms from region 0), `FUN_00439160` / `FUN_004391e0` (region 0
