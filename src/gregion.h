@@ -39,7 +39,8 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5 */
     uint8_t unk_58f[0x125];
     int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
-    uint8_t unk_6b8[0x230];
+    void *aura[4];                        /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
+    uint8_t unk_6c8[0x220];
     int32_t unk_8e8;                      /* +0x8E8 (5: a level-up doesn't heal) */
 } gplayer;
 

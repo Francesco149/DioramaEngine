@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the player's status auras
+- `src/pstats.c`: `FUN_0044f1b0` (with a player, each status bit 1 / 8 / 0x10 / 0x20 of 0x57a0f8 without its aura spawns
+  effect 137 / 140 / 138 / 139 on the player's stats into `gplayer.aura[]`, placed on its transform; effect and transform
+  gated, PORT-DEBT aura-calls). The map load calls it.
+- Evidence: corpus --check PASS; hybrid 274 port functions → 9/9 = pure (3 auras); the standalone port presents 600
+  frames.
+
 ## 2026-10-16 — the input poll
 - `src/rinput.c` (drafted compile-only by a worktree subagent from the asm, reviewed here against it): `FUN_004d3fe0`
   (the double-buffered slot; the devices `FUN_004d09d0` → pad `FUN_004d0940`, keyboard `FUN_004d08e0`, mouse

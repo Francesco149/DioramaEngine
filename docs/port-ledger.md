@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**427 functions / 154,634 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.47% of bytes); 328 with an rhost hook.
+**428 functions / 155,765 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.60% of bytes); 329 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -202,6 +202,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44ea80` | `sub_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
+| `0x44f1b0` | `sub_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `sub_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `sub_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |

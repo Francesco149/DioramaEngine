@@ -117,5 +117,15 @@ typedef struct ps_update_calls {          /* the unported callees, one per retai
 } ps_update_calls;
 extern ps_update_calls g_ps_update_calls;
 void ps_update(void);                                              /* FUN_0042ecf0 (cdecl): pstate's dirty parts recomputed */
+
+typedef struct ps_aura_calls {            /* the status auras' unported callees (rhost: retail call gates at 8 sites) */
+    void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
+                      float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e → 0x429a20 */
+    void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44f2d2
+                                           * 0x44f3e7 0x44f4fc 0x44f611 → 0x4283c0 (thiscall) */
+} ps_aura_calls;
+extern ps_aura_calls g_ps_aura_calls;
+extern const uint32_t *g_ps_status;       /* retail 0x57a0f8: the player's status bits (1, 8, 0x10, 0x20: an aura each) */
+void ps_auras(void);                                               /* FUN_0044f1b0: a status without its aura gets one */
 extern const int32_t ps_cap_tab[3];                                /* .rdata 0x530b44 (checked = retail at rhost startup) */
 extern const int32_t ps_price_hard[2];   /* retail 0x530b3c: item 22's price on Hard, Nightmare */

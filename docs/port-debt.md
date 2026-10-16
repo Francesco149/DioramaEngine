@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**57 open debts** — stub 40, simplified 17, hardcode 0, scaffold 0
+**58 open debts** — stub 41, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,10 +26,10 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `diff-mul-range` | simplified | `0x440760` | src/gload.c:137 | a difficulty past 2 makes retail read the floats after the |
-| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:252 | retail's EH frame frees a window's slot if its constructor throws; the |
-| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:330 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
-| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:331 | an unknown music throws RuntimeError in retail; the port goes on |
+| `diff-mul-range` | simplified | `0x440760` | src/gload.c:136 | a difficulty past 2 makes retail read the floats after the |
+| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:251 | retail's EH frame frees a window's slot if its constructor throws; the |
+| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:329 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
+| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:330 | an unknown music throws RuntimeError in retail; the port goes on |
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:36 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x43f4a0` | src/gload.c:48 | the player's placement, the title's and the demos' |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
@@ -43,6 +43,7 @@
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:106 | a difficulty outside 0..2 makes retail read unrelated .rdata |
 | `psupdate-calls` | stub | `0x490520` | src/pstats.c:116 | the level-up's popup (0x490520 0x4901f0), effect (0x429a20 0x4283c0) and sound |
+| `aura-calls` | stub | `0x429a20` | src/pstats.c:238 | the auras' effect and its transform (0x4283c0) are not ported — the port's own build |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:94 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |

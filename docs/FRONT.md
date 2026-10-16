@@ -128,8 +128,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   running check, the .xso path through the VFS; GoScript's constructor / set-up / interpreter `0x491660` behind gates:
   PORT-DEBT script-calls), the main menu's toggle `0x446380`, the music's start `0x43df10` / `0x43d1d0`, the sword
   gauge `0x44ea80`, and the input poll `0x4d3fe0` (`src/rinput.c`: the devices `0x4d09d0`.., the cursor, the
-  direction, the buttons' edges, the repeat; the stick's angle `0x4d3f00`; quirk #28). **★ NEXT: the player's status
-  auras `0x44f1b0`** (map load, scripts), then the cursor manager `0x4352c0` (per game update). Skip for now: `0x4c03c0`
+  direction, the buttons' edges, the repeat; the stick's angle `0x4d3f00`; quirk #28), the player's status auras
+  `0x44f1b0`. **★ NEXT: the cursor manager `0x4352c0`** (per game update, + `0x434d00` `0x434e50` `0x4c63e0` and its draw
+  `0x435040`; a subagent's compile-only draft in progress), then the objects' virtual updates (the game update's 24
+  gates: GoScript's `0x494700` → the interpreter `0x491660`, GoActor's …). Skip for now: `0x4c03c0`
   (Steam / Galaxy stats: whited out under rhost, never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,
   `stick_angle` — never runs; adding a device changes pure retail: re-bless the corpus).

@@ -232,3 +232,33 @@ void ps_update(void)
         c->u46c760();
     }
 }
+
+static void *no_afx(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
+                    float i, int32_t j, int32_t k, int32_t l) { return 0; }
+/* PORT-DEBT(aura-calls, stub, 0x429a20): the auras' effect and its transform (0x4283c0) are not ported — the port's own build
+ * spawns none */
+ps_aura_calls g_ps_aura_calls = { no_afx, no_xform };
+static uint32_t s_status;
+const uint32_t *g_ps_status = &s_status;
+
+/* FUN_0044f1b0: with a player, each status bit set whose aura slot is empty spawns its effect (on the player's stats,
+ * its transform) into the slot — even a failed one (0) */
+void ps_auras(void)
+{
+    static const struct { uint32_t bit; int32_t id; } k[4] = { { 1, 137 }, { 8, 140 }, { 0x10, 138 }, { 0x20, 139 } };
+    static const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537380 / 0x537390 */
+    gplayer *p = *g_ps_update.player;
+    if (!p) return;
+    for (int i = 0; i < 4; i++) {
+        if (!(*g_ps_status & k[i].bit) || p->aura[i]) continue;
+        float a[3], b[3], c[3];
+        memcpy(a, one, 12); memcpy(b, zero, 12); memcpy(c, zero, 12);
+        void *fx = g_ps_aura_calls.fx_spawn(k[i].id, c, b, a, p->unk_46e, 0, &p->stats, 0.0f, 1.0f, 0, 0, -1);
+        p->aura[i] = fx;
+        if (fx) {
+            float d[3], e[3], f[3];
+            memcpy(d, zero, 12); memcpy(e, zero, 12); memcpy(f, one, 12);
+            g_ps_aura_calls.fx_xform(fx, (const uint8_t *)p + 0x20, d, e, f, 2);
+        }
+    }
+}

@@ -112,7 +112,6 @@ typedef struct gmapload_calls {           /* the unported callees, one per retai
     void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (thiscall: 11 floats copied) */
     void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (the player placed at the entrance) */
     void (*u4c03c0)(void);                /* 0x440151 → 0x4c03c0 */
-    void (*u44f1b0)(void);                /* 0x44015a → 0x44f1b0 */
     void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (the light set and its scale, 8 bytes) */
 } gmapload_calls;
 extern gmapload_calls g_gmapload_calls;

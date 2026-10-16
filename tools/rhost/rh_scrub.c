@@ -291,7 +291,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
     { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
-    { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440223u, 0 },
+    { 0x440151u, 0 }, { 0x440223u, 0 },
+    /* the status auras 0x44f1b0 (pstats.c): their effects and transforms */
+    { 0x44f25fu, 0 }, { 0x44f374u, 0 }, { 0x44f489u, 0 }, { 0x44f59eu, 0 }, { 0x44f2d2u, 0 }, { 0x44f3e7u, 0 }, { 0x44f4fcu, 0 }, { 0x44f611u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
     /* the main menu's toggle 0x446380 (gframe.c): GoWndMain2's constructor and opening */
