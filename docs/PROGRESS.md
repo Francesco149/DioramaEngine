@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the light constants
+- `src/rscene.c`: `FUN_004daf50` (VS c4..c7 the projection's transpose, c1 the fog pair, c0; the ambient light term as the
+  texture factor — 1 + x's float bits, clamped, `>> 15` unmasked, the three OR'd with retail's shifts —; c20 / c21 / c18;
+  the point lights with a range term set packed into the block at 0x5e6418: their terms, the view-space position
+  through D3DX, the colour; their count the scene's light count). The lantern's light 0x5e6278 is point light [3] of
+  four at 0x5e6218 (`rplight` generalised). The game update calls it directly.
+- Evidence: corpus --check PASS replacing only it under retail's game update (346,653 uploads, 88,970 with point lights;
+  state hash + D3D stream = pure); hybrid 255 port functions → 9/9 = pure; the standalone port presents 600 frames.
+
 ## 2026-10-16 — the frame's render setup, the ripples, the meshes' homing
 - `src/rscene.c`: `FUN_004dd770` (the frame's render target, depth and viewport — the special targets with the layer-12
   overlay, else the overlay targets and the view's viewport; the batches' target state) and `FUN_004d7bc0` (the clear);

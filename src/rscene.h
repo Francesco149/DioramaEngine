@@ -47,14 +47,27 @@ _Static_assert(sizeof(rscene) == 0x180, "rscene");
 _Static_assert(sizeof(rspecial) == 0x38, "rspecial");
 #endif
 
-typedef struct rplight {                  /* retail 0x5e6278: a point light (the lantern's, 0x438230; 0x4daf50 uploads it) */
-    float pos[3];                         /* 0x5e6278 */
-    uint32_t unk_284;
-    float color[4];                       /* 0x5e6288 */
+typedef struct rplight {                  /* retail 0x5e6218 [4]: the scene's point lights ([3] the lantern's, 0x438230); their two
+                                           * terms in rquads.unk_61f8 (both 0: off) */
+    float pos[3];
+    uint32_t unk_c;
+    float color[4];
 } rplight;
 
+typedef struct rplights_vs {              /* retail 0x5e6418: c8.. of the point-light shaders (0x4daf50), the lights on, packed */
+    float a[4], b[4];                     /* c8 / c9 their two terms */
+    struct { float pos[4], color[4]; } l[4];   /* c10.. the view-space position (xyz written), the colour */
+    uint32_t unk_a0;
+    uint32_t guard;                       /* 0x5e64bc bit 0: this block's guard (a function static's) */
+} rplights_vs;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(rplight) == 0x20 && __builtin_offsetof(rplights_vs, guard) == 0xa4, "rplights");
+#endif
+
 extern rscene *g_scene;
-extern rplight *g_rplight;
+extern rplight *g_rplights;               /* retail 0x5e6218 [4] */
+extern rplights_vs *g_rplights_vs;        /* retail 0x5e6418 */
+extern const float *g_vs_c0;              /* retail .data 0x5697a8 [4]: VS c0 = { 0, 0.5, 1, 2 } (0x4daf50 its only reader) */
 extern rspecial *g_rspecial;
 
 void rs_scene_reset(void);                /* FUN_004d9110: the layers emptied, the batches' bookkeeping reset */
@@ -63,3 +76,4 @@ void rs_lights_reset(void);               /* FUN_004dab30: the default light ter
 extern const D3DVIEWPORT9 *g_rs_overlay_vp;   /* retail .data 0x569e68: the overlay target's viewport */
 int32_t rs_clear(uint32_t flags, uint32_t color, uint32_t stencil);   /* FUN_004d7bc0 (cdecl): z 1 */
 int32_t rs_render_setup(uint32_t flags);  /* FUN_004dd770 (cdecl): the frame's targets, viewport, then the clear */
+void rs_lights_upload(void);              /* FUN_004daf50: the frame's light constants */

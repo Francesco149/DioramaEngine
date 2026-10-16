@@ -3,8 +3,12 @@
 
 static rscene s_scene;
 static rspecial s_rspecial;
-static rplight s_rplight;
-rplight *g_rplight = &s_rplight;
+static rplight s_rplights[4];
+rplight *g_rplights = s_rplights;
+static rplights_vs s_rplights_vs;
+rplights_vs *g_rplights_vs = &s_rplights_vs;
+static const float s_vs_c0[4] = { 0.0f, 0.5f, 1.0f, 2.0f };
+const float *g_vs_c0 = s_vs_c0;
 rscene *g_scene = &s_scene;
 rspecial *g_rspecial = &s_rspecial;
 
@@ -13,6 +17,8 @@ rspecial *g_rspecial = &s_rspecial;
 #include "rflush.h"
 #include "rdevice.h"
 #include "rview.h"
+#include <d3dx9math.h>
+#include "rmesh.h"
 
 static inline float fb(uint32_t b) { float f; memcpy(&f, &b, 4); return f; }
 
@@ -82,4 +88,52 @@ int32_t rs_render_setup(uint32_t flags)
         g_rbatch->rt_state = 4;
     }
     return rs_clear(flags, 0xff000000u, 0);
+}
+
+static inline float f32(long double x) { volatile float v = (float)x; return v; }
+
+/* the ambient term's channel as a byte: 1 + x's bits, ≥ 2 → 255, ≤ 1 → 0, else bits >> 15 (unmasked: the exponent's 0x7f lands
+ * in the next byte up — retail's) */
+static uint32_t amb_byte(float x)
+{
+    const float y = f32((long double)x + 1.0);
+    uint32_t b;
+    memcpy(&b, &y, 4);
+    if ((int32_t)b >= 0x40000000) return 0xff;
+    if ((int32_t)b > 0x3f800000) return b >> 15;
+    return 0;
+}
+
+/* FUN_004daf50: VS c4..c7 the projection's transpose, c1 the fog pair, c0; the texture factor from the ambient light
+ * (light[3]); c20 / c21 / c18 light[0], [1], [3]; the point lights with a term set packed (their terms, the view-space
+ * position — D3DX —, the colour), their count the scene's light count, c8.. uploaded */
+void rs_lights_upload(void)
+{
+    IDirect3DDevice9 *d = g_rd->dev;
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 4, (const float *)&g_view->proj_t, 4);
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 1, g_rd_fogvs, 1);
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 0, g_vs_c0, 1);
+    const float *amb = g_scene->light[3];
+    const uint32_t r = amb_byte(amb[0]), g = amb_byte(amb[1]), b = amb_byte(amb[2]);
+    g_rmatfx->tf_rgb = (((r << 8) | g) << 8) | b;
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 20, g_scene->light[0], 1);
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 21, g_scene->light[1], 1);
+    IDirect3DDevice9_SetVertexShaderConstantF(d, 18, g_scene->light[3], 1);
+    rplights_vs *vs = g_rplights_vs;
+    vs->guard |= 1;
+    uint32_t n = 0;
+    for (int k = 0; k < 4; k++) {
+        const uint32_t A = g_rquads->unk_61f8[0][k], B = g_rquads->unk_61f8[1][k];
+        if (!(A | B)) continue;
+        float ta, tb;                                           /* through the FPU (fld / fstp) */
+        memcpy(&ta, &A, 4);
+        memcpy(&tb, &B, 4);
+        vs->a[n] = f32(ta);
+        vs->b[n] = f32(tb);
+        D3DXVec3TransformCoord((D3DXVECTOR3 *)vs->l[n].pos, (const D3DXVECTOR3 *)g_rplights[k].pos, (const D3DXMATRIX *)&g_view->view);
+        memcpy(vs->l[n].color, g_rplights[k].color, 16);
+        n++;
+    }
+    g_scene->lights = n;
+    if ((int32_t)n > 0) IDirect3DDevice9_SetVertexShaderConstantF(d, 8, (const float *)vs, 2 * n + 2);
 }

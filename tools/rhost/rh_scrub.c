@@ -301,7 +301,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x40aebbu, 0 }, { 0x40aec5u, 0 }, { 0x40aedbu, 0 }, { 0x40af6fu, 0 }, { 0x40afcbu, 0 }, { 0x40affeu, 0 }, { 0x40b03eu, 0 },
     { 0x40b043u, 0 }, { 0x40b048u, 0 }, { 0x40b04du, 0 },
     /* the game's update 0x438230 (gupdate.c): its unported callees and its 24 virtual updates */
-    { 0x438300u, 0 }, { 0x438625u, 0 }, { 0x43862au, 0 }, { 0x43864cu, 0 }, { 0x438ebbu, 0 },
+    { 0x438300u, 0 }, { 0x438625u, 0 }, { 0x43862au, 0 }, { 0x43864cu, 0 },
     { 0x43833bu, 5 }, { 0x438672u, 5 }, { 0x43872cu, 5 }, { 0x438766u, 5 }, { 0x438788u, 5 }, { 0x4387aau, 5 }, { 0x4387c3u, 5 },
     { 0x43891eu, 5 }, { 0x438d39u, 5 }, { 0x438d68u, 5 }, { 0x438d95u, 5 }, { 0x438dc4u, 5 }, { 0x438df4u, 5 }, { 0x438e24u, 5 },
     { 0x438e54u, 5 }, { 0x438e84u, 5 }, { 0x438eb4u, 5 }, { 0x438ee6u, 5 }, { 0x438f14u, 5 }, { 0x438f56u, 5 }, { 0x438f86u, 5 },

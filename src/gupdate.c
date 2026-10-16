@@ -31,11 +31,11 @@ gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, 0,
                            0, cb_hud, 0 };
 /* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0, the HUD objects' update
- * (0x4442c0), 0x4daf50 and the objects' virtual updates are not ported — the port's own build calls nothing there */
+ * (0x4442c0) and the objects' virtual updates are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
 static void no_obj(void *o) {}
 static void no_vupdate(gobj *o, uint32_t site) {}
-gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_obj, no_call, no_vupdate };
+gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_obj, no_vupdate };
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 const float *g_identity = s_identity;
 
@@ -193,10 +193,11 @@ static void lantern(gvisit *v)
             const float Y = f32(((long double)pl->unk_380 + pl->pos[1]) * 0.5);
             const int32_t i = crt_ftol((long double)pl->yaw * 0x1.45f306p+5);   /* 0x52f8c0 */
             const float c = g_cos256[(uint32_t)i & 0xff], sn = g_cos256[(uint32_t)(i - 64) & 0xff];
-            g_rplight->pos[1] = Y;
-            g_rplight->pos[0] = f32((long double)c * I + pl->pos[0]);
-            g_rplight->pos[2] = f32((long double)I * sn + pl->pos[2]);
-            memcpy(g_rplight->color, L, sizeof L);
+            rplight *lp = &g_rplights[3];
+            lp->pos[1] = Y;
+            lp->pos[0] = f32((long double)c * I + pl->pos[0]);
+            lp->pos[2] = f32((long double)I * sn + pl->pos[2]);
+            memcpy(lp->color, L, sizeof L);
             g_rquads->unk_61f8[0][3] = fbits(R);
             g_rquads->unk_61f8[1][3] = fbits(H);
         }
@@ -410,7 +411,7 @@ void game_update(void)
     update_pool(GP_BOSS5, GU_BOSS5);
     update_pool(GP_BOSS7, GU_BOSS7);
     update_pool(GP_BOSS8, GU_BOSS8);
-    g_gupdate_calls.u4daf50();
+    rs_lights_upload();                                         /* 0x4daf50 */
     update_pool(GP_MESH, GU_MESH);
     update_pool(GP_SKYBOX, GU_SKYBOX);
     *g->paused = paused_saved;
