@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **357 retail functions** cited (128,059 of 938,608 game bytes, 13.64%), 269 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **44** open — `docs/port-debt.md`.
+- Port: **361 retail functions** cited (129,309 of 938,608 game bytes, 13.78%), 272 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **45** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -103,10 +103,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates. The map change `0x4405c0` is ported (`src/gload.c`): a continue's checkpoint restore, the visit's resets, the
   archive tables' sweep, the checkpoint `0x4457f0` + its cipher `0x4e5070`, the FPU set-up `0x406760` (quirk #5), the fog
   zone's parameters / slot / put `0x43b2d0` / `0x43b210` / `0x43b340`, the archive free `0x4010c0`; behind gates (PORT-DEBT
-  gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0`, the camera transforms `0x4c5dd0`, the region /
-  zone managers' resets `0x4397e0` `0x4391e0` `0x43b290` `0x43aaa0` (virtual resets of retail-built objects) and the texture
-  sweep `0x4dc250`. **★ NEXT: the camera transforms `0x4c5dd0`** (655 B: D3DX, the CRT's x87 atan2, the frustum planes
-  `0x4c5290`, `0x4e2e10`), then its per-frame caller `0x439580` / `0x4c6150`.
+  gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0`, the region / zone managers' resets `0x4397e0`
+  `0x4391e0` `0x43b290` `0x43aaa0` (virtual resets of retail-built objects) and the texture sweep `0x4dc250`. The camera
+  transforms `0x4c5dd0` are ported (`src/rview.c`: D3DX, the CRT's x87 atan2 `0x4fb33a`, the frustum planes `0x4c5290`, the
+  inverse square root `0x4e2e10`). **★ NEXT: the camera update `0x439580`** + the look-at setter `0x4c6150`.
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

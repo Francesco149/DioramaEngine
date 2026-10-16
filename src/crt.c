@@ -80,3 +80,38 @@ int crt_stricmp(const char *a, const char *b)
     } while (f && f == l);
     return f - l;
 }
+
+/* FUN_004fb33a (_CIatan2 → __cintrindisp2 → __trandisp2, table 0x56d040): at the control word 0x133F (64-bit precision,
+ * round to nearest, all masked), finite non-zero arguments (0x50e52c): fpatan(|y|, |x|), π − it for a negative x, negated
+ * for a negative y; the caller's word restored (the result's exponent is checked, nothing changes it).
+ * PORT-DEBT(atan2-special, simplified, 0x50ba97): zeros, infinities, NaNs and denormals take other handlers of the class
+ * table; here they go through the same fpatan */
+long double crt_atan2(long double y, long double x)
+{
+    const uint16_t w = 0x133f;
+    uint16_t cw;
+    const int xn = __builtin_signbit(x) != 0, yn = __builtin_signbit(y) != 0;
+    long double r;
+    __asm__ volatile("fnstcw %[cw]\n\t"
+                     "fldcw %[w]\n\t"
+                     "fabs\n\t"
+                     "fxch %%st(1)\n\t"
+                     "fabs\n\t"
+                     "fxch %%st(1)\n\t"
+                     "fpatan\n\t"
+                     "test %[xn], %[xn]\n\t"
+                     "jz 1f\n\t"
+                     "fldpi\n\t"
+                     "fsub %%st(1), %%st\n\t"
+                     "fstp %%st(1)\n"
+                     "1:\n\t"
+                     "test %[yn], %[yn]\n\t"
+                     "jz 2f\n\t"
+                     "fchs\n"
+                     "2:\n\t"
+                     "fldcw %[cw]"
+                     : "=t"(r), [cw] "=m"(cw)
+                     : "0"(x), "u"(y), [w] "m"(w), [xn] "r"(xn), [yn] "r"(yn)
+                     : "st(1)", "cc");
+    return r;
+}

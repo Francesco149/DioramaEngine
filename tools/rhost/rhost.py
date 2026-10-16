@@ -549,7 +549,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "ps_item_price", "rs_channel_text", "rs_channel_tex_id", "approach", "fmt_time", "rs_fit_wide", "rs_fit_wide_y", "vec3_length", "vec3_normalize",
                 "ani_load", "ani_find", "ani_frame_index", "img32_rle", "img16_rle", "rd_enum_devices", "rd_enum_clamp", "rd_cfg_caps",
                 "rs_scene_reset", "rs_c3_reset", "rs_lights_reset", "pool_alloc", "pool_free", "actor_kill",
-                "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put"]
+                "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put", "rv_build", "rv_planes", "inv_sqrt"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -616,7 +616,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "img32_rle", "img16_rle", "wndtext_draw", "rd_init",
                  "frame_pre", "rs_scene_reset", "rs_c3_reset", "rs_lights_reset",
                  "pool_alloc", "pool_free", "actor_kill", "objs_sweep", "objs_reset",
-                 "gload", "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put", "ani_free"]
+                 "gload", "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put", "ani_free",
+                 "rv_build", "rv_planes", "inv_sqrt"]
 
 
 def cmd_hybrid(a):

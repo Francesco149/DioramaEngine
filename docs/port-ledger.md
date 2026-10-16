@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**357 functions / 128,059 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.64% of bytes); 269 with an rhost hook.
+**361 functions / 129,309 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.78% of bytes); 272 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -218,6 +218,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c36d0` | `sub_4C36D0` | 24 |  | src/unpack.c, src/unpack.h |
 | `0x4c37a0` | `sub_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c4750` | `Obj4C4__Clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
+| `0x4c5290` | `sub_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
+| `0x4c5dd0` | `sub_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6460` | `Approach_4C6460` | 97 | `approach` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7a00` | `sub_4C7A00` | 413 |  | src/ini.c, src/ini.h |
@@ -328,6 +330,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e1220` | `sub_4E1220` | 1626 | `rs_defaults` | src/rstate.c, src/rstate.h |
 | `0x4e1880` | `sub_4E1880` | 4069 | `rs_select` | src/rstate.c, src/rstate.h |
 | `0x4e2cd0` | `sub_4E2CD0` | 223 | `rs_invalidate` | src/rstate.c, src/rstate.h |
+| `0x4e2e10` | `InvSqrt_4E2E10` | 64 | `inv_sqrt` | src/gmath.c, src/gmath.h |
 | `0x4e2f30` | `Obj4E2__SetParamsExtended_4E2F30` | 69 |  | src/rmesh.c, src/rmesh.h |
 | `0x4e2f80` | `Obj4E2__SetParams_4E2F80` | 45 |  | src/rmesh.c, src/rmesh.h |
 | `0x4e31c0` | `SceneGraph__TransformHierarchy_4E31C0` | 65 |  | src/ranim.c, src/ranim.h |
@@ -363,6 +366,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f0ed0` | `sub_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4f8ded` | `StreamGuard_4F8DED` | 82 |  | src/crt.c, src/crt.h |
+| `0x4fb33a` | `sub_4FB33A` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbf30` | `_swap` | 34 |  | src/crt.c |
 | `0x4fbf60` | `_shortsort` | 131 |  | src/crt.c |
 | `0x4fbff0` | `_qsort` | 589 | `crt_qsort` | src/crt.c, src/crt.h |

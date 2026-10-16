@@ -69,7 +69,9 @@ What sets it back (2026-10-16, measured): the map change `0x4405c0` calls `0x406
 precision** (`_PC_24`). In all 9 corpus scenarios it changes the word exactly once: `037f → 007f` at the
 first map change (MXCSR 0x1fa1 untouched); every later call finds 007f already. So boot → logo movie →
 title runs at 64-bit until the first map change, the game at 24-bit after it. The port calls the same
-`_control87` sequence (`src/gload.c fpu_setup`; rhost: retail's CRT).
+`_control87` sequence (`src/gload.c fpu_setup`; rhost: retail's CRT). The CRT's math intrinsics run
+under their own word: `_CIatan2` (`__trandisp2`, table 0x56d040) at 0x133F — 64-bit precision —
+for its π − r adjustment (`src/crt.c crt_atan2`), `_CIsqrt` keeps the caller's precision bits.
 
 ## 6. "Key = value" defines the key "Key "
 

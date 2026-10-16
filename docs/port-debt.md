@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**44 open debts** — stub 30, simplified 14, hardcode 0, scaffold 0
+**45 open debts** — stub 30, simplified 15, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,8 +26,9 @@
 | `post-init` | stub | `0x40ad10` | src/app.c:370 |  |
 | `shutdown` | stub | `0x40a820` | src/app.c:375 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:401 | structured-exception → C++ translation + crash report |
+| `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:142 | a difficulty past 2 makes retail read the floats after the |
-| `gload-calls` | stub | `0x43fac0` | src/gload.c:24 | the map load, the sounds' fade (0x4d54f0), the camera transforms (0x4c5dd0), |
+| `gload-calls` | stub | `0x43fac0` | src/gload.c:25 | the map load, the sounds' fade (0x4d54f0), the region / zone managers' resets (0x4397e0, 0x4391e0, 0x43b290, 0x43aaa0) and the texture sweep (0x4dc250) are not |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |

@@ -125,6 +125,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT,
        H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET,
        H_GLOAD, H_GLOAD_CKPT, H_NNK_ENCRYPT, H_FPU_SETUP, H_FOG_PARAM, H_FOG_SLOT, H_FOG_PUT, H_ANI_FREE,
+       H_RV_BUILD, H_RV_PLANES, H_INV_SQRT,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -394,9 +395,9 @@ static void b_destroy(gobj *o, uint32_t site)
 }
 static int32_t b_gload(void) { return (int32_t)gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }   /* gload replaced: its entry hook */
 /* the map change FUN_004405c0 (sub esp,2Ch; 3 pushes): its call sites 0x4406a7 0x4406e7 (→ 0x4d54f0, two pushed arguments)
- * 0x4407a6 (→ 0x4c5dd0) 0x4407b0 0x4407ba 0x4407c4 0x440807 (→ 0x4397e0 0x4391e0 0x43b290 0x43aaa0, ECX) 0x440878 (→ 0x43fac0)
+ * 0x4407b0 0x4407ba 0x4407c4 0x440807 (→ 0x4397e0 0x4391e0 0x43b290 0x43aaa0, ECX) 0x440878 (→ 0x43fac0)
  * 0x4408a0 (→ 0x4dc250) run at its body ESP, entry − 0x38 */
-static long g_gl_gates[9];
+static long g_gl_gates[8];
 static uint32_t gate_sp_gload(int k)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_GLOAD) rh_fatal("gates: a map-change call site outside 0x4405c0");
@@ -405,13 +406,12 @@ static uint32_t gate_sp_gload(int k)
 }
 static void b_fade_load(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(0), 0, a, 2); }
 static void b_fade(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(1), 0, a, 2); }
-static void b_view(void) { gate_call(0x4c5dd0u, gate_sp_gload(2), 0, NULL, 0); }
-static void b_regions_reset(void *m) { gate_call(0x4397e0u, gate_sp_gload(3), A(m), NULL, 0); }
-static void b_region0(void *m) { gate_call(0x4391e0u, gate_sp_gload(4), A(m), NULL, 0); }
-static void b_fog_reset(gfog *m) { gate_call(0x43b290u, gate_sp_gload(5), A(m), NULL, 0); }
-static void b_zones_reset(void *m) { gate_call(0x43aaa0u, gate_sp_gload(6), A(m), NULL, 0); }
-static int32_t b_map_load(void) { return (int32_t)gate_call(0x43fac0u, gate_sp_gload(7), 0, NULL, 0); }
-static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(8), 0, NULL, 0); }
+static void b_regions_reset(void *m) { gate_call(0x4397e0u, gate_sp_gload(2), A(m), NULL, 0); }
+static void b_region0(void *m) { gate_call(0x4391e0u, gate_sp_gload(3), A(m), NULL, 0); }
+static void b_fog_reset(gfog *m) { gate_call(0x43b290u, gate_sp_gload(4), A(m), NULL, 0); }
+static void b_zones_reset(void *m) { gate_call(0x43aaa0u, gate_sp_gload(5), A(m), NULL, 0); }
+static int32_t b_map_load(void) { return (int32_t)gate_call(0x43fac0u, gate_sp_gload(6), 0, NULL, 0); }
+static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(7), 0, NULL, 0); }
 /* retail's CRT _control87 (FLIRT __control87; the x87 word and, SSE2 present, MXCSR) */
 static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)0x4f8054u)(v, m); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
@@ -520,7 +520,7 @@ static void bind_port(void)
                             (uint8_t *)(uintptr_t)0x577cf4u, (uint8_t *)(uintptr_t)0x5a1d40u, (char *)(uintptr_t)0x5a1d50u,
                             (const uint32_t *)(uintptr_t)0x5780f8u, (void *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u,
                             (void *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
-    g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_view, b_regions_reset, b_region0, b_fog_reset, b_zones_reset, b_map_load,
+    g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_regions_reset, b_region0, b_fog_reset, b_zones_reset, b_map_load,
                                    b_tex_sweep };
     g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
@@ -2228,6 +2228,43 @@ static void rep_fog_put(hframe *f)
     fog_put(m, (const float *)(uintptr_t)f->a[0]);
 }
 static long g_af[2];     /* ani_free: calls, of loaded archives */
+/* ---- the camera transforms (src/rview.c): full-state shadows (the whole view block 0x5da630, 0x520 bytes / its planes:
+ * retail's outcome saved, the pre-state put back, the port run, compared, retail's outcome put back) + replace; the
+ * inverse square root (pure, st0) ---- */
+#define RV_PLANES_OFF 0x4c0u
+static void pre_rv(hframe *f)
+{
+    const size_t n = f->h == &H[H_RV_BUILD] ? sizeof(rview) : 0x60;
+    if ((f->buf = malloc(3 * n))) { f->n = n; memcpy(f->buf, (const uint8_t *)g_view + (n == 0x60 ? RV_PLANES_OFF : 0), n); }
+}
+static void post_rv(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    const size_t n = f->n, off = n == 0x60 ? RV_PLANES_OFF : 0;
+    uint8_t *at = (uint8_t *)g_view + off, *pre = f->buf, *ret = pre + n, *port = ret + n;
+    memcpy(ret, at, n);
+    memcpy(at, pre, n);
+    if (f->h == &H[H_RV_BUILD]) rv_build(); else rv_planes();
+    memcpy(port, at, n);
+    memcpy(at, ret, n);
+    f->h->compared++;
+    if (memcmp(port, ret, n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        i &= ~(size_t)3;
+        uint32_t r, p; memcpy(&r, ret + i, 4); memcpy(&p, port + i, 4);
+        diverged(f->h, "%08x: retail %08x port %08x", 0x5da630u + (uint32_t)(off + i), r, p);
+    }
+}
+static long g_rvb;       /* rv_build calls */
+static void rep_rv(hframe *f) { if (f->h == &H[H_RV_BUILD]) g_rvb++, rv_build(); else rv_planes(); }
+static uint32_t f32_bits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
+static void post_inv_sqrt(hframe *f)
+{
+    const float p = inv_sqrt(a_f32(f->a[0])), r = (float)f->r_st0;
+    f->h->compared++;
+    if (f32_bits(p) != f32_bits(r)) diverged(f->h, "x %08x: retail %08x port %08x", f->a[0], f32_bits(r), f32_bits(p));
+}
+static void rep_inv_sqrt(hframe *f) { f->r_st0 = inv_sqrt(a_f32(f->a[0])); }
 static void rep_ani_free(hframe *f) { ani_file *a = (ani_file *)(uintptr_t)f->ecx; g_af[0]++; g_af[1] += a->data != 0; ani_free(a); }
 
 static hook_t H[H_N] = {
@@ -2447,6 +2484,9 @@ static hook_t H[H_N] = {
     [H_FOG_SLOT]        = { "fog_slot",            0x43b210u, 0, pre_fog, post_fog, rep_fog_slot },
     [H_FOG_PUT]         = { "fog_put",             0x43b340u, 4, pre_fog, post_fog, rep_fog_put },
     [H_ANI_FREE]        = { "ani_free",            0x4010c0u, 0, NULL, NULL, rep_ani_free },
+    [H_RV_BUILD]        = { "rv_build",            0x4c5dd0u, 0, pre_rv, post_rv, rep_rv },
+    [H_RV_PLANES]       = { "rv_planes",           0x4c5290u, 0, pre_rv, post_rv, rep_rv },
+    [H_INV_SQRT]        = { "inv_sqrt",            0x4e2e10u, 0, NULL, post_inv_sqrt, rep_inv_sqrt, .fret = 1 },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
     [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
@@ -2587,13 +2627,14 @@ void rh_hooks_report(void)
     if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
     if (H[H_FRAME_PRE].mode == 2) rh_log("hook-note frame_pre calls %ld scene changes %ld continue/load %ld\n", g_fp[0], g_fp[1], g_fp[2]);
     if (H[H_GLOAD].mode == 2)
-        rh_log("hook-note gload continue %ld load %ld timeattack_init %ld other %ld (player %ld); gates fade %ld/%ld view %ld regions %ld/%ld "
+        rh_log("hook-note gload continue %ld load %ld timeattack_init %ld other %ld (player %ld); gates fade %ld/%ld regions %ld/%ld "
                "fog %ld zones %ld map_load %ld tex_sweep %ld\n", g_gmc[0], g_gmc[1], g_gmc[2], g_gmc[3], g_gmc[4], g_gl_gates[0], g_gl_gates[1],
-               g_gl_gates[2], g_gl_gates[3], g_gl_gates[4], g_gl_gates[5], g_gl_gates[6], g_gl_gates[7], g_gl_gates[8]);
+               g_gl_gates[2], g_gl_gates[3], g_gl_gates[4], g_gl_gates[5], g_gl_gates[6], g_gl_gates[7]);
     if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);
     if (H[H_FPU_SETUP].mode == 1)
         rh_log("hook-note fpu_setup changed the x87 word %u times; the first: cw %04x mxcsr %08x -> cw %04x mxcsr %08x\n", g_fpu[0],
                g_fpu[1], g_fpu[2], g_fpu[3], g_fpu[4]);
+    if (H[H_RV_BUILD].mode == 2) rh_log("hook-note rv_build calls %ld\n", g_rvb);
     if (H[H_ANI_FREE].mode == 2) rh_log("hook-note ani_free calls %ld of loaded archives %ld\n", g_af[0], g_af[1]);
     if (H[H_POOL_FREE].mode == 2) rh_log("hook-note pool frees %ld allocs %ld (full %ld)\n", g_pl[0], g_pl[1], g_pl[2]);
     if (H[H_ACTOR_KILL].mode == 2) rh_log("hook-note actor_kill calls %ld of live actors %ld\n", g_ak[0], g_ak[1]);

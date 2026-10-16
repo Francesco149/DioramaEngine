@@ -49,3 +49,6 @@ _Static_assert(sizeof(rview) == 0x520, "rview");
 #endif
 
 extern rview *g_view;
+
+void rv_build(void);                      /* FUN_004c5dd0: every transform from the eye, look-at, up, fov, aspect, ranges */
+void rv_planes(void);                     /* FUN_004c5290: the frustum's planes from viewproj */

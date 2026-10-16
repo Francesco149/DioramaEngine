@@ -283,7 +283,6 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x446314u, 0 },   /* frame-pre 0x4461d0 → 0x4405c0 (the map change) */
     /* the map change 0x4405c0's unported callees (gload.c g_gload_calls) */
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
-    { 0x4407a6u, 0 },   /* → 0x4c5dd0 (the camera transforms) */
     { 0x4407b0u, 0 }, { 0x4407bau, 0 }, { 0x4407c4u, 0 }, { 0x440807u, 0 },   /* → 0x4397e0 0x4391e0 0x43b290 0x43aaa0 */
     { 0x440878u, 0 },   /* → 0x43fac0 (the map load) */
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */

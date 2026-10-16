@@ -102,7 +102,6 @@ extern gload_refs g_gload;
 typedef struct gload_calls {              /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*fade_load)(int32_t ms, int32_t all);   /* 0x4406a7 → 0x4d54f0 (the sounds faded out) */
     void (*fade)(int32_t ms, int32_t all);        /* 0x4406e7 → 0x4d54f0 */
-    void (*view)(void);                   /* 0x4407a6 → 0x4c5dd0 (the camera transforms, rview.h) */
     void (*regions_reset)(void *m);       /* 0x4407b0 → 0x4397e0 (thiscall; 64 virtual resets) */
     void (*region0)(void *m);             /* 0x4407ba → 0x4391e0 (thiscall; region 0's slot 0) */
     void (*fog_reset)(gfog *m);           /* 0x4407c4 → 0x43b290 (thiscall; 16 virtual resets) */

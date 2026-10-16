@@ -18,3 +18,13 @@ uint8_t approach(float *v, float target, float step)
     *v = target;
     return 1;
 }
+
+/* FUN_004e2e10: 1 / sqrt(x) (the CRT's fsqrt at the caller's precision, stored; the quotient stored), 0 when the root
+ * is 0 (NaN: NaN) */
+float inv_sqrt(float x)
+{
+    volatile float s = (float)__builtin_sqrtl(x);
+    if (s == 0.0f) return 0.0f;
+    volatile float r = (float)(1.0L / s);
+    return r;
+}

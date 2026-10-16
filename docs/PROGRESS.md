@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the camera transforms
+- `src/rview.c`: `FUN_004c5dd0` (view = LookAtLH, its transpose / inverse, the eye in view space, the heading from
+  view_t through the CRT's `_CIatan2` + π/2 wrapped — the constants are the doubles of the float values, retail's float
+  stores forced —, its Y rotation, the billboard and the unit quad's corners, both projections, their products and
+  transposes, m880) and the frustum planes `FUN_004c5290`; `inv_sqrt` `FUN_004e2e10` (`src/gmath.c`); `crt_atan2`
+  `FUN_004fb33a` (`src/crt.c`: `__trandisp2` loads the word 0x133F, fpatan on |y|, |x|, then π − r / −r at 64-bit;
+  PORT-DEBT atan2-special for the other argument classes). The map change calls the port (its gate gone).
+- Evidence: verify 0 divergences (rv_build 292,331, rv_planes 292,331, inv_sqrt 2,226,235); corpus --check PASS; hybrid
+  217 port functions → 9/9 = pure.
+
 ## 2026-10-16 — the map change
 - `src/gload.c`: `FUN_004405c0` (frame_pre's bit 0, 206 times in the corpus: every map change; a `"continue"` deciphers the
   checkpoint 0x578cb8 over the game block 0x579818 and resumes where it was taken, `"load"` fades the sounds and checkpoints

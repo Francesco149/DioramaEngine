@@ -6,6 +6,7 @@
 #include "pacer.h"
 #include "pstats.h"
 #include "rscene.h"
+#include "rview.h"
 #include "sysapi.h"
 
 static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
@@ -21,15 +22,14 @@ gload_refs g_gload = { s_live, s_ckpt, (gvisit *)(s_live + 0xb4), (int32_t *)(s_
                        (float *)(s_live + 0x8dc), (float *)(s_live + 0x92c), (int32_t *)(s_live + 0x4d8), &s_ta_sword, &s_ta_now, &s_ta_split,
                        &s_fade_bgm, &s_loaded, &s_5a1d40, s_label, s_def_tex, s_regions, &s_fog, s_zones, s_aso, &s_player };
 
-/* PORT-DEBT(gload-calls, stub, 0x43fac0): the map load, the sounds' fade (0x4d54f0), the camera transforms (0x4c5dd0),
- * the region / zone managers' resets (0x4397e0, 0x4391e0, 0x43b290, 0x43aaa0) and the texture sweep (0x4dc250) are not
+/* PORT-DEBT(gload-calls, stub, 0x43fac0): the map load, the sounds' fade (0x4d54f0), the region / zone managers' resets (0x4397e0, 0x4391e0, 0x43b290, 0x43aaa0) and the texture sweep (0x4dc250) are not
  * ported — the port's own build calls nothing there */
 static void no_fade(int32_t ms, int32_t all) {}
 static void no_call(void) {}
 static void no_reset(void *m) {}
 static void no_fog_reset(gfog *m) {}
 static int32_t no_map_load(void) { return 0; }
-gload_calls g_gload_calls = { no_fade, no_fade, no_call, no_reset, no_reset, no_fog_reset, no_reset, no_map_load, no_call };
+gload_calls g_gload_calls = { no_fade, no_fade, no_reset, no_reset, no_fog_reset, no_reset, no_map_load, no_call };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
 
@@ -150,7 +150,7 @@ int32_t gload(void)
     g_rspecial->tex[1] = g_gload.def_tex[0];
     g_rspecial->tex[2] = g_gload.def_tex[1];
     g_rspecial->tex[0] = g_gload.def_tex[2];
-    c->view();
+    rv_build();
     c->regions_reset(g_gload.regions);
     c->region0(g_gload.regions);
     c->fog_reset(g_gload.fog);
