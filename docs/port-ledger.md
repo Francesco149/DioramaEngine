@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**429 functions / 155,996 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.62% of bytes); 330 with an rhost hook.
+**430 functions / 156,530 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.68% of bytes); 331 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -95,6 +95,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427720` | `Frustum_CheckSphere_427720` | 74 | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
 | `0x427770` | `D3D_SetVertexShaderConstantF_Reg2_427770` | 26 |  | src/ractor.c |
 | `0x427790` | `SetCameraVectorAndDispatch_427790` | 42 |  | src/ractor.c |
+| `0x4284b0` | `method_GoEffect_virtual_8_4284B0` | 534 | `effect_update` | src/rfx.c, src/rfx.h |
 | `0x428720` | `Obj428720__CopyData_428720` | 92 | `d3dvbuf_put2` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x428790` | `sub_428790` | 2047 |  | src/ractor.c, src/ractor.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |

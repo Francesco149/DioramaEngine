@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — GoEffect's update
+- `src/rfx.c`: `FUN_004284b0` (dead unless alive; attached: the transform from the local one × the parent, + the parent's
+  translation, or + the player's position; moving: t += rate × step to 1 (dies), the position lerped a → b; the one-time
+  check 0x426e10 gated, PORT-DEBT effect-calls; with a speed, the direction from the eye scaled). `geffect` named.
+- Evidence: corpus --check PASS; hybrid 276 port functions → 9/9 = pure (510,478 updates); the standalone port presents
+  600 frames.
+
 ## 2026-10-16 — the sky box's update
 - `src/rfx.c`: `FUN_004981a0` (GoSkyBox's virtual update: following the camera, the box moves to the camera's subject;
   with the layer-12 overlay its draw is queued on layer 5 — the sequence key, 10000 × its squared distance to the eye —,

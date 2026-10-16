@@ -3,6 +3,9 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "rfx.h"
+#include "gregion.h"
+#include "rgoxx.h"
+#include "pacer.h"
 #include "crt.h"
 #include "rscene.h"
 #include "drawlist.h"
@@ -378,4 +381,67 @@ void sky_update(rsky *s)
     r->h.key1 = crt_ftol(((long double)dy * dy + (long double)dx * dx + (long double)dz * dz) * 10000.0);   /* .rdata 0x531250 */
     r->fn = g_rsky.cb;
     r->arg = (uint32_t)(uintptr_t)s;
+}
+
+/* PORT-DEBT(effect-calls, stub, 0x426e10): an effect's one-time check (its id 0x9B spawns 0x4aaa60) is not ported — the
+ * port's own build skips it */
+static void no_check(geffect *e) {}
+geffect_calls g_geffect_calls = { no_check };
+static gplayer *s_fx_player;
+gplayer *const *g_geffect_player = &s_fx_player;
+
+static void effect_dies(geffect *e) { e->state |= 2; e->flags &= ~0x80u; }
+
+/* FUN_004284b0: dead unless alive; attached: its transform from its local one — × the parent (1), plus the parent's
+ * translation (2) or the player's position (3); moving: t += rate × step, dying at 1, the position a + (b − a) · t; the
+ * one-time check; with a speed, dir = speed × the unit vector from the eye (vec3_normalize) */
+void effect_update(geffect *e)
+{
+    if (!e->alive) { effect_dies(e); return; }
+    const float *p = e->parent;
+    if (p) {
+        float *pos = &e->xform._41;
+        switch (e->attach) {
+        case 1: {
+            D3DXMATRIX m;
+            D3DXMatrixMultiply(&m, (const D3DXMATRIX *)&e->local, (const D3DXMATRIX *)p);
+            memcpy(&e->xform, &m, sizeof m);
+            break;
+        }
+        case 2:
+            e->xform = e->local;
+            pos[0] = sf32((long double)pos[0] + p[12]);
+            pos[1] = sf32((long double)p[13] + pos[1]);
+            pos[2] = sf32((long double)p[14] + pos[2]);
+            break;
+        case 3: {
+            e->xform = e->local;
+            const gplayer *pl = *g_geffect_player;
+            pos[0] = sf32((long double)pl->pos[0] + pos[0]);
+            pos[1] = sf32((long double)pl->unk_380 + pos[1]);
+            pos[2] = sf32((long double)pl->pos[2] + pos[2]);
+            break;
+        }
+        }
+    }
+    if (0.0f != e->rate) {
+        const float v = sf32((long double)e->rate * g_pacer_cfg->step);
+        const float t = sf32((long double)v + e->t);
+        e->t = t;
+        if (t >= 1.0f) { effect_dies(e); return; }
+        e->xform._41 = sf32(((long double)e->b[0] - e->a[0]) * t + e->a[0]);
+        e->xform._42 = sf32(((long double)e->b[1] - e->a[1]) * t + e->a[1]);
+        e->xform._43 = sf32(((long double)e->b[2] - e->a[2]) * t + e->a[2]);
+    }
+    if (e->check && !e->checked) g_geffect_calls.check_state(e);
+    if (0.0f != e->speed) {
+        e->dir[0] = sf32((long double)e->xform._41 - g_view->eye[0]);
+        e->dir[1] = sf32((long double)e->xform._42 - g_view->eye[1]);
+        e->dir[2] = sf32((long double)e->xform._43 - g_view->eye[2]);
+        vec3_normalize(e->dir, e->dir);                                /* 0x4039a0 */
+        const float s = e->speed;
+        e->dir[0] = sf32((long double)s * e->dir[0]);
+        e->dir[1] = sf32((long double)e->dir[1] * s);
+        e->dir[2] = sf32((long double)s * e->dir[2]);
+    }
 }

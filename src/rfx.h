@@ -138,6 +138,40 @@ typedef struct rsky_refs {                /* the sky box's update's inputs (reta
 } rsky_refs;
 extern rsky_refs g_rsky;
 void sky_update(rsky *s);                 /* FUN_004981a0 (thiscall: GoSkyBox's virtual update) */
+
+typedef struct geffect {                  /* GoEffect's fields its update uses */
+    uint8_t unk_000[0x11];
+    uint8_t state;                        /* +0x011 bit 1: dead */
+    uint8_t unk_012[0xe];
+    D3DMATRIX xform;                      /* +0x020 its transform (row 3 the position, +0x50) */
+    D3DMATRIX local;                      /* +0x060 relative to its parent */
+    uint32_t flags;                       /* +0x0A0 bit 7 cleared when it dies */
+    uint8_t unk_0a4[0xc0];
+    const float *parent;                  /* +0x164 a matrix it follows (attach 1: × it, 2: its translation added) */
+    uint8_t unk_168[0x10];
+    int32_t alive;                        /* +0x178 0: it dies */
+    uint8_t unk_17c[0x18];
+    uint8_t check;                        /* +0x194 0x426e10 runs once (its id 0x9B spawns 0x4aaa60) */
+    uint8_t attach;                       /* +0x195 1 / 2 the parent, 3 the player's position (its +0x380 as y) */
+    uint8_t unk_196[2];
+    uint8_t id;                           /* +0x198 */
+    uint8_t unk_199[2];
+    uint8_t checked;                      /* +0x19B */
+    float rate, t;                        /* +0x19C t += rate × step: it moves from a to b, dying at 1 (rate 0: still) */
+    float a[3], b[3];                     /* +0x1A4 / +0x1B0 */
+    float speed;                          /* +0x1BC non-zero: dir = speed × the unit vector from the eye */
+    float dir[3];                         /* +0x1C0 */
+} geffect;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(geffect, parent) == 0x164 && __builtin_offsetof(geffect, check) == 0x194, "geffect");
+_Static_assert(__builtin_offsetof(geffect, rate) == 0x19c && __builtin_offsetof(geffect, dir) == 0x1c0 && sizeof(geffect) == 0x1cc, "geffect");
+#endif
+typedef struct geffect_calls {            /* the unported callee (rhost: a retail call gate) */
+    void (*check_state)(geffect *e);      /* 0x42863c → 0x426e10 (thiscall) */
+} geffect_calls;
+extern geffect_calls g_geffect_calls;
+extern struct gplayer *const *g_geffect_player;   /* retail 0x578a80 */
+void effect_update(geffect *e);           /* FUN_004284b0 (thiscall: GoEffect's virtual update) */
 void fx_particle_draw(drawrec *r, rfx_particle *p);   /* FUN_004a47c0 */
 void popup_draw(drawrec *r, rpopup *w);           /* FUN_004905b0 */
 void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */

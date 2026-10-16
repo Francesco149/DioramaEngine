@@ -123,7 +123,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
-       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_SKY_UPDATE,
+       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_SKY_UPDATE, H_EFFECT_UPDATE,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
@@ -344,7 +344,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -692,6 +692,16 @@ static void b_aura_xform(void *fx, const void *m, const float *a, const float *b
     const uint32_t v[5] = { A(m), A(a), A(b), A(c), (uint32_t)d };
     gate_call(0x4283c0u, gate_sp_aura(1), A(fx), v, 5);
 }
+/* GoEffect's update FUN_004284b0 (push ebp; mov ebp,esp; and esp,~0Fh; sub esp,54h; 3 pushes: its body ESP ((entry − 4) &
+ * ~0xf) − 0x60, where its call 0x42863c runs; context `GC_EFFECT`: an entry hook — the virtual-update gates enter it) */
+static long g_efg[2];
+static uint32_t gate_sp_effect(void)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_EFFECT) rh_fatal("gates: an effect-update call site outside 0x4284b0");
+    g_efg[0]++;
+    return ((g_gc_esp[g_gc_n - 1] - 4) & ~0xfu) - 0x60;
+}
+static void b_check_state(geffect *e) { gate_call(0x426e10u, gate_sp_effect(), A(e), NULL, 0); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -820,6 +830,8 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_geffect_calls = (geffect_calls){ b_check_state };
+    g_geffect_player = (gplayer *const *)(uintptr_t)0x578a80u;
     g_rsky = (rsky_refs){ (const int32_t *)(uintptr_t)0x579ce0u, (const uint8_t *)(uintptr_t)0x578c00u, (const float *)(uintptr_t)0x57977cu,
                           (void (*)(drawrec *, uint32_t))(uintptr_t)0x498010u };
     g_rinput = (rinput_refs){ (int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (rin_dev *)(uintptr_t)0x5db290u,
@@ -1932,6 +1944,7 @@ static void rep_fx_ribbon(hframe *f)
 static long g_sky;
 static void rep_sky_draw(hframe *f) { g_sky++; sky_draw((drawrec *)(uintptr_t)f->a[0], (rsky *)(uintptr_t)f->a[1]); }
 static long g_skyu;
+static void rep_effect_update(hframe *f) { g_efg[1]++; gc_push(GC_EFFECT, f->esp); effect_update((geffect *)(uintptr_t)f->ecx); gc_pop(); }
 static void rep_sky_update(hframe *f) { g_skyu++; sky_update((rsky *)(uintptr_t)f->ecx); }
 static long g_pose[3];   /* anim_pose (hooked calls): calls, tracks sampled, blended (blend != 0) */
 static void rep_anim_pose(hframe *f)
@@ -3315,6 +3328,7 @@ static hook_t H[H_N] = {
     [H_FX_SPIN]         = { "fx_spin_draw",        0x4b7b10u, 0, NULL, NULL, rep_fx_spin, .entry = 1 },
     [H_FX_RIBBON]       = { "fx_ribbon_draw",      0x4bb280u, 0, NULL, NULL, rep_fx_ribbon, .entry = 1 },
     [H_SKY_DRAW]        = { "sky_draw",            0x498010u, 0, NULL, NULL, rep_sky_draw, .entry = 1 },
+    [H_EFFECT_UPDATE]   = { "effect_update",       0x4284b0u, 0, NULL, NULL, rep_effect_update, .entry = 1 },   /* GoEffect's slot 2 */
     [H_SKY_UPDATE]      = { "sky_update",          0x4981a0u, 0, NULL, NULL, rep_sky_update, .entry = 1 },   /* GoSkyBox's slot 2: virtual calls */
     [H_ANIM_POSE]       = { "anim_pose",           0x4e3b80u, 0x18, NULL, NULL, rep_anim_pose },
     [H_ACTOR_DRAW]      = { "actor_draw",          0x429a00u, 0, NULL, NULL, rep_actor_draw, .entry = 1 },
@@ -3542,6 +3556,7 @@ void rh_hooks_report(void)
     if (H[H_FX_RIBBON].mode == 2) rh_log("hook-note fx_ribbon_draw calls %ld segments %ld saturated %ld\n", g_fxr[0], g_fxr[1], g_fxr[2]);
     if (H[H_SKY_DRAW].mode == 2) rh_log("hook-note sky_draw calls %ld\n", g_sky);
     if (H[H_SKY_UPDATE].mode == 2) rh_log("hook-note sky_update calls %ld\n", g_skyu);
+    if (H[H_EFFECT_UPDATE].mode == 2) rh_log("hook-note effect_update calls %ld checks %ld\n", g_efg[1], g_efg[0]);
     if (H[H_ANIM_POSE].mode == 2) rh_log("hook-note anim_pose (hooked calls) %ld tracks %ld blended %ld\n", g_pose[0], g_pose[1], g_pose[2]);
     if (H[H_ACTOR_DRAW].mode == 2)
         rh_log("hook-note actor_draw models %ld (no context %ld; uv-scrolled %ld, 0xAB %ld) strips %ld camera-facing %ld world quads %ld; "

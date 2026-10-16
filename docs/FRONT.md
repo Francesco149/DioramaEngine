@@ -131,7 +131,7 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   direction, the buttons' edges, the repeat; the stick's angle `0x4d3f00`; quirk #28), the player's status auras
   `0x44f1b0`. **★ NEXT: the cursor manager `0x4352c0`** (per game update, + `0x434d00` `0x434e50` `0x4c63e0` and its draw
   `0x435040`; a subagent's compile-only draft in progress), then the objects' virtual updates (the game update's 24
-  gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0` done; next GoEffect's `0x4284b0`,
+  gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0` done; next
   GoParticle's `0x48ff70` (its step `0x42a760` is 8 KB), GoPopup's `0x490800`; GoScript's `0x494700` → the interpreter
   `0x491660`). Skip for now: `0x4c03c0`
   (Steam / Galaxy stats: whited out under rhost, never runs).
