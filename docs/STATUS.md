@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **438 retail functions** cited (159,458 of 938,608 game bytes, 16.99%), 337 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **60** open — `docs/port-debt.md`.
+- Port: **441 retail functions** cited (159,774 of 938,608 game bytes, 17.02%), 340 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **61** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -136,7 +136,7 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `0x44f1b0`, the cursor `0x4352c0` (`src/rcursor.c`, + `0x434d00` `0x434e50` `0x4c63e0`, its draw `0x435040`;
   quirk #29; its fades / aim / draw unrun: rhost's mouse never moves). **★ NEXT:** the objects' virtual updates (the game update's 24
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0`, GoPopup's
-  `0x490800` done; next GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoParticle's `0x48ff70` (its step `0x42a760` is 8 KB); GoScript's `0x494700` → the interpreter
+  `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620` done; next GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` (its step `0x42a760` is 8 KB); GoScript's `0x494700` → the interpreter
   `0x491660`). Skip for now: `0x4c03c0`
   (Steam / Galaxy stats: whited out under rhost, never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,

@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the main menu's and the shop's window updates, the input clear
+- `src/gwnd.c`: `FUN_0049c730` / `FUN_0049d620` (asked to close: dead; a whole sub-step steps the window — 0: nothing
+  more this sub-step, else the stats recomputed 0x75 and the input cleared —; drawing, the render task on layer 13; the
+  shop on a wide screen draws its two channels now). `src/rinput.c`: `FUN_004d3bc0` (the current slot's direction,
+  magnitude, buttons, repeat cleared). Steps gated (PORT-DEBT wnd-calls).
+- Evidence: corpus --check PASS; verify 0 divergences (input_clear 64,941); hybrid 285 port functions → 9/9 = pure (the
+  first try failed every scenario: the step's 0 skips the task — bisected by replacing each alone); the standalone port
+  presents 600 frames.
+
 ## 2026-10-16 — GoPopup's update
 - `src/rfx.c`: `FUN_00490800` (unfrozen: on its owner 0.75 above; a whole sub-step ages it — alpha in over 14, held to
   n + 35, out over 8, dead at n + 43 —; the phase by the step; drawing: its record on layer 13 by the squared distance).

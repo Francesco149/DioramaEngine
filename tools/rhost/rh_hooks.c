@@ -71,6 +71,7 @@
 #include "gload.h"
 #include "rinput.h"
 #include "rcursor.h"
+#include "gwnd.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -137,7 +138,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
-       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK,
+       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_MAIN2_UPDATE,
+       H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
@@ -346,7 +348,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -607,6 +609,7 @@ static uint32_t gate_sp_psupd(int k)
     case GC_PSUPD: break;
     case GC_GUPD: e = e - 0x3c - 4; break;
     case GC_MAPLOAD: e = e - 0x160 - 4; break;
+    case GC_WND: e = e - 4 - 4; break;                  /* a window update's port (body − 4) */
     case GC_GLOAD: e = e - 0x38 - 4 - 0x160 - 4; break;
     default: rh_fatal("gates: a stats-update call site outside 0x42ecf0 (%d)", g_gc_kind[g_gc_n - 1]);
     }
@@ -702,6 +705,24 @@ static uint32_t gate_sp_effect(void)
     return ((g_gc_esp[g_gc_n - 1] - 4) & ~0xfu) - 0x60;
 }
 static void b_check_state(geffect *e) { gate_call(0x426e10u, gate_sp_effect(), A(e), NULL, 0); }
+/* the main menu's / the shop's window update FUN_0049c730 / FUN_0049d620 (push esi: their body ESP entry − 4, where their
+ * step calls 0x49c755 / 0x49d674 run; context `GC_WND`: entry hooks — the virtual-update gates enter them) */
+static long g_wng[4];
+static uint32_t gate_sp_wnd(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_WND) rh_fatal("gates: a window-update call site outside 0x49c730 / 0x49d620");
+    g_wng[k]++;
+    return g_gc_esp[g_gc_n - 1] - 4;
+}
+static int32_t b_main2_step(void *w) { return (int32_t)gate_call(0x49bd50u, gate_sp_wnd(0), A(w), NULL, 0); }
+static int32_t b_shop2_step(void *w) { return (int32_t)gate_call(0x49d0a0u, gate_sp_wnd(1), A(w), NULL, 0); }
+static void rep_wnd(hframe *f)
+{
+    gc_push(GC_WND, f->esp);
+    if (f->h == &H[H_MAIN2_UPDATE]) { g_wng[2]++; main2_update((void *)(uintptr_t)f->ecx); }
+    else { g_wng[3]++; shop2_update((void *)(uintptr_t)f->ecx); }
+    gc_pop();
+}
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -830,6 +851,9 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_gwnd = (gwnd_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
+                          (void (*)(drawrec *, uint32_t))(uintptr_t)0x49c450u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49d520u };
+    g_gwnd_calls = (gwnd_calls){ b_main2_step, b_shop2_step };
     g_rpopup = (rpopup_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                               (void (*)(drawrec *, uint32_t))(uintptr_t)0x4905b0u };
     g_rcursor = (rcursor_refs){ (const int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (const uint8_t *)(uintptr_t)0x578c01u,
@@ -3118,6 +3142,7 @@ static void rep_cur(hframe *f)
     case H_CURSOR_PLACE: cursor_place((rcursor *)(uintptr_t)f->ecx); break;
     case H_ADD_CLAMP01: f->r_eax = (f->r_eax & ~0xffu) | add_clamp01((float *)(uintptr_t)f->a[0], x); break;
     case H_CURSOR_STICK: { float a0, m; memcpy(&a0, &f->a[0], 4); memcpy(&m, &f->a[1], 4); cursor_stick(a0, m, (int32_t)f->a[2]); break; }
+    case H_INPUT_CLEAR: input_clear(); break;
     }
 }
 static int cur_region(hframe *f, uint8_t **p, size_t *n)
@@ -3126,6 +3151,7 @@ static int cur_region(hframe *f, uint8_t **p, size_t *n)
     case H_CURSOR_PLACE: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(rcursor); return 1;
     case H_ADD_CLAMP01: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = 4; return 1;
     case H_CURSOR_STICK: *p = (uint8_t *)(uintptr_t)(0x5db228u + 0x34u * G32(0x5db224u)); *n = sizeof(ginput); return 1;
+    case H_INPUT_CLEAR: *p = (uint8_t *)(uintptr_t)(0x5db228u + 0x34u * G32(0x5db224u)); *n = sizeof(ginput); return 1;
     }
     return 0;
 }
@@ -3483,6 +3509,9 @@ static hook_t H[H_N] = {
     [H_CURSOR_DRAW]     = { "cursor_draw",         0x435040u, 0, NULL, NULL, rep_cur, .entry = 1 },   /* its record */
     [H_CURSOR_PLACE]    = { "cursor_place",        0x434d00u, 0, pre_cur, post_cur, rep_cur },
     [H_ADD_CLAMP01]     = { "add_clamp01",         0x4c63e0u, 0, pre_cur, post_cur, rep_cur },
+    [H_INPUT_CLEAR]     = { "input_clear",         0x4d3bc0u, 0, pre_cur, post_cur, rep_cur },
+    [H_MAIN2_UPDATE]    = { "main2_update",        0x49c730u, 0, NULL, NULL, rep_wnd, .entry = 1 },   /* GoWndMain2's slot 2 */
+    [H_SHOP2_UPDATE]    = { "shop2_update",        0x49d620u, 0, NULL, NULL, rep_wnd, .entry = 1 },   /* GoWndShop2's slot 2 */
     [H_CURSOR_STICK]    = { "cursor_stick",        0x434e50u, 0, pre_cur, post_cur, rep_cur },
     [H_HUD_UPDATE]      = { "hud_update",          0x4442c0u, 0, pre_hudu, post_hudu, rep_hudu },
     [H_MAP_LOAD]        = { "map_load",            0x43fac0u, 0, NULL, NULL, rep_ml },
@@ -3680,6 +3709,8 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_MAIN2_UPDATE].mode == 2 || H[H_SHOP2_UPDATE].mode == 2)
+        rh_log("hook-note window updates main2 %ld shop2 %ld gates main2 step %ld shop2 step %ld\n", g_wng[2], g_wng[3], g_wng[0], g_wng[1]);
     if (H[H_CURSOR_UPDATE].mode || H[H_CURSOR_PLACE].mode || H[H_ADD_CLAMP01].mode)
         rh_log("hook-note cursor updates %ld draws %ld; compared placements %ld clamps %ld stick writes %ld\n",
                g_cur[0], g_cur[1], g_cur[2], g_cur[3], g_cur[4]);

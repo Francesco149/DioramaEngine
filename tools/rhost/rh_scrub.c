@@ -296,6 +296,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44f25fu, 0 }, { 0x44f374u, 0 }, { 0x44f489u, 0 }, { 0x44f59eu, 0 }, { 0x44f2d2u, 0 }, { 0x44f3e7u, 0 }, { 0x44f4fcu, 0 }, { 0x44f611u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
+    /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */
+    { 0x49c755u, 0 }, { 0x49d674u, 0 },
     /* GoEffect's update 0x4284b0 (rfx.c): its one-time check */
     { 0x42863cu, 0 },
     /* the main menu's toggle 0x446380 (gframe.c): GoWndMain2's constructor and opening */

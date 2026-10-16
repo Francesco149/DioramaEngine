@@ -353,3 +353,17 @@ void input_poll(void)
     if (dir & 1) cur->rep_y = 1;
     if (dir & 8) cur->rep_y = -1;
 }
+
+/* FUN_004d3bc0 (a window took the input: the current slot's direction, magnitude 0, buttons, repeat cleared; the cursor,
+ * the stick and the angle kept) */
+void input_clear(void)
+{
+    ginput *in = &g_rinput.slots[*g_rinput.idx];
+    in->dir = 0;
+    in->mag = 0.0f;
+    in->pressed = 0;
+    in->held = 0;
+    in->repeat = 0;
+    in->rep_x = 0;
+    in->rep_y = 0;
+}

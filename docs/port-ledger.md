@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**438 functions / 159,458 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.99% of bytes); 337 with an rhost hook.
+**441 functions / 159,774 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.02% of bytes); 340 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -246,7 +246,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
+| `0x49c730` | `GoWndMain2__virtual_8_49C730` | 115 | `main2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49d520` | `sub_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
+| `0x49d620` | `GoWndShop2__virtual_8_49D620` | 162 | `shop2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49dde0` | `sub_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49e040` | `sub_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
@@ -324,6 +326,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
 | `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d3bc0` | `sub_4D3BC0` | 39 | `input_clear` | src/rinput.c, src/rinput.h |
 | `0x4d3e40` | `fsin_4D3E40` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3f00` | `sub_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
