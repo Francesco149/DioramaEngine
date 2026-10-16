@@ -6,18 +6,29 @@
 #pragma once
 #include <stdint.h>
 
-typedef struct gplayer {                  /* the actor fields the camera and the checkpoint read (the player 0x578a80, the
-                                           * camera's subject 0x578a7c) */
+typedef struct gplayer {                  /* the actor fields the camera, the exits and the checkpoint use (the player
+                                           * 0x578a80, the camera's subject 0x578a7c) */
     uint8_t unk_000[0x50];
     float pos[3];                         /* +0x50 */
-    uint8_t unk_05c[0x324];
+    uint8_t unk_05c[0x110];
+    uint32_t flags16c;                    /* +0x16C bit 5 */
+    uint8_t unk_170[0x210];
     float unk_380;                        /* +0x380 (+ unk_408: the camera's height on it) */
-    uint8_t unk_384[0x78];
+    uint8_t unk_384[0x6c];
+    float heading;                        /* +0x3F0 an exit walks 100 along it */
+    uint8_t unk_3f4[8];
     float yaw;                            /* +0x3FC */
     uint8_t unk_400[8];
     float unk_408;                        /* +0x408 */
-    uint8_t unk_40c[0xcc];
+    uint8_t unk_40c[0x30];
+    float walk_to[2];                     /* +0x43C x, z */
+    uint8_t unk_444[4];
+    float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
+    uint8_t unk_450[0x88];
     float unk_4d8;                        /* +0x4D8 */
+    uint8_t unk_4dc[0xb2];
+    uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5 */
+    uint8_t unk_58f;
 } gplayer;
 
 typedef struct gshape {                   /* a region's volume: a box about an origin, turned about y */
@@ -93,10 +104,13 @@ typedef struct gcams {                    /* retail 0x579708 (0x43a920 builds it
 typedef struct gzone {                    /* RegionFog (vtable 0x52ff7c), 88 bytes: a fog zone; its reset 0x43b8e0 */
     const void *vt;                       /* +0x00 */
     uint8_t on;                           /* +0x04 */
-    uint8_t unk_05[0x33];
+    uint8_t keep;                         /* +0x05 the blend keeps the zone it picked while this one is current */
+    uint8_t unk_06[2];
+    gshape shape;                         /* +0x08 */
+    uint8_t unk_34[4];
     float unk_38;                         /* +0x38 */
-    float param[7];                       /* +0x3C colour (r, g, b, 1), then three terms (10, 150, 0.02: the map's
-                                           * default; 0x43f2e0 the .sfo's) */
+    float param[7];                       /* +0x3C colour r, g, b, a; the fog's start, end; the blend's rate into it
+                                           * (the map's default: 0, 0, 0, 1, 10, 150, 0.02; 0x43f2e0 the .sfo's) */
 } gzone;
 
 typedef struct gfog {                     /* retail 0x5797b8 (0x43b910 builds it; 0x43b520 blends between zones) */
@@ -109,16 +123,20 @@ typedef struct gfog {                     /* retail 0x5797b8 (0x43b910 builds it
     float param[7], from[7];              /* +0x1C the blended zone parameters, the blend's start */
 } gfog;
 
-typedef struct gentry {                   /* RegionEntry (vtable 0x52ff54), 252 bytes; its reset 0x43b110 */
+typedef struct gentry {                   /* RegionEntry (vtable 0x52ff54), 252 bytes: a map exit and / or a kill zone; its
+                                           * reset 0x43b110 */
     const void *vt;                       /* +0x00 */
     uint8_t on;                           /* +0x04 */
     uint8_t unk_05;
-    uint8_t unk_06[0x32];
-    uint8_t unk_38;                       /* +0x38 */
+    uint8_t unk_06[2];
+    gshape shape;                         /* +0x08 */
+    uint8_t unk_34[4];
+    uint8_t kill;                         /* +0x38 actors (not the player) and GoXx of sub 1 inside are killed */
     uint8_t unk_39[3];
-    uint32_t unk_3c, unk_40;              /* +0x3C */
-    uint8_t unk_44[4];
-    uint8_t unk_48[0x64];                 /* +0x48 zeroed by a reset */
+    uint32_t unk_3c;                      /* +0x3C */
+    int32_t next_map;                     /* +0x40 the player inside: the map changes to it */
+    int32_t kind;                         /* +0x44 1: through a GoScript; else the player walks out */
+    uint8_t spawn[0x64];                  /* +0x48 the entrance record (→ 0x5796a0) */
     uint8_t unk_ac;                       /* +0xAC */
     uint8_t unk_ad[0x4f];
 } gentry;
@@ -130,7 +148,8 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 } gentries;
 
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(gplayer) == 0x4dc && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
+_Static_assert(sizeof(gplayer) == 0x590 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");
@@ -138,6 +157,7 @@ _Static_assert(sizeof(gcams) == 0xb0 && __builtin_offsetof(gcams, from) == 0x3c 
 _Static_assert(__builtin_offsetof(gcams, w_target) == 0x98 && __builtin_offsetof(gcams, force) == 0xa8, "gcams");
 _Static_assert(sizeof(gzone) == 88 && sizeof(gfog) == 0x54, "gfog");
 _Static_assert(sizeof(gentry) == 252 && __builtin_offsetof(gentry, unk_ac) == 0xac && sizeof(gentries) == 0xc, "gentry");
+_Static_assert(__builtin_offsetof(gentry, kill) == 0x38 && __builtin_offsetof(gentry, spawn) == 0x48 && __builtin_offsetof(gzone, param) == 0x3c, "gentry");
 #endif
 
 typedef struct gregion_calls {            /* the classes' virtual resets, one per retail call site (rhost: retail call gates) */
@@ -200,6 +220,29 @@ typedef struct gcams_calls {              /* the update's unported callee (rhost
 } gcams_calls;
 extern gcams_calls g_gcams_calls;
 
+typedef struct genv_refs {                /* the environment frame's other inputs (retail addresses in the comments) */
+    gcams *cams;                          /* 0x579708 */
+    gfog *fog;                            /* 0x5797b8 */
+    gentries *entries;                    /* 0x57980c */
+    const uint8_t *paused;                /* 0x577d07 none of it runs */
+    const uint8_t *on;                    /* 0x578c01 the entries and the fog run */
+    const uint8_t *no_exit;               /* 0x577d05 the exits don't fire */
+    const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (either: no exit) */
+    const int32_t *exit_lock;             /* 0x579bf0 */
+    int32_t *next_map;                    /* 0x579934 (gvisit.next_map) */
+    float *fade;                          /* 0x579628 [2]: (0, 1) on an exit (0x4426e0) */
+    int32_t *exit_map;                    /* 0x57969c */
+    uint8_t *spawn;                       /* 0x5796a0 [0x64] the entrance record */
+    const uint8_t *fog_dim, *fog_dim_on;  /* 0x579983 / 0x5da36a both: the fog's colour × 0.65 */
+} genv_refs;
+extern genv_refs g_genv;
+typedef struct genv_calls {               /* the unported callees, one per retail call site (rhost: retail call gates) */
+    void *(*script_new)(void *o);         /* 0x43ad6e → 0x490b30 (thiscall: GoScript's constructor) */
+    void (*script_init)(void *o);         /* 0x43ad8b → 0x490bc0 (thiscall) */
+    void (*script_start)(void *o, int32_t a);   /* 0x43ad94 → 0x491020 (thiscall, retn 4) */
+} genv_calls;
+extern genv_calls g_genv_calls;
+
 void gcam_subject(const gplayer *a, float *out);                  /* FUN_00448f30 (thiscall, retn 4) */
 void gshape_xform(const gshape *s, float *out, const float *in);  /* FUN_004394c0 (thiscall, retn 8) */
 void gcam_spec_eval(gcams *m, int32_t which, float *out, const gcam_spec *s, const float *c, const float *unused);
@@ -207,3 +250,8 @@ void gcam_spec_eval(gcams *m, int32_t which, float *out, const gcam_spec *s, con
 void gcam_terms_update(gcam *r, gcams *m);                        /* FUN_00439d80 (thiscall, retn 4) */
 uint8_t gcams_pick(gcams *m, int32_t *region);                    /* FUN_00439e90 (thiscall, retn 4; AL) */
 void gcams_update(gcams *m);                                      /* FUN_0043a240 (thiscall) */
+void fog_color(const float *rgba);                                /* FUN_0043b430 (cdecl) */
+void fog_blend(gfog *m);                                          /* FUN_0043b520 (thiscall) */
+void gentry_exit(gentry *e);                                      /* FUN_0043acd0 (stdcall) */
+void gentries_update(gentries *m);                                /* FUN_0043aeb0 (thiscall) */
+void genv_update(void);                                           /* FUN_00435a30 (reached through 0x448f20's table) */

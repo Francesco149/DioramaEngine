@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **385 retail functions** cited (136,117 of 938,608 game bytes, 14.50%), 294 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **46** open — `docs/port-debt.md`.
+- Port: **390 retail functions** cited (138,057 of 938,608 game bytes, 14.71%), 299 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **47** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -110,9 +110,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   inverse square root `0x4e2e10`), with the camera update `0x439580` and the look-at setter `0x4c6150` (every caller of
   the transforms is the port's), and the camera regions' update `0x43a240` (`src/gregion.c`: the pick `0x439e90` with
   the bosses' overrides, the terms `0x439d80` / `0x439ac0` / `0x4394c0`, the subject's point `0x448f30`; the boxes, the
-  ease `src/gmath.c`; the DirectSound listener `0x4d67c0` behind a gate: PORT-DEBT listener). **★ NEXT: the rest of the
-  environment frame `0x435a30`** — the entries' update `0x43aeb0` (441 B: actors killed in kill zones through the ported
-  `0x448ed0`, the player's zone trigger `0x43acd0`) and the fog blend `0x43b520` (944 B), then `0x435a30` itself.
+  ease `src/gmath.c`; the DirectSound listener `0x4d67c0` behind a gate: PORT-DEBT listener), and the whole environment
+  frame `0x435a30`: the entries' update `0x43aeb0` (exits `0x43acd0` — a scripted exit's GoScript behind gates, PORT-DEBT
+  exit-script —, kill zones) and the fog blend `0x43b520` with its colour `0x43b430`. **★ NEXT: the per-step update
+  `0x4390c0`** (66 B: the input slot's copy `0x40ad60` / `0x436200` around the game update `0x438230` (3.7 KB: a gate
+  first), `0x402270`, the fade object's update `0x443080` — it queues draw records whose callbacks `0x442af0` / `0x4429d0`
+  must stay retail addresses under rhost: per-site callback refs), then `0x438230` itself.
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

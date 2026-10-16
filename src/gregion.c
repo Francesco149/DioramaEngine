@@ -6,6 +6,7 @@
 #include "gobj.h"
 #include "pacer.h"
 #include "rview.h"
+#include "rdevice.h"
 
 /* the port's own build: each manager's one class reset directly (its objects are not built yet: PORT-DEBT app-init) */
 gregion_calls g_gregion_calls = { gcam_reset, gcam_reset, gzone_reset, gentry_reset };
@@ -18,6 +19,21 @@ gcams_refs g_gcams = { &s_subject, &s_player, &s_boss_on, &s_boss1_region, &s_fo
  * nothing there */
 static void no_listener(const float *pos, float yaw) {}
 gcams_calls g_gcams_calls = { no_listener };
+
+static gcams s_cams;
+static gfog s_fog;
+static gentries s_entries;
+static uint8_t s_paused, s_on, s_no_exit, s_dim, s_dim_on, s_spawn[0x64];
+static int32_t s_busy_a, s_busy_b, s_exit_lock, s_next_map, s_exit_map;
+static float s_fade[2];
+genv_refs g_genv = { &s_cams, &s_fog, &s_entries, &s_paused, &s_on, &s_no_exit, &s_busy_a, &s_busy_b, &s_exit_lock, &s_next_map,
+                     s_fade, &s_exit_map, s_spawn, &s_dim, &s_dim_on };
+/* PORT-DEBT(exit-script, stub, 0x490b30): a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not
+ * ported — the port's own build makes none */
+static void *no_script(void *o) { return 0; }
+static void no_script_init(void *o) {}
+static void no_script_start(void *o, int32_t a) {}
+genv_calls g_genv_calls = { no_script, no_script_init, no_script_start };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 static inline double d64(long double x) { volatile double v = (double)x; return v; }
@@ -52,7 +68,7 @@ void gcam_reset(gcam *r)
 void gzone_reset(gzone *z)
 {
     z->on = 0;
-    z->unk_05[0] = 0;
+    z->keep = 0;
     memset(&z->unk_38, 0, 0x20);
 }
 
@@ -61,11 +77,11 @@ void gentry_reset(gentry *e)
 {
     e->on = 0;
     e->unk_05 = 0;
-    e->unk_38 = 0;
+    e->kill = 0;
     e->unk_3c = 0;
-    e->unk_40 = 0;
+    e->next_map = 0;
     e->unk_ac = 0;
-    memset(e->unk_48, 0, sizeof e->unk_48);
+    memset(e->spawn, 0, sizeof e->spawn);
 }
 
 /* FUN_004397e0: with the regions built, every one reset (its slot 0), the camera's terms taken from region 0 and copied to
@@ -440,4 +456,178 @@ void gcams_update(gcams *m)
     for (int k = 0; k < 3; k++) L[k] = f32(((long double)T->eye[k] - T->at[k]) * 0x1.666666p-3 + T->at[k]);   /* 0x52ff30 */
     const float yaw = f32(0x1.921fb6p+0 - (long double)g_view->yaw);
     g_gcams_calls.listener(L, yaw);
+}
+
+/* FUN_0043b430: the fog's colour (D3DRS_FOGCOLOR) — each of r, g, b × 255 truncated (x87 fistp, the precision in force),
+ * its low byte; alpha 0xff */
+void fog_color(const float *c)
+{
+    const uint32_t r = (uint32_t)(int64_t)((long double)c[0] * 255.0);   /* .rdata 0x52ff60 */
+    const uint32_t g = (uint32_t)(int64_t)((long double)c[1] * 255.0);
+    const uint32_t b = (uint32_t)(int64_t)(255.0 * (long double)c[2]);
+    g_rd->fog_color[0] = ((((r | 0xffffff00u) << 8) | (g & 0xff)) << 8) | (b & 0xff);
+}
+
+/* FUN_0043b520: the fog zones' frame, as the camera regions' — the zone the subject stands in (the current one if it keeps,
+ * else 0); a switch blends at the mean of the two zones' rates (per frame, unscaled; a rate of 1 or more: at once), a
+ * blend already running blended from as well; the parameters the zone's (t 1) or the eased lerp (alpha 1, the rate term
+ * left); the colour (× 0.65 with both dim flags), the device's fog start / end, the vertex shaders' −1 / (end − start) and
+ * end / (end − start) */
+void fog_blend(gfog *m)
+{
+    const gplayer *subj = *g_gcams.subject;
+    uint32_t pick = m->cur;
+    if (subj) {
+        if (!m->zone[pick].keep) pick = 0;
+        for (uint32_t i = 1; i < m->n; i++) {
+            const gzone *z = &m->zone[i];
+            if (!z->on) continue;
+            const float d[3] = { f32((long double)subj->pos[0] - z->shape.origin[0]), f32((long double)subj->pos[1] - z->shape.origin[1]),
+                                 f32((long double)subj->pos[2] - z->shape.origin[2]) };
+            if (box_test_rot(d, z->shape.box, z->shape.angle)) { pick = i; break; }
+        }
+    }
+    if (m->reset || m->cur != pick) {
+        m->prev = m->cur;
+        m->cur = pick;
+        const float cr = m->zone[pick].param[6];
+        if (1.0f <= cr) m->t = 1.0f;
+        else {
+            m->blending = !(1.0f == m->t);
+            if (m->blending) memcpy(m->from, m->param, sizeof m->from);
+            m->t = 0.0f;
+            m->rate = f32(((long double)m->zone[m->prev].param[6] + cr) * 0.5);   /* .rdata 0x52dab8 */
+        }
+    }
+    if (m->reset) {
+        m->t = 1.0f;
+        m->reset = 0;
+    }
+    if (!(1.0f == m->t)) {
+        const float v = f32((long double)m->t + m->rate);
+        m->t = v;
+        if (v >= 1.0f) m->t = 1.0f;
+    }
+    static const int K[5] = { 0, 1, 2, 4, 5 };
+    if (1.0f == m->t) {
+        memcpy(m->param, m->zone[m->cur].param, sizeof m->param);
+        m->prev = m->cur;
+    } else {
+        const float w = m->t;
+        float e;
+        if (w <= 0.0f) e = 0.0f;
+        else if (w >= 1.0f) e = 1.0f;
+        else e = ease(w);
+        const gzone *P = &m->zone[m->prev], *Cz = &m->zone[m->cur];
+        for (int i = 0; i < 5; i++) {
+            const int k = K[i];
+            m->param[k] = f32((long double)P->param[k] + ((long double)Cz->param[k] - P->param[k]) * e);
+            if (k == 2) m->param[3] = 1.0f;
+        }
+        if (m->blending) {
+            const float tt = m->t;
+            for (int i = 0; i < 5; i++) {
+                const int k = K[i];
+                m->param[k] = f32((long double)m->from[k] + ((long double)m->param[k] - m->from[k]) * tt);
+                if (k == 2) m->param[3] = 1.0f;
+            }
+        }
+    }
+    float dim[4];
+    const float *col = m->param;
+    if (*g_genv.fog_dim && *g_genv.fog_dim_on) {
+        const long double K65 = 0x1.4cccccp-1;                   /* .rdata 0x52ff70 (double)0.65f */
+        for (int k = 0; k < 3; k++) dim[k] = f32((long double)m->param[k] * K65);
+        dim[3] = f32(K65 * m->param[3]);
+        col = dim;
+    }
+    fog_color(col);
+    const float end = m->param[5];
+    g_rd->fog_start = m->param[4];
+    g_rd->fog_end = end;
+    const float d = f32((long double)end - g_rd->fog_start);
+    g_rd_fogvs[0] = f32(-1.0 / (long double)d);                 /* .rdata 0x52ff68 */
+    g_rd_fogvs[1] = f32((long double)end / d);
+}
+
+/* FUN_0043acd0: an exit — unless a map change is pending or locked: the fade set (0, 1) (0x4426e0), the next map and the
+ * entrance record taken; with the player: a GoScript started (kind 1: the pool, its constructor, init, start(0)), or
+ * the player walks 100 along its heading (+0x16c bit 5 cleared unless +0x58e) */
+void gentry_exit(gentry *e)
+{
+    if (*g_genv.next_map || *g_genv.exit_lock) return;
+    g_genv.fade[0] = 0.0f;
+    g_genv.fade[1] = 1.0f;
+    *g_genv.exit_map = e->next_map;
+    memcpy(g_genv.spawn, e->spawn, sizeof e->spawn);
+    *g_genv.next_map = e->next_map;
+    gplayer *pl = *g_gcams.player;
+    if (!pl) return;
+    if (e->kind == 1) {
+        void *o = pool_alloc(&g_gobj.pool[GP_SCRIPT], 0x210);
+        o = o ? g_genv_calls.script_new(o) : 0;
+        if (o) {
+            g_genv_calls.script_init(o);
+            g_genv_calls.script_start(o, 0);
+        }
+        return;
+    }
+    pl->walk_to[0] = f32(x87_fcos(pl->heading) * 100.0 + pl->pos[0]);   /* .rdata 0x52ff48 */
+    pl->flags16c &= ~0x20u;
+    const uint32_t fl = pl->flags16c;
+    pl->walk_to[1] = f32(x87_fsin(pl->heading) * 100.0 + pl->pos[2]);
+    pl->unk_448 = 0x1.f5c28ep-4f;                                       /* 0x52ff44 (0x3dfae147, not 0.1225's nearest) */
+    pl->unk_44c = 1.0f;
+    if (pl->unk_58e) pl->flags16c = fl | 0x20u;
+}
+
+/* the point p relative to a shape's origin, inside the turned box */
+static int in_shape(const gshape *s, const float *p)
+{
+    const float d[3] = { f32((long double)p[0] - s->origin[0]), f32((long double)p[1] - s->origin[1]), f32((long double)p[2] - s->origin[2]) };
+    return box_test_rot(d, s->box, s->angle);
+}
+
+/* FUN_0043aeb0: the entries' frame — each in use: the player inside it exits (0x43acd0) unless exits are off or busy; a kill
+ * zone kills the live actors other than the player (0x448ed0) and the live GoXx of sub 1 inside it (the pools' counts
+ * and lists read once per pass) */
+void gentries_update(gentries *m)
+{
+    const gplayer *pl = *g_gcams.player;
+    for (uint32_t i = 0; i < m->n; i++) {
+        gentry *e = &m->e[i];
+        if (!e->on) continue;
+        if (pl && in_shape(&e->shape, pl->pos) && !*g_genv.no_exit && (uint32_t)*g_genv.busy_a + (uint32_t)*g_genv.busy_b == 0)
+            gentry_exit(e);
+        if (!e->kill) continue;
+        const gpool *ap = &g_gobj.pool[GP_ACTOR];
+        const uint32_t an = ap->n;
+        void **alive = ap->live;
+        for (uint32_t j = 0; j < an; j++) {
+            gobj *a = (gobj *)alive[j];
+            if (!a->state && (const void *)a != (const void *)pl && in_shape(&e->shape, a->pos)) actor_kill((gobj *)alive[j]);
+        }
+        const gpool *xp = &g_gobj.pool[GP_XX];
+        const uint32_t xn = xp->n;
+        void **xlive = xp->live;
+        for (uint32_t j = 0; j < xn; j++) {
+            gobj *o = (gobj *)xlive[j];
+            if (!o->state && o->sub == 1 && in_shape(&e->shape, o->pos)) {
+                gobj *k = (gobj *)xlive[j];
+                k->state |= 2;
+                k->flags &= ~0x80u;
+            }
+        }
+    }
+}
+
+/* FUN_00435a30: the environment's frame — unless paused: the entries and the fog (when on), then the camera regions */
+void genv_update(void)
+{
+    if (*g_genv.paused) return;
+    if (*g_genv.on) {
+        gentries_update(g_genv.entries);
+        fog_blend(g_genv.fog);
+    }
+    gcams_update(g_genv.cams);
 }

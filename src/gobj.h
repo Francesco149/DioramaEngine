@@ -38,9 +38,12 @@ struct gobj {                             /* GoBase, the head every class shares
     const gobj_vt *vt;                    /* +0x00 */
     uint8_t unk_04[0xd];
     uint8_t state;                        /* +0x11 bit 1: dead */
-    uint8_t unk_12[6];
+    uint16_t sub;                         /* +0x12 (GoXx: 1 an entry's kill zone takes it) */
+    uint8_t unk_14[4];
     int32_t hold;                         /* +0x18 non-zero: a dead object the sweep leaves */
-    uint8_t unk_1c[0x84];
+    uint8_t unk_1c[0x34];
+    float pos[3];                         /* +0x50 */
+    uint8_t unk_5c[0x44];
     uint32_t flags;                       /* +0xa0 bit 7 cleared when killed; GoActor: bit 3 counted (0x579bfc) */
     uint8_t unk_a4[0xc0];
     int32_t kind;                         /* +0x164 GoActor: its record in 0x578bf0 */

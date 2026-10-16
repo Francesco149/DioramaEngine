@@ -130,7 +130,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RV_BUILD, H_RV_PLANES, H_INV_SQRT, H_RV_LOOK, H_RV_FOLLOW,
        H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
-       H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE,
+       H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -335,7 +335,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -436,12 +436,33 @@ static void b_entry(gentry *e) { gate_call(G32(G32(A(e))), gate_sp_region(3, GC_
 static long g_lst;
 static void b_listener(const float *pos, float yaw)
 {
-    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CAMUPD) rh_fatal("gates: the listener's call site outside 0x43a240");
+    /* 0x43a240 replaced, or the port's 0x435a30 calling it (its tail call: the same entry ESP) */
+    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_CAMUPD && g_gc_kind[g_gc_n - 1] != GC_ENVUPD))
+        rh_fatal("gates: the listener's call site outside 0x43a240");
     uint32_t y; memcpy(&y, &yaw, 4);
     const uint32_t a[2] = { A(pos), y };
     g_lst++;
     gate_call(0x4d67c0u, g_gc_esp[g_gc_n - 1] - 0x20, 0, a, 2);
 }
+/* the exit FUN_0043acd0 (an SEH frame: 3 pushes; 2 pushes; the cookie: body ESP entry − 0x18): its calls 0x43ad6e (→ 0x490b30,
+ * ECX) 0x43ad8b (→ 0x490bc0) 0x43ad94 (→ 0x491020, one pushed argument). Its entry from a replaced 0x43acd0, or from the
+ * entries' update FUN_0043aeb0 (sub esp,30h; 4 pushes; one pushed argument: its entry − 0x48), or from the environment
+ * frame's port (0x435a30 → 0x43aeb0 at its entry ESP: − 4) */
+static long g_xg[3];
+static uint32_t gate_sp_exit(int k)
+{
+    if (!g_gc_n) rh_fatal("gates: a call site of 0x43acd0 outside it");
+    const int kind = g_gc_kind[g_gc_n - 1];
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    if (kind == GC_ENVUPD) e = e - 4 - 0x48;
+    else if (kind == GC_ENTUPD) e = e - 0x48;
+    else if (kind != GC_EXIT) rh_fatal("gates: a call site of 0x43acd0 outside it (%d)", kind);
+    g_xg[k]++;
+    return e - 0x18;
+}
+static void *b_script_new(void *o) { return (void *)(uintptr_t)gate_call(0x490b30u, gate_sp_exit(0), A(o), NULL, 0); }
+static void b_script_init(void *o) { gate_call(0x490bc0u, gate_sp_exit(1), A(o), NULL, 0); }
+static void b_script_start(void *o, int32_t a) { const uint32_t v[1] = { (uint32_t)a }; gate_call(0x491020u, gate_sp_exit(2), A(o), v, 1); }
 /* retail's CRT _control87 (FLIRT __control87; the x87 word and, SSE2 present, MXCSR) */
 static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)0x4f8054u)(v, m); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
@@ -556,6 +577,12 @@ static void bind_port(void)
     g_gcams = (gcams_refs){ (gplayer **)(uintptr_t)0x578a7cu, (gplayer **)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c5cu,
                             (const int32_t *)(uintptr_t)0x5a0ae4u, (const uint8_t *)(uintptr_t)0x578c00u, (const uint8_t *)(uintptr_t)0x5676abu };
     g_gcams_calls = (gcams_calls){ b_listener };
+    g_genv = (genv_refs){ (gcams *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u, (gentries *)(uintptr_t)0x57980cu,
+                          (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x577d05u,
+                          (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu, (const int32_t *)(uintptr_t)0x579bf0u,
+                          (int32_t *)(uintptr_t)0x579934u, (float *)(uintptr_t)0x579628u, (int32_t *)(uintptr_t)0x57969cu,
+                          (uint8_t *)(uintptr_t)0x5796a0u, (const uint8_t *)(uintptr_t)0x579983u, (const uint8_t *)(uintptr_t)0x5da36au };
+    g_genv_calls = (genv_calls){ b_script_new, b_script_init, b_script_start };
     g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
     if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
@@ -2495,6 +2522,68 @@ static void post_cam(hframe *f)
         else g_cam_lst[1]++;
     }
 }
+/* ---- the environment frame (src/gregion.c): the fog's colour and blend, the exit — full-state shadows over their memory
+ * (the exit only when it would not build a GoScript); the entries' update and the frame itself replace only (actor kills,
+ * the exit's script, and the frame reached through 0x448f20's table: an entry hook) ---- */
+typedef struct { uint8_t *p[6]; size_t n[6]; int k; } env_regs;
+static void env_add(env_regs *r, uint32_t va, size_t n) { r->p[r->k] = (uint8_t *)(uintptr_t)va; r->n[r->k++] = n; }
+static int env_regions(hframe *f, env_regs *r)
+{
+    memset(r, 0, sizeof *r);
+    if (f->h == &H[H_FOG_COLOR]) { env_add(r, 0x5da310u, 4); return 1; }
+    if (f->h == &H[H_FOG_BLEND]) {
+        const gfog *m = (const gfog *)(uintptr_t)f->ecx;
+        env_add(r, f->ecx, sizeof(gfog)); env_add(r, A(m->zone), 16 * sizeof(gzone));
+        env_add(r, 0x5da308u, 12); env_add(r, 0x5697b8u, 8);
+        return 1;
+    }
+    const gentry *e = (const gentry *)(uintptr_t)f->a[0];
+    const gplayer *pl = *g_gcams.player;
+    if (!*g_genv.next_map && !*g_genv.exit_lock && pl && e->kind == 1) return 0;   /* a GoScript: not shadowed */
+    env_add(r, 0x579934u, 4); env_add(r, 0x579628u, 8); env_add(r, 0x57969cu, 4); env_add(r, 0x5796a0u, 0x64);
+    if (pl) env_add(r, A(pl), sizeof(gplayer));
+    return 1;
+}
+static size_t env_total(const env_regs *r) { size_t t = 0; for (int i = 0; i < r->k; i++) t += r->n[i]; return t; }
+static void env_snap(uint8_t *b, const env_regs *r) { for (int i = 0; i < r->k; i++) { memcpy(b, r->p[i], r->n[i]); b += r->n[i]; } }
+static void env_put(const uint8_t *b, const env_regs *r) { for (int i = 0; i < r->k; i++) { memcpy(r->p[i], b, r->n[i]); b += r->n[i]; } }
+static void pre_env(hframe *f)
+{
+    env_regs r;
+    if (!env_regions(f, &r)) return;
+    const size_t t = env_total(&r);
+    if ((f->buf = malloc(3 * t))) { f->n = t; env_snap(f->buf, &r); }
+}
+static void post_env(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    env_regs r;
+    env_regions(f, &r);
+    if (env_total(&r) != f->n) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + f->n, *port = ret + f->n;
+    env_snap(ret, &r);
+    env_put(pre, &r);
+    if (f->h == &H[H_FOG_COLOR]) fog_color((const float *)(uintptr_t)f->a[0]);
+    else if (f->h == &H[H_FOG_BLEND]) fog_blend((gfog *)(uintptr_t)f->ecx);
+    else gentry_exit((gentry *)(uintptr_t)f->a[0]);
+    env_snap(port, &r);
+    env_put(ret, &r);
+    f->h->compared++;
+    if (memcmp(port, ret, f->n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        int k = 0; size_t o = i; while (o >= r.n[k]) { o -= r.n[k]; k++; }
+        diverged(f->h, "%08x (region %d +%x): retail %02x port %02x", A(r.p[k]) + (uint32_t)o, k, (unsigned)o, ret[i], port[i]);
+    }
+}
+static long g_env[4];    /* environment frames, entries updates, fog blends, exits (replaced) */
+static void rep_env(hframe *f)
+{
+    if (f->h == &H[H_FOG_COLOR]) fog_color((const float *)(uintptr_t)f->a[0]);
+    else if (f->h == &H[H_FOG_BLEND]) { g_env[2]++; fog_blend((gfog *)(uintptr_t)f->ecx); }
+    else if (f->h == &H[H_GENTRY_EXIT]) { g_env[3]++; gc_push(GC_EXIT, f->esp); gentry_exit((gentry *)(uintptr_t)f->a[0]); gc_pop(); }
+    else if (f->h == &H[H_GENTRIES_UPDATE]) { g_env[1]++; gc_push(GC_ENTUPD, f->esp); gentries_update((gentries *)(uintptr_t)f->ecx); gc_pop(); }
+    else { g_env[0]++; gc_push(GC_ENVUPD, f->esp); genv_update(); gc_pop(); }
+}
 static long g_camu;      /* updates replaced */
 static void rep_cam(hframe *f)
 {
@@ -2797,6 +2886,11 @@ static hook_t H[H_N] = {
     [H_GCAM_TERMS]      = { "gcam_terms_update",   0x439d80u, 4, pre_cam, post_cam, rep_cam },
     [H_GCAMS_PICK]      = { "gcams_pick",          0x439e90u, 4, pre_cam, post_cam, rep_cam },
     [H_GCAMS_UPDATE]    = { "gcams_update",        0x43a240u, 0, pre_cam, post_cam, rep_cam, .tail = 1 },   /* 0x435a5b: jmp */
+    [H_FOG_COLOR]       = { "fog_color",           0x43b430u, 0, pre_env, post_env, rep_env },
+    [H_FOG_BLEND]       = { "fog_blend",           0x43b520u, 0, pre_env, post_env, rep_env },
+    [H_GENTRY_EXIT]     = { "gentry_exit",         0x43acd0u, 4, pre_env, post_env, rep_env },
+    [H_GENTRIES_UPDATE] = { "gentries_update",     0x43aeb0u, 0, NULL, NULL, rep_env },
+    [H_GENV_UPDATE]     = { "genv_update",         0x435a30u, 0, NULL, NULL, rep_env, .entry = 1 },   /* 0x448f20's table: jmp edx */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
@@ -2947,6 +3041,9 @@ void rh_hooks_report(void)
     if (H[H_GCAMS_RESET].mode == 2 || H[H_GCAM_RESET].mode == 2)
         rh_log("hook-note regions replaced: camera resets %ld slots %ld firsts %ld fog resets %ld entry resets %ld; class resets camera %ld "
                "fog %ld entry %ld\n", g_rg[0], g_rg[1], g_rg[2], g_rg[3], g_rg[4], g_rgc[0], g_rgc[1], g_rgc[2]);
+    if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
+        rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
+               g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);
     if (H[H_GCAMS_UPDATE].mode == 2) rh_log("hook-note gcams_update calls %ld listener (gated) %ld\n", g_camu, g_lst);
     if (H[H_GCAMS_UPDATE].mode == 1) rh_log("hook-note gcams_update shadows with the listener %ld, its globals = retail %ld\n", g_cam_lst[0], g_cam_lst[1]);
     if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);

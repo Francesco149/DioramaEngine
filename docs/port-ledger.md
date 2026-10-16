@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**385 functions / 136,117 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.50% of bytes); 294 with an rhost hook.
+**390 functions / 138,057 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.71% of bytes); 299 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -109,6 +109,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `sub_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
+| `0x435a30` | `sub_435A30` | 49 | `genv_update` | src/gregion.c, src/gregion.h |
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
 | `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
@@ -130,11 +131,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43aaa0` | `Manager43AAA0__ResetAll_43AAA0` | 42 | `gentries_reset` | src/gregion.c, src/gregion.h |
 | `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43ac40` | `PoolManager43AC40__Remove_43AC40` | 100 | `pool_free` | src/gobj.c |
+| `0x43acd0` | `sub_43ACD0` | 352 | `gentry_exit` | src/gregion.c, src/gregion.h |
+| `0x43aeb0` | `sub_43AEB0` | 441 | `gentries_update` | src/gregion.c, src/gregion.h |
 | `0x43b110` | `RegionEntry__Reset_43B110` | 39 | `gentry_reset` | src/gregion.c, src/gregion.h |
 | `0x43b210` | `Obj43B210__AllocEntry_43B210` | 58 | `fog_slot` | src/gregion.c, src/gregion.h |
 | `0x43b290` | `Manager43B__ResetAll_43B290` | 57 | `fog_reset` | src/gregion.c, src/gregion.h |
 | `0x43b2d0` | `Entry28_43B__SetColorAndParams_43B2D0` | 102 | `fog_param` | src/gregion.c, src/gregion.h |
 | `0x43b340` | `Obj43B210__SetData_43B340` | 38 | `fog_put` | src/gregion.c, src/gregion.h |
+| `0x43b430` | `sub_43B430` | 154 | `fog_color` | src/gregion.c, src/gregion.h |
+| `0x43b520` | `sub_43B520` | 944 | `fog_blend` | src/gregion.c, src/gregion.h |
 | `0x43b8e0` | `RegionFog__Reset_43B8E0` | 33 | `gzone_reset` | src/gregion.c, src/gregion.h |
 | `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |

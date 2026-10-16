@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the environment frame
+- `src/gregion.c`: `FUN_00435a30` (unless paused: the entries and the fog, then the camera regions), the entries' update
+  `FUN_0043aeb0` (the player inside an exit fires `FUN_0043acd0` — the next map and the entrance record taken, the player
+  walks 100 along its heading, or a GoScript is built: its constructor / init / start behind gates —; a kill zone kills
+  the actors inside through the ported `actor_kill` and marks GoXx of sub 1 dead), the fog blend `FUN_0043b520` (the zone
+  pick as the camera's, a blend at the mean of the two zones' rates per frame, the eased lerp; the device's fog start /
+  end and the VS pair) and its colour `FUN_0043b430`. Layouts: the zone's shape and terms (colour, start, end, rate), the
+  entry's (kill, next map, kind, entrance record), GoBase's sub and position, the player's exit fields. Retail's 0.1225
+  is `0x3dfae147` (not the nearest float); its 0.65 the double of 0.65f.
+- Evidence: corpus --check PASS (3 new sites); verify 0 divergences (fog_blend / fog_color 292,128, gentry_exit 3,024);
+  hybrid 244 port functions → 9/9 = pure (317,905 environment frames).
+
 ## 2026-10-16 — the camera regions' update
 - `src/gregion.c`: `FUN_0043a240` (every frame: the subject's camera point `FUN_00448f30`; the region — the boss's
   override `FUN_00439e90` (a weight eased toward its target, the first boss's arena by distance and height, the fifth's by

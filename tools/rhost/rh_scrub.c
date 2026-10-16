@@ -292,6 +292,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */
     { 0x4391edu, 4 },   /* 0x4391e0's tail call */
     { 0x43a8f5u, 0 },   /* the camera regions' update 0x43a240 → 0x4d67c0 (the 3D sound's listener) */
+    { 0x43ad6eu, 0 }, { 0x43ad8bu, 0 }, { 0x43ad94u, 0 },   /* the exit 0x43acd0 → its GoScript's 0x490b30 0x490bc0 0x491020 */
     /* the dead-object sweep 0x436500's virtual deletes (gobj.c ORDER) */
     { 0x43653au, 2 }, { 0x436560u, 2 }, { 0x43658eu, 2 }, { 0x4365b5u, 2 }, { 0x4365d5u, 2 }, { 0x4365f5u, 2 },
     { 0x436615u, 2 }, { 0x43664au, 2 }, { 0x43667fu, 2 }, { 0x4366bau, 2 }, { 0x4366efu, 2 }, { 0x43672au, 2 },

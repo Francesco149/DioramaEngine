@@ -552,7 +552,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "gload_ckpt", "nnk_encrypt", "fpu_setup", "fog_param", "fog_slot", "fog_put", "rv_build", "rv_planes", "inv_sqrt",
                 "rv_look", "rv_follow", "gcams_reset", "gcams_slot", "gcams_first", "fog_reset", "gentries_reset",
                 "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
-                "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update"]
+                "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -623,7 +623,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "rv_build", "rv_planes", "inv_sqrt", "rv_look", "rv_follow",
                  "gcams_reset", "gcams_slot", "gcams_first", "fog_reset", "gentries_reset", "gcam_reset", "gzone_reset", "gentry_reset",
                  "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
-                 "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update"]
+                 "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit",
+                 "gentries_update", "genv_update"]
 
 
 def cmd_hybrid(a):
