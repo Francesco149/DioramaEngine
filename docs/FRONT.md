@@ -99,14 +99,16 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates. The map change `0x4405c0` is ported (`src/gload.c`): a continue's checkpoint restore, the visit's resets, the
   archive tables' sweep, the checkpoint `0x4457f0` + its cipher `0x4e5070`, the FPU set-up `0x406760` (quirk #5), the fog
   zone's parameters / slot / put `0x43b2d0` / `0x43b210` / `0x43b340`, the archive free `0x4010c0`; behind gates (PORT-DEBT
-  gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0`, the region / zone managers' resets `0x4397e0`
-  `0x4391e0` `0x43b290` `0x43aaa0` (virtual resets of retail-built objects) and the texture sweep `0x4dc250`. The camera
+  gload-calls): the map load `0x43fac0` (2 KB), the sounds' fade `0x4d54f0` and the texture sweep `0x4dc250`. The regions'
+  resets are ported (`src/gregion.c`: the managers `0x4397e0` / `0x4391e0` / `0x439160`, `0x43b290`, `0x43aaa0` and the
+  classes' virtual resets RegionCamera `0x439940`, RegionFog `0x43b8e0`, RegionEntry `0x43b110`, through gates). The camera
   transforms `0x4c5dd0` are ported (`src/rview.c`: D3DX, the CRT's x87 atan2 `0x4fb33a`, the frustum planes `0x4c5290`, the
   inverse square root `0x4e2e10`), with the camera update `0x439580` and the look-at setter `0x4c6150` (every caller of
-  the transforms is the port's). **★ NEXT: the camera regions** — the reset `0x4397e0` (+ `0x4391e0` / `0x439160`, the
-  RegionCamera reset `0x439940` its virtual slot 0: a scrub kind for `lea ecx; mov eax,[edx]; call eax`), then the
-  per-frame region update `0x43a240` (1.7 KB; `0x439e90`, `0x439d80`, `0x439ac0`, the shape test `0x4c6d50`) that calls
-  `0x439580`; the fog zones' reset `0x43b290` / blend `0x43b520` and the zones `0x43aaa0` alike (all from `0x435a30`).
+  the transforms is the port's). **★ NEXT: the camera regions' update `0x43a240`** (1.7 KB, per frame from `0x435a30`:
+  the region the player stands in (`0x439e90`, the shape test `0x4c6d50` → `0x495150`), the blend between regions (the
+  ease `0x4e5650`), each region's terms from the player (`0x439d80` → `0x439ac0`: `SafeAcos` `0x4393e0`, the CRT atan2,
+  fsin / fcos), then `0x439580` and the sound listener `0x4d67c0` (DirectSound: a gate)); then the fog blend `0x43b520`
+  and `0x43aeb0` (the other two of `0x435a30`).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

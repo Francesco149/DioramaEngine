@@ -69,6 +69,7 @@
 #include "gframe.h"
 #include "gobj.h"
 #include "gload.h"
+#include "gregion.h"
 #include "crt.h"
 
 typedef struct hframe hframe;
@@ -126,6 +127,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET,
        H_GLOAD, H_GLOAD_CKPT, H_NNK_ENCRYPT, H_FPU_SETUP, H_FOG_PARAM, H_FOG_SLOT, H_FOG_PUT, H_ANI_FREE,
        H_RV_BUILD, H_RV_PLANES, H_INV_SQRT, H_RV_LOOK, H_RV_FOLLOW,
+       H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -329,7 +331,8 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD };
+enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
+       GC_GENTRIES };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -395,9 +398,8 @@ static void b_destroy(gobj *o, uint32_t site)
 }
 static int32_t b_gload(void) { return (int32_t)gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }   /* gload replaced: its entry hook */
 /* the map change FUN_004405c0 (sub esp,2Ch; 3 pushes): its call sites 0x4406a7 0x4406e7 (→ 0x4d54f0, two pushed arguments)
- * 0x4407b0 0x4407ba 0x4407c4 0x440807 (→ 0x4397e0 0x4391e0 0x43b290 0x43aaa0, ECX) 0x440878 (→ 0x43fac0)
- * 0x4408a0 (→ 0x4dc250) run at its body ESP, entry − 0x38 */
-static long g_gl_gates[8];
+ * 0x440878 (→ 0x43fac0) 0x4408a0 (→ 0x4dc250) run at its body ESP, entry − 0x38 */
+static long g_gl_gates[4];
 static uint32_t gate_sp_gload(int k)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_GLOAD) rh_fatal("gates: a map-change call site outside 0x4405c0");
@@ -406,12 +408,26 @@ static uint32_t gate_sp_gload(int k)
 }
 static void b_fade_load(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(0), 0, a, 2); }
 static void b_fade(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(1), 0, a, 2); }
-static void b_regions_reset(void *m) { gate_call(0x4397e0u, gate_sp_gload(2), A(m), NULL, 0); }
-static void b_region0(void *m) { gate_call(0x4391e0u, gate_sp_gload(3), A(m), NULL, 0); }
-static void b_fog_reset(gfog *m) { gate_call(0x43b290u, gate_sp_gload(4), A(m), NULL, 0); }
-static void b_zones_reset(void *m) { gate_call(0x43aaa0u, gate_sp_gload(5), A(m), NULL, 0); }
-static int32_t b_map_load(void) { return (int32_t)gate_call(0x43fac0u, gate_sp_gload(6), 0, NULL, 0); }
-static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(7), 0, NULL, 0); }
+static int32_t b_map_load(void) { return (int32_t)gate_call(0x43fac0u, gate_sp_gload(2), 0, NULL, 0); }
+static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(3), 0, NULL, 0); }
+/* the regions' virtual resets (thiscall, slot 0 of the object's vtable): 0x4397ff in FUN_004397e0 (sub esp,0Ch; 4 pushes:
+ * entry − 0x1c), 0x4391f3 FUN_004391e0's tail call (its entry ESP: a call at entry + 4), 0x43b2a1 / 0x43aab0 in
+ * FUN_0043b290 / FUN_0043aaa0 (2 pushes: entry − 8). The manager replaced (its context) or called by the map change's
+ * port (no arguments pushed: the manager's entry = the map change's body ESP − 4). */
+static long g_rg_gates[4];
+static uint32_t gate_sp_region(int k, int kind, int32_t body)
+{
+    if (!g_gc_n) rh_fatal("gates: a region's virtual reset outside its manager");
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    if (g_gc_kind[g_gc_n - 1] == GC_GLOAD) e = e - 0x38 - 4;
+    else if (g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: a region's virtual reset outside its manager (%d)", g_gc_kind[g_gc_n - 1]);
+    g_rg_gates[k]++;
+    return e + (uint32_t)body;
+}
+static void b_cam(gcam *r) { gate_call(G32(G32(A(r))), gate_sp_region(0, GC_GCAMS, -0x1c), A(r), NULL, 0); }
+static void b_cam_first(gcam *r) { gate_call(G32(G32(A(r))), gate_sp_region(1, GC_GFIRST, 4), A(r), NULL, 0); }
+static void b_zone(gzone *z) { gate_call(G32(G32(A(z))), gate_sp_region(2, GC_FOGRESET, -8), A(z), NULL, 0); }
+static void b_entry(gentry *e) { gate_call(G32(G32(A(e))), gate_sp_region(3, GC_GENTRIES, -8), A(e), NULL, 0); }
 /* retail's CRT _control87 (FLIRT __control87; the x87 word and, SSE2 present, MXCSR) */
 static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)0x4f8054u)(v, m); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
@@ -519,10 +535,10 @@ static void bind_port(void)
                             (float *)(uintptr_t)0x57a144u, (int32_t *)(uintptr_t)0x579cf0u, (uint8_t *)(uintptr_t)0x577cf5u,
                             (uint32_t *)(uintptr_t)0x577cfcu, (uint32_t *)(uintptr_t)0x577cf8u, (const uint8_t *)(uintptr_t)0x577d04u,
                             (uint8_t *)(uintptr_t)0x577cf4u, (uint8_t *)(uintptr_t)0x5a1d40u, (char *)(uintptr_t)0x5a1d50u,
-                            (const uint32_t *)(uintptr_t)0x5780f8u, (void *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u,
-                            (void *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
-    g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_regions_reset, b_region0, b_fog_reset, b_zones_reset, b_map_load,
-                                   b_tex_sweep };
+                            (const uint32_t *)(uintptr_t)0x5780f8u, (gcams *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u,
+                            (gentries *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
+    g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_map_load, b_tex_sweep };
+    g_gregion_calls = (gregion_calls){ b_cam, b_cam_first, b_zone, b_entry };
     g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
     if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
@@ -2229,6 +2245,89 @@ static void rep_fog_put(hframe *f)
     fog_put(m, (const float *)(uintptr_t)f->a[0]);
 }
 static long g_af[2];     /* ani_free: calls, of loaded archives */
+/* ---- the regions (src/gregion.c). The managers' resets / slots: full-state shadows (the manager and its whole object
+ * array: retail's outcome saved, the pre-state put back, the port run — its virtual resets dispatched to the port's
+ * class resets, each manager holding one class —, compared, retail's outcome put back) + replace (the virtual resets
+ * through retail call gates). The class resets: entry hooks, replace only (reached through vtables; verified inside the
+ * managers' shadows). ---- */
+static const gregion_calls RG_DIRECT = { gcam_reset, gcam_reset, gzone_reset, gentry_reset };
+static int rg_regions(hframe *f, uint8_t **p, size_t *n)
+{
+    const uint32_t m = f->ecx;
+    p[1] = NULL; n[1] = 0;
+    if (f->h == &H[H_GCAMS_RESET] || f->h == &H[H_GCAMS_SLOT] || f->h == &H[H_GCAMS_FIRST]) {
+        const gcams *c = (const gcams *)(uintptr_t)m;
+        p[0] = (uint8_t *)(uintptr_t)m; n[0] = sizeof(gcams);
+        if (!c->r) return 1;
+        p[1] = (uint8_t *)c->r; n[1] = 64 * sizeof(gcam);
+    } else if (f->h == &H[H_FOG_RESET]) {
+        p[0] = (uint8_t *)(uintptr_t)m; n[0] = sizeof(gfog);
+        p[1] = (uint8_t *)((const gfog *)(uintptr_t)m)->zone; n[1] = 16 * sizeof(gzone);
+    } else {
+        p[0] = (uint8_t *)(uintptr_t)m; n[0] = sizeof(gentries);
+        p[1] = (uint8_t *)((const gentries *)(uintptr_t)m)->e; n[1] = 32 * sizeof(gentry);
+    }
+    return 2;
+}
+static void pre_rg(hframe *f)
+{
+    uint8_t *p[2]; size_t n[2];
+    const int k = rg_regions(f, p, n);
+    const size_t tot = n[0] + (k > 1 ? n[1] : 0);
+    if (!(f->buf = malloc(3 * tot))) return;
+    f->n = tot; f->aux[0] = (uint32_t)k;
+    memcpy(f->buf, p[0], n[0]);
+    if (k > 1) memcpy((uint8_t *)f->buf + n[0], p[1], n[1]);
+}
+static void rg_snap(uint8_t *b, uint8_t **p, size_t *n, int k) { memcpy(b, p[0], n[0]); if (k > 1) memcpy(b + n[0], p[1], n[1]); }
+static void rg_put(const uint8_t *b, uint8_t **p, size_t *n, int k) { memcpy(p[0], b, n[0]); if (k > 1) memcpy(p[1], b + n[0], n[1]); }
+static void post_rg(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *p[2]; size_t n[2];
+    uint8_t *pre = f->buf, *ret = pre + f->n, *port = ret + f->n;
+    const uint32_t m = f->ecx;
+    const int k = rg_regions(f, p, n);          /* the managers' object pointers never change here */
+    if ((uint32_t)k != f->aux[0]) { f->h->skipped++; return; }
+    rg_snap(ret, p, n, k);
+    rg_put(pre, p, n, k);
+    const gregion_calls saved = g_gregion_calls;
+    g_gregion_calls = RG_DIRECT;
+    uint32_t r = f->r_eax;
+    if (f->h == &H[H_GCAMS_RESET]) gcams_reset((gcams *)(uintptr_t)m);
+    else if (f->h == &H[H_GCAMS_SLOT]) r = (uint32_t)gcams_slot((gcams *)(uintptr_t)m);
+    else if (f->h == &H[H_GCAMS_FIRST]) gcams_first((gcams *)(uintptr_t)m);
+    else if (f->h == &H[H_FOG_RESET]) fog_reset((gfog *)(uintptr_t)m);
+    else gentries_reset((gentries *)(uintptr_t)m);
+    g_gregion_calls = saved;
+    rg_snap(port, p, n, k);
+    rg_put(ret, p, n, k);
+    f->h->compared++;
+    if (f->h == &H[H_GCAMS_SLOT] && r != f->r_eax) diverged(f->h, "regions %08x: retail %08x port %08x", m, f->r_eax, r);
+    else if (memcmp(port, ret, f->n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        const uint32_t at = i < n[0] ? m + (uint32_t)i : A(p[1]) + (uint32_t)(i - n[0]);
+        diverged(f->h, "%08x (%s +%x): retail %02x port %02x", at, i < n[0] ? "manager" : "objects", (unsigned)(i < n[0] ? i : i - n[0]),
+                 ret[i], port[i]);
+    }
+}
+static long g_rg[5];     /* camera resets, slots, firsts, fog resets, entry resets (replaced) */
+static void rep_rg(hframe *f)
+{
+    const uint32_t m = f->ecx;
+    if (f->h == &H[H_GCAMS_RESET]) { g_rg[0]++; gc_push(GC_GCAMS, f->esp); gcams_reset((gcams *)(uintptr_t)m); gc_pop(); }
+    else if (f->h == &H[H_GCAMS_SLOT]) { g_rg[1]++; f->r_eax = (uint32_t)gcams_slot((gcams *)(uintptr_t)m); }
+    else if (f->h == &H[H_GCAMS_FIRST]) { g_rg[2]++; gc_push(GC_GFIRST, f->esp); gcams_first((gcams *)(uintptr_t)m); gc_pop(); }
+    else if (f->h == &H[H_FOG_RESET]) { g_rg[3]++; gc_push(GC_FOGRESET, f->esp); fog_reset((gfog *)(uintptr_t)m); gc_pop(); }
+    else { g_rg[4]++; gc_push(GC_GENTRIES, f->esp); gentries_reset((gentries *)(uintptr_t)m); gc_pop(); }
+}
+static long g_rgc[3];    /* the class resets (replaced, through the gates' vtables) */
+static void rep_rg_class(hframe *f)
+{
+    if (f->h == &H[H_GCAM_RESET]) { g_rgc[0]++; gcam_reset((gcam *)(uintptr_t)f->ecx); }
+    else if (f->h == &H[H_GZONE_RESET]) { g_rgc[1]++; gzone_reset((gzone *)(uintptr_t)f->ecx); }
+    else { g_rgc[2]++; gentry_reset((gentry *)(uintptr_t)f->ecx); }
+}
 /* ---- the camera transforms (src/rview.c): full-state shadows (the whole view block 0x5da630, 0x520 bytes / its planes:
  * retail's outcome saved, the pre-state put back, the port run, compared, retail's outcome put back) + replace; the
  * inverse square root (pure, st0) ---- */
@@ -2498,6 +2597,14 @@ static hook_t H[H_N] = {
     [H_RV_PLANES]       = { "rv_planes",           0x4c5290u, 0, pre_rv, post_rv, rep_rv },
     [H_INV_SQRT]        = { "inv_sqrt",            0x4e2e10u, 0, NULL, post_inv_sqrt, rep_inv_sqrt, .fret = 1 },
     [H_RV_LOOK]         = { "rv_look",             0x4c6150u, 0, pre_rv, post_rv, rep_rv },
+    [H_GCAMS_RESET]     = { "gcams_reset",         0x4397e0u, 0, pre_rg, post_rg, rep_rg },
+    [H_GCAMS_SLOT]      = { "gcams_slot",          0x439160u, 0, pre_rg, post_rg, rep_rg },
+    [H_GCAMS_FIRST]     = { "gcams_first",         0x4391e0u, 0, pre_rg, post_rg, rep_rg },
+    [H_FOG_RESET]       = { "fog_reset",           0x43b290u, 0, pre_rg, post_rg, rep_rg },
+    [H_GENTRIES_RESET]  = { "gentries_reset",      0x43aaa0u, 0, pre_rg, post_rg, rep_rg },
+    [H_GCAM_RESET]      = { "gcam_reset",          0x439940u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
+    [H_GZONE_RESET]     = { "gzone_reset",         0x43b8e0u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
+    [H_GENTRY_RESET]    = { "gentry_reset",        0x43b110u, 0, NULL, NULL, rep_rg_class, .entry = 1 },
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
@@ -2639,9 +2746,14 @@ void rh_hooks_report(void)
     if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
     if (H[H_FRAME_PRE].mode == 2) rh_log("hook-note frame_pre calls %ld scene changes %ld continue/load %ld\n", g_fp[0], g_fp[1], g_fp[2]);
     if (H[H_GLOAD].mode == 2)
-        rh_log("hook-note gload continue %ld load %ld timeattack_init %ld other %ld (player %ld); gates fade %ld/%ld regions %ld/%ld "
-               "fog %ld zones %ld map_load %ld tex_sweep %ld\n", g_gmc[0], g_gmc[1], g_gmc[2], g_gmc[3], g_gmc[4], g_gl_gates[0], g_gl_gates[1],
-               g_gl_gates[2], g_gl_gates[3], g_gl_gates[4], g_gl_gates[5], g_gl_gates[6], g_gl_gates[7]);
+        rh_log("hook-note gload continue %ld load %ld timeattack_init %ld other %ld (player %ld); gates fade %ld/%ld map_load %ld "
+               "tex_sweep %ld\n", g_gmc[0], g_gmc[1], g_gmc[2], g_gmc[3], g_gmc[4], g_gl_gates[0], g_gl_gates[1], g_gl_gates[2], g_gl_gates[3]);
+    if (H[H_GCAMS_RESET].mode == 2 || H[H_GLOAD].mode == 2)
+        rh_log("hook-note regions virtual resets (gated) camera %ld first %ld fog %ld entries %ld\n", g_rg_gates[0], g_rg_gates[1],
+               g_rg_gates[2], g_rg_gates[3]);
+    if (H[H_GCAMS_RESET].mode == 2 || H[H_GCAM_RESET].mode == 2)
+        rh_log("hook-note regions replaced: camera resets %ld slots %ld firsts %ld fog resets %ld entry resets %ld; class resets camera %ld "
+               "fog %ld entry %ld\n", g_rg[0], g_rg[1], g_rg[2], g_rg[3], g_rg[4], g_rgc[0], g_rgc[1], g_rgc[2]);
     if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);
     if (H[H_FPU_SETUP].mode == 1)
         rh_log("hook-note fpu_setup changed the x87 word %u times; the first: cw %04x mxcsr %08x -> cw %04x mxcsr %08x\n", g_fpu[0],

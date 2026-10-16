@@ -1,11 +1,12 @@
 /* gload.h — the map change (retail `0x4405c0`, run by the frame glue's bit 0 before the next update): a continue's
- * checkpoint restored, the map's per-visit state reset, the environment managers reset, the archive tables swept
+ * checkpoint restored, the map's per-visit state reset, the regions reset (gregion.h), the archive tables swept
  * around the map load `0x43fac0` (unported: a retail call gate), the checkpoint taken after a load (`0x4457f0`).
  * Retail layout behind pointers; tools/rhost binds them. */
 #pragma once
 #include <stdint.h>
 #include "ani.h"
 #include "rhud.h"
+#include "gregion.h"
 
 #define GBLOCK_CKPT 0x96c                 /* the bytes of the game block a checkpoint copies */
 #define GBLOCK_SEED 0xfd39af0au           /* their cipher's seed (nnk_decrypt / nnk_encrypt) */
@@ -33,24 +34,6 @@ typedef struct gvisit {                   /* retail 0x5798cc..0x5799b8, in the g
     uint32_t unk_9b4;                     /* 0x5799b4 */
 } gvisit;
 
-typedef struct gzone {                    /* 88 bytes: a fog manager's zone (ctor 0x43b8d0; slot 0 resets it) */
-    const void *vt;                       /* +0x00 */
-    uint8_t on;                           /* +0x04 */
-    uint8_t unk_05[0x37];
-    float param[7];                       /* +0x3C colour (r, g, b, 1), then three terms (10, 150, 0.02: the map's
-                                           * default; 0x43f2e0 the .sfo's) */
-} gzone;
-
-typedef struct gfog {                     /* retail 0x5797b8 (0x43b910 builds it; 0x43b520 blends between zones) */
-    float rate, t;                        /* +0x00 the blend step, its progress */
-    uint32_t n;                           /* +0x08 zones in use (high-water) */
-    uint32_t cur, prev;                   /* +0x0C */
-    uint8_t reset, blending;              /* +0x14 */
-    uint8_t unk_16[2];
-    gzone *zone;                          /* +0x18 [16] (new[]): [0] the map's, the rest positioned */
-    float param[7], from[7];              /* +0x1C the blended zone parameters, the blend's start */
-} gfog;
-
 typedef struct gplayer {                  /* the fields of the player actor (0x578a80) a checkpoint keeps */
     uint8_t unk_000[0x50];
     float pos[3];                         /* +0x50 */
@@ -72,7 +55,7 @@ typedef struct aso_file {                 /* 16 bytes: an .aso archive's slot (c
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(gvisit, map) == 0x64 && __builtin_offsetof(gvisit, unk_978) == 0xac, "gvisit");
 _Static_assert(__builtin_offsetof(gvisit, unk_98c) == 0xc0 && sizeof(gvisit) == 0xec, "gvisit");
-_Static_assert(sizeof(gzone) == 88 && sizeof(gfog) == 0x54 && sizeof(aso_file) == 16, "gfog");
+_Static_assert(sizeof(aso_file) == 16, "aso_file");
 _Static_assert(__builtin_offsetof(gplayer, yaw) == 0x3fc && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
 #endif
 
@@ -92,9 +75,9 @@ typedef struct gload_refs {               /* where the map change's state lives 
     char *label;                          /* 0x5a1d50 a script label (emptied) */
     const uint32_t *def_tex;              /* 0x5780f8 [3] the renderer's special textures, by default (→ 0x5e2784,
                                            * 0x5e2788, 0x5e2780) */
-    void *regions;                        /* 0x579708 (0x4397e0 / 0x4391e0) */
-    gfog *fog;                            /* 0x5797b8 */
-    void *zones;                          /* 0x57980c (0x43aaa0) */
+    gcams *regions;                       /* 0x579708 the camera regions */
+    gfog *fog;                            /* 0x5797b8 the fog zones */
+    gentries *zones;                      /* 0x57980c the entries */
     aso_file *aso;                        /* 0x57bfb8 [ASO_N] */
     gplayer **player;                     /* 0x578a80 */
 } gload_refs;
@@ -103,10 +86,6 @@ extern gload_refs g_gload;
 typedef struct gload_calls {              /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*fade_load)(int32_t ms, int32_t all);   /* 0x4406a7 → 0x4d54f0 (the sounds faded out) */
     void (*fade)(int32_t ms, int32_t all);        /* 0x4406e7 → 0x4d54f0 */
-    void (*regions_reset)(void *m);       /* 0x4407b0 → 0x4397e0 (thiscall; 64 virtual resets) */
-    void (*region0)(void *m);             /* 0x4407ba → 0x4391e0 (thiscall; region 0's slot 0) */
-    void (*fog_reset)(gfog *m);           /* 0x4407c4 → 0x43b290 (thiscall; 16 virtual resets) */
-    void (*zones_reset)(void *m);         /* 0x440807 → 0x43aaa0 (thiscall; 32 virtual resets) */
     int32_t (*map_load)(void);            /* 0x440878 → 0x43fac0 */
     void (*tex_sweep)(void);              /* 0x4408a0 → 0x4dc250 (unreferenced textures released) */
 } gload_calls;
@@ -117,6 +96,3 @@ extern const float gload_diff_mul[3];     /* .rdata 0x5305a0 (checked = retail a
 int32_t gload(void);                                              /* FUN_004405c0 (cdecl) */
 void gload_ckpt(void);                                            /* FUN_004457f0 (cdecl) */
 uint32_t fpu_setup(void);                                         /* FUN_00406760 */
-void fog_param(float *p, uint32_t rgb, float a, float b, float c);   /* FUN_0043b2d0 (thiscall, retn 10h) */
-int32_t fog_slot(gfog *m);                                        /* FUN_0043b210 (thiscall) */
-void fog_put(gfog *m, const float *p);                            /* FUN_0043b340 (thiscall, retn 4) */

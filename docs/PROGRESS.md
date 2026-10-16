@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the regions' resets
+- `src/gregion.c` (RTTI RegionBase → RegionCamera / RegionFog / RegionEntry; one class per manager): the camera regions'
+  reset `FUN_004397e0` (64 virtual resets, the camera's terms from region 0), `FUN_00439160` / `FUN_004391e0` (region 0
+  taken, then reset — a tail call), the fog zones' `FUN_0043b290` (moved here with `fog_param` / `fog_slot` / `fog_put`),
+  the entries' `FUN_0043aaa0`, and the classes' resets `FUN_00439940` / `FUN_0043b8e0` / `FUN_0043b110`. The map change
+  calls them (its four region gates gone); the virtual calls go through gates (`g_gregion_calls`). The region's terms named
+  from `0x43a240`'s use: look-at, eye (0, 15, −30), offset, fovy (π/10), sway, blend rate.
+- rhost: scrub-before kinds 3 (an in-loop virtual call `lea ecx,[r+r]; mov eax,[edx]; call eax`) and 4 (the tail call).
+- Evidence: corpus --check PASS; verify 0 divergences (gcams_reset 215, fog_reset 215, gcams_slot / gcams_first /
+  gentries_reset 206; the class resets inside them); hybrid 227 port functions → 9/9 = pure (23,998 gated virtual resets).
+
 ## 2026-10-16 — the camera update
 - `src/rview.c`: `FUN_00439580` (the camera from a base toward a target: forward, right = up × forward, up' = forward ×
   right, each stored; the offset (+ the visit's 0x57996c while 0x579978) turned into that frame, added to both ends;

@@ -13,28 +13,27 @@ static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
 static uint8_t s_ta_sword, s_fade_bgm, s_loaded, s_5a1d40;
 static uint32_t s_ta_now, s_ta_split, s_def_tex[3];
 static char s_label[0x20];
-static uint8_t s_regions[0xb0], s_zones[0xc];
+static gcams s_regions;
 static gfog s_fog;
+static gentries s_zones;
 static aso_file s_aso[ASO_N];
 static gplayer *s_player;
 /* the port's own build: the visit block and the checkpoint fields at their offsets in its own game block */
 gload_refs g_gload = { s_live, s_ckpt, (gvisit *)(s_live + 0xb4), (int32_t *)(s_live + 0x4e4), (float *)(s_live + 0x8d0),
                        (float *)(s_live + 0x8dc), (float *)(s_live + 0x92c), (int32_t *)(s_live + 0x4d8), &s_ta_sword, &s_ta_now, &s_ta_split,
-                       &s_fade_bgm, &s_loaded, &s_5a1d40, s_label, s_def_tex, s_regions, &s_fog, s_zones, s_aso, &s_player };
+                       &s_fade_bgm, &s_loaded, &s_5a1d40, s_label, s_def_tex, &s_regions, &s_fog, &s_zones, s_aso, &s_player };
 
-/* PORT-DEBT(gload-calls, stub, 0x43fac0): the map load, the sounds' fade (0x4d54f0), the region / zone managers' resets (0x4397e0, 0x4391e0, 0x43b290, 0x43aaa0) and the texture sweep (0x4dc250) are not
- * ported — the port's own build calls nothing there */
+/* PORT-DEBT(gload-calls, stub, 0x43fac0): the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are
+ * not ported — the port's own build calls nothing there */
 static void no_fade(int32_t ms, int32_t all) {}
 static void no_call(void) {}
-static void no_reset(void *m) {}
-static void no_fog_reset(gfog *m) {}
 static int32_t no_map_load(void) { return 0; }
-gload_calls g_gload_calls = { no_fade, no_fade, no_reset, no_reset, no_fog_reset, no_reset, no_map_load, no_call };
+gload_calls g_gload_calls = { no_fade, no_fade, no_map_load, no_call };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
 
 /* FUN_00406760: the x87 / SSE control words — denormals kept, every exception masked, round to nearest, projective
- * infinity off, 24-bit precision (_control87: retail's CRT under rhost, the linked one in the port); returns the last
+ * infinity, 24-bit precision (_control87: retail's CRT under rhost, the linked one in the port); returns the last
  * call's control word */
 uint32_t fpu_setup(void)
 {
@@ -43,38 +42,6 @@ uint32_t fpu_setup(void)
     g_sys.control87(0, 0x300u);
     g_sys.control87(0, 0x40000u);
     return g_sys.control87(0x20000u, 0x30000u);
-}
-
-/* FUN_0043b2d0: a zone's parameters — the colour's bytes (r = bits 16..23) scaled by 1/255 (x87: the double constant,
- * one rounding at the precision in force), alpha 1, the three terms */
-void fog_param(float *p, uint32_t rgb, float a, float b, float c)
-{
-    const double k = 0.003921568859368563;      /* .rdata 0x52ff58 */
-    p[0] = (float)((double)(int32_t)((rgb >> 16) & 0xff) * k);
-    p[1] = (float)((double)(int32_t)((rgb >> 8) & 0xff) * k);
-    p[2] = (float)(k * (double)(int32_t)(rgb & 0xff));
-    p[3] = 1.0f;
-    p[4] = a;
-    p[5] = b;
-    p[6] = c;
-}
-
-/* FUN_0043b210: the first free zone of 16 taken (on), n raised past it; none: −1 */
-int32_t fog_slot(gfog *m)
-{
-    int32_t i = 0;
-    while (m->zone[i].on)
-        if (++i >= 16) return -1;
-    m->zone[i].on = 1;
-    if (m->n < (uint32_t)(i + 1)) m->n = (uint32_t)(i + 1);
-    return i;
-}
-
-/* FUN_0043b340: zone 0 taken if it is free (0x43b210: the first free one — zone 0 itself), its parameters set */
-void fog_put(gfog *m, const float *p)
-{
-    if (!m->zone[0].on) fog_slot(m);
-    memcpy(m->zone[0].param, p, sizeof m->zone[0].param);
 }
 
 /* FUN_004457f0: the checkpoint — unless a load is pending, where the player stands (y less its +0x4d8 + +0x408) and
@@ -151,13 +118,13 @@ int32_t gload(void)
     g_rspecial->tex[2] = g_gload.def_tex[1];
     g_rspecial->tex[0] = g_gload.def_tex[2];
     rv_build();
-    c->regions_reset(g_gload.regions);
-    c->region0(g_gload.regions);
-    c->fog_reset(g_gload.fog);
+    gcams_reset(g_gload.regions);
+    gcams_first(g_gload.regions);
+    fog_reset(g_gload.fog);
     float p[7];
     fog_param(p, 0, 10.0f, 150.0f, 0.02f);      /* .rdata 0x52ec60, 0x52f8e8, 0x52fec8 */
     fog_put(g_gload.fog, p);
-    c->zones_reset(g_gload.zones);
+    gentries_reset(g_gload.zones);
     g_gload.label[0] = 0;
     for (int i = ASO_N - 1; i >= 0; i--)
         if (g_gload.aso[i].data) {

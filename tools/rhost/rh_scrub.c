@@ -269,7 +269,10 @@ long rh_scrub_after_calls(void) { return g_after_calls; }
  * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
  * is replaced whole. Stubs live on the fixed stub page (hooks chain through their final jmp). */
 typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call; 2: a virtual
-                                                               * delete `mov r,[r+4]; push 1; call r` (va: the call) */
+                                                               * delete `mov r,[r+4]; push 1; call r` (va: the call); 3: a
+                                                               * virtual call `lea ecx,[r+r]; mov eax,[edx]; call eax` (va:
+                                                               * the call); 4: a virtual tail call `mov ecx,[ecx]; mov edx,
+                                                               * [ecx]; mov eax,[edx]; jmp eax` (va: its first byte) */
 static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4ddb13u, 0 },   /* flush, type-3 batch → 0x4e3e80 (mesh material) */
     { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
@@ -283,9 +286,11 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x446314u, 0 },   /* frame-pre 0x4461d0 → 0x4405c0 (the map change) */
     /* the map change 0x4405c0's unported callees (gload.c g_gload_calls) */
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
-    { 0x4407b0u, 0 }, { 0x4407bau, 0 }, { 0x4407c4u, 0 }, { 0x440807u, 0 },   /* → 0x4397e0 0x4391e0 0x43b290 0x43aaa0 */
     { 0x440878u, 0 },   /* → 0x43fac0 (the map load) */
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */
+    /* the regions' virtual resets (gregion.c g_gregion_calls) */
+    { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */
+    { 0x4391edu, 4 },   /* 0x4391e0's tail call */
     /* the dead-object sweep 0x436500's virtual deletes (gobj.c ORDER) */
     { 0x43653au, 2 }, { 0x436560u, 2 }, { 0x43658eu, 2 }, { 0x4365b5u, 2 }, { 0x4365d5u, 2 }, { 0x4365f5u, 2 },
     { 0x436615u, 2 }, { 0x43664au, 2 }, { 0x43667fu, 2 }, { 0x4366bau, 2 }, { 0x4366efu, 2 }, { 0x43672au, 2 },
@@ -343,6 +348,24 @@ void rh_scrub_before_install(void)
             uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
+        } else if (t->kind == 3) {
+            q -= 5;
+            if (q[0] != 0x8D || q[1] != 0x0C || q[3] != 0x8B || q[4] != 0x02 || q[5] != 0xFF || q[6] != 0xD0) {
+                rh_log("scrub-before @%08x: not a virtual call — skipped\n", t->va); continue;
+            }
+            p = emit_gate_scrub(p);
+            memcpy(p, q, 7); p += 7;                                       /* lea ecx,[r+r]; mov eax,[edx]; call eax */
+            *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
+        } else if (t->kind == 4) {
+            static const uint8_t tail[8] = { 0x8B, 0x09, 0x8B, 0x11, 0x8B, 0x02, 0xFF, 0xE0 };
+            if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); continue; }
+            p = emit_gate_scrub(p);
+            memcpy(p, tail, 8); p += 8;                                    /* ...; jmp eax (no way back) */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90; q[7] = 0x90;
         } else {
             if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); continue; }
             p = emit_gate_scrub(p);
