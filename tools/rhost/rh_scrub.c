@@ -290,8 +290,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
-    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x43fd70u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
+    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
     { 0x440151u, 0 }, { 0x44015au, 0 }, { 0x440185u, 0 }, { 0x44019au, 0 }, { 0x440223u, 0 },
+    /* the script start 0x43e070 (gscript.c): GoScript's constructor, set-up, interpreter */
+    { 0x43eaf1u, 0 }, { 0x43eb1eu, 0 }, { 0x43eb25u, 0 },
     /* the stats update 0x42ecf0 (pstats.c): the level-up's popup, effect, sound; the heal, 0x46c760 */
     { 0x42eee3u, 0 }, { 0x42efceu, 0 }, { 0x42f03bu, 0 }, { 0x42f088u, 0 }, { 0x42f094u, 0 }, { 0x42f2a8u, 0 }, { 0x42f2e5u, 0 },
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */

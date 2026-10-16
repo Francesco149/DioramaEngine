@@ -108,7 +108,6 @@ typedef struct gmapload_calls {           /* the unported callees, one per retai
     void (*demo_start)(void *o, const char *map, int32_t k);   /* 0x43fe2c → 0x498da0 (thiscall) */
     void (*title_start)(void *o, const char *map);             /* 0x43fdd4 → 0x499520 (thiscall) */
     void (*snd_fade)(int32_t ms, int32_t all);                 /* 0x43fd57 → 0x4d54f0 */
-    void (*region_load)(const char *dir, int32_t a, int32_t b, int32_t c, int32_t d);   /* 0x43fd70 → 0x43e070 */
     void *(*xx_new)(void *o);             /* 0x440025 → 0x4a12e0 (thiscall: GoXx's constructor) */
     void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (thiscall: 11 floats copied) */
     void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (the player placed at the entrance) */

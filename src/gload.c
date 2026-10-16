@@ -1,5 +1,6 @@
 /* gload.c — the map change. See gload.h. */
 #include "gload.h"
+#include "gscript.h"
 #include <string.h>
 #include "crt.h"
 #include "nnk.h"
@@ -44,19 +45,18 @@ static uint32_t s_nkinds, s_hud_color;
 static float s_znear, s_zfar, s_hud_alpha;
 gmapload_refs g_gmapload = { &s_chain, &s_no_exit, &s_fade_bgm, &s_maps, &s_nkinds, &s_znear, &s_zfar, &s_busy_a, &s_busy_b,
                              &s_bgm, &s_5676ac, &s_hud_color, &s_hud_alpha };
-/* PORT-DEBT(mapload-calls, stub, 0x43e070): the region load, the player's placement (0x43f4a0), the title's and the demos'
+/* PORT-DEBT(mapload-calls, stub, 0x43f4a0): the player's placement, the title's and the demos'
  * windows (0x498350 0x498da0 0x499520), GoXx's (0x4a12e0 0x4a4070), the music (0x43df10), the sounds' fade (0x4d54f0) and
  * 0x4c03c0 0x44f1b0 0x44ea80 0x4d5d90 are not ported — the port's own build calls nothing there */
 static void *no_new(void *o, int k) { return 0; }
 static void *no_new1(void *o) { return 0; }
 static void no_demo(void *o, const char *m, int32_t k) {}
 static void no_title(void *o, const char *m) {}
-static void no_region(const char *d, int32_t a, int32_t b, int32_t c, int32_t e) {}
 static void no_setup(void *o, const float *v) {}
 static void no_place(gvisit *v, float y) {}
 static void no_bgm(int32_t id, int32_t a) {}
 static void no_ptr(const void *p) {}
-gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, no_region, no_new1, no_setup, no_place, no_call, no_call,
+gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, no_new1, no_setup, no_place, no_call, no_call,
                                     no_call, no_bgm, no_ptr };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
@@ -197,7 +197,7 @@ static inline float lf32(long double x) { volatile float v = (float)x; return v;
 /* FUN_0043fac0 (from the map change): the flash reset (after the first change), the exits and the music's fade cleared, the
  * map's state reset (the light set, the music, the wind's phases, the bounds, the boss and time-attack flags, the actor
  * kinds' counts, the clip range 1 / 500); the title or a demo opens its window instead of a map; else the sounds fade, the
- * region loads (and may chain another map), the player's HUD and the items held are set up; then the music, the clip
+ * map's script starts (and may chain another map), the player's HUD and the items held are set up; then the music, the clip
  * range, the LOD bias 0, the light set's sound environment and the field's archives */
 int32_t map_load(void)
 {
@@ -268,7 +268,7 @@ int32_t map_load(void)
         c->snd_fade(1500, 0);
         char dir[260];
         map_dir(dir, map);
-        c->region_load(dir, 0, 0, 0, 0);
+        script_start(dir, 0, 0, 0, 0);                              /* 0x43e070: the map's script */
         if (*m->chain == -1) break;
         v->map = *m->chain;
         *m->chain = -1;

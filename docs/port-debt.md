@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**51 open debts** — stub 34, simplified 17, hardcode 0, scaffold 0
+**53 open debts** — stub 36, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -27,11 +27,13 @@
 | `frame-calls` | stub | `0x4d3fe0` | src/gframe.c:97 | the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll, the pause |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:138 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:253 | retail's EH frame frees a window's slot if its constructor throws; the |
-| `gload-calls` | stub | `0x4d54f0` | src/gload.c:35 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
-| `mapload-calls` | stub | `0x43e070` | src/gload.c:47 | the region load, the player's placement (0x43f4a0), the title's and the demos' |
+| `gload-calls` | stub | `0x4d54f0` | src/gload.c:36 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
+| `mapload-calls` | stub | `0x43f4a0` | src/gload.c:48 | the player's placement, the title's and the demos' |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
+| `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
+| `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:27 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
 | `update-calls` | stub | `0x4352c0` | src/gupdate.c:34 | the time attack's start (0x4a0a20), 0x4352c0 and the objects' virtual updates |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |

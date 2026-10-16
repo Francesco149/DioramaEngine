@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the script start
+- `src/gscript.c`: `FUN_0043e070` (.\game\g_scene.cpp's StartScript — what the FRONT called the region load: the 31
+  player aliases "\x1…" → "Adol…" in retail's order (one checked twice), no start while a GoScript runs by either name,
+  "data\map\<the map's directory><name>" + ".xso" unless the path has a '.' (_mbsrchr: `mbcs_rchr`), or the raw path;
+  found packed through the VFS (`path_z`, `nnk_find`); a GoScript allocated, constructed, set up, run — those three
+  gated, PORT-DEBT script-calls; a missing file throws in retail, PORT-DEBT script-missing). The map load calls it.
+- Evidence: corpus --check PASS; hybrid 267 port functions → 9/9 = pure (368 starts); the standalone port presents 600
+  frames. Unrun: the running-name return, the missing file.
+
 ## 2026-10-16 — the stats update
 - `src/pstats.c`: `FUN_0042ecf0` (pstate's dirty bits: 0x10 the swords' attack from the status curves 0x578aa0 by level;
   1 the level from the Exp — the next level's Exp and the current one's start summed from the curve, a level-up (to 60)

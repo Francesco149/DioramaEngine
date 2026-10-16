@@ -120,12 +120,15 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   the ripples' ageing `0x43c1e0`, the meshes' homing `0x4362f0` / `0x48efd0` and the light constants `0x4daf50`
   (`src/rscene.c`: the point lights 0x5e6218 [4] packed into VS c8..), the HUD objects' update `0x4442c0` / `0x444190`
   (`src/rhud.c`; the ring's turn unrun: no sword switch in the corpus), and the map load `0x43fac0` (`src/gload.c`: the
-  title / demo windows, the chained region loads, the HUD's setter `0x444270`, the flash's reset `0x442980` / `0x442810` /
+  title / demo windows, the map's script and its chain, the HUD's setter `0x444270`, the flash's reset `0x442980` / `0x442810` /
   `0x4426d0`, the clip range `0x4c5100`, the item cap `0x445990`, the directory `0x43d020`; 14 callees behind gates:
   PORT-DEBT mapload-calls; unrun: GoXx's set-up on s_020c, the player's placement, `0x4d5d90`), and the stats update
   `0x42ecf0` (`src/pstats.c`: the swords' attack, the level-ups with their popup, the base stats, the equipment, the
-  player's copy; PORT-DEBT psupdate-calls). **★ NEXT: the region load `0x43e070`** (2.8 KB, under the map load), then the
-  input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
+  player's copy; PORT-DEBT psupdate-calls), and the script start `0x43e070` (`src/gscript.c`: the player's aliases, the
+  running check, the .xso path through the VFS; GoScript's constructor / set-up / interpreter `0x491660` behind gates:
+  PORT-DEBT script-calls). **★ NEXT: the input poll `0x4d3fe0`** (2.1 KB, per frame: the devices `0x4d09d0`, the cursor,
+  the sticks' angles → the 13-dword input slots 0x5db228), then the pause menu's opening `0x446380`, the cursor manager
+  `0x4352c0` (per game update).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

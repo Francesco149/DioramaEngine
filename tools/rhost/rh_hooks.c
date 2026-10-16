@@ -69,6 +69,7 @@
 #include "gframe.h"
 #include "gobj.h"
 #include "gload.h"
+#include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
 #include "gupdate.h"
@@ -135,7 +136,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
-       H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE,
+       H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -340,7 +341,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -418,8 +419,9 @@ static uint32_t gate_sp_gload(int k)
 static void b_fade_load(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(0), 0, a, 2); }
 static void b_fade(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(1), 0, a, 2); }
 /* the map load FUN_0043fac0 (push −1; push handler; push fs:0; sub esp,140h; 5 pushes: its body ESP entry − 0x160, where
- * every call site runs but the region load's 0x43fd70 (the sounds' fade's and the directory's arguments still pushed: body −
- * 0x10). Its context: the map load replaced (its entry ESP), or the map change's port calling it (the change's body − 4) */
+ * every call site runs; the script start's port is called at body − 0x10 (the sounds' fade's and the directory's arguments
+ * still pushed), its 5 arguments below). Its context: the map load replaced (its entry ESP), or the map change's port
+ * calling it (the change's body − 4) */
 static long g_mlg[14];
 static uint32_t gate_sp_mapload(int k, uint32_t extra)
 {
@@ -434,11 +436,6 @@ static void *b_demo_new(void *o, int k) { (void)k; return (void *)(uintptr_t)gat
 static void b_demo_start(void *o, const char *m, int32_t k) { const uint32_t a[2] = { A(m), (uint32_t)k }; gate_call(0x498da0u, gate_sp_mapload(1, 0), A(o), a, 2); }
 static void b_title_start(void *o, const char *m) { const uint32_t a[1] = { A(m) }; gate_call(0x499520u, gate_sp_mapload(2, 0), A(o), a, 1); }
 static void b_ml_fade(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_mapload(3, 0), 0, a, 2); }
-static void b_region_load(const char *d, int32_t p, int32_t q, int32_t r, int32_t s)
-{
-    const uint32_t a[5] = { A(d), (uint32_t)p, (uint32_t)q, (uint32_t)r, (uint32_t)s };
-    gate_call(0x43e070u, gate_sp_mapload(4, 0x10), 0, a, 5);
-}
 static void *b_xx_new(void *o) { return (void *)(uintptr_t)gate_call(0x4a12e0u, gate_sp_mapload(5, 0), A(o), NULL, 0); }
 static void b_xx_setup(void *o, const float *v) { const uint32_t a[1] = { A(v) }; gate_call(0x4a4070u, gate_sp_mapload(6, 0), A(o), a, 1); }
 static void b_place(gvisit *v, float yaw) { uint32_t a[2] = { A(v), 0 }; memcpy(&a[1], &yaw, 4); gate_call(0x43f4a0u, gate_sp_mapload(7, 0), 0, a, 2); }
@@ -573,6 +570,31 @@ static int32_t b_ani_load(ani_file *f, int32_t id)
     const uint32_t a[1] = { (uint32_t)id };
     return (int32_t)gate_call(0x401540u, ((e - 4) & ~7u) - 0x53c - 12, A(f), a, 1);
 }
+/* the script start FUN_0043e070 (push ebp; mov ebp,esp; and esp,~7; push −1; push handler; push fs:0; sub esp,988h; 4 pushes:
+ * its body ESP ((entry − 4) & ~7) − 0x9a4, where its 3 call sites run). Its context: it replaced (its entry ESP), or the map
+ * load's port calling it (the map load's body − 0x28), under the map change's port */
+static long g_ssg[4];
+static uint32_t gate_sp_sstart(int k)
+{
+    if (!g_gc_n) rh_fatal("gates: a script-start call site outside 0x43e070");
+    uint32_t e = g_gc_esp[g_gc_n - 1];
+    switch (g_gc_kind[g_gc_n - 1]) {
+    case GC_SSTART: break;
+    case GC_MAPLOAD: e = e - 0x160 - 0x28; break;
+    case GC_GLOAD: e = e - 0x38 - 4 - 0x160 - 0x28; break;
+    default: rh_fatal("gates: a script-start call site outside 0x43e070 (%d)", g_gc_kind[g_gc_n - 1]);
+    }
+    g_ssg[k]++;
+    return ((e - 4) & ~7u) - 0x9a4;
+}
+static void *b_ss_new(void *o) { return (void *)(uintptr_t)gate_call(0x490b30u, gate_sp_sstart(0), A(o), NULL, 0); }
+static void b_ss_init(void *o, const char *p, const char *n, int32_t a, int32_t b)
+{
+    const uint32_t v[4] = { A(p), A(n), (uint32_t)a, (uint32_t)b };
+    gate_call(0x490bf0u, gate_sp_sstart(1), A(o), v, 4);
+}
+static void b_ss_run(void *o) { gate_call(0x491660u, gate_sp_sstart(2), A(o), NULL, 0); }
+static void b_ss_missing(const char *p) { rh_fatal("script start: \"%s\" missing (retail throws: PORT-DEBT script-missing)", p); }
 /* the stats update FUN_0042ecf0 (push −1; push handler; push fs:0; sub esp,84h; 3 pushes: its body ESP entry − 0x9c, where every
  * call site runs). Its context: it replaced (its entry ESP), or a port caller's at its call site: the game update's body
  * (entry − 0x3c) − 4, the map load's (entry − 0x160) − 4, the map load under the map change's port */
@@ -739,13 +761,14 @@ static void bind_port(void)
     g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_tex_sweep };
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
+    g_gscript_calls = (gscript_calls){ b_ss_new, b_ss_init, b_ss_run, b_ss_missing };
     g_ps_update_calls = (ps_update_calls){ b_popup_new, b_fx_spawn, b_fx_xform, b_popup_text, b_se_play, b_heal, b_u46c760 };
     g_gmapload = (gmapload_refs){ (int32_t *)(uintptr_t)0x5676f8u, (uint8_t *)(uintptr_t)0x577d05u, (uint8_t *)(uintptr_t)0x577d04u,
                                   (uint8_t *const *)(uintptr_t)0x578bfcu, (const uint32_t *)(uintptr_t)0x577cecu, (float *)(uintptr_t)0x5777c4u,
                                   (float *)(uintptr_t)0x577cd8u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,
                                   (const int32_t *)(uintptr_t)0x578c14u, (const uint8_t *)(uintptr_t)0x5676acu, (uint32_t *)(uintptr_t)0x578a78u,
                                   (float *)(uintptr_t)0x578a74u };
-    g_gmapload_calls = (gmapload_calls){ b_demo_new, b_demo_start, b_title_start, b_ml_fade, b_region_load, b_xx_new, b_xx_setup,
+    g_gmapload_calls = (gmapload_calls){ b_demo_new, b_demo_start, b_title_start, b_ml_fade, b_xx_new, b_xx_setup,
                                          b_place, b_u4c03c0, b_u44f1b0, b_u44ea80, b_bgm_play, b_u4d5d90 };
     g_gregion_calls = (gregion_calls){ b_cam, b_cam_first, b_zone, b_entry };
     g_gcams = (gcams_refs){ (gplayer **)(uintptr_t)0x578a7cu, (gplayer **)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c5cu,
@@ -812,6 +835,12 @@ static void check_port_tables(void)
             { 0x530560u, "demo5\\" }, { 0x530558u, "demo6\\" }, { 0x530548u, "s_05\\s_0551\\" }, { 0x530538u, "s_02\\s_020a\\" },
             { 0x530528u, "s_66\\s_6600\\" }, { 0x530518u, "s_40\\s_4011\\" }, { 0x530508u, "s_45\\s_4519\\" }, { 0x5304f8u, "s_05\\s_0563\\" },
             { 0x5304e8u, "s_02\\s_020c\\" } };
+        for (int k = 0; k < GSCRIPT_ALIASES; k++)
+            for (int j = 0; j < 2; j++)
+                if (strcmp(gscript_alias[k][j], (const char *)(uintptr_t)gscript_alias_va[k][j]))
+                    rh_fatal("port table: the script alias %d.%d differs from retail", k, j);
+        if (strcmp("data\\map\\%s%s", (const char *)(uintptr_t)0x52dca8u) || strcmp(".xso", (const char *)(uintptr_t)0x5300ecu))
+            rh_fatal("port table: the script start's path formats differ from retail");
         for (size_t k = 0; k < sizeof ms / sizeof *ms; k++)
             if (strcmp(ms[k].s, (const char *)(uintptr_t)ms[k].va)) rh_fatal("port table: the map load's name at %08x differs from retail", ms[k].va);
         static const uint32_t xv[11] = { 0x5304e4u, 0x52fee8u, 0x5304e0u, 0x5304dcu, 0x5304d8u, 0x5304e0u, 0x5304d4u, 0x5304d0u, 0x5304e0u, 0x5304ccu, 0x5304ccu };
@@ -2827,6 +2856,12 @@ static void rep_ml(hframe *f)
 {
     if (f->h == &H[H_MAP_LOAD]) { g_mls[0]++; gc_push(GC_MAPLOAD, f->esp); f->r_eax = (uint32_t)map_load(); gc_pop(); }
     else if (f->h == &H[H_ITEM_CAP]) { g_mls[7]++; f->r_eax = (uint32_t)ps_item_cap(); }
+    else if (f->h == &H[H_SCRIPT_START]) {
+        g_ssg[3]++;
+        gc_push(GC_SSTART, f->esp);
+        f->r_eax = A(script_start((const char *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], (int32_t)f->a[3], (int32_t)f->a[4]));
+        gc_pop();
+    }
     else if (f->h == &H[H_PS_UPDATE]) {
         g_psg[7] += g_ps->dirty != 0;
         gc_push(GC_PSUPD, f->esp); ps_update(); gc_pop();
@@ -3254,6 +3289,7 @@ static hook_t H[H_N] = {
     [H_HUD_SET]         = { "hud_set",             0x444270u, 16, pre_ml, post_ml, rep_ml },
     [H_ITEM_CAP]        = { "ps_item_cap",         0x445990u, 0, NULL, post_ml, rep_ml },
     [H_PS_UPDATE]       = { "ps_update",           0x42ecf0u, 0, NULL, NULL, rep_ml },
+    [H_SCRIPT_START]    = { "script_start",        0x43e070u, 0, NULL, NULL, rep_ml },
     [H_HUD_COLOR]       = { "hud_color",           0x444190u, 0, pre_hudu, post_hudu, rep_hudu, .tail = 1 },   /* 0x4444a4 / 0x4444ca: jmp */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
@@ -3413,6 +3449,8 @@ void rh_hooks_report(void)
     if (H[H_PUMP].mode == 2)
         rh_log("hook-note pump_frame gates device reset %ld frame_pre %ld lag %ld input %ld pause %ld step %ld flush %ld sweep %ld credits %ld/%ld\n",
                g_pfg[0], g_pfg[1], g_pfg[2], g_pfg[3], g_pfg[4], g_pfg[5], g_pfg[6], g_pfg[7], g_pfg[8], g_pfg[9]);
+    if (H[H_SCRIPT_START].mode == 2)
+        rh_log("hook-note script_start replaced %ld gates new %ld init %ld run %ld\n", g_ssg[3], g_ssg[0], g_ssg[1], g_ssg[2]);
     if (H[H_PS_UPDATE].mode == 2)
         rh_log("hook-note ps_update replaced dirty %ld gates popup %ld fx %ld xform %ld text %ld se %ld heal %ld 46c760 %ld\n",
                g_psg[7], g_psg[0], g_psg[1], g_psg[2], g_psg[3], g_psg[4], g_psg[5], g_psg[6]);

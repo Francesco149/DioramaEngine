@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**414 functions / 148,406 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.81% of bytes); 321 with an rhost hook.
+**415 functions / 151,190 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.11% of bytes); 322 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -163,6 +163,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
 | `0x43ded0` | `sub_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
+| `0x43e070` | `sub_43E070` | 2784 | `script_start` | src/gscript.c, src/gscript.h |
 | `0x43fac0` | `sub_43FAC0` | 2043 | `map_load` | src/gload.c, src/gload.h |
 | `0x4405c0` | `sub_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
 | `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
