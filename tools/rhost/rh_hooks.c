@@ -73,6 +73,8 @@
 #include "rcursor.h"
 #include "gwnd.h"
 #include "gdispatch.h"
+#include "gemotion.h"
+#include "gwndtext.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -140,7 +142,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
-       H_ACTOR_UPDATE, H_XX_UPDATE, H_MAIN2_UPDATE,
+       H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_MAIN2_UPDATE,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
@@ -350,7 +352,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -790,6 +792,22 @@ static void rep_disp(hframe *f)
     }
     gc_pop();
 }
+/* GoWndText's update FUN_0049e700 (sub esp,8; 4 pushes: its body ESP entry − 0x18, where its 3 sound calls run; its tail calls
+ * to the input clear are the port's; context `GC_WNDTEXTU`: an entry hook — the virtual-update gates enter it) */
+static long g_wtg[4];
+static uint32_t gate_sp_wndtext(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_WNDTEXTU) rh_fatal("gates: a text-window call site outside 0x49e700");
+    g_wtg[k]++;
+    return g_gc_esp[g_gc_n - 1] - 0x18;
+}
+static void b_wt_se(int k, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_wndtext(k), 0, v, 2); }
+static void b_wt_hide(int32_t id, int32_t b) { b_wt_se(0, id, b); }
+static void b_wt_show(int32_t id, int32_t b) { b_wt_se(1, id, b); }
+static void b_wt_tick(int32_t id, int32_t b) { b_wt_se(2, id, b); }
+static void rep_wndtext_update(hframe *f) { g_wtg[3]++; gc_push(GC_WNDTEXTU, f->esp); wndtext_update((rwndtext *)(uintptr_t)f->ecx); gc_pop(); }
+static long g_emo;
+static void rep_emotion_update(hframe *f) { g_emo++; emotion_update((gemotion *)(uintptr_t)f->ecx); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -918,6 +936,11 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
+    g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
+                                  (const int32_t *)(uintptr_t)0x579d04u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
+                                  (float *)(uintptr_t)0x57a10cu, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49e040u };
+    g_gwndtext_calls = (gwndtext_calls){ b_wt_hide, b_wt_show, b_wt_tick };
     g_gmesh = (gmesh_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                             (void (*)(drawrec *, uint32_t))(uintptr_t)0x48f050u };
     g_gmesh_calls = (gmesh_calls){ b_anim_step, b_anim_pose, b_mesh_draw_now };
@@ -1021,6 +1044,8 @@ static void check_port_tables(void)
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
     if (memcmp(gload_diff_mul, (const void *)(uintptr_t)0x5305a0u, sizeof gload_diff_mul)) rh_fatal("port table: the difficulty multipliers differ from retail");
     if (memcmp(ps_cap_tab, (const void *)(uintptr_t)0x530b44u, sizeof ps_cap_tab)) rh_fatal("port table: the item caps differ from retail");
+    if (memcmp(emotion_anim, (const void *)(uintptr_t)0x533308u, sizeof emotion_anim) || memcmp(emotion_life, (const void *)(uintptr_t)0x5332c4u, sizeof emotion_life)
+        || memcmp(emotion_x, (const void *)(uintptr_t)0x5332f0u, sizeof emotion_x)) rh_fatal("port table: the emotion balloons' tables differ from retail");
     if (memcmp(input_bind_base, (const void *)(uintptr_t)0x538c40u, 3) || memcmp(input_bind_n, (const void *)(uintptr_t)0x538c44u, 3)
         || memcmp(stick_oct, (const void *)(uintptr_t)0x538c28u, 8)) rh_fatal("port table: the input tables differ from retail");
     if (memcmp(hud_charge_n, (const void *)(uintptr_t)0x531104u, sizeof hud_charge_n)) rh_fatal("port table: the charge levels' counts differ from retail");
@@ -3586,6 +3611,8 @@ static hook_t H[H_N] = {
     [H_ADD_CLAMP01]     = { "add_clamp01",         0x4c63e0u, 0, pre_cur, post_cur, rep_cur },
     [H_DEC_COUNTS]      = { "obj_dec_counts",      0x448da0u, 0, pre_cur, post_cur, rep_cur },
     [H_PARTICLE_UPDATE] = { "particle_update",     0x48ff70u, 0, NULL, NULL, rep_particle_update, .entry = 1 },   /* GoParticle's slot 2 */
+    [H_EMOTION_UPDATE]  = { "emotion_update",      0x48d800u, 0, NULL, NULL, rep_emotion_update, .entry = 1 },   /* GoEmotion's slot 2 */
+    [H_WNDTEXT_UPDATE]  = { "wndtext_update",      0x49e700u, 0, NULL, NULL, rep_wndtext_update, .entry = 1 },   /* GoWndText's slot 2 */
     [H_SCRIPT_UPDATE]   = { "script_update",       0x494700u, 0, NULL, NULL, rep_disp, .entry = 1 },   /* the classes' slot 2 */
     [H_DEMO_UPDATE]     = { "demo_update",         0x49a050u, 0, NULL, NULL, rep_disp, .entry = 1 },
     [H_ACTOR_UPDATE]    = { "actor_update",        0x448f20u, 0, NULL, NULL, rep_disp, .entry = 1 },
@@ -3791,6 +3818,8 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_EMOTION_UPDATE].mode == 2 || H[H_WNDTEXT_UPDATE].mode == 2)
+        rh_log("hook-note emotion updates %ld; text-window updates %ld sounds hide %ld show %ld tick %ld\n", g_emo, g_wtg[3], g_wtg[0], g_wtg[1], g_wtg[2]);
     if (H[H_SCRIPT_UPDATE].mode == 2 || H[H_ACTOR_UPDATE].mode == 2)
         rh_log("hook-note dispatchers script %ld demo %ld actor %ld xx %ld; gates run %ld demo %ld actor %ld xx %ld\n",
                g_dsg[4], g_dsg[5], g_dsg[6], g_dsg[7], g_dsg[0], g_dsg[1], g_dsg[2], g_dsg[3]);

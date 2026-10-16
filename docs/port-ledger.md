@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**450 functions / 161,235 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.18% of bytes); 347 with an rhost hook.
+**452 functions / 162,899 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.36% of bytes); 349 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -221,6 +221,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x47dd00` | `PoolManager47DD00__Remove_47DD00` | 100 | `pool_free` | src/gobj.c |
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
+| `0x48d800` | `method_GoEmotion_virtual_8_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
 | `0x48de70` | `sub_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
 | `0x48efd0` | `sub_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f720` | `sub_48F720` | 218 |  | src/gupdate.c |
@@ -259,6 +260,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49d620` | `GoWndShop2__virtual_8_49D620` | 162 | `shop2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49dde0` | `sub_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49e040` | `sub_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
+| `0x49e700` | `method_GoWndText_virtual_8_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
 | `0x4a0590` | `sub_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `D3D_SetShaderConstants_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `sub_4A2C90` | 266 |  | src/rfx.c |

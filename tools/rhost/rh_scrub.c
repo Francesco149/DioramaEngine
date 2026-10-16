@@ -298,6 +298,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44f25fu, 0 }, { 0x44f374u, 0 }, { 0x44f489u, 0 }, { 0x44f59eu, 0 }, { 0x44f2d2u, 0 }, { 0x44f3e7u, 0 }, { 0x44f4fcu, 0 }, { 0x44f611u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
+    /* GoWndText's update 0x49e700 (gwndtext.c): its sounds */
+    { 0x49e7ddu, 0 }, { 0x49e817u, 0 }, { 0x49e8c1u, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */
     { 0x494712u, 6 }, { 0x49a060u, 6 }, { 0x49a065u, 6 }, { 0x448f26u, 8 }, { 0x4ae61du, 7 },
     /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */

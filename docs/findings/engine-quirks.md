@@ -353,3 +353,15 @@ The cursor object 0x578c18 (`src/rcursor.c`; its update `FUN_004352c0`, its draw
   takes the width from v2 − v0 and the height from v1 − v0 — the upright layout's — and is applied to the turned quad
   as well.
 - `FUN_004c63e0` (add, clamp to [0, 1]) returns 1 only when it clamps: landing on 0 or 1 exactly, or NaN, returns 0.
+
+## 30. The text window's hide toggle swallows its sub-step; the emotion balloon's kind is unchecked
+
+From the asm (2026-10-17):
+- GoWndText's update `FUN_0049e700` (`src/gwndtext.c`): while 0x579d04 is set, button 0x4000 pressed (the window ending
+  hidden), or any sub-step while hidden, tail-jumps to the input clear `0x4d3bc0`: that sub-step stores no HUD dim
+  (0x57a10c) and queues no record — including the 0x12000 press that un-hides it. The fade-in takes no input until the
+  fade reaches 1; the reveal ticks sound 12 on every 5th sub-step (`++tick > 4`, signed).
+- GoEmotion's update `FUN_0048d800` (`src/gemotion.c`): the kind (+0x164) indexes three .rdata tables unchecked (a kind
+  past 3 reads the neighbouring .rdata: PORT-DEBT emotion-kind-range); death returns before the draw; frozen or not on a
+  whole sub-step it still draws with the last alpha and uv; only x, the top y, the colour and the uv of its four
+  vertices are written (the rest stays the constructor's zeros).

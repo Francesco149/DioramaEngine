@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoEmotion's and GoWndText's updates
+- `src/gemotion.c` / `src/gwndtext.c` (drafted compile-only by two worktree subagents in parallel, reviewed here against
+  the asm): `FUN_0048d800` (the balloon follows its owner, walks its kind's cells, fades in over 15 / out over 25 after the
+  kind's life, its quad billboarded by the view's yaw as a type-2 record) and `FUN_0049e700` (the text window's fade, the
+  reveal with its tick sound, the hide toggle, the end on the script's let-go or a button, the fade-out; the HUD dim).
+  Sounds gated (PORT-DEBT wndtext-calls); a kind past the emotion tables PORT-DEBT emotion-kind-range. Quirk #30.
+- Evidence: corpus --check PASS; hybrid 294 port functions → 9/9 = pure; the standalone port presents 600 frames.
+
 ## 2026-10-17 — the state dispatchers
 - `src/gdispatch.c`: GoScript's `FUN_00494700` (the interpreter while unfrozen on a whole sub-step), GoWndDemo's
   `FUN_0049a050` (by +0x2C0: 0 / 1), GoActor's `FUN_00448f20` (by +0x160 through the table .data 0x567848), GoXx's
