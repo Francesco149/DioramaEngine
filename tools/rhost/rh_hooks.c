@@ -133,7 +133,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAMS_RESET, H_GCAMS_SLOT, H_GCAMS_FIRST, H_FOG_RESET, H_GENTRIES_RESET, H_GCAM_RESET, H_GZONE_RESET, H_GENTRY_RESET,
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
-       H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP,
+       H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_MESH_HOME,
+       H_MESH_XFORM,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -498,13 +499,10 @@ static uint32_t gate_sp_gupd(int k, uint32_t off)
     return g_gc_esp[g_gc_n - 1] - off;
 }
 static void b_ta_start(void) { gate_call(0x4a0a20u, gate_sp_gupd(0, 0x30), 0, NULL, 0); }
-static void b_render_setup(int32_t layers) { const uint32_t a[1] = { (uint32_t)layers }; gate_call(0x4dd770u, gate_sp_gupd(1, 0x3c), 0, a, 1); }
 static void b_u4352c0(void *o) { gate_call(0x4352c0u, gate_sp_gupd(2, 0x3c), A(o), NULL, 0); }
 static void b_u42ecf0(void) { gate_call(0x42ecf0u, gate_sp_gupd(3, 0x3c), 0, NULL, 0); }
 static void b_hud_obj(void *o) { gate_call(0x4442c0u, gate_sp_gupd(4, 0x3c), A(o), NULL, 0); }
-static void b_mesh_pre(void *o) { gate_call(0x4362f0u, gate_sp_gupd(5, 0x3c), A(o), NULL, 0); }
 static void b_u4daf50(void) { gate_call(0x4daf50u, gate_sp_gupd(6, 0x3c), 0, NULL, 0); }
-static void b_u43c1e0(void) { gate_call(0x43c1e0u, gate_sp_gupd(7, 0x3c), 0, NULL, 0); }
 static void b_vupdate(gobj *o, uint32_t site) { gate_call(G32(G32(A(o)) + 8), gate_sp_gupd(8, 0x3c), A(o), NULL, 0); }
 /* the frame FUN_0040ae90 (push ecx; push ebx: entry − 8 — its device reset 0x40aebb, frame_pre 0x40aec5, lag notice 0x40aedb
  * run there; then 2 pushes: the sub-step loop's entry − 0x10 — 0x40af6f (→ 0x4d3fe0) 0x40afcb (→ 0x446380, one pushed
@@ -649,8 +647,10 @@ static void bind_port(void)
                                 (const uint8_t *)(uintptr_t)0x5676aeu, (void *)(uintptr_t)0x578c18u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437f50u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x437d30u,
                                 (void (*)(drawrec *, uint32_t))(uintptr_t)0x437440u };
-    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_render_setup, b_u4352c0, b_u42ecf0, b_hud_obj, b_mesh_pre, b_u4daf50, b_u43c1e0,
-                                       b_vupdate };
+    g_gupdate_calls = (gupdate_calls){ b_ta_start, b_u4352c0, b_u42ecf0, b_hud_obj, b_u4daf50, b_vupdate };
+    g_rs_overlay_vp = (const D3DVIEWPORT9 *)(uintptr_t)0x569e68u;
+    g_ripples_cb = (void (*)(drawrec *, uint32_t))(uintptr_t)0x43bd80u;
+    g_identity = (const float *)(uintptr_t)0x569ae0u;
     g_rplight = (rplight *)(uintptr_t)0x5e6278u;
     g_gpump = (gpump_refs){ (uint32_t *)(uintptr_t)0x56ee98u, (float *)(uintptr_t)0x578c04u, (const int32_t *)(uintptr_t)0x559fa8u,
                             (const uint8_t *)(uintptr_t)0x56eeacu, (const uint8_t *)(uintptr_t)0x56eeaeu, (const uint8_t *)(uintptr_t)0x56eeadu,
@@ -2692,6 +2692,35 @@ static void rep_step(hframe *f)
         gc_pop();
     }
 }
+/* ---- the frame's render setup and clear (src/rscene.c: Direct3D — replace only), the ripples' ageing (src/rparticles.c:
+ * pool frees and a draw record — replace only), a mesh's homing and transform (src/gupdate.c: full-state shadows over the
+ * object's first 0x404 bytes / its world, inverse and identity flag) ---- */
+static long g_u10[3];    /* render setups, clears, ripple updates (replaced) */
+static void rep_u10(hframe *f)
+{
+    if (f->h == &H[H_RENDER_SETUP]) { g_u10[0]++; f->r_eax = (uint32_t)rs_render_setup(f->a[0]); }
+    else if (f->h == &H[H_RS_CLEAR]) { g_u10[1]++; f->r_eax = (uint32_t)rs_clear(f->a[0], f->a[1], f->a[2]); }
+    else if (f->h == &H[H_RIPPLES_UPDATE]) { g_u10[2]++; ripples_update(); }
+    else if (f->h == &H[H_MESH_HOME]) mesh_home((gmeshobj *)(uintptr_t)f->ecx);
+    else mesh_xform((gmeshobj *)(uintptr_t)f->ecx);
+}
+static void pre_mesh(hframe *f) { if ((f->buf = malloc(3 * sizeof(gmeshobj)))) memcpy(f->buf, (const void *)(uintptr_t)f->ecx, sizeof(gmeshobj)); }
+static void post_mesh(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    gmeshobj *m = (gmeshobj *)(uintptr_t)f->ecx;
+    uint8_t *pre = f->buf, *ret = pre + sizeof *m, *port = ret + sizeof *m;
+    memcpy(ret, m, sizeof *m);
+    memcpy(m, pre, sizeof *m);
+    if (f->h == &H[H_MESH_HOME]) mesh_home(m); else mesh_xform(m);
+    memcpy(port, m, sizeof *m);
+    memcpy(m, ret, sizeof *m);
+    f->h->compared++;
+    if (memcmp(port, ret, sizeof *m)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "mesh %08x +%x: retail %02x port %02x", f->ecx, (unsigned)i, ret[i], port[i]);
+    }
+}
 static long g_camu;      /* updates replaced */
 static void rep_cam(hframe *f)
 {
@@ -3004,6 +3033,11 @@ static hook_t H[H_N] = {
     [H_FADE_DONE]       = { "fade_done",           0x43ded0u, 0, NULL, NULL, rep_step },
     [H_GAME_UPDATE]     = { "game_update",         0x438230u, 0, NULL, NULL, rep_step, .entry = 1 },   /* the step's gate */
     [H_PUMP]            = { "pump_frame",          0x40ae90u, 0, NULL, NULL, rep_step },
+    [H_RENDER_SETUP]    = { "rs_render_setup",     0x4dd770u, 0, NULL, NULL, rep_u10 },
+    [H_RS_CLEAR]        = { "rs_clear",            0x4d7bc0u, 0, NULL, NULL, rep_u10 },
+    [H_RIPPLES_UPDATE]  = { "ripples_update",      0x43c1e0u, 0, NULL, NULL, rep_u10 },
+    [H_MESH_HOME]       = { "mesh_home",           0x4362f0u, 0, pre_mesh, post_mesh, rep_u10 },
+    [H_MESH_XFORM]      = { "mesh_xform",          0x48efd0u, 0, pre_mesh, post_mesh, rep_u10, .tail = 1 },   /* 0x43637c / 0x43641d: jmp */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep, .entry = 1 },   /* the frame's gate */
@@ -3157,12 +3191,14 @@ void rh_hooks_report(void)
     if (H[H_GSTEP].mode == 2 || H[H_FADE_UPDATE].mode == 2)
         rh_log("hook-note gstep steps %ld fade updates %ld fade-dones %ld game updates %ld; gates game update %ld map change %ld\n", g_stp[0],
                g_stp[1], g_stp[2], g_stp[3], g_stg[0], g_stg[1]);
+    if (H[H_RENDER_SETUP].mode == 2 || H[H_RIPPLES_UPDATE].mode == 2)
+        rh_log("hook-note u10 render setups %ld clears %ld ripple updates %ld\n", g_u10[0], g_u10[1], g_u10[2]);
     if (H[H_PUMP].mode == 2)
         rh_log("hook-note pump_frame gates device reset %ld frame_pre %ld lag %ld input %ld pause %ld step %ld flush %ld sweep %ld credits %ld/%ld\n",
                g_pfg[0], g_pfg[1], g_pfg[2], g_pfg[3], g_pfg[4], g_pfg[5], g_pfg[6], g_pfg[7], g_pfg[8], g_pfg[9]);
     if (H[H_GAME_UPDATE].mode == 2)
-        rh_log("hook-note game_update gates ta %ld render %ld 4352c0 %ld 42ecf0 %ld hud obj %ld mesh pre %ld 4daf50 %ld 43c1e0 %ld virtual updates %ld\n",
-               g_gug[0], g_gug[1], g_gug[2], g_gug[3], g_gug[4], g_gug[5], g_gug[6], g_gug[7], g_gug[8]);
+        rh_log("hook-note game_update gates ta %ld 4352c0 %ld 42ecf0 %ld hud obj %ld 4daf50 %ld virtual updates %ld\n",
+               g_gug[0], g_gug[2], g_gug[3], g_gug[4], g_gug[6], g_gug[8]);
     if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
         rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
                g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);

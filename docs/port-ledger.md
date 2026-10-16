@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**397 functions / 142,278 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.16% of bytes); 304 with an rhost hook.
+**402 functions / 143,172 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.25% of bytes); 309 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -116,6 +116,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
 | `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
 | `0x436200` | `sub_436200` | 31 |  | src/gframe.c |
+| `0x4362f0` | `sub_4362F0` | 353 | `mesh_home` | src/gupdate.c, src/gupdate.h |
 | `0x436500` | `sub_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `sub_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
@@ -149,6 +150,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
+| `0x43c1e0` | `UpdateObj55A074_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
 | `0x43d5f0` | `PoolManager43D6E0__Alloc_43D5F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43d6e0` | `PoolManager43D6E0__Remove_43D6E0` | 100 | `pool_free` | src/gobj.c |
 | `0x43d750` | `PoolManager43D840__Alloc_43D750` | 234 | `pool_alloc` | src/gobj.c |
@@ -195,6 +197,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48de70` | `sub_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
+| `0x48efd0` | `sub_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48fb60` | `MempoolAlloc_48FB60` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
@@ -299,6 +302,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d7570` | `sub_4D7570` | 699 | `rs_fit_wide` | src/rsprite.c, src/rsprite.h |
 | `0x4d7850` | `sub_4D7850` | 31 | `rs_fit_wide_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d78d0` | `sub_4D78D0` | 619 |  | src/rdevice.c, src/rdevice.h |
+| `0x4d7bc0` | `ClearDevice_4D7BC0` | 59 | `rs_clear` | src/rscene.c, src/rscene.h |
 | `0x4d7c40` | `sub_4D7C40` | 420 |  | src/rdevice.c, src/rdevice.h |
 | `0x4d7df0` | `sub_4D7DF0` | 281 |  | src/rdevice.c, src/rdevice.h |
 | `0x4d8100` | `sub_4D8100` | 1117 |  | src/rdevice.c, src/rdevice.h |
@@ -340,6 +344,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd5c0` | `sub_4DD5C0` | 195 | `draw_sort_batch` | src/drawlist.c, src/drawlist.h |
 | `0x4dd6b0` | `AllocFromPool_4DD6B0` | 64 | `draw_alloc` | src/drawlist.c, src/drawlist.h |
 | `0x4dd6f0` | `PoolFillFreeList_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
+| `0x4dd770` | `BindDeviceStateAndClear_4DD770` | 202 | `rs_render_setup` | src/rscene.c, src/rscene.h |
 | `0x4dd9b0` | `sub_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `CRandom__Init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `RandomDiscard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |

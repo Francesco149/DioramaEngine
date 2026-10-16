@@ -4,6 +4,7 @@
  * behind g_scene / g_rspecial (tools/rhost binds them). docs/findings/renderer-state.md. */
 #pragma once
 #include <stdint.h>
+#include <d3d9.h>
 
 typedef struct rscene {                   /* retail 0x5e6298 */
     uint32_t lights;                      /* 0x5e6298 light count 0..4: the _lN / _sN shader variant */
@@ -59,3 +60,6 @@ extern rspecial *g_rspecial;
 void rs_scene_reset(void);                /* FUN_004d9110: the layers emptied, the batches' bookkeeping reset */
 void rs_c3_reset(void);                   /* FUN_004d91e0: VS c3 = 0, 0, 0.0125, 0.4 */
 void rs_lights_reset(void);               /* FUN_004dab30: the default light terms */
+extern const D3DVIEWPORT9 *g_rs_overlay_vp;   /* retail .data 0x569e68: the overlay target's viewport */
+int32_t rs_clear(uint32_t flags, uint32_t color, uint32_t stencil);   /* FUN_004d7bc0 (cdecl): z 1 */
+int32_t rs_render_setup(uint32_t flags);  /* FUN_004dd770 (cdecl): the frame's targets, viewport, then the clear */

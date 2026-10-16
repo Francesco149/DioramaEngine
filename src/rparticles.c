@@ -8,6 +8,9 @@
 #include "rxform.h"
 #include "rdevice.h"
 #include "d3dbuf.h"
+#include "gupdate.h"
+#include "pacer.h"
+#include "rflush.h"
 
 #define DEV (g_rd->dev)
 #define IMGTEX_RIPPLE 29        /* data\image\ripple.dds: retail reads the slot as .data 0x5780d4 */
@@ -98,4 +101,37 @@ void particles_draw(drawrec *r, void *arg)
     d3dvbuf_unlock(vb);
     rs_set_indices_2();
     IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, nv >> 1);
+}
+
+static void ripples_cb(drawrec *r, uint32_t arg) { particles_draw(r, (void *)(uintptr_t)arg); }
+void (*g_ripples_cb)(drawrec *r, uint32_t arg) = ripples_cb;
+
+/* FUN_0043c1e0: unless paused, every ripple ages by the step (a stored copy) and is freed at 50 (the count and index stepped
+ * back); any left (or paused): following the camera, their draw record on layer 10 (keys 0) */
+void ripples_update(void)
+{
+    gpool *p = &g_gobj.pool[GP_RIPPLES];
+    uint32_t n = p->n;
+    if (!n) return;
+    if (!*g_gupdate.paused) {
+        volatile float step = g_pacer_cfg->step;
+        void **live = p->live;
+        for (uint32_t i = 0; i < n; i++) {
+            rparticle *r = (rparticle *)live[i];
+            r->age = (float)((long double)r->age + step);
+            if ((long double)((rparticle *)live[i])->age >= 50.0) {   /* .rdata 0x52fbe0 */
+                pool_free(p, live[i]);
+                n--;
+                i--;
+            }
+        }
+        if (!n) return;
+    }
+    if (!*g_gupdate.follow) return;
+    drawrec_cb *rec = draw_alloc(10, 0, 36);
+    if (!rec) return;
+    rec->h.key0 = 0;
+    rec->h.key1 = 0;
+    rec->fn = g_ripples_cb;
+    rec->arg = 0;
 }

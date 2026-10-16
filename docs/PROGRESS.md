@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the frame's render setup, the ripples, the meshes' homing
+- `src/rscene.c`: `FUN_004dd770` (the frame's render target, depth and viewport — the special targets with the layer-12
+  overlay, else the overlay targets and the view's viewport; the batches' target state) and `FUN_004d7bc0` (the clear);
+  `src/rparticles.c`: `FUN_0043c1e0` (the ripples age and are freed at 50; their draw record); `src/gupdate.c`:
+  `FUN_004362f0` (a mesh homes toward its target at its speed) and `FUN_0048efd0` (its world, identity flag, inverse:
+  D3DX). The game update calls them directly.
+- Evidence: corpus --check PASS; verify 0 divergences (mesh_home 492,510, mesh_xform 288); hybrid 254 port functions →
+  9/9 = pure; the standalone port presents 600 frames.
+
 ## 2026-10-16 — the frame
 - `src/gframe.c`: `FUN_0040ae90` `pump_frame` (the device's cooperative level, frame_pre, the pacer's measure — a lag
   notice —, every 16th frame an alertable sleep; each sub-step: the accumulator (a whole step runs the environment; the

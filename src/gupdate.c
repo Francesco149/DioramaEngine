@@ -17,6 +17,7 @@
 #include "rmesh.h"
 #include "rscene.h"
 #include "rtext.h"
+#include "rparticles.h"
 
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
@@ -29,14 +30,14 @@ gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, 0,
                            0, cb_hud, 0 };
-/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), the frame's render state (0x4dd770),
- * 0x4352c0, 0x42ecf0, the HUD objects' update (0x4442c0), the meshes' pre-pass (0x4362f0), 0x4daf50, 0x43c1e0 and the
- * objects' virtual updates are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0, the HUD objects' update
+ * (0x4442c0), 0x4daf50 and the objects' virtual updates are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
-static void no_layers(int32_t layers) {}
 static void no_obj(void *o) {}
 static void no_vupdate(gobj *o, uint32_t site) {}
-gupdate_calls g_gupdate_calls = { no_call, no_layers, no_obj, no_call, no_obj, no_obj, no_call, no_call, no_vupdate };
+gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_obj, no_call, no_vupdate };
+static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+const float *g_identity = s_identity;
 
 const uint32_t gupdate_sites[GU_SITES] = {
     0x43833bu, 0x438672u, 0x43872cu, 0x438766u, 0x438788u, 0x4387aau, 0x4387c3u, 0x43891eu, 0x438d39u, 0x438d68u, 0x438d95u,
@@ -203,6 +204,44 @@ static void lantern(gvisit *v)
     if (draw) queue(0x0e000000u, g->cb_lantern);
 }
 
+/* FUN_0048efd0: world = pre × xform (D3DX), whether it is the identity (dword equality), its inverse */
+void mesh_xform(gmeshobj *m)
+{
+    D3DXMATRIX t;
+    D3DXMatrixMultiply(&t, (const D3DXMATRIX *)&m->pre, (const D3DXMATRIX *)&m->xform);
+    memcpy(&m->world, &t, sizeof t);
+    m->identity = !memcmp(&m->world, g_identity, 64);
+    D3DXMatrixInverse((D3DXMATRIX *)&m->world_inv, NULL, (const D3DXMATRIX *)&m->world);
+}
+
+/* FUN_004362f0: unless paused — not homing: no velocity; homing: within reach of the target (squared): stops (reach 0),
+ * else a velocity of speed toward it (0x4e2e10) moving the position by it × step; then (both but the first) 0x48efd0 */
+void mesh_home(gmeshobj *m)
+{
+    if (*g_gupdate.paused) return;
+    if (0.0f == m->reach) {
+        m->vel[0] = m->vel[1] = m->vel[2] = 0.0f;
+        return;
+    }
+    float *pos = &m->xform._41;
+    const float d[3] = { f32((long double)m->target[0] - pos[0]), f32((long double)m->target[1] - pos[1]),
+                         f32((long double)m->target[2] - pos[2]) };
+    const float l2 = f32((long double)d[0] * d[0] + (long double)d[1] * d[1] + (long double)d[2] * d[2]);
+    if (m->reach >= l2) {
+        m->reach = 0.0f;
+        mesh_xform(m);
+        return;
+    }
+    const float s = f32((long double)inv_sqrt(l2) * m->speed);
+    for (int k = 0; k < 3; k++) m->vel[k] = f32((long double)s * d[k]);
+    const float st = g_pacer_cfg->step;
+    const float t[3] = { f32((long double)st * m->vel[0]), f32((long double)st * m->vel[1]), f32((long double)st * m->vel[2]) };
+    pos[0] = f32((long double)t[0] + pos[0]);
+    pos[1] = f32((long double)t[1] + pos[1]);
+    pos[2] = f32((long double)pos[2] + t[2]);
+    mesh_xform(m);
+}
+
 /* FUN_00438230: see gupdate.h for the order */
 void game_update(void)
 {
@@ -237,7 +276,7 @@ void game_update(void)
     }
     update_pool(GP_SCRIPT, GU_SCRIPT);
     if (!frozen) effects(v);
-    if (*g->follow) g_gupdate_calls.render_setup(layers);
+    if (*g->follow) rs_render_setup((uint32_t)layers);              /* 0x4dd770 */
     const float step = g_pacer_cfg->step;
     g_scene->unk_2a8 = *g->b5799b8;
     if (v->wave_on) {
@@ -319,7 +358,7 @@ void game_update(void)
         const gpool *p = &g_gobj.pool[GP_MESH];
         const uint32_t n = p->n;
         void **lv = p->live;
-        for (uint32_t i = 0; i < n; i++) g_gupdate_calls.mesh_pre(lv[i]);
+        for (uint32_t i = 0; i < n; i++) mesh_home((gmeshobj *)lv[i]);   /* 0x4362f0 */
     }
     gobj *subj = (gobj *)*g_gcams.subject;
     if (subj) {
@@ -380,7 +419,7 @@ void game_update(void)
     update_pool(GP_EMOTION, GU_EMOTION);
     update_pool(GP_EFFECT, GU_EFFECT);
     update_pool(GP_PARTICLE, GU_PARTICLE);
-    g_gupdate_calls.u43c1e0();
+    ripples_update();                                           /* 0x43c1e0 */
     g->zero3[0] = g->zero3[1] = g->zero3[2] = 0;
     *g->follow = follow_saved;
     if (!follow_saved) return;

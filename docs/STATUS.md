@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **397 retail functions** cited (142,278 of 938,608 game bytes, 15.16%), 304 with an rhost hook — `docs/port-ledger.md`.
+- Port: **402 retail functions** cited (143,172 of 938,608 game bytes, 15.25%), 309 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **47** open — `docs/port-debt.md`.
 
 ## Current front
@@ -120,7 +120,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   catastrophe lantern, the scene lights from the save block, every pool's objects' virtual update through 24 per-site gates;
   its eight unported callees behind gates: PORT-DEBT update-calls), and the frame `0x40ae90` itself (`src/gframe.c`
   `pump_frame`: the port's own frame is it; the input poll, the pause menu's opening, the credits roll's update, the lag
-  notice and the device reset behind gates: PORT-DEBT frame-calls). **★ NEXT: the map load `0x43fac0`** (2 KB: the map
+  notice and the device reset behind gates: PORT-DEBT frame-calls); with the frame's render setup `0x4dd770` / `0x4d7bc0`,
+  the ripples' ageing `0x43c1e0` and the meshes' homing `0x4362f0` / `0x48efd0`. **★ NEXT: the light constants
+  `0x4daf50`** (465 B, per frame from the game update: the VS constants, the ambient as the texture factor, the point
+  lights through D3DX), the HUD objects' update `0x4442c0`, then **the map load `0x43fac0`** (2 KB: the map
   record's demo / title branches, the region load `0x43e070`, the player's placement `0x43f4a0`, the BGM, the archives'
   marks — behind a gate from the map change), or the input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
   Then the text objects' setup / release `0x4df590` /

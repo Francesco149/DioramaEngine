@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "drawlist.h"
 #include "gobj.h"
+#include <d3d9.h>
 
 typedef struct gupdate_refs {             /* where its inputs live (retail addresses in the comments) */
     uint8_t *paused, *paused2;            /* 0x577d07 / 0x577d06 the update is frozen (0x578c08); 0x577d06 also while
@@ -41,13 +42,10 @@ extern gupdate_refs g_gupdate;
 
 typedef struct gupdate_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*ta_start)(void);               /* 0x438300 → 0x4a0a20 */
-    void (*render_setup)(int32_t layers); /* 0x438564 → 0x4dd770 */
     void (*u4352c0)(void *o);             /* 0x438625 → 0x4352c0 (thiscall) */
     void (*u42ecf0)(void);                /* 0x43862a → 0x42ecf0 */
     void (*hud_obj)(void *o);             /* 0x43864c → 0x4442c0 (thiscall: a HUD object's update) */
-    void (*mesh_pre)(void *o);            /* 0x4388f6 → 0x4362f0 (thiscall) */
     void (*u4daf50)(void);                /* 0x438ebb → 0x4daf50 */
-    void (*u43c1e0)(void);                /* 0x43901b → 0x43c1e0 */
     void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` */
 } gupdate_calls;
 extern gupdate_calls g_gupdate_calls;
@@ -58,4 +56,28 @@ enum { GU_SCRIPT, GU_WNDZZZ, GU_DIALOG, GU_WNDTEXT, GU_WNDMAIN2, GU_WNDSHOP2, GU
        GU_PARTICLE, GU_SITES };
 extern const uint32_t gupdate_sites[GU_SITES];   /* their retail VAs (the `call` instructions) */
 
+typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass and transform use */
+    uint8_t unk_000[0x20];
+    D3DMATRIX xform;                      /* +0x020 its local transform: row 3 the position (GoBase pos) */
+    D3DMATRIX pre;                        /* +0x060 */
+    uint8_t unk_0a0[0xc0];
+    D3DMATRIX world;                      /* +0x160 pre × xform */
+    D3DMATRIX world_inv;                  /* +0x1A0 */
+    uint8_t unk_1e0[0xe3];
+    uint8_t identity;                     /* +0x2C3 world is the identity */
+    uint8_t unk_2c4[4];
+    float vel[3];                         /* +0x2C8 */
+    uint8_t unk_2d4[0x11c];
+    float target[3];                      /* +0x3F0 homing toward it … */
+    float reach;                          /* +0x3FC … while its squared distance is above this (0: not homing) */
+    float speed;                          /* +0x400 */
+} gmeshobj;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(gmeshobj, world) == 0x160 && __builtin_offsetof(gmeshobj, identity) == 0x2c3, "gmeshobj");
+_Static_assert(__builtin_offsetof(gmeshobj, target) == 0x3f0 && sizeof(gmeshobj) == 0x404, "gmeshobj");
+#endif
+extern const float *g_identity;           /* retail .data 0x569ae0: the identity matrix */
+
+void mesh_xform(gmeshobj *m);             /* FUN_0048efd0 (thiscall) */
+void mesh_home(gmeshobj *m);              /* FUN_004362f0 (thiscall: the meshes' pre-pass) */
 void game_update(void);                   /* FUN_00438230 */

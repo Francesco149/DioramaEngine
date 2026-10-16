@@ -28,3 +28,5 @@ _Static_assert(__builtin_offsetof(rparticle, age) == 0x0c && __builtin_offsetof(
 #endif
 
 void particles_draw(drawrec *r, void *arg);   /* FUN_0043bd80 */
+void ripples_update(void);                     /* FUN_0043c1e0 */
+extern void (*g_ripples_cb)(drawrec *r, uint32_t arg);   /* the draw record's callback: retail 0x43bd80 under rhost */

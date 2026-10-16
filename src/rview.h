@@ -11,7 +11,7 @@ typedef struct rview {                    /* retail 0x5da630 */
     float dist;                           /* 0x5da638 |at − eye| (0x4c6150) */
     uint8_t unk_63c[4];
     float zfar, znear;                    /* 0x5da640 */
-    uint8_t unk_648[0x18];                /* 0x5da648 */
+    D3DVIEWPORT9 vp;                      /* 0x5da648 the frame's viewport (0x4dd770 sets it without the overlay) */
     float yaw;                            /* 0x5da660 the view's heading + pi/2, wrapped to (-pi, pi] */
     float unk_664;                        /* 0x5da664 0.4 · sin(the camera update's second argument) */
     float unk_668;                        /* 0x5da668 fovy · 0.7778 */
