@@ -317,3 +317,21 @@ At GoWndZzz's (pool 0x55a050) the delete test reads GoWndDialog's live[0] instea
 0x43698e, where the other singles reload their own pool): the dialog's first window is deleted there if already
 dead, GoWndZzz's own window stays in its pool, dead, until the next dead-object sweep `0x436500` (after that
 frame's render) deletes it — unless something holds it (+0x18). Read from the asm (2026-10-16); the port mirrors it.
+
+## 28. The input poll's edges: mouse bit 0, the double tap, the direction bindings, a lost pad
+
+`FUN_004d3fe0` (`src/rinput.c` `input_poll`, read from the asm 2026-10-16):
+- Bit 0 from a mouse binding (unless the config's 0x5db139) also holds 0x10000, but its press edge is 0x8000
+  (`(edge & 1) << 15`); bit 0 from a key or a pad button adds 0x2000 / edge 0x2000; bit 1 from anything but a fixed
+  mouse adds 0x4000.
+- The double tap 0x800 tests the slot being rewritten — its held bits from two polls back — against the previous
+  slot's: button 0x1000 released twice within 0x5db120 polls, counted release to release.
+- Button 0x1000's binding: mouse codes 0x103..0x106 are not clamped (they read past the mouse's buttons, into the
+  pad's x). The eight direction bindings test a byte for non-zero (not bit 7) at the raw offset — 0x100 reads the mouse
+  x's low byte, −1 the byte before the block.
+- A pad whose Poll returns DIERR_INPUTLOST and whose Acquire fails reads a zeroed block: POV[0] = 0 is the hat held
+  up — direction 8, angle π/2, magnitude 1. "Centred" is the whole dword −1 (DirectInput documents LOWORD 0xFFFF).
+- The cursor: x stretched 368/320 about half the screen's width, y by 288/240; GetCursorPos's failure unchecked.
+- The stick's angle (`FUN_004d3f00`) is from the raw (x, y), its magnitude from |(x·x′, y·y′)| / 1024 with x′ the
+  dead-zoned, scaled value (so a diagonal reads short of 1).
+- The key repeat beats on the 1st and 28th poll held, then every 5th (33 → 28); Escape always adds bit 0x10.

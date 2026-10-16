@@ -22,9 +22,12 @@ static void real_delete_arr(void *p) { free(p); }
 #include <float.h>
 static uint32_t real_SleepEx(uint32_t ms, int alertable) { return SleepEx(ms, alertable); }
 static uint32_t real_control87(uint32_t v, uint32_t m) { return _control87(v, m); }
+static int real_GetCursorPos(void *pt) { return GetCursorPos((POINT *)pt); }
 #else
 static uint32_t real_SleepEx(uint32_t ms, int alertable) { (void)ms; (void)alertable; return 0; }
 static uint32_t real_control87(uint32_t v, uint32_t m) { (void)v; (void)m; return 0; }   /* host tests: no x87 control */
+static int real_GetCursorPos(void *pt) { int32_t *p = pt; p[0] = p[1] = 0; return 1; }   /* host tests: at the origin */
 #endif
 
-sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr, real_SleepEx, real_control87 };
+sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr, real_SleepEx, real_control87,
+                   real_GetCursorPos };

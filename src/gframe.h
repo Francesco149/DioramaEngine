@@ -18,7 +18,24 @@ typedef struct gframe_refs {
     struct rflash *fade;                  /* 0x579628 the transition's fade (gfade.h) */
     void (*game_update)(void);            /* the call 0x4390d9 (→ 0x438230 game_update; rhost: a retail call gate: its entry hook) */
 } gframe_refs;
-typedef struct ginput { uint32_t w[13]; } ginput;   /* 52 bytes: one input state (written by the input poll 0x4d3fe0) */
+typedef struct ginput {                   /* 52 bytes: one input state (written by the input poll FUN_004d3fe0, rinput.c) */
+    union {
+        uint32_t w[13];
+        struct {
+            int32_t cur_x, cur_y;         /* [0] [1] the cursor in the virtual 640×480 (GetCursorPos, scaled) */
+            int32_t wheel;                /* [2] the mouse wheel since the previous poll (WM_MOUSEWHEEL's delta) */
+            int32_t stick_x, stick_y;     /* [3] [4] the pad's stick past the dead zone, else 0 (the hat: ±1024) */
+            uint32_t dir;                 /* [5] the direction: 8 up, 1 down, 2 left, 4 right (opposites resolved) */
+            float angle;                  /* [6] its angle, atan2(−y, x) (0 right, π/2 up) */
+            float mag;                    /* [7] its magnitude (0..1; keys and the hat 1) */
+            uint32_t held;                /* [8] the buttons held */
+            uint32_t pressed;             /* [9] … pressed this poll */
+            uint32_t repeat;              /* [10] the held buttons, on the key repeat's beats */
+            int32_t rep_x, rep_y;         /* [11] [12] the direction there (no button held): −1 left / up, 1 right / down */
+        };
+    };
+} ginput;
+_Static_assert(sizeof(ginput) == 52 && __builtin_offsetof(ginput, held) == 0x20, "ginput");
 extern gframe_refs g_gframe;
 
 void timer_hold(void);                    /* FUN_0040bce0 */

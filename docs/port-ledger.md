@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**419 functions / 151,866 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.18% of bytes); 326 with an rhost hook.
+**427 functions / 154,634 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.47% of bytes); 328 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -295,6 +295,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cfa60` | `sub_4CFA60` | 119 |  | src/system.c |
 | `0x4cfcf0` | `sub_4CFCF0` | 516 |  | src/app.c, src/crandom.h, src/system.c, src/system.h |
 | `0x4cff00` | `sub_4CFF00` | 946 |  | src/app.c |
+| `0x4d0890` | `GetMouseState_4D0890` | 80 |  | src/rinput.c, src/rinput.h |
+| `0x4d08e0` | `GetKeyboardState_4D08E0` | 89 |  | src/rinput.c, src/rinput.h |
+| `0x4d0940` | `GetGamepadState_4D0940` | 138 |  | src/rinput.c, src/rinput.h |
+| `0x4d09d0` | `PollAllInputDevices_4D09D0` | 89 |  | src/rinput.c, src/rinput.h |
 | `0x4d2c90` | `Viewport136__Reset_4D2C90` | 72 |  | src/rdevice.c, src/rdevice.h |
 | `0x4d2d30` | `HashString_4D2D30` | 69 | `nnk_hash` | src/nnk.c, src/nnk.h |
 | `0x4d2d80` | `LoadNNKFile_4D2D80` | 433 |  | src/nnk.c, src/nnk.h |
@@ -309,6 +313,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d36e0` | `sub_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
 | `0x4d3820` | `Obj4D3820__Method_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `sub_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d3e40` | `fsin_4D3E40` | 9 |  | src/rinput.c, src/rinput.h |
+| `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
+| `0x4d3f00` | `sub_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
+| `0x4d3fe0` | `sub_4D3FE0` | 2133 | `input_poll` | src/gframe.h, src/rinput.c, src/rinput.h |
 | `0x4d6ed0` | `sub_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |

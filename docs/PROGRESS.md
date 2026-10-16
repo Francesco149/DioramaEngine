@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the input poll
+- `src/rinput.c` (drafted compile-only by a worktree subagent from the asm, reviewed here against it): `FUN_004d3fe0`
+  (the double-buffered slot; the devices `FUN_004d09d0` → pad `FUN_004d0940`, keyboard `FUN_004d08e0`, mouse
+  `FUN_004d0890` through DirectInput's vtables; the cursor scaled to 640×480; the direction from the bound bytes and the
+  arrows, opposites to the newer; the pad's stick / hat with the dead zone and `FUN_004d3f00`'s angle; the 8-direction
+  table; the three binding sets, the mouse's fixed buttons, the double tap, button 0x1000, Escape; the presses' time
+  stamps; the key repeat), `FUN_004d3e40` / `FUN_004d3e50` (x87 fsin / fcos). `ginput`'s fields named;
+  `g_sys.GetCursorPos`; the pump calls it; the port's own build polls (no devices: PORT-DEBT input-setup). Quirk #28.
+- Evidence: hybrid 273 port functions → 9/9 = pure (346,653 polls); the standalone port presents 600 frames. The pad
+  path never runs (rhost has no joystick: a FRONT item).
+
 ## 2026-10-16 — the main menu's toggle, the music's start, the sword gauge
 - `src/gframe.c`: `FUN_00446380` (open: close the main menu; closed with it still up: ask it to close; alive: the shop
   window asked to close, GoWndMain2 built and opened — gated, PORT-DEBT pause-calls). `src/gload.c`: `FUN_0043df10` (−1

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**56 open debts** — stub 39, simplified 17, hardcode 0, scaffold 0
+**57 open debts** — stub 40, simplified 17, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -24,8 +24,8 @@
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
-| `pause-calls` | stub | `0x49ba10` | src/gframe.c:171 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
-| `frame-calls` | stub | `0x4d3fe0` | src/gframe.c:98 | the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll and the |
+| `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
+| `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:137 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:252 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:330 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
@@ -48,6 +48,7 @@
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |
 | `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:356 | retail formats the message with the status code (300-byte buffer) |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
+| `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's |
 | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:141 | a difficulty past 2 makes retail read the |
 | `menu-grids` | stub | `0x558738` | src/rmenu.c:18 | the slot grids' initial .data contents (0x558738..0x5598a8: |
 | `save-difficulty-range` | simplified | `0x41cc78` | src/rmenu.c:246 | as the save list's |

@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "rinput.h"
 #include "pstats.h"
 #include "gfade.h"
 #include "gload.h"
@@ -17,11 +18,9 @@
 
 static uint32_t s_flags, s_saved_lights[20], s_578c08;
 static uint8_t s_yield, s_timer_on, s_timer_held;
-static ginput s_in_slots[2];
-static int32_t s_in_idx;
 static rflash s_fade;
 gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held, objs_reset, gload,
-                         s_in_slots, &s_in_idx, &s_fade, game_update };
+                         rinput_slots, &rinput_idx, &s_fade, game_update };
 
 /* FUN_0040bce0: with the credits roll's timer running, one alertable 1 ms sleep (its callback may run); held */
 void timer_hold(void)
@@ -95,10 +94,10 @@ static uint8_t s_steam_on, s_steam_off, s_galaxy_on, s_galaxy_ok;
 static void (*s_steam_run)(void);
 static void *(*s_galaxy_get)(void);
 gpump_refs g_gpump = { &s_iter, &s_acc, &s_h559fa8, &s_steam_on, &s_steam_off, &s_galaxy_on, &s_galaxy_ok, &s_steam_run, &s_galaxy_get };
-/* PORT-DEBT(frame-calls, stub, 0x4d3fe0): the device reset (0x40ae30), the lag notice (0x4d3bf0), the input poll and the
- * credits roll's update (0x40bfc0) are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(frame-calls, stub, 0x40ae30): the device reset, the lag notice (0x4d3bf0) and the credits roll's update
+ * (0x40bfc0) are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
-gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, no_call, pause_toggle, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
+gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, input_poll, pause_toggle, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
 uint32_t g_gpump_presents;
 
 /* FUN_0040ae90: the device lost: 0 (not reset: reset it); frame_pre; a lagging measure notices; every 16th frame one

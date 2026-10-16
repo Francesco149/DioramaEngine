@@ -18,6 +18,8 @@ typedef struct sysapi {
     void (*delete_arr)(void *p);
     uint32_t (*SleepEx)(uint32_t ms, int alertable);   /* rhost: retail's import (its virtual timers fire there) */
     uint32_t (*control87)(uint32_t value, uint32_t mask);   /* the CRT's _control87 (rhost: retail's, 0x4f8054) */
+    int (*GetCursorPos)(void *pt);                     /* a POINT (int32 x, y; screen pixels); nonzero = success
+                                                        * (rhost: retail's import, 0x52b394) */
 } sysapi_t;
 
 extern sysapi_t g_sys;

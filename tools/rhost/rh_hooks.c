@@ -69,6 +69,7 @@
 #include "gframe.h"
 #include "gobj.h"
 #include "gload.h"
+#include "rinput.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -135,7 +136,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_BOX_TEST, H_BOX_TEST_ROT, H_BOX_CLAMP, H_BOX_CLAMP_ROT, H_EASE, H_EASE01, H_GCAM_SUBJECT, H_GSHAPE_XFORM, H_GCAM_SPEC_EVAL,
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
-       H_MESH_XFORM, H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
+       H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
@@ -326,6 +327,8 @@ static BOOL (WINAPI *r_qpc)(LARGE_INTEGER *);
 static BOOL (WINAPI *r_qpf)(LARGE_INTEGER *);
 static uint32_t b_tgt(void) { return r_tgt(); }
 static DWORD (WINAPI *r_sleepex)(DWORD, BOOL);
+static BOOL (WINAPI *r_getcursorpos)(POINT *);
+static int b_getcursorpos(void *pt) { return r_getcursorpos((POINT *)pt); }
 static uint32_t b_sleepex(uint32_t ms, int alertable) { return r_sleepex(ms, alertable); }
 static int b_qpc(int64_t *o) { LARGE_INTEGER v; int r = r_qpc(&v); *o = v.QuadPart; return r; }
 static int b_qpf(int64_t *o) { LARGE_INTEGER v; int r = r_qpf(&v); *o = v.QuadPart; return r; }
@@ -791,6 +794,15 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_rinput = (rinput_refs){ (int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (rin_dev *)(uintptr_t)0x5db290u,
+                              (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae14u, (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae18u,
+                              (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae24u, (const uint8_t *)(uintptr_t)0x569dc0u,
+                              (const int32_t *)(uintptr_t)0x5daba8u, (const int32_t *)(uintptr_t)0x5dabb0u, (const int32_t *)(uintptr_t)0x569db8u,
+                              (int32_t *)(uintptr_t)0x5db220u, (const uint8_t *)(uintptr_t)0x5db138u, (const int32_t *)(uintptr_t)0x5db190u,
+                              (uint32_t *)(uintptr_t)0x5db18cu, (const int32_t *)(uintptr_t)0x5db130u, (const float *)(uintptr_t)0x5db12cu,
+                              (const float *)(uintptr_t)0x5db128u, (const uint8_t *)(uintptr_t)0x5db550u, (float *)(uintptr_t)0x5db554u,
+                              (uint32_t *)(uintptr_t)0x5db588u, (const uint8_t *)(uintptr_t)0x5db139u, (uint32_t *)(uintptr_t)0x5db188u,
+                              (const uint32_t *)(uintptr_t)0x5db120u, (uint32_t *)(uintptr_t)0x5db140u, (uint32_t *)(uintptr_t)0x5db218u };
     g_gbgm = (gbgm_refs){ (const uint8_t *)(uintptr_t)0x5676aau, (const uint32_t *)(uintptr_t)0x578a8cu, (gbgm *const *)(uintptr_t)0x578a94u };
     g_gbgm_calls = (gbgm_calls){ b_bgm_fade, b_bgm_start, b_bgm_missing };
     g_hud_gauge = (rhud_gauge_refs){ (const float *)(uintptr_t)0x57a0c8u, (const int16_t *const *)(uintptr_t)0x567a70u, (const int16_t *)(uintptr_t)0x531104u };
@@ -815,6 +827,9 @@ static void bind_port(void)
     g_genv_calls = (genv_calls){ b_script_new, b_script_init, b_script_start };
     g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
+    r_getcursorpos = iat_lookup("GetCursorPos");
+    if (!r_getcursorpos) rh_fatal("bind: retail's GetCursorPos");
+    g_sys.GetCursorPos = b_getcursorpos;
     if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
     g_sys.SleepEx = b_sleepex;
     static const char *const rd_names[2] = { (const char *)(uintptr_t)0x53a8a8u, (const char *)(uintptr_t)0x53a8a4u };
@@ -862,6 +877,8 @@ static void check_port_tables(void)
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
     if (memcmp(gload_diff_mul, (const void *)(uintptr_t)0x5305a0u, sizeof gload_diff_mul)) rh_fatal("port table: the difficulty multipliers differ from retail");
     if (memcmp(ps_cap_tab, (const void *)(uintptr_t)0x530b44u, sizeof ps_cap_tab)) rh_fatal("port table: the item caps differ from retail");
+    if (memcmp(input_bind_base, (const void *)(uintptr_t)0x538c40u, 3) || memcmp(input_bind_n, (const void *)(uintptr_t)0x538c44u, 3)
+        || memcmp(stick_oct, (const void *)(uintptr_t)0x538c28u, 8)) rh_fatal("port table: the input tables differ from retail");
     if (memcmp(hud_charge_n, (const void *)(uintptr_t)0x531104u, sizeof hud_charge_n)) rh_fatal("port table: the charge levels' counts differ from retail");
     for (int k = 0; k < 4; k++)
         if (memcmp(hud_charge_tab[k], (const void *)(uintptr_t)G32(0x567a70u + 4u * k), sizeof hud_charge_tab[k])) rh_fatal("port table: sword %d's charge levels differ from retail", k);
@@ -3008,6 +3025,33 @@ static void rep_hudu(hframe *f)
     if (f->h == &H[H_HUD_UPDATE]) { g_hudu[0]++; hud_update((rhud *)(uintptr_t)f->ecx); }
     else { g_hudc++; hud_color((rhud *)(uintptr_t)f->ecx); }
 }
+/* ---- the input poll (src/rinput.c: replace only — the devices are polled once; an entry hook, the frame's gate enters it) and
+ * the stick's angle (a shadow over its three outputs) ---- */
+static long g_inp[4];    /* polls replaced; stick angles compared, with the hat / a stick */
+static void rep_inp(hframe *f)
+{
+    if (f->h == &H[H_INPUT_POLL]) { g_inp[0]++; input_poll(); }
+    else {
+        float v[4]; memcpy(v, &f->a[3], 16);
+        stick_angle((float *)(uintptr_t)f->a[0], (float *)(uintptr_t)f->a[1], (int32_t *)(uintptr_t)f->a[2], v[0], v[1], v[2], v[3]);
+    }
+}
+static void pre_stick(hframe *f)
+{
+    for (int i = 0; i < 3; i++) f->aux[i] = G32(f->a[i]);
+}
+static void post_stick(hframe *f)
+{
+    uint32_t ret[3], port[3];
+    for (int i = 0; i < 3; i++) { ret[i] = G32(f->a[i]); *(uint32_t *)(uintptr_t)f->a[i] = f->aux[i]; }
+    rep_inp(f);
+    for (int i = 0; i < 3; i++) { port[i] = G32(f->a[i]); *(uint32_t *)(uintptr_t)f->a[i] = ret[i]; }
+    f->h->compared++;
+    g_inp[1]++;
+    if (memcmp(ret, port, sizeof ret))
+        diverged(f->h, "stick (%08x %08x): angle %08x/%08x mag %08x/%08x dir %u/%u", f->a[3], f->a[4], ret[0], port[0], ret[1], port[1],
+                 ret[2], port[2]);
+}
 static long g_camu;      /* updates replaced */
 static void rep_cam(hframe *f)
 {
@@ -3326,6 +3370,8 @@ static hook_t H[H_N] = {
     [H_LIGHTS_UPLOAD]   = { "rs_lights_upload",    0x4daf50u, 0, NULL, NULL, rep_u10 },
     [H_MESH_HOME]       = { "mesh_home",           0x4362f0u, 0, pre_mesh, post_mesh, rep_u10 },
     [H_MESH_XFORM]      = { "mesh_xform",          0x48efd0u, 0, pre_mesh, post_mesh, rep_u10, .tail = 1 },   /* 0x43637c / 0x43641d: jmp */
+    [H_INPUT_POLL]      = { "input_poll",          0x4d3fe0u, 0, NULL, NULL, rep_inp, .entry = 1 },   /* the frame's gate */
+    [H_STICK_ANGLE]     = { "stick_angle",         0x4d3f00u, 0, pre_stick, post_stick, rep_inp },
     [H_HUD_UPDATE]      = { "hud_update",          0x4442c0u, 0, pre_hudu, post_hudu, rep_hudu },
     [H_MAP_LOAD]        = { "map_load",            0x43fac0u, 0, NULL, NULL, rep_ml },
     [H_MAP_DIR]         = { "map_dir",             0x43d020u, 0, pre_ml, post_ml, rep_ml },
@@ -3516,6 +3562,8 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_INPUT_POLL].mode == 2 || H[H_STICK_ANGLE].mode)
+        rh_log("hook-note input polls replaced %ld; stick angles compared %ld\n", g_inp[0], g_inp[1]);
     if (H[H_HUD_UPDATE].mode || H[H_HUD_COLOR].mode)
         rh_log("hook-note hud_update calls %ld main %ld ring turned %ld wrapped %ld trail down %ld up %ld reached %ld; hud_color %ld\n",
                g_hudu[0], g_hudu[1], g_hudu[2], g_hudu[3], g_hudu[4], g_hudu[5], g_hudu[6], g_hudc);
