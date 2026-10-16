@@ -272,7 +272,9 @@ typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 
                                                                * delete `mov r,[r+4]; push 1; call r` (va: the call); 3: a
                                                                * virtual call `lea ecx,[r+r]; mov eax,[edx]; call eax` (va:
                                                                * the call); 4: a virtual tail call `mov ecx,[ecx]; mov edx,
-                                                               * [ecx]; mov eax,[edx]; jmp eax` (va: its first byte) */
+                                                               * [ecx]; mov eax,[edx]; jmp eax` (va: its first byte); 5: a
+                                                               * virtual update `mov r,[r+8]; (mov ecx,r;) call r`, 5 or 7
+                                                               * bytes (va: the call) */
 static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4ddb13u, 0 },   /* flush, type-3 batch → 0x4e3e80 (mesh material) */
     { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
@@ -295,6 +297,13 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43ad6eu, 0 }, { 0x43ad8bu, 0 }, { 0x43ad94u, 0 },   /* the exit 0x43acd0 → its GoScript's 0x490b30 0x490bc0 0x491020 */
     { 0x4390d9u, 0 },   /* the step 0x4390c0 → 0x438230 (the game's update) */
     { 0x43dedau, 0 },   /* the fade-done 0x43ded0 → 0x43dcb0 (the map change's start) */
+    /* the game's update 0x438230 (gupdate.c): its unported callees and its 24 virtual updates */
+    { 0x438300u, 0 }, { 0x438564u, 0 }, { 0x438625u, 0 }, { 0x43862au, 0 }, { 0x43864cu, 0 }, { 0x4388f6u, 0 }, { 0x438ebbu, 0 },
+    { 0x43901bu, 0 },
+    { 0x43833bu, 5 }, { 0x438672u, 5 }, { 0x43872cu, 5 }, { 0x438766u, 5 }, { 0x438788u, 5 }, { 0x4387aau, 5 }, { 0x4387c3u, 5 },
+    { 0x43891eu, 5 }, { 0x438d39u, 5 }, { 0x438d68u, 5 }, { 0x438d95u, 5 }, { 0x438dc4u, 5 }, { 0x438df4u, 5 }, { 0x438e24u, 5 },
+    { 0x438e54u, 5 }, { 0x438e84u, 5 }, { 0x438eb4u, 5 }, { 0x438ee6u, 5 }, { 0x438f14u, 5 }, { 0x438f56u, 5 }, { 0x438f86u, 5 },
+    { 0x438fb4u, 5 }, { 0x438fe4u, 5 }, { 0x439014u, 5 },
     /* the dead-object sweep 0x436500's virtual deletes (gobj.c ORDER) */
     { 0x43653au, 2 }, { 0x436560u, 2 }, { 0x43658eu, 2 }, { 0x4365b5u, 2 }, { 0x4365d5u, 2 }, { 0x4365f5u, 2 },
     { 0x436615u, 2 }, { 0x43664au, 2 }, { 0x43667fu, 2 }, { 0x4366bau, 2 }, { 0x4366efu, 2 }, { 0x43672au, 2 },
@@ -363,6 +372,21 @@ void rh_scrub_before_install(void)
             uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
+        } else if (t->kind == 5) {
+            const uint8_t *c5 = q - 3, *c7 = q - 5;
+            const int five = c5[0] == 0x8B && (c5[1] & 0xC0) == 0x40 && c5[2] == 0x08 && c5[3] == 0xFF && (c5[4] & 0xF8) == 0xD0;
+            const int seven = c7[0] == 0x8B && (c7[1] & 0xC0) == 0x40 && c7[2] == 0x08 && c7[3] == 0x8B && (c7[4] & 0xC0) == 0xC0 &&
+                              c7[5] == 0xFF && (c7[6] & 0xF8) == 0xD0;
+            if (!five && !seven) { rh_log("scrub-before @%08x: not a virtual update — skipped\n", t->va); continue; }
+            const int len = five ? 5 : 7;
+            uint8_t *w = q - (len - 2);
+            p = emit_gate_scrub(p);
+            memcpy(p, w, (size_t)len); p += len;                          /* mov r,[r+8]; (mov ecx,r;) call r */
+            *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            w[0] = 0xE9; *(int32_t *)(w + 1) = (int32_t)((uint32_t)(uintptr_t)c - ((uint32_t)(uintptr_t)w + 5));
+            for (int i = 5; i < len; i++) w[i] = 0x90;
         } else if (t->kind == 4) {
             static const uint8_t tail[8] = { 0x8B, 0x09, 0x8B, 0x11, 0x8B, 0x02, 0xFF, 0xE0 };
             if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); continue; }

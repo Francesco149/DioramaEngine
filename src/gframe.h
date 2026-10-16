@@ -15,7 +15,7 @@ typedef struct gframe_refs {
     struct ginput *in_slots;              /* 0x5db228 the input state's slots (52 bytes each) */
     const int32_t *in_idx;                /* 0x5db224 the current one */
     struct rflash *fade;                  /* 0x579628 the transition's fade (gfade.h) */
-    void (*game_update)(void);            /* the call 0x4390d9 (→ 0x438230: the game's update; rhost: a retail call gate) */
+    void (*game_update)(void);            /* the call 0x4390d9 (→ 0x438230 game_update; rhost: a retail call gate: its entry hook) */
 } gframe_refs;
 typedef struct ginput { uint32_t w[13]; } ginput;   /* 52 bytes: one input state (written by the input poll 0x4d3fe0) */
 extern gframe_refs g_gframe;

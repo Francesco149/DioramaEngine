@@ -104,7 +104,7 @@ int32_t gload(void)
     v->next_map = 0;
     v->unk_9a4 = 0.0f;
     v->unk_940 = 0;
-    v->unk_9a8 = 0.0f;
+    v->unk_9a8 = 0;
     v->unk_978 = 0;
     /* PORT-DEBT(diff-mul-range, simplified, 0x440760): a difficulty past 2 makes retail read the floats after the
      * table (0.00015, 0.0005, …) */

@@ -1,5 +1,6 @@
 /* crandom.c — the engine's random generator. See crandom.h. */
 #include "crandom.h"
+#include <string.h>
 
 #define M 175
 #define MATRIX 0xCCAB8EE7u
@@ -62,4 +63,14 @@ void random_discard(uint32_t n)
         if (r->idx == CRANDOM_N) crandom_reload(r);
         r->idx++;
     }
+}
+
+/* FUN_004290a0: the next word's low 23 bits as the mantissa of a float in [1, 2), less 1 (the double; stored) */
+float random_f(void)
+{
+    const uint32_t b = 0x3f800000u | (crandom_next(g_crandom) & 0x7fffffu);
+    float x;
+    memcpy(&x, &b, 4);
+    volatile float r = (float)((long double)x - 1.0);
+    return r;
 }

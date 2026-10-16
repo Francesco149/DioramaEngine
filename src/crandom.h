@@ -31,3 +31,4 @@ uint32_t crandom_next(crandom *r);                     /* FUN_0040cf50 */
 uint32_t random_u32(void);                             /* FUN_00429050: g_crandom's next */
 uint32_t random_u15(void);                             /* FUN_0040cfa0: its top 15 bits */
 void random_discard(uint32_t n);                       /* FUN_004dee40: skip n & 0x3FF draws */
+float random_f(void);                                  /* FUN_004290a0: [0, 1) */

@@ -19,18 +19,23 @@ typedef struct gvisit {                   /* retail 0x5798cc..0x5799b8, in the g
     int32_t map, next_map, prev_map;      /* 0x579930 indices into the map records (0x578bfc, 232 bytes each) */
     int32_t unk_93c;                      /* 0x57993c (−1 after a change) */
     int32_t unk_940;                      /* 0x579940 (0x43fac0: 1 with a demo window) */
-    uint8_t unk_944[0x28];
-    float unk_96c[3];                     /* 0x57996c added to the camera's offset while unk_978 (0x439580) */
-    int32_t unk_978;                      /* 0x579978 */
+    uint8_t unk_944[0x1c];
+    float shake_amp[3];                   /* 0x579960 the camera shake's amplitude by axis */
+    float unk_96c[3];                     /* 0x57996c the shake: added to the camera's offset while unk_978 (0x439580); each
+                                           * frame amp × (2 random − 1) (0x438230) */
+    int32_t unk_978;                      /* 0x579978 frames of shake left */
     uint32_t unk_97c;                     /* 0x57997c (0x30ff9000 after a change; 0x442af0 reads it) */
-    uint8_t unk_980, unk_981;             /* 0x579980 */
-    uint8_t unk_982[2];
-    uint8_t unk_984;                      /* 0x579984 */
+    uint8_t unk_980, unk_981;             /* 0x579980 the transition's draw (gfade), taken from unk_981 each frame */
+    uint8_t wave_on;                      /* 0x579982 */
+    uint8_t lantern_on;                   /* 0x579983 the catastrophe mode's lantern light */
+    uint8_t unk_984;                      /* 0x579984 a frame countdown */
     uint8_t unk_985[7];
-    float unk_98c;                        /* 0x57998c */
-    uint8_t unk_990[0x10];
-    float unk_9a0, unk_9a4, unk_9a8;      /* 0x5799a0 */
-    float unk_9ac, unk_9b0;               /* 0x5799ac (0.0005, 0.00015 after a change) */
+    float unk_98c;                        /* 0x57998c a clock (→ the water shaders' time) */
+    float wave_t, wave;                   /* 0x579990 the wind's driver, its phase (→ the wind shaders' time) */
+    float lantern_t, lantern;             /* 0x579998 the lantern's flicker phase, its strength toward 1 */
+    float unk_9a0, unk_9a4;               /* 0x5799a0 the scroll's two terms (→ VS c3.xy) */
+    uint32_t unk_9a8;                     /* 0x5799a8 its c3.z (a dword; 0: none) */
+    float unk_9ac, unk_9b0;               /* 0x5799ac their rates (0.0005, 0.00015 after a change) */
     uint32_t unk_9b4;                     /* 0x5799b4 */
 } gvisit;
 
@@ -44,6 +49,7 @@ typedef struct aso_file {                 /* 16 bytes: an .aso archive's slot (c
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(gvisit, map) == 0x64 && __builtin_offsetof(gvisit, unk_978) == 0xac, "gvisit");
 _Static_assert(__builtin_offsetof(gvisit, unk_98c) == 0xc0 && sizeof(gvisit) == 0xec, "gvisit");
+_Static_assert(__builtin_offsetof(gvisit, shake_amp) == 0x94 && __builtin_offsetof(gvisit, lantern) == 0xd0, "gvisit");
 _Static_assert(sizeof(aso_file) == 16, "aso_file");
 #endif
 

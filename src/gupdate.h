@@ -1,0 +1,61 @@
+/* gupdate.h — the game's update (retail 0x438230, once per sub-step from 0x4390c0): the pause and follow flags, the
+ * frame's BeginScene and scene reset, the time attack's clock, the scripts, the screen effects (radial blur, fade,
+ * camera shake, the wind's wave), the frame's render state (0x4dd770), the HUD's objects, the windows, the HUD
+ * overlay's fade, the meshes' pre-pass, the camera's subject, the catastrophe mode's lantern light, the scroll and the
+ * scene lights from the save block, then every pool's objects' virtual update (slot 2) and the HUD's draw records.
+ * Retail globals behind pointers; tools/rhost binds them. */
+#pragma once
+#include <stdint.h>
+#include "drawlist.h"
+#include "gobj.h"
+
+typedef struct gupdate_refs {             /* where its inputs live (retail addresses in the comments) */
+    uint8_t *paused, *paused2;            /* 0x577d07 / 0x577d06 the update is frozen (0x578c08); 0x577d06 also while
+                                           * 0x5a1d3c */
+    uint8_t *follow;                      /* 0x578c00 this sub-step draws (the pacer's sub-step count is 1) */
+    uint8_t *active;                      /* 0x577d02 follow, or the environment on */
+    const uint8_t *b5799b8;               /* 0x5799b8 (→ the scene's unk_2a8) */
+    int32_t *frames;                      /* 0x579d0c frames run */
+    int32_t *ta_on;                       /* 0x579cf0 time attack (2: start it, 0x4a0a20) */
+    const int32_t *ta_run;                /* 0x579cf4 its clock runs */
+    const float *map_ready;               /* 0x579a6c */
+    uint32_t *ta_now, *ta_split;          /* 0x577cfc / 0x577cf8 */
+    float *blur, *blur_rate;              /* 0x579950 / 0x579954 the radial blur toward 0 or 1 */
+    float *fade, *fade_rate;              /* 0x579948 / 0x57994c the layer-12 fade */
+    float *hud_alpha;                     /* 0x578a74 the HUD overlay's alpha … */
+    uint32_t *hud_color;                  /* 0x578a78 … as its colour */
+    const float *hud_dim;                 /* 0x57a10c the overlay's target is 1 − this … */
+    const int32_t *hud_on;                /* 0x579cd0 … (0 while this is 0) */
+    const uint8_t *fade_bgm;              /* 0x577d04 the music fades out: the pools between freeze */
+    const uint8_t *lantern_on;            /* 0x5da36a the lantern lights (the alt-light shaders) */
+    const uint8_t *scroll_on;             /* 0x5da369 */
+    const uint32_t *equip_flags;          /* 0x579a0c bit 8: the brighter lantern (no draw record) */
+    uint32_t *zero3;                      /* 0x578054 [3] cleared each update */
+    const uint8_t *hud_extra;             /* 0x5676ae the second HUD record */
+    void *obj578c18;                      /* 0x578c18 (0x4352c0's object) */
+    void (*cb_lantern)(drawrec *r, uint32_t arg);   /* the lantern's draw: retail 0x437f50 (unported) */
+    void (*cb_hud)(drawrec *r, uint32_t arg);       /* the HUD's: 0x437d30 (rhud.c hud_task) */
+    void (*cb_hud2)(drawrec *r, uint32_t arg);      /* 0x437440 (unported) */
+} gupdate_refs;
+extern gupdate_refs g_gupdate;
+
+typedef struct gupdate_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
+    void (*ta_start)(void);               /* 0x438300 → 0x4a0a20 */
+    void (*render_setup)(int32_t layers); /* 0x438564 → 0x4dd770 */
+    void (*u4352c0)(void *o);             /* 0x438625 → 0x4352c0 (thiscall) */
+    void (*u42ecf0)(void);                /* 0x43862a → 0x42ecf0 */
+    void (*hud_obj)(void *o);             /* 0x43864c → 0x4442c0 (thiscall: a HUD object's update) */
+    void (*mesh_pre)(void *o);            /* 0x4388f6 → 0x4362f0 (thiscall) */
+    void (*u4daf50)(void);                /* 0x438ebb → 0x4daf50 */
+    void (*u43c1e0)(void);                /* 0x43901b → 0x43c1e0 */
+    void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` */
+} gupdate_calls;
+extern gupdate_calls g_gupdate_calls;
+
+/* the virtual-update call sites, in order (rhost gates and scrubs them) */
+enum { GU_SCRIPT, GU_WNDZZZ, GU_DIALOG, GU_WNDTEXT, GU_WNDMAIN2, GU_WNDSHOP2, GU_WNDDEMO, GU_SUBJECT, GU_ACTOR, GU_XX, GU_BOSS1,
+       GU_BOSS2, GU_BOSS3, GU_BOSS4, GU_BOSS5, GU_BOSS7, GU_BOSS8, GU_MESH, GU_SKYBOX, GU_LOCUS, GU_POPUP, GU_EMOTION, GU_EFFECT,
+       GU_PARTICLE, GU_SITES };
+extern const uint32_t gupdate_sites[GU_SITES];   /* their retail VAs (the `call` instructions) */
+
+void game_update(void);                   /* FUN_00438230 */

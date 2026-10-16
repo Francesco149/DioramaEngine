@@ -3,6 +3,8 @@
 
 static rscene s_scene;
 static rspecial s_rspecial;
+static rplight s_rplight;
+rplight *g_rplight = &s_rplight;
 rscene *g_scene = &s_scene;
 rspecial *g_rspecial = &s_rspecial;
 

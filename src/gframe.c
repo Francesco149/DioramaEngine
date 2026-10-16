@@ -2,6 +2,7 @@
 #include "gframe.h"
 #include "gfade.h"
 #include "gload.h"
+#include "gupdate.h"
 #include "gobj.h"
 #include "pacer.h"
 #include "rscene.h"
@@ -12,11 +13,8 @@ static uint8_t s_yield, s_timer_on, s_timer_held;
 static ginput s_in_slots[2];
 static int32_t s_in_idx;
 static rflash s_fade;
-/* PORT-DEBT(game-update, stub, 0x438230): the game's update (regions' scripts, actors, the HUD, …) is not ported — the
- * port's own build updates only what is ported around it */
-static void no_game_update(void) {}
 gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held, objs_reset, gload,
-                         s_in_slots, &s_in_idx, &s_fade, no_game_update };
+                         s_in_slots, &s_in_idx, &s_fade, game_update };
 
 /* FUN_0040bce0: with the credits roll's timer running, one alertable 1 ms sleep (its callback may run); held */
 void timer_hold(void)

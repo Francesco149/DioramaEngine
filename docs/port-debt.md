@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**49 open debts** — stub 34, simplified 15, hardcode 0, scaffold 0
+**50 open debts** — stub 35, simplified 15, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -28,12 +28,13 @@
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:14 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own |
-| `game-update` | stub | `0x438230` | src/gframe.c:15 | the game's update (regions' scripts, actors, the HUD, …) is not ported — the |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:109 | a difficulty past 2 makes retail read the floats after the |
 | `gload-calls` | stub | `0x43fac0` | src/gload.c:26 | the map load, the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:38 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:25 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4352c0` | src/gupdate.c:32 | the time attack's start (0x4a0a20), the frame's render state (0x4dd770), |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |

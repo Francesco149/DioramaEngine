@@ -318,7 +318,7 @@ static int32_t frame(void)
                 /* PORT-DEBT(input-poll, stub, 0x4d3fe0) */
             }
         }
-        gstep_update();                   /* 0x4390c0 (the game's update inside: PORT-DEBT game-update) */
+        gstep_update();                   /* 0x4390c0 (the objects' updates inside it: PORT-DEBT update-calls) */
         if (g_render_on) {
             /* PORT-DEBT(render, stub, 0x4dd9b0 / 0x436500 / 0x40bfc0 / 0x40bd20): the game's render (rs_flush, objs_sweep
              * and credits_draw are ported; no scene or pools yet for them to run on) */

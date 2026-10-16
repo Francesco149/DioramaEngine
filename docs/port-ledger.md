@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**395 functions / 138,453 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (14.75% of bytes); 302 with an rhost hook.
+**397 functions / 142,278 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.16% of bytes); 303 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -98,6 +98,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x428720` | `Obj428720__CopyData_428720` | 92 | `d3dvbuf_put2` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x428790` | `sub_428790` | 2047 |  | src/ractor.c, src/ractor.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
+| `0x4290a0` | `sub_4290A0` | 112 |  | src/crandom.c, src/crandom.h |
 | `0x429a00` | `sub_429A00` | 17 | `actor_draw` | src/ractor.c, src/ractor.h |
 | `0x42c860` | `sub_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `Obj42C970__CopyData_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
@@ -118,6 +119,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436500` | `sub_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `sub_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
+| `0x438230` | `sub_438230` | 3713 | `game_update` | src/gupdate.c, src/gupdate.h |
 | `0x4390c0` | `Region_UpdateAndProcess_4390C0` | 66 | `gstep_update` | src/gframe.c, src/gframe.h |
 | `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
 | `0x439160` | `RegionPool__Allocate_439160` | 56 | `gcams_slot` | src/gregion.c, src/gregion.h |

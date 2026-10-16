@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the game's update
+- `src/gupdate.c`: `FUN_00438230` — every sub-step: the pause / follow / active flags (the pacer's sub-step count), the
+  frame's BeginScene and scene reset, the time attack's clock; the scripts' updates; unless frozen the radial blur and the
+  fade toward their targets, the camera shake (`random_f` `FUN_004290a0`: the RNG's float draw), the clocks; the frame's
+  render state, `0x4352c0`, `0x42ecf0`, the HUD objects; the windows (the dialogs ordered by how long they've been open,
+  the first marked top); the HUD overlay's alpha and colour; the meshes' pre-pass; the camera's subject; following the
+  camera: the catastrophe lantern (a point light at the player, flickering), the scroll's VS terms, the scene lights back
+  from the save block (the fifth normalized by D3DX); then every pool's objects' virtual update (`call [vt+8]`: 24 sites
+  behind gates), `0x4daf50`, `0x43c1e0`, the HUD's two draw records. The port's step calls it. Named: the visit block's
+  shake / wave / lantern / scroll terms, the scene's lantern light block 0x5e6278, the triangle lists' range terms.
+- rhost: scrub-before kind 5 (a virtual update `mov r,[r+8]; (mov ecx,r;) call r`).
+- Evidence: corpus --check PASS (32 new sites); hybrid 248 port functions → 9/9 = pure (11,878,182 gated virtual
+  updates).
+
 ## 2026-10-16 — the step update, the transition's fade
 - `src/gframe.c`: `FUN_004390c0` (the current input state kept across the game's update `0x438230` — a gate —, then the
   fade, then put back; `FUN_0040ad60` / `FUN_00436200`); the port's frame calls it (PORT-DEBT update → game-update).

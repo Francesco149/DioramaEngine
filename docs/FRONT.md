@@ -111,9 +111,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   exit-script —, kill zones) and the fog blend `0x43b520` with its colour `0x43b430`. The per-step update `0x4390c0` is
   ported (`src/gframe.c`; the port's frame calls it) with the transition's fade `0x443080` / `0x43ded0` (`src/gfade.c`;
   its draw records keep retail's callback addresses under rhost; the map change's start `0x43dcb0` — Steam's rich presence
-  — behind a gate: PORT-DEBT map-change-start). **★ NEXT: the game's update `0x438230`** (3.7 KB, behind a gate from the
-  step: PORT-DEBT game-update — BeginScene and the scene reset, the timers, then every pool's objects' virtual update
-  `call [vt+8]`: ~20 per-site gates and a scrub kind for them).
+  — behind a gate: PORT-DEBT map-change-start), and the game's update `0x438230` (`src/gupdate.c`: the pause / follow flags,
+  BeginScene, the time attack's clock, the screen effects, the shake, the wind's wave, the HUD overlay's fade, the
+  catastrophe lantern, the scene lights from the save block, every pool's objects' virtual update through 24 per-site gates;
+  its eight unported callees behind gates: PORT-DEBT update-calls). **★ NEXT: the map load `0x43fac0`** (2 KB: the map
+  record's demo / title branches, the region load `0x43e070`, the player's placement `0x43f4a0`, the BGM, the archives'
+  marks — behind a gate from the map change), or the rest of the frame `0x40ae90` (`0x40bfc0`).
   Then the text objects' setup / release `0x4df590` /
   `0x4df270` and the glyph cache's `0x4ec970` (init code: port with their callers). Not exercised by the corpus (port when a scenario runs
   them): the resolve pass `0x4f17f0` (`0x5e634c` never set), the credits roll's update `0x40bfc0` (+ `0x40bda0`,

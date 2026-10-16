@@ -46,7 +46,14 @@ _Static_assert(sizeof(rscene) == 0x180, "rscene");
 _Static_assert(sizeof(rspecial) == 0x38, "rspecial");
 #endif
 
+typedef struct rplight {                  /* retail 0x5e6278: a point light (the lantern's, 0x438230; 0x4daf50 uploads it) */
+    float pos[3];                         /* 0x5e6278 */
+    uint32_t unk_284;
+    float color[4];                       /* 0x5e6288 */
+} rplight;
+
 extern rscene *g_scene;
+extern rplight *g_rplight;
 extern rspecial *g_rspecial;
 
 void rs_scene_reset(void);                /* FUN_004d9110: the layers emptied, the batches' bookkeeping reset */
