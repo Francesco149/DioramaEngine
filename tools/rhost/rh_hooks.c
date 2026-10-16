@@ -75,6 +75,7 @@
 #include "gdispatch.h"
 #include "gemotion.h"
 #include "gwndtext.h"
+#include "gwnddialog.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -142,7 +143,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
-       H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_MAIN2_UPDATE,
+       H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
@@ -352,7 +353,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -778,8 +779,9 @@ static void tail_gate(int k, uint32_t fn, void *o)
 }
 static void b_script_run(void *o) { tail_gate(0, 0x491660u, o); }
 static void b_demo_state(void *o, int32_t st) { tail_gate(1, st ? 0x499a80u : 0x499cb0u, o); }
-static void b_actor_state(void *o, uint32_t kind) { tail_gate(2, G32(0x567848u + 4u * kind), o); }
-static void b_xx_state(void *o, uint32_t sub) { tail_gate(3, G32(0x4ae6c8u + 4u * sub), o); }
+static long g_actor_by[64], g_xx_by[33];   /* dispatches by state / sub (which per-state updates run: the work list) */
+static void b_actor_state(void *o, uint32_t kind) { g_actor_by[kind & 63]++; tail_gate(2, G32(0x567848u + 4u * kind), o); }
+static void b_xx_state(void *o, uint32_t sub) { g_xx_by[sub]++; tail_gate(3, G32(0x4ae6c8u + 4u * sub), o); }
 static void rep_disp(hframe *f)
 {
     void *o = (void *)(uintptr_t)f->ecx;
@@ -808,6 +810,22 @@ static void b_wt_tick(int32_t id, int32_t b) { b_wt_se(2, id, b); }
 static void rep_wndtext_update(hframe *f) { g_wtg[3]++; gc_push(GC_WNDTEXTU, f->esp); wndtext_update((rwndtext *)(uintptr_t)f->ecx); gc_pop(); }
 static long g_emo;
 static void rep_emotion_update(hframe *f) { g_emo++; emotion_update((gemotion *)(uintptr_t)f->ecx); }
+/* GoWndDialog's update FUN_0049b390 (sub esp,0Ch; push esi; the open path 3 more pushes: its body ESP entry − 0x1c, where
+ * its 5 call sites run; context `GC_DIALOGU`: an entry hook — the virtual-update gates enter it) */
+static long g_dlu[6];
+static uint32_t gate_sp_dialog(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_DIALOGU) rh_fatal("gates: a dialog-update call site outside 0x49b390");
+    g_dlu[k]++;
+    return g_gc_esp[g_gc_n - 1] - 0x1c;
+}
+static void b_dlg_se(int k, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_dialog(k), 0, v, 2); }
+static void b_dlg_ok(int32_t id, int32_t b) { b_dlg_se(0, id, b); }
+static void b_dlg_cancel(int32_t id, int32_t b) { b_dlg_se(1, id, b); }
+static void b_dlg_tick(int32_t id, int32_t b) { b_dlg_se(2, id, b); }
+static void b_dlg_pick(rdialog *w, int32_t line) { const uint32_t v[1] = { (uint32_t)line }; gate_call(0x49a750u, gate_sp_dialog(3), A(w), v, 1); }
+static void b_dlg_pick_cancel(rdialog *w, int32_t line) { const uint32_t v[1] = { (uint32_t)line }; gate_call(0x49a750u, gate_sp_dialog(4), A(w), v, 1); }
+static void rep_dialog_update(hframe *f) { g_dlu[5]++; gc_push(GC_DIALOGU, f->esp); dialog_update((rdialog *)(uintptr_t)f->ecx); gc_pop(); }
 static void bind_port(void)
 {
     r_tgt = iat_lookup("timeGetTime"); r_qpc = iat_lookup("QueryPerformanceCounter"); r_qpf = iat_lookup("QueryPerformanceFrequency");
@@ -936,6 +954,10 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_gwnddialog = (gwnddialog_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
+                                      (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u, (const int32_t *)(uintptr_t)0x578c24u,
+                                      (const int32_t *)(uintptr_t)0x578c28u, (char *)(uintptr_t)0x5a1d50u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49a9f0u };
+    g_gwnddialog_calls = (gwnddialog_calls){ b_dlg_ok, b_dlg_pick, b_dlg_cancel, b_dlg_pick_cancel, b_dlg_tick };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
     g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                                   (const int32_t *)(uintptr_t)0x579d04u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
@@ -3611,6 +3633,7 @@ static hook_t H[H_N] = {
     [H_ADD_CLAMP01]     = { "add_clamp01",         0x4c63e0u, 0, pre_cur, post_cur, rep_cur },
     [H_DEC_COUNTS]      = { "obj_dec_counts",      0x448da0u, 0, pre_cur, post_cur, rep_cur },
     [H_PARTICLE_UPDATE] = { "particle_update",     0x48ff70u, 0, NULL, NULL, rep_particle_update, .entry = 1 },   /* GoParticle's slot 2 */
+    [H_DIALOG_UPDATE]   = { "dialog_update",       0x49b390u, 0, NULL, NULL, rep_dialog_update, .entry = 1 },   /* GoWndDialog's slot 2 */
     [H_EMOTION_UPDATE]  = { "emotion_update",      0x48d800u, 0, NULL, NULL, rep_emotion_update, .entry = 1 },   /* GoEmotion's slot 2 */
     [H_WNDTEXT_UPDATE]  = { "wndtext_update",      0x49e700u, 0, NULL, NULL, rep_wndtext_update, .entry = 1 },   /* GoWndText's slot 2 */
     [H_SCRIPT_UPDATE]   = { "script_update",       0x494700u, 0, NULL, NULL, rep_disp, .entry = 1 },   /* the classes' slot 2 */
@@ -3818,8 +3841,18 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_DIALOG_UPDATE].mode == 2)
+        rh_log("hook-note dialog updates %ld gates ok %ld cancel %ld tick %ld pick %ld pick-cancel %ld\n", g_dlu[5], g_dlu[0], g_dlu[1], g_dlu[2], g_dlu[3], g_dlu[4]);
     if (H[H_EMOTION_UPDATE].mode == 2 || H[H_WNDTEXT_UPDATE].mode == 2)
         rh_log("hook-note emotion updates %ld; text-window updates %ld sounds hide %ld show %ld tick %ld\n", g_emo, g_wtg[3], g_wtg[0], g_wtg[1], g_wtg[2]);
+    if (H[H_ACTOR_UPDATE].mode == 2 || H[H_XX_UPDATE].mode == 2) {
+        char b[1024]; int n = 0;
+        for (int i = 0; i < 64; i++) if (g_actor_by[i] && n < 1000) n += snprintf(b + n, sizeof b - (size_t)n, " %d:%ld", i, g_actor_by[i]);
+        rh_log("hook-note actor states by index%s\n", n ? b : " none");
+        n = 0;
+        for (int i = 0; i < 33; i++) if (g_xx_by[i] && n < 1000) n += snprintf(b + n, sizeof b - (size_t)n, " %d:%ld", i, g_xx_by[i]);
+        rh_log("hook-note xx subs by index%s\n", n ? b : " none");
+    }
     if (H[H_SCRIPT_UPDATE].mode == 2 || H[H_ACTOR_UPDATE].mode == 2)
         rh_log("hook-note dispatchers script %ld demo %ld actor %ld xx %ld; gates run %ld demo %ld actor %ld xx %ld\n",
                g_dsg[4], g_dsg[5], g_dsg[6], g_dsg[7], g_dsg[0], g_dsg[1], g_dsg[2], g_dsg[3]);

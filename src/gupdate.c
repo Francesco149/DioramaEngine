@@ -3,6 +3,7 @@
 #include "gupdate.h"
 #include "rview.h"
 #include "rcursor.h"
+#include "rdialog.h"
 #include "pstats.h"
 #include <string.h>
 #include <d3d9.h>
@@ -47,13 +48,6 @@ const uint32_t gupdate_sites[GU_SITES] = {
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
-
-typedef struct gwnddialog {               /* GoWndDialog's fields the update reads */
-    uint8_t unk_0000[0x1890];
-    uint32_t t_open;                      /* +0x1890 the pacer's last_ms when it opened */
-    uint8_t unk_1894[0x12];
-    uint8_t top;                          /* +0x18A6 the dialog updated first */
-} gwnddialog;
 
 /* the pools whose live objects update alike: bit 0 of the state cleared, the virtual update while the state is 0 (the
  * count and list read once) */
@@ -299,7 +293,7 @@ void game_update(void)
             if (g_hud.objs[k].on) hud_update(&g_hud.objs[k]);   /* 0x4442c0 */
     update_one(GP_WNDZZZ, GU_WNDZZZ);
     /* the dialogs: the open ones' bit 0 cleared; ordered by |(last_ms − opened) << 8| (their index in the low byte), the
-     * first marked top; each updated (whatever its state) */
+     * first focused (rdialog.focus); each updated (whatever its state) */
     uint8_t first = 1;
     {
         const gpool *p = &g_gobj.pool[GP_WNDDIALOG];
@@ -310,7 +304,7 @@ void game_update(void)
             gobj *o = (gobj *)lv[i];
             const uint8_t s = o->state;
             if (s && !(s & 2) && (s & 1)) o->state &= ~1;
-            const uint32_t x = (g_pacer->last_ms - ((const gwnddialog *)lv[i])->t_open) << 8;
+            const uint32_t x = (g_pacer->last_ms - ((const rdialog *)lv[i])->t_open) << 8;
             const uint32_t m = (uint32_t)((int32_t)x >> 31);
             key[i] = ((x ^ m) - m) + i;
         }
@@ -323,7 +317,7 @@ void game_update(void)
                 }
         for (uint32_t i = 0; i < n; i++) {
             const uint32_t idx = key[i] & 0xff;
-            ((gwnddialog *)lv[idx])->top = first;
+            ((rdialog *)lv[idx])->focus = first;
             g_gupdate_calls.vupdate((gobj *)lv[idx], gupdate_sites[GU_DIALOG]);
             first = 0;
         }

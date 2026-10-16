@@ -365,3 +365,13 @@ From the asm (2026-10-17):
   past 3 reads the neighbouring .rdata: PORT-DEBT emotion-kind-range); death returns before the draw; frozen or not on a
   whole sub-step it still draws with the last alpha and uv; only x, the top y, the colour and the uv of its four
   vertices are written (the rest stays the constructor's zeros).
+
+## 31. The dialog clears the input on every sub-step it runs, and fades at a fixed rate
+
+GoWndDialog's update `FUN_0049b390` (`src/gwnddialog.c`, from the asm 2026-10-17): unless a pausable dialog is frozen,
+the input is cleared on every sub-step, whole or not (not in the sub-step it dies); its fade moves by 0.075 per whole
+sub-step, not scaled by the pacer's step (GoWndText's is); a picked line's label is copied to 0x5a1d50 only when non-empty
+(the old label stays); a dismissed dialog can still be picked in the sub-step its reveal completes; the fast reveal is
+held bit 0, not the confirm keys; a no-select dialog forces its hover on, so 0x10000 confirms anywhere; the mouse's line
+tests differ at the left edge between the first sub-step taking input (cur_x < ftol(edge)) and a moved mouse
+(edge ≤ (double)(cur_x + 16)).

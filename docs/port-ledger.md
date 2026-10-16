@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**452 functions / 162,899 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.36% of bytes); 349 with an rhost hook.
+**453 functions / 164,273 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.50% of bytes); 350 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -252,6 +252,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x499010` | `sub_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
 | `0x49a050` | `method_GoWndDemo_virtual_8_49A050` | 27 | `demo_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x49a9f0` | `sub_49A9F0` | 2450 | `dialog_draw` | src/rdialog.c, src/rdialog.h |
+| `0x49b390` | `method_GoWndDialog_virtual_8_49B390` | 1374 | `dialog_update` | src/gwnddialog.c, src/gwnddialog.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49c450` | `sub_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |

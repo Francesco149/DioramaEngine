@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoWndDialog's update; the per-state work list
+- `src/gwnddialog.c` (a worktree subagent's compile-only draft, reviewed against the asm): `FUN_0049b390` (the dialog's
+  fade, input while focused with the mouse's line, the reveal and its tick, the pick / cancel through 0x49a750, the
+  selection's wrap and the moved mouse's line, the closing fade; the input cleared each sub-step it runs). `rdialog`'s
+  fields named; gupdate.c uses them. Sounds and picks gated (PORT-DEBT dialog-calls). Quirk #31.
+- rhost: the hybrid's notes tally GoActor's states and GoXx's subs by index (FRONT's work list). Two drafts stay out of
+  the tree because their functions never run in the corpus (GoWndZzz's update — the title's time-attack menu —, GoXx
+  sub 31): `$DIORAMA_EPHE/drafts/`.
+- Evidence: corpus --check PASS; hybrid 295 port functions → 9/9 = pure (14,040 dialog updates, 84 picks, 4 cancels); the
+  standalone port presents 600 frames.
+
 ## 2026-10-17 — GoEmotion's and GoWndText's updates
 - `src/gemotion.c` / `src/gwndtext.c` (drafted compile-only by two worktree subagents in parallel, reviewed here against
   the asm): `FUN_0048d800` (the balloon follows its owner, walks its kind's cells, fades in over 15 / out over 25 after the

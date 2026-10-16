@@ -4,7 +4,7 @@
  * icon left of the text; the advance cue (0x49dde0, facewin0.dds) bottom-right while the reader may go on; one
  * text object per line (the first line's reveal; the others, choices, once it is complete), the unselected
  * choices dimmed; the cursor (menucursor.dds) behind the selected one. Retail layout; tools/rhost binds the
- * globals to retail's. The window's logic (0x49b390, 0x49a750 …) is not ported. */
+ * globals to retail's. Its update: gwnddialog.c; the setters (0x49a2f0 …) and the pick (0x49a750) are not ported. */
 #pragma once
 #include <stdint.h>
 #include "drawlist.h"
@@ -14,26 +14,42 @@
 #define RDIALOG_LINES 17
 
 typedef struct rdialog_line {             /* 0x15C bytes */
-    char str[0x104];                      /* +0x000 marked-up text (SJIS); empty: not drawn */
+    char str[0x100];                      /* +0x000 marked-up text (SJIS); empty: not drawn */
+    uint32_t fn;                          /* +0x100 the pick's callback (0x49a750 calls it; 0: none) */
     float x, y;                           /* +0x104 offset from the text origin */
-    uint8_t unk_10c[0x50];                /* a string the update copies to 0x5a1d50 when the line is picked */
+    char label[0x50];                     /* +0x10C a script label: picked, the update copies it (non-empty) to 0x5a1d50,
+                                           * the pick runs it (0x43e070) */
 } rdialog_line;
 
 typedef struct rdialog {                  /* GoWndDialog (ctor 0x49a7e0; 0x160..0x18DC zeroed there) */
     uint8_t unk_000[0x160];               /* GoBase */
     rdialog_line line[RDIALOG_LINES];     /* +0x160 [0] the message, 1.. the choices */
     int32_t no_select;                    /* +0x187C 0: lines 1.. are choices (dimmed unless selected, the cursor) */
-    uint8_t unk_1880[4];                  /* lines (the update wraps the selection in 1..n − 1) */
-    float fade;                           /* +0x1884 0..1: the alpha (as the float-bits factor) */
+    uint32_t lines;                       /* +0x1880 the lines (the update wraps the selection in 1..lines − 1) */
+    float fade;                           /* +0x1884 0..1: the alpha (as the float-bits factor); ± 0.075 a whole sub-step */
     uint32_t reveal;                      /* +0x1888 the first line's reveal (rtextline.reveal) */
-    uint8_t unk_188c[0xc];
+    int32_t glyphs;                       /* +0x188C the first line's glyphs << 16 (0x7FFF0000: empty): the reveal's end */
+    uint32_t t_open;                      /* +0x1890 the pacer's last_ms when it last took input (0x49a7b0): the game
+                                           * update's order */
+    int32_t order;                        /* +0x1894 its record's key0 (1 − it) & 0xFFFFFF | 0x03000000 (no writer found:
+                                           * 0 from the ctor) */
     int32_t cue_t;                        /* +0x1898 the advance cue's frames (0: none) */
-    uint8_t unk_189c[4];
+    int32_t tick;                         /* +0x189C the reveal's sub-steps since its last tick sound */
     uint8_t revealed;                     /* +0x18A0 the first line complete: the choices drawn too */
-    uint8_t input;                        /* +0x18A1 takes input: the cursor drawn */
-    uint8_t unk_18a2[4];
-    uint8_t focus;                        /* +0x18A6 0: dimmed (rgb 0x7F7F7F, choices 0x586868), no cue */
-    uint8_t unk_18a7[4];
+    uint8_t input;                        /* +0x18A1 takes input: the cursor drawn (0x49a7b0 sets it, t_open) */
+    uint8_t pausable;                     /* +0x18A2 frozen while the update is (0x577d07; no writer found) */
+    uint8_t grew;                         /* +0x18A3 the revealed glyphs' count changed (the setters set it too) */
+    uint8_t fast;                         /* +0x18A4 the reveal at 3 glyphs a sub-step (else 7/16) */
+    uint8_t dismiss;                      /* +0x18A5 the script let it go: revealed fast, closed once shown */
+    uint8_t focus;                        /* +0x18A6 0: dimmed (rgb 0x7F7F7F, choices 0x586868), no cue; the game update
+                                           * sets it on the first dialog in its order, clears it on the others */
+    uint8_t hover;                        /* +0x18A7 the mouse picked the selection (button 0x10000 confirms it); no_select:
+                                           * always */
+    uint8_t released;                     /* +0x18A8 the confirm keys (0x12000, 0x16000 with a cancel line) seen up while
+                                           * taking input */
+    uint8_t closing;                      /* +0x18A9 picked / cancelled / dismissed: it fades out and dies (the script's
+                                           * wait 0x496d40 reads it) */
+    uint8_t tick_se;                      /* +0x18AA the reveal's tick sound (the setter's flag, 0x49a34a) */
     uint8_t frameless;                    /* +0x18AB no frame drawn */
     uint8_t clear;                        /* +0x18AC the first line's layout clears the texture; the draw resets it
                                            * after the first line once revealed */
@@ -45,12 +61,16 @@ typedef struct rdialog {                  /* GoWndDialog (ctor 0x49a7e0; 0x160..
                                            * 255 its room only */
     uint8_t unk_18c8[4];
     int32_t sel;                          /* +0x18CC the selected line */
-    uint8_t unk_18d0[0xc];
+    uint8_t unk_18d0[4];
+    int32_t cancel;                       /* +0x18D4 the line button 0x4000 picks (−1: none) */
+    uint8_t took;                         /* +0x18D8 it took input at the previous whole sub-step */
+    uint8_t unk_18d9[3];
     rtext text[RDIALOG_LINES];            /* +0x18DC one text object per line */
 } rdialog;
 
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(sizeof(rdialog_line) == 0x15c && __builtin_offsetof(rdialog_line, x) == 0x104, "rdialog_line");
+_Static_assert(__builtin_offsetof(rdialog_line, fn) == 0x100 && __builtin_offsetof(rdialog_line, label) == 0x10c, "rdialog_line");
 _Static_assert(__builtin_offsetof(rdialog, line) == 0x160 && __builtin_offsetof(rdialog, no_select) == 0x187c, "rdialog");
 _Static_assert(__builtin_offsetof(rdialog, fade) == 0x1884 && __builtin_offsetof(rdialog, reveal) == 0x1888, "rdialog");
 _Static_assert(__builtin_offsetof(rdialog, cue_t) == 0x1898 && __builtin_offsetof(rdialog, revealed) == 0x18a0, "rdialog");
@@ -59,6 +79,13 @@ _Static_assert(__builtin_offsetof(rdialog, frameless) == 0x18ab && __builtin_off
 _Static_assert(__builtin_offsetof(rdialog, x) == 0x18b0 && __builtin_offsetof(rdialog, h) == 0x18bc, "rdialog");
 _Static_assert(__builtin_offsetof(rdialog, cursor_w) == 0x18c0 && __builtin_offsetof(rdialog, icon) == 0x18c4, "rdialog");
 _Static_assert(__builtin_offsetof(rdialog, sel) == 0x18cc && __builtin_offsetof(rdialog, text) == 0x18dc, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, lines) == 0x1880 && __builtin_offsetof(rdialog, glyphs) == 0x188c, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, t_open) == 0x1890 && __builtin_offsetof(rdialog, order) == 0x1894, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, tick) == 0x189c && __builtin_offsetof(rdialog, pausable) == 0x18a2, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, grew) == 0x18a3 && __builtin_offsetof(rdialog, dismiss) == 0x18a5, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, hover) == 0x18a7 && __builtin_offsetof(rdialog, closing) == 0x18a9, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, tick_se) == 0x18aa && __builtin_offsetof(rdialog, cancel) == 0x18d4, "rdialog");
+_Static_assert(__builtin_offsetof(rdialog, took) == 0x18d8, "rdialog");
 _Static_assert(sizeof(rdialog) == 0x2558, "rdialog");
 #endif
 

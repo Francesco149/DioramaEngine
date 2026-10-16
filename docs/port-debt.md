@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**66 open debts** — stub 48, simplified 18, hardcode 0, scaffold 0
+**67 open debts** — stub 49, simplified 18, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -39,11 +39,12 @@
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:29 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:36 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
-| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:434 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
-| `particle-calls` | stub | `0x42a760` | src/gupdate.c:528 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:30 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:37 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:428 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
+| `particle-calls` | stub | `0x42a760` | src/gupdate.c:522 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
+| `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:18 | the pick (the line's callback, its label's script 0x43e070) and the sound effects (0x4432a0) are not ported — the port's own build picks nothing, plays none |
 | `wndtext-calls` | stub | `0x4432a0` | src/gwndtext.c:16 | the sound effects (the hide toggle's, the reveal's tick) are not ported — the |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
