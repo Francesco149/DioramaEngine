@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**403 functions / 143,637 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.30% of bytes); 310 with an rhost hook.
+**405 functions / 144,381 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (15.38% of bytes); 312 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -167,6 +167,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x443080` | `Obj442980__Update_443080` | 240 | `fade_update` | src/gfade.c, src/gfade.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `sub_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
+| `0x444190` | `Obj444270__sub_444190` | 215 | `hud_color` | src/rhud.c, src/rhud.h |
+| `0x4442c0` | `sub_4442C0` | 529 | `hud_update` | src/rhud.c, src/rhud.h |
 | `0x4444e0` | `sub_4444E0` | 1825 | `hud_quads` | src/rhud.c, src/rhud.h |
 | `0x444c10` | `sub_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
 | `0x444d60` | `sub_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |

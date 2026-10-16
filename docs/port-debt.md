@@ -31,7 +31,7 @@
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:26 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4352c0` | src/gupdate.c:33 | the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0, the HUD objects' update |
+| `update-calls` | stub | `0x4352c0` | src/gupdate.c:33 | the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0 and the objects' virtual |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:90 | a difficulty past 2 makes retail read the |

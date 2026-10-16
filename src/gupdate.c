@@ -30,12 +30,12 @@ gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, 0,
                            0, cb_hud, 0 };
-/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0, the HUD objects' update
- * (0x4442c0) and the objects' virtual updates are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(update-calls, stub, 0x4352c0): the time attack's start (0x4a0a20), 0x4352c0, 0x42ecf0 and the objects' virtual
+ * updates are not ported — the port's own build calls nothing there */
 static void no_call(void) {}
 static void no_obj(void *o) {}
 static void no_vupdate(gobj *o, uint32_t site) {}
-gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_obj, no_vupdate };
+gupdate_calls g_gupdate_calls = { no_call, no_obj, no_call, no_vupdate };
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 const float *g_identity = s_identity;
 
@@ -295,7 +295,7 @@ void game_update(void)
     g_gupdate_calls.u42ecf0();
     if (!frozen && *g_genv.on)
         for (int k = 0; k < 3; k++)
-            if (g_hud.objs[k].on) g_gupdate_calls.hud_obj(&g_hud.objs[k]);
+            if (g_hud.objs[k].on) hud_update(&g_hud.objs[k]);   /* 0x4442c0 */
     update_one(GP_WNDZZZ, GU_WNDZZZ);
     /* the dialogs: the open ones' bit 0 cleared; ordered by |(last_ms − opened) << 8| (their index in the low byte), the
      * first marked top; each updated (whatever its state) */

@@ -9,6 +9,8 @@
 #include "pstats.h"
 #include "rdevice.h"
 #include "rxform.h"
+#include "gobj.h"
+#include "gregion.h"
 
 #define DEV (g_rd->dev)
 
@@ -27,9 +29,10 @@ static rhud_dyn s_dyn = {
 static int32_t s_charged[4], s_pulse, s_ring[3];
 static float s_ring_rot, s_exp_base;
 static uint8_t s_lift;
+static gplayer *s_player;
 rhud_refs g_hud = { &s_hidden_a, &s_hidden_b, &s_color, &s_tex, s_icons, &s_ta_on, &s_ta_hold, &s_ta_unset,
                     &s_ta_now, &s_ta_split, &s_ta_stage, s_ta_records, &s_timer_font, &s_tex_quads, &s_tex_bar, s_objs, &s_dyn,
-                    s_charged + 1, &s_pulse, s_ring, &s_ring_rot, &s_exp_base, &s_lift };
+                    s_charged + 1, &s_pulse, s_ring, &s_ring_rot, &s_exp_base, &s_lift, &s_player };
 
 const float hud_quad_tab[36] = {
     94.5f, 453.5f, 40.0f, 8.0f, 0.5625f, 0.203125f, 0.15625f, 0.03125f,
@@ -445,4 +448,62 @@ void banner_draw(void *rec, rbanner *b)
     }
     uint32_t start;
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}
+
+static inline float hf32(long double x) { volatile float v = (float)x; return v; }
+
+/* FUN_00444190: the bar's colour — color_lo's low three bytes moved toward color_hi's by hp / max_hp, each difference × the
+ * ratio truncated (fistp, the precision in force) and summed with carries into the byte above; the alpha color_lo's */
+void hud_color(rhud *h)
+{
+    const float t = hf32((long double)h->hp / h->max_hp);
+    const uint32_t lo = h->color_lo, hi = h->color_hi;
+    const int32_t d2 = (int32_t)(hi >> 16 & 0xff) - (int32_t)(lo >> 16 & 0xff);
+    const int32_t d1 = (int32_t)(hi >> 8 & 0xff) - (int32_t)(lo >> 8 & 0xff);
+    const int32_t d0 = (int32_t)(hi & 0xff) - (int32_t)(lo & 0xff);
+    uint32_t c = (uint32_t)(int64_t)((long double)d2 * t) << 8;
+    c += (uint32_t)(int64_t)((long double)d1 * t);
+    c = (c << 8) + lo;
+    h->color = (uint32_t)(int64_t)((long double)t * d0) + c;
+}
+
+/* FUN_004442c0 (from the game update while the environment runs): the main object sets the sword ring's angles from the
+ * swords held (the third: 135 / 15 / 255; else the second: 135 / 315; else the first: 135 / 0), turns the ring by 12 × the
+ * player's switch direction (0: 1, clamped to ±1) until it reaches the worn sword's angle (0, 120 — 180 with the second's
+ * ring —, 240), wraps it into [0, 360) and pulses by 3 while no text window is open; every object then moves its trailing
+ * HP toward its HP by rate × max_hp (no overshoot) and, if it had to, recolours (0x444190: a tail call) */
+void hud_update(rhud *h)
+{
+    rhud_refs *g = &g_hud;
+    if (!h->kind) {
+        int32_t r1 = 0;
+        g->ring[0] = g->ring[1] = g->ring[2] = 0;
+        if (g_ps->count[2] > -1) r1 = 15, g->ring[2] = 255, g->ring[0] = 135;
+        else if (g_ps->count[1] > -1) r1 = 315, g->ring[0] = 135;
+        else if (g_ps->count[0] > -1) g->ring[0] = 135;
+        g->ring[1] = r1;
+        const float d = hf32((long double)(*g->player)->sw_dir);
+        const float v = d == 0.0f ? 1.0f : d > 1.0f ? 1.0f : d < -1.0f ? -1.0f : d;
+        float r = *g->ring_rot;
+        int turn = 0;
+        switch (g_ps->sword) {
+        case 0: turn = r != 0.0f; break;
+        case 1: turn = r != (r1 == 315 ? 180.0f : 120.0f); break;   /* .rdata 0x5308c4 / 0x52e7d8 */
+        case 2: turn = r != 240.0; break;                            /* 0x52daa0 */
+        }
+        if (turn) r = *g->ring_rot = hf32((long double)r + (long double)v * 12.0);   /* 0x52daf0 */
+        if (r == 360.0f) *g->ring_rot = 0.0f;                        /* 0x5308c0 */
+        else if (r < 0.0f) *g->ring_rot = hf32((long double)r + 360.0);   /* 0x5308b8 */
+        if (!g_gobj.pool[GP_WNDTEXT].n) *g->pulse += 3;
+    }
+    if (h->hp_trail == h->hp) return;
+    const float step = hf32((long double)h->max_hp * h->rate);
+    if (h->hp_trail > h->hp) {
+        h->hp_trail = hf32((long double)h->hp_trail - step);
+        if (h->hp >= h->hp_trail) h->hp_trail = h->hp;
+    } else {
+        h->hp_trail = hf32((long double)h->hp_trail + step);
+        if (h->hp <= h->hp_trail) h->hp_trail = h->hp;
+    }
+    hud_color(h);
 }

@@ -118,8 +118,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `pump_frame`: the port's own frame is it; the input poll, the pause menu's opening, the credits roll's update, the lag
   notice and the device reset behind gates: PORT-DEBT frame-calls); with the frame's render setup `0x4dd770` / `0x4d7bc0`,
   the ripples' ageing `0x43c1e0`, the meshes' homing `0x4362f0` / `0x48efd0` and the light constants `0x4daf50`
-  (`src/rscene.c`: the point lights 0x5e6218 [4] packed into VS c8..). **★ NEXT: the HUD objects' update `0x4442c0`**,
-  then **the map load `0x43fac0`** (2 KB: the map
+  (`src/rscene.c`: the point lights 0x5e6218 [4] packed into VS c8..), the HUD objects' update `0x4442c0` / `0x444190`
+  (`src/rhud.c`; the ring's turn unrun: no sword switch in the corpus). **★ NEXT: the map load `0x43fac0`** (2 KB: the map
   record's demo / title branches, the region load `0x43e070`, the player's placement `0x43f4a0`, the BGM, the archives'
   marks — behind a gate from the map change), or the input poll `0x4d3fe0` / the pause menu's opening `0x446380`.
   Then the text objects' setup / release `0x4df590` /

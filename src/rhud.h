@@ -26,24 +26,32 @@ typedef struct rhud_refs {                /* where the HUD's inputs live (retail
     struct rhud *objs;                    /* 0x567700: three HUD objects, 0x44 apart */
     struct rhud_dyn *dyn;                 /* 0x567628 */
     const int32_t *charged;               /* 0x57a0d8: by worn sword; 1 picks render mode 0xC1 and pulses the gauge */
-    const int32_t *pulse;                 /* 0x57a128: the pulse's counter */
-    const int32_t *ring;                  /* 0x57a12c: three ring angles (0: not shown) */
-    const float *ring_rot;                /* 0x57a138: the ring's rotation */
+    int32_t *pulse;                       /* 0x57a128: the pulse's counter */
+    int32_t *ring;                        /* 0x57a12c: three ring angles (0: not shown) */
+    float *ring_rot;                      /* 0x57a138: the ring's rotation */
     const float *exp_base;                /* 0x57a11c: the Exp the level started at */
     const uint8_t *lift;                  /* 0x578c10: 1 moves the counters down 48 */
+    struct gplayer *const *player;        /* 0x578a80 (its sword switch's direction turns the ring) */
 } rhud_refs;
 extern rhud_refs g_hud;
 
 typedef struct rhud {                     /* 0x44 bytes: a HUD object (thiscall) */
-    uint32_t unk_0;
+    uint32_t kind;                        /* +0x00 0: the main one (its update also turns the sword ring) */
     int32_t on;                           /* +0x04 */
     uint8_t flags;                        /* +0x08 bit 2: show the HP numbers */
-    uint8_t unk_9[0x27];
+    uint8_t unk_9[0x17];
+    uint32_t color_lo, color_hi;          /* +0x20 / +0x24 the bar's colour at 0 / at max_hp (0x444190) */
+    uint8_t unk_28[4];
+    float rate;                           /* +0x2C the trail's step: × max_hp per update */
     float hp;                             /* +0x30 */
     float hp_trail;                       /* +0x34 the bar's trailing value (its own quad while it differs) */
     float max_hp;                         /* +0x38 */
-    uint8_t unk_3c[8];
+    uint8_t unk_3c[4];
+    uint32_t color;                       /* +0x40 */
 } rhud;
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(rhud) == 0x44 && __builtin_offsetof(rhud, rate) == 0x2c && __builtin_offsetof(rhud, color) == 0x40, "rhud");
+#endif
 
 typedef struct rhud_dyn {                 /* retail .data 0x567628: quads the HUD rewrites as it builds them */
     float emel_uv[4];                     /* 0x567628 an Emel digit's (u written) */
@@ -74,6 +82,8 @@ void hud_quads(rhud *h, rtlvert1 *out, int32_t *n);                             
 void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n);                               /* FUN_00444c10 (thiscall) */
 void hud_bar(rhud *h);                                                            /* FUN_00444d60 (thiscall) */
 void hud_task(void *rec, uint32_t arg);                                           /* FUN_00437d30 (the HUD's render task) */
+void hud_color(rhud *h);                                                          /* FUN_00444190 (thiscall) */
+void hud_update(rhud *h);                                                         /* FUN_004442c0 (thiscall) */
 
 typedef struct rbanner {                  /* a screen banner (its update 0x4b7d00 counts `count` down from 150 and queues
                                              the draw on layer 13) */

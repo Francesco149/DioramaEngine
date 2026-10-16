@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the HUD objects' update
+- `src/rhud.c`: `FUN_004442c0` (the main object sets the sword ring's angles from the swords held, turns the ring by 12 ×
+  the player's switch direction toward the worn sword's angle, wraps it, pulses while no text window is open; every
+  object's trailing HP steps toward its HP by rate × max_hp) and `FUN_00444190` (the bar's colour: the low three bytes
+  lerped by HP / max with truncating fistp, carries into the byte above). `rhud` fields named; `gplayer.sw_dir` +0x6B4.
+  The game update calls it directly.
+- Evidence: corpus --check PASS; verify 0 divergences (hud_update 333,537, hud_color 27,529); hybrid 257 port functions →
+  9/9 = pure; the standalone port presents 600 frames. The ring's turn / wrap never runs in the corpus.
+
 ## 2026-10-16 — the light constants
 - `src/rscene.c`: `FUN_004daf50` (VS c4..c7 the projection's transpose, c1 the fog pair, c0; the ambient light term as the
   texture factor — 1 + x's float bits, clamped, `>> 15` unmasked, the three OR'd with retail's shifts —; c20 / c21 / c18;
