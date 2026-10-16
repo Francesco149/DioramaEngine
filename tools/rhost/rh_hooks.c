@@ -68,6 +68,8 @@
 #include "d3denum.h"
 #include "gframe.h"
 #include "gobj.h"
+#include "gload.h"
+#include "crt.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -122,6 +124,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ANI_GET, H_ANI_LOAD, H_ANI_FIND, H_ANI_FRAME, H_ANITEX_CREATE, H_ANITEX_UPLOAD, H_IMG32_CLEAR, H_IMG16_CLEAR,
        H_IMG32_RLE, H_IMG16_RLE, H_WNDTEXT_DRAW, H_RD_ENUM, H_RD_CLAMP, H_RD_CAPS, H_RD_INIT,
        H_FRAME_PRE, H_RS_SCENE_RESET, H_RS_C3_RESET, H_RS_LIGHTS_RESET,
+       H_GLOAD, H_GLOAD_CKPT, H_NNK_ENCRYPT, H_FPU_SETUP, H_FOG_PARAM, H_FOG_SLOT, H_FOG_PUT, H_ANI_FREE,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -325,7 +328,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * and system COM code it calls directly (DirectShow) behaves by its stack. Hooks entered from the
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
-enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET };
+enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -389,7 +392,28 @@ static void b_destroy(gobj *o, uint32_t site)
     const uint32_t a[1] = { 1 };
     gate_call(G32(G32(A(o)) + 4), sp, A(o), a, 1);
 }
-static void b_gload(void) { gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }
+static int32_t b_gload(void) { return (int32_t)gate_call(0x4405c0u, gate_sp_framepre(), 0, NULL, 0); }   /* gload replaced: its entry hook */
+/* the map change FUN_004405c0 (sub esp,2Ch; 3 pushes): its call sites 0x4406a7 0x4406e7 (→ 0x4d54f0, two pushed arguments)
+ * 0x4407a6 (→ 0x4c5dd0) 0x4407b0 0x4407ba 0x4407c4 0x440807 (→ 0x4397e0 0x4391e0 0x43b290 0x43aaa0, ECX) 0x440878 (→ 0x43fac0)
+ * 0x4408a0 (→ 0x4dc250) run at its body ESP, entry − 0x38 */
+static long g_gl_gates[9];
+static uint32_t gate_sp_gload(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_GLOAD) rh_fatal("gates: a map-change call site outside 0x4405c0");
+    g_gl_gates[k]++;
+    return g_gc_esp[g_gc_n - 1] - 0x38;
+}
+static void b_fade_load(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(0), 0, a, 2); }
+static void b_fade(int32_t ms, int32_t all) { const uint32_t a[2] = { (uint32_t)ms, (uint32_t)all }; gate_call(0x4d54f0u, gate_sp_gload(1), 0, a, 2); }
+static void b_view(void) { gate_call(0x4c5dd0u, gate_sp_gload(2), 0, NULL, 0); }
+static void b_regions_reset(void *m) { gate_call(0x4397e0u, gate_sp_gload(3), A(m), NULL, 0); }
+static void b_region0(void *m) { gate_call(0x4391e0u, gate_sp_gload(4), A(m), NULL, 0); }
+static void b_fog_reset(gfog *m) { gate_call(0x43b290u, gate_sp_gload(5), A(m), NULL, 0); }
+static void b_zones_reset(void *m) { gate_call(0x43aaa0u, gate_sp_gload(6), A(m), NULL, 0); }
+static int32_t b_map_load(void) { return (int32_t)gate_call(0x43fac0u, gate_sp_gload(7), 0, NULL, 0); }
+static void b_tex_sweep(void) { gate_call(0x4dc250u, gate_sp_gload(8), 0, NULL, 0); }
+/* retail's CRT _control87 (FLIRT __control87; the x87 word and, SSE2 present, MXCSR) */
+static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl *)(uint32_t, uint32_t))(uintptr_t)0x4f8054u)(v, m); }
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
  * and esp,~7; sub esp,53Ch; 3 pushes): its entry ESP from a replaced 0x401cd0, or from GoWndText's draw FUN_0049e040
  * (push ebp; and esp,~3Fh; sub esp,634h; 3 pushes) calling it at 0x49e2fd / 0x49e3f0 (one pushed argument each) */
@@ -489,6 +513,16 @@ static void bind_port(void)
     g_gframe = (gframe_refs){ (uint32_t *)(uintptr_t)0x578bf4u, (uint32_t *)(uintptr_t)0x57a184u, (uint32_t *)(uintptr_t)0x578c08u,
                               (uint8_t *)(uintptr_t)0x5db114u, (uint8_t *)(uintptr_t)0x56eed0u, (uint8_t *)(uintptr_t)0x56eed1u,
                               b_objs_reset, b_gload };
+    g_gload = (gload_refs){ (uint8_t *)(uintptr_t)0x579818u, (uint8_t *)(uintptr_t)0x578cb8u, (gvisit *)(uintptr_t)0x5798ccu,
+                            (int32_t *)(uintptr_t)0x579cfcu, (float *)(uintptr_t)0x57a0e8u, (float *)(uintptr_t)0x57a0f4u,
+                            (float *)(uintptr_t)0x57a144u, (int32_t *)(uintptr_t)0x579cf0u, (uint8_t *)(uintptr_t)0x577cf5u,
+                            (uint32_t *)(uintptr_t)0x577cfcu, (uint32_t *)(uintptr_t)0x577cf8u, (const uint8_t *)(uintptr_t)0x577d04u,
+                            (uint8_t *)(uintptr_t)0x577cf4u, (uint8_t *)(uintptr_t)0x5a1d40u, (char *)(uintptr_t)0x5a1d50u,
+                            (const uint32_t *)(uintptr_t)0x5780f8u, (void *)(uintptr_t)0x579708u, (gfog *)(uintptr_t)0x5797b8u,
+                            (void *)(uintptr_t)0x57980cu, (aso_file *)(uintptr_t)0x57bfb8u, (gplayer **)(uintptr_t)0x578a80u };
+    g_gload_calls = (gload_calls){ b_fade_load, b_fade, b_view, b_regions_reset, b_region0, b_fog_reset, b_zones_reset, b_map_load,
+                                   b_tex_sweep };
+    g_sys.control87 = b_control87;
     r_sleepex = iat_lookup("SleepEx");
     if (!r_sleepex) rh_fatal("bind: retail's SleepEx");
     g_sys.SleepEx = b_sleepex;
@@ -535,6 +569,7 @@ static void check_port_tables(void)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
+    if (memcmp(gload_diff_mul, (const void *)(uintptr_t)0x5305a0u, sizeof gload_diff_mul)) rh_fatal("port table: the difficulty multipliers differ from retail");
     if (strcmp((const char *)(uintptr_t)0x53a8a8u, "HAL") || strcmp((const char *)(uintptr_t)0x53a8a4u, "REF")) rh_fatal("port table: the device type names differ from retail");
     for (int k = 0; k < ANI_N; k++)
         if (strcmp(ani_names[k], (const char *)(uintptr_t)G32(0x557000u + 4 * k))) rh_fatal("port table: archive name %d differs from retail", k);
@@ -548,7 +583,7 @@ static void check_port_tables(void)
         if (c < 0x37 && *(const int8_t *)(uintptr_t)(0x5358b4u + c) != str_hexval(c)) rh_fatal("port table: hex digit %02x differs from retail", c);
     }
     rh_log("port tables: %d vertex declarations, %d shader records, %d shaders by light count, the wind / water constants, "
-           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the square root's table, the archive names, GoWndText's quads, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
+           "the text tags, the cosine table, the system font's widths, the byte-to-unit table, the difficulty names, item 22's prices, the HUD's quads, the dialog's frame and cue, the flare's sprites, the square root's table, the difficulty multipliers, the archive names, GoWndText's quads, the character classes = retail\n", RS_NDECL, RS_NSHADER, RS_VS_N);
 }
 static void pre_full(hframe *f) { if (rh_shadow_begin()) f->aux[7] = 1; }
 static void port_measure(void *c) { ((hframe *)c)->aux[0] = (uint8_t)pacer_measure(); }
@@ -2058,6 +2093,143 @@ static long g_os[2];     /* sweeps, resets */
 static void rep_objs_sweep(hframe *f) { g_os[0]++; gc_push(GC_OBJSWEEP, f->esp); objs_sweep(); gc_pop(); }
 static void rep_objs_reset(hframe *f) { g_os[1]++; gc_push(GC_OBJRESET, f->esp); objs_reset(); gc_pop(); }
 
+/* ---- the map change (src/gload.c). gload: replace only (an entry hook: frame_pre's gate enters it; its unported callees
+ * through retail call gates). The checkpoint: a full-state shadow (the game block's checkpointed bytes and the checkpoint:
+ * retail's outcome saved, the pre-state put back, the port run, compared, retail's outcome put back) + replace; its
+ * cipher as the decipher's; the FPU set-up: the x87 control word and MXCSR (the port's run through retail's _control87);
+ * the fog zones' parameters (pure: the 7 floats), slot and put (full-state: n, the 16 zones' on bytes, zone 0's
+ * parameters) ---- */
+static long g_gmc[5];     /* map changes: "continue", "load", "timeattack_init", other; with the player */
+static void rep_gload(hframe *f)
+{
+    const char *m = g_gload.visit->mode;
+    g_gmc[!crt_stricmp("continue", m) ? 0 : !crt_stricmp("load", m) ? 1 : !crt_stricmp("timeattack_init", m) ? 2 : 3]++;
+    g_gmc[4] += *g_gload.player != 0;
+    gc_push(GC_GLOAD, f->esp);
+    f->r_eax = (uint32_t)gload();
+    gc_pop();
+}
+static void snap_gckpt(uint8_t *b) { memcpy(b, g_gload.live, GBLOCK_CKPT); memcpy(b + GBLOCK_CKPT, g_gload.ckpt, GBLOCK_CKPT); }
+static void put_gckpt(const uint8_t *b) { memcpy(g_gload.live, b, GBLOCK_CKPT); memcpy(g_gload.ckpt, b + GBLOCK_CKPT, GBLOCK_CKPT); }
+static void pre_gckpt(hframe *f) { if ((f->buf = malloc(3 * 2 * GBLOCK_CKPT))) snap_gckpt(f->buf); }
+static void post_gckpt(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + 2 * GBLOCK_CKPT, *port = ret + 2 * GBLOCK_CKPT;
+    snap_gckpt(ret);
+    put_gckpt(pre);
+    gload_ckpt();
+    snap_gckpt(port);
+    put_gckpt(ret);
+    f->h->compared++;
+    if (memcmp(port, ret, 2 * GBLOCK_CKPT)) {
+        uint32_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%08x: retail %02x port %02x", i < GBLOCK_CKPT ? 0x579818u + i : 0x578cb8u + i - GBLOCK_CKPT, ret[i], port[i]);
+    }
+}
+static void rep_gckpt(hframe *f) { gload_ckpt(); }
+static void post_nnk_encrypt(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *b = (uint8_t *)(uintptr_t)f->a[1], *c = f->buf;
+    nnk_encrypt(f->a[0], c, c + f->n);
+    f->h->compared++;
+    if (memcmp(c, b, f->n)) {
+        size_t i = 0; while (c[i] == b[i]) i++;
+        diverged(f->h, "seed %x len %u: first byte %u retail %02x port %02x", f->a[0], (unsigned)f->n, (unsigned)i, b[i], c[i]);
+    }
+}
+static void rep_nnk_encrypt(hframe *f) { nnk_encrypt(f->a[0], (uint8_t *)(uintptr_t)f->a[1], (uint8_t *)(uintptr_t)f->a[2]); }
+static void fpu_get(uint32_t *cw, uint32_t *mx)
+{
+    uint16_t c; uint32_t m;
+    __asm__ volatile("fnstcw %0\n\tstmxcsr %1" : "=m"(c), "=m"(m));
+    *cw = c; *mx = m;
+}
+static void fpu_put(uint32_t cw, uint32_t mx)
+{
+    uint16_t c = (uint16_t)cw;
+    __asm__ volatile("fldcw %0\n\tldmxcsr %1" : : "m"(c), "m"(mx));
+}
+static uint32_t g_fpu[5];   /* fpu_setup: calls that changed the x87 word; the first one's before (word, MXCSR), after */
+static void pre_fpu(hframe *f) { fpu_get(&f->aux[0], &f->aux[1]); }
+static void post_fpu(hframe *f)
+{
+    uint32_t rcw, rmx, pcw, pmx;
+    fpu_get(&rcw, &rmx);
+    if (rcw != f->aux[0] && !g_fpu[0]++) g_fpu[1] = f->aux[0], g_fpu[2] = f->aux[1], g_fpu[3] = rcw, g_fpu[4] = rmx;
+    fpu_put(f->aux[0], f->aux[1]);
+    const uint32_t r = fpu_setup();
+    fpu_get(&pcw, &pmx);
+    fpu_put(rcw, rmx);
+    f->h->compared++;
+    if (pcw != rcw || pmx != rmx || r != f->r_eax)
+        diverged(f->h, "from cw %04x mxcsr %08x: retail cw %04x mxcsr %08x eax %08x, port cw %04x mxcsr %08x eax %08x", f->aux[0],
+                 f->aux[1], rcw, rmx, f->r_eax, pcw, pmx, r);
+}
+static void rep_fpu(hframe *f) { f->r_eax = fpu_setup(); }
+static float a_f32(uint32_t v) { float x; memcpy(&x, &v, 4); return x; }
+static void post_fog_param(hframe *f)
+{
+    float p[7];
+    fog_param(p, f->a[0], a_f32(f->a[1]), a_f32(f->a[2]), a_f32(f->a[3]));
+    f->h->compared++;
+    if (memcmp(p, (const void *)(uintptr_t)f->ecx, sizeof p) || f->r_eax != (f->a[0] & 0xff)) {
+        const uint32_t *r = (const uint32_t *)(uintptr_t)f->ecx, *q = (const uint32_t *)p;
+        int i = 0; while (i < 7 && r[i] == q[i]) i++;
+        diverged(f->h, "rgb %06x: float %d retail %08x port %08x (eax %08x)", f->a[0], i, i < 7 ? r[i] : 0, i < 7 ? q[i] : 0, f->r_eax);
+    }
+}
+static void rep_fog_param(hframe *f)
+{
+    fog_param((float *)(uintptr_t)f->ecx, f->a[0], a_f32(f->a[1]), a_f32(f->a[2]), a_f32(f->a[3]));
+    f->r_eax = f->a[0] & 0xff;
+}
+/* the snapshot: n, the 16 zones' on bytes, zone 0's parameters */
+static void fog_snap(const gfog *m, uint32_t *b)
+{
+    b[0] = m->n;
+    for (int i = 0; i < 16; i++) b[1 + i] = m->zone[i].on;
+    memcpy(b + 17, m->zone[0].param, 28);
+}
+static void fog_restore(gfog *m, const uint32_t *b)
+{
+    m->n = b[0];
+    for (int i = 0; i < 16; i++) m->zone[i].on = (uint8_t)b[1 + i];
+    memcpy(m->zone[0].param, b + 17, 28);
+}
+#define FOG_SNAP 24
+static void pre_fog(hframe *f) { if ((f->buf = malloc(3 * 4 * FOG_SNAP))) fog_snap((const gfog *)(uintptr_t)f->ecx, f->buf); }
+static void post_fog(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    gfog *m = (gfog *)(uintptr_t)f->ecx;
+    uint32_t *pre = f->buf, *ret = pre + FOG_SNAP, *port = ret + FOG_SNAP, r = f->r_eax;
+    fog_snap(m, ret);
+    fog_restore(m, pre);
+    if (f->h == &H[H_FOG_SLOT]) r = (uint32_t)fog_slot(m);
+    else fog_put(m, (const float *)(uintptr_t)f->a[0]);
+    fog_snap(m, port);
+    fog_restore(m, ret);
+    f->h->compared++;
+    if (r != f->r_eax) diverged(f->h, "fog %08x n %u: retail %08x port %08x", f->ecx, pre[0], f->r_eax, r);
+    else if (memcmp(port, ret, 4 * FOG_SNAP)) {
+        int i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "fog %08x n %u: dword %d (n, on 1..16, zone 0's parameters 17..): retail %08x port %08x", f->ecx, pre[0], i, ret[i], port[i]);
+    }
+}
+static long g_fog[2];    /* zone slots taken, puts */
+static void rep_fog_slot(hframe *f) { g_fog[0]++; f->r_eax = (uint32_t)fog_slot((gfog *)(uintptr_t)f->ecx); }
+static void rep_fog_put(hframe *f)
+{
+    gfog *m = (gfog *)(uintptr_t)f->ecx;
+    g_fog[1]++;
+    f->r_eax = m->zone[0].on ? A(m->zone) : 0;   /* retail's EAX: the zones, or 0x43b210's slot (zone 0 free: 0) */
+    fog_put(m, (const float *)(uintptr_t)f->a[0]);
+}
+static long g_af[2];     /* ani_free: calls, of loaded archives */
+static void rep_ani_free(hframe *f) { ani_file *a = (ani_file *)(uintptr_t)f->ecx; g_af[0]++; g_af[1] += a->data != 0; ani_free(a); }
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -2267,6 +2439,14 @@ static hook_t H[H_N] = {
     [H_RS_SCENE_RESET]  = { "rs_scene_reset",      0x4d9110u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_C3_RESET]     = { "rs_c3_reset",         0x4d91e0u, 0, pre_scene, post_scene, rep_scene },
     [H_RS_LIGHTS_RESET] = { "rs_lights_reset",     0x4dab30u, 0, pre_scene, post_scene, rep_scene },
+    [H_GLOAD]           = { "gload",               0x4405c0u, 0, NULL, NULL, rep_gload, .entry = 1 },   /* frame_pre's gate */
+    [H_GLOAD_CKPT]      = { "gload_ckpt",          0x4457f0u, 0, pre_gckpt, post_gckpt, rep_gckpt },
+    [H_NNK_ENCRYPT]     = { "nnk_encrypt",         0x4e5070u, 0, pre_nnk_decrypt, post_nnk_encrypt, rep_nnk_encrypt },
+    [H_FPU_SETUP]       = { "fpu_setup",           0x406760u, 0, pre_fpu, post_fpu, rep_fpu },
+    [H_FOG_PARAM]       = { "fog_param",           0x43b2d0u, 16, NULL, post_fog_param, rep_fog_param },
+    [H_FOG_SLOT]        = { "fog_slot",            0x43b210u, 0, pre_fog, post_fog, rep_fog_slot },
+    [H_FOG_PUT]         = { "fog_put",             0x43b340u, 4, pre_fog, post_fog, rep_fog_put },
+    [H_ANI_FREE]        = { "ani_free",            0x4010c0u, 0, NULL, NULL, rep_ani_free },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep },
     [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
@@ -2406,6 +2586,15 @@ void rh_hooks_report(void)
     if (H[H_IMG32_RLE].mode == 1 || H[H_IMG16_RLE].mode == 1) rh_log("hook-note img_rle pixels 32-bit %ld 16-bit %ld\n", g_rle[0], g_rle[1]);
     if (H[H_RD_ENUM].mode == 1) rh_log("hook-note rd_enum_devices adapters %ld devices %ld modes %ld\n", g_rde[0], g_rde[1], g_rde[2]);
     if (H[H_FRAME_PRE].mode == 2) rh_log("hook-note frame_pre calls %ld scene changes %ld continue/load %ld\n", g_fp[0], g_fp[1], g_fp[2]);
+    if (H[H_GLOAD].mode == 2)
+        rh_log("hook-note gload continue %ld load %ld timeattack_init %ld other %ld (player %ld); gates fade %ld/%ld view %ld regions %ld/%ld "
+               "fog %ld zones %ld map_load %ld tex_sweep %ld\n", g_gmc[0], g_gmc[1], g_gmc[2], g_gmc[3], g_gmc[4], g_gl_gates[0], g_gl_gates[1],
+               g_gl_gates[2], g_gl_gates[3], g_gl_gates[4], g_gl_gates[5], g_gl_gates[6], g_gl_gates[7], g_gl_gates[8]);
+    if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);
+    if (H[H_FPU_SETUP].mode == 1)
+        rh_log("hook-note fpu_setup changed the x87 word %u times; the first: cw %04x mxcsr %08x -> cw %04x mxcsr %08x\n", g_fpu[0],
+               g_fpu[1], g_fpu[2], g_fpu[3], g_fpu[4]);
+    if (H[H_ANI_FREE].mode == 2) rh_log("hook-note ani_free calls %ld of loaded archives %ld\n", g_af[0], g_af[1]);
     if (H[H_POOL_FREE].mode == 2) rh_log("hook-note pool frees %ld allocs %ld (full %ld)\n", g_pl[0], g_pl[1], g_pl[2]);
     if (H[H_ACTOR_KILL].mode == 2) rh_log("hook-note actor_kill calls %ld of live actors %ld\n", g_ak[0], g_ak[1]);
     if (H[H_OBJS_SWEEP].mode == 2 || H[H_OBJS_RESET].mode == 2)

@@ -3,6 +3,21 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the map change
+- `src/gload.c`: `FUN_004405c0` (frame_pre's bit 0, 206 times in the corpus: every map change; a `"continue"` deciphers the
+  checkpoint 0x578cb8 over the game block 0x579818 and resumes where it was taken, `"load"` fades the sounds and checkpoints
+  at the end, `"timeattack_init"` clears the run's times; then the map index advances, the visit block 0x5798cc resets, the
+  default special textures, the managers, every .aso freed and every animation archive unmarked around the map load, the
+  unmarked ones freed after it), the checkpoint `FUN_004457f0` (the player's position less +0x4d8 + +0x408, the block
+  copied and enciphered by `FUN_004e5070`, `src/nnk.c`), `FUN_00406760` (`_control87` → 24-bit precision; through
+  `g_sys.control87`, rhost: retail's CRT), the fog zones `FUN_0043b2d0` / `FUN_0043b210` / `FUN_0043b340`, `FUN_004010c0`
+  (`src/ani.c`), `_stricmp` `FUN_004f8ded` (`src/crt.c`: CP932's tolower = ASCII's). Retires PORT-DEBT frame-pre-calls (the
+  port's frame_pre calls gload); its eight unported callees are PORT-DEBT gload-calls behind gates (9 scrub-before sites).
+- Quirk #5 measured: the logo movie leaves the x87 word at 037f; the first map change's `0x406760` sets 007f.
+- Evidence: corpus --check PASS with the 9 sites; verify 0 divergences (gload_ckpt 72, nnk_encrypt 115, fpu_setup 412,
+  fog_param 404, fog_slot 206, fog_put 386); hybrid 214 port
+  functions → 9/9 = pure (206 map changes: 14 continue, 5 load, 187 other; 1,462 gated calls).
+
 ## 2026-10-16 — the object pools
 - `src/gobj.c`: the yeti mempool (`yeti/core/mempool.h`; head 0x24 bytes: base, slots, live, n, low, cap, flags, align,
   block) — its alloc (`FUN_00435d20` + 24 byte-identical copies) and free (`FUN_00435c70` + 24); the 23 GoBase classes'

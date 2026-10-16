@@ -6,10 +6,11 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**348 functions / 126,601 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.49% of bytes); 261 with an rhost hook.
+**357 functions / 128,059 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (13.64% of bytes); 269 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
+| `0x4010c0` | `ArchiveFile__Free_4010C0` | 32 | `ani_free` | src/ani.c, src/ani.h |
 | `0x4010e0` | `ArchiveFile__FindEntry_4010E0` | 62 | `ani_find` | src/ani.c, src/ani.h |
 | `0x401120` | `ArchiveFile__GetEntryData_401120` | 80 | `ani_frame_index` | src/ani.c, src/ani.h |
 | `0x401540` | `ArchiveFile__Load_401540` | 622 | `ani_load` | src/ani.c, src/ani.h |
@@ -22,6 +23,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x403770` | `ItemQueue__MoveToOther_403770` | 100 | `pool_free` | src/gobj.c |
 | `0x403940` | `Vec3Length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
 | `0x4039a0` | `Vec3Normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
+| `0x406760` | `sub_406760` | 70 | `fpu_setup` | src/gload.c, src/gload.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
 | `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/rdevice.h |
 | `0x408720` | `SetFullscreenMode_408720` | 248 |  | src/app.c |
@@ -115,6 +117,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x437d30` | `sub_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
 | `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43ac40` | `PoolManager43AC40__Remove_43AC40` | 100 | `pool_free` | src/gobj.c |
+| `0x43b210` | `Obj43B210__AllocEntry_43B210` | 58 | `fog_slot` | src/gload.c, src/gload.h |
+| `0x43b2d0` | `Entry28_43B__SetColorAndParams_43B2D0` | 102 | `fog_param` | src/gload.c, src/gload.h |
+| `0x43b340` | `Obj43B210__SetData_43B340` | 38 | `fog_put` | src/gload.c, src/gload.h |
 | `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `D3D_SetShaderConstants_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43bd80` | `sub_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
@@ -127,6 +132,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43da10` | `PoolManager43DB00__Alloc_43DA10` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `D3D_SetSamplerStateCached_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
+| `0x4405c0` | `sub_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
 | `0x442750` | `sub_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
 | `0x4429d0` | `sub_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
 | `0x444040` | `sub_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
@@ -135,6 +141,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444c10` | `sub_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
 | `0x444d60` | `sub_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `sub_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
+| `0x4457f0` | `sub_4457F0` | 167 | `gload_ckpt` | src/gload.c, src/gload.h |
 | `0x445960` | `sub_445960` | 40 | `ps_item_price` | src/pstats.c, src/pstats.h |
 | `0x4459a0` | `FormatTime_4459A0` | 140 | `fmt_time` | src/rtitle.c, src/rtitle.h |
 | `0x445a40` | `PoolManager445B30__Alloc_445A40` | 234 | `pool_alloc` | src/gobj.c |
@@ -335,6 +342,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e4e70` | `Obj4E4E__sub_4E4E70` | 20 | `rs_draw_tree` | src/rmesh.c, src/rmesh.h |
 | `0x4e4e90` | `Obj4E4E__TraverseAndDispatch4800_4E4E90` | 73 | `rs_walk_models_culled` | src/rmesh.c, src/rmesh.h |
 | `0x4e4ee0` | `sub_4E4EE0` | 128 | `rs_draw_tree_morphed` | src/rmesh.c, src/rmesh.h |
+| `0x4e5070` | `Decrypt_4E5070` | 41 | `nnk_encrypt` | src/nnk.c, src/nnk.h |
 | `0x4e5480` | `sub_4E5480` | 449 | `rs_quad` | src/rsprite.c, src/rsprite.h |
 | `0x4e5b00` | `sub_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4ec910` | `sub_4EC910` | 15 |  | src/rtext.c |
@@ -354,6 +362,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f0500` | `sub_4F0500` | 2501 | `rd_enum_devices` | src/d3denum.c, src/d3denum.h |
 | `0x4f0ed0` | `sub_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
+| `0x4f8ded` | `StreamGuard_4F8DED` | 82 |  | src/crt.c, src/crt.h |
 | `0x4fbf30` | `_swap` | 34 |  | src/crt.c |
 | `0x4fbf60` | `_shortsort` | 131 |  | src/crt.c |
 | `0x4fbff0` | `_qsort` | 589 | `crt_qsort` | src/crt.c, src/crt.h |

@@ -64,6 +64,13 @@ status line (f300…f3000). Which precision each piece of game logic actually ru
 measured per function (log the CW at hooks) before porting float code; a faithful port has to
 reproduce it.
 
+What sets it back (2026-10-16, measured): the map change `0x4405c0` calls `0x406760` twice per change —
+`_control87` to denormals kept, every exception masked, round to nearest, affine infinity, **24-bit
+precision** (`_PC_24`). In all 9 corpus scenarios it changes the word exactly once: `037f → 007f` at the
+first map change (MXCSR 0x1fa1 untouched); every later call finds 007f already. So boot → logo movie →
+title runs at 64-bit until the first map change, the game at 24-bit after it. The port calls the same
+`_control87` sequence (`src/gload.c fpu_setup`; rhost: retail's CRT).
+
 ## 6. "Key = value" defines the key "Key "
 
 The ini reader (`FUN_004c7a00` tokenizer → `FUN_004cc180`) collapses runs of blanks but keeps one

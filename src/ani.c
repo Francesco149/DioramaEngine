@@ -110,6 +110,16 @@ int32_t ani_load(ani_file *f, int32_t id)
     return 0;
 }
 
+/* FUN_004010c0: the unpacked file freed (retail's delete[]), unmarked */
+void ani_free(ani_file *f)
+{
+    if (f->data) {
+        g_sys.delete_arr(f->data);
+        f->data = 0;
+    }
+    f->used = 0;
+}
+
 /* FUN_004010e0: the entry with `id`, else the fallback (also when the file has no entries) */
 ani_ent *ani_find(ani_file *f, int32_t id)
 {

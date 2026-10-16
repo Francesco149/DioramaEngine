@@ -19,9 +19,12 @@ static void *real_new_arr(uint32_t n) { return malloc(n ? n : 1); }   /* MSVC ne
 static void real_delete_arr(void *p) { free(p); }
 
 #ifdef _WIN32
+#include <float.h>
 static uint32_t real_SleepEx(uint32_t ms, int alertable) { return SleepEx(ms, alertable); }
+static uint32_t real_control87(uint32_t v, uint32_t m) { return _control87(v, m); }
 #else
 static uint32_t real_SleepEx(uint32_t ms, int alertable) { (void)ms; (void)alertable; return 0; }
+static uint32_t real_control87(uint32_t v, uint32_t m) { (void)v; (void)m; return 0; }   /* host tests: no x87 control */
 #endif
 
-sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr, real_SleepEx };
+sysapi_t g_sys = { real_timeGetTime, real_qpc, real_qpf, real_new_arr, real_delete_arr, real_SleepEx, real_control87 };

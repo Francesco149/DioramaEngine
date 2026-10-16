@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "gload.h"
 #include "gobj.h"
 #include "pacer.h"
 #include "rscene.h"
@@ -7,11 +8,7 @@
 
 static uint32_t s_flags, s_saved_lights[20], s_578c08;
 static uint8_t s_yield, s_timer_on, s_timer_held;
-static void no_call(void) {}
-gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held,
-                         /* PORT-DEBT(frame-pre-calls, stub, 0x4405c0): the continue / load is not ported — the port's own
-                          * build calls nothing there */
-                         objs_reset, no_call };
+gframe_refs g_gframe = { &s_flags, s_saved_lights, &s_578c08, &s_yield, &s_timer_on, &s_timer_held, objs_reset, gload };
 
 /* FUN_0040bce0: with the credits roll's timer running, one alertable 1 ms sleep (its callback may run); held */
 void timer_hold(void)
@@ -29,7 +26,7 @@ void timer_release(void)
 
 /* FUN_004461d0: bit 1 — the object pools reset (0x436900), the renderer's scene reset, c3 and the default lights,
  * the light terms copied into the save block in the order 4, 3, 0, 1, 2, 0x578c08 = 0, one forced lag step; bit 0
- * (the flags re-read after bit 1) — around the continue / load (0x4405c0) the timer held and the yield flag off, one
+ * (the flags re-read after bit 1) — around the map change (gload) the timer held and the yield flag off, one
  * forced lag step */
 int32_t frame_pre(void)
 {

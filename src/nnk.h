@@ -59,6 +59,7 @@ extern nnk_vfs **g_nnk;                 /* DAT_005db118 the mounted VFS (nnk_ope
 extern uint32_t *g_nnk_read_since_yield; /* DAT_005db110 bytes read since the last yield (quirk #3) */
 
 void nnk_decrypt(uint32_t seed, uint8_t *p, uint8_t *end);                       /* FUN_004e5b00 */
+void nnk_encrypt(uint32_t seed, uint8_t *p, uint8_t *end);                       /* FUN_004e5070 */
 uint32_t nnk_hash(const char *s);                                                /* FUN_004d2d30 */
 char *nnk_collapse(const char *src, char *dst);                                  /* FUN_004d3660 */
 int32_t nnk_load_index(const char *path, nnk_rec **tab, char **names,

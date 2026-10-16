@@ -66,3 +66,17 @@ void crt_qsort(void *base, uint32_t num, uint32_t width, crt_cmp cmp)
         lo = lostk[sp]; hi = histk[sp];
     }
 }
+
+/* FUN_004f8ded (_stricmp): with the locale changed (WinMain's setlocale(LC_ALL, "jpn")) _stricmp_l, whose CP932 tolower
+ * maps only A..Z — the same as __ascii_stricmp: bytes lowered A..Z → a..z, compared to the first difference or NUL */
+int crt_stricmp(const char *a, const char *b)
+{
+    int f, l;
+    do {
+        f = (unsigned char)*a++;
+        if (f >= 'A' && f <= 'Z') f += 'a' - 'A';
+        l = (unsigned char)*b++;
+        if (l >= 'A' && l <= 'Z') l += 'a' - 'A';
+    } while (f && f == l);
+    return f - l;
+}

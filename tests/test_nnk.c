@@ -36,6 +36,20 @@ TEST(nnk_cipher_roundtrip_and_seed0)
     for (int i = 0; i < 3; i++) { s *= 15625u; CHECK_EQ(z[i], (uint8_t)(0 - (uint8_t)(s >> 16))); }
 }
 
+TEST(nnk_encrypt_inverse)
+{
+    uint8_t a[64], b[64], c[64];
+    for (int i = 0; i < 64; i++) a[i] = b[i] = c[i] = (uint8_t)(i * 13 + 5);
+    nnk_encrypt(NNK_SEED, a, a + 64);            /* FUN_004e5070 = the formula's inverse of the decipher */
+    encrypt(c, 64);
+    CHECK(!memcmp(a, c, 64));
+    nnk_encrypt(0xfd39af0au, a, a + 64);         /* the checkpoint's seed, round trip */
+    nnk_decrypt(0xfd39af0au, a, a + 64);
+    CHECK(!memcmp(a, c, 64));
+    nnk_encrypt(0, a, a + 64);                   /* seed 0: untouched */
+    CHECK(!memcmp(a, c, 64));
+}
+
 TEST(nnk_hash_values)
 {
     CHECK_EQ(nnk_hash(""), 0);

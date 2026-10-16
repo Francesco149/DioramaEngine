@@ -68,4 +68,5 @@ extern const char *const ani_names[ANI_N];      /* .data 0x557000 (checked = ret
 ani_file *ani_get(int32_t id);                                       /* FUN_00401cd0 (cdecl) */
 int32_t ani_load(ani_file *f, int32_t id);                           /* FUN_00401540 (thiscall) */
 ani_ent *ani_find(ani_file *f, int32_t id);                          /* FUN_004010e0 (thiscall) */
+void ani_free(ani_file *f);                                          /* FUN_004010c0 (thiscall) */
 uint32_t ani_frame_index(ani_file *f, int32_t id, uint32_t dir, uint32_t k);   /* FUN_00401120 (thiscall) */

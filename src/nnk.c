@@ -28,6 +28,16 @@ void nnk_decrypt(uint32_t seed, uint8_t *p, uint8_t *end)
     }
 }
 
+/* FUN_004e5070: its inverse (the checkpoint's cipher) */
+void nnk_encrypt(uint32_t seed, uint8_t *p, uint8_t *end)
+{
+    if (!seed) return;
+    for (; p < end; p++) {
+        seed *= 15625u;
+        *p = (uint8_t)(*p + (uint8_t)(seed >> 16));
+    }
+}
+
 /* FUN_004d2d30: name hash — 5-bit-staggered sum of (byte - 32), mod 0xFFF1 */
 uint32_t nnk_hash(const char *s)
 {

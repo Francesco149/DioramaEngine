@@ -97,3 +97,15 @@ TEST(crt_qsort_unstable_order)
              v[6].tag, v[7].tag, v[8].tag, v[9].tag, v[10].tag, v[11].tag);
     CHECK_STR(d, "10 6 8 4 1 3 11 7 9 2 0 5");
 }
+
+TEST(crt_stricmp_ascii)
+{
+    CHECK_EQ(crt_stricmp("continue", "continue"), 0);
+    CHECK_EQ(crt_stricmp("LOAD", "load"), 0);
+    CHECK(crt_stricmp("load", "") > 0);
+    CHECK(crt_stricmp("", "load") < 0);
+    CHECK(crt_stricmp("timeattack_init", "timeattack_") > 0);
+    CHECK_EQ(crt_stricmp("_", "_"), 0);
+    CHECK(crt_stricmp("[", "A") < 0);            /* lowered, not raised: "A" → 0x61 > "[" 0x5b */
+    CHECK_EQ(crt_stricmp("\x83A", "\x83a"), 0); /* a lead byte's trail is lowered too (byte-wise) */
+}

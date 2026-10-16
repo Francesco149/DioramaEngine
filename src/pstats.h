@@ -33,7 +33,9 @@ typedef struct pstate {                   /* retail 0x5799d0 */
     uint8_t unk_260[0x18];
     int32_t sword, armor, shield;         /* +0x278 worn ids (−1: none) */
     int32_t nacc;                         /* +0x284 accessory slots in use */
-    uint8_t unk_288[0x1c];
+    uint8_t unk_288[0x14];
+    int32_t unk_29c;                      /* +0x29C the spawn argument as the map load keeps it (0x5798dc) */
+    uint8_t unk_2a0[4];
     int32_t emel;                         /* +0x2A4 the second counter on the status panel */
 } pstate;
 
@@ -58,7 +60,8 @@ typedef struct pequip_fx {                /* 16 dwords: the equipment's effects 
 _Static_assert(sizeof(pequip) == 152 && sizeof(pstats) == 0x34 && sizeof(pequip_fx) == 0x40, "pstats");
 _Static_assert(__builtin_offsetof(pstate, next_exp) == 0xec && __builtin_offsetof(pstate, count) == 0xf8, "pstate");
 _Static_assert(__builtin_offsetof(pstate, difficulty) == 0x25c && __builtin_offsetof(pstate, sword) == 0x278, "pstate");
-_Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && sizeof(pitem) == 184, "pstate");
+_Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && __builtin_offsetof(pstate, unk_29c) == 0x29c && sizeof(pitem) == 184,
+               "pstate");
 _Static_assert(__builtin_offsetof(pitem, price) == 0x20 && __builtin_offsetof(pitem, power) == 0x24, "pitem");
 #endif
 
