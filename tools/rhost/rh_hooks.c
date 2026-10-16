@@ -123,7 +123,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_RS_QUAD, H_RS_CH_RESET, H_RS_CH_TEX, H_RS_CH_MODE, H_HUD_TEXT, H_HUD_TIME, H_HUD_DRAW, H_RM_ICON15, H_RM_ICON20,
        H_PS_ITEM_PRICE, H_RS_CH_TEXT, H_SH_CGRID12, H_SH_CGRID4, H_SH_LIST, H_SH_PANEL, H_SH_PANEL2, H_SH_QTY, H_SH_UPGRADE,
        H_SH_UPANEL, H_SH_URESULT, H_SH_DRAW, H_RS_VB_QUADS_VS3, H_VB_PUT2, H_HUD_QUADS, H_HUD_GAUGE, H_HUD_BAR, H_HUD_TASK, H_CREDITS_DRAW, H_RS_CH_TEX_ID, H_PIC_DRAW, H_APPROACH, H_FMT_TIME, H_TITLE_RANK, H_TITLE_DRAW,
-       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW,
+       H_RS_GLOW, H_RS_VB_TRIS_VS17, H_BOSS1_DRAW, H_FX_SPIN, H_FX_RIBBON, H_SKY_DRAW, H_SKY_UPDATE,
        H_ANIM_POSE, H_ACTOR_DRAW, H_BOSS1_PART, H_FX_PARTICLE, H_POPUP_DRAW, H_FX_BILL, H_FX_BILL_SHADOW,
        H_RS_FIT_WIDE, H_RS_FIT_WIDE_Y, H_TITLE_PREVIEW, H_FLASH_DRAW, H_BANNER_DRAW, H_LOCUS_DRAW, H_LOCUS_TRAIL, H_DIALOG_DRAW, H_DIALOG_CUE, H_RIPPLES_DRAW,
        H_VEC3_LEN, H_VEC3_NORM, H_GOXX_TRAIL, H_GOXX_FLARE,
@@ -820,6 +820,8 @@ static void bind_port(void)
     g_ps_update = (ps_update_refs){ (const pcurve *)(uintptr_t)0x578aa0u, (int32_t *)(uintptr_t)0x579cc4u, (int32_t *)(uintptr_t)0x57a020u,
                                     (float *)(uintptr_t)0x57a11cu, (gplayer *const *)(uintptr_t)0x578a80u };
     g_gpause_calls = (gpause_calls){ b_menu_new, b_menu_open };
+    g_rsky = (rsky_refs){ (const int32_t *)(uintptr_t)0x579ce0u, (const uint8_t *)(uintptr_t)0x578c00u, (const float *)(uintptr_t)0x57977cu,
+                          (void (*)(drawrec *, uint32_t))(uintptr_t)0x498010u };
     g_rinput = (rinput_refs){ (int32_t *)(uintptr_t)0x5db224u, (ginput *)(uintptr_t)0x5db228u, (rin_dev *)(uintptr_t)0x5db290u,
                               (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae14u, (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae18u,
                               (struct IDirectInputDevice8A *const *)(uintptr_t)0x5dae24u, (const uint8_t *)(uintptr_t)0x569dc0u,
@@ -1929,6 +1931,8 @@ static void rep_fx_ribbon(hframe *f)
 }
 static long g_sky;
 static void rep_sky_draw(hframe *f) { g_sky++; sky_draw((drawrec *)(uintptr_t)f->a[0], (rsky *)(uintptr_t)f->a[1]); }
+static long g_skyu;
+static void rep_sky_update(hframe *f) { g_skyu++; sky_update((rsky *)(uintptr_t)f->ecx); }
 static long g_pose[3];   /* anim_pose (hooked calls): calls, tracks sampled, blended (blend != 0) */
 static void rep_anim_pose(hframe *f)
 {
@@ -3311,6 +3315,7 @@ static hook_t H[H_N] = {
     [H_FX_SPIN]         = { "fx_spin_draw",        0x4b7b10u, 0, NULL, NULL, rep_fx_spin, .entry = 1 },
     [H_FX_RIBBON]       = { "fx_ribbon_draw",      0x4bb280u, 0, NULL, NULL, rep_fx_ribbon, .entry = 1 },
     [H_SKY_DRAW]        = { "sky_draw",            0x498010u, 0, NULL, NULL, rep_sky_draw, .entry = 1 },
+    [H_SKY_UPDATE]      = { "sky_update",          0x4981a0u, 0, NULL, NULL, rep_sky_update, .entry = 1 },   /* GoSkyBox's slot 2: virtual calls */
     [H_ANIM_POSE]       = { "anim_pose",           0x4e3b80u, 0x18, NULL, NULL, rep_anim_pose },
     [H_ACTOR_DRAW]      = { "actor_draw",          0x429a00u, 0, NULL, NULL, rep_actor_draw, .entry = 1 },
     [H_BOSS1_PART]      = { "boss1_part_draw",     0x46fa20u, 0, NULL, NULL, rep_boss1_part, .entry = 1 },
@@ -3536,6 +3541,7 @@ void rh_hooks_report(void)
     if (H[H_FX_SPIN].mode == 2) rh_log("hook-note fx_spin_draw calls %ld fading %ld opaque %ld\n", g_fxs[0], g_fxs[1], g_fxs[2]);
     if (H[H_FX_RIBBON].mode == 2) rh_log("hook-note fx_ribbon_draw calls %ld segments %ld saturated %ld\n", g_fxr[0], g_fxr[1], g_fxr[2]);
     if (H[H_SKY_DRAW].mode == 2) rh_log("hook-note sky_draw calls %ld\n", g_sky);
+    if (H[H_SKY_UPDATE].mode == 2) rh_log("hook-note sky_update calls %ld\n", g_skyu);
     if (H[H_ANIM_POSE].mode == 2) rh_log("hook-note anim_pose (hooked calls) %ld tracks %ld blended %ld\n", g_pose[0], g_pose[1], g_pose[2]);
     if (H[H_ACTOR_DRAW].mode == 2)
         rh_log("hook-note actor_draw models %ld (no context %ld; uv-scrolled %ld, 0xAB %ld) strips %ld camera-facing %ld world quads %ld; "

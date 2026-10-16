@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-16 — the sky box's update
+- `src/rfx.c`: `FUN_004981a0` (GoSkyBox's virtual update: following the camera, the box moves to the camera's subject;
+  with the layer-12 overlay its draw is queued on layer 5 — the sequence key, 10000 × its squared distance to the eye —,
+  else drawn now). The first class update behind an entry hook (the game update's virtual-update gate enters it).
+- Evidence: hybrid 275 port functions → 9/9 = pure (40,508 updates); the standalone port presents 600 frames.
+
 ## 2026-10-16 — the player's status auras
 - `src/pstats.c`: `FUN_0044f1b0` (with a player, each status bit 1 / 8 / 0x10 / 0x20 of 0x57a0f8 without its aura spawns
   effect 137 / 140 / 138 / 139 on the player's stats into `gplayer.aura[]`, placed on its transform; effect and transform

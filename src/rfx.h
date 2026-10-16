@@ -130,6 +130,14 @@ extern IDirect3DBaseTexture9 **g_imgtex;
 void fx_spin_draw(drawrec *r, rfx_spin *e);       /* FUN_004b7b10 */
 void fx_ribbon_draw(drawrec *r, rfx_ribbon *e);   /* FUN_004bb280 */
 void sky_draw(drawrec *r, rsky *s);               /* FUN_00498010 */
+typedef struct rsky_refs {                /* the sky box's update's inputs (retail addresses in the comments) */
+    const int32_t *unk_579ce0;            /* 0x579ce0 non-zero: no sky (the map load clears it) */
+    const uint8_t *follow;                /* 0x578c00 the view follows the camera */
+    const float *subj;                    /* 0x57977c [3] the camera's subject (gcams.subj): the sky box follows it */
+    void (*cb)(drawrec *r, uint32_t arg); /* the record's callback: retail 0x498010 (sky_draw) */
+} rsky_refs;
+extern rsky_refs g_rsky;
+void sky_update(rsky *s);                 /* FUN_004981a0 (thiscall: GoSkyBox's virtual update) */
 void fx_particle_draw(drawrec *r, rfx_particle *p);   /* FUN_004a47c0 */
 void popup_draw(drawrec *r, rpopup *w);           /* FUN_004905b0 */
 void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */

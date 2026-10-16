@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**428 functions / 155,765 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.60% of bytes); 329 with an rhost hook.
+**429 functions / 155,996 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (16.62% of bytes); 330 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -229,6 +229,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x497010` | `PoolManager497100__Alloc_497010` | 234 | `pool_alloc` | src/gobj.c |
 | `0x497100` | `PoolManager497100__Remove_497100` | 100 | `pool_free` | src/gobj.c |
 | `0x498010` | `sub_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
+| `0x4981a0` | `method_GoSkyBox_virtual_8_4981A0` | 231 | `sky_update` | src/rfx.c, src/rfx.h |
 | `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |

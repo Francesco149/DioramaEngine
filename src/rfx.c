@@ -3,6 +3,10 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "rfx.h"
+#include "crt.h"
+#include "rscene.h"
+#include "drawlist.h"
+#include "rflush.h"
 #include "rstate.h"
 #include "rxform.h"
 #include "rview.h"
@@ -345,4 +349,33 @@ void flash_draw(drawrec *r, rflash *f)
     memcpy(p, f->v, 0x60);
     d3dvbuf_unlock(vb);
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}
+
+static void sky_cb(drawrec *r, uint32_t arg) { sky_draw(r, (rsky *)(uintptr_t)arg); }
+static int32_t s_579ce0;
+static uint8_t s_follow;
+static float s_subj[3];
+rsky_refs g_rsky = { &s_579ce0, &s_follow, s_subj, sky_cb };
+
+static inline float sf32(long double x) { volatile float v = (float)x; return v; }
+
+/* FUN_004981a0: following the camera (and 0x579ce0 clear), the box moves to the camera's subject; with the layer-12 overlay
+ * (or the scene's unk_2a8) it queues its draw on layer 5 — the sequence's key, 10000 × its squared distance to the eye
+ * the depth key —, else draws now */
+void sky_update(rsky *s)
+{
+    if (*g_rsky.unk_579ce0 || !*g_rsky.follow) return;
+    s->world._41 = g_rsky.subj[0];
+    s->world._42 = g_rsky.subj[1];
+    s->world._43 = g_rsky.subj[2];
+    if (!(g_scene->overlay | g_scene->unk_2a8)) { sky_draw(0, s); return; }
+    drawrec_cb *r = draw_alloc(5, 0, 36);
+    if (!r) return;
+    const float dx = sf32((long double)g_view->eye[0] - s->world._41);
+    const float dy = sf32((long double)g_view->eye[1] - s->world._42);
+    const float dz = sf32((long double)g_view->eye[2] - s->world._43);
+    r->h.key0 = (int32_t)(g_rspecial->seq++ & 0xffffffu);
+    r->h.key1 = crt_ftol(((long double)dy * dy + (long double)dx * dx + (long double)dz * dz) * 10000.0);   /* .rdata 0x531250 */
+    r->fn = g_rsky.cb;
+    r->arg = (uint32_t)(uintptr_t)s;
 }
