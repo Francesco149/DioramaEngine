@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the state dispatchers
+- `src/gdispatch.c`: GoScript's `FUN_00494700` (the interpreter while unfrozen on a whole sub-step), GoWndDemo's
+  `FUN_0049a050` (by +0x2C0: 0 / 1), GoActor's `FUN_00448f20` (by +0x160 through the table .data 0x567848), GoXx's
+  `FUN_004ae610` (by +0x12 ≤ 0x20 through the jump table .text 0x4ae6c8) — their targets tail-called through gates
+  (PORT-DEBT dispatch-calls). rhost: tail gates at the entry ESP + 4 keep the return slot; scrub-before kinds 6–8.
+- Evidence: corpus --check PASS; hybrid 292 port functions → 9/9 = pure; the standalone port presents 600 frames. The
+  first two hybrids crashed every scenario around frame 3600 — the gate's return address over the hook's return slot,
+  then GoActor's index read from gobj.kind (+0x164) instead of +0x160; found by replacing each alone.
+
 ## 2026-10-16 — GoParticle's update
 - `src/gupdate.c`: `FUN_0048ff70` (its system stepped — `0x42a760`, gated —; none left: dead; unless held or frozen:
   the transform from the local one, 0x48fe50, and with an attack on: the hit sphere — the position raised, the radius the

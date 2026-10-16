@@ -132,9 +132,9 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `0x44f1b0`, the cursor `0x4352c0` (`src/rcursor.c`, + `0x434d00` `0x434e50` `0x4c63e0`, its draw `0x435040`;
   quirk #29; its fades / aim / draw unrun: rhost's mouse never moves). **★ NEXT:** the objects' virtual updates (the game update's 24
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0`, GoPopup's
-  `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` done (its step `0x42a760`, 8 KB, gated); next the dispatchers (GoActor's
-  `0x448f20`, GoXx's `0x4ae610`, GoWndDemo's `0x49a050`: tail calls by state — gates at entry + 4), GoEmotion's
-  `0x48d800`, GoWndText's `0x49e700`; GoScript's `0x494700` → the interpreter
+  `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` (its step `0x42a760`, 8 KB, gated), the dispatchers GoScript's `0x494700` /
+  GoWndDemo's `0x49a050` / GoActor's `0x448f20` / GoXx's `0x4ae610` done; next GoEmotion's `0x48d800`, GoWndText's
+  `0x49e700` (subagent drafts under review), then the per-state updates behind the dispatchers; GoScript's `0x494700` → the interpreter
   `0x491660`). Skip for now: `0x4c03c0`
   (Steam / Galaxy stats: whited out under rhost, never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,

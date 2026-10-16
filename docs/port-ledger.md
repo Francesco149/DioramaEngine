@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4175 functions, 938608 bytes -->
-**446 functions / 160,988 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.15% of bytes); 343 with an rhost hook.
+**450 functions / 161,235 bytes** cited, of 4,175 non-library functions / 938,608 bytes in `ys6_win_dx9.exe` (17.18% of bytes); 347 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -204,6 +204,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x447270` | `sub_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x448da0` | `Obj448DA0__DecCounts_448DA0` | 47 | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
 | `0x448ed0` | `ActorObj448__Method448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
+| `0x448f20` | `GoActor__Dispatch8_448F20` | 15 | `actor_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x448f30` | `ActorObj448__GetAdjustedPosition_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
@@ -231,6 +232,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
 | `0x4905b0` | `sub_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
 | `0x490800` | `method_GoPopup_virtual_8_490800` | 359 | `popup_update` | src/rfx.c, src/rfx.h |
+| `0x494700` | `GoScript__vf8` | 24 | `script_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x495150` | `sub_495150` | 122 | `box_test` | src/gmath.c, src/gmath.h |
 | `0x495df0` | `MempoolAlloc_495DF0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x495ee0` | `MempoolAlloc_495EE0` | 234 | `pool_alloc` | src/gobj.c |
@@ -247,6 +249,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
 | `0x498a20` | `sub_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x499010` | `sub_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
+| `0x49a050` | `method_GoWndDemo_virtual_8_49A050` | 27 | `demo_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x49a9f0` | `sub_49A9F0` | 2450 | `dialog_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
@@ -265,6 +268,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a5410` | `sub_4A5410` | 1351 | `goxx_trail_draw` | src/rgoxx.c, src/rgoxx.h |
 | `0x4a5960` | `sub_4A5960` | 1513 | `goxx_flare_draw` | src/rgoxx.c, src/rgoxx.h |
 | `0x4a5f50` | `sub_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
+| `0x4ae610` | `method_GoXx_virtual_8_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
 | `0x4b7780` | `sub_4B7780` | 905 | `banner_draw` | src/rhud.c, src/rhud.h |

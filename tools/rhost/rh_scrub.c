@@ -274,7 +274,9 @@ typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 
                                                                * the call); 4: a virtual tail call `mov ecx,[ecx]; mov edx,
                                                                * [ecx]; mov eax,[edx]; jmp eax` (va: its first byte); 5: a
                                                                * virtual update `mov r,[r+8]; (mov ecx,r;) call r`, 5 or 7
-                                                               * bytes (va: the call) */
+                                                               * bytes (va: the call); 6: a tail call `jmp rel32` (E9); 7: a
+                                                               * jump-table tail call `jmp [eax*4+t]` (FF 24 85); 8: `mov edx,
+                                                               * [eax*4+t]; jmp edx` (va: the mov) */
 static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4ddb13u, 0 },   /* flush, type-3 batch → 0x4e3e80 (mesh material) */
     { 0x4e4ad2u, 0 },   /* 0x4e4aa0 → 0x4e3e80 */
@@ -296,6 +298,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44f25fu, 0 }, { 0x44f374u, 0 }, { 0x44f489u, 0 }, { 0x44f59eu, 0 }, { 0x44f2d2u, 0 }, { 0x44f3e7u, 0 }, { 0x44f4fcu, 0 }, { 0x44f611u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
+    /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */
+    { 0x494712u, 6 }, { 0x49a060u, 6 }, { 0x49a065u, 6 }, { 0x448f26u, 8 }, { 0x4ae61du, 7 },
     /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */
     { 0x49c755u, 0 }, { 0x49d674u, 0 },
     /* GoParticle's update 0x48ff70 (gupdate.c): its step, 0x48fe50, the hit test */
@@ -410,6 +414,25 @@ void rh_scrub_before_install(void)
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             w[0] = 0xE9; *(int32_t *)(w + 1) = (int32_t)((uint32_t)(uintptr_t)c - ((uint32_t)(uintptr_t)w + 5));
             for (int i = 5; i < len; i++) w[i] = 0x90;
+        } else if (t->kind == 6) {
+            if (q[0] != 0xE9) { rh_log("scrub-before @%08x: not a tail jmp — skipped\n", t->va); continue; }
+            uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);
+            p = emit_gate_scrub(p);
+            *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            *(int32_t *)(c + (p - code) - 4) = (int32_t)(tgt - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
+            *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
+        } else if (t->kind == 7 || t->kind == 8) {
+            const int len = t->kind == 7 ? 7 : 9;
+            if (t->kind == 7 ? (q[0] != 0xFF || q[1] != 0x24 || q[2] != 0x85)
+                             : (q[0] != 0x8B || q[1] != 0x14 || q[2] != 0x85 || q[7] != 0xFF || q[8] != 0xE2)) {
+                rh_log("scrub-before @%08x: not a table jump — skipped\n", t->va); continue;
+            }
+            p = emit_gate_scrub(p);
+            memcpy(p, q, (size_t)len); p += len;                          /* the jump (absolute operands: no way back) */
+            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
+            for (int i = 5; i < len; i++) q[i] = 0x90;
         } else if (t->kind == 4) {
             static const uint8_t tail[8] = { 0x8B, 0x09, 0x8B, 0x11, 0x8B, 0x02, 0xFF, 0xE0 };
             if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); continue; }
