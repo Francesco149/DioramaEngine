@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**708 functions / 269,128 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (28.07% of bytes); 593 with an rhost hook.
+**713 functions / 273,280 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (28.50% of bytes); 598 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -136,6 +136,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42dae0` | `rf_build_42DAE0` | 1818 | `rf_build` | src/rfont.c, src/rfont.h |
 | `0x42e200` | `rf_measure_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |
 | `0x42e360` | `rf_draw_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
+| `0x42e590` | `EffectMgr__FindActiveEffect_42E590` | 111 | `actors_fell` | src/gaistep.c, src/gaistep.h |
 | `0x42e870` | `ps_equip_fx_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
 | `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
@@ -303,7 +304,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x454570` | `sub_454570` | 390 | `ai_step_ahead` | src/gai.c, src/gai.h |
 | `0x454700` | `sub_454700` | 292 | `ai_probe` | src/gai.c, src/gai.h |
 | `0x454830` | `sub_454830` | 460 | `ai_walk` | src/gai.c, src/gai.h |
+| `0x454a00` | `sub_454A00` | 1154 | `ai_hit` | src/gaistep.c, src/gaistep.h |
+| `0x454e90` | `Obj453700__EventDispatch_454E90` | 114 | `ai_event` | src/gaistep.c, src/gaistep.h |
+| `0x454f10` | `sub_454F10` | 1429 | `ai_prestep` | src/gaistep.c, src/gaistep.h |
 | `0x4554b0` | `sub_4554B0` | 542 | `ai_wander` | src/gai.c, src/gai.h |
+| `0x4556d0` | `sub_4556D0` | 1344 | `ai_die` | src/gaistep.c, src/gaistep.h |
 | `0x455c10` | `sub_455C10` | 132 | `ai_idle` | src/gai.c, src/gai.h |
 | `0x455cc0` | `fsin_455CC0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c |
 | `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c |

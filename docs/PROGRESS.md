@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the enemies' AI pre-step, hit reaction and death
+- `src/gaistep.c` (a worktree subagent's draft with its rhost gates as `tools/rhost/rh_gaistep.inc`): the pre-step
+  `FUN_00454f10` the template runs for every enemy each frame, its event dispatch `FUN_00454e90`, the hit reaction
+  `FUN_00454a00`, the death `FUN_004556d0` (its tail jmp gated at entry + 4), the all-fall `FUN_0042e590`; gai gains
+  prev_state, unk_69c, spawn_d, gold, emel, dead_t, clock; gplayer death_t, unk_5bc. Quirk #46.
+- Evidence: corpus --check PASS (16 new scrub sites); hybrid PASS (481 port fns, 9/9; the pre-step 271k and the death 263k hooked calls, the hit reaction through the pre-step's pointer).
+
 ## 2026-10-17 — 19 more per-enemy AI routines; the enemy stats; the third ray cast
 - `src/genemy_c.c` (batch B1: 10 routines + helpers — the enemy stats `FUN_0042f5e0` with its `__CIpow` gates, the take-off,
   the children count, the script angle, the purse, the effects' end, the xz unit, the placement `FUN_0044a590`; the third ray

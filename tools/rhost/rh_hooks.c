@@ -91,6 +91,7 @@
 #include "genemy_b.h"
 #include "genemy_c.h"
 #include "genemy_d.h"
+#include "gaistep.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -171,6 +172,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
+       H_AI_PRESTEP, H_AI_EVENT, H_AI_HIT, H_AI_DIE, H_ACTORS_FELL,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
@@ -385,7 +387,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1802,6 +1804,23 @@ static void rep_ec(hframe *f)
                                                                          (uint8_t)a[4]); break;   /* thiscall on the effect */
     }
 }
+#include "rh_gaistep.inc"
+/* the enemies' AI pre-step FUN_00454f10 (GC_AISTEP), its event dispatch FUN_00454e90, the hit reaction FUN_00454a00
+ * (GC_AIHIT), the death FUN_004556d0 (GC_AIDIE), the all-fall FUN_0042e590 — entry hooks (the template's gates call the
+ * pre-step and the death), replace only (effects, drops, the purse, other actors) */
+static long g_gst[5];
+static void rep_gst(hframe *f)
+{
+    gplayer *a = (gplayer *)(uintptr_t)f->ecx;
+    float x0, x1; memcpy(&x0, &f->a[0], 4); memcpy(&x1, &f->a[1], 4);
+    switch (f->h - H) {
+    case H_AI_PRESTEP: g_gst[0]++; gc_push(GC_AISTEP, f->esp); ai_prestep(a); gc_pop(); break;
+    case H_AI_EVENT: g_gst[1]++; ai_event(a, (int32_t)f->a[0]); break;
+    case H_AI_HIT: g_gst[2]++; gc_push(GC_AIHIT, f->esp); ai_hit(a, x0, x1); gc_pop(); break;
+    case H_AI_DIE: g_gst[3]++; gc_push(GC_AIDIE, f->esp); ai_die(a); gc_pop(); break;
+    case H_ACTORS_FELL: g_gst[4]++; actors_fell(); break;
+    }
+}
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
  * − 0x30), the player / actor tests FUN_0046ee90 / FUN_0046efb0 (sub esp, 1Ch; 3 pushes: gates at entry − 0x28, `GC_HITP`),
  * the object test FUN_0046d370 (SEH, sub esp, 54h, 4 pushes, the cookie: gates at entry − 0x74, `GC_HITO`; the critical's
@@ -2186,6 +2205,7 @@ static void bind_port(void)
     g_genemy_c_calls = (genemy_c_calls){ b_ec_pow_hp, b_ec_pow_str, b_ec_pow_def, b_ec_pow_exp, b_ec_pow_lv, b_ec_pow_gold, b_ec_stats_twin,
                                          b_ec_stats_62, b_ec_stats_63 };
     bind_enemy_d();
+    bind_gaistep();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
@@ -4991,6 +5011,11 @@ static hook_t H[H_N] = {
     [H_EN36]           = { "enemy_ai36",        0x4675c0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN39]           = { "enemy_ai39",        0x4680e0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN44]           = { "enemy_ai44",        0x469480u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_AI_PRESTEP]     = { "ai_prestep",        0x454f10u, 0, NULL, NULL, rep_gst, .entry = 1 },
+    [H_AI_EVENT]       = { "ai_event",          0x454e90u, 4, NULL, NULL, rep_gst },
+    [H_AI_HIT]         = { "ai_hit",            0x454a00u, 8, NULL, NULL, rep_gst },
+    [H_AI_DIE]         = { "ai_die",            0x4556d0u, 0, NULL, NULL, rep_gst, .entry = 1 },
+    [H_ACTORS_FELL]    = { "actors_fell",       0x42e590u, 0, NULL, NULL, rep_gst },
     [H_EN3]            = { "enemy_ai3",         0x45e990u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN7]            = { "enemy_ai7",         0x45f660u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN9]            = { "enemy_ai9",         0x460260u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -5273,6 +5298,8 @@ void rh_hooks_report(void)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
                "chan_set %ld chan_motion %ld random_range %ld; sees %ld chase %ld step %ld; probe %ld walk %ld wander %ld idle %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
                g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
+    if (H[H_AI_PRESTEP].mode)
+        rh_log("hook-note ai prestep %ld event %ld hit %ld die %ld fell %ld (hooked)\n", g_gst[0], g_gst[1], g_gst[2], g_gst[3], g_gst[4]);
     if (H[H_EN50].mode || H[H_EN5].mode)
         rh_log("hook-note enemy ai (b) e3 %ld e7 %ld e9 %ld e10 %ld e21 %ld e26 %ld e30 %ld e35 %ld e42 %ld e12 %ld e13 %ld e19 %ld e24 %ld e25 %ld e40 %ld e62 %ld e63 %ld e71 %ld e72 %ld; stats %ld (gates pow %ld), take-off %ld children %ld deg %ld place %ld attach %ld\n", g_en[16], g_en[17], g_en[18], g_en[19], g_en[20], g_en[21], g_en[22], g_en[23], g_en[24], g_en[25], g_en[26], g_en[27], g_en[28], g_en[29], g_en[30], g_en[31], g_en[32], g_en[33], g_en[34],
                g_ec[12] + g_ec[6] + g_ec[7] + g_ec[8], g_ec[0] + g_ec[1] + g_ec[2] + g_ec[3] + g_ec[4] + g_ec[5], g_ec[9], g_ec[10], g_ec[11], g_ec[17], g_ec[18]);

@@ -508,3 +508,14 @@ NULL target from `FUN_004540b0` and dereferences it when player slot 1 is empty;
 own y (every shot horizontal) and 0x4663c0's defence is 999.9 except while attacking; 0x4632e0 normalizes the constant
 (0, −1, 0). The enemy stats `FUN_0042f5e0` index the difficulty tables from 1 (entry [0] belongs to the previous group) and
 compare the tint against −1 dead.
+
+## 46. Enemy deaths: endings that rerun every frame, a stalled fade, drop odds
+
+The AI pre-step / hit reaction / death (`src/gaistep.c`, from the asm 2026-10-17): with BloodyEffectLevel above 1 an idle
+enemy runs its sight checks even when its target is dead. Kinds 52 / 79, 16 / 70 / 81, 39 / 80 and 58 rerun their boss
+ending every frame they lie dead (hud_set, the script flags; 58 the all-fall `FUN_0042e590`), kinds 57 and 72..74 only on
+the first; kind 74's death counter is reset to 2 every frame after its first, so its fade stalls at alpha 237/255; kinds
+82 / 83 and 76..78 set alpha to 255.0 (its range is 0..1) and 76..78 flip collision bit 7 rather than set it. The death's
+1200-frame counter (+0x798) counts down but nothing reads it. A drop happens when (min(0.05 × juggle hits, 0.5) + 1) ×
+(the target's stats +0x10 × 0.1 + 1) × the record's rate > rand % 100. A state change whose ray back to the spawn point is
+blocked moves the spawn point to the actor for good.
