@@ -8,6 +8,14 @@
 #include <stdint.h>
 #include "gregion.h"
 
+typedef struct gstep_se {                 /* 8 bytes: a ground kind's footsteps (retail .data 0x55a260 [15]) */
+    uint16_t se;                          /* +0 the first sound (0: silent) */
+    uint16_t wait;                        /* +2 calls to the next step … */
+    uint16_t wait1;                       /* +4 … while the sprite's motion is 1 */
+    uint8_t rnd;                          /* +6 plus (random_u15() >> 9) mod this (0: none) */
+    uint8_t mask;                         /* +7 the variants: step_n & this added to se */
+} gstep_se;
+
 typedef struct gact_tick_refs {           /* its inputs (retail addresses in the comments; also rlocus.h g_map_z 0x579944 and
                                            * rview.h g_view->yaw 0x5da660) */
     const uint8_t *whole;                 /* 0x578c01 a whole sub-step */
@@ -19,6 +27,8 @@ typedef struct gact_tick_refs {           /* its inputs (retail addresses in the
     const int32_t *map;                   /* 0x579930 (gload.h gvisit.map) */
     const uint8_t *flash;                 /* 0x579984 (gvisit.unk_984, gxx.h's flash) set: ground kind 10, footprints for 2× it … */
     uint32_t *flash_rgb;                  /* 0x579988 … in this colour (0x40ff00; 0x101820 out of the water; a GoXx floor's) */
+    const gstep_se *steps;                /* 0x55a260 [15] the footsteps by ground kind (0x44b710) */
+    const int32_t *alt_steps;             /* 0x579c08 (script flag 80; the map load clears it): sounds from 0x2C up + 8 */
 } gact_tick_refs;
 extern gact_tick_refs g_gact_tick;
 
@@ -33,12 +43,13 @@ typedef struct gact_tick_calls {          /* the unported callees, one per retai
     gact_fx_fn *bubble;                   /* 0x44bcad → 0x429a20 (fx_spawn, ported; 67) */
     gact_fx_fn *wade;                     /* 0x44be3a → 0x429a20 (fx_spawn, ported; 161, the player) */
     void (*wade_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44bf1c →
-                                           * 0x4283c0 (thiscall, retn 14h) */
+                                           * 0x4283c0 (fx_attach, ported; thiscall, retn 14h) */
     void (*ripple_ofs)(float *x, float *z, float lo, float hi);   /* 0x44bf41 → 0x449c30 (cdecl: a random point, its radius
                                            * from lo..hi) */
-    void (*ripple)(const float *pos, float scale, int32_t flags);   /* 0x44bf82 → 0x43bcf0 (cdecl) */
-    void (*wake)(const float *pos, float scale, float angle, int32_t flags);   /* 0x44bfca → 0x43bbc0 (cdecl) */
-    void (*step)(gplayer *a, uint32_t kind);   /* 0x44c040 → 0x44b710 (thiscall, retn 4: the footstep's sound) */
+    void (*ripple)(const float *pos, float scale, int32_t flags);   /* 0x44bf82 → 0x43bcf0 (ripple_spawn, ported; cdecl) */
+    void (*wake)(const float *pos, float scale, float angle, int32_t flags);   /* 0x44bfca →
+                                           * 0x43bbc0 (ripple_spawn_turned, ported; cdecl) */
+    void (*step)(gplayer *a, uint32_t kind);   /* 0x44c040 → 0x44b710 (act_step_se, ported; thiscall, retn 4) */
     void (*print)(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g);   /* 0x44c185 →
                                            * 0x4aae70 (cdecl: a footprint) */
     void (*dust)(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
@@ -46,4 +57,5 @@ typedef struct gact_tick_calls {          /* the unported callees, one per retai
 } gact_tick_calls;
 extern gact_tick_calls g_gact_tick_calls;
 
+void act_step_se(gplayer *a, uint32_t k); /* FUN_0044b710 (thiscall, retn 4): a footstep's sound (k: the ground kind, 0 its own) */
 void act_tick(gplayer *a);                /* FUN_0044b810 (thiscall; retail's EAX — tint_n or 0 — read by none of its callers) */

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**90 open debts** — stub 66, simplified 22, hardcode 0, scaffold 2
+**90 open debts** — stub 65, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,12 +26,12 @@
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:22 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
-| `actmove-calls` | stub | `0x4e8140` | src/gactmove.c:20 | the collision triangle test 0x4e8140 is not ported — the port's own build's |
-| `actor-calls` | stub | `0x4556d0` | src/gactor.c:25 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
-| `act-tick-calls` | stub | `0x4283c0` | src/gacttick.c:22 | the effects' transform and the other effects (0x4283c0, 0x449c30, 0x43bcf0, |
-| `aistep-calls` | stub | `0x4ab970` | src/gaistep.c:22 | the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60, |
+| `actor-calls` | stub | `0x44d0e0` | src/gactor.c:31 | state 1's death 0x44d0e0 is not ported — the port's own build's state-1 actors |
+| `actpl-calls` | stub | `0x450ad0` | src/gactpl.c:19 | the player state 0x450ad0 and the game over 0x437790 are not ported — the |
+| `act-tick-calls` | stub | `0x449c30` | src/gacttick.c:39 | the ripples' random point (0x449c30), the footprints and dust (0x4aae70, |
+| `aistep-calls` | stub | `0x4ab970` | src/gaistep.c:24 | the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60) |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
-| `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:453 | the contacts' and the skip list's init (0x100 entries each through new[]) |
+| `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `ci-pow` | simplified | `0x4fa9e0` | src/gdamage.c:40 | MSVC's __CIpow (under rhost its SSE2 branch) is not ported — the C library's pow |
 | `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:52 | the effects (0x429a20), bursts (0x4a9f90, 0x4a7dd0), blood (0x4aaa60), statuses |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
@@ -53,7 +53,7 @@
 | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:330 | an unknown music throws RuntimeError in retail; the port goes on |
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:36 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x43f4a0` | src/gload.c:48 | the player's placement, the title's and the demos' |
-| `motion-calls` | stub | `0x4044c0` | src/gmotion.c:24 | the script's object / locus / effect / spawn handlers, the footstep and the two |
+| `motion-calls` | stub | `0x4044c0` | src/gmotion.c:25 | the script's object / locus / effect / spawn handlers and the two point effects |
 | `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:44 | retail formats the message from E_FAIL (0x80004005) and the text |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
@@ -66,15 +66,14 @@
 | `particle-calls` | stub | `0x42a760` | src/gupdate.c:523 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
-| `xx-calls` | stub | `0x46c7a0` | src/gxx.c:76 | the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760, |
-| `xx1-calls` | stub | `0x4a80b0` | src/gxx.c:82 | sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590) |
-| `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) and its two set-ups (0x431990, 0x4307e0) |
+| `xx-calls` | stub | `0x44e990` | src/gxx.c:81 | the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's |
+| `xx1-calls` | stub | `0x4a80b0` | src/gxx.c:84 | sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590) |
+| `xx26-calls` | stub | `0x4ba010` | src/gxx.c:90 | the mirror's reflection draw (0x4ba010) and its two set-ups (0x431990, 0x4307e0) |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
-| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:108 | a difficulty outside 0..2 makes retail read unrelated .rdata |
-| `psupdate-calls` | stub | `0x490520` | src/pstats.c:121 | the level-up's popup (0x490520 0x4901f0) and its effect's transform |
-| `aura-calls` | stub | `0x4283c0` | src/pstats.c:238 | the auras' effects' transform (0x4283c0) is not ported — the port's own build |
-| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:96 | a difficulty past 2 makes retail read the |
+| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:110 | a difficulty outside 0..2 makes retail read unrelated .rdata |
+| `psupdate-calls` | stub | `0x490520` | src/pstats.c:127 | the level-up's popup (0x490520 0x4901f0) is not ported — the port's own |
+| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:98 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |
@@ -92,6 +91,7 @@
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:124 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `title-extra` | stub | `0x49f300` | src/rtitle.c:21 | the title's second overlay (4.7 KB) is not ported; the port draws |
+| `ci-acos` | simplified | `0x4fa710` | src/rview.c:20 | MSVC's __CIacos / __CIatan (under rhost their SSE2 branches) are not ported — |
 | `rterror-report` | stub | `0x4c3f70` | src/rwndtext.c:96 | retail formats the message from the status code |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:117 | a light count past the block (retail reads |
 | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |

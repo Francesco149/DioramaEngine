@@ -365,14 +365,15 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
                            float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x4a1b67 → 0x429a20 (fx_spawn,
                                                                                   * ported; cdecl, 12 arguments) */
     void (*u44e990)(int32_t k);           /* 0x4a1b84 → 0x44e990 (cdecl) */
-    uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (cdecl; AL: the player healed) */
-    void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 */
+    uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (hp_add, ported; cdecl; AL: the player healed) */
+    void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 (hp_hud, ported) */
     void (*stats_update)(void);           /* 0x4a1bae → 0x42ecf0 (pstats.c ps_update; rhost: its context) */
     void (*se_heal)(int32_t id, int32_t b);       /* 0x4a1bba → 0x4432a0 (gs_play, ported) */
     void *(*effect_heal)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4a1c29 → 0x429a20 (fx_spawn, ported) */
     void (*fix_to)(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k);   /* 0x4a1c88 → 0x4283c0
-                                                                                   * (thiscall on the effect) */
+                                                                                   * (fx_attach, ported; thiscall on the
+                                                                                   * effect) */
     /* sub 1 (FUN_004ad530: sub esp, 268h, a cookie, 4 pushes — every site at entry − 0x278) */
     void (*spark_rise)(const float *at, float ang, float speed, int32_t water);   /* 0x4ad88e → 0x4a80b0 (cdecl; a GoXx) */
     uint8_t (*drop)(uint32_t a, int32_t b, float c, float d, const float *at);   /* 0x4add87 → 0x4aace0 (cdecl; AL, unread) */

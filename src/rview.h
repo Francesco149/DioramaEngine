@@ -66,3 +66,12 @@ void rv_clip(float znear, float zfar);    /* FUN_004c5100 (cdecl): the clip rang
 void rv_look(const float *eye, const float *at, const float *up);   /* FUN_004c6150 (cdecl) */
 int rv_depth_in(const float *p);          /* FUN_004c5720 (cdecl, AL): z / w through m880 within the viewport's MinZ..MaxZ */
 void rv_follow(float fovy, float sway, const float *base, const float *target, const float *ofs);   /* FUN_00439580 (cdecl) */
+
+typedef struct rview_calls {              /* the view cone's C runtime calls (rhost: retail call gates at 0x456210's entry − 0x14) */
+    double (*acos)(double x);             /* 0x4562d8 → __CIacos 0x4fa710 (st0 → st0) */
+    double (*atan)(double x);             /* 0x4562fb → __CIatan 0x4fc2c0 */
+} rview_calls;
+extern rview_calls g_rview_calls;
+uint8_t view_cone(const float *eye, const float *dir, float dist, float half, const float *p, float r);   /* FUN_00456210
+                                           * (cdecl; AL) */
+uint8_t view_sees(const float *p, float r);   /* FUN_00456380 (cdecl; AL): the camera's cone (eye, dir, dist, unk_668) */

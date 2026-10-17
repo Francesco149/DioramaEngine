@@ -35,8 +35,8 @@ typedef struct gmotion_calls {            /* the unported callees, one per retai
     void (*locus)(gchan *c, gplayer *a, const int32_t *d);                /* 0x404b32 → 0x44fb50 (thiscall, retn 8; funcid
                                            * 26: a GoLocusSword) */
     void (*effect)(gchan *c, gplayer *a, const int32_t *d);               /* 0x404b44 → 0x403ca0 (thiscall, retn 8; 27) */
-    void (*footstep)(gplayer *a, uint32_t k);                             /* 0x404c05 → 0x44b710 (thiscall on the actor,
-                                           * retn 4; 36) */
+    void (*footstep)(gplayer *a, uint32_t k);                             /* 0x404c05 → 0x44b710 (gacttick.c act_step_se,
+                                           * ported; thiscall on the actor, retn 4; 36) */
     void (*spawn)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);    /* 0x404c18 → 0x403f30 (thiscall, retn 0Ch; 37) */
     void (*fx_a)(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb);
                                           /* 0x4035d0 → 0x4a8850 (cdecl; 0x403530's frame: entry ESP − 4) */

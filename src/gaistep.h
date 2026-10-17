@@ -52,15 +52,18 @@ typedef struct gaistep_calls {            /* the unported callees, one per retai
     gaistep_drop_fn *drop;                /* 0x454ced → 0x4a87a0 (the loop's: 0x44, ebp pushed) */
     gaistep_drop_fn *drop_extra;          /* 0x454d6d → 0x4a87a0 (0x40) */
     gaistep_blood_fn *blood_dead;         /* 0x454dc7 → 0x4aaa60 (0x40) */
-    uint8_t (*gold)(int32_t v);           /* 0x454dd6 → 0x46c880 (cdecl; 0x40) */
-    uint8_t (*emel)(int32_t v);           /* 0x454de2 → 0x46c840 (cdecl; 0x44: 0x46c880's argument not yet popped) */
+    uint8_t (*gold)(int32_t v);           /* 0x454dd6 → 0x46c880 (gold_add, ported; cdecl; 0x40) */
+    uint8_t (*emel)(int32_t v);           /* 0x454de2 → 0x46c840 (emel_add, ported; cdecl; 0x44: 0x46c880's
+                                           * argument not yet popped) */
     gaistep_fx_fn *fx;                    /* 0x454df8 → 0x429a20 (fx_spawn, ported; 151, alive; 0x40) */
     gaistep_blood_fn *blood;              /* 0x454e71 → 0x4aaa60 (0x40) */
     /* 0x4556d0 (push ecx; ebx, esi, edi pushed) */
     gaistep_se_fn *die_se;                /* 0x455758 → 0x4432f0 (gs_play_at, ported; 0x40, pos; 0x10) */
-    void (*fx_free)(void *owner);         /* 0x455776 → 0x4286d0 (cdecl: the effects riding owner, a + 0x20; 0x10) */
+    void (*fx_free)(void *owner);         /* 0x455776 → 0x4286d0 (fx_end_owned, ported; cdecl: the effects riding
+                                           * owner, a + 0x20; 0x10) */
     gaistep_se_fn *end_se;                /* 0x45597c → 0x4432f0 (gs_play_at, ported; kind 72: 0x50 at the player; 0x10) */
-    void (*fx_free_n)(void *owner);       /* 0x455a62 → 0x4286d0 (kind 72's loop: kinds 76..78; 0x14, ebp pushed) */
+    void (*fx_free_n)(void *owner);       /* 0x455a62 → 0x4286d0 (fx_end_owned, ported; kind 72's loop: kinds
+                                           * 76..78; 0x14, ebp pushed) */
     void (*end)(void);                    /* 0x455c0b → 0x437790 (cdecl; a tail jmp: the callee's entry ESP = 0x4556d0's) */
     /* the port's own, reaching gates (default: the port; rhost gives the callee its entry context) */
     gaistep_hit_fn *hit_p;                /* 0x454f46 (0x454f10) → 0x454a00 (two dwords: callee entry = entry − 0xFC) */

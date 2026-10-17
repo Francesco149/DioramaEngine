@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the template's callees run their ports
+- The actor template's callees (`gactor.c` g_gactor_calls) now call the ports directly, in the port's own build too (it ran
+  no actor AI before: every pointer was a stub): the death `ai_die`, the sprite step, the AI pre-step / move / idle, the 55
+  enemy routines by their retail VA (`src/genemy.c`; rhost dispatches through each routine's hook row), and new ports — the
+  view cone `FUN_00456380` / `FUN_00456210` (`src/rview.c`, quirk #52; __CIacos / __CIatan gated: PORT-DEBT ci-acos), the
+  player's death `FUN_0044ecf0`, life `FUN_00452550` and state 1's `FUN_00452680` (`src/gactpl.c`; the player state
+  0x450ad0 and the game over 0x437790 gated), the footstep `FUN_0044b710` (`src/gacttick.c`, also the AniScript's and the
+  upkeep's). The motion step's triangle test `FUN_004e8140` (`src/gcast.c` `ray_tri`). Only state 1's death 0x44d0e0 stays
+  a gate. rhost: `as_port` pushes each port's context at the entry a retail call gives it; `gate_ci1` for one-argument
+  intrinsics.
+- 17 pointers whose callee had since been ported (fx_attach, the ripples, hp_add, hp_hud, gold / Emel, fx_end_owned) now
+  call it (a worktree subagent's mechanical edit, reviewed here); 17 scrub sites retired.
+- Evidence: corpus --check PASS (5 new scrub sites, 19 retired); shadows 0 divergences (ray_tri 1,829,053 calls, view_sees / view_cone 663,971 each); hybrid PASS (553 port fns, 9/9; boss-1: the template's direct calls — 341k view cones (331k acos / atan gates), 149k enemy AI, 126k player live steps, 1,914 player deaths with 12 game overs gated).
+
 ## 2026-10-17 — GoXx subs 1, 23, 26
 - `src/gxx.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gxx2.inc`): the dropped items / Emel (sub 1, the
   corpus' most-dispatched GoXx sub), the river's wakes (23), the mirror (26), the ripples `FUN_0043bbc0` / `FUN_0043bcf0`,

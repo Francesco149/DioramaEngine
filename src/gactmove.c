@@ -17,13 +17,9 @@ static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
 gactmove_refs g_gactmove = { &s_whole, s_down, &s_busy_a, &s_busy_b };
-/* PORT-DEBT(actmove-calls, stub, 0x4e8140): the collision triangle test 0x4e8140 is not ported — the port's own build's
- * floor probe never finds the triangle */
-static uint8_t no_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
-                      float *u, float *v) { return 0; }
 static void p_start(void *mot, gplayer *a, int32_t k) { mot_start(mot, a, k); }   /* EAX unread */
 static void p_step(void *mot, gplayer *a) { mot_step(mot, a); }
-gactmove_calls g_gactmove_calls = { no_tri, p_start, p_step, p_start };
+gactmove_calls g_gactmove_calls = { ray_tri, p_start, p_step, p_start };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its

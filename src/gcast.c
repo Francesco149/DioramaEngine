@@ -442,6 +442,37 @@ uint8_t tri_has_point(const gtri *t, const float *p, float eps)
     return 1;
 }
 
+/* FUN_004e8140 (cdecl; AL): the ray from + s·dir against the triangle v0 v1 v2, front faces only (Möller–Trumbore):
+ * e1 = v1 − v0, e2 = v2 − v0, p = dir × e2, det = p · e1 below 2^-23 (.rdata 0x52ff38) misses; w = from − v0, u = p · w
+ * (stored to *u first) below 0 or above det misses, q = w × e1, v = dir · q (stored to *v) below 0 or u + v (st, not
+ * stored) above det misses; else inv = 1 / det (a float), *t = (q · e2) · inv, *u ·= inv, *v = inv · *v. Every vector and
+ * dot a float; NaN compares pass (fcomp: test ah,41h je / test ah,5 jnp) */
+uint8_t ray_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t, float *u,
+                float *v)
+{
+    float e1[3], e2[3], p[3], w[3], q[3];
+    for (int i = 0; i < 3; i++) e1[i] = xf32((long double)v1[i] - v0[i]);
+    for (int i = 0; i < 3; i++) e2[i] = xf32((long double)v2[i] - v0[i]);
+    cross3(p, dir, e2);
+    const float det = ndot(p, e1);
+    if (0x1p-23f > det) return 0;                                       /* fld eps; fcomp det: test ah,41h je */
+    for (int i = 0; i < 3; i++) w[i] = xf32((long double)from[i] - v0[i]);
+    const float uu = ndot(p, w);
+    *u = uu;
+    if (0.0f > uu) return 0;                                            /* fldz; fcomp u: test ah,41h je */
+    if (det < uu) return 0;                                             /* fld det; fcompp: test ah,5 jnp */
+    cross3(q, w, e1);
+    const float vv = ndot(dir, q);
+    *v = vv;
+    if (0.0f > vv) return 0;
+    if (det < (long double)vv + *u) return 0;                           /* fadd [u]; fld det; fcom: test ah,5 jnp */
+    const float inv = xf32(1.0L / det);
+    *t = xf32((long double)ndot(q, e2) * inv);
+    *u = xf32((long double)*u * inv);
+    *v = xf32((long double)inv * *v);
+    return 1;
+}
+
 /* ===== the collision sweep (0x437020 and its callees). gseg is the 0x30-byte head gray, gsweep and the stack planes
  * share; a stack head handed to plane_ray (typed on gray; it reads only the head) is a gsegray. ===== */
 

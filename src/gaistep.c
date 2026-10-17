@@ -8,6 +8,7 @@
 #include "gactmove.h"
 #include "gcast.h"
 #include "geffect.h"
+#include "genemy_c.h"
 #include "gobj.h"
 #include "gsound.h"
 #include "rgoxx.h"
@@ -19,19 +20,18 @@ static uint8_t s_blood;
 static int32_t s_flags[0x180];
 gaistep_refs g_gaistep = { &s_blood, s_flags };
 
-/* PORT-DEBT(aistep-calls, stub, 0x4ab970): the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60,
- * 0x4286d0), gold / Emel (0x46c880, 0x46c840) and a boss's ending (0x437790) are not ported — the port's own build
- * shows, drops and pays nothing */
+static void fx_end_owned_v(void *owner) { fx_end_owned(owner); }   /* fx_end_owned for the pointers' non-const owner */
+/* PORT-DEBT(aistep-calls, stub, 0x4ab970): the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60)
+ * and a boss's ending (0x437790) are not ported — the port's own build shows and drops nothing */
 static void no_burst(int32_t a, uint32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *at, float yaw, float g,
                      float h, float i) {}
 static void no_drop(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t b, int32_t c, int32_t d) {}
 static uint8_t no_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
                         int32_t a9, int32_t a10) { return 0; }
-static uint8_t no_add(int32_t v) { return 0; }
-static void no_free(void *owner) {}
 static void no_end(void) {}
-gaistep_calls g_gaistep_calls = { gs_play_at, fx_spawn, fx_spawn, no_burst, no_drop, no_drop, no_blood, no_add, no_add,
-                                  fx_spawn, no_blood, gs_play_at, no_free, gs_play_at, no_free, no_end, ai_hit, ai_hit };
+gaistep_calls g_gaistep_calls = { gs_play_at, fx_spawn, fx_spawn, no_burst, no_drop, no_drop, no_blood, gold_add, emel_add,
+                                  fx_spawn, no_blood, gs_play_at, fx_end_owned_v, gs_play_at, fx_end_owned_v, no_end, ai_hit,
+                                  ai_hit };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline int32_t f2i(float f) { int32_t i; memcpy(&i, &f, 4); return i; }

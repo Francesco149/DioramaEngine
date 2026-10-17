@@ -573,3 +573,12 @@ every whole sub-step while the player is in reach; the player's reach is an elli
 stops at the player's first GoLocusSword; kind 2 builds its move ray every whole sub-step and never casts it. The river's
 wakes (sub 23) sit at a hard-wired height −1.25 on a map-specific 82-point table, the second wake's z lerped from the
 already shifted z and shifted again. The mirror (sub 26) writes material +8 = 0 and at once 0x5076.
+
+## 52. The view cone takes the root of a length
+
+The enemies' view-cone test `FUN_00456210` (`src/rview.c`, from the asm 2026-10-17; the template's `FUN_00456380` with the
+camera's eye, direction, distance and fovy · 0.7778): it takes d = p − eye's length through the table root (`FUN_00403940`,
+already |d|), compares that length with r² (inside when not above, NaN too), then takes the table root again and divides
+dir · d by √|d| × the camera's distance before the acos — the "cosine" is not one, and the cone's width grows with the
+distance; its r / √|d| feeds the atan. The player's live step `FUN_00452550` compares the input slot's angle with the heading
+to drop a reversing walk but passes the cursor's angle on when the mouse steers.

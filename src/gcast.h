@@ -91,6 +91,8 @@ uint8_t cbox_seg(const float *p, const float *q, const float *box);       /* FUN
 void cpairs_ray(float *hit, float *t, const void **rec, gray *r);         /* FUN_004cd0e0 (cdecl) */
 uint8_t plane_ray(const gplane *pl, gray *r, float *t);                   /* FUN_004cc9e0 (thiscall, retn 8; AL) */
 uint8_t tri_has_point(const gtri *t, const float *p, float eps);          /* FUN_004ccb80 (thiscall, retn 8; AL) */
+uint8_t ray_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t, float *u,
+                float *v);                                            /* FUN_004e8140 (cdecl; AL: a front-face hit) */
 
 /* the collision SWEEP (retail 0x437020, cdecl on a gsweep): each live GoMesh with cast_a and collides — past the first, only
  * when its model's bounding radius is 0 or its position is within 1.5 × (radius² + r²) (squared) of the sweep's start —

@@ -5,8 +5,10 @@
 #include "crt.h"
 #include "gframe.h"
 #include "gcast.h"
+#include "gdamage.h"
 #include "geffect.h"
 #include "genemy_c.h"
+#include "genemy_d.h"
 #include "gmath.h"
 #include "gobj.h"
 #include "ghit.h"
@@ -73,14 +75,15 @@ gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointers' non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
-/* PORT-DEBT(xx-calls, stub, 0x46c7a0): the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760,
- * 0x4283c0) are not ported — the port's own build heals nothing */
+static void fx_attach_v(void *fx, const void *m, const float *at, const float *a, const float *b,
+                        int32_t k)   /* fx_attach for the pointer's untyped effect and int flag (AL unread) */
+{ fx_attach(fx, m, at, a, b, (uint8_t)k); }
+/* PORT-DEBT(xx-calls, stub, 0x44e990): the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's
+ * own build clears nothing there */
 static void no_k(int32_t k) {}
-static uint8_t no_heal(float v) { return 0; }
-static void no_v(void) {}
-static void no_fix(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k) {}
 /* PORT-DEBT(xx1-calls, stub, 0x4a80b0): sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590)
  * and the Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build spawns none */
+static void no_v(void) {}
 static void no_spark(const float *at, float ang, float speed, int32_t water) {}
 static uint8_t no_drop(uint32_t a, int32_t b, float c, float d, const float *at) { return 0; }
 static void no_use(int32_t id, int32_t b) {}
@@ -89,8 +92,8 @@ static void no_use(int32_t id, int32_t b) {}
 static void no_mirror(gxx_mirror *t, gxx_model *m, const float *at, float s, int32_t a, const void *b) {}
 static int32_t no_table(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d) { return 0; }
 static int32_t no_setup(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d, const float *e) { return 0; }
-gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, no_k, no_heal, no_v, ps_update, gs_play, fx_spawn_v,
-                          no_fix, no_spark, no_drop, no_spark, no_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, no_table, no_setup };
+gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, no_k, hp_add, hp_hud, ps_update, gs_play, fx_spawn_v,
+                          fx_attach_v, no_spark, no_drop, no_spark, no_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, no_table, no_setup };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }

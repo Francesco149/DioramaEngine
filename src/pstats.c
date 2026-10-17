@@ -1,8 +1,10 @@
 /* pstats.c — the player's stats from the equipment. See pstats.h. x87: retail's operand order. */
 #include <string.h>
 #include "pstats.h"
+#include "gdamage.h"
 #include "gregion.h"
 #include "geffect.h"
+#include "genemy_d.h"
 #include "gobj.h"
 #include "gsound.h"
 #include "crt.h"
@@ -118,14 +120,15 @@ ps_update_refs g_ps_update = { &s_curve, s_sword_lv, &s_hp_at_level, &s_exp_base
 static void *fx_spawn_i(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
                         float i, int32_t j, int32_t k, int32_t l)   /* fx_spawn for the pointer's stats as an int */
 { return fx_spawn(id, a, b, c, e, f, (const void *)(intptr_t)g, h, i, j, k, l); }
-/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) and its effect's transform
- * (0x4283c0), the heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
+static void fx_attach_v(void *fx, const void *m, const float *a, const float *b, const float *c,
+                        int32_t d)   /* fx_attach for the pointers' untyped effect and int flag (AL unread) */
+{ fx_attach(fx, m, a, b, c, (uint8_t)d); }
+static void hp_add_pl(gplayer *pl, float v) { hp_add(v); }   /* hp_add for the pointer's player (ECX, unread; AL unread) */
+/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) is not ported — the port's own
+ * build shows none */
 static void *no_new(void *o) { return 0; }
-static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
 static void no_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale) {}
-static void no_heal(gplayer *pl, float v) {}
-static void no_call(void) {}
-ps_update_calls g_ps_update_calls = { no_new, fx_spawn_i, no_xform, no_text, gs_play, no_heal, no_call };
+ps_update_calls g_ps_update_calls = { no_new, fx_spawn_i, fx_attach_v, no_text, gs_play, hp_add_pl, hp_hud };
 
 static inline float pf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -235,9 +238,7 @@ void ps_update(void)
     }
 }
 
-/* PORT-DEBT(aura-calls, stub, 0x4283c0): the auras' effects' transform (0x4283c0) is not ported — the port's own build
- * places none */
-ps_aura_calls g_ps_aura_calls = { fx_spawn, no_xform };
+ps_aura_calls g_ps_aura_calls = { fx_spawn, fx_attach_v };
 static uint32_t s_status;
 const uint32_t *g_ps_status = &s_status;
 

@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **803 retail functions** cited (325,051 of 958,891 game bytes, 33.90%), 663 with an rhost hook — `docs/port-ledger.md`.
+- Port: **810 retail functions** cited (326,885 of 958,891 game bytes, 34.09%), 670 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **90** open — `docs/port-debt.md`.
 
 ## Current front
@@ -143,10 +143,11 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   and walk chain, the AI pre-step / hit reaction / death (`src/gaistep.c`), the motion select + idle, the AniScript
   (`src/gmotion.c`), the collision rays + sweep (`src/gcast.c`), all 55 per-enemy AI routines (`src/genemy_a.c` …
   `genemy_f.c`); the sound effects (`src/gsound.c`) and the effect spawner (`src/geffect.c`), with their ported callers
-  calling the ports; GoXx subs 0 1 3 4 5 8 14 15 16 18 19 20 22 23 26 (`src/gxx.c`). Next: the GoXx object makers
-  0x4b1fd0 / 0x4a7dd0 / 0x4aaa60 / … (a draft in progress), the actor spawn 0x453e80, the remaining template callees
-  (0x456210's view cone — __CIacos's SSE2 path —, 0x44e990, the player's states 0x450ad0 / 0x4501a0 …), GoParticle's step
-  `0x42a760`, then GoLocusSword's `0x48dfd0`.
+  calling the ports; GoXx subs 0 1 3 4 5 8 14 15 16 18 19 20 22 23 26 (`src/gxx.c`); the template's callees all direct
+  (the view cone `src/rview.c`, the player's death / life `src/gactpl.c`, the footstep, the enemy AI by VA `src/genemy.c`;
+  only 0x44d0e0 gated). Next: the GoXx object makers (a draft in integration), then the ported callers' gates into them;
+  the player state 0x450ad0 and the shadow decals 0x426b50 (drafts in progress), the MSVC SSE2 math (a draft in progress:
+  retires PORT-DEBT ci-pow / ci-acos), the actor spawn 0x453e80, GoParticle's step `0x42a760`, GoLocusSword's `0x48dfd0`.
   Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's
   time-attack menu), GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
   never runs).

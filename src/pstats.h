@@ -115,11 +115,11 @@ typedef struct ps_update_calls {          /* the unported callees, one per retai
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
                       float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (the level-up's effect) */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x42f03b →
-                                           * 0x4283c0 (thiscall) */
+                                           * 0x4283c0 (fx_attach, ported; thiscall) */
     void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (thiscall) */
     void (*se_play)(int32_t a, int32_t b);   /* 0x42f094 → 0x4432a0 (gs_play, ported) */
-    void (*heal)(struct gplayer *pl, float v);   /* 0x42f2a8 → 0x46c7a0 (ECX the player) */
-    void (*u46c760)(void);                /* 0x42f2e5 → 0x46c760 */
+    void (*heal)(struct gplayer *pl, float v);   /* 0x42f2a8 → 0x46c7a0 (hp_add, ported; ECX the player) */
+    void (*u46c760)(void);                /* 0x42f2e5 → 0x46c760 (hp_hud, ported) */
 } ps_update_calls;
 extern ps_update_calls g_ps_update_calls;
 void ps_update(void);                                              /* FUN_0042ecf0 (cdecl): pstate's dirty parts recomputed */
@@ -128,7 +128,7 @@ typedef struct ps_aura_calls {            /* the status auras' unported callees 
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
                       float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e → 0x429a20 */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44f2d2
-                                           * 0x44f3e7 0x44f4fc 0x44f611 → 0x4283c0 (thiscall) */
+                                           * 0x44f3e7 0x44f4fc 0x44f611 → 0x4283c0 (fx_attach, ported; thiscall) */
 } ps_aura_calls;
 extern ps_aura_calls g_ps_aura_calls;
 extern const uint32_t *g_ps_status;       /* retail 0x57a0f8: the player's status bits (1, 8, 0x10, 0x20: an aura each) */

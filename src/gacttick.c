@@ -4,9 +4,12 @@
 #include "gactmove.h"
 #include "gcast.h"
 #include "geffect.h"
+#include "genemy_d.h"
+#include "crandom.h"
 #include "crt.h"
 #include "gmath.h"
 #include "gsound.h"
+#include "gxx.h"
 #include "rlocus.h"
 #include "rtext.h"
 #include "rview.h"
@@ -18,21 +21,31 @@ static const float s_probe[3] = { 0.0f, 50.0f, 0.0f };                 /* retail
 static float s_fade;
 static int32_t s_ta_hold, s_hud_on, s_map;
 static uint32_t s_flash_rgb;
-gact_tick_refs g_gact_tick = { &s_whole, &s_player, s_probe, &s_fade, &s_ta_hold, &s_hud_on, &s_map, &s_flash, &s_flash_rgb };
-/* PORT-DEBT(act-tick-calls, stub, 0x4283c0): the effects' transform and the other effects (0x4283c0, 0x449c30, 0x43bcf0,
- * 0x43bbc0, 0x4aae70, 0x4a7dd0), the map lookup (0x440b30) and the footstep sound (0x44b710) are not ported — the port's
- * own build spawns and plays nothing */
+static const gstep_se s_steps[15] = {   /* retail .data 0x55a260 */
+    { 0, 10, 10, 0, 0 }, { 44, 20, 13, 0, 3 }, { 28, 20, 13, 1, 3 }, { 48, 20, 13, 2, 3 }, { 48, 20, 13, 2, 3 },
+    { 24, 20, 13, 0, 3 }, { 32, 20, 13, 2, 3 }, { 36, 20, 13, 0, 3 }, { 40, 20, 13, 1, 3 }, { 20, 20, 13, 0, 3 },
+    { 28, 20, 13, 0, 0 }, { 52, 20, 13, 0, 3 }, { 56, 20, 13, 2, 3 }, { 44, 20, 13, 0, 0 }, { 44, 20, 13, 0, 0 },
+};
+static int32_t s_alt_steps;
+gact_tick_refs g_gact_tick = { &s_whole, &s_player, s_probe, &s_fade, &s_ta_hold, &s_hud_on, &s_map, &s_flash, &s_flash_rgb,
+                               s_steps, &s_alt_steps };
+static void fx_attach_v(void *fx, const void *m, const float *a, const float *b, const float *c,
+                        int32_t d)   /* fx_attach for the pointer's untyped effect and int flag (AL unread) */
+{ fx_attach(fx, m, a, b, c, (uint8_t)d); }
+static void ripple_spawn_i(const float *pos, float scale, int32_t flags)   /* ripple_spawn for the pointer's int alpha */
+{ ripple_spawn(pos, scale, (uint16_t)flags); }
+static void ripple_spawn_turned_i(const float *pos, float scale, float angle, int32_t flags)   /* … and the turned one's */
+{ ripple_spawn_turned(pos, scale, angle, (uint16_t)flags); }
+/* PORT-DEBT(act-tick-calls, stub, 0x449c30): the ripples' random point (0x449c30), the footprints and dust (0x4aae70,
+ * 0x4a7dd0) and the map lookup (0x440b30) are not ported — the port's own build offsets no ripple and leaves no prints or
+ * dust */
 static const void *no_map(const char *name, int32_t slash) { return 0; }
-static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
 static void no_ofs(float *x, float *z, float lo, float hi) {}
-static void no_ripple(const float *pos, float scale, int32_t flags) {}
-static void no_wake(const float *pos, float scale, float angle, int32_t flags) {}
-static void no_step(gplayer *a, uint32_t kind) {}
 static void no_print(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g) {}
 static void no_dust(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
                     float i, float j, int32_t k) {}
-gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, no_xform, no_ofs, no_ripple,
-                                      no_wake, no_step, no_print, no_dust };
+gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, fx_attach_v, no_ofs, ripple_spawn_i,
+                                      ripple_spawn_turned_i, act_step_se, no_print, no_dust };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline void put_f32(uint32_t *d, float v) { memcpy(d, &v, 4); }
@@ -180,6 +193,29 @@ static void water(gplayer *a)
         const float ang = xf32(crt_atan2(dz, dx));
         C->wake(pt, 2.0f, ang, 0x100);                                  /* .rdata 0x52eb18 */
     }
+}
+
+/* FUN_0044b710 (thiscall, retn 4): a footstep's sound — none culled (+0x3AC), with unk_46f, off the ground or under water;
+ * the entry (s_steps) for 3 wading, else k (0: the ground's kind; above 14: 0); a silent one (se 0) does nothing: se +
+ * (step_n & mask) (step_n bumped; script flag 80: from 0x2C up + 8) at pos (0x4432f0), step_wait (a byte) the entry's wait
+ * (wait1 for the sprite's motion 1) + (random_u15() >> 9) mod rnd */
+void act_step_se(gplayer *a, uint32_t k)
+{
+    if (a->culled || a->unk_46f || !a->on_ground || a->under) return;
+    uint32_t i = 3;
+    if (!a->wading) {
+        i = k ? k : a->ground_kind;
+        if (i > 14) i = 0;
+    }
+    const gstep_se *e = &g_gact_tick.steps[i];
+    if (!e->se) return;
+    const uint8_t n = a->step_n;
+    uint32_t id = e->se + (uint32_t)(e->mask & n);
+    a->step_n = (uint8_t)(n + 1);
+    if (*g_gact_tick.alt_steps && id >= 0x2c) id += 8;
+    gs_play_at((int32_t)id, a->pos);
+    a->step_wait = (uint8_t)(a->spr.id == 1 ? e->wait1 : e->wait);
+    if (e->rnd) a->step_wait = (uint8_t)(a->step_wait + ((int32_t)random_u15() >> 9) % e->rnd);
 }
 
 /* FUN_0044b810 (thiscall): an actor's whole-sub-step upkeep. Its contacts' tags count down; the water by 0x579944 (0: out,

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**803 functions / 325,051 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (33.90% of bytes); 663 with an rhost hook.
+**810 functions / 326,885 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (34.09% of bytes); 670 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -286,6 +286,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x449ac0` | `ActorObj449__AddDelta_449AC0` | 85 | `hit_stop` | src/gdamage.c, src/gdamage.h |
 | `0x44a590` | `sub_44A590` | 633 | `actor_place` | src/genemy_c.c, src/genemy_c.h |
 | `0x44a810` | `sub_44A810` | 3647 | `actor_move` | src/gactmove.c, src/gactmove.h |
+| `0x44b710` | `sub_44B710` | 244 | `act_step_se` | src/gacttick.c, src/gacttick.h |
 | `0x44b810` | `sub_44B810` | 2955 | `act_tick` | src/gacttick.c, src/gacttick.h |
 | `0x44c3a0` | `fsin_44C3A0` | 9 |  | src/gactpush.c |
 | `0x44c3b0` | `fcos_44C3B0` | 9 |  | src/gactpush.c |
@@ -300,11 +301,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44ec80` | `Matrix44E__SetRotationY_44EC80` | 97 | `act_rot_y` | src/gactidle.c, src/gactidle.h |
+| `0x44ecf0` | `sub_44ECF0` | 225 | `player_die` | src/gactpl.c, src/gactpl.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
 | `0x44fdb0` | `sub_44FDB0` | 235 | `act_near_ground` | src/gactidle.c, src/gactidle.h |
 | `0x44fea0` | `sub_44FEA0` | 760 | `boost_add` | src/gdamage.c, src/gdamage.h |
+| `0x452550` | `sub_452550` | 293 | `player_live` | src/gactpl.c, src/gactpl.h |
+| `0x452680` | `sub_452680` | 163 | `player_live1` | src/gactpl.c, src/gactpl.h |
 | `0x452730` | `state0_of_448F20_452730` | 801 | `actor_state0` | src/gactor.c, src/gactor.h |
 | `0x452c10` | `sub_452C10` | 2747 | `actor_draw_step` | src/gactdraw.c, src/gactdraw.h |
 | `0x4536d0` | `fsin_4536D0` | 9 |  | src/gai.c |
@@ -338,6 +342,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c, src/genemy_f.c |
 | `0x455d20` | `sub_455D20` | 519 | `enemy_ai33` | src/genemy_e.c, src/genemy_e.h |
 | `0x455f70` | `sub_455F70` | 660 | `enemy_ai48` | src/genemy_e.c, src/genemy_e.h |
+| `0x456210` | `sub_456210` | 282 | `view_cone` | src/rview.c, src/rview.h |
+| `0x456380` | `sub_456380` | 54 | `view_sees` | src/rview.c, src/rview.h |
 | `0x4563c0` | `sub_4563C0` | 579 | `enemy_ai71` | src/genemy_c.c, src/genemy_c.h |
 | `0x456610` | `state71_of_448F20_456610` | 258 | `actor_shell` | src/gactor.c |
 | `0x456720` | `sub_456720` | 579 | `enemy_ai72` | src/genemy_c.c, src/genemy_c.h |
@@ -775,6 +781,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |
 | `0x4e5c00` | `sub_4E5C00` | 770 | `ang_turn` | src/gmath.c, src/gmath.h |
 | `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
+| `0x4e8140` | `sub_4E8140` | 573 | `ray_tri` | src/gcast.c, src/gcast.h |
 | `0x4e8c00` | `PushPair_4E8C00` | 62 | `cpairs_push` | src/gcast.c, src/gcast.h |
 | `0x4e8d10` | `Table_4E9A50__sub_4E8D10` | 192 | `cbox_ends_in` | src/gcast.c, src/gcast.h |
 | `0x4e9090` | `sub_4E9090` | 911 | `cbox_seg` | src/gcast.c, src/gcast.h |

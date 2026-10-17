@@ -4,6 +4,7 @@
  * through traps as retail's does). Throws: RuntimeError (rterror.h). 0x402590 / 0x4025a0 (fld, fsin / fcos, retn 4) are
  * gmath.h's x87_fsin / x87_fcos. */
 #include "gmotion.h"
+#include "gacttick.h"
 #include <stdio.h>
 #include <string.h>
 #include "gai.h"
@@ -21,15 +22,14 @@ static const uint8_t *s_se_tab;                       /* built by 0x443630 (new[
 gmotion_refs g_gmotion = { s_flags, s_players, &s_sword, &s_armor, &s_shield, s_acc, &s_nacc, s_list_b, &s_nlist_b,
                            &s_recs, &s_se_tab };
 
-/* PORT-DEBT(motion-calls, stub, 0x4044c0): the script's object / locus / effect / spawn handlers, the footstep and the two
- * point effects (0x4044c0, 0x44fb50, 0x403ca0, 0x44b710, 0x403f30, 0x4a8850, 0x4a87a0) are not ported — the port's own
- * build's scripts create and show nothing, no footsteps */
+/* PORT-DEBT(motion-calls, stub, 0x4044c0): the script's object / locus / effect / spawn handlers and the two point effects
+ * (0x4044c0, 0x44fb50, 0x403ca0, 0x403f30, 0x4a8850, 0x4a87a0) are not ported — the port's own build's scripts create and
+ * show nothing */
 static void no_create(gchan *c, gplayer *a, const int32_t *d, uint32_t n) {}
 static void no_locus(gchan *c, gplayer *a, const int32_t *d) {}
-static void no_footstep(gplayer *a, uint32_t k) {}
 static void no_fx_a(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb) {}
 static void no_fx_b(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d) {}
-gmotion_calls g_gmotion_calls = { no_create, no_locus, no_locus, no_footstep, no_create, no_fx_a, no_fx_b, gs_play,
+gmotion_calls g_gmotion_calls = { no_create, no_locus, no_locus, act_step_se, no_create, no_fx_a, no_fx_b, gs_play,
                                   gs_play_at, mot_fx_a, mot_fx_b, mot_se, mot_step };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

@@ -2,13 +2,19 @@
 #include "gactor.h"
 #include "gregion.h"
 #include "gactdraw.h"
+#include "gactidle.h"
 #include "gactmove.h"
 #include "gactpush.h"
 #include "gacttick.h"
+#include "gactpl.h"
+#include "gaistep.h"
 #include "geffect.h"
+#include "genemy.h"
 #include "ghit.h"
 #include "gmath.h"
+#include "gmotion.h"
 #include "pstats.h"
+#include "rview.h"
 #include <string.h>
 
 static uint8_t s_paused, s_paused2, s_whole, s_follow;
@@ -22,15 +28,15 @@ gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, 
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
-/* PORT-DEBT(actor-calls, stub, 0x4556d0): the template's other callees (the death, the AI routines, the view cone, 0x454f10,
- * 0x453b60, the idle; state 0's life / death, landing) are not ported — the port's own build runs none of them */
+/* PORT-DEBT(actor-calls, stub, 0x44d0e0): state 1's death 0x44d0e0 is not ported — the port's own build's state-1 actors
+ * don't die */
 static void no_a(gplayer *a) {}
-static void no_o(void *o, gplayer *a) {}
-static int no_cone(const float *pos, float r) { return 1; }
-static void no_ai(gplayer *a, uint32_t va) {}
-static void no_land(gplayer *a, int32_t k) {}
-gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, hit_test, act_tick, actor_draw_step,
-                                actor_state1, no_a, no_a, no_a, no_a, no_land, fx_spawn_v, genv_update };
+static void p_mot(void *o, gplayer *a) { mot_step(o, a); }                 /* EAX unread */
+static int p_cone(const float *pos, float r) { return view_sees(pos, r); }
+static void p_land(gplayer *a, int32_t k) { act_step_se(a, (uint32_t)k); }
+gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, act_ai_move, act_idle, actor_move, act_push, hit_test,
+                                act_tick, actor_draw_step, actor_state1, no_a, player_live1, player_die, player_live, p_land, fx_spawn_v,
+                                genv_update };
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
