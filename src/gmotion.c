@@ -42,9 +42,7 @@ static inline float df(const int32_t *p) { float f; memcpy(&f, p, 4); return f; 
 static _Noreturn void script_error(int line, const char *what)
 {
     char msg[300];
-    /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from E_FAIL (0x80004005) and the text
-     * (300-byte buffer) */
-    snprintf(msg, sizeof msg, "%08lx %s", 0x80004005ul, what);
+    rt_format(msg, sizeof msg, (int32_t)0x80004005u, what, 0);        /* 0x4c3f70 */
     rt_throw(line, SRC, msg);
 }
 

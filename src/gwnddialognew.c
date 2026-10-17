@@ -126,9 +126,7 @@ void dialog_layout(rdialog *w)
         const int32_t hr = g_gwnddialognew_calls.text_init(t, g_rs_channel_fonts[0], 0x100, 0x1c, *g_gwnddialognew.hires);
         if (hr < 0) {
             char msg[300];
-            /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code alone (300-byte
-             * buffer) */
-            snprintf(msg, sizeof msg, "%08lx", (unsigned long)(uint32_t)hr);
+            rt_format(msg, sizeof msg, hr, 0, 0);                      /* 0x4c3f70: the code alone */
             rt_throw(204, ".\\object\\go_wnddialog.cpp", msg);
         }
         l.str = w->line[i].str;

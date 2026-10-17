@@ -198,7 +198,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
        H_MO_OBJECT, H_MO_LOCUS, H_MO_EFFECT, H_MO_SHOT, H_LOCUS_NEW, H_LOCUS_SETUP, H_ANIM_SET, H_ANIM_SNAP, H_ANIM_STEP, H_ANIM_CPOSE,
-       H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER, H_GL_UPDATE, H_GL_KEY, H_GL_SPARK, H_GL_CHORD, H_GL_AIM, H_GL_GROUND, H_GL_RANK, H_SCB_XSO_PTR, H_SCB_SCR_VAR, H_SCB_SCR_UNLOCK, H_SCB_SCR_NAME_FREE, H_SCB_BOSS_IDLE, H_SCB_NO_WINDOW, H_SCB_FLASH_AT_TARGET, H_SCB_CAMS_LERP_SET, H_SCB_CAM_LERP_TO, H_SCB_CAM_LERP_BACK, H_SCB_CAM_FORCE_BLEND, H_SCB_LANTERN_SET, H_SCB_CLIP_SET, H_SCB_RGBA_UNPACK, H_SCB_LIGHT_AMB_SET, H_SCB_LIGHT_DIR_SET, H_SCB_GS_FADE_OUT, H_SCB_ACH_HP, H_SCB_ACH_1, H_SCB_ACH_3, H_SCB_ACH_5, H_SCB_ACTOR_BY_SID, H_SCB_SCR_ACTOR_KILL, H_SCB_SCR_ACTOR_TALK, H_SCB_SCR_ACTOR_JUMP, H_SCB_SCR_ACTOR_WALKING, H_SCB_SCR_ACTOR_FLAG10, H_SCB_SCR_ACTOR_FLAG40, H_SCB_SCR_ACTOR_POSE, H_SCB_SCR_ACTOR_ATTACK, H_SCB_SCR_ACTOR_TURN, H_SCB_SCR_ACTOR_MODE400, H_SCB_SCR_ACTOR_PLAIN, H_SCB_SCR_KIND_PRELOAD, H_SCB_SCR_ACTOR_NEW, H_SCB_SCR_ACTOR_IN_BOX, H_SCB_SCR_ACTOR_POPUP, H_SCB_PL_RESET, H_SCB_PL_LEVEL_SET, H_SCB_SCR_MESH_KILL, H_SCB_SCR_MESH_FADE, H_SCB_SCR_MESH_ALPHA, H_SCB_SCR_MESH_HOME, H_SCB_SCR_MESH_MOVE, H_SCB_SCR_MESH_DROP, H_SCB_SCR_MESH_COLL, H_SCB_SCR_MESH_STILL, H_SCB_PATH_SLASHES, H_SCB_PATH_DIR, H_SCB_BOX_ORDER, H_SCB_DEG_WRAP_RAD, H_SCB_MAP_FIND, H_SCB_ANIM_CTL_NEW, H_SCB_SKY_NEW, H_SCB_MESH_NEW, H_SCB_MESH_COLL_SET, H_SCB_MAP_OBJS_LOAD, H_SCB_MAP_FX_LOAD, H_SCB_REGION_BOUNDS, H_SCB_GENTRY_SETUP, H_SCB_GENTRIES_ADD, H_SCB_MAP_EXITS_LOAD, H_SCB_SCR_WARP, H_SCB_XX_BANNER_BY_NAME, H_SCB_FX_MOVE_SET, H_SCB_FX_MOVING, H_SCB_FX_AT, H_SCB_MODEL_NODE, H_SCB_MESH_NODE, H_SCB_XX_SPRITE_SETUP, H_SCB_XX_NODE_SPRITE, H_SCB_XX_ITEM_DROP, H_SCB_XX_FLARE_SETUP, H_SCB_XX_S24_SETUP, H_SCB_XX_SHADE_SETUP, H_SCB_XX_CLIMB_SETUP, H_SCB_XX_MIRROR_SETUP, H_SCB_PIC_FIND, H_SCB_PIC_MOVE, H_SCB_PIC_ORDER, H_SCB_SCR_WND_OPENING, H_SCB_SCR_WND_PICK, H_SCB_DIALOG_CANCEL_LABEL, H_SCB_SCR_WND_CANCEL, H_SCB_DIALOG_PROMPT, H_SCB_SCR_MSG, H_SCB_SCR_ASK, H_SCB_SCR_SHOP, H_SCB_SCR_MENU,
+       H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER, H_GL_UPDATE, H_GL_KEY, H_GL_SPARK, H_GL_CHORD, H_GL_AIM, H_GL_GROUND, H_GL_RANK, H_SA_LOOKOBJ, H_SA_LOOKAT, H_SA_LOOKYAW, H_SA_HEADING, H_SA_HEADTO, H_SA_PLACE, H_SA_SHADOW, H_SA_WALK, H_SA_WALK3, H_SA_ALIVE, H_SA_EXITS, H_SA_MOTION, H_SA_EMOTION, H_SA_STEPS, H_SA_NOHIT, H_SA_WANDER, H_SA_SOLID, H_SA_SHOT, H_SA_FADE, H_SA_U394, H_SA_TINT, H_SA_NEW, H_SA_NEAR, H_SA_NEARCYL, H_SA_EFFECT, H_SA_SE, H_PL_AURASOFF, H_PL_REVIVEALL, H_STATS_TINT, H_EMO_NEW, H_EMO_CTOR, H_EMO_EXPIRE, H_EMO_SET, H_EMO_DELETE, H_SM_COLLIDES, H_SM_ANIM, H_SM_NODEFX, H_ANIM_SEEK, H_SX_FADEOUT, H_SX_COLORS, H_SX_FADESPD, H_SX_PICTURE, H_PIC_SETUP, H_IMG_KIND, H_IMG_V2, H_IMG_BIND, H_SX_SUB9, H_XX_SUB9, H_XX_WAKESSET, H_SB_CMD, H_SB_IDLE, H_BOSS7_MOVING, H_SCENE_CHAIN, H_MAP_GOTO, H_LABEL_SET, H_SET_57A118, H_BGM_STOP, H_MUSIC_FADE, H_MUSIC_CMD, H_SE_CMD7, H_SE_DONE, H_SE_PLAYING, H_BANK_BUSY, H_MAP_SFO, H_FOG_ZONE, H_MAP_SCM, H_GCAM_SPAWN, H_RD_ASPECTW, H_RD_ASPECT0, H_MAP_SBE, H_SET_5797B0, H_SWORD_LEVEL, H_ACHV_0, H_ACHV_2, H_ACHV_4, H_ACHV_6, H_ACHV_7, H_ACHV_RANK, H_GAME_CLEARED, H_SCR_LOCK, H_WND_DROP, H_WND_CHOICE, H_WND_MSG, H_WND_WAIT, H_WND_TEXT, H_WND_DIALOG, H_MENU_OPEN, H_DLG_ENTRY, H_STR_ESCAPES, H_WT_NEW, H_WT_INIT, H_WT_SET, H_RT_FORMAT, H_RT_ERROR, H_RT_TEXT, H_SCB_XSO_PTR, H_SCB_SCR_VAR, H_SCB_SCR_UNLOCK, H_SCB_SCR_NAME_FREE, H_SCB_BOSS_IDLE, H_SCB_NO_WINDOW, H_SCB_FLASH_AT_TARGET, H_SCB_CAMS_LERP_SET, H_SCB_CAM_LERP_TO, H_SCB_CAM_LERP_BACK, H_SCB_CAM_FORCE_BLEND, H_SCB_LANTERN_SET, H_SCB_CLIP_SET, H_SCB_RGBA_UNPACK, H_SCB_LIGHT_AMB_SET, H_SCB_LIGHT_DIR_SET, H_SCB_GS_FADE_OUT, H_SCB_ACH_HP, H_SCB_ACH_1, H_SCB_ACH_3, H_SCB_ACH_5, H_SCB_ACTOR_BY_SID, H_SCB_SCR_ACTOR_KILL, H_SCB_SCR_ACTOR_TALK, H_SCB_SCR_ACTOR_JUMP, H_SCB_SCR_ACTOR_WALKING, H_SCB_SCR_ACTOR_FLAG10, H_SCB_SCR_ACTOR_FLAG40, H_SCB_SCR_ACTOR_POSE, H_SCB_SCR_ACTOR_ATTACK, H_SCB_SCR_ACTOR_TURN, H_SCB_SCR_ACTOR_MODE400, H_SCB_SCR_ACTOR_PLAIN, H_SCB_SCR_KIND_PRELOAD, H_SCB_SCR_ACTOR_NEW, H_SCB_SCR_ACTOR_IN_BOX, H_SCB_SCR_ACTOR_POPUP, H_SCB_PL_RESET, H_SCB_PL_LEVEL_SET, H_SCB_SCR_MESH_KILL, H_SCB_SCR_MESH_FADE, H_SCB_SCR_MESH_ALPHA, H_SCB_SCR_MESH_HOME, H_SCB_SCR_MESH_MOVE, H_SCB_SCR_MESH_DROP, H_SCB_SCR_MESH_COLL, H_SCB_SCR_MESH_STILL, H_SCB_PATH_SLASHES, H_SCB_PATH_DIR, H_SCB_BOX_ORDER, H_SCB_DEG_WRAP_RAD, H_SCB_MAP_FIND, H_SCB_ANIM_CTL_NEW, H_SCB_SKY_NEW, H_SCB_MESH_NEW, H_SCB_MESH_COLL_SET, H_SCB_MAP_OBJS_LOAD, H_SCB_MAP_FX_LOAD, H_SCB_REGION_BOUNDS, H_SCB_GENTRY_SETUP, H_SCB_GENTRIES_ADD, H_SCB_MAP_EXITS_LOAD, H_SCB_SCR_WARP, H_SCB_XX_BANNER_BY_NAME, H_SCB_FX_MOVE_SET, H_SCB_FX_MOVING, H_SCB_FX_AT, H_SCB_MODEL_NODE, H_SCB_MESH_NODE, H_SCB_XX_SPRITE_SETUP, H_SCB_XX_NODE_SPRITE, H_SCB_XX_ITEM_DROP, H_SCB_XX_FLARE_SETUP, H_SCB_XX_S24_SETUP, H_SCB_XX_SHADE_SETUP, H_SCB_XX_CLIMB_SETUP, H_SCB_XX_MIRROR_SETUP, H_SCB_PIC_FIND, H_SCB_PIC_MOVE, H_SCB_PIC_ORDER, H_SCB_SCR_WND_OPENING, H_SCB_SCR_WND_PICK, H_SCB_DIALOG_CANCEL_LABEL, H_SCB_SCR_WND_CANCEL, H_SCB_DIALOG_PROMPT, H_SCB_SCR_MSG, H_SCB_SCR_ASK, H_SCB_SCR_SHOP, H_SCB_SCR_MENU,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -406,7 +406,8 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
        GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN, GC_GL_UPDATE, GC_GL_AIM, GC_SC_SOB, GC_SC_SEF, GC_SC_SEN, GC_SC_WARP, GC_SC_PRELOAD, GC_SC_ANEW, GC_SC_LEVEL, GC_SC_BANNER, GC_SC_FXMV, GC_SC_FXAT,
-       GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH };
+       GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH,
+       GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1994,6 +1995,7 @@ static void rep_xn(hframe *f)
 #include "rh_gactnew.inc"
 #include "rh_gplitem.inc"
 #include "rh_gscrb.inc"
+#include "rh_gscra.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
  * hook rows for retail's own callers (the menu's item use, GoScript, the other dialogs' creators, the picks): replace only, each
  * pushing its context (rh_gplitem.inc) */
@@ -2581,6 +2583,8 @@ static void bind_port(void)
     if (!g_rt_gdi.SelectObject || !g_rt_gdi.GetTextMetricsA || !g_rt_gdi.GetGlyphOutlineA) rh_fatal("bind: retail's GDI imports");
     bind_gplitem();                       /* last: it rebinds the ported callers' retired gates (rh_gplitem.inc) */
     bind_gscrb();                         /* after: it rebinds gacttick's 0x440b30 and the map load's 0x4a4070 (rh_gscrb.inc) */
+    bind_gscra();                         /* after: the script interpreter's callees, half A; it rebinds the music fade's, the
+                                           * script locks' and the effect spawner's GoXx's retired gates (rh_gscra.inc) */
 }
 /* the port's transcribed constant tables must equal retail's (bound tables hide a slip otherwise):
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
@@ -5437,6 +5441,101 @@ static hook_t H[H_N] = {
     [H_SCB_SCR_ASK]    = { "scr_ask",           0x497770u, 0, NULL, NULL, rep_gscrb },
     [H_SCB_SCR_SHOP]   = { "scr_shop",          0x496fc0u, 4, NULL, NULL, rep_gscrb },
     [H_SCB_SCR_MENU]   = { "scr_menu",          0x496fd0u, 0, NULL, NULL, rep_gscrb },
+    [H_SA_LOOKOBJ]  = { "sa_look_obj",      0x494820u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_LOOKAT]   = { "sa_look_at",       0x494870u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_LOOKYAW]  = { "sa_look_yaw",      0x4948b0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_HEADING]  = { "sa_heading",       0x494900u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_HEADTO]   = { "sa_head_to",       0x494940u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_PLACE]    = { "sa_place",         0x494a00u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_SHADOW]   = { "sa_shadow",        0x494a30u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_WALK]     = { "sa_walk_to",       0x494a70u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SA_WALK3]    = { "sa_walk3_to",      0x494ad0u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SA_ALIVE]    = { "sa_alive",         0x494b50u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_EXITS]    = { "sa_exits",         0x494c10u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_MOTION]   = { "sa_motion",        0x494c50u, 8,    NULL, NULL, rep_gscra },
+    [H_SA_EMOTION]  = { "sa_emotion",       0x494cd0u, 0xc,  NULL, NULL, rep_gscra },
+    [H_SA_STEPS]    = { "sa_steps",         0x494d70u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_NOHIT]    = { "sa_no_hit",        0x494dd0u, 8,    NULL, NULL, rep_gscra },
+    [H_SA_WANDER]   = { "sa_wander",        0x494e00u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SA_SOLID]    = { "sa_solid",         0x494e70u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_SHOT]     = { "sa_shot",          0x494ef0u, 0x58, NULL, NULL, rep_gscra },
+    [H_SA_FADE]     = { "sa_fade",          0x494fb0u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SA_U394]     = { "sa_unk394",        0x495060u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_TINT]     = { "sa_tint",          0x4950b0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SA_NEW]      = { "sa_new",           0x4951d0u, 8,    NULL, NULL, rep_gscra },
+    [H_SA_NEAR]     = { "sa_near",          0x495400u, 0xc,  pre_gscra, post_gscra, rep_gscra },
+    [H_SA_NEARCYL]  = { "sa_near_cyl",      0x495470u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SA_EFFECT]   = { "sa_effect",        0x4912b0u, 0x1c, NULL, NULL, rep_gscra },
+    [H_SA_SE]       = { "sa_se",            0x443e10u, 0,    NULL, NULL, rep_gscra },
+    [H_PL_AURASOFF] = { "pl_auras_off",     0x44e9c0u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_PL_REVIVEALL]= { "pl_revive_all",    0x446d90u, 0,    NULL, NULL, rep_gscra },
+    [H_STATS_TINT]  = { "stats_tint",       0x42e810u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_EMO_NEW]     = { "emotion_new",      0x449a00u, 8,    NULL, NULL, rep_gscra },
+    [H_EMO_CTOR]    = { "emotion_ctor",     0x48db50u, 0,    NULL, NULL, rep_gscra },
+    [H_EMO_EXPIRE]  = { "emotion_expire",   0x48d730u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_EMO_SET]     = { "emotion_set",      0x48d750u, 0xc,  pre_gscra, post_gscra, rep_gscra },
+    [H_EMO_DELETE]  = { "emotion_delete",   0x48d780u, 4,    NULL, NULL, rep_gscra, .entry = 1 },
+    [H_SM_COLLIDES] = { "sm_collides",      0x495b80u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SM_ANIM]     = { "sm_anim",          0x495c20u, 0x10, pre_gscra, post_gscra, rep_gscra },
+    [H_SM_NODEFX]   = { "sm_node_fx",       0x496590u, 0xc,  NULL, NULL, rep_gscra },
+    [H_ANIM_SEEK]   = { "anim_seek",        0x4e8610u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_SX_FADEOUT]  = { "sx_fade_out",      0x4978c0u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_SX_COLORS]   = { "sx_colors",        0x497960u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SX_FADESPD]  = { "sx_fade_speed",    0x4979c0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SX_PICTURE]  = { "sx_picture",       0x4979e0u, 8,    NULL, NULL, rep_gscra },
+    [H_PIC_SETUP]   = { "pic_setup",        0x4a3bf0u, 4,    NULL, NULL, rep_gscra },
+    [H_IMG_KIND]    = { "img_kind",         0x4a17e0u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_IMG_V2]      = { "img_v2",           0x4a1870u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_IMG_BIND]    = { "img_bind",         0x495650u, 4,    NULL, NULL, rep_gscra },
+    [H_SX_SUB9]     = { "sx_sub9",          0x4958c0u, 0,    NULL, NULL, rep_gscra },
+    [H_XX_SUB9]     = { "xx_sub9_setup",    0x4a18b0u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_XX_WAKESSET] = { "xx_wakes_setup",   0x4a1f30u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_SB_CMD]      = { "sb_cmd",           0x4967a0u, 8,    NULL, NULL, rep_gscra },
+    [H_SB_IDLE]     = { "sb_idle",          0x496700u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_BOSS7_MOVING]= { "boss7_moving",     0x495b10u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_SCENE_CHAIN] = { "scene_chain",      0x43d460u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_MAP_GOTO]    = { "map_goto",         0x490df0u, 8,    NULL, NULL, rep_gscra },
+    [H_LABEL_SET]   = { "label_set",        0x43d000u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_SET_57A118]  = { "set_57a118",       0x43d410u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_BGM_STOP]    = { "bgm_stop",         0x43d430u, 0,    NULL, NULL, rep_gscra },
+    [H_MUSIC_FADE]  = { "music_fade",       0x4d4e30u, 0,    NULL, NULL, rep_gscra, .tail = 1 },
+    [H_MUSIC_CMD]   = { "music_cmd",        0x43d450u, 0,    NULL, NULL, rep_gscra },
+    [H_SE_CMD7]     = { "se_cmd7",          0x443350u, 0,    NULL, NULL, rep_gscra },
+    [H_SE_DONE]     = { "se_done",          0x496e80u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SE_PLAYING]  = { "se_playing",       0x4d55e0u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_BANK_BUSY]   = { "bank_busy",        0x4d6000u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_MAP_SFO]     = { "map_sfo",          0x43f2e0u, 0,    NULL, NULL, rep_gscra },
+    [H_FOG_ZONE]    = { "fog_zone_new",     0x43b370u, 0x18, pre_gscra, post_gscra, rep_gscra },
+    [H_MAP_SCM]     = { "map_scm",          0x440940u, 0,    NULL, NULL, rep_gscra },
+    [H_GCAM_SPAWN]  = { "gcam_spawn",       0x439200u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_RD_ASPECTW]  = { "rd_aspect_w",      0x4d7170u, 0,    pre_gscra, post_gscra, rep_gscra, .fret = 1 },
+    [H_RD_ASPECT0]  = { "rd_aspect0",       0x4d71d0u, 0,    pre_gscra, post_gscra, rep_gscra, .fret = 1 },
+    [H_MAP_SBE]     = { "map_sbe",          0x43f980u, 0,    NULL, NULL, rep_gscra },
+    [H_SET_5797B0]  = { "set_5797b0",       0x490ed0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_SWORD_LEVEL] = { "sword_level",      0x42f3e0u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_0]      = { "achv_0",           0x4c0220u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_2]      = { "achv_2",           0x4c0280u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_4]      = { "achv_4",           0x4c02e0u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_6]      = { "achv_6",           0x4c0340u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_7]      = { "achv_7",           0x4c0390u, 0,    NULL, NULL, rep_gscra },
+    [H_ACHV_RANK]   = { "achv_rank",        0x4c0150u, 0,    NULL, NULL, rep_gscra },
+    [H_GAME_CLEARED]= { "game_cleared",     0x40c2b0u, 0,    NULL, NULL, rep_gscra },
+    [H_SCR_LOCK]    = { "scr_lock",         0x491020u, 4,    pre_gscra, post_gscra, rep_gscra },
+    [H_WND_DROP]    = { "wnd_drop",         0x496d90u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_WND_CHOICE]  = { "wnd_choice",       0x496eb0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_WND_MSG]     = { "wnd_msg",          0x496ee0u, 4,    NULL, NULL, rep_gscra },
+    [H_WND_WAIT]    = { "wnd_wait",         0x4973c0u, 0,    NULL, NULL, rep_gscra },
+    [H_WND_TEXT]    = { "wnd_text",         0x497190u, 0x10, NULL, NULL, rep_gscra },
+    [H_WND_DIALOG]  = { "wnd_dialog",       0x497590u, 0xc,  NULL, NULL, rep_gscra },
+    [H_MENU_OPEN]   = { "menu_open",        0x496fe0u, 4,    NULL, NULL, rep_gscra },
+    [H_DLG_ENTRY]   = { "dialog_entry",     0x49a3d0u, 8,    pre_gscra, post_gscra, rep_gscra },
+    [H_STR_ESCAPES] = { "str_escapes",      0x49d960u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_WT_NEW]      = { "wndtext_new",      0x49d800u, 0,    NULL, NULL, rep_gscra },
+    [H_WT_INIT]     = { "wndtext_init",     0x49d700u, 0,    NULL, NULL, rep_gscra },
+    [H_WT_SET]      = { "wndtext_set",      0x49dbc0u, 8,    NULL, NULL, rep_gscra },
+    [H_RT_FORMAT]   = { "rt_format",        0x4c3f70u, 0,    pre_gscra, post_gscra, rep_gscra },
+    [H_RT_ERROR]    = { "rt_error",         0x4c4420u, 0xc,  pre_gscra, post_gscra, rep_gscra },
+    [H_RT_TEXT]     = { "rt_error_text",    0x4c42b0u, 0x10, pre_gscra, post_gscra, rep_gscra },
     [H_ACT_DIE1]        = { "actor_die1",          0x44d0e0u, 0, NULL, NULL, rep_pl },
     [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
     [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
@@ -5896,6 +5995,7 @@ void rh_hooks_report(void)
     note_gxxnew();
     note_gparticle();
     note_glocus();
+    note_gscra();
     if (H[H_PLI_ITEM].mode || H[H_ASHELL].mode == 2)
         rh_log("hook-note status add %ld cure %ld revive %ld item %ld retry %ld title %ld banner %ld; dialog new %ld setup %ld add %ld layout %ld "
                "input %ld; text init %ld popup new %ld set %ld flash-out %ld (hooked)\n", g_plih[0], g_plih[1], g_plih[2], g_plih[3], g_plih[4],

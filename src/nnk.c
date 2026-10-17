@@ -131,13 +131,12 @@ int32_t nnk_slot_open(nnk_slot *s, const char *path, uint32_t map)
 
 static _Noreturn void mount_fail(nnk_vfs *v, int32_t err, const char *ni, int line)
 {
-    char msg[512];   /* retail: 304 bytes (a long path overflows it — undefined) */
+    char text[512], msg[300];   /* retail: the text 304 bytes (a long path overflows it — undefined) */
     nnk_release(v);
-    snprintf(msg, sizeof msg, err != NNK_E_NOTFOUND
+    snprintf(text, sizeof text, err != NNK_E_NOTFOUND
              ? "Archive [%s] is corrupt.\r\nPlease reinstall the game\r\nto prevent further issues."
              : "Failed to open [%s] archive.\r\nPlease reinstall the game,\r\nas the file may be corrupt.", ni);
-    /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail first formats the message together
-     * with the status code (0x4c3f70, 300-byte buffer) — not ported yet */
+    rt_format(msg, sizeof msg, err, text, 0);                          /* 0x4c3f70 */
     rt_throw(line, ".\\core\\nnk_file.cpp", msg);
 }
 

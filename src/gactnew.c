@@ -180,9 +180,7 @@ int32_t chan_init(gchan *c, int32_t aso)
     for (i = 0; i < n; i++)
         if (t->ents[i].id == 0) goto found;
     char msg[300];
-    /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from E_FAIL (0x80004005) and the .aso's name
-     * (.data 0x5573c0; 300-byte buffer) */
-    snprintf(msg, sizeof msg, "80004005 aso %d", (int)aso);
+    rt_format(msg, sizeof msg, (int32_t)0x80004005u, aso_names[aso], 0);   /* 0x4c3f70 (the name .data 0x5573c0) */
     rt_throw(41, ".\\gfx\\ani_script.cpp", msg);
 found:
     chan_motion(c, id, 0);
@@ -635,8 +633,7 @@ void *scene_file_load(unpack_buf *u, uint32_t *hdr, const char *name, uint32_t m
         else return (void *)(uintptr_t)(p + 4);
     }
     char msg[300];
-    /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code and the name (300 bytes) */
-    snprintf(msg, sizeof msg, "%08lx %s", (unsigned long)code, name);
+    rt_format(msg, sizeof msg, (int32_t)code, name, 0);              /* 0x4c3f70 */
     rt_throw(line, ".\\game\\g_scene.cpp", msg);
 }
 

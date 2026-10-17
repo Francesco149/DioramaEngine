@@ -2,7 +2,7 @@
  * (0x490a80), a variable's slot (0x490af0), its busy lock let go (0x490db0), a name no running script holds (0x491140), the
  * first live boss's motion done (0x496660: kinds 1, 2, 3, 5, 7; the tail 0x496560 for kind 7), no window up (0x497470), the
  * flash at its target (0x490a50). Retail globals behind pointers (also gobj.h's pools); tools/rhost binds them
- * (rh_gscrb.inc). The GoScript layout here is the part these methods (and gscr_win.c's) touch. */
+ * (rh_gscrb.inc). The GoScript layout here is the one definition (half A's gscr_wnd.c and the interpreter use it too). */
 #pragma once
 #include <stdint.h>
 #include "gobj.h"
@@ -19,10 +19,13 @@ typedef struct gscr {                     /* GoScript (0x210 bytes, pool 15 0x55
     uint8_t unk_000[0x160];
     gscr_file *file;                      /* +0x160 (0x490bf0) */
     char name[0x50];                      /* +0x164 (0x490bf0; 0x43e070 / 0x491140 match it case-insensitively) */
-    uint8_t unk_1b4[0xc];                 /* +0x1B4 (the interpreter's: +0x1B4 its position, +0x1BC the last test's result) */
+    uint32_t pc;                          /* +0x1B4 the interpreter's position: the next dword */
+    int32_t wait;                         /* +0x1B8 frames it waits */
+    int32_t reg;                          /* +0x1BC the register: the last test's result */
     uint32_t args[16];                    /* +0x1C0 the start's arguments (0x490bf0; variables 0x180.. : 0x490af0) */
     int32_t lock;                         /* +0x200 the busy counter it holds (0x5a1d38 [lock]; −1: none) */
-    int32_t unk_204;                      /* +0x204 (0x497490 / 0x497770 zero it) */
+    int32_t wnd_wait;                     /* +0x204 its window's wait armed (0x4973c0 sets it; 0x497190 / 0x497490 / 0x497590 /
+                                           * 0x497770 zero it) */
     gobj *wnd;                            /* +0x208 its window: a GoWndDialog (class 0x15) or a GoWndText (0x16) */
     uint8_t unk_20c[4];
 } gscr;
@@ -30,7 +33,9 @@ typedef struct gscr {                     /* GoScript (0x210 bytes, pool 15 0x55
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(sizeof(gscr_file) == 0x10 && __builtin_offsetof(gscr_file, image) == 0xc, "gscr_file");
 _Static_assert(__builtin_offsetof(gscr, file) == 0x160 && __builtin_offsetof(gscr, name) == 0x164 &&
-               __builtin_offsetof(gscr, args) == 0x1c0 && __builtin_offsetof(gscr, lock) == 0x200 &&
+               __builtin_offsetof(gscr, pc) == 0x1b4 && __builtin_offsetof(gscr, wait) == 0x1b8 &&
+               __builtin_offsetof(gscr, reg) == 0x1bc && __builtin_offsetof(gscr, args) == 0x1c0 &&
+               __builtin_offsetof(gscr, lock) == 0x200 && __builtin_offsetof(gscr, wnd_wait) == 0x204 &&
                __builtin_offsetof(gscr, wnd) == 0x208 && sizeof(gscr) == 0x210, "gscr");
 #endif
 

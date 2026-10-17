@@ -1,0 +1,20 @@
+/* rh_gscra.sites — the scrub-before sites of rh_gscra.inc's retail call gates (rh_scrub.c SCRUB_BEFORE_DX9 rows: kind 0 an
+ * E8 call, 6 an E9 tail jmp; every target and opcode checked against the exe's bytes). Paste into the table. */
+    /* the object handlers (gscr_obj.c): the image's texture, the bosses' constructors / set-ups / commands */
+    { 0x4956abu, 0 }, { 0x4956cau, 0 }, { 0x4a3d4fu, 0 },             /* → 0x4de640 */
+    { 0x49681du, 0 }, { 0x496c08u, 0 }, { 0x4968f0u, 0 }, { 0x496987u, 0 }, { 0x496b8du, 0 }, { 0x496b0bu, 0 }, { 0x496a89u, 0 },
+                                                                      /* → 0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 0x482bd0 0x48b0f0 */
+    { 0x496832u, 0 }, { 0x496c1du, 0 }, { 0x496905u, 0 }, { 0x49699cu, 0 }, { 0x496ba2u, 0 }, { 0x496b20u, 0 }, { 0x496a9eu, 0 },
+                                                                      /* → 0x472170 0x472c60 0x475930 0x478a70 0x47dd80 0x482310 0x487e70 */
+    { 0x4968aau, 0 },                                                 /* → 0x475dc0 */
+    { 0x496c5eu, 0 },                                                 /* → 0x48d520 */
+    { 0x49691fu, 0 }, { 0x4969b6u, 0 }, { 0x496bb9u, 0 }, { 0x496b3au, 0 }, { 0x496ab8u, 0 },   /* → 0x495a50 0x495a90 0x495ab0 0x495af0 0x495b30 */
+    /* the scene / map / system handlers (gscr_sys.c) */
+    { 0x490e09u, 0 },                                                 /* → 0x43dcb0 */
+    { 0x43f374u, 0 }, { 0x4409d6u, 0 }, { 0x43fa17u, 0 },             /* → 0x43d210 (the .sfo / .scm / .sbe loads) */
+    { 0x43f3ccu, 0 }, { 0x43f471u, 0 }, { 0x440a25u, 0 }, { 0x440a62u, 0 }, { 0x43fa6bu, 0 }, { 0x43fa8cu, 0 },   /* → 0x4c1de0 */
+    { 0x4c023du, 0 }, { 0x4c029du, 0 }, { 0x4c02fdu, 0 }, { 0x4c035eu, 0 }, { 0x4c037au, 0 }, { 0x4c03adu, 0 }, { 0x4c016du, 0 },
+    { 0x4c0180u, 0 },                                                 /* → 0x4c00d0 (the achievements) */
+    { 0x40c2e4u, 6 }, { 0x40c2fau, 6 }, { 0x40c30eu, 6 }, { 0x40c324u, 6 },   /* 0x40c2b0's tail jmps → 0x40c0c0 */
+    /* the script's windows (gscr_wnd.c): GoWndText's text object */
+    { 0x49d738u, 0 },                                                 /* → 0x4df590 */

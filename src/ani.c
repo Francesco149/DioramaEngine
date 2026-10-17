@@ -48,9 +48,7 @@ ani_file *ani_get(int32_t id)
         const int32_t r = g_ani.load(f, id);
         if (r < 0) {
             char msg[300];
-            /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code and the
-             * archive's name (300-byte buffer) */
-            snprintf(msg, sizeof msg, "%08lx %s", (unsigned long)(uint32_t)r, ani_names[id]);
+            rt_format(msg, sizeof msg, r, ani_names[id], 0);           /* 0x4c3f70 */
             rt_throw(429, ".\\gfx\\ani_dat.cpp", msg);
         }
         if (id == 48) {

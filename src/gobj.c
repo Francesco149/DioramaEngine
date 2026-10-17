@@ -36,9 +36,9 @@ void *pool_alloc(gpool *p, uint32_t size)
         return p->slots[p->n++];
     }
     if (p->flags & 1) {
-        char msg[24];
-        /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from E_OUTOFMEMORY and "capa:%d" */
-        snprintf(msg, sizeof msg, "capa:%d", (int)p->cap);
+        char capa[24], msg[100];
+        snprintf(capa, sizeof capa, "capa:%d", (int)p->cap);
+        rt_format(msg, sizeof msg, (int32_t)0x8007000eu, capa, 0);   /* 0x4c3f70 (a 100-byte message, E_OUTOFMEMORY) */
         rt_throw(137, "z:\\ys_napishtim\\source\\ys6_win\\sara\\src\\builds\\20180412-gogfixes\\yeti\\../yeti/core/mempool.h", msg);
     }
     return 0;

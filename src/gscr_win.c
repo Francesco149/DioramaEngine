@@ -5,16 +5,16 @@
 #include "crt.h"
 #include "gframe.h"
 #include "gload.h"
+#include "gscr_wnd.h"
 #include "gwnddialognew.h"
 #include "rwndtext.h"
 
 /* PORT-DEBT(scrwin-calls, stub, 0x49a0f0): the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and
- * the layout), the script's busy lock (0x491020: the interpreter's own callee, half A's) and the shop window (0x446490) are not
- * ported — the port's own build opens an empty window, takes no lock and no shop */
-static void no_lock(gscr *s, int32_t k) {}
+ * the layout) and the shop window (0x446490) are not ported — the port's own build opens an empty window and no shop (the
+ * script's busy lock 0x491020: gscr_wnd.c scr_lock) */
 static void no_msg(rdialog *w, const float *at, int32_t icon, const char *s) {}
 static void no_shop(int32_t k) {}
-gscr_win_calls g_gscr_win_calls = { no_lock, no_msg, no_lock, no_shop, pause_toggle };
+gscr_win_calls g_gscr_win_calls = { scr_lock, no_msg, scr_lock, no_shop, pause_toggle };
 
 /* FUN_00496de0 (thiscall): the script's window — none: 0; a GoWndDialog (class 0x15) or a GoWndText (0x16) still fading in
  * (its fade below 1; fcomp: NaN too): 1, faded in: 0; another class: 1 (the class read twice, as retail's two virtual calls) */
@@ -92,7 +92,7 @@ static void wnd_new(gscr *s, void (*lock)(gscr *s, int32_t k))
 void scr_msg(gscr *s, const float *at, int32_t icon, const char *text)
 {
     wnd_new(s, g_gscr_win_calls.msg_lock);
-    s->unk_204 = 0;
+    s->wnd_wait = 0;
     g_gscr_win_calls.msg_set((rdialog *)(void *)s->wnd, at, icon, text);
 }
 
@@ -100,7 +100,7 @@ void scr_msg(gscr *s, const float *at, int32_t icon, const char *text)
 void scr_ask(gscr *s)
 {
     wnd_new(s, g_gscr_win_calls.ask_lock);
-    s->unk_204 = 0;
+    s->wnd_wait = 0;
     dialog_prompt((rdialog *)(void *)s->wnd);
 }
 

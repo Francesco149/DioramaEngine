@@ -352,8 +352,7 @@ HRESULT rd_init(const rcfg *src)
     if (hr < 0) {
         char m[304], msg[300];
         snprintf(m, sizeof m, "Failed to create D3D device.\r\nYour hardware may not\r\nmeet the requirements.\r\n%s", desc);
-        /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message with the status code (300-byte buffer) */
-        snprintf(msg, sizeof msg, "%08lx %.290s", (unsigned long)hr, m);
+        rt_format(msg, sizeof msg, hr, m, 0);                          /* 0x4c3f70 */
         rt_throw(697, ".\\lowlv\\d3d\\d3d_core.cpp", msg);
     }
     IDirect3DDevice9_GetDeviceCaps(g_rd->dev, &g_rd->caps);

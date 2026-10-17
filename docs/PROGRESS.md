@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the script interpreter's callees, half A
+- `src/gscr_act.c`, `gscr_obj.c`, `gscr_sys.c`, `gscr_wnd.c`, `src/rterror.c` (a worktree subagent's draft, merged with
+  master and deduplicated against half B by the same subagent: one GoScript struct): the interpreter's other ~70 callees and
+  their helpers (95 hook rows); the music fade, the busy lock, the effect spawner's sub-9 call and the `rterror-report`
+  stubs (now `rt_format`) call the ports. Quirk #63.
+- Evidence: corpus --check PASS (47 new scrub sites, 1 retired) with 54 shadows, 0 divergences (str_escapes 907 calls, rd_aspect_w 554, gcam_spawn 472, rd_aspect0 472, sa_near_cyl 343, dialog_entry / wnd_choice 208, wnd_drop 181, sa_look_obj 125, scr_lock 116, …; 21 unreached); hybrid PASS (845 port fns, 9/9; the retail interpreter's calls reach the 95 rows).
+
 ## 2026-10-17 — the script interpreter's callees, half B
 - `src/gscr_flow.c` … `gscr_win.c` (a worktree subagent's draft, `rh_gscrb.inc`): 67 of the interpreter's callees and 22
   helpers — GoScript's methods, camera / lights / sound fade, actor / mesh handlers, the map's object / effect / exit loaders,

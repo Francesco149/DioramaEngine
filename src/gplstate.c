@@ -111,9 +111,7 @@ aso_file *aso_get(int32_t k)
         const int32_t r = g_gplstate_calls.aso_load(f, k);
         if (r < 0) {
             char msg[300];
-            /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code and the archive's name
-             * (.data 0x5573c0; 300-byte buffer) */
-            snprintf(msg, sizeof msg, "%08lx aso %d", (unsigned long)(uint32_t)r, (int)k);
+            rt_format(msg, sizeof msg, r, aso_names[k], 0);            /* 0x4c3f70 (the name .data 0x5573c0) */
             rt_throw(462, ".\\gfx\\ani_dat.cpp", msg);
         }
     }

@@ -178,9 +178,7 @@ const char *g_vs_prefix = "";
 static _Noreturn void fail(int line, HRESULT hr, const char *what)
 {
     char msg[300];
-    /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status
-     * code and `what` (300-byte buffer) — not ported yet */
-    snprintf(msg, sizeof msg, "%08lx %s", (unsigned long)hr, what ? what : "");
+    rt_format(msg, sizeof msg, hr, what, 0);                           /* 0x4c3f70 */
     rt_throw(line, SRC_FILE, msg);
 }
 

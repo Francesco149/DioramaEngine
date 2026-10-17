@@ -4,6 +4,7 @@
 #include "crt.h"
 #include "gmath.h"
 #include "gobj.h"
+#include "gscr_wnd.h"
 #include "pacer.h"
 #include "rview.h"
 #include "rdevice.h"
@@ -27,12 +28,12 @@ static int32_t s_busy_a, s_busy_b, s_exit_lock, s_next_map, s_exit_map;
 static float s_fade[2];
 genv_refs g_genv = { &s_cams, &s_fog, &s_entries, &s_paused, &s_on, &s_no_exit, &s_busy_a, &s_busy_b, &s_exit_lock, &s_next_map,
                      s_fade, &s_exit_map, s_spawn, &s_dim, &s_dim_on };
-/* PORT-DEBT(exit-script, stub, 0x490b30): a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not
- * ported — the port's own build makes none */
+/* PORT-DEBT(exit-script, stub, 0x490b30): a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's
+ * own build makes none (its lock 0x491020: gscr_wnd.c scr_lock) */
 static void *no_script(void *o) { return 0; }
 static void no_script_init(void *o) {}
-static void no_script_start(void *o, int32_t a) {}
-genv_calls g_genv_calls = { no_script, no_script_init, no_script_start };
+static void script_lock(void *o, int32_t a) { scr_lock(o, a); }   /* the pointer's untyped GoScript */
+genv_calls g_genv_calls = { no_script, no_script_init, script_lock };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 static inline double d64(long double x) { volatile double v = (double)x; return v; }

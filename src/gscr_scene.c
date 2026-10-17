@@ -359,8 +359,7 @@ int32_t map_exits_load(const char *name)
         const uint8_t *mrec = map_find(dir, 1);
         if (!mrec) {
             char msg[300];
-            /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code and the name */
-            snprintf(msg, sizeof msg, "%08lx %s", (unsigned long)0x80ff000fu, dir);
+            rt_format(msg, sizeof msg, (int32_t)0x80ff000fu, dir, 0);  /* 0x4c3f70 */
             rt_throw(893, ".\\game\\g_scene.cpp", msg);                /* .rdata 0x5300d8 */
         }
         const float yaw = xf32(ang_from_deg(*(const int32_t *)(const void *)(r + 0x238)));

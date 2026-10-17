@@ -3,6 +3,7 @@
 #include "gscript.h"
 #include <string.h>
 #include "crt.h"
+#include "gscr_sys.h"
 #include "nnk.h"
 #include "pacer.h"
 #include "pstats.h"
@@ -328,12 +329,12 @@ static uint8_t s_music_on;
 static uint32_t s_nbgm;
 static gbgm *s_bgms;
 gbgm_refs g_gbgm = { &s_music_on, &s_nbgm, &s_bgms };
-/* PORT-DEBT(bgm-calls, stub, 0x4d50a0): the music's fade (0x4d4e30) and start are not ported — the port's own build plays
- * nothing. PORT-DEBT(bgm-missing, stub, 0x43dfa0): an unknown music throws RuntimeError in retail; the port goes on */
-static void no_bfade(int32_t ms) {}
+/* PORT-DEBT(bgm-calls, stub, 0x4d50a0): the music's start is not ported — the port's own build plays nothing (its fade:
+ * gscr_sys.c music_fade). PORT-DEBT(bgm-missing, stub, 0x43dfa0): an unknown music throws RuntimeError in retail; the port
+ * goes on */
 static void no_bplay(const gbgm *b, int32_t a, int32_t c) {}
 static void no_bmissing(int32_t id) {}
-gbgm_calls g_gbgm_calls = { no_bfade, no_bplay, no_bmissing };
+gbgm_calls g_gbgm_calls = { music_fade, no_bplay, no_bmissing };
 
 /* FUN_0043d1d0: the music record by id (0: none) */
 gbgm *bgm_find(int32_t id)

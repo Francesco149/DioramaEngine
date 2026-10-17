@@ -93,9 +93,7 @@ void wndtext_draw(drawrec *r, rwndtext *w)
                     const HRESULT hr = anitex_create(&w->tex[0], h->tex_w, h->tex_h, fmt, h->scale);
                     if (hr < 0) {
                         char msg[300];
-                        /* PORT-DEBT(rterror-report, stub, 0x4c3f70): retail formats the message from the status code
-                         * and "GoWndText::OnCreate(2)" (300-byte buffer) */
-                        snprintf(msg, sizeof msg, "%08lx GoWndText::OnCreate(2)", (unsigned long)hr);
+                        rt_format(msg, sizeof msg, hr, "GoWndText::OnCreate(2)", 0);   /* 0x4c3f70 */
                         rt_throw(306, ".\\object\\go_wndtext.cpp", msg);
                     }
                     h = (const ani_hdr *)f->data;

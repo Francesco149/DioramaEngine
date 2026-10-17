@@ -297,7 +297,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 },
     { 0x440151u, 0 }, { 0x440223u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
-    { 0x43df52u, 0 }, { 0x43df7eu, 0 },
+    { 0x43df7eu, 0 },
     /* GoWndDialog's update 0x49b390 (gwnddialog.c): its picks */
     { 0x49b663u, 0 }, { 0x49b6a0u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's hit test */
@@ -331,6 +331,14 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44035du, 0 }, { 0x4403b7u, 0 }, { 0x440504u, 0 }, { 0x4405a5u, 0 }, { 0x42e568u, 0 }, { 0x42e56du, 0 }, { 0x4a200cu, 0 }, { 0x4a7a7cu, 0 },
     { 0x49754au, 0 }, { 0x49756eu, 0 }, { 0x49782au, 0 }, { 0x496fc5u, 0 }, { 0x4c01ddu, 0 }, { 0x4c01ffu, 0 }, { 0x4c026du, 0 }, { 0x4c02cdu, 0 },
     { 0x4c032du, 0 }, { 0x4917f9u, 0 },
+    /* the interpreter's callees, half A (gscr_act.c, gscr_obj.c, gscr_sys.c, gscr_wnd.c): their gates (the bosses, loaders,
+     * windows, the clear save; 0x40c2b0's tail jmps kind 6) */
+    { 0x4956abu, 0 }, { 0x4956cau, 0 }, { 0x4a3d4fu, 0 }, { 0x49681du, 0 }, { 0x496c08u, 0 }, { 0x4968f0u, 0 }, { 0x496987u, 0 }, { 0x496b8du, 0 },
+    { 0x496b0bu, 0 }, { 0x496a89u, 0 }, { 0x496832u, 0 }, { 0x496c1du, 0 }, { 0x496905u, 0 }, { 0x49699cu, 0 }, { 0x496ba2u, 0 }, { 0x496b20u, 0 },
+    { 0x496a9eu, 0 }, { 0x4968aau, 0 }, { 0x496c5eu, 0 }, { 0x49691fu, 0 }, { 0x4969b6u, 0 }, { 0x496bb9u, 0 }, { 0x496b3au, 0 }, { 0x496ab8u, 0 },
+    { 0x490e09u, 0 }, { 0x43f374u, 0 }, { 0x4409d6u, 0 }, { 0x43fa17u, 0 }, { 0x43f3ccu, 0 }, { 0x43f471u, 0 }, { 0x440a25u, 0 }, { 0x440a62u, 0 },
+    { 0x43fa6bu, 0 }, { 0x43fa8cu, 0 }, { 0x4c023du, 0 }, { 0x4c029du, 0 }, { 0x4c02fdu, 0 }, { 0x4c035eu, 0 }, { 0x4c037au, 0 }, { 0x4c03adu, 0 },
+    { 0x4c016du, 0 }, { 0x4c0180u, 0 }, { 0x40c2e4u, 6 }, { 0x40c2fau, 6 }, { 0x40c30eu, 6 }, { 0x40c324u, 6 }, { 0x49d738u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 },
     /* state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing */

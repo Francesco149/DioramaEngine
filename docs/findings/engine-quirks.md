@@ -681,3 +681,14 @@ actor / window without a NULL check; boss 3's motion-done test reuses boss 2's c
 wipes its own animation controller's identity matrix; the exits' load 0x4402c0 leaks its record copy when the entry table is
 full; setting level 0 (0x42f310) loops 2³²−1 times; 0x495cb0 sets reach to max(reach, speed); the HP achievement 0x4c01c0
 reuses 0x57a020 (the stats update's level-up HP) as a flag.
+
+## 63. The interpreter's helpers (half A): a negative face, one fog zone's flag for all, a table read past its end
+
+The script interpreter's callees (`src/gscr_*.c`, `src/rterror.c`, from the asm 2026-10-17): the text window 0x497190 gives
+speaker kinds below 86 outside its special list a face of kind − 86 (negative; the player −73); every positioned fog zone of
+the .sfo loader 0x43f2e0 takes its keep flag from the first record; the RuntimeError text 0x4c3f70 reads codes
+0x80FF0011..0x80FF0020 past its 16-entry name table (the floats after it as pointers) and always overwrites its named phrases
+("Failed." …); the escapes 0x49d960 turn \t into a space and \x0 into the first name's first character + NUL; with all 64
+camera regions taken 0x439200 writes the new one at index −1; 0x443e10 computes an angle's cosine / sine and drops both;
+0x446d90 passes the integer 1 as a float argument (read as a byte flag); 0x494c50 compares the script id, not the kind,
+against 13; the .sbe loader 0x43f980 loads its file and discards it unread.

@@ -10,6 +10,7 @@
 #include "gcast.h"
 #include "ghit.h"
 #include "gmath.h"
+#include "gscr_obj.h"
 #include "gupdate.h"
 #include "gxxnew.h"
 #include "rgoxx.h"
@@ -55,10 +56,7 @@ fxnew_refs g_fxnew = { &s_table, &s_fx_seq, &s_pt_seq, s_sides, s_xx_live, s_zax
 
 static void xx_floor_setup_v(gxx *x, const void *spec)   /* xx_floor_setup for the pointer's untyped spec (EAX unread) */
 { xx_floor_setup(x, spec); }
-/* PORT-DEBT(fxnew-calls, stub, 0x4958c0): the GoXx of ids 110 / 200 (0x4958c0) is not ported — the port's own build makes
- * none */
-static void no_xx_spawn(int32_t id, const float *pos) {}
-fxnew_calls g_fxnew_calls = { no_xx_spawn, xx_new, xx_new, xx_new, xx_new, xx_floor_setup_v, fx_spawn, fx_spawn };
+fxnew_calls g_fxnew_calls = { sx_sub9, xx_new, xx_new, xx_new, xx_new, xx_floor_setup_v, fx_spawn, fx_spawn };
 
 /* the signed draw of 0x429440 / 0x4294c0: (r >> 17) − ((r >> 2) & 0x7FFF), in [−32767, 32767] */
 static inline int32_t rnd_sym(void)

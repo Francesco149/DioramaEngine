@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1041 functions / 413,193 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (43.09% of bytes); 867 with an rhost hook.
+**1136 functions / 427,587 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (44.59% of bytes); 962 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -68,6 +68,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40bce0` | `timer_hold_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd00` | `timer_release_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd20` | `credits_draw_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
+| `0x40c2b0` | `sub_40C2B0` | 121 | `game_cleared` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x40c550` | `crandom_reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40cc20` | `sh_uresult_40CC20` | 810 | `sh_uresult` | src/rshop.c, src/rshop.h |
 | `0x40cf50` | `crandom_next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
@@ -170,12 +171,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e360` | `rf_draw_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e4f0` | `EffectMgr__CheckTriggerCondition_42E4F0` | 145 | `scr_warp` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x42e590` | `EffectMgr__FindActiveEffect_42E590` | 111 | `actors_fell` | src/gaistep.c, src/gaistep.h |
+| `0x42e810` | `SetMode_42E810` | 93 | `stats_tint` | src/gscr_act.c, src/gscr_act.h |
 | `0x42e870` | `ps_equip_fx_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
 | `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `ps_stats_with_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
 | `0x42ecf0` | `ps_update_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
 | `0x42f310` | `sub_42F310` | 197 | `pl_level_set` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x42f3e0` | `sub_42F3E0` | 29 | `sword_level` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x42f5e0` | `sub_42F5E0` | 1883 | `enemy_stats` | src/genemy_c.c, src/genemy_c.h |
 | `0x42fff0` | `sub_42FFF0` | 168 |  | src/geffect.c, src/geffect.h |
 | `0x4300a0` | `sub_4300A0` | 132 | `decal_to_local` | src/gshadow.c, src/gshadow.h |
@@ -222,6 +225,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
 | `0x439160` | `gcams_slot_439160` | 56 | `gcams_slot` | src/gregion.c, src/gregion.h |
 | `0x4391e0` | `gcams_first_4391E0` | 21 | `gcams_first` | src/gregion.c, src/gregion.h |
+| `0x439200` | `RegionPool__SpawnAt_439200` | 249 | `gcam_spawn` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4393e0` | `ease01_4393E0` | 49 | `ease01` | src/gmath.c, src/gmath.h |
 | `0x4394c0` | `gshape_xform_4394C0` | 99 | `gshape_xform` | src/gregion.c, src/gregion.h |
 | `0x439580` | `rv_follow_439580` | 597 | `rv_follow` | src/rview.c, src/rview.h |
@@ -244,6 +248,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43b290` | `fog_reset_43B290` | 57 | `fog_reset` | src/gregion.c, src/gregion.h |
 | `0x43b2d0` | `fog_param_43B2D0` | 102 | `fog_param` | src/gregion.c, src/gregion.h |
 | `0x43b340` | `fog_put_43B340` | 38 | `fog_put` | src/gregion.c, src/gregion.h |
+| `0x43b370` | `Obj43B210__AllocEntry_43B370` | 141 | `fog_zone_new` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43b430` | `fog_color_43B430` | 154 | `fog_color` | src/gregion.c, src/gregion.h |
 | `0x43b520` | `fog_blend_43B520` | 944 | `fog_blend` | src/gregion.c, src/gregion.h |
 | `0x43b8e0` | `gzone_reset_43B8E0` | 33 | `gzone_reset` | src/gregion.c, src/gregion.h |
@@ -253,9 +258,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bcf0` | `CreateObj32_43BCF0` | 135 | `ripple_spawn` | src/gxx.c, src/gxx.h |
 | `0x43bd80` | `particles_draw_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43c1e0` | `ripples_update_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
+| `0x43d000` | `sub_43D000` | 27 | `label_set` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43d020` | `map_dir_43D020` | 85 | `map_dir` | src/gload.c, src/gload.h |
 | `0x43d1d0` | `bgm_find_43D1D0` | 58 | `bgm_find` | src/gload.c, src/gload.h |
 | `0x43d210` | `sub_43D210` | 504 |  | src/gactnew.c, src/gactnew.h |
+| `0x43d410` | `sub_43D410` | 20 | `set_57a118` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x43d430` | `sub_43D430` | 25 | `bgm_stop` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x43d450` | `sub_43D450` | 15 | `music_cmd` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x43d460` | `SetScenePath_43D460` | 215 | `scene_chain` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43d540` | `sub_43D540` | 17 | `lantern_set` | src/gscr_env.c, src/gscr_env.h |
 | `0x43d560` | `sub_43D560` | 39 | `clip_set` | src/gscr_env.c, src/gscr_env.h |
 | `0x43d5f0` | `PoolManager43D6E0__Alloc_43D5F0` | 234 | `pool_alloc` | src/gobj.c |
@@ -275,11 +285,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43ec30` | `AllocateActorId_43EC30` | 106 | `actor_id` | src/gactnew.c, src/gactnew.h |
 | `0x43ecd0` | `sub_43ECD0` | 1078 | `map_objs_load` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x43f110` | `LoadMapSEF_43F110` | 456 | `map_fx_load` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x43f2e0` | `LoadMapSFO_43F2E0` | 448 | `map_sfo` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43f4a0` | `sub_43F4A0` | 454 | `player_place` | src/gactnew.c, src/gactnew.h |
 | `0x43f670` | `sub_43F670` | 784 | `map_place` | src/gactnew.c, src/gactnew.h |
+| `0x43f980` | `sub_43F980` | 315 | `map_sbe` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43fac0` | `map_load_43FAC0` | 2043 | `map_load` | src/gload.c, src/gload.h |
 | `0x4402c0` | `sub_4402C0` | 756 | `map_exits_load` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x4405c0` | `gload_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
+| `0x440940` | `sub_440940` | 337 | `map_scm` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x440ac0` | `FindEntry_440AC0` | 106 | `kind_find` | src/gactnew.c, src/gactnew.h |
 | `0x440b30` | `sub_440B30` | 206 | `map_find` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
@@ -294,6 +307,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4432a0` | `sub_4432A0` | 69 | `gs_play` | src/gsound.c, src/gsound.h |
 | `0x4432f0` | `sub_4432F0` | 69 | `gs_play_at` | src/gsound.c, src/gsound.h |
 | `0x443340` | `ConditionalDispatch_443340` | 15 | `gs_fade_out` | src/gscr_env.c, src/gscr_env.h |
+| `0x443350` | `ConditionalDispatch_443350` | 15 | `se_cmd7` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x443e10` | `sub_443E10` | 154 | `sa_se` | src/gscr_act.c, src/gscr_act.h |
 | `0x444040` | `hud_text_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `hud_time_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x444190` | `hud_color_444190` | 215 | `hud_color` | src/rhud.c, src/rhud.h |
@@ -318,6 +333,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446380` | `pause_toggle_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446590` | `sub_446590` | 1365 | `item_use` | src/gplitem.c, src/gplitem.h |
 | `0x446d10` | `sub_446D10` | 126 | `light_dir_set` | src/gscr_env.c, src/gscr_env.h |
+| `0x446d90` | `ResetSwordMagic_446D90` | 192 | `pl_revive_all` | src/gscr_act.c, src/gscr_act.h |
 | `0x446eb0` | `AngleToRadians_446EB0` | 151 | `ang_from_deg` | src/genemy_c.c, src/genemy_c.h |
 | `0x446f50` | `str_subst_find_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `str_subst_apply_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
@@ -337,6 +353,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x449780` | `Vec3_Equal_449780` | 60 | `actor_vec3_eq` | src/gactmove.c, src/gactmove.h |
 | `0x4497c0` | `sub_4497C0` | 186 | `sweep_init` | src/gactmove.c, src/gactmove.h |
 | `0x4498a0` | `GoActor__VectorDeletingDestructor_4498A0` | 32 | `actor_delete` | src/gactnew.c, src/gactnew.h |
+| `0x449a00` | `sub_449A00` | 186 | `emotion_new` | src/gscr_act.c, src/gscr_act.h |
 | `0x449ac0` | `ActorObj449__AddDelta_449AC0` | 85 | `hit_stop` | src/gdamage.c, src/gdamage.h |
 | `0x449b20` | `ActorObj448__InitAnimation_449B20` | 119 | `actor_anim_init` | src/gactnew.c, src/gactnew.h |
 | `0x449bb0` | `sub_449BB0` | 128 | `rand_dir_xz` | src/gxxnew.c, src/gxxnew.h |
@@ -365,6 +382,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44e900` | `fsin_44E900` | 9 |  | src/gplstate.c |
 | `0x44e910` | `fcos_44E910` | 9 |  | src/gplstate.c |
 | `0x44e990` | `sub_44E990` | 40 | `status_cure` | src/gplitem.c, src/gplitem.h |
+| `0x44e9c0` | `sub_44E9C0` | 139 | `pl_auras_off` | src/gscr_act.c, src/gscr_act.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44eb00` | `Obj44EB50__UpdateAnimation_44EB00` | 78 | `pl_skin` | src/gplstate.c, src/gplstate.h |
 | `0x44eb50` | `Obj44EB50__Clear_44EB50` | 21 | `pl_combo_clear` | src/gplstate.c, src/gplstate.h |
@@ -573,7 +591,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x47e840` | `RandomMod_47E840` | 88 | `random_mod` | src/gxxnew.c, src/gxxnew.h |
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
+| `0x48d730` | `Obj48D730__Clamp_48D730` | 30 | `emotion_expire` | src/gscr_act.c, src/gscr_act.h |
+| `0x48d750` | `Obj48D750__SetFields_48D750` | 33 | `emotion_set` | src/gscr_act.c, src/gscr_act.h |
+| `0x48d780` | `GoEmotion__VectorDeletingDestructor_48D780` | 99 | `emotion_delete` | src/gscr_act.c, src/gscr_act.h |
 | `0x48d800` | `emotion_update_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
+| `0x48db50` | `GoEmotion__GoEmotion_48DB50` | 132 | `emotion_ctor` | src/gscr_act.c, src/gscr_act.h |
 | `0x48dca0` | `sub_48DCA0` | 440 | `locus_setup` | src/gmotobj.c, src/gmotobj.h |
 | `0x48de70` | `locus_draw_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
 | `0x48df40` | `GoLocusSword__GoLocusSword_48DF40` | 132 | `locus_new` | src/gmotobj.c, src/gmotobj.h |
@@ -609,35 +631,68 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x490a80` | `Obj490__sub_490A80` | 49 | `xso_ptr` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x490af0` | `Obj490__GetSlot_490AF0` | 31 | `scr_var` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x490db0` | `Obj490DB0__Release_490DB0` | 63 | `scr_unlock` | src/gscr_flow.c, src/gscr_flow.h |
+| `0x490df0` | `sub_490DF0` | 36 | `map_goto` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x490e20` | `sub_490E20` | 55 | `cam_lerp_to` | src/gscr_env.c, src/gscr_env.h |
 | `0x490e60` | `sub_490E60` | 104 | `cam_lerp_back` | src/gscr_env.c, src/gscr_env.h |
+| `0x490ed0` | `sub_490ED0` | 46 | `set_5797b0` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x490f00` | `sub_490F00` | 47 | `cam_force_blend` | src/gscr_env.c, src/gscr_env.h |
 | `0x490f40` | `Compare_490F40` | 109 | `mot_cmp` | src/gmotion.c, src/gmotion.h |
+| `0x491020` | `sub_491020` | 277 | `scr_lock` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x491140` | `IsNameUnique_491140` | 77 | `scr_name_free` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x491190` | `sub_491190` | 166 | `fx_moving` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x491240` | `sub_491240` | 105 | `fx_at` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4912b0` | `sub_4912B0` | 494 | `sa_effect` | src/gscr_act.c, src/gscr_act.h |
 | `0x4914a0` | `sub_4914A0` | 200 | `xx_banner_by_name` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x494700` | `script_update_494700` | 24 | `script_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4947d0` | `sub_4947D0` | 27 | `scr_actor_kill` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x4947f0` | `sub_4947F0` | 45 | `scr_actor_talk` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494820` | `sub_494820` | 74 | `sa_look_obj` | src/gscr_act.c, src/gscr_act.h |
+| `0x494870` | `sub_494870` | 58 | `sa_look_at` | src/gscr_act.c, src/gscr_act.h |
+| `0x4948b0` | `sub_4948B0` | 65 | `sa_look_yaw` | src/gscr_act.c, src/gscr_act.h |
+| `0x494900` | `sub_494900` | 55 | `sa_heading` | src/gscr_act.c, src/gscr_act.h |
+| `0x494940` | `sub_494940` | 95 | `sa_head_to` | src/gscr_act.c, src/gscr_act.h |
 | `0x4949a0` | `sub_4949A0` | 85 | `scr_actor_jump` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494a00` | `sub_494A00` | 42 | `sa_place` | src/gscr_act.c, src/gscr_act.h |
+| `0x494a30` | `sub_494A30` | 49 | `sa_shadow` | src/gscr_act.c, src/gscr_act.h |
+| `0x494a70` | `sub_494A70` | 92 | `sa_walk_to` | src/gscr_act.c, src/gscr_act.h |
+| `0x494ad0` | `sub_494AD0` | 125 | `sa_walk3_to` | src/gscr_act.c, src/gscr_act.h |
+| `0x494b50` | `sub_494B50` | 50 | `sa_alive` | src/gscr_act.c, src/gscr_act.h |
 | `0x494b90` | `sub_494B90` | 58 | `scr_actor_walking` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x494bd0` | `sub_494BD0` | 49 | `scr_actor_flag10` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494c10` | `sub_494C10` | 49 | `sa_exits` | src/gscr_act.c, src/gscr_act.h |
+| `0x494c50` | `sub_494C50` | 113 | `sa_motion` | src/gscr_act.c, src/gscr_act.h |
+| `0x494cd0` | `sub_494CD0` | 40 | `sa_emotion` | src/gscr_act.c, src/gscr_act.h |
 | `0x494d00` | `sub_494D00` | 49 | `scr_actor_flag40` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x494d40` | `sub_494D40` | 40 | `scr_actor_pose` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494d70` | `sub_494D70` | 33 | `sa_steps` | src/gscr_act.c, src/gscr_act.h |
 | `0x494da0` | `sub_494DA0` | 36 | `scr_actor_attack` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494dd0` | `sub_494DD0` | 48 | `sa_no_hit` | src/gscr_act.c, src/gscr_act.h |
+| `0x494e00` | `sub_494E00` | 103 | `sa_wander` | src/gscr_act.c, src/gscr_act.h |
+| `0x494e70` | `sub_494E70` | 84 | `sa_solid` | src/gscr_act.c, src/gscr_act.h |
 | `0x494ed0` | `sub_494ED0` | 30 | `scr_actor_turn` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x494ef0` | `sub_494EF0` | 190 | `sa_shot` | src/gscr_act.c, src/gscr_act.h |
+| `0x494fb0` | `sub_494FB0` | 104 | `sa_fade` | src/gscr_act.c, src/gscr_act.h |
 | `0x495020` | `sub_495020` | 55 | `scr_actor_mode400` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x495060` | `sub_495060` | 30 | `sa_unk394` | src/gscr_act.c, src/gscr_act.h |
 | `0x495080` | `sub_495080` | 37 | `scr_actor_plain` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x4950b0` | `sub_4950B0` | 39 | `sa_tint` | src/gscr_act.c, src/gscr_act.h |
 | `0x4950e0` | `sub_4950E0` | 112 | `scr_kind_preload` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x495150` | `box_test_495150` | 122 | `box_test` | src/gmath.c, src/gmath.h |
+| `0x4951d0` | `sub_4951D0` | 200 | `sa_new` | src/gscr_act.c, src/gscr_act.h |
 | `0x4952a0` | `sub_4952A0` | 321 | `scr_actor_new` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x495400` | `sub_495400` | 110 | `sa_near` | src/gscr_act.c, src/gscr_act.h |
+| `0x495470` | `sub_495470` | 129 | `sa_near_cyl` | src/gscr_act.c, src/gscr_act.h |
 | `0x495500` | `sub_495500` | 114 | `scr_actor_in_box` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x495580` | `sub_495580` | 193 | `scr_actor_popup` | src/gscr_actor.c, src/gscr_actor.h |
+| `0x495650` | `sub_495650` | 195 | `img_bind` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495730` | `sub_495730` | 388 | `xx_node_sprite` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4958c0` | `sub_4958C0` | 158 | `sx_sub9` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x495b10` | `Obj495__sub_495B10` | 24 | `boss7_moving` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495b50` | `sub_495B50` | 34 | `scr_mesh_kill` | src/gscr_mesh.c, src/gscr_mesh.h |
+| `0x495b80` | `sub_495B80` | 34 | `sm_collides` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495bb0` | `sub_495BB0` | 65 | `scr_mesh_fade` | src/gscr_mesh.c, src/gscr_mesh.h |
 | `0x495c00` | `sub_495C00` | 30 | `scr_mesh_alpha` | src/gscr_mesh.c, src/gscr_mesh.h |
+| `0x495c20` | `sub_495C20` | 134 | `sm_anim` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495cb0` | `sub_495CB0` | 95 | `scr_mesh_home` | src/gscr_mesh.c, src/gscr_mesh.h |
 | `0x495d10` | `sub_495D10` | 41 | `scr_mesh_move` | src/gscr_mesh.c, src/gscr_mesh.h |
 | `0x495d40` | `sub_495D40` | 42 | `scr_mesh_drop` | src/gscr_mesh.c, src/gscr_mesh.h |
@@ -650,20 +705,35 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4961b0` | `MempoolAlloc_4961B0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4962a0` | `MempoolAlloc_4962A0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x496390` | `MempoolAlloc_496390` | 234 | `pool_alloc` | src/gobj.c |
+| `0x496590` | `sub_496590` | 199 | `sm_node_fx` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x496660` | `sub_496660` | 153 | `boss_idle` | src/gscr_flow.c, src/gscr_flow.h |
+| `0x496700` | `sub_496700` | 149 | `sb_idle` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x4967a0` | `sub_4967A0` | 1239 | `sb_cmd` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x496d90` | `Manager496__ResetTarget_496D90` | 77 | `wnd_drop` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x496de0` | `Manager496__CheckTarget_496DE0` | 156 | `scr_wnd_opening` | src/gscr_win.c, src/gscr_win.h |
+| `0x496e80` | `sub_496E80` | 40 | `se_done` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x496eb0` | `Manager496__Dispatch49A3D0_496EB0` | 44 | `wnd_choice` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x496ee0` | `Manager496__Dispatch49A500_496EE0` | 114 | `wnd_msg` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x496f60` | `Manager496__Dispatch49A0A0_496F60` | 33 | `scr_wnd_pick` | src/gscr_win.c, src/gscr_win.h |
 | `0x496f90` | `Manager496__Dispatch49A360_496F90` | 39 | `scr_wnd_cancel` | src/gscr_win.c, src/gscr_win.h |
 | `0x496fc0` | `Forward_496FC0` | 14 | `scr_shop` | src/gscr_win.c, src/gscr_win.h |
 | `0x496fd0` | `Forward_496FD0` | 9 | `scr_menu` | src/gscr_win.c, src/gscr_win.h |
+| `0x496fe0` | `sub_496FE0` | 37 | `menu_open` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x497010` | `PoolManager497100__Alloc_497010` | 234 | `pool_alloc` | src/gobj.c |
 | `0x497100` | `PoolManager497100__Remove_497100` | 100 | `pool_free` | src/gobj.c |
+| `0x497190` | `sub_497190` | 559 | `wnd_text` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x4973c0` | `sub_4973C0` | 176 | `wnd_wait` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x497470` | `sub_497470` | 26 | `no_window` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x497490` | `sub_497490` | 246 | `scr_msg` | src/gscr_win.c, src/gscr_win.h |
+| `0x497590` | `sub_497590` | 476 | `wnd_dialog` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x497770` | `sub_497770` | 229 | `scr_ask` | src/gscr_win.c, src/gscr_win.h |
 | `0x497860` | `sub_497860` | 79 | `pic_find` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4978c0` | `sub_4978C0` | 30 | `sx_fade_out` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4978e0` | `sub_4978E0` | 122 | `pic_move` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x497960` | `sub_497960` | 59 | `sx_colors` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4979a0` | `sub_4979A0` | 30 | `pic_order` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4979c0` | `sub_4979C0` | 30 | `sx_fade_speed` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x4979e0` | `sub_4979E0` | 230 | `sx_picture` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x497f80` | `GoSkyBox__GoSkyBox_497F80` | 132 | `sky_new` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x498010` | `sky_draw_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x4981a0` | `sky_update_4981A0` | 231 | `sky_update` | src/rfx.c, src/rfx.h |
@@ -674,6 +744,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49a050` | `demo_update_49A050` | 27 | `demo_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x49a2f0` | `GoWndDialog__Setup_49A2F0` | 106 | `dialog_setup` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a360` | `GoWndDialog__FindEntry_49A360` | 112 | `dialog_cancel_label` | src/gscr_win.c, src/gscr_win.h |
+| `0x49a3d0` | `GoWndDialog__AddEntry_49A3D0` | 196 | `dialog_entry` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x49a4a0` | `GoWndDialog__sub_49A4A0` | 95 | `dialog_add` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a500` | `sub_49A500` | 578 | `dialog_layout` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a7b0` | `GoWndDialog__SetByte_49A7B0` | 36 | `dialog_input` | src/gwnddialognew.c, src/gwnddialognew.h |
@@ -687,6 +758,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49c730` | `main2_update_49C730` | 115 | `main2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49d520` | `sh_draw_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
 | `0x49d620` | `shop2_update_49D620` | 162 | `shop2_update` | src/gwnd.c, src/gwnd.h |
+| `0x49d700` | `GoWndText__Init_49D700` | 171 | `wndtext_init` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x49d800` | `GoWndText__GoWndText_49D800` | 181 | `wndtext_new` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x49d960` | `sub_49D960` | 606 | `str_escapes` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x49dbc0` | `sub_49DBC0` | 508 | `wndtext_set` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x49dde0` | `dialog_cue_draw_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49e040` | `wndtext_draw_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x49e700` | `wndtext_update_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
@@ -697,10 +772,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a1390` | `sub_4A1390` | 415 | `xx_drift_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a1540` | `sub_4A1540` | 490 | `xx_trail_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a1730` | `GoXx__sub_4A1730` | 131 | `xx_flare_setup` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4a17e0` | `LookupDdsImageId_4A17E0` | 137 | `img_kind` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x4a1870` | `sub_4A1870` | 54 | `img_v2` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x4a18b0` | `sub_4A18B0` | 263 | `xx_sub9_setup` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4a19c0` | `GoXx__Set12_4A19C0` | 16 |  | src/geffect.c, src/geffect.h |
 | `0x4a19d0` | `state18_of_4AE610_4A19D0` | 849 | `xx_spring_update` | src/gxx.c, src/gxx.h |
 | `0x4a1d30` | `sub_4A1D30` | 383 | `xx_puff_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a1ec0` | `GoXx__Init_4A1EC0` | 64 |  | src/geffect.c, src/geffect.h |
+| `0x4a1f30` | `GoXx__sub_4A1F30` | 96 | `xx_wakes_setup` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4a1f90` | `GoXx__sub_4A1F90` | 92 | `xx_s24_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a1ff0` | `GoXx__sub_4A1FF0` | 115 | `xx_shade_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
@@ -711,6 +790,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a2dd0` | `sub_4A2DD0` | 1219 | `xx_decal_tris` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
 | `0x4a3810` | `sub_4A3810` | 358 | `xx_sprite_setup` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4a3bf0` | `sub_4A3BF0` | 414 | `pic_setup` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
 | `0x4a4070` | `sub_4A4070` | 137 | `xx_climb_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a4100` | `state22_of_4AE610_4A4100` | 992 | `xx_climb_update` | src/gxx.c, src/gxx.h |
@@ -770,10 +850,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ba760` | `sub_4BA760` | 252 | `locus_key` | src/glocus.c, src/glocus.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
+| `0x4c0150` | `sub_4C0150` | 55 | `achv_rank` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c01c0` | `sub_4C01C0` | 82 | `ach_hp` | src/gscr_env.c, src/gscr_env.h |
+| `0x4c0220` | `sub_4C0220` | 36 | `achv_0` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c0250` | `sub_4C0250` | 36 | `ach_1` | src/gscr_env.c, src/gscr_env.h |
+| `0x4c0280` | `sub_4C0280` | 36 | `achv_2` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c02b0` | `sub_4C02B0` | 36 | `ach_3` | src/gscr_env.c, src/gscr_env.h |
+| `0x4c02e0` | `sub_4C02E0` | 36 | `achv_4` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c0310` | `sub_4C0310` | 36 | `ach_5` | src/gscr_env.c, src/gscr_env.h |
+| `0x4c0340` | `sub_4C0340` | 65 | `achv_6` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x4c0390` | `sub_4C0390` | 36 | `achv_7` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
 | `0x4c1de0` | `ResourceHandle__Release_4C1DE0` | 10 |  | src/gactnew.c, src/gactnew.h |
 | `0x4c1df0` | `unpack_inflate_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
@@ -788,6 +874,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c36d0` | `sub_4C36D0` | 24 |  | src/unpack.c, src/unpack.h |
 | `0x4c37a0` | `str_parse_ints_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c3c20` | `sub_4C3C20` | 102 | `path_dir` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x4c3f70` | `sub_4C3F70` | 832 | `rt_format` | src/rterror.c, src/rterror.h |
+| `0x4c42b0` | `sub_4C42B0` | 353 | `rt_error_text` | src/rterror.c, src/rterror.h |
+| `0x4c4420` | `Obj4C4__sub_4C4420` | 33 | `rt_error` | src/rterror.c, src/rterror.h |
 | `0x4c4750` | `img16_clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
 | `0x4c5100` | `rv_clip_4C5100` | 57 | `rv_clip` | src/rview.c, src/rview.h |
 | `0x4c5290` | `rv_planes_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
@@ -869,11 +958,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3f00` | `stick_angle_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
 | `0x4d3fe0` | `input_poll_4D3FE0` | 2133 | `input_poll` | src/gframe.h, src/rinput.c, src/rinput.h |
 | `0x4d4ce0` | `AllocSoundSlot_4D4CE0` | 87 | `gs_slot_alloc` | src/gsound.c, src/gsound.h |
+| `0x4d4e30` | `sub_4D4E30` | 106 | `music_fade` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d5370` | `sub_4D5370` | 127 | `gs_queue_play` | src/gsound.c, src/gsound.h |
 | `0x4d53f0` | `sub_4D53F0` | 145 | `gs_queue_play_at` | src/gsound.c, src/gsound.h |
+| `0x4d55e0` | `sub_4D55E0` | 37 | `se_playing` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d5610` | `sub_4D5610` | 42 | `gs_bank_load` | src/gsound.c, src/gsound.h |
 | `0x4d5d90` | `sub_4D5D90` | 25 | `snd_env_set` | src/gplstate.c, src/gplstate.h |
 | `0x4d5eb0` | `sub_4D5EB0` | 327 | `gs_bank_restore` | src/gsound.c, src/gsound.h |
+| `0x4d6000` | `sub_4D6000` | 141 | `bank_busy` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d67c0` | `sub_4D67C0` | 114 | `snd_listener` | src/gsound.c, src/gsound.h |
 | `0x4d6840` | `sub_4D6840` | 137 | `gs_voice_init` | src/gsound.c, src/gsound.h |
 | `0x4d68d0` | `sub_4D68D0` | 37 | `gs_voice_ctor` | src/gsound.c, src/gsound.h |
@@ -881,6 +973,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d6ed0` | `rd_cfg_caps_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
+| `0x4d7170` | `sub_4D7170` | 86 | `rd_aspect_w` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x4d71d0` | `GetGlobal_5da370_4D71D0` | 7 | `rd_aspect0` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d71e0` | `rs_fit_4D71E0` | 740 | `rs_fit` | src/rsprite.c, src/rsprite.h |
 | `0x4d74d0` | `sub_4D74D0` | 31 | `rs_fit_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d74f0` | `sub_4D74F0` | 31 | `rs_fit_y` | src/rsprite.c, src/rsprite.h |
@@ -988,6 +1082,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
 | `0x4e67d0` | `Obj4E6__Find170_4E67D0` | 118 | `model_node` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4e8140` | `sub_4E8140` | 573 | `ray_tri` | src/gcast.c, src/gcast.h |
+| `0x4e8610` | `ClampedFloatObj__SetClamped_4E8610` | 60 | `anim_seek` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4e8650` | `sub_4E8650` | 232 | `anim_set` | src/ranimstep.c, src/ranimstep.h |
 | `0x4e8850` | `sub_4E8850` | 424 | `anim_step` | src/ranimstep.c, src/ranimstep.h |
 | `0x4e8a00` | `sub_4E8A00` | 209 | `anim_ctl_pose` | src/ranimstep.c, src/ranimstep.h |
