@@ -17,13 +17,13 @@ static uint32_t gate_sp_ee(int k, uint32_t below)
     return g_gc_esp[g_gc_n - 1] - below;
 }
 static uint32_t ee_f(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* 0x429a20 (cdecl, 12 arguments; EAX the effect) */
+/* 0x429a20, ported: fx_spawn at a retail call's entry context (EAX the effect) */
 static void *ee_fx(int k, uint32_t below, int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                    const void *g, float h, float i, int32_t j, int32_t kk, int32_t l)
 {
     const uint32_t v[12] = { (uint32_t)id, A(pos), A(rot), A(scale), (uint32_t)e, (uint32_t)f, A(g), ee_f(h), ee_f(i), (uint32_t)j,
                              (uint32_t)kk, (uint32_t)l };
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_ee(k, below), 0, v, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_ee(k, below), v);
 }
 /* 0x4aaa60 (cdecl, 10 arguments; AL) */
 static uint8_t ee_blood(int k, uint32_t below, uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at,

@@ -93,6 +93,7 @@
 #include "genemy_d.h"
 #include "gaistep.h"
 #include "gsound.h"
+#include "geffect.h"
 #include "genemy_f.h"
 #include "genemy_e.h"
 #include "gscript.h"
@@ -175,7 +176,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
-       H_AI_PRESTEP, H_AI_EVENT, H_AI_HIT, H_AI_DIE, H_ACTORS_FELL,
+       H_AI_PRESTEP, H_AI_EVENT, H_AI_HIT, H_AI_DIE, H_ACTORS_FELL, H_FX_SPAWN,
+       H_FX_PLACE, H_PSYS_INIT, H_PSYS_RING, H_RAND_CONE, H_VEC_TURN, H_BASIS_FROM, H_ROT_AXES, H_FX_RSCALE, H_EFFECT_NEW, H_PARTICLE_NEW,
+       H_GOBASE_INIT,
        H_GS_PLAY, H_GS_PLAY_AT, H_GS_LOAD, H_GS_QUEUE, H_GS_QUEUE_AT, H_GS_SLOT, H_GS_RESTORE, H_GS_BANK_LOAD, H_GS_BANK_CREATE, H_GS_VOICE_CTOR, H_GS_VOICE_INIT, H_GS_EAX, H_GS_WAVE_LOAD, H_GS_WAVE_FREE, H_GS_WAVE_UPLOAD,
        H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49,
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
@@ -393,7 +396,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -415,6 +418,17 @@ static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, ui
         : "=a"(r), "+c"(ecx) : [top] "r"(top), [fn] "r"(fn) : "esi", "edx", "memory", "cc");
     g_hook_top = old;
     return r;
+}
+/* the port's effect spawner FUN_00429a20 (geffect.c) for a gated call site: its context at the entry a retail call would have
+ * (sp − 12 arguments − the return address) */
+static uint32_t fx_spawn_at(uint32_t sp, const uint32_t *v)
+{
+    float h, i; memcpy(&h, &v[7], 4); memcpy(&i, &v[8], 4);
+    gc_push(GC_FXNEW, sp - 0x34u);
+    void *r = fx_spawn((int32_t)v[0], (const float *)(uintptr_t)v[1], (const float *)(uintptr_t)v[2], (const float *)(uintptr_t)v[3],
+                       (int32_t)v[4], (int32_t)v[5], (const void *)(uintptr_t)v[6], h, i, (int32_t)v[9], (int32_t)v[10], (int32_t)v[11]);
+    gc_pop();
+    return A(r);
 }
 /* the flush's call sites 0x4ddce5 (callback) and 0x4dd9dc (resolve): retail's body ESP */
 static uint32_t gate_sp_flush(void)
@@ -672,7 +686,7 @@ static void *b_fx_spawn(int32_t id, const float *a, const float *b, const float 
                         int32_t j, int32_t k, int32_t l)
 {
     const uint32_t v[12] = { (uint32_t)id, A(a), A(b), A(c), (uint32_t)e, (uint32_t)f, (uint32_t)g, fb32(h), fb32(i), (uint32_t)j, (uint32_t)k, (uint32_t)l };
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_psupd(1), 0, v, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_psupd(1), v);
 }
 static void b_fx_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d)
 {
@@ -737,7 +751,7 @@ static void *b_aura_spawn(int32_t id, const float *a, const float *b, const floa
                           float i, int32_t j, int32_t k, int32_t l)
 {
     const uint32_t v[12] = { (uint32_t)id, A(a), A(b), A(c), (uint32_t)e, (uint32_t)f, A(g), fb32(h), fb32(i), (uint32_t)j, (uint32_t)k, (uint32_t)l };
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_aura(0), 0, v, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_aura(0), v);
 }
 static void b_aura_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d)
 {
@@ -884,7 +898,7 @@ static void *b_xs_fx(int k, int32_t id, const float *at, const float *v, const f
 {
     uint32_t w[12] = { (uint32_t)id, A(at), A(v), A(scale), (uint32_t)b, (uint32_t)c, A(stats), 0, 0, (uint32_t)f, (uint32_t)g, (uint32_t)h };
     memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_xx18(k), 0, w, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_xx18(k), w);
 }
 static void *b_xs_fx1(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d, float e,
                       int32_t f, int32_t g, int32_t h) { return b_xs_fx(2, id, at, v, scale, b, c, stats, d, e, f, g, h); }
@@ -970,7 +984,7 @@ static void *b_as_effect(int32_t id, const float *at, const float *v, const floa
 {
     uint32_t w[12] = { (uint32_t)id, A(at), A(v), A(scale), (uint32_t)b, (uint32_t)c, A(stats), 0, 0, (uint32_t)f, (uint32_t)g, (uint32_t)h };
     memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_as(17, 0), 0, w, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_as(17, 0), w);
 }
 static void b_as_dying1(gplayer *a) { b_as_call(14, 0, 0x44d0e0u, a); }
 static void b_as_player1(gplayer *a) { b_as_call(15, 0, 0x452680u, a); }
@@ -1067,7 +1081,7 @@ static void *b_at_fx(int k, int32_t id, const float *pos, const float *rot, cons
 {
     uint32_t w[12] = { (uint32_t)id, A(pos), A(rot), A(scale), (uint32_t)e, (uint32_t)f, A(g), 0, 0, (uint32_t)j, (uint32_t)kk, (uint32_t)l };
     memcpy(&w[7], &h, 4); memcpy(&w[8], &i, 4);
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_tick(k), 0, w, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_tick(k), w);
 }
 static void *b_at_splash(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g, float h,
                          float i, int32_t j, int32_t k, int32_t l) { return b_at_fx(3, id, pos, rot, scale, e, f, g, h, i, j, k, l); }
@@ -1856,6 +1870,43 @@ static void rep_gsd(hframe *f)
     }
 #undef P
 }
+#include "rh_geffect.inc"
+/* the effect spawner FUN_00429a20 (src/geffect.c: a GoEffect, its placement, its table's children / particle systems; the GoXx
+ * branches gated in rh_geffect.inc at its body, entry − 0x4C, `GC_FXNEW`) — a call-site hook, replace only (pools, counters,
+ * the generator, heap rings); its subtree runs as port under it */
+static long g_fxsp[2];
+static void rep_fxs(hframe *f)
+{
+    const uint32_t *a = f->a;
+    float h, i; memcpy(&h, &a[7], 4); memcpy(&i, &a[8], 4);
+    g_fxsp[0]++;
+    gc_push(GC_FXNEW, f->esp);
+    f->r_eax = A(fx_spawn((int32_t)a[0], (const float *)(uintptr_t)a[1], (const float *)(uintptr_t)a[2], (const float *)(uintptr_t)a[3],
+                          (int32_t)a[4], (int32_t)a[5], (const void *)(uintptr_t)a[6], h, i, (int32_t)a[9], (int32_t)a[10], (int32_t)a[11]));
+    gc_pop();
+}
+/* the spawner's inner functions (geffect.c), each replaceable alone (retail's spawner calling the port) — replace only */
+static void rep_fxi(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = f->a;
+#define P(i) ((void *)(uintptr_t)a[i])
+    float x[6]; memcpy(x, a, sizeof x);
+    switch (f->h - H) {
+    case H_FX_PLACE: f->r_eax = A(fx_place(o, P(0), P(1), P(2))); break;
+    case H_PSYS_INIT: psys_init(o, P(0), P(1), (int32_t)a[2], P(3)); break;
+    case H_PSYS_RING: psys_ring(o); break;
+    case H_RAND_CONE: f->r_eax = A(rand_cone(P(0), P(1), P(2), x[3], x[4])); break;
+    case H_VEC_TURN: f->r_eax = A(vec_turn(P(0), P(1))); break;
+    case H_BASIS_FROM: f->r_eax = A(basis_from(P(0), P(1), P(2))); break;
+    case H_ROT_AXES: f->r_eax = A(rot_axes(P(0), x[1], x[2], x[3], P(4), P(5), P(6))); break;
+    case H_FX_RSCALE: f->r_st0 = fx_rscale(x[0]); break;
+    case H_EFFECT_NEW: f->r_eax = A(effect_new(o)); break;
+    case H_PARTICLE_NEW: f->r_eax = A(particle_new(o)); break;
+    case H_GOBASE_INIT: f->r_eax = A(gobase_init(o, (uint8_t)a[0], a[1])); break;
+    }
+#undef P
+}
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
  * − 0x30), the player / actor tests FUN_0046ee90 / FUN_0046efb0 (sub esp, 1Ch; 3 pushes: gates at entry − 0x28, `GC_HITP`),
  * the object test FUN_0046d370 (SEH, sub esp, 54h, 4 pushes, the cookie: gates at entry − 0x74, `GC_HITO`; the critical's
@@ -1924,7 +1975,7 @@ static void *b_ht_fx(int k, int32_t id, const float *at, const float *a3, const 
 {
     uint32_t w[12] = { (uint32_t)id, A(at), A(a3), A(a4), (uint32_t)a5, (uint32_t)a6, A(a7), 0, 0, (uint32_t)a10, (uint32_t)a11, (uint32_t)a12 };
     memcpy(&w[7], &a8, 4); memcpy(&w[8], &a9, 4);
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_ht(k, GC_HITO, 0x74), 0, w, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_ht(k, GC_HITO, 0x74), w);
 }
 static void *b_ht_crit_fx(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7, float a8, float a9,
                           int32_t a10, int32_t a11, int32_t a12) { return b_ht_fx(13, id, at, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); }
@@ -2238,6 +2289,7 @@ static void bind_port(void)
                                          b_ec_stats_62, b_ec_stats_63 };
     bind_enemy_d();
     bind_gaistep();
+    bind_geffect();
     g_gsound = (gsound_refs){ (gs_effect *const *)(uintptr_t)0x578a90u, (const uint8_t *)(uintptr_t)0x5676abu, (const uint8_t *)(uintptr_t)0x5676acu,
                               (gs_bank *const *)(uintptr_t)0x5dd5a8u, (IDirectSound8 *const *)(uintptr_t)0x5dd710u, (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu,
                               (int32_t *)(uintptr_t)0x5dd704u, (uint32_t *)(uintptr_t)0x569dc8u, (gs_slot *)(uintptr_t)0x5db590u,
@@ -5086,6 +5138,18 @@ static hook_t H[H_N] = {
     [H_GS_WAVE_LOAD]   = { "gs_wave_load",      0x4ef110u, 4, NULL, NULL, rep_gsd },
     [H_GS_WAVE_FREE]   = { "gs_wave_free",      0x4ef230u, 0, NULL, NULL, rep_gsd },
     [H_GS_WAVE_UPLOAD] = { "gs_wave_upload",    0x4ef250u, 8, NULL, NULL, rep_gsd },
+    [H_FX_PLACE]       = { "fx_place",          0x4281f0u, 0xc, NULL, NULL, rep_fxi },
+    [H_PSYS_INIT]      = { "psys_init",         0x4294c0u, 0x10, NULL, NULL, rep_fxi },
+    [H_PSYS_RING]      = { "psys_ring",         0x427c80u, 0, NULL, NULL, rep_fxi },
+    [H_RAND_CONE]      = { "rand_cone",         0x429270u, 0, NULL, NULL, rep_fxi },
+    [H_VEC_TURN]       = { "vec_turn",          0x427b10u, 0, NULL, NULL, rep_fxi },
+    [H_BASIS_FROM]     = { "basis_from",        0x427830u, 0, NULL, NULL, rep_fxi },
+    [H_ROT_AXES]       = { "rot_axes",          0x427a20u, 0, NULL, NULL, rep_fxi },
+    [H_FX_RSCALE]      = { "fx_rscale",         0x429440u, 0, NULL, NULL, rep_fxi, .fret = 1 },
+    [H_EFFECT_NEW]     = { "effect_new",        0x428fa0u, 0, NULL, NULL, rep_fxi },
+    [H_PARTICLE_NEW]   = { "particle_new",      0x48fdc0u, 0, NULL, NULL, rep_fxi },
+    [H_GOBASE_INIT]    = { "gobase_init",       0x46c310u, 8, NULL, NULL, rep_fxi },
+    [H_FX_SPAWN]       = { "fx_spawn",          0x429a20u, 0, NULL, NULL, rep_fxs },
     [H_AI_PRESTEP]     = { "ai_prestep",        0x454f10u, 0, NULL, NULL, rep_gst, .entry = 1 },
     [H_AI_EVENT]       = { "ai_event",          0x454e90u, 4, NULL, NULL, rep_gst },
     [H_AI_HIT]         = { "ai_hit",            0x454a00u, 8, NULL, NULL, rep_gst },
@@ -5381,6 +5445,9 @@ void rh_hooks_report(void)
         rh_log("hook-note sound play %ld at %ld load %ld queue %ld at %ld slot %ld restore %ld bank-load %ld bank-create %ld voice %ld/%ld eax %ld "
                "wave load %ld free %ld upload %ld\n", g_gsd[0], g_gsd[1], g_gsd[2], g_gsd[3], g_gsd[4], g_gsd[5], g_gsd[6], g_gsd[7], g_gsd[8],
                g_gsd[9], g_gsd[10], g_gsd[11], g_gsd[12], g_gsd[13], g_gsd[14]);
+    if (H[H_FX_SPAWN].mode)
+        rh_log("hook-note fx_spawn %ld (hooked); gates %ld %ld %ld %ld %ld %ld; children %ld %ld\n", g_fxsp[0], g_fxn[0], g_fxn[1], g_fxn[2], g_fxn[3],
+               g_fxn[4], g_fxn[5], g_fxn[6], g_fxn[7]);
     if (H[H_AI_PRESTEP].mode)
         rh_log("hook-note ai prestep %ld event %ld hit %ld die %ld fell %ld (hooked)\n", g_gst[0], g_gst[1], g_gst[2], g_gst[3], g_gst[4]);
     if (H[H_EN50].mode || H[H_EN5].mode)

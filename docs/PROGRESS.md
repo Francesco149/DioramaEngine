@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the effect spawner
+- `src/geffect.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_geffect.inc`): the effect spawner
+  `FUN_00429a20` and 22 functions under it (constructors, placement, the table's children, particle systems, vector
+  helpers); a call-site hook (its subtree runs as port), and its inner functions as replace rows of their own. The first
+  hybrid diverged after frame 21000 (heap floats off in the 4th digit); state dumps (`--dump-at`) and replacing the inner
+  functions one at a time on field-combat isolated `FUN_00429440`: the draft had transcribed .rdata 0x52f8e0
+  ((double)(float)(1/32767)) as 0x1.00002p-15 instead of 0x1.0002p-15. Quirk #49.
+- Its 31 port-side gates (gaistep, gacttick, ghit, gactor, genemy_d / e / f, gxx, pstats) now call the port: rhost's
+  `fx_spawn_at(sp, args)` pushes `GC_FXNEW` at the entry a retail call would have (sp − 0x34), the modules' defaults are
+  `fx_spawn`; 34 scrub sites retired (a worktree subagent's mechanical edit, reviewed here).
+- Evidence: corpus --check PASS (6 new scrub sites, 34 retired); hybrid PASS (528 port fns, 9/9; the spawner hooked from retail callers plus the ported callers' 31 sites through fx_spawn_at).
+
 ## 2026-10-17 — the ported callers play sounds through the port
 - The actors' upkeep casts its water probe with the port's ray_cast_b (its gate and scrub site retired; hybrid PASS, 516 port
   fns, 9/9).

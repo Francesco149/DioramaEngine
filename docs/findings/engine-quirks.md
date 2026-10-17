@@ -542,3 +542,13 @@ The sound effects (`src/gsound.c`): an effect loads once — its record's name i
 cleanup `delete[]` stack garbage; 0x4d5370 marks the bank pending even when no slot was free (0x4d53f0 doesn't); the
 restore loop retries forever on any non-zero Restore result and re-uploads only voice 0; 0x4d69b0 never frees an earlier
 voice array; with hardware 3D for static buffers only every effect buffer turns static and loses CTRLFX.
+
+## 49. The effect spawner: a scale that reads 1, the wrong pool's limit, a √2 ring
+
+The effect spawner `FUN_00429a20` and its setup (`src/geffect.c`, from the asm 2026-10-17): the placement `FUN_004281f0`
+copies the scale to +0x16C and the setup `FUN_0042a680` then overwrites it with (1, 1, 1) — the matrix keeps the real
+scale, anything reading +0x16C (a GoXx's k, a GoParticle's hit radius) sees 1. The spawner refuses when GoParticle's pool
+is full, not GoEffect's. `FUN_0042a680` compares ids 0x5E / 0x3B on the low byte but indexes the table with the whole int.
+The particle ring `FUN_00427c80` places x = r(cos − sin), z = r(cos + sin): a circle scaled by √2 and turned 45°.
+`FUN_0042a370` keeps trying allocations on a full pool and counts only the particles made. `FUN_00429440` turns a negative
+scale into its reciprocal. The id 12 / 60 GoXx spec writes pos.y and overwrites it with 0.25.

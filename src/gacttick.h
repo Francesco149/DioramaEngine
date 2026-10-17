@@ -25,13 +25,13 @@ extern gact_tick_refs g_gact_tick;
 typedef void *gact_fx_fn(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                          const void *g, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x429a20 (cdecl): an effect */
 typedef struct gact_tick_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
-    gact_fx_fn *splash;                   /* 0x44babc → 0x429a20 (166; the player's 156) */
+    gact_fx_fn *splash;                   /* 0x44babc → 0x429a20 (fx_spawn, ported; 166; the player's 156) */
     const void *(*map_find)(const char *name, int32_t slash);   /* 0x44baf0 → 0x440b30 (cdecl: a map record (232 bytes, its
                                            * first word the index) or NULL) */
     void (*splash_se)(int32_t id, const float *pos);   /* 0x44bb13 → 0x4432f0 (gs_play_at, ported; cdecl: a sound at a
                                            * point; 48) */
-    gact_fx_fn *bubble;                   /* 0x44bcad → 0x429a20 (67) */
-    gact_fx_fn *wade;                     /* 0x44be3a → 0x429a20 (161, the player) */
+    gact_fx_fn *bubble;                   /* 0x44bcad → 0x429a20 (fx_spawn, ported; 67) */
+    gact_fx_fn *wade;                     /* 0x44be3a → 0x429a20 (fx_spawn, ported; 161, the player) */
     void (*wade_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44bf1c →
                                            * 0x4283c0 (thiscall, retn 14h) */
     void (*ripple_ofs)(float *x, float *z, float lo, float hi);   /* 0x44bf41 → 0x449c30 (cdecl: a random point, its radius

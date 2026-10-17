@@ -46,8 +46,8 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
                                            * pushes) */
     gef_turn_fn *turn59;                  /* 0x458560 → 0x41f8a0 (frame 0x38) */
     ged_xx_fn *xx59;                      /* 0x458638 → 0x4b1fd0 (0x38: its arguments over 0x458560's) */
-    ged_fx_fn *fx68a;                     /* 0x45d50a → 0x429a20 (0x3c) */
-    ged_fx_fn *fx68b;                     /* 0x45d55c → 0x429a20 (0x3c) */
+    ged_fx_fn *fx68a;                     /* 0x45d50a → 0x429a20 (fx_spawn, ported; 0x3c) */
+    ged_fx_fn *fx68b;                     /* 0x45d55c → 0x429a20 (fx_spawn, ported; 0x3c) */
     gef_spawn_fn *sp68a;                  /* 0x45d659 → 0x453e80 (0x3c) */
     gef_spawn_fn *sp68b;                  /* 0x45d822 → 0x453e80 (0x3c) */
     gef_spawn_fn *sp68c;                  /* 0x45d86f → 0x453e80 (0x3c) */
@@ -61,7 +61,7 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     gef_aim_fn *aim18;                    /* 0x462476 → 0x41fdc0 (0x130) */
     gef_pt_fn *pt18a;                     /* 0x462662 → 0x4a7dd0 (0x130) */
     gef_pt_fn *pt18b;                     /* 0x462a15 → 0x4a7dd0 (0x130) */
-    ged_fx_fn *fx18;                      /* 0x462add → 0x429a20 (0x130; phase 2's and 3's blast) */
+    ged_fx_fn *fx18;                      /* 0x462add → 0x429a20 (fx_spawn, ported; 0x130; phase 2's and 3's blast) */
     gef_spawn_fn *sp28;                   /* 0x465917 → 0x453e80 (0x28) */
     ged_se_fn *se28;                      /* 0x465c4e → 0x4432f0 (gs_play_at, ported; 0x28) */
     ged_xx_fn *xx28;                      /* 0x465cd6 → 0x4b1fd0 (0x28) */

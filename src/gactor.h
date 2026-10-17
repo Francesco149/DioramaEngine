@@ -64,7 +64,8 @@ typedef struct gactor_calls {             /* the unported callees (rhost: retail
     void (*alive0)(gplayer *a);           /* → 0x452550 */
     void (*land)(gplayer *a, int32_t k);  /* → 0x44b710 (thiscall, 1 argument: +0x584) */
     void *(*effect)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
-                    float d, float e, int32_t f, int32_t g, int32_t h);   /* → 0x429a20 (cdecl, 12 arguments) */
+                    float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x45299d → 0x429a20 (fx_spawn, ported;
+                                                                           * state 0's; cdecl, 12 arguments) */
     void (*env)(void);                    /* the camera's subject: the environment (gregion.c genv_update; rhost: its entry
                                            * context) */
 } gactor_calls;

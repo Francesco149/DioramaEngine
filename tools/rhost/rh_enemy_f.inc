@@ -42,13 +42,13 @@ static void *ef_pt(int k, uint32_t below, uint32_t n, int32_t tex, uint32_t rgba
                              ef_f(i), (uint32_t)j };
     return (void *)(uintptr_t)gate_call(0x4a7dd0u, gate_sp_ef(k, below), 0, a, 12);
 }
-/* 0x429a20 (cdecl, 12 arguments; EAX the effect, unread here) */
+/* 0x429a20, ported: fx_spawn at a retail call's entry context (EAX the effect, unread here) */
 static void *ef_fx(int k, uint32_t below, int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                    const void *g, float h, float i, int32_t j, int32_t kk, int32_t l)
 {
     const uint32_t v[12] = { (uint32_t)id, A(pos), A(rot), A(scale), (uint32_t)e, (uint32_t)f, A(g), ef_f(h), ef_f(i), (uint32_t)j,
                              (uint32_t)kk, (uint32_t)l };
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_ef(k, below), 0, v, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_ef(k, below), v);
 }
 /* 0x4b1fd0 (cdecl, 22 arguments; EAX the GoXx, unread) */
 static void *ef_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,

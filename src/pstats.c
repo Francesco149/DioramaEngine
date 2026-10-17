@@ -2,6 +2,7 @@
 #include <string.h>
 #include "pstats.h"
 #include "gregion.h"
+#include "geffect.h"
 #include "gobj.h"
 #include "gsound.h"
 #include "crt.h"
@@ -114,16 +115,17 @@ static int32_t s_sword_lv[3], s_hp_at_level;
 static float s_exp_base;
 static gplayer *s_player;
 ps_update_refs g_ps_update = { &s_curve, s_sword_lv, &s_hp_at_level, &s_exp_base, &s_player };
-/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) and effect (0x429a20 0x4283c0), the
- * heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
+static void *fx_spawn_i(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
+                        float i, int32_t j, int32_t k, int32_t l)   /* fx_spawn for the pointer's stats as an int */
+{ return fx_spawn(id, a, b, c, e, f, (const void *)(intptr_t)g, h, i, j, k, l); }
+/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) and its effect's transform
+ * (0x4283c0), the heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
 static void *no_new(void *o) { return 0; }
-static void *no_fx(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h, float i,
-                   int32_t j, int32_t k, int32_t l) { return 0; }
 static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
 static void no_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale) {}
 static void no_heal(gplayer *pl, float v) {}
 static void no_call(void) {}
-ps_update_calls g_ps_update_calls = { no_new, no_fx, no_xform, no_text, gs_play, no_heal, no_call };
+ps_update_calls g_ps_update_calls = { no_new, fx_spawn_i, no_xform, no_text, gs_play, no_heal, no_call };
 
 static inline float pf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -233,11 +235,9 @@ void ps_update(void)
     }
 }
 
-static void *no_afx(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
-                    float i, int32_t j, int32_t k, int32_t l) { return 0; }
-/* PORT-DEBT(aura-calls, stub, 0x429a20): the auras' effect and its transform (0x4283c0) are not ported — the port's own build
- * spawns none */
-ps_aura_calls g_ps_aura_calls = { no_afx, no_xform };
+/* PORT-DEBT(aura-calls, stub, 0x4283c0): the auras' effects' transform (0x4283c0) is not ported — the port's own build
+ * places none */
+ps_aura_calls g_ps_aura_calls = { fx_spawn, no_xform };
 static uint32_t s_status;
 const uint32_t *g_ps_status = &s_status;
 

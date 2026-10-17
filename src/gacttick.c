@@ -3,6 +3,7 @@
 #include "gacttick.h"
 #include "gactmove.h"
 #include "gcast.h"
+#include "geffect.h"
 #include "crt.h"
 #include "gmath.h"
 #include "gsound.h"
@@ -18,11 +19,9 @@ static float s_fade;
 static int32_t s_ta_hold, s_hud_on, s_map;
 static uint32_t s_flash_rgb;
 gact_tick_refs g_gact_tick = { &s_whole, &s_player, s_probe, &s_fade, &s_ta_hold, &s_hud_on, &s_map, &s_flash, &s_flash_rgb };
-/* PORT-DEBT(act-tick-calls, stub, 0x429a20): the effects (0x429a20, 0x4283c0, 0x449c30,
- * 0x43bcf0, 0x43bbc0, 0x4aae70, 0x4a7dd0), the map lookup (0x440b30) and the footstep sound (0x44b710) are not ported —
- * the port's own build spawns and plays nothing */
-static void *no_fx(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g,
-                   float h, float i, int32_t j, int32_t k, int32_t l) { return 0; }
+/* PORT-DEBT(act-tick-calls, stub, 0x4283c0): the effects' transform and the other effects (0x4283c0, 0x449c30, 0x43bcf0,
+ * 0x43bbc0, 0x4aae70, 0x4a7dd0), the map lookup (0x440b30) and the footstep sound (0x44b710) are not ported — the port's
+ * own build spawns and plays nothing */
 static const void *no_map(const char *name, int32_t slash) { return 0; }
 static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
 static void no_ofs(float *x, float *z, float lo, float hi) {}
@@ -32,7 +31,7 @@ static void no_step(gplayer *a, uint32_t kind) {}
 static void no_print(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g) {}
 static void no_dust(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
                     float i, float j, int32_t k) {}
-gact_tick_calls g_gact_tick_calls = { no_fx, no_map, gs_play_at, no_fx, no_fx, no_xform, no_ofs, no_ripple,
+gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, no_xform, no_ofs, no_ripple,
                                       no_wake, no_step, no_print, no_dust };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

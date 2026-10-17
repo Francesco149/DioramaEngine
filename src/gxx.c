@@ -5,6 +5,7 @@
 #include "crt.h"
 #include "gframe.h"
 #include "gcast.h"
+#include "geffect.h"
 #include "gmath.h"
 #include "gobj.h"
 #include "ghit.h"
@@ -40,15 +41,17 @@ static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f }, s_zero3[3];
 gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_print_rgb,
                    particle_cb, banner_cb, spin_cb, &s_inside, &s_fx_guard, s_fx_at, s_ones3, s_zero3,
                    s_live, trail_cb, flare_cb, pic_cb, &s_busy_a, &s_busy_b, &s_in_idx, s_in_slots };
-/* PORT-DEBT(xx-calls, stub, 0x429a20): the spring's effects and heal (0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0)
- * are not ported — the port's own build heals nothing */
-static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
-                   float e, int32_t f, int32_t g, int32_t h) { return 0; }
+static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
+                        float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointers' non-const stats */
+{ return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
+/* PORT-DEBT(xx-calls, stub, 0x46c7a0): the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760,
+ * 0x4283c0) are not ported — the port's own build heals nothing */
 static void no_k(int32_t k) {}
 static uint8_t no_heal(float v) { return 0; }
 static void no_v(void) {}
 static void no_fix(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k) {}
-gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, no_fx, no_k, no_heal, no_v, ps_update, gs_play, no_fx, no_fix };
+gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, no_k, no_heal, no_v, ps_update, gs_play, fx_spawn_v,
+                          no_fix };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }

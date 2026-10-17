@@ -89,13 +89,13 @@ typedef struct ghit_calls {               /* the unported callees, one per retai
                      int32_t a9, int32_t a10);                    /* 0x46d82e → 0x4aaa60 (cdecl; a9, a10 char) */
     int32_t (*crit_cue)(int32_t k);                               /* 0x46d879 → 0x4d3dc0 (cdecl) */
     void *(*crit_fx)(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
-                     float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x46d930 → 0x429a20 (cdecl; a6, a10,
-                                                                                    * a12 char) */
+                     float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x46d930 → 0x429a20 (fx_spawn,
+                                                                                    * ported; cdecl; a6, a10, a12 char) */
     void (*crit_se)(int32_t id, const float *at);                 /* 0x46d93f → 0x4432f0 (gs_play_at, ported; cdecl) */
     void (*crit_text)(ghit_tgt *t, const char *s, int32_t rgb);   /* 0x46d94e → 0x46cc50 (usercall: t in ESI, s and rgb on
                                                                    * the stack, caller pops) */
     void *(*spark)(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
-                   float a8, float a9, int32_t a10, int32_t a11, int32_t a12);     /* 0x46dae1 → 0x429a20 */
+                   float a8, float a9, int32_t a10, int32_t a11, int32_t a12);     /* 0x46dae1 → 0x429a20 (fx_spawn, ported) */
     void (*hit_se)(int32_t id, const float *at);                  /* 0x46daff → 0x4432f0 (gs_play_at, ported) */
     void (*number)(int32_t v, const float *at, int32_t a3);       /* 0x46db12 → 0x46cd10 (cdecl) */
     int32_t (*particle_hit)(ghit_tgt *t, int32_t a, int32_t b, const float *at);   /* 0x46db31 → 0x48fb20 (thiscall,

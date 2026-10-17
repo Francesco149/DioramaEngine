@@ -44,8 +44,8 @@ typedef struct gaistep_calls {            /* the unported callees, one per retai
     /* 0x454f10 (sub esp, 0ECh; esi pushed) */
     gaistep_se_fn *hit_se;                /* 0x454f51 → 0x4432f0 (gs_play_at, ported; 0x40, pos; frame 0xF0) */
     /* 0x454a00 (sub esp, 34h; ebx, esi, edi pushed) */
-    gaistep_fx_fn *fx_dead;               /* 0x454b5f → 0x429a20 (154; frame 0x40) */
-    gaistep_fx_fn *fx_dead2;              /* 0x454b9b → 0x429a20 (151; 0x40) */
+    gaistep_fx_fn *fx_dead;               /* 0x454b5f → 0x429a20 (fx_spawn, ported; 154; frame 0x40) */
+    gaistep_fx_fn *fx_dead2;              /* 0x454b9b → 0x429a20 (fx_spawn, ported; 151; 0x40) */
     void (*burst)(int32_t a, uint32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *at, float yaw, float g,
                   float h, float i);      /* 0x454bfa → 0x4ab970 (cdecl, 11; 0x40: its last three written in place by `add
                                            * esp, 24h` over the previous call's) */
@@ -54,7 +54,7 @@ typedef struct gaistep_calls {            /* the unported callees, one per retai
     gaistep_blood_fn *blood_dead;         /* 0x454dc7 → 0x4aaa60 (0x40) */
     uint8_t (*gold)(int32_t v);           /* 0x454dd6 → 0x46c880 (cdecl; 0x40) */
     uint8_t (*emel)(int32_t v);           /* 0x454de2 → 0x46c840 (cdecl; 0x44: 0x46c880's argument not yet popped) */
-    gaistep_fx_fn *fx;                    /* 0x454df8 → 0x429a20 (151, alive; 0x40) */
+    gaistep_fx_fn *fx;                    /* 0x454df8 → 0x429a20 (fx_spawn, ported; 151, alive; 0x40) */
     gaistep_blood_fn *blood;              /* 0x454e71 → 0x4aaa60 (0x40) */
     /* 0x4556d0 (push ecx; ebx, esi, edi pushed) */
     gaistep_se_fn *die_se;                /* 0x455758 → 0x4432f0 (gs_play_at, ported; 0x40, pos; 0x10) */

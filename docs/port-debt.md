@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**84 open debts** — stub 61, simplified 21, hardcode 0, scaffold 2
+**86 open debts** — stub 63, simplified 21, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -27,22 +27,24 @@
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
 | `actmove-calls` | stub | `0x4e8140` | src/gactmove.c:20 | the collision triangle test 0x4e8140 is not ported — the port's own build's |
-| `actor-calls` | stub | `0x4556d0` | src/gactor.c:21 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
-| `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:21 | the effects (0x429a20, 0x4283c0, 0x449c30, |
-| `aistep-calls` | stub | `0x429a20` | src/gaistep.c:21 | the hit reaction's and the death's effects (0x429a20, 0x4ab970, 0x4a87a0, |
+| `actor-calls` | stub | `0x4556d0` | src/gactor.c:25 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
+| `act-tick-calls` | stub | `0x4283c0` | src/gacttick.c:22 | the effects' transform and the other effects (0x4283c0, 0x449c30, 0x43bcf0, |
+| `aistep-calls` | stub | `0x4ab970` | src/gaistep.c:22 | the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60, |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:453 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
+| `fxnew-vtables` | stub | `0x429030` | src/geffect.c:34 | free the slot only (0x428110's check and GoParticle's frees not run) |
+| `fxnew-calls` | stub | `0x4a12e0` | src/geffect.c:55 | the GoXx objects (0x4958c0, GoXx's constructor 0x4a12e0, the attack area's setup |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `ci-pow` | simplified | `0x4fa9e0` | src/genemy_c.c:31 | MSVC's __CIpow (under rhost its SSE2 branch __CIpow_pentium4: the CW's low 7 |
-| `enemy-d-calls` | stub | `0x4b1fd0` | src/genemy_d.c:21 | the projectiles (GoXx, 0x4b1fd0) and the effects (0x429a20) are not ported — |
-| `enemy-e-calls` | stub | `0x429a20` | src/genemy_e.c:29 | the effects (0x429a20), the blood (0x4aaa60), the actor spawn (0x453e80), |
-| `enemy-f-calls` | stub | `0x453e80` | src/genemy_f.c:29 | the actor spawn (0x453e80), the projectiles (0x4b1fd0), the effects |
+| `enemy-d-calls` | stub | `0x4b1fd0` | src/genemy_d.c:22 | the projectiles (GoXx, 0x4b1fd0) are not ported — the port's own build |
+| `enemy-e-calls` | stub | `0x4aaa60` | src/genemy_e.c:30 | the blood (0x4aaa60), the actor spawn (0x453e80), GoXx's construction and |
+| `enemy-f-calls` | stub | `0x453e80` | src/genemy_f.c:30 | the actor spawn (0x453e80), the projectiles (0x4b1fd0), the particles |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `ghit-calls` | stub | `0x46ce00` | src/ghit.c:25 | the damage and what follows a hit (0x46e930, 0x46db80, 0x46ce00, 0x44fea0, |
+| `ghit-calls` | stub | `0x46ce00` | src/ghit.c:26 | the damage and what follows a hit (0x46e930, 0x46db80, 0x46ce00, 0x44fea0, |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:136 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:251 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:329 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
@@ -62,13 +64,13 @@
 | `particle-calls` | stub | `0x42a760` | src/gupdate.c:523 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
-| `xx-calls` | stub | `0x429a20` | src/gxx.c:43 | the spring's effects and heal (0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0) |
+| `xx-calls` | stub | `0x46c7a0` | src/gxx.c:47 | the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760, |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
-| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:107 | a difficulty outside 0..2 makes retail read unrelated .rdata |
-| `psupdate-calls` | stub | `0x490520` | src/pstats.c:117 | the level-up's popup (0x490520 0x4901f0) and effect (0x429a20 0x4283c0), the |
-| `aura-calls` | stub | `0x429a20` | src/pstats.c:238 | the auras' effect and its transform (0x4283c0) are not ported — the port's own build |
-| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:95 | a difficulty past 2 makes retail read the |
+| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:108 | a difficulty outside 0..2 makes retail read unrelated .rdata |
+| `psupdate-calls` | stub | `0x490520` | src/pstats.c:121 | the level-up's popup (0x490520 0x4901f0) and its effect's transform |
+| `aura-calls` | stub | `0x4283c0` | src/pstats.c:238 | the auras' effects' transform (0x4283c0) is not ported — the port's own build |
+| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:96 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
 | `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |

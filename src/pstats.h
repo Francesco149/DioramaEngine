@@ -107,7 +107,8 @@ extern ps_update_refs g_ps_update;
 typedef struct ps_update_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
     void *(*popup_new)(void *o);          /* 0x42eee3 → 0x490520 (thiscall: GoPopup's constructor) */
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
-                      float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (the level-up's effect) */
+                      float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (fx_spawn, ported; the
+                                                                    * level-up's effect) */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x42f03b →
                                            * 0x4283c0 (thiscall) */
     void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (thiscall) */
@@ -120,7 +121,8 @@ void ps_update(void);                                              /* FUN_0042ec
 
 typedef struct ps_aura_calls {            /* the status auras' unported callees (rhost: retail call gates at 8 sites) */
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
-                      float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e → 0x429a20 */
+                      float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e →
+                                                                    * 0x429a20 (fx_spawn, ported) */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44f2d2
                                            * 0x44f3e7 0x44f4fc 0x44f611 → 0x4283c0 (thiscall) */
 } ps_aura_calls;

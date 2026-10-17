@@ -19,7 +19,7 @@ static void *gs_fx(uint32_t sp, int32_t id, const float *at, const float *rot, c
     uint32_t w[12] = { (uint32_t)id, A(at), A(rot), A(scale), (uint32_t)b, (uint32_t)c, A(stats), 0, 0, (uint32_t)f, (uint32_t)g,
                        (uint32_t)h };
     memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
-    return (void *)(uintptr_t)gate_call(0x429a20u, sp, 0, w, 12);
+    return (void *)(uintptr_t)fx_spawn_at(sp, w);
 }
 static void gs_drop(uint32_t sp, const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t b, int32_t c, int32_t d)
 {

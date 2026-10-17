@@ -15,13 +15,13 @@ static uint32_t gate_sp_ed(int k, uint32_t below)
     return g_gc_esp[g_gc_n - 1] - below;
 }
 static uint32_t ed_f(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* 0x429a20 (cdecl, 12 arguments; EAX the effect) */
+/* 0x429a20, ported: fx_spawn at a retail call's entry context (EAX the effect) */
 static void *ed_fx(int k, uint32_t below, int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                    const void *g, float h, float i, int32_t j, int32_t kk, int32_t l)
 {
     const uint32_t v[12] = { (uint32_t)id, A(pos), A(rot), A(scale), (uint32_t)e, (uint32_t)f, A(g), ed_f(h), ed_f(i), (uint32_t)j,
                              (uint32_t)kk, (uint32_t)l };
-    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_ed(k, below), 0, v, 12);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_ed(k, below), v);
 }
 /* 0x4b1fd0 (cdecl, 22 arguments; EAX the GoXx, unread) */
 static void *ed_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
