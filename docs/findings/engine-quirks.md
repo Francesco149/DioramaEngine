@@ -673,3 +673,11 @@ recorded as slots 0, 1, 2 (slot 13 live with slot 2 empty reads a NULL object); 
 within reach and leaves the later ones' distances from the previous step, and very far candidates (100·d² ≥ 2³¹ → INT_MIN)
 count as within reach. GoLocusSword's update `FUN_0048dfd0` returns at once when the GoXx pool fills during its drifting
 sparks: the trail isn't drawn that frame and its point isn't updated.
+
+## 62. The interpreter's helpers (half B): missing NULL checks, a level-0 loop of 2³²−1, a leaked record
+
+The script interpreter's callees (`src/gscr_*.c`, from the asm 2026-10-17): 0x494b90, 0x496f60 and 0x496f90 dereference an
+actor / window without a NULL check; boss 3's motion-done test reuses boss 2's code and reads +0x200; GoMesh's constructor
+wipes its own animation controller's identity matrix; the exits' load 0x4402c0 leaks its record copy when the entry table is
+full; setting level 0 (0x42f310) loops 2³²−1 times; 0x495cb0 sets reach to max(reach, speed); the HP achievement 0x4c01c0
+reuses 0x57a020 (the stats update's level-up HP) as a flag.

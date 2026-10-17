@@ -8,6 +8,7 @@
 #include "crandom.h"
 #include "crt.h"
 #include "gmath.h"
+#include "gscr_scene.h"
 #include "gsound.h"
 #include "gxx.h"
 #include "gxxnew.h"
@@ -41,10 +42,7 @@ static void xx_dust_v(uint32_t n, int32_t tex, int32_t rgba, int32_t add, int32_
                       float size, float spread, float speed, float drag,
                       int32_t under)   /* xx_dust for the pointer's int colour (EAX unread) */
 { xx_dust(n, tex, (uint32_t)rgba, add, step, life, at, size, spread, speed, drag, under); }
-/* PORT-DEBT(act-tick-calls, stub, 0x440b30): the map lookup (0x440b30) is not ported — the port's own build finds no map
- * (its splashes heard in s_0550 too) */
-static const void *no_map(const char *name, int32_t slash) { return 0; }
-gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, fx_attach_v, rand_ring_xz,
+gact_tick_calls g_gact_tick_calls = { fx_spawn, map_find, gs_play_at, fx_spawn, fx_spawn, fx_attach_v, rand_ring_xz,
                                       ripple_spawn_i, ripple_spawn_turned_i, act_step_se, xx_footprint, xx_dust_v };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

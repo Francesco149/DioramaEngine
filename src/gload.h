@@ -110,7 +110,7 @@ typedef struct gmapload_calls {           /* the callees, one per retail call si
     void (*snd_fade)(int32_t ms, int32_t all);                 /* 0x43fd57 → 0x4d54f0 */
     void *(*xx_new)(void *o);             /* 0x440025 → 0x4a12e0 (xx_new, ported; thiscall: GoXx's
                                            * constructor) */
-    void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (thiscall: 11 floats copied) */
+    void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (gscr_xx.c xx_climb_setup, ported; thiscall: 11 floats) */
     void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (gactnew.c player_place: the player placed at the entrance) */
     void (*u4c03c0)(void);                /* 0x440151 → 0x4c03c0 */
     void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (snd_env_set, ported: the light set and its scale, 8 bytes) */

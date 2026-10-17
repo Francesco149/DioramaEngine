@@ -294,7 +294,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
-    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x4400fau, 0 },
+    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 },
     { 0x440151u, 0 }, { 0x440223u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
@@ -325,10 +325,14 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x434ca1u, 0 }, { 0x43f707u, 0 }, { 0x43f762u, 0 }, { 0x43f951u, 0 },
     /* GoXx sub 11's set-up 0x4b0680 (glocus.c): sub 13's set-up 0x4afb30 */
     { 0x4b0fd7u, 0 }, { 0x4b1312u, 0 },
+    /* the interpreter's callees, half B (gscr_*.c): scene file loads / releases, set-ups, the busy lock, windows, achievements;
+     * the interpreter's call of the exits' load (its template's dead-stack bytes) */
+    { 0x43ed6cu, 0 }, { 0x43edbfu, 0 }, { 0x43ee47u, 0 }, { 0x43eecfu, 0 }, { 0x43f0d7u, 0 }, { 0x43f1a4u, 0 }, { 0x43f1fbu, 0 }, { 0x43f2a9u, 0 },
+    { 0x44035du, 0 }, { 0x4403b7u, 0 }, { 0x440504u, 0 }, { 0x4405a5u, 0 }, { 0x42e568u, 0 }, { 0x42e56du, 0 }, { 0x4a200cu, 0 }, { 0x4a7a7cu, 0 },
+    { 0x49754au, 0 }, { 0x49756eu, 0 }, { 0x49782au, 0 }, { 0x496fc5u, 0 }, { 0x4c01ddu, 0 }, { 0x4c01ffu, 0 }, { 0x4c026du, 0 }, { 0x4c02cdu, 0 },
+    { 0x4c032du, 0 }, { 0x4917f9u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 },
-    /* the upkeep 0x44b810 (gacttick.c): the map lookup, the ripples' point, footsteps, prints, dust */
-    { 0x44baf0u, 0 },
     /* state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing */
     { 0x452780u, 0 }, { 0x452787u, 0 }, { 0x4527abu, 0 }, { 0x4527fau, 0 }, { 0x45283du, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */

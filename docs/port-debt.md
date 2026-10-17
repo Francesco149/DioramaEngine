@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**87 open debts** — stub 65, simplified 20, hardcode 0, scaffold 2
+**92 open debts** — stub 70, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -29,7 +29,6 @@
 | `rterror-report` | stub | `0x4c3f70` | src/gactnew.c:183 | retail formats the message from E_FAIL (0x80004005) and the .aso's name |
 | `rterror-report` | stub | `0x4c3f70` | src/gactnew.c:638 | retail formats the message from the status code and the name (300 bytes) |
 | `actnew-calls` | stub | `0x4d3c40` | src/gactnew.c:91 | the cursor's placement on screen (0x4d3c40: the input slots' cursor and |
-| `act-tick-calls` | stub | `0x440b30` | src/gacttick.c:44 | the map lookup (0x440b30) is not ported — the port's own build finds no map |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
@@ -42,12 +41,12 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `diff-mul-range` | simplified | `0x440760` | src/gload.c:137 | a difficulty past 2 makes retail read the floats after the |
-| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:252 | retail's EH frame frees a window's slot if its constructor throws; the |
-| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:330 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
-| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:331 | an unknown music throws RuntimeError in retail; the port goes on |
-| `gload-calls` | stub | `0x4d54f0` | src/gload.c:39 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
-| `mapload-calls` | stub | `0x498350` | src/gload.c:52 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
+| `diff-mul-range` | simplified | `0x440760` | src/gload.c:138 | a difficulty past 2 makes retail read the floats after the |
+| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:253 | retail's EH frame frees a window's slot if its constructor throws; the |
+| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:331 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
+| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:332 | an unknown music throws RuntimeError in retail; the port goes on |
+| `gload-calls` | stub | `0x4d54f0` | src/gload.c:40 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
+| `mapload-calls` | stub | `0x498350` | src/gload.c:53 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
 | `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:45 | retail formats the message from E_FAIL (0x80004005) and the text |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
@@ -56,6 +55,12 @@
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:30 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
+| `gscr-steam` | stub | `0x4c00d0` | src/gscr_env.c:17 | the achievements' unlock (0x4c00d0: Steam / Galaxy user stats) is not ported — the |
+| `scene-vtables` | stub | `0x48f1a0` | src/gscr_scene.c:25 | the deleting destructors 0x497b50 / 0x48f1a0 free the slot only (the destructors' |
+| `rterror-report` | stub | `0x4c3f70` | src/gscr_scene.c:362 | retail formats the message from the status code and the name |
+| `scene-calls` | stub | `0x48f1c0` | src/gscr_scene.c:42 | GoMesh's set-up (0x48f1c0: its model, collision, animation) and GoSkyBox's |
+| `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:11 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and |
+| `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:26 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:33 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |

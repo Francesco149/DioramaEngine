@@ -36,8 +36,8 @@ typedef void *gact_fx_fn(int32_t id, const float *pos, const float *rot, const f
                          const void *g, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x429a20 (cdecl): an effect */
 typedef struct gact_tick_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
     gact_fx_fn *splash;                   /* 0x44babc → 0x429a20 (fx_spawn, ported; 166; the player's 156) */
-    const void *(*map_find)(const char *name, int32_t slash);   /* 0x44baf0 → 0x440b30 (cdecl: a map record (232 bytes, its
-                                           * first word the index) or NULL) */
+    const void *(*map_find)(const char *name, int32_t slash);   /* 0x44baf0 → 0x440b30 (gscr_scene.c map_find, ported; cdecl:
+                                           * a map record (232 bytes, its first word the index) or NULL) */
     void (*splash_se)(int32_t id, const float *pos);   /* 0x44bb13 → 0x4432f0 (gs_play_at, ported; cdecl: a sound at a
                                            * point; 48) */
     gact_fx_fn *bubble;                   /* 0x44bcad → 0x429a20 (fx_spawn, ported; 67) */

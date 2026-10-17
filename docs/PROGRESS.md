@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the script interpreter's callees, half B
+- `src/gscr_flow.c` … `gscr_win.c` (a worktree subagent's draft, `rh_gscrb.inc`): 67 of the interpreter's callees and 22
+  helpers — GoScript's methods, camera / lights / sound fade, actor / mesh handlers, the map's object / effect / exit loaders,
+  the warp, GoXx set-ups, pictures, windows; 89 hook rows the retail interpreter's calls reach (the interpreter's own port
+  lands after both halves). gacttick's map lookup and the map load's sub-22 set-up call the ports (PORT-DEBT act-tick-calls
+  retired). 0x42e600 (an ini write) stays gated. Quirk #62.
+- Evidence: corpus --check PASS (26 new scrub sites, 2 retired) with 20 shadows: model_node 274,288 calls, scr_var 38,908, actor_by_sid 24,655, box_order 17,582, scr_actor_in_box 15,493, xso_ptr 14,163, scr_name_free 10,600, scr_actor_walking 6,601, path_dir / path_slashes 1,420, flash_at_target 1,323, map_find 742, deg_wrap_rad 655, boss_idle 458, pic_find 117, 0 divergences; hybrid PASS (750 port fns, 9/9; the retail interpreter's calls reach the 89 rows).
+
 ## 2026-10-17 — GoLocusSword's update; GoXx sub 11's set-up
 - `src/glocus.c` (a worktree subagent's draft): GoLocusSword's update `FUN_0048dfd0` (the sword trail and its hit volume)
   with its leaves, GoXx sub 11's set-up `FUN_004b0680` with its ground ray and target ranking (PORT-DEBT locus-update /
