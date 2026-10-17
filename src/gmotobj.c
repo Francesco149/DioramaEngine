@@ -13,6 +13,7 @@
 #include "genemy_d.h"
 #include "genemy_e.h"
 #include "ghit.h"
+#include "glocus.h"
 #include "gmath.h"
 #include "gmotion.h"
 #include "gxxnew.h"
@@ -35,9 +36,7 @@ static inline long double u2ld(uint32_t u)
 #define HALF_PI 0x1.921fb6p+0             /* qword 0x52c0a8: (double)(float)(π/2) */
 
 /* the port's own GoLocusSword vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x48df00
- * — its body 0x48dc40 lets the owner go (its +0x18 count down), bit 0 frees the slot; the update 0x48dfd0
- * PORT-DEBT(locus-update, stub, 0x48dfd0): not ported — under the port's own build a trail neither moves, fades, hits nor
- * draws */
+ * — its body 0x48dc40 lets the owner go (its +0x18 count down), bit 0 frees the slot; the update 0x48dfd0 (glocus.c) */
 static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
 static gobj *vt_del_locus(gobj *o, int32_t f)
 {
@@ -46,18 +45,15 @@ static gobj *vt_del_locus(gobj *o, int32_t f)
     if (f & 1) pool_free(&g_gobj.pool[GP_LOCUS], o);
     return o;
 }
-static void vt_up_locus(gobj *o) {}
+static void vt_up_locus(gobj *o) { locus_update((glocus *)o); }
 static const gobj_vt s_vt_locus = { vt_get10, vt_del_locus, vt_up_locus };
 
 static uint32_t s_shot_seq, s_locus_seq;
 static const float s_shot_dir[3] = { 0.0f, 0.0f, -1.0f };   /* .data 0x569aac */
 gmotobj_refs g_gmotobj = { &s_shot_seq, s_shot_dir, &s_locus_seq, &s_vt_locus };
 
-/* PORT-DEBT(motobj-subs, stub, 0x4b0680): GoXx sub 11's set-up (0x4b0680, 3.2 KB) is not ported — under the port's own
- * build those objects stay at sub 0 */
-static void no_aim(gxx *x, const gmo_aim_spec *s) {}
 static void p_tie(gxx *x, gplayer *const *o) { xx_wade_setup(x, o); }   /* gxxnew.c (EAX unread) */
-gmotobj_calls g_gmotobj_calls = { no_aim, p_tie, fx_spawn, fx_spawn, xx_projectile };
+gmotobj_calls g_gmotobj_calls = { xx_aim_setup, p_tie, fx_spawn, fx_spawn, xx_projectile };   /* glocus.c (EAX unread) */
 
 /* a GoXx: the pool's slot (0x403680; NULL when full) constructed (0x4a12e0) */
 static gxx *xx_alloc(void)

@@ -198,7 +198,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
        H_MO_OBJECT, H_MO_LOCUS, H_MO_EFFECT, H_MO_SHOT, H_LOCUS_NEW, H_LOCUS_SETUP, H_ANIM_SET, H_ANIM_SNAP, H_ANIM_STEP, H_ANIM_CPOSE,
-       H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER,
+       H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER, H_GL_UPDATE, H_GL_KEY, H_GL_SPARK, H_GL_CHORD, H_GL_AIM, H_GL_GROUND, H_GL_RANK,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -405,7 +405,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN, GC_GL_UPDATE, GC_GL_AIM };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1988,6 +1988,7 @@ static void rep_xn(hframe *f)
 #include "rh_gshadow.inc"
 #include "rh_gparticle.inc"
 #include "rh_gplstate.inc"
+#include "rh_glocus.inc"
 #include "rh_gmotobj.inc"
 #include "rh_gactnew.inc"
 #include "rh_gplitem.inc"
@@ -2488,6 +2489,7 @@ static void bind_port(void)
     bind_gshadow();
     bind_gplstate();
     bind_gmotobj();
+    bind_glocus();
     g_gsound = (gsound_refs){ (gs_effect *const *)(uintptr_t)0x578a90u, (const uint8_t *)(uintptr_t)0x5676abu, (const uint8_t *)(uintptr_t)0x5676acu,
                               (gs_bank *const *)(uintptr_t)0x5dd5a8u, (IDirectSound8 *const *)(uintptr_t)0x5dd710u, (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu,
                               (int32_t *)(uintptr_t)0x5dd704u, (uint32_t *)(uintptr_t)0x569dc8u, (gs_slot *)(uintptr_t)0x5db590u,
@@ -5336,6 +5338,13 @@ static hook_t H[H_N] = {
     [H_AN_CURTURN]     = { "cursor_turn",       0x434c40u, 4, NULL, NULL, rep_actnew },
     [H_AN_DTOR]        = { "actor_dtor",        0x448e20u, 0, NULL, NULL, rep_actnew },
     [H_AN_DELETE]      = { "actor_delete",      0x4498a0u, 4, NULL, NULL, rep_actnew, .entry = 1 },
+    [H_GL_UPDATE]      = { "locus_update",      0x48dfd0u, 0, NULL, NULL, rep_glocus, .entry = 1 },
+    [H_GL_KEY]         = { "locus_key",         0x4ba760u, 12, pre_glocus, post_glocus, rep_glocus },
+    [H_GL_SPARK]       = { "spark_burst",       0x4aa130u, 0, NULL, NULL, rep_glocus },
+    [H_GL_CHORD]       = { "rand_chord",        0x4def10u, 0, pre_glocus, post_glocus, rep_glocus },
+    [H_GL_AIM]         = { "xx_aim_setup",      0x4b0680u, 4, NULL, NULL, rep_glocus },
+    [H_GL_GROUND]      = { "aim_ground",        0x4afa30u, 0, pre_glocus, post_glocus, rep_glocus },
+    [H_GL_RANK]        = { "aim_rank",          0x4ae7f0u, 0, NULL, NULL, rep_glocus, .entry = 1 },
     [H_ACT_DIE1]        = { "actor_die1",          0x44d0e0u, 0, NULL, NULL, rep_pl },
     [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
     [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
@@ -5794,6 +5803,7 @@ void rh_hooks_report(void)
     note_gshadow();
     note_gxxnew();
     note_gparticle();
+    note_glocus();
     if (H[H_PLI_ITEM].mode || H[H_ASHELL].mode == 2)
         rh_log("hook-note status add %ld cure %ld revive %ld item %ld retry %ld title %ld banner %ld; dialog new %ld setup %ld add %ld layout %ld "
                "input %ld; text init %ld popup new %ld set %ld flash-out %ld (hooked)\n", g_plih[0], g_plih[1], g_plih[2], g_plih[3], g_plih[4],

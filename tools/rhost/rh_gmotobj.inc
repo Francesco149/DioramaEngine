@@ -1,11 +1,13 @@
-/* rh_gmotobj.inc — included by rh_hooks.c after rh_gplstate.inc (it uses gate_call, gc_push, fx_spawn_at, gate_sp_mstep,
- * gate_sp_mesh, g_lst): the retail call gates of src/gmotobj.c (the AniScript's object handlers), the contexts its ported
- * callees with gates need, the wrappers that replaced gmotion.c's / GoMesh's / the camera's gates with the ports
- * (src/gmotobj.c, src/ranimstep.c, gupdate.c mesh_draw, gsound.c snd_listener), and the hook rows' replace / shadow code.
+/* rh_gmotobj.inc — included by rh_hooks.c after rh_gplstate.inc and rh_glocus.inc (it uses gate_call, gc_push, fx_spawn_at,
+ * gate_sp_mstep, gate_sp_mesh, g_lst, GC_GL_AIM): the retail call gates of src/gmotobj.c (the AniScript's object handlers),
+ * the contexts its ported callees with gates need, the wrappers that replaced gmotion.c's / GoMesh's / the camera's gates
+ * with the ports (src/gmotobj.c, src/ranimstep.c, gupdate.c mesh_draw, gsound.c snd_listener), and the hook rows' replace /
+ * shadow code.
  * Contexts — the entry ESP of the function whose call sites run next; a call site's ESP = it − the frame there (before the
  * argument pushes):
  *   GC_MO_CREATE 0x4044c0: push −1 / handler / fs:0, sub esp 34h, ebx esi edi, the cookie (0x50) — its sub 11 / sub 12
- *                gates at − 0x50 (one push each). From the step's port: its frame − 3 pushes − 4 (− 0x10).
+ *                call sites at − 0x50 (one push each: sub 11's port, glocus.c, enters at − 0x58, GC_GL_AIM). From the step's
+ *                port: its frame − 3 pushes − 4 (− 0x10).
  *   GC_MO_EFFECT 0x403ca0: sub esp 3Ch, esi edi (0x44) — d5 0: 0x429a20's 12 pushes start there (− 0x44); else ebx is
  *                pushed first (− 0x48). From the step's port: − 2 pushes − 4 (− 0xC).
  *   GC_MO_SPAWN  0x403f30: sub esp 18h, ebx ebp esi edi (0x28) — 0x4b1fd0's 22 arguments (its entry 0x5C below: GC_XN_PROJ).
@@ -15,8 +17,9 @@
  * ftol / memcpy), the mesh's draw 0x48f050 (→ 0x4e8a00, 0x4e4ee0) and the listener 0x4d67c0 (→ rh_sound.c's fake
  * listener, stateless). */
 #include "gmotobj.h"
+#include "glocus.h"
 #include "ranimstep.h"
-static long g_mob[8];                     /* gates: sub 11, sub 12; the ports' callees: fx orbit, fx held, shot */
+static long g_mob[8];                     /* the ports' callees: sub 11, sub 12, fx orbit, fx held, shot */
 static uint32_t gate_sp_mob(int k, int kind, uint32_t below, const char *what)
 {
     if (!g_gc_n || (int)g_gc_kind[g_gc_n - 1] != kind)
@@ -26,11 +29,12 @@ static uint32_t gate_sp_mob(int k, int kind, uint32_t below, const char *what)
 }
 static float mob_f32(uint32_t v) { float x; memcpy(&x, &v, 4); return x; }
 static uint32_t mob_bits(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* 0x404673 → 0x4b0680 (thiscall on the GoXx, retn 4: sub 11 from the 13-dword spec) */
+/* 0x404673 → 0x4b0680 (glocus.c xx_aim_setup, ported: its gates need its entry context — one push below the site) */
 static void b_mob_aim(gxx *x, const gmo_aim_spec *s)
 {
-    const uint32_t v[1] = { A(s) };
-    gate_call(0x4b0680u, gate_sp_mob(0, GC_MO_CREATE, 0x50u, "0x4044c0's sub 11"), A(x), v, 1);
+    gc_push(GC_GL_AIM, gate_sp_mob(0, GC_MO_CREATE, 0x50u, "0x4044c0's sub 11") - 8u);
+    xx_aim_setup(x, s);
+    gc_pop();
 }
 /* 0x40454c → 0x4ae810 (gxxnew.c xx_wade_setup, ported: no gates) */
 static void b_mob_tie(gxx *x, gplayer *const *owner)

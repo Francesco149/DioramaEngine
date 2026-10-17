@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**88 open debts** — stub 66, simplified 20, hardcode 0, scaffold 2
+**87 open debts** — stub 65, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -48,9 +48,8 @@
 | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:331 | an unknown music throws RuntimeError in retail; the port goes on |
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:39 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:52 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
+| `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
 | `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:45 | retail formats the message from E_FAIL (0x80004005) and the text |
-| `locus-update` | stub | `0x48dfd0` | src/gmotobj.c:39 | not ported — under the port's own build a trail neither moves, fades, hits nor |
-| `motobj-subs` | stub | `0x4b0680` | src/gmotobj.c:56 | GoXx sub 11's set-up (0x4b0680, 3.2 KB) is not ported — under the port's own |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `rterror-report` | stub | `0x4c3f70` | src/gplstate.c:114 | retail formats the message from the status code and the archive's name |

@@ -664,3 +664,12 @@ start: chaining to the next motion in the same call still uses the old motion's 
 last ≤ first, one-key motions included — there the loop case (−2) sets the time to last instead of looping. The AniScript's
 projectile handler `FUN_00403f30` gives kind 0xBB an absolute y of 1.0 (not the actor's height); kind 0x22 bumps 0x56ec84
 and computes its parity, then never uses it.
+
+## 61. Sub 11's aim: cos twice, a boss table read through the wrong slots; the sword trail stops on a full pool
+
+GoXx sub 11's set-up `FUN_004b0680` (`src/glocus.c`, from the asm 2026-10-17): its targeting point is pos + 2·(cos h, 0,
+cos h) — `fcos` twice, so z uses the cosine; boss 4's parts are tested through .rdata 0x534d3c {0, 1, 13} but measured and
+recorded as slots 0, 1, 2 (slot 13 live with slot 2 empty reads a NULL object); each chain pass stops at the first record
+within reach and leaves the later ones' distances from the previous step, and very far candidates (100·d² ≥ 2³¹ → INT_MIN)
+count as within reach. GoLocusSword's update `FUN_0048dfd0` returns at once when the GoXx pool fills during its drifting
+sparks: the trail isn't drawn that frame and its point isn't updated.

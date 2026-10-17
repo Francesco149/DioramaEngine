@@ -323,8 +323,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4b7396u, 0 }, { 0x49a597u, 0 },
     /* actor placement (gactnew.c): the cursor's placement 0x4d3c40; the .sct load 0x43d210 and its scratch block 0x4c1de0 */
     { 0x434ca1u, 0 }, { 0x43f707u, 0 }, { 0x43f762u, 0 }, { 0x43f951u, 0 },
-    /* the AniScript's object handler 0x4044c0 (gmotobj.c): GoXx sub 11's set-up 0x4b0680 */
-    { 0x404673u, 0 },
+    /* GoXx sub 11's set-up 0x4b0680 (glocus.c): sub 13's set-up 0x4afb30 */
+    { 0x4b0fd7u, 0 }, { 0x4b1312u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 },
     /* the upkeep 0x44b810 (gacttick.c): the map lookup, the ripples' point, footsteps, prints, dust */

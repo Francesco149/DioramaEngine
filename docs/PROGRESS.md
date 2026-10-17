@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoLocusSword's update; GoXx sub 11's set-up
+- `src/glocus.c` (a worktree subagent's draft): GoLocusSword's update `FUN_0048dfd0` (the sword trail and its hit volume)
+  with its leaves, GoXx sub 11's set-up `FUN_004b0680` with its ground ray and target ranking (PORT-DEBT locus-update /
+  motobj-subs retired; sub 13's set-up 0x4afb30 gated: aim-bolts; sub 11's step 0x4b1350 unported). Quirk #61.
+- Evidence: corpus --check PASS (2 new scrub sites, 1 retired) with shadows: locus_key 29,467 calls, rand_chord 384, 0 divergences (aim_ground unreached); hybrid PASS (661 port fns, 9/9; boss-1: 20,182 sword-trail updates with 16,986 hit tests).
+
 ## 2026-10-17 — the port's own build: stub defaults wired to the ports
 - A worktree subagent's sweep of every `*_calls` initializer against the callee its header names: the damage chain's six
   effect pointers (`fx_spawn`), the map load's sound environment (`snd_env_set`), the GoActor-state and GoXx-sub

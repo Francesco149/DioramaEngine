@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**945 functions / 394,426 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (41.13% of bytes); 771 with an rhost hook.
+**952 functions / 402,131 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (41.94% of bytes); 778 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -559,6 +559,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48dca0` | `sub_48DCA0` | 440 | `locus_setup` | src/gmotobj.c, src/gmotobj.h |
 | `0x48de70` | `locus_draw_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
 | `0x48df40` | `GoLocusSword__GoLocusSword_48DF40` | 132 | `locus_new` | src/gmotobj.c, src/gmotobj.h |
+| `0x48dfd0` | `GoLocusSword__vf8` | 3174 | `locus_update` | src/glocus.c, src/glocus.h |
 | `0x48ece0` | `Obj48EC__Dispatch_48ECE0` | 29 | `mesh_decal` | src/gshadow.c, src/gshadow.h |
 | `0x48ed00` | `Obj48EC__Dispatch_48ED00` | 29 | `mesh_ray_b` | src/gcast.c, src/gcast.h |
 | `0x48ed20` | `Obj48EC__Dispatch_48ED20` | 29 | `mesh_ray_a` | src/gcast.c, src/gcast.h |
@@ -653,6 +654,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a8850` | `sub_4A8850` | 157 | `xx_pickups_rgb` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a9a20` | `state3_of_4AE610_4A9A20` | 1392 | `xx_trail_update` | src/gxx.c, src/gxx.h |
 | `0x4a9f90` | `sub_4A9F90` | 413 | `xx_bounce_burst` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aa130` | `sub_4AA130` | 399 | `spark_burst` | src/glocus.c, src/glocus.h |
 | `0x4aa2c0` | `sub_4AA2C0` | 844 | `xx_floor_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aa710` | `sub_4AA710` | 838 | `xx_splash` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aaa60` | `sub_4AAA60` | 626 | `xx_blood` | src/gxxnew.c, src/gxxnew.h |
@@ -668,8 +670,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ae760` | `fsin_4AE760` | 9 |  | src/gxxnew.c |
 | `0x4ae770` | `fcos_4AE770` | 9 |  | src/gxxnew.c |
 | `0x4ae7a0` | `GoXx__GetTargetAngle_4AE7A0` | 80 |  | src/gdamage.c, src/gdamage.h |
+| `0x4ae7f0` | `sub_4AE7F0` | 23 | `aim_rank` | src/glocus.c, src/glocus.h |
 | `0x4ae810` | `sub_4AE810` | 442 | `xx_wade_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4ae9d0` | `sub_4AE9D0` | 561 | `xx_blow_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4afa30` | `sub_4AFA30` | 247 | `aim_ground` | src/glocus.c, src/glocus.h |
+| `0x4b0680` | `sub_4B0680` | 3277 | `xx_aim_setup` | src/glocus.c, src/glocus.h |
 | `0x4b1a10` | `sub_4B1A10` | 1165 | `xx_proj_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b1fd0` | `sub_4B1FD0` | 384 | `xx_projectile` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b7180` | `sub_4B7180` | 553 | `banner_setup` | src/gplitem.c, src/gplitem.h |
@@ -683,6 +688,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b7d80` | `state15_of_4AE610_4B7D80` | 652 | `xx_spin_update` | src/gxx.c, src/gxx.h |
 | `0x4b9f70` | `sub_4B9F70` | 117 |  | src/gxx.c, src/gxx.h |
 | `0x4b9ff0` | `sub_4B9FF0` | 30 |  | src/gxx.c, src/gxx.h |
+| `0x4ba760` | `sub_4BA760` | 252 | `locus_key` | src/glocus.c, src/glocus.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
@@ -843,6 +849,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd9b0` | `rs_flush_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `crandom_init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `random_discard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
+| `0x4def10` | `sub_4DEF10` | 333 | `rand_chord` | src/glocus.c, src/glocus.h |
 | `0x4df100` | `rt_mat2_4DF100` | 137 |  | src/rtext.c, src/rtext.h |
 | `0x4df190` | `rt_fixed_4DF190` | 21 |  | src/rtext.c, src/rtext.h |
 | `0x4df1b0` | `rt_measure_spaces_4DF1B0` | 106 | `rt_measure_spaces` | src/rtext.c, src/rtext.h |

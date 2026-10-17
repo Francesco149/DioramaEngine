@@ -34,25 +34,28 @@ typedef struct glocus {                   /* GoLocusSword (0x220 bytes, its pool
     uint8_t unk_0a0[0x34];
     uint8_t stats[0x34];                  /* +0x0D4 the owner's (13 dwords) */
     gcoll hit;                            /* +0x108 its hit volume (0x44c3c0); next: chain[0] */
-    uint8_t unk_134[0x2c];                /* +0x134 the rest of 0x44c3c0's (ghit.h ghit_src) */
+    uint8_t unk_134[0x1c];                /* +0x134 the rest of 0x44c3c0's (ghit.h ghit_src) … */
+    int32_t left;                         /* +0x150 … its hit tests left (glocus.c: 0 — no tip, no test, no sparks) */
+    uint8_t unk_154[0xc];
     struct gplayer *owner;                /* +0x160 (held: its +0x18 count up) */
     int32_t item;                         /* +0x164 g_items52 index */
     float frame, end;                     /* +0x168 / +0x16C the sequence's first frame and last (count − 1) */
     uint8_t unk_170[4];
     IDirect3DBaseTexture9 *tex;           /* +0x174 */
     float alpha;                          /* +0x178 1 */
-    uint8_t unk_17c[4];
+    float fade;                           /* +0x17C the alpha's fade rate (glocus.c: the owner's hp below 1 sets 0.15) */
     float scale;                          /* +0x180 the sequence's (+8) */
-    uint8_t unk_184[0xc];
-    float at[3];                          /* +0x190 the position again */
-    uint32_t d1;                          /* +0x19C 0x44fb50: the operand d1 … */
-    float d2, d3;                         /* +0x1A0 … d2, d3 as floats (unsigned) */
+    float key[3];                         /* +0x184 the key frames' point at frame, scaled (0x4ba760) */
+    float at[3];                          /* +0x190 the position again; then the sparks' last tip (glocus.c) */
+    uint32_t d1;                          /* +0x19C 0x44fb50: the operand d1 (glocus.c: non-zero drifting sparks; 79 in frames
+                                           * 79..82) … */
+    float d2, d3;                         /* +0x1A0 … d2, d3 as floats (unsigned): the sparks' frames × the key frame's rate */
     int32_t flag;                         /* +0x1A8 the set-up's: the player's motions 0x10F..0x111 */
-    uint8_t unk_1ac[4];
-    int32_t d4, d5;                       /* +0x1B0 the operands */
+    int32_t bounced;                      /* +0x1AC glocus.c: a wall's push applied (once) */
+    int32_t d4, d5;                       /* +0x1B0 the operands: the key frames [d4, d5) (unsigned) the tip's ray runs */
     uint8_t unk_1b8[4];
     int32_t side;                         /* +0x1BC the owner's flags bit 3 */
-    uint8_t unk_1c0[4];
+    int32_t stop;                         /* +0x1C0 whole sub-steps the frame holds (gdamage.c hit_stop 0x449ac0 adds to it) */
     gcoll chain[2];                       /* +0x1C4 copies of hit, chained after it */
     uint8_t unk_21c[4];
 } glocus;
@@ -65,6 +68,9 @@ _Static_assert(sizeof(glocus) == 0x220 && __builtin_offsetof(glocus, pre) == 0x6
                __builtin_offsetof(glocus, scale) == 0x180 && __builtin_offsetof(glocus, at) == 0x190 &&
                __builtin_offsetof(glocus, flag) == 0x1a8 && __builtin_offsetof(glocus, side) == 0x1bc &&
                __builtin_offsetof(glocus, chain) == 0x1c4, "glocus");
+_Static_assert(__builtin_offsetof(glocus, left) == 0x150 && __builtin_offsetof(glocus, fade) == 0x17c &&
+               __builtin_offsetof(glocus, key) == 0x184 && __builtin_offsetof(glocus, bounced) == 0x1ac &&
+               __builtin_offsetof(glocus, stop) == 0x1c0, "glocus");
 #endif
 
 typedef struct gmotobj_refs {             /* retail addresses in the comments */
@@ -82,8 +88,8 @@ typedef void *gmo_shot_fn(struct gplayer *owner, int32_t b, int32_t kind, float 
                           float f19, float f20, float f21, float f22);   /* 0x4b1fd0 (cdecl, 22) */
 typedef struct gmotobj_calls {            /* one per retail call site (rhost: retail call gates; frame: the function's entry ESP
                                            * − it = the ESP before the site's argument pushes) */
-    void (*aim_setup)(gxx *x, const gmo_aim_spec *s);   /* 0x404673 → 0x4b0680 (thiscall, retn 4: sub 11; 0x4044c0's frame
-                                           * 0x50) */
+    void (*aim_setup)(gxx *x, const gmo_aim_spec *s);   /* 0x404673 → 0x4b0680 (glocus.c xx_aim_setup; thiscall, retn 4: sub
+                                           * 11; 0x4044c0's frame 0x50, its entry 8 below) */
     void (*tie_setup)(gxx *x, struct gplayer *const *owner);   /* 0x40454c → 0x4ae810 (gxxnew.c xx_wade_setup; thiscall, retn 4: sub 12 of *owner;
                                            * 0x50) */
     /* ported, with gates of their own (default: the port; rhost gives each its callee's entry context) */
