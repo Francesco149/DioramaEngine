@@ -313,6 +313,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44aacdu, 0 }, { 0x44abc7u, 0 }, { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b08au, 0 }, { 0x44b0cbu, 0 },
     { 0x44b49fu, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
     { 0x45358au, 0 },
+    /* the motion select 0x44d380 (gactidle.c): the channel's frames, starts, step */
+    { 0x44d650u, 0 }, { 0x44d7d1u, 0 }, { 0x44d800u, 0 }, { 0x44d846u, 0 },
     /* the AI's ground probe 0x454700 (gai.c): the cast */
     { 0x4547e3u, 0 },
     /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, sound, number, particle */

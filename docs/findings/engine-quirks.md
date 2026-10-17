@@ -441,3 +441,21 @@ out of the height before stepping it toward ground + offset and puts the new bob
 skips the taking out, so each frame's step starts from a bobbed height. `FUN_00455c10` (the idle) relies on its callee
 `0x4537e0` keeping ECX and EDX (LTCG): it stores EDX = 0 after the call. The wander `FUN_004554b0` defaults its box to
 ±3 only when all four x / z bounds are exactly 0; its pause / walk timer is 90 + (rand / 256) % 240 frames.
+
+## 39. The octree's segment test mirrors its crossing point and inverts one face
+
+The ray casts' broad phase `FUN_004e9090` (`src/gcast.c`, from the asm 2026-10-17) tests per axis only the face the segment
+p → q points at, and only when p and q straddle its plane; its parameter is (p − plane) / d — negated — so the point it
+checks against the face's rectangle lies mirrored behind p, and the z max face's check is inverted (a hit when the point is
+outside both the x and the y ranges). The octree can thus skip a node the segment crosses or accept one it misses; the end
+point test `FUN_004e8d10` runs first. The triangle cast `FUN_004cd0e0` resets t to FLT_MAX on every mesh but keeps the
+earlier record and hit point when the mesh has no hit; after a cast the ray's ends and direction stay in the last mesh's
+local space. A degenerate triangle's normal is (0, 1, 0); each triangle is tested once per cast (its mark byte).
+
+## 40. The yaw's turn wraps upward twice; a hover's sine is thrown away
+
+The yaw's turn `FUN_004e5f10` (`src/gactidle.c`) steps by rate (the long or short way round by the 16384-step angles of
+current and target) and then compares the sum with +π twice: above π it subtracts 2π, below π it adds 2π — a turned yaw
+lands in (π − rate, 3π); the cosine table and the next call's normalization hide it. The motion select `FUN_0044d380`
+stores unk_478 = −1 under water and overwrites it with 3 straight away; the hover `FUN_0044cfd0` calls its fsin wrapper
+once and discards the result.

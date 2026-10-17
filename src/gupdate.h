@@ -52,14 +52,19 @@ enum { GU_SCRIPT, GU_WNDZZZ, GU_DIALOG, GU_WNDTEXT, GU_WNDMAIN2, GU_WNDSHOP2, GU
        GU_PARTICLE, GU_SITES };
 extern const uint32_t gupdate_sites[GU_SITES];   /* their retail VAs (the `call` instructions) */
 
-typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass and transform use */
+typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass, transform and the ray casts use */
     uint8_t unk_000[0x20];
     D3DMATRIX xform;                      /* +0x020 its local transform: row 3 the position (GoBase pos) */
     D3DMATRIX pre;                        /* +0x060 */
     uint8_t unk_0a0[0xc0];
     D3DMATRIX world;                      /* +0x160 pre × xform */
     D3DMATRIX world_inv;                  /* +0x1A0 */
-    uint8_t unk_1e0[0xe3];
+    uint8_t unk_1e0[0xdc];
+    uint8_t collides;                     /* +0x2BC its collision objects are live (the casts and dispatchers check it) */
+    uint8_t unk_2bd[3];
+    uint8_t cast_c;                       /* +0x2C0 0x437bd0 casts at col_c */
+    uint8_t cast_b;                       /* +0x2C1 0x437970 casts at col_b */
+    uint8_t cast_a;                       /* +0x2C2 0x437aa0 casts (0x437020 sweeps) at col_a */
     uint8_t identity;                     /* +0x2C3 world is the identity */
     uint8_t unk_2c4[4];
     float vel[3];                         /* +0x2C8 */
@@ -67,10 +72,19 @@ typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass and tr
     float target[3];                      /* +0x3F0 homing toward it … */
     float reach;                          /* +0x3FC … while its squared distance is above this (0: not homing) */
     float speed;                          /* +0x400 */
+    uint8_t unk_404[0x14];
+    struct gmeshcol *col_a;               /* +0x418 its collision objects (gcast.h gmeshcol; 0: none) … */
+    uint8_t unk_41c[0x10];
+    struct gmeshcol *col_b;               /* +0x42C */
+    uint8_t unk_430[0x10];
+    struct gmeshcol *col_c;               /* +0x440 */
 } gmeshobj;
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(gmeshobj, world) == 0x160 && __builtin_offsetof(gmeshobj, identity) == 0x2c3, "gmeshobj");
-_Static_assert(__builtin_offsetof(gmeshobj, target) == 0x3f0 && sizeof(gmeshobj) == 0x404, "gmeshobj");
+_Static_assert(__builtin_offsetof(gmeshobj, target) == 0x3f0 && __builtin_offsetof(gmeshobj, speed) == 0x400, "gmeshobj");
+_Static_assert(__builtin_offsetof(gmeshobj, collides) == 0x2bc && __builtin_offsetof(gmeshobj, cast_a) == 0x2c2 &&
+               __builtin_offsetof(gmeshobj, col_a) == 0x418 && __builtin_offsetof(gmeshobj, col_b) == 0x42c &&
+               __builtin_offsetof(gmeshobj, col_c) == 0x440 && sizeof(gmeshobj) == 0x444, "gmeshobj (collision)");
 #endif
 extern const float *g_identity;           /* retail .data 0x569ae0: the identity matrix */
 

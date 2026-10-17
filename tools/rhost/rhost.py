@@ -556,7 +556,9 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "rv_depth_in", "rs_light_set", "ray_init", "sweep_init", "coll_test", "contact_seen", "chan_bias", "chan_quad",
                 "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value", "ang_wrap", "ang_delta",
                 "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init", "ai_face", "ai_hover", "ai_float",
-                "ai_aim", "chan_set", "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start"]
+                "ai_aim", "chan_set", "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start",
+                "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point",
+                "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -635,7 +637,9 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "chan_bias", "chan_upload", "chan_quad", "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt",
                  "actor_vec3_eq", "mot_value", "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init",
                  "ai_face", "ai_hover", "ai_float", "ai_attack", "ai_aim", "ai_probe", "ai_walk", "ai_wander", "ai_idle", "chan_set",
-                 "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start"]
+                 "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start",
+                 "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "cpairs_push", "cpairs_grow",
+                 "act_motion", "act_idle", "act_ai_move", "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y"]
 
 
 def cmd_hybrid(a):

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**78 open debts** — stub 58, simplified 20, hardcode 0, scaffold 0
+**80 open debts** — stub 59, simplified 20, hardcode 0, scaffold 1
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,10 +26,12 @@
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:22 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
+| `actidle-calls` | stub | `0x402980` | src/gactidle.c:20 | the motion channel's routines (0x402980, 0x405d30, 0x404790) are not ported |
 | `actmove-calls` | stub | `0x437aa0` | src/gactmove.c:18 | the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the |
 | `actor-calls` | stub | `0x4556d0` | src/gactor.c:21 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
 | `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:19 | the water probe's cast (0x437970), the effects (0x429a20, 0x4283c0, 0x449c30, |
 | `ai-calls` | stub | `0x437aa0` | src/gai.c:17 | the ground probe's cast is not ported — the port's own build always finds ground |
+| `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:12 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |

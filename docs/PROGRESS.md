@@ -3,6 +3,19 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the ray casts; the motion select and idle
+- `src/gcast.c` (a worktree subagent's compile-only draft, reviewed against the asm — the segment / box test line by line):
+  the ray casts `FUN_00437aa0` / `FUN_00437bd0` over the live meshes, the local-space transforms, the octree walk, the pair
+  list (new[] / delete[] through g_sys), the box / segment tests, the triangle cast, the plane / triangle builders. gray,
+  gmeshobj (collides, cast flags, col_a / b / c) gain their fields. Quirk #39.
+- `src/gactidle.c` (a subagent's draft, merged onto the AI layout): the motion select `FUN_0044d380` (walk / walk3 targets,
+  the moving mode's motion, the jump, the velocity, the yaw), the idle `FUN_0044e4c0`, the AI's move `FUN_00453b60`, the
+  wander `FUN_0044e320`, the hover `FUN_0044cfd0`, the near-ground test, the yaw's turn `FUN_004e5f10`, the rotation
+  `FUN_0044ec80`; chan_motion / ang_norm called directly; the channel's 0x402980 / 0x405d30 / 0x404790 gated. gplayer /
+  gchan gain their fields (gchan's can_jump: GoXx sub 22's +0x925). Quirk #40.
+- rhost: d3d9.dll delay-loaded (its ASLR base had moved into the sound pool).
+- Evidence: corpus --check PASS (4 new scrub sites); cast shadows (boss-1, field-combat, town-shop-2) 0 divergences: cbox_seg 108M, cbox_ends_in / cnode_ray 104M, plane_ray 38M, tri_has_point 23M, tri_center 19M, cpairs_ray / ray_set 3.8M, ray_cast_a 1.41M, ray_cast_c 1.39M, plane_set 242k calls (ray_to_local / ray_hit_to_world / tri_finish never reached); motion shadows 0 divergences: act_rot_y 1.08M, act_wander 677k, ang_toward 150k, act_hover 146k, act_near_ground 30k calls; hybrid PASS (382 port fns, 9/9; idle 1.0M, AI move 271k, channel step gate 1.27M calls; the jump's gates never reached).
+
 ## 2026-10-17 — the attack start 0x44c3c0
 - `src/ghit.c` `FUN_0044c3c0` `hit_start`: arms the attacker's hit volume (side 0: flags 0x82 / mask 0x38, else 0x90 /
   0x07), radius, position, contact key, attack terms, the orbit, the tests left; GoXx sub 16 and the AI's attack call it

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**584 functions / 211,634 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (22.07% of bytes); 473 with an rhost hook.
+**612 functions / 219,962 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (22.94% of bytes); 499 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -133,11 +133,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
 | `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
+| `0x435e90` | `StateObj__ComputeCentroid_435E90` | 102 | `tri_center` | src/gcast.c, src/gcast.h |
+| `0x435f00` | `sub_435F00` | 132 | `ray_to_local` | src/gcast.c, src/gcast.h |
+| `0x435f90` | `sub_435F90` | 131 | `ray_set` | src/gcast.c, src/gcast.h |
 | `0x436200` | `sub_436200` | 31 |  | src/gframe.c |
 | `0x436240` | `sub_436240` | 103 | `rs_light_set` | src/rscene.c, src/rscene.h |
 | `0x4362f0` | `mesh_home_4362F0` | 353 | `mesh_home` | src/gupdate.c, src/gupdate.h |
 | `0x436500` | `objs_sweep_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `objs_reset_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
+| `0x437540` | `sub_437540` | 162 | `plane_set` | src/gcast.c, src/gcast.h |
+| `0x4375f0` | `sub_4375F0` | 184 | `tri_finish` | src/gcast.c, src/gcast.h |
+| `0x4376b0` | `BoundingVolume437__TransformBox_4376B0` | 84 | `ray_hit_to_world` | src/gcast.c, src/gcast.h |
+| `0x437aa0` | `sub_437AA0` | 293 | `ray_cast_a` | src/gcast.c, src/gcast.h |
+| `0x437bd0` | `sub_437BD0` | 342 | `ray_cast_c` | src/gcast.c, src/gcast.h |
 | `0x437d30` | `hud_task_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
 | `0x438230` | `game_update_438230` | 3713 | `game_update` | src/gupdate.c, src/gupdate.h |
 | `0x4390c0` | `Region_UpdateAndProcess_4390C0` | 66 | `gstep_update` | src/gframe.c, src/gframe.h |
@@ -230,11 +238,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44c3b0` | `fcos_44C3B0` | 9 |  | src/gactpush.c |
 | `0x44c3c0` | `sub_44C3C0` | 228 | `hit_start` | src/ghit.c, src/ghit.h |
 | `0x44c4b0` | `sub_44C4B0` | 2697 | `act_push` | src/gactpush.c, src/gactpush.h |
+| `0x44cf40` | `fsin_44CF40` | 9 |  | src/gactidle.c |
+| `0x44cf50` | `fcos_44CF50` | 9 |  | src/gactidle.c |
+| `0x44cfd0` | `sub_44CFD0` | 229 | `act_hover` | src/gactidle.c, src/gactidle.h |
+| `0x44d380` | `sub_44D380` | 2826 | `act_motion` | src/gactidle.c, src/gactidle.h |
+| `0x44e320` | `sub_44E320` | 416 | `act_wander` | src/gactidle.c, src/gactidle.h |
+| `0x44e4c0` | `sub_44E4C0` | 82 | `act_idle` | src/gactidle.c, src/gactidle.h |
 | `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
+| `0x44ec80` | `Matrix44E__SetRotationY_44EC80` | 97 | `act_rot_y` | src/gactidle.c, src/gactidle.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
+| `0x44fdb0` | `sub_44FDB0` | 235 | `act_near_ground` | src/gactidle.c, src/gactidle.h |
 | `0x452730` | `state0_of_448F20_452730` | 801 | `actor_state0` | src/gactor.c, src/gactor.h |
 | `0x452c10` | `sub_452C10` | 2747 | `actor_draw_step` | src/gactdraw.c, src/gactdraw.h |
 | `0x4536d0` | `fsin_4536D0` | 9 |  | src/gai.c |
@@ -248,6 +264,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x453a50` | `sub_453A50` | 162 | `ai_attack` | src/gai.c, src/gai.h |
 | `0x453b00` | `Obj453700__CopyData744FromTable_453B00` | 43 | `ai_move_params` | src/gai.c, src/gai.h |
 | `0x453b30` | `Obj453700__CopyData764FromTable_453B30` | 43 | `ai_hover_params` | src/gai.c, src/gai.h |
+| `0x453b60` | `Obj453700__sub_453B60` | 98 | `act_ai_move` | src/gactidle.c, src/gactidle.h |
 | `0x453d40` | `sub_453D40` | 297 | `ai_aim` | src/gai.c, src/gai.h |
 | `0x4540b0` | `sub_4540B0` | 258 | `ai_init` | src/gai.c, src/gai.h |
 | `0x454700` | `sub_454700` | 292 | `ai_probe` | src/gai.c, src/gai.h |
@@ -336,6 +353,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48d800` | `emotion_update_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
 | `0x48de70` | `locus_draw_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
+| `0x48ed20` | `Obj48EC__Dispatch_48ED20` | 29 | `mesh_ray_a` | src/gcast.c, src/gcast.h |
+| `0x48ed60` | `Obj48EC__Dispatch_48ED60` | 29 | `mesh_ray_c` | src/gcast.c, src/gcast.h |
 | `0x48efd0` | `mesh_xform_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f720` | `mesh_queue1_48F720` | 218 |  | src/gupdate.c |
 | `0x48f800` | `mesh_queue0_48F800` | 198 |  | src/gupdate.c |
@@ -439,6 +458,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cc180` | `ini_line_4CC180` | 362 |  | src/ini.c, src/ini.h |
 | `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 |  | src/ini.h |
 | `0x4cc310` | `ini_load_4CC310` | 319 |  | src/ini.c, src/ini.h |
+| `0x4cc540` | `sub_4CC540` | 92 | `cpairs_grow` | src/gcast.c, src/gcast.h |
+| `0x4cc9e0` | `sub_4CC9E0` | 144 | `plane_ray` | src/gcast.c, src/gcast.h |
+| `0x4ccb80` | `sub_4CCB80` | 559 | `tri_has_point` | src/gcast.c, src/gcast.h |
+| `0x4cd0e0` | `sub_4CD0E0` | 472 | `cpairs_ray` | src/gcast.c, src/gcast.h |
 | `0x4cf1e0` | `Time_InitPeriod_4CF1E0` | 41 |  | src/system.c, src/system.h |
 | `0x4cf300` | `os_identify_4CF300` | 1519 |  | src/system.c, src/system.h |
 | `0x4cf8f0` | `scratch_take_4CF8F0` | 40 |  | src/system.c, src/system.h |
@@ -569,6 +592,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5b30` | `NormalizeRadian_4E5B30` | 83 | `ang_wrap` | src/gmath.c, src/gmath.h |
 | `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |
 | `0x4e5c00` | `sub_4E5C00` | 770 | `ang_turn` | src/gmath.c, src/gmath.h |
+| `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
+| `0x4e8c00` | `PushPair_4E8C00` | 62 | `cpairs_push` | src/gcast.c, src/gcast.h |
+| `0x4e8d10` | `Table_4E9A50__sub_4E8D10` | 192 | `cbox_ends_in` | src/gcast.c, src/gcast.h |
+| `0x4e9090` | `sub_4E9090` | 911 | `cbox_seg` | src/gcast.c, src/gcast.h |
+| `0x4e9810` | `Table_4E9A50__M_4E9810` | 103 | `cnode_ray` | src/gcast.c, src/gcast.h |
 | `0x4ec910` | `cmp_hash_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `rt_glyph_hash_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
 | `0x4ecab0` | `rt_glyph_find_4ECAB0` | 245 | `rt_glyph_find` | src/rtext.c, src/rtext.h |

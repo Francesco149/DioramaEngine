@@ -589,7 +589,7 @@ void xx_climb_update(gxx *o)
     if (!p) return;
     if ((uint32_t)*g_gxx.busy_a + (uint32_t)*g_gxx.busy_b) {
         p->flags16c &= ~0x40000u;
-        p->spr.unk_b0[5] = 1;                                           /* +0x925 */
+        p->spr.can_jump = 1;                                           /* +0x925 */
         c->k = 0.0f;
         return;
     }
@@ -607,11 +607,11 @@ void xx_climb_update(gxx *o)
         if (!(da <= quarter)) return;                                   /* test ah, 41h; jp (NaN: none) */
         c->k = 0.01f;                                                   /* .rdata 0x52fe50 */
         p->flags16c |= 0x40000u;
-        p->spr.unk_b0[5] = 0;
+        p->spr.can_jump = 0;
         return;
     }
     p->flags16c |= 0x40000u;
-    p->spr.unk_b0[5] = 0;
+    p->spr.can_jump = 0;
     const double tenth = 0x1.99999ap-4;                                 /* .rdata 0x52fde0 (double)0.1f */
     if (in->dir) {
         const float d = xf32((long double)c->rate * g_pacer_cfg->step);

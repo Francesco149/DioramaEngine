@@ -15,8 +15,22 @@ typedef struct gray {                     /* 0xC0 bytes: a ray query (0x429160 b
                                            * meshes, keeping the nearest hit) */
     float from[3];                        /* +0x00 */
     float dir[3];                         /* +0x0C */
-    float unk_18[5];                      /* +0x18 0 */
-    uint8_t unk_2c[3];                    /* +0x2C 0 */
+    union {
+        float unk_18[5];                  /* +0x18 0 */
+        struct {
+            float unit[3];                /* +0x18 dir normalised (0x4cd0e0 / 0x4cc9e0, once unit_ok is 0) */
+            float unk_24;
+            float len;                    /* +0x28 |dir| (0x4cd0e0, once len_ok is 0) */
+        };
+    };
+    union {
+        uint8_t unk_2c[3];                /* +0x2C 0 */
+        struct {
+            uint8_t unit_ok;              /* +0x2C unit is dir's (0x435f00 / 0x435f90 clear the three) */
+            uint8_t len_ok;               /* +0x2D len is */
+            uint8_t unk_2e;
+        };
+    };
     uint8_t unk_2f;
     float a[3];                           /* +0x30 from */
     float b[3];                           /* +0x3C from + dir */
@@ -25,7 +39,11 @@ typedef struct gray {                     /* 0xC0 bytes: a ray query (0x429160 b
     const void *rec;                      /* +0x58 the hit's record (0: none; the queries' AL) */
     float v[3][3];                        /* +0x5C the hit triangle (its 0x60-byte record copied here): its corners */
     float n[3];                           /* +0x80 (→ the actor's ground_n) */
-    uint8_t unk_8c[0x25];
+    float d;                              /* +0x8C the plane's −n·v2 (gcast.h gtri: +0x5C..+0xBC is one) */
+    float area2;                          /* +0x90 |the unnormalised normal| */
+    float center[3];                      /* +0x94 the corners' mean */
+    uint8_t unk_a0[0x10];
+    uint8_t mark;                         /* +0xB0 */
     uint8_t kind;                         /* +0xB1 (→ ground_kind) */
     uint16_t rgb565[3];                   /* +0xB2 its corners' colours */
     uint8_t unk_b8[4];
@@ -50,6 +68,9 @@ typedef struct gsweep {                   /* 0x6C bytes: a sphere swept along a 
 _Static_assert(sizeof(gray) == 0xc0 && __builtin_offsetof(gray, a) == 0x30 && __builtin_offsetof(gray, hit) == 0x48 &&
                __builtin_offsetof(gray, v) == 0x5c && __builtin_offsetof(gray, n) == 0x80 && __builtin_offsetof(gray, kind) == 0xb1 &&
                __builtin_offsetof(gray, idx) == 0xbc, "gray");
+_Static_assert(__builtin_offsetof(gray, unit) == 0x18 && __builtin_offsetof(gray, len) == 0x28 && __builtin_offsetof(gray, unit_ok) == 0x2c &&
+               __builtin_offsetof(gray, len_ok) == 0x2d && __builtin_offsetof(gray, d) == 0x8c && __builtin_offsetof(gray, center) == 0x94 &&
+               __builtin_offsetof(gray, mark) == 0xb0, "gray (casts)");
 _Static_assert(sizeof(gsweep) == 0x6c && __builtin_offsetof(gsweep, r) == 0x30 && __builtin_offsetof(gsweep, res) == 0x54, "gsweep");
 #endif
 

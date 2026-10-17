@@ -54,8 +54,9 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     uint8_t unk_76[2];
     int32_t id;                           /* +0x78 the current motion's id (5: a level-up doesn't heal; 9: the push-apart doesn't
                                            * move it) */
-    int32_t unk_7c;                       /* +0x7C */
-    uint8_t unk_80[4];
+    int32_t unk_7c;                       /* +0x7C the moving mode's motion (0x44d380: .rdata 0x5310cc by the mode, airborne
+                                           * included) */
+    int32_t unk_80;                       /* +0x80 … by the moving mode alone */
     int32_t prev_id;                      /* +0x84 the motion before (0x402930) */
     int32_t step[3];                      /* +0x88 the motion's progress (0x402930 clears it) */
     int32_t ent;                          /* +0x94 the entry */
@@ -65,7 +66,10 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     int32_t unk_a4;                       /* +0xA4 */
     uint32_t dir_ofs;                     /* +0xA8 added to dir for the upload (not for the quad) */
     float bias;                           /* +0xAC added to the frame's +0x08 (0x4023c0) */
-    uint8_t unk_b0[0xa];
+    float speed;                          /* +0xB0 the motion's speed (0x44d380: × the actor's walk speed; non-zero: it moves) */
+    uint8_t unk_b4;
+    uint8_t can_jump;                     /* +0xB5 the jump / fall logic on (0x44d380; GoXx sub 22 clears it on a climb) */
+    uint8_t unk_b6[4];
     uint8_t unk_ba;                       /* +0xBA */
     uint8_t nohit;                        /* +0xBB the motion's no-hit flag (0x46ee90: not hit while set) */
     uint8_t unk_bc[0x3c];
@@ -145,7 +149,9 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
                                            * subject 0x578a7c, the enemies and NPCs */
     uint8_t unk_000[0x14];
     int32_t id;                           /* +0x014 (the HUD object's owner) */
-    uint8_t unk_018[0x38];
+    uint8_t unk_018[8];
+    float rot[3][4];                      /* +0x020 the object matrix's first three rows (0x44ec80: a yaw rotation); its fourth
+                                           * row is pos */
     float pos[3];                         /* +0x050 */
     uint8_t unk_05c[0x34];
     float vel[3];                         /* +0x090 per frame: x, the vertical (vy through the fall's curve), z */
@@ -202,23 +208,31 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float water_y;                        /* +0x404 the water's surface over it (0x44b810's probe up from the feet) */
     float unk_408;                        /* +0x408 */
     float radius;                         /* +0x40C the collision sphere's (the motion step's sweep) */
-    uint8_t unk_410[4];
+    float move_x;                         /* +0x410 the walk's velocity x (0x44d380: eased toward the target's, × the scale →
+                                           * vel x) */
     float vy;                             /* +0x414 the vertical speed */
-    uint8_t unk_418[4];
+    float move_z;                         /* +0x418 … z */
     float move_v[3];                      /* +0x41C a velocity (0x44b810 accelerates it; a push off a non-actor zeroes x, z) */
     float push_v[3];                      /* +0x428 the push-apart's displacement (x, z: 0x44c4b0; state 0 zeroes it in mode 5) */
-    uint8_t unk_434[8];
+    float look_at[2];                     /* +0x434 the point faced (look 1 / 2: x, z; look_obj's position when set) */
     float walk_to[2];                     /* +0x43C x, z */
-    uint8_t unk_444[4];
-    float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
-    uint8_t unk_450[0x1c];
+    float look_yaw;                       /* +0x444 the yaw faced (look 3) */
+    float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit (0x44d380: walk_to's arrival radius², non-zero: walking
+                                           * to it; the walk's speed scale) */
+    float turn_rate;                      /* +0x450 the yaw's turn per call (× 0.35 running, else × 0.18: 0x4e5f10) */
+    const struct gobj *look_obj;          /* +0x454 the object faced (look not 0 / 3; its +0x50 / +0x58 → look_at) */
+    float walk3_to[3];                    /* +0x458 a point walked to in 3D (the heading and the pitch) … */
+    float walk3_r2;                       /* +0x464 … its arrival radius² (non-zero: walking to it) */
+    uint8_t unk_468[4];
     uint8_t on_ground;                    /* +0x46C */
     uint8_t wading;                       /* +0x46D the water 0.35..2 over the feet (0x44b810; with a paired frame, it or
                                            * under: the sprite's second half-colour copy) */
     uint8_t under;                        /* +0x46E the water over 1.1 above the feet (0x44b810; the motion step's slow fall;
                                            * the level-up effect's argument) */
     uint8_t unk_46f;                      /* +0x46F the motion step: no gravity, no collision */
-    uint8_t unk_470[2];
+    uint8_t unk_470;
+    uint8_t look;                         /* +0x471 what the yaw turns to: 0 the heading (the first player: less the view's
+                                           * yaw), 3 look_yaw, else look_at (0x44e4c0: set, no wandering motion) */
     uint8_t wet_n;                        /* +0x472 whole sub-steps wading or under (wraps; 0 out of the water) */
     uint8_t print_wait;                   /* +0x473 sub-steps to the next footprint */
     uint8_t print_foot;                   /* +0x474 the footprint's foot (toggles) */
@@ -226,8 +240,11 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t unk_476[2];
     int32_t unk_478;                      /* +0x478 */
     uint32_t unk_47c;                     /* +0x47C down by 1 a call to 0 (0x44b810) */
-    uint32_t unk_480;                     /* +0x480 */
-    uint8_t unk_484[0xc];
+    uint32_t unk_480;                     /* +0x480 the airborne motion's phase (0x44d380: 0 the jump's wait, 1 rising, 2 falling,
+                                           * 3 landed) */
+    uint32_t jump_wait;                   /* +0x484 calls to the jump's take-off (0x402980's count + 1) */
+    int32_t unk_488;                      /* +0x488 motion 6's phase (2, 3) */
+    float walk_t;                         /* +0x48C the time walking (up by the step; 0 still) */
     uint32_t touch;                       /* +0x490 bit 0 landed (since the last whole sub-step: state 0 reads and clears it),
                                            * bit 3 against an actor (0x44c4b0) */
     uint32_t unk_494;                     /* +0x494 bit 0 toggled by a landing without a weapon effect (state 0); 0x44b810 takes
@@ -240,9 +257,10 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint32_t nudge;                       /* +0x4C4 calls left of a push along the heading (move_v += 0.02 × its cos, sin) */
     int32_t mot_class;                    /* +0x4C8 the motion's class (0x451191: the byte table 0x531100 by the motion id); 5:
                                            * state 0 zeroes push_v; 0 / 5: a weak spot's hit fills no boost gauge (0x46d370) */
-    uint8_t unk_4cc[0xc];
-    float unk_4d8;                        /* +0x4D8 */
-    uint8_t unk_4dc[4];
+    float jump_v;                         /* +0x4CC the jump's vy (and its first rise) */
+    uint8_t unk_4d0[8];
+    float unk_4d8;                        /* +0x4D8 (0x44cfd0: the hover's height over the ground) */
+    float bob_t;                          /* +0x4DC the hover's bob phase (up 0.065 a call) */
     float centre_h;                       /* +0x4E0 */
     float vy_prev;                        /* +0x4E4 the last sub-step's vy (the move takes the mean) */
     gai_wander wander;                    /* +0x4E8 */
@@ -269,7 +287,10 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float alpha_rate;                     /* +0x5A0 … by this a call (0: still) */
     uint8_t unk_5a4[4];
     uint16_t tint_n;                      /* +0x5A8 calls left of tint 3 (stats byte +0x31) */
-    uint8_t unk_5aa[0xe];
+    uint8_t unk_5aa[2];
+    float unk_5ac;                        /* +0x5AC */
+    uint32_t ai_req;                      /* +0x5B0 the AI's requests (bit 1: jump) */
+    uint32_t ai_flags;                    /* +0x5B4 bit 2 (motion 6), bit 5 walk (not run) */
     uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
     uint8_t unk_5b9[7];
     float spawn[3];                       /* +0x5C0 where it was placed (0x4540b0: the AI's home) */
@@ -423,6 +444,13 @@ _Static_assert(sizeof(gai) == 0x160 && __builtin_offsetof(gai, wait) == 0x14 && 
                __builtin_offsetof(gai, home) == 0x9c && __builtin_offsetof(gai, mv) == 0xd4 && __builtin_offsetof(gai, hv) == 0xf4 &&
                __builtin_offsetof(gai, target) == 0x148 && __builtin_offsetof(gai, at2) == 0x14c, "gai");
 _Static_assert(sizeof(gmot_head) == 0x10 && __builtin_offsetof(gchan, prev_id) == 0x84 && __builtin_offsetof(gchan, step) == 0x88, "gmot");
+_Static_assert(__builtin_offsetof(gplayer, rot) == 0x20 && __builtin_offsetof(gplayer, move_x) == 0x410 && __builtin_offsetof(gplayer, move_z) == 0x418 &&
+               __builtin_offsetof(gplayer, look_at) == 0x434 && __builtin_offsetof(gplayer, look_yaw) == 0x444 && __builtin_offsetof(gplayer, turn_rate) == 0x450 &&
+               __builtin_offsetof(gplayer, look_obj) == 0x454 && __builtin_offsetof(gplayer, walk3_r2) == 0x464 && __builtin_offsetof(gplayer, look) == 0x471 &&
+               __builtin_offsetof(gplayer, jump_wait) == 0x484 && __builtin_offsetof(gplayer, walk_t) == 0x48c && __builtin_offsetof(gplayer, jump_v) == 0x4cc &&
+               __builtin_offsetof(gplayer, bob_t) == 0x4dc && __builtin_offsetof(gplayer, unk_5ac) == 0x5ac && __builtin_offsetof(gplayer, ai_flags) == 0x5b4, "gplayer");
+_Static_assert(__builtin_offsetof(gchan, unk_80) == 0x80 && __builtin_offsetof(gchan, speed) == 0xb0 && __builtin_offsetof(gchan, can_jump) == 0xb5 &&
+               __builtin_offsetof(gchan, unk_ba) == 0xba, "gchan");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&
