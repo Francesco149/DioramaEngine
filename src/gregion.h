@@ -32,11 +32,22 @@ typedef struct gmot_head {                /* a motion table's header */
     int32_t n;                            /* +0x08 its entries */
     int32_t ani;                          /* +0x0C the archive its motions play from (0x402930 → gchan.ani) */
 } gmot_head;
+typedef struct gmot_ent {                 /* a motion table's entry (20 bytes): a motion and its AniScript (gmotion.c) */
+    int32_t id;                           /* +0x00 the motion's id (0x402160 finds it) */
+    uint32_t prio;                        /* +0x04 its priority (0x403b10: unsigned; 0x448ca0's value) */
+    uint32_t ofs;                         /* +0x08 its script: the byte offset into gmot_tab.code, */
+    uint32_t len;                         /* +0x0C … its length in dwords (the step ends the motion at it, unsigned) */
+    int32_t unk_10;                       /* +0x10 */
+} gmot_ent;
 typedef struct gmot_tab {                 /* a channel's motion table */
     uint8_t unk_0[4];
     const gmot_head *head;                /* +0x04 */
-    const int32_t *ent;                   /* +0x08 head->n 20-byte entries: [0] an id, [1] its value (0x403b10: its priority,
+    union {
+        const int32_t *ent;               /* +0x08 head->n 20-byte entries: [0] an id, [1] its value (0x403b10: its priority,
                                            * unsigned) */
+        const gmot_ent *ents;             /* … as records */
+    };
+    const uint8_t *code;                  /* +0x0C the scripts (gmot_ent.ofs into it) */
 } gmot_tab;
 
 typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an actor's sprite-animation channel and motion state
@@ -55,27 +66,46 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     int32_t id;                           /* +0x78 the current motion's id (5: a level-up doesn't heal; 9: the push-apart doesn't
                                            * move it) */
     int32_t unk_7c;                       /* +0x7C the moving mode's motion (0x44d380: .rdata 0x5310cc by the mode, airborne
-                                           * included) */
+                                           * included); a script's end chains to it (id 3: to unk_80) */
     int32_t unk_80;                       /* +0x80 … by the moving mode alone */
-    int32_t prev_id;                      /* +0x84 the motion before (0x402930) */
-    int32_t step[3];                      /* +0x88 the motion's progress (0x402930 clears it) */
-    int32_t ent;                          /* +0x94 the entry */
+    int32_t prev_id;                      /* +0x84 the motion before (0x402930; script funcid 0x1E tests it) */
+    union {
+        int32_t step[3];                  /* +0x88 the motion's progress (0x402930 clears it): */
+        struct {
+            uint32_t pc;                  /* +0x88 the script's next dword (0: the step clears +0xA0..+0xDF first) */
+            int32_t wait;                 /* +0x8C frames the script waits (funcid 2) */
+            int32_t reg;                  /* +0x90 the script's register (the conditional jumps test it, signed) */
+        };
+    };
+    int32_t ent;                          /* +0x94 the entry (script funcid 4) */
     uint32_t dir;                         /* +0x98 the facing (0x403a70 sets it from an angle) */
-    uint32_t frame;                       /* +0x9C */
-    uint8_t unk_a0[4];
-    int32_t unk_a4;                       /* +0xA4 */
-    uint32_t dir_ofs;                     /* +0xA8 added to dir for the upload (not for the quad) */
-    float bias;                           /* +0xAC added to the frame's +0x08 (0x4023c0) */
-    float speed;                          /* +0xB0 the motion's speed (0x44d380: × the actor's walk speed; non-zero: it moves) */
-    uint8_t unk_b4;
-    uint8_t can_jump;                     /* +0xB5 the jump / fall logic on (0x44d380; GoXx sub 22 clears it on a climb) */
-    uint8_t unk_b6[4];
-    uint8_t unk_ba;                       /* +0xBA */
-    uint8_t nohit;                        /* +0xBB the motion's no-hit flag (0x46ee90: not hit while set) */
-    uint8_t unk_bc[0x3c];
+    uint32_t frame;                       /* +0x9C (script funcid 4) */
+    /* +0xA0..+0xDF the script's state, cleared at its start (0x402240; the step at pc 0; the chain to the next motion) */
+    int32_t mark;                         /* +0xA0 the last mark passed (funcid 5; 0x405d30 runs the script up to one) */
+    union {
+        int32_t unk_a4;                   /* +0xA4 */
+        int32_t stop;                     /* +0xA4 the mark the step halts at (rewound onto it; −1 none) */
+    };
+    uint32_t dir_ofs;                     /* +0xA8 added to dir for the upload (not for the quad; funcid 0x15) */
+    float bias;                           /* +0xAC added to the frame's +0x08 (0x4023c0; funcid 0x14) */
+    float speed;                          /* +0xB0 the motion's speed (0x44d380: × the actor's walk speed; non-zero: it moves;
+                                           * funcid 0x11) */
+    uint8_t unk_b4;                       /* +0xB4 (funcid 0x0D, with can_jump; the player's state 0x450ad0: 0 stops walk_t) */
+    uint8_t can_jump;                     /* +0xB5 the jump / fall logic on (0x44d380; GoXx sub 22 clears it on a climb;
+                                           * funcid 0x0D, 0x10) */
+    uint8_t unk_b6;                       /* +0xB6 (funcid 0x0E; read by the player's state 0x450ad0) */
+    uint8_t unk_b7;                       /* +0xB7 (funcid 0x12; 0x450ad0) */
+    uint8_t unk_b8;                       /* +0xB8 (funcid 0x0C; 0x450ad0) */
+    uint8_t unk_b9;                       /* +0xB9 (funcid 0x0B; 0x450ad0) */
+    uint8_t unk_ba;                       /* +0xBA airborne by the script (funcid 8's take-off, 0x4033e0, sets it) */
+    uint8_t nohit;                        /* +0xBB the motion's no-hit flag (0x46ee90: not hit while set; funcid 0x13) */
+    uint8_t unk_bc;                       /* +0xBC (funcid 0x0F) */
+    uint8_t unk_bd[3];
+    int32_t var[8];                       /* +0xC0 the script's locals (funcid 0x1F..0x22; the flags from 0x180 on: 0x402220) */
+    uint8_t unk_e0[0x18];
     int32_t unk_f8;                       /* +0xF8 (state 0 clears it on landing) */
     uint8_t unk_fc[4];
-    int32_t ent_ovr;                      /* +0x100 −1: none; else the entry shown … */
+    int32_t ent_ovr;                      /* +0x100 −1: none; else the entry shown … (and the script doesn't run) */
     uint32_t frame_ovr;                   /* +0x104 … with this frame */
 } gchan;
 
@@ -453,6 +483,11 @@ _Static_assert(__builtin_offsetof(gchan, unk_80) == 0x80 && __builtin_offsetof(g
                __builtin_offsetof(gchan, unk_ba) == 0xba, "gchan");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
+_Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");
+_Static_assert(__builtin_offsetof(gchan, pc) == 0x88 && __builtin_offsetof(gchan, wait) == 0x8c && __builtin_offsetof(gchan, reg) == 0x90 &&
+               __builtin_offsetof(gchan, mark) == 0xa0 && __builtin_offsetof(gchan, stop) == 0xa4 && __builtin_offsetof(gchan, unk_b9) == 0xb9 &&
+               __builtin_offsetof(gchan, unk_bc) == 0xbc && __builtin_offsetof(gchan, var) == 0xc0 && __builtin_offsetof(gchan, unk_e0) == 0xe0,
+               "gchan");
 _Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&
                __builtin_offsetof(gchan, ent) == 0x94 && __builtin_offsetof(gchan, unk_a4) == 0xa4 && __builtin_offsetof(gchan, dir_ofs) == 0xa8 &&
                __builtin_offsetof(gchan, unk_ba) == 0xba && __builtin_offsetof(gchan, unk_f8) == 0xf8 && __builtin_offsetof(gchan, ent_ovr) == 0x100, "gchan");

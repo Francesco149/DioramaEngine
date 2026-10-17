@@ -52,16 +52,30 @@ typedef struct gray {                     /* 0xC0 bytes: a ray query (0x429160 b
 
 typedef struct gsweep {                   /* 0x6C bytes: a sphere swept along a move (0x4497c0 builds it; 0x437020 runs it
                                            * against the meshes) */
-    float from[3];                        /* +0x00 */
-    float move[3];                        /* +0x0C */
-    float unk_18[5];                      /* +0x18 0 */
-    uint8_t unk_2c[3];                    /* +0x2C 0 */
+    float from[3];                        /* +0x00 (per mesh: a in its local space; gcast.h gseg: +0x00..+0x30 is one) */
+    float move[3];                        /* +0x0C (per mesh: b − a, local) */
+    union {
+        float unk_18[5];                  /* +0x18 0 */
+        struct {
+            float unit[3];                /* +0x18 move normalised (once unit_ok is 0) */
+            float ud;                     /* +0x24 −unit·from (once ud_ok is 0) */
+            float len;                    /* +0x28 |move| (once len_ok is 0) */
+        };
+    };
+    union {
+        uint8_t unk_2c[3];                /* +0x2C 0 */
+        struct {
+            uint8_t unit_ok;              /* +0x2C (0x436040 / 0x436130 clear the three) */
+            uint8_t len_ok;               /* +0x2D */
+            uint8_t ud_ok;                /* +0x2E */
+        };
+    };
     uint8_t unk_2f;
-    float r[3];                           /* +0x30 the radius, three times */
-    float a[3];                           /* +0x3C from */
+    float r[3];                           /* +0x30 the radius, three times (0x4ce4d0: the ellipsoid's radii) */
+    float a[3];                           /* +0x3C from (0x437020: put back to the world one before each mesh) */
     float b[3];                           /* +0x48 from + move */
-    float res[3];                         /* +0x54 where it ends (from, until moved) */
-    float push[3];                        /* +0x60 0 (0x437020's AL: all 0) */
+    float res[3];                         /* +0x54 where it ends (from, until moved; 0x4ce4d0 writes it per mesh) */
+    float push[3];                        /* +0x60 0; 0x4ce4d0: its last slide move (× r); 0x437020's AL: all 0 */
 } gsweep;
 
 #if UINTPTR_MAX == 0xffffffffu
@@ -72,6 +86,9 @@ _Static_assert(__builtin_offsetof(gray, unit) == 0x18 && __builtin_offsetof(gray
                __builtin_offsetof(gray, len_ok) == 0x2d && __builtin_offsetof(gray, d) == 0x8c && __builtin_offsetof(gray, center) == 0x94 &&
                __builtin_offsetof(gray, mark) == 0xb0, "gray (casts)");
 _Static_assert(sizeof(gsweep) == 0x6c && __builtin_offsetof(gsweep, r) == 0x30 && __builtin_offsetof(gsweep, res) == 0x54, "gsweep");
+_Static_assert(__builtin_offsetof(gsweep, unit) == 0x18 && __builtin_offsetof(gsweep, ud) == 0x24 && __builtin_offsetof(gsweep, len) == 0x28 &&
+               __builtin_offsetof(gsweep, unit_ok) == 0x2c && __builtin_offsetof(gsweep, ud_ok) == 0x2e &&
+               __builtin_offsetof(gsweep, push) == 0x60, "gsweep (casts)");
 #endif
 
 typedef struct gactmove_refs {            /* its inputs (retail addresses in the comments; the meshes: g_gobj's GP_MESH
@@ -83,8 +100,6 @@ typedef struct gactmove_refs {            /* its inputs (retail addresses in the
 extern gactmove_refs g_gactmove;
 typedef struct gactmove_calls {           /* the unported callees, one per retail call site (rhost: retail call gates; every
                                            * site at the entry ESP − 0x24C: sub esp 0x23C, push ebp, edi, ebx, esi) */
-    uint8_t (*sweep_free)(gsweep *s);                                 /* 0x44ac07 → 0x437020 (cdecl; AL) */
-    uint8_t (*sweep_back_free)(gsweep *s);                            /* 0x44ae4b → 0x437020 */
     uint8_t (*tri)(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                    float *u, float *v);                               /* 0x44b0cb → 0x4e8140 (cdecl; AL) */
     void (*mot_fall_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b49f → 0x405d30 (thiscall, retn 8) */

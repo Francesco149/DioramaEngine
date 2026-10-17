@@ -89,3 +89,89 @@ uint8_t cbox_seg(const float *p, const float *q, const float *box);       /* FUN
 void cpairs_ray(float *hit, float *t, const void **rec, gray *r);         /* FUN_004cd0e0 (cdecl) */
 uint8_t plane_ray(const gplane *pl, gray *r, float *t);                   /* FUN_004cc9e0 (thiscall, retn 8; AL) */
 uint8_t tri_has_point(const gtri *t, const float *p, float eps);          /* FUN_004ccb80 (thiscall, retn 8; AL) */
+
+/* the collision SWEEP (retail 0x437020, cdecl on a gsweep): each live GoMesh with cast_a and collides — past the first, only
+ * when its model's bounding radius is 0 or its position is within 1.5 × (radius² + r²) (squared) of the sweep's start —
+ * gets the sweep's start and end in its local space (world_inv; identity: as they are), col_a's octree collects the leaves
+ * whose box (grown by r) holds an end of the segment, and 0x4ce4d0 slides the sphere along the move in the space where
+ * it is a unit sphere (the triangles and the move ÷ r): up to 15 passes of 0x4cd810 (each triangle's earliest contact:
+ * its face, an edge, a vertex, or already embedded), the nearest contacts kept; embedded: pushed out along the normal;
+ * else moved to the contact and the rest of the move projected onto the contact plane (one) or along the crease (two),
+ * the triangles slid along skipped next pass, a move turned against the first one stopped. The end (res) and the last
+ * move (push) back in world space; the next mesh sweeps from the world start along that move. AL: push is (0, 0, 0). */
+
+typedef struct __attribute__((may_alias)) gseg {   /* 0x30: a segment's head — gray's and gsweep's first 0x30 bytes, the
+                                           * sweep's working copy, and the planes / rays 0x427590 builds on the stack */
+    float from[3];                        /* +0x00 (a plane's point) */
+    float dir[3];                         /* +0x0C (a plane's normal, not unit) */
+    float unit[3];                        /* +0x18 dir normalised (0x4cc950 and the inlined copies, once unit_ok is 0) */
+    float ud;                             /* +0x24 −unit·from (0x4cd2c0, once ud_ok is 0) */
+    float len;                            /* +0x28 |dir| (once len_ok is 0) */
+    uint8_t unit_ok, len_ok, ud_ok;       /* +0x2C.. */
+    uint8_t unk_2f;
+} gseg;
+
+typedef struct gscontact {                 /* 0x2C: a sweep contact (0x4ccf50 appends it to the list 0x5dab5c) */
+    gtri *tri;                            /* +0x00 the scaled triangle */
+    gplane pl;                            /* +0x04 the plane the sphere slides on (point, unit normal, d, len) */
+    float t;                              /* +0x24 the distance along the move's unit (embedded: the depth − 1, < 0) */
+    int32_t kind;                         /* +0x28 1 face, 2 edge, 3 vertex, 4 embedded */
+} gscontact;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(gseg) == 0x30 && __builtin_offsetof(gseg, ud) == 0x24 && __builtin_offsetof(gseg, unit_ok) == 0x2c &&
+               __builtin_offsetof(gseg, ud_ok) == 0x2e, "gseg");
+_Static_assert(__builtin_offsetof(gray, dir) == __builtin_offsetof(gseg, dir) && __builtin_offsetof(gray, unit) == __builtin_offsetof(gseg, unit) &&
+               __builtin_offsetof(gray, len) == __builtin_offsetof(gseg, len) && __builtin_offsetof(gray, unit_ok) == __builtin_offsetof(gseg, unit_ok) &&
+               __builtin_offsetof(gray, len_ok) == __builtin_offsetof(gseg, len_ok) && __builtin_offsetof(gray, unk_2e) == __builtin_offsetof(gseg, ud_ok),
+               "gray's gseg");
+_Static_assert(__builtin_offsetof(gsweep, move) == __builtin_offsetof(gseg, dir) && __builtin_offsetof(gsweep, unit) == __builtin_offsetof(gseg, unit) &&
+               __builtin_offsetof(gsweep, ud) == __builtin_offsetof(gseg, ud) && __builtin_offsetof(gsweep, len) == __builtin_offsetof(gseg, len) &&
+               __builtin_offsetof(gsweep, unit_ok) == __builtin_offsetof(gseg, unit_ok) && __builtin_offsetof(gsweep, ud_ok) == __builtin_offsetof(gseg, ud_ok),
+               "gsweep's gseg");
+_Static_assert(sizeof(gscontact) == 0x2c && __builtin_offsetof(gscontact, pl) == 4 && __builtin_offsetof(gscontact, t) == 0x24 &&
+               __builtin_offsetof(gscontact, kind) == 0x28, "gscontact");
+#endif
+
+typedef struct gcast_sweep_refs {         /* the sweep's lists (retail addresses in the comments; the leaves: g_gcast's pairs) */
+    gtri **tris;                          /* 0x5dab50 the listed triangles scaled into the unit sphere's space (a new[] block,
+                                           * 0x60 each; 0x4ce4d0 regrows it to twice the need, zeroes all of it) */
+    uint32_t *ntris;                      /* 0x5dab54 the listed triangles' total (duplicates counted; the tail stays 0) */
+    uint32_t *tcap;                       /* 0x5dab58 */
+    gscontact **hits;                      /* 0x5dab5c a new[] block (0x4cd460: 0x100 contacts) */
+    uint32_t *hcap;                       /* 0x5dab60 */
+    gtri ***skip;                         /* 0x5dab64 the triangles slid along this pass (a new[] block, 0x4cd460: 0x100) */
+    uint32_t *nskip;                      /* 0x5dab68 */
+    uint32_t *scap;                       /* 0x5dab6c */
+    uint32_t *nhits;                      /* 0x5dab70 */
+} gcast_sweep_refs;
+extern gcast_sweep_refs g_gcast_sweep;
+
+uint8_t sweep_meshes(gsweep *s);          /* FUN_00437020 (cdecl; AL: push ends (0, 0, 0)) */
+void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *m);   /* FUN_00436040 (thiscall, retn 0Ch) */
+void sweep_to_world(gsweep *s, const D3DMATRIX *m);                   /* FUN_004360d0 (thiscall, retn 4) */
+void sweep_set(gsweep *s, const float *a, const float *b);            /* FUN_00436130 (thiscall, retn 8) */
+void mesh_sweep_a(gmeshobj *m, gsweep *s);                            /* FUN_0048ed40 (thiscall, retn 4) */
+void coll_sweep(const gmeshcol *c, gsweep *s);   /* the shared tail at .text 0x4e97a0 (thiscall, retn 4; no IDA function) */
+void cnode_sweep(const gcnode *nd, const gsweep *s);                  /* FUN_004e9740 (thiscall, retn 4) */
+uint8_t cbox_ends_in_r(const float *box, const float *p, const float *q, float r);   /* FUN_004e9620 (thiscall, retn 0Ch; AL) */
+float *sweep_slide(float *res, float *push, const gseg *s, const float *r);         /* FUN_004ce4d0 (cdecl; EAX: res) */
+void sweep_contacts(float r, gseg *h);                                /* FUN_004cd810 (cdecl) */
+void tri_scale(gtri *dst, const gtri *src, float s);                  /* FUN_004cca70 (thiscall, retn 8) */
+void skip_push(gtri *t);                                              /* FUN_004cc5a0 (cdecl) */
+void hits_push(const gscontact *c);                                    /* FUN_004ccf50 (cdecl) */
+float *seg_unit(gseg *h);                                             /* FUN_004cc950 (thiscall; EAX) */
+float seg_ud(gseg *h);                                                /* FUN_004cd2c0 (thiscall; st0) */
+float plane_dist(const gplane *pl, const float *p);                   /* FUN_004cd350 (thiscall, retn 4; st0) */
+void plane_project(const gplane *pl, float *out, const float *p);     /* FUN_004cd3e0 (thiscall, retn 8) */
+uint8_t seg_plane_ray(gseg *pl, gseg *r, float *t);                   /* FUN_004cd5f0 (thiscall, retn 8; AL) */
+float seg_plane_dist(gseg *pl, const float *p);                       /* FUN_004cd6c0 (thiscall, retn 4; st0) */
+float *seg_plane_project(gseg *pl, float *out, const float *p);       /* FUN_004cd770 (thiscall, retn 8; EAX) */
+void seg_init(gseg *h, const float *from, const float *dir);          /* FUN_00427590 (thiscall, retn 8) */
+uint8_t seg_sphere(float r, const float *c, gseg *h, float *t);       /* FUN_004ccfe0 (cdecl; AL; r unused) */
+float *line_near(float *out, const float *a, const float *b, const float *p);       /* FUN_004cc840 (cdecl; EAX) */
+uint8_t seg_near(float *out, const float *a, const float *b, const float *p);       /* FUN_004cc6f0 (cdecl; AL) */
+uint8_t tri_edge_near(const gtri *t, float *out, const float *p, const float **ea, const float **eb);   /* FUN_004ccdb0
+                                                                         * (thiscall, retn 10h; AL) */
+uint32_t seg_within(const float *a, const float *b, const float *c, float k);       /* FUN_004cc660 (cdecl; EAX) */
+uint8_t tri_sphere_near(float r, const gtri *t, const float *c, float *out);        /* FUN_004cd4e0 (cdecl; AL; r unused) */

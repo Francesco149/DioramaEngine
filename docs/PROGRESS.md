@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the AniScript; the collision sweep
+- `src/gmotion.c` (a worktree subagent's compile-only draft): the motion channel's AniScript — the step `FUN_00404790` (its
+  opcodes; funcids for the frame, take-off, push, colour blend, attack, effects, sounds, objects; the register / local /
+  flag arithmetic), the start `FUN_00405d30`, the dry run `FUN_00402980`, their leaves; throws through rt_throw. 9 gates
+  (objects, locus, effect, footstep, spawn, the point effects, sounds). gchan / gmot_tab gain the script state (pc, wait,
+  reg, mark, stop, locals) and the entries' records. Quirk #41.
+- `src/gcast.c` + the sweep (a subagent's draft): `FUN_00437020` and 25 leaves (the slide in the unit sphere's space, the
+  contacts, the segment / plane / triangle helpers); the motion step calls it directly (2 gates retired). Quirk #42.
+- Evidence: corpus --check PASS (9 new scrub sites, 2 retired); AniScript shadows 0 divergences: mot_entry 432k, mot_flag 2.3k, mot_attack 2.1k, mot_frames 1.1k, act_blend 563, mot_take_off 483, mot_push 203, chan_clear 126 calls (mot_cmp, mot_dust, mot_shift, ps_equipped never reached); sweep shadows 0 divergences: cbox_ends_in_r 58M, plane_dist 9.6M, sweep_meshes 1.29M, seg_ud 1.09M, seg_plane_dist 810k, seg_within 277k calls; hybrid PASS (426 port fns, 9/9; AniScript steps 297k hooked + the motion step's direct calls, starts 7.1k, entries 511k; the sweep through the motion step's port).
+
 ## 2026-10-17 — the ray casts; the motion select and idle
 - `src/gcast.c` (a worktree subagent's compile-only draft, reviewed against the asm — the segment / box test line by line):
   the ray casts `FUN_00437aa0` / `FUN_00437bd0` over the live meshes, the local-space transforms, the octree walk, the pair

@@ -459,3 +459,23 @@ current and target) and then compares the sum with +π twice: above π it subtra
 lands in (π − rate, 3π); the cosine table and the next call's normalization hide it. The motion select `FUN_0044d380`
 stores unk_478 = −1 under water and overwrites it with 3 straight away; the hover `FUN_0044cfd0` calls its fsin wrapper
 once and discards the result.
+
+## 41. AniScript: the dry run tests a flag's index for zero; script locals are unchecked
+
+The motion channel's AniScript (`src/gmotion.c`, from the asm 2026-10-17): in the dry run `FUN_00402980` the divide /
+modulo by a flag (funcids 197 / 199) tests the flag's index, not its value — index 0 throws, a zero value faults on idiv;
+the step `FUN_00404790` tests the value. Funcids 31..34 address the locals at chan + 0xC0 + 4i unchecked, and `FUN_00402220`
+maps flags above 0x17F to chan + 4i − 0x540. The point effects `FUN_00403530` / `FUN_004035e0` and the sound
+`FUN_00403ec0` compute the cos / sin of (operand degrees + yaw) and discard both. The start `FUN_00405d30` throws "AniScript
+infinite loop? … CurMark%d" (no colon) on its 102nd step.
+
+## 42. The sweep: one mesh's push feeds the next; a long move can skip a leaf
+
+The collision sweep `FUN_00437020` (`src/gcast.c`) sweeps every live mesh from the original world start along the previous
+mesh's push (each mesh overwrites the result; live[0] is never distance-culled); AL is 1 only when the final push is exactly
+(0, 0, 0). Its octree walk `FUN_004e9620` only asks whether either end lies in the leaf's box grown by r (no crossing test
+as the ray's has), so a long move can pass through a leaf unseen. In the slide `FUN_004ce4d0` the crease case uses the
+componentwise product |B × A| ⊙ move, not a projection onto the crease (a degenerate crease slides straight up by |move|);
+`FUN_004cca70` scales a triangle's len (twice its area) by s, not s²; `FUN_004ccdb0` returns (edge start, the corner off
+the edge), so the edge contact builds on the other side at that start vertex; `FUN_004cc6f0` clamps to b when the
+segment's length is below d² (a length against a squared projection).

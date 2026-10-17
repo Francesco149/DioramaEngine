@@ -16,14 +16,13 @@ static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
 gactmove_refs g_gactmove = { &s_whole, s_down, &s_busy_a, &s_busy_b };
-/* PORT-DEBT(actmove-calls, stub, 0x437020): the collision queries (the sweep 0x437020, the triangle 0x4e8140) and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits
+/* PORT-DEBT(actmove-calls, stub, 0x4e8140): the collision triangle test 0x4e8140 and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits
  * nothing (a sweep ends where it starts) and starts no motion */
-static uint8_t no_free(gsweep *s) { return 0; }
 static uint8_t no_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                       float *u, float *v) { return 0; }
 static void no_mot_start(void *mot, gplayer *a, int32_t k) {}
 static void no_mot_run(void *mot, gplayer *a) {}
-gactmove_calls g_gactmove_calls = { no_free, no_free, no_tri, no_mot_start, no_mot_run, no_mot_start };
+gactmove_calls g_gactmove_calls = { no_tri, no_mot_start, no_mot_run, no_mot_start };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
@@ -237,7 +236,7 @@ void actor_move(gplayer *a)
             }
         }
         sweep_init(&sw, p, mv, a->radius);                           /* 0x4497c0 */
-        uint8_t free_ = c->sweep_free(&sw);
+        uint8_t free_ = sweep_meshes(&sw);
         if (!a->unk_58e) p[1] = sw.res[1];
         if (free_) {                                                 /* nothing pushed it: its end kept within the move */
             d[0] = xf32((long double)sw.res[0] - p[0]);
@@ -269,7 +268,7 @@ void actor_move(gplayer *a)
                 mv[0] = xf32((long double)mv[0] * m1);
                 mv[2] = xf32(m1 * mv[2]);
                 memcpy(&sw, sweep_init(&b2.sw, p, mv, a->radius), sizeof sw);   /* rep movsd 0x1B */
-                free_ = c->sweep_back_free(&sw);
+                free_ = sweep_meshes(&sw);
                 if (!a->unk_58e) p[1] = sw.res[1];
                 float y = sw.res[1];                                 /* esi */
                 if (free_) {

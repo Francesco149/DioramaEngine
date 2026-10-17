@@ -5,6 +5,7 @@
 #include "gobj.h"
 #include "rgoxx.h"
 #include "sysapi.h"
+#include <math.h>
 #include <stddef.h>
 #include <string.h>
 #include <d3dx9math.h>
@@ -438,5 +439,1003 @@ uint8_t tri_has_point(const gtri *t, const float *p, float eps)
     w[2] = xf32((long double)p[2] - v2[2]);
     cross3(c, w, e);
     if (ndot(n, c) < neg) return 0;                                     /* fcompp s, −eps: test ah,5 jnp */
+    return 1;
+}
+
+/* ===== the collision sweep (0x437020 and its callees). gseg is the 0x30-byte head gray, gsweep and the stack planes
+ * share; a stack head handed to plane_ray (typed on gray; it reads only the head) is a gsegray. ===== */
+
+typedef union gsegray {                   /* port-only: a stack head plane_ray can take (retail: 0x30 bytes) */
+    gseg s;
+    gray r;
+} gsegray;
+
+/* PORT-DEBT(cast-pairs, scaffold, 0x4cd460): the contacts' and the skip list's init (0x100 entries each through new[])
+ * is not ported either — static blocks of the same size; the scaled triangles' block starts empty, as in retail */
+static gscontact s_hits0[0x100];
+static gtri *s_skip0[0x100];
+static gscontact *s_hits = s_hits0;
+static gtri **s_skip = s_skip0;
+static gtri *s_tris;
+static uint32_t s_ntris, s_tcap, s_hcap = 0x100, s_nskip, s_scap = 0x100, s_nhits;
+gcast_sweep_refs g_gcast_sweep = { &s_tris, &s_ntris, &s_tcap, &s_hits, &s_hcap, &s_skip, &s_nskip, &s_scap, &s_nhits };
+
+/* the head's unit, as 0x4cc950 and the inlined copies cache it */
+static void seg_unit_ok(gseg *h)
+{
+    if (!h->unit_ok) {
+        vec3_normalize(h->unit, h->dir);
+        h->unit_ok = 1;
+    }
+}
+
+/* the mesh's model (+0x1E0, a pointer gupdate.h's gmeshobj keeps in unk_1e0): its bounding radius at +0xA0 */
+static float mesh_radius(const gmeshobj *m)
+{
+    const uint8_t *mdl;
+    memcpy(&mdl, m->unk_1e0, sizeof mdl);
+    float r;
+    memcpy(&r, mdl + 0xa0, 4);
+    return r;
+}
+
+/* FUN_00437020 (cdecl; AL: push ends (0, 0, 0), full EAX 0 / 1): the sphere swept at every live mesh with cast_a and
+ * collides — the live list and its count read once, a and b (the world start and end) saved, r² as a float; per mesh a
+ * put back; past live[0] (the list's index, not the first swept) one whose model radius is not 0 (NaN: measured) is
+ * skipped when 1.5 × (radius² + r²) < |position − a|² (NaN: swept); the start / end into its local space (world_inv;
+ * identity: as they are), col_a's sweep
+ * (0x48ed40), res / push back to world space (identity: as they are), the next end b = a + push. Retail keeps the radius,
+ * the squared distance and the radius² in its own argument slot (the caller's pushed `gsweep *`). */
+uint8_t sweep_meshes(gsweep *s)
+{
+    void **live = g_gobj.pool[GP_MESH].live;                            /* ebp, .data 0x559ef0 */
+    float a[3], b[3];                                                   /* var_30, var_24 */
+    memcpy(a, s->a, sizeof a);
+    const float rr = xf32((long double)s->r[0] * s->r[0]);              /* var_38 */
+    memcpy(b, s->b, sizeof b);
+    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4, var_34 */
+    for (uint32_t i = 0; i < n; i++) {
+        gmeshobj *m = live[i];
+        if (!m->cast_a || !m->collides) continue;
+        memcpy(s->a, a, sizeof a);
+        m = live[i];
+        const float rad = mesh_radius(m);                               /* arg_0 */
+        if (i > 0 && rad != 0.0f) {                                     /* fucom rad, 0: test ah,44h jnp — NaN measures */
+            float d[3];                                                 /* var_18 */
+            d[0] = xf32((long double)m->xform._41 - s->a[0]);
+            d[1] = xf32((long double)m->xform._42 - s->a[1]);
+            d[2] = xf32((long double)m->xform._43 - s->a[2]);
+            const float dd = xf32(((long double)d[0] * d[0] + (long double)d[1] * d[1]) + (long double)d[2] * d[2]);
+            const float r2 = xf32((long double)rad * rad);
+            if (((long double)r2 + rr) * 1.5L < dd) continue;           /* fmul qword 1.5 (.rdata 0x52fde8); fcompp:
+                                                                         * test ah,5 jnp — NaN sweeps */
+        }
+        const uint8_t ident = m->identity;                              /* bl */
+        if (!ident) sweep_to_local(s, a, b, &m->world_inv);
+        else sweep_set(s, a, b);
+        mesh_sweep_a(live[i], s);
+        if (!ident) sweep_to_world(s, &((gmeshobj *)live[i])->world);
+        b[0] = xf32((long double)s->push[0] + a[0]);
+        b[1] = xf32((long double)s->push[1] + a[1]);
+        b[2] = xf32((long double)s->push[2] + a[2]);
+    }
+    /* fldz; fcom push: test ah,44h jp — unequal or NaN: 0 */
+    return s->push[0] == 0.0f && s->push[1] == 0.0f && s->push[2] == 0.0f;
+}
+
+/* FUN_00436040 (thiscall, retn 0Ch): a, b through the matrix into the sweep's a, b (D3DX), from = a, move = b − a (each a
+ * float), the three cached flags cleared (ray_to_local's twin at the sweep's offsets) */
+void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *m)
+{
+    xform(s->a, a, m);
+    xform(s->b, b, m);
+    memcpy(s->from, s->a, sizeof s->from);
+    s->ud_ok = 0;
+    const float dx = xf32((long double)s->b[0] - s->a[0]);
+    const float dy = xf32((long double)s->b[1] - s->a[1]);
+    const float dz = xf32((long double)s->b[2] - s->a[2]);
+    s->unit_ok = 0;
+    s->len_ok = 0;
+    s->ud_ok = 0;
+    s->move[0] = dx;
+    s->move[1] = dy;
+    s->move[2] = dz;
+}
+
+/* FUN_004360d0 (thiscall, retn 4): push = res + push (floats), res and push through the matrix in place (D3DX), push −=
+ * res (floats): the end and the move back to world space */
+void sweep_to_world(gsweep *s, const D3DMATRIX *m)
+{
+    s->push[0] = xf32((long double)s->res[0] + s->push[0]);
+    s->push[1] = xf32((long double)s->res[1] + s->push[1]);
+    s->push[2] = xf32((long double)s->res[2] + s->push[2]);
+    xform(s->res, s->res, m);
+    xform(s->push, s->push, m);
+    s->push[0] = xf32((long double)s->push[0] - s->res[0]);
+    s->push[1] = xf32((long double)s->push[1] - s->res[1]);
+    s->push[2] = xf32((long double)s->push[2] - s->res[2]);
+}
+
+/* FUN_00436130 (thiscall, retn 8): the same without a matrix (dword moves in retail's order) */
+void sweep_set(gsweep *s, const float *a, const float *b)
+{
+    memcpy(&s->a[0], &a[0], 4);
+    memcpy(&s->a[1], &a[1], 4);
+    memcpy(&s->a[2], &a[2], 4);
+    memcpy(&s->b[0], &b[0], 4);
+    memcpy(&s->b[1], &b[1], 4);
+    uint32_t bz;
+    memcpy(&bz, &b[2], 4);
+    memcpy(&s->from[0], &s->a[0], 4);
+    uint32_t fy;
+    memcpy(&fy, &s->a[1], 4);
+    memcpy(&s->b[2], &bz, 4);
+    memcpy(&s->from[1], &fy, 4);
+    s->ud_ok = 0;
+    memcpy(&s->from[2], &s->a[2], 4);
+    const float dx = xf32((long double)s->b[0] - s->a[0]);
+    const float dy = xf32((long double)s->b[1] - s->a[1]);
+    const float dz = xf32((long double)s->b[2] - s->a[2]);
+    s->unit_ok = 0;
+    s->len_ok = 0;
+    s->ud_ok = 0;
+    s->move[0] = dx;
+    s->move[1] = dy;
+    s->move[2] = dz;
+}
+
+/* FUN_0048ed40 (thiscall, retn 4): col_a's sweep, when it has one and collides */
+void mesh_sweep_a(gmeshobj *m, gsweep *s)
+{
+    const gmeshcol *c = m->col_a;
+    if (c && m->collides) coll_sweep(c, s);
+}
+
+/* the shared tail at .text 0x4e97a0 (thiscall on the collision object, retn 4; 0x48ed40 / 0x48ed80 jump into it): the
+ * pair list emptied, the leaves whose grown box holds an end collected (0x4e9740), the slide (0x4ce4d0: res, push, the
+ * sweep's head, its radii) */
+void coll_sweep(const gmeshcol *c, gsweep *s)
+{
+    *g_gcast.n = 0;
+    cnode_sweep(c->root, s);
+    sweep_slide(s->res, s->push, (const gseg *)(const void *)s, s->r);
+}
+
+/* FUN_004e9740 (thiscall, retn 4): a node whose box grown by r[0] holds a or b (0x4e9620; no segment test, unlike the
+ * ray's walk): a leaf's triangles appended to the list, an inner node's children in turn */
+void cnode_sweep(const gcnode *nd, const gsweep *s)
+{
+    if (!cbox_ends_in_r(nd->box, s->a, s->b, s->r[0])) return;
+    if (nd->ntri) {
+        cpairs_push(nd->tris, nd->ntri);
+        return;
+    }
+    const uint32_t k = nd->nchild;
+    for (uint32_t i = 0; i < k; i++) cnode_sweep(nd->child[i], s);
+}
+
+/* FUN_004e9620 (thiscall on the box, retn 0Ch; AL): the box grown by r (each bound a float: min − r, max + r) holds p or
+ * q, faces included (a NaN coordinate: not held) */
+uint8_t cbox_ends_in_r(const float *box, const float *p, const float *q, float r)
+{
+    const float lx = xf32((long double)box[0] - r), ly = xf32((long double)box[1] - r), lz = xf32((long double)box[2] - r);
+    const float hx = xf32((long double)box[3] + r), hy = xf32((long double)box[4] + r), hz = xf32((long double)r + box[5]);
+    /* p: fcom lo, x: test ah,41h jp; the rest test ah,1 jnz (x below lo) / ah,41h jp (x above hi): out unless ordered */
+    if (lx <= p[0] && p[0] <= hx && p[1] >= ly && p[1] <= hy && p[2] >= lz && p[2] <= hz) return 1;
+    if (q[0] >= lx && q[0] <= hx && q[1] >= ly && q[1] <= hy && q[2] >= lz && q[2] <= hz) return 1;
+    return 0;
+}
+
+/* FUN_004ce4d0 (cdecl; EAX: res): the slide, in the space where the sphere is a unit one — r[0] kept, the head copied,
+ * 1 / r per axis (floats); the listed leaves' triangle total (pairs summed two at a time, signed n ≥ 2) sizes the scaled
+ * block (grown to twice the total when short: old deleted first, new[] of cap × 0x60, −1 on overflow; then all cap × 0x60
+ * bytes zeroed), each listed triangle once (marks) scaled by 1 / r[0] into it; the head's move and from scaled per axis,
+ * its flags cleared, kept as it starts (var_30); the skip list and the scaled marks cleared. Up to 15 passes: |move|
+ * (cached) < 1e-5: done; push = move; the contacts (0x4cd810); none: from += move, done; skip list and marks cleared;
+ * the first contact embedded: from −= n × t; else from += unit × t, then one contact: move = the plane's projections of
+ * from + move and from, differenced, its triangle skipped; more: the two contacts whose normals face the move most
+ * (n · unit least, from 2, strict), the crease w = (|c.x| × move.x, |c.y| × move.y, |c.z| × move.z) for c the normals'
+ * cross product — scaled to |move| / |w| (|w| not > 0: (0, |move|, 0)) —, move = w × (w · unit), both triangles
+ * skipped; a move turned against the start's (dot < 0) zeroed; push = move. Then push and from × r into push and res. */
+float *sweep_slide(float *res, float *push, const gseg *s, const float *r)
+{
+    const gcast_refs *g = &g_gcast;
+    const gcast_sweep_refs *w = &g_gcast_sweep;
+    const float r0 = r[0];                                              /* var_8C */
+    const uint32_t np = *g->n;                                          /* ebx, var_108 */
+    gseg h;                                                             /* var_104 */
+    memcpy(&h, s, sizeof h);
+    const float inv0 = xf32(1.0L / r[0]);                               /* var_C0 */
+    const float inv1 = xf32(1.0L / r[1]);                               /* var_BC */
+    const float inv2 = xf32(1.0L / r[2]);                               /* var_B8 */
+
+    uint32_t sa = 0, sb = 0, sc = 0, k = 0;                             /* edx, ebp, esi, edi */
+    if ((int32_t)np >= 2) {                                             /* cmp ebx, 2: jl */
+        const gcpair *p = *g->pairs;
+        const uint32_t c = ((np - 2u) >> 1) + 1u;
+        k = 2u * c;
+        for (uint32_t i = 0; i < c; i++) {
+            sa += p[2 * i].n;
+            sb += p[2 * i + 1].n;
+        }
+    }
+    if (k < np) sc = (*g->pairs)[k].n;
+    const uint32_t total = sc + (sa + sb);
+    uint32_t cap = *w->tcap;
+    if (total > cap) {
+        if (*w->tris) {
+            g_sys.delete_arr(*w->tris);
+            *w->tris = NULL;
+        }
+        *w->tcap = total * 2u;
+        const uint64_t size = (uint64_t)(total * 2u) * 0x60u;
+        *w->tris = g_sys.new_arr(size >> 32 ? 0xffffffffu : (uint32_t)size);
+        cap = *w->tcap;
+    }
+    *w->ntris = total;
+    const uint32_t zsize = cap * 0x60u;
+    if (zsize) memset(*w->tris, 0, zsize);                              /* _memset (0 bytes: nothing) */
+    {
+        const gcpair *p = *g->pairs;
+        for (uint32_t i = 0; i < np; i++) {
+            const uint32_t n = p[i].n;
+            gtri **t = p[i].tris;
+            for (uint32_t j = 0; j < n; j++) t[j]->mark = 0;
+            if (n) p = *g->pairs;
+        }
+    }
+    {
+        uint32_t used = 0;                                              /* ebp */
+        const gcpair *p = *g->pairs;
+        for (uint32_t i = 0; i < np; i++) {                             /* var_D4 */
+            const uint32_t n = p[i].n;
+            gtri **t = p[i].tris;                                       /* var_B4 */
+            for (uint32_t j = 0; j < n; j++) {
+                gtri *src = t[j];
+                if (src->mark) continue;
+                src->mark = 1;
+                gtri *dst = &(*w->tris)[used++];
+                tri_scale(dst, src, inv0);
+            }
+            if (n) p = *g->pairs;
+        }
+    }
+    h.unit_ok = 0;
+    h.len_ok = 0;
+    h.ud_ok = 0;
+    h.dir[0] = xf32((long double)h.dir[0] * inv0);
+    h.dir[1] = xf32((long double)h.dir[1] * inv1);
+    h.dir[2] = xf32((long double)h.dir[2] * inv2);
+    h.from[0] = xf32((long double)inv0 * h.from[0]);
+    h.from[1] = xf32((long double)inv1 * h.from[1]);
+    h.from[2] = xf32((long double)inv2 * h.from[2]);
+    gseg h0;                                                            /* var_30: the head as it starts */
+    memcpy(&h0, &h, sizeof h0);
+    *w->nskip = 0;
+    for (uint32_t i = 0; i < *w->ntris; i++) (*w->tris)[i].mark = 0;
+
+    int32_t left = 15;                                                  /* var_D4 */
+    do {
+        left--;
+        if (!h.len_ok) {
+            h.len_ok = 1;
+            h.len = sqrt_tab(xf32(((long double)h.dir[0] * h.dir[0] + (long double)h.dir[1] * h.dir[1]) +
+                                  (long double)h.dir[2] * h.dir[2]));
+        }
+        if (1e-5f > h.len) break;                                       /* fcomp 1e-5f, len: test ah,41h jz — NaN goes on */
+        memcpy(push, h.dir, sizeof h.dir);
+        *w->nhits = 0;
+        sweep_contacts(r0, &h);
+        uint32_t nh = *w->nhits;                                        /* ebp */
+        if (nh < 1) {                                                   /* no contact: the whole move */
+            h.from[0] = xf32((long double)h.from[0] + h.dir[0]);
+            h.from[1] = xf32((long double)h.dir[1] + h.from[1]);
+            h.from[2] = xf32((long double)h.dir[2] + h.from[2]);
+            break;
+        }
+        *w->nskip = 0;
+        for (uint32_t i = 0; i < *w->ntris; i++) (*w->tris)[i].mark = 0;
+        nh = *w->nhits;
+        const gscontact *hb = *w->hits;                                  /* edx */
+        if (hb[0].kind == 4) {                                          /* embedded: pushed out along the normal */
+            const float t = hb[0].t;                                    /* var_108 */
+            const float sx = xf32((long double)hb[0].pl.n[0] * t);
+            const float sy = xf32((long double)hb[0].pl.n[1] * t);
+            const float sz = xf32((long double)t * hb[0].pl.n[2]);
+            h.ud_ok = 0;
+            h.from[0] = xf32((long double)h.from[0] - sx);
+            h.from[1] = xf32((long double)h.from[1] - sy);
+            h.from[2] = xf32((long double)h.from[2] - sz);
+            continue;
+        }
+        seg_unit_ok(&h);                                                /* inlined (0x4ce8a4..0x4ce924) */
+        {
+            const float t = hb[0].t;                                    /* var_108 */
+            h.ud_ok = 0;
+            const float sx = xf32((long double)t * h.unit[0]);
+            const float sy = xf32((long double)t * h.unit[1]);
+            const float sz = xf32((long double)t * h.unit[2]);
+            h.from[0] = xf32((long double)sx + h.from[0]);
+            h.from[1] = xf32((long double)sy + h.from[1]);
+            h.from[2] = xf32((long double)sz + h.from[2]);
+        }
+        if (nh < 2) {                                                   /* one plane: the move projected onto it */
+            float e[3];                                                 /* var_54 */
+            e[0] = xf32((long double)h.dir[0] + h.from[0]);
+            e[1] = xf32((long double)h.dir[1] + h.from[1]);
+            e[2] = xf32((long double)h.dir[2] + h.from[2]);
+            float pa[3], pb[3];                                         /* var_3C, var_48 */
+            plane_project(&hb[0].pl, pa, h.from);
+            plane_project(&(*w->hits)[0].pl, pb, e);
+            h.unit_ok = 0;
+            h.len_ok = 0;
+            h.ud_ok = 0;
+            h.dir[0] = xf32((long double)pb[0] - pa[0]);
+            h.dir[1] = xf32((long double)pb[1] - pa[1]);
+            h.dir[2] = xf32((long double)pb[2] - pa[2]);
+            skip_push((*w->hits)[0].tri);
+        } else {                                                        /* the crease of the two most facing planes */
+            float best = 2.0f;                                          /* var_C4 (.rdata 0x52eb18) */
+            int32_t i1 = -1;                                            /* ebx */
+            if ((int32_t)nh <= 0) continue;                             /* cmp ebp, 0: jle */
+            for (int32_t i = 0; i < (int32_t)nh; i++) {
+                seg_unit_ok(&h);                                        /* inlined (0x4ce9df..; already cached) */
+                const float d = xf32(((long double)hb[i].pl.n[1] * h.unit[1] + (long double)hb[i].pl.n[0] * h.unit[0]) +
+                                     (long double)h.unit[2] * hb[i].pl.n[2]);
+                if (best > d) {                                         /* fcomp best, d: test ah,41h jnz — NaN keeps */
+                    best = d;
+                    i1 = i;
+                }
+            }
+            if (i1 == -1) continue;
+            float best2 = 2.0f;                                         /* var_C4 */
+            int32_t i2 = -1;                                            /* var_108 */
+            for (int32_t j = 0; j < (int32_t)*w->nhits; j++) {
+                if (j == i1) continue;
+                seg_unit_ok(&h);                                        /* inlined (0x4ceafd..) */
+                const float d = xf32(((long double)hb[j].pl.n[1] * h.unit[1] + (long double)hb[j].pl.n[0] * h.unit[0]) +
+                                     (long double)hb[j].pl.n[2] * h.unit[2]);
+                if (best2 > d) {
+                    best2 = d;
+                    i2 = j;
+                }
+            }
+            if (i2 == -1) continue;
+            const gscontact *A = &hb[i1], *B = &hb[i2];
+            const float c0 = xf32((long double)A->pl.n[2] * B->pl.n[1] - (long double)B->pl.n[2] * A->pl.n[1]);
+            const float c1 = xf32((long double)A->pl.n[0] * B->pl.n[2] - (long double)A->pl.n[2] * B->pl.n[0]);
+            const float c2 = xf32((long double)B->pl.n[0] * A->pl.n[1] - (long double)B->pl.n[1] * A->pl.n[0]);
+            float cw[3];                                                /* var_D0, var_CC, var_C8 */
+            cw[0] = xf32((long double)fabsf(c0) * h.dir[0]);
+            cw[1] = xf32((long double)fabsf(c1) * h.dir[1]);
+            cw[2] = xf32((long double)fabsf(c2) * h.dir[2]);
+            const float wl = sqrt_tab(xf32(((long double)cw[0] * cw[0] + (long double)cw[1] * cw[1]) +
+                                           (long double)cw[2] * cw[2]));   /* var_B4 */
+            if (0.0f < wl) {                                            /* fcom 0, wl: test ah,5 jp — NaN: (0, len, 0) */
+                if (!h.len_ok) h.len = vec3_length(h.dir);              /* inlined; len_ok not set (sic) */
+                const float sk = xf32((long double)h.len / wl);
+                cw[0] = xf32((long double)sk * cw[0]);
+                cw[1] = xf32((long double)sk * cw[1]);
+                cw[2] = xf32((long double)sk * cw[2]);
+            } else {
+                cw[0] = 0.0f;
+                if (!h.len_ok) h.len = vec3_length(h.dir);              /* inlined; len_ok not set (sic) */
+                cw[1] = h.len;
+                cw[2] = 0.0f;
+            }
+            if (!h.unit_ok) vec3_normalize(h.unit, h.dir);              /* inlined; unit_ok not set (cleared next) */
+            h.unit_ok = 0;
+            h.len_ok = 0;
+            h.ud_ok = 0;
+            const float d = xf32(((long double)cw[1] * h.unit[1] + (long double)cw[0] * h.unit[0]) + (long double)cw[2] * h.unit[2]);
+            h.dir[0] = xf32((long double)cw[0] * d);
+            h.dir[1] = xf32((long double)cw[1] * d);
+            h.dir[2] = xf32((long double)d * cw[2]);
+            skip_push(A->tri);
+            skip_push((*w->hits)[i2].tri);
+        }
+        /* a move turned against the start's stops: fcomp dot, 0.0f: test ah,5 jp — NaN keeps */
+        const float od = xf32(((long double)h0.dir[0] * h.dir[0] + (long double)h0.dir[1] * h.dir[1]) + (long double)h0.dir[2] * h.dir[2]);
+        if (od < 0.0f) {
+            h.unit_ok = 0;
+            h.len_ok = 0;
+            h.ud_ok = 0;
+            h.dir[0] = 0.0f;                                            /* .rdata 0x537390 / 0x537394 / 0x537398 */
+            h.dir[1] = 0.0f;
+            h.dir[2] = 0.0f;
+        }
+        memcpy(push, h.dir, sizeof h.dir);
+    } while (left);
+
+    push[0] = xf32((long double)push[0] * r[0]);
+    push[1] = xf32((long double)r[1] * push[1]);
+    push[2] = xf32((long double)push[2] * r[2]);
+    res[0] = xf32((long double)h.from[0] * r[0]);
+    res[1] = xf32((long double)r[1] * h.from[1]);
+    res[2] = xf32((long double)h.from[2] * r[2]);
+    return res;
+}
+
+/* the contact into the list (0x4ce3b8..0x4ce49c): with contacts listed, one whose t differs from the first's by more than
+ * 1e-5 (|t − t0| a float; NaN: the same) replaces them when earlier, is dropped when later; at the same t it is dropped
+ * when its normal is within 0.99999 (dot) of a listed one's */
+static void hits_add(gtri *tri, const gplane *pl, float t, int32_t kind)
+{
+    const gcast_sweep_refs *w = &g_gcast_sweep;
+    const uint32_t n = *w->nhits;                                       /* esi */
+    if (n) {
+        const gscontact *hb = *w->hits;                                  /* edx */
+        const float dt = fabsf(xf32((long double)t - hb[0].t));        /* var_2A4, twice (fabs) */
+        if (dt > 1e-5f) {                                               /* fcomp 1e-5f: test ah,41h jnz — NaN: the same t */
+            if (hb[0].t > t) *w->nhits = 0;                             /* fcomp t0, t: test ah,41h jnz */
+            else if (hb[0].t < t) return;                               /* test ah,5 jnp */
+        } else {
+            for (uint32_t i = 0; i < n; i++) {
+                const float d = xf32(((long double)hb[i].pl.n[0] * pl->n[0] + (long double)hb[i].pl.n[1] * pl->n[1]) +
+                                     (long double)hb[i].pl.n[2] * pl->n[2]);
+                if (d > 0x1.fffebp-1) return;                           /* fld qword .rdata 0x537c78: test ah,41h jz */
+            }
+        }
+    }
+    gscontact c;                                                         /* var_BC */
+    c.tri = tri;
+    memcpy(&c.pl, pl, sizeof c.pl);
+    c.t = t;
+    c.kind = kind;
+    hits_push(&c);
+}
+
+/* FUN_004cd810 (cdecl; r unused but passed on): each scaled triangle (the block and its count read once; the zero tail
+ * included) not marked (then marked) and not on the skip list, the head's start in front of its plane (0 < dist, NaN
+ * too): the ray from the start's nearest sphere point (from − n) along the move's unit at the plane (0x4cc9e0; parallel:
+ * none) gives t; the sphere already touching it (0x4cd4e0): kind 4, t = |nearest − from| − 1, the plane through the
+ * nearest point facing from. Else the plane's point p = (from − n) + unit × t: inside the face (1e-5 slack) kind 1 when
+ * t ≥ −2e-5, the triangle's plane; outside, the nearest edge point c (0x4ccdb0; ea its edge's start, eb the corner off the
+ * edge — the edge case's e = eb − ea is the start's other side, sic) and a plane through c with the face's normal: a
+ * corner (c not within its edge) kind 3 — the ray back from c along −unit at the sphere (0x4ccfe0) gives t, the plane
+ * through c facing the sphere centre there, kept when the move does not leave it, its normal is not against the face's
+ * and both ea and eb are behind it; within the edge kind 2 — the edge's plane through eb (normal unit × e), from
+ * projected onto it within 0.999² of from, the line ea → eb's nearest point to that, the ray from it back at the sphere,
+ * the centre there (q); q's move hits the plane through ea across the edge at a point between ea and eb (2^-23 slack),
+ * the plane through c facing q has the triangle's centre behind it, faces with the face, and the ray from q along unit
+ * at it has t ≥ 1. Kinds 1-3 then need t ≤ |move| (cached) and the move into the plane (unit · n < 0, NaN too). The
+ * contact goes to the list (hits_add). */
+void sweep_contacts(float r, gseg *h)
+{
+    const gcast_sweep_refs *w = &g_gcast_sweep;
+    const uint32_t n = *w->ntris;
+    gtri *tri = *w->tris;                                               /* the cursor var_294 (its mark) */
+    for (uint32_t left = n; left; left--, tri++) {                      /* var_234 */
+        if (tri->mark) continue;
+        tri->mark = 1;
+        {
+            const uint32_t ns = *w->nskip;
+            if (ns) {
+                gtri *const *sk = *w->skip;
+                uint32_t k;
+                for (k = 0; k < ns; k++)
+                    if (sk[k] == tri) break;
+                if (k < ns) continue;
+            }
+        }
+        if (0.0f >= plane_dist(&tri->pl, h->from)) continue;           /* fldz; fcom d: test ah,1 jz — NaN goes on */
+        float q[3];                                                     /* var_2A0 (v45) */
+        q[0] = xf32((long double)h->from[0] - tri->pl.n[0]);
+        q[1] = xf32((long double)h->from[1] - tri->pl.n[1]);
+        q[2] = xf32((long double)h->from[2] - tri->pl.n[2]);
+        seg_unit_ok(h);
+        gsegray rq;                                                     /* var_218 */
+        memcpy(rq.s.from, q, sizeof q);
+        rq.s.unit[0] = rq.s.unit[1] = rq.s.unit[2] = rq.s.ud = rq.s.len = 0.0f;
+        memcpy(rq.s.dir, h->unit, sizeof rq.s.dir);
+        rq.s.unit_ok = rq.s.len_ok = rq.s.ud_ok = 0;
+        float t;                                                        /* var_2A8 */
+        if (!plane_ray(&tri->pl, &rq.r, &t)) continue;
+        gplane pl;                                                      /* var_290 (v49) */
+        int32_t kind;                                                   /* var_2AC / ebx */
+        float c[3];                                                     /* var_260 */
+        if (tri_sphere_near(r, tri, h->from, c)) {                      /* already touching */
+            float d[3];                                                 /* var_134 */
+            d[0] = xf32((long double)c[0] - h->from[0]);
+            d[1] = xf32((long double)c[1] - h->from[1]);
+            d[2] = xf32((long double)c[2] - h->from[2]);
+            t = xf32((long double)vec3_length(d) - 1.0L);               /* fsub qword .rdata 0x52c080 */
+            float e[3];                                                 /* var_140 */
+            e[0] = xf32((long double)h->from[0] - c[0]);
+            e[1] = xf32((long double)h->from[1] - c[1]);
+            e[2] = xf32((long double)h->from[2] - c[2]);
+            memcpy(pl.p, c, sizeof c);                                  /* retail builds it in var_218, copies 0x20 */
+            plane_set(&pl, e);
+            hits_add(tri, &pl, t, 4);
+            continue;
+        }
+        seg_unit_ok(h);
+        float pp[3];                                                    /* var_164 */
+        {
+            const float sx = xf32((long double)h->unit[0] * t);
+            const float sy = xf32((long double)h->unit[1] * t);
+            const float sz = xf32((long double)t * h->unit[2]);
+            pp[0] = xf32((long double)sx + q[0]);
+            pp[1] = xf32((long double)sy + q[1]);
+            pp[2] = xf32((long double)sz + q[2]);
+        }
+        if (tri_has_point(tri, pp, 1e-5f)) {                            /* .rdata 0x532bc0 */
+            if (t < -2e-5f) continue;                                   /* fcom t, .rdata 0x537c80: test ah,5 jnp — NaN on */
+            memcpy(&pl, &tri->pl, sizeof pl);
+            kind = 1;
+        } else {
+            const float *ea, *eb;                                       /* var_238, var_23C */
+            float ce[3];                                                /* var_26C */
+            const uint8_t on_edge = tri_edge_near(tri, ce, pp, &ea, &eb);
+            pl.len = tri->pl.len;
+            memcpy(pl.n, tri->pl.n, sizeof pl.n);
+            memcpy(pl.p, ce, sizeof ce);
+            pl.d = -xf32(((long double)ce[0] * pl.n[0] + (long double)ce[1] * pl.n[1]) + (long double)ce[2] * pl.n[2]);
+            if (!on_edge) {                                             /* a corner */
+                seg_unit_ok(h);
+                float nu[3] = { -h->unit[0], -h->unit[1], -h->unit[2] };   /* var_14C */
+                gseg rv;                                                /* var_EC */
+                seg_init(&rv, pl.p, nu);
+                if (!seg_sphere(r, h->from, &rv, &t)) continue;
+                seg_unit_ok(h);
+                const float sx = xf32((long double)h->unit[0] * t);     /* var_194.. */
+                const float sy = xf32((long double)h->unit[1] * t);
+                const float sz = xf32((long double)t * h->unit[2]);
+                q[0] = xf32((long double)ce[0] - sx);                   /* var_248.. */
+                q[1] = xf32((long double)ce[1] - sy);
+                q[2] = xf32((long double)ce[2] - sz);
+                float e[3];                                             /* var_11C */
+                e[0] = xf32((long double)h->from[0] - q[0]);
+                e[1] = xf32((long double)h->from[1] - q[1]);
+                e[2] = xf32((long double)h->from[2] - q[2]);
+                plane_set(&pl, e);
+                float f[3];                                             /* var_188 */
+                f[0] = xf32((long double)h->from[0] - pl.p[0]);
+                f[1] = xf32((long double)h->from[1] - pl.p[1]);
+                f[2] = xf32((long double)h->from[2] - pl.p[2]);
+                const float dd = xf32(((long double)h->dir[1] * f[1] + (long double)h->dir[0] * f[0]) + (long double)h->dir[2] * f[2]);
+                if (0.0f < dd) continue;                                /* fldz; fcom dd: test ah,5 jnp — NaN goes on */
+                const float nn = xf32(((long double)tri->pl.n[1] * pl.n[1] + (long double)tri->pl.n[0] * pl.n[0]) +
+                                      (long double)tri->pl.n[2] * pl.n[2]);
+                if (0.0f > nn) continue;                                /* fcomp 0, nn: test ah,41h jz — NaN goes on */
+                if (plane_dist(&pl, ea) > 0.0f) continue;               /* fcomp .rdata 0x52be64: test ah,41h jz */
+                if (plane_dist(&pl, eb) > 0.0f) continue;
+                kind = 3;
+            } else {                                                    /* within an edge */
+                float e[3];                                             /* var_230 */
+                e[0] = xf32((long double)eb[0] - ea[0]);
+                e[1] = xf32((long double)eb[1] - ea[1]);
+                e[2] = xf32((long double)eb[2] - ea[2]);
+                vec3_normalize(e, e);
+                seg_unit_ok(h);
+                float nr[3];                                            /* var_128: unit × e */
+                nr[0] = xf32((long double)h->unit[1] * e[2] - (long double)e[1] * h->unit[2]);
+                nr[1] = xf32((long double)e[0] * h->unit[2] - (long double)e[2] * h->unit[0]);
+                nr[2] = xf32((long double)e[1] * h->unit[0] - (long double)e[0] * h->unit[1]);
+                gseg pe;                                                /* var_60 */
+                seg_init(&pe, eb, nr);
+                float pr[3];                                            /* var_224 */
+                seg_plane_project(&pe, pr, h->from);
+                float f[3];                                             /* var_1C4 */
+                f[0] = xf32((long double)pr[0] - h->from[0]);
+                f[1] = xf32((long double)pr[1] - h->from[1]);
+                f[2] = xf32((long double)pr[2] - h->from[2]);
+                const float sq = xf32(((long double)f[0] * f[0] + (long double)f[1] * f[1]) + (long double)f[2] * f[2]);
+                if (sq >= 0x1.ff7ceep-1) continue;                      /* fcomp qword .rdata 0x537c70: test ah,1 jz */
+                float lp[3];                                            /* var_158 */
+                line_near(lp, ea, eb, pr);
+                float ld[3];                                            /* var_F8 */
+                ld[0] = xf32((long double)pr[0] - lp[0]);
+                ld[1] = xf32((long double)pr[1] - lp[1]);
+                ld[2] = xf32((long double)pr[2] - lp[2]);
+                seg_init(&rq.s, lp, ld);
+                float t2;                                               /* var_270 */
+                if (!seg_sphere(r, h->from, &rq.s, &t2)) continue;
+                const float *u = seg_unit(&rq.s);
+                {
+                    const float sx = xf32((long double)u[0] * t2);      /* var_17C.. */
+                    const float sy = xf32((long double)u[1] * t2);
+                    const float sz = xf32((long double)t2 * u[2]);
+                    q[0] = xf32((long double)rq.s.from[0] + sx);        /* var_254.. */
+                    q[1] = xf32((long double)rq.s.from[1] + sy);
+                    q[2] = xf32((long double)rq.s.from[2] + sz);
+                }
+                float d[3];                                             /* var_1E8 */
+                d[0] = xf32((long double)eb[0] - ea[0]);
+                d[1] = xf32((long double)eb[1] - ea[1]);
+                d[2] = xf32((long double)eb[2] - ea[2]);
+                u = seg_unit(h);
+                const float m0 = xf32((long double)u[2] * d[1] - (long double)u[1] * d[2]);   /* var_1A0: d × unit */
+                const float m1 = xf32((long double)u[0] * d[2] - (long double)d[0] * u[2]);
+                const float m2 = xf32((long double)d[0] * u[1] - (long double)u[0] * d[1]);
+                float kv[3];                                            /* var_1D0: m × d */
+                kv[0] = xf32((long double)m1 * d[2] - (long double)m2 * d[1]);
+                kv[1] = xf32((long double)m2 * d[0] - (long double)m0 * d[2]);
+                kv[2] = xf32((long double)m0 * d[1] - (long double)m1 * d[0]);
+                vec3_normalize(kv, kv);
+                gseg pk;                                                /* var_90 */
+                seg_init(&pk, ea, kv);
+                u = seg_unit(h);
+                gseg rw;                                                /* var_EC */
+                seg_init(&rw, q, u);
+                seg_plane_ray(&pk, &rw, &t2);
+                u = seg_unit(&rw);
+                float x[3];                                             /* var_104 */
+                {
+                    const float sx = xf32((long double)u[0] * t2);      /* var_1B8.. */
+                    const float sy = xf32((long double)u[1] * t2);
+                    const float sz = xf32((long double)t2 * u[2]);
+                    x[0] = xf32((long double)rw.from[0] + sx);
+                    x[1] = xf32((long double)rw.from[1] + sy);
+                    x[2] = xf32((long double)rw.from[2] + sz);
+                }
+                if (!seg_within(ea, eb, x, 0x1p-23f)) continue;         /* .rdata 0x52ff38 */
+                float e2[3];                                            /* var_110 */
+                e2[0] = xf32((long double)h->from[0] - q[0]);
+                e2[1] = xf32((long double)h->from[1] - q[1]);
+                e2[2] = xf32((long double)h->from[2] - q[2]);
+                plane_set(&pl, e2);
+                if (0.0f < plane_dist(&pl, tri->center)) continue;      /* fldz; fcom: test ah,5 jnp — NaN goes on */
+                const float nn = xf32(((long double)tri->pl.n[1] * pl.n[1] + (long double)tri->pl.n[0] * pl.n[0]) +
+                                      (long double)tri->pl.n[2] * pl.n[2]);
+                if (0.0f > nn) continue;                                /* test ah,41h jz — NaN goes on */
+                u = seg_unit(h);
+                gsegray rs;                                             /* var_30 */
+                seg_init(&rs.s, q, u);
+                plane_ray(&pl, &rs.r, &t);                              /* AL unused */
+                if (t < 1.0f) continue;                                 /* fld1; fcom: test ah,5 jnp — NaN goes on */
+                kind = 2;
+            }
+        }
+        if (!h->len_ok) {
+            h->len = vec3_length(h->dir);
+            h->len_ok = 1;
+        }
+        if (h->len < t) continue;                                       /* fcomp len, t: test ah,5 jnp — NaN goes on */
+        seg_unit_ok(h);
+        const float dn = xf32(((long double)h->unit[1] * pl.n[1] + (long double)pl.n[0] * h->unit[0]) + (long double)h->unit[2] * pl.n[2]);
+        if (dn >= 0.0f) continue;                                       /* fcomp .rdata 0x52be64: test ah,1 jz — NaN on */
+        hits_add(tri, &pl, t, kind);
+    }
+}
+
+/* FUN_004cca70 (thiscall, retn 8): the triangle scaled by s into dst — s = 1: the 0x60 bytes copied; else (NaN too) the
+ * corners × s (floats), the centre redone (0x435e90), the normal copied, len × s and d × s (floats; len scales by s, not
+ * s², sic), the rest (+0x44..+0x60: the mark, kind, colours) copied */
+void tri_scale(gtri *dst, const gtri *src, float s)
+{
+    if (s == 1.0f) {                                                    /* fucom s, 1: test ah,44h jnp */
+        memcpy(dst, src, sizeof *dst);
+        return;
+    }
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 3; j++) dst->v[i][j] = xf32((long double)src->v[i][j] * s);
+    dst->pl.p[0] = xf32((long double)s * src->pl.p[0]);
+    dst->pl.p[1] = xf32((long double)src->pl.p[1] * s);
+    dst->pl.p[2] = xf32((long double)s * src->pl.p[2]);
+    tri_center(dst);
+    memcpy(dst->pl.n, src->pl.n, sizeof dst->pl.n);
+    dst->pl.len = xf32((long double)src->pl.len * s);
+    dst->pl.d = xf32((long double)s * src->pl.d);
+    memcpy(dst->unk_44, src->unk_44, sizeof *dst - offsetof(gtri, unk_44));   /* rep movsd 7 */
+}
+
+/* FUN_004cc5a0 (cdecl): the triangle appended to the skip list (grown when full: n ≥ cap, unsigned — cap doubled stored
+ * first, new[] of cap × 4 (−1 on overflow), the n pointers copied, the old block deleted) */
+void skip_push(gtri *t)
+{
+    const gcast_sweep_refs *w = &g_gcast_sweep;
+    if (*w->nskip >= *w->scap) {
+        const uint32_t cap = *w->scap * 2u;
+        *w->scap = cap;
+        const uint64_t size = (uint64_t)cap * 4u;
+        gtri **p = g_sys.new_arr(size >> 32 ? 0xffffffffu : (uint32_t)size);
+        gtri **old = *w->skip;
+        const uint32_t used = *w->nskip * 4u;
+        if (used) memcpy(p, old, used);                                 /* _memcpy */
+        if (old) g_sys.delete_arr(old);
+        *w->skip = p;
+    }
+    (*w->skip)[*w->nskip] = t;
+    ++*w->nskip;
+}
+
+/* FUN_004ccf50 (cdecl): the contact appended (grown when full: n ≥ cap — cap doubled stored first, new[] of cap × 0x2C
+ * (−1 on overflow), the n contacts copied, the old block deleted); n raised before the copy (rep movsd 0xB) */
+void hits_push(const gscontact *c)
+{
+    const gcast_sweep_refs *w = &g_gcast_sweep;
+    if (*w->nhits >= *w->hcap) {
+        const uint32_t cap = *w->hcap * 2u;
+        *w->hcap = cap;
+        const uint64_t size = (uint64_t)cap * 0x2cu;
+        gscontact *p = g_sys.new_arr(size >> 32 ? 0xffffffffu : (uint32_t)size);
+        gscontact *old = *w->hits;
+        const uint32_t used = *w->nhits * 0x2cu;
+        if (used) memcpy(p, old, used);                                 /* _memcpy */
+        if (old) g_sys.delete_arr(old);
+        *w->hits = p;
+    }
+    const uint32_t n = *w->nhits;
+    *w->nhits = n + 1u;
+    memcpy(&(*w->hits)[n], c, sizeof *c);
+}
+
+/* FUN_004cc950 (thiscall; EAX): the head's unit, cached (0x4039a0 once unit_ok is 0) */
+float *seg_unit(gseg *h)
+{
+    seg_unit_ok(h);
+    return h->unit;
+}
+
+/* FUN_004cd2c0 (thiscall; st0): ud = −((unit.y·from.y + unit.x·from.x) + unit.z·from.z) (the sum a float), cached */
+float seg_ud(gseg *h)
+{
+    if (!h->ud_ok) {
+        seg_unit_ok(h);
+        const float s = xf32(((long double)h->unit[1] * h->from[1] + (long double)h->unit[0] * h->from[0]) +
+                             (long double)h->unit[2] * h->from[2]);
+        h->ud_ok = 1;
+        h->ud = -s;
+    }
+    return h->ud;
+}
+
+/* FUN_004cd350 (thiscall on the plane, retn 4; st0): p's distance to the plane along −n — a stack head from p along −n
+ * (unit, ud, len 0, flags clear) cast at it (0x4cc9e0; parallel: 0); retail returns t from its own argument slot */
+float plane_dist(const gplane *pl, const float *p)
+{
+    gsegray h;                                                          /* var_30 */
+    memcpy(h.s.from, p, sizeof h.s.from);
+    h.s.dir[0] = -pl->n[0];
+    h.s.dir[1] = -pl->n[1];
+    h.s.dir[2] = -pl->n[2];
+    h.s.unit[0] = h.s.unit[1] = h.s.unit[2] = h.s.ud = h.s.len = 0.0f;
+    h.s.unit_ok = h.s.len_ok = h.s.ud_ok = 0;
+    float t;                                                            /* arg_0 */
+    plane_ray(pl, &h.r, &t);
+    return t;
+}
+
+/* FUN_004cd3e0 (thiscall on the plane, retn 8): out = p − n × dist (0x4cd350; each a float; p read before out is
+ * written); retail keeps dist in the argument slot p */
+void plane_project(const gplane *pl, float *out, const float *p)
+{
+    const float t = plane_dist(pl, p);
+    const float sx = xf32((long double)pl->n[0] * t);
+    const float sy = xf32((long double)pl->n[1] * t);
+    const float sz = xf32((long double)t * pl->n[2]);
+    const float ox = xf32((long double)p[0] - sx);
+    const float oy = xf32((long double)p[1] - sy);
+    const float oz = xf32((long double)p[2] - sz);
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+}
+
+/* FUN_004cd5f0 (thiscall on a plane head, retn 8; AL): *t = 0; both units cached (r's first); den = pl.unit · r.unit (a
+ * float, in the argument slot t) — 0: no (NaN goes on); else *t = −((ud as cached) + pl.unit · r.from (a float, in the
+ * slot r)) / den */
+uint8_t seg_plane_ray(gseg *pl, gseg *r, float *t)
+{
+    *t = 0.0f;
+    seg_unit_ok(r);
+    seg_unit_ok(pl);
+    const float den = xf32(((long double)pl->unit[1] * r->unit[1] + (long double)pl->unit[0] * r->unit[0]) +
+                           (long double)pl->unit[2] * r->unit[2]);
+    if (0.0f == den) return 0;                                          /* fldz; fcomp den: test ah,44h jp */
+    seg_unit_ok(pl);
+    const float num = xf32(((long double)pl->unit[1] * r->from[1] + (long double)r->from[0] * pl->unit[0]) +
+                           (long double)pl->unit[2] * r->from[2]);
+    *t = xf32(-(((long double)seg_ud(pl) + num) / den));
+    return 1;
+}
+
+/* FUN_004cd6c0 (thiscall on a plane head, retn 4; st0): p's distance to it along −unit — a stack head from p along
+ * −unit cast at it (0x4cd5f0; parallel: 0); retail returns t from its own argument slot */
+float seg_plane_dist(gseg *pl, const float *p)
+{
+    seg_unit_ok(pl);
+    gseg h;                                                             /* var_30 */
+    memcpy(h.from, p, sizeof h.from);
+    h.dir[0] = -pl->unit[0];
+    h.dir[1] = -pl->unit[1];
+    h.dir[2] = -pl->unit[2];
+    h.unit[0] = h.unit[1] = h.unit[2] = h.ud = h.len = 0.0f;
+    h.unit_ok = h.len_ok = h.ud_ok = 0;
+    float t;                                                            /* arg_0 */
+    seg_plane_ray(pl, &h, &t);
+    return t;
+}
+
+/* FUN_004cd770 (thiscall on a plane head, retn 8; EAX: out): out = p − unit × dist (0x4cd6c0; floats; p read before out
+ * is written); retail keeps dist in the argument slot p */
+float *seg_plane_project(gseg *pl, float *out, const float *p)
+{
+    const float t = seg_plane_dist(pl, p);
+    seg_unit_ok(pl);
+    const float sx = xf32((long double)pl->unit[0] * t);
+    const float sy = xf32((long double)pl->unit[1] * t);
+    const float sz = xf32((long double)t * pl->unit[2]);
+    const float ox = xf32((long double)p[0] - sx);
+    const float oy = xf32((long double)p[1] - sy);
+    const float oz = xf32((long double)p[2] - sz);
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+    return out;
+}
+
+/* FUN_00427590 (thiscall, retn 8): from, dir copied (dwords), unit / ud / len 0, the flags cleared */
+void seg_init(gseg *h, const float *from, const float *dir)
+{
+    memcpy(h->from, from, sizeof h->from);
+    memcpy(h->dir, dir, sizeof h->dir);
+    h->unit[0] = 0.0f;
+    h->unit[1] = 0.0f;
+    h->unit[2] = 0.0f;
+    h->unit_ok = 0;
+    h->ud = 0.0f;
+    h->len_ok = 0;
+    h->len = 0.0f;
+    h->ud_ok = 0;
+}
+
+/* FUN_004ccfe0 (cdecl; AL; r unused): the head's ray at the unit sphere about c — w = c − from (floats), |w|² (a float,
+ * in the argument slot h), b = unit · w (cached unit; a float, in the slot c), disc = 1 − (|w|² − b²) (a float): below 0
+ * no (NaN goes on); else *t = b − table root (disc) */
+uint8_t seg_sphere(float r, const float *c, gseg *h, float *t)
+{
+    float w[3];                                                         /* var_C */
+    w[0] = xf32((long double)c[0] - h->from[0]);
+    w[1] = xf32((long double)c[1] - h->from[1]);
+    w[2] = xf32((long double)c[2] - h->from[2]);
+    const float sq = xf32(((long double)w[0] * w[0] + (long double)w[1] * w[1]) + (long double)w[2] * w[2]);
+    seg_unit_ok(h);                                                     /* its flag read before w (no aliasing) */
+    const float b = xf32(((long double)h->unit[1] * w[1] + (long double)h->unit[0] * w[0]) + (long double)h->unit[2] * w[2]);
+    const float disc = xf32(1.0L - ((long double)sq - (long double)b * b));
+    if (0.0f > disc) return 0;                                          /* fldz; fcomp disc: test ah,41h jnz */
+    *t = xf32((long double)b - sqrt_tab(disc));
+    return 1;
+}
+
+/* FUN_004cc840 (cdecl; EAX: out): the line a → b's nearest point to p — u = b − a normalised (in place), d = (p − a) · u
+ * (floats; d in the argument slot b), out = a + u × d (floats; read before written) */
+float *line_near(float *out, const float *a, const float *b, const float *p)
+{
+    float u[3];                                                         /* var_18 */
+    u[0] = xf32((long double)b[0] - a[0]);
+    u[1] = xf32((long double)b[1] - a[1]);
+    u[2] = xf32((long double)b[2] - a[2]);
+    vec3_normalize(u, u);
+    float v[3];                                                         /* var_C */
+    v[0] = xf32((long double)p[0] - a[0]);
+    v[1] = xf32((long double)p[1] - a[1]);
+    v[2] = xf32((long double)p[2] - a[2]);
+    const float d = xf32(((long double)v[0] * u[0] + (long double)u[1] * v[1]) + (long double)v[2] * u[2]);
+    const float sx = xf32((long double)u[0] * d);
+    const float sy = xf32((long double)u[1] * d);
+    const float sz = xf32((long double)u[2] * d);
+    const float ox = xf32((long double)a[0] + sx);
+    const float oy = xf32((long double)sy + a[1]);
+    const float oz = xf32((long double)a[2] + sz);
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+    return out;
+}
+
+/* FUN_004cc6f0 (cdecl; AL: within): the segment a → b's nearest point to p — u = b − a normalised (its length in the
+ * argument slot a), d = (p − a) · u (a float, in the slot b): d < 0: out = a, 0; len < d² (the length against d², sic):
+ * out = b, 0 (NaN goes on in both); else out = a + u × d (floats), 1 */
+uint8_t seg_near(float *out, const float *a, const float *b, const float *p)
+{
+    float u[3];                                                         /* var_18 */
+    u[0] = xf32((long double)b[0] - a[0]);
+    u[1] = xf32((long double)b[1] - a[1]);
+    u[2] = xf32((long double)b[2] - a[2]);
+    float v[3];                                                         /* var_C */
+    v[0] = xf32((long double)p[0] - a[0]);
+    v[1] = xf32((long double)p[1] - a[1]);
+    v[2] = xf32((long double)p[2] - a[2]);
+    const float len = vec3_normalize(u, u);
+    const float d = xf32(((long double)v[0] * u[0] + (long double)u[1] * v[1]) + (long double)v[2] * u[2]);
+    if (d < 0.0f) {                                                     /* fldz; fld d; fcom: test ah,5 jp */
+        memcpy(out, a, 12);
+        return 0;
+    }
+    if ((long double)len < (long double)d * d) {                        /* fcompp len, d²: test ah,5 jp */
+        memcpy(out, b, 12);
+        return 0;
+    }
+    const float sx = xf32((long double)u[0] * d);
+    const float sy = xf32((long double)u[1] * d);
+    const float sz = xf32((long double)u[2] * d);
+    const float ox = xf32((long double)a[0] + sx);
+    const float oy = xf32((long double)sy + a[1]);
+    const float oz = xf32((long double)a[2] + sz);
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+    return 1;
+}
+
+/* |c − p|², each difference and the sum stored as floats (0x4ccdb0 / 0x4cd4e0's copies: the order of the squares'
+ * sum does not change it) */
+static float dist2(const float *c, const float *p)
+{
+    const float x = xf32((long double)c[0] - p[0]);
+    const float y = xf32((long double)c[1] - p[1]);
+    const float z = xf32((long double)c[2] - p[2]);
+    return xf32(((long double)x * x + (long double)y * y) + (long double)z * z);
+}
+
+/* FUN_004ccdb0 (thiscall on the triangle, retn 10h; AL: the kept point within its edge): the edges v2 → v0, v0 → v1,
+ * v1 → v2 (0x4cc6f0), the nearest to p kept (a later one only when strictly nearer; NaN keeps): out = its point, *ea =
+ * its start, *eb = the corner off it (v1, v2, v0 — not the edge's end, sic). Retail keeps the kept AL in the low byte of
+ * its argument slot p */
+uint8_t tri_edge_near(const gtri *t, float *out, const float *p, const float **ea, const float **eb)
+{
+    const float *v0 = t->v[0], *v1 = t->v[1], *v2 = t->pl.p;
+    float c0[3], c1[3], c2[3];                                          /* var_24, var_18, var_C */
+    uint8_t k = seg_near(c0, v2, v0, p);
+    float best = dist2(c0, p);                                          /* var_40 */
+    const float *bp = c0, *a = v2, *b = v1;                             /* ebx, var_38, var_3C */
+    const uint8_t k1 = seg_near(c1, v0, v1, p);
+    const float d1 = dist2(c1, p);
+    if (best > d1) {                                                    /* fcomp best, d1: test ah,41h jnz */
+        best = d1;
+        bp = c1;
+        a = v0;
+        b = v2;
+        k = k1;
+    }
+    const uint8_t k2 = seg_near(c2, v1, v2, p);
+    const float d2 = dist2(c2, p);
+    if (best > d2) {                                                    /* fcompp best, d2: test ah,41h jnz */
+        bp = c2;
+        a = v1;
+        b = v0;
+        k = k2;
+    }
+    *ea = a;
+    *eb = b;
+    memcpy(out, bp, 12);
+    return k;
+}
+
+/* FUN_004cc660 (cdecl; EAX 1 / 0): (a − c) · (b − c) (floats; the dot in the argument slot b) not above k (NaN: 0) */
+uint32_t seg_within(const float *a, const float *b, const float *c, float k)
+{
+    const float bx = xf32((long double)b[0] - c[0]);                    /* var_C.. */
+    const float by = xf32((long double)b[1] - c[1]);
+    const float bz = xf32((long double)b[2] - c[2]);
+    const float ax = xf32((long double)a[0] - c[0]);                    /* var_18.. */
+    const float ay = xf32((long double)a[1] - c[1]);
+    const float az = xf32((long double)a[2] - c[2]);
+    const float d = xf32(((long double)ax * bx + (long double)by * ay) + (long double)az * bz);
+    return k >= d ? 1u : 0u;                                            /* fcompp k, d: test ah,1 jnz */
+}
+
+/* FUN_004cd4e0 (cdecl; AL; r unused): the triangle's nearest point to c within the unit sphere — dist (0x4cd350; in
+ * the argument slot t) above 0.99999: no (NaN goes on); out = c − n × dist (floats); inside the face (no slack): yes;
+ * else out = its nearest edge point (0x4ccdb0 on out itself), yes when |out − c|² (a float) ≤ 0.999 (NaN too) */
+uint8_t tri_sphere_near(float r, const gtri *t, const float *c, float *out)
+{
+    const float d = plane_dist(&t->pl, c);
+    if (d > 0x1.fffebp-1) return 0;                                     /* fcom qword .rdata 0x537c78: test ah,41h jnz */
+    const float sx = xf32((long double)t->pl.n[0] * d);
+    const float sy = xf32((long double)t->pl.n[1] * d);
+    const float sz = xf32((long double)d * t->pl.n[2]);
+    const float ox = xf32((long double)c[0] - sx);
+    const float oy = xf32((long double)c[1] - sy);
+    const float oz = xf32((long double)c[2] - sz);
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+    if (tri_has_point(t, out, 0.0f)) return 1;
+    const float *ea, *eb;                                               /* var_1C, arg_4 */
+    tri_edge_near(t, out, out, &ea, &eb);
+    if (dist2(out, c) > 0x1.ff7ceep-1) return 0;                        /* fcomp qword .rdata 0x537c70: test ah,41h jnz */
     return 1;
 }

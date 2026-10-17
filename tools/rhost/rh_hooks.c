@@ -86,6 +86,7 @@
 #include "gai.h"
 #include "gcast.h"
 #include "gactidle.h"
+#include "gmotion.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -158,7 +159,13 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_RAY_CAST_A, H_RAY_CAST_C, H_RAY_TO_LOCAL, H_RAY_SET, H_RAY_HIT_WORLD, H_TRI_FINISH, H_PLANE_SET, H_TRI_CENTER, H_MESH_RAY_A,
        H_MESH_RAY_C, H_CNODE_RAY, H_CPAIRS_PUSH, H_CPAIRS_GROW, H_CBOX_ENDS, H_CBOX_SEG, H_CPAIRS_RAY, H_PLANE_RAY, H_TRI_HAS_POINT,
+       H_SWEEP_MESHES, H_SWEEP_TO_LOCAL, H_SWEEP_TO_WORLD, H_SWEEP_SET, H_MESH_SWEEP_A, H_CNODE_SWEEP, H_CBOX_ENDS_R, H_SWEEP_SLIDE,
+       H_SWEEP_CONTACTS, H_TRI_SCALE, H_SKIP_PUSH, H_HITS_PUSH, H_SEG_UNIT, H_SEG_UD, H_PLANE_DIST, H_PLANE_PROJECT, H_SEG_PLANE_RAY,
+       H_SEG_PLANE_DIST, H_SEG_PLANE_PROJECT, H_SEG_INIT, H_SEG_SPHERE, H_LINE_NEAR, H_SEG_NEAR, H_TRI_EDGE_NEAR, H_SEG_WITHIN,
+       H_TRI_SPHERE_NEAR,
        H_ACT_MOTION, H_ACT_IDLE, H_ACT_AI_MOVE, H_ACT_WANDER, H_ACT_HOVER, H_ACT_NEAR_GROUND, H_ANG_TOWARD, H_ACT_ROT_Y,
+       H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
+       H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
        H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
        H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
@@ -371,7 +378,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AIPROBE, GC_AIWALK, GC_AIWANDER, GC_AIIDLE, GC_AMOTION };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AIPROBE, GC_AIWALK, GC_AIWANDER, GC_AIIDLE, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1002,8 +1009,6 @@ static uint32_t gate_sp_amove(int k)
     return g_gc_esp[g_gc_n - 1] - 0x24c;
 }
 static uint8_t b_am_q1(int k, uint32_t fn, const void *p) { const uint32_t v[1] = { A(p) }; return (uint8_t)gate_call(fn, gate_sp_amove(k), 0, v, 1); }
-static uint8_t b_am_sweep_free(gsweep *s) { return b_am_q1(5, 0x437020u, s); }
-static uint8_t b_am_sweep_back_free(gsweep *s) { return b_am_q1(6, 0x437020u, s); }
 static uint8_t b_am_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t, float *u, float *v)
 {
     const uint32_t a[8] = { A(from), A(dir), A(v0), A(v1), A(v2), A(t), A(u), A(v) };
@@ -1445,6 +1450,214 @@ static void post_am2(hframe *f)
     }
     (void)p;
 }
+/* the motion channel's AniScript (src/gmotion.c): the step FUN_00404790 (push ebp; and esp, ~7; 0x15AC + 3 pushes: its gates
+ * at ((entry ESP − 4) & ~7) − 0x15B8, context `GC_MSTEP`), the start FUN_00405d30 (0x544 + 3: its step's entry at
+ * ((entry − 4) & ~7) − 0x558, `GC_MSTART`), the point effects FUN_00403530 (gate at entry − 4, `GC_MFXA`) / FUN_004035e0
+ * (− 0, `GC_MFXB`), the sounds FUN_00403ec0 / FUN_00449020 (− 0; the first tail-jumps into the second at the same ESP:
+ * `GC_MSE` for both) — replace only (the step's leaf calls into them through pointers that push their entry contexts:
+ * entry = the step's frame − 4 × pushes − 4). The dry run FUN_00402980 and the ungated leaves: shadows (the actor's 0x980
+ * bytes and the channel's 0x108; EAX / AL) + replace. */
+static long g_mo[32];    /* step start fx-a fx-b se act-se (hooked); via the port fx-a fx-b se step; gates create locus effect footstep spawn
+                          * fx-a fx-b se se-at */
+static uint32_t gate_sp_mo(int kind, uint32_t below, int k, const char *what)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s call site outside its function", what);
+    g_mo[k]++;
+    return g_gc_esp[g_gc_n - 1] - below;
+}
+static uint32_t mo_step_frame(void) { return ((g_gc_esp[g_gc_n - 1] - 4u) & ~7u) - 0x15b8u; }
+static uint32_t gate_sp_mstep(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_MSTEP) rh_fatal("gates: an AniScript step call site outside the step (%d)", k);
+    g_mo[k]++;
+    return mo_step_frame();
+}
+static void b_mo_create(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { const uint32_t v[3] = { A(a), A(d), n }; gate_call(0x4044c0u, gate_sp_mstep(10), A(c), v, 3); }
+static void b_mo_locus(gchan *c, gplayer *a, const int32_t *d) { const uint32_t v[2] = { A(a), A(d) }; gate_call(0x44fb50u, gate_sp_mstep(11), A(c), v, 2); }
+static void b_mo_effect(gchan *c, gplayer *a, const int32_t *d) { const uint32_t v[2] = { A(a), A(d) }; gate_call(0x403ca0u, gate_sp_mstep(12), A(c), v, 2); }
+static void b_mo_footstep(gplayer *a, uint32_t k) { const uint32_t v[1] = { k }; gate_call(0x44b710u, gate_sp_mstep(13), A(a), v, 1); }
+static void b_mo_spawn(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { const uint32_t v[3] = { A(a), A(d), n }; gate_call(0x403f30u, gate_sp_mstep(14), A(c), v, 3); }
+static void b_mo_fx_a(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb)
+{
+    const uint32_t v[8] = { A(p), (uint32_t)n, (uint32_t)a, A(at), (uint32_t)b, (uint32_t)c, (uint32_t)d, rgb };
+    gate_call(0x4a8850u, gate_sp_mo(GC_MFXA, 4, 15, "the point effect's"), 0, v, 8);
+}
+static void b_mo_fx_b(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d)
+{
+    const uint32_t v[7] = { A(p), (uint32_t)n, (uint32_t)a, A(at), (uint32_t)b, (uint32_t)c, (uint32_t)d };
+    gate_call(0x4a87a0u, gate_sp_mo(GC_MFXB, 0, 16, "the point effect's"), 0, v, 7);
+}
+static void b_mo_se(int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_mo(GC_MSE, 0, 17, "the AniScript sound's"), 0, v, 2); }
+static void b_mo_se_at(int32_t id, const float *at) { const uint32_t v[2] = { (uint32_t)id, A(at) }; gate_call(0x4432f0u, gate_sp_mo(GC_MSE, 0, 18, "the AniScript sound's"), 0, v, 2); }
+static void mo_leaf_ctx(int kind, uint32_t pushes, int k)   /* a leaf called by the step's port: its entry below the step's frame */
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_MSTEP) rh_fatal("gates: an AniScript leaf call outside the step");
+    g_mo[k]++;
+    gc_push(kind, mo_step_frame() - 4u * pushes - 4u);
+}
+static void b_mo_fx_a_p(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { mo_leaf_ctx(GC_MFXA, 3, 6); mot_fx_a(c, a, d, n); gc_pop(); }
+static void b_mo_fx_b_p(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { mo_leaf_ctx(GC_MFXB, 3, 7); mot_fx_b(c, a, d, n); gc_pop(); }
+static void b_mo_se_p(gchan *c, gplayer *a, const int32_t *d) { mo_leaf_ctx(GC_MSE, 2, 8); mot_se(c, a, d); gc_pop(); }
+static int32_t b_mo_step_p(gchan *c, gplayer *a)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_MSTART) rh_fatal("gates: the AniScript start's step outside the start");
+    g_mo[9]++;
+    gc_push(GC_MSTEP, ((g_gc_esp[g_gc_n - 1] - 4u) & ~7u) - 0x558u);
+    const int32_t r = mot_step(c, a);
+    gc_pop();
+    return r;
+}
+static void rep_mo(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = f->a;
+    switch (f->h - H) {
+    case H_MOT_STEP: g_mo[0]++; gc_push(GC_MSTEP, f->esp); f->r_eax = (uint32_t)mot_step(o, (gplayer *)(uintptr_t)a[0]); gc_pop(); break;
+    case H_MOT_START: g_mo[1]++; gc_push(GC_MSTART, f->esp); f->r_eax = (uint32_t)mot_start(o, (gplayer *)(uintptr_t)a[0], (int32_t)a[1]); gc_pop(); break;
+    case H_MOT_FXA: g_mo[2]++; gc_push(GC_MFXA, f->esp); mot_fx_a(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1], a[2]); gc_pop(); break;
+    case H_MOT_FXB: g_mo[3]++; gc_push(GC_MFXB, f->esp); mot_fx_b(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1], a[2]); gc_pop(); break;
+    case H_MOT_SE: g_mo[4]++; gc_push(GC_MSE, f->esp); mot_se(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1]); gc_pop(); break;
+    case H_ACT_SE: g_mo[5]++; gc_push(GC_MSE, f->esp); act_se(o, (int32_t)a[0], (uint8_t)a[1]); gc_pop(); break;
+    case H_MOT_FRAMES: g_mo[19]++; f->r_eax = (uint32_t)mot_frames(o, (int32_t)a[0], a[1], a[2]); break;
+    case H_MOT_ENTRY: g_mo[20]++; f->r_eax = A(mot_entry(o, (int32_t)a[0])); break;
+    case H_MOT_SHIFT: g_mo[21]++; f->r_eax = mot_shift(a[0], (int32_t)a[1]); break;
+    case H_MOT_FLAG: g_mo[22]++; f->r_eax = A(mot_flag(o, (int32_t *)(uintptr_t)a[0], a[1])); break;
+    case H_CHAN_CLEAR: g_mo[23]++; chan_clear(o); break;
+    case H_ACT_BLEND: { float r; memcpy(&r, &a[2], 4); g_mo[24]++; act_blend(o, (const float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1], r, a[3]); break; }
+    case H_MOT_TAKEOFF: g_mo[25]++; mot_take_off(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1]); break;
+    case H_MOT_DUST: g_mo[26]++; mot_dust(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1]); break;
+    case H_MOT_ATTACK: g_mo[27]++; mot_attack(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1]); break;
+    case H_MOT_PUSH: g_mo[28]++; mot_push(o, (gplayer *)(uintptr_t)a[0], (const int32_t *)(uintptr_t)a[1]); break;
+    case H_MOT_CMP: g_mo[29]++; f->r_eax = (uint32_t)mot_cmp((int32_t)a[0], a[1], (int32_t)a[2]); break;
+    case H_PS_EQUIPPED: g_mo[30]++; f->r_eax = (f->r_eax & ~0xffu) | ps_equipped(a[0]); break;
+    }
+}
+/* the shadows' regions: the actor (0x980) and the channel (0x108) when it lies outside it */
+static int mo_regions(hframe *f, uint8_t **p, size_t *n)
+{
+    switch (f->h - H) {
+    case H_CHAN_CLEAR: p[0] = (uint8_t *)(uintptr_t)f->ecx; n[0] = sizeof(gchan); return 1;
+    case H_ACT_BLEND: p[0] = (uint8_t *)(uintptr_t)f->ecx; n[0] = sizeof(gplayer); return 1;
+    case H_MOT_TAKEOFF: case H_MOT_DUST: case H_MOT_ATTACK: case H_MOT_PUSH: {
+        p[0] = (uint8_t *)(uintptr_t)f->a[0]; n[0] = sizeof(gplayer);
+        const uint32_t ch = f->ecx, ac = f->a[0];
+        if (ch >= ac && ch + sizeof(gchan) <= ac + sizeof(gplayer)) return 1;
+        p[1] = (uint8_t *)(uintptr_t)ch; n[1] = sizeof(gchan); return 2;
+    }
+    }
+    return 0;
+}
+static void pre_mo(hframe *f)
+{
+    uint8_t *p[2]; size_t n[2] = { 0, 0 };
+    const int k = mo_regions(f, p, n);
+    const size_t m = n[0] + n[1];
+    if (!k) return;
+    if ((f->buf = malloc(3 * m))) { f->n = m; memcpy(f->buf, p[0], n[0]); if (k > 1) memcpy((uint8_t *)f->buf + n[0], p[1], n[1]); }
+}
+static void mo_get(uint8_t *b, uint8_t **p, const size_t *n, int k) { memcpy(b, p[0], n[0]); if (k > 1) memcpy(b + n[0], p[1], n[1]); }
+static void mo_put(const uint8_t *b, uint8_t **p, const size_t *n, int k) { memcpy(p[0], b, n[0]); if (k > 1) memcpy(p[1], b + n[0], n[1]); }
+static void post_mo(hframe *f)
+{
+    uint8_t *p[2]; size_t n[2] = { 0, 0 };
+    const int k = mo_regions(f, p, n);
+    const size_t m = n[0] + n[1];
+    if (k && !f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = k ? pre + m : NULL, *port = k ? ret + m : NULL;
+    if (k) { mo_get(ret, p, n, k); mo_put(pre, p, n, k); }
+    const uint32_t eax = f->r_eax;
+    rep_mo(f);
+    const uint32_t peax = f->r_eax;
+    f->r_eax = eax;
+    if (k) { mo_get(port, p, n, k); mo_put(ret, p, n, k); }
+    f->h->compared++;
+    const int h = (int)(f->h - H);
+    const int res = h == H_MOT_FRAMES || h == H_MOT_ENTRY || h == H_MOT_SHIFT || h == H_MOT_FLAG || h == H_MOT_CMP;
+    if (res ? eax != peax : h == H_PS_EQUIPPED && (uint8_t)eax != (uint8_t)peax)
+        diverged(f->h, "result: retail %08x port %08x", eax, peax);
+    else if (k && memcmp(port, ret, m)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%s +%x: retail %02x port %02x", i < n[0] ? "region" : "channel", (unsigned)(i < n[0] ? i : i - n[0]), ret[i], port[i]);
+    }
+}
+/* the collision sweep (src/gcast.c: FUN_00437020 and its leaves — the local-space transforms, the octree walk with the grown
+ * box, the slide FUN_004ce4d0 in the unit sphere's space, the contacts FUN_004cd810, the segment / plane / triangle helpers;
+ * the lists 0x5dab50..0x5dab70). Shadows: the sweep (its 0x6C bytes; AL — the lists are its scratch), the pure tests (AL /
+ * st0 / EAX), the segment heads' caches; the rest replace only. */
+static long g_sws[32];
+static float swa(const uint32_t *a, int i) { float x; memcpy(&x, &a[i], 4); return x; }
+static void rep_sweep(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = f->a;
+#define P(i) ((void *)(uintptr_t)a[i])
+    switch (f->h - H) {
+    case H_SWEEP_MESHES: g_sws[0]++; f->r_eax = sweep_meshes(P(0)); break;
+    case H_SWEEP_TO_LOCAL: g_sws[1]++; sweep_to_local(o, P(0), P(1), P(2)); break;
+    case H_SWEEP_TO_WORLD: g_sws[2]++; sweep_to_world(o, P(0)); break;
+    case H_SWEEP_SET: g_sws[3]++; sweep_set(o, P(0), P(1)); break;
+    case H_MESH_SWEEP_A: g_sws[4]++; mesh_sweep_a(o, P(0)); break;
+    case H_CNODE_SWEEP: g_sws[5]++; cnode_sweep(o, P(0)); break;
+    case H_CBOX_ENDS_R: g_sws[6]++; f->r_eax = (f->r_eax & ~0xffu) | cbox_ends_in_r(o, P(0), P(1), swa(a, 2)); break;
+    case H_SWEEP_SLIDE: g_sws[7]++; f->r_eax = A(sweep_slide(P(0), P(1), P(2), P(3))); break;
+    case H_SWEEP_CONTACTS: g_sws[8]++; sweep_contacts(swa(a, 0), P(1)); break;
+    case H_TRI_SCALE: g_sws[9]++; tri_scale(o, P(0), swa(a, 1)); break;
+    case H_SKIP_PUSH: g_sws[10]++; skip_push(P(0)); break;
+    case H_HITS_PUSH: g_sws[11]++; hits_push(P(0)); break;
+    case H_SEG_UNIT: g_sws[12]++; f->r_eax = A(seg_unit(o)); break;
+    case H_SEG_UD: g_sws[13]++; f->r_st0 = seg_ud(o); break;
+    case H_PLANE_DIST: g_sws[14]++; f->r_st0 = plane_dist(o, P(0)); break;
+    case H_PLANE_PROJECT: g_sws[15]++; plane_project(o, P(0), P(1)); break;
+    case H_SEG_PLANE_RAY: g_sws[16]++; f->r_eax = (f->r_eax & ~0xffu) | seg_plane_ray(o, P(0), P(1)); break;
+    case H_SEG_PLANE_DIST: g_sws[17]++; f->r_st0 = seg_plane_dist(o, P(0)); break;
+    case H_SEG_PLANE_PROJECT: g_sws[18]++; f->r_eax = A(seg_plane_project(o, P(0), P(1))); break;
+    case H_SEG_INIT: g_sws[19]++; seg_init(o, P(0), P(1)); break;
+    case H_SEG_SPHERE: g_sws[20]++; f->r_eax = (f->r_eax & ~0xffu) | seg_sphere(swa(a, 0), P(1), P(2), P(3)); break;
+    case H_LINE_NEAR: g_sws[21]++; f->r_eax = A(line_near(P(0), P(1), P(2), P(3))); break;
+    case H_SEG_NEAR: g_sws[22]++; f->r_eax = (f->r_eax & ~0xffu) | seg_near(P(0), P(1), P(2), P(3)); break;
+    case H_TRI_EDGE_NEAR: g_sws[23]++; f->r_eax = (f->r_eax & ~0xffu) | tri_edge_near(o, P(0), P(1), P(2), P(3)); break;
+    case H_SEG_WITHIN: g_sws[24]++; f->r_eax = seg_within(P(0), P(1), P(2), swa(a, 3)); break;
+    case H_TRI_SPHERE_NEAR: g_sws[25]++; f->r_eax = (f->r_eax & ~0xffu) | tri_sphere_near(swa(a, 0), P(1), P(2), P(3)); break;
+    }
+#undef P
+}
+static void sweep_region(hframe *f, uint8_t **p, size_t *n)
+{
+    *p = NULL; *n = 0;
+    switch (f->h - H) {
+    case H_SWEEP_MESHES: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gsweep); break;
+    case H_SEG_UD: case H_SEG_PLANE_DIST: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gseg); break;
+    }
+}
+static void pre_sweep(hframe *f)
+{
+    uint8_t *p; size_t n;
+    sweep_region(f, &p, &n);
+    if (!n) return;
+    if ((f->buf = malloc(3 * n))) { f->n = n; memcpy(f->buf, p, n); }
+}
+static void post_sweep(hframe *f)
+{
+    uint8_t *p; size_t n;
+    sweep_region(f, &p, &n);
+    if (n && !f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = n ? pre + n : NULL, *port = n ? ret + n : NULL;
+    if (n) { memcpy(ret, p, n); memcpy(p, pre, n); }
+    const uint32_t eax = f->r_eax; const double st0 = f->r_st0;
+    rep_sweep(f);
+    const uint32_t peax = f->r_eax; const double pst0 = f->r_st0;
+    f->r_eax = eax; f->r_st0 = st0;
+    if (n) { memcpy(port, p, n); memcpy(p, ret, n); }
+    f->h->compared++;
+    const int k = (int)(f->h - H);
+    const int al = k == H_SWEEP_MESHES || k == H_CBOX_ENDS_R || k == H_SEG_SPHERE || k == H_SEG_NEAR || k == H_TRI_SPHERE_NEAR;
+    if (f->h->fret ? memcmp(&st0, &pst0, 8) != 0 : al ? (uint8_t)eax != (uint8_t)peax : k == H_SEG_WITHIN && eax != peax)
+        diverged(f->h, "result: retail %08x %.9g, port %08x %.9g", eax, st0, peax, pst0);
+    else if (n && memcmp(port, ret, n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "+%x: retail %02x port %02x", (unsigned)i, ret[i], port[i]);
+    }
+}
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
  * − 0x30), the player / actor tests FUN_0046ee90 / FUN_0046efb0 (sub esp, 1Ch; 3 pushes: gates at entry − 0x28, `GC_HITP`),
  * the object test FUN_0046d370 (SEH, sub esp, 54h, 4 pushes, the cookie: gates at entry − 0x74, `GC_HITO`; the critical's
@@ -1790,7 +2003,7 @@ static void bind_port(void)
                                      b_as_land, b_as_effect, b_as_env };
     g_gactmove = (gactmove_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const float *)(uintptr_t)0x5677ccu, (const int32_t *)(uintptr_t)0x5a1d38u,
                                   (const int32_t *)(uintptr_t)0x5a1d3cu };
-    g_gactmove_calls = (gactmove_calls){ b_am_sweep_free, b_am_sweep_back_free, b_am_tri,
+    g_gactmove_calls = (gactmove_calls){ b_am_tri,
                                          b_am_mot_fall_start, b_am_mot_land2_run, b_am_mot_land_start };
     g_gactpush = (gactpush_refs){ (const int32_t *)(uintptr_t)0x579c10u, (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x5377d0u };
     g_gactdraw = (gactdraw_refs){ (gplayer *const *)(uintptr_t)0x578a7cu, (gplayer *const *)(uintptr_t)0x578a80u, (float *)(uintptr_t)0x578c18u,
@@ -1806,9 +2019,18 @@ static void bind_port(void)
     g_ghit_calls = (ghit_calls){ b_ht_pl_boost, b_ht_pl_hurt, b_ht_act_hurt, b_ht_damage, b_ht_spot_boost, b_ht_blood, b_ht_cue, b_ht_crit_fx,
                                  b_ht_crit_se, b_ht_crit_text, b_ht_spark, b_ht_hit_se, b_ht_number, b_ht_particle, b_ht_player, b_ht_actor,
                                  b_ht_object };
+    g_gcast_sweep = (gcast_sweep_refs){ (gtri **)(uintptr_t)0x5dab50u, (uint32_t *)(uintptr_t)0x5dab54u, (uint32_t *)(uintptr_t)0x5dab58u,
+                                        (gscontact **)(uintptr_t)0x5dab5cu, (uint32_t *)(uintptr_t)0x5dab60u, (gtri ***)(uintptr_t)0x5dab64u,
+                                        (uint32_t *)(uintptr_t)0x5dab68u, (uint32_t *)(uintptr_t)0x5dab6cu, (uint32_t *)(uintptr_t)0x5dab70u };
     g_gcast = (gcast_refs){ (gcpair **)(uintptr_t)0x5dab74u, (uint32_t *)(uintptr_t)0x5dab78u, (uint32_t *)(uintptr_t)0x5dab7cu };
     g_gactidle = (gactidle_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x537390u };
     g_gactidle_calls = (gactidle_calls){ b_am2_frames, b_am2_rise, b_am2_land, b_am2_run, b_am2_idle_m, b_am2_ai_m, b_am2_ai_m, b_am2_ai_m };
+    g_gmotion = (gmotion_refs){ (int32_t *)(uintptr_t)0x579ac8u, (gplayer *const *)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c48u,
+                                (const int32_t *)(uintptr_t)0x579c4cu, (const int32_t *)(uintptr_t)0x579c50u, (const int32_t *)(uintptr_t)0x579a10u,
+                                (const int32_t *)(uintptr_t)0x579c54u, (const int32_t *)(uintptr_t)0x579a24u, (const int32_t *)(uintptr_t)0x579c58u,
+                                (const struct gai_rec *const *)(uintptr_t)0x578a9cu, (const uint8_t *const *)(uintptr_t)0x578a90u };
+    g_gmotion_calls = (gmotion_calls){ b_mo_create, b_mo_locus, b_mo_effect, b_mo_footstep, b_mo_spawn, b_mo_fx_a, b_mo_fx_b, b_mo_se, b_mo_se_at,
+                                       b_mo_fx_a_p, b_mo_fx_b_p, b_mo_se_p, b_mo_step_p };
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gai_calls = (gai_calls){ b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
@@ -4547,6 +4769,32 @@ static hook_t H[H_N] = {
     [H_CPAIRS_RAY]      = { "cpairs_ray",          0x4cd0e0u, 0, pre_cast, post_cast, rep_cast },
     [H_PLANE_RAY]       = { "plane_ray",           0x4cc9e0u, 8, pre_cast, post_cast, rep_cast },
     [H_TRI_HAS_POINT]   = { "tri_has_point",       0x4ccb80u, 8, pre_cast, post_cast, rep_cast },
+    [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
+    [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
+    [H_SWEEP_TO_WORLD] = { "sweep_to_world",    0x4360d0u, 4, NULL, NULL, rep_sweep },
+    [H_SWEEP_SET]      = { "sweep_set",         0x436130u, 8, NULL, NULL, rep_sweep },
+    [H_MESH_SWEEP_A]   = { "mesh_sweep_a",      0x48ed40u, 4, NULL, NULL, rep_sweep },
+    [H_CNODE_SWEEP]    = { "cnode_sweep",       0x4e9740u, 4, NULL, NULL, rep_sweep },
+    [H_CBOX_ENDS_R]    = { "cbox_ends_in_r",    0x4e9620u, 0xc, pre_sweep, post_sweep, rep_sweep },
+    [H_SWEEP_SLIDE]    = { "sweep_slide",       0x4ce4d0u, 0, NULL, NULL, rep_sweep },
+    [H_SWEEP_CONTACTS] = { "sweep_contacts",    0x4cd810u, 0, NULL, NULL, rep_sweep },
+    [H_TRI_SCALE]      = { "tri_scale",         0x4cca70u, 8, NULL, NULL, rep_sweep },
+    [H_SKIP_PUSH]      = { "skip_push",         0x4cc5a0u, 0, NULL, NULL, rep_sweep },
+    [H_HITS_PUSH]      = { "hits_push",         0x4ccf50u, 0, NULL, NULL, rep_sweep },
+    [H_SEG_UNIT]       = { "seg_unit",          0x4cc950u, 0, NULL, NULL, rep_sweep },
+    [H_SEG_UD]         = { "seg_ud",            0x4cd2c0u, 0, pre_sweep, post_sweep, rep_sweep, .fret = 1 },
+    [H_PLANE_DIST]     = { "plane_dist",        0x4cd350u, 4, pre_sweep, post_sweep, rep_sweep, .fret = 1 },
+    [H_PLANE_PROJECT]  = { "plane_project",     0x4cd3e0u, 8, NULL, NULL, rep_sweep },
+    [H_SEG_PLANE_RAY]  = { "seg_plane_ray",     0x4cd5f0u, 8, NULL, NULL, rep_sweep },
+    [H_SEG_PLANE_DIST] = { "seg_plane_dist",    0x4cd6c0u, 4, pre_sweep, post_sweep, rep_sweep, .fret = 1 },
+    [H_SEG_PLANE_PROJECT] = { "seg_plane_project", 0x4cd770u, 8, NULL, NULL, rep_sweep },
+    [H_SEG_INIT]       = { "seg_init",          0x427590u, 8, NULL, NULL, rep_sweep },
+    [H_SEG_SPHERE]     = { "seg_sphere",        0x4ccfe0u, 0, NULL, NULL, rep_sweep },
+    [H_LINE_NEAR]      = { "line_near",         0x4cc840u, 0, NULL, NULL, rep_sweep },
+    [H_SEG_NEAR]       = { "seg_near",          0x4cc6f0u, 0, NULL, NULL, rep_sweep },
+    [H_TRI_EDGE_NEAR]  = { "tri_edge_near",     0x4ccdb0u, 0x10, NULL, NULL, rep_sweep },
+    [H_SEG_WITHIN]     = { "seg_within",        0x4cc660u, 0, pre_sweep, post_sweep, rep_sweep },
+    [H_TRI_SPHERE_NEAR] = { "tri_sphere_near",   0x4cd4e0u, 0, NULL, NULL, rep_sweep },
     [H_ACT_MOTION]      = { "act_motion",          0x44d380u, 0, NULL, NULL, rep_am2, .entry = 1 },   /* only jmps reach it; gated: replace only */
     [H_ACT_IDLE]        = { "act_idle",            0x44e4c0u, 0, NULL, NULL, rep_am2, .entry = 1 },
     [H_ACT_AI_MOVE]     = { "act_ai_move",         0x453b60u, 0, NULL, NULL, rep_am2, .entry = 1 },
@@ -4555,6 +4803,24 @@ static hook_t H[H_N] = {
     [H_ACT_NEAR_GROUND] = { "act_near_ground",     0x44fdb0u, 0, pre_am2, post_am2, rep_am2 },
     [H_ANG_TOWARD]      = { "ang_toward",          0x4e5f10u, 0, pre_am2, post_am2, rep_am2, .fret = 1 },
     [H_ACT_ROT_Y]       = { "act_rot_y",           0x44ec80u, 4, pre_am2, post_am2, rep_am2 },
+    [H_MOT_STEP]        = { "mot_step",            0x404790u, 4, NULL, NULL, rep_mo },      /* gated: replace only */
+    [H_MOT_START]       = { "mot_start",           0x405d30u, 8, NULL, NULL, rep_mo },
+    [H_MOT_FXA]         = { "mot_fx_a",            0x403530u, 0xc, NULL, NULL, rep_mo },
+    [H_MOT_FXB]         = { "mot_fx_b",            0x4035e0u, 0xc, NULL, NULL, rep_mo },
+    [H_MOT_SE]          = { "mot_se",              0x403ec0u, 8, NULL, NULL, rep_mo },
+    [H_ACT_SE]          = { "act_se",              0x449020u, 8, NULL, NULL, rep_mo, .tail = 1 },   /* 0x403ec0's jmp */
+    [H_MOT_FRAMES]      = { "mot_frames",          0x402980u, 0xc, pre_mo, post_mo, rep_mo },
+    [H_MOT_ENTRY]       = { "mot_entry",           0x402160u, 4, pre_mo, post_mo, rep_mo },
+    [H_MOT_SHIFT]       = { "mot_shift",           0x4021b0u, 0, pre_mo, post_mo, rep_mo },
+    [H_MOT_FLAG]        = { "mot_flag",            0x402220u, 8, pre_mo, post_mo, rep_mo },
+    [H_CHAN_CLEAR]      = { "chan_clear",          0x402240u, 0, pre_mo, post_mo, rep_mo },
+    [H_ACT_BLEND]       = { "act_blend",           0x402320u, 0x10, pre_mo, post_mo, rep_mo },
+    [H_MOT_TAKEOFF]     = { "mot_take_off",        0x4033e0u, 8, pre_mo, post_mo, rep_mo },
+    [H_MOT_DUST]        = { "mot_dust",            0x403440u, 8, pre_mo, post_mo, rep_mo },
+    [H_MOT_ATTACK]      = { "mot_attack",          0x403460u, 8, pre_mo, post_mo, rep_mo },
+    [H_MOT_PUSH]        = { "mot_push",            0x403c40u, 8, pre_mo, post_mo, rep_mo },
+    [H_MOT_CMP]         = { "mot_cmp",             0x490f40u, 0, pre_mo, post_mo, rep_mo },
+    [H_PS_EQUIPPED]     = { "ps_equipped",         0x445750u, 0, pre_mo, post_mo, rep_mo },
     [H_AI_RESET]        = { "ai_reset",            0x453700u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_RESET2]       = { "ai_reset2",           0x453730u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_STOP]         = { "ai_stop",             0x453a20u, 4, pre_ai, post_ai, rep_ai },
@@ -4804,10 +5070,22 @@ void rh_hooks_report(void)
                "chan_set %ld chan_motion %ld random_range %ld; probe %ld walk %ld wander %ld idle %ld (via the port %ld %ld %ld); "
                "gate probe-hit %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
                g_ai[12], g_ai[13], g_ai[16], g_ai[17], g_ai[18], g_ai[19], g_ai[20], g_ai[21], g_ai[22], g_ai[23]);
+    if (H[H_MOT_STEP].mode || H[H_MOT_FRAMES].mode || H[H_MOT_ENTRY].mode)
+        rh_log("hook-note aniscript step %ld start %ld fx-a %ld fx-b %ld se %ld act-se %ld (hooked); via the port fx-a %ld fx-b %ld se %ld step %ld; "
+               "gates create %ld locus %ld effect %ld footstep %ld spawn %ld fx-a %ld fx-b %ld se %ld se-at %ld; frames %ld entry %ld shift %ld flag %ld "
+               "clear %ld blend %ld take-off %ld dust %ld attack %ld push %ld cmp %ld equipped %ld\n", g_mo[0], g_mo[1], g_mo[2], g_mo[3], g_mo[4],
+               g_mo[5], g_mo[6], g_mo[7], g_mo[8], g_mo[9], g_mo[10], g_mo[11], g_mo[12], g_mo[13], g_mo[14], g_mo[15], g_mo[16], g_mo[17], g_mo[18],
+               g_mo[19], g_mo[20], g_mo[21], g_mo[22], g_mo[23], g_mo[24], g_mo[25], g_mo[26], g_mo[27], g_mo[28], g_mo[29], g_mo[30]);
     if (H[H_ACT_MOTION].mode || H[H_ACT_WANDER].mode || H[H_ANG_TOWARD].mode)
         rh_log("hook-note motion %ld idle %ld ai-move %ld (via the port %ld %ld); gates frames %ld rise %ld land %ld run %ld; wander %ld hover %ld "
                "near %ld toward %ld rot %ld\n", g_am2[0], g_am2[1], g_am2[2], g_am2[3], g_am2[4], g_am2[5], g_am2[6], g_am2[7], g_am2[8], g_am2[9],
                g_am2[10], g_am2[11], g_am2[12], g_am2[13]);
+    if (H[H_SWEEP_MESHES].mode || H[H_SEG_UD].mode)
+        rh_log("hook-note sweep %ld; to-local %ld to-world %ld set %ld mesh %ld cnode %ld box-r %ld slide %ld contacts %ld tri-scale %ld skip %ld "
+               "hits %ld seg-unit %ld seg-ud %ld plane-dist %ld plane-proj %ld seg-plane-ray %ld seg-plane-dist %ld seg-plane-proj %ld seg-init %ld "
+               "seg-sphere %ld line-near %ld seg-near %ld tri-edge %ld seg-within %ld tri-sphere %ld\n", g_sws[0], g_sws[1], g_sws[2], g_sws[3],
+               g_sws[4], g_sws[5], g_sws[6], g_sws[7], g_sws[8], g_sws[9], g_sws[10], g_sws[11], g_sws[12], g_sws[13], g_sws[14], g_sws[15],
+               g_sws[16], g_sws[17], g_sws[18], g_sws[19], g_sws[20], g_sws[21], g_sws[22], g_sws[23], g_sws[24], g_sws[25]);
     if (H[H_RAY_CAST_A].mode || H[H_RAY_CAST_C].mode || H[H_CPAIRS_RAY].mode || H[H_CBOX_SEG].mode)
         rh_log("hook-note casts a %ld c %ld; to-local %ld set %ld hit-to-world %ld tri-finish %ld plane-set %ld tri-center %ld mesh-a %ld mesh-c %ld "
                "cnode %ld push %ld grow %ld box-ends %ld box-seg %ld pairs %ld plane-ray %ld tri-point %ld\n", g_gcs[0], g_gcs[1], g_gcs[2], g_gcs[3],

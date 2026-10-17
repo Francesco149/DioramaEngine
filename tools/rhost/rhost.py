@@ -557,8 +557,10 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value", "ang_wrap", "ang_delta",
                 "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init", "ai_face", "ai_hover", "ai_float",
                 "ai_aim", "chan_set", "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start",
-                "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point",
-                "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y"]
+                "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "sweep_meshes", "cbox_ends_in_r", "seg_ud", "plane_dist", "seg_plane_dist", "seg_within",
+                "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y",
+                "mot_frames", "mot_entry", "mot_shift", "mot_flag", "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push",
+                "mot_cmp", "ps_equipped"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -639,7 +641,10 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "ai_face", "ai_hover", "ai_float", "ai_attack", "ai_aim", "ai_probe", "ai_walk", "ai_wander", "ai_idle", "chan_set",
                  "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start",
                  "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "cpairs_push", "cpairs_grow",
-                 "act_motion", "act_idle", "act_ai_move", "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y"]
+                 "sweep_meshes", "sweep_to_local", "sweep_to_world", "sweep_set", "mesh_sweep_a", "cnode_sweep", "cbox_ends_in_r", "sweep_slide", "sweep_contacts", "tri_scale", "skip_push", "hits_push", "seg_unit", "seg_ud", "plane_dist", "plane_project", "seg_plane_ray", "seg_plane_dist", "seg_plane_project", "seg_init", "seg_sphere", "line_near", "seg_near", "tri_edge_near", "seg_within", "tri_sphere_near",
+                 "act_motion", "act_idle", "act_ai_move", "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y",
+                 "mot_step", "mot_start", "mot_fx_a", "mot_fx_b", "mot_se", "act_se", "mot_frames", "mot_entry", "mot_shift", "mot_flag",
+                 "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push", "mot_cmp", "ps_equipped"]
 
 
 def cmd_hybrid(a):
