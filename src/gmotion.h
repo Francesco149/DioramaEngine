@@ -27,17 +27,19 @@ typedef struct gmotion_refs {             /* its inputs (retail addresses in the
 } gmotion_refs;
 extern gmotion_refs g_gmotion;
 
-typedef struct gmotion_calls {            /* the unported callees, one per retail call site (rhost: retail call gates). Frames:
-                                           * ESP before the argument pushes; 0x404790's is aligned: ((entry ESP − 4) & ~7) −
-                                           * 0x15B8 */
-    void (*create)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);   /* 0x404a31 → 0x4044c0 (thiscall, retn 0Ch;
-                                           * funcid 10: an object; n the operands' dwords) */
-    void (*locus)(gchan *c, gplayer *a, const int32_t *d);                /* 0x404b32 → 0x44fb50 (thiscall, retn 8; funcid
-                                           * 26: a GoLocusSword) */
-    void (*effect)(gchan *c, gplayer *a, const int32_t *d);               /* 0x404b44 → 0x403ca0 (thiscall, retn 8; 27) */
+typedef struct gmotion_calls {            /* one per retail call site (rhost: retail call gates, or the ports' entry contexts).
+                                           * Frames: ESP before the argument pushes; 0x404790's is aligned: ((entry ESP − 4) &
+                                           * ~7) − 0x15B8 */
+    void (*create)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);   /* 0x404a31 → 0x4044c0 (gmotobj.h mot_object,
+                                           * ported; thiscall, retn 0Ch; funcid 10: an object; n the operands' dwords) */
+    void (*locus)(gchan *c, gplayer *a, const int32_t *d);                /* 0x404b32 → 0x44fb50 (mot_locus, ported; retn 8;
+                                           * funcid 26: a GoLocusSword) */
+    void (*effect)(gchan *c, gplayer *a, const int32_t *d);               /* 0x404b44 → 0x403ca0 (mot_effect, ported; retn 8;
+                                           * 27) */
     void (*footstep)(gplayer *a, uint32_t k);                             /* 0x404c05 → 0x44b710 (gacttick.c act_step_se,
                                            * ported; thiscall on the actor, retn 4; 36) */
-    void (*spawn)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);    /* 0x404c18 → 0x403f30 (thiscall, retn 0Ch; 37) */
+    void (*spawn)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);    /* 0x404c18 → 0x403f30 (mot_shot, ported; retn
+                                           * 0Ch; 37) */
     void (*fx_a)(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb);
                                           /* 0x4035d0 → 0x4a8850 (xx_pickups_rgb, ported; cdecl; 0x403530's frame:
                                            * entry ESP − 4) */

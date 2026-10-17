@@ -7,6 +7,7 @@
 #include "pacer.h"
 #include "rview.h"
 #include "rdevice.h"
+#include "gsound.h"
 
 /* the port's own build: each manager's one class reset directly (its objects are not built yet: PORT-DEBT app-init) */
 gregion_calls g_gregion_calls = { gcam_reset, gcam_reset, gzone_reset, gentry_reset };
@@ -15,10 +16,8 @@ static gplayer *s_subject, *s_player;
 static int32_t s_boss_on, s_boss1_region;
 static uint8_t s_follow, s_listener_on;
 gcams_refs g_gcams = { &s_subject, &s_player, &s_boss_on, &s_boss1_region, &s_follow, &s_listener_on };
-/* PORT-DEBT(listener, stub, 0x4d67c0): the 3D sound's listener (DirectSound) is not ported — the port's own build sets
- * nothing there */
-static void no_listener(const float *pos, float yaw) {}
-gcams_calls g_gcams_calls = { no_listener };
+static void port_listener(const float *pos, float yaw) { snd_listener(pos, yaw); }   /* its HRESULT unread */
+gcams_calls g_gcams_calls = { port_listener };
 
 static gcams s_cams;
 static gfog s_fog;

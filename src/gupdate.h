@@ -92,13 +92,16 @@ typedef struct gmesh_refs {               /* GoMesh's update's inputs (retail ad
     const uint8_t *paused;                /* 0x577d07 */
     const uint8_t *whole;                 /* 0x578c01 */
     const uint8_t *follow;                /* 0x578c00 */
-    void (*cb)(drawrec *r, uint32_t arg); /* the records' callback: retail 0x48f050 (unported) */
+    void (*cb)(drawrec *r, uint32_t arg); /* the records' callback: mesh_draw (rhost: retail's 0x48f050, an entry hook) */
 } gmesh_refs;
 extern gmesh_refs g_gmesh;
-typedef struct gmesh_calls {              /* the unported callees, one per retail call site (rhost: retail call gates) */
-    void (*anim_step)(void *anim, float dt);   /* 0x48f900 → 0x4e8850 (thiscall: the mesh's animation, +0x2E0) */
-    void (*anim_pose)(void *anim, const D3DMATRIX *xform, const D3DMATRIX *pre);   /* 0x48f823 → 0x4e8a00 (thiscall) */
-    void (*draw_now)(gmeshobj *m);        /* 0x48f75c → 0x48f050 (the records' draw, called directly) */
+struct ranim_ctl;                         /* ranimstep.h */
+typedef struct gmesh_calls {              /* one per retail call site (rhost: the wrappers check the context, count) */
+    void (*anim_step)(struct ranim_ctl *c, float dt);   /* 0x48f900 → 0x4e8850 (anim_step, ported; thiscall on the mesh's
+                                           * controller +0x2E0) */
+    void (*anim_pose)(struct ranim_ctl *c, const D3DMATRIX *xform, const D3DMATRIX *pre);   /* 0x48f823 → 0x4e8a00
+                                           * (anim_ctl_pose, ported) */
+    void (*draw_now)(drawrec *r, uint32_t m);   /* 0x48f75c → 0x48f050 (mesh_draw, ported; cdecl, r 0) */
 } gmesh_calls;
 extern gmesh_calls g_gmesh_calls;
 typedef struct gparticle_calls {          /* GoParticle's update's unported callees, one per retail call site (rhost: gates) */
@@ -111,6 +114,7 @@ extern gparticle_calls g_gparticle_calls;
 void particle_update(void *p);            /* FUN_0048ff70 (thiscall: GoParticle's virtual update) */
 void obj_dec_counts(void *o);             /* FUN_00448da0 (thiscall: +0xCC records of 8 bytes at +0xD0, each count > 0 −1) */
 void mesh_update(gmeshobj *m);            /* FUN_0048f8d0 (thiscall: GoMesh's virtual update) */
+void mesh_draw(drawrec *r, uint32_t m);   /* FUN_0048f050 (cdecl: GoMesh's records' callback; r unread) */
 void mesh_xform(gmeshobj *m);             /* FUN_0048efd0 (thiscall) */
 void mesh_home(gmeshobj *m);              /* FUN_004362f0 (thiscall: the meshes' pre-pass) */
 void game_update(void);                   /* FUN_00438230 */

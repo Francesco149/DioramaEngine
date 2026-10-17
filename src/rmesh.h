@@ -55,7 +55,9 @@ typedef struct rmaterial {                /* the third argument of 0x4e3e80 */
     float alpha;                          /* +0x0C the draw record hands it along */
     uint8_t unk_10[8];
     float c2[4];                          /* +0x18 VS constant c2 (flag bit 1) */
-    uint8_t unk_28[0x60];
+    struct { float val, phase; } c2_wave[4];   /* +0x28 flag bit 1: an animation controller's step (0x4e8850) moves val by
+                                           * rate × dt into c2, plus sin(phase += freq × dt) × amp when amp is not 0 */
+    struct { float rate, amp, freq, unk; } c2_anim[4];   /* +0x48 */
     uint32_t tex_a, tex_b, tex_c;         /* +0x88 / +0x8C / +0x90 textures by stage use */
     uint8_t unk_94[0xf0];
 } rmaterial;                              /* 0x184 bytes */
@@ -79,24 +81,32 @@ typedef struct rnode {                    /* a node of a context's model tree */
     float rot_ex[4];                      /* +0x11C an extra rotation: q × slerp(identity, rot_ex, rot_ex_w) */
     float rot_ex_w;                       /* +0x12C 0: none */
     struct rnode *child, *next;           /* +0x130 / +0x134 */
-    uint8_t unk_138[4];
+    struct rnode *parent;                 /* +0x138 (0x4e3c30: a point's other neighbour to pull toward) */
     rmodel *model;                        /* +0x13C */
-} rnode;
+    uint8_t unk_140[0x30];
+} rnode;                                  /* 0x170 bytes: the context's node array (root +0x1BC) */
 
 struct ranim_track;                       /* ranim.h */
+struct ranim_seq; struct ranim_pt;        /* ranimstep.h */
 
 typedef struct rmesh_ctx {                /* the `this` of the model draw path (draw record +0x10) */
     D3DMATRIX world;                      /* +0x00 the model's world matrix (0x4e3b80 copies it in) */
     uint8_t unk_040[0x14];
     uint32_t nmat;                        /* +0x54 materials */
-    uint8_t unk_058[0xc];
+    uint32_t nseqs;                       /* +0x58 motions (an animation controller's: ranimstep.h) */
+    uint8_t unk_05c[4];
+    uint32_t nnodes;                      /* +0x60 nodes */
     uint32_t ntracks;                     /* +0x64 animation tracks */
-    uint8_t unk_068[0x14c];
+    uint8_t unk_068[4];
+    uint32_t npts;                        /* +0x6C attachment points */
+    uint8_t unk_070[0x140];
+    const struct ranim_seq *seqs;         /* +0x1b0 [nseqs] */
     rmaterial *materials;                 /* +0x1b4 NULL: the flat pass (mode 0x3d00, pixel shader 0) */
     uint8_t unk_1b8[4];
-    rnode *root;                          /* +0x1bc */
+    rnode *root;                          /* +0x1bc [nnodes] (the tree's root first) */
     struct ranim_track *tracks;           /* +0x1c0 [ntracks] */
-    uint8_t unk_1c4[0xc];
+    struct ranim_pt *pts;                 /* +0x1c4 [npts] */
+    uint8_t unk_1c8[8];
     float alpha;                          /* +0x1d0 */
     const rmorph *morph;                  /* +0x1d4 */
     uint32_t c2_set;                      /* +0x1d8 VS constant c2 holds the material colour */
@@ -137,7 +147,13 @@ _Static_assert(__builtin_offsetof(rnode, blend_rot) == 0x10c, "rnode.blend_rot")
 _Static_assert(__builtin_offsetof(rnode, rot_ex) == 0x11c, "rnode.rot_ex");
 _Static_assert(__builtin_offsetof(rnode, rot_ex_w) == 0x12c, "rnode.rot_ex_w");
 _Static_assert(__builtin_offsetof(rnode, child) == 0x130, "rnode.child");
+_Static_assert(__builtin_offsetof(rnode, parent) == 0x138, "rnode.parent");
 _Static_assert(__builtin_offsetof(rnode, model) == 0x13c, "rnode.model");
+_Static_assert(sizeof(rnode) == 0x170, "rnode");
+_Static_assert(__builtin_offsetof(rmaterial, c2_wave) == 0x28 && __builtin_offsetof(rmaterial, c2_anim) == 0x48, "rmaterial.c2_wave");
+_Static_assert(__builtin_offsetof(rmesh_ctx, nseqs) == 0x58 && __builtin_offsetof(rmesh_ctx, nnodes) == 0x60 &&
+               __builtin_offsetof(rmesh_ctx, npts) == 0x6c && __builtin_offsetof(rmesh_ctx, seqs) == 0x1b0 &&
+               __builtin_offsetof(rmesh_ctx, pts) == 0x1c4, "rmesh_ctx (animation)");
 _Static_assert(__builtin_offsetof(rmesh_ctx, nmat) == 0x54 && __builtin_offsetof(rmesh_ctx, ntracks) == 0x64, "rmesh_ctx");
 _Static_assert(__builtin_offsetof(rmesh_ctx, root) == 0x1bc, "rmesh_ctx.root");
 _Static_assert(__builtin_offsetof(rmesh_ctx, materials) == 0x1b4, "rmesh_ctx.materials");

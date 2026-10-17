@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**89 open debts** — stub 67, simplified 20, hardcode 0, scaffold 2
+**88 open debts** — stub 66, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -48,21 +48,20 @@
 | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:332 | an unknown music throws RuntimeError in retail; the port goes on |
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:38 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:51 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
-| `motion-calls` | stub | `0x4044c0` | src/gmotion.c:32 | the script's object / locus / effect / spawn handlers (0x4044c0, 0x44fb50, |
-| `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:48 | retail formats the message from E_FAIL (0x80004005) and the text |
+| `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:45 | retail formats the message from E_FAIL (0x80004005) and the text |
+| `locus-update` | stub | `0x48dfd0` | src/gmotobj.c:39 | not ported — under the port's own build a trail neither moves, fades, hits nor |
+| `motobj-subs` | stub | `0x4b0680` | src/gmotobj.c:56 | GoXx sub 11's set-up (0x4b0680, 3.2 KB) is not ported — under the port's own |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `rterror-report` | stub | `0x4c3f70` | src/gplstate.c:114 | retail formats the message from the status code and the archive's name |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
-| `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
-| `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
+| `exit-script` | stub | `0x490b30` | src/gregion.c:30 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:32 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:39 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
-| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:430 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
-| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:524 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:33 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:40 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:531 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
 | `rterror-report` | stub | `0x4c3f70` | src/gwnddialognew.c:129 | retail formats the message from the status code alone (300-byte |

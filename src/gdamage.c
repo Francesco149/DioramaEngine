@@ -252,7 +252,7 @@ void hit_stop(gplayer *a, int32_t d)
 
 /* FUN_004ae7a0 (thiscall; st0): GoXx sub 11's aim — its fixed angle (+0x184) when +0x17D, else atan2 toward its current
  * point (+0x168 [+0x164], 28-byte records: x +4, z +0xC), each difference a float */
-static float xx_aim(const gxx *o)
+float xx_aim(const gxx *o)
 {
     if (o->u.raw[0x1d]) return *(const float *)&o->u.raw[0x24];
     const uint8_t *rec = *(const uint8_t *const *)&o->u.raw[8] + 28 * *(const int32_t *)&o->u.raw[4];

@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the AniScript's object handlers; skeletal animation; the listener
+- `src/gmotobj.c`, `src/ranimstep.c` (a worktree subagent's draft): the AniScript's object / locus / effect / projectile
+  handlers with GoLocusSword's constructor and set-up (PORT-DEBT motion-calls retired; GoXx sub 11's set-up 0x4b0680 and
+  GoLocusSword's update 0x48dfd0 remain), GoMesh's skeletal animation step / pose and their leaves, the mesh's direct draw
+  (PORT-DEBT mesh-calls retired), the sound listener (PORT-DEBT listener retired). Quirk #60.
+- Evidence: corpus --check PASS (1 new scrub site, 8 retired) with shadows: anim_step 484,792 calls, anim_ctl_pose 355,994, snd_listener 292,125, anim_points 78,236, anim_points_out 39,118, locus_new / locus_setup 2,172, anim_set 877, anim_snap_blend 6, 0 divergences (anim_copy unreached); hybrid PASS (654 port fns, 9/9).
+
 ## 2026-10-17 — statuses, items, the game over; actor creation
 - `src/gplitem.c`, `src/gpopup.c`, `src/gwnddialognew.c` (a worktree subagent's draft): the player's statuses, cure,
   revival, an item's use, the game over with its banner, GoWndDialog's and GoPopup's creation; the player controller, the

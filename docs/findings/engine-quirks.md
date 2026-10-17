@@ -656,3 +656,11 @@ patrol pick `FUN_0044b650` draws random numbers until one differs from the last 
 (the draws only advance the generator); the spawn `FUN_00453bf0` stores its wander box inverted on x (min 3, max −3); the map's
 placement `FUN_0043f670` never checks its pool slot (a full actor pool faults in `FUN_00448fb0`) and the player's placement
 never checks that "CAST_ADOL" was found; both spawns pass the kind number to the id allocator as the wished script id.
+
+## 60. Skeletal animation: a chained motion blends at the old rate, a one-key "loop" that sticks
+
+GoMesh's animation step `FUN_004e8850` (`src/ranimstep.c`, from the asm 2026-10-17) takes the motion's record once at its
+start: chaining to the next motion in the same call still uses the old motion's blend rate. Its backward branch runs whenever
+last ≤ first, one-key motions included — there the loop case (−2) sets the time to last instead of looping. The AniScript's
+projectile handler `FUN_00403f30` gives kind 0xBB an absolute y of 1.0 (not the actor's height); kind 0x22 bumps 0x56ec84
+and computes its parity, then never uses it.

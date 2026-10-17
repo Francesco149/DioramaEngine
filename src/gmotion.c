@@ -10,6 +10,7 @@
 #include "gai.h"
 #include "ghit.h"
 #include "gmath.h"
+#include "gmotobj.h"
 #include "gsound.h"
 #include "gxxnew.h"
 #include "rterror.h"
@@ -29,11 +30,7 @@ static void xx_pickups_rgb_i(const int32_t *p, int32_t n, int32_t a, const float
 static void xx_pickups_i(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c,
                          int32_t d)   /* … and xx_pickups's */
 { xx_pickups(p, (uint32_t)n, (uint32_t)a, at, b, c, d); }
-/* PORT-DEBT(motion-calls, stub, 0x4044c0): the script's object / locus / effect / spawn handlers (0x4044c0, 0x44fb50,
- * 0x403ca0, 0x403f30) are not ported — the port's own build's scripts create and show nothing */
-static void no_create(gchan *c, gplayer *a, const int32_t *d, uint32_t n) {}
-static void no_locus(gchan *c, gplayer *a, const int32_t *d) {}
-gmotion_calls g_gmotion_calls = { no_create, no_locus, no_locus, act_step_se, no_create, xx_pickups_rgb_i, xx_pickups_i,
+gmotion_calls g_gmotion_calls = { mot_object, mot_locus, mot_effect, act_step_se, mot_shot, xx_pickups_rgb_i, xx_pickups_i,
                                   gs_play, gs_play_at, mot_fx_a, mot_fx_b, mot_se, mot_step };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

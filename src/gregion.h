@@ -671,8 +671,9 @@ typedef struct gcams_refs {               /* the camera update's other inputs (r
     const uint8_t *listener_on;           /* 0x5676ab the 3D sound's listener follows the camera */
 } gcams_refs;
 extern gcams_refs g_gcams;
-typedef struct gcams_calls {              /* the update's unported callee (rhost: a retail call gate) */
-    void (*listener)(const float *pos, float yaw);   /* 0x43a8f5 → 0x4d67c0 (the DirectSound 3D listener) */
+typedef struct gcams_calls {              /* the update's callee (rhost: its wrapper checks the context, counts) */
+    void (*listener)(const float *pos, float yaw);   /* 0x43a8f5 → 0x4d67c0 (gsound.h snd_listener, ported: the
+                                           * DirectSound 3D listener; its EAX unread) */
 } gcams_calls;
 extern gcams_calls g_gcams_calls;
 

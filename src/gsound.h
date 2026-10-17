@@ -124,6 +124,14 @@ typedef struct gsound_refs {              /* its inputs (retail addresses in the
 } gsound_refs;
 extern gsound_refs g_gsound;
 
+typedef struct gs_listener_refs {         /* the 3D listener (retail addresses in the comments) */
+    DS3DLISTENER *params;                 /* 0x569dd0 SetAllParameters' block (dwSize 0x40, front (0, 0, 1), top (0, 1, 0),
+                                           * the three factors 1) */
+    IDirectSound3DListener *const *listener;   /* 0x5dd70c the primary buffer's (queried by 0x4d6570) */
+    uint8_t *commit;                      /* 0x5dd708 deferred settings to commit (the sound thread's 0x4d5db0) */
+} gs_listener_refs;
+extern gs_listener_refs g_gs_listener;
+
 void gs_play(int32_t id, int32_t vol);                                   /* FUN_004432a0 (cdecl) */
 void gs_play_at(int32_t id, const float *at);                            /* FUN_004432f0 (cdecl) */
 int32_t gs_effect_load(int32_t id);                                      /* FUN_004431a0 (cdecl) */
@@ -143,3 +151,4 @@ uint8_t gs_riff_find(const uint8_t *p, const uint8_t **fmt, const uint8_t **data
                                                                           * size; AL) */
 void gs_wave_free(gs_wave *w);                                           /* FUN_004ef230 (thiscall) */
 HRESULT gs_wave_upload(const gs_wave *w, IDirectSoundBuffer *b, uint32_t n);   /* FUN_004ef250 (thiscall; retn 8) */
+HRESULT snd_listener(const float *pos, float yaw);                       /* FUN_004d67c0 (cdecl) */

@@ -23,6 +23,7 @@
 #include "rscene.h"
 #include "rtext.h"
 #include "rparticles.h"
+#include "ranimstep.h"
 #include "gparticle.h"
 
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
@@ -426,15 +427,21 @@ void game_update(void)
 }
 
 static uint8_t s_gm_paused, s_gm_whole, s_gm_follow;
-gmesh_refs g_gmesh = { &s_gm_paused, &s_gm_whole, &s_gm_follow, 0 };
-/* PORT-DEBT(mesh-calls, stub, 0x4e8850): a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are
- * not ported — the port's own build animates and draws no GoMesh */
-static void no_anim_step(void *a, float dt) {}
-static void no_anim_pose(void *a, const D3DMATRIX *x, const D3DMATRIX *p) {}
-static void no_draw_now(gmeshobj *m) {}
-gmesh_calls g_gmesh_calls = { no_anim_step, no_anim_pose, no_draw_now };
+gmesh_refs g_gmesh = { &s_gm_paused, &s_gm_whole, &s_gm_follow, mesh_draw };
+gmesh_calls g_gmesh_calls = { anim_step, anim_ctl_pose, mesh_draw };
 
 #define MF(T, m, off) (*(T *)((uint8_t *)(m) + (off)))   /* a GoMesh field by its offset (gmeshobj names the rest) */
+
+/* FUN_0048f050 (cdecl: the records' callback, r unread; 0x48f720 calls it with r 0): the mesh's controller (+0x2E0) posed
+ * with its transform and pre-transform (0x4e8a00), its alpha (+0x384) into the model's (+0x1D0: fld / fstp), the model's
+ * tree drawn (0x4e4ee0: flags 0, no morph; its HRESULT returned, unread) */
+void mesh_draw(drawrec *r, uint32_t arg)
+{
+    gmeshobj *m = (gmeshobj *)(uintptr_t)arg;
+    anim_ctl_pose((ranim_ctl *)((uint8_t *)m + 0x2e0), &m->xform, &m->pre);
+    MF(rmesh_ctx *, m, 0x1e0)->alpha = f32(MF(float, m, 0x384));   /* fld / fstp */
+    rs_draw_tree_morphed(MF(rmesh_ctx *, m, 0x1e0), 0, NULL);
+}
 
 /* FUN_00448da0 */
 void obj_dec_counts(void *o)
@@ -446,7 +453,7 @@ void obj_dec_counts(void *o)
     }
 }
 
-/* the record (layer, the sequence's key, 10000 × the squared distance to the eye; the callback 0x48f050) */
+/* the record (layer, the sequence's key, 10000 × the squared distance to the eye; the callback 0x48f050: g_gmesh.cb) */
 static void mesh_record(gmeshobj *m, uint32_t layer)
 {
     drawrec_cb *r = draw_alloc(layer, 0, 36);
@@ -464,7 +471,7 @@ static void mesh_record(gmeshobj *m, uint32_t layer)
 static void mesh_queue0(gmeshobj *m)
 {
     if (MF(float, m, 0x384) >= 1.0f) {
-        g_gmesh_calls.anim_pose((uint8_t *)m + 0x2e0, &m->xform, &m->pre);
+        g_gmesh_calls.anim_pose((ranim_ctl *)((uint8_t *)m + 0x2e0), &m->xform, &m->pre);
         rs_draw_tree(MF(rmesh_ctx *, m, 0x1e0), 0);                    /* 0x4e4e70 */
     } else mesh_record(m, 6);
 }
@@ -474,7 +481,7 @@ static void mesh_queue0(gmeshobj *m)
 static void mesh_queue1(gmeshobj *m)
 {
     if (MF(uint8_t, m, 0x2bf) && MF(float, m, 0x384) >= 1.0f && !(g_scene->overlay | g_scene->unk_2a8)) {
-        g_gmesh_calls.draw_now(m);
+        g_gmesh_calls.draw_now(NULL, (uint32_t)(uintptr_t)m);
         return;
     }
     mesh_record(m, MF(uint32_t, m, 0x404));
@@ -491,7 +498,7 @@ void mesh_update(gmeshobj *m)
     const uint8_t *model;
     const float *pos = &m->xform._41;
     if (!*g->paused) {
-        g_gmesh_calls.anim_step((uint8_t *)m + 0x2e0, g_pacer_cfg->step);
+        g_gmesh_calls.anim_step((ranim_ctl *)((uint8_t *)m + 0x2e0), g_pacer_cfg->step);
         if (*g->whole && (MF(uint32_t, m, 0xa0) & 0x80)) {
             const float *c = (const float *)(MF(const uint8_t *, m, 0x1e0) + 0x94);   /* (each use reloads +0x1E0) */
             const float a = f32((long double)MF(float, m, 0x394) + pos[0]);

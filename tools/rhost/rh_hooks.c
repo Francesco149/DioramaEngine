@@ -197,6 +197,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
+       H_MO_OBJECT, H_MO_LOCUS, H_MO_EFFECT, H_MO_SHOT, H_LOCUS_NEW, H_LOCUS_SETUP, H_ANIM_SET, H_ANIM_SNAP, H_ANIM_STEP, H_ANIM_CPOSE,
+       H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
 static void diverged(hook_t *h, const char *fmt, ...)
@@ -403,7 +405,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -538,19 +540,8 @@ static void b_cam_first(gcam *r)   /* a tail call: its return slot [entry] kept 
 }
 static void b_zone(gzone *z) { gate_call(G32(G32(A(z))), gate_sp_region(2, GC_FOGRESET, -8), A(z), NULL, 0); }
 static void b_entry(gentry *e) { gate_call(G32(G32(A(e))), gate_sp_region(3, GC_GENTRIES, -8), A(e), NULL, 0); }
-/* the camera regions' update FUN_0043a240 (sub esp,14h; 3 pushes; ebx pushed and popped before the call): its call 0x43a8f5
- * (→ 0x4d67c0, the listener: two pushed arguments) at entry − 0x20 */
+/* the camera regions' update FUN_0043a240: its call 0x43a8f5 (→ 0x4d67c0, the listener: ported, rh_gmotobj.inc b_listener) */
 static long g_lst;
-static void b_listener(const float *pos, float yaw)
-{
-    /* 0x43a240 replaced, or the port's 0x435a30 calling it (its tail call: the same entry ESP) */
-    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_CAMUPD && g_gc_kind[g_gc_n - 1] != GC_ENVUPD))
-        rh_fatal("gates: the listener's call site outside 0x43a240");
-    uint32_t y; memcpy(&y, &yaw, 4);
-    const uint32_t a[2] = { A(pos), y };
-    g_lst++;
-    gate_call(0x4d67c0u, g_gc_esp[g_gc_n - 1] - 0x20, 0, a, 2);
-}
 /* the exit FUN_0043acd0 (an SEH frame: 3 pushes; 2 pushes; the cookie: body ESP entry − 0x18): its calls 0x43ad6e (→ 0x490b30,
  * ECX) 0x43ad8b (→ 0x490bc0) 0x43ad94 (→ 0x491020, one pushed argument). Its entry from a replaced 0x43acd0, or from the
  * entries' update FUN_0043aeb0 (sub esp,30h; 4 pushes; one pushed argument: its entry − 0x48), or from the environment
@@ -799,9 +790,7 @@ static uint32_t gate_sp_mesh(int k, uint32_t off)
     g_msg[k]++;
     return g_gc_esp[g_gc_n - 1] - off;
 }
-static void b_anim_step(void *a, float dt) { uint32_t v[1]; memcpy(v, &dt, 4); gate_call(0x4e8850u, gate_sp_mesh(0, 0x20), A(a), v, 1); }
-static void b_anim_pose(void *a, const D3DMATRIX *x, const D3DMATRIX *p) { const uint32_t v[2] = { A(x), A(p) }; gate_call(0x4e8a00u, gate_sp_mesh(1, 0x10), A(a), v, 2); }
-static void b_mesh_draw_now(gmeshobj *m) { const uint32_t v[2] = { 0, A(m) }; gate_call(0x48f050u, gate_sp_mesh(2, 0x14), 0, v, 2); }
+/* its animation step / pose / direct draw: ported (rh_gmotobj.inc b_anim_step, b_anim_pose, b_mesh_draw_now) */
 static void rep_mesh_update(hframe *f) { g_msg[3]++; gc_push(GC_MESH, f->esp); mesh_update((gmeshobj *)(uintptr_t)f->ecx); gc_pop(); }
 /* GoParticle's update FUN_0048ff70 (push ecx; push ebx; push ebp: its body ESP entry − 0xc, where its 3 call sites run;
  * context `GC_PARTICLE`: an entry hook — the virtual-update gates enter it) */
@@ -1478,11 +1467,8 @@ static uint32_t gate_sp_mstep(int k)
     g_mo[k]++;
     return mo_step_frame();
 }
-static void b_mo_create(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { const uint32_t v[3] = { A(a), A(d), n }; gate_call(0x4044c0u, gate_sp_mstep(10), A(c), v, 3); }
-static void b_mo_locus(gchan *c, gplayer *a, const int32_t *d) { const uint32_t v[2] = { A(a), A(d) }; gate_call(0x44fb50u, gate_sp_mstep(11), A(c), v, 2); }
-static void b_mo_effect(gchan *c, gplayer *a, const int32_t *d) { const uint32_t v[2] = { A(a), A(d) }; gate_call(0x403ca0u, gate_sp_mstep(12), A(c), v, 2); }
+/* the object / locus / effect / spawn handlers: ported (rh_gmotobj.inc b_mo_create, b_mo_locus, b_mo_effect, b_mo_spawn) */
 static void b_mo_footstep(gplayer *a, uint32_t k) { (void)gate_sp_mstep(13); act_step_se(a, k); }   /* the port (no gates) */
-static void b_mo_spawn(gchan *c, gplayer *a, const int32_t *d, uint32_t n) { const uint32_t v[3] = { A(a), A(d), n }; gate_call(0x403f30u, gate_sp_mstep(14), A(c), v, 3); }
 static void b_mo_fx_a(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb)
 {   /* the port (no gates) */
     (void)gate_sp_mo(GC_MFXA, 4, 15, "the point effect's");
@@ -2002,6 +1988,7 @@ static void rep_xn(hframe *f)
 #include "rh_gshadow.inc"
 #include "rh_gparticle.inc"
 #include "rh_gplstate.inc"
+#include "rh_gmotobj.inc"
 #include "rh_gactnew.inc"
 #include "rh_gplitem.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2500,6 +2487,7 @@ static void bind_port(void)
     bind_gxx2();
     bind_gshadow();
     bind_gplstate();
+    bind_gmotobj();
     g_gsound = (gsound_refs){ (gs_effect *const *)(uintptr_t)0x578a90u, (const uint8_t *)(uintptr_t)0x5676abu, (const uint8_t *)(uintptr_t)0x5676acu,
                               (gs_bank *const *)(uintptr_t)0x5dd5a8u, (IDirectSound8 *const *)(uintptr_t)0x5dd710u, (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu,
                               (int32_t *)(uintptr_t)0x5dd704u, (uint32_t *)(uintptr_t)0x569dc8u, (gs_slot *)(uintptr_t)0x5db590u,
@@ -5566,6 +5554,23 @@ static hook_t H[H_N] = {
     [H_HUD_COLOR]       = { "hud_color",           0x444190u, 0, pre_hudu, post_hudu, rep_hudu, .tail = 1 },   /* 0x4444a4 / 0x4444ca: jmp */
     [H_RV_FOLLOW]       = { "rv_follow",           0x439580u, 0, pre_rv, post_rv, rep_rv },
     [H_ACTOR_KILL]      = { "actor_kill",          0x448ed0u, 0, pre_actor_kill, post_actor_kill, rep_actor_kill },
+    /* the AniScript's object handlers (src/gmotobj.c), the animation controller (src/ranimstep.c), the mesh's draw, the
+     * listener (rh_gmotobj.inc) */
+    [H_MO_OBJECT]       = { "mot_object",          0x4044c0u, 0xc, NULL, NULL, rep_mob },   /* gated: replace only */
+    [H_MO_LOCUS]        = { "mot_locus",           0x44fb50u, 8, NULL, NULL, rep_mob },
+    [H_MO_EFFECT]       = { "mot_effect",          0x403ca0u, 8, NULL, NULL, rep_mob },
+    [H_MO_SHOT]         = { "mot_shot",            0x403f30u, 0xc, NULL, NULL, rep_mob },
+    [H_LOCUS_NEW]       = { "locus_new",           0x48df40u, 0, pre_mob, post_mob, rep_mob },
+    [H_LOCUS_SETUP]     = { "locus_setup",         0x48dca0u, 0x34, pre_mob, post_mob, rep_mob },
+    [H_ANIM_SET]        = { "anim_set",            0x4e8650u, 0x10, pre_mob, post_mob, rep_mob },
+    [H_ANIM_SNAP]       = { "anim_snap_blend",     0x4e3100u, 0, pre_mob, post_mob, rep_mob },
+    [H_ANIM_STEP]       = { "anim_step",           0x4e8850u, 4, pre_mob, post_mob, rep_mob },
+    [H_ANIM_CPOSE]      = { "anim_ctl_pose",       0x4e8a00u, 8, pre_mob, post_mob, rep_mob },
+    [H_ANIM_COPY]       = { "anim_copy",           0x4e3050u, 8, pre_mob, post_mob, rep_mob },
+    [H_ANIM_PTS]        = { "anim_points",         0x4e3c30u, 0, pre_mob, post_mob, rep_mob },
+    [H_ANIM_PTS_OUT]    = { "anim_points_out",     0x4e2fd0u, 4, pre_mob, post_mob, rep_mob },
+    [H_MESH_DRAW]       = { "mesh_draw",           0x48f050u, 0, NULL, NULL, rep_mob, .entry = 1 },   /* the records' callback */
+    [H_LISTENER]        = { "snd_listener",        0x4d67c0u, 0, pre_mob, post_mob, rep_mob },
     [H_OBJS_SWEEP]      = { "objs_sweep",          0x436500u, 0, NULL, NULL, rep_objs_sweep, .entry = 1 },   /* the frame's gate */
     [H_OBJS_RESET]      = { "objs_reset",          0x436900u, 0, NULL, NULL, rep_objs_reset, .entry = 1 },   /* frame_pre's gate */
     /* H_POOL_ALLOC / H_POOL_FREE: rh_hooks_install fills them (POOL_ALLOC_VA, POOL_FREE_VA) */
@@ -5868,7 +5873,7 @@ void rh_hooks_report(void)
     if (H[H_PARTICLE_UPDATE].mode == 2)
         rh_log("hook-note particle_update replaced %ld gates step %ld 48fe50 %ld hit %ld\n", g_ptg[3], g_ptg[0], g_ptg[1], g_ptg[2]);
     if (H[H_MESH_UPDATE].mode == 2)
-        rh_log("hook-note mesh_update replaced %ld gates anim %ld pose %ld draw %ld\n", g_msg[3], g_msg[0], g_msg[1], g_msg[2]);
+        rh_log("hook-note mesh_update replaced %ld via the port anim %ld pose %ld draw %ld\n", g_msg[3], g_msg[0], g_msg[1], g_msg[2]);
     if (H[H_MAIN2_UPDATE].mode == 2 || H[H_SHOP2_UPDATE].mode == 2)
         rh_log("hook-note window updates main2 %ld shop2 %ld gates main2 step %ld shop2 step %ld\n", g_wng[2], g_wng[3], g_wng[0], g_wng[1]);
     if (H[H_CURSOR_UPDATE].mode || H[H_CURSOR_PLACE].mode || H[H_ADD_CLAMP01].mode)
@@ -5885,7 +5890,7 @@ void rh_hooks_report(void)
     if (H[H_GENV_UPDATE].mode == 2 || H[H_GENTRIES_UPDATE].mode == 2)
         rh_log("hook-note genv frames %ld entries updates %ld fog blends %ld exits %ld; exit gates script new %ld init %ld start %ld\n",
                g_env[0], g_env[1], g_env[2], g_env[3], g_xg[0], g_xg[1], g_xg[2]);
-    if (H[H_GCAMS_UPDATE].mode == 2) rh_log("hook-note gcams_update calls %ld listener (gated) %ld\n", g_camu, g_lst);
+    if (H[H_GCAMS_UPDATE].mode == 2) rh_log("hook-note gcams_update calls %ld listener (the port) %ld\n", g_camu, g_lst);
     if (H[H_GCAMS_UPDATE].mode == 1) rh_log("hook-note gcams_update shadows with the listener %ld, its globals = retail %ld\n", g_cam_lst[0], g_cam_lst[1]);
     if (H[H_FOG_SLOT].mode == 2 || H[H_FOG_PUT].mode == 2) rh_log("hook-note fog slots %ld puts %ld\n", g_fog[0], g_fog[1]);
     if (H[H_FPU_SETUP].mode == 1)
@@ -5895,6 +5900,12 @@ void rh_hooks_report(void)
     if (H[H_ANI_FREE].mode == 2) rh_log("hook-note ani_free calls %ld of loaded archives %ld\n", g_af[0], g_af[1]);
     if (H[H_POOL_FREE].mode == 2) rh_log("hook-note pool frees %ld allocs %ld (full %ld)\n", g_pl[0], g_pl[1], g_pl[2]);
     if (H[H_ACTOR_KILL].mode == 2) rh_log("hook-note actor_kill calls %ld of live actors %ld\n", g_ak[0], g_ak[1]);
+    if (H[H_MO_OBJECT].mode || H[H_ANIM_STEP].mode || H[H_ANIM_CPOSE].mode || H[H_LISTENER].mode || H[H_MOT_STEP].mode == 2)
+        rh_log("hook-note motobj object %ld locus %ld effect %ld shot %ld locus-new %ld locus-setup %ld; anim set %ld snap %ld step %ld "
+               "pose %ld copy %ld points %ld out %ld; mesh draw %ld; listener %ld (hooked calls); gates sub11 %ld sub12 %ld; via the "
+               "port fx-orbit %ld fx-held %ld shot %ld\n", g_mobh[0], g_mobh[1], g_mobh[2], g_mobh[3], g_mobh[4], g_mobh[5], g_mobh[6],
+               g_mobh[7], g_mobh[8], g_mobh[9], g_mobh[10], g_mobh[11], g_mobh[12], g_mobh[13], g_mobh[14], g_mob[0], g_mob[1], g_mob[2],
+               g_mob[3], g_mob[4]);
     if (H[H_OBJS_SWEEP].mode == 2 || H[H_OBJS_RESET].mode == 2)
         rh_log("hook-note objs sweeps %ld resets %ld; virtual deletes (gated) sweep %ld reset %ld\n", g_os[0], g_os[1], g_od[0], g_od[1]);
     if (H[H_RD_INIT].mode == 2) rh_log("hook-note rd_init calls %ld behavior %08lx\n", g_rdi[0], (unsigned long)g_rdi[1]);

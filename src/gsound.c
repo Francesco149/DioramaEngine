@@ -2,7 +2,9 @@
  * blocks retail also frees through g_sys (new[] / delete[]); the queue lock is retail's own CRITICAL_SECTION.
  * No x87 compares; the voice init's float stores are exact constants. */
 #include "gsound.h"
+#include "crt.h"
 #include "nnk.h"
+#include "rtext.h"
 #include "sysapi.h"
 #include <stdio.h>
 #include <string.h>
@@ -27,6 +29,14 @@ static const GUID s_alg3d = { 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0 } };
 gsound_refs g_gsound = { &s_effects, &s_play_effect, &s_reverb, &s_banks, &s_ds, &s_lock, &s_locked, &s_slots_free,
                          s_slots, &s_soft_only, &s_hw_static_only, &s_eax_version, s_eax_vtbl, &s_iid_3dbuf, &s_iid_props,
                          &s_alg3d };
+
+static DS3DLISTENER s_lis = { 0x40, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f },
+                              1.0f, 1.0f, 1.0f };   /* .data 0x569dd0 */
+static IDirectSound3DListener *s_lis3d;   /* the port's own build makes none (its sound init: PORT-DEBT app-init) */
+static uint8_t s_lis_commit;
+gs_listener_refs g_gs_listener = { &s_lis, &s_lis3d, &s_lis_commit };
+
+#define K256 0x1.45f306p+5                /* .rdata 0x52f8c0 (double)(float)(256 / 2π) */
 
 /* FUN_004d31e0: the VFS handle's reset (thiscall; the loaders' local handle) */
 static void file_reset(nnk_file *f) { f->e = NULL; }
@@ -424,4 +434,20 @@ HRESULT gs_wave_upload(const gs_wave *w, IDirectSoundBuffer *b, uint32_t n)
     memcpy(p1, w->data, n1);
     if (n2) memcpy(p2, w->data + n1, n2);
     return IDirectSoundBuffer_Unlock(b, p1, n1, p2, n2);
+}
+
+/* FUN_004d67c0 (cdecl): the listener at pos (dwords) facing yaw — its front's x and z the 256-step cosine table (rtext.h
+ * g_cos256, retail 0x5377d0) at k = ftol(yaw × 256/2π) and k − 64 (fmul qword; __ftol2_sse; the low byte), the rest of the
+ * block as it was — set deferred (the primary's SetAllParameters, DS3D_DEFERRED), the commit flag up. The listener is not
+ * tested: retail's caller (0x43a240) calls only with ini PlayEffect on, which a missing device clears. EAX the call's */
+HRESULT snd_listener(const float *pos, float yaw)
+{
+    DS3DLISTENER *p = g_gs_listener.params;
+    memcpy(&p->vPosition, pos, 12);
+    const int32_t k = crt_ftol((long double)yaw * K256);
+    p->vOrientFront.x = g_cos256[(uint32_t)k & 0xff];
+    p->vOrientFront.z = g_cos256[((uint32_t)k - 64u) & 0xff];
+    const HRESULT hr = IDirectSound3DListener_SetAllParameters(*g_gs_listener.listener, p, DS3D_DEFERRED);
+    *g_gs_listener.commit = 1;
+    return hr;
 }

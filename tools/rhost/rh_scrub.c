@@ -323,10 +323,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4b7396u, 0 }, { 0x49a597u, 0 },
     /* actor placement (gactnew.c): the cursor's placement 0x4d3c40; the .sct load 0x43d210 and its scratch block 0x4c1de0 */
     { 0x434ca1u, 0 }, { 0x43f707u, 0 }, { 0x43f762u, 0 }, { 0x43f951u, 0 },
+    /* the AniScript's object handler 0x4044c0 (gmotobj.c): GoXx sub 11's set-up 0x4b0680 */
+    { 0x404673u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 },
-    /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' calls */
-    { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c18u, 0 },
     /* the upkeep 0x44b810 (gacttick.c): the map lookup, the ripples' point, footsteps, prints, dust */
     { 0x44baf0u, 0 },
     /* state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing */
@@ -337,8 +337,6 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x49c755u, 0 }, { 0x49d674u, 0 },
     /* GoParticle's update 0x48ff70 (gupdate.c): its step, 0x48fe50, the hit test */
     { 0x48ffd3u, 0 }, { 0x49008au, 0 },
-    /* GoMesh's update 0x48f8d0 (gupdate.c): the animation's step, the pose (0x48f800), the direct draw (0x48f720) */
-    { 0x48f900u, 0 }, { 0x48f823u, 0 }, { 0x48f75cu, 0 },
     /* GoEffect's update 0x4284b0 (rfx.c): its one-time check */
     { 0x42863cu, 0 },
     /* the main menu's toggle 0x446380 (gframe.c): GoWndMain2's constructor and opening */
@@ -350,7 +348,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the regions' virtual resets (gregion.c g_gregion_calls) */
     { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */
     { 0x4391edu, 4 },   /* 0x4391e0's tail call */
-    { 0x43a8f5u, 0 },   /* the camera regions' update 0x43a240 → 0x4d67c0 (the 3D sound's listener) */
+      /* the camera regions' update 0x43a240 → 0x4d67c0 (the 3D sound's listener) */
     { 0x43ad6eu, 0 }, { 0x43ad8bu, 0 }, { 0x43ad94u, 0 },   /* the exit 0x43acd0 → its GoScript's 0x490b30 0x490bc0 0x491020 */
     { 0x4390d9u, 0 },   /* the step 0x4390c0 → 0x438230 (the game's update) */
     { 0x43dedau, 0 },   /* the fade-done 0x43ded0 → 0x43dcb0 (the map change's start) */

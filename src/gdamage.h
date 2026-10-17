@@ -126,3 +126,5 @@ float exp_award(float exp, int32_t plv, int32_t tlv);   /* FUN_0046c980 (cdecl; 
 uint8_t hp_add(float d);                  /* FUN_0046c7a0 (cdecl; AL) */
 void hp_hud(void);                        /* FUN_0046c760 (cdecl) */
 void hit_stop(gplayer *a, int32_t d);     /* FUN_00449ac0 (thiscall, retn 4) */
+struct gxx;
+float xx_aim(const struct gxx *o);        /* FUN_004ae7a0 (thiscall; st0: GoXx sub 11's aim) */
