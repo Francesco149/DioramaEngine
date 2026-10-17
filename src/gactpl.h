@@ -24,7 +24,7 @@ typedef void gactpl_state_fn(gplayer *a, float ang, int32_t wheel, int32_t mouse
                                            * 10h: the angle, the wheel, two bytes as dwords) */
 typedef struct gactpl_calls {             /* the unported callees, and the ported ones whose gates need their context (rhost),
                                            * one per retail call site */
-    void (*game_over)(void);              /* 0x44edbe → 0x437790 (the game-over window; 0x44ecf0's entry − 4) */
+    void (*game_over)(void);              /* 0x44edbe → 0x437790 (gplitem.c game_over; its entry: 0x44ecf0's − 8) */
     void (*stats)(void);                  /* 0x44ed26 → 0x42ecf0 (pstats.c ps_update; its entry: 0x44ecf0's − 8) */
     int32_t (*mot_first)(gchan *c, gplayer *a);   /* 0x44eda4 → 0x404790 (gmotion.c mot_step; its entry: − 0xC) */
     int32_t (*mot)(gchan *c, gplayer *a);         /* 0x44edca → 0x404790 (− 0xC) */

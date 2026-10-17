@@ -7,6 +7,7 @@
 #include <string.h>
 #include "crt.h"
 #include "gactidle.h"
+#include "gactnew.h"
 #include "gai.h"
 #include "gdamage.h"
 #include "geffect.h"
@@ -15,8 +16,10 @@
 #include "gmath.h"
 #include "gmotion.h"
 #include "gobj.h"
+#include "gplitem.h"
 #include "gscript.h"
 #include "gsound.h"
+#include "gxxnew.h"
 #include "pstats.h"
 #include "rhud.h"
 #include "rterror.h"
@@ -50,24 +53,19 @@ const float pls_floor_dmg[3] = { 4.0f, 6.0f, 8.0f };
 const uint16_t pls_mode_mot[4] = { 2, 0, 1, 3 };
 const int32_t pls_sw_fx[4] = { 0x8d, 0x8e, 0x8f, 0x8d };
 
-/* PORT-DEBT(plstate-calls, stub, 0x446590): an item's use (0x446590), a status inflicted (0x44f620), the revival (0x44ef90),
- * GoXx's constructor (0x4a12e0), the sound device's environment (0x4eee90) and the .aso load (0x401e90) are not ported — the
- * port's own build has no player actor yet (their creation 0x449d20 and placement 0x43f4a0 are unported), so none is reached */
-static void p_item(int32_t id, int32_t a) {}
-static void p_st_add(int32_t bit) {}
-static uint8_t p_revive(void) { return 0; }
-static void *p_xx_new(void *o) { return 0; }
+/* PORT-DEBT(plstate-calls, stub, 0x4eee90): the sound device's environment (0x4eee90) is not ported — the port's own build
+ * sets none */
+static void *p_xx_new(void *o) { return xx_new(o); }            /* gxxnew.c (EAX o) */
 static void p_env_set(void *dev, const void *p) {}
-static int32_t p_aso_load(aso_file *f, int32_t k) { return (int32_t)0x80ff0009u; }
 static void p_mstart(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /* EAX unread */
 static void p_skin(gplayer *a) { pl_skin(a); }                                  /* EAX unread */
 gplstate_calls g_gplstate_calls = {
-    fx_spawn, p_skin, pl_status, snd_env_set, pl_talk, pl_attack, pl_attack, p_item, boost_add,
+    fx_spawn, p_skin, pl_status, snd_env_set, pl_talk, pl_attack, pl_attack, item_use, boost_add,
     p_mstart, p_mstart, p_mstart, mot_step, fx_spawn,
-    p_st_add, p_st_add, dmg_number, dmg_number, fx_spawn, ps_update, p_revive,
+    status_add, status_add, dmg_number, dmg_number, fx_spawn, ps_update, pl_revive,
     p_mstart, p_xx_new,
     script_start, script_start,
-    p_env_set, aso_get, p_aso_load,
+    p_env_set, aso_get, aso_load,                                /* aso_load: gactnew.c (0x401e90) */
 };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

@@ -12,6 +12,7 @@
 #include "gmath.h"
 #include "gobj.h"
 #include "ghit.h"
+#include "gplitem.h"
 #include "gshadow.h"
 #include "gsound.h"
 #include "gupdate.h"
@@ -80,18 +81,14 @@ static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float
 static void fx_attach_v(void *fx, const void *m, const float *at, const float *a, const float *b,
                         int32_t k)   /* fx_attach for the pointer's untyped effect and int flag (AL unread) */
 { fx_attach(fx, m, at, a, b, (uint8_t)k); }
-/* PORT-DEBT(xx-calls, stub, 0x44e990): the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's
- * own build clears nothing there */
-static void no_k(int32_t k) {}
-/* PORT-DEBT(xx1-calls, stub, 0x446590): sub 1's Catastrophe use (0x446590) and the Steam / Galaxy stats (0x4c03c0) are not
- * ported — the port's own build does neither */
+/* PORT-DEBT(xx1-calls, stub, 0x4c03c0): sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps
+ * none */
 static void no_v(void) {}
-static void no_use(int32_t id, int32_t b) {}
 /* PORT-DEBT(xx26-calls, stub, 0x4ba010): the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears
  * the mirror's target and draws nothing into it */
 static void no_mirror(gxx_mirror *t, gxx_model *m, const float *at, float s, int32_t a, const void *b) {}
-gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, no_k, hp_add, hp_hud, ps_update, gs_play, fx_spawn_v,
-                          fx_attach_v, xx_sparkle, xx_drip, xx_sparkle, no_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, shadow_decal,
+gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, status_cure, hp_add, hp_hud, ps_update, gs_play, fx_spawn_v,
+                          fx_attach_v, xx_sparkle, xx_drip, xx_sparkle, item_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, shadow_decal,
                           shadow_blob };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

@@ -4,7 +4,8 @@
  * icon left of the text; the advance cue (0x49dde0, facewin0.dds) bottom-right while the reader may go on; one
  * text object per line (the first line's reveal; the others, choices, once it is complete), the unselected
  * choices dimmed; the cursor (menucursor.dds) behind the selected one. Retail layout; tools/rhost binds the
- * globals to retail's. Its update: gwnddialog.c; the setters (0x49a2f0 …) and the pick (0x49a750) are not ported. */
+ * globals to retail's. Its update: gwnddialog.c; its creation and set-ups: gwnddialognew.c; the pick (0x49a750) is not
+ * ported. */
 #pragma once
 #include <stdint.h>
 #include "drawlist.h"

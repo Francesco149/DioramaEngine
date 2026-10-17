@@ -636,3 +636,23 @@ GoParticle's step `FUN_0042a760` (`src/gparticle.c`): on the flag-bit-1 path mos
 whatever their key count; homing mode 2 moves by f64 × speed × (1 + def+0x8C4) without the step; a particle whose life went
 negative (the signed random draw in `FUN_004294c0`) counts away from 0 and never dies of age; the jitter clamp is symmetric
 only for a positive limit; a homing period of 0 faults retail's idiv.
+
+## 58. Items and statuses: a mask tested whole, a capped heal shown uncapped, a game over shown once
+
+The player's statuses and items (`src/gplitem.c`, from the asm 2026-10-17): `FUN_0044f620` tests the whole inflicted mask
+against the active statuses, not each bit — inflicting two at once while one is on skips the other's aura and sound. An
+item's use `FUN_00446590` shows the item's full power as the heal number even when the heal is capped (a companion at full HP
+gets 0; the player 0 only when `hp_add` fails); item 21 fills every sword's boost gauge by switching `pstate.sword` 0..3
+around `boost_add`, and outside Catastrophe mode heals max HP and cures every status. The game over `FUN_00437790` dims toward
+0x3eaaaa9f (not 1/3) at 0.01 a step and shows once: it reuses the exits-off flag 0x577d05. GoWndDialog's layout counts only
+lines 1.. (each + 4) plus 8, leaving the message line's height out. GoPopup's vertices keep new[]'s garbage y and colour until
+the draw writes them. The revival's effect 251 is attached at (0, −1, 0) in the player's frame.
+
+## 59. Actor creation: a speed computed then overwritten, a patrol pick that always returns 0
+
+GoActor's creation and placement (`src/gactnew.c`, from the asm 2026-10-17): the init `FUN_00449d20` computes the enemy
+record's walk × base into the speed and overwrites it at once with the kind's (only the record's hover test survives); the
+patrol pick `FUN_0044b650` draws random numbers until one differs from the last pick, then discards it and returns point 0
+(the draws only advance the generator); the spawn `FUN_00453bf0` stores its wander box inverted on x (min 3, max −3); the map's
+placement `FUN_0043f670` never checks its pool slot (a full actor pool faults in `FUN_00448fb0`) and the player's placement
+never checks that "CAST_ADOL" was found; both spawns pass the kind number to the id allocator as the wished script id.

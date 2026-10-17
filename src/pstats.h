@@ -111,12 +111,12 @@ typedef struct ps_update_refs {           /* the stats update's state outside ps
 } ps_update_refs;
 extern ps_update_refs g_ps_update;
 typedef struct ps_update_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
-    void *(*popup_new)(void *o);          /* 0x42eee3 → 0x490520 (thiscall: GoPopup's constructor) */
+    void *(*popup_new)(void *o);          /* 0x42eee3 → 0x490520 (gpopup.c popup_new; thiscall) */
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
                       float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (the level-up's effect) */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x42f03b →
                                            * 0x4283c0 (fx_attach, ported; thiscall) */
-    void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (thiscall) */
+    void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (popup_set) */
     void (*se_play)(int32_t a, int32_t b);   /* 0x42f094 → 0x4432a0 (gs_play, ported) */
     void (*heal)(struct gplayer *pl, float v);   /* 0x42f2a8 → 0x46c7a0 (hp_add, ported; ECX the player) */
     void (*u46c760)(void);                /* 0x42f2e5 → 0x46c760 (hp_hud, ported) */

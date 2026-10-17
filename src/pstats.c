@@ -6,6 +6,7 @@
 #include "geffect.h"
 #include "genemy_d.h"
 #include "gobj.h"
+#include "gpopup.h"
 #include "gsound.h"
 #include "crt.h"
 #include <math.h>
@@ -124,11 +125,7 @@ static void fx_attach_v(void *fx, const void *m, const float *a, const float *b,
                         int32_t d)   /* fx_attach for the pointers' untyped effect and int flag (AL unread) */
 { fx_attach(fx, m, a, b, c, (uint8_t)d); }
 static void hp_add_pl(gplayer *pl, float v) { hp_add(v); }   /* hp_add for the pointer's player (ECX, unread; AL unread) */
-/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) is not ported — the port's own
- * build shows none */
-static void *no_new(void *o) { return 0; }
-static void no_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale) {}
-ps_update_calls g_ps_update_calls = { no_new, fx_spawn_i, fx_attach_v, no_text, gs_play, hp_add_pl, hp_hud };
+ps_update_calls g_ps_update_calls = { popup_new, fx_spawn_i, fx_attach_v, popup_set, gs_play, hp_add_pl, hp_hud };
 
 static inline float pf32(long double x) { volatile float v = (float)x; return v; }
 

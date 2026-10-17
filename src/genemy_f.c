@@ -8,6 +8,7 @@
 #include "crandom.h"
 #include "crt.h"
 #include "gactmove.h"
+#include "gactnew.h"
 #include "gai.h"
 #include "gcast.h"
 #include "geffect.h"
@@ -28,15 +29,16 @@ static float s_fx68_scale[3], s_off29[3], s_shake_amp[3];
 genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s_fx68_once, s_fx68_scale, &s_off29_once, s_off29,
                              s_shake_amp, &s_shake_n };
 
-/* PORT-DEBT(enemy-f-calls, stub, 0x453e80): the actor spawn (0x453e80), the throw's aim (0x41fdc0: __CIasin) and the
- * vector turn (0x41f8a0: __CIacos) are not ported — the port's own build spawns and aims nothing */
+/* PORT-DEBT(enemy-f-calls, stub, 0x41fdc0): the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos)
+ * are not ported — the port's own build aims nothing */
 static void no_turn(float *out, const float *from, const float *v, const float *to, float max) {}
 static uint8_t no_aim(float *out, float speed, float g, const float *from, const float *to, uint8_t high) { return 0; }
-static gplayer *no_spawn(gplayer *a, int32_t kind, float x, float y, float z, uint32_t level) { return 0; }
-genemy_f_calls g_genemy_f_calls = { no_turn, xx_projectile, fx_spawn, fx_spawn, no_spawn, no_spawn, no_spawn, xx_projectile,
-                                    xx_projectile, no_spawn, gs_play_at, xx_projectile, no_turn, xx_projectile, no_aim,
-                                    xx_dust, xx_dust, fx_spawn, no_spawn, gs_play_at, xx_projectile, no_spawn, no_aim,
-                                    no_spawn, no_spawn, xx_projectile, mot_start, mot_start };
+#define SPAWN actor_spawn_child                                       /* 0x453e80 (gactnew.c) */
+genemy_f_calls g_genemy_f_calls = { no_turn, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
+                                    xx_projectile, SPAWN, gs_play_at, xx_projectile, no_turn, xx_projectile, no_aim,
+                                    xx_dust, xx_dust, fx_spawn, SPAWN, gs_play_at, xx_projectile, SPAWN, no_aim,
+                                    SPAWN, SPAWN, xx_projectile, mot_start, mot_start };
+#undef SPAWN
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

@@ -8,6 +8,7 @@
 #include "crandom.h"
 #include "crt.h"
 #include "gactmove.h"
+#include "gactnew.h"
 #include "gai.h"
 #include "gcast.h"
 #include "genemy_c.h"
@@ -29,14 +30,11 @@ genemy_e_refs g_genemy_e = { &s_fx33_once, s_fx33_scale, &s_fx48_once, s_fx48_at
                              &s_item81 };
 
 static void *xx_new_v(void *o) { return xx_new(o); }   /* xx_new for the pointer's untyped object */
-/* PORT-DEBT(enemy-e-calls, stub, 0x453e80): the actor spawn (0x453e80) is not ported — the port's own build spawns no
- * child */
-static gplayer *no_spawn(gplayer *a, int32_t kind, float dx, float dy, float dz, uint32_t level) { return 0; }
 genemy_e_calls g_genemy_e_calls = { gs_play_at, fx_spawn, xx_blood, gs_play_at, fx_spawn, gs_play, fx_spawn, fx_spawn,
                                     fx_spawn, gs_play_at, fx_spawn, fx_spawn, xx_new_v, xx_blow_setup, gs_play_at, fx_spawn,
-                                    fx_spawn, gs_play_at, xx_projectile, fx_spawn, fx_spawn, gs_play, fx_spawn, no_spawn,
-                                    no_spawn, no_spawn, no_spawn, no_spawn, no_spawn, enemy_stats, enemy_stats,
-                                    enemy_stats };
+                                    fx_spawn, gs_play_at, xx_projectile, fx_spawn, fx_spawn, gs_play, fx_spawn,
+                                    actor_spawn_child, actor_spawn_child, actor_spawn_child, actor_spawn_child,
+                                    actor_spawn_child, actor_spawn_child, enemy_stats, enemy_stats, enemy_stats };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

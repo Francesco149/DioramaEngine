@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**86 open debts** — stub 64, simplified 20, hardcode 0, scaffold 2
+**89 open debts** — stub 67, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,33 +26,35 @@
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
-| `actpl-calls` | stub | `0x437790` | src/gactpl.c:27 | the game over 0x437790 is not ported — the port's own build's player never sees it |
+| `rterror-report` | stub | `0x4c3f70` | src/gactnew.c:183 | retail formats the message from E_FAIL (0x80004005) and the .aso's name |
+| `rterror-report` | stub | `0x4c3f70` | src/gactnew.c:638 | retail formats the message from the status code and the name (300 bytes) |
+| `actnew-calls` | stub | `0x4d3c40` | src/gactnew.c:91 | the cursor's placement on screen (0x4d3c40: the input slots' cursor and |
 | `act-tick-calls` | stub | `0x440b30` | src/gacttick.c:44 | the map lookup (0x440b30) is not ported — the port's own build finds no map |
-| `aistep-calls` | stub | `0x437790` | src/gaistep.c:25 | a boss's ending (0x437790) is not ported — the port's own build skips it |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
-| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:42 | the effects (0x429a20), statuses (0x44f620), the revival (0x44ef90), GoPopup |
+| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:44 | the effects (0x429a20) and a particle's hit start (0x42a260) are not ported — |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:35 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `fxnew-calls` | stub | `0x4958c0` | src/geffect.c:58 | the GoXx of ids 110 / 200 (0x4958c0) is not ported — the port's own build makes |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
-| `enemy-e-calls` | stub | `0x453e80` | src/genemy_e.c:32 | the actor spawn (0x453e80) is not ported — the port's own build spawns no |
-| `enemy-f-calls` | stub | `0x453e80` | src/genemy_f.c:31 | the actor spawn (0x453e80), the throw's aim (0x41fdc0: __CIasin) and the |
+| `enemy-f-calls` | stub | `0x41fdc0` | src/genemy_f.c:32 | the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos) |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `diff-mul-range` | simplified | `0x440760` | src/gload.c:137 | a difficulty past 2 makes retail read the floats after the |
-| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:252 | retail's EH frame frees a window's slot if its constructor throws; the |
-| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:330 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
-| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:331 | an unknown music throws RuntimeError in retail; the port goes on |
-| `gload-calls` | stub | `0x4d54f0` | src/gload.c:37 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
-| `mapload-calls` | stub | `0x43f4a0` | src/gload.c:50 | the player's placement, the title's and the demos' |
+| `diff-mul-range` | simplified | `0x440760` | src/gload.c:138 | a difficulty past 2 makes retail read the floats after the |
+| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:253 | retail's EH frame frees a window's slot if its constructor throws; the |
+| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:331 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
+| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:332 | an unknown music throws RuntimeError in retail; the port goes on |
+| `gload-calls` | stub | `0x4d54f0` | src/gload.c:38 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
+| `mapload-calls` | stub | `0x498350` | src/gload.c:51 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
 | `motion-calls` | stub | `0x4044c0` | src/gmotion.c:32 | the script's object / locus / effect / spawn handlers (0x4044c0, 0x44fb50, |
 | `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:48 | retail formats the message from E_FAIL (0x80004005) and the text |
 | `rterror-report` | stub | `0x4c3f70` | src/gobj.c:40 | retail formats the message from E_OUTOFMEMORY and "capa:%d" |
-| `rterror-report` | stub | `0x4c3f70` | src/gplstate.c:116 | retail formats the message from the status code and the archive's name |
-| `plstate-calls` | stub | `0x446590` | src/gplstate.c:53 | an item's use (0x446590), a status inflicted (0x44f620), the revival (0x44ef90), |
+| `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
+| `rterror-report` | stub | `0x4c3f70` | src/gplstate.c:114 | retail formats the message from the status code and the archive's name |
+| `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
+| `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
 | `listener` | stub | `0x4d67c0` | src/gregion.c:18 | the 3D sound's listener (DirectSound) is not ported — the port's own build sets |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
@@ -63,15 +65,16 @@
 | `particle-calls` | stub | `0x48fe50` | src/gupdate.c:524 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
-| `xx-calls` | stub | `0x44e990` | src/gxx.c:83 | the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's |
-| `xx1-calls` | stub | `0x446590` | src/gxx.c:86 | sub 1's Catastrophe use (0x446590) and the Steam / Galaxy stats (0x4c03c0) are not |
-| `xx26-calls` | stub | `0x4ba010` | src/gxx.c:90 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
+| `rterror-report` | stub | `0x4c3f70` | src/gwnddialognew.c:129 | retail formats the message from the status code alone (300-byte |
+| `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
+| `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
+| `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
+| `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
 | `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:55 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
-| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:110 | a difficulty outside 0..2 makes retail read unrelated .rdata |
-| `psupdate-calls` | stub | `0x490520` | src/pstats.c:127 | the level-up's popup (0x490520 0x4901f0) is not ported — the port's own |
-| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:98 | a difficulty past 2 makes retail read the |
+| `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:111 | a difficulty outside 0..2 makes retail read unrelated .rdata |
+| `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:99 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
 | `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:355 | retail formats the message with the status code (300-byte buffer) |

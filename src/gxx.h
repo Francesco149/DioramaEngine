@@ -474,7 +474,7 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
     void *(*effect_spring)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                            float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x4a1b67 → 0x429a20 (fx_spawn,
                                                                                   * ported; cdecl, 12 arguments) */
-    void (*u44e990)(int32_t k);           /* 0x4a1b84 → 0x44e990 (cdecl) */
+    void (*u44e990)(int32_t k);           /* 0x4a1b84 → 0x44e990 (gplitem.c status_cure; cdecl) */
     uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (hp_add, ported; cdecl; AL: the player healed) */
     void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 (hp_hud, ported) */
     void (*stats_update)(void);           /* 0x4a1bae → 0x42ecf0 (pstats.c ps_update; rhost: its context) */
@@ -491,7 +491,8 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
                                                                                    * cdecl; AL, unread) */
     void (*spark)(const float *at, float ang, float speed, int32_t water);        /* 0x4ade0d → 0x4a80b0 (xx_sparkle,
                                                                                    * ported) */
-    void (*use_item)(int32_t id, int32_t b);                                      /* 0x4ae061 → 0x446590 (cdecl) */
+    void (*use_item)(int32_t id, int32_t b);                                      /* 0x4ae061 → 0x446590 (gplitem.c item_use; cdecl;
+                                           * port: entry − 0x284) */
     void (*stats_emel)(void);             /* 0x4ae0f5 → 0x4c03c0 (cdecl: Steam / Galaxy stats) */
     void *(*effect_take)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4ae183 → 0x429a20 (cdecl, 12) */

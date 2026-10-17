@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — statuses, items, the game over; actor creation
+- `src/gplitem.c`, `src/gpopup.c`, `src/gwnddialognew.c` (a worktree subagent's draft): the player's statuses, cure,
+  revival, an item's use, the game over with its banner, GoWndDialog's and GoPopup's creation; the player controller, the
+  damage chain, the deaths, GoXx subs 1 / 18 and the stats update call them (PORT-DEBT actpl-calls / aistep-calls /
+  psupdate-calls / xx-calls retired). Quirk #58.
+- `src/gactnew.c` (a worktree subagent's draft): GoActor's creation and placement — constructor, init, channel / animation
+  set-up, spawns, the player's and the map's placement, preloads, patrol points, destructor — and, for the port's own build,
+  the .aso / scene loaders; the enemy spawns and the map load's placement call it (PORT-DEBT enemy-e-calls retired). The
+  port's own build still has no pools to place into (PORT-DEBT app-init). Quirk #59.
+- Evidence: corpus --check PASS (6 new scrub sites, 31 retired); hybrid PASS (639 port fns, 9/9; boss-1 hooked: 77 map placements, 100 actor inits, 85 constructions, 534 actor deletes, 12 game-over retries, 18 banners, 14 dialogs); the first run stopped at the start-up check: the draft's 1.3f (.rdata 0x52f81c) one ulp high, fixed.
+
 ## 2026-10-17 — GoXx's projectiles and floor decals; GoParticle's step
 - `src/gxxnew.c` (a worktree subagent's draft): the projectile set-up `FUN_004b1a10` with sub 16's set-up and the aim
   matrix, the floor decal's triangle clip `FUN_004a2dd0` (its query now gshadow's `mesh_decal`), sub 12's set-up

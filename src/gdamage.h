@@ -68,8 +68,8 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     int32_t (*ally_roll)(ghit_src *a, ghit_tgt *t, float atk_add, float dmg_min, int32_t crit);   /* 0x46ea09 → 0x46d1e0
                                                * (port: − 0x48) */
     void (*pl_text)(ghit_tgt *t, const char *s, int32_t rgb);   /* 0x46eac1 → 0x46cc50 (port: − 0x3c) */
-    void (*status_add)(int32_t bit);      /* 0x46eb96 → 0x44f620 (cdecl) */
-    uint8_t (*revive)(void);              /* 0x46ec20 → 0x44ef90 (AL: a dying player revived) */
+    void (*status_add)(int32_t bit);      /* 0x46eb96 → 0x44f620 (gplitem.c status_add; cdecl; port: entry − 0x38) */
+    uint8_t (*revive)(void);              /* 0x46ec20 → 0x44ef90 (gplitem.c pl_revive; AL; port: − 0x34) */
     void (*pl_boost)(float v, int32_t scaled);   /* 0x46ec7f → 0x44fea0 (port: − 0x3c) */
     void (*pl_sweat)(gplayer *t, float ang, uint32_t rgb);   /* 0x46ed3b → 0x46cb00 (port: − 0x3c) */
     uint8_t (*pl_blood)(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
@@ -97,11 +97,11 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     /* 0x44fea0 (SEH; sub esp 34h; ebx, ebp, esi, edi; the cookie: entry − 0x54) */
     gdm_fx_fn *boost_fx;                  /* 0x45004c → 0x429a20 */
     /* the leaves (their entry contexts) */
-    void *(*text_new)(void *o);           /* 0x46cc94 → 0x490520 (thiscall: GoPopup's constructor; 0x46cc50's entry − 0x20) */
-    void (*text_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46ccf1 → 0x4901f0 (thiscall;
+    void *(*text_new)(void *o);           /* 0x46cc94 → 0x490520 (gpopup.c popup_new; thiscall; 0x46cc50's entry − 0x20) */
+    void (*text_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46ccf1 → 0x4901f0 (popup_set;
                                            * − 0x20) */
-    void *(*num_new)(void *o);            /* 0x46cd65 → 0x490520 (0x46cd10's entry − 0x4c) */
-    void (*num_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46cdd8 → 0x4901f0 (− 0x4c) */
+    void *(*num_new)(void *o);            /* 0x46cd65 → 0x490520 (popup_new; 0x46cd10's entry − 0x4c) */
+    void (*num_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46cdd8 → 0x4901f0 (popup_set; − 0x4c) */
     void *(*sweat_burst)(uint32_t a1, int32_t a2, uint32_t rgb, int32_t a4, int32_t a5, int32_t a6, const float *at, float a8,
                          float a9, float a10, float a11, int32_t a12);   /* 0x46cba8 → 0x4a7dd0 (xx_dust, ported; cdecl;
                                            * 0x46cb00's entry − 0xc) */

@@ -4,7 +4,7 @@
  * against 0x5db21c), the statuses' tick (0x4506b0: poison, the damage floors), the sound environment (0x4d5d90), talking
  * (0x44dea0: the nearest NPC / mesh in front, its script started), the boost attack and the sword pick (0x44eb70), sword 2's
  * charge, the attack chain (0x4501a0: combos, the dash attack, the air and plunge attacks), the lunge, the regeneration, an
- * item's use (0x446590 — unported, a gate), the boost gauge's level-ups and the HUD's gauge, the jump (its wait, take-off,
+ * item's use (0x446590, gplitem.c), the boost gauge's level-ups and the HUD's gauge, the jump (its wait, take-off,
  * rise, landing), the velocity (the walk eased toward speed × the heading, the run's factor, move_v + push_v capped at 0.36 and
  * damped) and the yaw turned toward the heading / a yaw / a point (0x4e5f10, fixed rates) with the object matrix's rotation
  * (0x44ec80). Retail globals behind pointers; tools/rhost binds them. */
@@ -69,7 +69,7 @@ typedef struct gplstate_calls {           /* the unported callees and the ported
     uint8_t (*talk)(gplayer *a);          /* 0x4512ae → 0x44dea0 (pl_talk) */
     void (*atk_boost)(gplayer *a, int32_t boost);   /* 0x451368 → 0x4501a0 (pl_attack) */
     void (*atk)(gplayer *a, int32_t boost);         /* 0x45185a → 0x4501a0 */
-    void (*item)(int32_t id, int32_t a);  /* 0x4519ac → 0x446590 (cdecl: an item used) */
+    void (*item)(int32_t id, int32_t a);  /* 0x4519ac → 0x446590 (gplitem.c item_use; cdecl) */
     void (*boost)(float v, int32_t scaled);   /* 0x451a34 → 0x44fea0 (boost_add) */
     pls_mstart_fn *jump_rise;             /* 0x451c5b → 0x405d30 (mot_start) */
     pls_mstart_fn *jump_fall;             /* 0x451c8c → 0x405d30 */
@@ -77,13 +77,13 @@ typedef struct gplstate_calls {           /* the unported callees and the ported
     int32_t (*mot)(gchan *c, gplayer *a); /* 0x451cc4 → 0x404790 (mot_step) */
     pls_fx_fn *held_fx;                   /* 0x45207d → 0x429a20 (effect 210 while held) */
     /* 0x4506b0 */
-    void (*st_add1)(int32_t bit);         /* 0x4506f2 → 0x44f620 (cdecl: a status inflicted) */
+    void (*st_add1)(int32_t bit);         /* 0x4506f2 → 0x44f620 (gplitem.c status_add; cdecl) */
     void (*st_add8)(int32_t bit);         /* 0x45071c → 0x44f620 */
     pls_num_fn *st_num1;                  /* 0x45080c → 0x46cd10 (dmg_number: the poison's) */
     pls_num_fn *st_num2;                  /* 0x450991 → 0x46cd10 (the floor's) */
     pls_fx_fn *st_fx;                     /* 0x450a02 → 0x429a20 (effect 25: the floor's burn) */
     void (*st_stats)(void);               /* 0x450a8f → 0x42ecf0 (ps_update) */
-    uint8_t (*st_revive)(void);           /* 0x450aa3 → 0x44ef90 (AL: a dying player revived) */
+    uint8_t (*st_revive)(void);           /* 0x450aa3 → 0x44ef90 (gplitem.c pl_revive; AL: a dying player revived) */
     /* 0x4501a0 */
     pls_mstart_fn *atk_chain;             /* 0x450268 → 0x405d30 (mot_start) */
     void *(*atk_xx_new)(void *o);         /* 0x4503e8 → 0x4a12e0 (thiscall: GoXx's constructor; EAX o) */

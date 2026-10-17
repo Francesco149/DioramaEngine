@@ -65,7 +65,7 @@ typedef struct gaistep_calls {            /* the unported callees, one per retai
     gaistep_se_fn *end_se;                /* 0x45597c → 0x4432f0 (gs_play_at, ported; kind 72: 0x50 at the player; 0x10) */
     void (*fx_free_n)(void *owner);       /* 0x455a62 → 0x4286d0 (fx_end_owned, ported; kind 72's loop: kinds
                                            * 76..78; 0x14, ebp pushed) */
-    void (*end)(void);                    /* 0x455c0b → 0x437790 (cdecl; a tail jmp: the callee's entry ESP = 0x4556d0's) */
+    void (*end)(void);                    /* 0x455c0b → 0x437790 (gplitem.c game_over; a tail jmp: its entry ESP = 0x4556d0's) */
     /* the port's own, reaching gates (default: the port; rhost gives the callee its entry context) */
     gaistep_hit_fn *hit_p;                /* 0x454f46 (0x454f10) → 0x454a00 (two dwords: callee entry = entry − 0xFC) */
     gaistep_hit_fn *hit_d;                /* 0x45574d (0x4556d0) → 0x454a00 (two dwords: callee entry = entry − 0x1C) */

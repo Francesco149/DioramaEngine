@@ -10,6 +10,7 @@
 #include "geffect.h"
 #include "genemy_c.h"
 #include "gobj.h"
+#include "gplitem.h"
 #include "gsound.h"
 #include "gxxnew.h"
 #include "rgoxx.h"
@@ -22,11 +23,9 @@ static int32_t s_flags[0x180];
 gaistep_refs g_gaistep = { &s_blood, s_flags };
 
 static void fx_end_owned_v(void *owner) { fx_end_owned(owner); }   /* fx_end_owned for the pointers' non-const owner */
-/* PORT-DEBT(aistep-calls, stub, 0x437790): a boss's ending (0x437790) is not ported — the port's own build skips it */
-static void no_end(void) {}
 gaistep_calls g_gaistep_calls = { gs_play_at, fx_spawn, fx_spawn, xx_puffs, xx_pickups, xx_pickups, xx_blood, gold_add,
                                   emel_add, fx_spawn, xx_blood, gs_play_at, fx_end_owned_v, gs_play_at, fx_end_owned_v,
-                                  no_end, ai_hit, ai_hit };
+                                  game_over, ai_hit, ai_hit };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline int32_t f2i(float f) { int32_t i; memcpy(&i, &f, 4); return i; }
