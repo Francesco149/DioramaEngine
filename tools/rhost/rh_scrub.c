@@ -310,6 +310,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
      * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
     { 0x44b0cbu, 0 },
     { 0x45358au, 0 },
+    /* the enemy AIs (genemy_d.c): their effects, spawns, sounds; the enemy stats 0x42f5e0 (genemy_c.c): its __CIpow calls */
+    { 0x45ea63u, 0 }, { 0x45f887u, 0 }, { 0x4602afu, 0 }, { 0x4602bau, 0 }, { 0x460444u, 0 }, { 0x46089cu, 0 }, { 0x460913u, 0 },
+    { 0x46364au, 0 }, { 0x464f45u, 0 }, { 0x46675du, 0 }, { 0x467491u, 0 }, { 0x469365u, 0 }, { 0x42f6a8u, 0 }, { 0x42f719u, 0 }, { 0x42f78au, 0 }, { 0x42f7fbu, 0 }, { 0x42f875u, 0 }, { 0x42f8cau, 0 },
     /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' and sounds' calls */
     { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c05u, 0 }, { 0x404c18u, 0 }, { 0x4035d0u, 0 }, { 0x403648u, 0 },
     { 0x403f25u, 0 }, { 0x449039u, 0 },

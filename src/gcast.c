@@ -1439,3 +1439,39 @@ uint8_t tri_sphere_near(float r, const gtri *t, const float *c, float *out)
     if (dist2(out, c) > 0x1.ff7ceep-1) return 0;                        /* fcomp qword .rdata 0x537c70: test ah,41h jnz */
     return 1;
 }
+
+/* FUN_00437970 (cdecl; AL: the ray holds a hit record): byte-identical to 0x437aa0 but the flag (cast_b, +0x2C1) and the
+ * dispatcher (0x48ed00: col_b) — the ends into each mesh's space (world_inv; identity: as they are), the nearest t kept
+ * with the mesh's index (fcompp t, best: test ah,5 jp — NaN keeps best), the hit back in world space (0x4376b0; identity:
+ * the record copied); the identity flag kept in the low byte of its own argument's slot (entry ESP + 4) */
+uint8_t ray_cast_b(gray *r)
+{
+    float best = FLT_MAX_F;                                             /* var_24 */
+    float a[3], b[3];                                                   /* var_C, var_18 */
+    memcpy(a, r->a, sizeof a);
+    memcpy(b, r->b, sizeof b);
+    void **live = g_gobj.pool[GP_MESH].live;                            /* .data 0x559ef0 */
+    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4 */
+    for (uint32_t i = 0; i < n; i++) {
+        const gmeshobj *m = live[i];
+        if (!m->cast_b || !m->collides) continue;
+        const uint8_t ident = m->identity;
+        if (!ident) ray_to_local(r, a, b, &m->world_inv);
+        else ray_set(r, a, b);
+        mesh_ray_b(live[i], r);
+        if (r->t < best) {
+            best = r->t;
+            r->idx = (int32_t)i;
+            if (!ident) ray_hit_to_world(r, &((const gmeshobj *)live[i])->world);
+            else if (r->rec) memcpy((uint8_t *)r + offsetof(gray, v), r->rec, sizeof(gtri));   /* rep movsd 0x18 */
+        }
+    }
+    return r->rec != NULL;                                              /* xor eax, eax; setnz al */
+}
+
+/* FUN_0048ed00 (thiscall, retn 4): col_b's cast, when it has one and collides (a jump into 0x4e9880) */
+void mesh_ray_b(gmeshobj *m, gray *r)
+{
+    const gmeshcol *c = m->col_b;
+    if (c && m->collides) coll_ray(c, r);
+}

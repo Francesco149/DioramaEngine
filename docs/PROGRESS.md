@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — 19 more per-enemy AI routines; the enemy stats; the third ray cast
+- `src/genemy_c.c` (batch B1: 10 routines + helpers — the enemy stats `FUN_0042f5e0` with its `__CIpow` gates, the take-off,
+  the children count, the script angle, the purse, the effects' end, the xz unit, the placement `FUN_0044a590`; the third ray
+  cast `FUN_00437970` in gcast.c) and `src/genemy_d.c` (batch B2: 9 routines with 12 gates — effects, objects, sounds — plus
+  the effect attach `FUN_004283c0`; its rhost gates written by the subagent as `tools/rhost/rh_enemy_d.inc`). gai gains
+  stance / hits / hits6, stun, turn0 / def0, fx_on; gplayer unk_4d0, spawn_yaw. Quirk #45.
+- Evidence: corpus --check PASS (18 new scrub sites); shadows 0 divergences: ray_cast_b 1.04M, mesh_ray_b 1.03M calls; hybrid PASS (476 port fns, 9/9; kinds 3 / 7 run 59k / 1.6k calls, the enemy stats 662 (pow gates 3,972), children 29k, script angles 3.9k, placements 1.2k, effect attaches 2.4k — the other 17 kinds never appear in the corpus).
+
 ## 2026-10-17 — 16 per-enemy AI routines
 - `src/genemy_a.c` / `src/genemy_b.c` (two worktree subagents' compile-only drafts, merged): the AI states of 16 enemy kinds
   (watchers, chargers, hoverers, riders, a boss) on the ported AI helpers, the AniScript's motion select, the sight /

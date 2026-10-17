@@ -72,6 +72,8 @@ extern gcast_refs g_gcast;
 
 uint8_t ray_cast_a(gray *r);              /* FUN_00437aa0 (cdecl; AL: a hit): the meshes' col_a (cast_a) */
 uint8_t ray_cast_c(gray *r);              /* FUN_00437bd0 (cdecl; AL): the meshes' col_c (cast_c), the ends reset per mesh */
+uint8_t ray_cast_b(gray *r);              /* FUN_00437970 (cdecl; AL): the meshes' col_b (cast_b; 0x44a590's water probes) */
+void mesh_ray_b(gmeshobj *m, gray *r);                                /* FUN_0048ed00 (thiscall, retn 4) */
 void ray_to_local(gray *r, const float *a, const float *b, const D3DMATRIX *m);   /* FUN_00435f00 (thiscall, retn 0Ch) */
 void ray_set(gray *r, const float *a, const float *b);                /* FUN_00435f90 (thiscall, retn 8) */
 void ray_hit_to_world(gray *r, const D3DMATRIX *m);                   /* FUN_004376b0 (thiscall, retn 4) */

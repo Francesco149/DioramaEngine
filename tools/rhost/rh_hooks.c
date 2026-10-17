@@ -89,6 +89,8 @@
 #include "gmotion.h"
 #include "genemy_a.h"
 #include "genemy_b.h"
+#include "genemy_c.h"
+#include "genemy_d.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -169,6 +171,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
+       H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
+       H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
        H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_AI_SEES, H_AI_CHASE, H_AI_STEP, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
        H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
@@ -381,7 +385,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1285,14 +1289,14 @@ static void post_ai(hframe *f)
  * list 0x5dab74, the triangle tests). Shadows: the ray (0xC0 bytes) for the casts, the transforms and the triangle cast; the
  * plane (0x20) / triangle (0x60) for their builders; AL for the tests; the pair list's count for the octree walk. The pair
  * list's push / grow (new[] / delete[] through g_sys): replace only. */
-static long g_gcs[20];
+static long g_gcs[20];   /* … [18] cast b, [19] mesh b */
 static void cast_region(hframe *f, uint8_t **p, size_t *n)
 {
     *p = NULL; *n = 0;
     switch (f->h - H) {
-    case H_RAY_CAST_A: case H_RAY_CAST_C: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gray); break;
+    case H_RAY_CAST_A: case H_RAY_CAST_C: case H_RAY_CAST_B: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gray); break;
     case H_RAY_TO_LOCAL: case H_RAY_SET: case H_RAY_HIT_WORLD: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gray); break;
-    case H_MESH_RAY_A: case H_MESH_RAY_C: case H_CNODE_RAY: case H_PLANE_RAY: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gray); break;
+    case H_MESH_RAY_A: case H_MESH_RAY_C: case H_MESH_RAY_B: case H_CNODE_RAY: case H_PLANE_RAY: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gray); break;
     case H_CPAIRS_RAY: *p = (uint8_t *)(uintptr_t)f->a[3]; *n = sizeof(gray); break;
     case H_TRI_FINISH: case H_TRI_CENTER: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gtri); break;
     case H_PLANE_SET: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gplane); break;
@@ -1305,6 +1309,8 @@ static void rep_cast(hframe *f)
     switch (f->h - H) {
     case H_RAY_CAST_A: g_gcs[0]++; f->r_eax = ray_cast_a((gray *)(uintptr_t)a[0]); break;
     case H_RAY_CAST_C: g_gcs[1]++; f->r_eax = ray_cast_c((gray *)(uintptr_t)a[0]); break;
+    case H_RAY_CAST_B: g_gcs[18]++; f->r_eax = ray_cast_b((gray *)(uintptr_t)a[0]); break;
+    case H_MESH_RAY_B: g_gcs[19]++; mesh_ray_b(o, (gray *)(uintptr_t)a[0]); break;
     case H_RAY_TO_LOCAL: g_gcs[2]++; ray_to_local(o, (const float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1], (const D3DMATRIX *)(uintptr_t)a[2]); break;
     case H_RAY_SET: g_gcs[3]++; ray_set(o, (const float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1]); break;
     case H_RAY_HIT_WORLD: g_gcs[4]++; ray_hit_to_world(o, (const D3DMATRIX *)(uintptr_t)a[0]); break;
@@ -1334,7 +1340,7 @@ static void pre_cast(hframe *f)
     memset(x, 0, 16);
     if (f->h == &H[H_PLANE_RAY]) memcpy(x, (void *)(uintptr_t)f->a[1], 4);
     if (f->h == &H[H_CPAIRS_RAY]) { memcpy(x, (void *)(uintptr_t)f->a[1], 4); memcpy(x + 4, (void *)(uintptr_t)f->a[2], 4); memcpy(x + 8, (void *)(uintptr_t)f->a[0], 4); }
-    if (f->h == &H[H_CNODE_RAY] || f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C]) memcpy(x + 12, g_gcast.n, 4);
+    if (f->h == &H[H_CNODE_RAY] || f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C] || f->h == &H[H_RAY_CAST_B]) memcpy(x + 12, g_gcast.n, 4);
 }
 static void cast_extra(hframe *f, uint8_t *x, int put)   /* the extra outputs: read into x, or (put) written back from x */
 {
@@ -1344,7 +1350,7 @@ static void cast_extra(hframe *f, uint8_t *x, int put)   /* the extra outputs: r
     if (t) { if (put) memcpy(t, x, 4); else memcpy(x, t, 4); }
     if (rec) { if (put) memcpy(rec, x + 4, 4); else memcpy(x + 4, rec, 4); }
     if (hit) { if (put) memcpy(hit, x + 8, 4); else memcpy(x + 8, hit, 4); }   /* hit[0] (the rest lies in the ray) */
-    if (f->h == &H[H_CNODE_RAY] || f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C]) { if (put) memcpy(g_gcast.n, x + 12, 4); else memcpy(x + 12, g_gcast.n, 4); }
+    if (f->h == &H[H_CNODE_RAY] || f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C] || f->h == &H[H_RAY_CAST_B]) { if (put) memcpy(g_gcast.n, x + 12, 4); else memcpy(x + 12, g_gcast.n, 4); }
 }
 static void post_cast(hframe *f)
 {
@@ -1368,7 +1374,7 @@ static void post_cast(hframe *f)
     if (n) memcpy(p, ret, n);
     cast_extra(f, ret + n, 1);
     f->h->compared++;
-    const int al = f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C] || f->h == &H[H_CBOX_ENDS] || f->h == &H[H_CBOX_SEG] ||
+    const int al = f->h == &H[H_RAY_CAST_A] || f->h == &H[H_RAY_CAST_C] || f->h == &H[H_RAY_CAST_B] || f->h == &H[H_CBOX_ENDS] || f->h == &H[H_CBOX_SEG] ||
                    f->h == &H[H_PLANE_RAY] || f->h == &H[H_TRI_HAS_POINT];
     if (al && (uint8_t)eax != (uint8_t)peax)
         diverged(f->h, "AL: retail %02x port %02x", eax & 0xff, peax & 0xff);
@@ -1662,10 +1668,11 @@ static void post_sweep(hframe *f)
  * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
  * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
  * replace only */
-static long g_en[16];
+static long g_en[35];
 static void rep_en(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
+    gc_push(GC_EN, f->esp);               /* the routines' gates (rh_enemy_d.inc) and calls into the enemy stats */
     switch (f->h - H) {
     case H_EN5: g_en[0]++; enemy5_ai(a); break;
     case H_EN11: g_en[1]++; enemy11_ai(a); break;
@@ -1683,7 +1690,27 @@ static void rep_en(hframe *f)
     case H_EN36: g_en[13]++; enemy_ai36(a); break;
     case H_EN39: g_en[14]++; enemy_ai39(a); break;
     case H_EN44: g_en[15]++; enemy_ai44(a); break;
+    case H_EN3: g_en[16]++; enemy_ai3(a); break;
+    case H_EN7: g_en[17]++; enemy_ai7(a); break;
+    case H_EN9: g_en[18]++; enemy_ai9(a); break;
+    case H_EN10: g_en[19]++; enemy_ai10(a); break;
+    case H_EN21: g_en[20]++; enemy_ai21(a); break;
+    case H_EN26: g_en[21]++; enemy_ai26(a); break;
+    case H_EN30: g_en[22]++; enemy_ai30(a); break;
+    case H_EN35: g_en[23]++; enemy_ai35(a); break;
+    case H_EN42: g_en[24]++; enemy_ai42(a); break;
+    case H_EN12: g_en[25]++; enemy_ai12(a); break;
+    case H_EN13: g_en[26]++; enemy_ai13(a); break;
+    case H_EN19: g_en[27]++; enemy_ai19(a); break;
+    case H_EN24: g_en[28]++; enemy_ai24(a); break;
+    case H_EN25: g_en[29]++; enemy_ai25(a); break;
+    case H_EN40: g_en[30]++; enemy_ai40(a); break;
+    case H_EN62: g_en[31]++; enemy_ai62(a); break;
+    case H_EN63: g_en[32]++; enemy_ai63(a); break;
+    case H_EN71: g_en[33]++; enemy_ai71(a); break;
+    case H_EN72: g_en[34]++; enemy_ai72(a); break;
     }
+    gc_pop();
 }
 #define EN_N (sizeof(gplayer) + sizeof(crandom) + 4)
 static void en_get(hframe *f, uint8_t *b) { memcpy(b, (void *)(uintptr_t)f->ecx, sizeof(gplayer)); memcpy(b + sizeof(gplayer), g_crandom, sizeof(crandom)); memcpy(b + sizeof(gplayer) + sizeof(crandom), g_gai.atk_seq, 4); }
@@ -1702,6 +1729,77 @@ static void post_en(hframe *f)
         const char *w = i < sizeof(gplayer) ? "actor" : i < sizeof(gplayer) + sizeof(crandom) ? "generator" : "attack id";
         const size_t o = i < sizeof(gplayer) ? i : i < sizeof(gplayer) + sizeof(crandom) ? i - sizeof(gplayer) : i - sizeof(gplayer) - sizeof(crandom);
         diverged(f->h, "%s +%x: retail %02x port %02x", w, (unsigned)o, ret[i], port[i]);
+    }
+}
+#include "rh_enemy_d.inc"
+/* genemy_c.c's helpers: the enemy stats FUN_0042f5e0 (push ebp; and esp, ~3Fh; sub esp, 34h; 3 pushes: its __CIpow gates at
+ * ((entry ESP − 4) & ~0x3F) − 0x40, context `GC_ESTAT`; __CIpow 0x4fa9e0 a usercall: st1 the base, st0 the exponent, st0
+ * the result), reached by the twins / 62 / 63 through pointers that push its entry (their entry − 0x30 / 0x24 / 0x1C) —
+ * replace only, like the rest (they write the purse, the effects, the actor's placement); the third ray cast FUN_00437970
+ * and its dispatch FUN_0048ed00: the casts' shadows */
+static long g_ec[24];
+static double __attribute__((noinline)) gate_pow(uint32_t fn, uint32_t sp, double x, double y)
+{
+    rh_scrub_gate(sp);
+    static volatile double s_x, s_y, s_r;
+    static volatile uint32_t s_fn, s_sp;
+    s_x = x; s_y = y; s_fn = fn; s_sp = sp;
+    uint32_t here, old = g_hook_top;
+    __asm__ volatile("mov %%esp, %0" : "=r"(here));
+    g_hook_top = (here - 512) & ~15u;
+    __asm__ volatile(
+        "mov %%esp, %%esi\n\t"
+        "mov %[sp], %%esp\n\t"
+        "fldl %[x]\n\t"
+        "fldl %[y]\n\t"
+        "call *%[fn]\n\t"
+        "fstpl %[r]\n\t"
+        "mov %%esi, %%esp\n\t"
+        : [r] "=m"(s_r) : [sp] "m"(s_sp), [x] "m"(s_x), [y] "m"(s_y), [fn] "m"(s_fn) : "esi", "eax", "ecx", "edx", "memory", "cc");
+    g_hook_top = old;
+    return s_r;
+}
+static uint32_t gate_sp_estat(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_ESTAT) rh_fatal("gates: an enemy stats call site outside it (%d)", k);
+    g_ec[k]++;
+    return ((g_gc_esp[g_gc_n - 1] - 4u) & ~0x3fu) - 0x40u;
+}
+static double b_ec_pow_hp(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(0), x, y); }
+static double b_ec_pow_str(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(1), x, y); }
+static double b_ec_pow_def(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(2), x, y); }
+static double b_ec_pow_exp(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(3), x, y); }
+static double b_ec_pow_lv(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(4), x, y); }
+static double b_ec_pow_gold(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(5), x, y); }
+static void ec_stats(int k, uint32_t below, gplayer *a, uint32_t rec, uint32_t lv)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_EN) rh_fatal("gates: the enemy stats called outside an enemy routine (%d)", k);
+    g_ec[k]++;
+    gc_push(GC_ESTAT, g_gc_esp[g_gc_n - 1] - below);
+    enemy_stats(a, rec, lv);
+    gc_pop();
+}
+static void b_ec_stats_twin(gplayer *a, uint32_t rec, uint32_t lv) { ec_stats(6, 0x30, a, rec, lv); }
+static void b_ec_stats_62(gplayer *a, uint32_t rec, uint32_t lv) { ec_stats(7, 0x24, a, rec, lv); }
+static void b_ec_stats_63(gplayer *a, uint32_t rec, uint32_t lv) { ec_stats(8, 0x1c, a, rec, lv); }
+static void rep_ec(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = f->a;
+    float x0; memcpy(&x0, &a[0], 4);
+    switch (f->h - H) {
+    case H_AI_TAKE_OFF: g_ec[9]++; ai_take_off(o, x0); break;
+    case H_AI_CHILDREN: g_ec[10]++; f->r_eax = (uint32_t)ai_children(o); break;
+    case H_ANG_FROM_DEG: g_ec[11]++; f->r_st0 = ang_from_deg((int32_t)a[0]); break;
+    case H_ESTATS: g_ec[12]++; gc_push(GC_ESTAT, f->esp); enemy_stats((gplayer *)(uintptr_t)a[0], a[1], a[2]); gc_pop(); break;
+    case H_EMEL_ADD: g_ec[13]++; f->r_eax = (f->r_eax & ~0xffu) | emel_add((int32_t)a[0]); break;
+    case H_GOLD_ADD: g_ec[14]++; f->r_eax = (f->r_eax & ~0xffu) | gold_add((int32_t)a[0]); break;
+    case H_FX_END_OWNED: g_ec[15]++; fx_end_owned((const void *)(uintptr_t)a[0]); break;
+    case H_VEC_XZ_UNIT: g_ec[16]++; vec_xz_unit((float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1]); break;
+    case H_ACTOR_PLACE: { float yaw; memcpy(&yaw, &a[1], 4); g_ec[17]++; f->r_eax = actor_place(o, (const float *)(uintptr_t)a[0], yaw); break; }
+    case H_FX_ATTACH: g_ec[18]++; f->r_eax = (f->r_eax & ~0xffu) | fx_attach(o, (const void *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1],
+                                                                         (const float *)(uintptr_t)a[2], (const float *)(uintptr_t)a[3],
+                                                                         (uint8_t)a[4]); break;   /* thiscall on the effect */
     }
 }
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
@@ -2079,6 +2177,15 @@ static void bind_port(void)
                                        b_mo_fx_a_p, b_mo_fx_b_p, b_mo_se_p, b_mo_step_p };
     g_genemy_a = (genemy_a_refs){ (const uint32_t *)(uintptr_t)0x579a0cu, (int32_t *)(uintptr_t)0x579c5cu };
     g_genemy_b = (genemy_b_refs){ (const uint32_t *)(uintptr_t)0x579a0cu };
+    g_genemy_c = (genemy_c_refs){ (const uint8_t *)(uintptr_t)0x577d05u, (gplayer *const *)(uintptr_t)0x578a80u, (int32_t *)(uintptr_t)0x579c14u,
+                                  (int32_t *)(uintptr_t)0x579c18u, (float *)(uintptr_t)0x57a120u, (float *)(uintptr_t)0x57a124u,
+                                  (int32_t *)(uintptr_t)0x579c5cu, (int32_t *)(uintptr_t)0x579c68u, (const int32_t *)(uintptr_t)0x579bf4u,
+                                  (const int32_t *)(uintptr_t)0x579c2cu, (const int32_t *)(uintptr_t)0x579930u, (const int32_t *)(uintptr_t)0x579ac8u,
+                                  (const gestat_curve *)(uintptr_t)0x578ac0u, (int32_t *)(uintptr_t)0x579c74u, (int32_t *)(uintptr_t)0x579a90u,
+                                  (const float *)(uintptr_t)0x5677ccu, (const float *)(uintptr_t)0x5677d8u };
+    g_genemy_c_calls = (genemy_c_calls){ b_ec_pow_hp, b_ec_pow_str, b_ec_pow_def, b_ec_pow_exp, b_ec_pow_lv, b_ec_pow_gold, b_ec_stats_twin,
+                                         b_ec_stats_62, b_ec_stats_63 };
+    bind_enemy_d();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
@@ -4884,6 +4991,37 @@ static hook_t H[H_N] = {
     [H_EN36]           = { "enemy_ai36",        0x4675c0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN39]           = { "enemy_ai39",        0x4680e0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN44]           = { "enemy_ai44",        0x469480u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN3]            = { "enemy_ai3",         0x45e990u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN7]            = { "enemy_ai7",         0x45f660u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN9]            = { "enemy_ai9",         0x460260u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN10]           = { "enemy_ai10",        0x4605f0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN21]           = { "enemy_ai21",        0x4632e0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN26]           = { "enemy_ai26",        0x464c50u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN30]           = { "enemy_ai30",        0x4663c0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN35]           = { "enemy_ai35",        0x467250u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN42]           = { "enemy_ai42",        0x469210u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN12]           = { "enemy_ai12",        0x460e80u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN13]           = { "enemy_ai13",        0x461160u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN19]           = { "enemy_ai19",        0x462cd0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN24]           = { "enemy_ai24",        0x464360u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN25]           = { "enemy_ai25",        0x464680u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN40]           = { "enemy_ai40",        0x468450u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN62]           = { "enemy_ai62",        0x45aca0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN63]           = { "enemy_ai63",        0x45b370u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN71]           = { "enemy_ai71",        0x4563c0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN72]           = { "enemy_ai72",        0x456720u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_RAY_CAST_B]     = { "ray_cast_b",        0x437970u, 0, pre_cast, post_cast, rep_cast },
+    [H_MESH_RAY_B]     = { "mesh_ray_b",        0x48ed00u, 4, pre_cast, post_cast, rep_cast },
+    [H_AI_TAKE_OFF]    = { "ai_take_off",       0x4539f0u, 4, NULL, NULL, rep_ec },
+    [H_AI_CHILDREN]    = { "ai_children",       0x453fe0u, 0, NULL, NULL, rep_ec },
+    [H_ANG_FROM_DEG]   = { "ang_from_deg",      0x446eb0u, 0, NULL, NULL, rep_ec, .fret = 1 },
+    [H_ESTATS]         = { "enemy_stats",       0x42f5e0u, 0, NULL, NULL, rep_ec },
+    [H_EMEL_ADD]       = { "emel_add",          0x46c840u, 0, NULL, NULL, rep_ec },
+    [H_GOLD_ADD]       = { "gold_add",          0x46c880u, 0, NULL, NULL, rep_ec },
+    [H_FX_END_OWNED]   = { "fx_end_owned",      0x4286d0u, 0, NULL, NULL, rep_ec },
+    [H_VEC_XZ_UNIT]    = { "vec_xz_unit",       0x41f810u, 0, NULL, NULL, rep_ec },
+    [H_ACTOR_PLACE]    = { "actor_place",       0x44a590u, 8, NULL, NULL, rep_ec },
+    [H_FX_ATTACH]      = { "fx_attach",         0x4283c0u, 0x14, NULL, NULL, rep_ec },
     [H_AI_RESET]        = { "ai_reset",            0x453700u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_RESET2]       = { "ai_reset2",           0x453730u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_STOP]         = { "ai_stop",             0x453a20u, 4, pre_ai, post_ai, rep_ai },
@@ -5135,6 +5273,9 @@ void rh_hooks_report(void)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
                "chan_set %ld chan_motion %ld random_range %ld; sees %ld chase %ld step %ld; probe %ld walk %ld wander %ld idle %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
                g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
+    if (H[H_EN50].mode || H[H_EN5].mode)
+        rh_log("hook-note enemy ai (b) e3 %ld e7 %ld e9 %ld e10 %ld e21 %ld e26 %ld e30 %ld e35 %ld e42 %ld e12 %ld e13 %ld e19 %ld e24 %ld e25 %ld e40 %ld e62 %ld e63 %ld e71 %ld e72 %ld; stats %ld (gates pow %ld), take-off %ld children %ld deg %ld place %ld attach %ld\n", g_en[16], g_en[17], g_en[18], g_en[19], g_en[20], g_en[21], g_en[22], g_en[23], g_en[24], g_en[25], g_en[26], g_en[27], g_en[28], g_en[29], g_en[30], g_en[31], g_en[32], g_en[33], g_en[34],
+               g_ec[12] + g_ec[6] + g_ec[7] + g_ec[8], g_ec[0] + g_ec[1] + g_ec[2] + g_ec[3] + g_ec[4] + g_ec[5], g_ec[9], g_ec[10], g_ec[11], g_ec[17], g_ec[18]);
     if (H[H_EN50].mode || H[H_EN5].mode)
         rh_log("hook-note enemy ai e5 %ld e11 %ld e50 %ld e51 %ld e52 %ld e55 %ld e60 %ld e14 %ld e15 %ld e16 %ld e17 %ld e31 %ld e32 %ld e36 %ld e39 %ld e44 %ld\n", g_en[0], g_en[1], g_en[2], g_en[3], g_en[4], g_en[5], g_en[6], g_en[7], g_en[8], g_en[9], g_en[10], g_en[11], g_en[12], g_en[13], g_en[14], g_en[15]);
     if (H[H_MOT_STEP].mode || H[H_MOT_FRAMES].mode || H[H_MOT_ENTRY].mode)

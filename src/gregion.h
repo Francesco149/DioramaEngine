@@ -140,7 +140,9 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     int32_t unk_694;                      /* +0x694 */
     uint8_t unk_698[8];
     int32_t unk_6a0;                      /* +0x6A0 (0x455c10 passes it to 0x4537e0, which ignores it) */
-    uint8_t unk_6a4[4];
+    uint8_t stun;                         /* +0x6A4 state 3's hold (0x45e990 sets it with state 3, unk_694 150): the template
+                                           * keeps motion 307 while set; unk_694 out: cleared, motion 306, state 2 (0x455103) */
+    uint8_t unk_6a5[3];
     int32_t phase;                        /* +0x6A8 a state's phase (state 4: 0 mounts the parent, 1 rides it; the rider drops when
                                            * the parent's phase is 1) */
     uint8_t unk_6ac[4];
@@ -155,7 +157,10 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     float cap;                            /* +0x708 the walk factor's target (0: none) */
     float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
     int32_t timer;                        /* +0x718 a kind's countdown (0x45f270: 60 when hit; spr.unk_bc set while it runs) */
-    uint8_t unk_71c[0x28];
+    uint8_t unk_71c[0xc];
+    float turn0;                          /* +0x728 mv.turn at init (0x4663c0's state 0) */
+    float def0;                           /* +0x72C stats.def at init (0x4663c0's state 0) */
+    uint8_t unk_730[0x14];
     gai_move mv;                          /* +0x744 */
     gai_hover hv;                         /* +0x764 */
     union {
@@ -163,9 +168,15 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
         struct gplayer *parent;           /* +0x784 the actor it belongs to (0x453fe0 counts the live ones naming an actor;
                                            * state 4 rides it: 0x457400, 0x461d80, 0x466890) */
     };
-    uint8_t unk_788[0x14];
+    uint8_t unk_788[4];
+    uint8_t fx_on;                        /* +0x78C an effect rides its matrix (0x45e990, 0x460260, 0x464c50 …): its death
+                                           * (0x45576a) ends it (0x4286d0 on its rot) */
+    uint8_t unk_78d[0xf];
     uint8_t unk_79c;                      /* +0x79C (kept by 0x4540b0) */
-    uint8_t unk_79d[0xf];
+    uint8_t unk_79d[3];
+    int32_t stance;                       /* +0x7A0 6: 0x45aca0's boss in its guard (motion 6, from the hit roll); 0 out of it */
+    int32_t hits;                         /* +0x7A4 hits taken toward the guard roll (random % 100 < 6 × hits) */
+    int32_t hits6;                        /* +0x7A8 touches (bit 2) in motion 6 toward breaking the guard (< 4 × it) */
     int32_t frames;                       /* +0x7AC up by one a frame (0x454f10); zeroed as an action starts */
     float bar_hp;                         /* +0x7B0 the HP last shown on the boss bar (HUD objs[2]: 0x45f270) */
     int32_t unk_7b4;                      /* +0x7B4 non-zero: 0x453730 changes nothing */
@@ -298,7 +309,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     int32_t mot_class;                    /* +0x4C8 the motion's class (0x451191: the byte table 0x531100 by the motion id); 5:
                                            * state 0 zeroes push_v; 0 / 5: a weak spot's hit fills no boost gauge (0x46d370) */
     float jump_v;                         /* +0x4CC the jump's vy (and its first rise) */
-    uint8_t unk_4d0[8];
+    float unk_4d0;                        /* +0x4D0 doubled with a champion's tint (0x42f5e0) */
+    uint8_t unk_4d4[4];
     float unk_4d8;                        /* +0x4D8 (0x44cfd0: the hover's height over the ground) */
     float bob_t;                          /* +0x4DC the hover's bob phase (up 0.065 a call) */
     float centre_h;                       /* +0x4E0 */
@@ -334,7 +346,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
     uint8_t unk_5b9[7];
     float spawn[3];                       /* +0x5C0 where it was placed (0x4540b0: the AI's home) */
-    uint8_t unk_5cc[0xa4];
+    float spawn_yaw;                      /* +0x5CC the yaw it was placed with (0x44a590) */
+    uint8_t unk_5d0[0xa0];
     union {                               /* +0x670 the player's fields, or an enemy's AI state */
         struct {
             uint8_t unk_670[7];
@@ -495,6 +508,10 @@ _Static_assert(__builtin_offsetof(gai, aim) == 0x18 && __builtin_offsetof(gai, p
                __builtin_offsetof(gai, parent) == 0x114 && __builtin_offsetof(gai, frames) == 0x13c && __builtin_offsetof(gai, bar_hp) == 0x140 &&
                __builtin_offsetof(gai_move, turn) == 0 && __builtin_offsetof(gai, idle) == 0x1c && __builtin_offsetof(gai, unk_690) == 0x20 &&
                __builtin_offsetof(gai, unk_6bc) == 0x4c, "gai");
+_Static_assert(__builtin_offsetof(gai, stun) == 0x34 && __builtin_offsetof(gai, turn0) == 0xb8 && __builtin_offsetof(gai, def0) == 0xbc &&
+               __builtin_offsetof(gai, fx_on) == 0x11c && __builtin_offsetof(gai, unk_79c) == 0x12c, "gai");
+_Static_assert(__builtin_offsetof(gai, stance) == 0x130 && __builtin_offsetof(gai, hits6) == 0x138 && __builtin_offsetof(gai, frames) == 0x13c &&
+               __builtin_offsetof(gplayer, unk_4d0) == 0x4d0 && __builtin_offsetof(gplayer, spawn_yaw) == 0x5cc, "gai / gplayer");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");

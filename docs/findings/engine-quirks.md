@@ -497,3 +497,14 @@ it always returns). 0x457400's riding state toggles flags16c bit 24 when it drop
 entry); the boss 0x45f270 hops on two hard-coded arena points ((0.234, −9.825), (1.474, −10.206)) or when the player stands
 0.75 above it. Several kinds come in byte-identical pairs differing only in constants (0x461b30 / 0x469480,
 0x466890 / 0x466d70); every routine's enemy record index is its template state − 3.
+
+## 45. Enemy AIs: dead rolls, a dead turn, a NULL target, a self-kill that keeps running
+
+From the per-enemy AI routines `src/genemy_c.c` / `src/genemy_d.c` (from the asm 2026-10-17): the "random" script angle
+`FUN_00446eb0` is 45 × ((u15 >> 16) % 7) — always 0 — yet draws a number; 0x464360's phase 1 sets the turn's wait to 1
+right before `FUN_00453770`, so it only counts down and never turns; 0x464360 / 0x468450 start a new attack (a new id from
+0x56ec80) every frame; 0x464680 kills itself on touch bit 5 and keeps running on the dead actor; twin 72 (kind 0x53) gets a
+NULL target from `FUN_004540b0` and dereferences it when player slot 1 is empty; 0x4663c0 / 0x467250 aim with y = own y −
+own y (every shot horizontal) and 0x4663c0's defence is 999.9 except while attacking; 0x4632e0 normalizes the constant
+(0, −1, 0). The enemy stats `FUN_0042f5e0` index the difficulty tables from 1 (entry [0] belongs to the previous group) and
+compare the tint against −1 dead.
