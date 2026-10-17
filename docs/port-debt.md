@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**83 open debts** — stub 60, simplified 21, hardcode 0, scaffold 2
+**84 open debts** — stub 61, simplified 21, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `ci-pow` | simplified | `0x4fa9e0` | src/genemy_c.c:31 | MSVC's __CIpow (under rhost its SSE2 branch __CIpow_pentium4: the CW's low 7 |
 | `enemy-d-calls` | stub | `0x4b1fd0` | src/genemy_d.c:20 | the projectiles (GoXx, 0x4b1fd0), the effects (0x429a20) and the sounds |
+| `enemy-e-calls` | stub | `0x429a20` | src/genemy_e.c:28 | the effects (0x429a20), the sounds (0x4432f0, 0x4432a0), the blood |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |

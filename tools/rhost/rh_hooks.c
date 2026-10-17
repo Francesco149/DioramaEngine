@@ -92,6 +92,7 @@
 #include "genemy_c.h"
 #include "genemy_d.h"
 #include "gaistep.h"
+#include "genemy_e.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -173,6 +174,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
        H_AI_PRESTEP, H_AI_EVENT, H_AI_HIT, H_AI_DIE, H_ACTORS_FELL,
+       H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
@@ -1670,7 +1672,7 @@ static void post_sweep(hframe *f)
  * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
  * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
  * replace only */
-static long g_en[35];
+static long g_en[45];
 static void rep_en(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1711,6 +1713,16 @@ static void rep_en(hframe *f)
     case H_EN63: g_en[32]++; enemy_ai63(a); break;
     case H_EN71: g_en[33]++; enemy_ai71(a); break;
     case H_EN72: g_en[34]++; enemy_ai72(a); break;
+    case H_EN4: g_en[35]++; enemy_ai4(a); break;
+    case H_EN8: g_en[36]++; enemy_ai8(a); break;
+    case H_EN22: g_en[37]++; enemy_ai22(a); break;
+    case H_EN23: g_en[38]++; enemy_ai23(a); break;
+    case H_EN33: g_en[39]++; enemy_ai33(a); break;
+    case H_EN48: g_en[40]++; enemy_ai48(a); break;
+    case H_EN64: g_en[41]++; enemy_ai64(a); break;
+    case H_EN65: g_en[42]++; enemy_ai65(a); break;
+    case H_EN66: g_en[43]++; enemy_ai66(a); break;
+    case H_EN67: g_en[44]++; enemy_ai67(a); break;
     }
     gc_pop();
 }
@@ -1805,6 +1817,7 @@ static void rep_ec(hframe *f)
     }
 }
 #include "rh_gaistep.inc"
+#include "rh_enemy_e.inc"
 /* the enemies' AI pre-step FUN_00454f10 (GC_AISTEP), its event dispatch FUN_00454e90, the hit reaction FUN_00454a00
  * (GC_AIHIT), the death FUN_004556d0 (GC_AIDIE), the all-fall FUN_0042e590 — entry hooks (the template's gates call the
  * pre-step and the death), replace only (effects, drops, the purse, other actors) */
@@ -2206,6 +2219,7 @@ static void bind_port(void)
                                          b_ec_stats_62, b_ec_stats_63 };
     bind_enemy_d();
     bind_gaistep();
+    bind_enemy_e();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
@@ -5011,6 +5025,16 @@ static hook_t H[H_N] = {
     [H_EN36]           = { "enemy_ai36",        0x4675c0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN39]           = { "enemy_ai39",        0x4680e0u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_EN44]           = { "enemy_ai44",        0x469480u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN4]            = { "enemy_ai4",         0x45ee60u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN8]            = { "enemy_ai8",         0x45fa20u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN22]           = { "enemy_ai22",        0x463770u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN23]           = { "enemy_ai23",        0x463c50u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN33]           = { "enemy_ai33",        0x455d20u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN48]           = { "enemy_ai48",        0x455f70u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN64]           = { "enemy_ai64",        0x45b670u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN65]           = { "enemy_ai65",        0x45beb0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN66]           = { "enemy_ai66",        0x45c560u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN67]           = { "enemy_ai67",        0x45cc60u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_AI_PRESTEP]     = { "ai_prestep",        0x454f10u, 0, NULL, NULL, rep_gst, .entry = 1 },
     [H_AI_EVENT]       = { "ai_event",          0x454e90u, 4, NULL, NULL, rep_gst },
     [H_AI_HIT]         = { "ai_hit",            0x454a00u, 8, NULL, NULL, rep_gst },
@@ -5298,6 +5322,8 @@ void rh_hooks_report(void)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
                "chan_set %ld chan_motion %ld random_range %ld; sees %ld chase %ld step %ld; probe %ld walk %ld wander %ld idle %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
                g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
+    if (H[H_EN4].mode)
+        rh_log("hook-note enemy ai (e) e4 %ld e8 %ld e22 %ld e23 %ld e33 %ld e48 %ld e64 %ld e65 %ld e66 %ld e67 %ld\n", g_en[35], g_en[36], g_en[37], g_en[38], g_en[39], g_en[40], g_en[41], g_en[42], g_en[43], g_en[44]);
     if (H[H_AI_PRESTEP].mode)
         rh_log("hook-note ai prestep %ld event %ld hit %ld die %ld fell %ld (hooked)\n", g_gst[0], g_gst[1], g_gst[2], g_gst[3], g_gst[4]);
     if (H[H_EN50].mode || H[H_EN5].mode)

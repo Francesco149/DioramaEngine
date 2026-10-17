@@ -310,6 +310,11 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
      * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
     { 0x44b0cbu, 0 },
     { 0x45358au, 0 },
+    /* the enemy AIs (genemy_e.c): their effects, spawns, sounds, objects */
+    { 0x455de9u, 0 }, { 0x455e79u, 0 }, { 0x455eabu, 0 }, { 0x456095u, 0 }, { 0x456119u, 0 }, { 0x45b6acu, 0 }, { 0x45b795u, 0 }, { 0x45c1b9u, 0 },
+    { 0x45c2a5u, 0 }, { 0x45c2bau, 0 }, { 0x45c372u, 0 }, { 0x45c85eu, 0 }, { 0x45c8fdu, 0 }, { 0x45c9a3u, 0 }, { 0x45c9b7u, 0 }, { 0x45ca70u, 0 },
+    { 0x45cf4bu, 0 }, { 0x45d04cu, 0 }, { 0x45d113u, 0 }, { 0x45d1ddu, 0 }, { 0x45ef91u, 0 }, { 0x45fa5cu, 0 }, { 0x45fb45u, 0 }, { 0x463a82u, 0 },
+    { 0x46410cu, 0 }, { 0x46413bu, 0 }, { 0x46416au, 0 }, { 0x464199u, 0 }, { 0x4641ccu, 0 },
     /* the AI pre-step 0x454f10, hit reaction 0x454a00, death 0x4556d0 (gaistep.c): sounds, effects, drops, blood, purse, the end */
     { 0x454f51u, 0 }, { 0x454b5fu, 0 }, { 0x454b9bu, 0 }, { 0x454bfau, 0 }, { 0x454cedu, 0 }, { 0x454d6du, 0 }, { 0x454dc7u, 0 }, { 0x454dd6u, 0 },
     { 0x454de2u, 0 }, { 0x454df8u, 0 }, { 0x454e71u, 0 }, { 0x455758u, 0 }, { 0x455776u, 0 }, { 0x45597cu, 0 }, { 0x455a62u, 0 }, { 0x455c0bu, 6 },

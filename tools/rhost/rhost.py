@@ -647,7 +647,7 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "mot_step", "mot_start", "mot_fx_a", "mot_fx_b", "mot_se", "act_se", "mot_frames", "mot_entry", "mot_shift", "mot_flag",
                  "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push", "mot_cmp", "ps_equipped",
                  "enemy5_ai", "enemy11_ai", "enemy50_ai", "enemy51_ai", "enemy52_ai", "enemy55_ai", "enemy60_ai", "enemy_ai14", "enemy_ai15", "enemy_ai16", "enemy_ai17", "enemy_ai31", "enemy_ai32", "enemy_ai36", "enemy_ai39", "enemy_ai44",
-                 "enemy_ai3", "enemy_ai7", "enemy_ai9", "enemy_ai10", "enemy_ai21", "enemy_ai26", "enemy_ai30", "enemy_ai35", "enemy_ai42", "enemy_ai12", "enemy_ai13", "enemy_ai19", "enemy_ai24", "enemy_ai25", "enemy_ai40", "enemy_ai62", "enemy_ai63", "enemy_ai71", "enemy_ai72", "ray_cast_b", "mesh_ray_b", "ai_take_off", "ai_children", "ang_from_deg", "enemy_stats", "emel_add", "gold_add", "fx_end_owned", "vec_xz_unit", "actor_place", "fx_attach", "ai_prestep", "ai_event", "ai_hit", "ai_die", "actors_fell"]
+                 "enemy_ai3", "enemy_ai7", "enemy_ai9", "enemy_ai10", "enemy_ai21", "enemy_ai26", "enemy_ai30", "enemy_ai35", "enemy_ai42", "enemy_ai12", "enemy_ai13", "enemy_ai19", "enemy_ai24", "enemy_ai25", "enemy_ai40", "enemy_ai62", "enemy_ai63", "enemy_ai71", "enemy_ai72", "ray_cast_b", "mesh_ray_b", "ai_take_off", "ai_children", "ang_from_deg", "enemy_stats", "emel_add", "gold_add", "fx_end_owned", "vec_xz_unit", "actor_place", "fx_attach", "ai_prestep", "ai_event", "ai_hit", "ai_die", "actors_fell", "enemy_ai4", "enemy_ai8", "enemy_ai22", "enemy_ai23", "enemy_ai33", "enemy_ai48", "enemy_ai64", "enemy_ai65", "enemy_ai66", "enemy_ai67"]
 
 
 def cmd_hybrid(a):

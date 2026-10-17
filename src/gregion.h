@@ -102,7 +102,14 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     uint8_t unk_bc;                       /* +0xBC (funcid 0x0F) */
     uint8_t unk_bd[3];
     int32_t var[8];                       /* +0xC0 the script's locals (funcid 0x1F..0x22; the flags from 0x180 on: 0x402220) */
-    uint8_t unk_e0[0x18];
+    union {
+        uint8_t unk_e0[0x18];
+        struct {
+            int32_t cue;                  /* +0xE0 the script's local 8 (funcid 0x20 past var[]): a motion's cue — 0x45ee60
+                                           * spawns its effect on the ground and clears it */
+            uint8_t unk_e4[0x14];
+        };
+    };
     int32_t unk_f8;                       /* +0xF8 (state 0 clears it on landing) */
     uint8_t unk_fc[4];
     int32_t ent_ovr;                      /* +0x100 −1: none; else the entry shown … (and the script doesn't run) */
@@ -159,7 +166,9 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     float cap;                            /* +0x708 the walk factor's target (0: none) */
     float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
     int32_t timer;                        /* +0x718 a kind's countdown (0x45f270: 60 when hit; spr.unk_bc set while it runs) */
-    uint8_t unk_71c[0xc];
+    uint8_t unk_71c[8];
+    int32_t cnt3;                         /* +0x724 the heads' (0x45beb0, 0x45c560, 0x45cc60) calls in state 3: the effect at 1,
+                                           * back to state 2 past 600 */
     float turn0;                          /* +0x728 mv.turn at init (0x4663c0's state 0) */
     float def0;                           /* +0x72C stats.def at init (0x4663c0's state 0) */
     uint8_t unk_730[0x14];
@@ -190,7 +199,8 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
                                            * first live kind 0x53 */
     float at2[3];                         /* +0x7BC a point (0x453d40 4) */
     uint32_t clock;                       /* +0x7C8 up by one each pre-step (0x454f10; never reset there — 0x458ab0 reads it) */
-    uint8_t unk_7cc[4];
+    float def_keep;                       /* +0x7CC stats.def at init (the heads 0x45beb0 …: DEF each call, 999 unless the worn
+                                           * sword is theirs) */
 } gai;
 
 typedef struct gai_wander {               /* GoActor +0x4E8: the wander about home (0x4554b0) */
@@ -525,6 +535,8 @@ _Static_assert(__builtin_offsetof(gai, prev_state) == 0x4 && __builtin_offsetof(
                __builtin_offsetof(gai, gold) == 0x120 && __builtin_offsetof(gai, emel) == 0x124 && __builtin_offsetof(gai, dead_t) == 0x128 &&
                __builtin_offsetof(gai, clock) == 0x158 && __builtin_offsetof(gplayer, death_t) == 0x4c0 && __builtin_offsetof(gplayer, unk_5bc) == 0x5bc,
                "gai / gplayer");
+_Static_assert(__builtin_offsetof(gai, cnt3) == 0xb4 && __builtin_offsetof(gai, def_keep) == 0x15c && __builtin_offsetof(gchan, cue) == 0xe0 &&
+               __builtin_offsetof(gchan, unk_f8) == 0xf8, "gai / gchan (genemy_e)");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");

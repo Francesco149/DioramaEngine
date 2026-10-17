@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**713 functions / 273,280 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (28.50% of bytes); 598 with an rhost hook.
+**723 functions / 285,927 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (29.82% of bytes); 608 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -310,8 +310,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4554b0` | `sub_4554B0` | 542 | `ai_wander` | src/gai.c, src/gai.h |
 | `0x4556d0` | `sub_4556D0` | 1344 | `ai_die` | src/gaistep.c, src/gaistep.h |
 | `0x455c10` | `sub_455C10` | 132 | `ai_idle` | src/gai.c, src/gai.h |
-| `0x455cc0` | `fsin_455CC0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c |
-| `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c |
+| `0x455cc0` | `fsin_455CC0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c |
+| `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c |
+| `0x455d20` | `sub_455D20` | 519 | `enemy_ai33` | src/genemy_e.c, src/genemy_e.h |
+| `0x455f70` | `sub_455F70` | 660 | `enemy_ai48` | src/genemy_e.c, src/genemy_e.h |
 | `0x4563c0` | `sub_4563C0` | 579 | `enemy_ai71` | src/genemy_c.c, src/genemy_c.h |
 | `0x456610` | `state71_of_448F20_456610` | 258 | `actor_shell` | src/gactor.c |
 | `0x456720` | `sub_456720` | 579 | `enemy_ai72` | src/genemy_c.c, src/genemy_c.h |
@@ -341,20 +343,26 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x45b260` | `state62_of_448F20_45B260` | 258 | `actor_shell` | src/gactor.c |
 | `0x45b370` | `sub_45B370` | 489 | `enemy_ai63` | src/genemy_c.c, src/genemy_c.h |
 | `0x45b560` | `state63_of_448F20_45B560` | 258 | `actor_shell` | src/gactor.c |
+| `0x45b670` | `sub_45B670` | 1819 | `enemy_ai64` | src/genemy_e.c, src/genemy_e.h |
 | `0x45bdb0` | `state64_of_448F20_45BDB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x45beb0` | `sub_45BEB0` | 1413 | `enemy_ai65` | src/genemy_e.c, src/genemy_e.h |
 | `0x45c450` | `state65_of_448F20_45C450` | 258 | `actor_shell` | src/gactor.c |
+| `0x45c560` | `sub_45C560` | 1497 | `enemy_ai66` | src/genemy_e.c, src/genemy_e.h |
 | `0x45cb50` | `state66_of_448F20_45CB50` | 258 | `actor_shell` | src/gactor.c |
+| `0x45cc60` | `sub_45CC60` | 1610 | `enemy_ai67` | src/genemy_e.c, src/genemy_e.h |
 | `0x45d2c0` | `state67_of_448F20_45D2C0` | 258 | `actor_shell` | src/gactor.c |
 | `0x45db50` | `state68_of_448F20_45DB50` | 243 | `actor_shell` | src/gactor.c |
 | `0x45e210` | `state69_of_448F20_45E210` | 243 | `actor_shell` | src/gactor.c |
 | `0x45e890` | `state70_of_448F20_45E890` | 243 | `actor_shell` | src/gactor.c |
 | `0x45e990` | `sub_45E990` | 975 | `enemy_ai3` | src/genemy_d.c, src/genemy_d.h |
 | `0x45ed60` | `state3_of_448F20_45ED60` | 243 | `actor_shell` | src/gactor.c |
+| `0x45ee60` | `sub_45EE60` | 777 | `enemy_ai4` | src/genemy_e.c, src/genemy_e.h |
 | `0x45f170` | `state4_of_448F20_45F170` | 243 | `actor_shell` | src/gactor.c |
 | `0x45f270` | `sub_45F270` | 752 | `enemy5_ai` | src/genemy_a.c, src/genemy_a.h |
 | `0x45f560` | `state5_of_448F20_45F560` | 243 | `actor_shell` | src/gactor.c |
 | `0x45f660` | `sub_45F660` | 697 | `enemy_ai7` | src/genemy_d.c, src/genemy_d.h |
 | `0x45f920` | `state7_of_448F20_45F920` | 243 | `actor_shell` | src/gactor.c |
+| `0x45fa20` | `sub_45FA20` | 1819 | `enemy_ai8` | src/genemy_e.c, src/genemy_e.h |
 | `0x460160` | `state8_of_448F20_460160` | 243 | `actor_shell` | src/gactor.c |
 | `0x460260` | `sub_460260` | 647 | `enemy_ai9` | src/genemy_d.c, src/genemy_d.h |
 | `0x4604f0` | `state9_of_448F20_4604F0` | 243 | `actor_shell` | src/gactor.c |
@@ -379,7 +387,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x462e90` | `state19_of_448F20_462E90` | 243 | `actor_shell` | src/gactor.c |
 | `0x4632e0` | `sub_4632E0` | 908 | `enemy_ai21` | src/genemy_d.c, src/genemy_d.h |
 | `0x463670` | `state21_of_448F20_463670` | 243 | `actor_shell` | src/gactor.c |
+| `0x463770` | `sub_463770` | 987 | `enemy_ai22` | src/genemy_e.c, src/genemy_e.h |
 | `0x463b50` | `state22_of_448F20_463B50` | 243 | `actor_shell` | src/gactor.c |
+| `0x463c50` | `sub_463C50` | 1546 | `enemy_ai23` | src/genemy_e.c, src/genemy_e.h |
 | `0x464260` | `state23_of_448F20_464260` | 243 | `actor_shell` | src/gactor.c |
 | `0x464360` | `sub_464360` | 543 | `enemy_ai24` | src/genemy_c.c, src/genemy_c.h |
 | `0x464580` | `state24_of_448F20_464580` | 243 | `actor_shell` | src/gactor.c |

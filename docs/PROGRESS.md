@@ -3,6 +3,11 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — 10 more per-enemy AI routines (batch C1)
+- `src/genemy_e.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_enemy_e.inc`): bomb, spinner, two thieves,
+  hopper, two casters, the three heads; 29 gates; gai gains cnt3 / def_keep, gchan cue. Quirk #47.
+- Evidence: corpus --check PASS (29 new scrub sites); hybrid PASS (491 port fns, 9/9; kinds 23 / 64 run 66k / 1 calls — the other 8 never appear in the corpus).
+
 ## 2026-10-17 — the enemies' AI pre-step, hit reaction and death
 - `src/gaistep.c` (a worktree subagent's draft with its rhost gates as `tools/rhost/rh_gaistep.inc`): the pre-step
   `FUN_00454f10` the template runs for every enemy each frame, its event dispatch `FUN_00454e90`, the hit reaction

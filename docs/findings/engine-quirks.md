@@ -519,3 +519,11 @@ the first; kind 74's death counter is reset to 2 every frame after its first, so
 1200-frame counter (+0x798) counts down but nothing reads it. A drop happens when (min(0.05 × juggle hits, 0.5) + 1) ×
 (the target's stats +0x10 × 0.1 + 1) × the record's rate > rand % 100. A state change whose ray back to the spawn point is
 blocked moves the spawn point to the actor for good.
+
+## 47. The three heads are invulnerable to the wrong sword; thieves carry their loot
+
+From batch C1 (`src/genemy_e.c`, from the asm 2026-10-17): the three heads (0x45beb0 / 0x45c560 / 0x45cc60) set their DEF
+to 999 every call unless the worn sword matches theirs (65 ↔ sword 2, 66 ↔ 1, 67 ↔ 0); 67's turn attack tests a double
+π/4 where 65 / 66 test a float π/12, and its heal shot is owned by the healed ally. The two thieves (0x45b670 / 0x45fa20,
+byte-alike) take a quarter of the gold and Emel when touched and keep it in gai +0x790 / +0x794, which their death pays
+back. The bomb's fuse is 200 / 175 / 150 frames by difficulty.
