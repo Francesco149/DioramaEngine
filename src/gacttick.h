@@ -25,7 +25,6 @@ extern gact_tick_refs g_gact_tick;
 typedef void *gact_fx_fn(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                          const void *g, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x429a20 (cdecl): an effect */
 typedef struct gact_tick_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
-    uint8_t (*ray_water)(void *ray);      /* 0x44b93b → 0x437970 (cdecl; AL: a hit, the ray's +0x4C its height) */
     gact_fx_fn *splash;                   /* 0x44babc → 0x429a20 (166; the player's 156) */
     const void *(*map_find)(const char *name, int32_t slash);   /* 0x44baf0 → 0x440b30 (cdecl: a map record (232 bytes, its
                                            * first word the index) or NULL) */

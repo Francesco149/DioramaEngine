@@ -332,7 +332,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
     { 0x46d930u, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },
     /* the upkeep 0x44b810 (gacttick.c): the water's cast, effects, map lookup, ripples, footsteps, prints, dust */
-    { 0x44b93bu, 0 }, { 0x44babcu, 0 }, { 0x44baf0u, 0 }, { 0x44bcadu, 0 }, { 0x44be3au, 0 }, { 0x44bf1cu, 0 },
+    { 0x44babcu, 0 }, { 0x44baf0u, 0 }, { 0x44bcadu, 0 }, { 0x44be3au, 0 }, { 0x44bf1cu, 0 },
     { 0x44bf41u, 0 }, { 0x44bf82u, 0 }, { 0x44bfcau, 0 }, { 0x44c040u, 0 }, { 0x44c185u, 0 }, { 0x44c303u, 0 },
     { 0x452780u, 0 }, { 0x452787u, 0 }, { 0x4527abu, 0 }, { 0x4527fau, 0 }, { 0x45283du, 0 }, { 0x45299du, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */

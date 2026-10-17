@@ -28,7 +28,7 @@
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
 | `actmove-calls` | stub | `0x4e8140` | src/gactmove.c:20 | the collision triangle test 0x4e8140 is not ported — the port's own build's |
 | `actor-calls` | stub | `0x4556d0` | src/gactor.c:21 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
-| `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:20 | the water probe's cast (0x437970), the effects (0x429a20, 0x4283c0, 0x449c30, |
+| `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:21 | the effects (0x429a20, 0x4283c0, 0x449c30, |
 | `aistep-calls` | stub | `0x429a20` | src/gaistep.c:21 | the hit reaction's and the death's effects (0x429a20, 0x4ab970, 0x4a87a0, |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:453 | the contacts' and the skip list's init (0x100 entries each through new[]) |

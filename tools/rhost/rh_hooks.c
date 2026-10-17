@@ -1062,7 +1062,6 @@ static uint32_t gate_sp_tick(int k)
     g_at[k]++;
     return g_gc_esp[g_gc_n - 1] - 0x158;
 }
-static uint8_t b_at_water(void *ray) { const uint32_t v[1] = { A(ray) }; return (uint8_t)gate_call(0x437970u, gate_sp_tick(2), 0, v, 1); }
 static void *b_at_fx(int k, int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g, float h,
                      float i, int32_t j, int32_t kk, int32_t l)
 {
@@ -2248,7 +2247,7 @@ static void bind_port(void)
     bind_enemy_f();
     bind_enemy_e();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
-    g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, gs_play_at, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
+    g_gact_tick_calls = (gact_tick_calls){ b_at_splash, b_at_map, gs_play_at, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
     g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
