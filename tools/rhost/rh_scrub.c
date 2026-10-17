@@ -311,8 +311,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* GoActor's motion step 0x44a810 (gactmove.c): its collision queries and motion calls; its draw step 0x452c10 (gactdraw.c):
      * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
     { 0x44aacdu, 0 }, { 0x44abc7u, 0 }, { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b08au, 0 }, { 0x44b0cbu, 0 },
-    { 0x44b477u, 0 }, { 0x44b49fu, 0 }, { 0x44b519u, 0 }, { 0x44b531u, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
+    { 0x44b49fu, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
     { 0x45358au, 0 },
+    /* the AI's attack 0x453a50, ground probe 0x454700 (gai.c): the attack's start, the cast */
+    { 0x453ac8u, 0 }, { 0x4547e3u, 0 },
     /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, sound, number, particle */
     { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
     { 0x46d930u, 0 }, { 0x46d93fu, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46daffu, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },

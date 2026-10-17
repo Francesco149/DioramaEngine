@@ -69,10 +69,7 @@ typedef struct gactmove_calls {           /* the unported callees, one per retai
     uint8_t (*hit_floor)(gray *r);                                    /* 0x44b08a → 0x437bd0 (cdecl; AL) */
     uint8_t (*tri)(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                    float *u, float *v);                               /* 0x44b0cb → 0x4e8140 (cdecl; AL) */
-    uint8_t (*mot_fall)(void *mot, int32_t id, int32_t b);            /* 0x44b477 → 0x403b10 (thiscall, retn 8; AL) */
     void (*mot_fall_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b49f → 0x405d30 (thiscall, retn 8) */
-    uint8_t (*mot_land1)(void *mot, int32_t id, int32_t b);           /* 0x44b519 → 0x403b10 */
-    uint8_t (*mot_land2)(void *mot, int32_t id, int32_t b);           /* 0x44b531 → 0x403b10 */
     void (*mot_land2_run)(void *mot, gplayer *a);                     /* 0x44b539 → 0x404790 (thiscall, retn 4) */
     void (*mot_land_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b54e → 0x405d30 */
 } gactmove_calls;

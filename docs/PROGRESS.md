@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the AI helpers, the walk chain, the motion select, the turn
+- `src/gai.c` (a worktree subagent's compile-only draft, reviewed against the asm): the AI state's resets / init / stop, its
+  records' walk and hover parameters, the turn toward a direction, the hover and float with their bob, the direction picks,
+  the attack (`FUN_00453a50`, gated start 0x44c3c0), the walk chain (`FUN_00454700` ground probe → `FUN_00454830` walk →
+  `FUN_004554b0` wander → `FUN_00455c10` idle; the probe's cast 0x437aa0 gated, the port-to-port calls through pointers
+  rhost binds to context-pushing wrappers), the channel's motion set / select `FUN_00402930` / `FUN_00403b10` (the motion
+  step's port now calls it directly). gplayer gains the enemy's AI state (`gai` union at +0x670 over the player's fields),
+  the wander (+0x4E8), the spawn point, `speed`, `atk_id`, the orbit / `hit_left`. `random_range` `FUN_00429130` in
+  crandom.c; the turn `FUN_004e5c00` and normalizer `FUN_0046f570` in gmath.c. Quirk #38.
+- Evidence: corpus --check PASS (2 new scrub sites, 3 retired); shadows (boss-1, field-combat, town-shop-2) 0 divergences: ang_norm 459k, ai_face 128k, ai_aim 122k, ang_turn 120k, ai_hover 86k, random_range 41k, chan_motion 13.5k, chan_set 12.7k, the resets / stop / init / params / float 81–1.7k calls; hybrid PASS (355 port fns, 9/9; ai_face 160k, ai_aim 151k, walk 112k, idle 67k, hover 64k, wander 1.6k hooked + 15k through the idle, attack 150 calls; the probe's cast never reached).
+
 ## 2026-10-17 — the attack hit test; GoXx subs 3, 5, 8, 22
 - `src/ghit.c` `FUN_0046f0a0` + its sub-tests `FUN_0046ee90` / `FUN_0046efb0` / `FUN_0046d370` (a worktree subagent's
   compile-only draft, reviewed against the asm): the orbit placement, the players / actors / records / weak spots / meshes,

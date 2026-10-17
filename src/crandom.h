@@ -32,3 +32,4 @@ uint32_t random_u32(void);                             /* FUN_00429050: g_crando
 uint32_t random_u15(void);                             /* FUN_0040cfa0: its top 15 bits */
 void random_discard(uint32_t n);                       /* FUN_004dee40: skip n & 0x3FF draws */
 float random_f(void);                                  /* FUN_004290a0: [0, 1) */
+float random_range(float a, float b);                  /* FUN_00429130 (cdecl; st0): a + random_f() × (b − a) */

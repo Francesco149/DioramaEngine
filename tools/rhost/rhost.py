@@ -554,7 +554,9 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
                 "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "bgm_find", "hud_gauge_set", "stick_angle", "cursor_place", "add_clamp01", "cursor_stick", "input_clear", "obj_dec_counts",
                 "rv_depth_in", "rs_light_set", "ray_init", "sweep_init", "coll_test", "contact_seen", "chan_bias", "chan_quad",
-                "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value", "ang_wrap", "ang_delta"]
+                "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value", "ang_wrap", "ang_delta",
+                "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init", "ai_face", "ai_hover", "ai_float",
+                "ai_aim", "chan_set", "chan_motion", "random_range", "ang_turn", "ang_norm"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -631,7 +633,9 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "xx_light_update", "xx_spring_update", "xx_trail_update", "xx_flare_update", "xx_pic_update", "xx_climb_update", "rv_depth_in", "rs_light_set", "actor_shell", "actor_state1",
                  "actor_state0", "act_tick", "hit_test", "hit_player", "hit_actor", "hit_object", "ang_wrap", "ang_delta", "actor_move", "act_push", "actor_draw_step", "ray_init", "sweep_init", "coll_test", "contact_seen",
                  "chan_bias", "chan_upload", "chan_quad", "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt",
-                 "actor_vec3_eq", "mot_value"]
+                 "actor_vec3_eq", "mot_value", "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init",
+                 "ai_face", "ai_hover", "ai_float", "ai_attack", "ai_aim", "ai_probe", "ai_walk", "ai_wander", "ai_idle", "chan_set",
+                 "chan_motion", "random_range", "ang_turn", "ang_norm"]
 
 
 def cmd_hybrid(a):

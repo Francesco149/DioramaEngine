@@ -3,6 +3,7 @@
  * (double)1.05f, 0x52fde0 (double)0.1f, 0x52ff70 (double)0.65f, 0x52fe98 (double)0.15f, 0x52c080 1.0), the clamps / pads
  * floats (fld dword). Each compare's NaN branch is noted where it is not the plain C one. */
 #include "gactmove.h"
+#include "gai.h"
 #include <string.h>
 #include "gmath.h"
 #include "gobj.h"
@@ -15,17 +16,15 @@ static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
 gactmove_refs g_gactmove = { &s_whole, s_down, &s_busy_a, &s_busy_b };
 /* PORT-DEBT(actmove-calls, stub, 0x437aa0): the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the
- * triangle 0x4e8140) and the motion object's calls (0x403b10, 0x405d30, 0x404790) are not ported — the port's own build hits
+ * triangle 0x4e8140) and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits
  * nothing (a sweep ends where it starts) and starts no motion */
 static uint8_t no_hit(gray *r) { return 0; }
 static uint8_t no_free(gsweep *s) { return 0; }
 static uint8_t no_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                       float *u, float *v) { return 0; }
-static uint8_t no_mot(void *mot, int32_t id, int32_t b) { return 0; }
 static void no_mot_start(void *mot, gplayer *a, int32_t k) {}
 static void no_mot_run(void *mot, gplayer *a) {}
-gactmove_calls g_gactmove_calls = { no_hit, no_hit, no_free, no_free, no_hit, no_tri, no_mot, no_mot_start, no_mot, no_mot,
-                                    no_mot_run, no_mot_start };
+gactmove_calls g_gactmove_calls = { no_hit, no_hit, no_free, no_free, no_hit, no_tri, no_mot_start, no_mot_run, no_mot_start };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
@@ -346,7 +345,7 @@ void actor_move(gplayer *a)
             a->on_ground = 0;
             if ((uint32_t)mot_value(&a->spr) <= 2u && a->spr.id != 3 &&
                 (long double)a->ground_y + 1.0 < h &&                /* fadd qword 0x52c080; fcompp: jp (NaN: none) */
-                !a->spr.unk_ba && c->mot_fall(mot, 3, 0)) {
+                !a->spr.unk_ba && chan_motion(&a->spr, 3, 0)) {
                 a->unk_478 = 3;
                 a->unk_480 = 2;
                 a->spr.unk_7c = 3;
@@ -361,9 +360,9 @@ void actor_move(gplayer *a)
                 if (a->spr.id == 3 && a->unk_480 >= 1u) {
                     const int32_t k = a->unk_478;
                     if (k == 1) {
-                        c->mot_land1(mot, 0, 0);
+                        chan_motion(&a->spr, 0, 0);
                     } else if (k == 2) {
-                        c->mot_land2(mot, 1, 0);
+                        chan_motion(&a->spr, 1, 0);
                         c->mot_land2_run(mot, a);
                     } else {
                         a->unk_480 = 3;

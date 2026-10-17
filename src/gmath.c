@@ -134,3 +134,35 @@ float ang_delta(float a, float b)
         r -= TWO_PI_F;
     return f32(r);
 }
+
+/* FUN_0046f570: from π up (ordered): fmod(x + π, 2π) − π; below −π: fmod(x − π, 2π) + π — each step a float; else (NaN
+ * too) unchanged */
+float ang_norm(float x)
+{
+    if (PI_F <= x) {                                                    /* fcom π, x: test ah 41h, jp (NaN: kept) */
+        const float y = f32((long double)x + PI_F);
+        const float m = f32(crt_fmod(y, TWO_PI_F));
+        return f32((long double)m - PI_F);
+    }
+    if (x < -PI_F) {                                                    /* fcom x, −π: test ah 5, jp */
+        const float y = f32((long double)x - PI_F);
+        const float m = f32(crt_fmod(y, TWO_PI_F));
+        return f32((long double)m + PI_F);
+    }
+    return x;
+}
+
+/* FUN_004e5c00: from π up (ordered) or to equal to from: normalized to (0x46f570). Else both steps a = from + rate and
+ * b = from − rate (floats) measured from to (|0x4e5b90-alike delta|, its own inlined wraps); the nearer (b on a tie or NaN)
+ * — normalized, unless rate reaches that distance (ordered): then normalized to */
+float ang_turn(float rate, float from, float to)
+{
+    if (rate >= PI_F) return ang_norm(to);                              /* fcom π: test ah 1, jz */
+    if (to == from) return ang_norm(to);                                /* fucomp: test ah 44h, jnp */
+    const float a = f32((long double)from + rate);
+    const float da = __builtin_fabsf(ang_delta(to, a));
+    const float b = f32((long double)from - rate);
+    const float db = __builtin_fabsf(ang_delta(to, b));
+    if (db > da) return !(rate >= da) ? ang_norm(a) : ang_norm(to);     /* fcom: test ah 41h, jnz; fcompp: test ah 1, jz */
+    return !(rate >= db) ? ang_norm(b) : ang_norm(to);
+}

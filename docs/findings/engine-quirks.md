@@ -430,3 +430,14 @@ crits 2 %. The fifth boss's parts ignore an actor's or a sword trail's hit while
 ray on every whole sub-step with up to 12 live sub-3 objects, every second above 12, every third above 20 — the bounce
 depends on the object count; sub 5 (`FUN_004aaf70`, the lens flare) raises its peak twice per whole sub-step over its first 20 frames (+ 0.05,
 then + 0.05 × the step, capped at 1).
+
+## 38. The turn snaps from a rate of π; the floating AI never takes its bob out
+
+The turn `FUN_004e5c00` (`src/gmath.c`, from the asm 2026-10-17) returns the target outright (normalized by `FUN_0046f570`)
+when the rate is π or more, or the heading already equals it; else it compares from ± rate against the target with its own
+inlined wraps and takes the nearer (from − rate on a tie or a NaN), or the target once the rate reaches the remaining
+distance. The normalizer maps π itself to −π (fmod(x + π, 2π) − π). The AI's hover `FUN_004537e0` takes last frame's bob
+out of the height before stepping it toward ground + offset and puts the new bob back; the float over water `FUN_00453920`
+skips the taking out, so each frame's step starts from a bobbed height. `FUN_00455c10` (the idle) relies on its callee
+`0x4537e0` keeping ECX and EDX (LTCG): it stores EDX = 0 after the call. The wander `FUN_004554b0` defaults its box to
+±3 only when all four x / z bounds are exactly 0; its pause / walk timer is 90 + (rand / 256) % 240 frames.

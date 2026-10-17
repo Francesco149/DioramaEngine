@@ -30,11 +30,13 @@ typedef struct gcontact {                 /* a contact list's slot (0x46ca80) */
 typedef struct gmot_head {                /* a motion table's header */
     uint8_t unk_0[8];
     int32_t n;                            /* +0x08 its entries */
+    int32_t ani;                          /* +0x0C the archive its motions play from (0x402930 → gchan.ani) */
 } gmot_head;
 typedef struct gmot_tab {                 /* a channel's motion table */
     uint8_t unk_0[4];
     const gmot_head *head;                /* +0x04 */
-    const int32_t *ent;                   /* +0x08 head->n 20-byte entries: [0] an id, [1] its value */
+    const int32_t *ent;                   /* +0x08 head->n 20-byte entries: [0] an id, [1] its value (0x403b10: its priority,
+                                           * unsigned) */
 } gmot_tab;
 
 typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an actor's sprite-animation channel and motion state
@@ -53,7 +55,9 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     int32_t id;                           /* +0x78 the current motion's id (5: a level-up doesn't heal; 9: the push-apart doesn't
                                            * move it) */
     int32_t unk_7c;                       /* +0x7C */
-    uint8_t unk_80[0x14];
+    uint8_t unk_80[4];
+    int32_t prev_id;                      /* +0x84 the motion before (0x402930) */
+    int32_t step[3];                      /* +0x88 the motion's progress (0x402930 clears it) */
     int32_t ent;                          /* +0x94 the entry */
     uint32_t dir;                         /* +0x98 the facing (0x403a70 sets it from an angle) */
     uint32_t frame;                       /* +0x9C */
@@ -71,6 +75,72 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     uint32_t frame_ovr;                   /* +0x104 … with this frame */
 } gchan;
 
+typedef struct gai_move {                 /* an enemy's walk parameters (8 dwords: its record's +0x90, 0x453b00) */
+    uint8_t unk_744[4];
+    float base;                           /* +0x748 the speed */
+    float walk, run;                      /* +0x74C its factor by gai.move (1, 2) */
+    float adj;                            /* +0x754 added to the factor (subtracted above cap), itself adapting: */
+    uint8_t unk_758[4];
+    float adj_up, adj_down;               /* +0x75C … up while the factor stays below cap, down while above */
+} gai_move;
+
+typedef struct gai_hover {                /* an enemy's hover parameters (8 dwords: its record's +0xB0, 0x453b30) */
+    float off;                            /* +0x764 the height kept above the ground */
+    float rise, fall;                     /* +0x768 the steps toward it */
+    float amp;                            /* +0x770 the bob's amplitude, */
+    float rate, phase;                    /* +0x774 its phase's step, its phase (degrees) */
+    uint8_t unk_77c[8];
+} gai_hover;
+
+typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an enemy's AI state (0x4540b0 clears it; the player
+                                           * uses the same bytes otherwise: gplayer's no_hit, sw_dir, aura) */
+    int32_t state;                        /* +0x670 1 (0x453700, 0x4540b0), 2 (0x453730) */
+    uint8_t unk_674[4];
+    int32_t move;                         /* +0x678 the walk: 0 none, 1 walks, 2 runs (0x454830) */
+    uint32_t tick;                        /* +0x67C (0x454700 probes the ground when its low 4 bits are 0) */
+    int32_t unk_680;                      /* +0x680 */
+    int32_t wait;                         /* +0x684 frames the turn waits (0x453770 counts it down); non-zero: walks, not runs */
+    uint8_t unk_688[4];
+    int32_t idle;                         /* +0x68C 0x455c10: 0 wanders, 1 stands, 2 stands (wait 1) */
+    int32_t unk_690;                      /* +0x690 */
+    int32_t unk_694;                      /* +0x694 */
+    uint8_t unk_698[8];
+    int32_t unk_6a0;                      /* +0x6A0 (0x455c10 passes it to 0x4537e0, which ignores it) */
+    uint8_t unk_6a4[0xc];
+    float vec[3];                         /* +0x6B0 a direction (0x453d40 2, 3) */
+    float unk_6bc;                        /* +0x6BC below 0.75: no walk (0x454830 with a) */
+    uint8_t unk_6c0[4];
+    float dir[3];                         /* +0x6C4 the direction picked (0x453d40) */
+    float ground;                         /* +0x6D0 the target's ground height while it stood on it (0x4537e0) */
+    float at[3];                          /* +0x6D4 a point (0x453d40 0) */
+    uint8_t unk_6e0[0x24];
+    uint32_t unk_704;                     /* +0x704 non-zero: 0x453d40 0 aims at `at` */
+    float cap;                            /* +0x708 the walk factor's target (0: none) */
+    float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
+    uint8_t unk_718[0x2c];
+    gai_move mv;                          /* +0x744 */
+    gai_hover hv;                         /* +0x764 */
+    int32_t unk_784;                      /* +0x784 (kept by 0x4540b0) */
+    uint8_t unk_788[0x14];
+    uint8_t unk_79c;                      /* +0x79C (kept by 0x4540b0) */
+    uint8_t unk_79d[0x17];
+    int32_t unk_7b4;                      /* +0x7B4 non-zero: 0x453730 changes nothing */
+    struct gplayer *target;               /* +0x7B8 the actor whose ground it hovers over (NULL: the player); kind 0x52's: the
+                                           * first live kind 0x53 */
+    float at2[3];                         /* +0x7BC a point (0x453d40 4) */
+    uint8_t unk_7c8[8];
+} gai;
+
+typedef struct gai_wander {               /* GoActor +0x4E8: the wander about home (0x4554b0) */
+    int32_t stand;                        /* +0x4E8 1: stands still */
+    int32_t walking;                      /* +0x4EC flipped as the timer runs out: 1 walks to a new point, 0 pauses */
+    int32_t timer;                        /* +0x4F0 frames left (90..329) */
+    uint8_t unk_4f4[4];
+    float to[3];                          /* +0x4F8 the point: home + a random x, z in box */
+    float box[6];                         /* +0x504 min x, y, z, max x, y, z (x, z all 0: ±3) */
+    float box2[6];                        /* +0x51C (0x4540b0: x, z ±3) */
+} gai_wander;
+
 typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's slot): the player 0x578a80 [3], the camera's
                                            * subject 0x578a7c, the enemies and NPCs */
     uint8_t unk_000[0x14];
@@ -84,7 +154,11 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint32_t ncontact;                    /* +0x0CC the contact list's slots (0x46ca80) */
     gcontact *contacts;                   /* +0x0D0 */
     pstats stats;                         /* +0x0D4 the player's: a copy of pstate's (0x42ecf0); byte +0x105 the tint */
-    uint8_t unk_108[0x5c];
+    uint8_t unk_108[0x3c];
+    float orbit_ang, orbit_r, orbit_h;    /* +0x144 its attack's hit volume about a point (0x46f0a0; 0x44c3c0 sets 0, 0.75, 0; the AI's
+                                           * attack 0x453a50 its own) */
+    int32_t hit_left;                     /* +0x150 its attack's hit tests left (0x46f0a0; 0x44c3c0; the AI's resets zero it) */
+    uint8_t unk_154[0x10];
     int32_t kind;                         /* +0x164 (GoActor's record; 13 the player's) */
     uint8_t unk_168[4];
     uint32_t flags16c;                    /* +0x16C bit 0 no shadow, 1 the blob alone, 2 the shadow fades, 5 (exits), 9 never
@@ -120,7 +194,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float ground_n[3];                    /* +0x3DC the ground triangle's normal (the shadow's, 0x426b50) */
     uint8_t unk_3e8[8];
     float heading;                        /* +0x3F0 an exit walks 100 along it */
-    uint8_t unk_3f4[4];
+    float speed;                          /* +0x3F4 the AI's walk: its speed (0x454830; 0x44e320: unk_44c × a factor) */
     float push_k;                         /* +0x3F8 the push-apart's strength (0x44c4b0: × 0.7 off an actor, × 1.05 off the
                                            * rest; at least 0.025) */
     float yaw;                            /* +0x3FC */
@@ -158,7 +232,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
                                            * bit 3 against an actor (0x44c4b0) */
     uint32_t unk_494;                     /* +0x494 bit 0 toggled by a landing without a weapon effect (state 0); 0x44b810 takes
                                            * it: the dust */
-    uint8_t unk_498[4];
+    uint32_t atk_id;                      /* +0x498 its attack's id (0x453a50) */
     float safe[3];                        /* +0x49C the last position on the ground */
     float last_pos[3];                    /* +0x4A8 pos at the last 0x44b810 (the wake's motion) */
     float plat_vel[3];                    /* +0x4B4 the ground mesh's velocity (GoMesh +0x2C8), kept off it */
@@ -171,7 +245,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t unk_4dc[4];
     float centre_h;                       /* +0x4E0 */
     float vy_prev;                        /* +0x4E4 the last sub-step's vy (the move takes the mean) */
-    uint8_t unk_4e8[0x95];
+    gai_wander wander;                    /* +0x4E8 */
+    uint8_t unk_534[0x49];
     uint8_t ground_kind;                  /* +0x57D the ground triangle's byte +0x55 */
     int8_t tone[3];                       /* +0x57E the floor's colour under it, −128 biased (the motion step); the sprite by
                                            * channel r, g, b: below 0 the diffuse 2v + 257, else 255 and 2v added */
@@ -196,13 +271,22 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint16_t tint_n;                      /* +0x5A8 calls left of tint 3 (stats byte +0x31) */
     uint8_t unk_5aa[0xe];
     uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
-    uint8_t unk_5b9[0xbe];
-    uint8_t unk_677;                      /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
-    uint8_t unk_678[0x38];
-    int32_t no_hit;                       /* +0x6B0 non-zero: the player (kind 13) isn't hit (0x46ee90) */
-    int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
-    void *aura[4];                        /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
-    uint8_t unk_6c8[0x1a8];
+    uint8_t unk_5b9[7];
+    float spawn[3];                       /* +0x5C0 where it was placed (0x4540b0: the AI's home) */
+    uint8_t unk_5cc[0xa4];
+    union {                               /* +0x670 the player's fields, or an enemy's AI state */
+        struct {
+            uint8_t unk_670[7];
+            uint8_t unk_677;              /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
+            uint8_t unk_678[0x38];
+            int32_t no_hit;               /* +0x6B0 non-zero: the player (kind 13) isn't hit (0x46ee90) */
+            int32_t sw_dir;               /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
+            void *aura[4];                /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
+            uint8_t unk_6c8[0x108];
+        };
+        gai ai;                           /* +0x670 */
+    };
+    uint8_t unk_7d0[0xa0];
     gchan spr;                            /* +0x870 the sprite's channel and motion state */
     uint8_t unk_978[8];
 } gplayer;
@@ -331,6 +415,14 @@ _Static_assert(__builtin_offsetof(gplayer, water_y) == 0x404 && __builtin_offset
                __builtin_offsetof(gplayer, last_pos) == 0x4a8 && __builtin_offsetof(gplayer, nudge) == 0x4c4 && __builtin_offsetof(gplayer, steps) == 0x581 &&
                __builtin_offsetof(gplayer, bubble_cyc) == 0x589 && __builtin_offsetof(gplayer, alpha_rate) == 0x5a0 && __builtin_offsetof(gplayer, tint_n) == 0x5a8 &&
                __builtin_offsetof(gplayer, moving) == 0x5b8 && __builtin_offsetof(gplayer, unk_677) == 0x677, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, orbit_ang) == 0x144 && __builtin_offsetof(gplayer, hit_left) == 0x150 && __builtin_offsetof(gplayer, speed) == 0x3f4 &&
+               __builtin_offsetof(gplayer, atk_id) == 0x498 && __builtin_offsetof(gplayer, wander) == 0x4e8 && __builtin_offsetof(gplayer, spawn) == 0x5c0 &&
+               __builtin_offsetof(gplayer, ai) == 0x670 && __builtin_offsetof(gplayer, no_hit) == 0x6b0 && __builtin_offsetof(gplayer, aura) == 0x6b8, "gplayer");
+_Static_assert(sizeof(gai_wander) == 0x4c && __builtin_offsetof(gai_wander, box) == 0x1c && sizeof(gai_move) == 0x20 && sizeof(gai_hover) == 0x20, "gai");
+_Static_assert(sizeof(gai) == 0x160 && __builtin_offsetof(gai, wait) == 0x14 && __builtin_offsetof(gai, vec) == 0x40 && __builtin_offsetof(gai, dir) == 0x54 &&
+               __builtin_offsetof(gai, home) == 0x9c && __builtin_offsetof(gai, mv) == 0xd4 && __builtin_offsetof(gai, hv) == 0xf4 &&
+               __builtin_offsetof(gai, target) == 0x148 && __builtin_offsetof(gai, at2) == 0x14c, "gai");
+_Static_assert(sizeof(gmot_head) == 0x10 && __builtin_offsetof(gchan, prev_id) == 0x84 && __builtin_offsetof(gchan, step) == 0x88, "gmot");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&

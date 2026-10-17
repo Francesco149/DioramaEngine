@@ -7,6 +7,8 @@ float inv_sqrt(float x);                                 /* FUN_004e2e10 (cdecl;
 float ease(float t);                                     /* FUN_004e5650 (cdecl; st0) */
 float ang_wrap(float x);                                 /* FUN_004e5b30 (cdecl; st0): into [0, 2π] */
 float ang_delta(float a, float b);                       /* FUN_004e5b90 (cdecl; st0): b − a into [−π, π] */
+float ang_norm(float x);                                 /* FUN_0046f570 (cdecl; st0): into [−π, π) */
+float ang_turn(float rate, float from, float to);        /* FUN_004e5c00 (cdecl; st0): from turned by rate toward to */
 float ease01(float t);                                   /* FUN_004393e0 (cdecl; st0): 0 / 1 outside (0, 1) */
 /* boxes: min x, y, z then max x, y, z; the rotated forms turn the point about y by the angle first (the cosine table) */
 int box_test(const float *p, const float *box);                       /* FUN_00495150 (cdecl) */

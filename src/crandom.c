@@ -1,5 +1,6 @@
 /* crandom.c — the engine's random generator. See crandom.h. */
 #include "crandom.h"
+static inline float cr_f32(long double x) { volatile float v = (float)x; return v; }
 #include <string.h>
 
 #define M 175
@@ -73,4 +74,13 @@ float random_f(void)
     memcpy(&x, &b, 4);
     volatile float r = (float)((long double)x - 1.0);
     return r;
+}
+
+/* FUN_00429130 (cdecl; st0, a float): a + random_f() × (b − a) — the difference and the product each a float */
+float random_range(float a, float b)
+{
+    const long double r = random_f();
+    const float d = cr_f32((long double)b - a);
+    const float p = cr_f32(r * d);
+    return cr_f32((long double)a + p);
 }
