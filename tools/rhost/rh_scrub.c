@@ -315,6 +315,11 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x45c2a5u, 0 }, { 0x45c2bau, 0 }, { 0x45c372u, 0 }, { 0x45c85eu, 0 }, { 0x45c8fdu, 0 }, { 0x45c9a3u, 0 }, { 0x45c9b7u, 0 }, { 0x45ca70u, 0 },
     { 0x45cf4bu, 0 }, { 0x45d04cu, 0 }, { 0x45d113u, 0 }, { 0x45d1ddu, 0 }, { 0x45ef91u, 0 }, { 0x45fa5cu, 0 }, { 0x45fb45u, 0 }, { 0x463a82u, 0 },
     { 0x46410cu, 0 }, { 0x46413bu, 0 }, { 0x46416au, 0 }, { 0x464199u, 0 }, { 0x4641ccu, 0 },
+    /* the enemy AIs (genemy_f.c): their effects, spawns, sounds, objects */
+    { 0x458560u, 0 }, { 0x458638u, 0 }, { 0x45d50au, 0 }, { 0x45d55cu, 0 }, { 0x45d659u, 0 }, { 0x45d822u, 0 }, { 0x45d86fu, 0 }, { 0x45d975u, 0 },
+    { 0x45da9eu, 0 }, { 0x45dd77u, 0 }, { 0x45e0aeu, 0 }, { 0x45e136u, 0 }, { 0x45e700u, 0 }, { 0x45e7d8u, 0 }, { 0x462476u, 0 }, { 0x462662u, 0 },
+    { 0x462a15u, 0 }, { 0x462addu, 0 }, { 0x465917u, 0 }, { 0x465c4eu, 0 }, { 0x465cd6u, 0 }, { 0x465f8du, 0 }, { 0x466113u, 0 }, { 0x467d75u, 0 },
+    { 0x469757u, 0 }, { 0x46c16cu, 0 },
     /* the AI pre-step 0x454f10, hit reaction 0x454a00, death 0x4556d0 (gaistep.c): sounds, effects, drops, blood, purse, the end */
     { 0x454f51u, 0 }, { 0x454b5fu, 0 }, { 0x454b9bu, 0 }, { 0x454bfau, 0 }, { 0x454cedu, 0 }, { 0x454d6du, 0 }, { 0x454dc7u, 0 }, { 0x454dd6u, 0 },
     { 0x454de2u, 0 }, { 0x454df8u, 0 }, { 0x454e71u, 0 }, { 0x455758u, 0 }, { 0x455776u, 0 }, { 0x45597cu, 0 }, { 0x455a62u, 0 }, { 0x455c0bu, 6 },

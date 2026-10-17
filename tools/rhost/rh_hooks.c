@@ -92,6 +92,8 @@
 #include "genemy_c.h"
 #include "genemy_d.h"
 #include "gaistep.h"
+#include "gsound.h"
+#include "genemy_f.h"
 #include "genemy_e.h"
 #include "gscript.h"
 #include "gregion.h"
@@ -174,6 +176,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
        H_AI_PRESTEP, H_AI_EVENT, H_AI_HIT, H_AI_DIE, H_ACTORS_FELL,
+       H_GS_PLAY, H_GS_PLAY_AT, H_GS_LOAD, H_GS_QUEUE, H_GS_QUEUE_AT, H_GS_SLOT, H_GS_RESTORE, H_GS_BANK_LOAD, H_GS_BANK_CREATE, H_GS_VOICE_CTOR, H_GS_VOICE_INIT, H_GS_EAX, H_GS_WAVE_LOAD, H_GS_WAVE_FREE, H_GS_WAVE_UPLOAD,
+       H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49,
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
@@ -1672,7 +1676,7 @@ static void post_sweep(hframe *f)
  * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
  * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
  * replace only */
-static long g_en[45];
+static long g_en[55];
 static void rep_en(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1723,6 +1727,16 @@ static void rep_en(hframe *f)
     case H_EN65: g_en[42]++; enemy_ai65(a); break;
     case H_EN66: g_en[43]++; enemy_ai66(a); break;
     case H_EN67: g_en[44]++; enemy_ai67(a); break;
+    case H_EN59: g_en[45]++; enemy_ai59(a); break;
+    case H_EN68: g_en[46]++; enemy_ai68(a); break;
+    case H_EN69: g_en[47]++; enemy_ai69(a); break;
+    case H_EN70: g_en[48]++; enemy_ai70(a); break;
+    case H_EN18: g_en[49]++; enemy_ai18(a); break;
+    case H_EN28: g_en[50]++; enemy_ai28(a); break;
+    case H_EN29: g_en[51]++; enemy_ai29(a); break;
+    case H_EN38: g_en[52]++; enemy_ai38(a); break;
+    case H_EN45: g_en[53]++; enemy_ai45(a); break;
+    case H_EN49: g_en[54]++; enemy_ai49(a); break;
     }
     gc_pop();
 }
@@ -1817,6 +1831,7 @@ static void rep_ec(hframe *f)
     }
 }
 #include "rh_gaistep.inc"
+#include "rh_enemy_f.inc"
 #include "rh_enemy_e.inc"
 /* the enemies' AI pre-step FUN_00454f10 (GC_AISTEP), its event dispatch FUN_00454e90, the hit reaction FUN_00454a00
  * (GC_AIHIT), the death FUN_004556d0 (GC_AIDIE), the all-fall FUN_0042e590 — entry hooks (the template's gates call the
@@ -1833,6 +1848,35 @@ static void rep_gst(hframe *f)
     case H_AI_DIE: g_gst[3]++; gc_push(GC_AIDIE, f->esp); ai_die(a); gc_pop(); break;
     case H_ACTORS_FELL: g_gst[4]++; actors_fell(); break;
     }
+}
+/* the sound-effect playback (src/gsound.c): the play FUN_004432a0 / FUN_004432f0 (55 / 34 callers), the load FUN_004431a0,
+ * the queue FUN_004d5370 / FUN_004d53f0 / FUN_004d4ce0, the banks FUN_004d5eb0 / FUN_004d5610 / FUN_004d69b0, the voices,
+ * the waves (the riff walk FUN_004ef040 is a usercall: called by the port only) — replace only (DirectSound COM calls on
+ * retail's interfaces — rhost's fake —, the queue's lock, the heap) */
+static long g_gsd[16];
+static void rep_gsd(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = f->a;
+#define P(i) ((void *)(uintptr_t)a[i])
+    switch (f->h - H) {
+    case H_GS_PLAY: g_gsd[0]++; gs_play((int32_t)a[0], (int32_t)a[1]); break;
+    case H_GS_PLAY_AT: g_gsd[1]++; gs_play_at((int32_t)a[0], P(1)); break;
+    case H_GS_LOAD: g_gsd[2]++; f->r_eax = (uint32_t)gs_effect_load((int32_t)a[0]); break;
+    case H_GS_QUEUE: g_gsd[3]++; gs_queue_play((int32_t)a[0], (int32_t)a[1], (int32_t)a[2]); break;
+    case H_GS_QUEUE_AT: g_gsd[4]++; gs_queue_play_at((int32_t)a[0], (int32_t)a[1], P(2)); break;
+    case H_GS_SLOT: g_gsd[5]++; f->r_eax = A(gs_slot_alloc(a[0], a[1], (int32_t)a[2])); break;
+    case H_GS_RESTORE: g_gsd[6]++; f->r_eax = (uint32_t)gs_bank_restore(o); break;
+    case H_GS_BANK_LOAD: g_gsd[7]++; f->r_eax = (uint32_t)gs_bank_load(P(0)); break;
+    case H_GS_BANK_CREATE: g_gsd[8]++; f->r_eax = (uint32_t)gs_bank_create(o, P(0), P(1)); break;
+    case H_GS_VOICE_CTOR: g_gsd[9]++; gs_voice_ctor(o); f->r_eax = f->ecx; break;   /* a constructor: EAX this */
+    case H_GS_VOICE_INIT: g_gsd[10]++; gs_voice_init(o); break;
+    case H_GS_EAX: g_gsd[11]++; f->r_eax = (uint32_t)gs_eax_query(o, P(0), P(1)); break;
+    case H_GS_WAVE_LOAD: g_gsd[12]++; f->r_eax = (uint32_t)gs_wave_load(o, P(0)); break;
+    case H_GS_WAVE_FREE: g_gsd[13]++; gs_wave_free(o); break;
+    case H_GS_WAVE_UPLOAD: g_gsd[14]++; f->r_eax = (uint32_t)gs_wave_upload(o, P(0), a[1]); break;
+    }
+#undef P
 }
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
  * − 0x30), the player / actor tests FUN_0046ee90 / FUN_0046efb0 (sub esp, 1Ch; 3 pushes: gates at entry − 0x28, `GC_HITP`),
@@ -2219,6 +2263,13 @@ static void bind_port(void)
                                          b_ec_stats_62, b_ec_stats_63 };
     bind_enemy_d();
     bind_gaistep();
+    g_gsound = (gsound_refs){ (gs_effect *const *)(uintptr_t)0x578a90u, (const uint8_t *)(uintptr_t)0x5676abu, (const uint8_t *)(uintptr_t)0x5676acu,
+                              (gs_bank *const *)(uintptr_t)0x5dd5a8u, (IDirectSound8 *const *)(uintptr_t)0x5dd710u, (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu,
+                              (int32_t *)(uintptr_t)0x5dd704u, (uint32_t *)(uintptr_t)0x569dc8u, (gs_slot *)(uintptr_t)0x5db590u,
+                              (const uint8_t *)(uintptr_t)0x5dd5d3u, (const uint8_t *)(uintptr_t)0x5dd709u, (const uint32_t *)(uintptr_t)0x5e6c50u,
+                              (const void *)(uintptr_t)0x538c84u, (const GUID *)(uintptr_t)0x5483c8u, (const GUID *)(uintptr_t)0x548418u,
+                              (const GUID *)(uintptr_t)0x53b41cu };
+    bind_enemy_f();
     bind_enemy_e();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
@@ -5035,6 +5086,31 @@ static hook_t H[H_N] = {
     [H_EN65]           = { "enemy_ai65",        0x45beb0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN66]           = { "enemy_ai66",        0x45c560u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN67]           = { "enemy_ai67",        0x45cc60u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN59]           = { "enemy_ai59",        0x458170u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN68]           = { "enemy_ai68",        0x45d3d0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN69]           = { "enemy_ai69",        0x45dc50u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN70]           = { "enemy_ai70",        0x45e310u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN18]           = { "enemy_ai18",        0x462250u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN28]           = { "enemy_ai28",        0x4657f0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN29]           = { "enemy_ai29",        0x465eb0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_GS_PLAY]        = { "gs_play",           0x4432a0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_PLAY_AT]     = { "gs_play_at",        0x4432f0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_LOAD]        = { "gs_effect_load",    0x4431a0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_QUEUE]       = { "gs_queue_play",     0x4d5370u, 0, NULL, NULL, rep_gsd },
+    [H_GS_QUEUE_AT]    = { "gs_queue_play_at",  0x4d53f0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_SLOT]        = { "gs_slot_alloc",     0x4d4ce0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_RESTORE]     = { "gs_bank_restore",   0x4d5eb0u, 0, NULL, NULL, rep_gsd },
+    [H_GS_BANK_LOAD]   = { "gs_bank_load",      0x4d5610u, 0, NULL, NULL, rep_gsd },
+    [H_GS_BANK_CREATE] = { "gs_bank_create",    0x4d69b0u, 8, NULL, NULL, rep_gsd },
+    [H_GS_VOICE_CTOR]  = { "gs_voice_ctor",     0x4d68d0u, 0, NULL, NULL, rep_gsd, .entry = 1 },   /* the CRT vector constructor calls it by pointer */
+    [H_GS_VOICE_INIT]  = { "gs_voice_init",     0x4d6840u, 0, NULL, NULL, rep_gsd },
+    [H_GS_EAX]         = { "gs_eax_query",      0x4eef40u, 8, NULL, NULL, rep_gsd },
+    [H_GS_WAVE_LOAD]   = { "gs_wave_load",      0x4ef110u, 4, NULL, NULL, rep_gsd },
+    [H_GS_WAVE_FREE]   = { "gs_wave_free",      0x4ef230u, 0, NULL, NULL, rep_gsd },
+    [H_GS_WAVE_UPLOAD] = { "gs_wave_upload",    0x4ef250u, 8, NULL, NULL, rep_gsd },
     [H_AI_PRESTEP]     = { "ai_prestep",        0x454f10u, 0, NULL, NULL, rep_gst, .entry = 1 },
     [H_AI_EVENT]       = { "ai_event",          0x454e90u, 4, NULL, NULL, rep_gst },
     [H_AI_HIT]         = { "ai_hit",            0x454a00u, 8, NULL, NULL, rep_gst },
@@ -5324,6 +5400,12 @@ void rh_hooks_report(void)
                g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
     if (H[H_EN4].mode)
         rh_log("hook-note enemy ai (e) e4 %ld e8 %ld e22 %ld e23 %ld e33 %ld e48 %ld e64 %ld e65 %ld e66 %ld e67 %ld\n", g_en[35], g_en[36], g_en[37], g_en[38], g_en[39], g_en[40], g_en[41], g_en[42], g_en[43], g_en[44]);
+    if (H[H_EN59].mode)
+        rh_log("hook-note enemy ai (f) e59 %ld e68 %ld e69 %ld e70 %ld e18 %ld e28 %ld e29 %ld e38 %ld e45 %ld e49 %ld\n", g_en[45], g_en[46], g_en[47], g_en[48], g_en[49], g_en[50], g_en[51], g_en[52], g_en[53], g_en[54]);
+    if (H[H_GS_PLAY].mode)
+        rh_log("hook-note sound play %ld at %ld load %ld queue %ld at %ld slot %ld restore %ld bank-load %ld bank-create %ld voice %ld/%ld eax %ld "
+               "wave load %ld free %ld upload %ld\n", g_gsd[0], g_gsd[1], g_gsd[2], g_gsd[3], g_gsd[4], g_gsd[5], g_gsd[6], g_gsd[7], g_gsd[8],
+               g_gsd[9], g_gsd[10], g_gsd[11], g_gsd[12], g_gsd[13], g_gsd[14]);
     if (H[H_AI_PRESTEP].mode)
         rh_log("hook-note ai prestep %ld event %ld hit %ld die %ld fell %ld (hooked)\n", g_gst[0], g_gst[1], g_gst[2], g_gst[3], g_gst[4]);
     if (H[H_EN50].mode || H[H_EN5].mode)

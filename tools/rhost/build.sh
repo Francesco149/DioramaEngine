@@ -31,7 +31,7 @@ if [ ! -s "$DLIB9" ]; then
     i686-w64-mingw32-dlltool -k -d "$B/d3d9.def" -y "$DLIB9"
 fi
 PORT_OBJS=()
-for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus rdialog rparticles rgoxx unpack ani rani rwndtext d3denum gframe gobj gload gregion gfade gupdate gscript rinput rcursor gwnd gdispatch gemotion gwndtext gwnddialog gxx gactor gactmove gactpush gactdraw gacttick ghit gai gcast gactidle gmotion genemy_a genemy_b genemy_c genemy_d gaistep genemy_e; do
+for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus rdialog rparticles rgoxx unpack ani rani rwndtext d3denum gframe gobj gload gregion gfade gupdate gscript rinput rcursor gwnd gdispatch gemotion gwndtext gwnddialog gxx gactor gactmove gactpush gactdraw gacttick ghit gai gcast gactidle gmotion genemy_a genemy_b genemy_c genemy_d gaistep genemy_e genemy_f gsound; do
     $CC "${PORT_FLAGS[@]}" -I"$S" -c -o "$B/port_$f.o" "$S/$f.c"
     PORT_OBJS+=("$B/port_$f.o")
 done

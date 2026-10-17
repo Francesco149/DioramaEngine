@@ -527,3 +527,18 @@ to 999 every call unless the worn sword matches theirs (65 ↔ sword 2, 66 ↔ 1
 π/4 where 65 / 66 test a float π/12, and its heal shot is owned by the healed ally. The two thieves (0x45b670 / 0x45fa20,
 byte-alike) take a quarter of the gold and Emel when touched and keep it in gai +0x790 / +0x794, which their death pays
 back. The bomb's fuse is 200 / 175 / 150 frames by difficulty.
+
+## 48. The last enemies: a hard-coded homing point, a boolean timer; sounds load once and leak
+
+Batch C2 (`src/genemy_f.c`, from the asm 2026-10-17): the homing bomb 0x462250 homes on the fixed map point (0, 6.5, 96.5)
+and takes its blast effect's 0.0 argument from a leftover x87 zero; the summoner 0x45d3d0 writes a boolean (d ≥ 8 or NaN)
+into its second ring's timer, so that ring fires only after the motion-3 path, and its AI state 1 calls the state-2 reset
+0x453730; the wardens (0x45dc50 / 0x4657f0) keep their initial DEF in gai +0x728 (others' turn0) and are DEF 999.9 while
+any kind 36 lives; the spinner bosses compare their kind count unsigned, the summoner signed; the healer 0x46b910 indexes
+.rdata 0x531634 / 0x531628 by difficulty unchecked and its heal shot is owned by the healed ally.
+
+The sound effects (`src/gsound.c`): an effect loads once — its record's name is overwritten by the wave's path and flags
+0x80 / 0x8000 stop a second attempt; both loaders `memset` their wave object with size 0, so a missing file makes the
+cleanup `delete[]` stack garbage; 0x4d5370 marks the bank pending even when no slot was free (0x4d53f0 doesn't); the
+restore loop retries forever on any non-zero Restore result and re-uploads only voice 0; 0x4d69b0 never frees an earlier
+voice array; with hardware 3D for static buffers only every effect buffer turns static and loses CTRLFX.

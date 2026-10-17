@@ -166,12 +166,20 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     float cap;                            /* +0x708 the walk factor's target (0: none) */
     float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
     int32_t timer;                        /* +0x718 a kind's countdown (0x45f270: 60 when hit; spr.unk_bc set while it runs) */
-    uint8_t unk_71c[8];
-    int32_t cnt3;                         /* +0x724 the heads' (0x45beb0, 0x45c560, 0x45cc60) calls in state 3: the effect at 1,
+    int32_t timer2;                       /* +0x71C a kind's second countdown (0x45d3d0: its first ring at 40) or counter
+                                           * (0x462250: its trail every other call) */
+    int32_t timer3;                       /* +0x720 a third (0x45d3d0: its second ring at 40) */
+    union {
+        int32_t cnt3;                     /* +0x724 the heads' (0x45beb0, 0x45c560, 0x45cc60) calls in state 3: the effect at 1,
                                            * back to state 2 past 600 */
+        uint32_t alpha_n;                 /* +0x724 0x462250's fade-in: up by 3 to 255, d0's alpha */
+    };
     float turn0;                          /* +0x728 mv.turn at init (0x4663c0's state 0) */
     float def0;                           /* +0x72C stats.def at init (0x4663c0's state 0) */
-    uint8_t unk_730[0x14];
+    float unk_730;                        /* +0x730 (0x462250 zeroes it) */
+    uint8_t unk_734[4];
+    float vel[3];                         /* +0x738 a thrown one's velocity (0x41fdc0's aim: 0x462250's own, 0x465eb0's
+                                           * child's) */
     gai_move mv;                          /* +0x744 */
     gai_hover hv;                         /* +0x764 */
     union {
@@ -179,7 +187,7 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
         struct gplayer *parent;           /* +0x784 the actor it belongs to (0x453fe0 counts the live ones naming an actor;
                                            * state 4 rides it: 0x457400, 0x461d80, 0x466890) */
     };
-    uint8_t unk_788[4];
+    struct gplayer *child;                /* +0x788 the actor it spawned (0x465eb0: kind 38, then thrown) */
     uint8_t fx_on;                        /* +0x78C an effect rides its matrix (0x45e990, 0x460260, 0x464c50 …): its death
                                            * (0x45576a) ends it (0x4286d0 on its rot) */
     uint8_t unk_78d[3];
@@ -537,6 +545,8 @@ _Static_assert(__builtin_offsetof(gai, prev_state) == 0x4 && __builtin_offsetof(
                "gai / gplayer");
 _Static_assert(__builtin_offsetof(gai, cnt3) == 0xb4 && __builtin_offsetof(gai, def_keep) == 0x15c && __builtin_offsetof(gchan, cue) == 0xe0 &&
                __builtin_offsetof(gchan, unk_f8) == 0xf8, "gai / gchan (genemy_e)");
+_Static_assert(__builtin_offsetof(gai, timer2) == 0xac && __builtin_offsetof(gai, timer3) == 0xb0 && __builtin_offsetof(gai, alpha_n) == 0xb4 &&
+               __builtin_offsetof(gai, unk_730) == 0xc0 && __builtin_offsetof(gai, vel) == 0xc8 && __builtin_offsetof(gai, child) == 0x118, "gai (genemy_f)");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");

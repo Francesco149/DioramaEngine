@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**723 functions / 285,927 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (29.82% of bytes); 608 with an rhost hook.
+**749 functions / 303,860 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (31.69% of bytes); 633 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -226,6 +226,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x442980` | `flash_reset_442980` | 74 | `flash_reset` | src/gfade.c, src/gfade.h |
 | `0x4429d0` | `flash_draw_4429D0` | 285 | `flash_draw` | src/rfx.c, src/rfx.h |
 | `0x443080` | `fade_update_443080` | 240 | `fade_update` | src/gfade.c, src/gfade.h |
+| `0x4431a0` | `LoadEffectWave_4431A0` | 203 | `gs_effect_load` | src/gsound.c, src/gsound.h |
+| `0x4432a0` | `sub_4432A0` | 69 | `gs_play` | src/gsound.c, src/gsound.h |
+| `0x4432f0` | `sub_4432F0` | 69 | `gs_play_at` | src/gsound.c, src/gsound.h |
 | `0x444040` | `hud_text_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `hud_time_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x444190` | `hud_color_444190` | 215 | `hud_color` | src/rhud.c, src/rhud.h |
@@ -310,8 +313,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4554b0` | `sub_4554B0` | 542 | `ai_wander` | src/gai.c, src/gai.h |
 | `0x4556d0` | `sub_4556D0` | 1344 | `ai_die` | src/gaistep.c, src/gaistep.h |
 | `0x455c10` | `sub_455C10` | 132 | `ai_idle` | src/gai.c, src/gai.h |
-| `0x455cc0` | `fsin_455CC0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c |
-| `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c |
+| `0x455cc0` | `fsin_455CC0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c, src/genemy_f.c |
+| `0x455cd0` | `fcos_455CD0` | 9 |  | src/genemy_b.c, src/genemy_c.c, src/genemy_d.c, src/genemy_e.c, src/genemy_f.c |
 | `0x455d20` | `sub_455D20` | 519 | `enemy_ai33` | src/genemy_e.c, src/genemy_e.h |
 | `0x455f70` | `sub_455F70` | 660 | `enemy_ai48` | src/genemy_e.c, src/genemy_e.h |
 | `0x4563c0` | `sub_4563C0` | 579 | `enemy_ai71` | src/genemy_c.c, src/genemy_c.h |
@@ -336,6 +339,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x457d70` | `state52_of_448F20_457D70` | 243 | `actor_shell` | src/gactor.c |
 | `0x457e70` | `sub_457E70` | 509 | `enemy55_ai` | src/genemy_a.c, src/genemy_a.h |
 | `0x458070` | `state55_of_448F20_458070` | 243 | `actor_shell` | src/gactor.c |
+| `0x458170` | `sub_458170` | 1359 | `enemy_ai59` | src/genemy_f.c, src/genemy_f.h |
 | `0x4586d0` | `state59_of_448F20_4586D0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4587d0` | `sub_4587D0` | 470 | `enemy60_ai` | src/genemy_a.c, src/genemy_a.h |
 | `0x4589b0` | `state60_of_448F20_4589B0` | 243 | `actor_shell` | src/gactor.c |
@@ -351,8 +355,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x45cb50` | `state66_of_448F20_45CB50` | 258 | `actor_shell` | src/gactor.c |
 | `0x45cc60` | `sub_45CC60` | 1610 | `enemy_ai67` | src/genemy_e.c, src/genemy_e.h |
 | `0x45d2c0` | `state67_of_448F20_45D2C0` | 258 | `actor_shell` | src/gactor.c |
+| `0x45d3d0` | `sub_45D3D0` | 1906 | `enemy_ai68` | src/genemy_f.c, src/genemy_f.h |
 | `0x45db50` | `state68_of_448F20_45DB50` | 243 | `actor_shell` | src/gactor.c |
+| `0x45dc50` | `sub_45DC50` | 1472 | `enemy_ai69` | src/genemy_f.c, src/genemy_f.h |
 | `0x45e210` | `state69_of_448F20_45E210` | 243 | `actor_shell` | src/gactor.c |
+| `0x45e310` | `sub_45E310` | 1383 | `enemy_ai70` | src/genemy_f.c, src/genemy_f.h |
 | `0x45e890` | `state70_of_448F20_45E890` | 243 | `actor_shell` | src/gactor.c |
 | `0x45e990` | `sub_45E990` | 975 | `enemy_ai3` | src/genemy_d.c, src/genemy_d.h |
 | `0x45ed60` | `state3_of_448F20_45ED60` | 243 | `actor_shell` | src/gactor.c |
@@ -382,6 +389,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x461c80` | `state16_of_448F20_461C80` | 243 | `actor_shell` | src/gactor.c |
 | `0x461d80` | `sub_461D80` | 942 | `enemy_ai17` | src/genemy_b.c, src/genemy_b.h |
 | `0x462150` | `state17_of_448F20_462150` | 243 | `actor_shell` | src/gactor.c |
+| `0x462250` | `sub_462250` | 2403 | `enemy_ai18` | src/genemy_f.c, src/genemy_f.h |
 | `0x462bd0` | `state18_of_448F20_462BD0` | 243 | `actor_shell` | src/gactor.c |
 | `0x462cd0` | `sub_462CD0` | 435 | `enemy_ai19` | src/genemy_c.c, src/genemy_c.h |
 | `0x462e90` | `state19_of_448F20_462E90` | 243 | `actor_shell` | src/gactor.c |
@@ -397,7 +405,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x464b50` | `state25_of_448F20_464B50` | 243 | `actor_shell` | src/gactor.c |
 | `0x464c50` | `sub_464C50` | 1040 | `enemy_ai26` | src/genemy_d.c, src/genemy_d.h |
 | `0x465060` | `state26_of_448F20_465060` | 243 | `actor_shell` | src/gactor.c |
+| `0x4657f0` | `sub_4657F0` | 1472 | `enemy_ai28` | src/genemy_f.c, src/genemy_f.h |
 | `0x465db0` | `state28_of_448F20_465DB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x465eb0` | `sub_465EB0` | 1020 | `enemy_ai29` | src/genemy_f.c, src/genemy_f.h |
 | `0x4662c0` | `state29_of_448F20_4662C0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4663c0` | `sub_4663C0` | 964 | `enemy_ai30` | src/genemy_d.c, src/genemy_d.h |
 | `0x466790` | `state30_of_448F20_466790` | 243 | `actor_shell` | src/gactor.c |
@@ -409,6 +419,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4674c0` | `state35_of_448F20_4674C0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4675c0` | `sub_4675C0` | 496 | `enemy_ai36` | src/genemy_b.c, src/genemy_b.h |
 | `0x4677b0` | `state36_of_448F20_4677B0` | 243 | `actor_shell` | src/gactor.c |
+| `0x467d10` | `sub_467D10` | 687 | `enemy_ai38` | src/genemy_f.c, src/genemy_f.h |
 | `0x467fe0` | `state38_of_448F20_467FE0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4680e0` | `sub_4680E0` | 623 | `enemy_ai39` | src/genemy_b.c, src/genemy_b.h |
 | `0x468350` | `state39_of_448F20_468350` | 243 | `actor_shell` | src/gactor.c |
@@ -418,7 +429,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x469380` | `state42_of_448F20_469380` | 243 | `actor_shell` | src/gactor.c |
 | `0x469480` | `sub_469480` | 328 | `enemy_ai44` | src/genemy_b.c, src/genemy_b.h |
 | `0x4695d0` | `state44_of_448F20_4695D0` | 243 | `actor_shell` | src/gactor.c |
+| `0x4696d0` | `sub_4696D0` | 964 | `enemy_ai45` | src/genemy_f.c, src/genemy_f.h |
 | `0x469ab0` | `state45_of_448F20_469AB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x46b910` | `sub_46B910` | 2268 | `enemy_ai49` | src/genemy_f.c, src/genemy_f.h |
 | `0x46c1f0` | `state49_of_448F20_46C1F0` | 243 | `actor_shell` | src/gactor.c |
 | `0x46c3d0` | `fcos_46C3D0` | 9 |  | src/gactpush.c |
 | `0x46c450` | `sub_46C450` | 775 | `coll_test` | src/gactpush.c, src/gactpush.h |
@@ -589,7 +602,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d2f50` | `grow_4D2F50` | 196 |  | src/nnk.c |
 | `0x4d3020` | `nnk_slot_open_4D3020` | 127 |  | src/nnk.c, src/nnk.h |
 | `0x4d30f0` | `nnk_release_4D30F0` | 173 |  | src/nnk.c, src/nnk.h |
-| `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/nnk.h |
+| `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/gsound.c, src/nnk.h |
 | `0x4d3240` | `nnk_read_4D3240` | 351 | `nnk_read` | src/nnk.c, src/nnk.h |
 | `0x4d3450` | `nnk_mount_base_4D3450` | 527 |  | src/nnk.c, src/nnk.h |
 | `0x4d3660` | `nnk_collapse_4D3660` | 125 |  | src/nnk.c, src/nnk.h |
@@ -601,6 +614,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3f00` | `stick_angle_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
 | `0x4d3fe0` | `input_poll_4D3FE0` | 2133 | `input_poll` | src/gframe.h, src/rinput.c, src/rinput.h |
+| `0x4d4ce0` | `AllocSoundSlot_4D4CE0` | 87 | `gs_slot_alloc` | src/gsound.c, src/gsound.h |
+| `0x4d5370` | `sub_4D5370` | 127 | `gs_queue_play` | src/gsound.c, src/gsound.h |
+| `0x4d53f0` | `sub_4D53F0` | 145 | `gs_queue_play_at` | src/gsound.c, src/gsound.h |
+| `0x4d5610` | `sub_4D5610` | 42 | `gs_bank_load` | src/gsound.c, src/gsound.h |
+| `0x4d5eb0` | `sub_4D5EB0` | 327 | `gs_bank_restore` | src/gsound.c, src/gsound.h |
+| `0x4d6840` | `sub_4D6840` | 137 | `gs_voice_init` | src/gsound.c, src/gsound.h |
+| `0x4d68d0` | `sub_4D68D0` | 37 | `gs_voice_ctor` | src/gsound.c, src/gsound.h |
+| `0x4d69b0` | `sub_4D69B0` | 940 | `gs_bank_create` | src/gsound.c, src/gsound.h |
 | `0x4d6ed0` | `rd_cfg_caps_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
@@ -714,6 +735,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ecbb0` | `rt_glyph_slot_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
 | `0x4ecc10` | `rt_glyph_compact_4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |
 | `0x4ecc90` | `rt_glyph_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
+| `0x4eef40` | `Obj4EEE__QueryAudioInterface_4EEF40` | 89 | `gs_eax_query` | src/gsound.c, src/gsound.h |
+| `0x4ef040` | `sub_4EF040` | 205 |  | src/gsound.c, src/gsound.h |
+| `0x4ef110` | `sub_4EF110` | 281 | `gs_wave_load` | src/gsound.c, src/gsound.h |
+| `0x4ef230` | `Obj4EF230__Free24_4EF230` | 28 | `gs_wave_free` | src/gsound.c, src/gsound.h |
+| `0x4ef250` | `Obj4EF230__WriteSoundBuffer_4EF250` | 213 | `gs_wave_upload` | src/gsound.c, src/gsound.h |
 | `0x4ef610` | `reg_open_4EF610` | 59 |  | src/rdevice.c |
 | `0x4ef650` | `rs_release_shaders_4EF650` | 167 | `rs_release_shaders` | src/rshader.c, src/rshader.h |
 | `0x4ef700` | `rs_load_shaders_4EF700` | 816 | `rs_load_shaders` | src/rshader.c, src/rshader.h |

@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the last 10 enemy AI routines; the sound-effect playback
+- `src/genemy_f.c` (batch C2, a worktree subagent's draft with its gates as `tools/rhost/rh_enemy_f.inc`): spinner bosses,
+  summoner, wardens, homing bomb, thrower, stand-ins, healer — all 55 per-enemy AI routines are now ported; gai gains
+  timer2 / timer3 / alpha_n (a union with cnt3) / vel / child.
+- `src/gsound.c` (a subagent's draft): the sound-effect playback `FUN_004432a0` / `FUN_004432f0` and its load / queue /
+  bank / voice / wave chain (16 functions, DirectSound COM calls through retail's interfaces). Quirk #48.
+- Evidence: corpus --check PASS (26 new scrub sites); hybrid PASS (516 port fns, 9/9; sounds: 903 plays + 14.3k at a point hooked, 964 loads, 3.9k queued, 91 banks loaded; none of the batch's 10 kinds appear in the corpus).
+
 ## 2026-10-17 — 10 more per-enemy AI routines (batch C1)
 - `src/genemy_e.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_enemy_e.inc`): bomb, spinner, two thieves,
   hopper, two casters, the three heads; 29 gates; gai gains cnt3 / def_keep, gchan cue. Quirk #47.
