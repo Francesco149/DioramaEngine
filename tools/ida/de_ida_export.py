@@ -130,6 +130,69 @@ if O.get("kb"):
     ida_auto.auto_wait()
     log("kb applied", n_kb)
 
+# ---------------------------------------------------------------- tail-dispatched states
+# A class update that hands off by state with a tail jump through a table (GoActor's 0x448f20:
+# `jmp ds:[eax*4+567848h]`; GoXx's 0x4ae610: through `jmp rel32` stubs) gets every state folded in
+# as TAIL chunks: one huge pseudocode with a broken signature, the states absent from
+# functions_ida.tsv (size = the main chunk only). A switch target (after one `jmp rel32` stub) that
+# is a tail chunk of a dispatcher whose main chunk is <= 0x100 bytes becomes its own function,
+# named state<N>_of_<dispatcher>_<VA> while auto-named. Logged as "split".
+import ida_allins
+n_split = {"tables": 0, "split": 0, "fail": 0, "named": 0}
+
+
+def tail_states():
+    out = []
+    for fea in list(idautils.Functions()):
+        f = ida_funcs.get_func(fea)
+        if f is None or f.end_ea - f.start_ea > 0x100:
+            continue
+        for item in idautils.Heads(f.start_ea, f.end_ea):
+            si = ida_nalt.get_switch_info(item)
+            if not si or si.get_jtable_element_size() != 4:
+                continue
+            rows = []
+            for i in range(si.get_jtable_size()):
+                t = rd(si.jumps + 4 * i)
+                insn = ida_ua.insn_t()
+                if ida_ua.decode_insn(insn, t) and insn.itype == ida_allins.NN_jmp and insn.ops[0].type == ida_ua.o_near:
+                    t = insn.ops[0].addr
+                ch = ida_funcs.get_fchunk(t)
+                g = ida_funcs.get_func(t)
+                tail = ch is not None and (ch.flags & ida_funcs.FUNC_TAIL) and g is not None and g.start_ea == fea
+                if tail or (g is not None and g.start_ea == t and t != fea):
+                    rows.append((i, t, bool(tail)))
+            if rows and any(r[2] for r in rows) or len(rows) == si.get_jtable_size() > 1:
+                out.append((fea, item, si.jumps, rows))
+    return out
+
+
+rd = ida_bytes.get_dword
+for fea, jea, tab, rows in tail_states():
+    n_split["tables"] += 1
+    f = ida_funcs.get_func(fea)
+    for ch_ea in sorted({ida_funcs.get_fchunk(t).start_ea for _, t, tail in rows if tail}):
+        ida_funcs.remove_func_tail(f, ch_ea)
+    for i, t, tail in rows:
+        if tail:
+            if ida_funcs.add_func(t):
+                n_split["split"] += 1
+                log("split %x case %d of %x (jmp %x, table %x)" % (t, i, fea, jea, tab))
+            else:
+                n_split["fail"] += 1
+                log("split FAIL %x case %d of %x" % (t, i, fea))
+    ida_auto.auto_wait()
+    for i, t, _ in rows:
+        g = ida_funcs.get_func(t)
+        if g is None or g.start_ea != t:
+            continue
+        if is_auto_name(ida_name.get_name(t)) and ida_name.set_name(t, "state%d_of_%X_%X" % (i, fea, t), SN):
+            n_split["named"] += 1
+        c = ida_funcs.get_func_cmt(g, True) or ""
+        if "tail dispatch" not in c:
+            ida_funcs.set_func_cmt(g, ("%s\n" % c if c else "") + "case %d of the tail dispatch at 0x%x (table 0x%x)" % (i, jea, tab), True)
+log("tail states", n_split)
+
 # ---------------------------------------------------------------- MSVC RTTI (x86)
 # CompleteObjectLocator {sig 0, offset, cdOffset, TypeDescriptor*, ClassHierarchyDescriptor*}
 # in .rdata; the vtable starts one dword after a .rdata dword pointing at the COL.
