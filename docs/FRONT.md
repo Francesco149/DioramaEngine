@@ -141,12 +141,14 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `genemy_f.c`); the sound effects (`src/gsound.c`) and the effect spawner (`src/geffect.c`), with their ported callers
   calling the ports; GoXx subs 0 1 3 4 5 8 14 15 16 18 19 20 22 23 26 (`src/gxx.c`); the template's callees all direct
   (the view cone `src/rview.c`, the player's death / life `src/gactpl.c`, the footstep, the enemy AI by VA `src/genemy.c`;
-  0x44d0e0 too); GoXx creation (`src/gxxnew.c`) with the ported callers calling it, the ground shadows (`src/gshadow.c`), the
-  player controller 0x450ad0 (`src/gplstate.c`), MSVC's SSE2 math (`src/crtm.c`, `rhost.py crtcheck`). Next (drafts in
-  progress): actor creation / placement 0x449c80 / 0x449d20 / 0x453e80 / 0x43f4a0 / 0x43f670 (the port's own build has no
-  player actor without it), GoParticle's step `0x42a760`, the player's gated callees (statuses 0x44f620, revival 0x44ef90,
-  item use 0x446590, the game over 0x437790), GoXx's projectile set-up 0x4b1a10 and floor-decal clip 0x4a2dd0; then
-  GoLocusSword's `0x48dfd0`, the script interpreter `0x491660` (11 KB, 174 callees).
+  0x44d0e0 too); GoXx creation (`src/gxxnew.c`, no retail gate left) with the ported callers calling it, the ground shadows
+  (`src/gshadow.c`), the player controller (`src/gplstate.c`), statuses / items / the game over and popups' / dialogs'
+  creation (`src/gplitem.c`, `src/gpopup.c`, `src/gwnddialognew.c`), actor creation and placement (`src/gactnew.c`),
+  GoParticle's step (`src/gparticle.c`), the AniScript's object handlers and GoMesh's skeletal animation (`src/gmotobj.c`,
+  `src/ranimstep.c`), MSVC's SSE2 math (`src/crtm.c`, `rhost.py crtcheck`). Next (drafts in progress): the script
+  interpreter `0x491660` (its body, and its ~140 callees in two halves), GoLocusSword's update `0x48dfd0` with GoXx sub 11's
+  set-up `0x4b0680`, and the port's own build's stub defaults whose callees are ported (a wiring sweep: rhost can't see
+  those — `rhost.py port` is their only check).
   Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's
   time-attack menu), GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
   never runs).
