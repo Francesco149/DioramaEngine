@@ -322,6 +322,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the view cone 0x456210 (rview.c): __CIacos, __CIatan; the player's death 0x44ecf0 (gactpl.c): the game over; its life
      * 0x452550 and state 1's 0x452680: the player state 0x450ad0 */
     { 0x4562d8u, 0 }, { 0x4562fbu, 0 }, { 0x44edbeu, 0 }, { 0x452669u, 0 }, { 0x45271bu, 0 },
+    /* GoXx creation (gxxnew.c): the projectile's set-up 0x4b1a10 from 0x4b1fd0; the decal's mesh query 0x48ece0 from 0x4aa2c0 */
+    { 0x4b213au, 0 }, { 0x4aa5bau, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 }, { 0x429b5eu, 0 }, { 0x429babu, 0 }, { 0x429c5du, 0 }, { 0x429cd9u, 0 }, { 0x429d74u, 0 },
     /* the hit reaction 0x454a00, death 0x4556d0 (gaistep.c): effects, drops, blood, the end */

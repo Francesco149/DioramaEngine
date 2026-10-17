@@ -14,38 +14,49 @@
 struct ginput;
 struct gobj;
 
-typedef struct gxx_drift {                /* sub 0 (rfx.h rfx_particle: its draw's view of the same fields) */
+typedef struct gxx_drift {                /* sub 0 (rfx.h rfx_particle: its draw's view of the same fields; set up by 0x4a1390,
+                                           * gxxnew.c xx_drift_setup) */
     uint32_t key;                         /* +0x160 the record's batch key (the texture) */
-    uint8_t unk_164[4];
+    uint32_t mode;                        /* +0x164 the record's render mode (0x46C1: additive, 0x4641) */
     uint32_t layer;                       /* +0x168 the record's layer */
-    uint8_t unk_16c[4];
+    uint32_t rgb;                         /* +0x16C the vertex colour under the alpha (the spec's low 24 bits) */
     uint32_t delay;                       /* +0x170 whole sub-steps before it starts (no update, no draw) */
     uint8_t unk_174[4];
     float t;                              /* +0x178 its age (the step added) … */
     float drag;                           /* +0x17C each whole sub-step the velocity × (1 − drag) (0: none) */
-    uint8_t unk_180[0xc];
+    float depth;                          /* +0x180 (rfx_particle: moved along the camera's forward) */
+    float sx, sy;                         /* +0x184 the cosine / sine of the spec's angle (256 steps, .rdata 0x5377d0) */
     float end;                            /* +0x18C … dead once end ≤ t */
+    float k1, k2;                         /* +0x190 the time keys (rfx_particle) */
+    float alpha[4];                       /* +0x198 by key: the spec's × its colour's alpha byte */
+    float size[4];                        /* +0x1A8 by key */
+    struct { uint8_t unk_0[0x14]; float u, v; } v[4];   /* +0x1B8 the strip (rvert28): the uv rectangle's corners */
 } gxx_drift;
 
-typedef struct gxx_floor {                /* sub 4 */
-    uint8_t unk_160[0x40];
+typedef struct gxx_floor {                /* sub 4 (set up by 0x4aa2c0, gxxnew.c xx_floor_setup: a decal of the meshes'
+                                           * triangles under it) */
+    float m[16];                          /* +0x160 the decal's frame (D3DX): scaling × the turn about the ground's normal,
+                                           * translated to its centre, inverted */
     uint32_t list;                        /* +0x1A0 the scene's triangle list it appends to (rflush.h rtrilist) */
-    uint8_t unk_1a4[4];
+    uint32_t mode;                        /* +0x1A4 (the spec's: 0x24641) */
     uint32_t rgb;                         /* +0x1A8 the vertices' colour under the alpha; the players' footprints' */
     uint8_t delay;                        /* +0x1AC whole sub-steps before it starts */
     uint8_t unk_1ad;
     uint8_t keep;                         /* +0x1AE never dies of age, no fade-out */
     uint8_t white;                        /* +0x1AF a hit: everyone's footprints white (55 frames), not the player's own */
     uint8_t hits;                         /* +0x1B0 a player standing on it is hit */
-    uint8_t unk_1b1[7];
+    uint8_t unk_1b1[3];
+    void *block;                          /* +0x1B4 the new[] block (0xEC4: cap 24-byte vertices, then cap weights) */
     void *verts;                          /* +0x1B8 3 · ntri 24-byte vertices (their colours written) */
     const float *weight;                  /* +0x1BC by vertex: its alpha's factor */
     float t;                              /* +0x1C0 its age (the step added) */
     float end;                            /* +0x1C4 dead once end ≤ t (unless keep); hits until 50 before, fading over the last 50 */
     float alpha;                          /* +0x1C8 fading in over the first 6 */
     float radius;                         /* +0x1CC a player within 0.275 × it (xz), 0.05 of its height (+0x54), is hit */
-    uint8_t unk_1d0[0xc];
+    float n[3];                           /* +0x1D0 the ground's normal under it (the set-up's ray) */
     uint32_t ntri;                        /* +0x1DC triangles (fewer when the list is short of room; dead at none) */
+    uint32_t nvert;                       /* +0x1E0 the vertices the mesh query's callback (0x4a2dd0) wrote */
+    uint32_t cap;                         /* +0x1E4 the block's vertices (135) */
 } gxx_floor;
 
 typedef struct gxx_banner {               /* sub 14 (the draw 0x4b7780, rhud.c banner_draw) */
@@ -70,14 +81,21 @@ typedef struct gxx_attack {               /* sub 16 */
     int32_t kind;                         /* +0x1CC 1: it attacks the players */
 } gxx_attack;
 
-typedef struct gxx_puff {                 /* sub 19 (drawn by 0x4a47c0 like sub 0, whose fields it does not share) */
+typedef struct gxx_puff {                 /* sub 19 (drawn by 0x4a47c0 like sub 0, whose fields it does not share; set up by
+                                           * 0x4a1d30, gxxnew.c xx_puff_setup) */
     uint32_t key;                         /* +0x160 */
-    uint8_t unk_164[8];
+    uint32_t mode;                        /* +0x164 the record's render mode */
+    uint32_t rgb;                         /* +0x168 the spec's colour, low 24 bits */
     uint32_t delay;                       /* +0x16C */
     float t;                              /* +0x170 */
     float drag;                           /* +0x174 */
-    uint8_t unk_178[0xc];
+    float depth;                          /* +0x178 */
+    float sx, sy;                         /* +0x17C fcos / fsin of the spec's angle */
     float end;                            /* +0x184 */
+    float k1, k2;                         /* +0x188 the time keys */
+    float alpha[4];                       /* +0x190 by key: the spec's × its colour's alpha byte */
+    float size[4];                        /* +0x1A0 by key */
+    struct { uint8_t unk_0[0x10]; float u, v; } v[4];   /* +0x1B0 the strip (rvert24): the uv rectangle's corners */
 } gxx_puff;
 
 typedef struct gxx_spring {               /* sub 18: a healing spring */
@@ -99,7 +117,7 @@ typedef struct gxx_light {                /* sub 20: the scene's point light `li
 typedef struct gxx_trail {                /* sub 3 (rgoxx.h goxx_trail: its draw's view) */
     uint32_t tex;                         /* +0x160 the texture: the record's batch key */
     uint32_t mode;                        /* +0x164 (the draw's render mode) */
-    uint8_t unk_168[4];
+    uint32_t rgb;                         /* +0x168 the spec's colour, low 24 bits (set up by 0x4a1540, gxxnew.c xx_trail_setup) */
     uint32_t skip;                        /* +0x16C whole sub-steps left without the bounce test (1 with more than 12 live
                                            * sub-3 objects, 2 with more than 20) */
     uint8_t delay;                        /* +0x170 whole sub-steps before it starts (no update, no draw) */
@@ -186,13 +204,31 @@ typedef struct gxx_item {                 /* sub 1: a dropped item (rfx.h rfx_bi
     float u;                              /* +0x1B8 kind 2: its frames (the step added) */
     float base[3];                        /* +0x1BC kind 2: its position at rise 0 */
     float prev[3];                        /* +0x1C8 the last whole sub-step's position (the bounce ray's start) */
-    struct { float x; uint8_t unk_4[0x18]; } v[4];   /* +0x1D4 the sprite's strip (rvert28; x set here) */
+    struct { float x; uint8_t unk_4[8]; uint32_t color; uint8_t unk_10[4]; float u, v; } v[4];   /* +0x1D4 the sprite's strip
+                                           * (rvert28; x set here; colour white, uv 0 / 1 by 0x4a8250) */
 } gxx_item;
 
 typedef struct gxx_wakes {                /* sub 23: wakes along a river's path (gxx_refs.wakes) */
     uint8_t unk_160[4];
     uint32_t alpha;                       /* +0x164 the ripples' alpha word (0x43bbc0 takes its low 16 bits) */
 } gxx_wakes;
+
+typedef struct gxx_blow {                 /* sub 10 (set up by 0x4ae9d0, gxxnew.c xx_blow_setup, from genemy_e.h gee_xspec) */
+    float pos0[3];                        /* +0x160 the spec's 13 dwords copied: its point, */
+    float f3;                             /* +0x16C a step: (i12 >> 1) × it along the angle */
+    float ang;                            /* +0x170 */
+    float f5, f6, f7;                     /* +0x174 (f5 also to the hit's atk_add +0x134) */
+    void *owner;                          /* +0x180 its stats copied to +0xD4 */
+    uint32_t atk_id;                      /* +0x184 */
+    int32_t i10, i11, i12;                /* +0x188 */
+    uint32_t n;                           /* +0x194 i10 · i12 + 1 */
+    float c;                              /* +0x198 fcos(ang) */
+    uint8_t unk_19c[4];
+    float s;                              /* +0x1A0 fsin(ang) */
+    uint8_t unk_1a4[8];
+    float at[3];                          /* +0x1AC the start (moved along the angle, 0.75 down) */
+    struct gxx *light;                    /* +0x1B8 the sub-20 light it made (owner in motion 0x10C) */
+} gxx_blow;
 
 typedef struct gxx_mirror {               /* sub 26: the mirror ("kagami123" / "kagami0"); from +0x160 0x4ba010's target */
     uint8_t unk_160[0x40];
@@ -220,7 +256,9 @@ typedef struct gxx {                      /* GoXx */
     float hit_r;                          /* +0x110 the hit sphere (0x46f0a0): its radius, */
     float hit_at[3];                      /* +0x114 its centre */
     float hit_d;                          /* +0x120 2 × the radius */
-    uint8_t unk_124[0x2c];
+    uint8_t unk_124[0x10];
+    float atk_add;                        /* +0x134 (ghit.h ghit_src; sub 10: its spec's f5) */
+    uint8_t unk_138[0x18];
     int32_t hit_left;                     /* +0x150 the hit test's calls left (0x46f0a0: −1 forever, 0 none) */
     uint8_t unk_154[0xc];
     union {
@@ -239,6 +277,7 @@ typedef struct gxx {                      /* GoXx */
         gxx_item item;
         gxx_wakes wakes;
         gxx_mirror mirror;
+        gxx_blow blow;
         uint8_t raw[0x100];
     } u;                                  /* +0x160 */
 } gxx;
@@ -271,6 +310,19 @@ _Static_assert(__builtin_offsetof(gxx_item, id) == 0x18 && __builtin_offsetof(gx
                "gxx_item");
 _Static_assert(__builtin_offsetof(gxx_wakes, alpha) == 0x4 && __builtin_offsetof(gxx_mirror, surf) == 0x44 &&
                __builtin_offsetof(gxx_mirror, clear) == 0x4c && __builtin_offsetof(gxx_mirror, h) == 0x54, "gxx subs");
+_Static_assert(__builtin_offsetof(gxx, atk_add) == 0x134 && __builtin_offsetof(gxx_drift, depth) == 0x20 &&
+               __builtin_offsetof(gxx_drift, k1) == 0x30 && __builtin_offsetof(gxx_drift, alpha) == 0x38 &&
+               __builtin_offsetof(gxx_drift, v) == 0x58 && sizeof(gxx_drift) == 0xc8, "gxx_drift");
+_Static_assert(__builtin_offsetof(gxx_floor, mode) == 0x44 && __builtin_offsetof(gxx_floor, block) == 0x54 &&
+               __builtin_offsetof(gxx_floor, n) == 0x70 && __builtin_offsetof(gxx_floor, nvert) == 0x80 &&
+               __builtin_offsetof(gxx_floor, cap) == 0x84, "gxx_floor");
+_Static_assert(__builtin_offsetof(gxx_puff, depth) == 0x18 && __builtin_offsetof(gxx_puff, k1) == 0x28 &&
+               __builtin_offsetof(gxx_puff, alpha) == 0x30 && __builtin_offsetof(gxx_puff, v) == 0x50 && sizeof(gxx_puff) == 0xb0,
+               "gxx_puff");
+_Static_assert(__builtin_offsetof(gxx_trail, rgb) == 0x8 && sizeof(((gxx_item *)0)->v[0]) == 0x1c, "gxx subs");
+_Static_assert(__builtin_offsetof(gxx_blow, owner) == 0x20 && __builtin_offsetof(gxx_blow, n) == 0x34 &&
+               __builtin_offsetof(gxx_blow, s) == 0x40 && __builtin_offsetof(gxx_blow, at) == 0x4c &&
+               __builtin_offsetof(gxx_blow, light) == 0x58, "gxx_blow");
 #endif
 
 typedef struct gxx_mat {                  /* 0x184 bytes: a model's material as subs 23 / 26 touch it */
@@ -365,15 +417,14 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
                            float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x4a1b67 → 0x429a20 (fx_spawn,
                                                                                   * ported; cdecl, 12 arguments) */
     void (*u44e990)(int32_t k);           /* 0x4a1b84 → 0x44e990 (cdecl) */
-    uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (hp_add, ported; cdecl; AL: the player healed) */
-    void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 (hp_hud, ported) */
+    uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (cdecl; AL: the player healed) */
+    void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 */
     void (*stats_update)(void);           /* 0x4a1bae → 0x42ecf0 (pstats.c ps_update; rhost: its context) */
     void (*se_heal)(int32_t id, int32_t b);       /* 0x4a1bba → 0x4432a0 (gs_play, ported) */
     void *(*effect_heal)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4a1c29 → 0x429a20 (fx_spawn, ported) */
     void (*fix_to)(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k);   /* 0x4a1c88 → 0x4283c0
-                                                                                   * (fx_attach, ported; thiscall on the
-                                                                                   * effect) */
+                                                                                   * (thiscall on the effect) */
     /* sub 1 (FUN_004ad530: sub esp, 268h, a cookie, 4 pushes — every site at entry − 0x278) */
     void (*spark_rise)(const float *at, float ang, float speed, int32_t water);   /* 0x4ad88e → 0x4a80b0 (cdecl; a GoXx) */
     uint8_t (*drop)(uint32_t a, int32_t b, float c, float d, const float *at);   /* 0x4add87 → 0x4aace0 (cdecl; AL, unread) */

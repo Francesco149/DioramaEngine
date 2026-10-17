@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**90 open debts** — stub 65, simplified 23, hardcode 0, scaffold 2
+**93 open debts** — stub 68, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -69,6 +69,9 @@
 | `xx-calls` | stub | `0x44e990` | src/gxx.c:81 | the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's |
 | `xx1-calls` | stub | `0x4a80b0` | src/gxx.c:84 | sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590) |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:90 | the mirror's reflection draw (0x4ba010) and its two set-ups (0x431990, 0x4307e0) |
+| `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:45 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
+| `xxnew-tris` | stub | `0x4a2dd0` | src/gxxnew.c:52 | the decal's per-mesh triangle callback (clips the leaves' triangles into the block) |
+| `xxnew-calls` | stub | `0x4b1a10` | src/gxxnew.c:68 | the projectile's set-up (0x4b1a10) and the decal's mesh query (0x48ece0 → the |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:110 | a difficulty outside 0..2 makes retail read unrelated .rdata |

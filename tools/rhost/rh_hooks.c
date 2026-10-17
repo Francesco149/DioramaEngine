@@ -167,7 +167,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_RAY_CAST_A, H_RAY_CAST_C, H_RAY_TO_LOCAL, H_RAY_SET, H_RAY_HIT_WORLD, H_TRI_FINISH, H_PLANE_SET, H_TRI_CENTER, H_MESH_RAY_A,
        H_MESH_RAY_C, H_CNODE_RAY, H_CPAIRS_PUSH, H_CPAIRS_GROW, H_CBOX_ENDS, H_CBOX_SEG, H_CPAIRS_RAY, H_PLANE_RAY, H_TRI_HAS_POINT,
@@ -400,7 +400,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1 };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2005,6 +2005,52 @@ static void rep_fxi(hframe *f)
 #undef P
 }
 #include "rh_gxx2.inc"
+#include "rh_gxxnew.inc"
+/* GoXx creation (src/gxxnew.c): the constructor FUN_004a12e0, the subs' set-ups, the makers — call-site hooks, replace only
+ * (pools, ids, live counts, the generator); contexts for the five with gates (rh_gxxnew.inc); 0x4a8460 / 0x4b1fd0 take more
+ * stack arguments than an hframe keeps: read at the entry ESP */
+static long g_xnh[24];
+static void rep_xn(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    const uint32_t *a = (const uint32_t *)(uintptr_t)(f->esp + 4);   /* the stack arguments in place */
+#define P(i) ((void *)(uintptr_t)a[i])
+#define I(i) ((int32_t)a[i])
+    float x[22]; memcpy(x, a, sizeof x);
+    const int k = (int)(f->h - &H[H_XN_NEW]);
+    if (k >= 0 && k < 24) g_xnh[k]++;
+    switch (f->h - H) {
+    case H_XN_NEW: f->r_eax = A(xx_new(o)); break;
+    case H_XN_RANDOM_MOD: f->r_eax = random_mod(a[0]); break;
+    case H_XN_RAND_DIR: rand_dir_xz(P(0), P(1), x[2]); break;
+    case H_XN_RAND_RING: rand_ring_xz(P(0), P(1), x[2], x[3]); break;
+    case H_XN_MAT_AXIS: mat_axis_angle(P(0), P(1), x[2]); break;
+    case H_XN_DRIFT: f->r_eax = A(xx_drift_setup(o, P(0))); break;
+    case H_XN_ITEM: xx_item_setup(o, P(0)); f->r_eax = 0xffffffffu; break;
+    case H_XN_TRAIL: f->r_eax = xx_trail_setup(o, P(0)); break;
+    case H_XN_FLOOR: gc_push(GC_XN_FLOOR, f->esp); f->r_eax = xx_floor_setup(o, P(0)); gc_pop(); break;
+    case H_XN_PUFF: f->r_eax = A(xx_puff_setup(o, P(0))); break;
+    case H_XN_DUST: f->r_eax = A(xx_dust(a[0], I(1), a[2], I(3), I(4), I(5), P(6), x[7], x[8], x[9], x[10], I(11))); break;
+    case H_XN_SPARKLE: xx_sparkle(P(0), x[1], x[2], I(3)); break;
+    case H_XN_BOUNCE: f->r_eax = A(xx_bounce_burst(a[0], I(1), I(2), I(3), x[4], P(5), x[6], x[7], x[8], x[9], x[10], x[11])); break;
+    case H_XN_SPLASH: f->r_eax = (f->r_eax & ~0xffu) | xx_splash(a[0], a[1], I(2), I(3), x[4], x[5], P(6), x[7]); break;
+    case H_XN_BLOOD: gc_push(GC_XN_BLOOD, f->esp);
+                     f->r_eax = (f->r_eax & ~0xffu) | xx_blood(a[0], a[1], I(2), I(3), x[4], x[5], P(6), x[7], I(8), I(9)); gc_pop(); break;
+    case H_XN_DRIP: gc_push(GC_XN_DRIP, f->esp); f->r_eax = (f->r_eax & ~0xffu) | xx_drip(a[0], I(1), x[2], x[3], P(4)); gc_pop(); break;
+    case H_XN_PRINT: gc_push(GC_XN_PRINT, f->esp); xx_footprint(I(0), a[1], x[2], P(3), x[4], I(5)); gc_pop(); break;
+    case H_XN_ITEMS: xx_items(P(0), a[1], I(2), a[3], I(4), I(5), I(6), P(7), x[8], x[9], x[10], x[11], x[12], x[13], x[14], x[15], a[16], P(17)); break;
+    case H_XN_PICKUPS: xx_pickups(P(0), a[1], a[2], P(3), I(4), I(5), I(6)); break;
+    case H_XN_PICKUPS_RGB: xx_pickups_rgb(P(0), a[1], a[2], P(3), I(4), I(5), I(6), a[7]); break;
+    case H_XN_PUFFS: xx_puffs(I(0), a[1], I(2), I(3), I(4), I(5), P(6), x[7], x[8], x[9], x[10]); break;
+    case H_XN_BLOW: f->r_eax = A(xx_blow_setup(o, P(0))); break;
+    case H_XN_PROJ: gc_push(GC_XN_PROJ, f->esp);
+                    f->r_eax = A(xx_projectile(P(0), I(1), I(2), x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], I(14), I(15),
+                                               I(16), x[17], x[18], x[19], x[20], x[21]));
+                    gc_pop(); break;
+    }
+#undef P
+#undef I
+}
 #include "rh_gdamage.inc"
 /* the combat damage chain (src/gdamage.c): the damage rolls FUN_0046ce00 / FUN_0046cfd0 / FUN_0046d1e0 and the experience
  * FUN_0046c980 (their __CIpow gates: `GC_DMG` = the running function's entry), the hurts FUN_0046e930 / FUN_0046db80
@@ -2446,6 +2492,7 @@ static void bind_port(void)
     bind_gaistep();
     bind_geffect();
     bind_gdamage();
+    bind_gxxnew();
     bind_gxx2();
     g_gsound = (gsound_refs){ (gs_effect *const *)(uintptr_t)0x578a90u, (const uint8_t *)(uintptr_t)0x5676abu, (const uint8_t *)(uintptr_t)0x5676acu,
                               (gs_bank *const *)(uintptr_t)0x5dd5a8u, (IDirectSound8 *const *)(uintptr_t)0x5dd710u, (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu,
@@ -5203,6 +5250,29 @@ static hook_t H[H_N] = {
     [H_PLAYER_DIE]      = { "player_die",          0x44ecf0u, 0, NULL, NULL, rep_pl },
     [H_PLAYER_LIVE]     = { "player_live",         0x452550u, 0, NULL, NULL, rep_pl },
     [H_PLAYER_LIVE1]    = { "player_live1",        0x452680u, 0, NULL, NULL, rep_pl },
+    [H_XN_NEW]         = { "xx_new",            0x4a12e0u, 0, NULL, NULL, rep_xn },
+    [H_XN_RANDOM_MOD]  = { "random_mod",        0x47e840u, 0, NULL, NULL, rep_xn },
+    [H_XN_RAND_DIR]    = { "rand_dir_xz",       0x449bb0u, 0, NULL, NULL, rep_xn },
+    [H_XN_RAND_RING]   = { "rand_ring_xz",      0x449c30u, 0, NULL, NULL, rep_xn },
+    [H_XN_MAT_AXIS]    = { "mat_axis_angle",    0x4a2720u, 0, NULL, NULL, rep_xn },
+    [H_XN_DRIFT]       = { "xx_drift_setup",    0x4a1390u, 4, NULL, NULL, rep_xn },
+    [H_XN_ITEM]        = { "xx_item_setup",     0x4a8250u, 4, NULL, NULL, rep_xn },
+    [H_XN_TRAIL]       = { "xx_trail_setup",    0x4a1540u, 4, NULL, NULL, rep_xn },
+    [H_XN_FLOOR]       = { "xx_floor_setup",    0x4aa2c0u, 4, NULL, NULL, rep_xn },
+    [H_XN_PUFF]        = { "xx_puff_setup",     0x4a1d30u, 4, NULL, NULL, rep_xn },
+    [H_XN_DUST]        = { "xx_dust",           0x4a7dd0u, 0, NULL, NULL, rep_xn },
+    [H_XN_SPARKLE]     = { "xx_sparkle",        0x4a80b0u, 0, NULL, NULL, rep_xn },
+    [H_XN_BOUNCE]      = { "xx_bounce_burst",   0x4a9f90u, 0, NULL, NULL, rep_xn },
+    [H_XN_SPLASH]      = { "xx_splash",         0x4aa710u, 0, NULL, NULL, rep_xn },
+    [H_XN_BLOOD]       = { "xx_blood",          0x4aaa60u, 0, NULL, NULL, rep_xn },
+    [H_XN_DRIP]        = { "xx_drip",           0x4aace0u, 0, NULL, NULL, rep_xn },
+    [H_XN_PRINT]       = { "xx_footprint",      0x4aae70u, 0, NULL, NULL, rep_xn },
+    [H_XN_ITEMS]       = { "xx_items",          0x4a8460u, 0, NULL, NULL, rep_xn },
+    [H_XN_PICKUPS]     = { "xx_pickups",        0x4a87a0u, 0, NULL, NULL, rep_xn },
+    [H_XN_PICKUPS_RGB] = { "xx_pickups_rgb",    0x4a8850u, 0, NULL, NULL, rep_xn },
+    [H_XN_PUFFS]       = { "xx_puffs",          0x4ab970u, 0, NULL, NULL, rep_xn },
+    [H_XN_BLOW]        = { "xx_blow_setup",     0x4ae9d0u, 4, NULL, NULL, rep_xn },
+    [H_XN_PROJ]        = { "xx_projectile",     0x4b1fd0u, 0, NULL, NULL, rep_xn },
     [H_STEP_SE]         = { "act_step_se",         0x44b710u, 4, NULL, NULL, rep_pl },
     [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
     [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
@@ -5636,6 +5706,11 @@ void rh_hooks_report(void)
     if (H[H_ASHELL].mode == 2 || H[H_PLAYER_DIE].mode || H[H_PLAYER_LIVE].mode)
         rh_log("hook-note player die %ld live %ld live1 %ld (hooked); gates game-over %ld stats %ld mot %ld %ld state %ld\n", g_plc[0], g_plc[1], g_plc[2],
                g_plc[3], g_plc[4], g_plc[5], g_plc[6], g_plc[7]);
+    if (H[H_XN_NEW].mode)
+        rh_log("hook-note goxx new %ld; set-ups drift %ld item %ld trail %ld floor %ld puff %ld blow %ld; makers dust %ld sparkle %ld bounce %ld "
+               "splash %ld blood %ld drip %ld print %ld items %ld pickups %ld/%ld puffs %ld projectile %ld; gates proj %ld query %ld floor %ld %ld %ld\n",
+               g_xnh[0], g_xnh[5], g_xnh[6], g_xnh[7], g_xnh[8], g_xnh[9], g_xnh[21], g_xnh[10], g_xnh[11], g_xnh[12], g_xnh[13], g_xnh[14],
+               g_xnh[15], g_xnh[16], g_xnh[17], g_xnh[18], g_xnh[19], g_xnh[20], g_xnh[22], g_xn[0], g_xn[1], g_xn[2], g_xn[3], g_xn[4]);
     if (H[H_FX_SPAWN].mode)
         rh_log("hook-note fx_spawn %ld (hooked); gates %ld %ld %ld %ld %ld %ld; children %ld %ld\n", g_fxsp[0], g_fxn[0], g_fxn[1], g_fxn[2], g_fxn[3],
                g_fxn[4], g_fxn[5], g_fxn[6], g_fxn[7]);

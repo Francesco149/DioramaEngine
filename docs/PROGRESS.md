@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoXx creation
+- `src/gxxnew.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gxxnew.inc`): GoXx's constructor
+  `FUN_004a12e0`, the subs' set-ups, the random helpers, and the makers — dust, sparkles, bounce bursts, the splash, blood,
+  drips, footprints, item drops, puffs, sub 10's blow, projectiles (23 functions); the projectile's set-up 0x4b1a10 and the
+  decal's mesh query 0x48ece0 stay gated (PORT-DEBT xxnew-calls; the query's triangle callback 0x4a2dd0: xxnew-tris). The
+  ported callers' gates still run retail's makers (a gate calls the retail body; the call-site hooks don't see it): the
+  makers only those callers reach (blood, drips, footprints, pickups, puffs, projectiles, the blow) wait for that switch.
+  Quirk #53.
+- Evidence: corpus --check PASS (2 new scrub sites); hybrid PASS (576 port fns, 9/9; boss-1 hooked from retail callers: 25,450 constructions, 18,811 drift / 3,363 decal / 756 puff / 86 trail set-ups, 811 splashes, 49 item drops).
+
 ## 2026-10-17 — the template's callees run their ports
 - The actor template's callees (`gactor.c` g_gactor_calls) now call the ports directly, in the port's own build too (it ran
   no actor AI before: every pointer was a stub): the death `ai_die`, the sprite step, the AI pre-step / move / idle, the 55

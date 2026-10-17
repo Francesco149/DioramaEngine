@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**810 functions / 326,885 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (34.09% of bytes); 670 with an rhost hook.
+**837 functions / 337,634 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (35.21% of bytes); 693 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -284,6 +284,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x449780` | `Vec3_Equal_449780` | 60 | `actor_vec3_eq` | src/gactmove.c, src/gactmove.h |
 | `0x4497c0` | `sub_4497C0` | 186 | `sweep_init` | src/gactmove.c, src/gactmove.h |
 | `0x449ac0` | `ActorObj449__AddDelta_449AC0` | 85 | `hit_stop` | src/gdamage.c, src/gdamage.h |
+| `0x449bb0` | `sub_449BB0` | 128 | `rand_dir_xz` | src/gxxnew.c, src/gxxnew.h |
+| `0x449c30` | `LerpDispatch_449C30` | 70 | `rand_ring_xz` | src/gxxnew.c, src/gxxnew.h |
 | `0x44a590` | `sub_44A590` | 633 | `actor_place` | src/genemy_c.c, src/genemy_c.h |
 | `0x44a810` | `sub_44A810` | 3647 | `actor_move` | src/gactmove.c, src/gactmove.h |
 | `0x44b710` | `sub_44B710` | 244 | `act_step_se` | src/gacttick.c, src/gacttick.h |
@@ -492,6 +494,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4758b0` | `PoolManager4758B0__Remove_4758B0` | 100 | `pool_free` | src/gobj.c |
 | `0x4789f0` | `PoolManager4789F0__Remove_4789F0` | 100 | `pool_free` | src/gobj.c |
 | `0x47dd00` | `PoolManager47DD00__Remove_47DD00` | 100 | `pool_free` | src/gobj.c |
+| `0x47e840` | `RandomMod_47E840` | 88 | `random_mod` | src/gxxnew.c, src/gxxnew.h |
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48d800` | `emotion_update_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
@@ -546,10 +549,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49e040` | `wndtext_draw_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x49e700` | `wndtext_update_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
 | `0x4a0590` | `title_rank_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
+| `0x4a12c0` | `fsin_4A12C0` | 9 |  | src/gxxnew.c |
+| `0x4a12d0` | `fcos_4A12D0` | 9 |  | src/gxxnew.c |
+| `0x4a12e0` | `GoXx__GoXx_4A12E0` | 132 | `xx_new` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a1390` | `sub_4A1390` | 415 | `xx_drift_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a1540` | `sub_4A1540` | 490 | `xx_trail_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a19c0` | `GoXx__Set12_4A19C0` | 16 |  | src/geffect.c, src/geffect.h |
 | `0x4a19d0` | `state18_of_4AE610_4A19D0` | 849 | `xx_spring_update` | src/gxx.c, src/gxx.h |
+| `0x4a1d30` | `sub_4A1D30` | 383 | `xx_puff_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a1ec0` | `GoXx__Init_4A1EC0` | 64 |  | src/geffect.c, src/geffect.h |
 | `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
+| `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
@@ -563,14 +573,31 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a5f50` | `pic_draw_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4a7250` | `state19_of_4AE610_4A7250` | 443 | `xx_puff_update` | src/gxx.c, src/gxx.h |
 | `0x4a7bf0` | `state0_of_4AE610_4A7BF0` | 479 | `xx_drift_update` | src/gxx.c, src/gxx.h |
+| `0x4a7dd0` | `sub_4A7DD0` | 723 | `xx_dust` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a80b0` | `sub_4A80B0` | 413 | `xx_sparkle` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a8250` | `sub_4A8250` | 524 | `xx_item_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a8460` | `sub_4A8460` | 823 | `xx_items` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a87a0` | `sub_4A87A0` | 171 | `xx_pickups` | src/gxxnew.c, src/gxxnew.h |
+| `0x4a8850` | `sub_4A8850` | 157 | `xx_pickups_rgb` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a9a20` | `state3_of_4AE610_4A9A20` | 1392 | `xx_trail_update` | src/gxx.c, src/gxx.h |
+| `0x4a9f90` | `sub_4A9F90` | 413 | `xx_bounce_burst` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aa2c0` | `sub_4AA2C0` | 844 | `xx_floor_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aa710` | `sub_4AA710` | 838 | `xx_splash` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aaa60` | `sub_4AAA60` | 626 | `xx_blood` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aace0` | `sub_4AACE0` | 398 | `xx_drip` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aae70` | `sub_4AAE70` | 242 | `xx_footprint` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aaf70` | `state5_of_4AE610_4AAF70` | 688 | `xx_flare_update` | src/gxx.c, src/gxx.h |
 | `0x4ab220` | `state8_of_4AE610_4AB220` | 507 | `xx_pic_update` | src/gxx.c, src/gxx.h |
+| `0x4ab970` | `sub_4AB970` | 1656 | `xx_puffs` | src/gxxnew.c, src/gxxnew.h |
 | `0x4ac700` | `state23_of_4AE610_4AC700` | 814 | `xx_wakes_update` | src/gxx.c, src/gxx.h |
 | `0x4ad1c0` | `GoXx__InitTarget_4AD1C0` | 70 |  | src/geffect.c, src/geffect.h |
 | `0x4ad530` | `state1_of_4AE610_4AD530` | 4307 | `xx_item_update` | src/gxx.c, src/gxx.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
+| `0x4ae760` | `fsin_4AE760` | 9 |  | src/gxxnew.c |
+| `0x4ae770` | `fcos_4AE770` | 9 |  | src/gxxnew.c |
 | `0x4ae7a0` | `GoXx__GetTargetAngle_4AE7A0` | 80 |  | src/gdamage.c |
+| `0x4ae9d0` | `sub_4AE9D0` | 561 | `xx_blow_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4b1fd0` | `sub_4B1FD0` | 384 | `xx_projectile` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
 | `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | `xx_attack_update` | src/gxx.c, src/gxx.h |

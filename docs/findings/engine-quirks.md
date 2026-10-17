@@ -582,3 +582,12 @@ already |d|), compares that length with r² (inside when not above, NaN too), th
 dir · d by √|d| × the camera's distance before the acos — the "cosine" is not one, and the cone's width grows with the
 distance; its r / √|d| feeds the atan. The player's live step `FUN_00452550` compares the input slot's angle with the heading
 to drop a reversing walk but passes the cursor's angle on when the mouse steers.
+
+## 53. GoXx creation: a shuffle that isn't, a blow's light frozen at the first, decals counted before they exist
+
+The GoXx makers (`src/gxxnew.c`, from the asm 2026-10-17): the item drops' reshuffle `FUN_004a8460` swaps [r mod n] with
+[((r mod n) >> 16) mod n] — the second index is 0 below 65536 ids, so every swap is with the first. Sub 10's blow
+`FUN_004ae9d0` sets its light's keys behind a function-static guard: every later blow keeps the first blow's sword-level
+brightness and duration. The puffs `FUN_004ab970` toggle 0x5b9050 in mode 1 and never read it. The splash `FUN_004aa710`
+still splashes when the col_b and col_c hits are at equal heights (or NaN). The decal set-up `FUN_004aa2c0` counts the
+decal live (+1 in sub 4's count) before its ground ray; without a hit the decal dies but stays counted.
