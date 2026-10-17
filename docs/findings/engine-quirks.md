@@ -602,3 +602,25 @@ finish on the x87 at the caller's word: at 0x007F, |x| ≥ 1.633e16 (and ±∞) 
 rounded to 24 bits. Any NaN operand sets errno EDOM in all five; pow(NaN, ±0) and pow(1, NaN) return NaN with EDOM (C99:
 1), pow(±1, ±∞) 1 with EDOM, pow(±0, ±0) 1 without the error handler; underflow leaves errno; log(−0) is −∞ with ERANGE.
 errno lives in the CRT's per-thread block on the heap — no game code reads it.
+
+## 55. The shadows: a dead blob fallback, a squared alpha, a skewed tilt
+
+The ground shadows (`src/gshadow.c`, from the asm 2026-10-17): `FUN_00431990`'s decal fails only when its triangle list is
+full, and the blob `FUN_004307e0` then needs two more triangles — so the fallback never draws. The blob squares the
+colour's alpha (alpha² × fade) unless the list's mode bit 3 is set, and advances the list's count by 2 before testing the
+vertex pointer (a NULL buffer leaves the count moved). The tilted blob is a skewed quad: x from A.x only, z from B.z only, y
+from A.y ± B.y. The decal's height window undoes only the mesh's y translation, not its rotation or scale; its u / v come
+from local-space corners, its alpha from world y (mirrored above 1, its byte from the float bits of a + 1). Every gathered
+triangle is marked, the ones the window rejects too.
+
+## 56. The player controller: fixed turn rates, a per-call walk clock, an alloca'd talk sort
+
+The player state `FUN_00450ad0` and its subtree (`src/gplstate.c`, from the asm 2026-10-17): turning uses fixed rates 0.35 /
+0.18, not × turn_rate as the actors' motion select does; walk_t grows by 1.0 a call, not by the step; in dash phase 1 a
+timeout resets to 0 but a released stick on the same call bumps it back to 1; the sword switch's effect yaw snaps to 45°
+sectors; item 21 checks the status timers only at full HP; an airborne run is × 0.6 unless attacking, locked or in one of 14
+listed motions; 0x450ad0 and 0x4501a0 store into their own argument slots. The talk `FUN_0044dea0` sorts candidates by
+ftol(d²a − d²b) (squared distances within 1 compare equal: qsort's instability decides) and, once a script start fails,
+starts the rest anyway and returns 0. The statuses `FUN_004506b0` test the floor with % 30 then % 10 (the second always
+passes) and never count status 0x20's timer down. The skin `FUN_0044eb00` reads 0x531150 for sword −1: 13, the swordless
+archive.

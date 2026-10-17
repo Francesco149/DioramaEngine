@@ -21,17 +21,19 @@ static void b_fxn_xx_spawn_429d95(int32_t id, const float *pos)
     const uint32_t a[2] = { (uint32_t)id, A(pos) };
     gate_call(0x4958c0u, gate_sp_fxn(0, 0x4c), 0, a, 2);
 }
-/* 0x4a12e0 (thiscall: GoXx's constructor; EAX o) */
-static gxx *fxn_xx_new(int k, void *o) { return (gxx *)(uintptr_t)gate_call(0x4a12e0u, gate_sp_fxn(k, 0x4c), A(o), NULL, 0); }
+/* 0x4a12e0, ported: xx_new (no gates; EAX o) */
+static gxx *fxn_xx_new(int k, void *o) { (void)gate_sp_fxn(k, 0x4c); return xx_new(o); }
 static gxx *b_fxn_xx_new_429b5e(void *o) { return fxn_xx_new(1, o); }
 static gxx *b_fxn_xx_new_429bab(void *o) { return fxn_xx_new(2, o); }
 static gxx *b_fxn_xx_new_429c5d(void *o) { return fxn_xx_new(3, o); }
 static gxx *b_fxn_xx_new_429cd9(void *o) { return fxn_xx_new(4, o); }
-/* 0x4aa2c0 (thiscall, retn 4: the attack area from its 11-dword spec) */
+/* 0x4aa2c0, ported: xx_floor_setup (the attack area from its 11-dword spec) at a retail call's entry context (thiscall, 1
+ * argument: the gate's ESP − 8; EAX unread) */
 static void b_fxn_xx_setup_429d74(gxx *x, const void *spec)
 {
-    const uint32_t a[1] = { A(spec) };
-    gate_call(0x4aa2c0u, gate_sp_fxn(5, 0x4c), A(x), a, 1);
+    gc_push(GC_XN_FLOOR, gate_sp_fxn(5, 0x4c) - 8u);
+    xx_floor_setup(x, spec);
+    gc_pop();
 }
 /* the ported spawner as a child effect (its entry context: the outer spawner's entry ESP − 0x108) */
 static void *fxn_child(int k, int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side,

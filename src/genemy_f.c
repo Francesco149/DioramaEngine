@@ -16,6 +16,7 @@
 #include "gmotion.h"
 #include "gobj.h"
 #include "gsound.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include "rhud.h"
 #include <string.h>
@@ -27,20 +28,15 @@ static float s_fx68_scale[3], s_off29[3], s_shake_amp[3];
 genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s_fx68_once, s_fx68_scale, &s_off29_once, s_off29,
                              s_shake_amp, &s_shake_n };
 
-/* PORT-DEBT(enemy-f-calls, stub, 0x453e80): the actor spawn (0x453e80), the projectiles (0x4b1fd0), the particles
- * (0x4a7dd0), the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos) are not ported — the port's
- * own build spawns and aims nothing */
+/* PORT-DEBT(enemy-f-calls, stub, 0x453e80): the actor spawn (0x453e80), the throw's aim (0x41fdc0: __CIasin) and the
+ * vector turn (0x41f8a0: __CIacos) are not ported — the port's own build spawns and aims nothing */
 static void no_turn(float *out, const float *from, const float *v, const float *to, float max) {}
 static uint8_t no_aim(float *out, float speed, float g, const float *from, const float *to, uint8_t high) { return 0; }
 static gplayer *no_spawn(gplayer *a, int32_t kind, float x, float y, float z, uint32_t level) { return 0; }
-static void *no_pt(uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t e, int32_t f, const float *pos, float size,
-                   float g, float h, float i, int32_t j) { return 0; }
-static void *no_xx(gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
-                   float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18,
-                   float f19, float f20, float f21, float f22) { return 0; }
-genemy_f_calls g_genemy_f_calls = { no_turn, no_xx, fx_spawn, fx_spawn, no_spawn, no_spawn, no_spawn, no_xx, no_xx, no_spawn,
-                                    gs_play_at, no_xx, no_turn, no_xx, no_aim, no_pt, no_pt, fx_spawn, no_spawn, gs_play_at,
-                                    no_xx, no_spawn, no_aim, no_spawn, no_spawn, no_xx, mot_start, mot_start };
+genemy_f_calls g_genemy_f_calls = { no_turn, xx_projectile, fx_spawn, fx_spawn, no_spawn, no_spawn, no_spawn, xx_projectile,
+                                    xx_projectile, no_spawn, gs_play_at, xx_projectile, no_turn, xx_projectile, no_aim,
+                                    xx_dust, xx_dust, fx_spawn, no_spawn, gs_play_at, xx_projectile, no_spawn, no_aim,
+                                    no_spawn, no_spawn, xx_projectile, mot_start, mot_start };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

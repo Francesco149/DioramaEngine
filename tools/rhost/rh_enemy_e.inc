@@ -25,12 +25,14 @@ static void *ee_fx(int k, uint32_t below, int32_t id, const float *pos, const fl
                              (uint32_t)kk, (uint32_t)l };
     return (void *)(uintptr_t)fx_spawn_at(gate_sp_ee(k, below), v);
 }
-/* 0x4aaa60 (cdecl, 10 arguments; AL) */
+/* 0x4aaa60, ported: xx_blood at a retail call's entry context (10 arguments: the gate's ESP − 0x2c; AL) */
 static uint8_t ee_blood(int k, uint32_t below, uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at,
                         float a8, int32_t a9, int32_t a10)
 {
-    const uint32_t v[10] = { kind, rgb, (uint32_t)a3, (uint32_t)a4, ee_f(a5), ee_f(a6), A(at), ee_f(a8), (uint32_t)a9, (uint32_t)a10 };
-    return (uint8_t)gate_call(0x4aaa60u, gate_sp_ee(k, below), 0, v, 10);
+    gc_push(GC_XN_BLOOD, gate_sp_ee(k, below) - 0x2cu);
+    const uint8_t r = xx_blood(kind, rgb, a3, a4, a5, a6, at, a8, a9, a10);
+    gc_pop();
+    return r;
 }
 /* 0x453e80 (thiscall on the parent, retn 14h; EAX the child) */
 static gplayer *ee_spawn(int k, uint32_t below, gplayer *a, int32_t kind, float dx, float dy, float dz, uint32_t level)
@@ -38,23 +40,20 @@ static gplayer *ee_spawn(int k, uint32_t below, gplayer *a, int32_t kind, float 
     const uint32_t v[5] = { (uint32_t)kind, ee_f(dx), ee_f(dy), ee_f(dz), level };
     return (gplayer *)(uintptr_t)gate_call(0x453e80u, gate_sp_ee(k, below), A(a), v, 5);
 }
-/* 0x4a12e0 (thiscall: GoXx's constructor; EAX the object) */
-static void *ee_xxnew(int k, uint32_t below, void *o) { return (void *)(uintptr_t)gate_call(0x4a12e0u, gate_sp_ee(k, below), A(o), NULL, 0); }
-/* 0x4ae9d0 (thiscall on the GoXx, retn 4: its spec) */
+/* 0x4a12e0, ported: xx_new (no gates; EAX the object) */
+static void *ee_xxnew(int k, uint32_t below, void *o) { (void)gate_sp_ee(k, below); return xx_new(o); }
+/* 0x4ae9d0, ported: xx_blow_setup (no gates) */
 static void *ee_xxset(int k, uint32_t below, void *xx, const gee_xspec *s)
-{
-    const uint32_t v[1] = { A(s) };
-    return (void *)(uintptr_t)gate_call(0x4ae9d0u, gate_sp_ee(k, below), A(xx), v, 1);
-}
-/* 0x4b1fd0 (cdecl, 22 arguments; EAX the GoXx, unread) */
+{ (void)gate_sp_ee(k, below); return xx_blow_setup(xx, s); }
+/* 0x4b1fd0, ported: xx_projectile at a retail call's entry context (22 arguments: the gate's ESP − 0x5c; EAX unread) */
 static void *ee_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
                    float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,
                    float f20, float f21, float f22)
 {
-    const uint32_t v[22] = { A(o), (uint32_t)b, (uint32_t)kind, ee_f(x), ee_f(y), ee_f(z), ee_f(dx), ee_f(dy), ee_f(dz), ee_f(f10),
-                             ee_f(f11), ee_f(f12), ee_f(f13), ee_f(f14), (uint32_t)i15, (uint32_t)i16, (uint32_t)i17, ee_f(f18),
-                             ee_f(f19), ee_f(f20), ee_f(f21), ee_f(f22) };
-    return (void *)(uintptr_t)gate_call(0x4b1fd0u, gate_sp_ee(k, below), 0, v, 22);
+    gc_push(GC_XN_PROJ, gate_sp_ee(k, below) - 0x5cu);
+    void *r = xx_projectile(o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22);
+    gc_pop();
+    return r;
 }
 /* the enemy stats 0x42f5e0 (cdecl), the port's run: its entry context at the routine's entry ESP − depth */
 static void ee_stats(int k, uint32_t depth, gplayer *a, uint32_t rec, uint32_t lv)

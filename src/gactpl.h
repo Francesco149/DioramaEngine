@@ -1,6 +1,6 @@
 /* gactpl.h — GoActor's callees of states 0 / 1 (gactor.c): the player's death 0x44ecf0 (state 0 below 1 HP: the game
  * over 100 frames in, or script flag 78's revival), its life 0x452550 and state 1's 0x452680 (the input slot into the AI's
- * request fields, then the player state 0x450ad0 — unported, a gate); state 1's death 0x44d0e0 (effects, blood, pickups,
+ * request fields, then the player state 0x450ad0, gplstate.c); state 1's death 0x44d0e0 (effects, blood, pickups,
  * the fade, the kill). Retail globals behind pointers; tools/rhost binds them. */
 #pragma once
 #include <stdint.h>
@@ -28,8 +28,8 @@ typedef struct gactpl_calls {             /* the unported callees, and the porte
     void (*stats)(void);                  /* 0x44ed26 → 0x42ecf0 (pstats.c ps_update; its entry: 0x44ecf0's − 8) */
     int32_t (*mot_first)(gchan *c, gplayer *a);   /* 0x44eda4 → 0x404790 (gmotion.c mot_step; its entry: − 0xC) */
     int32_t (*mot)(gchan *c, gplayer *a);         /* 0x44edca → 0x404790 (− 0xC) */
-    gactpl_state_fn *state;               /* 0x452669 → 0x450ad0 (0x452550's entry − 0x18) */
-    gactpl_state_fn *state1;              /* 0x45271b → 0x450ad0 (0x452680's entry − 8) */
+    gactpl_state_fn *state;               /* 0x452669 → 0x450ad0 (gplstate.c pl_state; rhost: its entry, 0x452550's − 0x18 − 0x14) */
+    gactpl_state_fn *state1;              /* 0x45271b → 0x450ad0 (pl_state; 0x452680's − 8 − 0x14) */
     /* 0x44d0e0 (sub esp, 28h; esi, edi: its calls at entry − 0x30) */
     void *(*fx_a)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, const void *stats,
                   float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x44d224 → 0x429a20 (geffect.c fx_spawn) */

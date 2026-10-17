@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the shadows, the player controller; the callers call GoXx creation
+- `src/gshadow.c` (a worktree subagent's draft, `rh_gshadow.inc`): the ground shadows `FUN_00426b50` — the decal
+  `FUN_00431990` with its mesh query, octree walk, box test and the leaves' triangle clip `FUN_00430bc0`, the blob
+  `FUN_004307e0`; the actor draw step and GoXx sub 26 call it (PORT-DEBT actor-shadow retired). Quirk #55.
+- `src/gplstate.c` (a worktree subagent's draft, `rh_gplstate.inc`): the player controller `FUN_00450ad0` — movement, jumps,
+  dashes, the attack chain `FUN_004501a0`, statuses `FUN_004506b0`, talking `FUN_0044dea0`, the sword pick, the skin —
+  called by gactpl's live steps; an item's use, statuses, the revival, the sound environment's set and the .aso load stay
+  gated (PORT-DEBT plstate-calls). Quirk #56.
+- The ported callers' 43 gates into GoXx creation call the ports (a subagent's mechanical edit): blood, drips, footprints,
+  pickups, puffs, bursts, dust, projectiles, the blow, the constructor now run as port from the ported code.
+- Evidence: corpus --check PASS (6 new scrub sites, 43 retired); hybrid PASS (595 port fns, 9/9; boss-1: 733,802 shadows from the draw step, 369,651 decal leaf clips; the player controller 126,133 steps, 1,366 attacks, 1,770 talk checks; the makers' decals 1,720 blood / 342 drip / 1,301 footprint from the ported callers).
+
 ## 2026-10-17 — the C runtime's math; state 1's death
 - `src/crtm.c` (a worktree subagent's transcription with its self-test `tools/rhost/rh_crt.c`, `rhost.py crtcheck`): MSVC
   2008's SSE2 `__CIacos` / `__CIasin` / `__CIatan` / `__CIpow` / `__CIlog`, bit-exact with errno (quirk #54). The damage

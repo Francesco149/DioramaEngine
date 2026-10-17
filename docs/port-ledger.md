@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**856 functions / 346,653 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (36.15% of bytes); 694 with an rhost hook.
+**878 functions / 362,874 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (37.84% of bytes); 712 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x401ab0` | `img16_rle_401AB0` | 340 | `img16_rle` | src/image.c, src/image.h |
 | `0x401cd0` | `ani_get_401CD0` | 443 | `ani_get` | src/ani.c, src/ani.h |
 | `0x401ef0` | `anitex_upload_401EF0` | 432 | `anitex_upload` | src/rani.c, src/rani.h |
+| `0x4020a0` | `sub_4020A0` | 182 | `aso_get` | src/gplstate.c, src/gplstate.h |
 | `0x402160` | `CArchive20__FindEntry_402160` | 53 | `mot_entry` | src/gmotion.c, src/gmotion.h |
 | `0x4021b0` | `ShiftVal_4021B0` | 20 | `mot_shift` | src/gmotion.c, src/gmotion.h |
 | `0x402220` | `CWaveData__GetPtr_402220` | 31 | `mot_flag` | src/gmotion.c, src/gmotion.h |
@@ -108,6 +109,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a80` | `rs_select_cached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
+| `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
 | `0x426cc0` | `fsin_426CC0` | 9 |  | src/geffect.c |
 | `0x426cd0` | `fcos_426CD0` | 9 |  | src/geffect.c |
 | `0x426f80` | `PoolManager427070__Alloc_426F80` | 234 | `pool_alloc` | src/gobj.c |
@@ -159,6 +161,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42ecf0` | `ps_update_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
 | `0x42f5e0` | `sub_42F5E0` | 1883 | `enemy_stats` | src/genemy_c.c, src/genemy_c.h |
 | `0x42fff0` | `sub_42FFF0` | 168 |  | src/geffect.c, src/geffect.h |
+| `0x4300a0` | `sub_4300A0` | 132 | `decal_to_local` | src/gshadow.c, src/gshadow.h |
+| `0x430130` | `sub_430130` | 131 | `decal_set` | src/gshadow.c, src/gshadow.h |
+| `0x4307e0` | `Monster_SetupActionInstance_4307E0` | 978 | `shadow_blob` | src/gshadow.c, src/gshadow.h |
+| `0x430bc0` | `sub_430BC0` | 3508 | `decal_tris` | src/gshadow.c, src/gshadow.h |
+| `0x431990` | `Monster_CreateActionTable_431990` | 606 | `shadow_decal` | src/gshadow.c, src/gshadow.h |
 | `0x434b60` | `Ballistic_434B60` | 55 | `actor_fall_curve` | src/gactmove.c, src/gactmove.h |
 | `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/rcursor.c, src/rcursor.h |
 | `0x434be0` | `Math_Cos_434BE0` | 9 |  | src/rcursor.c, src/rcursor.h |
@@ -297,12 +304,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44cf40` | `fsin_44CF40` | 9 |  | src/gactidle.c |
 | `0x44cf50` | `fcos_44CF50` | 9 |  | src/gactidle.c |
 | `0x44cfd0` | `sub_44CFD0` | 229 | `act_hover` | src/gactidle.c, src/gactidle.h |
+| `0x44d0c0` | `sub_44D0C0` | 19 |  | src/gplstate.c |
 | `0x44d0e0` | `sub_44D0E0` | 670 | `actor_die1` | src/gactpl.c, src/gactpl.h |
 | `0x44d380` | `sub_44D380` | 2826 | `act_motion` | src/gactidle.c, src/gactidle.h |
+| `0x44dea0` | `sub_44DEA0` | 1141 |  | src/gplstate.c, src/gplstate.h |
 | `0x44e320` | `sub_44E320` | 416 | `act_wander` | src/gactidle.c, src/gactidle.h |
 | `0x44e4c0` | `sub_44E4C0` | 82 | `act_idle` | src/gactidle.c, src/gactidle.h |
 | `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
+| `0x44e900` | `fsin_44E900` | 9 |  | src/gplstate.c |
+| `0x44e910` | `fcos_44E910` | 9 |  | src/gplstate.c |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
+| `0x44eb00` | `Obj44EB50__UpdateAnimation_44EB00` | 78 | `pl_skin` | src/gplstate.c, src/gplstate.h |
+| `0x44eb50` | `Obj44EB50__Clear_44EB50` | 21 | `pl_combo_clear` | src/gplstate.c, src/gplstate.h |
+| `0x44eb70` | `sub_44EB70` | 224 | `pl_sword_pick` | src/gplstate.c, src/gplstate.h |
 | `0x44ec80` | `Matrix44E__SetRotationY_44EC80` | 97 | `act_rot_y` | src/gactidle.c, src/gactidle.h |
 | `0x44ecf0` | `sub_44ECF0` | 225 | `player_die` | src/gactpl.c, src/gactpl.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
@@ -310,6 +324,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
 | `0x44fdb0` | `sub_44FDB0` | 235 | `act_near_ground` | src/gactidle.c, src/gactidle.h |
 | `0x44fea0` | `sub_44FEA0` | 760 | `boost_add` | src/gdamage.c, src/gdamage.h |
+| `0x4501a0` | `sub_4501A0` | 796 | `pl_attack` | src/gplstate.c, src/gplstate.h |
+| `0x4506b0` | `sub_4506B0` | 1041 | `pl_status` | src/gplstate.c, src/gplstate.h |
+| `0x450ad0` | `sub_450AD0` | 6762 | `pl_state` | src/gplstate.c, src/gplstate.h |
 | `0x452550` | `sub_452550` | 293 | `player_live` | src/gactpl.c, src/gactpl.h |
 | `0x452680` | `sub_452680` | 163 | `player_live1` | src/gactpl.c, src/gactpl.h |
 | `0x452730` | `state0_of_448F20_452730` | 801 | `actor_state0` | src/gactor.c, src/gactor.h |
@@ -500,6 +517,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
 | `0x48d800` | `emotion_update_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
 | `0x48de70` | `locus_draw_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
+| `0x48ece0` | `Obj48EC__Dispatch_48ECE0` | 29 | `mesh_decal` | src/gshadow.c, src/gshadow.h |
 | `0x48ed00` | `Obj48EC__Dispatch_48ED00` | 29 | `mesh_ray_b` | src/gcast.c, src/gcast.h |
 | `0x48ed20` | `Obj48EC__Dispatch_48ED20` | 29 | `mesh_ray_a` | src/gcast.c, src/gcast.h |
 | `0x48ed40` | `Obj48EC__Dispatch_48ED40` | 29 | `mesh_sweep_a` | src/gcast.c, src/gcast.h |
@@ -560,6 +578,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a1d30` | `sub_4A1D30` | 383 | `xx_puff_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a1ec0` | `GoXx__Init_4A1EC0` | 64 |  | src/geffect.c, src/geffect.h |
 | `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
+| `0x4a26a0` | `GoXx__SetVal_4A26A0` | 28 | `xx_follow_set` | src/gplstate.c, src/gplstate.h |
 | `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
@@ -703,6 +722,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d5370` | `sub_4D5370` | 127 | `gs_queue_play` | src/gsound.c, src/gsound.h |
 | `0x4d53f0` | `sub_4D53F0` | 145 | `gs_queue_play_at` | src/gsound.c, src/gsound.h |
 | `0x4d5610` | `sub_4D5610` | 42 | `gs_bank_load` | src/gsound.c, src/gsound.h |
+| `0x4d5d90` | `sub_4D5D90` | 25 | `snd_env_set` | src/gplstate.c, src/gplstate.h |
 | `0x4d5eb0` | `sub_4D5EB0` | 327 | `gs_bank_restore` | src/gsound.c, src/gsound.h |
 | `0x4d6840` | `sub_4D6840` | 137 | `gs_voice_init` | src/gsound.c, src/gsound.h |
 | `0x4d68d0` | `sub_4D68D0` | 37 | `gs_voice_ctor` | src/gsound.c, src/gsound.h |
@@ -816,6 +836,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e9620` | `sub_4E9620` | 288 | `cbox_ends_in_r` | src/gcast.c, src/gcast.h |
 | `0x4e9740` | `sub_4E9740` | 92 | `cnode_sweep` | src/gcast.c, src/gcast.h |
 | `0x4e9810` | `Table_4E9A50__M_4E9810` | 103 | `cnode_ray` | src/gcast.c, src/gcast.h |
+| `0x4e98b0` | `Table_4E9A50__Sub_4E98B0` | 308 | `cbox_grown` | src/gshadow.c, src/gshadow.h |
+| `0x4e99f0` | `Table_4E9A50__Flush_4E99F0` | 93 | `cnode_decal` | src/gshadow.c, src/gshadow.h |
 | `0x4ec910` | `cmp_hash_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `rt_glyph_hash_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
 | `0x4ecab0` | `rt_glyph_find_4ECAB0` | 245 | `rt_glyph_find` | src/rtext.c, src/rtext.h |

@@ -23,15 +23,15 @@ static void *ed_fx(int k, uint32_t below, int32_t id, const float *pos, const fl
                              (uint32_t)kk, (uint32_t)l };
     return (void *)(uintptr_t)fx_spawn_at(gate_sp_ed(k, below), v);
 }
-/* 0x4b1fd0 (cdecl, 22 arguments; EAX the GoXx, unread) */
+/* 0x4b1fd0, ported: xx_projectile at a retail call's entry context (22 arguments: the gate's ESP − 0x5c; EAX unread) */
 static void *ed_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
                    float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,
                    float f20, float f21, float f22)
 {
-    const uint32_t v[22] = { A(o), (uint32_t)b, (uint32_t)kind, ed_f(x), ed_f(y), ed_f(z), ed_f(dx), ed_f(dy), ed_f(dz), ed_f(f10),
-                             ed_f(f11), ed_f(f12), ed_f(f13), ed_f(f14), (uint32_t)i15, (uint32_t)i16, (uint32_t)i17, ed_f(f18),
-                             ed_f(f19), ed_f(f20), ed_f(f21), ed_f(f22) };
-    return (void *)(uintptr_t)gate_call(0x4b1fd0u, gate_sp_ed(k, below), 0, v, 22);
+    gc_push(GC_XN_PROJ, gate_sp_ed(k, below) - 0x5cu);
+    void *r = xx_projectile(o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22);
+    gc_pop();
+    return r;
 }
 #define ED_FX(name, k, below)                                                                                                    \
     static void *name(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g,  \

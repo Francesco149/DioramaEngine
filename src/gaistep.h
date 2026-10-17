@@ -47,16 +47,17 @@ typedef struct gaistep_calls {            /* the unported callees, one per retai
     gaistep_fx_fn *fx_dead;               /* 0x454b5f → 0x429a20 (fx_spawn, ported; 154; frame 0x40) */
     gaistep_fx_fn *fx_dead2;              /* 0x454b9b → 0x429a20 (fx_spawn, ported; 151; 0x40) */
     void (*burst)(int32_t a, uint32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *at, float yaw, float g,
-                  float h, float i);      /* 0x454bfa → 0x4ab970 (cdecl, 11; 0x40: its last three written in place by `add
-                                           * esp, 24h` over the previous call's) */
-    gaistep_drop_fn *drop;                /* 0x454ced → 0x4a87a0 (the loop's: 0x44, ebp pushed) */
-    gaistep_drop_fn *drop_extra;          /* 0x454d6d → 0x4a87a0 (0x40) */
-    gaistep_blood_fn *blood_dead;         /* 0x454dc7 → 0x4aaa60 (0x40) */
+                  float h, float i);      /* 0x454bfa → 0x4ab970 (xx_puffs, ported; cdecl, 11; 0x40: its last three written
+                                           * in place by `add esp, 24h` over the previous call's) */
+    gaistep_drop_fn *drop;                /* 0x454ced → 0x4a87a0 (xx_pickups, ported; the loop's: 0x44, ebp
+                                           * pushed) */
+    gaistep_drop_fn *drop_extra;          /* 0x454d6d → 0x4a87a0 (xx_pickups, ported; 0x40) */
+    gaistep_blood_fn *blood_dead;         /* 0x454dc7 → 0x4aaa60 (xx_blood, ported; 0x40) */
     uint8_t (*gold)(int32_t v);           /* 0x454dd6 → 0x46c880 (gold_add, ported; cdecl; 0x40) */
     uint8_t (*emel)(int32_t v);           /* 0x454de2 → 0x46c840 (emel_add, ported; cdecl; 0x44: 0x46c880's
                                            * argument not yet popped) */
     gaistep_fx_fn *fx;                    /* 0x454df8 → 0x429a20 (fx_spawn, ported; 151, alive; 0x40) */
-    gaistep_blood_fn *blood;              /* 0x454e71 → 0x4aaa60 (0x40) */
+    gaistep_blood_fn *blood;              /* 0x454e71 → 0x4aaa60 (xx_blood, ported; 0x40) */
     /* 0x4556d0 (push ecx; ebx, esi, edi pushed) */
     gaistep_se_fn *die_se;                /* 0x455758 → 0x4432f0 (gs_play_at, ported; 0x40, pos; 0x10) */
     void (*fx_free)(void *owner);         /* 0x455776 → 0x4286d0 (fx_end_owned, ported; cdecl: the effects riding

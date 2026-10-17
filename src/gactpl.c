@@ -11,6 +11,7 @@
 #include "gdamage.h"
 #include "gmath.h"
 #include "gmotion.h"
+#include "gplstate.h"
 #include "pstats.h"
 #include "rhud.h"
 #include "rview.h"
@@ -23,11 +24,9 @@ static const int32_t s_drops[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 180,
 static const int32_t s_drops_b[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 180, 181, 187 };   /* .rdata 0x53100c */
 gactpl_refs g_gactpl = { s_flags, &s_in_idx, s_in, &s_player, &s_busy_a, &s_busy_b, &rcursor_obj, s_drops, s_drops_b };
 
-/* PORT-DEBT(actpl-calls, stub, 0x450ad0): the player state 0x450ad0 and the game over 0x437790 are not ported — the
- * port's own build's player neither moves nor dies */
+/* PORT-DEBT(actpl-calls, stub, 0x437790): the game over 0x437790 is not ported — the port's own build's player never sees it */
 static void no_v(void) {}
-static void no_state(gplayer *a, float ang, int32_t wheel, int32_t mouse, int32_t k) {}
-gactpl_calls g_gactpl_calls = { no_v, ps_update, mot_step, mot_step, no_state, no_state, fx_spawn, fx_spawn, xx_blood };
+gactpl_calls g_gactpl_calls = { no_v, ps_update, mot_step, mot_step, pl_state, pl_state, fx_spawn, fx_spawn, xx_blood };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

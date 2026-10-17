@@ -44,16 +44,16 @@ typedef struct gact_tick_calls {          /* the unported callees, one per retai
     gact_fx_fn *wade;                     /* 0x44be3a → 0x429a20 (fx_spawn, ported; 161, the player) */
     void (*wade_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44bf1c →
                                            * 0x4283c0 (fx_attach, ported; thiscall, retn 14h) */
-    void (*ripple_ofs)(float *x, float *z, float lo, float hi);   /* 0x44bf41 → 0x449c30 (cdecl: a random point, its radius
-                                           * from lo..hi) */
+    void (*ripple_ofs)(float *x, float *z, float lo, float hi);   /* 0x44bf41 → 0x449c30 (rand_ring_xz, ported; cdecl:
+                                           * a random point, its radius from lo..hi) */
     void (*ripple)(const float *pos, float scale, int32_t flags);   /* 0x44bf82 → 0x43bcf0 (ripple_spawn, ported; cdecl) */
     void (*wake)(const float *pos, float scale, float angle, int32_t flags);   /* 0x44bfca →
                                            * 0x43bbc0 (ripple_spawn_turned, ported; cdecl) */
     void (*step)(gplayer *a, uint32_t kind);   /* 0x44c040 → 0x44b710 (act_step_se, ported; thiscall, retn 4) */
     void (*print)(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g);   /* 0x44c185 →
-                                           * 0x4aae70 (cdecl: a footprint) */
+                                           * 0x4aae70 (xx_footprint, ported; cdecl: a footprint) */
     void (*dust)(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
-                 float i, float j, int32_t k);   /* 0x44c303 → 0x4a7dd0 (cdecl) */
+                 float i, float j, int32_t k);   /* 0x44c303 → 0x4a7dd0 (xx_dust, ported; cdecl) */
 } gact_tick_calls;
 extern gact_tick_calls g_gact_tick_calls;
 

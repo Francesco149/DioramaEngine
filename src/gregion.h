@@ -236,7 +236,13 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint32_t ncontact;                    /* +0x0CC the contact list's slots (0x46ca80) */
     gcontact *contacts;                   /* +0x0D0 */
     pstats stats;                         /* +0x0D4 the player's: a copy of pstate's (0x42ecf0); byte +0x105 the tint */
-    uint8_t unk_108[0x3c];
+    gcoll hit;                            /* +0x108 its attack's hit volume (ghit.h ghit_src) */
+    float atk_add;                        /* +0x134 added to the attack (0x46ce00; the player's attack 0x4501a0 zeroes it) */
+    uint8_t unk_138[4];
+    float unk_13c;                        /* +0x13C the knock-back's factor (0x46db80; 0x4501a0: 1) */
+    uint8_t unk_140;
+    uint8_t element;                      /* +0x141 the attack's element (0x46ce00; 0x4501a0: the worn sword) */
+    uint8_t unk_142[2];
     float orbit_ang, orbit_r, orbit_h;    /* +0x144 its attack's hit volume about a point (0x46f0a0; 0x44c3c0 sets 0, 0.75, 0; the AI's
                                            * attack 0x453a50 its own) */
     int32_t hit_left;                     /* +0x150 its attack's hit tests left (0x46f0a0; 0x44c3c0; the AI's resets zero it) */
@@ -355,7 +361,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t wade_wait;                    /* +0x587 … before the next wading effect (161, the player) */
     uint8_t bubble_t;                     /* +0x588 … down from 90 (25 with flags16c bit 11) going under or out: the bubbles' beat */
     uint8_t bubble_cyc;                   /* +0x589 the bubbles' cycle (125 down to 0) */
-    uint8_t unk_58a[4];
+    uint16_t floor_t;                     /* +0x58A the damage floor's calls (0x4506b0: a burn every 30th) */
+    uint16_t floor_kind;                  /* +0x58C the damage floor under the player (1: below −0.25, else below 0.5) */
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5; the motion step keeps y off the sweep */
     uint8_t rebound;                      /* +0x58F the edge guard's bounce: 1 at its start, up a whole sub-step, 0 at 21 */
     int32_t unk_590;                      /* +0x590 (0x46db80: non-zero lifted by a hit — up a step a hit, 0.15 − n/100) */
@@ -371,19 +378,39 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint32_t ai_flags;                    /* +0x5B4 bit 2 (motion 6), bit 5 walk (not run) */
     uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
     uint8_t unk_5b9[3];
-    int32_t unk_5bc;                      /* +0x5BC (the death zeroes it with 0x5AC..0x5B8) */
+    int32_t unk_5bc;                      /* +0x5BC the player's sword to switch to (0x44eb70 sets it; −1 none: 0x450ad0 switches
+                                           * when it may attack, then clears it); the death zeroes it with 0x5AC..0x5B8 */
     float spawn[3];                       /* +0x5C0 where it was placed (0x4540b0: the AI's home) */
     float spawn_yaw;                      /* +0x5CC the yaw it was placed with (0x44a590) */
-    uint8_t unk_5d0[0xa0];
+    uint8_t unk_5d0[0x50];
+    char talk[0x50];                      /* +0x620 its talk script's name (0x44dea0 starts it) */
     union {                               /* +0x670 the player's fields, or an enemy's AI state */
         struct {
-            uint8_t unk_670[7];
-            uint8_t unk_677;              /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
-            uint8_t unk_678[0x38];
+            uint32_t combo;               /* +0x670 the attack chain's next hit (0x4501a0; 0 a new chain) */
+            uint8_t atk_req;              /* +0x674 an attack queued (0x450ad0 runs 0x4501a0 when the motion allows) */
+            uint8_t unk_675;              /* +0x675 (cleared with atk_req) */
+            uint8_t atk_rearm;            /* +0x676 the queue waits for the motion's re-arm flag (gchan.unk_b8) */
+            uint8_t unk_677;              /* +0x677 a weapon change's effect pending (state 0 spawns it on landing; 0x4501a0
+                                           * sets it with the plunge) */
+            int32_t unk_678, unk_67c;     /* +0x678 copied to +0x67C by each plain attack */
+            uint8_t unk_680[4];
+            uint32_t charge;              /* +0x684 sword 2's charge (attack held: up by 1 to 10, then its special) */
+            float charge_t;               /* +0x688 its decay's sub-count (charge − 1 at each 1, once idle 12 calls) */
+            float charge_idle;            /* +0x68C calls since the attack was held */
+            float charge_cool;            /* +0x690 the special's cool-down (60, down by 1 a call) */
+            int32_t dash;                 /* +0x694 the dash attack is armed (this call) */
+            int32_t dash_st;              /* +0x698 the double tap's phase (0 none, 1 pressed, 2 released; 4 the mouse's) */
+            float dash_yaw;               /* +0x69C the dash's heading */
+            uint32_t dash_t;              /* +0x6A0 calls in the phase */
+            uint8_t unk_6a4[4];
+            float lunge;                  /* +0x6A8 an attack's step forward: its speed … */
+            uint32_t lunge_t;             /* +0x6AC … calls to it (4) */
             int32_t no_hit;               /* +0x6B0 non-zero: the player (kind 13) isn't hit (0x46ee90) */
             int32_t sw_dir;               /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
             void *aura[4];                /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
-            uint8_t unk_6c8[0x108];
+            uint32_t regen_t;             /* +0x6C8 calls standing still (equipment flag 0x400: 1 HP every 30th past 300) */
+            uint32_t sw_wait;             /* +0x6CC calls the wheel is ignored after a sword pick (15) */
+            uint8_t unk_6d0[0x100];
         };
         gai ai;                           /* +0x670 */
     };
@@ -572,6 +599,13 @@ _Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offse
                __builtin_offsetof(gplayer, rebound) == 0x58f && __builtin_offsetof(gplayer, alpha) == 0x598 && __builtin_offsetof(gplayer, unk_677) == 0x677 &&
                __builtin_offsetof(gplayer, spr) == 0x870, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, knock_k) == 0x4d4 && __builtin_offsetof(gplayer, hurt_t) == 0x594, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, hit) == 0x108 && __builtin_offsetof(gplayer, atk_add) == 0x134 && __builtin_offsetof(gplayer, unk_13c) == 0x13c &&
+               __builtin_offsetof(gplayer, element) == 0x141 && __builtin_offsetof(gplayer, floor_t) == 0x58a &&
+               __builtin_offsetof(gplayer, floor_kind) == 0x58c && __builtin_offsetof(gplayer, talk) == 0x620 && __builtin_offsetof(gplayer, combo) == 0x670 &&
+               __builtin_offsetof(gplayer, atk_rearm) == 0x676 && __builtin_offsetof(gplayer, unk_67c) == 0x67c && __builtin_offsetof(gplayer, charge) == 0x684 &&
+               __builtin_offsetof(gplayer, charge_cool) == 0x690 && __builtin_offsetof(gplayer, dash_t) == 0x6a0 && __builtin_offsetof(gplayer, lunge) == 0x6a8 &&
+               __builtin_offsetof(gplayer, lunge_t) == 0x6ac && __builtin_offsetof(gplayer, regen_t) == 0x6c8 && __builtin_offsetof(gplayer, sw_wait) == 0x6cc,
+               "gplayer (gplstate)");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

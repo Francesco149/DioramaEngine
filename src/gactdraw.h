@@ -22,9 +22,10 @@ typedef struct gactdraw_refs {            /* its inputs (retail addresses in the
     void (*cb_gauge)(drawrec *r, uint32_t arg);   /* the gauge record's callback: retail 0x452b00 (unported) */
 } gactdraw_refs;
 extern gactdraw_refs g_gactdraw;
-typedef struct gactdraw_calls {           /* the unported callee, one per retail call site (rhost: a retail call gate) */
+typedef struct gactdraw_calls {           /* the ported callee whose gates need its context (rhost: its entry), one per retail call
+                                           * site */
     int32_t (*shadow)(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n,
-                      int32_t blob);      /* 0x45358a → 0x426b50 (cdecl, 8 args) */
+                      int32_t blob);      /* 0x45358a → 0x426b50 (cdecl, 8 args; gshadow.c shadow_put) */
 } gactdraw_calls;
 extern gactdraw_calls g_gactdraw_calls;
 

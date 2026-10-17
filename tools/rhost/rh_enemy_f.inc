@@ -34,13 +34,12 @@ static gplayer *ef_spawn(int k, uint32_t below, gplayer *o, int32_t kind, float 
     const uint32_t a[5] = { (uint32_t)kind, ef_f(x), ef_f(y), ef_f(z), level };
     return (gplayer *)(uintptr_t)gate_call(0x453e80u, gate_sp_ef(k, below), A(o), a, 5);
 }
-/* 0x4a7dd0 (cdecl, 12 arguments; EAX unread) */
+/* 0x4a7dd0, ported: xx_dust (no gates; EAX unread) */
 static void *ef_pt(int k, uint32_t below, uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t e, int32_t f, const float *pos,
                    float size, float g, float h, float i, int32_t j)
 {
-    const uint32_t a[12] = { n, (uint32_t)tex, rgba, (uint32_t)add, (uint32_t)e, (uint32_t)f, A(pos), ef_f(size), ef_f(g), ef_f(h),
-                             ef_f(i), (uint32_t)j };
-    return (void *)(uintptr_t)gate_call(0x4a7dd0u, gate_sp_ef(k, below), 0, a, 12);
+    (void)gate_sp_ef(k, below);
+    return xx_dust(n, tex, rgba, add, e, f, pos, size, g, h, i, j);
 }
 /* 0x429a20, ported: fx_spawn at a retail call's entry context (EAX the effect, unread here) */
 static void *ef_fx(int k, uint32_t below, int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
@@ -50,15 +49,15 @@ static void *ef_fx(int k, uint32_t below, int32_t id, const float *pos, const fl
                              (uint32_t)kk, (uint32_t)l };
     return (void *)(uintptr_t)fx_spawn_at(gate_sp_ef(k, below), v);
 }
-/* 0x4b1fd0 (cdecl, 22 arguments; EAX the GoXx, unread) */
+/* 0x4b1fd0, ported: xx_projectile at a retail call's entry context (22 arguments: the gate's ESP − 0x5c; EAX unread) */
 static void *ef_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
                    float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,
                    float f20, float f21, float f22)
 {
-    const uint32_t v[22] = { A(o), (uint32_t)b, (uint32_t)kind, ef_f(x), ef_f(y), ef_f(z), ef_f(dx), ef_f(dy), ef_f(dz), ef_f(f10),
-                             ef_f(f11), ef_f(f12), ef_f(f13), ef_f(f14), (uint32_t)i15, (uint32_t)i16, (uint32_t)i17, ef_f(f18),
-                             ef_f(f19), ef_f(f20), ef_f(f21), ef_f(f22) };
-    return (void *)(uintptr_t)gate_call(0x4b1fd0u, gate_sp_ef(k, below), 0, v, 22);
+    gc_push(GC_XN_PROJ, gate_sp_ef(k, below) - 0x5cu);
+    void *r = xx_projectile(o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22);
+    gc_pop();
+    return r;
 }
 /* the ported motion start 0x405d30 from a routine (its entry context: the routine's entry ESP − depth) */
 static int32_t ef_start(int k, uint32_t depth, gchan *c, gplayer *a, int32_t n)

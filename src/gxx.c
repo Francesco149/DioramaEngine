@@ -12,8 +12,10 @@
 #include "gmath.h"
 #include "gobj.h"
 #include "ghit.h"
+#include "gshadow.h"
 #include "gsound.h"
 #include "gupdate.h"
+#include "gxxnew.h"
 #include "pacer.h"
 #include "pstats.h"
 #include "rdevice.h"
@@ -81,19 +83,16 @@ static void fx_attach_v(void *fx, const void *m, const float *at, const float *a
 /* PORT-DEBT(xx-calls, stub, 0x44e990): the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's
  * own build clears nothing there */
 static void no_k(int32_t k) {}
-/* PORT-DEBT(xx1-calls, stub, 0x4a80b0): sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590)
- * and the Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build spawns none */
+/* PORT-DEBT(xx1-calls, stub, 0x446590): sub 1's Catastrophe use (0x446590) and the Steam / Galaxy stats (0x4c03c0) are not
+ * ported — the port's own build does neither */
 static void no_v(void) {}
-static void no_spark(const float *at, float ang, float speed, int32_t water) {}
-static uint8_t no_drop(uint32_t a, int32_t b, float c, float d, const float *at) { return 0; }
 static void no_use(int32_t id, int32_t b) {}
-/* PORT-DEBT(xx26-calls, stub, 0x4ba010): the mirror's reflection draw (0x4ba010) and its two set-ups (0x431990, 0x4307e0)
- * are not ported — the port's own build clears the mirror's target and draws nothing into it */
+/* PORT-DEBT(xx26-calls, stub, 0x4ba010): the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears
+ * the mirror's target and draws nothing into it */
 static void no_mirror(gxx_mirror *t, gxx_model *m, const float *at, float s, int32_t a, const void *b) {}
-static int32_t no_table(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d) { return 0; }
-static int32_t no_setup(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d, const float *e) { return 0; }
 gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, no_k, hp_add, hp_hud, ps_update, gs_play, fx_spawn_v,
-                          fx_attach_v, no_spark, no_drop, no_spark, no_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, no_table, no_setup };
+                          fx_attach_v, xx_sparkle, xx_drip, xx_sparkle, no_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, shadow_decal,
+                          shadow_blob };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
@@ -1241,8 +1240,8 @@ void xx_wakes_update(gxx *o)
  * from the mesh at the first draw (h below 0; NaN kept), placed at the mesh 0.25 lower; its target bound (0x4b9f70; failing:
  * nothing more), every material of the mesh's model reset (m4 −1, m8 0x5076, mc 1), the reflection drawn into it (0x4ba010,
  * 5), the frame's targets back (0x4b9ff0); then with d = the model's frame height − h in [0, 1] (NaN kept), at its position
- * two set-ups, colour alpha (128 − d × 64) << 24 (fistp qword under chop: the low dword), 1.25 and h — 0x431990, then if that
- * made one 0x4307e0 with the world's up */
+ * its shadow on list 4, colour alpha (128 − d × 64) << 24 (fistp qword under chop: the low dword), 1.25 and h, kind 1 — the
+ * decal (gshadow.c shadow_decal), then, when it fails (the list full), the blob (shadow_blob) with the world's up */
 void xx_mirror_update(gxx *o)
 {
     gxx_mirror *m = &o->u.mirror;

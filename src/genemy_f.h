@@ -45,31 +45,33 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
                                            * frame: the routine's entry ESP − it = the ESP before the site's argument
                                            * pushes) */
     gef_turn_fn *turn59;                  /* 0x458560 → 0x41f8a0 (frame 0x38) */
-    ged_xx_fn *xx59;                      /* 0x458638 → 0x4b1fd0 (0x38: its arguments over 0x458560's) */
+    ged_xx_fn *xx59;                      /* 0x458638 → 0x4b1fd0 (xx_projectile, ported; 0x38: its arguments
+                                           * over 0x458560's) */
     ged_fx_fn *fx68a;                     /* 0x45d50a → 0x429a20 (fx_spawn, ported; 0x3c) */
     ged_fx_fn *fx68b;                     /* 0x45d55c → 0x429a20 (fx_spawn, ported; 0x3c) */
     gef_spawn_fn *sp68a;                  /* 0x45d659 → 0x453e80 (0x3c) */
     gef_spawn_fn *sp68b;                  /* 0x45d822 → 0x453e80 (0x3c) */
     gef_spawn_fn *sp68c;                  /* 0x45d86f → 0x453e80 (0x3c) */
-    ged_xx_fn *xx68a;                     /* 0x45d975 → 0x4b1fd0 (0x3c) */
-    ged_xx_fn *xx68b;                     /* 0x45da9e → 0x4b1fd0 (0x3c) */
+    ged_xx_fn *xx68a;                     /* 0x45d975 → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
+    ged_xx_fn *xx68b;                     /* 0x45da9e → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
     gef_spawn_fn *sp69;                   /* 0x45dd77 → 0x453e80 (0x28) */
     ged_se_fn *se69;                      /* 0x45e0ae → 0x4432f0 (gs_play_at, ported; 0x28) */
-    ged_xx_fn *xx69;                      /* 0x45e136 → 0x4b1fd0 (0x28: its arguments over 0x45e0ae's) */
+    ged_xx_fn *xx69;                      /* 0x45e136 → 0x4b1fd0 (xx_projectile, ported; 0x28: its arguments
+                                           * over 0x45e0ae's) */
     gef_turn_fn *turn70;                  /* 0x45e700 → 0x41f8a0 (0x38) */
-    ged_xx_fn *xx70;                      /* 0x45e7d8 → 0x4b1fd0 (0x38) */
+    ged_xx_fn *xx70;                      /* 0x45e7d8 → 0x4b1fd0 (xx_projectile, ported; 0x38) */
     gef_aim_fn *aim18;                    /* 0x462476 → 0x41fdc0 (0x130) */
-    gef_pt_fn *pt18a;                     /* 0x462662 → 0x4a7dd0 (0x130) */
-    gef_pt_fn *pt18b;                     /* 0x462a15 → 0x4a7dd0 (0x130) */
+    gef_pt_fn *pt18a;                     /* 0x462662 → 0x4a7dd0 (xx_dust, ported; 0x130) */
+    gef_pt_fn *pt18b;                     /* 0x462a15 → 0x4a7dd0 (xx_dust, ported; 0x130) */
     ged_fx_fn *fx18;                      /* 0x462add → 0x429a20 (fx_spawn, ported; 0x130; phase 2's and 3's blast) */
     gef_spawn_fn *sp28;                   /* 0x465917 → 0x453e80 (0x28) */
     ged_se_fn *se28;                      /* 0x465c4e → 0x4432f0 (gs_play_at, ported; 0x28) */
-    ged_xx_fn *xx28;                      /* 0x465cd6 → 0x4b1fd0 (0x28) */
+    ged_xx_fn *xx28;                      /* 0x465cd6 → 0x4b1fd0 (xx_projectile, ported; 0x28) */
     gef_spawn_fn *sp29;                   /* 0x465f8d → 0x453e80 (0x24) */
     gef_aim_fn *aim29;                    /* 0x466113 → 0x41fdc0 (0x24) */
     gef_spawn_fn *sp38;                   /* 0x467d75 → 0x453e80 (0x14) */
     gef_spawn_fn *sp45;                   /* 0x469757 → 0x453e80 (0xf0) */
-    ged_xx_fn *xx49;                      /* 0x46c16c → 0x4b1fd0 (0x2c) */
+    ged_xx_fn *xx49;                      /* 0x46c16c → 0x4b1fd0 (xx_projectile, ported; 0x2c) */
     /* the ported motion start's calls (not gates: its entry context — 0x4696d0's entry ESP − 0xfc) */
     gef_start_fn *start45a;               /* 0x469890 → 0x405d30 (thiscall on the channel, retn 8) */
     gef_start_fn *start45b;               /* 0x4698b3 → 0x405d30 */

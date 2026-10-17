@@ -73,14 +73,15 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     void (*pl_boost)(float v, int32_t scaled);   /* 0x46ec7f → 0x44fea0 (port: − 0x3c) */
     void (*pl_sweat)(gplayer *t, float ang, uint32_t rgb);   /* 0x46ed3b → 0x46cb00 (port: − 0x3c) */
     uint8_t (*pl_blood)(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
-                        int32_t a9, int32_t a10);   /* 0x46ed88 → 0x4aaa60 (cdecl; a9, a10 char) */
+                        int32_t a9, int32_t a10);   /* 0x46ed88 → 0x4aaa60 (xx_blood, ported; cdecl; a9, a10
+                                           * char) */
     void (*pl_number)(int32_t v, const float *at, int32_t rgb);   /* 0x46ee32 → 0x46cd10 (port: − 0x40) */
     int32_t (*pl_phit)(void *o, int32_t a, const void *b, const void *c);   /* 0x46ee79 → 0x48fb20 (port: − 0x38) */
     /* 0x46db80 (SEH; sub esp 50h; ebx, ebp, esi, edi; the cookie: its call sites at entry − 0x70) */
     int32_t (*act_roll)(ghit_src *a, ghit_tgt *t, float atk_add, float dmg_min, int32_t element, int32_t crit);
                                           /* 0x46dc38 → 0x46ce00 (port: entry − 0x8c) */
     gdm_fx_fn *guard_fx;                  /* 0x46e0c4 → 0x429a20 */
-    gdm_burst_fn *guard_burst;            /* 0x46e110 → 0x4a9f90 */
+    gdm_burst_fn *guard_burst;            /* 0x46e110 → 0x4a9f90 (xx_bounce_burst, ported) */
     gdm_fx_fn *guard_fx72;                /* 0x46e195 → 0x429a20 */
     gdm_fx_fn *lift_fx;                   /* 0x46e2b0 → 0x429a20 */
     gdm_fx_fn *float_fx;                  /* 0x46e35a → 0x429a20 */
@@ -90,7 +91,7 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     void (*act_stats)(void);              /* 0x46e698 → 0x42ecf0 (pstats.c ps_update: its context − 0x74) */
     void (*act_boost)(float v, int32_t scaled);   /* 0x46e73d → 0x44fea0 (port: − 0x7c) */
     void (*act_sweat)(gplayer *t, float ang, uint32_t rgb);   /* 0x46e7b9 → 0x46cb00 (port: − 0x7c) */
-    gdm_burst_fn *block_burst;            /* 0x46e86c → 0x4a9f90 */
+    gdm_burst_fn *block_burst;            /* 0x46e86c → 0x4a9f90 (xx_bounce_burst, ported) */
     void (*act_number)(int32_t v, const float *at, int32_t rgb);   /* 0x46e8da → 0x46cd10 (port: − 0x80) */
     int32_t (*act_phit)(void *o, int32_t a, const void *b, const void *c);   /* 0x46e908 → 0x48fb20 (port: − 0x80) */
     /* 0x44fea0 (SEH; sub esp 34h; ebx, ebp, esi, edi; the cookie: entry − 0x54) */
@@ -102,7 +103,8 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     void *(*num_new)(void *o);            /* 0x46cd65 → 0x490520 (0x46cd10's entry − 0x4c) */
     void (*num_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46cdd8 → 0x4901f0 (− 0x4c) */
     void *(*sweat_burst)(uint32_t a1, int32_t a2, uint32_t rgb, int32_t a4, int32_t a5, int32_t a6, const float *at, float a8,
-                         float a9, float a10, float a11, int32_t a12);   /* 0x46cba8 → 0x4a7dd0 (cdecl; 0x46cb00's entry − 0xc) */
+                         float a9, float a10, float a11, int32_t a12);   /* 0x46cba8 → 0x4a7dd0 (xx_dust, ported; cdecl;
+                                           * 0x46cb00's entry − 0xc) */
     int32_t (*phit_start)(void *self, void *o, int32_t a, const void *b, const void *c);   /* 0x48fb39 → 0x42a260 (thiscall
                                            * on o + 0x160; 0x48fb20's entry − 4) */
 } gdamage_calls;

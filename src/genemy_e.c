@@ -16,6 +16,7 @@
 #include "gmath.h"
 #include "gobj.h"
 #include "gsound.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include "rview.h"
 #include <string.h>
@@ -27,20 +28,15 @@ genemy_e_refs g_genemy_e = { &s_fx33_once, s_fx33_scale, &s_fx48_once, s_fx48_at
                              s_fx66_scale, &s_fx67_once, s_fx67_scale, &s_fx4_once, s_fx4_scale, &s_formation, &s_sword,
                              &s_item81 };
 
-/* PORT-DEBT(enemy-e-calls, stub, 0x4aaa60): the blood (0x4aaa60), the actor spawn (0x453e80), GoXx's construction and
- * setup (0x4a12e0, 0x4ae9d0) and the projectiles (0x4b1fd0) are not ported — the port's own build spawns nothing */
-static uint8_t no_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
-                        int32_t a9, int32_t a10) { return 0; }
+static void *xx_new_v(void *o) { return xx_new(o); }   /* xx_new for the pointer's untyped object */
+/* PORT-DEBT(enemy-e-calls, stub, 0x453e80): the actor spawn (0x453e80) is not ported — the port's own build spawns no
+ * child */
 static gplayer *no_spawn(gplayer *a, int32_t kind, float dx, float dy, float dz, uint32_t level) { return 0; }
-static void *no_xxnew(void *o) { return o; }
-static void *no_xxset(void *xx, const gee_xspec *s) { return 0; }
-static void *no_xx(gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
-                   float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18,
-                   float f19, float f20, float f21, float f22) { return 0; }
-genemy_e_calls g_genemy_e_calls = { gs_play_at, fx_spawn, no_blood, gs_play_at, fx_spawn, gs_play, fx_spawn, fx_spawn,
-                                    fx_spawn, gs_play_at, fx_spawn, fx_spawn, no_xxnew, no_xxset, gs_play_at, fx_spawn,
-                                    fx_spawn, gs_play_at, no_xx, fx_spawn, fx_spawn, gs_play, fx_spawn, no_spawn, no_spawn,
-                                    no_spawn, no_spawn, no_spawn, no_spawn, enemy_stats, enemy_stats, enemy_stats };
+genemy_e_calls g_genemy_e_calls = { gs_play_at, fx_spawn, xx_blood, gs_play_at, fx_spawn, gs_play, fx_spawn, fx_spawn,
+                                    fx_spawn, gs_play_at, fx_spawn, fx_spawn, xx_new_v, xx_blow_setup, gs_play_at, fx_spawn,
+                                    fx_spawn, gs_play_at, xx_projectile, fx_spawn, fx_spawn, gs_play, fx_spawn, no_spawn,
+                                    no_spawn, no_spawn, no_spawn, no_spawn, no_spawn, enemy_stats, enemy_stats,
+                                    enemy_stats };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

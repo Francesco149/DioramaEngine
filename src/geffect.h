@@ -76,12 +76,13 @@ typedef void *fxnew_spawn_fn(int32_t id, const float *pos, const float *rot, con
 typedef struct fxnew_calls {              /* one per retail call site (rhost: retail call gates; frame: 0x429a20's entry ESP − it =
                                            * the ESP before the site's argument pushes) */
     void (*xx_spawn)(int32_t id, const float *pos);  /* 0x429d95 → 0x4958c0 (cdecl: a GoXx; frame 0x4c) */
-    gxx *(*xx_new198a)(void *o);          /* 0x429b5e → 0x4a12e0 (thiscall: GoXx's constructor; EAX o; 0x4c) */
-    gxx *(*xx_new198b)(void *o);          /* 0x429bab → 0x4a12e0 (0x4c) */
-    gxx *(*xx_new240)(void *o);           /* 0x429c5d → 0x4a12e0 (0x4c) */
-    gxx *(*xx_new12)(void *o);            /* 0x429cd9 → 0x4a12e0 (0x4c) */
-    void (*xx_setup12)(gxx *x, const void *spec);   /* 0x429d74 → 0x4aa2c0 (thiscall, retn 4: the attack area from an
-                                           * 11-dword spec; 0x4c) */
+    gxx *(*xx_new198a)(void *o);          /* 0x429b5e → 0x4a12e0 (xx_new, ported; thiscall: GoXx's
+                                           * constructor; EAX o; 0x4c) */
+    gxx *(*xx_new198b)(void *o);          /* 0x429bab → 0x4a12e0 (xx_new, ported; 0x4c) */
+    gxx *(*xx_new240)(void *o);           /* 0x429c5d → 0x4a12e0 (xx_new, ported; 0x4c) */
+    gxx *(*xx_new12)(void *o);            /* 0x429cd9 → 0x4a12e0 (xx_new, ported; 0x4c) */
+    void (*xx_setup12)(gxx *x, const void *spec);   /* 0x429d74 → 0x4aa2c0 (xx_floor_setup, ported;
+                                           * thiscall, retn 4: the attack area from an 11-dword spec; 0x4c) */
     fxnew_spawn_fn *child_a;              /* 0x42a40c → 0x429a20 (ported; rhost: its nested entry = the outer's − 0x108) */
     fxnew_spawn_fn *child_b;              /* 0x42a4a4 → 0x429a20 (the same) */
 } fxnew_calls;

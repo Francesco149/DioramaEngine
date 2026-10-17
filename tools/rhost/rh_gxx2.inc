@@ -13,17 +13,21 @@ static uint32_t gate_sp_xx2(int k, int kind, uint32_t below)
     return g_gc_esp[g_gc_n - 1] - below;
 }
 static uint32_t xx2_f(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* 0x4a80b0 (cdecl, 4 arguments: a sparkle GoXx; EAX unread) */
+/* 0x4a80b0, ported: xx_sparkle (no gates) */
 static void xx2_spark(int k, const float *at, float ang, float speed, int32_t water)
 {
-    const uint32_t v[4] = { A(at), xx2_f(ang), xx2_f(speed), (uint32_t)water };
-    gate_call(0x4a80b0u, gate_sp_xx2(k, GC_XX1, 0x278), 0, v, 4);
+    (void)gate_sp_xx2(k, GC_XX1, 0x278);
+    xx_sparkle(at, ang, speed, water);
 }
 static void b_xx2_spark_rise(const float *at, float ang, float speed, int32_t water) { xx2_spark(0, at, ang, speed, water); }   /* 0x4ad88e */
-static uint8_t b_xx2_drop(uint32_t a, int32_t b, float c, float d, const float *at)   /* 0x4add87 → 0x4aace0 (cdecl, 5; AL) */
+static uint8_t b_xx2_drop(uint32_t a, int32_t b, float c, float d, const float *at)   /* 0x4add87 → 0x4aace0 (xx_drip, ported;
+                                                                                    * its context at a retail call's entry: 5
+                                                                                    * arguments) */
 {
-    const uint32_t v[5] = { a, (uint32_t)b, xx2_f(c), xx2_f(d), A(at) };
-    return (uint8_t)gate_call(0x4aace0u, gate_sp_xx2(1, GC_XX1, 0x278), 0, v, 5);
+    gc_push(GC_XN_DRIP, gate_sp_xx2(1, GC_XX1, 0x278) - 0x18u);
+    const uint8_t r = xx_drip(a, b, c, d, at);
+    gc_pop();
+    return r;
 }
 static void b_xx2_spark(const float *at, float ang, float speed, int32_t water) { xx2_spark(2, at, ang, speed, water); }   /* 0x4ade0d */
 static void b_xx2_use(int32_t id, int32_t b)   /* 0x4ae061 → 0x446590 (cdecl, 2) */
@@ -48,17 +52,6 @@ static void b_xx2_mirror(gxx_mirror *t, gxx_model *m, const float *at, float s, 
     const uint32_t v[5] = { A(m), A(at), xx2_f(s), (uint32_t)a, A(b) };
     gate_call(0x4ba010u, gate_sp_xx2(8, GC_XX26, 0x24), A(t), v, 5);
 }
-static int32_t b_xx2_table(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d)   /* 0x4a241e → 0x431990 (cdecl, 6) */
-{
-    const uint32_t v[6] = { (uint32_t)a, color, A(at), xx2_f(b), xx2_f(c), (uint32_t)d };
-    return (int32_t)gate_call(0x431990u, gate_sp_xx2(9, GC_XX26, 0x24), 0, v, 6);
-}
-static int32_t b_xx2_setup(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d, const float *e)   /* 0x4a2449 →
-                                                                                   * 0x4307e0 (cdecl, 7) */
-{
-    const uint32_t v[7] = { (uint32_t)a, color, A(at), xx2_f(b), xx2_f(c), (uint32_t)d, A(e) };
-    return (int32_t)gate_call(0x4307e0u, gate_sp_xx2(10, GC_XX26, 0x24), 0, v, 7);
-}
 /* after the g_gxx / g_gxx_calls compound-literal bindings: only the members subs 1 / 23 / 26 added */
 static void bind_gxx2(void)
 {
@@ -77,6 +70,4 @@ static void bind_gxx2(void)
     g_gxx_calls.stats_take = b_xx2_stats_take;
     g_gxx_calls.stats_item = b_xx2_stats_item;
     g_gxx_calls.mirror_draw = b_xx2_mirror;
-    g_gxx_calls.act_table = b_xx2_table;
-    g_gxx_calls.act_setup = b_xx2_setup;
 }

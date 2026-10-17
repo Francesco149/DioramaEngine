@@ -21,16 +21,15 @@ static void *gs_fx(uint32_t sp, int32_t id, const float *at, const float *rot, c
     return (void *)(uintptr_t)fx_spawn_at(sp, w);
 }
 static void gs_drop(uint32_t sp, const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t b, int32_t c, int32_t d)
-{
-    const uint32_t v[7] = { A(ids), n, count, A(at), (uint32_t)b, (uint32_t)c, (uint32_t)d };
-    gate_call(0x4a87a0u, sp, 0, v, 7);
-}
+{ (void)sp; xx_pickups(ids, n, count, at, b, c, d); }   /* 0x4a87a0, ported: xx_pickups (no gates) */
 static uint8_t gs_blood(uint32_t sp, uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at,
-                        float a8, int32_t a9, int32_t a10)
+                        float a8, int32_t a9, int32_t a10)   /* 0x4aaa60, ported: xx_blood at a retail call's entry (10
+                                                              * arguments) */
 {
-    uint32_t v[10] = { kind, rgb, (uint32_t)a3, (uint32_t)a4, 0, 0, A(at), 0, (uint32_t)a9, (uint32_t)a10 };
-    memcpy(&v[4], &a5, 4); memcpy(&v[5], &a6, 4); memcpy(&v[7], &a8, 4);
-    return (uint8_t)gate_call(0x4aaa60u, sp, 0, v, 10);
+    gc_push(GC_XN_BLOOD, sp - 0x2cu);
+    const uint8_t r = xx_blood(kind, rgb, a3, a4, a5, a6, at, a8, a9, a10);
+    gc_pop();
+    return r;
 }
 /* 0x454a00 */
 static void *b_gs_fx_454b5f(int32_t id, const float *at, const float *rot, const float *scale, int32_t b, int32_t c, const void *stats,
@@ -41,11 +40,7 @@ static void *b_gs_fx_454b9b(int32_t id, const float *at, const float *rot, const
 { return gs_fx(gate_sp_gs(2, GC_AIHIT, 0x40), id, at, rot, scale, b, c, stats, d, e, f, g, h); }
 static void b_gs_burst_454bfa(int32_t a, uint32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *at, float yaw, float g,
                               float h, float i)
-{
-    uint32_t v[11] = { (uint32_t)a, b, (uint32_t)c, (uint32_t)d, (uint32_t)e, (uint32_t)f, A(at), 0, 0, 0, 0 };
-    memcpy(&v[7], &yaw, 4); memcpy(&v[8], &g, 4); memcpy(&v[9], &h, 4); memcpy(&v[10], &i, 4);
-    gate_call(0x4ab970u, gate_sp_gs(3, GC_AIHIT, 0x40), 0, v, 11);
-}
+{ (void)gate_sp_gs(3, GC_AIHIT, 0x40); xx_puffs(a, b, c, d, e, f, at, yaw, g, h, i); }   /* 0x4ab970, ported (no gates) */
 static void b_gs_drop_454ced(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t b, int32_t c, int32_t d)
 { gs_drop(gate_sp_gs(4, GC_AIHIT, 0x44), ids, n, count, at, b, c, d); }
 static void b_gs_drop_454d6d(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t b, int32_t c, int32_t d)

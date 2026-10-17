@@ -11,6 +11,7 @@
 #include "ghit.h"
 #include "gmath.h"
 #include "gupdate.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include "sysapi.h"
 #include <d3dx9math.h>
@@ -52,12 +53,12 @@ static const struct { float color[3][3], a[3], b[3]; uint32_t dur[2], light, loo
 fxnew_refs g_fxnew = { &s_table, &s_fx_seq, &s_pt_seq, s_sides, s_xx_live, s_zaxis, &s_light_rec, &s_vt_base, &s_vt_effect,
                        &s_vt_particle };
 
-/* PORT-DEBT(fxnew-calls, stub, 0x4a12e0): the GoXx objects (0x4958c0, GoXx's constructor 0x4a12e0, the attack area's setup
- * 0x4aa2c0) are not ported — the port's own build makes none */
+static void xx_floor_setup_v(gxx *x, const void *spec)   /* xx_floor_setup for the pointer's untyped spec (EAX unread) */
+{ xx_floor_setup(x, spec); }
+/* PORT-DEBT(fxnew-calls, stub, 0x4958c0): the GoXx of ids 110 / 200 (0x4958c0) is not ported — the port's own build makes
+ * none */
 static void no_xx_spawn(int32_t id, const float *pos) {}
-static gxx *no_xx_new(void *o) { return 0; }
-static void no_xx_setup(gxx *x, const void *spec) {}
-fxnew_calls g_fxnew_calls = { no_xx_spawn, no_xx_new, no_xx_new, no_xx_new, no_xx_new, no_xx_setup, fx_spawn, fx_spawn };
+fxnew_calls g_fxnew_calls = { no_xx_spawn, xx_new, xx_new, xx_new, xx_new, xx_floor_setup_v, fx_spawn, fx_spawn };
 
 /* the signed draw of 0x429440 / 0x4294c0: (r >> 17) − ((r >> 2) & 0x7FFF), in [−32767, 32767] */
 static inline int32_t rnd_sym(void)

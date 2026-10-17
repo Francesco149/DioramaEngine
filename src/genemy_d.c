@@ -11,6 +11,7 @@
 #include "gmath.h"
 #include "gsound.h"
 #include "gupdate.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include <d3dx9math.h>
 #include <string.h>
@@ -19,13 +20,8 @@ static uint32_t s_fx3_once, s_fx26_once;
 static float s_fx3_scale[3], s_fx26_scale[3];
 genemy_d_refs g_genemy_d = { &s_fx3_once, s_fx3_scale, &s_fx26_once, s_fx26_scale };
 
-/* PORT-DEBT(enemy-d-calls, stub, 0x4b1fd0): the projectiles (GoXx, 0x4b1fd0) are not ported — the port's own build
- * spawns none */
-static void *no_xx(gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
-                   float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18,
-                   float f19, float f20, float f21, float f22) { return 0; }
-genemy_d_calls g_genemy_d_calls = { fx_spawn, no_xx, gs_play_at, gs_play_at, fx_spawn, gs_play_at, no_xx, no_xx, fx_spawn,
-                                    no_xx, no_xx, no_xx };
+genemy_d_calls g_genemy_d_calls = { fx_spawn, xx_projectile, gs_play_at, gs_play_at, fx_spawn, gs_play_at, xx_projectile,
+                                    xx_projectile, fx_spawn, xx_projectile, xx_projectile, xx_projectile };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

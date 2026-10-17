@@ -6,6 +6,7 @@
 #include "gactdraw.h"
 #include "ani.h"
 #include "crt.h"
+#include "gshadow.h"
 #include "rcursor.h"
 #include "rflush.h"
 #include "rgoxx.h"
@@ -27,13 +28,11 @@ static void no_gauge(drawrec *r, uint32_t arg) {}
 static gplayer *s_subject, *s_players[3];
 static int32_t s_gauge_on, s_gauge_kinds;
 gactdraw_refs g_gactdraw = { &s_subject, s_players, rcursor_obj.scr, &s_gauge_on, &s_gauge_kinds, &s_tint[0][0], no_gauge };
-/* PORT-DEBT(actor-shadow, stub, 0x426b50): the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported —
- * the port's own build casts none */
-static int32_t no_shadow(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n, int32_t blob)
+static int32_t shadow_v(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n, int32_t blob)
 {
-    return 0;
+    return shadow_put(list, rgba, at, size, ground, fade, n, blob);   /* gshadow.c, for the pointer's non-const arguments */
 }
-gactdraw_calls g_gactdraw_calls = { no_shadow };
+gactdraw_calls g_gactdraw_calls = { shadow_v };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }

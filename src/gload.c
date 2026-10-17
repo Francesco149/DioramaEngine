@@ -18,6 +18,7 @@
 #include "gfade.h"
 #include "gframe.h"
 #include "gobj.h"
+#include "gxxnew.h"
 
 static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
 static uint8_t s_ta_sword, s_fade_bgm, s_loaded, s_5a1d40;
@@ -45,17 +46,17 @@ static uint32_t s_nkinds, s_hud_color;
 static float s_znear, s_zfar, s_hud_alpha;
 gmapload_refs g_gmapload = { &s_chain, &s_no_exit, &s_fade_bgm, &s_maps, &s_nkinds, &s_znear, &s_zfar, &s_busy_a, &s_busy_b,
                              &s_bgm, &s_5676ac, &s_hud_color, &s_hud_alpha };
+static void *xx_new_v(void *o) { return xx_new(o); }   /* xx_new for the pointer's untyped object */
 /* PORT-DEBT(mapload-calls, stub, 0x43f4a0): the player's placement, the title's and the demos'
- * windows (0x498350 0x498da0 0x499520), GoXx's (0x4a12e0 0x4a4070), the sounds' fade (0x4d54f0) and
+ * windows (0x498350 0x498da0 0x499520), GoXx's set-up (0x4a4070), the sounds' fade (0x4d54f0) and
  * 0x4c03c0 0x4d5d90 are not ported — the port's own build calls nothing there */
 static void *no_new(void *o, int k) { return 0; }
-static void *no_new1(void *o) { return 0; }
 static void no_demo(void *o, const char *m, int32_t k) {}
 static void no_title(void *o, const char *m) {}
 static void no_setup(void *o, const float *v) {}
 static void no_place(gvisit *v, float y) {}
 static void no_ptr(const void *p) {}
-gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, no_new1, no_setup, no_place, no_call, no_ptr };
+gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, xx_new_v, no_setup, no_place, no_call, no_ptr };
 
 const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
 

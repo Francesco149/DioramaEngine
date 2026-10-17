@@ -31,18 +31,19 @@ typedef struct genemy_d_calls {           /* the unported callees, one per retai
                                            * frame: the routine's entry ESP − it = the ESP before the site's argument
                                            * pushes) */
     ged_fx_fn *fx3;                       /* 0x45ea63 → 0x429a20 (fx_spawn, ported; frame 0x2c) */
-    ged_xx_fn *xx7;                       /* 0x45f887 → 0x4b1fd0 (0x14) */
+    ged_xx_fn *xx7;                       /* 0x45f887 → 0x4b1fd0 (xx_projectile, ported; 0x14) */
     ged_se_fn *se9a;                      /* 0x4602af → 0x4432f0 (gs_play_at, ported; 0x54) */
     ged_se_fn *se9b;                      /* 0x4602ba → 0x4432f0 (gs_play_at, ported; 0x5c: 0x4602af's two arguments
                                            * still pushed) */
     ged_fx_fn *fx9;                       /* 0x460444 → 0x429a20 (fx_spawn, ported; 0x54) */
     ged_se_fn *se10;                      /* 0x46089c → 0x4432f0 (gs_play_at, ported; 0x18) */
-    ged_xx_fn *xx10;                      /* 0x460913 → 0x4b1fd0 (0x18: its arguments over 0x46089c's) */
-    ged_xx_fn *xx21;                      /* 0x46364a → 0x4b1fd0 (0x1c) */
+    ged_xx_fn *xx10;                      /* 0x460913 → 0x4b1fd0 (xx_projectile, ported; 0x18: its arguments
+                                           * over 0x46089c's) */
+    ged_xx_fn *xx21;                      /* 0x46364a → 0x4b1fd0 (xx_projectile, ported; 0x1c) */
     ged_fx_fn *fx26;                      /* 0x464f45 → 0x429a20 (fx_spawn, ported; 0x54) */
-    ged_xx_fn *xx30;                      /* 0x46675d → 0x4b1fd0 (0x2c) */
-    ged_xx_fn *xx35;                      /* 0x467491 → 0x4b1fd0 (0x24) */
-    ged_xx_fn *xx42;                      /* 0x469365 → 0x4b1fd0 (0x20) */
+    ged_xx_fn *xx30;                      /* 0x46675d → 0x4b1fd0 (xx_projectile, ported; 0x2c) */
+    ged_xx_fn *xx35;                      /* 0x467491 → 0x4b1fd0 (xx_projectile, ported; 0x24) */
+    ged_xx_fn *xx42;                      /* 0x469365 → 0x4b1fd0 (xx_projectile, ported; 0x20) */
 } genemy_d_calls;
 extern genemy_d_calls g_genemy_d_calls;
 

@@ -100,7 +100,8 @@ typedef struct ghit_calls {               /* the unported callees, one per retai
                                                                   /* 0x46d4f6 → 0x46ce00 (dmg_roll, ported; cdecl) */
     void (*spot_boost)(float v, int32_t scaled);                  /* 0x46d553 → 0x44fea0 (boost_add, ported) */
     uint8_t (*blood)(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
-                     int32_t a9, int32_t a10);                    /* 0x46d82e → 0x4aaa60 (cdecl; a9, a10 char) */
+                     int32_t a9, int32_t a10);                    /* 0x46d82e → 0x4aaa60 (xx_blood, ported; cdecl; a9,
+                                                                   * a10 char) */
     int32_t (*crit_cue)(int32_t k);                               /* 0x46d879 → 0x4d3dc0 (pad_cue, ported; cdecl) */
     void *(*crit_fx)(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
                      float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x46d930 → 0x429a20 (cdecl; a6, a10,

@@ -294,7 +294,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x4406a7u, 0 }, { 0x4406e7u, 0 },   /* → 0x4d54f0 (the sounds' fade) */
     /* the map load 0x43fac0 (gload.c): its unported callees */
     { 0x43fdb5u, 0 }, { 0x43fe0cu, 0 }, { 0x43fe64u, 0 }, { 0x43fea9u, 0 }, { 0x43fef1u, 0 }, { 0x43ff39u, 0 }, { 0x43ff81u, 0 },   /* → 0x498350 */
-    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x440025u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
+    { 0x43fe2cu, 0 }, { 0x43fdd4u, 0 }, { 0x43fd57u, 0 }, { 0x4400fau, 0 }, { 0x440128u, 0 },
     { 0x440151u, 0 }, { 0x440223u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
@@ -307,35 +307,33 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* GoActor's draw step 0x452c10 (gactdraw.c): the shadow */
     { 0x45358au, 0 },
     /* the enemy AIs (genemy_e.c): their blood, spawns, objects */
-    { 0x455eabu, 0 }, { 0x45c8fdu, 0 }, { 0x45c9a3u, 0 }, { 0x45d113u, 0 }, { 0x463a82u, 0 }, { 0x46410cu, 0 }, { 0x46413bu, 0 },
+    { 0x463a82u, 0 }, { 0x46410cu, 0 }, { 0x46413bu, 0 },
     { 0x46416au, 0 }, { 0x464199u, 0 }, { 0x4641ccu, 0 },
     /* the enemy AIs (genemy_f.c): their spawns, particles, objects */
-    { 0x458560u, 0 }, { 0x458638u, 0 }, { 0x45d659u, 0 }, { 0x45d822u, 0 }, { 0x45d86fu, 0 }, { 0x45d975u, 0 }, { 0x45da9eu, 0 }, { 0x45dd77u, 0 },
-    { 0x45e136u, 0 }, { 0x45e700u, 0 }, { 0x45e7d8u, 0 }, { 0x462476u, 0 }, { 0x462662u, 0 }, { 0x462a15u, 0 }, { 0x465917u, 0 }, { 0x465cd6u, 0 },
-    { 0x465f8du, 0 }, { 0x466113u, 0 }, { 0x467d75u, 0 }, { 0x469757u, 0 }, { 0x46c16cu, 0 },
+    { 0x458560u, 0 }, { 0x45d659u, 0 }, { 0x45d822u, 0 }, { 0x45d86fu, 0 }, { 0x45dd77u, 0 },
+    { 0x45e700u, 0 }, { 0x462476u, 0 }, { 0x465917u, 0 },
+    { 0x465f8du, 0 }, { 0x466113u, 0 }, { 0x467d75u, 0 }, { 0x469757u, 0 },
     /* the damage chain (gdamage.c): the sounds' / blood / effects' / popups' calls, the particle hit */
-    { 0x46eb96u, 0 }, { 0x46ec20u, 0 }, { 0x46ed88u, 0 },
-    { 0x46e110u, 0 }, { 0x46e86cu, 0 }, { 0x46cc94u, 0 }, { 0x46ccf1u, 0 }, { 0x46cd65u, 0 }, { 0x46cdd8u, 0 }, { 0x46cba8u, 0 }, { 0x48fb39u, 0 },
+    { 0x46eb96u, 0 }, { 0x46ec20u, 0 },
+    { 0x46cc94u, 0 }, { 0x46ccf1u, 0 }, { 0x46cd65u, 0 }, { 0x46cdd8u, 0 }, { 0x48fb39u, 0 },
     /* GoXx subs 1 0x4ad530 / 26 0x4a20d0 (gxx.c): the item's splash / drop / use / stats calls; the mirror's draws */
-    { 0x4ad88eu, 0 }, { 0x4add87u, 0 }, { 0x4ade0du, 0 }, { 0x4ae061u, 0 }, { 0x4ae0f5u, 0 }, { 0x4ae192u, 0 }, { 0x4ae1d2u, 0 }, { 0x4a236au, 0 },
+    { 0x4ae061u, 0 }, { 0x4ae0f5u, 0 }, { 0x4ae192u, 0 }, { 0x4ae1d2u, 0 }, { 0x4a236au, 0 },
     { 0x4a241eu, 0 }, { 0x4a2449u, 0 },
     /* the player's death 0x44ecf0 (gactpl.c): the game over; its life
      * 0x452550 and state 1's 0x452680: the player state 0x450ad0 */
     { 0x44edbeu, 0 }, { 0x452669u, 0 }, { 0x45271bu, 0 },
     /* GoXx creation (gxxnew.c): the projectile's set-up 0x4b1a10 from 0x4b1fd0; the decal's mesh query 0x48ece0 from 0x4aa2c0 */
     { 0x4b213au, 0 }, { 0x4aa5bau, 0 },
+    /* the player controller (gplstate.c): an item's use, the statuses' 0x44f620 / revival, the sound environment, the .aso load */
+    { 0x4519acu, 0 }, { 0x4506f2u, 0 }, { 0x45071cu, 0 }, { 0x450aa3u, 0 }, { 0x4d5da3u, 0 }, { 0x4020d4u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
-    { 0x429d95u, 0 }, { 0x429b5eu, 0 }, { 0x429babu, 0 }, { 0x429c5du, 0 }, { 0x429cd9u, 0 }, { 0x429d74u, 0 },
+    { 0x429d95u, 0 },
     /* the hit reaction 0x454a00, death 0x4556d0 (gaistep.c): effects, drops, blood, the end */
-    { 0x454bfau, 0 }, { 0x454cedu, 0 }, { 0x454d6du, 0 }, { 0x454dc7u, 0 }, { 0x454e71u, 0 }, { 0x455c0bu, 6 },
-    /* the enemy AIs (genemy_d.c): their projectiles; the enemy stats 0x42f5e0 (genemy_c.c) */
-    { 0x45f887u, 0 }, { 0x460913u, 0 }, { 0x46364au, 0 }, { 0x46675du, 0 }, { 0x467491u, 0 }, { 0x469365u, 0 },
+    { 0x455c0bu, 6 },
     /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' calls */
-    { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c18u, 0 }, { 0x4035d0u, 0 }, { 0x403648u, 0 },
-    /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, number, particle */
-    { 0x46d82eu, 0 },
+    { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c18u, 0 },
     /* the upkeep 0x44b810 (gacttick.c): the map lookup, the ripples' point, footsteps, prints, dust */
-    { 0x44baf0u, 0 }, { 0x44bf41u, 0 }, { 0x44c185u, 0 }, { 0x44c303u, 0 },
+    { 0x44baf0u, 0 },
     /* state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing */
     { 0x452780u, 0 }, { 0x452787u, 0 }, { 0x4527abu, 0 }, { 0x4527fau, 0 }, { 0x45283du, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */

@@ -9,6 +9,7 @@
 #include "geffect.h"
 #include "gsound.h"
 #include "gdamage.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include "rtext.h"
 #include <math.h>
@@ -24,12 +25,9 @@ static uint32_t s_crit_once;
 static float s_crit_rgb[3];
 ghit_refs g_ghit = { s_players, &s_recs, &s_crit_rate, &s_sword, &s_blood, &s_crit_once, s_crit_rgb, "CRITICAL" };
 
-/* PORT-DEBT(ghit-calls, stub, 0x4aaa60): the blood (0x4aaa60) is not ported — the port's own build bleeds nothing */
-static uint8_t no_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
-                        int32_t a9, int32_t a10) { return 0; }
 static int32_t cue(int32_t k) { pad_cue(k); return 0; }               /* the rumble (its EAX unread) */
 static int32_t particle(ghit_tgt *t, int32_t a, int32_t b, const float *at) { return particle_hit(t, a, (const void *)(uintptr_t)b, at); }
-ghit_calls g_ghit_calls = { boost_add, hurt_player, hurt_actor, dmg_roll, boost_add, no_blood, cue, fx_spawn, gs_play_at, dmg_text,
+ghit_calls g_ghit_calls = { boost_add, hurt_player, hurt_actor, dmg_roll, boost_add, xx_blood, cue, fx_spawn, gs_play_at, dmg_text,
                             fx_spawn, gs_play_at, dmg_number, particle, hit_player, hit_actor, hit_object };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

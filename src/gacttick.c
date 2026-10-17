@@ -10,6 +10,7 @@
 #include "gmath.h"
 #include "gsound.h"
 #include "gxx.h"
+#include "gxxnew.h"
 #include "rlocus.h"
 #include "rtext.h"
 #include "rview.h"
@@ -36,16 +37,15 @@ static void ripple_spawn_i(const float *pos, float scale, int32_t flags)   /* ri
 { ripple_spawn(pos, scale, (uint16_t)flags); }
 static void ripple_spawn_turned_i(const float *pos, float scale, float angle, int32_t flags)   /* … and the turned one's */
 { ripple_spawn_turned(pos, scale, angle, (uint16_t)flags); }
-/* PORT-DEBT(act-tick-calls, stub, 0x449c30): the ripples' random point (0x449c30), the footprints and dust (0x4aae70,
- * 0x4a7dd0) and the map lookup (0x440b30) are not ported — the port's own build offsets no ripple and leaves no prints or
- * dust */
+static void xx_dust_v(uint32_t n, int32_t tex, int32_t rgba, int32_t add, int32_t step, int32_t life, const float *at,
+                      float size, float spread, float speed, float drag,
+                      int32_t under)   /* xx_dust for the pointer's int colour (EAX unread) */
+{ xx_dust(n, tex, (uint32_t)rgba, add, step, life, at, size, spread, speed, drag, under); }
+/* PORT-DEBT(act-tick-calls, stub, 0x440b30): the map lookup (0x440b30) is not ported — the port's own build finds no map
+ * (its splashes heard in s_0550 too) */
 static const void *no_map(const char *name, int32_t slash) { return 0; }
-static void no_ofs(float *x, float *z, float lo, float hi) {}
-static void no_print(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g) {}
-static void no_dust(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
-                    float i, float j, int32_t k) {}
-gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, fx_attach_v, no_ofs, ripple_spawn_i,
-                                      ripple_spawn_turned_i, act_step_se, no_print, no_dust };
+gact_tick_calls g_gact_tick_calls = { fx_spawn, no_map, gs_play_at, fx_spawn, fx_spawn, fx_attach_v, rand_ring_xz,
+                                      ripple_spawn_i, ripple_spawn_turned_i, act_step_se, xx_footprint, xx_dust_v };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline void put_f32(uint32_t *d, float v) { memcpy(d, &v, 4); }
