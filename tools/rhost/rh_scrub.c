@@ -334,8 +334,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' calls */
     { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c05u, 0 }, { 0x404c18u, 0 }, { 0x4035d0u, 0 }, { 0x403648u, 0 },
     /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, number, particle */
-    { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
-    { 0x46d94eu, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },
+    { 0x46d82eu, 0 }, 
+    
     /* the upkeep 0x44b810 (gacttick.c): the water's cast, an effect's transform, map lookup, ripples, footsteps, prints, dust */
     { 0x44baf0u, 0 }, { 0x44bf1cu, 0 }, { 0x44bf41u, 0 }, { 0x44bf82u, 0 }, { 0x44bfcau, 0 }, { 0x44c040u, 0 }, { 0x44c185u, 0 },
     { 0x44c303u, 0 },

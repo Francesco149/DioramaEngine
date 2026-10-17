@@ -10,10 +10,12 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - Evidence: corpus --check PASS (10 new scrub sites); hybrid PASS (546 port fns, 9/9).
 
 ## 2026-10-17 — the combat damage chain
+- Then the hit test's gates into it run the port (the hurts, boosts, damage roll, CRITICAL text, number, particle's hit at
+  their retail entry — the gate's sp − 4 × arguments − 4; the rumble directly; 9 scrub sites retired; hybrid PASS, 546
+  port fns, 9/9).
 - `src/gdamage.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gdamage.inc`): the damage rolls, the player /
   actor hurts, the boost gauge, the damage popups, the rumble, the particle's hit, the experience, the HP and its HUD, the
-  hit stop; ghit_src / ghit_tgt / gplayer / pstate / pcurve gain their fields. The hit test's own gates into these still
-  call retail (a follow-up: contexts given in the draft's report). Quirk #50.
+  hit stop; ghit_src / ghit_tgt / gplayer / pstate / pcurve gain their fields. Quirk #50.
 - Evidence: corpus --check PASS (16 new scrub sites); hybrid PASS (541 port fns, 9/9; 657 damage rolls, 170 player hits, 705 boosts, 886 numbers, 202 rumbles, 110 experience awards hooked).
 
 ## 2026-10-17 — the effect spawner

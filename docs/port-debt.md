@@ -46,7 +46,7 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `ghit-calls` | stub | `0x46ce00` | src/ghit.c:26 | the damage and what follows a hit (0x46e930, 0x46db80, 0x46ce00, 0x44fea0, |
+| `ghit-calls` | stub | `0x4aaa60` | src/ghit.c:27 | the blood (0x4aaa60) is not ported — the port's own build bleeds nothing |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:136 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:251 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:329 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |

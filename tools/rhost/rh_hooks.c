@@ -1991,16 +1991,26 @@ static uint32_t gate_sp_ht(int k, int kind, uint32_t below)
     g_hts[k]++;
     return g_gc_esp[g_gc_n - 1] - below;
 }
-static void b_ht_boost(int k, int kind, uint32_t below, float v, int32_t s) { uint32_t w[2] = { 0, (uint32_t)s }; memcpy(&w[0], &v, 4); gate_call(0x44fea0u, gate_sp_ht(k, kind, below), 0, w, 2); }
+/* the damage chain's ports (gdamage.c) at the entry a retail call would have: the gate's sp − 4 × arguments − 4 */
+static void b_ht_boost(int k, int kind, uint32_t below, float v, int32_t s) { gc_push(GC_BOOST, gate_sp_ht(k, kind, below) - 12u); boost_add(v, s); gc_pop(); }
 static void b_ht_pl_boost(float v, int32_t s) { b_ht_boost(6, GC_HITP, 0x28, v, s); }
 static void b_ht_spot_boost(float v, int32_t s) { b_ht_boost(10, GC_HITO, 0x74, v, s); }
-static int32_t b_ht_hurt(int k, uint32_t fn, ghit_src *a, gplayer *t, gcoll_hit *h) { const uint32_t w[3] = { A(a), A(t), A(h) }; return (int32_t)gate_call(fn, gate_sp_ht(k, GC_HITP, 0x28), 0, w, 3); }
+static int32_t b_ht_hurt(int k, uint32_t fn, ghit_src *a, gplayer *t, gcoll_hit *h)
+{
+    const int pl = fn == 0x46e930u;
+    gc_push(pl ? GC_PLHURT : GC_ACTHURT, gate_sp_ht(k, GC_HITP, 0x28) - 16u);
+    const int32_t r = pl ? hurt_player(a, t, h) : hurt_actor(a, t, h);
+    gc_pop();
+    return r;
+}
 static int32_t b_ht_pl_hurt(ghit_src *a, gplayer *t, gcoll_hit *h) { return b_ht_hurt(7, 0x46e930u, a, t, h); }
 static int32_t b_ht_act_hurt(ghit_src *a, gplayer *t, gcoll_hit *h) { return b_ht_hurt(8, 0x46db80u, a, t, h); }
 static int32_t b_ht_damage(ghit_src *a, ghit_tgt *t, float add, float mn, int32_t el, int32_t crit)
 {
-    uint32_t w[6] = { A(a), A(t), 0, 0, (uint32_t)el, (uint32_t)crit }; memcpy(&w[2], &add, 4); memcpy(&w[3], &mn, 4);
-    return (int32_t)gate_call(0x46ce00u, gate_sp_ht(9, GC_HITO, 0x74), 0, w, 6);
+    gc_push(GC_DMG, gate_sp_ht(9, GC_HITO, 0x74) - 0x1cu);
+    const int32_t r = dmg_roll(a, t, add, mn, el, crit);
+    gc_pop();
+    return r;
 }
 static uint8_t b_ht_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8, int32_t a9, int32_t a10)
 {
@@ -2008,7 +2018,7 @@ static uint8_t b_ht_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, f
     memcpy(&w[4], &a5, 4); memcpy(&w[5], &a6, 4); memcpy(&w[7], &a8, 4);
     return (uint8_t)gate_call(0x4aaa60u, gate_sp_ht(11, GC_HITO, 0x74), 0, w, 10);
 }
-static int32_t b_ht_cue(int32_t k) { const uint32_t w[1] = { (uint32_t)k }; return (int32_t)gate_call(0x4d3dc0u, gate_sp_ht(12, GC_HITO, 0x74), 0, w, 1); }
+static int32_t b_ht_cue(int32_t k) { g_hts[12]++; pad_cue(k); return 0; }   /* no gates (EAX unread) */
 static void *b_ht_fx(int k, int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7, float a8, float a9,
                      int32_t a10, int32_t a11, int32_t a12)
 {
@@ -2020,9 +2030,15 @@ static void *b_ht_crit_fx(int32_t id, const float *at, const float *a3, const fl
                           int32_t a10, int32_t a11, int32_t a12) { return b_ht_fx(13, id, at, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); }
 static void *b_ht_spark(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7, float a8, float a9,
                         int32_t a10, int32_t a11, int32_t a12) { return b_ht_fx(16, id, at, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); }
-static void b_ht_crit_text(ghit_tgt *t, const char *s, int32_t rgb) { const uint32_t w[2] = { A(s), (uint32_t)rgb }; gate_call_esi(0x46cc50u, gate_sp_ht(15, GC_HITO, 0xac), A(t), w, 2); }
-static void b_ht_number(int32_t v, const float *at, int32_t a3) { const uint32_t w[3] = { (uint32_t)v, A(at), (uint32_t)a3 }; gate_call(0x46cd10u, gate_sp_ht(18, GC_HITO, 0x74), 0, w, 3); }
-static int32_t b_ht_particle(ghit_tgt *t, int32_t a, int32_t b, const float *at) { const uint32_t w[3] = { (uint32_t)a, (uint32_t)b, A(at) }; return (int32_t)gate_call(0x48fb20u, gate_sp_ht(19, GC_HITO, 0x74), A(t), w, 3); }
+static void b_ht_crit_text(ghit_tgt *t, const char *s, int32_t rgb) { gc_push(GC_DMG, gate_sp_ht(15, GC_HITO, 0xac) - 12u); dmg_text(t, s, rgb); gc_pop(); }
+static void b_ht_number(int32_t v, const float *at, int32_t a3) { gc_push(GC_DMG, gate_sp_ht(18, GC_HITO, 0x74) - 16u); dmg_number(v, at, a3); gc_pop(); }
+static int32_t b_ht_particle(ghit_tgt *t, int32_t a, int32_t b, const float *at)
+{
+    gc_push(GC_DMG, gate_sp_ht(19, GC_HITO, 0x74) - 16u);
+    const int32_t r = particle_hit(t, a, (const void *)(uintptr_t)b, at);
+    gc_pop();
+    return r;
+}
 static void rep_hit(hframe *f)
 {
     switch (f->h - H) {
