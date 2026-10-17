@@ -1,0 +1,87 @@
+/* gactmove.h — GoActor's motion step (0x44a810, thiscall on the actor; ~73 GoActor state updates call it every
+ * sub-step): the ramps (+0x3C8 by +0x3CC, the timer +0x388), the velocity (vy through the fall's curve, clamped; the
+ * edge guard's bounce reverses or zeroes x / z), the move (step × velocity; vertical: the mean of this and the last
+ * sub-step's vy × step / 2), then either the plain move (flags16c 0x1000: kept above the ground height) or the collision
+ * pass — a ray down (0, −50, 0) for the ground and the mesh under it (its velocity carried), a ray up for the head
+ * (rising), the sphere swept along the move (its end kept within the move's length), the edge guard (flags16c 0x20000:
+ * airborne with no ground below, x / z held at the last ground position; an actor that would not move bounces back),
+ * the ground's height / vector / kind and the floor colour under it —; then gravity, the landing (and the fall / landing
+ * motions through the motion object), the height eases. Retail globals behind pointers; tools/rhost binds them. */
+#pragma once
+#include <stdint.h>
+#include "gregion.h"
+
+typedef struct gray {                     /* 0xC0 bytes: a ray query (0x429160 builds it; 0x437aa0 / 0x437bd0 cast it at the
+                                           * meshes, keeping the nearest hit) */
+    float from[3];                        /* +0x00 */
+    float dir[3];                         /* +0x0C */
+    float unk_18[5];                      /* +0x18 0 */
+    uint8_t unk_2c[3];                    /* +0x2C 0 */
+    uint8_t unk_2f;
+    float a[3];                           /* +0x30 from */
+    float b[3];                           /* +0x3C from + dir */
+    float hit[3];                         /* +0x48 the hit point (from, until a hit) */
+    float t;                              /* +0x54 FLT_MAX until a hit */
+    const void *rec;                      /* +0x58 the hit's record (0: none; the queries' AL) */
+    float v[3][3];                        /* +0x5C the hit triangle (its 0x60-byte record copied here): its corners */
+    float n[3];                           /* +0x80 (→ the actor's ground_n) */
+    uint8_t unk_8c[0x25];
+    uint8_t kind;                         /* +0xB1 (→ ground_kind) */
+    uint16_t rgb565[3];                   /* +0xB2 its corners' colours */
+    uint8_t unk_b8[4];
+    int32_t idx;                          /* +0xBC the hit mesh's index in the GoMesh pool's live list (−1: none) */
+} gray;
+
+typedef struct gsweep {                   /* 0x6C bytes: a sphere swept along a move (0x4497c0 builds it; 0x437020 runs it
+                                           * against the meshes) */
+    float from[3];                        /* +0x00 */
+    float move[3];                        /* +0x0C */
+    float unk_18[5];                      /* +0x18 0 */
+    uint8_t unk_2c[3];                    /* +0x2C 0 */
+    uint8_t unk_2f;
+    float r[3];                           /* +0x30 the radius, three times */
+    float a[3];                           /* +0x3C from */
+    float b[3];                           /* +0x48 from + move */
+    float res[3];                         /* +0x54 where it ends (from, until moved) */
+    float push[3];                        /* +0x60 0 (0x437020's AL: all 0) */
+} gsweep;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(gray) == 0xc0 && __builtin_offsetof(gray, a) == 0x30 && __builtin_offsetof(gray, hit) == 0x48 &&
+               __builtin_offsetof(gray, v) == 0x5c && __builtin_offsetof(gray, n) == 0x80 && __builtin_offsetof(gray, kind) == 0xb1 &&
+               __builtin_offsetof(gray, idx) == 0xbc, "gray");
+_Static_assert(sizeof(gsweep) == 0x6c && __builtin_offsetof(gsweep, r) == 0x30 && __builtin_offsetof(gsweep, res) == 0x54, "gsweep");
+#endif
+
+typedef struct gactmove_refs {            /* its inputs (retail addresses in the comments; the meshes: g_gobj's GP_MESH
+                                           * pool, its live list .data 0x559ef0) */
+    const uint8_t *whole;                 /* 0x578c01 a whole sub-step */
+    const float *down;                    /* 0x5677cc (.data) the ground probe: 0, −50, 0 (passed by address) */
+    const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (their sum non-zero: no edge guard) */
+} gactmove_refs;
+extern gactmove_refs g_gactmove;
+typedef struct gactmove_calls {           /* the unported callees, one per retail call site (rhost: retail call gates; every
+                                           * site at the entry ESP − 0x24C: sub esp 0x23C, push ebp, edi, ebx, esi) */
+    uint8_t (*hit_fall)(gray *r);                                     /* 0x44aacd → 0x437aa0 (cdecl; AL) */
+    uint8_t (*hit_head)(gray *r);                                     /* 0x44abc7 → 0x437aa0 */
+    uint8_t (*sweep_free)(gsweep *s);                                 /* 0x44ac07 → 0x437020 (cdecl; AL) */
+    uint8_t (*sweep_back_free)(gsweep *s);                            /* 0x44ae4b → 0x437020 */
+    uint8_t (*hit_floor)(gray *r);                                    /* 0x44b08a → 0x437bd0 (cdecl; AL) */
+    uint8_t (*tri)(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
+                   float *u, float *v);                               /* 0x44b0cb → 0x4e8140 (cdecl; AL) */
+    uint8_t (*mot_fall)(void *mot, int32_t id, int32_t b);            /* 0x44b477 → 0x403b10 (thiscall, retn 8; AL) */
+    void (*mot_fall_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b49f → 0x405d30 (thiscall, retn 8) */
+    uint8_t (*mot_land1)(void *mot, int32_t id, int32_t b);           /* 0x44b519 → 0x403b10 */
+    uint8_t (*mot_land2)(void *mot, int32_t id, int32_t b);           /* 0x44b531 → 0x403b10 */
+    void (*mot_land2_run)(void *mot, gplayer *a);                     /* 0x44b539 → 0x404790 (thiscall, retn 4) */
+    void (*mot_land_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b54e → 0x405d30 */
+} gactmove_calls;
+extern gactmove_calls g_gactmove_calls;
+
+float actor_fall_curve(float vy);                     /* FUN_00434b60 (cdecl; st0) */
+float actor_sqrt(const float *x);                     /* FUN_00402460 (cdecl; st0) */
+uint8_t actor_vec3_eq(const float *a, const float *b);   /* FUN_00449780 (cdecl; AL) */
+int32_t mot_value(const gchan *m);                    /* FUN_00448ca0 (thiscall) */
+gray *ray_init(gray *r, const float *from, const float *dir);   /* FUN_00429160 (thiscall, retn 8) */
+gsweep *sweep_init(gsweep *s, const float *from, const float *move, float r);   /* FUN_004497c0 (thiscall, retn 0Ch) */
+void actor_move(gplayer *a);                          /* FUN_0044a810 (thiscall) */

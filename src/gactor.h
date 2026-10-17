@@ -36,6 +36,11 @@ typedef struct gactor_refs {              /* their inputs (retail addresses in t
     const int32_t *calm;                  /* 0x579bf8 non-zero: no AI (0x44e4c0 instead) */
     const int32_t *bf4;                   /* 0x579bf4 0: AS_BF4 states run state 1 */
     const int32_t *c10;                   /* 0x579c10 0: AS_C10 states run state 1 */
+    const float *zero3;                   /* .rdata 0x537390 [3] zeros (state 0's push_v in mode 5, its effect's vector) */
+    uint32_t *fx_guard;                   /* 0x5a09dc bit 0: state 0's effect scale set (a function static's guard) */
+    float *fx_scale;                      /* 0x5a09d0 [3] 0.75 each */
+    const int32_t *clamp_on;              /* 0x579ce4 non-zero: state 0 keeps the player inside … */
+    const float *clamp;                   /* 0x5799bc [4] … min x, min z, max x, max z */
 } gactor_refs;
 extern gactor_refs g_gactor;
 typedef struct gactor_calls {             /* the unported callees (rhost: retail call gates; the template's call sites are at
@@ -47,16 +52,24 @@ typedef struct gactor_calls {             /* the unported callees (rhost: retail
     void (*u454f10)(gplayer *a);          /* → 0x454f10 (thiscall) */
     void (*u453b60)(gplayer *a);          /* → 0x453b60 */
     void (*idle)(gplayer *a);             /* → 0x44e4c0; state 1 (not the first player): the same */
-    void (*move)(gplayer *a);             /* → 0x44a810 (the motion; both its sites) */
-    void (*push)(gplayer *a);             /* → 0x44c4b0 (the push-apart) */
+    void (*move)(gplayer *a);             /* the motion step (gactmove.c actor_move; rhost: its entry context) */
+    void (*push)(gplayer *a);             /* the push-apart (gactpush.c act_push) */
     int32_t (*hit)(int32_t players, void *o, const float *at, float r);   /* → 0x46f0a0 (cdecl) */
     void (*u44b810)(gplayer *a);          /* → 0x44b810 */
-    void (*draw)(gplayer *a);             /* → 0x452c10 (a tail call) */
+    void (*draw)(gplayer *a);             /* the draw step (gactdraw.c actor_draw_step; a tail call; state 0: a call) */
     void (*state1)(gplayer *a);           /* AS_BF4's tail call → 0x44e870 (actor_state1, while unported callers) */
     void (*dying1)(gplayer *a);           /* state 1's → 0x44d0e0 */
     void (*player1)(gplayer *a);          /* state 1, the first player: → 0x452680 */
+    void (*dying0)(gplayer *a);           /* state 0 (the player): → 0x44ecf0 (thiscall) */
+    void (*alive0)(gplayer *a);           /* → 0x452550 */
+    void (*land)(gplayer *a, int32_t k);  /* → 0x44b710 (thiscall, 1 argument: +0x584) */
+    void *(*effect)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
+                    float d, float e, int32_t f, int32_t g, int32_t h);   /* → 0x429a20 (cdecl, 12 arguments) */
+    void (*env)(void);                    /* the camera's subject: the environment (gregion.c genv_update; rhost: its entry
+                                           * context) */
 } gactor_calls;
 extern gactor_calls g_gactor_calls;
 
 void actor_shell(gplayer *a, uint32_t k); /* g_actor_shells[k]'s update (thiscall at its VA; FUN_ citations in gactor.c) */
 void actor_state1(gplayer *a);            /* FUN_0044e870 (thiscall: state 1) */
+void actor_state0(gplayer *a);            /* FUN_00452730 (thiscall: state 0, the player) */

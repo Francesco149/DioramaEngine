@@ -5,48 +5,183 @@
  * pointers; tools/rhost binds them. */
 #pragma once
 #include <stdint.h>
+#include <d3d9.h>
 #include "pstats.h"
+#include "rani.h"
+#include "rstate.h"
 
-typedef struct gplayer {                  /* the actor fields the camera, the exits and the checkpoint use (the player
-                                           * 0x578a80, the camera's subject 0x578a7c) */
+typedef struct gcoll {                    /* 0x2C bytes: a collision volume, chained (every GoBase's at +0xA0, gobj.flags its
+                                           * first dword; GoXx's hit volume at +0x108; 0x46c450 tests two chains) */
+    uint32_t flags;                       /* +0x00 bit 7 live; bit 0 (GoActor) the player's side (0x44c4b0) */
+    uint32_t mask;                        /* +0x04 the bits of the other's flags it collides with */
+    float r;                              /* +0x08 the radius */
+    float at[3];                          /* +0x0C the centre (GoActor: pos raised by centre_h, the motion step's) */
+    float h;                              /* +0x18 a cylinder's half-height */
+    int32_t cyl;                          /* +0x1C non-zero: a vertical cylinder (r; ±h about the centre), else a sphere */
+    uint32_t id, tag;                     /* +0x20 a contact list's key and value (0x46ca80) */
+    struct gcoll *next;                   /* +0x28 */
+} gcoll;
+
+typedef struct gcontact {                 /* a contact list's slot (0x46ca80) */
+    uint32_t id;
+    uint32_t tag;                         /* 0: free */
+} gcontact;
+
+typedef struct gmot_head {                /* a motion table's header */
+    uint8_t unk_0[8];
+    int32_t n;                            /* +0x08 its entries */
+} gmot_head;
+typedef struct gmot_tab {                 /* a channel's motion table */
+    uint8_t unk_0[4];
+    const gmot_head *head;                /* +0x04 */
+    const int32_t *ent;                   /* +0x08 head->n 20-byte entries: [0] an id, [1] its value */
+} gmot_tab;
+
+typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an actor's sprite-animation channel and motion state
+                                           * (GoActor +0x870; also 0x4a3980's): its archive's frame by entry, facing and frame,
+                                           * decoded into its own textures (gactdraw.c: 0x4023c0, 0x4024a0, 0x4025b0, 0x403a70);
+                                           * its motions (0x403b10 sets one, 0x405d30 starts it, 0x404790 steps it) */
+    const gmot_tab *tab;                  /* +0x00 the motion table (0x448ca0) */
+    anitex tex[2];                        /* +0x04 the frame's texture; [1] the paired frame's (frame flags bit 0; tex NULL: none) */
+    uint8_t unk_5c[4];
+    int32_t ani;                          /* +0x60 the archive (ani_get) */
+    int32_t cur_ani, cur_ent;             /* +0x64 what the textures hold: the archive, entry, */
+    uint32_t cur_dir, cur_frame;          /* +0x6C facing (dir + dir_ofs) and frame */
+    uint8_t dirty;                        /* +0x74 the next 0x4024a0 uploads (and clears it) */
+    uint8_t paired;                       /* +0x75 tex[1] holds the paired frame */
+    uint8_t unk_76[2];
+    int32_t id;                           /* +0x78 the current motion's id (5: a level-up doesn't heal; 9: the push-apart doesn't
+                                           * move it) */
+    int32_t unk_7c;                       /* +0x7C */
+    uint8_t unk_80[0x14];
+    int32_t ent;                          /* +0x94 the entry */
+    uint32_t dir;                         /* +0x98 the facing (0x403a70 sets it from an angle) */
+    uint32_t frame;                       /* +0x9C */
+    uint8_t unk_a0[4];
+    int32_t unk_a4;                       /* +0xA4 */
+    uint32_t dir_ofs;                     /* +0xA8 added to dir for the upload (not for the quad) */
+    float bias;                           /* +0xAC added to the frame's +0x08 (0x4023c0) */
+    uint8_t unk_b0[0xa];
+    uint8_t unk_ba;                       /* +0xBA */
+    uint8_t unk_bb[0x3d];
+    int32_t unk_f8;                       /* +0xF8 (state 0 clears it on landing) */
+    uint8_t unk_fc[4];
+    int32_t ent_ovr;                      /* +0x100 −1: none; else the entry shown … */
+    uint32_t frame_ovr;                   /* +0x104 … with this frame */
+} gchan;
+
+typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's slot): the player 0x578a80 [3], the camera's
+                                           * subject 0x578a7c, the enemies and NPCs */
     uint8_t unk_000[0x14];
-    int32_t id;                           /* +0x14 (the HUD object's owner) */
+    int32_t id;                           /* +0x014 (the HUD object's owner) */
     uint8_t unk_018[0x38];
-    float pos[3];                         /* +0x50 */
-    uint8_t unk_05c[0x78];
-    pstats stats;                         /* +0x0D4 the player's: a copy of pstate's (0x42ecf0) */
+    float pos[3];                         /* +0x050 */
+    uint8_t unk_05c[0x34];
+    float vel[3];                         /* +0x090 per frame: x, the vertical (vy through the fall's curve), z */
+    uint8_t unk_09c[4];
+    gcoll coll;                           /* +0x0A0 its collision volume (0x44c4b0 pushes it apart from the others) */
+    uint32_t ncontact;                    /* +0x0CC the contact list's slots (0x46ca80) */
+    gcontact *contacts;                   /* +0x0D0 */
+    pstats stats;                         /* +0x0D4 the player's: a copy of pstate's (0x42ecf0); byte +0x105 the tint */
     uint8_t unk_108[0x5c];
     int32_t kind;                         /* +0x164 (GoActor's record; 13 the player's) */
     uint8_t unk_168[4];
-    uint32_t flags16c;                    /* +0x16C bit 5 */
-    uint8_t unk_170[0x210];
-    float unk_380;                        /* +0x380 (+ unk_408: the camera's height on it) */
-    uint8_t unk_384[0x28];
-    uint8_t unk_3ac;                      /* +0x3AC set: out of the view cone it idles (GoActor's template) */
-    uint8_t unk_3ad[0x43];
+    uint32_t flags16c;                    /* +0x16C bit 0 no shadow, 1 the blob alone, 2 the shadow fades, 5 (exits), 9 never
+                                           * the blob, 12 the plain move, 17 the edge guard, 24 (the view-cone test) */
+    float cull_r;                         /* +0x170 the sprite's frustum sphere's radius */
+    float shadow_size;                    /* +0x174 (0x426b50) */
+    uint32_t d0, d1;                      /* +0x178 the sprite's diffuse (its top byte the alpha) and added colour */
+    D3DMATRIX world;                      /* +0x180 the sprite's: the view's yaw rotation at its point */
+    rvert28 quad[4];                      /* +0x1C0 the sprite (tex[0]) */
+    rvert28 quad2[4];                     /* +0x230 the paired frame (tex[1]) */
+    rvert28 shade[4];                     /* +0x2A0 the sprite's copy at half colour (layer 6) */
+    rvert28 shade2[4];                    /* +0x310 that copy's, for the paired frame */
+    float unk_380;                        /* +0x380 (+ unk_408: the camera's height on it) eased toward unk_384 */
+    float unk_384;                        /* +0x384 the ground + unk_408 (set on the ground) */
+    float unk_388;                        /* +0x388 down by 0.075 a frame to 0; non-zero: the added colour 0x6b3713 */
+    float face_yaw;                       /* +0x38C the yaw the channel's facing was last set from */
+    float spr_y;                          /* +0x390 the sprite's height above its base (pos y − unk_408) */
+    uint8_t unk_394[4];
+    float spr_scale;                      /* +0x398 */
+    float scr[3];                         /* +0x39C its screen point (virtual 640×480; z) under the gauge, 0x452b00 reads it */
+    uint8_t unk_3a8[4];
+    uint8_t culled;                       /* +0x3AC the sprite's sphere was outside the frustum (the template then idles it out
+                                           * of the view cone) */
+    uint8_t no_shade;                     /* +0x3AD the sprite on layer 9 without the half-colour copies */
+    uint8_t shadow_list;                  /* +0x3AE the shadow's scene triangle list (0x426b50) */
+    uint8_t pulse;                        /* +0x3AF the tint's phase (g_cos256 index + 64) */
+    float add_to[3], add_from[3];         /* +0x3B0 the added colour's blend: from → to … */
+    float add_k;                          /* +0x3C8 … by min(k, 1); k up by add_rate × the step to 1 (the motion step) */
+    float add_rate;                       /* +0x3CC non-zero: blending */
+    uint32_t add_hold;                    /* +0x3D0 whole sub-steps held at 1 before the blend ends */
+    uint32_t shadow_rgba;                 /* +0x3D4 (its alpha × the sprite's) */
+    uint32_t mode;                        /* +0x3D8 the quads' render mode (| 0x200, | 0x80 the paired frame) */
+    float ground_n[3];                    /* +0x3DC the ground triangle's normal (the shadow's, 0x426b50) */
+    uint8_t unk_3e8[8];
     float heading;                        /* +0x3F0 an exit walks 100 along it */
-    uint8_t unk_3f4[8];
+    uint8_t unk_3f4[4];
+    float push_k;                         /* +0x3F8 the push-apart's strength (0x44c4b0: × 0.7 off an actor, × 1.05 off the
+                                           * rest; at least 0.025) */
     float yaw;                            /* +0x3FC */
-    float unk_400;                        /* +0x400 a height (a GoXx floor hits within 0.05 of it) */
+    float ground_y;                       /* +0x400 the ground's height under it (a GoXx floor hits within 0.05 of it) */
     uint8_t unk_404[4];
     float unk_408;                        /* +0x408 */
-    uint8_t unk_40c[0x30];
+    float radius;                         /* +0x40C the collision sphere's (the motion step's sweep) */
+    uint8_t unk_410[4];
+    float vy;                             /* +0x414 the vertical speed */
+    uint8_t unk_418[4];
+    float move_v[3];                      /* +0x41C a velocity (0x44b810 accelerates it; a push off a non-actor zeroes x, z) */
+    float push_v[3];                      /* +0x428 the push-apart's displacement (x, z: 0x44c4b0; state 0 zeroes it in mode 5) */
+    uint8_t unk_434[8];
     float walk_to[2];                     /* +0x43C x, z */
     uint8_t unk_444[4];
     float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
-    uint8_t unk_450[0x1e];
-    uint8_t unk_46e;                      /* +0x46E (the level-up effect's argument) */
-    uint8_t unk_46f[6];
+    uint8_t unk_450[0x1c];
+    uint8_t on_ground;                    /* +0x46C */
+    uint8_t unk_46d;                      /* +0x46D (it or unk_46e, with a paired frame: the second half-colour copy) */
+    uint8_t unk_46e;                      /* +0x46E (the level-up effect's argument; the motion step: the slow fall) */
+    uint8_t unk_46f;                      /* +0x46F the motion step: no gravity, no collision */
+    uint8_t unk_470[5];
     uint8_t unk_475;                      /* +0x475 (45 when a GoXx floor hits it) */
-    uint8_t unk_476[0x62];
+    uint8_t unk_476[2];
+    int32_t unk_478;                      /* +0x478 */
+    uint8_t unk_47c[4];
+    uint32_t unk_480;                     /* +0x480 */
+    uint8_t unk_484[0xc];
+    uint32_t touch;                       /* +0x490 bit 0 landed (since the last whole sub-step: state 0 reads and clears it),
+                                           * bit 3 against an actor (0x44c4b0) */
+    uint32_t unk_494;                     /* +0x494 bit 0 toggled by a landing without a weapon effect (state 0) */
+    uint8_t unk_498[4];
+    float safe[3];                        /* +0x49C the last position on the ground */
+    uint8_t unk_4a8[0xc];
+    float plat_vel[3];                    /* +0x4B4 the ground mesh's velocity (GoMesh +0x2C8), kept off it */
+    uint8_t unk_4c0[8];
+    int32_t unk_4c8;                      /* +0x4C8 5: state 0 zeroes push_v */
+    uint8_t unk_4cc[0xc];
     float unk_4d8;                        /* +0x4D8 */
-    uint8_t unk_4dc[0xb2];
-    uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5 */
-    uint8_t unk_58f[0x125];
+    uint8_t unk_4dc[4];
+    float centre_h;                       /* +0x4E0 */
+    float vy_prev;                        /* +0x4E4 the last sub-step's vy (the move takes the mean) */
+    uint8_t unk_4e8[0x95];
+    uint8_t ground_kind;                  /* +0x57D the ground triangle's byte +0x55 */
+    int8_t tone[3];                       /* +0x57E the floor's colour under it, −128 biased (the motion step); the sprite by
+                                           * channel r, g, b: below 0 the diffuse 2v + 257, else 255 and 2v added */
+    uint8_t unk_581[3];
+    uint8_t unk_584;                      /* +0x584 (a landing's 0x44b710 argument, state 0) */
+    uint8_t unk_585[9];
+    uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5; the motion step keeps y off the sweep */
+    uint8_t rebound;                      /* +0x58F the edge guard's bounce: 1 at its start, up a whole sub-step, 0 at 21 */
+    int32_t unk_590;                      /* +0x590 */
+    uint8_t unk_594[4];
+    float alpha;                          /* +0x598 the sprite's (0..1 → its diffuse's top byte) */
+    uint8_t unk_59c[0xdb];
+    uint8_t unk_677;                      /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
+    uint8_t unk_678[0x3c];
     int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
     void *aura[4];                        /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
-    uint8_t unk_6c8[0x220];
-    int32_t unk_8e8;                      /* +0x8E8 (5: a level-up doesn't heal) */
+    uint8_t unk_6c8[0x1a8];
+    gchan spr;                            /* +0x870 the sprite's channel and motion state */
+    uint8_t unk_978[8];
 } gplayer;
 
 typedef struct gshape {                   /* a region's volume: a box about an origin, turned about y */
@@ -166,10 +301,28 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 } gentries;
 
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(gplayer) == 0x8ec && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
+_Static_assert(sizeof(gplayer) == 0x980 && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
                __builtin_offsetof(gplayer, unk_46e) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
-_Static_assert(__builtin_offsetof(gplayer, unk_3ac) == 0x3ac && __builtin_offsetof(gplayer, unk_400) == 0x400 && __builtin_offsetof(gplayer, unk_475) == 0x475, "gplayer");
+_Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
+_Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
+_Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&
+               __builtin_offsetof(gchan, ent) == 0x94 && __builtin_offsetof(gchan, unk_a4) == 0xa4 && __builtin_offsetof(gchan, dir_ofs) == 0xa8 &&
+               __builtin_offsetof(gchan, unk_ba) == 0xba && __builtin_offsetof(gchan, unk_f8) == 0xf8 && __builtin_offsetof(gchan, ent_ovr) == 0x100, "gchan");
+_Static_assert(__builtin_offsetof(gplayer, vel) == 0x90 && __builtin_offsetof(gplayer, coll) == 0xa0 && __builtin_offsetof(gplayer, ncontact) == 0xcc &&
+               __builtin_offsetof(gplayer, contacts) == 0xd0 && __builtin_offsetof(gplayer, cull_r) == 0x170 && __builtin_offsetof(gplayer, world) == 0x180 &&
+               __builtin_offsetof(gplayer, quad) == 0x1c0 && __builtin_offsetof(gplayer, shade2) == 0x310, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, unk_388) == 0x388 && __builtin_offsetof(gplayer, scr) == 0x39c && __builtin_offsetof(gplayer, culled) == 0x3ac &&
+               __builtin_offsetof(gplayer, add_to) == 0x3b0 && __builtin_offsetof(gplayer, add_rate) == 0x3cc && __builtin_offsetof(gplayer, shadow_rgba) == 0x3d4 &&
+               __builtin_offsetof(gplayer, ground_n) == 0x3dc && __builtin_offsetof(gplayer, push_k) == 0x3f8 && __builtin_offsetof(gplayer, ground_y) == 0x400, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, radius) == 0x40c && __builtin_offsetof(gplayer, vy) == 0x414 && __builtin_offsetof(gplayer, move_v) == 0x41c &&
+               __builtin_offsetof(gplayer, push_v) == 0x428 && __builtin_offsetof(gplayer, on_ground) == 0x46c && __builtin_offsetof(gplayer, unk_475) == 0x475 &&
+               __builtin_offsetof(gplayer, unk_478) == 0x478 && __builtin_offsetof(gplayer, touch) == 0x490 && __builtin_offsetof(gplayer, unk_494) == 0x494 &&
+               __builtin_offsetof(gplayer, safe) == 0x49c, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offsetof(gplayer, unk_4c8) == 0x4c8 && __builtin_offsetof(gplayer, vy_prev) == 0x4e4 &&
+               __builtin_offsetof(gplayer, ground_kind) == 0x57d && __builtin_offsetof(gplayer, tone) == 0x57e && __builtin_offsetof(gplayer, unk_584) == 0x584 &&
+               __builtin_offsetof(gplayer, rebound) == 0x58f && __builtin_offsetof(gplayer, alpha) == 0x598 && __builtin_offsetof(gplayer, unk_677) == 0x677 &&
+               __builtin_offsetof(gplayer, spr) == 0x870, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

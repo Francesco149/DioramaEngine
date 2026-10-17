@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoActor's motion step, push-apart, draw step; state 0
+- Three worktree subagents' compile-only drafts, reviewed against the asm (the push-apart and the draw step line by line, the
+  motion step's ramps / velocity / move in detail): `src/gactmove.c` `FUN_0044a810` (the ramps, the fall's curve, the plain
+  move or the collision pass — ground ray, head ray, sphere sweep, edge guard, floor colour —, gravity, the landing), with
+  the ray / sweep constructors `0x429160` / `0x4497c0` ported here (no port-side buffers handed to retail initializers);
+  `src/gactpush.c` `FUN_0044c4b0` (+ the overlap test `0x46c450`, the contact list `0x46ca80`); `src/gactdraw.c` `FUN_00452c10`
+  (+ the channel's `0x4023c0` / `0x4024a0` / `0x4025b0` / `0x403a70`, the unscale `0x4d9300`). GoActor's layout merged from the
+  three (`gregion.h` gplayer: 0x980 bytes, its sprite / motion channel `gchan` at +0x870, the collision volume `gcoll`).
+  State 0 (the player) `FUN_00452730` in `src/gactor.c`. The template's port calls the three steps directly. Quirks #33–#35.
+- Evidence: corpus --check PASS; hybrid 323 port functions → 9/9 = pure (1,829,412 motion steps and push-aparts, 1,838,004 draw steps — 1,680,462 shadows —, 317,905 state-0 updates; the edge guard's bounce and two landing motions never run); shadows: boss-1 + town-shop-2 + field-combat: ray_init 3,835,281, sweep_init 1,294,190, coll_test 11,718,366, contact_seen 15,148, chan_bias 1,300,330, chan_quad 517,270, chan_face 92,461, rs_screen_unscale 188,132, actor_fall_curve 46,272, actor_sqrt 287,896, mot_value 45,809 — 0 divergences (actor_vec3_eq never runs).
+
 ## 2026-10-17 — GoActor's template states
 - 63 of GoActor's 74 states are one form (an enemy's update) differing only in the AI routine they call: `src/gactor.c`
   `actor_shell` with the table `g_actor_shells` (generated from the IDA listing; rhost checks every state's bytes against its

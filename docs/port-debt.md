@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**69 open debts** — stub 51, simplified 18, hardcode 0, scaffold 0
+**73 open debts** — stub 54, simplified 19, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -22,7 +22,11 @@
 | `shutdown` | stub | `0x40a820` | src/app.c:334 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
-| `actor-calls` | stub | `0x44a810` | src/gactor.c:9 | the template's callees (the death, the AI routines, the motion, the push-apart, |
+| `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:22 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
+| `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
+| `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
+| `actmove-calls` | stub | `0x437aa0` | src/gactmove.c:17 | the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the |
+| `actor-calls` | stub | `0x4556d0` | src/gactor.c:19 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |

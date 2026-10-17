@@ -124,7 +124,7 @@ void xx_puff_update(gxx *o)
 static void floor_hit(gxx *o, gplayer *p)
 {
     gxx_floor *f = &o->u.floor;
-    const float dy = xf32((long double)p->unk_400 - o->pos[1]);
+    const float dy = xf32((long double)p->ground_y - o->pos[1]);
     if (!((long double)f->end - 50.0 > f->t)) return;
     const float ady = xf32(__builtin_fabsl(dy));
     if (!(ady < 0x1.99999ap-5)) return;                                 /* .rdata 0x52fea0: (double)0.05f */

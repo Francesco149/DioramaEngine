@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**526 functions / 183,677 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (19.16% of bytes); 423 with an rhost hook.
+**546 functions / 196,100 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (20.45% of bytes); 440 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -19,10 +19,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x401ab0` | `img16_rle_401AB0` | 340 | `img16_rle` | src/image.c, src/image.h |
 | `0x401cd0` | `ani_get_401CD0` | 443 | `ani_get` | src/ani.c, src/ani.h |
 | `0x401ef0` | `anitex_upload_401EF0` | 432 | `anitex_upload` | src/rani.c, src/rani.h |
+| `0x4023c0` | `ChannelSubObj__sub_4023C0` | 96 | `chan_bias` | src/gactdraw.c, src/gactdraw.h |
+| `0x402460` | `FastSqrt_402460` | 63 | `actor_sqrt` | src/gactmove.c, src/gactmove.h |
+| `0x4024a0` | `ChannelSubObj__UpdateSprite_4024A0` | 232 | `chan_upload` | src/gactdraw.c, src/gactdraw.h |
+| `0x4025b0` | `ChannelSubObj__BuildVertices_4025B0` | 319 | `chan_quad` | src/gactdraw.c, src/gactdraw.h |
 | `0x403680` | `ItemQueue__Alloc_403680` | 234 | `pool_alloc` | src/gobj.c |
 | `0x403770` | `ItemQueue__MoveToOther_403770` | 100 | `pool_free` | src/gobj.c |
 | `0x403940` | `vec3_length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
 | `0x4039a0` | `vec3_normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
+| `0x403a70` | `ChannelSubObj__SetDirection_403A70` | 159 | `chan_face` | src/gactdraw.c, src/gactdraw.h |
 | `0x406760` | `fpu_setup_406760` | 70 | `fpu_setup` | src/gload.c, src/gload.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
 | `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/rdevice.h |
@@ -100,6 +105,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x428790` | `actor_draw_428790` | 2047 |  | src/ractor.c, src/ractor.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x4290a0` | `random_f_4290A0` | 112 |  | src/crandom.c, src/crandom.h |
+| `0x429160` | `sub_429160` | 189 | `ray_init` | src/gactmove.c, src/gactmove.h |
 | `0x429a00` | `actor_draw_cb_429A00` | 17 | `actor_draw` | src/ractor.c, src/ractor.h |
 | `0x42c860` | `rf_sys_measure_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `d3dvbuf_put_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
@@ -113,6 +119,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42ec10` | `PoolManager__Remove_42EC10` | 100 | `pool_free` | src/gobj.c |
 | `0x42eca0` | `ps_stats_with_42ECA0` | 71 | `ps_stats_with` | src/pstats.c, src/pstats.h |
 | `0x42ecf0` | `ps_update_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
+| `0x434b60` | `Ballistic_434B60` | 55 | `actor_fall_curve` | src/gactmove.c, src/gactmove.h |
 | `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/rcursor.c, src/rcursor.h |
 | `0x434be0` | `Math_Cos_434BE0` | 9 |  | src/rcursor.c, src/rcursor.h |
 | `0x434d00` | `cursor_place_434D00` | 209 | `cursor_place` | src/rcursor.c, src/rcursor.h |
@@ -203,17 +210,26 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446380` | `pause_toggle_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446f50` | `str_subst_find_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
 | `0x447270` | `str_subst_apply_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x448ca0` | `ActorObj448__GetElementValue_448CA0` | 56 | `mot_value` | src/gactmove.c, src/gactmove.h |
 | `0x448da0` | `obj_dec_counts_448DA0` | 47 | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
 | `0x448ed0` | `actor_kill_448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
 | `0x448f20` | `actor_update_448F20` | 15 | `actor_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x448f30` | `gcam_subject_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
+| `0x449780` | `Vec3_Equal_449780` | 60 | `actor_vec3_eq` | src/gactmove.c, src/gactmove.h |
+| `0x4497c0` | `sub_4497C0` | 186 | `sweep_init` | src/gactmove.c, src/gactmove.h |
+| `0x44a810` | `sub_44A810` | 3647 | `actor_move` | src/gactmove.c, src/gactmove.h |
+| `0x44c3a0` | `fsin_44C3A0` | 9 |  | src/gactpush.c |
+| `0x44c3b0` | `fcos_44C3B0` | 9 |  | src/gactpush.c |
+| `0x44c4b0` | `sub_44C4B0` | 2697 | `act_push` | src/gactpush.c, src/gactpush.h |
 | `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
+| `0x452730` | `state0_of_448F20_452730` | 801 | `actor_state0` | src/gactor.c, src/gactor.h |
+| `0x452c10` | `sub_452C10` | 2747 | `actor_draw_step` | src/gactdraw.c, src/gactdraw.h |
 | `0x456610` | `state71_of_448F20_456610` | 258 | `actor_shell` | src/gactor.c |
 | `0x456970` | `state72_of_448F20_456970` | 258 | `actor_shell` | src/gactor.c |
 | `0x456a80` | `state6_of_448F20_456A80` | 236 | `actor_shell` | src/gactor.c |
@@ -277,6 +293,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4695d0` | `state44_of_448F20_4695D0` | 243 | `actor_shell` | src/gactor.c |
 | `0x469ab0` | `state45_of_448F20_469AB0` | 243 | `actor_shell` | src/gactor.c |
 | `0x46c1f0` | `state49_of_448F20_46C1F0` | 243 | `actor_shell` | src/gactor.c |
+| `0x46c3d0` | `fcos_46C3D0` | 9 |  | src/gactpush.c |
+| `0x46c450` | `sub_46C450` | 775 | `coll_test` | src/gactpush.c, src/gactpush.h |
+| `0x46ca80` | `sub_46CA80` | 122 | `contact_seen` | src/gactpush.c, src/gactpush.h |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `boss1_draw_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `boss1_part_draw_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
@@ -437,6 +456,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8fc0` | `rs_upload_glow_4D8FC0` | 148 | `rs_upload_glow` | src/rxform.c, src/rxform.h |
 | `0x4d9110` | `rs_scene_reset_4D9110` | 195 | `rs_scene_reset` | src/rscene.c, src/rscene.h |
 | `0x4d91e0` | `rs_c3_reset_4D91E0` | 39 | `rs_c3_reset` | src/rscene.c, src/rscene.h |
+| `0x4d9300` | `sub_4D9300` | 192 | `rs_screen_unscale` | src/gactdraw.c, src/gactdraw.h |
 | `0x4d93c0` | `rt_snap_4D93C0` | 152 | `rt_snap` | src/rtext.c, src/rtext.h |
 | `0x4d9460` | `rs_screen_scale_4D9460` | 192 | `rs_screen_scale` | src/rsprite.c, src/rsprite.h |
 | `0x4d9600` | `sub_4D9600` | 119 | `rs_bind_vb_tl_ds` | src/rstate.c, src/rstate.h |

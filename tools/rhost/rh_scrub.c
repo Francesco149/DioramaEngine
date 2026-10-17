@@ -304,6 +304,12 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x49b627u, 0 }, { 0x49b663u, 0 }, { 0x49b68fu, 0 }, { 0x49b6a0u, 0 }, { 0x49b7f5u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's attack start 0x44c3c0 and hit test */
     { 0x4b7e58u, 0 }, { 0x4b7429u, 0 }, { 0x4b7443u, 0 },
+    /* GoActor's motion step 0x44a810 (gactmove.c): its collision queries and motion calls; its draw step 0x452c10 (gactdraw.c):
+     * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
+    { 0x44aacdu, 0 }, { 0x44abc7u, 0 }, { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b08au, 0 }, { 0x44b0cbu, 0 },
+    { 0x44b477u, 0 }, { 0x44b49fu, 0 }, { 0x44b519u, 0 }, { 0x44b531u, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
+    { 0x45358au, 0 },
+    { 0x452780u, 0 }, { 0x452787u, 0 }, { 0x4527abu, 0 }, { 0x4527fau, 0 }, { 0x45283du, 0 }, { 0x45299du, 0 },
     /* GoWndText's update 0x49e700 (gwndtext.c): its sounds */
     { 0x49e7ddu, 0 }, { 0x49e817u, 0 }, { 0x49e8c1u, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */

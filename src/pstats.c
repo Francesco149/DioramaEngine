@@ -221,7 +221,7 @@ void ps_update(void)
         ps_equip_fx(&ps->stats, &ps->equip, (pequip_fx *)&ps->equip);   /* the effects: the equip block's first 0x40 bytes */
         if (ps->stats.max_hp < ps->stats.hp) ps->stats.hp = ps->stats.max_hp;
         pl = *g_ps_update.player;
-        if (up && pl && pl->stats.hp >= 1.0f && pl->unk_8e8 != 5) c->heal(pl, 9999.0f);   /* .rdata 0x52fbf8 */
+        if (up && pl && pl->stats.hp >= 1.0f && pl->spr.id != 5) c->heal(pl, 9999.0f);   /* .rdata 0x52fbf8 */
     }
     pl = *g_ps_update.player;
     if (ps->dirty & 0x40) {

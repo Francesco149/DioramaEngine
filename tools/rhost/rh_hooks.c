@@ -78,6 +78,9 @@
 #include "gwnddialog.h"
 #include "gxx.h"
 #include "gactor.h"
+#include "gactmove.h"
+#include "gactpush.h"
+#include "gactdraw.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -146,7 +149,9 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
+       H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
+       H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
@@ -356,7 +361,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_ASHELL, GC_ASTATE1 };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -878,13 +883,14 @@ static void rep_xx(hframe *f)
  * (entry − 8: the view cone, the AI, 0x454f10, 0x453b60, 0x44e4c0); state 1's is `push esi` throughout; the draw step and
  * an AS_BF4 / AS_C10 state's hand-over to state 1 are tail jmps at the entry ESP (the gate at entry + 4, the return slot
  * kept). State 1's port is called directly for the hand-over (its context: the template's entry ESP). */
-static long g_as[20];    /* template updates, state 1 updates; gates: dying sub870 cone ai 454f10 453b60 idle move push hit 44b810 draw
+static long g_as[24];    /* template updates, state 1 updates; gates: dying sub870 cone ai 454f10 453b60 idle move push hit 44b810 draw
                           * dying1 player1; hand-overs */
 static uint32_t gate_sp_as(int k, int live)
 {
-    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_ASHELL && g_gc_kind[g_gc_n - 1] != GC_ASTATE1))
+    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_ASHELL && g_gc_kind[g_gc_n - 1] != GC_ASTATE1 && g_gc_kind[g_gc_n - 1] != GC_ASTATE0))
         rh_fatal("gates: a GoActor state call site outside its update");
     g_as[k]++;
+    if (g_gc_kind[g_gc_n - 1] == GC_ASTATE0) return g_gc_esp[g_gc_n - 1] - 0x30;   /* SEH frame, sub esp 18h, 3 pushes */
     return g_gc_esp[g_gc_n - 1] - (live && g_gc_kind[g_gc_n - 1] == GC_ASHELL ? 8u : 4u);
 }
 static void b_as_call(int k, int live, uint32_t fn, gplayer *a) { gate_call(fn, gate_sp_as(k, live), A(a), NULL, 0); }
@@ -895,19 +901,21 @@ static void b_as_ai(gplayer *a, uint32_t va) { b_as_call(5, 1, va, a); }
 static void b_as_454f10(gplayer *a) { b_as_call(6, 1, 0x454f10u, a); }
 static void b_as_453b60(gplayer *a) { b_as_call(7, 1, 0x453b60u, a); }
 static void b_as_idle(gplayer *a) { b_as_call(8, 1, 0x44e4c0u, a); }
-static void b_as_move(gplayer *a) { b_as_call(9, 0, 0x44a810u, a); }
-static void b_as_push(gplayer *a) { b_as_call(10, 0, 0x44c4b0u, a); }
 static int32_t b_as_hit(int32_t pl, void *o, const float *at, float r)
 {
     uint32_t v[4] = { (uint32_t)pl, A(o), A(at), 0 }; memcpy(&v[3], &r, 4);
     return (int32_t)gate_call(0x46f0a0u, gate_sp_as(11, 0), 0, v, 4);
 }
 static void b_as_44b810(gplayer *a) { b_as_call(12, 0, 0x44b810u, a); }
-static void b_as_draw(gplayer *a)
+static void b_as_dying0(gplayer *a) { b_as_call(9, 0, 0x44ecf0u, a); }
+static void b_as_alive0(gplayer *a) { b_as_call(10, 0, 0x452550u, a); }
+static void b_as_land(gplayer *a, int32_t k) { const uint32_t v[1] = { (uint32_t)k }; gate_call(0x44b710u, gate_sp_as(13, 0), A(a), v, 1); }
+static void *b_as_effect(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
+                         float e, int32_t f, int32_t g, int32_t h)
 {
-    const uint32_t sp = gate_sp_as(13, 0) + 8u, ret = G32(sp - 4);   /* the entry ESP + 4 */
-    gate_call(0x452c10u, sp, A(a), NULL, 0);
-    G32(sp - 4) = ret;
+    uint32_t w[12] = { (uint32_t)id, A(at), A(v), A(scale), (uint32_t)b, (uint32_t)c, A(stats), 0, 0, (uint32_t)f, (uint32_t)g, (uint32_t)h };
+    memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
+    return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_as(17, 0), 0, w, 12);
 }
 static void b_as_dying1(gplayer *a) { b_as_call(14, 0, 0x44d0e0u, a); }
 static void b_as_player1(gplayer *a) { b_as_call(15, 0, 0x452680u, a); }
@@ -923,10 +931,160 @@ static void rep_actor(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
     if (f->h == &H[H_ASTATE1]) { g_as[1]++; gc_push(GC_ASTATE1, f->esp); actor_state1(a); gc_pop(); return; }
+    if (f->h == &H[H_ASTATE0]) { g_as[18]++; gc_push(GC_ASTATE0, f->esp); actor_state0(a); gc_pop(); return; }
     g_as[0]++;
     gc_push(GC_ASHELL, f->esp);
     actor_shell(a, (uint32_t)(f->h - &H[H_ASHELL]));
     gc_pop();
+}
+/* GoActor's motion step 0x44a810, push-apart 0x44c4b0 and draw step 0x452c10 (src/gactmove.c, gactpush.c, gactdraw.c):
+ * entry hooks (replace only), also called directly by the template states' port (their contexts: the motion's entry at the
+ * template's entry − 8, the draw's — a tail jmp — at its entry). Gates: the motion's 12 sites at its entry − 0x24C (sub esp,
+ * 23Ch; push ebp, edi, ebx, esi), the draw's shadow 0x426b50 at ((entry − 4) & ~15) − 0x90 (push ebp; and esp, −16; sub esp,
+ * 84h; push ebx, esi, edi). Their helpers: shadows (a region + EAX / AL / st0) + replace. */
+static long g_ga[24];    /* motion, push, draw updates; gates: hit-fall hit-head sweep-free sweep-back-free hit-floor tri mot-fall
+                          * mot-fall-start mot-land1 mot-land2 mot-land2-run mot-land-start shadow; direct calls move push draw */
+static uint32_t gate_sp_amove(int k)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_AMOVE) rh_fatal("gates: a motion-step call site outside 0x44a810");
+    g_ga[k]++;
+    return g_gc_esp[g_gc_n - 1] - 0x24c;
+}
+static uint8_t b_am_q1(int k, uint32_t fn, const void *p) { const uint32_t v[1] = { A(p) }; return (uint8_t)gate_call(fn, gate_sp_amove(k), 0, v, 1); }
+static uint8_t b_am_hit_fall(gray *r) { return b_am_q1(3, 0x437aa0u, r); }
+static uint8_t b_am_hit_head(gray *r) { return b_am_q1(4, 0x437aa0u, r); }
+static uint8_t b_am_sweep_free(gsweep *s) { return b_am_q1(5, 0x437020u, s); }
+static uint8_t b_am_sweep_back_free(gsweep *s) { return b_am_q1(6, 0x437020u, s); }
+static uint8_t b_am_hit_floor(gray *r) { return b_am_q1(7, 0x437bd0u, r); }
+static uint8_t b_am_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t, float *u, float *v)
+{
+    const uint32_t a[8] = { A(from), A(dir), A(v0), A(v1), A(v2), A(t), A(u), A(v) };
+    return (uint8_t)gate_call(0x4e8140u, gate_sp_amove(8), 0, a, 8);
+}
+static uint8_t b_am_mot(int k, void *mot, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; return (uint8_t)gate_call(0x403b10u, gate_sp_amove(k), A(mot), v, 2); }
+static uint8_t b_am_mot_fall(void *mot, int32_t id, int32_t b) { return b_am_mot(9, mot, id, b); }
+static uint8_t b_am_mot_land1(void *mot, int32_t id, int32_t b) { return b_am_mot(11, mot, id, b); }
+static uint8_t b_am_mot_land2(void *mot, int32_t id, int32_t b) { return b_am_mot(12, mot, id, b); }
+static void b_am_start(int k, void *mot, gplayer *a, int32_t n) { const uint32_t v[2] = { A(a), (uint32_t)n }; gate_call(0x405d30u, gate_sp_amove(k), A(mot), v, 2); }
+static void b_am_mot_fall_start(void *mot, gplayer *a, int32_t n) { b_am_start(10, mot, a, n); }
+static void b_am_mot_land_start(void *mot, gplayer *a, int32_t n) { b_am_start(14, mot, a, n); }
+static void b_am_mot_land2_run(void *mot, gplayer *a) { const uint32_t v[1] = { A(a) }; gate_call(0x404790u, gate_sp_amove(13), A(mot), v, 1); }
+static int32_t b_ad_shadow(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n, int32_t blob)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_ADRAW) rh_fatal("gates: the draw step's shadow outside 0x452c10");
+    g_ga[15]++;
+    uint32_t v[8] = { (uint32_t)list, rgba, A(at), 0, 0, (uint32_t)fade, A(n), (uint32_t)blob };
+    memcpy(&v[3], &size, 4); memcpy(&v[4], &ground, 4);
+    return (int32_t)gate_call(0x426b50u, ((g_gc_esp[g_gc_n - 1] - 4u) & ~15u) - 0x90u, 0, v, 8);
+}
+/* the template states' port calling the ported steps directly (gactor.c g_gactor_calls): their retail entry ESPs */
+static int as_kind(void)
+{
+    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_ASHELL && g_gc_kind[g_gc_n - 1] != GC_ASTATE1 && g_gc_kind[g_gc_n - 1] != GC_ASTATE0))
+        rh_fatal("a GoActor step outside a GoActor state");
+    return g_gc_kind[g_gc_n - 1];
+}
+static void b_as_move_p(gplayer *a)   /* a call at the template's entry − 4 (state 0: its body, entry − 0x30) */
+{
+    const int k = as_kind();
+    g_ga[16]++;
+    gc_push(GC_AMOVE, g_gc_esp[g_gc_n - 1] - (k == GC_ASTATE0 ? 0x34u : 8u));
+    actor_move(a);
+    gc_pop();
+}
+static void b_as_push_p(gplayer *a) { g_ga[17]++; act_push(a); }
+static void b_as_env(void)   /* the environment's port called by a GoActor state's port: its entry context (the call's ESP − 4) */
+{
+    const int k = as_kind();
+    gc_push(GC_ENVUPD, g_gc_esp[g_gc_n - 1] - (k == GC_ASTATE0 ? 0x34u : 8u));
+    genv_update();
+    gc_pop();
+}
+static void b_as_draw_p(gplayer *a)   /* the template's tail jmp at its entry ESP (state 0: a call at its body) */
+{
+    const int k = as_kind();
+    g_ga[18]++;
+    gc_push(GC_ADRAW, g_gc_esp[g_gc_n - 1] - (k == GC_ASTATE0 ? 0x34u : 0u));
+    actor_draw_step(a);
+    gc_pop();
+}
+static void rep_ga(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    float x; memcpy(&x, &f->a[0], 4);
+    switch (f->h - H) {
+    case H_AMOVE: g_ga[0]++; gc_push(GC_AMOVE, f->esp); actor_move(o); gc_pop(); break;
+    case H_APUSH: g_ga[1]++; act_push(o); break;
+    case H_ADRAW: g_ga[2]++; gc_push(GC_ADRAW, f->esp); actor_draw_step(o); gc_pop(); break;
+    case H_RAY_INIT: f->r_eax = A(ray_init(o, (const float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1])); break;
+    case H_SWEEP_INIT: { float r; memcpy(&r, &f->a[2], 4); f->r_eax = A(sweep_init(o, (const float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1], r)); break; }
+    case H_COLL_TEST: f->r_eax = (uint32_t)coll_test((gcoll_hit *)(uintptr_t)f->a[0], (const gcoll *)(uintptr_t)f->a[1], (const gcoll *)(uintptr_t)f->a[2]); break;
+    case H_CONTACT_SEEN: f->r_eax = (f->r_eax & ~0xffu) | contact_seen(o, (const void *)(uintptr_t)f->a[0], (const gcoll *)(uintptr_t)f->a[1]); break;
+    case H_CHAN_BIAS: f->r_st0 = chan_bias(o); break;
+    case H_CHAN_UPLOAD: f->r_eax = (f->r_eax & ~0xffu) | chan_upload(o); break;
+    case H_CHAN_QUAD: {
+        float sk, sc; memcpy(&sk, &f->a[1], 4); memcpy(&sc, &f->a[5], 4);
+        f->r_eax = A(chan_quad(o, (rvert28 *)(uintptr_t)f->a[0], sk, f->a[2], f->a[3], (int32_t)f->a[4], sc));
+        break;
+    }
+    case H_CHAN_FACE: f->r_eax = (uint32_t)chan_face(o, x); break;
+    case H_SCREEN_UNSCALE: rs_screen_unscale((int32_t)f->a[0], (float *)(uintptr_t)f->a[1], (int32_t)f->a[2]); break;
+    case H_FALL_CURVE: f->r_st0 = actor_fall_curve(x); break;
+    case H_ACTOR_SQRT: f->r_st0 = actor_sqrt((const float *)(uintptr_t)f->a[0]); break;
+    case H_VEC3_EQ: f->r_eax = (f->r_eax & ~0xffu) | actor_vec3_eq((const float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1]); break;
+    case H_MOT_VALUE: f->r_eax = (uint32_t)mot_value(o); break;
+    }
+}
+/* the bytes each helper writes (its shadow compares them and its result) */
+static int ga_region(hframe *f, uint8_t **p, size_t *n)
+{
+    switch (f->h - H) {
+    case H_RAY_INIT: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gray); return 1;
+    case H_SWEEP_INIT: *p = (uint8_t *)(uintptr_t)f->ecx; *n = sizeof(gsweep); return 1;
+    case H_COLL_TEST: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = sizeof(gcoll_hit); return 1;
+    case H_CONTACT_SEEN: *p = (uint8_t *)(uintptr_t)G32(f->ecx + 0xd0); *n = 8u * G32(f->ecx + 0xcc); return *n != 0;
+    case H_CHAN_QUAD: *p = (uint8_t *)(uintptr_t)f->a[0]; *n = 4 * sizeof(rvert28); return 1;
+    case H_CHAN_FACE: *p = (uint8_t *)(uintptr_t)(f->ecx + 0x98); *n = 4; return 1;
+    case H_SCREEN_UNSCALE: *p = (uint8_t *)(uintptr_t)f->a[1]; *n = f->a[0] ? (f->a[0] - 1u) * f->a[2] + 8u : 0; return (int32_t)f->a[0] > 0 && f->a[0] < 64;
+    }
+    return 0;
+}
+static long g_gas[8];    /* compared: ray inits, sweep inits, coll tests (hits), contact checks, quads, faces, unscales */
+static void pre_ga(hframe *f)
+{
+    uint8_t *p; size_t n;
+    if (!ga_region(f, &p, &n)) return;
+    if ((f->buf = malloc(3 * n))) { f->n = n; memcpy(f->buf, p, n); }
+}
+static void post_ga(hframe *f)
+{
+    uint8_t *p = NULL; size_t n = 0;
+    const int has = ga_region(f, &p, &n);
+    if (has && !f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = has ? pre + n : NULL, *port = has ? ret + n : NULL;
+    if (has) { memcpy(ret, p, n); memcpy(p, pre, n); }
+    const uint32_t eax = f->r_eax; const double st0 = f->r_st0;
+    rep_ga(f);
+    const uint32_t peax = f->r_eax; const double pst0 = f->r_st0;
+    f->r_eax = eax; f->r_st0 = st0;
+    if (has) { memcpy(port, p, n); memcpy(p, ret, n); }
+    f->h->compared++;
+    switch (f->h - H) {
+    case H_RAY_INIT: g_gas[0]++; break;
+    case H_SWEEP_INIT: g_gas[1]++; break;
+    case H_COLL_TEST: g_gas[2]++; g_gas[3] += eax != 0; break;
+    case H_CONTACT_SEEN: g_gas[4]++; break;
+    case H_CHAN_QUAD: g_gas[5]++; break;
+    case H_CHAN_FACE: g_gas[6]++; break;
+    case H_SCREEN_UNSCALE: g_gas[7]++; break;
+    }
+    const int al = f->h == &H[H_CONTACT_SEEN] || f->h == &H[H_VEC3_EQ];
+    if (f->h->fret ? memcmp(&st0, &pst0, 8) != 0 : al ? (uint8_t)eax != (uint8_t)peax : eax != peax)
+        diverged(f->h, "result: retail %08x %.9g, port %08x %.9g", eax, st0, peax, pst0);
+    else if (has && memcmp(port, ret, n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%08x +%x: retail %02x port %02x", A(p), (unsigned)i, ret[i], port[i]);
+    }
 }
 /* each template state's bytes = its form's reference state's but for its rel32 call / jmp targets (the AI's = its table
  * entry's): what makes one port function with fixed call offsets stand for 63 retail ones */
@@ -1127,9 +1285,21 @@ static void bind_port(void)
     g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_attack, b_xx_hit_attack };
     g_gactor = (gactor_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x577d06u, (const uint8_t *)(uintptr_t)0x578c01u,
                               (const uint8_t *)(uintptr_t)0x578c00u, (gplayer *const *)(uintptr_t)0x578a80u, (gplayer *const *)(uintptr_t)0x578a7cu,
-                              (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u };
-    g_gactor_calls = (gactor_calls){ b_as_dying, b_as_sub870, b_as_cone, b_as_ai, b_as_454f10, b_as_453b60, b_as_idle, b_as_move, b_as_push,
-                                     b_as_hit, b_as_44b810, b_as_draw, b_as_state1, b_as_dying1, b_as_player1 };
+                              (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u,
+                              (const float *)(uintptr_t)0x537390u, (uint32_t *)(uintptr_t)0x5a09dcu, (float *)(uintptr_t)0x5a09d0u,
+                              (const int32_t *)(uintptr_t)0x579ce4u, (const float *)(uintptr_t)0x5799bcu };
+    g_gactor_calls = (gactor_calls){ b_as_dying, b_as_sub870, b_as_cone, b_as_ai, b_as_454f10, b_as_453b60, b_as_idle, b_as_move_p, b_as_push_p,
+                                     b_as_hit, b_as_44b810, b_as_draw_p, b_as_state1, b_as_dying1, b_as_player1, b_as_dying0, b_as_alive0,
+                                     b_as_land, b_as_effect, b_as_env };
+    g_gactmove = (gactmove_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const float *)(uintptr_t)0x5677ccu, (const int32_t *)(uintptr_t)0x5a1d38u,
+                                  (const int32_t *)(uintptr_t)0x5a1d3cu };
+    g_gactmove_calls = (gactmove_calls){ b_am_hit_fall, b_am_hit_head, b_am_sweep_free, b_am_sweep_back_free, b_am_hit_floor, b_am_tri,
+                                         b_am_mot_fall, b_am_mot_fall_start, b_am_mot_land1, b_am_mot_land2, b_am_mot_land2_run, b_am_mot_land_start };
+    g_gactpush = (gactpush_refs){ (const int32_t *)(uintptr_t)0x579c10u, (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x5377d0u };
+    g_gactdraw = (gactdraw_refs){ (gplayer *const *)(uintptr_t)0x578a7cu, (gplayer *const *)(uintptr_t)0x578a80u, (float *)(uintptr_t)0x578c18u,
+                                  (const int32_t *)(uintptr_t)0x579c10u, (const int32_t *)(uintptr_t)0x579bf4u, (const float *)(uintptr_t)0x531258u,
+                                  (void (*)(drawrec *, uint32_t))(uintptr_t)0x452b00u };
+    g_gactdraw_calls = (gactdraw_calls){ b_ad_shadow };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
     g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                                   (const int32_t *)(uintptr_t)0x579d04u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
@@ -3814,6 +3984,23 @@ static hook_t H[H_N] = {
     [H_XX_PUFF]         = { "xx_puff_update",      0x4a7250u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 19 */
     [H_XX_LIGHT]        = { "xx_light_update",     0x4a3eb0u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 20 */
     [H_ASTATE1]         = { "actor_state1",        0x44e870u, 0, NULL, NULL, rep_actor, .entry = 1 },   /* GoActor state 1 */
+    [H_ASTATE0]         = { "actor_state0",        0x452730u, 0, NULL, NULL, rep_actor, .entry = 1 },   /* state 0 (the player) */
+    [H_AMOVE]           = { "actor_move",          0x44a810u, 0, NULL, NULL, rep_ga, .entry = 1 },
+    [H_APUSH]           = { "act_push",            0x44c4b0u, 0, NULL, NULL, rep_ga, .entry = 1 },
+    [H_ADRAW]           = { "actor_draw_step",     0x452c10u, 0, NULL, NULL, rep_ga, .entry = 1 },
+    [H_RAY_INIT]        = { "ray_init",            0x429160u, 8, pre_ga, post_ga, rep_ga },
+    [H_SWEEP_INIT]      = { "sweep_init",          0x4497c0u, 12, pre_ga, post_ga, rep_ga },
+    [H_COLL_TEST]       = { "coll_test",           0x46c450u, 0, pre_ga, post_ga, rep_ga },
+    [H_CONTACT_SEEN]    = { "contact_seen",        0x46ca80u, 8, pre_ga, post_ga, rep_ga },
+    [H_CHAN_BIAS]       = { "chan_bias",           0x4023c0u, 0, pre_ga, post_ga, rep_ga, .fret = 1 },
+    [H_CHAN_UPLOAD]     = { "chan_upload",         0x4024a0u, 0, NULL, NULL, rep_ga },   /* D3D: replace only */
+    [H_CHAN_QUAD]       = { "chan_quad",           0x4025b0u, 0x18, pre_ga, post_ga, rep_ga },
+    [H_CHAN_FACE]       = { "chan_face",           0x403a70u, 4, pre_ga, post_ga, rep_ga },
+    [H_SCREEN_UNSCALE]  = { "rs_screen_unscale",   0x4d9300u, 0, pre_ga, post_ga, rep_ga },
+    [H_FALL_CURVE]      = { "actor_fall_curve",    0x434b60u, 0, pre_ga, post_ga, rep_ga, .fret = 1 },
+    [H_ACTOR_SQRT]      = { "actor_sqrt",          0x402460u, 0, pre_ga, post_ga, rep_ga, .fret = 1 },
+    [H_VEC3_EQ]         = { "actor_vec3_eq",       0x449780u, 0, pre_ga, post_ga, rep_ga },
+    [H_MOT_VALUE]       = { "mot_value",           0x448ca0u, 0, pre_ga, post_ga, rep_ga },
     [H_RV_DEPTH]        = { "rv_depth_in",         0x4c5720u, 0, pre_xx, post_xx, rep_xx },
     [H_RS_LIGHT_SET]    = { "rs_light_set",        0x436240u, 0, pre_xx, post_xx, rep_xx },
     [H_EMOTION_UPDATE]  = { "emotion_update",      0x48d800u, 0, NULL, NULL, rep_emotion_update, .entry = 1 },   /* GoEmotion's slot 2 */
@@ -4027,9 +4214,17 @@ void rh_hooks_report(void)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
     if (H[H_ASHELL].mode == 2 || H[H_ASTATE1].mode == 2)
-        rh_log("hook-note actor template %ld state1 %ld; gates dying %ld sub870 %ld cone %ld ai %ld 454f10 %ld 453b60 %ld idle %ld move %ld "
-               "push %ld hit %ld 44b810 %ld draw %ld dying1 %ld player1 %ld; hand-overs %ld\n", g_as[0], g_as[1], g_as[2], g_as[3], g_as[4],
-               g_as[5], g_as[6], g_as[7], g_as[8], g_as[9], g_as[10], g_as[11], g_as[12], g_as[13], g_as[14], g_as[15], g_as[16]);
+        rh_log("hook-note actor template %ld state1 %ld; gates dying %ld sub870 %ld cone %ld ai %ld 454f10 %ld 453b60 %ld idle %ld dying0 %ld "
+               "alive0 %ld hit %ld 44b810 %ld land %ld dying1 %ld player1 %ld; hand-overs %ld; state0 %ld effect %ld\n", g_as[0], g_as[1], g_as[2], g_as[3], g_as[4],
+               g_as[5], g_as[6], g_as[7], g_as[8], g_as[9], g_as[10], g_as[11], g_as[12], g_as[13], g_as[14], g_as[15], g_as[16], g_as[18], g_as[17]);
+    if (H[H_AMOVE].mode == 2 || H[H_ADRAW].mode == 2)
+        rh_log("hook-note actor steps move %ld push %ld draw %ld (direct %ld %ld %ld); motion gates hit-fall %ld hit-head %ld sweep %ld sweep-back %ld "
+               "hit-floor %ld tri %ld mot-fall %ld fall-start %ld land1 %ld land2 %ld land2-run %ld land-start %ld; draw shadow %ld\n",
+               g_ga[0], g_ga[1], g_ga[2], g_ga[16], g_ga[17], g_ga[18], g_ga[3], g_ga[4], g_ga[5], g_ga[6], g_ga[7], g_ga[8], g_ga[9], g_ga[10],
+               g_ga[11], g_ga[12], g_ga[13], g_ga[14], g_ga[15]);
+    if (H[H_RAY_INIT].mode == 1 || H[H_COLL_TEST].mode == 1)
+        rh_log("hook-note actor helpers compared ray %ld sweep %ld coll %ld (hits %ld) contact %ld quad %ld face %ld unscale %ld\n", g_gas[0], g_gas[1],
+               g_gas[2], g_gas[3], g_gas[4], g_gas[5], g_gas[6], g_gas[7]);
     if (H[H_XX_DRIFT].mode == 2 || H[H_XX_LIGHT].mode == 2)
         rh_log("hook-note xx updates drift %ld floor %ld (hitting %ld) banner %ld spin %ld attack %ld puff %ld light %ld; gates spin-hit %ld "
                "attack-start %ld attack-hit %ld\n", g_xxu[0], g_xxu[1], g_xxu[10], g_xxu[2], g_xxu[3], g_xxu[4], g_xxu[5], g_xxu[6], g_xxu[7],

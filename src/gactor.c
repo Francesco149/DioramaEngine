@@ -1,19 +1,35 @@
 /* gactor.c — GoActor's per-state updates. See gactor.h. */
 #include "gactor.h"
 #include "gregion.h"
+#include "gactdraw.h"
+#include "gactmove.h"
+#include "gactpush.h"
+#include "gmath.h"
+#include "pstats.h"
+#include <string.h>
 
 static uint8_t s_paused, s_paused2, s_whole, s_follow;
 static gplayer *s_players[3], *s_subject;
-static int32_t s_calm, s_bf4, s_c10;
-gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10 };
-/* PORT-DEBT(actor-calls, stub, 0x44a810): the template's callees (the death, the AI routines, the motion, the push-apart,
- * the hit test, the draw step, …) are not ported — the port's own build runs none of them */
+static int32_t s_calm, s_bf4, s_c10, s_clamp_on;
+static const float s_zero3[3];
+static uint32_t s_fx_guard;
+static float s_fx_scale[3], s_clamp[4];
+gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
+                         s_fx_scale, &s_clamp_on, s_clamp };
+/* PORT-DEBT(actor-calls, stub, 0x4556d0): the template's other callees (the death, the AI routines, the view cone, 0x454f10,
+ * 0x453b60, the idle, the hit test, 0x44b810; state 0's life / death, landing, effect) are not ported — the port's own build
+ * runs none of them */
 static void no_a(gplayer *a) {}
 static void no_o(void *o, gplayer *a) {}
 static int no_cone(const float *pos, float r) { return 1; }
 static void no_ai(gplayer *a, uint32_t va) {}
 static int32_t no_hit(int32_t players, void *o, const float *at, float r) { return 0; }
-gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, no_a, no_a, no_hit, no_a, no_a, no_a, no_a, no_a };
+static void no_land(gplayer *a, int32_t k) {}
+static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
+                   float e, int32_t f, int32_t g, int32_t h) { return 0; }
+gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, no_hit, no_a, actor_draw_step,
+                                actor_state1, no_a, no_a, no_a, no_a, no_land, no_fx, genv_update };
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
  * state 3 / 6 / 62 / 71 — but for its call targets; rhost checks the bytes at start-up) */
@@ -106,7 +122,7 @@ void actor_shell(gplayer *a, uint32_t k)
                 c->sub870((uint8_t *)a + 0x870, a);
             } else {
                 uint8_t out = 0;
-                if (a->unk_3ac && !(a->flags16c & 0x1000000u) && !c->in_cone(a->pos, 5.0f)) out = 1;   /* .rdata 0x5312dc */
+                if (a->culled && !(a->flags16c & 0x1000000u) && !c->in_cone(a->pos, 5.0f)) out = 1;   /* .rdata 0x5312dc */
                 if (!*g->calm && !out) {
                     if (s->kind != AS_NOAI) c->ai(a, s->ai);
                     c->u454f10(a);
@@ -119,7 +135,7 @@ void actor_shell(gplayer *a, uint32_t k)
             c->u44b810(a);
         } else c->move(a);
     }
-    if (a == *g->subject) genv_update();
+    if (a == *g->subject) c->env();
     if (*g->follow) c->draw(a);
 }
 
@@ -141,6 +157,69 @@ void actor_state1(gplayer *a)
             c->u44b810(a);
         } else c->move(a);
     }
-    if (a == *g->subject) genv_update();
+    if (a == *g->subject) c->env();
+    if (*g->follow) c->draw(a);
+}
+
+/* FUN_00452730 (state 0: the player's update; a C++ EH frame for its function-static, a /GS cookie): frozen by 0x577d07;
+ * on a whole sub-step, alive (hp ≥ 1: fcomp 1.0, hp: jnz — NaN alive) 0x452550, else 0x44ecf0; the motion, the push-apart,
+ * the hit test (attacks the enemies: 0), in mode 5 (+0x4C8) push_v zeroed (from .rdata 0x537390 [3], zeros), 0x44b810; not
+ * whole, the motion only. Landed since the last whole sub-step (touch bit 0): touch cleared; unless +0x46D / +0x46E the
+ * landing's 0x44b710 (+0x584); +0x968 = 0; with +0x677 a weapon-change effect by the motion id (0x107 / 0x10E / 0x115:
+ * 4 / 2 / 3 below 6 of 0x579a34 / 0x579a44 / 0x579a54, else 84 / 82 / 83; 0x11C: 85), +0x677 cleared — an effect (0x429a20
+ * at 0.6 ahead along the yaw, 0.2 above the ground, its static scale 0.75 set once) or +0x494's bit 0 toggled. While
+ * 0x579ce4 the position is clamped to the box 0x5799bc..0x5799c8 (x, z). Then as the template: the environment, the draw. */
+void actor_state0(gplayer *a)
+{
+    const gactor_refs *g = &g_gactor;
+    const gactor_calls *c = &g_gactor_calls;
+    if (!*g->paused) {
+        if (*g->whole) {
+            if (1.0f > a->stats.hp) c->dying0(a);
+            else c->alive0(a);
+            c->move(a);
+            c->push(a);
+            c->hit(0, a, a->pos, a->yaw);
+            if (a->unk_4c8 == 5) memcpy(a->push_v, g->zero3, 12);         /* fld; fstp: the floats' bits through x87 */
+            c->u44b810(a);
+        } else c->move(a);
+        if (a->touch & 1) {
+            a->touch = 0;
+            if (!a->unk_46d && !a->unk_46e) c->land(a, a->unk_584);
+            int32_t fx = 0;
+            a->spr.unk_f8 = 0;                                                /* +0x968 */
+            if (a->unk_677) {
+                switch (a->spr.id) {
+                case 0x107: fx = (uint32_t)g_ps->equip.sword[0].level < 6u ? 4 : 84; break;
+                case 0x10e: fx = (uint32_t)g_ps->equip.sword[1].level < 6u ? 2 : 82; break;
+                case 0x115: fx = (uint32_t)g_ps->equip.sword[2].level < 6u ? 3 : 83; break;
+                case 0x11c: fx = 85; break;
+                }
+            }
+            a->unk_677 = 0;
+            if (fx) {
+                float at[3], zero[3];
+                at[0] = a->pos[0];
+                at[2] = a->pos[2];
+                at[1] = xf32((long double)a->ground_y + 0x1.99999ap-3);      /* .rdata 0x52feb8 (double)0.2f */
+                at[0] = xf32(x87_fcos(a->yaw) * 0x1.333334p-1 + at[0]);      /* 0x44e910; .rdata 0x5311d0 (double)0.6f */
+                at[2] = xf32(x87_fsin(a->yaw) * 0x1.333334p-1 + at[2]);      /* 0x44e900 */
+                if (!(*g->fx_guard & 1)) {
+                    *g->fx_guard |= 1;
+                    g->fx_scale[0] = g->fx_scale[1] = g->fx_scale[2] = 0.75f; /* .rdata 0x52dd54 */
+                }
+                memcpy(zero, g->zero3, 12);
+                c->effect(fx, at, zero, g->fx_scale, a->unk_46e, 0, &a->stats, 0.0f, 1.0f, 0, 0, -1);
+            } else a->unk_494 ^= 1;
+        }
+        if (*g->clamp_on) {
+            const float *b = g->clamp;                                        /* 0x5799bc: min x, min z, max x, max z */
+            if (b[0] > a->pos[0]) a->pos[0] = b[0];                           /* fcom: test ah 41h (NaN: kept) */
+            if (b[2] < a->pos[0]) a->pos[0] = b[2];                           /* test ah 5, jp (NaN: kept) */
+            if (b[1] > a->pos[2]) a->pos[2] = b[1];
+            if (b[3] < a->pos[2]) a->pos[2] = b[3];
+        }
+    }
+    if (a == *g->subject) c->env();
     if (*g->follow) c->draw(a);
 }

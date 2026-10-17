@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **526 retail functions** cited (183,677 of 958,891 game bytes, 19.16%), 423 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **69** open — `docs/port-debt.md`.
+- Port: **546 retail functions** cited (196,100 of 958,891 game bytes, 20.45%), 440 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **73** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -138,9 +138,10 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0`, GoPopup's
   `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` (its step `0x42a760`, 8 KB, gated), the dispatchers GoScript's `0x494700` /
   GoWndDemo's `0x49a050` / GoActor's `0x448f20` / GoXx's `0x4ae610`, GoEmotion's `0x48d800`, GoWndText's `0x49e700`, GoWndDialog's
-  `0x49b390`, GoXx subs 0 / 4 / 14 / 15 / 16 / 19 / 20 (`src/gxx.c`) done; GoActor's template states (63 of the 74: `src/gactor.c`) and state 1 done; next
-  their shared callees (the motion 0x44a810, the push-apart 0x44c4b0, the draw step
-  0x452c10: drafts in progress), the player's state 0 `0x452730`; GoXx subs 18 (68k), 1 (67k), 23 (29k), 3, 8, 22, 26 —
+  `0x49b390`, GoXx subs 0 / 4 / 14 / 15 / 16 / 19 / 20 (`src/gxx.c`) done; GoActor's template states (63 of the 74), states 1 and 0, the motion step 0x44a810, the push-apart
+  0x44c4b0, the draw step 0x452c10 done (`src/gactor.c`, `gactmove.c`, `gactpush.c`, `gactdraw.c`); next the template's other callees
+  (0x44b810, the hit test 0x46f0a0, the AI helpers: drafts in progress; the channel's update 0x404790, 0x44d380, 0x454f10, the death
+  0x4556d0, the idle 0x44e4c0), the per-enemy AI routines; GoXx subs 18 (68k), 1 (67k), 23 (29k), 3, 8, 22, 26 —
   through the tables .text 0x4ae6c8 / .data 0x567848; then GoLocusSword's `0x48dfd0`. Never run in the
   corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's time-attack menu),
   GoXx sub 30 `0x4a7a90`; GoScript's `0x494700` → the interpreter

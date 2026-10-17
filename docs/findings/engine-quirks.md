@@ -384,3 +384,28 @@ same draw, `FUN_004a47c0` (rfx.c), which phases its alpha and size by +0x178 and
 moves the clock its draw reads. Sub 19's depth key is the plain one (each axis ftol'd), sub 0's the halved one (ftol(2·d) / 2).
 Sub 4 (the floor pattern) clamps its triangle count to the scene list's room, so its "no room" branch (a memcpy to NULL)
 never runs; at none left it dies.
+
+## 33. The push-apart's contact list is keyed on the pushing actor's own volume
+
+GoActor's push-apart `FUN_0044c4b0` (`src/gactpush.c`, from the asm 2026-10-17) asks the contact list 0x46ca80 about the
+actor's OWN volume (this + 0xA0), not the other object's (the hit test 0x46ee90 passes the attacker's): with a non-zero tag
+(+0xC4) the first push stores it and every later push by that actor is blocked while the entry stays; with tag 0 each push
+writes the id into the first free slot, which stays free. Off another actor both move along the x87 cos / sin of the angle
+(strength push_k × 0.7, at least 0.025); off a mesh or a boss only the actor, by the 256-entry cosine table at
+ftol(angle × (float)(128/π)) (× 1.05), its velocity's x and z zeroed — except the fifth boss (x87 cos / sin), whose single
+volume is tested once per set slot of nine.
+
+## 34. The volumes' overlap test adds a bare cosine to a radius
+
+`FUN_0046c450` (the overlap of two chains of spheres and vertical cylinders, `src/gactpush.c`): a sphere past a cylinder's
+cap by t (≤ the sphere's radius r) overlaps when (the cylinder's radius + |cos atan2(t, r)|)² ≥ the xz distance² — a unit
+cosine added to a length, not r·cos. Two spheres report their squared distance as the depth, every other hit 0.
+
+## 35. The actor's sprite: quarter-colour copies, a shared key, an unclamped negative tint
+
+GoActor's draw step `FUN_00452c10` (`src/gactdraw.c`): the half-colour copy on layer 6 is made only when its record allocates,
+but the paired frame's copy is then copied from it whether or not (stale when the first allocation failed), queued, and
+halved again together with the paired quad after both are queued (a quarter-colour copy the next frame sees); that copy's
+key0 is also the main sprite's (its own sequence number is drawn first). The added colour (the floor's tone, the blend,
+the tint's pulse) is clamped only above 255: a negative channel ORs its sign bits over the others. The shadow is cast when
+the sprite is culled too, with the previous frame's alpha.
