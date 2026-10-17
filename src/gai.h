@@ -25,13 +25,6 @@ typedef struct gai_refs {                 /* their inputs (retail addresses in t
     uint32_t *atk_seq;                    /* 0x56ec80 the attacks' id counter (also 0x402300, 0x4044c0, 0x449c80, 0x449d20) */
 } gai_refs;
 extern gai_refs g_gai;
-typedef struct gai_calls {                /* the unported callees, one per retail call site (rhost: retail call gates); the walk
-                                           * chain's port-to-port calls (rhost: the callee's entry context) */
-    int32_t (*probe)(gplayer *a, float x, float y, float z);          /* 0x45484b → 0x454700 (ported) */
-    void (*walk)(gplayer *a, int32_t a1, int32_t a2);                 /* 0x4555f4 0x45560a 0x455677 0x455699 → 0x454830 (ported) */
-    void (*wander)(gplayer *a);                                       /* 0x455c8f (jmp) → 0x4554b0 (ported) */
-} gai_calls;
-extern gai_calls g_gai_calls;
 
 void ai_reset(gplayer *a);                /* FUN_00453700 (thiscall) */
 void ai_reset2(gplayer *a);               /* FUN_00453730 (thiscall) */
@@ -49,5 +42,8 @@ int32_t ai_probe(gplayer *a, float x, float y, float z);   /* FUN_00454700 (this
 void ai_walk(gplayer *a, int32_t a1, int32_t a2);   /* FUN_00454830 (thiscall, retn 8) */
 void ai_wander(gplayer *a);               /* FUN_004554b0 (thiscall) */
 void ai_idle(gplayer *a);                 /* FUN_00455c10 (thiscall) */
+uint8_t ai_sees(gplayer *a, const gplayer *t, float r2, float cone, float h);   /* FUN_004541c0 (thiscall, retn 10h; AL) */
+uint8_t ai_chase(gplayer *a, const gplayer *t, int32_t u1, int32_t u2, int32_t u3);   /* FUN_00454310 (thiscall, retn 10h; AL) */
+int32_t ai_step_ahead(gplayer *a, float up, float over);   /* FUN_00454570 (thiscall, retn 8; EAX) */
 void chan_set(gchan *c, int32_t id);      /* FUN_00402930 (thiscall, retn 4) */
 uint8_t chan_motion(gchan *c, int32_t id, int32_t once);   /* FUN_00403b10 (thiscall, retn 8; AL) */

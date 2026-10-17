@@ -167,7 +167,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
-       H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
+       H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_AI_SEES, H_AI_CHASE, H_AI_STEP, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
        H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
@@ -378,7 +378,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AIPROBE, GC_AIWALK, GC_AIWANDER, GC_AIIDLE, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -1014,10 +1014,15 @@ static uint8_t b_am_tri(const float *from, const float *dir, const float *v0, co
     const uint32_t a[8] = { A(from), A(dir), A(v0), A(v1), A(v2), A(t), A(u), A(v) };
     return (uint8_t)gate_call(0x4e8140u, gate_sp_amove(8), 0, a, 8);
 }
-static void b_am_start(int k, void *mot, gplayer *a, int32_t n) { const uint32_t v[2] = { A(a), (uint32_t)n }; gate_call(0x405d30u, gate_sp_amove(k), A(mot), v, 2); }
+static void b_am_start(int k, void *mot, gplayer *a, int32_t n)   /* the AniScript start's port at its entry (2 pushes) */
+{
+    gc_push(GC_MSTART, gate_sp_amove(k) - 12u);
+    mot_start(mot, a, n);
+    gc_pop();
+}
 static void b_am_mot_fall_start(void *mot, gplayer *a, int32_t n) { b_am_start(10, mot, a, n); }
 static void b_am_mot_land_start(void *mot, gplayer *a, int32_t n) { b_am_start(14, mot, a, n); }
-static void b_am_mot_land2_run(void *mot, gplayer *a) { const uint32_t v[1] = { A(a) }; gate_call(0x404790u, gate_sp_amove(13), A(mot), v, 1); }
+static void b_am_mot_land2_run(void *mot, gplayer *a) { gc_push(GC_MSTEP, gate_sp_amove(13) - 8u); mot_step(mot, a); gc_pop(); }
 static int32_t b_ad_shadow(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n, int32_t blob)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_ADRAW) rh_fatal("gates: the draw step's shadow outside 0x452c10");
@@ -1198,27 +1203,16 @@ static void post_ga(hframe *f)
  * channel's motion set / select FUN_00402930 / FUN_00403b10, the ranged draw FUN_00429130: shadows (the actor's 0x980
  * bytes, the channel's 0x108, the generator's state; EAX / AL / st0) + replace. The attack FUN_00453a50 (its id counter
  * 0x56ec80 outside the actor): replace only.
- * The walk chain — the idle FUN_00455c10 (its wander a tail jmp: the same entry),
- * the wander FUN_004554b0 (sub esp, 8; 2 pushes: its walk's entry at − 0x1C), the walk FUN_00454830 (push esi; sub esp, 0Ch:
- * its probe's entry at − 0x14), the probe FUN_00454700 (sub esp, 0D4h, the cookie: its cast 0x437aa0 at − 0xD4, `GC_AIPROBE`)
- * — replace only; each port-to-port call pushes its callee's context. */
+ * The walk chain — the idle FUN_00455c10, the wander FUN_004554b0, the walk FUN_00454830, the probe FUN_00454700 (its cast the
+ * port's ray cast) — replace only (they draw the generator; no gate left); the sight check FUN_004541c0, the chase's crumbs
+ * FUN_00454310, the step ahead FUN_00454570: shadows + replace. */
 static long g_ai[24];    /* reset reset2 stop move-params hover-params init face hover float attack aim chan-set chan-motion range; (spare); (spare);
-                          * probe walk wander idle (hooked); via the port probe walk wander; gate probe-hit */
+                          * probe walk wander idle (hooked); sees chase; step */
 static uint32_t gate_sp_ai(int kind, uint32_t body, const char *what)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s call site outside its function", what);
     return g_gc_esp[g_gc_n - 1] - body;
 }
-static int32_t b_ai_probe_p(gplayer *a, float x, float y, float z)
-{
-    g_ai[20]++;
-    gc_push(GC_AIPROBE, gate_sp_ai(GC_AIWALK, 0x14, "the AI walk's probe"));
-    const int32_t r = ai_probe(a, x, y, z);
-    gc_pop();
-    return r;
-}
-static void b_ai_walk_p(gplayer *a, int32_t a1, int32_t a2) { g_ai[21]++; gc_push(GC_AIWALK, gate_sp_ai(GC_AIWANDER, 0x1c, "the AI wander's walk")); ai_walk(a, a1, a2); gc_pop(); }
-static void b_ai_wander_p(gplayer *a) { g_ai[22]++; gc_push(GC_AIWANDER, gate_sp_ai(GC_AIIDLE, 0, "the AI idle's wander")); ai_wander(a); gc_pop(); }
 static void rep_ai(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1235,10 +1229,13 @@ static void rep_ai(hframe *f)
     case H_AI_FLOAT: g_ai[8]++; ai_float(a); break;
     case H_AI_ATTACK: g_ai[9]++; ai_attack(a, (int32_t)f->a[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], (int32_t)f->a[8], (int32_t)f->a[9]); break;
     case H_AI_AIM: g_ai[10]++; ai_aim(a, (int32_t)f->a[0]); break;
-    case H_AI_PROBE: g_ai[16]++; gc_push(GC_AIPROBE, f->esp); f->r_eax = (uint32_t)ai_probe(a, x[0], x[1], x[2]); gc_pop(); break;
-    case H_AI_WALK: g_ai[17]++; gc_push(GC_AIWALK, f->esp); ai_walk(a, (int32_t)f->a[0], (int32_t)f->a[1]); gc_pop(); break;
-    case H_AI_WANDER: g_ai[18]++; gc_push(GC_AIWANDER, f->esp); ai_wander(a); gc_pop(); break;
-    case H_AI_IDLE: g_ai[19]++; gc_push(GC_AIIDLE, f->esp); ai_idle(a); gc_pop(); break;
+    case H_AI_PROBE: g_ai[16]++; f->r_eax = (uint32_t)ai_probe(a, x[0], x[1], x[2]); break;
+    case H_AI_WALK: g_ai[17]++; ai_walk(a, (int32_t)f->a[0], (int32_t)f->a[1]); break;
+    case H_AI_WANDER: g_ai[18]++; ai_wander(a); break;
+    case H_AI_IDLE: g_ai[19]++; ai_idle(a); break;
+    case H_AI_SEES: g_ai[14]++; f->r_eax = (f->r_eax & ~0xffu) | ai_sees(a, (const gplayer *)(uintptr_t)f->a[0], x[1], x[2], x[3]); break;
+    case H_AI_CHASE: g_ai[15]++; f->r_eax = (f->r_eax & ~0xffu) | ai_chase(a, (const gplayer *)(uintptr_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], (int32_t)f->a[3]); break;
+    case H_AI_STEP: g_ai[23]++; f->r_eax = (uint32_t)ai_step_ahead(a, x[0], x[1]); break;
     case H_CHAN_SET: g_ai[11]++; chan_set((gchan *)(uintptr_t)f->ecx, (int32_t)f->a[0]); f->r_eax = 0; break;
     case H_CHAN_MOTION: g_ai[12]++; f->r_eax = (f->r_eax & ~0xffu) | chan_motion((gchan *)(uintptr_t)f->ecx, (int32_t)f->a[0], (int32_t)f->a[1]); break;
     case H_RANDOM_RANGE: g_ai[13]++; f->r_st0 = random_range(x[0], x[1]); break;
@@ -1272,8 +1269,9 @@ static void post_ai(hframe *f)
     memcpy(port, p, n); memcpy(p, ret, n);
     f->h->compared++;
     const int k = (int)(f->h - H);
-    const int full = k == H_AI_RESET || k == H_AI_RESET2 || k == H_AI_STOP || k == H_AI_MOVEP || k == H_AI_HOVERP || k == H_CHAN_SET;
-    if (f->h->fret ? memcmp(&st0, &pst0, 8) != 0 : k == H_CHAN_MOTION ? (uint8_t)eax != (uint8_t)peax : full && eax != peax)
+    const int full = k == H_AI_RESET || k == H_AI_RESET2 || k == H_AI_STOP || k == H_AI_MOVEP || k == H_AI_HOVERP || k == H_CHAN_SET || k == H_AI_STEP;
+    const int al = k == H_CHAN_MOTION || k == H_AI_SEES || k == H_AI_CHASE;
+    if (f->h->fret ? memcmp(&st0, &pst0, 8) != 0 : al ? (uint8_t)eax != (uint8_t)peax : full && eax != peax)
         diverged(f->h, "result: retail %08x %.9g, port %08x %.9g", eax, st0, peax, pst0);
     else if (memcmp(port, ret, n)) {
         size_t i = 0; while (port[i] == ret[i]) i++;
@@ -1388,11 +1386,10 @@ static uint32_t gate_sp_amotion(int k)
     g_am2[k]++;
     return g_gc_esp[g_gc_n - 1] - 0x5c;
 }
-static int32_t b_am2_frames(gchan *c, int32_t id, uint32_t b, uint32_t d) { const uint32_t v[3] = { (uint32_t)id, b, d }; return (int32_t)gate_call(0x402980u, gate_sp_amotion(5), A(c), v, 3); }
-static void b_am2_start(int k, gchan *c, gplayer *a, int32_t n) { const uint32_t v[2] = { A(a), (uint32_t)n }; gate_call(0x405d30u, gate_sp_amotion(k), A(c), v, 2); }
+static void b_am2_start(int k, gchan *c, gplayer *a, int32_t n) { gc_push(GC_MSTART, gate_sp_amotion(k) - 12u); mot_start(c, a, n); gc_pop(); }
 static void b_am2_rise(gchan *c, gplayer *a, int32_t n) { b_am2_start(6, c, a, n); }
 static void b_am2_land(gchan *c, gplayer *a, int32_t n) { b_am2_start(7, c, a, n); }
-static void b_am2_run(gchan *c, gplayer *a) { const uint32_t v[1] = { A(a) }; gate_call(0x404790u, gate_sp_amotion(8), A(c), v, 1); }
+static void b_am2_run(gchan *c, gplayer *a) { gc_push(GC_MSTEP, gate_sp_amotion(8) - 8u); mot_step(c, a); gc_pop(); }
 static void b_am2_motion(int k, gplayer *a)   /* a tail jump: the caller's entry ESP */
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_AMOTION) rh_fatal("gates: the motion select's tail call outside its caller");
@@ -2024,7 +2021,7 @@ static void bind_port(void)
                                         (uint32_t *)(uintptr_t)0x5dab68u, (uint32_t *)(uintptr_t)0x5dab6cu, (uint32_t *)(uintptr_t)0x5dab70u };
     g_gcast = (gcast_refs){ (gcpair **)(uintptr_t)0x5dab74u, (uint32_t *)(uintptr_t)0x5dab78u, (uint32_t *)(uintptr_t)0x5dab7cu };
     g_gactidle = (gactidle_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x537390u };
-    g_gactidle_calls = (gactidle_calls){ b_am2_frames, b_am2_rise, b_am2_land, b_am2_run, b_am2_idle_m, b_am2_ai_m, b_am2_ai_m, b_am2_ai_m };
+    g_gactidle_calls = (gactidle_calls){ b_am2_rise, b_am2_land, b_am2_run, b_am2_idle_m, b_am2_ai_m, b_am2_ai_m, b_am2_ai_m };
     g_gmotion = (gmotion_refs){ (int32_t *)(uintptr_t)0x579ac8u, (gplayer *const *)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x579c48u,
                                 (const int32_t *)(uintptr_t)0x579c4cu, (const int32_t *)(uintptr_t)0x579c50u, (const int32_t *)(uintptr_t)0x579a10u,
                                 (const int32_t *)(uintptr_t)0x579c54u, (const int32_t *)(uintptr_t)0x579a24u, (const int32_t *)(uintptr_t)0x579c58u,
@@ -2032,7 +2029,6 @@ static void bind_port(void)
     g_gmotion_calls = (gmotion_calls){ b_mo_create, b_mo_locus, b_mo_effect, b_mo_footstep, b_mo_spawn, b_mo_fx_a, b_mo_fx_b, b_mo_se, b_mo_se_at,
                                        b_mo_fx_a_p, b_mo_fx_b_p, b_mo_se_p, b_mo_step_p };
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
-    g_gai_calls = (gai_calls){ b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
@@ -4836,6 +4832,9 @@ static hook_t H[H_N] = {
     [H_AI_WALK]         = { "ai_walk",             0x454830u, 8, NULL, NULL, rep_ai },
     [H_AI_WANDER]       = { "ai_wander",           0x4554b0u, 0, NULL, NULL, rep_ai },
     [H_AI_IDLE]         = { "ai_idle",             0x455c10u, 0, NULL, NULL, rep_ai },
+    [H_AI_SEES]         = { "ai_sees",             0x4541c0u, 0x10, pre_ai, post_ai, rep_ai },
+    [H_AI_CHASE]        = { "ai_chase",            0x454310u, 0x10, pre_ai, post_ai, rep_ai },
+    [H_AI_STEP]         = { "ai_step_ahead",       0x454570u, 8, pre_ai, post_ai, rep_ai },
     [H_CHAN_SET]        = { "chan_set",            0x402930u, 4, pre_ai, post_ai, rep_ai },
     [H_CHAN_MOTION]     = { "chan_motion",         0x403b10u, 8, pre_ai, post_ai, rep_ai },
     [H_RANDOM_RANGE]    = { "random_range",        0x429130u, 0, pre_ai, post_ai, rep_ai, .fret = 1 },
@@ -5067,9 +5066,8 @@ void rh_hooks_report(void)
                g_hts[14], g_hts[15], g_hts[16], g_hts[17], g_hts[18], g_hts[19]);
     if (H[H_AI_RESET].mode || H[H_AI_FACE].mode || H[H_AI_WALK].mode || H[H_CHAN_MOTION].mode || H[H_RANDOM_RANGE].mode)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
-               "chan_set %ld chan_motion %ld random_range %ld; probe %ld walk %ld wander %ld idle %ld (via the port %ld %ld %ld); "
-               "gate probe-hit %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
-               g_ai[12], g_ai[13], g_ai[16], g_ai[17], g_ai[18], g_ai[19], g_ai[20], g_ai[21], g_ai[22], g_ai[23]);
+               "chan_set %ld chan_motion %ld random_range %ld; sees %ld chase %ld step %ld; probe %ld walk %ld wander %ld idle %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
+               g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
     if (H[H_MOT_STEP].mode || H[H_MOT_FRAMES].mode || H[H_MOT_ENTRY].mode)
         rh_log("hook-note aniscript step %ld start %ld fx-a %ld fx-b %ld se %ld act-se %ld (hooked); via the port fx-a %ld fx-b %ld se %ld step %ld; "
                "gates create %ld locus %ld effect %ld footstep %ld spawn %ld fx-a %ld fx-b %ld se %ld se-at %ld; frames %ld entry %ld shift %ld flag %ld "

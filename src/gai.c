@@ -15,13 +15,12 @@ static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
 gai_refs g_gai = { &s_player, &s_recs, &s_atk_seq };
-gai_calls g_gai_calls = { ai_probe, ai_walk, ai_wander };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 #define PI_F 0x1.921fb6p+1                /* .rdata 0x5311f8: (double)(float)π */
 
-/* FUN_00453700 (thiscall; EAX 0): the AI's state 1; tick, unk_680, unk_694, hit_left, unk_704 zeroed */
+/* FUN_00453700 (thiscall; EAX 0): the AI's state 1; tick, unk_680, unk_694, hit_left, ncrumb zeroed */
 void ai_reset(gplayer *a)
 {
     a->ai.state = 1;
@@ -29,10 +28,10 @@ void ai_reset(gplayer *a)
     a->ai.unk_694 = 0;
     a->ai.unk_680 = 0;
     a->hit_left = 0;
-    a->ai.unk_704 = 0;
+    a->ai.ncrumb = 0;
 }
 
-/* FUN_00453730 (thiscall; EAX 0): unless unk_7b4, state 2; tick, unk_690, unk_694, unk_680, hit_left, unk_704 zeroed */
+/* FUN_00453730 (thiscall; EAX 0): unless unk_7b4, state 2; tick, unk_690, unk_694, unk_680, hit_left, ncrumb zeroed */
 void ai_reset2(gplayer *a)
 {
     if (a->ai.unk_7b4) return;
@@ -42,7 +41,7 @@ void ai_reset2(gplayer *a)
     a->ai.unk_694 = 0;
     a->ai.unk_680 = 0;
     a->hit_left = 0;
-    a->ai.unk_704 = 0;
+    a->ai.ncrumb = 0;
 }
 
 /* the AI stops: no walk, speed and vel x, z 0 (0x453a20's tail; inlined in 0x455c10, 0x454830, 0x4554b0) */
@@ -172,15 +171,15 @@ void ai_attack(gplayer *a, int32_t n, float f1, float f2, float f3, float r, flo
     a->orbit_ang = hx;
 }
 
-/* FUN_00453d40 (thiscall, retn 4; EAX junk): dir by how (unsigned; above 4 nothing) — 0: at − pos (with unk_704; else as
+/* FUN_00453d40 (thiscall, retn 4; EAX junk): dir by how (unsigned; above 4 nothing) — 0: crumb[0] − pos (with crumbs; else as
  * 2), 1: (cos, —, sin) of the heading (y kept), 2: vec, 3: −vec, 4: at2 − pos (float differences) */
 void ai_aim(gplayer *a, int32_t how)
 {
     const float *p;
     switch ((uint32_t)how) {
     case 0:
-        if (a->ai.unk_704 == 0) goto copy;
-        p = a->ai.at;
+        if (a->ai.ncrumb == 0) goto copy;
+        p = a->ai.crumb[0];
         break;
     case 1:
         a->ai.dir[0] = xf32(x87_fcos(a->heading));
@@ -238,7 +237,7 @@ int32_t ai_probe(gplayer *a, float x, float y, float z)
  * adj_down), else plus adj (now below: adj += adj_up); speed = push_k = factor × speed, vel x, z along the heading */
 void ai_walk(gplayer *a, int32_t a1, int32_t a2)
 {
-    if (g_gai_calls.probe(a, a->pos[0], a->pos[1], a->pos[2])) {
+    if (ai_probe(a, a->pos[0], a->pos[1], a->pos[2])) {
         a->ai.wait = 0;
         stop_walk(a);
         return;
@@ -294,7 +293,7 @@ void ai_wander(gplayer *a)
         w->timer = r / 256 % 240 + 90;
         if (w->walking != 1) {
             a->moving = 0;
-            g_gai_calls.walk(a, 1, 1);
+            ai_walk(a, 1, 1);
             return;
         }
         if (w->stand == 0) {
@@ -307,7 +306,7 @@ void ai_wander(gplayer *a)
             w->to[2] = xf32((long double)random_range(w->box[2], w->box[5]) + w->to[2]);
         }
         a->moving = 1;
-        g_gai_calls.walk(a, 1, 1);
+        ai_walk(a, 1, 1);
         return;
     }
     const int32_t t = --w->timer;
@@ -316,12 +315,12 @@ void ai_wander(gplayer *a)
         const float dz = xf32((long double)w->to[2] - a->pos[2]);
         if ((long double)dx * dx + (long double)dz * dz < 1.0) {        /* fcomp 1.0: test 5 jp */
             w->timer = stand;
-            g_gai_calls.walk(a, 1, 1);
+            ai_walk(a, 1, 1);
             return;
         }
         a->heading = xf32(crt_atan2(dz, dx));
     }
-    g_gai_calls.walk(a, 1, 1);
+    ai_walk(a, 1, 1);
 }
 
 /* FUN_00455c10 (thiscall): by idle — 0: wanders (0x4554b0, a tail call), 1: stops, wait 0, 2: stops, wait 1 (others:
@@ -331,7 +330,7 @@ void ai_idle(gplayer *a)
     switch (a->ai.idle) {
     case 0:
         if (a->unk_46f) ai_hover(a, a->ai.unk_6a0);
-        g_gai_calls.wander(a);                                        /* jmp */
+        ai_wander(a);                                                 /* jmp */
         return;
     case 1:
         if (a->unk_46f) ai_hover(a, a->ai.unk_6a0);
@@ -393,4 +392,106 @@ uint8_t chan_motion(gchan *c, int32_t id, int32_t once)
     if ((uint32_t)cur[1] > (uint32_t)e[1]) return 0;
     chan_set(c, id);
     return ok;
+}
+
+/* FUN_004541c0 (thiscall, retn 10h; AL): the target in sight — its height within h (|dy| as a float; fcompp: test 5 jp, NaN
+ * passes), its squared distance within r2 ((dy² + (dz² + dx²)) as a float; NaN passes), the heading's |turn| to it within
+ * cone (atan2 as a float, 0x4e5b90; test 5 jnp, NaN passes), and a ray from the actor to it (0x429160, 0x437aa0) hitting
+ * nothing */
+uint8_t ai_sees(gplayer *a, const gplayer *t, float r2, float cone, float h)
+{
+    const float dy = xf32((long double)t->pos[1] - a->pos[1]);
+    if (h < xf32(__builtin_fabsl(dy))) return 0;
+    const float dx = xf32((long double)t->pos[0] - a->pos[0]);
+    const float dz = xf32((long double)t->pos[2] - a->pos[2]);
+    const float d2 = xf32((long double)dy * dy + ((long double)dz * dz + (long double)dx * dx));
+    if (r2 < d2) return 0;
+    const float ang = xf32(crt_atan2(dz, dx));
+    const float turn = xf32(__builtin_fabsl(ang_delta(a->heading, ang)));
+    if (cone < turn) return 0;
+    float dir[3];
+    dir[0] = xf32((long double)t->pos[0] - a->pos[0]);
+    dir[1] = xf32((long double)t->pos[1] - a->pos[1]);
+    dir[2] = xf32((long double)t->pos[2] - a->pos[2]);
+    gray ray;
+    ray_init(&ray, a->pos, dir);
+    return !ray_cast_a(&ray);
+}
+
+/* a ray from `from` to the target's position: a hit (0x429160, 0x437aa0) */
+static uint8_t ray_to(const float *from, const gplayer *t)
+{
+    float dir[3];
+    dir[1] = xf32((long double)t->pos[1] - from[1]);
+    dir[0] = xf32((long double)t->pos[0] - from[0]);
+    dir[2] = xf32((long double)t->pos[2] - from[2]);
+    gray ray;
+    ray_init(&ray, from, dir);
+    return ray_cast_a(&ray);
+}
+
+/* FUN_00454310 (thiscall, retn 10h — its three last arguments unread; AL: 0 the target lost): the chase's breadcrumbs —
+ * flags16c bit 21: 1. With crumbs, a clear ray from the actor to the target drops them all (1). Then a ray from the last
+ * crumb (or the actor) to the target: blocked — the pending crumb kept (count + 1; a fifth: all dropped, 0); clear — the
+ * pending crumb (count below 4) takes the target's place. With crumbs, the first one reached — its squared distance
+ * ((dx² + dy²) + dz², a float) from pos less hv.off (y) below 1.5625 (.rdata 0x5312a0; NaN not) — dropped, the rest moved
+ * up (1) */
+uint8_t ai_chase(gplayer *a, const gplayer *t, int32_t u1, int32_t u2, int32_t u3)
+{
+    if (a->flags16c & 0x200000u) return 1;
+    const float *from = a->pos;
+    if (a->ai.ncrumb != 0) {
+        if (!ray_to(a->pos, t)) {
+            a->ai.ncrumb = 0;
+            return 1;
+        }
+        from = a->ai.crumb[a->ai.ncrumb - 1];
+    }
+    const uint8_t hit = ray_to(from, t);
+    uint32_t n = a->ai.ncrumb;
+    if (hit) {
+        if (n >= 4) {
+            a->ai.ncrumb = 0;
+            return 0;
+        }
+        a->ai.ncrumb = ++n;
+    } else if (n < 4)
+        memcpy(a->ai.crumb[n], t->pos, 12);
+    n = a->ai.ncrumb;
+    if (n == 0) return 1;
+    float p[3];
+    memcpy(p, a->pos, 12);
+    p[1] = xf32((long double)p[1] - a->ai.hv.off);
+    const float dx = xf32((long double)a->ai.crumb[0][0] - p[0]);
+    const float dy = xf32((long double)a->ai.crumb[0][1] - p[1]);
+    const float dz = xf32((long double)a->ai.crumb[0][2] - p[2]);
+    const float d2 = xf32(((long double)dx * dx + (long double)dy * dy) + (long double)dz * dz);
+    if (!(d2 < 1.5625)) return 1;                                      /* fcomp: test 5 jp */
+    a->ai.ncrumb = n - 1;
+    memmove(a->ai.crumb[0], a->ai.crumb[1], 3 * 12);                   /* dword moves, the oldest first */
+    return 1;
+}
+
+/* FUN_00454570 (thiscall, retn 8; EAX 0 / 1): a step ahead to climb — from 0.1 behind the actor (pos − (cos, sin of the
+ * heading) × (double)0.1f, .rdata 0x52fde0) at ground_y + up a ray along the heading (unit) hits (0x437aa0), and from
+ * ground_y + up + over a ray 1.5 along it (.rdata 0x52fde8) does not */
+int32_t ai_step_ahead(gplayer *a, float up, float over)
+{
+    float dir[3], p[3];
+    dir[0] = xf32(x87_fcos(a->heading));
+    dir[2] = xf32(x87_fsin(a->heading));
+    dir[1] = 0.0f;
+    p[1] = xf32((long double)a->ground_y + up);
+    p[0] = xf32((long double)a->pos[0] - x87_fcos(a->heading) * 0x1.99999ap-4);
+    p[2] = xf32((long double)a->pos[2] - x87_fsin(a->heading) * 0x1.99999ap-4);
+    gray r1;
+    ray_init(&r1, p, dir);
+    if (!ray_cast_a(&r1)) return 0;
+    dir[0] = xf32(x87_fcos(a->heading) * 1.5);
+    dir[2] = xf32(x87_fsin(a->heading) * 1.5);
+    p[1] = xf32((long double)a->ground_y + up + over);
+    gray r2;
+    ray_init(&r2, p, dir);
+    if (ray_cast_a(&r2)) return 0;
+    return 1;
 }

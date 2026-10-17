@@ -146,9 +146,9 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     uint8_t unk_6c0[4];
     float dir[3];                         /* +0x6C4 the direction picked (0x453d40) */
     float ground;                         /* +0x6D0 the target's ground height while it stood on it (0x4537e0) */
-    float at[3];                          /* +0x6D4 a point (0x453d40 0) */
-    uint8_t unk_6e0[0x24];
-    uint32_t unk_704;                     /* +0x704 non-zero: 0x453d40 0 aims at `at` */
+    float crumb[4][3];                    /* +0x6D4 the chase's breadcrumbs (0x454310): [0] the next walked to (0x453d40 0), [n] the
+                                           * target's place while seen from crumb n − 1 */
+    uint32_t ncrumb;                      /* +0x704 their count (0x453d40 0 aims at crumb[0] while non-zero) */
     float cap;                            /* +0x708 the walk factor's target (0: none) */
     float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
     uint8_t unk_718[0x2c];

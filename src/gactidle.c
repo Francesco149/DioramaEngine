@@ -7,6 +7,7 @@
 #include "crt.h"
 #include "gactmove.h"
 #include "gai.h"
+#include "gmotion.h"
 #include "gmath.h"
 #include "gobj.h"
 #include "pacer.h"
@@ -17,12 +18,9 @@ static gplayer *s_players[3];
 static const float s_zero3[3];
 gactidle_refs g_gactidle = { s_players, s_zero3 };
 
-/* PORT-DEBT(actidle-calls, stub, 0x402980): the motion channel's routines (0x402980, 0x405d30, 0x404790) are not ported
- * — the port's own build starts and steps no motion (0x402980: 0) */
-static int32_t no_frames(gchan *c, int32_t id, uint32_t b, uint32_t d) { return 0; }
-static void no_start(gchan *c, gplayer *a, int32_t k) {}
-static void no_run(gchan *c, gplayer *a) {}
-gactidle_calls g_gactidle_calls = { no_frames, no_start, no_start, no_run, act_motion, act_motion, act_motion, act_motion };
+static void p_start(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /* EAX unread */
+static void p_step(gchan *c, gplayer *a) { mot_step(c, a); }
+gactidle_calls g_gactidle_calls = { p_start, p_start, p_step, act_motion, act_motion, act_motion, act_motion };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
@@ -241,7 +239,7 @@ void act_motion(gplayer *a)
     if (!a->on_ground && !ch->unk_ba) sel = 3;
     if (jump && (a->ai_req & 2)) {
         if (!fell) {
-            a->jump_wait = (uint32_t)C->mot_frames(ch, 3, 0, 0) + 1u;
+            a->jump_wait = (uint32_t)mot_frames(ch, 3, 0, 0) + 1u;
             a->unk_480 = 0;
         } else {
             a->jump_wait = 0;

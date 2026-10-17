@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the AI's sight / chase / step helpers; the AniScript's callers direct
+- `src/gai.c`: the sight check `FUN_004541c0`, the chase's breadcrumbs `FUN_00454310` (gai's at / unk_704 renamed crumb[4] /
+  ncrumb), the step ahead `FUN_00454570` — all on the ported ray cast; the walk chain's port-to-port pointers and their
+  rhost contexts removed (no gate left under them). Quirk #43.
+- The motion select's and the motion step's calls into the AniScript (the dry run, the start, the step) run the port: the
+  dry run directly, the start / step through their pointers with the callee's entry context (7 gates, 7 scrub sites
+  retired).
+- Evidence: shadows (boss-1, field-combat, town-shop-2) 0 divergences: ai_chase 121.5k, ai_sees 104.5k calls (ai_step_ahead never reached); hybrid PASS (429 port fns, 9/9).
+
 ## 2026-10-17 — the AniScript; the collision sweep
 - `src/gmotion.c` (a worktree subagent's compile-only draft): the motion channel's AniScript — the step `FUN_00404790` (its
   opcodes; funcids for the frame, take-off, push, colour blend, attack, effects, sounds, objects; the register / local /

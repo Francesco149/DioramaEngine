@@ -18,11 +18,9 @@ typedef struct gactidle_refs {            /* its inputs (retail addresses in the
 } gactidle_refs;
 extern gactidle_refs g_gactidle;
 
-typedef struct gactidle_calls {           /* one per retail call site (rhost: retail call gates). Frames: entry ESP − N before
-                                           * the argument pushes (README: retail call gates) */
-    /* the unported callees */
-    int32_t (*mot_frames)(gchan *c, int32_t id, uint32_t b, uint32_t d);   /* 0x44d650 → 0x402980 (thiscall, retn 0Ch;
-                                           * EAX: + 1 the jump's wait; − 0x5C) */
+typedef struct gactidle_calls {           /* port-to-port calls reaching gates (default: the port; rhost gives each the callee's
+                                           * entry context). Frames: entry ESP − N before the argument pushes */
+    /* the AniScript's start / step (gmotion.c) */
     void (*mot_rise)(gchan *c, gplayer *a, int32_t k);         /* 0x44d7d1 → 0x405d30 (thiscall, retn 8; − 0x5C) */
     void (*mot_land)(gchan *c, gplayer *a, int32_t k);         /* 0x44d800 → 0x405d30 (− 0x5C) */
     void (*mot_run)(gchan *c, gplayer *a);                     /* 0x44d846 → 0x404790 (thiscall, retn 4; − 0x5C) */

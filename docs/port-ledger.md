@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**656 functions / 239,519 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (24.98% of bytes); 543 with an rhost hook.
+**659 functions / 240,826 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (25.12% of bytes); 546 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -289,6 +289,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x453b60` | `Obj453700__sub_453B60` | 98 | `act_ai_move` | src/gactidle.c, src/gactidle.h |
 | `0x453d40` | `sub_453D40` | 297 | `ai_aim` | src/gai.c, src/gai.h |
 | `0x4540b0` | `sub_4540B0` | 258 | `ai_init` | src/gai.c, src/gai.h |
+| `0x4541c0` | `sub_4541C0` | 321 | `ai_sees` | src/gai.c, src/gai.h |
+| `0x454310` | `sub_454310` | 596 | `ai_chase` | src/gai.c, src/gai.h |
+| `0x454570` | `sub_454570` | 390 | `ai_step_ahead` | src/gai.c, src/gai.h |
 | `0x454700` | `sub_454700` | 292 | `ai_probe` | src/gai.c, src/gai.h |
 | `0x454830` | `sub_454830` | 460 | `ai_walk` | src/gai.c, src/gai.h |
 | `0x4554b0` | `sub_4554B0` | 542 | `ai_wander` | src/gai.c, src/gai.h |

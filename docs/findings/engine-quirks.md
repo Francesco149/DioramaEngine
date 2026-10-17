@@ -479,3 +479,11 @@ componentwise product |B × A| ⊙ move, not a projection onto the crease (a deg
 `FUN_004cca70` scales a triangle's len (twice its area) by s, not s²; `FUN_004ccdb0` returns (edge start, the corner off
 the edge), so the edge contact builds on the other side at that start vertex; `FUN_004cc6f0` clamps to b when the
 segment's length is below d² (a length against a squared projection).
+
+## 43. The chase keeps a pending breadcrumb on the target
+
+The AI's chase `FUN_00454310` (`src/gai.c`, from the asm 2026-10-17) keeps up to four breadcrumbs (gai +0x6D4, count +0x704).
+While the target is visible from the last crumb (or the actor) the slot after the last crumb follows the target's position;
+the moment the ray to the target is blocked the count goes up, committing that slot as a crumb; a fifth crumb drops them all
+and reports the target lost. A clear ray straight from the actor drops every crumb. The first crumb is consumed once the
+actor's position less its hover offset is within 1.25 of it (1.5625 squared). Its last three arguments are unread.

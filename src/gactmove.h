@@ -102,6 +102,7 @@ typedef struct gactmove_calls {           /* the unported callees, one per retai
                                            * site at the entry ESP − 0x24C: sub esp 0x23C, push ebp, edi, ebx, esi) */
     uint8_t (*tri)(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                    float *u, float *v);                               /* 0x44b0cb → 0x4e8140 (cdecl; AL) */
+    /* the AniScript's start / step (gmotion.c; default: the port; rhost gives each its entry context) */
     void (*mot_fall_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b49f → 0x405d30 (thiscall, retn 8) */
     void (*mot_land2_run)(void *mot, gplayer *a);                     /* 0x44b539 → 0x404790 (thiscall, retn 4) */
     void (*mot_land_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b54e → 0x405d30 */
