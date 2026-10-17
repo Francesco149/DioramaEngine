@@ -87,6 +87,8 @@
 #include "gcast.h"
 #include "gactidle.h"
 #include "gmotion.h"
+#include "genemy_a.h"
+#include "genemy_b.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -166,6 +168,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ACT_MOTION, H_ACT_IDLE, H_ACT_AI_MOVE, H_ACT_WANDER, H_ACT_HOVER, H_ACT_NEAR_GROUND, H_ANG_TOWARD, H_ACT_ROT_Y,
        H_MOT_STEP, H_MOT_START, H_MOT_FRAMES, H_MOT_FXA, H_MOT_FXB, H_MOT_SE, H_ACT_SE, H_MOT_ENTRY, H_MOT_SHIFT, H_MOT_FLAG, H_CHAN_CLEAR,
        H_ACT_BLEND, H_MOT_TAKEOFF, H_MOT_DUST, H_MOT_ATTACK, H_MOT_PUSH, H_MOT_CMP, H_PS_EQUIPPED,
+       H_EN5, H_EN11, H_EN50, H_EN51, H_EN52, H_EN55, H_EN60, H_EN14, H_EN15, H_EN16, H_EN17, H_EN31, H_EN32, H_EN36, H_EN39, H_EN44,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
        H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_AI_SEES, H_AI_CHASE, H_AI_STEP, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
        H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
@@ -1655,6 +1658,52 @@ static void post_sweep(hframe *f)
         diverged(f->h, "+%x: retail %02x port %02x", (unsigned)i, ret[i], port[i]);
     }
 }
+/* the per-enemy AI routines (src/genemy_a.c / genemy_b.c: each enemy kind's AI state, thiscall on the actor; the template
+ * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
+ * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
+ * replace only */
+static long g_en[16];
+static void rep_en(hframe *f)
+{
+    gplayer *a = (gplayer *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_EN5: g_en[0]++; enemy5_ai(a); break;
+    case H_EN11: g_en[1]++; enemy11_ai(a); break;
+    case H_EN50: g_en[2]++; enemy50_ai(a); break;
+    case H_EN51: g_en[3]++; enemy51_ai(a); break;
+    case H_EN52: g_en[4]++; enemy52_ai(a); break;
+    case H_EN55: g_en[5]++; enemy55_ai(a); break;
+    case H_EN60: g_en[6]++; enemy60_ai(a); break;
+    case H_EN14: g_en[7]++; enemy_ai14(a); break;
+    case H_EN15: g_en[8]++; enemy_ai15(a); break;
+    case H_EN16: g_en[9]++; enemy_ai16(a); break;
+    case H_EN17: g_en[10]++; enemy_ai17(a); break;
+    case H_EN31: g_en[11]++; enemy_ai31(a); break;
+    case H_EN32: g_en[12]++; enemy_ai32(a); break;
+    case H_EN36: g_en[13]++; enemy_ai36(a); break;
+    case H_EN39: g_en[14]++; enemy_ai39(a); break;
+    case H_EN44: g_en[15]++; enemy_ai44(a); break;
+    }
+}
+#define EN_N (sizeof(gplayer) + sizeof(crandom) + 4)
+static void en_get(hframe *f, uint8_t *b) { memcpy(b, (void *)(uintptr_t)f->ecx, sizeof(gplayer)); memcpy(b + sizeof(gplayer), g_crandom, sizeof(crandom)); memcpy(b + sizeof(gplayer) + sizeof(crandom), g_gai.atk_seq, 4); }
+static void en_put(hframe *f, const uint8_t *b) { memcpy((void *)(uintptr_t)f->ecx, b, sizeof(gplayer)); memcpy(g_crandom, b + sizeof(gplayer), sizeof(crandom)); memcpy(g_gai.atk_seq, b + sizeof(gplayer) + sizeof(crandom), 4); }
+static void pre_en(hframe *f) { if ((f->buf = malloc(3 * EN_N))) { f->n = EN_N; en_get(f, f->buf); } }
+static void post_en(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + EN_N, *port = ret + EN_N;
+    en_get(f, ret); en_put(f, pre);
+    rep_en(f);
+    en_get(f, port); en_put(f, ret);
+    f->h->compared++;
+    if (memcmp(port, ret, EN_N)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        const char *w = i < sizeof(gplayer) ? "actor" : i < sizeof(gplayer) + sizeof(crandom) ? "generator" : "attack id";
+        const size_t o = i < sizeof(gplayer) ? i : i < sizeof(gplayer) + sizeof(crandom) ? i - sizeof(gplayer) : i - sizeof(gplayer) - sizeof(crandom);
+        diverged(f->h, "%s +%x: retail %02x port %02x", w, (unsigned)o, ret[i], port[i]);
+    }
+}
 /* the attack hit test FUN_0046f0a0 (ghit.c: sub esp, 10h; 4 pushes — its sub-tests called at entry − 0x20, their entries
  * − 0x30), the player / actor tests FUN_0046ee90 / FUN_0046efb0 (sub esp, 1Ch; 3 pushes: gates at entry − 0x28, `GC_HITP`),
  * the object test FUN_0046d370 (SEH, sub esp, 54h, 4 pushes, the cookie: gates at entry − 0x74, `GC_HITO`; the critical's
@@ -2028,6 +2077,8 @@ static void bind_port(void)
                                 (const struct gai_rec *const *)(uintptr_t)0x578a9cu, (const uint8_t *const *)(uintptr_t)0x578a90u };
     g_gmotion_calls = (gmotion_calls){ b_mo_create, b_mo_locus, b_mo_effect, b_mo_footstep, b_mo_spawn, b_mo_fx_a, b_mo_fx_b, b_mo_se, b_mo_se_at,
                                        b_mo_fx_a_p, b_mo_fx_b_p, b_mo_se_p, b_mo_step_p };
+    g_genemy_a = (genemy_a_refs){ (const uint32_t *)(uintptr_t)0x579a0cu, (int32_t *)(uintptr_t)0x579c5cu };
+    g_genemy_b = (genemy_b_refs){ (const uint32_t *)(uintptr_t)0x579a0cu };
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
@@ -4817,6 +4868,22 @@ static hook_t H[H_N] = {
     [H_MOT_PUSH]        = { "mot_push",            0x403c40u, 8, pre_mo, post_mo, rep_mo },
     [H_MOT_CMP]         = { "mot_cmp",             0x490f40u, 0, pre_mo, post_mo, rep_mo },
     [H_PS_EQUIPPED]     = { "ps_equipped",         0x445750u, 0, pre_mo, post_mo, rep_mo },
+    [H_EN5]            = { "enemy5_ai",         0x45f270u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN11]           = { "enemy11_ai",        0x460a30u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN50]           = { "enemy50_ai",        0x457400u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN51]           = { "enemy51_ai",        0x4578f0u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN52]           = { "enemy52_ai",        0x457b00u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN55]           = { "enemy55_ai",        0x457e70u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN60]           = { "enemy60_ai",        0x4587d0u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN14]           = { "enemy_ai14",        0x461520u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN15]           = { "enemy_ai15",        0x461850u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN16]           = { "enemy_ai16",        0x461b30u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN17]           = { "enemy_ai17",        0x461d80u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN31]           = { "enemy_ai31",        0x466890u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN32]           = { "enemy_ai32",        0x466d70u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN36]           = { "enemy_ai36",        0x4675c0u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN39]           = { "enemy_ai39",        0x4680e0u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN44]           = { "enemy_ai44",        0x469480u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_AI_RESET]        = { "ai_reset",            0x453700u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_RESET2]       = { "ai_reset2",           0x453730u, 0, pre_ai, post_ai, rep_ai },
     [H_AI_STOP]         = { "ai_stop",             0x453a20u, 4, pre_ai, post_ai, rep_ai },
@@ -5068,6 +5135,8 @@ void rh_hooks_report(void)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
                "chan_set %ld chan_motion %ld random_range %ld; sees %ld chase %ld step %ld; probe %ld walk %ld wander %ld idle %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
                g_ai[12], g_ai[13], g_ai[14], g_ai[15], g_ai[23], g_ai[16], g_ai[17], g_ai[18], g_ai[19]);
+    if (H[H_EN50].mode || H[H_EN5].mode)
+        rh_log("hook-note enemy ai e5 %ld e11 %ld e50 %ld e51 %ld e52 %ld e55 %ld e60 %ld e14 %ld e15 %ld e16 %ld e17 %ld e31 %ld e32 %ld e36 %ld e39 %ld e44 %ld\n", g_en[0], g_en[1], g_en[2], g_en[3], g_en[4], g_en[5], g_en[6], g_en[7], g_en[8], g_en[9], g_en[10], g_en[11], g_en[12], g_en[13], g_en[14], g_en[15]);
     if (H[H_MOT_STEP].mode || H[H_MOT_FRAMES].mode || H[H_MOT_ENTRY].mode)
         rh_log("hook-note aniscript step %ld start %ld fx-a %ld fx-b %ld se %ld act-se %ld (hooked); via the port fx-a %ld fx-b %ld se %ld step %ld; "
                "gates create %ld locus %ld effect %ld footstep %ld spawn %ld fx-a %ld fx-b %ld se %ld se-at %ld; frames %ld entry %ld shift %ld flag %ld "

@@ -487,3 +487,13 @@ While the target is visible from the last crumb (or the actor) the slot after th
 the moment the ray to the target is blocked the count goes up, committing that slot as a crumb; a fifth crumb drops them all
 and reports the target lost. A clear ray straight from the actor drops every crumb. The first crumb is consumed once the
 actor's position less its hover offset is within 1.25 of it (1.5625 squared). Its last three arguments are unread.
+
+## 44. The enemies' hover jitter always adds 0 but draws a number
+
+Per-enemy AI routines (`src/genemy_a.c`, `src/genemy_b.c`, from the asm 2026-10-17): the hovering kinds (0x457e70, 0x460a30,
+0x4680e0) add (rand % 50) / 100 to their hover offset — an integer division before the fild, so 0 every time; it still costs
+a generator draw and turns a −0 offset into +0. 0x461520's "within 0.9, no roll" lunge is dead code (the 2.25 test before
+it always returns). 0x457400's riding state toggles flags16c bit 24 when it drops off (its twin 0x461d80 clears it on
+entry); the boss 0x45f270 hops on two hard-coded arena points ((0.234, −9.825), (1.474, −10.206)) or when the player stands
+0.75 above it. Several kinds come in byte-identical pairs differing only in constants (0x461b30 / 0x469480,
+0x466890 / 0x466d70); every routine's enemy record index is its template state − 3.

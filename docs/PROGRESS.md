@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — 16 per-enemy AI routines
+- `src/genemy_a.c` / `src/genemy_b.c` (two worktree subagents' compile-only drafts, merged): the AI states of 16 enemy kinds
+  (watchers, chargers, hoverers, riders, a boss) on the ported AI helpers, the AniScript's motion select, the sight /
+  chase helpers; entry hooks (the template's port calls them through its gate). gai gains aim, phase, timer, parent,
+  frames, bar_hp; gai_move turn. Quirk #44.
+- Evidence: shadows (boss-1, field-combat, town-shop-2) 0 divergences: enemy11 39.7k, enemy_ai16 43.7k, enemy_ai32 34.5k, enemy_ai44 216, enemy_ai17 1 calls; hybrid PASS (445 port fns, 9/9; kinds 11 / 16 / 32 / 44 / 17 run 50k / 53k / 41k / 216 / 1 calls — the other 11 never appear in the corpus).
+
 ## 2026-10-17 — the AI's sight / chase / step helpers; the AniScript's callers direct
 - `src/gai.c`: the sight check `FUN_004541c0`, the chase's breadcrumbs `FUN_00454310` (gai's at / unk_704 renamed crumb[4] /
   ncrumb), the step ahead `FUN_00454570` — all on the ported ray cast; the walk chain's port-to-port pointers and their

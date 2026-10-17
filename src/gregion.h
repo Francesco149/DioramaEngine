@@ -110,7 +110,7 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
 } gchan;
 
 typedef struct gai_move {                 /* an enemy's walk parameters (8 dwords: its record's +0x90, 0x453b00) */
-    uint8_t unk_744[4];
+    float turn;                           /* +0x744 a turn rate (0x4675c0's idle: the heading + turn × 0.1 a call) */
     float base;                           /* +0x748 the speed */
     float walk, run;                      /* +0x74C its factor by gai.move (1, 2) */
     float adj;                            /* +0x754 added to the factor (subtracted above cap), itself adapting: */
@@ -134,13 +134,16 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     uint32_t tick;                        /* +0x67C (0x454700 probes the ground when its low 4 bits are 0) */
     int32_t unk_680;                      /* +0x680 */
     int32_t wait;                         /* +0x684 frames the turn waits (0x453770 counts it down); non-zero: walks, not runs */
-    uint8_t unk_688[4];
+    int32_t aim;                          /* +0x688 how 0x453d40 picks dir (0x454f10 passes it; the sub's end zeroes it) */
     int32_t idle;                         /* +0x68C 0x455c10: 0 wanders, 1 stands, 2 stands (wait 1) */
     int32_t unk_690;                      /* +0x690 */
     int32_t unk_694;                      /* +0x694 */
     uint8_t unk_698[8];
     int32_t unk_6a0;                      /* +0x6A0 (0x455c10 passes it to 0x4537e0, which ignores it) */
-    uint8_t unk_6a4[0xc];
+    uint8_t unk_6a4[4];
+    int32_t phase;                        /* +0x6A8 a state's phase (state 4: 0 mounts the parent, 1 rides it; the rider drops when
+                                           * the parent's phase is 1) */
+    uint8_t unk_6ac[4];
     float vec[3];                         /* +0x6B0 a direction (0x453d40 2, 3) */
     float unk_6bc;                        /* +0x6BC below 0.75: no walk (0x454830 with a) */
     uint8_t unk_6c0[4];
@@ -151,13 +154,20 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     uint32_t ncrumb;                      /* +0x704 their count (0x453d40 0 aims at crumb[0] while non-zero) */
     float cap;                            /* +0x708 the walk factor's target (0: none) */
     float home[3];                        /* +0x70C the wander's centre (0x4540b0: the spawn point) */
-    uint8_t unk_718[0x2c];
+    int32_t timer;                        /* +0x718 a kind's countdown (0x45f270: 60 when hit; spr.unk_bc set while it runs) */
+    uint8_t unk_71c[0x28];
     gai_move mv;                          /* +0x744 */
     gai_hover hv;                         /* +0x764 */
-    int32_t unk_784;                      /* +0x784 (kept by 0x4540b0) */
+    union {
+        int32_t unk_784;                  /* +0x784 (kept by 0x4540b0) */
+        struct gplayer *parent;           /* +0x784 the actor it belongs to (0x453fe0 counts the live ones naming an actor;
+                                           * state 4 rides it: 0x457400, 0x461d80, 0x466890) */
+    };
     uint8_t unk_788[0x14];
     uint8_t unk_79c;                      /* +0x79C (kept by 0x4540b0) */
-    uint8_t unk_79d[0x17];
+    uint8_t unk_79d[0xf];
+    int32_t frames;                       /* +0x7AC up by one a frame (0x454f10); zeroed as an action starts */
+    float bar_hp;                         /* +0x7B0 the HP last shown on the boss bar (HUD objs[2]: 0x45f270) */
     int32_t unk_7b4;                      /* +0x7B4 non-zero: 0x453730 changes nothing */
     struct gplayer *target;               /* +0x7B8 the actor whose ground it hovers over (NULL: the player); kind 0x52's: the
                                            * first live kind 0x53 */
@@ -481,6 +491,10 @@ _Static_assert(__builtin_offsetof(gplayer, rot) == 0x20 && __builtin_offsetof(gp
                __builtin_offsetof(gplayer, bob_t) == 0x4dc && __builtin_offsetof(gplayer, unk_5ac) == 0x5ac && __builtin_offsetof(gplayer, ai_flags) == 0x5b4, "gplayer");
 _Static_assert(__builtin_offsetof(gchan, unk_80) == 0x80 && __builtin_offsetof(gchan, speed) == 0xb0 && __builtin_offsetof(gchan, can_jump) == 0xb5 &&
                __builtin_offsetof(gchan, unk_ba) == 0xba, "gchan");
+_Static_assert(__builtin_offsetof(gai, aim) == 0x18 && __builtin_offsetof(gai, phase) == 0x38 && __builtin_offsetof(gai, timer) == 0xa8 &&
+               __builtin_offsetof(gai, parent) == 0x114 && __builtin_offsetof(gai, frames) == 0x13c && __builtin_offsetof(gai, bar_hp) == 0x140 &&
+               __builtin_offsetof(gai_move, turn) == 0 && __builtin_offsetof(gai, idle) == 0x1c && __builtin_offsetof(gai, unk_690) == 0x20 &&
+               __builtin_offsetof(gai, unk_6bc) == 0x4c, "gai");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");

@@ -560,7 +560,8 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "sweep_meshes", "cbox_ends_in_r", "seg_ud", "plane_dist", "seg_plane_dist", "seg_within",
                 "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y",
                 "mot_frames", "mot_entry", "mot_shift", "mot_flag", "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push",
-                "mot_cmp", "ps_equipped"]
+                "mot_cmp", "ps_equipped",
+                "enemy11_ai", "enemy50_ai", "enemy51_ai", "enemy52_ai", "enemy55_ai", "enemy60_ai", "enemy_ai14", "enemy_ai15", "enemy_ai16", "enemy_ai17", "enemy_ai31", "enemy_ai32", "enemy_ai36", "enemy_ai39", "enemy_ai44"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -644,7 +645,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "sweep_meshes", "sweep_to_local", "sweep_to_world", "sweep_set", "mesh_sweep_a", "cnode_sweep", "cbox_ends_in_r", "sweep_slide", "sweep_contacts", "tri_scale", "skip_push", "hits_push", "seg_unit", "seg_ud", "plane_dist", "plane_project", "seg_plane_ray", "seg_plane_dist", "seg_plane_project", "seg_init", "seg_sphere", "line_near", "seg_near", "tri_edge_near", "seg_within", "tri_sphere_near",
                  "act_motion", "act_idle", "act_ai_move", "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y",
                  "mot_step", "mot_start", "mot_fx_a", "mot_fx_b", "mot_se", "act_se", "mot_frames", "mot_entry", "mot_shift", "mot_flag",
-                 "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push", "mot_cmp", "ps_equipped"]
+                 "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push", "mot_cmp", "ps_equipped",
+                 "enemy5_ai", "enemy11_ai", "enemy50_ai", "enemy51_ai", "enemy52_ai", "enemy55_ai", "enemy60_ai", "enemy_ai14", "enemy_ai15", "enemy_ai16", "enemy_ai17", "enemy_ai31", "enemy_ai32", "enemy_ai36", "enemy_ai39", "enemy_ai44"]
 
 
 def cmd_hybrid(a):

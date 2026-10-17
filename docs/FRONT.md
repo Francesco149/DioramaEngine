@@ -136,7 +136,7 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   GoWndDemo's `0x49a050` / GoActor's `0x448f20` / GoXx's `0x4ae610`, GoEmotion's `0x48d800`, GoWndText's `0x49e700`, GoWndDialog's
   `0x49b390`, GoXx subs 0 / 4 / 14 / 15 / 16 / 19 / 20 (`src/gxx.c`) done; GoActor's template states (63 of the 74), states 1 and 0, the motion step 0x44a810, the push-apart
   0x44c4b0, the draw step 0x452c10 done (`src/gactor.c`, `gactmove.c`, `gactpush.c`, `gactdraw.c`); next the template's other callees
-  (the upkeep 0x44b810, the hit test 0x46f0a0, the AI helpers + walk chain done; the ray casts 0x437aa0 / 0x437bd0, the motion select 0x44d380 + idle done; the sweep 0x437020, the AniScript 0x404790 / 0x405d30 / 0x402980 done (their ported callers still gate to retail); the per-enemy AI routines (55, 52 KB): drafts in progress; the channel's update 0x404790, 0x44d380, 0x454f10, the death
+  (the upkeep 0x44b810, the hit test 0x46f0a0, the AI helpers + walk chain done; the ray casts 0x437aa0 / 0x437bd0, the motion select 0x44d380 + idle done; the sweep 0x437020, the AniScript 0x404790 / 0x405d30 / 0x402980 done (their ported callers still gate to retail); the per-enemy AI routines: 16 of 55 done (`src/genemy_a.c`, `genemy_b.c`), the rest in drafts; the channel's update 0x404790, 0x44d380, 0x454f10, the death
   0x4556d0, the idle 0x44e4c0), the per-enemy AI routines; GoXx subs 1 (67k), 23 (29k), 26 (18, 3, 5, 8, 22 done) —
   through the tables .text 0x4ae6c8 / .data 0x567848; then GoLocusSword's `0x48dfd0`. Never run in the
   corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's time-attack menu),
