@@ -106,7 +106,7 @@ typedef struct gxx_proj {                 /* sub 17: a projectile (set up by 0x4
 } gxx_proj;
 
 typedef struct gxx_wade {                 /* sub 12: ripples where its owner wades (set up by 0x4ae810, gxxnew.c xx_wade_setup; the
-                                           * update 0x4af1c0 not ported) */
+                                           * update 0x4af1c0: gxx2.c xx_wade_update) */
     gplayer *owner;                       /* +0x160 followed from its 7th whole sub-step */
     uint32_t n;                           /* +0x164 whole sub-steps run; dead past frames */
     uint32_t cool;                        /* +0x168 whole sub-steps to the next ripples (7) */
@@ -256,11 +256,12 @@ typedef struct gxx_blow {                 /* sub 10 (set up by 0x4ae9d0, gxxnew.
     uint32_t atk_id;                      /* +0x184 */
     int32_t i10, i11, i12;                /* +0x188 */
     uint32_t n;                           /* +0x194 i10 · i12 + 1 */
-    float c;                              /* +0x198 fcos(ang) */
-    uint8_t unk_19c[4];
-    float s;                              /* +0x1A0 fsin(ang) */
-    uint8_t unk_1a4[8];
-    float at[3];                          /* +0x1AC the start (moved along the angle, 0.75 down) */
+    float c;                              /* +0x198 fcos(ang): the step's x (the update 0x4af3e0: gxx2.c xx_blow_update) */
+    float vy;                             /* +0x19C its y (0 on the ground ray's hit, −0.75 off it; −0.125 at least over water) */
+    float s;                              /* +0x1A0 fsin(ang): the step's z */
+    float floor_y;                        /* +0x1A4 the ground's height (the ray's hit above it) */
+    uint32_t cool;                        /* +0x1A8 whole sub-steps to the next effect (i12 after each) */
+    float at[3];                          /* +0x1AC the start (moved along the angle, 0.75 down); then the last effect's point */
     struct gxx *light;                    /* +0x1B8 the sub-20 light it made (owner in motion 0x10C) */
 } gxx_blow;
 
@@ -273,6 +274,70 @@ typedef struct gxx_mirror {               /* sub 26: the mirror ("kagami123" / "
     uint8_t unk_1b0[4];
     float h;                              /* +0x1B4 the mirror's height: the mesh's at the first draw (below 0 until then) */
 } gxx_mirror;
+
+typedef struct gxx_trailpt {              /* 16 bytes: sub 2's trail point */
+    float pos[3];
+    uint32_t left;                        /* +0x0C whole sub-steps it has left (n − 1 when written; the draw's) */
+} gxx_trailpt;
+
+typedef struct gxx_homing {               /* sub 2: a homing shot leaving a trail (set up by 0x4a89f0, not ported; the update
+                                           * 0x4a90a0: gxx2.c xx_homing_update; its draw 0x4a4dd0 not ported) */
+    uint32_t tex;                         /* +0x160 the record's batch key */
+    uint32_t unk_164;                     /* +0x164 (the spec's +0x04; the draw's) */
+    uint32_t n;                           /* +0x168 the trail's points */
+    uint32_t segs;                        /* +0x16C (the spec's +0x0C; the draw's) */
+    uint32_t color;                       /* +0x170 the vertices' (the set-up's) */
+    uint32_t nverts;                      /* +0x174 4 · n · (segs + 1) */
+    float t;                              /* +0x178 its age (the step added) … */
+    float end;                            /* +0x17C … dead once end ≤ t */
+    float radius;                         /* +0x180 the reach: + 0.4 × the player's volume radius */
+    float speed;                          /* +0x184 the velocity's length (× 1.0001 each homing step; 0 once it hits) */
+    float turn;                           /* +0x188 the homing blend (0.075 at the start) */
+    uint32_t head;                        /* +0x18C the ring's newest point */
+    uint8_t wait;                         /* +0x190 whole sub-steps before it homes (counted down while not homing: wraps) */
+    uint8_t unk_191[3];
+    const gplayer *target;                /* +0x194 (dropped below 1 HP) … */
+    const float *target_at;               /* +0x198 … its point, followed into aim */
+    float aim[3];                         /* +0x19C */
+    uint32_t unk_1a8[3];                  /* +0x1A8 (the spec's +0x30..+0x38; the draw's) */
+    void *verts;                          /* +0x1B4 the draw's new[] block (24 · nverts) */
+    gxx_trailpt *ring;                    /* +0x1B8 new[] [n] */
+    int32_t hit;                          /* +0x1BC it reached the player */
+} gxx_homing;
+
+typedef struct gxx_glow {                 /* sub 9: a lamp's halo (set up by 0x4a18b0, not ported; the update 0x4ab420: gxx2.c
+                                           * xx_glow_update) */
+    float p[3];                           /* +0x160 its point (pos only mirrors the draw's frame) */
+    int32_t kind;                         /* +0x16C 0 / 1 (the set-up's texture and sizes) */
+    int32_t tick;                         /* +0x170 whole sub-steps, wrapping at period (from live[9] & 3) */
+    int32_t period;                       /* +0x174 (90 / 112) */
+    uint8_t hidden;                       /* +0x178 off screen, or the eye's ray toward it hit (each 4th whole sub-step) */
+    uint8_t unk_179[3];
+    float size;                           /* +0x17C the quad's half size (1.25 / 0.85) … */
+    float pulse;                          /* +0x180 … + this × the triangle wave tick / (period / 2) (0.125 / 0.09) */
+    float vis;                            /* +0x184 0..1: up 0.15 × the step shown, down 0.065 × the step hidden */
+    float alpha;                          /* +0x188 (1 / 0.75): × vis the vertices' alpha */
+    uint32_t tex;                         /* +0x18C the record's texture */
+    rvert28 v[4];                         /* +0x190 the quad */
+} gxx_glow;
+
+typedef struct gxx_glob {                 /* sub 27: a falling glob carrying effect 71 (set up by 0x4a2460, not ported; the update
+                                           * 0x4acbb0: gxx2.c xx_glob_update) */
+    float prev[3];                        /* +0x160 its point at the last whole sub-step (the ray's start) */
+    void *fx;                             /* +0x16C its GoEffect (rfx.h geffect: alive 0 — it dies too) */
+    uint8_t landed;                       /* +0x170 the ray hit: still (a blood decal left) */
+} gxx_glob;
+
+typedef struct gxx_ripples {              /* sub 28: ripples over the water around a point, mist before the eye (set up by
+                                           * 0x4a2600, not ported: 6 dwords; the update 0x4acd60: gxx2.c xx_ripples_update) */
+    float at[3];                          /* +0x160 */
+    uint32_t delay;                       /* +0x16C whole sub-steps before it starts */
+    uint32_t count;                       /* +0x170 whole sub-steps it runs */
+    uint32_t nrip;                        /* +0x174 ripples a whole sub-step */
+    uint32_t n;                           /* +0x178 whole sub-steps run */
+    uint8_t unk_17c[4];
+    void *model;                          /* +0x180 the first live GoMesh's model (+0x1E0), written each run (no reader here) */
+} gxx_ripples;
 
 typedef struct gxx {                      /* GoXx */
     uint8_t unk_000[0x11];
@@ -324,6 +389,10 @@ typedef struct gxx {                      /* GoXx */
         gxx_blow blow;
         gxx_proj proj;
         gxx_wade wade;
+        gxx_homing homing;
+        gxx_glow glow;
+        gxx_glob glob;
+        gxx_ripples ripples;
         uint8_t raw[0x100];
     } u;                                  /* +0x160 */
 } gxx;
@@ -381,6 +450,18 @@ _Static_assert(__builtin_offsetof(gxx_proj, at) == 0xc && __builtin_offsetof(gxx
                __builtin_offsetof(gxx_proj, f19) == 0x48 && __builtin_offsetof(gxx_proj, unk_1bc) == 0x5c &&
                __builtin_offsetof(gxx_proj, fx) == 0x60 && sizeof(gxx_proj) == 0x68, "gxx_proj");
 _Static_assert(__builtin_offsetof(gxx_wade, frames) == 0xc && __builtin_offsetof(gxx_wade, light) == 0x14, "gxx_wade");
+_Static_assert(__builtin_offsetof(gxx_blow, vy) == 0x3c && __builtin_offsetof(gxx_blow, floor_y) == 0x44 &&
+               __builtin_offsetof(gxx_blow, cool) == 0x48, "gxx_blow (the update)");
+_Static_assert(sizeof(gxx_trailpt) == 0x10 && __builtin_offsetof(gxx_homing, t) == 0x18 &&
+               __builtin_offsetof(gxx_homing, turn) == 0x28 && __builtin_offsetof(gxx_homing, wait) == 0x30 &&
+               __builtin_offsetof(gxx_homing, target) == 0x34 && __builtin_offsetof(gxx_homing, aim) == 0x3c &&
+               __builtin_offsetof(gxx_homing, verts) == 0x54 && __builtin_offsetof(gxx_homing, hit) == 0x5c &&
+               sizeof(gxx_homing) == 0x60, "gxx_homing");
+_Static_assert(__builtin_offsetof(gxx_glow, hidden) == 0x18 && __builtin_offsetof(gxx_glow, vis) == 0x24 &&
+               __builtin_offsetof(gxx_glow, tex) == 0x2c && __builtin_offsetof(gxx_glow, v) == 0x30 && sizeof(gxx_glow) == 0xa0,
+               "gxx_glow");
+_Static_assert(__builtin_offsetof(gxx_glob, fx) == 0xc && __builtin_offsetof(gxx_glob, landed) == 0x10, "gxx_glob");
+_Static_assert(__builtin_offsetof(gxx_ripples, n) == 0x18 && __builtin_offsetof(gxx_ripples, model) == 0x20, "gxx_ripples");
 #endif
 
 typedef struct gxx_mat {                  /* 0x184 bytes: a model's material as subs 23 / 26 touch it */

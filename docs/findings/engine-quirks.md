@@ -692,3 +692,13 @@ the .sfo loader 0x43f2e0 takes its keep flag from the first record; the RuntimeE
 camera regions taken 0x439200 writes the new one at index −1; 0x443e10 computes an angle's cosine / sine and drops both;
 0x446d90 passes the integer 1 as a float argument (read as a byte flag); 0x494c50 compares the script id, not the kind,
 against 13; the .sbe loader 0x43f980 loads its file and discards it unread.
+
+## 64. GoXx subs (part 1): a wrapping wait, a blame for everyone, matrices over GoBase's fields
+
+GoXx's sub updates (`src/gxx2.c`, from the asm 2026-10-17; none runs in the corpus): sub 2 (homing) counts its wait byte
++0x190 — never set — down every whole step it doesn't home (wrapping), walks back over its trail ring n times discarding
+the result, and on reaching the player attributes the hit to every kind-72 / 57 actor (one effect each); sub 10 stores the
+drop as vy, then −0.75, then 0 (the clamp dead); subs 9 and 7 write their D3D matrix over GoBase fields (9 at +0x20: its
+translation lands on pos and +0x5C becomes 1.0; 7 at +0x60: onto vel); sub 27 casts its ray along twice the step's
+displacement; sub 28's mist spawns between the camera and its look-at point, and +0x180 is written but never read; sub 9
+takes the draw sequence number only when its record allocates, sub 7 before allocating.

@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoXx subs 2 7 9 10 12 25 27 28
+- `src/gxx2.c` (a worktree subagent's draft, `rh_gxx3.inc`): eight GoXx sub updates and sub 25's draw callback, wired into the
+  port's own dispatcher table; entry rows under rhost. None runs in the corpus (hybrid shows no regression only); three of
+  their set-ups (0x4a89f0, 0x4a18b0, 0x4a2460 / 0x4a2600) and sub 2's ribbon draw (PORT-DEBT xx2-ribbon) remain. The
+  dispatcher debt's list had paired three VAs with the wrong sub numbers: corrected from the jump table. Quirk #64.
+- Evidence: corpus --check PASS (fx_owner_set's shadow unreached); hybrid PASS (855 port fns, 9/9; no regression — none of the eight subs runs in the corpus).
+
 ## 2026-10-17 — the script interpreter's callees, half A
 - `src/gscr_act.c`, `gscr_obj.c`, `gscr_sys.c`, `gscr_wnd.c`, `src/rterror.c` (a worktree subagent's draft, merged with
   master and deduplicated against half B by the same subagent: one GoScript struct): the interpreter's other ~70 callees and

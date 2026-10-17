@@ -3,14 +3,14 @@
 #include "gactor.h"
 #include "gobj.h"
 #include "gxx.h"
+#include "gxx2.h"
 
 static uint8_t s_paused, s_whole;
 gdisp_refs g_gdisp = { &s_paused, &s_whole };
 /* PORT-DEBT(dispatch-calls, stub, 0x491660): the interpreter (0x491660), the demo window's states (0x499cb0 0x499a80),
  * GoActor's states 2 20 27 37 41 46 47 61 73 (0x44cfc0 0x4631c0 0x4656f0 0x467be0 0x469070 0x46adf0 0x46b650 0x45ab10
- * 0x44e520) and GoXx's subs 2 7 9..13 17 21 24 25 27..32 (0x4a90a0 0x4a3980 0x4ab420 0x4af3e0 0x4b1350 0x4af1c0 0x4b00e0
- * 0x4b2150 0x4abff0 0x4aca30 0x4a7980 0x4acbb0 0x4acd60 0x4a45a0 0x4a7a90 0x4ad210 0x4a26e0) are not ported — the port's
- * own build runs nothing for them */
+ * 0x44e520) and GoXx's subs 11 13 17 21 24 29..32 (0x4b1350 0x4b00e0 0x4b2150 0x4abff0 0x4aca30 0x4a45a0 0x4a7a90 0x4ad210
+ * 0x4a26e0) are not ported — the port's own build runs nothing for them */
 static void no_run(void *o) {}
 static void no_state(void *o, int32_t s) {}
 /* .data 0x567848 [state] (74 entries; retail's index unchecked, the port's past them nothing): 0 actor_state0, 1
@@ -28,6 +28,8 @@ static void (*const s_xx_subs[0x21])(gxx *o) = {
     [5] = xx_flare_update,   [8] = xx_pic_update,     [14] = xx_banner_update, [15] = xx_spin_update,
     [16] = xx_attack_update, [18] = xx_spring_update, [19] = xx_puff_update,   [20] = xx_light_update,
     [22] = xx_climb_update,  [23] = xx_wakes_update,  [26] = xx_mirror_update,
+    [2] = xx_homing_update,  [7] = xx_sprite_update,  [9] = xx_glow_update,    [10] = xx_blow_update,
+    [12] = xx_wade_update,   [25] = xx_shade_update,  [27] = xx_glob_update,   [28] = xx_ripples_update,
 };
 static void port_xx_state(void *o, uint32_t sub) { if (s_xx_subs[sub]) s_xx_subs[sub](o); }
 gdisp_calls g_gdisp_calls = { no_run, no_state, port_actor_state, port_xx_state };

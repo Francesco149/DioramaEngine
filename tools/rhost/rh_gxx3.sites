@@ -1,0 +1,11 @@
+/* rh_gxx3.sites — the retail call sites src/gxx2.c (GoXx subs 2 7 9 10 12 25 27 28, sub 25's record callback 0x4a44e0,
+ * GoEffect's owner setter 0x426eb0) makes through retail call gates (rh_gxx3.inc), as rh_scrub.c SCRUB_BEFORE_DX9 rows:
+ * none. Every callee is ported; the five sites with an entry context run the port, not retail code:
+ *   0x4a94ff → 0x46ee90 (hit_player, GC_HITP)      0x4a95cc → 0x429a20 (fx_spawn_at)      — sub 2  0x4a90a0
+ *   0x4af701 → 0x4aa2c0 (xx_floor_setup, GC_XN_FLOOR)  0x4af83d → 0x429a20 (fx_spawn_at)  — sub 10 0x4af3e0
+ *   0x4acd2d → 0x4aaa60 (xx_blood, GC_XN_BLOOD)                                           — sub 27 0x4acbb0
+ * Called directly, no context: 0x426eb0 (sub 10's 0x4af859), the casts, lookups, channel helpers, ripples, pools, the GoXx
+ * constructor and sub 0's set-up 0x4a1390, the generator, D3DX, draw_alloc, the camera uploads / pose / draw (sub 25's
+ * callback). Not called by the ports: the cookie check 0x4f6435, memset 0x4f6a50 (the port's), the EH frames' 0x4f6087 /
+ * 0x403a60. The draw callback 0x4a4dd0 (sub 2's ribbon, unported) is called by the flush's existing gate (0x4ddce5, kind
+ * 1). The dispatcher's jump-table tail call (0x4ae61d, kind 7) keeps its row. */
