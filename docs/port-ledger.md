@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**583 functions / 211,406 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (22.05% of bytes); 472 with an rhost hook.
+**584 functions / 211,634 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (22.07% of bytes); 473 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -228,6 +228,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44b810` | `sub_44B810` | 2955 | `act_tick` | src/gacttick.c, src/gacttick.h |
 | `0x44c3a0` | `fsin_44C3A0` | 9 |  | src/gactpush.c |
 | `0x44c3b0` | `fcos_44C3B0` | 9 |  | src/gactpush.c |
+| `0x44c3c0` | `sub_44C3C0` | 228 | `hit_start` | src/ghit.c, src/ghit.h |
 | `0x44c4b0` | `sub_44C4B0` | 2697 | `act_push` | src/gactpush.c, src/gactpush.h |
 | `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
