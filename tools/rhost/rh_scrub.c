@@ -304,6 +304,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x49b627u, 0 }, { 0x49b663u, 0 }, { 0x49b68fu, 0 }, { 0x49b6a0u, 0 }, { 0x49b7f5u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's attack start 0x44c3c0 and hit test */
     { 0x4b7e58u, 0 }, { 0x4b7429u, 0 }, { 0x4b7443u, 0 },
+    /* subs 3 0x4a9a20 / 5 0x4aaf70: their ray casts */
+    { 0x4a9b70u, 0 }, { 0x4ab0a3u, 0 },
     /* sub 18 0x4a19d0: the spring's sounds, effects, heal, transform */
     { 0x4a1ab7u, 0 }, { 0x4a1b67u, 0 }, { 0x4a1b84u, 0 }, { 0x4a1b92u, 0 }, { 0x4a1ba2u, 0 }, { 0x4a1bbau, 0 }, { 0x4a1c29u, 0 }, { 0x4a1c88u, 0 },
     /* GoActor's motion step 0x44a810 (gactmove.c): its collision queries and motion calls; its draw step 0x452c10 (gactdraw.c):
@@ -311,6 +313,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44aacdu, 0 }, { 0x44abc7u, 0 }, { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b08au, 0 }, { 0x44b0cbu, 0 },
     { 0x44b477u, 0 }, { 0x44b49fu, 0 }, { 0x44b519u, 0 }, { 0x44b531u, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
     { 0x45358au, 0 },
+    /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, sound, number, particle */
+    { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
+    { 0x46d930u, 0 }, { 0x46d93fu, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46daffu, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },
     /* the upkeep 0x44b810 (gacttick.c): the water's cast, effects, map lookup, sounds, ripples, footsteps, prints, dust */
     { 0x44b93bu, 0 }, { 0x44babcu, 0 }, { 0x44baf0u, 0 }, { 0x44bb13u, 0 }, { 0x44bcadu, 0 }, { 0x44be3au, 0 }, { 0x44bf1cu, 0 },
     { 0x44bf41u, 0 }, { 0x44bf82u, 0 }, { 0x44bfcau, 0 }, { 0x44c040u, 0 }, { 0x44c185u, 0 }, { 0x44c303u, 0 },

@@ -1,6 +1,7 @@
 /* gupdate.c — the game's update. See gupdate.h. x87: retail's float stores forced (f32), its constants are the doubles
  * of float values (hex literals). */
 #include "gupdate.h"
+#include "ghit.h"
 #include "rview.h"
 #include "rcursor.h"
 #include "rdialog.h"
@@ -523,8 +524,8 @@ void mesh_update(gmeshobj *m)
  * not ported — the port's own build steps no GoParticle */
 static void no_pstep(void *sys, void *p) {}
 static void no_p48fe50(void *p) {}
-static void no_phit(void *a, void *p, const float *at, float r) {}
-gparticle_calls g_gparticle_calls = { no_pstep, no_p48fe50, no_phit };
+static void port_phit(void *a, void *p, const float *at, float r) { hit_test((int32_t)(uintptr_t)a, p, at, r); }
+gparticle_calls g_gparticle_calls = { no_pstep, no_p48fe50, port_phit };
 
 /* FUN_0048ff70: its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
  * local one, 0x48fe50 (+0x250, a whole sub-step), and with an attack (+0x264) on (+0x150): the hit sphere — the position

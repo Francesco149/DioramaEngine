@@ -419,3 +419,14 @@ water (0x579944 == 1): a probe 50 up from the feet less 0.25 sets wading (0.35..
 sound is skipped in the map named "s_05\s_0550\" (looked up by name on every splash, 0x440b30) unless 0x579d1c or 0x579cd0;
 mode 2 (everything under water) has no writer in this build. A push along the heading (+0x4C4 calls) is in view space only
 for the player. GoXx sub 18 (the spring, `FUN_004a19d0`) heals the partners to full whenever the player stands in it.
+
+## 37. Every object hit draws the critical roll; the fifth boss's guard reads the player's yaw
+
+The hit test's object branch `FUN_0046d370` (`src/ghit.c`, from the asm 2026-10-17) draws `rand() % 100` (0x4dee90's 15 bits)
+for the critical on every new contact before the damage is known — zero-damage hits, mesh hits and hits whose owner can't
+crit all advance the generator. The critical threshold is floor(0x579a78) + 1 compared signed (≤), so a rate of 0 still
+crits 2 %. The fifth boss's parts ignore an actor's or a sword trail's hit while the boss's +0x254 and players[0]'s yaw are
+π/3 or more apart (`FUN_004e5b90`), whoever the hitter is. GoXx sub 3 (`FUN_004a9a20`, a bouncing trail) casts its bounce
+ray on every whole sub-step with up to 12 live sub-3 objects, every second above 12, every third above 20 — the bounce
+depends on the object count; sub 5 (`FUN_004aaf70`, the lens flare) raises its peak twice per whole sub-step over its first 20 frames (+ 0.05,
+then + 0.05 × the step, capped at 1).

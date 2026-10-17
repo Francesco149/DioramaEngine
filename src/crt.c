@@ -115,3 +115,25 @@ long double crt_atan2(long double y, long double x)
                      : "st(1)", "cc");
     return r;
 }
+
+/* FUN_004fbd4a (_CIfmod → __cintrindisp2, table 0x56c3b0), for the normal divisors its callers pass: x mod y — a normal x
+ * through fprem until C2 clears (0x4fbd54: exact, whatever the precision control); a zero (or an 80-bit denormal) x: +0
+ * (0x50bb34); a NaN: it, quieted (y + it, 0x50bb6d); ±inf: the indefinite (0x50bbd6; errno EDOM not mirrored).
+ * PORT-DEBT(fmod-special, simplified, 0x50bb34): a zero, infinite, NaN or denormal divisor takes the class table's other
+ * handlers; here only the dividend's class is told apart */
+long double crt_fmod(long double x, long double y)
+{
+    if (__builtin_isnan(x)) return y + x;
+    if (__builtin_isinf(x)) return -__builtin_nanl("");
+    if (!__builtin_isnormal(x)) return 0.0L;
+    long double r = x;
+    __asm__("1:\n\t"
+            "fprem\n\t"
+            "fnstsw %%ax\n\t"
+            "testb $4, %%ah\n\t"
+            "jnz 1b"
+            : "+t"(r)
+            : "u"(y)
+            : "ax", "cc");
+    return r;
+}

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**74 open debts** — stub 55, simplified 19, hardcode 0, scaffold 0
+**77 open debts** — stub 57, simplified 20, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -21,12 +21,13 @@
 | `post-init` | stub | `0x40ad10` | src/app.c:329 |  |
 | `shutdown` | stub | `0x40a820` | src/app.c:334 | ini write-back, subsystem teardown |
 | `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
+| `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:22 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
 | `actmove-calls` | stub | `0x437aa0` | src/gactmove.c:17 | the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the |
-| `actor-calls` | stub | `0x4556d0` | src/gactor.c:20 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
+| `actor-calls` | stub | `0x4556d0` | src/gactor.c:21 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
 | `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:19 | the water probe's cast (0x437970), the effects (0x429a20, 0x4283c0, 0x449c30, |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
@@ -34,6 +35,7 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
+| `ghit-calls` | stub | `0x46ce00` | src/ghit.c:24 | the damage and what follows a hit (0x46e930, 0x46db80, 0x46ce00, 0x44fea0, |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:136 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:251 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:329 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
@@ -45,14 +47,15 @@
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:30 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:37 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
-| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:428 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
-| `particle-calls` | stub | `0x42a760` | src/gupdate.c:522 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:31 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:38 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:429 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
+| `particle-calls` | stub | `0x42a760` | src/gupdate.c:523 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:18 | the pick (the line's callback, its label's script 0x43e070) and the sound effects (0x4432a0) are not ported — the port's own build picks nothing, plays none |
 | `wndtext-calls` | stub | `0x4432a0` | src/gwndtext.c:16 | the sound effects (the hide toggle's, the reveal's tick) are not ported — the |
-| `xx-calls` | stub | `0x46f0a0` | src/gxx.c:28 | the hit test, the attack's start (0x44c3c0), the spring's sounds, effects and heal |
+| `xx-calls` | stub | `0x44c3c0` | src/gxx.c:41 | the attack's start, the spring's sounds, effects and heal |
+| `xx-ray` | stub | `0x437bd0` | src/gxx.c:52 | the ray cast at the meshes and the angle difference (0x4e5b90) are not ported — the |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:106 | a difficulty outside 0..2 makes retail read unrelated .rdata |

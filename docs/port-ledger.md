@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**550 functions / 199,922 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (20.85% of bytes); 442 with an rhost hook.
+**561 functions / 207,135 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (21.60% of bytes); 452 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -299,6 +299,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x46c3d0` | `fcos_46C3D0` | 9 |  | src/gactpush.c |
 | `0x46c450` | `sub_46C450` | 775 | `coll_test` | src/gactpush.c, src/gactpush.h |
 | `0x46ca80` | `sub_46CA80` | 122 | `contact_seen` | src/gactpush.c, src/gactpush.h |
+| `0x46d370` | `sub_46D370` | 2015 | `hit_object` | src/ghit.c, src/ghit.h |
+| `0x46ee90` | `sub_46EE90` | 282 | `hit_player` | src/ghit.c, src/ghit.h |
+| `0x46efb0` | `sub_46EFB0` | 226 | `hit_actor` | src/ghit.c, src/ghit.h |
+| `0x46f0a0` | `sub_46F0A0` | 908 | `hit_test` | src/ghit.c, src/ghit.h |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `boss1_draw_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `boss1_part_draw_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
@@ -355,6 +359,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
 | `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
+| `0x4a4100` | `state22_of_4AE610_4A4100` | 992 | `xx_climb_update` | src/gxx.c, src/gxx.h |
 | `0x4a47c0` | `fx_particle_draw_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4a00` | `fx_bill_draw_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4c20` | `fx_bill_shadow_draw_4A4C20` | 419 | `fx_bill_shadow_draw` | src/rfx.c, src/rfx.h |
@@ -363,6 +368,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a5f50` | `pic_draw_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4a7250` | `state19_of_4AE610_4A7250` | 443 | `xx_puff_update` | src/gxx.c, src/gxx.h |
 | `0x4a7bf0` | `state0_of_4AE610_4A7BF0` | 479 | `xx_drift_update` | src/gxx.c, src/gxx.h |
+| `0x4a9a20` | `state3_of_4AE610_4A9A20` | 1392 | `xx_trail_update` | src/gxx.c, src/gxx.h |
+| `0x4aaf70` | `state5_of_4AE610_4AAF70` | 688 | `xx_flare_update` | src/gxx.c, src/gxx.h |
+| `0x4ab220` | `state8_of_4AE610_4AB220` | 507 | `xx_pic_update` | src/gxx.c, src/gxx.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
@@ -536,6 +544,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5480` | `rs_quad_4E5480` | 449 | `rs_quad` | src/rsprite.c, src/rsprite.h |
 | `0x4e5650` | `ease_4E5650` | 113 | `ease` | src/gmath.c, src/gmath.h |
 | `0x4e5b00` | `nnk_decrypt_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
+| `0x4e5b30` | `NormalizeRadian_4E5B30` | 83 | `ang_wrap` | src/gmath.c, src/gmath.h |
+| `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |
 | `0x4ec910` | `cmp_hash_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `rt_glyph_hash_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
 | `0x4ecab0` | `rt_glyph_find_4ECAB0` | 245 | `rt_glyph_find` | src/rtext.c, src/rtext.h |
@@ -556,6 +566,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt.c, src/crt.h |
 | `0x4fb33a` | `crt_atan2_4FB33A` | 10 |  | src/crt.c, src/crt.h |
+| `0x4fbd4a` | `__CIfmod` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbf30` | `swap_4FBF30` | 34 |  | src/crt.c |
 | `0x4fbf60` | `shortsort_4FBF60` | 131 |  | src/crt.c |
 | `0x4fbff0` | `crt_qsort_4FBFF0` | 589 | `crt_qsort` | src/crt.c, src/crt.h |

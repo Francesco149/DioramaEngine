@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the attack hit test; GoXx subs 3, 5, 8, 22
+- `src/ghit.c` `FUN_0046f0a0` + its sub-tests `FUN_0046ee90` / `FUN_0046efb0` / `FUN_0046d370` (a worktree subagent's
+  compile-only draft, reviewed against the asm): the orbit placement, the players / actors / records / weak spots / meshes,
+  the critical roll, the bosses' flashes and bleeding, the fifth boss's guard; 18 gates (the damage, effects, sounds, …;
+  PORT-DEBT ghit-calls), one of them a usercall (`gate_call_esi`). GoXx's / state 0's callers call the port in its context.
+  The angle helpers `FUN_004e5b30` / `FUN_004e5b90` (`src/gmath.c`) on `__CIfmod` `FUN_004fbd4a` (`crt_fmod`, the fprem
+  loop; PORT-DEBT fmod-special). gplayer: `mot_class` +0x4C8, the player's `no_hit` +0x6B0; gchan `nohit` +0xBB. GoXx subs
+  3 / 5 / 8 / 22 (`src/gxx.c`, a subagent's draft rebased): the trail, the lens flare, the picture, the climbing rail. Quirk #37.
+- Evidence: corpus --check PASS (16 new scrub sites); hybrid PASS (335 port fns, 9/9; hit tests 27.5k, sub-tests 1.11M; GoXx trail 17.3k, flare 400, pic 16.3k, climb 9.2k calls); shadow ang_wrap 48,528 / ang_delta 24,264 calls (boss-1, town-shop-2), 0 divergences.
+
 ## 2026-10-17 — the actors' upkeep 0x44b810; GoXx sub 18
 - `src/gacttick.c` `FUN_0044b810` (a worktree subagent's compile-only draft, reviewed against the asm — its non-water half line by
   line): the contacts' ages, the water probe (wading / under, splash, bubbles, ripples, wake), footsteps, footprints, the alpha's

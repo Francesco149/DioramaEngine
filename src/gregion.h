@@ -63,7 +63,8 @@ typedef struct gchan {                    /* ChannelSubObj (0x108 bytes): an act
     float bias;                           /* +0xAC added to the frame's +0x08 (0x4023c0) */
     uint8_t unk_b0[0xa];
     uint8_t unk_ba;                       /* +0xBA */
-    uint8_t unk_bb[0x3d];
+    uint8_t nohit;                        /* +0xBB the motion's no-hit flag (0x46ee90: not hit while set) */
+    uint8_t unk_bc[0x3c];
     int32_t unk_f8;                       /* +0xF8 (state 0 clears it on landing) */
     uint8_t unk_fc[4];
     int32_t ent_ovr;                      /* +0x100 −1: none; else the entry shown … */
@@ -163,7 +164,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float plat_vel[3];                    /* +0x4B4 the ground mesh's velocity (GoMesh +0x2C8), kept off it */
     uint8_t unk_4c0[4];
     uint32_t nudge;                       /* +0x4C4 calls left of a push along the heading (move_v += 0.02 × its cos, sin) */
-    int32_t unk_4c8;                      /* +0x4C8 5: state 0 zeroes push_v */
+    int32_t mot_class;                    /* +0x4C8 the motion's class (0x451191: the byte table 0x531100 by the motion id); 5:
+                                           * state 0 zeroes push_v; 0 / 5: a weak spot's hit fills no boost gauge (0x46d370) */
     uint8_t unk_4cc[0xc];
     float unk_4d8;                        /* +0x4D8 */
     uint8_t unk_4dc[4];
@@ -196,7 +198,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
     uint8_t unk_5b9[0xbe];
     uint8_t unk_677;                      /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
-    uint8_t unk_678[0x3c];
+    uint8_t unk_678[0x38];
+    int32_t no_hit;                       /* +0x6B0 non-zero: the player (kind 13) isn't hit (0x46ee90) */
     int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
     void *aura[4];                        /* +0x6B8 the status effects' auras (0x44f1b0: effects 137 / 140 / 138 / 139) */
     uint8_t unk_6c8[0x1a8];
@@ -343,7 +346,7 @@ _Static_assert(__builtin_offsetof(gplayer, radius) == 0x40c && __builtin_offseto
                __builtin_offsetof(gplayer, push_v) == 0x428 && __builtin_offsetof(gplayer, on_ground) == 0x46c && __builtin_offsetof(gplayer, prints) == 0x475 &&
                __builtin_offsetof(gplayer, unk_478) == 0x478 && __builtin_offsetof(gplayer, touch) == 0x490 && __builtin_offsetof(gplayer, unk_494) == 0x494 &&
                __builtin_offsetof(gplayer, safe) == 0x49c, "gplayer");
-_Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offsetof(gplayer, unk_4c8) == 0x4c8 && __builtin_offsetof(gplayer, vy_prev) == 0x4e4 &&
+_Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offsetof(gplayer, mot_class) == 0x4c8 && __builtin_offsetof(gplayer, vy_prev) == 0x4e4 &&
                __builtin_offsetof(gplayer, ground_kind) == 0x57d && __builtin_offsetof(gplayer, tone) == 0x57e && __builtin_offsetof(gplayer, unk_584) == 0x584 &&
                __builtin_offsetof(gplayer, rebound) == 0x58f && __builtin_offsetof(gplayer, alpha) == 0x598 && __builtin_offsetof(gplayer, unk_677) == 0x677 &&
                __builtin_offsetof(gplayer, spr) == 0x870, "gplayer");

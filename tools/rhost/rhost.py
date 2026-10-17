@@ -554,7 +554,7 @@ VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_meas
                 "box_test", "box_test_rot", "box_clamp", "box_clamp_rot", "ease", "ease01", "gcam_subject", "gshape_xform",
                 "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "bgm_find", "hud_gauge_set", "stick_angle", "cursor_place", "add_clamp01", "cursor_stick", "input_clear", "obj_dec_counts",
                 "rv_depth_in", "rs_light_set", "ray_init", "sweep_init", "coll_test", "contact_seen", "chan_bias", "chan_quad",
-                "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value"]
+                "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt", "actor_vec3_eq", "mot_value", "ang_wrap", "ang_delta"]
 
 
 # full-state shadows (every state dword + the clock): sampled by verify unless --pacer-every 1
@@ -628,8 +628,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "gcam_spec_eval", "gcam_terms_update", "gcams_pick", "gcams_update", "fog_color", "fog_blend", "gentry_exit",
                  "gentries_update", "genv_update", "gstep_update", "fade_update", "fade_done", "game_update", "pump_frame", "rs_render_setup", "rs_clear", "ripples_update", "rs_lights_upload", "mesh_home", "mesh_xform", "hud_update", "hud_color", "map_load", "map_dir", "flash_reset", "flash_layout", "flash_unit", "rv_clip", "hud_set", "ps_item_cap", "ps_update", "script_start", "pause_toggle", "bgm_play", "bgm_find", "hud_gauge_set", "input_poll", "stick_angle", "ps_auras", "sky_update", "effect_update", "popup_update", "cursor_update", "cursor_draw", "cursor_place", "add_clamp01", "cursor_stick", "input_clear", "main2_update", "shop2_update", "obj_dec_counts", "mesh_update", "particle_update", "script_update", "demo_update", "actor_update", "xx_update", "emotion_update", "wndtext_update", "dialog_update",
                  "xx_drift_update", "xx_floor_update", "xx_banner_update", "xx_spin_update", "xx_attack_update", "xx_puff_update",
-                 "xx_light_update", "xx_spring_update", "rv_depth_in", "rs_light_set", "actor_shell", "actor_state1",
-                 "actor_state0", "act_tick", "actor_move", "act_push", "actor_draw_step", "ray_init", "sweep_init", "coll_test", "contact_seen",
+                 "xx_light_update", "xx_spring_update", "xx_trail_update", "xx_flare_update", "xx_pic_update", "xx_climb_update", "rv_depth_in", "rs_light_set", "actor_shell", "actor_state1",
+                 "actor_state0", "act_tick", "hit_test", "hit_player", "hit_actor", "hit_object", "ang_wrap", "ang_delta", "actor_move", "act_push", "actor_draw_step", "ray_init", "sweep_init", "coll_test", "contact_seen",
                  "chan_bias", "chan_upload", "chan_quad", "chan_face", "rs_screen_unscale", "actor_fall_curve", "actor_sqrt",
                  "actor_vec3_eq", "mot_value"]
 

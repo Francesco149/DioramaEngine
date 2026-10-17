@@ -107,3 +107,30 @@ uint8_t box_clamp_rot(float *out, const float *p, const float *box, float ang)
     out[2] = o[2];
     return r;
 }
+
+#define PI_F 0x1.921fb6p+1                /* .rdata 0x5311f8: (double)(float)π (−: 0x531698) */
+#define TWO_PI_F 0x1.921fb6p+2            /* .rdata 0x52c0a0: (double)(float)2π */
+
+/* FUN_004e5b30: above 2π (ordered) fmod 2π, a float; below 0 the same plus 2π, a float; else (NaN too) unchanged */
+float ang_wrap(float x)
+{
+    if (x > TWO_PI_F) return f32(crt_fmod(x, TWO_PI_F));               /* fcom 2π, x: test ah 5, jp */
+    if (x < 0.0f) {                                                     /* fcomp 0, x: test ah 41h, jnz */
+        const float r = f32(crt_fmod(x, TWO_PI_F));
+        return f32((long double)r + TWO_PI_F);
+    }
+    return x;
+}
+
+/* FUN_004e5b90: wrap(b) − wrap(a) (a float), then below −π + 2π, above π (or NaN) − 2π, a float */
+float ang_delta(float a, float b)
+{
+    const float wb = ang_wrap(b);
+    const float d = f32((long double)wb - ang_wrap(a));
+    long double r = d;
+    if (d < 0.0f) {                                                     /* fcom 0: test ah 5, jp */
+        if (d < -PI_F) r += TWO_PI_F;                                   /* fcom −π: test ah 1, jz */
+    } else if (!(d <= PI_F))                                            /* fcom π: test ah 41h, jnp (NaN: − 2π) */
+        r -= TWO_PI_F;
+    return f32(r);
+}

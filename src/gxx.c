@@ -1,14 +1,20 @@
 /* gxx.c — GoXx's per-sub updates. See gxx.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them
  * (each one's NaN case noted where it decides); the depth keys' ftol is __ftol2_sse (crt_ftol). */
 #include "gxx.h"
+#include "crandom.h"
 #include "crt.h"
+#include "gframe.h"
+#include "gmath.h"
 #include "gobj.h"
+#include "ghit.h"
 #include "gupdate.h"
 #include "pacer.h"
 #include "pstats.h"
 #include "rflush.h"
 #include "rfx.h"
+#include "rgoxx.h"
 #include "rhud.h"
+#include "rpicture.h"
 #include "rscene.h"
 #include "rview.h"
 #include <string.h>
@@ -16,18 +22,24 @@
 static void particle_cb(drawrec *r, uint32_t arg) { fx_particle_draw(r, (rfx_particle *)(uintptr_t)arg); }
 static void banner_cb(drawrec *r, uint32_t arg) { banner_draw(r, (rbanner *)(uintptr_t)arg); }
 static void spin_cb(drawrec *r, uint32_t arg) { fx_spin_draw(r, (rfx_spin *)(uintptr_t)arg); }
+static void trail_cb(drawrec *r, uint32_t arg) { goxx_trail_draw(r, (goxx_trail *)(uintptr_t)arg); }
+static void flare_cb(drawrec *r, uint32_t arg) { goxx_flare_draw(r, (goxx_flare *)(uintptr_t)arg); }
+static void pic_cb(drawrec *r, uint32_t arg) { pic_draw(r, (const rpicture *)(uintptr_t)arg); }
 static uint8_t s_paused, s_whole, s_follow, s_prints_all;
 static uint32_t s_print_rgb;
 static gplayer *s_players[3];
+static uint32_t s_live[33];
+static int32_t s_busy_a, s_busy_b, s_in_idx;
+static ginput s_in_slots[2];
 static int32_t s_inside;
 static uint32_t s_fx_guard;
 static float s_fx_at[3];
 static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f }, s_zero3[3];
 gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_print_rgb,
-                   particle_cb, banner_cb, spin_cb, &s_inside, &s_fx_guard, s_fx_at, s_ones3, s_zero3 };
-/* PORT-DEBT(xx-calls, stub, 0x46f0a0): the hit test, the attack's start (0x44c3c0), the spring's sounds, effects and heal
+                   particle_cb, banner_cb, spin_cb, &s_inside, &s_fx_guard, s_fx_at, s_ones3, s_zero3,
+                   s_live, trail_cb, flare_cb, pic_cb, &s_busy_a, &s_busy_b, &s_in_idx, s_in_slots };
+/* PORT-DEBT(xx-calls, stub, 0x44c3c0): the attack's start, the spring's sounds, effects and heal
  * (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0) are not ported — the port's own build hits and heals nothing */
-static int32_t no_hit(int32_t players, void *o, const float *at, float r) { return 0; }
 static void no_attack(void *o, int32_t a, int32_t b, int32_t c, float d, float e, float f, int32_t g, int32_t h, int32_t i,
                       int32_t j) {}
 static void no_se(int32_t id, int32_t b) {}
@@ -37,7 +49,11 @@ static void no_k(int32_t k) {}
 static uint8_t no_heal(float v) { return 0; }
 static void no_v(void) {}
 static void no_fix(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k) {}
-gxx_calls g_gxx_calls = { no_hit, no_attack, no_hit, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix };
+/* PORT-DEBT(xx-ray, stub, 0x437bd0): the ray cast at the meshes and the angle difference (0x4e5b90) are not ported — the
+ * port's own build's trails never bounce, its flares are never occluded, and no climb starts (the stick never within π/4) */
+static uint8_t no_ray_hit(gray *r) { return 0; }
+gxx_calls g_gxx_calls = { hit_test, no_attack, hit_test, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix,
+                          no_ray_hit, no_ray_hit };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
@@ -365,4 +381,283 @@ void xx_spring_update(gxx *o)
         gplayer *q = g->players[k];
         if (q && q->stats.hp >= 1.0f) q->stats.hp = q->stats.max_hp;   /* fld; fstp: the float's bits through x87 */
     }
+}
+
+/* subs 3 and 5's motion: pos += vel × step (each product a float) */
+static void vel_move(gxx *o)
+{
+    const float step = g_pacer_cfg->step;
+    const float mx = xf32((long double)o->vel[0] * step);
+    const float my = xf32((long double)o->vel[1] * step);
+    const float mz = xf32((long double)step * o->vel[2]);
+    o->pos[0] = xf32((long double)mx + o->pos[0]);
+    o->pos[1] = xf32((long double)my + o->pos[1]);
+    o->pos[2] = xf32((long double)o->pos[2] + mz);
+}
+
+/* sub 3's bounce (0x4a9b8e..0x4a9cdc), the ray hit with a record: moving into the face (v · n < 0, a float; NaN: none) it
+ * is put 0.995 of the way from hist[0] to the hit, v −= 2 (v · n) n (each term a float), then x, z × 0.8 (on a floor:
+ * n.y ≥ 0.5, × b) and y × b, b = 0.55 + 0.2 × random_f */
+static void trail_bounce(gxx *o, const gray *ray)
+{
+    const float *a = o->u.trail.hist[0];
+    const long double n0 = ray->n[0], n1 = ray->n[1], n2 = ray->n[2];
+    const float dot = xf32((long double)o->vel[1] * n1 + n0 * o->vel[0] + (long double)o->vel[2] * n2);
+    if (!(dot < 0.0f)) return;                                          /* fcom 0: test ah, 5; jp */
+    const long double K = 0x1.fd70a4p-1;                                /* .rdata 0x532470 (double)0.995f */
+    o->pos[0] = xf32(((long double)ray->hit[0] - a[0]) * K + a[0]);
+    o->pos[1] = xf32(((long double)ray->hit[1] - a[1]) * K + a[1]);
+    o->pos[2] = xf32(((long double)ray->hit[2] - a[2]) * K + a[2]);
+    const float k = xf32((long double)dot * -2.0);                      /* .rdata 0x531488 */
+    const float e0 = xf32(n0 * k), e1 = xf32(n1 * k), e2 = xf32(n2 * k);
+    o->vel[0] = xf32((long double)o->vel[0] + e0);
+    o->vel[1] = xf32((long double)e1 + o->vel[1]);
+    o->vel[2] = xf32((long double)o->vel[2] + e2);
+    const float q = xf32((long double)random_f() * 0x1.99999ap-3);      /* .rdata 0x52feb8 (double)0.2f */
+    const float b = xf32((long double)q + 0x1.19999ap-1);               /* .rdata 0x531530 (double)0.55f */
+    float m = 0.8f;                                                     /* .rdata 0x52fe70 */
+    if (ray->n[1] >= 0.5f) m = b;                                       /* fcomp 0.5f, n.y: test ah, 41h; jp (NaN: 0.8) */
+    o->vel[0] = xf32((long double)o->vel[0] * m);
+    o->vel[2] = xf32((long double)m * o->vel[2]);
+    o->vel[1] = xf32((long double)b * o->vel[1]);
+}
+
+/* FUN_004a9a20 (sub 3): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
+ * end ≤ t (NaN: alive) —, on a whole sub-step (unless skipped: more than 12 live sub-3 objects skip 1, more than 20 skip 2)
+ * a ray from hist[0] to it (0x429160, cast 0x437bd0) bounces it off what it hits and hist[0] takes its position, the
+ * history shifts (hist[1] its position); it moves and falls (vy −= 0.0075 × the step); drawing, its record on layer 11
+ * (the texture's key, the halved depth key) */
+void xx_trail_update(gxx *o)
+{
+    gxx_trail *t = &o->u.trail;
+    if (t->delay) {
+        if (!*g_gxx.paused && *g_gxx.whole) t->delay--;
+        return;
+    }
+    if (!*g_gxx.paused) {
+        const float age = xf32((long double)g_pacer_cfg->step + t->t);
+        t->t = age;
+        if (t->end <= age) { xx_dies(o); return; }                     /* fcompp end, t: test ah, 41h; jp */
+        if (*g_gxx.whole) {
+            if (t->skip) {
+                t->skip--;
+            } else {
+                const uint32_t n = g_gxx.live[o->sub];
+                if (n > 12) {
+                    t->skip = 1;
+                    if (n > 20) t->skip = 2;
+                }
+                float *a = t->hist[0];
+                float dir[3];                                           /* var_D0 */
+                dir[0] = xf32((long double)o->pos[0] - a[0]);
+                dir[1] = xf32((long double)o->pos[1] - a[1]);
+                dir[2] = xf32((long double)o->pos[2] - a[2]);
+                gray ray;                                               /* var_C4 */
+                ray_init(&ray, a, dir);
+                if (g_gxx_calls.hit_trail(&ray) && ray.rec) trail_bounce(o, &ray);
+                memcpy(a, o->pos, 12);
+            }
+            memmove(t->hist[2], t->hist[1], 9 * 12);                    /* dword moves, the oldest first */
+            memcpy(t->hist[1], o->pos, 12);
+        }
+        vel_move(o);
+        const float g = xf32((long double)g_pacer_cfg->step * 0x1.eb851ep-8);   /* .rdata 0x534c78 (double)0.0075f */
+        o->vel[1] = xf32((long double)o->vel[1] - g);
+    }
+    if (!*g_gxx.follow) return;
+    drawrec_cb *r = draw_alloc(11, 0, 36);
+    if (!r) return;
+    r->h.key0 = (int32_t)t->tex;
+    r->h.key1 = depth_key(o->pos, DK_HALF);
+    r->fn = g_gxx.cb_trail;
+    r->arg = (uint32_t)(uintptr_t)o;
+}
+
+/* FUN_004aaf70 (sub 5): unfrozen — it copies the followed object's position (dropping it once dead); on a whole sub-step its
+ * count goes up (dead at frames), the peak ± 0.05 over the first / last 20, and with the test each 4th the eye → follow_pos
+ * ray (0x429160 from the eye itself, cast 0x437bd0) sets occluded; over the first 20 the peak + 0.05 × the step (to 1); the
+ * intensity ± 0.075 × the step (up on screen and not occluded) within [0, peak]; it moves —; drawing, its record on layer
+ * 11 (key image texture 37, 0) */
+void xx_flare_update(gxx *o)
+{
+    gxx_flare *f = &o->u.flare;
+    if (!*g_gxx.paused) {
+        gobj *e = f->follow;
+        if (e) {
+            if (e->state & 2) f->follow = NULL;
+            else memcpy(f->follow_pos, e->pos, 12);
+        }
+        if (*g_gxx.whole) {
+            const uint32_t n = ++f->frame;
+            if (n >= f->frames) { xx_dies(o); return; }
+            if (n <= 20) f->peak = xf32(0x1.99999ap-5 + (long double)f->peak);          /* .rdata 0x52fea0 (double)0.05f */
+            else if (n >= f->frames - 20u) f->peak = xf32((long double)f->peak - 0x1.99999ap-5);
+            if (f->test_occlusion && !(n & 3)) {
+                f->occluded = 0;
+                float dir[3];                                           /* var_D0 */
+                dir[0] = xf32((long double)f->follow_pos[0] - g_view->eye[0]);
+                dir[1] = xf32((long double)f->follow_pos[1] - g_view->eye[1]);
+                dir[2] = xf32((long double)f->follow_pos[2] - g_view->eye[2]);
+                gray ray;                                               /* var_C4 */
+                ray_init(&ray, g_view->eye, dir);
+                if (g_gxx_calls.hit_flare(&ray)) f->occluded = 1;
+            }
+        }
+        if (f->frame <= 20) {
+            const float d = xf32((long double)g_pacer_cfg->step * 0x1.99999ap-5);
+            const float p = xf32((long double)d + f->peak);
+            f->peak = p;
+            if (1.0f < p) f->peak = 1.0f;                               /* fcom 1, p: test ah, 5; jp (NaN: kept) */
+        }
+        const long double s = 0x1.333334p-4;                            /* .rdata 0x530f78 (double)0.075f */
+        if (f->onscreen && !f->occluded) {
+            const float d = xf32((long double)g_pacer_cfg->step * s);
+            f->intensity = xf32((long double)d + f->intensity);
+        } else {
+            const float d = xf32((long double)g_pacer_cfg->step * s);
+            f->intensity = xf32((long double)f->intensity - d);
+        }
+        if (f->peak < f->intensity) f->intensity = f->peak;            /* fcompp peak, i: test ah, 5; jp (NaN: next) */
+        else if (0.0f > f->intensity) f->intensity = 0.0f;              /* fcom 0, i: test ah, 41h; jnz (NaN: kept) */
+        vel_move(o);
+    }
+    if (!*g_gxx.follow) return;
+    drawrec_cb *r = draw_alloc(11, 0, 36);
+    if (!r) return;
+    r->h.key0 = (int32_t)(uintptr_t)g_imgtex[37];                       /* .data 0x5780f4 (rgoxx.c IMGTEX_FLARE) */
+    r->h.key1 = 0;
+    r->fn = g_gxx.cb_flare;
+    r->arg = (uint32_t)(uintptr_t)o;
+}
+
+/* FUN_004ab220 (sub 8): the draw flag read first; unfrozen — with a rate (NaN too) it moves: at s ≥ 1 (x, y) = to and the
+ * rate, s are 0, else (x, y) from → to by s (eased unless linear: ease01) and s += rate × step —; then it fades in (alpha
+ * + fade_speed × 0.02 × step, to 1) or out (dead at alpha ≤ 0: no record); drawing, its record on layer 13 (key the
+ * order's low 24 bits + 0x0A000000, 0) */
+void xx_pic_update(gxx *o)
+{
+    gxx_pic *p = &o->u.pic;
+    const uint8_t follow = *g_gxx.follow;                               /* bl */
+    if (!*g_gxx.paused) {
+        if (!(0.0f == p->rate)) {                                       /* fcom 0, rate: test ah, 44h; jnp */
+            if (p->s >= 1.0f) {                                         /* fcom 1, s: test ah, 41h; jp (NaN: moves on) */
+                p->rate = 0.0f;
+                p->s = 0.0f;
+                memcpy(&p->x, &p->to[0], 4);
+                memcpy(&p->y, &p->to[1], 4);
+            } else {
+                float v = p->s;                                         /* var_8 */
+                if (!p->linear) v = xf32(ease01(v));
+                const float a = p->from[0];                             /* var_4 */
+                p->x = xf32((long double)a + ((long double)p->to[0] - a) * v);
+                const float b = p->from[1];
+                p->y = xf32((long double)b + (long double)v * ((long double)p->to[1] - b));
+                const float d = xf32((long double)p->rate * g_pacer_cfg->step);
+                p->s = xf32((long double)d + p->s);
+            }
+        }
+        const float d0 = xf32((long double)p->fade_speed * 0x1.47ae14p-6);   /* .rdata 0x52ff80 (double)0.02f */
+        const float d = xf32((long double)d0 * g_pacer_cfg->step);
+        if (!p->fade_out) {
+            const float a = xf32((long double)d + p->alpha);
+            p->alpha = a;
+            if (a >= 1.0f) p->alpha = 1.0f;                             /* fcomp a, 1: test ah, 1; jnz (NaN: kept) */
+        } else {
+            const float a = xf32((long double)p->alpha - d);
+            p->alpha = a;
+            if (a <= 0.0f) { xx_dies(o); return; }                     /* fcompp a, 0: test ah, 41h; jp (NaN: alive) */
+        }
+    }
+    if (!follow) return;
+    drawrec_cb *r = draw_alloc(13, 0, 36);
+    if (!r) return;
+    r->h.key0 = (int32_t)((p->order & 0xffffffu) + 0x0a000000u);
+    r->h.key1 = 0;
+    r->fn = g_gxx.cb_pic;
+    r->arg = (uint32_t)(uintptr_t)o;
+}
+
+/* FUN_004a4100 (sub 22): unfrozen, with a player 0 — busy (0x5a1d38 + 0x5a1d3c): it lets go (flags16c bit 18 off, +0x925
+ * set, k 0); else d = |0x4e5b90(the stick's angle, angle)|; off (k = 0: NaN is on), a player on the foot (|Δy| < 0.2 of its
+ * ground height, Δx² + Δz² < 0.0625) holding the stick within π/4 starts it (k 0.01, bit 18 on, +0x925 clear); on (bit 18
+ * on, +0x925 clear), the stick held moves k (within π/4 up to 1, else down: at ≤ 0.1 off, bits 18 and 12 off), and while k
+ * is non-zero the player is placed: from (pos − (0, h)) eased onto a by 10k below 0.1 (h = +0x4d8 + +0x408), then a → b by
+ * k; ground_y that height, pos.y it + h, flags16c bit 12, on the ground, the bounce clear, yaw and heading, velocity 0 */
+void xx_climb_update(gxx *o)
+{
+    gxx_climb *c = &o->u.climb;
+    if (*g_gxx.paused) return;
+    gplayer *p = g_gxx.players[0];
+    if (!p) return;
+    if ((uint32_t)*g_gxx.busy_a + (uint32_t)*g_gxx.busy_b) {
+        p->flags16c &= ~0x40000u;
+        p->spr.unk_b0[5] = 1;                                           /* +0x925 */
+        c->k = 0.0f;
+        return;
+    }
+    const ginput *in = &g_gxx.in_slots[*g_gxx.in_idx];
+    const float da = xf32(__builtin_fabsl(ang_delta(in->angle, c->angle)));   /* var_20 */
+    const double quarter = 0x1.921fb6p-1;                               /* .rdata 0x52fda8 (double)(float)π/4 */
+    if (0.0f == c->k) {                                                 /* fcom 0, k: test ah, 44h; jp */
+        const float dx = xf32((long double)c->at[0] - p->pos[0]);
+        const float dz = xf32((long double)c->at[2] - p->pos[2]);
+        const float dy = xf32((long double)c->at[1] - p->ground_y);
+        const float ady = xf32(__builtin_fabsl(dy));
+        if (!(ady < 0x1.99999ap-3)) return;                             /* .rdata 0x52feb8 (double)0.2f: test ah, 5; jp */
+        if (!((long double)dz * dz + (long double)dx * dx < 0.0625)) return;   /* .rdata 0x52fed0 */
+        if (!in->dir) return;
+        if (!(da <= quarter)) return;                                   /* test ah, 41h; jp (NaN: none) */
+        c->k = 0.01f;                                                   /* .rdata 0x52fe50 */
+        p->flags16c |= 0x40000u;
+        p->spr.unk_b0[5] = 0;
+        return;
+    }
+    p->flags16c |= 0x40000u;
+    p->spr.unk_b0[5] = 0;
+    const double tenth = 0x1.99999ap-4;                                 /* .rdata 0x52fde0 (double)0.1f */
+    if (in->dir) {
+        const float d = xf32((long double)c->rate * g_pacer_cfg->step);
+        if (da <= quarter) {                                            /* test ah, 41h; jp (NaN: back) */
+            const float nk = xf32((long double)d + c->k);
+            c->k = nk;
+            if (nk >= 1.0f) c->k = 1.0f;                                 /* fcom 1, k: test ah, 41h; jp (NaN: kept) */
+        } else {
+            const float nk = xf32((long double)c->k - d);
+            c->k = nk;
+            if (nk <= tenth) {                                           /* fcomp k, 0.1: test ah, 41h; jp (NaN: kept) */
+                c->k = 0.0f;
+                p->flags16c &= 0xfffbefffu;
+            }
+        }
+    }
+    if (0.0f == c->k) return;                                           /* fcomp 0, k: test ah, 44h; jnp (NaN: on) */
+    const float h = xf32((long double)p->unk_4d8 + p->unk_408);         /* var_1C */
+    float q[3];                                                         /* var_18 */
+    if (c->k < tenth) {                                                 /* fcompp k, 0.1: test ah, 5; jp (NaN: a) */
+        const float x0 = p->pos[0], z0 = p->pos[2];
+        const float y0 = xf32((long double)p->pos[1] - h);
+        const float w = xf32((long double)c->k * 10.0);                 /* .rdata 0x52eb30 */
+        q[0] = xf32((long double)x0 + ((long double)c->a[0] - x0) * w);
+        q[1] = xf32(((long double)c->a[1] - y0) * w + y0);
+        q[2] = xf32((long double)z0 + (long double)w * ((long double)c->a[2] - z0));
+    } else {
+        memcpy(q, c->a, 12);
+    }
+    const float k = c->k;
+    const float x = xf32((long double)q[0] + ((long double)c->b[0] - q[0]) * k);
+    const float y = xf32(((long double)c->b[1] - q[1]) * k + q[1]);
+    const float z = xf32((long double)q[2] + (long double)k * ((long double)c->b[2] - q[2]));
+    p->flags16c |= 0x1000u;
+    p->pos[0] = x;
+    p->rebound = 0;
+    p->on_ground = 1;
+    p->ground_y = y;
+    p->pos[1] = xf32((long double)h + y);
+    p->pos[2] = z;
+    const float yaw = xf32(c->yaw);                                     /* fld / fstp var_1C */
+    p->yaw = yaw;
+    p->heading = yaw;
+    p->vel[0] = 0.0f;                                                   /* .rdata 0x537390 */
+    p->vel[1] = 0.0f;
+    p->vel[2] = 0.0f;
 }

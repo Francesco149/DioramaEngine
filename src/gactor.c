@@ -5,6 +5,7 @@
 #include "gactmove.h"
 #include "gactpush.h"
 #include "gacttick.h"
+#include "ghit.h"
 #include "gmath.h"
 #include "pstats.h"
 #include <string.h>
@@ -18,17 +19,16 @@ static float s_fx_scale[3], s_clamp[4];
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
                          s_fx_scale, &s_clamp_on, s_clamp };
 /* PORT-DEBT(actor-calls, stub, 0x4556d0): the template's other callees (the death, the AI routines, the view cone, 0x454f10,
- * 0x453b60, the idle, the hit test; state 0's life / death, landing, effect) are not ported — the port's own build runs none
+ * 0x453b60, the idle; state 0's life / death, landing, effect) are not ported — the port's own build runs none
  * of them */
 static void no_a(gplayer *a) {}
 static void no_o(void *o, gplayer *a) {}
 static int no_cone(const float *pos, float r) { return 1; }
 static void no_ai(gplayer *a, uint32_t va) {}
-static int32_t no_hit(int32_t players, void *o, const float *at, float r) { return 0; }
 static void no_land(gplayer *a, int32_t k) {}
 static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
                    float e, int32_t f, int32_t g, int32_t h) { return 0; }
-gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, no_hit, act_tick, actor_draw_step,
+gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, hit_test, act_tick, actor_draw_step,
                                 actor_state1, no_a, no_a, no_a, no_a, no_land, no_fx, genv_update };
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -181,7 +181,7 @@ void actor_state0(gplayer *a)
             c->move(a);
             c->push(a);
             c->hit(0, a, a->pos, a->yaw);
-            if (a->unk_4c8 == 5) memcpy(a->push_v, g->zero3, 12);         /* fld; fstp: the floats' bits through x87 */
+            if (a->mot_class == 5) memcpy(a->push_v, g->zero3, 12);         /* fld; fstp: the floats' bits through x87 */
             c->u44b810(a);
         } else c->move(a);
         if (a->touch & 1) {
