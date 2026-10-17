@@ -134,14 +134,18 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0`, GoPopup's
   `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` (its step `0x42a760`, 8 KB, gated), the dispatchers GoScript's `0x494700` /
   GoWndDemo's `0x49a050` / GoActor's `0x448f20` / GoXx's `0x4ae610`, GoEmotion's `0x48d800`, GoWndText's `0x49e700`, GoWndDialog's
-  `0x49b390`, GoXx subs 0 / 4 / 14 / 15 / 16 / 19 / 20 (`src/gxx.c`) done; GoActor's template states (63 of the 74), states 1 and 0, the motion step 0x44a810, the push-apart
-  0x44c4b0, the draw step 0x452c10 done (`src/gactor.c`, `gactmove.c`, `gactpush.c`, `gactdraw.c`); next the template's other callees
-  (the upkeep 0x44b810, the hit test 0x46f0a0, the AI helpers + walk chain done; the ray casts 0x437aa0 / 0x437bd0, the motion select 0x44d380 + idle done; the sweep 0x437020, the AniScript 0x404790 / 0x405d30 / 0x402980 done (their ported callers still gate to retail); all 55 per-enemy AI routines done (`src/genemy_a.c` … `genemy_f.c`); the sound effects 0x4432a0 / 0x4432f0 done (`src/gsound.c`); the enemies' pre-step 0x454f10 / death 0x4556d0 done), the per-enemy AI routines; GoXx subs 1 (67k), 23 (29k), 26 (18, 3, 5, 8, 22 done) —
-  through the tables .text 0x4ae6c8 / .data 0x567848; then GoLocusSword's `0x48dfd0`. Never run in the
-  corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's time-attack menu),
-  GoXx sub 30 `0x4a7a90`; GoScript's `0x494700` → the interpreter
-  `0x491660`). Skip for now: `0x4c03c0`
-  (Steam / Galaxy stats: whited out under rhost, never runs).
+  `0x49b390` done. GoActor's per-frame chain (2026-10-17): the template states (63 of 74) and states 1 / 0, the motion
+  step, push-apart, draw step, upkeep, the attack hit test + start, the damage chain (`src/gdamage.c`), the AI helpers
+  and walk chain, the AI pre-step / hit reaction / death (`src/gaistep.c`), the motion select + idle, the AniScript
+  (`src/gmotion.c`), the collision rays + sweep (`src/gcast.c`), all 55 per-enemy AI routines (`src/genemy_a.c` …
+  `genemy_f.c`); the sound effects (`src/gsound.c`) and the effect spawner (`src/geffect.c`), with their ported callers
+  calling the ports; GoXx subs 0 1 3 4 5 8 14 15 16 18 19 20 22 23 26 (`src/gxx.c`). Next: the GoXx object makers
+  0x4b1fd0 / 0x4a7dd0 / 0x4aaa60 / … (a draft in progress), the actor spawn 0x453e80, the remaining template callees
+  (0x456210's view cone — __CIacos's SSE2 path —, 0x44e990, the player's states 0x450ad0 / 0x4501a0 …), GoParticle's step
+  `0x42a760`, then GoLocusSword's `0x48dfd0`.
+  Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's
+  time-attack menu), GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
+  never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,
   `stick_angle` — never runs; adding a device changes pure retail: re-bless the corpus).
   Then the text objects' setup / release `0x4df590` /
