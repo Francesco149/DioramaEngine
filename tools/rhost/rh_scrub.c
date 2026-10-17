@@ -18,6 +18,7 @@
  *           save ret/esp; copy [esp+4..+68) → SYS_TOP-64; push post; esp = sys; jmp target
  *   post:   ecx = esp - esp_at_call (4 + callee pops); esp = retail_esp + ecx; jmp saved ret */
 #include "rhost.h"
+#include "gactor.h"
 
 static volatile uint32_t g_jmp, g_main_tid;
 static uint8_t *g_code, *g_post;
@@ -267,7 +268,8 @@ long rh_scrub_after_calls(void) { return g_after_calls; }
  * directly (the movie's DirectShow) — finds the same stack whether retail or a port function made
  * the call (the gate makes it at the same ESP). E8 sites: the call is retargeted to a stub that
  * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
- * is replaced whole. Stubs live on the fixed stub page (hooks chain through their final jmp). */
+ * is replaced whole. Stubs live in their own fixed range (scrub_code; hooks install first, so a stub's final jmp may
+ * reach a hook's stub). */
 typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call; 2: a virtual
                                                                * delete `mov r,[r+4]; push 1; call r` (va: the call); 3: a
                                                                * virtual call `lea ecx,[r+r]; mov eax,[edx]; call eax` (va:
@@ -368,6 +370,24 @@ static uint8_t *emit_gate_scrub(uint8_t *p)
     *j1 = (uint8_t)(p - (j1 + 1)); *j2 = (uint8_t)(p - (j2 + 1));
     return p;
 }
+/* the scrub-before stubs: their own fixed RWX range (0x5f050000.., above the IAT thunks; the stub page at 0x5f000000 holds
+ * 64 KB — GoActor's template states alone add ~750 sites). Retail never keeps their addresses: its patched call sites
+ * jump through them, the return address stays retail's. */
+#define BCODE_LO 0x5f050000u
+#define BCODE_SZ 0x30000u
+static uint8_t *g_bcode;
+static uint8_t *scrub_code(const uint8_t *code, size_t n)
+{
+    if (!g_bcode) {
+        g_bcode = VirtualAlloc((void *)(uintptr_t)BCODE_LO, BCODE_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (g_bcode != (uint8_t *)(uintptr_t)BCODE_LO) rh_fatal("rh_scrub: cannot map the scrub-before stubs at %08x", BCODE_LO);
+    }
+    if ((uintptr_t)g_bcode + n > BCODE_LO + BCODE_SZ) rh_fatal("rh_scrub: the scrub-before stubs' range is full");
+    uint8_t *p = g_bcode;
+    memcpy(p, code, n);
+    g_bcode = (uint8_t *)(((uintptr_t)p + n + 15) & ~(uintptr_t)15);
+    return p;
+}
 static int scrub_before_site(const scrub_site *t)
 {
     static const uint8_t cb_orig[7] = { 0x51, 0x55, 0xFF, 0xD2, 0x83, 0xC4, 0x08 };
@@ -378,7 +398,7 @@ static int scrub_before_site(const scrub_site *t)
             uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);              /* the current target (a hook stub, maybe) */
             p = emit_gate_scrub(p);
             *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(tgt - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
         } else if (t->kind == 2) {
@@ -389,7 +409,7 @@ static int scrub_before_site(const scrub_site *t)
             p = emit_gate_scrub(p);
             memcpy(p, q, 7); p += 7;                                       /* mov r,[r+4]; push 1; call r */
             *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
         } else if (t->kind == 3) {
@@ -400,7 +420,7 @@ static int scrub_before_site(const scrub_site *t)
             p = emit_gate_scrub(p);
             memcpy(p, q, 7); p += 7;                                       /* lea ecx,[r+r]; mov eax,[edx]; call eax */
             *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va - 5 + 5)); q[5] = 0x90; q[6] = 0x90;
         } else if (t->kind == 5) {
@@ -414,7 +434,7 @@ static int scrub_before_site(const scrub_site *t)
             p = emit_gate_scrub(p);
             memcpy(p, w, (size_t)len); p += len;                          /* mov r,[r+8]; (mov ecx,r;) call r */
             *p++ = 0xE9; p += 4;                                           /* jmp va+2 */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 2 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             w[0] = 0xE9; *(int32_t *)(w + 1) = (int32_t)((uint32_t)(uintptr_t)c - ((uint32_t)(uintptr_t)w + 5));
             for (int i = 5; i < len; i++) w[i] = 0x90;
@@ -423,7 +443,7 @@ static int scrub_before_site(const scrub_site *t)
             uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);
             p = emit_gate_scrub(p);
             *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(tgt - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
         } else if (t->kind == 7 || t->kind == 8) {
@@ -434,7 +454,7 @@ static int scrub_before_site(const scrub_site *t)
             }
             p = emit_gate_scrub(p);
             memcpy(p, q, (size_t)len); p += len;                          /* the jump (absolute operands: no way back) */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5));
             for (int i = 5; i < len; i++) q[i] = 0x90;
         } else if (t->kind == 4) {
@@ -442,25 +462,38 @@ static int scrub_before_site(const scrub_site *t)
             if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); return 0; }
             p = emit_gate_scrub(p);
             memcpy(p, tail, 8); p += 8;                                    /* ...; jmp eax (no way back) */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90; q[7] = 0x90;
         } else {
             if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); return 0; }
             p = emit_gate_scrub(p);
             memcpy(p, cb_orig, 7); p += 7;                                 /* push ecx; push ebp; call edx; add esp,8 */
             *p++ = 0xE9; p += 4;                                           /* jmp va+7 */
-            uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
+            uint8_t *c = scrub_code(code, (size_t)(p - code));
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 7 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90;
         }
     }
     return 1;
 }
+/* GoActor's template states (src/gactor.c g_actor_sites): every call site of each state's update but the environment's
+ * (genv_update, a port function) and the hand-over to state 1 (its port, called directly) */
+/* state 1 0x44e870: its calls (not the environment's) and the draw's tail jmp */
+static const uint32_t AS1_SITES[] = { 0x44e894u, 0x44e8a0u, 0x44e8afu, 0x44e8b6u, 0x44e8bdu, 0x44e8c4u, 0x44e8cbu, 0x44e8d2u, 0x44e8f0u, 0 };
 void rh_scrub_before_install(void)
 {
     if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
     int n = 0;
     for (const scrub_site *t = SCRUB_BEFORE_DX9; t->va; t++) n += scrub_before_site(t);
+    for (int k = 0; k < AS_N; k++)
+        for (int i = 0; i < 16 && g_actor_sites[g_actor_shells[k].kind][i]; i++) {
+            const uint32_t va = g_actor_shells[k].va + g_actor_sites[g_actor_shells[k].kind][i];
+            const uint32_t tgt = va + 5 + *(const uint32_t *)(uintptr_t)(va + 1);
+            if (tgt == 0x435a30u || tgt == 0x44e870u) continue;
+            const scrub_site t = { va, *(const uint8_t *)(uintptr_t)va == 0xE9 ? 6 : 0 };
+            n += scrub_before_site(&t);
+        }
+    for (const uint32_t *v = AS1_SITES; *v; v++) { const scrub_site t = { *v, *(const uint8_t *)(uintptr_t)*v == 0xE9 ? 6 : 0 }; n += scrub_before_site(&t); }
     rh_log("scrub: %d retail call sites zero the dead stack before the call (retail call gates)\n", n);
 }
 /* our own host code on the retail stack (pre_flip: logging, dumps, shots — msvcrt heap

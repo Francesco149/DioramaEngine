@@ -514,7 +514,7 @@ static LONG CALLBACK watch_veh(EXCEPTION_POINTERS *e)
     int hit = 0;
     for (int i = 0; i < g_nw; i++) if (dr6 & (1u << i)) {
         hit = 1;
-        if (c->Eip >= 0x5f010000u && c->Eip < 0x5f050000u) continue;
+        if (c->Eip >= 0x5f010000u && c->Eip < 0x5f080000u) continue;   /* scrub thunks / stubs */
         uint32_t nv = G32(g_wva[i]);
         int changed = nv != g_wlast[i]; g_wlast[i] = nv;
         if (g_whits[i]++ < 40 || (changed && g_whits[i] < 1000000)) {

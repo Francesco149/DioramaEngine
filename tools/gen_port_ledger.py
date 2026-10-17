@@ -54,6 +54,19 @@ def hooked():
         m = re.search(r'\b' + tab + r'\[\d*\]\s*=\s*\{([^}]*)\}', src)
         for va in re.findall(r'0x([0-9a-fA-F]+)u', m.group(1) if m else ""):
             rows[int(va, 16)] = name
+    # rows from a port table of structs: (hook_t){ "name", g_table[k].va, ... } — the table in src/*.c, one `{ …, 0xVAu, … }`
+    # row per entry, the VA its first hex field after the leading small integers (src/gactor.c g_actor_shells)
+    for name, tab in re.findall(r'\(hook_t\)\{\s*"(\w+)",\s*(\w+)\[\w+\]\.va\b', src):
+        for fn in sorted(os.listdir(os.path.join(ROOT, "src"))):
+            if not fn.endswith(".c"):
+                continue
+            t = open(os.path.join(ROOT, "src", fn), encoding="utf-8", errors="replace").read()
+            m = re.search(r'\b' + tab + r'\[\w*\]\s*=\s*\{(.*?)\n\};', t, re.S)
+            if m:
+                for row in re.findall(r'\{([^{}]*)\}', m.group(1)):
+                    v = re.search(r'0x([0-9a-fA-F]+)u', row)
+                    if v:
+                        rows[int(v.group(1), 16)] = name
     return rows
 
 

@@ -21,7 +21,9 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     uint32_t flags16c;                    /* +0x16C bit 5 */
     uint8_t unk_170[0x210];
     float unk_380;                        /* +0x380 (+ unk_408: the camera's height on it) */
-    uint8_t unk_384[0x6c];
+    uint8_t unk_384[0x28];
+    uint8_t unk_3ac;                      /* +0x3AC set: out of the view cone it idles (GoActor's template) */
+    uint8_t unk_3ad[0x43];
     float heading;                        /* +0x3F0 an exit walks 100 along it */
     uint8_t unk_3f4[8];
     float yaw;                            /* +0x3FC */
@@ -167,7 +169,7 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 _Static_assert(sizeof(gplayer) == 0x8ec && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
                __builtin_offsetof(gplayer, unk_46e) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
-_Static_assert(__builtin_offsetof(gplayer, unk_400) == 0x400 && __builtin_offsetof(gplayer, unk_475) == 0x475, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, unk_3ac) == 0x3ac && __builtin_offsetof(gplayer, unk_400) == 0x400 && __builtin_offsetof(gplayer, unk_475) == 0x475, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

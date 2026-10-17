@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoActor's template states
+- 63 of GoActor's 74 states are one form (an enemy's update) differing only in the AI routine they call: `src/gactor.c`
+  `actor_shell` with the table `g_actor_shells` (generated from the IDA listing; rhost checks every state's bytes against its
+  form's reference at start-up), plus state 1 `FUN_0044e870` (the NPC / player form). Their callees all gated (PORT-DEBT
+  actor-calls). rhost: ~750 scrub-before sites at the template's fixed call offsets; the scrub stubs left the 64 KB stub page
+  for their own fixed range.
+- Evidence: corpus --check PASS; hybrid 306 port functions → 9/9 = pure (1,340,136 template updates, 371,029 state-1 updates, 49,602 hand-overs; gates: 1,537,284 motion / push-apart / 0x44b810, 1,544,351 draws, 1,182,418 hit tests, 663,971 view cones, 271,027 AI calls, 1,003,093 idles, 263,164 deaths).
+
 ## 2026-10-17 — the IDA states split; GoXx's subs 0, 4, 14, 15, 16, 19, 20
 - `tools/ida/de_ida_export.py`: a dispatcher's tail-chunk states (GoActor's 74 through .data 0x567848, GoXx's loc_ subs)
   become functions (`state<N>_of_<disp>_<VA>`): per-state pseudocode, sizes in the ledger (game total 958,891 bytes).

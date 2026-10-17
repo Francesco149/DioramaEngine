@@ -1,0 +1,62 @@
+/* gactor.h — GoActor's per-state updates (the dispatcher 0x448f20, gdispatch.c, tail-jumps by +0x160 through the table
+ * .data 0x567848, 74 states). Most states are one template (an enemy's update) that differs only in the enemy's AI routine:
+ * on a whole unfrozen sub-step, a dying actor (hp < 1) runs its death (0x4556d0) and 0x404790; a live one its AI, 0x454f10
+ * and 0x453b60 — or 0x44e4c0 while 0x579bf8 or (+0x3AC set, +0x16C bit 24 clear) out of the view cone (0x456380) —; then
+ * both the motion 0x44a810, the push-apart 0x44c4b0, the players' hit test 0x46f0a0 and 0x44b810 (a non-whole sub-step:
+ * the motion only); the camera's subject runs the environment (genv_update); drawing, it tail-calls the draw step 0x452c10.
+ * Variants: no AI (AS_NOAI), and a prefix that hands the actor to state 1 while 0x579bf4 (AS_BF4) or 0x579c10 (AS_C10) is
+ * 0. State 1 (0x44e870) is the template's NPC / player form. Retail globals behind pointers; tools/rhost binds them (and
+ * runs each state's port behind an entry hook at its retail VA). */
+#pragma once
+#include <stdint.h>
+#include "gregion.h"
+
+enum { AS_STD, AS_NOAI, AS_BF4, AS_C10 };
+typedef struct gactor_shell {             /* a template state: its retail VA, form, the AI routine it calls */
+    uint8_t state;                        /* its index in .data 0x567848 */
+    uint8_t kind;                         /* AS_* */
+    uint32_t va;                          /* the state's update */
+    uint32_t ai;                          /* the AI routine (thiscall; 0: none) */
+} gactor_shell;
+#define AS_N 63
+extern const gactor_shell g_actor_shells[AS_N];
+/* the template's rel32 call / tail-jmp sites by form (offsets from the state's VA, in order; 0-terminated): every callee
+ * above, the environment's call and the draw's tail jmp (AS_BF4 / AS_C10: first the hand-over's jmp); the AI's call at
+ * g_actor_ai_site[form] (0: none). tools/rhost checks each state's bytes against its form's reference with these. */
+extern const uint8_t g_actor_sites[4][16];
+extern const uint8_t g_actor_ai_site[4];
+
+typedef struct gactor_refs {              /* their inputs (retail addresses in the comments) */
+    const uint8_t *paused;                /* 0x577d07 (state 1) */
+    const uint8_t *paused2;               /* 0x577d06 (the template: also frozen while 0x5a1d3c) */
+    const uint8_t *whole;                 /* 0x578c01 a whole sub-step */
+    const uint8_t *follow;                /* 0x578c00 this sub-step draws */
+    gplayer *const *players;              /* 0x578a80 [3] */
+    gplayer *const *subject;              /* 0x578a7c the camera's subject */
+    const int32_t *calm;                  /* 0x579bf8 non-zero: no AI (0x44e4c0 instead) */
+    const int32_t *bf4;                   /* 0x579bf4 0: AS_BF4 states run state 1 */
+    const int32_t *c10;                   /* 0x579c10 0: AS_C10 states run state 1 */
+} gactor_refs;
+extern gactor_refs g_gactor;
+typedef struct gactor_calls {             /* the unported callees (rhost: retail call gates; the template's call sites are at
+                                           * fixed offsets from each state's VA) */
+    void (*dying)(gplayer *a);            /* → 0x4556d0 (thiscall); state 1: 0x44d0e0 */
+    void (*sub870)(void *o, gplayer *a);  /* → 0x404790 (thiscall, ECX = a + 0x870) */
+    int (*in_cone)(const float *pos, float r);   /* → 0x456380 (cdecl, AL) */
+    void (*ai)(gplayer *a, uint32_t va);  /* → the state's AI (thiscall) */
+    void (*u454f10)(gplayer *a);          /* → 0x454f10 (thiscall) */
+    void (*u453b60)(gplayer *a);          /* → 0x453b60 */
+    void (*idle)(gplayer *a);             /* → 0x44e4c0; state 1 (not the first player): the same */
+    void (*move)(gplayer *a);             /* → 0x44a810 (the motion; both its sites) */
+    void (*push)(gplayer *a);             /* → 0x44c4b0 (the push-apart) */
+    int32_t (*hit)(int32_t players, void *o, const float *at, float r);   /* → 0x46f0a0 (cdecl) */
+    void (*u44b810)(gplayer *a);          /* → 0x44b810 */
+    void (*draw)(gplayer *a);             /* → 0x452c10 (a tail call) */
+    void (*state1)(gplayer *a);           /* AS_BF4's tail call → 0x44e870 (actor_state1, while unported callers) */
+    void (*dying1)(gplayer *a);           /* state 1's → 0x44d0e0 */
+    void (*player1)(gplayer *a);          /* state 1, the first player: → 0x452680 */
+} gactor_calls;
+extern gactor_calls g_gactor_calls;
+
+void actor_shell(gplayer *a, uint32_t k); /* g_actor_shells[k]'s update (thiscall at its VA; FUN_ citations in gactor.c) */
+void actor_state1(gplayer *a);            /* FUN_0044e870 (thiscall: state 1) */

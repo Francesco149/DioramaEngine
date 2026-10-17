@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**462 functions / 168,184 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (17.54% of bytes); 359 with an rhost hook.
+**526 functions / 183,677 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (19.16% of bytes); 423 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -209,10 +209,74 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x448f30` | `gcam_subject_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
 | `0x4495e0` | `PoolManager4496D0__Alloc_4495E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
+| `0x44e870` | `state1_of_448F20_44E870` | 135 | `actor_state1` | src/gactor.c, src/gactor.h |
 | `0x44ea80` | `hud_gauge_set_44EA80` | 114 | `hud_gauge_set` | src/rhud.c, src/rhud.h |
 | `0x44ede0` | `PoolManager44EED0__Alloc_44EDE0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
+| `0x456610` | `state71_of_448F20_456610` | 258 | `actor_shell` | src/gactor.c |
+| `0x456970` | `state72_of_448F20_456970` | 258 | `actor_shell` | src/gactor.c |
+| `0x456a80` | `state6_of_448F20_456A80` | 236 | `actor_shell` | src/gactor.c |
+| `0x456b70` | `state33_of_448F20_456B70` | 243 | `actor_shell` | src/gactor.c |
+| `0x456c70` | `state34_of_448F20_456C70` | 236 | `actor_shell` | src/gactor.c |
+| `0x456d60` | `state43_of_448F20_456D60` | 236 | `actor_shell` | src/gactor.c |
+| `0x456e50` | `state48_of_448F20_456E50` | 243 | `actor_shell` | src/gactor.c |
+| `0x456f50` | `state53_of_448F20_456F50` | 236 | `actor_shell` | src/gactor.c |
+| `0x457040` | `state54_of_448F20_457040` | 236 | `actor_shell` | src/gactor.c |
+| `0x457130` | `state56_of_448F20_457130` | 236 | `actor_shell` | src/gactor.c |
+| `0x457220` | `state57_of_448F20_457220` | 236 | `actor_shell` | src/gactor.c |
+| `0x457310` | `state58_of_448F20_457310` | 236 | `actor_shell` | src/gactor.c |
+| `0x4577f0` | `state50_of_448F20_4577F0` | 243 | `actor_shell` | src/gactor.c |
+| `0x457a00` | `state51_of_448F20_457A00` | 243 | `actor_shell` | src/gactor.c |
+| `0x457d70` | `state52_of_448F20_457D70` | 243 | `actor_shell` | src/gactor.c |
+| `0x458070` | `state55_of_448F20_458070` | 243 | `actor_shell` | src/gactor.c |
+| `0x4586d0` | `state59_of_448F20_4586D0` | 243 | `actor_shell` | src/gactor.c |
+| `0x4589b0` | `state60_of_448F20_4589B0` | 243 | `actor_shell` | src/gactor.c |
+| `0x45b260` | `state62_of_448F20_45B260` | 258 | `actor_shell` | src/gactor.c |
+| `0x45b560` | `state63_of_448F20_45B560` | 258 | `actor_shell` | src/gactor.c |
+| `0x45bdb0` | `state64_of_448F20_45BDB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x45c450` | `state65_of_448F20_45C450` | 258 | `actor_shell` | src/gactor.c |
+| `0x45cb50` | `state66_of_448F20_45CB50` | 258 | `actor_shell` | src/gactor.c |
+| `0x45d2c0` | `state67_of_448F20_45D2C0` | 258 | `actor_shell` | src/gactor.c |
+| `0x45db50` | `state68_of_448F20_45DB50` | 243 | `actor_shell` | src/gactor.c |
+| `0x45e210` | `state69_of_448F20_45E210` | 243 | `actor_shell` | src/gactor.c |
+| `0x45e890` | `state70_of_448F20_45E890` | 243 | `actor_shell` | src/gactor.c |
+| `0x45ed60` | `state3_of_448F20_45ED60` | 243 | `actor_shell` | src/gactor.c |
+| `0x45f170` | `state4_of_448F20_45F170` | 243 | `actor_shell` | src/gactor.c |
+| `0x45f560` | `state5_of_448F20_45F560` | 243 | `actor_shell` | src/gactor.c |
+| `0x45f920` | `state7_of_448F20_45F920` | 243 | `actor_shell` | src/gactor.c |
+| `0x460160` | `state8_of_448F20_460160` | 243 | `actor_shell` | src/gactor.c |
+| `0x4604f0` | `state9_of_448F20_4604F0` | 243 | `actor_shell` | src/gactor.c |
+| `0x460930` | `state10_of_448F20_460930` | 243 | `actor_shell` | src/gactor.c |
+| `0x460d80` | `state11_of_448F20_460D80` | 243 | `actor_shell` | src/gactor.c |
+| `0x461060` | `state12_of_448F20_461060` | 243 | `actor_shell` | src/gactor.c |
+| `0x461420` | `state13_of_448F20_461420` | 243 | `actor_shell` | src/gactor.c |
+| `0x461750` | `state14_of_448F20_461750` | 243 | `actor_shell` | src/gactor.c |
+| `0x461a30` | `state15_of_448F20_461A30` | 243 | `actor_shell` | src/gactor.c |
+| `0x461c80` | `state16_of_448F20_461C80` | 243 | `actor_shell` | src/gactor.c |
+| `0x462150` | `state17_of_448F20_462150` | 243 | `actor_shell` | src/gactor.c |
+| `0x462bd0` | `state18_of_448F20_462BD0` | 243 | `actor_shell` | src/gactor.c |
+| `0x462e90` | `state19_of_448F20_462E90` | 243 | `actor_shell` | src/gactor.c |
+| `0x463670` | `state21_of_448F20_463670` | 243 | `actor_shell` | src/gactor.c |
+| `0x463b50` | `state22_of_448F20_463B50` | 243 | `actor_shell` | src/gactor.c |
+| `0x464260` | `state23_of_448F20_464260` | 243 | `actor_shell` | src/gactor.c |
+| `0x464580` | `state24_of_448F20_464580` | 243 | `actor_shell` | src/gactor.c |
+| `0x464b50` | `state25_of_448F20_464B50` | 243 | `actor_shell` | src/gactor.c |
+| `0x465060` | `state26_of_448F20_465060` | 243 | `actor_shell` | src/gactor.c |
+| `0x465db0` | `state28_of_448F20_465DB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x4662c0` | `state29_of_448F20_4662C0` | 243 | `actor_shell` | src/gactor.c |
+| `0x466790` | `state30_of_448F20_466790` | 243 | `actor_shell` | src/gactor.c |
+| `0x466c70` | `state31_of_448F20_466C70` | 243 | `actor_shell` | src/gactor.c |
+| `0x467150` | `state32_of_448F20_467150` | 243 | `actor_shell` | src/gactor.c |
+| `0x4674c0` | `state35_of_448F20_4674C0` | 243 | `actor_shell` | src/gactor.c |
+| `0x4677b0` | `state36_of_448F20_4677B0` | 243 | `actor_shell` | src/gactor.c |
+| `0x467fe0` | `state38_of_448F20_467FE0` | 243 | `actor_shell` | src/gactor.c |
+| `0x468350` | `state39_of_448F20_468350` | 243 | `actor_shell` | src/gactor.c |
+| `0x468810` | `state40_of_448F20_468810` | 243 | `actor_shell` | src/gactor.c |
+| `0x469380` | `state42_of_448F20_469380` | 243 | `actor_shell` | src/gactor.c |
+| `0x4695d0` | `state44_of_448F20_4695D0` | 243 | `actor_shell` | src/gactor.c |
+| `0x469ab0` | `state45_of_448F20_469AB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x46c1f0` | `state49_of_448F20_46C1F0` | 243 | `actor_shell` | src/gactor.c |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `boss1_draw_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `boss1_part_draw_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |

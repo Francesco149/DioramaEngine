@@ -77,6 +77,7 @@
 #include "gwndtext.h"
 #include "gwnddialog.h"
 #include "gxx.h"
+#include "gactor.h"
 #include "gscript.h"
 #include "gregion.h"
 #include "gfade.h"
@@ -145,7 +146,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_RV_DEPTH, H_RS_LIGHT_SET,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASHELL, H_ASHELL_END = H_ASHELL + AS_N - 1,
        H_SHOP2_UPDATE,
        H_HUD_UPDATE, H_HUD_COLOR, H_MAP_LOAD, H_MAP_DIR, H_FLASH_RESET, H_FLASH_LAYOUT, H_FLASH_UNIT, H_RV_CLIP,
        H_HUD_SET, H_ITEM_CAP, H_PS_UPDATE, H_SCRIPT_START, H_PAUSE, H_PS_AURAS, H_BGM_PLAY, H_BGM_FIND, H_HUD_GAUGE_SET,
@@ -355,7 +356,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_ASHELL, GC_ASTATE1 };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -872,6 +873,90 @@ static void rep_xx(hframe *f)
     }
     }
 }
+/* GoActor's template states (src/gactor.c: one row per state, built at install from g_actor_shells; entry hooks) and state 1
+ * (0x44e870). Their gates: the template's frame is `push esi` (entry − 4) and, on the live whole sub-step path, `push ebx`
+ * (entry − 8: the view cone, the AI, 0x454f10, 0x453b60, 0x44e4c0); state 1's is `push esi` throughout; the draw step and
+ * an AS_BF4 / AS_C10 state's hand-over to state 1 are tail jmps at the entry ESP (the gate at entry + 4, the return slot
+ * kept). State 1's port is called directly for the hand-over (its context: the template's entry ESP). */
+static long g_as[20];    /* template updates, state 1 updates; gates: dying sub870 cone ai 454f10 453b60 idle move push hit 44b810 draw
+                          * dying1 player1; hand-overs */
+static uint32_t gate_sp_as(int k, int live)
+{
+    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_ASHELL && g_gc_kind[g_gc_n - 1] != GC_ASTATE1))
+        rh_fatal("gates: a GoActor state call site outside its update");
+    g_as[k]++;
+    return g_gc_esp[g_gc_n - 1] - (live && g_gc_kind[g_gc_n - 1] == GC_ASHELL ? 8u : 4u);
+}
+static void b_as_call(int k, int live, uint32_t fn, gplayer *a) { gate_call(fn, gate_sp_as(k, live), A(a), NULL, 0); }
+static void b_as_dying(gplayer *a) { b_as_call(2, 0, 0x4556d0u, a); }
+static void b_as_sub870(void *o, gplayer *a) { const uint32_t v[1] = { A(a) }; gate_call(0x404790u, gate_sp_as(3, 0), A(o), v, 1); }
+static int b_as_cone(const float *pos, float r) { uint32_t v[2] = { A(pos), 0 }; memcpy(&v[1], &r, 4); return (uint8_t)gate_call(0x456380u, gate_sp_as(4, 1), 0, v, 2); }
+static void b_as_ai(gplayer *a, uint32_t va) { b_as_call(5, 1, va, a); }
+static void b_as_454f10(gplayer *a) { b_as_call(6, 1, 0x454f10u, a); }
+static void b_as_453b60(gplayer *a) { b_as_call(7, 1, 0x453b60u, a); }
+static void b_as_idle(gplayer *a) { b_as_call(8, 1, 0x44e4c0u, a); }
+static void b_as_move(gplayer *a) { b_as_call(9, 0, 0x44a810u, a); }
+static void b_as_push(gplayer *a) { b_as_call(10, 0, 0x44c4b0u, a); }
+static int32_t b_as_hit(int32_t pl, void *o, const float *at, float r)
+{
+    uint32_t v[4] = { (uint32_t)pl, A(o), A(at), 0 }; memcpy(&v[3], &r, 4);
+    return (int32_t)gate_call(0x46f0a0u, gate_sp_as(11, 0), 0, v, 4);
+}
+static void b_as_44b810(gplayer *a) { b_as_call(12, 0, 0x44b810u, a); }
+static void b_as_draw(gplayer *a)
+{
+    const uint32_t sp = gate_sp_as(13, 0) + 8u, ret = G32(sp - 4);   /* the entry ESP + 4 */
+    gate_call(0x452c10u, sp, A(a), NULL, 0);
+    G32(sp - 4) = ret;
+}
+static void b_as_dying1(gplayer *a) { b_as_call(14, 0, 0x44d0e0u, a); }
+static void b_as_player1(gplayer *a) { b_as_call(15, 0, 0x452680u, a); }
+static void b_as_state1(gplayer *a)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_ASHELL) rh_fatal("gates: a GoActor hand-over outside a template state");
+    g_as[16]++;
+    gc_push(GC_ASTATE1, g_gc_esp[g_gc_n - 1]);
+    actor_state1(a);
+    gc_pop();
+}
+static void rep_actor(hframe *f)
+{
+    gplayer *a = (gplayer *)(uintptr_t)f->ecx;
+    if (f->h == &H[H_ASTATE1]) { g_as[1]++; gc_push(GC_ASTATE1, f->esp); actor_state1(a); gc_pop(); return; }
+    g_as[0]++;
+    gc_push(GC_ASHELL, f->esp);
+    actor_shell(a, (uint32_t)(f->h - &H[H_ASHELL]));
+    gc_pop();
+}
+/* each template state's bytes = its form's reference state's but for its rel32 call / jmp targets (the AI's = its table
+ * entry's): what makes one port function with fixed call offsets stand for 63 retail ones */
+static void check_actor_shells(void)
+{
+    static const uint16_t len[4] = { 243, 236, 258, 258 };
+    uint32_t ref[4] = { 0 };
+    for (int k = 0; k < AS_N; k++) if (!ref[g_actor_shells[k].kind]) ref[g_actor_shells[k].kind] = g_actor_shells[k].va;
+    for (int k = 0; k < AS_N; k++) {
+        const gactor_shell *sh = &g_actor_shells[k];
+        const uint32_t r = ref[sh->kind];
+        const uint8_t *p = (const uint8_t *)(uintptr_t)sh->va, *q = (const uint8_t *)(uintptr_t)r, *site = g_actor_sites[sh->kind];
+        if (G32(0x567848u + 4u * sh->state) != sh->va) rh_fatal("actor shells: state %u is %08x, not %08x", sh->state, G32(0x567848u + 4u * sh->state), sh->va);
+        int si = 0;
+        for (uint32_t i = 0; i < len[sh->kind]; i++) {
+            if (si < 16 && site[si] && i == site[si]) {
+                si++;
+                if (p[i] != q[i] || (p[i] != 0xE8 && p[i] != 0xE9)) rh_fatal("actor shells: %08x+%x is no call / jmp", sh->va, i);
+                const uint32_t tp = sh->va + i + 5 + G32(sh->va + i + 1), tq = r + i + 5 + G32(r + i + 1);
+                const int is_ai = i == g_actor_ai_site[sh->kind];
+                if (is_ai ? tp != sh->ai : tp != tq) rh_fatal("actor shells: %08x+%x reaches %08x (expected %08x)", sh->va, i, tp, is_ai ? sh->ai : tq);
+                i += 4;
+                continue;
+            }
+            if (p[i] != q[i]) rh_fatal("actor shells: %08x+%x differs from %08x", sh->va, i, r);
+        }
+        if (si < 16 && site[si]) rh_fatal("actor shells: %08x: sites past its end", sh->va);
+    }
+    rh_log("actor shells: %d template states checked\n", AS_N);
+}
 #define XX_LIGHTS 0x5e61f8u
 static long g_xxs[3];    /* depth tests in / out; light sets */
 static void pre_xx(hframe *f)
@@ -1040,6 +1125,11 @@ static void bind_port(void)
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a47c0u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4b7780u,
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4b7b10u };
     g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_attack, b_xx_hit_attack };
+    g_gactor = (gactor_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x577d06u, (const uint8_t *)(uintptr_t)0x578c01u,
+                              (const uint8_t *)(uintptr_t)0x578c00u, (gplayer *const *)(uintptr_t)0x578a80u, (gplayer *const *)(uintptr_t)0x578a7cu,
+                              (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u };
+    g_gactor_calls = (gactor_calls){ b_as_dying, b_as_sub870, b_as_cone, b_as_ai, b_as_454f10, b_as_453b60, b_as_idle, b_as_move, b_as_push,
+                                     b_as_hit, b_as_44b810, b_as_draw, b_as_state1, b_as_dying1, b_as_player1 };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
     g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                                   (const int32_t *)(uintptr_t)0x579d04u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
@@ -3723,6 +3813,7 @@ static hook_t H[H_N] = {
     [H_XX_ATTACK]       = { "xx_attack_update",    0x4b73d0u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 16 */
     [H_XX_PUFF]         = { "xx_puff_update",      0x4a7250u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 19 */
     [H_XX_LIGHT]        = { "xx_light_update",     0x4a3eb0u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 20 */
+    [H_ASTATE1]         = { "actor_state1",        0x44e870u, 0, NULL, NULL, rep_actor, .entry = 1 },   /* GoActor state 1 */
     [H_RV_DEPTH]        = { "rv_depth_in",         0x4c5720u, 0, pre_xx, post_xx, rep_xx },
     [H_RS_LIGHT_SET]    = { "rs_light_set",        0x436240u, 0, pre_xx, post_xx, rep_xx },
     [H_EMOTION_UPDATE]  = { "emotion_update",      0x48d800u, 0, NULL, NULL, rep_emotion_update, .entry = 1 },   /* GoEmotion's slot 2 */
@@ -3766,11 +3857,14 @@ void rh_hooks_install(void)
         H[H_POOL_ALLOC + i] = (hook_t){ "pool_alloc", POOL_ALLOC_VA[i], 4, pre_pool, post_pool, rep_pool };
         H[H_POOL_FREE + i] = (hook_t){ "pool_free", POOL_FREE_VA[i], 4, pre_pool, post_pool, rep_pool };
     }
+    for (int k = 0; k < AS_N; k++)   /* GoActor's template states (src/gactor.c) */
+        H[H_ASHELL + k] = (hook_t){ "actor_shell", g_actor_shells[k].va, 0, NULL, NULL, rep_actor, .entry = 1 };
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
     if (!O.hooks) return;
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
     bind_port();
     check_port_tables();
+    check_actor_shells();
     build_common();
     char *b = strdup(O.hooks);   /* a full hybrid spec runs past 1 KB */
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
@@ -3932,6 +4026,10 @@ void rh_hooks_report(void)
     if (H[H_FLASH_RESET].mode || H[H_RV_CLIP].mode || H[H_HUD_SET].mode || H[H_ITEM_CAP].mode)
         rh_log("hook-note ml flash resets %ld layouts %ld units %ld clip ranges %ld hud sets %ld directories %ld item caps %ld\n",
                g_mls[1], g_mls[2], g_mls[3], g_mls[4], g_mls[5], g_mls[6], g_mls[7]);
+    if (H[H_ASHELL].mode == 2 || H[H_ASTATE1].mode == 2)
+        rh_log("hook-note actor template %ld state1 %ld; gates dying %ld sub870 %ld cone %ld ai %ld 454f10 %ld 453b60 %ld idle %ld move %ld "
+               "push %ld hit %ld 44b810 %ld draw %ld dying1 %ld player1 %ld; hand-overs %ld\n", g_as[0], g_as[1], g_as[2], g_as[3], g_as[4],
+               g_as[5], g_as[6], g_as[7], g_as[8], g_as[9], g_as[10], g_as[11], g_as[12], g_as[13], g_as[14], g_as[15], g_as[16]);
     if (H[H_XX_DRIFT].mode == 2 || H[H_XX_LIGHT].mode == 2)
         rh_log("hook-note xx updates drift %ld floor %ld (hitting %ld) banner %ld spin %ld attack %ld puff %ld light %ld; gates spin-hit %ld "
                "attack-start %ld attack-hit %ld\n", g_xxu[0], g_xxu[1], g_xxu[10], g_xxu[2], g_xxu[3], g_xxu[4], g_xxu[5], g_xxu[6], g_xxu[7],
