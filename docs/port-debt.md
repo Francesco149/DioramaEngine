@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**88 open debts** — stub 64, simplified 22, hardcode 0, scaffold 2
+**90 open debts** — stub 66, simplified 22, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -66,7 +66,9 @@
 | `particle-calls` | stub | `0x42a760` | src/gupdate.c:523 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
-| `xx-calls` | stub | `0x46c7a0` | src/gxx.c:47 | the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760, |
+| `xx-calls` | stub | `0x46c7a0` | src/gxx.c:76 | the spring's heal and its effect's transform (0x46c7a0, 0x44e990, 0x46c760, |
+| `xx1-calls` | stub | `0x4a80b0` | src/gxx.c:82 | sub 1's sparkles (0x4a80b0), bounce drops (0x4aace0), Catastrophe use (0x446590) |
+| `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) and its two set-ups (0x431990, 0x4307e0) |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:108 | a difficulty outside 0..2 makes retail read unrelated .rdata |

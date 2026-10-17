@@ -2,7 +2,8 @@
  * sub +0x12 through the jump table .text 0x4ae6c8; each sub reads the 0x100 bytes from +0x160 its own way): a drifting
  * particle (sub 0), a ground pattern of coloured triangles that colours the footprints of the players standing on it (4),
  * a banner (14), a spinning billboard (15), an attack area (16), a puff (19), a point light through keyframes (20); a falling, bouncing
- * object leaving a ribbon (3), a lens flare (5), the event picture (8), a climb the stick carries the player along (22).
+ * object leaving a ribbon (3), a lens flare (5), the event picture (8), a climb the stick carries the player along (22);
+ * a dropped item the player picks up (1), wakes along a river (23), a mirror drawing a reflection (26).
  * Retail globals behind pointers; tools/rhost binds them (and runs each port behind an entry hook at the sub's retail VA). */
 #pragma once
 #include <stdint.h>
@@ -152,6 +153,57 @@ typedef struct gxx_climb {                /* sub 22 (set up by 0x4a4070 from 44 
     float rate;                           /* +0x190 */
 } gxx_climb;
 
+typedef struct gxx_item {                 /* sub 1: a dropped item (rfx.h rfx_bill: its draws' view; set up by 0x4a8250) */
+    void *tex;                            /* +0x160 (the draws') */
+    uint32_t mode;                        /* +0x164 the sprite's render mode: | 0x4810 in the water (kinds 0, 2) */
+    uint32_t color;                       /* +0x168 the sprite's colour: white, the fade's alpha */
+    uint32_t shadow_color;                /* +0x16C the shadow's alpha (0x427500) */
+    uint32_t grey;                        /* +0x170 a pickup's blink (the sprite's 5th dword): 7·k grey at k ≤ 10 of 85 */
+    uint32_t drop_arg;                    /* +0x174 non-zero: 0x4aace0's first argument (2 bounces at most, after 8) */
+    uint32_t id;                          /* +0x178 the item: 0x44..0x48 Emel, else pstate.count[id] */
+    int32_t slot;                         /* +0x17C pstate.count index raised on pickup (−1: none) */
+    uint8_t delay;                        /* +0x180 whole unfrozen sub-steps before it starts (no update, no draw) */
+    uint8_t bits;                         /* +0x181 1: the casts at col_a (else col_c), 2: no ground ray, 4: a pickup, 8: no
+                                           * death of age nor fade-out, 0x20 (kind 2): sinks once nothing is busy */
+    uint8_t skip;                         /* +0x182 whole sub-steps left without the rays */
+    uint8_t blink;                        /* +0x183 the blink's phase */
+    uint8_t tick;                         /* +0x184 sparkles (0x4a80b0) on every other whole sub-step */
+    uint8_t drops;                        /* +0x185 0x4aace0's calls */
+    uint8_t landed;                       /* +0x186 at rest: no rays, no motion (0x5b8fa0 counted down) */
+    uint8_t grounded;                     /* +0x187 the ground ray hit: a shadow */
+    uint8_t water;                        /* +0x188 fell into the map's water (0x579944 == 1: the upward probe hit) */
+    uint8_t sinking;                      /* +0x189 kind 2 */
+    uint8_t kind;                         /* +0x18A 0 a drop, 1 a swaying drop, 2 a rise from base */
+    uint8_t unk_18b;
+    float angle;                          /* +0x18C */
+    float spin;                           /* +0x190 the angle's rate (kind 1: the sway's too) */
+    float t;                              /* +0x194 its age (the step added) */
+    float end;                            /* +0x198 dead once end ≤ t (unless bits 8); fading over the last 35 */
+    float ground;                         /* +0x19C the ground's height under it (+ 0.02) */
+    float size;                           /* +0x1A0 the sprite's half size */
+    float h[4];                           /* +0x1A4 the corners' offsets (the draws') */
+    float rise;                           /* +0x1B4 kind 2: u − 30 from u 30 (0.55 high at 60); − 5 × the step sinking */
+    float u;                              /* +0x1B8 kind 2: its frames (the step added) */
+    float base[3];                        /* +0x1BC kind 2: its position at rise 0 */
+    float prev[3];                        /* +0x1C8 the last whole sub-step's position (the bounce ray's start) */
+    struct { float x; uint8_t unk_4[0x18]; } v[4];   /* +0x1D4 the sprite's strip (rvert28; x set here) */
+} gxx_item;
+
+typedef struct gxx_wakes {                /* sub 23: wakes along a river's path (gxx_refs.wakes) */
+    uint8_t unk_160[4];
+    uint32_t alpha;                       /* +0x164 the ripples' alpha word (0x43bbc0 takes its low 16 bits) */
+} gxx_wakes;
+
+typedef struct gxx_mirror {               /* sub 26: the mirror ("kagami123" / "kagami0"); from +0x160 0x4ba010's target */
+    uint8_t unk_160[0x40];
+    void *tex;                            /* +0x1A0 (released with surf by the destructor's 0x4b9cc0) */
+    void *surf;                           /* +0x1A4 an IDirect3DSurface9: render target 0 while the reflection draws */
+    uint8_t unk_1a8[4];
+    int32_t clear;                        /* +0x1AC non-zero: the target cleared transparent, else opaque black */
+    uint8_t unk_1b0[4];
+    float h;                              /* +0x1B4 the mirror's height: the mesh's at the first draw (below 0 until then) */
+} gxx_mirror;
+
 typedef struct gxx {                      /* GoXx */
     uint8_t unk_000[0x11];
     uint8_t state;                        /* +0x011 bit 1: dead */
@@ -184,6 +236,9 @@ typedef struct gxx {                      /* GoXx */
         gxx_flare flare;
         gxx_pic pic;
         gxx_climb climb;
+        gxx_item item;
+        gxx_wakes wakes;
+        gxx_mirror mirror;
         uint8_t raw[0x100];
     } u;                                  /* +0x160 */
 } gxx;
@@ -209,6 +264,68 @@ _Static_assert(__builtin_offsetof(gxx_pic, tex) == 0x58 && __builtin_offsetof(gx
                __builtin_offsetof(gxx_pic, fade_speed) == 0x98, "gxx_pic");
 _Static_assert(__builtin_offsetof(gxx_climb, yaw) == 0x24 && __builtin_offsetof(gxx_climb, k) == 0x2c &&
                __builtin_offsetof(gxx_climb, rate) == 0x30, "gxx_climb");
+_Static_assert(__builtin_offsetof(gxx_item, id) == 0x18 && __builtin_offsetof(gxx_item, delay) == 0x20 &&
+               __builtin_offsetof(gxx_item, kind) == 0x2a && __builtin_offsetof(gxx_item, angle) == 0x2c &&
+               __builtin_offsetof(gxx_item, ground) == 0x3c && __builtin_offsetof(gxx_item, rise) == 0x54 &&
+               __builtin_offsetof(gxx_item, prev) == 0x68 && __builtin_offsetof(gxx_item, v) == 0x74 && sizeof(gxx_item) == 0xe4,
+               "gxx_item");
+_Static_assert(__builtin_offsetof(gxx_wakes, alpha) == 0x4 && __builtin_offsetof(gxx_mirror, surf) == 0x44 &&
+               __builtin_offsetof(gxx_mirror, clear) == 0x4c && __builtin_offsetof(gxx_mirror, h) == 0x54, "gxx subs");
+#endif
+
+typedef struct gxx_mat {                  /* 0x184 bytes: a model's material as subs 23 / 26 touch it */
+    uint8_t unk_00[4];
+    int32_t m4;                           /* +0x04 (sub 26: −1) */
+    uint32_t m8;                          /* +0x08 (sub 26: 0x5076) */
+    float mc;                             /* +0x0C (sub 26: 1) */
+    uint8_t unk_10[0xc];
+    float phase;                          /* +0x1C (sub 23: materials 22 and 23's, the waves' phase) */
+    uint8_t unk_20[0x164];
+} gxx_mat;
+
+typedef struct gxx_model {                /* a GoMesh's model (+0x1E0) as subs 23 / 26 read it */
+    uint8_t unk_000[0x54];
+    int32_t nmat;                         /* +0x54 materials */
+    uint8_t unk_058[8];
+    int32_t frame;                        /* +0x60 (sub 26: frames + 0x170 · frame − 0xFC, a float: the reflection's top) */
+    uint8_t unk_064[0x150];
+    gxx_mat *mats;                        /* +0x1B4 [nmat] */
+    uint8_t unk_1b8[4];
+    uint8_t *frames;                      /* +0x1BC 0x170-byte records */
+} gxx_model;
+
+typedef struct gxx_mesh {                 /* GoMesh as subs 23 / 26 read it (gupdate.h gmeshobj) */
+    uint8_t unk_000[0x50];
+    float pos[3];                         /* +0x050 */
+    uint8_t unk_05c[0x184];
+    gxx_model *model;                     /* +0x1E0 */
+    uint8_t unk_1e4[0x78];
+    char name[0x60];                      /* +0x25C (0x43eba0 matches it case-insensitively) */
+    uint8_t collides;                     /* +0x2BC (gmeshobj) */
+} gxx_mesh;
+
+typedef struct gxx_sword {                /* GoLocusSword as sub 1 reads it (rlocus.h rlocus) */
+    uint8_t unk_000[0x114];
+    float hit_at[3];                      /* +0x114 its hit sphere's centre */
+    uint8_t unk_120[0x40];
+    const void *owner;                    /* +0x160 the actor swinging it */
+} gxx_sword;
+
+typedef struct gxx_wake {                 /* 12 bytes: a point of sub 23's path (.data 0x5688e8 [82]) */
+    float x, z;                           /* +0x0 */
+    uint8_t calm;                         /* +0x8 1: its wakes not shifted by the phase */
+    uint8_t cool;                         /* +0x9 updates before it spawns again (24 after each) */
+    uint8_t unk_a[2];
+} gxx_wake;
+
+#if UINTPTR_MAX == 0xffffffffu
+_Static_assert(sizeof(gxx_mat) == 0x184 && __builtin_offsetof(gxx_mat, phase) == 0x1c, "gxx_mat");
+_Static_assert(__builtin_offsetof(gxx_model, nmat) == 0x54 && __builtin_offsetof(gxx_model, frame) == 0x60 &&
+               __builtin_offsetof(gxx_model, mats) == 0x1b4 && __builtin_offsetof(gxx_model, frames) == 0x1bc, "gxx_model");
+_Static_assert(__builtin_offsetof(gxx_mesh, model) == 0x1e0 && __builtin_offsetof(gxx_mesh, name) == 0x25c &&
+               __builtin_offsetof(gxx_mesh, collides) == 0x2bc, "gxx_mesh");
+_Static_assert(__builtin_offsetof(gxx_sword, hit_at) == 0x114 && __builtin_offsetof(gxx_sword, owner) == 0x160, "gxx_sword");
+_Static_assert(sizeof(gxx_wake) == 12 && __builtin_offsetof(gxx_wake, cool) == 9, "gxx_wake");
 #endif
 
 typedef struct gxx_refs {                 /* their inputs (retail addresses in the comments) */
@@ -232,6 +349,12 @@ typedef struct gxx_refs {                 /* their inputs (retail addresses in t
     const int32_t *busy_a, *busy_b;       /* 0x5a1d38 / 0x5a1d3c (their sum non-zero: busy — sub 22 lets the player go) */
     const int32_t *in_idx;                /* 0x5db224 the current input slot */
     const struct ginput *in_slots;        /* 0x5db228 [2] */
+    const float *down;                    /* 0x5677cc (.data: 0, −50, 0) sub 1's ground ray */
+    const float *probe_up;                /* 0x5677d8 (.data: 0, 50, 0) sub 1's water probe */
+    int32_t *airborne;                    /* 0x5b8fa0 the sub-1 objects not landed (0x4a8250 counts them up) */
+    gxx_wake *wakes;                      /* .data 0x5688e8 [82] sub 23's path */
+    void (*cb_bill)(drawrec *r, uint32_t arg);          /* the records' callbacks: 0x4a4a00 (rfx.c fx_bill_draw), */
+    void (*cb_bill_shadow)(drawrec *r, uint32_t arg);   /* 0x4a4c20 (fx_bill_shadow_draw) */
 } gxx_refs;
 extern gxx_refs g_gxx;
 typedef struct gxx_calls {                /* the unported callees, one per retail call site (rhost: retail call gates) */
@@ -250,6 +373,23 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4a1c29 → 0x429a20 (fx_spawn, ported) */
     void (*fix_to)(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k);   /* 0x4a1c88 → 0x4283c0
                                                                                    * (thiscall on the effect) */
+    /* sub 1 (FUN_004ad530: sub esp, 268h, a cookie, 4 pushes — every site at entry − 0x278) */
+    void (*spark_rise)(const float *at, float ang, float speed, int32_t water);   /* 0x4ad88e → 0x4a80b0 (cdecl; a GoXx) */
+    uint8_t (*drop)(uint32_t a, int32_t b, float c, float d, const float *at);   /* 0x4add87 → 0x4aace0 (cdecl; AL, unread) */
+    void (*spark)(const float *at, float ang, float speed, int32_t water);        /* 0x4ade0d → 0x4a80b0 */
+    void (*use_item)(int32_t id, int32_t b);                                      /* 0x4ae061 → 0x446590 (cdecl) */
+    void (*stats_emel)(void);             /* 0x4ae0f5 → 0x4c03c0 (cdecl: Steam / Galaxy stats) */
+    void *(*effect_take)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
+                         float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4ae183 → 0x429a20 (cdecl, 12) */
+    void (*stats_take)(void);             /* 0x4ae192 → 0x4c03c0 */
+    void (*stats_item)(void);             /* 0x4ae1d2 → 0x4c03c0 */
+    /* sub 26 (FUN_004a20d0: sub esp, 14h, 4 pushes — every site at entry − 0x24) */
+    void (*mirror_draw)(gxx_mirror *t, gxx_model *m, const float *at, float s, int32_t a, const void *b);   /* 0x4a236a →
+                                                                                   * 0x4ba010 (thiscall on t, retn 14h) */
+    int32_t (*act_table)(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d);   /* 0x4a241e → 0x431990
+                                                                                   * (cdecl; EAX) */
+    int32_t (*act_setup)(int32_t a, uint32_t color, const float *at, float b, float c, int32_t d, const float *e);   /* 0x4a2449
+                                                                                   * → 0x4307e0 (cdecl) */
 } gxx_calls;
 extern gxx_calls g_gxx_calls;
 
@@ -265,3 +405,14 @@ void xx_trail_update(gxx *o);             /* FUN_004a9a20 (thiscall: sub 3) */
 void xx_flare_update(gxx *o);             /* FUN_004aaf70 (thiscall: sub 5) */
 void xx_pic_update(gxx *o);               /* FUN_004ab220 (thiscall: sub 8) */
 void xx_climb_update(gxx *o);             /* FUN_004a4100 (thiscall: sub 22) */
+void xx_item_update(gxx *o);              /* FUN_004ad530 (thiscall: sub 1) */
+void xx_wakes_update(gxx *o);             /* FUN_004ac700 (thiscall: sub 23) */
+void xx_mirror_update(gxx *o);            /* FUN_004a20d0 (thiscall: sub 26) */
+/* their leaves */
+void ripple_spawn_turned(const float *at, float s, float a, uint16_t alpha);   /* FUN_0043bbc0 (cdecl) */
+void ripple_spawn(const float *at, float s, uint16_t alpha);                    /* FUN_0043bcf0 (cdecl) */
+uint32_t color_pack_alpha(const float *a);                                      /* FUN_00427500 (cdecl) */
+gxx_mesh *mesh_find(const char *name);                                          /* FUN_0043eba0 (cdecl) */
+int32_t mirror_rt_begin(gxx_mirror *t);                                         /* FUN_004b9f70 (thiscall) */
+void mirror_rt_end(void);                                                       /* FUN_004b9ff0 */
+void rs_rt_restore(void);                                                       /* FUN_004dd840 */

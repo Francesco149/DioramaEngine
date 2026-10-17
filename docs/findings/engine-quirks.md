@@ -563,3 +563,13 @@ reads its minimum and, with a tint byte (stats +0x31) other than 0xFF, forces th
 hit's knock-back angle is measured from a point 65535 × the distance behind him along his heading — effectively his
 heading. The damage itself: pow(STR, 0.66) × (STR − DEF × 0.98 + 10 + atk) / 22.92 (crit +10 STR, status bit 5 −5), the
 resistance, the minimum, a floor with a chance of +1, at least 1 on Hard / Nightmare while DEF < 999, × 2 on a crit.
+
+## 51. Dropped items: a fixed ground cast, a stats call every sub-step at the Emel cap
+
+GoXx subs 1 / 23 / 26 (`src/gxx.c`, from the asm 2026-10-17): an item that lands after skipping its ground ray always casts
+the late ground ray at col_a whatever its bit 1 says; in Catastrophe mode the instant-use items set count[slot] = 0 even
+for slot −1 (pstate +0xF4); with Emel at its cap the item isn't taken but the Steam / Galaxy stats call 0x4c03c0 still runs
+every whole sub-step while the player is in reach; the player's reach is an ellipsoid (Δy × 0.66667) and the sword check
+stops at the player's first GoLocusSword; kind 2 builds its move ray every whole sub-step and never casts it. The river's
+wakes (sub 23) sit at a hard-wired height −1.25 on a map-specific 82-point table, the second wake's z lerped from the
+already shifted z and shifted again. The mirror (sub 26) writes material +8 = 0 and at once 0x5076.

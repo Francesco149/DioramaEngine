@@ -320,6 +320,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the damage chain (gdamage.c): __CIpow, the sounds' / blood / effects' / popups' calls, the particle hit */
     { 0x46ce60u, 0 }, { 0x46d03au, 0 }, { 0x46d23eu, 0 }, { 0x46c8f8u, 0 }, { 0x46c92fu, 0 }, { 0x46eb96u, 0 }, { 0x46ec20u, 0 }, { 0x46ed88u, 0 },
     { 0x46e110u, 0 }, { 0x46e86cu, 0 }, { 0x46cc94u, 0 }, { 0x46ccf1u, 0 }, { 0x46cd65u, 0 }, { 0x46cdd8u, 0 }, { 0x46cba8u, 0 }, { 0x48fb39u, 0 },
+    /* GoXx subs 1 0x4ad530 / 26 0x4a20d0 (gxx.c): the item's splash / drop / use / stats calls; the mirror's draws */
+    { 0x4ad88eu, 0 }, { 0x4add87u, 0 }, { 0x4ade0du, 0 }, { 0x4ae061u, 0 }, { 0x4ae0f5u, 0 }, { 0x4ae192u, 0 }, { 0x4ae1d2u, 0 }, { 0x4a236au, 0 },
+    { 0x4a241eu, 0 }, { 0x4a2449u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 }, { 0x429b5eu, 0 }, { 0x429babu, 0 }, { 0x429c5du, 0 }, { 0x429cd9u, 0 }, { 0x429d74u, 0 },
     /* the AI pre-step 0x454f10, hit reaction 0x454a00, death 0x4556d0 (gaistep.c): effects, drops, blood, purse, the end */

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**793 functions / 318,284 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (33.19% of bytes); 658 with an rhost hook.
+**803 functions / 325,051 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (33.90% of bytes); 663 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -115,6 +115,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4270e0` | `PoolManager4271D0__Alloc_4270E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4271d0` | `PoolManager4271D0__Remove_4271D0` | 100 | `pool_free` | src/gobj.c |
 | `0x427240` | `PoolManager427240__Remove_427240` | 100 | `pool_free` | src/gobj.c |
+| `0x427500` | `Color_PackAlpha_427500` | 38 |  | src/gxx.c, src/gxx.h |
 | `0x427590` | `Vertex48__Set_427590` | 74 | `seg_init` | src/gcast.c, src/gcast.h |
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `rs_draw_indexed_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
@@ -217,6 +218,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43b8e0` | `gzone_reset_43B8E0` | 33 | `gzone_reset` | src/gregion.c, src/gregion.h |
 | `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `rs_upload_camera_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
+| `0x43bbc0` | `CreateObj32_43BBC0` | 205 | `ripple_spawn_turned` | src/gxx.c, src/gxx.h |
+| `0x43bcf0` | `CreateObj32_43BCF0` | 135 | `ripple_spawn` | src/gxx.c, src/gxx.h |
 | `0x43bd80` | `particles_draw_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43c1e0` | `ripples_update_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
 | `0x43d020` | `map_dir_43D020` | 85 | `map_dir` | src/gload.c, src/gload.h |
@@ -233,6 +236,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43ded0` | `fade_done_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
 | `0x43df10` | `bgm_play_43DF10` | 240 | `bgm_play` | src/gload.c, src/gload.h |
 | `0x43e070` | `script_start_43E070` | 2784 | `script_start` | src/gscript.c, src/gscript.h |
+| `0x43eba0` | `sub_43EBA0` | 74 |  | src/gxx.c, src/gxx.h |
 | `0x43fac0` | `map_load_43FAC0` | 2043 | `map_load` | src/gload.c, src/gload.h |
 | `0x4405c0` | `gload_4405C0` | 868 | `gload` | src/gload.c, src/gload.h |
 | `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
@@ -539,6 +543,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a19c0` | `GoXx__Set12_4A19C0` | 16 |  | src/geffect.c, src/geffect.h |
 | `0x4a19d0` | `state18_of_4AE610_4A19D0` | 849 | `xx_spring_update` | src/gxx.c, src/gxx.h |
 | `0x4a1ec0` | `GoXx__Init_4A1EC0` | 64 |  | src/geffect.c, src/geffect.h |
+| `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
@@ -555,7 +560,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a9a20` | `state3_of_4AE610_4A9A20` | 1392 | `xx_trail_update` | src/gxx.c, src/gxx.h |
 | `0x4aaf70` | `state5_of_4AE610_4AAF70` | 688 | `xx_flare_update` | src/gxx.c, src/gxx.h |
 | `0x4ab220` | `state8_of_4AE610_4AB220` | 507 | `xx_pic_update` | src/gxx.c, src/gxx.h |
+| `0x4ac700` | `state23_of_4AE610_4AC700` | 814 | `xx_wakes_update` | src/gxx.c, src/gxx.h |
 | `0x4ad1c0` | `GoXx__InitTarget_4AD1C0` | 70 |  | src/geffect.c, src/geffect.h |
+| `0x4ad530` | `state1_of_4AE610_4AD530` | 4307 | `xx_item_update` | src/gxx.c, src/gxx.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4ae7a0` | `GoXx__GetTargetAngle_4AE7A0` | 80 |  | src/gdamage.c |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
@@ -565,6 +572,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b7b10` | `fx_spin_draw_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
 | `0x4b7d00` | `state14_of_4AE610_4B7D00` | 120 | `xx_banner_update` | src/gxx.c, src/gxx.h |
 | `0x4b7d80` | `state15_of_4AE610_4B7D80` | 652 | `xx_spin_update` | src/gxx.c, src/gxx.h |
+| `0x4b9f70` | `sub_4B9F70` | 117 |  | src/gxx.c, src/gxx.h |
+| `0x4b9ff0` | `sub_4B9FF0` | 30 |  | src/gxx.c, src/gxx.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
@@ -718,6 +727,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd6b0` | `draw_alloc_4DD6B0` | 64 | `draw_alloc` | src/drawlist.c, src/drawlist.h |
 | `0x4dd6f0` | `draw_alloc_n_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
 | `0x4dd770` | `rs_render_setup_4DD770` | 202 | `rs_render_setup` | src/rscene.c, src/rscene.h |
+| `0x4dd840` | `BindDeviceState_4DD840` | 142 |  | src/gxx.c, src/gxx.h |
 | `0x4dd9b0` | `rs_flush_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `crandom_init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `random_discard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |

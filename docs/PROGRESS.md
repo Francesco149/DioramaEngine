@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoXx subs 1, 23, 26
+- `src/gxx.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gxx2.inc`): the dropped items / Emel (sub 1, the
+  corpus' most-dispatched GoXx sub), the river's wakes (23), the mirror (26), the ripples `FUN_0043bbc0` / `FUN_0043bcf0`,
+  the colour pack, the mesh find, the mirror's render-target leaves. Quirk #51.
+- Evidence: corpus --check PASS (10 new scrub sites); hybrid PASS (546 port fns, 9/9).
+
 ## 2026-10-17 — the combat damage chain
 - `src/gdamage.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gdamage.inc`): the damage rolls, the player /
   actor hurts, the boost gauge, the damage popups, the rumble, the particle's hit, the experience, the HP and its HUD, the
