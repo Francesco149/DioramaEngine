@@ -3,6 +3,7 @@
  * (NaN: no fade step, the window kept open / alive, the text's alpha kept). */
 #include "gwndtext.h"
 #include "gobj.h"
+#include "gsound.h"
 #include "pacer.h"
 #include "rflush.h"
 #include "rinput.h"
@@ -13,10 +14,7 @@ static int32_t s_hide_on;
 static float s_hud_dim;                   /* (not gupdate.c's: the port's own build dispatches no virtual update yet) */
 gwndtext_refs g_gwndtext = { &s_paused, &s_whole, &s_follow, &s_hide_on, &rinput_idx, rinput_slots, &s_hud_dim,
                               wndtext_cb };
-/* PORT-DEBT(wndtext-calls, stub, 0x4432a0): the sound effects (the hide toggle's, the reveal's tick) are not ported — the
- * port's own build plays none */
-static void no_se(int32_t id, int32_t b) {}
-gwndtext_calls g_gwndtext_calls = { no_se, no_se, no_se };
+gwndtext_calls g_gwndtext_calls = { gs_play, gs_play, gs_play };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 

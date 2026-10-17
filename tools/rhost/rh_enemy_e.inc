@@ -25,18 +25,6 @@ static void *ee_fx(int k, uint32_t below, int32_t id, const float *pos, const fl
                              (uint32_t)kk, (uint32_t)l };
     return (void *)(uintptr_t)gate_call(0x429a20u, gate_sp_ee(k, below), 0, v, 12);
 }
-/* 0x4432f0 (cdecl: a sound at a point) */
-static void ee_se(int k, uint32_t below, int32_t id, const float *at)
-{
-    const uint32_t v[2] = { (uint32_t)id, A(at) };
-    gate_call(0x4432f0u, gate_sp_ee(k, below), 0, v, 2);
-}
-/* 0x4432a0 (cdecl: a sound effect) */
-static void ee_se2(int k, uint32_t below, int32_t id, int32_t b)
-{
-    const uint32_t v[2] = { (uint32_t)id, (uint32_t)b };
-    gate_call(0x4432a0u, gate_sp_ee(k, below), 0, v, 2);
-}
 /* 0x4aaa60 (cdecl, 10 arguments; AL) */
 static uint8_t ee_blood(int k, uint32_t below, uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at,
                         float a8, int32_t a9, int32_t a10)
@@ -81,39 +69,30 @@ static void ee_stats(int k, uint32_t depth, gplayer *a, uint32_t rec, uint32_t l
     static void *name(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g,  \
                       float h, float i, int32_t j, int32_t kk, int32_t l)                                                          \
     { return ee_fx(k, below, id, pos, rot, scale, e, f, g, h, i, j, kk, l); }
-#define EE_SE(name, k, below) static void name(int32_t id, const float *at) { ee_se(k, below, id, at); }
-#define EE_SE2(name, k, below) static void name(int32_t id, int32_t b) { ee_se2(k, below, id, b); }
 #define EE_SPAWN(name, k, below)                                                                                                 \
     static gplayer *name(gplayer *a, int32_t kind, float dx, float dy, float dz, uint32_t level)                                  \
     { return ee_spawn(k, below, a, kind, dx, dy, dz, level); }
 #define EE_STATS(name, k, depth) static void name(gplayer *a, uint32_t rec, uint32_t lv) { ee_stats(k, depth, a, rec, lv); }
-EE_SE(b_ee_se_455de9, 0, 0x28)            /* 0x455de9 → 0x4432f0 */
 EE_FX(b_ee_fx_455e79, 1, 0x28)            /* 0x455e79 → 0x429a20 */
 static uint8_t b_ee_blood_455eab(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, float a5, float a6, const float *at, float a8,
                                  int32_t a9, int32_t a10)
 { return ee_blood(2, 0x28, kind, rgb, a3, a4, a5, a6, at, a8, a9, a10); }   /* 0x455eab → 0x4aaa60 */
-EE_SE(b_ee_se_456095, 3, 0x50)            /* 0x456095 → 0x4432f0 */
 EE_FX(b_ee_fx_456119, 4, 0x50)            /* 0x456119 → 0x429a20 */
-EE_SE2(b_ee_se_45b6ac, 5, 0x34)           /* 0x45b6ac → 0x4432a0 */
 EE_FX(b_ee_fx_45b795, 6, 0x34)            /* 0x45b795 → 0x429a20 */
 EE_FX(b_ee_fx_45c1b9, 7, 0x48)            /* 0x45c1b9 → 0x429a20 */
 EE_FX(b_ee_fx_45c2a5, 8, 0x48)            /* 0x45c2a5 → 0x429a20 */
-EE_SE(b_ee_se_45c2ba, 9, 0x78)            /* 0x45c2ba → 0x4432f0 */
 EE_FX(b_ee_fx_45c372, 10, 0x48)           /* 0x45c372 → 0x429a20 */
 EE_FX(b_ee_fx_45c85e, 11, 0x70)           /* 0x45c85e → 0x429a20 */
 static void *b_ee_xxnew_45c8fd(void *o) { return ee_xxnew(12, 0x70, o); }   /* 0x45c8fd → 0x4a12e0 */
 static void *b_ee_xxset_45c9a3(void *xx, const gee_xspec *s) { return ee_xxset(13, 0x70, xx, s); }   /* 0x45c9a3 → 0x4ae9d0 */
-EE_SE(b_ee_se_45c9b7, 14, 0x70)           /* 0x45c9b7 → 0x4432f0 */
 EE_FX(b_ee_fx_45ca70, 15, 0x70)           /* 0x45ca70 → 0x429a20 */
 EE_FX(b_ee_fx_45cf4b, 16, 0x38)           /* 0x45cf4b → 0x429a20 */
-EE_SE(b_ee_se_45d04c, 17, 0x38)           /* 0x45d04c → 0x4432f0 */
 static void *b_ee_xx_45d113(gplayer *o, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz, float f10,
                             float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,
                             float f20, float f21, float f22)
 { return ee_xx(18, 0x38, o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22); }   /* 0x45d113 → 0x4b1fd0 */
 EE_FX(b_ee_fx_45d1dd, 19, 0x38)           /* 0x45d1dd → 0x429a20 */
 EE_FX(b_ee_fx_45ef91, 20, 0x30)           /* 0x45ef91 → 0x429a20 */
-EE_SE2(b_ee_se_45fa5c, 21, 0x34)          /* 0x45fa5c → 0x4432a0 */
 EE_FX(b_ee_fx_45fb45, 22, 0x34)           /* 0x45fb45 → 0x429a20 */
 EE_SPAWN(b_ee_spawn_463a82, 23, 0xe8)     /* 0x463a82 → 0x453e80 */
 EE_SPAWN(b_ee_spawn_46410c, 24, 0x24)     /* 0x46410c → 0x453e80 */
@@ -125,8 +104,6 @@ EE_STATS(b_ee_stats_45bf24, 29, 0x58)     /* 0x45bf24 → 0x42f5e0 (0x45beb0's e
 EE_STATS(b_ee_stats_45c5c2, 30, 0x80)     /* 0x45c5c2 → 0x42f5e0 (0x45c560's entry − 0x80) */
 EE_STATS(b_ee_stats_45ccc1, 31, 0x48)     /* 0x45ccc1 → 0x42f5e0 (0x45cc60's entry − 0x48) */
 #undef EE_FX
-#undef EE_SE
-#undef EE_SE2
 #undef EE_SPAWN
 #undef EE_STATS
 static void bind_enemy_e(void)
@@ -138,11 +115,11 @@ static void bind_enemy_e(void)
                                   (const int32_t *)(uintptr_t)0x57a13cu, (const int32_t *)(uintptr_t)0x579c48u,
                                   (const int32_t *)(uintptr_t)0x579c0cu };   /* the function statics; the formation, the sword,
                                                                             * pstate.count[81] */
-    g_genemy_e_calls = (genemy_e_calls){ b_ee_se_455de9, b_ee_fx_455e79, b_ee_blood_455eab, b_ee_se_456095, b_ee_fx_456119,
-                                         b_ee_se_45b6ac, b_ee_fx_45b795, b_ee_fx_45c1b9, b_ee_fx_45c2a5, b_ee_se_45c2ba,
-                                         b_ee_fx_45c372, b_ee_fx_45c85e, b_ee_xxnew_45c8fd, b_ee_xxset_45c9a3, b_ee_se_45c9b7,
-                                         b_ee_fx_45ca70, b_ee_fx_45cf4b, b_ee_se_45d04c, b_ee_xx_45d113, b_ee_fx_45d1dd,
-                                         b_ee_fx_45ef91, b_ee_se_45fa5c, b_ee_fx_45fb45, b_ee_spawn_463a82, b_ee_spawn_46410c,
+    g_genemy_e_calls = (genemy_e_calls){ gs_play_at, b_ee_fx_455e79, b_ee_blood_455eab, gs_play_at, b_ee_fx_456119,
+                                         gs_play, b_ee_fx_45b795, b_ee_fx_45c1b9, b_ee_fx_45c2a5, gs_play_at,
+                                         b_ee_fx_45c372, b_ee_fx_45c85e, b_ee_xxnew_45c8fd, b_ee_xxset_45c9a3, gs_play_at,
+                                         b_ee_fx_45ca70, b_ee_fx_45cf4b, gs_play_at, b_ee_xx_45d113, b_ee_fx_45d1dd,
+                                         b_ee_fx_45ef91, gs_play, b_ee_fx_45fb45, b_ee_spawn_463a82, b_ee_spawn_46410c,
                                          b_ee_spawn_46413b, b_ee_spawn_46416a, b_ee_spawn_464199, b_ee_spawn_4641cc,
                                          b_ee_stats_45bf24, b_ee_stats_45c5c2, b_ee_stats_45ccc1 };
 }

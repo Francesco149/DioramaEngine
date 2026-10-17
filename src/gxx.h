@@ -237,14 +237,14 @@ extern gxx_refs g_gxx;
 typedef struct gxx_calls {                /* the unported callees, one per retail call site (rhost: retail call gates) */
     int32_t (*hit_spin)(int32_t players, void *o, const float *at, float r);     /* 0x4b7e58 → 0x46f0a0 (cdecl) */
     int32_t (*hit_attack)(int32_t players, void *o, const float *at, float r);   /* 0x4b7443 → 0x46f0a0 */
-    void (*se_enter)(int32_t id, int32_t b);      /* 0x4a1ab7 → 0x4432a0 (cdecl: a sound effect) */
+    void (*se_enter)(int32_t id, int32_t b);      /* 0x4a1ab7 → 0x4432a0 (gs_play, ported; cdecl: a sound effect) */
     void *(*effect_spring)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                            float d, float e, int32_t f, int32_t g, int32_t h);   /* 0x4a1b67 → 0x429a20 (cdecl, 12 arguments) */
     void (*u44e990)(int32_t k);           /* 0x4a1b84 → 0x44e990 (cdecl) */
     uint8_t (*heal)(float v);             /* 0x4a1b92 → 0x46c7a0 (cdecl; AL: the player healed) */
     void (*u46c760)(void);                /* 0x4a1ba2 → 0x46c760 */
     void (*stats_update)(void);           /* 0x4a1bae → 0x42ecf0 (pstats.c ps_update; rhost: its context) */
-    void (*se_heal)(int32_t id, int32_t b);       /* 0x4a1bba → 0x4432a0 */
+    void (*se_heal)(int32_t id, int32_t b);       /* 0x4a1bba → 0x4432a0 (gs_play, ported) */
     void *(*effect_heal)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4a1c29 → 0x429a20 */
     void (*fix_to)(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k);   /* 0x4a1c88 → 0x4283c0

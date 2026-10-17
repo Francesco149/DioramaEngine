@@ -29,7 +29,8 @@ typedef struct gact_tick_calls {          /* the unported callees, one per retai
     gact_fx_fn *splash;                   /* 0x44babc → 0x429a20 (166; the player's 156) */
     const void *(*map_find)(const char *name, int32_t slash);   /* 0x44baf0 → 0x440b30 (cdecl: a map record (232 bytes, its
                                            * first word the index) or NULL) */
-    void (*splash_se)(int32_t id, const float *pos);   /* 0x44bb13 → 0x4432f0 (cdecl: a sound at a point; 48) */
+    void (*splash_se)(int32_t id, const float *pos);   /* 0x44bb13 → 0x4432f0 (gs_play_at, ported; cdecl: a sound at a
+                                           * point; 48) */
     gact_fx_fn *bubble;                   /* 0x44bcad → 0x429a20 (67) */
     gact_fx_fn *wade;                     /* 0x44be3a → 0x429a20 (161, the player) */
     void (*wade_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44bf1c →

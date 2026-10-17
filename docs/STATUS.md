@@ -4,7 +4,7 @@
 > `docs/FRONT.md`. Do not edit.
 
 - Port: **749 retail functions** cited (303,860 of 958,891 game bytes, 31.69%), 633 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **85** open — `docs/port-debt.md`.
+- PORT-DEBT: **84** open — `docs/port-debt.md`.
 
 ## Current front
 

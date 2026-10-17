@@ -3,6 +3,7 @@
 #include "pstats.h"
 #include "gregion.h"
 #include "gobj.h"
+#include "gsound.h"
 #include "crt.h"
 #include <math.h>
 
@@ -113,17 +114,16 @@ static int32_t s_sword_lv[3], s_hp_at_level;
 static float s_exp_base;
 static gplayer *s_player;
 ps_update_refs g_ps_update = { &s_curve, s_sword_lv, &s_hp_at_level, &s_exp_base, &s_player };
-/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0), effect (0x429a20 0x4283c0) and sound
- * (0x4432a0), the heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(psupdate-calls, stub, 0x490520): the level-up's popup (0x490520 0x4901f0) and effect (0x429a20 0x4283c0), the
+ * heal (0x46c7a0) and 0x46c760 are not ported — the port's own build calls nothing there */
 static void *no_new(void *o) { return 0; }
 static void *no_fx(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h, float i,
                    int32_t j, int32_t k, int32_t l) { return 0; }
 static void no_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d) {}
 static void no_text(void *o, int32_t a, const char *s, uint32_t rgb, float scale) {}
-static void no_se(int32_t a, int32_t b) {}
 static void no_heal(gplayer *pl, float v) {}
 static void no_call(void) {}
-ps_update_calls g_ps_update_calls = { no_new, no_fx, no_xform, no_text, no_se, no_heal, no_call };
+ps_update_calls g_ps_update_calls = { no_new, no_fx, no_xform, no_text, gs_play, no_heal, no_call };
 
 static inline float pf32(long double x) { volatile float v = (float)x; return v; }
 

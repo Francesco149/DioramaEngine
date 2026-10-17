@@ -5,6 +5,7 @@
 #include "gwnddialog.h"
 #include "crt.h"
 #include "gobj.h"
+#include "gsound.h"
 #include "rcursor.h"
 #include "rflush.h"
 #include "rinput.h"
@@ -15,10 +16,10 @@ static uint8_t s_paused, s_whole, s_follow;
 static char s_label[0x50];                /* (not gload.c's: the port's own build dispatches no virtual update yet) */
 gwnddialog_refs g_gwnddialog = { &s_paused, &s_whole, &s_follow, &rinput_idx, rinput_slots, &rcursor_obj.mouse,
                                  &rcursor_obj.moved, s_label, dialog_cb };
-/* PORT-DEBT(dialog-calls, stub, 0x49a750): the pick (the line's callback, its label's script 0x43e070) and the sound effects (0x4432a0) are not ported — the port's own build picks nothing, plays none */
-static void no_se(int32_t id, int32_t b) {}
+/* PORT-DEBT(dialog-calls, stub, 0x49a750): the pick (the line's callback, its label's script 0x43e070) is not ported — the
+ * port's own build picks nothing */
 static void no_pick(rdialog *w, int32_t line) {}
-gwnddialog_calls g_gwnddialog_calls = { no_se, no_pick, no_se, no_pick, no_se };
+gwnddialog_calls g_gwnddialog_calls = { gs_play, no_pick, gs_play, no_pick, gs_play };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 

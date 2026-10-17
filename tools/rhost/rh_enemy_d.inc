@@ -33,12 +33,6 @@ static void *ed_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, f
                              ed_f(f19), ed_f(f20), ed_f(f21), ed_f(f22) };
     return (void *)(uintptr_t)gate_call(0x4b1fd0u, gate_sp_ed(k, below), 0, v, 22);
 }
-/* 0x4432f0 (cdecl: a sound at a point) */
-static void ed_se(int k, uint32_t below, int32_t id, const float *at)
-{
-    const uint32_t v[2] = { (uint32_t)id, A(at) };
-    gate_call(0x4432f0u, gate_sp_ed(k, below), 0, v, 2);
-}
 #define ED_FX(name, k, below)                                                                                                    \
     static void *name(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g,  \
                       float h, float i, int32_t j, int32_t kk, int32_t l)                                                          \
@@ -48,13 +42,9 @@ static void ed_se(int k, uint32_t below, int32_t id, const float *at)
                       float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,   \
                       float f20, float f21, float f22)                                                                           \
     { return ed_xx(k, below, o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22); }
-#define ED_SE(name, k, below) static void name(int32_t id, const float *at) { ed_se(k, below, id, at); }
 ED_FX(b_ed_fx_45ea63, 0, 0x2c)            /* 0x45ea63 → 0x429a20 */
 ED_XX(b_ed_xx_45f887, 1, 0x14)            /* 0x45f887 → 0x4b1fd0 */
-ED_SE(b_ed_se_4602af, 2, 0x54)            /* 0x4602af → 0x4432f0 */
-ED_SE(b_ed_se_4602ba, 3, 0x5c)            /* 0x4602ba → 0x4432f0 */
 ED_FX(b_ed_fx_460444, 4, 0x54)            /* 0x460444 → 0x429a20 */
-ED_SE(b_ed_se_46089c, 5, 0x18)            /* 0x46089c → 0x4432f0 */
 ED_XX(b_ed_xx_460913, 6, 0x18)            /* 0x460913 → 0x4b1fd0 */
 ED_XX(b_ed_xx_46364a, 7, 0x1c)            /* 0x46364a → 0x4b1fd0 */
 ED_FX(b_ed_fx_464f45, 8, 0x54)            /* 0x464f45 → 0x429a20 */
@@ -63,12 +53,11 @@ ED_XX(b_ed_xx_467491, 10, 0x24)           /* 0x467491 → 0x4b1fd0 */
 ED_XX(b_ed_xx_469365, 11, 0x20)           /* 0x469365 → 0x4b1fd0 */
 #undef ED_FX
 #undef ED_XX
-#undef ED_SE
 static void bind_enemy_d(void)
 {
     g_genemy_d = (genemy_d_refs){ (uint32_t *)(uintptr_t)0x5a0a5cu, (float *)(uintptr_t)0x5a0a50u, (uint32_t *)(uintptr_t)0x5a0a7cu,
                                   (float *)(uintptr_t)0x5a0a70u };   /* the function statics */
-    g_genemy_d_calls = (genemy_d_calls){ b_ed_fx_45ea63, b_ed_xx_45f887, b_ed_se_4602af, b_ed_se_4602ba, b_ed_fx_460444,
-                                         b_ed_se_46089c, b_ed_xx_460913, b_ed_xx_46364a, b_ed_fx_464f45, b_ed_xx_46675d,
+    g_genemy_d_calls = (genemy_d_calls){ b_ed_fx_45ea63, b_ed_xx_45f887, gs_play_at, gs_play_at, b_ed_fx_460444,
+                                         gs_play_at, b_ed_xx_460913, b_ed_xx_46364a, b_ed_fx_464f45, b_ed_xx_46675d,
                                          b_ed_xx_467491, b_ed_xx_469365 };
 }

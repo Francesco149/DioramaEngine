@@ -3,10 +3,10 @@
  * Bosses with a HUD bar (59 / 70 the spinners, 68 the summoner, 69 / 28 the wardens of kind 36), the thrown ones (18 the
  * homing bomb, 29 the thrower), the stand-ins that swap themselves for their successor (38, 45: by the equipment flag
  * bit 8), 49 the healer. They spawn actors (0x453e80: a child of the actor at an offset, AI state 4), projectiles
- * (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0), aim throws (0x41fdc0) and turn vectors
- * (0x41f8a0): all unported, one pointer per retail call site. Retail globals behind pointers (also gai.h g_gai.player
- * 0x578a80, rhud.h g_hud.objs 0x567700, gobj.h g_gobj's actor pool and kinds 0x578bf0); tools/rhost binds both
- * (rh_enemy_f.inc). */
+ * (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0: gsound.h gs_play_at), aim throws (0x41fdc0)
+ * and turn vectors (0x41f8a0): all but the sounds unported, one pointer per retail call site. Retail globals behind
+ * pointers (also gai.h g_gai.player 0x578a80, rhud.h g_hud.objs 0x567700, gobj.h g_gobj's actor pool and kinds
+ * 0x578bf0); tools/rhost binds both (rh_enemy_f.inc). */
 #pragma once
 #include <stdint.h>
 #include "gregion.h"
@@ -54,7 +54,7 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     ged_xx_fn *xx68a;                     /* 0x45d975 → 0x4b1fd0 (0x3c) */
     ged_xx_fn *xx68b;                     /* 0x45da9e → 0x4b1fd0 (0x3c) */
     gef_spawn_fn *sp69;                   /* 0x45dd77 → 0x453e80 (0x28) */
-    ged_se_fn *se69;                      /* 0x45e0ae → 0x4432f0 (0x28) */
+    ged_se_fn *se69;                      /* 0x45e0ae → 0x4432f0 (gs_play_at, ported; 0x28) */
     ged_xx_fn *xx69;                      /* 0x45e136 → 0x4b1fd0 (0x28: its arguments over 0x45e0ae's) */
     gef_turn_fn *turn70;                  /* 0x45e700 → 0x41f8a0 (0x38) */
     ged_xx_fn *xx70;                      /* 0x45e7d8 → 0x4b1fd0 (0x38) */
@@ -63,7 +63,7 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     gef_pt_fn *pt18b;                     /* 0x462a15 → 0x4a7dd0 (0x130) */
     ged_fx_fn *fx18;                      /* 0x462add → 0x429a20 (0x130; phase 2's and 3's blast) */
     gef_spawn_fn *sp28;                   /* 0x465917 → 0x453e80 (0x28) */
-    ged_se_fn *se28;                      /* 0x465c4e → 0x4432f0 (0x28) */
+    ged_se_fn *se28;                      /* 0x465c4e → 0x4432f0 (gs_play_at, ported; 0x28) */
     ged_xx_fn *xx28;                      /* 0x465cd6 → 0x4b1fd0 (0x28) */
     gef_spawn_fn *sp29;                   /* 0x465f8d → 0x453e80 (0x24) */
     gef_aim_fn *aim29;                    /* 0x466113 → 0x41fdc0 (0x24) */

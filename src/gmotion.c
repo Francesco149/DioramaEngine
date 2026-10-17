@@ -9,6 +9,7 @@
 #include "gai.h"
 #include "ghit.h"
 #include "gmath.h"
+#include "gsound.h"
 #include "rterror.h"
 #include "rview.h"
 
@@ -20,18 +21,16 @@ static const uint8_t *s_se_tab;                       /* built by 0x443630 (new[
 gmotion_refs g_gmotion = { s_flags, s_players, &s_sword, &s_armor, &s_shield, s_acc, &s_nacc, s_list_b, &s_nlist_b,
                            &s_recs, &s_se_tab };
 
-/* PORT-DEBT(motion-calls, stub, 0x4044c0): the script's object / locus / effect / spawn handlers, the footstep, the two
- * point effects and the sounds (0x4044c0, 0x44fb50, 0x403ca0, 0x44b710, 0x403f30, 0x4a8850, 0x4a87a0, 0x4432a0, 0x4432f0)
- * are not ported — the port's own build's scripts create, show and sound nothing */
+/* PORT-DEBT(motion-calls, stub, 0x4044c0): the script's object / locus / effect / spawn handlers, the footstep and the two
+ * point effects (0x4044c0, 0x44fb50, 0x403ca0, 0x44b710, 0x403f30, 0x4a8850, 0x4a87a0) are not ported — the port's own
+ * build's scripts create and show nothing, no footsteps */
 static void no_create(gchan *c, gplayer *a, const int32_t *d, uint32_t n) {}
 static void no_locus(gchan *c, gplayer *a, const int32_t *d) {}
 static void no_footstep(gplayer *a, uint32_t k) {}
 static void no_fx_a(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb) {}
 static void no_fx_b(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d) {}
-static void no_se(int32_t id, int32_t b) {}
-static void no_se_at(int32_t id, const float *at) {}
-gmotion_calls g_gmotion_calls = { no_create, no_locus, no_locus, no_footstep, no_create, no_fx_a, no_fx_b, no_se, no_se_at,
-                                  mot_fx_a, mot_fx_b, mot_se, mot_step };
+gmotion_calls g_gmotion_calls = { no_create, no_locus, no_locus, no_footstep, no_create, no_fx_a, no_fx_b, gs_play,
+                                  gs_play_at, mot_fx_a, mot_fx_b, mot_se, mot_step };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float df(const int32_t *p) { float f; memcpy(&f, p, 4); return f; }   /* an operand read as a float */

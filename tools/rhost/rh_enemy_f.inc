@@ -60,12 +60,6 @@ static void *ef_xx(int k, uint32_t below, gplayer *o, int32_t b, int32_t kind, f
                              ef_f(f19), ef_f(f20), ef_f(f21), ef_f(f22) };
     return (void *)(uintptr_t)gate_call(0x4b1fd0u, gate_sp_ef(k, below), 0, v, 22);
 }
-/* 0x4432f0 (cdecl: a sound at a point) */
-static void ef_se(int k, uint32_t below, int32_t id, const float *at)
-{
-    const uint32_t v[2] = { (uint32_t)id, A(at) };
-    gate_call(0x4432f0u, gate_sp_ef(k, below), 0, v, 2);
-}
 /* the ported motion start 0x405d30 from a routine (its entry context: the routine's entry ESP − depth) */
 static int32_t ef_start(int k, uint32_t depth, gchan *c, gplayer *a, int32_t n)
 {
@@ -97,7 +91,6 @@ static int32_t ef_start(int k, uint32_t depth, gchan *c, gplayer *a, int32_t n)
                       float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19,   \
                       float f20, float f21, float f22)                                                                           \
     { return ef_xx(k, below, o, b, kind, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22); }
-#define EF_SE(name, k, below) static void name(int32_t id, const float *at) { ef_se(k, below, id, at); }
 #define EF_START(name, k, depth) static int32_t name(gchan *c, gplayer *a, int32_t n) { return ef_start(k, depth, c, a, n); }
 EF_TURN(b_ef_turn_458560, 0, 0x38)        /* 0x458560 → 0x41f8a0 */
 EF_XX(b_ef_xx_458638, 1, 0x38)            /* 0x458638 → 0x4b1fd0 */
@@ -109,7 +102,6 @@ EF_SPAWN(b_ef_sp_45d86f, 6, 0x3c)         /* 0x45d86f → 0x453e80 */
 EF_XX(b_ef_xx_45d975, 7, 0x3c)            /* 0x45d975 → 0x4b1fd0 */
 EF_XX(b_ef_xx_45da9e, 8, 0x3c)            /* 0x45da9e → 0x4b1fd0 */
 EF_SPAWN(b_ef_sp_45dd77, 9, 0x28)         /* 0x45dd77 → 0x453e80 */
-EF_SE(b_ef_se_45e0ae, 10, 0x28)           /* 0x45e0ae → 0x4432f0 */
 EF_XX(b_ef_xx_45e136, 11, 0x28)           /* 0x45e136 → 0x4b1fd0 */
 EF_TURN(b_ef_turn_45e700, 12, 0x38)       /* 0x45e700 → 0x41f8a0 */
 EF_XX(b_ef_xx_45e7d8, 13, 0x38)           /* 0x45e7d8 → 0x4b1fd0 */
@@ -118,7 +110,6 @@ EF_PT(b_ef_pt_462662, 15, 0x130)          /* 0x462662 → 0x4a7dd0 */
 EF_PT(b_ef_pt_462a15, 16, 0x130)          /* 0x462a15 → 0x4a7dd0 */
 EF_FX(b_ef_fx_462add, 17, 0x130)          /* 0x462add → 0x429a20 */
 EF_SPAWN(b_ef_sp_465917, 18, 0x28)        /* 0x465917 → 0x453e80 */
-EF_SE(b_ef_se_465c4e, 19, 0x28)           /* 0x465c4e → 0x4432f0 */
 EF_XX(b_ef_xx_465cd6, 20, 0x28)           /* 0x465cd6 → 0x4b1fd0 */
 EF_SPAWN(b_ef_sp_465f8d, 21, 0x24)        /* 0x465f8d → 0x453e80 */
 EF_AIM(b_ef_aim_466113, 22, 0x24)         /* 0x466113 → 0x41fdc0 */
@@ -133,7 +124,6 @@ EF_START(b_ef_start_4698b3, 27, 0xfc)     /* 0x4698b3 → 0x405d30 (the port) */
 #undef EF_PT
 #undef EF_FX
 #undef EF_XX
-#undef EF_SE
 #undef EF_START
 static void bind_enemy_f(void)
 {
@@ -144,8 +134,8 @@ static void bind_enemy_f(void)
                                   (float *)(uintptr_t)0x579960u, (int32_t *)(uintptr_t)0x579978u };
     g_genemy_f_calls = (genemy_f_calls){ b_ef_turn_458560, b_ef_xx_458638, b_ef_fx_45d50a, b_ef_fx_45d55c, b_ef_sp_45d659,
                                          b_ef_sp_45d822, b_ef_sp_45d86f, b_ef_xx_45d975, b_ef_xx_45da9e, b_ef_sp_45dd77,
-                                         b_ef_se_45e0ae, b_ef_xx_45e136, b_ef_turn_45e700, b_ef_xx_45e7d8, b_ef_aim_462476,
-                                         b_ef_pt_462662, b_ef_pt_462a15, b_ef_fx_462add, b_ef_sp_465917, b_ef_se_465c4e,
+                                         gs_play_at, b_ef_xx_45e136, b_ef_turn_45e700, b_ef_xx_45e7d8, b_ef_aim_462476,
+                                         b_ef_pt_462662, b_ef_pt_462a15, b_ef_fx_462add, b_ef_sp_465917, gs_play_at,
                                          b_ef_xx_465cd6, b_ef_sp_465f8d, b_ef_aim_466113, b_ef_sp_467d75, b_ef_sp_469757,
                                          b_ef_xx_46c16c, b_ef_start_469890, b_ef_start_4698b3 };
 }

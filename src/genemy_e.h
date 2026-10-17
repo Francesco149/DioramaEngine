@@ -62,29 +62,30 @@ typedef void gee_stats_fn(gplayer *a, uint32_t rec, uint32_t level);   /* 0x42f5
 typedef struct genemy_e_calls {           /* the unported callees, one per retail call site (rhost: retail call gates; the
                                            * frame: the routine's entry ESP − it = the ESP before the site's argument
                                            * pushes) */
-    gee_se_fn *se33;                      /* 0x455de9 → 0x4432f0 (frame 0x28) */
+    gee_se_fn *se33;                      /* 0x455de9 → 0x4432f0 (gs_play_at, ported; frame 0x28) */
     gee_fx_fn *fx33;                      /* 0x455e79 → 0x429a20 (0x28) */
     gee_blood_fn *blood33;                /* 0x455eab → 0x4aaa60 (0x28) */
-    gee_se_fn *se48;                      /* 0x456095 → 0x4432f0 (0x50) */
+    gee_se_fn *se48;                      /* 0x456095 → 0x4432f0 (gs_play_at, ported; 0x50) */
     gee_fx_fn *fx48;                      /* 0x456119 → 0x429a20 (0x50) */
-    gee_se2_fn *se64;                     /* 0x45b6ac → 0x4432a0 (0x34) */
+    gee_se2_fn *se64;                     /* 0x45b6ac → 0x4432a0 (gs_play, ported; 0x34) */
     gee_fx_fn *fx64;                      /* 0x45b795 → 0x429a20 (0x34) */
     gee_fx_fn *fx65a;                     /* 0x45c1b9 → 0x429a20 (0x48) */
     gee_fx_fn *fx65b;                     /* 0x45c2a5 → 0x429a20 (0x48) */
-    gee_se_fn *se65;                      /* 0x45c2ba → 0x4432f0 (0x78: 0x45c2a5's 12 arguments still pushed) */
+    gee_se_fn *se65;                      /* 0x45c2ba → 0x4432f0 (gs_play_at, ported; 0x78: 0x45c2a5's 12 arguments
+                                           * still pushed) */
     gee_fx_fn *fx65c;                     /* 0x45c372 → 0x429a20 (0x48) */
     gee_fx_fn *fx66a;                     /* 0x45c85e → 0x429a20 (0x70) */
     gee_xxnew_fn *xxnew66;                /* 0x45c8fd → 0x4a12e0 (0x70) */
     gee_xxset_fn *xxset66;                /* 0x45c9a3 → 0x4ae9d0 (0x70) */
-    gee_se_fn *se66;                      /* 0x45c9b7 → 0x4432f0 (0x70) */
+    gee_se_fn *se66;                      /* 0x45c9b7 → 0x4432f0 (gs_play_at, ported; 0x70) */
     gee_fx_fn *fx66c;                     /* 0x45ca70 → 0x429a20 (0x70) */
     gee_fx_fn *fx67a;                     /* 0x45cf4b → 0x429a20 (0x38) */
-    gee_se_fn *se67;                      /* 0x45d04c → 0x4432f0 (0x38) */
+    gee_se_fn *se67;                      /* 0x45d04c → 0x4432f0 (gs_play_at, ported; 0x38) */
     gee_xx_fn *xx67;                      /* 0x45d113 → 0x4b1fd0 (0x38: the sound's slot and 0x4039a0's two arguments
                                            * overlaid by its 22) */
     gee_fx_fn *fx67c;                     /* 0x45d1dd → 0x429a20 (0x38) */
     gee_fx_fn *fx4;                       /* 0x45ef91 → 0x429a20 (0x30) */
-    gee_se2_fn *se8;                      /* 0x45fa5c → 0x4432a0 (0x34) */
+    gee_se2_fn *se8;                      /* 0x45fa5c → 0x4432a0 (gs_play, ported; 0x34) */
     gee_fx_fn *fx8;                       /* 0x45fb45 → 0x429a20 (0x34) */
     gee_spawn_fn *spawn22;                /* 0x463a82 → 0x453e80 (0xe8) */
     gee_spawn_fn *spawn23a;               /* 0x46410c → 0x453e80 (0x24; kind 0x2b) */

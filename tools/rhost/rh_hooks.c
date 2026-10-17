@@ -684,7 +684,6 @@ static void b_popup_text(void *o, int32_t a, const char *s, uint32_t rgb, float 
     const uint32_t v[4] = { (uint32_t)a, A(s), rgb, fb32(scale) };
     gate_call(0x4901f0u, gate_sp_psupd(3), A(o), v, 4);
 }
-static void b_se_play(int32_t a, int32_t b) { const uint32_t v[2] = { (uint32_t)a, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_psupd(4), 0, v, 2); }
 static void b_heal(gplayer *pl, float x) { const uint32_t v[1] = { fb32(x) }; gate_call(0x46c7a0u, gate_sp_psupd(5), A(pl), v, 1); }
 static void b_u46c760(void) { gate_call(0x46c760u, gate_sp_psupd(6), 0, NULL, 0); }
 /* the main menu's toggle FUN_00446380 (push −1; push handler; push fs:0; push ecx; push ebx; push cookie: its body ESP entry −
@@ -839,24 +838,14 @@ static void rep_disp(hframe *f)
     }
     gc_pop();
 }
-/* GoWndText's update FUN_0049e700 (sub esp,8; 4 pushes: its body ESP entry − 0x18, where its 3 sound calls run; its tail calls
- * to the input clear are the port's; context `GC_WNDTEXTU`: an entry hook — the virtual-update gates enter it) */
+/* GoWndText's update FUN_0049e700 (its 3 sound calls and its tail calls to the input clear are the port's; context
+ * `GC_WNDTEXTU`: an entry hook — the virtual-update gates enter it) */
 static long g_wtg[4];
-static uint32_t gate_sp_wndtext(int k)
-{
-    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_WNDTEXTU) rh_fatal("gates: a text-window call site outside 0x49e700");
-    g_wtg[k]++;
-    return g_gc_esp[g_gc_n - 1] - 0x18;
-}
-static void b_wt_se(int k, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_wndtext(k), 0, v, 2); }
-static void b_wt_hide(int32_t id, int32_t b) { b_wt_se(0, id, b); }
-static void b_wt_show(int32_t id, int32_t b) { b_wt_se(1, id, b); }
-static void b_wt_tick(int32_t id, int32_t b) { b_wt_se(2, id, b); }
 static void rep_wndtext_update(hframe *f) { g_wtg[3]++; gc_push(GC_WNDTEXTU, f->esp); wndtext_update((rwndtext *)(uintptr_t)f->ecx); gc_pop(); }
 static long g_emo;
 static void rep_emotion_update(hframe *f) { g_emo++; emotion_update((gemotion *)(uintptr_t)f->ecx); }
 /* GoWndDialog's update FUN_0049b390 (sub esp,0Ch; push esi; the open path 3 more pushes: its body ESP entry − 0x1c, where
- * its 5 call sites run; context `GC_DIALOGU`: an entry hook — the virtual-update gates enter it) */
+ * its 5 call sites run (the 3 sounds: the port's gs_play); context `GC_DIALOGU`: an entry hook — the virtual-update gates enter it) */
 static long g_dlu[6];
 static uint32_t gate_sp_dialog(int k)
 {
@@ -864,10 +853,6 @@ static uint32_t gate_sp_dialog(int k)
     g_dlu[k]++;
     return g_gc_esp[g_gc_n - 1] - 0x1c;
 }
-static void b_dlg_se(int k, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_dialog(k), 0, v, 2); }
-static void b_dlg_ok(int32_t id, int32_t b) { b_dlg_se(0, id, b); }
-static void b_dlg_cancel(int32_t id, int32_t b) { b_dlg_se(1, id, b); }
-static void b_dlg_tick(int32_t id, int32_t b) { b_dlg_se(2, id, b); }
 static void b_dlg_pick(rdialog *w, int32_t line) { const uint32_t v[1] = { (uint32_t)line }; gate_call(0x49a750u, gate_sp_dialog(3), A(w), v, 1); }
 static void b_dlg_pick_cancel(rdialog *w, int32_t line) { const uint32_t v[1] = { (uint32_t)line }; gate_call(0x49a750u, gate_sp_dialog(4), A(w), v, 1); }
 static void rep_dialog_update(hframe *f) { g_dlu[5]++; gc_push(GC_DIALOGU, f->esp); dialog_update((rdialog *)(uintptr_t)f->ecx); gc_pop(); }
@@ -894,9 +879,6 @@ static int32_t b_xx_hit_attack(int32_t pl, void *o, const float *at, float r) { 
 /* sub 18 FUN_004a19d0 (SEH frame, sub esp 3Ch, 4 pushes: its body at entry − 0x58, context `GC_XXSPRING`) */
 static long g_xx18[10];  /* updates; gates enter fx heal-check heal 46c760 stats se-heal fx-heal fix */
 static uint32_t gate_sp_xx18(int k) { g_xx18[k]++; return gate_sp_xx(GC_XXSPRING, 0x58, "the spring's"); }
-static void b_xs_se(int k, int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_xx18(k), 0, v, 2); }
-static void b_xs_enter(int32_t id, int32_t b) { b_xs_se(1, id, b); }
-static void b_xs_se_heal(int32_t id, int32_t b) { b_xs_se(7, id, b); }
 static void *b_xs_fx(int k, int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
                      float e, int32_t f, int32_t g, int32_t h)
 {
@@ -1095,7 +1077,6 @@ static void *b_at_bubble(int32_t id, const float *pos, const float *rot, const f
 static void *b_at_wade(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f, const void *g, float h,
                        float i, int32_t j, int32_t k, int32_t l) { return b_at_fx(7, id, pos, rot, scale, e, f, g, h, i, j, k, l); }
 static const void *b_at_map(const char *name, int32_t slash) { const uint32_t v[2] = { A(name), (uint32_t)slash }; return (const void *)(uintptr_t)gate_call(0x440b30u, gate_sp_tick(4), 0, v, 2); }
-static void b_at_se(int32_t id, const float *pos) { const uint32_t v[2] = { (uint32_t)id, A(pos) }; gate_call(0x4432f0u, gate_sp_tick(5), 0, v, 2); }
 static void b_at_xform(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d)
 {
     const uint32_t v[5] = { A(m), A(a), A(b), A(c), (uint32_t)d };
@@ -1501,8 +1482,6 @@ static void b_mo_fx_b(const int32_t *p, int32_t n, int32_t a, const float *at, i
     const uint32_t v[7] = { A(p), (uint32_t)n, (uint32_t)a, A(at), (uint32_t)b, (uint32_t)c, (uint32_t)d };
     gate_call(0x4a87a0u, gate_sp_mo(GC_MFXB, 0, 16, "the point effect's"), 0, v, 7);
 }
-static void b_mo_se(int32_t id, int32_t b) { const uint32_t v[2] = { (uint32_t)id, (uint32_t)b }; gate_call(0x4432a0u, gate_sp_mo(GC_MSE, 0, 17, "the AniScript sound's"), 0, v, 2); }
-static void b_mo_se_at(int32_t id, const float *at) { const uint32_t v[2] = { (uint32_t)id, A(at) }; gate_call(0x4432f0u, gate_sp_mo(GC_MSE, 0, 18, "the AniScript sound's"), 0, v, 2); }
 static void mo_leaf_ctx(int kind, uint32_t pushes, int k)   /* a leaf called by the step's port: its entry below the step's frame */
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_MSTEP) rh_fatal("gates: an AniScript leaf call outside the step");
@@ -1952,9 +1931,6 @@ static void *b_ht_crit_fx(int32_t id, const float *at, const float *a3, const fl
                           int32_t a10, int32_t a11, int32_t a12) { return b_ht_fx(13, id, at, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); }
 static void *b_ht_spark(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7, float a8, float a9,
                         int32_t a10, int32_t a11, int32_t a12) { return b_ht_fx(16, id, at, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); }
-static void b_ht_se(int k, uint32_t below, int32_t id, const float *at) { const uint32_t w[2] = { (uint32_t)id, A(at) }; gate_call(0x4432f0u, gate_sp_ht(k, GC_HITO, below), 0, w, 2); }
-static void b_ht_crit_se(int32_t id, const float *at) { b_ht_se(14, 0xa4, id, at); }
-static void b_ht_hit_se(int32_t id, const float *at) { b_ht_se(17, 0x74, id, at); }
 static void b_ht_crit_text(ghit_tgt *t, const char *s, int32_t rgb) { const uint32_t w[2] = { A(s), (uint32_t)rgb }; gate_call_esi(0x46cc50u, gate_sp_ht(15, GC_HITO, 0xac), A(t), w, 2); }
 static void b_ht_number(int32_t v, const float *at, int32_t a3) { const uint32_t w[3] = { (uint32_t)v, A(at), (uint32_t)a3 }; gate_call(0x46cd10u, gate_sp_ht(18, GC_HITO, 0x74), 0, w, 3); }
 static int32_t b_ht_particle(ghit_tgt *t, int32_t a, int32_t b, const float *at) { const uint32_t w[3] = { (uint32_t)a, (uint32_t)b, A(at) }; return (int32_t)gate_call(0x48fb20u, gate_sp_ht(19, GC_HITO, 0x74), A(t), w, 3); }
@@ -2201,7 +2177,7 @@ static void bind_port(void)
     g_gwnddialog = (gwnddialog_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                                       (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u, (const int32_t *)(uintptr_t)0x578c24u,
                                       (const int32_t *)(uintptr_t)0x578c28u, (char *)(uintptr_t)0x5a1d50u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49a9f0u };
-    g_gwnddialog_calls = (gwnddialog_calls){ b_dlg_ok, b_dlg_pick, b_dlg_cancel, b_dlg_pick_cancel, b_dlg_tick };
+    g_gwnddialog_calls = (gwnddialog_calls){ gs_play, b_dlg_pick, gs_play, b_dlg_pick_cancel, gs_play };
     g_gxx = (gxx_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                         (gplayer *const *)(uintptr_t)0x578a80u, (uint8_t *)(uintptr_t)0x579984u, (uint32_t *)(uintptr_t)0x579988u,
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a47c0u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4b7780u,
@@ -2211,8 +2187,8 @@ static void bind_port(void)
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a5960u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a5f50u,
                         (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu, (const int32_t *)(uintptr_t)0x5db224u,
                         (const struct ginput *)(uintptr_t)0x5db228u };
-    g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_hit_attack, b_xs_enter, b_xs_fx1, b_xs_44e990, b_xs_heal, b_xs_46c760, b_xs_stats,
-                               b_xs_se_heal, b_xs_fx2, b_xs_fix };
+    g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_hit_attack, gs_play, b_xs_fx1, b_xs_44e990, b_xs_heal, b_xs_46c760, b_xs_stats,
+                               gs_play, b_xs_fx2, b_xs_fix };
     g_gactor = (gactor_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x577d06u, (const uint8_t *)(uintptr_t)0x578c01u,
                               (const uint8_t *)(uintptr_t)0x578c00u, (gplayer *const *)(uintptr_t)0x578a80u, (gplayer *const *)(uintptr_t)0x578a7cu,
                               (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u,
@@ -2237,7 +2213,7 @@ static void bind_port(void)
                           (const int32_t *)(uintptr_t)0x579c48u, (const uint8_t *)(uintptr_t)0x5676b3u, (uint32_t *)(uintptr_t)0x5a0ad0u,
                           (float *)(uintptr_t)0x5a0ac4u, (const char *)(uintptr_t)0x531660u };
     g_ghit_calls = (ghit_calls){ b_ht_pl_boost, b_ht_pl_hurt, b_ht_act_hurt, b_ht_damage, b_ht_spot_boost, b_ht_blood, b_ht_cue, b_ht_crit_fx,
-                                 b_ht_crit_se, b_ht_crit_text, b_ht_spark, b_ht_hit_se, b_ht_number, b_ht_particle, b_ht_player, b_ht_actor,
+                                 gs_play_at, b_ht_crit_text, b_ht_spark, gs_play_at, b_ht_number, b_ht_particle, b_ht_player, b_ht_actor,
                                  b_ht_object };
     g_gcast_sweep = (gcast_sweep_refs){ (gtri **)(uintptr_t)0x5dab50u, (uint32_t *)(uintptr_t)0x5dab54u, (uint32_t *)(uintptr_t)0x5dab58u,
                                         (gscontact **)(uintptr_t)0x5dab5cu, (uint32_t *)(uintptr_t)0x5dab60u, (gtri ***)(uintptr_t)0x5dab64u,
@@ -2249,7 +2225,7 @@ static void bind_port(void)
                                 (const int32_t *)(uintptr_t)0x579c4cu, (const int32_t *)(uintptr_t)0x579c50u, (const int32_t *)(uintptr_t)0x579a10u,
                                 (const int32_t *)(uintptr_t)0x579c54u, (const int32_t *)(uintptr_t)0x579a24u, (const int32_t *)(uintptr_t)0x579c58u,
                                 (const struct gai_rec *const *)(uintptr_t)0x578a9cu, (const uint8_t *const *)(uintptr_t)0x578a90u };
-    g_gmotion_calls = (gmotion_calls){ b_mo_create, b_mo_locus, b_mo_effect, b_mo_footstep, b_mo_spawn, b_mo_fx_a, b_mo_fx_b, b_mo_se, b_mo_se_at,
+    g_gmotion_calls = (gmotion_calls){ b_mo_create, b_mo_locus, b_mo_effect, b_mo_footstep, b_mo_spawn, b_mo_fx_a, b_mo_fx_b, gs_play, gs_play_at,
                                        b_mo_fx_a_p, b_mo_fx_b_p, b_mo_se_p, b_mo_step_p };
     g_genemy_a = (genemy_a_refs){ (const uint32_t *)(uintptr_t)0x579a0cu, (int32_t *)(uintptr_t)0x579c5cu };
     g_genemy_b = (genemy_b_refs){ (const uint32_t *)(uintptr_t)0x579a0cu };
@@ -2272,13 +2248,13 @@ static void bind_port(void)
     bind_enemy_f();
     bind_enemy_e();
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
-    g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
+    g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, gs_play_at, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
     g_gwndtext = (gwndtext_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                                   (const int32_t *)(uintptr_t)0x579d04u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
                                   (float *)(uintptr_t)0x57a10cu, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49e040u };
-    g_gwndtext_calls = (gwndtext_calls){ b_wt_hide, b_wt_show, b_wt_tick };
+    g_gwndtext_calls = (gwndtext_calls){ gs_play, gs_play, gs_play };
     g_gmesh = (gmesh_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                             (void (*)(drawrec *, uint32_t))(uintptr_t)0x48f050u };
     g_gmesh_calls = (gmesh_calls){ b_anim_step, b_anim_pose, b_mesh_draw_now };
@@ -2312,7 +2288,7 @@ static void bind_port(void)
     g_gscript_calls = (gscript_calls){ b_ss_new, b_ss_init, b_ss_run, b_ss_missing };
     g_ps_aura_calls = (ps_aura_calls){ b_aura_spawn, b_aura_xform };
     g_ps_status = (const uint32_t *)(uintptr_t)0x57a0f8u;
-    g_ps_update_calls = (ps_update_calls){ b_popup_new, b_fx_spawn, b_fx_xform, b_popup_text, b_se_play, b_heal, b_u46c760 };
+    g_ps_update_calls = (ps_update_calls){ b_popup_new, b_fx_spawn, b_fx_xform, b_popup_text, gs_play, b_heal, b_u46c760 };
     g_gmapload = (gmapload_refs){ (int32_t *)(uintptr_t)0x5676f8u, (uint8_t *)(uintptr_t)0x577d05u, (uint8_t *)(uintptr_t)0x577d04u,
                                   (uint8_t *const *)(uintptr_t)0x578bfcu, (const uint32_t *)(uintptr_t)0x577cecu, (float *)(uintptr_t)0x5777c4u,
                                   (float *)(uintptr_t)0x577cd8u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,

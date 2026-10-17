@@ -300,44 +300,41 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x44f25fu, 0 }, { 0x44f374u, 0 }, { 0x44f489u, 0 }, { 0x44f59eu, 0 }, { 0x44f2d2u, 0 }, { 0x44f3e7u, 0 }, { 0x44f4fcu, 0 }, { 0x44f611u, 0 },
     /* the music's start 0x43df10 (gload.c): its fade, its start */
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
-    /* GoWndDialog's update 0x49b390 (gwnddialog.c): its sounds and picks */
-    { 0x49b627u, 0 }, { 0x49b663u, 0 }, { 0x49b68fu, 0 }, { 0x49b6a0u, 0 }, { 0x49b7f5u, 0 },
+    /* GoWndDialog's update 0x49b390 (gwnddialog.c): its picks */
+    { 0x49b663u, 0 }, { 0x49b6a0u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's hit test */
     { 0x4b7e58u, 0 }, { 0x4b7443u, 0 },
-    /* sub 18 0x4a19d0: the spring's sounds, effects, heal, transform */
-    { 0x4a1ab7u, 0 }, { 0x4a1b67u, 0 }, { 0x4a1b84u, 0 }, { 0x4a1b92u, 0 }, { 0x4a1ba2u, 0 }, { 0x4a1bbau, 0 }, { 0x4a1c29u, 0 }, { 0x4a1c88u, 0 },
+    /* sub 18 0x4a19d0: the spring's effects, heal, transform */
+    { 0x4a1b67u, 0 }, { 0x4a1b84u, 0 }, { 0x4a1b92u, 0 }, { 0x4a1ba2u, 0 }, { 0x4a1c29u, 0 }, { 0x4a1c88u, 0 },
     /* GoActor's motion step 0x44a810 (gactmove.c): its collision queries and motion calls; its draw step 0x452c10 (gactdraw.c):
      * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
     { 0x44b0cbu, 0 },
     { 0x45358au, 0 },
-    /* the enemy AIs (genemy_e.c): their effects, spawns, sounds, objects */
-    { 0x455de9u, 0 }, { 0x455e79u, 0 }, { 0x455eabu, 0 }, { 0x456095u, 0 }, { 0x456119u, 0 }, { 0x45b6acu, 0 }, { 0x45b795u, 0 }, { 0x45c1b9u, 0 },
-    { 0x45c2a5u, 0 }, { 0x45c2bau, 0 }, { 0x45c372u, 0 }, { 0x45c85eu, 0 }, { 0x45c8fdu, 0 }, { 0x45c9a3u, 0 }, { 0x45c9b7u, 0 }, { 0x45ca70u, 0 },
-    { 0x45cf4bu, 0 }, { 0x45d04cu, 0 }, { 0x45d113u, 0 }, { 0x45d1ddu, 0 }, { 0x45ef91u, 0 }, { 0x45fa5cu, 0 }, { 0x45fb45u, 0 }, { 0x463a82u, 0 },
+    /* the enemy AIs (genemy_e.c): their effects, spawns, objects */
+    { 0x455e79u, 0 }, { 0x455eabu, 0 }, { 0x456119u, 0 }, { 0x45b795u, 0 }, { 0x45c1b9u, 0 },
+    { 0x45c2a5u, 0 }, { 0x45c372u, 0 }, { 0x45c85eu, 0 }, { 0x45c8fdu, 0 }, { 0x45c9a3u, 0 }, { 0x45ca70u, 0 },
+    { 0x45cf4bu, 0 }, { 0x45d113u, 0 }, { 0x45d1ddu, 0 }, { 0x45ef91u, 0 }, { 0x45fb45u, 0 }, { 0x463a82u, 0 },
     { 0x46410cu, 0 }, { 0x46413bu, 0 }, { 0x46416au, 0 }, { 0x464199u, 0 }, { 0x4641ccu, 0 },
-    /* the enemy AIs (genemy_f.c): their effects, spawns, sounds, objects */
+    /* the enemy AIs (genemy_f.c): their effects, spawns, objects */
     { 0x458560u, 0 }, { 0x458638u, 0 }, { 0x45d50au, 0 }, { 0x45d55cu, 0 }, { 0x45d659u, 0 }, { 0x45d822u, 0 }, { 0x45d86fu, 0 }, { 0x45d975u, 0 },
-    { 0x45da9eu, 0 }, { 0x45dd77u, 0 }, { 0x45e0aeu, 0 }, { 0x45e136u, 0 }, { 0x45e700u, 0 }, { 0x45e7d8u, 0 }, { 0x462476u, 0 }, { 0x462662u, 0 },
-    { 0x462a15u, 0 }, { 0x462addu, 0 }, { 0x465917u, 0 }, { 0x465c4eu, 0 }, { 0x465cd6u, 0 }, { 0x465f8du, 0 }, { 0x466113u, 0 }, { 0x467d75u, 0 },
+    { 0x45da9eu, 0 }, { 0x45dd77u, 0 }, { 0x45e136u, 0 }, { 0x45e700u, 0 }, { 0x45e7d8u, 0 }, { 0x462476u, 0 }, { 0x462662u, 0 },
+    { 0x462a15u, 0 }, { 0x462addu, 0 }, { 0x465917u, 0 }, { 0x465cd6u, 0 }, { 0x465f8du, 0 }, { 0x466113u, 0 }, { 0x467d75u, 0 },
     { 0x469757u, 0 }, { 0x46c16cu, 0 },
-    /* the AI pre-step 0x454f10, hit reaction 0x454a00, death 0x4556d0 (gaistep.c): sounds, effects, drops, blood, purse, the end */
-    { 0x454f51u, 0 }, { 0x454b5fu, 0 }, { 0x454b9bu, 0 }, { 0x454bfau, 0 }, { 0x454cedu, 0 }, { 0x454d6du, 0 }, { 0x454dc7u, 0 }, { 0x454dd6u, 0 },
-    { 0x454de2u, 0 }, { 0x454df8u, 0 }, { 0x454e71u, 0 }, { 0x455758u, 0 }, { 0x455776u, 0 }, { 0x45597cu, 0 }, { 0x455a62u, 0 }, { 0x455c0bu, 6 },
-    /* the enemy AIs (genemy_d.c): their effects, spawns, sounds; the enemy stats 0x42f5e0 (genemy_c.c): its __CIpow calls */
-    { 0x45ea63u, 0 }, { 0x45f887u, 0 }, { 0x4602afu, 0 }, { 0x4602bau, 0 }, { 0x460444u, 0 }, { 0x46089cu, 0 }, { 0x460913u, 0 },
+    /* the AI pre-step 0x454f10, hit reaction 0x454a00, death 0x4556d0 (gaistep.c): effects, drops, blood, purse, the end */
+    { 0x454b5fu, 0 }, { 0x454b9bu, 0 }, { 0x454bfau, 0 }, { 0x454cedu, 0 }, { 0x454d6du, 0 }, { 0x454dc7u, 0 }, { 0x454dd6u, 0 },
+    { 0x454de2u, 0 }, { 0x454df8u, 0 }, { 0x454e71u, 0 }, { 0x455776u, 0 }, { 0x455a62u, 0 }, { 0x455c0bu, 6 },
+    /* the enemy AIs (genemy_d.c): their effects, spawns; the enemy stats 0x42f5e0 (genemy_c.c): its __CIpow calls */
+    { 0x45ea63u, 0 }, { 0x45f887u, 0 }, { 0x460444u, 0 }, { 0x460913u, 0 },
     { 0x46364au, 0 }, { 0x464f45u, 0 }, { 0x46675du, 0 }, { 0x467491u, 0 }, { 0x469365u, 0 }, { 0x42f6a8u, 0 }, { 0x42f719u, 0 }, { 0x42f78au, 0 }, { 0x42f7fbu, 0 }, { 0x42f875u, 0 }, { 0x42f8cau, 0 },
-    /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' and sounds' calls */
+    /* the AniScript (gmotion.c): the step 0x404790's object / locus / effect / footstep / spawn, the point effects' calls */
     { 0x404a31u, 0 }, { 0x404b32u, 0 }, { 0x404b44u, 0 }, { 0x404c05u, 0 }, { 0x404c18u, 0 }, { 0x4035d0u, 0 }, { 0x403648u, 0 },
-    { 0x403f25u, 0 }, { 0x449039u, 0 },
-    /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, sound, number, particle */
+    /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, number, particle */
     { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
-    { 0x46d930u, 0 }, { 0x46d93fu, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46daffu, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },
-    /* the upkeep 0x44b810 (gacttick.c): the water's cast, effects, map lookup, sounds, ripples, footsteps, prints, dust */
-    { 0x44b93bu, 0 }, { 0x44babcu, 0 }, { 0x44baf0u, 0 }, { 0x44bb13u, 0 }, { 0x44bcadu, 0 }, { 0x44be3au, 0 }, { 0x44bf1cu, 0 },
+    { 0x46d930u, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },
+    /* the upkeep 0x44b810 (gacttick.c): the water's cast, effects, map lookup, ripples, footsteps, prints, dust */
+    { 0x44b93bu, 0 }, { 0x44babcu, 0 }, { 0x44baf0u, 0 }, { 0x44bcadu, 0 }, { 0x44be3au, 0 }, { 0x44bf1cu, 0 },
     { 0x44bf41u, 0 }, { 0x44bf82u, 0 }, { 0x44bfcau, 0 }, { 0x44c040u, 0 }, { 0x44c185u, 0 }, { 0x44c303u, 0 },
     { 0x452780u, 0 }, { 0x452787u, 0 }, { 0x4527abu, 0 }, { 0x4527fau, 0 }, { 0x45283du, 0 }, { 0x45299du, 0 },
-    /* GoWndText's update 0x49e700 (gwndtext.c): its sounds */
-    { 0x49e7ddu, 0 }, { 0x49e817u, 0 }, { 0x49e8c1u, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */
     { 0x494712u, 6 }, { 0x49a060u, 6 }, { 0x49a065u, 6 }, { 0x448f26u, 8 }, { 0x4ae61du, 7 },
     /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */
@@ -352,8 +349,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x446411u, 0 }, { 0x44642du, 0 },
     /* the script start 0x43e070 (gscript.c): GoScript's constructor, set-up, interpreter */
     { 0x43eaf1u, 0 }, { 0x43eb1eu, 0 }, { 0x43eb25u, 0 },
-    /* the stats update 0x42ecf0 (pstats.c): the level-up's popup, effect, sound; the heal, 0x46c760 */
-    { 0x42eee3u, 0 }, { 0x42efceu, 0 }, { 0x42f03bu, 0 }, { 0x42f088u, 0 }, { 0x42f094u, 0 }, { 0x42f2a8u, 0 }, { 0x42f2e5u, 0 },
+    /* the stats update 0x42ecf0 (pstats.c): the level-up's popup, effect; the heal, 0x46c760 */
+    { 0x42eee3u, 0 }, { 0x42efceu, 0 }, { 0x42f03bu, 0 }, { 0x42f088u, 0 }, { 0x42f2a8u, 0 }, { 0x42f2e5u, 0 },
     { 0x4408a0u, 0 },   /* → 0x4dc250 (the texture sweep) */
     /* the regions' virtual resets (gregion.c g_gregion_calls) */
     { 0x4397ffu, 3 }, { 0x43b2a1u, 3 }, { 0x43aab0u, 3 },   /* 0x4397e0, 0x43b290, 0x43aaa0's loops */

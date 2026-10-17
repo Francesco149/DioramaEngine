@@ -42,8 +42,10 @@ typedef struct gmotion_calls {            /* the unported callees, one per retai
                                           /* 0x4035d0 → 0x4a8850 (cdecl; 0x403530's frame: entry ESP − 4) */
     void (*fx_b)(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d);
                                           /* 0x403648 → 0x4a87a0 (cdecl; 0x4035e0's: − 0) */
-    void (*se)(int32_t id, int32_t b);    /* 0x403f25 → 0x4432a0 (cdecl: a sound effect; 0x403ec0's: − 0) */
-    void (*se_at)(int32_t id, const float *at);   /* 0x449039 → 0x4432f0 (cdecl: at a point; 0x449020's: − 0) */
+    void (*se)(int32_t id, int32_t b);    /* 0x403f25 → 0x4432a0 (gs_play, ported; cdecl: a sound effect;
+                                           * 0x403ec0's: − 0) */
+    void (*se_at)(int32_t id, const float *at);   /* 0x449039 → 0x4432f0 (gs_play_at, ported; cdecl: at a point;
+                                           * 0x449020's: − 0) */
     /* the port's own, reaching gates (default: the port; rhost gives each its callee's entry context) */
     void (*fx_a_p)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);   /* 0x404790's funcid 28 → 0x403530 (3 pushes) */
     void (*fx_b_p)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);   /* funcid 29 → 0x4035e0 (3 pushes) */

@@ -6,6 +6,7 @@
 #include "crt.h"
 #include "gmath.h"
 #include "gactpush.h"
+#include "gsound.h"
 #include "rgoxx.h"
 #include "rtext.h"
 #include <math.h>
@@ -22,7 +23,7 @@ static float s_crit_rgb[3];
 ghit_refs g_ghit = { s_players, &s_recs, &s_crit_rate, &s_sword, &s_blood, &s_crit_once, s_crit_rgb, "CRITICAL" };
 
 /* PORT-DEBT(ghit-calls, stub, 0x46ce00): the damage and what follows a hit (0x46e930, 0x46db80, 0x46ce00, 0x44fea0,
- * 0x4aaa60, 0x4d3dc0, 0x429a20, 0x4432f0, 0x46cc50, 0x46cd10, 0x48fb20) are not ported, nor in this draft the
+ * 0x4aaa60, 0x4d3dc0, 0x429a20, 0x46cc50, 0x46cd10, 0x48fb20) are not ported, nor in this draft the
  * port's own build hits nothing */
 static void no_boost(float v, int32_t scaled) {}
 static int32_t no_hurt(ghit_src *a, gplayer *t, gcoll_hit *h) { return 0; }
@@ -32,12 +33,11 @@ static uint8_t no_blood(uint32_t kind, uint32_t rgb, int32_t a3, int32_t a4, flo
 static int32_t no_cue(int32_t k) { return 0; }
 static void *no_fx(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
                    float a8, float a9, int32_t a10, int32_t a11, int32_t a12) { return 0; }
-static void no_se(int32_t id, const float *at) {}
 static void no_text(ghit_tgt *t, const char *s, int32_t rgb) {}
 static void no_number(int32_t v, const float *at, int32_t a3) {}
 static int32_t no_particle(ghit_tgt *t, int32_t a, int32_t b, const float *at) { return 0; }
-ghit_calls g_ghit_calls = { no_boost, no_hurt, no_hurt, no_damage, no_boost, no_blood, no_cue, no_fx, no_se, no_text, no_fx, no_se,
-                            no_number, no_particle, hit_player, hit_actor, hit_object };
+ghit_calls g_ghit_calls = { no_boost, no_hurt, no_hurt, no_damage, no_boost, no_blood, no_cue, no_fx, gs_play_at, no_text, no_fx,
+                            gs_play_at, no_number, no_particle, hit_player, hit_actor, hit_object };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

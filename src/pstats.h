@@ -111,7 +111,7 @@ typedef struct ps_update_calls {          /* the unported callees, one per retai
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x42f03b →
                                            * 0x4283c0 (thiscall) */
     void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (thiscall) */
-    void (*se_play)(int32_t a, int32_t b);   /* 0x42f094 → 0x4432a0 */
+    void (*se_play)(int32_t a, int32_t b);   /* 0x42f094 → 0x4432a0 (gs_play, ported) */
     void (*heal)(struct gplayer *pl, float v);   /* 0x42f2a8 → 0x46c7a0 (ECX the player) */
     void (*u46c760)(void);                /* 0x42f2e5 → 0x46c760 */
 } ps_update_calls;

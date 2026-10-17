@@ -22,9 +22,10 @@ typedef struct gwndtext_refs {            /* its inputs (retail addresses in the
 } gwndtext_refs;
 extern gwndtext_refs g_gwndtext;
 typedef struct gwndtext_calls {           /* the unported callees, one per retail call site (rhost: retail call gates) */
-    void (*se_hide)(int32_t id, int32_t b);   /* 0x49e7dd → 0x4432a0 (cdecl: the sound effect; (0, 0x400)) */
-    void (*se_show)(int32_t id, int32_t b);   /* 0x49e817 → 0x4432a0 (0, 0x400) */
-    void (*se_tick)(int32_t id, int32_t b);   /* 0x49e8c1 → 0x4432a0 (12, 0x400) */
+    void (*se_hide)(int32_t id, int32_t b);   /* 0x49e7dd → 0x4432a0 (gs_play, ported; cdecl: the sound effect;
+                                               * (0, 0x400)) */
+    void (*se_show)(int32_t id, int32_t b);   /* 0x49e817 → 0x4432a0 (gs_play, ported; (0, 0x400)) */
+    void (*se_tick)(int32_t id, int32_t b);   /* 0x49e8c1 → 0x4432a0 (gs_play, ported; (12, 0x400)) */
 } gwndtext_calls;
 extern gwndtext_calls g_gwndtext_calls;
 

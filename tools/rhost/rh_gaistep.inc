@@ -33,9 +33,6 @@ static uint8_t gs_blood(uint32_t sp, uint32_t kind, uint32_t rgb, int32_t a3, in
     memcpy(&v[4], &a5, 4); memcpy(&v[5], &a6, 4); memcpy(&v[7], &a8, 4);
     return (uint8_t)gate_call(0x4aaa60u, sp, 0, v, 10);
 }
-static void gs_se(uint32_t sp, int32_t id, const float *at) { const uint32_t v[2] = { (uint32_t)id, A(at) }; gate_call(0x4432f0u, sp, 0, v, 2); }
-/* 0x454f10 */
-static void b_gs_se_454f51(int32_t id, const float *at) { gs_se(gate_sp_gs(0, GC_AISTEP, 0xf0), id, at); }
 /* 0x454a00 */
 static void *b_gs_fx_454b5f(int32_t id, const float *at, const float *rot, const float *scale, int32_t b, int32_t c, const void *stats,
                             float d, float e, int32_t f, int32_t g, int32_t h)
@@ -66,9 +63,7 @@ static uint8_t b_gs_blood_454e71(uint32_t kind, uint32_t rgb, int32_t a3, int32_
                                  int32_t a9, int32_t a10)
 { return gs_blood(gate_sp_gs(10, GC_AIHIT, 0x40), kind, rgb, a3, a4, a5, a6, at, a8, a9, a10); }
 /* 0x4556d0 */
-static void b_gs_se_455758(int32_t id, const float *at) { gs_se(gate_sp_gs(11, GC_AIDIE, 0x10), id, at); }
 static void b_gs_free_455776(void *o) { const uint32_t v[1] = { A(o) }; gate_call(0x4286d0u, gate_sp_gs(12, GC_AIDIE, 0x10), 0, v, 1); }
-static void b_gs_se_45597c(int32_t id, const float *at) { gs_se(gate_sp_gs(13, GC_AIDIE, 0x10), id, at); }
 static void b_gs_free_455a62(void *o) { const uint32_t v[1] = { A(o) }; gate_call(0x4286d0u, gate_sp_gs(14, GC_AIDIE, 0x14), 0, v, 1); }
 static void b_gs_end_455c0b(void)   /* a tail jmp: the callee's entry ESP = 0x4556d0's (a call at entry + 4); its return slot
                                      * [entry] kept around the gate (as tail_gate) */
@@ -83,8 +78,8 @@ static void b_gs_hit_d(gplayer *a, float lo, float hi) { gc_push(GC_AIHIT, gate_
 static void bind_gaistep(void)
 {
     g_gaistep = (gaistep_refs){ (const uint8_t *)(uintptr_t)0x5676b3u, (int32_t *)(uintptr_t)0x579ac8u };
-    g_gaistep_calls = (gaistep_calls){ b_gs_se_454f51, b_gs_fx_454b5f, b_gs_fx_454b9b, b_gs_burst_454bfa, b_gs_drop_454ced,
+    g_gaistep_calls = (gaistep_calls){ gs_play_at, b_gs_fx_454b5f, b_gs_fx_454b9b, b_gs_burst_454bfa, b_gs_drop_454ced,
                                        b_gs_drop_454d6d, b_gs_blood_454dc7, b_gs_gold_454dd6, b_gs_emel_454de2, b_gs_fx_454df8,
-                                       b_gs_blood_454e71, b_gs_se_455758, b_gs_free_455776, b_gs_se_45597c, b_gs_free_455a62,
+                                       b_gs_blood_454e71, gs_play_at, b_gs_free_455776, gs_play_at, b_gs_free_455a62,
                                        b_gs_end_455c0b, b_gs_hit_p, b_gs_hit_d };
 }

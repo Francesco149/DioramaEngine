@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the ported callers play sounds through the port
+- The 29 call pointers into the sound effects (0x4432a0 / 0x4432f0) — in gaistep, gacttick, ghit, gxx, gmotion,
+  genemy_d / e / f, gwndtext, gwnddialog, pstats — default to `gs_play` / `gs_play_at` and rhost binds them to the port
+  (their gate wrappers and 29 scrub sites retired; GoWndText has no gate left). A worktree subagent made the mechanical
+  edit; reviewed here.
+- Evidence: corpus --check PASS (29 scrub sites retired); hybrid PASS (516 port fns, 9/9).
+
 ## 2026-10-17 — the last 10 enemy AI routines; the sound-effect playback
 - `src/genemy_f.c` (batch C2, a worktree subagent's draft with its gates as `tools/rhost/rh_enemy_f.inc`): spinner bosses,
   summoner, wardens, homing bomb, thrower, stand-ins, healer — all 55 per-enemy AI routines are now ported; gai gains
