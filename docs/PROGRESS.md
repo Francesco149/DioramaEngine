@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the C runtime's math; state 1's death
+- `src/crtm.c` (a worktree subagent's transcription with its self-test `tools/rhost/rh_crt.c`, `rhost.py crtcheck`): MSVC
+  2008's SSE2 `__CIacos` / `__CIasin` / `__CIatan` / `__CIpow` / `__CIlog`, bit-exact with errno (quirk #54). The damage
+  rolls and enemy stats (PORT-DEBT ci-pow), the view cone (ci-acos) and the gamma ramp (gamma-pow) call it; 13 gates and
+  their scrub sites retired; rhost binds retail's `_errno` so the error paths write what retail's do. The x87 fallback
+  (`__powhlp`) is unreachable in-game: PORT-DEBT crtm-x87.
+- `FUN_0044d0e0` (gactpl.c `actor_die1`): state 1's death — the template's last gate.
+- Evidence: crtcheck PASS: 238,639,608 inputs (the drafting run, CWs 0x007F / 0x027F / 0x037F) and 60,889,608 on this build, 0 mismatches, errno included; view_sees / view_cone shadows (the cone's acos / atan the port's) 663,971 calls, 0 divergences; hybrid PASS (577 port fns, 9/9).
+
 ## 2026-10-17 — GoXx creation
 - `src/gxxnew.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gxxnew.inc`): GoXx's constructor
   `FUN_004a12e0`, the subs' set-ups, the random helpers, and the makers — dust, sparkles, bounce bursts, the splash, blood,

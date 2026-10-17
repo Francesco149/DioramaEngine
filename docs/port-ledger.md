@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**837 functions / 337,634 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (35.21% of bytes); 693 with an rhost hook.
+**856 functions / 346,653 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (36.15% of bytes); 694 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -297,6 +297,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44cf40` | `fsin_44CF40` | 9 |  | src/gactidle.c |
 | `0x44cf50` | `fcos_44CF50` | 9 |  | src/gactidle.c |
 | `0x44cfd0` | `sub_44CFD0` | 229 | `act_hover` | src/gactidle.c, src/gactidle.h |
+| `0x44d0e0` | `sub_44D0E0` | 670 | `actor_die1` | src/gactpl.c, src/gactpl.h |
 | `0x44d380` | `sub_44D380` | 2826 | `act_motion` | src/gactidle.c, src/gactidle.h |
 | `0x44e320` | `sub_44E320` | 416 | `act_wander` | src/gactidle.c, src/gactidle.h |
 | `0x44e4c0` | `sub_44E4C0` | 82 | `act_idle` | src/gactidle.c, src/gactidle.h |
@@ -841,9 +842,27 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt.c, src/crt.h |
+| `0x4fa710` | `__CIacos` | 79 |  | src/crtm.c, src/crtm.h |
+| `0x4fa860` | `__CIasin` | 79 |  | src/crtm.c, src/crtm.h |
+| `0x4fa9e0` | `__CIpow` | 84 |  | src/crtm.c, src/crtm.h |
 | `0x4fb33a` | `crt_atan2_4FB33A` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbd4a` | `__CIfmod` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbf30` | `swap_4FBF30` | 34 |  | src/crt.c |
 | `0x4fbf60` | `shortsort_4FBF60` | 131 |  | src/crt.c |
 | `0x4fbff0` | `crt_qsort_4FBFF0` | 589 | `crt_qsort` | src/crt.c, src/crt.h |
+| `0x4fc280` | `_atan` | 282 |  | src/crtm.c, src/crtm.h |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |
+| `0x4fcf70` | `__CIlog` | 59 |  | src/crtm.c, src/crtm.h |
+| `0x5019c2` | `__get_sse2_info_5019C2` | 98 |  | src/crtm.c |
+| `0x50b111` | `___libm_error_support` | 636 |  | src/crtm.c |
+| `0x50b3c1` | `__sse2_mathfcns_init` | 20 |  | src/crtm.c |
+| `0x50b4d0` | `__CIacos_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
+| `0x50b4ee` | `start_6` | 1334 |  | src/crtm.c, src/crtm.h |
+| `0x50bdf0` | `__CIasin_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
+| `0x50be0e` | `start_7` | 1378 |  | src/crtm.c, src/crtm.h |
+| `0x50c370` | `__CIpow_pentium4` | 25 |  | src/crtm.c, src/crtm.h |
+| `0x50c389` | `__pow_pentium4` | 2872 |  | src/crtm.c, src/crtm.h |
+| `0x5112a0` | `__CIatan_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
+| `0x5112be` | `start_8` | 717 |  | src/crtm.c, src/crtm.h |
+| `0x512250` | `__CIlog_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
+| `0x51226e` | `start_9` | 590 |  | src/crtm.c, src/crtm.h |

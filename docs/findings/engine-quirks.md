@@ -591,3 +591,14 @@ The GoXx makers (`src/gxxnew.c`, from the asm 2026-10-17): the item drops' reshu
 brightness and duration. The puffs `FUN_004ab970` toggle 0x5b9050 in mode 1 and never read it. The splash `FUN_004aa710`
 still splashes when the col_b and col_c hits are at equal heights (or NaN). The decal set-up `FUN_004aa2c0` counts the
 decal live (+1 in sub 4's count) before its ground ray; without a hit the decal dies but stays counted.
+
+## 54. The C runtime's math: SSE2 under every control word, atan's float π/2, EDOM on NaN
+
+MSVC 2008's `__CIacos` / `__CIasin` / `__CIatan` / `__CIpow` / `__CIlog` (`src/crtm.c`, from the asm 2026-10-17; checked
+with `rhost.py crtcheck`, 238.6M inputs): the stubs take Intel's SSE2 bodies whenever `__use_sse2_mathfcns` is set, MXCSR
+masks every exception and the x87 control word's low 7 bits are 0x7F — the precision bits are not checked, so the in-game
+24-bit word 0x007F still runs them, and acos / asin / pow / log return the same doubles under any precision. atan's tails
+finish on the x87 at the caller's word: at 0x007F, |x| ≥ 1.633e16 (and ±∞) gives ±(float)π/2, and 0 < |x| < 2^-27 gives x
+rounded to 24 bits. Any NaN operand sets errno EDOM in all five; pow(NaN, ±0) and pow(1, NaN) return NaN with EDOM (C99:
+1), pow(±1, ±∞) 1 with EDOM, pow(±0, ±0) 1 without the error handler; underflow leaves errno; log(−0) is −∞ with ERANGE.
+errno lives in the CRT's per-thread block on the heap — no game code reads it.

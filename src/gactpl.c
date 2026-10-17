@@ -4,23 +4,30 @@
 #include <math.h>
 #include <string.h>
 #include "gactidle.h"
+#include "geffect.h"
+#include "gobj.h"
+#include "gsound.h"
+#include "gxxnew.h"
 #include "gdamage.h"
 #include "gmath.h"
 #include "gmotion.h"
 #include "pstats.h"
 #include "rhud.h"
+#include "rview.h"
 
 static int32_t s_flags[0x180];
 static int32_t s_in_idx, s_busy_a, s_busy_b;
 static ginput s_in[2];
 static gplayer *s_player;
-gactpl_refs g_gactpl = { s_flags, &s_in_idx, s_in, &s_player, &s_busy_a, &s_busy_b, &rcursor_obj };
+static const int32_t s_drops[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 180, 181, 187 };   /* .rdata 0x531048 */
+static const int32_t s_drops_b[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 180, 181, 187 };   /* .rdata 0x53100c */
+gactpl_refs g_gactpl = { s_flags, &s_in_idx, s_in, &s_player, &s_busy_a, &s_busy_b, &rcursor_obj, s_drops, s_drops_b };
 
 /* PORT-DEBT(actpl-calls, stub, 0x450ad0): the player state 0x450ad0 and the game over 0x437790 are not ported — the
  * port's own build's player neither moves nor dies */
 static void no_v(void) {}
 static void no_state(gplayer *a, float ang, int32_t wheel, int32_t mouse, int32_t k) {}
-gactpl_calls g_gactpl_calls = { no_v, ps_update, mot_step, mot_step, no_state, no_state };
+gactpl_calls g_gactpl_calls = { no_v, ps_update, mot_step, mot_step, no_state, no_state, fx_spawn, fx_spawn, xx_blood };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -134,4 +141,57 @@ void player_live1(gplayer *a)
     if (a->unk_46f) act_hover(a);
     if (a->flags16c & 0x40000u) a->ai_flags |= 0x20u;
     g_gactpl_calls.state1(a, ang, 0, 0, 1);
+}
+
+/* FUN_0044d0e0 (thiscall): state 1's death. Its first frame: death_t 1, 0x5AC..0x5BC 0, the walk and vel x / z 0, unk_388
+ * 1.65 (.rdata 0x530ff0: the added colour's flash), sound 0x40 at pos (0x4432f0), effects 154 then 151 at pos − the view's
+ * dir × 0.2 (.rdata qword 0x52feb8; floats), rotation 0, scale 1, under their flag; kinds outside 0x92..0xA0 (unsigned)
+ * bleed (0x4aaa60: 5 decals 0xff550a00, 1.3..1.8, r 1.25, kept) and drop 10 of 15 pickups (0x4a8850: drops, drops_b for
+ * kinds 0xA1 / 0x8C). Then death_t + 1 and v = 255 − 6 · death_t: d0 = v << 24 | 0xFFFFFF, alpha v × 1/255 (.rdata qword
+ * 0x52ff58); below 0: death_t 0x100 and the kill (0x448ed0, a tail jmp) */
+void actor_die1(gplayer *a)
+{
+    const gactpl_calls *c = &g_gactpl_calls;
+    const uint32_t t0 = a->death_t;
+    if (t0 == 0) {
+        static const float zero[3] = { 0.0f, 0.0f, 0.0f }, one[3] = { 1.0f, 1.0f, 1.0f };   /* .rdata 0x537390 / 0x537380 */
+        a->death_t = 1;
+        a->unk_5ac = 0.0f;                                            /* dword stores of 0 */
+        a->ai_req = 0;
+        a->ai_flags = 0;
+        a->moving = 0;
+        memset(a->unk_5b9, 0, sizeof a->unk_5b9);
+        a->unk_5bc = 0;
+        a->move_x = 0.0f;
+        a->move_z = 0.0f;
+        a->vel[0] = 0.0f;
+        a->vel[2] = 0.0f;
+        a->unk_388 = 0x1.a66666p+0f;                                   /* 1.65 */
+        float p[3], d[3];
+        memcpy(p, a->pos, sizeof p);                                  /* integer moves */
+        const long double k = 0x1.99999ap-3;                          /* (double)0.2f */
+        d[0] = xf32(g_view->dir[0] * k);
+        d[1] = xf32(g_view->dir[1] * k);
+        d[2] = xf32(k * g_view->dir[2]);
+        for (int i = 0; i < 3; i++) p[i] = xf32((long double)p[i] - d[i]);
+        gs_play_at(0x40, a->pos);
+        c->fx_a(0x9a, p, zero, one, a->under, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+        c->fx_b(0x97, p, zero, one, a->under, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+        const uint32_t kind = (uint32_t)a->kind;
+        if (kind < 0x92 || kind > 0xa0) {
+            c->blood(5, 0xff550a00u, 2, 0x18, 0x1.4cccccp+0f, 0x1.ccccccp+0f, a->pos, 1.25f, 1, 0);   /* .rdata 0x52f81c 0x52f820 0x531084 */
+            xx_pickups_rgb(kind == 0xa1 || kind == 0x8c ? g_gactpl.drops_b : g_gactpl.drops, 15, 10, a->pos, 1, 1, 0, 0xff550a00u);
+        }
+        return;
+    }
+    const uint32_t t = t0 + 1;
+    a->death_t = t;
+    const int32_t v = 255 - (int32_t)(6u * t);
+    if (v < 0) {                                                      /* jns */
+        a->death_t = 0x100;
+        actor_kill((gobj *)a);
+        return;
+    }
+    a->d0 = (uint32_t)v << 24 | 0xffffffu;
+    a->alpha = xf32((long double)v * 0x1.010102p-8);
 }

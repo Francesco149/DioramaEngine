@@ -13,7 +13,7 @@ LDFLAGS := $(SAN) -lm
 
 PORT    := ../src/inflate.c ../src/mbcs.c ../src/nnk.c ../src/unpack.c ../src/system.c ../src/rterror.c \
            ../src/pacer.c ../src/sysapi.c ../src/ini.c ../src/crandom.c ../src/drawlist.c \
-           ../src/crt.c ../src/strutil.c ../src/image.c ../src/ani.c ../src/gobj.c \
+           ../src/crt.c ../src/crtm.c ../src/strutil.c ../src/image.c ../src/ani.c ../src/gobj.c \
            ../src/host/win32_host.c
 TESTS   := $(wildcard test_*.c)
 B       := build

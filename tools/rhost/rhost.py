@@ -17,6 +17,8 @@
                                           with the saves SCEN ends with (load them at the title); --ini S.K=V
                                           overrides ys6_win.ini (kept in the trace)
   rhost.py port [--frames N]              build + run the PORT (diorama-debug.exe) on the desktop, print its log
+  rhost.py crtcheck [-n N]                the port's CRT math (src/crtm.c) vs retail's __CIacos/asin/atan/pow/log
+                                          in-process (rh_crt.c, at the first Present), N random inputs per kind
 
   --d3d: capture retail's D3D9 call stream (per-frame hashes → d3d_stream.txt; RESULT d3d=; det compares);
   --extra "--d3d-log A-B": a text log of every D3D call in frames A..B (d3d_log.txt)
@@ -51,7 +53,8 @@ LOCAL_RUNS = os.environ.get("RHOST_RUNS", os.path.join(EPHE, "rhost-runs"))
 IDA_DIR = os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida"))
 WIN = os.environ.get("RHOST_WIN", "win")
 WROOT = "C:\\de-rhost"
-WEXE = "de-rhost.exe"   # distinct process name from the siblings' rhost/oss-rhost
+WEXE = os.environ.get("RHOST_WEXE", "de-rhost.exe")   # distinct process name from the siblings' rhost/oss-rhost
+# (RHOST_WEXE: another name in C:\de-rhost\bin, so a parallel worktree's build does not replace the staged one)
 TASK = "de-rhost-runner"
 EXES = {"dx9": "ys6_win_dx9.exe"}
 SSH_NOISE = re.compile(r"post-quantum|pq\.html|may need to be upgraded|store now, decrypt later")
@@ -641,7 +644,7 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "actor_vec3_eq", "mot_value", "ai_reset", "ai_reset2", "ai_stop", "ai_move_params", "ai_hover_params", "ai_init",
                  "ai_face", "ai_hover", "ai_float", "ai_attack", "ai_aim", "ai_probe", "ai_walk", "ai_wander", "ai_idle", "ai_sees", "ai_chase", "ai_step_ahead", "chan_set",
                  "chan_motion", "random_range", "ang_turn", "ang_norm", "hit_start",
-                 "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "ray_tri", "view_sees", "view_cone", "player_die", "player_live", "player_live1", "act_step_se", "xx_new", "random_mod", "rand_dir_xz", "rand_ring_xz", "mat_axis_angle", "xx_drift_setup", "xx_item_setup", "xx_trail_setup", "xx_floor_setup", "xx_puff_setup", "xx_dust", "xx_sparkle", "xx_bounce_burst", "xx_splash", "xx_blood", "xx_drip", "xx_footprint", "xx_items", "xx_pickups", "xx_pickups_rgb", "xx_puffs", "xx_blow_setup", "xx_projectile", "cpairs_push", "cpairs_grow",
+                 "ray_cast_a", "ray_cast_c", "ray_to_local", "ray_set", "ray_hit_to_world", "tri_finish", "plane_set", "tri_center", "mesh_ray_a", "mesh_ray_c", "cnode_ray", "cbox_ends_in", "cbox_seg", "cpairs_ray", "plane_ray", "tri_has_point", "ray_tri", "view_sees", "view_cone", "player_die", "player_live", "player_live1", "act_step_se", "actor_die1", "xx_new", "random_mod", "rand_dir_xz", "rand_ring_xz", "mat_axis_angle", "xx_drift_setup", "xx_item_setup", "xx_trail_setup", "xx_floor_setup", "xx_puff_setup", "xx_dust", "xx_sparkle", "xx_bounce_burst", "xx_splash", "xx_blood", "xx_drip", "xx_footprint", "xx_items", "xx_pickups", "xx_pickups_rgb", "xx_puffs", "xx_blow_setup", "xx_projectile", "cpairs_push", "cpairs_grow",
                  "sweep_meshes", "sweep_to_local", "sweep_to_world", "sweep_set", "mesh_sweep_a", "cnode_sweep", "cbox_ends_in_r", "sweep_slide", "sweep_contacts", "tri_scale", "skip_push", "hits_push", "seg_unit", "seg_ud", "plane_dist", "plane_project", "seg_plane_ray", "seg_plane_dist", "seg_plane_project", "seg_init", "seg_sphere", "line_near", "seg_near", "tri_edge_near", "seg_within", "tri_sphere_near",
                  "act_motion", "act_idle", "act_ai_move", "act_wander", "act_hover", "act_near_ground", "ang_toward", "act_rot_y",
                  "mot_step", "mot_start", "mot_fx_a", "mot_fx_b", "mot_se", "act_se", "mot_frames", "mot_entry", "mot_shift", "mot_flag",
@@ -779,6 +782,22 @@ def cmd_port(a):
     print(win_job(job, f"{WROOT}\\{job}.ps1"))
 
 
+def cmd_crtcheck(a):
+    """opt-in: the port's CRT math vs retail's in-process (tools/rhost/rh_crt.c); never part of boot / corpus / hybrid"""
+    a.frames = a.frames or 30
+    a.extra = ((a.extra or "") + f" --crtcheck {a.n}").strip()
+    a.jobs = 1
+    batch, bdir, res, out = run_batch(a, [("crtcheck", None, None, None)], "crtcheck")
+    log = os.path.join(bdir, "crtcheck", "rhost.log")
+    lines = [l.rstrip() for l in open(log, errors="replace")] if os.path.exists(log) else []
+    for l in lines:
+        if l.startswith("crtcheck"):
+            print(l)
+    if not any(l.startswith("crtcheck:") for l in lines):
+        print(out[-3000:])
+    return 0 if any(l.startswith("crtcheck: PASS") for l in lines) else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -815,6 +834,8 @@ def main():
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)
+    p = sub.add_parser("crtcheck"); p.add_argument("-n", type=int, default=1000000, help="random inputs per kind (default 1e6)")
+    common(p); p.set_defaults(fn=cmd_crtcheck)
     p = sub.add_parser("record"); p.add_argument("name"); p.add_argument("--save"); p.add_argument("--force", action="store_true")
     p.add_argument("--from", dest="from_scen", metavar="SCEN", help="start with the profile (saves) scenario SCEN ends with")
     p.add_argument("--ini", action="append", metavar="SECTION.KEY=VALUE",

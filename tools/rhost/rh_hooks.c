@@ -44,6 +44,7 @@
 #include "rsprite.h"
 #include "rtext.h"
 #include "crt.h"
+#include "crtm.h"
 #include "strutil.h"
 #include "image.h"
 #include "rfont.h"
@@ -100,6 +101,7 @@
 #include "gscript.h"
 #include "genemy.h"
 #include "gactpl.h"
+#include "gxxnew.h"
 #include "gregion.h"
 #include "gfade.h"
 #include "gupdate.h"
@@ -167,7 +169,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_ACT_DIE1, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_RAY_CAST_A, H_RAY_CAST_C, H_RAY_TO_LOCAL, H_RAY_SET, H_RAY_HIT_WORLD, H_TRI_FINISH, H_PLANE_SET, H_TRI_CENTER, H_MESH_RAY_A,
        H_MESH_RAY_C, H_CNODE_RAY, H_CPAIRS_PUSH, H_CPAIRS_GROW, H_CBOX_ENDS, H_CBOX_SEG, H_CPAIRS_RAY, H_PLANE_RAY, H_TRI_HAS_POINT,
@@ -400,7 +402,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1 };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -965,13 +967,7 @@ static void b_as_call(int k, int live, uint32_t fn, gplayer *a) { gate_call(fn, 
 static void as_port(int kind, uint32_t entry, void (*fn)(gplayer *), gplayer *a) { gc_push(kind, entry); fn(a); gc_pop(); }
 static void b_as_dying(gplayer *a) { as_port(GC_AIDIE, gate_sp_as(2, 0) - 4, ai_die, a); }
 static void b_as_sub870(void *o, gplayer *a) { gc_push(GC_MSTEP, gate_sp_as(3, 0) - 8); mot_step(o, a); gc_pop(); }
-static int b_as_cone(const float *pos, float r)   /* 0x456380's entry (2 arguments) − 0x1c: 0x456210's, where its gates sit */
-{
-    gc_push(GC_CONE, gate_sp_as(4, 1) - 12 - 0x1c);
-    const int in = view_sees(pos, r);
-    gc_pop();
-    return in;
-}
+static int b_as_cone(const float *pos, float r) { (void)gate_sp_as(4, 1); return view_sees(pos, r); }   /* no gates */
 static hook_t *g_en_row[GENEMY_N];       /* the enemy routines' hook rows by g_enemy_ais' index (bind_en_rows) */
 static void rep_en(hframe *f);
 static void b_as_ai(gplayer *a, uint32_t va)   /* the routine's port through its row (its counters, GC_EN at its entry) */
@@ -1003,7 +999,7 @@ static void *b_as_effect(int32_t id, const float *at, const float *v, const floa
     memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
     return (void *)(uintptr_t)fx_spawn_at(gate_sp_as(17, 0), w);
 }
-static void b_as_dying1(gplayer *a) { b_as_call(14, 0, 0x44d0e0u, a); }
+static void b_as_dying1(gplayer *a) { as_port(GC_DIE1, gate_sp_as(14, 0) - 4, actor_die1, a); }
 static void b_as_player1(gplayer *a) { as_port(GC_PLIVE1, gate_sp_as(15, 0) - 4, player_live1, a); }
 static void b_as_state1(gplayer *a)
 {
@@ -1770,68 +1766,16 @@ static void post_en(hframe *f)
  * replace only, like the rest (they write the purse, the effects, the actor's placement); the third ray cast FUN_00437970
  * and its dispatch FUN_0048ed00: the casts' shadows */
 static long g_ec[24];
-static double __attribute__((noinline)) gate_pow(uint32_t fn, uint32_t sp, double x, double y)
-{
-    rh_scrub_gate(sp);
-    static volatile double s_x, s_y, s_r;
-    static volatile uint32_t s_fn, s_sp;
-    s_x = x; s_y = y; s_fn = fn; s_sp = sp;
-    uint32_t here, old = g_hook_top;
-    __asm__ volatile("mov %%esp, %0" : "=r"(here));
-    g_hook_top = (here - 512) & ~15u;
-    __asm__ volatile(
-        "mov %%esp, %%esi\n\t"
-        "mov %[sp], %%esp\n\t"
-        "fldl %[x]\n\t"
-        "fldl %[y]\n\t"
-        "call *%[fn]\n\t"
-        "fstpl %[r]\n\t"
-        "mov %%esi, %%esp\n\t"
-        : [r] "=m"(s_r) : [sp] "m"(s_sp), [x] "m"(s_x), [y] "m"(s_y), [fn] "m"(s_fn) : "esi", "eax", "ecx", "edx", "memory", "cc");
-    g_hook_top = old;
-    return s_r;
-}
-/* a one-argument C runtime intrinsic (__CIacos, __CIatan: st0 in, st0 out; static memory operands) at sp */
-static double __attribute__((noinline)) gate_ci1(uint32_t fn, uint32_t sp, double x)
-{
-    rh_scrub_gate(sp);
-    static volatile double s_x, s_r;
-    static volatile uint32_t s_fn, s_sp;
-    s_x = x; s_fn = fn; s_sp = sp;
-    uint32_t here, old = g_hook_top;
-    __asm__ volatile("mov %%esp, %0" : "=r"(here));
-    g_hook_top = (here - 512) & ~15u;
-    __asm__ volatile(
-        "mov %%esp, %%esi\n\t"
-        "mov %[sp], %%esp\n\t"
-        "fldl %[x]\n\t"
-        "call *%[fn]\n\t"
-        "fstpl %[r]\n\t"
-        "mov %%esi, %%esp\n\t"
-        : [r] "=m"(s_r) : [sp] "m"(s_sp), [x] "m"(s_x), [fn] "m"(s_fn) : "esi", "eax", "ecx", "edx", "memory", "cc");
-    g_hook_top = old;
-    return s_r;
-}
-/* the view cone FUN_00456210 / FUN_00456380 (src/rview.c): context `GC_CONE` = 0x456210's entry, its __CIacos / __CIatan
- * gates at entry − 0x14 (sub esp, 14h) — shadows (AL) + replace */
-static long g_vc[4];     /* acos atan gates; sees cone (hooked) */
-static uint32_t gate_sp_cone(int k)
-{
-    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CONE) rh_fatal("gates: a view-cone call site outside 0x456210 (%d)", k);
-    g_vc[k]++;
-    return g_gc_esp[g_gc_n - 1] - 0x14;
-}
-static double b_rv_acos(double x) { return gate_ci1(0x4fa710u, gate_sp_cone(0), x); }
-static double b_rv_atan(double x) { return gate_ci1(0x4fc2c0u, gate_sp_cone(1), x); }
+/* the view cone FUN_00456210 / FUN_00456380 (src/rview.c; its __CIacos / __CIatan the port's, crtm.c) — shadows (AL) +
+ * replace */
+static long g_vc[4];     /* -, -, sees, cone (hooked) */
 static void rep_vc(hframe *f)
 {
     const uint32_t *a = f->a;
     float x[6]; memcpy(x, a, sizeof x);
     uint8_t r;
-    if (f->h == &H[H_VIEW_SEES]) { g_vc[2]++; gc_push(GC_CONE, f->esp - 0x1c); r = view_sees((const float *)(uintptr_t)a[0], x[1]); }
-    else { g_vc[3]++; gc_push(GC_CONE, f->esp); r = view_cone((const float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1], x[2], x[3],
-                                                              (const float *)(uintptr_t)a[4], x[5]); }
-    gc_pop();
+    if (f->h == &H[H_VIEW_SEES]) { g_vc[2]++; r = view_sees((const float *)(uintptr_t)a[0], x[1]); }
+    else { g_vc[3]++; r = view_cone((const float *)(uintptr_t)a[0], (const float *)(uintptr_t)a[1], x[2], x[3], (const float *)(uintptr_t)a[4], x[5]); }
     f->r_eax = (f->r_eax & ~0xffu) | r;
 }
 static void post_vc(hframe *f)
@@ -1847,7 +1791,7 @@ static void post_vc(hframe *f)
  * `GC_PLIVE` / `GC_PLIVE1` (their entries): the game over 0x437790 at 0x44ecf0's entry − 4 (push esi), the stats update's
  * and the sprite step's ports at their entries (− 8, − 0xC); the player state 0x450ad0 at 0x452550's − 0x18 (sub esp, 0Ch; 3
  * pushes) / 0x452680's − 8 (2 pushes) — replace only (the HUD, pstate, the sounds) */
-static long g_plc[8];     /* die live live1 (hooked); gates game-over stats mot-first mot state state1 */
+static long g_plc[12];    /* die live live1 (hooked); gates game-over stats mot-first mot state; die1: fx fx blood; hooked */
 static uint32_t gate_sp_pl(int k, int kind)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: a player callee's call site outside it (%d)", k);
@@ -1866,6 +1810,25 @@ static void b_pl_state_at(uint32_t sp, gplayer *a, float ang, int32_t wheel, int
 }
 static void b_pl_state(gplayer *a, float ang, int32_t wheel, int32_t mouse, int32_t k) { b_pl_state_at(gate_sp_pl(7, GC_PLIVE) - 0x18, a, ang, wheel, mouse, k); }
 static void b_pl_state1(gplayer *a, float ang, int32_t wheel, int32_t mouse, int32_t k) { b_pl_state_at(gate_sp_pl(7, GC_PLIVE1) - 8, a, ang, wheel, mouse, k); }
+static void *b_d1_fx(int k, int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, const void *stats,
+                     float d, float e, int32_t f, int32_t g, int32_t h)   /* 0x44d0e0's effects: fx_spawn at its entry − 0x30 − 0x34 */
+{
+    uint32_t w[12] = { (uint32_t)id, A(at), A(v), A(scale), (uint32_t)b, (uint32_t)c, A(stats), 0, 0, (uint32_t)f, (uint32_t)g, (uint32_t)h };
+    memcpy(&w[7], &d, 4); memcpy(&w[8], &e, 4);
+    return (void *)(uintptr_t)fx_spawn_at(gate_sp_pl(k, GC_DIE1) - 0x30, w);
+}
+static void *b_d1_fx_a(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, const void *stats, float d,
+                       float e, int32_t f, int32_t g, int32_t h) { return b_d1_fx(8, id, at, v, scale, b, c, stats, d, e, f, g, h); }
+static void *b_d1_fx_b(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, const void *stats, float d,
+                       float e, int32_t f, int32_t g, int32_t h) { return b_d1_fx(9, id, at, v, scale, b, c, stats, d, e, f, g, h); }
+static uint8_t b_d1_blood(uint32_t n, uint32_t rgb, int32_t step, int32_t life, float lo, float hi, const float *at, float r, int32_t keep,
+                          int32_t white)   /* xx_blood's context: its entry = 0x44d0e0's − 0x30 − 0x2C */
+{
+    gc_push(GC_XN_BLOOD, gate_sp_pl(10, GC_DIE1) - 0x30 - 0x2c);
+    const uint8_t res = xx_blood(n, rgb, step, life, lo, hi, at, r, keep, white);
+    gc_pop();
+    return res;
+}
 static void rep_pl(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1874,6 +1837,7 @@ static void rep_pl(hframe *f)
     case H_PLAYER_LIVE: g_plc[1]++; gc_push(GC_PLIVE, f->esp); player_live(a); gc_pop(); break;
     case H_PLAYER_LIVE1: g_plc[2]++; gc_push(GC_PLIVE1, f->esp); player_live1(a); gc_pop(); break;
     case H_STEP_SE: act_step_se(a, f->a[0]); break;
+    case H_ACT_DIE1: g_plc[11]++; gc_push(GC_DIE1, f->esp); actor_die1(a); gc_pop(); break;
     }
 }
 static uint32_t gate_sp_estat(int k)
@@ -1882,12 +1846,12 @@ static uint32_t gate_sp_estat(int k)
     g_ec[k]++;
     return ((g_gc_esp[g_gc_n - 1] - 4u) & ~0x3fu) - 0x40u;
 }
-static double b_ec_pow_hp(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(0), x, y); }
-static double b_ec_pow_str(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(1), x, y); }
-static double b_ec_pow_def(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(2), x, y); }
-static double b_ec_pow_exp(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(3), x, y); }
-static double b_ec_pow_lv(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(4), x, y); }
-static double b_ec_pow_gold(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_estat(5), x, y); }
+static double b_ec_pow_hp(double x, double y) { (void)gate_sp_estat(0); return crt_ci_pow(x, y); }
+static double b_ec_pow_str(double x, double y) { (void)gate_sp_estat(1); return crt_ci_pow(x, y); }
+static double b_ec_pow_def(double x, double y) { (void)gate_sp_estat(2); return crt_ci_pow(x, y); }
+static double b_ec_pow_exp(double x, double y) { (void)gate_sp_estat(3); return crt_ci_pow(x, y); }
+static double b_ec_pow_lv(double x, double y) { (void)gate_sp_estat(4); return crt_ci_pow(x, y); }
+static double b_ec_pow_gold(double x, double y) { (void)gate_sp_estat(5); return crt_ci_pow(x, y); }
 static void ec_stats(int k, uint32_t below, gplayer *a, uint32_t rec, uint32_t lv)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_EN) rh_fatal("gates: the enemy stats called outside an enemy routine (%d)", k);
@@ -2452,9 +2416,9 @@ static void bind_port(void)
                                     (const gstep_se *)(uintptr_t)0x55a260u, (const int32_t *)(uintptr_t)0x579c08u };
     g_gactpl = (gactpl_refs){ (int32_t *)(uintptr_t)0x579ac8u, (const int32_t *)(uintptr_t)0x5db224u, (const ginput *)(uintptr_t)0x5db228u,
                               (gplayer *const *)(uintptr_t)0x578a80u, (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu,
-                              (const rcursor *)(uintptr_t)0x578c18u };
-    g_gactpl_calls = (gactpl_calls){ b_pl_game_over, b_pl_stats, b_pl_mot_first, b_pl_mot_b, b_pl_state, b_pl_state1 };
-    g_rview_calls = (rview_calls){ b_rv_acos, b_rv_atan };
+                              (const rcursor *)(uintptr_t)0x578c18u, (const int32_t *)(uintptr_t)0x531048u, (const int32_t *)(uintptr_t)0x53100cu };
+    g_gactpl_calls = (gactpl_calls){ b_pl_game_over, b_pl_stats, b_pl_mot_first, b_pl_mot_b, b_pl_state, b_pl_state1, b_d1_fx_a, b_d1_fx_b, b_d1_blood };
+    g_crtm_errno = (int *(*)(void))(uintptr_t)0x501280u;   /* retail's _errno: the CRT math's error paths write it as retail's do */
     for (int i = 0; i < GENEMY_N; i++) {   /* the enemy routines' rows by VA (b_as_ai) */
         for (int k = 0; !g_en_row[i] && k < H_N; k++)
             if (H[k].rep == rep_en && H[k].va == g_enemy_ais[i].va) g_en_row[i] = &H[k];
@@ -2611,6 +2575,9 @@ static void check_port_tables(void)
         || memcmp(hud_bar_uv, (const void *)(uintptr_t)0x530aa0u, 16)) rh_fatal("port table: the HUD's quads differ from retail");
     if (memcmp(goxx_flare_tab, (const void *)(uintptr_t)0x534ad8u, sizeof goxx_flare_tab)) rh_fatal("port table: the flare's sprites differ from retail");
     if (memcmp(g_sqrt_tab, (const void *)(uintptr_t)0x535f68u, sizeof g_sqrt_tab)) rh_fatal("port table: the square root's table differs from retail");
+    for (int b = 0; b < g_crtm_nblocks; b++)
+        if (memcmp(g_crtm_blocks[b].p, (const void *)(uintptr_t)g_crtm_blocks[b].va, g_crtm_blocks[b].n))
+            rh_fatal("port table: the CRT math table at %08x differs from retail", g_crtm_blocks[b].va);
     if (memcmp(gload_diff_mul, (const void *)(uintptr_t)0x5305a0u, sizeof gload_diff_mul)) rh_fatal("port table: the difficulty multipliers differ from retail");
     if (memcmp(ps_cap_tab, (const void *)(uintptr_t)0x530b44u, sizeof ps_cap_tab)) rh_fatal("port table: the item caps differ from retail");
     if (memcmp(emotion_anim, (const void *)(uintptr_t)0x533308u, sizeof emotion_anim) || memcmp(emotion_life, (const void *)(uintptr_t)0x5332c4u, sizeof emotion_life)
@@ -5274,6 +5241,7 @@ static hook_t H[H_N] = {
     [H_XN_BLOW]        = { "xx_blow_setup",     0x4ae9d0u, 4, NULL, NULL, rep_xn },
     [H_XN_PROJ]        = { "xx_projectile",     0x4b1fd0u, 0, NULL, NULL, rep_xn },
     [H_STEP_SE]         = { "act_step_se",         0x44b710u, 4, NULL, NULL, rep_pl },
+    [H_ACT_DIE1]        = { "actor_die1",          0x44d0e0u, 0, NULL, NULL, rep_pl },
     [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
     [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
     [H_SWEEP_TO_WORLD] = { "sweep_to_world",    0x4360d0u, 4, NULL, NULL, rep_sweep },
@@ -5702,10 +5670,10 @@ void rh_hooks_report(void)
                "hit-stop %ld (hooked)\n", g_dmgh[0], g_dmgh[1], g_dmgh[2], g_dmgh[3], g_dmgh[4], g_dmgh[5], g_dmgh[6], g_dmgh[7], g_dmgh[8],
                g_dmgh[9], g_dmgh[10], g_dmgh[11], g_dmgh[12]);
     if (H[H_ASHELL].mode == 2 || H[H_VIEW_SEES].mode || H[H_VIEW_CONE].mode)
-        rh_log("hook-note view cone sees %ld cone %ld (hooked); gates acos %ld atan %ld\n", g_vc[2], g_vc[3], g_vc[0], g_vc[1]);
+        rh_log("hook-note view cone sees %ld cone %ld (hooked)\n", g_vc[2], g_vc[3]);
     if (H[H_ASHELL].mode == 2 || H[H_PLAYER_DIE].mode || H[H_PLAYER_LIVE].mode)
-        rh_log("hook-note player die %ld live %ld live1 %ld (hooked); gates game-over %ld stats %ld mot %ld %ld state %ld\n", g_plc[0], g_plc[1], g_plc[2],
-               g_plc[3], g_plc[4], g_plc[5], g_plc[6], g_plc[7]);
+        rh_log("hook-note player die %ld live %ld live1 %ld die1 %ld (hooked); gates game-over %ld stats %ld mot %ld %ld state %ld; die1 fx %ld %ld "
+               "blood %ld\n", g_plc[0], g_plc[1], g_plc[2], g_plc[11], g_plc[3], g_plc[4], g_plc[5], g_plc[6], g_plc[7], g_plc[8], g_plc[9], g_plc[10]);
     if (H[H_XN_NEW].mode)
         rh_log("hook-note goxx new %ld; set-ups drift %ld item %ld trail %ld floor %ld puff %ld blow %ld; makers dust %ld sparkle %ld bounce %ld "
                "splash %ld blood %ld drip %ld print %ld items %ld pickups %ld/%ld puffs %ld projectile %ld; gates proj %ld query %ld floor %ld %ld %ld\n",

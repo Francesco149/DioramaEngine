@@ -10,6 +10,7 @@
 #include <string.h>
 #include "crandom.h"
 #include "crt.h"
+#include "crtm.h"
 #include "gai.h"
 #include "genemy_c.h"
 #include "genemy_d.h"
@@ -37,18 +38,6 @@ gdamage_refs g_gdamage = { s_players, s_crit_tab, &s_no_crit, &s_hurt, &s_dmg_mu
                            &s_crit_once, s_crit_rgb, "CRITICAL", s_gauge, s_full, s_boost_fx, &s_at_once, s_at, &s_cue,
                            &s_pad_on, &s_fx_on, s_pad_fx };
 
-/* PORT-DEBT(ci-pow, simplified, 0x4fa9e0): MSVC's __CIpow (under rhost its SSE2 branch) is not ported — the C library's pow
- * at 53-bit precision, its double then rounded to a float as retail's is (genemy_c.c's) */
-static double ci_pow(double x, double y)
-{
-    uint16_t cw, cw53;
-    __asm__ volatile("fnstcw %0" : "=m"(cw));
-    cw53 = (uint16_t)((cw & ~0x300u) | 0x200u);
-    __asm__ volatile("fldcw %0" : : "m"(cw53));
-    volatile double r = pow(x, y);
-    __asm__ volatile("fldcw %0" : : "m"(cw));
-    return r;
-}
 /* PORT-DEBT(gdamage-calls, stub, 0x429a20): the effects (0x429a20), bursts (0x4a9f90, 0x4a7dd0), blood (0x4aaa60), statuses
  * (0x44f620), the revival (0x44ef90), GoPopup (0x490520, 0x4901f0) and a particle's hit start (0x42a260) are not ported —
  * the port's own build spawns none of them (a popup's pool slot is taken, never built: as pstats.c's) */
@@ -66,7 +55,7 @@ static void *no_sweat(uint32_t a1, int32_t a2, uint32_t rgb, int32_t a4, int32_t
                       float a9, float a10, float a11, int32_t a12) { return 0; }
 static int32_t no_phit(void *self, void *o, int32_t a, const void *b, const void *c) { return 0; }
 gdamage_calls g_gdamage_calls = {
-    ci_pow, ci_pow, ci_pow, ci_pow, ci_pow,
+    crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow,
     dmg_player, dmg_ally, dmg_text, no_status, no_revive, boost_add, sweat, no_blood, dmg_number, particle_hit,
     dmg_roll, no_fx, no_burst, no_fx, no_fx, no_fx, no_fx, dmg_text, exp_award, ps_update, boost_add, sweat, no_burst,
     dmg_number, particle_hit,

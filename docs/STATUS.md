@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **837 retail functions** cited (337,634 of 958,891 game bytes, 35.21%), 693 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **93** open — `docs/port-debt.md`.
+- Port: **856 retail functions** cited (346,653 of 958,891 game bytes, 36.15%), 694 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **89** open — `docs/port-debt.md`.
 
 ## Current front
 

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**93 open debts** — stub 68, simplified 23, hardcode 0, scaffold 2
+**89 open debts** — stub 67, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -23,22 +23,20 @@
 | `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
 | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
+| `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:22 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
-| `actor-calls` | stub | `0x44d0e0` | src/gactor.c:31 | state 1's death 0x44d0e0 is not ported — the port's own build's state-1 actors |
-| `actpl-calls` | stub | `0x450ad0` | src/gactpl.c:19 | the player state 0x450ad0 and the game over 0x437790 are not ported — the |
+| `actpl-calls` | stub | `0x450ad0` | src/gactpl.c:26 | the player state 0x450ad0 and the game over 0x437790 are not ported — the |
 | `act-tick-calls` | stub | `0x449c30` | src/gacttick.c:39 | the ripples' random point (0x449c30), the footprints and dust (0x4aae70, |
 | `aistep-calls` | stub | `0x4ab970` | src/gaistep.c:24 | the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60) |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
-| `ci-pow` | simplified | `0x4fa9e0` | src/gdamage.c:40 | MSVC's __CIpow (under rhost its SSE2 branch) is not ported — the C library's pow |
-| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:52 | the effects (0x429a20), bursts (0x4a9f90, 0x4a7dd0), blood (0x4aaa60), statuses |
+| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:41 | the effects (0x429a20), bursts (0x4a9f90, 0x4a7dd0), blood (0x4aaa60), statuses |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:34 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `fxnew-calls` | stub | `0x4a12e0` | src/geffect.c:55 | the GoXx objects (0x4958c0, GoXx's constructor 0x4a12e0, the attack area's setup |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
-| `ci-pow` | simplified | `0x4fa9e0` | src/genemy_c.c:31 | MSVC's __CIpow (under rhost its SSE2 branch __CIpow_pentium4: the CW's low 7 |
 | `enemy-d-calls` | stub | `0x4b1fd0` | src/genemy_d.c:22 | the projectiles (GoXx, 0x4b1fd0) are not ported — the port's own build |
 | `enemy-e-calls` | stub | `0x4aaa60` | src/genemy_e.c:30 | the blood (0x4aaa60), the actor spawn (0x453e80), GoXx's construction and |
 | `enemy-f-calls` | stub | `0x453e80` | src/genemy_f.c:30 | the actor spawn (0x453e80), the projectiles (0x4b1fd0), the particles |
@@ -79,8 +77,7 @@
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:98 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
-| `gamma-pow` | simplified | `0x4fa9e0` | src/rdevice.c:285 | the C library's pow, not MSVC's __CIpow (its x87 fyl2x / |
-| `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:356 | retail formats the message with the status code (300-byte buffer) |
+| `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:355 | retail formats the message with the status code (300-byte buffer) |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `effect-calls` | stub | `0x426e10` | src/rfx.c:387 | an effect's one-time check (its id 0x9B spawns 0x4aaa60) is not ported — the |
 | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's |
@@ -94,7 +91,6 @@
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:124 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:13 | retail's catch site in WinMain is not |
 | `title-extra` | stub | `0x49f300` | src/rtitle.c:21 | the title's second overlay (4.7 KB) is not ported; the port draws |
-| `ci-acos` | simplified | `0x4fa710` | src/rview.c:20 | MSVC's __CIacos / __CIatan (under rhost their SSE2 branches) are not ported — |
 | `rterror-report` | stub | `0x4c3f70` | src/rwndtext.c:96 | retail formats the message from the status code |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:117 | a light count past the block (retail reads |
 | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |

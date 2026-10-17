@@ -574,6 +574,10 @@ static void watch_str(char *wb, size_t n)
 static void on_present(void)
 {
     if (g_finished) return;
+    if (O.crtcheck) {   /* opt-in: retail's CRT is up (_errno 0x501280: retail's per-thread errno) */
+        crt_check_run(rh_log, O.crtcheck, (int *(*)(void))(uintptr_t)0x501280u);
+        finish("crtcheck");
+    }
     if (g_nw) watch_arm_due();
     char t[32]; snprintf(t, sizeof t, "f%06u", g_frame);
     if (is_dump_frame(g_frame)) dump_now(t);
@@ -652,7 +656,7 @@ static void usage(void)
                     "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
-                    "  [--d3d-stream] [--d3d-log F[-F]]\n"
+                    "  [--d3d-stream] [--d3d-log F[-F]] [--crtcheck N]\n"
                     "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
     ExitProcess(2);
 }
@@ -691,6 +695,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--scrub-kb")) O.scrub_kb = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--stack-fill")) O.stack_fill = strtoul(ARG(), 0, 16);
         else if (!strcmp(a, "--slow-ms")) O.slow_ms = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--crtcheck")) O.crtcheck = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
         else if (!strcmp(a, "--show")) O.quiet = 0;

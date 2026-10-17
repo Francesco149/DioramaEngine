@@ -19,12 +19,12 @@ static uint32_t gate_sp_dg(int k, int kind, uint32_t below)
     return g_gc_esp[g_gc_n - 1] - below;
 }
 static uint32_t dg_f(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* __CIpow 0x4fa9e0 (st1 the base, st0 the exponent; st0) */
-static double b_dg_pow_roll(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_dg(0, GC_DMG, 8), x, y); }     /* 0x46ce60 */
-static double b_dg_pow_pl(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_dg(1, GC_DMG, 8), x, y); }       /* 0x46d03a */
-static double b_dg_pow_ally(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_dg(2, GC_DMG, 8), x, y); }     /* 0x46d23e */
-static double b_dg_pow_dn(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_dg(3, GC_DMG, 0x18), x, y); }    /* 0x46c8f8 */
-static double b_dg_pow_up(double x, double y) { return gate_pow(0x4fa9e0u, gate_sp_dg(4, GC_DMG, 0x18), x, y); }    /* 0x46c92f */
+/* __CIpow 0x4fa9e0: the port's (crtm.c), the gate's counter and context check kept */
+static double b_dg_pow_roll(double x, double y) { (void)gate_sp_dg(0, GC_DMG, 8); return crt_ci_pow(x, y); }     /* 0x46ce60 */
+static double b_dg_pow_pl(double x, double y) { (void)gate_sp_dg(1, GC_DMG, 8); return crt_ci_pow(x, y); }       /* 0x46d03a */
+static double b_dg_pow_ally(double x, double y) { (void)gate_sp_dg(2, GC_DMG, 8); return crt_ci_pow(x, y); }     /* 0x46d23e */
+static double b_dg_pow_dn(double x, double y) { (void)gate_sp_dg(3, GC_DMG, 0x18); return crt_ci_pow(x, y); }    /* 0x46c8f8 */
+static double b_dg_pow_up(double x, double y) { (void)gate_sp_dg(4, GC_DMG, 0x18); return crt_ci_pow(x, y); }    /* 0x46c92f */
 /* 0x429a20 (cdecl, 12 arguments; EAX the effect) */
 static void *dg_fx(int k, int kind, uint32_t below, int32_t id, const float *at, const float *rot, const float *scale, int32_t a5,
                    int32_t a6, const void *a7, float a8, float a9, int32_t a10, int32_t a11, int32_t a12)

@@ -59,6 +59,8 @@ typedef struct {
     uint32_t scrub_kb;          /* system stack for external calls (0 = off) */
     uint32_t stack_fill;        /* experiment: the per-Present dead-stack scrub writes this word, not 0 */
     uint32_t slow_ms;           /* experiment: sleep this long at every Present (wall-clock leaks) */
+    uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
+                                 * the first Present, then the run ends; 0 = off */
 } rh_opts_t;
 
 extern rh_opts_t O;
@@ -173,3 +175,5 @@ uint64_t rh_scrub_pages(void);
 /* rh_hooks.c */
 void rh_hooks_install(void);
 void rh_hooks_report(void);
+/* rh_crt.c */
+uint64_t crt_check_run(void (*log)(const char *fmt, ...), uint32_t nrand, int *(*retail_errno)(void));   /* → mismatches */

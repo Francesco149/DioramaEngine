@@ -6,6 +6,7 @@
 #include "genemy_c.h"
 #include "crandom.h"
 #include "crt.h"
+#include "crtm.h"
 #include "gactmove.h"
 #include "gai.h"
 #include "gcast.h"
@@ -28,21 +29,7 @@ static const float s_probe[3] = { 0.0f, 50.0f, 0.0f };             /* retail .da
 genemy_c_refs g_genemy_c = { &s_no_exit, s_players, &s_near_a, &s_near_b, &s_carry_a, &s_carry_b, &s_boss_on, &s_c68, &s_bf4,
                              &s_difficulty, &s_map, s_flags, &s_curve, &s_emel, &s_gold, s_down, s_probe };
 
-/* PORT-DEBT(ci-pow, simplified, 0x4fa9e0): MSVC's __CIpow (under rhost its SSE2 branch __CIpow_pentium4: the CW's low 7
- * bits 0x7F, MXCSR masked) is not ported — the C library's pow at 53-bit precision (the control word set for the call),
- * its double then rounded to a float as retail's is; equal results not shown (an ulp of the double rarely moves the
- * float) */
-static double ci_pow(double x, double y)
-{
-    uint16_t cw, cw53;
-    __asm__ volatile("fnstcw %0" : "=m"(cw));
-    cw53 = (uint16_t)((cw & ~0x300u) | 0x200u);
-    __asm__ volatile("fldcw %0" : : "m"(cw53));
-    volatile double r = pow(x, y);
-    __asm__ volatile("fldcw %0" : : "m"(cw));
-    return r;
-}
-genemy_c_calls g_genemy_c_calls = { ci_pow, ci_pow, ci_pow, ci_pow, ci_pow, ci_pow, enemy_stats, enemy_stats, enemy_stats };
+genemy_c_calls g_genemy_c_calls = { crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, enemy_stats, enemy_stats, enemy_stats };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

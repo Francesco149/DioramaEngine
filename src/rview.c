@@ -3,6 +3,7 @@
 #include "rview.h"
 #include <d3dx9math.h>
 #include "crt.h"
+#include "crtm.h"
 #include <math.h>
 #include <string.h>
 #include "gmath.h"
@@ -17,21 +18,6 @@ rview_refs g_rview = { s_up, &s_ofs_on, s_ofs };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
-/* PORT-DEBT(ci-acos, simplified, 0x4fa710): MSVC's __CIacos / __CIatan (under rhost their SSE2 branches) are not ported —
- * the C library's at 53-bit precision (gdamage.c's ci_pow), the double then rounded to a float as retail's is */
-static double ci_1(double (*f)(double), double x)
-{
-    uint16_t cw, cw53;
-    __asm__ volatile("fnstcw %0" : "=m"(cw));
-    cw53 = (uint16_t)((cw & ~0x300u) | 0x200u);
-    __asm__ volatile("fldcw %0" : : "m"(cw53));
-    volatile double r = f(x);
-    __asm__ volatile("fldcw %0" : : "m"(cw));
-    return r;
-}
-static double ci_acos(double x) { return ci_1(acos, x); }
-static double ci_atan(double x) { return ci_1(atan, x); }
-rview_calls g_rview_calls = { ci_acos, ci_atan };
 
 /* FUN_004c5290: the six planes from viewproj's columns (c3 − c0, c3 + c0, c3 + c1, c3 − c1, c3 − c2, c3 + c2), each
  * scaled by the inverse length of its normal ((x² + y²) + z², stored, through 0x4e2e10; 0 for a zero normal) */
@@ -186,9 +172,9 @@ uint8_t view_cone(const float *eye, const float *dir, float dist, float half, co
     const float s = sqrt_tab(l);
     const float dot = f32((long double)dir[1] * d[1] + (long double)dir[0] * d[0] + (long double)dir[2] * d[2]);
     const float c = f32(dot / ((long double)s * dist));
-    const float w = f32(half - (long double)f32(g_rview_calls.acos(c)));
+    const float w = f32(half - (long double)f32(crt_ci_acos(c)));       /* __CIacos 0x4fa710 */
     const float q = f32((long double)r / s);
-    const float at = f32(g_rview_calls.atan(q));
+    const float at = f32(crt_ci_atan(q));                               /* __CIatan 0x4fc2c0 */
     return (long double)at + w >= 0.0;
 }
 

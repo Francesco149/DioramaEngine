@@ -44,8 +44,7 @@ typedef struct gactor_refs {              /* their inputs (retail addresses in t
 } gactor_refs;
 extern gactor_refs g_gactor;
 typedef struct gactor_calls {             /* the callees, one pointer per call (rhost: each port at the entry a retail call
-                                           * would give it, the unported 0x44d0e0 through a retail call gate; the template's call
-                                           * sites are at fixed offsets from each state's VA) */
+                                           * would give it; the template's call sites are at fixed offsets from each state's VA) */
     void (*dying)(gplayer *a);            /* → 0x4556d0 (gaistep.c ai_die; thiscall) */
     void (*sub870)(void *o, gplayer *a);  /* → 0x404790 (gmotion.c mot_step; thiscall, ECX = a + 0x870) */
     int (*in_cone)(const float *pos, float r);   /* → 0x456380 (rview.c view_sees; cdecl, AL) */
@@ -59,7 +58,7 @@ typedef struct gactor_calls {             /* the callees, one pointer per call (
     void (*u44b810)(gplayer *a);          /* the upkeep (gacttick.c act_tick; rhost: its entry context) */
     void (*draw)(gplayer *a);             /* the draw step (gactdraw.c actor_draw_step; a tail call; state 0: a call) */
     void (*state1)(gplayer *a);           /* AS_BF4's tail call → 0x44e870 (actor_state1, while unported callers) */
-    void (*dying1)(gplayer *a);           /* state 1's → 0x44d0e0 */
+    void (*dying1)(gplayer *a);           /* state 1's → 0x44d0e0 (gactpl.c actor_die1) */
     void (*player1)(gplayer *a);          /* state 1, the first player: → 0x452680 (gactpl.c player_live1) */
     void (*dying0)(gplayer *a);           /* state 0 (the player): → 0x44ecf0 (gactpl.c player_die; thiscall) */
     void (*alive0)(gplayer *a);           /* → 0x452550 (gactpl.c player_live) */

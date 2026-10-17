@@ -61,7 +61,7 @@ extern genemy_c_refs g_genemy_c;
 typedef struct genemy_c_calls {           /* the unported callee, one per retail call site (rhost: retail call gates): __CIpow
                                            * 0x4fa9e0 (st1 the base, st0 the exponent; st0 the result, both popped) in
                                            * 0x42f5e0, every site at ESP = ((entry ESP − 4) & ~0x3F) − 0x40 (push ebp; the
-                                           * frame aligned to 64; sub esp 34h; push ebx, esi, edi). PORT-DEBT(ci-pow) */
+                                           * frame aligned to 64; sub esp 34h; push ebx, esi, edi). (crtm.c crt_ci_pow) */
     double (*pow_hp)(double x, double y);    /* 0x42f6a8 → 0x4fa9e0 (2, (hp_k − 50) / 20) */
     double (*pow_str)(double x, double y);   /* 0x42f719 → 0x4fa9e0 */
     double (*pow_def)(double x, double y);   /* 0x42f78a → 0x4fa9e0 */

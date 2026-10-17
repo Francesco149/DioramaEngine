@@ -55,7 +55,7 @@ typedef void *gdm_burst_fn(uint32_t a1, int32_t a2, int32_t a3, int32_t a4, floa
 
 typedef struct gdamage_calls {            /* one per retail call site (rhost: retail call gates; the port-to-port ones push
                                            * their callee's entry context) */
-    /* __CIpow 0x4fa9e0 (st1 the base, st0 the exponent; st0 the result, both popped): PORT-DEBT(ci-pow) */
+    /* __CIpow 0x4fa9e0 (st1 the base, st0 the exponent; st0 the result, both popped) (crtm.c crt_ci_pow) */
     double (*pow_roll)(double x, double y);   /* 0x46ce60 → 0x4fa9e0 (STR, 0.66; 0x46ce00's entry − 8) */
     double (*pow_pl)(double x, double y);     /* 0x46d03a → 0x4fa9e0 (0x46cfd0's entry − 8) */
     double (*pow_ally)(double x, double y);   /* 0x46d23e → 0x4fa9e0 (0x46d1e0's entry − 8) */

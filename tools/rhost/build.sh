@@ -31,13 +31,13 @@ if [ ! -s "$DLIB9" ]; then
     i686-w64-mingw32-dlltool -k -d "$B/d3d9.def" -y "$DLIB9"
 fi
 PORT_OBJS=()
-for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus rdialog rparticles rgoxx unpack ani rani rwndtext d3denum gframe gobj gload gregion gfade gupdate gscript rinput rcursor gwnd gdispatch gemotion gwndtext gwnddialog gxx gactor gactmove gactpush gactdraw gacttick ghit gai gcast gactidle gmotion genemy_a genemy_b genemy_c genemy_d gaistep genemy_e genemy_f gsound geffect gdamage genemy gactpl gxxnew; do
+for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus rdialog rparticles rgoxx unpack ani rani rwndtext d3denum gframe gobj gload gregion gfade gupdate gscript rinput rcursor gwnd gdispatch gemotion gwndtext gwnddialog gxx gactor gactmove gactpush gactdraw gacttick ghit gai gcast gactidle gmotion genemy_a genemy_b genemy_c genemy_d gaistep genemy_e genemy_f gsound geffect gdamage genemy gactpl gxxnew crtm; do
     $CC "${PORT_FLAGS[@]}" -I"$S" -c -o "$B/port_$f.o" "$S/$f.c"
     PORT_OBJS+=("$B/port_$f.o")
 done
 $CC -std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type ${RHOST_CFLAGS:-} -I"$S" -I"$H" "${LDF[@]}" \
     -o "$B/rhost.exe" \
     "$H"/rhost.c "$H"/rh_heap.c "$H"/rh_files.c "$H"/rh_state.c "$H"/rh_trace.c "$H"/rh_hooks.c "$H"/rh_handles.c \
-    "$H"/rh_gdi.c "$H"/rh_scrub.c "$H"/rh_dinput.c "$H"/rh_sound.c "$H"/rh_thread.c "$H"/rh_d3d.c "$H"/rh_d3dpx.c "$H"/rh_movie.c "$H"/rh_uninit.c \
+    "$H"/rh_gdi.c "$H"/rh_scrub.c "$H"/rh_dinput.c "$H"/rh_sound.c "$H"/rh_thread.c "$H"/rh_d3d.c "$H"/rh_d3dpx.c "$H"/rh_movie.c "$H"/rh_uninit.c "$H"/rh_crt.c \
     "${PORT_OBJS[@]}" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32
 echo "built $B/rhost.exe"

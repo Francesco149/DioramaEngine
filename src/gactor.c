@@ -28,14 +28,11 @@ gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, 
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
-/* PORT-DEBT(actor-calls, stub, 0x44d0e0): state 1's death 0x44d0e0 is not ported — the port's own build's state-1 actors
- * don't die */
-static void no_a(gplayer *a) {}
 static void p_mot(void *o, gplayer *a) { mot_step(o, a); }                 /* EAX unread */
 static int p_cone(const float *pos, float r) { return view_sees(pos, r); }
 static void p_land(gplayer *a, int32_t k) { act_step_se(a, (uint32_t)k); }
 gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, act_ai_move, act_idle, actor_move, act_push, hit_test,
-                                act_tick, actor_draw_step, actor_state1, no_a, player_live1, player_die, player_live, p_land, fx_spawn_v,
+                                act_tick, actor_draw_step, actor_state1, actor_die1, player_live1, player_die, player_live, p_land, fx_spawn_v,
                                 genv_update };
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "rdevice.h"
+#include "crtm.h"
 #include "d3denum.h"
 #include "rstate.h"
 #include "rshader.h"
@@ -282,9 +283,7 @@ void rd_gamma(uint8_t on)
         const float e = (float)(1.0 / (long double)g);
         for (int i = 0; i < 256; i++) {
             const float x = (float)((long double)i * inv255);
-            /* PORT-DEBT(gamma-pow, simplified, 0x4fa9e0): the C library's pow, not MSVC's __CIpow (its x87 fyl2x /
-             * f2xm1 sequence): equal bits not shown — the corpus never enables gamma */
-            const float p = (float)pow(x, e);
+            const float p = (float)crt_ci_pow(x, e);                         /* __CIpow 0x4fa9e0 */
             const WORD v = (WORD)(int32_t)((long double)p * 65535.0);
             ramp.red[i] = ramp.green[i] = ramp.blue[i] = v;
         }
