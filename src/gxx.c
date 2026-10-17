@@ -40,8 +40,6 @@ gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_
                    s_live, trail_cb, flare_cb, pic_cb, &s_busy_a, &s_busy_b, &s_in_idx, s_in_slots };
 /* PORT-DEBT(xx-calls, stub, 0x44c3c0): the attack's start, the spring's sounds, effects and heal
  * (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0) are not ported — the port's own build hits and heals nothing */
-static void no_attack(void *o, int32_t a, int32_t b, int32_t c, float d, float e, float f, int32_t g, int32_t h, int32_t i,
-                      int32_t j) {}
 static void no_se(int32_t id, int32_t b) {}
 static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
                    float e, int32_t f, int32_t g, int32_t h) { return 0; }
@@ -52,7 +50,7 @@ static void no_fix(void *fx, const void *m, const float *at, const float *a, con
 /* PORT-DEBT(xx-ray, stub, 0x437bd0): the ray cast at the meshes and the angle difference (0x4e5b90) are not ported — the
  * port's own build's trails never bounce, its flares are never occluded, and no climb starts (the stick never within π/4) */
 static uint8_t no_ray_hit(gray *r) { return 0; }
-gxx_calls g_gxx_calls = { hit_test, no_attack, hit_test, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix,
+gxx_calls g_gxx_calls = { hit_test, hit_test, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix,
                           no_ray_hit, no_ray_hit };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -284,7 +282,7 @@ void xx_attack_update(gxx *o)
     if (*g_gxx.paused || !*g_gxx.whole) return;
     obj_dec_counts(o);
     if (o->u.attack.kind != 1) { o->hit_left = 0; return; }
-    if (!o->hit_left) g_gxx_calls.attack_start(o, 1, 2, 30, 0.0f, 1.0f, o->fa8, o->u.attack.arg, 2, 0, -1);
+    if (!o->hit_left) hit_start(o, 1, 2, 30, 0.0f, 1.0f, o->fa8, o->u.attack.arg, 2, 0, -1);
     o->hit_left = 2;
     g_gxx_calls.hit_attack(1, o, NULL, 0.0f);
 }

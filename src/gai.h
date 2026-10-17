@@ -27,8 +27,6 @@ typedef struct gai_refs {                 /* their inputs (retail addresses in t
 extern gai_refs g_gai;
 typedef struct gai_calls {                /* the unported callees, one per retail call site (rhost: retail call gates); the walk
                                            * chain's port-to-port calls (rhost: the callee's entry context) */
-    void (*attack_start)(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d,
-                         int32_t e, int32_t f);                       /* 0x453ac8 → 0x44c3c0 (thiscall, retn 28h) */
     uint8_t (*probe_hit)(gray *ray);                                  /* 0x4547e3 → 0x437aa0 (cdecl; AL) */
     int32_t (*probe)(gplayer *a, float x, float y, float z);          /* 0x45484b → 0x454700 (ported) */
     void (*walk)(gplayer *a, int32_t a1, int32_t a2);                 /* 0x4555f4 0x45560a 0x455677 0x455699 → 0x454830 (ported) */

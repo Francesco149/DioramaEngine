@@ -275,6 +275,39 @@ static const struct { uint8_t pool; uint16_t off; uint8_t n; } k_spots[7] = {
     { GP_BOSS5, 0x314, 9 },  { GP_BOSS7, 0x358, 6 }, { GP_BOSS8, 0x2178, 34 },
 };
 
+/* FUN_0044c3c0: arms the attacker's hit volume — live with side's flags and mask (0: 0x82 / 0x38, else 0x90 / 0x07), radius
+ * r, at its position, a sphere (h, cyl 0), contact key id / tag a; atk_add b, +0x13C c, +0x140 d, element f, +0x143 e; the
+ * orbit (0, 0.75, 0: .rdata 0x52dd54); n tests left, +0x154 0. The floats through x87 (fld / fstp dword) */
+void hit_start(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d, int32_t e, int32_t f)
+{
+    ghit_src *s = o;
+    s->hit.r = xf32(r);
+    s->hit.at[0] = s->pos[0];
+    s->hit.h = 0.0f;
+    s->hit.at[1] = s->pos[1];
+    s->orbit_ang = 0.0f;
+    s->orbit_r = 0.75f;
+    s->hit.at[2] = s->pos[2];
+    s->hit.id = (uint32_t)id;
+    s->orbit_h = 0.0f;
+    s->hit.tag = (uint32_t)a;
+    s->atk_add = xf32(b);
+    s->unk_140 = (uint8_t)d;
+    s->unk_13c = xf32(c);
+    s->element = (uint8_t)f;
+    s->left = n;
+    s->hit.cyl = 0;
+    s->unk_154 = 0;
+    s->unk_143 = (uint8_t)e;
+    if (side == 0) {
+        s->hit.flags = 0x82u;
+        s->hit.mask = 0x38u;
+    } else {
+        s->hit.flags = 0x90u;
+        s->hit.mask = 0x07u;
+    }
+}
+
 /* FUN_0046f0a0: the attacker's hit test while its count lasts (0: none; else down by 1 unless −1). Given a point, its hit
  * volume first goes to the point raised by orbit_h, orbit_r out at the angle orbit_ang + r (the cosine table by
  * ftol(angle × 256/2π), sine 64 back). `players`: the players present (0x578a80 [3], compacted) through 0x46ee90; else the

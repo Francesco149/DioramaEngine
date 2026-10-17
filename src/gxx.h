@@ -236,8 +236,6 @@ typedef struct gxx_refs {                 /* their inputs (retail addresses in t
 extern gxx_refs g_gxx;
 typedef struct gxx_calls {                /* the unported callees, one per retail call site (rhost: retail call gates) */
     int32_t (*hit_spin)(int32_t players, void *o, const float *at, float r);     /* 0x4b7e58 → 0x46f0a0 (cdecl) */
-    void (*attack_start)(void *o, int32_t a, int32_t b, int32_t c, float d, float e, float f, int32_t g, int32_t h,
-                         int32_t i, int32_t j);                                   /* 0x4b7429 → 0x44c3c0 (thiscall) */
     int32_t (*hit_attack)(int32_t players, void *o, const float *at, float r);   /* 0x4b7443 → 0x46f0a0 */
     void (*se_enter)(int32_t id, int32_t b);      /* 0x4a1ab7 → 0x4432a0 (cdecl: a sound effect) */
     void *(*effect_spring)(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,

@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the attack start 0x44c3c0
+- `src/ghit.c` `FUN_0044c3c0` `hit_start`: arms the attacker's hit volume (side 0: flags 0x82 / mask 0x38, else 0x90 /
+  0x07), radius, position, contact key, attack terms, the orbit, the tests left; GoXx sub 16 and the AI's attack call it
+  directly (2 gates, 2 scrub sites retired). ghit_src gains pos and the fields it sets.
+- Evidence: shadow (boss-1, field-combat, town-shop-2) 9,430 calls, 0 divergences; hybrid PASS (356 port fns, 9/9).
+
 ## 2026-10-17 — the AI helpers, the walk chain, the motion select, the turn
 - `src/gai.c` (a worktree subagent's compile-only draft, reviewed against the asm): the AI state's resets / init / stop, its
   records' walk and hover parameters, the turn toward a direction, the hover and float with their bob, the direction picks,

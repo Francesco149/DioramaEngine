@@ -14,18 +14,23 @@ typedef struct ghit_src {                 /* the attacker: any GoBase (a GoActor
     uint8_t unk_000[0x10];
     uint8_t cls;                          /* +0x010 the class (GoBase's constructor's: 1 GoActor, 11 GoLocusSword, 13 GoMesh,
                                            * 14 GoParticle, 19 GoXx; every vtable's slot 0, 0x426bf0, returns it) */
-    uint8_t unk_011[0xf7];
+    uint8_t unk_011[0x3f];
+    float pos[3];                         /* +0x050 (GoBase's position) */
+    uint8_t unk_05c[0xac];
     gcoll hit;                            /* +0x108 the hit volume (mask +0x10C: the target flags it hits) */
     float atk_add;                        /* +0x134 0x46ce00: added to the attack */
     float dmg_min;                        /* +0x138 0x46ce00: the least damage */
-    uint8_t unk_13c[5];
+    float unk_13c;                        /* +0x13C (0x44c3c0's 5th argument) */
+    uint8_t unk_140;                      /* +0x140 (its 8th) */
     uint8_t element;                      /* +0x141 0x46ce00: the target's resistance by it (255: none) */
-    uint8_t unk_142[2];
+    uint8_t unk_142;
+    uint8_t unk_143;                      /* +0x143 (0x44c3c0's 9th argument) */
     float orbit_ang;                      /* +0x144 given a point: the volume's centre at this angle (+ r) about it, */
     float orbit_r;                        /* +0x148 this far out (x, z), */
     float orbit_h;                        /* +0x14C this high */
     int32_t left;                         /* +0x150 the calls left that test (−1: forever, 0: none) */
-    uint8_t unk_154[0xc];
+    int32_t unk_154;                      /* +0x154 (0x44c3c0 zeroes it) */
+    uint8_t unk_158[8];
     gplayer *owner;                       /* +0x160 GoLocusSword's: the actor it belongs to */
 } ghit_src;
 
@@ -51,6 +56,7 @@ typedef struct ghit_tgt {                 /* a volume's owner 0x46d370 hits: a b
 } ghit_tgt;
 
 #if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(ghit_src, pos) == 0x50 && __builtin_offsetof(ghit_src, unk_143) == 0x143 && __builtin_offsetof(ghit_src, unk_154) == 0x154, "ghit_src");
 _Static_assert(__builtin_offsetof(ghit_src, hit) == 0x108 && __builtin_offsetof(ghit_src, element) == 0x141 &&
                __builtin_offsetof(ghit_src, orbit_ang) == 0x144 && __builtin_offsetof(ghit_src, left) == 0x150 &&
                __builtin_offsetof(ghit_src, owner) == 0x160, "ghit_src");
@@ -101,6 +107,8 @@ typedef struct ghit_calls {               /* the unported callees, one per retai
 } ghit_calls;
 extern ghit_calls g_ghit_calls;
 
+void hit_start(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d, int32_t e,
+               int32_t f);                /* FUN_0044c3c0 (thiscall, retn 28h) */
 int32_t hit_test(int32_t players, void *src, const float *at, float r);   /* FUN_0046f0a0 (cdecl) */
 int32_t hit_player(ghit_src *a, gplayer *t, int32_t exact);              /* FUN_0046ee90 (cdecl) */
 int32_t hit_actor(ghit_src *a, gplayer *t, int32_t exact);               /* FUN_0046efb0 (cdecl) */

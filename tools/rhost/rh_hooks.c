@@ -152,7 +152,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_AI_RESET, H_AI_RESET2, H_AI_STOP, H_AI_MOVEP, H_AI_HOVERP, H_AI_INIT, H_AI_FACE, H_AI_HOVER, H_AI_FLOAT, H_AI_ATTACK, H_AI_AIM,
        H_AI_PROBE, H_AI_WALK, H_AI_WANDER, H_AI_IDLE, H_CHAN_SET, H_CHAN_MOTION, H_RANDOM_RANGE,
@@ -366,7 +366,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AIATK, GC_AIPROBE, GC_AIWALK, GC_AIWANDER, GC_AIIDLE };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AIPROBE, GC_AIWALK, GC_AIWANDER, GC_AIIDLE };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -864,13 +864,6 @@ static int32_t b_xx_hit(int k, int kind, uint32_t body, int32_t pl, void *o, con
 }
 static int32_t b_xx_hit_spin(int32_t pl, void *o, const float *at, float r) { return b_xx_hit(7, GC_XXSPIN, 0x18, pl, o, at, r); }
 static int32_t b_xx_hit_attack(int32_t pl, void *o, const float *at, float r) { return b_xx_hit(9, GC_XXATK, 4, pl, o, at, r); }
-static void b_xx_attack(void *o, int32_t a, int32_t b, int32_t c, float d, float e, float f, int32_t g, int32_t h, int32_t i, int32_t j)
-{
-    uint32_t v[10] = { (uint32_t)a, (uint32_t)b, (uint32_t)c, 0, 0, 0, (uint32_t)g, (uint32_t)h, (uint32_t)i, (uint32_t)j };
-    memcpy(&v[3], &d, 4); memcpy(&v[4], &e, 4); memcpy(&v[5], &f, 4);
-    g_xxu[8]++;
-    gate_call(0x44c3c0u, gate_sp_xx(GC_XXATK, 4, "GoXx's attack start"), A(o), v, 10);
-}
 /* sub 18 FUN_004a19d0 (SEH frame, sub esp 3Ch, 4 pushes: its body at entry − 0x58, context `GC_XXSPRING`) */
 static long g_xx18[10];  /* updates; gates enter fx heal-check heal 46c760 stats se-heal fx-heal fix */
 static uint32_t gate_sp_xx18(int k) { g_xx18[k]++; return gate_sp_xx(GC_XXSPRING, 0x58, "the spring's"); }
@@ -1198,25 +1191,18 @@ static void post_ga(hframe *f)
 }
 /* the AI helpers (src/gai.c: FUN_00453700 … FUN_004540b0; each enemy kind's AI state calls them on its actor), the motion
  * channel's motion set / select FUN_00402930 / FUN_00403b10, the ranged draw FUN_00429130: shadows (the actor's 0x980
- * bytes, the channel's 0x108, the generator's state; EAX / AL / st0) + replace. The attack FUN_00453a50 (sub esp, 8; push
- * esi: its start 0x44c3c0 called at entry − 0xC, context `GC_AIATK`): replace only.
+ * bytes, the channel's 0x108, the generator's state; EAX / AL / st0) + replace. The attack FUN_00453a50 (its id counter
+ * 0x56ec80 outside the actor): replace only.
  * The walk chain — the idle FUN_00455c10 (its wander a tail jmp: the same entry),
  * the wander FUN_004554b0 (sub esp, 8; 2 pushes: its walk's entry at − 0x1C), the walk FUN_00454830 (push esi; sub esp, 0Ch:
  * its probe's entry at − 0x14), the probe FUN_00454700 (sub esp, 0D4h, the cookie: its cast 0x437aa0 at − 0xD4, `GC_AIPROBE`)
  * — replace only; each port-to-port call pushes its callee's context. */
-static long g_ai[24];    /* reset reset2 stop move-params hover-params init face hover float attack aim chan-set chan-motion range; (spare); gate attack;
+static long g_ai[24];    /* reset reset2 stop move-params hover-params init face hover float attack aim chan-set chan-motion range; (spare); (spare);
                           * probe walk wander idle (hooked); via the port probe walk wander; gate probe-hit */
 static uint32_t gate_sp_ai(int kind, uint32_t body, const char *what)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s call site outside its function", what);
     return g_gc_esp[g_gc_n - 1] - body;
-}
-static void b_ai_attack(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d, int32_t e, int32_t f)
-{
-    uint32_t v[10] = { (uint32_t)side, (uint32_t)n, (uint32_t)a, 0, 0, 0, (uint32_t)id, (uint32_t)d, (uint32_t)e, (uint32_t)f };
-    memcpy(&v[3], &b, 4); memcpy(&v[4], &c, 4); memcpy(&v[5], &r, 4);
-    g_ai[15]++;
-    gate_call(0x44c3c0u, gate_sp_ai(GC_AIATK, 0xc, "the AI attack's"), A(o), v, 10);
 }
 static uint8_t b_ai_probe_hit(gray *r) { const uint32_t v[1] = { A(r) }; g_ai[23]++; return (uint8_t)gate_call(0x437aa0u, gate_sp_ai(GC_AIPROBE, 0xd4, "the AI probe's"), 0, v, 1); }
 static int32_t b_ai_probe_p(gplayer *a, float x, float y, float z)
@@ -1243,10 +1229,7 @@ static void rep_ai(hframe *f)
     case H_AI_FACE: g_ai[6]++; ai_face(a, (const float *)(uintptr_t)f->a[0], x[1]); break;
     case H_AI_HOVER: g_ai[7]++; ai_hover(a, (int32_t)f->a[0]); break;
     case H_AI_FLOAT: g_ai[8]++; ai_float(a); break;
-    case H_AI_ATTACK:
-        g_ai[9]++; gc_push(GC_AIATK, f->esp);
-        ai_attack(a, (int32_t)f->a[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], (int32_t)f->a[8], (int32_t)f->a[9]);
-        gc_pop(); break;
+    case H_AI_ATTACK: g_ai[9]++; ai_attack(a, (int32_t)f->a[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], (int32_t)f->a[8], (int32_t)f->a[9]); break;
     case H_AI_AIM: g_ai[10]++; ai_aim(a, (int32_t)f->a[0]); break;
     case H_AI_PROBE: g_ai[16]++; gc_push(GC_AIPROBE, f->esp); f->r_eax = (uint32_t)ai_probe(a, x[0], x[1], x[2]); gc_pop(); break;
     case H_AI_WALK: g_ai[17]++; gc_push(GC_AIWALK, f->esp); ai_walk(a, (int32_t)f->a[0], (int32_t)f->a[1]); gc_pop(); break;
@@ -1298,7 +1281,7 @@ static void post_ai(hframe *f)
  * the object test FUN_0046d370 (SEH, sub esp, 54h, 4 pushes, the cookie: gates at entry − 0x74, `GC_HITO`; the critical's
  * sound at − 0xA4 and text at − 0xAC with the earlier calls' arguments still pushed; the text is a usercall, ESI = the
  * target). Entry hooks; the callers' ports call the port with its entry context. */
-static long g_hts[24];    /* tests (hooked) player actor object; via the test: player actor object; gates boost hurt act-hurt damage spot-boost blood cue
+static long g_hts[24];   /* [20] hit starts */    /* tests (hooked) player actor object; via the test: player actor object; gates boost hurt act-hurt damage spot-boost blood cue
                           * crit-fx crit-se crit-text spark se number particle */
 static uint32_t __attribute__((noinline)) gate_call_esi(uint32_t fn, uint32_t sp, uint32_t esi, const uint32_t *a, int n)
 {
@@ -1384,6 +1367,13 @@ static void rep_hit(hframe *f)
     }
     case H_HIT_PLAYER: g_hts[1]++; gc_push(GC_HITP, f->esp); f->r_eax = (uint32_t)hit_player((ghit_src *)(uintptr_t)f->a[0], (gplayer *)(uintptr_t)f->a[1], (int32_t)f->a[2]); gc_pop(); break;
     case H_HIT_ACTOR: g_hts[1]++; gc_push(GC_HITP, f->esp); f->r_eax = (uint32_t)hit_actor((ghit_src *)(uintptr_t)f->a[0], (gplayer *)(uintptr_t)f->a[1], (int32_t)f->a[2]); gc_pop(); break;
+    case H_HIT_START: {
+        float b, c, r; memcpy(&b, &f->a[3], 4); memcpy(&c, &f->a[4], 4); memcpy(&r, &f->a[5], 4);
+        g_hts[20]++;
+        hit_start((void *)(uintptr_t)f->ecx, (int32_t)f->a[0], (int32_t)f->a[1], (int32_t)f->a[2], b, c, r, (int32_t)f->a[6], (int32_t)f->a[7],
+                  (int32_t)f->a[8], (int32_t)f->a[9]);
+        break;
+    }
     case H_HIT_OBJECT: g_hts[2]++; gc_push(GC_HITO, f->esp); f->r_eax = (uint32_t)hit_object((ghit_src *)(uintptr_t)f->a[0], (ghit_tgt *)(uintptr_t)f->a[1], (int32_t)f->a[2]); gc_pop(); break;
     case H_ANG_WRAP: { float x; memcpy(&x, &f->a[0], 4); f->r_st0 = ang_wrap(x); break; }
     case H_ANG_DELTA: { float a, b; memcpy(&a, &f->a[0], 4); memcpy(&b, &f->a[1], 4); f->r_st0 = ang_delta(a, b); break; }
@@ -1392,6 +1382,22 @@ static void rep_hit(hframe *f)
     }
 }
 static long g_angs[4];
+static void pre_hstart(hframe *f) { if ((f->buf = malloc(3 * sizeof(ghit_src)))) { f->n = sizeof(ghit_src); memcpy(f->buf, (void *)(uintptr_t)f->ecx, f->n); } }
+static void post_hstart(hframe *f)   /* the attacker's first 0x164 bytes */
+{
+    uint8_t *p = (uint8_t *)(uintptr_t)f->ecx;
+    const size_t n = sizeof(ghit_src);
+    if (!f->buf) { f->h->skipped++; return; }
+    uint8_t *pre = f->buf, *ret = pre + n, *port = ret + n;
+    memcpy(ret, p, n); memcpy(p, pre, n);
+    rep_hit(f);
+    memcpy(port, p, n); memcpy(p, ret, n);
+    f->h->compared++;
+    if (memcmp(port, ret, n)) {
+        size_t i = 0; while (port[i] == ret[i]) i++;
+        diverged(f->h, "%08x +%x: retail %02x port %02x", A(p), (unsigned)i, ret[i], port[i]);
+    }
+}
 static void post_ang(hframe *f)
 {
     const double st0 = f->r_st0;
@@ -1603,7 +1609,7 @@ static void bind_port(void)
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a5960u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a5f50u,
                         (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu, (const int32_t *)(uintptr_t)0x5db224u,
                         (const struct ginput *)(uintptr_t)0x5db228u };
-    g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_attack, b_xx_hit_attack, b_xs_enter, b_xs_fx1, b_xs_44e990, b_xs_heal, b_xs_46c760, b_xs_stats,
+    g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_hit_attack, b_xs_enter, b_xs_fx1, b_xs_44e990, b_xs_heal, b_xs_46c760, b_xs_stats,
                                b_xs_se_heal, b_xs_fx2, b_xs_fix, b_xx_hit_trail, b_xx_hit_flare };
     g_gactor = (gactor_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x577d06u, (const uint8_t *)(uintptr_t)0x578c01u,
                               (const uint8_t *)(uintptr_t)0x578c00u, (gplayer *const *)(uintptr_t)0x578a80u, (gplayer *const *)(uintptr_t)0x578a7cu,
@@ -1632,7 +1638,7 @@ static void bind_port(void)
                                  b_ht_crit_se, b_ht_crit_text, b_ht_spark, b_ht_hit_se, b_ht_number, b_ht_particle, b_ht_player, b_ht_actor,
                                  b_ht_object };
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
-    g_gai_calls = (gai_calls){ b_ai_attack, b_ai_probe_hit, b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
+    g_gai_calls = (gai_calls){ b_ai_probe_hit, b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
@@ -4332,6 +4338,7 @@ static hook_t H[H_N] = {
     [H_HIT]             = { "hit_test",            0x46f0a0u, 0, NULL, NULL, rep_hit, .entry = 1 },
     [H_HIT_PLAYER]      = { "hit_player",          0x46ee90u, 0, NULL, NULL, rep_hit, .entry = 1 },
     [H_HIT_ACTOR]       = { "hit_actor",           0x46efb0u, 0, NULL, NULL, rep_hit, .entry = 1 },
+    [H_HIT_START]       = { "hit_start",           0x44c3c0u, 0x28, pre_hstart, post_hstart, rep_hit },
     [H_HIT_OBJECT]      = { "hit_object",          0x46d370u, 0, NULL, NULL, rep_hit, .entry = 1 },
     [H_ANG_WRAP]        = { "ang_wrap",            0x4e5b30u, 0, NULL, post_ang, rep_hit, .fret = 1 },
     [H_ANG_DELTA]       = { "ang_delta",           0x4e5b90u, 0, NULL, post_ang, rep_hit, .fret = 1 },
@@ -4359,7 +4366,7 @@ static hook_t H[H_N] = {
     [H_AI_FACE]         = { "ai_face",             0x453770u, 8, pre_ai, post_ai, rep_ai },
     [H_AI_HOVER]        = { "ai_hover",            0x4537e0u, 4, pre_ai, post_ai, rep_ai },
     [H_AI_FLOAT]        = { "ai_float",            0x453920u, 0, pre_ai, post_ai, rep_ai },
-    [H_AI_ATTACK]       = { "ai_attack",           0x453a50u, 0x28, NULL, NULL, rep_ai },   /* gated: replace only */
+    [H_AI_ATTACK]       = { "ai_attack",           0x453a50u, 0x28, NULL, NULL, rep_ai },   /* the id counter 0x56ec80: replace only */
     [H_AI_AIM]          = { "ai_aim",              0x453d40u, 4, pre_ai, post_ai, rep_ai },
     [H_AI_PROBE]        = { "ai_probe",            0x454700u, 0xc, NULL, NULL, rep_ai },   /* gated: replace only */
     [H_AI_WALK]         = { "ai_walk",             0x454830u, 8, NULL, NULL, rep_ai },
@@ -4589,16 +4596,16 @@ void rh_hooks_report(void)
                "hit-floor %ld tri %ld mot-fall %ld fall-start %ld land1 %ld land2 %ld land2-run %ld land-start %ld; draw shadow %ld\n",
                g_ga[0], g_ga[1], g_ga[2], g_ga[16], g_ga[17], g_ga[18], g_ga[3], g_ga[4], g_ga[5], g_ga[6], g_ga[7], g_ga[8], g_ga[9], g_ga[10],
                g_ga[11], g_ga[12], g_ga[13], g_ga[14], g_ga[15]);
-    if (H[H_HIT].mode == 2)
-        rh_log("hook-note hit tests %ld (sub-tests hooked %ld %ld; via the test player %ld actor %ld object %ld); gates boost %ld hurt %ld act-hurt %ld "
+    if (H[H_HIT].mode == 2 || H[H_HIT_START].mode)
+        rh_log("hook-note hit starts %ld; hit tests %ld (sub-tests hooked %ld %ld; via the test player %ld actor %ld object %ld); gates boost %ld hurt %ld act-hurt %ld "
                "damage %ld spot-boost %ld blood %ld cue %ld crit-fx %ld crit-se %ld crit-text %ld spark %ld se %ld number %ld particle %ld\n",
-               g_hts[0], g_hts[1], g_hts[2], g_hts[3], g_hts[4], g_hts[5], g_hts[6], g_hts[7], g_hts[8], g_hts[9], g_hts[10], g_hts[11], g_hts[12], g_hts[13],
+               g_hts[20], g_hts[0], g_hts[1], g_hts[2], g_hts[3], g_hts[4], g_hts[5], g_hts[6], g_hts[7], g_hts[8], g_hts[9], g_hts[10], g_hts[11], g_hts[12], g_hts[13],
                g_hts[14], g_hts[15], g_hts[16], g_hts[17], g_hts[18], g_hts[19]);
     if (H[H_AI_RESET].mode || H[H_AI_FACE].mode || H[H_AI_WALK].mode || H[H_CHAN_MOTION].mode || H[H_RANDOM_RANGE].mode)
         rh_log("hook-note ai reset %ld reset2 %ld stop %ld move-params %ld hover-params %ld init %ld face %ld hover %ld float %ld attack %ld aim %ld; "
-               "chan_set %ld chan_motion %ld random_range %ld; gate attack %ld; probe %ld walk %ld wander %ld idle %ld (via the port %ld %ld %ld); "
+               "chan_set %ld chan_motion %ld random_range %ld; probe %ld walk %ld wander %ld idle %ld (via the port %ld %ld %ld); "
                "gate probe-hit %ld\n", g_ai[0], g_ai[1], g_ai[2], g_ai[3], g_ai[4], g_ai[5], g_ai[6], g_ai[7], g_ai[8], g_ai[9], g_ai[10], g_ai[11],
-               g_ai[12], g_ai[13], g_ai[15], g_ai[16], g_ai[17], g_ai[18], g_ai[19], g_ai[20], g_ai[21], g_ai[22], g_ai[23]);
+               g_ai[12], g_ai[13], g_ai[16], g_ai[17], g_ai[18], g_ai[19], g_ai[20], g_ai[21], g_ai[22], g_ai[23]);
     if (H[H_ANG_WRAP].mode == 1 || H[H_ANG_DELTA].mode == 1 || H[H_ANG_TURN].mode == 1 || H[H_ANG_NORM].mode == 1)
         rh_log("hook-note ang_wrap %ld ang_delta %ld ang_turn %ld ang_norm %ld\n", g_angs[0], g_angs[1], g_angs[2], g_angs[3]);
     if (H[H_ATICK].mode == 2)

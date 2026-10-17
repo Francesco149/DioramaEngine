@@ -6,6 +6,7 @@
 #include "crt.h"
 #include "gmath.h"
 #include "gactmove.h"
+#include "ghit.h"
 #include "gobj.h"
 #include <string.h>
 
@@ -13,12 +14,9 @@ static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
 gai_refs g_gai = { &s_player, &s_recs, &s_atk_seq };
-/* PORT-DEBT(ai-calls, stub, 0x437aa0): the ground probe's cast and the attack's start (0x44c3c0) are not ported — the
- * port's own build always finds ground, starts no attack */
+/* PORT-DEBT(ai-calls, stub, 0x437aa0): the ground probe's cast is not ported — the port's own build always finds ground */
 static uint8_t probe_ground(gray *ray) { return 1; }
-static void no_attack(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d,
-                      int32_t e, int32_t f) {}
-gai_calls g_gai_calls = { no_attack, probe_ground, ai_probe, ai_walk, ai_wander };
+gai_calls g_gai_calls = { probe_ground, ai_probe, ai_walk, ai_wander };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -169,7 +167,7 @@ void ai_attack(gplayer *a, int32_t n, float f1, float f2, float f3, float r, flo
     const uint32_t id = (seq & 0xffffffu) | 0x1000000u;
     a->atk_id = id;
     const int32_t t = (int32_t)(uint32_t)(uint64_t)(int64_t)f1;
-    g_gai_calls.attack_start(a, 1, n, t, f2, f3, r, (int32_t)id, c8, c9, -1);
+    hit_start(a, 1, n, t, f2, f3, r, (int32_t)id, c8, c9, -1);
     a->orbit_h = hz;
     a->orbit_r = hy;
     a->orbit_ang = hx;
