@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**67 open debts** — stub 49, simplified 18, hardcode 0, scaffold 0
+**68 open debts** — stub 50, simplified 18, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -46,6 +46,7 @@
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:18 | the pick (the line's callback, its label's script 0x43e070) and the sound effects (0x4432a0) are not ported — the port's own build picks nothing, plays none |
 | `wndtext-calls` | stub | `0x4432a0` | src/gwndtext.c:16 | the sound effects (the hide toggle's, the reveal's tick) are not ported — the |
+| `xx-calls` | stub | `0x46f0a0` | src/gxx.c:23 | the hit test and the attack's start (0x44c3c0) are not ported — the port's own build |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:106 | a difficulty outside 0..2 makes retail read unrelated .rdata |

@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **453 retail functions** cited (164,273 of 958,891 game bytes, 17.13%), 350 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **67** open — `docs/port-debt.md`.
+- Port: **462 retail functions** cited (168,184 of 958,891 game bytes, 17.54%), 359 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **68** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -138,11 +138,12 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gates; a ported class update sits behind an entry hook — GoSkyBox's `0x4981a0`, GoEffect's `0x4284b0`, GoPopup's
   `0x490800`, GoWndMain2's `0x49c730` / GoWndShop2's `0x49d620`, GoMesh's `0x48f8d0`, GoParticle's `0x48ff70` (its step `0x42a760`, 8 KB, gated), the dispatchers GoScript's `0x494700` /
   GoWndDemo's `0x49a050` / GoActor's `0x448f20` / GoXx's `0x4ae610`, GoEmotion's `0x48d800`, GoWndText's `0x49e700`, GoWndDialog's
-  `0x49b390` done; next the per-state updates by run count (hybrid notes, 9 scenarios): GoXx subs 4 (1.16M), 0 (556k), 16
-  (527k), 15 (157k), 18 / 20 (68k each), 19, 1, 23, 14; GoActor states 3 (196k), 16 (174k), 11 (148k), 0 (154k), 1 (136k),
-  23, 32, 7 — through the tables .text 0x4ae6c8 / .data 0x567848; then GoLocusSword's `0x48dfd0`. Never run in the
+  `0x49b390`, GoXx subs 0 / 4 / 14 / 15 / 16 / 19 / 20 (`src/gxx.c`) done; next GoActor's template states (63 of the 74 share
+  one form: `src/gactor.c`, in progress) and their shared callees (the motion 0x44a810, the push-apart 0x44c4b0, the draw step
+  0x452c10: drafts in progress), the player's state 0 `0x452730`; GoXx subs 18 (68k), 1 (67k), 23 (29k), 3, 8, 22, 26 —
+  through the tables .text 0x4ae6c8 / .data 0x567848; then GoLocusSword's `0x48dfd0`. Never run in the
   corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's time-attack menu),
-  GoXx sub 31 `0x4a7a90`; GoScript's `0x494700` → the interpreter
+  GoXx sub 30 `0x4a7a90`; GoScript's `0x494700` → the interpreter
   `0x491660`). Skip for now: `0x4c03c0`
   (Steam / Galaxy stats: whited out under rhost, never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,

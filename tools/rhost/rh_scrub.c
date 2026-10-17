@@ -300,6 +300,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43df52u, 0 }, { 0x43df7eu, 0 },
     /* GoWndDialog's update 0x49b390 (gwnddialog.c): its sounds and picks */
     { 0x49b627u, 0 }, { 0x49b663u, 0 }, { 0x49b68fu, 0 }, { 0x49b6a0u, 0 }, { 0x49b7f5u, 0 },
+    /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's attack start 0x44c3c0 and hit test */
+    { 0x4b7e58u, 0 }, { 0x4b7429u, 0 }, { 0x4b7443u, 0 },
     /* GoWndText's update 0x49e700 (gwndtext.c): its sounds */
     { 0x49e7ddu, 0 }, { 0x49e817u, 0 }, { 0x49e8c1u, 0 },
     /* the dispatchers (gdispatch.c): GoScript's 0x494700, GoWndDemo's 0x49a050, GoActor's 0x448f20, GoXx's 0x4ae610 */
@@ -366,15 +368,13 @@ static uint8_t *emit_gate_scrub(uint8_t *p)
     *j1 = (uint8_t)(p - (j1 + 1)); *j2 = (uint8_t)(p - (j2 + 1));
     return p;
 }
-void rh_scrub_before_install(void)
+static int scrub_before_site(const scrub_site *t)
 {
-    if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
     static const uint8_t cb_orig[7] = { 0x51, 0x55, 0xFF, 0xD2, 0x83, 0xC4, 0x08 };
-    int n = 0;
-    for (const scrub_site *t = SCRUB_BEFORE_DX9; t->va; t++) {
+    {
         uint8_t *q = (uint8_t *)(uintptr_t)t->va, code[96], *p = code;
         if (t->kind == 0) {
-            if (q[0] != 0xE8) { rh_log("scrub-before @%08x: not a call — skipped\n", t->va); continue; }
+            if (q[0] != 0xE8) { rh_log("scrub-before @%08x: not a call — skipped\n", t->va); return 0; }
             uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);              /* the current target (a hook stub, maybe) */
             p = emit_gate_scrub(p);
             *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
@@ -384,7 +384,7 @@ void rh_scrub_before_install(void)
         } else if (t->kind == 2) {
             q -= 5;
             if (q[0] != 0x8B || q[2] != 0x04 || q[3] != 0x6A || q[4] != 0x01 || q[5] != 0xFF || (q[6] & 0xF8) != 0xD0) {
-                rh_log("scrub-before @%08x: not a virtual delete — skipped\n", t->va); continue;
+                rh_log("scrub-before @%08x: not a virtual delete — skipped\n", t->va); return 0;
             }
             p = emit_gate_scrub(p);
             memcpy(p, q, 7); p += 7;                                       /* mov r,[r+4]; push 1; call r */
@@ -395,7 +395,7 @@ void rh_scrub_before_install(void)
         } else if (t->kind == 3) {
             q -= 5;
             if (q[0] != 0x8D || q[1] != 0x0C || q[3] != 0x8B || q[4] != 0x02 || q[5] != 0xFF || q[6] != 0xD0) {
-                rh_log("scrub-before @%08x: not a virtual call — skipped\n", t->va); continue;
+                rh_log("scrub-before @%08x: not a virtual call — skipped\n", t->va); return 0;
             }
             p = emit_gate_scrub(p);
             memcpy(p, q, 7); p += 7;                                       /* lea ecx,[r+r]; mov eax,[edx]; call eax */
@@ -408,7 +408,7 @@ void rh_scrub_before_install(void)
             const int five = c5[0] == 0x8B && (c5[1] & 0xC0) == 0x40 && c5[2] == 0x08 && c5[3] == 0xFF && (c5[4] & 0xF8) == 0xD0;
             const int seven = c7[0] == 0x8B && (c7[1] & 0xC0) == 0x40 && c7[2] == 0x08 && c7[3] == 0x8B && (c7[4] & 0xC0) == 0xC0 &&
                               c7[5] == 0xFF && (c7[6] & 0xF8) == 0xD0;
-            if (!five && !seven) { rh_log("scrub-before @%08x: not a virtual update — skipped\n", t->va); continue; }
+            if (!five && !seven) { rh_log("scrub-before @%08x: not a virtual update — skipped\n", t->va); return 0; }
             const int len = five ? 5 : 7;
             uint8_t *w = q - (len - 2);
             p = emit_gate_scrub(p);
@@ -419,7 +419,7 @@ void rh_scrub_before_install(void)
             w[0] = 0xE9; *(int32_t *)(w + 1) = (int32_t)((uint32_t)(uintptr_t)c - ((uint32_t)(uintptr_t)w + 5));
             for (int i = 5; i < len; i++) w[i] = 0x90;
         } else if (t->kind == 6) {
-            if (q[0] != 0xE9) { rh_log("scrub-before @%08x: not a tail jmp — skipped\n", t->va); continue; }
+            if (q[0] != 0xE9) { rh_log("scrub-before @%08x: not a tail jmp — skipped\n", t->va); return 0; }
             uint32_t tgt = t->va + 5 + *(int32_t *)(q + 1);
             p = emit_gate_scrub(p);
             *p++ = 0xE9; p += 4;                                           /* jmp tgt (fixed up below) */
@@ -430,7 +430,7 @@ void rh_scrub_before_install(void)
             const int len = t->kind == 7 ? 7 : 9;
             if (t->kind == 7 ? (q[0] != 0xFF || q[1] != 0x24 || q[2] != 0x85)
                              : (q[0] != 0x8B || q[1] != 0x14 || q[2] != 0x85 || q[7] != 0xFF || q[8] != 0xE2)) {
-                rh_log("scrub-before @%08x: not a table jump — skipped\n", t->va); continue;
+                rh_log("scrub-before @%08x: not a table jump — skipped\n", t->va); return 0;
             }
             p = emit_gate_scrub(p);
             memcpy(p, q, (size_t)len); p += len;                          /* the jump (absolute operands: no way back) */
@@ -439,13 +439,13 @@ void rh_scrub_before_install(void)
             for (int i = 5; i < len; i++) q[i] = 0x90;
         } else if (t->kind == 4) {
             static const uint8_t tail[8] = { 0x8B, 0x09, 0x8B, 0x11, 0x8B, 0x02, 0xFF, 0xE0 };
-            if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); continue; }
+            if (memcmp(q, tail, 8)) { rh_log("scrub-before @%08x: not a virtual tail call — skipped\n", t->va); return 0; }
             p = emit_gate_scrub(p);
             memcpy(p, tail, 8); p += 8;                                    /* ...; jmp eax (no way back) */
             uint8_t *c = rh_fixed_code(code, (size_t)(p - code));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90; q[7] = 0x90;
         } else {
-            if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); continue; }
+            if (memcmp(q, cb_orig, 7)) { rh_log("scrub-before @%08x: bytes differ — skipped\n", t->va); return 0; }
             p = emit_gate_scrub(p);
             memcpy(p, cb_orig, 7); p += 7;                                 /* push ecx; push ebp; call edx; add esp,8 */
             *p++ = 0xE9; p += 4;                                           /* jmp va+7 */
@@ -453,8 +453,14 @@ void rh_scrub_before_install(void)
             *(int32_t *)(c + (p - code) - 4) = (int32_t)(t->va + 7 - ((uint32_t)(uintptr_t)c + (uint32_t)(p - code)));
             q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (t->va + 5)); q[5] = 0x90; q[6] = 0x90;
         }
-        n++;
     }
+    return 1;
+}
+void rh_scrub_before_install(void)
+{
+    if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
+    int n = 0;
+    for (const scrub_site *t = SCRUB_BEFORE_DX9; t->va; t++) n += scrub_before_site(t);
     rh_log("scrub: %d retail call sites zero the dead stack before the call (retail call gates)\n", n);
 }
 /* our own host code on the retail stack (pre_flip: logging, dumps, shots — msvcrt heap

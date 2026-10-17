@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**453 functions / 164,273 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (17.13% of bytes); 350 with an rhost hook.
+**462 functions / 168,184 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (17.54% of bytes); 359 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -124,6 +124,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
 | `0x435e10` | `PoolManager435E10__Remove_435E10` | 100 | `pool_free` | src/gobj.c |
 | `0x436200` | `sub_436200` | 31 |  | src/gframe.c |
+| `0x436240` | `sub_436240` | 103 | `rs_light_set` | src/rscene.c, src/rscene.h |
 | `0x4362f0` | `mesh_home_4362F0` | 353 | `mesh_home` | src/gupdate.c, src/gupdate.h |
 | `0x436500` | `objs_sweep_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `objs_reset_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
@@ -265,17 +266,24 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a0590` | `title_rank_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
+| `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
+| `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
 | `0x4a47c0` | `fx_particle_draw_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4a00` | `fx_bill_draw_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4c20` | `fx_bill_shadow_draw_4A4C20` | 419 | `fx_bill_shadow_draw` | src/rfx.c, src/rfx.h |
 | `0x4a5410` | `sub_4A5410` | 1351 | `goxx_trail_draw` | src/rgoxx.c, src/rgoxx.h |
 | `0x4a5960` | `goxx_flare_draw_4A5960` | 1513 | `goxx_flare_draw` | src/rgoxx.c, src/rgoxx.h |
 | `0x4a5f50` | `pic_draw_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
+| `0x4a7250` | `state19_of_4AE610_4A7250` | 443 | `xx_puff_update` | src/gxx.c, src/gxx.h |
+| `0x4a7bf0` | `state0_of_4AE610_4A7BF0` | 479 | `xx_drift_update` | src/gxx.c, src/gxx.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
+| `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | `xx_attack_update` | src/gxx.c, src/gxx.h |
 | `0x4b7780` | `banner_draw_4B7780` | 905 | `banner_draw` | src/rhud.c, src/rhud.h |
 | `0x4b7b10` | `fx_spin_draw_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
+| `0x4b7d00` | `state14_of_4AE610_4B7D00` | 120 | `xx_banner_update` | src/gxx.c, src/gxx.h |
+| `0x4b7d80` | `state15_of_4AE610_4B7D80` | 652 | `xx_spin_update` | src/gxx.c, src/gxx.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
@@ -292,6 +300,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c4750` | `img16_clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
 | `0x4c5100` | `rv_clip_4C5100` | 57 | `rv_clip` | src/rview.c, src/rview.h |
 | `0x4c5290` | `rv_planes_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
+| `0x4c5720` | `sub_4C5720` | 158 | `rv_depth_in` | src/rview.c, src/rview.h |
 | `0x4c5dd0` | `rv_build_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6150` | `rv_look_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |
 | `0x4c63e0` | `add_clamp01_4C63E0` | 58 | `add_clamp01` | src/rcursor.c, src/rcursor.h |

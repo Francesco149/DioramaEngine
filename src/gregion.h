@@ -25,7 +25,8 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     float heading;                        /* +0x3F0 an exit walks 100 along it */
     uint8_t unk_3f4[8];
     float yaw;                            /* +0x3FC */
-    uint8_t unk_400[8];
+    float unk_400;                        /* +0x400 a height (a GoXx floor hits within 0.05 of it) */
+    uint8_t unk_404[4];
     float unk_408;                        /* +0x408 */
     uint8_t unk_40c[0x30];
     float walk_to[2];                     /* +0x43C x, z */
@@ -33,7 +34,9 @@ typedef struct gplayer {                  /* the actor fields the camera, the ex
     float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
     uint8_t unk_450[0x1e];
     uint8_t unk_46e;                      /* +0x46E (the level-up effect's argument) */
-    uint8_t unk_46f[0x69];
+    uint8_t unk_46f[6];
+    uint8_t unk_475;                      /* +0x475 (45 when a GoXx floor hits it) */
+    uint8_t unk_476[0x62];
     float unk_4d8;                        /* +0x4D8 */
     uint8_t unk_4dc[0xb2];
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5 */
@@ -164,6 +167,7 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 _Static_assert(sizeof(gplayer) == 0x8ec && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
                __builtin_offsetof(gplayer, unk_46e) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, unk_400) == 0x400 && __builtin_offsetof(gplayer, unk_475) == 0x475, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

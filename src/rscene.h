@@ -77,3 +77,4 @@ extern const D3DVIEWPORT9 *g_rs_overlay_vp;   /* retail .data 0x569e68: the over
 int32_t rs_clear(uint32_t flags, uint32_t color, uint32_t stencil);   /* FUN_004d7bc0 (cdecl): z 1 */
 int32_t rs_render_setup(uint32_t flags);  /* FUN_004dd770 (cdecl): the frame's targets, viewport, then the clear */
 void rs_lights_upload(void);              /* FUN_004daf50: the frame's light constants */
+void rs_light_set(int32_t k, const float *pos, const float *color, float a, float b);   /* FUN_00436240 (cdecl) */

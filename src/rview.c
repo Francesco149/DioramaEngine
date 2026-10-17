@@ -143,3 +143,15 @@ void rv_clip(float znear, float zfar)
     v->znear2 = f32((long double)znear + 0x1.47ae14p-8);                     /* .rdata 0x531470 */
     v->zfar2 = f32((long double)zfar + 0x1.eb851ep-7);                       /* .rdata 0x534cd8 */
 }
+
+/* FUN_004c5720: the point through m880 — w (a float) above 0 (NaN: no), z / w (a float) within the viewport's MinZ..MaxZ
+ * (ordered) */
+int rv_depth_in(const float *p)
+{
+    const D3DMATRIX *m = &g_view->m880;
+    const float w = f32((long double)p[0] * m->_14 + (long double)m->_24 * p[1] + (long double)m->_34 * p[2] + m->_44);
+    if (!(w > 0.0f)) return 0;
+    const float z = f32((long double)p[0] * m->_13 + (long double)m->_23 * p[1] + (long double)m->_33 * p[2] + m->_43);
+    const float q = f32((long double)z / w);
+    return g_view->vp.MinZ <= q && g_view->vp.MaxZ >= q;
+}

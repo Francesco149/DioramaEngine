@@ -64,4 +64,5 @@ void rv_build(void);                      /* FUN_004c5dd0: every transform from 
 void rv_planes(void);                     /* FUN_004c5290: the frustum's planes from viewproj */
 void rv_clip(float znear, float zfar);    /* FUN_004c5100 (cdecl): the clip ranges */
 void rv_look(const float *eye, const float *at, const float *up);   /* FUN_004c6150 (cdecl) */
+int rv_depth_in(const float *p);          /* FUN_004c5720 (cdecl, AL): z / w through m880 within the viewport's MinZ..MaxZ */
 void rv_follow(float fovy, float sway, const float *base, const float *target, const float *ofs);   /* FUN_00439580 (cdecl) */

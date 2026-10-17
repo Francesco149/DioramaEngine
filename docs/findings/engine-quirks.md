@@ -375,3 +375,12 @@ sub-step, not scaled by the pacer's step (GoWndText's is); a picked line's label
 held bit 0, not the confirm keys; a no-select dialog forces its hover on, so 0x10000 confirms anywhere; the mouse's line
 tests differ at the left edge between the first sub-step taking input (cur_x < ftol(edge)) and a moved mouse
 (edge ≤ (double)(cur_x + 16)).
+
+## 32. GoXx's puff ages a clock its draw never reads
+
+GoXx sub 19's update `FUN_004a7250` (`src/gxx.c`, from the asm 2026-10-17) is sub 0's (`FUN_004a7bf0`) at other offsets — a
+delay +0x16C, its age +0x170, drag +0x174, death at +0x184 (sub 0: +0x170, +0x178, +0x17C, +0x18C) — yet both queue the
+same draw, `FUN_004a47c0` (rfx.c), which phases its alpha and size by +0x178 and +0x18C (sub 0's): the puff's update never
+moves the clock its draw reads. Sub 19's depth key is the plain one (each axis ftol'd), sub 0's the halved one (ftol(2·d) / 2).
+Sub 4 (the floor pattern) clamps its triangle count to the scene list's room, so its "no room" branch (a memcpy to NULL)
+never runs; at none left it dies.

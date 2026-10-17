@@ -3,6 +3,17 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the IDA states split; GoXx's subs 0, 4, 14, 15, 16, 19, 20
+- `tools/ida/de_ida_export.py`: a dispatcher's tail-chunk states (GoActor's 74 through .data 0x567848, GoXx's loc_ subs)
+  become functions (`state<N>_of_<disp>_<VA>`): per-state pseudocode, sizes in the ledger (game total 958,891 bytes).
+- `src/gxx.c` (`gxx`: GoXx with a per-sub union at +0x160): the drift particle (sub 0), the floor pattern that flashes the
+  players standing on it (4), the banner (14), the spinning billboard with its growing hit sphere (15), the attack area
+  (16), the puff (19), the keyframed point light (20); with the depth test `0x4c5720` (`rv_depth_in`) and the point-light
+  setter `0x436240` (`rs_light_set`). Gated: the hit test 0x46f0a0, the attack's start 0x44c3c0 (PORT-DEBT xx-calls).
+  Quirk #32.
+- Evidence: corpus --check PASS (3 new scrub sites); hybrid 304 port functions → 9/9 = pure (2.26M floor updates, 1.01M
+  drift, 527k attack, 157k spin).
+
 ## 2026-10-17 — GoWndDialog's update; the per-state work list
 - `src/gwnddialog.c` (a worktree subagent's compile-only draft, reviewed against the asm): `FUN_0049b390` (the dialog's
   fade, input while focused with the mouse's line, the reveal and its tick, the pick / cancel through 0x49a750, the

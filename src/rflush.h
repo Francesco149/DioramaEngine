@@ -25,7 +25,7 @@ typedef struct rbatch {                   /* retail 0x5dd77c */
 
 typedef struct rtrilist {                 /* 20 bytes: a scene triangle list drawn after layer 5 */
     const void *verts;                    /* +0 24-byte vertices, 3 per triangle */
-    uint32_t unk_4;                       /* +4 */
+    uint32_t cap;                         /* +4 triangles it holds */
     uint32_t mode;                        /* +8 render mode (rs_select) */
     uint32_t count;                       /* +C triangles (reset each frame by 0x4d9110) */
     uint32_t tex;                         /* +10 stage-0 texture */
