@@ -83,11 +83,8 @@ typedef struct gactmove_refs {            /* its inputs (retail addresses in the
 extern gactmove_refs g_gactmove;
 typedef struct gactmove_calls {           /* the unported callees, one per retail call site (rhost: retail call gates; every
                                            * site at the entry ESP − 0x24C: sub esp 0x23C, push ebp, edi, ebx, esi) */
-    uint8_t (*hit_fall)(gray *r);                                     /* 0x44aacd → 0x437aa0 (cdecl; AL) */
-    uint8_t (*hit_head)(gray *r);                                     /* 0x44abc7 → 0x437aa0 */
     uint8_t (*sweep_free)(gsweep *s);                                 /* 0x44ac07 → 0x437020 (cdecl; AL) */
     uint8_t (*sweep_back_free)(gsweep *s);                            /* 0x44ae4b → 0x437020 */
-    uint8_t (*hit_floor)(gray *r);                                    /* 0x44b08a → 0x437bd0 (cdecl; AL) */
     uint8_t (*tri)(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                    float *u, float *v);                               /* 0x44b0cb → 0x4e8140 (cdecl; AL) */
     void (*mot_fall_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b49f → 0x405d30 (thiscall, retn 8) */

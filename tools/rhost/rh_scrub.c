@@ -304,19 +304,15 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x49b627u, 0 }, { 0x49b663u, 0 }, { 0x49b68fu, 0 }, { 0x49b6a0u, 0 }, { 0x49b7f5u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's hit test */
     { 0x4b7e58u, 0 }, { 0x4b7443u, 0 },
-    /* subs 3 0x4a9a20 / 5 0x4aaf70: their ray casts */
-    { 0x4a9b70u, 0 }, { 0x4ab0a3u, 0 },
     /* sub 18 0x4a19d0: the spring's sounds, effects, heal, transform */
     { 0x4a1ab7u, 0 }, { 0x4a1b67u, 0 }, { 0x4a1b84u, 0 }, { 0x4a1b92u, 0 }, { 0x4a1ba2u, 0 }, { 0x4a1bbau, 0 }, { 0x4a1c29u, 0 }, { 0x4a1c88u, 0 },
     /* GoActor's motion step 0x44a810 (gactmove.c): its collision queries and motion calls; its draw step 0x452c10 (gactdraw.c):
      * the shadow; state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing, effect */
-    { 0x44aacdu, 0 }, { 0x44abc7u, 0 }, { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b08au, 0 }, { 0x44b0cbu, 0 },
+    { 0x44ac07u, 0 }, { 0x44ae4bu, 0 }, { 0x44b0cbu, 0 },
     { 0x44b49fu, 0 }, { 0x44b539u, 0 }, { 0x44b54eu, 0 },
     { 0x45358au, 0 },
     /* the motion select 0x44d380 (gactidle.c): the channel's frames, starts, step */
     { 0x44d650u, 0 }, { 0x44d7d1u, 0 }, { 0x44d800u, 0 }, { 0x44d846u, 0 },
-    /* the AI's ground probe 0x454700 (gai.c): the cast */
-    { 0x4547e3u, 0 },
     /* the hit tests 0x46ee90 / 0x46efb0 / 0x46d370 (ghit.c): their boosts, damage, blood, critical, spark, sound, number, particle */
     { 0x46ef8cu, 0 }, { 0x46ef9bu, 0 }, { 0x46f083u, 0 }, { 0x46d4f6u, 0 }, { 0x46d553u, 0 }, { 0x46d82eu, 0 }, { 0x46d879u, 0 },
     { 0x46d930u, 0 }, { 0x46d93fu, 0 }, { 0x46d94eu, 0 }, { 0x46dae1u, 0 }, { 0x46daffu, 0 }, { 0x46db12u, 0 }, { 0x46db31u, 0 },

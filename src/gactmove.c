@@ -3,6 +3,7 @@
  * (double)1.05f, 0x52fde0 (double)0.1f, 0x52ff70 (double)0.65f, 0x52fe98 (double)0.15f, 0x52c080 1.0), the clamps / pads
  * floats (fld dword). Each compare's NaN branch is noted where it is not the plain C one. */
 #include "gactmove.h"
+#include "gcast.h"
 #include "gai.h"
 #include <string.h>
 #include "gmath.h"
@@ -15,16 +16,14 @@ static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
 gactmove_refs g_gactmove = { &s_whole, s_down, &s_busy_a, &s_busy_b };
-/* PORT-DEBT(actmove-calls, stub, 0x437aa0): the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the
- * triangle 0x4e8140) and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits
+/* PORT-DEBT(actmove-calls, stub, 0x437020): the collision queries (the sweep 0x437020, the triangle 0x4e8140) and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits
  * nothing (a sweep ends where it starts) and starts no motion */
-static uint8_t no_hit(gray *r) { return 0; }
 static uint8_t no_free(gsweep *s) { return 0; }
 static uint8_t no_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t,
                       float *u, float *v) { return 0; }
 static void no_mot_start(void *mot, gplayer *a, int32_t k) {}
 static void no_mot_run(void *mot, gplayer *a) {}
-gactmove_calls g_gactmove_calls = { no_hit, no_hit, no_free, no_free, no_hit, no_tri, no_mot_start, no_mot_run, no_mot_start };
+gactmove_calls g_gactmove_calls = { no_free, no_free, no_tri, no_mot_start, no_mot_run, no_mot_start };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
@@ -215,7 +214,7 @@ void actor_move(gplayer *a)
         gsweep sw;                                                   /* +0x5C */
         float d[3], dd, mm;                                          /* +0x24, +0x14, +0x34 */
         ray_init(&ray1, p, g->down);                                 /* 0x429160 */
-        const uint8_t hit1 = c->hit_fall(&ray1);                     /* +0x30 */
+        const uint8_t hit1 = ray_cast_a(&ray1);                     /* +0x30 */
         if (!a->unk_46f) {
             if (a->on_ground && ray1.idx >= 0)
                 memcpy(a->plat_vel, ((const gmeshobj *)g_gobj.pool[GP_MESH].live[ray1.idx])->vel, sizeof a->plat_vel);
@@ -232,7 +231,7 @@ void actor_move(gplayer *a)
             up[1] = xf32((long double)a->radius * 0x1.0cccccp+0);    /* 0x530f98 */
             up[2] = 0.0f;
             ray_init(&b2.ray, p, up);
-            if (c->hit_head(&b2.ray)) {
+            if (ray_cast_a(&b2.ray)) {
                 a->vy = 0.0f;
                 a->vy_prev = 0.0f;
             }
@@ -306,7 +305,7 @@ void actor_move(gplayer *a)
                 ray_init(&b2.ray, p, g->down);
                 float t, u, v;                                       /* +0x10, +0x14, +0x34 */
                 /* the corners from the fall ray's triangle, the colours from the floor ray's */
-                if (c->hit_floor(&b2.ray) && c->tri(p, g->down, ray1.v[0], ray1.v[1], ray1.v[2], &t, &u, &v)) {
+                if (ray_cast_c(&b2.ray) && c->tri(p, g->down, ray1.v[0], ray1.v[1], ray1.v[2], &t, &u, &v)) {
                     const int32_t c0 = b2.ray.rgb565[0], c1 = b2.ray.rgb565[1], c2 = b2.ray.rgb565[2];
                     if (c2 == 0x8410 && c0 == 0x8410 && c1 == 0x8410) {
                         a->tone[0] = a->tone[1] = a->tone[2] = 0;

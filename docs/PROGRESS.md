@@ -14,6 +14,8 @@ Reverse-chronological, dated narrative. Append-only; never source current status
   `FUN_0044ec80`; chan_motion / ang_norm called directly; the channel's 0x402980 / 0x405d30 / 0x404790 gated. gplayer /
   gchan gain their fields (gchan's can_jump: GoXx sub 22's +0x925). Quirk #40.
 - rhost: d3d9.dll delay-loaded (its ASLR base had moved into the sound pool).
+- Then the ported callers cast directly: the motion step's fall / head / floor rays, GoXx subs 3 / 5, the AI's ground probe
+  (6 gates and scrub sites retired). Evidence: hybrid PASS (382 port fns, 9/9).
 - Evidence: corpus --check PASS (4 new scrub sites); cast shadows (boss-1, field-combat, town-shop-2) 0 divergences: cbox_seg 108M, cbox_ends_in / cnode_ray 104M, plane_ray 38M, tri_has_point 23M, tri_center 19M, cpairs_ray / ray_set 3.8M, ray_cast_a 1.41M, ray_cast_c 1.39M, plane_set 242k calls (ray_to_local / ray_hit_to_world / tri_finish never reached); motion shadows 0 divergences: act_rot_y 1.08M, act_wander 677k, ang_toward 150k, act_hover 146k, act_near_ground 30k calls; hybrid PASS (382 port fns, 9/9; idle 1.0M, AI move 271k, channel step gate 1.27M calls; the jump's gates never reached).
 
 ## 2026-10-17 — the attack start 0x44c3c0

@@ -4,6 +4,7 @@
 #include "crandom.h"
 #include "crt.h"
 #include "gframe.h"
+#include "gcast.h"
 #include "gmath.h"
 #include "gobj.h"
 #include "ghit.h"
@@ -38,8 +39,8 @@ static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f }, s_zero3[3];
 gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_print_rgb,
                    particle_cb, banner_cb, spin_cb, &s_inside, &s_fx_guard, s_fx_at, s_ones3, s_zero3,
                    s_live, trail_cb, flare_cb, pic_cb, &s_busy_a, &s_busy_b, &s_in_idx, s_in_slots };
-/* PORT-DEBT(xx-calls, stub, 0x44c3c0): the attack's start, the spring's sounds, effects and heal
- * (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0) are not ported — the port's own build hits and heals nothing */
+/* PORT-DEBT(xx-calls, stub, 0x4432a0): the spring's sounds, effects and heal (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990,
+ * 0x46c760, 0x4283c0) are not ported — the port's own build heals nothing */
 static void no_se(int32_t id, int32_t b) {}
 static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
                    float e, int32_t f, int32_t g, int32_t h) { return 0; }
@@ -47,11 +48,7 @@ static void no_k(int32_t k) {}
 static uint8_t no_heal(float v) { return 0; }
 static void no_v(void) {}
 static void no_fix(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k) {}
-/* PORT-DEBT(xx-ray, stub, 0x437bd0): the ray cast at the meshes and the angle difference (0x4e5b90) are not ported — the
- * port's own build's trails never bounce, its flares are never occluded, and no climb starts (the stick never within π/4) */
-static uint8_t no_ray_hit(gray *r) { return 0; }
-gxx_calls g_gxx_calls = { hit_test, hit_test, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix,
-                          no_ray_hit, no_ray_hit };
+gxx_calls g_gxx_calls = { hit_test, hit_test, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
@@ -452,7 +449,7 @@ void xx_trail_update(gxx *o)
                 dir[2] = xf32((long double)o->pos[2] - a[2]);
                 gray ray;                                               /* var_C4 */
                 ray_init(&ray, a, dir);
-                if (g_gxx_calls.hit_trail(&ray) && ray.rec) trail_bounce(o, &ray);
+                if (ray_cast_c(&ray) && ray.rec) trail_bounce(o, &ray);
                 memcpy(a, o->pos, 12);
             }
             memmove(t->hist[2], t->hist[1], 9 * 12);                    /* dword moves, the oldest first */
@@ -498,7 +495,7 @@ void xx_flare_update(gxx *o)
                 dir[2] = xf32((long double)f->follow_pos[2] - g_view->eye[2]);
                 gray ray;                                               /* var_C4 */
                 ray_init(&ray, g_view->eye, dir);
-                if (g_gxx_calls.hit_flare(&ray)) f->occluded = 1;
+                if (ray_cast_c(&ray)) f->occluded = 1;
             }
         }
         if (f->frame <= 20) {

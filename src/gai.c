@@ -6,6 +6,7 @@
 #include "crt.h"
 #include "gmath.h"
 #include "gactmove.h"
+#include "gcast.h"
 #include "ghit.h"
 #include "gobj.h"
 #include <string.h>
@@ -14,9 +15,7 @@ static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
 gai_refs g_gai = { &s_player, &s_recs, &s_atk_seq };
-/* PORT-DEBT(ai-calls, stub, 0x437aa0): the ground probe's cast is not ported — the port's own build always finds ground */
-static uint8_t probe_ground(gray *ray) { return 1; }
-gai_calls g_gai_calls = { probe_ground, ai_probe, ai_walk, ai_wander };
+gai_calls g_gai_calls = { ai_probe, ai_walk, ai_wander };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -229,7 +228,7 @@ int32_t ai_probe(gplayer *a, float x, float y, float z)
     d[1] = -7.5f;
     d[2] = 0.0f;
     ray_init(&ray, p, d);
-    return !g_gai_calls.probe_hit(&ray);
+    return !ray_cast_a(&ray);
 }
 
 /* FUN_00454830 (thiscall, retn 8): the walk along the heading — the probe ahead finding no ground (0x454700): stops (wait

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**80 open debts** — stub 59, simplified 20, hardcode 0, scaffold 1
+**78 open debts** — stub 57, simplified 20, hardcode 0, scaffold 1
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -27,10 +27,9 @@
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:24 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actor-shadow` | stub | `0x426b50` | src/gactdraw.c:30 | the blob shadow (0x431990 / 0x4307e0: into a scene triangle list) is not ported — |
 | `actidle-calls` | stub | `0x402980` | src/gactidle.c:20 | the motion channel's routines (0x402980, 0x405d30, 0x404790) are not ported |
-| `actmove-calls` | stub | `0x437aa0` | src/gactmove.c:18 | the collision queries (the rays 0x437aa0 / 0x437bd0, the sweep 0x437020, the |
+| `actmove-calls` | stub | `0x437020` | src/gactmove.c:19 | the collision queries (the sweep 0x437020, the triangle 0x4e8140) and the motion object's calls (0x405d30, 0x404790) are not ported — the port's own build hits |
 | `actor-calls` | stub | `0x4556d0` | src/gactor.c:21 | the template's other callees (the death, the AI routines, the view cone, 0x454f10, |
 | `act-tick-calls` | stub | `0x429a20` | src/gacttick.c:19 | the water probe's cast (0x437970), the effects (0x429a20, 0x4283c0, 0x449c30, |
-| `ai-calls` | stub | `0x437aa0` | src/gai.c:17 | the ground probe's cast is not ported — the port's own build always finds ground |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:12 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
@@ -57,8 +56,7 @@
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:18 | the pick (the line's callback, its label's script 0x43e070) and the sound effects (0x4432a0) are not ported — the port's own build picks nothing, plays none |
 | `wndtext-calls` | stub | `0x4432a0` | src/gwndtext.c:16 | the sound effects (the hide toggle's, the reveal's tick) are not ported — the |
-| `xx-calls` | stub | `0x44c3c0` | src/gxx.c:41 | the attack's start, the spring's sounds, effects and heal |
-| `xx-ray` | stub | `0x437bd0` | src/gxx.c:50 | the ray cast at the meshes and the angle difference (0x4e5b90) are not ported — the |
+| `xx-calls` | stub | `0x4432a0` | src/gxx.c:42 | the spring's sounds, effects and heal (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990, |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:106 | a difficulty outside 0..2 makes retail read unrelated .rdata |

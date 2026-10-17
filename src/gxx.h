@@ -249,8 +249,6 @@ typedef struct gxx_calls {                /* the unported callees, one per retai
                          float d, float e, int32_t f, int32_t g, int32_t h);     /* 0x4a1c29 → 0x429a20 */
     void (*fix_to)(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k);   /* 0x4a1c88 → 0x4283c0
                                                                                    * (thiscall on the effect) */
-    uint8_t (*hit_trail)(gray *r);                                               /* 0x4a9b70 → 0x437bd0 (cdecl; AL) */
-    uint8_t (*hit_flare)(gray *r);                                               /* 0x4ab0a3 → 0x437bd0 */
 } gxx_calls;
 extern gxx_calls g_gxx_calls;
 

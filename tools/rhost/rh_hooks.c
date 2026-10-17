@@ -904,8 +904,6 @@ static void b_xs_fix(void *fx, const void *m, const float *at, const float *a, c
 /* subs 3 / 5 FUN_004a9a20 / FUN_004aaf70 (sub esp, 0E4h + 2 pushes / sub esp, 0D4h + 1: their ray casts at entry − 0xEC /
  * − 0xD8, contexts `GC_XXTRAIL` / `GC_XXFLARE`) */
 static long g_xx3[6];    /* trail flare pic climb updates; gates trail-hit flare-hit */
-static uint8_t b_xx_hit_trail(gray *r) { const uint32_t v[1] = { A(r) }; g_xx3[4]++; return (uint8_t)gate_call(0x437bd0u, gate_sp_xx(GC_XXTRAIL, 0xec, "the trail's"), 0, v, 1); }
-static uint8_t b_xx_hit_flare(gray *r) { const uint32_t v[1] = { A(r) }; g_xx3[5]++; return (uint8_t)gate_call(0x437bd0u, gate_sp_xx(GC_XXFLARE, 0xd8, "the flare's"), 0, v, 1); }
 static void rep_xx(hframe *f)
 {
     gxx *o = (gxx *)(uintptr_t)f->ecx;
@@ -1004,11 +1002,8 @@ static uint32_t gate_sp_amove(int k)
     return g_gc_esp[g_gc_n - 1] - 0x24c;
 }
 static uint8_t b_am_q1(int k, uint32_t fn, const void *p) { const uint32_t v[1] = { A(p) }; return (uint8_t)gate_call(fn, gate_sp_amove(k), 0, v, 1); }
-static uint8_t b_am_hit_fall(gray *r) { return b_am_q1(3, 0x437aa0u, r); }
-static uint8_t b_am_hit_head(gray *r) { return b_am_q1(4, 0x437aa0u, r); }
 static uint8_t b_am_sweep_free(gsweep *s) { return b_am_q1(5, 0x437020u, s); }
 static uint8_t b_am_sweep_back_free(gsweep *s) { return b_am_q1(6, 0x437020u, s); }
-static uint8_t b_am_hit_floor(gray *r) { return b_am_q1(7, 0x437bd0u, r); }
 static uint8_t b_am_tri(const float *from, const float *dir, const float *v0, const float *v1, const float *v2, float *t, float *u, float *v)
 {
     const uint32_t a[8] = { A(from), A(dir), A(v0), A(v1), A(v2), A(t), A(u), A(v) };
@@ -1209,7 +1204,6 @@ static uint32_t gate_sp_ai(int kind, uint32_t body, const char *what)
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s call site outside its function", what);
     return g_gc_esp[g_gc_n - 1] - body;
 }
-static uint8_t b_ai_probe_hit(gray *r) { const uint32_t v[1] = { A(r) }; g_ai[23]++; return (uint8_t)gate_call(0x437aa0u, gate_sp_ai(GC_AIPROBE, 0xd4, "the AI probe's"), 0, v, 1); }
 static int32_t b_ai_probe_p(gplayer *a, float x, float y, float z)
 {
     g_ai[20]++;
@@ -1785,7 +1779,7 @@ static void bind_port(void)
                         (const int32_t *)(uintptr_t)0x5a1d38u, (const int32_t *)(uintptr_t)0x5a1d3cu, (const int32_t *)(uintptr_t)0x5db224u,
                         (const struct ginput *)(uintptr_t)0x5db228u };
     g_gxx_calls = (gxx_calls){ b_xx_hit_spin, b_xx_hit_attack, b_xs_enter, b_xs_fx1, b_xs_44e990, b_xs_heal, b_xs_46c760, b_xs_stats,
-                               b_xs_se_heal, b_xs_fx2, b_xs_fix, b_xx_hit_trail, b_xx_hit_flare };
+                               b_xs_se_heal, b_xs_fx2, b_xs_fix };
     g_gactor = (gactor_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x577d06u, (const uint8_t *)(uintptr_t)0x578c01u,
                               (const uint8_t *)(uintptr_t)0x578c00u, (gplayer *const *)(uintptr_t)0x578a80u, (gplayer *const *)(uintptr_t)0x578a7cu,
                               (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u,
@@ -1796,7 +1790,7 @@ static void bind_port(void)
                                      b_as_land, b_as_effect, b_as_env };
     g_gactmove = (gactmove_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const float *)(uintptr_t)0x5677ccu, (const int32_t *)(uintptr_t)0x5a1d38u,
                                   (const int32_t *)(uintptr_t)0x5a1d3cu };
-    g_gactmove_calls = (gactmove_calls){ b_am_hit_fall, b_am_hit_head, b_am_sweep_free, b_am_sweep_back_free, b_am_hit_floor, b_am_tri,
+    g_gactmove_calls = (gactmove_calls){ b_am_sweep_free, b_am_sweep_back_free, b_am_tri,
                                          b_am_mot_fall_start, b_am_mot_land2_run, b_am_mot_land_start };
     g_gactpush = (gactpush_refs){ (const int32_t *)(uintptr_t)0x579c10u, (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x5377d0u };
     g_gactdraw = (gactdraw_refs){ (gplayer *const *)(uintptr_t)0x578a7cu, (gplayer *const *)(uintptr_t)0x578a80u, (float *)(uintptr_t)0x578c18u,
@@ -1816,7 +1810,7 @@ static void bind_port(void)
     g_gactidle = (gactidle_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const float *)(uintptr_t)0x537390u };
     g_gactidle_calls = (gactidle_calls){ b_am2_frames, b_am2_rise, b_am2_land, b_am2_run, b_am2_idle_m, b_am2_ai_m, b_am2_ai_m, b_am2_ai_m };
     g_gai = (gai_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (const gai_rec *const *)(uintptr_t)0x578a9cu, (uint32_t *)(uintptr_t)0x56ec80u };
-    g_gai_calls = (gai_calls){ b_ai_probe_hit, b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
+    g_gai_calls = (gai_calls){ b_ai_probe_p, b_ai_walk_p, b_ai_wander_p };
     g_gact_tick_calls = (gact_tick_calls){ b_at_water, b_at_splash, b_at_map, b_at_se, b_at_bubble, b_at_wade, b_at_xform, b_at_ofs, b_at_ripple,
                                            b_at_wake, b_at_step, b_at_print, b_at_dust };
     g_gemotion = (gemotion_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u };
