@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**878 functions / 362,874 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (37.84% of bytes); 712 with an rhost hook.
+**889 functions / 375,216 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (39.13% of bytes); 721 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -89,7 +89,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41d700` | `rm_save_list_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41e550` | `rm_tabs_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
 | `0x41f310` | `rm_pair_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
+| `0x41f710` | `fsin_41F710` | 9 |  | src/gxxnew.c |
+| `0x41f720` | `fcos_41F720` | 9 |  | src/gxxnew.c |
 | `0x41f810` | `Vec3NormalizeXZ_41F810` | 143 | `vec_xz_unit` | src/genemy_c.c, src/genemy_c.h |
+| `0x41fad0` | `sub_41FAD0` | 457 | `mat_aim` | src/gxxnew.c, src/gxxnew.h |
 | `0x420da0` | `sh_qty_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
 | `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
 | `0x421ef0` | `sh_list_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
@@ -110,6 +113,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
+| `0x426c50` | `sub_426C50` | 105 | `curve_scale` | src/gparticle.c, src/gparticle.h |
 | `0x426cc0` | `fsin_426CC0` | 9 |  | src/geffect.c |
 | `0x426cd0` | `fcos_426CD0` | 9 |  | src/geffect.c |
 | `0x426f80` | `PoolManager427070__Alloc_426F80` | 234 | `pool_alloc` | src/gobj.c |
@@ -118,6 +122,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4271d0` | `PoolManager4271D0__Remove_4271D0` | 100 | `pool_free` | src/gobj.c |
 | `0x427240` | `PoolManager427240__Remove_427240` | 100 | `pool_free` | src/gobj.c |
 | `0x427500` | `Color_PackAlpha_427500` | 38 |  | src/gxx.c, src/gxx.h |
+| `0x427540` | `Color_ModulateAlpha_427540` | 76 | `rgba_alpha_mul` | src/gparticle.c, src/gparticle.h |
 | `0x427590` | `Vertex48__Set_427590` | 74 | `seg_init` | src/gcast.c, src/gcast.h |
 | `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 |  | src/rmesh.c |
 | `0x427620` | `rs_draw_indexed_427620` | 47 | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
@@ -127,6 +132,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427830` | `OrthonormalBasis_427830` | 269 | `basis_from` | src/geffect.c, src/geffect.h |
 | `0x427a20` | `BuildRotationMatrix_427A20` | 126 | `rot_axes` | src/geffect.c, src/geffect.h |
 | `0x427b10` | `TransformVector_427B10` | 126 | `vec_turn` | src/geffect.c, src/geffect.h |
+| `0x427b90` | `sub_427B90` | 187 | `ptcurve_at` | src/gparticle.c, src/gparticle.h |
 | `0x427c80` | `sub_427C80` | 502 | `psys_ring` | src/geffect.c, src/geffect.h |
 | `0x4281f0` | `StateObj168__SetTransform_4281F0` | 215 | `fx_place` | src/geffect.c, src/geffect.h |
 | `0x4283c0` | `StateObj168__SetTransform2_4283C0` | 230 | `fx_attach` | src/genemy_d.c, src/genemy_d.h |
@@ -146,6 +152,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x429a20` | `sub_429A20` | 915 | `fx_spawn` | src/geffect.c, src/geffect.h |
 | `0x42a370` | `sub_42A370` | 782 |  | src/geffect.c, src/geffect.h |
 | `0x42a680` | `StateObj168__Setup_42A680` | 209 |  | src/geffect.c, src/geffect.h |
+| `0x42a760` | `sub_42A760` | 8284 | `particle_step` | src/gparticle.c, src/gparticle.h |
 | `0x42c860` | `rf_sys_measure_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `d3dvbuf_put_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x42c9d0` | `rf_sys_draw_42C9D0` | 1450 | `rf_sys_draw` | src/rfont.c, src/rfont.h |
@@ -582,6 +589,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
+| `0x4a2dd0` | `sub_4A2DD0` | 1219 | `xx_decal_tris` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
 | `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
 | `0x4a4100` | `state22_of_4AE610_4A4100` | 992 | `xx_climb_update` | src/gxx.c, src/gxx.h |
@@ -616,11 +624,14 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ae760` | `fsin_4AE760` | 9 |  | src/gxxnew.c |
 | `0x4ae770` | `fcos_4AE770` | 9 |  | src/gxxnew.c |
 | `0x4ae7a0` | `GoXx__GetTargetAngle_4AE7A0` | 80 |  | src/gdamage.c |
+| `0x4ae810` | `sub_4AE810` | 442 | `xx_wade_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4ae9d0` | `sub_4AE9D0` | 561 | `xx_blow_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4b1a10` | `sub_4B1A10` | 1165 | `xx_proj_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b1fd0` | `sub_4B1FD0` | 384 | `xx_projectile` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
 | `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | `xx_attack_update` | src/gxx.c, src/gxx.h |
+| `0x4b75f0` | `sub_4B75F0` | 389 | `xx_attack_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b7780` | `banner_draw_4B7780` | 905 | `banner_draw` | src/rhud.c, src/rhud.h |
 | `0x4b7b10` | `fx_spin_draw_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
 | `0x4b7d00` | `state14_of_4AE610_4B7D00` | 120 | `xx_banner_update` | src/gxx.c, src/gxx.h |

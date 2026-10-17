@@ -28,25 +28,33 @@ typedef struct gpsys {                    /* a particle system: GoParticle +0x16
     const uint8_t *def;                   /* +0x08 its definition record (fields by offset: geffect.c D8 / D16 / D32 / DF) */
     rvert28 *verts;                       /* +0x0C definition flags & 7: bit 3 a ring of 2n + 2 (0x427c80, a new[] block), else
                                            * inl */
-    uint8_t unk_10[5];
-    uint8_t stop;                         /* +0x15 non-zero: no children from it (0x42a370) */
-    uint8_t mode;                         /* +0x16 its effect's +0x199 */
-    uint8_t unk_17;
-    uint8_t follow;                       /* +0x18 with definition +0x8C1: the effect's position added */
-    uint8_t unk_19;
-    uint8_t row;                          /* +0x1A the ring's texture row (definition +0x84 + 16·row) */
+    float time;                           /* +0x10 a model's (definition flag 0x200) animation time: + definition +0x14 × the step,
+                                           * at +0x1C back to +0x18 (+0x13) or held (0x42a760) */
+    uint8_t dying;                        /* +0x14 fading out: fade_rate into fade each whole step (0x42a760) */
+    uint8_t stop;                         /* +0x15 culled — outside the frustum (definition +0x10) or its parent's (0x42a760): not
+                                           * drawn; no children from it (0x42a370) */
+    uint8_t mode;                         /* +0x16 its effect's +0x199 (its record's layer) */
+    uint8_t cull_wait;                    /* +0x17 shown: steps until the next frustum test (8) */
+    uint8_t follow;                       /* +0x18 with definition +0x8C1: the effect's position added; 0x42a760: 1 / 2 / 3 its
+                                           * transform follows the parent's whole / translation / rotation */
+    uint8_t tick;                         /* +0x19 steps on the texture frame (definition +0x3C each) */
+    uint8_t row;                          /* +0x1A the ring's texture row (definition +0x84 + 16·row); the texture frame (0x42a760:
+                                           * through definition +0x40, +0x38 looping) */
     uint8_t hold;                         /* +0x1B the pair's delay + random % definition +0x20 (GoParticle's update holds) */
     int32_t total;                        /* +0x1C left as set up */
     int32_t left;                         /* +0x20 + random % definition +0x8CC (GoParticle dies at 0) */
     float scale[3];                       /* +0x24 × the random scales (definition +0x8D0) */
-    uint8_t unk_30[0xc];
+    float cscale[3];                      /* +0x30 the scale curves' factors (0x42a760: × scale) */
     float dir[3];                         /* +0x3C turned by the random angles (0x427b10) */
     float pos[3];                         /* +0x48 + the random cone (0x429270), the effect's / parent's position */
     float rot[3];                         /* +0x54 + random × definition +0x900 (a child effect's rotation) */
     uint8_t unk_60[4];
     float f64;                            /* +0x64 × a random scale (0x429440) */
-    uint8_t unk_68[0x10];
-    uint8_t inl[0x78];                    /* +0x78 */
+    int32_t fade_rate;                    /* +0x68 dying: added to fade each whole step (0: dead at once; set from its effect's
+                                           * +0x190 or its parent's, else 6) */
+    int32_t fade;                         /* +0x6C subtracted from the alpha byte; dead past 255 */
+    float uv[2];                          /* +0x70 a model's uv scroll (definition +0x184 / +0x188 × the step) */
+    uint8_t inl[0x78];                    /* +0x78 (4 rvert28: vertex 0's d0 / d1 +0x84 / +0x88 the step's two colours) */
     uint8_t unk_f0[0x20];                 /* +0xF0 past the template */
 } gpsys;
 #if UINTPTR_MAX == 0xffffffffu
@@ -54,6 +62,10 @@ _Static_assert(__builtin_offsetof(gpsys, stop) == 0x15 && __builtin_offsetof(gps
                __builtin_offsetof(gpsys, scale) == 0x24 && __builtin_offsetof(gpsys, dir) == 0x3c, "gpsys");
 _Static_assert(__builtin_offsetof(gpsys, rot) == 0x54 && __builtin_offsetof(gpsys, f64) == 0x64 &&
                __builtin_offsetof(gpsys, inl) == 0x78 && sizeof(gpsys) == 0x110, "gpsys");
+_Static_assert(__builtin_offsetof(gpsys, time) == 0x10 && __builtin_offsetof(gpsys, dying) == 0x14 &&
+               __builtin_offsetof(gpsys, cull_wait) == 0x17 && __builtin_offsetof(gpsys, tick) == 0x19 &&
+               __builtin_offsetof(gpsys, cscale) == 0x30 && __builtin_offsetof(gpsys, fade_rate) == 0x68 &&
+               __builtin_offsetof(gpsys, fade) == 0x6c && __builtin_offsetof(gpsys, uv) == 0x70, "gpsys (the step)");
 #endif
 
 typedef struct fxnew_refs {               /* retail addresses in the comments */

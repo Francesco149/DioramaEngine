@@ -1,21 +1,27 @@
 /* gxxnew.c — GoXx creation. See gxxnew.h. x87: each retail `fstp dword` forced (xf32), the float copies retail moves
  * through fld / fstp too; compares as retail orders them (each one's NaN case noted). Retail's fsin / fcos wrappers
- * FUN_004a12c0 / FUN_004a12d0 / FUN_004ae760 / FUN_004ae770 (stdcall, retn 4: fld the float, fsin / fcos) are inlined as
- * x87_fsin / x87_fcos (gmath.h); the 256-step angles go through __ftol2_sse (crt_ftol) into .rdata 0x5377d0 (rtext.h
- * g_cos256: cos k, sin = cos (k − 64)). Random draws in retail's order and count (the inlined generator draws = crandom_next). An
- * unsigned → x87 conversion is retail's fild + 2^32 (.rdata 0x52dd58) when negative (u2ld). Every `new` is the pool's
- * alloc (0x403680) + the constructor; retail's catch (the pool's free 0x403a60) cannot run. */
+ * FUN_004a12c0 / FUN_004a12d0 / FUN_004ae760 / FUN_004ae770 / FUN_0041f710 / FUN_0041f720 (stdcall, retn 4: fld the float,
+ * fsin / fcos) are inlined as x87_fsin / x87_fcos (gmath.h); the 256-step angles go through __ftol2_sse (crt_ftol) into
+ * .rdata 0x5377d0 (rtext.h g_cos256: cos k, sin = cos (k − 64)). Random draws in retail's order and count (the inlined
+ * generator draws = crandom_next). An unsigned → x87 conversion is retail's fild + 2^32 (.rdata 0x52dd58) when negative
+ * (u2ld). Every `new` is the pool's alloc (0x403680) + the constructor; retail's catch (the pool's free 0x403a60) cannot
+ * run. */
 #include "gxxnew.h"
 #include "crandom.h"
 #include "crt.h"
+#include "crtm.h"
 #include "gcast.h"
 #include "gdispatch.h"
 #include "geffect.h"
 #include "genemy_c.h"
+#include "genemy_d.h"
 #include "genemy_e.h"
 #include "gmath.h"
+#include "gshadow.h"
+#include "gupdate.h"
 #include "pstats.h"
 #include "rfx.h"
+#include "rgoxx.h"
 #include "rlocus.h"
 #include "rsprite.h"
 #include "rtext.h"
@@ -32,6 +38,10 @@ static inline long double u2ld(uint32_t u)
     if ((int32_t)u < 0) v += 0x1p32L;
     return v;
 }
+/* an `fst qword` temporary retail reloads */
+static inline double d64(long double x) { volatile double v = (double)x; return v; }
+/* GoBase's object matrix (+0x20; its fourth row the position +0x50) */
+static inline float *xx_frame(gxx *x) { return (float *)((uint8_t *)x + 0x20); }
 
 #define TWO_PI 0x1.921fb6p+2              /* .rdata 0x52c0a0 (double)(float)2π */
 #define HALF_PI 0x1.921fb6p+0             /* .rdata 0x52c0a8 (double)(float)(π/2) */
@@ -49,10 +59,6 @@ static gobj *vt_del_xx(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[G
 static void vt_up_xx(gobj *o) { xx_update(o); }
 static const gobj_vt s_vt_xx = { vt_get10, vt_del_xx, vt_up_xx };
 
-/* PORT-DEBT(xxnew-tris, stub, 0x4a2dd0): the decal's per-mesh triangle callback (clips the leaves' triangles into the block)
- * is not ported — under the port's own build no query runs (floor_query below) */
-static uint32_t no_tris(const void *pairs, uint32_t n, void *x) { return 0; }
-
 static uint32_t s_xx_seq, s_floor_guard, s_light_guard;
 static int32_t s_flip_a, s_flip_b;
 static float s_floor_down[3];
@@ -62,15 +68,15 @@ static const uint16_t s_sway_tex[27] = { 0x44, 0x48, 0x4a, 0x5d, 0x5e, 0x62, 0x6
                                          0x103, 0x105, 0x158, 0x15a, 0x164, 0x166, 0x167, 0x168, 0x169, 0x16a, 0x16b, 0x16c,
                                          0x16d };   /* .data 0x568cd4 */
 static uint8_t s_blood = 2;               /* the ini's default */
-gxxnew_refs g_gxxnew = { &s_xx_seq, &s_vt_xx, s_uv_full, &s_blood, &s_floor_guard, s_floor_down, no_tris, &s_light_guard,
-                         &s_light_rec, &s_flip_a, &s_flip_b, s_sway_tex };
+static gxx *s_proj_head;
+static const float s_zneg[3] = { 0.0f, 0.0f, -1.0f };              /* .data 0x569aac */
+static uint32_t s_wade_guard;
+static gxx_lightrec s_wade_rec = { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.75f }, { 0.0f, 0.0f, 0.0f } }, { 0 }, { 0 }, { 0, 0 }, 0,
+                                   0 };   /* .data 0x568d10 */
+gxxnew_refs g_gxxnew = { &s_xx_seq, &s_vt_xx, s_uv_full, &s_blood, &s_floor_guard, s_floor_down, xx_decal_tris, &s_light_guard,
+                         &s_light_rec, &s_flip_a, &s_flip_b, s_sway_tex, &s_proj_head, s_zneg, &s_wade_guard, &s_wade_rec };
 
-/* PORT-DEBT(xxnew-calls, stub, 0x4b1a10): the projectile's set-up (0x4b1a10) and the decal's mesh query (0x48ece0 → the
- * octree walk 0x4e99f0, the callback) are not ported — the port's own build leaves the projectile GoXx at sub 0 and every
- * decal without triangles (it dies at once) */
-static uint32_t no_proj(gxx *x, const gxx_proj_spec *s) { return 0; }
-static void no_query(void *mesh, void *q) {}
-gxxnew_calls g_gxxnew_calls = { no_proj, no_query, xx_floor_setup, xx_floor_setup, xx_floor_setup };
+gxxnew_calls g_gxxnew_calls = { xx_proj_setup, mesh_decal, xx_floor_setup, xx_floor_setup, xx_floor_setup, fx_spawn, fx_spawn };
 
 /* a GoXx: the pool's slot (0x403680; NULL when full) constructed */
 static gxx *xx_alloc(void)
@@ -295,7 +301,7 @@ uint32_t xx_floor_setup(gxx *x, const gxx_floor_spec *s)
     uint8_t *blk = g_sys.new_arr(0xec4);
     f->block = blk;
     f->verts = blk;
-    f->weight = (const float *)(blk + f->cap * 24u);
+    f->weight = (float *)(blk + f->cap * 24u);
     f->radius = xf32(s->radius);
     void *mesh = g_gobj.pool[GP_MESH].live[0];                          /* .data 0x559ef0 */
     if (!mesh) return 0;
@@ -324,12 +330,75 @@ uint32_t xx_floor_setup(gxx *x, const gxx_floor_spec *s)
     c[2] = g.hit[2];
     nn[1] = -1.5f;                                                      /* .rdata 0x5332b4 */
     nn[2] = 0.0f;
-    uint8_t q[0x58] __attribute__((aligned(16)));                       /* var_130 */
-    area_ray_init(q, c, nn, s->radius, (int32_t)(uintptr_t)g_gxxnew.floor_tris, (int32_t)(uintptr_t)x);
-    g_gxxnew_calls.floor_query(mesh, q);
+    gdecal_q q __attribute__((aligned(16)));                            /* var_130 */
+    area_ray_init(&q, c, nn, s->radius, (int32_t)(uintptr_t)g_gxxnew.floor_tris, (int32_t)(uintptr_t)x);
+    g_gxxnew_calls.floor_query(mesh, &q);
     if (!f->nvert) xx_dies(x);
     f->ntri = f->nvert / 3u;
     return f->nvert * 0xaaaaaaabu;
+}
+
+/* a decal vertex's weight: a = (y − y0) × 2 (a float) within ±1.25 (each compare jnz / jp on unordered: NaN kept), w = 1 −
+ * |a| (a float) within [0, 1] (NaN kept), × k (a float) */
+static float decal_weight(float y, float y0, float k)
+{
+    float a = xf32(((long double)y - y0) * 2.0);                        /* fmul qword .rdata 0x52e900 */
+    if (a > 1.25f) a = 1.25f;                                           /* .rdata 0x531084 */
+    else if (a < -1.25f) a = -1.25f;                                    /* .rdata 0x534a98 */
+    a = xf32(__builtin_fabsl(a));
+    float w = xf32(1.0L - (long double)a);
+    if (w > 1.0f) w = 1.0f;
+    else if (w < 0.0f) w = 0.0f;
+    return xf32((long double)w * k);
+}
+
+/* FUN_004a2dd0 (cdecl; the decal query's callback, x = 0x4aa2c0's GoXx): with room for 3 vertices (cap − nvert, signed),
+ * every listed triangle's mark cleared, then each one not yet marked marked and kept when (pos y + 0.75, a float) − its
+ * centre's y lies in [−2, 2] (fcom test 5 jnp / test 41h jz: NaN kept) and its corners through the decal's frame (D3DX; x, z
+ * its u, v) are neither all u < 0 nor all u > 1, nor all v (each compare jnz / jp on unordered: a NaN never culls): at nvert
+ * its corners (dwords), u, v and weights (decal_weight about pos y, k 0.8745 — 0.4824 with +0x1AD); nvert + 3, done below
+ * room for 3 more. Retail's EAX (the GoXx without room at the start, nvert when the room runs out, else n) goes back through
+ * 0x48ece0 to 0x4aa2c0, which ignores it */
+void xx_decal_tris(const gcpair *pairs, uint32_t n, void *user)
+{
+    gxx *x = user;
+    gxx_floor *f = &x->u.floor;
+    if ((int32_t)(f->cap - f->nvert) < 3) return;
+    const float h = xf32((long double)x->pos[1] + 0.75);               /* var_44 (.rdata 0x52f928) */
+    const float y0 = x->pos[1];                                         /* var_54 (fld / fstp) */
+    const float k = f->faint ? 0x1.ededeep-2f : 0x1.bfbfc0p-1f;        /* var_60: .rdata 0x534a9c / 0x534aa0 */
+    for (uint32_t i = 0; i < n; i++)
+        for (uint32_t j = 0; j < pairs[i].n; j++) pairs[i].tris[j]->mark = 0;
+    const D3DXMATRIX *M = (const D3DXMATRIX *)f->m;
+    for (uint32_t i = 0; i < n; i++) {
+        gtri *const *T = pairs[i].tris;
+        const uint32_t cnt = pairs[i].n;
+        for (uint32_t j = 0; j < cnt; j++) {
+            gtri *t = T[j];
+            if (t->mark) continue;
+            t->mark = 1;
+            const float d = xf32((long double)h - t->center[1]);
+            if (d < -2.0f) continue;                                    /* .rdata 0x532360 */
+            if (d > 2.0f) continue;                                     /* .rdata 0x52eb18 */
+            const float *cn[3] = { t->v[0], t->v[1], t->pl.p };
+            D3DXVECTOR3 p[3];                                           /* var_24 / var_18 / var_C */
+            for (int q = 0; q < 3; q++) D3DXVec3TransformCoord(&p[q], (const D3DXVECTOR3 *)cn[q], M);
+            if (p[0].x < 0.0f && p[1].x < 0.0f && p[2].x < 0.0f) continue;
+            if (p[0].x > 1.0f && p[1].x > 1.0f && p[2].x > 1.0f) continue;
+            if (p[0].z < 0.0f && p[1].z < 0.0f && p[2].z < 0.0f) continue;
+            if (p[0].z > 1.0f && p[1].z > 1.0f && p[2].z > 1.0f) continue;
+            rvert24 *v = (rvert24 *)f->verts + f->nvert;
+            float *w = f->weight + f->nvert;
+            for (int q = 0; q < 3; q++) {
+                memcpy(&v[q].x, cn[q], 12);
+                w[q] = decal_weight(v[q].y, y0, k);
+                memcpy(&v[q].u, &p[q].x, 4);
+                memcpy(&v[q].v, &p[q].z, 4);
+            }
+            f->nvert += 3;
+            if ((int32_t)(f->cap - f->nvert) < 3) return;
+        }
+    }
 }
 
 /* FUN_004a8250: sub 1 (a dropped item) from its spec, counted ([1]) and airborne (0x5b8fa0) — the point (dwords); the
@@ -833,7 +902,7 @@ void xx_puffs(int32_t mode, uint32_t n, int32_t tex, int32_t rgba, int32_t step,
  * then the point + (i12 >> 1) × f3 along (c, s) (a float), y − 0.75, kept at +0x1AC. The owner (no NULL check) in motion
  * 0x10C: a light GoXx (sub 20, 0x4a1ec0) at the point from the static keys .data 0x568d60 — set only on the first call
  * (guard 0x5b905c): a = b = (v, 1 + v, v) with v 0 / 0.75 / 1.5 / 5 by the third sword's level (0x579ccc: ≥ 2 / 6 / 10),
- * durations 3 and n − 3, light 0, no loop. EAX: the light, 0 at a full pool, the owner without it */
+ * durations 3 and n − 3, light 0, no loop. EAX: the light + 0x160 (0x4a1ec0's), 0 at a full pool, the owner without it */
 void *xx_blow_setup(void *xx, const struct gee_xspec *spec)
 {
     gxx *x = xx;
@@ -879,7 +948,239 @@ void *xx_blow_setup(void *xx, const struct gee_xspec *spec)
     }
     memcpy(l->pos, x->pos, 12);
     xx_light_init(l, g_gxxnew.light_rec);
-    return l;
+    return (uint8_t *)l + 0x160;
+}
+
+/* FUN_004ae810: sub 12 (ripples where its owner wades) from its 1-dword spec, the owner, counted ([12]) — h 2.25, the
+ * owner, frames 37, n 0, the owner's point (dwords). The owner in motion 0x105: h 10, frames 110, and a light GoXx (sub 20,
+ * 0x4a1ec0) at the point from the static keys .data 0x568d10 — set only on the first call (guard 0x5b9058): a = b = (v,
+ * 1 + v, v) with v 0 / 3 / 4 / 5 by the second sword's level (0x579cc8: ≥ 2 / 6 / 10), durations 25 and 40, light 0, no
+ * loop. EAX: the owner's z bits (its last copy), 0 at a full pool, the light + 0x160 (0x4a1ec0's) */
+void *xx_wade_setup(gxx *x, gplayer *const *owner)
+{
+    gxx_wade *w = &x->u.wade;
+    x->sub = 12;
+    g_fxnew.xx_live[12] += 1;
+    gplayer *o = *owner;
+    w->h = 2.25f;                                                       /* .rdata 0x531318 */
+    w->owner = o;
+    w->frames = 0x25;
+    w->n = 0;
+    memcpy(x->pos, o->pos, 12);
+    uint32_t z;
+    memcpy(&z, &o->pos[2], 4);
+    if (w->owner->spr.id != 0x105) return (void *)(uintptr_t)z;
+    w->h = 10.0f;                                                       /* .rdata 0x52ec60 */
+    w->frames = 0x6e;
+    gxx *l = xx_alloc();
+    if (!l) return 0;
+    float v = 0.0f;                                                     /* arg_0 */
+    const int32_t lv = g_ps_update.sword_lv[1];
+    if (lv >= 2) v = 3.0f;                                              /* .rdata 0x531298 */
+    if (lv >= 6) v = 4.0f;                                              /* .rdata 0x52fbc8 */
+    if (lv >= 10) v = 5.0f;                                             /* .rdata 0x5312dc */
+    w->light = l;
+    if (!(*g_gxxnew.wade_guard & 1)) {
+        *g_gxxnew.wade_guard |= 1;
+        gxx_lightrec *r = g_gxxnew.wade_rec;
+        r->a[0] = v;
+        r->dur[0] = 25;
+        r->dur[1] = 40;
+        r->light = 0;
+        r->loop = 0;
+        const float u = xf32(1.0 + (long double)v);                    /* .rdata 0x52c080 */
+        r->a[1] = u;
+        r->b[1] = u;
+        r->a[2] = v;
+        r->b[0] = v;
+        r->b[2] = v;
+    }
+    memcpy(l->pos, x->pos, 12);
+    xx_light_init(l, g_gxxnew.wade_rec);
+    return (uint8_t *)l + 0x160;
+}
+
+/* FUN_0041fad0: the rotation turning `axis` toward to − from — d = to − from (each a float), c = d × axis (each a float),
+ * both normalised (0x4039a0); the angle acos(axis · d) (__CIacos: crtm.h; the dot and angle floats), s / c its fsin / fcos
+ * (FUN_0041f710 / FUN_0041f720 inlined, floats), t = 1 − c kept in st; about c: rows (x·x·t + c, y·x·t − z·s, y·s + z·x·t, 0), (y·x·t + z·s,
+ * y·y·t + c, y·z·t − x·s, 0), (z·x·t − y·s, y·z·t + x·s, t·z·z + c, 0), (0, 0, 0, 1) — each product left to right as retail's
+ * fmuls, z·s, z·x·t and y·s through `fst qword` temporaries where retail reloads them; each element a float. EAX m */
+float *mat_aim(float *m, const float *from, const float *axis, const float *to)
+{
+    float d[3], c[3];                                                   /* var_18 / var_C */
+    d[0] = xf32((long double)to[0] - from[0]);
+    d[1] = xf32((long double)to[1] - from[1]);
+    d[2] = xf32((long double)to[2] - from[2]);
+    c[0] = xf32((long double)d[1] * axis[2] - (long double)axis[1] * d[2]);
+    c[1] = xf32((long double)d[2] * axis[0] - (long double)d[0] * axis[2]);
+    c[2] = xf32((long double)d[0] * axis[1] - (long double)d[1] * axis[0]);
+    vec3_normalize(c, c);
+    vec3_normalize(d, d);
+    const float dot = xf32((long double)axis[1] * d[1] + (long double)axis[0] * d[0] + (long double)d[2] * axis[2]);
+    const float ang = xf32(crt_ci_acos(dot));                           /* __CIacos 0x4fa710 */
+    const float s = xf32(x87_fsin(ang));                                /* arg_C */
+    const float co = xf32(x87_fcos(ang));                               /* arg_4 */
+    const long double t = 1.0L - (long double)co;                       /* fld1; fsubrp */
+    const long double yxt = (long double)c[1] * c[0] * t;
+    const long double yzt = (long double)c[1] * c[2] * t;
+    const long double xs = (long double)c[0] * s;
+    const long double zs = (long double)c[2] * s;
+    const long double ys = (long double)c[1] * s;
+    const double q1 = d64(zs);                                          /* var_18 */
+    const double q2 = d64((long double)c[2] * c[0] * t);                /* var_24 */
+    const double q3 = d64(ys);                                          /* var_C */
+    m[0] = xf32((long double)c[0] * c[0] * t + co);
+    m[1] = xf32(yxt - zs);
+    m[2] = xf32(ys + q2);
+    m[3] = 0.0f;
+    m[4] = xf32(yxt + q1);
+    m[5] = xf32((long double)c[1] * c[1] * t + co);
+    m[6] = xf32(yzt - xs);
+    m[7] = 0.0f;
+    m[8] = xf32((long double)q2 - q3);
+    m[9] = xf32(yzt + xs);
+    m[10] = xf32(t * ((long double)c[2] * c[2]) + co);
+    m[11] = 0.0f;
+    m[12] = 0.0f;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    m[15] = 1.0f;
+    return m;
+}
+
+/* FUN_004b75f0: sub 16 (an attack area / a weak spot) from its 5-dword spec, counted ([16]) — boss, one, quiet; the contact
+ * list's 10 slots at +0x17C; its volume live (0x88), mask 3, a sphere, radius r (a float); nvol: above 1 a new[] block of
+ * nvol − 1 more (size × 44, 0xFFFFFFFF when that overflows; zeroed) linked after its own, then the chain from its own
+ * through each: flags its own's, mask its own's, radius 0.5, a sphere (r lost to its own too); the hit volume's next
+ * (+0x130) its own's next (0 with one). EAX: nvol up to 1, else the block */
+uint32_t xx_attack_setup(gxx *x, const gxx_atk_spec *s)
+{
+    gxx_attack *a = &x->u.attack;
+    x->sub = 0x10;
+    g_fxnew.xx_live[16] += 1;
+    a->boss = s->boss;
+    a->one = s->one;
+    a->quiet = s->quiet;
+    x->ncontact = 10;
+    x->contacts = a->contacts;
+    x->coll.flags = 0x88;
+    x->coll.mask = 3;
+    x->coll.cyl = 0;
+    x->coll.r = xf32(s->r);
+    const uint32_t n = s->nvol;
+    a->nvol = n;
+    if (n <= 1) {
+        x->hit_next = x->coll.next;
+        return n;
+    }
+    const uint64_t sz = (uint64_t)(n - 1u) * 0x2cu;                    /* mul; seto: −1 on overflow */
+    gcoll *b = g_sys.new_arr(sz >> 32 ? 0xffffffffu : (uint32_t)sz);
+    a->vols = b;
+    memset(b, 0, (n - 1u) * 0x2cu);
+    x->coll.next = a->vols;
+    for (uint32_t i = 0; i < a->nvol - 2u; i++) a->vols[i].next = &a->vols[i + 1];
+    for (gcoll *v = &x->coll; v; v = v->next) {
+        v->flags = x->coll.flags;
+        v->r = 0.5f;                                                    /* .rdata 0x52c64c */
+        v->mask = x->coll.mask;
+        v->cyl = 0;
+    }
+    x->hit_next = x->coll.next;
+    return (uint32_t)(uintptr_t)x->coll.next;
+}
+
+/* FUN_004b1a10: sub 17 (the projectile) from its 26-dword spec, counted ([17]) — the spec copied to +0x160, +0x1BC / +0x1C4
+ * zero, the frame (+0x20) the identity (.data 0x569ae0), the point the spec's (dwords); the effect's turn 0 and scale 1 —
+ * kind 78: each turn random_f × 2π (+ 0.0), each scale random_f × 0.7 + 0.3 (each step a float, the draws in that order);
+ * kind 69: scale (3, 2, 3). b 11: the chain's head (0x5b9094) it; b 12: +0x1C4 the old head, the head it. b 7 / 8: a GoXx
+ * of sub 16 (0x4b75f0: boss 8, one 0, r 0.5, quiet 1, one volume) — none: it dies (EAX it) —, atk_add 1, def 999, at the
+ * point, its volume's centre the point + (0.0, 0.3, 0.0) (each a float), radius 0.5: the spec's owner (+0x160) it. The
+ * effect (0x429a20): kind, the point, the turn, the scale, kinds 120 / 111: 1 (else 0), 1, the owner's stats (+0xD4), f13,
+ * f14, kind 115: 2 (else 0), b 11 / 12: 57 (else 0), −1; b 14: a second one (ftol(f19), the same but 0, 2, 0) replaces it
+ * (the first kept alive). With one: attached (0x4283c0: the frame, origin 0, the turn, the scale, 1), kept at +0x1C0, the
+ * frame = (0, 0, −1) turned toward d (0x41fad0) × it. None: it dies, and the sub-16 GoXx with it (+0x160 0). EAX: the
+ * product's address (retail's own frame: here the port's), it, the sub-16 GoXx or b */
+uint32_t xx_proj_setup(gxx *x, const gxx_proj_spec *s)
+{
+    gxx_proj *p = &x->u.proj;
+    float rot[3], scale[3];                                             /* var_B0, var_C8 */
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = 0.0f;
+    x->sub = 0x11;
+    g_fxnew.xx_live[17] += 1;
+    scale[0] = 1.0f;
+    scale[1] = 1.0f;
+    scale[2] = 1.0f;
+    memcpy(p, s, sizeof *p);
+    p->unk_1bc = 0;
+    p->prev = 0;
+    float *fr = xx_frame(x);
+    memcpy(fr, g_identity, 64);
+    memcpy(x->pos, p->at, 12);
+    if (p->kind == 0x4e) {
+        const float span = 0x1.921fb6p+2f;                              /* var_B8: .rdata 0x52c0a0 − 0x52d028 (0.0) */
+        for (int i = 0; i < 3; i++) rot[i] = xf32((long double)xf32((long double)random_f() * span) + 0.0);
+        for (int i = 0; i < 3; i++)
+            scale[i] = xf32((long double)xf32((long double)random_f() * 0x1.666666p-1) + 0x1.333334p-2);   /* .rdata 0x530fe8
+                                                                         * / 0x5311d8 ((double)0.7f / 0.3f) */
+    }
+    if (p->kind == 0x45) {
+        scale[0] = 3.0f;                                                /* .rdata 0x531298 */
+        scale[1] = 2.0f;                                                /* .rdata 0x52eb18 */
+        scale[2] = 3.0f;
+    }
+    const int32_t b = p->b;
+    if (b == 11) *g_gxxnew.proj_head = x;
+    if (b == 12) {
+        p->prev = *g_gxxnew.proj_head;
+        *g_gxxnew.proj_head = x;
+    }
+    if (b == 8 || b == 7) {
+        const gxx_atk_spec as = { 8, 0, 0.5f, 1, 1 };                   /* var_A4 (.rdata 0x52c64c) */
+        gxx *h = xx_alloc();
+        if (!h) {
+            xx_dies(x);
+            return (uint32_t)(uintptr_t)x;
+        }
+        xx_attack_setup(h, &as);
+        h->atk_add = 1.0f;
+        h->def = 999.0f;                                                /* .rdata 0x52fbec */
+        memcpy(h->pos, p->at, 12);
+        h->coll.at[0] = xf32((long double)p->at[0] + 0.0);
+        h->coll.at[1] = xf32((long double)p->at[1] + 0x1.333334p-2);   /* .rdata 0x5311d8 */
+        h->coll.at[2] = xf32(0.0 + (long double)p->at[2]);
+        h->coll.r = 0.5f;
+        p->owner = h;
+    }
+    const int32_t kind = p->kind;
+    const int32_t under = kind == 0x78 || kind == 0x6f;
+    const int32_t j = kind == 0x73 ? 2 : 0;
+    const int32_t k = p->b == 11 || p->b == 12 ? 0x39 : 0;
+    void *fx = g_gxxnew_calls.proj_fx(kind, p->at, rot, scale, under, 1, (const void *)((uintptr_t)p->owner + 0xd4), p->f13, p->f14,
+                                      j, k, -1);
+    if (p->b == 14)
+        fx = g_gxxnew_calls.proj_fx14(crt_ftol(p->f19), p->at, rot, scale, 0, 1, (const void *)((uintptr_t)p->owner + 0xd4), p->f13,
+                                      p->f14, 2, 0, -1);
+    if (fx) {
+        const float o0[3] = { 0.0f, 0.0f, 0.0f };                       /* .rdata 0x537390 .. 0x537398 */
+        fx_attach(fx, fr, o0, rot, scale, 1);
+        p->fx = fx;
+        const float o1[3] = { 0.0f, 0.0f, 0.0f };
+        D3DXMATRIX r __attribute__((aligned(16))), t __attribute__((aligned(16)));   /* var_90, var_50 */
+        mat_aim(&r._11, o1, g_gxxnew.zneg, p->d);
+        const uint32_t ret = (uint32_t)(uintptr_t)D3DXMatrixMultiply(&t, &r, (const D3DXMATRIX *)fr);
+        memcpy(fr, &t, 64);
+        return ret;
+    }
+    xx_dies(x);
+    if (p->b == 8 || p->b == 7) {
+        gxx *h = p->owner;
+        xx_dies(h);
+        p->owner = 0;
+        return (uint32_t)(uintptr_t)h;
+    }
+    return (uint32_t)p->b;
 }
 
 /* FUN_004b1fd0: the projectile — a GoXx (none: EAX 0) set up by 0x4b1a10 from the 22 arguments as a 26-dword spec (the

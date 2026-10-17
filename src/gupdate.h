@@ -102,7 +102,8 @@ typedef struct gmesh_calls {              /* the unported callees, one per retai
 } gmesh_calls;
 extern gmesh_calls g_gmesh_calls;
 typedef struct gparticle_calls {          /* GoParticle's update's unported callees, one per retail call site (rhost: gates) */
-    void (*step)(void *sys, void *p);     /* 0x48ff7e → 0x42a760 (thiscall, ECX its system +0x160: the particles' step) */
+    void (*step)(void *sys, void *p);     /* 0x48ff7e → 0x42a760 (gparticle.c particle_step, ported; thiscall, ECX its system
+                                           * +0x160; rhost: its entry context) */
     void (*u48fe50)(void *p);             /* 0x48ffd3 → 0x48fe50 (thiscall) */
     void (*hit)(void *a, void *p, const float *at, float r);   /* 0x49008a → 0x46f0a0 (its attack's hit test) */
 } gparticle_calls;

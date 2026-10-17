@@ -322,8 +322,6 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the player's death 0x44ecf0 (gactpl.c): the game over; its life
      * 0x452550 and state 1's 0x452680: the player state 0x450ad0 */
     { 0x44edbeu, 0 }, { 0x452669u, 0 }, { 0x45271bu, 0 },
-    /* GoXx creation (gxxnew.c): the projectile's set-up 0x4b1a10 from 0x4b1fd0; the decal's mesh query 0x48ece0 from 0x4aa2c0 */
-    { 0x4b213au, 0 }, { 0x4aa5bau, 0 },
     /* the player controller (gplstate.c): an item's use, the statuses' 0x44f620 / revival, the sound environment, the .aso load */
     { 0x4519acu, 0 }, { 0x4506f2u, 0 }, { 0x45071cu, 0 }, { 0x450aa3u, 0 }, { 0x4d5da3u, 0 }, { 0x4020d4u, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
@@ -341,7 +339,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* the main menu's / the shop's window updates 0x49c730 / 0x49d620 (gwnd.c): their steps */
     { 0x49c755u, 0 }, { 0x49d674u, 0 },
     /* GoParticle's update 0x48ff70 (gupdate.c): its step, 0x48fe50, the hit test */
-    { 0x48ff7eu, 0 }, { 0x48ffd3u, 0 }, { 0x49008au, 0 },
+    { 0x48ffd3u, 0 }, { 0x49008au, 0 },
     /* GoMesh's update 0x48f8d0 (gupdate.c): the animation's step, the pose (0x48f800), the direct draw (0x48f720) */
     { 0x48f900u, 0 }, { 0x48f823u, 0 }, { 0x48f75cu, 0 },
     /* GoEffect's update 0x4284b0 (rfx.c): its one-time check */

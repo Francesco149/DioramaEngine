@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — GoXx's projectiles and floor decals; GoParticle's step
+- `src/gxxnew.c` (a worktree subagent's draft): the projectile set-up `FUN_004b1a10` with sub 16's set-up and the aim
+  matrix, the floor decal's triangle clip `FUN_004a2dd0` (its query now gshadow's `mesh_decal`), sub 12's set-up
+  `FUN_004ae810` — GoXx creation has no retail gate left (PORT-DEBT xxnew-calls / xxnew-tris retired).
+- `src/gparticle.c` (a worktree subagent's draft): GoParticle's step `FUN_0042a760` and its curve / colour leaves, called by
+  the ported update (its gate was the corpus' busiest: 1.8M calls in boss-1). Quirk #57.
+- Evidence: corpus --check PASS with the leaves' shadows: ptcurve_at 52,436,927 calls, curve_scale 14,042,896, rgba_alpha_mul 82,617, 0 divergences; hybrid PASS (604 port fns, 9/9; boss-1: 1,804,280 particle steps as port with 46k child effects and 43.6k decals; 3,361 floor-decal queries through mesh_decal).
+
 ## 2026-10-17 — the shadows, the player controller; the callers call GoXx creation
 - `src/gshadow.c` (a worktree subagent's draft, `rh_gshadow.inc`): the ground shadows `FUN_00426b50` — the decal
   `FUN_00431990` with its mesh query, octree walk, box test and the leaves' triangle clip `FUN_00430bc0`, the blob

@@ -35,13 +35,15 @@ static void b_fxn_xx_setup_429d74(gxx *x, const void *spec)
     xx_floor_setup(x, spec);
     gc_pop();
 }
-/* the ported spawner as a child effect (its entry context: the outer spawner's entry ESP − 0x108) */
+/* the ported spawner as a child effect (its entry context: the outer spawner's entry ESP − 0x108; or, under GoParticle's
+ * step (rh_gparticle.inc: `GC_FXCHILD`, 0x42a370's own entry ESP), that − 0x84) */
 static void *fxn_child(int k, int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side,
                        const void *stats, float h, float i, int32_t j, int32_t kk, int32_t l)
 {
-    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_FXNEW) rh_fatal("gates: a child effect outside 0x429a20 (%d)", k);
+    const uint32_t top = g_gc_n ? g_gc_kind[g_gc_n - 1] : 0;
+    if (top != GC_FXNEW && top != GC_FXCHILD) rh_fatal("gates: a child effect outside 0x429a20 / 0x42a370 (%d)", k);
     g_fxn[k]++;
-    gc_push(GC_FXNEW, g_gc_esp[g_gc_n - 1] - 0x108u);
+    gc_push(GC_FXNEW, g_gc_esp[g_gc_n - 1] - (top == GC_FXCHILD ? 0x84u : 0x108u));
     void *r = fx_spawn(id, pos, rot, scale, under, side, stats, h, i, j, kk, l);
     gc_pop();
     return r;

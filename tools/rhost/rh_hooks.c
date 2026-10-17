@@ -170,7 +170,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
        H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_MAIN2_UPDATE,
-       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_ACT_DIE1, H_GSH_PUT, H_GSH_DECAL, H_GSH_BLOB, H_GSH_MESH, H_GSH_CNODE, H_GSH_CBOX, H_GSH_TO_LOCAL, H_GSH_SET, H_GSH_TRIS, H_PLS_STATE, H_PLS_ATTACK, H_PLS_STATUS, H_PLS_SKIN, H_PLS_ASO, H_PLS_ENV, H_PLS_SWORD, H_PLS_COMBO, H_PLS_FOLLOW, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
+       H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_ACT_DIE1, H_GSH_PUT, H_GSH_DECAL, H_GSH_BLOB, H_GSH_MESH, H_GSH_CNODE, H_GSH_CBOX, H_GSH_TO_LOCAL, H_GSH_SET, H_GSH_TRIS, H_PLS_STATE, H_PLS_ATTACK, H_PLS_STATUS, H_PLS_SKIN, H_PLS_ASO, H_PLS_ENV, H_PLS_SWORD, H_PLS_COMBO, H_PLS_FOLLOW, H_XNL_TRIS, H_XNL_AIM, H_XNL_ATK, H_XNL_PROJ, H_XNL_WADE, H_PT_STEP, H_PT_CSCALE, H_PT_CURVE, H_PT_ALPHA, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_RAY_CAST_A, H_RAY_CAST_C, H_RAY_TO_LOCAL, H_RAY_SET, H_RAY_HIT_WORLD, H_TRI_FINISH, H_PLANE_SET, H_TRI_CENTER, H_MESH_RAY_A,
        H_MESH_RAY_C, H_CNODE_RAY, H_CPAIRS_PUSH, H_CPAIRS_GROW, H_CBOX_ENDS, H_CBOX_SEG, H_CPAIRS_RAY, H_PLANE_RAY, H_TRI_HAS_POINT,
@@ -403,7 +403,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
  * gated code switch to below the port's live frames (g_hook_top). The emulated frames: a stack of
  * contexts pushed by the replace wrappers (the entry ESP of the replaced retail function). ---- */
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
-       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO };
+       GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2000,6 +2000,7 @@ static void rep_xn(hframe *f)
 }
 #include "rh_gdamage.inc"
 #include "rh_gshadow.inc"
+#include "rh_gparticle.inc"
 #include "rh_gplstate.inc"
 /* the player controller's subtree (src/gplstate.c) as hook rows, replace only: each pushes its context (rh_gplstate.inc) */
 static long g_plsh[10];
@@ -2489,6 +2490,7 @@ static void bind_port(void)
     g_gdisp = (gdisp_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u };
     g_gdisp_calls = (gdisp_calls){ b_script_run, b_demo_state, b_actor_state, b_xx_state };
     g_gparticle_calls = (gparticle_calls){ b_pstep, b_p48fe50, b_phit };
+    bind_gparticle();
     g_gwnd = (gwnd_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                           (void (*)(drawrec *, uint32_t))(uintptr_t)0x49c450u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49d520u };
     g_gwnd_calls = (gwnd_calls){ b_main2_step, b_shop2_step };
@@ -5268,6 +5270,15 @@ static hook_t H[H_N] = {
     [H_PLS_SWORD]      = { "pl_sword_pick",     0x44eb70u, 4, NULL, NULL, rep_pls },
     [H_PLS_COMBO]      = { "pl_combo_clear",    0x44eb50u, 0, NULL, NULL, rep_pls },
     [H_PLS_FOLLOW]     = { "xx_follow_set",     0x4a26a0u, 4, NULL, NULL, rep_pls },
+    [H_XNL_TRIS]       = { "xx_decal_tris",     0x4a2dd0u, 0, NULL, NULL, rep_gxxnew, .entry = 1 },
+    [H_XNL_AIM]        = { "mat_aim",           0x41fad0u, 0, NULL, NULL, rep_gxxnew },
+    [H_XNL_ATK]        = { "xx_attack_setup",   0x4b75f0u, 4, NULL, NULL, rep_gxxnew },
+    [H_XNL_PROJ]       = { "xx_proj_setup",     0x4b1a10u, 4, NULL, NULL, rep_gxxnew },
+    [H_XNL_WADE]       = { "xx_wade_setup",     0x4ae810u, 4, NULL, NULL, rep_gxxnew },
+    [H_PT_STEP]        = { "particle_step",     0x42a760u, 4, NULL, NULL, rep_gparticle },
+    [H_PT_CSCALE]      = { "curve_scale",       0x426c50u, 0, NULL, post_gparticle, rep_gparticle, .fret = 1 },
+    [H_PT_CURVE]       = { "ptcurve_at",        0x427b90u, 0, NULL, post_gparticle, rep_gparticle, .fret = 1 },
+    [H_PT_ALPHA]       = { "rgba_alpha_mul",    0x427540u, 0, NULL, post_gparticle, rep_gparticle },
     [H_ACT_DIE1]        = { "actor_die1",          0x44d0e0u, 0, NULL, NULL, rep_pl },
     [H_SWEEP_MESHES]   = { "sweep_meshes",      0x437020u, 0, pre_sweep, post_sweep, rep_sweep },
     [H_SWEEP_TO_LOCAL] = { "sweep_to_local",    0x436040u, 0xc, NULL, NULL, rep_sweep },
@@ -5707,6 +5718,8 @@ void rh_hooks_report(void)
                g_xnh[0], g_xnh[5], g_xnh[6], g_xnh[7], g_xnh[8], g_xnh[9], g_xnh[21], g_xnh[10], g_xnh[11], g_xnh[12], g_xnh[13], g_xnh[14],
                g_xnh[15], g_xnh[16], g_xnh[17], g_xnh[18], g_xnh[19], g_xnh[20], g_xnh[22], g_xn[0], g_xn[1], g_xn[2], g_xn[3], g_xn[4]);
     note_gshadow();
+    note_gxxnew();
+    note_gparticle();
     if (H[H_PLS_STATE].mode || H[H_ASHELL].mode == 2)
         rh_log("hook-note player state %ld attack %ld status %ld skin %ld aso %ld env %ld sword %ld combo %ld follow %ld (hooked); gates: item %ld "
                "status-add %ld %ld revive %ld env-set %ld aso-load %ld; port calls skin %ld status %ld talk %ld attack %ld %ld\n", g_plsh[0], g_plsh[1],

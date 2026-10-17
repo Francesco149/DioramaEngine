@@ -624,3 +624,15 @@ ftol(d²a − d²b) (squared distances within 1 compare equal: qsort's instabili
 starts the rest anyway and returns 0. The statuses `FUN_004506b0` test the floor with % 30 then % 10 (the second always
 passes) and never count status 0x20's timer down. The skin `FUN_0044eb00` reads 0x531150 for sword −1: 13, the swordless
 archive.
+
+## 57. Projectiles and particles: an orphaned effect, a helper's stats, life that counts away from 0
+
+GoXx's projectile set-up `FUN_004b1a10` (`src/gxxnew.c`, from the asm 2026-10-17): with kind b 14 its first effect is
+spawned, then never attached or stored; with b 7 / 8 +0x160 (the owner) is replaced by the sub-16 helper, so the effect takes
+the helper's stats (GoBase defaults, DEF 999), not the shooter's. Sub 16's set-up `FUN_004b75f0` with more than one volume
+starts its chain loop at its own volume, overwriting the spec's radius with 0.5. The floor decal's clip `FUN_004a2dd0` reads
++0x1AD, which no code writes (its 0.4824 weight is dead).
+GoParticle's step `FUN_0042a760` (`src/gparticle.c`): on the flag-bit-1 path most curves use their first two keys inline,
+whatever their key count; homing mode 2 moves by f64 × speed × (1 + def+0x8C4) without the step; a particle whose life went
+negative (the signed random draw in `FUN_004294c0`) counts away from 0 and never dies of age; the jitter clamp is symmetric
+only for a positive limit; a homing period of 0 faults retail's idiv.

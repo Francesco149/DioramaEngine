@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**88 open debts** — stub 66, simplified 20, hardcode 0, scaffold 2
+**86 open debts** — stub 64, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -57,18 +57,16 @@
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0, start 0x491020) is not |
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:31 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:38 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
-| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:429 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
-| `particle-calls` | stub | `0x42a760` | src/gupdate.c:523 | the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:32 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:39 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
+| `mesh-calls` | stub | `0x4e8850` | src/gupdate.c:430 | a mesh's animation step and pose (0x4e8a00) and its records' draw (0x48f050) are |
+| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:524 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
 | `xx-calls` | stub | `0x44e990` | src/gxx.c:83 | the spring's 0x44e990 (2: zeroes 0x57a0fc..0x57a108) is not ported — the port's |
 | `xx1-calls` | stub | `0x446590` | src/gxx.c:86 | sub 1's Catastrophe use (0x446590) and the Steam / Galaxy stats (0x4c03c0) are not |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:90 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
-| `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:45 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
-| `xxnew-tris` | stub | `0x4a2dd0` | src/gxxnew.c:52 | the decal's per-mesh triangle callback (clips the leaves' triangles into the block) |
-| `xxnew-calls` | stub | `0x4b1a10` | src/gxxnew.c:68 | the projectile's set-up (0x4b1a10) and the decal's mesh query (0x48ece0 → the |
+| `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:55 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
 | `rterror-report` | stub | `0x4c3f70` | src/nnk.c:139 | retail first formats the message together |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:110 | a difficulty outside 0..2 makes retail read unrelated .rdata |

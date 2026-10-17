@@ -41,14 +41,15 @@ typedef struct gxx_floor {                /* sub 4 (set up by 0x4aa2c0, gxxnew.c
     uint32_t mode;                        /* +0x1A4 (the spec's: 0x24641) */
     uint32_t rgb;                         /* +0x1A8 the vertices' colour under the alpha; the players' footprints' */
     uint8_t delay;                        /* +0x1AC whole sub-steps before it starts */
-    uint8_t unk_1ad;
+    uint8_t faint;                        /* +0x1AD non-zero: the triangle callback's weights × 0.4824, not 0.8745 (0x4a2dd0;
+                                           * no writer found: the set-up skips the spec's +0x0D) */
     uint8_t keep;                         /* +0x1AE never dies of age, no fade-out */
     uint8_t white;                        /* +0x1AF a hit: everyone's footprints white (55 frames), not the player's own */
     uint8_t hits;                         /* +0x1B0 a player standing on it is hit */
     uint8_t unk_1b1[3];
     void *block;                          /* +0x1B4 the new[] block (0xEC4: cap 24-byte vertices, then cap weights) */
-    void *verts;                          /* +0x1B8 3 · ntri 24-byte vertices (their colours written) */
-    const float *weight;                  /* +0x1BC by vertex: its alpha's factor */
+    void *verts;                          /* +0x1B8 3 · ntri 24-byte vertices (their colours written; position, u, v: 0x4a2dd0) */
+    float *weight;                        /* +0x1BC by vertex: its alpha's factor (0x4a2dd0) */
     float t;                              /* +0x1C0 its age (the step added) */
     float end;                            /* +0x1C4 dead once end ≤ t (unless keep); hits until 50 before, fading over the last 50 */
     float alpha;                          /* +0x1C8 fading in over the first 6 */
@@ -74,12 +75,45 @@ typedef struct gxx_spin {                 /* sub 15 (rfx.h rfx_spin: its draw's 
                                            * frames, from the boss's table) */
 } gxx_spin;
 
-typedef struct gxx_attack {               /* sub 16 */
-    uint8_t unk_160[0xc];
+typedef struct gxx_attack {               /* sub 16: an attack area / a boss's weak spot (ghit.h ghit_tgt: its view; set up by
+                                           * 0x4b75f0, gxxnew.c xx_attack_setup, from gxxnew.h gxx_atk_spec) */
+    int32_t boss;                         /* +0x160 (ghit_tgt.boss: 8 no hit sound) */
+    int32_t one;                          /* +0x164 (ghit_tgt.one) */
+    uint32_t nvol;                        /* +0x168 its volumes: its own (+0xA0) and nvol − 1 more chained after it */
     int32_t arg;                          /* +0x16C passed on to 0x44c3c0 */
-    uint8_t unk_170[0x5c];
+    float dealt;                          /* +0x170 (ghit_tgt.dealt) */
+    int32_t quiet;                        /* +0x174 (ghit_tgt.quiet) */
+    gcoll *vols;                          /* +0x178 the new[] block of the nvol − 1 more (nvol above 1) */
+    gcontact contacts[10];                /* +0x17C the contact list's slots (GoBase +0xD0 points here) */
     int32_t kind;                         /* +0x1CC 1: it attacks the players */
 } gxx_attack;
+
+typedef struct gxx_proj {                 /* sub 17: a projectile (set up by 0x4b1a10, gxxnew.c xx_proj_setup, from gxxnew.h
+                                           * gxx_proj_spec, copied whole; the update 0x4b2150 not ported) */
+    void *owner;                          /* +0x160 the spec's owner (its stats +0xD4 to the effect); b 7 / 8: the sub-16 GoXx
+                                           * made for it (its hit volume) */
+    int32_t b;                            /* +0x164 its behaviour (11 / 12: chained through 0x5b9094; 14: a second effect) */
+    int32_t kind;                         /* +0x168 the effect's id (78: a random turn and scale; 69: scale 3, 2, 3) */
+    float at[3];                          /* +0x16C its start */
+    float d[3];                           /* +0x178 its direction: the frame turned from −z toward it (0x41fad0) */
+    float f10, f11, f12, f13, f14;        /* +0x184 (f13 / f14: the effect's h / i) */
+    int32_t i15, i16, i17;                /* +0x198 */
+    float f18, f19, f20, f21, f22;        /* +0x1A4 (b 14: ftol(f19) the second effect's id) */
+    uint8_t unk_1b8[4];
+    uint32_t unk_1bc;                     /* +0x1BC zeroed */
+    void *fx;                             /* +0x1C0 its GoEffect */
+    struct gxx *prev;                     /* +0x1C4 b 12: the chain's head before it */
+} gxx_proj;
+
+typedef struct gxx_wade {                 /* sub 12: ripples where its owner wades (set up by 0x4ae810, gxxnew.c xx_wade_setup; the
+                                           * update 0x4af1c0 not ported) */
+    gplayer *owner;                       /* +0x160 followed from its 7th whole sub-step */
+    uint32_t n;                           /* +0x164 whole sub-steps run; dead past frames */
+    uint32_t cool;                        /* +0x168 whole sub-steps to the next ripples (7) */
+    uint32_t frames;                      /* +0x16C 37 (110 with the owner in motion 0x105) */
+    float h;                              /* +0x170 the ripples' ray from h above the owner down h (2.25; 10) */
+    struct gxx *light;                    /* +0x174 the sub-20 light it made (motion 0x105) */
+} gxx_wade;
 
 typedef struct gxx_puff {                 /* sub 19 (drawn by 0x4a47c0 like sub 0, whose fields it does not share; set up by
                                            * 0x4a1d30, gxxnew.c xx_puff_setup) */
@@ -249,14 +283,24 @@ typedef struct gxx {                      /* GoXx */
     uint8_t unk_05c[0x34];
     float vel[3];                         /* +0x090 per frame */
     uint8_t unk_09c[4];
-    uint32_t flags;                       /* +0x0A0 bit 7 cleared when it dies */
-    uint8_t unk_0a4[4];
-    float fa8;                            /* +0x0A8 (sub 16: passed on to 0x44c3c0) */
-    uint8_t unk_0ac[0x64];
+    union {
+        struct {
+            uint32_t flags;               /* +0x0A0 bit 7 cleared when it dies */
+            uint8_t unk_0a4[4];
+            float fa8;                    /* +0x0A8 (sub 16: passed on to 0x44c3c0) */
+        };
+        gcoll coll;                       /* +0x0A0 its collision volume (GoBase's; sub 16's set-up 0x4b75f0 makes it live) */
+    };
+    uint32_t ncontact;                    /* +0x0CC the contact list's slots (0x46ca80; sub 16: 10) */
+    gcontact *contacts;                   /* +0x0D0 */
+    uint8_t unk_0d4[0xc];
+    float def;                            /* +0x0E0 (GoBase's stats: ghit.h ghit_tgt def; the projectile's sub-16 GoXx 999) */
+    uint8_t unk_0e4[0x2c];
     float hit_r;                          /* +0x110 the hit sphere (0x46f0a0): its radius, */
     float hit_at[3];                      /* +0x114 its centre */
     float hit_d;                          /* +0x120 2 × the radius */
-    uint8_t unk_124[0x10];
+    uint8_t unk_124[0xc];
+    gcoll *hit_next;                      /* +0x130 the hit volume's chain (sub 16: its own volume's next) */
     float atk_add;                        /* +0x134 (ghit.h ghit_src; sub 10: its spec's f5) */
     uint8_t unk_138[0x18];
     int32_t hit_left;                     /* +0x150 the hit test's calls left (0x46f0a0: −1 forever, 0 none) */
@@ -278,6 +322,8 @@ typedef struct gxx {                      /* GoXx */
         gxx_wakes wakes;
         gxx_mirror mirror;
         gxx_blow blow;
+        gxx_proj proj;
+        gxx_wade wade;
         uint8_t raw[0x100];
     } u;                                  /* +0x160 */
 } gxx;
@@ -323,6 +369,18 @@ _Static_assert(__builtin_offsetof(gxx_trail, rgb) == 0x8 && sizeof(((gxx_item *)
 _Static_assert(__builtin_offsetof(gxx_blow, owner) == 0x20 && __builtin_offsetof(gxx_blow, n) == 0x34 &&
                __builtin_offsetof(gxx_blow, s) == 0x40 && __builtin_offsetof(gxx_blow, at) == 0x4c &&
                __builtin_offsetof(gxx_blow, light) == 0x58, "gxx_blow");
+_Static_assert(__builtin_offsetof(gxx, coll) == 0xa0 && __builtin_offsetof(gxx, fa8) == 0xa8 && __builtin_offsetof(gxx, ncontact) == 0xcc &&
+               __builtin_offsetof(gxx, contacts) == 0xd0 && __builtin_offsetof(gxx, def) == 0xe0 &&
+               __builtin_offsetof(gxx, hit_next) == 0x130, "gxx");
+_Static_assert(__builtin_offsetof(gxx_floor, faint) == 0x4d && __builtin_offsetof(gxx_floor, weight) == 0x5c, "gxx_floor");
+_Static_assert(__builtin_offsetof(gxx_attack, nvol) == 0x8 && __builtin_offsetof(gxx_attack, arg) == 0xc &&
+               __builtin_offsetof(gxx_attack, quiet) == 0x14 && __builtin_offsetof(gxx_attack, vols) == 0x18 &&
+               __builtin_offsetof(gxx_attack, contacts) == 0x1c, "gxx_attack");
+_Static_assert(__builtin_offsetof(gxx_proj, at) == 0xc && __builtin_offsetof(gxx_proj, d) == 0x18 &&
+               __builtin_offsetof(gxx_proj, f13) == 0x30 && __builtin_offsetof(gxx_proj, i15) == 0x38 &&
+               __builtin_offsetof(gxx_proj, f19) == 0x48 && __builtin_offsetof(gxx_proj, unk_1bc) == 0x5c &&
+               __builtin_offsetof(gxx_proj, fx) == 0x60 && sizeof(gxx_proj) == 0x68, "gxx_proj");
+_Static_assert(__builtin_offsetof(gxx_wade, frames) == 0xc && __builtin_offsetof(gxx_wade, light) == 0x14, "gxx_wade");
 #endif
 
 typedef struct gxx_mat {                  /* 0x184 bytes: a model's material as subs 23 / 26 touch it */

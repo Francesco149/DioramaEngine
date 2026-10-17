@@ -23,6 +23,7 @@
 #include "rscene.h"
 #include "rtext.h"
 #include "rparticles.h"
+#include "gparticle.h"
 
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
@@ -520,12 +521,12 @@ void mesh_update(gmeshobj *m)
     else if (kind == 1) mesh_queue1(m);                                 /* 0x48f720 */
 }
 
-/* PORT-DEBT(particle-calls, stub, 0x42a760): the particles' step (8 KB), 0x48fe50 and the attack's hit test (0x46f0a0) are
- * not ported — the port's own build steps no GoParticle */
-static void no_pstep(void *sys, void *p) {}
+/* PORT-DEBT(particle-calls, stub, 0x48fe50): 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips
+ * it */
+static void port_pstep(void *sys, void *p) { particle_step(sys, p); }
 static void no_p48fe50(void *p) {}
 static void port_phit(void *a, void *p, const float *at, float r) { hit_test((int32_t)(uintptr_t)a, p, at, r); }
-gparticle_calls g_gparticle_calls = { no_pstep, no_p48fe50, port_phit };
+gparticle_calls g_gparticle_calls = { port_pstep, no_p48fe50, port_phit };
 
 /* FUN_0048ff70: its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
  * local one, 0x48fe50 (+0x250, a whole sub-step), and with an attack (+0x264) on (+0x150): the hit sphere — the position
