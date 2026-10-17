@@ -14,22 +14,29 @@ typedef struct ghit_src {                 /* the attacker: any GoBase (a GoActor
     uint8_t unk_000[0x10];
     uint8_t cls;                          /* +0x010 the class (GoBase's constructor's: 1 GoActor, 11 GoLocusSword, 13 GoMesh,
                                            * 14 GoParticle, 19 GoXx; every vtable's slot 0, 0x426bf0, returns it) */
-    uint8_t unk_011[0x3f];
+    uint8_t unk_011;
+    uint16_t sub;                         /* +0x012 GoXx: its sub (11: 0x46db80 aims the knock-back by 0x4ae7a0, sound 76) */
+    uint8_t unk_014[0x3c];
     float pos[3];                         /* +0x050 (GoBase's position) */
-    uint8_t unk_05c[0xac];
+    uint8_t unk_05c[0x80];
+    float str;                            /* +0x0DC an actor's STR (pstats +0x08): the damage rolls' attack (0x46ce00 0x46cfd0
+                                           * 0x46d1e0) */
+    uint8_t unk_0e0[0x28];
     gcoll hit;                            /* +0x108 the hit volume (mask +0x10C: the target flags it hits) */
     float atk_add;                        /* +0x134 0x46ce00: added to the attack */
     float dmg_min;                        /* +0x138 0x46ce00: the least damage */
-    float unk_13c;                        /* +0x13C (0x44c3c0's 5th argument) */
-    uint8_t unk_140;                      /* +0x140 (its 8th) */
+    float unk_13c;                        /* +0x13C (0x44c3c0's 5th argument) the knock-back's factor (0x46db80) */
+    uint8_t unk_140;                      /* +0x140 (its 8th) the hit's weight: 0x46e930's reaction (1 medium, 2 heavy),
+                                           * 0x46db80's guard (above 1: none; 0: the attacker pushed back) */
     uint8_t element;                      /* +0x141 0x46ce00: the target's resistance by it (255: none) */
     uint8_t unk_142;
-    uint8_t unk_143;                      /* +0x143 (0x44c3c0's 9th argument) */
+    uint8_t unk_143;                      /* +0x143 (0x44c3c0's 9th argument) statuses a hit inflicts, by bit (0x46e930 →
+                                           * 0x44f620) */
     float orbit_ang;                      /* +0x144 given a point: the volume's centre at this angle (+ r) about it, */
     float orbit_r;                        /* +0x148 this far out (x, z), */
     float orbit_h;                        /* +0x14C this high */
     int32_t left;                         /* +0x150 the calls left that test (−1: forever, 0: none) */
-    int32_t unk_154;                      /* +0x154 (0x44c3c0 zeroes it) */
+    int32_t unk_154;                      /* +0x154 (0x44c3c0 zeroes it) bit 2: a landed hurt ends its tests (left 0) */
     uint8_t unk_158[8];
     gplayer *owner;                       /* +0x160 GoLocusSword's: the actor it belongs to */
 } ghit_src;
@@ -46,7 +53,11 @@ typedef struct ghit_tgt {                 /* a volume's owner 0x46d370 hits: a b
     uint8_t unk_0cc[8];                   /* +0x0CC the contact list (0x46ca80) */
     float max_hp;                         /* +0x0D4 (pstats' place; a critical's effect gets its address) */
     float hp;                             /* +0x0D8 */
-    uint8_t unk_0dc[0x84];
+    float str;                            /* +0x0DC (pstats') */
+    float def;                            /* +0x0E0 the damage rolls' defence (0x46ce00, 0x46d1e0; 999 or more: no minimum 1) */
+    uint8_t unk_0e4[8];
+    float resist[4];                      /* +0x0EC by element (pstats.unk_18; 0x46ce00: the damage × (1 − it), unchecked index) */
+    uint8_t unk_0fc[0x64];
     int32_t boss;                         /* +0x160 a weak spot's boss: 0..4 the first five, 6 the seventh, 7 the eighth (their
                                            * pools); 8: no hit sound */
     int32_t one;                          /* +0x164 the fifth boss's: a hit takes 1 */
@@ -60,6 +71,9 @@ _Static_assert(__builtin_offsetof(ghit_src, pos) == 0x50 && __builtin_offsetof(g
 _Static_assert(__builtin_offsetof(ghit_src, hit) == 0x108 && __builtin_offsetof(ghit_src, element) == 0x141 &&
                __builtin_offsetof(ghit_src, orbit_ang) == 0x144 && __builtin_offsetof(ghit_src, left) == 0x150 &&
                __builtin_offsetof(ghit_src, owner) == 0x160, "ghit_src");
+_Static_assert(__builtin_offsetof(ghit_src, sub) == 0x12 && __builtin_offsetof(ghit_src, str) == 0xdc, "ghit_src");
+_Static_assert(__builtin_offsetof(ghit_tgt, str) == 0xdc && __builtin_offsetof(ghit_tgt, def) == 0xe0 &&
+               __builtin_offsetof(ghit_tgt, resist) == 0xec, "ghit_tgt");
 _Static_assert(__builtin_offsetof(ghit_tgt, sub) == 0x12 && __builtin_offsetof(ghit_tgt, coll) == 0xa0 &&
                __builtin_offsetof(ghit_tgt, hp) == 0xd8 && __builtin_offsetof(ghit_tgt, boss) == 0x160 &&
                __builtin_offsetof(ghit_tgt, quiet) == 0x174, "ghit_tgt");
@@ -89,13 +103,13 @@ typedef struct ghit_calls {               /* the unported callees, one per retai
                      int32_t a9, int32_t a10);                    /* 0x46d82e → 0x4aaa60 (cdecl; a9, a10 char) */
     int32_t (*crit_cue)(int32_t k);                               /* 0x46d879 → 0x4d3dc0 (cdecl) */
     void *(*crit_fx)(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
-                     float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x46d930 → 0x429a20 (fx_spawn,
-                                                                                    * ported; cdecl; a6, a10, a12 char) */
+                     float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x46d930 → 0x429a20 (cdecl; a6, a10,
+                                                                                    * a12 char) */
     void (*crit_se)(int32_t id, const float *at);                 /* 0x46d93f → 0x4432f0 (gs_play_at, ported; cdecl) */
     void (*crit_text)(ghit_tgt *t, const char *s, int32_t rgb);   /* 0x46d94e → 0x46cc50 (usercall: t in ESI, s and rgb on
                                                                    * the stack, caller pops) */
     void *(*spark)(int32_t id, const float *at, const float *a3, const float *a4, int32_t a5, int32_t a6, const void *a7,
-                   float a8, float a9, int32_t a10, int32_t a11, int32_t a12);     /* 0x46dae1 → 0x429a20 (fx_spawn, ported) */
+                   float a8, float a9, int32_t a10, int32_t a11, int32_t a12);     /* 0x46dae1 → 0x429a20 */
     void (*hit_se)(int32_t id, const float *at);                  /* 0x46daff → 0x4432f0 (gs_play_at, ported) */
     void (*number)(int32_t v, const float *at, int32_t a3);       /* 0x46db12 → 0x46cd10 (cdecl) */
     int32_t (*particle_hit)(ghit_tgt *t, int32_t a, int32_t b, const float *at);   /* 0x46db31 → 0x48fb20 (thiscall,

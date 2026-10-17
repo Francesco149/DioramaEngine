@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**772 functions / 309,798 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (32.31% of bytes); 645 with an rhost hook.
+**793 functions / 318,284 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (33.19% of bytes); 658 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -279,6 +279,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4496d0` | `PoolManager4496D0__Remove_4496D0` | 100 | `pool_free` | src/gobj.c |
 | `0x449780` | `Vec3_Equal_449780` | 60 | `actor_vec3_eq` | src/gactmove.c, src/gactmove.h |
 | `0x4497c0` | `sub_4497C0` | 186 | `sweep_init` | src/gactmove.c, src/gactmove.h |
+| `0x449ac0` | `ActorObj449__AddDelta_449AC0` | 85 | `hit_stop` | src/gdamage.c, src/gdamage.h |
 | `0x44a590` | `sub_44A590` | 633 | `actor_place` | src/genemy_c.c, src/genemy_c.h |
 | `0x44a810` | `sub_44A810` | 3647 | `actor_move` | src/gactmove.c, src/gactmove.h |
 | `0x44b810` | `sub_44B810` | 2955 | `act_tick` | src/gacttick.c, src/gacttick.h |
@@ -299,6 +300,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44eed0` | `PoolManager44EED0__Remove_44EED0` | 100 | `pool_free` | src/gobj.c |
 | `0x44f1b0` | `ps_auras_44F1B0` | 1131 | `ps_auras` | src/pstats.c, src/pstats.h |
 | `0x44fdb0` | `sub_44FDB0` | 235 | `act_near_ground` | src/gactidle.c, src/gactidle.h |
+| `0x44fea0` | `sub_44FEA0` | 760 | `boost_add` | src/gdamage.c, src/gdamage.h |
 | `0x452730` | `state0_of_448F20_452730` | 801 | `actor_state0` | src/gactor.c, src/gactor.h |
 | `0x452c10` | `sub_452C10` | 2747 | `actor_draw_step` | src/gactdraw.c, src/gactdraw.h |
 | `0x4536d0` | `fsin_4536D0` | 9 |  | src/gai.c |
@@ -449,12 +451,26 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x46b910` | `sub_46B910` | 2268 | `enemy_ai49` | src/genemy_f.c, src/genemy_f.h |
 | `0x46c1f0` | `state49_of_448F20_46C1F0` | 243 | `actor_shell` | src/gactor.c |
 | `0x46c310` | `GoBase_426__GoBase_426_46C310` | 167 | `gobase_init` | src/geffect.c, src/geffect.h |
+| `0x46c3c0` | `fsin_46C3C0` | 9 |  | src/gdamage.c |
 | `0x46c3d0` | `fcos_46C3D0` | 9 |  | src/gactpush.c |
 | `0x46c450` | `sub_46C450` | 775 | `coll_test` | src/gactpush.c, src/gactpush.h |
+| `0x46c760` | `sub_46C760` | 59 | `hp_hud` | src/gdamage.c, src/gdamage.h |
+| `0x46c7a0` | `AddVal_46C7A0` | 148 | `hp_add` | src/gdamage.c, src/gdamage.h |
 | `0x46c840` | `AddVal_46C840` | 56 | `emel_add` | src/genemy_c.c, src/genemy_c.h |
 | `0x46c880` | `AddVal_46C880` | 69 | `gold_add` | src/genemy_c.c, src/genemy_c.h |
+| `0x46c8d0` | `sub_46C8D0` | 124 |  | src/gdamage.c |
+| `0x46c980` | `sub_46C980` | 86 | `exp_award` | src/gdamage.c, src/gdamage.h |
 | `0x46ca80` | `sub_46CA80` | 122 | `contact_seen` | src/gactpush.c, src/gactpush.h |
+| `0x46cb00` | `sub_46CB00` | 177 |  | src/gdamage.c, src/gdamage.h |
+| `0x46cbc0` | `sub_46CBC0` | 79 |  | src/gdamage.c |
+| `0x46cc50` | `sub_46CC50` | 182 |  | src/gdamage.c, src/gdamage.h |
+| `0x46cd10` | `ShowDamageNumberPopup_46CD10` | 234 | `dmg_number` | src/gdamage.c, src/gdamage.h |
+| `0x46ce00` | `sub_46CE00` | 464 | `dmg_roll` | src/gdamage.c, src/gdamage.h |
+| `0x46cfd0` | `sub_46CFD0` | 520 | `dmg_player` | src/gdamage.c, src/gdamage.h |
+| `0x46d1e0` | `sub_46D1E0` | 398 | `dmg_ally` | src/gdamage.c, src/gdamage.h |
 | `0x46d370` | `sub_46D370` | 2015 | `hit_object` | src/ghit.c, src/ghit.h |
+| `0x46db80` | `sub_46DB80` | 3494 | `hurt_actor` | src/gdamage.c, src/gdamage.h |
+| `0x46e930` | `sub_46E930` | 1369 | `hurt_player` | src/gdamage.c, src/gdamage.h |
 | `0x46ee90` | `sub_46EE90` | 282 | `hit_player` | src/ghit.c, src/ghit.h |
 | `0x46efb0` | `sub_46EFB0` | 226 | `hit_actor` | src/ghit.c, src/ghit.h |
 | `0x46f0a0` | `sub_46F0A0` | 908 | `hit_test` | src/ghit.c, src/ghit.h |
@@ -479,6 +495,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48f800` | `mesh_queue0_48F800` | 198 |  | src/gupdate.c |
 | `0x48f8d0` | `mesh_update_48F8D0` | 457 | `mesh_update` | src/gupdate.c, src/gupdate.h |
 | `0x48fb00` | `Obj48FB00__SetFloat_48FB00` | 20 |  | src/geffect.c, src/geffect.h |
+| `0x48fb20` | `Obj48FB20__Init_48FB20` | 63 | `particle_hit` | src/gdamage.c, src/gdamage.h |
 | `0x48fb60` | `MempoolAlloc_48FB60` | 234 | `pool_alloc` | src/gobj.c |
 | `0x48fd10` | `GoParticle__sub_48FD10` | 51 |  | src/geffect.c, src/geffect.h |
 | `0x48fd50` | `sub_48FD50` | 58 |  | src/geffect.c, src/geffect.h |
@@ -540,6 +557,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ab220` | `state8_of_4AE610_4AB220` | 507 | `xx_pic_update` | src/gxx.c, src/gxx.h |
 | `0x4ad1c0` | `GoXx__InitTarget_4AD1C0` | 70 |  | src/geffect.c, src/geffect.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
+| `0x4ae7a0` | `GoXx__GetTargetAngle_4AE7A0` | 80 |  | src/gdamage.c |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
 | `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | `xx_attack_update` | src/gxx.c, src/gxx.h |
@@ -633,6 +651,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3820` | `nnk_open_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `nnk_mount_overlay_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
 | `0x4d3bc0` | `input_clear_4D3BC0` | 39 | `input_clear` | src/rinput.c, src/rinput.h |
+| `0x4d3dc0` | `sub_4D3DC0` | 115 | `pad_cue` | src/gdamage.c, src/gdamage.h |
 | `0x4d3e40` | `fsin_4D3E40` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3f00` | `stick_angle_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
@@ -758,6 +777,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ecbb0` | `rt_glyph_slot_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
 | `0x4ecc10` | `rt_glyph_compact_4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |
 | `0x4ecc90` | `rt_glyph_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
+| `0x4edb50` | `Obj4EDB70__Dispatch1C_4EDB50` | 22 |  | src/gdamage.c |
+| `0x4edb70` | `Obj4EDB70__Dispatch20_4EDB70` | 18 |  | src/gdamage.c |
 | `0x4eef40` | `Obj4EEE__QueryAudioInterface_4EEF40` | 89 | `gs_eax_query` | src/gsound.c, src/gsound.h |
 | `0x4ef040` | `sub_4EF040` | 205 |  | src/gsound.c, src/gsound.h |
 | `0x4ef110` | `sub_4EF110` | 281 | `gs_wave_load` | src/gsound.c, src/gsound.h |

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**86 open debts** — stub 63, simplified 21, hardcode 0, scaffold 2
+**88 open debts** — stub 64, simplified 22, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -32,6 +32,8 @@
 | `aistep-calls` | stub | `0x4ab970` | src/gaistep.c:22 | the hit reaction's and the death's other effects (0x4ab970, 0x4a87a0, 0x4aaa60, |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:453 | the contacts' and the skip list's init (0x100 entries each through new[]) |
+| `ci-pow` | simplified | `0x4fa9e0` | src/gdamage.c:40 | MSVC's __CIpow (under rhost its SSE2 branch) is not ported — the C library's pow |
+| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:52 | the effects (0x429a20), bursts (0x4a9f90, 0x4a7dd0), blood (0x4aaa60), statuses |
 | `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:34 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `fxnew-calls` | stub | `0x4a12e0` | src/geffect.c:55 | the GoXx objects (0x4958c0, GoXx's constructor 0x4a12e0, the attack area's setup |

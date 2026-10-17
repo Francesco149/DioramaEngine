@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the combat damage chain
+- `src/gdamage.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_gdamage.inc`): the damage rolls, the player /
+  actor hurts, the boost gauge, the damage popups, the rumble, the particle's hit, the experience, the HP and its HUD, the
+  hit stop; ghit_src / ghit_tgt / gplayer / pstate / pcurve gain their fields. The hit test's own gates into these still
+  call retail (a follow-up: contexts given in the draft's report). Quirk #50.
+- Evidence: corpus --check PASS (16 new scrub sites); hybrid PASS (541 port fns, 9/9; 657 damage rolls, 170 player hits, 705 boosts, 886 numbers, 202 rumbles, 110 experience awards hooked).
+
 ## 2026-10-17 — the effect spawner
 - `src/geffect.c` (a worktree subagent's draft with its gates as `tools/rhost/rh_geffect.inc`): the effect spawner
   `FUN_00429a20` and 22 functions under it (constructors, placement, the table's children, particle systems, vector

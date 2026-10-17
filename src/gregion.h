@@ -336,7 +336,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
                                            * state 0 zeroes push_v; 0 / 5: a weak spot's hit fills no boost gauge (0x46d370) */
     float jump_v;                         /* +0x4CC the jump's vy (and its first rise) */
     float unk_4d0;                        /* +0x4D0 doubled with a champion's tint (0x42f5e0) */
-    uint8_t unk_4d4[4];
+    float knock_k;                        /* +0x4D4 while unk_58e: its hit's knock-back × it (0x46db80) */
     float unk_4d8;                        /* +0x4D8 (0x44cfd0: the hover's height over the ground) */
     float bob_t;                          /* +0x4DC the hover's bob phase (up 0.065 a call) */
     float centre_h;                       /* +0x4E0 */
@@ -358,8 +358,8 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t unk_58a[4];
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5; the motion step keeps y off the sweep */
     uint8_t rebound;                      /* +0x58F the edge guard's bounce: 1 at its start, up a whole sub-step, 0 at 21 */
-    int32_t unk_590;                      /* +0x590 */
-    uint8_t unk_594[4];
+    int32_t unk_590;                      /* +0x590 (0x46db80: non-zero lifted by a hit — up a step a hit, 0.15 − n/100) */
+    uint32_t hurt_t;                      /* +0x594 120 when a player-side hit lands (0x46e930) */
     float alpha;                          /* +0x598 the sprite's (0..1 → its diffuse's top byte) */
     float alpha_to;                       /* +0x59C alpha moves to it … */
     float alpha_rate;                     /* +0x5A0 … by this a call (0: still) */
@@ -571,6 +571,7 @@ _Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offse
                __builtin_offsetof(gplayer, ground_kind) == 0x57d && __builtin_offsetof(gplayer, tone) == 0x57e && __builtin_offsetof(gplayer, unk_584) == 0x584 &&
                __builtin_offsetof(gplayer, rebound) == 0x58f && __builtin_offsetof(gplayer, alpha) == 0x598 && __builtin_offsetof(gplayer, unk_677) == 0x677 &&
                __builtin_offsetof(gplayer, spr) == 0x870, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, knock_k) == 0x4d4 && __builtin_offsetof(gplayer, hurt_t) == 0x594, "gplayer");
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

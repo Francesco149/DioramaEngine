@@ -552,3 +552,14 @@ is full, not GoEffect's. `FUN_0042a680` compares ids 0x5E / 0x3B on the low byte
 The particle ring `FUN_00427c80` places x = r(cos − sin), z = r(cos + sin): a circle scaled by √2 and turned 45°.
 `FUN_0042a370` keeps trying allocations on a full pool and counts only the particles made. `FUN_00429440` turns a negative
 scale into its reciprocal. The id 12 / 60 GoXx spec writes pos.y and overwrites it with 0.25.
+
+## 50. Damage: the HP copy gets the max, the gauge cap reads one row on, a doubled rumble
+
+The combat damage chain (`src/gdamage.c`, from the asm 2026-10-17): `FUN_0046c7a0` writes the player's max HP, not the new
+HP, into players[0]'s stats copy whenever HP changes (the stats update hides it later); the boost gauge `FUN_0044fea0` caps
+at the level table's [n] + 1 — one entry past the sword's row, 3000 — while the HUD shows [n − 1] + 1, 3001; the rumble
+`FUN_004d3dc0` starts the new effect twice when one was already playing; the player's damage roll `FUN_0046cfd0` never
+reads its minimum and, with a tint byte (stats +0x31) other than 0xFF, forces the roll to 0.5 (a 50 % 0 or 1); a player
+hit's knock-back angle is measured from a point 65535 × the distance behind him along his heading — effectively his
+heading. The damage itself: pow(STR, 0.66) × (STR − DEF × 0.98 + 10 + atk) / 22.92 (crit +10 STR, status bit 5 −5), the
+resistance, the minimum, a floor with a chance of +1, at least 1 on Hard / Nightmare while DEF < 999, × 2 on a crit.

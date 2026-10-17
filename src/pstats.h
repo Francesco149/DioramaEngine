@@ -37,9 +37,11 @@ typedef struct pstate {                   /* retail 0x5799d0 */
     uint8_t unk_260[0x18];
     int32_t sword, armor, shield;         /* +0x278 worn ids (−1: none) */
     int32_t nacc;                         /* +0x284 accessory slots in use */
-    uint8_t unk_288[0x14];
+    uint8_t unk_288[4];
+    int32_t exp_cut;                      /* +0x28C non-zero: a flags16c bit-26 actor's Exp × 0.1 (0x46db80) */
+    uint8_t unk_290[0xc];
     int32_t unk_29c;                      /* +0x29C the spawn argument as the map load keeps it (0x5798dc) */
-    uint8_t unk_2a0[4];
+    int32_t no_boost;                     /* +0x2A0 non-zero: the boost gauge doesn't fill (0x44fea0) */
     int32_t emel;                         /* +0x2A4 the second counter on the status panel */
 } pstate;
 
@@ -67,6 +69,7 @@ _Static_assert(__builtin_offsetof(pstate, difficulty) == 0x25c && __builtin_offs
 _Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && __builtin_offsetof(pstate, unk_29c) == 0x29c && sizeof(pitem) == 184,
                "pstate");
 _Static_assert(__builtin_offsetof(pitem, price) == 0x20 && __builtin_offsetof(pitem, power) == 0x24, "pitem");
+_Static_assert(__builtin_offsetof(pstate, exp_cut) == 0x28c && __builtin_offsetof(pstate, no_boost) == 0x2a0, "pstate");
 #endif
 
 typedef struct pcurve {                   /* retail 0x578aa0: the status curves (the game's data; 0x440c00) */
@@ -74,7 +77,9 @@ typedef struct pcurve {                   /* retail 0x578aa0: the status curves 
     float unk_mul;                        /* +0x0C */
     uint8_t unk_10[4];
     float unk_add;                        /* +0x14 */
-    uint8_t unk_18[0x38];
+    float exp_dn, exp_up;                 /* +0x18 a kill's Exp ÷ exp_dn^(levels below the player) or × exp_up^(above, ≤ 3)
+                                           * (0x46c8d0) */
+    uint8_t unk_20[0x30];
     float hp[2], str[2], def[2];          /* +0x50 at level 1 / 60: lerped by (level − 1) / 59, floored */
     uint8_t unk_68[8];
     float exp[2];                         /* +0x70 a level's Exp: lo + (hi − lo) · l / 59, summed over l < level */
@@ -85,6 +90,7 @@ typedef struct pcurve {                   /* retail 0x578aa0: the status curves 
 } pcurve;
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(pcurve, hp) == 0x50 && __builtin_offsetof(pcurve, atk) == 0x8c && sizeof(pcurve) == 0x124, "pcurve");
+_Static_assert(__builtin_offsetof(pcurve, exp_dn) == 0x18 && __builtin_offsetof(pcurve, exp_up) == 0x1c, "pcurve");
 #endif
 
 extern pstate *g_ps;                      /* retail 0x5799d0 */
@@ -107,8 +113,7 @@ extern ps_update_refs g_ps_update;
 typedef struct ps_update_calls {          /* the unported callees, one per retail call site (rhost: retail call gates) */
     void *(*popup_new)(void *o);          /* 0x42eee3 → 0x490520 (thiscall: GoPopup's constructor) */
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, int32_t g, float h,
-                      float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (fx_spawn, ported; the
-                                                                    * level-up's effect) */
+                      float i, int32_t j, int32_t k, int32_t l);   /* 0x42efce → 0x429a20 (the level-up's effect) */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x42f03b →
                                            * 0x4283c0 (thiscall) */
     void (*popup_text)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x42f088 → 0x4901f0 (thiscall) */
@@ -121,8 +126,7 @@ void ps_update(void);                                              /* FUN_0042ec
 
 typedef struct ps_aura_calls {            /* the status auras' unported callees (rhost: retail call gates at 8 sites) */
     void *(*fx_spawn)(int32_t id, const float *a, const float *b, const float *c, int32_t e, int32_t f, const void *g, float h,
-                      float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e →
-                                                                    * 0x429a20 (fx_spawn, ported) */
+                      float i, int32_t j, int32_t k, int32_t l);   /* 0x44f25f 0x44f374 0x44f489 0x44f59e → 0x429a20 */
     void (*fx_xform)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x44f2d2
                                            * 0x44f3e7 0x44f4fc 0x44f611 → 0x4283c0 (thiscall) */
 } ps_aura_calls;
