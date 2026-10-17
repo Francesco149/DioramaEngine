@@ -1,6 +1,6 @@
 /* gload.h — the map change (retail `0x4405c0`, run by the frame glue's bit 0 before the next update): a continue's
  * checkpoint restored, the map's per-visit state reset, the regions reset (gregion.h), the archive tables swept
- * around the map load `0x43fac0` (unported: a retail call gate), the checkpoint taken after a load (`0x4457f0`).
+ * around the map load `0x43fac0` (map_load), the checkpoint taken after a load (`0x4457f0`).
  * Retail layout behind pointers; tools/rhost binds them. */
 #pragma once
 #include <stdint.h>
@@ -102,7 +102,7 @@ typedef struct gmapload_refs {            /* the map load's state outside the ga
 } gmapload_refs;
 extern gmapload_refs g_gmapload;
 
-typedef struct gmapload_calls {           /* the unported callees, one per retail call site (rhost: retail call gates) */
+typedef struct gmapload_calls {           /* the callees, one per retail call site (rhost: retail call gates) */
     void *(*demo_new)(void *o, int k);    /* 0x43fdb5 (title) 0x43fe0c 0x43fe64 0x43fea9 0x43fef1 0x43ff39 0x43ff81 (demo k)
                                            * → 0x498350 (thiscall: GoWndDemo's constructor) */
     void (*demo_start)(void *o, const char *map, int32_t k);   /* 0x43fe2c → 0x498da0 (thiscall) */
@@ -113,7 +113,7 @@ typedef struct gmapload_calls {           /* the unported callees, one per retai
     void (*xx_setup)(void *o, const float *v);   /* 0x4400fa → 0x4a4070 (thiscall: 11 floats copied) */
     void (*place)(gvisit *v, float yaw);  /* 0x440128 → 0x43f4a0 (gactnew.c player_place: the player placed at the entrance) */
     void (*u4c03c0)(void);                /* 0x440151 → 0x4c03c0 */
-    void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (the light set and its scale, 8 bytes) */
+    void (*u4d5d90)(const void *p);       /* 0x440223 → 0x4d5d90 (snd_env_set, ported: the light set and its scale, 8 bytes) */
 } gmapload_calls;
 extern gmapload_calls g_gmapload_calls;
 

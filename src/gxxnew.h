@@ -5,11 +5,11 @@
  * 0x4a9f90), ground decals (sub 4: 0x4aa2c0 — blood 0x4aaa60, drips 0x4aace0, footprints 0x4aae70), a blow (sub 10:
  * 0x4ae9d0, with its sub-20 light), puffs (sub 19: 0x4ab970) and the projectile (sub 17: 0x4b1fd0 → 0x4b1a10, with
  * its sub-16 attack area 0x4b75f0 and its frame's turn 0x41fad0); the decal's triangle callback 0x4a2dd0 (its mesh query
- * gshadow.c's 0x48ece0); sub 12 0x4ae810 (only the unported 0x4044c0 makes one). Each C++ `new` wraps the constructor in
- * an SEH try whose catch only frees the slot (0x403a60: the pool's free); the constructor cannot throw here, so the port
- * has no unwind. Retail globals behind pointers (also gxx.h g_gxx.down / airborne, geffect.h g_fxnew.xx_live 0x5b8fa8,
- * pstats.h g_ps_update.sword_lv, rfx.h g_imgtex, rlocus.h g_map_z, gupdate.h g_identity, gobj.h's pools); the callees that
- * need a context under rhost one pointer per call site; tools/rhost binds both (rh_gxxnew.inc). */
+ * gshadow.c's 0x48ece0); sub 12 0x4ae810 (only 0x4044c0, gmotobj.c mot_object, makes one). Each C++ `new` wraps the
+ * constructor in an SEH try whose catch only frees the slot (0x403a60: the pool's free); the constructor cannot throw
+ * here, so the port has no unwind. Retail globals behind pointers (also gxx.h g_gxx.down / airborne, geffect.h
+ * g_fxnew.xx_live 0x5b8fa8, pstats.h g_ps_update.sword_lv, rfx.h g_imgtex, rlocus.h g_map_z, gupdate.h g_identity, gobj.h's
+ * pools); the callees that need a context under rhost one pointer per call site; tools/rhost binds both (rh_gxxnew.inc). */
 #pragma once
 #include <stdint.h>
 #include "gobj.h"

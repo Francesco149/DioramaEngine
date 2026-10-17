@@ -40,9 +40,10 @@ typedef struct gupdate_refs {             /* where its inputs live (retail addre
 } gupdate_refs;
 extern gupdate_refs g_gupdate;
 
-typedef struct gupdate_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
+typedef struct gupdate_calls {            /* the callees, one per retail call site (rhost: retail call gates) */
     void (*ta_start)(void);               /* 0x438300 → 0x4a0a20 */
-    void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` */
+    void (*vupdate)(gobj *o, uint32_t site);   /* an object's virtual update `call [vt+8]` at retail call site `site` (the
+                                           * port's own build: its vtable's slot 2) */
 } gupdate_calls;
 extern gupdate_calls g_gupdate_calls;
 

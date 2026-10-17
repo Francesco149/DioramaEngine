@@ -3,6 +3,15 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the port's own build: stub defaults wired to the ports
+- A worktree subagent's sweep of every `*_calls` initializer against the callee its header names: the damage chain's six
+  effect pointers (`fx_spawn`), the map load's sound environment (`snd_env_set`), the GoActor-state and GoXx-sub
+  dispatchers (tables of the ported states / subs; the template states checked against retail's 74-entry table) and the
+  game update's virtual update now call the ports in the port's own build; the remaining stubs (callees unported) are
+  FRONT's port-build list. rhost rebinds every pointer: unchanged.
+- Evidence: hybrid PASS (654 port fns, 9/9: rhost unaffected); `rhost.py port --frames 900` boots and pumps as before
+  (the pools are still never built).
+
 ## 2026-10-17 — the AniScript's object handlers; skeletal animation; the listener
 - `src/gmotobj.c`, `src/ranimstep.c` (a worktree subagent's draft): the AniScript's object / locus / effect / projectile
   handlers with GoLocusSword's constructor and set-up (PORT-DEBT motion-calls retired; GoXx sub 11's set-up 0x4b0680 and

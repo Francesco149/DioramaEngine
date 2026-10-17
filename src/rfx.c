@@ -384,8 +384,8 @@ void sky_update(rsky *s)
     r->arg = (uint32_t)(uintptr_t)s;
 }
 
-/* PORT-DEBT(effect-calls, stub, 0x426e10): an effect's one-time check (its id 0x9B spawns 0x4aaa60) is not ported — the
- * port's own build skips it */
+/* PORT-DEBT(effect-calls, stub, 0x426e10): an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c
+ * xx_blood, ported) is not ported — the port's own build skips it */
 static void no_check(geffect *e) {}
 geffect_calls g_geffect_calls = { no_check };
 static gplayer *s_fx_player;

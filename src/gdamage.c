@@ -12,6 +12,7 @@
 #include "crt.h"
 #include "crtm.h"
 #include "gai.h"
+#include "geffect.h"
 #include "genemy_c.h"
 #include "genemy_d.h"
 #include "gmath.h"
@@ -41,17 +42,15 @@ gdamage_refs g_gdamage = { s_players, s_crit_tab, &s_no_crit, &s_hurt, &s_dmg_mu
                            &s_crit_once, s_crit_rgb, "CRITICAL", s_gauge, s_full, s_boost_fx, &s_at_once, s_at, &s_cue,
                            &s_pad_on, &s_fx_on, s_pad_fx };
 
-/* PORT-DEBT(gdamage-calls, stub, 0x429a20): the effects (0x429a20) and a particle's hit start (0x42a260) are not ported —
- * the port's own build spawns none of them */
-static void *no_fx(int32_t id, const float *at, const float *rot, const float *scale, int32_t a5, int32_t a6, const void *a7,
-                   float a8, float a9, int32_t a10, int32_t a11, int32_t a12) { return 0; }
+/* PORT-DEBT(gdamage-calls, stub, 0x42a260): a particle's hit start (0x42a260) is not ported — the port's own build starts
+ * none (0 returned) */
 static int32_t no_phit(void *self, void *o, int32_t a, const void *b, const void *c) { return 0; }
 gdamage_calls g_gdamage_calls = {
     crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow,
     dmg_player, dmg_ally, dmg_text, status_add, pl_revive, boost_add, sweat, xx_blood, dmg_number, particle_hit,
-    dmg_roll, no_fx, xx_bounce_burst, no_fx, no_fx, no_fx, no_fx, dmg_text, exp_award, ps_update, boost_add, sweat,
-    xx_bounce_burst, dmg_number, particle_hit,
-    no_fx,
+    dmg_roll, fx_spawn, xx_bounce_burst, fx_spawn, fx_spawn, fx_spawn, fx_spawn, dmg_text, exp_award, ps_update, boost_add,
+    sweat, xx_bounce_burst, dmg_number, particle_hit,
+    fx_spawn,
     popup_new, popup_set, popup_new, popup_set, xx_dust, no_phit,
 };
 

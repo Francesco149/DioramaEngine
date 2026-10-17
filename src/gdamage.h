@@ -80,12 +80,12 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     /* 0x46db80 (SEH; sub esp 50h; ebx, ebp, esi, edi; the cookie: its call sites at entry − 0x70) */
     int32_t (*act_roll)(ghit_src *a, ghit_tgt *t, float atk_add, float dmg_min, int32_t element, int32_t crit);
                                           /* 0x46dc38 → 0x46ce00 (port: entry − 0x8c) */
-    gdm_fx_fn *guard_fx;                  /* 0x46e0c4 → 0x429a20 */
+    gdm_fx_fn *guard_fx;                  /* 0x46e0c4 → 0x429a20 (fx_spawn, ported) */
     gdm_burst_fn *guard_burst;            /* 0x46e110 → 0x4a9f90 (xx_bounce_burst, ported) */
-    gdm_fx_fn *guard_fx72;                /* 0x46e195 → 0x429a20 */
-    gdm_fx_fn *lift_fx;                   /* 0x46e2b0 → 0x429a20 */
-    gdm_fx_fn *float_fx;                  /* 0x46e35a → 0x429a20 */
-    gdm_fx_fn *crit_fx;                   /* 0x46e580 → 0x429a20 */
+    gdm_fx_fn *guard_fx72;                /* 0x46e195 → 0x429a20 (fx_spawn, ported) */
+    gdm_fx_fn *lift_fx;                   /* 0x46e2b0 → 0x429a20 (fx_spawn, ported) */
+    gdm_fx_fn *float_fx;                  /* 0x46e35a → 0x429a20 (fx_spawn, ported) */
+    gdm_fx_fn *crit_fx;                   /* 0x46e580 → 0x429a20 (fx_spawn, ported) */
     void (*act_text)(ghit_tgt *t, const char *s, int32_t rgb);   /* 0x46e59a → 0x46cc50 (port: − 0xb4) */
     float (*act_exp)(float exp, int32_t plv, int32_t tlv);   /* 0x46e63d → 0x46c980 (port: − 0x80) */
     void (*act_stats)(void);              /* 0x46e698 → 0x42ecf0 (pstats.c ps_update: its context − 0x74) */
@@ -95,7 +95,7 @@ typedef struct gdamage_calls {            /* one per retail call site (rhost: re
     void (*act_number)(int32_t v, const float *at, int32_t rgb);   /* 0x46e8da → 0x46cd10 (port: − 0x80) */
     int32_t (*act_phit)(void *o, int32_t a, const void *b, const void *c);   /* 0x46e908 → 0x48fb20 (port: − 0x80) */
     /* 0x44fea0 (SEH; sub esp 34h; ebx, ebp, esi, edi; the cookie: entry − 0x54) */
-    gdm_fx_fn *boost_fx;                  /* 0x45004c → 0x429a20 */
+    gdm_fx_fn *boost_fx;                  /* 0x45004c → 0x429a20 (fx_spawn, ported) */
     /* the leaves (their entry contexts) */
     void *(*text_new)(void *o);           /* 0x46cc94 → 0x490520 (gpopup.c popup_new; thiscall; 0x46cc50's entry − 0x20) */
     void (*text_set)(void *o, int32_t a, const char *s, uint32_t rgb, float scale);   /* 0x46ccf1 → 0x4901f0 (popup_set;

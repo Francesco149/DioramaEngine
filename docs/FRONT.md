@@ -147,8 +147,17 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   GoParticle's step (`src/gparticle.c`), the AniScript's object handlers and GoMesh's skeletal animation (`src/gmotobj.c`,
   `src/ranimstep.c`), MSVC's SSE2 math (`src/crtm.c`, `rhost.py crtcheck`). Next (drafts in progress): the script
   interpreter `0x491660` (its body, and its ~140 callees in two halves), GoLocusSword's update `0x48dfd0` with GoXx sub 11's
-  set-up `0x4b0680`, and the port's own build's stub defaults whose callees are ported (a wiring sweep: rhost can't see
-  those — `rhost.py port` is their only check).
+  set-up `0x4b0680`.
+- ☐ The port's own build (`rhost.py port` is its only check: rhost rebinds every pointer). Wired 2026-10-17: every
+  `*_calls` default whose callee is ported, the GoActor-state / GoXx-sub dispatchers, the virtual update. It still runs
+  no game: the pools are never built (PORT-DEBT app-init: `0x4347d0` with the app init). Unported callees its defaults
+  still stub (the gap): the interpreter `0x491660` and GoScript's `0x490b30` / `0x490bf0` / `0x490bc0` / `0x491020`;
+  GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 27 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
+  27–32; the map load's demo / title windows `0x498350` / `0x498da0` / `0x499520`, the sound fades `0x4d54f0` /
+  `0x4d4e30` / `0x4d50a0`, the texture sweep `0x4dc250`; the windows' steps `0x49bd50` / `0x49d0a0`, the dialog pick
+  `0x49a750`, the text object `0x4df590`; the frame's `0x40ae30` / `0x4d3bf0` / `0x40bfc0`, the pause `0x49ba10` /
+  `0x49bb60`, the fade `0x43dcb0`; the map lookup `0x440b30`; `0x41f8a0` / `0x41fdc0` (aim / turn), `0x4ba010` (the
+  mirror), `0x4de640` (a banner's texture), `0x4eee90` (the sound environment), `0x4f17f0` (the resolve pass).
   Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's
   time-attack menu), GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
   never runs).

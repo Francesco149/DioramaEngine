@@ -32,8 +32,8 @@
 | `act-tick-calls` | stub | `0x440b30` | src/gacttick.c:44 | the map lookup (0x440b30) is not ported — the port's own build finds no map |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
-| `gdamage-calls` | stub | `0x429a20` | src/gdamage.c:44 | the effects (0x429a20) and a particle's hit start (0x42a260) are not ported — |
-| `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:7 | the interpreter, the demo window's states (0x499cb0 0x499a80), the actors' kind |
+| `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
+| `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:9 | the interpreter (0x491660), the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:35 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `fxnew-calls` | stub | `0x4958c0` | src/geffect.c:58 | the GoXx of ids 110 / 200 (0x4958c0) is not ported — the port's own build makes |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
@@ -42,12 +42,12 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
-| `diff-mul-range` | simplified | `0x440760` | src/gload.c:138 | a difficulty past 2 makes retail read the floats after the |
-| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:253 | retail's EH frame frees a window's slot if its constructor throws; the |
-| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:331 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
-| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:332 | an unknown music throws RuntimeError in retail; the port goes on |
-| `gload-calls` | stub | `0x4d54f0` | src/gload.c:38 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
-| `mapload-calls` | stub | `0x498350` | src/gload.c:51 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
+| `diff-mul-range` | simplified | `0x440760` | src/gload.c:137 | a difficulty past 2 makes retail read the floats after the |
+| `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:252 | retail's EH frame frees a window's slot if its constructor throws; the |
+| `bgm-calls` | stub | `0x4d50a0` | src/gload.c:330 | the music's fade (0x4d4e30) and start are not ported — the port's own build plays |
+| `bgm-missing` | stub | `0x43dfa0` | src/gload.c:331 | an unknown music throws RuntimeError in retail; the port goes on |
+| `gload-calls` | stub | `0x4d54f0` | src/gload.c:39 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
+| `mapload-calls` | stub | `0x498350` | src/gload.c:52 | the title's and the demos' windows (0x498350 0x498da0 0x499520), GoXx's |
 | `rterror-report` | stub | `0x4c3f70` | src/gmotion.c:45 | retail formats the message from E_FAIL (0x80004005) and the text |
 | `locus-update` | stub | `0x48dfd0` | src/gmotobj.c:39 | not ported — under the port's own build a trail neither moves, fades, hits nor |
 | `motobj-subs` | stub | `0x4b0680` | src/gmotobj.c:56 | GoXx sub 11's set-up (0x4b0680, 3.2 KB) is not ported — under the port's own |
@@ -60,10 +60,10 @@
 | `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:33 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:40 | the time attack's start and the objects' virtual updates are not ported — the port's own build calls nothing there |
-| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:531 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
+| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:40 | the time attack's start (0x4a0a20) is not ported — the port's own build calls |
+| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:532 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
-| `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (the line's callback, its label's script 0x43e070) is not ported — the |
+| `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `rterror-report` | stub | `0x4c3f70` | src/gwnddialognew.c:129 | retail formats the message from the status code alone (300-byte |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
@@ -78,7 +78,7 @@
 | `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
 | `rterror-report` | stub | `0x4c3f70` | src/rdevice.c:355 | retail formats the message with the status code (300-byte buffer) |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
-| `effect-calls` | stub | `0x426e10` | src/rfx.c:387 | an effect's one-time check (its id 0x9B spawns 0x4aaa60) is not ported — the |
+| `effect-calls` | stub | `0x426e10` | src/rfx.c:387 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c |
 | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's |
 | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:141 | a difficulty past 2 makes retail read the |
 | `menu-grids` | stub | `0x558738` | src/rmenu.c:18 | the slot grids' initial .data contents (0x558738..0x5598a8: |

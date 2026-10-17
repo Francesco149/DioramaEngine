@@ -29,7 +29,7 @@ typedef struct gwnddialog_calls {         /* the unported callees, one per retai
     void (*se_ok)(int32_t id, int32_t b);     /* 0x49b627 → 0x4432a0 (gs_play, ported; cdecl: the sound effect;
                                                * (0, 0x400)) */
     void (*pick)(rdialog *w, int32_t line);   /* 0x49b663 → 0x49a750 (thiscall, ret 4: the line's callback, its label run
-                                               * by 0x43e070) */
+                                               * by 0x43e070 — gscript.c script_start, ported) */
     void (*se_cancel)(int32_t id, int32_t b); /* 0x49b68f → 0x4432a0 (gs_play, ported; (1, 0x400)) */
     void (*pick_cancel)(rdialog *w, int32_t line);   /* 0x49b6a0 → 0x49a750 (the cancel line) */
     void (*se_tick)(int32_t id, int32_t b);   /* 0x49b7f5 → 0x4432a0 (gs_play, ported; (12, 0x400)) */

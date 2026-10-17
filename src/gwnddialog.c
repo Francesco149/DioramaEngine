@@ -13,11 +13,11 @@
 
 static void dialog_cb(drawrec *r, uint32_t arg) { dialog_draw(r, (rdialog *)(uintptr_t)arg); }
 static uint8_t s_paused, s_whole, s_follow;
-static char s_label[0x50];                /* (not gload.c's: the port's own build dispatches no virtual update yet) */
+static char s_label[0x50];                /* (not gload.c's: its reader, the pick 0x49a750, is unported) */
 gwnddialog_refs g_gwnddialog = { &s_paused, &s_whole, &s_follow, &rinput_idx, rinput_slots, &rcursor_obj.mouse,
                                  &rcursor_obj.moved, s_label, dialog_cb };
-/* PORT-DEBT(dialog-calls, stub, 0x49a750): the pick (the line's callback, its label's script 0x43e070) is not ported — the
- * port's own build picks nothing */
+/* PORT-DEBT(dialog-calls, stub, 0x49a750): the pick (0x49a750: the line's callback; its label's script started by 0x43e070,
+ * gscript.c script_start, ported) is not ported — the port's own build picks nothing */
 static void no_pick(rdialog *w, int32_t line) {}
 gwnddialog_calls g_gwnddialog_calls = { gs_play, no_pick, gs_play, no_pick, gs_play };
 
