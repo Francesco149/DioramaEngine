@@ -55,7 +55,7 @@ typedef struct gactor_calls {             /* the unported callees (rhost: retail
     void (*move)(gplayer *a);             /* the motion step (gactmove.c actor_move; rhost: its entry context) */
     void (*push)(gplayer *a);             /* the push-apart (gactpush.c act_push) */
     int32_t (*hit)(int32_t players, void *o, const float *at, float r);   /* → 0x46f0a0 (cdecl) */
-    void (*u44b810)(gplayer *a);          /* → 0x44b810 */
+    void (*u44b810)(gplayer *a);          /* the upkeep (gacttick.c act_tick; rhost: its entry context) */
     void (*draw)(gplayer *a);             /* the draw step (gactdraw.c actor_draw_step; a tail call; state 0: a call) */
     void (*state1)(gplayer *a);           /* AS_BF4's tail call → 0x44e870 (actor_state1, while unported callers) */
     void (*dying1)(gplayer *a);           /* state 1's → 0x44d0e0 */

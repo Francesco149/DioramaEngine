@@ -5,6 +5,7 @@
 #include "gobj.h"
 #include "gupdate.h"
 #include "pacer.h"
+#include "pstats.h"
 #include "rflush.h"
 #include "rfx.h"
 #include "rhud.h"
@@ -15,17 +16,28 @@
 static void particle_cb(drawrec *r, uint32_t arg) { fx_particle_draw(r, (rfx_particle *)(uintptr_t)arg); }
 static void banner_cb(drawrec *r, uint32_t arg) { banner_draw(r, (rbanner *)(uintptr_t)arg); }
 static void spin_cb(drawrec *r, uint32_t arg) { fx_spin_draw(r, (rfx_spin *)(uintptr_t)arg); }
-static uint8_t s_paused, s_whole, s_follow, s_flash;
-static uint32_t s_flash_rgb;
+static uint8_t s_paused, s_whole, s_follow, s_prints_all;
+static uint32_t s_print_rgb;
 static gplayer *s_players[3];
-gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_flash, &s_flash_rgb,
-                   particle_cb, banner_cb, spin_cb };
-/* PORT-DEBT(xx-calls, stub, 0x46f0a0): the hit test and the attack's start (0x44c3c0) are not ported — the port's own build
- * hits nothing */
+static int32_t s_inside;
+static uint32_t s_fx_guard;
+static float s_fx_at[3];
+static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f }, s_zero3[3];
+gxx_refs g_gxx = { &s_paused, &s_whole, &s_follow, s_players, &s_prints_all, &s_print_rgb,
+                   particle_cb, banner_cb, spin_cb, &s_inside, &s_fx_guard, s_fx_at, s_ones3, s_zero3 };
+/* PORT-DEBT(xx-calls, stub, 0x46f0a0): the hit test, the attack's start (0x44c3c0), the spring's sounds, effects and heal
+ * (0x4432a0, 0x429a20, 0x46c7a0, 0x44e990, 0x46c760, 0x4283c0) are not ported — the port's own build hits and heals nothing */
 static int32_t no_hit(int32_t players, void *o, const float *at, float r) { return 0; }
 static void no_attack(void *o, int32_t a, int32_t b, int32_t c, float d, float e, float f, int32_t g, int32_t h, int32_t i,
                       int32_t j) {}
-gxx_calls g_gxx_calls = { no_hit, no_attack, no_hit };
+static void no_se(int32_t id, int32_t b) {}
+static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
+                   float e, int32_t f, int32_t g, int32_t h) { return 0; }
+static void no_k(int32_t k) {}
+static uint8_t no_heal(float v) { return 0; }
+static void no_v(void) {}
+static void no_fix(void *fx, const void *m, const float *at, const float *a, const float *b, int32_t k) {}
+gxx_calls g_gxx_calls = { no_hit, no_attack, no_hit, no_se, no_fx, no_k, no_heal, no_v, ps_update, no_se, no_fx, no_fix };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
@@ -133,17 +145,17 @@ static void floor_hit(gxx *o, gplayer *p)
     const float r = xf32((long double)f->radius * 0x1.19999ap-2);        /* .rdata 0x534aa8: (double)0.275f */
     if (!((long double)r * r >= (long double)dz * dz + (long double)dx * dx)) return;
     if (f->white) {
-        *g_gxx.flash = 55;
-        *g_gxx.flash_rgb = 0xffffffu;
+        *g_gxx.prints_all = 55;
+        *g_gxx.print_rgb = 0xffffffu;
     } else {
-        *g_gxx.flash_rgb = f->rgb;
-        p->unk_475 = 45;
+        *g_gxx.print_rgb = f->rgb;
+        p->prints = 45;
     }
 }
 
 /* FUN_004a32a0 (sub 4): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
- * end ≤ t unless kept — and, hitting, on a whole sub-step each player standing on it is hit (the screen flashes white, or
- * the flash takes its colour and the player's +0x475 is 45); drawing, its triangles go to the scene's list (as many as the
+ * end ≤ t unless kept — and, hitting, on a whole sub-step each player standing on it is marked (white: every actor leaves
+ * white footprints for 55 frames; else the footprints take its colour and the player leaves 45 of them); drawing, its triangles go to the scene's list (as many as the
  * list has room for: dead at none), each vertex's alpha its weight × the alpha (faded in over the first 6, out over the last
  * 50 unless kept) as (1 + a)'s float bits << 9 (255 at a = 1) */
 void xx_floor_update(gxx *o)
@@ -290,4 +302,67 @@ void xx_light_update(gxx *o)
     const float tb = xf32(((long double)l->b[k + 1] - l->b[k]) * s + l->b[k]);
     const float ta = xf32((long double)s * ((long double)l->a[k + 1] - l->a[k]) + l->a[k]);
     rs_light_set((int32_t)l->light, o->pos, c, ta, tb);
+}
+
+/* FUN_004a19d0 (sub 18: a healing spring; a C++ EH frame for its function-static, a /GS cookie): on whole unfrozen
+ * sub-steps, cooling down (+0x160) it counts down; else with the player within 1.4 of it in xz (dx² + dz² < (double)1.96f,
+ * NaN: out — out, the inside flag 0x579ce8 cleared) and |dy + 1| < 0.5 (a float): entering, the flag set and sound 18; the
+ * effect's static point (0, −1, 0) set once; a cool-down of 15; effect 0xBF at it; the player alive (hp ≥ 1, ordered):
+ * 0x44e990(2), and if 0x46c7a0 heals (999): 0x46c760, the stats dirty | 0x75 recomputed (ps_update), sound 88, effect 100
+ * fixed to the player (0x4283c0); then the partners alive (hp ≥ 1) back to their max HP */
+void xx_spring_update(gxx *o)
+{
+    const gxx_refs *g = &g_gxx;
+    const gxx_calls *c = &g_gxx_calls;
+    if (*g->paused || !*g->whole) return;
+    if (o->u.spring.cool) { o->u.spring.cool--; return; }
+    gplayer *p = g->players[0];
+    if (!p) return;
+    const float dx = xf32((long double)o->pos[0] - p->pos[0]);
+    const float dy = xf32((long double)o->pos[1] - p->pos[1]);
+    const float dz = xf32((long double)o->pos[2] - p->pos[2]);
+    if (!((long double)dz * dz + (long double)dx * dx < 0x1.f5c29p+0)) {   /* .rdata 0x534a50 (double)1.96f */
+        *g->inside = 0;
+        return;
+    }
+    const float ady = xf32(__builtin_fabsl(xf32((long double)dy + 1.0)));
+    if (!(ady < 0.5f)) return;                                          /* .rdata 0x52c64c */
+    if (!*g->inside) {
+        *g->inside = 1;
+        c->se_enter(18, 0x400);
+    }
+    if (!(*g->fx_guard & 1)) {
+        *g->fx_guard |= 1;
+        g->fx_at[0] = 0.0f;
+        g->fx_at[1] = -1.0f;                                            /* .rdata 0x52f828 */
+        g->fx_at[2] = 0.0f;
+    }
+    o->u.spring.cool = 15;
+    float ones[3], zeros[3];
+    memcpy(ones, g->ones3, 12);                                         /* .rdata 0x537380 */
+    memcpy(zeros, g->zero3, 12);                                        /* .rdata 0x537390 */
+    c->effect_spring(0xbf, o->pos, zeros, ones, 0, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+    if (g_ps->stats.hp >= 1.0f) {                                       /* fld1; fcomp hp: test ah 41h, jp (NaN: none) */
+        c->u44e990(2);
+        if (c->heal(999.0f)) {                                          /* .rdata 0x52fbec */
+            c->u46c760();
+            g_ps->dirty |= 0x75u;
+            c->stats_update();                                          /* ps_update (pstats.c) */
+            c->se_heal(88, 0x400);
+            float ones2[3], zeros2[3];
+            memcpy(ones2, g->ones3, 12);
+            memcpy(zeros2, g->zero3, 12);
+            void *fx = c->effect_heal(100, g->fx_at, zeros2, ones2, 0, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+            if (fx) {
+                float ones3[3], zeros3[3];
+                memcpy(ones3, g->ones3, 12);
+                memcpy(zeros3, g->zero3, 12);
+                c->fix_to(fx, (uint8_t *)p + 0x20, g->fx_at, zeros3, ones3, 2);
+            }
+        }
+    }
+    for (int k = 1; k < 3; k++) {
+        gplayer *q = g->players[k];
+        if (q && q->stats.hp >= 1.0f) q->stats.hp = q->stats.max_hp;   /* fld; fstp: the float's bits through x87 */
+    }
 }

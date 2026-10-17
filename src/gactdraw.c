@@ -271,7 +271,7 @@ static void sprite_draw(gplayer *a, const float *P)
             r->tex = tex0;
             r->verts = a->shade;
         }
-        if ((a->unk_46d || a->unk_46e) && a->spr.paired) {
+        if ((a->wading || a->under) && a->spr.paired) {
             memcpy(a->shade2, a->shade, sizeof a->shade2);             /* (stale when the first record failed) */
             const uint32_t tex1 = (uint32_t)(uintptr_t)a->spr.tex[1].tex;
             key0 = (int32_t)(g_rspecial->seq++ & 0xffffffu);

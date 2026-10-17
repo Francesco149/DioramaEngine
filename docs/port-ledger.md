@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**546 functions / 196,100 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (20.45% of bytes); 440 with an rhost hook.
+**550 functions / 199,922 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (20.85% of bytes); 442 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -212,6 +212,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x447270` | `str_subst_apply_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
 | `0x448ca0` | `ActorObj448__GetElementValue_448CA0` | 56 | `mot_value` | src/gactmove.c, src/gactmove.h |
 | `0x448da0` | `obj_dec_counts_448DA0` | 47 | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
+| `0x448de0` | `fsin_448DE0` | 9 |  | src/gacttick.c |
+| `0x448df0` | `fcos_448DF0` | 9 |  | src/gacttick.c |
 | `0x448ed0` | `actor_kill_448ED0` | 70 | `actor_kill` | src/gobj.c, src/gobj.h |
 | `0x448f20` | `actor_update_448F20` | 15 | `actor_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x448f30` | `gcam_subject_448F30` | 126 | `gcam_subject` | src/gregion.c, src/gregion.h |
@@ -220,6 +222,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x449780` | `Vec3_Equal_449780` | 60 | `actor_vec3_eq` | src/gactmove.c, src/gactmove.h |
 | `0x4497c0` | `sub_4497C0` | 186 | `sweep_init` | src/gactmove.c, src/gactmove.h |
 | `0x44a810` | `sub_44A810` | 3647 | `actor_move` | src/gactmove.c, src/gactmove.h |
+| `0x44b810` | `sub_44B810` | 2955 | `act_tick` | src/gacttick.c, src/gacttick.h |
 | `0x44c3a0` | `fsin_44C3A0` | 9 |  | src/gactpush.c |
 | `0x44c3b0` | `fcos_44C3B0` | 9 |  | src/gactpush.c |
 | `0x44c4b0` | `sub_44C4B0` | 2697 | `act_push` | src/gactpush.c, src/gactpush.h |
@@ -347,6 +350,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49e040` | `wndtext_draw_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x49e700` | `wndtext_update_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
 | `0x4a0590` | `title_rank_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
+| `0x4a19d0` | `state18_of_4AE610_4A19D0` | 849 | `xx_spring_update` | src/gxx.c, src/gxx.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |

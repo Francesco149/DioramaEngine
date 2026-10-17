@@ -175,7 +175,7 @@ void actor_move(gplayer *a)
     if (!a->unk_46f) {
         if (!a->on_ground) vel[1] = actor_fall_curve(vel[1]);
         float lo = -0x1.4cccccp-1f;                                  /* .rdata 0x530fa4: −0.65f */
-        if (a->unk_46e) {
+        if (a->under) {
             if (vel[1] > 0x1.99999ap-4) vel[1] = 0x1.99999ap-4f;     /* fcomp qword 0x52fde0: jne on C0|C3 (NaN: kept);
                                                                       * 0x530fa0 */
             lo = -0x1.99999ap-5f;                                    /* 0x52fbe8: −0.05f */
@@ -333,8 +333,8 @@ void actor_move(gplayer *a)
     } else {
         const float h = xf32((long double)p[1] - a->unk_408);       /* +0x30 (p: the old position on the plain move) */
         float pad = 0x1.47ae14p-7f;                                  /* +0x34 .rdata 0x52fe50: 0.01f */
-        if (!a->unk_46e && 0.0f >= a->vy) pad = 0x1.99999ap-2f;      /* fcom: jne on C0 (NaN: 0.01); 0x530f90: 0.4f */
-        const float grav = a->unk_46e ? 0x1.82a994p-7f : 0x1.13404ep-6f;   /* 0x530f8c 0.0118f / 0x530f88 0.0168f */
+        if (!a->under && 0.0f >= a->vy) pad = 0x1.99999ap-2f;      /* fcom: jne on C0 (NaN: 0.01); 0x530f90: 0.4f */
+        const float grav = a->under ? 0x1.82a994p-7f : 0x1.13404ep-6f;   /* 0x530f8c 0.0118f / 0x530f88 0.0168f */
         const float vy = xf32((long double)a->vy - xf32((long double)grav * STEP));
         a->vy = vy;
         if (-0.5f > vy) {                                            /* fcom: jne on C0|C3 (NaN: kept); 0x52fe54 */

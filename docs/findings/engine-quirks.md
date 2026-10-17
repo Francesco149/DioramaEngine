@@ -409,3 +409,13 @@ halved again together with the paired quad after both are queued (a quarter-colo
 key0 is also the main sprite's (its own sequence number is drawn first). The added colour (the floor's tone, the blend,
 the tint's pulse) is clamped only above 255: a negative channel ORs its sign bits over the others. The shadow is cast when
 the sprite is culled too, with the previous frame's alpha.
+
+## 36. 0x579984 / 0x579988 are the footprints', and a splash is silent in one map
+
+The actors' upkeep `FUN_0044b810` (`src/gacttick.c`, from the asm 2026-10-17): while 0x579984 counts (a white GoXx floor sets
+it to 55) every actor's ground kind is 10 and it leaves 2 × 0x579984 footprints in 0x40ff00 — overwriting the floor's own
+0xffffff in 0x579988, the footprints' colour (also 0x101820 when an actor walks out of water, a coloured floor's rgb). The
+water (0x579944 == 1): a probe 50 up from the feet less 0.25 sets wading (0.35..2 deep) and under (over 1.1); a splash's
+sound is skipped in the map named "s_05\s_0550\" (looked up by name on every splash, 0x440b30) unless 0x579d1c or 0x579cd0;
+mode 2 (everything under water) has no writer in this build. A push along the heading (+0x4C4 calls) is in view space only
+for the player. GoXx sub 18 (the spring, `FUN_004a19d0`) heals the partners to full whenever the player stands in it.

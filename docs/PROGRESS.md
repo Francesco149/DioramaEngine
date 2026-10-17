@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-10-17 — the actors' upkeep 0x44b810; GoXx sub 18
+- `src/gacttick.c` `FUN_0044b810` (a worktree subagent's compile-only draft, reviewed against the asm — its non-water half line by
+  line): the contacts' ages, the water probe (wading / under, splash, bubbles, ripples, wake), footsteps, footprints, the alpha's
+  fade, the nudge, a landing's dust, the tint's countdown; the template's port calls it directly. gplayer gains its fields
+  (water_y, wading / under, prints, last_pos, …); gxx.h's 0x579984 / 0x579988 renamed (the footprints'). GoXx sub 18
+  `FUN_004a19d0` (the healing spring) in gxx.c. Quirk #36.
+- Evidence: corpus --check PASS (21 new scrub sites); hybrid 325 port functions → 9/9 = pure (1,829,412 upkeeps: 1,454,001 water casts, 30 splashes, 8,594 footsteps, 2,850 footprints, 6,038 dusts; 93,739 spring updates, 9 heals).
+
 ## 2026-10-17 — GoActor's motion step, push-apart, draw step; state 0
 - Three worktree subagents' compile-only drafts, reviewed against the asm (the push-apart and the draw step line by line, the
   motion step's ramps / velocity / move in detail): `src/gactmove.c` `FUN_0044a810` (the ramps, the fall's curve, the plain

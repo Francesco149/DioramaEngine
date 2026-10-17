@@ -4,6 +4,7 @@
 #include "gactdraw.h"
 #include "gactmove.h"
 #include "gactpush.h"
+#include "gacttick.h"
 #include "gmath.h"
 #include "pstats.h"
 #include <string.h>
@@ -17,8 +18,8 @@ static float s_fx_scale[3], s_clamp[4];
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
                          s_fx_scale, &s_clamp_on, s_clamp };
 /* PORT-DEBT(actor-calls, stub, 0x4556d0): the template's other callees (the death, the AI routines, the view cone, 0x454f10,
- * 0x453b60, the idle, the hit test, 0x44b810; state 0's life / death, landing, effect) are not ported — the port's own build
- * runs none of them */
+ * 0x453b60, the idle, the hit test; state 0's life / death, landing, effect) are not ported — the port's own build runs none
+ * of them */
 static void no_a(gplayer *a) {}
 static void no_o(void *o, gplayer *a) {}
 static int no_cone(const float *pos, float r) { return 1; }
@@ -27,7 +28,7 @@ static int32_t no_hit(int32_t players, void *o, const float *at, float r) { retu
 static void no_land(gplayer *a, int32_t k) {}
 static void *no_fx(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats, float d,
                    float e, int32_t f, int32_t g, int32_t h) { return 0; }
-gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, no_hit, no_a, actor_draw_step,
+gactor_calls g_gactor_calls = { no_a, no_o, no_cone, no_ai, no_a, no_a, no_a, actor_move, act_push, no_hit, act_tick, actor_draw_step,
                                 actor_state1, no_a, no_a, no_a, no_a, no_land, no_fx, genv_update };
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -185,7 +186,7 @@ void actor_state0(gplayer *a)
         } else c->move(a);
         if (a->touch & 1) {
             a->touch = 0;
-            if (!a->unk_46d && !a->unk_46e) c->land(a, a->unk_584);
+            if (!a->wading && !a->under) c->land(a, a->unk_584);
             int32_t fx = 0;
             a->spr.unk_f8 = 0;                                                /* +0x968 */
             if (a->unk_677) {
@@ -209,7 +210,7 @@ void actor_state0(gplayer *a)
                     g->fx_scale[0] = g->fx_scale[1] = g->fx_scale[2] = 0.75f; /* .rdata 0x52dd54 */
                 }
                 memcpy(zero, g->zero3, 12);
-                c->effect(fx, at, zero, g->fx_scale, a->unk_46e, 0, &a->stats, 0.0f, 1.0f, 0, 0, -1);
+                c->effect(fx, at, zero, g->fx_scale, a->under, 0, &a->stats, 0.0f, 1.0f, 0, 0, -1);
             } else a->unk_494 ^= 1;
         }
         if (*g->clamp_on) {

@@ -141,7 +141,7 @@ static void level_up(void)
             const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537380 / 0x537390 */
             float a[3], b[3], d[3];
             memcpy(a, one, 12); memcpy(b, zero, 12); memcpy(d, zero, 12);
-            void *fx = c->fx_spawn(99, d, b, a, p->unk_46e, 0, 0, 0.0f, 1.0f, 0, 0, -1);
+            void *fx = c->fx_spawn(99, d, b, a, p->under, 0, 0, 0.0f, 1.0f, 0, 0, -1);
             if (fx) {
                 float e[3], f[3], g[3];
                 memcpy(e, zero, 12); memcpy(f, zero, 12); memcpy(g, one, 12);
@@ -253,7 +253,7 @@ void ps_auras(void)
         if (!(*g_ps_status & k[i].bit) || p->aura[i]) continue;
         float a[3], b[3], c[3];
         memcpy(a, one, 12); memcpy(b, zero, 12); memcpy(c, zero, 12);
-        void *fx = g_ps_aura_calls.fx_spawn(k[i].id, c, b, a, p->unk_46e, 0, &p->stats, 0.0f, 1.0f, 0, 0, -1);
+        void *fx = g_ps_aura_calls.fx_spawn(k[i].id, c, b, a, p->under, 0, &p->stats, 0.0f, 1.0f, 0, 0, -1);
         p->aura[i] = fx;
         if (fx) {
             float d[3], e[3], f[3];

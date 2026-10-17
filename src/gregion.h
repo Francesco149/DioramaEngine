@@ -124,7 +124,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
                                            * rest; at least 0.025) */
     float yaw;                            /* +0x3FC */
     float ground_y;                       /* +0x400 the ground's height under it (a GoXx floor hits within 0.05 of it) */
-    uint8_t unk_404[4];
+    float water_y;                        /* +0x404 the water's surface over it (0x44b810's probe up from the feet) */
     float unk_408;                        /* +0x408 */
     float radius;                         /* +0x40C the collision sphere's (the motion step's sweep) */
     uint8_t unk_410[4];
@@ -138,24 +138,31 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float unk_448, unk_44c;               /* +0x448 0.1225, 1 on an exit */
     uint8_t unk_450[0x1c];
     uint8_t on_ground;                    /* +0x46C */
-    uint8_t unk_46d;                      /* +0x46D (it or unk_46e, with a paired frame: the second half-colour copy) */
-    uint8_t unk_46e;                      /* +0x46E (the level-up effect's argument; the motion step: the slow fall) */
+    uint8_t wading;                       /* +0x46D the water 0.35..2 over the feet (0x44b810; with a paired frame, it or
+                                           * under: the sprite's second half-colour copy) */
+    uint8_t under;                        /* +0x46E the water over 1.1 above the feet (0x44b810; the motion step's slow fall;
+                                           * the level-up effect's argument) */
     uint8_t unk_46f;                      /* +0x46F the motion step: no gravity, no collision */
-    uint8_t unk_470[5];
-    uint8_t unk_475;                      /* +0x475 (45 when a GoXx floor hits it) */
+    uint8_t unk_470[2];
+    uint8_t wet_n;                        /* +0x472 whole sub-steps wading or under (wraps; 0 out of the water) */
+    uint8_t print_wait;                   /* +0x473 sub-steps to the next footprint */
+    uint8_t print_foot;                   /* +0x474 the footprint's foot (toggles) */
+    uint8_t prints;                       /* +0x475 coloured footprints left (45 from a GoXx floor, 2 × 0x579984) */
     uint8_t unk_476[2];
     int32_t unk_478;                      /* +0x478 */
-    uint8_t unk_47c[4];
+    uint32_t unk_47c;                     /* +0x47C down by 1 a call to 0 (0x44b810) */
     uint32_t unk_480;                     /* +0x480 */
     uint8_t unk_484[0xc];
     uint32_t touch;                       /* +0x490 bit 0 landed (since the last whole sub-step: state 0 reads and clears it),
                                            * bit 3 against an actor (0x44c4b0) */
-    uint32_t unk_494;                     /* +0x494 bit 0 toggled by a landing without a weapon effect (state 0) */
+    uint32_t unk_494;                     /* +0x494 bit 0 toggled by a landing without a weapon effect (state 0); 0x44b810 takes
+                                           * it: the dust */
     uint8_t unk_498[4];
     float safe[3];                        /* +0x49C the last position on the ground */
-    uint8_t unk_4a8[0xc];
+    float last_pos[3];                    /* +0x4A8 pos at the last 0x44b810 (the wake's motion) */
     float plat_vel[3];                    /* +0x4B4 the ground mesh's velocity (GoMesh +0x2C8), kept off it */
-    uint8_t unk_4c0[8];
+    uint8_t unk_4c0[4];
+    uint32_t nudge;                       /* +0x4C4 calls left of a push along the heading (move_v += 0.02 × its cos, sin) */
     int32_t unk_4c8;                      /* +0x4C8 5: state 0 zeroes push_v */
     uint8_t unk_4cc[0xc];
     float unk_4d8;                        /* +0x4D8 */
@@ -166,15 +173,28 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     uint8_t ground_kind;                  /* +0x57D the ground triangle's byte +0x55 */
     int8_t tone[3];                       /* +0x57E the floor's colour under it, −128 biased (the motion step); the sprite by
                                            * channel r, g, b: below 0 the diffuse 2v + 257, else 255 and 2v added */
-    uint8_t unk_581[3];
-    uint8_t unk_584;                      /* +0x584 (a landing's 0x44b710 argument, state 0) */
-    uint8_t unk_585[9];
+    uint8_t steps;                        /* +0x581 footsteps on */
+    uint8_t step_wait;                    /* +0x582 calls to the next footstep (0x44b710 sets it) */
+    uint8_t step_n;                       /* +0x583 the footstep sound's variant (0x44b710 bumps it) */
+    uint8_t unk_584;                      /* +0x584 (the footstep's / a landing's 0x44b710 argument) */
+    uint8_t dust_wait;                    /* +0x585 calls before the next landing's dust */
+    uint8_t splash_wait;                  /* +0x586 whole sub-steps before the next splash */
+    uint8_t wade_wait;                    /* +0x587 … before the next wading effect (161, the player) */
+    uint8_t bubble_t;                     /* +0x588 … down from 90 (25 with flags16c bit 11) going under or out: the bubbles' beat */
+    uint8_t bubble_cyc;                   /* +0x589 the bubbles' cycle (125 down to 0) */
+    uint8_t unk_58a[4];
     uint8_t unk_58e;                      /* +0x58E set: an exit keeps flags16c bit 5; the motion step keeps y off the sweep */
     uint8_t rebound;                      /* +0x58F the edge guard's bounce: 1 at its start, up a whole sub-step, 0 at 21 */
     int32_t unk_590;                      /* +0x590 */
     uint8_t unk_594[4];
     float alpha;                          /* +0x598 the sprite's (0..1 → its diffuse's top byte) */
-    uint8_t unk_59c[0xdb];
+    float alpha_to;                       /* +0x59C alpha moves to it … */
+    float alpha_rate;                     /* +0x5A0 … by this a call (0: still) */
+    uint8_t unk_5a4[4];
+    uint16_t tint_n;                      /* +0x5A8 calls left of tint 3 (stats byte +0x31) */
+    uint8_t unk_5aa[0xe];
+    uint8_t moving;                       /* +0x5B8 (0x453b60 / 0x44e4c0 set it): footsteps and footprints */
+    uint8_t unk_5b9[0xbe];
     uint8_t unk_677;                      /* +0x677 a weapon change's effect pending (state 0 spawns it on landing) */
     uint8_t unk_678[0x3c];
     int32_t sw_dir;                       /* +0x6B4 the sword switch's direction (−1, 0, 1; the HUD's ring turns by it) */
@@ -302,8 +322,12 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(sizeof(gplayer) == 0x980 && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
-               __builtin_offsetof(gplayer, unk_46e) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
+               __builtin_offsetof(gplayer, under) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
+_Static_assert(__builtin_offsetof(gplayer, water_y) == 0x404 && __builtin_offsetof(gplayer, wet_n) == 0x472 && __builtin_offsetof(gplayer, unk_47c) == 0x47c &&
+               __builtin_offsetof(gplayer, last_pos) == 0x4a8 && __builtin_offsetof(gplayer, nudge) == 0x4c4 && __builtin_offsetof(gplayer, steps) == 0x581 &&
+               __builtin_offsetof(gplayer, bubble_cyc) == 0x589 && __builtin_offsetof(gplayer, alpha_rate) == 0x5a0 && __builtin_offsetof(gplayer, tint_n) == 0x5a8 &&
+               __builtin_offsetof(gplayer, moving) == 0x5b8 && __builtin_offsetof(gplayer, unk_677) == 0x677, "gplayer");
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&
@@ -316,7 +340,7 @@ _Static_assert(__builtin_offsetof(gplayer, unk_388) == 0x388 && __builtin_offset
                __builtin_offsetof(gplayer, add_to) == 0x3b0 && __builtin_offsetof(gplayer, add_rate) == 0x3cc && __builtin_offsetof(gplayer, shadow_rgba) == 0x3d4 &&
                __builtin_offsetof(gplayer, ground_n) == 0x3dc && __builtin_offsetof(gplayer, push_k) == 0x3f8 && __builtin_offsetof(gplayer, ground_y) == 0x400, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, radius) == 0x40c && __builtin_offsetof(gplayer, vy) == 0x414 && __builtin_offsetof(gplayer, move_v) == 0x41c &&
-               __builtin_offsetof(gplayer, push_v) == 0x428 && __builtin_offsetof(gplayer, on_ground) == 0x46c && __builtin_offsetof(gplayer, unk_475) == 0x475 &&
+               __builtin_offsetof(gplayer, push_v) == 0x428 && __builtin_offsetof(gplayer, on_ground) == 0x46c && __builtin_offsetof(gplayer, prints) == 0x475 &&
                __builtin_offsetof(gplayer, unk_478) == 0x478 && __builtin_offsetof(gplayer, touch) == 0x490 && __builtin_offsetof(gplayer, unk_494) == 0x494 &&
                __builtin_offsetof(gplayer, safe) == 0x49c, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, plat_vel) == 0x4b4 && __builtin_offsetof(gplayer, unk_4c8) == 0x4c8 && __builtin_offsetof(gplayer, vy_prev) == 0x4e4 &&
