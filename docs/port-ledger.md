@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1146 functions / 434,972 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (45.36% of bytes); 972 with an rhost hook.
+**1147 functions / 446,173 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (46.53% of bytes); 973 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -644,6 +644,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x491240` | `sub_491240` | 105 | `fx_at` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4912b0` | `sub_4912B0` | 494 | `sa_effect` | src/gscr_act.c, src/gscr_act.h |
 | `0x4914a0` | `sub_4914A0` | 200 | `xx_banner_by_name` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x491660` | `GoScript_Dispatch_491660` | 11201 | `script_run` | src/gscript_vm.c, src/gscript_vm.h |
 | `0x494700` | `script_update_494700` | 24 | `script_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4947d0` | `sub_4947D0` | 27 | `scr_actor_kill` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x4947f0` | `sub_4947F0` | 45 | `scr_actor_talk` | src/gscr_actor.c, src/gscr_actor.h |

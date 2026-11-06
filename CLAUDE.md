@@ -129,3 +129,11 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - Phase 0 plan: `docs/plans/phase0-foundation.md`.
 - RE writeups: `docs/findings/INDEX.md`; formats: `docs/formats/`.
 - History: `docs/PROGRESS.md`. Delegation: `docs/AGENT-WORKFLOW.md`.
+
+## Storage on maximus (2026-11-06)
+
+- **On cold, not local:** `/mnt/ephemeral/diorama-engine/rhost-runs/`, and `/mnt/ephemeral/ys6-decomp/` whole
+  (including `ys6-decomp/game`, the retail data this port reads: `offload fetch /mnt/ephemeral/ys6-decomp/game`).
+  The rest of `/mnt/ephemeral/diorama-engine/` stays local.
+- **Park run output aggressively:** once a batch is no longer needed day to day (the work it was evidence for is committed), `offload park --fast <batch dirs>` — the copy in and out of cold is cheap (~100–250 MB/s), local disk is not.
+- Before recreating any of it (re-running a batch, re-extracting, re-exporting, re-downloading), check cold: the stub `OFFLOADED.md` at the old path, `offload where <path>`, `offload list`; `offload fetch <path>` brings back the whole thing or any sub-path (the cold copy stays, so re-parking is cheap). `/mnt/ephemeral` is now a symlink to `~/data` on maximus rootfs (the btrfs array is retired); cold mirrors it 1:1 at `cold:/gigavault/staging/maximus-ephemeral/<same path>`. Policy: maximus `/opt/src/maximus/AGENTS.md` "Disk space".

@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**87 open debts** — stub 65, simplified 20, hardcode 0, scaffold 2
+**88 open debts** — stub 66, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
-| `dispatch-calls` | stub | `0x491660` | src/gdispatch.c:10 | the interpreter (0x491660), the demo window's states (0x499cb0 0x499a80), |
+| `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:11 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `enemy-f-calls` | stub | `0x41fdc0` | src/genemy_f.c:32 | the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos) |
@@ -60,8 +60,9 @@
 | `wndtext-vtable` | stub | `0x49d8c0` | src/gscr_wnd.c:30 | frees the slot only (the destructor 0x49d8c0's release of the text object |
 | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:42 | GoWndText's text object's texture and DC (0x4df590) are not created — the |
 | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:26 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its |
-| `script-calls` | stub | `0x490b30` | src/gscript.c:12 | GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not |
-| `script-missing` | stub | `0x43ea52` | src/gscript.c:17 | a missing script throws RuntimeError in retail (its handler up the stack); |
+| `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own |
+| `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
+| `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
 | `update-draws` | stub | `0x437f50` | src/gupdate.c:33 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
 | `update-calls` | stub | `0x4a0a20` | src/gupdate.c:40 | the time attack's start (0x4a0a20) is not ported — the port's own build calls |
 | `particle-calls` | stub | `0x48fe50` | src/gupdate.c:532 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
