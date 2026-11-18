@@ -1,0 +1,125 @@
+{
+ "_doc": "named Ys VI (dx9) state for rd. Retail addresses from the port's headers (src/pstats.h, src/gregion.h, src/gload.h, src/gframe.h). \"unvalidated\": true = read from code, not yet confirmed on a run. A run's own names live in <run>/vars.json.",
+ "_cell": {
+  "expr": "(map, px // 1, pz // 1, menu)",
+  "note": "search's default cell (rd search --cell overrides)"
+ },
+ "mt": {
+  "expr": "u32(0x5e6a9c)",
+  "status": true,
+  "note": "CRandom (MT, N=351) index: every draw moves it (rh_serve.c rng32; rhost RESULT mt)"
+ },
+ "map": {
+  "expr": "s32(0x579930)",
+  "status": true,
+  "note": "current map record index (gload.h; 0x579934 next, 0x579938 previous); seen 0 boot, 1 title, 33 new game (Z at the title), 22 field-menus@2000 [RD t1/t2 2026-11-18]"
+ },
+ "player": {
+  "expr": "u32(0x578a80)",
+  "note": "players[0]: the player's GoActor (0 before a map; gactor.h); validated through px/pz [RD t2]"
+ },
+ "px": {
+  "expr": "f32(player + 0x50) if player else 0",
+  "status": true,
+  "note": "player position x (gregion.h gplayer.pos); R raises it ~0.123/frame walking [RD t2]"
+ },
+ "py": {
+  "expr": "f32(player + 0x54) if player else 0",
+  "note": "player position y (vertical); ~1.05..1.1 on flat ground [RD t2]"
+ },
+ "pz": {
+  "expr": "f32(player + 0x58) if player else 0",
+  "status": true,
+  "note": "player position z; U raises it ~0.091/frame (diagonal start) [RD t2]"
+ },
+ "maxhp": {
+  "expr": "f32(0x579a68)",
+  "note": "pstate 0x5799d0 +0x98 stats.max_hp (pstats.h); 60 at Lv1 [RD t2]"
+ },
+ "hp": {
+  "expr": "f32(0x579a6c)",
+  "status": true,
+  "note": "pstate stats.hp; 60 at Lv1 [RD t2]"
+ },
+ "exp": {
+  "expr": "f32(0x579a7c)",
+  "unvalidated": true,
+  "note": "pstate stats.exp"
+ },
+ "gold": {
+  "expr": "s32(0x579a90)",
+  "unvalidated": true,
+  "note": "pstate stats.gold"
+ },
+ "level": {
+  "expr": "s32(0x579a94)",
+  "unvalidated": true,
+  "note": "pstate stats.level"
+ },
+ "emel": {
+  "expr": "s32(0x579c74)",
+  "unvalidated": true,
+  "note": "pstate +0x2a4 Emel"
+ },
+ "menu": {
+  "expr": "u32(0x578c08) & 1",
+  "note": "the main / camp menu is open (gframe.h); esc opens (1), esc closes (0) [RD t2]"
+ },
+ "sceneflags": {
+  "expr": "u32(0x578bf4)",
+  "unvalidated": true,
+  "note": "bit 1: a new scene (gframe.h)"
+ },
+ "dlg_items": {
+  "expr": "u32(u32(0x559fc0) + 0x1880) if u32(0x559fcc) else 0",
+  "note": "GoWndDialog (pool 0x559fc0, first live window; vtable 0x5339f8) entry count incl. the '<nocount>' header row; entry k text at +0x160 + 348*k (0x49a4a0). Title from end:boss-1: 5 = header, New Game, Load Game, Options, Exit [RD ta1]; pool slot 0 only: a newer dialog may sit in another slot while slot 0 is stale [RD ta2]"
+ },
+ "dlg_cursor": {
+  "expr": "u32(u32(0x559fc0) + 0x18cc) if u32(0x559fcc) else -1",
+  "note": "GoWndDialog cursor (+0x18cc, 1 = first entry after the header; init TitleCursorIndex+1, 0x499cb0). Title: 2 (Load Game) at f504, D -> 3 (Options) [RD ta1]"
+ },
+ "clearflag": {
+  "expr": "u8(0x578c0e)",
+  "note": "ini [game] GameClearFlag (0 none, 1..3 graded clear; set at the ending). Gates the title's 'Time Attack' entry (0x42e760: clearflag or a Napishtim / Nightmare / Catastrophe achievement; Steam/Galaxy are off under rhost). 0 from end:boss-1; `rd new --ini game.GameClearFlag=1` -> 1 and the entry appears [RD ta1/ta2]"
+ },
+ "tscreen": {
+  "expr": "u8(0x577cf7)",
+  "note": "title flow state (0x499cb0): 0 title menu, 1 difficulty picker (Normal/Hard/Nightmare/Cancel), 5 mode picker (Standard/Catastrophe/Cancel), 2 time-attack list (GoWndZzz), 6 a time-attack fight running (back to 2 on the title's return, 0x499520) [RD ta2: 0->1 f519, ->2 f602, X ->5 f718, Z ->2, Z ->6 f815, ->2 f2666]"
+ },
+ "ta_cursor": {
+  "expr": "s32(u32(0x55a050) + 0x164) if u32(0x55a05c) else -9",
+  "note": "time-attack list cursor (GoWndZzz pool 0x55a050, vtable 0x533e30, +0x164): row 0 Boss Rush, 1 Demi-Galba, 2 Geis, 3 Zonplas .. 17 Majunun, 18 Cancel; starts at TitleTimeAttackIndex (0x578c12). D/U step 1 [RD ta2, picture f795]"
+ },
+ "ta_state": {
+  "expr": "s32(u32(0x55a050) + 0x168) if u32(0x55a05c) else -9",
+  "note": "GoWndZzz +0x168: 0 the boss list, 1/2 leaderboard pick / view (Steam only) [RD ta2: 0 in the list]"
+ },
+ "ta_on": {
+  "expr": "u32(0x579cf0)",
+  "note": "time attack on (rhud.h ta_on; set by the start 0x42f400 path); stays 1 back on the title [RD ta2]"
+ },
+ "ta_stage": {
+  "expr": "s32(0x579cf8)",
+  "note": "time-attack stage (1 Demi-Galba ..17); row 0 (Boss Rush) starts at 1 and 0x4a0a20 advances it, any other row ends to the title [RD ta2]"
+ },
+ "ta_row": {
+  "expr": "u8(0x578c12)",
+  "note": "ini TitleTimeAttackIndex = the list row started (0 Boss Rush) [RD ta2: 1 = Demi-Galba]"
+ },
+ "ta_time": {
+  "expr": "u32(0x577cf8)",
+  "note": "time-attack stage time, frames (1/60 s; hud_time); 0x577cfc = the run's total (Boss Rush). Counts from the fight's start, freezes at the kill: 1444 = 24.066 s [RD ta2]"
+ },
+ "boss_on": {
+  "expr": "u32(0x579c5c)",
+  "note": "a boss fight is live (gregion.h boss_on); blocks the pause/camp menu (0x407240 Esc path) [RD ta2]"
+ },
+ "bosshp": {
+  "expr": "f32(0x5677b8)",
+  "note": "boss bar HP (HUD objs[2] 0x567700+0x88, +0x30 hp; +0x38 max); Demi-Galba TA Normal 200/200 (picture), 0 at the kill [RD ta2]"
+ },
+ "ta_record_n1": {
+  "expr": "u32(0x577a5c)",
+  "note": "time-attack records (ms) 0x577a50, 3 per stage, 54 per difficulty: stage 1 Normal rank 1 at +0xC; 24066 after the ta2 clear [RD ta2]"
+ }
+}

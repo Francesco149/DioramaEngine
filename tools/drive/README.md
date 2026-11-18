@@ -1,0 +1,95 @@
+# tools/drive — agents drive retail Ys VI (`rd`)
+
+An agent authors verified traces on its own: it steps retail live, reads state by name, searches for inputs on
+in-process savestates, looks at frames (real-device replays), and files the result as a scenario that retail and the
+hybrid are then gated against. Human recordings (`rhost.py record`) cover what a player did; this covers what nobody
+played. Plan: `docs/plans/rd-agent-play.md` (R6). Method = openrecet's (`/opt/src/openrecet/tools/drive/README.md`),
+ported from OpenSummoners' `tools/drive/drive.py`. Agent card: **`DRIVER.md`**. Devices: `docs/findings/headless-devices.md`.
+
+## What the target provides (measured 2026-11-18, binary 807908ebc565)
+
+| level | rhost | Windows (`win-wifi`, session 0) | wine (maximus) |
+|---|---|---|---|
+| session start | `rhost --headless --serve 0` (WMI-started / xvfb-run) | 3.1 s fresh; 4.6 s to f2000 of a scenario; 5.2–5.6 s replaying 2302–2602 frames | 4.3 s fresh |
+| L1 step (`play`) | frames on demand, memory, predicates | field ~850–1000 frames/s; title boot ~1150; title idle ~6000 | title boot ~1180; idle ~4500 |
+| L2 snapshot | `rh_snap.c` at the Present boundary | `ck load` 2–14 ms round trip (ssh forward) | ~10 ms |
+| search | `explore` in the process | ~1300 ticks/s (title), ~730 (field, 190 cells / 20 s) | ~1100 (title); `-j 2` 2080 aggregate |
+| verify | fresh session replay (= live hash) | +3.5–7 s | +4.5–7 s |
+| pictures | real-device replay with `--shot-at` (queue runner) | ~10 s for 2.2k frames + queue wait | — (Windows only) |
+| plain replay | `rhost.py` batch (verify `--real` / `--batch`) | 650–1950 fps + queue wait (minutes when the corpus runs) | ~270–1380 fps |
+
+Headless renders nothing and there is no screen text: state is numbers, pictures are real-device replays. Input is
+DirectInput key LEVELS, a 32-bit mask (`KEYS` here = `KEYMAP` in `tools/rhost/rh_serve.c`).
+
+## Pieces
+
+| file | what |
+|---|---|
+| `drive.py` (`./rd`) | the stateless CLI: runs, movies, sessions, expressions, search, pictures, check / verify, filing |
+| `DRIVER.md` | the one-page card a driving agent reads |
+| `vars.json` | named Ys VI state shared by all runs (`unvalidated` = read from the port's headers, not yet confirmed) |
+| `../rhost/rh_serve.c` `rh_snap.c` `rh_dev.c` | the command server, savestates, headless devices |
+| `../../docs/game/` | how the game plays, the route, bosses, side content, the exercise checklist |
+
+State on disk: `$DIORAMA_EPHE/drive/runs/<run>/` — `movie.jsonl` (an rhost trace), `meta.json` (start, host, pinned
+binary, checkpoints, undo), `vars.json`, `session.json` (the live process: a cache), `view/*.png`. Binaries:
+`$DIORAMA_EPHE/drive/bin/<sha12>/rhost.exe` (a run is pinned to the build it was created with — `RD_BIN=current` moves it;
+another session rebuilding `build/rhost` never pulls the file from under a running process), staged on the box as
+`C:\de-rhost\bin\<sha12>\de-rhost.exe`. Session dirs: `C:\de-rhost\runs\drive\<tag>-<pid>-<ms>` (Windows) or
+`$DIORAMA_EPHE/drive/sessions/` (wine). A session ends after 30 idle minutes; the next command replays the movie.
+End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
+
+## Hosts (`RD_HOST`, fixed per run at `rd new`)
+
+- `win` (default): `ssh $RHOST_WIN` (rd's default `win-wifi`). Sessions start in session 0 through WMI
+  `Win32_Process.Create` (outside sshd's job; headless needs no desktop), admitted by `Global\de-rhost-admit` +
+  `queue\procs.txt` (cap, default 12 de-rhost processes) + ≥ 1.5 GB free RAM + ≤ `RD_WIN_MAX_SESSIONS` (8) rd sessions;
+  refused under 20 GB free on C: (`DISK LOW`, exit 5). The port is forwarded by `ssh -L`; the forward lives exactly as long
+  as the process. `rd stop` kills by PID after checking the command line names the session dir. Plain replays
+  (`verify --real/--batch`, `look`) go through rhost.py's queue runner (interactive session), pinned to the run's binary.
+- `wine`: local, `WINEPREFIX=$DIORAMA_EPHE/prefix WINEDEBUG=-all`, `xvfb-run -n <free number>` (rhost still makes a
+  window). Exploration only: wine's D3DX / glyph rasterizer differ, so the state hashes differ from Windows at the same
+  frame (seen: f963 sem 1179f78f… wine vs 240785e2… Windows); `verify` replays on the run's own host.
+
+## A run, end to end
+
+```sh
+./rd new t1 --from field-menus@2000             # replay a scenario's first 2000 frames into a live session
+./rd play t1 "R*60" --watch "px,pz" --every 20
+./rd ck t1 save here ; ./rd undo t1
+./rd search t1 --goal "map != 22" --time-limit 30 --apply
+./rd look t1                                    # a real-device replay → PNG; Read it
+./rd verify t1 [--real]                         # fresh replay = the session (+ real device: frame / RNG index)
+./rd file t1 my-probe                           # tests/scenarios/my-probe/trace.jsonl; then rhost.py corpus --only '^my-probe$' --bless
+```
+
+## Differences from the sibling (OpenSummoners)
+
+- Keys: Ys VI's table (arrows, ZXCV, Space, LShift, S/D, 1-3, Esc, Enter, …); letters `UDLRZXCV` combine; no ESC-post ops.
+- Start saves are FALCOM\ys6_win trees (ini + `ys6_NN.nacci`); a movie's start is a trace `savefile` ref (`@fresh`,
+  `@scenario:NAME`, or a path) — filing writes it as is, so `end:` chains re-derive through `rhost.py ensure_profile`.
+  Scenario ini overrides travel in the movie as an `{"ini": …}` header line.
+- `verify` = a fresh SESSION replay (same serve path), not a plain rhost batch: see "Open" (boundary offset).
+- No bunker, no standalone, no `map`/`zones`/`text`/`accept`/`port`, no API-billed agent; `look`/`strip` are real-device
+  replays (headless has no pixels).
+- Integer `+`/`-` in expressions compile to an exact form (16-bit halves) — the server's VM runs under retail's 24-bit
+  x87 control word (see "Open").
+
+## Open (rhost changes requested; tools/rhost is another session's)
+
+1. **rh_serve.c VM precision.** `vm_eval` runs on the host coroutine with retail's x87 control word (0x007F: 24-bit
+   mantissa after CreateDevice without FPU_PRESERVE), so `0x30002fa0 + 0` = `0x30002f80`. Fix: in `command()` (or
+   around each `vm_eval`), save the CW with `fnstcw`, `fldcw` 0x027F (53-bit, round-nearest, all masked), restore the saved
+   word before any `rh_step()` / `tick()` (retail's CW is retail state; restore it before every game step inside `run` /
+   `explore` too: simplest is to wrap `vm_eval` alone: `uint16_t cw; fnstcw cw; fldcw 0x27f; …; fldcw cw`). Then drop
+   `Vars._exact_add`.
+2. **Boundary offset serve ↔ plain replay.** A serving session's frame F is the state AFTER `on_present`'s tail
+   (`g_frame++`, `rh_thread_frame()`: the sound fiber's step); a plain `--frames F-1` run finishes (hash, dump, RESULT)
+   at the TOP of `on_present`, before that step. Measured: the only differing dword at f963 is `0x5dd598` (the sound
+   thread's clock, +17 ms); with sound playing more will differ. Fix (opt-in, so expected.json stays valid): an rhost flag
+   `--finish-late` that skips the early `if (g_frame >= O.frames) finish("frames")` and instead checks
+   `if (g_frame >= O.frames) finish("frames")` at the END of `on_present` (g_frame already incremented) (after `rh_thread_frame()`), so `--frames F
+   --finish-late` = the session at frame F (RESULT frame = F). `rd verify --batch` would then gate the plain replay too.
+3. **RESULT lacks the serve `rng` fold** (`rng32`: MT index ⊕ state word): `--real` compares `frame` + `mt` only. Add
+   `rng=%08x` (rng32 moved to a shared place) to the RESULT line.
+4. **Screen text**: `text` answers n=0 (the text layout `0x4dfcd0` is where strings would be captured).

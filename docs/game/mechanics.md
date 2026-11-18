@@ -1,0 +1,195 @@
+# Mechanics — controls, moves, swords, progression, menus
+
+Tags: see `README.md`. EN labels in `quotes` are verbatim [EXE] strings. Hero = **Adol** (only playable character;
+party members on the Romun Fleet are AI allies [ABF]).
+
+## 1. Controls (keyboard)
+
+### 1a. Default keys — config tool "Preset Type 1 [Arrows/ZXCV]" [PCGW screenshot][EXE]
+Key actions are rebindable in the launcher/config tool (`config.exe`; Input Assignments tab), not in-game
+(in-game Options content: unknown — confirm in state). Bindings are saved per action as `Assign{KEY_ACTION}` in the
+ini (`0x406960` reads them [EXE]); **the rhost profile's ini decides what is live — check it before a trace.**
+| action (`label`) | keyboard | gamepad | mouse | notes |
+|---|---|---|---|---|
+| `Attack/OK` | **Z** | Button 1 | (L-Button = OK when "always use L/R mouse buttons for confirm/cancel" is ticked — default ticked) | attack, talk, examine, open chest, menu confirm |
+| `Jump/Cancel` | **X** | Button 2 | R-Button | jump; menu cancel / back |
+| `Use Special` | **C** | Button 3 | — | sword magic (needs full magic gauge) |
+| `Use Item` | **V** | Button 4 | M-Button | uses the item readied in the Item slot |
+| `Camp Menu` | **Space** | Button 8 | — | opens the camp (pause) menu |
+| `Walk/Run` | **L-Shift** | Button 9 | — | hold = walk (FRONT's field-menus "shift-walk") |
+| `Prev. Sword` / `Next Sword` | **S** / **D** | Button 5 / 6 | mouse wheel (fixed) | cycle swords |
+| `Sword 1` / `2` / `3` | **1** / **2** / **3** | — | — | direct sword select |
+| `Move Up/Down/Left/Right` | Numpad 8/2/4/6 | stick/pad | L-Button = `Mouse Movement` | |
+| `Move Up-Left/Up-Right/Dn-Left/Dn-Right` | Numpad 7/9/1/3 | | | |
+| fixed (not rebindable) | **Esc = Menu**, **cursor keys = movement**, mouse wheel = sword switch | | | |
+- "Preset Type 2 [WASD/Mouse]" exists [EXE] — its bindings: unknown — confirm in state.
+- Enter / Backspace roles: unknown — confirm in state (not listed in the tool).
+- Tool warns some keyboards can't register 3+ simultaneous keys — irrelevant under rhost (scripted DInput8).
+- Under rhost the mouse never moves [REPO rhost README]: drive everything from the keyboard.
+- Movement is 8-way on a mostly top-down/isometric field (pre-rendered-looking maps, no compass; [ABF] uses
+  N/S/E/W = screen up/down/right/left). Diagonals = two arrow keys held.
+- ini knobs that change input feel: `DoubleClickFrame`, `RunWalkThreshold`, `DeadZone`, `PadAnalog`,
+  `MouseButtonAlwaysOkCancel` [EXE ini keys] — effects UNVERIFIED.
+
+### 1b. Moves (all swords) [F815][SNK][GAL][ABF]; keys = Preset Type 1
+| move | input | use |
+|---|---|---|
+| Slash combo | Z, Z, Z (3 hits; Livart gets a 4th as it levels) | basic |
+| Jump | X | dodge most boss attacks; Geis duel is all jump-then-combo |
+| Rising spin / "up-thrust" | X, then Z **while rising** | spins, multi-hit; best vs fliers and most bosses ([ABF] "up-thrust") |
+| Down-thrust / swordplant | X, then Z **while falling** | up to 4 hits, more dmg; **required** vs ground-type enemies on Grana-Vallis, shelled foes, bugs, Kishcarin |
+| Jumping stab | Z+X together | small forward hop-stab; little use |
+| Dash attack ("lunge") | tap toward facing, release, brief pause, Z | dashes forward, up to 5 hits |
+| **Dash jump** | tap toward facing, release, brief pause, **Z+X same frame** | longest jump; **needed** for several chests and the Eldian Orb / Majunun room, Cave Lake chest, Limewater Capla Water [ABF][CS] — practise early; search for the frame timing in rhost |
+| Sword switch | S / D or 1 / 2 / 3 | swap element mid-fight; locked out until you own 2 swords |
+| Sword magic | C when gauge full | §2 |
+| Use item | V | heals with the readied item (not in Catastrophe) |
+- Enemies/bosses taking **0 damage** = Adol too weak → level / upgrade sword / switch sword [SNK][F815].
+- Some enemies are "black" (invisible/invulnerable) until you wear the **Rainbow Fragment**; shelled fliers in
+  Limewater Cave are invulnerable without the **Bell of Silence** [SNK][ABF].
+
+## 2. The three swords
+Start: `Longsword` (temporary). Livart from Chief Ord after Demi-Galba; Brillante after Zonplas (Grana-Vallis);
+Ericcil in Zemeth Sanctum after Ud-Meiyu [ABF].
+| sword | element / colour | base STR | magic (`Use Special`) | sword skill (combo extension) |
+|---|---|---|---|---|
+| **Livart** | wind, blue, single-edged | 20 | `Maelstrom`: cyclone around Adol; Adol can move inside it; bigger per level [F815][GAL] | extended combo: 4 hits, slight pause, then rapid taps → 8+ hits (rhythm-timed, mashing fails) [F815][GAL] |
+| **Brillante** | fire, red, double-edged | 23 | `Explosion`: leap + ground slam → fire wave straight ahead; strongest but hard to aim [F815][GAL][ABF] | **hold Z** ~3 s, release → charged swing + fire trail, multi-hit; any of the 3 combo steps chargeable [F815][GAL] |
+| **Ericcil** | lightning, gold, pointed (rapier) | 18 | `Lightning`: bolt that bounces between all enemies, all hits on a lone target → best boss killer late [F815][ABF] | **tap Z rapidly** → after 3–5 hits Adol rears back and charges with lightning aura, up to 3 hits ~3× dmg [F815]; also used to cross under a floating pillar (Black Tabula) [ABF] |
+- Sword-skill unlock: game prints "<element> Sword Skill can now be used" (PS2 wording [F815]); the sword level
+  that unlocks it on PC: unknown — confirm in state (not in [ABF]'s upgrade table).
+- Magic gauge ("MP"; ring/bar at the HUD's left [SNK][GAL]) fills from hitting enemies (and taking damage [GAL]);
+  sword lv8 = auto-regeneration, lv11 = max regen speed [ABF][EXE]; Eldian Orb and Emelas Shield speed it.
+- Element matching: Ark of Napishtim phase 1 orbs must be hit with the same-colour sword [ABF]. PS2 Hard/NM add
+  colour-coded enemies only that sword can hurt [F815] — PC UNVERIFIED.
+
+### 2a. Upgrades — Emel at Leav's shack, Port Rimorge (SW, lumber building) [ABF][EXE]
+Emel = blue stones dropped by enemies; total shown under the gold counter [ABF]. Kishgal drops bigger Emel.
+Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner note in FRONT].
+| lv | Emel cost (Normal) | STR Livart/Brillante/Ericcil | unlock (`Sharpened the sword.` + …) |
+|---|---|---|---|
+| 1 | — | 20 / 23 / 18 | |
+| 2 | 5 | 27 / 30 / 25 | `Enabled use of <Maelstrom/Explosion/Lightning> sword magic.` (magic Lv.1) |
+| 3 | 13 | 34 / 37 / 32 | |
+| 4 | 34 | 41 / 44 / 39 | `Gained <Wind/Flame/Thunder> element.` |
+| 5 | 88 | 49 / 52 / 47 | |
+| 6 | 230 | 56 / 59 / 54 | `Increased <magic>'s power by 1 level.` (Lv.2) |
+| 7 | 600 | 63 / 66 / 61 | |
+| 8 | 1,540 | 70 / 73 / 68 | `Enabled regeneration of the magic gauge.` |
+| 9 | 4,010 | 78 / 81 / 76 | |
+| 10 | 10,900 | 85 / 88 / 83 | `Increased <magic>'s power to maximum.` (Lv.3) |
+| 11 | 100,000 | 90 / 93 / 88 | `Increased regeneration speed to maximum.` |
+- Costs are per sword per level. PS2: lv11 costs 250,000 on Hard, 500,000 on Nightmare [F815] — PC UNVERIFIED.
+- Upgrade window labels [EXE]: `Select sword to strengthen.` → `Strengthening...` → `Sword strengthened.`;
+  per-sword `Lv.%2d` / `Lv.Max`, `STR+%3d`; preview lines like `Maelstrom Lv.2 / Wind Element / Automatic Magic
+  Regeneration`. Not enough Emel → `NotEnough` image. Window code `0x40e9b0` / `0x40d570` / `0x40cc20` — never run in
+  the corpus yet [REPO FRONT human queue].
+- Leav also forges **Emelas Armor** for 100,000 Emel after the Romun Fleet [ABF].
+
+## 3. Stats & levels
+- Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level. Lv1 ≈ 60 HP [CS].
+  Per level ≈ +6 HP, +3 STR, +3 DEF ([CS] chart, JP PC). Effective STR/DEF = base + sword/shield/armor/accessories.
+- Seeds (permanent): Seed of Vitality Max HP +5, Seed of Power STR +1, Seed of Defense DEF +1 [ABF]. Use at once.
+- Luck stat: raises crit rate (maybe drops) [F815][CS] — Lucky Silver Coin.
+- Guide levels: ~4 for boss 1, 8 Geis, 20 Zonplas, 25 Ud-Meiyu, 38 mid-game, 50 final, 57–60 Majunun [ABF].
+  "You WILL have to grind" [ABF].
+
+## 4. Status ailments [F815][ABF items]
+| ailment | visual / effect | prevent (accessory) | cure item |
+|---|---|---|---|
+| Poison | green bubbles, HP drains | Silver Armlet | Kamio Flower, Limurian Shroom, Capla Water |
+| Confusion | stars over head, **controls reversed**, wears off | Runed Earring | Orio Fruit, Limurian Shroom |
+| Heavy (PS2 "Slow") | purple rings, move speed way down | Sylphen Boots | Orio Fruit, Limurian Shroom |
+| Curse | purple skull, attack down | Magic Talisman | Orio Fruit, Limurian Shroom |
+- Winged God Emblem prevents all [ABF]. Galba Armor poisons its wearer (Silver Armlet cancels it); Heavy Belt
+  inflicts Heavy [ABF]. Sources: poison = new enemy past Canaan Plains bridge, mandragora fumes [ABF][GAL]; Yuleafas
+  (confuse+poison), Borgilums (confuse+heavy) in NW Quatera [CS names].
+
+## 5. Items & equipment
+- Equip slots [EXE help lines]: Sword (`Ready a sword.`), Shield (`Ready a shield.`), Armor (`Equip a suit of
+  armor.`), Accessory (`Select an accessory.`; 1 slot at start + 4 `Accessory Slot` pickups [ABF]), **Item**
+  (`Ready an item.` — the one consumable `Use Item` fires; **can't change it once a boss fight starts** — ready
+  heals before every boss [ABF]).
+- Consumables [ABF]: Chito Nut 20 HP (30G) · Honey 50 HP (100G) · Herb 100 HP (400G) · Wild Fowl Meat 180 HP
+  (1,500G) · Blue Potion 300 HP (8,500G) · Capla Water = full HP + all status + full magic gauge (chests only; 6 in the
+  game [CS]) · Kamio Flower poison (40G) · Orio Fruit heavy/confuse/curse (200G) · Limurian Shroom all status (300G).
+  Max stack per item: unknown — confirm in state ([ABF]: "afford 9 of everything" hints 9).
+- Shields: Buckler 6 (start) · Round Shield 12 (410G) · Rehdan Shield 18 · Kite Shield 25 (4,600G) · Galba Shield
+  30 +5 STR · Emelas Shield 40 + faster gauge. Armor: Hard Leather 8 (100G) · Ring Mail 16 (670G) · Banded Mail 24 +10%
+  gold · Breast Plate 32 (6,200G) · Galba Armor 42 (poisons) · Emelas Armor 50 +10% HP, sometimes nullifies damage.
+  Accessories: list in `side-content.md` §3.
+- Event items (Map of Canaan, Wing of Alma, tabulas, keys, mirror fragments …) in `walkthrough.md`.
+
+## 6. Shops [ABF][EXE]
+| shop | where | sells |
+|---|---|---|
+| Kevin's Wares | Rehdan Village, far SW across the west bridge | Chito Nut 30 · Honey 100 · Herb 400 · Kamio Flower 40 · Hard Leather 100; later Seed of Vitality 20,000 (after Romun Fleet) |
+| Croix's Wares | Port Rimorge, near the stairs below the entrance | Chito Nut · Honey · Herb · Wild Fowl Meat 1,500 · Blue Potion 8,500 · Kamio Flower · Orio Fruit 200 · Limurian Shroom 300 |
+| Rose's Wares | Port Rimorge, castle-like building next to Croix | Round Shield 410 · Kite Shield 4,600 · Ring Mail 670 · Breast Plate 6,200 · Magic Talisman 1,300 · Silver Armlet 20,000 |
+| Leav (sword upgrades) | Port Rimorge, SW lumber shack | §2a |
+- Flow [EXE]: `Select transaction type.` (buy / sell) → `Select item to buy.` / `Select item to sell.` → quantity
+  `(1-%d)` → confirm (`w_AskBuy` / `w_AskSell`). Bought-out rows show `---Sold Out---`; key items show `Priceless`;
+  sell list shows `Sell Price`. Buying Rose out → Rose's Influence → Croix pays +50% on sales [ABF].
+- Corpus already ran a buy (Hard Leather, Rehdan) and sells; the quantity box (`(1-N)`) never ran [REPO FRONT].
+- Gold "G"; enemies drop gold + Emel; Thief's Glove / Banded Mail +gold, Emel Mallet +Emel, Starlight Medal +EXP.
+
+## 7. Catastrophe Mode (PC only) [ABF][STEAM][DE][EXE]
+New-game toggle (`Standard Mode` / `Catastrophe Mode` [EXE]), combinable with each difficulty. Item slot can't be
+used; healing drops are consumed on pickup; no healing items for sale; only Seeds + Capla Water exist; healing-item
+chests hold Capla Water; Capla Water no longer heals HP (status + gauge only). Save names get ` (Catastrophe)`;
+inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achievement "Bag of No Tricks" = clear it.
+
+## 8. Saving, loading, warping
+- **Monuments** (Spirit Monument / Silver Monument [ABF]; "Monolith" [CS]) = touch to heal + save; usually one at
+  each area entrance and before each boss [ABF]. The map object is `save_00.ymo` [EXE].
+- **Wing of Alma** (event item, Grana-Vallis Mountain chest) → fly to any monument already touched [ABF]; the PC's
+  "warp between checkpoints" [STEAM]. Touch every monument you pass.
+- Camp menu has `Save` ("Save your gameplay session.") and `Load` [EXE]. Saving anywhere vs only at monuments:
+  UNVERIFIED — corpus scenario field-menus "saved slot 2" from the pause menu [REPO] suggests save-anywhere (PSP:
+  quicksave from menu then quit [SNK]). Confirm in state.
+- Files: `ys6_NN.nacci` = slot NN+1; title probes 64 names; slot rows `No.%02d`, empty `-- No Data --`,
+  `-- Broken Data --`; `Delete this data?` [EXE][REPO]. Location: retail = `%APPDATA%\FALCOM\ys6_win\` (exe code,
+  [REPO]) — CONFLICT [PCGW] says `%USERPROFILE%\Saved Games\FALCOM\ys6_win\`; under rhost the profile dir is hermetic.
+  Steam/GOG cloud strings exist (`Failed to write save to the Steam Cloud.`) — whited out under rhost.
+- Load errors [EXE]: `Version mismatch.`, `File is corrupted.`, `File doesn't exist.`.
+- Corpus saves: slots 1–7 written by field-combat … boss-1 (slot 7 = after boss 1) [REPO FRONT].
+
+## 9. Game over
+- Choices [EXE]: `Retry` / `Return to Title`. Retry seems to restart in the room / at the boss where you died
+  ([ABF] Majunun: "you'll just reload and be in the same room") — exact restart point UNVERIFIED. Corpus town-shop
+  + boss-1 contain game overs [REPO FRONT].
+- Geis duel (boss 2) can be lost with no game over [ABF][CS].
+- Daylight Stone revives once from death [ABF].
+
+## 10. Difficulty
+- Chosen at New Game: **Normal / Hard / Nightmare** [4G][ABF HP columns]. CONFLICT: some reviews mention Easy;
+  difficulty labels are images, not strings [EXE] → read the picker in rhost. Last choice persists in ini
+  `TitleGameDifficulty` [EXE].
+- Nightmare unlock: PSP = clear Normal [SNK]; PC: ini has `GameClearFlag`, `CLEAR_NIGHTMARE`, `CLEAR_CATASTROPHE`
+  [EXE]; [4G] says all three selectable at start in the JP standard edition — unknown — confirm in state.
+- Harder = more boss HP (table in `bosses.md`), more boss attacks; PS2 adds colour-coded enemies, black unkillable
+  enemies, pricier lv11 and Seeds, enemy crits on NM [F815] — PC UNVERIFIED.
+
+## 11. Title screen [EXE][REPO]
+- Boot: Falcom logo (`logo.avi`) → opening movie (`opening.avi`) → title (`title_000.dds`); title idles; f~450 to
+  title under rhost [REPO findings]. Movies skippable? unknown — confirm in state.
+- Menu items [EXE `0x499cb0`]: `New Game` · `Load Game` · `Options` · `Achievements` (+ the Time Attack window
+  `0x4a0ad0`, label unknown — an image). [RD ta1] Entries in state (GoWndDialog at pool 0x559fc0): `New Game` `Load Game`
+  [`Time Attack` only after a game clear, `0x42e760`] [`Achievements` only with Steam on] `Options` `Exit`; Time Attack →
+  a `Normal`/`Hard`/`Nightmare` dialog (`0x4984b0` sets 0x577cf7 = 1) → the list window (0x577cf7 = 2). Cursor starts on `Load Game` when a save exists [REPO rhost README]; ini
+  `TitleCursorIndex` persists it. Exit prompt `Exit game?` [EXE].
+- New Game → mode choice `Standard Mode` / `Catastrophe Mode` (+ `Cancel`) and difficulty [EXE]; order of the two
+  pickers unknown — confirm in state. Then opening scene → Adol wakes in Rehdan Village [ABF].
+- Time Attack: list = `Demi-Galba` `Zonplas` `Ud-Meiyu` `Gaposdhala` `Piana-Pius` `Noodollon` `Orjugan` `Lanaluna`
+  `Gaposasura` `Kishcarin` `Deadollon` `Piana-Pullus` `Galba-Roa` `Ernst` `Napishtim` `Majunun` + `Boss Rush`;
+  `View Leaderboards`, `* RANKING *` [EXE]. Unlock: `side-content.md` §6.
+  [RD ta2] In-game order: Boss Rush (row 0), Demi-Galba, Geis, Zonplas, … Majunun, Cancel (19 rows; `side-content.md` §6).
+
+## 12. Camp menu (Esc / Space) [EXE][REPO]
+- Tabs (menu images + help lines): `Inventory` ("Examine or use an item.") · `Equip` ("View or change Adol's
+  equipment." → sub-slots of §5) · Status (stats) · `Save` · `Load` · `Option` ("Alter the game's settings.") ·
+  `Quit` (to title). Tab-bar art has 5 tab pillars (`Tab1..Tab5Pillar` [EXE]) — exact tab count/order and the default
+  cursor: unknown — confirm in state. Corpus field-menus / menus-wide visit every tab [REPO].
+- Map: `Map.dds` / `MAP_POINT.dds` — a map screen exists (Map of Canaan from Raba; Wing of Alma warp target pick) —
+  how it is opened: unknown — confirm in state.
+- In-game Help pages "Basic Controls" and "Equipment/Status Ailments" exist [ABF] — where in the menu: unknown.

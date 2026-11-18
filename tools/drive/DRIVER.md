@@ -1,0 +1,112 @@
+# Driver card: a verified Ys VI trace with `rd`
+
+For a coding agent with a shell (a Claude Code session or subagent). You turn a task — ordered state predicates, or
+"reach / exercise X" — into an input movie that a fresh game process replays to the same state. Your turns are the cost:
+work in big strides, one `play`, `tap` or `search` per sub-goal, not one per key.
+
+`rd` = `/opt/src/DioramaEngine/rd` (run it from the repo root). Retail runs headless (no window, no pixels): state is
+numbers. **Pictures cost a real-device replay** on the Windows queue (`rd look` / `rd strip`: ~10 s + queue wait) — look
+at the moments that matter, not every step. There is no screen text (`rd text` answers nothing yet): read state.
+
+## The loop
+
+1. **Read the task and what it points to** (`docs/game/` for how the game plays and the route; findings, IDA names via
+   `python3 tools/ida/show.py`). Say in state terms what each step means before touching the controls.
+2. **Create your run:** `rd new <run> --from <start>` (the task's `start:`). Never write into another run.
+3. **Per sub-goal: act, then read state.** `rd play` / `rd tap` with `--until EXPR` stop on the frame the predicate turns
+   true. For walking / jumping / timing, **search instead of steering**: `rd search <run> --goal EXPR --avoid EXPR --apply`.
+4. **When something does not happen, find out why before repeating it:** `rd status`, `rd eval`, `rd ram mark` → act →
+   `rd ram diff`, `rd look`. Never run the same failing thing twice.
+5. **Checkpoint before anything you might redo:** `rd ck <run> save NAME`; `load NAME` returns in ~2–14 ms. A load is a
+   step back in time: the movie is cut there. `rd undo` reverts the last state-changing command (8 deep).
+6. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
+   moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
+   you learned, what the tool lacked.
+
+One command at a time per run (a run is locked while a command works). Give shell calls a timeout above a search's
+`--time-limit` (default 60 s + refine; 300 s is safe).
+
+## Commands
+
+```
+rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
+rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N]
+rd tap R "ent" [--n 40] [--gap 8] [--until EXPR]          # (KEY .*gap) x n: advance dialogue, step a menu
+rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
+rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
+rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event]
+rd ram R mark ; (act) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N]
+rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F
+rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
+            [--score EXPR [--apply-best] [--greed G]] [--hold N [--hold-actions SPEC ..]]
+rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
+rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
+rd endsave R        rd file R NAME        rd stop R        rd ls
+```
+
+**Input spec:** tokens separated by spaces. One-letter keys combine: `U D L R` arrows, `Z` (Attack/OK), `X`
+(Jump/Cancel), `C` (sword special), `V` (use item) — `RZ` = Right+Z, `UR` = up-right. Named keys (join with `+`): `sp`
+(Space: camp menu), `sh` (LShift: walk), `s` / `d` (previous / next sword), `1 2 3` (sword direct), `esc` (menu), `ent`,
+`bk`, `q w e a`, `f1`..`f4`, `tab`, `grv`, `alt`, `rctl`, `nent`, `lctl`. `.` = nothing. Repeat `*N`, group `( … )xN`:
+`ent .*8 (D .*5)x3 Z*2 .*30`. A press is an edge: release (`.`) between two presses of the same key. Lowercase `d`
+is the sword key, uppercase `D` is Down.
+
+**Inputs that read state:** `{EXPR}*N` holds the mask EXPR evaluates to, re-read before every frame. In EXPR, key letters
+are masks (`Z`, `RZ`), `key("ent", "sh")` any key, `toward(dx[, dead])` = R or L along dx, `pad(dx, dy)` = the 8-way
+arrows along (dx, dy) with R = +dx, D = +dy. Walk toward px = 10: `{toward(10 - px, 0.2)}*120` (R raises px).
+
+**Expressions** (goals, `--until`, `--watch`, `eval`, task steps): Python syntax over named state (`rd ram R list`),
+`frame`, `rng` (the server's RNG fold), raw reads `u8(va) s8 u16 s16 u32 s32 f32 f64` (nestable:
+`f32(u32(0x578a80) + 0x50)`), arithmetic, comparisons, `and or not`, `x in (1, 2)`, `a if c else b`,
+`min max abs int sqrt sin cos atan2 hypot pow`, `sum(..)`. The state read is the one AFTER the frame ran; a session at
+frame F has seen F Presents since boot. **Precision:** the server computes in retail's x87 mode (24-bit mantissa);
+rd makes integer `+`/`-` exact for you (pointer + offset), but integer `*` of big values and float sums are single
+precision — compare floats with tolerances.
+
+## Search: how to think
+
+`rd search` keeps one savestate per **cell**, expands rarely-visited cells with random macro-actions until the **goal**
+holds, then spends `--refine` seconds shortening the path.
+- **Goal:** the step's predicate, or a stepping stone ("another map": `map != 22`).
+- **Cell:** what counts as a different situation. Default `(map, px // 1, pz // 1, menu)` (~8 walking frames per cell).
+  Put the mechanic's state in it — a menu cursor, an enemy's HP, a timer `frame // 20` when nothing moves.
+- **Avoid:** every constraint that must survive (`hp < 30`, `map != 22`).
+- **Actions:** short macro-actions. Default: 8-way walks `U*8 D*8 L*8 R*8 UL*8 UR*8 DL*8 DR*8`, attack `Z .*7`, jump
+  `X*12`, wait `.*8`. Give what the sub-goal needs (dash jumps, combos: see `docs/game/mechanics.md` §1b).
+- **Score (`--score EXPR`, higher = closer)** gives direction; `--apply-best` keeps the best cell's path when the goal is not
+  reached in time. **Fights: `--hold N`** (an arrival counts only if it survives N more frames).
+- `-j N` = N independent searches (N sessions), the shortest path applied.
+
+## Ys VI facts (this workbench) — from `docs/game/` (guides) unless tagged [RD]; confirm in state before relying on one
+
+- Controls (default "Arrows/ZXCV" preset, the rhost profile's ini decides what is live): arrows move (8-way, diagonals =
+  two arrows), `Z` attack / talk / examine / OK, `X` jump / cancel, `C` sword magic (full gauge), `V` use the readied item,
+  `sp` camp menu, `sh` walk, `s`/`d` or `1 2 3` swords, `esc` menu. Enter / Backspace roles unknown.
+- Moves: `Z Z Z` combo; `X` then `Z` while rising = up-thrust, while falling = down-thrust (needed vs shelled / ground
+  foes); dash = tap toward facing, release, pause, then `Z` (dash attack) or `Z+X` same frame (dash jump: longest jump;
+  search for the timing).
+- Boot [RD]: map 0 at boot, the title at ~frame 444 (`map == 1`); `Z` repeatedly at the title went to `map == 33`
+  (new-game path) within ~70 frames. Logo / opening movies come first (they are frames, not skippable as far as known).
+- Named state (`tools/drive/vars.json`) [RD t1/t2]: `map` (record index: 22 = field-menus' area at frame 2000), `px pz`
+  (R raises px ~0.123/frame walking, U raises pz), `py` (height, ~1.1 on flat ground), `hp maxhp` (60 at Lv1), `menu`
+  (1 while the camp/main menu is open: `esc` toggles), `mt` (RNG index), `player` (the player's actor; 0 before a map).
+  `gold exp level emel sceneflags` are read from the port's headers, consistent with the screen at 0 / Lv1 but not yet
+  proven moving: confirm, report.
+- Saving: the camp menu has `Save` / `Load`; monuments heal + save. Saves are `ys6_NN.nacci` (slot NN+1) in the run's
+  `appdata\FALCOM\ys6_win`. `rd endsave R` files the run's tree (only once the game wrote a save of its own) →
+  `rd new NEXT --from save:DIGEST`. `--from end:SCENARIO` starts from the tree a corpus scenario ends with.
+- Menus may drop input right after opening: wait ~30 frames after anything opens (unverified for Ys VI; measure).
+- `--from fresh` = a new install (no saves, the template ini).
+
+## What not to do
+
+- Do not read other runs' movies or `tests/scenarios/*/trace.jsonl` for the inputs of your task: the trace must be your
+  own. Reading `docs/game/`, findings and the decompile is the point.
+- Do not kill processes by name; `rd stop R` ends your session. Never touch `C:\orc-*` / `C:\oss-*` or other projects'
+  runners and tasks.
+- Do not commit; report instead. A run that was poked (`w`) is flagged POKED and cannot be filed.
+- **`DISK LOW` (exit 5) = STOP**: report `BLOCKED: DISK LOW on the Windows box` first line, plus your run's state.
+- Never put a timeout on, or kill, an ssh / scp / rd process talking to the Windows box (a dropped client orphans a
+  spinning sshd there); let it finish.
+- `RD_HOST=wine` runs are for exploration only (wine's D3DX / glyphs differ: different state hashes than Windows);
+  file and verify Windows runs.

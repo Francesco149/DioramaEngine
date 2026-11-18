@@ -1,0 +1,86 @@
+# Side content & completionism
+
+Sources [ABF] (PC) unless tagged; availability windows from [CS] (JP PC). Nothing here is required for the ending,
+but several rewards make the main route far easier (Emel Mallet, Bell of Silence is NOT optional — see walkthrough §11).
+
+## 1. Sidequests (in availability order)
+| # | quest | window | steps | reward |
+|---|---|---|---|---|
+| 1 | Letter to Baslam | after reaching Port Rimorge, **before beating Zonplas** [CS] | Coastal Road S end: man at the broken bridge's N side → back through Mythos Path to the bridge's S side (where you met the chief): yellow-haired **Quval** → **Letter to Baslam** → Baslam (Rimorge, E of inn) → back to Quval | 30 G + **Seed of Power** |
+| 2 | Clean up by the bridge | after Zonplas, before Ud-Meiyu [CS] | Xaxon NW of Rimorge → kill the 5 new fliers W ("Krimfes" [CS]; down-thrust / charged Brillante) → Xaxon → Lloyd in Baslam's house | **Thief's Glove** (+gold) |
+| 3 | Agu's trade | after you own a Capla Water, before Orjugan [CS] | inn, blue-haired **Agu** | Capla Water → **Emel Mallet** (+Emel) |
+| 4 | Buy out Rose | any time | buy every item Rose sells (incl. Silver Armlet 20,000 G) → **Rose's Influence** → show Croix | Croix pays +50% when you sell |
+| 5 | Wine dealer | after Orjugan; trade the Firewater **before the Romuns invade** [CS] | Pirates' Firewater (Sunrise Inlet ship) → **Toksa** (Rehdan) → **Gold Locket** → **Carmine** (man in blue outside Rimorge inn; any time later) | **Lucky Silver Coin** (crit). (Selling the Firewater to Carmine instead = 2,500 G — a waste [CS]) |
+| 6 | Emilio's Pikkards | after the Romun Fleet | carry ONE Pikkard at a time back to Emilio (Rimorge centre): (a) Grana-Vallis Peak monument → SE next area; (b) Ruins Depths, by the monument; (c) Sunrise Inlet (Limewater Lake → far N), NE; (d) Windseeker Heights entrance | **Daylight Stone** (revive once) |
+| 7 | Five tabulas | collect Blue (Grana-Vallis), Red (Ruins, Ericcil gate), Gold (Limewater), Black (Ruins, Ericcil pillar dash), White (Kishgal) → Auguste at the inn reads them → give all 5 | after the Romun Fleet | **Winged God Emblem** (blocks all ailments); "Tabula Amassa" |
+| 8 | Emelas Armor | after the Romun Fleet | 100,000 Emel to Leav | **Emelas Armor**; with every shield/armor → "For the Hoard" |
+| 9 | Seeds of Vitality | after the Romun Fleet | Kevin (Rehdan) sells them, 20,000 G each (PS2: pricier on H/NM [F815]) | Max HP +5 each |
+
+## 2. Optional bosses (after the first Kishgal run, before Wyvern Corridor's point of no return)
+Gaposasura → **Emelas Crown** · Piana-Pullus → **Emelas Glove** · Deadollon → **Emelas Guard** · **Majunun** (needs
+Lv57–60 + all Lv11 swords; Ruins 4-pillar room) → 3 Capla Water + the Eldian Orb chest is in its room. Details `bosses.md`.
+Early minibosses Gaposdhala / Noodollon give nothing [CS].
+
+## 3. Accessories (where) [ABF]
+Wooden Bracelet (Isha, after Demi-Galba; +2/+2) · Thief's Glove (§1-2) · Emel Mallet (§1-3) · Magic Talisman (Rose 1,300;
+anti-curse) · Sylphen Boots (Grana-Vallis; anti-heavy) · Runed Earring (NW Quatera; anti-confuse) · Silver Armlet (Rose
+20,000; anti-poison) · Heavy Belt (Ruins; DEF+6, causes heavy) · Galba Hand (Ruins 4 pillars; STR+10 DEF−10) · **Eldian Orb**
+(Majunun's room; faster gauge) · Bloody Nail (Ruins blind dash jump; HP on kill) · **Rainbow Fragment** (Ruins Ericcil gate;
+lights dark caves, reveals black enemies + hidden platforms) · Bell of Silence (Piana-Pius) · Lucky Silver Coin (§1-5) ·
+Starlight Medal (Romun Fleet; +EXP) · Daylight Stone (§1-6) · Winged God Emblem (§1-7) · Emelas Crown / Glove / Guard (§2).
+4 extra **Accessory Slots**: Grana-Vallis, Ruins of Lost Time, Limewater Cave, Kishgal.
+
+## 4. Hidden / skill-gated chests (dash jump, Rainbow Fragment, Ericcil)
+- Ruins: Capla Water (dash-jump chain via grey pole), Galba Hand (drop between 4 pillars), Eldian Orb (dash jump N from there →
+  Majunun's room; you die, Retry returns you to the room [ABF]), Accessory Slot (2 jumps N), Bloody Nail (blind dash jump behind
+  the big stairs), Black Tabula (Rainbow platform + Ericcil rapid-tap lightning dash under the floating pillar).
+- Cave Lake: Blue Potion (rock → dash jump → pillar). Limewater: Capla Water (dash jump in the E door room), Seed of Defense,
+  Gold Tabula platform. [CS]: only 2 dash jumps are strictly required for loot; others can be max-distance normal jumps.
+- Counts [CS]: 3 Seeds of Power, 3 Seeds of Defense, 6 Capla Water in the whole game.
+
+## 5. Grinding spots [ABF]
+Canaan Plains animals (early) · Grana-Vallis exploding stones (big EXP, dangerous) + ground-types · Ruins laser corridor
+(Lv24–25) · Limewater slimes S of the Galba Shield, shelled bats N/W of Midpoint (with Bell) · **Kishgal bomb enemies** (~5
+screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight Medal; 30–60 min to 300,000 Emel).
+
+## 6. Time Attack / Boss Rush (title-screen mode, PC)
+- Title-screen window (`0x4a0ad0`) listing the 16 bosses of `bosses.md` (+ Geis: [RD ta2]) + `Boss Rush`; `View Leaderboards` (Steam
+  leaderboards, per boss, difficulty and Catastrophe flag: `%s - %s - %s - %s`, ` - CATASTROPHE`) [EXE][STEAM].
+- Unlock: **per boss once beaten in the story** ([SNK] PSP "beat them in the main game to unlock them"; owner/FRONT plans a
+  time-attack recording from the boss-1 save — "start the first unlocked boss" [REPO]). PS2 needed a full clear (or a cheat)
+  [F815 cheat #16]. Boss Rush unlock: unknown — confirm in state. Ini remembers `TitleTimeAttackIndex` [EXE].
+- [RD ta1] CORRECTION: the title's `Time Attack` entry exists only once the game is cleared: `0x42e760` adds it when ini
+  `GameClearFlag` (0x578c0e, set at the ending `dword_579C2C`-graded 1..3) != 0, or the achievement BOSS_NAPISHTIM /
+  CLEAR_NIGHTMARE / CLEAR_CATASTROPHE is held (Steam / Galaxy; off under rhost). A boss-1 save does NOT unlock it: the
+  end:boss-1 title lists only `New Game` `Load Game` `Options` `Exit` (state, f504).
+- [RD ta2] With GameClearFlag=1: title → `Time Attack` → difficulty → Standard/Catastrophe → list. List rows (picture):
+  `Boss Rush` `Demi-Galba` **`Geis`** `Zonplas` `Ud-Meiyu` `Gaposdhala` `Piana-Pius` `Noodollon` `Orjugan` `Lanaluna`
+  `Gaposasura` `Kishcarin` `Deadollon` `Piana-Pullus` `Galba-Roa` `Ernst` `Napishtim` `Majunun` `Cancel` — Geis IS in
+  the PC list; 17 stages. No per-row lock: the list's OK (0x4a0ad0) starts any row; none greyed. Boss Rush = row 0
+  (chains stages via 0x4a0a20 until 17); a single boss returns to the list on the title after the kill. Pause / camp
+  menu is blocked in boss fights (`0x579c5c`), so the only way out is the kill (or a game over). Demi-Galba TA: Lv6,
+  HP 88, boss 200 HP (Normal); the timer starts after the intro (~f871 from the OK at f806) and freezes at the kill.
+- Fixed Adol loadout per boss, same in every difficulty (PS2 [F815]). PS2 finished-run reward scenes (Olha on the beach) —
+  PC UNVERIFIED.
+- Achievement "Boss Rush'n Attack" = finish Boss Rush on any difficulty.
+
+## 7. Difficulty-gated / NG+
+- Nightmare: "Wake Me Up" = clear on Nightmare. Unlock rule on PC unknown (mechanics §10). Ini flags `GameClearFlag`,
+  `CLEAR_NIGHTMARE`, `CLEAR_CATASTROPHE`, `GameFirstPlay` [EXE] → clears are remembered across saves (what they unlock:
+  unknown — confirm in state).
+- Catastrophe Mode (mechanics §7): "Bag of No Tricks" = clear in Catastrophe. Title shows a Catastrophe variant of the
+  inventory/save labels (`%s (Catastrophe)`) [EXE].
+- NG+ / carry-over: no source mentions one for PC — assume none (UNVERIFIED).
+- Ini `OldAlmaWing`, `BloodyEffectLevel`, `PlayerName`, `AlternateNameSeparator` exist [EXE] — meaning unknown.
+
+## 8. Steam achievements (16) [ABF]
+Calamity Slain (Demi-Galba) · Duels are Cool (Geis) · "Nonplased" (Zonplas) · Forgetting Sera's Marshal (Ud-Meiyu) · It's Never
+Just a Statue (Orjugan) · The Successor Fails (Ernst) · The Ark Lost (Ark) · Because It's There (Majunun) · Tabula Amassa (5 tabulas)
+· Legendary Red-Haired Swordsman (boss, no hit taken) · Legendary Red-Haired Stepchild (boss won at 1 HP) · Wake Me Up (Nightmare
+clear) · Bag of No Tricks (Catastrophe clear) · Boss Rush'n Attack · For the Hoard (all equipment) · The Wind of Zemeth (all others).
+Title has an `Achievements` screen [EXE]; exe flags `BeatDemiGalba` `BeatGeis` `BeatZonplas` `BeatUdMeiyu` `BeatOrjugan`
+`BeatErnst` `BeatNapishtim` `BeatMajuunun` `BeatBoss` `ResetBossHurt` [EXE] (the no-hit / 1-HP tracking). Under rhost Steam is
+whited out — whether the in-game screen still records them: unknown.
+
+## 9. Not on PC (ignore in console guides)
+Alma's Trials, Crevia picture, password cheats, red cheat saves (PS2) [F815]; Sealed Cavern minigames, Rehdan Feather (PSP) [SNK].
