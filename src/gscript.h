@@ -8,7 +8,8 @@
 typedef struct gscript_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
     void *(*script_new)(void *o);         /* 0x43eaf1 → 0x490b30 (thiscall: GoScript's constructor) */
     void (*script_init)(void *o, const char *path, const char *name, int32_t a, int32_t b);   /* 0x43eb1e → 0x490bf0 (thiscall) */
-    void (*script_run)(void *o);          /* 0x43eb25 → 0x491660 (thiscall: the interpreter) */
+    void (*script_run)(void *o);          /* 0x43eb25 → 0x491660 (gscript_vm.c script_run, ported; thiscall; rhost: its entry
+                                           * context) */
     void (*missing)(const char *path);    /* 0x43ea52.. retail throws RuntimeError "StartScript target doesn't exist: %s" */
 } gscript_calls;
 extern gscript_calls g_gscript_calls;

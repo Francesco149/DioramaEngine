@@ -339,6 +339,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x490e09u, 0 }, { 0x43f374u, 0 }, { 0x4409d6u, 0 }, { 0x43fa17u, 0 }, { 0x43f3ccu, 0 }, { 0x43f471u, 0 }, { 0x440a25u, 0 }, { 0x440a62u, 0 },
     { 0x43fa6bu, 0 }, { 0x43fa8cu, 0 }, { 0x4c023du, 0 }, { 0x4c029du, 0 }, { 0x4c02fdu, 0 }, { 0x4c035eu, 0 }, { 0x4c037au, 0 }, { 0x4c03adu, 0 },
     { 0x4c016du, 0 }, { 0x4c0180u, 0 }, { 0x40c2e4u, 6 }, { 0x40c2fau, 6 }, { 0x40c30eu, 6 }, { 0x40c324u, 6 }, { 0x49d738u, 0 },
+    /* the script interpreter 0x491660 (gscript_vm.c): the Steam / Galaxy stats 0x4c03c0, the ini write 0x42e600 */
+    { 0x49244fu, 0 }, { 0x4924b3u, 0 }, { 0x4924e2u, 0 }, { 0x492f6bu, 0 }, { 0x493771u, 0 }, { 0x493813u, 0 }, { 0x49346du, 0 },
     /* the effect spawner 0x429a20 (geffect.c): its GoXx branches */
     { 0x429d95u, 0 },
     /* state 0 0x452730 (gactor.c): its death / life, hit test, 0x44b810, landing */

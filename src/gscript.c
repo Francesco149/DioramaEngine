@@ -5,19 +5,20 @@
 #include "crt.h"
 #include "gload.h"
 #include "gobj.h"
+#include "gscript_vm.h"
 #include "mbcs.h"
 #include "nnk.h"
 #include "unpack.h"
 
-/* PORT-DEBT(script-calls, stub, 0x490b30): GoScript's constructor, set-up (0x490bf0) and interpreter (0x491660) are not
- * ported — the port's own build starts no script */
+/* PORT-DEBT(script-calls, stub, 0x490b30): GoScript's constructor and set-up (0x490bf0) are not ported — the port's own
+ * build starts no script (no object: the interpreter, gscript_vm.c, has nothing to run) */
 static void *no_new(void *o) { return 0; }
 static void no_init(void *o, const char *p, const char *n, int32_t a, int32_t b) {}
-static void no_run(void *o) {}
+static void run_port(void *o) { if (o) script_run(o); }
 /* PORT-DEBT(script-missing, stub, 0x43ea52): a missing script throws RuntimeError in retail (its handler up the stack);
  * the port returns no script */
 static void no_missing(const char *p) {}
-gscript_calls g_gscript_calls = { no_new, no_init, no_run, no_missing };
+gscript_calls g_gscript_calls = { no_new, no_init, run_port, no_missing };
 
 const char *const gscript_alias[GSCRIPT_ALIASES][2] = {
     { "\\x1_Move", "Adol_Move" }, { "\\x1Sleep", "AdolSleep" }, { "Stop\\x1", "StopAdol" }, { "\\x1BeCarryed", "AdolBeCarryed" },

@@ -1,0 +1,11 @@
+/* rh_gscript_vm.sites — the retail call sites src/gscript_vm.c (GoScript's interpreter FUN_00491660) still makes through
+ * retail call gates (rh_gscript_vm.inc), as rh_scrub.c SCRUB_BEFORE_DX9 rows (kind 0): 7 sites under 2 pointers — Steam /
+ * Galaxy's stats report 0x4c03c0 (whited out under rhost) and 0x42e600. Retired: the 269 sites whose callees are ported
+ * (gscr_*.c, half B and half A: 141 pointers, the string / variable lookups 0x490a80 / 0x490af0 among them). Never gated:
+ * the earlier ported callees (direct, or through their entry contexts — 0x4918d5 0x491926 0x49181a 0x49368c 0x4936b0
+ * 0x493b6d), the RuntimeError path (0x4c3f70 0x4c4420 sprintf _CxxThrowException: rt_format / rt_throw), memset (0x492ddf
+ * 0x492fc0), the cookie check. The interpreter's own callers 0x43eb25 (E8) and 0x494712 (E9, kind 6) keep their existing
+ * rows (the entry wrappers scrub the same) or retire with their gates. */
+    /* → 0x4c03c0 (u4c03c0) */ { 0x49244fu, 0 }, { 0x4924b3u, 0 }, { 0x4924e2u, 0 }, { 0x492f6bu, 0 }, { 0x493771u, 0 },
+    { 0x493813u, 0 },
+    /* → 0x42e600 (u42e600) */ { 0x49346du, 0 },
