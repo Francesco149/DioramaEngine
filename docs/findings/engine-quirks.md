@@ -714,3 +714,13 @@ port code ran at that depth) sits in spawn z and the mode string's tail. Measure
 frame and RNG equal; at f830 the visit's tail differs, at the end only ten dwords of the checkpoint's cipher text
 (`0x578d70..`). rhost zeroes
 the local after `push esi` (`0x49894f`; uninit-fix).
+
+## 66. The time attack's leaderboard pages past its end; the stage advance's records
+
+GoWndZzz's update `0x4a0ad0` (`src/gwndzzz.c`, read from the asm 2026-11-18; Steam only: never under rhost): a leaderboard's
+"next" moves the page on and resets it to 0 only when `entries − 15 × page` is negative (tested `< 15`, then `< 0`), so with a
+multiple of 15 entries "next" from the last page shows an empty page first; "prev" from page 0 goes to `ceil(n / 15.0) − 1`
+through doubles. The stage advance `0x4a0a20` notes the worn sword's low byte at `0x577cf5` before anything else, and a
+single boss's run (`0x578c12` non-zero) records its stage (`0x49eef0`) then ends like "Return to Title" (`0x4a0980`: the
+music out over 3000 ms, the title's map, a zeroed entrance record) without the time resets `0x436480` does, then writes the
+records' file; `0x49eef0` is entered with the caller's ECX as its scratch slot (`push ecx`).

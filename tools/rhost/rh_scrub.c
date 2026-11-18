@@ -337,6 +337,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43df7eu, 0 },
     /* GoWndDialog's update 0x49b390 (gwnddialog.c): its picks */
     { 0x49b663u, 0 }, { 0x49b6a0u, 0 },
+    /* GoWndZzz's update 0x4a0ad0 (gwndzzz.c): the demo window's map, the time attack's begin; the stage advance 0x4a0a20 and
+     * its end 0x4a0980: the records, the map lookup, the map change's start, the records' file */
+    { 0x4a0e85u, 0 }, { 0x4a0e8fu, 0 }, { 0x4a0a38u, 0 }, { 0x4a0a54u, 0 }, { 0x4a0ab4u, 0 }, { 0x4a0ac6u, 0 }, { 0x4a09eeu, 0 },
+    { 0x4a0a02u, 0 },
     /* GoXx's subs (gxx.c): sub 15's hit test 0x46f0a0, sub 16's hit test */
     { 0x4b7e58u, 0 }, { 0x4b7443u, 0 },
     /* GoActor's draw step 0x452c10 (gactdraw.c): the shadow */

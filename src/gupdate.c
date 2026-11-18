@@ -25,6 +25,7 @@
 #include "rparticles.h"
 #include "ranimstep.h"
 #include "gparticle.h"
+#include "gwndzzz.h"
 
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
@@ -37,11 +38,8 @@ gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, &rcursor_obj,
                            0, cb_hud, 0 };
-/* PORT-DEBT(update-calls, stub, 0x4a0a20): the time attack's start (0x4a0a20) is not ported — the port's own build calls
- * nothing there */
-static void no_call(void) {}
 static void call_vupdate(gobj *o, uint32_t site) { o->vt->update(o); }   /* the port's own vtables (gobj.h slot 2) */
-gupdate_calls g_gupdate_calls = { no_call, call_vupdate };
+gupdate_calls g_gupdate_calls = { ta_start, call_vupdate };               /* gwndzzz.c FUN_004a0a20 */
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 const float *g_identity = s_identity;
 

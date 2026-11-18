@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**88 open debts** — stub 66, simplified 20, hardcode 0, scaffold 2
+**90 open debts** — stub 68, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -63,13 +63,15 @@
 | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:33 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `update-calls` | stub | `0x4a0a20` | src/gupdate.c:40 | the time attack's start (0x4a0a20) is not ported — the port's own build calls |
-| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:532 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
+| `update-draws` | stub | `0x437f50` | src/gupdate.c:34 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
+| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:530 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
+| `wndzzz-draw` | stub | `0x49f0b0` | src/gwndzzz.c:24 | the menu's cursor bar is not ported — the port's own build's record draws nothing |
+| `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:28 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not |
+| `ta-calls` | stub | `0x49eef0` | src/gwndzzz.c:45 | the records' update (0x49eef0 / 0x49efa0), the map lookup (0x440b30), the map change's |
 | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
 | `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:45 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |

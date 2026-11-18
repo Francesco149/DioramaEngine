@@ -1,0 +1,332 @@
+/* gwndzzz.c — GoWndZzz's update, the title's time attack menu. See gwndzzz.h. x87: the cursor's x / y each stored as a
+ * float (`fild; fstp dword`, wf32); every compare is ordered (unordered: no row); the rows' divide and the page count's are
+ * retail's `fdiv qword` at the thread's precision (long double here, the same control word under rhost). */
+#include "gwndzzz.h"
+#include <math.h>
+#include "crt.h"
+#include <string.h>
+#include "gobj.h"
+#include "gplitem.h"
+#include "gscr_sys.h"
+#include "gsound.h"
+#include "rcursor.h"
+#include "rflush.h"
+#include "rinput.h"
+
+static uint8_t s_whole, s_follow, s_title_mode;
+static int8_t s_stage;
+static gleaderboard *s_lb;                /* the port's own build: no Steam */
+static ta_record s_rec[54], s_rec_cat[54];
+static const char *const s_stage_map[18] = {   /* .rdata 0x533d48 */
+    "s_06\\s_0699\\", "s_06\\s_0699\\", "s_25\\s_2504\\", "s_50\\s_5399\\", "s_20\\s_2099\\", "s_05\\s_0507\\",
+    "s_30\\s_3016\\", "s_55\\s_5521\\", "s_55\\s_5599\\", "s_46\\s_4699\\", "s_05\\s_0507\\", "s_10\\s_1008\\",
+    "s_55\\s_5521\\", "s_30\\s_3016\\", "s_70\\s_7199\\", "s_70\\s_7499\\", "s_75\\s_7500\\", "s_20\\s_2009\\" };
+/* PORT-DEBT(wndzzz-draw, stub, 0x49f0b0): the menu's cursor bar is not ported — the port's own build's record draws nothing */
+static void no_draw(drawrec *r, uint32_t arg) {}
+gwndzzz_refs g_gwndzzz = { &s_whole, &s_follow, &rinput_idx, rinput_slots, &rcursor_obj.mouse, &s_lb, &s_stage, &s_title_mode,
+                           s_stage_map, "steamid", s_rec, s_rec_cat, no_draw };
+/* PORT-DEBT(wndzzz-calls, stub, 0x498440): the demo window's map (0x498440) and the time attack's start (0x4989e0) are not
+ * ported — the port's own build calls nothing there. Steam's overlay (0x498650) and leaderboard find (0x49ebe0): the port
+ * has no Steam (its leaderboard object stays 0, so they never run) */
+static void *no_friends(void) { return 0; }
+static void no_overlay(void *f, const char *dialog, uint32_t lo, uint32_t hi) {}
+static void no_find(int32_t stage) {}
+static void no_demo_map(void *demo, const char *map) {}
+static void no_call(void) {}
+gwndzzz_calls g_gwndzzz_calls = { gs_play, no_friends, no_overlay, gs_play, gs_play, gs_play, gs_play, no_find, gs_play, no_find,
+                                  gs_play, no_demo_map, no_call, gs_play, gs_play, gs_play };
+
+static uint8_t s_no_exit, s_ta_sword;
+static int32_t s_sword, s_stage_n, s_level, s_gold, s_title_map, s_cata;
+static float s_gauge[4], s_exp, s_579abc, s_exp_base;
+static rflash s_flash;
+gta_refs g_gta = { &s_no_exit, &s_sword, &s_ta_sword, &s_stage_n, s_gauge, &s_exp, &s_579abc, &s_exp_base, &s_level, &s_gold,
+                   s_stage_map + 1, &s_flash, &s_title_map, &s_cata };
+/* PORT-DEBT(ta-calls, stub, 0x49eef0): the records' update (0x49eef0 / 0x49efa0), the map lookup (0x440b30), the map change's
+ * start (0x43dcb0) and the records' file (0x441b40 / 0x441e10) are not ported — the port's own build calls nothing there */
+static const uint16_t *no_map(const char *dir, int32_t b) { return 0; }
+static void no_go(int32_t map, int32_t b) {}
+gta_calls g_gta_calls = { no_call, no_call, no_map, no_go, no_call, no_call };
+
+static inline float wf32(long double x) { volatile float v = (float)x; return v; }
+static inline int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
+
+enum { Z_END, Z_BACK, Z_GONE };           /* the step's exits: 0x4a1224 (the record), 0x4a119a (back), dead */
+
+static void die(gwndzzz *w)
+{
+    gobj *o = (gobj *)w;
+    o->state |= 2;
+    o->flags &= ~0x80u;
+}
+
+/* the leaderboard's entries (0 not downloaded): the board's count (global) or those downloaded */
+static int32_t lb_count(const gwndzzz *w, const gleaderboard *lb)
+{
+    if (!lb->ready) return 0;
+    return w->board ? lb->got : lb->total;
+}
+
+/* this page's entry rows: the count less 15 × the page, at most 15 (signed) */
+static int32_t lb_rows(const gwndzzz *w, int32_t n)
+{
+    const int32_t r = (int32_t)((uint32_t)n - (uint32_t)w->page * 15u);
+    return r >= 15 ? 15 : r;
+}
+
+/* the keys: the row by the repeat's y (+0x30), wrapping in [0, n): below 0 the last, n or past the first */
+static void key_row(gwndzzz *w, const ginput *in, int32_t n)
+{
+    const int32_t r = add32(w->row, in->rep_y);
+    w->row = r;
+    if (r < 0) w->row = n - 1;
+    else if (r >= n) w->row = 0;
+}
+
+/* the mouse: x = cur_x − 224, y = cur_y − 84 (each a float); inside [0, 400) × [0, lim) the row ftol(y / 20) (.rdata
+ * 0x52fbd8), else −1. 400: .rdata 0x534030 (double) */
+static void mouse_row(gwndzzz *w, const ginput *in, long double lim)
+{
+    const float x = wf32((long double)(int32_t)((uint32_t)in->cur_x - 0xe0u));
+    const float y = wf32((long double)(int32_t)((uint32_t)in->cur_y - 0x54u));
+    if (!(x >= 0.0f) || !((long double)x < 400.0) || !(y >= 0.0f) || !((long double)y < lim)) w->row = -1;
+    else w->row = crt_ftol((long double)y / 20.0);
+}
+
+/* level 2, 0x12000 pressed (0x4a0b2b): the rows — this page's entries, with over 15 entries prev and next (else −5: none),
+ * the board's kind, back (at or past it: −1) —; no row or back: back; not downloaded and no error: nothing; no entries or
+ * an error: sound 0, page 0, refetch, the find again on error 1 (else the error cleared), row 0; an entry: sound 0, Steam's
+ * overlay on its user; prev: sound 0, the page back (below 0: ftol(ceil(n / 15) − 1), the last); next: sound 0, the page
+ * on (past the entries: 0); the kind: sound 0, the next of 3, page 0. Each a refetch and row 0 */
+static int pick_entry(gwndzzz *w, gleaderboard *lb)
+{
+    const gwndzzz_refs *g = &g_gwndzzz;
+    const gwndzzz_calls *c = &g_gwndzzz_calls;
+    const int32_t n = lb_count(w, lb), rows = lb_rows(w, n);
+    const int32_t off = w->board ? (int32_t)((uint32_t)w->page * 15u) : 0;
+    int32_t prev, next, kind, back;
+    if (n > 15) {
+        prev = rows;
+        next = rows + 1;
+        kind = rows + 2;
+        back = rows + 3;
+    } else {
+        prev = next = -5;
+        kind = rows;
+        back = rows + 1;
+    }
+    if (w->row >= back) w->row = -1;
+    const int32_t r = w->row;
+    if (r == -1 || r == back) return Z_BACK;
+    if (!lb->ready && !lb->err) return Z_END;
+    if (lb->total <= 0 || lb->err) {
+        c->se_empty(0, 0x400);
+        w->page = 0;
+        w->fetched = 0;
+        gleaderboard *l = *g->lb;                                          /* (re-read) */
+        if (l->err == 1) c->lb_retry(*g->stage);
+        else l->err = 0;
+        w->row = 0;
+        return Z_END;
+    }
+    if (r < rows) {
+        c->se_entry(0, 0x400);
+        void *f = c->friends();
+        const gleader_entry *e = &(*g->lb)->entry[add32(w->row, off)];    /* (both re-read) */
+        c->overlay(f, g->steamid, e->id[0], e->id[1]);
+        return Z_END;
+    }
+    if (r == prev) {
+        c->se_prev(0, 0x400);
+        w->page = add32(w->page, -1);
+        if (w->page < 0) {
+            const volatile double q = (double)((long double)n / 15.0);   /* fdiv qword .rdata 0x52bf50; fstp qword */
+            w->page = crt_ftol((long double)ceil(q) - 1.0);               /* _ceil 0x4fc3a0 (exact); .rdata 0x52c080 */
+        }
+    } else if (r == next) {
+        c->se_next(0, 0x400);
+        w->page = add32(w->page, 1);
+        if ((int32_t)((uint32_t)n - (uint32_t)w->page * 15u) < 0) w->page = 0;   /* (retail: < 15, then < 0) */
+    } else if (r == kind) {
+        c->se_board(0, 0x400);
+        if (++w->board > 2) w->board = 0;
+        w->page = 0;
+    } else return Z_END;
+    w->fetched = 0;
+    w->row = 0;
+    return Z_END;
+}
+
+/* a whole sub-step's buttons and row */
+static int step(gwndzzz *w, gleaderboard *lb, uint8_t steam)
+{
+    const gwndzzz_refs *g = &g_gwndzzz;
+    const gwndzzz_calls *c = &g_gwndzzz_calls;
+    const ginput *in = &g->in_slots[*g->in_idx];
+    if (lb && w->level == 2 && (in->pressed & 0x12000)) return pick_entry(w, lb);
+    const int32_t lv = w->level;
+    if (lv == 1 && (in->pressed & 0x12000)) {                          /* a leaderboard's stage */
+        if (w->row >= 18) w->row = -1;
+        if (w->row == -1) return Z_BACK;
+        c->se_lbstage(0, 0x400);
+        *g->stage = (int8_t)(uint8_t)w->row;
+        const int32_t r = w->row;
+        w->level = 2;
+        w->page = 0;
+        w->fetched = 0;
+        c->lb_find(r);
+        w->row = 0;
+        return Z_END;
+    }
+    if (lv == 0 && (in->pressed & 0x12000)) {                          /* a stage */
+        c->se_stage(0, 0x400);
+        if (steam) {
+            if (w->row == 18) w->row = -2;                             /* the leaderboards */
+            else if (w->row >= 19) w->row = -1;
+        } else if (w->row >= 18) w->row = -1;
+        const int32_t r = w->row;
+        if (r == 18 || r == -1) return Z_BACK;
+        if (r == -2) {
+            w->level = 1;
+            w->row = 0;
+            return Z_END;
+        }
+        *g->title_mode = 6;
+        const int8_t s = (int8_t)(uint8_t)w->row;
+        *g->stage = s;
+        void *demo = g_gobj.pool[GP_WNDDEMO].live[0];                  /* 0x559fa4 */
+        if (demo) c->demo_map(demo, g->stage_map[s]);
+        ta_clear_new();                                                /* 0x49eeb0 */
+        c->ta_begin();
+        die(w);
+        return Z_GONE;
+    }
+    if (in->pressed & 0x4000) return Z_BACK;
+    if (lb && lv == 2) {                                               /* the leaderboard's rows */
+        const int32_t got = lb_count(w, lb), rows = lb_rows(w, got);
+        const int32_t n = got > 15 ? rows + 4 : rows + 2;
+        if (*g->mouse == 1) mouse_row(w, in, (long double)(int32_t)((uint32_t)n * 20u));   /* (fild) */
+        else key_row(w, in, n);
+    } else if (lv == 1 || !steam) {                                    /* the leaderboards' stages, or no Steam: 19 rows */
+        if (*g->mouse == 1) mouse_row(w, in, 380.0f);                  /* .rdata 0x534028 */
+        else key_row(w, in, 19);
+    } else {                                                           /* the stages with Steam (any level but 1, 2): 20 */
+        if (*g->mouse == 1) mouse_row(w, in, 400.0);                   /* .rdata 0x534030 */
+        else key_row(w, in, 20);
+    }
+    return Z_END;
+}
+
+/* back (0x4a119a): sound 1; from the stages the title's mode 5 and the window dies; from the leaderboards' stages the
+ * stages at row 18; from a leaderboard its stages at the stage's row */
+static int back(gwndzzz *w)
+{
+    const gwndzzz_refs *g = &g_gwndzzz;
+    const gwndzzz_calls *c = &g_gwndzzz_calls;
+    switch (w->level) {
+    case 0:
+        c->se_back0(1, 0x400);
+        *g->title_mode = 5;
+        die(w);
+        return Z_GONE;
+    case 1:
+        c->se_back1(1, 0x400);
+        w->level = 0;
+        w->row = 18;
+        break;
+    case 2:
+        c->se_back2(1, 0x400);
+        w->level = 1;
+        w->row = *g->stage;
+        break;
+    }
+    return Z_END;
+}
+
+/* FUN_004a0ad0: a whole sub-step — level 2 with Steam and 0x12000 pressed: the leaderboard's pick; level 1 and 0x12000: a
+ * row past 17 is back, else sound 0, the stage (0x578c12), level 2, page 0, its leaderboard found (0x49ebe0), row 0; level
+ * 0 and 0x12000: sound 0, then (Steam) row 18 the leaderboards (level 1, row 0), past it back; (no Steam) row 18 back; a
+ * stage: the title's mode 6, the stage, GoWndDemo's map (0x498440), the records' new-best flags cleared, the time attack's
+ * start (0x4989e0), dead; else 0x4000 pressed: back; else the row: the leaderboard's (its entries + prev / next + kind +
+ * back), the leaderboards' stages' or no Steam (19 rows), the stages' with Steam (20) — the mouse while it steers, else the
+ * keys' repeat. Back: sound 1 and up a level (from 0: the title's mode 5, dead). Drawing with a row: its record on layer 13
+ * (key 0x04000000, the cursor bar 0x49f0b0) */
+void wndzzz_update(gwndzzz *w)
+{
+    const gwndzzz_refs *g = &g_gwndzzz;
+    gleaderboard *lb = *g->lb;
+    const uint8_t steam = lb != 0;
+    if (*g->whole) {
+        int k = step(w, lb, steam);
+        if (k == Z_BACK) k = back(w);
+        if (k == Z_GONE) return;                                       /* (no record) */
+    }
+    if (!*g->follow || w->row == -1) return;
+    drawrec_cb *r = draw_alloc(13, 0, 36);
+    if (!r) return;
+    r->h.key0 = 0x04000000;
+    r->h.key1 = 0;
+    r->fn = g->cb;
+    r->arg = (uint32_t)(uintptr_t)w;
+}
+
+/* FUN_0049eeb0: the time attack's records' new-best flags (+0xA) cleared, the 54 of each table (record by record: the
+ * normal one's, then Catastrophe's) */
+void ta_clear_new(void)
+{
+    const gwndzzz_refs *g = &g_gwndzzz;
+    for (int k = 0; k < 54; k++) {
+        g->rec[k].fresh = 0;
+        g->rec_cat[k].fresh = 0;
+    }
+}
+
+/* FUN_004a0980: the run is over — the music faded out over 3000 ms (0x43d430), the fade toward 1 (its value kept), black, to
+ * the title's map with a zero entrance record (as "Return to Title" 0x436480, without its time resets); the records' file
+ * written (Catastrophe's in Catastrophe mode) */
+void ta_end(void)
+{
+    const gta_refs *t = &g_gta;
+    bgm_stop(3000);                                                    /* 0x43d430 */
+    t->flash->target = 1.0f;
+    t->flash->rgb = 0;
+    t->flash->rgb2 = 0;
+    uint8_t r[0x64];
+    memset(r, 0, sizeof r);
+    t->flash->pending_map = *t->title_map;
+    memcpy(t->flash->spawn, r, sizeof r);
+    if (*t->catastrophe > 0) g_gta_calls.save_cata();
+    else g_gta_calls.save();
+}
+
+/* FUN_004a0a20 (the game update, the time attack's state 2): the worn sword noted; the exits off (a game over) — the end;
+ * the stage's record (0x49eef0); a single boss (0x578c12 non-zero) — the end; the boss rush's last stage (17) — its total's
+ * record (0x49efa0), the end; else the next stage: status 2 cured (0x44e990), the three gauges, Exp, +0xEC and the level's
+ * Exp base 0, level 1, gold 0, the stage on, and its map (0x440b30) entered (0x43dcb0) */
+void ta_start(void)
+{
+    const gta_refs *t = &g_gta;
+    const gta_calls *c = &g_gta_calls;
+    *t->ta_sword = (uint8_t)*t->sword;
+    if (*t->no_exit) { ta_end(); return; }                             /* (tail jmp) */
+    c->rec_stage();
+    if (*g_gwndzzz.stage) { ta_end(); return; }
+    if (*t->stage_n == 17) {
+        c->rec_run();
+        ta_end();
+        return;
+    }
+    status_cure(2);                                                    /* 0x44e990 */
+    const int32_t n = *t->stage_n;
+    t->gauge[0] = 0.0f;
+    t->gauge[1] = 0.0f;
+    t->gauge[2] = 0.0f;
+    *t->exp = 0.0f;
+    *t->f_579abc = 0.0f;
+    *t->exp_base = 0.0f;
+    *t->level = 1;
+    *t->gold = 0;
+    *t->stage_n = n + 1;
+    const uint16_t *m = c->map_find(t->stage_map1[n], 1);
+    if (m) c->map_go(*m, 0);
+}

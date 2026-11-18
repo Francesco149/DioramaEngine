@@ -30,8 +30,12 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ✅ Time-attack hybrid split (2026-11-18): not a port bug — quirk #65, `0x498940` copies a mostly uninitialized stack record
   into the entrance record `0x5796a0` (garbage = whatever ran at that depth): uninit-fix site, corpus re-blessed (state_sem
   only), **hybrid 10/10 PASS**.
-- ☐ **★ NEXT:** port what time-attack now runs: GoWndZzz's update `0x4a0ad0` (draft `$DIORAMA_EPHE/drafts/gwndzzz.c`,
-  unreviewed) + `0x49eeb0`, the stage advance `0x4a0a20`, `0x4a0980`. Campaign legs (plan §Campaign): `tools/drive/tasks/
+- ✅ The time attack's menu + stage advance ported (`src/gwndzzz.c`, 2026-11-18): GoWndZzz's update `0x4a0ad0` (draft
+  reviewed against the asm) + `0x49eeb0`, `0x4a0a20` + its end `0x4a0980` — entry hooks; gated: the demo window's map
+  `0x498440`, the time attack's begin `0x4989e0`, the records `0x49eef0` / `0x49efa0`, `0x440b30`, `0x43dcb0`, the records'
+  file `0x441b40` / `0x441e10`; Steam's paths fatal under rhost (never reached). time-attack hybrid: 319 menu updates, 1
+  advance (single boss → the end, one records file) → = pure. Unrun: the leaderboards (Steam), the boss rush's advance.
+- ☐ **★ NEXT:** campaign legs (plan §Campaign): `tools/drive/tasks/
   leg-02-mythos.md` (boss-1 → Livart → Mythos Path → Geis), `leg-03-rimorge.md` (Leav's upgrade window, the shop's
   quantity box). rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
 - ☐ Real-device D3D stream flake: boss-1's stream hash differed once inside a 10-run `corpus --check` batch
@@ -191,8 +195,7 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `0x49a750`, the text object `0x4df590`; the frame's `0x40ae30` / `0x4d3bf0` / `0x40bfc0`, the pause `0x49ba10` /
   `0x49bb60`, the fade `0x43dcb0`; the map lookup `0x440b30`; `0x41f8a0` / `0x41fdc0` (aim / turn), `0x4ba010` (the
   mirror), `0x4de640` (a banner's texture), `0x4eee90` (the sound environment), `0x4f17f0` (the resolve pass).
-  Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoWndZzz's `0x4a0ad0` (the title's
-  time-attack menu), GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
+  Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
   never runs).
 - ☐ rhost: a scripted joystick in `rh_dinput.c` (none today: the input poll's pad path — sticks, dead zone, hat,
   `stick_angle` — never runs; adding a device changes pure retail: re-bless the corpus).

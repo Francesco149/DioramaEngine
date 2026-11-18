@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1147 functions / 446,173 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (46.53% of bytes); 973 with an rhost hook.
+**1151 functions / 448,485 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (46.77% of bytes); 975 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -767,7 +767,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49dde0` | `dialog_cue_draw_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49e040` | `wndtext_draw_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x49e700` | `wndtext_update_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
+| `0x49eeb0` | `sub_49EEB0` | 44 |  | src/gwndzzz.c, src/gwndzzz.h |
 | `0x4a0590` | `title_rank_4A0590` | 995 | `title_rank` | src/rtitle.c, src/rtitle.h |
+| `0x4a0980` | `sub_4A0980` | 150 |  | src/gwndzzz.c, src/gwndzzz.h |
+| `0x4a0a20` | `sub_4A0A20` | 175 | `ta_start` | src/gupdate.c, src/gwndzzz.c, src/gwndzzz.h |
+| `0x4a0ad0` | `method_GoWndZzz_virtual_8_4A0AD0` | 1943 | `wndzzz_update` | src/gwndzzz.c, src/gwndzzz.h |
 | `0x4a12c0` | `fsin_4A12C0` | 9 |  | src/gxxnew.c |
 | `0x4a12d0` | `fcos_4A12D0` | 9 |  | src/gxxnew.c |
 | `0x4a12e0` | `GoXx__GoXx_4A12E0` | 132 | `xx_new` | src/gxxnew.c, src/gxxnew.h |
