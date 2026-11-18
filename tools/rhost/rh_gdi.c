@@ -47,8 +47,9 @@ static HFONT WINAPI g_CreateFontA(int h, int w, int e, int o, int wt, DWORD it, 
 { return gf(CreateFontA(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f)); }
 static HBRUSH WINAPI g_CreateSolidBrush(COLORREF c) { return gf(CreateSolidBrush(c)); }
 static HDC WINAPI g_CreateCompatibleDC(HDC dc) { return gf(CreateCompatibleDC(R(dc))); }
-static BOOL WINAPI g_DeleteDC(HDC dc) { BOOL r = DeleteDC(R(dc)); gforget(dc); return r; }
-static BOOL WINAPI g_DeleteObject(HGDIOBJ o) { BOOL r = DeleteObject(R(o)); gforget(o); return r; }
+/* --headless (savestates): deletes are deferred to exit — a restore to before one must find the object */
+static BOOL WINAPI g_DeleteDC(HDC dc) { BOOL r = O.headless ? TRUE : DeleteDC(R(dc)); gforget(dc); return r; }
+static BOOL WINAPI g_DeleteObject(HGDIOBJ o) { BOOL r = O.headless ? TRUE : DeleteObject(R(o)); gforget(o); return r; }
 static HGDIOBJ WINAPI g_SelectObject(HDC dc, HGDIOBJ o) { return gback(SelectObject(R(dc), R(o))); }
 static BOOL WINAPI g_GetTextMetricsA(HDC dc, LPTEXTMETRICA tm) { return GetTextMetricsA(R(dc), tm); }
 static DWORD WINAPI g_GetGlyphOutlineA(HDC dc, UINT c, UINT f, LPGLYPHMETRICS gm, DWORD n, LPVOID b, const MAT2 *m)
@@ -74,3 +75,6 @@ void rh_gdi_install(void)
     iat_try("FillRect", g_FillRect);
 }
 void *rh_gdi_real(void *h) { return gr((HANDLE)h); }
+
+/* rh_snap.c */
+void rh_gdi_snapreg(void) { rh_snap_register("gdi_next", &g_next, sizeof g_next); rh_snap_register("gdi_real", g_real, sizeof g_real); }

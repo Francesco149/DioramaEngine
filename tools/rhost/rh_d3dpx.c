@@ -25,10 +25,7 @@
 #define PX_SZ 0x00200000u            /* 64K proxies */
 #define PX_NMAX (PX_SZ / sizeof(px_t))
 
-enum { K_DEV, K_SWAP, K_TEX, K_CUBE, K_VOLTEX, K_SURF, K_VOL, K_VB, K_IB, K_SB, K_DECL, K_VS, K_PS, K_QUERY, K_D3D, K_N };
-static const char *const KNAME[K_N] = { "device", "swapchain", "texture", "cubetex", "voltex", "surface", "volume",
-                                        "vb", "ib", "stateblock", "vdecl", "vs", "ps", "query", "d3d" };
-static const int KSLOTS[K_N] = { 119, 10, 22, 22, 22, 17, 11, 14, 14, 6, 5, 5, 5, 8, 17 };
+#include "rh_d3dk.h"
 
 typedef struct px {
     void **vtbl;
@@ -36,8 +33,10 @@ typedef struct px {
     uint16_t kind, live;
     uint32_t parent;                 /* proxy index + 1 of the container (texture → its level surfaces) */
     uint32_t serial;                 /* creation number (logs) */
-    uint32_t pad[3];
+    uint32_t flags;                  /* PXF_MOVIE: the movie class's texture (its uploads are not hashed) */
+    uint32_t pad[2];
 } px_t;
+#define PXF_MOVIE 1u
 _Static_assert(sizeof(px_t) == 32, "proxy slot size");
 
 static px_t *g_px;                   /* = PX_LO */
@@ -56,6 +55,7 @@ static uint32_t g_mk[MAP_N], g_mv[MAP_N];      /* key = real ptr (0 = empty), va
 static uint32_t map_h(uint32_t k) { return (k * 2654435761u) >> (32 - MAP_BITS); }
 static uint32_t map_get(uint32_t k)
 {
+    if (rh_dev_is_fake((void *)(uintptr_t)k)) return *rh_dev_px_slot((void *)(uintptr_t)k);   /* --headless: in the object */
     for (uint32_t i = map_h(k);; i = (i + 1) & (MAP_N - 1)) {
         if (!g_mk[i]) return 0;
         if (g_mk[i] == k) return g_mv[i];
@@ -63,12 +63,14 @@ static uint32_t map_get(uint32_t k)
 }
 static void map_put(uint32_t k, uint32_t v)
 {
+    if (rh_dev_is_fake((void *)(uintptr_t)k)) { *rh_dev_px_slot((void *)(uintptr_t)k) = v; return; }
     uint32_t i = map_h(k);
     while (g_mk[i] && g_mk[i] != k) i = (i + 1) & (MAP_N - 1);
     g_mk[i] = k; g_mv[i] = v;
 }
 static void map_del(uint32_t k)
 {
+    if (rh_dev_is_fake((void *)(uintptr_t)k)) { *rh_dev_px_slot((void *)(uintptr_t)k) = 0; return; }
     uint32_t i = map_h(k);
     while (g_mk[i] != k) { if (!g_mk[i]) return; i = (i + 1) & (MAP_N - 1); }
     for (uint32_t j = i;;) {
@@ -273,10 +275,14 @@ static uint32_t arg_key(uint32_t v, uint32_t hw0, uint32_t hw1)
 }
 static uint64_t g_hd; static uint32_t g_dmask;   /* px_log: the data hash, which arguments it covers */
 static void dptr(const uint32_t *a, int i, size_t n) { g_hd = ptr_hash(g_hd, a[i], n); g_dmask |= 1u << i; }
+static uint32_t g_last_ret;   /* retail's return address of the proxied call in flight (px_log: sp[0]) */
 static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
 {
     uint32_t k = id >> 8, s = id & 0xff;
     g_cnt[k][s]++;
+    g_last_ret = sp[0];
+    /* the movie class (0x425e00 per frame, 0x426000 the first fill) locks its texture: flag it (its uploads are not hashed) */
+    if (k == K_TEX && s == 19 && sp[0] >= 0x425e00u && sp[0] < 0x426241u) ((px_t *)(uintptr_t)sp[1])->flags |= PXF_MOVIE;
     if (!g_cap) return;
     px_t *self = (px_t *)(uintptr_t)sp[1];
     const uint32_t *a = sp + 2;
@@ -319,7 +325,11 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
             for (uint32_t i = 0; i < n; i += 4) { uint32_t w; memcpy(&w, L->p + i, 4); fprintf(g_log_f, " %08x", w); }
             fprintf(g_log_f, "\n");
         }
-        h = lock_hash(self, h);
+        /* the movie's frames (Object_425A10's texture, 0x425e00): pixels a fake movie (--headless) does not decode — the
+         * upload is in the stream, its bytes are not, so real-device and headless streams compare */
+        px_t *tp = self->kind == K_SURF && self->parent ? &g_px[self->parent - 1] : self;
+        if (tp->flags & PXF_MOVIE) { g_lock[self - g_px].p = NULL; h = mix64(h, 0x45495645u /* "EVIE" */); }
+        else h = lock_hash(self, h);
     }
     g_fh = mix64(g_fh, h);
     g_fcalls++;
@@ -355,6 +365,8 @@ static HRESULT WINAPI tex_LockRect(IDirect3DTexture9 *self, UINT lv, D3DLOCKED_R
     px_t *p = (px_t *)self;
     IDirect3DTexture9 *r = (IDirect3DTexture9 *)p->real;
     HRESULT hr = IDirect3DTexture9_LockRect(r, lv, lr, rc, fl);
+    rh_d3dprobe_tex(r);
+    if (O.d3d_probe && hr == D3D_OK && lr) { D3DSURFACE_DESC d; IDirect3DTexture9_GetLevelDesc(r, lv, &d); rh_d3dprobe_pitch(K_TEX, d.Format, d.Width, d.Height, lv, d.Pool, lr->Pitch); }
     if (g_cap && hr == D3D_OK && lr && !(fl & D3DLOCK_READONLY)) {
         D3DSURFACE_DESC d; IDirect3DTexture9_GetLevelDesc(r, lv, &d);
         lock_rect_record(p, &d, lr, rc);
@@ -366,6 +378,7 @@ static HRESULT WINAPI surf_LockRect(IDirect3DSurface9 *self, D3DLOCKED_RECT *lr,
     px_t *p = (px_t *)self;
     IDirect3DSurface9 *r = (IDirect3DSurface9 *)p->real;
     HRESULT hr = IDirect3DSurface9_LockRect(r, lr, rc, fl);
+    if (O.d3d_probe && hr == D3D_OK && lr) { D3DSURFACE_DESC d; IDirect3DSurface9_GetDesc(r, &d); rh_d3dprobe_pitch(K_SURF, d.Format, d.Width, d.Height, 0, d.Pool, lr->Pitch); }
     if (g_cap && hr == D3D_OK && lr && !(fl & D3DLOCK_READONLY)) {
         D3DSURFACE_DESC d; IDirect3DSurface9_GetDesc(r, &d);
         lock_rect_record(p, &d, lr, rc);
@@ -469,7 +482,12 @@ static HRESULT WINAPI dev_GetSwapChain(IDirect3DDevice9 *self, UINT i, IDirect3D
 static HRESULT WINAPI dev_GetBackBuffer(IDirect3DDevice9 *self, UINT sc, UINT i, D3DBACKBUFFER_TYPE t, IDirect3DSurface9 **out)
 { DEV; HRESULT hr = IDirect3DDevice9_GetBackBuffer(r, sc, i, t, out); WRAP_OUT(out, K_SURF, NULL, 0); return hr; }
 static HRESULT WINAPI dev_CreateTexture(IDirect3DDevice9 *self, UINT w, UINT h, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DTexture9 **out, HANDLE *sh)
-{ DEV; HRESULT hr = IDirect3DDevice9_CreateTexture(r, w, h, lv, u, f, pl, out, sh); WRAP_OUT(out, K_TEX, NULL, 1); return hr; }
+{
+    DEV; uint32_t ret = g_last_ret;
+    HRESULT hr = IDirect3DDevice9_CreateTexture(r, w, h, lv, u, f, pl, out, sh); WRAP_OUT(out, K_TEX, NULL, 1);
+    (void)ret;   /* created through the generic helper 0x401230: the movie's texture is flagged at its lock (px_log) */
+    return hr;
+}
 static HRESULT WINAPI dev_CreateVolumeTexture(IDirect3DDevice9 *self, UINT w, UINT h, UINT d, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DVolumeTexture9 **out, HANDLE *sh)
 { DEV; HRESULT hr = IDirect3DDevice9_CreateVolumeTexture(r, w, h, d, lv, u, f, pl, out, sh); WRAP_OUT(out, K_VOLTEX, NULL, 1); return hr; }
 static HRESULT WINAPI dev_CreateCubeTexture(IDirect3DDevice9 *self, UINT e, UINT lv, DWORD u, D3DFORMAT f, D3DPOOL pl, IDirect3DCubeTexture9 **out, HANDLE *sh)
@@ -736,4 +754,16 @@ void rh_d3dpx_report(void)
     if (g_stream_f) fclose(g_stream_f);
     if (g_log_f) fclose(g_log_f);
     g_stream_f = g_log_f = NULL;
+}
+
+/* rh_snap.c: the proxy region is tracked memory; the allocator's and the stream's host variables are blocks */
+int rh_d3dpx_range(uint32_t *lo, uint32_t *hi) { if (!g_px) return 0; *lo = PX_LO; *hi = PX_LO + PX_SZ; return 1; }
+void rh_d3dpx_snapreg(void)
+{
+    rh_snap_register("px_top", &g_px_top, sizeof g_px_top); rh_snap_register("px_free", &g_px_free, sizeof g_px_free);
+    rh_snap_register("px_live", &g_px_live, sizeof g_px_live); rh_snap_register("px_hi", &g_px_hi, sizeof g_px_hi);
+    rh_snap_register("px_serial", &g_px_serial, sizeof g_px_serial); rh_snap_register("px_made", g_made, sizeof g_made);
+    rh_snap_register("px_freed", g_freed, sizeof g_freed); rh_snap_register("px_fh", &g_fh, sizeof g_fh);
+    rh_snap_register("px_total", &g_total, sizeof g_total); rh_snap_register("px_fcalls", &g_fcalls, sizeof g_fcalls);
+    rh_snap_register("px_sv_esp", (void *)&g_sv_esp, sizeof g_sv_esp); rh_snap_register("px_devpx", &g_devpx, sizeof g_devpx);
 }

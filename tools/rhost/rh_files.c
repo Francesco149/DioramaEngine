@@ -81,6 +81,8 @@ const char *rh_files_resolve(const char *path, int want_write, char *out, size_t
 { return resolve(path, want_write, 0, out, n); }
 const char *rh_files_appdata(void) { return g_appdata; }
 
+/* rh_handles.c (savestates): where a write of retail path P lands (the run dir's copy) */
+const char *rh_files_write_path(const char *p, char *out, size_t n) { return G[0] ? resolve(p, 1, 1, out, n) : p; }
 static HANDLE WINAPI my_CreateFileA(LPCSTR p, DWORD acc, DWORD share, LPSECURITY_ATTRIBUTES sa, DWORD disp, DWORD fl, HANDLE tmpl)
 {
     int w = (acc & (GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA)) || disp == CREATE_ALWAYS ||
@@ -89,8 +91,11 @@ static HANDLE WINAPI my_CreateFileA(LPCSTR p, DWORD acc, DWORD share, LPSECURITY
     char buf[MAX_PATH];
     const char *q = resolve(p, w, keep, buf, sizeof buf);
     HANDLE h = CreateFileA(q, acc, share, sa, disp, fl, tmpl);
+    DWORD err = GetLastError();
     g_nopen++;
-    if (O.log_files) rh_log("file %s %s -> %s = %s (f%u)\n", w ? "W" : "R", p, q, h == INVALID_HANDLE_VALUE ? "FAIL" : "ok", g_frame);
+    if (O.log_files) rh_log("file %s %s -> %s = %s (acc %lx share %lx disp %lu err %lu, f%u)\n", w ? "W" : "R", p, q, h == INVALID_HANDLE_VALUE ? "FAIL" : "ok",
+                            (unsigned long)acc, (unsigned long)share, (unsigned long)disp, (unsigned long)err, g_frame);
+    SetLastError(err);
     return h;
 }
 static DWORD WINAPI my_GetFileAttributesA(LPCSTR p)
@@ -182,12 +187,29 @@ static BOOL WINAPI my_SHGetPathFromIDListA(LPCITEMIDLIST pidl, LPSTR path)
  * The CRT also CACHES the two function addresses in every thread's _tiddata, so they are machine
  * code on rhost's fixed stub page (a host function's address would move with every rebuild). */
 static FARPROC g_encode, g_decode;
+/* every other function fetched by name is handed out as a `jmp [slot]` thunk on the fixed stub page (one per name,
+ * in first-fetch order): retail keeps these addresses (the CRT's encoded Fls* table 0x5e7084..0x5e7090), and a
+ * system DLL's address moves with every reboot — the October corpus was blessed within one boot of the box */
+#define GPA_MAX 64
+static struct { char name[48]; HMODULE m; uint8_t *thunk; } g_gpa[GPA_MAX]; static int g_ngpa;
+HMODULE rh_dll_load(const char *name); HMODULE rh_dll_find(HMODULE m); FARPROC rh_dll_export(HMODULE m, const char *name);
 static FARPROC WINAPI my_GetProcAddress(HMODULE m, LPCSTR name)
 {
+    if (rh_dll_find(m)) return rh_dll_export(m, name);   /* a DLL rh_dll.c mapped: its own exports (fixed addresses) */
     if (HIWORD((uintptr_t)name)) {
         if (!strcmp(name, "SHGetKnownFolderPath")) return (FARPROC)my_SHGetKnownFolderPath;
         if (!strcmp(name, "EncodePointer")) return g_encode;
         if (!strcmp(name, "DecodePointer")) return g_decode;
+        FARPROC f = GetProcAddress(m, name);
+        if (!f || strlen(name) >= sizeof g_gpa[0].name) return f;
+        for (int i = 0; i < g_ngpa; i++) if (g_gpa[i].m == m && !strcmp(g_gpa[i].name, name)) { *(FARPROC *)(g_gpa[i].thunk + 6) = f; return (FARPROC)g_gpa[i].thunk; }
+        if (g_ngpa == GPA_MAX) return f;
+        uint8_t code[10] = { 0xFF, 0x25 };   /* jmp [thunk+6]; dd target */
+        uint8_t *t = rh_fixed_code(code, sizeof code);
+        uint32_t slot = (uint32_t)(uintptr_t)t + 6; memcpy(t + 2, &slot, 4); *(FARPROC *)(t + 6) = f;
+        snprintf(g_gpa[g_ngpa].name, sizeof g_gpa[0].name, "%s", name); g_gpa[g_ngpa].m = m; g_gpa[g_ngpa].thunk = t; g_ngpa++;
+        rh_log("GetProcAddress(%s) -> fixed thunk %p (frame %u)\n", name, (void *)t, g_frame);
+        return (FARPROC)t;
     }
     return GetProcAddress(m, name);
 }
@@ -196,6 +218,8 @@ static HMODULE WINAPI my_LoadLibraryA(LPCSTR name)
     const char *b = name ? strrchr(name, '\\') : NULL;
     b = b ? b + 1 : name;
     if (b && !_stricmp(b, "fsetup.dll")) { SetLastError(ERROR_MOD_NOT_FOUND); return NULL; }
+    HMODULE dh = b ? rh_dll_load(name) : NULL;   /* wuvorbis.dll: mapped on rhost's platform (rh_dll.c) */
+    if (dh) return dh;
     char buf[MAX_PATH];
     /* a bare module name is a system search, not a path: only paths go through the overlay */
     const char *q = name && (strchr(name, '\\') || strchr(name, '/')) ? resolve(name, 0, 0, buf, sizeof buf) : name;

@@ -112,9 +112,22 @@ def cmd_build(a=None):
     sh(["nix", "develop", ROOT, "--command", "bash", os.path.join(HERE, "build.sh")])
 
 
+def exe_sha():
+    return hashlib.sha256(open(os.path.join(BUILD, "rhost.exe"), "rb").read()).hexdigest()[:12]
+
+
+def win_exe():
+    """the staged binary of the CURRENT build: content-addressed (bin\\<sha12>\\de-rhost.exe), so a rebuild never
+    replaces a binary a running batch or rd session holds (2026-11-18: a restage over the in-use exe failed mid-chain)"""
+    return f"{WROOT}\\bin\\{exe_sha()}\\{WEXE}"
+
+
 def cmd_stage(a=None):
-    ssh_win(f"New-Item -ItemType Directory -Force {WROOT}\\bin,{WROOT}\\runs,{WROOT}\\queue,{WROOT}\\game | Out-Null; exit 0")
-    scp(os.path.join(BUILD, "rhost.exe"), f"{WIN}:C:/de-rhost/bin/{WEXE}")
+    sha = exe_sha()
+    ssh_win(f"New-Item -ItemType Directory -Force {WROOT}\\bin\\{sha},{WROOT}\\runs,{WROOT}\\queue,{WROOT}\\game | Out-Null; exit 0")
+    scp(os.path.join(BUILD, "rhost.exe"), f"{WIN}:C:/de-rhost/bin/{sha}/{WEXE}.tmp")
+    ssh_win(f"if (!(Test-Path '{WROOT}\\bin\\{sha}\\{WEXE}')) {{ Move-Item '{WROOT}\\bin\\{sha}\\{WEXE}.tmp' '{WROOT}\\bin\\{sha}\\{WEXE}' }} "
+            f"else {{ Remove-Item '{WROOT}\\bin\\{sha}\\{WEXE}.tmp' }}; exit 0")
     for f in ("runner.ps1", "install-runner.ps1", "stage-game.ps1", "port-run.ps1"):
         scp(os.path.join(HERE, "win", f), f"{WIN}:C:/de-rhost/{f}")
     print("staged", BUILD, "->", WROOT)
@@ -141,10 +154,11 @@ def ensure_staged():
     stamp = os.path.join(BUILD, ".staged")
     if rhost_stale():
         cmd_build()
-    if not os.path.exists(stamp) or os.path.getmtime(stamp) < os.path.getmtime(exe) or \
+    sha = exe_sha()
+    if not os.path.exists(stamp) or open(stamp).read().strip() != sha or \
             os.path.getmtime(stamp) < max(os.path.getmtime(os.path.join(HERE, "win", f)) for f in os.listdir(os.path.join(HERE, "win"))):
         cmd_stage()
-        open(stamp, "w").close()
+        open(stamp, "w").write(sha)
 
 
 # ---------------------------------------------------------------- scenarios
@@ -328,7 +342,9 @@ def rhost_args(a, run_win, trace_win, edition):
 
 def make_batch(a, runs, tag):
     """runs: list of (run_name, trace_path|None, save|None, edition|None)"""
-    batch = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + tag
+    batch = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + tag   # + the pid when that second is taken (parallel batches)
+    if os.path.exists(os.path.join(LOCAL_RUNS, batch)):
+        batch += f"-{os.getpid()}"
     bdir = os.path.join(LOCAL_RUNS, batch)
     os.makedirs(bdir)
     lines = ["$ErrorActionPreference = 'Continue'", f"$J = {max(1, a.jobs)}", "$procs = @()"]
@@ -358,10 +374,12 @@ def make_batch(a, runs, tag):
         lines.append(f"while (@($procs | Where-Object {{ !$_.HasExited }}).Count -ge $J) {{ Start-Sleep -Milliseconds 50 }}")
         # a hidden launch would also hide the game window's first show (STARTUPINFO): visible runs launch Normal
         style = "Normal" if getattr(a, "show", False) else "Hidden"
-        lines.append(f"$procs += Start-Process -FilePath '{WROOT}\\bin\\{WEXE}' -ArgumentList @({ps_args}) -PassThru "
+        lines.append(f"$procs += Start-Process -FilePath '{win_exe()}' -ArgumentList @({ps_args}) -PassThru "
                      f"-WindowStyle {style} -RedirectStandardOutput '{run_win}\\stdout.txt' -RedirectStandardError '{run_win}\\stderr.txt'")
         names.append(name)
-    lines.append("$procs | ForEach-Object { $_.WaitForExit() }")
+    # poll, like the throttle above: WaitForExit() on a Start-Process -PassThru object hung forever once with every
+    # process already gone (2026-11-18, a 9-run bless on a box loaded by other projects' runners)
+    lines.append("while (@($procs | Where-Object { !$_.HasExited }).Count) { Start-Sleep -Milliseconds 200 }")
     for name in names:
         run_win = f"{WROOT}\\runs\\{batch}\\{name}"
         lines.append(f"Write-Output '=== {name}'")
@@ -386,6 +404,7 @@ def run_batch(a, runs, tag, fetch=("rhost.log",)):
             results[cur] = dict(kv.split("=", 1) for kv in line.split()[1:] if "=" in kv)
         elif cur and line.strip():
             results.setdefault(cur + "#notes", []).append(line.strip())
+    fetch = tuple(fetch) + tuple(getattr(a, "fetch", None) or ())
     for name, *_ in runs:
         for f in fetch:
             dst = os.path.join(bdir, name) if "*" in f else os.path.join(bdir, name, f)
@@ -681,6 +700,26 @@ def cmd_hybrid(a):
     return 1 if bad else 0
 
 
+def cmd_snap_check(a):
+    """savestates on the corpus (--headless): per scenario a savestate at 1/3 of its frames, run to 2/3, restore, replay
+    (K passes: every pass must hash alike at 2/3), then on to the end — whose state must still equal expected.json"""
+    names = all_scenarios(a.only)
+    runs = resolve_runs(names)
+    exp = {n: json.load(open(os.path.join(SCEN, n, "expected.json"))) for n in names if os.path.exists(os.path.join(SCEN, n, "expected.json"))}
+    bad = 0
+    for n, *rest in runs:   # one batch per scenario: --snap-test frames differ
+        f = int(exp.get(n, {}).get("frame") or 3000)
+        a.extra = f"--headless --snap-test {f // 3}:{2 * f // 3}:{a.passes}"
+        batch, bdir, res, out = run_batch(a, [(n, *rest)], "snapcheck")
+        r = res.get(n, {})
+        ok = r.get("snap_test") == "PASS" and r.get("state_sem") == exp.get(n, {}).get("state_sem") and r.get("frame") == str(exp.get(n, {}).get("frame"))
+        bad += not ok
+        print(f"{n:24s} snap_test={r.get('snap_test')} passes={r.get('passes')} end sem={r.get('state_sem')} "
+              f"{'= expected' if r.get('state_sem') == exp.get(n, {}).get('state_sem') else '≠ expected ' + str(exp.get(n, {}).get('state_sem'))} {'OK' if ok else 'FAIL'}")
+    print(f"SNAP-CHECK: {'PASS' if not bad else 'FAIL'} ({len(runs) - bad}/{len(runs)})")
+    return 1 if bad else 0
+
+
 def cmd_coverage(a):
     tsv = os.path.join(IDA_DIR, a.edition or "dx9", "functions_ida.tsv")
     vas = [l.split("\t")[0] for l in open(tsv).readlines()[1:]]
@@ -816,6 +855,7 @@ def main():
         p.add_argument("--d3d", action="store_true", help="capture the D3D call stream (d3d_stream.txt; det compares it)")
         p.add_argument("-j", "--jobs", type=int, default=6)
         p.add_argument("--extra")
+        p.add_argument("--fetch", action="append", metavar="FILE", help="also fetch this run-dir file (glob ok; repeatable)")
     sub.add_parser("build").set_defaults(fn=cmd_build)
     sub.add_parser("stage").set_defaults(fn=cmd_stage)
     sub.add_parser("setup").set_defaults(fn=cmd_setup)
@@ -831,6 +871,8 @@ def main():
     p = sub.add_parser("hybrid"); p.add_argument("--only")
     p.add_argument("--except", dest="except_", help="NAME,.. replace hooks left out (bisect a divergence)")
     common(p); p.set_defaults(fn=cmd_hybrid)
+    p = sub.add_parser("snap-check"); p.add_argument("--only"); p.add_argument("--passes", type=int, default=2)
+    common(p); p.set_defaults(fn=cmd_snap_check)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)

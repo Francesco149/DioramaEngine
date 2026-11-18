@@ -6153,3 +6153,10 @@ void rh_hooks_report(void)
                g_mat_path[0], g_mat_path[1], g_mat_path[2], g_mat_path[3], g_mat_lights[0], g_mat_lights[1], g_mat_lights[2],
                g_mat_lights[3], g_mat_lights[4]);
 }
+
+/* rh_snap.c: hook frames in flight at a boundary (the port's pump is mid-call when it Presents under hybrid) */
+void rh_hooks_snapreg(void)
+{
+    rh_snap_register("hook_frames", g_hf, sizeof g_hf); rh_snap_register("hook_depth", &g_hd, sizeof g_hd);
+    rh_snap_register("hook_top", (void *)&g_hook_top, sizeof g_hook_top);
+}

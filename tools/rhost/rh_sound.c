@@ -55,6 +55,7 @@ static void *pool_alloc(uint32_t n)
         if (g_pool_top + step > POOL_LO + POOL_SZ) rh_fatal("rh_sound: sound pool exhausted");
         p = g_pool_top; g_pool_top += step;
         if (!VirtualAlloc((void *)(uintptr_t)p, step, MEM_COMMIT, PAGE_READWRITE)) rh_fatal("rh_sound: commit failed");
+        rh_snap_committed(p, p + step);
     }
     *(uint32_t *)(uintptr_t)p = (uint32_t)c;
     memset((void *)(uintptr_t)(p + 16), 0, n);
@@ -309,4 +310,13 @@ void rh_sound_report(void)
 {
     rh_log("sound: buffers=%ld plays=%ld cursor-reads=%ld pool=+%uK\n", g_ds_buffers, g_ds_plays, g_ds_pos_reads,
            g_pool_top ? (g_pool_top - POOL_LO) >> 10 : 0);
+}
+
+/* rh_snap.c */
+int rh_sound_range(uint32_t *lo, uint32_t *hi) { if (!g_pool_top || g_pool_top == POOL_LO) return 0; *lo = POOL_LO; *hi = g_pool_top; return 1; }
+void rh_sound_snapreg(void)
+{
+    rh_snap_register("pool_top", &g_pool_top, sizeof g_pool_top); rh_snap_register("pool_free", g_pool_free, sizeof g_pool_free);
+    rh_snap_register("ds_buffers", &g_ds_buffers, sizeof g_ds_buffers); rh_snap_register("ds_plays", &g_ds_plays, sizeof g_ds_plays);
+    rh_snap_register("ds_pos_reads", &g_ds_pos_reads, sizeof g_ds_pos_reads);
 }

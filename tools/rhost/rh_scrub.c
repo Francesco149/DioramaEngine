@@ -87,6 +87,10 @@ static void build_post(void)
     g_code = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
 }
 
+/* --dev-census: per thunk a call counter (the import's name for the report) */
+#define CENSUS_MAX 1024
+static uint32_t g_census[CENSUS_MAX]; static const char *g_census_name[CENSUS_MAX]; static int g_ncensus;
+static const char *g_thunk_name;
 static void *thunk(uint32_t target)
 {
     if (!g_code) {
@@ -96,6 +100,10 @@ static void *thunk(uint32_t target)
     }
     if (g_code + 96 > (uint8_t *)(uintptr_t)(CODE_LO + 0x40000)) rh_fatal("rh_scrub: thunk space exhausted");
     uint8_t *s = g_code, *p = s;
+    if (O.dev_census && g_ncensus < CENSUS_MAX) {   /* inc dword [g_census + i*4] (flags are dead at a call) */
+        g_census_name[g_ncensus] = g_thunk_name;
+        *p++ = 0xFF; *p++ = 0x05; p = emit32(p, (uint32_t)(uintptr_t)&g_census[g_ncensus++]);
+    }
     /* push eax; mov eax, fs:[0x24]; cmp eax, main; jne direct_pop */
     *p++ = 0x50;
     *p++ = 0x64; *p++ = 0xA1; p = emit32(p, 0x24);
@@ -156,8 +164,15 @@ void rh_scrub_iat(void)
     int n = 0;
     for (; d->Name; d++) {
         IMAGE_THUNK_DATA32 *iat = (void *)(0x400000 + d->FirstThunk);
-        for (; iat->u1.Function; iat++) {
+        IMAGE_THUNK_DATA32 *ilt = (void *)(0x400000 + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        for (; iat->u1.Function; iat++, ilt++) {
             void *f = (void *)(uintptr_t)iat->u1.Function;
+            static char nb[CENSUS_MAX][64];
+            if (O.dev_census && g_ncensus < CENSUS_MAX) {
+                if (ilt->u1.Ordinal & IMAGE_ORDINAL_FLAG32) snprintf(nb[g_ncensus], 64, "%s#%u", (const char *)(0x400000 + d->Name), (unsigned)(ilt->u1.Ordinal & 0xffff));
+                else snprintf(nb[g_ncensus], 64, "%s!%s", (const char *)(0x400000 + d->Name), ((IMAGE_IMPORT_BY_NAME *)(0x400000 + ilt->u1.AddressOfData))->Name);
+                g_thunk_name = nb[g_ncensus];
+            }
             int skip = 0;
             for (int i = 0; rh_scrub_skip[i]; i++) if (rh_scrub_skip[i] == f) skip = 1;
             if (skip || is_thunk(f)) continue;
@@ -169,6 +184,11 @@ void rh_scrub_iat(void)
 }
 
 long rh_scrub_thunks(void) { return g_nthunks; }
+void rh_scrub_census(void)
+{
+    for (int i = 0; i < g_ncensus; i++) if (g_census[i]) rh_log("census: %s %u\n", g_census_name[i], g_census[i]);
+    rh_log("census: %d IAT slots counted (calls from every thread and stack; skipped / never-wrapped slots absent)\n", g_ncensus);
+}
 
 /* ---- scrub-after: retail functions that drive system COM objects through raw vtables ----
  * The movie class (Object_425A10, DirectShow + DirectDraw) calls quartz/amstream/ddraw methods
@@ -204,7 +224,23 @@ static void zero_dead(uint32_t hi)
         hi = lo;
     }
 }
-static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi) { g_after_calls++; zero_dead(hi); }
+static volatile uint16_t g_acw[64];   /* --d3d-probe: the x87 word at each scrub-after entry (its depth slot) */
+static void __cdecl __attribute__((used)) scrub_dead(uint32_t hi)
+{
+    g_after_calls++;
+    if (O.d3d_probe) {   /* system COM code that changes the x87 word (DirectShow / xvid: engine quirk #5) */
+        uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
+        uint32_t i = g_adepth - 1;
+        static uint32_t seen[64][2]; static int nseen;
+        int dup = 0;
+        for (int k = 0; k < nseen; k++) if (seen[k][0] == g_aret[i] && seen[k][1] == ((uint32_t)g_acw[i] << 16 | cw)) dup = 1;
+        if (!dup && g_acw[i] != cw) {
+            if (nseen < 64) { seen[nseen][0] = g_aret[i]; seen[nseen][1] = (uint32_t)g_acw[i] << 16 | cw; nseen++; }
+            rh_log("probe: x87 cw %04x -> %04x across the scrub-after call returning to %08x (frame %u)\n", g_acw[i], cw, g_aret[i], g_frame);
+        }
+    }
+    zero_dead(hi);
+}
 static void __cdecl __attribute__((used)) scrub_gate(uint32_t hi) { g_gate_calls++; zero_dead(hi); }
 /* retail call gates, hybrid side (rh_hooks.c): the dead stack below a gated call, zeroed exactly as
  * the scrub-before stubs zero it in every run */
@@ -239,6 +275,7 @@ static void *after_thunk(uint32_t target)
     *p++ = 0x8B; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov ecx,[depth] */
     *p++ = 0x8B; *p++ = 0x44; *p++ = 0x24; *p++ = 0x08;                            /* mov eax,[esp+8] (ret) */
     *p++ = 0x89; *p++ = 0x04; *p++ = 0x8D; p = emit32(p, (uint32_t)(uintptr_t)g_aret);   /* mov [aret+ecx*4],eax */
+    if (O.d3d_probe) { *p++ = 0xD9; *p++ = 0x3C; *p++ = 0x4D; p = emit32(p, (uint32_t)(uintptr_t)g_acw); }   /* fnstcw [acw+ecx*2] */
     *p++ = 0x41;                                                                   /* inc ecx */
     *p++ = 0x89; *p++ = 0x0D; p = emit32(p, (uint32_t)(uintptr_t)&g_adepth);      /* mov [depth],ecx */
     *p++ = 0xC7; *p++ = 0x44; *p++ = 0x24; *p++ = 0x08; p = emit32(p, (uint32_t)(uintptr_t)g_apost);   /* mov [esp+8],post */
@@ -538,7 +575,7 @@ void __attribute__((noinline)) rh_scrub_here(void)
 {
     if (!O.scrub_kb) return;
     uint32_t sp; __asm__ volatile("mov %%esp, %0" : "=r"(sp));
-    if (sp < RETAIL_LO) {   /* inside a D3D call moved to the system stack (Present): retail's stack ends at its ESP */
+    if (rh_d3dpx_retail_esp() || sp < RETAIL_LO || sp >= RETAIL_HI) {   /* Present's caller (any stack: the coroutine's host stack) */   /* inside a D3D call moved to the system stack (Present): retail's stack ends at its ESP */
         uint32_t r = rh_d3dpx_retail_esp();
         if (r) scrub_pages(r, RETAIL_LO);
         return;

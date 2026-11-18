@@ -49,6 +49,12 @@ typedef struct {
     int d3d_stream;             /* per-frame D3D call-stream hashes → d3d_stream.txt (rh_d3dpx.c) */
     int d3d_log; uint32_t d3d_log_lo, d3d_log_hi;   /* text log of every D3D call in these frames → d3d_log.txt */
     int log_files, log_heap, log_ext, log_sound, log_input, log_thread;
+    int dev_census;                  /* --dev-census: count every IAT call per slot (rh_scrub.c) */
+    int d3d_probe;                   /* --d3d-probe: the real D3D9's answers → d3d_probe.txt (rh_d3dprobe.c) */
+    int headless;                    /* --headless: the fake Direct3D 9 (rh_dev.c) under the proxies */
+    int no_coro;                     /* --no-coro: the boundary work on the system stack inside Present (old) */
+    int serve, serve_port, serve_idle; uint32_t serve_until;   /* --serve PORT [--serve-idle S] [--serve-until F] (rh_serve.c) */
+    const char *snap_test;           /* --snap-test A:B[:K] (rh_snap.c) */
     const char *coverage;
     uint32_t stall_ms;
     const char *hooks;          /* hook spec, see rh_hooks.c */
@@ -164,6 +170,41 @@ uint32_t rh_d3d_create_flags(void);
 /* rh_scrub.c — external calls on a system stack */
 void rh_scrub_iat(void);
 long rh_scrub_thunks(void);
+void rh_scrub_census(void);
+/* rh_dev.c — --headless */
+#define RH_DEV_LO 0xE8000000u
+#define RH_DEV_HI 0xF4000000u
+int rh_dev_reserve(void);
+void *rh_dev_d3d_create(unsigned sdk);
+uint32_t *rh_dev_px_slot(void *o);
+int rh_dev_is_fake(const void *o);
+int rh_dev_range(uint32_t *lo, uint32_t *hi);
+void rh_dev_committed_hook(uint32_t lo, uint32_t hi);
+void rh_dev_report(void);
+/* rh_snap.c — savestates (--headless) */
+void rh_snap_register(const char *name, void *p, size_t n);
+void rh_snap_module(const char *name, void *(*save)(void), void (*restore)(const void *), void (*release)(void *));
+void rh_snap_install(void);
+void rh_snap_selftest(void);
+const char *rh_snap_test_status(void);
+int rh_snap_anchor(void); int rh_snap_take(void); int rh_snap_restore(int id); void rh_snap_free(int id);
+void rh_snap_touch(const void *p, size_t n);
+void rh_snap_stats(char *b, size_t n);
+int rh_snap_frame(int id); int rh_snap_anchored(void); uint32_t rh_snap_dirty(void);
+long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u);
+/* rh_serve.c */
+int rh_serve_owns_input(void);
+extern volatile long rh_serve_waiting;
+void rh_dinput_set(uint32_t frame, const uint8_t keys[256]);
+int rh_trace_done(uint32_t frame);
+uint64_t rh_d3dpx_stream_hash(void);
+int rh_heap_ranges(uint32_t (*out)[2], int max);
+void *rh_heap_meta_save(void); void rh_heap_meta_restore(void *p); void rh_heap_meta_free(void *p); void rh_heap_snap_restore(const void *p);
+void rh_snap_committed(uint32_t lo, uint32_t hi); void rh_snap_decommitted(uint32_t lo, uint32_t hi);
+void rh_d3dprobe_d3d(void *d3d);
+void rh_d3dprobe_dev(void *dev);
+void rh_d3dprobe_tex(void *tex);
+void rh_d3dprobe_pitch(int kind, uint32_t fmt, uint32_t w, uint32_t h, uint32_t lv, uint32_t pool, int32_t pitch);
 void rh_scrub_here(void);
 void rh_scrub_after_install(void);
 long rh_scrub_after_calls(void);

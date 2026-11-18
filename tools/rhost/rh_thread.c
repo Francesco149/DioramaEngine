@@ -244,3 +244,44 @@ void rh_thread_install(void)
     iat_override("timeSetEvent", my_timeSetEvent);
     iat_override("timeKillEvent", my_timeKillEvent);
 }
+
+/* rh_snap.c: the fibers' bookkeeping and timers are blocks; each live fiber's committed stack is a stack span, and its
+ * FIBER block (the context saved when it last switched out: a heap block of the OS's) is copied whole */
+static uint32_t fiber_bytes(void *f) { SIZE_T n = HeapSize(GetProcessHeap(), 0, f); return n == (SIZE_T)-1 || !n ? 0x400u : n > 0x2000 ? 0x2000u : (uint32_t)n; }
+int rh_thread_stack_spans(uint32_t (*s)[2], int max)
+{
+    int n = 0;
+    for (int i = 0; i < g_nth && n < max; i++) {
+        if (g_th[i].dead || !g_th[i].stack_hint) continue;
+        uint32_t lo = 0, hi = 0, a = g_th[i].stack_hint;   /* the reservation: committed, non-guard pages at its top */
+        for (;;) {
+            MEMORY_BASIC_INFORMATION mi;
+            if (!VirtualQuery((void *)(uintptr_t)a, &mi, sizeof mi) || (uint32_t)(uintptr_t)mi.AllocationBase != g_th[i].stack_hint) break;
+            uint32_t e = (uint32_t)(uintptr_t)mi.BaseAddress + (uint32_t)mi.RegionSize;
+            if (mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD)) { if (!lo) lo = (uint32_t)(uintptr_t)mi.BaseAddress; hi = e; }
+            a = e;
+        }
+        if (lo) { s[n][0] = lo; s[n][1] = hi; n++; }
+    }
+    return n;
+}
+typedef struct { int n; void *f[MAXT]; uint32_t sz[MAXT]; uint8_t *b[MAXT]; } fsave_t;
+static void *fib_save(void)
+{
+    fsave_t *s = calloc(1, sizeof *s);
+    for (int i = 0; i < g_nth; i++) {
+        if (!g_th[i].fiber) continue;
+        s->f[s->n] = g_th[i].fiber; s->sz[s->n] = fiber_bytes(g_th[i].fiber);
+        s->b[s->n] = malloc(s->sz[s->n]); memcpy(s->b[s->n], g_th[i].fiber, s->sz[s->n]); s->n++;
+    }
+    return s;
+}
+static void fib_restore(const void *p) { const fsave_t *s = p; for (int i = 0; i < s->n; i++) memcpy(s->f[i], s->b[i], s->sz[i]); }
+static void fib_free(void *p) { fsave_t *s = p; for (int i = 0; i < s->n; i++) free(s->b[i]); free(s); }
+void rh_thread_snapreg(void)
+{
+    rh_snap_register("threads", g_th, sizeof g_th); rh_snap_register("nthreads", &g_nth, sizeof g_nth);
+    rh_snap_register("timers", g_tm, sizeof g_tm); rh_snap_register("ntimers", &g_ntm, sizeof g_ntm); rh_snap_register("tm_seq", &g_tm_seq, sizeof g_tm_seq);
+    rh_snap_register("sleeps_main", &g_sleeps_main, sizeof g_sleeps_main); rh_snap_register("sleeps_fiber", &g_sleeps_fiber, sizeof g_sleeps_fiber);
+    rh_snap_module("fibers", fib_save, fib_restore, fib_free);
+}

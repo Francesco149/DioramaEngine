@@ -79,6 +79,7 @@ static HRESULT WINAPI my_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEVTYPE type,
            (unsigned long)fl, (unsigned long)r, out ? (void *)*out : NULL, cw0, cw1);
     if (r == D3D_OK && out && *out) {
         g_dev = *out;
+        rh_d3dprobe_dev(g_dev);
         rh_patch_vtbl(g_dev, 17, (void *)my_Present, (void **)&r_Present);
         rh_patch_vtbl(g_dev, 16, (void *)my_Reset, (void **)&r_Reset);
         *out = rh_d3dpx_device(*out);   /* retail gets the fixed-address proxy (rh_d3dpx.c) */
@@ -87,9 +88,10 @@ static HRESULT WINAPI my_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEVTYPE type,
 }
 static IDirect3D9 *WINAPI my_Direct3DCreate9(UINT sdk)
 {
-    IDirect3D9 *d = r_Direct3DCreate9(sdk);
+    IDirect3D9 *d = O.headless ? rh_dev_d3d_create(sdk) : r_Direct3DCreate9(sdk);
     rh_log("d3d: Direct3DCreate9(%u) = %p\n", sdk, (void *)d);
     if (d) rh_patch_vtbl(d, 16, (void *)my_CreateDevice, (void **)&r_CreateDevice);
+    rh_d3dprobe_d3d(d);
     return rh_d3dpx_d3d(d);   /* retail gets the fixed-address proxy (rh_d3dpx.c) */
 }
 
@@ -145,6 +147,7 @@ static int write_png(const char *path, const uint8_t *rgb, int w, int h)
 /* the composed back buffer at Present entry (before the swap): window placement never matters */
 void rh_shot(const char *tag)
 {
+    if (O.headless) { rh_log("shot %s: --headless renders nothing (pictures: a real-device replay)\n", tag); return; }
     if (!g_dev) { rh_log("shot %s: no device yet (frame %u)\n", tag, g_frame); return; }
     IDirect3DSurface9 *bb = NULL, *sys = NULL;
     D3DSURFACE_DESC d;

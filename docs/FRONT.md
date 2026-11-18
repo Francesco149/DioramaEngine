@@ -5,7 +5,30 @@
 -->
 <!-- FRONT:BEGIN -->
 **Methodology:** in-process retail host (rhost), sibling-proven
-(`docs/plans/phase0-foundation.md`). Project started 2026-10-14.
+(`docs/plans/phase0-foundation.md`). Project started 2026-10-14. **Since 2026-11-18: agents drive retail (`rd`,
+`docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
+become the corpus the hybrid (and later the standalone) is gated on.
+
+### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
+- ✅ Host pinned (2026-11-18, `docs/findings/headless-devices.md` §1): CPUID answers, `GetProcAddress` thunks, the TLS index
+  masked, `wuvorbis.dll` mapped on rhost's platform (`rh_dll.c`) — pure retail had drifted from the October corpus on the
+  same box (BIOS update, reboots). Corpus re-blessed.
+- ✅ Census + reference probe (`--dev-census`, `--d3d-probe`): D3D9 surface, refcount model, pitches, movie streams.
+- ✅ `--headless` (`rh_dev.c`, `rh_dev_movie.c`): fake D3D9 under the proxies + fake movie stream; wine boots deterministic.
+- ✅ Present coroutine, savestates (`rh_snap.c`), command server (`rh_serve.c`). **Windows gates (2026-11-18):** headless =
+  real device on 9/9 (state, frame, RNG, saves, the whole D3D stream — movie uploads hashed as a marker); `snap-check` 9/9;
+  hybrid 9/9 (856 port fns). Content-addressed staging (`bin\<sha12>\`).
+- ✅ `./rd` (`tools/drive/`: drive.py, DRIVER.md, README, vars.json, tasks/): Windows sessions in session 0 (~3 s up,
+  ~730–1,300 search ticks/s), wine for exploration; `rd new --ini` for crafted starts.
+- ✅ First probe `time-attack` (agent driver, task `tools/drive/tasks/time-attack.md`; crafted start: boss-1's end + ini
+  `game.GameClearFlag=1` — the title offers Time Attack only after a clear, `0x42e760`): title → pickers → list → Demi-Galba
+  → kill → list. det -n 3 PASS, blessed, headless = real. **Hybrid FAILS on state_sem** (frame, D3D equal).
+- ☐ **★ NEXT:** bisect the time-attack hybrid split (`rhost.py hybrid --only '^time-attack$' --except …`), port the culprit
+  (GoWndZzz's update `0x4a0ad0` is a compile-only draft; the time attack's start `0x4a0a20` unported). Then the campaign
+  (plan R9): tasks from `docs/game/exercise-checklist.md` + FRONT's "never run" lists, chained by saves, story legs onward
+  from boss-1. rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
+- ☐ wine sessions on maximus: the glyphs (`GetGlyphOutlineA`, the game's own font) and D3DX's CPU dispatch differ from Windows
+  — a recorded-glyph layer + native `d3dx9_43` before wine replays can equal Windows'.
 
 ### Phase 0 — foundation (in progress)
 - ✅ repo, devshell, hooks, docs; reference binary pinned (`docs/reference/vendor-exe.md`).
@@ -187,11 +210,4 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   screen; equip an accessory if one is for sale or owned. Save to slot 8; close the window. Look for: `recorded →
   tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
   '^shop-upgrade$'`, `hybrid`.
-- **A time-attack recording from the title** (any time; ~2 minutes): unblocks GoWndZzz's update `0x4a0ad0` (the title's
-  time-attack menu: an unreviewed compile-only draft waits in `$DIORAMA_EPHE/drafts/`) and the time attack's start
-  `0x4a0a20` (never run). `python3 tools/rhost/rhost.py record time-attack --from boss-1`, focus the window; at the title
-  open Time Attack, move through a few stages with the arrows (and the mouse over the list), back out once, re-enter
-  and start the first unlocked boss; fight a few seconds, then quit to the title. Close the window. Look for: `recorded →
-  tests/scenarios/time-attack/trace.jsonl`; then `rhost.py det time-attack -n 2 --d3d`, `corpus --bless --only
-  '^time-attack$'`.
 <!-- FRONT:END -->

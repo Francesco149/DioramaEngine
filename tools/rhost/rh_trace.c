@@ -91,3 +91,8 @@ const char *rh_trace_status(void)
     else snprintf(b, sizeof b, "trace_entries=%d complete=%d", g_n, g_n ? (g_frame >= rh_trace_last_frame()) : 1);
     return b;
 }
+
+/* rh_snap.c: the replay cursor (forward-only: a restore must rewind it) */
+void rh_trace_snapreg(void) { rh_snap_register("trace_cur", &g_cur, sizeof g_cur); }
+
+int rh_trace_done(uint32_t frame) { return frame > rh_trace_last_frame(); }

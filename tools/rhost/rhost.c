@@ -174,6 +174,7 @@ void rh_patch_vtbl(void *obj, int slot, void *fn, void **orig)
 #define FIXED_LO 0x5f080000u
 #define FIXED_SZ 0x10000u
 static uint8_t *g_fixed_top;
+int rh_fixed_range(uint32_t *lo, uint32_t *hi);
 void *rh_fixed_alloc(size_t n)
 {
     if (!g_fixed_top) {
@@ -184,6 +185,12 @@ void *rh_fixed_alloc(size_t n)
     g_fixed_top += (n + 15) & ~(size_t)15;
     if (g_fixed_top > (uint8_t *)(uintptr_t)(FIXED_LO + FIXED_SZ)) rh_fatal("fixed object page exhausted");
     return memset(p, 0, n);
+}
+int rh_fixed_range(uint32_t *lo, uint32_t *hi)
+{
+    if (!g_fixed_top) return 0;
+    *lo = FIXED_LO; *hi = ((uint32_t)(uintptr_t)g_fixed_top + 0xfffu) & ~0xfffu;
+    return 1;
 }
 
 /* ---- fixed-address main stack (TEB bounds set: SEH rejects records outside them) ---- */
@@ -267,6 +274,21 @@ static DWORD WINAPI my_GetModuleFileNameA(HMODULE h, LPSTR buf, DWORD n)
     if (!h || h == (HMODULE)0x400000) { snprintf(buf, n, "%s\\ys6_win_dx9.exe", g_gamedir_abs); return (DWORD)strlen(buf); }
     return GetModuleFileNameA(h, buf, n);
 }
+/* last in the vectored chain: log every exception nothing before it handled (retail's own SEH may still catch it) —
+ * the first a run did not expect is usually the root of a later crash (savestate restores, hooks) */
+static LONG CALLBACK fault_veh(EXCEPTION_POINTERS *e)
+{
+    static int n;
+    DWORD c = e->ExceptionRecord->ExceptionCode;
+    if (c == 0x406D1388u || c == 0xE06D7363u || c == DBG_PRINTEXCEPTION_C || c == 0x4001000Au) return EXCEPTION_CONTINUE_SEARCH;   /* names, C++, debug prints */
+    if (n++ < 8) {
+        CONTEXT *x = e->ContextRecord;
+        rh_log("exception %08lx at eip %08lx (%s %08lx) esp %08lx eax %08lx ecx %08lx edx %08lx ebx %08lx esi %08lx edi %08lx ebp %08lx frame %u\n",
+               (unsigned long)c, x->Eip, e->ExceptionRecord->ExceptionInformation[0] ? "write" : "read",
+               (unsigned long)e->ExceptionRecord->ExceptionInformation[1], x->Esp, x->Eax, x->Ecx, x->Edx, x->Ebx, x->Esi, x->Edi, x->Ebp, g_frame);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 static LPTOP_LEVEL_EXCEPTION_FILTER WINAPI my_SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER f)
 { SetUnhandledExceptionFilter(f); return NULL; }
 static BOOL WINAPI my_IsDebuggerPresent(void) { return FALSE; }   /* WinMain branches on it */
@@ -318,6 +340,60 @@ static HRESULT WINAPI my_CoCreateInstance(REFCLSID c, LPUNKNOWN o, DWORD ctx, RE
 }
 
 /* the /GS cookie: keep the default (0xBB40E64E) — the CRT mixes pid/tid/time into it */
+/* ---- CPUID: retail's helper 0x4ece20 (leaves 0, 1, 2, 0x80000000..6 from 0x4ed790 / 0x4ecea0 / 0x4ed520) answers the
+ * REFERENCE machine's values (the Windows box, measured 2026-11-18 by --d3d-probe), not the host's: its max leaf, brand
+ * string and cache words land in retail globals (0x5e6be6..0x5e6c1c), and leaf 1's EBX carries the APIC id of whichever
+ * core runs the thread. Its `mov eax,[ebp+0Ch]; cpuid` (5 bytes at 0x4ece24) becomes a call to a register-only lookup
+ * on the fixed stub page (stack footprint: one return address below retail's ESP, a fixed value). An unlisted leaf
+ * runs the real cpuid and is counted (RESULT cpuid_miss). The CRT's own SSE2 test (0x5019ec) reads one bit every
+ * x86 with SSE2 sets: left alone. */
+static const uint32_t CPUID_REF[][5] = {   /* leaf, eax, ebx, ecx, edx */
+#include "rh_cpuid_ref.h"
+    { 0xffffffffu, 0, 0, 0, 0 } };
+static uint32_t g_cpuid_miss, g_cpuid_last_miss;
+static void cpuid_install(void)
+{
+    if (O.d3d_probe) {
+        static const uint32_t leaves[] = { 0, 1, 2, 0x80000000u, 0x80000001u, 0x80000002u, 0x80000003u, 0x80000004u, 0x80000005u, 0x80000006u };
+        for (size_t i = 0; i < sizeof leaves / sizeof *leaves; i++) {
+            uint32_t a, b, c, d;
+            __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaves[i]), "c"(0));
+            rh_log("probe: cpuid { 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu },\n", leaves[i], a, b, c, d);
+        }
+    }
+    if (G8(0x4ece24) != 0x8B || G8(0x4ece27) != 0x0F || G8(0x4ece28) != 0xA2) rh_fatal("cpuid helper 0x4ece20: unexpected bytes");
+    uint8_t code[96], *p = code, *loop, *miss, *jmiss, *jhit;
+    uint32_t tab = 0;   /* patched below: the table's copy on the stub page */
+    *p++ = 0x8B; *p++ = 0x45; *p++ = 0x0C;                         /* mov eax,[ebp+0Ch] */
+    *p++ = 0xB9; uint8_t *tabp = p; p += 4;                        /* mov ecx,TABLE */
+    loop = p;
+    *p++ = 0x83; *p++ = 0x39; *p++ = 0xFF;                         /* cmp dword [ecx],-1 */
+    *p++ = 0x74; jmiss = p++;                                      /* je miss */
+    *p++ = 0x39; *p++ = 0x01;                                      /* cmp [ecx],eax */
+    *p++ = 0x74; jhit = p++;                                       /* je hit */
+    *p++ = 0x83; *p++ = 0xC1; *p++ = 20;                           /* add ecx,20 */
+    *p++ = 0xEB; *p = (uint8_t)(loop - (p + 1)); p++;              /* jmp loop */
+    *jhit = (uint8_t)(p - (jhit + 1));                             /* hit: */
+    *p++ = 0x8B; *p++ = 0x59; *p++ = 0x08;                         /* mov ebx,[ecx+8] */
+    *p++ = 0x8B; *p++ = 0x51; *p++ = 0x10;                         /* mov edx,[ecx+16] */
+    *p++ = 0x8B; *p++ = 0x41; *p++ = 0x04;                         /* mov eax,[ecx+4] */
+    *p++ = 0x8B; *p++ = 0x49; *p++ = 0x0C;                         /* mov ecx,[ecx+12] */
+    *p++ = 0xC3;                                                   /* ret */
+    miss = p; *jmiss = (uint8_t)(miss - (jmiss + 1));              /* miss: */
+    *p++ = 0xA3; uint8_t *lastp = p; p += 4;                       /* mov [last_miss],eax */
+    *p++ = 0xFF; *p++ = 0x05; uint8_t *cntp = p; p += 4;           /* inc dword [miss] */
+    *p++ = 0x31; *p++ = 0xC9;                                      /* xor ecx,ecx */
+    *p++ = 0x0F; *p++ = 0xA2;                                      /* cpuid */
+    *p++ = 0xC3;                                                   /* ret */
+    uint32_t v = (uint32_t)(uintptr_t)&g_cpuid_last_miss; memcpy(lastp, &v, 4);
+    v = (uint32_t)(uintptr_t)&g_cpuid_miss; memcpy(cntp, &v, 4);
+    uint8_t *t = rh_fixed_code(CPUID_REF, sizeof CPUID_REF);
+    tab = (uint32_t)(uintptr_t)t; memcpy(tabp, &tab, 4);
+    uint8_t *stub = rh_fixed_code(code, (size_t)(p - code));
+    G8(0x4ece24) = 0xE8; *(int32_t *)(uintptr_t)0x4ece25 = (int32_t)((uint32_t)(uintptr_t)stub - 0x4ece29u);
+    rh_log("cpuid: helper 0x4ece20 answers %u reference leaves\n", (unsigned)(sizeof CPUID_REF / sizeof *CPUID_REF - 1));
+}
+
 static void __cdecl my_security_init_cookie(void) { G32(0x56c068) = ~G32(0x56c064); }
 
 /* ---- window + message hermeticity ---- */
@@ -600,10 +676,11 @@ static void on_present(void)
         rh_hash_t h; rh_state_hash(&h);
         rh_log("hash f%u full=%016llx sem=%016llx masked=%u\n", g_frame, (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked);
     }
+    rh_snap_selftest();
     if (g_frame >= O.frames) finish("frames");
     g_frame++;
     g_calls_since_present = 0;
-    rh_dinput_frame(g_frame);
+    if (!rh_serve_owns_input()) rh_dinput_frame(g_frame);   /* --serve: the command loop latches each frame's keys */
     rh_thread_frame();
     if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
     if (O.realtime) {
@@ -625,6 +702,9 @@ static void finish(const char *why)
     rh_sound_report();
     rh_thread_report();
     rh_d3dpx_report();
+    rh_dev_report();
+    if (g_cpuid_miss) rh_log("cpuid: %u calls of unlisted leaves (last %08x): the host's own answers\n", g_cpuid_miss, g_cpuid_last_miss);
+    if (O.dev_census) rh_scrub_census();
     rh_movie_report();
     rh_log("scrub: %ld thunks, %llu dirty pages zeroed, %ld scrub-after returns, %ld gated calls; d3d create flags %08x\n",
            rh_scrub_thunks(), (unsigned long long)rh_scrub_pages(), rh_scrub_after_calls(), rh_scrub_gate_calls(), rh_d3d_create_flags());
@@ -639,14 +719,85 @@ static void finish(const char *why)
     uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
     char d3ds[40] = "";
     if (rh_d3dpx_stream_hash()) snprintf(d3ds, sizeof d3ds, " d3d=%016llx", (unsigned long long)rh_d3dpx_stream_hash());
-    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x%s %s\n",
+    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x rng=%08x%s %s%s\n",
            !strcmp(why, "fatal") ? "fatal" : !strcmp(why, "game-exit") ? "exit" : "ok", why, g_frame, G32(g_ed->mt_index), rh_vms(),
            (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked, h.bytes, ms, ms > 0 ? g_frame * 1000.0 / ms : 0.0,
-           g_creep_ms, cw, d3ds, rh_trace_status());
+           g_creep_ms, cw, (G32(g_ed->mt_state + 4u * (G32(g_ed->mt_index) % 351u)) * 0x9E3779B1u) ^ G32(g_ed->mt_index),   /* = rh_serve.c rng32 */
+           d3ds, rh_trace_status(), rh_snap_test_status());
     if (O.stall_ms) Sleep(O.stall_ms);
     if (g_logf) fclose(g_logf);
     ExitProcess(0);
 }
+/* ---- the Present coroutine (OpenSummoners' flip coroutine on Ys VI's one frame boundary) ----
+ * IDirect3DDevice9::Present reaches rh_d3d.c my_Present (on the system stack: the proxy thunk moved the call there),
+ * which calls rh_boundary(): present_swap leaves the whole call chain — retail's (or the port pump's) frames, the
+ * proxy thunk's, my_Present's — where it is (esp → g_gesp) and switches to the host stack; the host runs the boundary
+ * work (on_present) and, with --serve, the command loop; rh_step() switches back (rh_resume) and returns at the NEXT
+ * Present. Host code never runs on a game stack; a savestate = tracked memory + the game stacks' live spans + host
+ * blocks; resuming continues where the restored stacks say. */
+#define HOST_STACK_SZ 0x200000u
+uint32_t g_gesp, g_hesp;
+static uint32_t g_hstack_lo, g_hstack_hi, g_hseh = 0xffffffffu, g_gseh, g_gtib_lo, g_gtib_hi;
+static void tib_host(void)
+{
+    NT_TIB *t = (NT_TIB *)NtCurrentTeb();
+    g_gtib_lo = (uint32_t)(uintptr_t)t->StackLimit; g_gtib_hi = (uint32_t)(uintptr_t)t->StackBase; g_gseh = (uint32_t)(uintptr_t)t->ExceptionList;
+    t->StackBase = (void *)(uintptr_t)g_hstack_hi; t->StackLimit = (void *)(uintptr_t)g_hstack_lo; t->ExceptionList = (void *)(uintptr_t)g_hseh;
+}
+static void tib_game(void)
+{
+    NT_TIB *t = (NT_TIB *)NtCurrentTeb();
+    g_hseh = (uint32_t)(uintptr_t)t->ExceptionList;
+    t->StackBase = (void *)(uintptr_t)g_gtib_hi; t->StackLimit = (void *)(uintptr_t)g_gtib_lo; t->ExceptionList = (void *)(uintptr_t)g_gseh;
+}
+__attribute__((naked)) static void present_swap(void)   /* game (my_Present) → host */
+{
+    __asm__("pushfl\n\t pushl %ebx\n\t pushl %esi\n\t pushl %edi\n\t pushl %ebp\n\t"
+            "movl %esp, _g_gesp\n\t"
+            "movl _g_hesp, %esp\n\t"
+            "popl %ebp\n\t popl %edi\n\t popl %esi\n\t popl %ebx\n\t popfl\n\t"
+            "ret");                                      /* into host_main (first Present) / out of rh_resume */
+}
+__attribute__((naked)) static void rh_resume(void)       /* host → game: back into my_Present, on to the device's Present */
+{
+    __asm__("pushfl\n\t pushl %ebx\n\t pushl %esi\n\t pushl %edi\n\t pushl %ebp\n\t"
+            "movl %esp, _g_hesp\n\t"
+            "movl _g_gesp, %esp\n\t"
+            "popl %ebp\n\t popl %edi\n\t popl %esi\n\t popl %ebx\n\t popfl\n\t"
+            "ret");
+}
+void rh_step(void)
+{
+    tib_game(); rh_resume(); tib_host();
+    on_present();
+}
+void rh_serve_main(void);
+static void host_main(void)
+{
+    tib_host();
+    on_present();
+    if (O.serve) rh_serve_main();   /* the command loop: calls rh_step() itself; never returns */
+    for (;;) rh_step();
+}
+static void host_stack_init(void)
+{
+    uint8_t *st = VirtualAlloc(NULL, HOST_STACK_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!st) rh_fatal("cannot allocate the host stack");
+    g_hstack_lo = (uint32_t)(uintptr_t)st; g_hstack_hi = g_hstack_lo + HOST_STACK_SZ;
+    uint32_t *sp = (uint32_t *)(uintptr_t)(g_hstack_hi - 64);
+    *--sp = 0;                                        /* host_main's (never used) return address */
+    *--sp = (uint32_t)(uintptr_t)host_main;           /* present_swap's first `ret` */
+    *--sp = 0x202;                                    /* eflags (IF, reserved bit) */
+    sp -= 4;                                          /* ebp edi esi ebx */
+    g_hesp = (uint32_t)(uintptr_t)sp;
+}
+/* rh_d3d.c my_Present: the frame boundary */
+void rh_boundary(void)
+{
+    if (O.no_coro) { on_present(); return; }
+    present_swap();
+}
+
 static VOID WINAPI my_ExitProcess(UINT code) { if (!g_finished) { rh_log("retail ExitProcess(%u) at frame %u\n", code, g_frame); finish("game-exit"); } ExitProcess(code); }
 
 /* ---- CLI ---- */
@@ -713,6 +864,14 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--log-files")) O.log_files = 1;
         else if (!strcmp(a, "--log-heap")) O.log_heap = 1;
         else if (!strcmp(a, "--log-ext")) O.log_ext = 1;
+        else if (!strcmp(a, "--dev-census")) O.dev_census = 1;
+        else if (!strcmp(a, "--d3d-probe")) O.d3d_probe = 1;
+        else if (!strcmp(a, "--headless")) O.headless = 1;
+        else if (!strcmp(a, "--no-coro")) O.no_coro = 1;
+        else if (!strcmp(a, "--snap-test")) O.snap_test = ARG();
+        else if (!strcmp(a, "--serve")) { O.serve = 1; O.serve_port = (int)strtoul(ARG(), 0, 0); }
+        else if (!strcmp(a, "--serve-idle")) O.serve_idle = (int)strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--serve-until")) O.serve_until = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--log-sound")) O.log_sound = 1;
         else if (!strcmp(a, "--log-input")) O.log_input = 1;
         else if (!strcmp(a, "--log-thread")) O.log_thread = 1;
@@ -780,7 +939,7 @@ static DWORD WINAPI watchdog(LPVOID p)
     for (;;) {
         Sleep(500);
         if (g_finished) return 0;
-        if (g_frame != last) { last = g_frame; since = GetTickCount(); continue; }
+        if (g_frame != last || rh_serve_waiting) { last = g_frame; since = GetTickCount(); continue; }   /* a session waiting for a command presents nothing */
         if (GetTickCount() - since > O.stall_wall_ms) {
             rh_log("STALL: no Present for %u ms wall at frame %u\nRESULT status=stalled reason=wall frame=%u mt=%u\n",
                    O.stall_wall_ms, g_frame, g_frame, G32(g_ed->mt_index));
@@ -808,6 +967,7 @@ int main(int argc, char **argv)
     if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
     if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
     if (rh_d3dpx_reserve()) rh_fatal("d3d proxy region reservation failed");
+    if (rh_dev_reserve()) rh_fatal("DEV region reservation failed (%08x..%08x)", RH_DEV_LO, RH_DEV_HI);
     stacks_init();
     GetFullPathNameA(O.gamedir, sizeof g_gamedir_abs, g_gamedir_abs, NULL);
     for (size_t l = strlen(g_gamedir_abs); l && g_gamedir_abs[l - 1] == '\\'; ) g_gamedir_abs[--l] = 0;
@@ -880,9 +1040,10 @@ int main(int argc, char **argv)
     rh_gdi_install();
     rh_dinput_install();
     rh_sound_install();
-    rh_d3d_install(on_present);
+    rh_d3d_install(rh_boundary);
     rh_d3dpx_install();
     rh_movie_install();
+    cpuid_install();
     int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
     rh_log("hooks: security cookie init %d site(s)\n", nc);
     load_volatile();
@@ -890,6 +1051,7 @@ int main(int argc, char **argv)
     if (!O.no_uninit) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15)\n", rh_uninit_install());
     rh_hooks_install();
     if (O.coverage) cov_install();
+    AddVectoredExceptionHandler(0, fault_veh);   /* last: after the savestate tracker's, the traps', the watchpoints' */
     if (g_nw) {
         AddVectoredExceptionHandler(1, watch_veh);
         watch_arm_due();   /* @0: armed before retail's entry (boot-time writes) */
@@ -904,12 +1066,30 @@ int main(int argc, char **argv)
         for (int i = 0; rh_handles_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_handles_noscrub[i];
         rh_scrub_skip[k] = NULL;
     }
+    if (O.headless) {   /* savestates: the import wrappers that touch before a kernel write, every host module's state */
+        rh_snap_install();
+        rh_snap_register("frame", (void *)&g_frame, sizeof g_frame);
+        rh_snap_register("calls_since_present", &g_calls_since_present, sizeof g_calls_since_present);
+        rh_snap_register("creep", &g_creep_ms, sizeof g_creep_ms);
+        rh_snap_register("gesp", &g_gesp, sizeof g_gesp); rh_snap_register("gseh", &g_gseh, sizeof g_gseh);
+        rh_snap_register("gtib_lo", &g_gtib_lo, sizeof g_gtib_lo); rh_snap_register("gtib_hi", &g_gtib_hi, sizeof g_gtib_hi);
+        void rh_d3dpx_snapreg(void), rh_sound_snapreg(void), rh_dinput_snapreg(void), rh_trace_snapreg(void), rh_handles_snapreg(void),
+             rh_gdi_snapreg(void), rh_thread_snapreg(void), rh_hooks_snapreg(void), rh_dev_snapreg(void);
+        rh_d3dpx_snapreg(); rh_sound_snapreg(); rh_dinput_snapreg(); rh_trace_snapreg(); rh_handles_snapreg(); rh_gdi_snapreg();
+        rh_thread_snapreg(); rh_hooks_snapreg(); rh_dev_snapreg();
+        if (!O.no_arena) rh_snap_module("heap", rh_heap_meta_save, rh_heap_snap_restore, rh_heap_meta_free);
+    }
     rh_scrub_after_install();                         /* retail entry points that run system COM code on its stack */
     rh_scrub_before_install();                        /* retail call sites the port's gates mirror */
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
-    rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d\n",
-           O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx);
+    if (O.serve) {
+        if (!O.headless) rh_fatal("--serve needs --headless (savestates)");
+        O.frames = 0xffffffffu;                       /* a session ends by quit / idle, never by a frame count */
+    }
+    rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d headless=%d\n",
+           O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx, O.headless);
+    host_stack_init();
     rh_dinput_frame(0);
     if (!O.record && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
     call_on_stack((void *)(uintptr_t)img.entry, NULL, MAIN_STACK_LO, MAIN_STACK_HI - 192);   /* CRT entry: never returns */

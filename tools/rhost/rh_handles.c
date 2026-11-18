@@ -13,6 +13,33 @@
 #define FAKE_BASE 0x7E000000u
 #define FAKE_MAX  8192
 static HANDLE g_real[FAKE_MAX];
+static uint8_t g_write[FAKE_MAX];        /* opened with write access */
+/* disk files (savestates): how each was opened, and whether its real handle has been closed — a restore REOPENS the
+ * files the savestate holds open (a never-closed read handle blocked retail's own later write of the same save: boss-1
+ * headless kept the load screen's FILE_SHARE_READ handle of ys6_06.nacci, and the slot-7 save failed) */
+static struct { char *path; DWORD acc, share, flags; } g_open[FAKE_MAX];
+static uint8_t g_closed[FAKE_MAX];
+/* files retail WROTE (savestates roll them back): the host path of each and its content as of its last write handle's
+ * close (-1 = absent); a savestate copies the table, a restore rewrites / deletes what differs */
+#define WF_MAX 64
+typedef struct { char path[MAX_PATH]; int32_t n; uint8_t *data; } wfile_t;
+static wfile_t g_wf[WF_MAX]; static int g_nwf;
+const char *rh_files_write_path(const char *p, char *out, size_t n);
+static void wf_read(wfile_t *w)
+{
+    free(w->data); w->data = NULL; w->n = -1;
+    FILE *f = fopen(w->path, "rb"); if (!f) return;
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    w->data = malloc(n > 0 ? (size_t)n : 1); w->n = (int32_t)fread(w->data, 1, (size_t)(n > 0 ? n : 0), f); fclose(f);
+}
+static wfile_t *wf_of(const char *retail_path)
+{
+    char hp[MAX_PATH]; const char *q = rh_files_write_path(retail_path, hp, sizeof hp);
+    for (int i = 0; i < g_nwf; i++) if (!_stricmp(g_wf[i].path, q)) return &g_wf[i];
+    if (g_nwf == WF_MAX) return NULL;
+    wfile_t *w = &g_wf[g_nwf++]; snprintf(w->path, sizeof w->path, "%s", q); w->n = -1; w->data = NULL;
+    return w;
+}
 static uint32_t g_next;                  /* next fake index (monotonic: never reused) */
 static CRITICAL_SECTION g_lk;
 static long g_live;
@@ -53,7 +80,17 @@ typedef HANDLE (WINAPI *cm_t)(LPSECURITY_ATTRIBUTES, BOOL, LPCSTR);
 static cfa_t p_CreateFileA; static cfw_t p_CreateFileW; static ct_t p_CreateThread; static cm_t p_CreateMutexA;
 
 static HANDLE WINAPI h_CreateFileA(LPCSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD d, DWORD f, HANDLE t)
-{ return fake_of(p_CreateFileA(p, a, s, sa, d, f, real_of(t))); }
+{
+    HANDLE h = fake_of(p_CreateFileA(p, a, s, sa, d, f, real_of(t)));
+    uint32_t v = (uint32_t)(uintptr_t)h;
+    if (v >= FAKE_BASE && v < FAKE_BASE + 4u * FAKE_MAX) {
+        uint32_t k = (v - FAKE_BASE) >> 2;
+        g_write[k] = (a & (GENERIC_WRITE | GENERIC_ALL)) != 0;
+        free(g_open[k].path); g_open[k].path = _strdup(p); g_open[k].acc = a; g_open[k].share = s; g_open[k].flags = f; g_closed[k] = 0;
+        if (O.headless && g_write[k] && h != INVALID_HANDLE_VALUE) wf_of(p);   /* known before the first savestate that sees it */
+    }
+    return h;
+}
 static HANDLE WINAPI h_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD d, DWORD f, HANDLE t)
 { return fake_of(p_CreateFileW(p, a, s, sa, d, f, real_of(t))); }
 static HANDLE WINAPI h_CreateThread(LPSECURITY_ATTRIBUTES sa, SIZE_T st, LPTHREAD_START_ROUTINE fn, LPVOID arg, DWORD fl, LPDWORD tid)
@@ -65,8 +102,22 @@ static HANDLE WINAPI h_CreateFileMappingA(HANDLE f, LPSECURITY_ATTRIBUTES sa, DW
 { return fake_of(CreateFileMappingA(real_of(f), sa, prot, hi, lo, name)); }
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
 { return MapViewOfFile(real_of(m), acc, hi, lo, n); }
+/* --headless (savestates): a disk file is closed for real (a restore reopens it: rh_snap module below); any other
+ * kernel object (mappings, events, thread handles) stays open — a restore to before its close must find it (they leak
+ * until exit; the fake numbering stays retail's) */
+static int is_file(HANDLE h) { uint32_t v = (uint32_t)(uintptr_t)h; return v >= FAKE_BASE && v < FAKE_BASE + 4u * FAKE_MAX && !(v & 3) && g_open[(v - FAKE_BASE) >> 2].path; }
 static BOOL WINAPI h_CloseHandle(HANDLE h)
-{ BOOL r = CloseHandle(real_of(h)); forget(h); return r; }
+{
+    int file = is_file(h);
+    BOOL r = O.headless && real_of(h) != h && !file ? TRUE : CloseHandle(real_of(h));
+    if (file) {
+        uint32_t k = ((uint32_t)(uintptr_t)h - FAKE_BASE) >> 2;
+        g_closed[k] = 1;
+        if (O.headless && g_write[k]) { wfile_t *w = wf_of(g_open[k].path); if (w) wf_read(w); }   /* the file as retail left it */
+    }
+    forget(h);
+    return r;
+}
 static BOOL WINAPI h_ReadFile(HANDLE h, LPVOID b, DWORD n, LPDWORD got, LPOVERLAPPED o)
 { return ReadFile(real_of(h), b, n, got, o); }
 static BOOL WINAPI h_WriteFile(HANDLE h, LPCVOID b, DWORD n, LPDWORD put, LPOVERLAPPED o)
@@ -136,3 +187,53 @@ void rh_handles_install(void)
 }
 
 long rh_handles_live(void) { return g_live; }
+
+/* rh_snap.c: the numbering, the fake → real table, and every open disk file's position (ReadFile moves it). A restore
+ * closes the real WRITE handles opened after the savestate (retail's lifetime exclusive open of its own exe at the
+ * title: still open, the replay's open would fail) and puts the table back. */
+typedef struct { uint32_t next; long live; HANDLE *real; uint8_t *wr; uint32_t nf; struct { uint32_t k; LONG lo, hi; } *f; int nwf; int32_t wn[WF_MAX]; uint8_t *wd[WF_MAX]; } hsave_t;
+static void *h_save(void)
+{
+    hsave_t *s = calloc(1, sizeof *s);
+    s->next = g_next; s->live = g_live;
+    s->real = malloc((g_next ? g_next : 1) * sizeof(HANDLE)); memcpy(s->real, g_real, g_next * sizeof(HANDLE));
+    s->wr = malloc(g_next ? g_next : 1); memcpy(s->wr, g_write, g_next);
+    s->f = malloc((g_next ? g_next : 1) * sizeof *s->f);
+    s->nwf = g_nwf;
+    for (int i = 0; i < g_nwf; i++) { s->wn[i] = g_wf[i].n; s->wd[i] = g_wf[i].n > 0 ? memcpy(malloc((size_t)g_wf[i].n), g_wf[i].data, (size_t)g_wf[i].n) : NULL; }
+    for (uint32_t k = 0; k < g_next; k++) {
+        HANDLE r = g_real[k];
+        if (!r || r == INVALID_HANDLE_VALUE || GetFileType(r) != FILE_TYPE_DISK) continue;
+        LONG hi = 0; DWORD lo = SetFilePointer(r, 0, &hi, FILE_CURRENT);
+        if (lo == INVALID_SET_FILE_POINTER && GetLastError() != NO_ERROR) continue;
+        s->f[s->nf].k = k; s->f[s->nf].lo = (LONG)lo; s->f[s->nf].hi = hi; s->nf++;
+    }
+    return s;
+}
+static void h_restore(const void *p)
+{
+    const hsave_t *s = p;
+    for (uint32_t k = 0; k < g_next; k++)   /* a file the savestate does not hold open: close it for real */
+        if (g_real[k] && g_open[k].path && !g_closed[k] && (k >= s->next || s->real[k] != g_real[k])) { CloseHandle(g_real[k]); g_closed[k] = 1; }
+    memset(g_real, 0, sizeof g_real); memset(g_write, 0, sizeof g_write);
+    memcpy(g_real, s->real, s->next * sizeof(HANDLE)); memcpy(g_write, s->wr, s->next);
+    for (uint32_t k = 0; k < s->next; k++)   /* a file it holds that has been closed since: reopen it (the overlay resolves the path) */
+        if (g_real[k] && g_open[k].path && g_closed[k]) {
+            HANDLE r = p_CreateFileA(g_open[k].path, g_open[k].acc, g_open[k].share, NULL, OPEN_EXISTING, g_open[k].flags, NULL);
+            if (r == INVALID_HANDLE_VALUE) rh_log("rh_handles: restore cannot reopen %s (err %lu)\n", g_open[k].path, GetLastError());
+            g_real[k] = r == INVALID_HANDLE_VALUE ? NULL : r; g_closed[k] = 0;
+        }
+    g_next = s->next; g_live = s->live;
+    for (int i = 0; i < g_nwf; i++) {   /* written files back to the savestate's content (absent then: deleted) */
+        wfile_t *w = &g_wf[i];
+        int32_t n = i < s->nwf ? s->wn[i] : -1; const uint8_t *d = i < s->nwf ? s->wd[i] : NULL;
+        if (n == w->n && (n <= 0 || !memcmp(d, w->data, (size_t)n))) continue;
+        if (n < 0) DeleteFileA(w->path);
+        else { FILE *f = fopen(w->path, "wb"); if (f) { if (n) fwrite(d, 1, (size_t)n, f); fclose(f); } }
+        free(w->data); w->n = n; w->data = n > 0 ? memcpy(malloc((size_t)n), d, (size_t)n) : NULL;
+        rh_log("rh_handles: restore rolled %s back to %d bytes (f%u)\n", w->path, n, g_frame);
+    }
+    for (uint32_t i = 0; i < s->nf; i++) { LONG hi = s->f[i].hi; HANDLE r = g_real[s->f[i].k]; if (r) SetFilePointer(r, s->f[i].lo, &hi, FILE_BEGIN); }
+}
+static void h_free(void *p) { hsave_t *s = p; for (int i = 0; i < s->nwf; i++) free(s->wd[i]); free(s->real); free(s->wr); free(s->f); free(s); }
+void rh_handles_snapreg(void) { rh_snap_module("handles", h_save, h_restore, h_free); }
