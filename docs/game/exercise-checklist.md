@@ -53,7 +53,7 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 
 ## E. Shops & upgrades
 - [ ] Kevin (Rehdan): buy Hard Leather (corpus: town-shop-2), sell (corpus: menus-wide), Seed of Vitality later.
-- [ ] Quantity box `(1-N)`: raise/lower before confirming (NOT in corpus — FRONT human queue `shop-upgrade`).
+- [ ] Quantity box `(1-N)`: raise/lower before confirming (NOT in corpus — campaign leg after Geis, rd plan R9).
 - [ ] Croix / Rose (Rimorge): buy each category; `---Sold Out---`; `Priceless` key item on the sell list; can't-afford path.
 - [ ] Rose buy-out → Rose's Influence → Croix sell price +50%.
 - [ ] **Leav sword-upgrade window**: `Select sword to strengthen.` → `Strengthening...` → `Sword strengthened.` + result text; not-enough-Emel path; `Lv.Max` (NOT in corpus — `0x40e9b0` / `0x40d570` / `0x40cc20` never run). Earliest: Port Rimorge after Geis with ≥5 Emel.
@@ -75,7 +75,7 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 - [ ] Daylight Stone revive instead of game over.
 
 ## H. Modes
-- [ ] Time Attack: list navigation (arrows + mouse), locked vs unlocked entries, start a boss, quit back, record time, ranking display (`* RANKING *`), leaderboards window with Steam whited out (`Loading leaderboard...` → failure text) — FRONT human queue `time-attack` (`0x4a0ad0`, `0x4a0a20` never run).
+- [ ] Time Attack: list navigation (arrows + mouse), locked vs unlocked entries, start a boss, quit back, record time, ranking display (`* RANKING *`), leaderboards window with Steam whited out (`Loading leaderboard...` → failure text) — rd probe `time-attack` (scenario, 2026-11-18): list, a fight, the record.
 - [ ] Boss Rush (unlock probe).
 - [ ] Catastrophe new game: healing pickups auto-consumed, no healing in shops, Capla Water = status + gauge only.
 - [ ] Hard and Nightmare new games (boss HP differs; colour-coded enemies? probe).

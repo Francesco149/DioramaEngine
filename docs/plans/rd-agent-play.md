@@ -44,10 +44,24 @@ looked at; then file → bless → hybrid (→ standalone, once it exists).
 | R6 | `./rd` (`tools/drive/drive.py`), `DRIVER.md`, `README.md`, `vars.json`, `tasks/`, `docs/game/` | a first probe filed by a subagent driver: check PASS, verify MATCH, `verify --real` MATCH | ✅ 2026-11-18: probe `time-attack` (check PASS, verify MATCH) |
 | R7 | sessions natively on the Windows box (WMI, session 0: headless needs no desktop), then wine on maximus (native d3dx9_43) | `headless-check`: wine = Windows in frame / RNG on the corpus | ☐ |
 | R8 | accept pipeline: `rd accept` = check → verify --real → file → det --calibrate → bless → hybrid | a probe end to end; a hybrid split handed to the porting loop | ◐ manual (file → det → bless → hybrid → headless); `rd accept` not ported |
-| R9 | campaign: tasks from the gaps (FRONT "never run", PORT-DEBT unverified, coverage), chained by saves through the game | probes accepted; splits ported | ☐ |
+| R9 | campaign: agents play the whole game, leg by leg, chained by saves (owner 2026-11-18: autonomous by default, human play later and rare); each leg's task = the route step + what it can exercise (FRONT "never run", PORT-DEBT unverified, coverage, `docs/game/exercise-checklist.md`) | probes accepted; splits ported | ☐ |
 
 Standalone (data-only exe, no retail code — OpenSummoners `docs/standalone.md`) is a later plan: rd traces through the
 whole game are its gate.
+
+## Campaign (R9) — owner policy 2026-11-18
+
+Agents progress through the game on their own; no leg waits for a human recording. Per leg:
+- **Route + choices from the guides** (`docs/game/walkthrough.md`, `bosses.md`, `mechanics.md`; the web guides they cite
+  when a step is unclear): grind to the recommended level, upgrade swords at Leav, buy / equip gear, take the optional
+  loot that's on the way — reasonable player choices, not speedruns. Confirm each guide fact in state, tag it `[RD]`.
+- **Coverage first:** a leg also takes the side trips that run unverified port code (shop quantity box, sword upgrade
+  window, item use, sword switch, magic, status ailments, game over → retry, menus in new states). `rhost.py coverage`
+  on the filed scenario says what it added.
+- **Chain:** each leg ends saved (`rd endsave`) and the next starts `--from save:DIGEST` / `end:SCENARIO`; legs short
+  enough to verify (~≤ 60k frames) so a hybrid split bisects fast.
+- **Accept:** check → verify → file → det → bless → hybrid; a split goes to the porting loop before the next leg builds
+  on it (or in parallel when it doesn't touch the leg's path).
 
 ## Order and gates
 

@@ -10,6 +10,10 @@
 become the corpus the hybrid (and later the standalone) is gated on.
 
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
+- **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,
+  sword upgrades and gear from `docs/game/` (wikis / walkthroughs: make reasonable upgrade choices as a player would),
+  each leg chosen to exercise as much as possible (`docs/game/exercise-checklist.md`, FRONT's "never run" lists,
+  `rhost.py coverage`). Human recordings: later, low volume, never a blocker.
 - ✅ Host pinned (2026-11-18, `docs/findings/headless-devices.md` §1): CPUID answers, `GetProcAddress` thunks, the TLS index
   masked, `wuvorbis.dll` mapped on rhost's platform (`rh_dll.c`) — pure retail had drifted from the October corpus on the
   same box (BIOS update, reboots). Corpus re-blessed.
@@ -23,10 +27,16 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ✅ First probe `time-attack` (agent driver, task `tools/drive/tasks/time-attack.md`; crafted start: boss-1's end + ini
   `game.GameClearFlag=1` — the title offers Time Attack only after a clear, `0x42e760`): title → pickers → list → Demi-Galba
   → kill → list. det -n 3 PASS, blessed, headless = real. **Hybrid FAILS on state_sem** (frame, D3D equal).
-- ☐ **★ NEXT:** bisect the time-attack hybrid split (`rhost.py hybrid --only '^time-attack$' --except …`), port the culprit
-  (GoWndZzz's update `0x4a0ad0` is a compile-only draft; the time attack's start `0x4a0a20` unported). Then the campaign
-  (plan R9): tasks from `docs/game/exercise-checklist.md` + FRONT's "never run" lists, chained by saves, story legs onward
-  from boss-1. rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
+- ✅ Time-attack hybrid split (2026-11-18): not a port bug — quirk #65, `0x498940` copies a mostly uninitialized stack record
+  into the entrance record `0x5796a0` (garbage = whatever ran at that depth): uninit-fix site, corpus re-blessed (state_sem
+  only), **hybrid 10/10 PASS**.
+- ☐ **★ NEXT:** port what time-attack now runs: GoWndZzz's update `0x4a0ad0` (draft `$DIORAMA_EPHE/drafts/gwndzzz.c`,
+  unreviewed) + `0x49eeb0`, the stage advance `0x4a0a20`, `0x4a0980`. Campaign legs (plan §Campaign): `tools/drive/tasks/
+  leg-02-mythos.md` (boss-1 → Livart → Mythos Path → Geis), `leg-03-rimorge.md` (Leav's upgrade window, the shop's
+  quantity box). rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
+- ☐ Real-device D3D stream flake: boss-1's stream hash differed once inside a 10-run `corpus --check` batch
+  (`rhost-runs/20261118-220130-corpus`, `dedd72fb…` vs `77352fd1…`), not in 3 single runs nor the bless batch. Watch for a
+  repeat; next time fetch `d3d_stream.txt` from the batch (`--fetch`) to get the frame.
 - ☐ wine sessions on maximus: the glyphs (`GetGlyphOutlineA`, the game's own font) and D3DX's CPU dispatch differ from Windows
   — a recorded-glyph layer + native `d3dx9_43` before wine replays can equal Windows'.
 
@@ -201,13 +211,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   asset gate, host suite, derived-status freshness).
 
 ### Human queue
-- **A shop recording with a quantity purchase and a sword upgrade** — waits: sword upgrades open after the second
-  boss (owner, 2026-10-15); record it from the scenario that reaches them (unblocks verification of: the shop's quantity
-  box — price × quantity, "(1-N)" — and the whole sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`; all
-  ported, never run): `python3 tools/rhost/rhost.py record shop-upgrade --from boss-1`, focus the window, Load
-  Game → slot 7 (boss-1's save, after the first boss: more Emel); at a shop buy a consumable in a quantity above 1
-  (move the count up and down before confirming); upgrade a sword once if the Emel suffices and watch the result
-  screen; equip an accessory if one is for sale or owned. Save to slot 8; close the window. Look for: `recorded →
-  tests/scenarios/shop-upgrade/trace.jsonl`; then `rhost.py det shop-upgrade -n 2 --d3d`, `corpus --bless --only
-  '^shop-upgrade$'`, `hybrid`.
+- (empty) **Owner policy 2026-11-18: gameplay is the agents' job** — no human recording is a prerequisite any more; human
+  play comes later, in low volume, as a cross-check. The former `shop-upgrade` recording (shop quantity box + the sword
+  upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`) is now a campaign leg (rd section: after Geis, Port Rimorge, Leav).
+
 <!-- FRONT:END -->

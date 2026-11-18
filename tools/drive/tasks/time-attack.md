@@ -14,7 +14,7 @@ ini `GameClearFlag` (`0x578c0e`, written at the ending, 1..3) or a Steam / Galax
 starts from boss-1's end profile with `GameClearFlag=1` in its ini (`rd new R --from end:boss-1 --ini game.GameClearFlag=1`); the
 filed trace carries the `{"ini": …}` line. Which bosses the list unlocks then is part of the finding.
 
-**Probe: the title's Time Attack menu and one time-attack fight** (FRONT "Human queue": the time-attack recording; it
+**Probe: the title's Time Attack menu and one time-attack fight** (formerly a FRONT "Human queue" recording; it
 unblocks GoWndZzz's update `0x4a0ad0` — the title's time-attack menu, a compile-only draft waits — and the time attack's
 start `0x4a0a20`, never run by the corpus). Start from boss-1's end profile (the first boss beaten: `docs/game/
 side-content.md` says a boss unlocks in Time Attack once beaten in the story — confirm or correct it).
