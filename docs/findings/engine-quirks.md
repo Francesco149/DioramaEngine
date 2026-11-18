@@ -702,3 +702,15 @@ drop as vy, then −0.75, then 0 (the clamp dead); subs 9 and 7 write their D3D 
 translation lands on pos and +0x5C becomes 1.0; 7 at +0x60: onto vel); sub 27 casts its ray along twice the step's
 displacement; sub 28's mist spawns between the camera and its look-at point, and +0x180 is written but never read; sub 9
 takes the draw sequence number only when its record allocates, sub 7 before allocating.
+
+## 65. A map start's entrance record is mostly stack garbage
+
+`FUN_00498940` (thiscall on a title / demo window; callers: new game `0x499cb0`, load `0x4989e0`, the demo `0x49a050`,
+`0x498da0` / `0x499200` / `0x499250`; the time attack's start through `0x4989e0`) writes only `+0xC` (yaw 0.0), `+0x10`
+(0) and the byte `+0x14` (mode "" ) of its 100-byte local, then copies all 100 bytes to the entrance record `0x5796a0`.
+The map change copies the record into the visit block `0x5798cc` (spawn xyz, yaw, arg, mode[0x50]) and the checkpoint
+`0x578cb8` enciphers that: stack garbage (pointers, `0x400`, stack addresses — `0x58ff…` from retail's stack, `0x587e…` when
+port code ran at that depth) sits in spawn z and the mode string's tail. Measured (time-attack, 2026-11-18): zeroed vs raw,
+frame and RNG equal; at f830 the visit's tail differs, at the end only ten dwords of the checkpoint's cipher text
+(`0x578d70..`). rhost zeroes
+the local after `push esi` (`0x49894f`; uninit-fix).

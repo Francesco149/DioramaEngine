@@ -191,7 +191,7 @@ port's `ani_get` directly (context = the draw's entry ESP; `0x401cd0`'s entry = 
 call sites pushing one argument).
 
 **Uninit-fix (`rh_uninit.c`, OpenSummoners origin):** sites where retail copies uninitialized
-bytes into state or the D3D stream are zeroed in every run (quirks #10, #14, #15; the corpus is
+bytes into state or the D3D stream are zeroed in every run (quirks #10, #14, #15, #65; the corpus is
 blessed with them; `--no-uninit-fix` = raw retail). Census recipe for the next one: per-100-frame
 `--hash-every` pure vs hybrid → `--dump-at` both → `rhs.py` → `--watch-write VA@F` on a differing
 dword → read the writer.

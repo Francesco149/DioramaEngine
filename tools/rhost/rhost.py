@@ -683,7 +683,7 @@ def cmd_hybrid(a):
     a.hook = ",".join("replace:" + h for h in hooks)
     a.d3d = True
     runs = resolve_runs(names)
-    batch, bdir, res, out = run_batch(a, runs, "hybrid", fetch=("rhost.log", "d3d_*.txt"))
+    batch, bdir, res, out = run_batch(a, runs, "hybrid", fetch=("rhost.log", "d3d_*.txt") + (("state_*.rhs",) if a.dump_at else ()))
     print_results(res, names)
     bad = 0
     for n in names:

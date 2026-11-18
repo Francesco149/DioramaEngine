@@ -6,7 +6,7 @@
  * where a port function calls retail code (draw callbacks under the port's flush run on the hook
  * stack: different stack addresses in the garbage). Each site below zeroes exactly the bytes retail
  * leaves uninitialized, in EVERY run (pure included: the corpus is blessed with them), so pure and
- * hybrid runs are comparable. The bytes carry no meaning in retail (engine quirks #10, #14, #15).
+ * hybrid runs are comparable. The bytes carry no meaning in retail (engine quirks #10, #14, #15, #65).
  * --no-uninit-fix keeps raw retail behaviour. Every site checks the original bytes first. */
 #include "rhost.h"
 
@@ -14,9 +14,9 @@ typedef struct {
     const char *ed, *what;
     uint32_t va;
     uint8_t len;                         /* bytes replaced at va */
-    uint8_t orig[8];
-    uint8_t patch[8];                    /* in place (stub_len == 0) */
-    uint8_t stub[16], stub_len;          /* or: jmp to a stub = these bytes + the original ones + jmp back */
+    uint8_t orig[12];
+    uint8_t patch[12];                   /* in place (stub_len == 0) */
+    uint8_t stub[24], stub_len;          /* or: jmp to a stub = these bytes + the original ones + jmp back */
 } uninit_site;
 
 static const uninit_site SITES[] = {
@@ -36,6 +36,13 @@ static const uninit_site SITES[] = {
      * +0x60..+0x7B only, the model loader 0x4e7ff0 none of it: widen the name's memset (+0x10, 0x50
      * bytes, before either loader runs) to the record's end */
     { "dx9", "4dccd0 record tail", 0x4dcdf0u, 2, { 0x6A, 0x50 }, { 0x6A, 0x78 }, { 0 }, 0 },
+    /* quirk #65: FUN_00498940 (a map start's entrance record: new game, load, demo, time attack) writes
+     * +0xC, +0x10, +0x14 (one byte) of its 100-byte local and copies all of it to 0x5796a0: zero the
+     * local after `push esi` (local at [esp+4]; edi / ecx / eax kept; the cookie already stored) */
+    { "dx9", "498940 entrance record", 0x49894fu, 9, { 0x8B, 0xF1, 0x80, 0xBE, 0xB9, 0x02, 0x00, 0x00, 0x00 }, { 0 },
+      { 0x57, 0x51, 0x50, 0x8D, 0x7C, 0x24, 0x10, 0xB9, 0x19, 0x00, 0x00, 0x00, 0x31, 0xC0, 0xF3, 0xAB,
+        0x58, 0x59, 0x5F }, 19 },
+      /* push edi; push ecx; push eax; lea edi,[esp+0x10]; mov ecx,25; xor eax,eax; rep stosd; pop eax; pop ecx; pop edi */
 };
 
 int rh_uninit_install(void)
