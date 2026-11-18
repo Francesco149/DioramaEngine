@@ -41,6 +41,10 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ☐ Real-device D3D stream flake: boss-1's stream hash differed once inside a 10-run `corpus --check` batch
   (`rhost-runs/20261118-220130-corpus`, `dedd72fb…` vs `77352fd1…`), not in 3 single runs nor the bless batch. Watch for a
   repeat; next time fetch `d3d_stream.txt` from the batch (`--fetch`) to get the frame.
+  Lead (2026-11-18, 3 sightings): each was the FIRST run of a freshly built + staged binary (time-attack hybrid `d4b4bb83…`
+  twice, boss-1 in the check batch); reruns of the same binary = expected, state always equal. Test: stage a new build, run
+  one scenario twice with `--fetch d3d_stream.txt`, diff per frame (first-run texture / shader cache? content-addressed
+  `bin\<sha12>\` first load?).
 - ☐ wine sessions on maximus: the glyphs (`GetGlyphOutlineA`, the game's own font) and D3DX's CPU dispatch differ from Windows
   — a recorded-glyph layer + native `d3dx9_43` before wine replays can equal Windows'.
 
