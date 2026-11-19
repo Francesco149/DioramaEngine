@@ -42,13 +42,10 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ☐ **★ NEXT:** campaign legs (plan §Campaign): `tools/drive/tasks/
   leg-02-mythos.md` (boss-1 → Livart → Mythos Path → Geis), `leg-03-rimorge.md` (Leav's upgrade window, the shop's
   quantity box). rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
-- ☐ Real-device D3D stream flake: boss-1's stream hash differed once inside a 10-run `corpus --check` batch
-  (`rhost-runs/20261118-220130-corpus`, `dedd72fb…` vs `77352fd1…`), not in 3 single runs nor the bless batch. Watch for a
-  repeat; next time fetch `d3d_stream.txt` from the batch (`--fetch`) to get the frame.
-  Lead (2026-11-18, 3 sightings): each was the FIRST run of a freshly built + staged binary (time-attack hybrid `d4b4bb83…`
-  twice, boss-1 in the check batch); reruns of the same binary = expected, state always equal. Test: stage a new build, run
-  one scenario twice with `--fetch d3d_stream.txt`, diff per frame (first-run texture / shader cache? content-addressed
-  `bin\<sha12>\` first load?).
+- ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
+  (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
+  answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as
+  headless does (not under `--d3d-probe`). det leg-02 -n 3 --d3d PASS on a fresh binary; corpus --check 11/11.
 - ☐ wine sessions on maximus: the glyphs (`GetGlyphOutlineA`, the game's own font) and D3DX's CPU dispatch differ from Windows
   — a recorded-glyph layer + native `d3dx9_43` before wine replays can equal Windows'.
 

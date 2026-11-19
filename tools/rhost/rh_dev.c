@@ -268,6 +268,13 @@ static HRESULT ref_answer(int m, const char *name, const uint32_t *a, int na, vo
     return r->hr;
 }
 #define ARGS(...) uint32_t a_[] = { __VA_ARGS__ }
+/* the real-device proxy (rh_d3dpx.c) pins the monitor-dependent adapter queries to the same answers */
+uint32_t rh_dev_ref_mode_count(uint32_t ad, uint32_t f)
+{ ARGS(ad, f); return (uint32_t)ref_answer(DR_GetAdapterModeCount, "d3d.GetAdapterModeCount", a_, 2, NULL, 0, 0); }
+long rh_dev_ref_enum_mode(uint32_t ad, uint32_t f, uint32_t m, void *o)
+{ ARGS(ad, f, m); return ref_answer(DR_EnumAdapterModes, "d3d.EnumAdapterModes", a_, 3, o, sizeof(D3DDISPLAYMODE), 0); }
+long rh_dev_ref_display_mode(uint32_t ad, void *o)
+{ ARGS(ad); return ref_answer(DR_GetAdapterDisplayMode, "d3d.GetAdapterDisplayMode", a_, 1, o, sizeof(D3DDISPLAYMODE), 0); }
 
 /* ---- IDirect3D9 ---- */
 static UINT WINAPI d3d_GetAdapterCount(fd3d_t *d) { (void)d; return (UINT)ref_answer(DR_GetAdapterCount, "d3d.GetAdapterCount", NULL, 0, NULL, 0, 0); }

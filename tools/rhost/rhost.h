@@ -178,6 +178,9 @@ int rh_dev_reserve(void);
 void *rh_dev_d3d_create(unsigned sdk);
 uint32_t *rh_dev_px_slot(void *o);
 int rh_dev_is_fake(const void *o);
+uint32_t rh_dev_ref_mode_count(uint32_t ad, uint32_t f);        /* the reference machine's adapter answers (rh_dev_ref.h) */
+long rh_dev_ref_enum_mode(uint32_t ad, uint32_t f, uint32_t m, void *o);
+long rh_dev_ref_display_mode(uint32_t ad, void *o);
 int rh_dev_range(uint32_t *lo, uint32_t *hi);
 void rh_dev_committed_hook(uint32_t lo, uint32_t hi);
 void rh_dev_report(void);

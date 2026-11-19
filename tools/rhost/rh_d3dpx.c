@@ -619,6 +619,15 @@ static HRESULT WINAPI my_D3DXCreateTextureFromFileExA(IDirect3DDevice9 *d, LPCST
 #define D3D_TOP   0x586fff00u      /* just below rh_scrub.c's SYS_TOP − its argument block */
 static volatile uint32_t g_sv_esp;   /* retail ESP while a switched call runs (0 = none) */
 static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
+/* ---- IDirect3D9: the adapter's mode list and desktop mode answered from the reference machine (rh_dev_ref.h), real
+ * device or not. Measured 2026-11-19: the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs — the
+ * monitor's state, not retail's — moving frame 0 of the D3D stream (the enumeration 0x4f0500 runs every mode). Host
+ * state retail sees is pinned, like CPUID (headless-devices.md §1). ---- */
+static UINT WINAPI d3d_GetAdapterModeCount(IDirect3D9 *self, UINT ad, D3DFORMAT f) { (void)self; return rh_dev_ref_mode_count(ad, (uint32_t)f); }
+static HRESULT WINAPI d3d_EnumAdapterModes(IDirect3D9 *self, UINT ad, D3DFORMAT f, UINT m, D3DDISPLAYMODE *o)
+{ (void)self; return (HRESULT)rh_dev_ref_enum_mode(ad, (uint32_t)f, m, o); }
+static HRESULT WINAPI d3d_GetAdapterDisplayMode(IDirect3D9 *self, UINT ad, D3DDISPLAYMODE *o) { (void)self; return (HRESULT)rh_dev_ref_display_mode(ad, o); }
+
 static void build_vtables(void)
 {
     size_t span = (size_t)K_N * 128 * 160;
@@ -678,6 +687,11 @@ static void build_vtables(void)
     g_target[K_IB][11] = (void *)buf_Lock;
     g_target[K_TEX][19] = (void *)tex_LockRect;
     g_target[K_SURF][13] = (void *)surf_LockRect;
+    if (!O.d3d_probe) {   /* (the probe measures the real answers) */
+        g_target[K_D3D][6] = (void *)d3d_GetAdapterModeCount;
+        g_target[K_D3D][7] = (void *)d3d_EnumAdapterModes;
+        g_target[K_D3D][8] = (void *)d3d_GetAdapterDisplayMode;
+    }
     void **d = g_target[K_DEV];
     d[6] = dev_GetDirect3D; d[13] = dev_CreateAdditionalSwapChain; d[14] = dev_GetSwapChain; d[18] = dev_GetBackBuffer;
     d[23] = dev_CreateTexture; d[24] = dev_CreateVolumeTexture; d[25] = dev_CreateCubeTexture;
