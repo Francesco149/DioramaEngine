@@ -756,3 +756,14 @@ world is the identity. GoActor state 27 (`0x4656f0`, the rider thrown off its pa
 but for one instruction: a dying actor first sets flags16c bit 0 (no shadow) — the port's form `AS_DIE1`. Its AI steps back
 0.1 along the heading through doubles stored and reloaded (`fstp qword`), and bounces off col_c three times at most (the
 counter `+0x718` past 2), × 0.3 per bounce.
+
+## 70. The projectile: a pull toward the player's own height, a burst's axes drawn out of order
+
+GoXx sub 17's update `0x4b2150` (`src/gxx17.c`, read from the asm 2026-11-19; only b 5 and 6 run in the corpus): b 10's pull
+toward an attacking player measures its offset as (x − player x, its own y, z − player z) — the y never subtracts the
+player's, so the pull's strength depends on the projectile's height; b 2 computes the player's offset and discards it; b 21
+reads the player's y into its offset and overwrites it with 0 − its own; b 18's distance adds a constant 0 × 0; b 16's
+burst draws its sixteen directions x, z, then y; b 6's stop stores the dispatcher's leftover `fldz` (0) into f10 / f11; the
+bombs (b 7 / 8) hatch their actor facing the player by atan2(dx, dz) in degrees (the actors' heading), the rest of the update
+turning by atan2(z, x) in radians; b 15 / 22 test the class by the vtable's slot 0 (`0x426bf0`, +0x10) before b 22 tints
+its owner.

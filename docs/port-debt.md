@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**87 open debts** — stub 65, simplified 20, hardcode 0, scaffold 2
+**88 open debts** — stub 65, simplified 21, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
-| `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:11 | the demo window's states (0x499cb0 0x499a80), |
+| `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:12 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
@@ -72,6 +72,7 @@
 | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:49 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file |
 | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
+| `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:517 | a difficulty past 3 makes retail read the .rdata after its |
 | `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:45 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |
 | `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:55 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |

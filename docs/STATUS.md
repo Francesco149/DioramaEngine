@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1176 retail functions** cited (460,204 of 958,891 game bytes, 47.99%), 995 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **87** open — `docs/port-debt.md`.
+- Port: **1181 retail functions** cited (481,365 of 958,891 game bytes, 50.20%), 996 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **88** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -53,9 +53,14 @@ become the corpus the hybrid (and later the standalone) is gated on.
   `0x41fdc0` (the enemy routines' gates now call them), the atan2 wrapper `0x434ba0`, GoActor state 27 `0x4656f0` (a new
   template form AS_DIE1) with its AI `0x465160`, GoParticle's sweep `0x48fe50` with col_c's sweep `0x437220` / `0x48ed80`,
   the lantern's draw `0x437f50` (`0x435920` inline), the channel setters `0x424670` / `0x4246e0` / `0x424740` / `0x424800`, the
-  shop's channel resets `0x40d600` / `0x416c70`. Quirk #69. Still retail: GoXx sub 17 `0x4b2150` (20 KB), the upgrade window's
+  shop's channel resets `0x40d600` / `0x416c70`. Quirk #69. Still retail: the upgrade window's
   animation `0x40c7f0` (texture streaming) `0x40caa0` `0x40caf0` `0x40cff0` `0x40d780` `0x40dcd0` `0x40e250` (behind retail
   0x49d0a0 / 0x49ca70; `0x40caa0` frees through the unported resource cache `0x4dc450`).
+- ✅ GoXx sub 17 ported (2026-11-19, `src/gxx17.c`): the projectile `0x4b2150` (20 KB, 22 behaviours: falling / bouncing,
+  corkscrews, weaves, the lob home, the floor-hugger, the bombs that hatch actors, the heal pickups, the grab) with the
+  water line's ripples `0x4b1ea0`, the scorch decal `0x4aa610`, sub 30's set-up `0x4a2650`, the y rotation `0x420050`; entry
+  hook, every callee ported (contexts only, `tools/rhost/rh_gxx17.inc`). leg-04a hybrid: 6,814 updates (b 5 6,089, b 6 725),
+  24 landing bursts, 1,408 trail effects → = pure. Unrun: b 0–4, 7–22 (the bombs, the heals, b 21's grab). Quirk #70.
 - ☐ **★ NEXT:** leg 4 = walkthrough §5–6 (Canaan Plains → Grana-Vallis → ⚔ Zonplas → Brillante: sword switching, the
   second sword's upgrades, Wing of Alma warps, accessory slot, game over → Retry once). rd gaps (drivers' reports):
   expression token limit 598 (`pad(px…)` fails), `ram read` hex only, `rd eval` prints addresses as floats, `tap` lacks

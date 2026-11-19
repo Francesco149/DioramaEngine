@@ -1113,7 +1113,7 @@ uint32_t xx_proj_setup(gxx *x, const gxx_proj_spec *s)
     scale[1] = 1.0f;
     scale[2] = 1.0f;
     memcpy(p, s, sizeof *p);
-    p->unk_1bc = 0;
+    p->n = 0;
     p->prev = 0;
     float *fr = xx_frame(x);
     memcpy(fr, g_identity, 64);

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1176 functions / 460,204 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (47.99% of bytes); 995 with an rhost hook.
+**1181 functions / 481,365 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (50.20% of bytes); 996 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -105,6 +105,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41f8a0` | `sub_41F8A0` | 547 | `aim_turn` | src/gaim.c, src/gaim.h |
 | `0x41fad0` | `sub_41FAD0` | 457 | `mat_aim` | src/gxxnew.c, src/gxxnew.h |
 | `0x41fdc0` | `sub_41FDC0` | 642 | `aim_throw` | src/gaim.c, src/gaim.h |
+| `0x420050` | `MatrixRotationY_420050` | 114 |  | src/gxx17.c, src/gxx17.h |
 | `0x420da0` | `sh_qty_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
 | `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
 | `0x421ef0` | `sh_list_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
@@ -814,6 +815,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a1f90` | `GoXx__sub_4A1F90` | 92 | `xx_s24_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a1ff0` | `GoXx__sub_4A1FF0` | 115 | `xx_shade_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
+| `0x4a2650` | `GoXx__SetState1E_4A2650` | 71 |  | src/gxx17.c, src/gxx17.h |
 | `0x4a26a0` | `GoXx__SetVal_4A26A0` | 28 | `xx_follow_set` | src/gplstate.c, src/gplstate.h |
 | `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
@@ -850,6 +852,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a9f90` | `sub_4A9F90` | 413 | `xx_bounce_burst` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aa130` | `sub_4AA130` | 399 | `spark_burst` | src/glocus.c, src/glocus.h |
 | `0x4aa2c0` | `sub_4AA2C0` | 844 | `xx_floor_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4aa610` | `sub_4AA610` | 245 |  | src/gxx17.c, src/gxx17.h |
 | `0x4aa710` | `sub_4AA710` | 838 | `xx_splash` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aaa60` | `sub_4AAA60` | 626 | `xx_blood` | src/gxxnew.c, src/gxxnew.h |
 | `0x4aace0` | `sub_4AACE0` | 398 | `xx_drip` | src/gxxnew.c, src/gxxnew.h |
@@ -875,7 +878,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4afa30` | `sub_4AFA30` | 247 | `aim_ground` | src/glocus.c, src/glocus.h |
 | `0x4b0680` | `sub_4B0680` | 3277 | `xx_aim_setup` | src/glocus.c, src/glocus.h |
 | `0x4b1a10` | `sub_4B1A10` | 1165 | `xx_proj_setup` | src/gxxnew.c, src/gxxnew.h |
+| `0x4b1ea0` | `sub_4B1EA0` | 298 |  | src/gxx17.c, src/gxx17.h |
 | `0x4b1fd0` | `sub_4B1FD0` | 384 | `xx_projectile` | src/gxxnew.c, src/gxxnew.h |
+| `0x4b2150` | `state17_of_4AE610_4B2150` | 20433 | `xx_proj_update` | src/gxx17.c, src/gxx17.h |
 | `0x4b7180` | `sub_4B7180` | 553 | `banner_setup` | src/gplitem.c, src/gplitem.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |

@@ -5,12 +5,13 @@
 #include "gscript_vm.h"
 #include "gxx.h"
 #include "gxx2.h"
+#include "gxx17.h"
 
 static uint8_t s_paused, s_whole;
 gdisp_refs g_gdisp = { &s_paused, &s_whole };
 /* PORT-DEBT(dispatch-calls, stub, 0x499cb0): the demo window's states (0x499cb0 0x499a80),
  * GoActor's states 2 20 37 41 46 47 61 73 (0x44cfc0 0x4631c0 0x467be0 0x469070 0x46adf0 0x46b650 0x45ab10
- * 0x44e520) and GoXx's subs 11 13 17 21 24 29..32 (0x4b1350 0x4b00e0 0x4b2150 0x4abff0 0x4aca30 0x4a45a0 0x4a7a90 0x4ad210
+ * 0x44e520) and GoXx's subs 11 13 21 24 29..32 (0x4b1350 0x4b00e0 0x4abff0 0x4aca30 0x4a45a0 0x4a7a90 0x4ad210
  * 0x4a26e0) are not ported — the port's own build runs nothing for them */
 static void run_port(void *o) { script_run(o); }    /* the interpreter (gscript_vm.c) */
 static void no_state(void *o, int32_t s) {}
@@ -31,6 +32,7 @@ static void (*const s_xx_subs[0x21])(gxx *o) = {
     [22] = xx_climb_update,  [23] = xx_wakes_update,  [26] = xx_mirror_update,
     [2] = xx_homing_update,  [7] = xx_sprite_update,  [9] = xx_glow_update,    [10] = xx_blow_update,
     [12] = xx_wade_update,   [25] = xx_shade_update,  [27] = xx_glob_update,   [28] = xx_ripples_update,
+    [17] = xx_proj_update,
 };
 static void port_xx_state(void *o, uint32_t sub) { if (s_xx_subs[sub]) s_xx_subs[sub](o); }
 gdisp_calls g_gdisp_calls = { run_port, no_state, port_actor_state, port_xx_state };

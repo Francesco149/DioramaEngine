@@ -13,6 +13,7 @@
 
 struct ginput;
 struct gobj;
+struct geffect;
 
 typedef struct gxx_drift {                /* sub 0 (rfx.h rfx_particle: its draw's view of the same fields; set up by 0x4a1390,
                                            * gxxnew.c xx_drift_setup) */
@@ -89,20 +90,27 @@ typedef struct gxx_attack {               /* sub 16: an attack area / a boss's w
 } gxx_attack;
 
 typedef struct gxx_proj {                 /* sub 17: a projectile (set up by 0x4b1a10, gxxnew.c xx_proj_setup, from gxxnew.h
-                                           * gxx_proj_spec, copied whole; the update 0x4b2150 not ported) */
+                                           * gxx_proj_spec, copied whole; the update 0x4b2150: gxx17.c xx_proj_update) */
     void *owner;                          /* +0x160 the spec's owner (its stats +0xD4 to the effect); b 7 / 8: the sub-16 GoXx
                                            * made for it (its hit volume) */
     int32_t b;                            /* +0x164 its behaviour (11 / 12: chained through 0x5b9094; 14: a second effect) */
     int32_t kind;                         /* +0x168 the effect's id (78: a random turn and scale; 69: scale 3, 2, 3) */
     float at[3];                          /* +0x16C its start */
     float d[3];                           /* +0x178 its direction: the frame turned from −z toward it (0x41fad0) */
-    float f10, f11, f12, f13, f14;        /* +0x184 (f13 / f14: the effect's h / i) */
-    int32_t i15, i16, i17;                /* +0x198 */
-    float f18, f19, f20, f21, f22;        /* +0x1A4 (b 14: ftol(f19) the second effect's id) */
-    uint8_t unk_1b8[4];
-    uint32_t unk_1bc;                     /* +0x1BC zeroed */
-    void *fx;                             /* +0x1C0 its GoEffect */
-    struct gxx *prev;                     /* +0x1C4 b 12: the chain's head before it */
+    float f10, f11, f12, f13, f14;        /* +0x184 f10 the speed, f11 added to it each whole sub-step, f12 the fall (b-specific;
+                                           * f13 / f14: the effect's h / i) */
+    int32_t i15, i16, i17;                /* +0x198 i15 the trail's effect id, i16 its period, i17 the homing's (0: none) */
+    float f18, f19, f20, f21, f22;        /* +0x1A4 f18 the homing's turn (radians); f22 non-zero: dust every other sub-step (b
+                                           * 14: ftol(f19) the second effect's id; the rest b-specific) */
+    uint8_t tick, side;                   /* +0x1B8 a counter (b 5: ripples every 4th; b 10 / 14 / 20: 0x4b1ea0's wait), +0x1B9
+                                           * (0x4b1ea0: above the water line or not) */
+    uint8_t unk_1ba[2];
+    uint32_t n;                           /* +0x1BC whole sub-steps run (zeroed at set-up) */
+    struct geffect *fx;                   /* +0x1C0 its GoEffect (+0x178 0: it dies; +0x194 1: it has landed / stops) */
+    union {
+        struct gxx *prev;                 /* +0x1C4 b 12: the chain's head before it (b 12's homing aims at its point) */
+        uint32_t phase;                   /* (b 6 7 8 9 13 18 21: the behaviour's phase; b 2 / 19: the homing's period kept) */
+    };
 } gxx_proj;
 
 typedef struct gxx_wade {                 /* sub 12: ripples where its owner wades (set up by 0x4ae810, gxxnew.c xx_wade_setup; the
@@ -447,7 +455,7 @@ _Static_assert(__builtin_offsetof(gxx_attack, nvol) == 0x8 && __builtin_offsetof
                __builtin_offsetof(gxx_attack, contacts) == 0x1c, "gxx_attack");
 _Static_assert(__builtin_offsetof(gxx_proj, at) == 0xc && __builtin_offsetof(gxx_proj, d) == 0x18 &&
                __builtin_offsetof(gxx_proj, f13) == 0x30 && __builtin_offsetof(gxx_proj, i15) == 0x38 &&
-               __builtin_offsetof(gxx_proj, f19) == 0x48 && __builtin_offsetof(gxx_proj, unk_1bc) == 0x5c &&
+               __builtin_offsetof(gxx_proj, f19) == 0x48 && __builtin_offsetof(gxx_proj, tick) == 0x58 && __builtin_offsetof(gxx_proj, n) == 0x5c &&
                __builtin_offsetof(gxx_proj, fx) == 0x60 && sizeof(gxx_proj) == 0x68, "gxx_proj");
 _Static_assert(__builtin_offsetof(gxx_wade, frames) == 0xc && __builtin_offsetof(gxx_wade, light) == 0x14, "gxx_wade");
 _Static_assert(__builtin_offsetof(gxx_blow, vy) == 0x3c && __builtin_offsetof(gxx_blow, floor_y) == 0x44 &&
