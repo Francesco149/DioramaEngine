@@ -31,11 +31,15 @@ One command at a time per run (a run is locked while a command works). Give shel
 ```
 rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
 rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N]
-rd tap R "ent" [--n 40] [--gap 8] [--until EXPR]          # (KEY .*gap) x n: advance dialogue, step a menu
+rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--watch EXPR,..]   # (KEY .*gap) x n: advance dialogue, step a menu
+rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows
 rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
 rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
 rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event]
-rd ram R mark ; (act) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N]
+                                                 # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
+rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
+rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
+                                                 # boxes), the live actors (kind, state, pos, hp), the open dialog's rows
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best] [--greed G]] [--hold N [--hold-actions SPEC ..]]
@@ -59,9 +63,9 @@ arrows along (dx, dy) with R = +dx, D = +dy. Walk toward px = 10: `{toward(10 - 
 `frame`, `rng` (the server's RNG fold), raw reads `u8(va) s8 u16 s16 u32 s32 f32 f64` (nestable:
 `f32(u32(0x578a80) + 0x50)`), arithmetic, comparisons, `and or not`, `x in (1, 2)`, `a if c else b`,
 `min max abs int sqrt sin cos atan2 hypot pow`, `sum(..)`. The state read is the one AFTER the frame ran; a session at
-frame F has seen F Presents since boot. **Precision:** the server computes in retail's x87 mode (24-bit mantissa);
-rd makes integer `+`/`-` exact for you (pointer + offset), but integer `*` of big values and float sums are single
-precision — compare floats with tolerances.
+frame F has seen F Presents since boot. **Precision:** the server computes in doubles (53 bits: integers exact to 2^53;
+memory reads of f32 are single-precision values — compare floats with tolerances). Constant subexpressions fold
+(`0x559d38 + 21*0x24 + 8` is one number). A program holds at most 598 postfix tokens: `pad(-10.2 - px, 20 - pz)` is ~90.
 
 ## Search: how to think
 

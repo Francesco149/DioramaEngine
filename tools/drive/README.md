@@ -70,19 +70,21 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   `@scenario:NAME`, or a path) — filing writes it as is, so `end:` chains re-derive through `rhost.py ensure_profile`.
   Scenario ini overrides travel in the movie as an `{"ini": …}` header line.
 - `verify` = a fresh SESSION replay (same serve path), not a plain rhost batch: see "Open" (boundary offset).
-- No bunker, no standalone, no `map`/`zones`/`text`/`accept`/`port`, no API-billed agent; `look`/`strip` are real-device
-  replays (headless has no pixels).
-- Integer `+`/`-` in expressions compile to an exact form (16-bit halves) — the server's VM runs under retail's 24-bit
-  x87 control word (see "Open").
+- No bunker, no standalone, no `zones`/`text`/`accept`/`port`, no API-billed agent; `look`/`strip` are real-device
+  replays (headless has no pixels). `rd map R names|exits|actors|dialog` reads Ys VI's tables (the map records 0x578bfc,
+  the entries 0x57980c, the actor / dialog pools 0x559d38); `rd walk R X Z` steers through the arrows.
+- Expressions compile to plain double arithmetic: `vm_eval` runs under 0x027F (53 bits). Each run probes its binary once
+  (`meta.json` `vm64`: `0x30002fa0 + 0` must come back exact); only a binary that fails it gets the old 16-bit-halves
+  `+` / `-` (`Vars._exact_add`, 3× tokens per operand — the cause of the 598-token overflows drivers hit).
+- `ram mark` is pinned on the server (`mark ID`): a search's re-anchor rebases it (rh_snap.c: pages where it differs
+  from the new base are copied out), so `ram diff` still works after a search — diffable, no longer restorable. Measured
+  (2026-11-19, rdfix): mark f2053 → 30 frames → 1 / 3 forced anchors → diff = the no-anchor diff (71,852 dwords, sorted
+  identical). Binaries without `mark` fall back to the old behaviour (the mark is dropped at a re-anchor).
 
 ## Open (rhost changes requested; tools/rhost is another session's)
 
-1. **rh_serve.c VM precision.** `vm_eval` runs on the host coroutine with retail's x87 control word (0x007F: 24-bit
-   mantissa after CreateDevice without FPU_PRESERVE), so `0x30002fa0 + 0` = `0x30002f80`. Fix: in `command()` (or
-   around each `vm_eval`), save the CW with `fnstcw`, `fldcw` 0x027F (53-bit, round-nearest, all masked), restore the saved
-   word before any `rh_step()` / `tick()` (retail's CW is retail state; restore it before every game step inside `run` /
-   `explore` too: simplest is to wrap `vm_eval` alone: `uint16_t cw; fnstcw cw; fldcw 0x27f; …; fldcw cw`). Then drop
-   `Vars._exact_add`.
+1. ~~rh_serve.c VM precision~~ — done: `vm_eval` saves the CW, runs under 0x027F, restores it; rd probes it per binary
+   (see above) and drops `Vars._exact_add` where it holds.
 2. **Boundary offset serve ↔ plain replay.** A serving session's frame F is the state AFTER `on_present`'s tail
    (`g_frame++`, `rh_thread_frame()`: the sound fiber's step); a plain `--frames F-1` run finishes (hash, dump, RESULT)
    at the TOP of `on_present`, before that step. Measured: the only differing dword at f963 is `0x5dd598` (the sound

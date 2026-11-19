@@ -67,12 +67,12 @@
   "note": "bit 1: a new scene (gframe.h)"
  },
  "dlg_items": {
-  "expr": "u32(u32(0x559fc0) + 0x1880) if u32(0x559fcc) else 0",
-  "note": "GoWndDialog (pool 0x559fc0, first live window; vtable 0x5339f8) entry count incl. the '<nocount>' header row; entry k text at +0x160 + 348*k (0x49a4a0). Title from end:boss-1: 5 = header, New Game, Load Game, Options, Exit [RD ta1]; pool slot 0 only: a newer dialog may sit in another slot while slot 0 is stale [RD ta2]"
+  "expr": "u32(u32(u32(0x559fc8)) + 0x1880) if u32(0x559fcc) else 0",
+  "note": "GoWndDialog (pool 18 at 0x559fc0: +8 live[] 0x559fc8, +0xc n 0x559fcc; vtable 0x5339f8): the first LIVE window's entry count incl. the '<nocount>' header row; entry k text at +0x160 + 348*k (0x49a4a0) — `rd map R dialog` lists them. Title from end:boss-1: 5 = header, New Game, Load Game, Options, Exit [RD ta1]. Was read through the pool's base (slot 0: stale once a newer window sits in another slot) [RD ta2, leg03 dn/dc]"
  },
  "dlg_cursor": {
-  "expr": "u32(u32(0x559fc0) + 0x18cc) if u32(0x559fcc) else -1",
-  "note": "GoWndDialog cursor (+0x18cc, 1 = first entry after the header; init TitleCursorIndex+1, 0x499cb0). Title: 2 (Load Game) at f504, D -> 3 (Options) [RD ta1]"
+  "expr": "u32(u32(u32(0x559fc8)) + 0x18cc) if u32(0x559fcc) else -1",
+  "note": "GoWndDialog cursor (+0x18cc, 1 = first entry after the header; init TitleCursorIndex+1, 0x499cb0) of the first live window (live[] 0x559fc8). Title: 2 (Load Game) at f504, D -> 3 (Options) [RD ta1, leg03]"
  },
  "clearflag": {
   "expr": "u8(0x578c0e)",

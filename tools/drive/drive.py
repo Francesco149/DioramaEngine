@@ -266,6 +266,7 @@ class Vars:
     """named state: tools/drive/vars.json (shared, committed) + <run>/vars.json (the run's own)"""
 
     def __init__(self, run_dir=None, also=()):
+        self.exact = True   # 16-bit-halves + / − (_exact_add) — off once the run's server is known to compute at 53 bits
         self.defs, self.local_path = {}, run_dir and os.path.join(run_dir, "vars.json")
         for p in [VARS] + [os.path.join(d, "vars.json") for d in also] + [self.local_path]:
             if p and os.path.exists(p):
@@ -286,8 +287,37 @@ class Vars:
             raise SystemExit(f"bad expression {expr!r}: {e.msg}")
         return self._c(tree, depth, expr)
 
+    @staticmethod
+    def _const(n):
+        """the value of a constant subtree (numbers, + - * // % & | ^ << >> and unary −, ~ over them), else None"""
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            return n.value
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd, ast.Invert)):
+            v = Vars._const(n.operand)
+            if v is None or (isinstance(n.op, ast.Invert) and not isinstance(v, int)):
+                return None
+            return -v if isinstance(n.op, ast.USub) else v if isinstance(n.op, ast.UAdd) else ~v
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod, ast.BitAnd, ast.BitOr,
+                                                         ast.BitXor, ast.LShift, ast.RShift)):
+            a, b = Vars._const(n.left), Vars._const(n.right)
+            if a is None or b is None:
+                return None
+            if not isinstance(n.op, (ast.Add, ast.Sub, ast.Mult)) and not (isinstance(a, int) and isinstance(b, int)):
+                return None
+            try:
+                return {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b, ast.FloorDiv: lambda: a // b,
+                        ast.Mod: lambda: a % b, ast.BitAnd: lambda: a & b, ast.BitOr: lambda: a | b, ast.BitXor: lambda: a ^ b,
+                        ast.LShift: lambda: a << b, ast.RShift: lambda: a >> b}[type(n.op)]()
+            except (ZeroDivisionError, ValueError):
+                return None
+        return None
+
     def _c(self, n, depth, src):
         c = lambda x: self._c(x, depth, src)  # noqa: E731
+        if not isinstance(n, ast.Constant):
+            k = self._const(n)
+            if k is not None:
+                return [repr(float(k)) if isinstance(k, float) else str(int(k))]
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float, bool)):
             return [repr(float(n.value)) if isinstance(n.value, float) else str(int(n.value))]
         if isinstance(n, ast.Name):
@@ -342,8 +372,8 @@ class Vars:
             raise SystemExit(f"unknown function {f}() in {src!r} (u8 s8 u16 s16 u32 s32 f32 f64 min max abs int sqrt sin cos atan2 "
                              "hypot pow key toward pad sum)")
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub)) and self._is_int(n.left, depth) and self._is_int(n.right, depth):
-            if isinstance(n.left, ast.Constant) and isinstance(n.right, ast.Constant):
-                return [str(n.left.value + n.right.value if isinstance(n.op, ast.Add) else n.left.value - n.right.value)]
+            if not self.exact:
+                return c(n.left) + c(n.right) + ["+" if isinstance(n.op, ast.Add) else "-"]
             return self._exact_add(c(n.left), c(n.right), "+" if isinstance(n.op, ast.Add) else "-")
         if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Pow):
             return c(n.left) + c(n.right) + ["pow"]
@@ -388,6 +418,12 @@ class Vars:
 
     INT_TYPES = ("u8", "s8", "u16", "s16", "u32", "s32", "i32")
 
+    def is_int_expr(self, expr):
+        try:
+            return self._is_int(ast.parse(expr.strip(), mode="eval").body)
+        except SyntaxError:
+            return False
+
     def _is_int(self, n, depth=0):
         """is N an integer-valued expression (memory reads of integer types, int constants, names defined as such, and
         integer arithmetic over them)? — those get exact `+` / `-` (see _exact_add)"""
@@ -422,9 +458,10 @@ class Vars:
 
     @staticmethod
     def _exact_add(a, b, op):
-        """A op B for integers, exact although the server's VM adds under retail's x87 control word (24-bit precision
+        """A op B for integers, exact although an OLD server's VM added under retail's x87 control word (24-bit precision
         after CreateDevice: 0x30002fa0 + 0 = 0x30002f80): 16-bit halves, every intermediate < 2^24, joined by << and |
-        (integer ops: exact) — rhost change requested (rh_serve.c vm_eval under its own control word)"""
+        (integer ops: exact). rh_serve.c's vm_eval runs under 0x027F (53 bits) since the server's first commit: Run.attach
+        probes each binary once (meta vm64) and turns this off — it tripled every operand (the token limit's main cost)."""
         lo = a + ["65535", "&"] + b + ["65535", "&", op]
         hi = a + ["16", ">>"] + b + ["16", ">>", op] + lo + ["16", ">>", "+"]
         return hi + ["16", "<<"] + lo + ["65535", "&", "|"]
@@ -1080,6 +1117,7 @@ class Run:
         self.meta = json.load(open(self.meta_p)) if os.path.exists(self.meta_p) else {"checkpoints": {}, "poked": False}
         self.movie = Movie.load(self.movie_p) if os.path.exists(self.movie_p) else Movie()
         self.vars = Vars(self.dir)
+        self.vars.exact = not self.meta.get("vm64", {}).get(self.meta.get("bin") or "", False)
         self.live, self.sess = None, None
 
     @property
@@ -1111,11 +1149,27 @@ class Run:
             self.meta["poked"] = True
         self.save_meta()
 
+    def vm_probe(self, lv):
+        """does this binary's server compute at 53 bits? (0x30002fa0 + 0: 0x30002f80 under retail's 24-bit word) — once per
+        binary, kept in meta; exact integer + / − (Vars._exact_add) only where it does not"""
+        known = self.meta.setdefault("vm64", {})
+        if self.sha not in known:
+            pid = lv.prog(["805318560", "0", "+"])
+            known[self.sha] = float(Live.kv(lv.cmd(f"eval {pid}"))["v"]) == 805318560.0
+            self.save_meta()
+        self.vars.exact = not known[self.sha]
+
     # ---- the session
     def attach(self, cached_only=False):
         """a live session at the movie's head: the cached one if it is still there and in step, else a fresh replay"""
         if self.live:
             return self.live
+        lv = self._attach(cached_only)
+        if lv:
+            self.vm_probe(lv)
+        return lv
+
+    def _attach(self, cached_only=False):
         s = json.load(open(self.sess_p)) if os.path.exists(self.sess_p) else None
         if s and sess_alive(s) and s.get("bin") == self.sha:
             try:
@@ -1163,9 +1217,11 @@ class Run:
     def epoch_check(self, r):
         e = Live.kv(r).get("epoch")
         if e and int(e) != self.sess["epoch"]:
-            if self.sess.get("mark") is not None:
+            pinned = self.sess.get("mark_pinned") and self.sess.get("mark") is not None
+            if self.sess.get("mark") is not None and not pinned:
                 print("[the search re-anchored the savestates: the `ram mark` is gone — mark again]")
-            self.sess.update(epoch=int(e), snaps={}, mark=None)
+            # a pinned mark survives on the server (rebased: diffable, no longer an id): -1 here
+            self.sess.update(epoch=int(e), snaps={}, mark=-1 if pinned else None)
 
     def snap(self):
         r = self.live.cmd("snap", check=False)
@@ -1534,7 +1590,7 @@ def cmd_play(a):
 
 def cmd_tap(a):
     r = Run(a.run)
-    r.play(f"({a.spec} .*{a.gap})x{a.n}", until=a.until, avoid=a.avoid)
+    r.play(f"({a.spec} .*{a.gap})x{a.n}", until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows)
     r.close()
 
 
@@ -1575,6 +1631,8 @@ def cmd_eval(a):
     else:
         vals = r.ev(*a.exprs)
     for e, v in zip(a.exprs, vals):
+        if not a.raw and isinstance(v, float) and r.vars.is_int_expr(e):
+            v = int(round(v))   # (an integer expression: a float here is a sum of parts or an old server's rounding)
         print(f"{e} = {repr(v) if a.raw else fmt(v)}" + (f"  (0x{int(v) & 0xffffffff:x})" if isinstance(v, int) and abs(v) > 9 else ""))
     r.close()
 
@@ -1600,6 +1658,7 @@ def cmd_scan(a):
     view = Run(a.run, lock=False)
     src = Run(a.at_run, lock=False) if a.at_run else view
     V = Vars(view.dir, also=[src.dir] if a.at_run else ())
+    V.exact = src.vars.exact
     live_run = None
     if not a.fresh and not a.at_run and os.path.exists(view.sess_p):
         try:
@@ -1632,6 +1691,16 @@ def s32(v):
     return v - (1 << 32) if v & 0x80000000 else v
 
 
+def addr_arg(r, s):
+    """a VA: hex (0x optional: `578a80`, `0x578a80`) or any expression (`u32(0x578bfc) + 232*22 + 0x54`, a name)"""
+    if re.fullmatch(r"(0x)?[0-9a-fA-F]+", s.strip()):
+        return int(s, 16)
+    v = r.ev(s)[0]
+    if v != int(v) or not 0 <= v < 1 << 32:
+        raise SystemExit(f"{s!r} = {v}: not an address")
+    return int(v)
+
+
 def cmd_ram(a):
     r = Run(a.run)
     if a.op == "list":
@@ -1642,21 +1711,21 @@ def cmd_ram(a):
     elif a.op == "status":
         print(r.status_line())
     elif a.op == "read":
-        va, n = int(a.args[0], 16), int(a.args[1], 0) if len(a.args) > 1 else 64
+        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 64
         h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n}").split()[1])
         for i in range(0, len(h), 16):
             row = h[i:i + 16]
             dw = " ".join(f"{int.from_bytes(row[j:j + 4], 'little'):08x}" for j in range(0, len(row) - 3, 4))
             print(f"{va + i:08x}  {dw}  {''.join(chr(b) if 32 <= b < 127 else '.' for b in row)}")
     elif a.op == "dwords":
-        va, n = int(a.args[0], 16), int(a.args[1], 0) if len(a.args) > 1 else 16
+        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 16
         h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n * 4}").split()[1])
         for i in range(n):
             u = int.from_bytes(h[i * 4:i * 4 + 4], "little")
             f = struct.unpack("<f", h[i * 4:i * 4 + 4])[0]
             print(f"{va + i * 4:08x}  [{i:3d}]  {u:08x}  {s32(u):>11d}" + (f"  {f:.6g}" if u and 1e-6 < abs(f) < 1e9 else ""))
     elif a.op == "str":
-        va, n = int(a.args[0], 16), int(a.args[1], 0) if len(a.args) > 1 else 128
+        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 128
         h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n}").split()[1])
         print(repr(h.split(b"\0")[0].decode("cp932", errors="replace")))
     elif a.op == "define":
@@ -1692,15 +1761,16 @@ def cmd_ram(a):
         v = r.ev(a.args[0])[0]
         print(f"{a.args[0]} = {fmt(v)}  ({'tools/drive/vars.json' if a.shared else 'this run'})")
     elif a.op == "mark":
-        r.attach()
+        lv = r.attach()
         r.sess["mark"] = r.snap()
+        r.sess["mark_pinned"] = lv.cmd(f"mark {r.sess['mark']}", check=False).startswith("ok")   # (old servers: no `mark`)
         r.save_sess()
         print(f"marked frame {r.movie.frame}: now act (rd play ..), then `rd ram {a.run} diff`")
     elif a.op == "diff":
         lv = r.attach()
         if not r.sess.get("mark"):
             raise SystemExit("no mark (rd ram R mark) — or a search / anchor since dropped it")
-        cmd = f"diff {r.sess['mark']} max={a.max}"
+        cmd = f"diff {'mark' if r.sess.get('mark_pinned') else r.sess['mark']} max={a.max}"
         if a.lo:
             cmd += f" lo={int(a.lo, 16):x}"
         if a.hi:
@@ -1724,7 +1794,89 @@ def cmd_ram(a):
         if len(rows) > a.show:
             print(f"  … {len(rows) - a.show} more (--show N, --lo/--hi VA to narrow, --minus NAME to drop a noise set)")
     else:
-        raise SystemExit("rd ram R list | status | read VA [NBYTES] | dwords VA [N] | str VA [N] | define NAME .. | mark | diff")
+        raise SystemExit("rd ram R list | status | read VA [NBYTES] | dwords VA [N] | str VA [N] | define NAME .. | mark | diff "
+                         "(VA: hex or an expression)")
+    r.close()
+
+
+# ------------------------------------------------------------------ the map: names, exits, actors, the dialog; walking
+MAPS_VA, MAP_REC, MAP_NAME = 0x578bfc, 232, 0x54            # the map records (gload.h): name at +0x54
+ENTRIES_VA, ENTRY_REC, ENTRY_MAX = 0x57980c, 252, 32        # the map's entries (gregion.h gentry): exits, kill zones
+POOLS_VA, POOL_REC = 0x559d38, 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
+GP_ACTOR, GP_WNDDIALOG = 0, 18
+
+
+def ram_bytes(lv, va, n):
+    return bytes.fromhex(lv.cmd(f"r {va:x} {n}").split()[1])
+
+
+def cstr(b):
+    return b.split(b"\0")[0].decode("cp932", errors="replace")
+
+
+def cmd_map(a):
+    r = Run(a.run)
+    lv = r.attach()
+    u32 = lambda va: int.from_bytes(ram_bytes(lv, va, 4), "little")  # noqa: E731
+    f32 = lambda b, o: struct.unpack_from("<f", b, o)[0]  # noqa: E731
+    cur = r.ev("map", "px", "py", "pz")
+    print(f"map {fmt(cur[0])}  player ({fmt(cur[1])}, {fmt(cur[2])}, {fmt(cur[3])})  frame {r.movie.frame}")
+    if a.what == "names":
+        lo = a.lo if a.lo is not None else max(0, int(cur[0]) - 5)
+        hi = a.hi if a.hi is not None else lo + 20
+        base = u32(MAPS_VA)
+        for i in range(lo, hi):
+            print(f"  {i:4d}  {cstr(ram_bytes(lv, base + MAP_REC * i + MAP_NAME, 64))}")
+    elif a.what == "exits":
+        base = u32(ENTRIES_VA)
+        if not base:
+            raise SystemExit("no entries table (0x57980c = 0: no map loaded)")
+        b = ram_bytes(lv, base, ENTRY_REC * ENTRY_MAX)
+        print("  #  next  kind kill  origin (x, y, z)              x range           z range          angle")
+        for i in range(ENTRY_MAX):
+            e = b[i * ENTRY_REC:(i + 1) * ENTRY_REC]
+            on, nxt, kind, kill = e[4], struct.unpack_from("<i", e, 0x40)[0], struct.unpack_from("<i", e, 0x44)[0], e[0x38]
+            if on not in (0, 1) or not -2 <= nxt < 400:
+                break
+            if not on and not a.all:
+                continue
+            box, org = [f32(e, 8 + 4 * k) for k in range(6)], [f32(e, 0x20 + 4 * k) for k in range(3)]
+            print(f"  {i:2d} {nxt:5d} {kind:5d} {kill:4d}  ({org[0]:7.1f}, {org[1]:6.1f}, {org[2]:7.1f})   "
+                  f"[{org[0] + box[0]:7.1f}, {org[0] + box[3]:7.1f}]  [{org[2] + box[2]:7.1f}, {org[2] + box[5]:7.1f}]  "
+                  f"{f32(e, 0x30):.3g}" + ("" if on else "  (off)"))
+    elif a.what == "actors":
+        pool = POOLS_VA + POOL_REC * GP_ACTOR
+        live, n = u32(pool + 8), u32(pool + 0xC)
+        print(f"  {n} live actors (pool {pool:#x})\n   i  object    kind  state  pos (x, y, z)                hp")
+        ptrs = [int.from_bytes(x, "little") for x in (lambda b: [b[k:k + 4] for k in range(0, len(b), 4)])(ram_bytes(lv, live, 4 * n))] if n else []
+        for i, p in enumerate(ptrs):
+            o = ram_bytes(lv, p, 0x170)
+            print(f"  {i:2d} {p:08x} {struct.unpack_from('<i', o, 0x164)[0]:5d} {o[0x11]:5d}  ({f32(o, 0x50):7.1f}, {f32(o, 0x54):6.1f}, "
+                  f"{f32(o, 0x58):7.1f})  {f32(o, 0xd8):.4g}")
+    elif a.what == "dialog":
+        pool = POOLS_VA + POOL_REC * GP_WNDDIALOG
+        n = u32(pool + 0xC)
+        if not n:
+            print("  no dialog window open")
+        else:
+            w = u32(u32(pool + 8))
+            cnt, curs = u32(w + 0x1880), u32(w + 0x18cc)
+            print(f"  GoWndDialog {w:08x}: {cnt} entries, cursor {curs}")
+            for k in range(min(cnt, 16)):
+                print(f"  {'>' if k == curs else ' '}{k:2d} {cstr(ram_bytes(lv, w + 0x160 + 348 * k, 120))}")
+    r.close()
+
+
+def cmd_walk(a):
+    """steer the player to (X, Z) through 8-way arrows (U raises pz, R raises px): until within --tol, --until, or --n frames"""
+    r = Run(a.run)
+    t, x, z = a.dead, a.x, a.z
+    mask = (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
+            f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
+    until = f"(abs(px - ({x})) < {a.tol} and abs(pz - ({z})) < {a.tol})" + (f" or ({a.until})" if a.until else "")
+    out = r.play(f"{{{mask}}}*{a.n}", until=until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, quiet=False)
+    if out["stop"] != "until":
+        print(f"  [not there after {out['ran']} frames: blocked? `rd map {a.run} exits`, or walk through a waypoint]")
     r.close()
 
 
@@ -1879,6 +2031,10 @@ def cmd_search(a):
         print("the goal already holds here — nothing to search")
         r.close()
         return
+    if a.avoid and r.ev(a.avoid)[0]:
+        r.close()
+        raise SystemExit(f"--avoid already holds at the start (frame {r.movie.frame}): every step from here counts as a loss, "
+                         "so the search cannot leave its first cell — act first (or loosen --avoid), then search")
     r.push_undo()
     st = {"applied": False}
     try:
@@ -1939,8 +2095,7 @@ def search_body(r, lv, a, P, st):
             ks = [threading.Thread(target=kill_session, args=(h,)) for i, h in workers]
             [t.start() for t in ks]
             [t.join() for t in ks]
-        r.sess.update(snaps={}, mark=None)
-        r.sess["epoch"] = int(Live.kv(lv.cmd("ping"))["epoch"])
+        r.epoch_check(lv.cmd("ping"))
     errs = [(k["err"], tag) for k, tag in results if "err" in k]
     if errs and len(errs) == len(results):
         raise SystemExit(f"search: {errs[0][0]}  [{errs[0][1]}]")
@@ -2305,7 +2460,8 @@ def main():
     p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick"); p.add_argument("--every", type=int, default=0)
     p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_play)
     p = sp.add_parser("tap"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--n", type=int, default=40); p.add_argument("--gap", type=int, default=8)
-    p.add_argument("--until"); p.add_argument("--avoid"); p.set_defaults(fn=cmd_tap)
+    p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
+    p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
     p = sp.add_parser("status"); p.add_argument("run"); p.add_argument("--hash", action="store_true", help="the state hashes (full / semantic / D3D stream)"); p.set_defaults(fn=cmd_status)
     p = sp.add_parser("text"); p.add_argument("run"); p.set_defaults(fn=cmd_text)
     p = sp.add_parser("endsave"); p.add_argument("run"); p.set_defaults(fn=cmd_endsave)
@@ -2339,6 +2495,13 @@ def main():
     p = sp.add_parser("file"); p.add_argument("run"); p.add_argument("name"); p.add_argument("note", nargs="*"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_file)
     p = sp.add_parser("stop"); p.add_argument("run"); p.set_defaults(fn=cmd_stop)
     sp.add_parser("ls").set_defaults(fn=cmd_ls)
+    p = sp.add_parser("map", help="names [--lo --hi] | exits [--all] | actors | dialog")
+    p.add_argument("run"); p.add_argument("what", choices=("names", "exits", "actors", "dialog"))
+    p.add_argument("--lo", type=int); p.add_argument("--hi", type=int); p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_map)
+    p = sp.add_parser("walk"); p.add_argument("run"); p.add_argument("x", type=float); p.add_argument("z", type=float)
+    p.add_argument("--n", type=int, default=600); p.add_argument("--tol", type=float, default=0.5); p.add_argument("--dead", type=float, default=0.3)
+    p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch"); p.add_argument("--every", type=int, default=0)
+    p.set_defaults(fn=cmd_walk)
     # an expression may start with "-" (--score "-dist"): hand it to argparse as --flag=VALUE
     argv, i = [], 1
     while i < len(sys.argv):

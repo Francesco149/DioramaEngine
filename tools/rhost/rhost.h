@@ -195,6 +195,8 @@ void rh_snap_touch(const void *p, size_t n);
 void rh_snap_stats(char *b, size_t n);
 int rh_snap_frame(int id); int rh_snap_anchored(void); uint32_t rh_snap_dirty(void);
 long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u);
+int rh_snap_mark(int id);   /* pin savestate ID as the mark (0: none): kept across re-anchors, diffable only */
+long rh_snap_diff_mark(uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u);
 /* rh_serve.c */
 int rh_serve_owns_input(void);
 extern volatile long rh_serve_waiting;

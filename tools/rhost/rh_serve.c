@@ -17,6 +17,7 @@
  *   r VA LEN / w VA HEX                    read / poke memory (a poke is not in the movie: `poked` is set)
  *   prog ID tok tok ..                     define RPN program ID (0..255); eval ID,ID..
  *   anchor | snap | restore ID | free ID   savestates (rh_snap.c); an anchor invalidates every id (epoch+1)
+ *   mark ID | diff ID|mark [max= lo= hi=]  pin a savestate as the mark: a re-anchor rebases it (diffable, not restorable)
  *   diff ID [max=N] [lo=VA] [hi=VA]        dwords that differ from savestate ID (mark → act → diff)
  *   text                                   the TextOutA calls of the last frame (x:y:color:hex, in draw order)
  *   hash | stats | movie | dump PATH | shot PATH   state hashes / counters / the input movie since boot / .rhs dump /
@@ -608,13 +609,18 @@ static void command(char *line, sb_t *o)
         if (rh_snap_restore(id)) sb_f(o, "err no savestate %d (epoch %u)", id, g_epoch); else { sb_f(o, "ok "); status(o); }
     }
     else if (!strcmp(c, "free")) { for (int i = 1; i < nt; i++) rh_snap_free(atoi(tok[i])); sb_f(o, "ok"); }
-    else if (!strcmp(c, "diff")) {
+    else if (!strcmp(c, "mark")) {   /* mark ID: pin savestate ID for `diff mark` (kept across re-anchors); mark 0: none */
         int id = nt >= 2 ? atoi(tok[1]) : 0;
+        if (rh_snap_mark(id)) sb_f(o, "err no savestate %d (epoch %u)", id, g_epoch); else sb_f(o, "ok mark=%d", id);
+    }
+    else if (!strcmp(c, "diff")) {   /* diff ID | diff mark */
+        int mk = nt >= 2 && !strcmp(tok[1], "mark"), id = nt >= 2 && !mk ? atoi(tok[1]) : 0;
         const char *sm = opt(tok, nt, "max"), *slo = opt(tok, nt, "lo"), *shi = opt(tok, nt, "hi");
+        uint32_t lo = slo ? (uint32_t)strtoul(slo, 0, 16) : 0, hi = shi ? (uint32_t)strtoul(shi, 0, 16) : 0xffffffffu;
         g_dc.o = o; g_dc.left = sm ? atol(sm) : 400;
         sb_f(o, "ok d=");
-        long n = rh_snap_diff(id, slo ? (uint32_t)strtoul(slo, 0, 16) : 0, shi ? (uint32_t)strtoul(shi, 0, 16) : 0xffffffffu, diff_cb, &g_dc);
-        if (n < 0) { o->n = 0; sb_f(o, "err no savestate %d", id); return; }
+        long n = mk ? rh_snap_diff_mark(lo, hi, diff_cb, &g_dc) : rh_snap_diff(id, lo, hi, diff_cb, &g_dc);
+        if (n < 0) { o->n = 0; if (mk) sb_f(o, "err no mark"); else sb_f(o, "err no savestate %d", id); return; }
         sb_f(o, " n=%ld frame=%u", n, g_frame);
     }
     else if (!strcmp(c, "hash")) {

@@ -99,6 +99,7 @@ typedef struct snap {
 } snap_t;
 #define MAX_SNAP 65536
 static snap_t **g_snap; static int g_next_id = 1, g_live_snaps; static snap_t *g_cur;
+static int g_mark_id, g_mark_rebased;   /* the pinned mark (below) */
 
 static void page_dirty(uint32_t pg, int unprotect)
 {
@@ -187,10 +188,79 @@ static void snap_free_one(snap_t *s)
     for (int k = 0; k < s->nstk; k++) free(s->stk[k].bytes);
     free(s->pp); free(s->host);
     g_snap[s->id] = NULL; g_live_snaps--;
+    if (s->id == g_mark_id && !g_mark_rebased) g_mark_id = 0;   /* (the pinned mark: freed by its owner) */
     if (g_cur == s) g_cur = NULL;
     free(s);
 }
 void rh_snap_free(int id) { if (id > 0 && id < MAX_SNAP && g_snap && g_snap[id]) snap_free_one(g_snap[id]); }
+
+/* ---- the pinned mark (rd's `ram mark`): a savestate diffed against later, kept across re-anchors ----
+ * A re-anchor frees every savestate (its pages are deltas from the old base). The pinned one is rebased first: each page
+ * where it differs from the new base (= memory now) is copied out; `diff mark` then compares those pages (and the base) with
+ * memory. It can no longer be restored — only diffed. Pages to look at: D (written since the old anchor) and the old mark
+ * pages; any other page equals the old base, the mark and memory alike. Decommitted pages read as zeros. */
+static uint8_t **g_mpg; static uint32_t *g_mlist; static uint32_t g_nm, g_capm;
+static const uint8_t *page_or_zero(uint32_t pg) { return g_gone[pg] ? g_zero : (const uint8_t *)(uintptr_t)(pg << 12); }
+static const uint8_t *mark_old_page(uint32_t pg, uint32_t i)   /* i: pg's index in D, or ~0u */
+{
+    if (g_mark_rebased) return g_mpg[pg] ? g_mpg[pg] : g_base[pg] ? g_base[pg] : g_zero;
+    const snap_t *s = g_snap[g_mark_id];
+    uint32_t h = i != ~0u && i < s->count ? s->pp[i] : g_base[pg] ? 0 : H_GONE;
+    return h == H_GONE ? g_zero : h ? slab_ptr(h - 1) : g_base[pg] ? g_base[pg] : g_zero;
+}
+static void mark_drop_pages(void)
+{
+    for (uint32_t k = 0; k < g_nm; k++) { free(g_mpg[g_mlist[k]]); g_mpg[g_mlist[k]] = NULL; }
+    g_nm = 0;
+}
+static void mark_rebase(void)
+{
+    if (!(g_mark_rebased || (g_mark_id && g_snap[g_mark_id]))) { g_mark_id = 0; return; }
+    if (!g_mpg) g_mpg = calloc(NPG, sizeof *g_mpg);
+    uint32_t n = 0, cap = g_nD + g_nm + 1, *pl = malloc(cap * 4);
+    uint8_t **pc = malloc(cap * sizeof *pc);
+    for (uint32_t i = 0; i < g_nD; i++) {
+        uint32_t pg = g_D[i];
+        const uint8_t *was = mark_old_page(pg, i), *now = page_or_zero(pg);
+        if (memcmp(was, now, PGSZ)) { pc[n] = malloc(PGSZ); memcpy(pc[n], was, PGSZ); pl[n++] = pg; }
+    }
+    for (uint32_t k = 0; k < g_nm; k++) {
+        uint32_t pg = g_mlist[k];
+        if (g_pst[pg] == PG_DIRTY) continue;                       /* (done above) */
+        const uint8_t *now = page_or_zero(pg);
+        if (memcmp(g_mpg[pg], now, PGSZ)) { pc[n] = malloc(PGSZ); memcpy(pc[n], g_mpg[pg], PGSZ); pl[n++] = pg; }
+    }
+    mark_drop_pages();
+    if (g_capm < n) { g_capm = n + 64; g_mlist = realloc(g_mlist, g_capm * 4); }
+    for (uint32_t k = 0; k < n; k++) { g_mpg[pl[k]] = pc[k]; g_mlist[k] = pl[k]; }
+    g_nm = n; free(pl); free(pc);
+    g_mark_id = 0; g_mark_rebased = 1;
+    rh_log("snap: the pinned mark rebased: %u pages differ from the new base\n", n);
+}
+int rh_snap_mark(int id)
+{
+    mark_drop_pages(); g_mark_rebased = 0; g_mark_id = 0;
+    if (!id) return 0;
+    if (!g_anchored || id <= 0 || id >= MAX_SNAP || !g_snap[id]) return -1;
+    g_mark_id = id;
+    return 0;
+}
+long rh_snap_diff_mark(uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u)
+{
+    if (!g_mark_rebased) return g_mark_id ? rh_snap_diff(g_mark_id, lo, hi, cb, u) : -1;
+    long n = 0;
+    for (uint32_t pass = 0; pass < 2; pass++)
+        for (uint32_t k = 0; k < (pass ? g_nm : g_nD); k++) {
+            uint32_t pg = pass ? g_mlist[k] : g_D[k], base = pg << 12;
+            if (pass && g_pst[pg] == PG_DIRTY) continue;
+            if (base + PGSZ <= lo || base >= hi) continue;
+            const uint32_t *was = (const uint32_t *)mark_old_page(pg, ~0u), *now = (const uint32_t *)page_or_zero(pg);
+            if (!memcmp(was, now, PGSZ)) continue;
+            for (uint32_t w = 0; w < PGSZ / 4; w++)
+                if (was[w] != now[w] && base + w * 4 >= lo && base + w * 4 < hi) { n++; if (cb) cb(base + w * 4, was[w], now[w], u); }
+        }
+    return n;
+}
 
 int rh_snap_anchor(void)
 {
@@ -204,6 +274,7 @@ int rh_snap_anchor(void)
         if (!g_pst || !g_gone || !g_base || !g_snap) rh_fatal("rh_snap: tables");
         AddVectoredExceptionHandler(1, snap_veh);
     }
+    if (g_anchored) mark_rebase();
     for (int i = 1; i < MAX_SNAP; i++) if (g_snap[i]) snap_free_one(g_snap[i]);
     for (uint32_t i = 0; i < g_nD; i++) { g_pst[g_D[i]] = PG_NONE; g_gone[g_D[i]] = 0; }
     for (uint32_t pg = 0; pg < NPG; pg++)
