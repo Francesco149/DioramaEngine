@@ -173,5 +173,61 @@
  "saved_after_geis": {
   "expr": "s32(0x5732e0) == 1 and s32(0x5732e4) >= 7 and s32(0x579d94) == 1",
   "note": "slot 8 written at Lv >= 7 after the Geis duel (slot 8 empty in end:boss-1) [RD leg02]"
+ },
+ "rimorge_map": {
+  "expr": "103",
+  "note": "Port Rimorge town map record (s_35\\\\s_3500); its doors: 116 Emelas Workshop (Leav, SW lumber shack, door (-19,-2) on a raised step), 117 Armor Shop (Rose, door (10,9)), 122 House 3 South (Raba), 112 Mansion Entrance -> 113 Mansion Hall (Baslam), 109 Hotel Bar, E exit -> 95 'Plains 1~Rimorge' [RD leg03]"
+ },
+ "up_state": {
+  "expr": "s32(0x5b53c4)",
+  "note": "sword-upgrade window state (0x5b53c0 +4, update 0x40e250): 2 list, 3 NotEnough / Lv.Max popup (80-frame timer, any key ends it), 4->5 'Strengthen this sword?' Yes/No (Z Yes pays the Emel), back to 1/2 after the result; +0 = selected sword [RD leg03]"
+ },
+ "sh_sword_lv": {
+  "expr": "s32(0x558284)",
+  "note": "upgrade window's Livart record (0x558280, 72 B per sword: +0 avail (-1 not owned), +4 level, +8 STR, +0x10 next cost); Livart Lv2 -> next 13 [RD leg03]"
+ },
+ "shopwin": {
+  "expr": "u32(0x578c08)",
+  "note": "0x578c08 whole: 2 while a shop / upgrade window (GoWndShop2) is up, 1 camp menu / save screen [RD leg03]"
+ },
+ "tx_cur": {
+  "expr": "s32(0x5b6228)",
+  "note": "shop transaction panel cursor (0 Buy, 1 Sell, 2 Exit); +4 = its state (1 choosing, 3 a list open) [RD leg03]"
+ },
+ "list_row": {
+  "expr": "s32(0x5b772c) + s32(0x5b8a50)",
+  "note": "shop buy-list selected row (list 0x5b7728: +4 row, +0x1328 first shown); entries 0x5b8550 (40 B: id, stock, name); stock = 9 - held for consumables [RD leg03]"
+ },
+ "qty_state": {
+  "expr": "s32(0x5b8a60)",
+  "note": "shop confirm box (0x420520) state: 1 Yes/No up, 2/3 closing; +4 (0x5b8a64) cursor 0 Yes / 1 No (L/R); +0x414 quantity = always 1: the buy list sets mode 6, the count mode 5 is never set in this build [RD leg03]"
+ },
+ "qty_bought": {
+  "expr": "s32(0x579b08) - 2",
+  "note": "Chito Nut count delta from leg 3's start (2 held): 2 after two single purchases [RD leg03]"
+ },
+ "has_map_canaan": {
+  "expr": "s32(0x579bd4) >= 1",
+  "note": "item 67 'Map of Canaan' held (Raba, 'Obtained Map of Canaan.' popup) [RD leg03]"
+ },
+ "gauge": {
+  "expr": "f32(0x57a0c8)",
+  "note": "Livart's magic (boost) gauge (0x57a0c8 [4] by sword); full = table max + 1 = 3000 at Livart Lv2; C fires Maelstrom and zeroes it [RD leg03]"
+ },
+ "gfull": {
+  "expr": "s32(0x57a0d8)",
+  "note": "Livart gauge full flag (1 = C usable) [RD leg03]"
+ },
+ "savepage": {
+  "expr": "u8(0x5b2814)",
+  "note": "save/load list page (8 slots each; R/L flip); slot = u8(0x5b2818) + 8*page; summaries 0x572e48 hold the SHOWN page; an occupied slot asks a confirm (0x5b2b90 state 1, +4 cursor default 1 = No: L then Z) [RD leg03]"
+ },
+ "saved_after_upgrade": {
+  "expr": "s32(0x572e48) == 1 and u32(0x572e9b) == 0x69616c50 and s32(0x579a34) >= 2",
+  "note": "save page 2 slot 0 (No.09) valid with place 'Port Rimorge - Plains' ('Plai' at +0x53) and Livart >= Lv2 [RD leg03]"
+ },
+ "plains_map": {
+  "expr": "95",
+  "note": "'Plains 1~Rimorge' (E of town; monument at (3,-10), place 'Port Rimorge - Plains'); 92 Canaan Plains 1 beyond (kind-23 animals, 55 HP) [RD leg03]"
  }
 }

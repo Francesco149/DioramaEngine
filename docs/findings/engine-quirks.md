@@ -736,3 +736,12 @@ title's pick `0x578c0f`, while the records it writes (`0x49eef0` / `0x49efa0`) i
 (`mm:ss:mmm`), unlike `fmt_time` `0x4459a0` (`h:mm:ss:mmm` always). The overlay's gradient quad is its own function-static
 copy (`0x5b8e90`, guard `0x5b8f00`) of the ranking's (`0x5b8f08`). The mode picker `0x499bb0` returns `0x49a7b0`'s AL (its
 upper bits whatever EAX held), read by none of its five callers (three are tail jumps from the difficulty picks).
+
+## 68. The shop's quantity box is never asked for
+
+The buy/sell box `0x420520` (updated from the shop step `0x49d0a0`, drawn by `0x420da0`, `src/rshop.c sh_qty`) has a
+quantity mode (5: the count with "(1-N)" and price × count) beside its Yes/No mode (6), but nothing writes 5 into its mode
+(`shop + 0x170`): picking a row in the buy list (`0x422190`) sets 6 directly — one item a purchase. Checked over the shop's
+functions (`0x49d0a0` `0x422190` `0x420520` `0x422ad0` `0x423560` `0x4212c0`; decompile and raw asm) and in play (rd
+leg-03, 2026-11-19: Croix's stall, every buy a Yes/No). The count path and the box's `+0x160` channel are dead in this
+build; the port keeps them (retail parity) unverifiable by any scenario.

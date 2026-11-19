@@ -59,6 +59,17 @@ Ruined City of Kishgal → the Ark of Napishtim.
 5. 🔑 E past the inn, green-roof house: **Baslam** (talk twice; wants Zemeth found).
 6. 💎 Side: Letter to Baslam chain → 30 G + Seed of Power (`side-content.md` §1). Must be done before beating Zonplas [CS].
 7. Exit E, 💾. Target **Lv9**.
+- [RD leg03] Maps: Port Rimorge = 103 (arrive at the top, (−16, 30)); Leav = 116 "Emelas Workshop" (door (−19, −2) sits on a
+  raised step: jump onto it), Rose = 117 "Armor Shop" (door (10, 9)), Raba = 122 "House 3 South", Baslam = 113 "Mansion
+  Hall" via 112 "Mansion Entrance" (door (9, 14), upper level E of the inn; Lloyd is in 112), 109 Hotel Bar, E exit →
+  95 "Plains 1~Rimorge" → 92 Canaan Plains 1. **Croix is not a building**: the blue-awning stall at the foot of the stairs
+  (≈(3, 8), next to Rose's door); Sa'ud stands beside it and answers first from most spots.
+- [RD leg03] Leav/Rose/Croix: the first talk is a greeting (Leav: intro; Rose: "I haven't seen you here before"); talk
+  again → `Talk` / `Temper sword` (Leav) or `Buy/Sell` (shops) / `Stop talking`. Leav lists only owned swords (Livart).
+- [RD leg03] Raba talks on entering (long scene), then `Talk` / `Ask a question` / `Stop talking`; 7 topics (+ `About Ur`
+  after the first); `Stop talking` → "Obtained Map of Canaan." (item 67). Baslam: two talks, no item.
+- [RD leg03] The E monument is in map 95 at (3, −10): place name `Port Rimorge - Plains`. Canaan Plains 1 (92): 16
+  kind-23 animals (55 HP) + 4 kind-30; at Lv8 a ~2000-frame fight from 46 to 105 HP lost ~60 HP, Exp +1500, 1 Emel.
 
 ## 5. Canaan Plains
 1. Grind (animals hit hard): **Lv11–12**, **47 Emel** → back to Leav: Livart → Lv4 (13 then 34 Emel). Buy **Round Shield** 410 G + **Ring Mail** 670 G (strongly advised before the mountain).

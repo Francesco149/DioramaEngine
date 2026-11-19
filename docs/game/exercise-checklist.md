@@ -53,7 +53,7 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 
 ## E. Shops & upgrades
 - [ ] Kevin (Rehdan): buy Hard Leather (corpus: town-shop-2), sell (corpus: menus-wide), Seed of Vitality later.
-- [ ] Quantity box `(1-N)`: raise/lower before confirming (NOT in corpus — campaign leg after Geis, rd plan R9).
+- [ ] Quantity box `(1-N)`: raise/lower before confirming (dead in retail: quirk #68 — every buy is one item).
 - [ ] Croix / Rose (Rimorge): buy each category; `---Sold Out---`; `Priceless` key item on the sell list; can't-afford path.
 - [ ] Rose buy-out → Rose's Influence → Croix sell price +50%.
 - [ ] **Leav sword-upgrade window**: `Select sword to strengthen.` → `Strengthening...` → `Sword strengthened.` + result text; not-enough-Emel path; `Lv.Max` (NOT in corpus — `0x40e9b0` / `0x40d570` / `0x40cc20` never run). Earliest: Port Rimorge after Geis with ≥5 Emel.

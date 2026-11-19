@@ -84,6 +84,13 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   per-sword `Lv.%2d` / `Lv.Max`, `STR+%3d`; preview lines like `Maelstrom Lv.2 / Wind Element / Automatic Magic
   Regeneration`. Not enough Emel → `NotEnough` image. Window code `0x40e9b0` / `0x40d570` / `0x40cc20` — never run in
   the corpus yet [REPO FRONT human queue].
+- [RD leg03] Seen flow (Livart 1→2, 5 Emel): `Select sword to strengthen.` list (Lv/STR+/Next) → Z → `Strengthen this
+  sword?` Yes/No (cursor on Yes; Z pays the Emel at once) → `Strengthening...` (~115 frames) → `Sword strengthened.` with
+  `Lv. 1→2`, `STR+ 20→27`, `Sharpened the sword. Enabled use of Maelstrom sword magic.` → Z back to the list. Z on a sword
+  you can't afford (Livart Lv3, 13 Emel, at 0) = red `Insufficient emel.` popup (window state 3, 80 frames or any key);
+  the panel then reads `Maelstrom Lv.1`. X closes.
+- [RD leg03] Maelstrom: the Livart gauge (f32 0x57a0c8) must reach 3000 (Livart Lv2); ~4000 frames of fighting at Lv8
+  in Canaan Plains 1 filled it; C fires it and zeroes the gauge.
 - Leav also forges **Emelas Armor** for 100,000 Emel after the Romun Fleet [ABF].
 
 ## 3. Stats & levels
@@ -131,6 +138,13 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   `(1-%d)` → confirm (`w_AskBuy` / `w_AskSell`). Bought-out rows show `---Sold Out---`; key items show `Priceless`;
   sell list shows `Sell Price`. Buying Rose out → Rose's Influence → Croix pays +50% on sales [ABF].
 - Corpus already ran a buy (Hard Leather, Rehdan) and sells; the quantity box (`(1-N)`) never ran [REPO FRONT].
+- [RD leg03] **No quantity on PC**: Z on a buy-list row opens a Yes/No box for ONE item (window flag 6, 0x422190); the
+  count mode (flag 5, `(1-N)`; 0x420520 steps the count ±1 per press) is set by no code in this build — buy twice for 2. Box cursor 0 Yes / 1
+  No (L/R). A row you can't afford (Herb at 200 G, Rose's Round Shield) = `Insufficient Gold` over the row, no box. Box title
+  `Buy this item?` / `Sell this item?` (`Sell Price` column). Croix's list = Chito 30,
+  Honey 100, Herb, Wild Fowl Meat, Blue Potion, Kamio, Orio, Limurian; stock shown = 9 − held (max 9). Sell = the held
+  grid → Yes/No → half price (Chito 15 G). Inputs in a fresh talk/shop menu are dropped for ~40 frames after it opens;
+  list/menu cursors need the key held ≥3 frames there.
 - Gold "G"; enemies drop gold + Emel; Thief's Glove / Banded Mail +gold, Emel Mallet +Emel, Starlight Medal +EXP.
 
 ## 7. Catastrophe Mode (PC only) [ABF][STEAM][DE][EXE]
@@ -152,6 +166,10 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   `Save your gameplay session.`, cursor on the last-used slot); Z on a slot writes at once (no confirm seen for an empty
   slot), the menu closes itself. Place name for that monument: `Port Rimorge - Coast`. The camp menu itself has no Save
   tab in the field (only Equip / Inventory / Load / Options).
+- [RD leg03] Same 4 tabs in Port Rimorge (no Save, no Map tab even with the Map of Canaan;
+  Inventory shows an `EVENT ITEMS` grid beside `ITEMS`). Save list: 8 slots per page,
+  `R`/`L` flips the page (No.09 = page 2 slot 1); the page is remembered. An occupied slot asks a confirm whose cursor
+  starts on No (`Overwrite this save file?`): `L` then Z overwrites. The save screen closes itself right after writing.
 - Files: `ys6_NN.nacci` = slot NN+1; title probes 64 names; slot rows `No.%02d`, empty `-- No Data --`,
   `-- Broken Data --`; `Delete this data?` [EXE][REPO]. Location: retail = `%APPDATA%\FALCOM\ys6_win\` (exe code,
   [REPO]) — CONFLICT [PCGW] says `%USERPROFILE%\Saved Games\FALCOM\ys6_win\`; under rhost the profile dir is hermetic.

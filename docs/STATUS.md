@@ -45,9 +45,15 @@ become the corpus the hybrid (and later the standalone) is gated on.
   `0x49eef0` / `0x49efa0`, the title's mode picker `0x499bb0` — entry hooks. time-attack hybrid: 514 overlays, 317 cursor bars,
   1 stage record, 2 pickers → = pure. Still retail: the records' file `0x441b40` / `0x441e10` (Steam Cloud + the File class),
   `0x4989e0` / `0x498440` (behind gates), `0x4984b0`. Unrun: the leaderboards (Steam), the boss rush's record `0x49efa0`.
-- ☐ **★ NEXT:** campaign legs (plan §Campaign): `tools/drive/tasks/
-  leg-02-mythos.md` (boss-1 → Livart → Mythos Path → Geis), `leg-03-rimorge.md` (Leav's upgrade window, the shop's
-  quantity box). rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
+- ✅ Campaign legs 2–3 (2026-11-19, agent drivers): `leg-02-mythos` (31,770 f: boss-1 → Livart → Mythos Path → Geis won →
+  Coastal Road, slot 8), `leg-03-rimorge` (18,151 f: Rimorge, Leav Livart → Lv2 + the "Insufficient emel." path, Croix /
+  Rose buys and a sale, Raba's Map of Canaan, Baslam, Maelstrom, slot 9). det ×3, blessed, hybrid = pure. Coverage: leg 2
+  adds 1 function beyond the human corpus — new code starts past Rimorge.
+- ☐ **★ NEXT:** leg 4 = walkthrough §5–6 (Canaan Plains → Grana-Vallis → ⚔ Zonplas → Brillante: sword switching, the
+  second sword's upgrades, Wing of Alma warps, accessory slot, game over → Retry once). rd gaps (drivers' reports):
+  expression token limit 598 (`pad(px…)` fails), `ram read` hex only, `rd eval` prints addresses as floats, `tap` lacks
+  `--watch`, a search drops `ram mark`; drivers' helper scripts (map exits, live actors, waypoints) → `rd` commands.
+  Screen text (`0x4dfcd0`) still absent.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as
@@ -117,7 +123,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   rhost entry hook) — the whole pause menu; the HUD overlay `0x4450b0` (`src/rhud.c`) with the quad builder
   `0x4e5480` and the channel reset / setters (the active-item icon and time-attack timers never run); **the shop
   window** `0x49d520` (`src/rshop.c`, entry hook) with its panels, the item price `0x445960` and the channel text
-  setter `0x4248c0` (the quantity box's inner panel and the whole sword-upgrade layout never run); **the HUD's render task**
+  setter `0x4248c0` (the quantity box's inner panel is dead in retail — quirk #68; the sword-upgrade layout verified by
+  leg-03-rimorge: 408 frames = pure); **the HUD's render task**
   `0x437d30` with its quad builders `0x4444e0` / `0x444c10` / `0x444d60` (`src/rhud.c`; the ring, the second object's
   gauge and the third object's bar never run) and the credits roll's draw `0x40bd20` (`src/rcredits.c`; body never runs);
   the event-script picture `0x4a5f50` (`src/rpicture.c`; widescreen pillar-box panels — the 16:10 ones never run); the
@@ -227,5 +234,4 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
 
 ### Human queue
 - (empty) **Owner policy 2026-11-18: gameplay is the agents' job** — no human recording is a prerequisite any more; human
-  play comes later, in low volume, as a cross-check. The former `shop-upgrade` recording (shop quantity box + the sword
-  upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20`) is now a campaign leg (rd section: after Geis, Port Rimorge, Leav).
+  play comes later, in low volume, as a cross-check. The former `shop-upgrade` recording: done by leg-03-rimorge (the quantity box: dead in retail, quirk #68).

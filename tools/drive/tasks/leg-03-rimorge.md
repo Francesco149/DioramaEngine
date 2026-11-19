@@ -3,28 +3,26 @@ name: leg-03-rimorge
 start: end:leg-02-mythos
 steps:
   - Port Rimorge reached: map == rimorge_map
-  - Leav's upgrade window ran and Livart is Lv2: livart_lv >= 2
-  - a consumable bought in a quantity above 1: qty_bought >= 2
-  - saved in Rimorge after the upgrade: saved_after_upgrade
+  - Leav's upgrade window ran and Livart is Lv2: livart_lv >= 2 and emel == 0
+  - a consumable bought twice (two single-item purchases; the shop has no quantity box in this build): qty_bought >= 2
+  - Raba's Map of Canaan received: has_map_canaan
+  - saved at the Port Rimorge - Plains monument (slot No.09) after the upgrade: saved_after_upgrade
 forbid: []
 ---
 **Campaign leg 3** (rd plan R9; replaces the former human `shop-upgrade` recording). Route = `docs/game/walkthrough.md`
-§4 (Coastal Road → **Port Rimorge**). Start = leg 2's end: load its save at the title.
+§4 (Coastal Road → **Port Rimorge** → E exit). Start = leg 2's end: load slot No.08 at the title.
 
-Exercise (all ported, never run — FRONT "shop window": the quantity box's inner panel, price × quantity, "(1-N)"; the
-sword-upgrade window `0x40e9b0` / `0x40d570` / `0x40cc20` and its result screen):
-- **Leav** (SW lumber building, down the stairs from the entrance): open the upgrade window, pick a sword you can't
-  afford first if one is offered (the not-enough-Emel path), then **Livart → Lv2** (5 Emel); watch the result text
-  (`rd look`: "Sword strengthened." + Maelstrom enabled). Try `C` (Maelstrom) in the field afterwards.
-- **Croix** (items) / **Rose** (gear): buy a consumable **in a quantity above 1** — move the count up and down before
-  confirming; try buying something you can't afford; sell something; look at a `---Sold Out---` / Priceless row if any.
-  Equip an accessory if one is bought or owned.
-- **Raba** (SE-most hut, lower town) → **Map of Canaan**; **Baslam** (green-roof house E of the inn; talk twice). Open the
-  map screen if the camp menu offers it now.
-- save in a new slot (e.g. 9), `rd endsave`.
+Exercised [RD leg03]: Leav (map 116 Emelas Workshop) Talk / Temper sword / Stop talking → upgrade window (only Livart
+listed) → "Strengthen this sword?" Yes → "Strengthening..." → "Sword strengthened." result (Lv 1→2, STR+ 20→27,
+"Sharpened the sword. Enabled use of Maelstrom sword magic.") → Livart again at 0 Emel = NotEnough (window state 3).
+Croix (stall, map 103): Herb at 200 G = no box (can't afford), Chito Nut ×1 twice (Yes), Honey ×1 after one No, sold
+one Chito Nut (15 G). Rose (map 117): Round Shield = can't afford. Raba (map 122): all 8 questions, Map of Canaan.
+Baslam (map 113 Mansion Hall): talked twice. Monument in map 95 at (3, −10): saved in No.09 (page 2: `R` in the list).
 
-Names to define: `rimorge_map`, `qty_bought` (the bought item's count delta in one purchase: item counts at
-0x5799d0 + 0xF8 + 4·id; or the shop window's quantity field, statics from 0x5b5310 — `src/rshop.c`), and
-`saved_after_upgrade`. Reuse `livart_lv` from leg 2 (vars.json).
+Names (run vars, proposed for vars.json): `rimorge_map` = 103; `qty_bought` = `s32(0x579b08) - 2` (Chito Nut count
+delta from the leg start, 2); `has_map_canaan` = `s32(0x579bd4) >= 1` (item 67); `saved_after_upgrade` = `s32(0x572e48)
+== 1 and u32(0x572e9b) == 0x69616c50 and s32(0x579a34) >= 2` (the shown save page's first summary valid, its place text
+"Port Rimorge - Plains" ("Plai" at +0x53), Livart ≥ Lv2); `livart_lv` from leg 2.
 
-Report: as leg 2 (run, frames, steps' frames, named state, gold / Emel / level, looks, guide corrections, tool gaps).
+Not reachable: the quantity box's count mode (window flag 5, "(1-N)") — no code sets 5 (the buy list 0x422190 always sets
+6 = one item; sell = 8). Maelstrom needs the gauge full (f32 0x57a0c8 = 3000 for Livart Lv2).
