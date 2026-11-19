@@ -43,23 +43,19 @@
  },
  "exp": {
   "expr": "f32(0x579a7c)",
-  "unvalidated": true,
-  "note": "pstate stats.exp"
+  "note": "pstate stats.exp; 4869 at boss-1 end = the menu header (Exp 4869, Next 607) [RD leg02]"
  },
  "gold": {
   "expr": "s32(0x579a90)",
-  "unvalidated": true,
-  "note": "pstate stats.gold"
+  "note": "pstate stats.gold; 125 at boss-1 end = HUD/menu, rises 2-3 per bug kill [RD leg02]"
  },
  "level": {
   "expr": "s32(0x579a94)",
-  "unvalidated": true,
-  "note": "pstate stats.level"
+  "note": "pstate stats.level; 6 at boss-1 end = menu Lv. 6, 7/8 after level-ups [RD leg02]"
  },
  "emel": {
   "expr": "s32(0x579c74)",
-  "unvalidated": true,
-  "note": "pstate +0x2a4 Emel"
+  "note": "pstate +0x2a4 Emel; 5 at boss-1 end = menu/HUD 5 [RD leg02]"
  },
  "menu": {
   "expr": "u32(0x578c08) & 1",
@@ -121,5 +117,61 @@
  "ta_record_n1": {
   "expr": "u32(0x577a5c)",
   "note": "time-attack records (ms) 0x577a50, 3 per stage, 54 per difficulty: stage 1 Normal rank 1 at +0xC; 24066 after the ta2 clear [RD ta2]"
+ },
+ "livart_lv": {
+  "expr": "s32(0x579a34) if s32(0x579ac8) >= 1 else 0",
+  "note": "Livart's level (pequip sword[0].level, 0x5799d0+0x58+0xC) when owned (item 0 count 0x579ac8 >= 1), else 0. 1 from end:boss-1 = Equip screen 'LV. 1 / STR+20' [RD leg02]"
+ },
+ "wsword": {
+  "expr": "s32(0x579c48)",
+  "note": "worn sword id (pstate +0x278): 0 Livart, 3 Longsword; item names 0x57dc08 + 184*id [RD leg02]"
+ },
+ "acc0": {
+  "expr": "s32(0x579a10)",
+  "note": "accessory slot 1 item id (pequip acc[0], +0x40; -1 none): 28 Wooden Bracelet after equipping (STR 61->63, DEF 59->61) [RD leg02]"
+ },
+ "ready_item": {
+  "expr": "s32(0x579a24)",
+  "note": "the item readied for V (pequip +0x54): 16 Chito Nut, 17 Honey, 18 Herb [RD leg02 diff on the Equip Item list]"
+ },
+ "mtab": {
+  "expr": "s32(0x5a1db8)",
+  "note": "camp menu tab cursor: 0 Equip, 1 Inventory (2 Load, 3 Options); kept between openings [RD leg02]"
+ },
+ "loadcur": {
+  "expr": "s32(0x5b2818)",
+  "note": "save/load slot list cursor (0 = No.01); title Load Game from end:boss-1 starts at 0, D x6 -> slot 7 [RD leg02]"
+ },
+ "wtext": {
+  "expr": "u32(0x559d38+21*0x24+0xc)",
+  "note": "GoWndText pool live count: 1 while a talk/text window is up; text at live[0]+0x2B6 [RD leg02]"
+ },
+ "wdlg": {
+  "expr": "u32(0x559d38+18*0x24+0xc)",
+  "note": "GoWndDialog pool live count (question menus, 'Received X.' popups) [RD leg02]"
+ },
+ "wscr": {
+  "expr": "u32(0x559d38+15*0x24+0xc)",
+  "note": "GoScript pool live count: >=1 while a scene/talk script runs (1 = a map's ambient script on some maps, 0 when the player is free on others) [RD leg02]"
+ },
+ "mythos_map": {
+  "expr": "81",
+  "note": "Mythos Path entrance map record (s_25\\\\s_2500 'Undersea Entrance'); Mythos Path = maps 81..91; record names at u32(0x578bfc) + 232*i + 0x54 [RD leg02 + area banner]"
+ },
+ "geis_done": {
+  "expr": "s32(0x579d94) == 1",
+  "note": "global flag 179: set the frame the Geis duel ends, won (Geis at 1 HP) or lost (Adol at 1 HP) [RD leg02 + leg02x]"
+ },
+ "geis_won": {
+  "expr": "s32(0x579d98) == 1",
+  "note": "global flag 180: set only when the Geis duel is won [RD leg02 / leg02x]"
+ },
+ "save8": {
+  "expr": "s32(0x5732e0)",
+  "note": "save slot No.08 summary valid flag; summaries 0x572e48 + 0xA8*slot: +0 valid, +4 level, +8 hp, +0xC maxhp, +0x10 exp, +0x14 gold, +0x28 date text, +0x44 place [RD leg02]"
+ },
+ "saved_after_geis": {
+  "expr": "s32(0x5732e0) == 1 and s32(0x5732e4) >= 7 and s32(0x579d94) == 1",
+  "note": "slot 8 written at Lv >= 7 after the Geis duel (slot 8 empty in end:boss-1) [RD leg02]"
  }
 }

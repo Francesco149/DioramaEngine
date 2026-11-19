@@ -147,6 +147,11 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - Camp menu has `Save` ("Save your gameplay session.") and `Load` [EXE]. Saving anywhere vs only at monuments:
   UNVERIFIED — corpus scenario field-menus "saved slot 2" from the pause menu [REPO] suggests save-anywhere (PSP:
   quicksave from menu then quit [SNK]). Confirm in state.
+- [RD leg02] Walking into a monument heals to full (Coastal Road monument: map 100 "Coast Town Entrance" at about
+  (0.3, 4.6), up the slope N of the path, not in map 99); `Z` facing it opens the `Save` screen (8 slots per page,
+  `Save your gameplay session.`, cursor on the last-used slot); Z on a slot writes at once (no confirm seen for an empty
+  slot), the menu closes itself. Place name for that monument: `Port Rimorge - Coast`. The camp menu itself has no Save
+  tab in the field (only Equip / Inventory / Load / Options).
 - Files: `ys6_NN.nacci` = slot NN+1; title probes 64 names; slot rows `No.%02d`, empty `-- No Data --`,
   `-- Broken Data --`; `Delete this data?` [EXE][REPO]. Location: retail = `%APPDATA%\FALCOM\ys6_win\` (exe code,
   [REPO]) — CONFLICT [PCGW] says `%USERPROFILE%\Saved Games\FALCOM\ys6_win\`; under rhost the profile dir is hermetic.
@@ -190,6 +195,11 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   equipment." → sub-slots of §5) · Status (stats) · `Save` · `Load` · `Option` ("Alter the game's settings.") ·
   `Quit` (to title). Tab-bar art has 5 tab pillars (`Tab1..Tab5Pillar` [EXE]) — exact tab count/order and the default
   cursor: unknown — confirm in state. Corpus field-menus / menus-wide visit every tab [REPO].
+- [RD leg02] In the field (Mythos Path, Rehdan) the menu shows 4 tabs: `Equip` · `Inventory` · `Load` · `Options` (no Save
+  tab away from a monument); the header = Lv / HP / STR / DEF / Exp / Next / gold / Emel. Tab cursor = s32 0x5a1db8
+  (0 Equip, 1 Inventory), remembered between openings. Equip: Z on a slot shows the list as a preview; a second Z
+  focuses it. Readied item id = s32 0x579a24 (pequip +0x54). Item counts = flags 0..88 (0x579ac8 + 4·id; −1 never
+  held); item names at 0x57dc08 + 184·id (0 Livart … 18 Herb, 22 Seed of Vitality, 28 Wooden Bracelet).
 - Map: `Map.dds` / `MAP_POINT.dds` — a map screen exists (Map of Canaan from Raba; Wing of Alma warp target pick) —
   how it is opened: unknown — confirm in state.
 - In-game Help pages "Basic Controls" and "Equipment/Status Ailments" exist [ABF] — where in the menu: unknown.

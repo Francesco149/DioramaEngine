@@ -33,5 +33,8 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
 ## Time Attack notes (PS2 [F815]; PC UNVERIFIED)
 - Same fights; Adol gets a fixed level/equipment/heal stock per boss (e.g. Demi-Galba Lv6, Zonplas Lv21 + 3 Herbs, Majunun
   Lv60 + max swords); identical across difficulties. PC TA list (16 + Boss Rush) per [EXE]; unlock rules `side-content.md` §6.
+- [RD leg02] Geis (Mythos Path map 85, triggers walking E at x≈−10): Normal 141 HP confirmed (boss bar). Won at Lv7 /
+  Livart Lv1 / STR 66 with ground combos + jump-attacks, ~8–9 dmg a hit, 19 hits, ~800 frames; Adol took ~40 dmg.
+  The duel stops at Geis 1 HP (win) or Adol 1 HP (loss); no game over, HP refilled; flag 179 either way, 180 = won.
 - [RD ta2] CORRECTION: the PC list has 17 bosses incl. **Geis** (row 2) + Boss Rush (row 0); Demi-Galba TA = Lv6, 88 HP,
   boss 200 HP on Normal (matches [F815]'s Lv6).

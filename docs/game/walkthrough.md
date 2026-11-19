@@ -33,6 +33,23 @@ Ruined City of Kishgal → the Ark of Napishtim.
 4. Drop into the first hole → bugs (down-thrust) + 💎 Honey. N, N; examine the north door (sword opens it).
 5. Ready a heal item. Through the doorway, E → ⚔ **#2 Geis** (duel; losing is allowed).
 6. E, then S; single path out. Have **≥5 Emel** before leaving.
+- [RD leg02] boss-1's slot 7 = Village Entrance monument (map 22) AFTER the post-boss scenes: Livart already owned +
+  worn (Longsword gone from the list), Lv6, 88 HP, 125 G, 5 Emel, Herb 1, Chito 3 → step 1 is already done; Ord (Chief's
+  Room, map 15) only chats. Map records (0x578bfc, 232 B, name at +0x54): Rehdan Village 8, Hallway 16 (Chief's house),
+  Chief's Room 15, Altar Room 17 (Olha), Village Entrance 22, Woods East 23, Fountain Entrance 28, Fountain Boss 39 (the
+  Fountain after Demi-Galba), **Mythos Path = s_25 "Undersea" 81..91**: 81 entrance (hole → 82, N → 83), 82 fall room
+  (Honey chest only, no bugs), 83 Stairs 1 (9 shelled bugs, ~113 Exp each at Lv6; ground slash does 3 dmg), 84 Blue
+  Door, 85 Red Door room (Geis; N exit 90 = Yellow Door), 86 Hall 1 (10 bugs, 94 Exp at Lv7), 87 Hall 2, 88 Stairs 2,
+  89 Exit. No Emel dropped from the bugs (Lv6–7).
+- [RD leg02] Olha in the Altar Room (house N) gives the Seed of Vitality on talk (`Received Seed of Vitality.`); use it
+  from Inventory (`Use this item?` Yes) → Max HP +5.
+- [RD leg02] Isha's Wooden Bracelet scene triggers in the Village Entrance (map 22) walking E at x≈17 (on the path to
+  Woods East), not at the Fountain. Bracelet = STR+2 / DEF+2 (equip preview 61→63 / 59→61).
+- [RD leg02] Blue door (84): `Z` at it → "Suddenly, Adol's sword…" scene (~300 frames), then walk N into 85. Geis
+  triggers walking E in 85 at x≈−10; Normal 141 HP. The duel ends at **Geis 1 HP** (won) or **Adol 1 HP** (lost) — no
+  game over either way; HP refilled after; Adol stays in 85. Flags: 179 (0x579d94) = 1 either way, 180 (0x579d98) = 1
+  only when won.
+- [RD leg02] Only one sword in this leg: sword switch (`s d 1 2 3`) can't be exercised until Brillante.
 
 ## 4. Coastal Road → Port Rimorge
 1. Coastal Road: scene with Xaxon + Lloyd; W/N, 💾, on to **Port Rimorge**.

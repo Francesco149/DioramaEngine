@@ -2,10 +2,11 @@
 name: leg-02-mythos
 start: end:boss-1
 steps:
-  - in the field after the boss, the Livart Sword owned: player != 0 and livart_lv >= 1
+  - in the field after the boss, the Livart Sword owned and worn: player != 0 and livart_lv >= 1 and s32(0x579c48) == 0
+  - the Seed of Vitality used and the Wooden Bracelet worn: maxhp >= 93 and s32(0x579a10) == 28
   - Mythos Path entered: map == mythos_map
-  - the Geis duel fought (won or lost, the story moves on): geis_done
-  - the leg saved with ≥5 Emel, past Mythos Path: emel >= 5 and saved_after_geis
+  - the Geis duel fought (won or lost, the story moves on): geis_done and boss_on == 0
+  - the leg saved with ≥5 Emel, past Mythos Path: emel >= 5 and saved_after_geis and map in (99, 100)
 forbid: []
 ---
 **Campaign leg 2** (rd plan R9, owner policy 2026-11-18: agents play the game; choices from the guides). Route =
