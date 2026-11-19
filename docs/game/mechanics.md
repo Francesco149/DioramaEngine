@@ -89,6 +89,9 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   `Lv. 1→2`, `STR+ 20→27`, `Sharpened the sword. Enabled use of Maelstrom sword magic.` → Z back to the list. Z on a sword
   you can't afford (Livart Lv3, 13 Emel, at 0) = red `Insufficient emel.` popup (window state 3, 80 frames or any key);
   the panel then reads `Maelstrom Lv.1`. X closes.
+- [RD leg04] Livart 2→3 (13 Emel): result panel `Lv. 2→3`, `STR+ 27→34`, text only `Sharpened the sword.` (no unlock
+  line at Lv3). Leav's menu: choosing `Stop talking` closes everything; a further Z re-opens the talk.
+- [RD leg04] Livart 3→4 (34 Emel): `Lv. 3→4`, `STR+ 34→41`, `Sharpened the sword. Gained Wind element.`
 - [RD leg03] Maelstrom: the Livart gauge (f32 0x57a0c8) must reach 3000 (Livart Lv2); ~4000 frames of fighting at Lv8
   in Canaan Plains 1 filled it; C fires it and zeroes the gauge.
 - Leav also forges **Emelas Armor** for 100,000 Emel after the Romun Fleet [ABF].
@@ -138,6 +141,9 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   `(1-%d)` → confirm (`w_AskBuy` / `w_AskSell`). Bought-out rows show `---Sold Out---`; key items show `Priceless`;
   sell list shows `Sell Price`. Buying Rose out → Rose's Influence → Croix pays +50% on sales [ABF].
 - Corpus already ran a buy (Hard Leather, Rehdan) and sells; the quantity box (`(1-N)`) never ran [REPO FRONT].
+- [RD leg04] Rose's buy list (Lv17): Round Shield 410, Kite Shield 4,600, Ring Mail 670, Breast Plate 6,200, Magic
+  Talisman 1,300, Silver Armlet 20,000; the header previews DEF for the row (`108↑114` for the Round Shield). Croix's stall:
+  from the stall's front Sa'ud (`Oh, are you new around here?`) answers instead — not reached this leg.
 - [RD leg03] **No quantity on PC**: Z on a buy-list row opens a Yes/No box for ONE item (window flag 6, 0x422190); the
   count mode (flag 5, `(1-N)`; 0x420520 steps the count ±1 per press) is set by no code in this build — buy twice for 2. Box cursor 0 Yes / 1
   No (L/R). A row you can't afford (Herb at 200 G, Rose's Round Shield) = `Insufficient Gold` over the row, no box. Box title
@@ -166,6 +172,9 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   `Save your gameplay session.`, cursor on the last-used slot); Z on a slot writes at once (no confirm seen for an empty
   slot), the menu closes itself. Place name for that monument: `Port Rimorge - Coast`. The camp menu itself has no Save
   tab in the field (only Equip / Inventory / Load / Options).
+- [RD leg04] CORRECTION to leg 2's "closes itself": after writing a slot (Limewater Cave monument, No.10) the save
+  list stayed open showing the new row; `X` closed it. Monument save opens only facing the stone (in map 162 from
+  (4.97, 7.55) `L` or `D` + Z worked, `U`/`R` did not).
 - [RD leg03] Same 4 tabs in Port Rimorge (no Save, no Map tab even with the Map of Canaan;
   Inventory shows an `EVENT ITEMS` grid beside `ITEMS`). Save list: 8 slots per page,
   `R`/`L` flips the page (No.09 = page 2 slot 1); the page is remembered. An occupied slot asks a confirm whose cursor
@@ -183,6 +192,12 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   + boss-1 contain game overs [REPO FRONT].
 - Geis duel (boss 2) can be lost with no game over [ABF][CS].
 - Daylight Stone revives once from death [ABF].
+- [RD leg04] CORRECTION: **Retry = reload the last save** (not the room where you died). Twice tested: died in Canaan
+  Plains 1 (map 92) after loading No.09 → Retry put Adol at the Plains monument (map 95, (2.04, −10.40)) with No.09's
+  Lv8 / 95 G / 1 Emel (all progress since lost); died in map 94 after saving No.10 at the Limewater Cave monument →
+  back at (4.72, 7.55) in map 162, full HP, No.10's stats. The menu is a GoWndDialog (header row + `Retry` +
+  `Return to Title`), cursor starts on `Return to Title` (2): `U` then `Z` (wait ~20 frames after the box appears or
+  the Z is dropped); the reload takes ~100 frames.
 
 ## 10. Difficulty
 - Chosen at New Game: **Normal / Hard / Nightmare** [4G][ABF HP columns]. CONFLICT: some reviews mention Easy;
@@ -218,6 +233,10 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   (0 Equip, 1 Inventory), remembered between openings. Equip: Z on a slot shows the list as a preview; a second Z
   focuses it. Readied item id = s32 0x579a24 (pequip +0x54). Item counts = flags 0..88 (0x579ac8 + 4·id; −1 never
   held); item names at 0x57dc08 + 184·id (0 Livart … 18 Herb, 22 Seed of Vitality, 28 Wooden Bracelet).
+- [RD leg04] Menu tabs switch with `U`/`D` (not `L`/`R`); `esc` right after a map change may be dropped. Chest
+  `Obtained X.` popups (GoWndDialog) close only on a `Z` held ≥ 4 frames, and not in the first ~150 frames; the item count
+  rises when it closes. Equip: Z on a slot focuses its list (cursor on the worn one), L/R/U/D in the grid, Z equips
+  (Banded Mail DEF 91→107; Rehdan Shield 117→123; Sylphen Boots replaced the Wooden Bracelet: STR/DEF −2).
 - Map: `Map.dds` / `MAP_POINT.dds` — a map screen exists (Map of Canaan from Raba; Wing of Alma warp target pick) —
   how it is opened: unknown — confirm in state.
 - In-game Help pages "Basic Controls" and "Equipment/Status Ailments" exist [ABF] — where in the menu: unknown.

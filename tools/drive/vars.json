@@ -229,5 +229,49 @@
  "plains_map": {
   "expr": "95",
   "note": "'Plains 1~Rimorge' (E of town; monument at (3,-10), place 'Port Rimorge - Plains'); 92 Canaan Plains 1 beyond (kind-23 animals, 55 HP) [RD leg03]"
+ },
+ "granavallis_map": {
+  "expr": "138",
+  "note": "Grana-Vallis Mountain entrance map record ('Grana In Entrance', s_50\\\\s_5300; monument at (0.2, 0.2) on a raised stone); mountain = maps 138..160 (145 Inside Midway, 155 Inside Save, 158 Peak Altar, 160 Grana Boss, 157 Inside Fell = after the boss) [RD leg04]"
+ },
+ "dead": {
+  "expr": "f32(0x579a6c) <= 0 and s32(0x579930) > 1",
+  "note": "Adol at 0 HP on a field map: the game over follows (Retry = reload of the last save) [RD leg04]"
+ },
+ "saved_lime": {
+  "expr": "s32(0x572e48+0xA8) == 1 and u16(0x572e48+0xA8+0x44) == 0x694c and u16(0x572e48+0xA8+0x46) == 0x656d",
+  "note": "shown save page's row 2 (No.10 on page 2) valid with place 'Limewater C. - Entrance'; text compared as u16s (a u32 compare goes through float and misses) [RD leg04]"
+ },
+ "saved_mid": {
+  "expr": "s32(0x572e48+0xA8*2) == 1 and u16(0x572e48+0xA8*2+0x53) == 0x694d and u16(0x572e48+0xA8*2+0x55) == 0x7064 and s32(0x572e48+0xA8*2+4) >= 15",
+  "note": "row 3 (No.11) valid, place 'Grana-Vallis - Midpoint' ('Midp' at +0x53), level >= 15 [RD leg04]"
+ },
+ "wing_alma": {
+  "expr": "s32(0x579bac)",
+  "note": "item 57 'Wing of Alma' count (0x579ac8 + 4*57); 1 from the 149 chest. Item names 0x57dc08+184*id: 1 Brillante, 5 Round Shield, 6 Rehdan Shield, 12 Banded Mail, 46 Sylphen Boots, 49..51 Mirror Fragment, 52 Blue Tabula, 57 Wing of Alma, 68..72 Emel drops [RD leg04]"
+ },
+ "zonplas_done": {
+  "expr": "s32(0x579dfc) == 1",
+  "note": "global flag 205: set the frame Zonplas dies (bosshp 19 -> 0, boss_on 1 -> 0; f40614 in leg-04b); diff of flags 89..383 across the fight [RD leg04]"
+ },
+ "brillante_lv": {
+  "expr": "s32(0x579a44) if s32(0x579acc) >= 1 else 0",
+  "note": "Brillante's level (pequip sword[1].level, 0x5799d0+0x58+16+0xC) when owned (item 1 count 0x579acc); 1 on pickup = Leav's list 'Lv. 1 STR+ 23 Next 5' [RD leg04]"
+ },
+ "switched": {
+  "expr": "s32(0x579c48) != 0",
+  "note": "the worn sword is not Livart (wsword: 0 Livart, 1 Brillante); d / s / 1 / 2 all switch in the field and mid-combo [RD leg04]"
+ },
+ "saved_after_zonplas": {
+  "expr": "s32(0x572e48+0xA8*4) == 1 and s32(0x572e48+0xA8*4+4) >= 19 and s32(0x579dfc) == 1",
+  "note": "save row 5 of page 2 (No.13) valid at Lv >= 19 after flag 205 (leg-04b: 'Port Rimorge - Coast') [RD leg04]"
+ },
+ "warp_cur": {
+  "expr": "s32(0x5b1a94)",
+  "note": "Wing of Alma map cursor: 0 Rehdan Village, 2 / 3 unlabeled, 4 Port Rimorge, 5 Grana-Vallis, 6 Limewater Cave (moves by direction keys) [RD leg04]"
+ },
+ "boss2": {
+  "expr": "u32(u32(0x559d38+3*0x24+8)) if u32(0x559d38+3*0x24+0xc) else 0",
+  "note": "GP_BOSS2 pool's first live object (Zonplas): +0x50/+0x54/+0x58 position; hovers at y=5 [RD leg04]"
  }
 }

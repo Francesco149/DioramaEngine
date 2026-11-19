@@ -76,6 +76,15 @@ Ruined City of Kishgal → the Ark of Napishtim.
 2. N, exit W, far W across the shallows, S then E → 💎 Wild Fowl Meat. Path N here → Limewater Cave entrance: **touch its 💾 now** (warp target later).
 3. Back E, N → ⚠ poison enemy + shelled foes. At the bridge: ⚠ path W = Piana-Pius (not yet). Cross N, keep N → mountain.
 
+- [RD leg04] Maps: Canaan Plains 1 = 92 (N exit → 93 Canaan Plains 2; W exits → 94 "Plains 1~Cavern", the shallows);
+  94's N exit (≈(−16, 35)) → 162 "Cavern Entrance" = Limewater Cave: its monument at ≈(5, 7.5) (place `Limewater C. -
+  Entrance`), Gazel (an NPC, actor kind 114) stands at (0, 18.5) and talks about Agu / the dark. 93's N exit (0.9, 59.8)
+  → 96 "Plains 2~Grana-Va" → 138 "Grana In Entrance" (mountain maps 138..160: 158 Peak Altar, 160 Grana Boss); 93's W
+  exit → 97 "Plains 2~Queen Bee" (→ 98 Beehive). Drops: gold is credited at the kill (+4 per animal); **Emel (item ids
+  0x44..0x48) and Chito Nuts are pickups** — walk over them (GoXx sub 1, pool 16; they vanish ~690 frames after the
+  drop). ≈0.5 Emel per kill in Plains 1. Exp per animal falls with level (151 at Lv8, 105 at Lv10, 52 at Lv11): the
+  Plains stop paying at Lv11. Level-ups refill HP to full.
+
 ## 6. Grana-Vallis Mountain
 1. 💾 at the entrance. Target **Lv16** + **88 Emel** → Livart Lv5.
 2. ⚠ exploding stones (big EXP, hit hard); hide in black wall holes. Up NE; W branch → N → 💎 Herb. Back, exit SE.
@@ -86,6 +95,30 @@ Ruined City of Kishgal → the Ark of Napishtim.
 7. First drop-down → E → 💎 **Rehdan Shield**. Back up, E across, N past holes → NW exit. Drop right → 💎 **Blue Tabula**. Exit S, SW without dropping → 💎 **Sylphen Boots**.
 8. Back up, N, outdoors, E over bridge → 💾. On to the **Altar of Brillante**. Be **~Lv20**, heal readied. Take 🔑 **Mirror Fragment (1)** → ⚔ **#3 Zonplas**.
 9. 🔑 Take the **Brillante Sword** (sword switching now works). Wing of Alma → Port Rimorge.
+
+- [RD leg04] Maps (record: name): 138 Grana In Entrance (monument on a raised stone, (0.2, 0.2); walk round it to the N
+  exit) → 139 Inside 1 (kind-37 "stones", 73 HP, ~285 Exp at Lv11–13, up-thrusts work; E ledge → SE exit) → 141 Outside 1
+  (long gap path E, upper exit (97.5, y16) → 142; lower N exit → 156) → 142 Inside 3 (kinds 37/38/40; 38 = 36 HP, 40 = 73 HP
+  give 1,100–2,100 Exp at Lv13–14 — the best grind) → 143 Outside 2 (climb NE to y≈35 → 144) → 144 Inside 4 → 145 **Inside
+  Midway** (monument, place `Grana-Vallis - Midpoint`) → S 146 Outside Bridge 1 (6 kind-38 on the bridge next to the
+  monument: ~660–790 Exp each at Lv15) → W 147 Inside 5 (kind-25 ground foes, 81 HP; **Banded Mail** chest on the W ledge
+  (−7.5, 4.5, 1.5)) → N 148 Inside 6 (fork; chest on the E ledge (6.75, 4.5, 0.75) = **Sylphen Boots**, not the Wing) → N 149
+  Inside 7 (14 kind-38 around the **Wing of Alma** chest (−2.9, 0, 3.85)) / W 150 Inside Ur (Ur scene: 4 kind-25; down-
+  thrust = jump, Z on the 18th frame after X: 24 dmg) → S 151 Outside 3 (**Rehdan Shield** chest (73, 6.5, 9.2) down on
+  the E shelf; climb to y≈36 → 152 Inside Hole (holes drop to 149) → N 153 Inside 8 → 154 Outside Bridge 2 → 155 **Inside
+  Save** (monument on a raised platform NE, place `Grana-Vallis - Peak`) → 158 Peak Altar: climb the terraces NE to a
+  pillar (≈(28.5, y17, 58)), drop S onto the round altar; the Mirror Fragment glows at its centre ≈(28.6, y12.7, 50.2):
+  Z → `Obtained Mirror Fragment.` → Jue's voice / scene → 160 Grana Boss (Zonplas). Chests are GP_MESH objects (pool 12),
+  not actors. The Accessory Slot (143) and the Blue Tabula (156?) were not taken.
+- [RD leg04] **Wing of Alma** (item 57): Inventory (`D` from the Equip tab) → the feather in EVENT ITEMS → `Use this
+  item?` Yes → "The Canaan Islands" map: the cursor (s32 0x5b1a94) walks the touched places by direction (0 Rehdan,
+  2 / 3 unlabeled boxes, 4 Port Rimorge, 5 Grana-Vallis, 6 Limewater Cave; `Z` on an unlabeled one does nothing) → Z → the
+  place's monuments (`Plains` / `Coast`; `Entrance` / `Midpoint`) → Z → ~260 frames → arrive beside that monument
+  (control locks ~100 more frames). Coast (map 100) arrives at (0, 0); Rimorge is reached through its exit (11, −29)
+  into the town's top.
+
+- [RD leg04] After Zonplas: Wing → Port Rimorge `Coast` → walking into town from map 100 starts the Ur + Raba scene
+  (Adol is moved; ends inside Raba's house, map 122). Leav's list then shows Brillante (Lv1, next 5 Emel).
 
 ## 7. Port Rimorge / Rehdan Village (interlude)
 1. Scene with Ur + Raba. Leav: **both swords Lv5**; buy **Magic Talisman** 1,300 G.

@@ -38,3 +38,10 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   The duel stops at Geis 1 HP (win) or Adol 1 HP (loss); no game over, HP refilled; flag 179 either way, 180 = won.
 - [RD ta2] CORRECTION: the PC list has 17 bosses incl. **Geis** (row 2) + Boss Rush (row 0); Demi-Galba TA = Lv6, 88 HP,
   boss 200 HP on Normal (matches [F815]'s Lv6).
+- [RD leg04] Zonplas (Grana Boss, map 160; starts after `Obtained Mirror Fragment.` + Jue's scene in 158): Normal 800 HP
+  confirmed (bar). It hovers at y = 5 over the round floor; Livart Lv4 at Lv18–19 (STR ~120) does **1** a hit to most of
+  it and **22–24** with an up-thrust that reaches its head (Adol's jump apex ≈ y 3.7, ~2 units in front of its origin):
+  36 such hits killed it in ~7,200 frames. Maelstrom (full gauge) did nothing (out of reach). Its hits cost 40; the
+  hatched fliers swarm when eggs are left (one lost line: 42 → 0 HP in ~100 frames). Flag 205 (0x579dfc) = 1 at the kill
+  frame; Lv18→19 on the kill; then 157 "Grana Inside Fell": Jue's scene, Brillante on the upper ledge (`Obtained
+  Brillante.`).
