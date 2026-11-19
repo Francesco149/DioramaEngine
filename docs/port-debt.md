@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**90 open debts** — stub 68, simplified 20, hardcode 0, scaffold 2
+**89 open debts** — stub 67, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -69,9 +69,9 @@
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
-| `wndzzz-draw` | stub | `0x49f0b0` | src/gwndzzz.c:24 | the menu's cursor bar is not ported — the port's own build's record draws nothing |
-| `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:28 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not |
-| `ta-calls` | stub | `0x49eef0` | src/gwndzzz.c:45 | the records' update (0x49eef0 / 0x49efa0), the map lookup (0x440b30), the map change's |
+| `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:30 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not |
+| `tpick-calls` | stub | `0x499200` | src/gwndzzz.c:371 | the mode picker's picks (0x499200 Standard, 0x499250 Catastrophe, 0x499410 Cancel: |
+| `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:49 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file |
 | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
 | `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:45 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |
@@ -92,7 +92,6 @@
 | `upgrade-texts` | stub | `0x52d568` | src/rshop.c:22 | the upgrade result texts (.rdata game text, never committed; the |
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:124 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not |
-| `title-extra` | stub | `0x49f300` | src/rtitle.c:21 | the title's second overlay (4.7 KB) is not ported; the port draws |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:117 | a light count past the block (retail reads |
 | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |
 | `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:85 | the linked CRT's atof, not VC9's (differs only where the two |

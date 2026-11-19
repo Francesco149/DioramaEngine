@@ -724,3 +724,15 @@ through doubles. The stage advance `0x4a0a20` notes the worn sword's low byte at
 single boss's run (`0x578c12` non-zero) records its stage (`0x49eef0`) then ends like "Return to Title" (`0x4a0980`: the
 music out over 3000 ms, the title's map, a zeroed entrance record) without the time resets `0x436480` does, then writes the
 records' file; `0x49eef0` is entered with the caller's ECX as its scratch slot (`push ecx`).
+
+## 67. The time attack's overlay: Cancel drawn twice, two difficulty sources, a 64-bit divide for milliseconds
+
+The title's time-attack overlay `0x49f300` (`src/rtitle.c` title_extra, from the asm 2026-11-19): with Steam, a leaderboard
+whose find / download failed draws its error line, then "Cancel" at (212, 92) twice — once through `0x40c330`, once through the
+shared tail — in the same colour (the "Loading leaderboard..." state draws it once). The overlay greys the difficulties by the
+title's pick `0x578c0f`, while the records it writes (`0x49eef0` / `0x49efa0`) index by the player block's difficulty
+`0x579c2c` — the same value on the title path. Record times are `1000 × frames / 60` through a 64-bit multiply and
+`_aulldiv` (`0x4fa530`), truncated to 32 bits. The records' time format `0x49ee00` drops the hours field under an hour
+(`mm:ss:mmm`), unlike `fmt_time` `0x4459a0` (`h:mm:ss:mmm` always). The overlay's gradient quad is its own function-static
+copy (`0x5b8e90`, guard `0x5b8f00`) of the ranking's (`0x5b8f08`). The mode picker `0x499bb0` returns `0x49a7b0`'s AL (its
+upper bits whatever EAX held), read by none of its five callers (three are tail jumps from the difficulty picks).

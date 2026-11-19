@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include "drawlist.h"
 #include "gframe.h"
+#include "rdialog.h"
 #include "rfx.h"
 
 typedef struct gwndzzz {                  /* GoWndZzz (pool 0x55a050, operator new 0x180; the constructor 0x49ead0 zeroes
@@ -27,7 +28,10 @@ typedef struct gwndzzz {                  /* GoWndZzz (pool 0x55a050, operator n
 
 typedef struct gleader_entry {            /* 52 bytes: a downloaded entry (0x4c0d00 resets 300) */
     uint32_t id[2];                       /* +0x00 the user's CSteamID (low, high) */
-    uint8_t unk_08[0x2c];                 /* +0x08 the name ("UNKNOWN"), … */
+    uint8_t unk_08[0x20];                 /* +0x08 the name ("UNKNOWN"), … */
+    int32_t rank;                         /* +0x28 its global rank (0x49f300: "%d") */
+    uint32_t score;                       /* +0x2C its time (ms; 0x49ee00) */
+    uint8_t unk_30[4];
 } gleader_entry;
 typedef struct gleaderboard {             /* Steam's leaderboards (retail's object at *0x5b955c, made by 0x408180 with Steam) */
     int32_t got;                          /* +0x0000 the entries downloaded (0x4c1350) */
@@ -37,6 +41,9 @@ typedef struct gleaderboard {             /* Steam's leaderboards (retail's obje
     uint8_t unk_2a3d[0x17];
     int32_t total;                        /* +0x2A54 the board's entry count */
     gleader_entry entry[300];             /* +0x2A58 */
+    uint8_t unk_6748[0xa0];
+    uint32_t handle[2];                   /* +0x67E8 the found board (SteamLeaderboard_t; 0: none — 0x49f300 requests a page
+                                           * only with one) */
 } gleaderboard;
 
 typedef struct ta_record {                /* 12 bytes: a time attack's record (difficulty × 18 + stage; stage 0 the boss rush) */
@@ -51,7 +58,8 @@ _Static_assert(__builtin_offsetof(gwndzzz, row) == 0x164 && __builtin_offsetof(g
                __builtin_offsetof(gwndzzz, page) == 0x174 && sizeof(gwndzzz) == 0x180, "gwndzzz");
 _Static_assert(sizeof(gleader_entry) == 0x34 && __builtin_offsetof(gleaderboard, err) == 0x2a38 &&
                __builtin_offsetof(gleaderboard, ready) == 0x2a3c && __builtin_offsetof(gleaderboard, total) == 0x2a54 &&
-               __builtin_offsetof(gleaderboard, entry) == 0x2a58, "gleaderboard");
+               __builtin_offsetof(gleaderboard, entry) == 0x2a58 && __builtin_offsetof(gleaderboard, handle) == 0x67e8 &&
+               __builtin_offsetof(gleader_entry, rank) == 0x28, "gleaderboard");
 _Static_assert(sizeof(ta_record) == 12 && __builtin_offsetof(ta_record, fresh) == 0xa, "ta_record");
 #endif
 
@@ -69,7 +77,7 @@ typedef struct gwndzzz_refs {             /* its inputs (retail addresses in the
     const char *steamid;                  /* .rdata 0x534038 "steamid" (the overlay's dialog) */
     ta_record *rec;                       /* 0x577a50 [54] the records (0x49eeb0) … */
     ta_record *rec_cat;                   /* 0x5777c8 [54] … Catastrophe's */
-    void (*cb)(drawrec *r, uint32_t arg); /* the record's callback: retail 0x49f0b0 (unported) */
+    void (*cb)(drawrec *r, uint32_t arg); /* the record's callback: retail 0x49f0b0 (rtitle.c wndzzz_draw) */
 } gwndzzz_refs;
 extern gwndzzz_refs g_gwndzzz;
 typedef struct gwndzzz_calls {            /* the unported callees, one per retail call site (rhost: retail call gates) */
@@ -97,6 +105,16 @@ typedef struct gwndzzz_calls {            /* the unported callees, one per retai
 extern gwndzzz_calls g_gwndzzz_calls;
 
 void wndzzz_update(gwndzzz *w);           /* FUN_004a0ad0 (thiscall: GoWndZzz's virtual update) */
+
+typedef struct gwndzzz_class_refs {       /* GoWndZzz's class (retail addresses) */
+    uint32_t *seq;                        /* 0x5b8e88 its id sequence */
+    const struct gobj_vt *vt;             /* .rdata 0x533e30 its vtable (0x426bf0, 0x49f040, 0x4a0ad0) */
+    const uint8_t *story;                 /* 0x577cf6 the run started from the story: the menu opens on row 0 */
+} gwndzzz_class_refs;
+extern gwndzzz_class_refs g_gwndzzz_class;
+gwndzzz *wndzzz_new(void *o);             /* FUN_0049ead0 (thiscall: the constructor; EAX o) */
+void wndzzz_open(gwndzzz *w);             /* FUN_0049ebb0 (thiscall; EAX 0, read by no caller) */
+struct gobj *wndzzz_delete(struct gobj *o, int32_t f);   /* FUN_0049f040 (thiscall, retn 4: the scalar deleting destructor) */
 void ta_clear_new(void);                  /* FUN_0049eeb0 (no arguments): both tables' new-best flags cleared */
 
 /* the time attack's stage advance 0x4a0a20 (the game update's call 0x438300 while 0x579cf0 == 2) and its end 0x4a0980 */
@@ -115,6 +133,8 @@ typedef struct gta_refs {                 /* their inputs (retail addresses in t
     rflash *flash;                        /* 0x579628 the transition's fade (its entrance record +0x78) */
     const int32_t *title_map;             /* 0x577cdc the title's map */
     const int32_t *catastrophe;           /* 0x57a014 > 0: Catastrophe's records */
+    const uint32_t *ta_time;              /* 0x577cf8 [2] the stage's time (frames), the run's total (the boss rush) */
+    const int32_t *difficulty;            /* 0x579c2c pstate +0x25c: the records' table (18 a difficulty) */
 } gta_refs;
 extern gta_refs g_gta;
 typedef struct gta_calls {                /* the unported callees, one per retail call site (rhost: retail call gates) */
@@ -125,8 +145,25 @@ typedef struct gta_calls {                /* the unported callees, one per retai
     void (*map_go)(int32_t map, int32_t b);    /* 0x4a0ac6 → 0x43dcb0 (cdecl: the map change's start, (id, 0)) */
     void (*save_cata)(void);              /* 0x4a09ee → 0x441e10 (the records' file, Catastrophe's) */
     void (*save)(void);                   /* 0x4a0a02 → 0x441b40 (the records' file) */
+    void (*lb_stage)(void *lb, uint32_t ms, int32_t *zero);   /* 0x49ef45 → 0x4c1230 (thiscall on Steam's leaderboards:
+                                           * the stage's time uploaded; its third argument the caller's ECX slot, zeroed) */
+    void (*lb_run)(void *lb, uint32_t ms, int32_t *zero);     /* 0x49efe8 → 0x4c12c0 (the boss rush's total) */
 } gta_calls;
 extern gta_calls g_gta_calls;
 
 void ta_start(void);                      /* FUN_004a0a20 (ECX unread) */
 void ta_end(void);                        /* FUN_004a0980 (reached by 0x4a0a20's tail jumps only) */
+void ta_rec_stage(void);                  /* FUN_0049eef0 (thiscall, ECX unread: its push is a scratch slot) */
+
+/* the title's mode picker 0x499bb0 (Standard / Catastrophe / Cancel: GoWndDialog) */
+typedef struct gtpick_refs {
+    const int32_t *catastrophe;           /* 0x57a014 > 0: the cursor starts on Catastrophe Mode */
+    uint32_t cb_standard, cb_cata, cb_cancel;   /* the picks: retail 0x499200, 0x499250, 0x499410 */
+} gtpick_refs;
+extern gtpick_refs g_gtpick;
+typedef struct gtpick_calls {
+    void (*layout)(rdialog *w);           /* 0x499c73 → 0x49a500 (dialog_layout: its text object's set-up is retail's) */
+} gtpick_calls;
+extern gtpick_calls g_gtpick_calls;
+void title_mode_pick(void);               /* FUN_00499bb0 (cdecl; AL — dialog_input's — read by no caller) */
+void ta_rec_run(void);                    /* FUN_0049efa0 (likewise) */

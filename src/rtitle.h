@@ -1,7 +1,8 @@
 /* rtitle.h — the title screen's draw (a render task): the background picture over the whole backbuffer
  * (its 4:3 fit and side channels on wide screens), then two overlays faded in and out by flags — 0x49f300
- * (not ported; reached through a retail call gate under rhost) and the ranking (record times by
- * difficulty). Retail layout; tools/rhost binds the port to retail's globals. */
+ * (the time attack's records / leaderboards: title_extra) and the ranking (record times by difficulty) —,
+ * and the time attack menu's cursor bar (0x49f0b0). Retail layout; tools/rhost binds the port to retail's
+ * globals. */
 #pragma once
 #include <stdint.h>
 #include "rtext.h"
@@ -27,6 +28,28 @@ extern rtitle_refs g_title;
 extern const char *const title_diff_names[3];   /* retail 0x533e20 (the same strings as 0x530b30) */
 
 void fmt_time(char *buf, uint32_t ms);              /* FUN_004459a0 */
+void ta_fmt_time(char *buf, uint32_t ms);           /* FUN_0049ee00 (ECX buf, EAX ms): no hours field under an hour */
+
+typedef struct rtitle_extra_refs {        /* the time attack overlay's and cursor bar's inputs (retail addresses) */
+    rtlvert1 *quad;                       /* 0x5b8e90: 0x49f300's function-static quad … */
+    uint32_t *quad_init;                  /* 0x5b8f00: … and its guard (bit 0) */
+    const uint8_t *difficulty;            /* 0x578c0f the title's difficulty choice (0 Normal, 1 Hard, 2 Nightmare) */
+    const uint8_t *story;                 /* 0x577cf6 the run started from the story (a leaderboard's "Story Mode") */
+    const int32_t *catastrophe;           /* 0x57a014 > 0: Catastrophe's records and names */
+    IDirect3DBaseTexture9 *const *bar_tex;   /* 0x57894c the cursor bar's texture */
+} rtitle_extra_refs;
+extern rtitle_extra_refs g_title_extra;
+typedef struct rtitle_extra_calls {       /* Steam (0x5b955c non-zero only): one per retail call site */
+    void (*lb_request)(void *lb, int32_t board, int32_t start);   /* 0x49f602 → 0x4c17b0 (thiscall on the leaderboards:
+                                           * download a page: the board's kind, its first entry) */
+    const char *(*persona)(uint32_t id_lo, uint32_t id_hi);       /* 0x49fde3 / 0x49fe10: SteamInternal_ContextInit(0x557710)
+                                           * +8 = ISteamFriends, its slot 7 GetFriendPersonaName(CSteamID) */
+} rtitle_extra_calls;
+extern rtitle_extra_calls g_title_extra_calls;
+extern const char *const title_stage_names[18];   /* retail 0x533d90 (= 0x533dd8): "Boss Rush", the 17 bosses */
+extern const int32_t title_diff_x[3];             /* retail 0x533fac: the difficulty names' x (+ 212) */
+void title_extra(const void *wnd);                  /* FUN_0049f300 (cdecl; title_draw's call 0x498d75 holds ECX: the window) */
+void wndzzz_draw(void *rec, const void *wnd);       /* FUN_0049f0b0 (a draw callback: GoWndZzz's cursor bar) */
 void title_rank(const void *wnd);                   /* FUN_004a0590 (ECX: the window, unused) */
 void title_draw(void *rec, const void *wnd);        /* FUN_00498a20 (a render task) */
 

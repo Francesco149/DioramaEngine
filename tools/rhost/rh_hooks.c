@@ -78,6 +78,7 @@
 #include "gwndtext.h"
 #include "gwnddialog.h"
 #include "gwndzzz.h"
+#include "gwnddialognew.h"
 #include "gxx.h"
 #include "gactor.h"
 #include "gactmove.h"
@@ -170,7 +171,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GCAM_TERMS, H_GCAMS_PICK, H_GCAMS_UPDATE, H_FOG_COLOR, H_FOG_BLEND, H_GENTRY_EXIT, H_GENTRIES_UPDATE, H_GENV_UPDATE,
        H_GSTEP, H_FADE_UPDATE, H_FADE_DONE, H_GAME_UPDATE, H_PUMP, H_RENDER_SETUP, H_RS_CLEAR, H_RIPPLES_UPDATE, H_LIGHTS_UPLOAD, H_MESH_HOME,
        H_MESH_XFORM, H_INPUT_POLL, H_STICK_ANGLE, H_CURSOR_UPDATE, H_CURSOR_DRAW, H_CURSOR_PLACE, H_ADD_CLAMP01, H_CURSOR_STICK, H_INPUT_CLEAR, H_DEC_COUNTS, H_MESH_UPDATE, H_PARTICLE_UPDATE, H_SCRIPT_UPDATE, H_DEMO_UPDATE,
-       H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_WNDZZZ_UPDATE, H_TA_START, H_MAIN2_UPDATE,
+       H_ACTOR_UPDATE, H_XX_UPDATE, H_EMOTION_UPDATE, H_WNDTEXT_UPDATE, H_DIALOG_UPDATE, H_WNDZZZ_UPDATE, H_TA_START, H_TITLE_EXTRA, H_WNDZZZ_DRAW, H_TA_REC_STAGE, H_TA_REC_RUN, H_TITLE_PICK, H_WNDZZZ_NEW, H_WNDZZZ_OPEN, H_WNDZZZ_DEL, H_MAIN2_UPDATE,
        H_XX_DRIFT, H_XX_FLOOR, H_XX_BANNER, H_XX_SPIN, H_XX_ATTACK, H_XX_PUFF, H_XX_LIGHT, H_XX_SPRING, H_XX_TRAIL, H_XX_FLARE, H_XX_PIC, H_XX_CLIMB, H_RAY_TRI, H_VIEW_SEES, H_VIEW_CONE, H_PLAYER_DIE, H_PLAYER_LIVE, H_PLAYER_LIVE1, H_STEP_SE, H_ACT_DIE1, H_GSH_PUT, H_GSH_DECAL, H_GSH_BLOB, H_GSH_MESH, H_GSH_CNODE, H_GSH_CBOX, H_GSH_TO_LOCAL, H_GSH_SET, H_GSH_TRIS, H_PLS_STATE, H_PLS_ATTACK, H_PLS_STATUS, H_PLS_SKIN, H_PLS_ASO, H_PLS_ENV, H_PLS_SWORD, H_PLS_COMBO, H_PLS_FOLLOW, H_XNL_TRIS, H_XNL_AIM, H_XNL_ATK, H_XNL_PROJ, H_XNL_WADE, H_PT_STEP, H_PT_CSCALE, H_PT_CURVE, H_PT_ALPHA, H_PLI_STADD, H_PLI_CURE, H_PLI_REVIVE, H_PLI_ITEM, H_PLI_RETRY, H_PLI_TITLE, H_PLI_BANNER, H_PLI_DNEW, H_PLI_DSETUP, H_PLI_DADD, H_PLI_DLAYOUT, H_PLI_DINPUT, H_PLI_RTINIT, H_PLI_PNEW, H_PLI_PSET, H_PLI_FLASH, H_AN_NEW, H_AN_ID, H_AN_INIT, H_AN_ANIM, H_AN_CHAN, H_AN_CHANREL, H_AN_PRELOAD, H_AN_FXPRE, H_AN_RIBBON, H_AN_SPAWNC, H_AN_SPAWN, H_AN_PLPLACE, H_AN_MAPPLACE, H_AN_KIND, H_AN_PATHSET, H_AN_PATHPICK, H_AN_CURTURN, H_AN_DTOR, H_AN_DELETE, H_XN_NEW, H_XN_RANDOM_MOD, H_XN_RAND_DIR, H_XN_RAND_RING, H_XN_MAT_AXIS, H_XN_DRIFT, H_XN_ITEM, H_XN_TRAIL, H_XN_FLOOR, H_XN_PUFF, H_XN_DUST, H_XN_SPARKLE, H_XN_BOUNCE, H_XN_SPLASH, H_XN_BLOOD, H_XN_DRIP, H_XN_PRINT, H_XN_ITEMS, H_XN_PICKUPS, H_XN_PICKUPS_RGB, H_XN_PUFFS, H_XN_BLOW, H_XN_PROJ, H_XX_ITEM, H_XX_WAKES, H_XX_MIRROR, H_RIPPLE_TURNED, H_RIPPLE, H_RV_DEPTH, H_RS_LIGHT_SET, H_ASTATE1, H_ASTATE0, H_AMOVE, H_APUSH, H_ADRAW, H_ATICK, H_HIT, H_HIT_PLAYER, H_HIT_ACTOR, H_HIT_OBJECT, H_HIT_START, H_ANG_WRAP, H_ANG_DELTA, H_ANG_TURN, H_ANG_NORM, H_RAY_INIT, H_SWEEP_INIT, H_COLL_TEST, H_CONTACT_SEEN, H_CHAN_BIAS,
        H_CHAN_UPLOAD, H_CHAN_QUAD, H_CHAN_FACE, H_SCREEN_UNSCALE, H_FALL_CURVE, H_ACTOR_SQRT, H_VEC3_EQ, H_MOT_VALUE,
        H_RAY_CAST_A, H_RAY_CAST_C, H_RAY_TO_LOCAL, H_RAY_SET, H_RAY_HIT_WORLD, H_TRI_FINISH, H_PLANE_SET, H_TRI_CENTER, H_MESH_RAY_A,
@@ -408,7 +409,7 @@ static void b_delete_arr(void *p) { ((void (__cdecl *)(void *))(uintptr_t)0x4f5e
 enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_OBJRESET, GC_GLOAD, GC_GCAMS, GC_GFIRST, GC_FOGRESET,
        GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN, GC_GL_UPDATE, GC_GL_AIM, GC_SC_SOB, GC_SC_SEF, GC_SC_SEN, GC_SC_WARP, GC_SC_PRELOAD, GC_SC_ANEW, GC_SC_LEVEL, GC_SC_BANNER, GC_SC_FXMV, GC_SC_FXAT,
        GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH,
-       GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_SVM, GC_WNDZZZU, GC_TASTART };
+       GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_SVM, GC_WNDZZZU, GC_TASTART, GC_TPICK };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -909,6 +910,42 @@ static long g_tz_saves;
 static void b_ta_save_cata(void) { g_tz_saves++; gate_call(0x441e10u, gate_sp_kind(GC_TASTART, "the time attack's end") - 0x68, 0, NULL, 0); }
 static void b_ta_save(void) { g_tz_saves++; gate_call(0x441b40u, gate_sp_kind(GC_TASTART, "the time attack's end") - 0x68, 0, NULL, 0); }
 static void rep_ta_start(hframe *f) { g_tzu[3]++; gc_push(GC_TASTART, f->esp); ta_start(); gc_pop(); }
+/* the time attack's overlay FUN_0049f300 (title_draw's call 0x498d75, gated: its entry hook diverts it here) and GoWndZzz's
+ * cursor bar FUN_0049f0b0 (a draw callback: the flush's callback gate enters it) — both src/rtitle.c, no retail callees;
+ * Steam's (0x4c17b0, GetFriendPersonaName) never run: the leaderboard object 0x5b955c stays 0 under rhost (fatal) */
+static long g_txd[3];   /* overlays, overlays with GoWndZzz's window, cursor bars */
+static void rep_title_extra(hframe *f)
+{
+    g_txd[0]++;
+    g_txd[1] += g_gobj.pool[GP_WNDZZZ].live[0] != NULL;
+    title_extra((const void *)(uintptr_t)f->ecx);
+}
+static void b_ta_lb_upload(void *lb, uint32_t ms, int32_t *zero) { rh_fatal("time attack: Steam's leaderboard upload under rhost"); }
+/* the records' updates FUN_0049eef0 / FUN_0049efa0 (src/gwndzzz.c; the stage advance's gates enter them: entry hooks) */
+static long g_trec[2];
+static void rep_ta_rec(hframe *f)
+{
+    if (f->h == &H[H_TA_REC_STAGE]) { g_trec[0]++; ta_rec_stage(); }
+    else { g_trec[1]++; ta_rec_run(); }
+}
+/* the title's mode picker FUN_00499bb0 (src/gwndzzz.c; reached by calls and the difficulty picks' tail jumps: an entry hook;
+ * push −1, handler, fs:0; sub esp,8; push esi, the cookie: its body ESP entry − 0x1C — the layout 0x49a500 (the port, as the game over calls it) entered at − 0x20;
+ * context `GC_TPICK`) */
+static long g_tpk[2];
+static void b_tp_layout(rdialog *w) { g_tpk[1]++; gc_push(GC_DLGLAYOUT, gate_sp_kind(GC_TPICK, "the mode picker") - 0x20); dialog_layout(w); gc_pop(); }
+static void rep_title_pick(hframe *f) { g_tpk[0]++; gc_push(GC_TPICK, f->esp); title_mode_pick(); gc_pop(); }
+/* GoWndZzz's constructor / opening / deleting destructor (src/gwndzzz.c; 0x499cb0's calls and the vtable's slot 1: entry
+ * hooks; no retail callees — the base constructor 0x46c310 and the pool's free are the port's) */
+static long g_tzc[3];
+static void rep_wndzzz_class(hframe *f)
+{
+    if (f->h == &H[H_WNDZZZ_NEW]) { g_tzc[0]++; f->r_eax = A(wndzzz_new((void *)(uintptr_t)f->ecx)); }
+    else if (f->h == &H[H_WNDZZZ_OPEN]) { g_tzc[1]++; wndzzz_open((gwndzzz *)(uintptr_t)f->ecx); f->r_eax = 0; }
+    else { g_tzc[2]++; f->r_eax = A(wndzzz_delete((gobj *)(uintptr_t)f->ecx, (int32_t)f->a[0])); }
+}
+static void rep_wndzzz_draw(hframe *f) { g_txd[2]++; wndzzz_draw((void *)(uintptr_t)f->a[0], (const void *)(uintptr_t)f->a[1]); }
+static void b_tx_lb_request(void *lb, int32_t board, int32_t start) { rh_fatal("title overlay: Steam's leaderboard request (0x4c17b0) under rhost"); }
+static const char *b_tx_persona(uint32_t lo, uint32_t hi) { rh_fatal("title overlay: Steam's persona name under rhost"); return ""; }
 /* GoXx's per-sub updates (src/gxx.c; entry hooks: the dispatcher's tail gate — or retail's jmp stubs 0x4ae624.. — enters
  * them). Gated: sub 15's hit test (FUN_004b7d80: sub esp,14h; push esi — body ESP entry − 0x18, context `GC_XXSPIN`), sub
  * 16's attack start and hit test (FUN_004b73d0: push esi — entry − 4, `GC_XXATK`). The depth test 0x4c5720 (pure, AL) and
@@ -2472,8 +2509,15 @@ static void bind_port(void)
                         (int32_t *)(uintptr_t)0x579cf8u, (float *)(uintptr_t)0x57a0c8u, (float *)(uintptr_t)0x579a7cu, (float *)(uintptr_t)0x579abcu,
                         (float *)(uintptr_t)0x57a11cu, (int32_t *)(uintptr_t)0x579a94u, (int32_t *)(uintptr_t)0x579a90u,
                         (const char *const *)(uintptr_t)0x533d4cu, (rflash *)(uintptr_t)0x579628u, (const int32_t *)(uintptr_t)0x577cdcu,
-                        (const int32_t *)(uintptr_t)0x57a014u };
-    g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save };
+                        (const int32_t *)(uintptr_t)0x57a014u, (const uint32_t *)(uintptr_t)0x577cf8u, (const int32_t *)(uintptr_t)0x579c2cu };
+    g_title_extra = (rtitle_extra_refs){ (rtlvert1 *)(uintptr_t)0x5b8e90u, (uint32_t *)(uintptr_t)0x5b8f00u, (const uint8_t *)(uintptr_t)0x578c0fu,
+                                         (const uint8_t *)(uintptr_t)0x577cf6u, (const int32_t *)(uintptr_t)0x57a014u,
+                                         (IDirect3DBaseTexture9 *const *)(uintptr_t)0x57894cu };
+    g_title_extra_calls = (rtitle_extra_calls){ b_tx_lb_request, b_tx_persona };
+    g_gtpick = (gtpick_refs){ (const int32_t *)(uintptr_t)0x57a014u, 0x499200u, 0x499250u, 0x499410u };
+    g_gtpick_calls = (gtpick_calls){ b_tp_layout };
+    g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
+    g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
     g_gxx = (gxx_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                         (gplayer *const *)(uintptr_t)0x578a80u, (uint8_t *)(uintptr_t)0x579984u, (uint32_t *)(uintptr_t)0x579988u,
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a47c0u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4b7780u,
@@ -2673,6 +2717,10 @@ static void check_port_tables(void)
     for (int k = 0; k < 3; k++)
         if (strcmp(rm_difficulty[k], (const char *)(uintptr_t)G32(0x530b30u + 4 * k)) || strcmp(title_diff_names[k], (const char *)(uintptr_t)G32(0x533e20u + 4 * k)))
             rh_fatal("port table: difficulty name %d differs from retail", k);
+    for (int k = 0; k < 18; k++)
+        if (strcmp(title_stage_names[k], (const char *)(uintptr_t)G32(0x533d90u + 4 * k)) || strcmp(title_stage_names[k], (const char *)(uintptr_t)G32(0x533dd8u + 4 * k)))
+            rh_fatal("port table: the time attack's stage name %d differs from retail", k);
+    if (memcmp(title_diff_x, (const void *)(uintptr_t)0x533facu, sizeof title_diff_x)) rh_fatal("port table: the time attack's difficulty x differ from retail");
     if (memcmp(ps_price_hard, (const void *)(uintptr_t)0x530b3cu, sizeof ps_price_hard)) rh_fatal("port table: item 22's prices differ from retail");
     if (memcmp(hud_quad_tab, (const void *)(uintptr_t)0x5309d8u, sizeof hud_quad_tab) || memcmp(hud_sword_tab, (const void *)(uintptr_t)0x530920u, sizeof hud_sword_tab)
         || memcmp(hud_gold_uv, (const void *)(uintptr_t)0x530908u, 16) || memcmp(hud_emel_uv, (const void *)(uintptr_t)0x5308d0u, 16)
@@ -5254,6 +5302,14 @@ static hook_t H[H_N] = {
     [H_DIALOG_UPDATE]   = { "dialog_update",       0x49b390u, 0, NULL, NULL, rep_dialog_update, .entry = 1 },   /* GoWndDialog's slot 2 */
     [H_WNDZZZ_UPDATE]   = { "wndzzz_update",       0x4a0ad0u, 0, NULL, NULL, rep_wndzzz_update, .entry = 1 },   /* GoWndZzz's slot 2 */
     [H_TA_START]        = { "ta_start",            0x4a0a20u, 0, NULL, NULL, rep_ta_start, .entry = 1 },   /* the game update's 0x438300 */
+    [H_TITLE_EXTRA]     = { "title_extra",         0x49f300u, 0, NULL, NULL, rep_title_extra, .entry = 1 },   /* title_draw's 0x498d75 */
+    [H_WNDZZZ_DRAW]     = { "wndzzz_draw",         0x49f0b0u, 0, NULL, NULL, rep_wndzzz_draw, .entry = 1 },   /* a draw callback */
+    [H_TA_REC_STAGE]    = { "ta_rec_stage",        0x49eef0u, 0, NULL, NULL, rep_ta_rec, .entry = 1 },   /* the stage advance's 0x4a0a38 */
+    [H_TA_REC_RUN]      = { "ta_rec_run",          0x49efa0u, 0, NULL, NULL, rep_ta_rec, .entry = 1 },   /* … 0x4a0a54 */
+    [H_TITLE_PICK]      = { "title_mode_pick",     0x499bb0u, 0, NULL, NULL, rep_title_pick, .entry = 1 },   /* calls + tail jumps */
+    [H_WNDZZZ_NEW]      = { "wndzzz_new",          0x49ead0u, 0, NULL, NULL, rep_wndzzz_class, .entry = 1 },
+    [H_WNDZZZ_OPEN]     = { "wndzzz_open",         0x49ebb0u, 0, NULL, NULL, rep_wndzzz_class, .entry = 1 },
+    [H_WNDZZZ_DEL]      = { "wndzzz_delete",       0x49f040u, 4, NULL, NULL, rep_wndzzz_class, .entry = 1 },   /* the vtable's slot 1 */
     [H_XX_DRIFT]        = { "xx_drift_update",     0x4a7bf0u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* GoXx sub 0 */
     [H_XX_FLOOR]        = { "xx_floor_update",     0x4a32a0u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 4 */
     [H_XX_BANNER]       = { "xx_banner_update",    0x4b7d00u, 0, NULL, NULL, rep_xx, .entry = 1 },   /* sub 14 */
@@ -6136,6 +6192,13 @@ void rh_hooks_report(void)
     if (H[H_WNDZZZ_UPDATE].mode == 2 || H[H_TA_START].mode == 2)
         rh_log("hook-note time attack: menu updates %ld gates demo-map %ld begin %ld; stage advances %ld gates record %ld run-record %ld "
                "map-find %ld map-go %ld saves %ld\n", g_tzu[0], g_tzu[1], g_tzu[2], g_tzu[3], g_tzu[4], g_tzu[5], g_tzu[6], g_tzu[7], g_tz_saves);
+    if (H[H_TITLE_EXTRA].mode == 2 || H[H_WNDZZZ_DRAW].mode == 2)
+        rh_log("hook-note time attack draws: overlays %ld (with GoWndZzz's window %ld), cursor bars %ld\n", g_txd[0], g_txd[1], g_txd[2]);
+    if (H[H_WNDZZZ_NEW].mode == 2 || H[H_WNDZZZ_OPEN].mode == 2 || H[H_WNDZZZ_DEL].mode == 2)
+        rh_log("hook-note GoWndZzz: constructed %ld opened %ld deleted %ld\n", g_tzc[0], g_tzc[1], g_tzc[2]);
+    if (H[H_TITLE_PICK].mode == 2) rh_log("hook-note title mode picker: %ld (layout gates %ld)\n", g_tpk[0], g_tpk[1]);
+    if (H[H_TA_REC_STAGE].mode == 2 || H[H_TA_REC_RUN].mode == 2)
+        rh_log("hook-note time attack records: stage %ld run %ld\n", g_trec[0], g_trec[1]);
     if (H[H_DIALOG_UPDATE].mode == 2)
         rh_log("hook-note dialog updates %ld gates ok %ld cancel %ld tick %ld pick %ld pick-cancel %ld\n", g_dlu[5], g_dlu[0], g_dlu[1], g_dlu[2], g_dlu[3], g_dlu[4]);
     if (H[H_EMOTION_UPDATE].mode == 2 || H[H_WNDTEXT_UPDATE].mode == 2)

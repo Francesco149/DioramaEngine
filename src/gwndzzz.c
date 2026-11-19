@@ -12,8 +12,11 @@
 #include "rcursor.h"
 #include "rflush.h"
 #include "rinput.h"
+#include "rtitle.h"
+#include "gwnddialognew.h"
+#include "geffect.h"
 
-static uint8_t s_whole, s_follow, s_title_mode;
+static uint8_t s_whole, s_follow, s_title_mode, s_story_flag;
 static int8_t s_stage;
 static gleaderboard *s_lb;                /* the port's own build: no Steam */
 static ta_record s_rec[54], s_rec_cat[54];
@@ -21,10 +24,9 @@ static const char *const s_stage_map[18] = {   /* .rdata 0x533d48 */
     "s_06\\s_0699\\", "s_06\\s_0699\\", "s_25\\s_2504\\", "s_50\\s_5399\\", "s_20\\s_2099\\", "s_05\\s_0507\\",
     "s_30\\s_3016\\", "s_55\\s_5521\\", "s_55\\s_5599\\", "s_46\\s_4699\\", "s_05\\s_0507\\", "s_10\\s_1008\\",
     "s_55\\s_5521\\", "s_30\\s_3016\\", "s_70\\s_7199\\", "s_70\\s_7499\\", "s_75\\s_7500\\", "s_20\\s_2009\\" };
-/* PORT-DEBT(wndzzz-draw, stub, 0x49f0b0): the menu's cursor bar is not ported — the port's own build's record draws nothing */
-static void no_draw(drawrec *r, uint32_t arg) {}
+static void bar_cb(drawrec *r, uint32_t arg) { wndzzz_draw(r, (const void *)(uintptr_t)arg); }   /* rtitle.c FUN_0049f0b0 */
 gwndzzz_refs g_gwndzzz = { &s_whole, &s_follow, &rinput_idx, rinput_slots, &rcursor_obj.mouse, &s_lb, &s_stage, &s_title_mode,
-                           s_stage_map, "steamid", s_rec, s_rec_cat, no_draw };
+                           s_stage_map, "steamid", s_rec, s_rec_cat, bar_cb };
 /* PORT-DEBT(wndzzz-calls, stub, 0x498440): the demo window's map (0x498440) and the time attack's start (0x4989e0) are not
  * ported — the port's own build calls nothing there. Steam's overlay (0x498650) and leaderboard find (0x49ebe0): the port
  * has no Steam (its leaderboard object stays 0, so they never run) */
@@ -39,14 +41,17 @@ gwndzzz_calls g_gwndzzz_calls = { gs_play, no_friends, no_overlay, gs_play, gs_p
 static uint8_t s_no_exit, s_ta_sword;
 static int32_t s_sword, s_stage_n, s_level, s_gold, s_title_map, s_cata;
 static float s_gauge[4], s_exp, s_579abc, s_exp_base;
+static uint32_t s_ta_time[2];
+static int32_t s_difficulty;
 static rflash s_flash;
 gta_refs g_gta = { &s_no_exit, &s_sword, &s_ta_sword, &s_stage_n, s_gauge, &s_exp, &s_579abc, &s_exp_base, &s_level, &s_gold,
-                   s_stage_map + 1, &s_flash, &s_title_map, &s_cata };
-/* PORT-DEBT(ta-calls, stub, 0x49eef0): the records' update (0x49eef0 / 0x49efa0), the map lookup (0x440b30), the map change's
- * start (0x43dcb0) and the records' file (0x441b40 / 0x441e10) are not ported — the port's own build calls nothing there */
+                   s_stage_map + 1, &s_flash, &s_title_map, &s_cata, s_ta_time, &s_difficulty };
+/* PORT-DEBT(ta-calls, stub, 0x440b30): the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file
+ * (0x441b40 / 0x441e10) are not ported — the port's own build calls nothing there. The port has no Steam: the uploads never run */
+static void no_upload(void *lb, uint32_t ms, int32_t *zero) {}
 static const uint16_t *no_map(const char *dir, int32_t b) { return 0; }
 static void no_go(int32_t map, int32_t b) {}
-gta_calls g_gta_calls = { no_call, no_call, no_map, no_go, no_call, no_call };
+gta_calls g_gta_calls = { ta_rec_stage, ta_rec_run, no_map, no_go, no_call, no_call, no_upload, no_upload };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
@@ -329,4 +334,105 @@ void ta_start(void)
     *t->stage_n = n + 1;
     const uint16_t *m = c->map_find(t->stage_map1[n], 1);
     if (m) c->map_go(*m, 0);
+}
+
+/* a time into the records: ms = ftol-free 64-bit 1000 × frames / 60 (_aulldiv); with Steam the upload first (its zero slot);
+ * then into the table (Catastrophe's when 0x57a014 > 0) at the record when it holds none or a longer one, flagged new */
+static void ta_rec_put(uint32_t frames, uint32_t idx, void (*upload)(void *, uint32_t, int32_t *))
+{
+    const gta_refs *t = &g_gta;
+    const uint32_t ms = (uint32_t)((uint64_t)frames * 1000u / 60u);
+    gleaderboard *lb = *g_gwndzzz.lb;
+    if (lb) {
+        int32_t zero = 0;
+        upload(lb, ms, &zero);
+    }
+    ta_record *r = *t->catastrophe > 0 ? &g_gwndzzz.rec_cat[idx] : &g_gwndzzz.rec[idx];
+    if (r->ms == 0 || ms < r->ms) {
+        r->ms = ms;
+        r->fresh = 1;
+    }
+}
+
+/* FUN_0049eef0: the stage's time (0x577cf8, frames; 0: nothing) into record [difficulty × 18 + stage] */
+void ta_rec_stage(void)
+{
+    const gta_refs *t = &g_gta;
+    if (t->ta_time[0]) ta_rec_put(t->ta_time[0], (uint32_t)(*t->stage_n + 18 * *t->difficulty), g_gta_calls.lb_stage);
+}
+
+/* FUN_0049efa0: the boss rush's total (0x577cfc) into its difficulty's record 0 */
+void ta_rec_run(void)
+{
+    const gta_refs *t = &g_gta;
+    if (t->ta_time[1]) ta_rec_put(t->ta_time[1], (uint32_t)(18 * *t->difficulty), g_gta_calls.lb_run);
+}
+
+/* PORT-DEBT(tpick-calls, stub, 0x499200): the mode picker's picks (0x499200 Standard, 0x499250 Catastrophe, 0x499410 Cancel:
+ * the title's flow 0x499cb0's) are not ported — the port's own build's picks do nothing */
+static void no_pick(void) {}
+static int32_t s_tp_cata;
+gtpick_refs g_gtpick = { &s_tp_cata, (uint32_t)(uintptr_t)no_pick, (uint32_t)(uintptr_t)no_pick, (uint32_t)(uintptr_t)no_pick };
+gtpick_calls g_gtpick_calls = { dialog_layout };
+
+/* FUN_00499bb0: the title's mode picker — a GoWndDialog (pool 0x559fc0, 0x2560 bytes) at (104, 184), its header line
+ * "<nocount>" + 17 spaces, frameless (+0x18AB), the lines Standard Mode / Catastrophe Mode / Cancel, laid out, input on, the
+ * cancel line 3, the cursor on Catastrophe Mode (2) when 0x57a014 > 0 */
+void title_mode_pick(void)
+{
+    const gtpick_refs *g = &g_gtpick;
+    void *o = pool_alloc(&g_gobj.pool[GP_WNDDIALOG], 0x2560);         /* 0x435d20 */
+    rdialog *w = o ? dialog_new(o) : NULL;
+    if (!w) return;
+    const float at[2] = { 104.0f, 184.0f };                            /* .rdata 0x52db68, 0x532354 */
+    dialog_setup(w, at, "<nocount>                 ", 0);              /* .rdata 0x533930 */
+    w->frameless = 1;
+    dialog_add(w, "Standard Mode", g->cb_standard);
+    dialog_add(w, "Catastrophe Mode", g->cb_cata);
+    dialog_add(w, "Cancel", g->cb_cancel);
+    g_gtpick_calls.layout(w);
+    dialog_input(w, 1);
+    w->cancel = 3;
+    if (*g->catastrophe > 0) w->sel = 2;
+}
+
+/* the port's own GoWndZzz vtable (rhost binds retail's 0x533e30) */
+static uint8_t vt_get10_zzz(gobj *o) { return ((const uint8_t *)o)[0x10]; }   /* 0x426bf0 */
+static void vt_up_zzz(gobj *o) { wndzzz_update((gwndzzz *)o); }
+static const gobj_vt s_vt_zzz = { vt_get10_zzz, wndzzz_delete, vt_up_zzz };
+static uint32_t s_zzz_seq;
+gwndzzz_class_refs g_gwndzzz_class = { &s_zzz_seq, &s_vt_zzz, &s_story_flag };
+
+/* FUN_0049ead0: GoWndZzz's constructor — GoBase class 25, id (++0x5b8e88 & 0xFFFFFF) | 0x19000000; its vtable; +0x160..+0x177
+ * zero (the row, the level, the page's state) */
+gwndzzz *wndzzz_new(void *o)
+{
+    const uint32_t n = ++*g_gwndzzz_class.seq;
+    gobase_init(o, 0x19, (n & 0xffffffu) | 0x19000000u);
+    gwndzzz *w = o;
+    ((gobj *)o)->vt = g_gwndzzz_class.vt;
+    w->unk_160 = 0;
+    w->row = 0;
+    w->level = 0;
+    w->fetched = 0;
+    w->board = 0;
+    w->page = 0;
+    return w;
+}
+
+/* FUN_0049ebb0: the menu opened — the row on the stage last run (0x578c12), or 0 after a story run (0x577cf6); the stages */
+void wndzzz_open(gwndzzz *w)
+{
+    w->row = *g_gwndzzz_class.story ? 0 : *g_gwndzzz.stage;
+    w->level = 0;
+}
+
+/* FUN_0049f040: the scalar deleting destructor — the vtable GoWndZzz's then GoBase's (0x52f810); bit 0: freed to its pool
+ * (0x55a050, the pool's free 0x4985e0) */
+gobj *wndzzz_delete(gobj *o, int32_t f)
+{
+    o->vt = g_gwndzzz_class.vt;
+    o->vt = g_fxnew.vt_base;
+    if (f & 1) pool_free(&g_gobj.pool[GP_WNDZZZ], o);
+    return o;
 }

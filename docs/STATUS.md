@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1151 retail functions** cited (448,485 of 958,891 game bytes, 46.77%), 975 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **90** open — `docs/port-debt.md`.
+- Port: **1160 retail functions** cited (454,826 of 958,891 game bytes, 47.43%), 983 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **89** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -39,6 +39,12 @@ become the corpus the hybrid (and later the standalone) is gated on.
   `0x498440`, the time attack's begin `0x4989e0`, the records `0x49eef0` / `0x49efa0`, `0x440b30`, `0x43dcb0`, the records'
   file `0x441b40` / `0x441e10`; Steam's paths fatal under rhost (never reached). time-attack hybrid: 319 menu updates, 1
   advance (single boss → the end, one records file) → = pure. Unrun: the leaderboards (Steam), the boss rush's advance.
+- ✅ The time attack's draws and title bits ported (2026-11-19, `src/rtitle.c`, `src/gwndzzz.c`): the overlay `0x49f300`
+  (records table + Steam leaderboard paths; quirk #67) with the records' time format `0x49ee00`, GoWndZzz's cursor bar
+  `0x49f0b0`, its constructor / opening / deleting destructor `0x49ead0` / `0x49ebb0` / `0x49f040`, the records' updates
+  `0x49eef0` / `0x49efa0`, the title's mode picker `0x499bb0` — entry hooks. time-attack hybrid: 514 overlays, 317 cursor bars,
+  1 stage record, 2 pickers → = pure. Still retail: the records' file `0x441b40` / `0x441e10` (Steam Cloud + the File class),
+  `0x4989e0` / `0x498440` (behind gates), `0x4984b0`. Unrun: the leaderboards (Steam), the boss rush's record `0x49efa0`.
 - ☐ **★ NEXT:** campaign legs (plan §Campaign): `tools/drive/tasks/
   leg-02-mythos.md` (boss-1 → Livart → Mythos Path → Geis), `leg-03-rimorge.md` (Leav's upgrade window, the shop's
   quantity box). rd gaps: screen text (`0x4dfcd0`), `ram diff` over heap objects, `look` waits on the shared queue.
@@ -116,7 +122,8 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   gauge and the third object's bar never run) and the credits roll's draw `0x40bd20` (`src/rcredits.c`; body never runs);
   the event-script picture `0x4a5f50` (`src/rpicture.c`; widescreen pillar-box panels — the 16:10 ones never run); the
   title screen's task `0x498a20` with the ranking `0x4a0590`, `fmt_time` `0x4459a0`, `approach` `0x4c6460` (`src/rtitle.c`,
-  `src/gmath.c`; its second overlay `0x49f300` (4.7 KB, never run) stays retail behind a call gate — PORT-DEBT title-extra).
+  `src/gmath.c`; its second overlay — the time attack's records / leaderboards — `0x49f300` ported 2026-11-19 with the
+  time-attack scenario, below).
   With these every caller of the screen channel the corpus runs is ported.
   All 24 draw callbacks the corpus runs are ported (`rhost.py hybrid`'s `hook-note rs_flush callbacks` line): the actor draw
   `0x429a00` → `0x428790` with the pose chain `0x4e3b80` / `0x4e3250` / `0x4e31c0` (`src/ranim.c`), the boss's models
