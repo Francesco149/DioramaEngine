@@ -625,15 +625,19 @@ static uint32_t b_control87(uint32_t v, uint32_t m) { return ((uint32_t (__cdecl
 /* the archive load's call site 0x401d09 (→ 0x401540, thiscall, ECX = the table entry) in FUN_00401cd0 (push ebp;
  * and esp,~7; sub esp,53Ch; 3 pushes): its entry ESP from a replaced 0x401cd0, or from GoWndText's draw FUN_0049e040
  * (push ebp; and esp,~3Fh; sub esp,634h; 3 pushes) calling it at 0x49e2fd / 0x49e3f0 (one pushed argument each), or from the
- * map load's port (its body ESP: entry − 0x160) */
+ * map load's port (its body ESP: entry − 0x160), or from GoActor's draw step's port (FUN_00452c10: push ebp; and esp,~0Fh;
+ * sub esp,84h; 3 pushes; its first ani_get is chan_bias' 0x4023c0, called at 0x452cb9: 5 pushes + the argument) */
 static int32_t b_ani_load(ani_file *f, int32_t id)
 {
-    if (!g_gc_n) rh_fatal("gates: the archive load outside 0x401cd0's callers");
+    if (!g_gc_n) rh_fatal("gates: the archive load outside 0x401cd0's callers (no context; ani %d)", id);
     uint32_t e = g_gc_esp[g_gc_n - 1];
     if (g_gc_kind[g_gc_n - 1] == GC_WNDTEXT) e = (((e - 4) & ~0x3fu) - 0x634 - 12) - 8;
     else if (g_gc_kind[g_gc_n - 1] == GC_MAPLOAD) e = e - 0x160 - 8;              /* the map load's port: one pushed argument */
     else if (g_gc_kind[g_gc_n - 1] == GC_GLOAD) e = e - 0x38 - 4 - 0x160 - 8;     /* … called by the map change's port */
-    else if (g_gc_kind[g_gc_n - 1] != GC_ANI) rh_fatal("gates: the archive load outside 0x401cd0's callers");
+    else if (g_gc_kind[g_gc_n - 1] == GC_ADRAW)                                   /* GoActor's draw step 0x452c10's port: a */
+        e = (((e - 4) & ~0xfu) - 0x84 - 12) - 32;  /* new archive loads first at chan_bias (0x452cb9 → 0x4023c0: 5 pushes, the arg) */
+    else if (g_gc_kind[g_gc_n - 1] != GC_ANI)
+        rh_fatal("gates: the archive load outside 0x401cd0's callers (context kind %d, depth %d; ani %d)", g_gc_kind[g_gc_n - 1], g_gc_n, id);
     const uint32_t a[1] = { (uint32_t)id };
     return (int32_t)gate_call(0x401540u, ((e - 4) & ~7u) - 0x53c - 12, A(f), a, 1);
 }
