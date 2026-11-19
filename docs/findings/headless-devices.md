@@ -55,7 +55,7 @@ recorded-glyph layer before its replays can equal Windows'.
 ## 3. Headless Direct3D 9 (`rh_dev.c`, `--headless`)
 
 Every D3D9 object retail holds is a proxy at a fixed VA (`rh_d3dpx.c`); headless, the proxies forward to fakes in the DEV
-region `0xE8000000..0xF4000000` (deterministic allocator, metadata in-band) instead of d3d9.dll — no retail-visible value
+region `0xD0000000..0xF4000000` (576 MB since 2026-11-19: 192 MB ran out at a sword upgrade; deterministic allocator, metadata in-band) instead of d3d9.dll — no retail-visible value
 changes if every answer equals the real device's:
 - adapter and device queries from `rh_dev_ref.h` (`gen_dev_ref.py` over the corpus' `d3d_probe.txt`: 323 answers); a
   query outside it is logged (`dev: ref miss`) — the reference must be re-probed;

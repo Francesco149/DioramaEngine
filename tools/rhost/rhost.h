@@ -172,7 +172,7 @@ void rh_scrub_iat(void);
 long rh_scrub_thunks(void);
 void rh_scrub_census(void);
 /* rh_dev.c — --headless */
-#define RH_DEV_LO 0xE8000000u
+#define RH_DEV_LO 0xD0000000u   /* 576 MB: leg-04b's Leav (Brillante's upgrade) exhausted 192 MB — ~745 live textures + the window's frames */
 #define RH_DEV_HI 0xF4000000u
 int rh_dev_reserve(void);
 void *rh_dev_d3d_create(unsigned sdk);
