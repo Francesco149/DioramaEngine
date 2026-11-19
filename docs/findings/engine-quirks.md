@@ -745,3 +745,14 @@ quantity mode (5: the count with "(1-N)" and price × count) beside its Yes/No m
 functions (`0x49d0a0` `0x422190` `0x420520` `0x422ad0` `0x423560` `0x4212c0`; decompile and raw asm) and in play (rd
 leg-03, 2026-11-19: Croix's stall, every buy a Yes/No). The count path and the box's `+0x160` channel are dead in this
 build; the port keeps them (retail parity) unverifiable by any scenario.
+
+## 69. col_c's sweep keeps the last mesh's space; a rider's state hides its shadow before dying
+
+The sphere sweep at the meshes' col_c (`FUN_00437220`, `src/gcast.c sweep_meshes_c`; only GoParticle's `0x48fe50` calls it)
+is the col_a sweep `0x437020`'s twin but for two things: it never puts the sweep's start back between meshes, so the distance
+test that skips far meshes (past the list's first) measures from the start as the previous mesh's transform left it — in that
+mesh's local space —; and it has no identity shortcut: every mesh multiplies pre × xform and inverts it (D3DX) even when its
+world is the identity. GoActor state 27 (`0x4656f0`, the rider thrown off its parent: AI `0x465160`) is the template's update
+but for one instruction: a dying actor first sets flags16c bit 0 (no shadow) — the port's form `AS_DIE1`. Its AI steps back
+0.1 along the heading through doubles stored and reloaded (`fstp qword`), and bounces off col_c three times at most (the
+counter `+0x718` past 2), × 0.3 per bounce.

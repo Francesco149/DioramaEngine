@@ -9,7 +9,7 @@
 static uint8_t s_paused, s_whole;
 gdisp_refs g_gdisp = { &s_paused, &s_whole };
 /* PORT-DEBT(dispatch-calls, stub, 0x499cb0): the demo window's states (0x499cb0 0x499a80),
- * GoActor's states 2 20 27 37 41 46 47 61 73 (0x44cfc0 0x4631c0 0x4656f0 0x467be0 0x469070 0x46adf0 0x46b650 0x45ab10
+ * GoActor's states 2 20 37 41 46 47 61 73 (0x44cfc0 0x4631c0 0x467be0 0x469070 0x46adf0 0x46b650 0x45ab10
  * 0x44e520) and GoXx's subs 11 13 17 21 24 29..32 (0x4b1350 0x4b00e0 0x4b2150 0x4abff0 0x4aca30 0x4a45a0 0x4a7a90 0x4ad210
  * 0x4a26e0) are not ported — the port's own build runs nothing for them */
 static void run_port(void *o) { script_run(o); }    /* the interpreter (gscript_vm.c) */

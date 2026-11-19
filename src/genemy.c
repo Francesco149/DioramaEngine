@@ -50,6 +50,7 @@ const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x464360u, enemy_ai24 },
     { 0x464680u, enemy_ai25 },
     { 0x464c50u, enemy_ai26 },
+    { 0x465160u, enemy_ai27 },
     { 0x4657f0u, enemy_ai28 },
     { 0x465eb0u, enemy_ai29 },
     { 0x4663c0u, enemy_ai30 },

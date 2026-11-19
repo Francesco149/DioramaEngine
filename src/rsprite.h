@@ -67,6 +67,10 @@ uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float
 extern const float g_u8f[256];            /* retail 0x5373d0: a byte as a unit float, 6-decimal literals */
 uint32_t rs_color_mul(uint32_t a, uint32_t b);                       /* FUN_00416da0 */
 int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y);   /* FUN_00424630 (thiscall) */
+void rs_channel_target(rchannel *c, float x, float y, float f20, float w, float h, float f24, int32_t anchor_x, int32_t anchor_y);   /* FUN_00424670 (thiscall) */
+void rs_channel_offset(rchannel *c, float dx, float dy, float dw, float dh);                   /* FUN_004246e0 (thiscall) */
+void rs_channel_retarget(rchannel *c, float dx, float dy, float f20, float dw, float dh, float f24);   /* FUN_00424740 (thiscall) */
+void rs_channel_blink(rchannel *c, uint8_t on, uint8_t rate);                                  /* FUN_00424800 (thiscall) */
 void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1);                       /* FUN_00424860 (thiscall) */
 rchannel *rs_channel_reset(rchannel *c);                                                       /* FUN_004245d0 (thiscall) */
 #define RS_NSPRITE_TEX 55

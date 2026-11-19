@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**89 open debts** — stub 67, simplified 20, hardcode 0, scaffold 2
+**87 open debts** — stub 65, simplified 20, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -32,7 +32,6 @@
 | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:11 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
-| `enemy-f-calls` | stub | `0x41fdc0` | src/genemy_f.c:32 | the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos) |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
@@ -63,8 +62,7 @@
 | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
-| `update-draws` | stub | `0x437f50` | src/gupdate.c:34 | the lantern's draw and the second HUD record's 0x437440 are not ported — the |
-| `particle-calls` | stub | `0x48fe50` | src/gupdate.c:530 | 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips |
+| `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
 | `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |

@@ -554,6 +554,54 @@ uint8_t sweep_meshes(gsweep *s)
     return s->push[0] == 0.0f && s->push[1] == 0.0f && s->push[2] == 0.0f;
 }
 
+/* FUN_00437220 (cdecl; EAX 0 / 1: push ends (0, 0, 0)): the sphere swept at every live mesh with cast_c and collides (col_c)
+ * — 0x437020's twin with three differences: no put-back of a per mesh (the distance test past live[0] measures from the
+ * sweep's a as the previous mesh left it: its local space), no identity shortcut (always pre × xform, D3DXMatrixMultiply,
+ * and its inverse, D3DXMatrixInverse), and col_c's sweep (0x48ed80). r² a float; a model radius of 0 (fucom: equal; NaN
+ * measures) sweeps; else 1.5 × (radius² + r²) < |position − a|² (fcompp: test ah,5 jnp — NaN sweeps) skips; the next end b
+ * = a + push (floats) */
+uint8_t sweep_meshes_c(gsweep *s)
+{
+    float a[3], b[3];
+    const float rr = xf32((long double)s->r[0] * s->r[0]);
+    memcpy(a, s->a, sizeof a);
+    memcpy(b, s->b, sizeof b);
+    void **live = g_gobj.pool[GP_MESH].live;                            /* .data 0x559ef0 */
+    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4 */
+    for (uint32_t i = 0; i < n; i++) {
+        gmeshobj *m = live[i];
+        if (!m->cast_c || !m->collides) continue;
+        const float rad = mesh_radius(m);
+        if (i > 0 && rad != 0.0f) {
+            float d[3];
+            d[0] = xf32((long double)m->xform._41 - s->a[0]);
+            d[1] = xf32((long double)m->xform._42 - s->a[1]);
+            d[2] = xf32((long double)m->xform._43 - s->a[2]);
+            const float dd = xf32(((long double)d[1] * d[1] + (long double)d[0] * d[0]) + (long double)d[2] * d[2]);
+            const float r2 = xf32((long double)rad * rad);
+            if (((long double)r2 + rr) * 1.5L < dd) continue;           /* qword .rdata 0x52fde8 */
+        }
+        D3DXMATRIX P, Q, R;
+        D3DXMatrixMultiply(&P, (const D3DXMATRIX *)&m->pre, (const D3DXMATRIX *)&m->xform);
+        Q = P;
+        D3DXMatrixInverse(&R, NULL, &Q);
+        sweep_to_local(s, a, b, (const D3DMATRIX *)&R);
+        mesh_sweep_c(live[i], s);
+        sweep_to_world(s, (const D3DMATRIX *)&Q);
+        b[0] = xf32((long double)s->push[0] + a[0]);
+        b[1] = xf32((long double)s->push[1] + a[1]);
+        b[2] = xf32((long double)s->push[2] + a[2]);
+    }
+    return s->push[0] == 0.0f && s->push[1] == 0.0f && s->push[2] == 0.0f;
+}
+
+/* FUN_0048ed80 (thiscall, retn 4): col_c's sweep, when it has one and collides */
+void mesh_sweep_c(gmeshobj *m, gsweep *s)
+{
+    const gmeshcol *c = m->col_c;
+    if (c && m->collides) coll_sweep(c, s);
+}
+
 /* FUN_00436040 (thiscall, retn 0Ch): a, b through the matrix into the sweep's a, b (D3DX), from = a, move = b − a (each a
  * float), the three cached flags cleared (ray_to_local's twin at the sweep's offsets) */
 void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *m)

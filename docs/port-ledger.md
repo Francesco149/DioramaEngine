@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1160 functions / 454,826 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (47.43% of bytes); 983 with an rhost hook.
+**1176 functions / 460,204 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (47.99% of bytes); 995 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -74,6 +74,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40cf50` | `crandom_next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
 | `0x40d570` | `ChannelObj2__Update_40D570` | 67 | `sh_upanel` | src/rshop.c, src/rshop.h |
+| `0x40d600` | `ChannelObj2__Reset_40D600` | 371 | `sh_ures_reset` | src/rshop.c, src/rshop.h |
 | `0x40e9b0` | `sh_upgrade_40E9B0` | 955 | `sh_upgrade` | src/rshop.c, src/rshop.h |
 | `0x40ee70` | `ChannelObj3__Update_40EE70` | 67 | `rm_panel_2rows` | src/rmenu.c, src/rmenu.h |
 | `0x40f680` | `ChannelObj4__Update_40F680` | 67 | `rm_panel_3rows_a` | src/rmenu.c, src/rmenu.h |
@@ -85,6 +86,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x414590` | `ChannelObj8__Update_414590` | 91 | `rm_grid9` | src/rmenu.c, src/rmenu.h |
 | `0x415200` | `ChannelObj9__Update_415200` | 91 | `rm_grid8` | src/rmenu.c, src/rmenu.h |
 | `0x416040` | `ChannelObj10__Update_416040` | 110 | `rm_grid15` | src/rmenu.c, src/rmenu.h |
+| `0x416c70` | `MapObjectA68__sub_416C70` | 221 | `sh_icon_reset` | src/rshop.c, src/rshop.h |
 | `0x416da0` | `rs_color_mul_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
 | `0x417200` | `rm_infobar_draw_417200` | 868 | `rm_infobar_draw` | src/rmenu.c, src/rmenu.h |
 | `0x418f60` | `rm_cgrid32_418F60` | 466 | `rm_cgrid32` | src/rmenu.c, src/rmenu.h |
@@ -100,7 +102,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41f710` | `fsin_41F710` | 9 |  | src/gxxnew.c |
 | `0x41f720` | `fcos_41F720` | 9 |  | src/gxxnew.c |
 | `0x41f810` | `Vec3NormalizeXZ_41F810` | 143 | `vec_xz_unit` | src/genemy_c.c, src/genemy_c.h |
+| `0x41f8a0` | `sub_41F8A0` | 547 | `aim_turn` | src/gaim.c, src/gaim.h |
 | `0x41fad0` | `sub_41FAD0` | 457 | `mat_aim` | src/gxxnew.c, src/gxxnew.h |
+| `0x41fdc0` | `sub_41FDC0` | 642 | `aim_throw` | src/gaim.c, src/gaim.h |
 | `0x420da0` | `sh_qty_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
 | `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
 | `0x421ef0` | `sh_list_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
@@ -109,8 +113,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4243f0` | `sh_panel_4243F0` | 100 | `sh_panel` | src/rshop.c, src/rshop.h |
 | `0x4245d0` | `rs_channel_reset_4245D0` | 92 | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `rs_channel_rect_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
+| `0x424670` | `_sub_424670_Channel172__QAEXMMMMMMHH_Z_424670` | 106 | `rs_channel_target` | src/rsprite.c, src/rsprite.h |
+| `0x4246e0` | `Channel172__AddOffset_4246E0` | 85 | `rs_channel_offset` | src/rsprite.c, src/rsprite.h |
+| `0x424740` | `Channel172__AddOffsetAndDispatch_424740` | 115 | `rs_channel_retarget` | src/rsprite.c, src/rsprite.h |
 | `0x4247c0` | `rs_channel_colors_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
 | `0x4247e0` | `rs_channel_fade_4247E0` | 24 | `rs_channel_fade` | src/rsprite.c, src/rsprite.h |
+| `0x424800` | `Channel172__sub_424800` | 48 | `rs_channel_blink` | src/rsprite.c, src/rsprite.h |
 | `0x424860` | `rs_channel_uv_424860` | 31 | `rs_channel_uv` | src/rsprite.c, src/rsprite.h |
 | `0x424880` | `rs_channel_tex_id_424880` | 32 | `rs_channel_tex_id` | src/rsprite.c, src/rsprite.h |
 | `0x4248a0` | `Channel172__sub_4248A0` | 10 | `rs_channel_tex` | src/rsprite.c, src/rsprite.h |
@@ -188,6 +196,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x430bc0` | `sub_430BC0` | 3508 | `decal_tris` | src/gshadow.c, src/gshadow.h |
 | `0x431990` | `Monster_CreateActionTable_431990` | 606 | `shadow_decal` | src/gshadow.c, src/gshadow.h |
 | `0x434b60` | `Ballistic_434B60` | 55 | `actor_fall_curve` | src/gactmove.c, src/gactmove.h |
+| `0x434ba0` | `Atan2Wrapper_434BA0` | 22 | `atan2_f` | src/gaim.c, src/gaim.h |
 | `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
 | `0x434be0` | `Math_Cos_434BE0` | 9 |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
 | `0x434c40` | `CWindowMgr__SetAngleAndScale_434C40` | 125 | `cursor_turn` | src/gactnew.c, src/gactnew.h |
@@ -195,6 +204,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x434e50` | `cursor_stick_434E50` | 39 | `cursor_stick` | src/rcursor.c, src/rcursor.h |
 | `0x435040` | `cursor_draw_435040` | 626 | `cursor_draw` | src/rcursor.c, src/rcursor.h |
 | `0x4352c0` | `cursor_update_4352C0` | 1619 | `cursor_update` | src/rcursor.c, src/rcursor.h |
+| `0x435920` | `fsin_435920` | 9 |  | src/gupdate.h |
 | `0x435a30` | `genv_update_435A30` | 49 | `genv_update` | src/gregion.c, src/gregion.h |
 | `0x435c70` | `GlobalObj55A074__Remove_435C70` | 100 | `pool_free` | src/gobj.c, src/gobj.h |
 | `0x435d20` | `PoolManager435E10__Alloc_435D20` | 234 | `pool_alloc` | src/gobj.c, src/gobj.h |
@@ -212,6 +222,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436500` | `objs_sweep_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `objs_reset_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437020` | `sub_437020` | 502 | `sweep_meshes` | src/gcast.c, src/gcast.h |
+| `0x437220` | `sub_437220` | 532 |  | src/gcast.c, src/gcast.h |
 | `0x437540` | `sub_437540` | 162 | `plane_set` | src/gcast.c, src/gcast.h |
 | `0x4375f0` | `sub_4375F0` | 184 | `tri_finish` | src/gcast.c, src/gcast.h |
 | `0x4376b0` | `BoundingVolume437__TransformBox_4376B0` | 84 | `ray_hit_to_world` | src/gcast.c, src/gcast.h |
@@ -221,6 +232,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x437aa0` | `sub_437AA0` | 293 | `ray_cast_a` | src/gcast.c, src/gcast.h |
 | `0x437bd0` | `sub_437BD0` | 342 | `ray_cast_c` | src/gcast.c, src/gcast.h |
 | `0x437d30` | `hud_task_437D30` | 541 | `hud_task` | src/rhud.c, src/rhud.h |
+| `0x437f50` | `sub_437F50` | 730 | `lantern_draw` | src/gupdate.c, src/gupdate.h |
 | `0x438230` | `game_update_438230` | 3713 | `game_update` | src/gupdate.c, src/gupdate.h |
 | `0x4390c0` | `Region_UpdateAndProcess_4390C0` | 66 | `gstep_update` | src/gframe.c, src/gframe.h |
 | `0x439140` | `fsin_439140` | 9 |  | src/gmath.h |
@@ -529,6 +541,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x464b50` | `state25_of_448F20_464B50` | 243 | `actor_shell` | src/gactor.c |
 | `0x464c50` | `sub_464C50` | 1040 | `enemy_ai26` | src/genemy_d.c, src/genemy_d.h |
 | `0x465060` | `state26_of_448F20_465060` | 243 | `actor_shell` | src/gactor.c |
+| `0x465160` | `sub_465160` | 1394 | `enemy_ai27` | src/genemy_f.c, src/genemy_f.h |
+| `0x4656f0` | `state27_of_448F20_4656F0` | 250 | `actor_shell` | src/gactor.c |
 | `0x4657f0` | `sub_4657F0` | 1472 | `enemy_ai28` | src/genemy_f.c, src/genemy_f.h |
 | `0x465db0` | `state28_of_448F20_465DB0` | 243 | `actor_shell` | src/gactor.c |
 | `0x465eb0` | `sub_465EB0` | 1020 | `enemy_ai29` | src/genemy_f.c, src/genemy_f.h |
@@ -607,6 +621,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48ed20` | `Obj48EC__Dispatch_48ED20` | 29 | `mesh_ray_a` | src/gcast.c, src/gcast.h |
 | `0x48ed40` | `Obj48EC__Dispatch_48ED40` | 29 | `mesh_sweep_a` | src/gcast.c, src/gcast.h |
 | `0x48ed60` | `Obj48EC__Dispatch_48ED60` | 29 | `mesh_ray_c` | src/gcast.c, src/gcast.h |
+| `0x48ed80` | `Obj48EC__Dispatch_48ED80` | 29 |  | src/gcast.c, src/gcast.h |
 | `0x48eda0` | `Obj48EDA0__GetOffsetPtr_48EDA0` | 31 | `mesh_node` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x48efd0` | `mesh_xform_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f050` | `sub_48F050` | 59 | `mesh_draw` | src/gupdate.c, src/gupdate.h |
@@ -620,6 +635,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48fd10` | `GoParticle__sub_48FD10` | 51 |  | src/geffect.c, src/geffect.h |
 | `0x48fd50` | `sub_48FD50` | 58 |  | src/geffect.c, src/geffect.h |
 | `0x48fdc0` | `GoParticle__GoParticle_48FDC0` | 132 | `particle_new` | src/geffect.c, src/geffect.h |
+| `0x48fe50` | `sub_48FE50` | 277 |  | src/gupdate.c, src/gupdate.h |
 | `0x48ff70` | `particle_update_48FF70` | 294 | `particle_update` | src/gupdate.c, src/gupdate.h |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |

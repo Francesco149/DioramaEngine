@@ -34,7 +34,8 @@ typedef struct gupdate_refs {             /* where its inputs live (retail addre
     uint32_t *zero3;                      /* 0x578054 [3] cleared each update */
     const uint8_t *hud_extra;             /* 0x5676ae the second HUD record */
     void *obj578c18;                      /* 0x578c18 the cursor (rcursor.h; 0x4352c0's object) */
-    void (*cb_lantern)(drawrec *r, uint32_t arg);   /* the lantern's draw: retail 0x437f50 (unported) */
+    void (*cb_lantern)(drawrec *r, uint32_t arg);   /* the lantern's draw: 0x437f50 (lantern_draw; rhost: retail's address, an
+                                           * entry hook) */
     void (*cb_hud)(drawrec *r, uint32_t arg);       /* the HUD's: 0x437d30 (rhud.c hud_task) */
     void (*cb_hud2)(drawrec *r, uint32_t arg);      /* 0x437440 (unported) */
 } gupdate_refs;
@@ -108,11 +109,23 @@ extern gmesh_calls g_gmesh_calls;
 typedef struct gparticle_calls {          /* GoParticle's update's unported callees, one per retail call site (rhost: gates) */
     void (*step)(void *sys, void *p);     /* 0x48ff7e → 0x42a760 (gparticle.c particle_step, ported; thiscall, ECX its system
                                            * +0x160; rhost: its entry context) */
-    void (*u48fe50)(void *p);             /* 0x48ffd3 → 0x48fe50 (thiscall) */
+    void (*u48fe50)(void *p);             /* 0x48ffd3 → 0x48fe50 (particle_sweep, ported; thiscall; rhost: its entry context) */
     void (*hit)(void *a, void *p, const float *at, float r);   /* 0x49008a → 0x46f0a0 (its attack's hit test) */
+    int32_t (*hit2)(void *o, int32_t a, const void *b, const void *c);   /* 0x48ff2c (in 0x48fe50) → 0x48fb20 (gdamage.c
+                                           * particle_hit, ported; thiscall, retn 0Ch; rhost: its entry context) */
 } gparticle_calls;
 extern gparticle_calls g_gparticle_calls;
+typedef struct glantern_refs {            /* the lantern's draw's inputs (retail addresses in the comments) */
+    struct gplayer *const *players;       /* 0x578a80 [3] */
+    IDirect3DBaseTexture9 *const *tex;    /* 0x5780cc its texture */
+    const float *phase;                   /* 0x579998 gvisit.lantern_t the flicker phase */
+    const uint8_t *on;                    /* 0x5da36a the lantern lights */
+    const uint32_t *equip;                /* 0x579a0c bit 8 */
+} glantern_refs;
+extern glantern_refs g_glantern;
+void lantern_draw(drawrec *r, uint32_t arg);   /* FUN_00437f50 (cdecl draw callback; FUN_00435920 inlined: fsin) */
 void particle_update(void *p);            /* FUN_0048ff70 (thiscall: GoParticle's virtual update) */
+void particle_sweep(void *p);             /* FUN_0048fe50 (thiscall: its move cast at the meshes' col_c) */
 void obj_dec_counts(void *o);             /* FUN_00448da0 (thiscall: +0xCC records of 8 bytes at +0xD0, each count > 0 −1) */
 void mesh_update(gmeshobj *m);            /* FUN_0048f8d0 (thiscall: GoMesh's virtual update) */
 void mesh_draw(drawrec *r, uint32_t m);   /* FUN_0048f050 (cdecl: GoMesh's records' callback; r unread) */

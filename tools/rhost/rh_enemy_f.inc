@@ -16,17 +16,16 @@ static uint32_t gate_sp_ef(int k, uint32_t below)
     return g_gc_esp[g_gc_n - 1] - below;
 }
 static uint32_t ef_f(float x) { uint32_t b; memcpy(&b, &x, 4); return b; }
-/* 0x41f8a0 (cdecl, 5 arguments) */
+/* 0x41f8a0 / 0x41fdc0, ported: aim_turn / aim_throw (gaim.c; no gates: the CRT's acos / asin and D3DX are the port's) */
 static void ef_turn(int k, uint32_t below, float *out, const float *from, const float *v, const float *to, float max)
 {
-    const uint32_t a[5] = { A(out), A(from), A(v), A(to), ef_f(max) };
-    gate_call(0x41f8a0u, gate_sp_ef(k, below), 0, a, 5);
+    (void)gate_sp_ef(k, below);
+    aim_turn(out, from, v, to, max);
 }
-/* 0x41fdc0 (cdecl, 6 arguments; AL) */
 static uint8_t ef_aim(int k, uint32_t below, float *out, float speed, float g, const float *from, const float *to, uint8_t high)
 {
-    const uint32_t a[6] = { A(out), ef_f(speed), ef_f(g), A(from), A(to), (uint32_t)high };
-    return (uint8_t)gate_call(0x41fdc0u, gate_sp_ef(k, below), 0, a, 6);
+    (void)gate_sp_ef(k, below);
+    return aim_throw(out, speed, g, from, to, high);
 }
 /* 0x453e80 (thiscall on the parent, 5 arguments, retn 14h; EAX the child) */
 static gplayer *ef_spawn(int k, uint32_t below, gplayer *o, int32_t kind, float x, float y, float z, uint32_t level)

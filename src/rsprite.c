@@ -2,6 +2,7 @@
  * 24-bit precision control (quirk #5); every operation below keeps retail's operand order (from
  * the asm: the decompiler reassociates some sums). */
 #include <string.h>
+static inline float f32(long double x) { volatile float v = (float)x; return v; }
 #include "rsprite.h"
 #include "rstate.h"
 #include "rdevice.h"
@@ -255,6 +256,55 @@ int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t
     c->w = c->w0 = w;
     c->h = c->h0 = h;
     return anchor_x;
+}
+
+/* FUN_00424670 (thiscall, pops 0x20): the "as set" corner (x0, y0) and +0x20; with w and h both non-zero (fucom against 0:
+ * equal leaves — NaN goes on) also w0, h0, +0x24 and each fit mode that is not negative */
+void rs_channel_target(rchannel *c, float x, float y, float f20, float w, float h, float f24, int32_t anchor_x, int32_t anchor_y)
+{
+    c->x0 = x;
+    c->y0 = y;
+    memcpy(c->unk_20, &f20, 4);
+    if (w == 0.0f || h == 0.0f) return;
+    c->w0 = w;
+    c->h0 = h;
+    memcpy(c->unk_20 + 4, &f24, 4);
+    if (anchor_x >= 0) c->anchor_x = anchor_x;
+    if (anchor_y >= 0) c->anchor_y = anchor_y;
+}
+
+/* FUN_004246e0 (thiscall, pops 0x10): the rectangle moved and grown by (dx, dy, dw, dh): each sum a float, both the drawn
+ * rectangle and the "as set" copy */
+void rs_channel_offset(rchannel *c, float dx, float dy, float dw, float dh)
+{
+    const float x = f32((long double)c->x + dx), y = f32((long double)c->y + dy);
+    const float w = f32((long double)c->w + dw), h = f32((long double)c->h + dh);
+    c->x = c->x0 = x;
+    c->y = c->y0 = y;
+    c->w = c->w0 = w;
+    c->h = c->h0 = h;
+}
+
+/* FUN_00424740 (thiscall, pops 0x18): 0x424670 with the drawn rectangle moved and grown by (dx, dy, dw, dh) (each sum a
+ * float), f20, f24 as given and the channel's own fit modes */
+void rs_channel_retarget(rchannel *c, float dx, float dy, float f20, float dw, float dh, float f24)
+{
+    const float h = f32((long double)c->h + dh), w = f32((long double)c->w + dw);
+    const float y = f32((long double)c->y + dy), x = f32((long double)c->x + dx);
+    rs_channel_target(c, x, y, f20, w, h, f24, c->anchor_x, c->anchor_y);
+}
+
+/* FUN_00424800 (thiscall, pops 8): the channel's blink (+0x3D) set to `on` when it changes — +0x3F the specular's low byte,
+ * +0x40 `rate`; on: +0x44 keeps the specular, off: the specular back from +0x44 */
+void rs_channel_blink(rchannel *c, uint8_t on, uint8_t rate)
+{
+    uint8_t *b = (uint8_t *)c;
+    if (b[0x3d] == on) return;
+    b[0x3f] = b[0x2c];
+    b[0x3d] = on;
+    b[0x40] = rate;
+    if (on) memcpy(b + 0x44, b + 0x2c, 4);
+    else memcpy(b + 0x2c, b + 0x44, 4);
 }
 
 /* FUN_00424860 (thiscall): the texture rectangle */

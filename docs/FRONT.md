@@ -45,6 +45,13 @@ become the corpus the hybrid (and later the standalone) is gated on.
   Coastal Road, slot 8), `leg-03-rimorge` (18,151 f: Rimorge, Leav Livart → Lv2 + the "Insufficient emel." path, Croix /
   Rose buys and a sale, Raba's Map of Canaan, Baslam, Maelstrom, slot 9). det ×3, blessed, hybrid = pure. Coverage: leg 2
   adds 1 function beyond the human corpus — new code starts past Rimorge.
+- ✅ What legs 3–4a newly run, ported (2026-11-19, `src/gaim.c` + others): the vector turn `0x41f8a0` and the throw's aim
+  `0x41fdc0` (the enemy routines' gates now call them), the atan2 wrapper `0x434ba0`, GoActor state 27 `0x4656f0` (a new
+  template form AS_DIE1) with its AI `0x465160`, GoParticle's sweep `0x48fe50` with col_c's sweep `0x437220` / `0x48ed80`,
+  the lantern's draw `0x437f50` (`0x435920` inline), the channel setters `0x424670` / `0x4246e0` / `0x424740` / `0x424800`, the
+  shop's channel resets `0x40d600` / `0x416c70`. Quirk #69. Still retail: GoXx sub 17 `0x4b2150` (20 KB), the upgrade window's
+  animation `0x40c7f0` (texture streaming) `0x40caa0` `0x40caf0` `0x40cff0` `0x40d780` `0x40dcd0` `0x40e250` (behind retail
+  0x49d0a0 / 0x49ca70; `0x40caa0` frees through the unported resource cache `0x4dc450`).
 - ☐ **★ NEXT:** leg 4 = walkthrough §5–6 (Canaan Plains → Grana-Vallis → ⚔ Zonplas → Brillante: sword switching, the
   second sword's upgrades, Wing of Alma warps, accessory slot, game over → Retry once). rd gaps (drivers' reports):
   expression token limit 598 (`pad(px…)` fails), `ram read` hex only, `rd eval` prints addresses as floats, `tap` lacks
@@ -204,11 +211,11 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `*_calls` default whose callee is ported, the GoActor-state / GoXx-sub dispatchers, the virtual update. It still runs
   no game: the pools are never built (PORT-DEBT app-init: `0x4347d0` with the app init). Unported callees its defaults
   still stub (the gap): the interpreter `0x491660` and GoScript's `0x490b30` / `0x490bf0` / `0x490bc0` / `0x491020`;
-  GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 27 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
+  GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
   27–32; the map load's demo / title windows `0x498350` / `0x498da0` / `0x499520`, the sound fades `0x4d54f0` /
   `0x4d4e30` / `0x4d50a0`, the texture sweep `0x4dc250`; the windows' steps `0x49bd50` / `0x49d0a0`, the dialog pick
   `0x49a750`, the text object `0x4df590`; the frame's `0x40ae30` / `0x4d3bf0` / `0x40bfc0`, the pause `0x49ba10` /
-  `0x49bb60`, the fade `0x43dcb0`; the map lookup `0x440b30`; `0x41f8a0` / `0x41fdc0` (aim / turn), `0x4ba010` (the
+  `0x49bb60`, the fade `0x43dcb0`; the map lookup `0x440b30`; `0x4ba010` (the
   mirror), `0x4de640` (a banner's texture), `0x4eee90` (the sound environment), `0x4f17f0` (the resolve pass).
   Unrun in the corpus (drafts in `$DIORAMA_EPHE/drafts/`, not in the tree): GoXx sub 30 `0x4a7a90`. Skip for now: `0x4c03c0` (Steam / Galaxy stats: whited out under rhost,
   never runs).

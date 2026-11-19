@@ -56,3 +56,5 @@ void sh_upgrade(void *p);                 /* FUN_0040e9b0 (thiscall) */
 void sh_upanel(void *p);                  /* FUN_0040d570 (thiscall) */
 void sh_uresult(void *p);                 /* FUN_0040cc20 (thiscall) */
 void sh_draw(void *unused, const void *wnd);   /* FUN_0049d520 (the render task GoWndShop2 0x49d620 queues) */
+void sh_ures_reset(void *p);              /* FUN_0040d600 (thiscall): the upgrade result panel's channels */
+void sh_icon_reset(void *p);              /* FUN_00416c70 (thiscall): the item window's icon channels */

@@ -26,18 +26,25 @@
 #include "ranimstep.h"
 #include "gparticle.h"
 #include "gwndzzz.h"
+#include "gactmove.h"
+#include "gcast.h"
+#include "gdamage.h"
+#include "gactdraw.h"
+#include "rstate.h"
+#include "d3dbuf.h"
 
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
 static uint32_t s_ta_now, s_ta_split, s_hud_color, s_equip, s_zero3[3];
 static float s_hp, s_blur, s_blur_rate, s_fade, s_fade_rate, s_hud_alpha, s_hud_dim;
-/* PORT-DEBT(update-draws, stub, 0x437f50): the lantern's draw and the second HUD record's 0x437440 are not ported — the
- * port's own build queues no record for them */
+/* PORT-DEBT(update-draws, stub, 0x437440): the second HUD record's 0x437440 is not ported — the port's own build queues no
+ * record for it */
 static void cb_hud(drawrec *r, uint32_t arg) { hud_task(r, arg); }
+static void cb_lantern(drawrec *r, uint32_t arg) { lantern_draw(r, arg); }
 gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799b8, &s_frames, &s_ta_on, &s_ta_run, &s_hp,
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, &rcursor_obj,
-                           0, cb_hud, 0 };
+                           cb_lantern, cb_hud, 0 };
 static void call_vupdate(gobj *o, uint32_t site) { o->vt->update(o); }   /* the port's own vtables (gobj.h slot 2) */
 gupdate_calls g_gupdate_calls = { ta_start, call_vupdate };               /* gwndzzz.c FUN_004a0a20 */
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
@@ -200,6 +207,68 @@ static void lantern(gvisit *v)
         }
     }
     if (draw) queue(0x0e000000u, g->cb_lantern);
+}
+
+static gplayer *s_lt_players[3];
+static IDirect3DBaseTexture9 *s_lt_tex;
+static float s_lt_phase;
+static uint8_t s_lt_on;
+static uint32_t s_lt_equip;
+glantern_refs g_glantern = { s_lt_players, &s_lt_tex, &s_lt_phase, &s_lt_on, &s_lt_equip };
+
+/* FUN_00437f50 (cdecl draw callback, layer 14: the lantern's darkness): render mode 0x20041 (when not current), D3DRS_ALPHAREF
+ * 1 for the draw (the cached value put back after), its texture (0x5780cc) on stage 0 (cached); the centre (0.5, 0.5), or the
+ * first player's point (x, +0x380, z) through m880 and back to 640×480 (0x4d9300) as 1 − x × 0.0015625, 1 − y × 0.0020833334
+ * (qwords 0x52fe80 / 0x52fe78; floats); the backbuffer's right / bottom edges less 0.5 (fild: unsigned through + 2^32); the
+ * size 0.8 (lantern lights on; else 0.7 with equipment bit 8, 1.15 without) + sin(the flicker phase) × 0.0175 (0x435920: fsin;
+ * qword 0x52fe60) as a float; the texture window the centre ± 0.6667 × size across (qword 0x52fe58), ± 0.5 × size down
+ * (floats); one white pre-transformed strip over the screen (VB 5, XYZRHW|DIFFUSE|TEX1) */
+void lantern_draw(drawrec *r, uint32_t arg)
+{
+    (void)r; (void)arg;
+    const glantern_refs *g = &g_glantern;
+    IDirect3DDevice9 *dev = g_rd->dev;
+    if (g_rs->mode != 0x20041u) rs_select(0x20041u);
+    const uint32_t old = g_rs->rs[D3DRS_ALPHAREF];
+    rs_set_rs_cached(D3DRS_ALPHAREF, 1);
+    IDirect3DBaseTexture9 *t = *g->tex;
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)t) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)t;
+        IDirect3DDevice9_SetTexture(dev, 0, t);
+    }
+    float cx = 0.5f, cy = 0.5f;                                         /* .rdata 0x52c64c */
+    const gplayer *pl = g->players[0];
+    if (pl) {
+        float P[3], Q[3];
+        P[0] = pl->pos[0];
+        P[1] = pl->unk_380;
+        P[2] = pl->pos[2];
+        D3DXVec3TransformCoord((D3DXVECTOR3 *)Q, (const D3DXVECTOR3 *)P, (const D3DXMATRIX *)&g_view->m880);
+        rs_screen_unscale(1, Q, 8);
+        cx = f32(1.0L - (long double)Q[0] * 0x1.99999ap-10);
+        cy = f32(1.0L - (long double)Q[1] * 0x1.111112p-9);
+    }
+    const uint32_t bw = g_rd->pp.BackBufferWidth, bh = g_rd->pp.BackBufferHeight;
+    long double lw = (long double)(int32_t)bw, lh = (long double)(int32_t)bh;
+    if ((int32_t)bw < 0) lw += 0x1p32L;                                 /* fadd dword .rdata 0x52dd58 */
+    if ((int32_t)bh < 0) lh += 0x1p32L;
+    const float W = f32(lw - 0.5), H = f32(lh - 0.5);                   /* qword 0x52dab8 */
+    float base = 0x1.99999ap-1f;                                        /* .rdata 0x52fe70 (0.8f) */
+    if (!*g->on) base = (*g->equip & 0x100u) ? 0x1.666666p-1f : 0x1.266666p+0f;   /* 0x52fe6c (0.7f), 0x52fe68 (1.15f) */
+    const float sz = f32(x87_fsin(*g->phase) * 0x1.1eb852p-6 + base);   /* 0x435920; qword 0x52fe60 */
+    const long double k = 0x1.5559b4p-1 * (long double)sz;             /* qword 0x52fe58 */
+    const float x0 = f32((long double)cx - k), x1 = f32(k + cx);
+    const long double h5 = (long double)sz * 0.5;                       /* qword 0x52dab8 */
+    const float y0 = f32((long double)cy - h5), y1 = f32(h5 + cy);
+    const struct { float x, y, z, rhw; uint32_t d; float u, v; } V[4] = {
+        { -0.5f, -0.5f, 0.0f, 1.0f, 0xffffffffu, x0, y0 },              /* .rdata 0x52fe54 (−0.5f) */
+        { W, -0.5f, 0.0f, 1.0f, 0xffffffffu, x1, y0 },
+        { -0.5f, H, 0.0f, 1.0f, 0xffffffffu, x0, y1 },
+        { W, H, 0.0f, 1.0f, 0xffffffffu, x1, y1 } };
+    d3dvbuf *vb = rs_bind_vb_tl_d_t1();
+    uint32_t start;
+    if (d3dvbuf_put(vb, V, 4, &start)) IDirect3DDevice9_DrawPrimitive(dev, D3DPT_TRIANGLESTRIP, start, 2);
+    rs_set_rs_cached(D3DRS_ALPHAREF, old);
 }
 
 /* FUN_0048efd0: world = pre × xform (D3DX), whether it is the identity (dword equality), its inverse */
@@ -527,12 +596,41 @@ void mesh_update(gmeshobj *m)
     else if (kind == 1) mesh_queue1(m);                                 /* 0x48f720 */
 }
 
-/* PORT-DEBT(particle-calls, stub, 0x48fe50): 0x48fe50 (+0x250, a whole sub-step) is not ported — the port's own build skips
- * it */
 static void port_pstep(void *sys, void *p) { particle_step(sys, p); }
-static void no_p48fe50(void *p) {}
 static void port_phit(void *a, void *p, const float *at, float r) { hit_test((int32_t)(uintptr_t)a, p, at, r); }
-gparticle_calls g_gparticle_calls = { port_pstep, no_p48fe50, port_phit };
+gparticle_calls g_gparticle_calls = { port_pstep, particle_sweep, port_phit, particle_hit };
+
+/* FUN_0048fe50 (thiscall; +0x250 set, a whole sub-step): the first call only arms +0x251; then the move since the last call
+ * (pos − +0x258, floats) is cast at the meshes' col_c — a ray (0x429160 / 0x437bd0) with no radius (+0x254 == 0: fcomp, test
+ * 44h jp — NaN sweeps), else a sphere of radius +0x254 (0x4497c0 / 0x437220) —; a hit puts pos at the ray's hit point / the
+ * sweep's end and runs its own hit (0x48fb20 (1, 0, 0)): started, +0x258 is left as it was; anything else: +0x258 = pos */
+void particle_sweep(void *p)
+{
+    uint8_t *o = p;
+    float *pos = &MF(float, o, 0x50), *last = &MF(float, o, 0x258);
+    if (!o[0x251]) {
+        o[0x251] = 1;
+    } else {
+        float d[3];
+        d[0] = f32((long double)pos[0] - last[0]);
+        d[1] = f32((long double)pos[1] - last[1]);
+        d[2] = f32((long double)pos[2] - last[2]);
+        int hit;
+        if (0.0f == MF(float, o, 0x254)) {
+            gray r;
+            ray_init(&r, last, d);
+            hit = ray_cast_c(&r);
+            if (hit) memcpy(pos, r.hit, 12);
+        } else {
+            gsweep sw;
+            sweep_init(&sw, last, d, MF(float, o, 0x254));
+            hit = sweep_meshes_c(&sw);
+            if (hit) memcpy(pos, sw.res, 12);
+        }
+        if (hit && g_gparticle_calls.hit2(p, 1, NULL, NULL)) return;
+    }
+    memcpy(last, pos, 12);
+}
 
 /* FUN_0048ff70: its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
  * local one, 0x48fe50 (+0x250, a whole sub-step), and with an attack (+0x264) on (+0x150): the hit sphere — the position

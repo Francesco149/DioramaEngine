@@ -10,6 +10,7 @@
 #include "gactmove.h"
 #include "gactnew.h"
 #include "gai.h"
+#include "gaim.h"
 #include "gcast.h"
 #include "geffect.h"
 #include "genemy_c.h"
@@ -29,14 +30,10 @@ static float s_fx68_scale[3], s_off29[3], s_shake_amp[3];
 genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s_fx68_once, s_fx68_scale, &s_off29_once, s_off29,
                              s_shake_amp, &s_shake_n };
 
-/* PORT-DEBT(enemy-f-calls, stub, 0x41fdc0): the throw's aim (0x41fdc0: __CIasin) and the vector turn (0x41f8a0: __CIacos)
- * are not ported — the port's own build aims nothing */
-static void no_turn(float *out, const float *from, const float *v, const float *to, float max) {}
-static uint8_t no_aim(float *out, float speed, float g, const float *from, const float *to, uint8_t high) { return 0; }
 #define SPAWN actor_spawn_child                                       /* 0x453e80 (gactnew.c) */
-genemy_f_calls g_genemy_f_calls = { no_turn, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
-                                    xx_projectile, SPAWN, gs_play_at, xx_projectile, no_turn, xx_projectile, no_aim,
-                                    xx_dust, xx_dust, fx_spawn, SPAWN, gs_play_at, xx_projectile, SPAWN, no_aim,
+genemy_f_calls g_genemy_f_calls = { aim_turn, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
+                                    xx_projectile, SPAWN, gs_play_at, xx_projectile, aim_turn, xx_projectile, aim_throw,
+                                    xx_dust, xx_dust, fx_spawn, SPAWN, gs_play_at, xx_projectile, SPAWN, aim_throw,
                                     SPAWN, SPAWN, xx_projectile, mot_start, mot_start };
 #undef SPAWN
 
@@ -488,6 +485,142 @@ static void warden(gplayer *a, int32_t rec, uint32_t lvl, gef_spawn_fn *sp, ged_
 void enemy_ai69(gplayer *a)
 {
     warden(a, 0x42, 0x30, g_genemy_f_calls.sp69, g_genemy_f_calls.se69, g_genemy_f_calls.xx69);
+}
+
+/* FUN_00465160 (thiscall; state 27's AI: the rider thrown off its parent, record 0x18). Lifted (unk_590): nothing. Motion 8
+ * (spr.id) clears coll.flags, and at its mark 1 the actor dies (0x448ed0). By ai.state: 0 — ai_init, record 0x18, state 2,
+ * unk_690 −1; 2 — phase 0: stop (wait 1), and 5 > unk_6bc (.rdata 0x5312dc: fcomp, NaN no): motion 7, phase 1; phase 1:
+ * stop; 4 — phase 0: record 0x18, coll.flags 8, unk_46f 1, phase 1; 1: no shadow (flags16c bit 0), the parent's heading and
+ * position, y + 0.7 (qword 0x530fe8; a float); the parent below 1 HP (fcomp: NaN lives): unk_46f 0, state 0, coll.flags 0x88;
+ * else its motion 7 at mark 1: unk_46f 0, coll.flags 0x88, phase 2 — and the parent in phase 4: unk_46f 0, state 0, coll.flags
+ * 0x88, stepped back 0.1 along the heading (x − cos h · 0.1, z − sin h · 0.1: qword 0x52fde0, through the stored doubles);
+ * 2: the shadow back, unk_46f 1, vel × 0.41666666 (qword 0x5314f8), phase 3; 3: vel += (0, −0.016333334 (qword 0x5314f0),
+ * 0); 1 > unk_6bc (fcomp: NaN no): phase 4, motion 8 — else a ray from pos along (vel, y − 0.1): a hit reflects vel off the
+ * normal (k = −2 (vel · n), each term a float), × 0.3 (qword 0x5311d8), the bounce counter (ai.timer) past 2: phase 4,
+ * motion 8; no hit: pos += vel; 4: walks (wait 1, aim 1, face ai.vec at mv.turn, walk 0, 0) */
+void enemy_ai27(gplayer *a)
+{
+    if (a->unk_590) return;
+    if (a->spr.id == 8) {
+        a->coll.flags = 0;
+        if (a->spr.mark == 1) actor_kill((gobj *)a);
+    }
+    switch (a->ai.state) {
+    case 0:
+        ai_init(a);
+        ai_move_params(a, 0x18);
+        a->ai.state = 2;
+        a->ai.unk_690 = -1;
+        return;
+    case 2:
+        if (a->ai.phase == 0) {
+            ai_stop(a, 1);
+            if (!(5.0f > a->ai.unk_6bc)) return;
+            chan_motion(&a->spr, 7, 0);
+            a->ai.phase++;
+        } else if (a->ai.phase == 1) ai_stop(a, 1);
+        return;
+    case 4:
+        break;
+    default:
+        return;
+    }
+    float *v = a->ai.vel;
+    switch ((uint32_t)a->ai.phase) {
+    case 0:
+        ai_move_params(a, 0x18);
+        a->coll.flags = 8;
+        a->unk_46f = 1;
+        a->ai.phase++;
+        return;
+    case 1: {
+        a->flags16c |= 1u;
+        gplayer *p = a->ai.parent;
+        if (!p) return;
+        a->heading = p->heading;
+        memcpy(&a->pos[0], &p->pos[0], 4);
+        a->pos[1] = xf32((long double)p->pos[1] + 0x1.666666p-1);   /* qword 0x530fe8: (double)0.7f */
+        memcpy(&a->pos[2], &p->pos[2], 4);
+        if (1.0f > p->stats.hp) {
+            a->unk_46f = 0;
+            a->ai.state = 0;
+            a->coll.flags = 0x88;
+            return;
+        }
+        if (p->spr.id == 7 && p->spr.mark == 1) {
+            a->unk_46f = 0;
+            a->coll.flags = 0x88;
+            a->ai.phase++;
+        }
+        if (p->ai.phase != 4) return;
+        a->unk_46f = 0;
+        a->ai.state = 0;
+        a->coll.flags = 0x88;
+        const double x = a->pos[0];                                     /* fstp qword */
+        a->pos[0] = xf32((long double)x - x87_fcos(a->heading) * 0x1.99999ap-4);   /* 0x455cd0; qword 0x52fde0 */
+        const double z = a->pos[2];
+        a->pos[2] = xf32((long double)z - x87_fsin(a->heading) * 0x1.99999ap-4);   /* 0x455cc0 */
+        return;
+    }
+    case 2: {
+        a->flags16c &= ~1u;
+        a->unk_46f = 1;
+        const long double k = 0x1.aaaaaap-2;                            /* qword 0x5314f8: (double)0.41666666f */
+        const float v0 = xf32((long double)v[0] * k);
+        const float v1 = xf32((long double)v[1] * k);
+        const float v2 = xf32(k * v[2]);
+        a->ai.phase++;
+        v[0] = v0;
+        v[1] = v1;
+        v[2] = v2;
+        return;
+    }
+    case 3: {
+        v[0] = xf32((long double)v[0] + 0.0);
+        v[1] = xf32((long double)v[1] - 0x1.0b9af8p-6);                 /* qword 0x5314f0 */
+        v[2] = xf32(0.0 + (long double)v[2]);
+        if (1.0f > a->ai.unk_6bc) {
+            a->ai.phase = 4;
+            chan_motion(&a->spr, 8, 0);
+            return;
+        }
+        float d[3];
+        memcpy(&d[0], &v[0], 4);
+        d[1] = xf32((long double)v[1] - 0x1.99999ap-4);                 /* qword 0x52fde0 */
+        memcpy(&d[2], &v[2], 4);
+        gray ray;
+        ray_init(&ray, a->pos, d);
+        if (!ray_cast_c(&ray)) {
+            a->pos[0] = xf32((long double)a->pos[0] + v[0]);
+            a->pos[1] = xf32((long double)v[1] + a->pos[1]);
+            a->pos[2] = xf32((long double)v[2] + a->pos[2]);
+            return;
+        }
+        const float dot = xf32(((long double)v[1] * ray.n[1] + (long double)v[0] * ray.n[0]) + (long double)v[2] * ray.n[2]);
+        const float k = xf32((long double)dot * -2.0);                  /* qword 0x531488 */
+        const float r0 = xf32((long double)ray.n[0] * k);
+        const float r1 = xf32((long double)ray.n[1] * k);
+        const float r2 = xf32((long double)k * ray.n[2]);
+        v[0] = xf32((long double)v[0] + r0);
+        v[1] = xf32((long double)v[1] + r1);
+        v[2] = xf32((long double)v[2] + r2);
+        v[0] = xf32((long double)v[0] * 0x1.333334p-2);                 /* qword 0x5311d8: (double)0.3f */
+        v[1] = xf32((long double)v[1] * 0x1.333334p-2);
+        v[2] = xf32(0x1.333334p-2 * (long double)v[2]);
+        a->ai.timer = (int32_t)((uint32_t)a->ai.timer + 1u);
+        if ((uint32_t)a->ai.timer > 2u) {
+            a->ai.phase = 4;
+            chan_motion(&a->spr, 8, 0);
+        }
+        return;
+    }
+    case 4:
+        a->ai.wait = 1;
+        ai_aim(a, 1);
+        ai_face(a, a->ai.vec, a->ai.mv.turn);
+        ai_walk(a, 0, 0);
+        return;
+    }
 }
 
 /* FUN_004657f0 (thiscall; EAX junk): record 0x19, a warden — its summons at level 0x22 (see warden) */

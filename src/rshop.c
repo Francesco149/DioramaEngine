@@ -252,3 +252,46 @@ void sh_draw(void *unused, const void *wnd)
     }
     if (!*((uint8_t *)M(RM_TOP) + 0xb4)) draw(M(RM_TOP), 8);
 }
+
+/* FUN_0040d600 (thiscall on the upgrade result's panel: +0 its state, four channels from +0x10): the state 0; every channel's
+ * colours 0, 0; then each render mode 0x24041 and sprite texture 5 with its rectangle of the sheet — the panel (0, 0, 0.66015625,
+ * 0.3828125), the cue (0, 0.8515625, 0.13671875, 0.9375; blinking at rate 8), the two marks (0, 0.9375, 0.125, 1) and (0.125,
+ * 0.9375, 0.25, 1) (.rdata 0x52d66c..0x52d684) */
+void sh_ures_reset(void *p)
+{
+    uint8_t *o = p;
+    rchannel *c0 = (rchannel *)(o + 0x10), *c1 = (rchannel *)(o + 0xbc), *c2 = (rchannel *)(o + 0x168), *c3 = (rchannel *)(o + 0x214);
+    memset(o, 0, 4);
+    rs_channel_colors(c0, 0, 0);
+    rs_channel_colors(c1, 0, 0);
+    rs_channel_colors(c2, 0, 0);
+    rs_channel_colors(c3, 0, 0);
+    rs_channel_mode(c0, 0x24041u);
+    rs_channel_tex_id(c0, 5);
+    rs_channel_uv(c0, 0.0f, 0.0f, 0x1.52p-1f, 0x1.88p-2f);
+    rs_channel_mode(c1, 0x24041u);
+    rs_channel_tex_id(c1, 5);
+    rs_channel_uv(c1, 0.0f, 0x1.b4p-1f, 0x1.18p-3f, 0x1.ep-1f);
+    rs_channel_blink(c1, 1, 8);
+    rs_channel_mode(c2, 0x24041u);
+    rs_channel_tex_id(c2, 5);
+    rs_channel_uv(c2, 0.0f, 0x1.ep-1f, 0x1p-3f, 1.0f);
+    rs_channel_mode(c3, 0x24041u);
+    rs_channel_tex_id(c3, 5);
+    rs_channel_uv(c3, 0x1p-3f, 0x1.ep-1f, 0x1p-2f, 1.0f);
+}
+
+/* FUN_00416c70 (thiscall on the item window's icon block): its two channels off-screen at (640, 480) 32 × 32, the big icon
+ * (+0x9B8) at (74, 134) 80 × 80, fit mode 2 / 0, render mode 0x24041, the whole texture, white (specular 0); +0xA68 0 */
+void sh_icon_reset(void *p)
+{
+    uint8_t *o = p;
+    rs_channel_rect((rchannel *)o, 640.0f, 480.0f, 32.0f, 32.0f, 2, 0);
+    rs_channel_rect((rchannel *)(o + 0xac), 640.0f, 480.0f, 32.0f, 32.0f, 2, 0);
+    rchannel *b = (rchannel *)(o + 0x9b8);
+    rs_channel_rect(b, 74.0f, 134.0f, 80.0f, 80.0f, 2, 0);
+    rs_channel_mode(b, 0x24041u);
+    rs_channel_uv(b, 0.0f, 0.0f, 1.0f, 1.0f);
+    rs_channel_colors(b, 0xffffffu, 0);
+    memset(o + 0xa68, 0, 4);
+}

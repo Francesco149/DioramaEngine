@@ -152,6 +152,8 @@ typedef struct gcast_sweep_refs {         /* the sweep's lists (retail addresses
 extern gcast_sweep_refs g_gcast_sweep;
 
 uint8_t sweep_meshes(gsweep *s);          /* FUN_00437020 (cdecl; AL: push ends (0, 0, 0)) */
+uint8_t sweep_meshes_c(gsweep *s);        /* FUN_00437220 (cdecl; EAX 0 / 1): col_c's twin (no put-back, no identity shortcut) */
+void mesh_sweep_c(gmeshobj *m, gsweep *s);                            /* FUN_0048ed80 (thiscall, retn 4) */
 void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *m);   /* FUN_00436040 (thiscall, retn 0Ch) */
 void sweep_to_world(gsweep *s, const D3DMATRIX *m);                   /* FUN_004360d0 (thiscall, retn 4) */
 void sweep_set(gsweep *s, const float *a, const float *b);            /* FUN_00436130 (thiscall, retn 8) */

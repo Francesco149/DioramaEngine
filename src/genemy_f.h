@@ -83,6 +83,7 @@ void enemy_ai68(gplayer *a);              /* FUN_0045d3d0 (thiscall) */
 void enemy_ai69(gplayer *a);              /* FUN_0045dc50 (thiscall) */
 void enemy_ai70(gplayer *a);              /* FUN_0045e310 (thiscall) */
 void enemy_ai18(gplayer *a);              /* FUN_00462250 (thiscall) */
+void enemy_ai27(gplayer *a);              /* FUN_00465160 (thiscall) */
 void enemy_ai28(gplayer *a);              /* FUN_004657f0 (thiscall) */
 void enemy_ai29(gplayer *a);              /* FUN_00465eb0 (thiscall) */
 void enemy_ai38(gplayer *a);              /* FUN_00467d10 (thiscall) */

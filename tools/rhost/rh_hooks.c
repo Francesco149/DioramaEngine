@@ -99,6 +99,7 @@
 #include "geffect.h"
 #include "gdamage.h"
 #include "genemy_f.h"
+#include "gaim.h"
 #include "genemy_e.h"
 #include "gscript.h"
 #include "genemy.h"
@@ -189,7 +190,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_FX_PLACE, H_PSYS_INIT, H_PSYS_RING, H_RAND_CONE, H_VEC_TURN, H_BASIS_FROM, H_ROT_AXES, H_FX_RSCALE, H_EFFECT_NEW, H_PARTICLE_NEW,
        H_GOBASE_INIT,
        H_GS_PLAY, H_GS_PLAY_AT, H_GS_LOAD, H_GS_QUEUE, H_GS_QUEUE_AT, H_GS_SLOT, H_GS_RESTORE, H_GS_BANK_LOAD, H_GS_BANK_CREATE, H_GS_VOICE_CTOR, H_GS_VOICE_INIT, H_GS_EAX, H_GS_WAVE_LOAD, H_GS_WAVE_FREE, H_GS_WAVE_UPLOAD,
-       H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49,
+       H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49, H_EN27, H_AIM_TURN, H_AIM_THROW, H_ATAN2_F,
+       H_CH_TARGET, H_CH_OFFSET, H_CH_RETARGET, H_LANTERN_DRAW, H_CH_BLINK, H_SH_URES_RESET, H_SH_ICON_RESET,
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
@@ -810,7 +812,24 @@ static uint32_t gate_sp_particle(int k)
     return g_gc_esp[g_gc_n - 1] - 0xc;
 }
 static void b_pstep(void *sys, void *p) { const uint32_t v[1] = { A(p) }; gate_call(0x42a760u, gate_sp_particle(0), A(sys), v, 1); }
-static void b_p48fe50(void *p) { gate_call(0x48fe50u, gate_sp_particle(1), A(p), NULL, 0); }
+/* 0x48fe50, ported (particle_sweep: no gates of its own but its hit 0x48fb20, at that call's entry: sub esp,0D0h; push esi; 3
+ * argument pushes — entry − 0xe4) */
+static uint32_t g_psw_e;                  /* 0x48fe50's entry ESP while its port runs */
+static void b_p48fe50(void *p)
+{
+    const uint32_t sv = g_psw_e;
+    g_psw_e = gate_sp_particle(1) - 4;
+    particle_sweep(p);
+    g_psw_e = sv;
+}
+static int32_t b_psw_hit(void *o, int32_t a, const void *b, const void *c)
+{
+    if (!g_psw_e) rh_fatal("gates: 0x48fe50's hit outside it");
+    gc_push(GC_DMG, g_psw_e - 0xe4);
+    const int32_t r = particle_hit(o, a, b, c);
+    gc_pop();
+    return r;
+}
 static void b_phit(void *a, void *p, const float *at, float r)   /* the port's hit test, its entry context */
 {
     gc_push(GC_HIT, gate_sp_particle(2) - 0x14);
@@ -1736,7 +1755,7 @@ static void post_sweep(hframe *f)
  * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
  * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
  * replace only */
-static long g_en[55];
+static long g_en[56];
 static void rep_en(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1797,6 +1816,7 @@ static void rep_en(hframe *f)
     case H_EN38: g_en[52]++; enemy_ai38(a); break;
     case H_EN45: g_en[53]++; enemy_ai45(a); break;
     case H_EN49: g_en[54]++; enemy_ai49(a); break;
+    case H_EN27: g_en[55]++; enemy_ai27(a); break;
     }
     gc_pop();
 }
@@ -2310,8 +2330,8 @@ static void post_ang(hframe *f)
  * entry's): what makes one port function with fixed call offsets stand for 63 retail ones */
 static void check_actor_shells(void)
 {
-    static const uint16_t len[4] = { 243, 236, 258, 258 };
-    uint32_t ref[4] = { 0 };
+    static const uint16_t len[AS_FORMS] = { 243, 236, 258, 258, 250 };
+    uint32_t ref[AS_FORMS] = { 0 };
     for (int k = 0; k < AS_N; k++) if (!ref[g_actor_shells[k].kind]) ref[g_actor_shells[k].kind] = g_actor_shells[k].va;
     for (int k = 0; k < AS_N; k++) {
         const gactor_shell *sh = &g_actor_shells[k];
@@ -2460,6 +2480,8 @@ static void bind_port(void)
                             (uint8_t *)(uintptr_t)0x5798ccu, (void (*)(drawrec *, uint32_t))(uintptr_t)0x442af0u,
                             (void (*)(drawrec *, uint32_t))(uintptr_t)0x4429d0u };
     g_gfade_calls = (gfade_calls){ b_map_change };
+    g_glantern = (glantern_refs){ (gplayer *const *)(uintptr_t)0x578a80u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x5780ccu,
+                                  (const float *)(uintptr_t)0x579998u, (const uint8_t *)(uintptr_t)0x5da36au, (const uint32_t *)(uintptr_t)0x579a0cu };
     g_gupdate = (gupdate_refs){ (uint8_t *)(uintptr_t)0x577d07u, (uint8_t *)(uintptr_t)0x577d06u, (uint8_t *)(uintptr_t)0x578c00u,
                                 (uint8_t *)(uintptr_t)0x577d02u, (const uint8_t *)(uintptr_t)0x5799b8u, (int32_t *)(uintptr_t)0x579d0cu,
                                 (int32_t *)(uintptr_t)0x579cf0u, (const int32_t *)(uintptr_t)0x579cf4u, (const float *)(uintptr_t)0x579a6cu,
@@ -2620,7 +2642,7 @@ static void bind_port(void)
     g_gmesh_calls = (gmesh_calls){ b_anim_step, b_anim_pose, b_mesh_draw_now };
     g_gdisp = (gdisp_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u };
     g_gdisp_calls = (gdisp_calls){ b_script_run, b_demo_state, b_actor_state, b_xx_state };
-    g_gparticle_calls = (gparticle_calls){ b_pstep, b_p48fe50, b_phit };
+    g_gparticle_calls = (gparticle_calls){ b_pstep, b_p48fe50, b_phit, b_psw_hit };
     bind_gparticle();
     g_gwnd = (gwnd_refs){ (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
                           (void (*)(drawrec *, uint32_t))(uintptr_t)0x49c450u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x49d520u };
@@ -5031,6 +5053,117 @@ static void post_inv_sqrt(hframe *f)
 static void rep_inv_sqrt(hframe *f) { f->r_st0 = inv_sqrt(a_f32(f->a[0])); }
 static void rep_ani_free(hframe *f) { ani_file *a = (ani_file *)(uintptr_t)f->ecx; g_af[0]++; g_af[1] += a->data != 0; ani_free(a); }
 
+/* the vector turn / the throw's aim (gaim.c; cdecl): shadow on copies of the inputs (out may alias v), out and AL compared;
+ * replace. The atan2 wrapper (st0) and the channel setters 0x424670 / 0x4246e0 / 0x424740 (thiscall; shadow: the channel as
+ * retail left it kept, the port run on the one before, compared, retail's put back) */
+static long g_aim[6];   /* turn, throw (reachable), atan2, target, offset, retarget */
+static long g_lantern;  /* the lantern's draws (0x437f50, a draw callback: entry hook) */
+static void rep_lantern(hframe *f) { g_lantern++; lantern_draw((drawrec *)(uintptr_t)f->a[0], f->a[1]); }
+static void pre_aim(hframe *f)
+{
+    if (!(f->buf = malloc(64))) return;
+    float *v = f->buf;
+    if (f->h == &H[H_AIM_TURN]) {
+        memcpy(v, (const void *)(uintptr_t)f->a[1], 12); memcpy(v + 3, (const void *)(uintptr_t)f->a[2], 12);
+        memcpy(v + 6, (const void *)(uintptr_t)f->a[3], 12); memcpy(v + 9, (const void *)(uintptr_t)f->a[0], 12);
+    } else {
+        memcpy(v, (const void *)(uintptr_t)f->a[3], 12); memcpy(v + 3, (const void *)(uintptr_t)f->a[4], 12);
+        memcpy(v + 9, (const void *)(uintptr_t)f->a[0], 12);
+    }
+}
+static void post_aim(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    float *v = f->buf, out[3];
+    memcpy(out, v + 9, 12);
+    f->h->compared++;
+    const uint32_t *ro = (const uint32_t *)(uintptr_t)f->a[0];
+    if (f->h == &H[H_AIM_TURN]) {
+        aim_turn(out, v, v + 3, v + 6, arg_f32(f, 4));
+        if (memcmp(out, ro, 12)) diverged(f->h, "(max %g): retail %08x %08x %08x", arg_f32(f, 4), ro[0], ro[1], ro[2]);
+    } else {
+        const uint8_t r = aim_throw(out, arg_f32(f, 1), arg_f32(f, 2), v, v + 3, (uint8_t)f->a[5]);
+        if (r != (uint8_t)f->r_eax || memcmp(out, ro, 12))
+            diverged(f->h, "(speed %g g %g high %u): retail %u port %u", arg_f32(f, 1), arg_f32(f, 2), f->a[5] & 0xff, f->r_eax & 0xff, r);
+    }
+}
+static void rep_aim(hframe *f)
+{
+    switch (f->h - H) {
+    case H_AIM_TURN:
+        g_aim[0]++;
+        aim_turn((float *)(uintptr_t)f->a[0], (const float *)(uintptr_t)f->a[1], (const float *)(uintptr_t)f->a[2], (const float *)(uintptr_t)f->a[3],
+                 arg_f32(f, 4));
+        break;
+    case H_AIM_THROW: {
+        const uint8_t r = aim_throw((float *)(uintptr_t)f->a[0], arg_f32(f, 1), arg_f32(f, 2), (const float *)(uintptr_t)f->a[3],
+                                    (const float *)(uintptr_t)f->a[4], (uint8_t)f->a[5]);
+        g_aim[1] += r;
+        f->r_eax = (f->r_eax & ~0xffu) | r;
+        break;
+    }
+    case H_ATAN2_F: g_aim[2]++; f->r_st0 = atan2_f(arg_f32(f, 0), arg_f32(f, 1)); break;
+    case H_CH_TARGET:
+        g_aim[3]++;
+        rs_channel_target((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3), arg_f32(f, 4), arg_f32(f, 5),
+                          (int32_t)f->a[6], (int32_t)f->a[7]);
+        break;
+    case H_CH_OFFSET: g_aim[4]++; rs_channel_offset((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3)); break;
+    default:
+        g_aim[5]++;
+        rs_channel_retarget((rchannel *)(uintptr_t)f->ecx, arg_f32(f, 0), arg_f32(f, 1), arg_f32(f, 2), arg_f32(f, 3), arg_f32(f, 4), arg_f32(f, 5));
+        break;
+    }
+}
+static void post_atan2(hframe *f)
+{
+    const double st0 = f->r_st0;
+    const double p = atan2_f(arg_f32(f, 0), arg_f32(f, 1));
+    f->h->compared++;
+    if (memcmp(&st0, &p, 8)) diverged(f->h, "(%08x %08x): retail %.9g port %.9g", f->a[0], f->a[1], st0, p);
+}
+static void pre_ch(hframe *f) { if ((f->buf = malloc(sizeof(rchannel)))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, sizeof(rchannel)); }
+static void post_ch(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rchannel ret;
+    memcpy(&ret, (void *)(uintptr_t)f->ecx, sizeof ret);
+    memcpy((void *)(uintptr_t)f->ecx, f->buf, sizeof ret);
+    rep_aim(f);
+    g_aim[3 + (f->h - &H[H_CH_TARGET])]--;
+    f->h->compared++;
+    if (memcmp(&ret, (void *)(uintptr_t)f->ecx, sizeof ret)) diverged(f->h, "channel %08x", f->ecx);
+    memcpy((void *)(uintptr_t)f->ecx, &ret, sizeof ret);
+}
+/* the channel blink 0x424800 and the shop's channel resets 0x40d600 / 0x416c70 (thiscall): shadow — the object as retail
+ * left it kept, the port run on the bytes before, compared, retail's put back — and replace */
+static long g_shr[3];
+static size_t shr_n(hframe *f) { return f->h == &H[H_CH_BLINK] ? sizeof(rchannel) : f->h == &H[H_SH_URES_RESET] ? 0x2c0 : 0xa6c; }
+static void rep_shr(hframe *f)
+{
+    void *o = (void *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_CH_BLINK: g_shr[0]++; rs_channel_blink(o, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_SH_URES_RESET: g_shr[1]++; sh_ures_reset(o); break;
+    default: g_shr[2]++; sh_icon_reset(o); break;
+    }
+}
+static void pre_shr(hframe *f) { const size_t n = shr_n(f); if ((f->buf = malloc(n))) memcpy(f->buf, (void *)(uintptr_t)f->ecx, n); }
+static void post_shr(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    const size_t n = shr_n(f);
+    uint8_t *ret = malloc(n);
+    if (!ret) { f->h->skipped++; return; }
+    memcpy(ret, (void *)(uintptr_t)f->ecx, n);
+    memcpy((void *)(uintptr_t)f->ecx, f->buf, n);
+    rep_shr(f);
+    g_shr[f->h - &H[H_CH_BLINK]]--;
+    f->h->compared++;
+    if (memcmp(ret, (void *)(uintptr_t)f->ecx, n)) diverged(f->h, "object %08x", f->ecx);
+    memcpy((void *)(uintptr_t)f->ecx, ret, n);
+    free(ret);
+}
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -5753,6 +5886,17 @@ static hook_t H[H_N] = {
     [H_EN18]           = { "enemy_ai18",        0x462250u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN28]           = { "enemy_ai28",        0x4657f0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN29]           = { "enemy_ai29",        0x465eb0u, 0, NULL, NULL, rep_en, .entry = 1 },
+    [H_EN27]           = { "enemy_ai27",        0x465160u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_AIM_TURN]       = { "aim_turn",          0x41f8a0u, 0, pre_aim, post_aim, rep_aim },
+    [H_AIM_THROW]      = { "aim_throw",         0x41fdc0u, 0, pre_aim, post_aim, rep_aim },
+    [H_ATAN2_F]        = { "atan2_f",           0x434ba0u, 0, NULL, post_atan2, rep_aim, .fret = 1 },
+    [H_CH_TARGET]      = { "rs_channel_target", 0x424670u, 0x20, pre_ch, post_ch, rep_aim },
+    [H_CH_OFFSET]      = { "rs_channel_offset", 0x4246e0u, 0x10, pre_ch, post_ch, rep_aim },
+    [H_CH_RETARGET]    = { "rs_channel_retarget", 0x424740u, 0x18, pre_ch, post_ch, rep_aim },
+    [H_LANTERN_DRAW]   = { "lantern_draw",      0x437f50u, 0, NULL, NULL, rep_lantern, .entry = 1 },
+    [H_CH_BLINK]       = { "rs_channel_blink",  0x424800u, 8, pre_shr, post_shr, rep_shr },
+    [H_SH_URES_RESET]  = { "sh_ures_reset",     0x40d600u, 0, pre_shr, post_shr, rep_shr },
+    [H_SH_ICON_RESET]  = { "sh_icon_reset",     0x416c70u, 0, pre_shr, post_shr, rep_shr },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6033,6 +6177,8 @@ void rh_hooks_report(void)
         rh_log("hook-note fx_bill_draw near %ld far-dimmed %ld far-lit %ld; shadows %ld\n", g_bill[0], g_bill[1], g_bill[2], g_bill[3]);
     if (H[H_TITLE_PREVIEW].mode == 2) rh_log("hook-note title_preview_draw calls %ld\n", g_tprev);
     if (H[H_FLASH_DRAW].mode == 2) rh_log("hook-note flash_draw calls %ld texture-bound %ld\n", g_flash[0], g_flash[1]);
+    if (H[H_LANTERN_DRAW].mode == 2) rh_log("hook-note lantern_draw calls %ld\n", g_lantern);
+    if (H[H_CH_BLINK].mode == 2) rh_log("hook-note shop resets: blink %ld result panel %ld icons %ld\n", g_shr[0], g_shr[1], g_shr[2]);
     if (H[H_BANNER_DRAW].mode == 2) rh_log("hook-note banner_draw fading-in %ld opaque %ld fading-out %ld alt %ld x-fitted %ld\n", g_ban[0], g_ban[1], g_ban[2], g_ban[3], g_ban[4]);
     if (H[H_LOCUS_DRAW].mode == 2) rh_log("hook-note locus_draw calls %ld no-frames %ld blended %ld dimmed %ld\n", g_loc[0], g_loc[1], g_loc[2], g_loc[4]);
     if (H[H_DIALOG_DRAW].mode == 2)
@@ -6103,7 +6249,7 @@ void rh_hooks_report(void)
     if (H[H_EN4].mode)
         rh_log("hook-note enemy ai (e) e4 %ld e8 %ld e22 %ld e23 %ld e33 %ld e48 %ld e64 %ld e65 %ld e66 %ld e67 %ld\n", g_en[35], g_en[36], g_en[37], g_en[38], g_en[39], g_en[40], g_en[41], g_en[42], g_en[43], g_en[44]);
     if (H[H_EN59].mode)
-        rh_log("hook-note enemy ai (f) e59 %ld e68 %ld e69 %ld e70 %ld e18 %ld e28 %ld e29 %ld e38 %ld e45 %ld e49 %ld\n", g_en[45], g_en[46], g_en[47], g_en[48], g_en[49], g_en[50], g_en[51], g_en[52], g_en[53], g_en[54]);
+        rh_log("hook-note enemy ai (f) e59 %ld e68 %ld e69 %ld e70 %ld e18 %ld e28 %ld e29 %ld e38 %ld e45 %ld e49 %ld e27 %ld\n", g_en[45], g_en[46], g_en[47], g_en[48], g_en[49], g_en[50], g_en[51], g_en[52], g_en[53], g_en[54], g_en[55]);
     if (H[H_GS_PLAY].mode)
         rh_log("hook-note sound play %ld at %ld load %ld queue %ld at %ld slot %ld restore %ld bank-load %ld bank-create %ld voice %ld/%ld eax %ld "
                "wave load %ld free %ld upload %ld\n", g_gsd[0], g_gsd[1], g_gsd[2], g_gsd[3], g_gsd[4], g_gsd[5], g_gsd[6], g_gsd[7], g_gsd[8],
@@ -6215,7 +6361,10 @@ void rh_hooks_report(void)
         rh_log("hook-note dispatchers script %ld demo %ld actor %ld xx %ld; gates run %ld demo %ld actor %ld xx %ld\n",
                g_dsg[4], g_dsg[5], g_dsg[6], g_dsg[7], g_dsg[0], g_dsg[1], g_dsg[2], g_dsg[3]);
     if (H[H_PARTICLE_UPDATE].mode == 2)
-        rh_log("hook-note particle_update replaced %ld gates step %ld 48fe50 %ld hit %ld\n", g_ptg[3], g_ptg[0], g_ptg[1], g_ptg[2]);
+        rh_log("hook-note particle_update replaced %ld gates step %ld 48fe50 (port) %ld hit %ld\n", g_ptg[3], g_ptg[0], g_ptg[1], g_ptg[2]);
+    if (H[H_AIM_TURN].mode == 2 || H[H_CH_TARGET].mode == 2)
+        rh_log("hook-note aim turn %ld throw (reached) %ld atan2 %ld; channel target %ld offset %ld retarget %ld\n", g_aim[0], g_aim[1], g_aim[2],
+               g_aim[3], g_aim[4], g_aim[5]);
     if (H[H_MESH_UPDATE].mode == 2)
         rh_log("hook-note mesh_update replaced %ld via the port anim %ld pose %ld draw %ld\n", g_msg[3], g_msg[0], g_msg[1], g_msg[2]);
     if (H[H_MAIN2_UPDATE].mode == 2 || H[H_SHOP2_UPDATE].mode == 2)
