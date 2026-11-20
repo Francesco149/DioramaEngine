@@ -767,3 +767,14 @@ burst draws its sixteen directions x, z, then y; b 6's stop stores the dispatche
 bombs (b 7 / 8) hatch their actor facing the player by atan2(dx, dz) in degrees (the actors' heading), the rest of the update
 turning by atan2(z, x) in radians; b 15 / 22 test the class by the vtable's slot 0 (`0x426bf0`, +0x10) before b 22 tints
 its owner.
+
+## 71. A NaN world's lights come from stack garbage
+
+`FUN_004da020` (`rs_upload_lights`: light terms 4 and 2 into a draw's object space → c19 / c22) inverts the world
+matrix into its 64-byte local with `D3DXMatrixInverse` and never checks the result. On a singular or NaN matrix the
+native d3dx9_43 returns NULL and **writes neither the output nor the determinant** (measured 2026-11-20 on the desktop:
+all-`ffc00000` input → NULL, output untouched; an all-zero input the same); the two `D3DXVec4Transform`s then read
+whatever the stack holds. Seen in leg-04b's Zonplas fight (f33816 on, 39 frames in groups 45 apart): one mesh drawn with an
+all-NaN world — identical in retail and port, so the state hash agrees — whose c19 / c22 came out `ffc00000` in retail and
+`ffffffff` from the port's hook stack. The draw is invisible (NaN positions); only the D3D stream sees it. rhost's
+uninit-fix zeroes the local after the prologue in every run (`0x4da029`); the port zeroes its `inv`.

@@ -6,7 +6,7 @@
  * where a port function calls retail code (draw callbacks under the port's flush run on the hook
  * stack: different stack addresses in the garbage). Each site below zeroes exactly the bytes retail
  * leaves uninitialized, in EVERY run (pure included: the corpus is blessed with them), so pure and
- * hybrid runs are comparable. The bytes carry no meaning in retail (engine quirks #10, #14, #15, #65).
+ * hybrid runs are comparable. The bytes carry no meaning in retail (engine quirks #10, #14, #15, #65, #71).
  * --no-uninit-fix keeps raw retail behaviour. Every site checks the original bytes first. */
 #include "rhost.h"
 
@@ -43,6 +43,13 @@ static const uninit_site SITES[] = {
       { 0x57, 0x51, 0x50, 0x8D, 0x7C, 0x24, 0x10, 0xB9, 0x19, 0x00, 0x00, 0x00, 0x31, 0xC0, 0xF3, 0xAB,
         0x58, 0x59, 0x5F }, 19 },
       /* push edi; push ecx; push eax; lea edi,[esp+0x10]; mov ecx,25; xor eax,eax; rep stosd; pop eax; pop ecx; pop edi */
+    /* quirk #71: FUN_004da020 (the lights into a world's object space) inverts the world into its 64-byte local
+     * [esp+0x20]; D3DXMatrixInverse leaves it unwritten on a singular / NaN matrix (returns NULL), and c19 / c22 are
+     * then transformed from stack garbage: zero the local after the prologue (eax / ecx / edi kept) */
+    { "dx9", "4da020 inverse local", 0x4da029u, 6, { 0x8B, 0x45, 0x08, 0x50, 0x6A, 0x00 }, { 0 },
+      { 0x57, 0x51, 0x50, 0x8D, 0x7C, 0x24, 0x2C, 0xB9, 0x10, 0x00, 0x00, 0x00, 0x31, 0xC0, 0xF3, 0xAB,
+        0x58, 0x59, 0x5F }, 19 },
+      /* push edi; push ecx; push eax; lea edi,[esp+0x2c]; mov ecx,16; xor eax,eax; rep stosd; pop eax; pop ecx; pop edi */
 };
 
 int rh_uninit_install(void)

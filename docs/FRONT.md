@@ -56,7 +56,10 @@ become the corpus the hybrid (and later the standalone) is gated on.
   corkscrews, weaves, the lob home, the floor-hugger, the bombs that hatch actors, the heal pickups, the grab) with the
   water line's ripples `0x4b1ea0`, the scorch decal `0x4aa610`, sub 30's set-up `0x4a2650`, the y rotation `0x420050`; entry
   hook, every callee ported (contexts only, `tools/rhost/rh_gxx17.inc`). leg-04a hybrid: 6,814 updates (b 5 6,089, b 6 725),
-  24 landing bursts, 1,408 trail effects → = pure. Unrun: b 0–4, 7–22 (the bombs, the heals, b 21's grab). Quirk #70.
+  24 landing bursts, 1,408 trail effects → = pure. leg-04b (2026-11-20, Zonplas): b 0 1,040, b 6 336, b 8 2,520, b 9 31,200,
+  b 10 10,350 → = pure after two x87 fixes (the bounce dot's grouping `(n.x v.x + n.y v.y) + n.z v.z`, b 4's sine stored a
+  float) and quirk #71 (a NaN world's lights from stack garbage: uninit-fix `0x4da029`, corpus re-blessed). Unrun: b 1–4, 7,
+  11–22 (the bombs, the heals, b 21's grab). Quirk #70.
 - ☐ **★ NEXT:** leg 4 = walkthrough §5–6 (Canaan Plains → Grana-Vallis → ⚔ Zonplas → Brillante: sword switching, the
   second sword's upgrades, Wing of Alma warps, accessory slot, game over → Retry once). rd gaps (drivers' reports):
   expression token limit 598 (`pad(px…)` fails), `ram read` hex only, `rd eval` prints addresses as floats, `tap` lacks

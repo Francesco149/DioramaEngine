@@ -274,7 +274,12 @@ static uint32_t arg_key(uint32_t v, uint32_t hw0, uint32_t hw1)
     return v;
 }
 static uint64_t g_hd; static uint32_t g_dmask;   /* px_log: the data hash, which arguments it covers */
-static void dptr(const uint32_t *a, int i, size_t n) { g_hd = ptr_hash(g_hd, a[i], n); g_dmask |= 1u << i; }
+static uint32_t g_dlp[2], g_dln[2], g_dlc;   /* --d3d-log: the first two data arguments (pointer, bytes), printed */
+static void dptr(const uint32_t *a, int i, size_t n)
+{
+    g_hd = ptr_hash(g_hd, a[i], n); g_dmask |= 1u << i;
+    if (g_dlc < 2) { g_dlp[g_dlc] = a[i]; g_dln[g_dlc] = (uint32_t)n; g_dlc++; }
+}
 static uint32_t g_last_ret;   /* retail's return address of the proxied call in flight (px_log: sp[0]) */
 static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
 {
@@ -289,7 +294,7 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     int na = D3DTAB_ARGS[k][s];
     uint64_t h = mix64(mix64(0x6a09e667f3bcc908ull, id), sp[1]);
     uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);
-    g_hd = 0; g_dmask = 0;
+    g_hd = 0; g_dmask = 0; g_dlc = 0;
     if (k == K_DEV) switch (s) {
     case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; g_hd = hash_bytes(g_hd, &pp, sizeof pp); break; }
     case 17: dptr(a, 0, 16); dptr(a, 1, 16); break;
@@ -337,6 +342,13 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
         fprintf(g_log_f, "f%u @%06x %s#%u.%s(", g_frame, sp[0], KNAME[k], self->serial, D3DTAB_NAME[k][s]);
         for (int i = 0; i < na; i++) fprintf(g_log_f, i ? " %08x" : "%08x", a[i]);
         fprintf(g_log_f, ") %016llx\n", (unsigned long long)h);
+        for (uint32_t d = 0; d < g_dlc; d++) {   /* the data the hash covers (first 64 bytes; floats as bits) */
+            if (!g_dlp[d]) continue;
+            uint32_t n = g_dln[d] < 64 ? g_dln[d] : 64;
+            fprintf(g_log_f, "  arg[%u]", g_dln[d]);
+            for (uint32_t i = 0; i + 4 <= n; i += 4) { uint32_t w; memcpy(&w, (const uint8_t *)(uintptr_t)g_dlp[d] + i, 4); fprintf(g_log_f, " %08x", w); }
+            fprintf(g_log_f, "\n");
+        }
     }
     if (k == K_DEV && s == 17) {   /* Present: the frame is complete (g_frame = Presents before this one) */
         if (g_stream_f) fprintf(g_stream_f, "%u %u %016llx\n", g_frame, g_fcalls, (unsigned long long)g_fh);

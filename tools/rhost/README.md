@@ -132,7 +132,7 @@ Unlock/UnlockRect the bytes retail wrote into the mapped region (texture rows = 
 pixel, never pitch padding) fold into a per-frame hash: `d3d_stream.txt` = one line
 `frame calls hash` per Present, `RESULT … d3d=` the hash over all frames, `det --d3d` compares two
 runs frame by frame. `--d3d-log A-B` writes every call of frames A..B to `d3d_log.txt` with
-retail's return address (`@va`) and the bytes of each unlocked region. The rendering gate: a
+retail's return address (`@va`), the bytes of each unlocked region and, under a call, the first 64 bytes of its first two data arguments (`arg[n]`: constants, matrices, viewports … as hex words). The rendering gate: a
 hybrid run must reproduce pure retail's stream. Slot names and argument counts come from the
 toolchain's `d3d9.h` (`gen_d3dtab.py` → `rh_d3dtab.h`).
 
@@ -191,7 +191,7 @@ port's `ani_get` directly (context = the draw's entry ESP; `0x401cd0`'s entry = 
 call sites pushing one argument).
 
 **Uninit-fix (`rh_uninit.c`, OpenSummoners origin):** sites where retail copies uninitialized
-bytes into state or the D3D stream are zeroed in every run (quirks #10, #14, #15, #65; the corpus is
+bytes into state or the D3D stream are zeroed in every run (quirks #10, #14, #15, #65, #71; the corpus is
 blessed with them; `--no-uninit-fix` = raw retail). Census recipe for the next one: per-100-frame
 `--hash-every` pure vs hybrid → `--dump-at` both → `rhs.py` → `--watch-write VA@F` on a differing
 dword → read the writer.

@@ -1,6 +1,7 @@
 /* rxform.c — per-draw vertex-shader constants. See rxform.h. The matrix / vector math is D3DX
  * (d3dx9_43.dll, the same CPU-dispatched DLL retail imports); retail never aliases a D3DX output
  * with an input except where noted, and neither does the port. */
+#include <string.h>
 #include <d3dx9math.h>
 #include "rxform.h"
 #include "rstate.h"
@@ -34,10 +35,13 @@ HRESULT rs_upload_world(const D3DMATRIX *world)
 }
 
 /* FUN_004da020: light terms 4 and 2 into the world's object space, normalized: c19 (w forced to 1)
- * and c22. The normalizes run in place, as retail's. */
+ * and c22. The normalizes run in place, as retail's. A singular / NaN world: D3DXMatrixInverse returns
+ * NULL and leaves `inv` unwritten — retail transforms its stack garbage (engine quirk #71; rhost's
+ * uninit-fix zeroes retail's local in every run): the port's starts zeroed. */
 HRESULT rs_upload_lights(const D3DMATRIX *world)
 {
     D3DXMATRIX inv;
+    memset(&inv, 0, sizeof inv);
     D3DXVECTOR4 a, b;
     D3DXMatrixInverse(&inv, NULL, (const D3DXMATRIX *)world);
     D3DXVec4Transform(&a, (const D3DXVECTOR4 *)g_scene->light[4], &inv);
