@@ -60,11 +60,18 @@ become the corpus the hybrid (and later the standalone) is gated on.
   b 10 10,350 → = pure after two x87 fixes (the bounce dot's grouping `(n.x v.x + n.y v.y) + n.z v.z`, b 4's sine stored a
   float) and quirk #71 (a NaN world's lights from stack garbage: uninit-fix `0x4da029`, corpus re-blessed). Unrun: b 1–4, 7,
   11–22 (the bombs, the heals, b 21's grab). Quirk #70.
-- ☐ **★ NEXT:** leg 4 = walkthrough §5–6 (Canaan Plains → Grana-Vallis → ⚔ Zonplas → Brillante: sword switching, the
-  second sword's upgrades, Wing of Alma warps, accessory slot, game over → Retry once). rd gaps (drivers' reports):
-  expression token limit 598 (`pad(px…)` fails), `ram read` hex only, `rd eval` prints addresses as floats, `tap` lacks
-  `--watch`, a search drops `ram mark`; drivers' helper scripts (map exits, live actors, waypoints) → `rd` commands.
-  Screen text (`0x4dfcd0`) still absent.
+- ✅ leg-05a (2026-11-20, agent driver, 47,647 frames from leg-04b's slot 13): Brillante Lv2 → Lv4 at Leav, Olha's Seed of
+  Defense, Wing warps, the Ruins of Lost Time (Wooden Bracelet, Herb, Heavy Belt, Galba Hand), Explosion cast (motion 268),
+  Croix's shop, slot 16 at the Ruins Depths monument, Lv19. rd check PASS, verify MATCH; det -n 3 --d3d PASS; blessed;
+  hybrid = pure (sub 17 b 1 21,621 / b 6 7,091 / b 17 9,060 updates newly run).
+- ☐ **★ NEXT:** leg-05b from leg-05a's slot 16 (`tools/drive/tasks/leg-05a-ruins.md` "Not done"): grind first — Ud-Meiyu
+  DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
+  Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05
+  checkpoint `in67` (f44531) died at f45367: `c0000005 at eip 75eb78b9 (write 00000000)` (a system DLL; `-j 2` ran clean;
+  `drive/runs/leg05/ended-20261120-194612.log`). rd gaps (drivers' reports): shell calls cut at ~175 s (long searches in
+  the background), `--apply-best` leaves the run mid-air / mid-hit, no room-geometry view (maps 64 / 65 / 67 cost many
+  looks); earlier: expression token limit 598, `ram read` hex only, a search drops `ram mark`. Screen text (`0x4dfcd0`)
+  still absent.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as

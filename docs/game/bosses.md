@@ -45,3 +45,9 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   hatched fliers swarm when eggs are left (one lost line: 42 → 0 HP in ~100 frames). Flag 205 (0x579dfc) = 1 at the kill
   frame; Lv18→19 on the kill; then 157 "Grana Inside Fell": Jue's scene, Brillante on the upper ledge (`Obtained
   Brillante.`).
+- [RD leg05] Ud-Meiyu (map 80 "Ruins Boss", N of the 75 Boss Font monument): walk N up the hex path (the lava beside it
+  burns ~4 a tick — 88 HP lost walking into it); `Obtained Mirror Fragment.` (item 50) ≈(0.7, y1.8, 16.7) → scene
+  (~1,250 frames of Z) → boss_on 1, bosshp 800 (Normal confirmed). Its object = pool 4's first live one: **STR 165, DEF
+  175**, resistances 0. At Lv19 / STR 136 (Brillante Lv4 + Galba Hand) damage = pow(STR,.66)·(STR − 171.5 + 10 + atk_add)
+  /22.92 ≤ 0 even for up-thrusts: not fought (rewound to the save). Needs ≈ STR 160+ (Lv22+ and Brillante Lv6, or the
+  guide's Lv25 + Lv6 swords) for ~20 a hit.

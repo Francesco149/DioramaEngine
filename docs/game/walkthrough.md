@@ -126,6 +126,73 @@ Ruined City of Kishgal → the Ark of Napishtim.
 3. Warp to Rehdan. Moonset Shore: talk to Isha. Village: Ord's house (N), then Olha (talk twice, show the fragment) → **Seed of Defense**.
 4. 🔑 Mythos Path: Brillante opens the **big red gate** (north wall of Geis's arena). Go W → Ruins of Lost Time.
 
+- [RD leg05] Leav (map 116, talk from ≈(2.3, 0.5) facing L): `Temper sword` → list (cursor s32 0x5b53c0: 0 Livart, 1
+  Brillante) → Brillante 1→2 (5 Emel), 2→3 (13 Emel): 26 → 8 Emel. Magic Talisman (1,300 G) not affordable at 824 G;
+  Xaxon side quest skipped. Wing of Alma used from inside Leav's shop works.
+- [RD leg05] Wing → Rehdan (warp_cur 0) → arrive map 22 (−8.7, −1.6). Olha = Altar Room (map 17, Olha at (0, y8, 127)):
+  1st talk = greeting, 2nd talk → `Adol gave a Mirror Fragment…` → Seed of Defense (item 24) ~950 frames of text later
+  (count −1 → 1); used from Inventory → 0. Isha / Ord not visited (not needed for the gate).
+- [RD leg05] Wing → Rehdan's 2nd place (Fountain of Prayer) → map 39 (5.1, −21.7); N exit → Mythos 81 → 83 → 84 → 85 (Geis's
+  arena). Red gate: walk to (0, 4), `U` + `Z` → `Suddenly, Adol's sword…` scene (~500 frames, Z through) → N exit → 90
+  "Undersea Yellow Door" → its W exit (−11, 0.5) → **58 Ruins Entrance** (arrive (10.5, 7)). Monument ≈(1.5, 13): walk in =
+  heal; `UL` + `Z` = save (place `Ruins - Entrance`). Maps 58..75 = the Ruins (59 Stairwell, 60 Collapsed Hall 1, 61 Fall 1,
+  62 Odd Room, 63 Statue Hall, … 66 Manju Room, 70 Treasure Room, 72–74 Damage Side/Room/Hallway, 75 Boss Font).
+- [RD leg05] 60 Collapsed Hall 1 (arrive (15.5, y6.6, −9.5) from 59): walkways over a void; falling = map 61. Kind-24 =
+  the **laser enemies** (93 HP, a horizontal purple beam, ~44 damage a hit at Lv19 / DEF ~110): ground combos do **0**
+  (no damage), only down-thrusts land (8–18, criticals). Getting hit and landing hits both add 50 to the worn sword's
+  gauge (code: `ghit.c` hit_player, `gdamage.c`), full = 3000 for every sword.
+- [RD leg05] CORRECTION (the "0 damage" cause, in state): kind-24 DEF = 151 (STR 151, 93 HP), kind-15 (90 HP, Odd Room)
+  DEF 137. Damage = pow(STR, .66) × (STR − 0.98·DEF + 10 + atk_add) / 22.92 (0x46ce00): Adol Lv19 STR 119 (Brillante
+  Lv3) / 123 (Livart Lv4) does **0** with ground combos; only criticals (+10 STR, ×2) and up/down-thrusts (atk_add)
+  land (8–18). A kill: 406 Exp, 22 G at Lv19 (~2,900 frames, ~130 HP lost). Arriving at the leg-4 end state (Lv19, swords
+  Lv4/3, 8 Emel) is far below the guide's "both swords Lv5" — the Galba Hand (STR +10, DEF −10) first.
+  A landed hit adds gauge only with damage > 0 (`gdamage.c`); a hit TAKEN adds 100 (2 × 50).
+- [RD leg05] Room objects: chests are GoMesh (pool 12, `u32(0x559d38+12*0x24+8)` live[]; position at obj+0x50/54/58).
+  60: chest (−22.5, y−5, 16.5) = **Wild Fowl Meat** (drop off the N walkway at x≈−1, z≈15 to the y−3.9 path, W, jump
+  the gap at x≈−18). Falling off anywhere → 61 Fall 1 (17 kind-24). 61's W exit (−36, −15.7) → 62 Odd Room (kind-15 ×13,
+  kind-24 ×2): chest (−10.25, y2.75, −8.25) = **Herb** (open facing U); climb to its upper exit (17.5, y23, 0.9) → 60.
+- [RD leg05] **Heavy Belt**: on 60's N walkway walk E to (32, 51) (just W of the door to 63), `D` off the edge where
+  the spike is missing → lands in 61's high ledge (23, y5.8, −11.3); chest (20, y4, −11) (open facing L). The ledge's
+  only way out on foot is 61 → 62 → climb; the Wing of Alma (map cursor: 1 Fountain, `U` → 0 Rehdan, `U` → 3 Ruins
+  of Lost Time → `Entrance`) back to 58 is quicker and heals at the monument.
+- [RD leg05] 60's N walkway E end → 63 Statue Hall (= the guide's spiked laser corridor: kind-20 ×5 DEF 154, kind-24 ×3)
+  → E exit (76, 22.8) → 64 Collapsed Hall 2 (arrive (−25, y−2.9, 2.3); exits 71 E (73.9, 2.1), 69 NE (61.5, 33.7), 70 NW
+  (4.5, 33.7)). The **4 pillars** = a 2×2 fall box at (35.1, y−11.5, −9.9) (the exit list's 65 kill-box #6): a dash-jump
+  search into it → 65 Fall 2, landing on a high ledge (21.9, y18.3, 3.3) beside the **Galba Hand** chest (23.15, 17.25,
+  3.25; open facing R). Equipped: STR 121 → 129, DEF 129 → 117 (preview `121↑129 / 129↓117`). 65's floor (y≈0) has
+  4 kind-32 (48 HP, **DEF 99**): ~2 combos each with STR 129, **423 Exp** each — the first enemies here Lv19 can kill.
+  65's other exits: 66 (22, y19.6, 19.4) = Manju Room (Majunun, skipped: no fresh save there), 64 (−11.1, y16.6, 42.6).
+- [RD leg05] Brillante's magic (C, full gauge) = motion 268: Adol bursts in flames around himself (strip f31972–32036);
+  the gauge (f32 0x57a0cc) 3000 → 0 the frame it fires. Short range: kind-21 ~4 units away took nothing.
+- [RD leg05] Kind-32 kills drop **Emel** (8 → 68 after 3 kills, picked up walking) and ~22 G each. Wing → Port Rimorge
+  `Coast` → town; Leav: Brillante 3→4 for 34 Emel (`Lv. 3→4`, `STR+ 37→44`, `Sharpened the sword. Gained Flame
+  element.`; STR 129 → 136). **Croix** answers from (1.59, 8.26) — where walking at the stall's left front stops — facing
+  `U` + Z (`Croix` `*sigh*...`), then `Buy/Sell` (2nd row); bought 2 Herb + 1 Honey (912 → 12 G).
+- [RD leg05] Route through 64 per [CS] (clearer than [ABF] here): from the W door jump the gap E, then a U — S, E past
+  the 4 pillars' S side (≈(40, y−2.2, −19)), N — to the E exit 71 (73.9, 2.1) "Connecting Room" (a ring) → 67 Collapsed
+  Hall 3 (huge stairs, **Bloody Nail** behind them) → 69 Passage → ends on 64's N edge at the **Accessory Slot** chest
+  (GoMesh at (63.5, y−4, 27.75)); 64's other odd mesh (32.75, y−4, 15.75) = likely the Capla Water chest. Then N of the
+  stairs → passage → 72–74 lava rooms (floor 4 dmg × 5/s; hug a wall) → monument → 75/80 boss.
+- [RD leg05] 71 Connecting Room: arrive (−14, y−0.2, 4); a kind-32 (Exp 423) + a kind-46 Zecros (99 HP, DEF 167); E exit
+  (18.8, 4.3) → 67 Collapsed Hall 3 (arrive (−22.5, y1.6, 0)): exits 72 N (0, y19.9, 116) = lava rooms / boss, 69 W upper
+  (−28.2, y7.8, 26.7), falls → 68. Bloody Nail chest = GoMesh (6, y5.5, 28.25), right of the big stairs; the top of the
+  stairs is at y≈12 (z 18–26).
+- [RD leg05] 67: walk E along the z≈0 walkway to (−1, 0), then straight N up the central stairs (x≈−1) → top y 12 at
+  z≈30; a Zecros (kind 46, DEF 167) on the bridge at (0, y11.3, 31.8) hit for **62** in one go (71 → 9) — jump past it;
+  bridge N → 72 (arrive (0, −41)): 3 Zecros + a kind-32, W exit (−28.5, −0.3) → 73 lava room (arrive (14.5, 4.25);
+  2 kind-21, 2 Zecros; W exit (−18.8, 4.3)) → 74 (arrive (10.5, −32); 8 Zecros + 3 kind-21 down a corridor; N exit
+  (0, 19.9)) → **75 Boss Font**: monument (GoMesh (0, 0, 11); walk in from the S = heal; facing `U` + Z = save, place
+  `Ruins - Depths`), N exit (0.1, 19.6) (walk round the monument's E side) → 80 "Ruins Boss": a hex path N over lava.
+  Searches got through 72–74 at Lv19 with 168 HP, arriving with 30–51 HP each time.
+- [RD leg05] Grinding for Ud-Meiyu (not done in leg 5a): kind-32 Geidoirs (48 HP, DEF 99, 423 Exp at Lv19, sometimes
+  ~20 Emel) are the only Ruins enemies Lv19 kills: 4 in 65, 1 in 71, 1 at the W end of 72. **68 Fall 3 Mark** (fall off
+  67's lower walkways; NOT from the spiked bridge) = a hex hill with 7 kind-32 and an exit back up to 67 at (0.2, y20, 33)
+  — a respawn loop, but there a white one took `0` and hit for 38 ([CS]: they drop their guard only after ~6 hits in a
+  row); untested further. 65's floor → back up to 64 was not found by searches (hex pillars; py ≤ 8.5 of 16.6): leave by
+  the Wing. Wing targets: Ruins `Entrance` (seen) and presumably `Depths` (75 touched; not yet seen in the Wing list).
+- [RD leg05] Equip: Accessory slot's list = 5×4 grid (Wooden Bracelet row 1 col 1, Sylphen Boots row 4 col 3); Bracelet
+  worn → STR 119 → 121.
+
 ## 8. Ruins of Lost Time
 1. 💾 entrance. W, down long stairs → huge room (⚠ edges). N, drop → 💎 Wild Fowl Meat (left). Drop off the edge; W room top-left → 💎 Herb. Climb, go E.
 2. Before the door E, drop S where a spike is missing → 💎 **Heavy Belt**. Back up, enter the room E: long spiked corridor with laser enemies = **grind spot**: **Lv24–25**, **6,200 G**, **460 Emel** (jump while running; down-thrust).

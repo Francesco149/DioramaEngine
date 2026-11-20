@@ -273,5 +273,53 @@
  "boss2": {
   "expr": "u32(u32(0x559d38+3*0x24+8)) if u32(0x559d38+3*0x24+0xc) else 0",
   "note": "GP_BOSS2 pool's first live object (Zonplas): +0x50/+0x54/+0x58 position; hovers at y=5 [RD leg04]"
+ },
+ "ruins_map": {
+  "expr": "58",
+  "note": "Ruins of Lost Time entrance map record ('Ruins Entrance', s_20/s_2001; monument (≈1.5, 13), place 'Ruins - Entrance'), reached from Mythos 85's red gate → 90's W exit; Ruins = maps 58..80 (75 Boss Font monument 'Ruins - Depths', 80 Ruins Boss) [RD leg05]"
+ },
+ "bgauge": {
+  "expr": "f32(0x57a0cc)",
+  "note": "Brillante's boost (magic) gauge (0x57a0c8 [1]); full = 3000 for every sword (tab[n]+1); +50 per damaging hit with it worn, +100 per hit taken; C fires Explosion and zeroes it [RD leg05]"
+ },
+ "bgfull": {
+  "expr": "s32(0x57a0dc)",
+  "note": "Brillante gauge full flag (0x57a0d8 [1]); 1 = C usable [RD leg05]"
+ },
+ "explosion_cast": {
+  "expr": "s32(player+0x8e8) == 268 if player else 0",
+  "note": "Brillante's sword magic firing: the player's motion (spr +0x870, id +0x78) = its boost motion 268 (pls_boost_mot[1] 261/268/275, 0x4501a0 with boost); C with bgfull; bgauge 3000 -> 0 the same frame (leg05 f31975: a burst of flame around Adol, strip) [RD leg05]"
+ },
+ "pmot": {
+  "expr": "s32(player+0x8e8)",
+  "note": "the player's motion id (gplayer spr +0x870, gchan id +0x78): 1 walk, 2 lunge/attack start, 3 airborne (the plunge needs Z on it), 268 Brillante magic, 269 Brillante dash (jump), 270 Brillante plunge, 278 Brillante air attack [RD leg05]"
+ },
+ "vy": {
+  "expr": "f32(player+0x94)",
+  "note": "player vertical velocity per frame (gplayer vel[1]) [RD leg05]"
+ },
+ "onground": {
+  "expr": "u8(player+0x46c)",
+  "note": "player on the ground (gplayer +0x46C) [RD leg05]"
+ },
+ "galba_hand": {
+  "expr": "s32(0x579ac8 + 4*41)",
+  "note": "item 41 'Galba Hand' count (0x579ac8 + 4*41): STR +10 / DEF -10; chest in 65 Ruins Fall 2 (via 64's 4-pillar fall box) [RD leg05]"
+ },
+ "heavy_belt": {
+  "expr": "s32(0x579ac8 + 4*44)",
+  "note": "item 44 'Heavy Belt' count; chest on 61's high ledge (drop S from 60's N walkway at x≈32) [RD leg05]"
+ },
+ "mirror2": {
+  "expr": "s32(0x579ac8 + 4*50)",
+  "note": "item 50 (2nd 'Mirror Fragment') count: 1 after `Obtained Mirror Fragment.` in 80 Ruins Boss, which starts Ud-Meiyu (boss_on 1, bosshp 800) [RD leg05]"
+ },
+ "udmeiyu": {
+  "expr": "u32(u32(0x559d38+4*0x24+8)) if u32(0x559d38+4*0x24+0xc) else 0",
+  "note": "Ud-Meiyu: pool 4's first live object in map 80 — +0xD8 hp 800, +0xDC STR 165, +0xE0 DEF 175 (Normal), resistances +0xEC.. 0 [RD leg05]"
+ },
+ "saved_depths": {
+  "expr": "s32(0x572e48+0xA8*7) == 1 and u16(0x572e48+0xA8*7+0x4c) == 0x6544 and u16(0x572e48+0xA8*7+0x4e) == 0x7470",
+  "note": "save row 8 of the shown page (page 2 = No.16) valid with place 'Ruins - Depths' ('Dept' at +0x4C) — leg05's save at the 75 Boss Font monument [RD leg05]"
  }
 }

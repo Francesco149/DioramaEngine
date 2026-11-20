@@ -44,6 +44,10 @@ ini (`0x406960` reads them [EXE]); **the rhost profile's ini decides what is liv
 | Sword switch | S / D or 1 / 2 / 3 | swap element mid-fight; locked out until you own 2 swords |
 | Sword magic | C when gauge full | §2 |
 | Use item | V | heals with the readied item (not in Catastrophe) |
+- [RD leg05] **Dash jump** in state: `R*2 .*3 ZX*2` (tap 2 frames, release 3, Z+X together 2 frames) from standing
+  → player motion `s32(player+0x8e8)` 2 → **269** (Brillante worn) → 3 (airborne); ~8 units along x in ~44 frames vs ~6.4
+  for a running jump. The plunge (down-thrust) needs the airborne motion 3 at the Z edge (`gplstate.c` pl_attack):
+  Z pressed while `pmot == 3` and falling. vy = f32(player+0x94), on_ground = u8(player+0x46c).
 - Enemies/bosses taking **0 damage** = Adol too weak → level / upgrade sword / switch sword [SNK][F815].
 - Some enemies are "black" (invisible/invulnerable) until you wear the **Rainbow Fragment**; shelled fliers in
   Limewater Cave are invulnerable without the **Bell of Silence** [SNK][ABF].
