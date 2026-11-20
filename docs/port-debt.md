@@ -72,7 +72,7 @@
 | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:49 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file |
 | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
-| `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:517 | a difficulty past 3 makes retail read the .rdata after its |
+| `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:522 | a difficulty past 3 makes retail read the .rdata after its |
 | `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:45 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |
 | `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:55 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
@@ -91,7 +91,7 @@
 | `upgrade-texts` | stub | `0x52d568` | src/rshop.c:22 | the upgrade result texts (.rdata game text, never committed; the |
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:124 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not |
-| `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:117 | a light count past the block (retail reads |
+| `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads |
 | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |
 | `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:85 | the linked CRT's atof, not VC9's (differs only where the two |
 | `cpu-detect` | stub | `0x4ed790` | src/system.c:102 | CPUID feature detection (and whatever it selects) |

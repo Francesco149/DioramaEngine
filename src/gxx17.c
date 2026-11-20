@@ -115,6 +115,11 @@ static void at_add(gxx_proj *p, const float *v)
     p->at[1] = xf32((long double)p->at[1] + v[1]);
     p->at[2] = xf32((long double)p->at[2] + v[2]);
 }
+/* a hit's n · v, retail's grouping at every cast (x87: (n.x v.x + n.y v.y) + n.z v.z), a float */
+static float hit_dot(const gray *r, const float *v)
+{
+    return xf32(((long double)r->n[0] * v[0] + (long double)r->n[1] * v[1]) + (long double)r->n[2] * v[2]);
+}
 /* a hit from behind (dot < 0): the point 99.5 % of the way to the hit; v += n × (dot × −2) (each a float); d = unit(v) */
 static void reflect(gxx_proj *p, const gray *r, float *v, float dot)
 {
@@ -165,7 +170,7 @@ static void weave(gxx *o)
     vec3_normalize(w, w);
     const uint32_t a = p->n * trunc64(p->f19) % 360u;
     const float ang = xf32((long double)(int32_t)a * PI_D / 180.0);
-    const long double sn = x87_fsin(ang);
+    const float sn = xf32(x87_fsin(ang));                               /* 0x4b19a0's st0, stored a float */
     const float amp = xf32((long double)p->f20 * sn);
     w[0] = xf32((long double)amp * w[0]);
     w[1] = xf32((long double)amp * w[1]);
@@ -292,7 +297,7 @@ static void b_fall_bounce(gxx *o, int homing)           /* b 1 / 2 (0x4b2603 / 0
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[2] * v[2] + (long double)r.n[0] * v[0] + (long double)r.n[1] * v[1]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 reflect(p, &r, v, dot);
                 slow(p, v, 0.75);                                         /* .rdata 0x52f928 */
@@ -417,7 +422,7 @@ static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): boun
         gray rb;
         ray_init(&rb, p->at, v);
         if (ray_cast_b(&rb)) {
-            const float dot = xf32((long double)rb.n[0] * v[0] + (long double)rb.n[1] * v[1] + (long double)rb.n[2] * v[2]);
+            const float dot = hit_dot(&rb, v);
             if (dot < 0.0f) {                                             /* water: a splash */
                 ripple_spawn(p->at, 2.5f, 0x100);                         /* .rdata 0x530cb8 */
                 g_gxx17_calls.fx_bomb(166, p->at, s_zero3, s_ones3, 0, 0, 0, 0.0f, 1.0f, 0, 0, -1);
@@ -427,7 +432,7 @@ static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): boun
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[0] * v[0] + (long double)r.n[1] * v[1] + (long double)r.n[2] * v[2]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 xx_dust(7, 0x192, 0xc0bda684u, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
                 reflect(p, &r, v, dot);
@@ -481,7 +486,7 @@ static void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the 
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[2] * v[2] + (long double)r.n[0] * v[0] + (long double)r.n[1] * v[1]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 reflect(p, &r, v, dot);
                 slow(p, v, p->phase ? (long double)0x1.99999ap-2f : (long double)0x1.333334p-1f);   /* 0.4 / 0.6 */
@@ -554,7 +559,7 @@ static void b_skip(gxx *o)                              /* b 9 (0x4b44ee): bounc
     gray r;
     ray_init(&r, p->at, v);
     if (ray_cast_c(&r)) {
-        const float dot = xf32((long double)r.n[2] * v[2] + (long double)r.n[0] * v[0] + (long double)r.n[1] * v[1]);
+        const float dot = hit_dot(&r, v);
         if (dot < 0.0f) {
             reflect(p, &r, v, dot);
             slow(p, v, 0.75);
@@ -682,7 +687,7 @@ static void b_crack(gxx *o)                             /* b 13 (0x4b5209): fall
     gray r;
     ray_init(&r, p->at, v);
     if (!ray_cast_c(&r)) return;
-    const float dot = xf32((long double)r.n[0] * v[0] + (long double)r.n[1] * v[1] + (long double)r.n[2] * v[2]);
+    const float dot = hit_dot(&r, v);
     if (!(dot < 0.0f)) return;
     p->fx->check = 1;
     p->at[0] = xf32(((long double)r.hit[0] - p->at[0]) * C995 + p->at[0]);
@@ -718,7 +723,7 @@ static void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9):
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[0] * v[0] + (long double)r.n[1] * v[1] + (long double)r.n[2] * v[2]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) p->fx->check = 1;
         }
     }
@@ -780,7 +785,7 @@ static void b_burst(gxx *o)                             /* b 16 (0x4b5a29): a co
     gray r;
     ray_init(&r, p->at, v);
     if (ray_cast_c(&r)) {
-        const float dot = xf32((long double)r.n[2] * v[2] + (long double)r.n[1] * v[1] + (long double)r.n[0] * v[0]);
+        const float dot = hit_dot(&r, v);
         if (dot < 0.0f) {
             reflect(p, &r, v, dot);
             slow(p, v, 0.75);
@@ -810,7 +815,7 @@ static void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lo
     gray rb;
     ray_init(&rb, p->at, v);
     if (ray_cast_b(&rb)) {
-        const float dot = xf32((long double)rb.n[0] * v[0] + (long double)rb.n[1] * v[1] + (long double)rb.n[2] * v[2]);
+        const float dot = hit_dot(&rb, v);
         if (dot < 0.0f) {
             p->f12 = xf32((long double)p->f12 * 0.5);                     /* qword 0x52dab8 */
             p->f10 = xf32(0.5 * (long double)p->f10);
@@ -823,7 +828,7 @@ static void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lo
     gray r;
     ray_init(&r, p->at, v);
     if (ray_cast_c(&r)) {
-        const float dot = xf32((long double)r.n[0] * v[0] + (long double)r.n[1] * v[1] + (long double)r.n[2] * v[2]);
+        const float dot = hit_dot(&r, v);
         if (dot < 0.0f) {
             p->f12 = 0.0f;
             p->f10 = 0.0f;
@@ -870,7 +875,7 @@ static void b_pop(gxx *o)                               /* b 18 (0x4b657b): a co
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[0] * v[0] + (long double)r.n[1] * v[1] + (long double)r.n[2] * v[2]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 p->f12 = 0.0f;
                 p->f10 = 0.0f;
@@ -934,7 +939,7 @@ static void b_skim(gxx *o)                              /* b 20 (0x4b22b2): boun
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
-            const float dot = xf32((long double)r.n[2] * v[2] + (long double)r.n[0] * v[0] + (long double)r.n[1] * v[1]);
+            const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 reflect(p, &r, v, dot);
                 slow(p, v, 0.75);
