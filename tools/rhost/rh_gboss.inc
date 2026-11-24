@@ -10,11 +10,18 @@
  * target 0x4b9e00 (5 scrub-before sites). The CRT's pow (0x42e7d0) is the port's crt_ci_pow. */
 #include "gboss1.h"
 #include "gboss2.h"
+#include "gboss3.h"
+#include "gwnddemo.h"
+#include "gcache.h"
 
 static const struct { int kind, parent; uint32_t depth, mask; } BS_PARENT[] = {
     { GC_B1THINK, GC_B1UPD, 0xcc, 0 },     /* 0x470115 */
     { GC_BAWARD, GC_B1THINK, 0x20, 0 },    /* 0x46fea0 */
     { GC_BAWARD, GC_B2UPD, 0x134, ~15u },  /* 0x473e61 */
+    { GC_B3THINK, GC_B3UPD, 0x34, 0 },     /* 0x4779f2 */
+    { GC_BAWARD, GC_B3THINK, 0x4c, 0 },    /* 0x4769d6 */
+    { GC_B3CRACK, GC_B3THINK, 0x48, 0 },   /* 0x47772c */
+    { GC_B3DTOR, GC_B3DEL, 0x4, 0 },       /* 0x476693 */
 };
 static int bs_try(int kind, uint32_t *out, int depth)
 {
@@ -28,7 +35,7 @@ static int bs_try(int kind, uint32_t *out, int depth)
     }
     return 0;
 }
-static long g_bs[32];
+static long g_bs[40];
 /* the ESP retail has at a call site of `kind`'s function (before its arguments are pushed: + 4 × n) */
 static uint32_t bs_site(int k, int kind, uint32_t mask, uint32_t depth, uint32_t n, const char *what)
 {
@@ -110,8 +117,85 @@ static int32_t b_bs2_target(gxx_mirror *m, int32_t w, int32_t h, float a, float 
 #define I32P(a) ((int32_t *)(uintptr_t)(a))
 #define F32P(a) ((float *)(uintptr_t)(a))
 #define U32P(a) ((uint32_t *)(uintptr_t)(a))
+/* GoBoss3 (no aligned frames but the set-up's: 8) */
+BS_FX(b_bs3_fx_die, 21, GC_B3UPD, 0, 0x68, "0x47811a → 0x429a20")
+BS_FX(b_bs3_fx_burst, 22, GC_B3UPD, 0, 0x68, "0x478390 → 0x429a20")
+BS_DECAL(b_bs3_decal_rt, 23, GC_B3UPD, 0, 0x4c, "0x478593 → 0x431990")
+BS_DECAL(b_bs3_decal, 24, GC_B3UPD, 0, 0x4c, "0x478621 → 0x431990")
+BS_FX(b_bs3_fx_idle, 25, GC_B3THINK, 0, 0x78, "0x476acf → 0x429a20")
+BS_FX(b_bs3_fx_act2, 25, GC_B3THINK, 0, 0x78, "0x476c63 → 0x429a20")
+BS_FX(b_bs3_fx_act3, 25, GC_B3THINK, 0, 0x78, "0x476d6a → 0x429a20")
+BS_FX(b_bs3_fx_ring, 26, GC_B3THINK, 0, 0x78, "0x476e76.. → 0x429a20")
+BS_FX(b_bs3_fx_pool, 25, GC_B3THINK, 0, 0x78, "0x477507 → 0x429a20")
+static void *b_bs3_shot(struct gplayer *o, int32_t b, int32_t kd, float x, float y, float z, float dx, float dy, float dz, float f10, float f11,
+                        float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19, float f20, float f21, float f22)
+{
+    gc_push(GC_XN_PROJ, bs_site(27, GC_B3THINK, 0, 0xa0, 22, "0x477722 → 0x4b1fd0") - 88u - 4u);
+    void *r = xx_projectile(o, b, kd, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22);
+    gc_pop();
+    return r;
+}
+BS_FX(b_bs3_fx_crack, 28, GC_B3CRACK, 0, 0x68, "0x475fc9 → 0x429a20")
+static void b_bs3_anim(ranim_ctl *c, rmesh_ctx *ctx, uint32_t fl)
+{ const uint32_t v[2] = { A(ctx), fl }; gate_call(0x4e8b10u, bs_site(29, GC_B3SETUP, ~7u, 0x57c, 2, "0x475aaa → 0x4e8b10"), A(c), v, 2); }
+static int32_t b_bs3_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{
+    const uint32_t v[6] = { (uint32_t)w, (uint32_t)h, bs_f(a), bs_f(b), bs_f(c), bs_f(d) };
+    return (int32_t)gate_call(0x4b9e00u, bs_site(30, GC_B3SETUP, ~7u, 0x58c, 6, "0x475d6e → 0x4b9e00"), A(m), v, 6);
+}
+static void b_bs3_mesh(void *mesh, const char *model, const float *pos, const float *scale, const float *rot, uint32_t flags, int32_t type,
+                       int32_t a, const uint8_t *b, const uint8_t *c, const uint8_t *d)
+{
+    gc_push(GC_DWMESH, bs_site(31, GC_B3FLOOR, 0, 0x70, 10, "0x475eee → 0x48f1c0") - 40u - 4u);
+    mesh_setup(mesh, model, pos, scale, rot, flags, type, a, b, c, d);
+    gc_pop();
+}
+static void b_bs3_mirror_free(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(32, GC_B3DTOR, 0, 0x28, 0, "0x47585b → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs3_mirror_free2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(33, GC_B3DTOR, 0, 0x28, 0, "0x475867 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs3_ctl_free(ranim_ctl *c) { gate_call(0x4e85a0u, bs_site(34, GC_B3DTOR, 0, 0x28, 0, "0x475883 → 0x4e85a0"), A(c), NULL, 0); }
+static void b_bs3_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(35, GC_B3DTOR, 0, 0x30, 2, "0x475739.. → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
+static void b_bs3_queue(void *q, const int32_t *d, uint32_t n, void *boss)
+{ const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(36, GC_B3CMD, 0, 0xc, 3, "0x495a61 → 0x48d520"), A(q), v, 3); }
+
 static void gboss_bind(void)
 {
+    g_bs3.paused = (__typeof__(g_bs3.paused))(uintptr_t)0x577d07u;
+    g_bs3.whole = (__typeof__(g_bs3.whole))(uintptr_t)0x578c01u;
+    g_bs3.follow = (__typeof__(g_bs3.follow))(uintptr_t)0x578c00u;
+    g_bs3.players = (__typeof__(g_bs3.players))(uintptr_t)0x578a80u;
+    g_bs3.hud = (__typeof__(g_bs3.hud))(uintptr_t)0x567788u;
+    g_bs3.ta_run = (__typeof__(g_bs3.ta_run))(uintptr_t)0x579cf4u;
+    g_bs3.won = (__typeof__(g_bs3.won))(uintptr_t)0x579e18u;
+    g_bs3.boss_on = (__typeof__(g_bs3.boss_on))(uintptr_t)0x579c5cu;
+    g_bs3.shake_amp = (__typeof__(g_bs3.shake_amp))(uintptr_t)0x579960u;
+    g_bs3.shake_n = (__typeof__(g_bs3.shake_n))(uintptr_t)0x579978u;
+    g_bs3.seq = (__typeof__(g_bs3.seq))(uintptr_t)0x5a1270u;
+    g_bs3.guard = (__typeof__(g_bs3.guard))(uintptr_t)0x5a1298u;
+    g_bs3.att_idle = (__typeof__(g_bs3.att_idle))(uintptr_t)0x5a128cu;
+    g_bs3.att_act2 = (__typeof__(g_bs3.att_act2))(uintptr_t)0x5a1280u;
+    g_bs3.att_act3 = (__typeof__(g_bs3.att_act3))(uintptr_t)0x5a1274u;
+    g_bs3.tiles = (__typeof__(g_bs3.tiles))(uintptr_t)0x5a0b00u;
+    g_bs3.env_tex = (__typeof__(g_bs3.env_tex))(uintptr_t)0x5e2788u;
+    g_bs3.env_def = (__typeof__(g_bs3.env_def))(uintptr_t)0x5780fcu;
+    g_bs3.mirror_tex = (__typeof__(g_bs3.mirror_tex))(uintptr_t)0x5e6190u;
+    g_bs3.load_code = (__typeof__(g_bs3.load_code))(uintptr_t)0x5e64ccu;
+    g_bs3.up = (__typeof__(g_bs3.up))(uintptr_t)0x569a88u;
+    g_bs3.fwd = (__typeof__(g_bs3.fwd))(uintptr_t)0x569aacu;
+    g_bs3.vt = (__typeof__(g_bs3.vt))(uintptr_t)0x53226cu;
+    g_bs3.kinds = (__typeof__(g_bs3.kinds))(uintptr_t)0x531ad0u;
+    g_bs3.aim = (__typeof__(g_bs3.aim))(uintptr_t)0x531e88u;
+    g_bs3.ring = (__typeof__(g_bs3.ring))(uintptr_t)0x53231cu;
+    g_bs3.ring_dmg = (__typeof__(g_bs3.ring_dmg))(uintptr_t)0x532308u;
+    g_bs3.spot_vol = (__typeof__(g_bs3.spot_vol))(uintptr_t)0x532364u;
+    g_bs3.spot_of = (__typeof__(g_bs3.spot_of))(uintptr_t)0x532384u;
+    g_bs3.tile_models = (__typeof__(g_bs3.tile_models))(uintptr_t)0x567f0cu;
+    g_bs3.sounds = (__typeof__(g_bs3.sounds))(uintptr_t)0x532278u;
+    g_bs3.draw_cb = (__typeof__(g_bs3.draw_cb))(uintptr_t)0x476610u;
+    g_bs3_calls = (bs3_calls){ b_bs3_fx_die, b_bs3_fx_burst, b_bs3_decal_rt, b_bs3_decal, b_bs3_fx_idle, b_bs3_fx_act2, b_bs3_fx_act3,
+                               { b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring,
+                                 b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring },
+                               b_bs3_fx_pool, b_bs3_shot, b_bs3_fx_crack, b_bs3_anim, b_bs3_target, b_bs3_mesh, b_bs3_mirror_free,
+                               b_bs3_mirror_free2, b_bs3_ctl_free, b_bs3_queue, b_bs3_release };
     g_bs1 = (bs1_refs){ U8(0x577d07u), U8(0x578c01u), U8(0x578c00u), (gplayer *const *)(uintptr_t)0x578a80u, I32P(0x579cdcu), I32P(0x579c5cu),
                         I32P(0x579cf0u), I32P(0x579cf4u), I32P(0x579d60u), F32P(0x579964u), I32P(0x579978u), U32P(0x5a0ae8u), U32P(0x5b8fa8u),
                         (const uint8_t *const *)(uintptr_t)0x578a98u, (const gestat_curve *)(uintptr_t)0x578ac0u, F32P(0x569a88u),
@@ -155,6 +239,19 @@ static void rep_bs(hframe *f)
     case H_BS_BLUR: blur_centre_at(P(0)); break;
     case H_BS_FSIN: f->r_st0 = (double)boss2_fsin(bs_af(f->a[0])); break;
     case H_BS_FCOS: f->r_st0 = (double)boss2_fcos(bs_af(f->a[0])); break;
+    case H_BS_B3TX: f->r_st0 = boss3_tile_x((int32_t)f->a[0]); break;
+    case H_BS_B3TZ: f->r_st0 = boss3_tile_z((int32_t)f->a[0]); break;
+    case H_BS_B3UPD: gc_push(GC_B3UPD, f->esp); boss3_update(o); gc_pop(); break;
+    case H_BS_B3THINK: gc_push(GC_B3THINK, f->esp); boss3_think(o); gc_pop(); break;
+    case H_BS_B3NEXT: boss3_next(o); break;
+    case H_BS_B3AIM: f->r_eax = (uint32_t)boss3_aim(o); break;
+    case H_BS_B3CRACK: gc_push(GC_B3CRACK, f->esp); boss3_crack(o); gc_pop(); break;
+    case H_BS_B3FLOOR: gc_push(GC_B3FLOOR, f->esp); boss3_floor(); gc_pop(); break;
+    case H_BS_B3SETUP: gc_push(GC_B3SETUP, f->esp); boss3_setup(o); gc_pop(); break;
+    case H_BS_B3NEW: f->r_eax = A(boss3_new(o)); break;
+    case H_BS_B3DTOR: gc_push(GC_B3DTOR, f->esp); boss3_dtor(o); gc_pop(); break;
+    case H_BS_B3DEL: gc_push(GC_B3DEL, f->esp); f->r_eax = A(boss3_delete((gobj *)o, (int32_t)f->a[0])); gc_pop(); break;
+    case H_BS_B3CMD: gc_push(GC_B3CMD, f->esp); boss3_cmd(o, (const int32_t *)(uintptr_t)f->a[0], f->a[1]); gc_pop(); break;
     case H_BS_AWARD: gc_push(GC_BAWARD, f->esp); boss_award(P(0)); gc_pop(); break;
     default: mirror_pass(o, P(0), P(1), bs_af(f->a[2]), I(3), P(4)); break;
     }
@@ -167,6 +264,6 @@ static void gboss_note(void)
     rh_log("hook-note bosses: retail-entered:");
     for (int i = 0; i <= H_BS_LAST - H_BS_FIRST; i++) if (g_bsh[i]) rh_log(" %s %ld;", H[H_BS_FIRST + i].name, g_bsh[i]);
     rh_log("\nhook-note bosses' gated calls:");
-    for (int i = 0; i < 21; i++) if (g_bs[i]) rh_log(" [%d] %ld;", i, g_bs[i]);
+    for (int i = 0; i < 40; i++) if (g_bs[i]) rh_log(" [%d] %ld;", i, g_bs[i]);
     rh_log("\n");
 }

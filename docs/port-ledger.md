@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1377 functions / 617,324 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (64.38% of bytes); 1154 with an rhost hook.
+**1391 functions / 629,553 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (65.65% of bytes); 1167 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -729,7 +729,20 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x472c60` | `sub_472C60` | 1068 | `boss2_setup` | src/gboss2.c, src/gboss2.h |
 | `0x473240` | `sub_473240` | 940 | `boss2_pick_target` | src/gboss2.c, src/gboss2.h |
 | `0x473600` | `GoBoss2__vf8` | 7755 | `boss2_update` | src/gboss2.c, src/gboss2.h |
+| `0x4754d0` | `sub_4754D0` | 105 | `boss3_tile_x` | src/gboss3.c, src/gboss3.h |
+| `0x475540` | `sub_475540` | 52 | `boss3_tile_z` | src/gboss3.c, src/gboss3.h |
+| `0x475580` | `sub_475580` | 186 | `boss3_aim` | src/gboss3.c, src/gboss3.h |
+| `0x4756f0` | `sub_4756F0` | 442 | `boss3_dtor` | src/gboss3.c, src/gboss3.h |
 | `0x4758b0` | `PoolManager4758B0__Remove_4758B0` | 100 | `pool_free` | src/gobj.c |
+| `0x475930` | `sub_475930` | 1167 | `boss3_setup` | src/gboss3.c, src/gboss3.h |
+| `0x475dc0` | `sub_475DC0` | 364 | `boss3_floor` | src/gboss3.c, src/gboss3.h |
+| `0x475f30` | `sub_475F30` | 1759 | `boss3_crack` | src/gboss3.c, src/gboss3.h |
+| `0x476610` | `sub_476610` | 115 |  | src/gboss3.c, src/gboss3.h |
+| `0x476690` | `GoBoss3__VectorDeletingDestructor_476690` | 32 | `boss3_delete` | src/gboss3.c, src/gboss3.h |
+| `0x476700` | `sub_476700` | 183 | `boss3_new` | src/gboss3.c, src/gboss3.h |
+| `0x4767c0` | `sub_4767C0` | 159 | `boss3_next` | src/gboss3.c, src/gboss3.h |
+| `0x476860` | `sub_476860` | 4391 | `boss3_think` | src/gboss3.c, src/gboss3.h |
+| `0x4779b0` | `method_GoBoss3_virtual_8_4779B0` | 3249 | `boss3_update` | src/gboss3.c, src/gboss3.h |
 | `0x4789f0` | `PoolManager4789F0__Remove_4789F0` | 100 | `pool_free` | src/gobj.c |
 | `0x47dd00` | `PoolManager47DD00__Remove_47DD00` | 100 | `pool_free` | src/gobj.c |
 | `0x47e840` | `RandomMod_47E840` | 88 | `random_mod` | src/gxxnew.c, src/gxxnew.h |
@@ -835,6 +848,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x495650` | `sub_495650` | 195 | `img_bind` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495730` | `sub_495730` | 388 | `xx_node_sprite` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4958c0` | `sub_4958C0` | 158 | `sx_sub9` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x495a50` | `Obj495__Method_495A50` | 25 | `boss3_cmd` | src/gboss3.c, src/gboss3.h |
 | `0x495b10` | `Obj495__sub_495B10` | 24 | `boss7_moving` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495b50` | `sub_495B50` | 34 | `scr_mesh_kill` | src/gscr_mesh.c, src/gscr_mesh.h |
 | `0x495b80` | `sub_495B80` | 34 | `sm_collides` | src/gscr_obj.c, src/gscr_obj.h |

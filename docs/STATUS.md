@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1377 retail functions** cited (617,324 of 958,891 game bytes, 64.38%), 1154 with an rhost hook — `docs/port-ledger.md`.
+- Port: **1391 retail functions** cited (629,553 of 958,891 game bytes, 65.65%), 1167 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **99** open — `docs/port-debt.md`.
 
 ## Current front
@@ -81,8 +81,8 @@ become the corpus the hybrid (and later the standalone) is gated on.
   pool live array read one dereference short).
 - ✅ The first two bosses' logic ported (2026-11-24, `src/gboss1.c` / `src/gboss2.c`; subagent drafts reviewed): GoBoss1's update
   `0x4700a0` + AI, GoBoss2's update `0x473600` / target pick / set-up, the shared stats-by-kind `0x446af0`, award `0x46c9e0`,
-  mirror pass `0x4ba010`. hybrid 997 fns → 15/15 = pure (GoBoss1 42k updates, GoBoss2 9k). Next bosses (3 Ud-Meiyu …) when
-  their legs are filed.
+  mirror pass `0x4ba010`. hybrid 997 fns → 15/15 = pure (GoBoss1 42k updates, GoBoss2 9k). GoBoss3 (Ud-Meiyu) too
+  (`src/gboss3.c`, leg-05b = pure). Next bosses when their legs are filed.
 - ✅ The save files ported (2026-11-24, `src/gsave.c`, format `docs/formats/save.md`): save / load / summary / delete, the new
   game's reset, CRC-32, the seed draw. Quirk #73 (the load's entrance record from stack garbage: uninit-fix; the stub page's
   own area — a new stub on the shared cursor had moved every pure hash). hybrid 1006 fns → 15/15 = pure (written files equal).
@@ -101,8 +101,8 @@ become the corpus the hybrid (and later the standalone) is gated on.
   (only a voice in 193). rd gaps reported: `ck drop` doesn't free server slots, `walk` has no waypoint list, no screen text,
   `ram define` needs `--shared`, the Wing list isn't a dialog.
 - ☐ **★ NEXT:** leg-06 from leg-05b's end save (`rd new … --from end:leg-05b`): walkthrough §8.10 (the Rainbow Fragment) →
-  §9 Rimorge upgrades → §10 Quatera Woods; take the Accessory Slot / Bloody Nail if passing 64 again. Port GoBoss4
-  (Ud-Meiyu, `0x47ac50`) from leg-05b's coverage.
+  §9 Rimorge upgrades → §10 Quatera Woods; take the Accessory Slot / Bloody Nail if passing 64 again. leg-05b's other new
+  code: Zemeth's scenes.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as

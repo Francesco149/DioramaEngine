@@ -440,6 +440,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x424d59u, 0 }, { 0x424dffu, 0 },
     /* GoBoss2's set-up 0x472c60 (gboss2.c, rh_gboss.inc): the model, its flags, the animation, the mirror's target */
     { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
+    /* GoBoss3 (gboss3.c, rh_gboss.inc): the animation, the mirror's target / frees, the controller, the script queue */
+    { 0x475aaau, 0 }, { 0x475d6eu, 0 }, { 0x47585bu, 0 }, { 0x475867u, 0 }, { 0x475883u, 0 }, { 0x495a61u, 0 },
     /* the save files (gsave.c, rh_gsave.inc): the save directory, the File class */
     { 0x43c367u, 0 }, { 0x43c671u, 0 }, { 0x43c6dbu, 0 }, { 0x43c6f1u, 0 }, { 0x43c707u, 0 }, { 0x43c7b5u, 0 }, { 0x43c8ffu, 0 },
     { 0x43c93cu, 0 }, { 0x43c955u, 0 }, { 0x43c998u, 0 }, { 0x43c9b1u, 0 }, { 0x43cb8du, 0 }, { 0x43cbffu, 0 }, { 0x43cc17u, 0 },

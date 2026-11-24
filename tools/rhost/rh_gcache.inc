@@ -11,7 +11,7 @@
 #include "gcache.h"
 #include "gmodel.h"
 
-static const struct { int kind, parent; uint32_t depth; } CC_PARENT[] = {
+static const struct { int kind, parent; uint32_t depth, mask; } CC_PARENT[] = {   /* mask: the caller aligns its frame */
     { GC_RCLOAD, GC_RCTEXLOAD, 0x30 },     /* 0x4de692 */
     { GC_RCLOAD, GC_MDLGET, 0x10 },        /* 0x4e7f99 */
     { GC_RCTEX, GC_RCLOAD, 0xac },         /* 0x4dce5d */
@@ -30,6 +30,9 @@ static const struct { int kind, parent; uint32_t depth; } CC_PARENT[] = {
     { GC_MDLENTFREE, GC_RCREL, 0x18 },     /* 0x4dc50a */
     { GC_MDLMATTEX, GC_MDLFILE, 0x150 },   /* 0x4e7ec0 */
     { GC_RCTEXLOAD, GC_MDLMATTEX, 0x13c }, /* 0x4e64e0 */
+    /* ported callers outside the cache (gboss3.c's set-up 0x475930: aligned to 8) */
+    { GC_MDLGET, GC_B3SETUP, 0x580, ~7u },     /* 0x47597b, 0x4759fa */
+    { GC_RCTEXLOAD, GC_B3SETUP, 0x590, ~7u },  /* 0x475d2a */
 };
 static int cc_try(int kind, uint32_t *out, int depth)
 {
@@ -38,7 +41,7 @@ static int cc_try(int kind, uint32_t *out, int depth)
     for (size_t i = 0; i < sizeof CC_PARENT / sizeof CC_PARENT[0]; i++) {
         uint32_t e;
         if (CC_PARENT[i].kind != kind || !cc_try(CC_PARENT[i].parent, &e, depth + 1)) continue;
-        *out = e - CC_PARENT[i].depth - 4u;
+        *out = (CC_PARENT[i].mask ? ((e - 4u) & CC_PARENT[i].mask) : e) - CC_PARENT[i].depth - 4u;
         return 1;
     }
     return 0;

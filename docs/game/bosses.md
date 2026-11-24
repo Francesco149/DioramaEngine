@@ -60,3 +60,11 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   loop (goal bosshp −10, avoid = no HP loss, `--hold 40`, 150 s each; one hit allowed only when a step found none) took
   ~45 steps; 1 Herb (+100) used right after the last blow (the dying boss still hit for 64; 30 HP left would have died). Kill: flag 212
   (`udmeiyu_done`, 0x579e18) and boss_on → 0 on the same frame, Exp ≈ +10,750 (Lv22 → 23), no gold.
+- [RE gboss3] Ud-Meiyu's logic (`src/gboss3.c`, from the exe; hybrid-verified on leg-05b): a hex floor of 17 × 14 breakable
+  tiles (3 HP; tile x = 3·col − 22.5, + 1.5 on odd rows; z = 33.75 − 2.25·row). Idle: its idle motion `left` times; combo 1
+  above half HP, else 2–4 (random). Within 5 of the player (a mis-squared distance: dz·dx + dx²) a coin picks the sweep or the
+  leap; farther always the leap. **Leap** (acts 1–5): flies to the player's tile (nudged to stay on the floor), slams at key 52
+  (shake, an attack object at its feet), the 19 neighbouring tiles lose 1–3 HP (0 breaks). **Sweep** (acts 6–9): sinks at key
+  85, a ring of 12 bursts at key 97, the pool at 100, drifts toward the player at 0.11 / frame, rises at 153; the four arm spots
+  attack meanwhile. Its weak spot (volume 1, radius + 0.5) takes the damage; it hurts only in acts 3–4. Kill: flag 212
+  (0x579e18), Exp / gold, the player untouchable 120 frames; the death: bursts per volume 1 in 64 per sub-step from 201.
