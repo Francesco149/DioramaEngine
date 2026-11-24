@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1321 functions / 595,669 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.12% of bytes); 1124 with an rhost hook.
+**1321 functions / 595,669 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.12% of bytes); 1134 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -278,7 +278,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e360` | `rf_draw_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e4f0` | `EffectMgr__CheckTriggerCondition_42E4F0` | 145 | `scr_warp` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x42e590` | `EffectMgr__FindActiveEffect_42E590` | 111 | `actors_fell` | src/gaistep.c, src/gaistep.h |
-| `0x42e760` | `EffectMgr__IsEffectEnabled_42E760` | 112 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x42e760` | `EffectMgr__IsEffectEnabled_42E760` | 112 | `ta_unlocked` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x42e7d0` | `EffectMgr__ComputeDecayCurve_42E7D0` | 56 | `stat_k_scale` | src/gboss1.c, src/gboss1.h |
 | `0x42e810` | `SetMode_42E810` | 93 | `stats_tint` | src/gscr_act.c, src/gscr_act.h |
 | `0x42e870` | `ps_equip_fx_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
@@ -743,7 +743,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48efd0` | `mesh_xform_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f050` | `sub_48F050` | 59 | `mesh_draw` | src/gupdate.c, src/gupdate.h |
 | `0x48f090` | `sub_48F090` | 257 | `mesh_new` | src/gscr_scene.c, src/gscr_scene.h |
-| `0x48f1c0` | `sub_48F1C0` | 1369 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x48f1c0` | `sub_48F1C0` | 1369 | `mesh_setup` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x48f720` | `mesh_queue1_48F720` | 218 |  | src/gupdate.c |
 | `0x48f800` | `mesh_queue0_48F800` | 198 |  | src/gupdate.c |
 | `0x48f8d0` | `mesh_update_48F8D0` | 457 | `mesh_update` | src/gupdate.c, src/gupdate.h |
@@ -873,18 +873,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x497f80` | `GoSkyBox__GoSkyBox_497F80` | 132 | `sky_new` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x498010` | `sky_draw_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x4981a0` | `sky_update_4981A0` | 231 | `sky_update` | src/rfx.c, src/rfx.h |
-| `0x498350` | `GoWndDemo__GoWndDemo_498350` | 204 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498350` | `GoWndDemo__GoWndDemo_498350` | 204 | `demo_new` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
-| `0x498670` | `GetFieldC_498670` | 18 |  | src/gwnddemo.c, src/gwnddemo.h |
-| `0x498940` | `sub_498940` | 158 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498670` | `GetFieldC_498670` | 18 | `steam_stats` | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498940` | `sub_498940` | 158 | `demo_end` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x498a20` | `title_draw_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
-| `0x498da0` | `sub_498DA0` | 620 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498da0` | `sub_498DA0` | 620 | `demo_start` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x499010` | `title_preview_draw_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
-| `0x499520` | `sub_499520` | 1374 |  | src/gwnddemo.c, src/gwnddemo.h |
-| `0x499a80` | `?` | 0 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x499520` | `sub_499520` | 1374 | `title_start` | src/gwnddemo.c, src/gwnddemo.h |
+| `0x499a80` | `?` | 0 | `demo_movie_step` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x499bb0` | `sub_499BB0` | 255 | `title_mode_pick` | src/gwndzzz.c, src/gwndzzz.h |
-| `0x499cb0` | `sub_499CB0` | 916 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x499cb0` | `sub_499CB0` | 916 | `demo_title_step` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x49a050` | `demo_update_49A050` | 27 | `demo_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x49a2f0` | `GoWndDialog__Setup_49A2F0` | 106 | `dialog_setup` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a360` | `GoWndDialog__FindEntry_49A360` | 112 | `dialog_cancel_label` | src/gscr_win.c, src/gscr_win.h |
@@ -952,7 +952,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
 | `0x4a3810` | `sub_4A3810` | 358 | `xx_sprite_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a3980` | `state7_of_4AE610_4A3980` | 563 | `xx_sprite_update` | src/gxx2.c, src/gxx2.h |
-| `0x4a3bc0` | `sub_4A3BC0` | 44 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x4a3bc0` | `sub_4A3BC0` | 44 | `title_pics_free` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4a3bf0` | `sub_4A3BF0` | 414 | `pic_setup` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
 | `0x4a4070` | `sub_4A4070` | 137 | `xx_climb_setup` | src/gscr_xx.c, src/gscr_xx.h |

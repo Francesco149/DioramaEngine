@@ -165,6 +165,16 @@ typedef struct dw_calls {                 /* the callees that stay retail, one p
     int32_t (*col_load_a)(void *col, const char *path, int32_t b);   /* 0x48f689 → 0x4eb2c0 (on +0x410; depth 0x838) */
     void (*anim_init)(ranim_ctl *c, rmesh_ctx *ctx, uint32_t flags);   /* 0x48f6d3 → 0x4e8b10 (thiscall, retn 8: (model,
                                            * (nseqs != 0) | 4); depth 0x838) */
+    /* ported callees with contexts of their own (rhost: pushed at the entry a retail call would have) */
+    void (*bgm)(int32_t id, int32_t a);   /* 0x498fbe → 0x43df10 (bgm_play; depth 0x148) */
+    void (*pick_title)(void);             /* 0x4995d8 → 0x499bb0 (title_mode_pick; depth 0x2c4 below 0x499520's base) */
+    void (*pick_step)(void);              /* 0x499e95 → 0x499bb0 (depth 0x30) */
+    uintptr_t (*sprites)(uint32_t set);   /* 0x499628 → 0x424af0 (sh_sprite_load; depth 0x2c8 below the base) */
+    void *(*scratch_take)(uint32_t n);    /* 0x498e94 → 0x4cf8f0 (system.c scratch_take: its globals 0x5dab8c.. are retail's under
+                                           * rhost, the port's own in its build) */
+    void *(*scratch_give)(void *p);       /* 0x498f3d → 0x4cf920 */
+    int (*exists)(const char *path, uint32_t share);   /* 0x499962 → 0x4c1cf0 (unpack.c file_exists: the OS file system —
+                                           * under rhost retail's, through its hermetic file layer) */
 } dw_calls;
 extern dw_calls g_dw_calls;
 

@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1321 retail functions** cited (595,669 of 958,891 game bytes, 62.12%), 1124 with an rhost hook — `docs/port-ledger.md`.
+- Port: **1321 retail functions** cited (595,669 of 958,891 game bytes, 62.12%), 1134 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **96** open — `docs/port-debt.md`.
 
 ## Current front
@@ -86,9 +86,9 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ✅ The save files ported (2026-11-24, `src/gsave.c`, format `docs/formats/save.md`): save / load / summary / delete, the new
   game's reset, CRC-32, the seed draw. Quirk #73 (the load's entrance record from stack garbage: uninit-fix; the stub page's
   own area — a new stub on the shared cursor had moved every pure hash). hybrid 1006 fns → 15/15 = pure (written files equal).
-- ◐ The title / demo windows (`src/gwnddemo.c`, in the tree, NOT hooked: ~25 retail gates to wire — the movie object, the
-  File class, the texture cache, Steam's stats): GoWndDemo's constructor / states, the title's start `0x499520`, GoMesh's
-  set-up `0x48f1c0`.
+- ✅ The title / demo windows ported (2026-11-24, `src/gwnddemo.c`): GoWndDemo's constructor / states / start / end, the title's
+  start `0x499520`, GoMesh's set-up `0x48f1c0`; 31 gates (`rh_gwnddemo.inc`). hybrid 1016 fns → 15/15 = pure. Two splits on the
+  way: the port's scratch block (system.c) and file_exists (unpack.c) are not retail's under rhost — routed to retail's.
 - ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
   DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
   Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05

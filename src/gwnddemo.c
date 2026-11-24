@@ -82,7 +82,7 @@ static int32_t no_col(void *c, const char *p, int32_t b) { return -1; }
 static void no_anim(ranim_ctl *c, rmesh_ctx *m, uint32_t f) {}
 dw_calls g_dw_calls = { no_fade, no_video, no_alloc, no_new, no_open, no_read, no_file, no_open, no_read, no_file, no_mopen,
                         no_mv, no_file, mv_done, no_mv, no_mv, dialog_layout, no_ach, dialog_layout, no_pic, no_dir, no_call,
-                        no_call, no_ctx, no_free, no_get, no_get, no_get, no_model, no_flags, no_col, no_col, no_col, no_anim };
+                        no_call, no_ctx, no_free, no_get, no_get, no_get, no_model, no_flags, no_col, no_col, no_col, no_anim, bgm_play, title_mode_pick, title_mode_pick, sh_sprite_load, scratch_take, scratch_give, file_exists };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -163,7 +163,7 @@ void demo_start(gwnddemo *w, const char *map, int32_t k)
     }
     w->k = k;
     dw_file f = { g_dw.vt_file, -1, { 0, 0, 0 } };
-    void *buf = scratch_take(0x100000);
+    void *buf = g_dw_calls.scratch_take(0x100000);
     if (buf) {
         if (C->f_open_mv(&f, g_dw.movies[w->k], 0x8000000u) >= 0) {
             C->f_read_mv(&f, buf, 0x100000, NULL);
@@ -178,7 +178,7 @@ void demo_start(gwnddemo *w, const char *map, int32_t k)
                 C->f_close_ogg(&f);
             }
         }
-        scratch_give(buf);
+        g_dw_calls.scratch_give(buf);
     }
     if (C->movie_open(w->pic, g_dw.movies[w->k], 0) < 0) {
         demo_end(w);
@@ -190,7 +190,7 @@ void demo_start(gwnddemo *w, const char *map, int32_t k)
         memcpy(&w->h, m + 0x24, 4);
         memcpy(&w->mv_18, m + 0x18, 4);
         memcpy(&w->mv_1c, m + 0x1c, 4);
-        bgm_play(g_dw.movie_bgm[w->k], 0);
+        g_dw_calls.bgm(g_dw.movie_bgm[w->k], 0);
         w->t0 = g_sys.timeGetTime();
     }
     C->f_dtor(&f);
@@ -281,7 +281,7 @@ void demo_title_step(gwnddemo *w)
                     d->cancel = 4;
                 }
             } else if (mode == 5) {
-                title_mode_pick();
+                g_dw_calls.pick_step();
             } else {
                 uint8_t ach = 0;
                 g->fx->extra_on = 0;
@@ -354,7 +354,7 @@ void title_start(gwnddemo *w, const char *map)
         *g->main_row = 2;
         *g->lift = 1;
         *g->title_mode = 1;
-        title_mode_pick();
+        g_dw_calls.pick_title();
     } else if (mode == 6) {
         *g->story = 0;
         g->fx->extra_on = 1;
@@ -365,7 +365,7 @@ void title_start(gwnddemo *w, const char *map)
         *g->title_mode = 0;
 
     if (rs_aspect_x(0) != 1.0) {                                       /* fcomp qword 1.0; jnp: equal skips */
-        sh_sprite_load(0);
+        g_dw_calls.sprites(0);
         const double asp = rs_aspect_x(0);
         const float h = wf32((long double)*g->bb_height);              /* fild + 2^32 when negative: the unsigned value */
         const uint32_t tex = !(asp >= 1.21) ? 0x27 : 0x26;             /* fcomp 1.21; test ah, 1 (C0: below or unordered) */
@@ -384,7 +384,7 @@ void title_start(gwnddemo *w, const char *map)
         C->save_dir(dir, *g->profile_here);
         for (int32_t i = 0; i < 64; i++) {
             sprintf(path, "%sys6_%02d.nacci", dir, (int)i);             /* .rdata 0x53396c */
-            if ((uint8_t)file_exists(path, 3)) {                         /* test al, al */
+            if ((uint8_t)C->exists(path, 3)) {                         /* test al, al */
                 found = 1;
                 break;
             }

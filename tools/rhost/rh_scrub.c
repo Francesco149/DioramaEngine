@@ -444,6 +444,12 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x43c367u, 0 }, { 0x43c671u, 0 }, { 0x43c6dbu, 0 }, { 0x43c6f1u, 0 }, { 0x43c707u, 0 }, { 0x43c7b5u, 0 }, { 0x43c8ffu, 0 },
     { 0x43c93cu, 0 }, { 0x43c955u, 0 }, { 0x43c998u, 0 }, { 0x43c9b1u, 0 }, { 0x43cb8du, 0 }, { 0x43cbffu, 0 }, { 0x43cc17u, 0 },
     { 0x43cc2eu, 0 }, { 0x43cc46u, 0 }, { 0x43cc5du, 0 },
+    /* the title / demo windows (gwnddemo.c, rh_gwnddemo.inc) */
+    { 0x4983ddu, 0 }, { 0x498e08u, 0 }, { 0x498e2du, 0 }, { 0x498e46u, 0 }, { 0x498ebdu, 0 }, { 0x498ed1u, 0 }, { 0x498edau, 0 },
+    { 0x498f1au, 0 }, { 0x498f2eu, 0 }, { 0x498f37u, 0 }, { 0x498f5au, 0 }, { 0x498f80u, 0 }, { 0x498fddu, 0 }, { 0x499b30u, 0 },
+    { 0x499b4fu, 0 }, { 0x499b5au, 0 }, { 0x49959fu, 0 }, { 0x499931u, 0 }, { 0x499988u, 0 }, { 0x499a53u, 0 }, { 0x4a3bd0u, 0 },
+    { 0x42e77fu, 0 }, { 0x42e79eu, 0 }, { 0x42e7beu, 0 }, { 0x48f224u, 0 }, { 0x48f29du, 0 }, { 0x48f57du, 0 }, { 0x48f635u, 0 },
+    { 0x48f689u, 0 }, { 0x48f6d3u, 0 }, { 0x499962u, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)
