@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**93 open debts** — stub 70, simplified 21, hardcode 0, scaffold 2
+**96 open debts** — stub 72, simplified 22, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's |
+| `save-calls` | stub | `0x4c72b0` | src/gsave.c:441 | the save directory 0x4c72b0, the File class 0x4c18xx, the clouds (Steam / Galaxy) |
 | `gscr-steam` | stub | `0x4c00d0` | src/gscr_env.c:17 | the achievements' unlock (0x4c00d0: Steam / Galaxy user stats) is not ported — the |
 | `scr-obj-calls` | stub | `0x4de640` | src/gscr_obj.c:45 | an image's texture (0x4de640: the loader 0x4dccd0) is not loaded — the port's |
 | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 |
@@ -69,6 +70,8 @@
 | `shop2-calls` | stub | `0x434c00` | src/gshopp.c:30 | the cursor warp is not ported — the port's own build does nothing there |
 | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:46 | the texture cache's load 0x4de640 / release 0x4dc450, the texture creation 0x401230, |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
+| `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:396 | retail's EH frame frees the slot if GoMesh's constructor throws |
+| `demo-calls` | stub | `0x425940` | src/gwnddemo.c:58 | the movie object (0x425940 0x425a10 0x425a60 0x425ab0 0x425e00 0x426770), the File |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |

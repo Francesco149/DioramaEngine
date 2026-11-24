@@ -16,8 +16,22 @@ typedef struct {
     uint8_t len;                         /* bytes replaced at va */
     uint8_t orig[12];
     uint8_t patch[12];                   /* in place (stub_len == 0) */
-    uint8_t stub[24], stub_len;          /* or: jmp to a stub = these bytes + the original ones + jmp back */
+    uint8_t stub[40], stub_len;          /* or: jmp to a stub = these bytes + the original ones + jmp back */
+    uint8_t own;                         /* the stub on its own area (the stub page's last 4 KB): sites added after the corpus
+                                          * was blessed must not move what rh_fixed_code hands out after them (the hooks'
+                                          * stubs, whose addresses retail can keep) */
 } uninit_site;
+/* the own area: the fixed stub page (rhost.c STUB_LO 0x5f000000, 64 KB, committed by rh_fixed_code) from +0xF000 */
+static uint8_t *own_code(const uint8_t *code, size_t n)
+{
+    static uint32_t top = 0x5f00f000u;
+    rh_fixed_code(code, 0);              /* the page mapped */
+    if (top + n > 0x5f010000u) rh_fatal("uninit-fix: the own stub area is full");
+    uint8_t *p = (uint8_t *)(uintptr_t)top;
+    memcpy(p, code, n);
+    top = (top + (uint32_t)n + 15u) & ~15u;
+    return p;
+}
 
 static const uninit_site SITES[] = {
     /* quirk #10: FUN_00437d30 zeroes an 84-byte local (3 vertices) and uploads 4: zero all 112 */
@@ -50,6 +64,14 @@ static const uninit_site SITES[] = {
       { 0x57, 0x51, 0x50, 0x8D, 0x7C, 0x24, 0x2C, 0xB9, 0x10, 0x00, 0x00, 0x00, 0x31, 0xC0, 0xF3, 0xAB,
         0x58, 0x59, 0x5F }, 19 },
       /* push edi; push ecx; push eax; lea edi,[esp+0x2c]; mov ecx,16; xor eax,eax; rep stosd; pop eax; pop ecx; pop edi */
+    /* quirk #73: FUN_0043ca80 (the save file's load) builds the same 100-byte entrance record at [esp+0x30], writes +0x00..+0x18
+     * (the continue point, yaw, 0x579c6c, "load") and copies all of it to 0x5796a0: zero +0x19..+0x63 before the copy (at
+     * `mov ecx,19h` 0x43ce42; eax / ecx / edi kept) */
+    { "dx9", "43ca80 load record", 0x43ce42u, 5, { 0xB9, 0x19, 0x00, 0x00, 0x00 }, { 0 },
+      { 0x57, 0x51, 0x50, 0xC6, 0x44, 0x24, 0x55, 0x00, 0x66, 0xC7, 0x44, 0x24, 0x56, 0x00, 0x00, 0x8D, 0x7C, 0x24, 0x58,
+        0xB9, 0x12, 0x00, 0x00, 0x00, 0x31, 0xC0, 0xF3, 0xAB, 0x58, 0x59, 0x5F }, 31, 1 },
+      /* push edi; push ecx; push eax; mov byte [esp+0x55],0; mov word [esp+0x56],0; lea edi,[esp+0x58]; mov ecx,18;
+       * xor eax,eax; rep stosd; pop eax; pop ecx; pop edi (+0x0C for the three pushes) */
 };
 
 int rh_uninit_install(void)
@@ -63,11 +85,11 @@ int rh_uninit_install(void)
         if (!s->stub_len) {
             memcpy(q, s->patch, s->len);
         } else {
-            uint8_t code[40], *o = code;
+            uint8_t code[64], *o = code;                          /* stub (≤ 40) + the original bytes + jmp */
             memcpy(o, s->stub, s->stub_len); o += s->stub_len;
             memcpy(o, s->orig, s->len); o += s->len;
             *o++ = 0xE9; o += 4;                                  /* jmp va + len (fixed up below) */
-            uint8_t *c = rh_fixed_code(code, (size_t)(o - code));
+            uint8_t *c = s->own ? own_code(code, (size_t)(o - code)) : rh_fixed_code(code, (size_t)(o - code));
             *(int32_t *)(c + (o - code) - 4) = (int32_t)(s->va + s->len - ((uint32_t)(uintptr_t)c + (uint32_t)(o - code)));
             q[0] = 0xE9;
             *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)c - (s->va + 5));

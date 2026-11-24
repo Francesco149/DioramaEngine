@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1301 functions / 586,735 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (61.19% of bytes); 1115 with an rhost hook.
+**1321 functions / 595,669 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.12% of bytes); 1124 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -278,6 +278,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e360` | `rf_draw_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e4f0` | `EffectMgr__CheckTriggerCondition_42E4F0` | 145 | `scr_warp` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x42e590` | `EffectMgr__FindActiveEffect_42E590` | 111 | `actors_fell` | src/gaistep.c, src/gaistep.h |
+| `0x42e760` | `EffectMgr__IsEffectEnabled_42E760` | 112 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x42e7d0` | `EffectMgr__ComputeDecayCurve_42E7D0` | 56 | `stat_k_scale` | src/gboss1.c, src/gboss1.h |
 | `0x42e810` | `SetMode_42E810` | 93 | `stats_tint` | src/gscr_act.c, src/gscr_act.h |
 | `0x42e870` | `ps_equip_fx_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
@@ -287,6 +288,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42ecf0` | `ps_update_42ECF0` | 1568 | `ps_update` | src/pstats.c, src/pstats.h |
 | `0x42f310` | `sub_42F310` | 197 | `pl_level_set` | src/gscr_actor.c, src/gscr_actor.h |
 | `0x42f3e0` | `sub_42F3E0` | 29 | `sword_level` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x42f400` | `sub_42F400` | 479 | `game_reset` | src/gsave.c, src/gsave.h |
 | `0x42f5e0` | `sub_42F5E0` | 1883 | `enemy_stats` | src/genemy_c.c, src/genemy_c.h |
 | `0x42fff0` | `sub_42FFF0` | 168 |  | src/geffect.c, src/geffect.h |
 | `0x4300a0` | `sub_4300A0` | 132 | `decal_to_local` | src/gshadow.c, src/gshadow.h |
@@ -317,6 +319,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436200` | `sub_436200` | 31 |  | src/gframe.c |
 | `0x436240` | `sub_436240` | 103 | `rs_light_set` | src/rscene.c, src/rscene.h |
 | `0x4362f0` | `mesh_home_4362F0` | 353 | `mesh_home` | src/gupdate.c, src/gupdate.h |
+| `0x436470` | `Forward_436470` | 16 |  | src/gsave.c, src/gsave.h |
 | `0x436480` | `sub_436480` | 120 | `game_title` | src/gplitem.c, src/gplitem.h |
 | `0x436500` | `objs_sweep_436500` | 1016 | `objs_sweep` | src/gobj.c, src/gobj.h |
 | `0x436900` | `objs_reset_436900` | 1816 | `objs_reset` | src/gobj.c, src/gobj.h |
@@ -370,6 +373,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43bcf0` | `CreateObj32_43BCF0` | 135 | `ripple_spawn` | src/gxx.c, src/gxx.h |
 | `0x43bd80` | `particles_draw_43BD80` | 1109 | `particles_draw` | src/rparticles.c, src/rparticles.h |
 | `0x43c1e0` | `ripples_update_43C1E0` | 165 | `ripples_update` | src/rparticles.c, src/rparticles.h |
+| `0x43c2c0` | `DeleteResource_43C2C0` | 250 | `sv_delete` | src/gsave.c, src/gsave.h |
+| `0x43c3d0` | `sub_43C3D0` | 879 | `sv_save` | src/gsave.c, src/gsave.h |
+| `0x43c740` | `sub_43C740` | 828 | `sv_info` | src/gsave.c, src/gsave.h |
+| `0x43ca80` | `sub_43CA80` | 1221 | `sv_load` | src/gsave.c, src/gsave.h |
 | `0x43d000` | `sub_43D000` | 27 | `label_set` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x43d020` | `map_dir_43D020` | 85 | `map_dir` | src/gload.c, src/gload.h |
 | `0x43d1d0` | `bgm_find_43D1D0` | 58 | `bgm_find` | src/gload.c, src/gload.h |
@@ -736,6 +743,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48efd0` | `mesh_xform_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f050` | `sub_48F050` | 59 | `mesh_draw` | src/gupdate.c, src/gupdate.h |
 | `0x48f090` | `sub_48F090` | 257 | `mesh_new` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x48f1c0` | `sub_48F1C0` | 1369 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x48f720` | `mesh_queue1_48F720` | 218 |  | src/gupdate.c |
 | `0x48f800` | `mesh_queue0_48F800` | 198 |  | src/gupdate.c |
 | `0x48f8d0` | `mesh_update_48F8D0` | 457 | `mesh_update` | src/gupdate.c, src/gupdate.h |
@@ -865,11 +873,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x497f80` | `GoSkyBox__GoSkyBox_497F80` | 132 | `sky_new` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x498010` | `sky_draw_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x4981a0` | `sky_update_4981A0` | 231 | `sky_update` | src/rfx.c, src/rfx.h |
+| `0x498350` | `GoWndDemo__GoWndDemo_498350` | 204 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
+| `0x498670` | `GetFieldC_498670` | 18 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498940` | `sub_498940` | 158 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x498a20` | `title_draw_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
+| `0x498da0` | `sub_498DA0` | 620 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x499010` | `title_preview_draw_499010` | 491 | `title_preview_draw` | src/rtitle.c, src/rtitle.h |
+| `0x499520` | `sub_499520` | 1374 |  | src/gwnddemo.c, src/gwnddemo.h |
+| `0x499a80` | `?` | 0 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x499bb0` | `sub_499BB0` | 255 | `title_mode_pick` | src/gwndzzz.c, src/gwndzzz.h |
+| `0x499cb0` | `sub_499CB0` | 916 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x49a050` | `demo_update_49A050` | 27 | `demo_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x49a2f0` | `GoWndDialog__Setup_49A2F0` | 106 | `dialog_setup` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a360` | `GoWndDialog__FindEntry_49A360` | 112 | `dialog_cancel_label` | src/gscr_win.c, src/gscr_win.h |
@@ -937,6 +952,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
 | `0x4a3810` | `sub_4A3810` | 358 | `xx_sprite_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a3980` | `state7_of_4AE610_4A3980` | 563 | `xx_sprite_update` | src/gxx2.c, src/gxx2.h |
+| `0x4a3bc0` | `sub_4A3BC0` | 44 |  | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4a3bf0` | `sub_4A3BF0` | 414 | `pic_setup` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4a3eb0` | `state20_of_4AE610_4A3EB0` | 429 | `xx_light_update` | src/gxx.c, src/gxx.h |
 | `0x4a4070` | `sub_4A4070` | 137 | `xx_climb_setup` | src/gscr_xx.c, src/gscr_xx.h |
@@ -1236,9 +1252,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e4e70` | `Obj4E4E__sub_4E4E70` | 20 | `rs_draw_tree` | src/rmesh.c, src/rmesh.h |
 | `0x4e4e90` | `Obj4E4E__TraverseAndDispatch4800_4E4E90` | 73 | `rs_walk_models_culled` | src/rmesh.c, src/rmesh.h |
 | `0x4e4ee0` | `rs_draw_tree_morphed_4E4EE0` | 128 | `rs_draw_tree_morphed` | src/rmesh.c, src/rmesh.h |
+| `0x4e4f60` | `sub_4E4F60` | 142 | `crc32_table` | src/gsave.c, src/gsave.h |
+| `0x4e4ff0` | `CalculateCRC32_4E4FF0` | 59 | `crc32_with` | src/gsave.c, src/gsave.h |
+| `0x4e5030` | `sub_4E5030` | 52 | `crc32_of` | src/gsave.c, src/gsave.h |
 | `0x4e5070` | `nnk_encrypt_4E5070` | 41 | `nnk_encrypt` | src/nnk.c, src/nnk.h |
 | `0x4e5480` | `rs_quad_4E5480` | 449 | `rs_quad` | src/rsprite.c, src/rsprite.h |
 | `0x4e5650` | `ease_4E5650` | 113 | `ease` | src/gmath.c, src/gmath.h |
+| `0x4e5a30` | `sub_4E5A30` | 193 | `random_bits` | src/gsave.c, src/gsave.h |
 | `0x4e5b00` | `nnk_decrypt_4E5B00` | 41 | `nnk_decrypt` | src/nnk.c, src/nnk.h |
 | `0x4e5b30` | `NormalizeRadian_4E5B30` | 83 | `ang_wrap` | src/gmath.c, src/gmath.h |
 | `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |

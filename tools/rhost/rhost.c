@@ -1048,7 +1048,7 @@ int main(int argc, char **argv)
     rh_log("hooks: security cookie init %d site(s)\n", nc);
     load_volatile();
     rh_trace_init();
-    if (!O.no_uninit) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71)\n", rh_uninit_install());
+    if (!O.no_uninit) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install());
     rh_hooks_install();
     if (O.coverage) cov_install();
     AddVectoredExceptionHandler(0, fault_veh);   /* last: after the savestate tracker's, the traps', the watchpoints' */

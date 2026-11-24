@@ -789,3 +789,15 @@ distance). The diffuse's distance goes through the table root (`0x535f68`): it c
 by `speed / s^¼` (the inverse root of the root); the specular's uses `s` itself (`s > speed²`, `speed / √s`). A fade's
 last step lands exactly on the target (target written whole), so a fade that ends shows the right blue; mid-fade frames
 carry red in the blue byte. Port: `src/rsprite.c` `rs_channel_step` / `fade_toward`.
+
+## 73. A save's load builds its entrance record from stack garbage
+
+`FUN_0043ca80` (the save file's load: the title's Load, the pause menu's) fills a 100-byte stack record at `[esp+0x30]` —
+the continue point (x, y, z), the yaw, `0x579c6c`, `"load"` — writing only bytes +0x00..+0x18, and copies all of it
+(`rep movsd`, 25 dwords) into the transition's entrance record `0x5796a0`; the rest is whatever lay on the stack. The
+same pattern as #65 (`0x498940`). The bytes reach gvisit at the map change and from there the next save file. rhost's
+uninit-fix zeroes +0x19..+0x63 just before the copy (`0x43ce42`) in every run; the port's `sv_load` zeroes its record.
+
+rhost note (2026-11-24): the uninit-fix stubs live on the fixed stub page, allocated in order with the hooks' stubs after
+them — and retail keeps some of those addresses (the CRT caches EncodePointer's thunk per thread), so a new stub on the
+shared cursor moved every pure state hash. Sites added after a corpus is blessed take the page's own area (`.own`).
