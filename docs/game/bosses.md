@@ -51,3 +51,12 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   175**, resistances 0. At Lv19 / STR 136 (Brillante Lv4 + Galba Hand) damage = pow(STR,.66)·(STR − 171.5 + 10 + atk_add)
   /22.92 ≤ 0 even for up-thrusts: not fought (rewound to the save). Needs ≈ STR 160+ (Lv22+ and Brillante Lv6, or the
   guide's Lv25 + Lv6 swords) for ~20 a hit.
+- [RD leg05] (5b) **Ud-Meiyu won at Lv22 / STR 154** (Brillante Lv5 + Galba Hand, DEF 127, 182 HP; f36996–46172 in
+  leg05b, ~9,200 frames). Only the **down-thrust** (`X*4 .*13 Z*2`: jump, Z on the way down, player motion 278) hurt it:
+  12–13 a hit (atk_add ≈ 17 in `0x46ce00`: 154 − 171.5 + 10 + 17), criticals / multi-hits 18–52; ground combos and
+  up-thrusts did 0, **Explosion (Brillante magic, full gauge) did 0**. Its object (udmeiyu, pool 4) stays at (0, y0.75,
+  17.25) while idle; it hovers, marks a glowing hex under Adol and slams it (~f37052 after the bar fills), sinks and
+  charges along the floor: every hit taken = **64** (DEF 127). Weak-spot slots (+0x470, 25) were all empty. A search
+  loop (goal bosshp −10, avoid = no HP loss, `--hold 40`, 150 s each; one hit allowed only when a step found none) took
+  ~45 steps; 1 Herb (+100) used right after the last blow (the dying boss still hit for 64; 30 HP left would have died). Kill: flag 212
+  (`udmeiyu_done`, 0x579e18) and boss_on → 0 on the same frame, Exp ≈ +10,750 (Lv22 → 23), no gold.

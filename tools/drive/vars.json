@@ -68,7 +68,7 @@
  },
  "dlg_items": {
   "expr": "u32(u32(u32(0x559fc8)) + 0x1880) if u32(0x559fcc) else 0",
-  "note": "GoWndDialog (pool 18 at 0x559fc0: +8 live[] 0x559fc8, +0xc n 0x559fcc; vtable 0x5339f8): the first LIVE window's entry count incl. the '<nocount>' header row; entry k text at +0x160 + 348*k (0x49a4a0) — `rd map R dialog` lists them. Title from end:boss-1: 5 = header, New Game, Load Game, Options, Exit [RD ta1]. Was read through the pool's base (slot 0: stale once a newer window sits in another slot) [RD ta2, leg03 dn/dc]"
+  "note": "GoWndDialog (pool 18 at 0x559fc0: +8 live[] 0x559fc8, +0xc n 0x559fcc; vtable 0x5339f8): the first LIVE window's entry count incl. the '<nocount>' header row; entry k text at +0x160 + 348*k (0x49a4a0) \u2014 `rd map R dialog` lists them. Title from end:boss-1: 5 = header, New Game, Load Game, Options, Exit [RD ta1]. Was read through the pool's base (slot 0: stale once a newer window sits in another slot) [RD ta2, leg03 dn/dc]"
  },
  "dlg_cursor": {
   "expr": "u32(u32(u32(0x559fc8)) + 0x18cc) if u32(0x559fcc) else -1",
@@ -276,7 +276,7 @@
  },
  "ruins_map": {
   "expr": "58",
-  "note": "Ruins of Lost Time entrance map record ('Ruins Entrance', s_20/s_2001; monument (≈1.5, 13), place 'Ruins - Entrance'), reached from Mythos 85's red gate → 90's W exit; Ruins = maps 58..80 (75 Boss Font monument 'Ruins - Depths', 80 Ruins Boss) [RD leg05]"
+  "note": "Ruins of Lost Time entrance map record ('Ruins Entrance', s_20/s_2001; monument (\u22481.5, 13), place 'Ruins - Entrance'), reached from Mythos 85's red gate \u2192 90's W exit; Ruins = maps 58..80 (75 Boss Font monument 'Ruins - Depths', 80 Ruins Boss) [RD leg05]"
  },
  "bgauge": {
   "expr": "f32(0x57a0cc)",
@@ -308,7 +308,7 @@
  },
  "heavy_belt": {
   "expr": "s32(0x579ac8 + 4*44)",
-  "note": "item 44 'Heavy Belt' count; chest on 61's high ledge (drop S from 60's N walkway at x≈32) [RD leg05]"
+  "note": "item 44 'Heavy Belt' count; chest on 61's high ledge (drop S from 60's N walkway at x\u224832) [RD leg05]"
  },
  "mirror2": {
   "expr": "s32(0x579ac8 + 4*50)",
@@ -316,10 +316,25 @@
  },
  "udmeiyu": {
   "expr": "u32(u32(0x559d38+4*0x24+8)) if u32(0x559d38+4*0x24+0xc) else 0",
-  "note": "Ud-Meiyu: pool 4's first live object in map 80 — +0xD8 hp 800, +0xDC STR 165, +0xE0 DEF 175 (Normal), resistances +0xEC.. 0 [RD leg05]"
+  "note": "Ud-Meiyu: pool 4's first live object in map 80 \u2014 +0xD8 hp 800, +0xDC STR 165, +0xE0 DEF 175 (Normal), resistances +0xEC.. 0 [RD leg05]"
  },
  "saved_depths": {
   "expr": "s32(0x572e48+0xA8*7) == 1 and u16(0x572e48+0xA8*7+0x4c) == 0x6544 and u16(0x572e48+0xA8*7+0x4e) == 0x7470",
-  "note": "save row 8 of the shown page (page 2 = No.16) valid with place 'Ruins - Depths' ('Dept' at +0x4C) — leg05's save at the 75 Boss Font monument [RD leg05]"
+  "note": "save row 8 of the shown page (page 2 = No.16) valid with place 'Ruins - Depths' ('Dept' at +0x4C) \u2014 leg05's save at the 75 Boss Font monument [RD leg05]"
+ },
+ "udmeiyu_done": {
+  "expr": "s32(0x579e18) == 1",
+  "status": true,
+  "note": "global flag 212 (0x579ac8 + 4*212): set the frame Ud-Meiyu's fight ends won (boss_on 1 -> 0, the kill's Exp: Lv22 -> 23; f46172 in leg05b, 0 at the bosshp-0 frame 46045); ram mark/diff over 0x579cf0..0x57a000 across the fight: only it and 0x579d0c changed [RD leg05]"
+ },
+ "ericcil_lv": {
+  "expr": "s32(0x579a54) if s32(0x579ad0) >= 1 else 0",
+  "status": true,
+  "note": "Ericcil's level (pequip sword[2].level, 0x5799d0+0x58+32+0xC) when owned (item 2 count 0x579ac8+4*2); 1 after 'Obtained Ericcil.' at the right stand of 195 Gold Sword Shrine (kind-160 actor (4, y2.3, 18); Z from (2.6, 16.5) facing U; f57990 in leg05b, -1 -> 1 when the popup closed) [RD leg05]"
+ },
+ "saved_after_zemeth": {
+  "expr": "s32(0x572e48) == 1 and u16(0x572e48+0x4c) == 0x6544 and u16(0x572e48+0x4e) == 0x7470 and s32(0x572e48+4) >= 23 and s32(0x579ad0) >= 1",
+  "status": true,
+  "note": "save page 3 row 1 (No.17; summaries 0x572e48 hold the SHOWN page: the page stays 3 until flipped) valid with place 'Ruins - Depths' ('Dept' at +0x4C), Lv >= 23, and the Ericcil owned (item 2): written at the 75 Boss Font monument after Ud-Meiyu, Zemeth Sanctum and the Ericcil (leg05b f63845; Wing from 78 'Zemes Front' -> Ruins Depths; the Wing says 'Nothing happened.' in 193/194 Zemeth) [RD leg05]"
  }
 }

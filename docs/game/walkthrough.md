@@ -192,6 +192,49 @@ Ruined City of Kishgal → the Ark of Napishtim.
   the Wing. Wing targets: Ruins `Entrance` (seen) and presumably `Depths` (75 touched; not yet seen in the Wing list).
 - [RD leg05] Equip: Accessory slot's list = 5×4 grid (Wooden Bracelet row 1 col 1, Sylphen Boots row 4 col 3); Bracelet
   worn → STR 119 → 121.
+- [RD leg05] (5b) **Wing → Ruins of Lost Time lists `Entrance` and `Depths`**: `D` + Z on the place list = **Depths**
+  (map 75, arrive (0, 5.9) beside the Boss Font monument; control locks ~200 frames). Port Rimorge's first place =
+  `Plains` (map 95, arrive (−4, −12)); its W exit (−36.6, −33.4) → town 103 → Leav's door (−18.9, −1.6) (a walk search
+  from the town's E edge: ~1,000 frames; `rd walk` straight W stalls at (3.8, −1.3)). Wing map cursor moves are by
+  geometry, not symmetric: from Ruins (3) `R` → 4 Port Rimorge, `U` → 2; from 4 `D` → 3; Grana (5) `D` → 6 → 4.
+- [RD leg05] (5b) **Exp curve** (0x42ecf0, constants 0x578b10 = 150, 0x578b14 = 18150): Exp for level L+1 =
+  Σ_{v<L} (150 + v/59 · 18000): Lv20 55,019 · Lv21 60,966 · **Lv22 67,218** · Lv23 73,775 · Lv24 80,636 · Lv25 87,803.
+  A kill's Exp (0x46c980 → 0x46c8d0) = base (actor +0xE8) × 1.2^min(3, enemy Lv − Adol Lv) above, ÷ 2^(Adol Lv − enemy Lv)
+  below. Geidoirs (kind 32) = Lv 24 (+0x100), base 245, 20 G → 423 Exp up to Adol Lv21, 352 at Lv22, 294 at Lv23. A
+  **level-up refills HP**.
+- [RD leg05] (5b) **Geidoir guard** (gdamage.c `hurt_actor`, kind 32): a hit does damage only while the Geidoir's motion
+  cue (actor +0x950 = spr +0xE0) is ≥ 14. Each hit on it while guarding (its motion 300 / 4) adds 5 to the cue, which
+  decays ~1 per 5–6 frames: 3–4 hits inside ~30 frames, then the next hit kills (48 HP, STR 136–154 vs DEF 99). Their
+  rolling charge hits for 38 (Adol DEF 117). Searches with `(Z*2 .*6)x6` combos and avoid = no damage: ~600–1,400 frames
+  a kill.
+- [RD leg05] (5b) **68 Fall 3 Mark grind loop**: from 67's stairs top (0, y12, 62) a short walk S/E falls into 68 at the
+  hill top (0, y16.6, 3.8). Walking `D*200` from the top entry (0, y18.8, 26.2) to the floor (0.5, y0.8, 2) takes no
+  damage; the 4–5 Geidoirs on the lower tiers come to you (the 2–3 on the y10.3 tier stay guarded). 68's exit (0.2, y20, 33)
+  is reached by a jump-climb search (~820 frames from the floor) and lands in 67 at (24, y1.6, −13) **inside 67's own
+  68-exit box** — `D` re-enters 68 at the top with **all 7 respawned**. A pass (descend, 4 kills, climb) ≈ 3,000–3,500
+  frames, ~1,700 Exp; Emel came +30 per pass (picked up walking): 34 → 184 over ~26 kills. Lv19 → 22 in ~24,000
+  frames. Bloody Nail chest (67, GoMesh (6, y5.5, 28.25)): a search from the stairs top reached it in ~1,150
+  frames (dash jumps); its popup closed only ~250 frames after opening (Z*12).
+- [RD leg05] (5b) Leav's choice menu right after `Temper sword` closes (X) ignores `D` for ~60 frames: a `D` + Z sent at
+  once picked `Temper sword` again (red `Insufficient emel.`). Wait ~60 frames, then `D` → `Stop talking`. Brillante 4→5
+  (88 Emel): STR+ 44→52 (STR 146 → 154 at Lv22); Livart 4→5 (88 Emel) too. Shop prices (item +0x20): Herb 400 (heals 100),
+  Honey 100 (50), Chito Nut (20), Wild Fowl Meat (180); Blue Potion 300 HP.
+- [RD leg05] (5b) The Accessory Slot route: 67's 69 exit (−28.2, y7.8, 26.7) was not reached from 67 by a 100 s search
+  (best ≈17 units short, upper level); 69 is presumably entered from 64's side. Not taken.
+- [RD leg05] (5b) After Ud-Meiyu: 80 freezes ~400 frames (Z taps end it) → 79 "Ruins Boss Defeated" (arrive (0, 17); a
+  ~480-frame script, then N exit (0, 92.3)) → 77 "Ruins Galba Tank" (straight corridor N, z −108 → 33.9, no enemies) →
+  78 "Ruins Zemes Front" (N up to (0, y17.9, 58.6)) → **193 Zemeth Sanctum** ("Zemes Outside": stairs and ledges N; a
+  search found the way up in ~1,500 frames; going back S the ledge at (0.3, y7, −13.5) needs a jump-down search) → its N
+  exit (0, y14.5, 44.5) → 194 "Zemes Inside": the statue scene walks Adol to (0, −2) by the statue and plays voiced
+  subtitles (`...You have come far, brave warrior...`) for ~3,000 frames — Z does not skip them — then a GoWndText
+  (f56038 in leg05b: wtext 1) closes with Z; control returns. 194's statue sits in a pool: from the N half go round its
+  W side (waypoints (0, 21.6) (−3.3, 19.2) (−10.7, 17) (−13.9, 6.5) (−7.3, 2.9) (−3.8, −0.7)) → N exit (−0.1, 46.9) →
+  **195 "Gold Sword Shrine"**: the **Ericcil** on the right stand (kind-160 actor (4, y2.3, 18)); a search reached Z
+  range at (2.6, 16.5) → `Obtained Ericcil.` (popup; item 2 count −1 → 1 when it closes; sword[2] Lv1, STR+ 18:
+  STR 123 worn). Geis: walking back S through 193, stepping on (−2.6, y10, 18.5) opens a text window
+  (`Young Man's Voice`, ~1,150 frames of Z) — no Geis actor was seen.
+- [RD leg05] (5b) **The Wing of Alma says `Nothing happened.` in 193 / 194 (Zemeth)**; it works again from 78 "Zemes
+  Front" (→ Ruins `Depths` monument: heal + save). Saved No.17 (page 3 row 1) there: `Ruins - Depths`, Lv23.
 
 ## 8. Ruins of Lost Time
 1. 💾 entrance. W, down long stairs → huge room (⚠ edges). N, drop → 💎 Wild Fowl Meat (left). Drop off the edge; W room top-left → 💎 Herb. Climb, go E.

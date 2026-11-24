@@ -90,14 +90,15 @@ become the corpus the hybrid (and later the standalone) is gated on.
   CRT keeps into an `_alloca` buffer: reproduced exactly).
 - ◐ The resource cache + texture loader and the model (.ymo) loader + DDS decoder: reviewed drafts parked in the session
   scratchpad / `$DIORAMA_EPHE/drafts/misc/` (rc_cache, mdl_model), not in the tree yet.
-- ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
-  DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
-  Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05
-  checkpoint `in67` (f44531) died at f45367: `c0000005 at eip 75eb78b9 (write 00000000)` (a system DLL; `-j 2` ran clean;
-  `drive/runs/leg05/ended-20261120-194612.log`). rd gaps (drivers' reports): shell calls cut at ~175 s (long searches in
-  the background), `--apply-best` leaves the run mid-air / mid-hit, no room-geometry view (maps 64 / 65 / 67 cost many
-  looks); earlier: expression token limit 598, `ram read` hex only, a search drops `ram mark`. Screen text (`0x4dfcd0`)
-  still absent.
+- ✅ leg-05b (2026-11-24, agent driver, 64,018 frames from leg-05a's slot 16): grind on the 68 Fall 3 Mark loop to Lv22, Brillante
+  and Livart Lv5 at Leav, ⚔ Ud-Meiyu beaten (down-thrusts only; flag 212 `udmeiyu_done`), Zemeth's statue scene, the
+  Ericcil Sword, saved No.17 (Ruins - Depths, Lv23). rd check PASS 6/6, verify MATCH; det -n 3 --d3d PASS; blessed; hybrid
+  1027 fns = pure. Not done: the Accessory Slot (Bloody Nail owned, unworn), Capla Water, poison, Ericcil's magic, Geis
+  (only a voice in 193). rd gaps reported: `ck drop` doesn't free server slots, `walk` has no waypoint list, no screen text,
+  `ram define` needs `--shared`, the Wing list isn't a dialog.
+- ☐ **★ NEXT:** leg-06 from leg-05b's end save (`rd new … --from end:leg-05b`): walkthrough §8.10 (the Rainbow Fragment) →
+  §9 Rimorge upgrades → §10 Quatera Woods; take the Accessory Slot / Bloody Nail if passing 64 again. Port GoBoss4
+  (Ud-Meiyu, `0x47ac50`) from leg-05b's coverage.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as
