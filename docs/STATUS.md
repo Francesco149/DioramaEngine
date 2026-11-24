@@ -100,6 +100,12 @@ become the corpus the hybrid (and later the standalone) is gated on.
   1027 fns = pure. Not done: the Accessory Slot (Bloody Nail owned, unworn), Capla Water, poison, Ericcil's magic, Geis
   (only a voice in 193). rd gaps reported: `ck drop` doesn't free server slots, `walk` has no waypoint list, no screen text,
   `ram define` needs `--shared`, the Wing list isn't a dialog.
+- ◐ **WIP parked** (2026-11-24, `$DIORAMA_EPHE/drafts/misc/wip-gmisc-gdata/`, README there): GoWndMain2's ctor / open,
+  GoScript's ctor / set-up, the boss script queue, the map change's start, GoXx sub 31 / dtor (gmisc: hybrid 1/16 — a
+  missing context edge GC_MSRESET ← GC_WGOPEN), and the boot data loaders (gdata: built, never run). Apply the patch, fix,
+  gate.
+- ◐ leg-06 driver (run `leg06`, task `tools/drive/tasks/leg-06-quatera.md`) was still playing at session end: when its run
+  is done (`rd ls`), check / verify / endsave it, then file → det → bless → hybrid as leg-05b.
 - ☐ **★ NEXT:** leg-06 from leg-05b's end save (`rd new … --from end:leg-05b`): walkthrough §8.10 (the Rainbow Fragment) →
   §9 Rimorge upgrades → §10 Quatera Woods; take the Accessory Slot / Bloody Nail if passing 64 again. leg-05b's other new
   code: Zemeth's scenes.
