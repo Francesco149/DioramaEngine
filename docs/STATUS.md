@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1282 retail functions** cited (564,982 of 958,891 game bytes, 58.92%), 1097 with an rhost hook — `docs/port-ledger.md`.
+- Port: **1301 retail functions** cited (586,735 of 958,891 game bytes, 61.19%), 1115 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **93** open — `docs/port-debt.md`.
 
 ## Current front
@@ -79,6 +79,10 @@ become the corpus the hybrid (and later the standalone) is gated on.
   loaders, the sword-upgrade window and its result animation (38 fns, 23 gates, `rh_gshop.inc`). corpus --check PASS; hybrid
   979 fns → 15/15 = pure. Never run: Catastrophe's held grid. Hybrid split found by `--except` bisection on the D3D stream (a
   pool live array read one dereference short).
+- ✅ The first two bosses' logic ported (2026-11-24, `src/gboss1.c` / `src/gboss2.c`; subagent drafts reviewed): GoBoss1's update
+  `0x4700a0` + AI, GoBoss2's update `0x473600` / target pick / set-up, the shared stats-by-kind `0x446af0`, award `0x46c9e0`,
+  mirror pass `0x4ba010`. hybrid 997 fns → 15/15 = pure (GoBoss1 42k updates, GoBoss2 9k). Next bosses (3 Ud-Meiyu …) when
+  their legs are filed.
 - ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
   DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
   Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05

@@ -199,6 +199,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MP_TABS_U, H_MP_TABS_R, H_MP_TABS_C, H_MP_SAVE_NAME, H_MP_SAVE_C, H_MP_STATUS_C,
        H_MN_FIRST, H_MN_SAVES_U = H_MN_FIRST, H_MN_SAVES_R, H_MN_STATUS_U, H_MN_SLIDER_U, H_MN_SLIDER_D, H_MN_INFO_U, H_MN_INFO_ITEM, H_MN_PICK_U, H_MN_PICK_R, H_MN_STATUS_R, H_MN_SLIDER_SET, H_MN_FRAME, H_MN_P3A_U, H_MN_P3B_U, H_MN_P2_U, H_MN_P3A_R, H_MN_P3B_R, H_MN_P2_R, H_MN_P3A_C, H_MN_P3B_C, H_MN_P2_C, H_MN_FLAGS_U, H_MN_FLAGS_R, H_MN_FLAGS_W, H_MN_FLAGS_REL, H_MN_FLAGS_C, H_MN_CG32_U, H_MN_CG24_U, H_MN_CG32_R, H_MN_CG24_R, H_MN_CG32_C, H_MN_CG24_C, H_MN_STEP,
        H_SH_FIRST, H_SH_TOGGLE = H_SH_FIRST, H_SH_NEW, H_SH_OPEN, H_SH_STEP, H_SH_INFO, H_SH_INFO_R, H_SH_STATS_R, H_SH_QTY_T, H_SH_QTY_R, H_SH_QTY_U, H_SH_P2_C, H_SH_P2_R, H_SH_P2_U, H_SH_LIST_T, H_SH_LIST_R, H_SH_LIST_U, H_SH_C12_C, H_SH_C12_R, H_SH_C12_U, H_SH_C4_C, H_SH_C4_R, H_SH_C4_U, H_SH_PN_R, H_SH_PN_U, H_SH_PN_C, H_SH_TEXT, H_SH_SPR, H_SH_TOP_S, H_SH_TOP_U, H_SH_URF, H_SH_UFREE, H_SH_URES_R, H_SH_URES_U, H_SH_UP_U, H_SH_UP_C, H_SH_UG_R, H_SH_UG_U, H_SH_UG_C, H_SH_LAST = H_SH_UG_C,
+       H_BS_FIRST, H_BS_B1UPD = H_BS_FIRST, H_BS_B1THINK, H_BS_STATS, H_BS_KSCALE, H_BS_SPIN, H_BS_RSHIFT, H_BS_RHEAD, H_BS_RCENTER, H_BS_COLL, H_BS_NODE, H_BS_B2UPD, H_BS_B2PICK, H_BS_B2SETUP, H_BS_BLUR, H_BS_FSIN, H_BS_FCOS, H_BS_AWARD, H_BS_MIRROR, H_BS_LAST = H_BS_MIRROR,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -421,7 +422,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH,
        GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_XX17, GC_SVM, GC_WNDZZZU, GC_TASTART, GC_TPICK,
        GC_MSAVES, GC_MSRESET, GC_MSTATUS, GC_MSLIDER, GC_MSLDEF, GC_MINFO, GC_MIITEM, GC_MFRAME, GC_MP3A, GC_MP3B, GC_MP2, GC_MFLAGS, GC_MFREL, GC_MCG32, GC_MCG24, GC_MFWARP, GC_MNSTEP,
-       GC_SHTOGGLE, GC_SHOPEN, GC_SHSTEP, GC_SHLIST, GC_SHURU, GC_SHTOP, GC_SHINFO, GC_SHURF, GC_SHUFREE, GC_SHURES, GC_SHTEXT, GC_SHSPR };
+       GC_SHTOGGLE, GC_SHOPEN, GC_SHSTEP, GC_SHLIST, GC_SHURU, GC_SHTOP, GC_SHINFO, GC_SHURF, GC_SHUFREE, GC_SHURES, GC_SHTEXT, GC_SHSPR,
+       GC_B1UPD, GC_B1THINK, GC_BAWARD, GC_B2UPD, GC_B2SETUP };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2111,6 +2113,7 @@ static void rep_xn(hframe *f)
 #include "rh_gxx17.inc"
 #include "rh_gmenu.inc"
 #include "rh_gshop.inc"
+#include "rh_gboss.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2556,6 +2559,7 @@ static void bind_port(void)
                       (const char *const *)(uintptr_t)0x52e78cu, (const char *const *)(uintptr_t)0x52e7a8u };
     gmenu_bind();
     gshop_bind();
+    gboss_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6107,6 +6111,24 @@ static hook_t H[H_N] = {
     [H_SH_UG_R] = { "sh_upgrade_reset", 0x40dcd0u, 4, NULL, NULL, rep_gsh, .entry = 1 },
     [H_SH_UG_U] = { "sh_upgrade_update", 0x40e250u, 56, NULL, NULL, rep_gsh, .entry = 1 },
     [H_SH_UG_C] = { "sh_upgrade_rect", 0x40ed70u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_BS_B1UPD] = { "boss1_update", 0x4700a0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B1THINK] = { "boss1_think", 0x46fbc0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_STATS] = { "stats_by_kind", 0x446af0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_KSCALE] = { "stat_k_scale", 0x42e7d0u, 0, NULL, NULL, rep_bs, .entry = 1, .fret = 1 },
+    [H_BS_SPIN] = { "xx_spin_setup", 0x4b7460u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_RSHIFT] = { "ribbon_shift", 0x4bb070u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_RHEAD] = { "ribbon_head", 0x4bb120u, 12, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_RCENTER] = { "ribbon_center", 0x4bb230u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_COLL] = { "boss1_coll", 0x46f4c0u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_NODE] = { "model_node_world", 0x4e6850u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B2UPD] = { "boss2_update", 0x473600u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B2PICK] = { "boss2_pick_target", 0x473240u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B2SETUP] = { "boss2_setup", 0x472c60u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_BLUR] = { "blur_centre_at", 0x4dd8d0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_FSIN] = { "boss2_fsin", 0x472a20u, 4, NULL, NULL, rep_bs, .entry = 1, .fret = 1 },
+    [H_BS_FCOS] = { "boss2_fcos", 0x472a30u, 4, NULL, NULL, rep_bs, .entry = 1, .fret = 1 },
+    [H_BS_AWARD] = { "boss_award", 0x46c9e0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_MIRROR] = { "mirror_pass", 0x4ba010u, 20, NULL, NULL, rep_bs, .entry = 1 },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6390,6 +6412,7 @@ void rh_hooks_report(void)
     if (H[H_LANTERN_DRAW].mode == 2) rh_log("hook-note lantern_draw calls %ld\n", g_lantern);
     gmenu_note();
     gshop_note();
+    gboss_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

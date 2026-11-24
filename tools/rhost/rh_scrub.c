@@ -438,6 +438,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x40bbfdu, 0 }, { 0x40c95du, 0 }, { 0x40c96fu, 0 }, { 0x40ca2bu, 0 }, { 0x40ca3du, 0 }, { 0x40ca52u, 0 }, { 0x40caaeu, 0 },
     { 0x40caceu, 0 }, { 0x40d0a7u, 0 }, { 0x40d0e0u, 0 }, { 0x424537u, 0 }, { 0x424b45u, 0 }, { 0x424c07u, 0 }, { 0x424cadu, 0 },
     { 0x424d59u, 0 }, { 0x424dffu, 0 },
+    /* GoBoss2's set-up 0x472c60 (gboss2.c, rh_gboss.inc): the model, its flags, the animation, the mirror's target */
+    { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)

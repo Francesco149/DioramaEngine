@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1282 functions / 564,982 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (58.92% of bytes); 1097 with an rhost hook.
+**1301 functions / 586,735 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (61.19% of bytes); 1115 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -43,6 +43,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x403770` | `ItemQueue__MoveToOther_403770` | 100 | `pool_free` | src/gobj.c |
 | `0x403940` | `vec3_length_403940` | 93 | `vec3_length` | src/rgoxx.c, src/rgoxx.h |
 | `0x4039a0` | `vec3_normalize_4039A0` | 98 | `vec3_normalize` | src/rgoxx.c, src/rgoxx.h |
+| `0x403a60` | `ForwardToHandler_403A60` | 16 |  | src/gboss1.c, src/gboss1.h |
 | `0x403a70` | `ChannelSubObj__SetDirection_403A70` | 159 | `chan_face` | src/gactdraw.c, src/gactdraw.h |
 | `0x403b10` | `ChannelSubObj__ProcessEntry_403B10` | 260 | `chan_motion` | src/gai.c, src/gai.h |
 | `0x403c40` | `sub_403C40` | 94 | `mot_push` | src/gmotion.c, src/gmotion.h |
@@ -277,6 +278,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42e360` | `rf_draw_42E360` | 370 | `rf_draw` | src/rfont.c, src/rfont.h |
 | `0x42e4f0` | `EffectMgr__CheckTriggerCondition_42E4F0` | 145 | `scr_warp` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x42e590` | `EffectMgr__FindActiveEffect_42E590` | 111 | `actors_fell` | src/gaistep.c, src/gaistep.h |
+| `0x42e7d0` | `EffectMgr__ComputeDecayCurve_42E7D0` | 56 | `stat_k_scale` | src/gboss1.c, src/gboss1.h |
 | `0x42e810` | `SetMode_42E810` | 93 | `stats_tint` | src/gscr_act.c, src/gscr_act.h |
 | `0x42e870` | `ps_equip_fx_42E870` | 605 | `ps_equip_fx` | src/pstats.c, src/pstats.h |
 | `0x42eb20` | `PoolManager__Alloc_42EB20` | 234 | `pool_alloc` | src/gobj.c |
@@ -443,6 +445,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446380` | `pause_toggle_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446490` | `sub_446490` | 244 | `shop_toggle` | src/gshop.c, src/gshop.h |
 | `0x446590` | `sub_446590` | 1365 | `item_use` | src/gplitem.c, src/gplitem.h |
+| `0x446af0` | `sub_446AF0` | 480 | `stats_by_kind` | src/gboss1.c, src/gboss1.h |
 | `0x446d10` | `sub_446D10` | 126 | `light_dir_set` | src/gscr_env.c, src/gscr_env.h |
 | `0x446d90` | `ResetSwordMagic_446D90` | 192 | `pl_revive_all` | src/gscr_act.c, src/gscr_act.h |
 | `0x446eb0` | `AngleToRadians_446EB0` | 151 | `ang_from_deg` | src/genemy_c.c, src/genemy_c.h |
@@ -679,6 +682,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x46c880` | `AddVal_46C880` | 69 | `gold_add` | src/genemy_c.c, src/genemy_c.h |
 | `0x46c8d0` | `sub_46C8D0` | 124 |  | src/gdamage.c |
 | `0x46c980` | `sub_46C980` | 86 | `exp_award` | src/gdamage.c, src/gdamage.h |
+| `0x46c9e0` | `sub_46C9E0` | 148 | `boss_award` | src/gboss2.c, src/gboss2.h |
 | `0x46ca80` | `sub_46CA80` | 122 | `contact_seen` | src/gactpush.c, src/gactpush.h |
 | `0x46cb00` | `sub_46CB00` | 177 |  | src/gdamage.c, src/gdamage.h |
 | `0x46cbc0` | `sub_46CBC0` | 79 |  | src/gdamage.c |
@@ -693,11 +697,19 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x46ee90` | `sub_46EE90` | 282 | `hit_player` | src/ghit.c, src/ghit.h |
 | `0x46efb0` | `sub_46EFB0` | 226 | `hit_actor` | src/ghit.c, src/ghit.h |
 | `0x46f0a0` | `sub_46F0A0` | 908 | `hit_test` | src/ghit.c, src/ghit.h |
+| `0x46f4c0` | `Obj46F4C0__GetItem_46F4C0` | 33 | `boss1_coll` | src/gboss1.c, src/gboss1.h |
 | `0x46f570` | `NormalizeAngle_46F570` | 125 | `ang_norm` | src/gmath.c, src/gmath.h |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `boss1_draw_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `boss1_part_draw_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
+| `0x46fbc0` | `sub_46FBC0` | 1236 | `boss1_think` | src/gboss1.c, src/gboss1.h |
+| `0x4700a0` | `GoBoss1__vf8` | 8397 | `boss1_update` | src/gboss1.c, src/gboss1.h |
+| `0x472a20` | `fsin_472A20` | 9 | `boss2_fsin` | src/gboss2.c, src/gboss2.h |
+| `0x472a30` | `fcos_472A30` | 9 | `boss2_fcos` | src/gboss2.c, src/gboss2.h |
 | `0x472be0` | `PoolManager472BE0__Remove_472BE0` | 100 | `pool_free` | src/gobj.c |
+| `0x472c60` | `sub_472C60` | 1068 | `boss2_setup` | src/gboss2.c, src/gboss2.h |
+| `0x473240` | `sub_473240` | 940 | `boss2_pick_target` | src/gboss2.c, src/gboss2.h |
+| `0x473600` | `GoBoss2__vf8` | 7755 | `boss2_update` | src/gboss2.c, src/gboss2.h |
 | `0x4758b0` | `PoolManager4758B0__Remove_4758B0` | 100 | `pool_free` | src/gobj.c |
 | `0x4789f0` | `PoolManager4789F0__Remove_4789F0` | 100 | `pool_free` | src/gobj.c |
 | `0x47dd00` | `PoolManager47DD00__Remove_47DD00` | 100 | `pool_free` | src/gobj.c |
@@ -986,6 +998,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b73b0` | `fsin_4B73B0` | 9 |  | src/gmath.h |
 | `0x4b73c0` | `fcos_4B73C0` | 9 |  | src/gmath.h |
 | `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | `xx_attack_update` | src/gxx.c, src/gxx.h |
+| `0x4b7460` | `sub_4B7460` | 396 | `xx_spin_setup` | src/gboss1.c, src/gboss1.h |
 | `0x4b75f0` | `sub_4B75F0` | 389 | `xx_attack_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b7780` | `banner_draw_4B7780` | 905 | `banner_draw` | src/rhud.c, src/rhud.h |
 | `0x4b7b10` | `fx_spin_draw_4B7B10` | 485 | `fx_spin_draw` | src/rfx.c, src/rfx.h |
@@ -993,8 +1006,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b7d80` | `state15_of_4AE610_4B7D80` | 652 | `xx_spin_update` | src/gxx.c, src/gxx.h |
 | `0x4b9f70` | `sub_4B9F70` | 117 |  | src/gxx.c, src/gxx.h |
 | `0x4b9ff0` | `sub_4B9FF0` | 30 |  | src/gxx.c, src/gxx.h |
+| `0x4ba010` | `sub_4BA010` | 481 | `mirror_pass` | src/gboss2.c, src/gboss2.h |
 | `0x4ba760` | `sub_4BA760` | 252 | `locus_key` | src/glocus.c, src/glocus.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
+| `0x4bb070` | `Obj4BB070__ShiftHistory_4BB070` | 165 | `ribbon_shift` | src/gboss1.c, src/gboss1.h |
+| `0x4bb120` | `sub_4BB120` | 261 | `ribbon_head` | src/gboss1.c, src/gboss1.h |
+| `0x4bb230` | `Obj4BB__ComputeScaleVector_4BB230` | 68 | `ribbon_center` | src/gboss1.c, src/gboss1.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4c0150` | `sub_4C0150` | 55 | `achv_rank` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c01c0` | `sub_4C01C0` | 82 | `ach_hp` | src/gscr_env.c, src/gscr_env.h |
@@ -1173,6 +1190,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd6f0` | `draw_alloc_n_4DD6F0` | 127 | `draw_alloc_n` | src/drawlist.c, src/drawlist.h |
 | `0x4dd770` | `rs_render_setup_4DD770` | 202 | `rs_render_setup` | src/rscene.c, src/rscene.h |
 | `0x4dd840` | `BindDeviceState_4DD840` | 142 |  | src/gxx.c, src/gxx.h |
+| `0x4dd8d0` | `sub_4DD8D0` | 212 | `blur_centre_at` | src/gboss2.c, src/gboss2.h |
 | `0x4dd9b0` | `rs_flush_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
 | `0x4dedf0` | `crandom_init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `random_discard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
@@ -1227,6 +1245,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5c00` | `sub_4E5C00` | 770 | `ang_turn` | src/gmath.c, src/gmath.h |
 | `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
 | `0x4e67d0` | `Obj4E6__Find170_4E67D0` | 118 | `model_node` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4e6850` | `sub_4E6850` | 23 | `model_node_world` | src/gboss1.c, src/gboss1.h |
 | `0x4e8140` | `sub_4E8140` | 573 | `ray_tri` | src/gcast.c, src/gcast.h |
 | `0x4e8610` | `ClampedFloatObj__SetClamped_4E8610` | 60 | `anim_seek` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4e8650` | `sub_4E8650` | 232 | `anim_set` | src/ranimstep.c, src/ranimstep.h |
