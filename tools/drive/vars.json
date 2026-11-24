@@ -336,5 +336,26 @@
   "expr": "s32(0x572e48) == 1 and u16(0x572e48+0x4c) == 0x6544 and u16(0x572e48+0x4e) == 0x7470 and s32(0x572e48+4) >= 23 and s32(0x579ad0) >= 1",
   "status": true,
   "note": "save page 3 row 1 (No.17; summaries 0x572e48 hold the SHOWN page: the page stays 3 until flipped) valid with place 'Ruins - Depths' ('Dept' at +0x4C), Lv >= 23, and the Ericcil owned (item 2): written at the 75 Boss Font monument after Ud-Meiyu, Zemeth Sanctum and the Ericcil (leg05b f63845; Wing from 78 'Zemes Front' -> Ruins Depths; the Wing says 'Nothing happened.' in 193/194 Zemeth) [RD leg05]"
+ },
+ "rainbow": {
+  "expr": "s32(0x579ac8 + 4*34)",
+  "status": true,
+  "note": "item 34 'Rainbow Fragment' count (0x579ac8 + 4*34; -1 never held) [RD leg06]"
+ },
+ "grattheos": {
+  "expr": "s32(0x579ac8 + 4*59)",
+  "note": "item 59 'Grattheos Talisman' count (0x579ac8 + 4*59; -1 never held) [RD leg06]"
+ },
+ "runed_earring": {
+  "expr": "s32(0x579ac8 + 4*42)",
+  "note": "item 42 'Runed Earring' count (0x579ac8 + 4*42; -1 never held) [RD leg06]"
+ },
+ "quatera_map": {
+  "expr": "26",
+  "note": "NW Woods of Quatera, first map: record 26 'Grave Road 1' (s_05/s_0504), N exit of 25 'Woods Beach' (W of 22 Village Entrance; 25's S exit = 32 'Moon Beach' = Moonset Shore); 26's N exit -> 27 'Grave Road 2' [RD leg06]"
+ },
+ "saved_leg06": {
+  "expr": "s32(0x572e48+0xA8) == 1 and u16(0x572e48+0xA8+0x44) == 0x6552 and u16(0x572e48+0xA8+0x46) == 0x6468 and s32(0x572e48+0xA8+4) >= 24 and s32(0x579ac8+4*42) >= 1",
+  "note": "save page 3 row 2 (No.18; summaries 0x572e48 hold the SHOWN page) valid with place 'Rehdan Village' ('Rehd' at +0x44, u16s), Lv >= 24, and the Runed Earring owned: leg06's save at the Village Entrance monument (map 22, monument GoMesh (-13.5, -1.8); walk in from the E = heal, facing L + Z = save) [RD leg06]"
  }
 }

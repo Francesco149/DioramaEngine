@@ -244,3 +244,13 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - Map: `Map.dds` / `MAP_POINT.dds` — a map screen exists (Map of Canaan from Raba; Wing of Alma warp target pick) —
   how it is opened: unknown — confirm in state.
 - In-game Help pages "Basic Controls" and "Equipment/Status Ailments" exist [ABF] — where in the menu: unknown.
+- [RD leg06] The Help pages are rows of the camp menu's **Options** tab (mtab 3): `BGM Volume` · `SFX Volume` · `Screen
+  Brightness` · `Restore Default` · `Help ① - Basic Controls` · `Help ② - Equipment/Status Ailments` · `Return to Title
+  Screen` · `Quit Game`. Help ① = one picture page (Basic / Special Actions, the three Sword Skills, Sword Magic); X closes.
+- [RD leg06] Equip → Accessories: the first Z focuses the slot, a second Z on the slot **unequips** the worn accessory
+  (Galba Hand off: STR 168 → 158, DEF 133 → 143); a third Z opens the 5×4 grid with the cursor on row 1 col 1. Grid seen:
+  r1c1 Wooden Bracelet, r2c1 Rainbow Fragment, r2c5 Bloody Nail(?), r3c4 Heavy Belt, r3c5 Galba Hand, r4c1 Runed
+  Earring(?), r4c2 Magic Talisman, r4c3 Sylphen Boots. The header previews the row (`158↑168 / 143↓133` for the Galba Hand).
+- [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after
+  `Yes` did nothing; ~100+ frames later it worked). The Inventory cursor is remembered between openings (it was still on
+  the feather the next time).

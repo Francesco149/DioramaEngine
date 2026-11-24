@@ -104,11 +104,12 @@ become the corpus the hybrid (and later the standalone) is gated on.
   GoScript's ctor / set-up, the boss script queue, the map change's start, GoXx sub 31 / dtor (gmisc: hybrid 1/16 — a
   missing context edge GC_MSRESET ← GC_WGOPEN), and the boot data loaders (gdata: built, never run). Apply the patch, fix,
   gate.
-- ◐ leg-06 driver (run `leg06`, task `tools/drive/tasks/leg-06-quatera.md`) was still playing at session end: when its run
-  is done (`rd ls`), check / verify / endsave it, then file → det → bless → hybrid as leg-05b.
-- ☐ **★ NEXT:** leg-06 from leg-05b's end save (`rd new … --from end:leg-05b`): walkthrough §8.10 (the Rainbow Fragment) →
-  §9 Rimorge upgrades → §10 Quatera Woods; take the Accessory Slot / Bloody Nail if passing 64 again. leg-05b's other new
-  code: Zemeth's scenes.
+- ☐ **★ NEXT:** file leg-06 (run `leg06`, 50,806 frames, driver done 2026-11-24: `rd check` 6/6 PASS, `rd verify` MATCH at
+  f50806, end save `a75315d6b2fd` = No.18 Rehdan, Lv24, Brillante Lv6): file → det -n 3 --d3d → bless → hybrid as leg-05b; then
+  port the new code it runs (Rimorge shops / Leav upgrades, Quatera). Leg 7 starts `rd new … --from save:a75315d6b2fd`
+  (walkthrough §10 rest: Capla Water was blocked by deep water, Gaposdhala / Windseeker Heights untaken). Driver's tool
+  gaps: `rd ram` arithmetic gives a float for `u32(…)+0x2B6`; `rd map exits --all` prints garbage rows 3–31; `rd walk`
+  stalls on walls; wanted: `rd search --require EXPR` (HP guard), `rd wait R`.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as

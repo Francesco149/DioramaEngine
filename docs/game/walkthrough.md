@@ -247,17 +247,54 @@ Ruined City of Kishgal → the Ark of Napishtim.
 8. Up the huge stairs, N past 2 lava rooms → 💾 Silver Monument. N: take 🔑 **Mirror Fragment (2)** → ⚔ **#4 Ud-Meiyu**.
 9. N several screens → **Zemeth Sanctum**: statue scene; N one screen → 🔑 **Ericcil Sword** (right stand). Meet Geis again, follow N, talk.
 10. Warp to the Ruins entrance, exit E: Ericcil opens the N gate → 💎 **Rainbow Fragment** (reveals hidden things/lights dark) + **Red Tabula**.
+- [RD leg06] The "N gate" is in **90 "Undersea Yellow Door"** (58's E exit (15.1, 7.2) → 90 at (−5.5, 0.5)): 4 kind-1
+  door actors at z 12.3; walk to (0, 10.5), `U` + Z. It opens only with the **Ericcil worn** (`3`): with Brillante worn
+  the same Z gives a short text and nothing else. Worn: `Suddenly, Adol's sword resonated with the door...` (~450 frames
+  of Z) → the door actors vanish → N exit (0.1, 14.9) → **91** (a small room, two chests = GoMesh (−3, 4) **Rainbow
+  Fragment** (item 34) and (3, 4) **Red Tabula** (item 53); open each from z≈2.3 facing `U`). The Rainbow Fragment is an
+  **accessory** (Equip → Accessories grid row 2 col 1: `Illuminates the dark and reveals what the naked eye can't see`).
+- [RD leg06] **Grind for Emel at Lv23–24 / STR 157** (Brillante Lv5 + Galba Hand): **62 Odd Room**'s floor kind-15s
+  (90 HP, DEF 137) die in ~100 frames each and each drops **5 Emel** (a pickup; walk over it) + 22 G; 61 Fall 1's floor
+  kind-24s (93 HP, DEF 151) now die too (~300–400 frames, 5 Emel, 22 G, 235 Exp at Lv23). Loop: clear 62's floor
+  (~7 kills), step out its W-side exit to 61 (arrive (−31, −15.75), right beside 61's exit back) and straight back in:
+  both rooms respawn. 8 → 268 Emel and 694 → 2,080 G in ~15,000 frames (f4.8k–f20k). The 62 enemies on the upper
+  tiers (y 11–21) and 61's on the y 4 ledges were never reached. Adol died once mid-loop (HP 74 → 0 to two lasers,
+  rewound): keep a heal readied and the avoid at hp < 90.
 
 ## 9. Port Rimorge (upgrade stop)
 1. Buy Breast Plate (if not), **Kite Shield** 4,600 G; all three swords **Lv6** (one to 7).
 2. 🔑 Baslam → **Grattheos Talisman** (deep-water movement). Inn: Auguste reads tabulas; 💎 Agu trades Capla Water → **Emel Mallet** (take it).
 3. 🔑 Raba's hut: bridge repaired; talk to Isha + Raba. Warp to Rehdan Village.
+- [RD leg06] Leav: Brillante 5→6 (**230 Emel**): `Lv. 5→6`, `STR+ 52→59`, `Sharpened the sword. Increased Explosion's
+  power by 1 level.` (STR 157 → 168 at Lv24); Ericcil 1→2 (5) → 2→3 (13). Leav answers from ≈(2.1, 0.2) facing `D`
+  (the kind-94 actor at (2.3, −1.0)), not from (2.3, 0.5) facing `L`. 2,080 G was short of both the Kite Shield and the
+  Breast Plate: bought the **Magic Talisman** (1,300 G); Rose's list shows the Round Shield as `---Sold Out---` (bought
+  in an earlier leg); Z on an unaffordable row (Breast Plate) opens no box. Rose answers from ≈(0.7, 4.1) facing `U`.
+  The sell list holds only consumables (Honey sold: 50 G); accessories / armour are not sellable there.
+- [RD leg06] **Baslam** (113 Mansion Hall: 103 → door (9, 14.1) on the upper level → 112 → its NE exit (5.5, 5.5) → 113
+  arrive (12.5, 12.5); Baslam = kind-93 actor (15.9, 14.2)): talk from ≈(14.4, 13.6) facing `UR` → ~700 frames of text
+  → `Received Grattheos Talisman.` (item 59). Inn 109 Hotel Bar: Agu (kind 137, (16.8, −10.8)) and Carmine (kind 112,
+  (19.6, −14.5)) answer; Auguste was not found (kinds 109 / 113 behind the bar tables, not reached); skipped.
+- [RD leg06] **Raba's hut** (122, door (16.5, −18.2) on a step: jump in): entering plays Isha + Raba's scene (~1,400 frames
+  of Z) — the bridge talk; nothing else needed.
 
 ## 10. Woods of Quatera (NW) / Windseeker Heights
 1. Moonset Shore: wade W → 💎 Capla Water. Fork N, then the NW path (jump the spears).
 2. W; where the path turns N, keep W → 💎 Limurian Shroom. N, NE fork → 💎 **Runed Earring**. W (⚠ red enemies), NW, N; fork E → 💎 Wild Fowl Meat; W to an open fork.
 3. NW room: ⚔ **#5 Gaposdhala** (miniboss; [CS] = no reward, likely optional). Back one screen, exit NE → **Windseeker Heights**.
 4. Olha at the altar (talk twice) → **Seed of Power**. Grind: **Lv30**, all swords **Lv7** (600 Emel each). Back to Rimorge, upgrade.
+- [RD leg06] Maps: Village Entrance 22's **W exit** (−77.4, −6.6) → **25 "Woods Beach"** (arrive (31.9, −10.1); kinds
+  14 / 22 / 27): its S exit (−13, −45.9) → **32 "Moon Beach"** = Moonset Shore (S exit only; kinds 146–149 = fish);
+  its N exit (−23.8, 46) → **26 "Grave Road 1"** = the NW Woods (arrive (18.1, −52.1); kinds 55 (152 HP), 18 (plants),
+  28, 34 (high), 75; N exit (−21.9, 64.3) → 27 "Grave Road 2"). 33–37 "Moon Beach Night" / "Alma's Grave …" and 40–56
+  "Grave …" are presumably Windseeker Heights / later.
+- [RD leg06] Moon Beach's **Capla Water** chest = GoMesh (−33, y−1.1, 3), W past a cliff; from the beach the water
+  W of x≈−22.5 (z −3 .. −10) stopped every search even with the Grattheos Talisman owned (unworn: it is an event item);
+  not taken.
+- [RD leg06] 26: the path from the S entry runs W to a dead-end alcove (the "keep W" of step 2): chest GoMesh (−23.5, −7)
+  = **Limurian Shroom** (item 27); a plant (kind 18) blocks the alcove's mouth (kill it). The way N is E of the alcove
+  (a search reached (15, 20) in ~1,200 frames) → NE chest GoMesh (22.1, 37.4) = **Runed Earring** (item 42), opened
+  from ≈(22, 35.2). The kind-55s hit hard at Lv24 / DEF 133: 197 → 64 HP over the leg's two chests.
 
 ## 11. Limewater Cave / Canaan Plains
 1. Warp to the Limewater 💾 (or Plains → W → N). Dark: equip **Rainbow Fragment**. N, N, E branch → E through rooms → 💎 Wild Fowl Meat.
