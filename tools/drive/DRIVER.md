@@ -35,7 +35,7 @@ rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--watch EXPR,..]   # (KEY .*ga
 rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows
 rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
 rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
-rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event]
+rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared]
                                                  # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
 rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
@@ -66,6 +66,9 @@ arrows along (dx, dy) with R = +dx, D = +dy. Walk toward px = 10: `{toward(10 - 
 frame F has seen F Presents since boot. **Precision:** the server computes in doubles (53 bits: integers exact to 2^53;
 memory reads of f32 are single-precision values — compare floats with tolerances). Constant subexpressions fold
 (`0x559d38 + 21*0x24 + 8` is one number). A program holds at most 598 postfix tokens: `pad(-10.2 - px, 20 - pz)` is ~90.
+
+`rd ram R define` writes the name into the run only; add `--shared` to put it in `tools/drive/vars.json` for every later run
+(names a task file's steps use must be shared).
 
 ## Search: how to think
 
