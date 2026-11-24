@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**89 open debts** — stub 66, simplified 21, hardcode 0, scaffold 2
+**92 open debts** — stub 69, simplified 21, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -43,7 +43,10 @@
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:41 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
-| `gmpanel-calls` | stub | `0x41aea0` | src/gmpanel.c:28 | the status panel's pickers 0x41aea0 / reset 0x41b4e0, the info bar's item |
+| `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |
+| `ml-tables` | stub | `0x52db58` | src/gmlist.c:1248 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records |
+| `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1265 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete), the cursor warp |
+| `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:29 | the volumes 0x4d56f0 / 0x4d5720, the cursor warp 0x434c00 and the save files |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
@@ -64,7 +67,7 @@
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
-| `wnd-calls` | stub | `0x49bd50` | src/gwnd.c:16 | the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own |
+| `wnd-calls` | stub | `0x49d0a0` | src/gwnd.c:17 | the shop's step (0x49d0a0) is not ported — the port's own build steps no shop |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |

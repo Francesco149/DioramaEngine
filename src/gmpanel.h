@@ -6,7 +6,7 @@
  *   the status panel (g_rm_menu + RM_STATUS): update 0x41b940, its sliders 0x41f340 / 0x41f5e0, the rect getter 0x41bf20
  *   the item description bar (g_rm_menu + RM_INFOBAR): update 0x417570
  * Not drafted: 0x41f220 (a slider's set-up) is reached only from the status panel's reset 0x41b4e0, which stays retail.
- * Retail globals behind pointers (g_d1); unported callees through g_d1_calls, one pointer per retail call site. */
+ * Retail globals behind pointers (g_mp); unported callees through g_mp_calls, one pointer per retail call site. */
 #pragma once
 #include <stdint.h>
 #include "gframe.h"
@@ -25,35 +25,35 @@ typedef struct rm_tab {                   /* 16 bytes: a tab's record (.data 0x5
 
 /* the tab bar (retail 0x5a1db0, RM_TABS), by offset */
 enum {
-    D1_TAB_STATE = 0x0,                   /* 0 set up, 1 opening, 2 picking, 3 picked, 4 a panel open, 5 / 6 closing */
-    D1_TAB_PICKED = 0x4,                  /* the tab picked (−1 none) */
-    D1_TAB_CUR = 0x8,                     /* the cursor's tab (0..3; 4..6 while a save / load / delete panel shows) */
-    D1_TAB_BACK = 0xc,                    /* the tab the reset puts the cursor back on */
-    D1_TAB_BG = 0x10,                     /* channel: the backdrop */
-    D1_TAB_HI = 0xbc,                     /* channel: the picked tab's highlight */
-    D1_TAB_CURSOR = 0x168,                /* channel: the cursor */
-    D1_TAB_LEFT = 0x214, D1_TAB_RIGHT = 0x2c0,   /* channels: the pillar-box panels */
-    D1_TAB_CELL = 0x36c                   /* channels [7]: the tabs */
+    MP_TAB_STATE = 0x0,                   /* 0 set up, 1 opening, 2 picking, 3 picked, 4 a panel open, 5 / 6 closing */
+    MP_TAB_PICKED = 0x4,                  /* the tab picked (−1 none) */
+    MP_TAB_CUR = 0x8,                     /* the cursor's tab (0..3; 4..6 while a save / load / delete panel shows) */
+    MP_TAB_BACK = 0xc,                    /* the tab the reset puts the cursor back on */
+    MP_TAB_BG = 0x10,                     /* channel: the backdrop */
+    MP_TAB_HI = 0xbc,                     /* channel: the picked tab's highlight */
+    MP_TAB_CURSOR = 0x168,                /* channel: the cursor */
+    MP_TAB_LEFT = 0x214, MP_TAB_RIGHT = 0x2c0,   /* channels: the pillar-box panels */
+    MP_TAB_CELL = 0x36c                   /* channels [7]: the tabs */
 };
 /* the save list (retail 0x5b1bf8, RM_SAVES) */
 enum {
-    D1_SAV_STATE = 0x0,                   /* 0 closed, 1 picking, 2 picked (fading), 3 picked */
-    D1_SAV_FRAME = 0x4, D1_SAV_CURSOR = 0xb0,
-    D1_SAV_PAGE_CH = 0x15c,               /* channels [8]: the page tabs */
-    D1_SAV_ROW_CH = 0x6bc,                /* channels [8]: the slots */
-    D1_SAV_PAGE = 0xc1c, D1_SAV_SEL = 0xc20   /* the file: ys6_%02d.nacci, page × 8 + slot */
+    MP_SAV_STATE = 0x0,                   /* 0 closed, 1 picking, 2 picked (fading), 3 picked */
+    MP_SAV_FRAME = 0x4, MP_SAV_CURSOR = 0xb0,
+    MP_SAV_PAGE_CH = 0x15c,               /* channels [8]: the page tabs */
+    MP_SAV_ROW_CH = 0x6bc,                /* channels [8]: the slots */
+    MP_SAV_PAGE = 0xc1c, MP_SAV_SEL = 0xc20   /* the file: ys6_%02d.nacci, page × 8 + slot */
 };
 /* the status panel (retail 0x5b31c8, RM_STATUS) */
 enum {
-    D1_ST_STATE = 0x0,                    /* 0 closed, 1 picking, 2 picked (fading), 3 back, 4 a dialog up */
-    D1_ST_SEL = 0x4,                      /* the row (0..7: 0..2 the sliders, 3 their defaults, 4 / 5 the dialogs, 6 / 7 the
+    MP_ST_STATE = 0x0,                    /* 0 closed, 1 picking, 2 picked (fading), 3 back, 4 a dialog up */
+    MP_ST_SEL = 0x4,                      /* the row (0..7: 0..2 the sliders, 3 their defaults, 4 / 5 the dialogs, 6 / 7 the
                                            * two pickers 0x41aea0) */
-    D1_ST_FRAME = 0x8, D1_ST_ROW = 0xb4,  /* channels; [8] the rows */
-    D1_ST_CURSOR = 0x614, D1_ST_DIALOG = 0x818,
-    D1_ST_PREV = 0x8c4,                   /* the menu state the panel opened from (24 or 30) */
-    D1_ST_SLIDER = 0x8c8,                 /* rm_slider [3] (0x174 apiece) */
-    D1_ST_PICK_A = 0xd24, D1_ST_PICK_B = 0xfe8,  /* the pickers 0x41aea0 updates (+0 the choice, +0x16C its channels) */
-    D1_PICK_CH = 0x16c
+    MP_ST_FRAME = 0x8, MP_ST_ROW = 0xb4,  /* channels; [8] the rows */
+    MP_ST_CURSOR = 0x614, MP_ST_DIALOG = 0x818,
+    MP_ST_PREV = 0x8c4,                   /* the menu state the panel opened from (24 or 30) */
+    MP_ST_SLIDER = 0x8c8,                 /* rm_slider [3] (0x174 apiece) */
+    MP_ST_PICK_A = 0xd24, MP_ST_PICK_B = 0xfe8,  /* the pickers 0x41aea0 updates (+0 the choice, +0x16C its channels) */
+    MP_PICK_CH = 0x16c
 };
 
 typedef struct rm_slider {                /* 0x174 bytes: a status panel slider (0x41f340) */
@@ -72,7 +72,7 @@ _Static_assert(sizeof(rm_slider) == 0x174 && __builtin_offsetof(rm_slider, knob)
 _Static_assert(sizeof(rm_tab) == 16, "rm_tab");
 #endif
 
-typedef struct d1_refs {                  /* their inputs (retail addresses in the comments); also g_rm_menu, g_rm_saves
+typedef struct mp_refs {                  /* their inputs (retail addresses in the comments); also g_rm_menu, g_rm_saves
                                            * (rmenu.h), g_ps (pstats.h), g_rd (rdevice.h: the backbuffer height 0x5da4e4,
                                            * the gamma 0x5da358) */
     const rm_tab *tabs;                   /* .data 0x5598e8 [7] */
@@ -83,10 +83,10 @@ typedef struct d1_refs {                  /* their inputs (retail addresses in t
     const int32_t (*row_uv)[2];           /* .rdata 0x52ead0 [8] the status rows' picked-texture corner (u, v pixels) */
     const char *const *tab_desc;          /* .rdata 0x52e78c [7] the tabs' descriptions */
     const char *const *equip_desc;        /* .rdata 0x52e7a8 [9] the equipment slots' descriptions */
-} d1_refs;
-extern d1_refs g_d1;
+} mp_refs;
+extern mp_refs g_mp;
 
-typedef struct d1_calls {                 /* the unported callees, one per retail call site (rhost: retail call gates) */
+typedef struct mp_calls {                 /* the unported callees, one per retail call site (rhost: retail call gates) */
     void (*pick_a)(void *self, ginput in, int32_t *st);   /* 0x41b9ca → 0x41aea0 (thiscall, ret 0x38: the status panel's
                                            * picker +0xD24 — menu state 28; the input as the panel got it) */
     void (*pick_b)(void *self, ginput in, int32_t *st);   /* 0x41b9e6 → 0x41aea0 (the picker +0xFE8 — state 29) */
@@ -115,8 +115,8 @@ typedef struct d1_calls {                 /* the unported callees, one per retai
                                            * price); the delete prompt */
     int32_t (*bar_tab)(rm_infobar *b, int32_t item);   /* 0x417601 → 0x416f50 (a tab's description) */
     int32_t (*bar_item)(rm_infobar *b, int32_t item);  /* 0x417769 → 0x416f50 (every other path) */
-} d1_calls;
-extern d1_calls g_d1_calls;
+} mp_calls;
+extern mp_calls g_mp_calls;
 
 void rm_tabs_update(void *self, ginput in, int32_t *st);                 /* FUN_0041eb70 (thiscall, ret 0x38) */
 uint32_t rm_tabs_reset(void *self);                                     /* FUN_0041e650 (thiscall; EAX the last colours') */

@@ -14,7 +14,7 @@ typedef struct gwnd_refs {                /* their inputs (retail addresses in t
 } gwnd_refs;
 extern gwnd_refs g_gwnd;
 typedef struct gwnd_calls {               /* the unported callees, one per retail call site (rhost: retail call gates) */
-    int32_t (*main2_step)(void *w);       /* 0x49c755 → 0x49bd50 (thiscall: the menu's step; 0: no task this sub-step) */
+    int32_t (*main2_step)(void *w);       /* 0x49c755 → 0x49bd50 (gmenu.c rm_menu_step, ported; 0: no task this sub-step) */
     int32_t (*shop2_step)(void *w);       /* 0x49d674 → 0x49d0a0 (thiscall) */
 } gwnd_calls;
 extern gwnd_calls g_gwnd_calls;

@@ -21,18 +21,18 @@
 
 /* panel layout (offsets from the panel object; retail addresses = 0x5a1db0 + RM_GRID* + off) */
 enum {
-    D2_STATE = 0x0, D2_ROW = 0x4, D2_X = 0x8, D2_Y = 0xc,
-    D2_FRAME = 0x10, D2_CURSOR = 0xbc, D2_G1 = 0x168,          /* group 1 at +0x168 in every grid */
-    D2_CHAN = 0xac,
+    MG_STATE = 0x0, MG_ROW = 0x4, MG_X = 0x8, MG_Y = 0xc,
+    MG_FRAME = 0x10, MG_CURSOR = 0xbc, MG_G1 = 0x168,          /* group 1 at +0x168 in every grid */
+    MG_CHAN = 0xac,
     /* group 2 / 3: +0x168 + n·0xAC, + 2n·0xAC */
-    D2_G9_2 = 0x774, D2_G9_3 = 0xd80,                          /* grid9 (n 9) */
-    D2_G8_2 = 0x6c8, D2_G8_3 = 0xc28,                          /* grid8 (n 8) */
-    D2_G15_2 = 0xb7c, D2_G15_3 = 0x1590,                       /* grid15 (n 15) */
-    D2_G20_2 = 0xed8, D2_G20_3 = 0x1c48,                       /* grid20 (n 20) */
-    D2_C12_2 = 0x978, D2_C12_TAG = 0x1188,                     /* cgrid12 (n 12): two groups and a tag channel */
+    MG_G9_2 = 0x774, MG_G9_3 = 0xd80,                          /* grid9 (n 9) */
+    MG_G8_2 = 0x6c8, MG_G8_3 = 0xc28,                          /* grid8 (n 8) */
+    MG_G15_2 = 0xb7c, MG_G15_3 = 0x1590,                       /* grid15 (n 15) */
+    MG_G20_2 = 0xed8, MG_G20_3 = 0x1c48,                       /* grid20 (n 20) */
+    MG_C12_2 = 0x978, MG_C12_TAG = 0x1188,                     /* cgrid12 (n 12): two groups and a tag channel */
 };
 
-typedef struct d2_refs {                  /* retail globals the updates read (retail addresses in the comments) */
+typedef struct mg_refs {                  /* retail globals the updates read (retail addresses in the comments) */
     const int32_t *moved;                 /* 0x578c28 the cursor's `moved` (rcursor.h +0x10): the mouse picks the slot */
     IDirect3DBaseTexture9 *const *icons;  /* 0x578940 the item icons by id (rhud.h); the 15 / 20 / 12 re-layouts index it
                                            * unchecked (an id −1 reads 0x57893c) */
@@ -40,8 +40,8 @@ typedef struct d2_refs {                  /* retail globals the updates read (re
      * (0x579c50), nacc +0x284 (0x579c54), +0x288 (0x579c58: the 9-grid's last slot shown when its column is below it),
      * the equipment-id array at +0x2C (0x5799fc: [5..9] = equip.acc (0x579a10), [10] = equip.active (0x579a24); indexed by
      * the selection word 5..14), count[] +0xF8 (0x579ac8), stats.max_hp / hp +0x98 / +0x9C (0x579a68 / 0x579a6c) */
-} d2_refs;
-extern d2_refs g_d2;
+} mg_refs;
+extern mg_refs g_mg;
 
 /* channel fns (rsprite.h, ported): rs_channel_step 0x424ee0, rs_channel_hit 0x424940, rs_channel_flash 0x424830 */
 

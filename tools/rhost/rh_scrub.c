@@ -426,6 +426,12 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x436af9u, 2 }, { 0x436b49u, 2 }, { 0x436bb4u, 2 }, { 0x436c14u, 2 }, { 0x436c74u, 2 }, { 0x436cd4u, 2 },
     { 0x436d34u, 2 }, { 0x436d94u, 2 }, { 0x436df4u, 2 }, { 0x436e54u, 2 }, { 0x436ea0u, 2 }, { 0x436ed7u, 2 },
     { 0x436f0fu, 2 }, { 0x436f46u, 2 }, { 0x436f7eu, 2 }, { 0x436fb5u, 2 }, { 0x436fedu, 2 },
+    /* the pause menu's panels (gmpanel.c / gmlist.c / gmitem.c, rh_gmenu.inc): the save files, the cursor warp, the volumes,
+     * the texture cache */
+    { 0x41df21u, 0 }, { 0x41df72u, 0 }, { 0x41e329u, 0 }, { 0x41d62fu, 0 }, { 0x41f560u, 0 }, { 0x41f572u, 0 }, { 0x41f5f1u, 0 },
+    { 0x41f606u, 0 }, { 0x41711bu, 0 }, { 0x41713cu, 0 }, { 0x40b8f3u, 0 }, { 0x40fd08u, 0 }, { 0x4105c1u, 0 }, { 0x40f47eu, 0 },
+    { 0x4118f0u, 0 }, { 0x4186cfu, 0 }, { 0x4186e6u, 0 }, { 0x4188bbu, 0 }, { 0x4188e2u, 0 }, { 0x418de0u, 0 }, { 0x419f1fu, 0 },
+    { 0x419f36u, 0 }, { 0x41a208u, 0 }, { 0x41a22fu, 0 }, { 0x41a642u, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)

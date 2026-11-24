@@ -8,7 +8,7 @@
 
 static int32_t s_moved;                   /* the port's own build: placeholders (rhost binds retail's) */
 static IDirect3DBaseTexture9 *s_icons[90];
-d2_refs g_d2 = { &s_moved, s_icons };
+mg_refs g_mg = { &s_moved, s_icons };
 
 #define WHITE 0xffffffffu
 #define GREY 0xff808080u
@@ -16,12 +16,12 @@ d2_refs g_d2 = { &s_moved, s_icons };
 #define DIM 0xff707070u                   /* 0x415da0: an empty slot of the open section */
 
 static inline rchannel *ch(void *p, uint32_t off) { return (rchannel *)((uint8_t *)p + off); }
-static inline rchannel *slot(void *p, uint32_t grp, int32_t i) { return ch(p, grp + (uint32_t)i * D2_CHAN); }
+static inline rchannel *slot(void *p, uint32_t grp, int32_t i) { return ch(p, grp + (uint32_t)i * MG_CHAN); }
 static inline int32_t *f32i(void *p, uint32_t off) { return (int32_t *)((uint8_t *)p + off); }
-#define STATE(p) (*f32i(p, D2_STATE))
-#define ROW(p) (*f32i(p, D2_ROW))
-#define PX(p) (*f32i(p, D2_X))
-#define PY(p) (*f32i(p, D2_Y))
+#define STATE(p) (*f32i(p, MG_STATE))
+#define ROW(p) (*f32i(p, MG_ROW))
+#define PX(p) (*f32i(p, MG_X))
+#define PY(p) (*f32i(p, MG_Y))
 static inline int32_t sub16(int32_t v) { return (int32_t)((uint32_t)v - 16u); }
 /* pstate's equipment-id array at +0x2C (0x5799fc), indexed by the selection word (5..9 = equip.acc, 10 = equip.active) */
 static inline int32_t *eq(void) { return (int32_t *)((uint8_t *)g_ps + 0x2c); }
@@ -42,17 +42,17 @@ static inline void tint1(rchannel *c, uint32_t color, uint8_t fade)
  * the slot): +0x8 / +0xC / +0x10 by rep_x −1 / 0 / 1, +0x14 / +0x18 / +0x1C by rep_y, +0x20 the selection word a pick
  * sets. */
 
-static inline uint32_t g36_g2(int32_t n) { return D2_G1 + (uint32_t)n * D2_CHAN; }
-static inline uint32_t g36_g3(int32_t n) { return D2_G1 + 2u * (uint32_t)n * D2_CHAN; }
+static inline uint32_t g36_g2(int32_t n) { return MG_G1 + (uint32_t)n * MG_CHAN; }
+static inline uint32_t g36_g3(int32_t n) { return MG_G1 + 2u * (uint32_t)n * MG_CHAN; }
 static inline rm_slot36 *g36_grid(int32_t n) { return n == 9 ? g_rm_grid9 : g_rm_grid8; }
 static inline int32_t *g36_t(int32_t n) { return (int32_t *)g36_grid(n); }   /* the table as flat dwords (9 a slot) */
 
 static void g36_tint(void *p, int32_t n, uint8_t on, uint8_t fade)
 {
     const uint32_t color = on ? WHITE : GREY;
-    tint1(ch(p, D2_FRAME), color, fade);
+    tint1(ch(p, MG_FRAME), color, fade);
     for (int32_t i = 0; i < n; i++) {
-        tint1(slot(p, D2_G1, i), color, fade);
+        tint1(slot(p, MG_G1, i), color, fade);
         tint1(slot(p, g36_g2(n), i), color, fade);
         tint1(slot(p, g36_g3(n), i), color, fade);
     }
@@ -91,20 +91,20 @@ static void g36_reset(void *p, int32_t n, uint32_t frame_tex)
         }
     }
     STATE(p) = 0;
-    rs_channel_colors(ch(p, D2_FRAME), GREY, 0);
+    rs_channel_colors(ch(p, MG_FRAME), GREY, 0);
     for (int32_t i = 0; i < n; i++) {
-        rs_channel_colors(slot(p, D2_G1, i), GREY, 0);
+        rs_channel_colors(slot(p, MG_G1, i), GREY, 0);
         rs_channel_colors(slot(p, g2, i), GREY, 0);
         rs_channel_colors(slot(p, g3, i), GREY, 0);
     }
     PX(p) = 96;
     PY(p) = 24;
-    rchannel *f = ch(p, D2_FRAME);
+    rchannel *f = ch(p, MG_FRAME);
     rs_channel_rect(f, 96.0f, 24.0f, 512.0f, 256.0f, 2, 0);
     rs_channel_mode(f, 0x24041);
     rs_channel_tex_id(f, frame_tex);
     rs_channel_uv(f, 0.0f, 0.0f, 1.0f, 1.0f);
-    rchannel *c = ch(p, D2_CURSOR);
+    rchannel *c = ch(p, MG_CURSOR);
     const rm_slot36 *cs = &g[ROW(p)];
     rs_channel_rect(c, (float)g36_cx(p, cs), (float)g36_cy(p, cs), 40.0f, 40.0f, 2, 0);
     rs_channel_mode(c, 0x24041);
@@ -113,7 +113,7 @@ static void g36_reset(void *p, int32_t n, uint32_t frame_tex)
     rs_channel_blink(c, 1, 8);
     for (int32_t i = 0; i < n; i++) {
         const rm_slot36 *s = &g[i];
-        rchannel *a = slot(p, D2_G1, i), *b = slot(p, g2, i), *ic = slot(p, g3, i);
+        rchannel *a = slot(p, MG_G1, i), *b = slot(p, g2, i), *ic = slot(p, g3, i);
         rs_channel_rect(a, (float)(PX(p) + 40 * col_of(s) + 27), (float)(PY(p) + 58 * row_of(s) + 95), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(b, (float)(PX(p) + 40 * col_of(s) + 27), (float)(PY(p) + 58 * row_of(s) + 95), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(ic, (float)(PX(p) + 40 * col_of(s) + 28), (float)(PY(p) + 58 * row_of(s) + 96), 32.0f, 32.0f, 2, 0);
@@ -122,7 +122,7 @@ static void g36_reset(void *p, int32_t n, uint32_t frame_tex)
         rs_channel_mode(ic, 0x24041);
         rs_channel_tex_id(a, 10);
         rs_channel_tex_id(b, 10);
-        if (s->item >= 0) rs_channel_tex(ic, g_d2.icons[s->item]);
+        if (s->item >= 0) rs_channel_tex(ic, g_mg.icons[s->item]);
         rs_channel_uv(a, 0.0f, 0.0f, 0.1328125f, 0.265625f);
         rs_channel_uv(b, 0.1328125f, 0.0f, 0.265625f, 0.265625f);
         rs_channel_uv(ic, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -156,14 +156,14 @@ static void g36_update(void *p, ginput in, int32_t *sel, int32_t n)
     const int32_t *t = g36_t(n);
     const uint32_t g2 = g36_g2(n), g3 = g36_g3(n);
     if (*sel != 1) memset(&in, 0, sizeof in);
-    uint8_t moving = rs_channel_step(ch(p, D2_FRAME)) != 0;
-    if (rs_channel_step(ch(p, D2_CURSOR))) moving = 1;
+    uint8_t moving = rs_channel_step(ch(p, MG_FRAME)) != 0;
+    if (rs_channel_step(ch(p, MG_CURSOR))) moving = 1;
     for (int32_t i = 0; i < n; i++) {
-        if (rs_channel_step(slot(p, D2_G1, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G1, i))) moving = 1;
         if (rs_channel_step(slot(p, g2, i))) moving = 1;
         if (rs_channel_step(slot(p, g3, i))) moving = 1;
     }
-    rchannel *c = ch(p, D2_CURSOR);
+    rchannel *c = ch(p, MG_CURSOR);
     switch (STATE(p)) {
     case 0:
         if (*sel != 1) return;
@@ -185,9 +185,9 @@ static void g36_update(void *p, ginput in, int32_t *sel, int32_t n)
                 while (!g[ROW(p)].mark);
             }
         }
-        if (*g_d2.moved) {
+        if (*g_mg.moved) {
             for (int32_t i = 0; i < n; i++)
-                if (g[i].mark && rs_channel_hit(slot(p, D2_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
+                if (g[i].mark && rs_channel_hit(slot(p, MG_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
                     ROW(p) = i;
                     break;
                 }
@@ -198,14 +198,14 @@ static void g36_update(void *p, ginput in, int32_t *sel, int32_t n)
             rs_channel_rect(c, (float)g36_cx(p, s), (float)g36_cy(p, s), 40.0f, 40.0f, 2, 0);
         }
         if ((in.pressed & 0x2000) ||
-            ((in.pressed & 0x10000) && rs_channel_hit(slot(p, D2_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))) {
+            ((in.pressed & 0x10000) && rs_channel_hit(slot(p, MG_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))) {
             STATE(p) = 2;
             gs_play(0, 0x400);
             g36_call_tint(p, n, 0, 1);
             rs_channel_uv(c, 0.15625f, 0.5f, 0.3125f, 0.8125f);
             rs_channel_blink(c, 0, 8);
             rs_channel_fade(c, WHITE, 0x808080, 32.0f);
-            rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0x808080, 32.0f);
+            rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0x808080, 32.0f);
             rs_channel_fade(slot(p, g2, ROW(p)), WHITE, 0x808080, 32.0f);
             rs_channel_fade(slot(p, g3, ROW(p)), WHITE, 0x808080, 32.0f);
             *sel = t[ROW(p) * 9 + 8];                              /* +0x20 */
@@ -216,7 +216,7 @@ static void g36_update(void *p, ginput in, int32_t *sel, int32_t n)
         if (!moving) {
             STATE(p) = 3;
             rs_channel_fade(c, WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0, 24.0f);
             rs_channel_fade(slot(p, g2, ROW(p)), WHITE, 0, 24.0f);
             rs_channel_fade(slot(p, g3, ROW(p)), WHITE, 0, 24.0f);
         }
@@ -301,11 +301,11 @@ static inline int32_t g15_cy(void *p, const rm_slot40 *s) { return PY(p) + 50 * 
 void rm_grid15_tint(void *p, uint8_t on)
 {
     const uint32_t color = on ? WHITE : GREY;
-    rs_channel_colors(ch(p, D2_FRAME), color, 0);
+    rs_channel_colors(ch(p, MG_FRAME), color, 0);
     for (int32_t i = 0; i < 15; i++) {
-        rs_channel_colors(slot(p, D2_G1, i), color, 0);
-        rs_channel_colors(slot(p, D2_G15_2, i), color, 0);
-        rs_channel_colors(slot(p, D2_G15_3, i), g_rm_grid15[i].item > 0 ? color : DARK, 0);
+        rs_channel_colors(slot(p, MG_G1, i), color, 0);
+        rs_channel_colors(slot(p, MG_G15_2, i), color, 0);
+        rs_channel_colors(slot(p, MG_G15_3, i), g_rm_grid15[i].item > 0 ? color : DARK, 0);
     }
 }
 
@@ -313,13 +313,13 @@ void rm_grid15_tint(void *p, uint8_t on)
  * else none) and the frame white (an empty icon 0xFF707070); set or faded (16) */
 void rm_grid15_tint_sel(void *p, int32_t sel, uint8_t fade)
 {
-    rchannel *f = ch(p, D2_FRAME);
+    rchannel *f = ch(p, MG_FRAME);
     tint1(f, GREY, fade);
     for (int32_t i = 0; i < 15; i++) {
-        tint1(slot(p, D2_G1, i), GREY, fade);
-        tint1(slot(p, D2_G15_2, i), GREY, fade);
-        if (g_rm_grid15[i].item > 0) tint1(slot(p, D2_G15_3, i), GREY, fade);
-        else rs_channel_colors(slot(p, D2_G15_3, i), DARK, 0);     /* (set even when fading) */
+        tint1(slot(p, MG_G1, i), GREY, fade);
+        tint1(slot(p, MG_G15_2, i), GREY, fade);
+        if (g_rm_grid15[i].item > 0) tint1(slot(p, MG_G15_3, i), GREY, fade);
+        else rs_channel_colors(slot(p, MG_G15_3, i), DARK, 0);     /* (set even when fading) */
     }
     int32_t lo, hi;
     if (sel == 2) lo = 0, hi = 2;
@@ -328,10 +328,10 @@ void rm_grid15_tint_sel(void *p, int32_t sel, uint8_t fade)
     else return;
     tint1(f, WHITE, fade);
     for (int32_t i = lo; i <= hi; i++) {
-        tint1(slot(p, D2_G1, i), WHITE, fade);
-        tint1(slot(p, D2_G15_2, i), WHITE, fade);
-        if (g_rm_grid15[i].item > 0) tint1(slot(p, D2_G15_3, i), WHITE, fade);
-        else rs_channel_colors(slot(p, D2_G15_3, i), DIM, 0);
+        tint1(slot(p, MG_G1, i), WHITE, fade);
+        tint1(slot(p, MG_G15_2, i), WHITE, fade);
+        if (g_rm_grid15[i].item > 0) tint1(slot(p, MG_G15_3, i), WHITE, fade);
+        else rs_channel_colors(slot(p, MG_G15_3, i), DIM, 0);
     }
 }
 
@@ -354,19 +354,19 @@ void rm_grid15_reset(void *p)
     rm_grid15_tint(p, 0);
     PX(p) = 340;
     PY(p) = 101;
-    rchannel *f = ch(p, D2_FRAME);
+    rchannel *f = ch(p, MG_FRAME);
     rs_channel_rect(f, 340.0f, 101.0f, 256.0f, 172.0f, 2, 0);
     rs_channel_mode(f, 0x24041);
     rs_channel_tex_id(f, 12);
     rs_channel_uv(f, 0.0f, 0.0f, 1.0f, 0.671875f);
-    rchannel *c = ch(p, D2_CURSOR);
+    rchannel *c = ch(p, MG_CURSOR);
     rs_channel_mode(c, 0x24041);
     rs_channel_tex_id(c, 10);
     rs_channel_uv(c, 0.0f, 0.5f, 0.15625f, 0.8125f);
     rs_channel_blink(c, 1, 8);
     for (int32_t i = 0; i < 15; i++) {
         const rm_slot40 *s = &g[i];
-        rchannel *a = slot(p, D2_G1, i), *b = slot(p, D2_G15_2, i), *ic = slot(p, D2_G15_3, i);
+        rchannel *a = slot(p, MG_G1, i), *b = slot(p, MG_G15_2, i), *ic = slot(p, MG_G15_3, i);
         rs_channel_rect(a, (float)(PX(p) + 40 * col_of(s) + 13), (float)(PY(p) + 50 * row_of(s) + 21), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(b, (float)(PX(p) + 40 * col_of(s) + 13), (float)(PY(p) + 50 * row_of(s) + 21), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(ic, (float)(PX(p) + 40 * col_of(s) + 14), (float)(PY(p) + 50 * row_of(s) + 22), 32.0f, 32.0f, 2, 0);
@@ -375,7 +375,7 @@ void rm_grid15_reset(void *p)
         rs_channel_mode(ic, 0x24041);
         rs_channel_tex_id(a, 10);
         rs_channel_tex_id(b, 10);
-        rs_channel_tex(ic, *(g_d2.icons + (int32_t)s->icon));      /* unchecked: slot 0's −1 reads 0x57893c */
+        rs_channel_tex(ic, *(g_mg.icons + (int32_t)s->icon));      /* unchecked: slot 0's −1 reads 0x57893c */
         rs_channel_uv(a, 0.0f, 0.0f, 0.1328125f, 0.265625f);
         rs_channel_uv(b, 0.1328125f, 0.0f, 0.265625f, 0.265625f);
         rs_channel_uv(ic, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -401,15 +401,15 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
     rm_slot40 *g = g_rm_grid15;
     const int32_t *t = (const int32_t *)g;                         /* flat dwords, 10 a slot */
     if (*sel != 2 && *sel != 3 && *sel != 4) memset(&in, 0, sizeof in);
-    uint8_t moving = rs_channel_step(ch(p, D2_FRAME)) != 0;
-    rchannel *c = ch(p, D2_CURSOR);
+    uint8_t moving = rs_channel_step(ch(p, MG_FRAME)) != 0;
+    rchannel *c = ch(p, MG_CURSOR);
     if (rs_channel_step(c)) moving = 1;
     int32_t i;
     for (i = 15; i != 0; i--) {                                    /* (retail's counter: read below, 0 here) */
         const int32_t k = 15 - i;
-        if (rs_channel_step(slot(p, D2_G1, k))) moving = 1;
-        if (rs_channel_step(slot(p, D2_G15_2, k))) moving = 1;
-        if (rs_channel_step(slot(p, D2_G15_3, k))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G1, k))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G15_2, k))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G15_3, k))) moving = 1;
     }
     switch (STATE(p)) {
     case 0: {
@@ -433,7 +433,7 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
         const int32_t old = ROW(p);
         ROW(p) = t[old * 10 + in.rep_x + 5];                       /* +0x14 + 4·rep_x */
         ROW(p) = t[ROW(p) * 10 + in.rep_y + 8];                    /* +0x20 + 4·rep_y */
-        if (*g_d2.moved) {
+        if (*g_mg.moved) {
             int32_t lo = 3, hi = i;                                /* hi: the channel loop's spent counter (0) */
             switch (*sel) {
             case 2: lo = 0; hi = 2; break;
@@ -446,7 +446,7 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
                 break;
             }
             for (int32_t k = lo; k <= hi; k++)
-                if (g[k].item >= 0 && rs_channel_hit(slot(p, D2_G1, k), sub16(in.cur_x), sub16(in.cur_y))) {
+                if (g[k].item >= 0 && rs_channel_hit(slot(p, MG_G1, k), sub16(in.cur_x), sub16(in.cur_y))) {
                     ROW(p) = k;
                     break;
                 }
@@ -457,7 +457,7 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
             rs_channel_rect(c, (float)g15_cx(p, cs), (float)g15_cy(p, cs), 40.0f, 40.0f, 2, 0);
         }
         if ((in.pressed & 0x2000) ||
-            ((in.pressed & 0x10000) && rs_channel_hit(slot(p, D2_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))) {
+            ((in.pressed & 0x10000) && rs_channel_hit(slot(p, MG_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))) {
             const int32_t r = ROW(p);
             if (g[r].item > 0) {
                 STATE(p) = 2;
@@ -465,8 +465,8 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
                 rs_channel_uv(c, 0.15625f, 0.5f, 0.3125f, 0.8125f);
                 rs_channel_blink(c, 0, 8);
                 rs_channel_fade(c, WHITE, 0x808080, 32.0f);
-                rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0x808080, 32.0f);
-                rs_channel_fade(slot(p, D2_G15_3, ROW(p)), WHITE, 0x808080, 32.0f);
+                rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0x808080, 32.0f);
+                rs_channel_fade(slot(p, MG_G15_3, ROW(p)), WHITE, 0x808080, 32.0f);
                 switch (*sel) {
                 case 2: g_ps->sword = (int32_t)g[ROW(p)].icon; break;
                 case 3: g_ps->shield = (int32_t)g[ROW(p)].icon; break;
@@ -481,8 +481,8 @@ void rm_grid15_update(void *p, ginput in, int32_t *sel)
         if (!moving) {
             STATE(p) = 3;
             rs_channel_fade(c, WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G15_3, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G15_3, ROW(p)), WHITE, 0, 24.0f);
         }
         return;
     case 3:
@@ -508,12 +508,12 @@ static inline int32_t g20_cy(void *p, const rm_slot40 *s) { return 38 * row_of(s
 void rm_grid20_tint(void *p, uint8_t on, uint8_t fade)
 {
     const uint32_t color = on ? WHITE : GREY;
-    tint1(ch(p, D2_FRAME), color, fade);
+    tint1(ch(p, MG_FRAME), color, fade);
     for (int32_t i = 0; i < 20; i++) {
-        tint1(slot(p, D2_G1, i), color, fade);
-        tint1(slot(p, D2_G20_2, i), color, fade);
-        if (g_rm_grid20[i].item > 0) tint1(slot(p, D2_G20_3, i), color, fade);
-        else rs_channel_colors(slot(p, D2_G20_3, i), DARK, 0);
+        tint1(slot(p, MG_G1, i), color, fade);
+        tint1(slot(p, MG_G20_2, i), color, fade);
+        if (g_rm_grid20[i].item > 0) tint1(slot(p, MG_G20_3, i), color, fade);
+        else rs_channel_colors(slot(p, MG_G20_3, i), DARK, 0);
     }
 }
 
@@ -538,27 +538,27 @@ void rm_grid20_reset(void *p)
         }
     }
     STATE(p) = 0;
-    rs_channel_colors(ch(p, D2_FRAME), GREY, 0);
+    rs_channel_colors(ch(p, MG_FRAME), GREY, 0);
     for (int32_t i = 0; i < 20; i++) {
-        rs_channel_colors(slot(p, D2_G1, i), GREY, 0);
-        rs_channel_colors(slot(p, D2_G20_2, i), GREY, 0);
-        rs_channel_colors(slot(p, D2_G20_3, i), g[i].item > 0 ? GREY : DARK, 0);
+        rs_channel_colors(slot(p, MG_G1, i), GREY, 0);
+        rs_channel_colors(slot(p, MG_G20_2, i), GREY, 0);
+        rs_channel_colors(slot(p, MG_G20_3, i), g[i].item > 0 ? GREY : DARK, 0);
     }
     PX(p) = 340;
     PY(p) = 101;
-    rchannel *f = ch(p, D2_FRAME);
+    rchannel *f = ch(p, MG_FRAME);
     rs_channel_rect(f, 340.0f, 101.0f, 256.0f, 172.0f, 2, 0);
     rs_channel_mode(f, 0x24041);
     rs_channel_tex_id(f, 13);
     rs_channel_uv(f, 0.0f, 0.0f, 1.0f, 0.671875f);
-    rchannel *c = ch(p, D2_CURSOR);
+    rchannel *c = ch(p, MG_CURSOR);
     rs_channel_mode(c, 0x24041);
     rs_channel_tex_id(c, 10);
     rs_channel_uv(c, 0.0f, 0.5f, 0.15625f, 0.8125f);
     rs_channel_blink(c, 1, 8);
     for (int32_t i = 0; i < 20; i++) {
         const rm_slot40 *s = &g[i];
-        rchannel *a = slot(p, D2_G1, i), *b = slot(p, D2_G20_2, i), *ic = slot(p, D2_G20_3, i);
+        rchannel *a = slot(p, MG_G1, i), *b = slot(p, MG_G20_2, i), *ic = slot(p, MG_G20_3, i);
         rs_channel_rect(a, (float)(42 * col_of(s) + PX(p) + 27), (float)(38 * row_of(s) + PY(p) + 15), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(b, (float)(42 * col_of(s) + PX(p) + 27), (float)(38 * row_of(s) + PY(p) + 15), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(ic, (float)(42 * col_of(s) + PX(p) + 28), (float)(38 * row_of(s) + PY(p) + 16), 32.0f, 32.0f, 2, 0);
@@ -567,7 +567,7 @@ void rm_grid20_reset(void *p)
         rs_channel_mode(ic, 0x24041);
         rs_channel_tex_id(a, 10);
         rs_channel_tex_id(b, 10);
-        rs_channel_tex(ic, *(g_d2.icons + (int32_t)s->icon));      /* unchecked */
+        rs_channel_tex(ic, *(g_mg.icons + (int32_t)s->icon));      /* unchecked */
         rs_channel_uv(a, 0.0f, 0.0f, 0.1328125f, 0.265625f);
         rs_channel_uv(b, 0.1328125f, 0.0f, 0.265625f, 0.265625f);
         rs_channel_uv(ic, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -592,11 +592,11 @@ static void g20_leave(void *p, int32_t *sel)
 {
     rm_grid20_reset(p);
     *sel = 1;
-    rs_channel_colors(ch(p, D2_FRAME), WHITE, 0);
+    rs_channel_colors(ch(p, MG_FRAME), WHITE, 0);
     for (int32_t i = 0; i < 20; i++) {
-        rs_channel_colors(slot(p, D2_G1, i), WHITE, 0);
-        rs_channel_colors(slot(p, D2_G20_2, i), WHITE, 0);
-        rs_channel_colors(slot(p, D2_G20_3, i), g_rm_grid20[i].item > 0 ? WHITE : DARK, 0);
+        rs_channel_colors(slot(p, MG_G1, i), WHITE, 0);
+        rs_channel_colors(slot(p, MG_G20_2, i), WHITE, 0);
+        rs_channel_colors(slot(p, MG_G20_3, i), g_rm_grid20[i].item > 0 ? WHITE : DARK, 0);
     }
     rm_grid20_tint(p, 0, 1);
 }
@@ -611,13 +611,13 @@ void rm_grid20_update(void *p, ginput in, int32_t *sel)
     const int32_t *t = (const int32_t *)g;
     int32_t *e = eq();
     if (*sel < 5 || *sel > 9) memset(&in, 0, sizeof in);
-    uint8_t moving = rs_channel_step(ch(p, D2_FRAME)) != 0;
-    rchannel *c = ch(p, D2_CURSOR);
+    uint8_t moving = rs_channel_step(ch(p, MG_FRAME)) != 0;
+    rchannel *c = ch(p, MG_CURSOR);
     if (rs_channel_step(c)) moving = 1;
     for (int32_t i = 0; i < 20; i++) {
-        if (rs_channel_step(slot(p, D2_G1, i))) moving = 1;
-        if (rs_channel_step(slot(p, D2_G20_2, i))) moving = 1;
-        if (rs_channel_step(slot(p, D2_G20_3, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G1, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G20_2, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G20_3, i))) moving = 1;
     }
     switch (STATE(p)) {
     case 0: {
@@ -635,7 +635,7 @@ void rm_grid20_update(void *p, ginput in, int32_t *sel)
                     ROW(p) = i;
                     break;
                 }
-            rs_channel_flash(slot(p, D2_G20_2, ROW(p)), 1, 8);
+            rs_channel_flash(slot(p, MG_G20_2, ROW(p)), 1, 8);
         }
         STATE(p) = 1;
         rm_grid20_tint(p, 1, 1);
@@ -652,9 +652,9 @@ void rm_grid20_update(void *p, ginput in, int32_t *sel)
         const int32_t old = ROW(p);
         ROW(p) = t[old * 10 + in.rep_x + 5];                       /* +0x14 + 4·rep_x */
         ROW(p) = t[ROW(p) * 10 + in.rep_y + 8];                    /* +0x20 + 4·rep_y */
-        if (*g_d2.moved) {
+        if (*g_mg.moved) {
             for (int32_t i = 0; i < 20; i++)
-                if (rs_channel_hit(slot(p, D2_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
+                if (rs_channel_hit(slot(p, MG_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
                     ROW(p) = i;
                     break;
                 }
@@ -665,7 +665,7 @@ void rm_grid20_update(void *p, ginput in, int32_t *sel)
             rs_channel_rect(c, (float)g20_cx(p, cs), (float)g20_cy(p, cs), 40.0f, 40.0f, 2, 0);
         }
         if (!((in.pressed & 0x2000) ||
-              ((in.pressed & 0x10000) && rs_channel_hit(slot(p, D2_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))))
+              ((in.pressed & 0x10000) && rs_channel_hit(slot(p, MG_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))))
             return;
         const int32_t n = g[ROW(p)].item;
         if (n == 0) {
@@ -699,16 +699,16 @@ void rm_grid20_update(void *p, ginput in, int32_t *sel)
         rs_channel_uv(c, 0.15625f, 0.5f, 0.3125f, 0.8125f);
         rs_channel_blink(c, 0, 8);
         rs_channel_fade(c, WHITE, 0x808080, 32.0f);
-        rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0x808080, 32.0f);
-        rs_channel_fade(slot(p, D2_G20_3, ROW(p)), WHITE, 0x808080, 32.0f);
+        rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0x808080, 32.0f);
+        rs_channel_fade(slot(p, MG_G20_3, ROW(p)), WHITE, 0x808080, 32.0f);
         return;
     }
     case 2:
         if (!moving) {
             STATE(p) = 3;
             rs_channel_fade(c, WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G20_3, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G20_3, ROW(p)), WHITE, 0, 24.0f);
         }
         return;
     case 3:
@@ -730,23 +730,23 @@ static inline int32_t c12_cy(void *p, const rm_cslot *s) { return 38 * row_of(s)
 void rm_cgrid12_tint(void *p, uint8_t on, uint8_t fade)
 {
     const uint32_t color = on ? WHITE : GREY;
-    tint1(ch(p, D2_FRAME), color, fade);
-    tint1(ch(p, D2_C12_TAG), color, fade);
+    tint1(ch(p, MG_FRAME), color, fade);
+    tint1(ch(p, MG_C12_TAG), color, fade);
     for (int32_t i = 0; i < 12; i++) {
-        tint1(slot(p, D2_G1, i), color, fade);
-        if (g_rm_cgrid12[i].n > 0) tint1(slot(p, D2_C12_2, i), color, fade);
-        else rs_channel_colors(slot(p, D2_C12_2, i), DARK, 0);
+        tint1(slot(p, MG_G1, i), color, fade);
+        if (g_rm_cgrid12[i].n > 0) tint1(slot(p, MG_C12_2, i), color, fade);
+        else rs_channel_colors(slot(p, MG_C12_2, i), DARK, 0);
     }
 }
 
 /* the 12-grid's channels set to color (an empty icon dark) */
 static void c12_colors(void *p, uint32_t color)
 {
-    rs_channel_colors(ch(p, D2_FRAME), color, 0);
-    rs_channel_colors(ch(p, D2_C12_TAG), color, 0);
+    rs_channel_colors(ch(p, MG_FRAME), color, 0);
+    rs_channel_colors(ch(p, MG_C12_TAG), color, 0);
     for (int32_t i = 0; i < 12; i++) {
-        rs_channel_colors(slot(p, D2_G1, i), color, 0);
-        rs_channel_colors(slot(p, D2_C12_2, i), g_rm_cgrid12[i].n > 0 ? color : DARK, 0);
+        rs_channel_colors(slot(p, MG_G1, i), color, 0);
+        rs_channel_colors(slot(p, MG_C12_2, i), g_rm_cgrid12[i].n > 0 ? color : DARK, 0);
     }
 }
 
@@ -759,12 +759,12 @@ void rm_cgrid12_reset(void *p)
     c12_colors(p, GREY);
     PX(p) = 340;
     PY(p) = 101;
-    rchannel *f = ch(p, D2_FRAME);
+    rchannel *f = ch(p, MG_FRAME);
     rs_channel_rect(f, 340.0f, 101.0f, 256.0f, 172.0f, 2, 0);
     rs_channel_mode(f, 0x24041);
     rs_channel_tex_id(f, 14);
     rs_channel_uv(f, 0.0f, 0.0f, 1.0f, 0.671875f);
-    rchannel *c = ch(p, D2_CURSOR);
+    rchannel *c = ch(p, MG_CURSOR);
     const rm_cslot *cs = &g[ROW(p)];
     rs_channel_rect(c, (float)c12_cx(p, cs), (float)c12_cy(p, cs), 40.0f, 40.0f, 2, 0);
     rs_channel_mode(c, 0x24041);
@@ -773,17 +773,17 @@ void rm_cgrid12_reset(void *p)
     rs_channel_blink(c, 1, 8);
     for (int32_t i = 0; i < 12; i++) {
         const rm_cslot *s = &g[i];
-        rchannel *a = slot(p, D2_G1, i), *ic = slot(p, D2_C12_2, i);
+        rchannel *a = slot(p, MG_G1, i), *ic = slot(p, MG_C12_2, i);
         rs_channel_rect(a, (float)(42 * col_of(s) + PX(p) + 69), (float)(38 * row_of(s) + PY(p) + 15), 34.0f, 34.0f, 2, 0);
         rs_channel_rect(ic, (float)(42 * col_of(s) + PX(p) + 70), (float)(38 * row_of(s) + PY(p) + 16), 32.0f, 32.0f, 2, 0);
         rs_channel_mode(a, 0x24041);
         rs_channel_mode(ic, 0x24041);
         rs_channel_tex_id(a, 10);
-        rs_channel_tex(ic, *(g_d2.icons + s->id));                 /* unchecked */
+        rs_channel_tex(ic, *(g_mg.icons + s->id));                 /* unchecked */
         rs_channel_uv(a, 0.0f, 0.0f, 0.1328125f, 0.265625f);
         rs_channel_uv(ic, 0.0f, 0.0f, 1.0f, 1.0f);
     }
-    rchannel *tag = ch(p, D2_C12_TAG);
+    rchannel *tag = ch(p, MG_C12_TAG);
     rs_channel_mode(tag, 0x24041);
     rs_channel_tex_id(tag, 10);
     rs_channel_uv(tag, 0.1328125f, 0.0f, 0.265625f, 0.265625f);
@@ -809,13 +809,13 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
     const int32_t *t = (const int32_t *)g;                         /* flat dwords, 9 a slot */
     int32_t *e = eq();
     if (*sel < 10 || *sel > 14) memset(&in, 0, sizeof in);
-    uint8_t moving = rs_channel_step(ch(p, D2_FRAME)) != 0;
-    rchannel *c = ch(p, D2_CURSOR), *tag = ch(p, D2_C12_TAG);
+    uint8_t moving = rs_channel_step(ch(p, MG_FRAME)) != 0;
+    rchannel *c = ch(p, MG_CURSOR), *tag = ch(p, MG_C12_TAG);
     if (rs_channel_step(c)) moving = 1;
     if (rs_channel_step(tag)) moving = 1;
     for (int32_t i = 0; i < 12; i++) {
-        if (rs_channel_step(slot(p, D2_G1, i))) moving = 1;
-        if (rs_channel_step(slot(p, D2_C12_2, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_G1, i))) moving = 1;
+        if (rs_channel_step(slot(p, MG_C12_2, i))) moving = 1;
     }
     switch (STATE(p)) {
     case 0: {
@@ -823,11 +823,11 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
             const int32_t v = g_ps->count[g[i].id];
             if (g[i].n != v) {
                 g[i].n = v;
-                rs_channel_colors(ch(p, D2_FRAME), GREY, 0);
+                rs_channel_colors(ch(p, MG_FRAME), GREY, 0);
                 rs_channel_colors(tag, GREY, 0);
                 for (int32_t k = 0; k < 12; k++) {
-                    rs_channel_colors(slot(p, D2_G1, k), GREY, 0);
-                    rs_channel_colors(slot(p, D2_C12_2, k), g[k].n > 0 ? GREY : DARK, 0);
+                    rs_channel_colors(slot(p, MG_G1, k), GREY, 0);
+                    rs_channel_colors(slot(p, MG_C12_2, k), g[k].n > 0 ? GREY : DARK, 0);
                 }
             }
         }
@@ -860,9 +860,9 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
         const int32_t old = ROW(p);
         ROW(p) = t[old * 9 + in.rep_x + 4];                        /* +0x10 + 4·rep_x */
         ROW(p) = t[ROW(p) * 9 + in.rep_y + 7];                     /* +0x1C + 4·rep_y */
-        if (*g_d2.moved) {
+        if (*g_mg.moved) {
             for (int32_t i = 0; i < 12; i++)
-                if (rs_channel_hit(slot(p, D2_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
+                if (rs_channel_hit(slot(p, MG_G1, i), sub16(in.cur_x), sub16(in.cur_y))) {
                     ROW(p) = i;
                     break;
                 }
@@ -873,7 +873,7 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
             rs_channel_rect(c, (float)c12_cx(p, cs), (float)c12_cy(p, cs), 40.0f, 40.0f, 2, 0);
         }
         if (!((in.pressed & 0x2000) ||
-              ((in.pressed & 0x10000) && rs_channel_hit(slot(p, D2_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))))
+              ((in.pressed & 0x10000) && rs_channel_hit(slot(p, MG_G1, ROW(p)), sub16(in.cur_x), sub16(in.cur_y)))))
             return;
         const int empty = g[ROW(p)].n == -1;
         STATE(p) = 2;
@@ -887,8 +887,8 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
         rs_channel_uv(c, 0.15625f, 0.5f, 0.3125f, 0.8125f);
         rs_channel_blink(c, 0, 8);
         rs_channel_fade(c, WHITE, 0x808080, 32.0f);
-        rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0x808080, 32.0f);
-        rs_channel_fade(slot(p, D2_C12_2, ROW(p)), WHITE, 0x808080, 32.0f);
+        rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0x808080, 32.0f);
+        rs_channel_fade(slot(p, MG_C12_2, ROW(p)), WHITE, 0x808080, 32.0f);
         rs_channel_flash(tag, 0, 8);
         return;
     }
@@ -896,8 +896,8 @@ void rm_cgrid12_update(void *p, ginput in, int32_t *sel)
         if (!moving) {
             STATE(p) = 3;
             rs_channel_fade(c, WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_G1, ROW(p)), WHITE, 0, 24.0f);
-            rs_channel_fade(slot(p, D2_C12_2, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_G1, ROW(p)), WHITE, 0, 24.0f);
+            rs_channel_fade(slot(p, MG_C12_2, ROW(p)), WHITE, 0, 24.0f);
         }
         return;
     case 3:                                                        /* (no tag flash-off here, unlike back) */

@@ -3,7 +3,7 @@
  * at fixed offsets, drawn in a fixed order; a panel's first channel's alpha gates the whole panel.
  * The item panels show one channel per slot of a slot grid (static .data tables the menu logic
  * fills: the item in a slot, a "new" mark). The objects and grids are retail's (tools/rhost binds
- * the grids); the menu's logic (0x49bd50) is not ported. */
+ * the grids); the menu's logic: gmenu.h (the step 0x49bd50) and its panels gmgrid.h / gmpanel.h / gmlist.h / gmitem.h. */
 #pragma once
 #include <stdint.h>
 #include "rsprite.h"

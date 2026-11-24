@@ -1,5 +1,6 @@
 /* gwnd.c — the main menu's and the shop's window updates. See gwnd.h. */
 #include "gwnd.h"
+#include "gmenu.h"
 #include "gobj.h"
 #include "pstats.h"
 #include "rflush.h"
@@ -13,10 +14,9 @@ static void main2_cb(drawrec *r, uint32_t arg) { rm_menu_draw(r, (const void *)(
 static void shop2_cb(drawrec *r, uint32_t arg) { sh_draw(r, (const void *)(uintptr_t)arg); }
 static uint8_t s_whole, s_follow;
 gwnd_refs g_gwnd = { &s_whole, &s_follow, main2_cb, shop2_cb };
-/* PORT-DEBT(wnd-calls, stub, 0x49bd50): the main menu's and the shop's steps (0x49d0a0) are not ported — the port's own
- * build steps no window */
+/* PORT-DEBT(wnd-calls, stub, 0x49d0a0): the shop's step (0x49d0a0) is not ported — the port's own build steps no shop */
 static int32_t no_step(void *w) { return 0; }
-gwnd_calls g_gwnd_calls = { no_step, no_step };
+gwnd_calls g_gwnd_calls = { rm_menu_step, no_step };
 
 static int closing(void *w)
 {

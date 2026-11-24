@@ -2,6 +2,7 @@
  * gmpanel.h. x87: every float argument is retail's dword store of the expression (wf32); sums and products are long double
  * (retail's st at the thread's precision; the same control word under rhost). Integer sums that may wrap go through add32. */
 #include "gmpanel.h"
+#include "gmitem.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -24,19 +25,16 @@ static uint8_t s_cursor[0x60], s_save_slot;
 static const int32_t s_row_uv[8][2];
 static const char *const s_tab_desc[7] = { "", "", "", "", "", "", "" };
 static const char *const s_equip_desc[9] = { "", "", "", "", "", "", "", "", "" };
-d1_refs g_d1 = { s_tabs, &s_moved, &s_mouse, s_cursor, &s_save_slot, s_row_uv, s_tab_desc, s_equip_desc };
-/* PORT-DEBT(gmpanel-calls, stub, 0x41aea0): the status panel's pickers 0x41aea0 / reset 0x41b4e0, the info bar's item
- * 0x416f50, the volumes 0x4d56f0 / 0x4d5720, the cursor warp 0x434c00 and the save files 0x43c740 / 0x43c3d0 are not
- * ported — the port's own build does nothing there */
-static void no_pick(void *self, ginput in, int32_t *st) {}
-static void no_reset(void *self) {}
+mp_refs g_mp = { s_tabs, &s_moved, &s_mouse, s_cursor, &s_save_slot, s_row_uv, s_tab_desc, s_equip_desc };
+/* PORT-DEBT(gmpanel-calls, stub, 0x4d56f0): the volumes 0x4d56f0 / 0x4d5720, the cursor warp 0x434c00 and the save files
+ * 0x43c740 / 0x43c3d0 are not ported — the port's own build does nothing there */
+static void pick(void *self, ginput in, int32_t *st) { rm_pick_update(self, in, st); }
 static void no_vol(int32_t v) {}
 static void no_warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) {}
 static int32_t no_info(const char *name, rm_saveinfo *s) { return 0; }
 static int32_t no_save(const char *name) { return 0; }
-static int32_t no_bar(rm_infobar *b, int32_t item) { return 0; }
-d1_calls g_d1_calls = { no_pick, no_pick, no_reset, no_reset, no_vol, no_vol, no_vol, no_vol, no_warp, no_info, no_save, no_info,
-                        no_bar, no_bar, no_bar };
+mp_calls g_mp_calls = { pick, pick, rm_status_reset, rm_status_reset, no_vol, no_vol, no_vol, no_vol, no_warp, no_info, no_save, no_info,
+                        rm_infobar_item, rm_infobar_item, rm_infobar_item };
 
 /* ============================== the tab bar ============================== */
 
@@ -54,36 +52,36 @@ d1_calls g_d1_calls = { no_pick, no_pick, no_reset, no_reset, no_vol, no_vol, no
 void rm_tabs_update(void *self, ginput in, int32_t *st)
 {
     uint8_t *o = self;
-    const rm_tab *t = g_d1.tabs;
-    int32_t *state = I32(o, D1_TAB_STATE), *cur = I32(o, D1_TAB_CUR);
+    const rm_tab *t = g_mp.tabs;
+    int32_t *state = I32(o, MP_TAB_STATE), *cur = I32(o, MP_TAB_CUR);
     if (*st != 0) memset(&in, 0, sizeof in);
-    uint8_t moved = rs_channel_step(CH(o, D1_TAB_HI)) != 0;
-    if (rs_channel_step(CH(o, D1_TAB_CURSOR))) moved = 1;
+    uint8_t moved = rs_channel_step(CH(o, MP_TAB_HI)) != 0;
+    if (rs_channel_step(CH(o, MP_TAB_CURSOR))) moved = 1;
     for (int i = 0; i < 7; i++)
-        if (rs_channel_step(CH(o, D1_TAB_CELL + 0xac * (uint32_t)i))) moved = 1;
+        if (rs_channel_step(CH(o, MP_TAB_CELL + 0xac * (uint32_t)i))) moved = 1;
     switch ((uint32_t)*state) {
     case 0:
         if (*st == 0) {
             const rm_tab *c = &t[*cur];
-            rs_channel_target(CH(o, D1_TAB_CURSOR), (float)c->x, (float)c->y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
+            rs_channel_target(CH(o, MP_TAB_CURSOR), (float)c->x, (float)c->y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
             for (int i = 0; i < 7; i++)
                 if (i < 4)
-                    rs_channel_target(CH(o, D1_TAB_CELL + 0xac * (uint32_t)i), (float)t[i].x, (float)t[i].y, 16.0f, 0.0f,
+                    rs_channel_target(CH(o, MP_TAB_CELL + 0xac * (uint32_t)i), (float)t[i].x, (float)t[i].y, 16.0f, 0.0f,
                                       0.0f, 0.0f, 2, 0);
             *state = 1;
         }
         if (*st == 17) {
-            rs_channel_target(CH(o, D1_TAB_CELL + 0xac * 4), (float)t[4].x, (float)t[4].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
+            rs_channel_target(CH(o, MP_TAB_CELL + 0xac * 4), (float)t[4].x, (float)t[4].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
             *state = 1;
             *cur = 4;
         }
         if (*st == 21) {
-            rs_channel_target(CH(o, D1_TAB_CELL + 0xac * 5), (float)t[5].x, (float)t[5].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
+            rs_channel_target(CH(o, MP_TAB_CELL + 0xac * 5), (float)t[5].x, (float)t[5].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
             *state = 1;
             *cur = 5;
         }
         if (*st == 30) {
-            rs_channel_target(CH(o, D1_TAB_CELL + 0xac * 6), (float)t[6].x, (float)t[6].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
+            rs_channel_target(CH(o, MP_TAB_CELL + 0xac * 6), (float)t[6].x, (float)t[6].y, 16.0f, 0.0f, 0.0f, 0.0f, 2, 0);
             *state = 1;
             *cur = 6;
         }
@@ -94,7 +92,7 @@ void rm_tabs_update(void *self, ginput in, int32_t *st)
             if (*st != 0) *state = 4;
             else {
                 *state = 2;
-                rs_channel_blink(CH(o, D1_TAB_CURSOR), 1, 8);
+                rs_channel_blink(CH(o, MP_TAB_CURSOR), 1, 8);
             }
         }
         return;
@@ -105,9 +103,9 @@ void rm_tabs_update(void *self, ginput in, int32_t *st)
         do v = add32(add32(v, in.rep_y), 7) % 7;
         while (v >= 4);
         *cur = v;
-        if (*g_d1.moved) {
+        if (*g_mp.moved) {
             for (int i = 0; i < 7; i++)   /* every tab hit-tested in order; only 0..3 taken */
-                if (rs_channel_hit(CH(o, D1_TAB_CELL + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16) && i < 4) {
+                if (rs_channel_hit(CH(o, MP_TAB_CELL + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16) && i < 4) {
                     *cur = i;
                     break;
                 }
@@ -115,45 +113,45 @@ void rm_tabs_update(void *self, ginput in, int32_t *st)
         if (old != *cur) {
             gs_play(3, 0x400);
             const rm_tab *c = &t[*cur];
-            rs_channel_rect(CH(o, D1_TAB_CURSOR), (float)c->x, (float)c->y, 96.0f, 32.0f, 2, 0);
+            rs_channel_rect(CH(o, MP_TAB_CURSOR), (float)c->x, (float)c->y, 96.0f, 32.0f, 2, 0);
         }
         if (!(in.pressed & 0x2000)) {
             if (!(in.pressed & 0x10000)) return;
-            if (!rs_channel_hit(CH(o, D1_TAB_CELL + 0xac * (uint32_t)*cur), in.cur_x - 16, in.cur_y - 16)) return;
+            if (!rs_channel_hit(CH(o, MP_TAB_CELL + 0xac * (uint32_t)*cur), in.cur_x - 16, in.cur_y - 16)) return;
         }
         *state = 3;
         gs_play(0, 0x400);
-        int32_t *picked = I32(o, D1_TAB_PICKED);
+        int32_t *picked = I32(o, MP_TAB_PICKED);
         *picked = *cur;
-        rs_channel_rect(CH(o, D1_TAB_HI), (float)t[*picked].x, (float)t[*picked].y, 96.0f, 32.0f, 2, 0);
-        rs_channel_tex_id(CH(o, D1_TAB_HI), t[*picked].tex);
-        rs_channel_blink(CH(o, D1_TAB_CURSOR), 0, 8);
-        rs_channel_fade(CH(o, D1_TAB_HI), 0xffffffffu, 0x808080u, 24.0f);
-        rs_channel_fade(CH(o, D1_TAB_CURSOR), 0xffffffu, 0, 24.0f);
+        rs_channel_rect(CH(o, MP_TAB_HI), (float)t[*picked].x, (float)t[*picked].y, 96.0f, 32.0f, 2, 0);
+        rs_channel_tex_id(CH(o, MP_TAB_HI), t[*picked].tex);
+        rs_channel_blink(CH(o, MP_TAB_CURSOR), 0, 8);
+        rs_channel_fade(CH(o, MP_TAB_HI), 0xffffffffu, 0x808080u, 24.0f);
+        rs_channel_fade(CH(o, MP_TAB_CURSOR), 0xffffffu, 0, 24.0f);
         /* fild; fmul qword 16.0 (.rdata 0x52da80); fadd 16.0; stored as a float */
-        rs_channel_target(CH(o, D1_TAB_HI), 0.0f, 8.0f, wf32((long double)*picked * 16.0 + 16.0), 0.0f, 0.0f, 0.0f, 2, 0);
-        rs_channel_target(CH(o, D1_TAB_CURSOR), 0.0f, 8.0f, wf32((long double)*cur * 16.0 + 16.0), 0.0f, 0.0f, 0.0f, 2, 0);
+        rs_channel_target(CH(o, MP_TAB_HI), 0.0f, 8.0f, wf32((long double)*picked * 16.0 + 16.0), 0.0f, 0.0f, 0.0f, 2, 0);
+        rs_channel_target(CH(o, MP_TAB_CURSOR), 0.0f, 8.0f, wf32((long double)*cur * 16.0 + 16.0), 0.0f, 0.0f, 0.0f, 2, 0);
         for (int i = 0; i < 7; i++)
             if (i < 4) {
-                rchannel *c = CH(o, D1_TAB_CELL + 0xac * (uint32_t)i);
+                rchannel *c = CH(o, MP_TAB_CELL + 0xac * (uint32_t)i);
                 rs_channel_fade(c, 0xffffffu, 0, 16.0f);
                 rs_channel_target(c, 0.0f, 8.0f, wf32((long double)i * 16.0 + 16.0), 0.0f, 0.0f, 0.0f, 2, 0);
             }
-        *I32(o, D1_TAB_BACK) = *picked;
+        *I32(o, MP_TAB_BACK) = *picked;
         *st = t[*cur].state;
         return;
     }
     case 3:
         if (!moved) {
             *state = 4;
-            rs_channel_fade(CH(o, D1_TAB_HI), 0xffffffffu, 0, 24.0f);
+            rs_channel_fade(CH(o, MP_TAB_HI), 0xffffffffu, 0, 24.0f);
         }
         return;
     case 4:
         if (*st == 0) *state = 5;
         return;
     case 5:
-        rs_channel_fade(CH(o, D1_TAB_HI), 0xffffffu, 0, 32.0f);
+        rs_channel_fade(CH(o, MP_TAB_HI), 0xffffffu, 0, 32.0f);
         *state = 6;
         return;
     case 6:
@@ -176,13 +174,13 @@ void rm_tabs_update(void *self, ginput in, int32_t *st)
 uint32_t rm_tabs_reset(void *self)
 {
     uint8_t *o = self;
-    const rm_tab *t = g_d1.tabs;
-    *I32(o, D1_TAB_STATE) = 0;
-    *I32(o, D1_TAB_CUR) = RI32(o, D1_TAB_BACK);
-    *I32(o, D1_TAB_PICKED) = -1;
+    const rm_tab *t = g_mp.tabs;
+    *I32(o, MP_TAB_STATE) = 0;
+    *I32(o, MP_TAB_CUR) = RI32(o, MP_TAB_BACK);
+    *I32(o, MP_TAB_PICKED) = -1;
     const int wide = rs_aspect_x(0) >= 1.21;   /* fcomp qword: C0 (below or unordered) → narrow */
     const uint32_t bh = g_rd->pp.BackBufferHeight;   /* 0x5da4e4: fild, + 2^32 (.rdata 0x52dd58) if negative */
-    rchannel *l = CH(o, D1_TAB_LEFT), *r = CH(o, D1_TAB_RIGHT);
+    rchannel *l = CH(o, MP_TAB_LEFT), *r = CH(o, MP_TAB_RIGHT);
     /* left: h first (fild before the fit), then w = fit_x(0.0, 2, 0) stored as a float */
     {
         const float h = wf32((long double)bh);
@@ -204,18 +202,18 @@ uint32_t rm_tabs_reset(void *self)
     rs_channel_mode(r, 0x20001);
     rs_channel_tex_id(r, wide ? 0x1e : 0x1f);
 
-    rchannel *bg = CH(o, D1_TAB_BG);
+    rchannel *bg = CH(o, MP_TAB_BG);
     rs_channel_rect(bg, 0.0f, 0.0f, 640.0f, 480.0f, 2, 0);
     rs_channel_uv(bg, 0.0f, 0.0f, 0.625f, 0.9375f);
     rs_channel_mode(bg, 0x20001);
     rs_channel_tex_id(bg, 0);
-    rchannel *hi = CH(o, D1_TAB_HI);
+    rchannel *hi = CH(o, MP_TAB_HI);
     rs_channel_uv(hi, 0.0f, 0.5f, 0.75f, 1.0f);
     rs_channel_mode(hi, 0x24041);
     rs_channel_tex_id(hi, 0xffffffffu);
     rs_channel_colors(hi, 0, 0);
-    rchannel *cu = CH(o, D1_TAB_CURSOR);
-    const rm_tab *c = &t[RI32(o, D1_TAB_CUR)];
+    rchannel *cu = CH(o, MP_TAB_CURSOR);
+    const rm_tab *c = &t[RI32(o, MP_TAB_CUR)];
     rs_channel_rect(cu, (float)add32(c->x, -96), (float)c->y, 96.0f, 32.0f, 2, 0);
     rs_channel_uv(cu, 0.0f, 0.0f, 0.75f, 0.5f);
     rs_channel_mode(cu, 0x24041);
@@ -224,7 +222,7 @@ uint32_t rm_tabs_reset(void *self)
     rs_channel_blink(cu, 0, 8);
     uint32_t ret = 0;
     for (int i = 0; i < 7; i++) {
-        rchannel *e = CH(o, D1_TAB_CELL + 0xac * (uint32_t)i);
+        rchannel *e = CH(o, MP_TAB_CELL + 0xac * (uint32_t)i);
         rs_channel_rect(e, (float)add32(t[i].x, -96), (float)t[i].y, 96.0f, 32.0f, 2, 0);
         rs_channel_uv(e, 0.0f, 0.0f, 0.75f, 0.5f);
         rs_channel_mode(e, 0x24041);
@@ -237,7 +235,7 @@ uint32_t rm_tabs_reset(void *self)
 /* FUN_0041f1d0 (thiscall, ret 4): the cursor's tab cell — (x, y) of its record, 96 × 32 */
 float *rm_tabs_rect(const void *self, float *out)
 {
-    const rm_tab *c = &g_d1.tabs[RI32(self, D1_TAB_CUR)];
+    const rm_tab *c = &g_mp.tabs[RI32(self, MP_TAB_CUR)];
     out[0] = (float)c->x;
     out[1] = (float)c->y;
     out[2] = 96.0f;
@@ -275,25 +273,25 @@ static void page_uv(void *o, int32_t i, int open)
     const int32_t u = (int32_t)((uint32_t)i * 48u);
     const float u1 = wf32((long double)add32(u, 48) * 0.001953125);
     const float u0 = wf32(0.001953125 * (long double)u);
-    if (open) rs_channel_uv(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i), u0, 0.875f, u1, 0.9375f);
-    else rs_channel_uv(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i), u0, 0.9375f, u1, 1.0f);
+    if (open) rs_channel_uv(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i), u0, 0.875f, u1, 0.9375f);
+    else rs_channel_uv(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i), u0, 0.9375f, u1, 1.0f);
 }
 
 static void saves_fade(void *o, uint32_t color)
 {
-    rs_channel_fade(CH(o, D1_SAV_FRAME), color, 0, 16.0f);
-    for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i), color, 0, 16.0f);
-    for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)i), color, 0, 16.0f);
+    rs_channel_fade(CH(o, MP_SAV_FRAME), color, 0, 16.0f);
+    for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i), color, 0, 16.0f);
+    for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)i), color, 0, 16.0f);
 }
 
 /* a slot picked: state 2, sound 0, all faded grey, the cursor's blink off, the slot white */
 static void saves_pick(void *o)
 {
-    *I32(o, D1_SAV_STATE) = 2;
+    *I32(o, MP_SAV_STATE) = 2;
     gs_play(0, 0x400);
     saves_fade(o, 0xff808080u);
-    rs_channel_blink(CH(o, D1_SAV_CURSOR), 0, 8);
-    rs_channel_colors(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)RI32(o, D1_SAV_SEL)), 0xffffffffu, 0);
+    rs_channel_blink(CH(o, MP_SAV_CURSOR), 0, 8);
+    rs_channel_colors(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)RI32(o, MP_SAV_SEL)), 0xffffffffu, 0);
 }
 
 /* FUN_0041dc20 (thiscall, ret 0x38): the save list's step (*st 17 save, 19 load, 21 delete; else the input cleared).
@@ -308,18 +306,18 @@ static void saves_pick(void *o)
 void rm_saves_update(void *self, ginput in, int32_t *st)
 {
     uint8_t *o = self;
-    const d1_calls *c = &g_d1_calls;
-    int32_t *state = I32(o, D1_SAV_STATE), *page = I32(o, D1_SAV_PAGE), *sel = I32(o, D1_SAV_SEL);
+    const mp_calls *c = &g_mp_calls;
+    int32_t *state = I32(o, MP_SAV_STATE), *page = I32(o, MP_SAV_PAGE), *sel = I32(o, MP_SAV_SEL);
     {
         const int32_t s = *st;
         if (s != 17 && s != 19 && s != 21) memset(&in, 0, sizeof in);
     }
-    uint8_t moved = rs_channel_step(CH(o, D1_SAV_FRAME)) != 0;
-    if (rs_channel_step(CH(o, D1_SAV_CURSOR))) moved = 1;
+    uint8_t moved = rs_channel_step(CH(o, MP_SAV_FRAME)) != 0;
+    if (rs_channel_step(CH(o, MP_SAV_CURSOR))) moved = 1;
     for (int i = 0; i < 8; i++)
-        if (rs_channel_step(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i))) moved = 1;
+        if (rs_channel_step(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i))) moved = 1;
     for (int i = 0; i < 8; i++)
-        if (rs_channel_step(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)i))) moved = 1;
+        if (rs_channel_step(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)i))) moved = 1;
     switch ((uint32_t)*state) {
     case 0: {
         const int32_t s = *st;
@@ -342,16 +340,16 @@ void rm_saves_update(void *self, ginput in, int32_t *st)
         const int32_t old_sel = *sel, old_page = *page;
         *sel = add32(add32(in.rep_y, old_sel), 8) % 8;
         if (old_sel == *sel) *page = add32(add32(old_page, in.rep_x), 8) % 8;
-        if (*g_d1.moved) {
+        if (*g_mp.moved) {
             for (int i = 0; i < 8; i++)
-                if (rs_channel_hit(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
+                if (rs_channel_hit(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
                     *sel = i;
                     break;
                 }
         }
         if (in.pressed & 0x10000) {
             for (int i = 0; i < 8; i++)
-                if (rs_channel_hit(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
+                if (rs_channel_hit(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
                     *page = i;
                     break;
                 }
@@ -362,7 +360,7 @@ void rm_saves_update(void *self, ginput in, int32_t *st)
             if (a < w) a = w;
             if (a != 0) {
                 *sel = add32(add32(*sel, -(w / a)), 8) % 8;
-                c->cursor_to(g_d1.cursor, 584, add32((int32_t)((uint32_t)*sel * 44u), 122), 0, 0);
+                c->cursor_to(g_mp.cursor, 584, add32((int32_t)((uint32_t)*sel * 44u), 122), 0, 0);
             }
         }
         if (old_page != *page) {
@@ -373,12 +371,12 @@ void rm_saves_update(void *self, ginput in, int32_t *st)
         }
         if (old_sel != *sel) {
             gs_play(3, 0x400);
-            rs_channel_rect(CH(o, D1_SAV_CURSOR), 120.0f, (float)add32((int32_t)((uint32_t)*sel * 44u), 82), 464.0f, 40.0f,
+            rs_channel_rect(CH(o, MP_SAV_CURSOR), 120.0f, (float)add32((int32_t)((uint32_t)*sel * 44u), 82), 464.0f, 40.0f,
                             2, 0);
         }
         if (!(in.pressed & 0x2000)) {
             if (!(in.pressed & 0x10000)) return;
-            if (!rs_channel_hit(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)*sel), in.cur_x - 16, in.cur_y - 16)) return;
+            if (!rs_channel_hit(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)*sel), in.cur_x - 16, in.cur_y - 16)) return;
         }
         const int32_t s = *st;
         if (s == 19) {
@@ -393,7 +391,7 @@ void rm_saves_update(void *self, ginput in, int32_t *st)
             else {
                 char buf[260];
                 sprintf(buf, s_save_fmt, add32(*sel, (int32_t)((uint32_t)*page * 8u)));
-                *g_d1.save_slot = (uint8_t)((uint8_t)*page * 8u + (uint8_t)*sel);   /* byte adds */
+                *g_mp.save_slot = (uint8_t)((uint8_t)*page * 8u + (uint8_t)*sel);   /* byte adds */
                 c->save(buf);
             }
             return;
@@ -432,33 +430,33 @@ void rm_saves_update(void *self, ginput in, int32_t *st)
 uint32_t rm_saves_reset(void *self, uint8_t from_slot)
 {
     uint8_t *o = self;
-    const d1_calls *c = &g_d1_calls;
-    int32_t *page = I32(o, D1_SAV_PAGE), *sel = I32(o, D1_SAV_SEL);
+    const mp_calls *c = &g_mp_calls;
+    int32_t *page = I32(o, MP_SAV_PAGE), *sel = I32(o, MP_SAV_SEL);
     if (from_slot == 1) {
-        *page = *g_d1.save_slot >> 3;
-        *sel = *g_d1.save_slot % 8;
+        *page = *g_mp.save_slot >> 3;
+        *sel = *g_mp.save_slot % 8;
     }
-    *I32(o, D1_SAV_STATE) = 0;
-    rchannel *fr = CH(o, D1_SAV_FRAME);
+    *I32(o, MP_SAV_STATE) = 0;
+    rchannel *fr = CH(o, MP_SAV_FRAME);
     rs_channel_rect(fr, 96.0f, 72.0f, 512.0f, 368.0f, 2, 0);
     rs_channel_mode(fr, 0x24041);
     rs_channel_tex_id(fr, 0x11);
     rs_channel_uv(fr, 0.0f, 0.0f, 1.0f, 0.71875f);
-    rchannel *cu = CH(o, D1_SAV_CURSOR);
+    rchannel *cu = CH(o, MP_SAV_CURSOR);
     rs_channel_rect(cu, 120.0f, (float)add32((int32_t)((uint32_t)*sel * 44u), 82), 464.0f, 40.0f, 2, 0);
     rs_channel_mode(cu, 0x24041);
     rs_channel_tex_id(cu, 0x11);
     rs_channel_uv(cu, 0.0f, 0.796875f, 0.90625f, 0.875f);
     rs_channel_blink(cu, 1, 8);
     for (int32_t i = 0, x = 160; x < 560; i++, x += 50) {
-        rchannel *e = CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i);
+        rchannel *e = CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i);
         rs_channel_rect(e, (float)x, 44.0f, 48.0f, 32.0f, 2, 0);
         rs_channel_mode(e, 0x24041);
         rs_channel_tex_id(e, 0x11);
         page_uv(o, i, i == *page);
     }
     for (int32_t i = 0, y = 82; y < 434; i++, y += 44) {
-        rchannel *e = CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)i);
+        rchannel *e = CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)i);
         rs_channel_rect(e, 120.0f, (float)y, 464.0f, 40.0f, 2, 0);
         rs_channel_mode(e, 0x24041);
         rs_channel_tex_id(e, 0x11);
@@ -466,22 +464,22 @@ uint32_t rm_saves_reset(void *self, uint8_t from_slot)
         save_info(c->info_reset, i, *page);
     }
     uint32_t ret = rs_channel_colors(fr, 0xff808080u, 0);
-    for (int i = 0; i < 8; i++) ret = rs_channel_colors(CH(o, D1_SAV_PAGE_CH + 0xac * (uint32_t)i), 0xff808080u, 0);
-    for (int i = 0; i < 8; i++) ret = rs_channel_colors(CH(o, D1_SAV_ROW_CH + 0xac * (uint32_t)i), 0xff808080u, 0);
+    for (int i = 0; i < 8; i++) ret = rs_channel_colors(CH(o, MP_SAV_PAGE_CH + 0xac * (uint32_t)i), 0xff808080u, 0);
+    for (int i = 0; i < 8; i++) ret = rs_channel_colors(CH(o, MP_SAV_ROW_CH + 0xac * (uint32_t)i), 0xff808080u, 0);
     return ret;
 }
 
 /* FUN_0041d1a0 (thiscall, ret 4): the picked file's name, ys6_%02d.nacci of page × 8 + slot */
 int rm_save_name(const void *self, char *buf)
 {
-    return sprintf(buf, s_save_fmt, add32(RI32(self, D1_SAV_SEL), (int32_t)((uint32_t)RI32(self, D1_SAV_PAGE) * 8u)));
+    return sprintf(buf, s_save_fmt, add32(RI32(self, MP_SAV_SEL), (int32_t)((uint32_t)RI32(self, MP_SAV_PAGE) * 8u)));
 }
 
 /* FUN_0041e510 (thiscall, ret 4): the slot's rectangle (120, 44 slot + 82) 464 × 40 */
 float *rm_save_rect(const void *self, float *out)
 {
     out[0] = 120.0f;
-    out[1] = (float)add32((int32_t)((uint32_t)RI32(self, D1_SAV_SEL) * 44u), 82);
+    out[1] = (float)add32((int32_t)((uint32_t)RI32(self, MP_SAV_SEL) * 44u), 82);
     out[2] = 464.0f;
     out[3] = 40.0f;
     return out;
@@ -516,7 +514,7 @@ static void slider_gamma(int32_t v)
  * 25 the music volume (0x4d56f0), 26 the sound effects' (0x4d5720), 27 the brightness */
 void rm_slider_update(rm_slider *s, ginput in, int32_t *st)
 {
-    const d1_calls *c = &g_d1_calls;
+    const mp_calls *c = &g_mp_calls;
     if (*st == s->id) {
         rs_channel_uv(&s->knob, 0.01953125f, 0.75f, 0.0390625f, 0.875f);
         rs_channel_uv(&s->bar, 0.75f, 0.875f, 1.0f, 1.0f);
@@ -537,9 +535,9 @@ void rm_slider_update(rm_slider *s, ginput in, int32_t *st)
             s->grab = wf32((long double)s->knob.x - (long double)in.cur_x);   /* fld; fisub; fstp dword */
         }
     } else s->drag = 0;
-    if (s->drag && *g_d1.moved)   /* fld grab; fiadd cur_x; fisub x; fimul max; fdiv qword 118; ftol */
+    if (s->drag && *g_mp.moved)   /* fld grab; fiadd cur_x; fisub x; fimul max; fdiv qword 118; ftol */
         s->value = crt_ftol(((long double)s->grab + (long double)in.cur_x - (long double)s->x) * (long double)s->max / 118.0);
-    if (!(in.held & 0x1000) && !*g_d1.mouse) {
+    if (!(in.held & 0x1000) && !*g_mp.mouse) {
         const uint8_t dir = (uint8_t)in.dir;   /* the byte */
         if (dir & 2) s->value = add32(s->value, -(s->max / 128));
         if (dir & 4) s->value = add32(s->value, s->max / 128);
@@ -557,7 +555,7 @@ void rm_slider_update(rm_slider *s, ginput in, int32_t *st)
  * brightness set); the knob placed (EAX 0x424630's) */
 int32_t rm_slider_default(rm_slider *s)
 {
-    const d1_calls *c = &g_d1_calls;
+    const mp_calls *c = &g_mp_calls;
     if (s->id == 25) {
         const int32_t v = s->max;
         s->value = v;
@@ -588,27 +586,27 @@ int32_t rm_slider_default(rm_slider *s)
 void rm_status_update(void *self, ginput in, int32_t *st)
 {
     uint8_t *o = self;
-    const d1_calls *c = &g_d1_calls;
-    rm_slider *sl = (rm_slider *)(o + D1_ST_SLIDER);
-    int32_t *state = I32(o, D1_ST_STATE), *sel = I32(o, D1_ST_SEL);
-    rchannel *dlg = CH(o, D1_ST_DIALOG);
+    const mp_calls *c = &g_mp_calls;
+    rm_slider *sl = (rm_slider *)(o + MP_ST_SLIDER);
+    int32_t *state = I32(o, MP_ST_STATE), *sel = I32(o, MP_ST_SEL);
+    rchannel *dlg = CH(o, MP_ST_DIALOG);
     rm_slider_update(&sl[0], in, st);
     rm_slider_update(&sl[1], in, st);
     rm_slider_update(&sl[2], in, st);
-    c->pick_a(o + D1_ST_PICK_A, in, st);
-    c->pick_b(o + D1_ST_PICK_B, in, st);
+    c->pick_a(o + MP_ST_PICK_A, in, st);
+    c->pick_b(o + MP_ST_PICK_B, in, st);
     if (*st != 24 && *st != 30) memset(&in, 0, sizeof in);
-    uint8_t moved = rs_channel_step(CH(o, D1_ST_FRAME)) != 0;
-    if (rs_channel_step(CH(o, D1_ST_CURSOR))) moved = 1;
+    uint8_t moved = rs_channel_step(CH(o, MP_ST_FRAME)) != 0;
+    if (rs_channel_step(CH(o, MP_ST_CURSOR))) moved = 1;
     if (rs_channel_step(dlg)) moved = 1;
     for (int i = 0; i < 8; i++)
-        if (rs_channel_step(CH(o, D1_ST_ROW + 0xac * (uint32_t)i))) moved = 1;
+        if (rs_channel_step(CH(o, MP_ST_ROW + 0xac * (uint32_t)i))) moved = 1;
     switch ((uint32_t)*state) {
     case 0:
         if (*st == 24 || *st == 30) {
             *state = 1;
-            for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, D1_ST_ROW + 0xac * (uint32_t)i), 0xffffffffu, 0, 16.0f);
-            *I32(o, D1_ST_PREV) = *st;
+            for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, MP_ST_ROW + 0xac * (uint32_t)i), 0xffffffffu, 0, 16.0f);
+            *I32(o, MP_ST_PREV) = *st;
         }
         return;
     case 1: {
@@ -623,21 +621,21 @@ void rm_status_update(void *self, ginput in, int32_t *st)
         }
         const int32_t old = *sel;
         *sel = add32(add32(old, in.rep_y), 8) % 8;
-        if (*g_d1.moved) {
+        if (*g_mp.moved) {
             for (int i = 0; i < 8; i++)
-                if (rs_channel_hit(CH(o, D1_ST_ROW + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
+                if (rs_channel_hit(CH(o, MP_ST_ROW + 0xac * (uint32_t)i), in.cur_x - 16, in.cur_y - 16)) {
                     *sel = i;
                     break;
                 }
         }
         if (old != *sel) {
             gs_play(3, 0x400);
-            const rchannel *r = CH(o, D1_ST_ROW + 0xac * (uint32_t)*sel);
-            rs_channel_rect(CH(o, D1_ST_CURSOR), r->x, r->y, *sel == 3 ? 112.0f : r->w, r->h, 2, 0);   /* .rdata 0x52eb28 */
+            const rchannel *r = CH(o, MP_ST_ROW + 0xac * (uint32_t)*sel);
+            rs_channel_rect(CH(o, MP_ST_CURSOR), r->x, r->y, *sel == 3 ? 112.0f : r->w, r->h, 2, 0);   /* .rdata 0x52eb28 */
         }
         if (!(in.pressed & 0x2000)) {
             if (!(in.pressed & 0x10000)) return;
-            if (!rs_channel_hit(CH(o, D1_ST_ROW + 0xac * (uint32_t)*sel), in.cur_x - 16, in.cur_y - 16)) return;
+            if (!rs_channel_hit(CH(o, MP_ST_ROW + 0xac * (uint32_t)*sel), in.cur_x - 16, in.cur_y - 16)) return;
         }
         switch (*sel) {
         case 0: *st = 25; break;
@@ -666,30 +664,30 @@ void rm_status_update(void *self, ginput in, int32_t *st)
             return;
         default:
             *state = 2;
-            for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, D1_ST_ROW + 0xac * (uint32_t)i), 0xff808080u, 0, 32.0f);
-            rs_channel_fade(CH(o, D1_ST_ROW + 0xac * (uint32_t)*sel), 0xffffffffu, 0x808080u, 32.0f);
+            for (int i = 0; i < 8; i++) rs_channel_fade(CH(o, MP_ST_ROW + 0xac * (uint32_t)i), 0xff808080u, 0, 32.0f);
+            rs_channel_fade(CH(o, MP_ST_ROW + 0xac * (uint32_t)*sel), 0xffffffffu, 0x808080u, 32.0f);
             return;
         }
     }
     case 2: {
         if (moved) return;
         *state = 3;
-        rs_channel_fade(CH(o, D1_ST_ROW + 0xac * (uint32_t)*sel), 0xffffffffu, 0, 16.0f);
+        rs_channel_fade(CH(o, MP_ST_ROW + 0xac * (uint32_t)*sel), 0xffffffffu, 0, 16.0f);
         const int32_t i = *sel;
-        const int32_t u = g_d1.row_uv[i][0], v = g_d1.row_uv[i][1];
+        const int32_t u = g_mp.row_uv[i][0], v = g_mp.row_uv[i][1];
         /* .rdata 0x52d060 (1/256), 0x52dd10 (1/512), qword; each stored as a float (in retail's order: v1, u1, v0, u0) */
         const float v1 = wf32((long double)add32(v, 32) * 0.00390625);
         const float u1 = wf32((long double)add32(u, 512) * 0.001953125);
         const float v0 = wf32(0.00390625 * (long double)v);
         const float u0 = wf32(0.001953125 * (long double)add32(u, 256));
-        rs_channel_uv(CH(o, D1_ST_ROW + 0xac * (uint32_t)i), u0, v0, u1, v1);
+        rs_channel_uv(CH(o, MP_ST_ROW + 0xac * (uint32_t)i), u0, v0, u1, v1);
         return;
     }
     case 3:
         if (*st == 24 || *st == 30) {
             c->st_reset_back(o);
-            for (int i = 0; i < 8; i++) rs_channel_colors(CH(o, D1_ST_ROW + 0xac * (uint32_t)i), 0xffffffffu, 0);
-            *st = RI32(o, D1_ST_PREV);
+            for (int i = 0; i < 8; i++) rs_channel_colors(CH(o, MP_ST_ROW + 0xac * (uint32_t)i), 0xffffffffu, 0);
+            *st = RI32(o, MP_ST_PREV);
         }
         return;
     case 4:
@@ -713,22 +711,22 @@ float *rm_status_rect(const void *self, float *out, int32_t id)
     const rchannel *r;
     switch (id) {
     case 25: case 26: case 27: {
-        r = &((const rm_slider *)(o + D1_ST_SLIDER))[id - 25].knob;
+        r = &((const rm_slider *)(o + MP_ST_SLIDER))[id - 25].knob;
         memcpy(out, r, 16);
         out[0] = wf32((long double)r->x + 10.0);
         return out;
     }
     case 28:
-        r = (const rchannel *)(o + D1_ST_PICK_A + D1_PICK_CH + 0xac * (uint32_t)RI32(o, D1_ST_PICK_A));
+        r = (const rchannel *)(o + MP_ST_PICK_A + MP_PICK_CH + 0xac * (uint32_t)RI32(o, MP_ST_PICK_A));
         goto pick;
     case 29:
-        r = (const rchannel *)(o + D1_ST_PICK_B + D1_PICK_CH + 0xac * (uint32_t)RI32(o, D1_ST_PICK_B));
+        r = (const rchannel *)(o + MP_ST_PICK_B + MP_PICK_CH + 0xac * (uint32_t)RI32(o, MP_ST_PICK_B));
     pick:
         memcpy(out, r, 16);
         out[1] = wf32((long double)r->y + 2.0);
         return out;
     default:
-        r = (const rchannel *)(o + D1_ST_ROW + 0xac * (uint32_t)RI32(o, D1_ST_SEL));
+        r = (const rchannel *)(o + MP_ST_ROW + 0xac * (uint32_t)RI32(o, MP_ST_SEL));
         memcpy(out, r, 16);
         return out;
     }
@@ -756,7 +754,7 @@ static void sword_text(rm_infobar *b, uint32_t v)
 int32_t rm_infobar_update(rm_infobar *b, int32_t st, int32_t tab, int32_t eq, uint32_t it_a, uint32_t it_b,
                           uint32_t it_c, uint32_t it_d)
 {
-    const d1_calls *c = &g_d1_calls;
+    const mp_calls *c = &g_mp_calls;
     char *raw = (char *)b;
     uint32_t v = 0xffffffffu, it;
     rs_channel_step(&b->box);
@@ -769,13 +767,13 @@ int32_t rm_infobar_update(rm_infobar *b, int32_t st, int32_t tab, int32_t eq, ui
     switch ((uint32_t)st) {   /* ja 30: the default */
     case 0: case 17: case 18: case 19: case 20: case 21: case 22: case 24: case 25: case 26: case 27: case 28: case 29:
     case 30:
-        sprintf(b->desc, "%s", g_d1.tab_desc[tab]);
+        sprintf(b->desc, "%s", g_mp.tab_desc[tab]);
         return c->bar_tab(b, -1);
     case 23:
         sprintf(b->desc, "Delete this data?");   /* .rdata 0x52e924 (as the format) */
         return c->bar_del(b, -1);
     case 1:
-        sprintf(b->desc, "%s", g_d1.equip_desc[eq]);
+        sprintf(b->desc, "%s", g_mp.equip_desc[eq]);
         switch ((uint32_t)eq) {
         case 0: v = (uint32_t)g_ps->sword; break;   /* 0x579c48 */
         case 1: v = (uint32_t)g_ps->shield; break;  /* 0x579c50 */
@@ -788,19 +786,19 @@ int32_t rm_infobar_update(rm_infobar *b, int32_t st, int32_t tab, int32_t eq, ui
         sword_text(b, v);
         return c->bar_item(b, (int32_t)v);
     case 2: case 3: case 4:
-        sprintf(b->desc, "%s", g_d1.equip_desc[eq]);
+        sprintf(b->desc, "%s", g_mp.equip_desc[eq]);
         it = it_a;
         break;
     case 5: case 6: case 7: case 8: case 9:
-        sprintf(b->desc, "%s", g_d1.equip_desc[eq]);
+        sprintf(b->desc, "%s", g_mp.equip_desc[eq]);
         it = it_b;
         break;
     case 10: case 11: case 12: case 13: case 14:
-        sprintf(b->desc, "%s", g_d1.equip_desc[eq]);
+        sprintf(b->desc, "%s", g_mp.equip_desc[eq]);
         it = it_c;
         break;
     case 15: case 16:
-        sprintf(b->desc, "%s", g_d1.tab_desc[tab]);
+        sprintf(b->desc, "%s", g_mp.tab_desc[tab]);
         it = it_d;
         break;
     default:
