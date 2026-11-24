@@ -6,10 +6,10 @@
 
 depth = entry ESP (pointing at the return address) − ESP just before the `call` executes. A gate for a call site with n
 argument dwords then runs at sp = entry − depth + 4n (rh_hooks.c gate_call's `sp`: the ESP before the arguments).
-ESP is propagated along the control flow (both arms of a jcc, jmp targets, fall-through after calls); a callee's own
-`ret N` (read from its bytes) is credited after the call; indirect calls are assumed to pop nothing unless --pops
-SITE=N. Conflicting depths at a join, `and esp`, `mov esp, …` or a jump table are reported (the depth after them is
-unknown: give it with --at VA=DEPTH).
+ESP is propagated along the control flow (both arms of a jcc, jmp targets, switch tables, fall-through after calls) as
+every (address, depth) pair reachable — MSVC defers cdecl argument pops, so one address can be reached at several depths:
+such call sites are marked SEVERAL (a gate there needs the path); a callee's own `ret N` (read from its bytes) is credited
+after the call; indirect calls are assumed to pop nothing unless --pops SITE=N; `and esp` restarts from the aligned base.
 """
 import argparse, os, re, sys
 
@@ -47,6 +47,12 @@ def exe_dwords(va, n):
     return []
 
 
+def noreturn(funcs, va):
+    """callees that never return (their fall-through is not a path)"""
+    name = funcs[va][2] if va in funcs else ""
+    return va in (0x4f69fe,) or re.search(r"Throw|_exit\b|abort|_invalid_parameter|__report_gsfailure|_Xran|_Xlen", name) is not None
+
+
 _pops = {}
 
 
@@ -55,11 +61,16 @@ def callee_pops(funcs, va):
         return _pops[va]
     n = 0
     if va in funcs:
-        for a, t in disasm(va, int(funcs[va][1])):
+        c = funcs[va]
+        code = disasm(va, int(c[1]))
+        for a, t in code:
             m = re.match(r"ret\s+0x([0-9a-f]+)", t)
             if m:
                 n = int(m.group(1), 16)
                 break
+        else:
+            if len(code) == 1 and code[0][1].startswith("jmp") and c[4] == "stdcall":
+                n = 4 * int(c[5] or 0)                     # an import thunk (jmp [iat]): the DLL's stdcall pops its args
     _pops[va] = n
     return n
 
@@ -78,20 +89,15 @@ def main():
     extra_pops = {int(k, 16): int(v, 0) for k, v in (s.split("=") for s in a.pops)}
     depth = {int(k, 16): int(v, 0) for k, v in (s.split("=") for s in a.at)}
     notes = []
+    seen = {}                                              # address -> every depth it is reached at
     work = [(fva, 0)] + list(depth.items())
-    ebp = {}
     align = []
     while work:
         v, d = work.pop()
         while v in idx:
-            if v in depth and v != fva and depth[v] != d and (v, d) not in ebp:
-                if depth[v] != d:
-                    notes.append("%08x: depth %#x vs %#x at a join" % (v, depth[v], d))
+            if d in seen.setdefault(v, set()) or len(seen[v]) >= 8:
                 break
-            if v in depth and (v, 'seen') in ebp:
-                break
-            depth[v] = d
-            ebp[(v, 'seen')] = 1
+            seen[v].add(d)
             t = ins[idx[v]][1]
             nxt = ins[idx[v] + 1][0] if idx[v] + 1 < len(ins) else None
             op = t.split()[0]
@@ -105,14 +111,16 @@ def main():
                 d -= int(re.match(r"add\s+esp,0x([0-9a-f]+)$", t).group(1), 16)
             elif re.match(r"lea\s+esp,\[esp\+0x0\]$", t):
                 pass                                       # alignment padding
-            elif re.match(r"and\s+esp,0x([0-9a-f]+)$", t) and not align:
-                align.append((d, int(re.match(r"and\s+esp,0x([0-9a-f]+)$", t).group(1), 16)))
+            elif re.match(r"and\s+esp,0x([0-9a-f]+)$", t):
+                if not align:
+                    align.append((d, int(re.match(r"and\s+esp,0x([0-9a-f]+)$", t).group(1), 16)))
                 d = 0                                      # depths below: from the aligned base
             elif re.match(r"(and|mov|lea)\s+esp,", t):
-                notes.append("%08x: %s — depth unknown after (use --at)" % (v, t))
-                break
+                break                                      # the epilogue (mov esp, ebp …): depth unknown after
             elif op == "call":
                 m = re.match(r"call\s+0x([0-9a-f]+)$", t)
+                if m and noreturn(funcs, int(m.group(1), 16)):
+                    break                                  # _CxxThrowException, exit …: nothing falls through
                 d -= callee_pops(funcs, int(m.group(1), 16)) if m else extra_pops.get(v, 0)
             elif op in ("ret", "retn"):
                 break
@@ -135,14 +143,18 @@ def main():
                 if m and int(m.group(1), 16) in idx:
                     work.append((int(m.group(1), 16), d))
             v = nxt
+    depth = {v: min(ds) for v, ds in seen.items()}
+    multi = {v: sorted(ds) for v, ds in seen.items() if len(ds) > 1}
     for v, t in ins:
         dd = depth.get(v)
         if a.all:
-            print("%08x  %6s  %s" % (v, "?" if dd is None else "%#x" % dd, t))
+            print("%08x  %6s  %s" % (v, "?" if dd is None else "/".join("%#x" % x for x in multi.get(v, [dd])), t))
         elif t.startswith("call"):
             m = re.match(r"call\s+0x([0-9a-f]+)$", t)
             name = funcs[int(m.group(1), 16)][2] if m and int(m.group(1), 16) in funcs else t[5:]
-            print("%08x  depth %6s  %s" % (v, "?" if dd is None else "%#x" % dd, name))
+            dd = multi.get(v, dd)
+            txt = "?" if dd is None else ("/".join("%#x" % x for x in dd) + "  ← SEVERAL (deferred pops)") if isinstance(dd, list) else "%#x" % dd
+            print("%08x  depth %6s  %s" % (v, txt, name))
     if align:
         print("NOTE depths after the `and esp` are below the aligned base ((entry - %#x) & %#x)" % align[0])
     for n in notes:
