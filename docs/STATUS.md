@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1333 retail functions** cited (602,803 of 958,891 game bytes, 62.86%), 1145 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **98** open — `docs/port-debt.md`.
+- Port: **1377 retail functions** cited (617,324 of 958,891 game bytes, 64.38%), 1154 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **99** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -92,8 +92,8 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ✅ The app init's game tables ported (2026-11-24, `src/gtables.c`): `0x445db0` + the effect table, text substitutions, bitmap
   fonts, region managers' set-ups, image / model name tables. hybrid 1027 fns → 15/15 = pure (a stale strtok pointer retail's
   CRT keeps into an `_alloca` buffer: reproduced exactly).
-- ◐ The resource cache + texture loader and the model (.ymo) loader + DDS decoder: reviewed drafts parked in the session
-  scratchpad / `$DIORAMA_EPHE/drafts/misc/` (rc_cache, mdl_model), not in the tree yet.
+- ✅ The resource cache + texture loader and the model (.ymo) loader + DDS decoder ported (2026-11-24, `src/gcache.c` /
+  `src/gmodel.c`; `docs/findings/resource-cache.md`, `docs/formats/ymo.md`). hybrid 1036 fns → 16/16 = pure.
 - ✅ leg-05b (2026-11-24, agent driver, 64,018 frames from leg-05a's slot 16): grind on the 68 Fall 3 Mark loop to Lv22, Brillante
   and Livart Lv5 at Leav, ⚔ Ud-Meiyu beaten (down-thrusts only; flag 212 `udmeiyu_done`), Zemeth's statue scene, the
   Ericcil Sword, saved No.17 (Ruins - Depths, Lv23). rd check PASS 6/6, verify MATCH; det -n 3 --d3d PASS; blessed; hybrid

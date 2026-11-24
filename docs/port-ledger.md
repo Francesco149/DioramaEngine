@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1333 functions / 602,803 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.86% of bytes); 1145 with an rhost hook.
+**1377 functions / 617,324 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (64.38% of bytes); 1154 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1205,6 +1205,26 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dad80` | `rs_bind_vb_quads_vs3_4DAD80` | 120 | `rs_bind_vb_quads_vs3` | src/rstate.c, src/rstate.h |
 | `0x4dae80` | `rs_material_shader_4DAE80` | 181 | `rs_material_shader` | src/rxform.c, src/rxform.h |
 | `0x4daf50` | `rs_lights_upload_4DAF50` | 465 | `rs_lights_upload` | src/rscene.c, src/rscene.h |
+| `0x4db310` | `CopyBackwardStruct88Array_4DB310` | 62 |  | src/gcache.c, src/gcache.h |
+| `0x4db510` | `____Allocate_UAllocationUnit136____YAPAUAllocationUnit136__IPAU0__Z_4DB510` | 91 |  | src/gcache.c, src/gcache.h |
+| `0x4db580` | `CopyStruct88_4DB580` | 80 |  | src/gcache.c, src/gcache.h |
+| `0x4db600` | `CopyBackwardStruct88_4DB600` | 92 |  | src/gcache.c, src/gcache.h |
+| `0x4db670` | `CopyStruct88Array_4DB670` | 53 |  | src/gcache.c, src/gcache.h |
+| `0x4db6b0` | `VectorIterator8__CheckBounds_4DB6B0` | 48 |  | src/gcache.c, src/gcache.h |
+| `0x4db810` | `sub_4DB810` | 43 |  | src/gcache.c, src/gcache.h |
+| `0x4db850` | `sub_4DB850` | 48 |  | src/gcache.c, src/gcache.h |
+| `0x4db9f0` | `____Unchecked_move_backward_PAUStruct88__PAU1__stdext__YAPAUStruct88__PAU1_00_Z_4DB9F0` | 43 |  | src/gcache.c, src/gcache.h |
+| `0x4dba90` | `Struct88___Ufill_4DBA90` | 61 |  | src/gcache.c, src/gcache.h |
+| `0x4dbcb0` | `Struct88___Umove_4DBCB0` | 44 |  | src/gcache.c, src/gcache.h |
+| `0x4dbef0` | `sub_4DBEF0` | 260 |  | src/gcache.c, src/gcache.h |
+| `0x4dc000` | `sub_4DC000` | 184 | `rc_find` | src/gcache.c, src/gcache.h |
+| `0x4dc0c0` | `sub_4DC0C0` | 42 | `rc_res` | src/gcache.c, src/gcache.h |
+| `0x4dc0f0` | `sub_4DC0F0` | 105 |  | src/gcache.c, src/gcache.h |
+| `0x4dc450` | `sub_4DC450` | 222 | `rc_release` | src/gcache.c, src/gcache.h |
+| `0x4dc5b0` | `sub_4DC5B0` | 719 |  | src/gcache.c, src/gcache.h |
+| `0x4dc9f0` | `sub_4DC9F0` | 205 |  | src/gcache.c, src/gcache.h |
+| `0x4dcb70` | `sub_4DCB70` | 161 |  | src/gcache.c, src/gcache.h |
+| `0x4dccd0` | `sub_4DCCD0` | 487 | `rc_load` | src/gcache.c, src/gcache.h |
 | `0x4dcf10` | `pacer_substep_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
 | `0x4dcf70` | `pacer_stamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |
 | `0x4dcfc0` | `pacer_elapsed_ms_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
@@ -1220,6 +1240,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dd840` | `BindDeviceState_4DD840` | 142 |  | src/gxx.c, src/gxx.h |
 | `0x4dd8d0` | `sub_4DD8D0` | 212 | `blur_centre_at` | src/gboss2.c, src/gboss2.h |
 | `0x4dd9b0` | `rs_flush_4DD9B0` | 2964 | `rs_flush` | src/rflush.c, src/rflush.h |
+| `0x4de620` | `Obj4DE620__Release_4DE620` | 27 | `rc_tex_free` | src/gcache.c, src/gcache.h |
+| `0x4de640` | `sub_4DE640` | 148 | `rc_tex_load` | src/gcache.c, src/gcache.h |
+| `0x4de6e0` | `sub_4DE6E0` | 1658 |  | src/gcache.c, src/gcache.h |
 | `0x4dedf0` | `crandom_init_4DEDF0` | 69 | `crandom_init` | src/crandom.c, src/crandom.h |
 | `0x4dee40` | `random_discard_4DEE40` | 51 | `random_discard` | src/crandom.c, src/crandom.h |
 | `0x4def10` | `sub_4DEF10` | 333 | `rand_chord` | src/glocus.c, src/glocus.h |
@@ -1276,8 +1299,25 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |
 | `0x4e5c00` | `sub_4E5C00` | 770 | `ang_turn` | src/gmath.c, src/gmath.h |
 | `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
+| `0x4e6400` | `sub_4E6400` | 286 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e6520` | `sub_4E6520` | 449 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e6760` | `sub_4E6760` | 110 |  | src/gmodel.c, src/gmodel.h |
 | `0x4e67d0` | `Obj4E6__Find170_4E67D0` | 118 | `model_node` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4e6850` | `sub_4E6850` | 23 | `model_node_world` | src/gboss1.c, src/gboss1.h |
+| `0x4e6870` | `Container4E6__SetFlags_4E6870` | 48 | `mdl_mats_flag` | src/gmodel.c, src/gmodel.h |
+| `0x4e68f0` | `sub_4E68F0` | 302 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e6b00` | `Obj4E6__Load_4E6B00` | 94 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e6b60` | `sub_4E6B60` | 2607 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7590` | `Struct1F0__Init_4E7590` | 23 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e75b0` | `sub_4E75B0` | 409 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7750` | `sub_4E7750` | 419 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7900` | `Forward_4E7900` | 5 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7910` | `sub_4E7910` | 960 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7cd0` | `sub_4E7CD0` | 559 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7f50` | `Forward_4E7F50` | 5 |  | src/gmodel.c, src/gmodel.h |
+| `0x4e7f80` | `sub_4E7F80` | 50 | `mdl_get` | src/gmodel.c, src/gmodel.h |
+| `0x4e7fc0` | `Parent4E7__ReleaseChild_4E7FC0` | 37 | `mdl_entry_free` | src/gmodel.c, src/gmodel.h |
+| `0x4e7ff0` | `sub_4E7FF0` | 290 |  | src/gmodel.c, src/gmodel.h |
 | `0x4e8140` | `sub_4E8140` | 573 | `ray_tri` | src/gcast.c, src/gcast.h |
 | `0x4e8610` | `ClampedFloatObj__SetClamped_4E8610` | 60 | `anim_seek` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4e8650` | `sub_4E8650` | 232 | `anim_set` | src/ranimstep.c, src/ranimstep.h |
@@ -1316,6 +1356,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f0500` | `rd_enum_devices_4F0500` | 2501 | `rd_enum_devices` | src/d3denum.c, src/d3denum.h |
 | `0x4f0ed0` | `rd_enum_build_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 |  | src/app.c |
+| `0x4f1870` | `Obj4F1870__FreeItems_4F1870` | 97 |  | src/gmodel.c, src/gmodel.h |
+| `0x4f18e0` | `sub_4F18E0` | 741 |  | src/gmodel.c, src/gmodel.h |
+| `0x4f1bd0` | `sub_4F1BD0` | 1915 |  | src/gmodel.c, src/gmodel.h |
+| `0x4f2350` | `sub_4F2350` | 232 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt.c, src/crt.h |
 | `0x4fa710` | `__CIacos` | 79 |  | src/crtm.c, src/crtm.h |

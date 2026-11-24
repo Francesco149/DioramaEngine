@@ -203,6 +203,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_SV_FIRST, H_SV_DEL = H_SV_FIRST, H_SV_SAVE, H_SV_INFO, H_SV_LOAD, H_SV_RESET, H_SV_CRCT, H_SV_CRCW, H_SV_CRC, H_SV_SEED,
        H_DW_FIRST, H_DW_NEW = H_DW_FIRST, H_DW_END, H_DW_START, H_DW_TITLE, H_DW_MOVIE, H_DW_TSTEP, H_DW_STEAM, H_DW_TAUNL, H_DW_PICS, H_DW_MESH, H_DW_LAST = H_DW_MESH,
        H_GT_FIRST, H_GT_INIT = H_GT_FIRST, H_GT_EFFECTS, H_GT_PRELOAD, H_GT_SUBST, H_GT_TFONT, H_GT_MFONT, H_GT_ENTRIES, H_GT_FOG, H_GT_CAMS, H_GT_IMG, H_GT_MODEL, H_GT_LAST = H_GT_MODEL,
+       H_CC_FIRST, H_CC_LOAD = H_CC_FIRST, H_CC_REL, H_CC_FIND, H_CC_RES, H_CC_TEXFREE, H_CC_TEXLOAD, H_CC_MDLGET, H_CC_ENTFREE, H_CC_MATSFLAG, H_CC_LAST = H_CC_MATSFLAG,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -429,7 +430,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_B1UPD, GC_B1THINK, GC_BAWARD, GC_B2UPD, GC_B2SETUP,
        GC_SVDEL, GC_SVSAVE, GC_SVINFO, GC_SVLOAD, GC_SVRESET,
        GC_DWNEW, GC_DWSTART, GC_DWTITLE, GC_DWMOVIE, GC_DWTSTEP, GC_DWMESH, GC_DWPICS, GC_DWTAUNL,
-       GC_GTINIT, GC_GTSUBST, GC_GTIMG, GC_GTMODEL, GC_GTFOG, GC_GTCAMS, GC_GTEFFECTS };
+       GC_GTINIT, GC_GTSUBST, GC_GTIMG, GC_GTMODEL, GC_GTFOG, GC_GTCAMS, GC_GTEFFECTS,
+       GC_RCLOAD, GC_RCREL, GC_RCTEXLOAD, GC_RCTEX, GC_RCPUSH, GC_RCINS, GC_RCINSN, GC_RCALLOC, GC_MDLGET, GC_MDLENTRY, GC_MDLENTFREE, GC_MDLFILE, GC_MDLPARSE, GC_MDLFREE, GC_MDLTRACK, GC_MDLMATTEX };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2123,6 +2125,7 @@ static void rep_xn(hframe *f)
 #include "rh_gsave.inc"
 #include "rh_gwnddemo.inc"
 #include "rh_gtables.inc"
+#include "rh_gcache.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2572,6 +2575,7 @@ static void bind_port(void)
     gsave_bind();
     gwnddemo_bind();
     gtables_bind();
+    gcache_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6171,6 +6175,15 @@ static hook_t H[H_N] = {
     [H_GT_CAMS] = { "cams_init", 0x43a920u, 0, NULL, NULL, rep_gt, .entry = 1 },
     [H_GT_IMG] = { "img_table_load", 0x443f40u, 0, NULL, NULL, rep_gt, .entry = 1 },
     [H_GT_MODEL] = { "model_table_load", 0x443eb0u, 0, NULL, NULL, rep_gt, .entry = 1 },
+    [H_CC_LOAD] = { "rc_load", 0x4dccd0u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_REL] = { "rc_release", 0x4dc450u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_FIND] = { "rc_find", 0x4dc000u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_RES] = { "rc_res", 0x4dc0c0u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_TEXFREE] = { "rc_tex_free", 0x4de620u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_TEXLOAD] = { "rc_tex_load", 0x4de640u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_MDLGET] = { "mdl_get", 0x4e7f80u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_ENTFREE] = { "mdl_entry_free", 0x4e7fc0u, 0, NULL, NULL, rep_cc, .entry = 1 },
+    [H_CC_MATSFLAG] = { "mdl_mats_flag", 0x4e6870u, 0, NULL, NULL, rep_cc, .entry = 1 },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6458,6 +6471,7 @@ void rh_hooks_report(void)
     gsave_note();
     gwnddemo_note();
     gtables_note();
+    gcache_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

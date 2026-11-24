@@ -454,6 +454,12 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x445dc4u, 0 }, { 0x445dc9u, 0 }, { 0x445dceu, 0 }, { 0x445df4u, 0 }, { 0x445df9u, 0 }, { 0x445dfeu, 0 }, { 0x445e03u, 0 },
     { 0x445f35u, 0 }, { 0x445f44u, 0 }, { 0x44603cu, 0 }, { 0x446041u, 0 }, { 0x446052u, 0 }, { 0x443fa9u, 0 }, { 0x443ecau, 0 },
     { 0x443f08u, 0 }, { 0x448762u, 0 }, { 0x4487c0u, 0 }, { 0x448c14u, 0 },
+    /* the resource cache and the model loader (gcache.c / gmodel.c, rh_gcache.inc) */
+    { 0x4db524u, 0 }, { 0x4dc733u, 0 }, { 0x4de79bu, 0 }, { 0x4de7fdu, 0 }, { 0x4de88au, 0 }, { 0x4de8fcu, 0 }, { 0x4de95eu, 0 },
+    { 0x4dea07u, 0 }, { 0x4dead1u, 0 }, { 0x4deb13u, 0 }, { 0x4deb33u, 0 }, { 0x4dec06u, 0 }, { 0x4e803eu, 0 }, { 0x4e80d8u, 0 },
+    { 0x4e7fd3u, 0 }, { 0x4e7a2bu, 0 }, { 0x4e760au, 0 }, { 0x4e77bbu, 0 }, { 0x4e75efu, 0 }, { 0x4e7631u, 0 }, { 0x4e7d4fu, 0 },
+    { 0x4e7d67u, 0 }, { 0x4e7d96u, 0 }, { 0x4e7daau, 0 }, { 0x4e7de5u, 0 }, { 0x4e7dffu, 0 }, { 0x4e7e0bu, 0 }, { 0x4e7e25u, 0 },
+    { 0x4e7e2eu, 0 }, { 0x4e7e6bu, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)
