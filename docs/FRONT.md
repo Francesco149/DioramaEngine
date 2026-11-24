@@ -64,7 +64,15 @@ become the corpus the hybrid (and later the standalone) is gated on.
   Defense, Wing warps, the Ruins of Lost Time (Wooden Bracelet, Herb, Heavy Belt, Galba Hand), Explosion cast (motion 268),
   Croix's shop, slot 16 at the Ruins Depths monument, Lv19. rd check PASS, verify MATCH; det -n 3 --d3d PASS; blessed;
   hybrid = pure (sub 17 b 1 21,621 / b 6 7,091 / b 17 9,060 updates newly run).
-- ☐ **★ NEXT:** leg-05b from leg-05a's slot 16 (`tools/drive/tasks/leg-05a-ruins.md` "Not done"): grind first — Ud-Meiyu
+- ✅ The pause menu's logic ported (2026-11-24, `src/gmenu.c` + `gmgrid.c` / `gmpanel.c` / `gmlist.c` / `gmitem.c`; subagent
+  drafts reviewed): GoWndMain2's step `0x49bd50` and every panel update it runs (the slot grids, tab bar, save list, status
+  panel + sliders + pickers, info bar, the action dispatcher `0x40b1f0`, load / save / delete panels, the Wing's flags panel, the
+  counted grids), with the channel step `0x424ee0` (quirk #72) / flash / hit test (`src/rsprite.c`). 25 retail call gates (save
+  files, cursor warp, volumes, texture cache) at ESPs from the new `tools/ida/spdelta.py`; `rh_gmenu.inc`. corpus --check PASS;
+  hybrid 941 fns → 15/15 = pure. Never run: Catastrophe's grids, the delete panel's file call, cursor warps, the Wing map.
+- ◐ The shop window's logic (2026-11-24, drafts in `$DIORAMA_EPHE/drafts/shop/`): GoWndShop2's step `0x49d0a0` / `0x49ca70`,
+  its panels `0x4201c0`..`0x424af0`, the sword-upgrade window `0x40b910`..`0x40ed70`.
+- ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
   DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
   Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05
   checkpoint `in67` (f44531) died at f45367: `c0000005 at eip 75eb78b9 (write 00000000)` (a system DLL; `-j 2` ran clean;
