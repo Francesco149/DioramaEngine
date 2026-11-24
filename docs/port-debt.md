@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**92 open debts** — stub 69, simplified 21, hardcode 0, scaffold 2
+**93 open debts** — stub 70, simplified 21, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -66,8 +66,9 @@
 | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
+| `shop2-calls` | stub | `0x434c00` | src/gshopp.c:30 | the cursor warp is not ported — the port's own build does nothing there |
+| `shop3-calls` | stub | `0x4de640` | src/gshopu.c:46 | the texture cache's load 0x4de640 / release 0x4dc450, the texture creation 0x401230, |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
-| `wnd-calls` | stub | `0x49d0a0` | src/gwnd.c:17 | the shop's step (0x49d0a0) is not ported — the port's own build steps no shop |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |

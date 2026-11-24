@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1244 functions / 538,371 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (56.15% of bytes); 1059 with an rhost hook.
+**1282 functions / 564,982 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (58.92% of bytes); 1097 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -65,18 +65,29 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40ad60` | `sub_40AD60` | 14 |  | src/gframe.c |
 | `0x40ae90` | `pump_frame_40AE90` | 515 | `pump_frame` | src/app.c, src/gframe.c, src/gframe.h |
 | `0x40b0a0` | `pump_40B0A0` | 171 |  | src/app.c |
+| `0x40b1a0` | `ChannelObj__SetParam1_40B1A0` | 30 | `sh_top_set` | src/gshopu.c, src/gshopu.h |
 | `0x40b1f0` | `sub_40B1F0` | 1812 | `rm_menu_frame` | src/gmlist.c, src/gmlist.h |
+| `0x40b910` | `ChannelObj__Draw2_40B910` | 765 | `sh_top_update` | src/gshopu.c, src/gshopu.h |
 | `0x40bce0` | `timer_hold_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd00` | `timer_release_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd20` | `credits_draw_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
 | `0x40c2b0` | `sub_40C2B0` | 121 | `game_cleared` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x40c550` | `crandom_reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
+| `0x40c7f0` | `CEmprAnimeCtrl__UpdateTexture_40C7F0` | 674 | `sh_ures_frame` | src/gshopu.c, src/gshopu.h |
+| `0x40caa0` | `CEmprAnimeCtrl__StopChannels_40CAA0` | 71 | `sh_ures_free` | src/gshopu.c, src/gshopu.h |
+| `0x40caf0` | `CEmprAnimeCtrl__Reset_40CAF0` | 303 | `sh_uresult_reset` | src/gshopu.c, src/gshopu.h |
 | `0x40cc20` | `sh_uresult_40CC20` | 810 | `sh_uresult` | src/rshop.c, src/rshop.h |
 | `0x40cf50` | `crandom_next_40CF50` | 75 |  | src/crandom.c, src/crandom.h |
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
+| `0x40cff0` | `sub_40CFF0` | 1190 | `sh_uresult_update` | src/gshopu.c, src/gshopu.h |
 | `0x40d570` | `ChannelObj2__Update_40D570` | 67 | `sh_upanel` | src/rshop.c, src/rshop.h |
 | `0x40d600` | `ChannelObj2__Reset_40D600` | 371 | `sh_ures_reset` | src/rshop.c, src/rshop.h |
+| `0x40d780` | `ChannelObj2__Draw_40D780` | 1210 | `sh_upanel_update` | src/gshopu.c, src/gshopu.h |
+| `0x40dc50` | `ChannelObj2__sub_40DC50` | 86 | `sh_upanel_rect` | src/gshopu.c, src/gshopu.h |
+| `0x40dcd0` | `ChannelBoundsObj__Reset_40DCD0` | 1247 | `sh_upgrade_reset` | src/gshopu.c, src/gshopu.h |
+| `0x40e250` | `sub_40E250` | 1853 | `sh_upgrade_update` | src/gshopu.c, src/gshopu.h |
 | `0x40e9b0` | `sh_upgrade_40E9B0` | 955 | `sh_upgrade` | src/rshop.c, src/rshop.h |
+| `0x40ed70` | `ChannelBoundsObj__GetBounds_40ED70` | 80 | `sh_upgrade_rect` | src/gshopu.c, src/gshopu.h |
 | `0x40ee70` | `ChannelObj3__Update_40EE70` | 67 | `rm_panel_2rows` | src/rmenu.c, src/rmenu.h |
 | `0x40ef00` | `ChannelObj3__Reset_40EF00` | 397 | `rm_panel2_reset` | src/gmlist.c, src/gmlist.h |
 | `0x40f090` | `ChannelObj3__Draw_40F090` | 1226 | `rm_panel2_update` | src/gmlist.c, src/gmlist.h |
@@ -122,11 +133,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x416130` | `sub_416130` | 846 | `rm_grid15_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x416480` | `ChannelObj10__Draw_416480` | 1362 | `rm_grid15_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4169f0` | `ChannelObj10__sub_4169F0` | 91 | `rm_grid15_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x416b90` | `MapObjectA68__sub_416B90` | 221 | `sh_infobar_reset` | src/gshop.c, src/gshop.h |
 | `0x416c70` | `MapObjectA68__sub_416C70` | 221 | `sh_icon_reset` | src/rshop.c, src/rshop.h |
 | `0x416da0` | `rs_color_mul_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
 | `0x416f50` | `sub_416F50` | 687 | `rm_infobar_item` | src/gmitem.c, src/gmitem.h |
 | `0x417200` | `rm_infobar_draw_417200` | 868 | `rm_infobar_draw` | src/rmenu.c, src/rmenu.h |
 | `0x417570` | `sub_417570` | 517 | `rm_infobar_update` | src/gmpanel.c, src/gmpanel.h |
+| `0x4177e0` | `sub_4177E0` | 405 | `sh_infobar` | src/gshop.c, src/gshop.h |
 | `0x417b30` | `sub_417B30` | 1986 | `rm_cgrid32_reset` | src/gmlist.c, src/gmlist.h |
 | `0x418300` | `sub_418300` | 3123 | `rm_cgrid32_update` | src/gmlist.c, src/gmlist.h |
 | `0x418f60` | `rm_cgrid32_418F60` | 466 | `rm_cgrid32` | src/rmenu.c, src/rmenu.h |
@@ -142,6 +155,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41b4e0` | `ChannelObj12__Reset_41B4E0` | 1119 | `rm_status_reset` | src/gmitem.c, src/gmitem.h |
 | `0x41b940` | `ChannelObj12__Draw_41B940` | 1439 | `rm_status_update` | src/gmpanel.c, src/gmpanel.h |
 | `0x41bf20` | `sub_41BF20` | 381 | `rm_status_rect` | src/gmpanel.c, src/gmpanel.h |
+| `0x41c0f0` | `sub_41C0F0` | 481 | `sh_stats_reset` | src/gshop.c, src/gshop.h |
 | `0x41c330` | `rm_stats_panel_41C330` | 2925 | `rm_stats_panel` | src/rmenu.c, src/rmenu.h |
 | `0x41cea0` | `rm_stats_preview_41CEA0` | 443 | `rm_stats_preview` | src/rmenu.c, src/rmenu.h |
 | `0x41d080` | `rm_stats_preview_equip_41D080` | 200 | `rm_stats_preview_equip` | src/rmenu.c, src/rmenu.h |
@@ -165,12 +179,31 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41fad0` | `sub_41FAD0` | 457 | `mat_aim` | src/gxxnew.c, src/gxxnew.h |
 | `0x41fdc0` | `sub_41FDC0` | 642 | `aim_throw` | src/gaim.c, src/gaim.h |
 | `0x420050` | `MatrixRotationY_420050` | 114 |  | src/gxx17.c, src/gxx17.h |
+| `0x4201c0` | `ChannelObj420__sub_4201C0` | 269 | `sh_qty_tint` | src/gshopp.c, src/gshopp.h |
+| `0x420330` | `ChannelObj420__Reset_420330` | 496 | `sh_qty_reset` | src/gshopp.c, src/gshopp.h |
+| `0x420520` | `sub_420520` | 2146 | `sh_qty_update` | src/gshopp.c, src/gshopp.h |
 | `0x420da0` | `sh_qty_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
 | `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
+| `0x421100` | `Obj421100__GetVec4_421100` | 42 | `sh_panel2_cursor` | src/gshopp.c, src/gshopp.h |
+| `0x421170` | `sub_421170` | 329 | `sh_panel2_reset` | src/gshopp.c, src/gshopp.h |
+| `0x4212c0` | `sub_4212C0` | 1626 | `sh_panel2_update` | src/gshopp.c, src/gshopp.h |
+| `0x421930` | `sub_421930` | 356 | `sh_list_tint` | src/gshopp.c, src/gshopp.h |
+| `0x421b20` | `sub_421B20` | 964 | `sh_list_reset` | src/gshopp.c, src/gshopp.h |
 | `0x421ef0` | `sh_list_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
+| `0x422190` | `sub_422190` | 1493 | `sh_list_update` | src/gshopp.c, src/gshopp.h |
+| `0x422840` | `Obj422840__GetVec4_422840` | 42 | `sh_cgrid12_cursor` | src/gshopp.c, src/gshopp.h |
+| `0x4228d0` | `sub_4228D0` | 500 | `sh_cgrid12_reset` | src/gshopp.c, src/gshopp.h |
+| `0x422ad0` | `sub_422AD0` | 1543 | `sh_cgrid12_update` | src/gshopp.c, src/gshopp.h |
 | `0x4230e0` | `sub_4230E0` | 328 | `sh_cgrid12` | src/rshop.c, src/rshop.h |
+| `0x4232e0` | `Obj4232E0__GetVec4_4232E0` | 42 | `sh_cgrid4_rect` | src/gshopu.c, src/gshopu.h |
+| `0x423360` | `sub_423360` | 500 | `sh_cgrid4_reset` | src/gshopu.c, src/gshopu.h |
+| `0x423560` | `sub_423560` | 1543 | `sh_cgrid4_update` | src/gshopu.c, src/gshopu.h |
 | `0x423b70` | `sub_423B70` | 328 | `sh_cgrid4` | src/rshop.c, src/rshop.h |
+| `0x423cc0` | `sub_423CC0` | 587 | `sh_panel_reset` | src/gshopu.c, src/gshopu.h |
+| `0x423f10` | `sub_423F10` | 1222 | `sh_panel_update` | src/gshopu.c, src/gshopu.h |
 | `0x4243f0` | `sh_panel_4243F0` | 100 | `sh_panel` | src/rshop.c, src/rshop.h |
+| `0x424460` | `Obj424460__GetVec4_424460` | 42 | `sh_panel_rect` | src/gshopu.c, src/gshopu.h |
+| `0x424500` | `sub_424500` | 173 | `sh_chantext_init` | src/gshopu.c, src/gshopu.h |
 | `0x4245d0` | `rs_channel_reset_4245D0` | 92 | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `rs_channel_rect_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x424670` | `_sub_424670_Channel172__QAEXMMMMMMHH_Z_424670` | 106 | `rs_channel_target` | src/rsprite.c, src/rsprite.h |
@@ -189,6 +222,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a60` | `D3D_DrawPrimitive_424A60` | 32 |  | src/ractor.c |
 | `0x424a80` | `rs_select_cached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
+| `0x424af0` | `sub_424AF0` | 927 | `sh_sprite_load` | src/gshopu.c, src/gshopu.h |
 | `0x424ee0` | `ChannelQuad_424ee0` | 1478 | `rs_channel_step` | src/rsprite.c, src/rsprite.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
@@ -407,6 +441,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | `pool_free` | src/gobj.c |
 | `0x4461d0` | `frame_pre_4461D0` | 354 | `frame_pre` | src/gframe.c, src/gframe.h |
 | `0x446380` | `pause_toggle_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
+| `0x446490` | `sub_446490` | 244 | `shop_toggle` | src/gshop.c, src/gshop.h |
 | `0x446590` | `sub_446590` | 1365 | `item_use` | src/gplitem.c, src/gplitem.h |
 | `0x446d10` | `sub_446D10` | 126 | `light_dir_set` | src/gscr_env.c, src/gscr_env.h |
 | `0x446d90` | `ResetSwordMagic_446D90` | 192 | `pl_revive_all` | src/gscr_act.c, src/gscr_act.h |
@@ -839,6 +874,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49bd50` | `sub_49BD50` | 1787 | `rm_menu_step` | src/gmenu.c, src/gmenu.h |
 | `0x49c450` | `rm_menu_draw_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49c730` | `main2_update_49C730` | 115 | `main2_update` | src/gwnd.c, src/gwnd.h |
+| `0x49c8d0` | `GoWndShop2__GoWndShop2_49C8D0` | 180 | `sh_wnd_new` | src/gshop.c, src/gshop.h |
+| `0x49ca70` | `sub_49CA70` | 1582 | `sh_open` | src/gshop.c, src/gshop.h |
+| `0x49d0a0` | `sub_49D0A0` | 1147 | `sh_step` | src/gshop.c, src/gshop.h |
 | `0x49d520` | `sh_draw_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
 | `0x49d620` | `shop2_update_49D620` | 162 | `shop2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49d700` | `GoWndText__Init_49D700` | 171 | `wndtext_init` | src/gscr_wnd.c, src/gscr_wnd.h |

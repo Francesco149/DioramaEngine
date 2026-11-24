@@ -70,8 +70,11 @@ become the corpus the hybrid (and later the standalone) is gated on.
   counted grids), with the channel step `0x424ee0` (quirk #72) / flash / hit test (`src/rsprite.c`). 25 retail call gates (save
   files, cursor warp, volumes, texture cache) at ESPs from the new `tools/ida/spdelta.py`; `rh_gmenu.inc`. corpus --check PASS;
   hybrid 941 fns → 15/15 = pure. Never run: Catastrophe's grids, the delete panel's file call, cursor warps, the Wing map.
-- ◐ The shop window's logic (2026-11-24, drafts in `$DIORAMA_EPHE/drafts/shop/`): GoWndShop2's step `0x49d0a0` / `0x49ca70`,
-  its panels `0x4201c0`..`0x424af0`, the sword-upgrade window `0x40b910`..`0x40ed70`.
+- ✅ The shop window's logic ported (2026-11-24, `src/gshop.c` / `gshopp.c` / `gshopu.c`; subagent drafts reviewed): the toggle
+  `0x446490`, GoWndShop2's constructor / open / step `0x49c8d0` / `0x49ca70` / `0x49d0a0`, the item shop's panels, the cSprite
+  loaders, the sword-upgrade window and its result animation (38 fns, 23 gates, `rh_gshop.inc`). corpus --check PASS; hybrid
+  979 fns → 15/15 = pure. Never run: Catastrophe's held grid. Hybrid split found by `--except` bisection on the D3D stream (a
+  pool live array read one dereference short).
 - ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
   DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
   Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05

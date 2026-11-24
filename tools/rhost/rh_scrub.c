@@ -432,6 +432,12 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x41f606u, 0 }, { 0x41711bu, 0 }, { 0x41713cu, 0 }, { 0x40b8f3u, 0 }, { 0x40fd08u, 0 }, { 0x4105c1u, 0 }, { 0x40f47eu, 0 },
     { 0x4118f0u, 0 }, { 0x4186cfu, 0 }, { 0x4186e6u, 0 }, { 0x4188bbu, 0 }, { 0x4188e2u, 0 }, { 0x418de0u, 0 }, { 0x419f1fu, 0 },
     { 0x419f36u, 0 }, { 0x41a208u, 0 }, { 0x41a22fu, 0 }, { 0x41a642u, 0 },
+    /* the shop window (gshop.c / gshopp.c / gshopu.c, rh_gshop.inc): Steam's items stat, the cSprite loaders, the texture
+     * cache, the cursor warps, the upgrade animation's blits / images / texture, the text object's set-up */
+    { 0x49ca8fu, 0 }, { 0x49cac4u, 0 }, { 0x49cacbu, 0 }, { 0x49cad2u, 0 }, { 0x49caefu, 0 }, { 0x49cb80u, 0 }, { 0x4224d2u, 0 },
+    { 0x40bbfdu, 0 }, { 0x40c95du, 0 }, { 0x40c96fu, 0 }, { 0x40ca2bu, 0 }, { 0x40ca3du, 0 }, { 0x40ca52u, 0 }, { 0x40caaeu, 0 },
+    { 0x40caceu, 0 }, { 0x40d0a7u, 0 }, { 0x40d0e0u, 0 }, { 0x424537u, 0 }, { 0x424b45u, 0 }, { 0x424c07u, 0 }, { 0x424cadu, 0 },
+    { 0x424d59u, 0 }, { 0x424dffu, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)

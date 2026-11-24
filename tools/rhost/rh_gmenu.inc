@@ -11,7 +11,7 @@
 #include "gmitem.h"
 #include "gmenu.h"
 
-static const struct { int kind, parent; uint32_t depth; } MN_PARENT[] = {
+static const struct { int kind, parent; uint32_t depth, mask; } MN_PARENT[] = {   /* mask: the caller aligns its frame (0: no) */
     { GC_MSRESET, GC_MSAVES, 0x140 },     /* 0x41dc20 → 0x41d300 (0x41dddb, 0x41e469) */
     { GC_MSLIDER, GC_MSTATUS, 0x58 },     /* 0x41b940 → 0x41f340 (0x41b96a, 0x41b98c, 0x41b9ae) */
     { GC_MSLDEF, GC_MSTATUS, 0x20 },      /* 0x41b940 → 0x41f5e0 (0x41bce6, 0x41bcef, 0x41bcf8) */
@@ -29,14 +29,36 @@ static const struct { int kind, parent; uint32_t depth; } MN_PARENT[] = {
     { GC_MFLAGS, GC_MNSTEP, 0x2a0 },       /* 0x49bf12 */
     { GC_MCG32, GC_MNSTEP, 0x298 },        /* 0x49bed7 */
     { GC_MCG24, GC_MNSTEP, 0x298 },        /* 0x49beac */
+    /* the shop (rh_gshop.inc): GoWndShop2's step 0x49d0a0, the toggle 0x446490, the upgrade result 0x40cff0, the info bar */
+    { GC_SHTOGGLE, GC_SHSTEP, 0x9c },     /* 0x49d4e8 */
+    { GC_SHOPEN, GC_SHTOGGLE, 0x18 },     /* 0x446539 */
+    { GC_SHLIST, GC_SHSTEP, 0xd0 },       /* 0x49d224 */
+    { GC_SHURU, GC_SHSTEP, 0xd8 },        /* 0x49d2fb */
+    { GC_SHTOP, GC_SHSTEP, 0xb8 },        /* 0x49d4c2 */
+    { GC_SHINFO, GC_SHSTEP, 0xb0 },       /* 0x49d36d, 0x49d446 */
+    { GC_MIITEM, GC_SHINFO, 0x14 },       /* 0x41785f 0x4178be 0x417929 0x41794c 0x417969 */
+    { GC_SHURF, GC_SHURU, 0x550, ~7u },   /* 0x40d34e, 0x40d3fa (0x40cff0 aligns: from ((entry − 4) & ~7)) */
+    { GC_SHUFREE, GC_SHURU, 0x550, ~7u }, /* 0x40d07b, 0x40d46d */
+    { GC_SHUFREE, GC_SHURES, 0x8 },       /* 0x40cb18 */
+    { GC_SHURES, GC_SHOPEN, 0x57c, ~0x3fu },   /* 0x49d057 (0x49ca70 aligns to 64) */
 };
+static int mn_try(int kind, uint32_t *out, int depth)
+{
+    if (g_gc_n && (int)g_gc_kind[g_gc_n - 1] == kind) { *out = g_gc_esp[g_gc_n - 1]; return 1; }
+    if (depth > 6) return 0;
+    for (size_t i = 0; i < sizeof MN_PARENT / sizeof MN_PARENT[0]; i++) {
+        uint32_t e;
+        if (MN_PARENT[i].kind != kind || !mn_try(MN_PARENT[i].parent, &e, depth + 1)) continue;
+        *out = (MN_PARENT[i].mask ? ((e - 4u) & MN_PARENT[i].mask) : e) - MN_PARENT[i].depth - 4u;
+        return 1;
+    }
+    return 0;
+}
 static uint32_t mn_entry(int kind, const char *what)
 {
-    if (g_gc_n && (int)g_gc_kind[g_gc_n - 1] == kind) return g_gc_esp[g_gc_n - 1];
-    for (size_t i = 0; i < sizeof MN_PARENT / sizeof MN_PARENT[0]; i++)
-        if (MN_PARENT[i].kind == kind) return mn_entry(MN_PARENT[i].parent, what) - MN_PARENT[i].depth - 4u;
-    rh_fatal("gates: %s outside its function (context %d)", what, g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1);
-    return 0;
+    uint32_t e;
+    if (!mn_try(kind, &e, 0)) rh_fatal("gates: %s outside its function (context %d)", what, g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1);
+    return e;
 }
 static long g_mn[32];                     /* gated calls by site (the order of MN_SITE) */
 enum { MS_WARP_SAVES, MS_INFO_PAGE, MS_SAVE, MS_INFO_RESET, MS_VOL_M, MS_VOL_S, MS_DFLT_M, MS_DFLT_S, MS_PIC_FREE, MS_PIC_LOAD,

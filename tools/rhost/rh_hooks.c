@@ -198,6 +198,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MG_R9, H_MG_R8, H_MG_R15, H_MG_R20, H_MG_R12, H_MG_C9, H_MG_C8, H_MG_C15, H_MG_C20, H_MG_C12,
        H_MP_TABS_U, H_MP_TABS_R, H_MP_TABS_C, H_MP_SAVE_NAME, H_MP_SAVE_C, H_MP_STATUS_C,
        H_MN_FIRST, H_MN_SAVES_U = H_MN_FIRST, H_MN_SAVES_R, H_MN_STATUS_U, H_MN_SLIDER_U, H_MN_SLIDER_D, H_MN_INFO_U, H_MN_INFO_ITEM, H_MN_PICK_U, H_MN_PICK_R, H_MN_STATUS_R, H_MN_SLIDER_SET, H_MN_FRAME, H_MN_P3A_U, H_MN_P3B_U, H_MN_P2_U, H_MN_P3A_R, H_MN_P3B_R, H_MN_P2_R, H_MN_P3A_C, H_MN_P3B_C, H_MN_P2_C, H_MN_FLAGS_U, H_MN_FLAGS_R, H_MN_FLAGS_W, H_MN_FLAGS_REL, H_MN_FLAGS_C, H_MN_CG32_U, H_MN_CG24_U, H_MN_CG32_R, H_MN_CG24_R, H_MN_CG32_C, H_MN_CG24_C, H_MN_STEP,
+       H_SH_FIRST, H_SH_TOGGLE = H_SH_FIRST, H_SH_NEW, H_SH_OPEN, H_SH_STEP, H_SH_INFO, H_SH_INFO_R, H_SH_STATS_R, H_SH_QTY_T, H_SH_QTY_R, H_SH_QTY_U, H_SH_P2_C, H_SH_P2_R, H_SH_P2_U, H_SH_LIST_T, H_SH_LIST_R, H_SH_LIST_U, H_SH_C12_C, H_SH_C12_R, H_SH_C12_U, H_SH_C4_C, H_SH_C4_R, H_SH_C4_U, H_SH_PN_R, H_SH_PN_U, H_SH_PN_C, H_SH_TEXT, H_SH_SPR, H_SH_TOP_S, H_SH_TOP_U, H_SH_URF, H_SH_UFREE, H_SH_URES_R, H_SH_URES_U, H_SH_UP_U, H_SH_UP_C, H_SH_UG_R, H_SH_UG_U, H_SH_UG_C, H_SH_LAST = H_SH_UG_C,
+
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
@@ -418,7 +420,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_GENTRIES, GC_CAMUPD, GC_ENVUPD, GC_ENTUPD, GC_EXIT, GC_STEP, GC_FADE, GC_FADEDONE, GC_GUPD, GC_PUMP, GC_MAPLOAD, GC_PSUPD, GC_SSTART, GC_PAUSE, GC_BGM, GC_AURA, GC_EFFECT, GC_WND, GC_MESH, GC_PARTICLE, GC_DISP, GC_WNDTEXTU, GC_DIALOGU, GC_XXSPIN, GC_XXATK, GC_XXSPRING, GC_XXTRAIL, GC_XXFLARE, GC_ASHELL, GC_ASTATE1, GC_ASTATE0, GC_AMOVE, GC_ADRAW, GC_ATICK, GC_HIT, GC_HITP, GC_HITO, GC_AMOTION, GC_MSTEP, GC_MSTART, GC_MFXA, GC_MFXB, GC_MSE, GC_EN, GC_ESTAT, GC_AISTEP, GC_AIHIT, GC_AIDIE, GC_FXNEW, GC_DMG, GC_PLHURT, GC_ACTHURT, GC_BOOST, GC_XX1, GC_XX23, GC_XX26, GC_CONE, GC_PDIE, GC_PLIVE, GC_PLIVE1, GC_XN_PROJ, GC_XN_PSET, GC_XN_FLOOR, GC_XN_BLOOD, GC_XN_DRIP, GC_XN_PRINT, GC_DIE1, GC_SHADOW, GC_DECAL, GC_MDECAL, GC_PSTEP, GC_FXCHILD, GC_PLSTATE, GC_PLSTATUS, GC_PLATK, GC_PLTALK, GC_SNDENV, GC_PLSKIN, GC_ASO, GC_STADD, GC_REVIVE, GC_ITEM, GC_GAMEOVER, GC_BANNER, GC_DLGLAYOUT, GC_ACTINIT, GC_ACTANIM, GC_CHANINIT, GC_PRELOAD, GC_SPAWNC, GC_SPAWN, GC_PLPLACE, GC_CURTURN, GC_MAPPLACE, GC_MO_CREATE, GC_MO_EFFECT, GC_MO_SPAWN, GC_GL_UPDATE, GC_GL_AIM, GC_SC_SOB, GC_SC_SEF, GC_SC_SEN, GC_SC_WARP, GC_SC_PRELOAD, GC_SC_ANEW, GC_SC_LEVEL, GC_SC_BANNER, GC_SC_FXMV, GC_SC_FXAT,
        GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH,
        GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_XX17, GC_SVM, GC_WNDZZZU, GC_TASTART, GC_TPICK,
-       GC_MSAVES, GC_MSRESET, GC_MSTATUS, GC_MSLIDER, GC_MSLDEF, GC_MINFO, GC_MIITEM, GC_MFRAME, GC_MP3A, GC_MP3B, GC_MP2, GC_MFLAGS, GC_MFREL, GC_MCG32, GC_MCG24, GC_MFWARP, GC_MNSTEP };
+       GC_MSAVES, GC_MSRESET, GC_MSTATUS, GC_MSLIDER, GC_MSLDEF, GC_MINFO, GC_MIITEM, GC_MFRAME, GC_MP3A, GC_MP3B, GC_MP2, GC_MFLAGS, GC_MFREL, GC_MCG32, GC_MCG24, GC_MFWARP, GC_MNSTEP,
+       GC_SHTOGGLE, GC_SHOPEN, GC_SHSTEP, GC_SHLIST, GC_SHURU, GC_SHTOP, GC_SHINFO, GC_SHURF, GC_SHUFREE, GC_SHURES, GC_SHTEXT, GC_SHSPR };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2107,6 +2110,7 @@ static void rep_xn(hframe *f)
 #include "rh_gxx3.inc"
 #include "rh_gxx17.inc"
 #include "rh_gmenu.inc"
+#include "rh_gshop.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2551,6 +2555,7 @@ static void bind_port(void)
                       (void *)(uintptr_t)0x578c18u, (uint8_t *)(uintptr_t)0x577d03u, (const int32_t (*)[2])(uintptr_t)0x52ead0u,
                       (const char *const *)(uintptr_t)0x52e78cu, (const char *const *)(uintptr_t)0x52e7a8u };
     gmenu_bind();
+    gshop_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6064,6 +6069,44 @@ static hook_t H[H_N] = {
     [H_MN_CG32_C] = { "rm_cgrid32_rect", 0x419140u, 0x4, NULL, NULL, rep_mn, .entry = 1 },
     [H_MN_CG24_C] = { "rm_cgrid24_rect", 0x41a9c0u, 0x4, NULL, NULL, rep_mn, .entry = 1 },
     [H_MN_STEP] = { "rm_menu_step", 0x49bd50u, 0, NULL, NULL, rep_mn, .entry = 1 },
+    [H_SH_TOGGLE] = { "shop_toggle", 0x446490u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_NEW] = { "sh_wnd_new", 0x49c8d0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_OPEN] = { "sh_open", 0x49ca70u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_STEP] = { "sh_step", 0x49d0a0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_INFO] = { "sh_infobar", 0x4177e0u, 24, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_INFO_R] = { "sh_infobar_reset", 0x416b90u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_STATS_R] = { "sh_stats_reset", 0x41c0f0u, 12, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_QTY_T] = { "sh_qty_tint", 0x4201c0u, 12, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_QTY_R] = { "sh_qty_reset", 0x420330u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_QTY_U] = { "sh_qty_update", 0x420520u, 68, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_P2_C] = { "sh_panel2_cursor", 0x421100u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_P2_R] = { "sh_panel2_reset", 0x421170u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_P2_U] = { "sh_panel2_update", 0x4212c0u, 68, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_LIST_T] = { "sh_list_tint", 0x421930u, 8, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_LIST_R] = { "sh_list_reset", 0x421b20u, 8, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_LIST_U] = { "sh_list_update", 0x422190u, 56, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C12_C] = { "sh_cgrid12_cursor", 0x422840u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C12_R] = { "sh_cgrid12_reset", 0x4228d0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C12_U] = { "sh_cgrid12_update", 0x422ad0u, 60, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C4_C] = { "sh_cgrid4_rect", 0x4232e0u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C4_R] = { "sh_cgrid4_reset", 0x423360u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_C4_U] = { "sh_cgrid4_update", 0x423560u, 60, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_PN_R] = { "sh_panel_reset", 0x423cc0u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_PN_U] = { "sh_panel_update", 0x423f10u, 56, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_PN_C] = { "sh_panel_rect", 0x424460u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_TEXT] = { "sh_chantext_init", 0x424500u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_SPR] = { "sh_sprite_load", 0x424af0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_TOP_S] = { "sh_top_set", 0x40b1a0u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_TOP_U] = { "sh_top_update", 0x40b910u, 32, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_URF] = { "sh_ures_frame", 0x40c7f0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UFREE] = { "sh_ures_free", 0x40caa0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_URES_R] = { "sh_uresult_reset", 0x40caf0u, 0, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_URES_U] = { "sh_uresult_update", 0x40cff0u, 64, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UP_U] = { "sh_upanel_update", 0x40d780u, 60, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UP_C] = { "sh_upanel_rect", 0x40dc50u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UG_R] = { "sh_upgrade_reset", 0x40dcd0u, 4, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UG_U] = { "sh_upgrade_update", 0x40e250u, 56, NULL, NULL, rep_gsh, .entry = 1 },
+    [H_SH_UG_C] = { "sh_upgrade_rect", 0x40ed70u, 4, NULL, NULL, rep_gsh, .entry = 1 },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6346,6 +6389,7 @@ void rh_hooks_report(void)
     if (H[H_FLASH_DRAW].mode == 2) rh_log("hook-note flash_draw calls %ld texture-bound %ld\n", g_flash[0], g_flash[1]);
     if (H[H_LANTERN_DRAW].mode == 2) rh_log("hook-note lantern_draw calls %ld\n", g_lantern);
     gmenu_note();
+    gshop_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);
