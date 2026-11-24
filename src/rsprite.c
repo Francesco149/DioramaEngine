@@ -7,6 +7,9 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 #include "rstate.h"
 #include "rdevice.h"
 #include "d3dbuf.h"
+#include "gmath.h"
+#include "rgoxx.h"
+#include "crt.h"
 
 static rscreen s_rscreen = { 1.0f, 1.0f, 1.0f, 1.0f };
 static uint8_t s_rscreen_on;
@@ -292,6 +295,131 @@ void rs_channel_retarget(rchannel *c, float dx, float dy, float f20, float dw, f
     const float h = f32((long double)c->h + dh), w = f32((long double)c->w + dw);
     const float y = f32((long double)c->y + dy), x = f32((long double)c->x + dx);
     rs_channel_target(c, x, y, f20, w, h, f24, c->anchor_x, c->anchor_y);
+}
+
+/* FUN_00424830 (thiscall, pops 8): the diffuse flash (+0x48) set to `on` when it changes — +0x4A the diffuse's low byte,
+ * +0x4B `rate`; on: +0x4C keeps the diffuse, off: the diffuse back from +0x4C (0x424800's twin) */
+void rs_channel_flash(rchannel *c, uint8_t on, uint8_t rate)
+{
+    uint8_t *b = (uint8_t *)c;
+    if (b[0x48] == on) return;
+    b[0x4a] = b[0x28];
+    b[0x48] = on;
+    b[0x4b] = rate;
+    if (on) memcpy(b + 0x4c, b + 0x28, 4);
+    else memcpy(b + 0x28, b + 0x4c, 4);
+}
+
+/* one colour's fade toward `to` at the channel's speed (+0x38): the four byte differences (each exact, a float), their
+ * squares summed ((R + A) + G) + B and stored; past the speed a step of speed / root along them — truncated bytes, and
+ * the low byte takes the red's (retail: A R G R, quirk #72). The diffuse measures the root by the table root (so it steps
+ * by speed / s^¼ and compares s^½ against speed²: quirk #72); the specular by the plain sum. */
+static uint32_t fade_toward(uint32_t cur, uint32_t to, float speed, int table)
+{
+    const float cA = (float)(cur >> 24), cR = (float)(cur >> 16 & 0xff), cG = (float)(cur >> 8 & 0xff);
+    const float dA = f32((long double)(to >> 24) - cA), dR = f32((long double)(to >> 16 & 0xff) - cR);
+    const float dG = f32((long double)(to >> 8 & 0xff) - cG);
+    const float dB = (float)((int32_t)(to & 0xff) - (int32_t)(cur & 0xff));
+    float s = f32((((long double)dR * dR + (long double)dA * dA) + (long double)dG * dG) + (long double)dB * dB);
+    if (table) s = sqrt_tab(s);
+    if (!(s > (long double)speed * speed)) return to;          /* fcom; test ah,41h; jp: NaN steps */
+    const float k = f32((long double)inv_sqrt(s) * speed);
+    const float r = f32((long double)k * dR + cR);
+    const uint32_t ri = (uint8_t)(int32_t)r;
+    const uint32_t ai = (uint8_t)(int32_t)((long double)k * dA + cA);
+    const uint32_t gi = (uint8_t)(int32_t)((long double)k * dG + cG);
+    return ai << 24 | ri << 16 | gi << 8 | ri;
+}
+
+/* FUN_00424ee0 (thiscall): the channel's step — the corner toward (x0, y0) at +0x20 a step and the size toward (w0, h0) at
+ * +0x24 (a NaN difference moves; past the speed: speed / root along it, else there); the diffuse's flash (+0x48: the alpha
+ * between 32 and 255 by +0x4B, the colour white) or its fade toward +0x30; the specular's blink (+0x3D: a grey between 0
+ * and 160 by +0x40) or its fade toward +0x34. Returns (AL) 1 when the rectangle or a fade moved (a flash or blink alone: 0) */
+int rs_channel_step(rchannel *c)
+{
+    uint8_t *b = (uint8_t *)c;
+    int moved = 0;
+    float sp;
+    const float dx = f32((long double)c->x0 - c->x), dy = f32((long double)c->y0 - c->y);
+    if (dx != 0.0f || dy != 0.0f) {
+        moved = 1;
+        const float s = f32((long double)dx * dx + (long double)dy * dy);
+        memcpy(&sp, b + 0x20, 4);
+        if (s > (long double)sp * sp) {
+            const float k = f32((long double)inv_sqrt(s) * sp);
+            c->x = f32((long double)k * dx + c->x);
+            c->y = f32((long double)k * dy + c->y);
+        } else {
+            c->x = c->x0;
+            c->y = c->y0;
+        }
+    }
+    const float dw = f32((long double)c->w0 - c->w), dh = f32((long double)c->h0 - c->h);
+    if (dw != 0.0f || dh != 0.0f) {
+        moved = 1;
+        const float s = f32((long double)dh * dh + (long double)dw * dw);
+        memcpy(&sp, b + 0x24, 4);
+        if (s > (long double)sp * sp) {
+            const float k = f32((long double)inv_sqrt(s) * sp);
+            c->w = f32((long double)k * dw + c->w);
+            c->h = f32((long double)k * dh + c->h);
+        } else {
+            c->w = c->w0;
+            c->h = c->h0;
+        }
+    }
+    if (b[0x48]) {
+        const int32_t v = b[0x4a], step = b[0x4b];
+        if (b[0x49]) {
+            if (255 - v < step) { b[0x4a] = 0xff; b[0x49] ^= 1; }
+            else b[0x4a] = (uint8_t)(v + step);
+        } else {
+            if (v - 32 < step) { b[0x4a] = 32; b[0x49] = 1; }
+            else b[0x4a] = (uint8_t)(v - step);
+        }
+        c->diffuse = (uint32_t)b[0x4a] << 24 | 0xffffffu;
+    } else if (c->diffuse_to != c->diffuse) {
+        moved = 1;
+        c->diffuse = fade_toward(c->diffuse, c->diffuse_to, c->fade, 1);
+    }
+    if (b[0x3d]) {
+        const uint8_t v = b[0x3f], step = b[0x40];
+        if (b[0x3e]) {
+            if (160 - (int32_t)v < (int32_t)step) { b[0x3f] = 0xa0; b[0x3e] ^= 1; }
+            else b[0x3f] = (uint8_t)(v + step);
+        } else {
+            if (v < step) { b[0x3f] = 0; b[0x3e] = 1; }
+            else b[0x3f] = (uint8_t)(v - step);
+        }
+        const uint32_t g = b[0x3f];
+        c->specular = (g << 8 | g) << 8 | g;
+        return moved;
+    }
+    if (c->specular_to != c->specular) {
+        moved = 1;
+        c->specular = fade_toward(c->specular, c->specular_to, c->fade, 0);
+    }
+    return moved;
+}
+
+/* FUN_00424940 (thiscall, pops 8): the point (px, py) in the channel's rectangle (x ≤ px < x + w, y ≤ py < y + h: the
+ * ints as floats, the far edges unrounded sums); fit mode 2 maps px from the screen into the 4:3 area first (truncated:
+ * _ftol), fit mode 2 on y takes the corner's y through the y fit */
+int rs_channel_hit(const rchannel *c, int32_t px, int32_t py)
+{
+    const float x = c->x, w = c->w, h = c->h;
+    float y = c->y;
+    if (c->anchor_x == 2) {
+        const long double a = rs_aspect_x(0) * 640.0L;                    /* .rdata 0x52dd48 640.0 */
+        const long double m = (a - 640.0L) * 0.5L / a * 640.0L;           /* 0x52dab8 0.5 */
+        px = crt_ftol(((long double)px - m) / ((640.0L - m) - m) * 640.0L);
+    }
+    if (c->anchor_y == 2) y = f32(rs_fit_y(c->y, c->anchor_x, 0));
+    const float fx = (float)px;
+    if (fx < x) return 0;
+    const float fy = (float)py;
+    if (fy < y) return 0;
+    return fx < (long double)x + w && fy < (long double)y + h;
 }
 
 /* FUN_00424800 (thiscall, pops 8): the channel's blink (+0x3D) set to `on` when it changes — +0x3F the specular's low byte,

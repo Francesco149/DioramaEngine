@@ -778,3 +778,14 @@ whatever the stack holds. Seen in leg-04b's Zonplas fight (f33816 on, 39 frames 
 all-NaN world — identical in retail and port, so the state hash agrees — whose c19 / c22 came out `ffc00000` in retail and
 `ffffffff` from the port's hook stack. The draw is invisible (NaN positions); only the D3D stream sees it. rhost's
 uninit-fix zeroes the local after the prologue in every run (`0x4da029`); the port zeroes its `inv`.
+
+## 72. The screen channels' colour fade writes A R G R and measures by a fourth root
+
+`FUN_00424ee0` (the channel step, every menu / HUD / shop channel each frame) fades the diffuse toward +0x30 and the
+specular toward +0x34 at the speed +0x38. Each fade sums the four byte differences' squares, takes a step of
+`speed / root` along them when the distance is past the speed, and packs the new bytes as **A R G R**: the low (blue)
+byte gets the red's value (the packing ORs `ecx` = red twice; the blue difference is computed and only feeds the
+distance). The diffuse's distance goes through the table root (`0x535f68`): it compares `√s` against `speed²` and steps
+by `speed / s^¼` (the inverse root of the root); the specular's uses `s` itself (`s > speed²`, `speed / √s`). A fade's
+last step lands exactly on the target (target written whole), so a fade that ends shows the right blue; mid-fade frames
+carry red in the blue byte. Port: `src/rsprite.c` `rs_channel_step` / `fade_toward`.

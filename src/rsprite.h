@@ -71,6 +71,9 @@ void rs_channel_target(rchannel *c, float x, float y, float f20, float w, float 
 void rs_channel_offset(rchannel *c, float dx, float dy, float dw, float dh);                   /* FUN_004246e0 (thiscall) */
 void rs_channel_retarget(rchannel *c, float dx, float dy, float f20, float dw, float dh, float f24);   /* FUN_00424740 (thiscall) */
 void rs_channel_blink(rchannel *c, uint8_t on, uint8_t rate);                                  /* FUN_00424800 (thiscall) */
+void rs_channel_flash(rchannel *c, uint8_t on, uint8_t rate);                                  /* FUN_00424830 (thiscall) */
+int rs_channel_step(rchannel *c);                                     /* FUN_00424ee0 (thiscall; AL) */
+int rs_channel_hit(const rchannel *c, int32_t px, int32_t py);        /* FUN_00424940 (thiscall; AL) */
 void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1);                       /* FUN_00424860 (thiscall) */
 rchannel *rs_channel_reset(rchannel *c);                                                       /* FUN_004245d0 (thiscall) */
 #define RS_NSPRITE_TEX 55

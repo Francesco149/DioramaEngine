@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1181 functions / 481,365 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (50.20% of bytes); 996 with an rhost hook.
+**1217 functions / 507,009 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (52.87% of bytes); 1026 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -81,24 +81,57 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40ff60` | `ChannelObj5__Update_40FF60` | 67 | `rm_panel_3rows_b` | src/rmenu.c, src/rmenu.h |
 | `0x4107e0` | `rm_flag_group_4107E0` | 203 | `rm_flag_group` | src/rmenu.c, src/rmenu.h |
 | `0x410980` | `rm_flags_panel_410980` | 562 | `rm_flags_panel` | src/rmenu.c, src/rmenu.h |
+| `0x412b90` | `ChannelObj7__sub_412B90` | 247 | `rm_grid20_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x412c90` | `ChannelObj7__Update_412C90` | 110 | `rm_grid20` | src/rmenu.c, src/rmenu.h |
+| `0x412d80` | `ChannelObj7__Draw_412D80` | 907 | `rm_grid20_reset` | src/gmgrid.c, src/gmgrid.h |
+| `0x413110` | `sub_413110` | 1585 | `rm_grid20_update` | src/gmgrid.c, src/gmgrid.h |
+| `0x413760` | `ChannelObj8__sub_413760` | 91 | `rm_grid20_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x4137c0` | `ChannelObj8__sub_4137C0` | 244 | `rm_cgrid12_tint` | src/gmgrid.c, src/gmgrid.h |
+| `0x413930` | `ChannelObj8__Draw_413930` | 854 | `rm_cgrid12_reset` | src/gmgrid.c, src/gmgrid.h |
+| `0x413c90` | `sub_413C90` | 1548 | `rm_cgrid12_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4142b0` | `rm_cgrid12_4142B0` | 411 | `rm_cgrid12` | src/rmenu.c, src/rmenu.h |
+| `0x414450` | `ChannelObj8__sub_414450` | 89 | `rm_cgrid12_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x4144b0` | `ChannelObj8__sub_4144B0` | 210 | `rm_grid9_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x414590` | `ChannelObj8__Update_414590` | 91 | `rm_grid9` | src/rmenu.c, src/rmenu.h |
+| `0x414670` | `sub_414670` | 1042 | `rm_grid9_reset` | src/gmgrid.c, src/gmgrid.h |
+| `0x414a90` | `sub_414A90` | 1549 | `rm_grid9_update` | src/gmgrid.c, src/gmgrid.h |
+| `0x4150c0` | `ChannelObj9__sub_4150C0` | 89 | `rm_grid9_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x415120` | `ChannelObj9__sub_415120` | 210 | `rm_grid8_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x415200` | `ChannelObj9__Update_415200` | 91 | `rm_grid8` | src/rmenu.c, src/rmenu.h |
+| `0x4152e0` | `sub_4152E0` | 994 | `rm_grid8_reset` | src/gmgrid.c, src/gmgrid.h |
+| `0x4156d0` | `ChannelObj9__Draw_4156D0` | 1490 | `rm_grid8_update` | src/gmgrid.c, src/gmgrid.h |
+| `0x415cc0` | `ChannelObj10__sub_415CC0` | 89 | `rm_grid8_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x415d20` | `ChannelObj10__sub_415D20` | 126 | `rm_grid15_tint` | src/gmgrid.c, src/gmgrid.h |
+| `0x415da0` | `sub_415DA0` | 669 | `rm_grid15_tint_sel` | src/gmgrid.c, src/gmgrid.h |
 | `0x416040` | `ChannelObj10__Update_416040` | 110 | `rm_grid15` | src/rmenu.c, src/rmenu.h |
+| `0x416130` | `sub_416130` | 846 | `rm_grid15_reset` | src/gmgrid.c, src/gmgrid.h |
+| `0x416480` | `ChannelObj10__Draw_416480` | 1362 | `rm_grid15_update` | src/gmgrid.c, src/gmgrid.h |
+| `0x4169f0` | `ChannelObj10__sub_4169F0` | 91 | `rm_grid15_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x416c70` | `MapObjectA68__sub_416C70` | 221 | `sh_icon_reset` | src/rshop.c, src/rshop.h |
 | `0x416da0` | `rs_color_mul_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
 | `0x417200` | `rm_infobar_draw_417200` | 868 | `rm_infobar_draw` | src/rmenu.c, src/rmenu.h |
+| `0x417570` | `sub_417570` | 517 |  | src/gmpanel.c, src/gmpanel.h |
 | `0x418f60` | `rm_cgrid32_418F60` | 466 | `rm_cgrid32` | src/rmenu.c, src/rmenu.h |
 | `0x41a7d0` | `rm_cgrid24_41A7D0` | 482 | `rm_cgrid24` | src/rmenu.c, src/rmenu.h |
 | `0x41ab30` | `rm_gauge_41AB30` | 73 | `rm_gauge` | src/rmenu.c, src/rmenu.h |
 | `0x41b340` | `rm_status_41B340` | 143 | `rm_status` | src/rmenu.c, src/rmenu.h |
+| `0x41b940` | `ChannelObj12__Draw_41B940` | 1439 |  | src/gmpanel.c, src/gmpanel.h |
+| `0x41bf20` | `sub_41BF20` | 381 | `rm_status_rect` | src/gmpanel.c, src/gmpanel.h |
 | `0x41c330` | `rm_stats_panel_41C330` | 2925 | `rm_stats_panel` | src/rmenu.c, src/rmenu.h |
 | `0x41cea0` | `rm_stats_preview_41CEA0` | 443 | `rm_stats_preview` | src/rmenu.c, src/rmenu.h |
 | `0x41d080` | `rm_stats_preview_equip_41D080` | 200 | `rm_stats_preview_equip` | src/rmenu.c, src/rmenu.h |
+| `0x41d1a0` | `Obj41D1A0__FormatName_41D1A0` | 37 | `rm_save_name` | src/gmpanel.c, src/gmpanel.h |
+| `0x41d300` | `sub_41D300` | 1012 |  | src/gmpanel.c, src/gmpanel.h |
 | `0x41d700` | `rm_save_list_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
+| `0x41dc20` | `sub_41DC20` | 2267 |  | src/gmpanel.c, src/gmpanel.h |
+| `0x41e510` | `Obj41E510__GetVec4_41E510` | 56 | `rm_save_rect` | src/gmpanel.c, src/gmpanel.h |
 | `0x41e550` | `rm_tabs_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
+| `0x41e650` | `sub_41E650` | 1298 | `rm_tabs_reset` | src/gmpanel.c, src/gmpanel.h |
+| `0x41eb70` | `sub_41EB70` | 1590 | `rm_tabs_update` | src/gmpanel.c, src/gmpanel.h |
+| `0x41f1d0` | `ChannelObj_174__GetVector_41F1D0` | 48 | `rm_tabs_rect` | src/gmpanel.c, src/gmpanel.h |
 | `0x41f310` | `rm_pair_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
+| `0x41f340` | `ChannelObj_174__Draw_41F340` | 670 |  | src/gmpanel.c, src/gmpanel.h |
+| `0x41f5e0` | `ChannelObj_174__ExecuteAction_41F5E0` | 225 |  | src/gmpanel.c, src/gmpanel.h |
 | `0x41f710` | `fsin_41F710` | 9 |  | src/gxxnew.c |
 | `0x41f720` | `fcos_41F720` | 9 |  | src/gxxnew.c |
 | `0x41f810` | `Vec3NormalizeXZ_41F810` | 143 | `vec_xz_unit` | src/genemy_c.c, src/genemy_c.h |
@@ -120,14 +153,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4247c0` | `rs_channel_colors_4247C0` | 23 | `rs_channel_colors` | src/rsprite.c, src/rsprite.h |
 | `0x4247e0` | `rs_channel_fade_4247E0` | 24 | `rs_channel_fade` | src/rsprite.c, src/rsprite.h |
 | `0x424800` | `Channel172__sub_424800` | 48 | `rs_channel_blink` | src/rsprite.c, src/rsprite.h |
+| `0x424830` | `Channel172__sub_424830` | 48 | `rs_channel_flash` | src/rsprite.c, src/rsprite.h |
 | `0x424860` | `rs_channel_uv_424860` | 31 | `rs_channel_uv` | src/rsprite.c, src/rsprite.h |
 | `0x424880` | `rs_channel_tex_id_424880` | 32 | `rs_channel_tex_id` | src/rsprite.c, src/rsprite.h |
 | `0x4248a0` | `Channel172__sub_4248A0` | 10 | `rs_channel_tex` | src/rsprite.c, src/rsprite.h |
 | `0x4248b0` | `Channel172__sub_4248B0` | 10 | `rs_channel_mode` | src/rsprite.c, src/rsprite.h |
 | `0x4248c0` | `rs_channel_text_4248C0` | 119 | `rs_channel_text` | src/rsprite.c, src/rsprite.h |
+| `0x424940` | `Channel172__SetupVertices_424940` | 246 | `rs_channel_hit` | src/rsprite.c, src/rsprite.h |
 | `0x424a60` | `D3D_DrawPrimitive_424A60` | 32 |  | src/ractor.c |
 | `0x424a80` | `rs_select_cached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
+| `0x424ee0` | `ChannelQuad_424ee0` | 1478 | `rs_channel_step` | src/rsprite.c, src/rsprite.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
 | `0x426c50` | `sub_426C50` | 105 | `curve_scale` | src/gparticle.c, src/gparticle.h |

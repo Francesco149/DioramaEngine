@@ -78,6 +78,8 @@
 #include "gwndtext.h"
 #include "gwnddialog.h"
 #include "gwndzzz.h"
+#include "gmgrid.h"
+#include "gmpanel.h"
 #include "gwnddialognew.h"
 #include "gxx.h"
 #include "gactor.h"
@@ -191,7 +193,10 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GOBASE_INIT,
        H_GS_PLAY, H_GS_PLAY_AT, H_GS_LOAD, H_GS_QUEUE, H_GS_QUEUE_AT, H_GS_SLOT, H_GS_RESTORE, H_GS_BANK_LOAD, H_GS_BANK_CREATE, H_GS_VOICE_CTOR, H_GS_VOICE_INIT, H_GS_EAX, H_GS_WAVE_LOAD, H_GS_WAVE_FREE, H_GS_WAVE_UPLOAD,
        H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49, H_EN27, H_AIM_TURN, H_AIM_THROW, H_ATAN2_F,
-       H_CH_TARGET, H_CH_OFFSET, H_CH_RETARGET, H_LANTERN_DRAW, H_CH_BLINK, H_SH_URES_RESET, H_SH_ICON_RESET,
+       H_CH_TARGET, H_CH_OFFSET, H_CH_RETARGET, H_LANTERN_DRAW, H_CH_BLINK, H_SH_URES_RESET, H_SH_ICON_RESET, H_CH_STEP, H_CH_FLASH, H_CH_HIT,
+       H_MG_U9, H_MG_U8, H_MG_U15, H_MG_U20, H_MG_U12, H_MG_T9, H_MG_T8, H_MG_T15, H_MG_T15S, H_MG_T20, H_MG_T12,
+       H_MG_R9, H_MG_R8, H_MG_R15, H_MG_R20, H_MG_R12, H_MG_C9, H_MG_C8, H_MG_C15, H_MG_C20, H_MG_C12,
+       H_MP_TABS_U, H_MP_TABS_R, H_MP_TABS_C, H_MP_SAVE_NAME, H_MP_SAVE_C, H_MP_STATUS_C,
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
        H_RAY_CAST_B, H_MESH_RAY_B, H_AI_TAKE_OFF, H_AI_CHILDREN, H_ANG_FROM_DEG, H_ESTATS, H_EMEL_ADD, H_GOLD_ADD, H_FX_END_OWNED, H_VEC_XZ_UNIT, H_ACTOR_PLACE, H_FX_ATTACH,
@@ -413,6 +418,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_SC_NODE, GC_SC_SPR7, GC_SC_SHADE, GC_SC_MIRROR, GC_SC_MSG, GC_SC_ASK, GC_SC_SHOP, GC_SC_MENU, GC_SC_ACH,
        GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_XX17, GC_SVM, GC_WNDZZZU, GC_TASTART, GC_TPICK };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
+static void b_mp_unported(void) { rh_fatal("gmpanel: a call site not gated yet (only the tab bar and the getters are hooked)"); }
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
 /* FUN_004dd9b0's body ESP: push ebp; and esp,~7; sub esp,400h; 4 pushes */
@@ -2539,6 +2545,14 @@ static void bind_port(void)
     g_title_extra_calls = (rtitle_extra_calls){ b_tx_lb_request, b_tx_persona };
     g_gtpick = (gtpick_refs){ (const int32_t *)(uintptr_t)0x57a014u, 0x499200u, 0x499250u, 0x499410u };
     g_gtpick_calls = (gtpick_calls){ b_tp_layout };
+    g_d1 = (d1_refs){ (const rm_tab *)(uintptr_t)0x5598e8u, (const int32_t *)(uintptr_t)0x578c28u, (const int32_t *)(uintptr_t)0x578c24u,
+                      (void *)(uintptr_t)0x578c18u, (uint8_t *)(uintptr_t)0x577d03u, (const int32_t (*)[2])(uintptr_t)0x52ead0u,
+                      (const char *const *)(uintptr_t)0x52e78cu, (const char *const *)(uintptr_t)0x52e7a8u };
+    { void (*u)(void) = b_mp_unported; memcpy(&g_d1_calls.pick_a, &u, 4); memcpy(&g_d1_calls.pick_b, &u, 4); memcpy(&g_d1_calls.st_reset_esc, &u, 4);
+      memcpy(&g_d1_calls.st_reset_back, &u, 4); memcpy(&g_d1_calls.vol_music, &u, 4); memcpy(&g_d1_calls.vol_se, &u, 4); memcpy(&g_d1_calls.dflt_music, &u, 4);
+      memcpy(&g_d1_calls.dflt_se, &u, 4); memcpy(&g_d1_calls.cursor_to, &u, 4); memcpy(&g_d1_calls.info_page, &u, 4); memcpy(&g_d1_calls.save, &u, 4);
+      memcpy(&g_d1_calls.info_reset, &u, 4); memcpy(&g_d1_calls.bar_del, &u, 4); memcpy(&g_d1_calls.bar_tab, &u, 4); memcpy(&g_d1_calls.bar_item, &u, 4); }
+    g_d2 = (d2_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
     g_gxx = (gxx_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u, (const uint8_t *)(uintptr_t)0x578c00u,
@@ -5166,6 +5180,94 @@ static void post_shr(hframe *f)
     memcpy((void *)(uintptr_t)f->ecx, ret, n);
     free(ret);
 }
+/* the channel's step 0x424ee0, flash 0x424830 (thiscall: the channel), hit test 0x424940 (pure): shadow — the channel as
+ * retail left it (+ AL) kept, the port run on the bytes before, compared, retail's put back — and replace */
+static long g_chs[5];
+static void rep_chs(hframe *f)
+{
+    rchannel *c = (rchannel *)(uintptr_t)f->ecx;
+    switch (f->h - H) {
+    case H_CH_STEP: { const int r = rs_channel_step(c); g_chs[0]++; g_chs[1] += r; f->r_eax = (f->r_eax & ~0xffu) | (uint32_t)r; break; }
+    case H_CH_FLASH: g_chs[2]++; rs_channel_flash(c, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    default: { const int r = rs_channel_hit(c, (int32_t)f->a[0], (int32_t)f->a[1]); g_chs[3]++; g_chs[4] += r;
+               f->r_eax = (f->r_eax & ~0xffu) | (uint32_t)r; break; }
+    }
+}
+static void post_chs(hframe *f)
+{
+    if (!f->buf) { f->h->skipped++; return; }
+    rchannel ret;
+    const uint32_t eax = f->r_eax;
+    memcpy(&ret, (void *)(uintptr_t)f->ecx, sizeof ret);
+    memcpy((void *)(uintptr_t)f->ecx, f->buf, sizeof ret);
+    rep_chs(f);
+    f->h->compared++;
+    const int al = f->h != &H[H_CH_FLASH] && (uint8_t)eax != (uint8_t)f->r_eax;
+    if (al || memcmp(&ret, (void *)(uintptr_t)f->ecx, sizeof ret)) {
+        const uint32_t *a = (const uint32_t *)&ret, *b = (const uint32_t *)(uintptr_t)f->ecx;
+        int k = 0;
+        while (k < (int)(sizeof ret / 4) - 1 && a[k] == b[k]) k++;
+        diverged(f->h, "channel %08x: AL retail %02x port %02x; +%02x retail %08x port %08x", f->ecx, (uint8_t)eax, (uint8_t)f->r_eax,
+                 4 * k, a[k], b[k]);
+    }
+    memcpy((void *)(uintptr_t)f->ecx, &ret, sizeof ret);
+    f->r_eax = eax;
+    switch (f->h - H) { case H_CH_STEP: g_chs[0]--; break; case H_CH_FLASH: g_chs[2]--; break; default: g_chs[3]--; break; }
+}
+
+/* the pause menu's slot grids (src/gmgrid.c): the five updates (0x49bd50 calls them with the input record by value + the
+ * selection word: entry hooks), their colour passes, re-layouts and cursor getters — replace (hybrid is the evidence) */
+static long g_mg[21];
+static void rep_mg(hframe *f)
+{
+    void *p = (void *)(uintptr_t)f->ecx;
+    const int k = (int)(f->h - &H[H_MG_U9]);
+    g_mg[k]++;
+    ginput in;
+    if (k < 5) memcpy(&in, f->a, sizeof in);
+    int32_t *sel = (int32_t *)(uintptr_t)f->a[13];
+    switch (f->h - H) {
+    case H_MG_U9: rm_grid9_update(p, in, sel); break;
+    case H_MG_U8: rm_grid8_update(p, in, sel); break;
+    case H_MG_U15: rm_grid15_update(p, in, sel); break;
+    case H_MG_U20: rm_grid20_update(p, in, sel); break;
+    case H_MG_U12: rm_cgrid12_update(p, in, sel); break;
+    case H_MG_T9: rm_grid9_tint(p, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_MG_T8: rm_grid8_tint(p, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_MG_T15: rm_grid15_tint(p, (uint8_t)f->a[0]); break;
+    case H_MG_T15S: rm_grid15_tint_sel(p, (int32_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_MG_T20: rm_grid20_tint(p, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_MG_T12: rm_cgrid12_tint(p, (uint8_t)f->a[0], (uint8_t)f->a[1]); break;
+    case H_MG_R9: rm_grid9_reset(p); break;
+    case H_MG_R8: rm_grid8_reset(p); break;
+    case H_MG_R15: rm_grid15_reset(p); break;
+    case H_MG_R20: rm_grid20_reset(p); break;
+    case H_MG_R12: rm_cgrid12_reset(p); break;
+    case H_MG_C9: f->r_eax = A(rm_grid9_cursor(p, (float *)(uintptr_t)f->a[0])); break;
+    case H_MG_C8: f->r_eax = A(rm_grid8_cursor(p, (float *)(uintptr_t)f->a[0])); break;
+    case H_MG_C15: f->r_eax = A(rm_grid15_cursor(p, (float *)(uintptr_t)f->a[0])); break;
+    case H_MG_C20: f->r_eax = A(rm_grid20_cursor(p, (float *)(uintptr_t)f->a[0])); break;
+    default: f->r_eax = A(rm_cgrid12_cursor(p, (float *)(uintptr_t)f->a[0])); break;
+    }
+}
+
+/* the pause menu's tab bar (src/gmpanel.c: its update — an entry hook, 0x49bd50's call — reset and cursor rect) and the save
+ * list's / status panel's getters 0x49bd50 reads — replace (hybrid is the evidence) */
+static long g_mp[6];
+static void rep_mp(hframe *f)
+{
+    void *p = (void *)(uintptr_t)f->ecx;
+    g_mp[f->h - &H[H_MP_TABS_U]]++;
+    switch (f->h - H) {
+    case H_MP_TABS_U: { ginput in; memcpy(&in, f->a, sizeof in); rm_tabs_update(p, in, (int32_t *)(uintptr_t)f->a[13]); break; }
+    case H_MP_TABS_R: f->r_eax = rm_tabs_reset(p); break;
+    case H_MP_TABS_C: f->r_eax = A(rm_tabs_rect(p, (float *)(uintptr_t)f->a[0])); break;
+    case H_MP_SAVE_NAME: f->r_eax = (uint32_t)rm_save_name(p, (char *)(uintptr_t)f->a[0]); break;
+    case H_MP_SAVE_C: f->r_eax = A(rm_save_rect(p, (float *)(uintptr_t)f->a[0])); break;
+    default: f->r_eax = A(rm_status_rect(p, (float *)(uintptr_t)f->a[0], (int32_t)f->a[1])); break;
+    }
+}
+
 static hook_t H[H_N] = {
     [H_NNK_HASH]        = { "nnk_hash",        0x4d2d30u, 0,  NULL,            post_nnk_hash,    rep_nnk_hash },
     [H_NNK_DECRYPT]     = { "nnk_decrypt",     0x4e5b00u, 0,  pre_nnk_decrypt, post_nnk_decrypt, rep_nnk_decrypt },
@@ -5900,6 +6002,36 @@ static hook_t H[H_N] = {
     [H_CH_BLINK]       = { "rs_channel_blink",  0x424800u, 8, pre_shr, post_shr, rep_shr },
     [H_SH_URES_RESET]  = { "sh_ures_reset",     0x40d600u, 0, pre_shr, post_shr, rep_shr },
     [H_SH_ICON_RESET]  = { "sh_icon_reset",     0x416c70u, 0, pre_shr, post_shr, rep_shr },
+    [H_CH_STEP]        = { "rs_channel_step",   0x424ee0u, 0, pre_ch, post_chs, rep_chs },
+    [H_CH_FLASH]       = { "rs_channel_flash",  0x424830u, 8, pre_ch, post_chs, rep_chs },
+    [H_CH_HIT]         = { "rs_channel_hit",    0x424940u, 8, pre_ch, post_chs, rep_chs },
+    [H_MG_U9] = { "rm_grid9_update", 0x414a90u, 0x38, NULL, NULL, rep_mg, .entry = 1 },
+    [H_MG_U8] = { "rm_grid8_update", 0x4156d0u, 0x38, NULL, NULL, rep_mg, .entry = 1 },
+    [H_MG_U15] = { "rm_grid15_update", 0x416480u, 0x38, NULL, NULL, rep_mg, .entry = 1 },
+    [H_MG_U20] = { "rm_grid20_update", 0x413110u, 0x38, NULL, NULL, rep_mg, .entry = 1 },
+    [H_MG_U12] = { "rm_cgrid12_update", 0x413c90u, 0x38, NULL, NULL, rep_mg, .entry = 1 },
+    [H_MG_T9] = { "rm_grid9_tint", 0x4144b0u, 0x8, NULL, NULL, rep_mg },
+    [H_MG_T8] = { "rm_grid8_tint", 0x415120u, 0x8, NULL, NULL, rep_mg },
+    [H_MG_T15] = { "rm_grid15_tint", 0x415d20u, 0x4, NULL, NULL, rep_mg },
+    [H_MG_T15S] = { "rm_grid15_tint_sel", 0x415da0u, 0x8, NULL, NULL, rep_mg },
+    [H_MG_T20] = { "rm_grid20_tint", 0x412b90u, 0x8, NULL, NULL, rep_mg },
+    [H_MG_T12] = { "rm_cgrid12_tint", 0x4137c0u, 0x8, NULL, NULL, rep_mg },
+    [H_MG_R9] = { "rm_grid9_reset", 0x414670u, 0x0, NULL, NULL, rep_mg },
+    [H_MG_R8] = { "rm_grid8_reset", 0x4152e0u, 0x0, NULL, NULL, rep_mg },
+    [H_MG_R15] = { "rm_grid15_reset", 0x416130u, 0x0, NULL, NULL, rep_mg },
+    [H_MG_R20] = { "rm_grid20_reset", 0x412d80u, 0x0, NULL, NULL, rep_mg },
+    [H_MG_R12] = { "rm_cgrid12_reset", 0x413930u, 0x0, NULL, NULL, rep_mg },
+    [H_MG_C9] = { "rm_grid9_cursor", 0x4150c0u, 0x4, NULL, NULL, rep_mg },
+    [H_MG_C8] = { "rm_grid8_cursor", 0x415cc0u, 0x4, NULL, NULL, rep_mg },
+    [H_MG_C15] = { "rm_grid15_cursor", 0x4169f0u, 0x4, NULL, NULL, rep_mg },
+    [H_MG_C20] = { "rm_grid20_cursor", 0x413760u, 0x4, NULL, NULL, rep_mg },
+    [H_MG_C12] = { "rm_cgrid12_cursor", 0x414450u, 0x4, NULL, NULL, rep_mg },
+    [H_MP_TABS_U] = { "rm_tabs_update", 0x41eb70u, 0x38, NULL, NULL, rep_mp, .entry = 1 },
+    [H_MP_TABS_R] = { "rm_tabs_reset", 0x41e650u, 0, NULL, NULL, rep_mp },
+    [H_MP_TABS_C] = { "rm_tabs_rect", 0x41f1d0u, 4, NULL, NULL, rep_mp },
+    [H_MP_SAVE_NAME] = { "rm_save_name", 0x41d1a0u, 4, NULL, NULL, rep_mp },
+    [H_MP_SAVE_C] = { "rm_save_rect", 0x41e510u, 4, NULL, NULL, rep_mp },
+    [H_MP_STATUS_C] = { "rm_status_rect", 0x41bf20u, 8, NULL, NULL, rep_mp },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6181,6 +6313,15 @@ void rh_hooks_report(void)
     if (H[H_TITLE_PREVIEW].mode == 2) rh_log("hook-note title_preview_draw calls %ld\n", g_tprev);
     if (H[H_FLASH_DRAW].mode == 2) rh_log("hook-note flash_draw calls %ld texture-bound %ld\n", g_flash[0], g_flash[1]);
     if (H[H_LANTERN_DRAW].mode == 2) rh_log("hook-note lantern_draw calls %ld\n", g_lantern);
+    if (H[H_MP_TABS_U].mode == 2)
+        rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
+               g_mp[0], g_mp[1], g_mp[2], g_mp[3], g_mp[4], g_mp[5]);
+    if (H[H_MG_U9].mode == 2)
+        rh_log("hook-note menu grids: updates 9 %ld 8 %ld 15 %ld 20 %ld 12 %ld; tints %ld %ld %ld %ld %ld %ld; resets %ld %ld %ld %ld %ld; cursors %ld %ld %ld %ld %ld\n",
+               g_mg[0], g_mg[1], g_mg[2], g_mg[3], g_mg[4], g_mg[5], g_mg[6], g_mg[7], g_mg[8], g_mg[9], g_mg[10], g_mg[11], g_mg[12], g_mg[13],
+               g_mg[14], g_mg[15], g_mg[16], g_mg[17], g_mg[18], g_mg[19], g_mg[20]);
+    if (H[H_CH_STEP].mode == 2 || H[H_CH_FLASH].mode == 2 || H[H_CH_HIT].mode == 2)
+        rh_log("hook-note channel steps %ld (moved %ld) flashes %ld hit tests %ld (inside %ld)\n", g_chs[0], g_chs[1], g_chs[2], g_chs[3], g_chs[4]);
     if (H[H_CH_BLINK].mode == 2) rh_log("hook-note shop resets: blink %ld result panel %ld icons %ld\n", g_shr[0], g_shr[1], g_shr[2]);
     if (H[H_BANNER_DRAW].mode == 2) rh_log("hook-note banner_draw fading-in %ld opaque %ld fading-out %ld alt %ld x-fitted %ld\n", g_ban[0], g_ban[1], g_ban[2], g_ban[3], g_ban[4]);
     if (H[H_LOCUS_DRAW].mode == 2) rh_log("hook-note locus_draw calls %ld no-frames %ld blended %ld dimmed %ld\n", g_loc[0], g_loc[1], g_loc[2], g_loc[4]);
