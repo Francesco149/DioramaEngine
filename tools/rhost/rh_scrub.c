@@ -450,6 +450,10 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x499b4fu, 0 }, { 0x499b5au, 0 }, { 0x49959fu, 0 }, { 0x499931u, 0 }, { 0x499988u, 0 }, { 0x499a53u, 0 }, { 0x4a3bd0u, 0 },
     { 0x42e77fu, 0 }, { 0x42e79eu, 0 }, { 0x42e7beu, 0 }, { 0x48f224u, 0 }, { 0x48f29du, 0 }, { 0x48f57du, 0 }, { 0x48f635u, 0 },
     { 0x48f689u, 0 }, { 0x48f6d3u, 0 }, { 0x499962u, 0 },
+    /* the game tables (gtables.c, rh_gtables.inc) */
+    { 0x445dc4u, 0 }, { 0x445dc9u, 0 }, { 0x445dceu, 0 }, { 0x445df4u, 0 }, { 0x445df9u, 0 }, { 0x445dfeu, 0 }, { 0x445e03u, 0 },
+    { 0x445f35u, 0 }, { 0x445f44u, 0 }, { 0x44603cu, 0 }, { 0x446041u, 0 }, { 0x446052u, 0 }, { 0x443fa9u, 0 }, { 0x443ecau, 0 },
+    { 0x443f08u, 0 }, { 0x448762u, 0 }, { 0x4487c0u, 0 }, { 0x448c14u, 0 },
     { 0, 0 } };
 static volatile uint32_t g_bsv_eax, g_bsv_ecx, g_bsv_edx, g_bsv_esp;
 static uint8_t *emit_gate_scrub(uint8_t *p)

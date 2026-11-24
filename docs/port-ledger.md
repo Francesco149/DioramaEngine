@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1321 functions / 595,669 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.12% of bytes); 1134 with an rhost hook.
+**1333 functions / 602,803 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (62.86% of bytes); 1145 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -272,6 +272,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42c860` | `rf_sys_measure_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `d3dvbuf_put_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x42c9d0` | `rf_sys_draw_42C9D0` | 1450 | `rf_sys_draw` | src/rfont.c, src/rfont.h |
+| `0x42d010` | `sub_42D010` | 1189 | `menu_font_init` | src/gtables.c, src/gtables.h |
+| `0x42d4c0` | `sub_42D4C0` | 1219 | `timer_font_init` | src/gtables.c, src/gtables.h |
 | `0x42d990` | `markup_42D990` | 281 |  | src/rfont.c |
 | `0x42dae0` | `rf_build_42DAE0` | 1818 | `rf_build` | src/rfont.c, src/rfont.h |
 | `0x42e200` | `rf_measure_42E200` | 343 | `rf_measure` | src/rfont.c, src/rfont.h |
@@ -350,6 +352,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x439d80` | `gcam_terms_update_439D80` | 260 | `gcam_terms_update` | src/gregion.c, src/gregion.h |
 | `0x439e90` | `gcams_pick_439E90` | 867 | `gcams_pick` | src/gregion.c, src/gregion.h |
 | `0x43a240` | `gcams_update_43A240` | 1732 | `gcams_update` | src/gregion.c, src/gregion.h |
+| `0x43a920` | `sub_43A920` | 175 | `cams_init` | src/gtables.c, src/gtables.h |
 | `0x43aaa0` | `gentries_reset_43AAA0` | 42 | `gentries_reset` | src/gregion.c, src/gregion.h |
 | `0x43aad0` | `ItemFC_43A__Setup_43AAD0` | 118 | `gentry_setup` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x43ab50` | `PoolManager43AC40__Alloc_43AB50` | 234 | `pool_alloc` | src/gobj.c |
@@ -359,6 +362,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43aeb0` | `gentries_update_43AEB0` | 441 | `gentries_update` | src/gregion.c, src/gregion.h |
 | `0x43b070` | `Obj43B070__AllocEntry_43B070` | 132 | `gentries_add` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x43b110` | `gentry_reset_43B110` | 39 | `gentry_reset` | src/gregion.c, src/gregion.h |
+| `0x43b140` | `sub_43B140` | 155 | `entries_init` | src/gtables.c, src/gtables.h |
 | `0x43b210` | `fog_slot_43B210` | 58 | `fog_slot` | src/gregion.c, src/gregion.h |
 | `0x43b290` | `fog_reset_43B290` | 57 | `fog_reset` | src/gregion.c, src/gregion.h |
 | `0x43b2d0` | `fog_param_43B2D0` | 102 | `fog_param` | src/gregion.c, src/gregion.h |
@@ -367,6 +371,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43b430` | `fog_color_43B430` | 154 | `fog_color` | src/gregion.c, src/gregion.h |
 | `0x43b520` | `fog_blend_43B520` | 944 | `fog_blend` | src/gregion.c, src/gregion.h |
 | `0x43b8e0` | `gzone_reset_43B8E0` | 33 | `gzone_reset` | src/gregion.c, src/gregion.h |
+| `0x43b910` | `Manager43B__Init_43B910` | 125 | `fog_init` | src/gtables.c, src/gtables.h |
 | `0x43b9e0` | `GlobalObj55A074__Alloc_43B9E0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43bb30` | `rs_upload_camera_43BB30` | 110 | `rs_upload_camera` | src/rxform.c, src/rxform.h |
 | `0x43bbc0` | `CreateObj32_43BBC0` | 205 | `ripple_spawn_turned` | src/gxx.c, src/gxx.h |
@@ -427,7 +432,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4432f0` | `sub_4432F0` | 69 | `gs_play_at` | src/gsound.c, src/gsound.h |
 | `0x443340` | `ConditionalDispatch_443340` | 15 | `gs_fade_out` | src/gscr_env.c, src/gscr_env.h |
 | `0x443350` | `ConditionalDispatch_443350` | 15 | `se_cmd7` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x443630` | `sub_443630` | 1858 | `effect_table_load` | src/gtables.c, src/gtables.h |
+| `0x443db0` | `sub_443DB0` | 84 | `effect_preload` | src/gtables.c, src/gtables.h |
 | `0x443e10` | `sub_443E10` | 154 | `sa_se` | src/gscr_act.c, src/gscr_act.h |
+| `0x443eb0` | `LoadResourceTable_443EB0` | 108 | `model_table_load` | src/gtables.c, src/gtables.h |
+| `0x443f40` | `InitDebrisAndTextures_443F40` | 135 | `img_table_load` | src/gtables.c, src/gtables.h |
 | `0x444040` | `hud_text_444040` | 67 | `hud_text` | src/rhud.c, src/rhud.h |
 | `0x444090` | `hud_time_444090` | 246 | `hud_time` | src/rhud.c, src/rhud.h |
 | `0x444190` | `hud_color_444190` | 215 | `hud_color` | src/rhud.c, src/rhud.h |
@@ -448,6 +457,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x445b30` | `PoolManager445B30__Remove_445B30` | 100 | `pool_free` | src/gobj.c |
 | `0x445ba0` | `PoolManager445C90__Alloc_445BA0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | `pool_free` | src/gobj.c |
+| `0x445db0` | `sub_445DB0` | 707 | `game_tables_init` | src/gtables.c, src/gtables.h |
 | `0x4461d0` | `frame_pre_4461D0` | 354 | `frame_pre` | src/gframe.c, src/gframe.h |
 | `0x446380` | `pause_toggle_446380` | 264 | `pause_toggle` | src/gframe.c, src/gframe.h |
 | `0x446490` | `sub_446490` | 244 | `shop_toggle` | src/gshop.c, src/gshop.h |
@@ -457,7 +467,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446d90` | `ResetSwordMagic_446D90` | 192 | `pl_revive_all` | src/gscr_act.c, src/gscr_act.h |
 | `0x446eb0` | `AngleToRadians_446EB0` | 151 | `ang_from_deg` | src/genemy_c.c, src/genemy_c.h |
 | `0x446f50` | `str_subst_find_446F50` | 105 | `str_subst_find` | src/strutil.c, src/strutil.h |
+| `0x446fc0` | `Delta_446FC0` | 15 |  | src/gtables.c |
 | `0x447270` | `str_subst_apply_447270` | 300 | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x4486f0` | `sub_4486F0` | 1364 | `text_subst_load` | src/gtables.c, src/gtables.h |
 | `0x448ca0` | `ActorObj448__GetElementValue_448CA0` | 56 | `mot_value` | src/gactmove.c, src/gactmove.h |
 | `0x448da0` | `obj_dec_counts_448DA0` | 47 | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
 | `0x448de0` | `fsin_448DE0` | 9 |  | src/gacttick.c |

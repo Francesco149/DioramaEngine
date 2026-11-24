@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**96 open debts** — stub 72, simplified 22, hardcode 0, scaffold 2
+**98 open debts** — stub 73, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -69,6 +69,8 @@
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
 | `shop2-calls` | stub | `0x434c00` | src/gshopp.c:30 | the cursor warp is not ported — the port's own build does nothing there |
 | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:46 | the texture cache's load 0x4de640 / release 0x4dc450, the texture creation 0x401230, |
+| `crt-atof` | simplified | `0x4fbc08` | src/gtables.c:269 | the linked CRT's atof, not VC9's |
+| `tables-calls` | stub | `0x440c00` | src/gtables.c:59 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
 | `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:396 | retail's EH frame frees the slot if GoMesh's constructor throws |
 | `demo-calls` | stub | `0x425940` | src/gwnddemo.c:58 | the movie object (0x425940 0x425a10 0x425a60 0x425ab0 0x425e00 0x426770), the File |

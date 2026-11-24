@@ -85,6 +85,11 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ✅ The title / demo windows ported (2026-11-24, `src/gwnddemo.c`): GoWndDemo's constructor / states / start / end, the title's
   start `0x499520`, GoMesh's set-up `0x48f1c0`; 31 gates (`rh_gwnddemo.inc`). hybrid 1016 fns → 15/15 = pure. Two splits on the
   way: the port's scratch block (system.c) and file_exists (unpack.c) are not retail's under rhost — routed to retail's.
+- ✅ The app init's game tables ported (2026-11-24, `src/gtables.c`): `0x445db0` + the effect table, text substitutions, bitmap
+  fonts, region managers' set-ups, image / model name tables. hybrid 1027 fns → 15/15 = pure (a stale strtok pointer retail's
+  CRT keeps into an `_alloca` buffer: reproduced exactly).
+- ◐ The resource cache + texture loader and the model (.ymo) loader + DDS decoder: reviewed drafts parked in the session
+  scratchpad / `$DIORAMA_EPHE/drafts/misc/` (rc_cache, mdl_model), not in the tree yet.
 - ◐ **leg-05b** (an agent driver on it since 2026-11-24, task `tools/drive/tasks/leg-05b-ruins.md`) from leg-05a's slot 16: grind first — Ud-Meiyu
   DEF 175 vs Adol's STR 136 = ~0 damage (`0x46ce00`); Geidoirs (DEF 99) in 67/68, Brillante Lv5–6 (318 Emel) — then
   Ud-Meiyu, Zemeth / Ericcil, save; Bloody Nail, Accessory Slot, Capla Water. **Host bug:** `rd search … -j 4` from leg05
