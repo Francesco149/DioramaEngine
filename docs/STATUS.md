@@ -13,6 +13,19 @@
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
+### ⚠ Windows box RAM unstable (memslammer 2026-11-25)
+The box's DDR4 failed memslammer (byte-wide error after 178 s); the owner loosened the memory settings, retest running.
+rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless came from that box (repeated `corpus --check`
+/ det PASS ⇒ blessed values reproduce; corruption unlikely, not excluded). **After the owner confirms a clean memslammer run:**
+- ☐ `rd search … -j 4` from leg05 checkpoint `in67` (f44531), a few times: the f45367 `c0000005 at eip 75eb78b9 (write
+  00000000)` in a system DLL (2026-11-20, never root-caused, `-j 2` clean) is the prime RAM suspect. Clean ⇒ drop the
+  "`-j 2` at most" rule (`tools/drive/tasks/leg-05b-ruins.md`, `leg-06-quatera.md`); recurs ⇒ a real host bug, chase it.
+- ☐ D3D stream flake (2026-11-18/19): only leg-02 det r0 was decoded (mode count 140 → 280); the 3 earlier sightings
+  (time-attack hybrid ×2, boss-1 in a 10-run batch) were assumed the same and are now masked by the pinned mode list. Run
+  real-device `--d3d-probe` boots several times: does the count still vary?
+- ☐ One full sweep: `corpus --check`, `hybrid` (all 16), `snap-check`, `det -n 3 --d3d` on 2–3 scenarios; file leg-06 (★ NEXT)
+  only after it.
+
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,
   sword upgrades and gear from `docs/game/` (wikis / walkthroughs: make reasonable upgrade choices as a player would),
