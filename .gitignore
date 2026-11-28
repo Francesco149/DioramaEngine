@@ -1,7 +1,7 @@
 # ─── Game assets (never committed) ────────────────────────────────────────
 # Copies of / links to the original game, extracted asset bytes, decompiler
 # output, and screenshots derived from running the original. None of this is
-# ours to ship.
+# ours to ship. Exception (owner, 2026-11-28): a few README showcase frames in docs/img/ (small JPEGs).
 vendor/
 docs/decompiled/
 docs/findings/**/golden/

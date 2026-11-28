@@ -1,0 +1,63 @@
+# Plan — the standalone: the port running alone, no retail code (owner goal 2026-11-28)
+
+**Goal:** Ys VI played by the C port with **no retail code executed**: the user's own `ys6_win_dx9.exe` supplies DATA only
+(its `.rdata` / `.data` / `.rsrc` and the archives), every instruction run is ours. Accurate = the corpus replays with zero
+retail code and the same end state as pure retail. Model: OpenSummoners (`../OpenSummoners/docs/standalone.md`: done and
+proven for Fortune Summoners), OpenRecet likewise. Also: document as much of the data as possible (`docs/formats/`).
+
+## Why rhost, not `src/app.c`'s own build
+The port's own build (`app.c`, `rhost.py port`) boots to the device + VFS but every module defaults its retail globals to
+its own private statics (FRONT 2026-11-28: 0x579628 alone has five copies), so it has no shared state. The siblings' answer,
+adopted here: the standalone is **rhost in a data-only mode**. The retail image's data sections are copied to their VAs
+from the user's exe at run time, so every port module's refs bind to the same retail addresses they bind to under
+the hybrid (the existing `*_bind()` tables are the standalone's storage layout, nothing new to invent).
+
+## How (OpenSummoners' recipe, mapped to this repo)
+1. `retail_map.h`: copy PE headers + non-code sections to 0x400000+; fill every code section with 0xCC (INT3); note each
+   range for the audit. `rhost.c --standalone` (deterministic gate) and a product build `-DRH_PRODUCT` (live platform,
+   GUI subsystem, no code path that maps retail code).
+2. Install every hook of the hybrid set (`rhost.py` REPLACE_HOOKS) at its entry: any call by address (callbacks, vtables,
+   the script tables) lands on a port. Anything else in the code range = INT3 → a vectored handler: "reached retail code
+   at VA" (the next thing to port), stop.
+3. **Retail call gates must disappear**: today a port function reaches still-retail code through ~1,500 gate sites
+   (`rh_scrub` counts them). In the standalone each gate's target must be a port. The worklist = the distinct gate targets
+   the corpus reaches + the INT3 hits of `--standalone` runs, biggest first.
+4. **The C runtime**: retail is MSVC 2008 (/MT): port the CRT entry points the game calls (`new` / `delete` / `malloc` —
+   retail's heap algorithm, so block addresses match; stdio for the File class / ini / saves; `_beginthreadex`; locale /
+   mbcs; the math already in `src/crtm.c`), the static initializers (`src/gminit.c` has 30) and `start` (0x4f6…:
+   CW 0x27F, `_setmbcp`, argv).
+5. **DLLs**: system DLLs (d3d9, d3dx9_43 — imported, not reimplemented, CLAUDE.md —, dinput8, dsound, winmm) are real. The
+   game's own DLLs need a decision: `wuvorbis.dll` / `vorbisfile.dll` are third-party Vorbis decoders shipped with the
+   game (code, not data). Options: load them as the game does (not retail *game* code, but not ours either) or link
+   libvorbis / stb_vorbis into the port (the output must match bit for bit: Vorbis decoding is deterministic per
+   decoder, so measure). **Owner's call** before the audio path lands. Steam / Galaxy: their API DLLs stay external
+   (the port calls them through the same imports retail uses; absent → retail's own no-Steam paths).
+6. **The proof** (as OpenSummoners): a per-run `standalone_audit.txt` (ranges copied, every code byte INT3 except thunks,
+   no 16-byte window of retail `.text` present, executable = the code range only, DEP) and a static
+   `tools/standalone/prove_no_retail_code.py`.
+7. **Gate**: `rhost.py corpus --check --standalone` — every scenario equal to pure retail with zero retail code. Then the
+   product exe, then the nightly release (below).
+
+## Where it stands (2026-11-28)
+- 1,811 retail functions cited, 76.65% of the game's code bytes (`docs/STATUS.md`); 1,363 replace retail in the hybrid,
+  24/24 scenarios = pure.
+- The corpus still reaches ~60 unported game functions (10 KB; the last coverage pass, legs 1–9) plus the CRT and every
+  retail call gate's target. No `--standalone` mode yet.
+
+## Steps
+1. ☐ `--standalone` skeleton: data-only image + INT3 + the "reached retail code" handler; run newgame-intro, record the
+   first hit. Measure the full list (each run continues past a hit in a diagnostic mode that logs and returns through a
+   gate, to rank the worklist in one pass).
+2. ☐ Port down the worklist (subagent drafts, the hybrid stays the per-function gate); retire gates as their targets land.
+3. ☐ The CRT port (heap first: its block placement is visible in the state hash).
+4. ☐ `corpus --check --standalone` green on the boot scenarios, then all.
+5. ☐ The product exe + `install-play` for the Windows box; audit + proof tool.
+6. ☐ Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` (in place, disabled until the gate in
+   `tools/ci/standalone_ready` passes): a rolling `nightly` pre-release whenever master changed and the last build is
+   older than 24 h (owner rule 2026-11-28).
+
+## Data documentation (parallel track)
+`docs/formats/` has the archive, save and model formats. Next, from the code already ported (each verified against the
+exe): maps (`.YCO` collision, `.SOB` objects, `S_BOXn.XSO` chest scripts — the drivers parse these already), the
+script bytecode (`src/gscript_vm.c`), the effect / actor tables, `castinfo.dat`, the movie streams (MPEG-1). A format doc
+cites the port function that reads each field.
