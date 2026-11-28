@@ -75,3 +75,13 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   85, a ring of 12 bursts at key 97, the pool at 100, drifts toward the player at 0.11 / frame, rises at 153; the four arm spots
   attack meanwhile. Its weak spot (volume 1, radius + 0.5) takes the damage; it hurts only in acts 3–4. Kill: flag 212
   (0x579e18), Exp / gold, the player untouchable 120 frames; the death: bursts per volume 1 in 64 per sub-step from 201.
+- [RD leg08] **Piana-Pius** (map 98 "Beehive", W exit of 97): a **plain actor (kind 39)**, not a GoBoss pool object;
+  Normal **723 HP confirmed, STR 218, DEF 203, Lv35, Exp 8,032** (×1.728 at Lv27: +13,879 → Lv27 → 29). It idles at y 1.25
+  for ~300 frames, then hovers at y 5 for ~1,000 (out of reach) while its **bomber bees (kind 36: 62 HP, STR 205, Lv34)**
+  swarm and explode for **~90** each at DEF 172 (Lv27, Galba Armor + Shield, Galba Hand) — standing still died in ~600
+  frames. Only hits while it is low land: down-thrusts (player motion 278) 19–33 a hit, criticals / multi-hits up to 82;
+  Explosion (Brillante magic) did ~3. Won at **Lv27 / STR 190** (Brillante Lv7) in ~24,700 frames (f39560 enter → f64299
+  kill) by alternating searches: boss high (y > 2) → survive until y < 1.6 (avoid any HP loss); boss low → goal bosshp
+  −25, avoid ≤ 60–100 HP loss, `--hold 40`, cell with the boss height and offset; 4 Herbs used (V between steps).
+  Kill: flag **260** (0x579ed8, `piana_done`) + boss_on → 0 on the same frame, flag 261 the next. The minions give 298
+  Exp each when they die to Adol (half the formula's 596: unexplained) — not a usable grind.

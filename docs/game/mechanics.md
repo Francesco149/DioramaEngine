@@ -256,6 +256,10 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   (Galba Hand off: STR 168 → 158, DEF 133 → 143); a third Z opens the 5×4 grid with the cursor on row 1 col 1. Grid seen:
   r1c1 Wooden Bracelet, r2c1 Rainbow Fragment, r2c5 Bloody Nail(?), r3c4 Heavy Belt, r3c5 Galba Hand, r4c1 Runed
   Earring(?), r4c2 Magic Talisman, r4c3 Sylphen Boots. The header previews the row (`158↑168 / 143↓133` for the Galba Hand).
+- [RD leg08] Wing of Alma from the Inventory: Z on the feather opens `Use this item?` (Yes / No, cursor on Yes; not a
+  GoWndDialog — `wdlg` stays 0) → Z → the map (~150 frames before it takes input; the cursor remembers the last place,
+  6 Limewater) → Z (area) → Z (place) → ~270 frames → arrival. Equip tab: the slot cursor is remembered (it reopened on
+  Accessories, inside the grid); `X` backs out to the slot row; shields / armour rows: Z on the slot, `R` to the item, Z.
 - [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after
   `Yes` did nothing; ~100+ frames later it worked). The Inventory cursor is remembered between openings (it was still on
   the feather the next time).

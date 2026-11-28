@@ -405,5 +405,17 @@
  "wshield": {
   "expr": "s32(0x579c50)",
   "note": "worn shield id (pstate +0x280): 6 Rehdan Shield at leg08 start, 8 Galba Shield [RD leg08]"
+ },
+ "poisoned": {
+  "expr": "u32(0x57a0f8) & 1",
+  "note": "player status bit 0 = poison (0x57a0f8: 1 poison, 8, 0x10, 0x20; timers 0x57a0fc[4], poison 2400 frames, max HP/150 every 120 frames); the Galba Armor worn re-poisons whenever not poisoned (0x4506b0): a Limurian Shroom (item 27) cured it and the timer restarted at 2400 the frame the menu closed [RD leg08]"
+ },
+ "piana_done": {
+  "expr": "s32(0x579ed8) == 1",
+  "note": "global flag 260 (0x579ac8 + 4*260): set the frame Piana-Pius dies (map 98 'Beehive', W exit of 97 'Plains 2~Queen Bee'; the boss = plain actor kind 39, 723 HP / STR 218 / DEF 203 / Lv35 / Exp 8032 on Normal, not a GoBoss pool object); bosshp 11 -> 0 and boss_on 1 -> 0 the same frame (f64299 in leg08), flag 261 the next; Lv27 -> 29 (+13,879 Exp). Diff of flags 0x579ac8..0x579ff0 across the kill [RD leg08]"
+ },
+ "saved_leg08": {
+  "expr": "s32(0x572e48+0xA8*4) == 1 and u16(0x572e48+0xA8*4+0x44) == 0x694c and u16(0x572e48+0xA8*4+0x46) == 0x656d and s32(0x572e48+0xA8*4+4) >= 29 and s32(0x579ed8) == 1 and s32(0x579ac8+4*32) >= 1",
+  "note": "save page 3 row 5 (No.21; summaries 0x572e48 hold the SHOWN page) valid with place 'Limewater C. - Entrance' ('Lime' at +0x44, u16s), Lv >= 29, Piana-Pius beaten (flag 260) and the Bell of Silence owned. Monument in 162 answers facing R from (4.5, 7.3) [RD leg08]"
  }
 }

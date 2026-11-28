@@ -118,14 +118,22 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   (`src/gmisc.c`) and the boot data loaders (`src/gdata.c`) (2026-11-28, the 2026-11-24 WIP: one missing context edge
   `GC_MSRESET ← GC_WGOPEN`). hybrid 1067 fns → 16/16 = pure.
 - ✅ leg-06-quatera filed (2026-11-28): det -n 3 --d3d PASS, blessed, hybrid = pure.
-- ◐ leg-07a / leg-07b (2026-11-28, agent driver, 57,909 + 53,341 frames from leg-06's save): map 27's maze to Gaposdhala (a
+- ✅ leg-07a / leg-07b (2026-11-28, agent driver, 57,909 + 53,341 frames from leg-06's save): map 27's maze to Gaposdhala (a
   plain actor, kind 70 — not GoBoss4; flag 257), Windseeker Heights, Olha's Seed of Power (used), Brillante Lv7 at Leav,
   Lv27, saved No.20 (end save `eae64ebb79b5`). rd check / verify PASS. Filed: det -n 3 --d3d PASS ×2, blessed, hybrid 19/19 = pure. Driver's tool
   gaps: `rd search -j 2` replays from boot per extra session (slow on long movies: fork from a savestate), `--time-limit`
   isn't a wall-clock cap, no walk map (`rd map R floor` from the .YCO floor mesh wanted), `--avoid` without `--hold` ends
   on a map change's arrival (hits after), `rd tap --until` re-triggers short talks, no status-ailment name.
-- ☐ **★ NEXT:** leg 8 (`tools/drive/tasks/leg-08-limewater.md`, driver running): Limewater Cave, the Galba Armor / Shield,
-  Piana-Pius, the Bell of Silence. Then port what legs 7–8 newly run (`rhost.py coverage` on them).
+- ✅ leg-08 (2026-11-28, agent driver, 66,371 frames from leg-07's save): Limewater Cave (Wild Fowl Meat, Herbs, the Galba
+  Armor (167, East Lake) + Shield — equipped; self-poison cured once by a Limurian Shroom), ⚔ Piana-Pius (a plain actor,
+  kind 39, 723 HP; flag 260 `piana_done`), the Bell of Silence, Lv29, saved No.21 (end save `5bf2cf29293f`). rd check PASS,
+  verify MATCH (sem; the live `full` hash differed from the replay's — rd-side, not a corpus input). det -n 3 --d3d PASS,
+  blessed, hybrid = pure. Coverage: 156 game fns (33 KB) still retail in it — zlib inflate (archive), the INI class, the
+  device post-init / reset 0x40ad10 / 0x40ae30 (drafting), Object_425A10 (drafting), Galaxy stats 0x4bfc80…
+- ☐ **★ NEXT:** leg 9 (`tools/drive/tasks/leg-09-limewater-deep.md`): Limewater's Midpoint, the Bell vs the shelled bats,
+  the Gold Tabula, the 2nd Accessory Slot, Noodollon (#7), to Cave Lake. Driver's leg-8 tool gaps (eval's float display,
+  checkpoints invalidated by a session restart, `rewind` cutting without warning, `--apply-best` on a poor path, a search
+  score leaving the map; no walk map — ys-rendering's .YCO floors drew one) → a tooling agent.
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as

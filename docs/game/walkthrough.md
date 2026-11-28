@@ -330,6 +330,37 @@ Ruined City of Kishgal → the Ark of Napishtim.
 10. Optional: S from the room before the Capla Water → ⚔ **#7 Noodollon** (miniboss, no reward [CS]).
 11. 🔑 Back N to the left ledge, drop, N, N at the fork, long path → **Cave Lake**.
 
+- [RD leg08] **Limewater maps** (record = 162 + the s_55xx number − 5500): 162 Cavern Entrance (monument E of (4.5, 7.3):
+  walk in = heal, facing **`R`** + Z = save — not L / D as leg 4 wrote) → N 163 Corridor 1 (one record, several segments
+  joined by internal exits: start → (−1.6, 51) → the e2 room; its N exit (−0.1, 154) → 165 South Lake, its NE exit
+  (34.6, 154) → the E segments → (154.4, 105.6) → 164) · 164 "Treasure Room" = six separate chest alcoves, each entered
+  from a different map (from 163, 168, 170, 174, 179, 180) · 165 South Lake (W half via the internal exit (−35.8, −25.5);
+  W exit (−121, −28) → 166 West Lake; NE → 167) · 166 (Herb on a rock (0.25, y4.4, 66.5): a jump-climb search reached its
+  top; N exit (20.8, 118) → 168) · 168 North Lake (alcove exit (94.4, 36) → 164; E exit (119.9, 56.7) → 167; its N corridor
+  is a 4.7-high ledge at z≈48 — 173 / 174 are reached from above, not from 166's side) · 167 East Lake (internal exits;
+  NE (34, 94) → 169) · 169 (E part → (160.4, 26.5) → 170 → its alcove exit (25.4, 36.7) → 164). Kinds 51 / 64 / 65 / 67
+  (58–59 HP) and 33 (84 HP) swarm the corridors: walking 163 without fighting at Lv27 / DEF 152 went 214 → 0 HP.
+- [RD leg08] **Chest contents** (the map's `S_BOXn.XSO`, item id after opcode `03 50 0e 02`; position in the `.SOB`):
+  164 BOX1 Wild Fowl Meat (0, −28.75; from 163), BOX2 Herb (28, −30; from 168), BOX3 **Galba Shield** (56, y1.5, −28; from
+  170), BOX4 Gold Tabula (84, y3, −28; from 174), BOX6 Blue Potion (127.75, −28.75; from 179), BOX5 Accessory Slot(?)
+  (192.75, −31.5; from 180); 166 BOX1 Herb; **167 BOX1 Galba Armor (15, y0, 1.25)** (open from ≈(14.6, 3) facing D);
+  171 Wild Fowl Meat; 179 Herb; 180 Capla Water; 181 Blue Potion; 182 Seed of Defense; 183 Emelas Guards; 186 Blue Potion.
+  Opened-chest flags 0x127.. (295 Wild Fowl Meat, 296 Herb, 297 Galba Shield, 298 Gold Tabula, …).
+- [RD leg08] **Red chests (box_01) on slopes open only from the right height** (0x44dea0: the chest's y − the player's y
+  must be −1.25..−0.75): 164's Galba Shield chest (y1.5) did nothing from its front on the floor (py 1.29); jumping onto
+  the chest's lid (py 2.67) and Z facing DR toward it opened it. The box script waits ~20 frames before `Obtained …`.
+- [RD leg08] The guide's "N, N, E branch → E … Wild Fowl Meat / first fork, N, W, N, rock → Herb / N, E, N → Herb / NE, E ×3,
+  fork S, W → Galba Armor / back, E, N → Galba Shield" maps to 163 → 164(BOX1) / 165 → 166 (rock Herb) → 168 → 164(BOX2) /
+  168 → 167 → 169 → 170 → 164(BOX3 Galba Shield); the **Galba Armor is in 167** (East Lake), not in an alcove.
+- [RD leg08] Galba Armor worn: STR +5 (175 → 180), DEF 152 → 182 with the Galba Shield; poisons at once (status 0x57a0f8
+  bit 0, timer 2,400 frames, max HP / 150 = 1 HP every 120 frames) and re-poisons the frame a cure ends it: the Limurian
+  Shroom (item 27, Inventory index 31) cured it at f32752, re-poisoned f32753. Harmless in practice (≈1 HP / 2 s).
+- [RD leg08] One accessory slot only (the Ruins / Grana Accessory Slots not taken): the Rainbow Fragment replaces the
+  Galba Hand (STR −10). Limewater rooms 162–170 were playable without it; swapped back to the Galba Hand for the boss.
+- [RD leg08] **Piana-Pius** route: Limewater 162 S exit → 94 → 92 → N 93 → W exit (−59.9, −2.5) → 97 "Plains 2~Queen
+  Bee" (weak bees kind 36 Lv12 / kind 31 Lv22: no Exp at Lv27) → its exit (−19.9, 35.7) → **98 "Beehive"** = the boss
+  room (boss_on 1 on entry; the Bell of Silence chest BOX1 (1.3, y0, 11) N of the arena, opened from ≈(1.0, 8.8) facing U).
+
 ## 12. Cave Lake / Backtracking (1)
 1. **Brillante must be Lv8+** (its magic is the Orjugan win condition). Into the water N; right-side chest: stand on the rock, dash jump to the pillar, jump → 💎 Blue Potion.
 2. N → 💾. N: take 🔑 **Mirror Fragment (3)** → ⚔ **#8 Orjugan**. Back S to save.
