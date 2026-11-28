@@ -135,8 +135,16 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   saved No.24 (end save `551c4eff2841`). det ×2 PASS, blessed. Driver's tool gaps: `snap` anchor failure after ~24
   checkpoints (needs `rd stop` + replay), no map-layout / objects command (scratch .YCO / .SOB parsers again), `play --watch`
   has no `--changes`, `rd walk` ignores enemies. Ericcil's Lightning still never cast (gauge 50 / 3000).
-- ☐ **★ NEXT:** leg 10 (`tools/drive/tasks/leg-10-orjugan.md`, driver running): Brillante Lv8, ⚔ Orjugan, the pirate ship,
-  the Firewater, back to Rimorge. Then file → det → bless → hybrid; coverage on legs 9–10 for new code.
+- ✅ leg-10 (47,483 f): Brillante Lv8, ⚔ Orjugan = **GoBoss4** (pool 5; its port's first run: = pure after two context
+  fixes), the pirate ship, the Firewater, Rimorge; saved No.25. leg-11 (60,470 f): Terra's Seed, the Gold Locket, the
+  Black Tabula (Ericcil's lightning dash, motion 274), the Zemeth Sanctum + im01.dt, the Lucky Silver Coin; saved No.26
+  (end save `56eae79c215f`). Both det / blessed / hybrid = pure. Showcase page (clips + notes):
+  https://claude.ai/artifact/B2F5T2fEG7m6FqUptBAoLH (media in `$DIORAMA_EPHE/showcase/`, not in git).
+- ☐ **★ NEXT:** leg 12 (§12.10's Terra → §13 the Romun Fleet: Lanaluna #9). Before it: the drivers' top request — a
+  top-down walk map in rd (three drivers wrote their own from the .YCO collision files: leg-11's `scratchpad/hmap.py`);
+  `--settle` for searches whose best cell is mid-fall; Ericcil's C magic never cast (its gauge fills only from its hits).
+- ☐ The headless movie rows for im02 / im03a / im03b.dt are DERIVED (pictures + 1): confirm each by a real-device
+  `--d3d-probe` when a leg reaches it (im01 held for leg-11).
 - ✅ Boot-time leftovers ported (2026-11-28, subagent drafts + integrations): the movie player Object_425A10 (`gmovie.c`,
   27 fns), retail's zlib 1.1.4 + the unpacker 0x4c1df0 (`zinflate.c`, 22), the CPU detection 0x4ed790 (`gcpu.c`, quirk #74),
   the audio manager's init 0x4d5b90 + wuvorbis' load (`gaudmgr.c`); spdelta.py's register-save / cdecl rules fixed.
