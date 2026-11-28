@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Build rhost.exe into build/rhost/. The host links at 0x200000 without ASLR so retail's
-# 0x400000.. range is ours (a .bss hole reserves it). Port code for hooks is compiled with the
+# Build rhost.exe into build/rhost/. The host links at 0x100000 without ASLR so retail's
+# 0x400000.. range is ours (a .bss hole reserves it; everything before .bss — .text/.data/.rdata, ~2.1 MB on 2026-11-28 —
+# must end below 0x400000: at 0x200000 it grew past it and retail_map's memset zeroed .rdata's tail). Port code for hooks is compiled with the
 # port's own -std and FP flags (src/Makefile CFLAGS).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); S=$ROOT/src; H=$ROOT/tools/rhost; B=$ROOT/build/rhost
 CC=${RHOST_CC:-i686-w64-mingw32-gcc}
 # -mwindows: GUI subsystem — no console window of its own (stdout still goes wherever the launcher
 # redirects it; rhost.log is the record anyway)
-LDF=(-mwindows -Wl,--image-base,0x200000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -static-libgcc)
+LDF=(-mwindows -Wl,--image-base,0x100000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -static-libgcc)
 PORT_FLAGS=(-std=gnu11 -O2 -march=i686 -mfpmath=387 -DDIORAMA_RHOST)
 mkdir -p "$B"
 # d3dx9_43.dll is DELAY-loaded: a static import maps it before main() can reserve rhost's fixed ranges,

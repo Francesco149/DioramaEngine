@@ -5,40 +5,37 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**106 open debts** — stub 81, simplified 23, hardcode 0, scaffold 2
+**103 open debts** — stub 81, simplified 22, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
-| `activate-side-effects` | stub | `0x408720` | src/app.c:103 | working-set sizes, sound pause/resume |
-| `wndproc` | simplified | `0x408820` | src/app.c:128 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
-| `subsys` | stub | `0x4cff00` | src/app.c:190 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
-| `engine-config` | simplified | `0x406960` | src/app.c:210 | audio / input config blocks, key assignments, priority + affinity |
-| `profile-dir` | simplified | `0x4d8b40` | src/app.c:226 | Win9x / pre-Vista branches (fsetup.dll, |
-| `engine-ini` | simplified | `0x4068e0` | src/app.c:266 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x40a320` | src/app.c:280 | command line (0x406270), 0x406840, Steam / Galaxy (0x408180) |
-| `mode-switch` | stub | `0x40ae30` | src/app.c:315 | windowed ↔ fullscreen device reset |
-| `post-init` | stub | `0x40ad10` | src/app.c:331 |  |
-| `shutdown` | stub | `0x40a820` | src/app.c:336 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:362 | structured-exception → C++ translation + crash report |
+| `activate-side-effects` | stub | `0x408720` | src/app.c:108 | working-set sizes, sound pause/resume |
+| `wndproc` | simplified | `0x408820` | src/app.c:133 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
+| `profile-dir` | simplified | `0x4d8b40` | src/app.c:150 | Win9x / pre-Vista branches (fsetup.dll, |
+| `engine-ini` | simplified | `0x4068e0` | src/app.c:197 | SSTPEnable, HighResoText |
+| `app-init` | stub | `0x408180` | src/app.c:211 | Steam / Galaxy start-up (0x408180) |
+| `app-steam` | stub | `0x40a320` | src/app.c:217 | the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) |
+| `app-flash` | stub | `0x442810` | src/app.c:239 | flash_layout(0x579628) — the port's own build has no shared 0x579628 yet |
+| `shutdown` | stub | `0x40a820` | src/app.c:289 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:315 | structured-exception → C++ translation + crash report |
 | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actnew-calls` | stub | `0x4d3c40` | src/gactnew.c:91 | the cursor's placement on screen (0x4d3c40: the input slots' cursor and |
-| `gboot-calls` | stub | `0x406210` | src/gboot.c:100 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
+| `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
-| `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
-| `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
 | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:494 | the unpack, the File class, the save directory and the clouds are retail's under rhost; |
 | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:12 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
+| `gengine-calls` | stub | `0x4d5b90` | src/gengine.c:86 | the audio manager (0x4d5b90: the sound thread, the streams / banks), the EAX |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
-| `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
-| `frame-calls` | stub | `0x40ae30` | src/gframe.c:97 | the device reset, the lag notice (0x4d3bf0) and the credits roll's update |
+| `pause-calls` | stub | `0x49ba10` | src/gframe.c:171 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
+| `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:98 | the lag notice (0x4d3bf0) and the credits roll's update (0x40bfc0) are not |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:139 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:254 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:332 | the music's start is not ported — the port's own build plays nothing (its fade: |

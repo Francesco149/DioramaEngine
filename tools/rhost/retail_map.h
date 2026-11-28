@@ -41,6 +41,12 @@ static int retail_map(const char *path, retail_image_t *out, int resolve_imports
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)file;
     IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(file + dos->e_lfanew);
     uint32_t ib = nt->OptionalHeader.ImageBase, sz = nt->OptionalHeader.SizeOfImage;
+    extern char g_retail_hole[];
+    if ((uintptr_t)g_retail_hole > ib) {          /* the host's sections before .bss reach into retail's image */
+        fprintf(stderr, "retail_map: the host hole starts at %p, above retail's base %08x (lower rhost's --image-base)\n",
+                (void *)g_retail_hole, ib);
+        return -1;
+    }
     uint8_t *base = VirtualAlloc((void *)(uintptr_t)ib, sz, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     if (!base) {
         DWORD old;
