@@ -109,10 +109,9 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   1027 fns = pure. Not done: the Accessory Slot (Bloody Nail owned, unworn), Capla Water, poison, Ericcil's magic, Geis
   (only a voice in 193). rd gaps reported: `ck drop` doesn't free server slots, `walk` has no waypoint list, no screen text,
   `ram define` needs `--shared`, the Wing list isn't a dialog.
-- ◐ **WIP parked** (2026-11-24, `$DIORAMA_EPHE/drafts/misc/wip-gmisc-gdata/`, README there): GoWndMain2's ctor / open,
-  GoScript's ctor / set-up, the boss script queue, the map change's start, GoXx sub 31 / dtor (gmisc: hybrid 1/16 — a
-  missing context edge GC_MSRESET ← GC_WGOPEN), and the boot data loaders (gdata: built, never run). Apply the patch, fix,
-  gate.
+- ✅ GoWndMain2's ctor / open, GoScript's ctor / set-up, the boss script queue, the map change's start, GoXx sub 31 / dtor
+  (`src/gmisc.c`) and the boot data loaders (`src/gdata.c`) (2026-11-28, the 2026-11-24 WIP: one missing context edge
+  `GC_MSRESET ← GC_WGOPEN`). hybrid 1067 fns → 16/16 = pure.
 - ☐ **★ NEXT:** file leg-06 (run `leg06`, 50,806 frames, driver done 2026-11-24: `rd check` 6/6 PASS, `rd verify` MATCH at
   f50806, end save `a75315d6b2fd` = No.18 Rehdan, Lv24, Brillante Lv6): file → det -n 3 --d3d → bless → hybrid as leg-05b; then
   port the new code it runs (Rimorge shops / Leav upgrades, Quatera). Leg 7 starts `rd new … --from save:a75315d6b2fd`

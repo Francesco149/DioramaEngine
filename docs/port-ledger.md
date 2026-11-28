@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1391 functions / 629,553 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (65.65% of bytes); 1167 with an rhost hook.
+**1411 functions / 639,301 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (66.67% of bytes); 1185 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -250,6 +250,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427b10` | `TransformVector_427B10` | 126 | `vec_turn` | src/geffect.c, src/geffect.h |
 | `0x427b90` | `sub_427B90` | 187 | `ptcurve_at` | src/gparticle.c, src/gparticle.h |
 | `0x427c80` | `sub_427C80` | 502 | `psys_ring` | src/geffect.c, src/geffect.h |
+| `0x427ed0` | `sub_427ED0` | 558 | `eft_names_load` | src/gdata.c, src/gdata.h |
 | `0x4281f0` | `StateObj168__SetTransform_4281F0` | 215 | `fx_place` | src/geffect.c, src/geffect.h |
 | `0x4283c0` | `StateObj168__SetTransform2_4283C0` | 230 | `fx_attach` | src/genemy_d.c, src/genemy_d.h |
 | `0x4284b0` | `effect_update_4284B0` | 534 | `effect_update` | src/rfx.c, src/rfx.h |
@@ -266,6 +267,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4294c0` | `sub_4294C0` | 1333 | `psys_init` | src/geffect.c, src/geffect.h |
 | `0x429a00` | `actor_draw_cb_429A00` | 17 | `actor_draw` | src/ractor.c, src/ractor.h |
 | `0x429a20` | `sub_429A20` | 915 | `fx_spawn` | src/geffect.c, src/geffect.h |
+| `0x429dc0` | `sub_429DC0` | 688 |  | src/gdata.c, src/gdata.h |
+| `0x42a070` | `sub_42A070` | 485 | `eft_table_load` | src/gdata.c, src/gdata.h |
 | `0x42a370` | `sub_42A370` | 782 |  | src/geffect.c, src/geffect.h |
 | `0x42a680` | `StateObj168__Setup_42A680` | 209 |  | src/geffect.c, src/geffect.h |
 | `0x42a760` | `sub_42A760` | 8284 | `particle_step` | src/gparticle.c, src/gparticle.h |
@@ -401,6 +404,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x43da10` | `PoolManager43DB00__Alloc_43DA10` | 234 | `pool_alloc` | src/gobj.c |
 | `0x43db00` | `PoolManager43DB00__Remove_43DB00` | 100 | `pool_free` | src/gobj.c |
 | `0x43dba0` | `rs_set_sampler_43DBA0` | 65 | `rs_set_sampler` | src/rstate.c, src/rstate.h |
+| `0x43dcb0` | `sub_43DCB0` | 537 | `map_change_start` | src/gmisc.c, src/gmisc.h |
 | `0x43ded0` | `fade_done_43DED0` | 45 | `fade_done` | src/gfade.c, src/gfade.h |
 | `0x43df10` | `bgm_play_43DF10` | 240 | `bgm_play` | src/gload.c, src/gload.h |
 | `0x43e070` | `script_start_43E070` | 2784 | `script_start` | src/gscript.c, src/gscript.h |
@@ -419,6 +423,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x440940` | `sub_440940` | 337 | `map_scm` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x440ac0` | `FindEntry_440AC0` | 106 | `kind_find` | src/gactnew.c, src/gactnew.h |
 | `0x440b30` | `sub_440B30` | 206 | `map_find` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x440c00` | `sub_440C00` | 607 | `scn_data_load` | src/gdata.c, src/gdata.h |
+| `0x440e90` | `sub_440E90` | 671 | `ta_records_load` | src/gdata.c, src/gdata.h |
+| `0x441130` | `sub_441130` | 674 | `ta_records_cat_load` | src/gdata.c, src/gdata.h |
+| `0x4413e0` | `sub_4413E0` | 650 | `ta2_records_load` | src/gdata.c, src/gdata.h |
+| `0x441670` | `sub_441670` | 639 | `ta2_records_cat_load` | src/gdata.c, src/gdata.h |
+| `0x4418f0` | `sub_4418F0` | 577 | `scene_list_load` | src/gdata.c, src/gdata.h |
 | `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
 | `0x4426e0` | `Vec2__SetUnitY_4426E0` | 10 | `flash_out` | src/gplitem.c, src/gplitem.h |
 | `0x442750` | `rs_set_tss_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
@@ -432,6 +442,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4432f0` | `sub_4432F0` | 69 | `gs_play_at` | src/gsound.c, src/gsound.h |
 | `0x443340` | `ConditionalDispatch_443340` | 15 | `gs_fade_out` | src/gscr_env.c, src/gscr_env.h |
 | `0x443350` | `ConditionalDispatch_443350` | 15 | `se_cmd7` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x443390` | `sub_443390` | 668 | `bgm_table_load` | src/gdata.c, src/gdata.h |
 | `0x443630` | `sub_443630` | 1858 | `effect_table_load` | src/gtables.c, src/gtables.h |
 | `0x443db0` | `sub_443DB0` | 84 | `effect_preload` | src/gtables.c, src/gtables.h |
 | `0x443e10` | `sub_443E10` | 154 | `sa_se` | src/gscr_act.c, src/gscr_act.h |
@@ -748,6 +759,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x47e840` | `RandomMod_47E840` | 88 | `random_mod` | src/gxxnew.c, src/gxxnew.h |
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
+| `0x48d520` | `sub_48D520` | 351 | `boss_script_cmd` | src/gmisc.c, src/gmisc.h |
 | `0x48d730` | `Obj48D730__Clamp_48D730` | 30 | `emotion_expire` | src/gscr_act.c, src/gscr_act.h |
 | `0x48d750` | `Obj48D750__SetFields_48D750` | 33 | `emotion_set` | src/gscr_act.c, src/gscr_act.h |
 | `0x48d780` | `GoEmotion__VectorDeletingDestructor_48D780` | 99 | `emotion_delete` | src/gscr_act.c, src/gscr_act.h |
@@ -790,6 +802,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x490a50` | `Obj490A50__Compare_490A50` | 23 | `flash_at_target` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x490a80` | `Obj490__sub_490A80` | 49 | `xso_ptr` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x490af0` | `Obj490__GetSlot_490AF0` | 31 | `scr_var` | src/gscr_flow.c, src/gscr_flow.h |
+| `0x490b30` | `GoScript__GoScript_490B30` | 137 | `script_new` | src/gmisc.c, src/gmisc.h |
+| `0x490bc0` | `Obj490__InitDummy_490BC0` | 43 | `script_dummy` | src/gmisc.c, src/gmisc.h |
+| `0x490bf0` | `sub_490BF0` | 433 | `script_setup` | src/gmisc.c, src/gmisc.h |
 | `0x490db0` | `Obj490DB0__Release_490DB0` | 63 | `scr_unlock` | src/gscr_flow.c, src/gscr_flow.h |
 | `0x490df0` | `sub_490DF0` | 36 | `map_goto` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x490e20` | `sub_490E20` | 55 | `cam_lerp_to` | src/gscr_env.c, src/gscr_env.h |
@@ -924,6 +939,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49b390` | `dialog_update_49B390` | 1374 | `dialog_update` | src/gwnddialog.c, src/gwnddialog.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
+| `0x49ba10` | `GoWndMain2__GoWndMain2_49BA10` | 144 | `main2_new` | src/gmisc.c, src/gmisc.h |
+| `0x49bb60` | `sub_49BB60` | 461 | `main2_open` | src/gmisc.c, src/gmisc.h |
 | `0x49bd50` | `sub_49BD50` | 1787 | `rm_menu_step` | src/gmenu.c, src/gmenu.h |
 | `0x49c450` | `rm_menu_draw_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49c730` | `main2_update_49C730` | 115 | `main2_update` | src/gwnd.c, src/gwnd.h |
@@ -973,6 +990,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a26a0` | `GoXx__SetVal_4A26A0` | 28 | `xx_follow_set` | src/gplstate.c, src/gplstate.h |
 | `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a2990` | `rs_upload_camera2_4A2990` | 110 | `rs_upload_camera2` | src/rxform.c, src/rxform.h |
+| `0x4a2a00` | `sub_4A2A00` | 572 | `xx_dtor` | src/gmisc.c, src/gmisc.h |
 | `0x4a2c90` | `particle_quad_4A2C90` | 266 |  | src/rfx.c |
 | `0x4a2dd0` | `sub_4A2DD0` | 1219 | `xx_decal_tris` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a32a0` | `state4_of_4AE610_4A32A0` | 1390 | `xx_floor_update` | src/gxx.c, src/gxx.h |
@@ -1020,6 +1038,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4acbb0` | `state27_of_4AE610_4ACBB0` | 428 | `xx_glob_update` | src/gxx2.c, src/gxx2.h |
 | `0x4acd60` | `state28_of_4AE610_4ACD60` | 1119 | `xx_ripples_update` | src/gxx2.c, src/gxx2.h |
 | `0x4ad1c0` | `GoXx__InitTarget_4AD1C0` | 70 |  | src/geffect.c, src/geffect.h |
+| `0x4ad210` | `state31_of_4AE610_4AD210` | 792 | `xx_plunge_update` | src/gmisc.c, src/gmisc.h |
 | `0x4ad530` | `state1_of_4AE610_4AD530` | 4307 | `xx_item_update` | src/gxx.c, src/gxx.h |
 | `0x4ae610` | `xx_update_4AE610` | 181 | `xx_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4ae760` | `fsin_4AE760` | 9 |  | src/gxxnew.c |
@@ -1072,6 +1091,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c2120` | `rect_clip_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
 | `0x4c24c0` | `img32_clear_4C24C0` | 96 | `img32_clear` | src/image.c, src/image.h |
 | `0x4c34c0` | `ini_strncpy_mb_4C34C0` | 96 |  | src/ini.c, src/ini.h |
+| `0x4c3520` | `SafeStrCat_4C3520` | 61 |  | src/gdata.c, src/gdata.h |
 | `0x4c3560` | `str_prefix_nocase_4C3560` | 79 | `str_prefix_nocase` | src/strutil.c, src/strutil.h |
 | `0x4c35b0` | `str_hexdigit_4C35B0` | 29 | `str_hexdigit` | src/strutil.c, src/strutil.h |
 | `0x4c35d0` | `str_skip_blanks_4C35D0` | 37 |  | src/strutil.c, src/strutil.h |

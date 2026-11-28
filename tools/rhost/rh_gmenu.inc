@@ -13,6 +13,7 @@
 
 static const struct { int kind, parent; uint32_t depth, mask; } MN_PARENT[] = {   /* mask: the caller aligns its frame (0: no) */
     { GC_MSRESET, GC_MSAVES, 0x140 },     /* 0x41dc20 → 0x41d300 (0x41dddb, 0x41e469) */
+    { GC_MSRESET, GC_WGOPEN, 0x8 },       /* 0x49bb60 → 0x41d300 (0x49bc4b; gmisc.c main2_open) */
     { GC_MSLIDER, GC_MSTATUS, 0x58 },     /* 0x41b940 → 0x41f340 (0x41b96a, 0x41b98c, 0x41b9ae) */
     { GC_MSLDEF, GC_MSTATUS, 0x20 },      /* 0x41b940 → 0x41f5e0 (0x41bce6, 0x41bcef, 0x41bcf8) */
     { GC_MIITEM, GC_MINFO, 0x14 },        /* 0x417570 → 0x416f50 (0x4175d8, 0x417601, 0x417769) */

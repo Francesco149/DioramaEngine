@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**99 open debts** — stub 74, simplified 23, hardcode 0, scaffold 2
+**102 open debts** — stub 77, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
+| `dl-calls` | stub | `0x4c1f00` | src/gdata.c:494 | the unpack, the File class, the save directory and the clouds are retail's under rhost; |
 | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:12 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
@@ -44,6 +45,8 @@
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:41 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
+| `wg-vtables` | stub | `0x491640` | src/gmisc.c:40 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
+| `wg-calls` | stub | `0x416ab0` | src/gmisc.c:53 | the info bar's reset (0x416ab0), the top frame's state (0x40b180) and Steam's stat |
 | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |
 | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1248 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records |
 | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1265 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete), the cursor warp |
