@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**107 open debts** — stub 84, simplified 23, hardcode 0, scaffold 0
+**120 open debts** — stub 86, simplified 31, hardcode 1, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -17,6 +17,19 @@
 | `se-translator` | stub | `0x4074a0` | src/app.c:248 | structured-exception → C++ translation + crash report |
 | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
+| `crt-seh-critsec` | simplified | `0x503784` | src/crt_core.c:211 | the __except — on NT 6+ |
+| `crt-watson-context` | simplified | `0x4fbd81` | src/crt_core.c:504 | retail fills the CONTEXT with its own registers / return address; zeros here |
+| `crt-plain-defaults` | scaffold | `0x52b47c` | src/crt_core.c:70 | the plain build has no retail image: image_base / the initializer tables / rterrs / |
+| `crt-strnicmp` | simplified | `0x4fdf16` | src/crt_ctype.c:426 | the bodies of __ascii_strnicmp / _strnicmp_l rebuilt from the VC9 source, not the asm |
+| `crt-locale-defaults` | scaffold | `0x56cd40` | src/crt_locale.c:42 | the plain port build — the defaults only give the refs valid storage; the "C" tables |
+| `crt-seh-vec` | simplified | `0x4fb264` | src/crt_mem.c:181 | the __finally — a ctor that throws makes retail destroy the built ones (__ArrayUnwind 0x4fb264); |
+| `crt-seh-daz` | simplified | `0x504409` | src/crt_start.c:230 | retail's __except clears the flag when the ldmxcsr faults; every SSE2 CPU this runs on accepts DAZ |
+| `crt-fdiv` | hardcode | `0x5025f3` | src/crt_start.c:289 | the fallback answers 0) |
+| `crt-seh-start` | simplified | `0x4fc5dd` | src/crt_start.c:599 | the __except(_XcptFilter) around it is not reproduced |
+| `crt-seh-image` | simplified | `0x502cd0` | src/crt_start.c:95 | retail's __try (any fault → FALSE) is not reproduced; the headers are retail's (mapped) |
+| `crt-stdio-write` | stub | `0x500462` | src/crt_stdio.c:27 | the |
+| `crt-cfltcvt` | stub | `0x502546` | src/crt_stdio.c:691 | those bodies are not ported — none is reached by the corpus; the game's |
+| `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |

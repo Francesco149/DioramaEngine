@@ -136,9 +136,10 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   Black Tabula (Ericcil's lightning dash, motion 274), the Zemeth Sanctum + im01.dt, the Lucky Silver Coin; saved No.26
   (end save `56eae79c215f`). Both det / blessed / hybrid = pure. Showcase page (clips + notes):
   https://claude.ai/artifact/B2F5T2fEG7m6FqUptBAoLH (media in `$DIORAMA_EPHE/showcase/`, not in git).
-- ☐ **★ NEXT:** leg 12 (§12.10's Terra → §13 the Romun Fleet: Lanaluna #9). Before it: the drivers' top request — a
-  top-down walk map in rd (three drivers wrote their own from the .YCO collision files: leg-11's `scratchpad/hmap.py`);
-  `--settle` for searches whose best cell is mid-fall; Ericcil's C magic never cast (its gauge fills only from its hits).
+- ◐ **★ NEXT:** leg 12 (§12.10's Terra → §13 the Romun Fleet: Lanaluna #9), task `tools/drive/tasks/leg-12-romun-fleet.md`,
+  driving since 2026-11-29. The drivers' tool asks landed first (e906885): `rd map` = the walk map from the room's
+  `__S.YCO` + its .SOB objects' collision, exits / chests / actors overlaid; `rd search --settle N`. Still open: Ericcil's C
+  magic never cast (its gauge fills only from its hits); a server-side settle (tools/drive README request 5).
 - ☐ The headless movie rows for im02 / im03a / im03b.dt are DERIVED (pictures + 1): confirm each by a real-device
   `--d3d-probe` when a leg reaches it (im01 held for leg-11).
 - ✅ Boot-time leftovers ported (2026-11-28, subagent drafts + integrations): the movie player Object_425A10 (`gmovie.c`,
