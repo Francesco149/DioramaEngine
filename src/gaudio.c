@@ -3,6 +3,7 @@
  * shr / cdq-and-add-sar = C's truncating signed division); the one float expression (the open's 1 / (align × 44.1)) as
  * retail's x87 sequence under the caller's precision control. */
 #include "gaudio.h"
+#include <process.h>
 #include "gfile.h"
 #include "system.h"
 #include "sysapi.h"
@@ -33,7 +34,9 @@ static uint32_t WINAPI p_sleep(uint32_t ms, int32_t alertable) { return g_sys.Sl
  * decoder) so a port run never reaches the decoder; the File class is gfile.c's (the prefetch read) */
 GFILE_VIEW(sv_file, gaf)
 static void *p_new(uint32_t size) { return malloc(size); }
-static void no_check(void *thread) { (void)thread; }
+static void th_check(void *thread) { ga_thread_check(thread); }
+static void p_endthread(uint32_t code) { _endthreadex(code); }
+ga_thread_calls g_ga_thread_calls = { p_endthread, SuspendThread };
 static int32_t no_clear(void *vf) { (void)vf; return 0; }
 static int32_t no_read(void *vf, void *buf, int32_t len, int32_t be, int32_t word, int32_t sg, int32_t *bs)
 {
@@ -65,7 +68,7 @@ gaudio_calls g_gaudio_calls = {
     ga_ogg_volume,
     p_new,
     ga_ogg_volume, p_pc_play,
-    p_enter, ga_ogg_stop, p_leave, ga_ogg_refill, no_check, p_sleep,
+    p_enter, ga_ogg_stop, p_leave, ga_ogg_refill, th_check, p_sleep,
     no_clear, no_clear,
     no_read, no_read,
     no_seek, no_seek, ga_ogg_stop, ga_ogg_stop, no_seek, no_seek,
@@ -508,6 +511,21 @@ void ga_thread_pass(void)
     int32_t ms = 16 - abs_diff(g_sys.timeGetTime(), t);
     if (ms < 0) ms = 0;                   /* jns */
     C->th_sleep((uint32_t)ms, 1);
+}
+
+/* FUN_004edcc0 (thiscall on the thread object: +0 its handle, +8 the request flags, +0xC the exit code): flag 1 —
+ * _endthreadex(the code), never returns; flag 2 — SuspendThread(its own handle) (rhost: the fiber parks until
+ * ResumeThread); EAX the flags, or SuspendThread's */
+uint32_t ga_thread_check(void *thread)
+{
+    const uint8_t *t = thread;
+    uint32_t fl;
+    memcpy(&fl, t + 8, 4);
+    if (!fl) return 0;
+    if (fl & 1) { uint32_t code; memcpy(&code, t + 0xc, 4); g_ga_thread_calls.exit(code); }
+    memcpy(&fl, t + 8, 4);
+    if (fl & 2) { HANDLE h; memcpy(&h, t, sizeof h); return g_ga_thread_calls.suspend(h); }
+    return fl;
 }
 
 /* FUN_004d59b0 (stdcall, the thread's start routine; its argument unread): passes forever — the only wait is each pass's

@@ -160,6 +160,12 @@ const gakind *kind_find(const char *name);   /* FUN_00440ac0 (cdecl) */
 void actor_path_set(gplayer *a, const float *pts, uint32_t n, const float *extra);   /* FUN_00448fb0 (thiscall, retn 0Ch) */
 const float *actor_path_pick(gplayer *a, uint8_t cull);   /* FUN_0044b650 (thiscall, retn 4) */
 void cursor_turn(rcursor *o, float yaw);  /* FUN_00434c40 (thiscall, retn 4) */
+typedef struct gactnew_ld_calls {         /* the file loads' unpacks (0x4c1f00's zlib needs its context: rhost gates at the site) */
+    void *(*sf_unpack)(unpack_buf *u, const char *name);   /* 0x43d232 → 0x4c1f00 (0x43d210: aligned base − 0x544) */
+    void *(*ao_unpack)(unpack_buf *u, const char *name);   /* 0x40182e → 0x4c1f00 (0x4017b0: entry − 0x130) */
+} gactnew_ld_calls;
+extern gactnew_ld_calls g_gactnew_ld_calls;
+
 void *scene_file_load(unpack_buf *u, uint32_t *hdr, const char *name, uint32_t magic, uint32_t ver, uint32_t size,
                       int32_t missing_ok);   /* FUN_0043d210 (ECX u, EDX hdr, 5 on the stack, cdecl) */
 void scene_file_free(unpack_buf *u);      /* FUN_004c1de0 (thiscall) */

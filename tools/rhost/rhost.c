@@ -352,6 +352,16 @@ static const uint32_t CPUID_REF[][5] = {   /* leaf, eax, ebx, ecx, edx */
 #include "rh_cpuid_ref.h"
     { 0xffffffffu, 0, 0, 0, 0 } };
 static uint32_t g_cpuid_miss, g_cpuid_last_miss;
+/* the same answers for the port's 0x4ece20 (src/gcpu.c g_gcpu_hw; rh_gcpu.inc): no retail code, no stub */
+void rh_cpuid_ref(uint32_t leaf, uint32_t out[4])
+{
+    for (size_t i = 0; CPUID_REF[i][0] != 0xffffffffu; i++)
+        if (CPUID_REF[i][0] == leaf) { memcpy(out, &CPUID_REF[i][1], 16); return; }
+    g_cpuid_miss++; g_cpuid_last_miss = leaf;
+    uint32_t a, b, c, d;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaf), "c"(0));
+    out[0] = a; out[1] = b; out[2] = c; out[3] = d;
+}
 static void cpuid_install(void)
 {
     if (O.d3d_probe) {

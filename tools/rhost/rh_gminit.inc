@@ -1,7 +1,9 @@
 /* rh_gminit.inc — included by rh_hooks.c after rh_gpools.inc: src/gminit.c — the static channel objects' constructors the CRT's
  * dynamic initializers (0x529a00 … 0x529da0, run by _initterm before WinMain; rhost's hooks are in place by then) call: the
  * pause menu's panels, the shop's, the bitmap fonts, the archive VFS, the sound thread object, the EAX listener. Entry hooks
- * (thiscall, no arguments); the thunks themselves (their atexit registrations) stay retail. No retail gates. */
+ * (thiscall, no arguments); the five thunks that also register an atexit callback (0x529a00 0x529a20 0x529c30 0x529d60
+ * 0x529da0) too — the callbacks handed over are retail's .text thunks (0x52a730 …: the CRT keeps the addresses), the CRT's
+ * _atexit 0x4fa514 called directly. No retail gates. */
 #include "gminit.h"
 typedef void *(*gm_ctor_fn)(void *);
 static const gm_ctor_fn GM_CTOR[] = {
@@ -51,11 +53,32 @@ static void gminit_bind(void)
     g_gminit.thread = (gm_thread *)(uintptr_t)0x5dd6d8u;
     g_gminit.eaxl = (gm_eaxl *)(uintptr_t)0x5dd718u;
     g_gminit.vt_eaxl = (const void *)(uintptr_t)0x538c78u;
+    g_gminit.exit_timer_font = (void (*)(void))(uintptr_t)0x52a730u;
+    g_gminit.exit_menu_font = (void (*)(void))(uintptr_t)0x52a740u;
+    g_gminit.exit_vfs = (void (*)(void))(uintptr_t)0x52a7a0u;
+    g_gminit.exit_thread = (void (*)(void))(uintptr_t)0x52a830u;
+    g_gminit.exit_eaxl = (void (*)(void))(uintptr_t)0x52a870u;
+    int (*ax)(void (*)(void)) = (int (*)(void (*)(void)))(uintptr_t)0x4fa514u;
+    g_gminit_calls.atexit_timer_font = g_gminit_calls.atexit_menu_font = g_gminit_calls.atexit_vfs = ax;
+    g_gminit_calls.atexit_thread = g_gminit_calls.atexit_eaxl = ax;
+}
+static long g_gmsh[5];
+static void rep_gms(hframe *f)
+{
+    switch (f->h->va) {
+    case 0x529a00u: g_gmsh[0]++; f->r_eax = (uint32_t)timer_font_static_init(); break;
+    case 0x529a20u: g_gmsh[1]++; f->r_eax = (uint32_t)menu_font_static_init(); break;
+    case 0x529c30u: g_gmsh[2]++; f->r_eax = (uint32_t)vfs_static_init(); break;
+    case 0x529d60u: g_gmsh[3]++; f->r_eax = (uint32_t)thread_static_init(); break;
+    case 0x529da0u: g_gmsh[4]++; f->r_eax = (uint32_t)eaxl_static_init(); break;
+    default: rh_fatal("rep_gms: no port for %08x", f->h->va);
+    }
 }
 static void gminit_note(void)
 {
     if (H[H_GM_FIRST].mode != 2) return;
     rh_log("hook-note static constructors:");
     for (int i = 0; i <= H_GM_LAST - H_GM_FIRST; i++) if (g_gmh[i]) rh_log(" %s %ld;", H[H_GM_FIRST + i].name, g_gmh[i]);
+    rh_log(" thunks %ld %ld %ld %ld %ld;", g_gmsh[0], g_gmsh[1], g_gmsh[2], g_gmsh[3], g_gmsh[4]);
     rh_log("\n");
 }

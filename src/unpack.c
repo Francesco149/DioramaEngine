@@ -15,6 +15,7 @@
 static uint8_t s_in[CHUNK], s_out[CHUNK];
 unpack_refs g_unpack = { s_in, s_out };
 unpack_calls g_unpack_calls = { zi_inflateInit_, zi_inflate, zi_inflateEnd, zi_inflateEnd };
+unpack_ld_calls g_unpack_ld_calls = { unpack_inflate };
 
 /* FUN_004c1df0: inflate the rest of the entry into dst. A z_stream on the stack (zalloc / zfree / opaque, next_in,
  * avail_in cleared; the rest left to inflateInit_), inflateInit_(&z, "1.1.4" 0x535644, 56); then: whenever avail_in
@@ -71,7 +72,7 @@ void *unpack_load(unpack_buf *u, const char *name)
     if (r >= 0) {
         memcpy(&u->size, hdr + 4, 4);
         u->data = scratch_take(u->size);
-        if (u->data) r = unpack_inflate(u->data, &f);
+        if (u->data) r = g_unpack_ld_calls.inflate(u->data, &f);   /* 0x4c1fbe */
     }
     if (r < 0) {
         char msg[308];

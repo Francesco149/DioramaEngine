@@ -10,6 +10,8 @@
 static ani_file s_tab[ANI_N];
 static uint8_t s_lowreso, s_tex32;
 ani_refs g_ani = { s_tab, &s_lowreso, &s_tex32, ani_load };
+static void *ld_unpack(void *u, const char *name) { return unpack_load((unpack_buf *)u, name); }
+ani_calls g_ani_calls = { ld_unpack };
 
 /* .data 0x557000: the archives' names by id (data\ani\NAME.aia) */
 const char *const ani_names[ANI_N] = {
@@ -77,7 +79,7 @@ int32_t ani_load(ani_file *f, int32_t id)
         path_z(path, name);
     }
     unpack_buf u = { NULL, 0 };
-    const void *src = unpack_load(&u, path);
+    const void *src = g_ani_calls.unpack(&u, path);   /* 0x40163d */
     if (!src) {
         scratch_give(u.data);
         return (int32_t)0x80FF0009u;

@@ -5,6 +5,10 @@
 #include "mbcs.h"
 #include "rterror.h"
 #include "system.h"
+#include "sysapi.h"
+#ifdef _WIN32
+#include "gfile.h"                        /* 0x4c1a80 (CompletionRoutine): gfile.c file_done */
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,6 +17,14 @@ static nnk_vfs *s_nnk;
 static uint32_t s_read_since_yield;
 nnk_vfs **g_nnk = &s_nnk;
 uint32_t *g_nnk_read_since_yield = &s_read_since_yield;
+const uint32_t *g_nnk_os_index = &g_os_index;
+#ifdef _WIN32
+nnk_calls g_nnk_calls = { CreateFileA, GetFileSize, ReadFile, CloseHandle, CreateFileA, CreateFileMappingA, MapViewOfFile,
+                          UnmapViewOfFile, CloseHandle, CloseHandle, ReadFileEx, SleepEx, file_done, SleepEx, SetFilePointer, ReadFile };
+#else
+nnk_calls g_nnk_calls = { CreateFileA, GetFileSize, ReadFile, CloseHandle, CreateFileA, CreateFileMappingA, MapViewOfFile,
+                          UnmapViewOfFile, CloseHandle, CloseHandle, SetFilePointer, ReadFile };
+#endif
 
 /* DAT_00569930: the game's own SJIS lead-byte table (0x81-0x9F, 0xE0-0xFB), independent of
  * the system code page — used by the path collapse below and other string code */
@@ -83,34 +95,35 @@ char *nnk_collapse(const char *src, char *dst)
     return (char *)out;
 }
 
-/* FUN_004d2d80 (LoadNNKFile): read the whole .ni, check the flags, decrypt the record table
- * and the name pool (each from NNK_SEED) into new[] blocks */
+/* FUN_004d2d80 (LoadNNKFile): read the whole .ni (a new[] block of its size), check the flags, decrypt the record table
+ * and the name pool (each from NNK_SEED) into new[] blocks; the file's block deleted */
 int32_t nnk_load_index(const char *path, nnk_rec **tab, char **names, uint32_t *count, uint32_t *names_size)
 {
-    HANDLE h = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+    const nnk_calls *C = &g_nnk_calls;
+    HANDLE h = C->li_open(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
     if (h == INVALID_HANDLE_VALUE) return NNK_E_NOTFOUND;
-    DWORD size = GetFileSize(h, NULL), got = 0;
-    uint8_t *buf = malloc(size ? size : 1);
-    ReadFile(h, buf, size, &got, NULL);
-    CloseHandle(h);
+    DWORD size = C->li_size(h, NULL), got = 0;
+    uint8_t *buf = g_sys.new_arr(size);
+    C->li_read(h, buf, size, &got, NULL);
+    C->li_close(h);
     uint32_t hdr[4] = { 0, 0, 0, 0 };
     memcpy(hdr, buf, got < 16 ? got : 16);
     uint32_t n = hdr[1], nsz = hdr[2];
     if (hdr[3] & 1) {
-        free(buf);
+        g_sys.delete_arr(buf);
         rt_throw(59, ".\\core\\nnk_file.cpp", "vfs::Startup: No incremental linking support.");
     }
     /* retail reads past a short file (undefined); the port refuses it instead */
-    if (got < 16 || (uint64_t)16 + (uint64_t)n * 16 + nsz > got) { free(buf); return NNK_E_READ; }
-    *tab = malloc(n ? (size_t)n * 16 : 1);
-    *names = malloc(nsz ? nsz : 1);
+    if (got < 16 || (uint64_t)16 + (uint64_t)n * 16 + nsz > got) { g_sys.delete_arr(buf); return NNK_E_READ; }
+    *tab = g_sys.new_arr(n * 16u);
+    *names = g_sys.new_arr(nsz);
     memcpy(*tab, buf + 16, (size_t)n * 16);
     nnk_decrypt(NNK_SEED, (uint8_t *)*tab, (uint8_t *)*tab + (size_t)n * 16);
     memcpy(*names, buf + 16 + (size_t)n * 16, nsz);
     nnk_decrypt(NNK_SEED, (uint8_t *)*names, (uint8_t *)*names + nsz);
     *count = n;
     *names_size = nsz;
-    free(buf);
+    g_sys.delete_arr(buf);
     return 0;
 }
 
@@ -118,13 +131,14 @@ int32_t nnk_load_index(const char *path, nnk_rec **tab, char **names, uint32_t *
  * map != 0 also maps the whole file */
 int32_t nnk_slot_open(nnk_slot *s, const char *path, uint32_t map)
 {
+    const nnk_calls *C = &g_nnk_calls;
     s->flags = FILE_FLAG_RANDOM_ACCESS;
-    if (g_os_index >= 0xB) s->flags = FILE_FLAG_RANDOM_ACCESS | FILE_FLAG_OVERLAPPED;
-    s->file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, s->flags, NULL);
+    if (*g_nnk_os_index >= 0xB) s->flags = FILE_FLAG_RANDOM_ACCESS | FILE_FLAG_OVERLAPPED;
+    s->file = C->so_open(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, s->flags, NULL);
     if (s->file == INVALID_HANDLE_VALUE) return NNK_E_FAIL;
     if (map) {
-        s->mapping = CreateFileMappingA(s->file, NULL, PAGE_READONLY, 0, 0, NULL);
-        if (s->mapping) s->view = MapViewOfFile(s->mapping, FILE_MAP_READ, 0, 0, 0);
+        s->mapping = C->so_map(s->file, NULL, PAGE_READONLY, 0, 0, NULL);
+        if (s->mapping) s->view = C->so_view(s->mapping, FILE_MAP_READ, 0, 0, 0);
     }
     return 0;
 }
@@ -159,24 +173,24 @@ int32_t nnk_mount_base(nnk_vfs *v, const char *base, uint32_t map)
     return 0;
 }
 
-static int cmp_hash(const void *a, const void *b)   /* FUN_004d2f40 */
+int nnk_cmp_hash(const void *a, const void *b)   /* FUN_004d2f40 */
 {
     return (int)(((const nnk_rec *)a)->hash - ((const nnk_rec *)b)->hash);
 }
 
-/* FUN_004d2f50: grow the table by n records and the pool by nbytes (copying both) */
-static void grow(nnk_vfs *v, uint32_t n, uint32_t nbytes)
+/* FUN_004d2f50: grow the table by n records and the pool by nbytes (new[] blocks, both copied; the old ones deleted) */
+void nnk_grow(nnk_vfs *v, uint32_t n, uint32_t nbytes)
 {
     uint32_t cnt = n + v->count;
-    nnk_rec *t = malloc((size_t)cnt * 16);
+    nnk_rec *t = g_sys.new_arr(cnt * 16u);
     memcpy(t, v->tab, (size_t)v->count * 16);
-    free(v->tab);
+    if (v->tab) { g_sys.delete_arr(v->tab); v->tab = NULL; }
     v->count = cnt;
     v->tab = t;
     uint32_t nsz = nbytes + v->names_size;
-    char *p = malloc(nsz);
+    char *p = g_sys.new_arr(nsz);
     memcpy(p, v->names, v->names_size);
-    free(v->names);
+    if (v->names) { g_sys.delete_arr(v->names); v->names = NULL; }
     v->names_size = nsz;
     v->names = p;
 }
@@ -209,7 +223,7 @@ int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
     }
     uint32_t k = v->count, pool_end = v->names_size;
     if (nnew) {
-        grow(v, nnew, nbytes);
+        nnk_grow(v, nnew, nbytes);
         char *dst = v->names + pool_end;
         for (uint32_t i = 0; i < n; i++) {
             if (!recs[i].size) continue;
@@ -221,11 +235,11 @@ int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
             memcpy(dst, pool + recs[i].name, len + 1);
             dst += len + 1;
         }
-        crt_qsort(v->tab, v->count, sizeof(nnk_rec), cmp_hash);   /* retail's libcmt qsort: equal hashes (1,495 in the
+        crt_qsort(v->tab, v->count, sizeof(nnk_rec), nnk_cmp_hash);   /* retail's libcmt qsort: equal hashes (1,495 in the
                                                                      * merged table) keep retail's order */
     }
-    free(recs);
-    free(pool);
+    if (recs) g_sys.delete_arr(recs);
+    if (pool) g_sys.delete_arr(pool);
     if (nnk_slot_open(&v->slot[v->nslots], na, map) < 0) return NNK_E_FAIL;
     v->nslots++;
     return 0;
@@ -264,16 +278,16 @@ void nnk_release(nnk_vfs *v)
 {
     for (int i = (int)v->nslots - 1; i >= 0; i--) {
         nnk_slot *s = &v->slot[i];
-        if (s->view) { UnmapViewOfFile(s->view); s->view = NULL; }
-        if (s->mapping) { CloseHandle(s->mapping); s->mapping = NULL; }
+        if (s->view) { g_nnk_calls.rl_unmap(s->view); s->view = NULL; }
+        if (s->mapping) { g_nnk_calls.rl_close_map(s->mapping); s->mapping = NULL; }
         if (s->file != INVALID_HANDLE_VALUE) {
-            CloseHandle(s->file);
+            g_nnk_calls.rl_close_file(s->file);
             s->file = INVALID_HANDLE_VALUE;
             s->flags = 0;
         }
     }
-    if (v->tab) { free(v->tab); v->tab = NULL; }
-    if (v->names) { free(v->names); v->names = NULL; }
+    if (v->tab) { g_sys.delete_arr(v->tab); v->tab = NULL; }
+    if (v->names) { g_sys.delete_arr(v->names); v->names = NULL; }
     *g_nnk = NULL;
 }
 
@@ -283,10 +297,6 @@ int32_t nnk_open(nnk_file *f, const char *name)
     f->e = nnk_find(*g_nnk, name);
     return f->e ? 0 : NNK_E_NOTFOUND;
 }
-
-#ifdef _WIN32
-#include "gfile.h"                        /* 0x4c1a80 (CompletionRoutine): gfile.c file_done */
-#endif
 
 /* FUN_004d3240: read up to n bytes at the handle's position (clamped to the entry) */
 int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
@@ -307,8 +317,8 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
             OVERLAPPED ov;
             memset(&ov, 0, sizeof ov);
             ov.Offset = off;
-            if (ReadFileEx(s->file, buf, (DWORD)len, &ov, file_done)) {
-                SleepEx(INFINITE, TRUE);
+            if (g_nnk_calls.rd_readex(s->file, buf, (DWORD)len, &ov, g_nnk_calls.rd_done)) {
+                g_nnk_calls.rd_wait(INFINITE, TRUE);
                 len = (int32_t)(uintptr_t)ov.hEvent;
             } else {
                 r = NNK_E_READ;
@@ -316,10 +326,10 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
         } else
 #endif
         {
-            if (SetFilePointer(s->file, (LONG)off, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER)
+            if (g_nnk_calls.rd_seek(s->file, (LONG)off, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER)
                 return NNK_E_SEEK;
             DWORD rd = 0;
-            if (ReadFile(s->file, buf, (DWORD)len, &rd, NULL)) len = (int32_t)rd;
+            if (g_nnk_calls.rd_read(s->file, buf, (DWORD)len, &rd, NULL)) len = (int32_t)rd;
             else r = NNK_E_READ;
         }
         f->pos += (uint32_t)len;
@@ -329,7 +339,7 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
     *g_nnk_read_since_yield += (uint32_t)len;
     if (*g_nnk_read_since_yield > 0x200000u) {
 #ifdef _WIN32
-        SleepEx(1, TRUE);
+        g_nnk_calls.rd_yield(1, TRUE);
 #endif
         *g_nnk_read_since_yield = 0;
     }

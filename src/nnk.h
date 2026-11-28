@@ -59,6 +59,31 @@ typedef struct nnk_file {
 extern nnk_vfs **g_nnk;                 /* DAT_005db118 the mounted VFS (nnk_open / nnk_read) */
 extern uint32_t *g_nnk_read_since_yield; /* DAT_005db110 bytes read since the last yield (quirk #3) */
 
+/* every Win32 call one field per retail call site (defaults: the APIs; tools/rhost binds retail's IAT slots — rh_files.c's
+ * hermetic overrides); heap blocks through sysapi.h g_sys (retail's new[] / delete[] under rhost) */
+typedef struct nnk_calls {
+    __typeof__(&CreateFileA) li_open;                 /* 0x4d2dcf → [0x52b224] CreateFileA (the .ni; SEQUENTIAL_SCAN) */
+    __typeof__(&GetFileSize) li_size;                 /* 0x4d2dfb → [0x52b07c] GetFileSize */
+    __typeof__(&ReadFile) li_read;                    /* 0x4d2e20 → [0x52b084] ReadFile */
+    __typeof__(&CloseHandle) li_close;                /* 0x4d2e27 → [0x52b240] CloseHandle */
+    __typeof__(&CreateFileA) so_open;                 /* 0x4d3050 → [0x52b224] CreateFileA (the .na) */
+    __typeof__(&CreateFileMappingA) so_map;           /* 0x4d307a → [0x52b1f4] CreateFileMappingA */
+    __typeof__(&MapViewOfFile) so_view;               /* 0x4d3090 → [0x52b1f8] MapViewOfFile */
+    __typeof__(&UnmapViewOfFile) rl_unmap;            /* 0x4d3128 → [0x52b1fc] UnmapViewOfFile */
+    __typeof__(&CloseHandle) rl_close_map;            /* 0x4d3138 → [0x52b240] CloseHandle (the mapping) */
+    __typeof__(&CloseHandle) rl_close_file;           /* 0x4d3147 → [0x52b240] CloseHandle (the .na) */
+#ifdef _WIN32
+    __typeof__(&ReadFileEx) rd_readex;                /* 0x4d32e6 → [0x52b088] ReadFileEx (the routine: rd_done) */
+    __typeof__(&SleepEx) rd_wait;                     /* 0x4d32f4 → [0x52b20c] SleepEx (INFINITE, TRUE) */
+    LPOVERLAPPED_COMPLETION_ROUTINE rd_done;          /* .text 0x4c1a80 (gfile.c file_done) */
+    __typeof__(&SleepEx) rd_yield;                    /* 0x4d3372 → [0x52b20c] SleepEx (1, TRUE) */
+#endif
+    __typeof__(&SetFilePointer) rd_seek;              /* 0x4d3308 → [0x52b080] SetFilePointer */
+    __typeof__(&ReadFile) rd_read;                    /* 0x4d3335 → [0x52b084] ReadFile */
+} nnk_calls;
+extern nnk_calls g_nnk_calls;
+extern const uint32_t *g_nnk_os_index;  /* DAT_005dac1c the OS index (system.h g_os_index): ≥ 0xB overlapped .na reads */
+
 void nnk_decrypt(uint32_t seed, uint8_t *p, uint8_t *end);                       /* FUN_004e5b00 */
 void nnk_encrypt(uint32_t seed, uint8_t *p, uint8_t *end);                       /* FUN_004e5070 */
 uint32_t nnk_hash(const char *s);                                                /* FUN_004d2d30 */
@@ -69,6 +94,8 @@ int32_t nnk_slot_open(nnk_slot *s, const char *path, uint32_t map);             
 int32_t nnk_mount_base(nnk_vfs *v, const char *base, uint32_t map);              /* FUN_004d3450 */
 int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map);           /* FUN_004d3850 */
 nnk_rec *nnk_find(nnk_vfs *v, const char *name);                                 /* FUN_004d36e0 */
+int nnk_cmp_hash(const void *a, const void *b);                                  /* FUN_004d2f40: the qsort order */
+void nnk_grow(nnk_vfs *v, uint32_t n, uint32_t nbytes);                          /* FUN_004d2f50 */
 void nnk_release(nnk_vfs *v);                                                    /* FUN_004d30f0 */
 int32_t nnk_open(nnk_file *f, const char *name);                                 /* FUN_004d3820 */
 int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got);              /* FUN_004d3240 */

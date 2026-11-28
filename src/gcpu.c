@@ -1,6 +1,6 @@
 /* gcpu.c — the CPU feature detection 0x4ed790 (system startup 0x4cfcf0's first call) and its helpers. See gcpu.h.
  * No floats. The CPUID probes are retail's instruction sequences (inline asm); the leaf helper runs only through
- * g_gcpu_calls so rhost can route every site to retail's patched 0x4ece20 (the reference machine's answers). */
+ * g_gcpu_calls; the instruction itself through g_gcpu_hw (rhost: the reference machine's answers). */
 #include "gcpu.h"
 #include <string.h>
 
@@ -35,17 +35,25 @@ uint8_t cpu_has_cpuid(void)
     return (uint8_t)(r & 1);
 }
 
+static void hw_cpuid(uint32_t leaf, uint32_t out[4])
+{
+    uint32_t a, b, c, d;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaf), "c"(0));
+    out[0] = a; out[1] = b; out[2] = c; out[3] = d;
+}
+gcpu_hw g_gcpu_hw = { hw_cpuid };
+
 /* FUN_004ece20 (cdecl): `mov eax,[ebp+0Ch]; cpuid` — ECX is whatever the caller left (every leaf retail asks ignores it),
  * then EAX, EBX, ECX, EDX stored to out[0..3]; EAX returned. Retail saves only EDI: its callers lose EBX (none uses it). */
 int32_t cpu_cpuid(uint32_t out[4], uint32_t leaf)
 {
-    uint32_t a, b, c, d;
-    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaf));
-    out[0] = a;
-    out[1] = b;
-    out[2] = c;
-    out[3] = d;
-    return (int32_t)a;
+    uint32_t r[4];
+    g_gcpu_hw.cpuid(leaf, r);
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
+    out[3] = r[3];
+    return (int32_t)r[0];
 }
 
 /* MSVC's inlined strcmp (FUN_004ecea0 ×3, FUN_004ed520 ×1): the vendor block (+0x98, its terminator +0xa4 never written)

@@ -24,6 +24,12 @@ typedef struct unpack_calls {    /* 0x4c1df0's zlib calls (rhost: the callee's c
 } unpack_calls;
 extern unpack_calls g_unpack_calls;
 
+typedef struct unpack_ld_calls {  /* 0x4c1f00's call into 0x4c1df0 (its zlib calls need their context: rhost pushes it at
+                                   * 0x4c1f00's aligned base − 0x57c − 4) */
+    int32_t (*inflate)(void *dst, nnk_file *f);                                /* 0x4c1fbe → 0x4c1df0 (depth 0x57c) */
+} unpack_ld_calls;
+extern unpack_ld_calls g_unpack_ld_calls;
+
 int32_t unpack_inflate(void *dst, nnk_file *f);          /* FUN_004c1df0 */
 void *unpack_load(unpack_buf *u, const char *name);      /* FUN_004c1f00 */
 void path_z(char *buf, const char *name);                /* FUN_004c36d0: "%s.z" (the packed entry's name) */

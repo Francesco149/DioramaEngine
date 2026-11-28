@@ -201,7 +201,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MP_TABS_U, H_MP_TABS_R, H_MP_TABS_C, H_MP_SAVE_NAME, H_MP_SAVE_C, H_MP_STATUS_C,
        H_MN_FIRST, H_MN_SAVES_U = H_MN_FIRST, H_MN_SAVES_R, H_MN_STATUS_U, H_MN_SLIDER_U, H_MN_SLIDER_D, H_MN_INFO_U, H_MN_INFO_ITEM, H_MN_PICK_U, H_MN_PICK_R, H_MN_STATUS_R, H_MN_SLIDER_SET, H_MN_FRAME, H_MN_P3A_U, H_MN_P3B_U, H_MN_P2_U, H_MN_P3A_R, H_MN_P3B_R, H_MN_P2_R, H_MN_P3A_C, H_MN_P3B_C, H_MN_P2_C, H_MN_FLAGS_U, H_MN_FLAGS_R, H_MN_FLAGS_W, H_MN_FLAGS_REL, H_MN_FLAGS_C, H_MN_CG32_U, H_MN_CG24_U, H_MN_CG32_R, H_MN_CG24_R, H_MN_CG32_C, H_MN_CG24_C, H_MN_STEP,
        H_SH_FIRST, H_SH_TOGGLE = H_SH_FIRST, H_SH_NEW, H_SH_OPEN, H_SH_STEP, H_SH_INFO, H_SH_INFO_R, H_SH_STATS_R, H_SH_QTY_T, H_SH_QTY_R, H_SH_QTY_U, H_SH_P2_C, H_SH_P2_R, H_SH_P2_U, H_SH_LIST_T, H_SH_LIST_R, H_SH_LIST_U, H_SH_C12_C, H_SH_C12_R, H_SH_C12_U, H_SH_C4_C, H_SH_C4_R, H_SH_C4_U, H_SH_PN_R, H_SH_PN_U, H_SH_PN_C, H_SH_TEXT, H_SH_SPR, H_SH_TOP_S, H_SH_TOP_U, H_SH_URF, H_SH_UFREE, H_SH_URES_R, H_SH_URES_U, H_SH_UP_U, H_SH_UP_C, H_SH_UG_R, H_SH_UG_U, H_SH_UG_C, H_SH_LAST = H_SH_UG_C,
-       H_BS_FIRST, H_BS_B1UPD = H_BS_FIRST, H_BS_B1THINK, H_BS_STATS, H_BS_KSCALE, H_BS_SPIN, H_BS_RSHIFT, H_BS_RHEAD, H_BS_RCENTER, H_BS_COLL, H_BS_NODE, H_BS_B2UPD, H_BS_B2PICK, H_BS_B2SETUP, H_BS_BLUR, H_BS_FSIN, H_BS_FCOS, H_BS_AWARD, H_BS_MIRROR, H_BS_B3UPD, H_BS_B3THINK, H_BS_B3NEXT, H_BS_B3AIM, H_BS_B3CRACK, H_BS_B3TX, H_BS_B3TZ, H_BS_B3FLOOR, H_BS_B3SETUP, H_BS_B3NEW, H_BS_B3DTOR, H_BS_B3DEL, H_BS_B3CMD, H_BS_B1NEW, H_BS_B1SETUP, H_BS_B1DTOR, H_BS_B1DEL, H_BS_B2NEW, H_BS_B2DTOR, H_BS_B2DEL, H_BS_B4UPD, H_BS_B4THINK, H_BS_B4SUMS, H_BS_B4SUM, H_BS_B4ROCKS, H_BS_B4GUARD, H_BS_B4DRAW, H_BS_B4SETUP, H_BS_B4NEW, H_BS_B4DTOR, H_BS_B4DEL, H_BS_B4LOST, H_BS_B4TEXR, H_BS_B4CMD, H_BS_LAST = H_BS_B4CMD,
+       H_BS_FIRST, H_BS_B1UPD = H_BS_FIRST, H_BS_B1THINK, H_BS_STATS, H_BS_KSCALE, H_BS_SPIN, H_BS_RSHIFT, H_BS_RHEAD, H_BS_RCENTER, H_BS_COLL, H_BS_NODE, H_BS_B2UPD, H_BS_B2PICK, H_BS_B2SETUP, H_BS_BLUR, H_BS_FSIN, H_BS_FCOS, H_BS_AWARD, H_BS_MIRROR, H_BS_B3UPD, H_BS_B3THINK, H_BS_B3NEXT, H_BS_B3AIM, H_BS_B3CRACK, H_BS_B3TX, H_BS_B3TZ, H_BS_B3FLOOR, H_BS_B3SETUP, H_BS_B3NEW, H_BS_B3DTOR, H_BS_B3DEL, H_BS_B3CMD, H_BS_B1NEW, H_BS_B1SETUP, H_BS_B1DTOR, H_BS_B1DEL, H_BS_B2NEW, H_BS_B2DTOR, H_BS_B2DEL, H_BS_B4UPD, H_BS_B4THINK, H_BS_B4SUMS, H_BS_B4SUM, H_BS_B4ROCKS, H_BS_B4GUARD, H_BS_B4DRAW, H_BS_B4SETUP, H_BS_B4NEW, H_BS_B4DTOR, H_BS_B4DEL, H_BS_B4LOST, H_BS_B4TEXR, H_BS_B4CMD, H_BS_B3DRAW, H_BS_LAST = H_BS_B3DRAW,
        H_SV_FIRST, H_SV_DEL = H_SV_FIRST, H_SV_SAVE, H_SV_INFO, H_SV_LOAD, H_SV_RESET, H_SV_CRCT, H_SV_CRCW, H_SV_CRC, H_SV_SEED,
        H_DW_FIRST, H_DW_NEW = H_DW_FIRST, H_DW_END, H_DW_START, H_DW_TITLE, H_DW_MOVIE, H_DW_TSTEP, H_DW_STEAM, H_DW_TAUNL, H_DW_PICS, H_DW_MESH, H_DW_LAST = H_DW_MESH,
        H_GT_FIRST, H_GT_INIT = H_GT_FIRST, H_GT_EFFECTS, H_GT_PRELOAD, H_GT_SUBST, H_GT_TFONT, H_GT_MFONT, H_GT_ENTRIES, H_GT_FOG, H_GT_CAMS, H_GT_IMG, H_GT_MODEL, H_GT_LAST = H_GT_MODEL,
@@ -213,17 +213,23 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_DT_FIRST, H_DT_RT_RELEASE = H_DT_FIRST, H_DT_CHAN_TEXT_FREE, H_DT_SPRITE_TEX_FREE, H_DT_INFOBAR_TEX_FREE, H_DT_EFFECT_CHECK, H_DT_EFFECT_DTOR, H_DT_EFFECT_DELETE, H_DT_LOCUS_DTOR, H_DT_LOCUS_DELETE, H_DT_MESH_DTOR, H_DT_MESH_DELETE, H_DT_PARTICLE_DTOR, H_DT_PARTICLE_DELETE, H_DT_POPUP_DTOR, H_DT_POPUP_DELETE, H_DT_SCRIPT_DTOR, H_DT_SCRIPT_DELETE, H_DT_SKY_DELETE, H_DT_DEMO_DTOR, H_DT_DEMO_DELETE, H_DT_DIALOG_DTOR, H_DT_DIALOG_DELETE, H_DT_MAIN2_DTOR, H_DT_MAIN2_DELETE, H_DT_SHOP2_DTOR, H_DT_SHOP2_DELETE, H_DT_WNDTEXT_DTOR, H_DT_WNDTEXT_DELETE, H_DT_XX_DELETE, H_DT_LAST = H_DT_XX_DELETE,
        H_GR_FIRST, H_GR_ANIM_CTL_INIT = H_GR_FIRST, H_GR_ANIM_CTL_RESET, H_GR_MIRROR_FMT_OK, H_GR_MIRROR_TARGET, H_GR_MIRROR_RELEASE, H_GR_RIBBON_MESH, H_GR_RIBBON_INIT, H_GR_COCT_FREE, H_GR_COCT_TREE_FREE, H_GR_CPART_FREE, H_GR_COCT_LOAD, H_GR_RT_TEX_CLEAR, H_GR_RT_SETUP, H_GR_LAST = H_GR_RT_SETUP,
        H_G2_FIRST, H_G2_TITLE_PICK_NEW = H_G2_FIRST, H_G2_TITLE_PICK_TA, H_G2_TITLE_PICK_LOAD, H_G2_TITLE_PICK_OPT, H_G2_TITLE_DIFF0, H_G2_TITLE_DIFF1, H_G2_TITLE_DIFF2, H_G2_TITLE_MODE_PICK2, H_G2_TITLE_PICK_STANDARD, H_G2_TA_STAGE_BEGIN, H_G2_DEMO_MAP_SET, H_G2_DIALOG_PICK, H_G2_DIALOG_MSG, H_G2_EFFECTS_SL2_LOAD, H_G2_SL2_LOAD, H_G2_TEX_REHOOK, H_G2_RC_PURGE, H_G2_PARTICLE_HIT_START, H_G2_BOSS2_DRAW, H_G2_SKYBOX_SETUP, H_G2_MAIN2_CLEAR0_A, H_G2_MAIN2_CLEAR0_B, H_G2_LAST = H_G2_MAIN2_CLEAR0_B,
-       H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_MUSIC_PLAY, H_GA_OGG_CLOSE, H_GA_OGG_DECODE, H_GA_OGG_REFILL, H_GA_OGG_OPEN, H_GA_LAST = H_GA_OGG_OPEN,
+       H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_MUSIC_PLAY, H_GA_OGG_CLOSE, H_GA_OGG_DECODE, H_GA_OGG_REFILL, H_GA_OGG_OPEN, H_GA_CB_READ, H_GA_CB_SEEK, H_GA_CB_CLOSE, H_GA_CB_TELL, H_GA_THREAD, H_GA_THCHECK, H_GA_LAST = H_GA_THCHECK,
        H_GB_FIRST, H_GB_CMDLINE_PARSE = H_GB_FIRST, H_GB_IME_DISABLE, H_GB_IME_ATTACH, H_GB_CURSOR_SCALE, H_GB_EXE_DIR_CWD, H_GB_RD_ASPECT, H_GB_MAKE_DIRS, H_GB_SCENE_FLAG_SET, H_GB_WINDOW_ORIGIN, H_GB_DINPUT_INIT, H_GB_PAD_OPEN, H_GB_MOUSE_OPEN, H_GB_KBD_OPEN, H_GB_PAD_ENUM_DEV, H_GB_PAD_ENUM_AXIS, H_GB_INPUT_CONFIG, H_GB_STICK_DEADZONE, H_GB_RC_INIT, H_GB_RC_LIST_INIT, H_GB_RC_LIST_RESERVE, H_GB_FRAME_QUANTUM, H_GB_PACER_QUANTUM, H_GB_RENDERER_INIT, H_GB_VIEW_DEFAULTS, H_GB_RD_STRETCH_OFF, H_GB_GLYPH_INIT, H_GB_MEM_TRIM, H_GB_LAST = H_GB_MEM_TRIM,
        H_GD_FIRST, H_GD_POST_INIT = H_GD_FIRST, H_GD_RESET, H_GD_BUF_CREATE, H_GD_BUF_RELEASE, H_GD_TEX_RESTORE_ALL, H_GD_TEX_LOSE_ALL, H_GD_TEX_RESTORE, H_GD_TEX_LOSE, H_GD_TEX_LOST, H_GD_B1_LOST, H_GD_B2_LOST, H_GD_B3_LOST, H_GD_B5_LOST, H_GD_B8_LOST, H_GD_XX_LOST, H_GD_MODE_SET, H_GD_SWAP_BTN, H_GD_RD_RESET, H_GD_SCR_SCALES, H_GD_VIEW_VP, H_GD_LAST = H_GD_VIEW_VP,
        H_GE_FIRST, H_GE_SUBSYS = H_GE_FIRST, H_GE_CAST_TABLES, H_GE_DS_INIT, H_GE_DS_ENUM_DEV, H_GE_PAD_WANT, H_GE_KEY_COUNT, H_GE_STRIP_WS, H_GE_LAST = H_GE_STRIP_WS,
-       H_MV_FIRST, H_MV_INIT = H_MV_FIRST, H_MV_RELEASE, H_MV_PLAY, H_MV_DONE, H_MV_STEP, H_MV_POW2, H_MV_UPLOAD, H_MV_TEXTURE, H_MV_CF_TAKE, H_MV_FLT_TAKE, H_MV_CF_FROM, H_MV_FLT_FROM, H_MV_DLL, H_MV_OPEN, H_MV_IMG32, H_MV_IMG16, H_MV_IMG32V, H_MV_IMG32F, H_MV_IMG16F, H_MV_IMGRESET, H_MV_BLIT32, H_MV_BLIT16, H_MV_TO565, H_MV_TEXCREATE, H_MV_INFOBAR, H_MV_CURSET, H_MV_CURWARP, H_MV_LAST = H_MV_CURWARP,
+       H_MV_FIRST, H_MV_INIT = H_MV_FIRST, H_MV_RELEASE, H_MV_PLAY, H_MV_DONE, H_MV_STEP, H_MV_POW2, H_MV_UPLOAD, H_MV_TEXTURE, H_MV_CF_TAKE, H_MV_FLT_TAKE, H_MV_CF_FROM, H_MV_FLT_FROM, H_MV_DLL, H_MV_OPEN, H_MV_IMG32, H_MV_IMG16, H_MV_IMG32V, H_MV_IMG32F, H_MV_IMG16F, H_MV_IMGRESET, H_MV_BLIT32, H_MV_BLIT16, H_MV_TO565, H_MV_TEXCREATE, H_MV_INFOBAR, H_MV_CURSET, H_MV_CURWARP, H_MV_FREE, H_MV_CRED, H_MV_LAST = H_MV_CRED,
        H_ZI_FIRST, H_ZI_UNPACK = H_ZI_FIRST, H_ZI_RESET, H_ZI_END, H_ZI_INIT2, H_ZI_INIT, H_ZI_INFLATE, H_ZI_BRESET, H_ZI_BNEW, H_ZI_BLOCKS, H_ZI_BFREE, H_ZI_ADLER, H_ZI_ZCALLOC, H_ZI_ZCFREE, H_ZI_CNEW, H_ZI_CODES, H_ZI_CFREE, H_ZI_TBITS, H_ZI_HUFT, H_ZI_TDYN, H_ZI_TFIXED, H_ZI_FLUSH, H_ZI_FAST, H_ZI_LAST = H_ZI_FAST,
-       H_CPU_FIRST, H_CPU_DETECT = H_CPU_FIRST, H_CPU_HAS_CPUID, H_CPU_CACHES, H_CPU_BRAND, H_CPU_LAST = H_CPU_BRAND,
+       H_CPU_FIRST, H_CPU_DETECT = H_CPU_FIRST, H_CPU_HAS_CPUID, H_CPU_CACHES, H_CPU_BRAND, H_CPU_CPUID, H_CPU_LAST = H_CPU_CPUID,
        H_AM_FIRST, H_AM_INIT = H_AM_FIRST, H_AM_PRIO, H_AM_START, H_AM_VORBIS, H_AM_WU_LOAD, H_AM_WU_UNLOAD, H_AM_LAST = H_AM_WU_UNLOAD,
        H_GI_FIRST, H_GI_INIT = H_GI_FIRST, H_GI_LOAD, H_GI_SAVE, H_GI_FREE, H_GI_SELECT, H_GI_FIND, H_GI_ITEM, H_GI_BYTE, H_GI_GUID, H_GI_SET_STR, H_GI_SET_INT, H_GI_GAMECFG, H_GI_ENGCFG, H_GI_LAST = H_GI_ENGCFG,
        H_X21_FIRST, H_X21_UPDATE = H_X21_FIRST, H_X21_POINT, H_X21_DRAW, H_X21_LAST = H_X21_DRAW,
        H_GF_FIRST, H_GF_VDTOR = H_GF_FIRST, H_GF_CTOR, H_GF_YIELD, H_GF_CREATE, H_GF_OPEN, H_GF_OPENW, H_GF_CLOSE, H_GF_TELL, H_GF_SEEK, H_GF_DONE, H_GF_READ, H_GF_WRITE, H_GF_FLUSH, H_GF_SIZE, H_GF_EXISTS, H_GF_MTIME, H_GF_DTOR, H_GF_MKDIRS, H_GF_LAST = H_GF_MKDIRS,
+       H_VF_FIRST, H_VF_MBASE = H_VF_FIRST, H_VF_MOVER, H_VF_LINDEX, H_VF_SOPEN, H_VF_GROW, H_VF_CMP, H_VF_REL, H_VF_TAKE, H_VF_GIVE, H_VF_ULOAD, H_VF_UFREE, H_VF_PATHZ, H_VF_AOPEN, H_VF_ALOAD, H_VF_SCNF, H_VF_LAST = H_VF_SCNF,
+       H_GP_FIRST, H_GP_SAVE = H_GP_FIRST, H_GP_FOLDER, H_GP_KNOWN, H_GP_LAST = H_GP_KNOWN,
+       H_WP_FIRST, H_WP_PROC = H_WP_FIRST, H_WP_ACTIVE, H_WP_PAUSE, H_WP_NUMPAD, H_WP_RESETREQ, H_WP_CURCLR, H_WP_LAST = H_WP_CURCLR,
+       H_SY_FIRST, H_SY_STARTUP = H_SY_FIRST, H_SY_OS, H_SY_PERIOD, H_SY_HANDLERS, H_SY_LAST = H_SY_HANDLERS,
+       H_AP_PUMP, H_AP_EINI, H_AP_WINDOW, H_AP_INIT, H_AP_MAIN, H_AP_BEGIN, H_AP_END, H_AP_PRESENT, H_AP_WINMAIN, H_AP_WMTRY,
+       H_GMS_TFONT, H_GMS_MFONT, H_GMS_VFS, H_GMS_THREAD, H_GMS_EAXL,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -459,7 +465,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE,
        GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START,
        GC_GI_FIRST, GC_GI_LAST = GC_GI_FIRST + GI_N - 1, GC_GI_GAMECFG, GC_GI_ENGCFG,
-       GC_XX21, GC_SPRPT, GC_GF_VDTOR };
+       GC_XX21, GC_SPRPT, GC_GF_VDTOR, GC_UL, GC_ANIL, GC_SCNF, GC_AOPEN, GC_ALOAD, GC_USP, GC_ADD, GC_MVCRED, GC_WNDPROC, GC_SETACT, GC_APAUSE, GC_APUMP, GC_EINI, GC_AWIN, GC_AINIT, GC_AMAIN, GC_WINMAIN, GC_WMTRY };
 static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -907,7 +913,14 @@ static void b_script_run(void *o) { tail_gate(0, 0x491660u, o); }
 static void b_demo_state(void *o, int32_t st) { tail_gate(1, st ? 0x499a80u : 0x499cb0u, o); }
 static long g_actor_by[80], g_xx_by[33];   /* dispatches by state / sub (which per-state updates run: the work list) */
 static void b_actor_state(void *o, uint32_t kind) { g_actor_by[kind < 80 ? kind : 79]++; tail_gate(2, G32(0x567848u + 4u * kind), o); }
-static void b_xx_state(void *o, uint32_t sub) { g_xx_by[sub]++; tail_gate(3, G32(0x4ae6c8u + 4u * sub), o); }
+/* xx_update 0x4ae610's jump table (.text 0x4ae6c8) points at 5-byte `jmp` case bodies inside 0x4ae610 itself (0x4ae624 …):
+ * the gate goes to each body's target instead (the same entry ESP — a tail jump), so no retail code inside 0x4ae610 runs;
+ * sub 6 (and the default) is its `retn`. The targets, from the case bodies (tools/ida/show.py --asm 0x4ae610): */
+static const uint32_t XX_SUB_VA[33] = {
+    0x4a7bf0u, 0x4ad530u, 0x4a90a0u, 0x4a9a20u, 0x4a32a0u, 0x4aaf70u, 0, 0x4a3980u, 0x4ab220u, 0x4ab420u, 0x4af3e0u,
+    0x4b1350u, 0x4af1c0u, 0x4b00e0u, 0x4b7d00u, 0x4b7d80u, 0x4b73d0u, 0x4b2150u, 0x4a19d0u, 0x4a7250u, 0x4a3eb0u, 0x4abff0u,
+    0x4a4100u, 0x4ac700u, 0x4aca30u, 0x4a7980u, 0x4a20d0u, 0x4acbb0u, 0x4acd60u, 0x4a45a0u, 0x4a7a90u, 0x4ad210u, 0x4a26e0u };
+static void b_xx_state(void *o, uint32_t sub) { g_xx_by[sub]++; if (XX_SUB_VA[sub]) tail_gate(3, XX_SUB_VA[sub], o); }
 static void rep_disp(hframe *f)
 {
     void *o = (void *)(uintptr_t)f->ecx;
@@ -2189,6 +2202,11 @@ static void rep_xn(hframe *f)
 #include "rh_ginifile.inc"
 #include "rh_gxx21.inc"
 #include "rh_gfile.inc"
+#include "rh_gvfs.inc"
+#include "rh_gsystem.inc"
+#include "rh_gpath.inc"
+#include "rh_gwndproc.inc"
+#include "rh_gapp.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2659,6 +2677,12 @@ static void bind_port(void)
     ginifile_bind();
     gxx21_bind();
     gfile_bind();
+    gvfs_bind();
+    gsystem_bind();
+    gpath_bind();
+    gwndproc_bind();
+    gapp_bind();
+    gapp_init_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -2842,6 +2866,12 @@ static void bind_port(void)
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
 static void check_port_tables(void)
 {
+    if (!O.standalone)   /* xx_update's case bodies: `jmp XX_SUB_VA[sub]` (sub 6: the `retn`) */
+        for (uint32_t k = 0; k < 33; k++) {
+            const uint32_t body = G32(0x4ae6c8u + 4u * k);
+            const uint32_t t = G8(body) == 0xE9 ? body + 5u + G32(body + 1u) : 0;
+            if (t != XX_SUB_VA[k]) rh_fatal("port table: xx_update's case %u jumps to %08x, not %08x", k, t, XX_SUB_VA[k]);
+        }
     for (int i = 0; i < RS_NDECL; i++) {
         const D3DVERTEXELEMENT9 *p = rs_decl_elems[i], *r = (const D3DVERTEXELEMENT9 *)(uintptr_t)G32(0x56a150u + 4 * i);
         int n = 0; while (p[n].Stream != 0xFF) n++;
@@ -4126,14 +4156,16 @@ static void post_ani_load(hframe *f)
     ani_file pf;
     memcpy(&pf, f->aux, sizeof pf);
     if (!g_ld_scratch && !(g_ld_scratch = VirtualAlloc(NULL, 16u << 20, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE))) { f->h->skipped++; return; }
-    void *s0 = g_scratch, *o0 = g_scratch_owner; const uint32_t c0 = g_scratch_cap, z0 = g_scratch_size;
-    g_scratch = g_ld_scratch; g_scratch_cap = 16u << 20; g_scratch_owner = NULL; g_scratch_size = 0;
+    const system_refs s0 = g_system; const ani_calls ac0 = g_ani_calls; const unpack_ld_calls uc0 = g_unpack_ld_calls;
+    void *ps = g_ld_scratch, *po = NULL; uint32_t pc = 16u << 20, pz = 0;
+    g_system.scratch = &ps; g_system.scratch_cap = &pc; g_system.scratch_owner = &po; g_system.scratch_size = &pz;
+    g_ani_calls.unpack = vf_direct_unpack; g_unpack_ld_calls.inflate = unpack_inflate;
     const sysapi_t sv = g_sys; g_sys.new_arr = ld_new;
     const uint32_t ry = *g_nnk_read_since_yield;
     g_ld_n = 0;
     const int32_t r = ani_load(&pf, (int32_t)f->a[0]);
     *g_nnk_read_since_yield = ry; g_sys = sv;
-    g_scratch = s0; g_scratch_owner = o0; g_scratch_cap = c0; g_scratch_size = z0;
+    g_system = s0; g_ani_calls = ac0; g_unpack_ld_calls = uc0;
     g_ald[0]++; g_ald[1] += r != 0; g_ald[2] += !*g_ani.tex32;
     f->h->compared++;
     const uint8_t *pd = pf.data, *rd = rf->data;
@@ -5570,7 +5602,7 @@ static hook_t H[H_N] = {
     [H_GOXX_TRAIL]      = { "goxx_trail_draw",     0x4a5410u, 0, NULL, NULL, rep_goxx, .entry = 1 },
     [H_GOXX_FLARE]      = { "goxx_flare_draw",     0x4a5960u, 0, NULL, NULL, rep_goxx, .entry = 1 },
     [H_ANI_GET]         = { "ani_get",             0x401cd0u, 0, NULL, NULL, rep_ani_get },
-    [H_ANI_LOAD]        = { "ani_load",            0x401540u, 4, pre_ani_load, post_ani_load, NULL },
+    [H_ANI_LOAD]        = { "ani_load",            0x401540u, 4, pre_ani_load, post_ani_load, rep_vfs, .entry = 1 },   /* GC_ANIL */
     [H_ANI_FIND]        = { "ani_find",            0x4010e0u, 4, NULL, post_ani_find, rep_ani_find },
     [H_ANI_FRAME]       = { "ani_frame_index",     0x401120u, 12, NULL, post_ani_frame, rep_ani_frame },
     [H_ANITEX_CREATE]   = { "anitex_create",       0x4018f0u, 16, NULL, NULL, rep_anitex },
@@ -6257,6 +6289,7 @@ static hook_t H[H_N] = {
     [H_BS_B4ROCKS] = { "boss4_rocks", 0x479360u, 4, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4GUARD] = { "boss4_guard", 0x4786f0u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4DRAW] = { "boss4_draw", 0x478ee0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B3DRAW] = { "boss3_draw", 0x476610u, 0, NULL, NULL, rep_bs, .entry = 1 },   /* the type-0 record's callback */
     [H_BS_B4SETUP] = { "boss4_setup", 0x478a70u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4NEW] = { "boss4_new", 0x478fe0u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4DTOR] = { "boss4_dtor", 0x478870u, 0, NULL, NULL, rep_bs, .entry = 1 },
@@ -6379,6 +6412,8 @@ static hook_t H[H_N] = {
     [H_GE_STRIP_WS] = { "str_strip_ws", 0x4c3680u, 0, NULL, NULL, rep_ge, .entry = 1 },
     [H_MV_INIT] = { "mv_init", 0x425940u, 0, NULL, NULL, rep_mv, .entry = 1 },
     [H_MV_RELEASE] = { "mv_release", 0x425980u, 0, NULL, NULL, rep_mv, .entry = 1 },
+    [H_MV_FREE] = { "mv_free", 0x425d70u, 0, NULL, NULL, rep_mv, .entry = 1 },              /* jmp 0x425980 */
+    [H_MV_CRED] = { "credits_update", 0x40bfc0u, 0, NULL, NULL, rep_mv, .entry = 1 },       /* GC_MVCRED */
     [H_MV_PLAY] = { "mv_play", 0x425a10u, 0, NULL, NULL, rep_mv, .entry = 1 },
     [H_MV_DONE] = { "mv_done", 0x425a60u, 0, NULL, NULL, rep_mv, .entry = 1 },
     [H_MV_STEP] = { "mv_step", 0x425ab0u, 0, NULL, NULL, rep_mv, .entry = 1 },
@@ -6430,6 +6465,7 @@ static hook_t H[H_N] = {
     [H_CPU_HAS_CPUID] = { "cpu_has_cpuid", 0x4ecdf0u, 0, NULL, NULL, rep_cpu, .entry = 1 },
     [H_CPU_CACHES] = { "cpu_caches", 0x4ecea0u, 0, NULL, NULL, rep_cpu, .entry = 1 },
     [H_CPU_BRAND] = { "cpu_brand", 0x4ed520u, 0, NULL, NULL, rep_cpu, .entry = 1 },
+    [H_CPU_CPUID] = { "cpu_cpuid", 0x4ece20u, 0, NULL, NULL, rep_cpu, .entry = 1 },   /* rh_cpuid_ref: the reference table */
     [H_AM_INIT] = { "gam_init", 0x4d5b90u, 0, NULL, NULL, rep_am, .entry = 1 },
     [H_AM_PRIO] = { "gam_thread_prio", 0x4edd10u, 4, NULL, NULL, rep_am, .entry = 1 },
     [H_AM_START] = { "gam_thread_start", 0x4edc70u, 12, NULL, NULL, rep_am, .entry = 1 },
@@ -6470,6 +6506,44 @@ static hook_t H[H_N] = {
     [H_GF_MTIME] = { "file_mtime", 0x4c1d30u, 4, NULL, NULL, rep_gfile, .entry = 1 },
     [H_GF_DTOR] = { "file_dtor", 0x4c1da0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
     [H_GF_MKDIRS] = { "path_mkdirs", 0x4c7740u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_VF_MBASE] = { "nnk_mount_base", 0x4d3450u, 12, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_MOVER] = { "nnk_mount_overlay", 0x4d3850u, 12, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_LINDEX] = { "nnk_load_index", 0x4d2d80u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_SOPEN] = { "nnk_slot_open", 0x4d3020u, 8, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_GROW] = { "nnk_grow", 0x4d2f50u, 8, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_CMP] = { "nnk_cmp_hash", 0x4d2f40u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_REL] = { "nnk_release", 0x4d30f0u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_TAKE] = { "scratch_take", 0x4cf8f0u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_GIVE] = { "scratch_give", 0x4cf920u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_ULOAD] = { "unpack_load", 0x4c1f00u, 4, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_UFREE] = { "scene_file_free", 0x4c1de0u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_PATHZ] = { "path_z", 0x4c36d0u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_AOPEN] = { "aso_open", 0x4017b0u, 4, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_ALOAD] = { "aso_load", 0x401e90u, 4, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_VF_SCNF] = { "scene_file_load", 0x43d210u, 0, NULL, NULL, rep_vfs, .entry = 1 },
+    [H_GP_SAVE] = { "user_save_path", 0x4c72b0u, 0, NULL, NULL, rep_gpath, .entry = 1 },
+    [H_GP_FOLDER] = { "app_data_dir", 0x4d8b40u, 0, NULL, NULL, rep_gpath, .entry = 1 },
+    [H_GP_KNOWN] = { "roaming_app_data", 0x4f1050u, 0, NULL, NULL, rep_gpath, .entry = 1 },
+    [H_WP_PROC] = { "wndproc", 0x408820u, 16, NULL, NULL, rep_gwndproc, .entry = 1 },     /* stdcall: the OS's */
+    [H_WP_ACTIVE] = { "app_set_active", 0x408720u, 0, NULL, NULL, rep_gwndproc, .entry = 1 },
+    [H_WP_PAUSE] = { "app_pause", 0x4cfb70u, 0, NULL, NULL, rep_gwndproc, .entry = 1 },
+    [H_WP_NUMPAD] = { "numpad_key", 0x407690u, 0, NULL, NULL, rep_gwndproc, .entry = 1 },
+    [H_WP_RESETREQ] = { "reset_request", 0x40ae20u, 0, NULL, NULL, rep_gwndproc, .entry = 1 },
+    [H_WP_CURCLR] = { "input_cursor_clear", 0x407930u, 0, NULL, NULL, rep_gwndproc, .entry = 1 },
+    [H_SY_STARTUP] = { "system_startup", 0x4cfcf0u, 0, NULL, NULL, rep_gsystem, .entry = 1 },
+    [H_SY_OS] = { "os_identify", 0x4cf300u, 0, NULL, NULL, rep_gsystem, .entry = 1 },
+    [H_SY_PERIOD] = { "time_init_period", 0x4cf1e0u, 0, NULL, NULL, rep_gsystem, .entry = 1 },
+    [H_SY_HANDLERS] = { "sys_handlers", 0x4cfc00u, 0, NULL, NULL, rep_gsystem, .entry = 1 },
+    [H_AP_PUMP] = { "app_pump", 0x40b0a0u, 0, NULL, NULL, rep_gapp, .entry = 1 },          /* the run plays inside it */
+    [H_AP_EINI] = { "engine_ini", 0x4068e0u, 0, NULL, NULL, rep_gapp, .entry = 1 },
+    [H_AP_WINDOW] = { "app_window", 0x408f40u, 0, NULL, NULL, rep_gapp, .entry = 1 },
+    [H_AP_INIT] = { "app_init", 0x40a320u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_AP_MAIN] = { "app_main", 0x40aa50u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_AP_BEGIN] = { "d3d_begin", 0x4078d0u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_AP_END] = { "d3d_end", 0x4078f0u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_AP_PRESENT] = { "d3d_present", 0x407910u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_AP_WINMAIN] = { "app_winmain", 0x40abe0u, 16, NULL, NULL, rep_gapp_init, .entry = 1 },   /* the CRT's start calls it */
+    [H_AP_WMTRY] = { "app_main_try", 0x40abd0u, 16, NULL, NULL, rep_gapp_init, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6497,6 +6571,12 @@ static hook_t H[H_N] = {
     [H_GA_OGG_DECODE] = { "ga_ogg_decode", 0x4ee210u, 16, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_OGG_REFILL] = { "ga_ogg_refill", 0x4ee320u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_OGG_OPEN] = { "ga_ogg_open", 0x4ee780u, 8, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CB_READ] = { "ga_cb_read", 0x4ee070u, 0, NULL, NULL, rep_gau, .entry = 1 },     /* the vorbisfile callbacks (cdecl): */
+    [H_GA_CB_SEEK] = { "ga_cb_seek", 0x4ee080u, 0, NULL, NULL, rep_gau, .entry = 1 },     /* the DLL calls retail's VAs */
+    [H_GA_CB_CLOSE] = { "ga_cb_close", 0x4ee0a0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CB_TELL] = { "ga_cb_tell", 0x4ee0b0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_THREAD] = { "ga_thread", 0x4d59b0u, 4, NULL, NULL, rep_gau, .entry = 1 },      /* the sound fiber's body: never returns */
+    [H_GA_THCHECK] = { "ga_thread_check", 0x4edcc0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_OGG_EXT] = { "ga_ogg_ext", 0x4ee710u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_G2_TITLE_PICK_NEW] = { "title_pick_new", 0x498490u, 0, NULL, NULL, rep_g2, .entry = 1 },
     [H_G2_TITLE_PICK_TA] = { "title_pick_ta", 0x4984b0u, 0, NULL, NULL, rep_g2, .entry = 1 },
@@ -6592,6 +6672,11 @@ static hook_t H[H_N] = {
     [H_GM_27] = { "nnk_vfs_ctor", 0x4d33a0u, 0, NULL, NULL, rep_gm, .entry = 1 },
     [H_GM_28] = { "gm_thread_ctor", 0x4edc50u, 0, NULL, NULL, rep_gm, .entry = 1 },
     [H_GM_29] = { "gm_eaxl_ctor", 0x4eefa0u, 0, NULL, NULL, rep_gm, .entry = 1 },
+    [H_GMS_TFONT] = { "timer_font_static_init", 0x529a00u, 0, NULL, NULL, rep_gms, .entry = 1 },   /* the CRT's initializers */
+    [H_GMS_MFONT] = { "menu_font_static_init", 0x529a20u, 0, NULL, NULL, rep_gms, .entry = 1 },
+    [H_GMS_VFS] = { "vfs_static_init", 0x529c30u, 0, NULL, NULL, rep_gms, .entry = 1 },
+    [H_GMS_THREAD] = { "thread_static_init", 0x529d60u, 0, NULL, NULL, rep_gms, .entry = 1 },
+    [H_GMS_EAXL] = { "eaxl_static_init", 0x529da0u, 0, NULL, NULL, rep_gms, .entry = 1 },
     [H_EN38]           = { "enemy_ai38",        0x467d10u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN45]           = { "enemy_ai45",        0x4696d0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN49]           = { "enemy_ai49",        0x46b910u, 0, NULL, NULL, rep_en, .entry = 1 },
@@ -6905,6 +6990,12 @@ void rh_hooks_report(void)
     ginifile_note();
     gxx21_note();
     gfile_note();
+    gvfs_note();
+    gsystem_note();
+    gpath_note();
+    gwndproc_note();
+    gapp_note();
+    gapp_init_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

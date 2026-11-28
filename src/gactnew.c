@@ -89,6 +89,8 @@ static int32_t s_visit_944, s_in_idx;
 static ginput s_in[2];
 gactnew_refs g_gactnew = { &s_vt_actor, &s_player, &s_subject, &s_kind82, &s_kind83, &s_visit_944, &rcursor_obj, &s_in_idx, s_in };
 
+gactnew_ld_calls g_gactnew_ld_calls = { unpack_load, unpack_load };
+
 gactnew_calls g_gactnew_calls = {
     actor_anim_init,
     chan_init, aso_get, ani_get, actor_preload,
@@ -617,7 +619,7 @@ const float *actor_path_pick(gplayer *a, uint8_t cull)
 void *scene_file_load(unpack_buf *u, uint32_t *hdr, const char *name, uint32_t magic, uint32_t ver, uint32_t size,
                       int32_t missing_ok)
 {
-    const uint32_t *p = unpack_load(u, name);
+    const uint32_t *p = g_gactnew_ld_calls.sf_unpack(u, name);   /* 0x43d232 */
     int line = 0;
     uint32_t code = 0;
     if (!p) {
@@ -651,7 +653,7 @@ int32_t aso_open(aso_file *f, const char *path)
     char name[260];
     path_z(name, path);
     unpack_buf u = { 0, 0 };
-    const void *p = unpack_load(&u, name);
+    const void *p = g_gactnew_ld_calls.ao_unpack(&u, name);   /* 0x40182e */
     if (!p) {
         scene_file_free(&u);
         return (int32_t)0x80ff0009u;

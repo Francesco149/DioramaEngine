@@ -5,24 +5,24 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**106 open debts** — stub 81, simplified 25, hardcode 0, scaffold 0
+**107 open debts** — stub 84, simplified 23, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
-| `activate-side-effects` | stub | `0x408720` | src/app.c:109 | working-set sizes, sound pause/resume |
-| `wndproc` | simplified | `0x408820` | src/app.c:134 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
-| `profile-dir` | simplified | `0x4d8b40` | src/app.c:151 | Win9x / pre-Vista branches (fsetup.dll, |
-| `engine-ini` | simplified | `0x4068e0` | src/app.c:198 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x408180` | src/app.c:212 | Steam / Galaxy start-up (0x408180) |
-| `app-steam` | stub | `0x40a320` | src/app.c:218 | the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) |
-| `app-flash` | stub | `0x442810` | src/app.c:240 | flash_layout(0x579628) — the port's own build has no shared 0x579628 yet |
-| `shutdown` | stub | `0x40a820` | src/app.c:291 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:317 | structured-exception → C++ translation + crash report |
+| `engine-ini` | simplified | `0x4068e0` | src/app.c:136 | SSTPEnable, HighResoText |
+| `app-init` | stub | `0x408180` | src/app.c:150 | Steam / Galaxy start-up (0x408180) |
+| `app-steam` | stub | `0x40a320` | src/app.c:156 | the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) |
+| `app-flash` | stub | `0x442810` | src/app.c:178 | flash_layout(0x579628) — the port's own build has no shared 0x579628 yet |
+| `shutdown` | stub | `0x40a820` | src/app.c:222 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:248 | structured-exception → C++ translation + crash report |
 | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
+| `sstp` | stub | `0x4ba200` | src/gapp.c:14 | SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not |
+| `app-calls` | stub | `0x408180` | src/gapp.c:144 | the Steam / Galaxy start-up 0x408180, the shutdown 0x40a820 (the ini written back, the |
+| `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report |
 | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit |
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
@@ -57,6 +57,7 @@
 | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1266 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there |
 | `movie-calls` | stub | `0x40bda0` | src/gmovie.c:107 | the credits roll's end (0x40bda0) is not ported — the port's own build ends |
 | `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:30 | the volumes 0x4d56f0 / 0x4d5720 and the save files |
+| `profile-legacy` | stub | `0x4f1100` | src/gpath.c:10 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
@@ -86,6 +87,7 @@
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
+| `wndproc-calls` | stub | `0x430410` | src/gwndproc.c:19 | the PNG screenshot (Print Screen) and the sound pause 0x4d4a60 are not ported — |
 | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:30 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not |
 | `tpick-calls` | stub | `0x499200` | src/gwndzzz.c:371 | the mode picker's picks (0x499200 Standard, 0x499250 Catastrophe, 0x499410 Cancel: |
 | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:49 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file |
@@ -113,5 +115,4 @@
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads |
 | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |
 | `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:85 | the linked CRT's atof, not VC9's (differs only where the two |
-| `new-handler` | stub | `0x4cfc00` | src/system.c:114 | _set_new_handler / invalid-parameter handler |
-| `disk-info` | stub | `0x4cfcf0` | src/system.c:115 | GetDiskFreeSpaceA / GetDriveTypeA of the exe's drive |
+| `new-handler` | stub | `0x4cfc00` | src/system.c:52 | the port's own build installs no new handler / CRT mode (C++ runtime calls) |

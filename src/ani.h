@@ -63,6 +63,10 @@ typedef struct ani_refs {                 /* where the layer's inputs live (reta
     int32_t (*load)(ani_file *f, int32_t id);   /* the call 0x401d09 (→ 0x401540; rhost: a retail call gate) */
 } ani_refs;
 extern ani_refs g_ani;
+typedef struct ani_calls {                /* 0x401540's unpack (0x4c1f00's zlib needs its context: rhost gates at the site) */
+    void *(*unpack)(void *u, const char *name);   /* 0x40163d → 0x4c1f00 (thiscall, ECX the unpack_buf; entry − 0x24c) */
+} ani_calls;
+extern ani_calls g_ani_calls;
 extern const char *const ani_names[ANI_N];      /* .data 0x557000 (checked = retail at rhost startup) */
 
 ani_file *ani_get(int32_t id);                                       /* FUN_00401cd0 (cdecl) */

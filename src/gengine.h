@@ -124,8 +124,8 @@ typedef struct gengine_calls {            /* one per retail call site (rhost: re
     BOOL (WINAPI *aff_set)(HANDLE p, DWORD_PTR m);   /* 0x4cffc1 → [0x52b0e8] SetProcessAffinityMask (depth 0x1c) */
     HANDLE (WINAPI *thr_cur)(void);       /* 0x4cffda → [0x52b0e4] GetCurrentThread (depth 0x1c) */
     DWORD_PTR (WINAPI *thr_aff)(HANDLE t, DWORD_PTR m);   /* 0x4cffe1 → [0x52b0e0] SetThreadAffinityMask (depth 0x1c) */
-    /* the VFS mounts (thiscall ECX 0x5dac28, their 4th argument 0 unread by the callees: retn 0xc) — the port's nnk.c in its own
-     * build; under rhost retail's (the archives' handles and views are retail's hermetic files) */
+    /* the VFS mounts (thiscall ECX 0x5dac28, their 4th argument 0 unread by the callees: retn 0xc) — the port's nnk.c (its Win32
+     * calls through g_nnk_calls: under rhost retail's IAT, the hermetic files) */
     int32_t (*mount_base)(nnk_vfs *v, const char *base, uint32_t map);   /* 0x4cfffe → 0x4d3450 (depth 0x24) */
     int32_t (*mount_1201)(nnk_vfs *v, const char *name, uint32_t map);   /* 0x4d002f → 0x4d3850 (depth 0x24) */
     int32_t (*mount_a00)(nnk_vfs *v, const char *name, uint32_t map);    /* 0x4d0061 → 0x4d3850 (depth 0x24) */

@@ -396,6 +396,7 @@ static void rep_bs(hframe *f)
     case H_BS_B4ROCKS: gc_push(GC_B4ROCKS, f->esp); boss4_rocks(o, f->a[0]); gc_pop(); break;
     case H_BS_B4GUARD: gc_push(GC_B4GUARD, f->esp); f->r_eax = A(boss4_guard(f->a[0], f->a[1], f->a[2], I(3))); gc_pop(); break;
     case H_BS_B4DRAW: boss4_draw(P(0), P(1)); break;
+    case H_BS_B3DRAW: boss3_draw(P(0), P(1)); break;
     case H_BS_B4SETUP: gc_push(GC_B4SETUP, f->esp); boss4_setup(o); gc_pop(); break;
     case H_BS_B4NEW: f->r_eax = A(boss4_new(o)); break;
     case H_BS_B4DTOR: gc_push(GC_B4DTOR, f->esp); boss4_dtor(o); gc_pop(); break;

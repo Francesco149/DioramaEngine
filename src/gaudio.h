@@ -220,6 +220,12 @@ void ga_bank_fade(gs_bank *b, uint32_t now, int32_t target, int32_t ms, int32_t 
 void ga_bank_volume(gs_bank *b);                                     /* FUN_004d6230 (thiscall) */
 void ga_bank_tick(gs_bank *b);                                       /* FUN_004d6290 (thiscall) */
 /* the sound thread: ga_thread never returns (retail's loop); ga_thread_pass is one pass, ending in its SleepEx */
+typedef struct ga_thread_calls {          /* 0x4edcc0 the thread object's check (thiscall; no frame) */
+    void (*exit)(uint32_t code);          /* 0x4edcd6 → 0x4fd28a _endthreadex (the CRT's; cdecl; depth 4) */
+    DWORD (WINAPI *suspend)(HANDLE h);    /* 0x4edce8 → [0x52b114] SuspendThread (depth 4) */
+} ga_thread_calls;
+extern ga_thread_calls g_ga_thread_calls;
+uint32_t ga_thread_check(void *thread);                              /* FUN_004edcc0 (thiscall: ThreadObj) */
 void ga_thread_pass(void);                                           /* one pass of FUN_004d59b0 */
 uint32_t WINAPI ga_thread(void *arg);                                /* FUN_004d59b0 (stdcall; never returns) */
 /* SoundStream_OggVorbis */

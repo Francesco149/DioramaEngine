@@ -232,6 +232,7 @@ void rh_sa_gate(uint32_t fn, uint32_t site);              /* a retail call gate 
 void rh_sa_report(void);
 extern int rh_sa_counting;                                 /* --standalone / --standalone-survey: gates are counted */
 /* every retail call gate variant (rh_hooks.c gate_call & co, noinline) notes its target and its caller's site */
+void rh_cpuid_ref(uint32_t leaf, uint32_t out[4]);   /* rhost.c: the reference machine's CPUID (rh_gcpu.inc) */
 #define RH_GATE_NOTE(fn) do { if (rh_sa_counting) rh_sa_gate((fn), (uint32_t)(uintptr_t)__builtin_return_address(0)); } while (0)
 void rh_hooks_report(void);
 /* rh_crt.c */

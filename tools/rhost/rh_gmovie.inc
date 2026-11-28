@@ -7,10 +7,10 @@
  * COM through the objects (rhost's movie layer: rh_movie.c patches OpenFile on the real stream, rh_dev_movie.c fakes it
  * --headless; xvid.ax's class factory and filter direct), imports through retail's IAT, D3D through the proxies (the
  * movie's texture locks flagged through rh_movie_lock: rh_d3dpx.c leaves its uploads unhashed). One gate: _mbsrchr in the
- * open. _com_issue_error (a C++ throw): fatal. Not hooked: the credits roll's update 0x40bfc0 (the pump's gate and the
- * roll's 20 ms timer callback 0x40c070 — fired by rhost at a frame boundary, outside any hooked entry — stay retail;
- * its only callee left, the roll's end 0x40bda0, is a tail jmp) and the release thunk 0x425d70 (a 5-byte jmp into the
- * hooked 0x425980). */
+ * open. _com_issue_error (a C++ throw): fatal. The credits roll's update 0x40bfc0 (the pump's gate and the roll's 20 ms
+ * timer callback 0x40c070 land on its entry) and the release thunk 0x425d70 (a 5-byte jmp into 0x425980) hooked too; the
+ * roll's end 0x40bda0 (unported) is 0x40bfc0's tail jmp at 0x40c063: gated at 0x40bfc0's own entry ESP (GC_MVCRED) — the
+ * gate's return address in the caller's return slot meanwhile, put back after (entered off retail's stack: a plain call). */
 #include "gmovie.h"
 extern volatile int rh_movie_lock;
 static long g_mvg[2];
@@ -28,7 +28,15 @@ static unsigned char *b_mv_cut(const unsigned char *s, unsigned c)   /* 0x426910
     return (unsigned char *)(uintptr_t)gate_call(0x4f71f6u, mv_ctx(GC_MV_OPEN, "0x426910 → 0x4f71f6") - 0x350u + 8u, 0, a, 2);
 }
 static void b_mv_raise(HRESULT hr) { rh_fatal("gmovie: _com_issue_error(%08lx) (0x522350: a C++ throw)", (unsigned long)hr); }
-static void b_mv_cred_end(void) { rh_fatal("gmovie: credits_update is not hooked (0x40bda0)"); }
+static void b_mv_cred_end(void)                                       /* 0x40c063 jmp 0x40bda0 (its callee's entry = 0x40bfc0's) */
+{
+    const uint32_t e = mv_ctx(GC_MVCRED, "0x40c063 → 0x40bda0"), ret = G32(e);
+    g_mvg[1]++;
+    if (e < RETAIL_STACK_LO) { ((void (*)(void))(uintptr_t)0x40bda0u)(); return; }   /* entered off retail's stack (the roll's
+                                       * timer fired under a port frame): our own frames lie below e — a plain call */
+    gate_call(0x40bda0u, e + 4u, 0, NULL, 0);
+    G32(e) = ret;
+}
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
 static void gmovie_bind(void)
 {
@@ -104,6 +112,8 @@ static void rep_mv(hframe *f)
     case H_MV_INFOBAR: f->r_eax = infobar_reset(o); break;
     case H_MV_CURSET: f->r_eax = (uint32_t)cursor_set_pos(I(0), I(1), I(2), I(3)); break;
     case H_MV_CURWARP: f->r_eax = (uint32_t)cursor_warp(o, I(0), I(1), I(2), I(3)); break;
+    case H_MV_FREE: f->r_eax = mv_free(o); break;
+    case H_MV_CRED: gc_push(GC_MVCRED, f->esp); credits_update(); gc_pop(); break;
     default: break;
     }
 }
@@ -115,5 +125,5 @@ static void gmovie_note(void)
     if (H[H_MV_FIRST].mode != 2) return;
     rh_log("hook-note gmovie: retail-entered:");
     for (int i = 0; i <= H_MV_LAST - H_MV_FIRST; i++) if (g_mvh[i]) rh_log(" %s %ld;", H[H_MV_FIRST + i].name, g_mvh[i]);
-    rh_log("\nhook-note gmovie gated: 0x426910 → 0x4f71f6 %ld\n", g_mvg[0]);
+    rh_log("\nhook-note gmovie gated: 0x426910 → 0x4f71f6 %ld, 0x40c063 → 0x40bda0 %ld\n", g_mvg[0], g_mvg[1]);
 }

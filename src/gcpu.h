@@ -62,6 +62,10 @@ typedef struct gcpu_refs {                /* retail addresses in the comments */
 extern gcpu_refs g_gcpu;
 
 typedef int32_t (*gcpu_cpuid_fn)(uint32_t out[4], uint32_t leaf);   /* 0x4ece20 (cdecl; EAX = out[0]; clobbers EBX!) */
+/* the `cpuid` instruction itself inside 0x4ece20 (the port's own build: the CPU's; rhost: the reference machine's table,
+ * as its patch of retail's helper) — ECX 0 */
+typedef struct gcpu_hw { void (*cpuid)(uint32_t leaf, uint32_t out[4]); } gcpu_hw;
+extern gcpu_hw g_gcpu_hw;
 typedef struct gcpu_calls {               /* one per retail call site (rhost: retail call gates) */
     /* 0x4ed790 */
     gcpu_cpuid_fn id_vendor;              /* 0x4ed7b0 → 0x4ece20 (leaf 0; depth 0x44) */

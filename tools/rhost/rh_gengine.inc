@@ -3,7 +3,7 @@
  * the key-table count 0x4d0a30, the whitespace strip 0x4c3680 — entry hooks, once a boot. The engine config 0x406960 is
  * hooked by rh_ginifile.inc (its 95 getter calls through one field per getter: a call-order table gives each its site;
  * its call into 0x4cff00 through the subsys field). Imports through retail's IAT; DirectSound through the objects
- * (rhost's silent DSound8); gates for the VFS mounts (retail's archives are its hermetic files), AudioMgr 0x4d5b90 and the
+ * (rhost's silent DSound8); the VFS mounts the port directly (rh_gvfs.inc); gates for AudioMgr 0x4d5b90 and the
  * EAX listener 0x4eee40 / 0x4eee90. 0x4cff00's ported callees with gates of their own find their context through GB_PARENT
  * (rh_gboot.inc: the renderer / cache / view / pad edges from GC_GE_SUB). */
 #include "gengine.h"
@@ -31,15 +31,6 @@ static uint32_t ge_site(int k, int kind, uint32_t depth, uint32_t n, const char 
     return e - depth + 4u * n;
 }
 #define U(x) ((uint32_t)(uintptr_t)(x))
-static int32_t ge_mount(int k, uint32_t fn, const char *what, nnk_vfs *v, const char *name, uint32_t map)
-{
-    const uint32_t a[3] = { U(name), map, 0 };
-    return (int32_t)gate_call(fn, ge_site(k, GC_GE_SUB, 0x24, 3, what), U(v), a, 3);
-}
-static int32_t b_ge_mount_base(nnk_vfs *v, const char *n, uint32_t m) { return ge_mount(0, 0x4d3450u, "0x4cfffe → 0x4d3450", v, n, m); }
-static int32_t b_ge_mount_1201(nnk_vfs *v, const char *n, uint32_t m) { return ge_mount(1, 0x4d3850u, "0x4d002f → 0x4d3850", v, n, m); }
-static int32_t b_ge_mount_a00(nnk_vfs *v, const char *n, uint32_t m) { return ge_mount(2, 0x4d3850u, "0x4d0061 → 0x4d3850", v, n, m); }
-static int32_t b_ge_mount_us(nnk_vfs *v, const char *n, uint32_t m) { return ge_mount(3, 0x4d3850u, "0x4d0092 → 0x4d3850", v, n, m); }
 static int32_t b_ge_audio_mgr(ge_audio *cfg, DWORD_PTR aff)
 { const uint32_t a[2] = { U(cfg), (uint32_t)aff }; return (int32_t)gate_call(0x4d5b90u, ge_site(4, GC_GE_SUB, 0x20, 2, "0x4d01c6 → 0x4d5b90"), 0, a, 2); }
 static void b_ge_eax_init(gm_eaxl *x, IDirectSound8 *ds, uint32_t rate, uint32_t bits)
@@ -57,7 +48,7 @@ static void gengine_bind(void)
     c->aff_set = IAT(__typeof__(*c->aff_set), 0x52b0e8u);
     c->thr_cur = IAT(__typeof__(*c->thr_cur), 0x52b0e4u);
     c->thr_aff = IAT(__typeof__(*c->thr_aff), 0x52b0e0u);
-    c->mount_base = b_ge_mount_base; c->mount_1201 = b_ge_mount_1201; c->mount_a00 = b_ge_mount_a00; c->mount_us = b_ge_mount_us;
+    c->mount_base = nnk_mount_base; c->mount_1201 = c->mount_a00 = c->mount_us = nnk_mount_overlay;   /* the port (rh_gvfs.inc: retail's IAT) */
     c->audio_mgr = b_ge_audio_mgr;
     c->ds_enum = IAT(__typeof__(*c->ds_enum), 0x52b030u);
     c->ds_create = IAT(__typeof__(*c->ds_create), 0x52b034u);

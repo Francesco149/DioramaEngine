@@ -1,8 +1,12 @@
 /* rh_gaudio.inc — included by rh_hooks.c after rh_gmisc2.inc: src/gaudio.c, the sound layer's banks, channels, slot commands,
- * fades, volumes, the music start and the Ogg stream class — entry hooks (the sound thread's body 0x4d59b0 runs on rhost's
- * sound fiber and calls them through retail). Still retail: the thread body (an endless loop on the fiber), the vorbisfile
- * callbacks (5-byte thunks the DLL calls). Gates: the streams' virtual calls at retail's ESP, operator new; critical sections through
- * retail's imports. */
+ * fades, volumes, the music start and the Ogg stream class — entry hooks. The sound thread's body 0x4d59b0 too (rhost's
+ * sound fiber enters it once: its hook frame never closes — one g_hf slot below every later frame, and the fiber's passes
+ * push no gate contexts, so the main thread's never interleave with one; its thread-object check 0x4edcc0 calls the CRT's
+ * _endthreadex directly). The vorbisfile
+ * callbacks' VAs stay what the DLL is handed (their entries hooked: 0x4ee070 / 0x4ee0a0 / 0x4ee0b0 tail-jmp into the CRT,
+ * 0x4ee080 calls _fseek). Gates: the streams' virtual calls at retail's ESP, operator new; the callbacks' CRT calls direct (the
+ * FILE * is retail's CRT's: _fread 0x4fd783 / _fseek 0x4fd82a / _fclose 0x4f8eb6 / _ftell 0x4fda4c);
+ * critical sections through retail's imports. */
 #include "gaudio.h"
 static long g_gag[8];
 /* the port's InitSoundSystem 0x4d5b90 (gaudmgr.c) calls 0x4d4b20 / 0x4d56f0 directly: their entry ESP from its context */
@@ -58,6 +62,15 @@ static uint8_t b_ga_play_open(ga_stream *s, const char *p, uint32_t fl) { const 
 static void b_ga_op_close(ga_stream *s) { ga_vt(ga_e(6, GC_GA_OPEN, "0x4ee7a7 → [vt+8]") - 0x5cu, s, 0x8u, NULL, 0); }
 static void *b_ga_op_fopen(const char *p, const char *m) { const uint32_t a[2] = { U(p), U(m) }; return (void *)(uintptr_t)gate_call(0x4f8ff6u, ga_e(6, GC_GA_OPEN, "0x4ee7af → 0x4f8ff6") - 0x64u + 8u, 0, a, 2); }
 static void b_ga_op_close2(ga_stream *s) { ga_vt(ga_e(6, GC_GA_OPEN, "0x4ee92a → [vt+8]") - 0x5cu, s, 0x8u, NULL, 0); }
+/* the callbacks' CRT calls: direct (the DLL calls them on the sound fiber's stack, or under a port frame on the hook stack —
+ * a gate at the callback's ESP would land on the port's own live frames; the CRT's stdio reads no stale stack) */
+static long g_gacb[4];
+static uint32_t b_ga_cb_fread(void *b, uint32_t s, uint32_t n, void *f)
+{ g_gacb[0]++; return ((uint32_t (__cdecl *)(void *, uint32_t, uint32_t, void *))(uintptr_t)0x4fd783u)(b, s, n, f); }
+static int32_t b_ga_cb_fseek(void *f, int32_t off, int32_t wh)
+{ g_gacb[1]++; return ((int32_t (__cdecl *)(void *, int32_t, int32_t))(uintptr_t)0x4fd82au)(f, off, wh); }
+static int32_t b_ga_cb_fclose(void *f) { g_gacb[2]++; return ((int32_t (__cdecl *)(void *))(uintptr_t)0x4f8eb6u)(f); }
+static int32_t b_ga_cb_ftell(void *f) { g_gacb[3]++; return ((int32_t (__cdecl *)(void *))(uintptr_t)0x4fda4cu)(f); }
 static void gaudio_bind(void)
 {
     gaudio_refs *r = &g_gaudio;
@@ -70,6 +83,9 @@ static void gaudio_bind(void)
                                 (__typeof__(r->cbs.close))(uintptr_t)0x4ee0a0u, (__typeof__(r->cbs.tell))(uintptr_t)0x4ee0b0u };   /* retail's
                                 * thunks: the FILE * is retail's CRT's */
     gaudio_calls *c = &g_gaudio_calls;
+    g_ga_thread_calls.exit = (void (*)(uint32_t))(uintptr_t)0x4fd28au;   /* the CRT's _endthreadex (direct: the fiber has no gates) */
+    g_ga_thread_calls.suspend = *(DWORD (WINAPI *const *)(HANDLE))(uintptr_t)0x52b114u;
+    c->cb_fread = b_ga_cb_fread; c->cb_fseek = b_ga_cb_fseek; c->cb_fclose = b_ga_cb_fclose; c->cb_ftell = b_ga_cb_ftell;
     void (WINAPI *enter)(CRITICAL_SECTION *) = *(void (WINAPI *const *)(CRITICAL_SECTION *))(uintptr_t)0x52b0f8u;
     void (WINAPI *leave)(CRITICAL_SECTION *) = *(void (WINAPI *const *)(CRITICAL_SECTION *))(uintptr_t)0x52b0fcu;
     c->fade_enter = enter; c->fade_leave = leave;
@@ -123,7 +139,14 @@ static void rep_gau(hframe *f)
     case H_GA_OGG_STOP: ga_ogg_stop(o); break;
     case H_GA_STREAM_CTOR: f->r_eax = (uint32_t)(uintptr_t)ga_stream_ctor(o); break;
     case H_GA_OGG_CTOR: f->r_eax = (uint32_t)(uintptr_t)ga_ogg_ctor(o); break;
-    default: f->r_eax = (uint32_t)(uintptr_t)ga_ogg_ext(o); break;
+    case H_GA_CB_READ: f->r_eax = ga_cb_read((void *)(uintptr_t)a[0], a[1], a[2], (void *)(uintptr_t)a[3]); break;
+    case H_GA_CB_SEEK: { int64_t off; memcpy(&off, &a[1], 8); f->r_eax = (uint32_t)ga_cb_seek((void *)(uintptr_t)a[0], off, (int32_t)a[3]); break; }
+    case H_GA_CB_CLOSE: f->r_eax = (uint32_t)ga_cb_close((void *)(uintptr_t)a[0]); break;
+    case H_GA_CB_TELL: f->r_eax = (uint32_t)ga_cb_tell((void *)(uintptr_t)a[0]); break;
+    case H_GA_OGG_EXT: f->r_eax = (uint32_t)(uintptr_t)ga_ogg_ext(o); break;
+    case H_GA_THREAD: ga_thread((void *)(uintptr_t)a[0]); break;   /* never returns: its hook frame stays open on the fiber */
+    case H_GA_THCHECK: f->r_eax = ga_thread_check(o); break;
+    default: rh_fatal("rep_gau: no port for %s", f->h->name);
     }
 }
 static void gaudio_note(void)
@@ -133,5 +156,5 @@ static void gaudio_note(void)
     for (int i = 0; i <= H_GA_LAST - H_GA_FIRST; i++) if (g_gah[i]) rh_log(" %s %ld;", H[H_GA_FIRST + i].name, g_gah[i]);
     rh_log("\nhook-note gaudio gated:");
     for (int i = 0; i < 8; i++) if (g_gag[i]) rh_log(" [%d] %ld;", i, g_gag[i]);
-    rh_log("\n");
+    rh_log("; callbacks' CRT read %ld seek %ld close %ld tell %ld\n", g_gacb[0], g_gacb[1], g_gacb[2], g_gacb[3]);
 }

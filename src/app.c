@@ -1,10 +1,10 @@
 /* app.c — the application shell: WinMain, startup, the "Falcom" window, subsystem startup,
  * the message pump and the per-iteration frame driver. docs/findings/in-process-retail-host.md.
  *
- * Retail order (dx9 VAs): WinMain FUN_0040abe0 → FUN_0040aa50: system startup FUN_004cfcf0,
- * app init FUN_0040a320 (common.ini, ys6_win.ini, single instance, window FUN_00408f40, engine
- * config + subsystem startup FUN_00406960 → FUN_004cff00), 0x40ad10, SleepEx(500), the pump
- * FUN_0040b0a0 (frame FUN_0040ae90), shutdown 0x40a820 (unported VAs are cited bare). */
+ * Retail order (dx9 VAs): WinMain 0x40abe0 → 0x40aa50: system startup 0x4cfcf0,
+ * app init 0x40a320 (common.ini, ys6_win.ini, single instance, window 0x408f40, engine
+ * config + subsystem startup 0x406960 → 0x4cff00), 0x40ad10, SleepEx(500), the pump
+ * 0x40b0a0 (frame 0x40ae90), shutdown 0x40a820 (the ports live elsewhere — gapp.c, gwndproc.c, system.c, gboot.c …: cited bare here). */
 #include "app.h"
 #include "crandom.h"
 #include "gboot.h"
@@ -12,6 +12,9 @@
 #include "gengine.h"
 #include "gaudmgr.h"
 #include "gtables.h"
+#include "gpath.h"
+#include "gwndproc.h"
+#include "gapp.h"
 #include "rcursor.h"
 #include "rscene.h"
 #include "gframe.h"
@@ -49,8 +52,7 @@ static void dev_log(const char *fmt, ...)
     va_list ap; va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap); fflush(stderr);
 }
 
-/* ---- the window: FUN_00408f40 ---- */
-static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l);
+/* ---- the window: 0x408f40 ---- */
 static int32_t window_create(void)
 {
     WNDCLASSEXA wc;
@@ -101,79 +103,15 @@ static int32_t window_create(void)
     return 0;
 }
 
-/* ---- FUN_00408720: app activation ---- */
-static void set_active(uint8_t on)
-{
-    if (g_app_active != on) {
-        g_app_active = on;
-        /* PORT-DEBT(activate-side-effects, stub, 0x408720): working-set sizes, sound pause/resume
-         * (0x4cfb70), device re-acquire (0x4cfc60 / 0x40ae30 / 0x40ae20) */
-    }
-    *g_gpump.iter = 0;
-}
-
-/* ---- the window procedure: FUN_00408820 ---- */
-static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
-{
-    switch (m) {
-    case WM_DESTROY:
-        ShowWindow(h, SW_HIDE);
-        PostQuitMessage(0);
-        return 0;
-    case WM_PAINT: { PAINTSTRUCT ps; BeginPaint(h, &ps); EndPaint(h, &ps); return 0; }
-    case WM_ACTIVATEAPP:
-        set_active((uint8_t)(w & 1));
-        return 0;
-    case WM_SYSKEYDOWN:
-        if (g_app_active && !(l & 0x40000000) && w == VK_RETURN) {   /* Alt+Enter */
-            g_windowed ^= 1;
-            g_pump_flags |= 2;
-            SetFocus(h);
-        }
-        return DefWindowProcA(h, m, w, l);
-    /* PORT-DEBT(wndproc, simplified, 0x408820): WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE,
-     * WM_KEYDOWN numpad translation (0x407690), Print Screen (0x430410), WM_SYSCOMMAND
-     * (maximize → fullscreen, close → confirmation), WM_MOUSEWHEEL, power broadcasts */
-    default:
-        return DefWindowProcA(h, m, w, l);
-    }
-}
-
-/* ---- the profile dir: FUN_004c72b0 / FUN_004d8b40 / FUN_004f1050 ---- */
-static int profile_dir(char *out, size_t n)
-{
-    if (g_user_profile_here) {
-        char u[256] = { 0 }; DWORD un = sizeof u;
-        if (!GetUserNameA(u, &un)) u[0] = 0;
-        snprintf(out, n, "user\\%s\\", u);
-        return 0;
-    }
-    /* PORT-DEBT(profile-dir, simplified, 0x4d8b40): Win9x / pre-Vista branches (fsetup.dll,
-     * SHGetSpecialFolderLocation) */
-    HMODULE sh = LoadLibraryA("shell32.dll");
-    if (!sh) return -1;
-    typedef HRESULT (WINAPI *kfp_t)(const GUID *, DWORD, HANDLE, PWSTR *);
-    static const GUID roaming = { 0x3EB685DB, 0x65F9, 0x4CF6, { 0xA0, 0x3A, 0xE3, 0xEF, 0x65, 0x72, 0x9F, 0x3D } };
-    kfp_t kfp = (kfp_t)(void *)GetProcAddress(sh, "SHGetKnownFolderPath");
-    PWSTR w = NULL;
-    if (!kfp || kfp(&roaming, 0x8000, NULL, &w) < 0) { FreeLibrary(sh); return -1; }
-    WideCharToMultiByte(CP_ACP, 0, w, -1, out, (int)n, NULL, NULL);
-    strncat(out, "\\FALCOM\\", n - strlen(out) - 1);
-    CoTaskMemFree(w);
-    FreeLibrary(sh);
-    strncat(out, "ys6_win\\", n - strlen(out) - 1);
-    return 0;
-}
-
-/* ---- FUN_0040a320: app init (the ported subset) ---- */
-static int32_t app_init(char *err)
+/* ---- the port's own build's app init: 0x40a320's subset on the port's ini.c (gapp.c app_init: retail's, on CIniFile) ---- */
+static int32_t port_app_init(char *err)
 {
     CoInitialize(NULL);
-    exe_dir_cwd();                         /* FUN_004c76e0 */
+    exe_dir_cwd();                         /* 0x4c76e0 */
     {
         char dir[MAX_PATH] = { 0 };
-        profile_dir(dir, sizeof dir);      /* 0x4c72b0 (the flag 0: UserProfileHere unread yet) */
-        make_dirs(dir);                    /* FUN_004d8c40 */
+        user_save_path(dir, 0);            /* 0x4c72b0 (gpath.c; the flag 0: UserProfileHere unread yet) */
+        make_dirs(dir);                    /* 0x4d8c40 */
     }
     ini common;
     ini_init(&common, "common.ini");
@@ -185,14 +123,14 @@ static int32_t app_init(char *err)
     ini_free(&common);
     if (g_basedir[0]) SetCurrentDirectoryA(g_basedir);
     char path[MAX_PATH] = { 0 };
-    profile_dir(path, sizeof path);
+    user_save_path(path, g_user_profile_here);   /* 0x4c72b0 (gpath.c) */
     strncat(path, "ys6_win.ini", sizeof path - strlen(path) - 1);
     ini_init(&g_cfg, path);
     int32_t lr = ini_load(&g_cfg);
     dev_log("os: %s (index %u)\nini: %s -> %08x\n", g_os_name, g_os_index, path, lr);
     int32_t ver = 0;
     ini_get_int(&g_cfg, "IniVersion", &ver);
-    if (ver == 259) {   /* FUN_004068e0 */
+    if (ver == 259) {   /* 0x4068e0 (gapp.c engine_ini, on retail's CIniFile; here the port's own ini.c) */
         ini_select(&g_cfg, "renderer");
         ini_get_byte(&g_cfg, "Windowed", &g_windowed);
         /* PORT-DEBT(engine-ini, simplified, 0x4068e0): SSTPEnable, HighResoText */
@@ -210,80 +148,73 @@ static int32_t app_init(char *err)
         if (!mx || GetLastError() == ERROR_ALREADY_EXISTS) return (int32_t)0x80004005;
     }
     /* PORT-DEBT(app-init, stub, 0x408180): Steam / Galaxy start-up (0x408180) */
-    int32_t r = cmdline_parse();          /* FUN_00406270 */
+    int32_t r = cmdline_parse();          /* 0x406270 */
     if (r < 0) return r;
-    r = pools_build();            /* 0x40a674 → FUN_004347d0 (gobj.c) */
+    r = pools_build();            /* 0x40a674 → 0x4347d0 (gobj.c) */
     if (r < 0) return r;
-    ime_disable();                         /* FUN_00406840 */
+    ime_disable();                         /* 0x406840 */
     /* PORT-DEBT(app-steam, stub, 0x40a320): the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) */
     r = window_create();
     if (r < 0) return r;
-    r = engine_config(&g_cfg, err);        /* FUN_00406960 (gengine.c) → 0x4cff00, 0x4cd460 */
+    r = engine_config(&g_cfg, err);        /* 0x406960 (gengine.c) → 0x4cff00, 0x4cd460 */
     if (r < 0) return r;
     dev_log("vfs: %u slots, %u entries; pacer clamp [%g, %g] qpc %u\n", g_gengine.vfs->nslots, g_gengine.vfs->count,
             (double)g_pacer_cfg->min, (double)g_pacer_cfg->max, g_pacer->has_qpc);
-    rd_aspect();                           /* FUN_004d6ff0 */
+    rd_aspect();                           /* 0x4d6ff0 */
     if (rs_clear(3, 0xff000000u, 0) >= 0) {
         IDirect3DDevice9_BeginScene(g_rd->dev);   /* 0x4078d0 */
         IDirect3DDevice9_EndScene(g_rd->dev);     /* 0x4078f0 */
         IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, NULL, NULL);   /* 0x407910 */
     }
     dev_log("init: cleared + presented\n");
-    scene_flag_set();                      /* FUN_004456f0 */
-    if (ver == 259) game_config(&g_cfg);   /* FUN_00407c70 */
+    scene_flag_set();                      /* 0x4456f0 */
+    if (ver == 259) game_config(&g_cfg);   /* 0x407c70 */
     dev_log("init: game config\n");
-    ime_attach(g_hwnd, 0);                 /* FUN_004067b0 */
+    ime_attach(g_hwnd, 0);                 /* 0x4067b0 */
     dev_log("init: ime attached\n");
-    game_tables_init();                    /* FUN_00445db0 */
+    game_tables_init();                    /* 0x445db0 */
     dev_log("init: game tables\n");
-    cursor_scale(&rcursor_obj, g_hwnd);    /* FUN_00434e80 */
+    cursor_scale(&rcursor_obj, g_hwnd);    /* 0x434e80 */
     /* PORT-DEBT(app-flash, stub, 0x442810): flash_layout(0x579628) — the port's own build has no shared 0x579628 yet */
     return 0;
 }
 
-/* ---- FUN_0040ae90: one pump iteration (gframe.c pump_frame) ---- */
-static int32_t frame(void) { return pump_frame(); }
 
-/* ---- FUN_0040b0a0: the message pump ---- */
+/* the message pump: gapp.c app_pump (0x40b0a0); dev: DIORAMA_FRAMES=N stops after N Presents (not retail behavior) */
+static uint32_t s_max_frames;
+static int32_t dev_frame(void)
+{
+    const int32_t r = pump_frame();                  /* 0x40ae90 */
+    if (s_max_frames && g_gpump_presents >= s_max_frames) return -1;
+    return r;
+}
 static void pump(void)
 {
-    const char *lim = getenv("DIORAMA_FRAMES");   /* dev: stop after N Presents (not retail behavior) */
-    uint32_t max = lim ? (uint32_t)strtoul(lim, NULL, 0) : 0;
-    MSG msg;
-    for (;;) {
-        while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
-            if (msg.message == WM_QUIT) { g_app_active = 0; return; }
-            TranslateMessage(&msg);
-            DispatchMessageA(&msg);
-        }
-        if (!g_app_active) {
-            if (max) { set_active(1); continue; }   /* dev runs: no focus needed */
-            WaitMessage(); continue;
-        }
-        if (g_pump_flags & 2) {
-            g_pump_flags ^= 2;
-            gd_reset();                   /* FUN_0040ae30 (gdevice.c) */
-        } else if (frame() < 0) {
-            return;
-        }
-        if (max && g_gpump_presents >= max) return;
-    }
+    const char *lim = getenv("DIORAMA_FRAMES");
+    s_max_frames = lim ? (uint32_t)strtoul(lim, NULL, 0) : 0;
+    if (s_max_frames) app_set_active(1);             /* dev runs: no focus needed */
+    g_gapp_calls.frame = dev_frame;
+    app_pump();
 }
 
-/* ---- FUN_0040aa50 ---- */
-static int app_main(HINSTANCE hinst)
+/* ---- the port's own build's 0x40aa50 (gapp.c app_main: retail's) ---- */
+static int port_app_main(HINSTANCE hinst)
 {
     char err[512] = { 0 };
     g_hinst = hinst;
     g_gdevice.windowed = &g_windowed;
     g_gdevice.hwnd = &g_hwnd;
+    g_gwndproc.active = &g_app_active; g_gwndproc.windowed = &g_windowed; g_gwndproc.pump_flags = &g_pump_flags;
+    g_gwndproc.hwnd = &g_hwnd; g_gwndproc.iter = g_gpump.iter; g_gwndproc.os_index = &g_os_index;
+    g_gwndproc.dev = &g_rd->dev; g_gwndproc.bb = &g_rd->pp.BackBufferWidth;
+    g_gapp.active = &g_app_active; g_gapp.pump_flags = &g_pump_flags; g_gapp.windowed = &g_windowed;
     gboot_port_defaults();
     gengine_port_defaults();
     gaudmgr_port_defaults();
     system_startup(0xA00000);
     if (g_os_index >= 0xB) SetProcessWorkingSetSize(GetCurrentProcess(), 0x2000000, 0x8000000);
-    if (app_init(err) >= 0) {
-        gd_post_init();                   /* FUN_0040ad10 (gdevice.c) */
+    if (port_app_init(err) >= 0) {
+        gd_post_init();                   /* 0x40ad10 (gdevice.c) */
         SleepEx(500, TRUE);
         pump();
     }
@@ -301,7 +232,7 @@ static void on_runtime_error(int line, const char *file, const char *msg)
     ExitProcess(1);
 }
 
-/* FUN_0040abe0 */
+/* 0x40abe0 (the port's own build; gapp.c app_winmain: retail's) */
 int WINAPI WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmd, int show)
 {
     (void)prev; (void)cmd; (void)show;
@@ -315,5 +246,5 @@ int WINAPI WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmd, int show)
     crandom_init(g_crandom, &seed);   /* the CRT static initializer 0x529eb0 */
     rt_set_handler(on_runtime_error);
     /* PORT-DEBT(se-translator, stub, 0x4074a0): structured-exception → C++ translation + crash report */
-    return app_main(hinst);
+    return port_app_main(hinst);
 }
