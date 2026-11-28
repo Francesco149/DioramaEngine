@@ -1,4 +1,4 @@
-/* gboss4.c — GoBoss4 (Gaposdhala). See gboss4.h. x87: each retail `fstp dword` forced (xf32); values kept on the x87 stack
+/* gboss4.c — GoBoss4 (Orjugan). See gboss4.h. x87: each retail `fstp dword` forced (xf32); values kept on the x87 stack
  * long double; sums not reassociated (operands of one + or × may swap: exact either way); every compare as retail orders it,
  * its NaN case noted where it decides (`fcom a; fnstsw; test ah, 41h; jne` = enter only when a > b; `test ah, 5; jp` = enter
  * only when a < b; `test ah, 44h; jnp` = skip only when equal; `test ah, 1; jne` = skip when a < b or unordered); __ftol2_sse is

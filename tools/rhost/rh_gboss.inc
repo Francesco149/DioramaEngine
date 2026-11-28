@@ -188,7 +188,7 @@ static void b_bs2_parts_ctl_free(ranim_ctl *c) { rh_fatal("gboss: GoBoss2's memb
 static void b_bs3_queue(void *q, const int32_t *d, uint32_t n, void *boss)
 { const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(36, GC_B3CMD, 0, 0xc, 3, "0x495a61 → 0x48d520"), A(q), v, 3); }
 
-/* GoBoss4 (Gaposdhala; gboss4.c): the update aligns to 64, the set-up to 8 */
+/* GoBoss4 (Orjugan; gboss4.c): the update aligns to 64, the set-up to 8 */
 #define B4U(name, k, what) BS_FX(name, k, GC_B4UPD, ~0x3fu, 0x2b4, what)
 B4U(b_b4_fj0, 50, "0x47b4e6 → 0x429a20") B4U(b_b4_fj1, 50, "0x47b539 → 0x429a20") B4U(b_b4_fj2, 50, "0x47b5c7 → 0x429a20")
 B4U(b_b4_fb0, 51, "0x47b82f → 0x429a20") B4U(b_b4_fb1, 51, "0x47ba30 → 0x429a20")

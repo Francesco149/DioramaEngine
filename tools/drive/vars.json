@@ -445,5 +445,38 @@
  "in_cave_lake": {
   "expr": "map in (184, 185, 186, 189)",
   "note": "the map record is one of Cave Lake's: 184 'Cavern Lake Front' (N exit of 182 / of 181's E strip), 185 'Lake Entrance' (Geis scene on first entry, wscr 2), 186 'Lake Inside' (Blue Potion box (6, y6.25, 40.75)), 189 'Cavern Boss' (Orjugan's room; the save_00 monument, place 'Limewater C. - Lake'); 187 / 188 = the after-boss variants [RD leg09b]"
+ },
+ "orjugan_done": {
+  "expr": "s32(0x579e4c) == 1",
+  "status": true,
+  "note": "global flag 225 (0x579ac8 + 4*225): set the frame Orjugan's fight ends won (map 189 'Cavern Boss'; boss_on 1 -> 0 the same frame, 540 sub-steps after its HP reaches 0: kill f29587, flag f30127 in leg10). Orjugan = GoBoss4 pool 5's object (0x559d38+5*0x24), 1200 HP / STR 240 / DEF 235 on Normal [RD leg10]"
+ },
+ "orj": {
+  "expr": "u32(u32(0x559d38+5*0x24+8)) if u32(0x559d38+5*0x24+0xc) else 0",
+  "note": "Orjugan (Cave Lake boss, map 189): GP_BOSS4 pool 5's first live object (src/gboss4.h bs4_boss; that header calls it Gaposdhala, but Gaposdhala is a plain actor): +0x50 pos (-0.25, 2, 100), +0xD8 hp 1200, +0xDC STR 240, +0xE0 DEF 235; +0x470 spots[25] (0 body weak spot r 3 at z 96; 1 / 13 the arms, 400 HP); +0x954 / +0x958 arms broken counters [RD leg10]"
+ },
+ "orj_rarm": {
+  "expr": "f32(u32(orj+0x474)+0xd8) if orj else -1",
+  "note": "Orjugan's right arm spot HP (spots[1] +0xD8; 400, DEF 235; breaks under 1 \u2192 gauge boost 9999) [RD leg10]"
+ },
+ "orj_larm": {
+  "expr": "f32(u32(orj+0x4a4)+0xd8) if orj else -1",
+  "note": "Orjugan's left arm spot HP (spots[13] +0xD8) [RD leg10]"
+ },
+ "on_ship": {
+  "expr": "map in (128, 129)",
+  "note": "aboard the pirate ship at Sunrise Inlet: map 128 'Pirate Banquet Hall' (s_4525; Adol wakes here after the 188 'Cavern Dogi Reunion' scene, f38020 in leg10) or 129 'Pirate Inside' (s_4526; door from 190's deck (5.3, y4.4, 21.4)). 190 'Lake Pirate' = the inlet + the ship's deck (Ladoc / Terra / Dogi on the shore at x~-20, z~21-25) [RD leg10]"
+ },
+ "firewater": {
+  "expr": "s32(0x579ac8 + 4*65)",
+  "note": "item 65 \"Pirates' Firewater\" count (0x579ac8 + 4*65; -1 never held): 129 'Pirate Inside' lower deck, E room (x > 34): the chest near (38-40, 7.5); popup 'Obtained Pirates' Firewater.' (count 1 at f41776 in leg10) [RD leg10]"
+ },
+ "in_rimorge": {
+  "expr": "map >= 103 and map <= 122",
+  "note": "the map record is a Port Rimorge one: 103 town, 104-108 tower / docks (106 'Port 2 - Port' = where Ladoc's ship lands, f44223 in leg10), 109-122 interiors (113 Mansion Hall: the arrival scene with Baslam). The two Port Rimorge monuments are outside it (95 Plains, 100 Coast) [RD leg10]"
+ },
+ "saved_leg10": {
+  "expr": "s32(0x572e48) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0x44) == 0x74726f50 and s32(0x572e48+4) >= 36 and s32(0x579e4c) == 1 and s32(0x579ac8+4*65) >= 1",
+  "note": "save page 4 (No.25-32, page byte 0x5b2814 == 3) row 1 = No.25 valid with place 'Port Rimorge - Plains' ('Port' at +0x44), Lv >= 36, after Orjugan (flag 225) and with the Firewater: leg10's save at the 95 Plains monument (walk in = heal, face R + Z) [RD leg10]"
  }
 }

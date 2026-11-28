@@ -277,6 +277,12 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - [RD leg09] Brillante Lv7 **hold Z** (220 frames, then release): player motion 293 (44 frames) → 264 (28) → 2 (idle)
   while Z is still held; nothing on release — no charged swing at Lv7 (unlock level: unknown). Ericcil Lv3 on shelled
   bats: ~4 damage a hit, its gauge (f32 0x57a0d0) only 0 → 50 in ~800 frames — Lightning not reached this leg.
+- [RD leg10] Brillante **Lv8 regeneration**: the gauge (`bgauge`) rises +1 per frame (0 → 3000 in ~3,000 frames, i.e. one
+  Explosion per ~50 s even without hits); **Explosion** = `C` with the full gauge: motion 268 for ~45 frames (a leap, Adol
+  slides ~0.3 back), the fire wave runs straight ahead along the facing (it reached z 96 from z ≥ 81, not from 78 or 74).
+  Ericcil's Lightning still not cast (its gauge 0: Lv6 has no regeneration; legs 8–10 never filled it).
+- [RD leg10] Text windows: the open one's text = `rd ram R str "u32(u32(0x559d38+21*0x24+8))+0x2B6"` (speaker name + line,
+  e.g. `Captain Ladoc` … `All right, we're setting`) — tells NPCs apart without a picture.
 - [RD leg09] Chest `Obtained …` popups: Z pressed ~150–200 frames after the popup did not close it several times; a
   fresh Z edge ~230–270 frames after did (count rises with or just before the close).
 - [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after

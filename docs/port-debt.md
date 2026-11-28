@@ -28,7 +28,7 @@
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
 | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:494 | the unpack, the File class, the save directory and the clouds are retail's under rhost; |
-| `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:12 | the demo window's states (0x499cb0 0x499a80), |
+| `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:13 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `gengine-calls` | stub | `0x4eee40` | src/gengine.c:87 | the EAX listener's init (0x4eee40) and environment (0x4eee90) are not ported — |

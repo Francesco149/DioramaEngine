@@ -1,4 +1,4 @@
-/* gboss4.h — GoBoss4 (Gaposdhala, the Woods of Quatera's boss: a body and two arms, boss4.ymo / boss4r.ymo / boss4l.ymo): its
+/* gboss4.h — GoBoss4 (Orjugan, the Cave Lake boss — leg-10; not Gaposdhala, a plain actor: a body and two arms, boss4.ymo / boss4r.ymo / boss4l.ymo): its
  * virtual update 0x47ac50 (slot 2), its AI 0x4795c0, the summons (start 0x478770, step 0x479090), the rocks' fall 0x479360,
  * the heal-guard's spawn 0x4786f0, its set-up 0x478a70 (the script layer 0x4967a0 runs it right after the constructor
  * 0x478fe0), its draw 0x478ee0, the destructor 0x478870 and the deleting one 0x478f60 (vtable slot 1), the members' constructor

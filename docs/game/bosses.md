@@ -82,6 +82,20 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   ~25 HP; one Herb (V works mid-fight). **Explosion** (full Brillante gauge) did **178** (433 → 255). Kill: flag **263**
   (0x579ee4, `noodollon_done`) + boss_on → 0 the same frame, flag 264 the next; Exp +699 at Lv35; no item, no chest
   (the room's box_01 (0, y−0.75, 9) = Emelas Guards, Deadollon's — not openable now).
+- [RD leg10] **Orjugan** (map 189 "Cavern Boss", N of the Lake monument): a **GoBoss4 pool object** (pool 5, `orj` in
+  vars.json; `src/gboss4.c` is its logic — its header calls it Gaposdhala, wrongly). **Normal 1200 HP confirmed, STR 240, DEF 235**;
+  the fight waits until Adol passes z 68 (the fragment pickup), then Adol is kept in x ±12.85, z 74..83.4. The body's weak spot
+  (r 3 at (x, y+2.5, **z 96**)) is out of sword reach: only **Explosion** hurts it — cast **facing `U` from x≈0, z ≥ 81**
+  (from z 74 / 78.4 it missed): 137–199 a cast (fire hits land ~60 frames after `C`, several ticks). The arms' spots (400 HP,
+  DEF 235: `orj_rarm` / `orj_larm`) took only a few points from combos / thrusts at STR 223 (breaking one = gauge boost 9999,
+  never reached). So the fight = survive ~2,700 frames per cast while Brillante **Lv8's regeneration** (+1 / frame, 0 → 3000)
+  refills the gauge (+50 a hit on an arm). Small 4–12 HP drops of the boss between casts (birds batted back?). Hits taken:
+  42 (sweep), 92–112 (slams / fist); idling died in ~900 frames at DEF 197. Won at **Lv35 / STR 223** (Brillante Lv8, Galba
+  Hand + Bell of Silence, Galba Armor + Shield) in ~20,000 frames (leg10 f9604 boss_on → f29587 HP 0 → f30127 flag 225
+  `orjugan_done`, boss_on 0): 8 casts (the last for 12 HP), 3 Herbs. Method: searches with goal `bgfull == 1 or frame >= F + 300`, avoid
+  `hp < H − 15` (fallbacks 40 / 100) `or abs(px) > 10.5` (the side walls corner Adol), cell `(px//2, pz//2, frame//60,
+  arm HP//25)`; then goal `bgfull and abs(px) < 1.2 and pz > 81.3 and pmot in (0,1,2)`, `U*2 C*3`, a 70-frame survival search.
+  600-frame spans got stuck ("1 cells": an unavoidable hit right ahead); 300 worked. Kill: Exp +16,225 (Lv35 → 36, HP refilled).
 - [RD leg08] **Piana-Pius** (map 98 "Beehive", W exit of 97): a **plain actor (kind 39)**, not a GoBoss pool object;
   Normal **723 HP confirmed, STR 218, DEF 203, Lv35, Exp 8,032** (×1.728 at Lv27: +13,879 → Lv27 → 29). It idles at y 1.25
   for ~300 frames, then hovers at y 5 for ~1,000 (out of reach) while its **bomber bees (kind 36: 62 HP, STR 205, Lv34)**

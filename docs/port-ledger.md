@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1791 functions / 730,944 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.23% of bytes); 1459 with an rhost hook.
+**1794 functions / 733,483 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.49% of bytes); 1462 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x403ca0` | `Entity__UpdateOrbitOffset_403CA0` | 542 | `mot_effect` | src/gmotobj.c, src/gmotobj.h |
 | `0x403ec0` | `Entity__UpdateSpriteFacing_403EC0` | 112 | `mot_se` | src/gmotion.c, src/gmotion.h |
 | `0x403f30` | `sub_403F30` | 402 | `mot_shot` | src/gmotobj.c, src/gmotobj.h |
+| `0x4040d0` | `Entity__ScaleSpriteFromArchive_4040D0` | 492 | `spr_point` | src/gxx21.c, src/gxx21.h |
 | `0x4042c0` | `ChannelSubObj__InitAnimation_4042C0` | 509 | `chan_init` | src/gactnew.c, src/gactnew.h |
 | `0x4044c0` | `Entity__CreateByType_4044C0` | 716 | `mot_object` | src/gmotobj.c, src/gmotobj.h |
 | `0x404790` | `sub_404790` | 4815 | `mot_step` | src/gmotion.c, src/gmotion.h |
@@ -1196,6 +1197,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a5f50` | `pic_draw_4A5F50` | 4851 | `pic_draw` | src/rpicture.c, src/rpicture.h |
 | `0x4a7250` | `state19_of_4AE610_4A7250` | 443 | `xx_puff_update` | src/gxx.c, src/gxx.h |
 | `0x4a7610` | `sub_4A7610` | 583 | `xx_ribbon_setup` | src/gactnew.c, src/gactnew.h |
+| `0x4a7860` | `sub_4A7860` | 286 | `xx_ribbon_draw` | src/gxx21.c, src/gxx21.h |
 | `0x4a7980` | `state25_of_4AE610_4A7980` | 174 | `xx_shade_update` | src/gxx2.c, src/gxx2.h |
 | `0x4a7a30` | `Obj4A7A30__sub_4A7A30` | 96 | `xx_mirror_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a7bf0` | `state0_of_4AE610_4A7BF0` | 479 | `xx_drift_update` | src/gxx.c, src/gxx.h |
@@ -1220,6 +1222,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ab220` | `state8_of_4AE610_4AB220` | 507 | `xx_pic_update` | src/gxx.c, src/gxx.h |
 | `0x4ab420` | `state9_of_4AE610_4AB420` | 1357 | `xx_glow_update` | src/gxx2.c, src/gxx2.h |
 | `0x4ab970` | `sub_4AB970` | 1656 | `xx_puffs` | src/gxxnew.c, src/gxxnew.h |
+| `0x4abff0` | `state21_of_4AE610_4ABFF0` | 1761 | `xx_ribbon_update` | src/gxx21.c, src/gxx21.h |
 | `0x4ac700` | `state23_of_4AE610_4AC700` | 814 | `xx_wakes_update` | src/gxx.c, src/gxx.h |
 | `0x4acbb0` | `state27_of_4AE610_4ACBB0` | 428 | `xx_glob_update` | src/gxx2.c, src/gxx2.h |
 | `0x4acd60` | `state28_of_4AE610_4ACD60` | 1119 | `xx_ripples_update` | src/gxx2.c, src/gxx2.h |

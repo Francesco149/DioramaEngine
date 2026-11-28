@@ -410,6 +410,28 @@ Ruined City of Kishgal → the Ark of Napishtim.
 9. 🔑 Warp to the Ruins Depths → N to Zemeth Sanctum, climb → long scene sequence. Back out, warp to Rimorge.
 10. 💎 Carmine (man in blue outside the inn) takes the Gold Locket → **Lucky Silver Coin**. 🔑 Rehdan: talk to the chief; back to Rimorge: Baslam (scene; "ready?") → when 100% ready, talk to **Terra** → Romun Fleet.
 
+- [RD leg10] **11.3 / 12.1 upgrade stop**: leg 9's 2,413 Emel already covered Brillante 7 → 8 (**1,540**; `Sharpened the sword.
+  Enabled regeneration of the magic gauge.`, STR+ 66 → 73) — no grind needed. Leftover 873 bought Ericcil 3 → 4 → 5 → 6 (34 / 88 / 230)
+  and Livart 5 → 6 (230). Leav's list cursor = s32 0x5b53c0 (0 Livart, 1 Brillante, 2 Ericcil). 19,247 G < the Silver Armlet's
+  20,000: spent on 9 Herbs (400) + 6 Wild Fowl Meat (1,500) at Croix instead; Honey sold for 50. Wing map from a fresh load:
+  cursor 0 Rehdan; `U` → 3 → 2, `U` → 5, `R` → 6 Limewater, `D` → 4 Port Rimorge (Plains / Coast); Limewater's list =
+  Entrance / Midpoint / Lake. The Inventory grid's first Z only focuses the feather (camp menu just opened); the 2nd Z asks.
+- [RD leg10] **12.2**: the Wing's Lake arrival puts Adol at (0.2, 68.1) in 189 — already N of the monument, on the path to the
+  arena. Walking N to z≈74 picks up **Mirror Fragment (3)** (item 51) at once → popup (Z after ~240 frames) → ~900 frames of
+  scene (Z) → boss_on 1; Adol has control ~240 frames later. ⚔ Orjugan: `bosses.md` [RD leg10]. Kill → flag 225, a flash,
+  map **187 "Cavern Boss Beaten"** (several text windows with long gaps; Adol locked ~1,500 frames).
+- [RD leg10] **12.4**: 187's N exit (−0.1, y4.8, 103.6) = the statue's mouth, reached by climbing a fallen arm (a scored search:
+  `--score "py*2 + pz/5 - abs(px)/3"`, ~590 frames) → **188 "Cavern Dogi Reunion"**: three kind-1 examine spots at the N wall
+  (z≈35); Z from (−0.2, 33.5) facing U, then walk S → scene (Dogi) → **190 "Lake Pirate"** (Sunrise Inlet: the ship + shore)
+  → scene → **128 "Pirate Banquet Hall"** (wake aboard; ~2,000 frames of text with gaps, control ≈ f40350).
+- [RD leg10] **12.5**: 128's only exit → 190's deck (−2.5, y4, 25); the deck door (5.3, y4.4, 21.4) → **129 "Pirate Inside"**
+  (upper level (2.5, y5.6, 15.5)); down to y≈1 and E through the internal door (34.4, 5.9) → the E room: the Firewater chest
+  near (38–40, 7.5) (a kind-142 pirate at (41.6, 7.4) talks if Z hits him). Back on 190's shore: **Dogi** = kind 92 (−20.3, 21),
+  **Terra** = kind 99 (−21.7, 24.6), **Captain Ladoc** = kind 87 (−19.5, 24.1; talk from ≈(−20.1, 22.9) facing UR) →
+  `I'm ready.` / `Not yet.` → Z → **106 "Port 2 - Port"** (Rimorge docks) → scene in 113 Mansion Hall (Baslam) → control in
+  **112** Mansion Entrance (≈ f46100). Saved at the **95 Plains** monument (Wing → Port Rimorge → Plains; walk in, `R` + Z):
+  No.25 `Port Rimorge - Plains`. 186's Blue Potion (§12.1) not attempted.
+
 ## 13. The Romun Fleet (AI allies with you; they die easily — healing yourself heals them [ABF])
 1. Ship 1: NE door, W past doors, downstairs, NE past the locked chest → prison: kill the guard, talk to prisoners → Ur gives 🔑 **Admiral's Key**.
 2. Deck → SE onto ship 2 → NE door → W, downstairs → 💾 Silver Monument. Ready heals. NE metal door (Admiral's Key) → ⚔ **#9 Lanaluna**.
