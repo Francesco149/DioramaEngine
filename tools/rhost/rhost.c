@@ -57,6 +57,7 @@ void rh_log(const char *fmt, ...)
 void rh_fatal(const char *fmt, ...)
 {
     char b[512]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    rh_sa_report();   /* --standalone / --standalone-survey: what was counted so far */
     rh_log("FATAL %s\nRESULT status=fatal frame=%u\n", b, g_frame);
     ExitProcess(3);
 }
@@ -697,6 +698,7 @@ static void finish(const char *why)
     g_finished = 1;
     rh_trace_finish();
     cov_dump();
+    rh_sa_report();
     rh_hooks_report();
     rh_dinput_report();
     rh_sound_report();
@@ -805,7 +807,7 @@ static void usage(void)
 {
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
                     "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--hash-every N]\n"
-                    "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
+                    "  [--log-every N] [--hook SPEC] [--coverage F] [--standalone | --standalone-survey --funcs F [--survey-cap N]] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
                     "  [--d3d-stream] [--d3d-log F[-F]] [--crtcheck N]\n"
                     "  [--log-files] [--log-heap] [--log-ext] [--log-sound] [--log-input] [--log-thread]\n");
@@ -820,7 +822,7 @@ static void parse_list(const char *s, uint32_t *out, int *n, int max)
 static void parse(int argc, char **argv)
 {
     O.tail = 120; O.log_every = 600; O.quiet = 1; O.qpf = 6000000u;
-    O.stall_wall_ms = 60000; O.scrub_kb = 32; O.trap_max = 50;
+    O.stall_wall_ms = 60000; O.scrub_kb = 32; O.trap_max = 50; O.survey_cap = 1000;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         #define ARG() (i + 1 < argc ? argv[++i] : (usage(), (char *)0))
@@ -841,6 +843,10 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--tail")) O.tail = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--hook")) O.hooks = ARG();
         else if (!strcmp(a, "--coverage")) O.coverage = ARG();
+        else if (!strcmp(a, "--standalone")) O.standalone = 1;
+        else if (!strcmp(a, "--standalone-survey")) O.survey = 1;
+        else if (!strcmp(a, "--funcs")) O.funcs = ARG();
+        else if (!strcmp(a, "--survey-cap")) O.survey_cap = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--stall-ms")) O.stall_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--stall-wall")) O.stall_wall_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--qpf")) O.qpf = strtoul(ARG(), 0, 0);
@@ -975,7 +981,9 @@ int main(int argc, char **argv)
     char exe_abs[MAX_PATH]; GetFullPathNameA(O.exe, sizeof exe_abs, exe_abs, NULL);
     if (!SetCurrentDirectoryA(g_gamedir_abs)) rh_fatal("cannot cd to %s", g_gamedir_abs);
     retail_image_t img;
-    if (retail_map(exe_abs, &img, 1)) rh_fatal("map %s failed", exe_abs);
+    if (O.standalone && (O.survey || O.coverage || g_ntrap || g_nw)) rh_fatal("--standalone maps no retail code: nothing to survey / cover / trap / watch");
+    if (O.survey && O.coverage) rh_fatal("--standalone-survey and --coverage both trap entries: one at a time");
+    if (retail_map(exe_abs, &img, 1, O.standalone)) rh_fatal("map %s failed", exe_abs);
     layout_from_pe();
     rh_log("rhost: mapped %s edition=%s (imports %d resolved, %d stubbed) entry=%08x text=%08x+%x data=%08x..%08x\n",
            exe_abs, g_ed->tag, img.n_imports_resolved, img.n_imports_stubbed, img.entry, RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI);
@@ -1044,12 +1052,14 @@ int main(int argc, char **argv)
     rh_d3d_install(rh_boundary);
     rh_d3dpx_install();
     rh_movie_install();
-    cpuid_install();
-    int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
-    rh_log("hooks: security cookie init %d site(s)\n", nc);
+    if (!O.standalone) {   /* (these patch retail's code: the standalone maps none) */
+        cpuid_install();
+        int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
+        rh_log("hooks: security cookie init %d site(s)\n", nc);
+    }
     load_volatile();
     rh_trace_init();
-    if (!O.no_uninit) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install());
+    if (!O.no_uninit && !O.standalone) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install());
     rh_hooks_install();
     if (O.coverage) cov_install();
     AddVectoredExceptionHandler(0, fault_veh);   /* last: after the savestate tracker's, the traps', the watchpoints' */
@@ -1080,8 +1090,10 @@ int main(int argc, char **argv)
         rh_thread_snapreg(); rh_hooks_snapreg(); rh_dev_snapreg();
         if (!O.no_arena) rh_snap_module("heap", rh_heap_meta_save, rh_heap_snap_restore, rh_heap_meta_free);
     }
-    rh_scrub_after_install();                         /* retail entry points that run system COM code on its stack */
-    rh_scrub_before_install();                        /* retail call sites the port's gates mirror */
+    if (!O.standalone) {
+        rh_scrub_after_install();                     /* retail entry points that run system COM code on its stack */
+        rh_scrub_before_install();                    /* retail call sites the port's gates mirror */
+    }
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
     if (O.serve) {
@@ -1090,6 +1102,7 @@ int main(int argc, char **argv)
     }
     rh_log("rhost: frames<=%u qpf=%u realtime=%d quiet=%d audible=%d arena=%d overlay=%d fiber=%d d3dpx=%d headless=%d\n",
            O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx, O.headless);
+    if (O.standalone || O.survey) rh_sa_install(exe_abs, &img);   /* last patch: seal + audit + the trap / the survey's traps */
     host_stack_init();
     rh_dinput_frame(0);
     if (!O.record && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));

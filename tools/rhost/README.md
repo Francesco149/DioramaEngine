@@ -411,6 +411,32 @@ pacer_substep over the boot → `state_sem` identical to pure retail (then `7640
 Port code reaches OS time through `src/sysapi.h` (`g_sys`), which the hooks rebind to rhost's
 virtual clock.
 
+## Standalone — no retail code (`--standalone`, `standalone-survey`; `rh_sa.c`, docs/plans/standalone.md)
+
+OpenSummoners' recipe. **`--standalone`**: `retail_map(…, data_only)` copies the PE headers + `.rdata` `.data` `.rsrc`; `.text`
+is 0xCC except a 5-byte `jmp` at the entry of every hook of the spec (replace mode only: `rhost.py standalone_hooks()` = the
+hybrid set) — calls by address, vtables, the script tables and the port's retail call gates all land on a port through them.
+The patches that edit retail code are off (cookie, cpuid, uninit-fix, scrub-before / -after, actor-shell check); the IAT and
+the platform are as in every run. Sealed before the first instruction (image RW, never executable; `.text` RX; DEP asked) and
+audited: `<run>\standalone_audit.txt` (ranges copied / `CODE-not-copied`, every thunk, int3 vs other bytes, no 16-byte window
+of retail `.text` present, exec outside the code range, verdict). Any INT3 hit = `STANDALONE-HIT va= ret= caller= frame=`
+(+ FATAL); `rhost.py corpus --check --standalone` resolves the names (functions_ida.tsv) — the eventual gate. 2026-11-28:
+fails at once, `0x4fc75b` (CRT `start`): the CRT is unported.
+
+**`standalone-survey [--only RE] [SCEN..] [--survey-cap N]`** — the worklist in one pass (`--standalone-survey --funcs F`): retail's
+whole image runs (a hybrid run: same hooks + the standalone's entry thunks), and every other IDA entry (`--funcs`: "va size")
+traps; a hit is counted (first frame, caller kind, return address), its byte put back for one single-stepped instruction and
+re-armed, up to the cap (default 1000 per function per run), then left off. Caller kinds: `gate` (a port's retail call gate),
+`port` (host / port code calling a retail VA directly: `b_new_arr`, the entry), `retail` (only reached under unported retail
+callers), `stub` (rhost thunk pages), `sys` / `dll` (a system DLL / the game's own wuvorbis / vorbisfile calling back — their
+code is allowed in the standalone, owner 2026-11-28, and never trapped: only ys6_win_dx9.exe's). Every gate variant
+(`RH_GATE_NOTE`) counts (target, host call site) in both modes → `gates.txt`. Per scenario kept in
+`$DIORAMA_EPHE/standalone/runs/<scen>/`, aggregated over all kept → `$DIORAMA_EPHE/standalone/worklist.tsv` (va, name, size,
+FLIRT lib, cited by src/ = a port without a hook row, caller kinds, entries, scenarios, first, a retail caller, a port caller
+by host symbol) + `gates.tsv` (target, hooked?, host site, calls); `--aggregate-only` re-ranks without runs. Ranked: frontier
+(entered from port code) first, then scenarios, then bytes. The traps' exception frames land below ESP on retail's stack (as
+`coverage`'s): diagnostic, not parity (newgame-intro still ended = pure).
+
 ## Windows plumbing (separate from the siblings — all can run at once)
 
 - `ssh win` = Windows OpenSSH (PowerShell). sshd runs in session 0 (no desktop ⇒ no D3D), so

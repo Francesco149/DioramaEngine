@@ -39,6 +39,6 @@ done
 $CC -std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type ${RHOST_CFLAGS:-} -I"$S" -I"$H" "${LDF[@]}" \
     -o "$B/rhost.exe" \
     "$H"/rhost.c "$H"/rh_heap.c "$H"/rh_files.c "$H"/rh_state.c "$H"/rh_trace.c "$H"/rh_hooks.c "$H"/rh_handles.c \
-    "$H"/rh_gdi.c "$H"/rh_scrub.c "$H"/rh_dinput.c "$H"/rh_sound.c "$H"/rh_thread.c "$H"/rh_d3d.c "$H"/rh_d3dpx.c "$H"/rh_d3dprobe.c "$H"/rh_dev.c "$H"/rh_dev_movie.c "$H"/rh_dll.c "$H"/rh_snap.c "$H"/rh_serve.c "$H"/rh_movie.c "$H"/rh_uninit.c "$H"/rh_crt.c \
+    "$H"/rh_gdi.c "$H"/rh_scrub.c "$H"/rh_dinput.c "$H"/rh_sound.c "$H"/rh_thread.c "$H"/rh_d3d.c "$H"/rh_d3dpx.c "$H"/rh_d3dprobe.c "$H"/rh_dev.c "$H"/rh_dev_movie.c "$H"/rh_dll.c "$H"/rh_snap.c "$H"/rh_serve.c "$H"/rh_movie.c "$H"/rh_uninit.c "$H"/rh_crt.c "$H"/rh_sa.c \
     "${PORT_OBJS[@]}" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
 echo "built $B/rhost.exe"

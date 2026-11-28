@@ -31,6 +31,7 @@ static uint32_t gcpu_site(int k, int kind, uint32_t depth, uint32_t n, const cha
  * cpuid table stub overwrite EBX, which the port's frames (callee-saved under cdecl) may hold live */
 static uint32_t __attribute__((noinline)) gate_call_bx(uint32_t fn, uint32_t sp, const uint32_t *a, int n)
 {
+    RH_GATE_NOTE(fn);
     rh_scrub_gate(sp);
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];

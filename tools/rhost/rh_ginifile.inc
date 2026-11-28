@@ -42,6 +42,7 @@ static uint32_t gi_sp(int k, int fn, uint32_t depth, uint32_t n, int ax, const c
 /* gate_call for a callee returning in st0 (atof) */
 static double __attribute__((noinline)) gate_call_st0(uint32_t fn, uint32_t sp, const uint32_t *a, int n)
 {
+    RH_GATE_NOTE(fn);
     rh_scrub_gate(sp);
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];

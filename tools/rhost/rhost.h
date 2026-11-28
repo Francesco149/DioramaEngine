@@ -56,6 +56,10 @@ typedef struct {
     int serve, serve_port, serve_idle; uint32_t serve_until;   /* --serve PORT [--serve-idle S] [--serve-until F] (rh_serve.c) */
     const char *snap_test;           /* --snap-test A:B[:K] (rh_snap.c) */
     const char *coverage;
+    int standalone;             /* --standalone: retail's DATA only (code INT3 + entry thunks into the hooks); rh_sa.c */
+    int survey;                 /* --standalone-survey: full image, every unhooked entry of --funcs traps (rh_sa.c) */
+    const char *funcs;          /* --funcs FILE: IDA's function entries ("va size" lines; rhost.py writes it) */
+    uint32_t survey_cap;        /* --survey-cap N: entries counted per function before its trap is left off (default 1000) */
     uint32_t stall_ms;
     const char *hooks;          /* hook spec, see rh_hooks.c */
     uint32_t watch[16]; int n_watch;   /* dwords appended to each status line */
@@ -220,6 +224,15 @@ uint64_t rh_scrub_pages(void);
 
 /* rh_hooks.c */
 void rh_hooks_install(void);
+/* rh_sa.c — --standalone / --standalone-survey */
+void rh_sa_thunk(uint32_t va, void *to, const char *name);   /* a 5-byte jmp at a hooked entry (standalone, survey) */
+void rh_sa_thunks_done(void);
+void rh_sa_install(const char *exe_abs, const void *img); /* after every patch: standalone = seal + audit + the trap; survey = arm */
+void rh_sa_gate(uint32_t fn, uint32_t site);              /* a retail call gate fired: count (target, host site) */
+void rh_sa_report(void);
+extern int rh_sa_counting;                                 /* --standalone / --standalone-survey: gates are counted */
+/* every retail call gate variant (rh_hooks.c gate_call & co, noinline) notes its target and its caller's site */
+#define RH_GATE_NOTE(fn) do { if (rh_sa_counting) rh_sa_gate((fn), (uint32_t)(uintptr_t)__builtin_return_address(0)); } while (0)
 void rh_hooks_report(void);
 /* rh_crt.c */
 uint64_t crt_check_run(void (*log)(const char *fmt, ...), uint32_t nrand, int *(*retail_errno)(void));   /* → mismatches */

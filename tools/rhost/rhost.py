@@ -12,6 +12,9 @@
                                           (the pacer's full-state shadows: every 1000th call; --pacer-every 1 = all)
   rhost.py hybrid [--only RE] [--except NAME,..]  every scenario with ALL port functions replacing retail → must equal expected.json
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
+  rhost.py corpus --check --standalone    the standalone gate: zero retail code (data sections only), = pure retail
+  rhost.py standalone-survey [--only RE]  the standalone's worklist: hybrid + every other retail entry trapped/counted
+                                          → $DIORAMA_EPHE/standalone/worklist.tsv, gates.tsv
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
   rhost.py record NAME [--from SCEN]      HUMAN PLAY on the Windows desktop (realtime) → trace; --from SCEN = start
                                           with the saves SCEN ends with (load them at the title); --ini S.K=V
@@ -331,6 +334,14 @@ def rhost_args(a, run_win, trace_win, edition):
             args += [flag, str(v)]
     if getattr(a, "coverage_file", None):
         args += ["--coverage", f"{run_win}\\coverage_in.txt"]
+    if getattr(a, "standalone", False):
+        args += ["--standalone"]
+    if getattr(a, "survey", False):
+        args += ["--standalone-survey"]
+        if getattr(a, "survey_cap", None):
+            args += ["--survey-cap", str(a.survey_cap)]
+    if getattr(a, "funcs_file", None):
+        args += ["--funcs", f"{run_win}\\funcs_in.txt"]
     if getattr(a, "show", False):
         args += ["--show"]
     if getattr(a, "d3d", False):
@@ -368,6 +379,8 @@ def make_batch(a, runs, tag):
                 apply_ini(os.path.join(rdir, INI_REL), over)
         if getattr(a, "coverage_file", None):
             shutil.copy(a.coverage_file, os.path.join(rdir, "coverage_in.txt"))
+        if getattr(a, "funcs_file", None):
+            shutil.copy(a.funcs_file, os.path.join(rdir, "funcs_in.txt"))
         args = rhost_args(a, run_win, trace_win, ed)
         open(os.path.join(rdir, "argv.json"), "w").write(json.dumps(args))
         ps_args = ",".join("'" + x.replace("'", "''") + "'" for x in args)
@@ -529,8 +542,25 @@ def cmd_corpus(a):
     a.d3d = True   # the D3D stream is part of the expected outcome
     names = all_scenarios(a.only)
     runs = resolve_runs(names)
-    batch, bdir, res, out = run_batch(a, runs, "corpus", fetch=("rhost.log",))
+    if getattr(a, "standalone", False):   # the eventual gate: zero retail code, the same outcome as pure retail
+        if a.bless:
+            raise SystemExit("--standalone checks against the pure-retail expected.json: no --bless")
+        if a.hook:
+            raise SystemExit("--standalone carries its own hook set (standalone_hooks()): drop --hook")
+        a.hook = ",".join("replace:" + h for h in standalone_hooks())
+        a.funcs_file = write_funcs(a.edition)
+    batch, bdir, res, out = run_batch(a, runs, "corpus-standalone" if getattr(a, "standalone", False) else "corpus",
+                                      fetch=("rhost.log",) + (("gates.txt", "standalone_audit.txt") if getattr(a, "standalone", False) else ()))
     print_results(res, names)
+    if getattr(a, "standalone", False):
+        fns = Funcs(a.edition)
+        for n in names:
+            p = os.path.join(bdir, n, "rhost.log")
+            for l in open(p, errors="replace") if os.path.exists(p) else ():
+                m = re.match(r"STANDALONE-HIT va=([0-9a-f]{8}) ret=([0-9a-f]{8}) caller=(\S+) frame=(\d+)", l)
+                if m:
+                    print(f"  {n}: reached retail code at {m.group(1)} {fns.label(int(m.group(1), 16))} "
+                          f"(caller {m.group(3)} ret {m.group(2)} {fns.label(int(m.group(2), 16)) if m.group(3) == 'retail' else ''}) frame {m.group(4)}")
     done = sum(1 for n in names if res.get(n, {}).get("complete") == "1")
     print(f"CORPUS: {done}/{len(names)} complete; results in {bdir}")
     keys = EXPECTED_KEYS
@@ -671,6 +701,198 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "chan_clear", "act_blend", "mot_take_off", "mot_dust", "mot_attack", "mot_push", "mot_cmp", "ps_equipped",
                  "enemy5_ai", "enemy11_ai", "enemy50_ai", "enemy51_ai", "enemy52_ai", "enemy55_ai", "enemy60_ai", "enemy_ai14", "enemy_ai15", "enemy_ai16", "enemy_ai17", "enemy_ai31", "enemy_ai32", "enemy_ai36", "enemy_ai39", "enemy_ai44",
                  "enemy_ai3", "enemy_ai7", "enemy_ai9", "enemy_ai10", "enemy_ai21", "enemy_ai26", "enemy_ai30", "enemy_ai35", "enemy_ai42", "enemy_ai12", "enemy_ai13", "enemy_ai19", "enemy_ai24", "enemy_ai25", "enemy_ai40", "enemy_ai62", "enemy_ai63", "enemy_ai71", "enemy_ai72", "ray_cast_b", "mesh_ray_b", "ai_take_off", "ai_children", "ang_from_deg", "enemy_stats", "emel_add", "gold_add", "fx_end_owned", "vec_xz_unit", "actor_place", "fx_attach", "ai_prestep", "ai_event", "ai_hit", "ai_die", "actors_fell", "gs_play", "gs_play_at", "gs_effect_load", "gs_queue_play", "gs_queue_play_at", "gs_slot_alloc", "gs_bank_restore", "gs_bank_load", "gs_bank_create", "gs_voice_ctor", "gs_voice_init", "gs_eax_query", "gs_wave_load", "gs_wave_free", "gs_wave_upload", "enemy_ai4", "enemy_ai8", "enemy_ai22", "enemy_ai23", "enemy_ai33", "enemy_ai48", "enemy_ai64", "enemy_ai65", "enemy_ai66", "enemy_ai67", "enemy_ai59", "enemy_ai68", "enemy_ai41", "enemy_ai69", "enemy_ai70", "enemy_ai18", "enemy_ai28", "enemy_ai29", "enemy_ai38", "enemy_ai45", "enemy_ai49", "fx_spawn", "fx_place", "psys_init", "psys_ring", "rand_cone", "vec_turn", "basis_from", "rot_axes", "fx_rscale", "effect_new", "particle_new", "gobase_init", "dmg_roll", "dmg_player", "dmg_ally", "hurt_player", "hurt_actor", "boost_add", "dmg_number", "pad_cue", "particle_hit", "exp_award", "hp_add", "hp_hud", "hit_stop", "xx_item_update", "xx_wakes_update", "xx_mirror_update", "ripple_spawn_turned", "ripple_spawn"]
+
+
+def standalone_hooks():
+    """the standalone's hook set: every hybrid port (replace mode; their entries get the standalone's jmp thunks).
+    The CRT joins it once ported (docs/plans/standalone.md step 3)."""
+    return list(REPLACE_HOOKS)
+
+
+def write_funcs(edition):
+    """IDA's function entries ("va size") for --funcs (thunk size checks, the survey's traps)"""
+    tsv = os.path.join(IDA_DIR, edition or "dx9", "functions_ida.tsv")
+    out = os.path.join(LOCAL_RUNS, "funcs_in.txt")
+    os.makedirs(LOCAL_RUNS, exist_ok=True)
+    open(out, "w").write("".join(f"{r[0]} {r[1]}\n" for r in (l.split("\t") for l in open(tsv).readlines()[1:])))
+    return out
+
+
+class Funcs:
+    """functions_ida.tsv: name / size / FLIRT flag by VA, the containing function of any code address"""
+    def __init__(self, edition=None):
+        import bisect
+        self._bisect = bisect
+        rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(IDA_DIR, edition or "dx9", "functions_ida.tsv")).readlines()[1:]]
+        self.by = {int(r[0], 16): (int(r[1]), r[2], r[3] == "1") for r in rows}
+        self.vas = sorted(self.by)
+
+    def containing(self, va):
+        i = self._bisect.bisect_right(self.vas, va) - 1
+        if i >= 0 and va < self.vas[i] + max(1, self.by[self.vas[i]][0]):
+            return self.vas[i]
+        return None
+
+    def label(self, va):
+        f = self.containing(va)
+        if f is None:
+            return "(no IDA function)"
+        return self.by[f][1] + (f"+{va - f:x}" if va != f else "")
+
+
+def host_symbols():
+    """rhost.exe's own symbols (gate call sites → the b_* wrapper that made them)"""
+    exe = os.path.join(BUILD, "rhost.exe")
+    try:
+        out = subprocess.run(["i686-w64-mingw32-nm", "-n", exe], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return lambda va: "?"
+    syms = []
+    for l in out.splitlines():
+        p = l.split()
+        if len(p) == 3 and p[1] in "tT":
+            syms.append((int(p[0], 16), p[2].lstrip("_")))
+    import bisect
+    keys = [s[0] for s in syms]
+
+    def name(va):
+        i = bisect.bisect_right(keys, va) - 1
+        return f"{syms[i][1]}+{va - syms[i][0]:x}" if i >= 0 else "?"
+    return name
+
+
+def src_cited():
+    """retail VAs the port cites (FUN_00xxxxxx in src/): a function the survey reaches that is cited has a port but no hook row"""
+    cited = set()
+    sd = os.path.join(ROOT, "src")
+    for fn in os.listdir(sd):
+        if fn.endswith((".c", ".h")):
+            cited.update(int(m, 16) for m in re.findall(r"FUN_00([0-9a-f]{6})", open(os.path.join(sd, fn), errors="replace").read()))
+    return cited
+
+
+SA_DIR = os.path.join(EPHE, "standalone")
+
+
+def cmd_standalone_survey(a):
+    """the standalone's worklist in one pass per scenario: hybrid hook set + the standalone's entry thunks, every other IDA
+    function entry traps (counted up to --survey-cap, then off); per-scenario results kept in $DIORAMA_EPHE/standalone/runs/,
+    the worklist aggregated over every scenario kept there → $DIORAMA_EPHE/standalone/worklist.tsv (+ gates.tsv)"""
+    names = a.scenarios or all_scenarios(a.only)
+    if not a.aggregate_only:
+        a.hook = ",".join("replace:" + h for h in standalone_hooks())
+        a.survey = True
+        a.funcs_file = write_funcs(a.edition)
+        runs = resolve_runs(names)
+        batch, bdir, res, out = run_batch(a, runs, "sasurvey", fetch=("rhost.log", "survey.txt", "gates.txt"))
+        print_results(res, names)
+        for n in names:
+            src = os.path.join(bdir, n)
+            if not os.path.exists(os.path.join(src, "survey.txt")):
+                print(f"  {n}: no survey.txt (see {src}/rhost.log)")
+                continue
+            dst = os.path.join(SA_DIR, "runs", n)
+            os.makedirs(dst, exist_ok=True)
+            for f in ("survey.txt", "gates.txt", "rhost.log"):
+                if os.path.exists(os.path.join(src, f)):
+                    shutil.copy(os.path.join(src, f), os.path.join(dst, f))
+            json.dump(res.get(n, {}), open(os.path.join(dst, "result.json"), "w"))
+        if not a.keep:   # disk hygiene: the per-scenario files are kept in SA_DIR; the batch (appdata copies etc.) goes
+            shutil.rmtree(bdir, ignore_errors=True)
+            ssh_win(f"Remove-Item -Recurse -Force '{WROOT}\\runs\\{batch}' -ErrorAction SilentlyContinue")
+    return survey_aggregate(a)
+
+
+def survey_aggregate(a):
+    rd = os.path.join(SA_DIR, "runs")
+    scen = sorted(d for d in os.listdir(rd) if os.path.exists(os.path.join(rd, d, "survey.txt"))) if os.path.isdir(rd) else []
+    if not scen:
+        raise SystemExit("no survey results yet")
+    fns, cited, hsym = Funcs(a.edition), src_cited(), host_symbols()
+    hooked = {}
+    W = {}   # va → dict
+    G = {}   # (target, site) → [calls, scenarios, first]
+    for n in scen:
+        d = os.path.join(rd, n)
+        for l in open(os.path.join(d, "rhost.log"), errors="replace"):
+            m = re.match(r"hook replace:(\S+) @([0-9a-f]{8})", l)
+            if m:
+                hooked[int(m.group(2), 16)] = m.group(1)
+        for l in open(os.path.join(d, "survey.txt")):
+            if l.startswith("#"):
+                continue
+            va, ent, first, kinds, ret, rret, pret = l.split()
+            va = int(va, 16)
+            w = W.setdefault(va, {"entries": 0, "scen": [], "first": None, "kinds": set(), "rret": 0, "pret": 0})
+            w["entries"] += int(ent)
+            w["scen"].append(n)
+            if w["first"] is None or int(first) < w["first"][1]:
+                w["first"] = (n, int(first))
+            w["kinds"].update(kinds.split(","))
+            w["rret"] = w["rret"] or int(rret, 16)
+            w["pret"] = w["pret"] or int(pret, 16)
+        gp = os.path.join(d, "gates.txt")
+        for l in open(gp) if os.path.exists(gp) else ():
+            if l.startswith("#"):
+                continue
+            t, site, calls, first = l.split()
+            g = G.setdefault((int(t, 16), int(site, 16)), [0, [], None])
+            g[0] += int(calls)
+            g[1].append(n)
+            if g[2] is None:
+                g[2] = (n, int(first))
+    cap = a.survey_cap or 1000
+
+    def gate_kind(t):   # hooked = a port's thunk; entry = an unhooked function (trapped: in the worklist); inside = a body
+        return "hooked" if t in hooked else "entry" if t in fns.by else "inside"   # (a jump-table case: never trapped by the survey)
+    rows = []
+    for va, w in W.items():
+        size, name, lib = fns.by.get(va, (0, "?", False))
+        rows.append((va, name, size, lib, w))
+    # rank: the standalone's frontier first (reached from a port function: gate / direct), then by scenarios, then bytes
+    front = lambda w: bool(w["kinds"] & {"gate", "port", "stub", "sys", "dll"})
+    rows.sort(key=lambda r: (not front(r[4]), -len(r[4]["scen"]), -r[2]))
+    os.makedirs(SA_DIR, exist_ok=True)
+    wl = os.path.join(SA_DIR, "worklist.tsv")
+    with open(wl, "w") as f:
+        f.write("va\tname\tsize\tlib\tcited\tcallers\tentries\tn_scen\tfirst\tretail_caller\tport_caller\tscenarios\n")
+        for va, name, size, lib, w in rows:
+            ent = w["entries"]
+            f.write(f"{va:08x}\t{name}\t{size}\t{int(lib)}\t{int(va in cited)}\t{','.join(sorted(w['kinds']))}\t{ent}\t"
+                    f"{len(w['scen'])}\t{w['first'][0]}@{w['first'][1]}\t"
+                    f"{fns.label(w['rret']) if w['rret'] else ''}\t{hsym(w['pret']) if w['pret'] else ''}\t{','.join(w['scen'])}\n")
+    gt = os.path.join(SA_DIR, "gates.tsv")
+    gl = sorted(G.items(), key=lambda kv: -kv[1][0])
+    with open(gt, "w") as f:
+        f.write("target\ttarget_name\ttarget_kind\ttarget_hooked\tsite\tcalls\tn_scen\tfirst\n")
+        for (t, site), (calls, sc, first) in gl:
+            f.write(f"{t:08x}\t{fns.label(t)}\t{gate_kind(t)}\t{hooked.get(t, '')}\t{hsym(site)}\t{calls}\t{len(sc)}\t{first[0]}@{first[1]}\n")
+    # summary
+    lib_rows = [r for r in rows if r[3]]
+    game_rows = [r for r in rows if not r[3]]
+    print(f"\nSTANDALONE SURVEY over {len(scen)} scenario(s): {', '.join(scen)}")
+    print(f"  retail functions still reached: {len(rows)} = {sum(r[2] for r in rows)} bytes "
+          f"(game {len(game_rows)} / {sum(r[2] for r in game_rows)} B; CRT/library (FLIRT) {len(lib_rows)} / {sum(r[2] for r in lib_rows)} B)")
+    fr = [r for r in rows if front(r[4])]
+    print(f"  frontier (entered from port code: gate / direct / stub / callback): {len(fr)} = {sum(r[2] for r in fr)} B; "
+          f"only under unported retail callers: {len(rows) - len(fr)}")
+    cr = [r for r in rows if r[0] in cited]
+    print(f"  cited by src/ (a port exists, no hook row): {len(cr)} = {sum(r[2] for r in cr)} B")
+    tg = {t for (t, _) in G}
+    ug = {t for t in tg if t not in hooked}
+    ins = sorted(t for t in ug if gate_kind(t) == "inside")
+    print(f"  retail call gates fired: {len(G)} (target, site) pairs, {sum(v[0] for v in G.values())} calls, {len(tg)} targets: "
+          f"{len(tg) - len(ug)} hooked (ports), {len(ug) - len(ins)} unhooked entries (in the worklist), {len(ins)} inside a function "
+          f"(jump-table case bodies the survey does not trap; the standalone would): "
+          + ", ".join(sorted({fns.label(fns.containing(t) or t) for t in ins})))
+    print(f"  entries capped at {cap} per function per scenario")
+    print(f"\n  top {a.top} (frontier first, then by scenarios, then bytes):")
+    print(f"  {'va':8s} {'size':>6s} {'lib':3s} {'cite':4s} {'callers':18s} {'entries':>8s} {'scen':>4s} {'first':24s} name")
+    for va, name, size, lib, w in rows[:a.top]:
+        print(f"  {va:08x} {size:6d} {'L' if lib else '':3s} {'C' if va in cited else '':4s} {','.join(sorted(w['kinds'])):18s} "
+              f"{w['entries']:8d} {len(w['scen']):4d} {w['first'][0] + '@' + str(w['first'][1]):24s} {name}")
+    print(f"\n→ {wl}\n→ {gt}")
+    return 0
 
 
 def cmd_hybrid(a):
@@ -866,7 +1088,9 @@ def main():
     p = sub.add_parser("det"); p.add_argument("scenario"); p.add_argument("-n", type=int, default=3)
     p.add_argument("--calibrate", action="store_true"); common(p); p.set_defaults(fn=cmd_det)
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
-    p.add_argument("--check", action="store_true"); common(p); p.set_defaults(fn=cmd_corpus)
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--standalone", action="store_true", help="retail's DATA only (no retail code): the standalone gate (docs/plans/standalone.md)")
+    common(p); p.set_defaults(fn=cmd_corpus)
     p = sub.add_parser("verify"); p.add_argument("--only")
     p.add_argument("--pacer-every", type=int, default=1000, help="compare every Nth call of the pacer's full-state shadows (1 = all)")
     common(p); p.set_defaults(fn=cmd_verify)
@@ -875,6 +1099,13 @@ def main():
     common(p); p.set_defaults(fn=cmd_hybrid)
     p = sub.add_parser("snap-check"); p.add_argument("--only"); p.add_argument("--passes", type=int, default=2)
     common(p); p.set_defaults(fn=cmd_snap_check)
+    p = sub.add_parser("standalone-survey", help="the standalone's ranked worklist (every retail function the corpus still runs)")
+    p.add_argument("--only"); p.add_argument("scenarios", nargs="*")
+    p.add_argument("--survey-cap", type=int, default=1000, help="entries counted per function per run (then its trap is off)")
+    p.add_argument("--top", type=int, default=40)
+    p.add_argument("--aggregate-only", action="store_true", help="no runs: rebuild the worklist from the kept per-scenario results")
+    p.add_argument("--keep", action="store_true", help="keep the batch dirs (default: deleted, the results are kept in $DIORAMA_EPHE/standalone)")
+    common(p); p.set_defaults(fn=cmd_standalone_survey)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)

@@ -33,6 +33,7 @@ static uint32_t an_ctx(int k, int kind, const char *what)
 /* gate_call with EDX too (0x43d210 takes the handle in ECX, the header in EDX) */
 static uint32_t __attribute__((noinline)) gate_call_cd(uint32_t fn, uint32_t sp, uint32_t ecx, uint32_t edx, const uint32_t *a, int n)
 {
+    RH_GATE_NOTE(fn);
     rh_scrub_gate(sp);
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];

@@ -467,6 +467,7 @@ static void gc_pop(void) { g_gc_n--; }
 static uint32_t flush_esp(uint32_t entry) { return ((entry - 4) & ~7u) - 0x410; }
 static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)
 {
+    RH_GATE_NOTE(fn);
     rh_scrub_gate(sp);                          /* zero retail's dead stack below the call */
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];
@@ -2279,6 +2280,7 @@ static long g_hts[24];   /* [20] hit starts */    /* tests (hooked) player actor
                           * crit-fx crit-se crit-text spark se number particle */
 static uint32_t __attribute__((noinline)) gate_call_esi(uint32_t fn, uint32_t sp, uint32_t esi, const uint32_t *a, int n)
 {
+    RH_GATE_NOTE(fn);
     rh_scrub_gate(sp);
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];
@@ -6753,11 +6755,11 @@ void rh_hooks_install(void)
     for (int k = 0; k < AS_N; k++)   /* GoActor's template states (src/gactor.c) */
         H[H_ASHELL + k] = (hook_t){ "actor_shell", g_actor_shells[k].va, 0, NULL, NULL, rep_actor, .entry = 1 };
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
-    if (!O.hooks) return;
+    if (!O.hooks) { if (O.standalone || O.survey) rh_fatal("--standalone / --standalone-survey need the hook spec (rhost.py standalone_hooks())"); return; }
     mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
     bind_port();
     check_port_tables();
-    check_actor_shells();
+    if (!O.standalone) check_actor_shells();   /* (reads retail's code: the standalone maps none) */
     build_common();
     char *b = strdup(O.hooks);   /* a full hybrid spec runs past 1 KB */
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
@@ -6776,6 +6778,11 @@ void rh_hooks_install(void)
             h->every = every;
             if (!h->mode) continue;
             void *stub = entry_stub((int)(h - H));
+            if (O.standalone) {   /* no retail code: a jmp thunk at the entry is the only way in (calls, slots, by address, gates) */
+                if (h->mode != 2) rh_fatal("hook %s: --standalone runs no retail code to shadow", name);
+                rh_sa_thunk(h->va, stub, h->name);
+                continue;
+            }
             int n = redirect_calls_chain(h->va, stub);
             if (h->tail) n += redirect_jumps(h->va, stub);
             if (h->entry && h->mode == 2) {
@@ -6785,12 +6792,14 @@ void rh_hooks_install(void)
                 q[0] = 0xE9;
                 *(int32_t *)(q + 1) = (int32_t)((uint32_t)(uintptr_t)stub - (h->va + 5));
             }
+            if (O.survey && h->mode == 2) rh_sa_thunk(h->va, stub, h->name);   /* the survey: the standalone's entry thunks too */
             rh_log("hook %s:%s @%08x every=%u: %d call sites%s\n", mode, name, h->va, every, n, h->entry && h->mode == 2 ? " + the entry" : "");
             if (!n && !(h->entry && h->mode == 2)) rh_fatal("hook %s: no direct call sites%s", name, h->entry ? " (entry hooks: replace only)" : "");
         }
         if (!found) rh_fatal("unknown hook %s", name);
     }
     free(b);
+    if (O.standalone || O.survey) rh_sa_thunks_done();
 }
 
 void rh_hooks_report(void)

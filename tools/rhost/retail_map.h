@@ -16,12 +16,42 @@
 #define RETAIL_HOLE_DEFINE \
     __attribute__((aligned(4096))) char g_retail_hole[0x600000];
 
+/* every byte range a map took from the FILE (--standalone's audit: none may be code) */
+typedef struct { char name[9]; uint32_t va, len, ch; int copied; } retail_range_t;
+#define RETAIL_MAX_RANGES 24
 typedef struct {
     uint8_t *base;
     uint32_t size;
     uint32_t entry;
     int n_imports_resolved, n_imports_stubbed;
+    retail_range_t r[RETAIL_MAX_RANGES]; int nr;   /* data-only maps: the headers + each section, copied or not (code) */
 } retail_image_t;
+
+/* a section that holds or may run code: never copied by a data-only map */
+#define RETAIL_SEC_CODE(ch) (((ch) & (IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE)) != 0)
+
+/* --standalone (OpenSummoners' retail_copy_data): the PE headers + every NON-code section of the file into `base`, each
+ * range noted in `out`; code sections are left as `fill` bytes (INT3) */
+static void retail_copy_data(const uint8_t *file, uint8_t *base, retail_image_t *out, uint8_t fill)
+{
+    IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(file + ((IMAGE_DOS_HEADER *)file)->e_lfanew);
+    memcpy(base, file, nt->OptionalHeader.SizeOfHeaders);
+    out->nr = 0;
+    retail_range_t *h = &out->r[out->nr++];
+    snprintf(h->name, sizeof h->name, "(hdr)"); h->va = (uint32_t)(uintptr_t)base; h->len = nt->OptionalHeader.SizeOfHeaders;
+    h->ch = 0; h->copied = 1;
+    IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections && out->nr < RETAIL_MAX_RANGES; i++) {
+        uint32_t raw = sec[i].SizeOfRawData, vs = sec[i].Misc.VirtualSize ? sec[i].Misc.VirtualSize : raw;
+        if (raw > vs) raw = vs;
+        retail_range_t *r = &out->r[out->nr++];
+        memcpy(r->name, sec[i].Name, 8); r->name[8] = 0;
+        r->va = (uint32_t)(uintptr_t)base + sec[i].VirtualAddress; r->len = vs; r->ch = sec[i].Characteristics;
+        r->copied = !RETAIL_SEC_CODE(sec[i].Characteristics);
+        if (r->copied) { if (raw) memcpy(base + sec[i].VirtualAddress, file + sec[i].PointerToRawData, raw); }
+        else memset(base + sec[i].VirtualAddress, fill, vs);
+    }
+}
 
 static void __cdecl retail_unresolved_import(void)
 {
@@ -29,7 +59,8 @@ static void __cdecl retail_unresolved_import(void)
     ExitProcess(99);
 }
 
-static int retail_map(const char *path, retail_image_t *out, int resolve_imports)
+/* data_only: --standalone's map (retail_copy_data: no code section copied, the code range INT3) */
+static int retail_map(const char *path, retail_image_t *out, int resolve_imports, int data_only)
 {
     FILE *f = fopen(path, "rb");
     if (!f) { fprintf(stderr, "open %s failed\n", path); return -1; }
@@ -66,12 +97,16 @@ static int retail_map(const char *path, retail_image_t *out, int resolve_imports
         fprintf(stderr, "VirtualAlloc @%08x size %08x failed (got %p, err %lu)\n", ib, sz, base, GetLastError());
         return -1;
     }
-    memcpy(base, file, nt->OptionalHeader.SizeOfHeaders);
-    IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
-    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
-        uint32_t raw = sec[i].SizeOfRawData;
-        if (raw > sec[i].Misc.VirtualSize && sec[i].Misc.VirtualSize) raw = sec[i].Misc.VirtualSize;
-        if (raw) memcpy(base + sec[i].VirtualAddress, file + sec[i].PointerToRawData, raw);
+    if (data_only) retail_copy_data(file, base, out, 0xCC);
+    else {   /* pure / hybrid: the whole image, code included */
+        memcpy(base, file, nt->OptionalHeader.SizeOfHeaders);
+        IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+        for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+            uint32_t raw = sec[i].SizeOfRawData;
+            if (raw > sec[i].Misc.VirtualSize && sec[i].Misc.VirtualSize) raw = sec[i].Misc.VirtualSize;
+            if (raw) memcpy(base + sec[i].VirtualAddress, file + sec[i].PointerToRawData, raw);
+        }
+        out->nr = 0;
     }
     out->n_imports_resolved = out->n_imports_stubbed = 0;
     IMAGE_DATA_DIRECTORY *idd = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];

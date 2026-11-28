@@ -44,12 +44,18 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
 - 1,811 retail functions cited, 76.65% of the game's code bytes (`docs/STATUS.md`); 1,363 replace retail in the hybrid,
   24/24 scenarios = pure.
 - The corpus still reaches ~60 unported game functions (10 KB; the last coverage pass, legs 1–9) plus the CRT and every
-  retail call gate's target. No `--standalone` mode yet.
+  retail call gate's target. `--standalone` + the survey: step 1.
 
 ## Steps
-1. ☐ `--standalone` skeleton: data-only image + INT3 + the "reached retail code" handler; run newgame-intro, record the
-   first hit. Measure the full list (each run continues past a hit in a diagnostic mode that logs and returns through a
-   gate, to rank the worklist in one pass).
+1. ☑ `--standalone` skeleton (2026-11-28, `tools/rhost/rh_sa.c`, README "Standalone"): data-only image + INT3 + the entry
+   thunks of the 1,476 hook rows + the "reached retail code" handler + seal / audit (verdict OK). `corpus --check
+   --standalone` = the eventual gate; first hit today (newgame-intro; the entry, so any scenario): `0x4fc75b` (CRT `start`, frame 0). The full list:
+   `rhost.py standalone-survey` (hybrid + the standalone's thunks, every other IDA entry traps, counted, re-armed) →
+   **worklist `$DIORAMA_EPHE/standalone/worklist.tsv`** (+ `gates.tsv`). Corpus (24): 380 retail functions still run =
+   63,389 B (game 178 / 18.7 KB, CRT/library 202 / 44.7 KB); frontier (entered from port code) 63 = 10.9 KB (game 35 /
+   7.7 KB, CRT 28 / 3.2 KB); 47 of the 380 (11.8 KB) already cited by `src/` (a port, no hook row: `wndproc_408820`, the
+   VFS mounts, `ani_load`, `unpack_load`…); gates: 311 targets, 240 hooked, 48 unhooked entries, 23 jump-table case bodies
+   inside `xx_update` 0x4ae610 (`b_xx_state`). The survey runs ended = pure in all 24 (state_sem).
 2. ☐ Port down the worklist (subagent drafts, the hybrid stays the per-function gate); retire gates as their targets land.
 3. ☐ The CRT port (heap first: its block placement is visible in the state hash).
 4. ☐ `corpus --check --standalone` green on the boot scenarios, then all.
