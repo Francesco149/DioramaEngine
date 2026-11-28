@@ -23,8 +23,14 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
    moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
    you learned, what the tool lacked.
 
-One command at a time per run (a run is locked while a command works). Give shell calls a timeout above a search's
-`--time-limit` (default 60 s + refine; 300 s is safe).
+One command at a time per run (a run is locked while a command works).
+
+**No call blocks longer than 4 minutes** (your prompt cache lives ~5: a longer wait makes your next turn re-read
+everything uncached). Every rd command runs detached; past `RD_CALL_BUDGET` (240 s) it prints
+`⏳ PENDING: job ID … rd wait ID` and exits 75 while the command keeps going. Then call `rd wait ID` (same cap) — never
+`sleep`, never re-run the command, never put a shell timeout under 300 s on an rd call. A run that is busy says which job
+holds it. For any other long command (rhost.py, make): `tools/job run -- CMD…` / `tools/job wait ID`. Prefer several
+short searches (`--time-limit 60–180`, `--apply-best`) over one long one.
 
 ## Commands
 
@@ -44,6 +50,7 @@ rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd re
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best] [--greed G]] [--hold N [--hold-actions SPEC ..]]
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
+rd wait JOB                                                                # the rest of a PENDING command
 rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
 rd endsave R        rd file R NAME        rd stop R        rd ls
 ```
@@ -91,7 +98,9 @@ holds, then spends `--refine` seconds shortening the path.
   `sp` camp menu, `sh` walk, `s`/`d` or `1 2 3` swords, `esc` menu. Enter / Backspace roles unknown.
 - Moves: `Z Z Z` combo; `X` then `Z` while rising = up-thrust, while falling = down-thrust (needed vs shelled / ground
   foes); dash = tap toward facing, release, pause, then `Z` (dash attack) or `Z+X` same frame (dash jump: longest jump;
-  search for the timing).
+  search for the timing). [OWNER] Dash jumps are also the fast way to travel and to dodge while attacking: tap a
+  direction, wait ~12–30 frames (200–500 ms), Z+X → a boosted jump that way (`mechanics.md` §1b); put dash-jump macros
+  in `--actions` for long walks and fights.
 - Boot [RD]: map 0 at boot, the title at ~frame 444 (`map == 1`); `Z` repeatedly at the title went to `map == 33`
   (new-game path) within ~70 frames. Logo / opening movies come first (they are frames, not skippable as far as known).
 - Named state (`tools/drive/vars.json`) [RD t1/t2]: `map` (record index: 22 = field-menus' area at frame 2000), `px pz`

@@ -18,7 +18,10 @@ rebuilt by replaying it.
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
     rd endsave R                the FALCOM\ys6_win tree (saves) this run's session holds → save:DIGEST for the next run
     rd file R NAME [--force]    tests/scenarios/NAME/trace.jsonl (then: rhost.py corpus --only NAME --bless / hybrid)
-    rd stop R | rd ls
+    rd stop R | rd ls | rd wait JOB
+
+Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 240 s: an agent's prompt cache
+lives ~5 min): past it rd prints `PENDING … rd wait JOB` and exits 75; the command keeps going (tools/job.py).
 
 Hosts (RD_HOST, fixed per run at `rd new`): win (default; ssh $RHOST_WIN, default win-wifi; sessions WMI-started in
 session 0) | wine (local, exploration only: wine's D3DX / glyphs differ from Windows). Method and the full reference:
@@ -47,6 +50,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "rhost"))
 if "RHOST_WIN" not in os.environ:
     os.environ["RHOST_WIN"] = "win-wifi"                       # rd's default box until `win` is the wired name again
 import rhost as RH  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import job as JOB  # noqa: E402
 
 EPHE = RH.EPHE
 DRIVE = os.path.join(EPHE, "drive")
@@ -1112,7 +1117,9 @@ class Run:
                 fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:
                 self.lock.close()
-                raise SystemExit(f"run {name} is busy: another rd command is working on it — wait for it")
+                js = [j for j in JOB.running_for("rd_run", name) if j != os.environ.get("JOB_ID")]
+                raise SystemExit(f"run {name} is busy: " + (f"job {js[-1]} holds it — `rd wait {js[-1]}`" if js else
+                                                           "another rd command is working on it — wait for it"))
         self.meta_p, self.sess_p, self.movie_p = (os.path.join(self.dir, f) for f in ("meta.json", "session.json", "movie.jsonl"))
         self.meta = json.load(open(self.meta_p)) if os.path.exists(self.meta_p) else {"checkpoints": {}, "poked": False}
         self.movie = Movie.load(self.movie_p) if os.path.exists(self.movie_p) else Movie()
@@ -2450,6 +2457,10 @@ def cmd_ls(a):
               f"{'live' if live else '-':5s} {' '.join(sorted(m.get('checkpoints', {})))}")
 
 
+def call_budget():
+    return float(os.environ.get("RD_CALL_BUDGET", os.environ.get("JOB_BUDGET", "240")))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -2495,6 +2506,8 @@ def main():
     p = sp.add_parser("file"); p.add_argument("run"); p.add_argument("name"); p.add_argument("note", nargs="*"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_file)
     p = sp.add_parser("stop"); p.add_argument("run"); p.set_defaults(fn=cmd_stop)
     sp.add_parser("ls").set_defaults(fn=cmd_ls)
+    p = sp.add_parser("wait", help="the rest of a PENDING command's output (same budget)"); p.add_argument("job")
+    p.set_defaults(fn=lambda a: JOB.wait(a.job, call_budget(), hint=f"rd wait {a.job}"))
     p = sp.add_parser("map", help="names [--lo --hi] | exits [--all] | actors | dialog")
     p.add_argument("run"); p.add_argument("what", choices=("names", "exits", "actors", "dialog"))
     p.add_argument("--lo", type=int); p.add_argument("--hi", type=int); p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_map)
@@ -2512,6 +2525,12 @@ def main():
         else:
             argv.append(t); i += 1
     a = ap.parse_args(argv)
+    if not os.environ.get("RD_INNER") and a.cmd not in ("wait", "ls", "lint"):
+        # detached: a budget-capped call; `rd wait JOB` continues (tools/job.py)
+        env = dict(os.environ, RD_INNER="1")
+        sys.exit(JOB.run([sys.executable, "-u", os.path.abspath(__file__)] + argv, call_budget(),
+                         label="rd " + " ".join(argv)[:110], env=env, meta={"rd_run": getattr(a, "run", None)},
+                         hint="rd wait {id}"))
     try:
         sys.exit(a.fn(a) or 0)
     except SessionEnded:

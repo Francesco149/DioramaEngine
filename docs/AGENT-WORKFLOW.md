@@ -112,6 +112,12 @@ REPORT
 Changed paths; tests/results; artifacts; unresolved evidence. Short and factual.
 ```
 
+Every packet also carries the **call budget** (2026-11-28, owner): a subagent's prompt cache lives ~5 minutes, so no
+tool call may block longer than ~4 — a longer one makes the next turn re-read the whole context uncached. Long
+commands go through `tools/job run -- CMD…` (detached; streams up to 240 s, then `PENDING`, exit 75) and
+`tools/job wait ID`; `rd` does this by itself (`rd wait ID`). Never `sleep` to wait, never a Bash `run_in_background`
+the worker cannot be woken from.
+
 For parity-exact work, add:
 
 ```text
