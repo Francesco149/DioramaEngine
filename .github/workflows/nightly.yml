@@ -1,0 +1,119 @@
+# Nightly build → single rolling 'nightly' pre-release (as ../OpenSummoners).
+#
+# Dispatched (workflow_dispatch) by tools/ci/daily_build.py — the post-commit hook — when the standalone gate
+# passes, master has new commits and the last nightly is > 24 h old (owner rule 2026-11-28), or by hand
+# (`gh workflow run nightly.yml`). No cron: GitHub disables scheduled workflows after 60 days without
+# activity, and an unchanged tree rebuilt every night is noise.
+#
+# GUARD FIRST: tools/ci/standalone_ready must say ready (the product exe is declared and
+# `rhost.py corpus --check --standalone` passed on exactly these inputs; docs/plans/standalone.md). Until the
+# standalone exists this workflow fails at the guard, so a manual dispatch cannot publish a build that runs
+# retail code.
+#
+# Cross-compiles with mingw in the lean `.#ci` Nix shell (NO game assets: the port reads the user's own files
+# at runtime), gates on the no-embedded-assets scan, then clobbers ONE long-lived pre-release tagged `nightly`.
+#
+# Why one rolling release: GitHub notifies watchers when a *new* release is published, not when an existing
+# release's assets change. `nightly` stays, its assets are clobbered each run; prerelease + make_latest false,
+# so it never becomes "latest". Milestone tags (vX.Y) are cut separately and DO notify.
+
+name: nightly
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write               # create/update the 'nightly' release + tag
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+env:
+  # the shipped deliverable (tools/ci/standalone_ready PRODUCT)
+  FILES: build/rhost/diorama-standalone.exe
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # full history + tags: the changes since the previous nightly
+
+      - name: Guard — the standalone gate (no release of a build that runs retail code)
+        run: python3 tools/ci/standalone_ready
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      # src/ = build/diorama.exe (+ -debug); tools/rhost/build.sh = rhost.exe and, once it lands, the product
+      - name: Build — port + rhost (+ the standalone product)
+        run: |
+          nix develop .#ci --command make -C src -j4
+          nix develop .#ci --command bash tools/rhost/build.sh
+
+      - name: Guard — the product exe was built
+        run: python3 tools/ci/standalone_ready --built
+
+      - name: Gate — no embedded game assets
+        run: |
+          # shellcheck disable=SC2086  # $FILES: a word list on purpose
+          nix develop .#ci --command python3 tools/ci/no_proprietary_bytes.py $FILES build/diorama.exe
+
+      # 'nightly' still points at the previous build here (repointed below), so the notes list exactly what
+      # this build adds
+      - name: Compose release notes
+        run: |
+          prev=$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)
+          {
+            echo "Automated nightly build — unsigned, **bring your own game**."
+            echo
+            echo "Source commit: \`${GITHUB_SHA}\`"
+            echo "Built: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "Ships **no game assets**: it reads your own legitimately-owned files at runtime."
+            echo "- **diorama-standalone.exe** — the port: runs the Ys VI: The Ark of Napishtim Steam release"
+            echo "  with none of the original's code, only the data in your own files. Copy it into the game"
+            echo "  folder (beside \`ys6_win_dx9.exe\`) and run it."
+            echo
+            if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
+              n=$(git rev-list --count "$prev..HEAD")
+              echo "### Changes since the previous nightly (\`${prev:0:7}\` → \`${GITHUB_SHA:0:7}\`, $n commits)"
+              echo "[Full diff](https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_SHA})"
+              echo
+              if [ "$n" -eq 0 ]; then echo "- (none: a rebuild of the same commit)"; fi
+              git log -60 --pretty='- %s (%h)' "$prev..HEAD"
+              if [ "$n" -gt 60 ]; then echo "- … and $((n - 60)) more"; fi
+            else
+              echo "### Recent changes"
+              git log -15 --pretty='- %s (%h)'
+            fi
+          } > release-notes.md
+
+      # Repoint 'nightly' onto the built commit so the release links to fresh source
+      - name: Repoint 'nightly' tag to the built commit
+        run: |
+          git tag -f nightly "${GITHUB_SHA}"
+          git push -f origin "refs/tags/nightly"
+
+      # gh CLI (pre-installed; no third-party action), small retry on transient API errors. Idempotent: create
+      # the release the first time, edit it thereafter, clobber its assets, drop any asset no longer shipped.
+      - name: Publish to rolling 'nightly' pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          retry() { local n; for n in 1 2 3; do "$@" && return 0; echo "  (attempt $n failed — retry in 10s)"; sleep 10; done; return 1; }
+          if gh release view nightly >/dev/null 2>&1; then
+            retry gh release edit nightly --prerelease --latest=false \
+              --title Nightly --notes-file release-notes.md --target "$GITHUB_SHA"
+          else
+            retry gh release create nightly --prerelease --latest=false \
+              --title Nightly --notes-file release-notes.md --target "$GITHUB_SHA"
+          fi
+          # shellcheck disable=SC2086  # $FILES: a word list on purpose
+          retry gh release upload nightly --clobber $FILES
+          keep=" $(for f in $FILES; do printf '%s ' "$(basename "$f")"; done)"
+          for a in $(gh release view nightly --json assets -q '.assets[].name'); do
+            case "$keep" in *" $a "*) ;; *) echo "removing stale asset $a"; retry gh release delete-asset nightly "$a" -y ;; esac
+          done

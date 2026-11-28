@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Exit 0 only when the standalone exists and passes its gate — the precondition for ANY release.
+
+Owner rule (2026-11-28): publish a build (rolling `nightly`) whenever the last one is > 24 h old, but only once the
+port builds to a standalone exe that runs NO retail code (docs/plans/standalone.md). Callers:
+tools/ci/daily_build.py (not ready → do nothing) and .github/workflows/nightly.yml (guard step: a manual dispatch
+cannot publish a non-standalone build).
+
+The gate, all three must hold:
+  1. PRODUCT declared: tools/rhost/build.sh builds build/rhost/diorama-standalone.exe (static check; with --built the
+     file must also exist, the nightly's post-build check).
+  2. RECORD present: tools/ci/standalone_gate.json (committed) says `rhost.py corpus --check --standalone` PASSED.
+  3. RECORD fresh: its `inputs` = sha256 over `git ls-tree -r HEAD` of INPUTS (src/, tools/rhost/, tools/standalone/,
+     tests/scenarios/) at the current commit. Any change to the port, the host or a scenario since the pass makes
+     it stale → not ready, until the corpus check passes again and the new record is committed. Nothing can go stale
+     silently: the hash is recomputed on every call, in CI from the checkout.
+
+Writing the record (to be wired into `rhost.py corpus --check --standalone` when --standalone lands):
+  tools/ci/standalone_ready --record pass --scenarios N    # after a green check; refuses a dirty INPUTS tree
+  tools/ci/standalone_ready --record fail                  # a red check: the record says FAIL → not ready
+then commit tools/ci/standalone_gate.json with the work it certifies.
+
+  tools/ci/standalone_ready            # exit 0 ready / 1 not ready (one line on stdout saying why)
+  tools/ci/standalone_ready --built    # + the product exe exists in build/
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PRODUCT = "build/rhost/diorama-standalone.exe"
+PRODUCT_BUILDER = "tools/rhost/build.sh"
+RECORD = "tools/ci/standalone_gate.json"
+INPUTS = ("src", "tools/rhost", "tools/standalone", "tests/scenarios")
+GATE = "rhost.py corpus --check --standalone"
+
+
+def git(*args):
+    return subprocess.run(("git",) + args, cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def inputs_hash():
+    return hashlib.sha256(git("ls-tree", "-r", "HEAD", "--", *INPUTS).encode()).hexdigest()
+
+
+def check(built):
+    builder = os.path.join(ROOT, PRODUCT_BUILDER)
+    if not (os.path.exists(builder) and os.path.basename(PRODUCT) in open(builder).read()):
+        return f"no standalone yet: docs/plans/standalone.md ({PRODUCT_BUILDER} does not build {PRODUCT})"
+    if built and not os.path.exists(os.path.join(ROOT, PRODUCT)):
+        return f"{PRODUCT} not built"
+    rp = os.path.join(ROOT, RECORD)
+    if not os.path.exists(rp):
+        return f"standalone gate never passed: no {RECORD} (run {GATE})"
+    rec = json.load(open(rp))
+    if rec.get("result") != "PASS":
+        return f"standalone gate FAILED at {rec.get('commit', '?')[:8]} ({rec.get('date', '?')}): {RECORD}"
+    if rec.get("inputs") != inputs_hash():
+        return (f"standalone gate STALE: passed at {rec.get('commit', '?')[:8]}, {' / '.join(INPUTS)} changed since "
+                f"(re-run {GATE}, commit {RECORD})")
+    return None
+
+
+def record(result, scenarios):
+    dirty = git("status", "--porcelain", "--", *INPUTS).strip()
+    if result == "pass" and dirty:
+        print(f"standalone_ready: refusing to record a PASS over uncommitted {' / '.join(INPUTS)} changes:\n{dirty}")
+        return 1
+    rec = {"gate": GATE, "result": result.upper(), "scenarios": scenarios, "inputs": inputs_hash(),
+           "commit": git("rev-parse", "HEAD").strip(),
+           "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+    with open(os.path.join(ROOT, RECORD), "w") as f:
+        json.dump(rec, f, indent=1)
+        f.write("\n")
+    print(f"standalone_ready: recorded {rec['result']} → {RECORD} (commit it)")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--built", action="store_true", help="also require the product exe in build/")
+    ap.add_argument("--record", choices=("pass", "fail"), help="write the gate record (rhost.py corpus --check --standalone)")
+    ap.add_argument("--scenarios", type=int, default=0)
+    a = ap.parse_args()
+    if a.record:
+        return record(a.record, a.scenarios)
+    why = check(a.built)
+    print(f"standalone: {why}" if why else f"standalone ready: {PRODUCT} + {GATE} PASS on the current inputs")
+    return 1 if why else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

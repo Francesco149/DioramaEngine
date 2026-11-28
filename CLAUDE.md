@@ -102,6 +102,11 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - **Everything (= CI):** `bash tools/ci/build_all.sh` (port, rhost, asset gate, host suite,
   derived-status freshness). Status pages are derived: `python3 tools/gen_port_ledger.py`
   (the pre-commit hook runs it).
+- **Releases (owner 2026-11-28):** rolling `nightly` pre-release, ONLY once the standalone passes
+  `tools/ci/standalone_ready` (product exe + a fresh `corpus --check --standalone` PASS in
+  `tools/ci/standalone_gate.json`, keyed to a hash of src/ tools/rhost/ tools/standalone/ tests/scenarios/).
+  Then `tools/git-hooks/post-commit` → `tools/ci/daily_build.py` (bg, flock, `.git/daily-build.log`): master
+  changed + last nightly > 24 h + build_all green → ff push → `gh workflow run nightly.yml`. Not ready = no-op.
 - **Game data** for tools on maximus: `$DIORAMA_GAME` (default `/mnt/ephemeral/ys6-decomp/game`).
 
 ## Conventions

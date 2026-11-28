@@ -23,3 +23,7 @@ jobs:
 
       - name: Build + test (tools/ci/build_all.sh in the .#ci shell)
         run: SHELL_ATTR=.#ci bash tools/ci/build_all.sh
+
+      # informational: the release gate's state (nightly.yml refuses to publish until it says ready)
+      - name: Standalone release gate (informational)
+        run: python3 tools/ci/standalone_ready || true
