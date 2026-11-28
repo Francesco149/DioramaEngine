@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1720 functions / 717,071 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.78% of bytes); 1444 with an rhost hook.
+**1789 functions / 728,653 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (75.99% of bytes); 1444 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -67,7 +67,22 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x407c70` | `sub_407C70` | 1292 |  | src/app.c, src/gboot.c, src/gboot.h |
 | `0x408720` | `set_active_408720` | 248 |  | src/app.c |
 | `0x408820` | `wndproc_408820` | 1039 |  | src/app.c |
+| `0x408e90` | `std__allocator_char___allocate_408E90` | 66 |  | src/ginifile.c, src/ginifile.h |
 | `0x408f40` | `std__string___Copy_408F40` | 676 |  | src/app.c |
+| `0x409440` | `std__string___Grow_409440` | 332 |  | src/ginifile.c, src/ginifile.h |
+| `0x409620` | `MyString__Tidy_409620` | 38 |  | src/ginifile.c, src/ginifile.h |
+| `0x409710` | `Item56___Item56_409710` | 135 |  | src/ginifile.c |
+| `0x4098d0` | `std__string__assign_substr_4098D0` | 218 |  | src/ginifile.c, src/ginifile.h |
+| `0x4099b0` | `std__string__assign_buffer_4099B0` | 214 |  | src/ginifile.c, src/ginifile.h |
+| `0x409e50` | `DestroyItem56_cdecl_409E50` | 33 |  | src/ginifile.c |
+| `0x409f70` | `DestroyItem56_stdcall_409F70` | 35 |  | src/ginifile.c |
+| `0x409ff0` | `VecItem56__Tidy_409FF0` | 70 |  | src/ginifile.c |
+| `0x40a040` | `VecItem56___VecItem56_40A040` | 89 |  | src/ginifile.c |
+| `0x40a0a0` | `CompositeItem___CompositeItem_40A0A0` | 117 |  | src/ginifile.c |
+| `0x40a160` | `DestroyElem52_cdecl_40A160` | 33 |  | src/ginifile.c |
+| `0x40a1f0` | `VecElem52__Tidy_40A1F0` | 70 |  | src/ginifile.c |
+| `0x40a240` | `VecElem52___VecElem52_40A240` | 89 |  | src/ginifile.c |
+| `0x40a2a0` | `CompositeElem52___CompositeElem52_40A2A0` | 117 |  | src/ginifile.c, src/ginifile.h |
 | `0x40a320` | `app_init_40A320` | 1274 |  | src/app.c |
 | `0x40aa50` | `app_main_40AA50` | 377 |  | src/app.c |
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
@@ -1301,19 +1316,73 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7560` | `ColorToVec4_4C7560` | 106 | `rgba_unpack` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c76e0` | `SetCurrentDirFromAppPath_4C76E0` | 94 | `exe_dir_cwd` | src/app.c, src/gboot.c, src/gboot.h |
-| `0x4c7a00` | `ini_tokenize_4C7A00` | 413 |  | src/ini.c, src/ini.h |
-| `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |
-| `0x4c8b90` | `ini_find_4C8B90` | 268 |  | src/ini.c, src/ini.h |
-| `0x4c8ca0` | `ini_get_str_4C8CA0` | 297 | `ini_str` | src/ini.c, src/ini.h |
-| `0x4c8f10` | `ini_get_int_4C8F10` | 110 | `ini_int` | src/ini.c, src/ini.h |
-| `0x4c8f80` | `ini_get_float_4C8F80` | 74 | `ini_float` | src/ini.c, src/ini.h |
-| `0x4c9060` | `ini_get_guid_4C9060` | 354 |  | src/ini.c, src/ini.h |
-| `0x4c91d0` | `ini_get_byte_4C91D0` | 40 |  | src/ini.c, src/ini.h |
-| `0x4cbfe0` | `ini_init_4CBFE0` | 197 |  | src/ini.c, src/ini.h |
-| `0x4cc0b0` | `sub_4CC0B0` | 201 |  | src/ini.c, src/ini.h |
-| `0x4cc180` | `ini_line_4CC180` | 362 |  | src/ini.c, src/ini.h |
-| `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 |  | src/ini.h |
-| `0x4cc310` | `ini_load_4CC310` | 319 |  | src/ini.c, src/ini.h |
+| `0x4c7a00` | `ini_tokenize_4C7A00` | 413 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c7e90` | `std___Vector_const_iterator_Item56_447___operator___4C7E90` | 86 |  | src/ginifile.c |
+| `0x4c7f00` | `____Allocate_UAllocationUnit56____YAPAUAllocationUnit56__IPAU0__Z_4C7F00` | 98 |  | src/ginifile.c |
+| `0x4c7f80` | `____Allocate_UAllocationUnit52____YAPAUAllocationUnit52__IPAU0__Z_4C7F80` | 86 |  | src/ginifile.c |
+| `0x4c88b0` | `sub_4C88B0` | 251 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c89b0` | `sub_4C89B0` | 264 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c8b90` | `ini_find_4C8B90` | 268 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c8ca0` | `ini_get_str_4C8CA0` | 297 | `ini_str` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c8f10` | `ini_get_int_4C8F10` | 110 | `ini_int` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c8f80` | `ini_get_float_4C8F80` | 74 | `ini_float` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c9060` | `ini_get_guid_4C9060` | 354 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c91d0` | `ini_get_byte_4C91D0` | 40 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c9250` | `sub_4C9250` | 125 |  | src/ginifile.c |
+| `0x4c92d0` | `sub_4C92D0` | 184 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c9420` | `sub_4C9420` | 170 |  | src/ginifile.c |
+| `0x4c95d0` | `sub_4C95D0` | 177 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c96e0` | `sub_4C96E0` | 162 |  | src/ginifile.c |
+| `0x4c9790` | `CopyBackwardItem56Array_4C9790` | 70 |  | src/ginifile.c |
+| `0x4c97e0` | `sub_4C97E0` | 162 |  | src/ginifile.c |
+| `0x4c9890` | `CopyItem56Array_4C9890` | 70 |  | src/ginifile.c |
+| `0x4c98e0` | `sub_4C98E0` | 1499 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c9ec0` | `Vector_Item56___Buy_4C9EC0` | 81 |  | src/ginifile.c |
+| `0x4c9f70` | `sub_4C9F70` | 160 |  | src/ginifile.c |
+| `0x4ca010` | `FillItem56Array_4CA010` | 60 |  | src/ginifile.c |
+| `0x4ca080` | `CopyBackwardItem56_4CA080` | 101 |  | src/ginifile.c |
+| `0x4ca120` | `CopyItem56_4CA120` | 94 |  | src/ginifile.c |
+| `0x4ca180` | `sub_4CA180` | 88 |  | src/ginifile.c |
+| `0x4ca1e0` | `sub_4CA1E0` | 88 |  | src/ginifile.c |
+| `0x4ca310` | `Item56_447___Unchecked_copy_4CA310` | 43 |  | src/ginifile.c |
+| `0x4ca340` | `Item56_447___Umove_4CA340` | 44 |  | src/ginifile.c |
+| `0x4ca370` | `Item56_447___Ufill_4CA370` | 63 |  | src/ginifile.c |
+| `0x4ca3b0` | `sub_4CA3B0` | 225 |  | src/ginifile.c |
+| `0x4ca4a0` | `____Unchecked_move_backward_PAUItem56_447__PAU1__stdext__YAPAUItem56_447__PAU1_00_Z_4CA4A0` | 43 |  | src/ginifile.c |
+| `0x4ca500` | `sub_4CA500` | 162 |  | src/ginifile.c |
+| `0x4ca5b0` | `sub_4CA5B0` | 115 |  | src/ginifile.c |
+| `0x4ca630` | `Item56_447___Ucopy_4CA630` | 44 |  | src/ginifile.c |
+| `0x4ca660` | `sub_4CA660` | 63 |  | src/ginifile.c |
+| `0x4ca700` | `sub_4CA700` | 136 |  | src/ginifile.c |
+| `0x4ca790` | `sub_4CA790` | 981 |  | src/ginifile.c |
+| `0x4cab70` | `sub_4CAB70` | 393 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cad20` | `sub_4CAD20` | 179 |  | src/ginifile.c |
+| `0x4cae10` | `CopyElem52Array_4CAE10` | 66 |  | src/ginifile.c |
+| `0x4cae60` | `CopyBackwardElem52Array_4CAE60` | 66 |  | src/ginifile.c |
+| `0x4caeb0` | `sub_4CAEB0` | 165 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cafc0` | `FillElem52Array_4CAFC0` | 56 |  | src/ginifile.c |
+| `0x4cb000` | `CopyBackwardElem52_4CB000` | 89 |  | src/ginifile.c |
+| `0x4cb060` | `sub_4CB060` | 162 |  | src/ginifile.c |
+| `0x4cb110` | `sub_4CB110` | 297 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cb2f0` | `sub_4CB2F0` | 278 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cb480` | `sub_4CB480` | 277 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cb690` | `CopyElem52_4CB690` | 85 |  | src/ginifile.c |
+| `0x4cb700` | `sub_4CB700` | 160 |  | src/ginifile.c |
+| `0x4cb8e0` | `Elem52_4CA___Unchecked_move_backward_4CB8E0` | 43 |  | src/ginifile.c |
+| `0x4cb940` | `Elem52_4CA___Ufill_4CB940` | 58 |  | src/ginifile.c |
+| `0x4cb9b0` | `sub_4CB9B0` | 142 |  | src/ginifile.c |
+| `0x4cba40` | `__Ucopy___VectorHelper_UElem52_4CA____QAEPAUElem52_4CA__PAU2_00_Z_4CBA40` | 44 |  | src/ginifile.c |
+| `0x4cba70` | `sub_4CBA70` | 63 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cbab0` | `sub_4CBAB0` | 863 |  | src/ginifile.c |
+| `0x4cbe10` | `sub_4CBE10` | 85 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cbe70` | `sub_4CBE70` | 202 |  | src/ginifile.c |
+| `0x4cbf40` | `sub_4CBF40` | 158 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cbfe0` | `ini_init_4CBFE0` | 197 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4cc0b0` | `sub_4CC0B0` | 201 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4cc180` | `ini_line_4CC180` | 362 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 |  | src/ginifile.c, src/ginifile.h, src/ini.h |
+| `0x4cc310` | `ini_load_4CC310` | 319 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4cc540` | `sub_4CC540` | 92 | `cpairs_grow` | src/gcast.c, src/gcast.h |
 | `0x4cc5a0` | `sub_4CC5A0` | 139 | `skip_push` | src/gcast.c, src/gcast.h |
 | `0x4cc660` | `sub_4CC660` | 133 | `seg_within` | src/gcast.c, src/gcast.h |

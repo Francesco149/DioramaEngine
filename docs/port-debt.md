@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**102 open debts** — stub 80, simplified 22, hardcode 0, scaffold 0
+**106 open debts** — stub 82, simplified 24, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -36,6 +36,10 @@
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:172 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:99 | the lag notice (0x4d3bf0) is not ported — the port's own build calls nothing |
+| `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:1002 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the |
+| `gini-calls` | stub | `0x4093b0` | src/ginifile.c:21 | string::erase (self-assignment only) and the C++ throws are not ported — the |
+| `gini-file` | stub | `0x4c18f0` | src/ginifile.c:56 | the File class 0x4c1870..0x4c1da0 is not ported — the port's own build: plain |
+| `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:872 | retail's 1 KB stack buffer is unchecked (a longer line overruns |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:139 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:254 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:332 | the music's start is not ported — the port's own build plays nothing (its fade: |
