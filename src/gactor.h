@@ -11,19 +11,20 @@
 #include <stdint.h>
 #include "gregion.h"
 
-enum { AS_STD, AS_NOAI, AS_BF4, AS_C10, AS_DIE1, AS_FORMS };   /* AS_DIE1: AS_STD whose dying first sets flags16c bit 0 */
+enum { AS_STD, AS_NOAI, AS_BF4, AS_C10, AS_DIE1, AS_TURN0, AS_FORMS };   /* AS_DIE1: AS_STD whose dying first sets flags16c bit 0;
+                                           * AS_TURN0: AS_STD, then (unfrozen) yaw ↔ ai.turn0 by motion 7 */
 typedef struct gactor_shell {             /* a template state: its retail VA, form, the AI routine it calls */
     uint8_t state;                        /* its index in .data 0x567848 */
     uint8_t kind;                         /* AS_* */
     uint32_t va;                          /* the state's update */
     uint32_t ai;                          /* the AI routine (thiscall; 0: none) */
 } gactor_shell;
-#define AS_N 64
+#define AS_N 65
 extern const gactor_shell g_actor_shells[AS_N];
 /* the template's rel32 call / tail-jmp sites by form (offsets from the state's VA, in order; 0-terminated): every callee
  * above, the environment's call and the draw's tail jmp (AS_BF4 / AS_C10: first the hand-over's jmp); the AI's call at
  * g_actor_ai_site[form] (0: none). tools/rhost checks each state's bytes against its form's reference with these. */
-extern const uint8_t g_actor_sites[AS_FORMS][16];
+extern const uint16_t g_actor_sites[AS_FORMS][16];   /* uint16: AS_TURN0's draw jmp is at +0x10f */
 extern const uint8_t g_actor_ai_site[AS_FORMS];
 
 typedef struct gactor_refs {              /* their inputs (retail addresses in the comments) */

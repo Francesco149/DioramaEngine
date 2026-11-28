@@ -101,6 +101,7 @@
 #include "geffect.h"
 #include "gdamage.h"
 #include "genemy_f.h"
+#include "genemy_g.h"
 #include "gaim.h"
 #include "genemy_e.h"
 #include "gscript.h"
@@ -192,7 +193,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_FX_PLACE, H_PSYS_INIT, H_PSYS_RING, H_RAND_CONE, H_VEC_TURN, H_BASIS_FROM, H_ROT_AXES, H_FX_RSCALE, H_EFFECT_NEW, H_PARTICLE_NEW,
        H_GOBASE_INIT,
        H_GS_PLAY, H_GS_PLAY_AT, H_GS_LOAD, H_GS_QUEUE, H_GS_QUEUE_AT, H_GS_SLOT, H_GS_RESTORE, H_GS_BANK_LOAD, H_GS_BANK_CREATE, H_GS_VOICE_CTOR, H_GS_VOICE_INIT, H_GS_EAX, H_GS_WAVE_LOAD, H_GS_WAVE_FREE, H_GS_WAVE_UPLOAD,
-       H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49, H_EN27, H_AIM_TURN, H_AIM_THROW, H_ATAN2_F,
+       H_EN59, H_EN68, H_EN69, H_EN70, H_EN18, H_EN28, H_EN29, H_EN38, H_EN45, H_EN49, H_EN27, H_EN20, H_AIM_TURN, H_AIM_THROW, H_ATAN2_F,
        H_CH_TARGET, H_CH_OFFSET, H_CH_RETARGET, H_LANTERN_DRAW, H_CH_BLINK, H_SH_URES_RESET, H_SH_ICON_RESET, H_CH_STEP, H_CH_FLASH, H_CH_HIT,
        H_MG_U9, H_MG_U8, H_MG_U15, H_MG_U20, H_MG_U12, H_MG_T9, H_MG_T8, H_MG_T15, H_MG_T15S, H_MG_T20, H_MG_T12,
        H_MG_R9, H_MG_R8, H_MG_R15, H_MG_R20, H_MG_R12, H_MG_C9, H_MG_C8, H_MG_C15, H_MG_C20, H_MG_C12,
@@ -1788,7 +1789,7 @@ static void post_sweep(hframe *f)
  * state's port calls them through its gate, retail's templates by `call`) — entry hooks; shadows (the actor's 0x980 bytes,
  * the generator's state, the attack id counter 0x56ec80) + replace; the boss's 0x45f270 (the fight flag 0x579c5c, the HUD)
  * replace only */
-static long g_en[56];
+static long g_en[57];
 static void rep_en(hframe *f)
 {
     gplayer *a = (gplayer *)(uintptr_t)f->ecx;
@@ -1850,6 +1851,7 @@ static void rep_en(hframe *f)
     case H_EN45: g_en[53]++; enemy_ai45(a); break;
     case H_EN49: g_en[54]++; enemy_ai49(a); break;
     case H_EN27: g_en[55]++; enemy_ai27(a); break;
+    case H_EN20: g_en[56]++; enemy_ai20(a); break;
     }
     gc_pop();
 }
@@ -2380,13 +2382,14 @@ static void post_ang(hframe *f)
  * entry's): what makes one port function with fixed call offsets stand for 63 retail ones */
 static void check_actor_shells(void)
 {
-    static const uint16_t len[AS_FORMS] = { 243, 236, 258, 258, 250 };
+    static const uint16_t len[AS_FORMS] = { 243, 236, 258, 258, 250, 278 };
     uint32_t ref[AS_FORMS] = { 0 };
     for (int k = 0; k < AS_N; k++) if (!ref[g_actor_shells[k].kind]) ref[g_actor_shells[k].kind] = g_actor_shells[k].va;
     for (int k = 0; k < AS_N; k++) {
         const gactor_shell *sh = &g_actor_shells[k];
         const uint32_t r = ref[sh->kind];
-        const uint8_t *p = (const uint8_t *)(uintptr_t)sh->va, *q = (const uint8_t *)(uintptr_t)r, *site = g_actor_sites[sh->kind];
+        const uint8_t *p = (const uint8_t *)(uintptr_t)sh->va, *q = (const uint8_t *)(uintptr_t)r;
+        const uint16_t *site = g_actor_sites[sh->kind];
         if (G32(0x567848u + 4u * sh->state) != sh->va) rh_fatal("actor shells: state %u is %08x, not %08x", sh->state, G32(0x567848u + 4u * sh->state), sh->va);
         int si = 0;
         for (uint32_t i = 0; i < len[sh->kind]; i++) {
@@ -6047,6 +6050,7 @@ static hook_t H[H_N] = {
     [H_EN28]           = { "enemy_ai28",        0x4657f0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN29]           = { "enemy_ai29",        0x465eb0u, 0, NULL, NULL, rep_en, .entry = 1 },
     [H_EN27]           = { "enemy_ai27",        0x465160u, 0, pre_en, post_en, rep_en, .entry = 1 },
+    [H_EN20]           = { "enemy_ai20",        0x462f90u, 0, pre_en, post_en, rep_en, .entry = 1 },
     [H_AIM_TURN]       = { "aim_turn",          0x41f8a0u, 0, pre_aim, post_aim, rep_aim },
     [H_AIM_THROW]      = { "aim_throw",         0x41fdc0u, 0, pre_aim, post_aim, rep_aim },
     [H_ATAN2_F]        = { "atan2_f",           0x434ba0u, 0, NULL, post_atan2, rep_aim, .fret = 1 },
@@ -6794,7 +6798,7 @@ void rh_hooks_report(void)
     if (H[H_EN4].mode)
         rh_log("hook-note enemy ai (e) e4 %ld e8 %ld e22 %ld e23 %ld e33 %ld e48 %ld e64 %ld e65 %ld e66 %ld e67 %ld\n", g_en[35], g_en[36], g_en[37], g_en[38], g_en[39], g_en[40], g_en[41], g_en[42], g_en[43], g_en[44]);
     if (H[H_EN59].mode)
-        rh_log("hook-note enemy ai (f) e59 %ld e68 %ld e69 %ld e70 %ld e18 %ld e28 %ld e29 %ld e38 %ld e45 %ld e49 %ld e27 %ld\n", g_en[45], g_en[46], g_en[47], g_en[48], g_en[49], g_en[50], g_en[51], g_en[52], g_en[53], g_en[54], g_en[55]);
+        rh_log("hook-note enemy ai (f) e59 %ld e68 %ld e69 %ld e70 %ld e18 %ld e28 %ld e29 %ld e38 %ld e45 %ld e49 %ld e27 %ld e20 %ld\n", g_en[45], g_en[46], g_en[47], g_en[48], g_en[49], g_en[50], g_en[51], g_en[52], g_en[53], g_en[54], g_en[55], g_en[56]);
     if (H[H_GS_PLAY].mode)
         rh_log("hook-note sound play %ld at %ld load %ld queue %ld at %ld slot %ld restore %ld bank-load %ld bank-create %ld voice %ld/%ld eax %ld "
                "wave load %ld free %ld upload %ld\n", g_gsd[0], g_gsd[1], g_gsd[2], g_gsd[3], g_gsd[4], g_gsd[5], g_gsd[6], g_gsd[7], g_gsd[8],

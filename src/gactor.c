@@ -37,7 +37,7 @@ gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
- * state 3 / 6 / 62 / 71 — but for its call targets; rhost checks the bytes at start-up) */
+ * state 3 / 6 / 62 / 71 / 27 / 20 — but for its call targets; rhost checks the bytes at start-up) */
 const gactor_shell g_actor_shells[AS_N] = {
     {  3, AS_STD, 0x45ed60u, 0x45e990u }, /* FUN_0045ed60 */
     {  4, AS_STD, 0x45f170u, 0x45ee60u }, /* FUN_0045f170 */
@@ -56,6 +56,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 17, AS_STD, 0x462150u, 0x461d80u }, /* FUN_00462150 */
     { 18, AS_STD, 0x462bd0u, 0x462250u }, /* FUN_00462bd0 */
     { 19, AS_STD, 0x462e90u, 0x462cd0u }, /* FUN_00462e90 */
+    { 20, AS_TURN0, 0x4631c0u, 0x462f90u }, /* FUN_004631c0 */
     { 21, AS_STD, 0x463670u, 0x4632e0u }, /* FUN_00463670 */
     { 22, AS_STD, 0x463b50u, 0x463770u }, /* FUN_00463b50 */
     { 23, AS_STD, 0x464260u, 0x463c50u }, /* FUN_00464260 */
@@ -105,13 +106,14 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 72, AS_C10, 0x456970u, 0x456720u }, /* FUN_00456970 */
 };
 
-const uint8_t g_actor_sites[AS_FORMS][16] = {
+const uint16_t g_actor_sites[AS_FORMS][16] = {
     { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xdb, 0xec },         /* AS_STD (state 3) */
     { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x91, 0x99, 0xa0, 0xb6, 0xc0, 0xc7, 0xd4, 0xe5 },               /* AS_NOAI (state 6) */
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0xd6, 0xdd, 0xea, 0xfb },   /* AS_BF4 (state 62) */
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0xd6, 0xdd, 0xea, 0xfb },   /* AS_C10 (state 71) */
-    { 0x33, 0x3f, 0x6b, 0x88, 0x8f, 0x96, 0x9f, 0xa7, 0xae, 0xc4, 0xce, 0xd5, 0xe2, 0xf3 } };       /* AS_DIE1 (state 27) */
-const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88 };
+    { 0x33, 0x3f, 0x6b, 0x88, 0x8f, 0x96, 0x9f, 0xa7, 0xae, 0xc4, 0xce, 0xd5, 0xe2, 0xf3 },         /* AS_DIE1 (state 27) */
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfe, 0x10f } };      /* AS_TURN0 (state 20) */
+const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81 };
 
 /* FUN_0045ed60 and the other g_actor_shells entries: the template (see gactor.h); AS_BF4 / AS_C10: while 0x579bf4 /
  * 0x579c10 is 0, state 1's update instead (a tail call). The view-cone test: +0x3AC set and +0x16C bit 24 clear, outside
@@ -142,6 +144,10 @@ void actor_shell(gplayer *a, uint32_t k)
             c->hit(1, a, a->pos, a->yaw);
             c->u44b810(a);
         } else c->move(a);
+        if (s->kind == AS_TURN0) {                                      /* state 20 (0x463293): motion 7 keeps the yaw */
+            if (a->spr.id == 7) memcpy(&a->yaw, &a->ai.turn0, 4);       /* fld; fstp: the floats' bits through x87 */
+            else memcpy(&a->ai.turn0, &a->yaw, 4);
+        }
     }
     if (a == *g->subject) c->env();
     if (*g->follow) c->draw(a);

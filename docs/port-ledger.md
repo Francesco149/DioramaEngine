@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1631 functions / 692,357 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (72.20% of bytes); 1356 with an rhost hook.
+**1633 functions / 693,190 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (72.29% of bytes); 1358 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -730,6 +730,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x462bd0` | `state18_of_448F20_462BD0` | 243 | `actor_shell` | src/gactor.c |
 | `0x462cd0` | `sub_462CD0` | 435 | `enemy_ai19` | src/genemy_c.c, src/genemy_c.h |
 | `0x462e90` | `state19_of_448F20_462E90` | 243 | `actor_shell` | src/gactor.c |
+| `0x462f90` | `sub_462F90` | 555 | `enemy_ai20` | src/genemy_g.c, src/genemy_g.h |
+| `0x4631c0` | `state20_of_448F20_4631C0` | 278 | `actor_shell` | src/gactor.c |
 | `0x4632e0` | `sub_4632E0` | 908 | `enemy_ai21` | src/genemy_d.c, src/genemy_d.h |
 | `0x463670` | `state21_of_448F20_463670` | 243 | `actor_shell` | src/gactor.c |
 | `0x463770` | `sub_463770` | 987 | `enemy_ai22` | src/genemy_e.c, src/genemy_e.h |
