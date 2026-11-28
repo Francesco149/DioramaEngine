@@ -431,6 +431,40 @@ Ruined City of Kishgal → the Ark of Napishtim.
   `I'm ready.` / `Not yet.` → Z → **106 "Port 2 - Port"** (Rimorge docks) → scene in 113 Mansion Hall (Baslam) → control in
   **112** Mansion Entrance (≈ f46100). Saved at the **95 Plains** monument (Wing → Port Rimorge → Plains; walk in, `R` + Z):
   No.25 `Port Rimorge - Plains`. 186's Blue Potion (§12.1) not attempted.
+- [RD leg11] **12.6**: 103's SW exit (−17.4, −16.3, −25.5) (record 105) lands in **106 "Port 2 - Port"** (the docks);
+  **Terra** = kind 99 at (26.1, −19) (talk facing DR from ≈(24.7, −17.3)) → `Seed of Power` (item 23 count 0 → 1, flag 228
+  the same talk). Used from the Inventory (index 27): STR 226 → 227, the STR seed bonus 0x579ab0 1 → 2. **The Wing of Alma
+  says `Nothing happened.` on the docks (106)**: walk back into 103 first. No grind this leg (291 Emel; Lv9 = 4,010 each).
+- [RD leg11] **12.7**: Toksa is **outdoors** in Rehdan (map 8), kind 129, wandering at ≈(7.3, y4.1, −3) on the ledge in
+  front of House 2's door (5.6, y6.6, 0.9); Nahrya (kind 130) stands beside him. Houses 18 / 19 / 20 / 21 = Attli + Wenuca,
+  empty, empty, Mannan. His talk ends in `Give him the ale?` → `All right.` (cursor already on it) → Gold Locket (item 66; the
+  Firewater 65 → 0). Then the **Chief's house hallway (16)** plays Olha's scene on entry (~3,000 frames of Z) →
+  `Received Capla Water.` (item 21) and the Mirror Fragment 51 → 0 (flag 152); Z on Olha again moves Adol into the Altar
+  Room (17) → ~3,300 frames → the vision in **194** (Zemes Inside, ~2,300 frames) → back in 17 (~1,300 frames); flags 231,
+  106, 130. Item 48 `Mirror of Zeme` is not given yet.
+- [RD leg11] **12.8**: the "4-pillar room" = **64**; Rainbow Fragment worn (replaces the Bell). Route that held: 58 → 59 →
+  60 (S start → W to x≈0 → N up the x≈0 corridor to the N walkway z≈48 → E, dash jumps over the gap at x 18–21) → 63
+  (dash jumps E) → 64. In 64: the ring's S loop E to (53.4, −11.9), N up the band x≈57–60 to (58.9, 11) (dash jumps), dash
+  jumps N to the **NE pad** (61, 27.7): its chest (63.5, y−4, 27.75) = **Accessory Slot** (`Obtained an additional
+  accessory slot.`, nacc 2 → 3). Kind-21 / kind-20 hits knock Adol off ledges (motion 9 = a knockback slide that ends in a
+  fall to 65): after a chest popup closes, stop tapping Z (the taps attacked, a kind 21 knocked him off). The Rainbow
+  platforms = 10 GoMeshes at z 26.25, y −4.75, x 7.5 … 52.5 (3–6 apart: dash jumps W along them); the **floating pillar** =
+  6 stacked meshes at (7.5, y −1.75 … 2, 26.25) above the last one: walking W from (10.7, 27.9) is blocked. **Ericcil**
+  (`3`) from (11.1, 27.9) facing R: `Z . (Z .)x10` = motions 271 → 272 → **274** (Adol rears back, then a lightning dash that
+  ran 12.6 → 4.0 under the pillar, the direction came from the L taps in the mash) → the NW pad → exit (4.5, 33.7) → **70
+  "Treasure Room"**: chest (0, y0.75, 9), Z from ≈(−0.5, 7.7) facing U → 3 kind-66 (198 HP each, ~700 frames with Brillante
+  Lv8) → Z again → **Black Tabula** (item 55; S_2013 BOX1).
+- [RD leg11] **12.9**: Wing → Ruins `Depths` (75) → N → 79 (~1,000 frames incl. its script) → 77 → 78 → 193 (a scored climb,
+  ~1,400 frames) → **194**: walking N stops at (0, −30.9) and the scene starts (flag 232 at once): Xisa / the Keys speak, the
+  in-game movie **im01.dt** (map record 3 while it plays, ~1,860 frames; f38711..40573 in leg11b), more text; control at
+  f42959 (~5,900 frames of Z). No scene on the way out (194 → 193 → 78; the Wing works again in 78).
+- [RD leg11] **12.10**: **Carmine** = kind 112 at (−1.8, y6.1, 14.7) on 103's upper level left of the inn door (talk from
+  ≈(−3.2, 16.1)) → `Return the locket?` → `All right.` → **Lucky Silver Coin** (item 31) + 120 G. Equipped in the new 3rd slot
+  (grid index 3, row 1 col 4): STR / DEF unchanged. Wing → Rehdan: the village is now **9 "Village Attacked"** (empty but
+  for **Chief Ord**, kind 91 at (−3.9, y8.1, 25.5) by his house) → his talk moves to **14 "Chief's Sleep"** (~2,200 frames,
+  flag 233). Rimorge: 112 Mansion Entrance = Lloyd's line; **Baslam** in 113 (talk facing UR) → ~2,400 frames, flag 238; no
+  `ready?` question came. Saved **No.26** at the 95 Plains monument (heal on touch; the save screen opened facing `R` from
+  ≈(4.8, −10.8)). Terra not talked to (the Romun Fleet = leg 12).
 
 ## 13. The Romun Fleet (AI allies with you; they die easily — healing yourself heals them [ABF])
 1. Ship 1: NE door, W past doors, downstairs, NE past the locked chest → prison: kill the guard, talk to prisoners → Ur gives 🔑 **Admiral's Key**.

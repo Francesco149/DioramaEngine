@@ -15,6 +15,10 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
 | 7 | Five tabulas | collect Blue (Grana-Vallis), Red (Ruins, Ericcil gate), Gold (Limewater), Black (Ruins, Ericcil pillar dash), White (Kishgal) → Auguste at the inn reads them → give all 5 | after the Romun Fleet | **Winged God Emblem** (blocks all ailments); "Tabula Amassa" |
 | 8 | Emelas Armor | after the Romun Fleet | 100,000 Emel to Leav | **Emelas Armor**; with every shield/armor → "For the Hoard" |
 | 9 | Seeds of Vitality | after the Romun Fleet | Kevin (Rehdan) sells them, 20,000 G each (PS2: pricier on H/NM [F815]) | Max HP +5 each |
+- [RD leg11] #5 done in state: Toksa = kind 129 outdoors in Rehdan 8 (by House 2's door), `Give him the ale?` → `All right.`
+  → Gold Locket (item 66); Carmine = kind 112 on 103's upper level W of the inn door, `Return the locket?` → `All right.` →
+  Lucky Silver Coin (item 31) + 120 G. Rehdan was already map 9 "Village Attacked" when Adol came back after the Zemeth scene
+  (§12.9) + Carmine (which one triggers it: not isolated), so Toksa must come before §12.9. Black Tabula (#7): `walkthrough.md` §12 [RD leg11].
 
 ## 2. Optional bosses (after the first Kishgal run, before Wyvern Corridor's point of no return)
 Gaposasura → **Emelas Crown** · Piana-Pullus → **Emelas Glove** · Deadollon → **Emelas Guard** · **Majunun** (needs

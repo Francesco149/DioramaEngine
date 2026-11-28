@@ -281,6 +281,13 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   Explosion per ~50 s even without hits); **Explosion** = `C` with the full gauge: motion 268 for ~45 frames (a leap, Adol
   slides ~0.3 back), the fire wave runs straight ahead along the facing (it reached z 96 from z ≥ 81, not from 78 or 74).
   Ericcil's Lightning still not cast (its gauge 0: Lv6 has no regeneration; legs 8–10 never filled it).
+- [RD leg11] **Ericcil sword skill** (Lv6, worn with `3`): rapid Z taps (`Z .` repeated) run motions 271 → 272 → **274** =
+  the lightning charge: Adol rears back, then dashes ~8.6 units along the ground in ~30 frames (12.6 → 4.0 in map 64) — the
+  move that passes under the Black Tabula's floating pillar. It needs no gauge (Ericcil's gauge f32 0x57a0d0 stayed 0); the
+  sword **magic** Lightning (`C` with a full 3000 gauge, filled only by hits with Ericcil worn at Lv6) was still not cast.
+  Motion 274 seen mid-air too (a fall right after the first swing off a narrow platform).
+- [RD leg11] Seeds of Power land in pstate bonus[1] (0x579ab0, `str_seeds`): 1 → 2 with the second seed (MaxHP bonus
+  0x579aac = 5, DEF 0x579ab4 = 2 at Lv36).
 - [RD leg10] Text windows: the open one's text = `rd ram R str "u32(u32(0x559d38+21*0x24+8))+0x2B6"` (speaker name + line,
   e.g. `Captain Ladoc` … `All right, we're setting`) — tells NPCs apart without a picture.
 - [RD leg09] Chest `Obtained …` popups: Z pressed ~150–200 frames after the popup did not close it several times; a
