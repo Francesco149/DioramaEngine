@@ -23,7 +23,7 @@
   --d3d: capture retail's D3D9 call stream (per-frame hashes → d3d_stream.txt; RESULT d3d=; det compares);
   --extra "--d3d-log A-B": a text log of every D3D call in frames A..B (d3d_log.txt)
 
-Common opts: --frames N --hook SPEC --dump-at F,..|end --shot-at F,..|end --shot-every N
+Common opts: --frames N --hook SPEC --dump-at F,..|end --shot-at F,..|end --shot-every N [--shot-from F]
              --hash-every N -j J --extra "raw rhost args"
 Windows: `ssh win` (OpenSSH, PowerShell) + the interactive-session queue runner `de-rhost-runner`
 (C:\\de-rhost\\queue) — separate from openrecet's C:\\orc-rhost and OpenSummoners' C:\\oss-rhost.
@@ -324,7 +324,7 @@ def rhost_args(a, run_win, trace_win, edition):
     if trace_win:
         args += ["--trace", trace_win]
     for k, flag in (("frames", "--frames"), ("hook", "--hook"), ("dump_at", "--dump-at"),
-                    ("hash_every", "--hash-every"), ("shot_at", "--shot-at"), ("shot_every", "--shot-every"),
+                    ("hash_every", "--hash-every"), ("shot_at", "--shot-at"), ("shot_every", "--shot-every"), ("shot_from", "--shot-from"),
                     ("log_every", "--log-every"), ("stall_ms", "--stall-ms")):
         v = getattr(a, k, None)
         if v is not None and v != "":
@@ -848,6 +848,7 @@ def main():
         p.add_argument("--dump-at")
         p.add_argument("--shot-at")
         p.add_argument("--shot-every", type=int)
+        p.add_argument("--shot-from", type=int, help="--shot-every only from frame F on (clips: --shot-from F --shot-every N --frames T)")
         p.add_argument("--hash-every", type=int)
         p.add_argument("--log-every", type=int)
         p.add_argument("--stall-ms", type=int)

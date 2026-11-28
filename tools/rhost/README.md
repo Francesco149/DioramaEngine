@@ -16,6 +16,7 @@ python3 tools/rhost/rhost.py verify                      # every scenario (or bo
                                                           # (pacer full-state shadows: every 1000th call; --pacer-every 1 = all)
 python3 tools/rhost/rhost.py boot --hook replace:nnk_find    # hybrid: the port INSTEAD of retail
 python3 tools/rhost/rhost.py run SCEN --shot-every 60    # replay tests/scenarios/SCEN/trace.jsonl
+# (--shot-from F: --shot-every only from frame F on — a clip: --shot-from 64000 --shot-every 2 --frames 64600)
 python3 tools/rhost/rhost.py record NAME                 # HUMAN PLAY on the Windows desktop → trace
 python3 tools/rhost/rhost.py record NAME --from SCEN     # …starting with the saves SCEN ends with (Load Game)
 python3 tools/rhost/rhost.py coverage                    # first-hit coverage of every IDA function

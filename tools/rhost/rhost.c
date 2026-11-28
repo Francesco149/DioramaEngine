@@ -658,7 +658,7 @@ static void on_present(void)
     char t[32]; snprintf(t, sizeof t, "f%06u", g_frame);
     if (is_dump_frame(g_frame)) dump_now(t);
     for (int i = 0; i < O.n_shot; i++) if (O.shot_at[i] == g_frame) rh_shot(t);
-    if (O.shot_every && g_frame % O.shot_every == 0) rh_shot(t);
+    if (O.shot_every && g_frame >= O.shot_from && g_frame % O.shot_every == 0) rh_shot(t);
     if (!O.quiet && (g_frame == 60 || (O.log_every && g_frame % O.log_every == 0))) {
         HWND gw = (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]);
         HWND fg = GetForegroundWindow(); DWORD fpid = 0;
@@ -804,7 +804,7 @@ static VOID WINAPI my_ExitProcess(UINT code) { if (!g_finished) { rh_log("retail
 static void usage(void)
 {
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
-                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N] [--hash-every N]\n"
+                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--hash-every N]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
                     "  [--d3d-stream] [--d3d-log F[-F]] [--crtcheck N]\n"
@@ -835,6 +835,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--dump-at")) parse_list(ARG(), O.dump_at, &O.n_dump, 16);
         else if (!strcmp(a, "--shot-at")) parse_list(ARG(), O.shot_at, &O.n_shot, 64);
         else if (!strcmp(a, "--shot-every")) O.shot_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--shot-from")) O.shot_from = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--hash-every")) O.hash_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--log-every")) O.log_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--tail")) O.tail = strtoul(ARG(), 0, 0);
