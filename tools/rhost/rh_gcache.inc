@@ -13,6 +13,11 @@
 
 static const struct { int kind, parent; uint32_t depth, mask; } CC_PARENT[] = {   /* mask: the caller aligns its frame */
     { GC_RCLOAD, GC_RCTEXLOAD, 0x30 },     /* 0x4de692 */
+    { GC_RCTEXLOAD, GC_GD_TEXRES, 0xc },   /* 0x4ded76 (gdevice.c: the post-init / reset's default-pool textures) */
+    { GC_GD_TEXRES, GC_GD_TEXALL, 0x14 },  /* 0x4dbddd */
+    { GC_GD_TEXALL, GC_GD_POST, 0x0 },     /* 0x40ad10 */
+    { GC_GD_TEXALL, GC_GD_RESET, 0x0 },    /* 0x40ae5f */
+    { GC_GB_RCINIT, GC_GE_SUB, 0x1c },     /* 0x4d01f7 (gengine.c subsys_startup → the ported rc_init) */
     { GC_RCLOAD, GC_MDLGET, 0x10 },        /* 0x4e7f99 */
     { GC_RCTEX, GC_RCLOAD, 0xac },         /* 0x4dce5d */
     { GC_MDLENTRY, GC_RCLOAD, 0xac },      /* 0x4dce4a */

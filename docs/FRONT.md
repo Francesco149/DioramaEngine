@@ -130,6 +130,19 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   the Gold Tabula, the 2nd Accessory Slot, Noodollon (#7), to Cave Lake. Driver's leg-8 tool gaps (eval's float display,
   checkpoints invalidated by a session restart, `rewind` cutting without warning, `--apply-best` on a poor path, a search
   score leaving the map; no walk map — ys-rendering's .YCO floors drew one) → a tooling agent.
+- ✅ The device post-init / reset and the engine config + start-up ported (2026-11-28, `src/gdevice.c`, `src/gengine.c`;
+  subagent drafts reviewed): 0x40ad10 / 0x40ae30 with the renderer's buffers / targets 0x4da4b0 / 0x4daa60, the cache's
+  default-pool textures, the mirrors' lost targets, the mode switch 0x4cfb10 + Reset 0x4d8560, the screen scales 0x4d9210,
+  the viewport matrix 0x4c5140; the subsystem start-up 0x4cff00 (flags 0xE018B1: AudioMgr 0x4d5b90 runs), the collision
+  tables 0x4cd460 (gcast's static scaffolds retired), DirectSound 0x4d6570 / 0x4d5d00, 0x4d0470 / 0x4d0a30 / 0x4c3680.
+  hybrid 1266 fns → 20/20 = pure. Not hooked: the engine config 0x406960 (its ~60 ini reads at a depth each; as 0x407c70).
+  Never run: the reset path. rhost had to move (links at 0x100000: its .rdata had grown into retail's image base).
+- ☐ **Standalone (`app.c`)**: boots in 0x40a320's order through engine_config / the clear / game_config / the IME, then
+  faults in game_tables_init 0x445db0. Root cause, not a bug there: **every module defaults its retail globals to its own
+  private static** (0x579628 alone has copies in gacttick / gplitem / gtables / gboss4 / gscript_vm), so the own build has
+  no shared state. Proposal (owner's call before a refactor touching every module): link the port away from 0x400000,
+  reserve retail's .data / .bss range at its VAs at start-up, fill it from the user's exe at run time (their file, read
+  like data.na), and bind every ref through the same address tables rhost uses (moved from tools/rhost into src/).
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as

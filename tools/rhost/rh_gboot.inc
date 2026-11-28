@@ -3,12 +3,16 @@
  * directories, the aspect, the window origin, DirectInput's devices, the input config, the resource cache's lists, the
  * frame quantum, the renderer's layers / quads / viewports, the view defaults, the glyph cache, the working-set trim) —
  * entry hooks, once a boot. Imports through retail's IAT; DirectInput through the objects (rhost's scripted devices); gates
- * for the retail callees (Steam's connection state, _mbschr / _mbsrchr, the viewport / screen scale, the triangle lists'
+ * for the retail callees (Steam's connection state, _mbschr / _mbsrchr, the triangle lists'
  * blocks, the force feedback, operator new / delete, the heap touch). Not hooked: the game config 0x407c70 (its ini getters
  * read retail's CIniFile under rhost, one call-struct field per getter, not per site). */
 #include "gboot.h"
 static const struct { int kind, parent; uint32_t depth; } GB_PARENT[] = {
     { GC_GB_RCR, GC_GB_RCINIT, 0x20 },        /* 0x4dcc9d */
+    { GC_GB_RCINIT, GC_GE_SUB, 0x1c },        /* 0x4d01f7 (gengine.c subsys_startup calls the ported callees directly) */
+    { GC_GB_REND, GC_GE_SUB, 0x1c },          /* 0x4d024f */
+    { GC_GB_VIEW, GC_GE_SUB, 0x18 },          /* 0x4d0272 */
+    { GC_GB_PAD, GC_GE_SUB, 0x24 + 4 + 0x10 },   /* 0x4d00f7 → 0x4d0670, its 0x4d06cd → 0x4d0500 */
     { GC_GB_RCL, GC_GB_RCINIT, 0x30 + 4 + 0x30 },   /* 0x4dcc75 → the CRT's vector constructor iterator (its __SEH_prolog4
                                                * frame, 0x30) → 0x4dcb10: inlined by the port */
 };
@@ -38,9 +42,6 @@ static unsigned char *gb_mbs(uint32_t fn, uint32_t sp, const unsigned char *s, u
 static unsigned char *b_gb_exe_cut(const unsigned char *s, unsigned c) { return gb_mbs(0x4f71f6u, gb_site(1, GC_GB_EXE, 0, 0x110, 2, "0x4c7710 → 0x4f71f6"), s, c); }
 static unsigned char *b_gb_dirs_first(const unsigned char *s, unsigned c) { return gb_mbs(0x4f7123u, gb_site(2, GC_GB_DIRS, 0, 0x11c, 2, "0x4d8c91 → 0x4f7123"), s, c); }
 static unsigned char *b_gb_dirs_next(const unsigned char *s, unsigned c) { return gb_mbs(0x4f7123u, gb_site(3, GC_GB_DIRS, 0, 0x120, 2, "0x4d8cb2 → 0x4f7123"), s, c); }
-static int32_t b_gb_view_vp(void) { return (int32_t)gate_call(0x4c5140u, gb_site(4, GC_GB_VIEW, 0, 0, 0, "0x4c5dc0 → 0x4c5140 (jmp)"), 0, NULL, 0); }
-static void b_gb_scr_scale(void) { gate_call(0x4d9210u, gb_site(5, GC_GB_REND, 0, 0x48, 0, "0x4da146 → 0x4d9210"), 0, NULL, 0); }
-static int32_t b_gb_scr_vp(void) { return (int32_t)gate_call(0x4c5140u, gb_site(6, GC_GB_REND, 0, 0x48, 0, "0x4da191 → 0x4c5140"), 0, NULL, 0); }
 static void b_gb_tri_alloc(rtrilist *l, uint32_t n) { const uint32_t a[1] = { n }; gate_call(0x4f12e0u, gb_site(7, GC_GB_REND, 0, 0x4c, 1, "0x4da46d → 0x4f12e0"), U(l), a, 1); }
 static void *b_gb_rc_new(uint32_t n) { const uint32_t a[1] = { n }; return (void *)(uintptr_t)gate_call(0x4f87fau, gb_site(8, GC_GB_RCL, 0, 0x1c, 1, "0x4dcb36 → 0x4f87fa"), 0, a, 1); }
 static void b_gb_rc_too_long(void) { gate_call(0x4dc530u, gb_site(9, GC_GB_RCR, 0, 0x2c, 0, "0x4dc908 → 0x4dc530"), 0, NULL, 0); }
@@ -117,7 +118,7 @@ static void gboot_bind(void)
     c->cursor_client = IAT(__typeof__(*c->cursor_client), 0x52b354u);
     c->exe_dir_cut = b_gb_exe_cut; c->exe_dir_set = IAT(__typeof__(*c->exe_dir_set), 0x52b214u);
     c->dirs_first = b_gb_dirs_first; c->dirs_next = b_gb_dirs_next; c->dirs_create = IAT(__typeof__(*c->dirs_create), 0x52b0b0u);
-    c->view_vp = b_gb_view_vp; c->scr_scale = b_gb_scr_scale; c->scr_vp = b_gb_scr_vp; c->tri_alloc = b_gb_tri_alloc;
+    c->tri_alloc = b_gb_tri_alloc;   /* view_vp / scr_scale / scr_vp: the ported 0x4c5140 / 0x4d9210 (gdevice.c) */
     c->rc_aux_new = b_gb_rc_new; c->rc_too_long = b_gb_rc_too_long; c->rc_delete = b_gb_rc_delete;
     c->swap_buttons = IAT(__typeof__(*c->swap_buttons), 0x52b2e0u);
     c->di_create = IAT(__typeof__(*c->di_create), 0x52b028u);

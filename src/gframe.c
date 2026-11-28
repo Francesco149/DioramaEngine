@@ -1,5 +1,6 @@
 /* gframe.c — the frame glue. See gframe.h. */
 #include "gframe.h"
+#include "gdevice.h"
 #include "rinput.h"
 #include "pstats.h"
 #include "gfade.h"
@@ -94,10 +95,10 @@ static uint8_t s_steam_on, s_steam_off, s_galaxy_on, s_galaxy_ok;
 static void (*s_steam_run)(void);
 static void *(*s_galaxy_get)(void);
 gpump_refs g_gpump = { &s_iter, &s_acc, &s_h559fa8, &s_steam_on, &s_steam_off, &s_galaxy_on, &s_galaxy_ok, &s_steam_run, &s_galaxy_get };
-/* PORT-DEBT(frame-calls, stub, 0x40ae30): the device reset, the lag notice (0x4d3bf0) and the credits roll's update
- * (0x40bfc0) are not ported — the port's own build calls nothing there */
+/* PORT-DEBT(frame-calls, stub, 0x4d3bf0): the lag notice (0x4d3bf0) and the credits roll's update (0x40bfc0) are not
+ * ported — the port's own build calls nothing there (the device reset: gdevice.c gd_reset) */
 static void no_call(void) {}
-gpump_calls g_gpump_calls = { no_call, frame_pre, no_call, input_poll, pause_toggle, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
+gpump_calls g_gpump_calls = { gd_reset, frame_pre, no_call, input_poll, pause_toggle, gstep_update, rs_flush, objs_sweep, no_call, credits_draw };
 uint32_t g_gpump_presents;
 
 /* FUN_0040ae90: the device lost: 0 (not reset: reset it); frame_pre; a lagging measure notices; every 16th frame one

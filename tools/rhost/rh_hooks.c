@@ -214,6 +214,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_G2_FIRST, H_G2_TITLE_PICK_NEW = H_G2_FIRST, H_G2_TITLE_PICK_TA, H_G2_TITLE_PICK_LOAD, H_G2_TITLE_PICK_OPT, H_G2_TITLE_DIFF0, H_G2_TITLE_DIFF1, H_G2_TITLE_DIFF2, H_G2_TITLE_MODE_PICK2, H_G2_TITLE_PICK_STANDARD, H_G2_TA_STAGE_BEGIN, H_G2_DEMO_MAP_SET, H_G2_DIALOG_PICK, H_G2_DIALOG_MSG, H_G2_EFFECTS_SL2_LOAD, H_G2_SL2_LOAD, H_G2_TEX_REHOOK, H_G2_RC_PURGE, H_G2_PARTICLE_HIT_START, H_G2_BOSS2_DRAW, H_G2_SKYBOX_SETUP, H_G2_MAIN2_CLEAR0_A, H_G2_MAIN2_CLEAR0_B, H_G2_LAST = H_G2_MAIN2_CLEAR0_B,
        H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_MUSIC_PLAY, H_GA_OGG_CLOSE, H_GA_OGG_DECODE, H_GA_OGG_REFILL, H_GA_OGG_OPEN, H_GA_LAST = H_GA_OGG_OPEN,
        H_GB_FIRST, H_GB_CMDLINE_PARSE = H_GB_FIRST, H_GB_IME_DISABLE, H_GB_IME_ATTACH, H_GB_CURSOR_SCALE, H_GB_EXE_DIR_CWD, H_GB_RD_ASPECT, H_GB_MAKE_DIRS, H_GB_SCENE_FLAG_SET, H_GB_WINDOW_ORIGIN, H_GB_DINPUT_INIT, H_GB_PAD_OPEN, H_GB_MOUSE_OPEN, H_GB_KBD_OPEN, H_GB_PAD_ENUM_DEV, H_GB_PAD_ENUM_AXIS, H_GB_INPUT_CONFIG, H_GB_STICK_DEADZONE, H_GB_RC_INIT, H_GB_RC_LIST_INIT, H_GB_RC_LIST_RESERVE, H_GB_FRAME_QUANTUM, H_GB_PACER_QUANTUM, H_GB_RENDERER_INIT, H_GB_VIEW_DEFAULTS, H_GB_RD_STRETCH_OFF, H_GB_GLYPH_INIT, H_GB_MEM_TRIM, H_GB_LAST = H_GB_MEM_TRIM,
+       H_GD_FIRST, H_GD_POST_INIT = H_GD_FIRST, H_GD_RESET, H_GD_BUF_CREATE, H_GD_BUF_RELEASE, H_GD_TEX_RESTORE_ALL, H_GD_TEX_LOSE_ALL, H_GD_TEX_RESTORE, H_GD_TEX_LOSE, H_GD_TEX_LOST, H_GD_B1_LOST, H_GD_B2_LOST, H_GD_B3_LOST, H_GD_B5_LOST, H_GD_B8_LOST, H_GD_XX_LOST, H_GD_MODE_SET, H_GD_SWAP_BTN, H_GD_RD_RESET, H_GD_SCR_SCALES, H_GD_VIEW_VP, H_GD_LAST = H_GD_VIEW_VP,
+       H_GE_FIRST, H_GE_SUBSYS = H_GE_FIRST, H_GE_CAST_TABLES, H_GE_DS_INIT, H_GE_DS_ENUM_DEV, H_GE_PAD_WANT, H_GE_KEY_COUNT, H_GE_STRIP_WS, H_GE_LAST = H_GE_STRIP_WS,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -445,7 +447,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_WGOPEN, GC_WGSSETUP, GC_WGMAPGO, GC_WGXXDTOR,
        GC_DLSCN, GC_DLSL, GC_DLBGM, GC_DLTA, GC_DLTAC, GC_DLTA2, GC_DLTA2C, GC_DLEFTN, GC_DLEFTL, GC_DLEF2,
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
-       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM };
+       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2150,6 +2152,8 @@ static void rep_xn(hframe *f)
 #include "rh_gmisc2.inc"
 #include "rh_gaudio.inc"
 #include "rh_gboot.inc"
+#include "rh_gdevice.inc"
+#include "rh_gengine.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2610,6 +2614,8 @@ static void bind_port(void)
     gmisc2_bind();
     gaudio_bind();
     gboot_bind();
+    gdevice_bind();
+    gengine_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6299,6 +6305,33 @@ static hook_t H[H_N] = {
     [H_GB_RD_STRETCH_OFF] = { "rd_stretch_off", 0x4d6fd0u, 0, NULL, NULL, rep_gb, .entry = 1 },
     [H_GB_GLYPH_INIT] = { "glyph_init", 0x4ec970u, 0, NULL, NULL, rep_gb, .entry = 1 },
     [H_GB_MEM_TRIM] = { "mem_trim", 0x4cfc60u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GD_POST_INIT] = { "gd_post_init", 0x40ad10u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_RESET] = { "gd_reset", 0x40ae30u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_BUF_CREATE] = { "rs_buffers_create", 0x4da4b0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_BUF_RELEASE] = { "rs_buffers_release", 0x4daa60u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_TEX_RESTORE_ALL] = { "rc_tex_restore_all", 0x4dbd60u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_TEX_LOSE_ALL] = { "rc_tex_lose_all", 0x4dbe30u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_TEX_RESTORE] = { "rc_tex_restore", 0x4ded60u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_TEX_LOSE] = { "rc_tex_lose", 0x4de5f0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_TEX_LOST] = { "tex_lost", 0x430370u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B1_LOST] = { "boss1_tex_lost", 0x46f500u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B2_LOST] = { "boss2_tex_lost", 0x472a10u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B3_LOST] = { "boss3_tex_lost", 0x4754c0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B5_LOST] = { "boss5_tex_lost", 0x47d940u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B8_LOST] = { "boss8_tex_lost", 0x481dd0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_XX_LOST] = { "xx_tex_lost", 0x4a20c0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_MODE_SET] = { "eng_mode_set", 0x4cfb10u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_SWAP_BTN] = { "swap_btn_poll", 0x4d3c20u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_RD_RESET] = { "rd_reset", 0x4d8560u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_SCR_SCALES] = { "rs_screen_scales", 0x4d9210u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_VIEW_VP] = { "view_vp_matrix", 0x4c5140u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GE_SUBSYS] = { "subsys_startup", 0x4cff00u, 0, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_CAST_TABLES] = { "cast_tables_init", 0x4cd460u, 0, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_DS_INIT] = { "ds_init", 0x4d6570u, 0, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_DS_ENUM_DEV] = { "ds_enum_dev", 0x4d5d00u, 16, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_PAD_WANT] = { "pad_want_set", 0x4d0470u, 0, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_KEY_COUNT] = { "key_count", 0x4d0a30u, 0, NULL, NULL, rep_ge, .entry = 1 },
+    [H_GE_STRIP_WS] = { "str_strip_ws", 0x4c3680u, 0, NULL, NULL, rep_ge, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6718,6 +6751,8 @@ void rh_hooks_report(void)
     gmisc2_note();
     gaudio_note();
     gboot_note();
+    gdevice_note();
+    gengine_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

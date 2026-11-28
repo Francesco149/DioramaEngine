@@ -10,11 +10,9 @@
 #include <string.h>
 #include <d3dx9math.h>
 
-/* PORT-DEBT(cast-pairs, scaffold, 0x4cd460): the list's init (0x800 pairs through new[]) is not ported — the port's own
- * build starts from this static block of the same size; growing past it would hand a static block to delete_arr */
-static gcpair s_pairs0[0x800];
-static gcpair *s_pairs = s_pairs0;
-static uint32_t s_cap = 0x800, s_n;
+/* the port's own build's list: empty until 0x4cd460 (gengine.c cast_tables_init) gives it its new[] block (retail .bss) */
+static gcpair *s_pairs;
+static uint32_t s_cap, s_n;
 gcast_refs g_gcast = { &s_pairs, &s_cap, &s_n };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -481,14 +479,11 @@ typedef union gsegray {                   /* port-only: a stack head plane_ray c
     gray r;
 } gsegray;
 
-/* PORT-DEBT(cast-pairs, scaffold, 0x4cd460): the contacts' and the skip list's init (0x100 entries each through new[])
- * is not ported either — static blocks of the same size; the scaled triangles' block starts empty, as in retail */
-static gscontact s_hits0[0x100];
-static gtri *s_skip0[0x100];
-static gscontact *s_hits = s_hits0;
-static gtri **s_skip = s_skip0;
+/* the contacts' and the skip list's blocks: 0x4cd460's (gengine.c cast_tables_init); the scaled triangles' block starts empty */
+static gscontact *s_hits;
+static gtri **s_skip;
 static gtri *s_tris;
-static uint32_t s_ntris, s_tcap, s_hcap = 0x100, s_nskip, s_scap = 0x100, s_nhits;
+static uint32_t s_ntris, s_tcap, s_hcap, s_nskip, s_scap, s_nhits;
 gcast_sweep_refs g_gcast_sweep = { &s_tris, &s_ntris, &s_tcap, &s_hits, &s_hcap, &s_skip, &s_nskip, &s_scap, &s_nhits };
 
 /* the head's unit, as 0x4cc950 and the inlined copies cache it */

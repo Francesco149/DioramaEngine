@@ -7,6 +7,12 @@
  * FUN_0040b0a0 (frame FUN_0040ae90), shutdown 0x40a820 (unported VAs are cited bare). */
 #include "app.h"
 #include "crandom.h"
+#include "gboot.h"
+#include "gdevice.h"
+#include "gengine.h"
+#include "gtables.h"
+#include "rcursor.h"
+#include "rscene.h"
 #include "gframe.h"
 #include "gobj.h"
 #include "ini.h"
@@ -31,7 +37,6 @@ uint8_t g_user_profile_here;           /* DAT_0056ed8c (common.ini UserProfileHe
 uint8_t g_app_active;                  /* DAT_00557817 (WM_ACTIVATEAPP) */
 uint32_t g_pump_flags;                 /* DAT_0056eea8 (bit 1: device reset wanted) */
 static ini g_cfg;                      /* the ys6_win.ini object */
-static nnk_vfs g_vfs;                  /* DAT_005dac28 */
 static char g_basedir[260];            /* DAT_0056ed90 (common.ini BaseDir) */
 
 /* dev: DIORAMA_LOG=1 prints the boot milestones to stderr (diorama-debug.exe); not retail behavior */
@@ -133,87 +138,6 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
     }
 }
 
-/* ---- FUN_00406960's [renderer] block: the device configuration (rdevice.h rcfg) from ys6_win.ini, over the defaults
- * (0x4d2c90), with the window and its Windowed choice (0x4068e0) ---- */
-static void renderer_config(rcfg *c)
-{
-    rd_cfg_defaults(c);
-    c->windowed = g_windowed;
-    c->hwnd = g_hwnd;
-    ini_select(&g_cfg, "renderer");
-    ini_get_int(&g_cfg, "Device", &c->device);
-    ini_get_int(&g_cfg, "Adapter", &c->adapter);
-    ini_get_int(&g_cfg, "BackBufferWidth", &c->bb_width);
-    ini_get_int(&g_cfg, "BackBufferHeight", &c->bb_height);
-    ini_get_byte(&g_cfg, "BackBufferFormat32", &c->bb_format32);
-    ini_get_byte(&g_cfg, "StretchAspect", &c->stretch_aspect);
-    ini_get_int(&g_cfg, "RefreshRate", &c->refresh_rate);
-    ini_get_int(&g_cfg, "MultiSampleType(dx9)", (int32_t *)&c->msaa_type);
-    ini_get_int(&g_cfg, "MultiSampleQuality(dx9)", (int32_t *)&c->msaa_quality);
-    ini_get_int(&g_cfg, "TextureFilter", (int32_t *)&c->tex_filter);
-    ini_get_int(&g_cfg, "Anisotropy", (int32_t *)&c->anisotropy);
-    ini_get_byte(&g_cfg, "ForceMultiThreaded", &c->force_mt);
-    ini_get_byte(&g_cfg, "WaitVSync", &c->wait_vsync);
-    ini_get_byte(&g_cfg, "TripleBuffer", &c->triple_buffer);
-    ini_get_byte(&g_cfg, "CompressedTexture", &c->compressed_tex);
-    ini_get_byte(&g_cfg, "LowResoTexture", &c->lowreso_tex);
-    ini_get_byte(&g_cfg, "SortAlphaTexture", &c->sort_alpha_tex);
-    ini_get_byte(&g_cfg, "ForceSoftwareVP", &c->force_swvp);
-    ini_get_guid(&g_cfg, "DeviceIdentifier", (uint8_t *)&c->device_id);
-    ini_get_byte(&g_cfg, "GammaEnable", &c->gamma_enable);
-    ini_get_float(&g_cfg, "GammaValue", &c->gamma);
-    ini_get_byte(&g_cfg, "WindVS", &c->wind_vs);
-    ini_get_byte(&g_cfg, "WaterVS", &c->water_vs);
-    ini_get_byte(&g_cfg, "CloudVS", &c->cloud_vs);
-    ini_get_byte(&g_cfg, "PointLightVS", &c->pointlight_vs);
-    ini_get_byte(&g_cfg, "Mipmap", &c->mipmap);
-    ini_get_byte(&g_cfg, "DisableMovies", &c->disable_movies);
-}
-
-/* ---- FUN_004cff00 (subsystem startup), the parts ported so far ---- */
-static int32_t subsys_startup(const char *base, uint32_t map_archives, uint32_t clamp_min, uint32_t clamp_max, const rcfg *rc, char *err)
-{
-    memset(&g_vfs, 0, sizeof g_vfs);
-    for (int i = 0; i < NNK_MAX_SLOTS; i++) g_vfs.slot[i].file = INVALID_HANDLE_VALUE;
-    if (nnk_mount_base(&g_vfs, base, map_archives) < 0) { strcpy(err, "failed: release\\data.? not found(1)."); return NNK_E_FAIL; }
-    if (nnk_mount_overlay(&g_vfs, "data_1201", map_archives) < 0) { strcpy(err, "failed: release\\data_1201.? not found(3)."); return NNK_E_FAIL; }
-    if (nnk_mount_overlay(&g_vfs, "data_a00", map_archives) < 0) { strcpy(err, "failed: release\\data_a00.? not found(3)."); return NNK_E_FAIL; }
-    if (nnk_mount_overlay(&g_vfs, "data_us", map_archives) < 0) { strcpy(err, "failed: release\\data_us.? not found(2)."); return NNK_E_FAIL; }
-    uint16_t cw0, cw1;
-    __asm__ volatile("fnstcw %0" : "=m"(cw0));
-    const HRESULT dr = rd_init(rc);                                     /* FUN_004d8800 */
-    __asm__ volatile("fnstcw %0" : "=m"(cw1));
-    dev_log("d3d: device %ux%u windowed %d format %u depth %u behavior %02x interval %08x -> %08lx; x87 cw %04x -> %04x\n",
-            g_rd->pp.BackBufferWidth, g_rd->pp.BackBufferHeight, g_rd->pp.Windowed, (unsigned)g_rd->pp.BackBufferFormat,
-            (unsigned)g_rd->pp.AutoDepthStencilFormat, g_rd->cfg.behavior, g_rd->pp.PresentationInterval, (unsigned long)dr, cw0, cw1);
-    if (dr < 0) { strcpy(err, "failed: Subsys D3D::Initialize"); return dr; }
-    /* PORT-DEBT(subsys, stub, 0x4cff00): DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570),
-     * audio manager (0x4d5b90), resource manager (0x4dcc20), renderer (0x4da100), tables (0x4cd460) */
-    pacer_init(clamp_min, clamp_max);   /* FUN_004dd2a0 */
-    dev_log("vfs: %u slots, %u entries; pacer clamp [%g, %g] qpc %u\n", g_vfs.nslots, g_vfs.count,
-            (double)g_pacer_cfg->min, (double)g_pacer_cfg->max, g_pacer->has_qpc);
-    return 0;
-}
-
-/* ---- FUN_00406960: engine config → subsystem startup (the ported subset) ---- */
-static int32_t engine_init(char *err)
-{
-    int32_t cmin = 5, cmax = 10000;
-    uint8_t mapped = 1;
-    ini_select(&g_cfg, "kernel");
-    ini_get_int(&g_cfg, "ClampInternalFrameRateMin", &cmin);
-    ini_get_int(&g_cfg, "ClampInternalFrameRateMax", &cmax);
-    if (cmax < 60) cmax = 60;
-    else if (cmax > 10000) cmax = 10000;
-    if (cmin > cmax) cmin = cmax;
-    ini_get_byte(&g_cfg, "AccessArchiveViaMemoryMappedFile", &mapped);
-    /* PORT-DEBT(engine-config, simplified, 0x406960): audio / input config blocks, key assignments, priority + affinity
-     * knobs, window position (the renderer block is renderer_config) */
-    static rcfg rc;
-    renderer_config(&rc);
-    return subsys_startup("release\\", mapped, (uint32_t)cmin, (uint32_t)cmax, &rc, err);
-}
-
 /* ---- the profile dir: FUN_004c72b0 / FUN_004d8b40 / FUN_004f1050 ---- */
 static int profile_dir(char *out, size_t n)
 {
@@ -243,6 +167,13 @@ static int profile_dir(char *out, size_t n)
 /* ---- FUN_0040a320: app init (the ported subset) ---- */
 static int32_t app_init(char *err)
 {
+    CoInitialize(NULL);
+    exe_dir_cwd();                         /* FUN_004c76e0 */
+    {
+        char dir[MAX_PATH] = { 0 };
+        profile_dir(dir, sizeof dir);      /* 0x4c72b0 (the flag 0: UserProfileHere unread yet) */
+        make_dirs(dir);                    /* FUN_004d8c40 */
+    }
     ini common;
     ini_init(&common, "common.ini");
     if (ini_load(&common) >= 0) {
@@ -277,17 +208,35 @@ static int32_t app_init(char *err)
         HANDLE mx = CreateMutexA(NULL, TRUE, "MutexYs6Game");
         if (!mx || GetLastError() == ERROR_ALREADY_EXISTS) return (int32_t)0x80004005;
     }
-    /* PORT-DEBT(app-init, stub, 0x40a320): command line (0x406270), 0x406840, Steam / Galaxy (0x408180) */
-    int32_t r = pools_build();            /* 0x40a674 → FUN_004347d0 (gobj.c) */
+    /* PORT-DEBT(app-init, stub, 0x408180): Steam / Galaxy start-up (0x408180) */
+    int32_t r = cmdline_parse();          /* FUN_00406270 */
     if (r < 0) return r;
+    r = pools_build();            /* 0x40a674 → FUN_004347d0 (gobj.c) */
+    if (r < 0) return r;
+    ime_disable();                         /* FUN_00406840 */
+    /* PORT-DEBT(app-steam, stub, 0x40a320): the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) */
     r = window_create();
     if (r < 0) return r;
-    r = engine_init(err);
+    r = engine_config(&g_cfg, err);        /* FUN_00406960 (gengine.c) → 0x4cff00, 0x4cd460 */
     if (r < 0) return r;
-    IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff000000, 1.0f, 0);
-    IDirect3DDevice9_BeginScene(g_rd->dev);
-    IDirect3DDevice9_EndScene(g_rd->dev);
-    IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, NULL, NULL);
+    dev_log("vfs: %u slots, %u entries; pacer clamp [%g, %g] qpc %u\n", g_gengine.vfs->nslots, g_gengine.vfs->count,
+            (double)g_pacer_cfg->min, (double)g_pacer_cfg->max, g_pacer->has_qpc);
+    rd_aspect();                           /* FUN_004d6ff0 */
+    if (rs_clear(3, 0xff000000u, 0) >= 0) {
+        IDirect3DDevice9_BeginScene(g_rd->dev);   /* 0x4078d0 */
+        IDirect3DDevice9_EndScene(g_rd->dev);     /* 0x4078f0 */
+        IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, NULL, NULL);   /* 0x407910 */
+    }
+    dev_log("init: cleared + presented\n");
+    scene_flag_set();                      /* FUN_004456f0 */
+    if (ver == 259) game_config(&g_cfg);   /* FUN_00407c70 */
+    dev_log("init: game config\n");
+    ime_attach(g_hwnd, 0);                 /* FUN_004067b0 */
+    dev_log("init: ime attached\n");
+    game_tables_init();                    /* FUN_00445db0 */
+    dev_log("init: game tables\n");
+    cursor_scale(&rcursor_obj, g_hwnd);    /* FUN_00434e80 */
+    /* PORT-DEBT(app-flash, stub, 0x442810): flash_layout(0x579628) — the port's own build has no shared 0x579628 yet */
     return 0;
 }
 
@@ -312,7 +261,7 @@ static void pump(void)
         }
         if (g_pump_flags & 2) {
             g_pump_flags ^= 2;
-            /* PORT-DEBT(mode-switch, stub, 0x40ae30): windowed ↔ fullscreen device reset */
+            gd_reset();                   /* FUN_0040ae30 (gdevice.c) */
         } else if (frame() < 0) {
             return;
         }
@@ -325,10 +274,14 @@ static int app_main(HINSTANCE hinst)
 {
     char err[512] = { 0 };
     g_hinst = hinst;
+    g_gdevice.windowed = &g_windowed;
+    g_gdevice.hwnd = &g_hwnd;
+    gboot_port_defaults();
+    gengine_port_defaults();
     system_startup(0xA00000);
     if (g_os_index >= 0xB) SetProcessWorkingSetSize(GetCurrentProcess(), 0x2000000, 0x8000000);
     if (app_init(err) >= 0) {
-        /* PORT-DEBT(post-init, stub, 0x40ad10) */
+        gd_post_init();                   /* FUN_0040ad10 (gdevice.c) */
         SleepEx(500, TRUE);
         pump();
     }

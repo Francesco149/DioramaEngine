@@ -42,7 +42,14 @@ static void *b_g2_pick_script(const char *n, int32_t q, int32_t a, int32_t b, in
 { gc_push(GC_SSTART, g2_e(10, GC_G2_DPICK, "0x49a783 → 0x43e070") - 0x14u - 4u); void *v = script_start(n, q, a, b, r); gc_pop(); return v; }
 static int32_t b_g2_text_init(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t hi)
 { const uint32_t v[4] = { U(font), w, h, hi }; return (int32_t)gate_call(0x4df590u, g2_al(11, GC_G2_MSG, "0x49a192 → 0x4df590") - 0x580u + 16u, U(t), v, 4); }
-static uint32_t g2_rehook_sp(int k, uint32_t depth) { return g2_e(12 + k, GC_G2_REHOOK, "0x430270's texture inits") - depth; }
+static uint32_t g2_rehook_sp(int k, uint32_t depth)
+{   /* the port's post-init / reset (gdevice.c) call 0x430270 directly at depth 0 (0x40ad15 / 0x40ae64): its entry = theirs − 4 */
+    if (g_gc_n && ((int)g_gc_kind[g_gc_n - 1] == GC_GD_POST || (int)g_gc_kind[g_gc_n - 1] == GC_GD_RESET)) {
+        g_g2g[12 + k]++;
+        return g_gc_esp[g_gc_n - 1] - 4u - depth;
+    }
+    return g2_e(12 + k, GC_G2_REHOOK, "0x430270's texture inits") - depth;
+}
 #define G2_TEX(name, k, va) static void name(void *o) { gate_call(va, g2_rehook_sp(k, 0), U(o), NULL, 0); }
 G2_TEX(b_g2_tex1, 0, 0x46f650u) G2_TEX(b_g2_tex2, 1, 0x472a40u) G2_TEX(b_g2_tex3, 2, 0x475650u) G2_TEX(b_g2_tex4, 3, 0x4787c0u)
 G2_TEX(b_g2_tex5, 4, 0x47da60u) G2_TEX(b_g2_tex8, 5, 0x482090u)
