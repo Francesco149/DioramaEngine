@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**103 open debts** — stub 81, simplified 22, hardcode 0, scaffold 0
+**102 open debts** — stub 80, simplified 22, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -23,7 +23,6 @@
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
-| `actnew-calls` | stub | `0x4d3c40` | src/gactnew.c:91 | the cursor's placement on screen (0x4d3c40: the input slots' cursor and |
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
@@ -34,8 +33,8 @@
 | `gengine-calls` | stub | `0x4d5b90` | src/gengine.c:86 | the audio manager (0x4d5b90: the sound thread, the streams / banks), the EAX |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
-| `pause-calls` | stub | `0x49ba10` | src/gframe.c:171 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
-| `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:98 | the lag notice (0x4d3bf0) and the credits roll's update (0x40bfc0) are not |
+| `pause-calls` | stub | `0x49ba10` | src/gframe.c:172 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
+| `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:99 | the lag notice (0x4d3bf0) is not ported — the port's own build calls nothing |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:139 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:254 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:332 | the music's start is not ported — the port's own build plays nothing (its fade: |
@@ -44,14 +43,15 @@
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
 | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:13 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
-| `wg-vtables` | stub | `0x491640` | src/gmisc.c:40 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
-| `wg-calls` | stub | `0x416ab0` | src/gmisc.c:53 | the info bar's reset (0x416ab0), the top frame's state (0x40b180) and Steam's stat |
+| `wg-vtables` | stub | `0x491640` | src/gmisc.c:41 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
+| `wg-calls` | stub | `0x40b180` | src/gmisc.c:54 | the top frame's state (0x40b180) and Steam's stat |
 | `gmisc2-picks` | stub | `0x499250` | src/gmisc2.c:42 | the mode picker's Catastrophe Mode (0x499250) and Cancel (0x499410) are not |
 | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:53 | the message's text object (0x4df590: its texture and DC) is not created — the |
 | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |
-| `ml-tables` | stub | `0x52db58` | src/gmlist.c:1248 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records |
-| `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1265 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete), the cursor warp |
-| `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:29 | the volumes 0x4d56f0 / 0x4d5720, the cursor warp 0x434c00 and the save files |
+| `ml-tables` | stub | `0x52db58` | src/gmlist.c:1249 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records |
+| `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1266 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there |
+| `movie-calls` | stub | `0x40bda0` | src/gmovie.c:107 | the credits roll's end (0x40bda0) is not ported — the port's own build ends |
+| `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:30 | the volumes 0x4d56f0 / 0x4d5720 and the save files |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
@@ -72,13 +72,12 @@
 | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own |
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
-| `shop2-calls` | stub | `0x434c00` | src/gshopp.c:30 | the cursor warp is not ported — the port's own build does nothing there |
-| `shop3-calls` | stub | `0x4de640` | src/gshopu.c:46 | the texture cache's load 0x4de640 / release 0x4dc450, the texture creation 0x401230, |
+| `shop3-calls` | stub | `0x4de640` | src/gshopu.c:47 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers |
 | `crt-atof` | simplified | `0x4fbc08` | src/gtables.c:269 | the linked CRT's atof, not VC9's |
 | `tables-calls` | stub | `0x440c00` | src/gtables.c:59 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
-| `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:396 | retail's EH frame frees the slot if GoMesh's constructor throws |
-| `demo-calls` | stub | `0x425940` | src/gwnddemo.c:58 | the movie object (0x425940 0x425a10 0x425a60 0x425ab0 0x425e00 0x426770), the File |
+| `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:400 | retail's EH frame frees the slot if GoMesh's constructor throws |
+| `demo-calls` | stub | `0x4c18f0` | src/gwnddemo.c:59 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |

@@ -2,6 +2,7 @@
  * x87: positions are integers converted by `fild; fstp dword` (exact here); the dispatcher's glide speeds are retail's
  * table square root of a float-stored sum of squares (sqrt_tab, rgoxx.h) × 0.125 (.rdata 0x52ce60, a double; exact). */
 #include "gmlist.h"
+#include "gmovie.h"
 #include <string.h>
 #include <math.h>
 #include "crt.h"
@@ -1262,9 +1263,8 @@ static const char *const s_pics[64];
 ml_refs g_ml = { s_cursor, &s_mouse, &s_moved, &s_save_slot, s_rows, s_rows, s_rows, s_rows, s_rows, s_rows, s_regions, s_dests, s_marks,
                  s_rows, s_rows, s_order, &s_scene_on, &s_map, &s_dest, &s_bb_height, s_counts, s_item_tex, &s_party, &s_ally, &s_ally,
                  s_status_t, &s_maps, &s_last_town, s_pos, s_pos, s_pics, s_pics, NULL };
-/* PORT-DEBT(ml-calls, stub, 0x43c3d0): the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete), the cursor warp
- * 0x434c00 and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there */
-static int32_t no_warp(void *c, int32_t x, int32_t y, int32_t ax, int32_t ay) { return 0; }
+/* PORT-DEBT(ml-calls, stub, 0x43c3d0): the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there */
+static int32_t warp(void *c, int32_t x, int32_t y, int32_t ax, int32_t ay) { return cursor_warp(c, x, y, ax, ay); }   /* 0x434c00 */
 static int32_t no_file(const char *name) { return 0; }
 static void no_rel(void *h, int32_t b) {}
 static void *no_load(const char *name, int32_t a, int32_t b, int32_t c, void *d, int32_t e) { return NULL; }
@@ -1272,4 +1272,4 @@ static void no_fmt(char *buf, int32_t n, uint32_t hr, const char *name, int32_t 
 static void *no_make(void *exc, int32_t line, const char *file, const char *msg) { return exc; }
 static void no_throw(void *exc, const void *ti) {}
 #define NO_CG { no_rel, no_load, no_fmt, no_make, no_throw, no_rel, no_load, no_fmt, no_make, no_throw, no_rel }
-ml_calls g_ml_calls = { no_warp, no_file, no_file, no_file, no_rel, NO_CG, NO_CG, script_start, script_start, item_use };
+ml_calls g_ml_calls = { warp, no_file, no_file, no_file, no_rel, NO_CG, NO_CG, script_start, script_start, item_use };

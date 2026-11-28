@@ -4,6 +4,7 @@
  * compare is retail's (an unordered aspect takes the "not 1.0" and "below 1.21" branches; the fade's alpha / target
  * `fucompp; jp`: ordered equal only; the materials' alpha `fcom; test ah, 41h`: 1.0 > alpha only). */
 #include "gwnddemo.h"
+#include "gmovie.h"
 #include <stdio.h>
 #include <string.h>
 #include <d3dx9math.h>
@@ -55,20 +56,23 @@ dw_refs g_dw = { &s_seq, &s_vt, &s_demo_on, &s_fx, &s_flash, &s_paused, &s_whole
                  &s_ach_boss, &s_ach_nm, &s_ach_cata, title_cb, movie_cb, { NP, NP, NP }, NP, NP, NP, NP, NP, NP, NP,
                  &s_load_code, &s_wave_on };
 
-/* PORT-DEBT(demo-calls, stub, 0x425940): the movie object (0x425940 0x425a10 0x425a60 0x425ab0 0x425e00 0x426770), the File
- * class (0x4c18f0 0x4c1aa0 0x4c19b0 0x4c1da0), the sounds' fade 0x4d54f0, 0x4d6fe0, the texture / model / collision caches
- * (0x4de640 0x4dc450 0x4e7f80 0x4e6870 0x4eb2c0 0x4e8b10), the profile directory 0x4c72b0, 0x4cfc60 and Steam are not
- * ported — the port's own build has no movie (its start fails: the demo ends at once) and no title picture */
+/* PORT-DEBT(demo-calls, stub, 0x4c18f0): operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to
+ * life in the port's own build), the File class (0x4c18f0 0x4c1aa0 0x4c19b0 0x4c1da0), the sounds' fade 0x4d54f0, 0x4d6fe0,
+ * the texture / model / collision caches (0x4de640 0x4dc450 0x4e7f80 0x4e6870 0x4eb2c0 0x4e8b10), the profile directory
+ * 0x4c72b0, 0x4cfc60 and Steam are not ported — the port's own build has no movie (its start fails: the demo ends at once)
+ * and no title picture */
 static void no_fade(int32_t ms, int32_t all) {}
 static uint8_t no_video(void) { return 1; }
 static void *no_alloc(uint32_t n) { return 0; }
-static void *no_new(void *o) { return o; }
+static void *movie_new(void *o) { return mv_init(o); }                 /* 0x425940 (gmovie.c) */
 static int32_t no_open(dw_file *f, const char *n, uint32_t fl) { return -1; }
 static int32_t no_read(dw_file *f, void *b, uint32_t n, uint32_t *got) { return -1; }
 static void no_file(dw_file *f) {}
-static int32_t no_mopen(void *mv, const char *n, int32_t a) { return -1; }
-static void no_mv(void *mv) {}
-static uint8_t mv_done(void *mv) { return 1; }
+static int32_t movie_open(void *mv, const char *n, int32_t a) { return mv_open(mv, n, a); }
+static void movie_play(void *mv) { mv_play(mv); }
+static uint8_t movie_done(void *mv) { return (uint8_t)mv_done(mv); }
+static void movie_step(void *mv) { mv_step(mv); }
+static void movie_tex(void *mv) { mv_upload(mv); }
 static uint8_t no_ach(void *s) { return 0; }
 static void *no_pic(const char *n, int32_t a, int32_t b, int32_t c, void *d, int32_t e) { return 0; }
 static void no_dir(char *out, uint32_t here) { out[0] = 0; }
@@ -80,8 +84,8 @@ static rmesh_ctx *no_model(const char *p, int32_t a, int32_t b) { return 0; }
 static void no_flags(rmesh_ctx *c) {}
 static int32_t no_col(void *c, const char *p, int32_t b) { return -1; }
 static void no_anim(ranim_ctl *c, rmesh_ctx *m, uint32_t f) {}
-dw_calls g_dw_calls = { no_fade, no_video, no_alloc, no_new, no_open, no_read, no_file, no_open, no_read, no_file, no_mopen,
-                        no_mv, no_file, mv_done, no_mv, no_mv, dialog_layout, no_ach, dialog_layout, no_pic, no_dir, no_call,
+dw_calls g_dw_calls = { no_fade, no_video, no_alloc, movie_new, no_open, no_read, no_file, no_open, no_read, no_file, movie_open,
+                        movie_play, no_file, movie_done, movie_step, movie_tex, dialog_layout, no_ach, dialog_layout, no_pic, no_dir, no_call,
                         no_call, no_ctx, no_free, no_get, no_get, no_get, no_model, no_flags, no_col, no_col, no_col, no_anim, bgm_play, title_mode_pick, title_mode_pick, sh_sprite_load, scratch_take, scratch_give, file_exists };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }

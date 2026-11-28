@@ -26,19 +26,15 @@
 #include "rtext.h"
 #include "rwndtext.h"
 #include "sysapi.h"
+#include "gmovie.h"
 
 gdtor_refs g_gdtor = { &rcursor_obj };
 
 /* the unported callees' port defaults: nothing (the port's own build never made what they free) */
 static void no_part(void *p) { (void)p; }                                       /* 0x4ead20 unported */
 static void no_ctl(struct ranim_ctl *c) { (void)c; }                            /* 0x4e85a0 unported (gboss1.c: the same) */
-static void no_movie(void *m) { (void)m; }                                      /* 0x425d70 → 0x425980 unported */
-static int32_t no_warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b)    /* 0x434c00 unported (gshopp.c's shop2-calls
-                                                                                 * debt: the same callee) */
-{
-    (void)c; (void)x; (void)y; (void)a; (void)b;
-    return 0;
-}
+static void movie_free(void *m) { mv_free(m); }                                 /* 0x425d70 (gmovie.c) */
+static int32_t warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { return cursor_warp(c, x, y, a, b); }   /* 0x434c00 */
 static void no_stat(void) {}                                                    /* 0x4c03c0 unported: the port has no Steam */
 static void op_free(void *p) { free(p); }                                       /* 0x4f5f4d: the port's blocks are malloc's
                                                                                  * (gmisc.c file_alloc) */
@@ -47,9 +43,9 @@ gdtor_calls g_gdtor_calls = {
     xx_blood,
     rc_release, no_part, no_part, no_part, no_part, no_part, no_part, no_ctl,
     op_free,
-    no_movie, op_free, rc_release,
-    no_warp, no_stat,
-    bgm_play, no_warp, rc_release, rc_release, no_stat,
+    movie_free, op_free, rc_release,
+    warp, no_stat,
+    bgm_play, warp, rc_release, rc_release, no_stat,
     rc_release, rc_release, DeleteDC,
 };
 

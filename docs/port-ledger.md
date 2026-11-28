@@ -6,13 +6,17 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1659 functions / 697,520 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (72.74% of bytes); 1385 with an rhost hook.
+**1688 functions / 702,711 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (73.28% of bytes); 1412 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
 | `0x4010c0` | `ani_free_4010C0` | 32 | `ani_free` | src/ani.c, src/ani.h |
 | `0x4010e0` | `ani_find_4010E0` | 62 | `ani_find` | src/ani.c, src/ani.h |
 | `0x401120` | `ani_frame_index_401120` | 80 | `ani_frame_index` | src/ani.c, src/ani.h |
+| `0x401230` | `D3D_CreateTexture_401230` | 51 | `tex_create` | src/gmovie.c, src/gmovie.h |
+| `0x401340` | `Image32__Image32_401340` | 114 | `img32_init_view` | src/gmovie.c, src/gmovie.h |
+| `0x4013f0` | `Image32___Image32_4013F0` | 72 | `img32_fini` | src/gmovie.c, src/gmovie.h |
+| `0x4014f0` | `Image16___Image16_4014F0` | 72 | `img16_fini` | src/gmovie.c, src/gmovie.h |
 | `0x401540` | `ani_load_401540` | 622 | `ani_load` | src/ani.c, src/ani.h |
 | `0x4017b0` | `AnimObj__OpenFile_4017B0` | 319 |  | src/gactnew.c, src/gactnew.h |
 | `0x4018f0` | `anitex_create_4018F0` | 108 | `anitex_create` | src/rani.c, src/rani.h |
@@ -78,8 +82,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40bce0` | `timer_hold_40BCE0` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd00` | `timer_release_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd20` | `credits_draw_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
+| `0x40bfc0` | `sub_40BFC0` | 170 |  | src/gmovie.c, src/gmovie.h |
 | `0x40c2b0` | `sub_40C2B0` | 121 | `game_cleared` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x40c3d0` | `CEmprAnimeCtrl__CEmprAnimeCtrl_40C3D0` | 75 | `sh_uresult_ctor` | src/gminit.c, src/gminit.h |
+| `0x40c490` | `Image32__Image32_40C490` | 96 | `img32_init` | src/gmovie.c, src/gmovie.h |
+| `0x40c4f0` | `Image16__Image16_40C4F0` | 96 | `img16_init` | src/gmovie.c, src/gmovie.h |
 | `0x40c550` | `crandom_reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40c7f0` | `CEmprAnimeCtrl__UpdateTexture_40C7F0` | 674 | `sh_ures_frame` | src/gshopu.c, src/gshopu.h |
 | `0x40caa0` | `CEmprAnimeCtrl__StopChannels_40CAA0` | 71 | `sh_ures_free` | src/gshopu.c, src/gshopu.h |
@@ -153,6 +160,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x416480` | `ChannelObj10__Draw_416480` | 1362 | `rm_grid15_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4169f0` | `ChannelObj10__sub_4169F0` | 91 | `rm_grid15_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x416a50` | `T416A50__T416A50` | 84 | `rm_infobar_ctor` | src/gminit.c, src/gminit.h |
+| `0x416ab0` | `MapObjectA68__sub_416AB0` | 221 | `infobar_reset` | src/gmovie.c, src/gmovie.h |
 | `0x416b90` | `MapObjectA68__sub_416B90` | 221 | `sh_infobar_reset` | src/gshop.c, src/gshop.h |
 | `0x416c70` | `MapObjectA68__sub_416C70` | 221 | `sh_icon_reset` | src/rshop.c, src/rshop.h |
 | `0x416da0` | `rs_color_mul_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
@@ -262,6 +270,21 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424eb0` | `StopAllChannels_424EB0` | 38 | `sprite_tex_free` | src/gdtor.c, src/gdtor.h |
 | `0x424ee0` | `ChannelQuad_424ee0` | 1478 | `rs_channel_step` | src/rsprite.c, src/rsprite.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
+| `0x425940` | `Object_425A10__Reset_425940` | 53 | `mv_init` | src/gmovie.c, src/gmovie.h |
+| `0x425980` | `Object_425A10__Release_425980` | 133 | `mv_release` | src/gmovie.c, src/gmovie.h |
+| `0x425a10` | `Object_425A10__Enable_425A10` | 17 | `mv_play` | src/gmovie.c, src/gmovie.h |
+| `0x425a60` | `Object_425A10__IsStateZero_425A60` | 36 | `mv_done` | src/gmovie.c, src/gmovie.h |
+| `0x425ab0` | `Object_425A10__Draw_425AB0` | 130 | `mv_step` | src/gmovie.c, src/gmovie.h |
+| `0x425d50` | `NextPowerOfTwo_425D50` | 23 | `next_pow2` | src/gmovie.c, src/gmovie.h |
+| `0x425d70` | `Object_425A10___Object_425A10_425D70` | 5 |  | src/gmovie.c, src/gmovie.h |
+| `0x425e00` | `Object_425A10__UpdateTexture_425E00` | 507 | `mv_upload` | src/gmovie.c, src/gmovie.h |
+| `0x426000` | `Object_425A10__CreateTexture_426000` | 577 | `mv_texture` | src/gmovie.c, src/gmovie.h |
+| `0x426380` | `Object_425A10__CreateSurface1_426380` | 199 | `mv_cf_take` | src/gmovie.c, src/gmovie.h |
+| `0x426450` | `Object_425A10__CreateSurface2_426450` | 199 | `mv_flt_take` | src/gmovie.c, src/gmovie.h |
+| `0x426520` | `Object_425A10__ReleaseSurface1_426520` | 130 | `mv_cf_from` | src/gmovie.c, src/gmovie.h |
+| `0x4265b0` | `Object_425A10__ReleaseSurface2_4265B0` | 130 | `mv_flt_from` | src/gmovie.c, src/gmovie.h |
+| `0x426640` | `Object_425A10__SetupViewport_426640` | 302 | `mv_dll_object` | src/gmovie.c, src/gmovie.h |
+| `0x426770` | `Object_425A10__Render_426770` | 818 | `mv_open` | src/gmovie.c, src/gmovie.h |
 | `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
 | `0x426bf0` | `GoBase_426__GetFlag10_426BF0` | 4 |  | src/gdtor.c, src/gdtor.h |
 | `0x426c50` | `sub_426C50` | 105 | `curve_scale` | src/gparticle.c, src/gparticle.h |
@@ -376,6 +399,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x434ba0` | `Atan2Wrapper_434BA0` | 22 | `atan2_f` | src/gaim.c, src/gaim.h |
 | `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
 | `0x434be0` | `Math_Cos_434BE0` | 9 |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
+| `0x434c00` | `CWindowMgr__sub_434C00` | 49 | `cursor_warp` | src/gmovie.c, src/gmovie.h |
 | `0x434c40` | `CWindowMgr__SetAngleAndScale_434C40` | 125 | `cursor_turn` | src/gactnew.c, src/gactnew.h |
 | `0x434d00` | `cursor_place_434D00` | 209 | `cursor_place` | src/rcursor.c, src/rcursor.h |
 | `0x434e50` | `cursor_stick_434E50` | 39 | `cursor_stick` | src/rcursor.c, src/rcursor.h |
@@ -1242,7 +1266,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c1df0` | `unpack_inflate_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `unpack_load_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c2120` | `rect_clip_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
+| `0x4c2270` | `Obj4C2270__Reset_4C2270` | 40 | `img_reset` | src/gmovie.c, src/gmovie.h |
 | `0x4c24c0` | `img32_clear_4C24C0` | 96 | `img32_clear` | src/image.c, src/image.h |
+| `0x4c2520` | `sub_4C2520` | 232 | `img32_blit` | src/gmovie.c, src/gmovie.h |
 | `0x4c34c0` | `ini_strncpy_mb_4C34C0` | 96 |  | src/ini.c, src/ini.h |
 | `0x4c3520` | `SafeStrCat_4C3520` | 61 |  | src/gdata.c, src/gdata.h |
 | `0x4c3560` | `str_prefix_nocase_4C3560` | 79 | `str_prefix_nocase` | src/strutil.c, src/strutil.h |
@@ -1256,7 +1282,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c3f70` | `sub_4C3F70` | 832 | `rt_format` | src/rterror.c, src/rterror.h |
 | `0x4c42b0` | `sub_4C42B0` | 353 | `rt_error_text` | src/rterror.c, src/rterror.h |
 | `0x4c4420` | `Obj4C4__sub_4C4420` | 33 | `rt_error` | src/rterror.c, src/rterror.h |
+| `0x4c4660` | `sub_4C4660` | 228 | `img16_blit` | src/gmovie.c, src/gmovie.h |
 | `0x4c4750` | `img16_clear_4C4750` | 92 | `img16_clear` | src/image.c, src/image.h |
+| `0x4c47b0` | `sub_4C47B0` | 170 | `img16_from32` | src/gmovie.c, src/gmovie.h |
 | `0x4c5100` | `rv_clip_4C5100` | 57 | `rv_clip` | src/rview.c, src/rview.h |
 | `0x4c5140` | `sub_4C5140` | 251 | `view_vp_matrix` | src/gdevice.c, src/gdevice.h |
 | `0x4c5290` | `rv_planes_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
@@ -1350,6 +1378,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3b30` | `sub_4D3B30` | 141 | `stick_deadzone` | src/gboot.c, src/gboot.h |
 | `0x4d3bc0` | `input_clear_4D3BC0` | 39 | `input_clear` | src/rinput.c, src/rinput.h |
 | `0x4d3c20` | `sub_4D3C20` | 19 | `swap_btn_poll` | src/gdevice.c, src/gdevice.h |
+| `0x4d3c40` | `sub_4D3C40` | 321 | `cursor_set_pos` | src/gmovie.c, src/gmovie.h |
 | `0x4d3dc0` | `sub_4D3DC0` | 115 | `pad_cue` | src/gdamage.c, src/gdamage.h |
 | `0x4d3e40` | `fsin_4D3E40` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |

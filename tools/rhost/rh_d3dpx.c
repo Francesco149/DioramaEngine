@@ -280,6 +280,7 @@ static void dptr(const uint32_t *a, int i, size_t n)
     g_hd = ptr_hash(g_hd, a[i], n); g_dmask |= 1u << i;
     if (g_dlc < 2) { g_dlp[g_dlc] = a[i]; g_dln[g_dlc] = (uint32_t)n; g_dlc++; }
 }
+volatile int rh_movie_lock;   /* the port's movie class (rh_gmovie.inc: 0x425e00 / 0x426000 / 0x426770 replaced) is in flight */
 static uint32_t g_last_ret;   /* retail's return address of the proxied call in flight (px_log: sp[0]) */
 static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp)
 {
@@ -287,7 +288,7 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     g_cnt[k][s]++;
     g_last_ret = sp[0];
     /* the movie class (0x425e00 per frame, 0x426000 the first fill) locks its texture: flag it (its uploads are not hashed) */
-    if (k == K_TEX && s == 19 && sp[0] >= 0x425e00u && sp[0] < 0x426241u) ((px_t *)(uintptr_t)sp[1])->flags |= PXF_MOVIE;
+    if (k == K_TEX && s == 19 && ((sp[0] >= 0x425e00u && sp[0] < 0x426241u) || rh_movie_lock)) ((px_t *)(uintptr_t)sp[1])->flags |= PXF_MOVIE;
     if (!g_cap) return;
     px_t *self = (px_t *)(uintptr_t)sp[1];
     const uint32_t *a = sp + 2;

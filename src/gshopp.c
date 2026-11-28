@@ -2,6 +2,7 @@
  * dword store of the expression (wf32); sums and products are long double (retail's st at the thread's precision; the
  * same control word under rhost). Integer sums that may wrap go through add32. */
 #include "gshopp.h"
+#include "gmovie.h"
 #include <stdio.h>
 #include <string.h>
 #include "crt.h"
@@ -27,9 +28,8 @@ static rm_cslot s_cells12[12];
 static void *s_shop_live[1];
 static void *const *s_shop_wnd = s_shop_live;
 sp_refs g_sp = { &s_moved, &s_mouse, s_cursor, s_icons, s_cells12, &s_shop_wnd };
-/* PORT-DEBT(shop2-calls, stub, 0x434c00): the cursor warp is not ported — the port's own build does nothing there */
-static int32_t no_warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { (void)c; (void)x; (void)y; (void)a; (void)b; return 0; }
-sp_calls g_sp_calls = { no_warp };
+static int32_t warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { return cursor_warp(c, x, y, a, b); }   /* 0x434c00 (gmovie.c) */
+sp_calls g_sp_calls = { warp };
 
 #define WHITE 0xffffffffu
 #define GREY 0xff707070u

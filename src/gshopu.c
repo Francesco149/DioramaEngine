@@ -3,6 +3,7 @@
  * (retail's st at the thread's precision). Constants: .rdata dword floats unless noted `qword` (then the literal is a
  * double: 0.5, 40.0, 64.0, 248.0, 240.0, 56.0, 7.0, 28.0, 8.0, 16.0, 0.125, 0.00390625). */
 #include "gshopu.h"
+#include "gmovie.h"
 #include <math.h>
 #include <string.h>
 #include "crandom.h"
@@ -43,26 +44,18 @@ static const su_sprite_def s_sprites[RS_NSPRITE_TEX], s_sprites3[14];
 static const uint8_t s_vt[3][4];
 su_refs g_su = { &s_moved, &s_mouse, s_cursor, s_icons, s_slots4, s_swords, s_cost, s_cost_top, s_up_rows, s_up_rows,
                  s_sheets, s_sprites, s_sprites3, s_vt[0], s_vt[1], s_vt[2] };
-/* PORT-DEBT(shop3-calls, stub, 0x4de640): the texture cache's load 0x4de640 / release 0x4dc450, the texture creation 0x401230,
- * the Image blits 0x4c2520 / 0x4c4660 and destructor 0x4c2270, the text object's buffers 0x4df590 and the cursor warp 0x434c00
- * are not ported — the port's own build loads nothing (and so the loaders' callers throw: reviewer, wire them or keep the
+/* PORT-DEBT(shop3-calls, stub, 0x4de640): the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers
+ * 0x4df590 are not ported — the port's own build loads nothing (and so the loaders' callers throw: reviewer, wire them or keep the
  * gates) */
-static void no_warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { (void)c; (void)x; (void)y; (void)a; (void)b; }
-static int32_t no_blit32(rimage *d, const rimage *s, int32_t x, int32_t y, const int32_t *c, const int32_t *r)
-{ (void)d; (void)s; (void)x; (void)y; (void)c; (void)r; return 0; }
-static void *no_blit16(rimage *d, const rimage *s, int32_t x, int32_t y, const int32_t *c, const int32_t *r)
-{ (void)s; (void)x; (void)y; (void)c; (void)r; return d; }
-static void no_free_img(rimage *m) { (void)m; }
+static void warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { cursor_warp(c, x, y, a, b); }   /* 0x434c00 (gmovie.c) */
 static void no_free(void *h, int32_t list) { (void)h; (void)list; }
-static HRESULT no_create(int32_t w, int32_t h, int32_t l, int32_t u, int32_t f, int32_t p, IDirect3DTexture9 **out)
-{ (void)w; (void)h; (void)l; (void)u; (void)f; (void)p; *out = NULL; return E_FAIL; }
 static IDirect3DTexture9 *no_load_t(const char *path, int32_t f, int32_t a, int32_t b, void *i, int32_t c)
 { (void)path; (void)f; (void)a; (void)b; (void)i; (void)c; return NULL; }
 static IDirect3DBaseTexture9 *no_load(const char *path, int32_t f, int32_t a, int32_t b, void *i, int32_t c)
 { (void)path; (void)f; (void)a; (void)b; (void)i; (void)c; return NULL; }
 static int32_t no_text_init(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t hires)
 { (void)t; (void)font; (void)w; (void)h; (void)hires; return 0; }
-su_calls g_su_calls = { no_warp, no_blit32, no_free_img, no_blit16, no_free_img, no_free_img, no_free, no_free, no_create,
+su_calls g_su_calls = { warp, img32_blit, img_reset, img16_blit, img_reset, img_reset, no_free, no_free, tex_create,
                         no_load_t, no_text_init, no_load, no_load, no_load, no_load, no_load };
 
 /* ============================== the Catastrophe 4-slot grid (0x5b7058) ============================== */

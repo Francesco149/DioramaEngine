@@ -3,6 +3,7 @@
  * dword) is wf32(); sums and products at the thread's precision (long double here); .rdata constants as read from the exe
  * (peek.py, %a). */
 #include "gmisc.h"
+#include "gmovie.h"
 #include <stdio.h>
 #include <string.h>
 #include "crandom.h"
@@ -50,10 +51,9 @@ static uint8_t s_steam_on, s_steam_off, s_ta_mode;
 static void *s_lb;                        /* the port has no Steam */
 wg_refs g_wg = { &s_main2_seq, &s_vt_main2, &rinput_idx, rinput_slots, &s_script_seq, &s_vt_script, &s_steam_on, &s_steam_off,
                  0, &s_lb, &s_ta_mode };
-/* PORT-DEBT(wg-calls, stub, 0x416ab0): the info bar's reset (0x416ab0), the top frame's state (0x40b180) and Steam's stat
+/* PORT-DEBT(wg-calls, stub, 0x40b180): the top frame's state (0x40b180) and Steam's stat
  * (0x4c03c0) are not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not
  * ported (sub 26's surfaces leak in the port's own build); operator delete of sub 7's channel: free() */
-static uint32_t no_bar(void *b) { return 0; }
 static uint32_t no_top(void *t, int32_t st) { return 0; }
 static void no_call(void) {}
 static void *file_alloc(uint32_t n) { return malloc(n); }
@@ -64,7 +64,7 @@ static int32_t no_board(int32_t map) { return 0; }
 static void no_find(int32_t stage) {}
 static void no_presence(void *lb, const char *t) {}
 static void op_free(void *p) { free(p); }
-wg_calls g_wg_calls = { sh_sprite_load, sh_chantext_init, no_bar, no_top, no_call, file_alloc, file_open_port, no_ctx, no_iface,
+wg_calls g_wg_calls = { sh_sprite_load, sh_chantext_init, infobar_reset, no_top, no_call, file_alloc, file_open_port, no_ctx, no_iface,
                         no_board, no_find, no_presence, op_free, rc_release, rc_release, rc_release, no_iface };
 
 /* ================================================================ GoWndMain2 */

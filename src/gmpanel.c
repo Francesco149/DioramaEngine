@@ -2,6 +2,7 @@
  * gmpanel.h. x87: every float argument is retail's dword store of the expression (wf32); sums and products are long double
  * (retail's st at the thread's precision; the same control word under rhost). Integer sums that may wrap go through add32. */
 #include "gmpanel.h"
+#include "gmovie.h"
 #include "gmitem.h"
 #include <math.h>
 #include <stdio.h>
@@ -26,14 +27,14 @@ static const int32_t s_row_uv[8][2];
 static const char *const s_tab_desc[7] = { "", "", "", "", "", "", "" };
 static const char *const s_equip_desc[9] = { "", "", "", "", "", "", "", "", "" };
 mp_refs g_mp = { s_tabs, &s_moved, &s_mouse, s_cursor, &s_save_slot, s_row_uv, s_tab_desc, s_equip_desc };
-/* PORT-DEBT(gmpanel-calls, stub, 0x4d56f0): the volumes 0x4d56f0 / 0x4d5720, the cursor warp 0x434c00 and the save files
+/* PORT-DEBT(gmpanel-calls, stub, 0x4d56f0): the volumes 0x4d56f0 / 0x4d5720 and the save files
  * 0x43c740 / 0x43c3d0 are not ported — the port's own build does nothing there */
 static void pick(void *self, ginput in, int32_t *st) { rm_pick_update(self, in, st); }
 static void no_vol(int32_t v) {}
-static void no_warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) {}
+static void warp(void *c, int32_t x, int32_t y, int32_t a, int32_t b) { cursor_warp(c, x, y, a, b); }   /* 0x434c00 */
 static int32_t no_info(const char *name, rm_saveinfo *s) { return 0; }
 static int32_t no_save(const char *name) { return 0; }
-mp_calls g_mp_calls = { pick, pick, rm_status_reset, rm_status_reset, no_vol, no_vol, no_vol, no_vol, no_warp, no_info, no_save, no_info,
+mp_calls g_mp_calls = { pick, pick, rm_status_reset, rm_status_reset, no_vol, no_vol, no_vol, no_vol, warp, no_info, no_save, no_info,
                         rm_infobar_item, rm_infobar_item, rm_infobar_item };
 
 /* ============================== the tab bar ============================== */

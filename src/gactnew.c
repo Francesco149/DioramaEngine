@@ -3,6 +3,7 @@
  * Retail's fsin / fcos wrappers FUN_00434bd0 / FUN_00434be0 (rcursor.c) are inlined as x87_fsin / x87_fcos (gmath.h). Every
  * `new` is the pool's alloc + the constructor; retail's catch (the pool's free) cannot run. */
 #include "gactnew.h"
+#include "gmovie.h"
 #include "crandom.h"
 #include "crt.h"
 #include "gactdraw.h"
@@ -88,9 +89,6 @@ static int32_t s_visit_944, s_in_idx;
 static ginput s_in[2];
 gactnew_refs g_gactnew = { &s_vt_actor, &s_player, &s_subject, &s_kind82, &s_kind83, &s_visit_944, &rcursor_obj, &s_in_idx, s_in };
 
-/* PORT-DEBT(actnew-calls, stub, 0x4d3c40): the cursor's placement on screen (0x4d3c40: the input slots' cursor and
- * SetCursorPos) is not ported — the port's own build leaves the cursor where it is */
-static int32_t no_cursor_set(int32_t x, int32_t y, int32_t a, int32_t b) { return 0; }
 gactnew_calls g_gactnew_calls = {
     actor_anim_init,
     chan_init, aso_get, ani_get, actor_preload,
@@ -98,7 +96,7 @@ gactnew_calls g_gactnew_calls = {
     aso_get, ani_get,
     actor_init, enemy_stats, actor_init, enemy_stats,
     actor_init, cursor_turn, ps_update,
-    no_cursor_set,
+    cursor_set_pos,
     scene_file_load, scene_file_free, player_place, actor_init, enemy_stats, scene_file_free,
 };
 
