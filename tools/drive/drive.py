@@ -12,7 +12,7 @@ rebuilt by replaying it.
     rd status R | rd eval R EXPR.. [--at CK | --at-frame F]
     rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. | mark | diff
     rd scan R --from F [--to T] --watch EXPR,.. [--every N] [--changes] [--where EXPR] [--at-run RUN] [--fresh]
-    rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F
+    rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
     rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--apply|--apply-best] [-j N]
     rd look R [--at F,F..]      rd strip R --from F --to F [--every N]    pictures: a real-device replay (Windows queue)
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
@@ -2081,16 +2081,39 @@ def cmd_rewind(a):
     fr = a.to if a.to is not None else r.movie.frame - a.frames
     if fr < 1 or fr > r.movie.frame:
         raise SystemExit(f"frame {fr} is outside the movie (1..{r.movie.frame})")
+    gone = sorted((c["frame"], n) for n, c in r.meta.get("checkpoints", {}).items() if c["frame"] > fr)
+    if fr < r.movie.frame and not a.yes:
+        r.close()
+        raise SystemExit(f"rewind CUTS the movie: frames {fr + 1}..{r.movie.frame} ({r.movie.frame - fr}) go"
+                         + (f", and {len(gone)} checkpoint(s) after f{fr}: {' '.join(f'{n}@{f}' for f, n in gone)}" if gone else "")
+                         + f" (`rd undo` brings them back).\n  To only LOOK at f{fr}: rd eval {a.run} EXPR --at-frame {fr}  |  "
+                         f"rd scan {a.run} --from {fr} --to T --watch EXPR,..  (the run stays put)\n"
+                         f"  To cut anyway: rd rewind {a.run} {'--to ' + str(a.to) if a.to is not None else '--frames ' + str(a.frames)} --yes")
     r.attach(cached_only=True)
     r.push_undo(tail=True)
-    sid = next((r.sess["snaps"][n][0] for n, c in r.meta.get("checkpoints", {}).items()
-                if r.sess and c["frame"] == fr and r.sess["snaps"].get(n, [None, -1])[1] == fr), None)
-    how = r.load_frame(fr, sid)
+    held = sorted((sf, sid) for n, (sid, sf) in ((r.sess or {}).get("snaps") or {}).items()
+                  if r.live and r.meta.get("checkpoints", {}).get(n, {}).get("frame") == sf and sf <= fr)
+    how = None
+    if held:   # the nearest checkpoint savestate at or before F, then the movie's own inputs to F
+        sf, sid = held[-1]
+        t0, mv = time.time(), r.movie
+        rr = r.live.cmd(f"restore {sid}", check=False)
+        if rr.startswith("ok") and int(Live.kv(rr)["frame"]) == sf and Movie.same_prefix(Movie.from_server(r.live.cmd("movie"), mv).ops, mv.ops, sf):
+            for x, y in mv.chunks(sf, fr):
+                k = Live.kv(r.live.cmd("run " + mv.run_args(x, y)))
+                if int(k["frame"]) != y:
+                    raise SystemExit(f"rewind: the replay stopped at frame {k['frame']} (run {x}..{y}: {k.get('stop')})")
+            r.sync_movie()
+            how = f"savestate f{sf} + {fr - sf} ticks, {time.time() - t0:.1f}s"
+    if how is None:
+        how = r.load_frame(fr, None)
     cks = r.meta.get("checkpoints", {})
     for n in [n for n, c in cks.items() if c["frame"] > fr]:
         del cks[n]
     r.save_meta()
     print(f"rewound ({how})  " + r.status_line())
+    if gone:
+        print(f"  checkpoints dropped: {' '.join(n for _, n in gone)} — `rd undo {a.run}` brings them back")
     r.close()
 
 
@@ -2611,7 +2634,8 @@ def main():
     p.add_argument("--minus"); p.add_argument("--save"); p.set_defaults(fn=cmd_ram)
     p = sp.add_parser("ck"); p.add_argument("run"); p.add_argument("op", choices=("save", "load", "list", "drop")); p.add_argument("name", nargs="?"); p.add_argument("note", nargs="*"); p.set_defaults(fn=cmd_ck)
     p = sp.add_parser("undo"); p.add_argument("run"); p.set_defaults(fn=cmd_undo)
-    p = sp.add_parser("rewind"); p.add_argument("run"); p.add_argument("--to", type=int); p.add_argument("--frames", type=int, default=0); p.set_defaults(fn=cmd_rewind)
+    p = sp.add_parser("rewind"); p.add_argument("run"); p.add_argument("--to", type=int); p.add_argument("--frames", type=int, default=0)
+    p.add_argument("--yes", action="store_true", help="cut the movie (and drop later checkpoints) without asking"); p.set_defaults(fn=cmd_rewind)
     p = sp.add_parser("search"); p.add_argument("run"); p.add_argument("--goal", required=True); p.add_argument("--avoid"); p.add_argument("--cell")
     p.add_argument("--actions", nargs="+"); p.add_argument("--time-limit", type=float, default=60); p.add_argument("--refine", type=float, default=6)
     p.add_argument("--apply", action="store_true"); p.add_argument("--save"); p.add_argument("--seed", type=int, default=1); p.add_argument("--max-len", type=int, default=8)

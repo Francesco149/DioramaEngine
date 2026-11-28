@@ -18,7 +18,9 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
 4. **When something does not happen, find out why before repeating it:** `rd status`, `rd eval`, `rd ram mark` → act →
    `rd ram diff`, `rd look`. Never run the same failing thing twice.
 5. **Checkpoint before anything you might redo:** `rd ck <run> save NAME`; `load NAME` returns in ~2–14 ms. A load is a
-   step back in time: the movie is cut there. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
+   step back in time: the movie is cut there (`rd rewind --to F --yes` too: it lists what it would drop and refuses
+   without `--yes`). **To only look at an earlier state, never cut:** `rd eval R EXPR --at CK | --at-frame F`,
+   `rd scan R --from F --to T --watch ..` read it and leave the run where it is. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
    outlive the session: a replayed session re-takes the savestates of the last 16 (`RD_CK_RETAKE`) on its way to the
    head, and `rd eval --at` / `--at-frame` / `rd scan` restart the run's session for that when it is cheaper than a boot
    replay to the frame.
@@ -50,7 +52,7 @@ rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr H
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
 rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
                                                  # boxes), the live actors (kind, state, pos, hp), the open dialog's rows
-rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F
+rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best] [--greed G]] [--hold N [--hold-actions SPEC ..]]
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
