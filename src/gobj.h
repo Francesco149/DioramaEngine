@@ -65,6 +65,24 @@ typedef struct gobj_refs {
 } gobj_refs;
 extern gobj_refs g_gobj;
 
+/* the pools' build 0x4347d0 (app_init 0x40a320's, after the command line): the CRT calls of the 25 builds — every copy has
+ * them at the same depths (spdelta): rand at 0xc, the two mallocs at 0x10 / 0x14, _aligned_malloc at 0x1c; `va` = the copy */
+typedef struct gpool_calls {
+    int32_t (*rand)(uint32_t va);                         /* → 0x4fb13d (the CRT's rand: per-thread LCG, 15 bits) */
+    void *(*malloc)(uint32_t va, int which, uint32_t n);  /* → 0x4fb061; which 0: the slot pointers, 1: the live list */
+    void *(*aligned_malloc)(uint32_t va, uint32_t n, uint32_t align);   /* → 0x4fad47 (_aligned_malloc) */
+} gpool_calls;
+extern gpool_calls g_gpool_calls;
+typedef struct gpools_refs {
+    gpool *hits;                          /* 0x573548 [2]: the particles' 8-byte hit records by side (geffect.h sides,
+                                           * ghit.h recs = [1]) */
+    uint8_t *built;                       /* 0x56ed8f: set once the pools are built */
+} gpools_refs;
+extern gpools_refs g_gpools;
+extern gpool g_gobj_hits[2];              /* the port's 0x573548 [2] (geffect.c / ghit.c point at it) */
+
+int32_t pool_build(gpool *p, uint32_t size, uint32_t va);   /* FUN_00431c10 … (thiscall, 25 copies: size = the class's) */
+int32_t pools_build(void);                /* FUN_004347d0 (cdecl; 0) */
 void *pool_alloc(gpool *p, uint32_t size);   /* FUN_00435d20 … (thiscall, 25 copies; size unused) */
 void pool_free(gpool *p, void *o);        /* FUN_00435c70 … (thiscall, 25 copies) */
 void actor_kill(gobj *a);                 /* FUN_00448ed0 (thiscall) */

@@ -11,6 +11,7 @@
 #include "crt.h"
 #include "gactnew.h"
 #include "gaim.h"
+#include "gcache.h"
 #include "gdamage.h"
 #include "genemy_c.h"
 #include "genemy_d.h"
@@ -32,6 +33,7 @@
 #include "rstate.h"
 #include "rterror.h"
 #include "rview.h"
+#include "gscr_scene.h"
 #include "sysapi.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -57,7 +59,7 @@ static uint8_t s_paused, s_whole, s_follow;
 static struct gplayer *s_players[3];
 static int32_t s_ta_run, s_won, s_boss_on, s_ta_on, s_difficulty, s_shake_n, s_load_code;
 static float s_shake[3], s_blur, s_blur_rate, s_light[4], s_centre[3], s_up_x[3], s_up_z[3];
-static uint32_t s_mirror_tex, s_guard_a, s_guard_m;
+static uint32_t s_mirror_tex, s_guard_a, s_guard_m, s_seq;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f }, s_fwd[3] = { 0.0f, 0.0f, -1.0f };
 static const uint32_t s_wait_tab[5] = { 30, 4, 4, 200, 400 };
 static const uint16_t s_fan_life[3] = { 360, 320, 280 };
@@ -65,7 +67,7 @@ static const char *const s_models[2] = { "data\\enemy\\boss2\\boss2.ymo", "data\
 static const uint16_t s_sounds[10] = { 112, 113, 109, 108, 101, 111, 110, 271, 296, 275 };
 bs2_refs g_bs2 = { &s_paused, &s_whole, &s_follow, s_players, 0, &s_ta_run, &s_won, &s_boss_on, &s_ta_on, &s_difficulty,
                  s_shake, &s_shake_n, &s_blur, &s_blur_rate, &s_mirror_tex, &s_load_code, s_light, &s_guard_a, s_centre,
-                 &s_guard_m, s_up_x, s_up_z, s_up, s_fwd, s_wait_tab, s_fan_life, s_models, s_sounds, 0 };
+                 &s_guard_m, s_up_x, s_up_z, s_up, s_fwd, s_wait_tab, s_fan_life, s_models, s_sounds, 0, &s_seq, 0 };
 
 /* PORT-DEBT-candidate (reviewer): the set-up's unported callees have no port; the defaults fail as without a device */
 static rmesh_ctx *no_model(const char *path, int32_t a, int32_t b) { (void)path; (void)a; (void)b; return 0; }
@@ -77,8 +79,11 @@ static int32_t no_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b, 
     (void)m; (void)w; (void)h; (void)a; (void)b; (void)c; (void)d;
     return (int32_t)0x80004005;
 }
+static void no_mirror_free(gxx_mirror *m) { (void)m; }
+static void no_ctl_free(ranim_ctl *c) { (void)c; }
 bs2_calls g_bs2_calls = { fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, xx_projectile, xx_projectile, xx_projectile,
-                        xx_projectile, shadow_decal, exp_award, ps_update, no_model, no_flags, no_stats, no_anim, no_target };
+                        xx_projectile, shadow_decal, exp_award, ps_update, no_model, no_flags, no_stats, no_anim, no_target,
+                        rc_release, no_mirror_free, no_mirror_free, no_ctl_free, no_ctl_free };
 
 static const float s_zero3[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537390 */
 static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f };   /* .rdata 0x537380 */
@@ -843,4 +848,57 @@ void boss2_setup(bs2_boss *o)
         g_bs2.light[3] = 1.0f;
     }
     for (uint32_t j = 0; j < 10; j++) fx_preload(g_bs2.sounds[j]);
+}
+
+/* FUN_00473180 (SEH: the members' unwinding): GoBase class 3, id (++0x5a0aec & 0xFFFFFF) | 0x03000000; GoBoss2's vtable; the
+ * controller (+0x170: 0x4e8ae0); the mirror's texture and surfaces (+0x3E0..+0x3EC) 0; then +0x160..+0x39F zeroed (the
+ * controller included) */
+bs2_boss *boss2_new(void *o)
+{
+    uint8_t *b = o;
+    const uint32_t id = ++*g_bs2.seq;
+    gobase_init(o, 3, (id & 0xffffffu) | 0x3000000u);                 /* (0x4731c4, depth 0x2c) */
+    ((gobj *)o)->vt = g_bs2.vt;
+    anim_ctl_new((struct ranim_ctl *)(void *)(b + 0x170));            /* (0x4731e4, depth 0x24) */
+    memset(b + 0x3e0, 0, 16);
+    memset(b + 0x160, 0, 0x240);
+    return o;
+}
+
+/* FUN_00472a90 (SEH): the member at +0x160's destructor — its controller's (+0x10 → the boss's +0x170: 0x4e85a0). Only the
+ * constructor's unwinding (0x5254bc) reaches it; the destructor 0x472ae0 inlines it */
+void boss2_parts_dtor(void *m)
+{
+    g_bs2_calls.parts_ctl_free((ranim_ctl *)(void *)((uint8_t *)m + 0x10));
+}
+
+/* FUN_00472ae0 (SEH): GoBoss2's vtable; the volumes freed (delete[]); its three models dropped (0x4dc450(+0x160 [i], 1): no
+ * test, rc_release skips 0); the weak spot let go (its hold − 1, dead, not live); the mirror released twice (0x4b9cc0: the
+ * call and the member's destructor); the controller's destructor (0x4e85a0); GoBase's vtable */
+void boss2_dtor(bs2_boss *o)
+{
+    ((gobj *)o)->vt = g_bs2.vt;
+    if (o->vols) {
+        g_sys.delete_arr(o->vols);                                    /* 0x472b26 → 0x4f5e66 (depth 0x2c) */
+        o->vols = 0;
+    }
+    for (int i = 0; i < 3; i++) g_bs2_calls.release(o->res[i], 1);    /* (retail tests &res for NULL first) */
+    gobj *x = (gobj *)(void *)o->spot;
+    if (x) {
+        x->hold--;
+        x->state |= 2;
+        x->flags &= ~0x80u;
+    }
+    g_bs2_calls.mirror_free(&o->mirror);
+    g_bs2_calls.mirror_free2(&o->mirror);
+    g_bs2_calls.ctl_free(&o->ctl);
+    ((gobj *)o)->vt = g_fxnew.vt_base;                                /* .rdata 0x52f810 */
+}
+
+/* FUN_00473110: the destructor 0x472ae0; flags bit 0: freed to its pool (0x559da4, the free 0x472be0) */
+gobj *boss2_delete(gobj *o, int32_t flags)
+{
+    boss2_dtor((bs2_boss *)(void *)o);
+    if (flags & 1) pool_free(&g_gobj.pool[GP_BOSS2], o);
+    return o;
 }

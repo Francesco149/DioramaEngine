@@ -21,6 +21,7 @@
 #include <stdint.h>
 #include <d3d9.h>
 #include "drawlist.h"
+#include "gobj.h"
 #include "gregion.h"
 #include "gxx.h"
 #include "pstats.h"
@@ -47,8 +48,11 @@ typedef struct bs2_boss {                  /* GoBoss2 (its pool GP_BOSS2; gregio
     gcontact *contacts;                   /* +0x0D0 → +0x284 */
     pstats stats;                         /* +0x0D4 max_hp / hp / …, exp +0xE8, gold +0xFC, level +0x100 */
     uint8_t unk_108[0x58];
-    rmesh_ctx *ctx[2];                    /* +0x160 boss2.ymo, boss2_l.ymo (0x4e7f80) */
-    uint8_t unk_168[8];
+    union {
+        rmesh_ctx *ctx[2];                /* +0x160 boss2.ymo, boss2_l.ymo (0x4e7f80) */
+        void *res[3];                     /* +0x160 the destructor drops three (list 1; [2] +0x168: nothing sets it here) */
+    };
+    uint8_t unk_16c[4];
     ranim_ctl ctl;                        /* +0x170 (0x4e8b10(ctx[0], 13)): ctl.t +0x1E0, ctl.flags +0x200 */
     float alpha;                          /* +0x210 1 at the set-up; above 0.5 the motion's key 0 / 113 sound 108 */
     float s_yaw;                          /* +0x214 the scripted turn's angle */
@@ -108,7 +112,8 @@ _Static_assert(__builtin_offsetof(bs2_boss, contact) == 0x284 && __builtin_offse
 _Static_assert(__builtin_offsetof(bs2_boss, dist) == 0x30c && __builtin_offsetof(bs2_boss, cam_init) == 0x31c &&
                __builtin_offsetof(bs2_boss, hist) == 0x320 && __builtin_offsetof(bs2_boss, face_stop) == 0x330 &&
                __builtin_offsetof(bs2_boss, burst) == 0x331 && __builtin_offsetof(bs2_boss, mirror) == 0x3a0, "bs2_boss");
-_Static_assert(__builtin_offsetof(bs2_boss, mirror.tex) == 0x3e0, "bs2_boss");
+_Static_assert(__builtin_offsetof(bs2_boss, mirror.tex) == 0x3e0 && __builtin_offsetof(bs2_boss, res) == 0x160 &&
+               __builtin_offsetof(bs2_boss, vols) == 0x280, "bs2_boss");
 #endif
 
 typedef struct bs2_refs {                  /* retail addresses in the comments */
@@ -140,6 +145,8 @@ typedef struct bs2_refs {                  /* retail addresses in the comments *
     const uint16_t *sounds;               /* .rdata 0x531960 [10] (112, 113, 109, 108, 101, 111, 110, 271, 296, 275) */
     void (*draw_cb)(drawrec *r, uint32_t arg);   /* the type-0 record's callback: retail 0x473090 (GoBoss2's draw, not
                                            * ported) */
+    uint32_t *seq;                        /* 0x5a0aec GoBoss2's id sequence (the constructor's) */
+    const gobj_vt *vt;                    /* .rdata 0x531954 GoBoss2's vtable (0x426bf0, 0x473110, 0x473600) */
 } bs2_refs;
 extern bs2_refs g_bs2;
 
@@ -175,12 +182,25 @@ typedef struct bs2_calls {                 /* one per retail call site */
     int32_t (*target)(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x472fe1 → 0x4b9e00
                                            * (thiscall on +0x3A0, retn 18h: (512, 512, 16, 16, 0.01, 128); HRESULT; depth
                                            * 0x59c) */
+    /* the destructor 0x472ae0 (frame: SEH, sub esp, 8, 4 pushes, the cookie) */
+    void (*release)(void *res, int32_t list);   /* 0x472b55 → 0x4dc450 (gcache.c rc_release: its own gates; cdecl; × 3,
+                                           * list 1; depth 0x30) */
+    void (*mirror_free)(gxx_mirror *m);   /* 0x472b96 → 0x4b9cc0 (thiscall on +0x3A0; depth 0x28) */
+    void (*mirror_free2)(gxx_mirror *m);  /* 0x472ba2 → 0x4b9cc0 (the member's own destructor, inlined; depth 0x28) */
+    void (*ctl_free)(ranim_ctl *c);       /* 0x472bba → 0x4e85a0 (thiscall on +0x170: the controller's destructor — the
+                                           * member's 0x472a90 inlined; depth 0x28) */
+    /* the member's destructor 0x472a90 (frame: SEH, push ecx, the cookie; only the constructor's unwinding reaches it) */
+    void (*parts_ctl_free)(ranim_ctl *c);   /* 0x472ac0 → 0x4e85a0 (thiscall on the member's +0x10; depth 0x14) */
 } bs2_calls;
 extern bs2_calls g_bs2_calls;
 
 void boss2_update(bs2_boss *o);            /* FUN_00473600 (thiscall: GoBoss2's vtable slot 2) */
 void boss2_pick_target(bs2_boss *o);       /* FUN_00473240 (thiscall) */
 void boss2_setup(bs2_boss *o);             /* FUN_00472c60 (thiscall; EAX the last 0x443270's: unread by 0x4967a0) */
+bs2_boss *boss2_new(void *o);              /* FUN_00473180 (thiscall: the constructor; EAX o) */
+void boss2_parts_dtor(void *m);            /* FUN_00472a90 (thiscall on +0x160: the member's destructor; EAX 0x4e85a0's) */
+void boss2_dtor(bs2_boss *o);              /* FUN_00472ae0 (thiscall; EAX 0x4e85a0's, unread) */
+gobj *boss2_delete(gobj *o, int32_t flags);   /* FUN_00473110 (thiscall, retn 4: the scalar deleting destructor; EAX o) */
 void blur_centre_at(const float *p);      /* FUN_004dd8d0 (cdecl) */
 long double boss2_fsin(float x);          /* FUN_00472a20 (stdcall, retn 4; st0) */
 long double boss2_fcos(float x);          /* FUN_00472a30 (stdcall, retn 4; st0) */

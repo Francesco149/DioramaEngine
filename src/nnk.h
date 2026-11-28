@@ -38,6 +38,7 @@ typedef struct nnk_vfs {
     uint32_t names_size;                /* +336 */
     char base[80];                      /* +340 base dir (copied unbounded in retail) */
     uint32_t nslots;                    /* +420 */
+    uint32_t unk_1a8[2];                /* +424 set by the constructor 0x4d33a0 (gminit.c) */
 } nnk_vfs;
 
 #if UINTPTR_MAX == 0xffffffffu

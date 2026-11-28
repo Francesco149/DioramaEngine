@@ -8,6 +8,7 @@
 #include "app.h"
 #include "crandom.h"
 #include "gframe.h"
+#include "gobj.h"
 #include "ini.h"
 #include "mbcs.h"
 #include "nnk.h"
@@ -276,9 +277,10 @@ static int32_t app_init(char *err)
         HANDLE mx = CreateMutexA(NULL, TRUE, "MutexYs6Game");
         if (!mx || GetLastError() == ERROR_ALREADY_EXISTS) return (int32_t)0x80004005;
     }
-    /* PORT-DEBT(app-init, stub, 0x40a320): command line (0x406270), the object pools (0x4347d0, gobj.h),
-     * 0x406840, Steam / Galaxy (0x408180) */
-    int32_t r = window_create();
+    /* PORT-DEBT(app-init, stub, 0x40a320): command line (0x406270), 0x406840, Steam / Galaxy (0x408180) */
+    int32_t r = pools_build();            /* 0x40a674 → FUN_004347d0 (gobj.c) */
+    if (r < 0) return r;
+    r = window_create();
     if (r < 0) return r;
     r = engine_init(err);
     if (r < 0) return r;

@@ -6,17 +6,24 @@
  * + the constructor (0x4a12e0); retail's catch (the pool's free 0x403a60) cannot run: the constructor cannot throw. */
 #include "gboss1.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include <d3dx9math.h>
 #include "crandom.h"
 #include "crt.h"
 #include "crtm.h"
+#include "gactnew.h"
+#include "gcache.h"
 #include "gdamage.h"
 #include "geffect.h"
 #include "ghit.h"
+#include "gload.h"
 #include "gmath.h"
+#include "gmodel.h"
 #include "gobj.h"
 #include "gscr_actor.h"
+#include "gscr_scene.h"
+#include "gscr_sys.h"
 #include "gscr_xx.h"
 #include "gshadow.h"
 #include "gsound.h"
@@ -28,7 +35,10 @@
 #include "rflush.h"
 #include "rhud.h"
 #include "rscene.h"
+#include "rstate.h"
+#include "rterror.h"
 #include "rview.h"
+#include "sysapi.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fistp dword` under the truncating word */
@@ -74,12 +84,34 @@ static uint32_t s_atk_seq, s_xx_live[33];
 static const uint8_t *s_stat_recs;
 static const gestat_curve s_curve;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f };
+static uint32_t s_mirror_tex, s_cam_base;
+static int32_t s_load_code;
+static float s_light[4];
+static const char *const s_models[5] = { "data\\enemy\\boss1\\boss1.ymo", "data\\enemy\\boss1\\boss1_e.ymo",
+                                         "data\\enemy\\boss1\\bs01_00.ymo", "data\\enemy\\boss1\\bs01_01.ymo",
+                                         "data\\enemy\\boss1\\boss1_l.ymo" };   /* .rdata 0x5318b4 0x5318d0 0x5318f0
+                                                                       * 0x531910 0x531930 */
+static const uint16_t s_sounds[13] = { 105, 101, 104, 102, 103, 265, 264, 269, 291, 268, 301, 266, 270 };
 static void body_cb(drawrec *r, uint32_t arg) { boss1_draw(r, (rboss1 *)(uintptr_t)arg); }
 static void part_cb(drawrec *r, uint32_t arg) { boss1_part_draw(r, (rboss1 *)(uintptr_t)arg); }
 static void ribbon_cb(drawrec *r, uint32_t arg) { fx_ribbon_draw(r, (rfx_ribbon *)(uintptr_t)arg); }
 bs1_refs g_bs1 = { &s_paused, &s_whole, &s_follow, s_players, &s_alt_on, &s_boss_on, &s_ta_on, &s_ta_run, &s_ta_done,
-                 &s_shake_y, &s_shake_n, &s_atk_seq, s_xx_live, &s_stat_recs, &s_curve, s_up, body_cb, part_cb, ribbon_cb };
-bs1_calls g_bs1_calls = { crt_ci_pow, fx_spawn, fx_spawn, shadow_decal, shadow_decal, shadow_decal };
+                 &s_shake_y, &s_shake_n, &s_atk_seq, s_xx_live, &s_stat_recs, &s_curve, s_up, body_cb, part_cb, ribbon_cb,
+                 0, &s_mirror_tex, &s_load_code, s_light, &s_cam_base, s_models, s_sounds };
+
+/* PORT-DEBT-candidate (reviewer): the set-up's / destructor's unported callees' defaults (the set-up fails as without a
+ * device; the rest nothing) */
+static void no_anim(ranim_ctl *c, rmesh_ctx *x, uint32_t f) { (void)c; (void)x; (void)f; }
+static void no_rib_init(rfx_ribbon *e, uint32_t n, uint32_t tex, int32_t c) { (void)e; (void)n; (void)tex; (void)c; }
+static int32_t no_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{
+    (void)m; (void)w; (void)h; (void)a; (void)b; (void)c; (void)d;
+    return (int32_t)0x80004005;
+}
+static void no_mirror_free(gxx_mirror *m) { (void)m; }
+static void no_ctls_free(ranim_ctl *c, uint32_t stride, int32_t n) { (void)c; (void)stride; (void)n; }   /* 0x4e85a0 unported */
+bs1_calls g_bs1_calls = { crt_ci_pow, fx_spawn, fx_spawn, shadow_decal, shadow_decal, shadow_decal, no_anim, no_anim,
+                        no_rib_init, no_target, rc_release, no_mirror_free, no_mirror_free, no_ctls_free };
 
 static float diff_f(uint32_t va, int32_t d)
 {
@@ -826,4 +858,252 @@ draw:
         r[1] = at[1];
         if (g_bs1_calls.decal_r(3, rgba, r, 2.2f, 2.0f, 2)) shadow_blob(3, rgba, r, 2.2f, 2.0f, 2, g_bs1.up);   /* 0x47214b */
     }
+}
+
+/* FUN_004baf60: a ribbon zeroed — alpha 1, no texture, no segments, no buffers */
+rfx_ribbon *ribbon_new(rfx_ribbon *e)
+{
+    e->alpha = 1.0f;
+    e->verts = 0;
+    e->idx = 0;
+    e->tex = 0;
+    e->n = 0;
+    return e;
+}
+
+/* FUN_004baf80: a ribbon's two buffers (verts +0xC, idx +0x10) freed (delete[] 0x4f5e66, depth 0x8 each) and cleared */
+void ribbon_free(rfx_ribbon *e)
+{
+    if (e->verts) {
+        g_sys.delete_arr((void *)(uintptr_t)e->verts);
+        e->verts = 0;
+    }
+    if (e->idx) {
+        g_sys.delete_arr((void *)(uintptr_t)e->idx);
+        e->idx = 0;
+    }
+}
+
+/* FUN_00472170 (SEH, /GS; the script layer's 0x4967a0 after the constructor 0x46fb10): its five models (0x4e7f80(path, 1, 2);
+ * none: RuntimeError at line 76 of ".\object\go_boss1.cpp", the status 0x5e64cc and the path), the first's materials flagged
+ * (0x4e6870, before the second's load); alpha 1, face / face_to −π/2, its stats (0x446af0(0)); state 0 — the body's motion
+ * controller (0x4e8b10(ctx[0], 13)) and ctx[1]'s (+0x220, 0x4e8b10(ctx[1], 13)) at it; prev_state 4, +0x2D8..+0x31F (the
+ * script's terms) zeroed; its volumes: coll (0x88, mask 3) and the model's points − 1 more (new[] zeroed, chained), each with
+ * coll's flags and mask, a sphere, the point's +0x20 its radius; the 13 weak spots (GoXx sub 16 boss 0, one i, r 0.5; volumes
+ * 1, 4 (spot 1), 2 (2..5), 8 (12); quiet from spot 4) with its stats, atk_add 1, all but spot 0 def 999; the camera regions'
+ * count kept (0x57970c → 0x5a0ae4) and two regions spawned ("boss1a", "boss1b": 0x439200); the three ribbons (new[] with
+ * the count cookie; 0x4baf60, then 0x4bafc0(13, 18, −1)); the 16 flame textures (0x4de640(…, 21, 1, 2, 0, 1)); the mirror's
+ * 512 × 512 target (its texture → 0x5e6190); glow_flat 0; with DP3Bump the light 0x57a1a4 = (0.27450982 × 3, 1); its 13
+ * sounds preloaded */
+void boss1_setup(bs1_boss *b)
+{
+    for (uint32_t i = 0; i < 5; i++) {
+        rmesh_ctx *m = (rmesh_ctx *)(void *)mdl_get(g_bs1.models[i], 1, 2);   /* (0x4721cc, depth 0x9f0) */
+        b->mdl[i] = m;
+        if (!m) {
+            char msg[300];
+            rt_format(msg, 300, *g_bs1.load_code, g_bs1.models[i], 0);
+            rt_throw(76, ".\\object\\go_boss1.cpp", msg);              /* (0x4c4420 + _CxxThrowException) */
+        }
+        if (i == 0) mdl_mats_flag((mdl_ctx *)(void *)b->ctx[0]);      /* (0x4721ed, depth 0x9e4) */
+    }
+    b->alpha = 1.0f;
+    b->face = -0x1.921fb6p+0f;                                        /* .rdata 0x531810: −π/2 (fst, fstp) */
+    b->face_to = -0x1.921fb6p+0f;
+    stats_by_kind(0, &b->stats);                                      /* (0x47221a, depth 0x9ec) */
+    b->state = 0;
+    g_bs1_calls.anim_init(&b->ctl, b->ctx[0], 13);
+    anim_set(&b->ctl, b->state, 0, 0, (uint32_t)-1);                  /* (0x47224b, depth 0x9f4) */
+    b->prev_state = 4;
+    memset((uint8_t *)b + 0x2d8, 0, 0x48);                            /* scripted .. +0x31F */
+    b->s_motion = 0;
+    g_bs1_calls.anim_init2(&b->ctl2, b->ctx[1], 13);
+    anim_set(&b->ctl2, b->state, 0, 0, (uint32_t)-1);                 /* (0x472292, depth 0x9f4) */
+    b->ncontact = 10;
+    b->contacts = b->contact;
+    b->coll.flags = 0x88;
+    b->coll.mask = 3;
+    const uint32_t n = b->ctx[0]->npts;
+    b->nvol = n;
+    if (n > 1) {
+        const uint64_t bytes = (uint64_t)(n - 1) * 44u;
+        gcoll *v = g_sys.new_arr(bytes >> 32 ? 0xffffffffu : (uint32_t)bytes);   /* (mul; seto: −1 on overflow) 0x4722f1 →
+                                                                       * 0x4f5c68 (depth 0x9e8) */
+        b->nodes = v;
+        memset(v, 0, (b->nvol - 1) * 44u);
+        b->coll.next = b->nodes;
+        for (uint32_t i = 0; i < b->nvol - 2; i++) b->nodes[i].next = &b->nodes[i + 1];
+        const ranim_pt *pt = b->ctx[0]->pts;
+        for (gcoll *c = &b->coll; c; c = c->next, pt++) {            /* (retail tests &coll for NULL first) */
+            c->flags = b->coll.flags;
+            c->mask = b->coll.mask;
+            c->cyl = 0;
+            c->r = pt->on;                                            /* the point's +0x20 */
+        }
+    }
+    gxx_atk_spec s = { 0, 0, 0.5f, 0, 0 };                            /* .rdata 0x52c64c */
+    for (uint32_t i = 0; i < 13; i++) {
+        s.one = (int32_t)i;
+        s.quiet = 0;
+        s.nvol = 1;
+        if (i == 1) {
+            s.nvol = 4;
+        } else if (i == 12) {
+            s.nvol = 8;
+            s.quiet = 1;
+        } else {
+            if (i == 2 || i == 3 || i == 4 || i == 5) s.nvol = 2;
+            if (i >= 4) s.quiet = 1;
+        }
+        void *slot = pool_alloc(&g_gobj.pool[GP_XX], 0x260);          /* 0x403680 (0x4724a5, depth 0x9e8; retail's catch,
+                                                                       * 0x403a60, cannot run) */
+        gxx *x = slot ? xx_new(slot) : 0;                             /* (0x4724bb, depth 0x9e4) */
+        b->parts[i] = x;
+        xx_attack_setup(x, &s);                                       /* (0x4724dd, depth 0x9e8; retail: no NULL test — a full
+                                                                       * pool crashes) */
+        memcpy((uint8_t *)b->parts[i] + 0xd4, &b->stats, 0x34);
+        b->parts[i]->atk_add = 1.0f;
+        if (i >= 1) b->parts[i]->def = 999.0f;                        /* .rdata 0x52fbec */
+    }
+    *g_bs1.cam_base = g_gload.regions->n;                             /* 0x57970c */
+    union {
+        float f[260];
+        int32_t i[260];
+        char c[0x410];
+    } r;                                                              /* a .scm camera-region record (gcam_spawn) */
+    memset(&r, 0, sizeof r);
+    r.f[236] = 0x1.19999ap+0f;                                        /* .rdata 0x5314e0: 1.1 */
+    r.f[238] = 0x1.41b2f8p-2f;                                        /* .rdata 0x52fef8: 0.31415927 */
+    r.i[234] = 1;                                                     /* +0x3A8 (keep) */
+    r.i[20] = 1;
+    r.f[239] = 0x1.eb851ep-7f;                                        /* .rdata 0x52fefc: 0.015 */
+    r.i[13] = 1;
+    r.i[12] = 1;
+    r.f[0] = 1.5f;                                                    /* .rdata 0x52c0b8 */
+    r.f[1] = 5.0f;                                                    /* .rdata 0x5312dc */
+    r.f[2] = -0.5f;                                                   /* .rdata 0x52fe54 */
+    r.f[3] = 7.0f;                                                    /* .rdata 0x52fd58 */
+    r.f[4] = 5.0f;
+    r.f[5] = -0.5f;
+    r.f[117] = 0.5f;                                                  /* .rdata 0x52c64c */
+    r.i[137] = 1;
+    r.f[118] = 0.0f;
+    r.f[119] = -33.5f;                                                /* .rdata 0x531884 */
+    r.f[120] = 8.0f;                                                  /* .rdata 0x52d628 */
+    r.f[121] = 30.0f;                                                 /* .rdata 0x5313f8 */
+    r.f[122] = 0.0f;
+    memcpy(r.c + 0x3c0, "boss1a", 7);                                 /* .rdata 0x53187c (dword, word, byte) */
+    r.f[132] = 0x1.e28c72p-2f;                                        /* .rdata 0x531878: 0.47123888 */
+    r.f[133] = 39.0f;                                                 /* .rdata 0x531874 */
+    r.i[130] = 3;
+    gcam_spawn(g_gload.regions, &r);                                  /* (0x4726e9, depth 0x9e8) */
+    r.i[13] = 1;
+    r.f[21] = 4.0f;                                                   /* .rdata 0x52fbc8 */
+    r.f[22] = 1.75f;                                                  /* .rdata 0x531870 */
+    r.f[23] = 22.0f;                                                  /* .rdata 0x52d69c */
+    r.f[0] = 1.5f;
+    r.i[12] = 1;
+    r.f[1] = 0.0f;
+    r.f[2] = -10.0f;                                                  /* .rdata 0x52f960 */
+    r.f[3] = 7.0f;
+    r.f[4] = 10.0f;                                                   /* .rdata 0x52ec60 */
+    r.f[5] = 8.0f;
+    r.f[236] = 0x1.99999ap-3f;                                        /* .rdata 0x531350: 0.2 */
+    r.f[132] = 0x1.1df46ap-2f;                                        /* .rdata 0x531864: 0.27925268 */
+    memcpy(r.c + 0x3c0, "boss1b", 7);                                 /* .rdata 0x531868 */
+    r.f[133] = 31.0f;                                                 /* .rdata 0x531860 */
+    r.i[129] = 0;
+    gcam_spawn(g_gload.regions, &r);                                  /* (0x47281c, depth 0x9e8) */
+    uint32_t *a = g_sys.new_arr(0x40);                                /* 0x472823 → 0x4f5c68 (depth 0x9e8) */
+    rfx_ribbon *rb = 0;
+    if (a) {
+        a[0] = 3;                                                     /* new[]'s count cookie */
+        rb = (rfx_ribbon *)(void *)(a + 1);
+        for (int k = 0; k < 3; k++) ribbon_new(&rb[k]);               /* (the eh vector constructor iterator 0x4fb1ed:
+                                                                       * 0x472856, depth 0x9f8) */
+    }
+    b->ribbons = rb;
+    for (uint32_t k = 0; k < 3; k++) g_bs1_calls.rib_init(&b->ribbons[k], 13, 18, -1);
+    for (uint32_t i = 0; i < 16; i++) {
+        char name[80];
+        sprintf(name, "data\\image\\flame\\flame%03d.dds", i);         /* (0x4728ae _sprintf, CRT) */
+        b->tex[i] = rc_tex_load(name, 21, 1, 2, NULL, 1);             /* (0x4728c5, depth 0xa08) */
+    }
+    if (g_bs1_calls.target(&b->mirror, 512, 512, 16.0f, 16.0f, 0x1.47ae14p-7f, 128.0f) >= 0)   /* .rdata 0x52ce58, 0x52fe50,
+                                                                                             * 0x52da70 */
+        *g_bs1.mirror_tex = (uint32_t)(uintptr_t)b->mirror.tex;
+    b->glow_flat = 0.0f;
+    if (*g_dp3bump) {
+        g_bs1.light[0] = 0x1.19191ap-2f;                               /* .rdata 0x53183c: 70 / 255 */
+        g_bs1.light[1] = 0x1.19191ap-2f;
+        g_bs1.light[2] = 0x1.19191ap-2f;
+        g_bs1.light[3] = 1.0f;
+    }
+    for (uint32_t j = 0; j < 13; j++) fx_preload(g_bs1.sounds[j]);   /* (0x47297a, depth 0x9e8) */
+}
+
+/* FUN_0046fab0 (SEH): the member at +0x160's constructor — its two controllers (its +0x20, +0xC0 → the boss's +0x180, +0x220:
+ * 0x4e8ae0 each, through the eh vector constructor iterator 0x4fb1ed at 0x46faed, depth 0x2c) */
+void *boss1_parts_new(void *m)
+{
+    uint8_t *p = m;
+    for (int k = 0; k < 2; k++) anim_ctl_new((struct ranim_ctl *)(void *)(p + 0x20 + 0xa0 * k));
+    return m;
+}
+
+/* FUN_0046fb10 (SEH: the members' unwinding): GoBase class 2, id (++0x5a0ae8 & 0xFFFFFF) | 0x02000000; GoBoss1's vtable; the
+ * member at +0x160 (0x46fab0: the two controllers); the mirror's texture and surfaces (+0x4E0..+0x4EC) 0; then +0x160..+0x49F
+ * zeroed (the controllers included) */
+bs1_boss *boss1_new(void *o)
+{
+    uint8_t *p = o;
+    const uint32_t id = ++*g_bs1.atk_seq;
+    gobase_init(o, 2, (id & 0xffffffu) | 0x2000000u);                 /* (0x46fb52, depth 0x28) */
+    ((gobj *)o)->vt = g_bs1.vt;
+    boss1_parts_new(p + 0x160);                                       /* (0x46fb6b, depth 0x20) */
+    memset(p + 0x4e0, 0, 16);
+    memset(p + 0x160, 0, 0x340);
+    return o;
+}
+
+/* FUN_0046f710 (SEH): GoBoss1's vtable; the volumes freed (delete[]); the ribbons destroyed (0x4baf80 each, last first, by
+ * new[]'s count cookie) and freed; its five models dropped (0x4dc450(+0x160 [i], 1): no test, rc_release skips 0); the 16
+ * textures dropped (list 0); each weak spot let go (its hold − 1, dead, not live); the mirror released twice (0x4b9cc0: the
+ * call and the member's destructor); both controllers' destructors (0x4e85a0: +0x220, then +0x180); GoBase's vtable */
+void boss1_dtor(bs1_boss *b)
+{
+    ((gobj *)b)->vt = g_bs1.vt;
+    if (b->nodes) {
+        g_sys.delete_arr(b->nodes);                                   /* 0x46f758 → 0x4f5e66 (depth 0x2c) */
+        b->nodes = 0;
+    }
+    if (b->ribbons) {
+        uint32_t *a = (uint32_t *)(void *)b->ribbons - 1;
+        for (int32_t k = (int32_t)a[0]; --k >= 0;) ribbon_free(&b->ribbons[k]);   /* (the eh vector destructor iterator
+                                                                       * 0x4fb2c2: 0x46f77f, depth 0x38) */
+        g_sys.delete_arr(a);                                          /* 0x46f785 → 0x4f5e66 (depth 0x2c) */
+        b->ribbons = 0;
+    }
+    for (int i = 0; i < 5; i++) g_bs1_calls.release(b->mdl[i], 1);   /* (retail tests &mdl for NULL first) */
+    for (int i = 0; i < 16; i++)
+        if (b->tex[i]) g_bs1_calls.release(b->tex[i], 0);
+    for (int i = 0; i < 13; i++) {
+        gobj *x = (gobj *)(void *)b->parts[i];
+        if (!x) continue;
+        x->hold--;
+        x->state |= 2;
+        x->flags &= ~0x80u;
+    }
+    g_bs1_calls.mirror_free(&b->mirror);
+    g_bs1_calls.mirror_free2(&b->mirror);
+    g_bs1_calls.ctls_free(&b->ctl, 0xa0, 2);                         /* (+0x180, +0x220: the iterator frees the last first) */
+    ((gobj *)b)->vt = g_fxnew.vt_base;                                /* .rdata 0x52f810 */
+}
+
+/* FUN_0046fa90: the destructor 0x46f710; flags bit 0: freed to its pool (0x559d80, the free 0x46f870) */
+gobj *boss1_delete(gobj *o, int32_t flags)
+{
+    boss1_dtor((bs1_boss *)(void *)o);
+    if (flags & 1) pool_free(&g_gobj.pool[GP_BOSS1], o);
+    return o;
 }

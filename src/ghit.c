@@ -16,14 +16,12 @@
 #include <string.h>
 
 static gplayer *s_players[3];
-static void *s_recs_none[1];
-static gpool s_recs = { .live = s_recs_none };
 static float s_crit_rate;
 static int32_t s_sword = -1;
 static uint8_t s_blood;
 static uint32_t s_crit_once;
 static float s_crit_rgb[3];
-ghit_refs g_ghit = { s_players, &s_recs, &s_crit_rate, &s_sword, &s_blood, &s_crit_once, s_crit_rgb, "CRITICAL" };
+ghit_refs g_ghit = { s_players, &g_gobj_hits[1], &s_crit_rate, &s_sword, &s_blood, &s_crit_once, s_crit_rgb, "CRITICAL" };
 
 static int32_t cue(int32_t k) { pad_cue(k); return 0; }               /* the rumble (its EAX unread) */
 static int32_t particle(ghit_tgt *t, int32_t a, int32_t b, const float *at) { return particle_hit(t, a, (const void *)(uintptr_t)b, at); }

@@ -15,6 +15,7 @@
 #include <d3d9.h>
 #include "drawlist.h"
 #include "genemy_c.h"
+#include "gobj.h"
 #include "gregion.h"
 #include "gxx.h"
 #include "pstats.h"
@@ -40,11 +41,16 @@ typedef struct bs1_boss {                  /* GoBoss1 (ractor.h rboss1 is its dr
     gcontact *contacts;                   /* +0x0D0 */
     pstats stats;                         /* +0x0D4 max_hp +0xD4, hp +0xD8 */
     uint8_t unk_108[0x58];
-    rmesh_ctx *ctx[4];                    /* +0x160 its models (0, 1 the body; the part by `part`) */
-    rmesh_ctx *refl;                      /* +0x170 the model the reflection draws (0x4ba010) */
+    union {                               /* +0x160 the member 0x46fab0 constructs (+0x160..+0x2BF) */
+        struct {
+            rmesh_ctx *ctx[4];            /* +0x160 its models (0, 1 the body; the part by `part`) */
+            rmesh_ctx *refl;              /* +0x170 the model the reflection draws (0x4ba010) */
+        };
+        rmesh_ctx *mdl[5];                /* +0x160 the set-up's five loads (.rdata 0x5318a0); the destructor drops them */
+    };
     uint8_t unk_174[0xc];
     ranim_ctl ctl;                        /* +0x180 the body's motion: t +0x1F0, flags +0x210 (bit 0 the stop reached) */
-    uint8_t unk_220[0xa0];
+    ranim_ctl ctl2;                       /* +0x220 ctx[1]'s (boss1_e.ymo) motion: the set-up's 0x4e8b10(ctx[1], 13) */
     float alpha;                          /* +0x2C0 */
     float yaw;                            /* +0x2C4 */
     float glow;                           /* +0x2C8 falls by 0.075 a frame to 0 */
@@ -75,15 +81,18 @@ typedef struct bs1_boss {                  /* GoBoss1 (ractor.h rboss1 is its dr
     float part_alpha;                     /* +0x348 */
     float part_t;                         /* +0x34C */
     uint32_t part;                        /* +0x350 2 / 3 */
-    uint8_t unk_354[4];
-    gcoll *nodes;                         /* +0x358 the volumes after coll (0x46f4c0: volume i ≥ 1 is nodes[i − 1]) */
-    uint8_t unk_35c[0x50];
+    uint32_t nvol;                        /* +0x354 ctx[0]'s points: its volumes */
+    gcoll *nodes;                         /* +0x358 the volumes after coll (0x46f4c0: volume i ≥ 1 is nodes[i − 1]); new[]
+                                           * nvol − 1 (the set-up) */
+    gcontact contact[10];                 /* +0x35C (contacts → here) */
     gxx *parts[13];                       /* +0x3AC the weak spots (GoXx sub 16) */
     uint8_t death_se;                     /* +0x3E0 */
     uint8_t unk_3e1[3];
     float face_to;                        /* +0x3E4 */
     float face;                           /* +0x3E8 the head's yaw */
-    uint8_t unk_3ec[0x44];                /* (+0x3F0 .. +0x42C the spinning shots' textures: gxx.c) */
+    uint8_t unk_3ec[4];
+    void *tex[16];                        /* +0x3F0 data\image\flame\flame%03d.dds (0x4de640(…, 21, 1, 2, 0, 1)): the
+                                           * spinning shots' textures (gxx.c); dropped by the destructor (list 0) */
     uint8_t debris_wait[0x64];            /* +0x430 by volume: whole sub-steps before its next debris */
     float glow_flat;                      /* +0x494 */
     uint8_t debris_done;                  /* +0x498 the first fading sub-step's dust burst made */
@@ -103,6 +112,9 @@ _Static_assert(__builtin_offsetof(bs1_boss, alpha) == 0x2c0 && __builtin_offseto
 _Static_assert(__builtin_offsetof(bs1_boss, death_se) == 0x3e0 && __builtin_offsetof(bs1_boss, face) == 0x3e8 &&
                __builtin_offsetof(bs1_boss, debris_wait) == 0x430 && __builtin_offsetof(bs1_boss, glow_flat) == 0x494 &&
                __builtin_offsetof(bs1_boss, fade_n) == 0x49c && __builtin_offsetof(bs1_boss, mirror) == 0x4a0, "bs1_boss");
+_Static_assert(__builtin_offsetof(bs1_boss, mdl) == 0x160 && __builtin_offsetof(bs1_boss, ctl2) == 0x220 &&
+               __builtin_offsetof(bs1_boss, nvol) == 0x354 && __builtin_offsetof(bs1_boss, contact) == 0x35c &&
+               __builtin_offsetof(bs1_boss, tex) == 0x3f0 && __builtin_offsetof(bs1_boss, mirror.tex) == 0x4e0, "bs1_boss");
 #endif
 
 typedef struct bs1_spin_spec {             /* 0x4b7460's spec (10 dwords, the caller's stack) */
@@ -134,6 +146,16 @@ typedef struct bs1_refs {                  /* retail addresses in the comments (
     void (*cb_body)(drawrec *r, uint32_t arg);     /* the records' callbacks: 0x46f900 (ractor.c boss1_draw), */
     void (*cb_part)(drawrec *r, uint32_t arg);     /* 0x46fa20 (boss1_part_draw), */
     void (*cb_ribbon)(drawrec *r, uint32_t arg);   /* 0x4bb280 (rfx.c fx_ribbon_draw) */
+    /* the constructor / set-up / destructor (atk_seq above is also the constructor's id sequence) */
+    const gobj_vt *vt;                    /* .rdata 0x5316a4 GoBoss1's vtable (0x426bf0, 0x46fa90, 0x4700a0) */
+    uint32_t *mirror_tex;                 /* 0x5e6190 the mirror's texture (the set-up: mirror.tex) */
+    const int32_t *load_code;             /* 0x5e64cc the status a failed model load reports (rterror.h rt_format) */
+    float *light;                         /* 0x57a1a4 [4] set to (0.27450982 × 3, 1) with DP3Bump (the set-up) */
+    uint32_t *cam_base;                   /* 0x5a0ae4 the camera regions in use before the set-up's two (gcams.n) */
+    const char *const *models;            /* .rdata 0x5318a0 [5] boss1.ymo, boss1_e.ymo, bs01_00.ymo, bs01_01.ymo,
+                                           * boss1_l.ymo (data\enemy\boss1\) */
+    const uint16_t *sounds;               /* .rdata 0x531820 [13] (105, 101, 104, 102, 103, 265, 264, 269, 291, 268, 301,
+                                           * 266, 270): preloaded */
 } bs1_refs;
 extern bs1_refs g_bs1;
 
@@ -159,6 +181,26 @@ typedef struct bs1_calls {                 /* one per retail call site: the CRT'
     bs1_decal_fn *decal_refl;              /* 0x471f7b → 0x431990 (0xfc): the shadow beside the reflection */
     bs1_decal_fn *decal_l;                 /* 0x4720ab → 0x431990 (0xfc): the left arm's */
     bs1_decal_fn *decal_r;                 /* 0x47211a → 0x431990 (0xfc): the right arm's */
+    /* the set-up 0x472170 (frame: push ebp; and esp, ~7; SEH; sub esp, 9C8h; /GS; 3 pushes; /GS — depths below the aligned
+     * base ((entry − 4) & ~7), spdelta.py) */
+    void (*anim_init)(ranim_ctl *c, rmesh_ctx *ctx, uint32_t flags);   /* 0x472239 → 0x4e8b10 (thiscall on +0x180, retn 8:
+                                           * (ctx[0], 13); depth 0x9ec) */
+    void (*anim_init2)(ranim_ctl *c, rmesh_ctx *ctx, uint32_t flags);  /* 0x472280 → 0x4e8b10 (thiscall on +0x220, retn 8:
+                                           * (ctx[1], 13); depth 0x9ec) */
+    void (*rib_init)(rfx_ribbon *e, uint32_t n, uint32_t tex, int32_t c);   /* 0x472880 → 0x4bafc0 (thiscall, retn 0Ch:
+                                           * (13, 18, −1) — n 13 segments, texture 18; its new[]s and 0x4bae50; depth 0x9f0;
+                                           * × 3) */
+    int32_t (*target)(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x47290c → 0x4b9e00
+                                           * (thiscall on +0x4A0, retn 18h: (512, 512, 16, 16, 0.01, 128); HRESULT; depth
+                                           * 0x9fc) */
+    /* the destructor 0x46f710 (frame: SEH, sub esp, 8, 4 pushes, the cookie) */
+    void (*release)(void *res, int32_t list);   /* 0x46f7a9 (the 5 models, list 1) / 0x46f7cd (the 16 textures, list 0) →
+                                           * 0x4dc450 (gcache.c rc_release: its own gates; cdecl; depth 0x30 both) */
+    void (*mirror_free)(gxx_mirror *m);   /* 0x46f816 → 0x4b9cc0 (thiscall on +0x4A0; depth 0x28) */
+    void (*mirror_free2)(gxx_mirror *m);  /* 0x46f822 → 0x4b9cc0 (the member's own destructor, inlined; depth 0x28) */
+    void (*ctls_free)(ranim_ctl *first, uint32_t stride, int32_t n);   /* 0x46f847 → 0x4fb2c2 (the CRT's `eh vector destructor
+                                           * iterator', stdcall: (&ctl, 0xA0, 2, 0x46f600: a jmp to 0x4e85a0) — the controllers'
+                                           * destructor 0x4e85a0, ctl2 then ctl; depth 0x38 with its 4 arguments) */
 } bs1_calls;
 extern bs1_calls g_bs1_calls;
 
@@ -176,3 +218,10 @@ void ribbon_head(rfx_ribbon *e, const float *a, const float *b, const float *c);
 float *ribbon_center(const rfx_ribbon *e, float *out);   /* FUN_004bb230 (thiscall, retn 4; EAX out) */
 D3DMATRIX *model_node_world(void *model, const char *name);   /* FUN_004e6850 (thiscall, retn 4; EAX: NULL when none) */
 void xx_pool_free(void *o);               /* FUN_00403a60 (cdecl: GoXx's pool free — retail's catch only) */
+void boss1_setup(bs1_boss *b);             /* FUN_00472170 (thiscall; EAX the last 0x443270's: unread by 0x4967a0) */
+void *boss1_parts_new(void *m);            /* FUN_0046fab0 (thiscall on +0x160: the member's constructor; EAX m) */
+bs1_boss *boss1_new(void *o);              /* FUN_0046fb10 (thiscall: the constructor; EAX o) */
+void boss1_dtor(bs1_boss *b);              /* FUN_0046f710 (thiscall) */
+gobj *boss1_delete(gobj *o, int32_t flags);   /* FUN_0046fa90 (thiscall, retn 4: the scalar deleting destructor; EAX o) */
+rfx_ribbon *ribbon_new(rfx_ribbon *e);    /* FUN_004baf60 (thiscall: the ribbon's constructor; EAX e) */
+void ribbon_free(rfx_ribbon *e);          /* FUN_004baf80 (thiscall: its destructor — its two new[]s freed) */

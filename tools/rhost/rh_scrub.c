@@ -440,6 +440,22 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x424d59u, 0 }, { 0x424dffu, 0 },
     /* GoBoss2's set-up 0x472c60 (gboss2.c, rh_gboss.inc): the model, its flags, the animation, the mirror's target */
     { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
+    /* the pools' 25 mempool builds (gobj.c pool_build, rh_gpools.inc): rand, the two mallocs, _aligned_malloc */
+    { 0x431c15u, 0 }, { 0x431c3cu, 0 }, { 0x431c4fu, 0 }, { 0x431c67u, 0 }, { 0x431d35u, 0 }, { 0x431d62u, 0 }, { 0x431d75u, 0 },
+    { 0x431d8du, 0 }, { 0x431e55u, 0 }, { 0x431e82u, 0 }, { 0x431e95u, 0 }, { 0x431eadu, 0 }, { 0x431f75u, 0 }, { 0x431fa2u, 0 },
+    { 0x431fb5u, 0 }, { 0x431fcdu, 0 }, { 0x432095u, 0 }, { 0x4320c2u, 0 }, { 0x4320d5u, 0 }, { 0x4320edu, 0 }, { 0x4321b5u, 0 },
+    { 0x4321dfu, 0 }, { 0x4321f2u, 0 }, { 0x43220au, 0 }, { 0x4322d5u, 0 }, { 0x432302u, 0 }, { 0x432315u, 0 }, { 0x43232du, 0 },
+    { 0x4323f5u, 0 }, { 0x432422u, 0 }, { 0x432435u, 0 }, { 0x43244du, 0 }, { 0x432515u, 0 }, { 0x432542u, 0 }, { 0x432555u, 0 },
+    { 0x43256du, 0 }, { 0x432635u, 0 }, { 0x432662u, 0 }, { 0x432675u, 0 }, { 0x43268du, 0 }, { 0x432755u, 0 }, { 0x432782u, 0 },
+    { 0x432795u, 0 }, { 0x4327adu, 0 }, { 0x432875u, 0 }, { 0x4328a2u, 0 }, { 0x4328b5u, 0 }, { 0x4328cdu, 0 }, { 0x432995u, 0 },
+    { 0x4329c2u, 0 }, { 0x4329d5u, 0 }, { 0x4329edu, 0 }, { 0x432ab5u, 0 }, { 0x432ae2u, 0 }, { 0x432af5u, 0 }, { 0x432b0du, 0 },
+    { 0x432bd5u, 0 }, { 0x432c02u, 0 }, { 0x432c15u, 0 }, { 0x432c2du, 0 }, { 0x432cf5u, 0 }, { 0x432d1fu, 0 }, { 0x432d32u, 0 },
+    { 0x432d4au, 0 }, { 0x432e15u, 0 }, { 0x432e42u, 0 }, { 0x432e55u, 0 }, { 0x432e6du, 0 }, { 0x432f35u, 0 }, { 0x432f62u, 0 },
+    { 0x432f75u, 0 }, { 0x432f8du, 0 }, { 0x433055u, 0 }, { 0x433082u, 0 }, { 0x433095u, 0 }, { 0x4330adu, 0 }, { 0x433175u, 0 },
+    { 0x4331a2u, 0 }, { 0x4331b5u, 0 }, { 0x4331cdu, 0 }, { 0x433295u, 0 }, { 0x4332c2u, 0 }, { 0x4332d5u, 0 }, { 0x4332edu, 0 },
+    { 0x4333b5u, 0 }, { 0x4333e0u, 0 }, { 0x4333f3u, 0 }, { 0x43340bu, 0 }, { 0x4334d5u, 0 }, { 0x433502u, 0 }, { 0x433515u, 0 },
+    { 0x43352du, 0 }, { 0x4335f5u, 0 }, { 0x433622u, 0 }, { 0x433635u, 0 }, { 0x43364du, 0 }, { 0x433715u, 0 }, { 0x433740u, 0 },
+    { 0x433753u, 0 }, { 0x43376bu, 0 },
     /* the boot data loaders (gdata.c, rh_gdata.inc) */
     { 0x440c71u, 0 }, { 0x440d9fu, 0 }, { 0x440de6u, 0 }, { 0x440e01u, 0 }, { 0x44194au, 0 }, { 0x441974u, 0 }, { 0x441b08u, 0 },
     { 0x4433f2u, 0 }, { 0x443450u, 0 }, { 0x44346du, 0 }, { 0x4435ffu, 0 }, { 0x427f2au, 0 }, { 0x427f47u, 0 }, { 0x428019u, 0 },
@@ -450,6 +466,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* gmisc.c (rh_gmisc.inc): GoWndMain2's opening, GoScript's set-up, the map change's start, GoXx's destructor */
     { 0x49bc97u, 0 }, { 0x49bca8u, 0 }, { 0x49bd24u, 0 }, { 0x490c5cu, 0 }, { 0x490c9au, 0 }, { 0x43dd39u, 0 }, { 0x43dd3fu, 0 },
     { 0x4a2aebu, 0 }, { 0x4a2c0eu, 0 },
+    /* GoBoss1's set-up / destructor, GoBoss2's destructor (gboss1.c / gboss2.c, rh_gboss.inc) */
+    { 0x472239u, 0 }, { 0x472280u, 0 }, { 0x472880u, 0 }, { 0x47290cu, 0 }, { 0x46f816u, 0 }, { 0x46f822u, 0 }, { 0x46f847u, 0 },
+    { 0x472b96u, 0 }, { 0x472ba2u, 0 }, { 0x472bbau, 0 },
     /* GoBoss3 (gboss3.c, rh_gboss.inc): the animation, the mirror's target / frees, the controller, the script queue */
     { 0x475aaau, 0 }, { 0x475d6eu, 0 }, { 0x47585bu, 0 }, { 0x475867u, 0 }, { 0x475883u, 0 }, { 0x495a61u, 0 },
     /* the save files (gsave.c, rh_gsave.inc): the save directory, the File class */

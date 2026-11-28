@@ -1,10 +1,14 @@
 /* gobj.c — the game objects' pools and their sweeps. See gobj.h. */
 #include "gobj.h"
 #include <stdio.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#include <malloc.h>
+#endif
 #include "rterror.h"
 
-/* 0x4347d0's statics (cap, flags 0, align); the port's own build builds no pool (PORT-DEBT app-init): their live lists are
- * one NULL, so the sweeps and the update see them empty */
+/* 0x4347d0's statics (cap, flags 0, align); until pools_build runs their live lists are one NULL, so the sweeps and the
+ * update see them empty */
 static void *s_none[1];
 static gpool s_pools[GP_N] = {
     [GP_ACTOR] = { .live = s_none, .cap = 80, .align = 16 },     [GP_SKYBOX] = { .live = s_none, .cap = 2, .align = 16 },
@@ -20,6 +24,22 @@ static gpool s_pools[GP_N] = {
     [GP_WNDSHOP2] = { .live = s_none, .cap = 1, .align = 16 },   [GP_WNDTEXT] = { .live = s_none, .cap = 1, .align = 16 },
     [GP_WNDZZZ] = { .live = s_none, .cap = 1, .align = 16 },     [GP_RIPPLES] = { .live = s_none, .cap = 256, .align = 8 },
 };
+gpool g_gobj_hits[2] = { { .live = s_none, .cap = 32, .align = 8 }, { .live = s_none, .cap = 256, .align = 8 } };
+static uint8_t s_built;
+gpools_refs g_gpools = { g_gobj_hits, &s_built };
+static int32_t c_rand(uint32_t va) { (void)va; return rand(); }
+static void *c_malloc(uint32_t va, int which, uint32_t n) { (void)va; (void)which; return malloc(n); }
+static void *c_aligned(uint32_t va, uint32_t n, uint32_t align)
+{
+    (void)va;
+#ifdef _WIN32
+    return _aligned_malloc(n, align);
+#else
+    void *p = NULL;                       /* host tests */
+    return posix_memalign(&p, align < sizeof(void *) ? sizeof(void *) : align, n) ? NULL : p;
+#endif
+}
+gpool_calls g_gpool_calls = { c_rand, c_malloc, c_aligned };
 static void call_destroy(gobj *o, uint32_t site) { o->vt->destroy(o, 1); }
 static uint8_t *s_no_kinds;
 static int32_t s_counted;
@@ -156,4 +176,57 @@ void objs_reset(void)
     }
     gpool *r = &g_gobj.pool[GP_RIPPLES];
     while (r->live[0]) pool_free(r, r->live[0]);
+}
+
+/* FUN_00431c10 FUN_00431d30 FUN_00431e50 FUN_00431f70 FUN_00432090 FUN_004321b0 FUN_004322d0 FUN_004323f0 FUN_00432510
+ * FUN_00432630 FUN_00432750 FUN_00432870 FUN_00432990 FUN_00432ab0 FUN_00432bd0 FUN_00432cf0 FUN_00432e10 FUN_00432f30
+ * FUN_00433050 FUN_00433170 FUN_00433290 FUN_004333b0 FUN_004334d0 FUN_004335f0 FUN_00433710 (mempool.h's build, one per
+ * class: the same body but the class's size, an immediate — 0x20 0x1d0 0x980 0x4f0 0x3f0 0x400 0xb20 0x3f0 0x850 0x30c0 0x1f0
+ * 0x260 0x220 0x450 0x270 8 0x2a0 0x210 0x2e0 0x3d0 0x2560 0x180 0x390 0x540 0x180): the slots' stride = size rounded up to
+ * the alignment (unsigned (align + size − 1) / align · align); a random start (rand() >> 12 & 7: `sar` of a 15-bit value)
+ * × the size — not the stride — into one aligned block of stride · cap + that; the slot pointers, the live list with its
+ * sentinels [−1] and [cap] (malloc(4 cap + 8), +4); the slots handed out in address order. E_OUTOFMEMORY when the slots'
+ * malloc failed (checked last: retail writes through a failed live list first). `low` (+0x10) and `flags` untouched. */
+int32_t pool_build(gpool *p, uint32_t size, uint32_t va)
+{
+    const gpool_calls *c = &g_gpool_calls;
+    const uint32_t off = (uint32_t)((c->rand(va) >> 12) & 7) * size;
+    const uint32_t stride = (p->align + size - 1u) / p->align * p->align;
+    p->slots = c->malloc(va, 0, p->cap << 2);
+    p->live = (void **)((uint8_t *)c->malloc(va, 1, (p->cap << 2) + 8u) + 4);
+    p->block = c->aligned_malloc(va, p->cap * stride + off, p->align);
+    p->base = (uint8_t *)p->block + off;
+    if (!p->slots) return (int32_t)0x8007000Eu;
+    for (uint32_t i = 0, o = 0; i < p->cap; i++, o += stride) p->slots[i] = p->base + o;
+    p->live[-1] = NULL;
+    p->live[0] = NULL;
+    p->live[p->cap] = NULL;
+    p->n = 0;
+    return 0;
+}
+
+/* FUN_004347d0 (cdecl; app_init 0x40a320 after the command line): the 24 pools at 0x559d38 (gobj.h's order) and the two
+ * 8-byte hit-record pools 0x573548 / 0x57356c (both 0x432cf0's), each cap / flags 0 / align then its class's build (their
+ * results unread); the built flag 0x56ed8f; 0 */
+int32_t pools_build(void)
+{
+    static const struct { uint32_t cap, align, size, va; } P[GP_N + 2] = {
+        { 80, 16, 0x980, 0x431e50 }, { 2, 16, 0x2e0, 0x433050 }, { 1, 16, 0x4f0, 0x431f70 }, { 1, 16, 0x3f0, 0x432090 },
+        { 1, 16, 0x400, 0x4321b0 }, { 1, 16, 0xb20, 0x4322d0 }, { 1, 16, 0x3f0, 0x4323f0 }, { 1, 16, 0x850, 0x432510 },
+        { 1, 16, 0x30c0, 0x432630 }, { 256, 16, 0x1d0, 0x431d30 }, { 32, 16, 0x1f0, 0x432750 }, { 8, 16, 0x220, 0x432990 },
+        { 512, 16, 0x450, 0x432ab0 }, { 2048, 16, 0x270, 0x432bd0 }, { 32, 16, 0x2a0, 0x432e10 }, { 256, 16, 0x210, 0x432f30 },
+        { 512, 16, 0x260, 0x432870 }, { 1, 16, 0x3d0, 0x433170 }, { 2, 16, 0x2560, 0x433290 }, { 1, 16, 0x180, 0x4333b0 },
+        { 1, 16, 0x390, 0x4334d0 }, { 1, 16, 0x540, 0x4335f0 }, { 1, 16, 0x180, 0x433710 }, { 256, 8, 0x20, 0x431c10 },
+        { 32, 8, 8, 0x432cf0 }, { 256, 8, 8, 0x432cf0 },
+    };
+    _Static_assert(GP_N == 24, "pools");
+    for (int k = 0; k < GP_N + 2; k++) {
+        gpool *p = k < GP_N ? &g_gobj.pool[k] : &g_gpools.hits[k - GP_N];
+        p->cap = P[k].cap;
+        p->flags = 0;
+        p->align = P[k].align;
+        pool_build(p, P[k].size, P[k].va);
+    }
+    *g_gpools.built = 1;
+    return 0;
 }

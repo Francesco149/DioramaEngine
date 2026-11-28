@@ -22,6 +22,8 @@ static const struct { int kind, parent; uint32_t depth, mask; } BS_PARENT[] = {
     { GC_BAWARD, GC_B3THINK, 0x4c, 0 },    /* 0x4769d6 */
     { GC_B3CRACK, GC_B3THINK, 0x48, 0 },   /* 0x47772c */
     { GC_B3DTOR, GC_B3DEL, 0x4, 0 },       /* 0x476693 */
+    { GC_B1DTOR, GC_B1DEL, 0x4, 0 },       /* 0x46fa93 */
+    { GC_B2DTOR, GC_B2DEL, 0x4, 0 },       /* 0x473113 */
 };
 static int bs_try(int kind, uint32_t *out, int depth)
 {
@@ -35,7 +37,7 @@ static int bs_try(int kind, uint32_t *out, int depth)
     }
     return 0;
 }
-static long g_bs[40];
+static long g_bs[64];
 /* the ESP retail has at a call site of `kind`'s function (before its arguments are pushed: + 4 × n) */
 static uint32_t bs_site(int k, int kind, uint32_t mask, uint32_t depth, uint32_t n, const char *what)
 {
@@ -154,6 +156,28 @@ static void b_bs3_mirror_free(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(32, 
 static void b_bs3_mirror_free2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(33, GC_B3DTOR, 0, 0x28, 0, "0x475867 → 0x4b9cc0"), A(m), NULL, 0); }
 static void b_bs3_ctl_free(ranim_ctl *c) { gate_call(0x4e85a0u, bs_site(34, GC_B3DTOR, 0, 0x28, 0, "0x475883 → 0x4e85a0"), A(c), NULL, 0); }
 static void b_bs3_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(35, GC_B3DTOR, 0, 0x30, 2, "0x475739.. → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
+/* GoBoss1's set-up (aligned to 8) and destructor, GoBoss2's destructor: retail gates */
+static void b_bs1_anim_init(ranim_ctl *c, rmesh_ctx *ctx, uint32_t fl)
+{ const uint32_t v[2] = { A(ctx), fl }; gate_call(0x4e8b10u, bs_site(37, GC_B1SETUP, ~7u, 0x9ec, 2, "0x472239 → 0x4e8b10"), A(c), v, 2); }
+static void b_bs1_anim_init2(ranim_ctl *c, rmesh_ctx *ctx, uint32_t fl)
+{ const uint32_t v[2] = { A(ctx), fl }; gate_call(0x4e8b10u, bs_site(38, GC_B1SETUP, ~7u, 0x9ec, 2, "0x472280 → 0x4e8b10"), A(c), v, 2); }
+static void b_bs1_rib_init(rfx_ribbon *e, uint32_t n, uint32_t tex, int32_t c)
+{ const uint32_t v[3] = { n, tex, (uint32_t)c }; gate_call(0x4bafc0u, bs_site(39, GC_B1SETUP, ~7u, 0x9f0, 3, "0x472880 → 0x4bafc0"), A(e), v, 3); }
+static int32_t b_bs1_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{
+    const uint32_t v[6] = { (uint32_t)w, (uint32_t)h, bs_f(a), bs_f(b), bs_f(c), bs_f(d) };
+    return (int32_t)gate_call(0x4b9e00u, bs_site(40, GC_B1SETUP, ~7u, 0x9fc, 6, "0x47290c → 0x4b9e00"), A(m), v, 6);
+}
+static void b_bs1_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(41, GC_B1DTOR, 0, 0x30, 2, "0x46f7a9 / 0x46f7cd → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
+static void b_bs1_mirror_free(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(42, GC_B1DTOR, 0, 0x28, 0, "0x46f816 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs1_mirror_free2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(43, GC_B1DTOR, 0, 0x28, 0, "0x46f822 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs1_ctls_free(ranim_ctl *first, uint32_t stride, int32_t n)
+{ const uint32_t v[4] = { A(first), stride, (uint32_t)n, 0x46f600u }; gate_call(0x4fb2c2u, bs_site(44, GC_B1DTOR, 0, 0x38, 4, "0x46f847 → 0x4fb2c2"), 0, v, 4); }
+static void b_bs2_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(45, GC_B2DTOR, 0, 0x30, 2, "0x472b55 → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
+static void b_bs2_mirror_free(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(46, GC_B2DTOR, 0, 0x28, 0, "0x472b96 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs2_mirror_free2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(47, GC_B2DTOR, 0, 0x28, 0, "0x472ba2 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_bs2_ctl_free(ranim_ctl *c) { gate_call(0x4e85a0u, bs_site(48, GC_B2DTOR, 0, 0x28, 0, "0x472bba → 0x4e85a0"), A(c), NULL, 0); }
+static void b_bs2_parts_ctl_free(ranim_ctl *c) { rh_fatal("gboss: GoBoss2's member destructor 0x472a90 (its constructor's unwinding) under rhost"); }
 static void b_bs3_queue(void *q, const int32_t *d, uint32_t n, void *boss)
 { const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(36, GC_B3CMD, 0, 0xc, 3, "0x495a61 → 0x48d520"), A(q), v, 3); }
 
@@ -200,21 +224,26 @@ static void gboss_bind(void)
                         I32P(0x579cf0u), I32P(0x579cf4u), I32P(0x579d60u), F32P(0x579964u), I32P(0x579978u), U32P(0x5a0ae8u), U32P(0x5b8fa8u),
                         (const uint8_t *const *)(uintptr_t)0x578a98u, (const gestat_curve *)(uintptr_t)0x578ac0u, F32P(0x569a88u),
                         (void (*)(drawrec *, uint32_t))(uintptr_t)0x46f900u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x46fa20u,
-                        (void (*)(drawrec *, uint32_t))(uintptr_t)0x4bb280u };
+                        (void (*)(drawrec *, uint32_t))(uintptr_t)0x4bb280u,
+                        (const gobj_vt *)(uintptr_t)0x5316a4u, U32P(0x5e6190u), (const int32_t *)(uintptr_t)0x5e64ccu, F32P(0x57a1a4u),
+                        U32P(0x5a0ae4u), (const char *const *)(uintptr_t)0x5318a0u, (const uint16_t *)(uintptr_t)0x531820u };
     g_bs2 = (bs2_refs){ U8(0x577d07u), U8(0x578c01u), U8(0x578c00u), (struct gplayer *const *)(uintptr_t)0x578a80u, (struct rhud *)(uintptr_t)0x567788u,
                         I32P(0x579cf4u), I32P(0x579dfcu), I32P(0x579c5cu), I32P(0x579cf0u), I32P(0x579c2cu), F32P(0x579960u), I32P(0x579978u),
                         F32P(0x579950u), F32P(0x579954u), U32P(0x5e6190u), I32P(0x5e64ccu), F32P(0x57a1a4u), U32P(0x5a0afcu), F32P(0x5a0af0u),
                         U32P(0x5b9148u), F32P(0x5b9130u), F32P(0x5b913cu), F32P(0x569a88u), F32P(0x569aacu), U32P(0x567ee0u),
                         (const uint16_t *)(uintptr_t)0x531a34u, (const char *const *)(uintptr_t)0x531994u, (const uint16_t *)(uintptr_t)0x531960u,
-                        (void (*)(drawrec *, uint32_t))(uintptr_t)0x473090u };
-    g_bs1_calls = (bs1_calls){ crt_ci_pow, b_bs1_debris, b_bs1_dust, b_bs1_decal_refl, b_bs1_decal_l, b_bs1_decal_r };
+                        (void (*)(drawrec *, uint32_t))(uintptr_t)0x473090u, U32P(0x5a0aecu), (const gobj_vt *)(uintptr_t)0x531954u };
+    g_bs1_calls = (bs1_calls){ crt_ci_pow, b_bs1_debris, b_bs1_dust, b_bs1_decal_refl, b_bs1_decal_l, b_bs1_decal_r, b_bs1_anim_init,
+                               b_bs1_anim_init2, b_bs1_rib_init, b_bs1_target, b_bs1_release, b_bs1_mirror_free, b_bs1_mirror_free2,
+                               b_bs1_ctls_free };
     g_bs2_calls = (bs2_calls){ b_bs2_fx_script, b_bs2_fx_land, b_bs2_fx_land78, b_bs2_fx_spray, b_bs2_fx_burst, b_bs2_shot_slam,
                                b_bs2_shot_slam78, b_bs2_shot_fan, b_bs2_shot_spray, b_bs2_decal, b_bs_exp, b_bs_stats, b_bs2_model,
-                               b_bs2_model_flags, b_bs2_stats_init, b_bs2_anim_init, b_bs2_target };
+                               b_bs2_model_flags, b_bs2_stats_init, b_bs2_anim_init, b_bs2_target, b_bs2_release, b_bs2_mirror_free,
+                               b_bs2_mirror_free2, b_bs2_ctl_free, b_bs2_parts_ctl_free };
 }
 
 /* the hooks (replace; entry hooks: the virtual updates' gates, the script's set-up call, other bosses' calls) */
-static long g_bsh[24];
+static long g_bsh[H_BS_LAST - H_BS_FIRST + 1];
 #define P(i) ((void *)(uintptr_t)f->a[i])
 #define I(i) ((int32_t)f->a[i])
 static float bs_af(uint32_t b) { float x; memcpy(&x, &b, 4); return x; }
@@ -253,6 +282,13 @@ static void rep_bs(hframe *f)
     case H_BS_B3DEL: gc_push(GC_B3DEL, f->esp); f->r_eax = A(boss3_delete((gobj *)o, (int32_t)f->a[0])); gc_pop(); break;
     case H_BS_B3CMD: gc_push(GC_B3CMD, f->esp); boss3_cmd(o, (const int32_t *)(uintptr_t)f->a[0], f->a[1]); gc_pop(); break;
     case H_BS_AWARD: gc_push(GC_BAWARD, f->esp); boss_award(P(0)); gc_pop(); break;
+    case H_BS_B1NEW: f->r_eax = A(boss1_new(o)); break;
+    case H_BS_B1SETUP: gc_push(GC_B1SETUP, f->esp); boss1_setup(o); gc_pop(); break;
+    case H_BS_B1DTOR: gc_push(GC_B1DTOR, f->esp); boss1_dtor(o); gc_pop(); break;
+    case H_BS_B1DEL: gc_push(GC_B1DEL, f->esp); f->r_eax = A(boss1_delete((gobj *)o, (int32_t)f->a[0])); gc_pop(); break;
+    case H_BS_B2NEW: f->r_eax = A(boss2_new(o)); break;
+    case H_BS_B2DTOR: gc_push(GC_B2DTOR, f->esp); boss2_dtor(o); gc_pop(); break;
+    case H_BS_B2DEL: gc_push(GC_B2DEL, f->esp); f->r_eax = A(boss2_delete((gobj *)o, (int32_t)f->a[0])); gc_pop(); break;
     default: mirror_pass(o, P(0), P(1), bs_af(f->a[2]), I(3), P(4)); break;
     }
 }
@@ -264,6 +300,6 @@ static void gboss_note(void)
     rh_log("hook-note bosses: retail-entered:");
     for (int i = 0; i <= H_BS_LAST - H_BS_FIRST; i++) if (g_bsh[i]) rh_log(" %s %ld;", H[H_BS_FIRST + i].name, g_bsh[i]);
     rh_log("\nhook-note bosses' gated calls:");
-    for (int i = 0; i < 40; i++) if (g_bs[i]) rh_log(" [%d] %ld;", i, g_bs[i]);
+    for (int i = 0; i < (int)(sizeof g_bs / sizeof g_bs[0]); i++) if (g_bs[i]) rh_log(" [%d] %ld;", i, g_bs[i]);
     rh_log("\n");
 }

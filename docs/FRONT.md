@@ -91,7 +91,8 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ✅ The first two bosses' logic ported (2026-11-24, `src/gboss1.c` / `src/gboss2.c`; subagent drafts reviewed): GoBoss1's update
   `0x4700a0` + AI, GoBoss2's update `0x473600` / target pick / set-up, the shared stats-by-kind `0x446af0`, award `0x46c9e0`,
   mirror pass `0x4ba010`. hybrid 997 fns → 15/15 = pure (GoBoss1 42k updates, GoBoss2 9k). GoBoss3 (Ud-Meiyu) too
-  (`src/gboss3.c`, leg-05b = pure). Next bosses when their legs are filed.
+  (`src/gboss3.c`, leg-05b = pure). 2026-11-28: GoBoss1's constructor / set-up `0x472170` / destructors and GoBoss2's
+  constructor / destructors too (hybrid = pure: 14 GoBoss1 built, set up, deleted). Next bosses when their legs are filed.
 - ✅ The save files ported (2026-11-24, `src/gsave.c`, format `docs/formats/save.md`): save / load / summary / delete, the new
   game's reset, CRC-32, the seed draw. Quirk #73 (the load's entrance record from stack garbage: uninit-fix; the stub page's
   own area — a new stub on the shared cursor had moved every pure hash). hybrid 1006 fns → 15/15 = pure (written files equal).
@@ -270,7 +271,9 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   set-up `0x4b0680`.
 - ☐ The port's own build (`rhost.py port` is its only check: rhost rebinds every pointer). Wired 2026-10-17: every
   `*_calls` default whose callee is ported, the GoActor-state / GoXx-sub dispatchers, the virtual update. It still runs
-  no game: the pools are never built (PORT-DEBT app-init: `0x4347d0` with the app init). Unported callees its defaults
+  no game. The pools are built since 2026-11-28 (`pools_build` `0x4347d0`, = pure under rhost); the rest of the app init
+  `0x40a320` is PORT-DEBT app-init (the command line, 0x406840, Steam / Galaxy); the static channel objects' constructors
+  (`src/gminit.c`, 30, = pure) are ported but the port's own boot does not run them yet. Unported callees its defaults
   still stub (the gap): the interpreter `0x491660` and GoScript's `0x490b30` / `0x490bf0` / `0x490bc0` / `0x491020`;
   GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
   27–32; the map load's demo / title windows `0x498350` / `0x498da0` / `0x499520`, the sound fades `0x4d54f0` /

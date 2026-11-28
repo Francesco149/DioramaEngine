@@ -47,11 +47,10 @@ static const gobj_vt s_vt_particle = { vt_get10, vt_del_particle, vt_up_particle
 
 static uint8_t *s_table;
 static uint32_t s_fx_seq, s_pt_seq, s_xx_live[48];
-static gpool s_sides[2];
 static const float s_zaxis[3] = { 0.0f, 0.0f, 1.0f };               /* .data 0x569aa0 */
 static const struct { float color[3][3], a[3], b[3]; uint32_t dur[2], light, loop; } s_light_rec = {   /* .data 0x559bc8 */
     { { 0.0f, 0.0f, 0.3f }, { 0.0f, 0.25f, 0.2f }, { 0.0f, 0.0f, 0.3f } }, { 4.0f, 5.0f, 4.0f }, { 2.0f, 2.5f, 2.0f }, { 70, 60 }, 2, 1 };
-fxnew_refs g_fxnew = { &s_table, &s_fx_seq, &s_pt_seq, s_sides, s_xx_live, s_zaxis, &s_light_rec, &s_vt_base, &s_vt_effect,
+fxnew_refs g_fxnew = { &s_table, &s_fx_seq, &s_pt_seq, g_gobj_hits, s_xx_live, s_zaxis, &s_light_rec, &s_vt_base, &s_vt_effect,
                        &s_vt_particle };
 
 static void xx_floor_setup_v(gxx *x, const void *spec)   /* xx_floor_setup for the pointer's untyped spec (EAX unread) */
