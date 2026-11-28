@@ -14,6 +14,7 @@
 #include "gmath.h"
 #include "gmotion.h"
 #include "pstats.h"
+#include "rscene.h"
 #include "rview.h"
 #include <string.h>
 
@@ -23,8 +24,10 @@ static int32_t s_calm, s_bf4, s_c10, s_clamp_on;
 static const float s_zero3[3];
 static uint32_t s_fx_guard;
 static float s_fx_scale[3], s_clamp[4];
+static uint32_t s_light_once;
+static float s_light_rgba[4];
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
-                         s_fx_scale, &s_clamp_on, s_clamp };
+                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba };
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
@@ -33,11 +36,11 @@ static int p_cone(const float *pos, float r) { return view_sees(pos, r); }
 static void p_land(gplayer *a, int32_t k) { act_step_se(a, (uint32_t)k); }
 gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, act_ai_move, act_idle, actor_move, act_push, hit_test,
                                 act_tick, actor_draw_step, actor_state1, actor_die1, player_live1, player_die, player_live, p_land, fx_spawn_v,
-                                genv_update };
+                                genv_update, rs_light_set };
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
- * state 3 / 6 / 62 / 71 / 27 / 20 — but for its call targets; rhost checks the bytes at start-up) */
+ * state 3 / 6 / 62 / 71 / 27 / 20 / 41 — but for its call targets; rhost checks the bytes at start-up) */
 const gactor_shell g_actor_shells[AS_N] = {
     {  3, AS_STD, 0x45ed60u, 0x45e990u }, /* FUN_0045ed60 */
     {  4, AS_STD, 0x45f170u, 0x45ee60u }, /* FUN_0045f170 */
@@ -76,6 +79,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 38, AS_STD, 0x467fe0u, 0x467d10u }, /* FUN_00467fe0 */
     { 39, AS_STD, 0x468350u, 0x4680e0u }, /* FUN_00468350 */
     { 40, AS_STD, 0x468810u, 0x468450u }, /* FUN_00468810 */
+    { 41, AS_LIGHT, 0x469070u, 0x468910u }, /* FUN_00469070 */
     { 42, AS_STD, 0x469380u, 0x469210u }, /* FUN_00469380 */
     { 43, AS_NOAI, 0x456d60u, 0 },         /* FUN_00456d60 */
     { 44, AS_STD, 0x4695d0u, 0x469480u }, /* FUN_004695d0 */
@@ -112,12 +116,15 @@ const uint16_t g_actor_sites[AS_FORMS][16] = {
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0xd6, 0xdd, 0xea, 0xfb },   /* AS_BF4 (state 62) */
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0xd6, 0xdd, 0xea, 0xfb },   /* AS_C10 (state 71) */
     { 0x33, 0x3f, 0x6b, 0x88, 0x8f, 0x96, 0x9f, 0xa7, 0xae, 0xc4, 0xce, 0xd5, 0xe2, 0xf3 },         /* AS_DIE1 (state 27) */
-    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfe, 0x10f } };      /* AS_TURN0 (state 20) */
-const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81 };
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfe, 0x10f },        /* AS_TURN0 (state 20) */
+    { 0x4d, 0x59, 0x84, 0xa1, 0xa8, 0xaf, 0xb8, 0xbf, 0xc6, 0xdc, 0xe6, 0xed, 0x162, 0x172, 0x182 } };   /* AS_LIGHT (state 41) */
+const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1 };
 
 /* FUN_0045ed60 and the other g_actor_shells entries: the template (see gactor.h); AS_BF4 / AS_C10: while 0x579bf4 /
  * 0x579c10 is 0, state 1's update instead (a tail call). The view-cone test: +0x3AC set and +0x16C bit 24 clear, outside
- * a cone of 5 (0x456380 false). Dying: hp below 1 (fcomp 1.0, hp: jnz — NaN lives). */
+ * a cone of 5 (0x456380 false). Dying: hp below 1 (fcomp 1.0, hp: jnz — NaN lives). AS_LIGHT (FUN_00469070, state 41:
+ * Noodollon, kind 52): unfrozen and drawing, after the body, point light 1 at its position (0x436240), the colour a
+ * function static (0.25, 0.75, 0.25, 0: set once, under an SEH frame), terms 8 and 3 (.rdata 0x52d628, 0x531298). */
 void actor_shell(gplayer *a, uint32_t k)
 {
     const gactor_shell *s = &g_actor_shells[k];
@@ -147,6 +154,16 @@ void actor_shell(gplayer *a, uint32_t k)
         if (s->kind == AS_TURN0) {                                      /* state 20 (0x463293): motion 7 keeps the yaw */
             if (a->spr.id == 7) memcpy(&a->yaw, &a->ai.turn0, 4);       /* fld; fstp: the floats' bits through x87 */
             else memcpy(&a->ai.turn0, &a->yaw, 4);
+        }
+        if (s->kind == AS_LIGHT && *g->follow) {                         /* state 41 (0x469162) */
+            if (!(*g->light_once & 1u)) {
+                *g->light_once |= 1u;
+                g->light_rgba[0] = 0.25f;                               /* .rdata 0x52d66c (fst) */
+                g->light_rgba[1] = 0.75f;                               /* 0x52dd54 */
+                g->light_rgba[2] = 0.25f;                               /* the first's fstp */
+                g->light_rgba[3] = 0.0f;                                /* fldz */
+            }
+            c->light(1, a->pos, g->light_rgba, 8.0f, 3.0f);             /* .rdata 0x52d628, 0x531298 */
         }
     }
     if (a == *g->subject) c->env();

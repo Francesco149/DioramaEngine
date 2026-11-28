@@ -4,11 +4,12 @@
  * push −1 / SEH / fs:0, sub 1Ch, ebx, ebp, esi, edi, cookie (0x3c); 0x45dc50 / 0x4657f0 sub 1Ch, ebx, esi, edi (0x28; the
  * shot's arguments over the sound's); 0x462250 sub 120h (cookie inside), esi, edi, ebx, ebp (0x130); 0x465eb0 push −1 /
  * SEH / fs:0, push ecx, ebx, ebp, esi, edi, cookie (0x24); 0x467d10 sub 10h, esi (0x14); 0x4696d0 sub 0E8h (cookie
- * inside), esi, edi (0xf0); 0x46b910 sub 1Ch, ebx, ebp, esi, edi (0x2c). The fsin / fcos wrappers' and 0x446eb0's
- * pushed slots are popped or overlaid by then. 0x4696d0's two motion starts (0x405d30, ported) are not gates: their
- * pointers push the start's entry context (GC_MSTART) at the routine's entry − 0xfc (body − 8 − the return address). */
+ * inside), esi, edi (0xf0); 0x46b910 sub 1Ch, ebx, ebp, esi, edi (0x2c); 0x468910 as 0x45d3d0 (0x3c). The fsin /
+ * fcos wrappers' and 0x446eb0's pushed slots are popped or overlaid by then. 0x4696d0's two motion starts (0x405d30,
+ * ported) are not gates: their pointers push the start's entry context (GC_MSTART) at the routine's entry − 0xfc (body −
+ * 8 − the return address). */
 #include "genemy_f.h"
-static long g_enfg[28];                     /* one counter per pointer, in the struct's order */
+static long g_enfg[35];                     /* one counter per pointer, in the struct's order */
 static uint32_t gate_sp_ef(int k, uint32_t below)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_EN) rh_fatal("gates: an enemy AI call site outside its routine (f %d)", k);
@@ -116,6 +117,13 @@ EF_SPAWN(b_ef_sp_469757, 24, 0xf0)        /* 0x469757 → 0x453e80 */
 EF_XX(b_ef_xx_46c16c, 25, 0x2c)           /* 0x46c16c → 0x4b1fd0 */
 EF_START(b_ef_start_469890, 26, 0xfc)     /* 0x469890 → 0x405d30 (the port) */
 EF_START(b_ef_start_4698b3, 27, 0xfc)     /* 0x4698b3 → 0x405d30 (the port) */
+EF_FX(b_ef_fx_468a4a, 28, 0x3c)           /* 0x468a4a → 0x429a20 */
+EF_FX(b_ef_fx_468a9c, 29, 0x3c)           /* 0x468a9c → 0x429a20 */
+EF_SPAWN(b_ef_sp_468b99, 30, 0x3c)        /* 0x468b99 → 0x453e80 */
+EF_SPAWN(b_ef_sp_468d62, 31, 0x3c)        /* 0x468d62 → 0x453e80 */
+EF_SPAWN(b_ef_sp_468daf, 32, 0x3c)        /* 0x468daf → 0x453e80 */
+EF_XX(b_ef_xx_468eb5, 33, 0x3c)           /* 0x468eb5 → 0x4b1fd0 */
+EF_XX(b_ef_xx_468fde, 34, 0x3c)           /* 0x468fde → 0x4b1fd0 */
 #undef EF_TURN
 #undef EF_AIM
 #undef EF_SPAWN
@@ -129,11 +137,13 @@ static void bind_enemy_f(void)
                                   (const int32_t *)(uintptr_t)0x579c2cu, (const float *)(uintptr_t)0x569a88u,
                                   (uint32_t *)(uintptr_t)0x5a0a4cu, (float *)(uintptr_t)0x5a0a40u,   /* the function statics */
                                   (uint32_t *)(uintptr_t)0x5a0a8cu, (float *)(uintptr_t)0x5a0a80u,
-                                  (float *)(uintptr_t)0x579960u, (int32_t *)(uintptr_t)0x579978u };
+                                  (float *)(uintptr_t)0x579960u, (int32_t *)(uintptr_t)0x579978u,
+                                  (uint32_t *)(uintptr_t)0x5a0a9cu, (float *)(uintptr_t)0x5a0a90u };   /* 0x468910's statics */
     g_genemy_f_calls = (genemy_f_calls){ b_ef_turn_458560, b_ef_xx_458638, b_ef_fx_45d50a, b_ef_fx_45d55c, b_ef_sp_45d659,
                                          b_ef_sp_45d822, b_ef_sp_45d86f, b_ef_xx_45d975, b_ef_xx_45da9e, b_ef_sp_45dd77,
                                          gs_play_at, b_ef_xx_45e136, b_ef_turn_45e700, b_ef_xx_45e7d8, b_ef_aim_462476,
                                          b_ef_pt_462662, b_ef_pt_462a15, b_ef_fx_462add, b_ef_sp_465917, gs_play_at,
                                          b_ef_xx_465cd6, b_ef_sp_465f8d, b_ef_aim_466113, b_ef_sp_467d75, b_ef_sp_469757,
-                                         b_ef_xx_46c16c, b_ef_start_469890, b_ef_start_4698b3 };
+                                         b_ef_xx_46c16c, b_ef_fx_468a4a, b_ef_fx_468a9c, b_ef_sp_468b99, b_ef_sp_468d62,
+                                         b_ef_sp_468daf, b_ef_xx_468eb5, b_ef_xx_468fde, b_ef_start_469890, b_ef_start_4698b3 };
 }

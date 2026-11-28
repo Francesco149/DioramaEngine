@@ -2,8 +2,8 @@
  * the rest kept in long double as retail keeps it in st; compares as retail orders them (each one's NaN case noted).
  * Retail's fsin / fcos wrappers FUN_00455cc0 / FUN_00455cd0 (stdcall, retn 4: fld the float, fsin / fcos) are inlined as
  * x87_fsin / x87_fcos (gmath.h). The random draws (random_u15: `cdq; idiv` signed, `div` unsigned where noted) in
- * retail's order and count. 0x45d3d0 and 0x465eb0 carry an SEH frame (their function static's init) and a stack cookie,
- * 0x462250 and 0x4696d0 a cookie: nothing observable outside their frames. */
+ * retail's order and count. 0x45d3d0, 0x468910 and 0x465eb0 carry an SEH frame (their function static's init) and a
+ * stack cookie, 0x462250 and 0x4696d0 a cookie: nothing observable outside their frames. */
 #include "genemy_f.h"
 #include "crandom.h"
 #include "crt.h"
@@ -23,18 +23,19 @@
 #include "rhud.h"
 #include <string.h>
 
-static uint32_t s_equip_flags, s_fx68_once, s_off29_once;
+static uint32_t s_equip_flags, s_fx68_once, s_off29_once, s_fx41_once;
 static int32_t s_boss_on, s_difficulty, s_shake_n;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f };                   /* retail .data 0x569a88 */
-static float s_fx68_scale[3], s_off29[3], s_shake_amp[3];
+static float s_fx68_scale[3], s_off29[3], s_shake_amp[3], s_fx41_scale[3];
 genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s_fx68_once, s_fx68_scale, &s_off29_once, s_off29,
-                             s_shake_amp, &s_shake_n };
+                             s_shake_amp, &s_shake_n, &s_fx41_once, s_fx41_scale };
 
 #define SPAWN actor_spawn_child                                       /* 0x453e80 (gactnew.c) */
 genemy_f_calls g_genemy_f_calls = { aim_turn, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
                                     xx_projectile, SPAWN, gs_play_at, xx_projectile, aim_turn, xx_projectile, aim_throw,
                                     xx_dust, xx_dust, fx_spawn, SPAWN, gs_play_at, xx_projectile, SPAWN, aim_throw,
-                                    SPAWN, SPAWN, xx_projectile, mot_start, mot_start };
+                                    SPAWN, SPAWN, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
+                                    xx_projectile, mot_start, mot_start };
 #undef SPAWN
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -253,22 +254,34 @@ static void ring68(gplayer *a, int up, ged_xx_fn *xx, float f10, float f11, floa
     }
 }
 
-/* FUN_0045d3d0 (thiscall; EAX junk): record 0x41, the summoner (a boss); t = gai.target or the player. On the ground with
- * spr.cue set (the motion's signal): var8 0, the static scale (7.5 each, set once), the effects 0xa1 and 0x9c (0x429a20 at
- * 0.6 ahead along the yaw (cos / sin × (double)0.6f + x / z), the ground + 0.2 + 1; rot 0; that scale; 0, 1, its stats, 0,
- * 1, 2, 0, −1). n = the live kinds 0x45 + 0x44 + 0x43 + 0x41 + 0x40 + 0x33 (signed); 3 in 1000 with n below 10: a summons
- * (0x453e80: kind 0x5312c0[random % 6, unsigned], level 0x2b) at (random_range(−6, 6), 15, random_range(−6, 6)) — odd
- * draws: at (t x − x, 15, t z − z). AI state 0: inits, the boss fight on, the resistances 0..2 0.65. 1: 0x453730. 2: off
+/* the summoners 0x45d3d0 / 0x468910 (byte-alike but the record, the summons' level, the init's resistances and their own
+ * function statics): their parameters and call sites */
+typedef struct summon_k {
+    int32_t rec;                          /* the record: 0x41 / 0x26 */
+    uint32_t lvl;                         /* the summons' level: 0x2b / 0x26 */
+    int res;                              /* the init's resistances 0..2 0.65: 0x45d3d0 only */
+    uint32_t *once;                       /* the landing effects' scale guard (0x5a0a4c / 0x5a0a9c) … */
+    float *scale;                         /* … and the scale (0x5a0a40 / 0x5a0a90 [3]) */
+    ged_fx_fn *fxa, *fxb;
+    gef_spawn_fn *spa, *spb, *spc;
+    ged_xx_fn *xxa, *xxb;
+} summon_k;
+
+/* the summoners (a boss); t = gai.target or the player. On the ground with spr.cue set (the motion's signal): var8 0, the
+ * static scale (7.5 each, set once), the effects 0xa1 and 0x9c (0x429a20 at 0.6 ahead along the yaw (cos / sin ×
+ * (double)0.6f + x / z), the ground + 0.2 + 1; rot 0; that scale; 0, 1, its stats, 0, 1, 2, 0, −1). n = the live kinds
+ * 0x45 + 0x44 + 0x43 + 0x41 + 0x40 + 0x33 (signed); 3 in 1000 with n below 10: a summons (0x453e80: kind
+ * 0x5312c0[random % 6, unsigned], level lvl) at (random_range(−6, 6), 15, random_range(−6, 6)) — odd draws: at (t x − x,
+ * 15, t z − z). AI state 0: inits (record rec), the boss fight on, (res) the resistances 0..2 0.65. 1: 0x453730. 2: off
  * cooldown, on the ground, 3 in 100: within 5 (fld 5.0f test 41h jnz: NaN beyond) — n below 5 and an odd draw: motion 7
  * (timer 120, cooldown 180..239) — else motion 3 (timer3 120, cooldown 120..179), sub 1 for 30 either; beyond: timer3 1
  * (0 within 8: fld 8.0f test 41h jnz, NaN 1), motion 7, sub 1 for 30, cooldown and timer2 120. Then (state 2) each timer
  * down by one when running: timer 11..59 (unsigned) with the cooldown a multiple of 12 (unsigned): kind 0x33 and a random
  * one summoned at (0, 1.5, 0) (that one's AI phase 1); timer2 at 40: the ring (0.1, 0.001, 0.001; 2, π/90); timer3 at 40:
  * the ring with up (0.09, −0.0015, 0.01; 3, π/60). Then (every state) the boss bar */
-void enemy_ai68(gplayer *a)
+static void summoner(gplayer *a, const summon_k *k)
 {
     const genemy_f_refs *R = &g_genemy_f;
-    const genemy_f_calls *C = &g_genemy_f_calls;
     if (a->unk_590) return;
     const gplayer *t = a->ai.target ? a->ai.target : *g_gai.player;
     if (a->on_ground && a->spr.cue) {
@@ -277,16 +290,16 @@ void enemy_ai68(gplayer *a)
         p[0] = xf32(x87_fcos(a->yaw) * 0x1.333334p-1 + a->pos[0]);      /* .rdata 0x5311d0: (double)0.6f */
         p[2] = xf32(x87_fsin(a->yaw) * 0x1.333334p-1 + a->pos[2]);
         p[1] = xf32((long double)a->ground_y + 0x1.99999ap-3 + 1.0);     /* 0x52feb8: (double)0.2f; 0x52c080 */
-        if (!(*R->fx68_once & 1u)) {
-            *R->fx68_once |= 1u;
-            R->fx68_scale[0] = 7.5f;                                  /* .rdata 0x5313ec */
-            R->fx68_scale[1] = 7.5f;
-            R->fx68_scale[2] = 7.5f;
+        if (!(*k->once & 1u)) {
+            *k->once |= 1u;
+            k->scale[0] = 7.5f;                                       /* .rdata 0x5313ec */
+            k->scale[1] = 7.5f;
+            k->scale[2] = 7.5f;
         }
         r[0] = r[1] = r[2] = 0.0f;                                    /* .rdata 0x537390.. */
-        C->fx68a(0xa1, p, r, R->fx68_scale, 0, 1, &a->stats, 0.0f, 1.0f, 2, 0, -1);
+        k->fxa(0xa1, p, r, k->scale, 0, 1, &a->stats, 0.0f, 1.0f, 2, 0, -1);
         r[0] = r[1] = r[2] = 0.0f;
-        C->fx68b(0x9c, p, r, R->fx68_scale, 0, 1, &a->stats, 0.0f, 1.0f, 2, 0, -1);
+        k->fxb(0x9c, p, r, k->scale, 0, 1, &a->stats, 0.0f, 1.0f, 2, 0, -1);
     }
     const int32_t n = (int32_t)(kind_live(0x45) + kind_live(0x44) + kind_live(0x43) + kind_live(0x41) + kind_live(0x40) +
                                 kind_live(0x33));                    /* +0x22F0, 0x2270, 0x21F0, 0x20F0, 0x2070, 0x19F0 */
@@ -300,16 +313,18 @@ void enemy_ai68(gplayer *a)
             d[1] = 15.0f;
             d[2] = xf32((long double)t->pos[2] - a->pos[2]);
         }
-        C->sp68a(a, s_kinds68[random_u15() % 6u], d[0], d[1], d[2], 0x2b);
+        k->spa(a, s_kinds68[random_u15() % 6u], d[0], d[1], d[2], k->lvl);
     }
     switch (a->ai.state) {
     case 0:
         ai_init(a);
-        ai_move_params(a, 0x41);
+        ai_move_params(a, k->rec);
         *R->boss_on = 1;
-        put_f(&a->stats.unk_18[0], 0x1.4ccccc0p-1f);                   /* .rdata 0x52f824: 0.65f */
-        put_f(&a->stats.unk_18[1], 0x1.4ccccc0p-1f);
-        put_f(&a->stats.unk_18[2], 0x1.4ccccc0p-1f);
+        if (k->res) {
+            put_f(&a->stats.unk_18[0], 0x1.4ccccc0p-1f);               /* .rdata 0x52f824: 0.65f */
+            put_f(&a->stats.unk_18[1], 0x1.4ccccc0p-1f);
+            put_f(&a->stats.unk_18[2], 0x1.4ccccc0p-1f);
+        }
         break;
     case 1:
         ai_reset2(a);
@@ -343,23 +358,45 @@ void enemy_ai68(gplayer *a)
         }
         if (a->ai.timer) a->ai.timer--;
         if ((uint32_t)a->ai.timer > 10u && (uint32_t)a->ai.timer < 60u && (uint32_t)a->ai.unk_680 % 12u == 0) {
-            C->sp68b(a, 0x33, 0.0f, 1.5f, 0.0f, 0x2b);                /* .rdata 0x52c0b8 */
-            gplayer *c = C->sp68c(a, s_kinds68[random_u15() % 6u], 0.0f, 1.5f, 0.0f, 0x2b);
+            k->spb(a, 0x33, 0.0f, 1.5f, 0.0f, k->lvl);                /* .rdata 0x52c0b8 */
+            gplayer *c = k->spc(a, s_kinds68[random_u15() % 6u], 0.0f, 1.5f, 0.0f, k->lvl);
             if (c) c->ai.phase = 1;
         }
         if (a->ai.timer2) a->ai.timer2--;
         if (a->ai.timer2 == 40)
-            ring68(a, 0, C->xx68a, 0x1.99999ap-4f, 0x1.0624dep-10f, 0x1.0624dep-10f, 2, 0x1.1df46ap-5f);
+            ring68(a, 0, k->xxa, 0x1.99999ap-4f, 0x1.0624dep-10f, 0x1.0624dep-10f, 2, 0x1.1df46ap-5f);
                                            /* .rdata 0x530fa0, 0x5311f0, 0x5313e4 */
         if (a->ai.timer3) a->ai.timer3--;
         if (a->ai.timer3 == 40)
-            ring68(a, 1, C->xx68b, 0x1.70a3d8p-4f, -0x1.89374cp-10f, 0x1.47ae14p-7f, 3, 0x1.aceea0p-5f);
+            ring68(a, 1, k->xxb, 0x1.70a3d8p-4f, -0x1.89374cp-10f, 0x1.47ae14p-7f, 3, 0x1.aceea0p-5f);
                                            /* .rdata 0x5313dc, 0x5313e0, 0x52fe50, 0x531354 */
         break;
     default:
         break;
     }
     boss_bar(a);
+}
+
+/* FUN_0045d3d0 (thiscall; EAX junk): record 0x41, a summoner — its summons at level 0x2b, the resistances 0.65 (see
+ * summoner) */
+void enemy_ai68(gplayer *a)
+{
+    const genemy_f_refs *R = &g_genemy_f;
+    const genemy_f_calls *C = &g_genemy_f_calls;
+    const summon_k k = { 0x41, 0x2b, 1, R->fx68_once, R->fx68_scale, C->fx68a, C->fx68b, C->sp68a, C->sp68b, C->sp68c,
+                         C->xx68a, C->xx68b };
+    summoner(a, &k);
+}
+
+/* FUN_00468910 (thiscall; EAX junk; GoActor state 41's AI: Noodollon, kind 52): record 0x26, a summoner — its summons
+ * at level 0x26, no resistances (see summoner) */
+void enemy_ai41(gplayer *a)
+{
+    const genemy_f_refs *R = &g_genemy_f;
+    const genemy_f_calls *C = &g_genemy_f_calls;
+    const summon_k k = { 0x26, 0x26, 0, R->fx41_once, R->fx41_scale, C->fx41a, C->fx41b, C->sp41a, C->sp41b, C->sp41c,
+                         C->xx41a, C->xx41b };
+    summoner(a, &k);
 }
 
 /* the wardens 0x45dc50 / 0x4657f0 (byte-alike but the record and the summons' level): kind 36 alive — timer 0, hover off

@@ -1,12 +1,12 @@
 /* genemy_f.h — per-enemy AI routines of GoActor, group F (each one kind's AI state, thiscall on the actor; the template
  * state's update calls it, gactor.c g_actor_shells: named here by that actor state, the enemy record = the state − 3).
- * Bosses with a HUD bar (59 / 70 the spinners, 68 the summoner, 69 / 28 the wardens of kind 36), the thrown ones (18 the
- * homing bomb, 29 the thrower), the stand-ins that swap themselves for their successor (38, 45: by the equipment flag
- * bit 8), 49 the healer. They spawn actors (0x453e80: a child of the actor at an offset, AI state 4), projectiles
- * (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0: gsound.h gs_play_at), aim throws (0x41fdc0)
- * and turn vectors (0x41f8a0): all but the sounds unported, one pointer per retail call site. Retail globals behind
- * pointers (also gai.h g_gai.player 0x578a80, rhud.h g_hud.objs 0x567700, gobj.h g_gobj's actor pool and kinds
- * 0x578bf0); tools/rhost binds both (rh_enemy_f.inc). */
+ * Bosses with a HUD bar (59 / 70 the spinners, 68 / 41 the summoners, 69 / 28 the wardens of kind 36), the thrown
+ * ones (18 the homing bomb, 29 the thrower), the stand-ins that swap themselves for their successor (38, 45: by the
+ * equipment flag bit 8), 49 the healer. They spawn actors (0x453e80: a child of the actor at an offset, AI state 4),
+ * projectiles (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0: gsound.h gs_play_at), aim
+ * throws (0x41fdc0) and turn vectors (0x41f8a0): all but the sounds unported, one pointer per retail call site. Retail
+ * globals behind pointers (also gai.h g_gai.player 0x578a80, rhud.h g_hud.objs 0x567700, gobj.h g_gobj's actor pool
+ * and kinds 0x578bf0); tools/rhost binds both (rh_enemy_f.inc). */
 #pragma once
 #include <stdint.h>
 #include "gregion.h"
@@ -24,6 +24,8 @@ typedef struct genemy_f_refs {            /* their other inputs (retail addresse
     float *off29;                         /* 0x5a0a80 [3] its child's offset (0, 0.5, 0) */
     float *shake_amp;                     /* 0x579960 [3] gvisit.shake_amp (0x462250's blast: 0.2, 0.2, 0) */
     int32_t *shake_n;                     /* 0x579978 gvisit.unk_978: frames of shake (… 8) */
+    uint32_t *fx41_once;                  /* 0x5a0a9c 0x468910's guard: bit 0 once fx41_scale is set */
+    float *fx41_scale;                    /* 0x5a0a90 [3] its landing effects' scale (7.5 each) */
 } genemy_f_refs;
 extern genemy_f_refs g_genemy_f;
 
@@ -72,6 +74,13 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     gef_spawn_fn *sp38;                   /* 0x467d75 → 0x453e80 (0x14) */
     gef_spawn_fn *sp45;                   /* 0x469757 → 0x453e80 (0xf0) */
     ged_xx_fn *xx49;                      /* 0x46c16c → 0x4b1fd0 (xx_projectile, ported; 0x2c) */
+    ged_fx_fn *fx41a;                     /* 0x468a4a → 0x429a20 (fx_spawn, ported; 0x3c) */
+    ged_fx_fn *fx41b;                     /* 0x468a9c → 0x429a20 (fx_spawn, ported; 0x3c) */
+    gef_spawn_fn *sp41a;                  /* 0x468b99 → 0x453e80 (0x3c) */
+    gef_spawn_fn *sp41b;                  /* 0x468d62 → 0x453e80 (0x3c) */
+    gef_spawn_fn *sp41c;                  /* 0x468daf → 0x453e80 (0x3c) */
+    ged_xx_fn *xx41a;                     /* 0x468eb5 → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
+    ged_xx_fn *xx41b;                     /* 0x468fde → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
     /* the ported motion start's calls (not gates: its entry context — 0x4696d0's entry ESP − 0xfc) */
     gef_start_fn *start45a;               /* 0x469890 → 0x405d30 (thiscall on the channel, retn 8) */
     gef_start_fn *start45b;               /* 0x4698b3 → 0x405d30 */
@@ -80,6 +89,7 @@ extern genemy_f_calls g_genemy_f_calls;
 
 void enemy_ai59(gplayer *a);              /* FUN_00458170 (thiscall) */
 void enemy_ai68(gplayer *a);              /* FUN_0045d3d0 (thiscall) */
+void enemy_ai41(gplayer *a);              /* FUN_00468910 (thiscall) */
 void enemy_ai69(gplayer *a);              /* FUN_0045dc50 (thiscall) */
 void enemy_ai70(gplayer *a);              /* FUN_0045e310 (thiscall) */
 void enemy_ai18(gplayer *a);              /* FUN_00462250 (thiscall) */
