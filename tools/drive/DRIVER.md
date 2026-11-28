@@ -18,7 +18,10 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
 4. **When something does not happen, find out why before repeating it:** `rd status`, `rd eval`, `rd ram mark` → act →
    `rd ram diff`, `rd look`. Never run the same failing thing twice.
 5. **Checkpoint before anything you might redo:** `rd ck <run> save NAME`; `load NAME` returns in ~2–14 ms. A load is a
-   step back in time: the movie is cut there. `rd undo` reverts the last state-changing command (8 deep).
+   step back in time: the movie is cut there. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
+   outlive the session: a replayed session re-takes the savestates of the last 16 (`RD_CK_RETAKE`) on its way to the
+   head, and `rd eval --at` / `--at-frame` / `rd scan` restart the run's session for that when it is cheaper than a boot
+   replay to the frame.
 6. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
    moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
    you learned, what the tool lacked.

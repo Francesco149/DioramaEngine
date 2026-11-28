@@ -68,6 +68,7 @@ WIN_GAME = f"{RH.WROOT}\\game\\{ED}"
 RD_HOST = os.environ.get("RD_HOST", "win")
 HOSTS = ("win", "wine")
 WIN_MAX_SESSIONS = int(os.environ.get("RD_WIN_MAX_SESSIONS", "8"))
+CK_RETAKE = int(os.environ.get("RD_CK_RETAKE", "16"))   # a fresh session re-takes the savestates of the last N checkpoints
 
 
 def winpath(p):
@@ -628,6 +629,24 @@ class Movie:
 
     def truncated(self, frame):
         return Movie(self.ref, [o for o in self.ops if o[0] <= frame], min(frame, self.frame), self.ini)
+
+    @staticmethod
+    def levels(ops, upto):
+        """the key levels that decide the state at frame UPTO: frames < UPTO (an op AT upto is the next tick's input),
+        no-change ops and a leading all-up level dropped"""
+        out, cur = [], 0
+        for fr, k, v in ops:
+            if fr >= upto:
+                break
+            if v != cur:
+                out.append((fr, v))
+                cur = v
+        return out
+
+    @staticmethod
+    def same_prefix(a_ops, b_ops, upto):
+        """do two movies reach the same state at frame UPTO? (same inputs before it: deterministic replay)"""
+        return Movie.levels(a_ops, upto) == Movie.levels(b_ops, upto)
 
     def mask_at(self, frame):
         m = 0
@@ -1238,22 +1257,35 @@ class Run:
             return None
         if s:
             kill_session(s)
-            if s.get("snaps") or s.get("mark") is not None:
-                print("[the session was rebuilt (it ended, or the run moved to another build): its savestates are gone — "
-                      "checkpoints load by replay, `ram mark` has to be taken again]")
+            if s.get("mark") is not None:
+                print("[the session was rebuilt (it ended, or the run moved to another build): `ram mark` has to be taken again]")
         t0 = time.time()
-        h = spawn_live(self.name, self.movie, self.host, self.sha)
+        # the checkpoints' savestates are re-taken on the way: replay to the earliest of the last CK_RETAKE, then step
+        # checkpoint to checkpoint to the head (same inputs ⇒ same state: as valid as the ones the old session held)
+        cks = self.meta.get("checkpoints", {})
+        retake = sorted({c["frame"] for c in cks.values() if 1 <= c["frame"] <= self.movie.frame})[-CK_RETAKE:] if CK_RETAKE > 0 else []
+        h = spawn_live(self.name, self.movie, self.host, self.sha, upto=retake[0] if retake else None)
         try:
             self.live = Live(h["port"])
             k = Live.kv(self.live.cmd("ping"))
         except BaseException:
             kill_session(h)
             raise
-        if int(k["frame"]) != self.movie.frame:
+        want = retake[0] if retake else self.movie.frame
+        if int(k["frame"]) != want:
             kill_session(h, keep=True)
-            raise SystemExit(f"the replayed session is at frame {k['frame']}, the movie at {self.movie.frame} "
-                             f"(see {h['rundir']}\\rhost.log on {h['host']})")
+            raise SystemExit(f"the replayed session is at frame {k['frame']}, expected {want} (movie f{self.movie.frame}; "
+                             f"see {h['rundir']}\\rhost.log on {h['host']})")
         self.sess = dict(h, epoch=int(k["epoch"]), snaps={}, mark=None, bin=self.sha)
+        if retake:
+            try:
+                got = self._retake(retake, cks)
+            except BaseException:
+                self.live.close(); self.live = None
+                kill_session(h)
+                raise
+            if got:
+                print(f"[checkpoint savestates re-taken on the replay: {', '.join(got)}]")
         self.save_sess()
         self.save_meta()
         dt = time.time() - t0
@@ -1261,6 +1293,30 @@ class Run:
         if self.movie.frame > 2000 or os.environ.get("RD_VERBOSE"):
             print(f"[session started on {self.host} by replaying {self.movie.frame} frames in {dt:.1f}s]")
         return self.live
+
+    def _retake(self, frames, cks):
+        """the fresh session stands at frames[0]: snap there and at every later frame in FRAMES, then run to the head"""
+        lv, at, got, full = self.live, frames[0], [], False
+        for f in frames + [self.movie.frame]:
+            for a, b in self.movie.chunks(at, f):
+                k = Live.kv(lv.cmd("run " + self.movie.run_args(a, b)))
+                if int(k["frame"]) != b:
+                    raise SystemExit(f"the replay stopped at frame {k['frame']} (run {a}..{b}: {k.get('stop')})")
+            at = f
+            names = sorted(n for n, c in cks.items() if c["frame"] == f)
+            if not names or full:
+                continue
+            r = lv.cmd("snap", check=False)
+            if not r.startswith("ok"):
+                full = True   # (pool exhausted: the rest load by replay)
+                print(f"[re-taking checkpoint savestates stopped at f{f}: {r}]")
+                continue
+            self.epoch_check(r)
+            sid = int(Live.kv(r)["id"])
+            for n in names:
+                self.sess["snaps"][n] = [sid, f]
+            got += names
+        return got
 
     def stop(self):
         s = json.load(open(self.sess_p)) if os.path.exists(self.sess_p) else None
@@ -1464,7 +1520,23 @@ def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
     """EXPRS at every frame LO..HI of MOVIE's replay → (rows, info). Never changes a run: the run's live session from a
     checkpoint savestate at or before LO (then back to its head), else a fresh side session replaying from boot"""
     t0, info = time.time(), {}
-    if live_run is not None and live_run.attach(cached_only=True):
+    if live_run is not None:
+        # no live savestate of a checkpoint at or before LO (the session ended, or a search re-anchored the savestates):
+        # (re)start the run's own session — it re-takes the checkpoints' savestates on its replay — when that costs at
+        # most twice a side replay to LO; every later look near a checkpoint is then a restore, not a boot replay
+        cks = live_run.meta.get("checkpoints", {})
+        lv = live_run.attach(cached_only=True)
+        held = {sf for n, (sid, sf) in ((live_run.sess or {}).get("snaps") or {}).items() if lv and n in cks and cks[n]["frame"] == sf}
+        near = max((c["frame"] for c in cks.values() if 1 <= c["frame"] <= lo), default=None)
+        if near is not None and near not in held and not (lv and (live_run.movie.frame <= lo or live_run.meta.get("poked"))) \
+                and live_run.movie.frame - lo <= lo \
+                and near in sorted({c["frame"] for c in cks.values() if c["frame"] <= live_run.movie.frame})[-CK_RETAKE:]:
+            if lv:
+                print("[the run's session holds no savestate of the checkpoint nearest the frame: restarting it to re-take them]")
+                live_run.live.close(); live_run.live = None
+                live_run.stop()
+            live_run.attach()
+    if live_run is not None and live_run.live:
         r, lv = live_run, live_run.live
         cks = r.meta.get("checkpoints", {})
         cands = [(sf, n, sid) for n, (sid, sf) in (r.sess.get("snaps") or {}).items()
@@ -1483,7 +1555,7 @@ def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
                 try:
                     rr = lv.cmd(f"restore {sid}", check=False)
                     if rr.startswith("ok") and int(Live.kv(rr)["frame"]) == sf and \
-                            Movie.from_server(lv.cmd("movie"), movie).ops == movie.truncated(sf).ops:
+                            Movie.same_prefix(Movie.from_server(lv.cmd("movie"), movie).ops, movie.ops, sf):
                         rows = replay_window(lv, movie, sf, lo, hi, V, exprs)
                         return rows, dict(how=f"the run's live session from checkpoint {n} (f{sf})", host=r.sess.get("host"),
                                           reach=lo - sf, wall=time.time() - t0)
@@ -1715,7 +1787,7 @@ def cmd_scan(a):
     V = Vars(view.dir, also=[src.dir] if a.at_run else ())
     V.exact, V.split = src.vars.exact, src.vars.split
     live_run = None
-    if not a.fresh and not a.at_run and os.path.exists(view.sess_p):
+    if not a.fresh and not a.at_run:
         try:
             live_run = Run(a.run)
         except SystemExit:
@@ -1954,6 +2026,8 @@ def cmd_ck(a):
         if a.name not in cks:
             raise SystemExit(f"no checkpoint {a.name!r} ({', '.join(cks) or 'none'})")
         sid = ((r.sess or {}).get("snaps", {}).pop(a.name, None) or [None])[0]
+        if sid is not None and any(v[0] == sid for v in r.sess["snaps"].values()):
+            sid = None   # (another checkpoint at the same frame shares it)
         if sid is not None and r.attach(cached_only=True):
             r.live.cmd(f"free {sid}", check=False)
         del cks[a.name]
