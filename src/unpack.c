@@ -1,6 +1,6 @@
 /* unpack.c — `.Z` entries. See unpack.h, docs/formats/archive.md. */
 #include "unpack.h"
-#include "inflate.h"
+#include "zinflate.h"
 #include "rterror.h"
 #include "system.h"
 #include <stdio.h>
@@ -9,30 +9,50 @@
 
 #define CHUNK 0x10000u
 
-/* FUN_004c1df0: inflate the rest of the entry into dst. Retail streams 64 KiB reads through
- * zlib 1.1.4 (static buffers 0x5c9568 in / 0x5b9568 out); the port issues the same 64 KiB
- * reads — every shipped stream ends exactly at its entry's end, so retail reads it all too
- * (tests/test_archive_data.c) — then decodes in one pass. Returns 0, a negative zlib-style
- * status, or Z_NEED_DICT (2), which retail's caller does not treat as an error. */
+static uint8_t s_in[CHUNK], s_out[CHUNK];
+unpack_refs g_unpack = { s_in, s_out };
+unpack_calls g_unpack_calls = { zi_inflateInit_, zi_inflate, zi_inflateEnd, zi_inflateEnd };
+
+/* FUN_004c1df0: inflate the rest of the entry into dst. A z_stream on the stack (zalloc / zfree / opaque, next_in,
+ * avail_in cleared; the rest left to inflateInit_), inflateInit_(&z, "1.1.4" 0x535644, 56); then: whenever avail_in
+ * is 0, a 64 KiB nnk_read into the read buffer (its status ignored: avail_in = the bytes read); inflate(&z, 0); every
+ * full 64 KiB of output copied to dst + off. Z_STREAM_END: the partial tail copied, inflateEnd's 0 returned; any
+ * other non-Z_OK (Z_NEED_DICT 2 included, retail's caller takes it as success): inflateEnd, that status. No bound on
+ * dst (retail's caller sized it from the header; every shipped stream inflates to exactly usize:
+ * tests/test_archive_data.c). */
 int32_t unpack_inflate(void *dst, nnk_file *f)
 {
-    uint32_t total = f->e->size - f->pos, have = 0;
-    uint8_t *in = malloc(total ? total : 1);
+    zi_stream z;
+    int32_t r;
+    uint32_t off;
+    memset(&z, 0, sizeof z);                                    /* retail: +0x20 / +0x24 / +0x28, +0x00, +0x04 only */
+    r = g_unpack_calls.init(&z, "1.1.4", (int32_t)sizeof z);   /* 0x4c1e16 → 0x4f2a90 (depth 0x4c) */
+    if (r != ZI_OK) return r;
+    off = 0;
     for (;;) {
-        int32_t got = 0;
-        nnk_read(f, in + have, CHUNK, &got);
-        if (got <= 0) break;
-        have += (uint32_t)got;
-    }
-    size_t outlen = 0;
-    int r = inflate_zlib(in, have, dst, g_scratch_cap, &outlen, NULL);
-    free(in);
-    switch (r) {
-    case INFLATE_OK: return 0;
-    case INFLATE_ERR_DICT: return 2;                 /* Z_NEED_DICT */
-    case INFLATE_ERR_INPUT: return -5;               /* Z_BUF_ERROR: input ran out */
-    case INFLATE_ERR_OUTPUT: return -5;              /* retail overruns the block instead */
-    default: return -3;                              /* Z_DATA_ERROR */
+        z.avail_out = CHUNK;
+        z.next_out = g_unpack.out;
+        for (;;) {
+            if (z.avail_in == 0) {
+                int32_t got = 0;
+                z.next_in = g_unpack.in;
+                nnk_read(f, g_unpack.in, CHUNK, &got);          /* 0x4c1e65 → 0x4d3240 (depth 0x58) */
+                z.avail_in = (uint32_t)got;
+            }
+            r = g_unpack_calls.inflate(&z, 0);                 /* 0x4c1e78 → 0x4f2ab0 (depth 0x54) */
+            if (r == ZI_STREAM_END) {
+                if (z.avail_out != CHUNK)
+                    memcpy((uint8_t *)dst + off, g_unpack.out, CHUNK - z.avail_out);   /* 0x4c1eda */
+                return g_unpack_calls.end(&z);                  /* 0x4c1ee7 → 0x4f2940 (depth 0x50) */
+            }
+            if (r != ZI_OK) {
+                g_unpack_calls.end_err(&z);                     /* 0x4c1eb4 → 0x4f2940 (depth 0x50) */
+                return r;
+            }
+            if (z.avail_out == 0) break;
+        }
+        memcpy((uint8_t *)dst + off, g_unpack.out, CHUNK);      /* 0x4c1e9f */
+        off += CHUNK;
     }
 }
 

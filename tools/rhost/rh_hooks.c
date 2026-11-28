@@ -217,6 +217,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GD_FIRST, H_GD_POST_INIT = H_GD_FIRST, H_GD_RESET, H_GD_BUF_CREATE, H_GD_BUF_RELEASE, H_GD_TEX_RESTORE_ALL, H_GD_TEX_LOSE_ALL, H_GD_TEX_RESTORE, H_GD_TEX_LOSE, H_GD_TEX_LOST, H_GD_B1_LOST, H_GD_B2_LOST, H_GD_B3_LOST, H_GD_B5_LOST, H_GD_B8_LOST, H_GD_XX_LOST, H_GD_MODE_SET, H_GD_SWAP_BTN, H_GD_RD_RESET, H_GD_SCR_SCALES, H_GD_VIEW_VP, H_GD_LAST = H_GD_VIEW_VP,
        H_GE_FIRST, H_GE_SUBSYS = H_GE_FIRST, H_GE_CAST_TABLES, H_GE_DS_INIT, H_GE_DS_ENUM_DEV, H_GE_PAD_WANT, H_GE_KEY_COUNT, H_GE_STRIP_WS, H_GE_LAST = H_GE_STRIP_WS,
        H_MV_FIRST, H_MV_INIT = H_MV_FIRST, H_MV_RELEASE, H_MV_PLAY, H_MV_DONE, H_MV_STEP, H_MV_POW2, H_MV_UPLOAD, H_MV_TEXTURE, H_MV_CF_TAKE, H_MV_FLT_TAKE, H_MV_CF_FROM, H_MV_FLT_FROM, H_MV_DLL, H_MV_OPEN, H_MV_IMG32, H_MV_IMG16, H_MV_IMG32V, H_MV_IMG32F, H_MV_IMG16F, H_MV_IMGRESET, H_MV_BLIT32, H_MV_BLIT16, H_MV_TO565, H_MV_TEXCREATE, H_MV_INFOBAR, H_MV_CURSET, H_MV_CURWARP, H_MV_LAST = H_MV_CURWARP,
+       H_ZI_FIRST, H_ZI_UNPACK = H_ZI_FIRST, H_ZI_RESET, H_ZI_END, H_ZI_INIT2, H_ZI_INIT, H_ZI_INFLATE, H_ZI_BRESET, H_ZI_BNEW, H_ZI_BLOCKS, H_ZI_BFREE, H_ZI_ADLER, H_ZI_ZCALLOC, H_ZI_ZCFREE, H_ZI_CNEW, H_ZI_CODES, H_ZI_CFREE, H_ZI_TBITS, H_ZI_HUFT, H_ZI_TDYN, H_ZI_TFIXED, H_ZI_FLUSH, H_ZI_FAST, H_ZI_LAST = H_ZI_FAST,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -448,9 +449,10 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_WGOPEN, GC_WGSSETUP, GC_WGMAPGO, GC_WGXXDTOR,
        GC_DLSCN, GC_DLSL, GC_DLBGM, GC_DLTA, GC_DLTAC, GC_DLTA2, GC_DLTA2C, GC_DLEFTN, GC_DLEFTL, GC_DLEF2,
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
-       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS, GC_MV_OPEN };
-static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
-static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
+       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS, GC_MV_OPEN,
+       GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE };
+static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
+static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
 /* FUN_004dd9b0's body ESP: push ebp; and esp,~7; sub esp,400h; 4 pushes */
 static uint32_t flush_esp(uint32_t entry) { return ((entry - 4) & ~7u) - 0x410; }
@@ -2156,6 +2158,7 @@ static void rep_xn(hframe *f)
 #include "rh_gdevice.inc"
 #include "rh_gengine.inc"
 #include "rh_gmovie.inc"
+#include "rh_zinflate.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2619,6 +2622,7 @@ static void bind_port(void)
     gdevice_bind();
     gengine_bind();
     gmovie_bind();
+    zinflate_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6362,6 +6366,28 @@ static hook_t H[H_N] = {
     [H_MV_INFOBAR] = { "infobar_reset", 0x416ab0u, 0, NULL, NULL, rep_mv, .entry = 1 },
     [H_MV_CURSET] = { "cursor_set_pos", 0x4d3c40u, 0, NULL, NULL, rep_mv, .entry = 1 },
     [H_MV_CURWARP] = { "cursor_warp", 0x434c00u, 16, NULL, NULL, rep_mv, .entry = 1 },
+    [H_ZI_UNPACK] = { "unpack_inflate", 0x4c1df0u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_RESET] = { "z_inflate_reset", 0x4f2900u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_END] = { "z_inflate_end", 0x4f2940u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_INIT2] = { "z_inflate_init2", 0x4f2990u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_INIT] = { "z_inflate_init", 0x4f2a90u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_INFLATE] = { "z_inflate", 0x4f2ab0u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_BRESET] = { "z_blocks_reset", 0x4f2fe0u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_BNEW] = { "z_blocks_new", 0x4f3060u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_BLOCKS] = { "z_blocks", 0x4f3100u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_BFREE] = { "z_blocks_free", 0x4f3d30u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_ADLER] = { "z_adler32", 0x4f3dc0u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_ZCALLOC] = { "z_zcalloc", 0x4f3f10u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_ZCFREE] = { "z_zcfree", 0x4f3f30u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_CNEW] = { "z_codes_new", 0x4f3f40u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_CODES] = { "z_codes", 0x4f3f80u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_CFREE] = { "z_codes_free", 0x4f4650u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_TBITS] = { "z_trees_bits", 0x4f4670u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_HUFT] = { "z_huft_build", 0x4f4720u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_TDYN] = { "z_trees_dynamic", 0x4f4bd0u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_TFIXED] = { "z_trees_fixed", 0x4f4d30u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_FLUSH] = { "z_flush", 0x4f4d60u, 0, NULL, NULL, rep_zi, .entry = 1 },
+    [H_ZI_FAST] = { "z_fast", 0x4f4e90u, 0, NULL, NULL, rep_zi, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6784,6 +6810,7 @@ void rh_hooks_report(void)
     gdevice_note();
     gengine_note();
     gmovie_note();
+    zinflate_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

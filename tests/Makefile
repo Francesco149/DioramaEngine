@@ -11,7 +11,7 @@ SAN     := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-fram
 CFLAGS  := -std=gnu11 -g -O1 -Wall -Wextra -Wno-unused-parameter -I../src -I. $(SAN) -MMD -MP
 LDFLAGS := $(SAN) -lm
 
-PORT    := ../src/inflate.c ../src/mbcs.c ../src/nnk.c ../src/unpack.c ../src/system.c ../src/rterror.c \
+PORT    := ../src/inflate.c ../src/zinflate.c ../src/mbcs.c ../src/nnk.c ../src/unpack.c ../src/system.c ../src/rterror.c \
            ../src/pacer.c ../src/sysapi.c ../src/ini.c ../src/crandom.c ../src/drawlist.c \
            ../src/crt.c ../src/crtm.c ../src/strutil.c ../src/image.c ../src/ani.c ../src/gobj.c \
            ../src/host/win32_host.c

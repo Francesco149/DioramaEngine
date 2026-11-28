@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1688 functions / 702,711 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (73.28% of bytes); 1412 with an rhost hook.
+**1709 functions / 712,498 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.30% of bytes); 1434 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1263,7 +1263,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c0390` | `sub_4C0390` | 36 | `achv_7` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
 | `0x4c1de0` | `ResourceHandle__Release_4C1DE0` | 10 |  | src/gactnew.c, src/gactnew.h |
-| `0x4c1df0` | `unpack_inflate_4C1DF0` | 263 |  | src/inflate.h, src/unpack.c, src/unpack.h |
+| `0x4c1df0` | `unpack_inflate_4C1DF0` | 263 | `unpack_inflate` | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `unpack_load_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
 | `0x4c2120` | `rect_clip_4C2120` | 237 | `rect_clip` | src/image.c, src/image.h |
 | `0x4c2270` | `Obj4C2270__Reset_4C2270` | 40 | `img_reset` | src/gmovie.c, src/gmovie.h |
@@ -1661,6 +1661,27 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f18e0` | `sub_4F18E0` | 741 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f1bd0` | `sub_4F1BD0` | 1915 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f2350` | `sub_4F2350` | 232 |  | src/gmodel.c, src/gmodel.h |
+| `0x4f2900` | `sub_4F2900` | 63 | `z_inflate_reset` | src/zinflate.c, src/zinflate.h |
+| `0x4f2940` | `sub_4F2940` | 72 | `z_inflate_end` | src/zinflate.c, src/zinflate.h |
+| `0x4f2990` | `sub_4F2990` | 250 | `z_inflate_init2` | src/zinflate.c, src/zinflate.h |
+| `0x4f2a90` | `sub_4F2A90` | 26 | `z_inflate_init` | src/zinflate.c, src/zinflate.h |
+| `0x4f2ab0` | `sub_4F2AB0` | 875 | `z_inflate` | src/zinflate.c, src/zinflate.h |
+| `0x4f2fe0` | `sub_4F2FE0` | 125 | `z_blocks_reset` | src/zinflate.c, src/zinflate.h |
+| `0x4f3060` | `sub_4F3060` | 160 | `z_blocks_new` | src/zinflate.c, src/zinflate.h |
+| `0x4f3100` | `sub_4F3100` | 3055 | `z_blocks` | src/zinflate.c, src/zinflate.h |
+| `0x4f3d30` | `sub_4F3D30` | 53 | `z_blocks_free` | src/zinflate.c, src/zinflate.h |
+| `0x4f3dc0` | `sub_4F3DC0` | 286 | `z_adler32` | src/zinflate.c, src/zinflate.h |
+| `0x4f3f10` | `sub_4F3F10` | 19 | `z_zcalloc` | src/zinflate.c, src/zinflate.h |
+| `0x4f3f30` | `sub_4F3F30` | 12 | `z_zcfree` | src/zinflate.c, src/zinflate.h |
+| `0x4f3f40` | `sub_4F3F40` | 57 | `z_codes_new` | src/zinflate.c, src/zinflate.h |
+| `0x4f3f80` | `sub_4F3F80` | 1703 | `z_codes` | src/zinflate.c, src/zinflate.h |
+| `0x4f4650` | `Forward_4F4650` | 20 | `z_codes_free` | src/zinflate.c, src/zinflate.h |
+| `0x4f4670` | `sub_4F4670` | 163 | `z_trees_bits` | src/zinflate.c, src/zinflate.h |
+| `0x4f4720` | `sub_4F4720` | 1192 | `z_huft_build` | src/zinflate.c, src/zinflate.h |
+| `0x4f4bd0` | `sub_4F4BD0` | 338 | `z_trees_dynamic` | src/zinflate.c, src/zinflate.h |
+| `0x4f4d30` | `sub_4F4D30` | 46 | `z_trees_fixed` | src/zinflate.c, src/zinflate.h |
+| `0x4f4d60` | `sub_4F4D60` | 302 | `z_flush` | src/zinflate.c, src/zinflate.h |
+| `0x4f4e90` | `sub_4F4E90` | 970 | `z_fast` | src/zinflate.c, src/zinflate.h |
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt.c, src/crt.h |
 | `0x4fa710` | `__CIacos` | 79 |  | src/crtm.c, src/crtm.h |
