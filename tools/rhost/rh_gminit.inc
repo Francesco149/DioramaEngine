@@ -105,6 +105,7 @@ static void gminit_bind(void)
         0x52a880u,
         0x52a890u };
     for (int k = 0; k < GM_ATEXIT_N; k++) gm_atexit_fns[k] = (void (*)(void))(uintptr_t)fns[k];
+    for (int k = 0; k < GM_CTOR_N; k++) gm_ctor_obj[k] = (void *)(uintptr_t)gm_ctor_thunks[k].obj;
 }
 static long g_gmsh[5];
 static void rep_gms(hframe *f)
@@ -142,5 +143,23 @@ static void check_gmax(void)   /* each thunk's bytes: push fn; call 0x4fa514; po
         if (G8(va) != 0x68 || G32(va + 1) != (uint32_t)(uintptr_t)gm_atexit_fns[k] || G8(va + 5) != 0xE8 || va + 10u + G32(va + 6) != 0x4fa514u
             || G8(va + 10) != 0x59 || G8(va + 11) != 0xC3)
             rh_fatal("port table: the atexit thunk %08x is not `push %08x; call _atexit`", va, (uint32_t)(uintptr_t)gm_atexit_fns[k]);
+    }
+}
+
+/* the 26 ctor-only thunks (`mov ecx, obj; jmp ctor`: one row each, one name: static_ctor) */
+static const uint32_t GM_CTOR_VA[GM_CTOR_N] = { 0x41e5e0u, 0x4145f0u, 0x415260u, 0x4160b0u, 0x412d00u, 0x4138c0u, 0x417a90u, 0x419280u, 0x410be0u, 0x41d2a0u, 0x40f6d0u, 0x40ffb0u, 0x40eec0u, 0x41b430u, 0x416a50u, 0x4245d0u, 0x4245d0u, 0x40e1b0u, 0x40d5c0u, 0x40c3d0u, 0x424490u, 0x422880u, 0x423310u, 0x421130u, 0x421aa0u, 0x4202d0u };
+static long g_gmct;
+static void rep_gmct(hframe *f)
+{
+    for (uint32_t k = 0; k < GM_CTOR_N; k++)
+        if (gm_ctor_thunks[k].va == f->h->va) { g_gmct++; f->r_eax = A(static_ctor_init(k)); return; }
+    rh_fatal("rep_gmct: %08x is no ctor thunk", f->h->va);
+}
+static void check_gmct(void)   /* each thunk's bytes: mov ecx, obj; jmp ctor */
+{
+    for (int k = 0; k < GM_CTOR_N; k++) {
+        const uint32_t va = gm_ctor_thunks[k].va;
+        if (G8(va) != 0xB9 || G32(va + 1) != gm_ctor_thunks[k].obj || G8(va + 5) != 0xE9 || va + 10u + G32(va + 6) != GM_CTOR_VA[k])
+            rh_fatal("port table: the ctor thunk %08x is not `mov ecx, %08x; jmp %08x`", va, gm_ctor_thunks[k].obj, GM_CTOR_VA[k]);
     }
 }

@@ -2,6 +2,7 @@
  * See gminit.h. No float arithmetic: the only float stores are constants (fld1 / fldz → their bit patterns). Channel runs
  * are retail's countdown loops (`mov ebx, n−1 … sub ebx, 1; jns`): n resets at stride 0xAC, in address order. */
 #include "gminit.h"
+#include "rsprite.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -521,3 +522,43 @@ void (*gm_atexit_fns[GM_ATEXIT_N])(void) = { no_teardown, no_teardown, no_teardo
  * FUN_00529e30 FUN_00529e40 FUN_00529e50 FUN_00529e60 FUN_00529e70
  * — each `atexit(its callback)`, _atexit's EAX */
 int static_atexit_init(uint32_t k) { return g_gminit_calls.atexit_only(gm_atexit_fns[k]); }
+
+/* ================================================================ the ctor-only initializers */
+static void *channel_reset(void *p) { return rs_channel_reset((rchannel *)p); }
+#define rs_channel_reset channel_reset
+const gm_ctor_thunk gm_ctor_thunks[GM_CTOR_N] = {
+    { 0x529a60u, 0x5a1db0u, (void *(*)(void *))rm_tabs_ctor },
+    { 0x529a70u, 0x5a25d0u, (void *(*)(void *))rm_grid9_ctor },
+    { 0x529a80u, 0x5a3960u, (void *(*)(void *))rm_grid8_ctor },
+    { 0x529a90u, 0x5a4ae8u, (void *(*)(void *))rm_grid15_ctor },
+    { 0x529aa0u, 0x5a6a90u, (void *(*)(void *))rm_grid20_ctor },
+    { 0x529ab0u, 0x5a9448u, (void *(*)(void *))rm_cgrid12_ctor },
+    { 0x529ac0u, 0x5aa680u, (void *(*)(void *))rm_cgrid32_ctor },
+    { 0x529ad0u, 0x5ad658u, (void *(*)(void *))rm_cgrid24_ctor },
+    { 0x529ae0u, 0x5afb70u, (void *(*)(void *))rm_flags_ctor },
+    { 0x529af0u, 0x5b1bf8u, (void *(*)(void *))rm_saves_ctor },
+    { 0x529b00u, 0x5b2820u, (void *(*)(void *))rm_panel3a_ctor },
+    { 0x529b10u, 0x5b2b90u, (void *(*)(void *))rm_panel3b_ctor },
+    { 0x529b20u, 0x5b2f00u, (void *(*)(void *))rm_panel2_ctor },
+    { 0x529b30u, 0x5b31c8u, (void *(*)(void *))rm_status_ctor },
+    { 0x529b50u, 0x5b4730u, (void *(*)(void *))rm_infobar_ctor },
+    { 0x529b70u, 0x5b5258u, (void *(*)(void *))rs_channel_reset },
+    { 0x529b80u, 0x5b5310u, (void *(*)(void *))rs_channel_reset },
+    { 0x529b90u, 0x5b53c0u, (void *(*)(void *))sh_upgrade_ctor },
+    { 0x529ba0u, 0x5b5c88u, (void *(*)(void *))sh_upanel_ctor },
+    { 0x529bb0u, 0x5b5f48u, (void *(*)(void *))sh_uresult_ctor },
+    { 0x529bc0u, 0x5b6228u, (void *(*)(void *))sh_panel_ctor },
+    { 0x529bd0u, 0x5b66e8u, (void *(*)(void *))sh_cgrid12_ctor },
+    { 0x529be0u, 0x5b7058u, (void *(*)(void *))sh_cgrid4_ctor },
+    { 0x529bf0u, 0x5b7468u, (void *(*)(void *))sh_panel2_ctor },
+    { 0x529c00u, 0x5b7728u, (void *(*)(void *))sh_list_ctor },
+    { 0x529c10u, 0x5b8a60u, (void *(*)(void *))sh_qty_ctor } };
+#undef rs_channel_reset
+void *gm_ctor_obj[GM_CTOR_N];
+
+/* the ctor-only thunks (k: gm_ctor_thunks' index):
+ * FUN_00529a60 FUN_00529a70 FUN_00529a80 FUN_00529a90 FUN_00529aa0 FUN_00529ab0 FUN_00529ac0 FUN_00529ad0 FUN_00529ae0
+ * FUN_00529af0 FUN_00529b00 FUN_00529b10 FUN_00529b20 FUN_00529b30 FUN_00529b50 FUN_00529b70 FUN_00529b80 FUN_00529b90
+ * FUN_00529ba0 FUN_00529bb0 FUN_00529bc0 FUN_00529bd0 FUN_00529be0 FUN_00529bf0 FUN_00529c00 FUN_00529c10
+ * — each a tail jump into its object's constructor (EAX the ctor's) */
+void *static_ctor_init(uint32_t k) { return gm_ctor_thunks[k].ctor(gm_ctor_obj[k]); }

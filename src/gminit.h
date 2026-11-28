@@ -115,3 +115,11 @@ void eaxl_static_exit(void);              /* FUN_0052a870 */
 extern const uint32_t gm_atexit_thunk[GM_ATEXIT_N];      /* the thunks' VAs */
 extern void (*gm_atexit_fns[GM_ATEXIT_N])(void);         /* their callbacks */
 int static_atexit_init(uint32_t k);       /* FUN_00529750 … (the 41: gminit.c) */
+
+/* the CRT initializers that are `mov ecx, obj; jmp ctor` with a ported ctor: GM_CTOR_N of them (.text 0x529a60 … 0x529c10);
+ * their objects in gm_ctor_obj (tools/rhost: retail's; the port's own build runs no CRT initializer table: NULL) */
+#define GM_CTOR_N 26
+typedef struct gm_ctor_thunk { uint32_t va; uint32_t obj; void *(*ctor)(void *p); } gm_ctor_thunk;   /* va / obj: retail's */
+extern const gm_ctor_thunk gm_ctor_thunks[GM_CTOR_N];
+extern void *gm_ctor_obj[GM_CTOR_N];
+void *static_ctor_init(uint32_t k);       /* FUN_00529a60 … (the 26: gminit.c) */

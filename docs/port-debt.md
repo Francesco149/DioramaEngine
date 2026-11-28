@@ -46,8 +46,8 @@
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:41 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
-| `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:13 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
-| `static-teardown` | stub | `0x529ed0` | src/gminit.c:511 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) |
+| `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:14 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
+| `static-teardown` | stub | `0x529ed0` | src/gminit.c:512 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) |
 | `wg-vtables` | stub | `0x491640` | src/gmisc.c:41 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
 | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:54 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not |
 | `gmisc2-picks` | stub | `0x499250` | src/gmisc2.c:42 | the mode picker's Catastrophe Mode (0x499250) and Cancel (0x499410) are not |

@@ -231,7 +231,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_SY_FIRST, H_SY_STARTUP = H_SY_FIRST, H_SY_OS, H_SY_PERIOD, H_SY_HANDLERS, H_SY_LAST = H_SY_HANDLERS,
        H_AP_PUMP, H_AP_EINI, H_AP_WINDOW, H_AP_INIT, H_AP_MAIN, H_AP_BEGIN, H_AP_END, H_AP_PRESENT, H_AP_WINMAIN, H_AP_WMTRY,
        H_SM_LAG, H_SM_TOP, H_SM_EXT, H_SM_TRIS, H_SM_NOVID, H_SM_STUB, H_SM_AST2, H_SM_XX28, H_SM_XX30, H_SM_XX30D, H_SM_PATHC, H_SM_COLL, H_SM_COLP,
-       H_GMAX_FIRST, H_GMAX_LAST = H_GMAX_FIRST + GM_ATEXIT_N - 1,
+       H_GMAX_FIRST, H_GMAX_LAST = H_GMAX_FIRST + GM_ATEXIT_N - 1, H_GMCT_FIRST, H_GMCT_LAST = H_GMCT_FIRST + GM_CTOR_N - 1,
        H_GMS_TFONT, H_GMS_MFONT, H_GMS_VFS, H_GMS_THREAD, H_GMS_EAXL,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
@@ -2871,7 +2871,7 @@ static void bind_port(void)
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
 static void check_port_tables(void)
 {
-    if (!O.standalone) check_gmax();
+    if (!O.standalone) { check_gmax(); check_gmct(); }
     if (!O.standalone)   /* xx_update's case bodies: `jmp XX_SUB_VA[sub]` (sub 6: the `retn`) */
         for (uint32_t k = 0; k < 33; k++) {
             const uint32_t body = G32(0x4ae6c8u + 4u * k);
@@ -6858,6 +6858,8 @@ void rh_hooks_install(void)
     }
     for (int k = 0; k < GM_ATEXIT_N; k++)   /* the CRT's atexit-only initializers (src/gminit.c) */
         H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk[k], 0, NULL, NULL, rep_gmax, .entry = 1 };
+    for (int k = 0; k < GM_CTOR_N; k++)     /* the CRT's ctor-only initializers (src/gminit.c) */
+        H[H_GMCT_FIRST + k] = (hook_t){ "static_ctor", gm_ctor_thunks[k].va, 0, NULL, NULL, rep_gmct, .entry = 1 };
     for (int k = 0; k < AS_N; k++)   /* GoActor's template states (src/gactor.c) */
         H[H_ASHELL + k] = (hook_t){ "actor_shell", g_actor_shells[k].va, 0, NULL, NULL, rep_actor, .entry = 1 };
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
@@ -7018,7 +7020,7 @@ void rh_hooks_report(void)
     gapp_note();
     gapp_init_note();
     gsmall_note();
-    if (g_gmax) rh_log("hook-note static_atexit: %ld thunks\n", g_gmax);
+    if (g_gmax | g_gmct) rh_log("hook-note static initializers: atexit %ld ctor %ld thunks\n", g_gmax, g_gmct);
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

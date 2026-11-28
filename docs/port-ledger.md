@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1876 functions / 737,775 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.94% of bytes); 1546 with an rhost hook.
+**1902 functions / 738,035 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.97% of bytes); 1546 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1865,6 +1865,32 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x529960` | `rdata_ref_00529960` | 12 |  | src/gminit.c |
 | `0x529a00` | `rdata_ref_00529a00` | 22 | `timer_font_static_init` | src/gminit.c, src/gminit.h |
 | `0x529a20` | `rdata_ref_00529a20` | 22 | `menu_font_static_init` | src/gminit.c, src/gminit.h |
+| `0x529a60` | `rdata_ref_00529a60` | 10 |  | src/gminit.c, src/gminit.h |
+| `0x529a70` | `rdata_ref_00529a70` | 10 |  | src/gminit.c |
+| `0x529a80` | `rdata_ref_00529a80` | 10 |  | src/gminit.c |
+| `0x529a90` | `rdata_ref_00529a90` | 10 |  | src/gminit.c |
+| `0x529aa0` | `rdata_ref_00529aa0` | 10 |  | src/gminit.c |
+| `0x529ab0` | `rdata_ref_00529ab0` | 10 |  | src/gminit.c |
+| `0x529ac0` | `rdata_ref_00529ac0` | 10 |  | src/gminit.c |
+| `0x529ad0` | `rdata_ref_00529ad0` | 10 |  | src/gminit.c |
+| `0x529ae0` | `rdata_ref_00529ae0` | 10 |  | src/gminit.c |
+| `0x529af0` | `rdata_ref_00529af0` | 10 |  | src/gminit.c |
+| `0x529b00` | `rdata_ref_00529b00` | 10 |  | src/gminit.c |
+| `0x529b10` | `rdata_ref_00529b10` | 10 |  | src/gminit.c |
+| `0x529b20` | `rdata_ref_00529b20` | 10 |  | src/gminit.c |
+| `0x529b30` | `rdata_ref_00529b30` | 10 |  | src/gminit.c |
+| `0x529b50` | `rdata_ref_00529b50` | 10 |  | src/gminit.c |
+| `0x529b70` | `rdata_ref_00529b70` | 10 |  | src/gminit.c |
+| `0x529b80` | `rdata_ref_00529b80` | 10 |  | src/gminit.c |
+| `0x529b90` | `rdata_ref_00529b90` | 10 |  | src/gminit.c |
+| `0x529ba0` | `rdata_ref_00529ba0` | 10 |  | src/gminit.c |
+| `0x529bb0` | `rdata_ref_00529bb0` | 10 |  | src/gminit.c |
+| `0x529bc0` | `rdata_ref_00529bc0` | 10 |  | src/gminit.c |
+| `0x529bd0` | `rdata_ref_00529bd0` | 10 |  | src/gminit.c |
+| `0x529be0` | `rdata_ref_00529be0` | 10 |  | src/gminit.c |
+| `0x529bf0` | `rdata_ref_00529bf0` | 10 |  | src/gminit.c |
+| `0x529c00` | `rdata_ref_00529c00` | 10 |  | src/gminit.c |
+| `0x529c10` | `rdata_ref_00529c10` | 10 |  | src/gminit.c |
 | `0x529c20` | `rdata_ref_00529c20` | 12 |  | src/gminit.c |
 | `0x529c30` | `rdata_ref_00529c30` | 22 | `vfs_static_init` | src/gminit.c, src/gminit.h |
 | `0x529d60` | `rdata_ref_00529d60` | 22 | `thread_static_init` | src/gminit.c, src/gminit.h |
