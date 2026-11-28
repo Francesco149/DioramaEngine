@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-11-28 — overnight: legs 6–7 filed; pools, bosses 1/2/4, destructors, resources, sound, boot path
+- Tooling: `tools/job.py` (detached commands under a 240 s call budget — a subagent's prompt cache lives ~5 min; `rd` runs
+  every command through it, `rd wait JOB`); `spdelta.py` handles COM / import calls (callee-clean) and data function pointers
+  (cdecl); the owner's dash-jump tip in `docs/game/mechanics.md` §1b / DRIVER.md.
+- The owner's manual Steam / `C:\de-rhost` runs changed nothing (retail regenerates `im04.fot` every boot); corpus --check
+  PASS before anything else.
+- Port (subagent drafts reviewed against the asm; wiring by hand): gmisc / gdata (the parked WIP: one missing context edge),
+  the object pools' build `0x4347d0` (+ the port's own boot builds them), GoBoss1's ctor / set-up / dtors and GoBoss2's ctor /
+  dtors, the 30 static channel constructors (`src/gminit.c`), the 13 GoBase classes' destructors (`src/gdtor.c`), the gated
+  resource helpers (`src/gres.c`: motion controllers, the mirror target, ribbons, the collision octree, the text object), the
+  title's picks / dialog pick / .sl2 loads / cache purge / sky box (`src/gmisc2.c`), the sound layer (`src/gaudio.c`: banks,
+  channels, commands, fades, the music start, the Ogg stream class — finding: no retail gates from code on the sound fiber),
+  the boot path's pieces (`src/gboot.c`), GoBoss4 (never run yet), GoActor state 20 (form AS_TURN0) and its AI.
+- Campaign: leg-06-quatera filed / blessed; leg-07a / leg-07b by an agent driver (Gaposdhala, Windseeker Heights, Lv27).
+- Evidence: corpus --check PASS 19/19; hybrid 1239 fns → 19/19 = pure (from 1027 at the session's start).
+
 ## 2026-10-17 — GoXx subs 2 7 9 10 12 25 27 28
 - `src/gxx2.c` (a worktree subagent's draft, `rh_gxx3.inc`): eight GoXx sub updates and sub 25's draw callback, wired into the
   port's own dispatcher table; entry rows under rhost. None runs in the corpus (hybrid shows no regression only); three of
