@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1587 functions / 664,425 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (69.29% of bytes); 1287 with an rhost hook.
+**1587 functions / 664,425 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (69.29% of bytes); 1310 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1303,33 +1303,33 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3f00` | `stick_angle_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
 | `0x4d3fe0` | `input_poll_4D3FE0` | 2133 | `input_poll` | src/gframe.h, src/rinput.c, src/rinput.h |
-| `0x4d4a40` | `ScalePitch_4D4A40` | 28 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d4b20` | `sub_4D4B20` | 243 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d4a40` | `ScalePitch_4D4A40` | 28 | `ga_vol_mb` | src/gaudio.c, src/gaudio.h |
+| `0x4d4b20` | `sub_4D4B20` | 243 | `ga_init_streams` | src/gaudio.c, src/gaudio.h |
 | `0x4d4ce0` | `AllocSoundSlot_4D4CE0` | 87 | `gs_slot_alloc` | src/gsound.c, src/gsound.h |
 | `0x4d4e30` | `sub_4D4E30` | 106 | `music_fade` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d50a0` | `sub_4D50A0` | 617 |  | src/gaudio.c, src/gaudio.h |
 | `0x4d5370` | `sub_4D5370` | 127 | `gs_queue_play` | src/gsound.c, src/gsound.h |
 | `0x4d53f0` | `sub_4D53F0` | 145 | `gs_queue_play_at` | src/gsound.c, src/gsound.h |
-| `0x4d54f0` | `sub_4D54F0` | 135 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d54f0` | `sub_4D54F0` | 135 | `ga_fade_all` | src/gaudio.c, src/gaudio.h |
 | `0x4d55e0` | `sub_4D55E0` | 37 | `se_playing` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4d5610` | `sub_4D5610` | 42 | `gs_bank_load` | src/gsound.c, src/gsound.h |
-| `0x4d56f0` | `sub_4D56F0` | 44 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5720` | `sub_4D5720` | 56 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5820` | `SoundChannel4D5__SetVolume_4D5820` | 73 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5870` | `SoundChannel4D5__UpdateFade_4D5870` | 123 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5910` | `PlayChannel_4D5910` | 77 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5960` | `SetChannelVolume_4D5960` | 77 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d56f0` | `sub_4D56F0` | 44 | `ga_vol_music` | src/gaudio.c, src/gaudio.h |
+| `0x4d5720` | `sub_4D5720` | 56 | `ga_vol_se` | src/gaudio.c, src/gaudio.h |
+| `0x4d5820` | `SoundChannel4D5__SetVolume_4D5820` | 73 | `ga_chan_set` | src/gaudio.c, src/gaudio.h |
+| `0x4d5870` | `SoundChannel4D5__UpdateFade_4D5870` | 123 | `ga_chan_fade` | src/gaudio.c, src/gaudio.h |
+| `0x4d5910` | `PlayChannel_4D5910` | 77 | `ga_cmd_play` | src/gaudio.c, src/gaudio.h |
+| `0x4d5960` | `SetChannelVolume_4D5960` | 77 | `ga_cmd_volume` | src/gaudio.c, src/gaudio.h |
 | `0x4d59b0` | `StartAddress` | 437 |  | src/gaudio.c, src/gaudio.h |
 | `0x4d5d90` | `sub_4D5D90` | 25 | `snd_env_set` | src/gplstate.c, src/gplstate.h |
-| `0x4d5db0` | `sub_4D5DB0` | 30 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5dd0` | `sub_4D5DD0` | 13 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d5de0` | `sub_4D5DE0` | 196 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d5db0` | `sub_4D5DB0` | 30 | `ga_commit` | src/gaudio.c, src/gaudio.h |
+| `0x4d5dd0` | `sub_4D5DD0` | 13 | `ga_bank_ctor` | src/gaudio.c, src/gaudio.h |
+| `0x4d5de0` | `sub_4D5DE0` | 196 | `ga_voice_pick` | src/gaudio.c, src/gaudio.h |
 | `0x4d5eb0` | `sub_4D5EB0` | 327 | `gs_bank_restore` | src/gsound.c, src/gsound.h |
 | `0x4d6000` | `sub_4D6000` | 141 | `bank_busy` | src/gscr_sys.c, src/gscr_sys.h |
-| `0x4d6090` | `sub_4D6090` | 277 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d61b0` | `sub_4D61B0` | 120 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d6230` | `sub_4D6230` | 93 |  | src/gaudio.c, src/gaudio.h |
-| `0x4d6290` | `sub_4D6290` | 373 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d6090` | `sub_4D6090` | 277 | `ga_bank_play` | src/gaudio.c, src/gaudio.h |
+| `0x4d61b0` | `sub_4D61B0` | 120 | `ga_bank_fade` | src/gaudio.c, src/gaudio.h |
+| `0x4d6230` | `sub_4D6230` | 93 | `ga_bank_volume` | src/gaudio.c, src/gaudio.h |
+| `0x4d6290` | `sub_4D6290` | 373 | `ga_bank_tick` | src/gaudio.c, src/gaudio.h |
 | `0x4d67c0` | `sub_4D67C0` | 114 | `snd_listener` | src/gsound.c, src/gsound.h |
 | `0x4d6840` | `sub_4D6840` | 137 | `gs_voice_init` | src/gsound.c, src/gsound.h |
 | `0x4d68d0` | `sub_4D68D0` | 37 | `gs_voice_ctor` | src/gsound.c, src/gsound.h |
@@ -1528,16 +1528,16 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ee080` | `Forward_4EE080` | 24 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee0a0` | `j__fclose` | 5 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee0b0` | `j__ftell` | 5 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee0c0` | `SoundStream_OggVorbis__ParseLoopOptions_4EE0C0` | 164 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee170` | `SoundStream_OggVorbis__virtual_1c_4EE170` | 15 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee0c0` | `SoundStream_OggVorbis__ParseLoopOptions_4EE0C0` | 164 | `ga_ogg_tag` | src/gaudio.c, src/gaudio.h |
+| `0x4ee170` | `SoundStream_OggVorbis__virtual_1c_4EE170` | 15 | `ga_ogg_volume` | src/gaudio.c, src/gaudio.h |
 | `0x4ee180` | `SoundStream_OggVorbis__virtual_18_4EE180` | 131 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee210` | `sub_4EE210` | 138 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee2a0` | `SoundStream_OggVorbis__Play_4EE2A0` | 39 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee2d0` | `SoundStream_OggVorbis__Stop_4EE2D0` | 24 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee2a0` | `SoundStream_OggVorbis__Play_4EE2A0` | 39 | `ga_ogg_play` | src/gaudio.c, src/gaudio.h |
+| `0x4ee2d0` | `SoundStream_OggVorbis__Stop_4EE2D0` | 24 | `ga_ogg_stop` | src/gaudio.c, src/gaudio.h |
 | `0x4ee320` | `method_SoundStream_OggVorbis_virtual_24_4EE320` | 672 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee5e0` | `sub_4EE5E0` | 89 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee6e0` | `SoundStream_OggVorbis__SoundStream_OggVorbis_4EE6E0` | 38 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee710` | `SoundStream_GetExtension_4EE710` | 6 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee5e0` | `sub_4EE5E0` | 89 | `ga_stream_ctor` | src/gaudio.c, src/gaudio.h |
+| `0x4ee6e0` | `SoundStream_OggVorbis__SoundStream_OggVorbis_4EE6E0` | 38 | `ga_ogg_ctor` | src/gaudio.c, src/gaudio.h |
+| `0x4ee710` | `SoundStream_GetExtension_4EE710` | 6 | `ga_ogg_ext` | src/gaudio.c, src/gaudio.h |
 | `0x4ee780` | `method_SoundStream_OggVorbis_virtual_4_4EE780` | 878 |  | src/gaudio.c, src/gaudio.h |
 | `0x4eef40` | `Obj4EEE__QueryAudioInterface_4EEF40` | 89 | `gs_eax_query` | src/gsound.c, src/gsound.h |
 | `0x4eefa0` | `Obj4EEE__Obj4EEE_4EEFA0` | 52 | `gm_eaxl_ctor` | src/gminit.c, src/gminit.h |

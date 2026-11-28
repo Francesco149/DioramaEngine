@@ -211,6 +211,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_DT_FIRST, H_DT_RT_RELEASE = H_DT_FIRST, H_DT_CHAN_TEXT_FREE, H_DT_SPRITE_TEX_FREE, H_DT_INFOBAR_TEX_FREE, H_DT_EFFECT_CHECK, H_DT_EFFECT_DTOR, H_DT_EFFECT_DELETE, H_DT_LOCUS_DTOR, H_DT_LOCUS_DELETE, H_DT_MESH_DTOR, H_DT_MESH_DELETE, H_DT_PARTICLE_DTOR, H_DT_PARTICLE_DELETE, H_DT_POPUP_DTOR, H_DT_POPUP_DELETE, H_DT_SCRIPT_DTOR, H_DT_SCRIPT_DELETE, H_DT_SKY_DELETE, H_DT_DEMO_DTOR, H_DT_DEMO_DELETE, H_DT_DIALOG_DTOR, H_DT_DIALOG_DELETE, H_DT_MAIN2_DTOR, H_DT_MAIN2_DELETE, H_DT_SHOP2_DTOR, H_DT_SHOP2_DELETE, H_DT_WNDTEXT_DTOR, H_DT_WNDTEXT_DELETE, H_DT_XX_DELETE, H_DT_LAST = H_DT_XX_DELETE,
        H_GR_FIRST, H_GR_ANIM_CTL_INIT = H_GR_FIRST, H_GR_ANIM_CTL_RESET, H_GR_MIRROR_FMT_OK, H_GR_MIRROR_TARGET, H_GR_MIRROR_RELEASE, H_GR_RIBBON_MESH, H_GR_RIBBON_INIT, H_GR_COCT_FREE, H_GR_COCT_TREE_FREE, H_GR_CPART_FREE, H_GR_COCT_LOAD, H_GR_RT_TEX_CLEAR, H_GR_RT_SETUP, H_GR_LAST = H_GR_RT_SETUP,
        H_G2_FIRST, H_G2_TITLE_PICK_NEW = H_G2_FIRST, H_G2_TITLE_PICK_TA, H_G2_TITLE_PICK_LOAD, H_G2_TITLE_PICK_OPT, H_G2_TITLE_DIFF0, H_G2_TITLE_DIFF1, H_G2_TITLE_DIFF2, H_G2_TITLE_MODE_PICK2, H_G2_TITLE_PICK_STANDARD, H_G2_TA_STAGE_BEGIN, H_G2_DEMO_MAP_SET, H_G2_DIALOG_PICK, H_G2_DIALOG_MSG, H_G2_EFFECTS_SL2_LOAD, H_G2_SL2_LOAD, H_G2_TEX_REHOOK, H_G2_RC_PURGE, H_G2_PARTICLE_HIT_START, H_G2_BOSS2_DRAW, H_G2_SKYBOX_SETUP, H_G2_MAIN2_CLEAR0_A, H_G2_MAIN2_CLEAR0_B, H_G2_LAST = H_G2_MAIN2_CLEAR0_B,
+       H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_LAST = H_GA_OGG_EXT,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -442,7 +443,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_WGOPEN, GC_WGSSETUP, GC_WGMAPGO, GC_WGXXDTOR,
        GC_DLSCN, GC_DLSL, GC_DLBGM, GC_DLTA, GC_DLTAC, GC_DLTA2, GC_DLTA2C, GC_DLEFTN, GC_DLEFTL, GC_DLEF2,
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
-       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY };
+       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2144,6 +2145,7 @@ static void rep_xn(hframe *f)
 #include "rh_gdtor.inc"
 #include "rh_gres.inc"
 #include "rh_gmisc2.inc"
+#include "rh_gaudio.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2601,6 +2603,7 @@ static void bind_port(void)
     gdtor_bind();
     gres_bind();
     gmisc2_bind();
+    gaudio_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6248,6 +6251,29 @@ static hook_t H[H_N] = {
     [H_DL_EFTN] = { "eft_names_load", 0x427ed0u, 0, NULL, NULL, rep_dl, .entry = 1 },
     [H_DL_EFTL] = { "eft_table_load", 0x42a070u, 0, NULL, NULL, rep_dl, .entry = 1 },
     [H_GP_BUILD] = { "pools_build", 0x4347d0u, 0, NULL, NULL, rep_gp, .entry = 1 },
+    [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_VOL_SE] = { "ga_vol_se", 0x4d5720u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_INIT_STREAMS] = { "ga_init_streams", 0x4d4b20u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CHAN_SET] = { "ga_chan_set", 0x4d5820u, 4, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CHAN_FADE] = { "ga_chan_fade", 0x4d5870u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CMD_PLAY] = { "ga_cmd_play", 0x4d5910u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_CMD_VOLUME] = { "ga_cmd_volume", 0x4d5960u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_COMMIT] = { "ga_commit", 0x4d5db0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_BANK_CTOR] = { "ga_bank_ctor", 0x4d5dd0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_VOICE_PICK] = { "ga_voice_pick", 0x4d5de0u, 4, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_BANK_PLAY] = { "ga_bank_play", 0x4d6090u, 16, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_BANK_FADE] = { "ga_bank_fade", 0x4d61b0u, 16, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_BANK_VOLUME] = { "ga_bank_volume", 0x4d6230u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_BANK_TICK] = { "ga_bank_tick", 0x4d6290u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_TAG] = { "ga_ogg_tag", 0x4ee0c0u, 4, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_VOLUME] = { "ga_ogg_volume", 0x4ee170u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_PLAY] = { "ga_ogg_play", 0x4ee2a0u, 4, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_STOP] = { "ga_ogg_stop", 0x4ee2d0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_STREAM_CTOR] = { "ga_stream_ctor", 0x4ee5e0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_CTOR] = { "ga_ogg_ctor", 0x4ee6e0u, 0, NULL, NULL, rep_gau, .entry = 1 },
+    [H_GA_OGG_EXT] = { "ga_ogg_ext", 0x4ee710u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_G2_TITLE_PICK_NEW] = { "title_pick_new", 0x498490u, 0, NULL, NULL, rep_g2, .entry = 1 },
     [H_G2_TITLE_PICK_TA] = { "title_pick_ta", 0x4984b0u, 0, NULL, NULL, rep_g2, .entry = 1 },
     [H_G2_TITLE_PICK_LOAD] = { "title_pick_load", 0x4987d0u, 0, NULL, NULL, rep_g2, .entry = 1 },
@@ -6637,6 +6663,7 @@ void rh_hooks_report(void)
     gdtor_note();
     gres_note();
     gmisc2_note();
+    gaudio_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

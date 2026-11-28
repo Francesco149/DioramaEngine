@@ -440,6 +440,8 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x424d59u, 0 }, { 0x424dffu, 0 },
     /* GoBoss2's set-up 0x472c60 (gboss2.c, rh_gboss.inc): the model, its flags, the animation, the mirror's target */
     { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
+    /* gaudio.c (rh_gaudio.inc): operator new */
+    { 0x4d4b55u, 0 },
     /* gmisc2.c (rh_gmisc2.inc): the text object, the device reset's
      * texture inits, the model release */
     { 0x49a192u, 0 }, { 0x497c2du, 0 }, { 0x497c66u, 0 }, { 0x497cf9u, 0 }, { 0x497f46u, 0 }, { 0x4302e5u, 0 }, { 0x4302f5u, 0 }, { 0x430306u, 0 }, { 0x430317u, 0 },
