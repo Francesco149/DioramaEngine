@@ -57,6 +57,7 @@
  *   Fix-ups: each definition's 17 key curves (+0x198 + 0x68 c: {u32 keys; {f32 a; f32 v; f32 c}[8]}, ≤ 8 keys shipped) get
  *   keys = 1 when they have ≤ 1 or every key's v equals key 0's (x87 fucompp: a NaN differs); template i's +8 = &def i. */
 #include "gdata.h"
+#include "gfile.h"
 #include <stdio.h>
 #include <string.h>
 #include "ini.h"
@@ -491,7 +492,11 @@ int32_t eft_load(dl_eft *e, const char *path)
     return 0;
 }
 
-/* PORT-DEBT(dl-calls, stub, 0x4c1f00): the unpack, the File class, the save directory and the clouds are retail's under rhost;
- * the port's own build has no refs or calls here yet (its app init does not run these loaders) */
+/* PORT-DEBT(dl-calls, stub, 0x4c1f00): the unpack, the save directory and the clouds are retail's under rhost; the port's
+ * own build has no refs or calls here yet but the File class (gfile.c; its app init does not run these loaders) */
+GFILE_VIEW(sv_file, dlf)
+#define DL_REC_FILE { .open = dlf_open, .read = dlf_read, .dtor = dlf_dtor }
 dl_refs g_dl;
-dl_calls g_dl_calls;
+dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
+                        .ta = DL_REC_FILE, .ta_cat = DL_REC_FILE, .ta2 = DL_REC_FILE, .ta2_cat = DL_REC_FILE };
+#undef DL_REC_FILE

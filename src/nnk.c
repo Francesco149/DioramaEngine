@@ -285,11 +285,7 @@ int32_t nnk_open(nnk_file *f, const char *name)
 }
 
 #ifdef _WIN32
-/* 0x4c1a80 (CompletionRoutine): the byte count rides back in hEvent; ERROR_HANDLE_EOF → 0 */
-static VOID CALLBACK read_done(DWORD err, DWORD n, LPOVERLAPPED ov)
-{
-    ov->hEvent = err != ERROR_HANDLE_EOF ? (HANDLE)(uintptr_t)n : NULL;
-}
+#include "gfile.h"                        /* 0x4c1a80 (CompletionRoutine): gfile.c file_done */
 #endif
 
 /* FUN_004d3240: read up to n bytes at the handle's position (clamped to the entry) */
@@ -311,7 +307,7 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
             OVERLAPPED ov;
             memset(&ov, 0, sizeof ov);
             ov.Offset = off;
-            if (ReadFileEx(s->file, buf, (DWORD)len, &ov, read_done)) {
+            if (ReadFileEx(s->file, buf, (DWORD)len, &ov, file_done)) {
                 SleepEx(INFINITE, TRUE);
                 len = (int32_t)(uintptr_t)ov.hEvent;
             } else {

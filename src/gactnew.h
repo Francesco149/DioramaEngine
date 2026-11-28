@@ -69,6 +69,7 @@ typedef struct gxx_ribbon {               /* GoXx sub 21 (0x4a7610's): 1 or 2 bl
     uint32_t n;                           /* +0x170 the blocks */
     uint8_t *block;                       /* +0x174 new[] n × 0x1F94: 72 112-byte segments (+0x20 / +0x3C / +0x58 / +0x74 1.0 and
                                            * the colour, alpha 40 − 39 i / 72 truncated; +0x48 / +0x60 / +0x7C / +0x80 1.0) */
+    uint32_t primed;                      /* +0x178 non-zero: every vertex set once to the first point (gxx21.c's update) */
 } gxx_ribbon;
 
 #if UINTPTR_MAX == 0xffffffffu
@@ -77,7 +78,8 @@ _Static_assert(sizeof(gakind) == 0x80 && __builtin_offsetof(gakind, coll_r) == 0
 _Static_assert(sizeof(gact_sct) == 0x2b0 && __builtin_offsetof(gact_sct, angle) == 0x108 && __builtin_offsetof(gact_sct, pts) == 0x120 &&
                __builtin_offsetof(gact_sct, when) == 0x184 && __builtin_offsetof(gact_sct, box) == 0x2a0 &&
                __builtin_offsetof(gact_sct, stand) == 0x2a8, "gact_sct");
-_Static_assert(__builtin_offsetof(gxx, u) + __builtin_offsetof(gxx_ribbon, n) == 0x170, "gxx_ribbon");
+_Static_assert(__builtin_offsetof(gxx, u) + __builtin_offsetof(gxx_ribbon, n) == 0x170 &&
+               __builtin_offsetof(gxx, u) + __builtin_offsetof(gxx_ribbon, primed) == 0x178, "gxx_ribbon");
 #endif
 
 #define ACT_PRELOAD_N 308                 /* .rdata 0x530cbc .. 0x530f24: 0x449050's id lists */

@@ -3,6 +3,7 @@
  * shr / cdq-and-add-sar = C's truncating signed division); the one float expression (the open's 1 / (align × 44.1)) as
  * retail's x87 sequence under the caller's precision control. */
 #include "gaudio.h"
+#include "gfile.h"
 #include "system.h"
 #include "sysapi.h"
 #include <stdio.h>
@@ -28,12 +29,9 @@ gaudio_refs g_gaudio = { s_streams, &s_snd_now, &s_music_cur, &s_nbanks,
 static void WINAPI p_enter(CRITICAL_SECTION *cs) { EnterCriticalSection(cs); }
 static void WINAPI p_leave(CRITICAL_SECTION *cs) { LeaveCriticalSection(cs); }
 static uint32_t WINAPI p_sleep(uint32_t ms, int32_t alertable) { return g_sys.SleepEx(ms, alertable); }
-/* PORT-DEBT-candidate (reviewer): the File class / thread object / vorbis back-ends have no port side — the defaults
- * fail (no file, no decoder) so a port run never reaches the decoder */
-static int32_t no_fopen(sv_file *f, const char *path, uint32_t attr) { (void)f; (void)path; (void)attr; return -1; }
-static uint32_t no_fsize(sv_file *f) { (void)f; return 0; }
-static int32_t no_fread(sv_file *f, void *buf, uint32_t n, uint32_t *got) { (void)f; (void)buf; (void)n; (void)got; return -1; }
-static void no_fdtor(sv_file *f) { (void)f; }
+/* PORT-DEBT-candidate (reviewer): the thread object / vorbis back-ends have no port side — the defaults fail (no
+ * decoder) so a port run never reaches the decoder; the File class is gfile.c's (the prefetch read) */
+GFILE_VIEW(sv_file, gaf)
 static void *p_new(uint32_t size) { return malloc(size); }
 static void no_check(void *thread) { (void)thread; }
 static int32_t no_clear(void *vf) { (void)vf; return 0; }
@@ -61,8 +59,8 @@ static uint8_t p_open(ga_stream *s, const char *path, uint32_t flags) { return g
 static void p_pc_play(ga_stream *s, uint8_t loop) { ga_ogg_play(s, loop); }
 
 gaudio_calls g_gaudio_calls = {
-    p_enter, ga_ogg_stop, p_leave, p_sleep, ga_ogg_close, ga_ogg_ext, no_fopen, no_fsize, scratch_take, no_fread,
-    scratch_give, no_fdtor, p_open, p_enter, p_leave, p_leave,
+    p_enter, ga_ogg_stop, p_leave, p_sleep, ga_ogg_close, ga_ogg_ext, gaf_open, gaf_size, scratch_take, gaf_read,
+    scratch_give, gaf_dtor, p_open, p_enter, p_leave, p_leave,
     p_enter, p_leave,
     ga_ogg_volume,
     p_new,

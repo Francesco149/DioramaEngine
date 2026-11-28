@@ -222,6 +222,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_CPU_FIRST, H_CPU_DETECT = H_CPU_FIRST, H_CPU_HAS_CPUID, H_CPU_CACHES, H_CPU_BRAND, H_CPU_LAST = H_CPU_BRAND,
        H_AM_FIRST, H_AM_INIT = H_AM_FIRST, H_AM_PRIO, H_AM_START, H_AM_VORBIS, H_AM_WU_LOAD, H_AM_WU_UNLOAD, H_AM_LAST = H_AM_WU_UNLOAD,
        H_GI_FIRST, H_GI_INIT = H_GI_FIRST, H_GI_LOAD, H_GI_SAVE, H_GI_FREE, H_GI_SELECT, H_GI_FIND, H_GI_ITEM, H_GI_BYTE, H_GI_GUID, H_GI_SET_STR, H_GI_SET_INT, H_GI_GAMECFG, H_GI_ENGCFG, H_GI_LAST = H_GI_ENGCFG,
+       H_X21_FIRST, H_X21_UPDATE = H_X21_FIRST, H_X21_POINT, H_X21_DRAW, H_X21_LAST = H_X21_DRAW,
+       H_GF_FIRST, H_GF_VDTOR = H_GF_FIRST, H_GF_CTOR, H_GF_YIELD, H_GF_CREATE, H_GF_OPEN, H_GF_OPENW, H_GF_CLOSE, H_GF_TELL, H_GF_SEEK, H_GF_DONE, H_GF_READ, H_GF_WRITE, H_GF_FLUSH, H_GF_SIZE, H_GF_EXISTS, H_GF_MTIME, H_GF_DTOR, H_GF_MKDIRS, H_GF_LAST = H_GF_MKDIRS,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -456,7 +458,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS, GC_MV_OPEN,
        GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE,
        GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START,
-       GC_GI_FIRST, GC_GI_LAST = GC_GI_FIRST + GI_N - 1, GC_GI_GAMECFG, GC_GI_ENGCFG };
+       GC_GI_FIRST, GC_GI_LAST = GC_GI_FIRST + GI_N - 1, GC_GI_GAMECFG, GC_GI_ENGCFG,
+       GC_XX21, GC_SPRPT, GC_GF_VDTOR };
 static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2183,6 +2186,8 @@ static void rep_xn(hframe *f)
 #include "rh_gcpu.inc"
 #include "rh_gaudmgr.inc"
 #include "rh_ginifile.inc"
+#include "rh_gxx21.inc"
+#include "rh_gfile.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2650,6 +2655,8 @@ static void bind_port(void)
     gcpu_bind();
     gaudmgr_bind();
     ginifile_bind();
+    gxx21_bind();
+    gfile_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6440,6 +6447,27 @@ static hook_t H[H_N] = {
     [H_GI_SET_INT] = { "gini_set_int", 0x4cb480u, 12, NULL, NULL, rep_gi, .entry = 1 },
     [H_GI_GAMECFG] = { "game_config", 0x407c70u, 0, NULL, NULL, rep_gi, .entry = 1 },
     [H_GI_ENGCFG] = { "engine_config", 0x406960u, 0, NULL, NULL, rep_gi, .entry = 1 },
+    [H_X21_UPDATE] = { "xx_ribbon_update", 0x4abff0u, 0, NULL, NULL, rep_gxx21, .entry = 1 },   /* GoXx sub 21 (GC_XX21) */
+    [H_X21_POINT] = { "spr_point", 0x4040d0u, 0, NULL, post_gxx21, rep_gxx21 },               /* cdecl, 5 (GC_SPRPT) */
+    [H_X21_DRAW] = { "xx_ribbon_draw", 0x4a7860u, 0, NULL, NULL, rep_gxx21, .entry = 1 },     /* sub 21's record callback */
+    [H_GF_VDTOR] = { "file_vdtor", 0x401190u, 4, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_CTOR] = { "file_ctor", 0x401170u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_YIELD] = { "io_yield", 0x4c1840u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_CREATE] = { "file_create", 0x4c1870u, 8, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_OPEN] = { "file_open_read", 0x4c18f0u, 8, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_OPENW] = { "file_open_write", 0x4c1960u, 8, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_CLOSE] = { "file_close", 0x4c19b0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_TELL] = { "file_tell", 0x4c19e0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_SEEK] = { "file_seek", 0x4c1a00u, 8, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_DONE] = { "file_done", 0x4c1a80u, 12, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_READ] = { "file_read", 0x4c1aa0u, 12, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_WRITE] = { "file_write", 0x4c1ba0u, 12, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_FLUSH] = { "file_flush", 0x4c1c90u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_SIZE] = { "file_size", 0x4c1cc0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_EXISTS] = { "gfile_exists", 0x4c1cf0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_MTIME] = { "file_mtime", 0x4c1d30u, 4, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_DTOR] = { "file_dtor", 0x4c1da0u, 0, NULL, NULL, rep_gfile, .entry = 1 },
+    [H_GF_MKDIRS] = { "path_mkdirs", 0x4c7740u, 0, NULL, NULL, rep_gfile, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6866,6 +6894,8 @@ void rh_hooks_report(void)
     gcpu_note();
     gaudmgr_note();
     ginifile_note();
+    gxx21_note();
+    gfile_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

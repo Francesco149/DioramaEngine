@@ -4,6 +4,7 @@
  * float stack slot (`fstp dword; fld dword`) before u1 / v1 are summed from them (wf32). Every operand is a small integer
  * times a power of two: exact at any precision. The effect table's distances: atof's st0 stored as a float (`fstp dword`). */
 #include "gtables.h"
+#include "gfile.h"
 #include <mbstring.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,18 +59,15 @@ gt_refs g_gt = { &s_effects, &s_n_effects, &s_play_effect, &s_ds, &s_substs, s_d
 
 /* PORT-DEBT(tables-calls, stub, 0x440c00): the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the
  * records 0x440e90 / 0x441130 / 0x4413e0 / 0x441670, the effect lists 0x427ed0 / 0x42a070 / 0x42fe00, the map change
- * 0x43dcb0, the texture / model caches (0x4de640, 0x4e7f80, 0x4e6870), the text object 0x4df590 and the File class are not
- * ported — the port's own build calls nothing there. GDI: the real imports */
+ * 0x43dcb0, the texture / model caches (0x4de640, 0x4e7f80, 0x4e6870) and the text object 0x4df590 are not ported — the port's
+ * own build calls nothing there. GDI: the real imports; the File class: gfile.c */
 static void no_call(void) {}
 static int32_t no_text(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t hires) { return 0; }
 static int32_t no_go(int32_t map, int32_t b) { return 0; }
 static IDirect3DBaseTexture9 *no_img(const char *path, int32_t kind, int32_t a, int32_t b, void *info, int32_t c) { return 0; }
 static rmesh_ctx *no_model(const char *path, int32_t a, int32_t b) { return 0; }
 static void no_flags(rmesh_ctx *ctx) {}
-static int32_t no_open(gt_file *f, const char *path, uint32_t attr) { return (int32_t)0x80004005u; }
-static uint32_t no_size(gt_file *f) { return 0; }
-static int32_t no_read(gt_file *f, void *buf, uint32_t n, uint32_t *got) { return (int32_t)0x80004005u; }
-static void no_file(gt_file *f) {}
+GFILE_VIEW(gt_file, gtf)                  /* the File class: gfile.c */
 static BOOL del_file(const char *p) { return DeleteFileA(p); }
 static BOOL scalable(DWORD hid, const char *fot, const char *ttf, const char *path)
 {
@@ -83,8 +81,8 @@ static HFONT create_font(int h, int w, int esc, int orient, int weight, DWORD it
 }
 static void no_token(uint32_t off, uint32_t size) {}
 gt_calls g_gt_calls = { no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, del_file, scalable,
-                        add_font, create_font, no_text, no_call, no_go, no_img, no_model, no_flags, gentry_reset, no_open,
-                        no_size, no_read, no_file, no_file, game_reset, fog_reset, gcams_reset, no_token };
+                        add_font, create_font, no_text, no_call, no_go, no_img, no_model, no_flags, gentry_reset, gtf_open,
+                        gtf_size, gtf_read, gtf_close, gtf_dtor, game_reset, fog_reset, gcams_reset, no_token };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 

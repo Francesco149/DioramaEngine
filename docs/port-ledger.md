@@ -6,13 +6,15 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1794 functions / 733,483 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.49% of bytes); 1462 with an rhost hook.
+**1811 functions / 735,001 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.65% of bytes); 1480 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
 | `0x4010c0` | `ani_free_4010C0` | 32 | `ani_free` | src/ani.c, src/ani.h |
 | `0x4010e0` | `ani_find_4010E0` | 62 | `ani_find` | src/ani.c, src/ani.h |
 | `0x401120` | `ani_frame_index_401120` | 80 | `ani_frame_index` | src/ani.c, src/ani.h |
+| `0x401170` | `sub_401170` | 27 | `file_ctor` | src/gfile.c, src/gfile.h |
+| `0x401190` | `File__VectorDeletingDestructor_401190` | 30 | `file_vdtor` | src/gfile.c, src/gfile.h |
 | `0x401230` | `D3D_CreateTexture_401230` | 51 | `tex_create` | src/gmovie.c, src/gmovie.h |
 | `0x401340` | `Image32__Image32_401340` | 114 | `img32_init_view` | src/gmovie.c, src/gmovie.h |
 | `0x4013f0` | `Image32___Image32_4013F0` | 72 | `img32_fini` | src/gmovie.c, src/gmovie.h |
@@ -1281,7 +1283,21 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c0310` | `sub_4C0310` | 36 | `ach_5` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c0340` | `sub_4C0340` | 65 | `achv_6` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c0390` | `sub_4C0390` | 36 | `achv_7` | src/gscr_sys.c, src/gscr_sys.h |
-| `0x4c1cf0` | `file_exists_4C1CF0` | 49 |  | src/unpack.c, src/unpack.h |
+| `0x4c1840` | `sub_4C1840` | 42 | `io_yield` | src/gfile.c, src/gfile.h |
+| `0x4c1870` | `File__Create_4C1870` | 120 | `file_create` | src/gfile.c, src/gfile.h |
+| `0x4c18f0` | `File__OpenRead_4C18F0` | 98 | `file_open_read` | src/gfile.c, src/gfile.h |
+| `0x4c1960` | `File__OpenWrite_4C1960` | 77 | `file_open_write` | src/gfile.c, src/gfile.h |
+| `0x4c19b0` | `File__Close_4C19B0` | 37 | `file_close` | src/gfile.c, src/gfile.h |
+| `0x4c19e0` | `File__GetPosition_4C19E0` | 30 | `file_tell` | src/gfile.c, src/gfile.h |
+| `0x4c1a00` | `File__Seek_4C1A00` | 127 | `file_seek` | src/gfile.c, src/gfile.h |
+| `0x4c1a80` | `CompletionRoutine` | 25 | `file_done` | src/gfile.c, src/gfile.h |
+| `0x4c1aa0` | `File__Read_4C1AA0` | 252 | `file_read` | src/gfile.c, src/gfile.h |
+| `0x4c1ba0` | `File__Write_4C1BA0` | 232 | `file_write` | src/gfile.c, src/gfile.h |
+| `0x4c1c90` | `File__Flush_4C1C90` | 38 | `file_flush` | src/gfile.c, src/gfile.h |
+| `0x4c1cc0` | `File__GetSize_4C1CC0` | 37 | `file_size` | src/gfile.c, src/gfile.h |
+| `0x4c1cf0` | `file_exists_4C1CF0` | 49 | `gfile_exists` | src/gfile.c, src/gfile.h, src/unpack.h |
+| `0x4c1d30` | `File__GetWriteTime_4C1D30` | 112 | `file_mtime` | src/gfile.c, src/gfile.h |
+| `0x4c1da0` | `File__Dtor_4C1DA0` | 43 | `file_dtor` | src/gfile.c, src/gfile.h |
 | `0x4c1de0` | `ResourceHandle__Release_4C1DE0` | 10 |  | src/gactnew.c, src/gactnew.h |
 | `0x4c1df0` | `unpack_inflate_4C1DF0` | 263 | `unpack_inflate` | src/inflate.h, src/unpack.c, src/unpack.h |
 | `0x4c1f00` | `unpack_load_4C1F00` | 376 |  | src/unpack.c, src/unpack.h |
@@ -1321,6 +1337,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7560` | `ColorToVec4_4C7560` | 106 | `rgba_unpack` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c76e0` | `SetCurrentDirFromAppPath_4C76E0` | 94 | `exe_dir_cwd` | src/app.c, src/gboot.c, src/gboot.h |
+| `0x4c7740` | `MakePathDirectories_4C7740` | 191 | `path_mkdirs` | src/gfile.c, src/gfile.h |
 | `0x4c7a00` | `ini_tokenize_4C7A00` | 413 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4c7e90` | `std___Vector_const_iterator_Item56_447___operator___4C7E90` | 86 |  | src/ginifile.c |
 | `0x4c7f00` | `____Allocate_UAllocationUnit56____YAPAUAllocationUnit56__IPAU0__Z_4C7F00` | 98 |  | src/ginifile.c |

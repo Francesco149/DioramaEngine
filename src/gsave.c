@@ -37,6 +37,7 @@
  * header's seeds, CRCs, magic, version and +0x54 zeroed; the whole 0x96c copied over the live block (the header's leftovers
  * — summary, date, place, size — stay in the block's first 0xb4 bytes). */
 #include "gsave.h"
+#include "gfile.h"
 #include <stdio.h>
 #include <string.h>
 #include "crandom.h"
@@ -438,8 +439,12 @@ void game_reset(int32_t keep_ta, int32_t kit)
     nnk_encrypt(GBLOCK_SEED, g->ckpt, g->ckpt + SV_SIZE);              /* 0x578cb8..0x579624 */
 }
 
-/* PORT-DEBT(save-calls, stub, 0x4c72b0): the save directory 0x4c72b0, the File class 0x4c18xx, the clouds (Steam / Galaxy)
- * and the Win32 calls are retail's under rhost; the port's own build has no refs or calls here yet (it reaches no save). */
+/* PORT-DEBT(save-calls, stub, 0x4c72b0): the save directory 0x4c72b0, the clouds (Steam / Galaxy) and the Win32 calls are
+ * retail's under rhost; the port's own build has no refs or calls here yet but the File class (gfile.c; it reaches no save). */
+GFILE_VIEW(sv_file, svf)
 sv_refs g_sv;
-sv_calls g_sv_calls = { .reset_ok = game_reset, .reset_bad = game_reset, .level_set = pl_level_set, .stats_sword = ps_update,
+sv_calls g_sv_calls = { .sv_create = svf_create, .sv_write = svf_write, .sv_close = svf_dtor,
+                        .in_open = svf_open, .in_close_none = svf_dtor, .in_read = svf_read, .in_close_bad = svf_dtor, .in_close = svf_dtor,
+                        .ld_open = svf_open, .ld_close_none = svf_dtor, .ld_read = svf_read, .ld_close_bad = svf_dtor, .ld_close = svf_dtor,
+                        .reset_ok = game_reset, .reset_bad = game_reset, .level_set = pl_level_set, .stats_sword = ps_update,
                         .stats_all = ps_update };

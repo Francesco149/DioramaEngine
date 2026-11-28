@@ -53,41 +53,18 @@ static char *int_toa(int32_t v, char *buf, int32_t radix)   /* _itoa: radix 10 s
     *o = 0;
     return buf;
 }
-/* PORT-DEBT(gini-file, stub, 0x4c18f0): the File class 0x4c1870..0x4c1da0 is not ported — the port's own build: plain
- * CreateFile / ReadFile / WriteFile (no overlapped mode, no directory creation on a failed Create); rhost gates retail's */
+/* the File class (gfile.c) through gi_file's view; the host suite (no gfile.c) installs its own (stdio) */
 #ifdef _WIN32
-static int32_t f_open(gi_file *f, const char *path, uint32_t attr)
-{
-    f->flags = attr;
-    f->handle = (int32_t)(intptr_t)CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, attr, NULL);
-    return f->handle == -1 ? GINI_E_OPEN : 0;
-}
-static int32_t f_create(gi_file *f, const char *path, uint32_t attr)
-{
-    f->flags = attr;
-    f->handle = (int32_t)(intptr_t)CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, attr, NULL);
-    return f->handle == -1 ? GINI_E_OPEN : 0;
-}
-static uint32_t f_size(gi_file *f) { return f->handle == -1 ? 0xffffffffu : GetFileSize((HANDLE)(intptr_t)f->handle, NULL); }
-static int32_t f_read(gi_file *f, void *b, uint32_t n, uint32_t *got)
-{
-    DWORD k = 0;
-    if (!ReadFile((HANDLE)(intptr_t)f->handle, b, n, &k, NULL) || k != n) return GINI_E_READ;
-    if (got) *got = k;
-    return 0;
-}
-static int32_t f_write(gi_file *f, const void *b, uint32_t n, uint32_t *done)
-{
-    DWORD k = 0;
-    if (n && (!WriteFile((HANDLE)(intptr_t)f->handle, b, n, &k, NULL) || k != n)) return GINI_E_READ;
-    if (done) *done = k;
-    return 0;
-}
-static uint32_t f_pos(gi_file *f) { return SetFilePointer((HANDLE)(intptr_t)f->handle, 0, NULL, FILE_CURRENT); }
-static void f_close(gi_file *f)
-{
-    if (f->handle != -1) { CloseHandle((HANDLE)(intptr_t)f->handle); f->handle = -1; f->flags = 0; f->pos = 0; }
-}
+#include "gfile.h"
+GFILE_VIEW(gi_file, gif)
+#define f_open gif_open
+#define f_create gif_create
+#define f_size gif_size
+#define f_read gif_read
+#define f_write gif_write
+#define f_pos gif_tell
+#define f_close gif_close
+#define f_dtor gif_dtor
 #else                                      /* the host suite installs its own (stdio) */
 static int32_t f_open(gi_file *f, const char *p, uint32_t a) { (void)f; (void)p; (void)a; return GINI_E_OPEN; }
 static int32_t f_create(gi_file *f, const char *p, uint32_t a) { (void)f; (void)p; (void)a; return GINI_E_OPEN; }
@@ -96,6 +73,7 @@ static int32_t f_read(gi_file *f, void *b, uint32_t n, uint32_t *g) { (void)f; (
 static int32_t f_write(gi_file *f, const void *b, uint32_t n, uint32_t *d) { (void)f; (void)b; (void)n; (void)d; return GINI_E_READ; }
 static uint32_t f_pos(gi_file *f) { (void)f; return 0; }
 static void f_close(gi_file *f) { f->handle = -1; }
+#define f_dtor f_close
 #endif
 static void *arr_new(uint32_t n) { return malloc(n ? n : 1); }
 
@@ -124,12 +102,12 @@ gini_calls g_gini_calls = {
     .init_del_name = op_delete, .sel_del_name = op_delete, .sec_stricmp = str_icmp, .tok_memset = mem_set,
     .ln_mbschr_br = mbs_chr, .ln_mbschr_eq = mbs_chr, .int_strtol = str_tol, .flt_atof_sso = str_tof, .flt_atof_heap = str_tof,
     .str_mbsrchr = mbs_rchr, .get_del_value = op_delete, .get_del_key = op_delete, .seti_memset = mem_set, .seti_itoa = int_toa,
-    .ld_open = f_open, .ld_dtor_open = f_close, .ld_size = f_size, .ld_new = arr_new, .ld_read = f_read,
-    .ld_del_bad = op_delete, .ld_dtor_bad = f_close, .ld_close = f_close, .ld_delete = op_delete, .ld_dtor = f_close,
+    .ld_open = f_open, .ld_dtor_open = f_dtor, .ld_size = f_size, .ld_new = arr_new, .ld_read = f_read,
+    .ld_del_bad = op_delete, .ld_dtor_bad = f_dtor, .ld_close = f_close, .ld_delete = op_delete, .ld_dtor = f_dtor,
     .sv_create = f_create, .sv_pos = f_pos, .sv_write_sec = f_write, .sv_write_key = f_write, .sv_write_cmt = f_write,
     .sv_del_hdr_b = op_delete, .sv_del_hdr_a = op_delete, .sv_del_hdr = op_delete, .sv_del_hdr_fail = op_delete,
     .sv_del_key_b = op_delete, .sv_del_key_a = op_delete, .sv_del_key = op_delete, .sv_del_key_fail = op_delete,
-    .sv_del_cmt = op_delete, .sv_del_cmt_fail = op_delete, .sv_dtor = f_close,
+    .sv_del_cmt = op_delete, .sv_del_cmt_fail = op_delete, .sv_dtor = f_dtor,
 };
 
 /* the port → port edges: the callee's frame at `d` below the caller's entry (rhost: its context) */

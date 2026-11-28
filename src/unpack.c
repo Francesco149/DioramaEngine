@@ -3,6 +3,9 @@
 #include "zinflate.h"
 #include "rterror.h"
 #include "system.h"
+#ifdef _WIN32
+#include "gfile.h"
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,11 +86,16 @@ void *unpack_load(unpack_buf *u, const char *name)
 /* FUN_004c36d0 */
 void path_z(char *buf, const char *name) { sprintf(buf, "%s.z", name); }
 
-/* FUN_004c1cf0: CreateFileA(path, 0, share, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL) succeeds (closed again) */
+/* 0x4c1cf0 (gfile.c gfile_exists): CreateFileA(path, 0, share, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL) succeeds (closed
+ * again); the host suite (no gfile.c) asks its own shim */
 int file_exists(const char *path, uint32_t share)
 {
+#ifdef _WIN32
+    return gfile_exists(path, share);
+#else
     HANDLE h = CreateFileA(path, 0, share, NULL, OPEN_EXISTING, 0x80u, NULL);
     if (h == INVALID_HANDLE_VALUE) return 0;
     CloseHandle(h);
     return 1;
+#endif
 }

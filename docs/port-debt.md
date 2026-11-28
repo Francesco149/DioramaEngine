@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**106 open debts** — stub 82, simplified 24, hardcode 0, scaffold 0
+**106 open debts** — stub 81, simplified 25, hardcode 0, scaffold 0
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -27,19 +27,19 @@
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
-| `dl-calls` | stub | `0x4c1f00` | src/gdata.c:494 | the unpack, the File class, the save directory and the clouds are retail's under rhost; |
+| `dl-calls` | stub | `0x4c1f00` | src/gdata.c:495 | the unpack, the save directory and the clouds are retail's under rhost; the port's |
 | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:13 | the demo window's states (0x499cb0 0x499a80), |
 | `fxnew-vtables` | stub | `0x429030` | src/geffect.c:36 | free the slot only (0x428110's check and GoParticle's frees not run) |
 | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:62 | a kind past 3 makes retail read the .rdata after its tables; |
 | `gengine-calls` | stub | `0x4eee40` | src/gengine.c:87 | the EAX listener's init (0x4eee40) and environment (0x4eee90) are not ported — |
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
+| `mkdirs-copy` | simplified | `0x4c7740` | src/gfile.c:268 | a path past 259 characters is truncated — retail's unbounded strcpy |
 | `pause-calls` | stub | `0x49ba10` | src/gframe.c:172 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:99 | the lag notice (0x4d3bf0) is not ported — the port's own build calls nothing |
-| `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:1002 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the |
 | `gini-calls` | stub | `0x4093b0` | src/ginifile.c:21 | string::erase (self-assignment only) and the C++ throws are not ported — the |
-| `gini-file` | stub | `0x4c18f0` | src/ginifile.c:56 | the File class 0x4c1870..0x4c1da0 is not ported — the port's own build: plain |
-| `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:872 | retail's 1 KB stack buffer is unchecked (a longer line overruns |
+| `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:850 | retail's 1 KB stack buffer is unchecked (a longer line overruns |
+| `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:980 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the |
 | `diff-mul-range` | simplified | `0x440760` | src/gload.c:139 | a difficulty past 2 makes retail read the floats after the |
 | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:254 | retail's EH frame frees a window's slot if its constructor throws; the |
 | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:332 | the music's start is not ported — the port's own build plays nothing (its fade: |
@@ -61,7 +61,7 @@
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:31 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's |
-| `save-calls` | stub | `0x4c72b0` | src/gsave.c:441 | the save directory 0x4c72b0, the File class 0x4c18xx, the clouds (Steam / Galaxy) |
+| `save-calls` | stub | `0x4c72b0` | src/gsave.c:442 | the save directory 0x4c72b0, the clouds (Steam / Galaxy) and the Win32 calls are |
 | `gscr-steam` | stub | `0x4c00d0` | src/gscr_env.c:17 | the achievements' unlock (0x4c00d0: Steam / Galaxy user stats) is not ported — the |
 | `scr-obj-calls` | stub | `0x4de640` | src/gscr_obj.c:45 | an image's texture (0x4de640: the loader 0x4dccd0) is not loaded — the port's |
 | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 |
@@ -78,11 +78,11 @@
 | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); |
 | `svm-calls` | stub | `0x42e600` | src/gscript_vm.c:818 | the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's |
 | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:47 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers |
-| `crt-atof` | simplified | `0x4fbc08` | src/gtables.c:269 | the linked CRT's atof, not VC9's |
-| `tables-calls` | stub | `0x440c00` | src/gtables.c:59 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the |
+| `crt-atof` | simplified | `0x4fbc08` | src/gtables.c:267 | the linked CRT's atof, not VC9's |
+| `tables-calls` | stub | `0x440c00` | src/gtables.c:60 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the |
 | `update-draws` | stub | `0x437440` | src/gupdate.c:40 | the second HUD record's 0x437440 is not ported — the port's own build queues no |
-| `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:400 | retail's EH frame frees the slot if GoMesh's constructor throws |
-| `demo-calls` | stub | `0x4c18f0` | src/gwnddemo.c:59 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to |
+| `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:399 | retail's EH frame frees the slot if GoMesh's constructor throws |
+| `demo-calls` | stub | `0x4f87fa` | src/gwnddemo.c:60 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to |
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
