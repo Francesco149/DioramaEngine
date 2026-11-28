@@ -30,7 +30,9 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    game's own DLLs need a decision: `wuvorbis.dll` / `vorbisfile.dll` are third-party Vorbis decoders shipped with the
    game (code, not data). Options: load them as the game does (not retail *game* code, but not ours either) or link
    libvorbis / stb_vorbis into the port (the output must match bit for bit: Vorbis decoding is deterministic per
-   decoder, so measure). **Owner's call** before the audio path lands. Steam / Galaxy: their API DLLs stay external
+   decoder, so measure). **Decided (owner, 2026-11-28): load them the way the game does for now** (wuvorbis.dll /
+   vorbisfile.dll through the same LoadLibrary / GetProcAddress path, `src/gaudmgr.c`); keep the call boundary narrow
+   (the `wu_*` / `ov_*` tables) so swapping in a linked decoder later is one module. Steam / Galaxy: their API DLLs stay external
    (the port calls them through the same imports retail uses; absent → retail's own no-Steam paths).
 6. **The proof** (as OpenSummoners): a per-run `standalone_audit.txt` (ranges copied, every code byte INT3 except thunks,
    no 16-byte window of retail `.text` present, executable = the code range only, DEP) and a static
