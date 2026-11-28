@@ -130,10 +130,18 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   verify MATCH (sem; the live `full` hash differed from the replay's — rd-side, not a corpus input). det -n 3 --d3d PASS,
   blessed, hybrid = pure. Coverage: 156 game fns (33 KB) still retail in it — zlib inflate (archive), the INI class, the
   device post-init / reset 0x40ad10 / 0x40ae30 (drafting), Object_425A10 (drafting), Galaxy stats 0x4bfc80…
-- ☐ **★ NEXT:** leg 9 (`tools/drive/tasks/leg-09-limewater-deep.md`): Limewater's Midpoint, the Bell vs the shelled bats,
-  the Gold Tabula, the 2nd Accessory Slot, Noodollon (#7), to Cave Lake. Driver's leg-8 tool gaps (eval's float display,
-  checkpoints invalidated by a session restart, `rewind` cutting without warning, `--apply-best` on a poor path, a search
-  score leaving the map; no walk map — ys-rendering's .YCO floors drew one) → a tooling agent.
+- ✅ leg-09a / leg-09b (2026-11-28, agent driver, 50,363 + 50,402 frames from leg-08's save): Limewater's Midpoint, the Bell
+  vs the shelled bats, the Gold Tabula, Lv29 → 35, the 2nd Accessory Slot, ⚔ Noodollon (plain actor, kind 52), Cave Lake,
+  saved No.24 (end save `551c4eff2841`). det ×2 PASS, blessed. Driver's tool gaps: `snap` anchor failure after ~24
+  checkpoints (needs `rd stop` + replay), no map-layout / objects command (scratch .YCO / .SOB parsers again), `play --watch`
+  has no `--changes`, `rd walk` ignores enemies. Ericcil's Lightning still never cast (gauge 50 / 3000).
+- ☐ **★ NEXT:** leg 10 (`tools/drive/tasks/leg-10-orjugan.md`, driver running): Brillante Lv8, ⚔ Orjugan, the pirate ship,
+  the Firewater, back to Rimorge. Then file → det → bless → hybrid; coverage on legs 9–10 for new code.
+- ✅ Boot-time leftovers ported (2026-11-28, subagent drafts + integrations): the movie player Object_425A10 (`gmovie.c`,
+  27 fns), retail's zlib 1.1.4 + the unpacker 0x4c1df0 (`zinflate.c`, 22), the CPU detection 0x4ed790 (`gcpu.c`, quirk #74),
+  the audio manager's init 0x4d5b90 + wuvorbis' load (`gaudmgr.c`); spdelta.py's register-save / cdecl rules fixed.
+  hybrid 1325 fns → 20/20 = pure. ◐ The CIniFile class on retail's std layouts (`ginifile`, 84 fns) integrating — it would
+  let 0x407c70 / 0x406960 be hooked.
 - ✅ The device post-init / reset and the engine config + start-up ported (2026-11-28, `src/gdevice.c`, `src/gengine.c`;
   subagent drafts reviewed): 0x40ad10 / 0x40ae30 with the renderer's buffers / targets 0x4da4b0 / 0x4daa60, the cache's
   default-pool textures, the mirrors' lost targets, the mode switch 0x4cfb10 + Reset 0x4d8560, the screen scales 0x4d9210,
