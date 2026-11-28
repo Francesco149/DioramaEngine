@@ -2,7 +2,10 @@
 """gen_movie_ref.py — rh_movie_ref.h (the headless fake movie's reference) from rhost.log files of --d3d-probe runs on
 the reference machine (rh_movie.c "probe: movie" lines). One row per movie file; two runs disagreeing is an error.
 
-  python3 tools/rhost/gen_movie_ref.py RUN/*/rhost.log > tools/rhost/rh_movie_ref.h"""
+  python3 tools/rhost/gen_movie_ref.py RUN/*/rhost.log > tools/rhost/rh_movie_ref.h
+
+The header also holds DERIVED rows (the in-game im0*.dt movies: EOS = video pictures + 1, checked on the two probed
+files): keep them when regenerating until a probe of each replaces them."""
 import re
 import sys
 
