@@ -248,6 +248,8 @@ typedef struct bs4_calls {                  /* one per retail call site */
     /* the command entry 0x495a90 */
     void (*queue)(void *q, const int32_t *d, uint32_t n, void *boss);   /* 0x495aa1 → 0x48d520 (thiscall on +0x370, retn
                                            * 0Ch: the bosses' script queue (gmisc.c boss_script_cmd); depth 0xc) */
+    void (*boost[2])(float v, int32_t scaled);   /* 0x47c252 / 0x47ccb8 → 0x44fea0 (an arm breaks, [arm]: gdamage.c boost_add,
+                                           * ported — its own gates need the context; update depth 0x28c) */
 } bs4_calls;
 extern bs4_calls g_bs4_calls;
 

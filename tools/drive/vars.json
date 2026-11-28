@@ -478,5 +478,25 @@
  "saved_leg10": {
   "expr": "s32(0x572e48) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0x44) == 0x74726f50 and s32(0x572e48+4) >= 36 and s32(0x579e4c) == 1 and s32(0x579ac8+4*65) >= 1",
   "note": "save page 4 (No.25-32, page byte 0x5b2814 == 3) row 1 = No.25 valid with place 'Port Rimorge - Plains' ('Port' at +0x44), Lv >= 36, after Orjugan (flag 225) and with the Firewater: leg10's save at the 95 Plains monument (walk in = heal, face R + Z) [RD leg10]"
+ },
+ "gold_locket": {
+  "expr": "s32(0x579ac8 + 4*66)",
+  "note": "item 66 'Gold Locket' count (0x579ac8 + 4*66; -1 never held; names 0x57dc08+184*id) [RD leg11]"
+ },
+ "black_tabula": {
+  "expr": "s32(0x579ac8 + 4*55)",
+  "note": "item 55 'Black Tabula' count (-1 never held) [RD leg11]"
+ },
+ "lucky_coin": {
+  "expr": "s32(0x579ac8 + 4*31)",
+  "note": "item 31 'Lucky Silver Coin' count (-1 never held) [RD leg11]"
+ },
+ "terra_seed": {
+  "expr": "s32(0x579e58) == 1",
+  "note": "global flag 228 (0x579ac8 + 4*228): set the frame Terra (map 106 'Port 2 - Port', kind 99 at (26.1, -19)) gives the 2nd Seed of Power (item 23 count 0 -> 1 in the same talk; the only flag that changed across it) [RD leg11]"
+ },
+ "seed_power2": {
+  "expr": "s32(0x579e58) == 1 and s32(0x579ac8 + 4*23) == 0",
+  "note": "Terra's Seed of Power (flag 228) received AND used: item 23 count back to 0 (Inventory index 27, Use: STR 226 -> 227 at Lv36) [RD leg11]"
  }
 }

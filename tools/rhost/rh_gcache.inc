@@ -39,6 +39,7 @@ static const struct { int kind, parent; uint32_t depth, mask; } CC_PARENT[] = { 
     { GC_MDLGET, GC_B3SETUP, 0x580, ~7u },     /* 0x47597b, 0x4759fa */
     { GC_RCTEXLOAD, GC_B3SETUP, 0x590, ~7u },  /* 0x475d2a */
     { GC_MDLGET, GC_B1SETUP, 0x9f0, ~7u },     /* 0x4721cc */
+    { GC_MDLGET, GC_B4SETUP, 0x598, ~7u },     /* 0x478acc (GoBoss4 = Orjugan's set-up: first run by leg-10) */
     { GC_RCALLOC, GC_GB_RCR, 0x34 },           /* 0x4dc935 (gboot.c rc_list_reserve) */
     { GC_GB_RCR, GC_GB_RCINIT, 0x20 },         /* 0x4dcc9d (gboot.c rc_init → rc_list_reserve) */
     { GC_RCTEXLOAD, GC_B1SETUP, 0xa08, ~7u },  /* 0x4728c5 */

@@ -103,7 +103,7 @@ bs4_calls g_bs4_calls = {
     fx_spawn, fx_spawn, fx_spawn, fx_spawn,
     actor_spawn, { actor_spawn, actor_spawn }, { actor_spawn, actor_spawn }, actor_spawn, actor_spawn,
     xx_projectile, anim_ctl_init, mirror_target, mirror_target, mirror_release, rc_release, mirror_release, mirror_release,
-    ctls_free_c, ctls_free_c, queue_c };
+    ctls_free_c, ctls_free_c, queue_c, { boost_add, boost_add } };
 
 static const float s_zero3[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537390 */
 static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f };   /* .rdata 0x537380 */
@@ -845,7 +845,7 @@ static void arm_break(bs4_boss *o, int j)
 {
     bs4_arm *A = &o->arm[j];
     pad_cue(2);
-    boost_add(9999.0f, 0);
+    g_bs4_calls.boost[j](9999.0f, 0);
     gs_play_at(118, player()->pos);
     for (int k = 0; k < 16; k++) {
         float *v = A->vel[k];

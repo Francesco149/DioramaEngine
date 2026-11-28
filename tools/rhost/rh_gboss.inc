@@ -233,6 +233,8 @@ static void b_b4_ctls(ranim_ctl *first, uint32_t stride, int32_t n)
 static void b_b4_pctls(ranim_ctl *first, uint32_t stride, int32_t n) { rh_fatal("gboss: GoBoss4's members' destructor 0x478810 (its constructor's unwinding) under rhost"); }
 static void b_b4_queue(void *q, const int32_t *d, uint32_t n, void *boss)
 { const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(70, GC_B4CMD, 0, 0xc, 3, "0x495aa1 → 0x48d520"), A(q), v, 3); }
+/* 0x47c252 / 0x47ccb8 → 0x44fea0: the ported boost_add, its own gates (0x45004c) under GC_BOOST at its retail entry */
+static void b_b4_boost(float v, int32_t sc) { gc_push(GC_BOOST, bs_site(71, GC_B4UPD, ~0x3fu, 0x28c, 0, "0x47c252 → 0x44fea0") - 4u); boost_add(v, sc); gc_pop(); }
 static void gboss4_bind(void)
 {
     g_bs4.paused = (__typeof__(g_bs4.paused))(uintptr_t)0x577d07u;
@@ -283,7 +285,7 @@ static void gboss4_bind(void)
                                { b_b4_xx28, b_b4_xx28, b_b4_xx28 }, b_b4_fist, b_b4_fdie, b_b4_fburst, b_b4_fburst2,
                                b_b4_sum, { b_b4_sum, b_b4_sum }, { b_b4_sum, b_b4_sum }, b_b4_sum, b_b4_guard, b_b4_rock,
                                b_b4_anim, b_b4_target, b_b4_target2, b_b4_lost, b_b4_release, b_b4_mfree, b_b4_mfree2, b_b4_ctls,
-                               b_b4_pctls, b_b4_queue };
+                               b_b4_pctls, b_b4_queue, { b_b4_boost, b_b4_boost } };
 }
 
 static void gboss_bind(void)
