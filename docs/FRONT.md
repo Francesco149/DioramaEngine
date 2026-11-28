@@ -136,8 +136,11 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ✅ Boot-time leftovers ported (2026-11-28, subagent drafts + integrations): the movie player Object_425A10 (`gmovie.c`,
   27 fns), retail's zlib 1.1.4 + the unpacker 0x4c1df0 (`zinflate.c`, 22), the CPU detection 0x4ed790 (`gcpu.c`, quirk #74),
   the audio manager's init 0x4d5b90 + wuvorbis' load (`gaudmgr.c`); spdelta.py's register-save / cdecl rules fixed.
-  hybrid 1325 fns → 20/20 = pure. ◐ The CIniFile class on retail's std layouts (`ginifile`, 84 fns) integrating — it would
-  let 0x407c70 / 0x406960 be hooked.
+  hybrid 1325 fns → 20/20 = pure. The CIniFile class on retail's std layouts (`ginifile`, 84 fns) → 0x407c70 / 0x406960 hooked: hybrid 1341 → 22/22.
+  Next integrations (drafts in `$DIORAMA_EPHE/drafts/`): GoActor state 41 (Noodollon; a new form AS_LIGHT; its AI =
+  the summoner 68's body), GoXx sub 21 (the sword ribbon 0x4abff0 + 0x4040d0 + its draw 0x4a7860), the File class 0x4c18xx.
+- ⚠ rhost flake (2026-11-28): "sound pool reservation failed" on a first launch after a rebuild — apphelp.dll mapped at
+  0x61980000 inside the pool; a rerun passes. Fix: reserve the pool earlier or move it.
 - ✅ The device post-init / reset and the engine config + start-up ported (2026-11-28, `src/gdevice.c`, `src/gengine.c`;
   subagent drafts reviewed): 0x40ad10 / 0x40ae30 with the renderer's buffers / targets 0x4da4b0 / 0x4daa60, the cache's
   default-pool textures, the mirrors' lost targets, the mode switch 0x4cfb10 + Reset 0x4d8560, the screen scales 0x4d9210,
