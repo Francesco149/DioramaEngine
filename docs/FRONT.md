@@ -278,7 +278,9 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   ribbons' init, the collision-tree frees / load, the text object's set-up (`src/gres.c`) and the title's picks, the dialog's
   pick / message, the .sl2 loads, the cache purge, a particle's hit start (`src/gmisc2.c`, the sky box's set-up
   `0x497bd0` included). hybrid 1168 fns → 17/17 = pure. The sound layer too (`src/gaudio.c`: banks, channels, commands, fades, the music start, the
-  Ogg stream class; still retail: the thread body `0x4d59b0`). `spdelta.py` now handles COM / import calls. Unported callees its defaults
+  Ogg stream class; still retail: the thread body `0x4d59b0`). `spdelta.py` now handles COM / import calls. The boot path's
+  pieces too (`src/gboot.c`: command line, IME, DirectInput's devices, the renderer's layers, the glyph cache, …; not hooked:
+  the game config `0x407c70`); next for the standalone: call them from `app.c` in retail's order (the draft's report lists it). Unported callees its defaults
   still stub (the gap): the interpreter `0x491660` and GoScript's `0x490b30` / `0x490bf0` / `0x490bc0` / `0x491020`;
   GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
   27–32; the map load's demo / title windows `0x498350` / `0x498da0` / `0x499520`, the sound fades `0x4d54f0` /

@@ -212,6 +212,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_GR_FIRST, H_GR_ANIM_CTL_INIT = H_GR_FIRST, H_GR_ANIM_CTL_RESET, H_GR_MIRROR_FMT_OK, H_GR_MIRROR_TARGET, H_GR_MIRROR_RELEASE, H_GR_RIBBON_MESH, H_GR_RIBBON_INIT, H_GR_COCT_FREE, H_GR_COCT_TREE_FREE, H_GR_CPART_FREE, H_GR_COCT_LOAD, H_GR_RT_TEX_CLEAR, H_GR_RT_SETUP, H_GR_LAST = H_GR_RT_SETUP,
        H_G2_FIRST, H_G2_TITLE_PICK_NEW = H_G2_FIRST, H_G2_TITLE_PICK_TA, H_G2_TITLE_PICK_LOAD, H_G2_TITLE_PICK_OPT, H_G2_TITLE_DIFF0, H_G2_TITLE_DIFF1, H_G2_TITLE_DIFF2, H_G2_TITLE_MODE_PICK2, H_G2_TITLE_PICK_STANDARD, H_G2_TA_STAGE_BEGIN, H_G2_DEMO_MAP_SET, H_G2_DIALOG_PICK, H_G2_DIALOG_MSG, H_G2_EFFECTS_SL2_LOAD, H_G2_SL2_LOAD, H_G2_TEX_REHOOK, H_G2_RC_PURGE, H_G2_PARTICLE_HIT_START, H_G2_BOSS2_DRAW, H_G2_SKYBOX_SETUP, H_G2_MAIN2_CLEAR0_A, H_G2_MAIN2_CLEAR0_B, H_G2_LAST = H_G2_MAIN2_CLEAR0_B,
        H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_MUSIC_PLAY, H_GA_OGG_CLOSE, H_GA_OGG_DECODE, H_GA_OGG_REFILL, H_GA_OGG_OPEN, H_GA_LAST = H_GA_OGG_OPEN,
+       H_GB_FIRST, H_GB_CMDLINE_PARSE = H_GB_FIRST, H_GB_IME_DISABLE, H_GB_IME_ATTACH, H_GB_CURSOR_SCALE, H_GB_EXE_DIR_CWD, H_GB_RD_ASPECT, H_GB_MAKE_DIRS, H_GB_SCENE_FLAG_SET, H_GB_WINDOW_ORIGIN, H_GB_DINPUT_INIT, H_GB_PAD_OPEN, H_GB_MOUSE_OPEN, H_GB_KBD_OPEN, H_GB_PAD_ENUM_DEV, H_GB_PAD_ENUM_AXIS, H_GB_INPUT_CONFIG, H_GB_STICK_DEADZONE, H_GB_RC_INIT, H_GB_RC_LIST_INIT, H_GB_RC_LIST_RESERVE, H_GB_FRAME_QUANTUM, H_GB_PACER_QUANTUM, H_GB_RENDERER_INIT, H_GB_VIEW_DEFAULTS, H_GB_RD_STRETCH_OFF, H_GB_GLYPH_INIT, H_GB_MEM_TRIM, H_GB_LAST = H_GB_MEM_TRIM,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -443,7 +444,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_WGOPEN, GC_WGSSETUP, GC_WGMAPGO, GC_WGXXDTOR,
        GC_DLSCN, GC_DLSL, GC_DLBGM, GC_DLTA, GC_DLTAC, GC_DLTA2, GC_DLTA2C, GC_DLEFTN, GC_DLEFTL, GC_DLEF2,
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
-       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN };
+       GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM };
 static uint32_t g_gc_kind[16], g_gc_esp[16]; static int g_gc_n;
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 16) rh_fatal("gates: contexts deeper than 16"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2146,6 +2147,7 @@ static void rep_xn(hframe *f)
 #include "rh_gres.inc"
 #include "rh_gmisc2.inc"
 #include "rh_gaudio.inc"
+#include "rh_gboot.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2604,6 +2606,7 @@ static void bind_port(void)
     gres_bind();
     gmisc2_bind();
     gaudio_bind();
+    gboot_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6251,6 +6254,33 @@ static hook_t H[H_N] = {
     [H_DL_EFTN] = { "eft_names_load", 0x427ed0u, 0, NULL, NULL, rep_dl, .entry = 1 },
     [H_DL_EFTL] = { "eft_table_load", 0x42a070u, 0, NULL, NULL, rep_dl, .entry = 1 },
     [H_GP_BUILD] = { "pools_build", 0x4347d0u, 0, NULL, NULL, rep_gp, .entry = 1 },
+    [H_GB_CMDLINE_PARSE] = { "cmdline_parse", 0x406270u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_IME_DISABLE] = { "ime_disable", 0x406840u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_IME_ATTACH] = { "ime_attach", 0x4067b0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_CURSOR_SCALE] = { "cursor_scale", 0x434e80u, 4, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_EXE_DIR_CWD] = { "exe_dir_cwd", 0x4c76e0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RD_ASPECT] = { "rd_aspect", 0x4d6ff0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_MAKE_DIRS] = { "make_dirs", 0x4d8c40u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_SCENE_FLAG_SET] = { "scene_flag_set", 0x4456f0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_WINDOW_ORIGIN] = { "window_origin", 0x4cf230u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_DINPUT_INIT] = { "dinput_init", 0x4d0670u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_PAD_OPEN] = { "pad_open", 0x4d0500u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_MOUSE_OPEN] = { "mouse_open", 0x4d02f0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_KBD_OPEN] = { "kbd_open", 0x4d03b0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_PAD_ENUM_DEV] = { "pad_enum_dev", 0x4d0420u, 8, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_PAD_ENUM_AXIS] = { "pad_enum_axis", 0x4d0490u, 8, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_INPUT_CONFIG] = { "input_config", 0x4d3e60u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_STICK_DEADZONE] = { "stick_deadzone", 0x4d3b30u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RC_INIT] = { "rc_init", 0x4dcc20u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RC_LIST_INIT] = { "rc_list_init", 0x4dcb10u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RC_LIST_RESERVE] = { "rc_list_reserve", 0x4dc8d0u, 4, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_FRAME_QUANTUM] = { "frame_quantum", 0x4cfae0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_PACER_QUANTUM] = { "pacer_quantum", 0x4dcec0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RENDERER_INIT] = { "renderer_init", 0x4da100u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_VIEW_DEFAULTS] = { "view_defaults", 0x4c5850u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_RD_STRETCH_OFF] = { "rd_stretch_off", 0x4d6fd0u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_GLYPH_INIT] = { "glyph_init", 0x4ec970u, 0, NULL, NULL, rep_gb, .entry = 1 },
+    [H_GB_MEM_TRIM] = { "mem_trim", 0x4cfc60u, 0, NULL, NULL, rep_gb, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6669,6 +6699,7 @@ void rh_hooks_report(void)
     gres_note();
     gmisc2_note();
     gaudio_note();
+    gboot_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

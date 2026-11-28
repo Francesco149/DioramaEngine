@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1587 functions / 664,425 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (69.29% of bytes); 1315 with an rhost hook.
+**1615 functions / 671,686 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (70.05% of bytes); 1342 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -54,9 +54,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4044c0` | `Entity__CreateByType_4044C0` | 716 | `mot_object` | src/gmotobj.c, src/gmotobj.h |
 | `0x404790` | `sub_404790` | 4815 | `mot_step` | src/gmotion.c, src/gmotion.h |
 | `0x405d30` | `sub_405D30` | 338 | `mot_start` | src/gmotion.c, src/gmotion.h |
+| `0x406270` | `ParseCommandLine_406270` | 275 | `cmdline_parse` | src/gboot.c, src/gboot.h |
 | `0x406760` | `fpu_setup_406760` | 70 | `fpu_setup` | src/gload.c, src/gload.h |
+| `0x4067b0` | `IME_InitContext_4067B0` | 144 | `ime_attach` | src/gboot.c, src/gboot.h |
+| `0x406840` | `sub_406840` | 80 | `ime_disable` | src/gboot.c, src/gboot.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
 | `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/rdevice.h |
+| `0x407c70` | `sub_407C70` | 1292 |  | src/gboot.c, src/gboot.h |
 | `0x408720` | `set_active_408720` | 248 |  | src/app.c |
 | `0x408820` | `wndproc_408820` | 1039 |  | src/app.c |
 | `0x408f40` | `std__string___Copy_408F40` | 676 |  | src/app.c |
@@ -372,6 +376,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x434c40` | `CWindowMgr__SetAngleAndScale_434C40` | 125 | `cursor_turn` | src/gactnew.c, src/gactnew.h |
 | `0x434d00` | `cursor_place_434D00` | 209 | `cursor_place` | src/rcursor.c, src/rcursor.h |
 | `0x434e50` | `cursor_stick_434E50` | 39 | `cursor_stick` | src/rcursor.c, src/rcursor.h |
+| `0x434e80` | `CWindowMgr__sub_434E80` | 143 | `cursor_scale` | src/gboot.c, src/gboot.h |
 | `0x435040` | `cursor_draw_435040` | 626 | `cursor_draw` | src/rcursor.c, src/rcursor.h |
 | `0x4352c0` | `cursor_update_4352C0` | 1619 | `cursor_update` | src/rcursor.c, src/rcursor.h |
 | `0x435920` | `fsin_435920` | 9 |  | src/gupdate.h |
@@ -521,6 +526,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444c10` | `hud_gauge_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
 | `0x444d60` | `hud_bar_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `hud_draw_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
+| `0x4456f0` | `SetGlobal_578bf4_4456F0` | 11 | `scene_flag_set` | src/gboot.c, src/gboot.h |
 | `0x445700` | `NormalizeAngle_445700` | 77 | `deg_wrap_rad` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x445750` | `CheckEquip_445750` | 153 | `ps_equipped` | src/gmotion.c, src/gmotion.h |
 | `0x4457f0` | `gload_ckpt_4457F0` | 167 | `gload_ckpt` | src/gload.c, src/gload.h |
@@ -1226,6 +1232,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c5100` | `rv_clip_4C5100` | 57 | `rv_clip` | src/rview.c, src/rview.h |
 | `0x4c5290` | `rv_planes_4C5290` | 521 | `rv_planes` | src/rview.c, src/rview.h |
 | `0x4c5720` | `sub_4C5720` | 158 | `rv_depth_in` | src/rview.c, src/rview.h |
+| `0x4c5850` | `sub_4C5850` | 1397 | `view_defaults` | src/gboot.c, src/gboot.h |
 | `0x4c5dd0` | `rv_build_4C5DD0` | 655 | `rv_build` | src/rview.c, src/rview.h |
 | `0x4c6150` | `rv_look_4C6150` | 335 | `rv_look` | src/rview.c, src/rview.h |
 | `0x4c63e0` | `add_clamp01_4C63E0` | 58 | `add_clamp01` | src/rcursor.c, src/rcursor.h |
@@ -1236,6 +1243,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c6e10` | `box_clamp_rot_4C6E10` | 304 | `box_clamp_rot` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 |  | src/app.c |
 | `0x4c7560` | `ColorToVec4_4C7560` | 106 | `rgba_unpack` | src/gscr_env.c, src/gscr_env.h |
+| `0x4c76e0` | `SetCurrentDirFromAppPath_4C76E0` | 94 | `exe_dir_cwd` | src/gboot.c, src/gboot.h |
 | `0x4c7a00` | `ini_tokenize_4C7A00` | 413 |  | src/ini.c, src/ini.h |
 | `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ini.c, src/ini.h |
 | `0x4c8b90` | `ini_find_4C8B90` | 268 |  | src/ini.c, src/ini.h |
@@ -1272,12 +1280,21 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cd810` | `sub_4CD810` | 3260 | `sweep_contacts` | src/gcast.c, src/gcast.h |
 | `0x4ce4d0` | `sub_4CE4D0` | 3292 | `sweep_slide` | src/gcast.c, src/gcast.h |
 | `0x4cf1e0` | `Time_InitPeriod_4CF1E0` | 41 |  | src/system.c, src/system.h |
+| `0x4cf230` | `sub_4CF230` | 199 | `window_origin` | src/gboot.c, src/gboot.h |
 | `0x4cf300` | `os_identify_4CF300` | 1519 |  | src/system.c, src/system.h |
 | `0x4cf8f0` | `scratch_take_4CF8F0` | 40 |  | src/system.c, src/system.h |
 | `0x4cf920` | `scratch_give_4CF920` | 31 |  | src/system.c, src/system.h |
 | `0x4cfa60` | `sub_4CFA60` | 119 |  | src/system.c |
+| `0x4cfae0` | `sub_4CFAE0` | 48 | `frame_quantum` | src/gboot.c, src/gboot.h |
+| `0x4cfc60` | `sub_4CFC60` | 130 | `mem_trim` | src/gboot.c, src/gboot.h |
 | `0x4cfcf0` | `system_startup_4CFCF0` | 516 |  | src/app.c, src/crandom.h, src/system.c, src/system.h |
 | `0x4cff00` | `subsys_startup_4CFF00` | 946 |  | src/app.c |
+| `0x4d02f0` | `CreateMouseDevice_4D02F0` | 187 | `mouse_open` | src/gboot.c, src/gboot.h |
+| `0x4d03b0` | `CreateKeyboardDevice_4D03B0` | 108 | `kbd_open` | src/gboot.c, src/gboot.h |
+| `0x4d0420` | `sub_4D0420` | 67 | `pad_enum_dev` | src/gboot.c, src/gboot.h |
+| `0x4d0490` | `sub_4D0490` | 100 | `pad_enum_axis` | src/gboot.c, src/gboot.h |
+| `0x4d0500` | `sub_4D0500` | 358 | `pad_open` | src/gboot.c, src/gboot.h |
+| `0x4d0670` | `sub_4D0670` | 139 | `dinput_init` | src/gboot.c, src/gboot.h |
 | `0x4d0890` | `input_mouse_4D0890` | 80 |  | src/rinput.c, src/rinput.h |
 | `0x4d08e0` | `input_kbd_4D08E0` | 89 |  | src/rinput.c, src/rinput.h |
 | `0x4d0940` | `input_pad_4D0940` | 138 |  | src/rinput.c, src/rinput.h |
@@ -1297,10 +1314,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d36e0` | `nnk_find_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
 | `0x4d3820` | `nnk_open_4D3820` | 39 | `nnk_open` | src/nnk.c, src/nnk.h |
 | `0x4d3850` | `nnk_mount_overlay_4D3850` | 654 |  | src/nnk.c, src/nnk.h |
+| `0x4d3b30` | `sub_4D3B30` | 141 | `stick_deadzone` | src/gboot.c, src/gboot.h |
 | `0x4d3bc0` | `input_clear_4D3BC0` | 39 | `input_clear` | src/rinput.c, src/rinput.h |
 | `0x4d3dc0` | `sub_4D3DC0` | 115 | `pad_cue` | src/gdamage.c, src/gdamage.h |
 | `0x4d3e40` | `fsin_4D3E40` | 9 |  | src/rinput.c, src/rinput.h |
 | `0x4d3e50` | `fcos_4D3E50` | 9 |  | src/rinput.c, src/rinput.h |
+| `0x4d3e60` | `sub_4D3E60` | 145 | `input_config` | src/gboot.c, src/gboot.h |
 | `0x4d3f00` | `stick_angle_4D3F00` | 221 | `stick_angle` | src/rinput.c, src/rinput.h |
 | `0x4d3fe0` | `input_poll_4D3FE0` | 2133 | `input_poll` | src/gframe.h, src/rinput.c, src/rinput.h |
 | `0x4d4a40` | `ScalePitch_4D4A40` | 28 | `ga_vol_mb` | src/gaudio.c, src/gaudio.h |
@@ -1335,6 +1354,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d68d0` | `sub_4D68D0` | 37 | `gs_voice_ctor` | src/gsound.c, src/gsound.h |
 | `0x4d69b0` | `sub_4D69B0` | 940 | `gs_bank_create` | src/gsound.c, src/gsound.h |
 | `0x4d6ed0` | `rd_cfg_caps_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
+| `0x4d6fd0` | `IsGlobal_5da340_Zero_4D6FD0` | 12 | `rd_stretch_off` | src/gboot.c, src/gboot.h |
+| `0x4d6ff0` | `sub_4D6FF0` | 273 | `rd_aspect` | src/gboot.c, src/gboot.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
 | `0x4d7170` | `sub_4D7170` | 86 | `rd_aspect_w` | src/gscr_sys.c, src/gscr_sys.h |
@@ -1352,6 +1373,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8710` | `rd_params_4D8710` | 228 |  | src/rdevice.c, src/rdevice.h |
 | `0x4d8800` | `rd_init_4D8800` | 820 | `rd_init` | src/app.c, src/rdevice.c, src/rdevice.h |
 | `0x4d8b40` | `sub_4D8B40` | 243 |  | src/app.c |
+| `0x4d8c40` | `sub_4D8C40` | 188 | `make_dirs` | src/gboot.c, src/gboot.h |
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `rs_set_stream_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
 | `0x4d8fc0` | `rs_upload_glow_4D8FC0` | 148 | `rs_upload_glow` | src/rxform.c, src/rxform.h |
@@ -1373,6 +1395,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d9e80` | `rs_upload_world_4D9E80` | 190 | `rs_upload_world` | src/rxform.c, src/rxform.h |
 | `0x4da020` | `rs_upload_lights_4DA020` | 150 | `rs_upload_lights` | src/rxform.c, src/rxform.h |
 | `0x4da0c0` | `rs_upload_light_world_4DA0C0` | 53 | `rs_upload_light_world` | src/rxform.c, src/rxform.h |
+| `0x4da100` | `sub_4DA100` | 935 | `renderer_init` | src/gboot.c, src/gboot.h |
 | `0x4dab30` | `rs_lights_reset_4DAB30` | 336 | `rs_lights_reset` | src/rscene.c, src/rscene.h |
 | `0x4dad00` | `rs_bind_vb_tris_vs17_4DAD00` | 120 | `rs_bind_vb_tris_vs17` | src/rstate.c, src/rstate.h |
 | `0x4dad80` | `rs_bind_vb_quads_vs3_4DAD80` | 120 | `rs_bind_vb_quads_vs3` | src/rstate.c, src/rstate.h |
@@ -1396,9 +1419,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4dc250` | `sub_4DC250` | 296 | `rc_purge` | src/gmisc2.c, src/gmisc2.h |
 | `0x4dc450` | `sub_4DC450` | 222 | `rc_release` | src/gcache.c, src/gcache.h |
 | `0x4dc5b0` | `sub_4DC5B0` | 719 |  | src/gcache.c, src/gcache.h |
+| `0x4dc8d0` | `sub_4DC8D0` | 285 | `rc_list_reserve` | src/gboot.c, src/gboot.h |
 | `0x4dc9f0` | `sub_4DC9F0` | 205 |  | src/gcache.c, src/gcache.h |
+| `0x4dcb10` | `sub_4DCB10` | 88 | `rc_list_init` | src/gboot.c, src/gboot.h |
 | `0x4dcb70` | `sub_4DCB70` | 161 |  | src/gcache.c, src/gcache.h |
+| `0x4dcc20` | `sub_4DCC20` | 161 | `rc_init` | src/gboot.c, src/gboot.h |
 | `0x4dccd0` | `sub_4DCCD0` | 487 | `rc_load` | src/gcache.c, src/gcache.h |
+| `0x4dcec0` | `SetFadeRate_4DCEC0` | 69 | `pacer_quantum` | src/gboot.c, src/gboot.h |
 | `0x4dcf10` | `pacer_substep_4DCF10` | 96 | `pacer_substep` | src/pacer.c, src/pacer.h |
 | `0x4dcf70` | `pacer_stamp_4DCF70` | 70 |  | src/pacer.c, src/pacer.h |
 | `0x4dcfc0` | `pacer_elapsed_ms_4DCFC0` | 121 |  | src/pacer.c, src/pacer.h |
@@ -1517,6 +1544,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4eaef0` | `sub_4EAEF0` | 202 | `coct_load` | src/gres.c, src/gres.h |
 | `0x4ec910` | `cmp_hash_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `rt_glyph_hash_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
+| `0x4ec970` | `sub_4EC970` | 192 | `glyph_init` | src/gboot.c, src/gboot.h |
 | `0x4ecab0` | `rt_glyph_find_4ECAB0` | 245 | `rt_glyph_find` | src/rtext.c, src/rtext.h |
 | `0x4ecbb0` | `rt_glyph_slot_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
 | `0x4ecc10` | `rt_glyph_compact_4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |

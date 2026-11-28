@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**105 open debts** — stub 80, simplified 23, hardcode 0, scaffold 2
+**106 open debts** — stub 81, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
 | `actnew-calls` | stub | `0x4d3c40` | src/gactnew.c:91 | the cursor's placement on screen (0x4d3c40: the input slots' cursor and |
+| `gboot-calls` | stub | `0x406210` | src/gboot.c:100 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:13 | the list's init (0x800 pairs through new[]) is not ported — the port's own |
 | `cast-pairs` | scaffold | `0x4cd460` | src/gcast.c:484 | the contacts' and the skip list's init (0x100 entries each through new[]) |
