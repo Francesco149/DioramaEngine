@@ -13,18 +13,21 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
 1. **Read the task and what it points to** (`docs/game/` for how the game plays and the route; findings, IDA names via
    `python3 tools/ida/show.py`). Say in state terms what each step means before touching the controls.
 2. **Create your run:** `rd new <run> --from <start>` (the task's `start:`). Never write into another run.
-3. **Per sub-goal: act, then read state.** `rd play` / `rd tap` with `--until EXPR` stop on the frame the predicate turns
+3. **Know the room first:** `rd map <run>` = a top-down walk map of this room from its collision file (heights relative to
+   Adol's floor, walls, pits, exits with their next map, chests, enemies, NPCs; `--png` for a picture to Read). Plan the
+   route on it, then walk / search waypoint by waypoint.
+4. **Per sub-goal: act, then read state.** `rd play` / `rd tap` with `--until EXPR` stop on the frame the predicate turns
    true. For walking / jumping / timing, **search instead of steering**: `rd search <run> --goal EXPR --avoid EXPR --apply`.
-4. **When something does not happen, find out why before repeating it:** `rd status`, `rd eval`, `rd ram mark` → act →
+5. **When something does not happen, find out why before repeating it:** `rd status`, `rd eval`, `rd ram mark` → act →
    `rd ram diff`, `rd look`. Never run the same failing thing twice.
-5. **Checkpoint before anything you might redo:** `rd ck <run> save NAME`; `load NAME` returns in ~2–14 ms. A load is a
+6. **Checkpoint before anything you might redo:** `rd ck <run> save NAME`; `load NAME` returns in ~2–14 ms. A load is a
    step back in time: the movie is cut there (`rd rewind --to F --yes` too: it lists what it would drop and refuses
    without `--yes`). **To only look at an earlier state, never cut:** `rd eval R EXPR --at CK | --at-frame F`,
    `rd scan R --from F --to T --watch ..` read it and leave the run where it is. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
    outlive the session: a replayed session re-takes the savestates of the last 16 (`RD_CK_RETAKE`) on its way to the
    head, and `rd eval --at` / `--at-frame` / `rd scan` restart the run's session for that when it is cheaper than a boot
    replay to the frame.
-6. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
+7. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
    moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
    you learned, what the tool lacked.
 
@@ -50,11 +53,12 @@ rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--whe
 rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared]
                                                  # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
+rd map R [--radius U] [--step S] [--center X,Z] [--png [PATH]]   # the WALK MAP: top-down ASCII of this room (+ a PNG)
 rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
-                                                 # boxes), the live actors (kind, state, pos, hp), the open dialog's rows
+                                                 # boxes), the live actors (kind, name, side, pos, hp), the open dialog's rows
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
-            [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]]
+            [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]] [--settle N]
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
 rd wait JOB                                                                # the rest of a PENDING command
 rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
@@ -97,6 +101,14 @@ holds, then spends `--refine` seconds shortening the path.
 - **Score (`--score EXPR`, higher = closer)** gives direction; `--apply-best` keeps the best cell's path when the goal is not
   reached in time — however poor: add `--min-score X` to keep it only when the best score reaches X. A best cell on another
   map than the start is flagged (WARNING): px / pz scores mean something else there. **Fights: `--hold N`** (an arrival counts only if it survives N more frames).
+- **`--settle N`: judge states after the dust settles.** Every action gets a `.*N` tail (each cell and its score = the state N
+  idle frames after that action's inputs end: landings, knockback slides, falls done), and a goal arrival counts only if
+  the goal still holds N idle frames later with `--avoid` clear (the path includes those frames). With `--score`, the
+  best cell is checked N more idle frames: `--avoid` firing there = a WARNING and `--apply-best` refuses. Use it for jumps
+  over gaps, ledges, fights near edges. N must outlast the fall: a fall into a pit can take 90+ frames before the map
+  changes — put the fall itself in `--avoid` (`py < LEVEL`) and keep N ~20–40. Costs ~(action + N) / action in search speed.
+  [RD wm1, map 64] without it the best `-px` cell was mid-air over the pit (map 65 a few frames later); `--settle 30
+  --avoid "... or py < -4.5"` crossed the whole Rainbow platform row standing.
 - `-j N` = N independent searches (N sessions), the shortest path applied.
 
 ## Ys VI facts (this workbench) — from `docs/game/` (guides) unless tagged [RD]; confirm in state before relying on one

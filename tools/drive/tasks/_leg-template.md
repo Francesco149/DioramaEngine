@@ -1,0 +1,31 @@
+---
+name: leg-NN-place
+start: save:DIGEST
+steps:
+  - the first goal in state terms: name_defined_shared >= 1
+  - saved at the leg's end: saved_legNN
+forbid: []
+---
+**Campaign leg NN** (rd plan R9; owner policy: agents play the game, choices from the guides). Start = leg NN−1's end save
+`DIGEST` (`rd new legNN --from save:DIGEST`): load **slot No.XX** (place, level, HP, swords, gold, Emel, gear, heals,
+key items). Route = `docs/game/walkthrough.md` §… (read every `[RD …]` note in walkthrough.md, mechanics.md and
+bosses.md first).
+
+1. **§…:** the route step, what it gives, the state it sets.
+2. …
+
+Exercise on the way when cheap (`docs/game/exercise-checklist.md`): …
+
+Rooms: **`rd map legNN`** before each new room (the walk map: heights relative to Adol's floor, walls, pits, exits with
+their next map, chests, enemies / NPCs; `--radius 15` to zoom, `--png` for a picture to Read) — plan waypoints on it
+instead of writing your own .YCO parser. Names: `rd ram define … --shared` for every name the steps use. Searches: `-j 1`;
+`--hold 40` for fights and map changes when the avoid tests HP; **`--settle 20–40` for jumps, ledges and fights near
+edges** (cells / scores / goals judged after the landing or knockback; put the fall itself in `--avoid`, e.g.
+`py < LEVEL`, since a pit fall outlasts any short settle); `--min-score` with `--apply-best`; keep a time-rising score
+quantised (a raw rising score freezes the search at "1 cells"); add `map not in (…)` to an avoid when the score is in one
+map's coordinates. **No call blocks past ~2.5 min** (`RD_CALL_BUDGET` 150 s: `rd wait JOB` on `PENDING`; never end your
+turn to wait; single searches ≲120 s). Split (`legNNb`, `rd new legNNb --from save:<digest>`) at a save point past ~50k
+frames.
+
+Report: runs, frames, steps' frames, named state (address, meaning, validation), end stats / items / sword levels / save
+slot and end-save digest, looks, guide corrections (`[RD legNN]` in `docs/game/`), tool gaps.

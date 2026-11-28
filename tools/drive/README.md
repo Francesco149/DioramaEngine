@@ -29,6 +29,7 @@ DirectInput key LEVELS, a 32-bit mask (`KEYS` here = `KEYMAP` in `tools/rhost/rh
 | `DRIVER.md` | the one-page card a driving agent reads |
 | `../job.py` (`tools/job`) | detached commands under a call budget: every rd command runs through it; past `RD_CALL_BUDGET` (240 s) a call returns `PENDING` (exit 75) and `rd wait JOB` continues — no agent turn blocks past its prompt cache's ~5 min |
 | `vars.json` | named Ys VI state shared by all runs (`unvalidated` = read from the port's headers, not yet confirmed) |
+| `walkmap.py` | `rd map R` (floor): the room's collision geometry read from the game's archives → an ASCII walk map + PNG |
 | `../rhost/rh_serve.c` `rh_snap.c` `rh_dev.c` | the command server, savestates, headless devices |
 | `../../docs/game/` | how the game plays, the route, bosses, side content, the exercise checklist |
 
@@ -71,6 +72,27 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   `@scenario:NAME`, or a path) — filing writes it as is, so `end:` chains re-derive through `rhost.py ensure_profile`.
   Scenario ini overrides travel in the movie as an `{"ini": …}` header line.
 - `verify` = a fresh SESSION replay (same serve path), not a plain rhost batch: see "Open" (boundary offset).
+- **Walk map** (`rd map R [floor] [--radius U] [--step S] [--center X,Z] [--png [PATH]]`, `walkmap.py`): the room's
+  directory (map record +4, `s_20\s_2007\`) → its model `S_2007.YMO` (collision names in three 80-byte header slots, file
+  offsets 124 / 204 / 284 = model +188 / +268 / +348 → GoMesh parts +0x438 / +0x424 / +0x410 via 0x48f1c0 → 0x4eb2c0 →
+  0x4eb110) → the first slot's `__S.YCO` (28-byte header, 96-byte triangles: 3 vertices, the normal) + every `.SOB`
+  object's own `__S` set at its position / Y rotation / scale (platforms, the floating pillar). Read straight from the
+  archives on maximus (`$DIORAMA_GAME/release`, docs/formats/archive.md: cipher, overlay merge, `.Z` = 8-byte header +
+  zlib); nothing is extracted. One char per cell: the floor nearest Adol's own floor level (the highest floor under him at
+  or below his feet; feet = `py − 1.075` [RD wm1]) as its height difference (`.` ±0.5, `1-9 ^` up, `a-i v` down), `#` a
+  steep triangle rising > 0.8 above that floor, ` ` no floor. Overlays from live state: `@` Adol, `=` exit boxes (the
+  entries table, kill zones left out), `$` chests (`box_*` .SOB objects), `S` save objects, `M` / `N` / `?` actors by
+  their kind's side (+0x6C of the kind record 0x578bf0 + 128 · kind: 16 enemy, 4 NPC). The PNG colours absolute height.
+  Limits: `__W` / `__C` sets are not drawn (meaning unconfirmed); .SOB objects at their file position (a moved / hidden
+  GoMesh is not tracked live); chests show opened or not; water and damage floors are not distinguished; the walkable
+  slope limit is a guess (|normal.y| ≥ 0.35).
+- **`rd search --settle N`**: client-side over the server's unchanged `explore` — every action gets a `.*N` tail (cells and
+  scores are settled states), the goal arrival goes through the hold tail (`hold=N hacts=0:1` = N idle frames, goal and
+  avoid judged; an explicit `--hold` keeps its own), and with `--score` the best cell is re-run N more idle frames with
+  `--avoid` (fires → WARNING, `--apply-best` refuses). Measured [RD wm1, map 64, NE pad]: `-px` with `--settle 0` → best
+  cell mid-air over the pit (map 65 ~10 frames later); `--settle 90` → its best cell still falling past the tail (caught
+  by the check, not applied); `--settle 30` + `py < -4.5` in `--avoid` → goal `px < 5` reached standing, 1274 frames.
+  A server-side settle (score judged after N idle frames without lengthening the actions) would be cheaper: open below.
 - No bunker, no standalone, no `zones`/`text`/`accept`/`port`, no API-billed agent; `look`/`strip` are real-device
   replays (headless has no pixels). `rd map R names|exits|actors|dialog` reads Ys VI's tables (the map records 0x578bfc,
   the entries 0x57980c, the actor / dialog pools 0x559d38); `rd walk R X Z` steers through the arrows.
@@ -96,3 +118,6 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
 3. **RESULT lacks the serve `rng` fold** (`rng32`: MT index ⊕ state word): `--real` compares `frame` + `mt` only. Add
    `rng=%08x` (rng32 moved to a shared place) to the RESULT line.
 4. **Screen text**: `text` answers n=0 (the text layout `0x4dfcd0` is where strings would be captured).
+5. **Settle in `explore`** (optional): `settle=N` — record a cell / score / goal arrival after N idle frames from a savestate
+   of the action's end, without the action itself carrying the tail (rd's `--settle` lengthens every action instead, and
+   the chained actions of one expansion each wait N frames).

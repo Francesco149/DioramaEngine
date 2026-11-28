@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1902 functions / 738,035 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.97% of bytes); 1546 with an rhost hook.
+**2155 functions / 788,229 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (82.20% of bytes); 1546 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1475,7 +1475,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d2f50` | `grow_4D2F50` | 196 | `nnk_grow` | src/nnk.c, src/nnk.h |
 | `0x4d3020` | `nnk_slot_open_4D3020` | 127 | `nnk_slot_open` | src/nnk.c, src/nnk.h |
 | `0x4d30f0` | `nnk_release_4D30F0` | 173 | `nnk_release` | src/gminit.c, src/nnk.c, src/nnk.h |
-| `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/gsound.c, src/nnk.h |
+| `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/crt_core.c, src/crt_core.h, src/gsound.c, src/nnk.h |
 | `0x4d3240` | `nnk_read_4D3240` | 351 | `nnk_read` | src/nnk.c, src/nnk.h |
 | `0x4d33a0` | `sub_4D33A0` | 146 | `nnk_vfs_ctor` | src/gminit.c, src/gminit.h |
 | `0x4d3450` | `nnk_mount_base_4D3450` | 527 | `nnk_mount_base` | src/nnk.c, src/nnk.h |
@@ -1716,7 +1716,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e8b10` | `sub_4E8B10` | 215 | `anim_ctl_init` | src/gres.c, src/gres.h |
 | `0x4e8c00` | `PushPair_4E8C00` | 62 | `cpairs_push` | src/gcast.c, src/gcast.h |
 | `0x4e8c60` | `OctreeNode__Destroy_4E8C60` | 76 | `coct_free` | src/gres.c, src/gres.h |
-| `0x4e8cd0` | `Class_4E8CD0__Init_4E8CD0` | 9 |  | src/gres.c, src/gres.h |
+| `0x4e8cd0` | `Class_4E8CD0__Init_4E8CD0` | 9 |  | src/crt_core.c, src/crt_core.h, src/gres.c, src/gres.h |
 | `0x4e8d10` | `Table_4E9A50__sub_4E8D10` | 192 | `cbox_ends_in` | src/gcast.c, src/gcast.h |
 | `0x4e9090` | `sub_4E9090` | 911 | `cbox_seg` | src/gcast.c, src/gcast.h |
 | `0x4e9560` | `Parent4E9__ReleaseChild_4E9560` | 35 | `coct_tree_free` | src/gres.c, src/gres.h |
@@ -1808,33 +1808,286 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f4d30` | `sub_4F4D30` | 46 | `z_trees_fixed` | src/zinflate.c, src/zinflate.h |
 | `0x4f4d60` | `sub_4F4D60` | 302 | `z_flush` | src/zinflate.c, src/zinflate.h |
 | `0x4f4e90` | `sub_4F4E90` | 970 | `z_fast` | src/zinflate.c, src/zinflate.h |
+| `0x4f5c68` | `??_U@YAPAXI@Z` | 11 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4f5e66` | `??_V@YAXPAX@Z` | 11 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4f5f4d` | `??3@YAXPAX@Z` | 11 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4f6444` | `_sprintf` | 125 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f6600` | `_memcpy` | 869 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4f6966` | `__cfltcvt_init` | 96 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f69db` | `__fpmath` | 35 |  | src/crt_core.h, src/crt_start.c |
+| `0x4f6a50` | `_memset` | 122 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
-| `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt.c, src/crt.h |
+| `0x4f6bab` | `_atol` | 22 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4f6c1f` | `__crt_waiting_on_module_handle` | 48 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6c4f` | `__amsg_exit` | 41 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6c78` | `___crtCorExitProcess` | 43 |  | src/crt_core.c |
+| `0x4f6ca3` | `___crtExitProcess` | 23 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6cbb` | `__lockexit` | 9 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6cc4` | `__unlockexit` | 9 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6ccd` | `__initterm` | 29 |  | src/crt_core.c, src/crt_core.h, src/crt_start.c |
+| `0x4f6cea` | `initterm_e_4F6CEA` | 36 |  | src/crt_core.h, src/crt_start.c |
+| `0x4f6d86` | `__cinit` | 133 |  | src/crt_core.h, src/crt_start.c |
+| `0x4f6e0b` | `_doexit` | 300 |  | src/crt_core.c |
+| `0x4f6f37` | `_exit` | 22 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6f4d` | `__exit` | 22 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6f63` | `__cexit` | 15 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6f72` | `__c_exit` | 15 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6f81` | `__init_pointers` | 78 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f6fcf` | `LocaleUpdate4F6FCF` | 135 |  | src/crt_locale.c, src/crt_locale.h, src/crt_stdio.h |
+| `0x4f7067` | `__mbschr_l` | 188 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x4f7123` | `__mbschr` | 23 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x4f713a` | `__mbsrchr_l` | 188 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x4f71f6` | `__mbsrchr` | 23 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x4f720d` | `memcpy_s_4F720D` | 125 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4f76e2` | `__hw_cw` | 142 |  | src/crt_start.c |
+| `0x4f7853` | `___hw_cw_sse2` | 160 |  | src/crt_start.c |
+| `0x4f8054` | `__control87` | 783 |  | src/crt_core.h, src/crt_start.c |
+| `0x4f87c9` | `__get_printf_count_output` | 22 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f87fa` | `??2@YAPAXI@Z` | 100 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4f8b30` | `___initstdio` | 177 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8c01` | `LockBlockByPtr_4F8C01` | 65 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8c42` | `__lock_file2` | 50 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8c74` | `UnlockBlockByPtr_4F8C74` | 60 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8cb0` | `__unlock_file2` | 47 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8cdf` | `___ascii_stricmp` | 57 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4f8d18` | `__stricmp_l` | 213 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4f8ded` | `crt_stricmp_4F8DED` | 82 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4f8e3f` | `__fclose_nolock` | 119 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8eb6` | `_fclose` | 124 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8f32` | `__fsopen` | 196 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f8ff6` | `_fopen` | 23 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4f90ae` | `?_set_se_translator@@YAP6AXIPAU_EXCEPTION_POINTERS@@@ZP6AXI0@Z@Z` | 36 |  | src/crt_core.c, src/crt_core.h |
+| `0x4f9150` | `___freetlocinfo` | 329 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9299` | `___addlocaleref` | 143 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9328` | `___removelocaleref` | 153 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f93c1` | `__copytlocinfo_nolock` | 38 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f93e7` | `__updatetlocinfoEx_nolock` | 62 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9425` | `___updatetlocinfo` | 118 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9505` | `_sync_legacy_variables_lk` | 83 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f96d9` | `sub_4F96D9` | 3 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f96dc` | `__strcats` | 64 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f971c` | `___lc_strtolc` | 297 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9845` | `ApplyBlockArgs_4F9845` | 109 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f98b2` | `__setlocale_get_all` | 381 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9a2f` | `__expandlocale` | 561 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9c60` | `__setlocale_set_cat` | 770 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4f9f62` | `__setlocale_nolock` | 539 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4fa27d` | `_setlocale` | 323 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4fa3ed` | `__onexit_nolock` | 186 |  | src/crt_core.c |
+| `0x4fa4a7` | `InitRuntimeState_4FA4A7` | 49 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fa4d8` | `__onexit` | 60 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fa514` | `_atexit` | 23 |  | src/crt_core.c, src/crt_core.h |
 | `0x4fa710` | `__CIacos` | 79 |  | src/crtm.c, src/crtm.h |
 | `0x4fa860` | `__CIasin` | 79 |  | src/crtm.c, src/crtm.h |
+| `0x4fa970` | `_strrchr` | 45 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4fa9e0` | `__CIpow` | 84 |  | src/crtm.c, src/crtm.h |
+| `0x4fac2a` | `sub_4FAC2A` | 174 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fad2d` | `__aligned_free` | 26 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fad47` | `sub_4FAD47` | 23 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fb061` | `_malloc` | 202 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fb12b` | `_srand` | 18 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fb13d` | `NextRandom_4FB13D` | 34 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fb15f` | `_free` | 142 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fb1ed` | `StridedIterate_4FB1ED` | 101 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4fb2c2` | `??_M@YGXPAXIHP6EX0@Z@Z` | 99 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4fb33a` | `crt_atan2_4FB33A` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fb86c` | `_itoa_4FB86C` | 42 |  | src/gplitem.c, src/gplitem.h |
+| `0x4fb9b0` | `_strchr` | 190 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4fbd4a` | `__CIfmod` | 10 |  | src/crt.c, src/crt.h |
+| `0x4fbd72` | `sub_4FBD72` | 15 |  | src/crt_core.c |
+| `0x4fbd81` | `ReportStackFailure_4FBD81` | 296 |  | src/crt_core.c, src/crt_core.h, src/crt_locale.h |
+| `0x4fbee8` | `__invalid_parameter` | 38 |  | src/crt_core.c, src/crt_core.h |
 | `0x4fbf30` | `swap_4FBF30` | 34 |  | src/crt.c |
 | `0x4fbf60` | `shortsort_4FBF60` | 131 |  | src/crt.c |
 | `0x4fbff0` | `crt_qsort_4FBFF0` | 589 | `crt_qsort` | src/crt.c, src/crt.h |
 | `0x4fc280` | `_atan` | 282 |  | src/crtm.c, src/crtm.h |
+| `0x4fc56d` | `RuntimeGuard_4FC56D` | 37 |  | src/crt_start.c |
+| `0x4fc5dd` | `___tmainCRTStartup` | 382 |  | src/crt_core.h, src/crt_start.c |
+| `0x4fc75b` | `EntryPoint_4FC75B` | 10 |  | src/crt_core.h, src/crt_start.c |
+| `0x4fca3e` | `?strtoxl@@YAKPAUlocaleinfo_struct@@PBDPAPBDHH@Z` | 559 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4fcc6d` | `LocaleHandlerDispatch_4FCC6D` | 43 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4fccfe` | `InvalidParameterDispatch_4FCCFE` | 63 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fcd43` | `sub_4FCD43` | 15 |  | src/crt_core.c |
+| `0x4fcd52` | `?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z` | 54 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fcd9e` | `InvokeResolvedCallback_4FCD9E` | 40 |  | src/crt_core.h, src/crt_heap.c |
 | `0x4fcf08` | `ValidateMask_4FCF08` | 37 |  | src/mbcs.h, src/nnk.c |
 | `0x4fcf70` | `__CIlog` | 59 |  | src/crtm.c, src/crtm.h |
-| `0x5019c2` | `__get_sse2_info_5019C2` | 98 |  | src/crtm.c |
+| `0x4fd08d` | `__tolower_l` | 277 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4fd28a` | `RuntimeExit_4FD28A` | 60 |  | src/crt_core.h, src/crt_thread.c |
+| `0x4fd2c7` | `DispatchThenExit_4FD2C7` | 65 |  | src/crt_thread.c |
+| `0x4fd308` | `__threadstartex@4` | 130 |  | src/crt_core.h, src/crt_thread.c |
+| `0x4fd38b` | `__beginthreadex` | 176 |  | src/crt_core.h, src/crt_thread.c |
+| `0x4fd4c6` | `__fread_nolock_s` | 522 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fd6ed` | `_fread_s` | 150 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fd783` | `_fread` | 29 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fd7a0` | `__fseek_nolock` | 138 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fd82a` | `_fseek` | 133 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fd8af` | `__ftell_nolock` | 413 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fda4c` | `_ftell` | 110 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x4fdad0` | `__freea` | 32 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fdf16` | `StreamGuard_4FDF16` | 94 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4fdf74` | `AllocationFailureWrapper_4FDF74` | 64 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fdfc0` | `_strlen` | 139 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4fe4c0` | `_strcmp` | 136 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4fe680` | `__NMSG_WRITE` | 427 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe851` | `EnsureRuntimeFlags_4FE851` | 57 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe8a4` | `__encode_pointer` | 114 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe916` | `__encoded_null` | 9 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe91f` | `__decode_pointer` | 114 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe991` | `___crtTlsAlloc@4` | 9 |  | src/crt_core.c |
+| `0x4fe99a` | `InvokeTlsCallback_4FE99A` | 26 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe9b4` | `sub_4FE9B4` | 6 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe9ba` | `___set_flsgetvalue` | 52 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fe9ee` | `InvokeTlsFallback_4FE9EE` | 29 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fea0b` | `TlsCleanup_4FEA0B` | 61 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fea48` | `__initptd` | 231 |  | src/crt_core.c, src/crt_core.h |
+| `0x4feb2f` | `__getptd_noexit` | 121 |  | src/crt_core.c, src/crt_core.h |
+| `0x4feba8` | `__getptd` | 26 |  | src/crt_core.c, src/crt_core.h |
+| `0x4febc2` | `__freefls@4` | 303 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fecf1` | `__freeptd` | 110 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fed6b` | `__mtinit` | 397 |  | src/crt_core.c, src/crt_core.h |
+| `0x4feef8` | `___getlocaleinfo` | 383 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x4ff077` | `sub_4FF077` | 15 |  | src/crt_core.c |
+| `0x5002f1` | `__initp_eh_hooks` | 17 |  | src/crt_core.c |
+| `0x5005c6` | `_write_char` | 51 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x5005f9` | `_write_multi_char` | 38 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x50061f` | `_write_string` | 77 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x5006a6` | `__output_l` | 2935 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x50123e` | `__get_errno_from_oserr` | 66 |  | src/crt_core.c, src/crt_core.h |
+| `0x501280` | `__errno` | 19 |  | src/crt_core.c, src/crt_core.h |
+| `0x501293` | `___doserrno` | 19 |  | src/crt_core.c, src/crt_core.h |
+| `0x5012a6` | `__dosmaperr` | 35 |  | src/crt_core.c, src/crt_core.h |
+| `0x501808` | `_fastcopy_I` | 135 |  | src/crt_mem.c |
+| `0x50188f` | `__VEC_memcpy` | 227 |  | src/crt_mem.c |
+| `0x501972` | `_has_osfxsr_set` | 80 |  | src/crt_start.c |
+| `0x5019c2` | `__get_sse2_info_5019C2` | 98 |  | src/crt_core.h, src/crt_start.c, src/crtm.c |
+| `0x501a24` | `sub_501A24` | 13 |  | src/crt_core.h, src/crt_start.c |
+| `0x502569` | `ResolveTable_502569` | 33 |  | src/crt_start.c |
+| `0x50258a` | `StackCheck_50258A` | 43 |  | src/crt_start.c |
+| `0x5025f3` | `ProcessorFeatureDispatch_5025F3` | 41 |  | src/crt_start.c |
+| `0x50261c` | `_fastzero_I` | 87 |  | src/crt_mem.c |
+| `0x502673` | `__VEC_memzero` | 143 |  | src/crt_mem.c |
+| `0x502a2a` | `__mtinitlocks` | 75 |  | src/crt_core.c, src/crt_core.h |
+| `0x502a75` | `__mtdeletelocks` | 87 |  | src/crt_core.c, src/crt_core.h |
+| `0x502acc` | `__unlock` | 23 |  | src/crt_core.c, src/crt_core.h |
+| `0x502afb` | `__mtinitlocknum` | 195 |  | src/crt_core.c, src/crt_core.h |
+| `0x502bbe` | `EnterLockSlot_502BBE` | 51 |  | src/crt_core.c, src/crt_core.h |
+| `0x502bf1` | `InitTableDispatch_502BF1` | 38 |  | src/crt_start.c |
+| `0x502c17` | `sub_502C17` | 38 |  | src/crt_start.c |
+| `0x502c40` | `__ValidateImageBase` | 53 |  | src/crt_start.c |
+| `0x502c80` | `__FindPESection` | 68 |  | src/crt_start.c |
+| `0x502cd0` | `__IsNonwritableInCurrentImage` | 189 |  | src/crt_core.h, src/crt_start.c |
+| `0x503162` | `SetRuntimeState_503162` | 30 |  | src/crt_core.c |
+| `0x50365e` | `sub_50365E` | 15 |  | src/crt_core.c |
+| `0x503775` | `sub_503775` | 15 |  | src/crt_core.c |
+| `0x503784` | `GuardedNoMemoryCall_503784` | 96 |  | src/crt_core.c, src/crt_core.h |
+| `0x5037e4` | `CPtoLCID_5037E4` | 47 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503813` | `setSBCS_503813` | 100 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503877` | `setSBUpLow_503877` | 403 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503a0a` | `___updatetmbcinfo_503A0A` | 164 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503aae` | `getSystemCP_503AAE` | 124 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503b2a` | `__setmbcp_nolock_503B2A` | 485 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503d4d` | `_setmbcp_503D4D` | 362 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x503ee7` | `EnsureRuntimeInitialized_503EE7` | 30 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x504275` | `_strcpy_s` | 104 |  | src/crt_core.h, src/crt_mem.c |
+| `0x5042dd` | `__controlfp_s` | 108 |  | src/crt_core.h, src/crt_start.c |
+| `0x504409` | `___set_fpsr_sse2` | 114 |  | src/crt_start.c |
+| `0x504720` | `__ioinit` | 596 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x5049c2` | `InvalidParameterDispatch_5049C2` | 50 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x504c07` | `__malloc_crt` | 69 |  | src/crt_core.h, src/crt_heap.c |
+| `0x504c4c` | `__calloc_crt` | 76 |  | src/crt_core.h, src/crt_heap.c |
+| `0x504c98` | `__realloc_crt` | 78 |  | src/crt_core.h, src/crt_heap.c |
+| `0x504dd7` | `cleanup_504DD7` | 104 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x504fbd` | `ReleaseSlot_504FBD` | 156 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x505059` | `__close` | 205 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x505126` | `ClearRuntimeFlags_505126` | 49 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x505157` | `__openfile` | 713 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x505420` | `__getstream` | 312 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x5056da` | `__get_lc_time` | 1051 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x505af5` | `___free_lc_time` | 405 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x505c8a` | `___init_time` | 121 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x505d36` | `___free_lconv_num` | 69 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x505d7b` | `___init_numeric` | 458 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x505f78` | `___free_lconv_mon` | 142 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x506006` | `___init_monetary` | 710 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x5062cc` | `___init_ctype` | 930 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x5077dd` | `_strcat_s` | 116 |  | src/crt_core.h, src/crt_mem.c |
+| `0x507860` | `_strcspn` | 70 |  | src/crt_core.h, src/crt_mem.c |
+| `0x5078a6` | `_strncpy_s` | 181 |  | src/crt_core.h, src/crt_mem.c |
+| `0x50795b` | `TranslateName_50795B` | 98 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x5079d1` | `_ProcessCodePage_5079D1` | 164 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507a75` | `TestDefaultCountry_507A75` | 36 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507a99` | `LcidFromHexString_507A99` | 52 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507acd` | `GetPrimaryLen_507ACD` | 27 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507ae8` | `CountryEnumProc_507AE8` | 152 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507b80` | `TestDefaultLanguage_507B80` | 116 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507bf4` | `LangCountryEnumProc_507BF4` | 466 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507dc6` | `LanguageEnumProc_507DC6` | 193 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507eb3` | `GetLcidFromLangCountry_507EB3` | 103 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507f1a` | `GetLcidFromLanguage_507F1A` | 60 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x507f56` | `___get_qualified_locale_507F56` | 497 |  | src/crt_locale.c, src/crt_locale.h |
+| `0x5096bd` | `_memcmp` | 5632 |  | src/crt_core.h, src/crt_mem.c |
+| `0x50ad3d` | `__crtGetStringTypeA_stat_50AD3D` | 442 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x50aef7` | `__crtGetStringTypeA_50AEF7` | 66 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x50af39` | `_strncmp` | 192 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x50b000` | `_strpbrk` | 64 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x50b040` | `__msize` | 163 |  | src/crt_core.h, src/crt_heap.c |
 | `0x50b111` | `___libm_error_support` | 636 |  | src/crtm.c |
-| `0x50b3c1` | `__sse2_mathfcns_init` | 20 |  | src/crtm.c |
+| `0x50b3c1` | `__sse2_mathfcns_init` | 20 |  | src/crt_core.h, src/crt_start.c, src/crtm.c |
 | `0x50b4d0` | `__CIacos_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x50b4ee` | `start_6` | 1334 |  | src/crtm.c, src/crtm.h |
 | `0x50bdf0` | `__CIasin_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x50be0e` | `start_7` | 1378 |  | src/crtm.c, src/crtm.h |
 | `0x50c370` | `__CIpow_pentium4` | 25 |  | src/crtm.c, src/crtm.h |
 | `0x50c389` | `__pow_pentium4` | 2872 |  | src/crtm.c, src/crtm.h |
+| `0x50e45f` | `__heap_init` | 48 |  | src/crt_core.h, src/crt_heap.c |
+| `0x50f4cc` | `__isctype_l` | 184 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x5110ab` | `sub_5110AB` | 8 |  | src/crt_core.c |
 | `0x5112a0` | `__CIatan_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x5112be` | `start_8` | 717 |  | src/crtm.c, src/crtm.h |
+| `0x5116a3` | `sub_5116A3` | 14 |  | src/crt_core.h, src/crt_start.c |
+| `0x5116b1` | `ScanLeadAndQuote_5116B1` | 95 |  | src/crt_core.h, src/crt_start.c |
+| `0x511710` | `__setenvp` | 222 |  | src/crt_core.h, src/crt_start.c |
+| `0x5117fd` | `ParseCmdline_5117FD` | 410 |  | src/crt_start.c |
+| `0x511997` | `_setargv_511997` | 187 |  | src/crt_core.h, src/crt_start.c |
+| `0x511a52` | `__crtGetEnvironmentStringsA_511A52` | 311 |  | src/crt_core.h, src/crt_start.c |
+| `0x511b89` | `___security_init_cookie` | 150 |  | src/crt_core.h, src/crt_start.c |
+| `0x511e43` | `__crtLCMapStringA_stat_511E43` | 933 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x5121e8` | `__crtLCMapStringA_5121E8` | 69 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x512250` | `__CIlog_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x51226e` | `start_9` | 590 |  | src/crtm.c, src/crtm.h |
+| `0x5124c0` | `CtypeFlagQuery_5124C0` | 56 |  | src/crt_ctype.c, src/crt_locale.h, src/crt_stdio.h |
+| `0x5127ab` | `__filbuf` | 299 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x5128d6` | `__read_nolock` | 1474 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x512e98` | `__read` | 253 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x512f95` | `SeekSlotClear_512F95` | 117 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51300a` | `__lseek` | 220 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x513151` | `__calloc_impl` | 286 |  | src/crt_core.h, src/crt_heap.c |
+| `0x51874a` | `__set_error_mode` | 75 |  | src/crt_core.c, src/crt_core.h |
+| `0x51892e` | `CtypeMaskQuery_51892E` | 81 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51897f` | `CtypeFastQuery_51897F` | 46 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x518e00` | `LocaleInfoQuery_518E00` | 52 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x518e34` | `?__crtGetLocaleInfoA_stat@@YAHPAUlocaleinfo_struct@@KKPADHH@Z` | 319 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x518f73` | `GuardedCall_518F73` | 61 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51911f` | `SeekSlot_51911F` | 133 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x519acc` | `StreamBufferInit_519ACC` | 73 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x51c438` | `_realloc` | 539 |  | src/crt_core.h, src/crt_heap.c |
+| `0x51c7af` | `AdoptStdHandle_51C7AF` | 129 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51c830` | `__free_osfhnd` | 134 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51c8b6` | `__get_osfhandle` | 119 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51c92d` | `___lock_fhandle` | 160 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51c9cd` | `__unlock_fhandle` | 39 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51c9f4` | `__alloc_osfhnd` | 410 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51cca4` | `__tsopen_nolock` | 1823 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51d479` | `__sopen_helper` | 204 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51d577` | `__sopen_s` | 32 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x51e2d7` | `xtoa_s_51E2D7` | 221 |  | src/crt_stdio.c, src/crt_stdio.h |
+| `0x51e3b4` | `_itoa_s_51E3B4` | 42 |  | src/crt_locale.h, src/crt_stdio.c, src/crt_stdio.h |
+| `0x51e56b` | `GetLocaleAnsiCodePage_51E56B` | 73 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51e5b4` | `ConvertCodePage_51E5B4` | 436 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51fe01` | `?x_ismbbtype_l@@YAHPAUlocaleinfo_struct@@IHH@Z` | 83 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x52000d` | `__ismbblead` | 24 |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x521280` | `InvalidParameterDispatch_521280` | 57 |  | src/crt_lowio.c, src/crt_stdio.h |
 | `0x529750` | `rdata_ref_00529750` | 12 |  | src/gminit.c, src/gminit.h |
 | `0x529780` | `rdata_ref_00529780` | 12 |  | src/gminit.c |
 | `0x529790` | `rdata_ref_00529790` | 12 |  | src/gminit.c |

@@ -13,7 +13,8 @@ rebuilt by replaying it.
     rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. | mark | diff
     rd scan R --from F [--to T] --watch EXPR,.. [--every N] [--changes] [--where EXPR] [--at-run RUN] [--fresh]
     rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
-    rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--apply|--apply-best [--min-score X]] [-j N]
+    rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--settle N] [--apply|--apply-best [--min-score X]] [-j N]
+    rd map R [--radius U] [--png]  the walk map (room collision, exits, chests, actors) | rd map R names|exits|actors|dialog
     rd look R [--at F,F..]      rd strip R --from F --to F [--every N]    pictures: a real-device replay (Windows queue)
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
     rd endsave R                the FALCOM\ys6_win tree (saves) this run's session holds → save:DIGEST for the next run
@@ -1935,6 +1936,9 @@ MAPS_VA, MAP_REC, MAP_NAME = 0x578bfc, 232, 0x54            # the map records (g
 ENTRIES_VA, ENTRY_REC, ENTRY_MAX = 0x57980c, 252, 32        # the map's entries (gregion.h gentry): exits, kill zones
 POOLS_VA, POOL_REC = 0x559d38, 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
 GP_ACTOR, GP_WNDDIALOG = 0, 18
+MAP_DIR = 4                                                   # the map record's directory ("s_20\\s_2007\\": gload.h)
+KINDS_VA, KIND_REC = 0x578bf0, 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
+SIDES = {2: "player", 4: "npc", 16: "enemy"}
 
 
 def ram_bytes(lv, va, n):
@@ -1943,6 +1947,38 @@ def ram_bytes(lv, va, n):
 
 def cstr(b):
     return b.split(b"\0")[0].decode("cp932", errors="replace")
+
+
+def map_exits(lv, f32, u32):
+    """this map's entries table (0x57980c): [(index, on, next, kind, kill, origin, box)] up to the first bad record"""
+    base = u32(ENTRIES_VA)
+    if not base:
+        return None
+    b, out = ram_bytes(lv, base, ENTRY_REC * ENTRY_MAX), []
+    for i in range(ENTRY_MAX):
+        e = b[i * ENTRY_REC:(i + 1) * ENTRY_REC]
+        on, nxt, kind, kill = e[4], struct.unpack_from("<i", e, 0x40)[0], struct.unpack_from("<i", e, 0x44)[0], e[0x38]
+        if on not in (0, 1) or not -2 <= nxt < 400:
+            break
+        out.append((i, on, nxt, kind, kill, [f32(e, 0x20 + 4 * k) for k in range(3)], [f32(e, 8 + 4 * k) for k in range(6)], f32(e, 0x30)))
+    return out
+
+
+def map_actors(lv, f32, u32):
+    """the live actors (pool 0): [(object, kind, state, (x, y, z), hp, kind name, side)]; side 16 = enemy, 4 = NPC, 2 = Adol
+    (the kind's record 0x578bf0 + 128 · kind: name +0, side +0x6C)"""
+    pool = POOLS_VA + POOL_REC * GP_ACTOR
+    live, n = u32(pool + 8), u32(pool + 0xC)
+    kinds = u32(KINDS_VA)
+    ptrs = [int.from_bytes(b[k:k + 4], "little") for b in [ram_bytes(lv, live, 4 * n)] for k in range(0, 4 * n, 4)] if n else []
+    out = []
+    for p in ptrs:
+        o = ram_bytes(lv, p, 0x170)
+        kind = struct.unpack_from("<i", o, 0x164)[0]
+        rec = ram_bytes(lv, kinds + KIND_REC * kind, KIND_REC) if kinds and 0 <= kind < 1024 else b""
+        out.append((p, kind, o[0x11], (f32(o, 0x50), f32(o, 0x54), f32(o, 0x58)), f32(o, 0xd8),
+                    cstr(rec[:0x30]) if rec else "?", struct.unpack_from("<i", rec, 0x6C)[0] if rec else -1))
+    return out
 
 
 def cmd_map(a):
@@ -1959,31 +1995,21 @@ def cmd_map(a):
         for i in range(lo, hi):
             print(f"  {i:4d}  {cstr(ram_bytes(lv, base + MAP_REC * i + MAP_NAME, 64))}")
     elif a.what == "exits":
-        base = u32(ENTRIES_VA)
-        if not base:
+        ex = map_exits(lv, f32, u32)
+        if ex is None:
             raise SystemExit("no entries table (0x57980c = 0: no map loaded)")
-        b = ram_bytes(lv, base, ENTRY_REC * ENTRY_MAX)
         print("  #  next  kind kill  origin (x, y, z)              x range           z range          angle")
-        for i in range(ENTRY_MAX):
-            e = b[i * ENTRY_REC:(i + 1) * ENTRY_REC]
-            on, nxt, kind, kill = e[4], struct.unpack_from("<i", e, 0x40)[0], struct.unpack_from("<i", e, 0x44)[0], e[0x38]
-            if on not in (0, 1) or not -2 <= nxt < 400:
-                break
+        for i, on, nxt, kind, kill, org, box, ang in ex:
             if not on and not a.all:
                 continue
-            box, org = [f32(e, 8 + 4 * k) for k in range(6)], [f32(e, 0x20 + 4 * k) for k in range(3)]
             print(f"  {i:2d} {nxt:5d} {kind:5d} {kill:4d}  ({org[0]:7.1f}, {org[1]:6.1f}, {org[2]:7.1f})   "
                   f"[{org[0] + box[0]:7.1f}, {org[0] + box[3]:7.1f}]  [{org[2] + box[2]:7.1f}, {org[2] + box[5]:7.1f}]  "
-                  f"{f32(e, 0x30):.3g}" + ("" if on else "  (off)"))
+                  f"{ang:.3g}" + ("" if on else "  (off)"))
     elif a.what == "actors":
-        pool = POOLS_VA + POOL_REC * GP_ACTOR
-        live, n = u32(pool + 8), u32(pool + 0xC)
-        print(f"  {n} live actors (pool {pool:#x})\n   i  object    kind  state  pos (x, y, z)                hp")
-        ptrs = [int.from_bytes(x, "little") for x in (lambda b: [b[k:k + 4] for k in range(0, len(b), 4)])(ram_bytes(lv, live, 4 * n))] if n else []
-        for i, p in enumerate(ptrs):
-            o = ram_bytes(lv, p, 0x170)
-            print(f"  {i:2d} {p:08x} {struct.unpack_from('<i', o, 0x164)[0]:5d} {o[0x11]:5d}  ({f32(o, 0x50):7.1f}, {f32(o, 0x54):6.1f}, "
-                  f"{f32(o, 0x58):7.1f})  {f32(o, 0xd8):.4g}")
+        acts = map_actors(lv, f32, u32)
+        print(f"  {len(acts)} live actors (pool {POOLS_VA + POOL_REC * GP_ACTOR:#x})\n   i  object    kind  state  pos (x, y, z)                hp     kind name (side)")
+        for i, (p, kind, state, pos, hp, kname, side) in enumerate(acts):
+            print(f"  {i:2d} {p:08x} {kind:5d} {state:5d}  ({pos[0]:7.1f}, {pos[1]:6.1f}, {pos[2]:7.1f})  {hp:<6.4g} {kname} ({SIDES.get(side, side)})")
     elif a.what == "dialog":
         pool = POOLS_VA + POOL_REC * GP_WNDDIALOG
         n = u32(pool + 0xC)
@@ -1995,7 +2021,42 @@ def cmd_map(a):
             print(f"  GoWndDialog {w:08x}: {cnt} entries, cursor {curs}")
             for k in range(min(cnt, 16)):
                 print(f"  {'>' if k == curs else ' '}{k:2d} {cstr(ram_bytes(lv, w + 0x160 + 348 * k, 120))}")
+    else:                                                       # floor: the walk map
+        walk_map(r, lv, a, cur, f32, u32)
     r.close()
+
+
+def walk_map(r, lv, a, cur, f32, u32):
+    """rd map R [floor]: the room's .YCO solid set (walkmap.py) around the player, with exits, chests, actors"""
+    import walkmap as WM
+    m, px, py, pz = (float(v) for v in cur)
+    mapdir = cstr(ram_bytes(lv, u32(MAPS_VA) + MAP_REC * int(m) + MAP_DIR, 64))
+    if not mapdir:
+        raise SystemExit(f"map {fmt(cur[0])} has no directory (no room loaded?)")
+    geo = WM.room(mapdir, GAME_LOCAL)
+    acts = []
+    for p, kind, state, pos, hp, kname, side in map_actors(lv, f32, u32):
+        if kind == 13:
+            continue
+        cls = {16: "M", 4: "N"}.get(side, "?")
+        acts.append((pos[0], pos[1], pos[2], cls, f"kind {kind} {kname} hp {hp:.4g} state {state}"))
+    exits = []
+    for i, on, nxt, kind, kill, org, box, ang in map_exits(lv, f32, u32) or []:
+        if on and not kill:
+            exits.append((org[0] + box[0], org[0] + box[3], org[2] + box[2], org[2] + box[5],
+                          f"{i} → map {nxt}  x [{org[0] + box[0]:.1f}, {org[0] + box[3]:.1f}] z [{org[2] + box[2]:.1f}, {org[2] + box[5]:.1f}]"))
+    center = tuple(float(v) for v in a.center.split(",")) if a.center else None
+    lines, legend = WM.grid(geo, (px, py, pz), acts, exits, step=a.step, radius=a.radius, width=a.width, center=center)
+    print(f"  room {geo['dir']} ({len(geo['tris'])} collision triangles, {geo['objects']} .SOB objects added); "
+          f"heights relative to Adol's floor y {WM.feet(geo, px, py, pz):.2f}")
+    print("\n".join(lines))
+    print("  " + WM.GLYPHS)
+    for ln in legend:
+        print("  " + ln)
+    if a.png is not None:
+        out = a.png or os.path.join(r.dir, "view", f"map-{int(m)}-f{r.movie.frame}.png")
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        print(f"  png: {WM.png(geo, (px, py, pz), acts, exits, out, scale=a.scale)}  (Read it: colour = absolute height, legend top left)")
 
 
 def cmd_walk(a):
@@ -2180,6 +2241,15 @@ def cmd_search(a):
         raise SystemExit("--min-score goes with --score EXPR --apply-best")
     if a.apply_best:
         a.apply = True
+    if a.settle:
+        if a.settle < 0:
+            raise SystemExit("--settle N: N ≥ 0 frames")
+        # every macro-action ends with N idle frames, so each cell (and its --score) is the state N frames after the
+        # action's inputs end (knockback, falls, landings done); a goal arrival counts only after N more idle frames
+        # with --avoid clear (the server's hold tail: = --hold N --hold-actions "."; an explicit --hold keeps its own)
+        a.actions = [f"{x} .*{a.settle}" for x in (a.actions or DEFAULT_ACTIONS)]
+        if not a.hold:
+            a.hold, a.hold_actions, a.hold_no_goal = a.settle, ["."], False
     r = Run(a.run)
     if not a.cell:
         a.cell = r.vars.defs.get("_cell", {}).get("expr") or "(map, px // 1, pz // 1, menu)"
@@ -2296,7 +2366,22 @@ def search_body(r, lv, a, P, st):
                           "progress at all. Make the map part of the score or the goal (e.g. a stepping-stone goal `map != "
                           f"{fmt(m0)}`), or --avoid \"map != {fmt(m0)}\"")
                 low = a.min_score is not None and bs < a.min_score
-                if a.apply_best and not low:
+                doomed = False
+                if a.settle:                            # the cell is N idle frames past its last input; look N more
+                    sid2 = r.snap()
+                    cmd = f"run 0:{a.settle}" + (f" a={lv.prog(P['avoid'])}" if P["avoid"] else "")
+                    kk = Live.kv(lv.cmd(cmd))
+                    s2 = r.ev(a.score)[0]
+                    doomed = kk.get("stop") == "avoid"
+                    if doomed:
+                        print(f"  WARNING: from the best cell, --avoid fires {kk['ran']} idle frames later (a fall / hit the "
+                              f"{a.settle}-frame settle did not outlast): a longer --settle, or --avoid the fall itself (e.g. "
+                              "`py < LEVEL`)" + (" — NOT applied" if a.apply_best else ""))
+                    else:
+                        print(f"  settle check: {a.settle} more idle frames from the best cell: --avoid clear, score {fmt(s2)}")
+                    lv.cmd(f"restore {sid2}", check=False)
+                    lv.cmd(f"free {sid2}", check=False)
+                if a.apply_best and not low and not doomed:
                     lv.cmd(f"free {sid}", check=False)
                     st["applied"] = True
                     r.sync_movie()
@@ -2306,10 +2391,10 @@ def search_body(r, lv, a, P, st):
                 lv.cmd(f"free {sid}", check=False)
                 if not rr.startswith("ok"):
                     raise SystemExit(f"search: could not return to the start after measuring the best path: {rr}")
-                if a.apply_best:
+                if a.apply_best and low:
                     print(f"  NOT applied: best score {fmt(bs)} < --min-score {fmt(a.min_score)} (the run stays at the start)")
-                print(f"  path to it: {spec if len(spec) < 600 else spec[:600] + ' …'}\n  (--apply-best plays it"
-                      + ("" if a.min_score is None else f" when the best score reaches --min-score {fmt(a.min_score)}") + ")")
+                print(f"  path to it: {spec if len(spec) < 600 else spec[:600] + ' …'}" + ("" if a.apply_best else "\n  (--apply-best plays it"
+                      + ("" if a.min_score is None else f" when the best score reaches --min-score {fmt(a.min_score)}") + ")"))
         r.sync_movie()
         return 1
     frames, k, tag = min(found, key=lambda x: x[0])
@@ -2318,7 +2403,10 @@ def search_body(r, lv, a, P, st):
           + (f", best of {len(found)}/{len(results)} sessions [{tag}]" if len(results) > 1 else "") + ")")
     if k.get("arrive"):
         hs = (a.hold_actions or HOLD_ACTIONS)[int(k.get("tail", 0))]
-        print(f"  goal reached at +{k['arrive']}, then held {a.hold} ticks on hold action {hs!r} (the path includes them)")
+        if a.settle and a.hold_actions == ["."]:
+            print(f"  goal reached at +{k['arrive']} and still held {a.hold} idle frames later (--settle; the path includes them)")
+        else:
+            print(f"  goal reached at +{k['arrive']}, then held {a.hold} ticks on hold action {hs!r} (the path includes them)")
     hold_report(results, a)
     print(f"  path: {spec if len(spec) < 900 else spec[:900] + ' …'}")
     if a.save:
@@ -2668,6 +2756,8 @@ def main():
     p.add_argument("--score"); p.add_argument("--greed", type=float, default=3.0); p.add_argument("--apply-best", action="store_true")
     p.add_argument("--min-score", type=float, help="--apply-best only when the best cell's score is at least this")
     p.add_argument("--hold", type=int, default=0); p.add_argument("--hold-actions", nargs="+"); p.add_argument("--hold-no-goal", action="store_true")
+    p.add_argument("--settle", type=int, default=0, help="judge every cell / score / goal N idle frames after the inputs end "
+                   "(each action gets a `.*N` tail; a goal arrival must still hold N idle frames later)")
     p.set_defaults(fn=cmd_search)
     p = sp.add_parser("look"); p.add_argument("run"); p.add_argument("--at"); p.set_defaults(fn=cmd_look)
     p = sp.add_parser("strip"); p.add_argument("run"); p.add_argument("--from", dest="frm", type=int, required=True); p.add_argument("--to", type=int)
@@ -2680,9 +2770,16 @@ def main():
     sp.add_parser("ls").set_defaults(fn=cmd_ls)
     p = sp.add_parser("wait", help="the rest of a PENDING command's output (same budget)"); p.add_argument("job")
     p.set_defaults(fn=lambda a: JOB.wait(a.job, call_budget(), hint=f"rd wait {a.job}"))
-    p = sp.add_parser("map", help="names [--lo --hi] | exits [--all] | actors | dialog")
-    p.add_argument("run"); p.add_argument("what", choices=("names", "exits", "actors", "dialog"))
-    p.add_argument("--lo", type=int); p.add_argument("--hi", type=int); p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_map)
+    p = sp.add_parser("map", help="[floor] (the walk map) | names [--lo --hi] | exits [--all] | actors | dialog")
+    p.add_argument("run"); p.add_argument("what", nargs="?", default="floor", choices=("floor", "names", "exits", "actors", "dialog"))
+    p.add_argument("--lo", type=int); p.add_argument("--hi", type=int); p.add_argument("--all", action="store_true")
+    p.add_argument("--step", type=float, default=1.0, help="floor: units per cell (raised to fit --width)")
+    p.add_argument("--radius", type=float, help="floor: a window of ± this many units around Adol (or --center)")
+    p.add_argument("--center", help="floor: X,Z the window is centred on (default Adol)")
+    p.add_argument("--width", type=int, default=120, help="floor: at most this many columns")
+    p.add_argument("--png", nargs="?", const="", default=None, help="floor: also a PNG (default the run's view/map-M-fF.png)")
+    p.add_argument("--scale", type=float, default=8.0, help="floor: PNG pixels per unit")
+    p.set_defaults(fn=cmd_map)
     p = sp.add_parser("walk"); p.add_argument("run"); p.add_argument("x", type=float); p.add_argument("z", type=float)
     p.add_argument("--n", type=int, default=600); p.add_argument("--tol", type=float, default=0.5); p.add_argument("--dead", type=float, default=0.3)
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch"); p.add_argument("--every", type=int, default=0)
@@ -2691,7 +2788,7 @@ def main():
     argv, i = [], 1
     while i < len(sys.argv):
         t = sys.argv[i]
-        if t in ("--goal", "--avoid", "--until", "--score", "--cell", "--watch", "--expr", "--where") and i + 1 < len(sys.argv) \
+        if t in ("--goal", "--avoid", "--until", "--score", "--cell", "--watch", "--expr", "--where", "--center") and i + 1 < len(sys.argv) \
                 and sys.argv[i + 1].startswith("-") and not sys.argv[i + 1].startswith("--"):
             argv.append(f"{t}={sys.argv[i + 1]}"); i += 2
         else:
