@@ -9,7 +9,9 @@ argument dwords then runs at sp = entry − depth + 4n (rh_hooks.c gate_call's `
 ESP is propagated along the control flow (both arms of a jcc, jmp targets, switch tables, fall-through after calls) as
 every (address, depth) pair reachable — MSVC defers cdecl argument pops, so one address can be reached at several depths:
 such call sites are marked SEVERAL (a gate there needs the path); a callee's own `ret N` (read from its bytes) is credited
-after the call; indirect calls are assumed to pop nothing unless --pops SITE=N; `and esp` restarts from the aligned base.
+after the call; an indirect call (`call reg`, `call [mem]`: COM methods, imports, function pointers) pops what was pushed
+since the previous call or branch on the path unless an `add esp` follows it (cdecl) — --pops SITE=N overrides, --no-infer turns
+the inference off (2026-11-28: before it, every COM call was taken as caller-clean); `and esp` restarts from the aligned base.
 """
 import argparse, os, re, sys
 
@@ -53,6 +55,29 @@ def noreturn(funcs, va):
     return va in (0x4f69fe,) or re.search(r"Throw|_exit\b|abort|_invalid_parameter|__report_gsfailure|_Xran|_Xlen", name) is not None
 
 
+PROLOGUE = re.compile(r"(push\s+(e[a-ds][xip]|e[sd]i|0x[0-9a-f]+)$|sub\s+esp,|mov\s+ebp,esp$|and\s+esp,|mov\s+eax,(fs|ds):0x|"
+                      r"xor\s+eax,esp$|mov\s+DWORD PTR \[esp\+0x[0-9a-f]+\],eax$|lea\s+eax,\[esp\+0x[0-9a-f]+\]$|mov\s+fs:0x0,eax$)")
+_iat = None
+
+
+def stdcall_indirect(t):
+    """`call reg` / `call [reg+off]` (a COM method) or `call [iat]` (an import): stdcall; `call [data]` (a function pointer
+    variable — wuvorbis' entry points, the CRT's): cdecl"""
+    global _iat
+    m = re.match(r"call\s+DWORD PTR ds:0x([0-9a-f]+)$", t)
+    if not m:
+        return True
+    if _iat is None:
+        _iat = set()
+        p = os.path.join(EPHE, "decompiled-ida", "dx9", "imports_ida.tsv")
+        for l in open(p).readlines()[1:]:
+            try:
+                _iat.add(int(l.split("\t")[0], 16))
+            except ValueError:
+                pass
+    return int(m.group(1), 16) in _iat
+
+
 _pops = {}
 
 
@@ -81,6 +106,7 @@ def main():
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--pops", action="append", default=[], help="SITE=N bytes an indirect call pops")
     ap.add_argument("--at", action="append", default=[], help="VA=DEPTH known depth")
+    ap.add_argument("--no-infer", action="store_true", help="indirect calls pop nothing unless --pops")
     a = ap.parse_args()
     funcs = show.load_funcs(os.path.join(EPHE, "decompiled-ida", "dx9"))
     fva = show.resolve(funcs, a.key)
@@ -90,10 +116,11 @@ def main():
     depth = {int(k, 16): int(v, 0) for k, v in (s.split("=") for s in a.at)}
     notes = []
     seen = {}                                              # address -> every depth it is reached at
-    work = [(fva, 0)] + list(depth.items())
+    work = [(fva, 0, 0)] + [(v, d, 0) for v, d in depth.items()]
+    prologue = True                                        # the entry's register saves / SEH / cookie: not arguments
     align = []
     while work:
-        v, d = work.pop()
+        v, d, pend = work.pop()
         while v in idx:
             if d in seen.setdefault(v, set()) or len(seen[v]) >= 8:
                 break
@@ -101,10 +128,15 @@ def main():
             t = ins[idx[v]][1]
             nxt = ins[idx[v] + 1][0] if idx[v] + 1 < len(ins) else None
             op = t.split()[0]
+            if prologue and not PROLOGUE.match(t):
+                prologue = False
             if op == "push":
                 d += 4
+                if not prologue:
+                    pend += 4
             elif op == "pop":
                 d -= 4
+                pend = max(0, pend - 4)
             elif re.match(r"sub\s+esp,0x([0-9a-f]+)$", t):
                 d += int(re.match(r"sub\s+esp,0x([0-9a-f]+)$", t).group(1), 16)
             elif re.match(r"add\s+esp,0x([0-9a-f]+)$", t):
@@ -121,7 +153,14 @@ def main():
                 m = re.match(r"call\s+0x([0-9a-f]+)$", t)
                 if m and noreturn(funcs, int(m.group(1), 16)):
                     break                                  # _CxxThrowException, exit …: nothing falls through
-                d -= callee_pops(funcs, int(m.group(1), 16)) if m else extra_pops.get(v, 0)
+                if m:
+                    d -= callee_pops(funcs, int(m.group(1), 16))
+                elif v in extra_pops:
+                    d -= extra_pops[v]
+                elif not a.no_infer and not (nxt is not None and re.match(r"add\s+esp,", ins[idx[nxt]][1])) and \
+                        stdcall_indirect(t):
+                    d -= pend                              # stdcall (COM / an import): its pushed arguments
+                pend = 0
             elif op in ("ret", "retn"):
                 break
             elif op == "jmp":
@@ -134,14 +173,15 @@ def main():
                     for tgt in exe_dwords(int(jt.group(1), 16), 64):
                         if tgt not in idx:
                             break
-                        work.append((tgt, d))
+                        work.append((tgt, d, 0))
                 elif not m:
                     notes.append("%08x: %s — indirect jump (targets not followed)" % (v, t))
                 break
             elif op.startswith("j") or op.startswith("loop"):
                 m = re.search(r"0x([0-9a-f]+)$", t)
                 if m and int(m.group(1), 16) in idx:
-                    work.append((int(m.group(1), 16), d))
+                    work.append((int(m.group(1), 16), d, 0))
+                pend = 0                                   # arguments never straddle a branch
             v = nxt
     depth = {v: min(ds) for v, ds in seen.items()}
     multi = {v: sorted(ds) for v, ds in seen.items() if len(ds) > 1}
