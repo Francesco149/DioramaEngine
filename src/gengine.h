@@ -157,6 +157,8 @@ typedef struct gengine_calls {            /* one per retail call site (rhost: re
     /* 0x4d5d00 (DirectSoundEnumerate's callback, stdcall retn 0x10) */
     HRESULT (WINAPI *ds_create)(LPCGUID g, LPDIRECTSOUND8 *out, LPUNKNOWN outer);   /* 0x4d5d18 → 0x522276 →
                                            * DirectSoundCreate8 (NULL, 0x5dd710, NULL; depth 0x10) */
+    /* 0x406960 → the ported start-up (a field so rhost can give it its frame: GC_GE_SUB at this call's depth) */
+    int32_t (*subsys)(const ge_startup *a, char *err);   /* 0x4072d6 → 0x4cff00 (cdecl; depth 0x3d4): subsys_startup */
 } gengine_calls;
 extern gengine_calls g_gengine_calls;
 

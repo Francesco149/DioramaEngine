@@ -4,8 +4,8 @@
  * frame quantum, the renderer's layers / quads / viewports, the view defaults, the glyph cache, the working-set trim) —
  * entry hooks, once a boot. Imports through retail's IAT; DirectInput through the objects (rhost's scripted devices); gates
  * for the retail callees (Steam's connection state, _mbschr / _mbsrchr, the triangle lists'
- * blocks, the force feedback, operator new / delete, the heap touch). Not hooked: the game config 0x407c70 (its ini getters
- * read retail's CIniFile under rhost, one call-struct field per getter, not per site). */
+ * blocks, the force feedback, operator new / delete, the heap touch). The game config 0x407c70 is hooked by rh_ginifile.inc
+ * (its getters one field per callee: a call-order table gives each call its site). */
 #include "gboot.h"
 static const struct { int kind, parent; uint32_t depth; } GB_PARENT[] = {
     { GC_GB_RCR, GC_GB_RCINIT, 0x20 },        /* 0x4dcc9d */

@@ -31,6 +31,7 @@
 #include "pacer.h"
 #include "sysapi.h"
 #include "ini.h"
+#include "ginifile.h"
 #include "crandom.h"
 #include "drawlist.h"
 #include "d3dbuf.h"
@@ -220,6 +221,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ZI_FIRST, H_ZI_UNPACK = H_ZI_FIRST, H_ZI_RESET, H_ZI_END, H_ZI_INIT2, H_ZI_INIT, H_ZI_INFLATE, H_ZI_BRESET, H_ZI_BNEW, H_ZI_BLOCKS, H_ZI_BFREE, H_ZI_ADLER, H_ZI_ZCALLOC, H_ZI_ZCFREE, H_ZI_CNEW, H_ZI_CODES, H_ZI_CFREE, H_ZI_TBITS, H_ZI_HUFT, H_ZI_TDYN, H_ZI_TFIXED, H_ZI_FLUSH, H_ZI_FAST, H_ZI_LAST = H_ZI_FAST,
        H_CPU_FIRST, H_CPU_DETECT = H_CPU_FIRST, H_CPU_HAS_CPUID, H_CPU_CACHES, H_CPU_BRAND, H_CPU_LAST = H_CPU_BRAND,
        H_AM_FIRST, H_AM_INIT = H_AM_FIRST, H_AM_PRIO, H_AM_START, H_AM_VORBIS, H_AM_WU_LOAD, H_AM_WU_UNLOAD, H_AM_LAST = H_AM_WU_UNLOAD,
+       H_GI_FIRST, H_GI_INIT = H_GI_FIRST, H_GI_LOAD, H_GI_SAVE, H_GI_FREE, H_GI_SELECT, H_GI_FIND, H_GI_ITEM, H_GI_BYTE, H_GI_GUID, H_GI_SET_STR, H_GI_SET_INT, H_GI_GAMECFG, H_GI_ENGCFG, H_GI_LAST = H_GI_ENGCFG,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -453,7 +455,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
        GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS, GC_MV_OPEN,
        GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE,
-       GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START };
+       GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START,
+       GC_GI_FIRST, GC_GI_LAST = GC_GI_FIRST + GI_N - 1, GC_GI_GAMECFG, GC_GI_ENGCFG };
 static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2164,6 +2167,7 @@ static void rep_xn(hframe *f)
 #include "rh_zinflate.inc"
 #include "rh_gcpu.inc"
 #include "rh_gaudmgr.inc"
+#include "rh_ginifile.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2630,6 +2634,7 @@ static void bind_port(void)
     zinflate_bind();
     gcpu_bind();
     gaudmgr_bind();
+    ginifile_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -5355,9 +5360,9 @@ static hook_t H[H_N] = {
     [H_PACER_MEASURE]   = { "pacer_measure",   0x4dd060u, 0,  pre_full,        post_measure,     rep_measure },
     [H_PACER_SUBSTEP]   = { "pacer_substep",   0x4dcf10u, 0,  pre_full,        post_substep,     rep_substep },
     [H_PACER_INIT]      = { "pacer_init",      0x4dd2a0u, 0,  pre_full,        post_init,        rep_init },
-    [H_INI_INT]         = { "ini_int",         0x4c8f10u, 8,  NULL,            post_ini_int,     NULL },
-    [H_INI_FLOAT]       = { "ini_float",       0x4c8f80u, 8,  NULL,            post_ini_float,   NULL },
-    [H_INI_STR]         = { "ini_str",         0x4c8ca0u, 16, NULL,            post_ini_str,     NULL },
+    [H_INI_INT]         = { "ini_int",         0x4c8f10u, 8,  NULL,            post_ini_int,     rep_gi, .entry = 1 },   /* replace: ginifile */
+    [H_INI_FLOAT]       = { "ini_float",       0x4c8f80u, 8,  NULL,            post_ini_float,   rep_gi, .entry = 1 },
+    [H_INI_STR]         = { "ini_str",         0x4c8ca0u, 16, NULL,            post_ini_str,     rep_gi, .entry = 1 },
     [H_RND_INIT]        = { "crandom_init",    0x4dedf0u, 4,  pre_rnd,         post_rnd,         rep_rnd },
     [H_RND_RELOAD]      = { "crandom_reload",  0x40c550u, 0,  pre_rnd,         post_rnd,         rep_rnd },
     [H_RND_U32]         = { "random_u32",      0x429050u, 0,  pre_rnd,         post_rnd,         rep_rnd },
@@ -6405,6 +6410,19 @@ static hook_t H[H_N] = {
     [H_AM_VORBIS] = { "gam_vorbis_load", 0x4ede50u, 0, NULL, NULL, rep_am, .entry = 1 },
     [H_AM_WU_LOAD] = { "gam_wu_load", 0x4f2530u, 0, NULL, NULL, rep_am, .entry = 1 },
     [H_AM_WU_UNLOAD] = { "gam_wu_unload", 0x4f2440u, 0, NULL, NULL, rep_am, .entry = 1 },
+    [H_GI_INIT] = { "gini_init", 0x4cbfe0u, 4, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_LOAD] = { "gini_load", 0x4cc310u, 0, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_SAVE] = { "gini_save", 0x4c98e0u, 0, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_FREE] = { "gini_free", 0x40a2a0u, 0, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_SELECT] = { "gini_select", 0x4cc2f0u, 4, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_FIND] = { "gini_find", 0x4c8b90u, 4, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_ITEM] = { "gini_item", 0x4cb110u, 4, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_BYTE] = { "gini_byte", 0x4c91d0u, 8, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_GUID] = { "gini_guid", 0x4c9060u, 8, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_SET_STR] = { "gini_set_str", 0x4cb2f0u, 12, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_SET_INT] = { "gini_set_int", 0x4cb480u, 12, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_GAMECFG] = { "game_config", 0x407c70u, 0, NULL, NULL, rep_gi, .entry = 1 },
+    [H_GI_ENGCFG] = { "engine_config", 0x406960u, 0, NULL, NULL, rep_gi, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6830,6 +6848,7 @@ void rh_hooks_report(void)
     zinflate_note();
     gcpu_note();
     gaudmgr_note();
+    ginifile_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1789 functions / 728,653 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (75.99% of bytes); 1444 with an rhost hook.
+**1789 functions / 728,653 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (75.99% of bytes); 1457 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -63,8 +63,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4067b0` | `IME_InitContext_4067B0` | 144 | `ime_attach` | src/app.c, src/gboot.c, src/gboot.h |
 | `0x406840` | `sub_406840` | 80 | `ime_disable` | src/app.c, src/gboot.c, src/gboot.h |
 | `0x4068e0` | `LoadEngineConfigFromIni_4068E0` | 118 |  | src/app.c |
-| `0x406960` | `sub_406960` | 2466 |  | src/app.c, src/gengine.c, src/gengine.h, src/rdevice.h |
-| `0x407c70` | `sub_407C70` | 1292 |  | src/app.c, src/gboot.c, src/gboot.h |
+| `0x406960` | `sub_406960` | 2466 | `engine_config` | src/app.c, src/gengine.c, src/gengine.h, src/rdevice.h |
+| `0x407c70` | `sub_407C70` | 1292 | `game_config` | src/app.c, src/gboot.c, src/gboot.h |
 | `0x408720` | `set_active_408720` | 248 |  | src/app.c |
 | `0x408820` | `wndproc_408820` | 1039 |  | src/app.c |
 | `0x408e90` | `std__allocator_char___allocate_408E90` | 66 |  | src/ginifile.c, src/ginifile.h |
@@ -82,7 +82,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40a160` | `DestroyElem52_cdecl_40A160` | 33 |  | src/ginifile.c |
 | `0x40a1f0` | `VecElem52__Tidy_40A1F0` | 70 |  | src/ginifile.c |
 | `0x40a240` | `VecElem52___VecElem52_40A240` | 89 |  | src/ginifile.c |
-| `0x40a2a0` | `CompositeElem52___CompositeElem52_40A2A0` | 117 |  | src/ginifile.c, src/ginifile.h |
+| `0x40a2a0` | `CompositeElem52___CompositeElem52_40A2A0` | 117 | `gini_free` | src/ginifile.c, src/ginifile.h |
 | `0x40a320` | `app_init_40A320` | 1274 |  | src/app.c |
 | `0x40aa50` | `app_main_40AA50` | 377 |  | src/app.c |
 | `0x40abe0` | `WinMain_40ABE0` | 195 |  | src/app.c |
@@ -1323,12 +1323,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c88b0` | `sub_4C88B0` | 251 |  | src/ginifile.c, src/ginifile.h |
 | `0x4c89b0` | `sub_4C89B0` | 264 |  | src/ginifile.c, src/ginifile.h |
 | `0x4c8ac0` | `sub_4C8AC0` | 207 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
-| `0x4c8b90` | `ini_find_4C8B90` | 268 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c8b90` | `ini_find_4C8B90` | 268 | `gini_find` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4c8ca0` | `ini_get_str_4C8CA0` | 297 | `ini_str` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4c8f10` | `ini_get_int_4C8F10` | 110 | `ini_int` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4c8f80` | `ini_get_float_4C8F80` | 74 | `ini_float` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
-| `0x4c9060` | `ini_get_guid_4C9060` | 354 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
-| `0x4c91d0` | `ini_get_byte_4C91D0` | 40 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c9060` | `ini_get_guid_4C9060` | 354 | `gini_guid` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4c91d0` | `ini_get_byte_4C91D0` | 40 | `gini_byte` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4c9250` | `sub_4C9250` | 125 |  | src/ginifile.c |
 | `0x4c92d0` | `sub_4C92D0` | 184 |  | src/ginifile.c, src/ginifile.h |
 | `0x4c9420` | `sub_4C9420` | 170 |  | src/ginifile.c |
@@ -1337,7 +1337,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c9790` | `CopyBackwardItem56Array_4C9790` | 70 |  | src/ginifile.c |
 | `0x4c97e0` | `sub_4C97E0` | 162 |  | src/ginifile.c |
 | `0x4c9890` | `CopyItem56Array_4C9890` | 70 |  | src/ginifile.c |
-| `0x4c98e0` | `sub_4C98E0` | 1499 |  | src/ginifile.c, src/ginifile.h |
+| `0x4c98e0` | `sub_4C98E0` | 1499 | `gini_save` | src/ginifile.c, src/ginifile.h |
 | `0x4c9ec0` | `Vector_Item56___Buy_4C9EC0` | 81 |  | src/ginifile.c |
 | `0x4c9f70` | `sub_4C9F70` | 160 |  | src/ginifile.c |
 | `0x4ca010` | `FillItem56Array_4CA010` | 60 |  | src/ginifile.c |
@@ -1364,9 +1364,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cafc0` | `FillElem52Array_4CAFC0` | 56 |  | src/ginifile.c |
 | `0x4cb000` | `CopyBackwardElem52_4CB000` | 89 |  | src/ginifile.c |
 | `0x4cb060` | `sub_4CB060` | 162 |  | src/ginifile.c |
-| `0x4cb110` | `sub_4CB110` | 297 |  | src/ginifile.c, src/ginifile.h |
-| `0x4cb2f0` | `sub_4CB2F0` | 278 |  | src/ginifile.c, src/ginifile.h |
-| `0x4cb480` | `sub_4CB480` | 277 |  | src/ginifile.c, src/ginifile.h |
+| `0x4cb110` | `sub_4CB110` | 297 | `gini_item` | src/ginifile.c, src/ginifile.h |
+| `0x4cb2f0` | `sub_4CB2F0` | 278 | `gini_set_str` | src/ginifile.c, src/ginifile.h |
+| `0x4cb480` | `sub_4CB480` | 277 | `gini_set_int` | src/ginifile.c, src/ginifile.h |
 | `0x4cb690` | `CopyElem52_4CB690` | 85 |  | src/ginifile.c |
 | `0x4cb700` | `sub_4CB700` | 160 |  | src/ginifile.c |
 | `0x4cb8e0` | `Elem52_4CA___Unchecked_move_backward_4CB8E0` | 43 |  | src/ginifile.c |
@@ -1378,11 +1378,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4cbe10` | `sub_4CBE10` | 85 |  | src/ginifile.c, src/ginifile.h |
 | `0x4cbe70` | `sub_4CBE70` | 202 |  | src/ginifile.c |
 | `0x4cbf40` | `sub_4CBF40` | 158 |  | src/ginifile.c, src/ginifile.h |
-| `0x4cbfe0` | `ini_init_4CBFE0` | 197 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4cbfe0` | `ini_init_4CBFE0` | 197 | `gini_init` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4cc0b0` | `sub_4CC0B0` | 201 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4cc180` | `ini_line_4CC180` | 362 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
-| `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 |  | src/ginifile.c, src/ginifile.h, src/ini.h |
-| `0x4cc310` | `ini_load_4CC310` | 319 |  | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
+| `0x4cc2f0` | `CIniFile__sub_4CC2F0` | 22 | `gini_select` | src/ginifile.c, src/ginifile.h, src/ini.h |
+| `0x4cc310` | `ini_load_4CC310` | 319 | `gini_load` | src/ginifile.c, src/ginifile.h, src/ini.c, src/ini.h |
 | `0x4cc540` | `sub_4CC540` | 92 | `cpairs_grow` | src/gcast.c, src/gcast.h |
 | `0x4cc5a0` | `sub_4CC5A0` | 139 | `skip_push` | src/gcast.c, src/gcast.h |
 | `0x4cc660` | `sub_4CC660` | 133 | `seg_within` | src/gcast.c, src/gcast.h |

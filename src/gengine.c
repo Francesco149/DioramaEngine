@@ -130,6 +130,7 @@ gengine_calls g_gengine_calls = {
     GE_DS_ENUM, dsd_coop, dsd_buffer, dsb_format, dsd_caps, dsb_qi, lis_all, lis_commit, no_eax_init, no_eax_env, dsb_play,
     dsb_release,
     GE_DS_CREATE,
+    subsys_startup,
 };
 
 void gengine_port_defaults(void)
@@ -339,7 +340,7 @@ int32_t engine_config(void *f, char *err)
     st.proc_aff = (uint32_t)proc_aff;
     st.thread_main = (uint32_t)thr_main;
     st.thread_bgm = (uint32_t)thr_bgm;
-    const int32_t r = subsys_startup(&st, err);                                 /* 0x4072d6 (direct; depth 0x3d4) */
+    const int32_t r = c->subsys(&st, err);                                      /* 0x4072d6 (depth 0x3d4) */
     if (r >= 0) cast_tables_init();                                             /* 0x4072e4 (direct; depth 0x3cc) */
     return r;
 }

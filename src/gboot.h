@@ -123,8 +123,8 @@ typedef struct gboot_calls {              /* one per retail call site (rhost: re
                                            * depth 0xa4) */
     HIMC (WINAPI *ime_detach)(HWND w, HIMC c);    /* 0x406820 → 0x4f5df4 → [0x52b070] ImmAssociateContext (hwnd, NULL;
                                            * depth 0xa4) */
-    /* 0x407c70: the ini object is retail's CIniFile under rhost, the port's ini (ini.h) in its own build — so the ported
-     * getters go through here too, one field per callee (thiscall ECX the ini). Sites: select 0x407c8c (depth 0x58), 0x40807d
+    /* 0x407c70: the ini object is retail's CIniFile (ginifile.h) under rhost, the port's ini (ini.h) in its own build — so
+     * the getters go through here, one field per callee (thiscall ECX the ini; rhost: rh_ginifile.inc's call-order table). Sites: select 0x407c8c (depth 0x58), 0x40807d
      * (0x5c), 0x4080d2 (0x60), 0x408111 (0x64); get_byte 0x407c9d..0x407d08 (0x60), 0x407db3 (0x60), 0x40808e..0x4080b0
      * (0x64), 0x4080e3..0x408105 (0x68), 0x408122..0x408155 (0x6c); get_str 0x407ddf, 0x407e5f, 0x408055, 0x40806a (0x68) */
     void (*ini_select)(void *ini, const char *section);                     /* → 0x4cc2f0 (retn 4) */

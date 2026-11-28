@@ -1,8 +1,8 @@
 /* rh_gengine.inc — included by rh_hooks.c after rh_gdevice.inc: src/gengine.c — the subsystem start-up 0x4cff00, the
  * collision tables' init 0x4cd460, DirectSound's init 0x4d6570 + its enumeration callback 0x4d5d00, the pad pick 0x4d0470,
- * the key-table count 0x4d0a30, the whitespace strip 0x4c3680 — entry hooks, once a boot. Not hooked: the engine config
- * 0x406960 (its ~60 ini getter calls read retail's CIniFile under rhost through one call-struct field per getter, at a
- * different depth each — as gboot's game config 0x407c70). Imports through retail's IAT; DirectSound through the objects
+ * the key-table count 0x4d0a30, the whitespace strip 0x4c3680 — entry hooks, once a boot. The engine config 0x406960 is
+ * hooked by rh_ginifile.inc (its 95 getter calls through one field per getter: a call-order table gives each its site;
+ * its call into 0x4cff00 through the subsys field). Imports through retail's IAT; DirectSound through the objects
  * (rhost's silent DSound8); gates for the VFS mounts (retail's archives are its hermetic files), AudioMgr 0x4d5b90 and the
  * EAX listener 0x4eee40 / 0x4eee90. 0x4cff00's ported callees with gates of their own find their context through GB_PARENT
  * (rh_gboot.inc: the renderer / cache / view / pad edges from GC_GE_SUB). */
