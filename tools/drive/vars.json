@@ -357,5 +357,53 @@
  "saved_leg06": {
   "expr": "s32(0x572e48+0xA8) == 1 and u16(0x572e48+0xA8+0x44) == 0x6552 and u16(0x572e48+0xA8+0x46) == 0x6468 and s32(0x572e48+0xA8+4) >= 24 and s32(0x579ac8+4*42) >= 1",
   "note": "save page 3 row 2 (No.18; summaries 0x572e48 hold the SHOWN page) valid with place 'Rehdan Village' ('Rehd' at +0x44, u16s), Lv >= 24, and the Runed Earring owned: leg06's save at the Village Entrance monument (map 22, monument GoMesh (-13.5, -1.8); walk in from the E = heal, facing L + Z = save) [RD leg06]"
+ },
+ "seed_power_got": {
+  "expr": "1 if s32(0x579ac8 + 4*23) >= 0 else 0",
+  "note": "item 23 'Seed of Power' ever held: count (0x579ac8 + 4*23) is -1 until Olha gives it (Windseeker Heights, map 34 'Alma's Grave', Olha = kind-88 actor (3.6, y7.1, 37.3) beside the altar; talk from (4.1, 36.5) facing U, long text -> 'Received Seed of Power.'), 1 held, 0 after use (Inventory items grid index 27, row 3 col 2: STR +1) [RD leg07b]"
+ },
+ "pstr": {
+  "expr": "f32(0x579a70)",
+  "note": "pstate stats.str (0x5799d0+0xa0) = the menu's STR (168 at Lv24 Brillante Lv6 + Galba Hand; +1 from the Seed of Power) [RD leg07]"
+ },
+ "pdef": {
+  "expr": "f32(0x579a74)",
+  "note": "pstate stats.def (0x5799d0+0xa4) = the menu's DEF (133 at Lv24) [RD leg07]"
+ },
+ "nextexp": {
+  "expr": "f32(0x579abc)",
+  "note": "pstate +0xEC: Exp total needed for the next level (87803.39 at Lv24 = the menu's Exp 86058 + Next 1745) [RD leg07]"
+ },
+ "gaposdhala_done": {
+  "expr": "s32(0x579ecc) == 1",
+  "note": "global flag 257 (0x579ac8 + 4*257): set the frame Gaposdhala (map 29 'Flower Room', the boss = actor kind 70, 1816 HP / STR 192 / DEF 179 on Normal; boss_on is already 1 on entering 29) dies: bosshp 13 -> 0 and boss_on 1 -> 0 on the same frame (leg07b f51133); flag 258 (0x579ed0) follows one frame later. ram mark/diff of 0x579ac8..0x57a000 across the fight: only these, boss_on, emel, the kill counter 0x579d10 and 0x579d0c changed [RD leg07]"
+ },
+ "gapos": {
+  "expr": "u32(u32(0x559d38+5*0x24+8)) if u32(0x559d38+5*0x24+0xc) else 0",
+  "note": "NOT Gaposdhala: GoBoss4's pool (5) stays empty in map 29 (Gaposdhala is a plain actor, kind 70); kept for the GoBoss4 boss when found [RD leg07]"
+ },
+ "saved_leg07": {
+  "expr": "s32(0x572e48+0xA8*3) == 1 and u16(0x572e48+0xA8*3+0x44) == 0x6552 and u16(0x572e48+0xA8*3+0x46) == 0x6468 and s32(0x572e48+0xA8*3+4) >= 27 and s32(0x579ecc) == 1",
+  "note": "save page 3 row 4 (No.20; summaries 0x572e48 hold the SHOWN page) valid with place 'Rehdan Village' ('Rehd' at +0x44, u16s), Lv >= 27, and Gaposdhala beaten (flag 257): leg07b's save at the Village Entrance monument (map 22; walk in from the E = heal, then a small step + facing L + Z opens the save list) [RD leg07]"
+ },
+ "galba_armor": {
+  "expr": "s32(0x579ac8 + 4*14)",
+  "note": "item 14 'Galba Armor' count (0x579ac8 + 4*14; -1 never held; names 0x57dc08+184*id) [RD leg08]"
+ },
+ "galba_shield": {
+  "expr": "s32(0x579ac8 + 4*8)",
+  "note": "item 8 'Galba Shield' count (-1 never held) [RD leg08]"
+ },
+ "bell_silence": {
+  "expr": "s32(0x579ac8 + 4*32)",
+  "note": "item 32 'Bell of Silence' count (-1 never held) [RD leg08]"
+ },
+ "warmor": {
+  "expr": "s32(0x579c4c)",
+  "note": "worn armour id (pstate +0x27C): 12 Banded Mail at leg08 start, 14 Galba Armor [RD leg08]"
+ },
+ "wshield": {
+  "expr": "s32(0x579c50)",
+  "note": "worn shield id (pstate +0x280): 6 Rehdan Shield at leg08 start, 8 Galba Shield [RD leg08]"
  }
 }

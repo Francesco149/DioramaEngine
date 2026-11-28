@@ -296,6 +296,27 @@ Ruined City of Kishgal → the Ark of Napishtim.
   (a search reached (15, 20) in ~1,200 frames) → NE chest GoMesh (22.1, 37.4) = **Runed Earring** (item 42), opened
   from ≈(22, 35.2). The kind-55s hit hard at Lv24 / DEF 133: 197 → 64 HP over the leg's two chests.
 
+- [RD leg07] **27 "Grave Road 2"** (26's N exit → arrive (−4, −50)): a maze of walkways between deep-water pools
+  (kind-55 ×8 (492 Exp each at Lv24), kind-28, kind-34 fliers). Exits: N (−6.2, 64.6) → **34 "Alma's Grave" = Windseeker
+  Heights**; W (−43.8, −0.9) → **29 "Flower Room" = Gaposdhala's room**; S → 26. The W exit is NOT reachable from the S
+  half (the SW walkway dead-ends at (−26.5, −19.5)); route that worked: S entry → N up the E side to (7, 32) → (16, 24) →
+  (8, 8) → (−11, 10) → (−12, 20) → (−20, 21) → (−22, 10) → (−21, 2) → W along z≈0. The E pocket (23, y0, 4) chest =
+  **Wild Fowl Meat** (opened from ≈(21.9, 2.9) facing U). Top-down walk map: render `S_0505__S.YCO` (ys-rendering
+  extracted data; floor y≈0, water y<0, steps/hills higher) — the drive's searches could not find the route by themselves.
+- [RD leg07] **34 Windseeker Heights**: dead end (only the exit back to 27). Olha = kind-88 actor at the altar top
+  (3.6, y7.1, 37.3); the kind-1 actor (0, 34.7) is the altar's depression (examine text). Talk to Olha from ≈(4.1, 36.5)
+  (first facing DL, then U): the second talk is long → `Received Seed of Power.` (item 23). Gaposdhala need not be beaten
+  first. Seed used from Inventory (items grid index 27 = row 3 col 2): STR +1 (base 102 → 103), count 1 → 0.
+- [RD leg07] Grind used instead of the guide's Lv30 / 3× Lv7: Ruins **61 / 62** loop at Lv24–25 (STR 168): 15 → 600 Emel,
+  ~+7,000 Exp, 934 → 4,102 G in ~41,000 frames; then Brillante 6 → 7 at Leav (600 Emel, STR 178) and 8 Herbs at Croix.
+  **Croix** = the stall left of Rose's door in 103: talk from ≈(2.47, 7.29) facing UR (`Talk` / `Buy/Sell` / `Stop talking`;
+  the cursor ignores `D` for ~40 frames after the menu opens); list = Chito, Honey, Herb, Wild Fowl Meat, Blue Potion,
+  Kamio, Orio, Limurian.
+- [RD leg07] After a fresh title Load the camp menu's tab and the Inventory cursor are reset (tab 0 Equip, cursor 20):
+  `D` to Inventory, `L` to the feather (cursor s32 0x5aa684: event grid 0–19, items 20+; the feather = 4). The Wing's
+  map cursor also starts on 0 Rehdan then. Arriving by the Wing locks control ~220 frames — input sent during the warp's
+  fade (or right after) is eaten or cancels the warp.
+
 ## 11. Limewater Cave / Canaan Plains
 1. Warp to the Limewater 💾 (or Plains → W → N). Dark: equip **Rainbow Fragment**. N, N, E branch → E through rooms → 💎 Wild Fowl Meat.
 2. Back to the first fork (W end), N, W through rooms, N. Rock → ledge 💎 Herb. N, E, N → 💎 Herb. Back; NE, E ×3 → fork S, W → 💎 **Galba Armor**; back, E, N → 💎 **Galba Shield**.

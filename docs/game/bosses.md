@@ -60,6 +60,13 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   loop (goal bosshp −10, avoid = no HP loss, `--hold 40`, 150 s each; one hit allowed only when a step found none) took
   ~45 steps; 1 Herb (+100) used right after the last blow (the dying boss still hit for 64; 30 HP left would have died). Kill: flag 212
   (`udmeiyu_done`, 0x579e18) and boss_on → 0 on the same frame, Exp ≈ +10,750 (Lv22 → 23), no gold.
+- [RD leg07] **Gaposdhala** (map 29 "Flower Room", W exit of 27): a plain actor (kind 70), not a GoBoss pool object;
+  **Normal 1816 HP confirmed, STR 192, DEF 179**; boss_on is already 1 on entering the room. Won at **Lv26 / STR 182**
+  (Brillante Lv7, Galba Hand) in ~2,800 frames (leg07b f48341 enter → f51133 kill) with searches (goal bosshp −40..−80,
+  avoid = small HP loss, `--hold 40`; combos / thrusts / dash jumps / Z-hold): ~70–200 a step, Adol lost only ~20 HP
+  (plants hatched from its eggs hit for 1–2). Finished with **Explosion** (full Brillante gauge): 141 → 0 in ~45 frames.
+  Kill: flag **257** (0x579ecc, `gaposdhala_done`) + boss_on → 0 on the same frame, flag 258 next frame; Exp → Lv27
+  (~+11,000). No item (as [CS] says).
 - [RE gboss3] Ud-Meiyu's logic (`src/gboss3.c`, from the exe; hybrid-verified on leg-05b): a hex floor of 17 × 14 breakable
   tiles (3 HP; tile x = 3·col − 22.5, + 1.5 on odd rows; z = 33.75 − 2.25·row). Idle: its idle motion `left` times; combo 1
   above half HP, else 2–4 (random). Within 5 of the player (a mis-squared distance: dz·dx + dx²) a coin picks the sweep or the

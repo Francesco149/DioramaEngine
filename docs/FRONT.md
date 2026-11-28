@@ -113,12 +113,15 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ✅ GoWndMain2's ctor / open, GoScript's ctor / set-up, the boss script queue, the map change's start, GoXx sub 31 / dtor
   (`src/gmisc.c`) and the boot data loaders (`src/gdata.c`) (2026-11-28, the 2026-11-24 WIP: one missing context edge
   `GC_MSRESET ← GC_WGOPEN`). hybrid 1067 fns → 16/16 = pure.
-- ☐ **★ NEXT:** file leg-06 (run `leg06`, 50,806 frames, driver done 2026-11-24: `rd check` 6/6 PASS, `rd verify` MATCH at
-  f50806, end save `a75315d6b2fd` = No.18 Rehdan, Lv24, Brillante Lv6): file → det -n 3 --d3d → bless → hybrid as leg-05b; then
-  port the new code it runs (Rimorge shops / Leav upgrades, Quatera). Leg 7 starts `rd new … --from save:a75315d6b2fd`
-  (walkthrough §10 rest: Capla Water was blocked by deep water, Gaposdhala / Windseeker Heights untaken). Driver's tool
-  gaps: `rd ram` arithmetic gives a float for `u32(…)+0x2B6`; `rd map exits --all` prints garbage rows 3–31; `rd walk`
-  stalls on walls; wanted: `rd search --require EXPR` (HP guard), `rd wait R`.
+- ✅ leg-06-quatera filed (2026-11-28): det -n 3 --d3d PASS, blessed, hybrid = pure.
+- ◐ leg-07a / leg-07b (2026-11-28, agent driver, 57,909 + 53,341 frames from leg-06's save): map 27's maze to Gaposdhala (a
+  plain actor, kind 70 — not GoBoss4; flag 257), Windseeker Heights, Olha's Seed of Power (used), Brillante Lv7 at Leav,
+  Lv27, saved No.20 (end save `eae64ebb79b5`). rd check / verify PASS. Filed: det -n 3 --d3d PASS ×2, blessed, hybrid 19/19 = pure. Driver's tool
+  gaps: `rd search -j 2` replays from boot per extra session (slow on long movies: fork from a savestate), `--time-limit`
+  isn't a wall-clock cap, no walk map (`rd map R floor` from the .YCO floor mesh wanted), `--avoid` without `--hold` ends
+  on a map change's arrival (hits after), `rd tap --until` re-triggers short talks, no status-ailment name.
+- ☐ **★ NEXT:** leg 8 (`tools/drive/tasks/leg-08-limewater.md`, driver running): Limewater Cave, the Galba Armor / Shield,
+  Piana-Pius, the Bell of Silence. Then port what legs 7–8 newly run (`rhost.py coverage` on them).
 - ✅ Real-device D3D stream flake (2026-11-19): the real driver's X8R8G8B8 mode count doubled (140 → 280) on some runs
   (monitor state; leg-02 det r0), so retail's enumeration `0x4f0500` moved frame 0 of the stream. The real-device proxy now
   answers GetAdapterModeCount / EnumAdapterModes / GetAdapterDisplayMode from the reference table (`rh_dev_ref.h`), as
