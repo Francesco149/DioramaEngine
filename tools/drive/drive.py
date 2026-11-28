@@ -272,6 +272,7 @@ class Vars:
 
     def __init__(self, run_dir=None, also=()):
         self.exact = True   # 16-bit-halves + / − (_exact_add) — off once the run's server is known to compute at 53 bits
+        self.split = True   # integer values read back as 16-bit halves (split_parts) — off once the server PRINTS exactly
         self.defs, self.local_path = {}, run_dir and os.path.join(run_dir, "vars.json")
         for p in [VARS] + [os.path.join(d, "vars.json") for d in also] + [self.local_path]:
             if p and os.path.exists(p):
@@ -322,9 +323,9 @@ class Vars:
         if not isinstance(n, ast.Constant):
             k = self._const(n)
             if k is not None:
-                return [repr(float(k)) if isinstance(k, float) else str(int(k))]
+                return [repr(float(k))] if isinstance(k, float) else self._int_tok(int(k))
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float, bool)):
-            return [repr(float(n.value)) if isinstance(n.value, float) else str(int(n.value))]
+            return [repr(float(n.value))] if isinstance(n.value, float) else self._int_tok(int(n.value))
         if isinstance(n, ast.Name):
             if n.id in ("frame", "rng"):
                 return [n.id]
@@ -339,7 +340,7 @@ class Vars:
             d = self.defs[n.id]
             if "expr" in d:
                 return self.compile(d["expr"], depth + 1)
-            return [str(int(str(d["addr"]), 16)), TYPES[d.get("type", "s32")]]
+            return self._int_tok(int(str(d["addr"]), 16)) + [TYPES[d.get("type", "s32")]]
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
             f = n.func.id
             if f in TYPES and len(n.args) == 1:
@@ -422,6 +423,14 @@ class Vars:
         raise SystemExit(f"unsupported syntax in {src!r}: {ast.dump(n)[:80]}")
 
     INT_TYPES = ("u8", "s8", "u16", "s16", "u32", "s32", "i32")
+
+    @staticmethod
+    def _int_tok(k):
+        """an integer constant as tokens: past 2^24 in hex (old servers parsed decimals with strtod under retail's 24-bit
+        x87 word — 4294967295 became 4294967296; hex goes through strtoull, exact), a negative one as hex + neg"""
+        if abs(k) < 1 << 24:
+            return [str(k)]
+        return [hex(abs(k))] + (["neg"] if k < 0 else [])
 
     def is_int_expr(self, expr):
         try:
@@ -525,6 +534,21 @@ class Vars:
                 cur = t + ([] if s > 0 else ["neg"])
         parts.append(cur)
         return parts
+
+    def split_parts(self, expr):
+        """compile_parts as [(tokens, scale)]: value = Σ scale · value(tokens). An old server formats its replies under
+        retail's 24-bit x87 word (536990292 came back 536990291.2); there an integer expression's parts are read back as
+        (v >> 16, v & 65535) — small numbers print exactly — and joined here (Run.vm_probe: meta fmt64)"""
+        parts = self.compile_parts(expr)
+        if not self.split or not self.is_int_expr(expr):
+            return [(p, 1) for p in parts]
+        out = []
+        for p in parts:
+            if len(p) + 2 > MAX_PROG_TOKENS:
+                out.append((p, 1))
+            else:
+                out += [(p + ["16", ">>"], 65536), (p + ["65535", "&"], 1)]
+        return out
 
     def program(self, expr, what=None):
         return prog_check(self.compile(expr), what or repr(expr))
@@ -694,40 +718,56 @@ def num(v):
     return int(v) if v == int(v) and abs(v) < 1e15 else v
 
 
+def pnum(x):
+    """a server number: an integer stays an exact int (no float round trip), else a float"""
+    try:
+        return int(x)
+    except ValueError:
+        return float(x)
+
+
+def join_parts(vals, scales):
+    """Σ scale · value; a split (scale ≠ 1) part is an integer half (an old server's 24-bit formatting: round it)"""
+    if any(k != 1 for k in scales):
+        vals = [round(v) for v in vals]
+    return sum(k * v for k, v in zip(scales, vals))
+
+
 def eval_exprs(lv, V, exprs):
-    flat = [(i, p) for i, e in enumerate(exprs) for p in V.compile_parts(e)]
-    vals = [0.0] * len(exprs)
+    flat = [(i, p, k) for i, e in enumerate(exprs) for p, k in V.split_parts(e)]
+    got = [([], []) for _ in exprs]
     for c in range(0, len(flat), EVAL_CHUNK):
         batch = flat[c:c + EVAL_CHUNK]
-        ids = [lv.prog(p) for _, p in batch]
-        for (i, _), x in zip(batch, Live.kv(lv.cmd("eval " + ",".join(map(str, ids))))["v"].split(":")):
-            vals[i] += float(x)
-    return [num(v) for v in vals]
+        ids = [lv.prog(p) for _, p, _ in batch]
+        for (i, _, k), x in zip(batch, Live.kv(lv.cmd("eval " + ",".join(map(str, ids))))["v"].split(":")):
+            got[i][0].append(pnum(x)); got[i][1].append(k)
+    return [num(join_parts(v, k)) for v, k in got]
 
 
 def sampled_cols(lv, V, exprs, room=MAX_SAMPLED):
+    """→ ids, slices: column c's value = fold_row's join of the programs ids[a:b] (slice (a, b, scales))"""
     ids, slices = [], []
     for e in exprs:
-        parts = V.compile_parts(e)
-        slices.append((len(ids), len(ids) + len(parts)))
+        parts = V.split_parts(e)
+        slices.append((len(ids), len(ids) + len(parts), [k for _, k in parts]))
         ids += [None] * len(parts)
         if len(ids) > room:
             raise SystemExit(f"at most {room} sampled programs per run (the live server's limit): {len(ids)}+ for "
                              f"{len(exprs)} columns — split the watch list over two calls")
-        for k, p in enumerate(parts):
+        for k, (p, _) in enumerate(parts):
             ids[slices[-1][0] + k] = lv.prog(p)
     return ids, slices
 
 
 def fold_row(vals, slices):
-    return [num(sum(vals[a:b])) for a, b in slices]
+    return [num(join_parts(vals[a:b], ks)) for a, b, ks in slices]
 
 
 def parse_samples(text):
     rows = []
     for row in filter(None, (text or "").split(";")):
         p = row.split(":")
-        rows.append((int(p[0]), [float(x) for x in p[1:]]))
+        rows.append((int(p[0]), [pnum(x) for x in p[1:]]))
     return rows
 
 
@@ -1125,6 +1165,7 @@ class Run:
         self.movie = Movie.load(self.movie_p) if os.path.exists(self.movie_p) else Movie()
         self.vars = Vars(self.dir)
         self.vars.exact = not self.meta.get("vm64", {}).get(self.meta.get("bin") or "", False)
+        self.vars.split = not self.meta.get("fmt64", {}).get(self.meta.get("bin") or "", False)
         self.live, self.sess = None, None
 
     @property
@@ -1165,6 +1206,12 @@ class Run:
             known[self.sha] = float(Live.kv(lv.cmd(f"eval {pid}"))["v"]) == 805318560.0
             self.save_meta()
         self.vars.exact = not known[self.sha]
+        fmt = self.meta.setdefault("fmt64", {})
+        if self.sha not in fmt:   # does it PRINT exactly? (old servers formatted under retail's 24-bit word: 536990291.2)
+            pid = lv.prog(["0x2001d254"])
+            fmt[self.sha] = Live.kv(lv.cmd(f"eval {pid}"))["v"] == "536990292"
+            self.save_meta()
+        self.vars.split = not fmt[self.sha]
 
     # ---- the session
     def attach(self, cached_only=False):
@@ -1401,7 +1448,8 @@ def replay_window(lv, movie, at, lo, hi, V, exprs):
     if lo == hi:
         return [(lo, eval_exprs(lv, V, exprs))]
     ids, sl = sampled_cols(lv, V, exprs)
-    first = [float(f"{float(x):.9g}") for x in Live.kv(lv.cmd("eval " + ",".join(map(str, ids))))["v"].split(":")]
+    first = [x if isinstance(x, int) else float(f"{x:.9g}")      # (as the samples print: 9 digits for non-integers)
+             for x in map(pnum, Live.kv(lv.cmd("eval " + ",".join(map(str, ids))))["v"].split(":"))]
     rows = [(lo, fold_row(first, sl))]
     for a, b in movie.chunks(lo, hi):
         k = Live.kv(lv.cmd(f"run {movie.run_args(a, b)} s={','.join(map(str, ids))} e=1"))
@@ -1665,7 +1713,7 @@ def cmd_scan(a):
     view = Run(a.run, lock=False)
     src = Run(a.at_run, lock=False) if a.at_run else view
     V = Vars(view.dir, also=[src.dir] if a.at_run else ())
-    V.exact = src.vars.exact
+    V.exact, V.split = src.vars.exact, src.vars.split
     live_run = None
     if not a.fresh and not a.at_run and os.path.exists(view.sess_p):
         try:

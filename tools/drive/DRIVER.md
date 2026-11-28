@@ -71,7 +71,8 @@ arrows along (dx, dy) with R = +dx, D = +dy. Walk toward px = 10: `{toward(10 - 
 `frame`, `rng` (the server's RNG fold), raw reads `u8(va) s8 u16 s16 u32 s32 f32 f64` (nestable:
 `f32(u32(0x578a80) + 0x50)`), arithmetic, comparisons, `and or not`, `x in (1, 2)`, `a if c else b`,
 `min max abs int sqrt sin cos atan2 hypot pow`, `sum(..)`. The state read is the one AFTER the frame ran; a session at
-frame F has seen F Presents since boot. **Precision:** the server computes in doubles (53 bits: integers exact to 2^53;
+frame F has seen F Presents since boot. **Precision:** the server computes, parses and prints in doubles (53 bits: integers exact to 2^53, `eval` / `--watch` /
+`scan` print them as exact integers;
 memory reads of f32 are single-precision values — compare floats with tolerances). Constant subexpressions fold
 (`0x559d38 + 21*0x24 + 8` is one number). A program holds at most 598 postfix tokens: `pad(-10.2 - px, 20 - pz)` is ~90.
 

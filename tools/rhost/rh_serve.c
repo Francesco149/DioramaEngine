@@ -72,10 +72,20 @@ static void sb_put(sb_t *b, const char *s, size_t n)
     if (b->n + n + 1 > b->cap) { b->cap = (b->n + n + 1) * 2 + 256; b->p = realloc(b->p, b->cap); }
     memcpy(b->p + b->n, s, n); b->n += n; b->p[b->n] = 0;
 }
+/* formatting runs under the host's control word too: the CRT's double → decimal conversion is x87 arithmetic, and under
+ * retail's 24-bit word (quirk #5) %.17g printed 536990292 as 536990291.2 */
 static void sb_f(sb_t *b, const char *fmt, ...)
 {
+    uint16_t cw, host = 0x027f; __asm__ volatile("fnstcw %0" : "=m"(cw)); __asm__ volatile("fldcw %0" : : "m"(host));
     char t[512]; va_list ap; va_start(ap, fmt); int n = vsnprintf(t, sizeof t, fmt, ap); va_end(ap);
+    __asm__ volatile("fldcw %0" : : "m"(cw));
     if (n > 0) sb_put(b, t, (size_t)(n < (int)sizeof t ? n : (int)sizeof t - 1));
+}
+/* a value: integers (|v| < 2^53) exactly, as integers; anything else to 9 significant digits */
+static void sb_num(sb_t *b, const char *sep, double v)
+{
+    if (v == (double)(int64_t)v && v > -9007199254740992.0 && v < 9007199254740992.0) sb_f(b, "%s%lld", sep, (long long)(int64_t)v);
+    else sb_f(b, "%s%.9g", sep, v);
 }
 
 /* ---------------- the movie ---------------- */
@@ -228,7 +238,17 @@ static double vm_eval_(const prog_t *p)
     }
     return sp ? st[sp - 1] : 0;
 }
+/* parsed under the host's control word: strtod is x87 arithmetic, and under retail's 24-bit word 4294967295 came out
+ * 4294967296 */
+static int prog_define_(int id, char **tok, int ntok, sb_t *err);
 static int prog_define(int id, char **tok, int ntok, sb_t *err)
+{
+    uint16_t cw, host = 0x027f; __asm__ volatile("fnstcw %0" : "=m"(cw)); __asm__ volatile("fldcw %0" : : "m"(host));
+    int r = prog_define_(id, tok, ntok, err);
+    __asm__ volatile("fldcw %0" : : "m"(cw));
+    return r;
+}
+static int prog_define_(int id, char **tok, int ntok, sb_t *err)
 {
     ins_t *c = malloc((ntok ? ntok : 1) * sizeof *c);
     for (int i = 0; i < ntok; i++) {
@@ -554,7 +574,7 @@ static void command(char *line, sb_t *o)
                 tick_seg(&sg[s]); ran++;
                 if (every && ran % every == 0) {
                     sb_f(&smp, "%s%u", smp.n ? ";" : "", g_frame);
-                    for (int k = 0; k < nsp; k++) sb_f(&smp, ":%.9g", vm_eval(&g_prog[sp[k]]));
+                    for (int k = 0; k < nsp; k++) sb_num(&smp, ":", vm_eval(&g_prog[sp[k]]));
                 }
                 if (u >= 0 && vm_eval(&g_prog[u]) != 0) { why = "until"; break; }
                 if (a >= 0 && vm_eval(&g_prog[a]) != 0) { why = "avoid"; break; }
@@ -563,7 +583,7 @@ static void command(char *line, sb_t *o)
         sb_f(o, "ok ran=%u stop=%s ", ran, why); status(o);
         if (nsp) {
             sb_f(o, " now=");
-            for (int k = 0; k < nsp; k++) sb_f(o, "%s%.9g", k ? ":" : "", vm_eval(&g_prog[sp[k]]));
+            for (int k = 0; k < nsp; k++) sb_num(o, k ? ":" : "", vm_eval(&g_prog[sp[k]]));
             if (every) { sb_f(o, " samples="); sb_put(o, smp.p ? smp.p : "", smp.n); }
         }
         free(smp.p);
