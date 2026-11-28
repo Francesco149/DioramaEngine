@@ -5,21 +5,21 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**102 open debts** — stub 77, simplified 23, hardcode 0, scaffold 2
+**103 open debts** — stub 78, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
-| `activate-side-effects` | stub | `0x408720` | src/app.c:102 | working-set sizes, sound pause/resume |
-| `wndproc` | simplified | `0x408820` | src/app.c:127 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
-| `subsys` | stub | `0x4cff00` | src/app.c:189 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
-| `engine-config` | simplified | `0x406960` | src/app.c:209 | audio / input config blocks, key assignments, priority + affinity |
-| `profile-dir` | simplified | `0x4d8b40` | src/app.c:225 | Win9x / pre-Vista branches (fsetup.dll, |
-| `engine-ini` | simplified | `0x4068e0` | src/app.c:265 | SSTPEnable, HighResoText |
-| `app-init` | stub | `0x40a320` | src/app.c:279 | command line (0x406270), the object pools (0x4347d0, gobj.h), |
-| `mode-switch` | stub | `0x40ae30` | src/app.c:313 | windowed ↔ fullscreen device reset |
-| `post-init` | stub | `0x40ad10` | src/app.c:329 |  |
-| `shutdown` | stub | `0x40a820` | src/app.c:334 | ini write-back, subsystem teardown |
-| `se-translator` | stub | `0x4074a0` | src/app.c:360 | structured-exception → C++ translation + crash report |
+| `activate-side-effects` | stub | `0x408720` | src/app.c:103 | working-set sizes, sound pause/resume |
+| `wndproc` | simplified | `0x408820` | src/app.c:128 | WM_MOVE (0x4cf230), WM_SETCURSOR, WM_NCMOUSEMOVE, |
+| `subsys` | stub | `0x4cff00` | src/app.c:190 | DInput (0x4d0670), OS version (0x4d3e60), DSound (0x4d6570), |
+| `engine-config` | simplified | `0x406960` | src/app.c:210 | audio / input config blocks, key assignments, priority + affinity |
+| `profile-dir` | simplified | `0x4d8b40` | src/app.c:226 | Win9x / pre-Vista branches (fsetup.dll, |
+| `engine-ini` | simplified | `0x4068e0` | src/app.c:266 | SSTPEnable, HighResoText |
+| `app-init` | stub | `0x40a320` | src/app.c:280 | command line (0x406270), 0x406840, Steam / Galaxy (0x408180) |
+| `mode-switch` | stub | `0x40ae30` | src/app.c:315 | windowed ↔ fullscreen device reset |
+| `post-init` | stub | `0x40ad10` | src/app.c:331 |  |
+| `shutdown` | stub | `0x40a820` | src/app.c:336 | ini write-back, subsystem teardown |
+| `se-translator` | stub | `0x4074a0` | src/app.c:362 | structured-exception → C++ translation + crash report |
 | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other |
 | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
@@ -45,6 +45,7 @@
 | `gload-calls` | stub | `0x4d54f0` | src/gload.c:41 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the |
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
+| `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:13 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
 | `wg-vtables` | stub | `0x491640` | src/gmisc.c:40 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
 | `wg-calls` | stub | `0x416ab0` | src/gmisc.c:53 | the info bar's reset (0x416ab0), the top frame's state (0x40b180) and Steam's stat |
 | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |

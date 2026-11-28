@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1411 functions / 639,301 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (66.67% of bytes); 1185 with an rhost hook.
+**1519 functions / 653,533 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (68.16% of bytes); 1223 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -73,6 +73,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40bd00` | `timer_release_40BD00` | 27 |  | src/gframe.c, src/gframe.h |
 | `0x40bd20` | `credits_draw_40BD20` | 39 | `credits_draw` | src/rcredits.c, src/rcredits.h |
 | `0x40c2b0` | `sub_40C2B0` | 121 | `game_cleared` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x40c3d0` | `CEmprAnimeCtrl__CEmprAnimeCtrl_40C3D0` | 75 | `sh_uresult_ctor` | src/gminit.c, src/gminit.h |
 | `0x40c550` | `crandom_reload_40C550` | 670 | `crandom_reload` | src/crandom.c, src/crandom.h |
 | `0x40c7f0` | `CEmprAnimeCtrl__UpdateTexture_40C7F0` | 674 | `sh_ures_frame` | src/gshopu.c, src/gshopu.h |
 | `0x40caa0` | `CEmprAnimeCtrl__StopChannels_40CAA0` | 71 | `sh_ures_free` | src/gshopu.c, src/gshopu.h |
@@ -82,77 +83,94 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40cfa0` | `sub_40CFA0` | 76 | `random_u15` | src/crandom.c, src/crandom.h |
 | `0x40cff0` | `sub_40CFF0` | 1190 | `sh_uresult_update` | src/gshopu.c, src/gshopu.h |
 | `0x40d570` | `ChannelObj2__Update_40D570` | 67 | `sh_upanel` | src/rshop.c, src/rshop.h |
+| `0x40d5c0` | `T40D5C0__Init_40D5C0` | 59 | `sh_upanel_ctor` | src/gminit.c, src/gminit.h |
 | `0x40d600` | `ChannelObj2__Reset_40D600` | 371 | `sh_ures_reset` | src/rshop.c, src/rshop.h |
 | `0x40d780` | `ChannelObj2__Draw_40D780` | 1210 | `sh_upanel_update` | src/gshopu.c, src/gshopu.h |
 | `0x40dc50` | `ChannelObj2__sub_40DC50` | 86 | `sh_upanel_rect` | src/gshopu.c, src/gshopu.h |
 | `0x40dcd0` | `ChannelBoundsObj__Reset_40DCD0` | 1247 | `sh_upgrade_reset` | src/gshopu.c, src/gshopu.h |
+| `0x40e1b0` | `T40E1B0__Init_40E1B0` | 155 | `sh_upgrade_ctor` | src/gminit.c, src/gminit.h |
 | `0x40e250` | `sub_40E250` | 1853 | `sh_upgrade_update` | src/gshopu.c, src/gshopu.h |
 | `0x40e9b0` | `sh_upgrade_40E9B0` | 955 | `sh_upgrade` | src/rshop.c, src/rshop.h |
 | `0x40ed70` | `ChannelBoundsObj__GetBounds_40ED70` | 80 | `sh_upgrade_rect` | src/gshopu.c, src/gshopu.h |
 | `0x40ee70` | `ChannelObj3__Update_40EE70` | 67 | `rm_panel_2rows` | src/rmenu.c, src/rmenu.h |
+| `0x40eec0` | `T40EEC0__Init_40EEC0` | 59 | `rm_panel2_ctor` | src/gminit.c, src/gminit.h |
 | `0x40ef00` | `ChannelObj3__Reset_40EF00` | 397 | `rm_panel2_reset` | src/gmlist.c, src/gmlist.h |
 | `0x40f090` | `ChannelObj3__Draw_40F090` | 1226 | `rm_panel2_update` | src/gmlist.c, src/gmlist.h |
 | `0x40f570` | `ChannelObj3__sub_40F570` | 86 | `rm_panel2_rect` | src/gmlist.c, src/gmlist.h |
 | `0x40f680` | `ChannelObj4__Update_40F680` | 67 | `rm_panel_3rows_a` | src/rmenu.c, src/rmenu.h |
+| `0x40f6d0` | `T40F6D0__Init_40F6D0` | 59 | `rm_panel3a_ctor` | src/gminit.c, src/gminit.h |
 | `0x40f710` | `ChannelObj4__Reset_40F710` | 443 | `rm_panel3a_reset` | src/gmlist.c, src/gmlist.h |
 | `0x40f8d0` | `ChannelObj4__Draw_40F8D0` | 1386 | `rm_panel3a_update` | src/gmlist.c, src/gmlist.h |
 | `0x40fe50` | `ChannelObj4__sub_40FE50` | 86 | `rm_panel3a_rect` | src/gmlist.c, src/gmlist.h |
 | `0x40ff60` | `ChannelObj5__Update_40FF60` | 67 | `rm_panel_3rows_b` | src/rmenu.c, src/rmenu.h |
+| `0x40ffb0` | `T40FFB0__Init_40FFB0` | 59 | `rm_panel3b_ctor` | src/gminit.c, src/gminit.h |
 | `0x40fff0` | `ChannelObj5__Reset_40FFF0` | 443 | `rm_panel3b_reset` | src/gmlist.c, src/gmlist.h |
 | `0x4101b0` | `ChannelObj5__Draw_4101B0` | 1290 | `rm_panel3b_update` | src/gmlist.c, src/gmlist.h |
 | `0x4106d0` | `ChannelObj5__sub_4106D0` | 86 | `rm_panel3b_rect` | src/gmlist.c, src/gmlist.h |
 | `0x410760` | `sub_410760` | 124 | `rm_flags_warp` | src/gmlist.c, src/gmlist.h |
 | `0x4107e0` | `rm_flag_group_4107E0` | 203 | `rm_flag_group` | src/rmenu.c, src/rmenu.h |
 | `0x410980` | `rm_flags_panel_410980` | 562 | `rm_flags_panel` | src/rmenu.c, src/rmenu.h |
+| `0x410be0` | `sub_410BE0` | 235 | `rm_flags_ctor` | src/gminit.c, src/gminit.h |
 | `0x410cd0` | `sub_410CD0` | 3078 | `rm_flags_reset` | src/gmlist.c, src/gmlist.h |
 | `0x4118e0` | `MapObject43C__StopChannel_4118E0` | 36 | `rm_flags_release` | src/gmlist.c, src/gmlist.h |
 | `0x411910` | `sub_411910` | 4571 | `rm_flags_update` | src/gmlist.c, src/gmlist.h |
 | `0x412b30` | `ChannelObj7__sub_412B30` | 86 | `rm_flags_rect` | src/gmlist.c, src/gmlist.h |
 | `0x412b90` | `ChannelObj7__sub_412B90` | 247 | `rm_grid20_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x412c90` | `ChannelObj7__Update_412C90` | 110 | `rm_grid20` | src/rmenu.c, src/rmenu.h |
+| `0x412d00` | `T412D00__Init_412D00` | 120 | `rm_grid20_ctor` | src/gminit.c, src/gminit.h |
 | `0x412d80` | `ChannelObj7__Draw_412D80` | 907 | `rm_grid20_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x413110` | `sub_413110` | 1585 | `rm_grid20_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x413760` | `ChannelObj8__sub_413760` | 91 | `rm_grid20_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x4137c0` | `ChannelObj8__sub_4137C0` | 244 | `rm_cgrid12_tint` | src/gmgrid.c, src/gmgrid.h |
+| `0x4138c0` | `T4138C0__Init_4138C0` | 106 | `rm_cgrid12_ctor` | src/gminit.c, src/gminit.h |
 | `0x413930` | `ChannelObj8__Draw_413930` | 854 | `rm_cgrid12_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x413c90` | `sub_413C90` | 1548 | `rm_cgrid12_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4142b0` | `rm_cgrid12_4142B0` | 411 | `rm_cgrid12` | src/rmenu.c, src/rmenu.h |
 | `0x414450` | `ChannelObj8__sub_414450` | 89 | `rm_cgrid12_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x4144b0` | `ChannelObj8__sub_4144B0` | 210 | `rm_grid9_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x414590` | `ChannelObj8__Update_414590` | 91 | `rm_grid9` | src/rmenu.c, src/rmenu.h |
+| `0x4145f0` | `T4145F0__Init_4145F0` | 127 | `rm_grid9_ctor` | src/gminit.c, src/gminit.h |
 | `0x414670` | `sub_414670` | 1042 | `rm_grid9_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x414a90` | `sub_414A90` | 1549 | `rm_grid9_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4150c0` | `ChannelObj9__sub_4150C0` | 89 | `rm_grid9_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x415120` | `ChannelObj9__sub_415120` | 210 | `rm_grid8_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x415200` | `ChannelObj9__Update_415200` | 91 | `rm_grid8` | src/rmenu.c, src/rmenu.h |
+| `0x415260` | `T415260__Init_415260` | 127 | `rm_grid8_ctor` | src/gminit.c, src/gminit.h |
 | `0x4152e0` | `sub_4152E0` | 994 | `rm_grid8_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x4156d0` | `ChannelObj9__Draw_4156D0` | 1490 | `rm_grid8_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x415cc0` | `ChannelObj10__sub_415CC0` | 89 | `rm_grid8_cursor` | src/gmgrid.c, src/gmgrid.h |
 | `0x415d20` | `ChannelObj10__sub_415D20` | 126 | `rm_grid15_tint` | src/gmgrid.c, src/gmgrid.h |
 | `0x415da0` | `sub_415DA0` | 669 | `rm_grid15_tint_sel` | src/gmgrid.c, src/gmgrid.h |
 | `0x416040` | `ChannelObj10__Update_416040` | 110 | `rm_grid15` | src/rmenu.c, src/rmenu.h |
+| `0x4160b0` | `T4160B0__Init_4160B0` | 120 | `rm_grid15_ctor` | src/gminit.c, src/gminit.h |
 | `0x416130` | `sub_416130` | 846 | `rm_grid15_reset` | src/gmgrid.c, src/gmgrid.h |
 | `0x416480` | `ChannelObj10__Draw_416480` | 1362 | `rm_grid15_update` | src/gmgrid.c, src/gmgrid.h |
 | `0x4169f0` | `ChannelObj10__sub_4169F0` | 91 | `rm_grid15_cursor` | src/gmgrid.c, src/gmgrid.h |
+| `0x416a50` | `T416A50__T416A50` | 84 | `rm_infobar_ctor` | src/gminit.c, src/gminit.h |
 | `0x416b90` | `MapObjectA68__sub_416B90` | 221 | `sh_infobar_reset` | src/gshop.c, src/gshop.h |
 | `0x416c70` | `MapObjectA68__sub_416C70` | 221 | `sh_icon_reset` | src/rshop.c, src/rshop.h |
 | `0x416da0` | `rs_color_mul_416DA0` | 385 | `rs_color_mul` | src/rsprite.c, src/rsprite.h |
+| `0x416f30` | `MapObjectA68__StopChannel_416F30` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x416f50` | `sub_416F50` | 687 | `rm_infobar_item` | src/gmitem.c, src/gmitem.h |
 | `0x417200` | `rm_infobar_draw_417200` | 868 | `rm_infobar_draw` | src/rmenu.c, src/rmenu.h |
 | `0x417570` | `sub_417570` | 517 | `rm_infobar_update` | src/gmpanel.c, src/gmpanel.h |
 | `0x4177e0` | `sub_4177E0` | 405 | `sh_infobar` | src/gshop.c, src/gshop.h |
+| `0x417a90` | `sub_417A90` | 150 | `rm_cgrid32_ctor` | src/gminit.c, src/gminit.h |
 | `0x417b30` | `sub_417B30` | 1986 | `rm_cgrid32_reset` | src/gmlist.c, src/gmlist.h |
 | `0x418300` | `sub_418300` | 3123 | `rm_cgrid32_update` | src/gmlist.c, src/gmlist.h |
 | `0x418f60` | `rm_cgrid32_418F60` | 466 | `rm_cgrid32` | src/rmenu.c, src/rmenu.h |
 | `0x419140` | `sub_419140` | 104 | `rm_cgrid32_rect` | src/gmlist.c, src/gmlist.h |
+| `0x419280` | `T419280__Init_419280` | 150 | `rm_cgrid24_ctor` | src/gminit.c, src/gminit.h |
 | `0x419320` | `sub_419320` | 2040 | `rm_cgrid24_reset` | src/gmlist.c, src/gmlist.h |
 | `0x419b20` | `sub_419B20` | 3189 | `rm_cgrid24_update` | src/gmlist.c, src/gmlist.h |
 | `0x41a7d0` | `rm_cgrid24_41A7D0` | 482 | `rm_cgrid24` | src/rmenu.c, src/rmenu.h |
 | `0x41a9c0` | `sub_41A9C0` | 104 | `rm_cgrid24_rect` | src/gmlist.c, src/gmlist.h |
 | `0x41ab30` | `rm_gauge_41AB30` | 73 | `rm_gauge` | src/rmenu.c, src/rmenu.h |
+| `0x41ab80` | `ChannelObj11__ChannelObj11_41AB80` | 59 | `rm_gauge_ctor` | src/gminit.c, src/gminit.h |
 | `0x41abc0` | `ChannelObj11__Reset_41ABC0` | 719 | `rm_pick_reset` | src/gmitem.c, src/gmitem.h |
 | `0x41aea0` | `sub_41AEA0` | 1122 | `rm_pick_update` | src/gmitem.c, src/gmitem.h |
 | `0x41b340` | `rm_status_41B340` | 143 | `rm_status` | src/rmenu.c, src/rmenu.h |
+| `0x41b430` | `T41B430__Init_41B430` | 161 | `rm_status_ctor` | src/gminit.c, src/gminit.h |
 | `0x41b4e0` | `ChannelObj12__Reset_41B4E0` | 1119 | `rm_status_reset` | src/gmitem.c, src/gmitem.h |
 | `0x41b940` | `ChannelObj12__Draw_41B940` | 1439 | `rm_status_update` | src/gmpanel.c, src/gmpanel.h |
 | `0x41bf20` | `sub_41BF20` | 381 | `rm_status_rect` | src/gmpanel.c, src/gmpanel.h |
@@ -161,14 +179,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41cea0` | `rm_stats_preview_41CEA0` | 443 | `rm_stats_preview` | src/rmenu.c, src/rmenu.h |
 | `0x41d080` | `rm_stats_preview_equip_41D080` | 200 | `rm_stats_preview_equip` | src/rmenu.c, src/rmenu.h |
 | `0x41d1a0` | `Obj41D1A0__FormatName_41D1A0` | 37 | `rm_save_name` | src/gmpanel.c, src/gmpanel.h |
+| `0x41d2a0` | `T41D2A0__Init_41D2A0` | 88 | `rm_saves_ctor` | src/gminit.c, src/gminit.h |
 | `0x41d300` | `sub_41D300` | 1012 | `rm_saves_reset` | src/gmpanel.c, src/gmpanel.h |
 | `0x41d700` | `rm_save_list_41D700` | 1312 | `rm_save_list` | src/rmenu.c, src/rmenu.h |
 | `0x41dc20` | `sub_41DC20` | 2267 | `rm_saves_update` | src/gmpanel.c, src/gmpanel.h |
 | `0x41e510` | `Obj41E510__GetVec4_41E510` | 56 | `rm_save_rect` | src/gmpanel.c, src/gmpanel.h |
 | `0x41e550` | `rm_tabs_41E550` | 140 | `rm_tabs` | src/rmenu.c, src/rmenu.h |
+| `0x41e5e0` | `T41E5E0__Init_41E5E0` | 107 | `rm_tabs_ctor` | src/gminit.c, src/gminit.h |
 | `0x41e650` | `sub_41E650` | 1298 | `rm_tabs_reset` | src/gmpanel.c, src/gmpanel.h |
 | `0x41eb70` | `sub_41EB70` | 1590 | `rm_tabs_update` | src/gmpanel.c, src/gmpanel.h |
 | `0x41f1d0` | `ChannelObj_174__GetVector_41F1D0` | 48 | `rm_tabs_rect` | src/gmpanel.c, src/gmpanel.h |
+| `0x41f200` | `ChannelObj_174__Reset_41F200` | 26 | `rm_pair_ctor` | src/gminit.c, src/gminit.h |
 | `0x41f220` | `ChannelObj_174__SetState_41F220` | 232 | `rm_slider_set` | src/gmitem.c, src/gmitem.h |
 | `0x41f310` | `rm_pair_41F310` | 23 | `rm_pair` | src/rmenu.c, src/rmenu.h |
 | `0x41f340` | `ChannelObj_174__Draw_41F340` | 670 | `rm_slider_update` | src/gmpanel.c, src/gmpanel.h |
@@ -181,22 +202,27 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41fdc0` | `sub_41FDC0` | 642 | `aim_throw` | src/gaim.c, src/gaim.h |
 | `0x420050` | `MatrixRotationY_420050` | 114 |  | src/gxx17.c, src/gxx17.h |
 | `0x4201c0` | `ChannelObj420__sub_4201C0` | 269 | `sh_qty_tint` | src/gshopp.c, src/gshopp.h |
+| `0x4202d0` | `T4202D0__Init_4202D0` | 88 | `sh_qty_ctor` | src/gminit.c, src/gminit.h |
 | `0x420330` | `ChannelObj420__Reset_420330` | 496 | `sh_qty_reset` | src/gshopp.c, src/gshopp.h |
 | `0x420520` | `sub_420520` | 2146 | `sh_qty_update` | src/gshopp.c, src/gshopp.h |
 | `0x420da0` | `sh_qty_420DA0` | 603 | `sh_qty` | src/rshop.c, src/rshop.h |
 | `0x4210b0` | `Obj4210B0__Update_4210B0` | 67 | `sh_panel2` | src/rshop.c, src/rshop.h |
 | `0x421100` | `Obj421100__GetVec4_421100` | 42 | `sh_panel2_cursor` | src/gshopp.c, src/gshopp.h |
+| `0x421130` | `T421130__Init_421130` | 59 | `sh_panel2_ctor` | src/gminit.c, src/gminit.h |
 | `0x421170` | `sub_421170` | 329 | `sh_panel2_reset` | src/gshopp.c, src/gshopp.h |
 | `0x4212c0` | `sub_4212C0` | 1626 | `sh_panel2_update` | src/gshopp.c, src/gshopp.h |
 | `0x421930` | `sub_421930` | 356 | `sh_list_tint` | src/gshopp.c, src/gshopp.h |
+| `0x421aa0` | `T421AA0__Init_421AA0` | 121 | `sh_list_ctor` | src/gminit.c, src/gminit.h |
 | `0x421b20` | `sub_421B20` | 964 | `sh_list_reset` | src/gshopp.c, src/gshopp.h |
 | `0x421ef0` | `sh_list_421EF0` | 661 | `sh_list` | src/rshop.c, src/rshop.h |
 | `0x422190` | `sub_422190` | 1493 | `sh_list_update` | src/gshopp.c, src/gshopp.h |
 | `0x422840` | `Obj422840__GetVec4_422840` | 42 | `sh_cgrid12_cursor` | src/gshopp.c, src/gshopp.h |
+| `0x422880` | `sub_422880` | 66 | `sh_cgrid12_ctor` | src/gminit.c, src/gminit.h |
 | `0x4228d0` | `sub_4228D0` | 500 | `sh_cgrid12_reset` | src/gshopp.c, src/gshopp.h |
 | `0x422ad0` | `sub_422AD0` | 1543 | `sh_cgrid12_update` | src/gshopp.c, src/gshopp.h |
 | `0x4230e0` | `sub_4230E0` | 328 | `sh_cgrid12` | src/rshop.c, src/rshop.h |
 | `0x4232e0` | `Obj4232E0__GetVec4_4232E0` | 42 | `sh_cgrid4_rect` | src/gshopu.c, src/gshopu.h |
+| `0x423310` | `T423310__Init_423310` | 66 | `sh_cgrid4_ctor` | src/gminit.c, src/gminit.h |
 | `0x423360` | `sub_423360` | 500 | `sh_cgrid4_reset` | src/gshopu.c, src/gshopu.h |
 | `0x423560` | `sub_423560` | 1543 | `sh_cgrid4_update` | src/gshopu.c, src/gshopu.h |
 | `0x423b70` | `sub_423B70` | 328 | `sh_cgrid4` | src/rshop.c, src/rshop.h |
@@ -204,7 +230,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x423f10` | `sub_423F10` | 1222 | `sh_panel_update` | src/gshopu.c, src/gshopu.h |
 | `0x4243f0` | `sh_panel_4243F0` | 100 | `sh_panel` | src/rshop.c, src/rshop.h |
 | `0x424460` | `Obj424460__GetVec4_424460` | 42 | `sh_panel_rect` | src/gshopu.c, src/gshopu.h |
+| `0x424490` | `T424490__Init_424490` | 83 | `sh_panel_ctor` | src/gminit.c, src/gminit.h |
 | `0x424500` | `sub_424500` | 173 | `sh_chantext_init` | src/gshopu.c, src/gshopu.h |
+| `0x4245b0` | `ChannelCleanup_4245B0` | 31 |  | src/gdtor.c, src/gdtor.h |
 | `0x4245d0` | `rs_channel_reset_4245D0` | 92 | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `rs_channel_rect_424630` | 62 | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
 | `0x424670` | `_sub_424670_Channel172__QAEXMMMMMMHH_Z_424670` | 106 | `rs_channel_target` | src/rsprite.c, src/rsprite.h |
@@ -223,14 +251,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a60` | `D3D_DrawPrimitive_424A60` | 32 |  | src/ractor.c |
 | `0x424a80` | `rs_select_cached_424A80` | 22 | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | `rs_set_texture` | src/rstate.c, src/rstate.h |
+| `0x424ae0` | `j_Obj4DF270__Release_4DF270` | 5 |  | src/gdtor.c, src/gdtor.h |
 | `0x424af0` | `sub_424AF0` | 927 | `sh_sprite_load` | src/gshopu.c, src/gshopu.h |
+| `0x424eb0` | `StopAllChannels_424EB0` | 38 |  | src/gdtor.c, src/gdtor.h |
 | `0x424ee0` | `ChannelQuad_424ee0` | 1478 | `rs_channel_step` | src/rsprite.c, src/rsprite.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
 | `0x426b50` | `Monster_EnsureAction_426B50` | 101 | `shadow_put` | src/gshadow.c, src/gshadow.h |
+| `0x426bf0` | `GoBase_426__GetFlag10_426BF0` | 4 |  | src/gdtor.c, src/gdtor.h |
 | `0x426c50` | `sub_426C50` | 105 | `curve_scale` | src/gparticle.c, src/gparticle.h |
 | `0x426cc0` | `fsin_426CC0` | 9 |  | src/geffect.c |
 | `0x426cd0` | `fcos_426CD0` | 9 |  | src/geffect.c |
 | `0x426dc0` | `StateObj168__SetParams_426DC0` | 78 | `fx_move_set` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x426e10` | `StateObj168__CheckState_426E10` | 85 |  | src/gdtor.c, src/gdtor.h |
 | `0x426eb0` | `StateObj168__SetState_426EB0` | 23 | `fx_owner_set` | src/gxx2.c, src/gxx2.h |
 | `0x426f80` | `PoolManager427070__Alloc_426F80` | 234 | `pool_alloc` | src/gobj.c |
 | `0x427070` | `PoolManager427070__Remove_427070` | 100 | `pool_free` | src/gobj.c |
@@ -251,6 +283,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427b90` | `sub_427B90` | 187 | `ptcurve_at` | src/gparticle.c, src/gparticle.h |
 | `0x427c80` | `sub_427C80` | 502 | `psys_ring` | src/geffect.c, src/geffect.h |
 | `0x427ed0` | `sub_427ED0` | 558 | `eft_names_load` | src/gdata.c, src/gdata.h |
+| `0x428110` | `GoEffect___GoEffect_428110` | 90 |  | src/gdtor.c, src/gdtor.h |
 | `0x4281f0` | `StateObj168__SetTransform_4281F0` | 215 | `fx_place` | src/geffect.c, src/geffect.h |
 | `0x4283c0` | `StateObj168__SetTransform2_4283C0` | 230 | `fx_attach` | src/genemy_d.c, src/genemy_d.h |
 | `0x4284b0` | `effect_update_4284B0` | 534 | `effect_update` | src/rfx.c, src/rfx.h |
@@ -258,6 +291,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x428720` | `Obj428720__CopyData_428720` | 92 | `d3dvbuf_put2` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x428790` | `actor_draw_428790` | 2047 |  | src/ractor.c, src/ractor.h |
 | `0x428fa0` | `GoEffect__GoEffect_428FA0` | 129 | `effect_new` | src/geffect.c, src/geffect.h |
+| `0x429030` | `GoEffect__VectorDeletingDestructor_429030` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x429050` | `RandomInt_429050` | 78 | `random_u32` | src/crandom.c, src/crandom.h |
 | `0x4290a0` | `random_f_4290A0` | 112 |  | src/crandom.c, src/crandom.h |
 | `0x429130` | `Lerp_429130` | 48 | `random_range` | src/crandom.c, src/crandom.h |
@@ -275,6 +309,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42c860` | `rf_sys_measure_42C860` | 263 | `rf_sys_measure` | src/rfont.c, src/rfont.h |
 | `0x42c970` | `d3dvbuf_put_42C970` | 92 | `d3dvbuf_put` | src/d3dbuf.c, src/d3dbuf.h |
 | `0x42c9d0` | `rf_sys_draw_42C9D0` | 1450 | `rf_sys_draw` | src/rfont.c, src/rfont.h |
+| `0x42cfc0` | `State7BC__Init_42CFC0` | 53 | `rbmfont_ctor` | src/gminit.c, src/gminit.h |
 | `0x42d010` | `sub_42D010` | 1189 | `menu_font_init` | src/gtables.c, src/gtables.h |
 | `0x42d4c0` | `sub_42D4C0` | 1219 | `timer_font_init` | src/gtables.c, src/gtables.h |
 | `0x42d990` | `markup_42D990` | 281 |  | src/rfont.c |
@@ -301,6 +336,32 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4307e0` | `Monster_SetupActionInstance_4307E0` | 978 | `shadow_blob` | src/gshadow.c, src/gshadow.h |
 | `0x430bc0` | `sub_430BC0` | 3508 | `decal_tris` | src/gshadow.c, src/gshadow.h |
 | `0x431990` | `Monster_CreateActionTable_431990` | 606 | `shadow_decal` | src/gshadow.c, src/gshadow.h |
+| `0x431c10` | `MonsterAxisTable_431C10__Build_431C10` | 177 |  | src/gobj.c, src/gobj.h |
+| `0x431d30` | `AxisTable_431D30__Build_431D30` | 183 |  | src/gobj.c |
+| `0x431e50` | `AxisTable_431E50__Build_431E50` | 183 |  | src/gobj.c |
+| `0x431f70` | `AxisTable_431F70__Build_431F70` | 183 |  | src/gobj.c |
+| `0x432090` | `AxisTable_432090__Build_432090` | 183 |  | src/gobj.c |
+| `0x4321b0` | `AxisTable_4321B0__Build_4321B0` | 180 |  | src/gobj.c |
+| `0x4322d0` | `AxisTable_4322D0__Build_4322D0` | 183 |  | src/gobj.c |
+| `0x4323f0` | `AxisTable_4323F0__Build_4323F0` | 183 |  | src/gobj.c |
+| `0x432510` | `AxisTable_432510__Build_432510` | 183 |  | src/gobj.c |
+| `0x432630` | `AxisTable_432630__Build_432630` | 183 |  | src/gobj.c |
+| `0x432750` | `AxisTable_432750__Build_432750` | 183 |  | src/gobj.c |
+| `0x432870` | `AxisTable_432870__Build_432870` | 183 |  | src/gobj.c |
+| `0x432990` | `AxisTable_432990__Build_432990` | 183 |  | src/gobj.c |
+| `0x432ab0` | `AxisTable_432AB0__Build_432AB0` | 183 |  | src/gobj.c |
+| `0x432bd0` | `AxisTable_432BD0__Build_432BD0` | 183 |  | src/gobj.c |
+| `0x432cf0` | `AxisTable_432CF0__Build_432CF0` | 180 |  | src/gobj.c |
+| `0x432e10` | `AxisTable_432E10__Build_432E10` | 183 |  | src/gobj.c |
+| `0x432f30` | `AxisTable_432F30__Build_432F30` | 183 |  | src/gobj.c |
+| `0x433050` | `AxisTable_433050__Build_433050` | 183 |  | src/gobj.c |
+| `0x433170` | `AxisTable_433170__Build_433170` | 183 |  | src/gobj.c |
+| `0x433290` | `AxisTable_433290__Build_433290` | 183 |  | src/gobj.c |
+| `0x4333b0` | `AxisTable_4333B0__Build_4333B0` | 181 |  | src/gobj.c |
+| `0x4334d0` | `AxisTable_4334D0__Build_4334D0` | 183 |  | src/gobj.c |
+| `0x4335f0` | `AxisTable_4335F0__Build_4335F0` | 183 |  | src/gobj.c |
+| `0x433710` | `AxisTable_433710__Build_433710` | 181 |  | src/gobj.c |
+| `0x4347d0` | `sub_4347D0` | 811 | `pools_build` | src/app.c, src/gobj.c, src/gobj.h |
 | `0x434b60` | `Ballistic_434B60` | 55 | `actor_fall_curve` | src/gactmove.c, src/gactmove.h |
 | `0x434ba0` | `Atan2Wrapper_434BA0` | 22 | `atan2_f` | src/gaim.c, src/gaim.h |
 | `0x434bd0` | `Math_Sin_434BD0` | 9 |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
@@ -729,15 +790,24 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x46f0a0` | `sub_46F0A0` | 908 | `hit_test` | src/ghit.c, src/ghit.h |
 | `0x46f4c0` | `Obj46F4C0__GetItem_46F4C0` | 33 | `boss1_coll` | src/gboss1.c, src/gboss1.h |
 | `0x46f570` | `NormalizeAngle_46F570` | 125 | `ang_norm` | src/gmath.c, src/gmath.h |
+| `0x46f710` | `sub_46F710` | 346 | `boss1_dtor` | src/gboss1.c, src/gboss1.h |
 | `0x46f870` | `PoolManager46F870__Remove_46F870` | 100 | `pool_free` | src/gobj.c |
 | `0x46f900` | `boss1_draw_46F900` | 276 | `boss1_draw` | src/ractor.c, src/ractor.h |
 | `0x46fa20` | `boss1_part_draw_46FA20` | 100 | `boss1_part_draw` | src/ractor.c, src/ractor.h |
+| `0x46fa90` | `GoBoss1__VectorDeletingDestructor_46FA90` | 32 | `boss1_delete` | src/gboss1.c, src/gboss1.h |
+| `0x46fab0` | `GoBoss1__GoBoss1_46FAB0` | 93 |  | src/gboss1.c, src/gboss1.h |
+| `0x46fb10` | `sub_46FB10` | 174 | `boss1_new` | src/gboss1.c, src/gboss1.h |
 | `0x46fbc0` | `sub_46FBC0` | 1236 | `boss1_think` | src/gboss1.c, src/gboss1.h |
 | `0x4700a0` | `GoBoss1__vf8` | 8397 | `boss1_update` | src/gboss1.c, src/gboss1.h |
+| `0x472170` | `sub_472170` | 2110 | `boss1_setup` | src/gboss1.c, src/gboss1.h |
 | `0x472a20` | `fsin_472A20` | 9 | `boss2_fsin` | src/gboss2.c, src/gboss2.h |
 | `0x472a30` | `fcos_472A30` | 9 | `boss2_fcos` | src/gboss2.c, src/gboss2.h |
+| `0x472a90` | `sub_472A90` | 69 |  | src/gboss2.c, src/gboss2.h |
+| `0x472ae0` | `sub_472AE0` | 253 | `boss2_dtor` | src/gboss2.c, src/gboss2.h |
 | `0x472be0` | `PoolManager472BE0__Remove_472BE0` | 100 | `pool_free` | src/gobj.c |
 | `0x472c60` | `sub_472C60` | 1068 | `boss2_setup` | src/gboss2.c, src/gboss2.h |
+| `0x473110` | `GoBoss2__VectorDeletingDestructor_473110` | 32 | `boss2_delete` | src/gboss2.c, src/gboss2.h |
+| `0x473180` | `sub_473180` | 183 | `boss2_new` | src/gboss2.c, src/gboss2.h |
 | `0x473240` | `sub_473240` | 940 | `boss2_pick_target` | src/gboss2.c, src/gboss2.h |
 | `0x473600` | `GoBoss2__vf8` | 7755 | `boss2_update` | src/gboss2.c, src/gboss2.h |
 | `0x4754d0` | `sub_4754D0` | 105 | `boss3_tile_x` | src/gboss3.c, src/gboss3.h |
@@ -765,8 +835,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48d780` | `GoEmotion__VectorDeletingDestructor_48D780` | 99 | `emotion_delete` | src/gscr_act.c, src/gscr_act.h |
 | `0x48d800` | `emotion_update_48D800` | 835 | `emotion_update` | src/gemotion.c, src/gemotion.h |
 | `0x48db50` | `GoEmotion__GoEmotion_48DB50` | 132 | `emotion_ctor` | src/gscr_act.c, src/gscr_act.h |
+| `0x48dc40` | `GoLocusSword___GoLocusSword_48DC40` | 89 |  | src/gdtor.c, src/gdtor.h |
 | `0x48dca0` | `sub_48DCA0` | 440 | `locus_setup` | src/gmotobj.c, src/gmotobj.h |
 | `0x48de70` | `locus_draw_48DE70` | 114 | `locus_draw` | src/rlocus.c, src/rlocus.h |
+| `0x48df00` | `GoLocusSword__VectorDeletingDestructor_48DF00` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x48df40` | `GoLocusSword__GoLocusSword_48DF40` | 132 | `locus_new` | src/gmotobj.c, src/gmotobj.h |
 | `0x48dfd0` | `GoLocusSword__vf8` | 3174 | `locus_update` | src/glocus.c, src/glocus.h |
 | `0x48ec70` | `Obj48EC__InitState_48EC70` | 83 | `mesh_coll_set` | src/gscr_scene.c, src/gscr_scene.h |
@@ -777,9 +849,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48ed60` | `Obj48EC__Dispatch_48ED60` | 29 | `mesh_ray_c` | src/gcast.c, src/gcast.h |
 | `0x48ed80` | `Obj48EC__Dispatch_48ED80` | 29 |  | src/gcast.c, src/gcast.h |
 | `0x48eda0` | `Obj48EDA0__GetOffsetPtr_48EDA0` | 31 | `mesh_node` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x48eee0` | `sub_48EEE0` | 230 |  | src/gdtor.c, src/gdtor.h |
 | `0x48efd0` | `mesh_xform_48EFD0` | 115 | `mesh_xform` | src/gupdate.c, src/gupdate.h |
 | `0x48f050` | `sub_48F050` | 59 | `mesh_draw` | src/gupdate.c, src/gupdate.h |
 | `0x48f090` | `sub_48F090` | 257 | `mesh_new` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x48f1a0` | `GoMesh__VectorDeletingDestructor_48F1A0` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x48f1c0` | `sub_48F1C0` | 1369 | `mesh_setup` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x48f720` | `mesh_queue1_48F720` | 218 |  | src/gupdate.c |
 | `0x48f800` | `mesh_queue0_48F800` | 198 |  | src/gupdate.c |
@@ -787,13 +861,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x48fb00` | `Obj48FB00__SetFloat_48FB00` | 20 |  | src/geffect.c, src/geffect.h |
 | `0x48fb20` | `Obj48FB20__Init_48FB20` | 63 | `particle_hit` | src/gdamage.c, src/gdamage.h |
 | `0x48fb60` | `MempoolAlloc_48FB60` | 234 | `pool_alloc` | src/gobj.c |
+| `0x48fc50` | `sub_48FC50` | 177 |  | src/gdtor.c, src/gdtor.h |
 | `0x48fd10` | `GoParticle__sub_48FD10` | 51 |  | src/geffect.c, src/geffect.h |
 | `0x48fd50` | `sub_48FD50` | 58 |  | src/geffect.c, src/geffect.h |
+| `0x48fd90` | `GoParticle__VectorDeletingDestructor_48FD90` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x48fdc0` | `GoParticle__GoParticle_48FDC0` | 132 | `particle_new` | src/geffect.c, src/geffect.h |
 | `0x48fe50` | `sub_48FE50` | 277 |  | src/gupdate.c, src/gupdate.h |
 | `0x48ff70` | `particle_update_48FF70` | 294 | `particle_update` | src/gupdate.c, src/gupdate.h |
+| `0x490120` | `GoPopup___GoPopup_490120` | 114 |  | src/gdtor.c, src/gdtor.h |
 | `0x4901a0` | `fsin_4901A0` | 9 |  | src/gmath.h |
 | `0x4901b0` | `fcos_4901B0` | 9 |  | src/gmath.h |
+| `0x4901c0` | `GoPopup__VectorDeletingDestructor_4901C0` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x4901f0` | `sub_4901F0` | 806 | `popup_set` | src/gpopup.c, src/gpopup.h |
 | `0x490520` | `GoPopup__GoPopup_490520` | 132 | `popup_new` | src/gpopup.c, src/gpopup.h |
 | `0x4905b0` | `popup_draw_4905B0` | 580 | `popup_draw` | src/rfx.c, src/rfx.h |
@@ -818,6 +896,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x491240` | `sub_491240` | 105 | `fx_at` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4912b0` | `sub_4912B0` | 494 | `sa_effect` | src/gscr_act.c, src/gscr_act.h |
 | `0x4914a0` | `sub_4914A0` | 200 | `xx_banner_by_name` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x491570` | `GoScript___GoScript_491570` | 201 |  | src/gdtor.c, src/gdtor.h |
+| `0x491640` | `GoScript__VectorDeletingDestructor_491640` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x491660` | `GoScript_Dispatch_491660` | 11201 | `script_run` | src/gscript_vm.c, src/gscript_vm.h |
 | `0x494700` | `script_update_494700` | 24 | `script_update` | src/gdispatch.c, src/gdispatch.h |
 | `0x4947d0` | `sub_4947D0` | 27 | `scr_actor_kill` | src/gscr_actor.c, src/gscr_actor.h |
@@ -911,6 +991,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4979a0` | `sub_4979A0` | 30 | `pic_order` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4979c0` | `sub_4979C0` | 30 | `sx_fade_speed` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x4979e0` | `sub_4979E0` | 230 | `sx_picture` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x497b50` | `GoSkyBox__VectorDeletingDestructor_497B50` | 99 |  | src/gdtor.c, src/gdtor.h |
 | `0x497f80` | `GoSkyBox__GoSkyBox_497F80` | 132 | `sky_new` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x498010` | `sky_draw_498010` | 387 | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x4981a0` | `sky_update_4981A0` | 231 | `sky_update` | src/rfx.c, src/rfx.h |
@@ -918,6 +999,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | `pool_alloc` | src/gobj.c |
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | `pool_free` | src/gobj.c |
 | `0x498670` | `GetFieldC_498670` | 18 | `steam_stats` | src/gwnddemo.c, src/gwnddemo.h |
+| `0x4986b0` | `GoWndDemo___GoWndDemo_4986B0` | 182 |  | src/gdtor.c, src/gdtor.h |
+| `0x498920` | `GoWndDemo__VectorDeletingDestructor_498920` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x498940` | `sub_498940` | 158 | `demo_end` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x498a20` | `title_draw_498A20` | 888 | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x498da0` | `sub_498DA0` | 620 | `demo_start` | src/gwnddemo.c, src/gwnddemo.h |
@@ -934,25 +1017,33 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49a500` | `sub_49A500` | 578 | `dialog_layout` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a7b0` | `GoWndDialog__SetByte_49A7B0` | 36 | `dialog_input` | src/gwnddialognew.c, src/gwnddialognew.h |
 | `0x49a7e0` | `sub_49A7E0` | 221 | `dialog_new` | src/gwnddialognew.c, src/gwnddialognew.h |
+| `0x49a8c0` | `sub_49A8C0` | 144 |  | src/gdtor.c, src/gdtor.h |
 | `0x49a950` | `GoWndDialog__sub_49A950` | 44 | `dialog_prompt` | src/gscr_win.c, src/gscr_win.h |
+| `0x49a9d0` | `GoWndDialog__VectorDeletingDestructor_49A9D0` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x49a9f0` | `dialog_draw_49A9F0` | 2450 | `dialog_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49b390` | `dialog_update_49B390` | 1374 | `dialog_update` | src/gwnddialog.c, src/gwnddialog.h |
 | `0x49b950` | `Obj49B950__GetVal_49B950` | 23 | `rm_icon15` | src/rmenu.c, src/rmenu.h |
 | `0x49b970` | `Obj49B950__GetVal2_49B970` | 23 | `rm_icon20` | src/rmenu.c, src/rmenu.h |
 | `0x49ba10` | `GoWndMain2__GoWndMain2_49BA10` | 144 | `main2_new` | src/gmisc.c, src/gmisc.h |
+| `0x49baa0` | `GoWndMain2___GoWndMain2_49BAA0` | 138 |  | src/gdtor.c, src/gdtor.h |
+| `0x49bb40` | `GoWndMain2__VectorDeletingDestructor_49BB40` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x49bb60` | `sub_49BB60` | 461 | `main2_open` | src/gmisc.c, src/gmisc.h |
 | `0x49bd50` | `sub_49BD50` | 1787 | `rm_menu_step` | src/gmenu.c, src/gmenu.h |
 | `0x49c450` | `rm_menu_draw_49C450` | 656 | `rm_menu_draw` | src/rmenu.c, src/rmenu.h |
 | `0x49c730` | `main2_update_49C730` | 115 | `main2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49c8d0` | `GoWndShop2__GoWndShop2_49C8D0` | 180 | `sh_wnd_new` | src/gshop.c, src/gshop.h |
+| `0x49c990` | `GoWndShop2___GoWndShop2_49C990` | 216 |  | src/gdtor.c, src/gdtor.h |
 | `0x49ca70` | `sub_49CA70` | 1582 | `sh_open` | src/gshop.c, src/gshop.h |
 | `0x49d0a0` | `sub_49D0A0` | 1147 | `sh_step` | src/gshop.c, src/gshop.h |
 | `0x49d520` | `sh_draw_49D520` | 212 | `sh_draw` | src/rshop.c, src/rshop.h |
+| `0x49d600` | `GoWndShop2__VectorDeletingDestructor_49D600` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x49d620` | `shop2_update_49D620` | 162 | `shop2_update` | src/gwnd.c, src/gwnd.h |
 | `0x49d700` | `GoWndText__Init_49D700` | 171 | `wndtext_init` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x49d800` | `GoWndText__GoWndText_49D800` | 181 | `wndtext_new` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x49d8c0` | `GoWndText___GoWndText_49D8C0` | 152 |  | src/gdtor.c, src/gdtor.h |
 | `0x49d960` | `sub_49D960` | 606 | `str_escapes` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x49dbc0` | `sub_49DBC0` | 508 | `wndtext_set` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x49ddc0` | `GoWndText__VectorDeletingDestructor_49DDC0` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x49dde0` | `dialog_cue_draw_49DDE0` | 595 | `dialog_cue_draw` | src/rdialog.c, src/rdialog.h |
 | `0x49e040` | `wndtext_draw_49E040` | 1720 | `wndtext_draw` | src/rwndtext.c, src/rwndtext.h |
 | `0x49e700` | `wndtext_update_49E700` | 829 | `wndtext_update` | src/gwndtext.c, src/gwndtext.h |
@@ -1002,6 +1093,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a4070` | `sub_4A4070` | 137 | `xx_climb_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a4100` | `state22_of_4AE610_4A4100` | 992 | `xx_climb_update` | src/gxx.c, src/gxx.h |
 | `0x4a44e0` | `sub_4A44E0` | 111 | `xx_shade_draw` | src/gxx2.c, src/gxx2.h |
+| `0x4a47a0` | `GoXx__VectorDeletingDestructor_4A47A0` | 32 |  | src/gdtor.c, src/gdtor.h |
 | `0x4a47c0` | `fx_particle_draw_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4a00` | `fx_bill_draw_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4c20` | `fx_bill_shadow_draw_4A4C20` | 419 | `fx_bill_shadow_draw` | src/rfx.c, src/rfx.h |
@@ -1070,6 +1162,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ba010` | `sub_4BA010` | 481 | `mirror_pass` | src/gboss2.c, src/gboss2.h |
 | `0x4ba760` | `sub_4BA760` | 252 | `locus_key` | src/glocus.c, src/glocus.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | `locus_trail` | src/rlocus.c, src/rlocus.h |
+| `0x4baf60` | `sub_4BAF60` | 21 |  | src/gboss1.c, src/gboss1.h |
+| `0x4baf80` | `Obj4BAF80__FreeBuffers_4BAF80` | 51 |  | src/gboss1.c, src/gboss1.h |
 | `0x4bb070` | `Obj4BB070__ShiftHistory_4BB070` | 165 | `ribbon_shift` | src/gboss1.c, src/gboss1.h |
 | `0x4bb120` | `sub_4BB120` | 261 | `ribbon_head` | src/gboss1.c, src/gboss1.h |
 | `0x4bb230` | `Obj4BB__ComputeScaleVector_4BB230` | 68 | `ribbon_center` | src/gboss1.c, src/gboss1.h |
@@ -1168,9 +1262,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d2f40` | `get_4d2f40` | 13 |  | src/nnk.c |
 | `0x4d2f50` | `grow_4D2F50` | 196 |  | src/nnk.c |
 | `0x4d3020` | `nnk_slot_open_4D3020` | 127 |  | src/nnk.c, src/nnk.h |
-| `0x4d30f0` | `nnk_release_4D30F0` | 173 |  | src/nnk.c, src/nnk.h |
+| `0x4d30f0` | `nnk_release_4D30F0` | 173 |  | src/gminit.c, src/nnk.c, src/nnk.h |
 | `0x4d31e0` | `Class_4D31E0__Reset_4D31E0` | 7 |  | src/gsound.c, src/nnk.h |
 | `0x4d3240` | `nnk_read_4D3240` | 351 | `nnk_read` | src/nnk.c, src/nnk.h |
+| `0x4d33a0` | `sub_4D33A0` | 146 | `nnk_vfs_ctor` | src/gminit.c, src/gminit.h |
 | `0x4d3450` | `nnk_mount_base_4D3450` | 527 |  | src/nnk.c, src/nnk.h |
 | `0x4d3660` | `nnk_collapse_4D3660` | 125 |  | src/nnk.c, src/nnk.h |
 | `0x4d36e0` | `nnk_find_4D36E0` | 306 | `nnk_find` | src/nnk.c, src/nnk.h |
@@ -1284,6 +1379,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4df190` | `rt_fixed_4DF190` | 21 |  | src/rtext.c, src/rtext.h |
 | `0x4df1b0` | `rt_measure_spaces_4DF1B0` | 106 | `rt_measure_spaces` | src/rtext.c, src/rtext.h |
 | `0x4df220` | `Obj4DF270__Obj4DF270_4DF220` | 67 | `rt_init` | src/gwnddialognew.c, src/gwnddialognew.h |
+| `0x4df270` | `Obj4DF270__Release_4DF270` | 48 |  | src/gdtor.c, src/gdtor.h |
 | `0x4df2f0` | `rt_blit_4DF2F0` | 377 | `rt_blit` | src/rtext.c, src/rtext.h |
 | `0x4df470` | `rt_tag_4DF470` | 175 | `rt_tag` | src/rtext.c, src/rtext.h |
 | `0x4df550` | `rt_set_font_4DF550` | 56 | `rt_set_font` | src/rtext.c, src/rtext.h |
@@ -1374,7 +1470,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ecc90` | `rt_glyph_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
 | `0x4edb50` | `Obj4EDB70__Dispatch1C_4EDB50` | 22 |  | src/gdamage.c |
 | `0x4edb70` | `Obj4EDB70__Dispatch20_4EDB70` | 18 |  | src/gdamage.c |
+| `0x4edc50` | `Obj4EDC50__Reset_4EDC50` | 19 | `gm_thread_ctor` | src/gminit.c, src/gminit.h |
 | `0x4eef40` | `Obj4EEE__QueryAudioInterface_4EEF40` | 89 | `gs_eax_query` | src/gsound.c, src/gsound.h |
+| `0x4eefa0` | `Obj4EEE__Obj4EEE_4EEFA0` | 52 | `gm_eaxl_ctor` | src/gminit.c, src/gminit.h |
 | `0x4ef040` | `sub_4EF040` | 205 |  | src/gsound.c, src/gsound.h |
 | `0x4ef110` | `sub_4EF110` | 281 | `gs_wave_load` | src/gsound.c, src/gsound.h |
 | `0x4ef230` | `Obj4EF230__Free24_4EF230` | 28 | `gs_wave_free` | src/gsound.c, src/gsound.h |
@@ -1421,3 +1519,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x5112be` | `start_8` | 717 |  | src/crtm.c, src/crtm.h |
 | `0x512250` | `__CIlog_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x51226e` | `start_9` | 590 |  | src/crtm.c, src/crtm.h |
+| `0x529a00` | `rdata_ref_00529a00` | 22 |  | src/gminit.c, src/gminit.h |
+| `0x529a20` | `rdata_ref_00529a20` | 22 |  | src/gminit.c, src/gminit.h |
+| `0x529c30` | `rdata_ref_00529c30` | 22 |  | src/gminit.c, src/gminit.h |
+| `0x529d60` | `rdata_ref_00529d60` | 22 |  | src/gminit.c, src/gminit.h |
+| `0x529da0` | `rdata_ref_00529da0` | 22 |  | src/gminit.c, src/gminit.h |
+| `0x52a730` | `TC2_52A730` | 10 |  | src/gminit.c, src/gminit.h |
+| `0x52a740` | `TC2_52A740` | 10 |  | src/gminit.c, src/gminit.h |
+| `0x52a7a0` | `TC2_52A7A0` | 10 |  | src/gminit.c, src/gminit.h |
+| `0x52a830` | `TC2_52A830` | 10 |  | src/gminit.c, src/gminit.h |
+| `0x52a870` | `TC2_52A870` | 10 |  | src/gminit.c, src/gminit.h |
