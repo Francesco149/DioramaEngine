@@ -56,7 +56,17 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    7.7 KB, CRT 28 / 3.2 KB); 47 of the 380 (11.8 KB) already cited by `src/` (a port, no hook row: `wndproc_408820`, the
    VFS mounts, `ani_load`, `unpack_load`…); gates: 311 targets, 240 hooked, 48 unhooked entries, 23 jump-table case bodies
    inside `xx_update` 0x4ae610 (`b_xx_state`). The survey runs ended = pure in all 24 (state_sem).
-2. ☐ Port down the worklist (subagent drafts, the hybrid stays the per-function gate); retire gates as their targets land.
+2. ◐ Port down the worklist (the hybrid stays the per-function gate); retire gates as their targets land. 2026-11-29
+   (6ca2900 e80edf0 2bcfdc8): every cited-but-unhooked game function now replaces retail (the VFS mounts on retail's IAT,
+   the unpack + its loaders, the profile dirs, the system start-up, the whole boot chain WinMain → app_main → app_init →
+   the window / its procedure (retail-exact) → the pump, the sound thread's body, the vorbisfile callbacks, the CPUID
+   helper on the reference table in C), the small frontier leaves, GoXx subs 28 / 30, the collision part's file, 67 of the
+   CRT's initializer thunks; `xx_update`'s jump-table gate goes to the case targets. Hybrid 1432 → 24/24 = pure. Survey:
+   247 retail functions still run = 48,894 B (game 50 / 4.6 KB, CRT 197 / 44.3 KB); frontier 40 = 6.3 KB (game 5:
+   0x408180 the Steam / Galaxy start-up, 0x441b40, 0x4c03c0 / 0x4bfc80 Steam's stat / achievements, 0x4fad47; CRT 35);
+   cited without a row 3 (all CRT); gates 343 targets: 318 hooked, 25 unhooked, 0 inside a function. The game rest runs
+   only under unported retail callers (the CRT start's initializers: the eh-vector-constructor users 0x529900 …, the
+   Item56 vector 0x409f00, 0x529c50 / 0x529eb0 / 0x529d80 …; the platform start-up's 0x406670).
 3. ☐ The CRT port (heap first: its block placement is visible in the state hash).
 4. ☐ `corpus --check --standalone` green on the boot scenarios, then all.
 5. ☐ The product exe + `install-play` for the Windows box; audit + proof tool.
