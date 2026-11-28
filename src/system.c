@@ -1,5 +1,8 @@
 /* system.c — see system.h. */
 #include "system.h"
+#ifdef _WIN32
+#include "gcpu.h"
+#endif
 #include "rterror.h"
 #include "crandom.h"
 #include "sysapi.h"
@@ -99,7 +102,7 @@ void time_init_period(void)
 /* FUN_004cfcf0: system startup */
 void system_startup(uint32_t scratch_bytes)
 {
-    /* PORT-DEBT(cpu-detect, stub, 0x4ed790): CPUID feature detection (and whatever it selects) */
+    cpu_detect();                         /* 0x4cfd05 → 0x4ed790 (EAX unread) */
     os_identify();
     if (g_os_index < 8) {
         char m[440]; snprintf(m, sizeof m, "Unsupported: %s", g_os_name);

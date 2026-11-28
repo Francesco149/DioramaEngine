@@ -801,3 +801,16 @@ uninit-fix zeroes +0x19..+0x63 just before the copy (`0x43ce42`) in every run; t
 rhost note (2026-11-24): the uninit-fix stubs live on the fixed stub page, allocated in order with the hooks' stubs after
 them — and retail keeps some of those addresses (the CRT caches EncodePointer's thunk per thread), so a new stub on the
 shared cursor moved every pure state hash. Sites added after a corpus is blessed take the page's own area (`.own`).
+
+## 74. The CPU detection reads the wrong leaves and keeps nothing it reads
+
+`FUN_004ed790` (system start-up's first call) fills the block `0x5e6b50..0x5e6c2b` from CPUID and never asks leaf
+0x80000001: the "extended features" dword `0x5e6c10` is leaf **0x80000000**'s EDX (on AMD the vendor's "enti",
+`0x69746e65`), so 3DNow!ext (`0x5e6be6`, bit 30) reads 1 on any AMD and the AMD-MMX test (bit 22) passes by accident.
+`FUN_004ecea0` (non-Intel) gates leaf 0x80000005 / 0x80000006 on that leaf's **own** EAX (the TLB words) being above the
+leaf number, not on the max extended leaf; on the reference Ryzen 0x80000006's EAX `0x48002200` fails, so L2 stays 0
+(when it passes, the L1 words are then overwritten by 0x80000006's top bytes). Intel: leaf-2 descriptors only, bytes 15..1
+(AL and the validity bits ignored), and the brand string from the brand-index table (modern Intel: ""). Only `0x5e6bf6`
+(SSE) is read anywhere — by the dispatch thunks `0x4e2e50` / `0x4e2e80`, whose pointers `0x56a088` / `0x56a08c` nothing
+calls through; D3DX and the CRT detect for themselves. Port: `src/gcpu.c` (hybrid 2026-11-28: 20/20 = pure under rhost's
+pinned CPUID).

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1709 functions / 712,498 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.30% of bytes); 1434 with an rhost hook.
+**1714 functions / 715,138 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.58% of bytes); 1438 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1622,6 +1622,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ecbb0` | `rt_glyph_slot_4ECBB0` | 93 | `rt_glyph_slot` | src/rtext.c, src/rtext.h |
 | `0x4ecc10` | `rt_glyph_compact_4ECC10` | 124 | `rt_glyph_compact` | src/rtext.c, src/rtext.h |
 | `0x4ecc90` | `rt_glyph_4ECC90` | 341 | `rt_glyph` | src/rtext.c, src/rtext.h |
+| `0x4ecdf0` | `sub_4ECDF0` | 45 | `cpu_has_cpuid` | src/gcpu.c, src/gcpu.h |
+| `0x4ece20` | `sub_4ECE20` | 26 |  | src/gcpu.c, src/gcpu.h |
+| `0x4ecea0` | `sub_4ECEA0` | 1342 | `cpu_caches` | src/gcpu.c, src/gcpu.h |
+| `0x4ed520` | `sub_4ED520` | 535 | `cpu_brand` | src/gcpu.c, src/gcpu.h |
+| `0x4ed790` | `sub_4ED790` | 692 | `cpu_detect` | src/gcpu.c, src/gcpu.h |
 | `0x4edb50` | `Obj4EDB70__Dispatch1C_4EDB50` | 22 |  | src/gdamage.c |
 | `0x4edb70` | `Obj4EDB70__Dispatch20_4EDB70` | 18 |  | src/gdamage.c |
 | `0x4edc50` | `Obj4EDC50__Reset_4EDC50` | 19 | `gm_thread_ctor` | src/gminit.c, src/gminit.h |
