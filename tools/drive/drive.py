@@ -13,7 +13,7 @@ rebuilt by replaying it.
     rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. | mark | diff
     rd scan R --from F [--to T] --watch EXPR,.. [--every N] [--changes] [--where EXPR] [--at-run RUN] [--fresh]
     rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
-    rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--apply|--apply-best] [-j N]
+    rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--apply|--apply-best [--min-score X]] [-j N]
     rd look R [--at F,F..]      rd strip R --from F --to F [--every N]    pictures: a real-device replay (Windows queue)
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
     rd endsave R                the FALCOM\ys6_win tree (saves) this run's session holds → save:DIGEST for the next run
@@ -2172,6 +2172,8 @@ def hold_report(results, a):
 
 
 def cmd_search(a):
+    if a.min_score is not None and not (a.apply_best and a.score):
+        raise SystemExit("--min-score goes with --score EXPR --apply-best")
     if a.apply_best:
         a.apply = True
     r = Run(a.run)
@@ -2278,13 +2280,32 @@ def search_body(r, lv, a, P, st):
                 print(f"  best score {fmt(bs)} (start {fmt(float(k['score0']))}) after {k['bframes']} frames")
                 if a.save:
                     open(a.save, "w").write(spec + "\n")
-                if a.apply_best:
-                    lv.cmd("run " + k["bpath"])
+                # where the path ends: play it from a savestate (kept only when it is applied)
+                has_map = "map" in r.vars.defs
+                m0 = r.ev("map")[0] if has_map else None
+                sid = r.snap()
+                lv.cmd("run " + k["bpath"])
+                m1 = r.ev("map")[0] if has_map else None
+                if has_map and m1 != m0:
+                    print(f"  WARNING: the best cell is on map {fmt(m1)}, the search started on map {fmt(m0)} — a score written in "
+                          f"map {fmt(m0)}'s coordinates (px, pz, a distance) means something else there: its 'best' may be no "
+                          "progress at all. Make the map part of the score or the goal (e.g. a stepping-stone goal `map != "
+                          f"{fmt(m0)}`), or --avoid \"map != {fmt(m0)}\"")
+                low = a.min_score is not None and bs < a.min_score
+                if a.apply_best and not low:
+                    lv.cmd(f"free {sid}", check=False)
                     st["applied"] = True
                     r.sync_movie()
                     print(f"  applied the path to that cell (--apply-best): score now {fmt(r.ev(a.score)[0])}  " + r.status_line())
                     return 1
-                print(f"  path to it: {spec if len(spec) < 600 else spec[:600] + ' …'}\n  (--apply-best plays it)")
+                rr = lv.cmd(f"restore {sid}", check=False)
+                lv.cmd(f"free {sid}", check=False)
+                if not rr.startswith("ok"):
+                    raise SystemExit(f"search: could not return to the start after measuring the best path: {rr}")
+                if a.apply_best:
+                    print(f"  NOT applied: best score {fmt(bs)} < --min-score {fmt(a.min_score)} (the run stays at the start)")
+                print(f"  path to it: {spec if len(spec) < 600 else spec[:600] + ' …'}\n  (--apply-best plays it"
+                      + ("" if a.min_score is None else f" when the best score reaches --min-score {fmt(a.min_score)}") + ")")
         r.sync_movie()
         return 1
     frames, k, tag = min(found, key=lambda x: x[0])
@@ -2641,6 +2662,7 @@ def main():
     p.add_argument("--apply", action="store_true"); p.add_argument("--save"); p.add_argument("--seed", type=int, default=1); p.add_argument("--max-len", type=int, default=8)
     p.add_argument("--sticky", type=int, default=60); p.add_argument("-j", "--jobs", type=int, default=1)
     p.add_argument("--score"); p.add_argument("--greed", type=float, default=3.0); p.add_argument("--apply-best", action="store_true")
+    p.add_argument("--min-score", type=float, help="--apply-best only when the best cell's score is at least this")
     p.add_argument("--hold", type=int, default=0); p.add_argument("--hold-actions", nargs="+"); p.add_argument("--hold-no-goal", action="store_true")
     p.set_defaults(fn=cmd_search)
     p = sp.add_parser("look"); p.add_argument("run"); p.add_argument("--at"); p.set_defaults(fn=cmd_look)

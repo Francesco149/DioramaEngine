@@ -54,7 +54,7 @@ rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records
                                                  # boxes), the live actors (kind, state, pos, hp), the open dialog's rows
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
-            [--score EXPR [--apply-best] [--greed G]] [--hold N [--hold-actions SPEC ..]]
+            [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]]
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
 rd wait JOB                                                                # the rest of a PENDING command
 rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
@@ -95,7 +95,8 @@ holds, then spends `--refine` seconds shortening the path.
 - **Actions:** short macro-actions. Default: 8-way walks `U*8 D*8 L*8 R*8 UL*8 UR*8 DL*8 DR*8`, attack `Z .*7`, jump
   `X*12`, wait `.*8`. Give what the sub-goal needs (dash jumps, combos: see `docs/game/mechanics.md` §1b).
 - **Score (`--score EXPR`, higher = closer)** gives direction; `--apply-best` keeps the best cell's path when the goal is not
-  reached in time. **Fights: `--hold N`** (an arrival counts only if it survives N more frames).
+  reached in time — however poor: add `--min-score X` to keep it only when the best score reaches X. A best cell on another
+  map than the start is flagged (WARNING): px / pz scores mean something else there. **Fights: `--hold N`** (an arrival counts only if it survives N more frames).
 - `-j N` = N independent searches (N sessions), the shortest path applied.
 
 ## Ys VI facts (this workbench) — from `docs/game/` (guides) unless tagged [RD]; confirm in state before relying on one
