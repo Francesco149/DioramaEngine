@@ -11,6 +11,10 @@
 #include "rdevice.h"
 #include "rsprite.h"
 #include "sysapi.h"
+#include "gfile.h"
+#include "mbcs.h"
+#include "unpack.h"
+#include "gactnew.h"
 
 static uint32_t sat(uint64_t n) { return (n >> 32) ? 0xffffffffu : (uint32_t)n; }      /* mul; seto; neg; or */
 
@@ -333,3 +337,85 @@ static void op_delete(void *p) { free(p); }
 static void *al_malloc(uint32_t n, uint32_t align) { return _aligned_malloc(n, align); }
 static void al_free(void *p) { _aligned_free(p); }
 gres_calls g_gres_calls = { al_malloc, al_free, op_delete, op_delete, op_delete, op_new, CreateCompatibleDC, coct_free, coct_load };
+
+/* ================================================================ the collision part's file */
+static void *col_new(uint32_t n) { return malloc(n); }
+static void col_delete(void *p) { free(p); }
+static void *col_unpack(void *u, const char *n) { return unpack_load((unpack_buf *)u, n); }
+gres_col_calls g_gres_col_calls = { coct_tree_free, col_delete, col_new, col_new, coct_load, col_unpack, col_parse, col_parse };
+
+/* FUN_004e8cd0 */
+coct_tree *coct_tree_init(coct_tree *t) { t->root = NULL; return t; }
+
+/* FUN_004eb110: the old triangles (delete[]) and tree (0x4e9560 + operator delete) dropped; the owner kept; the header —
+ * "YCO\0" (0x80FF0001) version 1 (0x80FF0003); the triangles new[]'d and copied; the tree operator new'd (0x18: no NULL
+ * test past the init) with the header's [4] [5] [6] [3] at +4 / +8 / +0xC / +0x10; its root operator new'd (0x48) zeroed
+ * (NULL: no memset) and loaded (0x4eaef0) — its EAX */
+int32_t col_parse(cpart *p, const uint8_t *src, void *owner)
+{
+    const gres_col_calls *C = &g_gres_col_calls;
+    if (p->tris) {
+        g_sys.delete_arr(p->tris);
+        p->tris = NULL;
+    }
+    coct_tree *old = p->tree;
+    if (old) {
+        C->cp_tree_free(old);
+        C->cp_delete(old);
+        p->tree = NULL;
+    }
+    p->owner = owner;
+    uint32_t h[7];
+    memcpy(h, src, sizeof h);
+    src += 28;
+    if (h[0] != 0x4f4359u) return (int32_t)0x80ff0001u;
+    if (h[1] != 1) return (int32_t)0x80ff0003u;
+    p->n = h[2];
+    p->tris = g_sys.new_arr(96u * h[2]);
+    memcpy(p->tris, src, 96u * p->n);
+    src += 96u * p->n;
+    coct_tree *t = C->cp_tree_new(0x18);
+    if (t) t = coct_tree_init(t);
+    p->tree = t;
+    memcpy((uint8_t *)t + 0x10, &h[3], 4);
+    memcpy((uint8_t *)t + 4, &h[4], 12);
+    coct_node *root = C->cp_root_new(0x48);
+    if (root) memset(root, 0, 0x48);
+    p->tree->root = root;
+    return C->cp_load(p->tree->root, &src, p->tris);
+}
+
+/* FUN_004eb2c0: by the extension (_mbsrchr '.'; _stricmp ".z") — a .z: the archives' entry unpacked (absent: 0x80FF0009)
+ * and parsed (EAX unread), the handle released; else the file opened (SEQUENTIAL_SCAN; its error returned), read whole into
+ * a new[] block, closed, parsed, the block deleted; 0 */
+int32_t col_load(cpart *p, const char *path, void *owner)
+{
+    const gres_col_calls *C = &g_gres_col_calls;
+    const char *dot = (const char *)mbcs_rchr((const unsigned char *)path, '.');
+    if (dot && !crt_stricmp(dot, ".z")) {
+        unpack_buf u = { 0, 0 };
+        const uint8_t *d = C->cl_unpack(&u, path);
+        if (!d) {
+            scene_file_free(&u);
+            return (int32_t)0x80ff0009u;
+        }
+        C->cl_parse_z(p, d, owner);
+        scene_file_free(&u);
+        return 0;
+    }
+    gfile f;
+    file_ctor(&f);
+    const int32_t r = file_open_read(&f, path, FILE_FLAG_SEQUENTIAL_SCAN);
+    if (r < 0) {
+        file_dtor(&f);
+        return r;
+    }
+    const uint32_t n = file_size(&f);
+    uint8_t *b = g_sys.new_arr(n);
+    file_read(&f, b, n, NULL);
+    file_close(&f);
+    C->cl_parse(p, b, owner);
+    if (b) g_sys.delete_arr(b);
+    file_dtor(&f);
+    return 0;
+}

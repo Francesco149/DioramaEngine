@@ -57,6 +57,7 @@ typedef struct gminit_calls {             /* the unported / CRT callees, one per
     int (*atexit_eaxl)(void (*fn)(void));         /* 0x529daf → 0x4fa514 (depth 0x4) */
     uint32_t (*thread_stop)(gm_thread *t);        /* 0x52a835 → 0x4eddd0 (jmp; thiscall, ECX 0x5dd6d8: 0x4edd70(−1); depth 0x0) */
     void (*eaxl_dtor)(gm_eaxl *l);                /* 0x52a875 → 0x4d6480 (jmp; thiscall, ECX 0x5dd718; depth 0x0) */
+    int (*atexit_only)(void (*fn)(void));         /* the 41 atexit-only thunks' call → 0x4fa514 _atexit (depth 0x4) */
 } gminit_calls;
 extern gminit_calls g_gminit_calls;
 
@@ -106,3 +107,11 @@ void menu_font_static_exit(void);         /* FUN_0052a740 */
 void vfs_static_exit(void);               /* FUN_0052a7a0 */
 void thread_static_exit(void);            /* FUN_0052a830 */
 void eaxl_static_exit(void);              /* FUN_0052a870 */
+
+/* the CRT initializers that only register an atexit callback (`push fn; call _atexit 0x4fa514; pop ecx; retn`: 12 bytes,
+ * .text 0x529750 … 0x529e70): GM_ATEXIT_N of them, by index; the callbacks (retail .text 0x529ed0 … : the static objects'
+ * teardowns) in gm_atexit_fns (tools/rhost: retail's addresses — the CRT keeps them) */
+#define GM_ATEXIT_N 41
+extern const uint32_t gm_atexit_thunk[GM_ATEXIT_N];      /* the thunks' VAs */
+extern void (*gm_atexit_fns[GM_ATEXIT_N])(void);         /* their callbacks */
+int static_atexit_init(uint32_t k);       /* FUN_00529750 … (the 41: gminit.c) */

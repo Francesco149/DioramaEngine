@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "strutil.h"
+#include <stdio.h>
 #include "mbcs.h"
 
 /* FUN_004c35b0 */
@@ -177,4 +178,48 @@ int str_subst_apply(char *s, uint32_t cap)
     *o = 0;
     free(copy);
     return 1;
+}
+
+/* FUN_004c3de0: with an extension — from the last '.' (_mbsrchr; none: the end) the path ends in ext, a '.' put first
+ * unless ext starts with one */
+void path_set_ext(char *path, const char *ext)
+{
+    if (!ext) return;
+    char *p = (char *)mbcs_rchr((unsigned char *)path, '.');
+    if (!p) p = path + strlen(path);
+    if (*ext != '.') *p++ = '.';
+    while ((*p++ = *ext++)) {}
+}
+
+/* FUN_004c3c90: buf ← sprintf(buf, fmt) (the name itself the format); with `prefix`: inserted after the last '\\' (_mbsrchr;
+ * none: nothing); with `ext`: inserted before the last '.' (none: appended) */
+uint32_t path_compose(char *buf, const char *fmt, const char *ext, const char *prefix)
+{
+    char tail[260];
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-security"
+    uint32_t r = (uint32_t)sprintf(buf, fmt);
+#pragma GCC diagnostic pop
+    if (prefix) {
+        char *s = (char *)mbcs_rchr((unsigned char *)buf, '\\');
+        if (s) {
+            strcpy(tail, s + 1);
+            strcpy(s + 1, prefix);
+            strcat(s + 1, tail);
+            r = (uint32_t)strlen(tail) + 1;
+        }
+    }
+    if (ext) {
+        char *d = (char *)mbcs_rchr((unsigned char *)buf, '.');
+        if (d) {
+            strcpy(tail, d);
+            strcpy(d, ext);
+            strcat(d, tail);
+            r = (uint32_t)(uintptr_t)d;
+        } else {
+            strcat(buf, ext);
+            r = (uint32_t)strlen(ext) + 1;
+        }
+    }
+    return r;
 }

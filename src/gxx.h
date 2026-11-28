@@ -337,7 +337,7 @@ typedef struct gxx_glob {                 /* sub 27: a falling glob carrying eff
 } gxx_glob;
 
 typedef struct gxx_ripples {              /* sub 28: ripples over the water around a point, mist before the eye (set up by
-                                           * 0x4a2600, not ported: 6 dwords; the update 0x4acd60: gxx2.c xx_ripples_update) */
+                                           * 0x4a2600: gxx2.c xx_ripples_setup, 6 dwords; the update 0x4acd60: gxx2.c xx_ripples_update) */
     float at[3];                          /* +0x160 */
     uint32_t delay;                       /* +0x16C whole sub-steps before it starts */
     uint32_t count;                       /* +0x170 whole sub-steps it runs */

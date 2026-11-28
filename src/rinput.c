@@ -367,3 +367,12 @@ void input_clear(void)
     in->rep_x = 0;
     in->rep_y = 0;
 }
+
+/* FUN_004d3bf0 (the pacer fell behind): both devices' state and both input slots zeroed, the key repeat's count 0 */
+void *input_lag_reset(void)
+{
+    memset(g_rinput.dev, 0, 2 * sizeof(rin_dev));
+    void *r = memset(g_rinput.slots, 0, 2 * sizeof(ginput));
+    *g_rinput.rep_n = 0;
+    return r;
+}

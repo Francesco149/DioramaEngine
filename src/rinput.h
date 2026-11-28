@@ -67,6 +67,7 @@ extern const int8_t input_bind_base[3], input_bind_n[3];   /* .rdata 0x538c40 / 
 extern const uint8_t stick_oct[8];        /* .rdata 0x538c28: an octant (0 left, 1 down-left, 2 down … 6 up, 7 up-left) → dir */
 
 void input_poll(void);                    /* FUN_004d3fe0 (EAX 0, unused by the frame) */
+void *input_lag_reset(void);              /* FUN_004d3bf0 (EAX the slots, unread) */
 void input_clear(void);                   /* FUN_004d3bc0: the current slot's direction, magnitude and buttons cleared */
 void input_devices(rin_dev *d);           /* FUN_004d09d0 (cdecl) */
 void input_pad(void *buf);                /* FUN_004d0940 (cdecl): DIJOYSTATE, 0x50 bytes */

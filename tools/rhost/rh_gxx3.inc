@@ -137,6 +137,7 @@ static void note_gxx3(void)
 static void bind_gxx3(void)
 {
     g_gxx2 = (gxx2_refs){ (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a4dd0u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a44e0u,
-                          (uint32_t *)(uintptr_t)0x5b906cu, (float *)(uintptr_t)0x5b9060u };
+                          (uint32_t *)(uintptr_t)0x5b906cu, (float *)(uintptr_t)0x5b9060u,
+                          (void (*)(drawrec *, uint32_t))(uintptr_t)0x4a4750u, (int32_t *)(uintptr_t)0x5b9018u };
     g_gxx2_calls = (gxx2_calls){ b_x3_hit, b_x3_fx_hit, b_x3_floor, b_x3_fx_blow, b_x3_blood };
 }

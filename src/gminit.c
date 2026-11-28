@@ -17,7 +17,7 @@ static void no_eaxl_dtor(gm_eaxl *l) { (void)l; }
 static const void *const s_vt_eaxl[2] = { 0, 0 };
 gminit_refs g_gminit = { 0, 0, 0, 0, 0, s_vt_eaxl, timer_font_static_exit, menu_font_static_exit, vfs_static_exit,
                          thread_static_exit, eaxl_static_exit };
-gminit_calls g_gminit_calls = { atexit, atexit, atexit, atexit, atexit, no_stop, no_eaxl_dtor };
+gminit_calls g_gminit_calls = { atexit, atexit, atexit, atexit, atexit, no_stop, no_eaxl_dtor, atexit };
 
 /* ================================================================ the pause menu's panels */
 
@@ -464,3 +464,60 @@ void thread_static_exit(void) { g_gminit_calls.thread_stop(g_gminit.thread); }  
 
 /* FUN_0052a870: the EAX listener's — 0x4d6480 */
 void eaxl_static_exit(void) { g_gminit_calls.eaxl_dtor(g_gminit.eaxl); }         /* 0x52a875 */
+
+/* ================================================================ the atexit-only initializers */
+const uint32_t gm_atexit_thunk[GM_ATEXIT_N] = {
+    0x529750u,
+    0x529780u,
+    0x529790u,
+    0x5297a0u,
+    0x5297b0u,
+    0x5297c0u,
+    0x5297d0u,
+    0x5297e0u,
+    0x5297f0u,
+    0x529800u,
+    0x529810u,
+    0x529820u,
+    0x529830u,
+    0x529840u,
+    0x529850u,
+    0x529860u,
+    0x529870u,
+    0x529880u,
+    0x529890u,
+    0x5298a0u,
+    0x5298b0u,
+    0x5298c0u,
+    0x5298d0u,
+    0x5298e0u,
+    0x5298f0u,
+    0x529940u,
+    0x529950u,
+    0x529960u,
+    0x529c20u,
+    0x529dc0u,
+    0x529dd0u,
+    0x529de0u,
+    0x529df0u,
+    0x529e00u,
+    0x529e10u,
+    0x529e20u,
+    0x529e30u,
+    0x529e40u,
+    0x529e50u,
+    0x529e60u,
+    0x529e70u };
+/* PORT-DEBT(static-teardown, stub, 0x529ed0): the static objects' teardowns these register (.text 0x529ed0 …, run at exit)
+ * are not ported — the port's own build registers a no-op */
+static void no_teardown(void) {}
+void (*gm_atexit_fns[GM_ATEXIT_N])(void) = { no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown };
+
+/* the atexit-only thunks (k: gm_atexit_thunk's index):
+ * FUN_00529750 FUN_00529780 FUN_00529790 FUN_005297a0 FUN_005297b0 FUN_005297c0 FUN_005297d0 FUN_005297e0 FUN_005297f0
+ * FUN_00529800 FUN_00529810 FUN_00529820 FUN_00529830 FUN_00529840 FUN_00529850 FUN_00529860 FUN_00529870 FUN_00529880
+ * FUN_00529890 FUN_005298a0 FUN_005298b0 FUN_005298c0 FUN_005298d0 FUN_005298e0 FUN_005298f0 FUN_00529940 FUN_00529950
+ * FUN_00529960 FUN_00529c20 FUN_00529dc0 FUN_00529dd0 FUN_00529de0 FUN_00529df0 FUN_00529e00 FUN_00529e10 FUN_00529e20
+ * FUN_00529e30 FUN_00529e40 FUN_00529e50 FUN_00529e60 FUN_00529e70
+ * — each `atexit(its callback)`, _atexit's EAX */
+int static_atexit_init(uint32_t k) { return g_gminit_calls.atexit_only(gm_atexit_fns[k]); }

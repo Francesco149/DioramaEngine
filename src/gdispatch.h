@@ -24,3 +24,5 @@ void script_update(void *o);              /* FUN_00494700 (thiscall: GoScript's 
 void demo_update(void *o);                /* FUN_0049a050 (thiscall: GoWndDemo's) */
 void actor_update(void *o);               /* FUN_00448f20 (thiscall: GoActor's) */
 void xx_update(void *o);                  /* FUN_004ae610 (thiscall: GoXx's) */
+
+void actor_state2(void *o);               /* FUN_0044cfc0: GoActor's state 2 — `retn` */

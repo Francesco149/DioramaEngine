@@ -98,6 +98,26 @@ void ribbon_init(rfx_ribbon *e, uint32_t n, uint32_t tex, int32_t c);   /* FUN_0
 void coct_free(coct_node *n);                                           /* FUN_004e8c60 (thiscall) */
 void coct_tree_free(coct_tree *t);                                      /* FUN_004e9560 (thiscall) */
 void cpart_free(cpart *p);                                              /* FUN_004ead20 (thiscall) */
+/* the collision part's file (.YCO: "YCO\0", version 1, the triangle count, 4 header dwords for the tree; the triangles
+ * 96 bytes each; the octree) */
+typedef struct gres_col_calls {           /* one per retail call site (rhost: gates; frames in the comments) */
+    /* 0x4eb110 (thiscall, retn 8; sub esp 1Ch, SEH, 3 pushes) */
+    void (*cp_tree_free)(coct_tree *t);   /* 0x4eb158 → 0x4e9560 (coct_tree_free; depth 0x38) */
+    void (*cp_delete)(void *p);           /* 0x4eb15e → 0x4f5f4d operator delete (the tree; 0x3c) */
+    void *(*cp_tree_new)(uint32_t n);     /* 0x4eb215 → 0x4f87fa operator new (0x18; 0x4c) */
+    void *(*cp_root_new)(uint32_t n);     /* 0x4eb266 → 0x4f87fa (0x48; 0x3c) */
+    int32_t (*cp_load)(coct_node *n, const uint8_t **src, uint8_t *tris);   /* 0x4eb298 → 0x4eaef0 (coct_load; 0x40) */
+    /* 0x4eb2c0 (thiscall, retn 8; sub esp 24h, SEH, 3 pushes) */
+    void *(*cl_unpack)(void *u, const char *name);   /* 0x4eb321 → 0x4c1f00 (thiscall on the {data, size} handle; 0x40) */
+    int32_t (*cl_parse_z)(cpart *p, const uint8_t *src, void *owner);   /* 0x4eb34d → 0x4eb110 (col_parse; 0x44) */
+    int32_t (*cl_parse)(cpart *p, const uint8_t *src, void *owner);     /* 0x4eb3e0 → 0x4eb110 (0x44) */
+} gres_col_calls;
+extern gres_col_calls g_gres_col_calls;
+coct_tree *coct_tree_init(coct_tree *t);                                /* FUN_004e8cd0 (thiscall): the root 0 */
+int32_t col_parse(cpart *p, const uint8_t *src, void *owner);           /* FUN_004eb110 (thiscall, retn 8): 0, 0x80FF0001
+                                                                         * (not "YCO"), 0x80FF0003 (version), or the tree's */
+int32_t col_load(cpart *p, const char *path, void *owner);              /* FUN_004eb2c0 (thiscall, retn 8): a .z entry of the
+                                                                         * archives or a plain file; 0 / 0x80FF0009 / the open's */
 int32_t coct_load(coct_node *n, const uint8_t **src, uint8_t *tris);    /* FUN_004eaef0 (thiscall, retn 8; EAX 0) */
 
 int32_t rt_tex_clear(rtext *t);                                         /* FUN_004df2a0 (thiscall) */

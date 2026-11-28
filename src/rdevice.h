@@ -98,5 +98,6 @@ uint8_t rd_cfg_reset(rcfg *c, struct rd_enum *e);                               
 void rd_validate(struct rd_enum *e);                                            /* FUN_004d8100 (cdecl) */
 void rd_params(const rcfg *src, struct rd_enum *e);                             /* FUN_004d8710 (cdecl) */
 void rd_describe(char *buf);                                                    /* FUN_004d78d0 (cdecl) */
+uint8_t rd_no_video(void);                                                     /* FUN_004d6fe0: cfg.disable_movies */
 void rd_gamma(uint8_t on);                                                      /* FUN_004d7c40 (cdecl) */
 HRESULT rd_init(const rcfg *src);                                               /* FUN_004d8800 (cdecl) */

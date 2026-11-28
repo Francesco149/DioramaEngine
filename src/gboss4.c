@@ -6,6 +6,7 @@
  * beside). The inlined generator draws (index check → reload 0x40c550 → the tempered top bits, in either of retail's two
  * spellings) are random_u15 (the same word, the same order). Compile-only draft: not run in rhost yet. */
 #include "gboss4.h"
+#include "gxx2.h"
 #include <math.h>
 #include <string.h>
 #include "crandom.h"
@@ -88,8 +89,7 @@ bs4_refs g_bs4 = { &s_paused, &s_whole, &s_follow, &s_no_exit, s_players, 0, &s_
                  &s_load_code, s_up, s_probe_dn, s_probe_up, s_sweep_sc, &s_sum_at[0][0], 0, s_models, s_sounds, s_spot_vol,
                  s_keys_r, s_keys_l, s_nodes, draw_cb };
 
-/* PORT-DEBT-candidate (reviewer): 0x4a2600 (GoXx sub 28's set-up) is not ported — the GoXx stays as constructed */
-static void no_xx28(gxx *x, const bs4_xx28 *r) { (void)x; (void)r; }
+static void xx28(gxx *x, const bs4_xx28 *r) { xx_ripples_setup(x, (const uint32_t *)(const void *)r); }   /* 0x4a2600 (gxx2.c) */
 /* the CRT's `eh vector destructor iterator' (0x4fb2c2) over the controllers: the last first */
 static void ctls_free_c(ranim_ctl *first, uint32_t stride, int32_t n)
 {
@@ -99,7 +99,7 @@ static void queue_c(void *q, const int32_t *d, uint32_t n, void *boss) { boss_sc
 bs4_calls g_bs4_calls = {
     { fx_spawn, fx_spawn, fx_spawn }, { fx_spawn, fx_spawn }, { fx_spawn, fx_spawn }, { fx_spawn, fx_spawn },
     { fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn }, { fx_spawn, fx_spawn }, { fx_spawn, fx_spawn },
-    { no_xx28, no_xx28, no_xx28 },
+    { xx28, xx28, xx28 },
     fx_spawn, fx_spawn, fx_spawn, fx_spawn,
     actor_spawn, { actor_spawn, actor_spawn }, { actor_spawn, actor_spawn }, actor_spawn, actor_spawn,
     xx_projectile, anim_ctl_init, mirror_target, mirror_target, mirror_release, rc_release, mirror_release, mirror_release,

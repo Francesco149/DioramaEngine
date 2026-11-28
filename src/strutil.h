@@ -29,3 +29,7 @@ typedef struct str_substs {
 extern str_substs *g_str_substs;
 const str_subst *str_subst_find(const char *s, int32_t n);   /* FUN_00446f50 */
 int str_subst_apply(char *s, uint32_t cap);                  /* FUN_00447270 */
+
+void path_set_ext(char *path, const char *ext);   /* FUN_004c3de0 (cdecl): the extension replaced / appended */
+uint32_t path_compose(char *buf, const char *fmt, const char *ext, const char *prefix);   /* FUN_004c3c90 (cdecl; EAX: the
+                                           * last step's — callers read none) */

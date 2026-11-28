@@ -61,6 +61,50 @@ static void gminit_bind(void)
     int (*ax)(void (*)(void)) = (int (*)(void (*)(void)))(uintptr_t)0x4fa514u;
     g_gminit_calls.atexit_timer_font = g_gminit_calls.atexit_menu_font = g_gminit_calls.atexit_vfs = ax;
     g_gminit_calls.atexit_thread = g_gminit_calls.atexit_eaxl = ax;
+    g_gminit_calls.atexit_only = ax;
+    static const uint32_t fns[GM_ATEXIT_N] = {
+        0x529ed0u,
+        0x529f20u,
+        0x529f70u,
+        0x529fc0u,
+        0x52a010u,
+        0x52a060u,
+        0x52a0b0u,
+        0x52a100u,
+        0x52a150u,
+        0x52a1a0u,
+        0x52a1f0u,
+        0x52a240u,
+        0x52a290u,
+        0x52a2e0u,
+        0x52a330u,
+        0x52a380u,
+        0x52a3d0u,
+        0x52a420u,
+        0x52a470u,
+        0x52a4c0u,
+        0x52a510u,
+        0x52a560u,
+        0x52a5b0u,
+        0x52a600u,
+        0x52a650u,
+        0x52a6c0u,
+        0x52a6d0u,
+        0x52a6e0u,
+        0x52a780u,
+        0x52a8c0u,
+        0x52a8d0u,
+        0x52a8e0u,
+        0x52a8f0u,
+        0x52a900u,
+        0x52a910u,
+        0x52a920u,
+        0x52a930u,
+        0x52a940u,
+        0x52a950u,
+        0x52a880u,
+        0x52a890u };
+    for (int k = 0; k < GM_ATEXIT_N; k++) gm_atexit_fns[k] = (void (*)(void))(uintptr_t)fns[k];
 }
 static long g_gmsh[5];
 static void rep_gms(hframe *f)
@@ -81,4 +125,22 @@ static void gminit_note(void)
     for (int i = 0; i <= H_GM_LAST - H_GM_FIRST; i++) if (g_gmh[i]) rh_log(" %s %ld;", H[H_GM_FIRST + i].name, g_gmh[i]);
     rh_log(" thunks %ld %ld %ld %ld %ld;", g_gmsh[0], g_gmsh[1], g_gmsh[2], g_gmsh[3], g_gmsh[4]);
     rh_log("\n");
+}
+
+/* the 41 atexit-only thunks (one row each, one name: static_atexit) */
+static long g_gmax;
+static void rep_gmax(hframe *f)
+{
+    for (uint32_t k = 0; k < GM_ATEXIT_N; k++)
+        if (gm_atexit_thunk[k] == f->h->va) { g_gmax++; f->r_eax = (uint32_t)static_atexit_init(k); return; }
+    rh_fatal("rep_gmax: %08x is no atexit thunk", f->h->va);
+}
+static void check_gmax(void)   /* each thunk's bytes: push fn; call 0x4fa514; pop ecx; retn */
+{
+    for (int k = 0; k < GM_ATEXIT_N; k++) {
+        const uint32_t va = gm_atexit_thunk[k];
+        if (G8(va) != 0x68 || G32(va + 1) != (uint32_t)(uintptr_t)gm_atexit_fns[k] || G8(va + 5) != 0xE8 || va + 10u + G32(va + 6) != 0x4fa514u
+            || G8(va + 10) != 0x59 || G8(va + 11) != 0xC3)
+            rh_fatal("port table: the atexit thunk %08x is not `push %08x; call _atexit`", va, (uint32_t)(uintptr_t)gm_atexit_fns[k]);
+    }
 }

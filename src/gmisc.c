@@ -51,10 +51,8 @@ static uint8_t s_steam_on, s_steam_off, s_ta_mode;
 static void *s_lb;                        /* the port has no Steam */
 wg_refs g_wg = { &s_main2_seq, &s_vt_main2, &rinput_idx, rinput_slots, &s_script_seq, &s_vt_script, &s_steam_on, &s_steam_off,
                  0, &s_lb, &s_ta_mode };
-/* PORT-DEBT(wg-calls, stub, 0x40b180): the top frame's state (0x40b180) and Steam's stat
- * (0x4c03c0) are not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not
+/* PORT-DEBT(wg-calls, stub, 0x4c03c0): Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not
  * ported (sub 26's surfaces leak in the port's own build); operator delete of sub 7's channel: free() */
-static uint32_t no_top(void *t, int32_t st) { return 0; }
 static void no_call(void) {}
 static void *file_alloc(uint32_t n) { return malloc(n); }
 static int32_t file_open_port(gscr_file *f, const char *path) { return aso_open((aso_file *)(void *)f, path); }
@@ -64,7 +62,7 @@ static int32_t no_board(int32_t map) { return 0; }
 static void no_find(int32_t stage) {}
 static void no_presence(void *lb, const char *t) {}
 static void op_free(void *p) { free(p); }
-wg_calls g_wg_calls = { sh_sprite_load, sh_chantext_init, infobar_reset, no_top, no_call, file_alloc, file_open_port, no_ctx, no_iface,
+wg_calls g_wg_calls = { sh_sprite_load, sh_chantext_init, infobar_reset, top_set0, no_call, file_alloc, file_open_port, no_ctx, no_iface,
                         no_board, no_find, no_presence, op_free, rc_release, rc_release, rc_release, no_iface };
 
 /* ================================================================ GoWndMain2 */
@@ -476,4 +474,14 @@ uint32_t xx_dtor(gxx *o)
     g_fxnew.xx_live[sub] += 0xffffffffu;                             /* 0x5b8fa8 [sub] (`add [..], ebp`) */
     ((gobj *)o)->vt = g_fxnew.vt_base;                                /* 0x52f810 */
     return sub;
+}
+
+/* FUN_0040b180 (thiscall, retn 4): the top frame's state (+0) set, its dirty flag (+0xB4) 1; its channel (+8) mode 0x24041
+ * (a tail jmp into 0x4248b0) */
+uint32_t top_set0(void *top, int32_t st)
+{
+    uint8_t *t = top;
+    memcpy(t, &st, 4);
+    t[0xb4] = 1;
+    return rs_channel_mode((rchannel *)(t + 8), 0x24041);
 }

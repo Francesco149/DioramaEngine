@@ -55,14 +55,7 @@ static void port_pick_fn(uint32_t fn, rdialog *w) { (void)w; ((void (*)(void))(u
  * 0x472a40, 0x475650, 0x4787c0, 0x47da60, 0x482090, 0x4a4550) is not ported; the purge's model release (0x4e7fc0) as
  * gcache.c's (the port's own build loads no models into the cache) */
 static int32_t no_text_init(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t hires) { return 0; }
-static void ext_replace(char *path, const char *ext)      /* 0x4c3de0's body (_mbsrchr: ASCII names here) */
-{
-    if (!ext) return;
-    char *p = strrchr(path, '.');
-    if (!p) p = path + strlen(path);
-    if (*ext != '.') *p++ = '.';
-    while ((*p++ = *ext++)) {}
-}
+static void ext_replace(char *path, const char *ext) { path_set_ext(path, ext); }   /* 0x4c3de0 (strutil.c) */
 static void no_obj(void *o) { (void)o; }
 static void no_model_free(rc_rec *r) { (void)r; }
 gmisc2_calls g_gmisc2_calls = {

@@ -224,6 +224,7 @@ int32_t make_dirs(const char *path);      /* FUN_004d8c40 (cdecl): each director
 void scene_flag_set(void);                /* FUN_004456f0: *g_gframe.flags = 1 */
 /* the engine start-up 0x4cff00's */
 void window_origin(HWND hwnd);            /* FUN_004cf230 (cdecl) */
+void trilist_alloc(rtrilist *l, uint32_t n);   /* FUN_004f12e0 (thiscall, retn 4; EAX 0) */
 HRESULT dinput_init(HINSTANCE hinst, HWND hwnd, uint32_t devices);   /* FUN_004d0670 (cdecl) */
 int32_t pad_open(HWND hwnd);              /* FUN_004d0500 (cdecl; its second argument, 0, unread) */
 int32_t mouse_open(HWND hwnd, uint8_t exclusive);   /* FUN_004d02f0 (cdecl) */

@@ -45,6 +45,7 @@
 #include "rsprite.h"
 #include "rtext.h"
 #include "crt.h"
+#include "gminit.h"
 #include "crtm.h"
 #include "strutil.h"
 #include "image.h"
@@ -229,6 +230,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_WP_FIRST, H_WP_PROC = H_WP_FIRST, H_WP_ACTIVE, H_WP_PAUSE, H_WP_NUMPAD, H_WP_RESETREQ, H_WP_CURCLR, H_WP_LAST = H_WP_CURCLR,
        H_SY_FIRST, H_SY_STARTUP = H_SY_FIRST, H_SY_OS, H_SY_PERIOD, H_SY_HANDLERS, H_SY_LAST = H_SY_HANDLERS,
        H_AP_PUMP, H_AP_EINI, H_AP_WINDOW, H_AP_INIT, H_AP_MAIN, H_AP_BEGIN, H_AP_END, H_AP_PRESENT, H_AP_WINMAIN, H_AP_WMTRY,
+       H_SM_LAG, H_SM_TOP, H_SM_EXT, H_SM_TRIS, H_SM_NOVID, H_SM_STUB, H_SM_AST2, H_SM_XX28, H_SM_XX30, H_SM_XX30D, H_SM_PATHC, H_SM_COLL, H_SM_COLP,
+       H_GMAX_FIRST, H_GMAX_LAST = H_GMAX_FIRST + GM_ATEXIT_N - 1,
        H_GMS_TFONT, H_GMS_MFONT, H_GMS_VFS, H_GMS_THREAD, H_GMS_EAXL,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
@@ -465,7 +468,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE,
        GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START,
        GC_GI_FIRST, GC_GI_LAST = GC_GI_FIRST + GI_N - 1, GC_GI_GAMECFG, GC_GI_ENGCFG,
-       GC_XX21, GC_SPRPT, GC_GF_VDTOR, GC_UL, GC_ANIL, GC_SCNF, GC_AOPEN, GC_ALOAD, GC_USP, GC_ADD, GC_MVCRED, GC_WNDPROC, GC_SETACT, GC_APAUSE, GC_APUMP, GC_EINI, GC_AWIN, GC_AINIT, GC_AMAIN, GC_WINMAIN, GC_WMTRY };
+       GC_XX21, GC_SPRPT, GC_GF_VDTOR, GC_UL, GC_ANIL, GC_SCNF, GC_AOPEN, GC_ALOAD, GC_USP, GC_ADD, GC_MVCRED, GC_WNDPROC, GC_SETACT, GC_APAUSE, GC_APUMP, GC_EINI, GC_AWIN, GC_AINIT, GC_AMAIN, GC_WINMAIN, GC_WMTRY, GC_COLL, GC_COLP };
 static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2207,6 +2210,7 @@ static void rep_xn(hframe *f)
 #include "rh_gpath.inc"
 #include "rh_gwndproc.inc"
 #include "rh_gapp.inc"
+#include "rh_gsmall.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2683,6 +2687,7 @@ static void bind_port(void)
     gwndproc_bind();
     gapp_bind();
     gapp_init_bind();
+    gsmall_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -2866,6 +2871,7 @@ static void bind_port(void)
  * the 15 vertex declarations (0x56a150) and the shader names + declaration indices (0x56a190) */
 static void check_port_tables(void)
 {
+    if (!O.standalone) check_gmax();
     if (!O.standalone)   /* xx_update's case bodies: `jmp XX_SUB_VA[sub]` (sub 6: the `retn`) */
         for (uint32_t k = 0; k < 33; k++) {
             const uint32_t body = G32(0x4ae6c8u + 4u * k);
@@ -6544,6 +6550,19 @@ static hook_t H[H_N] = {
     [H_AP_PRESENT] = { "d3d_present", 0x407910u, 0, NULL, NULL, rep_gapp_init, .entry = 1 },
     [H_AP_WINMAIN] = { "app_winmain", 0x40abe0u, 16, NULL, NULL, rep_gapp_init, .entry = 1 },   /* the CRT's start calls it */
     [H_AP_WMTRY] = { "app_main_try", 0x40abd0u, 16, NULL, NULL, rep_gapp_init, .entry = 1 },
+    [H_SM_LAG] = { "input_lag_reset", 0x4d3bf0u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_TOP] = { "top_set0", 0x40b180u, 4, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_EXT] = { "path_set_ext", 0x4c3de0u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_TRIS] = { "trilist_alloc", 0x4f12e0u, 4, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_NOVID] = { "rd_no_video", 0x4d6fe0u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_STUB] = { "store_stub", 0x4bb5b0u, 0, NULL, NULL, rep_gsmall, .entry = 1 },     /* 1 byte + padding */
+    [H_SM_AST2] = { "actor_state2", 0x44cfc0u, 0, NULL, NULL, rep_gsmall, .entry = 1 },   /* 1 byte + padding */
+    [H_SM_XX28] = { "xx_ripples_setup", 0x4a2600u, 4, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_XX30] = { "xx_fade_update", 0x4a7a90u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_XX30D] = { "xx_fade_draw", 0x4a4750u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_PATHC] = { "path_compose", 0x4c3c90u, 0, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_COLL] = { "col_load", 0x4eb2c0u, 8, NULL, NULL, rep_gsmall, .entry = 1 },
+    [H_SM_COLP] = { "col_parse", 0x4eb110u, 8, NULL, NULL, rep_gsmall, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6837,6 +6856,8 @@ void rh_hooks_install(void)
         H[H_POOL_ALLOC + i] = (hook_t){ "pool_alloc", POOL_ALLOC_VA[i], 4, pre_pool, post_pool, rep_pool };
         H[H_POOL_FREE + i] = (hook_t){ "pool_free", POOL_FREE_VA[i], 4, pre_pool, post_pool, rep_pool };
     }
+    for (int k = 0; k < GM_ATEXIT_N; k++)   /* the CRT's atexit-only initializers (src/gminit.c) */
+        H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk[k], 0, NULL, NULL, rep_gmax, .entry = 1 };
     for (int k = 0; k < AS_N; k++)   /* GoActor's template states (src/gactor.c) */
         H[H_ASHELL + k] = (hook_t){ "actor_shell", g_actor_shells[k].va, 0, NULL, NULL, rep_actor, .entry = 1 };
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
@@ -6996,6 +7017,8 @@ void rh_hooks_report(void)
     gwndproc_note();
     gapp_note();
     gapp_init_note();
+    gsmall_note();
+    if (g_gmax) rh_log("hook-note static_atexit: %ld thunks\n", g_gmax);
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);

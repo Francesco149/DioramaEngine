@@ -109,7 +109,6 @@ static int32_t ini_str(void *f, const char *k, char *o, int32_t n, int32_t e) { 
 static void no_ach(const char *n, uint8_t *got) { (void)n; (void)got; }
 static unsigned char *mbs_chr(const unsigned char *s, unsigned c) { return mbcs_chr(s, c); }
 static unsigned char *mbs_rchr(const unsigned char *s, unsigned c) { return mbcs_rchr(s, c); }
-static void no_tris(rtrilist *l, uint32_t n) { (void)l; (void)n; }
 static void *op_new(uint32_t n) { return malloc(n); }
 static void op_delete(void *p) { free(p); }
 static void too_long(void) { abort(); }
@@ -148,7 +147,7 @@ gboot_calls g_gboot_calls = {
     no_net, ver_ex, ime_off, ver_ex, GB_IME_ASSOC, GB_IME_ASSOC,
     ini_sel, ini_byte, ini_str, no_ach, no_ach, no_ach, mbs_chr, mbs_chr, mbs_rchr, mbs_chr,
     client_rect, mbs_rchr, set_cwd, mbs_chr, mbs_chr, mk_dir,
-    view_vp_matrix, rs_screen_scales, view_vp_matrix, no_tris,
+    view_vp_matrix, rs_screen_scales, view_vp_matrix, trilist_alloc,
     op_new, too_long, op_delete,
     GetSystemMetrics, GB_DI_CREATE,
     di_enum, dev_format, dev_coop, dev_caps, dev_prop, dev_objs, no_ff, dev_acquire,
@@ -787,4 +786,11 @@ void mem_trim(void)
     uint32_t v = ((uint32_t)ms.dwTotalPhys - 0x2000000u) >> 2;
     if (v > 0x2000000u) v = 0x2000000u;
     g_gboot_calls.mem_touch(v >> 12);                                           /* 0x4cfcd6 */
+}
+
+/* FUN_004f12e0: the list's vertex block (new[] of 24 × n bytes) and its capacity n / 3 triangles */
+void trilist_alloc(rtrilist *l, uint32_t n)
+{
+    l->verts = g_sys.new_arr(24u * n);
+    l->cap = n / 3u;
 }

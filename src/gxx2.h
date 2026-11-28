@@ -18,6 +18,8 @@ typedef struct gxx2_refs {                /* retail addresses in the comments */
     void (*cb_shade)(drawrec *r, uint32_t arg);    /* sub 25's: 0x4a44e0 (ported: xx_shade_draw) */
     uint32_t *blow_guard;                 /* 0x5b906c bit 0: sub 10's static ray set (a function static's guard) */
     float *blow_down;                     /* 0x5b9060 [3] (0, −2.6, 0) */
+    void (*cb_fade)(drawrec *r, uint32_t arg);     /* sub 30's: 0x4a4750 (ported: xx_fade_draw) */
+    int32_t *ripples_n;                   /* 0x5b9018 the sub-28 set-ups so far (0x4a2600) */
 } gxx2_refs;
 extern gxx2_refs g_gxx2;
 
@@ -47,4 +49,7 @@ void xx_shade_update(gxx *o);             /* FUN_004a7980 (thiscall: sub 25) */
 void xx_shade_draw(drawrec *r, gxx *o);   /* FUN_004a44e0 (cdecl: sub 25's record callback) */
 void xx_glob_update(gxx *o);              /* FUN_004acbb0 (thiscall: sub 27) */
 void xx_ripples_update(gxx *o);           /* FUN_004acd60 (thiscall: sub 28) */
+uint32_t xx_ripples_setup(gxx *o, const uint32_t rec[6]);   /* FUN_004a2600 (thiscall, retn 4: sub 28 from the record) */
+void xx_fade_update(gxx *o);              /* FUN_004a7a90 (thiscall: sub 30) */
+void xx_fade_draw(drawrec *r, gxx *o);    /* FUN_004a4750 (cdecl: sub 30's record callback; EAX the draw's, unread) */
 void fx_owner_set(void *fx, void *owner, uint32_t id);   /* FUN_00426eb0 (thiscall on a GoEffect, retn 8) */

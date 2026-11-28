@@ -25,7 +25,7 @@
 | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report |
 | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit |
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
-| `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:21 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
+| `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:22 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
 | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:45 | a particle's hit start (0x42a260) is not ported — the port's own build starts |
 | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:495 | the unpack, the save directory and the clouds are retail's under rhost; the port's |
 | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:13 | the demo window's states (0x499cb0 0x499a80), |
@@ -35,8 +35,7 @@
 | `transition-draw` | stub | `0x442af0` | src/gfade.c:15 | the transition's draw callback is not ported — the port's own build queues |
 | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own |
 | `mkdirs-copy` | simplified | `0x4c7740` | src/gfile.c:268 | a path past 259 characters is truncated — retail's unbounded strcpy |
-| `pause-calls` | stub | `0x49ba10` | src/gframe.c:172 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
-| `frame-calls` | stub | `0x4d3bf0` | src/gframe.c:99 | the lag notice (0x4d3bf0) is not ported — the port's own build calls nothing |
+| `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build |
 | `gini-calls` | stub | `0x4093b0` | src/ginifile.c:21 | string::erase (self-assignment only) and the C++ throws are not ported — the |
 | `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:850 | retail's 1 KB stack buffer is unchecked (a longer line overruns |
 | `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:980 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the |
@@ -48,8 +47,9 @@
 | `mapload-calls` | stub | `0x498350` | src/gload.c:54 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' |
 | `aim-bolts` | stub | `0x4afb30` | src/glocus.c:56 | GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under |
 | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:13 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
+| `static-teardown` | stub | `0x529ed0` | src/gminit.c:511 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) |
 | `wg-vtables` | stub | `0x491640` | src/gmisc.c:41 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
-| `wg-calls` | stub | `0x40b180` | src/gmisc.c:54 | the top frame's state (0x40b180) and Steam's stat |
+| `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:54 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not |
 | `gmisc2-picks` | stub | `0x499250` | src/gmisc2.c:42 | the mode picker's Catastrophe Mode (0x499250) and Cancel (0x499410) are not |
 | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:53 | the message's text object (0x4df590: its texture and DC) is not created — the |
 | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |
@@ -94,7 +94,7 @@
 | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:84 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps |
 | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:87 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears |
 | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:522 | a difficulty past 3 makes retail read the .rdata after its |
-| `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:45 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |
+| `xx2-ribbon` | stub | `0x4a4dd0` | src/gxx2.c:46 | sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not |
 | `xxnew-vtable` | stub | `0x4a2a00` | src/gxxnew.c:55 | frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's |
 | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:14 | the lag notification is not ported yet |
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:111 | a difficulty outside 0..2 makes retail read unrelated .rdata |
@@ -113,6 +113,6 @@
 | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:124 | TextureFilter >= 9 (a hand-edited ini) makes |
 | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not |
 | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads |
-| `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:172 | a lead byte last in the string makes retail |
-| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:85 | the linked CRT's atof, not VC9's (differs only where the two |
+| `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:173 | a lead byte last in the string makes retail |
+| `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:86 | the linked CRT's atof, not VC9's (differs only where the two |
 | `new-handler` | stub | `0x4cfc00` | src/system.c:52 | the port's own build installs no new handler / CRT mode (C++ runtime calls) |

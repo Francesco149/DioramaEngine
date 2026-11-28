@@ -77,6 +77,8 @@ typedef struct wg_refs {                  /* retail globals (addresses in the co
 extern wg_refs g_wg;
 
 /* ---------------------------------------------------------------- calls */
+uint32_t top_set0(void *top, int32_t st);   /* FUN_0040b180 (thiscall, retn 4) */
+
 typedef struct wg_calls {                 /* one per retail call site (rhost: retail call gates, or a ported callee's entry
                                            * context) */
     /* 0x49bb60 (push esi only: depth = 4 + the arguments) */

@@ -190,3 +190,5 @@ void title_pics_free(void);               /* FUN_004a3bc0 */
 void mesh_setup(void *mesh, const char *model, const float *pos, const float *scale, const float *rot, uint32_t flags,
                 int32_t type, int32_t a, const uint8_t *b, const uint8_t *c, const uint8_t *d);   /* FUN_0048f1c0 (thiscall,
                                            * retn 28h; EAX mesh_xform's, read by no caller) */
+
+void store_stub(void);                    /* FUN_004bb5b0: an empty function (`retn`) */

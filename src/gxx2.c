@@ -24,6 +24,7 @@
 #include "rscene.h"
 #include "rtext.h"
 #include "rview.h"
+#include "ractor.h"
 #include "rxform.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -47,7 +48,9 @@ static void shade_cb(drawrec *r, uint32_t arg) { xx_shade_draw(r, (gxx *)(uintpt
 static void no_ribbon(drawrec *r, uint32_t arg) {}
 static uint32_t s_blow_guard;
 static float s_blow_down[3];
-gxx2_refs g_gxx2 = { no_ribbon, shade_cb, &s_blow_guard, s_blow_down };
+static int32_t s_ripples_n;
+static void fade_cb(drawrec *r, uint32_t arg) { xx_fade_draw(r, (gxx *)(uintptr_t)arg); }
+gxx2_refs g_gxx2 = { no_ribbon, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
 gxx2_calls g_gxx2_calls = { hit_player, fx_spawn, xx_floor_setup, fx_spawn, xx_blood };
 
 static void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
@@ -749,4 +752,63 @@ void xx_ripples_update(gxx *o)
         }
     if (w->n & 3) return;
     ripples_mist();
+}
+
+/* FUN_004a2600: sub 28 (+0x12), the set-ups' count (0x5b9018) up, the record's 6 dwords to +0x160 (EAX the last) */
+uint32_t xx_ripples_setup(gxx *o, const uint32_t rec[6])
+{
+    o->sub = 28;
+    (*g_gxx2.ripples_n)++;
+    memcpy(&o->u, rec, 24);
+    return rec[5];
+}
+
+/* sub 30's fields (+0x160): the model's id (g_models by id − 1: .data 0x577d30), the life in frames (unsigned), the frames
+ * run, the fade (the draw's alpha) */
+typedef struct gxx_fade30 { uint32_t model, life; float t, fade; } gxx_fade30;
+
+/* FUN_004a7a90: unfrozen — t += the sub-step (a float), past its life (truncated, unsigned: jb) dead (+0x11 bit 1, +0xA0 bit 7
+ * off); else with the sub-step drawing: fade 1 − t / life (fild, + 2^32 when negative), a layer-11 record (36 bytes): key0
+ * the model's first material's texture, key1 10000 × the squared distance to the eye by components truncated to even
+ * (ftol, then /2·2), the callback 0x4a4750 on it */
+void xx_fade_update(gxx *o)
+{
+    gxx_fade30 *s = (gxx_fade30 *)(void *)&o->u;
+    if (!*g_gxx.paused) {
+        const float t = xf32((long double)s->t + (long double)g_pacer_cfg->step);   /* fadd m32 0x56a030; fstp m32 */
+        s->t = t;
+        if ((uint32_t)crt_ftol(t) >= s->life) {                         /* fnstcw / or 0C00h / fistp: truncation */
+            o->state |= 2;
+            o->flags &= ~0x80u;
+            return;
+        }
+    }
+    if (!*g_gxx.follow) return;
+    long double life = (long double)(int32_t)s->life;
+    if ((int32_t)s->life < 0) life += 0x1p32;                           /* fadd .rdata 0x52dd58 (2^32) */
+    s->fade = xf32(1.0L - (long double)s->t / life);
+    drawrec_cb *r = draw_alloc(11, 0, 36);
+    if (!r) return;
+    const float dx = xf32((long double)g_view->eye[0] - o->pos[0]);
+    const float dy = xf32((long double)g_view->eye[1] - o->pos[1]);
+    const float dz = xf32((long double)g_view->eye[2] - o->pos[2]);
+    const int32_t ix = crt_ftol(dx) / 2 * 2, iy = crt_ftol(dy) / 2 * 2, iz = crt_ftol(dz) / 2 * 2;
+    const rmesh_ctx *m = (g_models - 1)[s->model];
+    r->h.key0 = (int32_t)m->materials->tex_a;
+    r->h.key1 = (int32_t)(((uint32_t)iz * (uint32_t)iz + (uint32_t)iy * (uint32_t)iy + (uint32_t)ix * (uint32_t)ix) * 10000u);
+    r->fn = g_gxx2.cb_fade;
+    r->arg = (uint32_t)(uintptr_t)o;
+}
+
+/* FUN_004a4750: the model posed at the object's matrices (+0x20 world, +0x60 local; t 0, every track), its alpha the fade,
+ * drawn (the morphed tree, flags 0) */
+void xx_fade_draw(drawrec *r, gxx *o)
+{
+    (void)r;
+    const gxx_fade30 *s = (const gxx_fade30 *)(const void *)&o->u;
+    rmesh_ctx *m = (g_models - 1)[s->model];
+    anim_pose(m, (const D3DMATRIX *)(const void *)((const uint8_t *)o + 0x20), (const D3DMATRIX *)(const void *)((const uint8_t *)o + 0x60),
+              0.0f, 0, 0x7fffffff, 0.0f);
+    m->alpha = s->fade;
+    rs_draw_tree_morphed(m, 0, NULL);
 }

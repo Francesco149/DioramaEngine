@@ -574,3 +574,6 @@ void mesh_setup(void *mesh, const char *model, const float *pos, const float *sc
     anim_ctl_pose(ctl, &gm->xform, &gm->pre);
     mesh_xform(gm);
 }
+
+/* FUN_004bb5b0 */
+void store_stub(void) {}

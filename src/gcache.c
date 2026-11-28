@@ -4,6 +4,7 @@
 #define COBJMACROS
 #endif
 #include "gcache.h"
+#include "strutil.h"
 #include <d3dx9tex.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@ static void no_model_free(rc_rec *r) { (void)r; }
 static void too_long(void) { abort(); }
 static void *op_new(uint32_t n) { return malloc(n); }
 static void op_delete(void *p) { free(p); }
-static void path_name(char *buf, const char *fmt, const char *ext, const char *dir) { (void)ext; (void)dir; strcpy(buf, fmt); }
+static void path_name(char *buf, const char *fmt, const char *ext, const char *dir) { path_compose(buf, fmt, ext, dir); }   /* 0x4c3c90 */
 static unsigned char *mbs_rchr(const unsigned char *s, unsigned int c) { return (unsigned char *)strrchr((const char *)s, (int)c); }
 static void *unpack(void *u, const char *name) { return unpack_load((unpack_buf *)u, name); }
 static void unpack_free(void *u) { (void)u; /* REVIEW: scene_file_free((unpack_buf *)u) — port scratch state */ }

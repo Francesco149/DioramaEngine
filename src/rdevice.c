@@ -378,3 +378,6 @@ HRESULT rd_init(const rcfg *src)
     rd_gamma(1);
     return 0;
 }
+
+/* FUN_004d6fe0 */
+uint8_t rd_no_video(void) { return g_rd->cfg.disable_movies; }

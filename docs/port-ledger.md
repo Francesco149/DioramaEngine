@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1821 functions / 735,461 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.70% of bytes); 1533 with an rhost hook.
+**1876 functions / 737,775 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (76.94% of bytes); 1546 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -101,6 +101,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40ae30` | `sub_40AE30` | 92 | `gd_reset` | src/gdevice.c, src/gdevice.h |
 | `0x40ae90` | `pump_frame_40AE90` | 515 | `pump_frame` | src/gframe.c, src/gframe.h |
 | `0x40b0a0` | `pump_40B0A0` | 171 | `app_pump` | src/gapp.c, src/gapp.h |
+| `0x40b180` | `ChannelObj__SetParam0_40B180` | 29 | `top_set0` | src/gmisc.c, src/gmisc.h |
 | `0x40b1a0` | `ChannelObj__SetParam1_40B1A0` | 30 | `sh_top_set` | src/gshopu.c, src/gshopu.h |
 | `0x40b1f0` | `sub_40B1F0` | 1812 | `rm_menu_frame` | src/gmlist.c, src/gmlist.h |
 | `0x40b910` | `ChannelObj__Draw2_40B910` | 765 | `sh_top_update` | src/gshopu.c, src/gshopu.h |
@@ -637,6 +638,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x44c4b0` | `sub_44C4B0` | 2697 | `act_push` | src/gactpush.c, src/gactpush.h |
 | `0x44cf40` | `fsin_44CF40` | 9 |  | src/gactidle.c |
 | `0x44cf50` | `fcos_44CF50` | 9 |  | src/gactidle.c |
+| `0x44cfc0` | `state2_of_448F20_44CFC0` | 1 | `actor_state2` | src/gdispatch.c, src/gdispatch.h |
 | `0x44cfd0` | `sub_44CFD0` | 229 | `act_hover` | src/gactidle.c, src/gactidle.h |
 | `0x44d0c0` | `sub_44D0C0` | 19 |  | src/gplstate.c |
 | `0x44d0e0` | `sub_44D0E0` | 670 | `actor_die1` | src/gactpl.c, src/gactpl.h |
@@ -1181,6 +1183,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a1ff0` | `GoXx__sub_4A1FF0` | 115 | `xx_shade_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a20c0` | `GoXx__ReleaseResources_4A20C0` | 11 | `xx_tex_lost` | src/gdevice.c, src/gdevice.h |
 | `0x4a20d0` | `state26_of_4AE610_4A20D0` | 905 | `xx_mirror_update` | src/gxx.c, src/gxx.h |
+| `0x4a2600` | `GoXx__SetState1C_4A2600` | 75 | `xx_ripples_setup` | src/gxx2.c, src/gxx2.h |
 | `0x4a2650` | `GoXx__SetState1E_4A2650` | 71 |  | src/gxx17.c, src/gxx17.h |
 | `0x4a26a0` | `GoXx__SetVal_4A26A0` | 28 | `xx_follow_set` | src/gplstate.c, src/gplstate.h |
 | `0x4a2720` | `sub_4A2720` | 234 | `mat_axis_angle` | src/gxxnew.c, src/gxxnew.h |
@@ -1197,6 +1200,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a4070` | `sub_4A4070` | 137 | `xx_climb_setup` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4a4100` | `state22_of_4AE610_4A4100` | 992 | `xx_climb_update` | src/gxx.c, src/gxx.h |
 | `0x4a44e0` | `sub_4A44E0` | 111 | `xx_shade_draw` | src/gxx2.c, src/gxx2.h |
+| `0x4a4750` | `sub_4A4750` | 77 | `xx_fade_draw` | src/gxx2.c, src/gxx2.h |
 | `0x4a47a0` | `GoXx__VectorDeletingDestructor_4A47A0` | 32 | `xx_delete` | src/gdtor.c, src/gdtor.h |
 | `0x4a47c0` | `fx_particle_draw_4A47C0` | 572 | `fx_particle_draw` | src/rfx.c, src/rfx.h |
 | `0x4a4a00` | `fx_bill_draw_4A4A00` | 540 | `fx_bill_draw` | src/rfx.c, src/rfx.h |
@@ -1209,6 +1213,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4a7860` | `sub_4A7860` | 286 | `xx_ribbon_draw` | src/gxx21.c, src/gxx21.h |
 | `0x4a7980` | `state25_of_4AE610_4A7980` | 174 | `xx_shade_update` | src/gxx2.c, src/gxx2.h |
 | `0x4a7a30` | `Obj4A7A30__sub_4A7A30` | 96 | `xx_mirror_setup` | src/gscr_xx.c, src/gscr_xx.h |
+| `0x4a7a90` | `state30_of_4AE610_4A7A90` | 347 | `xx_fade_update` | src/gxx2.c, src/gxx2.h |
 | `0x4a7bf0` | `state0_of_4AE610_4A7BF0` | 479 | `xx_drift_update` | src/gxx.c, src/gxx.h |
 | `0x4a7dd0` | `sub_4A7DD0` | 723 | `xx_dust` | src/gxxnew.c, src/gxxnew.h |
 | `0x4a80b0` | `sub_4A80B0` | 413 | `xx_sparkle` | src/gxxnew.c, src/gxxnew.h |
@@ -1280,6 +1285,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4bb120` | `sub_4BB120` | 261 | `ribbon_head` | src/gboss1.c, src/gboss1.h |
 | `0x4bb230` | `Obj4BB__ComputeScaleVector_4BB230` | 68 | `ribbon_center` | src/gboss1.c, src/gboss1.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
+| `0x4bb5b0` | `TrivialStub_4BB5B0` | 1 | `store_stub` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4c0150` | `sub_4C0150` | 55 | `achv_rank` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c01c0` | `sub_4C01C0` | 82 | `ach_hp` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c0220` | `sub_4C0220` | 36 | `achv_0` | src/gscr_sys.c, src/gscr_sys.h |
@@ -1322,6 +1328,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c36d0` | `sub_4C36D0` | 24 | `path_z` | src/unpack.c, src/unpack.h |
 | `0x4c37a0` | `str_parse_ints_4C37A0` | 1146 | `str_parse_ints` | src/strutil.c, src/strutil.h |
 | `0x4c3c20` | `sub_4C3C20` | 102 | `path_dir` | src/gscr_scene.c, src/gscr_scene.h |
+| `0x4c3c90` | `sub_4C3C90` | 335 | `path_compose` | src/strutil.c, src/strutil.h |
+| `0x4c3de0` | `SetFileExtension_4C3DE0` | 76 | `path_set_ext` | src/strutil.c, src/strutil.h |
 | `0x4c3f70` | `sub_4C3F70` | 832 | `rt_format` | src/rterror.c, src/rterror.h |
 | `0x4c42b0` | `sub_4C42B0` | 353 | `rt_error_text` | src/rterror.c, src/rterror.h |
 | `0x4c4420` | `Obj4C4__sub_4C4420` | 33 | `rt_error` | src/rterror.c, src/rterror.h |
@@ -1477,6 +1485,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d3850` | `nnk_mount_overlay_4D3850` | 654 | `nnk_mount_overlay` | src/nnk.c, src/nnk.h |
 | `0x4d3b30` | `sub_4D3B30` | 141 | `stick_deadzone` | src/gboot.c, src/gboot.h |
 | `0x4d3bc0` | `input_clear_4D3BC0` | 39 | `input_clear` | src/rinput.c, src/rinput.h |
+| `0x4d3bf0` | `sub_4D3BF0` | 45 | `input_lag_reset` | src/rinput.c, src/rinput.h |
 | `0x4d3c20` | `sub_4D3C20` | 19 | `swap_btn_poll` | src/gdevice.c, src/gdevice.h |
 | `0x4d3c40` | `sub_4D3C40` | 321 | `cursor_set_pos` | src/gmovie.c, src/gmovie.h |
 | `0x4d3dc0` | `sub_4D3DC0` | 115 | `pad_cue` | src/gdamage.c, src/gdamage.h |
@@ -1521,6 +1530,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d69b0` | `sub_4D69B0` | 940 | `gs_bank_create` | src/gsound.c, src/gsound.h |
 | `0x4d6ed0` | `rd_cfg_caps_4D6ED0` | 221 | `rd_cfg_caps` | src/rdevice.c, src/rdevice.h |
 | `0x4d6fd0` | `IsGlobal_5da340_Zero_4D6FD0` | 12 | `rd_stretch_off` | src/gboot.c, src/gboot.h |
+| `0x4d6fe0` | `GetGlobal_5da36d_4D6FE0` | 6 | `rd_no_video` | src/rdevice.c, src/rdevice.h |
 | `0x4d6ff0` | `sub_4D6FF0` | 273 | `rd_aspect` | src/gboot.c, src/gboot.h |
 | `0x4d7110` | `sub_4D7110` | 21 | `rs_aspect_x` | src/rsprite.c, src/rsprite.h |
 | `0x4d7130` | `sub_4D7130` | 21 | `rs_aspect_y` | src/rsprite.c, src/rsprite.h |
@@ -1706,6 +1716,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e8b10` | `sub_4E8B10` | 215 | `anim_ctl_init` | src/gres.c, src/gres.h |
 | `0x4e8c00` | `PushPair_4E8C00` | 62 | `cpairs_push` | src/gcast.c, src/gcast.h |
 | `0x4e8c60` | `OctreeNode__Destroy_4E8C60` | 76 | `coct_free` | src/gres.c, src/gres.h |
+| `0x4e8cd0` | `Class_4E8CD0__Init_4E8CD0` | 9 |  | src/gres.c, src/gres.h |
 | `0x4e8d10` | `Table_4E9A50__sub_4E8D10` | 192 | `cbox_ends_in` | src/gcast.c, src/gcast.h |
 | `0x4e9090` | `sub_4E9090` | 911 | `cbox_seg` | src/gcast.c, src/gcast.h |
 | `0x4e9560` | `Parent4E9__ReleaseChild_4E9560` | 35 | `coct_tree_free` | src/gres.c, src/gres.h |
@@ -1716,6 +1727,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e99f0` | `Table_4E9A50__Flush_4E99F0` | 93 | `cnode_decal` | src/gshadow.c, src/gshadow.h |
 | `0x4ead20` | `Obj4EAD20__Cleanup_4EAD20` | 60 | `cpart_free` | src/gres.c, src/gres.h |
 | `0x4eaef0` | `sub_4EAEF0` | 202 | `coct_load` | src/gres.c, src/gres.h |
+| `0x4eb110` | `sub_4EB110` | 418 | `col_parse` | src/gres.c, src/gres.h |
+| `0x4eb2c0` | `sub_4EB2C0` | 347 | `col_load` | src/gres.c, src/gres.h |
 | `0x4ec910` | `cmp_hash_4EC910` | 15 |  | src/rtext.c |
 | `0x4ec920` | `rt_glyph_hash_4EC920` | 78 |  | src/rtext.c, src/rtext.h |
 | `0x4ec970` | `sub_4EC970` | 192 | `glyph_init` | src/gboot.c, src/gboot.h |
@@ -1767,6 +1780,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f0500` | `rd_enum_devices_4F0500` | 2501 | `rd_enum_devices` | src/d3denum.c, src/d3denum.h |
 | `0x4f0ed0` | `rd_enum_build_4F0ED0` | 104 |  | src/d3denum.c, src/d3denum.h |
 | `0x4f1050` | `GetRoamingAppDataPath_4F1050` | 172 | `roaming_app_data` | src/gpath.c, src/gpath.h |
+| `0x4f12e0` | `Mesh4F1__AllocTriangles_4F12E0` | 56 | `trilist_alloc` | src/gboot.c, src/gboot.h |
 | `0x4f1870` | `Obj4F1870__FreeItems_4F1870` | 97 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f18e0` | `sub_4F18E0` | 741 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f1bd0` | `sub_4F1BD0` | 1915 |  | src/gmodel.c, src/gmodel.h |
@@ -1821,11 +1835,52 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x5112be` | `start_8` | 717 |  | src/crtm.c, src/crtm.h |
 | `0x512250` | `__CIlog_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x51226e` | `start_9` | 590 |  | src/crtm.c, src/crtm.h |
+| `0x529750` | `rdata_ref_00529750` | 12 |  | src/gminit.c, src/gminit.h |
+| `0x529780` | `rdata_ref_00529780` | 12 |  | src/gminit.c |
+| `0x529790` | `rdata_ref_00529790` | 12 |  | src/gminit.c |
+| `0x5297a0` | `rdata_ref_005297a0` | 12 |  | src/gminit.c |
+| `0x5297b0` | `rdata_ref_005297b0` | 12 |  | src/gminit.c |
+| `0x5297c0` | `rdata_ref_005297c0` | 12 |  | src/gminit.c |
+| `0x5297d0` | `rdata_ref_005297d0` | 12 |  | src/gminit.c |
+| `0x5297e0` | `rdata_ref_005297e0` | 12 |  | src/gminit.c |
+| `0x5297f0` | `rdata_ref_005297f0` | 12 |  | src/gminit.c |
+| `0x529800` | `rdata_ref_00529800` | 12 |  | src/gminit.c |
+| `0x529810` | `rdata_ref_00529810` | 12 |  | src/gminit.c |
+| `0x529820` | `rdata_ref_00529820` | 12 |  | src/gminit.c |
+| `0x529830` | `rdata_ref_00529830` | 12 |  | src/gminit.c |
+| `0x529840` | `rdata_ref_00529840` | 12 |  | src/gminit.c |
+| `0x529850` | `rdata_ref_00529850` | 12 |  | src/gminit.c |
+| `0x529860` | `rdata_ref_00529860` | 12 |  | src/gminit.c |
+| `0x529870` | `rdata_ref_00529870` | 12 |  | src/gminit.c |
+| `0x529880` | `rdata_ref_00529880` | 12 |  | src/gminit.c |
+| `0x529890` | `rdata_ref_00529890` | 12 |  | src/gminit.c |
+| `0x5298a0` | `rdata_ref_005298a0` | 12 |  | src/gminit.c |
+| `0x5298b0` | `rdata_ref_005298b0` | 12 |  | src/gminit.c |
+| `0x5298c0` | `rdata_ref_005298c0` | 12 |  | src/gminit.c |
+| `0x5298d0` | `rdata_ref_005298d0` | 12 |  | src/gminit.c |
+| `0x5298e0` | `rdata_ref_005298e0` | 12 |  | src/gminit.c |
+| `0x5298f0` | `rdata_ref_005298f0` | 12 |  | src/gminit.c |
+| `0x529940` | `rdata_ref_00529940` | 12 |  | src/gminit.c |
+| `0x529950` | `rdata_ref_00529950` | 12 |  | src/gminit.c |
+| `0x529960` | `rdata_ref_00529960` | 12 |  | src/gminit.c |
 | `0x529a00` | `rdata_ref_00529a00` | 22 | `timer_font_static_init` | src/gminit.c, src/gminit.h |
 | `0x529a20` | `rdata_ref_00529a20` | 22 | `menu_font_static_init` | src/gminit.c, src/gminit.h |
+| `0x529c20` | `rdata_ref_00529c20` | 12 |  | src/gminit.c |
 | `0x529c30` | `rdata_ref_00529c30` | 22 | `vfs_static_init` | src/gminit.c, src/gminit.h |
 | `0x529d60` | `rdata_ref_00529d60` | 22 | `thread_static_init` | src/gminit.c, src/gminit.h |
 | `0x529da0` | `rdata_ref_00529da0` | 22 | `eaxl_static_init` | src/gminit.c, src/gminit.h |
+| `0x529dc0` | `rdata_ref_00529dc0` | 12 |  | src/gminit.c |
+| `0x529dd0` | `rdata_ref_00529dd0` | 12 |  | src/gminit.c |
+| `0x529de0` | `rdata_ref_00529de0` | 12 |  | src/gminit.c |
+| `0x529df0` | `rdata_ref_00529df0` | 12 |  | src/gminit.c |
+| `0x529e00` | `rdata_ref_00529e00` | 12 |  | src/gminit.c |
+| `0x529e10` | `rdata_ref_00529e10` | 12 |  | src/gminit.c |
+| `0x529e20` | `rdata_ref_00529e20` | 12 |  | src/gminit.c |
+| `0x529e30` | `rdata_ref_00529e30` | 12 |  | src/gminit.c |
+| `0x529e40` | `rdata_ref_00529e40` | 12 |  | src/gminit.c |
+| `0x529e50` | `rdata_ref_00529e50` | 12 |  | src/gminit.c |
+| `0x529e60` | `rdata_ref_00529e60` | 12 |  | src/gminit.c |
+| `0x529e70` | `rdata_ref_00529e70` | 12 |  | src/gminit.c |
 | `0x52a730` | `TC2_52A730` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x52a740` | `TC2_52A740` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x52a7a0` | `TC2_52A7A0` | 10 |  | src/gminit.c, src/gminit.h |
