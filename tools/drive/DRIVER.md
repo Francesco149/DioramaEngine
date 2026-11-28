@@ -6,7 +6,7 @@ work in big strides, one `play`, `tap` or `search` per sub-goal, not one per key
 
 `rd` = `/opt/src/DioramaEngine/rd` (run it from the repo root). Retail runs headless (no window, no pixels): state is
 numbers. **Pictures cost a real-device replay** on the Windows queue (`rd look` / `rd strip`: ~10 s + queue wait) — look
-at the moments that matter, not every step. There is no screen text (`rd text` answers nothing yet): read state.
+at the moments that matter, not every step. There is no screen text (`rd text` answers nothing yet): read state (`rd map R dialog` = the open dialog's rows).
 
 ## The loop
 

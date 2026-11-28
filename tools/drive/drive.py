@@ -1724,7 +1724,11 @@ def cmd_tap(a):
 def cmd_text(a):
     r = Run(a.run)
     k = Live.kv(r.attach().cmd("text"))
-    print(f"(screen text is not captured for Ys VI yet: n={k.get('n')}; read state instead)")
+    print(f"(screen text is not captured for Ys VI yet: n={k.get('n')} rows). Read state instead:\n"
+          f"  rd map {a.run} dialog     the open dialog / message window's rows\n"
+          f"  rd map {a.run} actors     the live actors (kind, state, pos, hp)   rd map {a.run} exits: this map's exits\n"
+          f"  rd status {a.run}         the named status values   rd ram {a.run} list: every named value\n"
+          f"  rd look {a.run}           a picture (real-device replay, ~10 s + queue)")
     r.close()
 
 
