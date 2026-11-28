@@ -11,6 +11,7 @@
 #include "gboss1.h"
 #include "gboss2.h"
 #include "gboss3.h"
+#include "gboss4.h"
 #include "gwnddemo.h"
 #include "gcache.h"
 
@@ -24,6 +25,12 @@ static const struct { int kind, parent; uint32_t depth, mask; } BS_PARENT[] = {
     { GC_B3DTOR, GC_B3DEL, 0x4, 0 },       /* 0x476693 */
     { GC_B1DTOR, GC_B1DEL, 0x4, 0 },       /* 0x46fa93 */
     { GC_B2DTOR, GC_B2DEL, 0x4, 0 },       /* 0x473113 */
+    { GC_B4THINK, GC_B4UPD, 0x284, ~0x3fu },   /* 0x47ad1a */
+    { GC_B4ROCKS, GC_B4UPD, 0x288, ~0x3fu },   /* 0x47b5e2 */
+    { GC_B4GUARD, GC_B4UPD, 0x294, ~0x3fu },   /* 0x47b6eb */
+    { GC_B4SUM, GC_B4THINK, 0x60, 0 },     /* 0x479de4 */
+    { GC_BAWARD, GC_B4THINK, 0x94, 0 },    /* 0x47a3c9 */
+    { GC_B4DTOR, GC_B4DEL, 0x4, 0 },       /* 0x478f63 */
 };
 static int bs_try(int kind, uint32_t *out, int depth)
 {
@@ -37,7 +44,7 @@ static int bs_try(int kind, uint32_t *out, int depth)
     }
     return 0;
 }
-static long g_bs[64];
+static long g_bs[96];
 /* the ESP retail has at a call site of `kind`'s function (before its arguments are pushed: + 4 × n) */
 static uint32_t bs_site(int k, int kind, uint32_t mask, uint32_t depth, uint32_t n, const char *what)
 {
@@ -181,6 +188,104 @@ static void b_bs2_parts_ctl_free(ranim_ctl *c) { rh_fatal("gboss: GoBoss2's memb
 static void b_bs3_queue(void *q, const int32_t *d, uint32_t n, void *boss)
 { const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(36, GC_B3CMD, 0, 0xc, 3, "0x495a61 → 0x48d520"), A(q), v, 3); }
 
+/* GoBoss4 (Gaposdhala; gboss4.c): the update aligns to 64, the set-up to 8 */
+#define B4U(name, k, what) BS_FX(name, k, GC_B4UPD, ~0x3fu, 0x2b4, what)
+B4U(b_b4_fj0, 50, "0x47b4e6 → 0x429a20") B4U(b_b4_fj1, 50, "0x47b539 → 0x429a20") B4U(b_b4_fj2, 50, "0x47b5c7 → 0x429a20")
+B4U(b_b4_fb0, 51, "0x47b82f → 0x429a20") B4U(b_b4_fb1, 51, "0x47ba30 → 0x429a20")
+B4U(b_b4_fs0, 52, "0x47b1f6 → 0x429a20") B4U(b_b4_fs1, 52, "0x47b2fd → 0x429a20")
+B4U(b_b4_fw0, 53, "0x47bb95 → 0x429a20") B4U(b_b4_fw1, 53, "0x47bc56 → 0x429a20")
+B4U(b_b4_ff0, 54, "0x47be1a → 0x429a20") B4U(b_b4_ff1, 54, "0x47bf03 → 0x429a20") B4U(b_b4_ff2, 54, "0x47bfec → 0x429a20")
+B4U(b_b4_ff3, 54, "0x47c0d5 → 0x429a20") B4U(b_b4_ff4, 54, "0x47c1be → 0x429a20")
+B4U(b_b4_fk0, 55, "0x47c76e → 0x429a20") B4U(b_b4_fk1, 55, "0x47d147 → 0x429a20")
+B4U(b_b4_fp0, 56, "0x47cc37 → 0x429a20") B4U(b_b4_fp1, 56, "0x47d60c → 0x429a20")
+#undef B4U
+BS_FX(b_b4_fist, 57, GC_B4THINK, 0, 0x90, "0x479eca → 0x429a20") BS_FX(b_b4_fdie, 57, GC_B4THINK, 0, 0x90, "0x47a3c3 → 0x429a20")
+BS_FX(b_b4_fburst, 57, GC_B4THINK, 0, 0x90, "0x47a744 → 0x429a20") BS_FX(b_b4_fburst2, 57, GC_B4THINK, 0, 0x90, "0x47aaf2 → 0x429a20")
+static void b_b4_xx28(gxx *x, const bs4_xx28 *r) { const uint32_t v[1] = { A(r) }; gate_call(0x4a2600u, bs_site(58, GC_B4UPD, ~0x3fu, 0x288, 1, "0x47b69b.. → 0x4a2600"), A(x), v, 1); }
+static struct gplayer *b4_spawn(uint32_t sp, int32_t kind, uint32_t x, uint32_t y, uint32_t z, int32_t deg, uint32_t lv)
+{ gc_push(GC_SPAWN, sp - 0x18u - 4u); gplayer *r = actor_spawn(kind, x, y, z, deg, lv); gc_pop(); return r; }
+static struct gplayer *b_b4_sum(int32_t kind, uint32_t x, uint32_t y, uint32_t z, int32_t deg, uint32_t lv)
+{ return b4_spawn(bs_site(59, GC_B4SUM, 0, 0x28, 6, "0x479107.. → 0x453bf0"), kind, x, y, z, deg, lv); }
+static struct gplayer *b_b4_guard(int32_t kind, uint32_t x, uint32_t y, uint32_t z, int32_t deg, uint32_t lv)
+{ return b4_spawn(bs_site(60, GC_B4GUARD, 0, 0x18, 6, "0x478732 → 0x453bf0"), kind, x, y, z, deg, lv); }
+static void *b_b4_rock(struct gplayer *o, int32_t b, int32_t kd, float x, float y, float z, float dx, float dy, float dz, float f10, float f11,
+                       float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19, float f20, float f21, float f22)
+{
+    gc_push(GC_XN_PROJ, bs_site(61, GC_B4ROCKS, 0, 0x8c, 22, "0x4795a3 → 0x4b1fd0") - 88u - 4u);
+    void *r = xx_projectile(o, b, kd, x, y, z, dx, dy, dz, f10, f11, f12, f13, f14, i15, i16, i17, f18, f19, f20, f21, f22);
+    gc_pop();
+    return r;
+}
+static void b_b4_anim(ranim_ctl *c, rmesh_ctx *ctx, uint32_t fl)
+{ const uint32_t v[2] = { A(ctx), fl }; gate_call(0x4e8b10u, bs_site(62, GC_B4SETUP, ~7u, 0x594, 2, "0x478b31 → 0x4e8b10"), A(c), v, 2); }
+static int32_t b4_target(uint32_t sp, gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{ const uint32_t v[6] = { (uint32_t)w, (uint32_t)h, bs_f(a), bs_f(b), bs_f(c), bs_f(d) }; return (int32_t)gate_call(0x4b9e00u, sp, A(m), v, 6); }
+static int32_t b_b4_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{ return b4_target(bs_site(63, GC_B4SETUP, ~7u, 0x5a4, 6, "0x478e31 → 0x4b9e00"), m, w, h, a, b, c, d); }
+static int32_t b_b4_target2(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
+{ return b4_target(bs_site(64, GC_B4TEXR, 0, 0x1c, 6, "0x4787f7 → 0x4b9e00"), m, w, h, a, b, c, d); }
+static void b_b4_lost(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(65, GC_B4LOST, 0, 0, 0, "0x478766 → 0x4b9cc0 (jmp)"), A(m), NULL, 0); }
+static void b_b4_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(66, GC_B4DTOR, 0, 0x30, 2, "0x4788e6 → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
+static void b_b4_mfree(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(67, GC_B4DTOR, 0, 0x28, 0, "0x47898c → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_b4_mfree2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(68, GC_B4DTOR, 0, 0x28, 0, "0x478998 → 0x4b9cc0"), A(m), NULL, 0); }
+static void b_b4_ctls(ranim_ctl *first, uint32_t stride, int32_t n)
+{ const uint32_t v[4] = { A(first), stride, (uint32_t)n, 0x46f600u }; gate_call(0x4fb2c2u, bs_site(69, GC_B4DTOR, 0, 0x38, 4, "0x4789c1 → 0x4fb2c2"), 0, v, 4); }
+static void b_b4_pctls(ranim_ctl *first, uint32_t stride, int32_t n) { rh_fatal("gboss: GoBoss4's members' destructor 0x478810 (its constructor's unwinding) under rhost"); }
+static void b_b4_queue(void *q, const int32_t *d, uint32_t n, void *boss)
+{ const uint32_t v[3] = { A(d), n, A(boss) }; gate_call(0x48d520u, bs_site(70, GC_B4CMD, 0, 0xc, 3, "0x495aa1 → 0x48d520"), A(q), v, 3); }
+static void gboss4_bind(void)
+{
+    g_bs4.paused = (__typeof__(g_bs4.paused))(uintptr_t)0x577d07u;
+    g_bs4.whole = (__typeof__(g_bs4.whole))(uintptr_t)0x578c01u;
+    g_bs4.follow = (__typeof__(g_bs4.follow))(uintptr_t)0x578c00u;
+    g_bs4.no_exit = (__typeof__(g_bs4.no_exit))(uintptr_t)0x577d05u;
+    g_bs4.players = (__typeof__(g_bs4.players))(uintptr_t)0x578a80u;
+    g_bs4.hud = (__typeof__(g_bs4.hud))(uintptr_t)0x567788u;
+    g_bs4.ta_run = (__typeof__(g_bs4.ta_run))(uintptr_t)0x579cf4u;
+    g_bs4.ta_on = (__typeof__(g_bs4.ta_on))(uintptr_t)0x579cf0u;
+    g_bs4.boss_on = (__typeof__(g_bs4.boss_on))(uintptr_t)0x579c5cu;
+    g_bs4.won = (__typeof__(g_bs4.won))(uintptr_t)0x579e4cu;
+    g_bs4.shake_amp = (__typeof__(g_bs4.shake_amp))(uintptr_t)0x579960u;
+    g_bs4.shake_n = (__typeof__(g_bs4.shake_n))(uintptr_t)0x579978u;
+    g_bs4.cam_mode = (__typeof__(g_bs4.cam_mode))(uintptr_t)0x5797b0u;
+    g_bs4.cam_rate = (__typeof__(g_bs4.cam_rate))(uintptr_t)0x5797b4u;
+    g_bs4.blur = (__typeof__(g_bs4.blur))(uintptr_t)0x579950u;
+    g_bs4.blur_rate = (__typeof__(g_bs4.blur_rate))(uintptr_t)0x579954u;
+    g_bs4.flash = (__typeof__(g_bs4.flash))(uintptr_t)0x579628u;
+    g_bs4.light = (__typeof__(g_bs4.light))(uintptr_t)0x57a1a4u;
+    g_bs4.seq = (__typeof__(g_bs4.seq))(uintptr_t)0x5a129cu;
+    g_bs4.guard_ai = (__typeof__(g_bs4.guard_ai))(uintptr_t)0x5a12b8u;
+    g_bs4.fist_at = (__typeof__(g_bs4.fist_at))(uintptr_t)0x5a12acu;
+    g_bs4.die_sc = (__typeof__(g_bs4.die_sc))(uintptr_t)0x5a12a0u;
+    g_bs4.guard = (__typeof__(g_bs4.guard))(uintptr_t)0x5a12f8u;
+    g_bs4.joint_sc = (__typeof__(g_bs4.joint_sc))(uintptr_t)0x5a12ecu;
+    g_bs4.joint_sc2 = (__typeof__(g_bs4.joint_sc2))(uintptr_t)0x5a12e0u;
+    g_bs4.fade_at = (__typeof__(g_bs4.fade_at))(uintptr_t)0x5a12d4u;
+    g_bs4.fade_sc = (__typeof__(g_bs4.fade_sc))(uintptr_t)0x5a12c8u;
+    g_bs4.down = (__typeof__(g_bs4.down))(uintptr_t)0x5a12bcu;
+    g_bs4.mirror_tex = (__typeof__(g_bs4.mirror_tex))(uintptr_t)0x5e6190u;
+    g_bs4.load_code = (__typeof__(g_bs4.load_code))(uintptr_t)0x5e64ccu;
+    g_bs4.up = (__typeof__(g_bs4.up))(uintptr_t)0x569a88u;
+    g_bs4.probe_dn = (__typeof__(g_bs4.probe_dn))(uintptr_t)0x5677ccu;
+    g_bs4.probe_up = (__typeof__(g_bs4.probe_up))(uintptr_t)0x5677d8u;
+    g_bs4.sweep_sc = (__typeof__(g_bs4.sweep_sc))(uintptr_t)0x567f48u;
+    g_bs4.sum_at = (__typeof__(g_bs4.sum_at))(uintptr_t)0x567f58u;
+    g_bs4.vt = (__typeof__(g_bs4.vt))(uintptr_t)0x532390u;
+    g_bs4.models = (__typeof__(g_bs4.models))(uintptr_t)0x5323ccu;
+    g_bs4.sounds = (__typeof__(g_bs4.sounds))(uintptr_t)0x53239cu;
+    g_bs4.spot_vol = (__typeof__(g_bs4.spot_vol))(uintptr_t)0x5324fcu;
+    g_bs4.keys_r = (__typeof__(g_bs4.keys_r))(uintptr_t)0x5324e0u;
+    g_bs4.keys_l = (__typeof__(g_bs4.keys_l))(uintptr_t)0x5324ccu;
+    g_bs4.nodes = (__typeof__(g_bs4.nodes))(uintptr_t)0x532488u;    g_bs4.draw_cb = (__typeof__(g_bs4.draw_cb))(uintptr_t)0x478ee0u;
+
+    g_bs4_calls = (bs4_calls){ { b_b4_fj0, b_b4_fj1, b_b4_fj2 }, { b_b4_fb0, b_b4_fb1 }, { b_b4_fs0, b_b4_fs1 }, { b_b4_fw0, b_b4_fw1 },
+                               { b_b4_ff0, b_b4_ff1, b_b4_ff2, b_b4_ff3, b_b4_ff4 }, { b_b4_fk0, b_b4_fk1 }, { b_b4_fp0, b_b4_fp1 },
+                               { b_b4_xx28, b_b4_xx28, b_b4_xx28 }, b_b4_fist, b_b4_fdie, b_b4_fburst, b_b4_fburst2,
+                               b_b4_sum, { b_b4_sum, b_b4_sum }, { b_b4_sum, b_b4_sum }, b_b4_sum, b_b4_guard, b_b4_rock,
+                               b_b4_anim, b_b4_target, b_b4_target2, b_b4_lost, b_b4_release, b_b4_mfree, b_b4_mfree2, b_b4_ctls,
+                               b_b4_pctls, b_b4_queue };
+}
+
 static void gboss_bind(void)
 {
     g_bs3.paused = (__typeof__(g_bs3.paused))(uintptr_t)0x577d07u;
@@ -215,6 +320,7 @@ static void gboss_bind(void)
     g_bs3.tile_models = (__typeof__(g_bs3.tile_models))(uintptr_t)0x567f0cu;
     g_bs3.sounds = (__typeof__(g_bs3.sounds))(uintptr_t)0x532278u;
     g_bs3.draw_cb = (__typeof__(g_bs3.draw_cb))(uintptr_t)0x476610u;
+    gboss4_bind();
     g_bs3_calls = (bs3_calls){ b_bs3_fx_die, b_bs3_fx_burst, b_bs3_decal_rt, b_bs3_decal, b_bs3_fx_idle, b_bs3_fx_act2, b_bs3_fx_act3,
                                { b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring,
                                  b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring },
@@ -281,6 +387,20 @@ static void rep_bs(hframe *f)
     case H_BS_B3DTOR: gc_push(GC_B3DTOR, f->esp); boss3_dtor(o); gc_pop(); break;
     case H_BS_B3DEL: gc_push(GC_B3DEL, f->esp); f->r_eax = A(boss3_delete((gobj *)o, (int32_t)f->a[0])); gc_pop(); break;
     case H_BS_B3CMD: gc_push(GC_B3CMD, f->esp); boss3_cmd(o, (const int32_t *)(uintptr_t)f->a[0], f->a[1]); gc_pop(); break;
+    case H_BS_B4UPD: gc_push(GC_B4UPD, f->esp); boss4_update(o); gc_pop(); break;
+    case H_BS_B4THINK: gc_push(GC_B4THINK, f->esp); boss4_think(o); gc_pop(); break;
+    case H_BS_B4SUMS: gc_push(GC_B4SUM, f->esp); boss4_summons(o); gc_pop(); break;
+    case H_BS_B4SUM: f->r_eax = (uint32_t)boss4_summon(o, I(0)); break;
+    case H_BS_B4ROCKS: gc_push(GC_B4ROCKS, f->esp); boss4_rocks(o, f->a[0]); gc_pop(); break;
+    case H_BS_B4GUARD: gc_push(GC_B4GUARD, f->esp); f->r_eax = A(boss4_guard(f->a[0], f->a[1], f->a[2], I(3))); gc_pop(); break;
+    case H_BS_B4DRAW: boss4_draw(P(0), P(1)); break;
+    case H_BS_B4SETUP: gc_push(GC_B4SETUP, f->esp); boss4_setup(o); gc_pop(); break;
+    case H_BS_B4NEW: f->r_eax = A(boss4_new(o)); break;
+    case H_BS_B4DTOR: gc_push(GC_B4DTOR, f->esp); boss4_dtor(o); gc_pop(); break;
+    case H_BS_B4DEL: gc_push(GC_B4DEL, f->esp); f->r_eax = A(boss4_delete((gobj *)o, I(0))); gc_pop(); break;
+    case H_BS_B4LOST: gc_push(GC_B4LOST, f->esp); boss4_tex_lost(o); gc_pop(); break;
+    case H_BS_B4TEXR: gc_push(GC_B4TEXR, f->esp); f->r_eax = (uint32_t)boss4_tex_reset(o); gc_pop(); break;
+    case H_BS_B4CMD: gc_push(GC_B4CMD, f->esp); boss4_cmd(o, (const int32_t *)(uintptr_t)f->a[0], f->a[1]); gc_pop(); break;
     case H_BS_AWARD: gc_push(GC_BAWARD, f->esp); boss_award(P(0)); gc_pop(); break;
     case H_BS_B1NEW: f->r_eax = A(boss1_new(o)); break;
     case H_BS_B1SETUP: gc_push(GC_B1SETUP, f->esp); boss1_setup(o); gc_pop(); break;

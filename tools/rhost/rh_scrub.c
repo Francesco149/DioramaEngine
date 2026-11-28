@@ -484,6 +484,9 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     /* GoBoss1's set-up / destructor, GoBoss2's destructor (gboss1.c / gboss2.c, rh_gboss.inc) */
     { 0x472239u, 0 }, { 0x472280u, 0 }, { 0x472880u, 0 }, { 0x47290cu, 0 }, { 0x46f816u, 0 }, { 0x46f822u, 0 }, { 0x46f847u, 0 },
     { 0x472b96u, 0 }, { 0x472ba2u, 0 }, { 0x472bbau, 0 },
+    /* GoBoss4 (gboss4.c, rh_gboss.inc): GoXx sub 28's set-up, the motion set-up, the mirror's target / frees, the controllers */
+    { 0x47b69bu, 0 }, { 0x47b8f4u, 0 }, { 0x47baf9u, 0 }, { 0x478b31u, 0 }, { 0x478e31u, 0 }, { 0x4787f7u, 0 }, { 0x47898cu, 0 },
+    { 0x478998u, 0 }, { 0x4789c1u, 0 }, { 0x495aa1u, 0 },
     /* GoBoss3 (gboss3.c, rh_gboss.inc): the animation, the mirror's target / frees, the controller, the script queue */
     { 0x475aaau, 0 }, { 0x475d6eu, 0 }, { 0x47585bu, 0 }, { 0x475867u, 0 }, { 0x475883u, 0 }, { 0x495a61u, 0 },
     /* the save files (gsave.c, rh_gsave.inc): the save directory, the File class */
