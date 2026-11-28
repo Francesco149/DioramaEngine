@@ -5,11 +5,20 @@
  * retail's imports. */
 #include "gaudio.h"
 static long g_gag[8];
+/* the port's InitSoundSystem 0x4d5b90 (gaudmgr.c) calls 0x4d4b20 / 0x4d56f0 directly: their entry ESP from its context */
+static const struct { int kind, parent; uint32_t depth; } GAU_PARENT[] = {
+    { GC_GA_INIT, GC_AM_INIT, 0xc },          /* 0x4d5bbe */
+    { GC_GA_VOLM, GC_AM_INIT, 0x10 },         /* 0x4d5bcb */
+};
 static uint32_t ga_e(int k, int kind, const char *what)
 {
-    if (!g_gc_n || (int)g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s outside its function (context %d)", what, g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1);
+    const int top = g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1;
     g_gag[k]++;
-    return g_gc_esp[g_gc_n - 1];
+    if (top == kind) return g_gc_esp[g_gc_n - 1];
+    for (size_t i = 0; i < sizeof GAU_PARENT / sizeof GAU_PARENT[0]; i++)
+        if (GAU_PARENT[i].kind == kind && GAU_PARENT[i].parent == top) return g_gc_esp[g_gc_n - 1] - GAU_PARENT[i].depth - 4u;
+    rh_fatal("gates: %s outside its function (context %d)", what, top);
+    return 0;
 }
 #define U(x) ((uint32_t)(uintptr_t)(x))
 static uint32_t ga_vt(uint32_t sp, const void *o, uint32_t off, const uint32_t *a, int n) { return gate_call(G32(G32(U(o)) + off), sp, U(o), a, n); }

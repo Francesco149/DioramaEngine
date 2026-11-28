@@ -10,6 +10,7 @@
 #include "gboot.h"
 #include "gdevice.h"
 #include "gengine.h"
+#include "gaudmgr.h"
 #include "gtables.h"
 #include "rcursor.h"
 #include "rscene.h"
@@ -278,6 +279,7 @@ static int app_main(HINSTANCE hinst)
     g_gdevice.hwnd = &g_hwnd;
     gboot_port_defaults();
     gengine_port_defaults();
+    gaudmgr_port_defaults();
     system_startup(0xA00000);
     if (g_os_index >= 0xB) SetProcessWorkingSetSize(GetCurrentProcess(), 0x2000000, 0x8000000);
     if (app_init(err) >= 0) {

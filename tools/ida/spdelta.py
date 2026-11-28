@@ -12,6 +12,8 @@ such call sites are marked SEVERAL (a gate there needs the path); a callee's own
 after the call; an indirect call (`call reg`, `call [mem]`: COM methods, imports, function pointers) pops what was pushed
 since the previous call or branch on the path unless an `add esp` follows it (cdecl) — --pops SITE=N overrides, --no-infer turns
 the inference off (2026-11-28: before it, every COM call was taken as caller-clean); `and esp` restarts from the aligned base.
+Not arguments: the prologue's pushes (a `lea eax,[esp+N]` only when the SEH link follows) and a late `push R` right before R is
+overwritten (a register save after early returns) — 2026-11-28: both had been taken as the next import call's arguments.
 """
 import argparse, os, re, sys
 
@@ -56,7 +58,49 @@ def noreturn(funcs, va):
 
 
 PROLOGUE = re.compile(r"(push\s+(e[a-ds][xip]|e[sd]i|0x[0-9a-f]+)$|sub\s+esp,|mov\s+ebp,esp$|and\s+esp,|mov\s+eax,(fs|ds):0x|"
-                      r"xor\s+eax,esp$|mov\s+DWORD PTR \[esp\+0x[0-9a-f]+\],eax$|lea\s+eax,\[esp\+0x[0-9a-f]+\]$|mov\s+fs:0x0,eax$)")
+                      r"xor\s+eax,esp$|mov\s+DWORD PTR \[esp\+0x[0-9a-f]+\],eax$|lea\s+eax,\[esp\+0x[0-9a-f]+\]$|mov\s+(DWORD PTR )?fs:0x0,eax$)")
+SEH_LINK = re.compile(r"mov\s+(DWORD PTR )?fs:0x0,eax$")
+
+
+def in_prologue(t, nxt_t):
+    """the entry's register saves / SEH frame / cookie; `lea eax,[esp+N]` only as the SEH link (`mov fs:0,eax` next) —
+    else it is the first call's argument (0x4ede50: `lea eax,[esp+..]; push eax; push 0x104; call [GetCurrentDirectoryA]`)"""
+    if not PROLOGUE.match(t):
+        return False
+    return not t.startswith("lea") or (nxt_t is not None and SEH_LINK.match(nxt_t) is not None)
+
+
+def reg_save(ins, i):
+    """`push R` of a callee-saved register the function has not written before (in address order) and next overwrites
+    without reading it: a late register save, not an argument — MSVC never passes its caller's EBX/ESI/EDI/EBP (0x4f2530:
+    `push esi; mov esi,ds:[GetProcAddress]` after its early returns; 0x4d3e60: `push esi; push edi; lea esi,..; mov edi,..`).
+    Written before (0x4da91f: `lea edi,..; push edi; mov edi,..`): an argument."""
+    m = re.match(r"push\s+(ebx|esi|edi|ebp)$", ins[i][1])
+    if not m:
+        return False
+    r = m.group(1)
+    sub = {"ebx": r"\b(ebx|bx|bl|bh)\b", "esi": r"\b(esi|si)\b", "edi": r"\b(edi|di)\b", "ebp": r"\b(ebp|bp)\b"}[r]
+    strop = re.compile(r"(rep\w* )?(movs|stos|lods|cmps|scas)")
+    for _, t in ins[:i]:
+        op, _, rest = t.partition(" ")
+        dst = rest.strip().split(",")[0]
+        if re.search(sub, dst) and op not in ("push", "cmp", "test") or (r in ("esi", "edi") and strop.match(t)):
+            return False                                   # written (or a string op moved it) before: R holds a value
+    for _, t in ins[i + 1:]:
+        if strop.match(t) and r in ("esi", "edi"):
+            return False
+        if not re.search(sub, t):
+            continue
+        op, _, rest = t.partition(" ")
+        ops = [o.strip() for o in rest.split(",")]
+        if op in ("mov", "lea", "movzx", "movsx") and len(ops) == 2 and ops[0] == r and not re.search(sub, ops[1]):
+            return True                                    # its next mention overwrites it
+        if op == "xor" and ops == [r, r]:
+            return True
+        return False                                       # read first: an argument
+    return False
+
+
 _iat = None
 
 
@@ -76,6 +120,20 @@ def stdcall_indirect(t):
             except ValueError:
                 pass
     return int(m.group(1), 16) in _iat
+
+
+def caller_cleans(ins, i):
+    """an `add esp,N` after the call before the next pop / other call / branch / ESP write: cdecl (0x4f3073: `call ebx;
+    mov esi,eax; add esp,0xc`). Pushes and the same call again may come between: one deferred pop for both (0x4f30c7:
+    `call ebp; push esi; push edi; call ebp; add esp,0x10`)"""
+    for _, t in ins[i + 1:i + 12]:
+        if re.match(r"add\s+esp,", t):
+            return True
+        if t.startswith("push") or t == ins[i][1]:
+            continue
+        if re.match(r"(pop|call|j\w+|ret|loop\w*)\b", t) or re.match(r"\w+\s+esp,", t):
+            return False
+    return False
 
 
 _pops = {}
@@ -128,11 +186,12 @@ def main():
             t = ins[idx[v]][1]
             nxt = ins[idx[v] + 1][0] if idx[v] + 1 < len(ins) else None
             op = t.split()[0]
-            if prologue and not PROLOGUE.match(t):
+            nxt_t = ins[idx[v] + 1][1] if idx[v] + 1 < len(ins) else None
+            if prologue and not in_prologue(t, nxt_t):
                 prologue = False
             if op == "push":
                 d += 4
-                if not prologue:
+                if not prologue and not reg_save(ins, idx[v]):
                     pend += 4
             elif op == "pop":
                 d -= 4
@@ -157,8 +216,7 @@ def main():
                     d -= callee_pops(funcs, int(m.group(1), 16))
                 elif v in extra_pops:
                     d -= extra_pops[v]
-                elif not a.no_infer and not (nxt is not None and re.match(r"add\s+esp,", ins[idx[nxt]][1])) and \
-                        stdcall_indirect(t):
+                elif not a.no_infer and not caller_cleans(ins, idx[v]) and stdcall_indirect(t):
                     d -= pend                              # stdcall (COM / an import): its pushed arguments
                 pend = 0
             elif op in ("ret", "retn"):

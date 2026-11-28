@@ -559,7 +559,7 @@ int32_t input_config(const gb_incfg *cfg, uint8_t windowed, HWND hwnd)
     *(uint8_t *)g_rinput.swap_btn = g_gboot_calls.swap_buttons(SM_SWAPBUTTON) != 0;   /* 0x4d3e99 */
     *(uint32_t *)g_rinput.dtap_max = cfg->dtap_max;
     *g_gboot.unk_5db124 = crt_ftol(((long double)cfg->unk_98 + cfg->unk_98) * 65536.0L);   /* .rdata 0x535918; 0x4d3ec3 */
-    stick_deadzone(cfg->dead_zone);                                             /* 0x4d3ed7 (direct; depth 0x4) */
+    stick_deadzone(cfg->dead_zone);                                             /* 0x4d3ed7 (direct; depth 0x10) */
     *g_gboot.unk_5db21c = cfg->unk_94;
     return 0;
 }

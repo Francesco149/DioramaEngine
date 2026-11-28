@@ -24,7 +24,7 @@ typedef struct ge_audio {                 /* 0x128: 0x4cff00's a1[7] (0x406960's
     uint32_t channels;                    /* +0x10 2 (0x4d6570 reads the word) */
     uint32_t rate;                        /* +0x14 44100 (0x4d6570 reads the word) */
     uint32_t bits;                        /* +0x18 16 (0x4d6570 reads the word) */
-    uint32_t unk_1c;                      /* +0x1C 0x130 (read by 0x4d5b90?) */
+    uint32_t banks;                       /* +0x1C 0x130: the effect banks 0x4d4b20 makes (0x4d5b90 copies the block to 0x5dd5b0: 0x5dd5cc) */
     uint8_t reverb;                       /* +0x20 Reverb (0; ForceSoftwareSoundBuffer clears it) — 0x4d6570: the EAX listener */
     uint8_t silent;                       /* +0x21 PlayBgm and PlayEffect both 0 — 0x4cff00 drops DSound and AudioMgr */
     uint8_t wu_vorbis;                    /* +0x22 UseWuVorbis (1) */

@@ -6,6 +6,7 @@
 #include <string.h>
 #include "crt.h"
 #include "app.h"
+#include "gaudmgr.h"
 #include "gcast.h"
 #include "gscr_scene.h"
 #include "gsound.h"
@@ -83,9 +84,9 @@ gengine_refs g_gengine = {
     &s_ds, &s_hw_static_only, &s_listener, &s_lis_params, &s_eaxl, &s_iid_listener, ds_enum_dev,
 };
 
-/* PORT-DEBT(gengine-calls, stub, 0x4d5b90): the audio manager (0x4d5b90: the sound thread, the streams / banks), the EAX
- * listener's init (0x4eee40) and environment (0x4eee90) are not ported — the port's own build calls nothing there (no
- * sound thread, no EAX interface). The OS / COM / CRT calls: the real ones */
+/* PORT-DEBT(gengine-calls, stub, 0x4eee40): the EAX listener's init (0x4eee40) and environment (0x4eee90) are not ported —
+ * the port's own build calls nothing there (no EAX interface). The audio manager 0x4d5b90: gaudmgr.c. The OS / COM / CRT
+ * calls: the real ones */
 static void ini_sel(void *f, const char *s) { ini_select((ini *)f, s); }
 static int32_t ini_int(void *f, const char *k, int32_t *o) { return ini_get_int((ini *)f, k, o); }
 static int32_t ini_byte(void *f, const char *k, uint8_t *o) { return ini_get_byte((ini *)f, k, o); }
@@ -100,7 +101,6 @@ static BOOL WINAPI proc_aff_get(HANDLE p, PDWORD_PTR pm, PDWORD_PTR sm) { return
 static BOOL WINAPI proc_aff_set(HANDLE p, DWORD_PTR m) { return SetProcessAffinityMask(p, m); }
 static HANDLE WINAPI cur_thread(void) { return GetCurrentThread(); }
 static DWORD_PTR WINAPI thread_aff(HANDLE t, DWORD_PTR m) { return SetThreadAffinityMask(t, m); }
-static int32_t no_audio_mgr(ge_audio *a, DWORD_PTR m) { (void)a; (void)m; return 0; }
 static HRESULT dsd_coop(IDirectSound8 *d, HWND w, DWORD l) { return IDirectSound8_SetCooperativeLevel(d, w, l); }
 static HRESULT dsd_buffer(IDirectSound8 *d, LPCDSBUFFERDESC b, LPDIRECTSOUNDBUFFER *o, IUnknown *u)
 {
@@ -126,7 +126,7 @@ static ULONG dsb_release(IDirectSoundBuffer *b) { return IDirectSoundBuffer_Rele
 gengine_calls g_gengine_calls = {
     cur_dir, ini_sel, ini_int, ini_byte, ini_flt, ini_guid, ini_str,
     mod_handle, cur_proc, prio_class, cur_proc, proc_aff_get, cur_proc, proc_aff_set, cur_thread, thread_aff,
-    nnk_mount_base, nnk_mount_overlay, nnk_mount_overlay, nnk_mount_overlay, no_audio_mgr,
+    nnk_mount_base, nnk_mount_overlay, nnk_mount_overlay, nnk_mount_overlay, gam_init,
     GE_DS_ENUM, dsd_coop, dsd_buffer, dsb_format, dsd_caps, dsb_qi, lis_all, lis_commit, no_eax_init, no_eax_env, dsb_play,
     dsb_release,
     GE_DS_CREATE,
@@ -203,7 +203,7 @@ int32_t engine_config(void *f, char *err)
     au.bits = 16;
     au.channels = 2;
     au.rate = 44100;
-    au.unk_1c = 0x130;
+    au.banks = 0x130;
     au.wu_vorbis = 1;
     au.bgm_vol = 0x400;
     au.effect_vol = 0x400;

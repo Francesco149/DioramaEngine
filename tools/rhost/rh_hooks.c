@@ -219,6 +219,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MV_FIRST, H_MV_INIT = H_MV_FIRST, H_MV_RELEASE, H_MV_PLAY, H_MV_DONE, H_MV_STEP, H_MV_POW2, H_MV_UPLOAD, H_MV_TEXTURE, H_MV_CF_TAKE, H_MV_FLT_TAKE, H_MV_CF_FROM, H_MV_FLT_FROM, H_MV_DLL, H_MV_OPEN, H_MV_IMG32, H_MV_IMG16, H_MV_IMG32V, H_MV_IMG32F, H_MV_IMG16F, H_MV_IMGRESET, H_MV_BLIT32, H_MV_BLIT16, H_MV_TO565, H_MV_TEXCREATE, H_MV_INFOBAR, H_MV_CURSET, H_MV_CURWARP, H_MV_LAST = H_MV_CURWARP,
        H_ZI_FIRST, H_ZI_UNPACK = H_ZI_FIRST, H_ZI_RESET, H_ZI_END, H_ZI_INIT2, H_ZI_INIT, H_ZI_INFLATE, H_ZI_BRESET, H_ZI_BNEW, H_ZI_BLOCKS, H_ZI_BFREE, H_ZI_ADLER, H_ZI_ZCALLOC, H_ZI_ZCFREE, H_ZI_CNEW, H_ZI_CODES, H_ZI_CFREE, H_ZI_TBITS, H_ZI_HUFT, H_ZI_TDYN, H_ZI_TFIXED, H_ZI_FLUSH, H_ZI_FAST, H_ZI_LAST = H_ZI_FAST,
        H_CPU_FIRST, H_CPU_DETECT = H_CPU_FIRST, H_CPU_HAS_CPUID, H_CPU_CACHES, H_CPU_BRAND, H_CPU_LAST = H_CPU_BRAND,
+       H_AM_FIRST, H_AM_INIT = H_AM_FIRST, H_AM_PRIO, H_AM_START, H_AM_VORBIS, H_AM_WU_LOAD, H_AM_WU_UNLOAD, H_AM_LAST = H_AM_WU_UNLOAD,
 
        H_EN4, H_EN8, H_EN22, H_EN23, H_EN33, H_EN48, H_EN64, H_EN65, H_EN66, H_EN67,
        H_EN3, H_EN7, H_EN9, H_EN10, H_EN21, H_EN26, H_EN30, H_EN35, H_EN42, H_EN12, H_EN13, H_EN19, H_EN24, H_EN25, H_EN40, H_EN62, H_EN63, H_EN71, H_EN72,
@@ -452,7 +453,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_POOLS, GC_DT_EFFCHK, GC_DT_EFF, GC_DT_MESH, GC_DT_SCRIPT, GC_DT_DEMO, GC_DT_MAIN2, GC_DT_SHOP2, GC_DT_BAR, GC_DT_SPR, GC_GR_CTLINIT, GC_GR_CTLRESET, GC_GR_CPART, GC_GR_TREE, GC_GR_NODE, GC_GR_LOAD,
        GC_G2_LOAD, GC_G2_OPT, GC_G2_DIFF, GC_G2_MP2, GC_G2_STD, GC_G2_TA, GC_G2_DPICK, GC_G2_MSG, GC_G2_REHOOK, GC_G2_PURGE, GC_G2_PHIT, GC_G2_SKY, GC_GA_VOLM, GC_GA_INIT, GC_GA_PC, GC_GA_PLAY, GC_GA_OPEN, GC_GB_CMD, GC_GB_EXE, GC_GB_DIRS, GC_GB_VIEW, GC_GB_REND, GC_GB_RCINIT, GC_GB_RCL, GC_GB_RCR, GC_GB_PAD, GC_GB_MEM, GC_GD_POST, GC_GD_RESET, GC_GD_TEXALL, GC_GD_TEXRES, GC_GE_SUB, GC_GE_DS, GC_MV_OPEN,
        GC_ZI_FIRST, GC_ZI_UNPACK = GC_ZI_FIRST, GC_ZI_INIT, GC_ZI_INIT2, GC_ZI_RESET, GC_ZI_END, GC_ZI_INFLATE, GC_ZI_BRESET, GC_ZI_BNEW, GC_ZI_BLOCKS, GC_ZI_BFREE, GC_ZI_CNEW, GC_ZI_CFREE, GC_ZI_TBITS, GC_ZI_TDYN, GC_ZI_HUFT, GC_ZI_ZCALLOC, GC_ZI_ZCFREE, GC_ZI_LAST = GC_ZI_ZCFREE,
-       GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND };
+       GC_CPU_DETECT, GC_CPU_CACHES, GC_CPU_BRAND, GC_AM_INIT, GC_AM_START };
 static uint32_t g_gc_kind[32], g_gc_esp[32]; static int g_gc_n;   /* zlib under a deep load: 5..7 of its own */
 static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates: contexts deeper than 32"); g_gc_kind[g_gc_n] = kind; g_gc_esp[g_gc_n++] = esp; }
 static void gc_pop(void) { g_gc_n--; }
@@ -2162,6 +2163,7 @@ static void rep_xn(hframe *f)
 #include "rh_gmovie.inc"
 #include "rh_zinflate.inc"
 #include "rh_gcpu.inc"
+#include "rh_gaudmgr.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
 /* the statuses / revival / item use / game over and the popups' / dialogs' creation (gplitem.c, gpopup.c, gwnddialognew.c) as
@@ -2627,6 +2629,7 @@ static void bind_port(void)
     gmovie_bind();
     zinflate_bind();
     gcpu_bind();
+    gaudmgr_bind();
     g_mg = (mg_refs){ (const int32_t *)(uintptr_t)0x578c28u, (IDirect3DBaseTexture9 *const *)(uintptr_t)0x578940u };
     g_gwndzzz_class = (gwndzzz_class_refs){ (uint32_t *)(uintptr_t)0x5b8e88u, (const gobj_vt *)(uintptr_t)0x533e30u, (const uint8_t *)(uintptr_t)0x577cf6u };
     g_gta_calls = (gta_calls){ b_ta_rec_stage, b_ta_rec_run, b_ta_map_find, b_ta_map_go, b_ta_save_cata, b_ta_save, b_ta_lb_upload, b_ta_lb_upload };
@@ -6396,6 +6399,12 @@ static hook_t H[H_N] = {
     [H_CPU_HAS_CPUID] = { "cpu_has_cpuid", 0x4ecdf0u, 0, NULL, NULL, rep_cpu, .entry = 1 },
     [H_CPU_CACHES] = { "cpu_caches", 0x4ecea0u, 0, NULL, NULL, rep_cpu, .entry = 1 },
     [H_CPU_BRAND] = { "cpu_brand", 0x4ed520u, 0, NULL, NULL, rep_cpu, .entry = 1 },
+    [H_AM_INIT] = { "gam_init", 0x4d5b90u, 0, NULL, NULL, rep_am, .entry = 1 },
+    [H_AM_PRIO] = { "gam_thread_prio", 0x4edd10u, 4, NULL, NULL, rep_am, .entry = 1 },
+    [H_AM_START] = { "gam_thread_start", 0x4edc70u, 12, NULL, NULL, rep_am, .entry = 1 },
+    [H_AM_VORBIS] = { "gam_vorbis_load", 0x4ede50u, 0, NULL, NULL, rep_am, .entry = 1 },
+    [H_AM_WU_LOAD] = { "gam_wu_load", 0x4f2530u, 0, NULL, NULL, rep_am, .entry = 1 },
+    [H_AM_WU_UNLOAD] = { "gam_wu_unload", 0x4f2440u, 0, NULL, NULL, rep_am, .entry = 1 },
     [H_GA_VOL_MB] = { "ga_vol_mb", 0x4d4a40u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_FADE_ALL] = { "ga_fade_all", 0x4d54f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
     [H_GA_VOL_MUSIC] = { "ga_vol_music", 0x4d56f0u, 0, NULL, NULL, rep_gau, .entry = 1 },
@@ -6820,6 +6829,7 @@ void rh_hooks_report(void)
     gmovie_note();
     zinflate_note();
     gcpu_note();
+    gaudmgr_note();
     if (H[H_MP_TABS_U].mode == 2)
         rh_log("hook-note menu panels: tab updates %ld resets %ld rects %ld; save names %ld rects %ld; status rects %ld\n",
                g_cnt_mp[0], g_cnt_mp[1], g_cnt_mp[2], g_cnt_mp[3], g_cnt_mp[4], g_cnt_mp[5]);
