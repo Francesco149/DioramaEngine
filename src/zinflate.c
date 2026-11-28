@@ -132,14 +132,14 @@ zinf_refs g_zinf = {
 };
 
 /* the port's call-site defaults: retail's indirect call itself */
-static void *crt_calloc(uint32_t n, uint32_t size) { return calloc(n, size); }
-static void crt_free(void *p) { free(p); }
+static void *zi_calloc(uint32_t n, uint32_t size) { return calloc(n, size); }
+static void zi_free(void *p) { free(p); }
 static void *call_a(zi_alloc_fn fn, void *opaque, uint32_t n, uint32_t size) { return fn(opaque, n, size); }
 static void call_f(zi_free_fn fn, void *opaque, void *p) { fn(opaque, p); }
 static uint32_t call_c(zi_check_fn fn, uint32_t adler, const uint8_t *buf, uint32_t len) { return fn(adler, buf, len); }
 
 zinf_calls g_zinf_calls = {
-    crt_calloc, crt_free,
+    zi_calloc, zi_free,
     call_a, call_f,
     call_f, call_c,
     call_a, call_a, call_f, call_a, call_f, call_f,

@@ -10,6 +10,11 @@
 #pragma once
 #include <stdint.h>
 
+/* rhost / the standalone point these at the ported CRT (crt_mbcs.c crt_mbschr / crt_mbsrchr: retail's own _mbctype at
+ * 0x56ca30 and the thread's locale — one implementation for retail's state); NULL (the plain build, host tests): the
+ * tables below */
+extern unsigned char *(*g_mbcs_chr)(const unsigned char *s, unsigned c);
+extern unsigned char *(*g_mbcs_rchr)(const unsigned char *s, unsigned c);
 void mbcs_init(uint32_t codepage);                 /* 0 = the system ANSI code page */
 uint32_t mbcs_codepage(void);
 int mbcs_islead(uint8_t c);

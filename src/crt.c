@@ -67,7 +67,7 @@ void crt_qsort(void *base, uint32_t num, uint32_t width, crt_cmp cmp)
     }
 }
 
-/* FUN_004f8ded (_stricmp): with the locale changed (WinMain's setlocale(LC_ALL, "jpn")) _stricmp_l, whose CP932 tolower
+/* 0x4f8ded (_stricmp; its full port: crt_ctype.c crt_stricmp_x — NULL checks, the locale paths) for non-NULL strings: with the locale changed (WinMain's setlocale(LC_ALL, "jpn")) _stricmp_l, whose CP932 tolower
  * maps only A..Z — the same as __ascii_stricmp: bytes lowered A..Z → a..z, compared to the first difference or NUL */
 int crt_stricmp(const char *a, const char *b)
 {

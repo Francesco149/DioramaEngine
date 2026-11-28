@@ -96,8 +96,12 @@ unsigned char *mbcs_upr(unsigned char *s)
     return s;
 }
 
+unsigned char *(*g_mbcs_chr)(const unsigned char *s, unsigned c);
+unsigned char *(*g_mbcs_rchr)(const unsigned char *s, unsigned c);
+
 unsigned char *mbcs_rchr(const unsigned char *s, unsigned c)
 {
+    if (g_mbcs_rchr) return g_mbcs_rchr(s, c);
     if (!g_cp) mbcs_init(0);
     const unsigned char *r = NULL;
     for (const unsigned char *p = s;; p++) {
@@ -114,6 +118,7 @@ unsigned char *mbcs_rchr(const unsigned char *s, unsigned c)
 
 unsigned char *mbcs_chr(const unsigned char *s, unsigned c)
 {
+    if (g_mbcs_chr) return g_mbcs_chr(s, c);
     if (!g_cp) mbcs_init(0);
     for (const unsigned char *p = s;; p++) {
         if (g_lead[*p]) {
