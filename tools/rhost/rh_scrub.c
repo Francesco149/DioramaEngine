@@ -442,7 +442,7 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
     /* gmisc2.c (rh_gmisc2.inc): the text object, the device reset's
      * texture inits, the model release */
-    { 0x49a192u, 0 }, { 0x4302e5u, 0 }, { 0x4302f5u, 0 }, { 0x430306u, 0 }, { 0x430317u, 0 },
+    { 0x49a192u, 0 }, { 0x497c2du, 0 }, { 0x497c66u, 0 }, { 0x497cf9u, 0 }, { 0x497f46u, 0 }, { 0x4302e5u, 0 }, { 0x4302f5u, 0 }, { 0x430306u, 0 }, { 0x430317u, 0 },
     { 0x430327u, 0 }, { 0x430338u, 0 }, { 0x43035au, 0 }, { 0x4dc30fu, 0 },
     /* gres.c (rh_gres.inc): _aligned_malloc / free, operator delete / new */
     { 0x4e8b60u, 0 }, { 0x4e85c2u, 0 }, { 0x4ead4au, 0 }, { 0x4e9572u, 0 }, { 0x4e8c92u, 0 }, { 0x4eaf7cu, 0 },

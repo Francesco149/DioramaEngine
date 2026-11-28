@@ -2,7 +2,8 @@
  * Options, the difficulty picks, the second mode picker 0x4992a0, Standard Mode 0x499200, the time attack's begin 0x4989e0),
  * the demo window's map 0x498440, the dialog's pick / message set-up 0x49a750 / 0x49a0f0, the sword .sl2 loads 0x42fe00 /
  * 0x4ba650, the device reset's texture re-hook 0x430270, the cache purge 0x4dc250, a particle's hit start 0x42a260, GoBoss2's
- * draw 0x473090, GoWndMain2's flag clears — entry hooks. (The sky box's set-up 0x497bd0 is ported but not hooked yet.)
+ * draw 0x473090, GoWndMain2's flag clears, the sky box's set-up 0x497bd0 (its unpack through retail's: the port's scratch
+ * block is not retail's under rhost) — entry hooks.
  * Ported callees with contexts of their own get the one a retail call gives them; retail gates: the bosses' / GoXx's
  * texture inits (device reset only), Steam's stats request, the dialog lines' callbacks. */
 #include "gmisc2.h"
@@ -55,6 +56,9 @@ static void *b_g2_hit_fx(int32_t id, const float *pos, const float *rot, const f
     const uint32_t v[12] = { (uint32_t)id, U(pos), U(rot), U(scale), (uint32_t)under, (uint32_t)side, U(stats), hb, ib, (uint32_t)j, (uint32_t)k, (uint32_t)l };
     return (void *)(uintptr_t)fx_spawn_at(g2_e(20, GC_G2_PHIT, "0x42a354 → 0x429a20") - 0x48u + 0x30u, v);
 }
+static void b_g2_sky_ext(char *path, const char *ext) { const uint32_t a[2] = { U(path), U(ext) }; gate_call(0x4c3de0u, g2_al(21, GC_G2_SKY, "0x497c2d → 0x4c3de0") - 0x68cu + 8u, 0, a, 2); }
+static void *b_g2_sky_unpack(unpack_buf *u, const char *n) { const uint32_t a[1] = { U(n) }; return (void *)(uintptr_t)gate_call(0x4c1f00u, g2_al(22, GC_G2_SKY, "0x497c66 → 0x4c1f00") - 0x688u + 4u, U(u), a, 1); }
+static void b_g2_sky_free(unpack_buf *u) { gate_call(0x4c1de0u, g2_al(23, GC_G2_SKY, "0x497cf9 → 0x4c1de0") - 0x684u, U(u), NULL, 0); }
 #undef U
 static void gmisc2_bind(void)
 {
@@ -70,6 +74,7 @@ static void gmisc2_bind(void)
     c->pick_fn = b_g2_pick_fn; c->pick_script = b_g2_pick_script; c->text_init = b_g2_text_init;
     c->tex_boss1 = b_g2_tex1; c->tex_boss2 = b_g2_tex2; c->tex_boss3 = b_g2_tex3; c->tex_boss4 = b_g2_tex4; c->tex_boss5 = b_g2_tex5;
     c->tex_boss8 = b_g2_tex8; c->tex_xx = b_g2_tex_xx; c->purge_model = b_g2_purge_model; c->hit_fx = b_g2_hit_fx;
+    c->sky_ext = b_g2_sky_ext; c->sky_unpack = b_g2_sky_unpack; c->sky_free = c->sky_free2 = b_g2_sky_free;
 }
 static long g_g2h[H_G2_LAST - H_G2_FIRST + 1];
 static void rep_g2(hframe *f)
@@ -96,6 +101,7 @@ static void rep_g2(hframe *f)
     case H_G2_TEX_REHOOK: gc_push(GC_G2_REHOOK, f->esp); tex_rehook(); gc_pop(); break;
     case H_G2_RC_PURGE: gc_push(GC_G2_PURGE, f->esp); rc_purge(); gc_pop(); break;
     case H_G2_PARTICLE_HIT_START: gc_push(GC_G2_PHIT, f->esp); f->r_eax = (uint32_t)particle_hit_start(o, (void *)(uintptr_t)a[0], (int32_t)a[1], (const void *)(uintptr_t)a[2], (const void *)(uintptr_t)a[3]); gc_pop(); break;
+    case H_G2_SKYBOX_SETUP: gc_push(GC_G2_SKY, f->esp); skybox_setup(o, (int32_t)a[0], (const uint8_t *)(uintptr_t)a[1], (const float *)(uintptr_t)a[2]); gc_pop(); break;
     case H_G2_BOSS2_DRAW: boss2_draw((drawrec *)(uintptr_t)a[0], (bs2_boss *)(uintptr_t)a[1]); break;
     case H_G2_MAIN2_CLEAR0_A: main2_clear0_a(o); break;
     default: main2_clear0_b(o); break;
