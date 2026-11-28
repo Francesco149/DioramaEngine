@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1587 functions / 664,425 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (69.29% of bytes); 1310 with an rhost hook.
+**1587 functions / 664,425 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (69.29% of bytes); 1315 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1307,7 +1307,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d4b20` | `sub_4D4B20` | 243 | `ga_init_streams` | src/gaudio.c, src/gaudio.h |
 | `0x4d4ce0` | `AllocSoundSlot_4D4CE0` | 87 | `gs_slot_alloc` | src/gsound.c, src/gsound.h |
 | `0x4d4e30` | `sub_4D4E30` | 106 | `music_fade` | src/gscr_sys.c, src/gscr_sys.h |
-| `0x4d50a0` | `sub_4D50A0` | 617 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d50a0` | `sub_4D50A0` | 617 | `ga_music_play` | src/gaudio.c, src/gaudio.h |
 | `0x4d5370` | `sub_4D5370` | 127 | `gs_queue_play` | src/gsound.c, src/gsound.h |
 | `0x4d53f0` | `sub_4D53F0` | 145 | `gs_queue_play_at` | src/gsound.c, src/gsound.h |
 | `0x4d54f0` | `sub_4D54F0` | 135 | `ga_fade_all` | src/gaudio.c, src/gaudio.h |
@@ -1530,15 +1530,15 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ee0b0` | `j__ftell` | 5 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee0c0` | `SoundStream_OggVorbis__ParseLoopOptions_4EE0C0` | 164 | `ga_ogg_tag` | src/gaudio.c, src/gaudio.h |
 | `0x4ee170` | `SoundStream_OggVorbis__virtual_1c_4EE170` | 15 | `ga_ogg_volume` | src/gaudio.c, src/gaudio.h |
-| `0x4ee180` | `SoundStream_OggVorbis__virtual_18_4EE180` | 131 |  | src/gaudio.c, src/gaudio.h |
-| `0x4ee210` | `sub_4EE210` | 138 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee180` | `SoundStream_OggVorbis__virtual_18_4EE180` | 131 | `ga_ogg_close` | src/gaudio.c, src/gaudio.h |
+| `0x4ee210` | `sub_4EE210` | 138 | `ga_ogg_decode` | src/gaudio.c, src/gaudio.h |
 | `0x4ee2a0` | `SoundStream_OggVorbis__Play_4EE2A0` | 39 | `ga_ogg_play` | src/gaudio.c, src/gaudio.h |
 | `0x4ee2d0` | `SoundStream_OggVorbis__Stop_4EE2D0` | 24 | `ga_ogg_stop` | src/gaudio.c, src/gaudio.h |
-| `0x4ee320` | `method_SoundStream_OggVorbis_virtual_24_4EE320` | 672 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee320` | `method_SoundStream_OggVorbis_virtual_24_4EE320` | 672 | `ga_ogg_refill` | src/gaudio.c, src/gaudio.h |
 | `0x4ee5e0` | `sub_4EE5E0` | 89 | `ga_stream_ctor` | src/gaudio.c, src/gaudio.h |
 | `0x4ee6e0` | `SoundStream_OggVorbis__SoundStream_OggVorbis_4EE6E0` | 38 | `ga_ogg_ctor` | src/gaudio.c, src/gaudio.h |
 | `0x4ee710` | `SoundStream_GetExtension_4EE710` | 6 | `ga_ogg_ext` | src/gaudio.c, src/gaudio.h |
-| `0x4ee780` | `method_SoundStream_OggVorbis_virtual_4_4EE780` | 878 |  | src/gaudio.c, src/gaudio.h |
+| `0x4ee780` | `method_SoundStream_OggVorbis_virtual_4_4EE780` | 878 | `ga_ogg_open` | src/gaudio.c, src/gaudio.h |
 | `0x4eef40` | `Obj4EEE__QueryAudioInterface_4EEF40` | 89 | `gs_eax_query` | src/gsound.c, src/gsound.h |
 | `0x4eefa0` | `Obj4EEE__Obj4EEE_4EEFA0` | 52 | `gm_eaxl_ctor` | src/gminit.c, src/gminit.h |
 | `0x4ef040` | `sub_4EF040` | 205 |  | src/gsound.c, src/gsound.h |
