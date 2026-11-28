@@ -277,7 +277,7 @@ typedef struct gxx_mirror {               /* sub 26: the mirror ("kagami123" / "
     uint8_t unk_160[0x40];
     void *tex;                            /* +0x1A0 (released with surf by the destructor's 0x4b9cc0) */
     void *surf;                           /* +0x1A4 an IDirect3DSurface9: render target 0 while the reflection draws */
-    uint8_t unk_1a8[4];
+    uint32_t fmt;                         /* +0x1A8 the target's D3DFORMAT (0x4b9e00) */
     int32_t clear;                        /* +0x1AC non-zero: the target cleared transparent, else opaque black */
     uint8_t unk_1b0[4];
     float h;                              /* +0x1B4 the mirror's height: the mesh's at the first draw (below 0 until then) */

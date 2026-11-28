@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **1488 retail functions** cited (651,074 of 958,891 game bytes, 67.90%), 1223 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **103** open — `docs/port-debt.md`.
+- Port: **1554 retail functions** cited (659,180 of 958,891 game bytes, 68.74%), 1286 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **105** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -277,7 +277,11 @@ sky box, the effect draws `0x4b7b10` / `0x4bb280`, the HUD's gauge `0x444c10` + 
   `*_calls` default whose callee is ported, the GoActor-state / GoXx-sub dispatchers, the virtual update. It still runs
   no game. The pools are built since 2026-11-28 (`pools_build` `0x4347d0`, = pure under rhost); the rest of the app init
   `0x40a320` is PORT-DEBT app-init (the command line, 0x406840, Steam / Galaxy); the static channel objects' constructors
-  (`src/gminit.c`, 30, = pure) are ported but the port's own boot does not run them yet. Unported callees its defaults
+  (`src/gminit.c`, 30, = pure) are ported but the port's own boot does not run them yet. The GoBase classes' destructors /
+  deleting destructors are the port's too (`src/gdtor.c`, 2026-11-28, = pure). So are the motion controller's set-up / reset, the mirror target, the
+  ribbons' init, the collision-tree frees / load, the text object's set-up (`src/gres.c`) and the title's picks, the dialog's
+  pick / message, the .sl2 loads, the cache purge, a particle's hit start (`src/gmisc2.c`; the sky box's set-up `0x497bd0`
+  drafted, not hooked). hybrid 1168 fns → 17/17 = pure. Unported callees its defaults
   still stub (the gap): the interpreter `0x491660` and GoScript's `0x490b30` / `0x490bf0` / `0x490bc0` / `0x491020`;
   GoWndDemo's states `0x499cb0` / `0x499a80`; GoActor states 2 20 37 41 46 47 61 73; GoXx subs 2 7 9–13 17 21 24 25
   27–32; the map load's demo / title windows `0x498350` / `0x498da0` / `0x499520`, the sound fades `0x4d54f0` /

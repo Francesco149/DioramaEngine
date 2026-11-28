@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**103 open debts** — stub 78, simplified 23, hardcode 0, scaffold 2
+**105 open debts** — stub 80, simplified 23, hardcode 0, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -48,6 +48,8 @@
 | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:13 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's |
 | `wg-vtables` | stub | `0x491640` | src/gmisc.c:40 | the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's |
 | `wg-calls` | stub | `0x416ab0` | src/gmisc.c:53 | the info bar's reset (0x416ab0), the top frame's state (0x40b180) and Steam's stat |
+| `gmisc2-picks` | stub | `0x499250` | src/gmisc2.c:42 | the mode picker's Catastrophe Mode (0x499250) and Cancel (0x499410) are not |
+| `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:53 | the message's text object (0x4df590: its texture and DC) is not created — the |
 | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own |
 | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1248 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records |
 | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1265 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete), the cursor warp |

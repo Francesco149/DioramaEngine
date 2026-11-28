@@ -440,6 +440,15 @@ static const scrub_site SCRUB_BEFORE_DX9[] = {
     { 0x424d59u, 0 }, { 0x424dffu, 0 },
     /* GoBoss2's set-up 0x472c60 (gboss2.c, rh_gboss.inc): the model, its flags, the animation, the mirror's target */
     { 0x472cbcu, 0 }, { 0x472cddu, 0 }, { 0x472d81u, 0 }, { 0x472fe1u, 0 },
+    /* gmisc2.c (rh_gmisc2.inc): the text object, the device reset's
+     * texture inits, the model release */
+    { 0x49a192u, 0 }, { 0x4302e5u, 0 }, { 0x4302f5u, 0 }, { 0x430306u, 0 }, { 0x430317u, 0 },
+    { 0x430327u, 0 }, { 0x430338u, 0 }, { 0x43035au, 0 }, { 0x4dc30fu, 0 },
+    /* gres.c (rh_gres.inc): _aligned_malloc / free, operator delete / new */
+    { 0x4e8b60u, 0 }, { 0x4e85c2u, 0 }, { 0x4ead4au, 0 }, { 0x4e9572u, 0 }, { 0x4e8c92u, 0 }, { 0x4eaf7cu, 0 },
+    /* the classes' destructors (gdtor.c, rh_gdtor.inc) */
+    { 0x48ef42u, 0 }, { 0x48ef4fu, 0 }, { 0x48ef5cu, 0 }, { 0x48ef68u, 0 }, { 0x48ef74u, 0 }, { 0x48ef80u, 0 }, { 0x48ef9fu, 0 },
+    { 0x491607u, 0 }, { 0x498703u, 0 }, { 0x498709u, 0 }, { 0x49baedu, 0 }, { 0x49bb06u, 0 }, { 0x49c9e9u, 0 }, { 0x49ca34u, 0 },
     /* the pools' 25 mempool builds (gobj.c pool_build, rh_gpools.inc): rand, the two mallocs, _aligned_malloc */
     { 0x431c15u, 0 }, { 0x431c3cu, 0 }, { 0x431c4fu, 0 }, { 0x431c67u, 0 }, { 0x431d35u, 0 }, { 0x431d62u, 0 }, { 0x431d75u, 0 },
     { 0x431d8du, 0 }, { 0x431e55u, 0 }, { 0x431e82u, 0 }, { 0x431e95u, 0 }, { 0x431eadu, 0 }, { 0x431f75u, 0 }, { 0x431fa2u, 0 },
