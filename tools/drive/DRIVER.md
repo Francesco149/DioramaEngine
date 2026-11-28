@@ -31,7 +31,7 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
 One command at a time per run (a run is locked while a command works).
 
 **No call blocks longer than 4 minutes** (your prompt cache lives ~5: a longer wait makes your next turn re-read
-everything uncached). Every rd command runs detached; past `RD_CALL_BUDGET` (240 s) it prints
+everything uncached). Every rd command runs detached; past `RD_CALL_BUDGET` (150 s) it prints
 `⏳ PENDING: job ID … rd wait ID` and exits 75 while the command keeps going. Then call `rd wait ID` (same cap) — never
 `sleep`, never re-run the command, never put a shell timeout under 300 s on an rd call. Never run rd with Bash's
 `run_in_background` and never end your turn to wait for something: a subagent that stops is idle until woken, cache gone. A run that is busy says which job

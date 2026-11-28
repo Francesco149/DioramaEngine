@@ -20,7 +20,7 @@ rebuilt by replaying it.
     rd file R NAME [--force]    tests/scenarios/NAME/trace.jsonl (then: rhost.py corpus --only NAME --bless / hybrid)
     rd stop R | rd ls | rd wait JOB
 
-Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 240 s: an agent's prompt cache
+Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 150 s: an agent's prompt cache
 lives ~5 min): past it rd prints `PENDING … rd wait JOB` and exits 75; the command keeps going (tools/job.py).
 
 Hosts (RD_HOST, fixed per run at `rd new`): win (default; ssh $RHOST_WIN, default win-wifi; sessions WMI-started in
@@ -2628,7 +2628,7 @@ def cmd_ls(a):
 
 
 def call_budget():
-    return float(os.environ.get("RD_CALL_BUDGET", os.environ.get("JOB_BUDGET", "240")))
+    return float(os.environ.get("RD_CALL_BUDGET", os.environ.get("JOB_BUDGET", "150")))
 
 
 def main():

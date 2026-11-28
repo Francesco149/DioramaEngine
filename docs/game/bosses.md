@@ -75,6 +75,13 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   85, a ring of 12 bursts at key 97, the pool at 100, drifts toward the player at 0.11 / frame, rises at 153; the four arm spots
   attack meanwhile. Its weak spot (volume 1, radius + 0.5) takes the damage; it hurts only in acts 3–4. Kill: flag 212
   (0x579e18), Exp / gold, the player untouchable 120 frames; the death: bursts per volume 1 in 64 per sub-step from 201.
+- [RD leg09] **Noodollon** (map 183 "Cavern Big Slide Room", the S end of 182's S segment): a **plain actor (kind 52)**,
+  not a GoBoss pool object (pools 1–8 empty); **Normal 1610 HP confirmed**; boss_on 1 on entry. Won at **Lv35 / STR 206**
+  (Brillante Lv7, Rainbow Fragment, Galba Armor + Shield, DEF 207) in ~4,250 frames (f29460 enter → f33712 kill, leg09b):
+  searches (goal bosshp −150, avoid > 30 HP lost, `--hold 40`, combos / thrusts / dash jumps) took ~150–220 a step for
+  ~25 HP; one Herb (V works mid-fight). **Explosion** (full Brillante gauge) did **178** (433 → 255). Kill: flag **263**
+  (0x579ee4, `noodollon_done`) + boss_on → 0 the same frame, flag 264 the next; Exp +699 at Lv35; no item, no chest
+  (the room's box_01 (0, y−0.75, 9) = Emelas Guards, Deadollon's — not openable now).
 - [RD leg08] **Piana-Pius** (map 98 "Beehive", W exit of 97): a **plain actor (kind 39)**, not a GoBoss pool object;
   Normal **723 HP confirmed, STR 218, DEF 203, Lv35, Exp 8,032** (×1.728 at Lv27: +13,879 → Lv27 → 29). It idles at y 1.25
   for ~300 frames, then hovers at y 5 for ~1,000 (out of reach) while its **bomber bees (kind 36: 62 HP, STR 205, Lv34)**

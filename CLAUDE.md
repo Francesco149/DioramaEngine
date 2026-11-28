@@ -98,7 +98,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
   `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).
 - **Subagent call budget:** no call blocks > ~4 min (their prompt cache lives ~5): `tools/job run -- CMD…` /
-  `tools/job wait ID` (detached, 240 s cap, exit 75 = PENDING); `rd` does it itself (`rd wait ID`).
+  `tools/job wait ID` (detached, 150 s cap, exit 75 = PENDING); `rd` does it itself (`rd wait ID`).
 - **Everything (= CI):** `bash tools/ci/build_all.sh` (port, rhost, asset gate, host suite,
   derived-status freshness). Status pages are derived: `python3 tools/gen_port_ledger.py`
   (the pre-commit hook runs it).

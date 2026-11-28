@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**1714 functions / 715,138 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.58% of bytes); 1438 with an rhost hook.
+**1720 functions / 717,071 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (74.78% of bytes); 1438 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -1402,6 +1402,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d5910` | `PlayChannel_4D5910` | 77 | `ga_cmd_play` | src/gaudio.c, src/gaudio.h |
 | `0x4d5960` | `SetChannelVolume_4D5960` | 77 | `ga_cmd_volume` | src/gaudio.c, src/gaudio.h |
 | `0x4d59b0` | `StartAddress` | 437 |  | src/gaudio.c, src/gaudio.h |
+| `0x4d5b90` | `InitSoundSystem_4D5B90` | 140 |  | src/gaudmgr.c, src/gaudmgr.h |
 | `0x4d5d00` | `pDSEnumCallback` | 50 | `ds_enum_dev` | src/gengine.c, src/gengine.h |
 | `0x4d5d90` | `sub_4D5D90` | 25 | `snd_env_set` | src/gplstate.c, src/gplstate.h |
 | `0x4d5db0` | `sub_4D5DB0` | 30 | `ga_commit` | src/gaudio.c, src/gaudio.h |
@@ -1630,6 +1631,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4edb50` | `Obj4EDB70__Dispatch1C_4EDB50` | 22 |  | src/gdamage.c |
 | `0x4edb70` | `Obj4EDB70__Dispatch20_4EDB70` | 18 |  | src/gdamage.c |
 | `0x4edc50` | `Obj4EDC50__Reset_4EDC50` | 19 | `gm_thread_ctor` | src/gminit.c, src/gminit.h |
+| `0x4edc70` | `ThreadObj4ED__Start_4EDC70` | 78 |  | src/gaudmgr.c, src/gaudmgr.h |
+| `0x4edd10` | `ThreadObj4ED__SetPriority_4EDD10` | 24 |  | src/gaudmgr.c, src/gaudmgr.h |
+| `0x4ede50` | `sub_4EDE50` | 486 |  | src/gaudmgr.c, src/gaudmgr.h |
 | `0x4ee070` | `j__fread` | 5 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee080` | `Forward_4EE080` | 24 |  | src/gaudio.c, src/gaudio.h |
 | `0x4ee0a0` | `j__fclose` | 5 |  | src/gaudio.c, src/gaudio.h |
@@ -1666,6 +1670,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f18e0` | `sub_4F18E0` | 741 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f1bd0` | `sub_4F1BD0` | 1915 |  | src/gmodel.c, src/gmodel.h |
 | `0x4f2350` | `sub_4F2350` | 232 |  | src/gmodel.c, src/gmodel.h |
+| `0x4f2440` | `sub_4F2440` | 237 |  | src/gaudmgr.c, src/gaudmgr.h |
+| `0x4f2530` | `sub_4F2530` | 968 |  | src/gaudmgr.c, src/gaudmgr.h |
 | `0x4f2900` | `sub_4F2900` | 63 | `z_inflate_reset` | src/zinflate.c, src/zinflate.h |
 | `0x4f2940` | `sub_4F2940` | 72 | `z_inflate_end` | src/zinflate.c, src/zinflate.h |
 | `0x4f2990` | `sub_4F2990` | 250 | `z_inflate_init2` | src/zinflate.c, src/zinflate.h |

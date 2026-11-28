@@ -360,6 +360,43 @@ Ruined City of Kishgal → the Ark of Napishtim.
 - [RD leg08] **Piana-Pius** route: Limewater 162 S exit → 94 → 92 → N 93 → W exit (−59.9, −2.5) → 97 "Plains 2~Queen
   Bee" (weak bees kind 36 Lv12 / kind 31 Lv22: no Exp at Lv27) → its exit (−19.9, 35.7) → **98 "Beehive"** = the boss
   room (boss_on 1 on entry; the Bell of Silence chest BOX1 (1.3, y0, 11) N of the arena, opened from ≈(1.0, 8.8) facing U).
+- [RD leg09] **11.5 in maps**: 162 → 163 → 165 → NE exit (31.4, 75.7) → 167 → NE (34, 94) → 169 → its exit (24.6, 44.6) →
+  **171** "Corridor 3" = the platform room: Wild Fowl Meat box_00 (7.5, y3, 19) on the y≈3 plateau — climb it from the W
+  slope (x≈−18, z 20–40), not from the entry channel (a 3.4 step) → W along z≈42 → internal exit (−30, 43) → W exit
+  (−119, 49) → **172** "Waterway" upper ledge → drop into the water → N exit (0, 51.8) → **175** "Cavern Center" = Midpoint
+  (monument save_00 (5.25, 0, 12.75); walk in from ≈(4.8, 11.5) = heal, `U` + Z = save; place `Limewater C. - Midpoint`).
+  Kinds 51 / 67 / 65 / 33 / 35 (56–84 HP) swarm 163–171: ~25 Exp each at Lv29, a fight at every turn (HP 226 → ~100 per map
+  without heals). Top-down height maps of `S_55xx__S.YCO` + `S_55xx.SOB` box / save positions found every route here.
+- [RD leg09] **11.6**: 172's upper ledge W (from 171) → two dash jumps `L*2 .*3 ZX*2 .*40` cross the gap → W exit (−11.8,
+  y6.7, 17) → **173** "Behind Waterfall" → W exit → **168** upper ledge (y≈9) → NW exit (1.3, y6.3, 99.7) → **174** "Clam
+  Bat Room": 15 shelled bats (kind 50, 66 HP; 648 Exp each at Lv30–34, ~150 Emel a room) → N over the platforms (dash
+  jumps) → door (0, y6.1, 24.1) → **164** alcove BOX4 = **Gold Tabula** (84, y3, −28). Respawn the bats: S exit to 168 and
+  straight back `U` (~180 frames). A clear took ~4,000 frames at Lv30–34 with searches allowing ≤ 30 HP loss per 3 kills.
+  Without the Bell a 60 s search did 0 damage to any bat (Bell confirmed needed); with it they die in 2–3 hits.
+- [RD leg09] CORRECTION to leg 8's chest table: the 164 alcove at **(127.75, −28.75), entered from 179, holds the Accessory
+  Slot** (BOX5, `Obtained an additional accessory slot.`, chest flag 299) and the one at **(192.75, −31.5), entered from 180,
+  holds a Blue Potion** (BOX6, flag 300). §11.7 "N ×3; 4th room E, up two coloured platforms" = **179** "Cliff" walked N to
+  its N end, exit (67, y6.5, 209.6) on top of the 3-high then 6-high coloured platforms; §11.9 "N, E, N, NE, W → Blue
+  Potion" = 176 → 178 → **180** → its NE coloured grid → exit (0.4, 98.5) → 164 (192.75).
+- [RD leg09] **Midpoint hub**: 175 → N **176** (W exit → 177, E exit (36, 9.4) → **178**) · 178 → E (61.3, 11.2) → **179**
+  (Herb box (−14.25, 0, −79.25) at the S end; N end → 164 Accessory Slot alcove and N exit (49, 233) → 181's E strip) ·
+  178 → N (30.7, 55.2) → **180** (W ledge exit (−18.5, y7.2, 10.5) ↔ 182; N exit (31.6, 132) → 181's W half; Capla Water
+  red box_01 (−2.25, y5, 16.5): only from the W ledge — dash jump E onto its pedestal, open from py ≈ 6). **181** is two
+  halves split by deep water: the E strip (179 ↔ 184, kind 49 plants 273 HP) and the W half (180's N exit; Blue Potion
+  box_00 (−13.5, y6, 37.5) on a y≈6 shelf climbed from the W corridor's slope at x≈−21; the long W corridor → **182**).
+  182 = hub: W → 177 "Waterfall" (Wild Fowl Meat box (−27, y3, 23.75), behind the falls), Seed of Defense box_00 (5.25,
+  y4.5, 5.5) on an octagonal pillar among shelled bats (jump from the y3 pillar at (1, −1.5)), internal exit (43.9, −9.2)
+  → S segment → 180's W ledge (55.2, −66.7) and **183** (S end) = Noodollon; N exit (33, 55) → **184** "Lake Front".
+- [RD leg09] The kind 49 (273 HP) / kind 26 (193 HP) plants of 180 / 181 are the guide's "black enemies": a 100 s search
+  did 12 damage without the Rainbow Fragment, ~680 in 120 s with it (kind 26 = 665 Exp at Lv34).
+- [RD leg09] **11.11**: 182 → 184 → N (−1.5, 66.6) → **185** "Lake Entrance" (first entry: a Geis scene, script pool 2,
+  ~1,000 frames of Z) → swim N (Grattheos Talisman held) → **186** "Lake Inside" → N → **189** "Cavern Boss" = the Cave
+  Lake monument room (save_00 (3.75, 0, 15.75), place `Limewater C. - Lake`, boss_on 0 on entry; Orjugan waits for the
+  Mirror Fragment). 186's Blue Potion (6, y6.25, 40.75) was not reached in one 150 s search (leg 10's §12.1).
+- [RD leg09] Monuments: flag 136 (0x579ce8) is **transient** (1 while Adol stands at a monument, 0 once he walks off);
+  the persistent record is the Wing of Alma destination bytes 0x57a16c + i (Limewater Midpoint = +13 `midpoint_on`, Lake =
+  +14), set the frame Adol **enters** the monument's map. Wing map cursor (`warp_cur`): 4 Port Rimorge → `U` → 6 Limewater
+  → Z → place list (Entrance, `D` Midpoint) → Z.
 
 ## 12. Cave Lake / Backtracking (1)
 1. **Brillante must be Lv8+** (its magic is the Orjugan win condition). Into the water N; right-side chest: stand on the rock, dash jump to the pillar, jump → 💎 Blue Potion.

@@ -108,6 +108,8 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 ## 3. Stats & levels
 - Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level. Lv1 ≈ 60 HP [CS].
   Per level ≈ +6 HP, +3 STR, +3 DEF ([CS] chart, JP PC). Effective STR/DEF = base + sword/shield/armor/accessories.
+- [RD leg09] A level-up refills HP (Lv32 / 33 / 34: 122 → 239, → 248 / 249, → 252 / 255). Lv30 → 35 ≈ +5–6 max HP a
+  level (232 → 260). Seed of Defense used from the Inventory (items index 28): DEF 206 → 207.
 - Seeds (permanent): Seed of Vitality Max HP +5, Seed of Power STR +1, Seed of Defense DEF +1 [ABF]. Use at once.
 - Luck stat: raises crit rate (maybe drops) [F815][CS] — Lucky Silver Coin.
 - Guide levels: ~4 for boss 1, 8 Geis, 20 Zonplas, 25 Ud-Meiyu, 38 mid-game, 50 final, 57–60 Majunun [ABF].
@@ -260,6 +262,23 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   GoWndDialog — `wdlg` stays 0) → Z → the map (~150 frames before it takes input; the cursor remembers the last place,
   6 Limewater) → Z (area) → Z (place) → ~270 frames → arrival. Equip tab: the slot cursor is remembered (it reopened on
   Accessories, inside the grid); `X` backs out to the slot row; shields / armour rows: Z on the slot, `R` to the item, Z.
+- [RD leg09] **Equip tab cursors**: slot cursor s32 0x5a25d4 (0 sword, 1 shield, 2 armour, 3–7 accessory slots 1–5, 8
+  item; slots ≥ nacc hidden), its state 0x5a25d0 (1 = moving in the slot row: `R` = next accessory slot, 3 = the slot's
+  grid active); the accessory grid cursor 0x5a6a94 (0–19 row-major, 5 wide: 0 Wooden Bracelet, 5 Rainbow Fragment, 6
+  Bell of Silence, 14 Galba Hand, 16 Magic Talisman; remembered). From state 1: Z → state 3 (grid active; on a slot with
+  something worn the next Z **unequips** instead), move, Z = equip the grid cursor's item into the slot and back to
+  state 1. Two slots filled this way: Bell (slot 1) + Galba Hand (slot 2) → STR 216 / DEF 197 at Lv35. The Item slot
+  behaves the same (a Z on an empty Item slot readies the remembered grid item). `esc` reopens the last tab (`U` / `D`
+  wrap: 0 → `U` → 3 Options).
+- [RD leg09] **Inventory use**: grid cursor s32 0x5aa684 (event items 0–19 in 5 columns, items 20+ in 3: 20 Chito, 21
+  Honey, 22 Herb, 23 Wild Fowl Meat, 24 Blue Potion, 25 Capla, 26–28 Seeds; `R` from event 9 → 23). Z → `Use this item?`
+  → Z: **Blue Potion** used this way: HP 142 → 260 (max), count 2 → 1; Wild Fowl Meat 89 → 260. **Map screen**: Z on the
+  `Map of Canaan` (event index 9) opens the island map (places + Adol's marker); X closes it.
+- [RD leg09] Brillante Lv7 **hold Z** (220 frames, then release): player motion 293 (44 frames) → 264 (28) → 2 (idle)
+  while Z is still held; nothing on release — no charged swing at Lv7 (unlock level: unknown). Ericcil Lv3 on shelled
+  bats: ~4 damage a hit, its gauge (f32 0x57a0d0) only 0 → 50 in ~800 frames — Lightning not reached this leg.
+- [RD leg09] Chest `Obtained …` popups: Z pressed ~150–200 frames after the popup did not close it several times; a
+  fresh Z edge ~230–270 frames after did (count rises with or just before the close).
 - [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after
   `Yes` did nothing; ~100+ frames later it worked). The Inventory cursor is remembered between openings (it was still on
   the feather the next time).

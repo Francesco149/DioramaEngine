@@ -11,7 +11,7 @@ call streams its output until it ends or the budget runs out, and `job wait ID` 
     tools/job ls                                             # recent jobs: id, state, age, label
     tools/job tail ID [-n N]                                 # the last N lines (does not move the wait cursor)
 
-Budget: --budget, else $JOB_BUDGET, else 240 s. Jobs: $DIORAMA_EPHE/jobs/<id>/ (cmd.json, log, rc, pos).
+Budget: --budget, else $JOB_BUDGET, else 150 s (the Bash tool backgrounds a call past ~170 s). Jobs: $DIORAMA_EPHE/jobs/<id>/ (cmd.json, log, rc, pos).
 `rd` (tools/drive/drive.py) runs every command through this (rd wait ID)."""
 import argparse
 import json
@@ -29,7 +29,7 @@ JOBS = os.path.join(EPHE, "jobs")
 def budget(b=None):
     if b is not None:
         return float(b)
-    return float(os.environ.get("JOB_BUDGET", "240"))
+    return float(os.environ.get("JOB_BUDGET", "150"))
 
 
 def _dir(jid):

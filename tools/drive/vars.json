@@ -417,5 +417,33 @@
  "saved_leg08": {
   "expr": "s32(0x572e48+0xA8*4) == 1 and u16(0x572e48+0xA8*4+0x44) == 0x694c and u16(0x572e48+0xA8*4+0x46) == 0x656d and s32(0x572e48+0xA8*4+4) >= 29 and s32(0x579ed8) == 1 and s32(0x579ac8+4*32) >= 1",
   "note": "save page 3 row 5 (No.21; summaries 0x572e48 hold the SHOWN page) valid with place 'Limewater C. - Entrance' ('Lime' at +0x44, u16s), Lv >= 29, Piana-Pius beaten (flag 260) and the Bell of Silence owned. Monument in 162 answers facing R from (4.5, 7.3) [RD leg08]"
+ },
+ "midpoint_on": {
+  "expr": "u8(0x57a179) == 1",
+  "note": "Wing of Alma destination byte 13 (g_rm_flags 0x57a16c + 13; 15 bytes, one per warp monument): Limewater Midpoint registered; set the frame Adol ENTERS map 175 'Cavern Center' (f13706 in leg09), stays 1 (saved). Byte 14 (0x57a17a) = 'Limewater C. - Lake' (set entering 189). NOT flag 136 (0x579ce8): that one is a transient 'at a monument' flag (1 while touching / near the stone, back to 0 once Adol walks off; seen at 175 and 189) [RD leg09 / leg09b scans]"
+ },
+ "gold_tabula": {
+  "expr": "s32(0x579ac8 + 4*54)",
+  "note": "item 54 'Gold Tabula' count (0x579ac8 + 4*54; -1 never held; names 0x57dc08+184*id): 164 'Treasure Room' BOX4 (84, y3, -28), entered from 174 'Clam Bat Room' (its N door ledge (0, y6.1, 24.1)); -1 -> 1 as the Obtained popup closes [RD leg09 f~31180]"
+ },
+ "foes_hp": {
+  "expr": "(max(f32(u32(u32(0x559d38+8)+0)+0xd8),0) if (u32(0x559d38+0xc) > 0 and s32(u32(u32(0x559d38+8)+0)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+4)+0xd8),0) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+8)+0xd8),0) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+12)+0xd8),0) if (u32(0x559d38+0xc) > 3 and s32(u32(u32(0x559d38+8)+12)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+16)+0xd8),0) if (u32(0x559d38+0xc) > 4 and s32(u32(u32(0x559d38+8)+16)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+20)+0xd8),0) if (u32(0x559d38+0xc) > 5 and s32(u32(u32(0x559d38+8)+20)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+24)+0xd8),0) if (u32(0x559d38+0xc) > 6 and s32(u32(u32(0x559d38+8)+24)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+28)+0xd8),0) if (u32(0x559d38+0xc) > 7 and s32(u32(u32(0x559d38+8)+28)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+32)+0xd8),0) if (u32(0x559d38+0xc) > 8 and s32(u32(u32(0x559d38+8)+32)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+36)+0xd8),0) if (u32(0x559d38+0xc) > 9 and s32(u32(u32(0x559d38+8)+36)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+40)+0xd8),0) if (u32(0x559d38+0xc) > 10 and s32(u32(u32(0x559d38+8)+40)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+44)+0xd8),0) if (u32(0x559d38+0xc) > 11 and s32(u32(u32(0x559d38+8)+44)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+48)+0xd8),0) if (u32(0x559d38+0xc) > 12 and s32(u32(u32(0x559d38+8)+48)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+52)+0xd8),0) if (u32(0x559d38+0xc) > 13 and s32(u32(u32(0x559d38+8)+52)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+56)+0xd8),0) if (u32(0x559d38+0xc) > 14 and s32(u32(u32(0x559d38+8)+56)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+60)+0xd8),0) if (u32(0x559d38+0xc) > 15 and s32(u32(u32(0x559d38+8)+60)+0x164) != 13) else 0)",
+  "note": "sum of the HP (+0xd8, clamped >= 0) of the first 16 live actors of the actor pool (0x559d38: +8 live[], +0xc n) whose kind (+0x164) is not 13 (Adol): a room-clearing score for searches (-foes_hp); counts every live non-player actor, NPCs too [RD leg09: 990 = 15 shelled bats x 66 in 174]"
+ },
+ "noodollon_done": {
+  "expr": "s32(0x579ee4) == 1",
+  "note": "global flag 263 (0x579ac8 + 4*263): set the frame Noodollon dies (map 183 'Cavern Big Slide Room', S exit of 182's S segment; the boss = plain actor kind 52, 1610 HP Normal; boss_on 1 -> 0 the same frame, flag 264 the next) [RD leg09b f33712, flags 255..300 compared across the kill]"
+ },
+ "acc_slots": {
+  "expr": "s32(0x579c54)",
+  "note": "pstate +0x284 nacc (0x579c54): accessory slots usable (equip.acc[0..4] at 0x579a10); 1 at the start, 2 after 'Obtained an additional accessory slot.' (Limewater 164 'Treasure Room' BOX5 (127.75, -28.75), entered from 179 'Cliff' exit 7 (67, y6.5, 209.6) on the coloured platforms; chest flag 299) - rises as the popup closes [RD leg09b f~43780, pstate diff across the chest]"
+ },
+ "saved_leg09": {
+  "expr": "s32(0x572e48+0xA8*7) == 1 and u16(0x572e48+0xA8*7+0x44) == 0x694c and u16(0x572e48+0xA8*7+0x53) == 0x614c and u16(0x572e48+0xA8*7+0x55) == 0x656b and s32(0x572e48+0xA8*7+4) >= 35 and s32(0x579ee4) == 1",
+  "note": "save row 8 of the shown page (page 3 = No.24 at the Cave Lake monument) valid with place 'Limewater C. - Lake' (+0x44 'Li', +0x53 'La', +0x55 'ke'), Lv >= 35, after Noodollon (flag 263). The monument = save_00 at (3.75, 0, 15.75) in map 189 'Cavern Boss' (Orjugan's room; boss_on 0 until the Mirror Fragment), walk in = heal, face U + Z = save [RD leg09b]"
+ },
+ "in_cave_lake": {
+  "expr": "map in (184, 185, 186, 189)",
+  "note": "the map record is one of Cave Lake's: 184 'Cavern Lake Front' (N exit of 182 / of 181's E strip), 185 'Lake Entrance' (Geis scene on first entry, wscr 2), 186 'Lake Inside' (Blue Potion box (6, y6.25, 40.75)), 189 'Cavern Boss' (Orjugan's room; the save_00 monument, place 'Limewater C. - Lake'); 187 / 188 = the after-boss variants [RD leg09b]"
  }
 }
