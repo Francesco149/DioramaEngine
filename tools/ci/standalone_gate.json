@@ -1,0 +1,10 @@
+{
+ "gate": "rhost.py corpus --check --standalone",
+ "result": "PASS",
+ "scenarios": 26,
+ "proof": "NOT PROVEN",
+ "proof_note": "bytes: build/rhost/diorama-standalone.exe: no 16-byte window of retail data (.rdata / .data) \u2014 348 spans, 70299 B (library 43389 B, game 26910 B)",
+ "inputs": "874cd40e1b49db8f9ea07c22e2a7eee372d677ed68537d0cc4c95f1348fe5d12",
+ "commit": "e173ea8f962853de303b61b9257d8c9c92d63be3",
+ "date": "2026-11-29 04:40 UTC"
+}
