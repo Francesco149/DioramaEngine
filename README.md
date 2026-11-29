@@ -29,9 +29,12 @@ the route so far and the surprises found along the way: [the campaign showcase](
   regression test.
 - **1,363 port functions run in place of the original**, and on all 24 tests the game still ends in exactly the same
   state as pure retail: same frame count, random-number state, memory state hash and every Direct3D call.
-- **Not playable on its own yet.** The port's own executable boots, opens the device and data archives and gets through
-  most of the engine's start-up, but the game is still only playable through the original exe with port functions
-  swapped in. Making it standalone is the current goal (below).
+- **The standalone runs (2026-11-29).** `diorama-standalone.exe` plays the game with none of the original's code: it
+  takes only the data sections of your own `ys6_win_dx9.exe` (code range filled with traps, every entry a jump into the
+  port) and runs on the real platform. On the test machine it boots through the logo movie and the title into a new
+  game; the 24 recorded tests replay in this mode with the same end states as the original. Not released yet: the
+  release gate also proves the binary carries none of the original's bytes, and today it still embeds data tables
+  transcribed into the sources (being moved to run-time reads of your own copy).
 
 **Single source of truth for the port's status: [`docs/STATUS.md`](docs/STATUS.md)**. It is generated from the source
 (function and byte coverage, open shortcuts) together with the current front of work. Supporting pages:
@@ -65,8 +68,10 @@ The method comes from the sibling projects [OpenSummoners](https://github.com/Fr
 - **Documented data.** The file formats (archives, models, maps, scripts, saves) are written up in
   [`docs/formats/`](docs/formats/) as they are verified against the exe, and the goal is to document as much of the
   game's data as possible.
-- **Builds:** once the standalone exe builds and plays, a rolling `nightly` pre-release will be published automatically
-  whenever master has changed and the last build is more than a day old.
+- **Builds:** a rolling `nightly` pre-release (the standalone exe + a README) is published automatically whenever master
+  has changed and the last build is more than a day old — once the release gate passes: the full test corpus replayed
+  with zero original code, and the exe proven free of the original's code and data
+  ([`tools/standalone/prove_no_retail_code.py`](tools/standalone/prove_no_retail_code.py)).
 
 Ys VI comes first. The same engine also runs *Ys: The Oath in Felghana* and *Ys Origin*; supporting them later is a
 possibility the code keeps open, not a current goal.
@@ -76,9 +81,15 @@ possibility the code keeps open, not a current goal.
 ```sh
 nix develop                                 # dev shell: mingw-w64 32-bit cross compiler + tooling
 make -C src -j16                            # build/diorama.exe (+ diorama-debug.exe)
+bash tools/rhost/build.sh                   # build/rhost/rhost.exe (verification host) + build/rhost/diorama-standalone.exe
 make -C tests run                           # host unit tests (ASan/UBSan)
-bash tools/ci/build_all.sh                  # everything CI checks (port, rhost, asset gate, host suite)
+bash tools/ci/build_all.sh                  # everything CI checks (port, rhost + standalone, asset gate, proof, host suite)
 ```
+
+**Running the standalone:** copy `build/rhost/diorama-standalone.exe` into your Ys VI folder (beside `ys6_win_dx9.exe`;
+Steam: `steamapps\common\Ys VI`) and run it, or pass the exe's path as its argument. It refuses any file but the Steam
+build's `ys6_win_dx9.exe` (sha256 `8f759b02…`), uses the game's own settings and saves, and logs to
+`diorama-standalone\rhost.log` in the game folder. Details: [`tools/standalone/README.md`](tools/standalone/README.md).
 
 The exact reference binary is documented in [`docs/reference/vendor-exe.md`](docs/reference/vendor-exe.md). Running the
 verification host needs a Windows machine with the game installed (`tools/rhost/README.md`).

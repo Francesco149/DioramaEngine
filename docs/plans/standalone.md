@@ -40,7 +40,7 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
 7. **Gate**: `rhost.py corpus --check --standalone` — every scenario equal to pure retail with zero retail code. Then the
    product exe, then the nightly release (below).
 
-## Where it stands (2026-11-29: the standalone gate passes on the whole 24-scenario corpus — step 4; next: step 5)
+## Where it stands (2026-11-29: the product exe plays live; release wired, blocked on the proof's data check — steps 5–6)
 - 2,189 retail functions cited, 82.72% of the game's code bytes (`docs/STATUS.md`); 1,603 replace retail in the hybrid,
   24/24 scenarios = pure; `corpus --check --standalone` 24/24 PASS (zero retail code).
 - Open: the new legs' functions (step 4's list), the CRT paths no scenario reaches, the product exe (step 5).
@@ -97,10 +97,38 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    **Next corpus content:** the leg-12 driver's legs (`leg-12a` / `leg-12b`, not blessed yet) reach 37 more (18.8 KB: GoBoss5
    0x47d960 … 0x47e8a0, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0, 0x452b00, 0x45ab10, 0x4a2460; 9 unhooked gate
    targets) — `$DIORAMA_EPHE/standalone/worklist.tsv` (26 scenarios).
-5. ☐ The product exe + `install-play` for the Windows box; audit + proof tool.
-6. ☐ Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` (in place, disabled until the gate in
-   `tools/ci/standalone_ready` passes): a rolling `nightly` pre-release whenever master changed and the last build is
-   older than 24 h (owner rule 2026-11-28).
+5. ☑ The product exe (2026-11-29; tools/standalone/README.md): `build/rhost/diorama-standalone.exe` from `tools/rhost/build.sh`
+   — every host object again `-DRH_PRODUCT` (+ `rh_product.c`), the hook set built in (`rhost.py standalone-spec` = the
+   gate's), GUI; `retail_map.h` forces data-only and has no full-image copy in it. It finds the user's exe (argument /
+   `diorama-standalone.ini` `exe=` / beside the product), checks its sha256 (the Steam build `8f759b02…`, else a message box),
+   seals + audits, runs on the **live platform** (O.live: real clock / CPUID / DirectInput 8 / DirectSound 8 / files / window
+   messages; the sound thread stays a fiber run at each Present — one set of hook frames — with real sleeps and timers;
+   retail's D3D parameters as asked). Overrides: DirectInput8Create gets the product's HINSTANCE, MessageBoxA logged,
+   steam_api.dll / Galaxy.dll hidden (PORT-DEBT platform-glue: their glue = retail's delay-load thunks). A fatal = one message
+   box (re-entry exits; the game window's procedure is DefWindowProc's while it is up). Log + audit:
+   `<game>\diorama-standalone\`. **Live on the box** (`rhost.py standalone-play`, `C:\de-rhost\sagame`, UserProfileHere=1, real
+   SendInput taps): boot → the Falcom movie → title → Standard Mode → the opening → the beach with Olha, audit OK. Found
+   live, fixed: the hook glue's strtok `_token` at the arena's fixed 0x20000028 (`crt_getptd()` now: the first crash);
+   **alt-tab** = WM_ACTIVATEAPP(0) → app_pause 0x4cfb70 → the sound pause **0x4d4a60** (+ SoundStream_OggVorbis resume
+   0x4ee2f0), never reached under rhost (its window filter never deactivates): trapped, and the fatal box re-entered
+   through the box's modal loop (a pile of boxes) — ported (`src/gaudpause.c`, rows ga_snd_pause / ga_ogg_resume) and
+   `--blur S:HOLD` (minimize / restore through the runner) added to the live run (rerun: blur at 40 s, restore at 45 s,
+   ga_snd_pause ×3, no trap, on to Isha on the beach). **Quitting traps:** WM_CLOSE / the title's Exit reach the shutdown
+   **0x40a820** (unported: the ini write-back 0x4084c0 / 0x4086c0, 0x40ad20, 0x4cc4d0, 0x446080, 0x4cfa60, the teardown
+   0x433810 1.6 KB, Galaxy's 0x4bef20 — ≈ 3 KB) → one fatal box at every quit; next: a title → Exit scenario (retail runs
+   0x40a820 under rhost: hybrid-verifiable), then the port. The proof: `tools/standalone/
+   prove_no_retail_code.py` (product PE, image rule, retail bytes in our binary, a run's audit): **NOT PROVEN** — the code
+   is clean (128 short convergent spans, ≤ 83 B), but ~70 KB of retail `.rdata` / `.data` is transcribed into `src/` and
+   compiled into every exe (MSVC CRT math tables `crtm_*` 37 KB, zlib's fixed tables, `g_sqrt_tab`, `g_cos256`, `s_aim`,
+   the modules' default statics …). **Next:** a product build of the port objects with those initializers compiled out and
+   every table read at its retail VA (the standalone has the user's copy mapped there).
+6. ☑ (wired; waits on the proof) Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` build the product in
+   `.#ci` (checked from a fresh clone), asset-gate it, run the prover's no-game part, ship it + `diorama-standalone-README.txt`
+   (tools/standalone/RELEASE-README.txt: drop it beside your ys6_win_dx9.exe). The gate (`tools/ci/standalone_ready`): the
+   product declared + `tools/ci/standalone_gate.json` = PASS + **proof PROVEN** + fresh inputs. `rhost.py corpus --check
+   --standalone` writes the record itself after a FULL-corpus PASS on a clean INPUTS tree (it runs the prover with the game
+   exe + every run's audit; `--no-record`). Checked against dry-run records in a scratch clone (no record / NOT PROVEN /
+   stale → not ready; PROVEN + fresh → ready; `--built` needs the exe).
 
 ## Data documentation (parallel track)
 `docs/formats/` has the archive, save and model formats. Next, from the code already ported (each verified against the
