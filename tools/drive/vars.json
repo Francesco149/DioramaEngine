@@ -512,45 +512,75 @@
   "note": "pstate +0xE0 = bonus[1] (src/pstats.h): STR added by Seeds of Power (0x42ecf0); 1 after leg 7's seed, 2 the frame Terra's seed is used (f5825 in leg11; MaxHP bonus +0xDC = 5, DEF +0xE4 = 2) [RD leg11]"
  },
  "fleet_entered": {
-  "expr": "s32(0x579e84) == 1 and map in (132, 133, 134, 136, 137)"
+  "expr": "s32(0x579e84) == 1 and map in (132, 133, 134, 136, 137)",
+  "note": "global flag 239 (0x579e84 = 0x579ac8 + 4*239) set on entering 135 in the scene after Terra's 'Ready?' -> 'All ready!' (113 Mansion Hall, kind 99); true while on fleet map 132 (deck), 133 (ship 1), 134 (jail), 136 (Frog Game) or 137 (boss) \u2014 NOT 135 (ship 2, left out of the list) [RD leg12]"
  },
  "admiral_key": {
-  "expr": "s32(0x579ac8 + 4*61)"
+  "expr": "s32(0x579ac8 + 4*61)",
+  "note": "item 61 'Admiral's Key' count (0x579ac8 + 4*61; -1 never held): from Ur in 134 'Romun Ship Jail' after the guard (kind 74) is killed and the cell lock (kind 1, (27.1, -40.9)) examined; opens 137's door from 135's S room (exit 17, 'Adol used the Admiral's Key.'), kept at 1 [RD leg12]"
  },
  "romun_key": {
-  "expr": "s32(0x579ac8 + 4*60)"
+  "expr": "s32(0x579ac8 + 4*60)",
+  "note": "item 60 'Romun Key' count (-1 never held): Z on the unconscious Admiral (kind 101, (24.6, -28.9)) in 136 'Frog Game' after Lanaluna ('Agares' belongings'); kept; opens 135's far-W BOX1 [RD leg12]"
  },
  "starlight_medal": {
-  "expr": "s32(0x579ac8 + 4*36)"
+  "expr": "s32(0x579ac8 + 4*36)",
+  "note": "item 36 'Starlight Medal' count (-1 never held): 135 'Romun Ship Flagship' far-W room BOX1 (-100.3, y0.3, 4.6), 'The chest is locked.' until the Romun Key; Z facing U from ~(-100.4, 3.1) [RD leg12]"
  },
  "lana": {
-  "expr": "u32(u32(0x559d38+6*0x24+8)) if u32(0x559d38+6*0x24+0xc) else 0"
+  "expr": "u32(u32(0x559d38+6*0x24+8)) if u32(0x559d38+6*0x24+0xc) else 0",
+  "note": "Lanaluna (map 137 boss): GoBoss5 pool 6's first live object (0x559d38 + 6*0x24; vtable 0x532604, update 0x480af0), 0 when none: +0x50 pos (y 5.5), +0xD4 max HP, +0xD8 HP (2000 Normal), STR 260, DEF 240, +0x254 facing, +0x260 its motion [RD leg12, bosses.md]"
  },
  "lana_hp": {
-  "expr": "f32(lana+0xd8) if lana else -1"
+  "expr": "f32(lana+0xd8) if lana else -1",
+  "note": "Lanaluna's HP (+0xD8 = the HUD bar; 2000 on Normal), -1 without the boss object; 0 at f65104 in leg12 [RD leg12]"
  },
  "lana_x": {
-  "expr": "f32(lana+0x50) if lana else 0"
+  "expr": "f32(lana+0x50) if lana else 0",
+  "note": "Lanaluna's x (+0x50), 0 without the boss [RD leg12]"
  },
  "lana_z": {
-  "expr": "f32(lana+0x58) if lana else 0"
+  "expr": "f32(lana+0x58) if lana else 0",
+  "note": "Lanaluna's z (+0x58), 0 without the boss [RD leg12]"
  },
  "lana_yaw": {
-  "expr": "f32(lana+0x254) if lana else 0"
+  "expr": "f32(lana+0x254) if lana else 0",
+  "note": "Lanaluna's facing (+0x254, radians, world: 0 = +x, pi/2 = +z as pyaw): a hit on its weak spot counts only with Adol's yaw within pi/3 of it (ghit.c, from 0x46d370) [RD leg12]"
  },
  "pyaw": {
-  "expr": "f32(player+0x3fc) if player else 0"
+  "expr": "f32(player+0x3fc) if player else 0",
+  "note": "Adol's facing (gplayer.yaw +0x3FC, radians, world: 0 = +x, pi/2 = +z; = the input angle minus the view yaw 0x5da660, gplstate.c) [RD leg12]"
  },
  "lana_behind": {
-  "expr": "abs(atan2(sin(pyaw - lana_yaw), cos(pyaw - lana_yaw))) < 1.047"
+  "expr": "abs(atan2(sin(pyaw - lana_yaw), cos(pyaw - lana_yaw))) < 1.047",
+  "note": "Adol faces within pi/3 of Lanaluna's facing (|pyaw - lana_yaw| wrapped < 1.047) = he is BEHIND it facing its way: the only angle its weak spot takes damage from (any other hit does 0; Explosion hits from any angle) [RD leg12, bosses.md]"
  },
  "lanaluna_dead": {
-  "expr": "s32(0x579e9c) == 1"
+  "expr": "s32(0x579e9c) == 1",
+  "note": "global flag 245 (0x579e9c = 0x579ac8 + 4*245): set the frame Lanaluna's fight ends won (boss_on 1 -> 0 the same frame; leg12 f65104 HP 0 -> f65109 flag); then 136 'Frog Game' and Olha's scene [RD leg12]"
  },
  "fleet_done": {
-  "expr": "s32(0x579ac8 + 4*246) == 1 and map >= 103 and map <= 122 and map != 107 and wscr == 0"
+  "expr": "s32(0x579ac8 + 4*246) == 1 and map >= 103 and map <= 122 and map != 107 and wscr == 0",
+  "note": "global flag 246 (0x579ac8 + 4*246) set on arriving in 107 through 132's N gangway after the fleet (sec. 13.4), AND the long scene after it is over (107 -> 193 -> 194 -> movie -> 113 Mansion Hall): in Port Rimorge (103..122, not 107) with no script running (wscr 0) [RD leg12]"
  },
  "saved_leg12": {
-  "expr": "s32(0x572e48+0xA8*4) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*4+0x44) == 0x74726f50 and s32(0x572e48+0xA8*4+4) >= 39 and s32(0x579ac8+4*246) == 1"
+  "expr": "s32(0x572e48+0xA8*4) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*4+0x44) == 0x74726f50 and s32(0x572e48+0xA8*4+4) >= 39 and s32(0x579ac8+4*246) == 1",
+  "note": "save No.29 (page byte 0x5b2814 == 3 = page 4, row 5: summaries 0x572e48 + 0xA8*4) valid with place 'Port ...' (Port Rimorge - Plains, the 95 monument: opens facing U from ~(2.6, -11.2)), Lv >= 39 and flag 246 (fleet_done's) [RD leg12]"
+ },
+ "wyvern_medaille": {
+  "expr": "s32(0x579ac8 + 4*63)",
+  "note": "item 63 'Wyvern Medaille' count (0x579ac8 + 4*63; -1 never held; names 0x57dc08+184*id) [RD leg13]"
+ },
+ "daylight_stone": {
+  "expr": "s32(0x579ac8 + 4*45)",
+  "note": "item 45 'Daylight Stone' count (-1 never held) [RD leg13]"
+ },
+ "pikkard": {
+  "expr": "s32(0x579ac8 + 4*62)",
+  "note": "item 62 'Pikkard' count (-1 never held): the one being carried to Emilio [RD leg13]"
+ },
+ "pikkards_back": {
+  "expr": "s32(0x579c98)",
+  "note": "global flag 116 (0x579ac8 + 4*116): Pikkards returned to Emilio (Rimorge 103, kind 107 at (-1.6, -0.1)); 1 -> 2 on the 2nd return (ram diff, the only flag that moved besides item 62) [RD leg13]"
  }
 }
