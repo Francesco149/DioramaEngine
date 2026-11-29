@@ -36,7 +36,7 @@ genemy_f_calls g_genemy_f_calls = { aim_turn, xx_projectile, fx_spawn, fx_spawn,
                                     xx_projectile, SPAWN, gs_play_at, xx_projectile, aim_turn, xx_projectile, aim_throw,
                                     xx_dust, xx_dust, fx_spawn, SPAWN, gs_play_at, xx_projectile, SPAWN, aim_throw,
                                     SPAWN, SPAWN, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
-                                    xx_projectile, mot_start, mot_start };
+                                    xx_projectile, gs_play_at, xx_projectile, fx_spawn, xx_projectile, mot_start, mot_start };
 #undef SPAWN
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
@@ -1233,4 +1233,217 @@ void enemy_ai49(gplayer *a)
     a->ai.unk_690 = 1;
     a->ai.unk_694 = 80;
     a->ai.unk_680 = rnd() % 30 + a->ai.unk_694;
+}
+
+/* FUN_004678b0 (thiscall; EAX junk): record 0x22 (state 37's). AI state 0: inits, the record's walk parameters; 1: idles;
+ * 2: no sub — beyond 8 (fld 8.0f fcomp, test 5 jp: NaN not) aim 0, sub 0x400 for 1 + random % 30; else within 6 (test
+ * 41h jnz: NaN not) 30 in 1000 aim 3, sub 0x400 for 30 + random % 60, the rest aim 0, sub 2 for 1. Beyond 15 (test 5 jp)
+ * the AI reset; within 15 (fcompp test 5 jp; NaN neither), not in motion 7, off cooldown, 90 in 1000, facing within π/4:
+ * motion 7, sub 2 for 40, aim 1, the spin's timer 40, the cooldown 120 + random % 60. Then (every state) while the timer
+ * runs (down by one): the heading + mv.turn × 1.75 (.rdata 0x531458; a float), dir x, z its cos, sin; every 4th call
+ * (timer's low 2 bits 0) sound 0xe0 at its point and a shot (0x4b1fd0: 1, kind 0x72 from its point along the yaw's
+ * (cos, 0, sin), 0.15, −0.001, 0, 0, 1, 39, 9, 0, 0 × 5; .rdata 0x531440, 0x531450) */
+void enemy_ai37(gplayer *a)
+{
+    const genemy_f_calls *C = &g_genemy_f_calls;
+    if (a->unk_590) return;
+    switch (a->ai.state) {
+    case 0:
+        ai_init(a);
+        ai_move_params(a, 0x22);
+        break;
+    case 1:
+        ai_idle(a);
+        break;
+    case 2:
+        if (a->ai.unk_690 == 0) {
+            if (8.0f < a->ai.unk_6bc) {                                   /* .rdata 0x52d628 */
+                a->ai.aim = 0;
+                a->ai.unk_690 = 0x400;
+                a->ai.unk_694 = rnd() % 30 + 1;
+            } else if (6.0f > a->ai.unk_6bc) {                            /* .rdata 0x53116c */
+                if (rnd() % 1000 < 30) {
+                    a->ai.aim = 3;
+                    a->ai.unk_690 = 0x400;
+                    a->ai.unk_694 = rnd() % 60 + 30;
+                } else {
+                    a->ai.aim = 0;
+                    a->ai.unk_690 = 2;
+                    a->ai.unk_694 = 1;
+                }
+            }
+        }
+        if (a->ai.unk_6bc > 15.0) {                                       /* .rdata 0x52bf50 */
+            ai_reset(a);
+            break;
+        }
+        if (!(a->ai.unk_6bc < 15.0) || a->spr.id == 7 || a->ai.unk_680 != 0) break;
+        if (rnd() % 1000 >= 90 || !facing(a)) break;
+        chan_motion(&a->spr, 7, 0);
+        a->ai.unk_690 = 2;
+        a->ai.unk_694 = 40;
+        {
+            const int32_t r = rnd() % 60;
+            a->ai.aim = 1;
+            a->ai.timer = 40;
+            a->ai.unk_680 = r + 120;
+        }
+        break;
+    default:
+        break;
+    }
+    if (!a->ai.timer) return;
+    const float h = xf32((long double)a->ai.mv.turn * 1.75 + a->heading);   /* var_c */
+    a->ai.timer -= 1;
+    a->heading = h;
+    a->ai.dir[0] = xf32(x87_fcos(h));
+    a->ai.dir[2] = xf32(x87_fsin(a->heading));
+    if (a->ai.timer & 3) return;
+    const float y = a->yaw;
+    const float c = xf32(x87_fcos(y)), sn = xf32(x87_fsin(y));
+    C->se37(0xe0, a->pos);
+    C->xx37(a, 1, 0x72, a->pos[0], a->pos[1], a->pos[2], c, 0.0f, sn, 0x1.333334p-3f, -0x1.0624dep-10f, 0.0f, 0.0f, 1.0f, 39, 9, 0,
+            0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+static const volatile double s_zero = 0.0;                          /* .rdata 0x52d028, added (gcc keeps retail's fadd) */
+
+/* FUN_0046af10 (thiscall; EAX junk; a stack cookie): Kishcarin, record 0x2c (state 47's). Hit (touch bit 1): hits + 1
+ * and, out of motions 7 / 8, random % 100 below 6 × hits (unsigned): the guard — hits6, hits 0, stance 6, motion 6, sub 2
+ * for 60. Touch bit 2 (not hit) in motion 6: hits6 + 1, the sub's time + 5, random % 100 below 4 × hits6: out of it
+ * (stance 0, motion 8, sub 1 for 28). AI state 0: inits, the record's walk parameters, yaw 3π/4 (.rdata 0x53155c), idle 2,
+ * the boss fight on; 1: idles, yaw 3π/4. 2: no sub — the guard ended (stance 0, motion 301, the sub's time 11) or aim 2;
+ * sub 2. Beyond 15 (test 41h jnz: NaN not) the AI reset; within 12.5 (.rdata 0x5312b8; test 5 jp: NaN not), off
+ * cooldown, 50 in 1000, facing within π/4: motion 7, cooldown and wait 120, sub 1 for 90, frames 0. Then (every state) in
+ * motion 7: at frame 60 effect 0xf2 1.5 ahead along the yaw and 1.5 down ((0, −π/2 − yaw, 0), scale 1, its water flag, 1,
+ * its stats, 0, 2, 2, 0, −1); at frame 70 the shake (60 frames of 0.2, 0.2, 0.01) and the rocks: n by the HP left — above
+ * 0.8, 0.7 … 0.1, 0 of the max (each max × k at the precision control, fcompp test 5 jp: NaN not) 4 … 12, else 3; each
+ * from a point (random × 10 − 5, random × 10 + 15, random × 10 − 3; drawn z, y, x) whose ray (0, −100, 0) hits the meshes
+ * (0x437aa0; else drawn again), a shot (0x4b1fd0: 17, kind 12, along (random × 0.02 − 0.01, −1, random × 0.02 − 0.01)
+ * normalized (drawn z, x), speed random × (1/30 − 0) + 0 + 1/60, 0, 0.0040833335, 0, 1, 0, 0, 0, 0, 1, 13, 0, 0). Then the
+ * boss bar */
+void enemy_ai47(gplayer *a)
+{
+    const genemy_f_refs *R = &g_genemy_f;
+    const genemy_f_calls *C = &g_genemy_f_calls;
+    if (a->unk_590) return;
+    if (a->touch & 2u) {
+        a->ai.hits += 1;
+        const int32_t m = a->spr.id;
+        if (m != 7 && m != 8) {
+            const int32_t r = rnd() % 100;
+            if ((uint32_t)r < (uint32_t)a->ai.hits * 6u) {
+                a->ai.hits6 = 0;
+                a->ai.hits = 0;
+                a->ai.stance = 6;
+                chan_motion(&a->spr, 6, 0);
+                a->ai.unk_690 = 2;
+                a->ai.unk_694 = 60;
+            }
+        }
+    }
+    const uint32_t tc = a->touch;
+    if (!(tc & 2u) && (tc & 4u) && a->spr.id == 6) {
+        a->ai.hits6 += 1;
+        a->ai.unk_694 += 5;
+        const int32_t r = rnd() % 100;
+        if ((uint32_t)r < (uint32_t)a->ai.hits6 * 4u) {
+            a->ai.hits6 = 0;
+            a->ai.stance = 0;
+            chan_motion(&a->spr, 8, 0);
+            a->ai.unk_690 = 1;
+            a->ai.unk_694 = 28;
+        }
+    }
+    switch (a->ai.state) {
+    case 0:
+        ai_init(a);
+        ai_move_params(a, 0x2c);
+        a->yaw = 0x1.2d97c8p+1f;                                          /* .rdata 0x53155c */
+        a->ai.idle = 2;
+        *R->boss_on = 1;
+        break;
+    case 1:
+        ai_idle(a);
+        a->yaw = 0x1.2d97c8p+1f;
+        break;
+    case 2:
+        if (a->ai.unk_690 == 0) {
+            if (a->ai.stance == 6) {
+                a->ai.stance = 0;
+                chan_motion(&a->spr, 301, 0);
+                a->ai.unk_694 = 11;
+            } else
+                a->ai.aim = 2;
+            a->ai.unk_690 = 2;
+        }
+        if (a->ai.unk_6bc > 15.0) {                                       /* .rdata 0x52bf50 */
+            ai_reset(a);
+            break;
+        }
+        if (!(a->ai.unk_6bc < 12.5) || a->ai.unk_680 != 0) break;
+        if (rnd() % 1000 >= 50 || !facing(a)) break;
+        chan_motion(&a->spr, 7, 0);
+        a->ai.unk_680 = 120;
+        a->ai.wait = 120;
+        a->ai.unk_690 = 1;
+        a->ai.unk_694 = 90;
+        a->ai.frames = 0;
+        break;
+    default:
+        break;
+    }
+    if (a->spr.id == 7) {
+        if (a->ai.frames == 60) {
+            float at[3], rot[3], scale[3] = { 1.0f, 1.0f, 1.0f };           /* .rdata 0x537380 */
+            memcpy(at, a->pos, 12);
+            at[0] = xf32(x87_fcos(a->yaw) * 1.5 + at[0]);                   /* .rdata 0x52fde8 */
+            at[2] = xf32(x87_fsin(a->yaw) * 1.5 + at[2]);
+            at[1] = xf32((long double)at[1] - 1.5);
+            rot[0] = 0.0f;
+            rot[1] = xf32(-0x1.921fb6p+0 - (long double)a->yaw);            /* .rdata 0x52ff08 */
+            rot[2] = 0.0f;
+            C->fx47(0xf2, at, rot, scale, a->under, 1, &a->stats, 0.0f, 2.0f, 2, 0, -1);   /* 0x52eb18 */
+        } else if (a->ai.frames == 70) {
+            *R->shake_n = 60;
+            R->shake_amp[0] = 0.2f;                                       /* .rdata 0x531350 */
+            R->shake_amp[1] = 0.2f;
+            R->shake_amp[2] = 0.01f;                                      /* 0x52fe50 */
+            const long double hp = a->stats.hp, mx = a->stats.max_hp;
+            uint32_t n = 3;
+            if (mx * 0.8 < hp) n = 4;                                     /* .rdata 0x5315d8 … 0x5315a8 */
+            else if (mx * 0.7 < hp) n = 5;
+            else if (mx * 0.6 < hp) n = 6;
+            else if (mx * 0.5 < hp) n = 7;
+            else if (mx * 0.4 < hp) n = 8;
+            else if (mx * 0.3 < hp) n = 9;
+            else if (mx * 0.2 < hp) n = 10;
+            else if (mx * 0.1 < hp) n = 11;
+            else if (mx * s_zero < hp) n = 12;                            /* fmul st, st(2): the fldz */
+            const float down[3] = { 0.0f, -100.0f, 0.0f };                 /* .rdata 0x5315a0 */
+            const float spread = xf32(0x1.111112p-5 - (long double)s_zero);   /* .rdata 0x531598 − the fldz */
+            do {
+                float from[3];
+                gray ray;
+                do {
+                    const float z = xf32(xf32((long double)random_f() * 10.0) - 3.0);   /* .rdata 0x52eb30, 0x52ddc0 */
+                    const float y = xf32(xf32((long double)random_f() * 10.0) + 15.0);  /* 0x52bf50 */
+                    const float x = xf32(xf32((long double)random_f() * 10.0) - 5.0);   /* 0x52ebe8 */
+                    from[0] = x;
+                    from[1] = y;
+                    from[2] = z;
+                    ray_init(&ray, from, down);
+                } while (!ray_cast_a(&ray));
+                const float sp = xf32(xf32(xf32((long double)random_f() * spread) + (long double)s_zero) + 0x1.111112p-6);   /* 0x531590 */
+                float v[3];
+                v[2] = xf32(xf32((long double)random_f() * 0x1.47ae14p-6) - 0x1.47ae14p-7);   /* .rdata 0x52ff80, 0x531588 */
+                v[0] = xf32(xf32((long double)random_f() * 0x1.47ae14p-6) - 0x1.47ae14p-7);
+                v[1] = -1.0f;                                             /* 0x52f828 */
+                (void)vec3_normalize(v, v);
+                C->xx47(a, 17, 12, from[0], from[1], from[2], v[0], v[1], v[2], sp, 0.0f, 0x1.0b9af8p-8f, 0.0f, 1.0f, 0, 0, 0, 0.0f,
+                        1.0f, 13.0f, 0.0f, 0.0f);                         /* 0x53157c, 0x531580 */
+            } while (--n);
+        }
+    }
+    boss_bar(a);
 }

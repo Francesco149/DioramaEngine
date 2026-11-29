@@ -60,6 +60,7 @@ const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x466d70u, enemy_ai32 },
     { 0x467250u, enemy_ai35 },
     { 0x4675c0u, enemy_ai36 },
+    { 0x4678b0u, enemy_ai37 },
     { 0x467d10u, enemy_ai38 },
     { 0x4680e0u, enemy_ai39 },
     { 0x468450u, enemy_ai40 },
@@ -67,6 +68,7 @@ const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x469210u, enemy_ai42 },
     { 0x469480u, enemy_ai44 },
     { 0x4696d0u, enemy_ai45 },
+    { 0x46af10u, enemy_ai47 },
     { 0x46b910u, enemy_ai49 },
 };
 

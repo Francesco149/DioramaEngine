@@ -4,12 +4,13 @@
  * push −1 / SEH / fs:0, sub 1Ch, ebx, ebp, esi, edi, cookie (0x3c); 0x45dc50 / 0x4657f0 sub 1Ch, ebx, esi, edi (0x28; the
  * shot's arguments over the sound's); 0x462250 sub 120h (cookie inside), esi, edi, ebx, ebp (0x130); 0x465eb0 push −1 /
  * SEH / fs:0, push ecx, ebx, ebp, esi, edi, cookie (0x24); 0x467d10 sub 10h, esi (0x14); 0x4696d0 sub 0E8h (cookie
- * inside), esi, edi (0xf0); 0x46b910 sub 1Ch, ebx, ebp, esi, edi (0x2c); 0x468910 as 0x45d3d0 (0x3c). The fsin /
+ * inside), esi, edi (0xf0); 0x46b910 sub 1Ch, ebx, ebp, esi, edi (0x2c); 0x468910 as 0x45d3d0 (0x3c); 0x4678b0 sub
+ * 10h, esi, edi (0x18); 0x46af10 sub 108h (cookie inside), ebx, ebp, esi, edi (0x118). The fsin /
  * fcos wrappers' and 0x446eb0's pushed slots are popped or overlaid by then. 0x4696d0's two motion starts (0x405d30,
  * ported) are not gates: their pointers push the start's entry context (GC_MSTART) at the routine's entry − 0xfc (body −
  * 8 − the return address). */
 #include "genemy_f.h"
-static long g_enfg[35];                     /* one counter per pointer, in the struct's order */
+static long g_enfg[38];                     /* one counter per pointer, in the struct's order */
 static uint32_t gate_sp_ef(int k, uint32_t below)
 {
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_EN) rh_fatal("gates: an enemy AI call site outside its routine (f %d)", k);
@@ -124,6 +125,9 @@ EF_SPAWN(b_ef_sp_468d62, 31, 0x3c)        /* 0x468d62 → 0x453e80 */
 EF_SPAWN(b_ef_sp_468daf, 32, 0x3c)        /* 0x468daf → 0x453e80 */
 EF_XX(b_ef_xx_468eb5, 33, 0x3c)           /* 0x468eb5 → 0x4b1fd0 */
 EF_XX(b_ef_xx_468fde, 34, 0x3c)           /* 0x468fde → 0x4b1fd0 */
+EF_XX(b_ef_xx_467bc9, 35, 0x18)           /* 0x467bc9 → 0x4b1fd0 */
+EF_FX(b_ef_fx_46b27a, 36, 0x118)          /* 0x46b27a → 0x429a20 */
+EF_XX(b_ef_xx_46b5ce, 37, 0x118)          /* 0x46b5ce → 0x4b1fd0 */
 #undef EF_TURN
 #undef EF_AIM
 #undef EF_SPAWN
@@ -145,5 +149,6 @@ static void bind_enemy_f(void)
                                          b_ef_pt_462662, b_ef_pt_462a15, b_ef_fx_462add, b_ef_sp_465917, gs_play_at,
                                          b_ef_xx_465cd6, b_ef_sp_465f8d, b_ef_aim_466113, b_ef_sp_467d75, b_ef_sp_469757,
                                          b_ef_xx_46c16c, b_ef_fx_468a4a, b_ef_fx_468a9c, b_ef_sp_468b99, b_ef_sp_468d62,
-                                         b_ef_sp_468daf, b_ef_xx_468eb5, b_ef_xx_468fde, b_ef_start_469890, b_ef_start_4698b3 };
+                                         b_ef_sp_468daf, b_ef_xx_468eb5, b_ef_xx_468fde, gs_play_at, b_ef_xx_467bc9,
+                                         b_ef_fx_46b27a, b_ef_xx_46b5ce, b_ef_start_469890, b_ef_start_4698b3 };
 }

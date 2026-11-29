@@ -853,3 +853,14 @@ object at its position (y + 0.02) and passes the record's rotation (+0x110, radi
 same floats to `D3DXMatrixRotationYawPitchRoll`) multiplied by π/180, as if it were in degrees, so a rotated save point's
 glow is turned by 1/57 of the model's angle. `map_sfo` `FUN_0043f2e0` (`src/gscr_sys.c`) reads each `.sfo` record's keep
 flag (+0x30) but uses record 0's for every zone ([`docs/formats/map.md`](../formats/map.md) §6). Both kept in the port.
+
+## 79. Kishcarin is drawn with an 8-way yaw that maps 0..90° to 270°, and its lower bound depends on the FPU precision
+GoActor state 47 `FUN_0046b650` (Kishcarin, AI `FUN_0046af10`) saves the yaw in `ai.turn0` (+0x728) after its update and,
+frozen or not, snaps the yaw before the environment and the draw, then puts it back. The snap is an unrolled `if` chain over
+[lo, hi) intervals in radians: [0, 90°) → 270°, [90°, 180°) → 0, [−180°, −155°) → 0, then 45° steps from −155° to −5° (→ 45°,
+90°, 135°, 180°, 225°, 270°). [−5°, 0), ≥ 180° and < −180° keep the real yaw. The −180° bound is not a constant: the code computes
+`(25.0 × 0.0 − 180.0) × (float)(π/180)` at run time (a loop's `25 × i − 180` with i = 0, left unfolded). At the in-game 24-bit
+precision control that is −3.14159274 (the float −π), so a yaw of exactly (float)−π snaps to 0. At 53 bits it would be
+−3.1415926293 and that yaw would be kept. The port does the same arithmetic under the thread's control word (`src/gactor.c`
+`snap8`). Its falling rocks (AI frame 70) grow with the damage taken: 4 above 80 % HP, one more for each 10 % lost, 12 above 0, and 3
+at 0 or NaN. Each rock starts at a random point whose downward ray hits the map's meshes; a miss draws again.

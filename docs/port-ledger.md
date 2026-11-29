@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2353 functions / 828,730 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (86.43% of bytes); 1576 with an rhost hook.
+**2357 functions / 832,385 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (86.81% of bytes); 1580 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -848,6 +848,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4674c0` | `state35_of_448F20_4674C0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4675c0` | `sub_4675C0` | 496 | `enemy_ai36` | src/genemy_b.c, src/genemy_b.h |
 | `0x4677b0` | `state36_of_448F20_4677B0` | 243 | `actor_shell` | src/gactor.c |
+| `0x4678b0` | `sub_4678B0` | 807 | `enemy_ai37` | src/genemy_f.c, src/genemy_f.h |
+| `0x467be0` | `state37_of_448F20_467BE0` | 300 | `actor_shell` | src/gactor.c |
 | `0x467d10` | `sub_467D10` | 687 | `enemy_ai38` | src/genemy_f.c, src/genemy_f.h |
 | `0x467fe0` | `state38_of_448F20_467FE0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4680e0` | `sub_4680E0` | 623 | `enemy_ai39` | src/genemy_b.c, src/genemy_b.h |
@@ -862,6 +864,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4695d0` | `state44_of_448F20_4695D0` | 243 | `actor_shell` | src/gactor.c |
 | `0x4696d0` | `sub_4696D0` | 964 | `enemy_ai45` | src/genemy_f.c, src/genemy_f.h |
 | `0x469ab0` | `state45_of_448F20_469AB0` | 243 | `actor_shell` | src/gactor.c |
+| `0x46af10` | `sub_46AF10` | 1845 | `enemy_ai47` | src/genemy_f.c, src/genemy_f.h |
+| `0x46b650` | `state47_of_448F20_46B650` | 703 | `actor_shell` | src/gactor.c |
 | `0x46b910` | `sub_46B910` | 2268 | `enemy_ai49` | src/genemy_f.c, src/genemy_f.h |
 | `0x46c1f0` | `state49_of_448F20_46C1F0` | 243 | `actor_shell` | src/gactor.c |
 | `0x46c310` | `GoBase_426__GoBase_426_46C310` | 167 | `gobase_init` | src/geffect.c, src/geffect.h |

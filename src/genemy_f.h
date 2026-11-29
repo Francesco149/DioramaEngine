@@ -1,7 +1,8 @@
 /* genemy_f.h — per-enemy AI routines of GoActor, group F (each one kind's AI state, thiscall on the actor; the template
  * state's update calls it, gactor.c g_actor_shells: named here by that actor state, the enemy record = the state − 3).
  * Bosses with a HUD bar (59 / 70 the spinners, 68 / 41 the summoners, 69 / 28 the wardens of kind 36), the thrown
- * ones (18 the homing bomb, 29 the thrower), the stand-ins that swap themselves for their successor (38, 45: by the
+ * ones (18 the homing bomb, 29 the thrower), 47 Kishcarin (its falling rocks) and 37 the spinning
+ * fire-thrower, the stand-ins that swap themselves for their successor (38, 45: by the
  * equipment flag bit 8), 49 the healer. They spawn actors (0x453e80: a child of the actor at an offset, AI state 4),
  * projectiles (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0: gsound.h gs_play_at), aim
  * throws (0x41fdc0) and turn vectors (0x41f8a0): all but the sounds unported, one pointer per retail call site. Retail
@@ -81,6 +82,12 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     gef_spawn_fn *sp41c;                  /* 0x468daf → 0x453e80 (0x3c) */
     ged_xx_fn *xx41a;                     /* 0x468eb5 → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
     ged_xx_fn *xx41b;                     /* 0x468fde → 0x4b1fd0 (xx_projectile, ported; 0x3c) */
+    ged_se_fn *se37;                      /* 0x467b52 → 0x4432f0 (gs_play_at, ported; 0x18) */
+    ged_xx_fn *xx37;                      /* 0x467bc9 → 0x4b1fd0 (xx_projectile, ported; 0x18: its arguments over
+                                           * 0x467b52's) */
+    ged_fx_fn *fx47;                      /* 0x46b27a → 0x429a20 (fx_spawn, ported; 0x118) */
+    ged_xx_fn *xx47;                      /* 0x46b5ce → 0x4b1fd0 (xx_projectile, ported; 0x118: its arguments over
+                                           * 0x4039a0's) */
     /* the ported motion start's calls (not gates: its entry context — 0x4696d0's entry ESP − 0xfc) */
     gef_start_fn *start45a;               /* 0x469890 → 0x405d30 (thiscall on the channel, retn 8) */
     gef_start_fn *start45b;               /* 0x4698b3 → 0x405d30 */
@@ -96,6 +103,8 @@ void enemy_ai18(gplayer *a);              /* FUN_00462250 (thiscall) */
 void enemy_ai27(gplayer *a);              /* FUN_00465160 (thiscall) */
 void enemy_ai28(gplayer *a);              /* FUN_004657f0 (thiscall) */
 void enemy_ai29(gplayer *a);              /* FUN_00465eb0 (thiscall) */
+void enemy_ai37(gplayer *a);              /* FUN_004678b0 (thiscall) */
 void enemy_ai38(gplayer *a);              /* FUN_00467d10 (thiscall) */
 void enemy_ai45(gplayer *a);              /* FUN_004696d0 (thiscall) */
+void enemy_ai47(gplayer *a);              /* FUN_0046af10 (thiscall) */
 void enemy_ai49(gplayer *a);              /* FUN_0046b910 (thiscall) */

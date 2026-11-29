@@ -27,8 +27,9 @@ static uint32_t s_fx_guard;
 static float s_fx_scale[3], s_clamp[4];
 static uint32_t s_light_once;
 static float s_light_rgba[4];
+static int32_t s_boss_on;
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
-                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba, 0 };
+                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba, 0, &s_boss_on };
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
@@ -41,7 +42,7 @@ gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
- * state 3 / 6 / 62 / 71 / 27 / 20 / 41 — but for its call targets; rhost checks the bytes at start-up) */
+ * state 3 / 6 / 62 / 71 / 27 / 20 / 41 / 61 / 37 / 47 — but for its call targets; rhost checks the bytes at start-up) */
 const gactor_shell g_actor_shells[AS_N] = {
     {  3, AS_STD, 0x45ed60u, 0x45e990u }, /* FUN_0045ed60 */
     {  4, AS_STD, 0x45f170u, 0x45ee60u }, /* FUN_0045f170 */
@@ -77,6 +78,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 34, AS_NOAI, 0x456c70u, 0 },         /* FUN_00456c70 */
     { 35, AS_STD, 0x4674c0u, 0x467250u }, /* FUN_004674c0 */
     { 36, AS_STD, 0x4677b0u, 0x4675c0u }, /* FUN_004677b0 */
+    { 37, AS_CLAMPZ, 0x467be0u, 0x4678b0u }, /* FUN_00467be0 */
     { 38, AS_STD, 0x467fe0u, 0x467d10u }, /* FUN_00467fe0 */
     { 39, AS_STD, 0x468350u, 0x4680e0u }, /* FUN_00468350 */
     { 40, AS_STD, 0x468810u, 0x468450u }, /* FUN_00468810 */
@@ -85,6 +87,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 43, AS_NOAI, 0x456d60u, 0 },         /* FUN_00456d60 */
     { 44, AS_STD, 0x4695d0u, 0x469480u }, /* FUN_004695d0 */
     { 45, AS_STD, 0x469ab0u, 0x4696d0u }, /* FUN_00469ab0 */
+    { 47, AS_SNAP8, 0x46b650u, 0x46af10u }, /* FUN_0046b650 */
     { 48, AS_STD, 0x456e50u, 0x455f70u }, /* FUN_00456e50 */
     { 49, AS_STD, 0x46c1f0u, 0x46b910u }, /* FUN_0046c1f0 */
     { 50, AS_STD, 0x4577f0u, 0x457400u }, /* FUN_004577f0 */
@@ -120,15 +123,47 @@ const uint16_t g_actor_sites[AS_FORMS][16] = {
     { 0x33, 0x3f, 0x6b, 0x88, 0x8f, 0x96, 0x9f, 0xa7, 0xae, 0xc4, 0xce, 0xd5, 0xe2, 0xf3 },         /* AS_DIE1 (state 27) */
     { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfe, 0x10f },        /* AS_TURN0 (state 20) */
     { 0x4d, 0x59, 0x84, 0xa1, 0xa8, 0xaf, 0xb8, 0xbf, 0xc6, 0xdc, 0xe6, 0xed, 0x162, 0x172, 0x182 },     /* AS_LIGHT (state 41) */
-    { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0x11f, 0x126, 0x12d, 0x173, 0x184 } };   /* AS_HUD (61) */
-const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1, 0x90 };
+    { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0x11f, 0x126, 0x12d, 0x173, 0x184 },   /* AS_HUD (61) */
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0x114, 0x125 },       /* AS_CLAMPZ (37) */
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0x29c, 0x2ac } };     /* AS_SNAP8 (47) */
+const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1, 0x90, 0x81, 0x81 };
 
 /* FUN_0045ed60 and the other g_actor_shells entries: the template (see gactor.h); AS_BF4 / AS_C10: while 0x579bf4 /
  * 0x579c10 is 0, state 1's update instead (a tail call). The view-cone test: +0x3AC set and +0x16C bit 24 clear, outside
  * a cone of 5 (0x456380 false). Dying: hp below 1 (fcomp 1.0, hp: jnz — NaN lives). AS_LIGHT (FUN_00469070, state 41:
  * Noodollon, kind 52): unfrozen and drawing, after the body, point light 1 at its position (0x436240), the colour a
  * function static (0.25, 0.75, 0.25, 0: set once, under an SEH frame), terms 8 and 3 (.rdata 0x52d628, 0x531298). AS_HUD
- * (FUN_0045ab10, state 61): AS_BF4 + the boss bar after the hit test and the y clamp after the body (0x579bf4 re-read). */
+ * (FUN_0045ab10, state 61): AS_BF4 + the boss bar after the hit test and the y clamp after the body (0x579bf4 re-read).
+ * AS_CLAMPZ (FUN_00467be0, state 37, enemy record 0x22): after the body, in a boss fight (0x579c5c), z above 7.325 (fcomp
+ * qword .rdata 0x531518, test 41h jnz) set to 7.325f (0x531514), below −4 (0x52fd64; fcom, test 41h jnz) −4 — NaN kept.
+ * AS_SNAP8 (FUN_0046b650, state 47 = Kishcarin, enemy record 0x2c): after the body ai.turn0 = yaw; then (frozen too) the
+ * yaw snapped (snap8), the environment, the draw (a call), the yaw = ai.turn0 again (fld; fstp: the bits). */
+
+static const volatile double s_k25 = 25.0, s_k0 = 0.0, s_k180 = 180.0;   /* .rdata 0x52dd18, 0x52d028, 0x52ec48: loaded, so
+                                                                           * gcc keeps retail's arithmetic */
+/* state 47's yaw snap: the first interval [lo, hi) that holds the yaw (y ≥ lo: fcompp test 1 jnz; y < hi: test 5 jp — NaN
+ * in none) sets it, none leaves it. The intervals (doubles of floats, .rdata 0x52c0a8 0x5311f8 0x531620 … 0x5315e8) by 45°
+ * from −180° (−155° … −5°), but [0, 90°) → 270°, [90°, 180°) → 0 and [−180°, −155°) → 0; [−5°, 0), ≥ 180° and < −180°
+ * kept (quirk #79). −180° is computed: (25 × 0 − 180) × π/180 on the x87 under the control word — at the in-game 24-bit
+ * precision −3.14159274f (= the float −π), at 53 bits −3.1415926292538 (a yaw of exactly −π then kept). */
+static void snap8(gplayer *a)
+{
+    const long double y = a->yaw;
+    const long double lo180 = ((long double)s_k25 * s_k0 - s_k180) * 0x1.1df46ap-6;   /* .rdata 0x52c010 (double)(float)(π/180) */
+    float v;
+    if (y >= 0.0L && y < 0x1.921fb6p+0) v = 0x1.2d97c8p+2f;                  /* 0x5315e0 4.712389f */
+    else if (y >= 0x1.921fb6p+0 && y < 0x1.921fb6p+1) v = 0.0f;               /* fldz */
+    else if (y >= lo180 && y < -0x1.5a45f85cp+1) v = 0.0f;
+    else if (y >= -0x1.5a45f85cp+1 && y < -0x1.226c3ba8p+1) v = 0x1.921fb6p-1f;   /* 0x5312b0 π/4 */
+    else if (y >= -0x1.226c3ba8p+1 && y < -0x1.d524fde8p+0) v = 0x1.921fb6p+0f;   /* 0x531608 π/2 */
+    else if (y >= -0x1.d524fde8p+0 && y < -0x1.6571848p+0) v = 0x1.2d97c8p+1f;    /* 0x53155c 3π/4 */
+    else if (y >= -0x1.6571848p+0 && y < -0x1.eb7c163p-1) v = 0x1.921fb6p+1f;     /* 0x5312b4 π */
+    else if (y >= -0x1.eb7c163p-1 && y < -0x1.0c15236p-1) v = 0x1.f6a7a2p+1f;     /* 0x531558 5π/4 */
+    else if (y >= -0x1.0c15236p-1 && y < -0x1.6571848p-4) v = 0x1.2d97c8p+2f;     /* 0x5315e0 3π/2 */
+    else return;
+    a->yaw = v;
+}
+
 void actor_shell(gplayer *a, uint32_t k)
 {
     const gactor_shell *s = &g_actor_shells[k];
@@ -164,6 +199,11 @@ void actor_shell(gplayer *a, uint32_t k)
             if (a->pos[1] > 5.75f) a->pos[1] = 5.75f;                    /* .rdata 0x531378: fcom, test ah 5, jp (NaN kept) */
             if ((long double)a->pos[1] < -13.5) a->pos[1] = -13.5f;      /* qword 0x531370, .rdata 0x53136c */
         }
+        if (s->kind == AS_CLAMPZ && *g->boss_on) {                       /* state 37 (0x467cb3) */
+            if (a->pos[2] > 0x1.d4ccccp+2) a->pos[2] = 0x1.d4ccccp+2f;
+            if (-4.0f > a->pos[2]) a->pos[2] = -4.0f;
+        }
+        if (s->kind == AS_SNAP8) memcpy(&a->ai.turn0, &a->yaw, 4);      /* state 47 (0x46b723) */
         if (s->kind == AS_TURN0) {                                      /* state 20 (0x463293): motion 7 keeps the yaw */
             if (a->spr.id == 7) memcpy(&a->yaw, &a->ai.turn0, 4);       /* fld; fstp: the floats' bits through x87 */
             else memcpy(&a->ai.turn0, &a->yaw, 4);
@@ -179,8 +219,10 @@ void actor_shell(gplayer *a, uint32_t k)
             c->light(1, a->pos, g->light_rgba, 8.0f, 3.0f);             /* .rdata 0x52d628, 0x531298 */
         }
     }
+    if (s->kind == AS_SNAP8) snap8(a);                                  /* 0x46b72f */
     if (a == *g->subject) c->env();
     if (*g->follow) c->draw(a);
+    if (s->kind == AS_SNAP8) memcpy(&a->yaw, &a->ai.turn0, 4);          /* 0x46b901 */
 }
 
 /* FUN_0044e870 (state 1): the template's NPC / player form — frozen by 0x577d07; dying, 0x44d0e0 and 0x404790; alive, the
