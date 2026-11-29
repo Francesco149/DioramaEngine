@@ -41,8 +41,8 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    product exe, then the nightly release (below).
 
 ## Where it stands (2026-11-29: the product exe plays live; release gated on the record — steps 5–6)
-- 1,771 port functions replace retail in the hybrid, 31/31 scenarios = pure (leg-14's Kishcarin included); survey (31): 0
-  retail functions; `corpus --check --standalone`: see FRONT's Standalone block for the current gate record
+- 1,854 port functions replace retail in the hybrid, 42/42 scenarios = pure (the finale, leg-17a / leg-17b, included); survey
+  (leg-17a / b): 0 retail functions; `corpus --check --standalone`: see FRONT's Standalone block for the current gate record
   (`docs/STATUS.md`: coverage).
 - Open: the CRT paths no scenario reaches, the live-only paths (step 5); each new leg reopens the worklist.
 
@@ -107,6 +107,15 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    `0x467be0` (`AS_CLAMPZ`: z clamp in a boss fight), their AIs `0x46af10` (the falling rocks) / `0x4678b0`. Hybrid 1771 →
    31/31 = pure; survey (31): 0 retail functions, 455 gate targets all hooked; `corpus --check` 31/31; **gate record:
    `corpus --check --standalone` 31/31 PASS + PROVEN (196/196) at 13e4121**.
+   **The finale (2026-11-29, f1145cf):** leg-17a / leg-17b (Galba-Roa, Ernst, the Ark, the ending) reached 64 retail functions
+   (49,430 B): GoBoss7 and GoBoss8 whole (Ernst = a plain actor and the ending were already covered). Ported, entry hooks, six
+   row sets `rh_gb{7u,7s,8a,8m,8u,8s}` (drafted in parallel, each hybrid-pure alone, then merged): GoBoss7 = Galba-Roa
+   (`src/gboss7.c`: the update 0x4831c0 — 18.5 KB, the largest single function so far — its pick / leap / shot / melt,
+   MatrixRotationAxis 0x4200d0; `src/gboss7s.c`: set-up, lifecycle, draw, command), GoBoss8 = the Ark (`src/gboss8.c` the
+   update 0x48ce10 + beams / floor / deaths; `gboss8a.c` the parts' AI 0x48b190; `gboss8m.c` the pose 0x488b30;
+   `gboss8s.c` set-up, lifecycle, draw, command). The CRT's `_floor` / acos dispatch and the D3DX thunks dropped out with their
+   callers (libm floor; d3dx9 direct). Quirks #81–#84. Hybrid 1812 → 1854, 42/42 = pure; survey 64 → 0, 476 gate targets all
+   hooked; gate record: see FRONT.
 5. ☑ The product exe (2026-11-29; tools/standalone/README.md): `build/rhost/diorama-standalone.exe` from `tools/rhost/build.sh`
    — every host object again `-DRH_PRODUCT` (+ `rh_product.c`), the hook set built in (`rhost.py standalone-spec` = the
    gate's), GUI; `retail_map.h` forces data-only and has no full-image copy in it. It finds the user's exe (argument /

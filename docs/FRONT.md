@@ -58,10 +58,20 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   `quit-title-fps1` / `-fps2`, `ericcil-lightning` (sub 11 128 / sub 13 504 updates, 488 bolt draws), `leg-15`.
   Gates (d09b731): `corpus --check` 38/38, hybrid 1812 → 38/38 = pure, **gate record `corpus --check --standalone` 38/38
   PASS + PROVEN (238/238)** → `standalone_ready` = ready; host tests 64; build_all green.
-- ☐ Class (a) left (no scenario): the late bosses' set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (legs 16+); a RuntimeError's
-  catch (rterror-report: the standalone aborts on a data error); SSTP's send 0x4ba4f0; VC9's atof; atan2 / fmod special
-  classes. Unverified ports (review only): Majunun / Olha 73, Ernst's AI, subs 24 / 29 / 32, the transition draw, the
-  re-hooks, funcid 278, the credits, the force feedback, the crash reporter; Lanaluna's actor summons need Nightmare or
+- ✅ The finale (2026-11-29; f1145cf d15cce0): leg-17a / leg-17b reached 64 retail functions (49,430 B) — GoBoss7 = Galba-Roa
+  and GoBoss8 = the Ark, whole (Ernst = a plain actor, the ending: already ported). Ported in six row sets
+  `rh_gb{7u,7s,8a,8m,8u,8s}` (parallel drafts, each hybrid-pure alone, merged): `src/gboss7.c` (the update 0x4831c0, 18.5 KB, +
+  pick / leap / shot / melt, MatrixRotationAxis 0x4200d0), `gboss7s.c` (set-up, lifecycle, draw, command), `gboss8.c` (update
+  0x48ce10, beams, floor, deaths), `gboss8a.c` (the parts' AI 0x48b190), `gboss8m.c` (the pose 0x488b30), `gboss8s.c` (set-up,
+  lifecycle, draw, command); 42 rows; the mirror 0x481dd0 / 0x482090 renamed GoBoss7's. Quirks #81–#84 (leaf thunks keep EAX;
+  the Ark's leak / over-read / turret aim; its hits' attacker; Galba-Roa's camera). Ernst's AI 0x458ab0 now exercised (3,085
+  calls, leg-17a). Gates: hybrid 1812 → 1854, 42/42 = pure; survey (leg-17a/b) 64 → 0, 476 gate targets all hooked;
+  `corpus --check` 42/42; **gate record `corpus --check --standalone` 42/42 PASS + PROVEN (262/262)** at d15cce0 → `standalone_ready` = ready
+  (the first full run: NOT PROVEN, 208 B of GoBoss7's tables transcribed → RETAIL_STATIC, rerun).
+- ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
+  send 0x4ba4f0; VC9's atof; atan2 / fmod special classes; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
+  core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
+  transition draw, the re-hooks, funcid 278, the credits' start / end, the force feedback, the crash reporter; Lanaluna's actor summons need Nightmare or
   < ½ HP at the slam (a save-patch scenario option would do it).
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:

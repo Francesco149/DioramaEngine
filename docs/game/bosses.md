@@ -148,6 +148,15 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   avoid 25 HP lost, `--hold 40`, cell `(px//2, pz//2, hp//40, boss y//3)`, 8-way steps + combos + up / down-thrusts + dash jumps):
   ~100–250 a step, everything hurts it. Phase 2 began f7133. Kill: flag **253** (0x579ebc, `galbaroa_dead`) + boss_on 0 on
   the kill frame, HP refilled the next; **Exp +5,600** at Lv50. No item.
+- [code, 2026-11-29: `src/gboss7.c` / `gboss7s.c`] **Galba-Roa's logic.** Phase 0 (the knight, act table 0x5328ec): walks to a
+  point 6 from Adol toward the origin; the leap targets 16 out from Adol turned by a random multiple of π/16 (`aim_throw`,
+  speed 1.0667, g 0.018); attacks claw (3), stomp (5), swipe (2), breath (4), picked by the HP share (0.9 / 0.6), facing
+  (cos 30°), distance² (196) and difficulty; sword ribbons in acts 9 / 17 / 18, spinning sub-15 blades in act 7; Normal and up
+  the fire (projectile 144) leads Adol by half his position 10 steps ahead. Phase 1 (the dragon, +0x398 = 1): moves 6–9 by
+  distance (12) and facing; the head (f_0010) tracks Adol, clamped to 45°, 0.5° a sub-step; the core (f_0022) spins on a random
+  axis (effect 206). Death: a 440+ sub-step clock, sounds 102 / 103, pad cues, volume bursts (effect 64 + dust), then the melt
+  (f_0001's subtree lowered, effects 64 / 147 / 149). Six GoXx sub-16 parts (boss 6; volumes 1, 9, 9, 8, 8, 8): 0, 4, 5 take hits,
+  1–3 quiet (DEF 999). Models boss7 / s\boss7_s (a second alpha +0x464) / boss7_l (the mirror, +0x800).
 - [RD leg17] **Ernst** (map **204 "Throne Fight"**, N exit of 201 "Throne Exterior"; ~4,000 frames of scene first): a **plain actor,
   kind 72 CAST_M680** (live[1]; `ernst` / `ernst_hp` / `ernst_mot`), **Normal 2738 HP confirmed, STR 293, DEF 279, Exp 11,426**;
   three fairies (kind 76: 407 HP; 77: 342 HP, DEF 999; 78: 484 HP). Won at **Lv50 / STR 288** in **~3,050 frames** (f19548 →
@@ -171,3 +180,13 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   survival search (goal any gauge full) bridged the gaps. Won at **Lv51 / STR 292** (f12703 → HP 0 f28997, ~16,300 frames;
   3 Blue Potions). Kill: flag **256** (0x579ec8) at f29097 — **CAUTION: flag 256 is also 1 during the phase 1 → 2 transition
   (f18489–19549)**: `ark_dead` guards it with `ark_state >= 5 or map != 206`. **No Exp.**
+- [code, 2026-11-29: `src/gboss8.c` / `gboss8a.c` / `gboss8m.c` / `gboss8s.c`] **The Ark's logic** — 34 parts (+0x2178): 0 the body
+  (boss8.ymo), 1–3 the orbs (boss8p_b / _r / _g; 16 out, 1.2 up on the ring; DEF − 35 = 265), 4–6 the rings (boss8r_*; beams from
+  the angle runs at .rdata 0x532bf0, 10 / 7 / 4 rays of radius 20), 7–10 turrets (boss8_opt00; hidden until state 4, fire within
+  10 after 400 / 280 / 160 frames by difficulty: effect 202, then a shot, kind 0x12), 11–32 shooters (boss8_opt01; 200 / 125 / 50:
+  effect 203, then kind 0x13), 33 the core (boss8.ymo again; 6.2 out at body height − 2, 5000 HP, stats kind 12). An orb's first
+  drop to ≤ 700 reverses the ring's turn (+0x2900); its death flips it again (sound 138, effect 89, a coloured light). Third orb
+  down → state 2 (flag 256 on). State 4: the core moves through levels 0/−4 → 3 → 4 → 5 → 2 → −4 (120 / 200 / 120 / 120 / 300
+  frames; effect 94 at 3 / 5, effects 102 / 181 + a light at 4 / 2). The floor: timer +0x2C90 in (0, 80) and the player's y near
+  core y − 3.82 → 5 HP; the core beam: timer +0x2C94 in (80, 280). Core death: state 5, the player untouchable 480, music out,
+  the Time Attack clock stopped, flag 256 100 frames later. While state < 4 a player inside r 17 is pushed out to r 17.

@@ -872,3 +872,36 @@ stage 1 DOTPRODUCT3 of it with TEXTUREFACTOR 0xA6CA8D, stage 2 off), draws, and 
 stage 1's ALPHAARG1 from the block's dword 0 — stage 0's saved COLOROP — not dword 10 (0x4e2b87 `mov eax, [esi]`). After every
 tinted frame stage 1's ALPHAARG1 holds stage 0's old COLOROP value until a render mode sets it again. The port keeps the slip
 (`src/rstate.c` `rs_tss_restore`).
+
+## 81. Retail keeps live values in EAX across its float thunks
+The 9-byte `fld [esp+4]; fsin; retn 4` thunks (GoBoss8's 0x487aa0 / 0x487ab0, GoBoss7's 0x481db0 / 0x481dc0) never touch EAX,
+and whole-program optimization lets callers rely on it: the Ark's pose step `FUN_00488b30` holds a part pointer in EAX across
+the call at 0x489c2d and dereferences it at 0x489c3d. A replace hook for such a leaf must hand back the caller's EAX (as
+replace already does for ECX / EDX), else retail crashes there (seen: leg-17b frame 12703). Ports: `tools/rhost/rh_gb8a.inc`,
+`rh_gb7u.inc`.
+
+## 82. The Ark (GoBoss8) leaks its volume block, reads past a table, and aims four turrets from the wrong array
+The set-up `FUN_00487e70` (`src/gboss8s.c`) `new[]`s the extra collision volumes (+0x2120 count, +0x2124 block); the destructor
+`FUN_00487cf0` never frees it (GoBoss4 / GoBoss5 free theirs) and leaves the orbs' effects (0x5a1330) alone. Part 33's four
+GoXx floats (+0xEC..) come from past the end of the parts table 0x532e78 — the RTTI locator 0x54c614 and the vtable's slots —
+and land as denormal bit patterns. In the AI `FUN_0048b190` (`src/gboss8a.c`) turrets 7..10 normalise their direction from
+`+0x2CC8 + 12i` — for i = 7..10 the state floats of shooters 21..30 — not the home vector it has just copied to `+0x2FDC + 12i`.
+Per ring light it calls fsin, fcos, fsin, fcos and discards all four. Its draw `FUN_0048af40` stores its flash flag into the
+low byte of its own second argument's stack slot. All kept (the call-free ones as no-ops).
+
+## 83. The Ark's hits: pool 8's first object strikes, with the emitting part's STR, inside an unrounded window
+The beams / floor / core beam (`FUN_0048a1d0` / `FUN_0048a570` / `FUN_0048a720`, `src/gboss8.c`) hurt the player as pool 8's
+`live[0]` (`*0x559e60`), not `this`, after overwriting its STR with the emitting part's. The floor's y window (core y − 3.82,
+−1 … +0.5) is compared at x87 precision, never rounded to a float. The orb-by-sword rule is the update's (`FUN_0048ce10`):
+each whole sub-step orb k's DEF = +0x28E8 + 4k only while the sword in hand (0x579c48) is k, else 999 — the part's own DEF and
+its row of the boss's per-part stats. Flag 256 (0x579ec8) is set by the AI's state 2 (the phase change) and again 100 frames
+after the core dies (only if the player still has HP ≥ 1): rd's `ark_dead` must guard it with the state.
+
+## 84. Galba-Roa (GoBoss7): the fight camera renormalises with the target's y; dead stores
+In the update `FUN_004831c0` (`src/gboss7.c`) the camera's turned eye direction (after `aim_turn`) is renormalised with the
+target vector's y (var_244), not its own. `FUN_00482ab0` computes a point's y and stores 0. In the pick `FUN_00482e50` (phase 0,
+HP above 90 %) the move-5 write for d² < 16 is always overwritten. The breath's i17 argument is a truncating `fistp` of a float
+holding 1 or 0; spot 0's damage is summed as dmg + 0.0; the dying shake's amp[2] = 0 × alpha. A path at 0x484a03 (garbage
+ribbon nodes) cannot be reached. All kept. Its set-up `FUN_00482310` (`src/gboss7s.c`) flags the materials of all three models
+(boss7 / s\boss7_s / boss7_l), where bosses 1–5 flag only the first; the mirror 0x481dd0 / 0x482090 is GoBoss7's (+0x800, IDA's
+"GoBoss8" name is wrong; `src/gdevice.c` renamed).
