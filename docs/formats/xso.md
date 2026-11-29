@@ -296,7 +296,7 @@ used. "unported `0x4c03c0`": the stats report (Steam / Galaxy), a stub in the po
 | 275 | d0 d1 s2 | `scr_actor_popup` gscr_actor.c `FUN_00495580` |  |  |
 | 276 | f0 | inline: `*r->diff_mul = fq(d);` |  |  |
 | 277 | — | `scr_warp` gscr_scene.c `FUN_0042e4f0` |  |  |
-| 278 | — | unported `0x42e600` (the port's stub); inline: `C->u42e600();` |  |  |
+| 278 | — | `ini_sukumizu` gscrini.c `FUN_0042e600` |  |  |
 | 279 | — | `actors_fell` gaistep.c `FUN_0042e590` |  | 0x42e590 |
 | 290 | d0 | inline: `*(uint8_t *)((uintptr_t)r->menu_flags + (uint32_t)d[0]) = 1;` |  | unchecked |
 
