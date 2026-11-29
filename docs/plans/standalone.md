@@ -67,7 +67,20 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    cited without a row 3 (all CRT); gates 343 targets: 318 hooked, 25 unhooked, 0 inside a function. The game rest runs
    only under unported retail callers (the CRT start's initializers: the eh-vector-constructor users 0x529900 …, the
    Item56 vector 0x409f00, 0x529c50 / 0x529eb0 / 0x529d80 …; the platform start-up's 0x406670).
-3. ☐ The CRT port (heap first: its block placement is visible in the state hash).
+3. ☑ The CRT port (2026-11-29; 43fe626 03ff8b2 00a6a60, docs/findings/msvc-crt.md): `src/crt_*.c` (core, heap, mem / str,
+   start-up, threads, locale / mbcs, stdio / lowio / printf) + `tools/rhost/rh_msvccrt.inc` / `rh_msvccrt_rows.h` (136 rows,
+   batches 1 heap / 2 the rest / 3 the entry; `RHOST_CRT_BATCH`). Retail's heap is the system heap (`__active_heap` = 1:
+   HeapAlloc on `_crtheap` = rhost's arena), and the port makes every pre-WinMain allocation in retail's order. The whole
+   start-up runs in the port: WinMain through a gate at `__tmainCRTStartup`'s body ESP (E − 0x7c), the 90 `__xc` slots
+   through a gate at `_initterm`'s `call eax` (E − 0x98); setlocale keeps `_expandlocale`'s names buffer at retail's address
+   (its pointers land in the ptd). g_sys new[] / delete[] / _control87, crtm's errno, mbcs.c's _mbschr / _mbsrchr and the
+   vorbisfile callbacks call the ports directly. spdelta now models `__SEH_prolog4` (a94bdff). Hybrid 1568 → 24/24 = pure
+   after each batch; `corpus --check` PASS; host tests 64. Survey: 247 → **35 retail functions = 4,231 B (all game; CRT 0)**;
+   frontier 40 → 29 (3,663 B); gates 433 targets: 412 hooked, 21 unhooked. New `port` callers: the eh vector iterators'
+   ctor / dtor VAs (0x4010a0 ArchiveFile, 0x432cd0, 0x445610 / 0x445650, 0x4d8ec0, 0x4e6170, 0x4e62a0, 0x46f600) — before,
+   retail's iterator hid them. `corpus --check --standalone` (newgame-intro): the CRT start-up runs through; **first hit
+   `0x5296d0`** (an unported `__xc` static initializer, through the `_initterm` gate, frame 0) — the next work: the 16
+   `__xc` initializers on the list (0x5296d0, 0x529720, 0x529760, 0x529900 …, 0x529eb0), then 0x408180 / Steam.
 4. ☐ `corpus --check --standalone` green on the boot scenarios, then all.
 5. ☐ The product exe + `install-play` for the Windows box; audit + proof tool.
 6. ☐ Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` (in place, disabled until the gate in
