@@ -7,6 +7,7 @@
  * (the dictionary: before 0x4486f0's alloca only — none is configured by default; after it fatal). The GDI calls through
  * retail's imports. The reset 0x42f400 (gsave.c) with its context. */
 #include "gtables.h"
+#include "crt_core.h"
 
 enum { GS_SCN, GS_SCENES, GS_BGM, GS_RTA, GS_RTAC, GS_RTA2, GS_RTAC2, GS_EFTTEX, GS_EFTLIST, GS_TEXT, GS_SL2, GS_MAPGO, GS_IMG,
        GS_MODEL, GS_MFLAGS, GS_FOPEN, GS_FSIZE, GS_FDTOR, GS_N };
@@ -98,12 +99,12 @@ static void gt_mgr(int kind, const char *what, int ctx)
 }
 static void b_gt_fog(gfog *m) { gt_mgr(GC_GTFOG, "0x43b974 → 0x43b290", GC_FOGRESET); fog_reset(m); gc_pop(); }
 static void b_gt_cams(gcams *m) { gt_mgr(GC_GTCAMS, "0x43a9b6 → 0x4397e0", GC_GCAMS); gcams_reset(m); gc_pop(); }
-/* retail's CRT per-thread data of the main thread: `_token` (strtok's position) at arena 0x20000028 — the slot the hybrid
- * split showed holding 0x443630's stale buffer pointer */
+/* retail's CRT per-thread data of the main thread: `_token` (strtok's position; arena 0x20000028 under rhost, the product's
+ * real heap anywhere: the port CRT's ptd) — the slot the hybrid split showed holding 0x443630's stale buffer pointer */
 static void b_gt_token(uint32_t off, uint32_t size)
 {
     const uint32_t e = gt_entry(GC_GTEFFECTS, "0x443630's strtok");
-    G32(0x20000028u) = (((e - 0x570u) - (size + 1u)) & ~15u) + off;
+    *(uint32_t *)(crt_getptd() + PTD_TOKEN) = (((e - 0x570u) - (size + 1u)) & ~15u) + off;
 }
 static long g_gth[16];
 static void rep_gt(hframe *f)

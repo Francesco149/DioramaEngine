@@ -12,7 +12,9 @@
                                           (the pacer's full-state shadows: every 1000th call; --pacer-every 1 = all)
   rhost.py hybrid [--only RE] [--except NAME,..]  every scenario with ALL port functions replacing retail → must equal expected.json
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
-  rhost.py corpus --check --standalone    the standalone gate: zero retail code (data sections only), = pure retail
+  rhost.py corpus --check --standalone    the standalone gate: zero retail code (data sections only), = pure retail; a
+                                          FULL pass on a clean tree proves the product (prove_no_retail_code.py) and
+                                          writes tools/ci/standalone_gate.json (commit it; --no-record: don't)
   rhost.py standalone-survey [--only RE]  the standalone's worklist: hybrid + every other retail entry trapped/counted
                                           → $DIORAMA_EPHE/standalone/worklist.tsv, gates.tsv
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
@@ -20,6 +22,9 @@
                                           with the saves SCEN ends with (load them at the title); --ini S.K=V
                                           overrides ys6_win.ini (kept in the trace)
   rhost.py port [--frames N]              build + run the PORT (diorama-debug.exe) on the desktop, print its log
+  rhost.py standalone-play [--keys 0x2c@6-70/1.5] [--frames N] [--fresh]   the PRODUCT (diorama-standalone.exe) live on the
+                                          desktop in its own game dir (C:\\de-rhost\\sagame, UserProfileHere=1), real input
+  rhost.py standalone-spec                the standalone's hook spec (build.sh builds it into the product)
   rhost.py crtcheck [-n N]                the port's CRT math (src/crtm.c) vs retail's __CIacos/asin/atan/pow/log
                                           in-process (rh_crt.c, at the first Present), N random inputs per kind
 
@@ -85,7 +90,7 @@ def sh(cmd, check=True):
 
 
 def ssh_win(ps, timeout=7200):
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", WIN, ps], text=True, capture_output=True, timeout=timeout)
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", WIN, ps], text=True, errors="replace", capture_output=True, timeout=timeout)
     err = "\n".join(l for l in r.stderr.splitlines() if not SSH_NOISE.search(l))
     if r.returncode != 0:
         raise SystemExit(f"ssh win failed ({r.returncode}): {ps[:300]}\n{err}")
@@ -131,7 +136,7 @@ def cmd_stage(a=None):
     scp(os.path.join(BUILD, "rhost.exe"), f"{WIN}:C:/de-rhost/bin/{sha}/{WEXE}.tmp")
     ssh_win(f"if (!(Test-Path '{WROOT}\\bin\\{sha}\\{WEXE}')) {{ Move-Item '{WROOT}\\bin\\{sha}\\{WEXE}.tmp' '{WROOT}\\bin\\{sha}\\{WEXE}' }} "
             f"else {{ Remove-Item '{WROOT}\\bin\\{sha}\\{WEXE}.tmp' }}; exit 0")
-    for f in ("runner.ps1", "install-runner.ps1", "stage-game.ps1", "port-run.ps1"):
+    for f in ("runner.ps1", "install-runner.ps1", "stage-game.ps1", "port-run.ps1", "standalone-play.ps1"):
         scp(os.path.join(HERE, "win", f), f"{WIN}:C:/de-rhost/{f}")
     print("staged", BUILD, "->", WROOT)
 
@@ -592,8 +597,40 @@ def cmd_corpus(a):
             print(f"  NOTE {n} started from {ref[len('@scenario:'):]}'s previous profile: bless again")
     if a.check:
         print(f"CHECK: {'PASS' if not bad else 'FAIL'} ({bad} scenario(s) differ from expected.json)")
+        if getattr(a, "standalone", False) and not bad and done == len(names):
+            standalone_record(a, names, bdir)
         return 1 if bad else 0
     return 0 if done == len(names) else 1
+
+
+def standalone_record(a, names, bdir):
+    """the release gate's record (tools/ci/standalone_ready): after a FULL-corpus standalone PASS on a clean INPUTS tree,
+    prove the product (tools/standalone/prove_no_retail_code.py: the game exe + every run's audit) and write
+    tools/ci/standalone_gate.json — PASS with the proof's verdict; standalone_ready is ready only when it says PROVEN"""
+    if a.only or getattr(a, "no_record", False):
+        print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "--no-record") + ")")
+        return
+    ready = [sys.executable, os.path.join(ROOT, "tools", "ci", "standalone_ready")]
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "tools/rhost", "tools/standalone", "tests/scenarios"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if dirty:
+        print(f"RECORD: not written — uncommitted src / tools/rhost / tools/standalone / tests/scenarios changes (commit, then "
+              f"re-run the check):\n{dirty[:1500]}")
+        return
+    audits = [os.path.join(bdir, n, "standalone_audit.txt") for n in names]
+    audits = [p for p in audits if os.path.exists(p)]
+    if len(audits) != len(names):
+        print(f"RECORD: not written — {len(names) - len(audits)} run(s) without a standalone_audit.txt")
+        return
+    pr = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "standalone", "prove_no_retail_code.py"), "--require-game"]
+                        + [x for p in audits for x in ("--audit", p)], cwd=ROOT, capture_output=True, text=True)
+    open(os.path.join(bdir, "proof.txt"), "w").write(pr.stdout + pr.stderr)
+    verdict = "PROVEN" if pr.returncode == 0 else "NOT PROVEN"
+    fails = [l[6:] for l in pr.stdout.splitlines() if l.startswith("FAIL  ")]
+    print(f"PROOF: {verdict} ({bdir}/proof.txt)" + "".join(f"\n  FAIL {f}" for f in fails[:6]))
+    r = subprocess.run(ready + ["--record", "pass", "--scenarios", str(len(names)), "--proof", verdict,
+                                "--proof-note", "; ".join(f[:160] for f in fails[:4])], cwd=ROOT, capture_output=True, text=True)
+    print("RECORD: " + (r.stdout + r.stderr).strip())
 
 
 VERIFY_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "pacer_init", "pacer_measure", "pacer_substep", "ini_int", "ini_float", "ini_str",
@@ -730,6 +767,12 @@ def standalone_hooks():
     """the standalone's hook set: every hybrid port (replace mode; their entries get the standalone's jmp thunks), the
     CRT's rows included (docs/plans/standalone.md step 3)"""
     return list(REPLACE_HOOKS)
+
+
+def cmd_standalone_spec(a):
+    """the product's built-in hook spec (build.sh embeds it into diorama-standalone.exe as g_sa_spec): the gate's set"""
+    print(",".join("replace:" + h for h in standalone_hooks()))
+    return 0
 
 
 def write_funcs(edition):
@@ -1067,6 +1110,40 @@ def cmd_port(a):
     print(win_job(job, f"{WROOT}\\{job}.ps1"))
 
 
+def cmd_standalone_play(a):
+    """the PRODUCT (build/rhost/diorama-standalone.exe) on the Windows desktop, live: its own game dir C:\\de-rhost\\sagame
+    (ys6_win_dx9.exe + release\\ from the pristine staged copy, UserProfileHere=1, the rhost ini; win/standalone-play.ps1),
+    real key presses (--keys), back-buffer shots → $DIORAMA_EPHE/rhost-runs/<stamp>-standalone-play/"""
+    ensure_staged()   # (re)builds rhost.exe and the product (tools/rhost/build.sh builds both)
+    prod = os.path.join(BUILD, "diorama-standalone.exe")
+    if not os.path.exists(prod) or os.path.getmtime(prod) < os.path.getmtime(os.path.join(BUILD, "rhost.exe")) - 600:
+        cmd_build()
+    sha = hashlib.sha256(open(prod, "rb").read()).hexdigest()[:12]
+    ssh_win(f"New-Item -ItemType Directory -Force {WROOT}\\bin\\sa-{sha} | Out-Null; exit 0")
+    scp(prod, f"{WIN}:C:/de-rhost/bin/sa-{sha}/diorama-standalone.exe")
+    scp(INI_TEMPLATE, f"{WIN}:C:/de-rhost/bin/ys6_win.ini")
+    scp(os.path.join(HERE, "win", "standalone-play.ps1"), f"{WIN}:C:/de-rhost/standalone-play.ps1")
+    job = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-standalone-play"
+    bdir = os.path.join(LOCAL_RUNS, job)
+    os.makedirs(bdir)
+    args = (f"-Exe {WROOT}\\bin\\sa-{sha}\\diorama-standalone.exe -Frames {a.frames or 3600} -ShotEvery {a.shot_every or 0} "
+            f"-TimeoutS {a.timeout}" + (f" -ShotAt '{a.shot_at}'" if a.shot_at else "") + (" -Fresh" if a.fresh else ""))
+    if a.keys:   # SCAN@FROM-TO/EVERY (seconds): taps of one key, e.g. the default 0x2c (Z, confirm) through the title + intro
+        m = re.match(r"(0x[0-9a-fA-F]+|\d+)@([\d.]+)-([\d.]+)/([\d.]+)$", a.keys)
+        if not m:
+            raise SystemExit("--keys SCAN@FROM-TO/EVERY (seconds), e.g. 0x2c@6-70/1.5")
+        args += f" -Key {int(m.group(1), 0)} -KeyFrom {m.group(2)} -KeyTo {m.group(3)} -KeyEvery {m.group(4)}"
+    ps = os.path.join(bdir, "go.ps1")
+    open(ps, "w").write(f"& powershell -NoProfile -ExecutionPolicy Bypass -File {WROOT}\\standalone-play.ps1 {args}\r\n")
+    scp(ps, f"{WIN}:C:/de-rhost/{job}.ps1")
+    out = win_job(job, f"{WROOT}\\{job}.ps1", timeout=a.timeout + 300)
+    print(out)
+    scp(f"{WIN}:C:/de-rhost/sagame/diorama-standalone", os.path.join(bdir, "run"), recursive=True, check=False)
+    shots = sorted(f for f in os.listdir(os.path.join(bdir, "run")) if f.startswith("shot_")) if os.path.isdir(os.path.join(bdir, "run")) else []
+    print(f"[standalone-play → {bdir}/run: {len(shots)} shot(s){': ' + ' '.join(shots[:3]) + ' …' if shots else ''}]")
+    return 0 if re.search(r"^exit=0 ", out, re.M) else 1
+
+
 def cmd_crtcheck(a):
     """opt-in: the port's CRT math vs retail's in-process (tools/rhost/rh_crt.c); never part of boot / corpus / hybrid"""
     a.frames = a.frames or 30
@@ -1113,6 +1190,7 @@ def main():
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
     p.add_argument("--check", action="store_true")
     p.add_argument("--standalone", action="store_true", help="retail's DATA only (no retail code): the standalone gate (docs/plans/standalone.md)")
+    p.add_argument("--no-record", action="store_true", help="--check --standalone: don't write tools/ci/standalone_gate.json")
     common(p); p.set_defaults(fn=cmd_corpus)
     p = sub.add_parser("verify"); p.add_argument("--only")
     p.add_argument("--pacer-every", type=int, default=1000, help="compare every Nth call of the pacer's full-state shadows (1 = all)")
@@ -1129,9 +1207,18 @@ def main():
     p.add_argument("--aggregate-only", action="store_true", help="no runs: rebuild the worklist from the kept per-scenario results")
     p.add_argument("--keep", action="store_true", help="keep the batch dirs (default: deleted, the results are kept in $DIORAMA_EPHE/standalone)")
     common(p); p.set_defaults(fn=cmd_standalone_survey)
+    sub.add_parser("standalone-spec", help="print the standalone's hook spec (build.sh: the product's built-in set)").set_defaults(fn=cmd_standalone_spec)
     p = sub.add_parser("coverage"); p.add_argument("--only"); p.add_argument("scenarios", nargs="*"); common(p); p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("diff"); p.add_argument("a"); p.add_argument("b"); p.add_argument("--show", type=int, default=40); p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("port"); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_port)
+    p = sub.add_parser("standalone-play", help="the product exe live on the Windows desktop (own game dir, UserProfileHere=1)")
+    p.add_argument("--frames", type=int, help="stop after N presented frames (default 3600)")
+    p.add_argument("--shot-every", type=int, default=300)
+    p.add_argument("--shot-at")
+    p.add_argument("--keys", help="SCAN@FROM-TO/EVERY: real taps of one key (seconds after launch), e.g. 0x2c@6-70/1.5")
+    p.add_argument("--fresh", action="store_true", help="a new player: delete the play dir's saves / config first")
+    p.add_argument("--timeout", type=int, default=240, help="wall seconds before the job stops the product")
+    p.set_defaults(fn=cmd_standalone_play)
     p = sub.add_parser("crtcheck"); p.add_argument("-n", type=int, default=1000000, help="random inputs per kind (default 1e6)")
     common(p); p.set_defaults(fn=cmd_crtcheck)
     p = sub.add_parser("record"); p.add_argument("name"); p.add_argument("--save"); p.add_argument("--force", action="store_true")

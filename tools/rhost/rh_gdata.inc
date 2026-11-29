@@ -6,6 +6,7 @@
  * site sits below its two _allocas (the file's size: kept from the size gate); the clouds are whited out (fatal); strtok's
  * leftover position into retail's CRT slot (as gtables). */
 #include "gdata.h"
+#include "crt_core.h"
 
 static long g_dlgate[64];
 static uint32_t dl_e(int kind, const char *what)
@@ -42,7 +43,9 @@ static uint32_t dl_bgm_buf(void) { return ((dl_e(GC_DLBGM, "0x443390's _alloca")
 static int32_t b_dl_bgm_read(sv_file *f, void *b, uint32_t n, uint32_t *g)
 { const uint32_t a[3] = { U(b), n, U(g) }; g_dlgate[9]++; return (int32_t)gate_call(0x4c1aa0u, dl_bgm_buf(), U(f), a, 3); }
 static void b_dl_bgm_dtor(sv_file *f) { g_dlgate[10]++; gate_call(0x4c1da0u, (dl_bgm_buf() - (g_dl_bgm_size + 1u)) & ~15u, U(f), NULL, 0); }
-static void b_dl_bgm_token(uint32_t off, uint32_t size) { G32(0x20000028u) = dl_bgm_buf() + off; g_dlgate[11]++; (void)size; }
+/* retail's ptd->_token (strtok's position): the port CRT's per-thread data — rhost's arena puts the main thread's at 0x20000010
+ * (_token 0x20000028); the product's real heap anywhere */
+static void b_dl_bgm_token(uint32_t off, uint32_t size) { *(uint32_t *)(crt_getptd() + PTD_TOKEN) = dl_bgm_buf() + off; g_dlgate[11]++; (void)size; }
 DL_UNPACK(b_dl_tex_unpack, 12, GC_DLEFTN, 1, 0x570, "0x427f2a → 0x4c1f00")
 DL_UFREE(b_dl_eft_free_err, 13, GC_DLEFTN, 1, 0x56c, "0x427f47 → 0x4c1de0")
 DL_UFREE(b_dl_tex_free, 14, GC_DLEFTN, 1, 0x56c, "0x428019 → 0x4c1de0")

@@ -59,9 +59,13 @@ static void __cdecl retail_unresolved_import(void)
     ExitProcess(99);
 }
 
-/* data_only: --standalone's map (retail_copy_data: no code section copied, the code range INT3) */
+/* data_only: --standalone's map (retail_copy_data: no code section copied, the code range INT3). The product
+ * (-DRH_PRODUCT, diorama-standalone.exe) has no other: the full copy below is not compiled into it. */
 static int retail_map(const char *path, retail_image_t *out, int resolve_imports, int data_only)
 {
+#ifdef RH_PRODUCT
+    data_only = 1;
+#endif
     FILE *f = fopen(path, "rb");
     if (!f) { fprintf(stderr, "open %s failed\n", path); return -1; }
     fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
@@ -98,6 +102,7 @@ static int retail_map(const char *path, retail_image_t *out, int resolve_imports
         return -1;
     }
     if (data_only) retail_copy_data(file, base, out, 0xCC);
+#ifndef RH_PRODUCT
     else {   /* pure / hybrid: the whole image, code included */
         memcpy(base, file, nt->OptionalHeader.SizeOfHeaders);
         IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
@@ -108,6 +113,7 @@ static int retail_map(const char *path, retail_image_t *out, int resolve_imports
         }
         out->nr = 0;
     }
+#endif
     out->n_imports_resolved = out->n_imports_stubbed = 0;
     IMAGE_DATA_DIRECTORY *idd = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
     for (IMAGE_IMPORT_DESCRIPTOR *d = (void *)(base + idd->VirtualAddress); d->Name; d++) {

@@ -55,7 +55,7 @@ results = []
 
 def check(name, ok, detail=""):
     results.append((name, ok))
-    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"\n      {detail}" if detail else ""), flush=True)
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"\n      {detail}" if detail and not ok else ""), flush=True)
 
 
 def info(msg):

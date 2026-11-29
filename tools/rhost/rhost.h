@@ -56,6 +56,8 @@ typedef struct {
     int serve, serve_port, serve_idle; uint32_t serve_until;   /* --serve PORT [--serve-idle S] [--serve-until F] (rh_serve.c) */
     const char *snap_test;           /* --snap-test A:B[:K] (rh_snap.c) */
     const char *coverage;
+    int live;                   /* the product (-DRH_PRODUCT, rh_product.c): the real platform — real clock, input, sound,
+                                 * files, threads' sleeps, CPUID, window messages; none of the determinism layers installed */
     int standalone;             /* --standalone: retail's DATA only (code INT3 + entry thunks into the hooks); rh_sa.c */
     int survey;                 /* --standalone-survey: full image, every unhooked entry of --funcs traps (rh_sa.c) */
     const char *funcs;          /* --funcs FILE: IDA's function entries ("va size" lines; rhost.py writes it) */
@@ -235,5 +237,11 @@ extern int rh_sa_counting;                                 /* --standalone / --s
 void rh_cpuid_ref(uint32_t leaf, uint32_t out[4]);   /* rhost.c: the reference machine's CPUID (rh_gcpu.inc) */
 #define RH_GATE_NOTE(fn) do { if (rh_sa_counting) rh_sa_gate((fn), (uint32_t)(uintptr_t)__builtin_return_address(0)); } while (0)
 void rh_hooks_report(void);
+/* rh_product.c — the product exe only (-DRH_PRODUCT): find + verify the user's ys6_win_dx9.exe, the live platform's few
+ * overrides, the user-facing errors */
+void rh_product_paths(int argc, char **argv);       /* O.exe / O.gamedir / O.rundir from the args, the ini, the exe's folder */
+void rh_product_verify(const char *exe_abs);        /* the exe's sha256 = the supported build, else a message box + exit */
+void rh_product_install(void);                      /* the live platform's IAT overrides (after the map) */
+void rh_product_error(const char *text);            /* a message box (the log has the details) */
 /* rh_crt.c */
 uint64_t crt_check_run(void (*log)(const char *fmt, ...), uint32_t nrand, int *(*retail_errno)(void));   /* → mismatches */

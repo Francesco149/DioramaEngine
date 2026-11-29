@@ -22,7 +22,9 @@
  * the archive read throttle) only flush APCs (SleepEx(0, TRUE)).
  * timeSetEvent (the credits-roll timer, FUN_0040c0c0: 20 ms periodic) fires its callback on the
  * main thread at frame boundaries, once per elapsed period of virtual time.
- * --no-fiber: real threads and timers (nondeterministic; for comparison). */
+ * --no-fiber: real threads and timers (nondeterministic; for comparison).
+ * The product (O.live, diorama-standalone.exe) keeps the fiber (the hook frames are one set per process: a second real
+ * thread entering port code through a thunk would share them); its timers and the main thread's sleeps are real. */
 #include "rhost.h"
 
 HANDLE rh_handle_real(HANDLE h);
@@ -162,6 +164,7 @@ static DWORD WINAPI my_SleepEx(DWORD ms, BOOL alertable)
     if (alertable && ms == INFINITE) { g_alert_inf++; return SleepEx(INFINITE, TRUE); }
     if (g_cur) { g_sleeps_fiber++; yield(); return 0; }
     g_sleeps_main++;
+    if (O.live) return SleepEx(ms, alertable);   /* the product: the main thread sleeps for real */
     if (alertable) return SleepEx(0, TRUE);
     if (O.realtime && ms) Sleep(ms > 20 ? 20 : ms);
     return 0;
@@ -239,8 +242,10 @@ void rh_thread_install(void)
     iat_override("SetProcessWorkingSetSize", my_SetProcessWorkingSetSize);
     iat_override("SleepEx", my_SleepEx);
     iat_override("Sleep", my_Sleep);
-    iat_override("GetCurrentThreadId", my_GetCurrentThreadId);
-    iat_override("GetCurrentProcessId", my_GetCurrentProcessId);
+    if (!O.live) {   /* the product: the real ids */
+        iat_override("GetCurrentThreadId", my_GetCurrentThreadId);
+        iat_override("GetCurrentProcessId", my_GetCurrentProcessId);
+    }
     iat_override("timeSetEvent", my_timeSetEvent);
     iat_override("timeKillEvent", my_timeKillEvent);
 }

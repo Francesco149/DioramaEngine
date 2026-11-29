@@ -59,6 +59,9 @@ void rh_fatal(const char *fmt, ...)
     char b[512]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
     rh_sa_report();   /* --standalone / --standalone-survey: what was counted so far */
     rh_log("FATAL %s\nRESULT status=fatal frame=%u\n", b, g_frame);
+#ifdef RH_PRODUCT
+    rh_product_error(b);
+#endif
     ExitProcess(3);
 }
 
@@ -235,9 +238,10 @@ static void clock_read(void)
 }
 uint64_t rh_vqpc(void)
 {
+    if (O.live) { LARGE_INTEGER q; QueryPerformanceCounter(&q); return (uint64_t)q.QuadPart; }   /* the product: real time */
     return (uint64_t)VMS_BASE * (O.qpf / 1000u) + (uint64_t)g_frame * (O.qpf / 60u) + (uint64_t)g_creep_ms * (O.qpf / 1000u);
 }
-uint32_t rh_vms(void) { return VMS_BASE + (uint32_t)((uint64_t)g_frame * 1000u / 60u) + g_creep_ms; }
+uint32_t rh_vms(void) { if (O.live) return timeGetTime(); return VMS_BASE + (uint32_t)((uint64_t)g_frame * 1000u / 60u) + g_creep_ms; }
 void rh_clock_save(uint32_t s[4]) { s[0] = g_frame; s[1] = g_calls_since_present; s[2] = g_creep_ms; s[3] = 0; }
 void rh_clock_restore(const uint32_t s[4]) { g_calls_since_present = s[1]; g_creep_ms = s[2]; }
 
@@ -355,6 +359,12 @@ static uint32_t g_cpuid_miss, g_cpuid_last_miss;
 /* the same answers for the port's 0x4ece20 (src/gcpu.c g_gcpu_hw; rh_gcpu.inc): no retail code, no stub */
 void rh_cpuid_ref(uint32_t leaf, uint32_t out[4])
 {
+    if (O.live) {   /* the product: this machine's own answers, as retail's helper gets them */
+        uint32_t a, b, c, d;
+        __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaf), "c"(0));
+        out[0] = a; out[1] = b; out[2] = c; out[3] = d;
+        return;
+    }
     for (size_t i = 0; CPUID_REF[i][0] != 0xffffffffu; i++)
         if (CPUID_REF[i][0] == leaf) { memcpy(out, &CPUID_REF[i][1], 16); return; }
     g_cpuid_miss++; g_cpuid_last_miss = leaf;
@@ -652,6 +662,7 @@ static void watch_arm_due(void)
 
 /* ---- the frame boundary ---- */
 static void finish(const char *why);
+static UINT g_exit_code;   /* the product: retail's own exit code (ExitProcess) */
 void rh_finish(const char *why) { finish(why); }
 static LARGE_INTEGER g_t0, g_qf;
 static int is_dump_frame(uint32_t f) { for (int i = 0; i < O.n_dump; i++) if (O.dump_at[i] == f) return 1; return 0; }
@@ -699,7 +710,7 @@ static void on_present(void)
     if (g_frame >= O.frames) finish("frames");
     g_frame++;
     g_calls_since_present = 0;
-    if (!rh_serve_owns_input()) rh_dinput_frame(g_frame);   /* --serve: the command loop latches each frame's keys */
+    if (!O.live && !rh_serve_owns_input()) rh_dinput_frame(g_frame);   /* --serve: the command loop latches each frame's keys */
     rh_thread_frame();
     if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
     if (O.realtime) {
@@ -714,6 +725,16 @@ static void finish(const char *why)
 {
     if (g_finished) return;
     g_finished = 1;
+    if (O.live) {   /* the product: no state hash (nothing to compare against), the log's last line */
+        rh_sa_report();
+        LARGE_INTEGER q; QueryPerformanceCounter(&q);
+        double ms = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
+        rh_log("RESULT status=%s reason=%s frame=%u wall_ms=%.0f fps=%.0f live=1\n", !strcmp(why, "game-exit") ? "exit" : "ok", why,
+               g_frame, ms, ms > 0 ? g_frame * 1000.0 / ms : 0.0);
+        if (g_logf) fclose(g_logf);
+        g_logf = NULL;
+        ExitProcess(g_exit_code);
+    }
     rh_trace_finish();
     cov_dump();
     rh_sa_report();
@@ -818,9 +839,10 @@ void rh_boundary(void)
     present_swap();
 }
 
-static VOID WINAPI my_ExitProcess(UINT code) { if (!g_finished) { rh_log("retail ExitProcess(%u) at frame %u\n", code, g_frame); finish("game-exit"); } ExitProcess(code); }
+static VOID WINAPI my_ExitProcess(UINT code) { g_exit_code = code; if (!g_finished) { rh_log("retail ExitProcess(%u) at frame %u\n", code, g_frame); finish("game-exit"); } ExitProcess(code); }
 
 /* ---- CLI ---- */
+#ifndef RH_PRODUCT   /* the product's command line: rh_product.c rh_product_paths */
 static void usage(void)
 {
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
@@ -938,6 +960,7 @@ static void parse(int argc, char **argv)
     if (O.record && !strchr(O.record, ':') && O.record[0] != '\\') { snprintf(rec_abs, sizeof rec_abs, "%s\\%s", O.rundir, O.record); O.record = rec_abs; }
     if (!O.frames) O.frames = O.record ? 0xfffffff0u : O.trace ? 0 : 3000u;
 }
+#endif
 
 static void load_volatile(void)
 {
@@ -994,23 +1017,40 @@ void *rh_scrub_skip[64] = { (void *)my_QueryPerformanceCounter, (void *)my_Query
 
 RETAIL_HOLE_DEFINE
 
+#ifdef RH_PRODUCT
+/* diorama-standalone.exe: the standalone on the real platform. Only the data-only map, the hooks' entry thunks, the seal +
+ * audit, the port's own fixed stacks and the sound thread as a fiber (the hook frames are one set per process); none of
+ * rhost's determinism layers (virtual clock, scripted input, fake DirectSound, heap arena, file overlay, handle / GDI
+ * numbering, window filter, stack scrubbing, D3D proxies) is installed. */
+extern const char g_sa_spec[];   /* build.sh: rhost.py standalone-spec */
+#endif
 int main(int argc, char **argv)
 {
+#ifdef RH_PRODUCT
+    rh_product_paths(argc, argv);
+    O.hooks = g_sa_spec;
+#else
     parse(argc, argv);
+#endif
     QueryPerformanceFrequency(&g_qf); QueryPerformanceCounter(&g_t0);
     CreateDirectoryA(O.rundir, NULL);
     char lp[MAX_PATH]; snprintf(lp, sizeof lp, "%s\\rhost.log", O.rundir);
     g_logf = fopen(lp, "w");
     g_log = stdout;
-    if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
-    if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
-    if (rh_d3dpx_reserve()) rh_fatal("d3d proxy region reservation failed");
-    if (rh_dev_reserve()) rh_fatal("DEV region reservation failed (%08x..%08x)", RH_DEV_LO, RH_DEV_HI);
+    if (!O.live) {
+        if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
+        if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
+        if (rh_d3dpx_reserve()) rh_fatal("d3d proxy region reservation failed");
+        if (rh_dev_reserve()) rh_fatal("DEV region reservation failed (%08x..%08x)", RH_DEV_LO, RH_DEV_HI);
+    }
     stacks_init();
     GetFullPathNameA(O.gamedir, sizeof g_gamedir_abs, g_gamedir_abs, NULL);
     for (size_t l = strlen(g_gamedir_abs); l && g_gamedir_abs[l - 1] == '\\'; ) g_gamedir_abs[--l] = 0;
     char exe_abs[MAX_PATH]; GetFullPathNameA(O.exe, sizeof exe_abs, exe_abs, NULL);
     if (!SetCurrentDirectoryA(g_gamedir_abs)) rh_fatal("cannot cd to %s", g_gamedir_abs);
+#ifdef RH_PRODUCT
+    rh_product_verify(exe_abs);   /* the supported build's sha256, or a message box and out */
+#endif
     retail_image_t img;
     if (O.standalone && (O.survey || O.coverage || g_ntrap || g_nw)) rh_fatal("--standalone maps no retail code: nothing to survey / cover / trap / watch");
     if (O.survey && O.coverage) rh_fatal("--standalone-survey and --coverage both trap entries: one at a time");
@@ -1020,15 +1060,25 @@ int main(int argc, char **argv)
            exe_abs, g_ed->tag, img.n_imports_resolved, img.n_imports_stubbed, img.entry, RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI);
     iat_override("GetModuleHandleA", my_GetModuleHandleA);
     iat_override("GetModuleFileNameA", my_GetModuleFileNameA);
-    iat_try("SetUnhandledExceptionFilter", my_SetUnhandledExceptionFilter);
     iat_override("ExitProcess", my_ExitProcess);
     g_cmdline = rh_fixed_alloc(MAX_PATH + 8);
     snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\ys6_win_dx9.exe\"", g_gamedir_abs);
+    iat_override("GetCommandLineA", my_GetCommandLineA);   /* retail's own command line, as if it were launched */
+    if (O.live) {
+#ifdef RH_PRODUCT
+        rh_product_install();
+#endif
+        rh_thread_install();   /* the sound thread as a fiber (rh_thread.c: real sleeps / timers / ids when live) */
+        rh_d3d_install(rh_boundary);
+        O.no_coro = 1;         /* the boundary work inline in Present: no host stack to switch to */
+        O.scrub_kb = 0;
+        goto hooks;
+    }
+    iat_try("SetUnhandledExceptionFilter", my_SetUnhandledExceptionFilter);
     static const char envA[] = "SystemRoot=C:\\Windows\0\0";
     static const WCHAR envW[] = L"SystemRoot=C:\\Windows\0\0";
     g_envA = rh_fixed_alloc(sizeof envA); memcpy(g_envA, envA, sizeof envA);
     g_envW = rh_fixed_alloc(sizeof envW); memcpy(g_envW, envW, sizeof envW);
-    iat_override("GetCommandLineA", my_GetCommandLineA);
     iat_try("GetEnvironmentStrings", my_GetEnvironmentStrings);
     iat_try("GetEnvironmentStringsW", my_GetEnvironmentStringsW);
     iat_try("FreeEnvironmentStringsA", my_FreeEnvironmentStringsA);
@@ -1094,9 +1144,13 @@ int main(int argc, char **argv)
     if (!O.no_uninit && !O.standalone) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install(0));
     if (!O.no_uninit && O.standalone) rh_log("uninit-fix: the standalone reserves %d site(s)' stub room\n", rh_uninit_install(1));
     rh_log("stub page: top %p before the hooks\n", (void *)rh_fixed_code(NULL, 0));
+hooks:
     rh_hooks_install();
+#ifndef RH_PRODUCT
     if (O.coverage) cov_install();
+#endif
     AddVectoredExceptionHandler(0, fault_veh);   /* last: after the savestate tracker's, the traps', the watchpoints' */
+#ifndef RH_PRODUCT
     if (g_nw) {
         AddVectoredExceptionHandler(1, watch_veh);
         watch_arm_due();   /* @0: armed before retail's entry (boot-time writes) */
@@ -1105,13 +1159,14 @@ int main(int argc, char **argv)
         AddVectoredExceptionHandler(1, trap_veh);
         for (int i = 0; i < g_ntrap; i++) { g_torig[i] = G8(g_tva[i]); G8(g_tva[i]) = 0xCC; }
     }
+#endif
     {   /* fiber-switching / host-only thread overrides must run on the caller's stack */
         int k = 0; while (rh_scrub_skip[k]) k++;
         for (int i = 0; rh_thread_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_thread_noscrub[i];
         for (int i = 0; rh_handles_noscrub[i] && k < 63; i++) rh_scrub_skip[k++] = rh_handles_noscrub[i];
         rh_scrub_skip[k] = NULL;
     }
-    if (O.headless) {   /* savestates: the import wrappers that touch before a kernel write, every host module's state */
+    if (O.headless && !O.live) {   /* savestates: the import wrappers that touch before a kernel write, every host module's state */
         rh_snap_install();
         rh_snap_register("frame", (void *)&g_frame, sizeof g_frame);
         rh_snap_register("calls_since_present", &g_calls_since_present, sizeof g_calls_since_present);
@@ -1124,7 +1179,7 @@ int main(int argc, char **argv)
         rh_thread_snapreg(); rh_hooks_snapreg(); rh_dev_snapreg();
         if (!O.no_arena) rh_snap_module("heap", rh_heap_meta_save, rh_heap_snap_restore, rh_heap_meta_free);
     }
-    if (!O.standalone) {
+    if (!O.standalone && !O.live) {
         rh_scrub_after_install();                     /* retail entry points that run system COM code on its stack */
         rh_scrub_before_install();                    /* retail call sites the port's gates mirror */
     }
@@ -1138,8 +1193,8 @@ int main(int argc, char **argv)
            O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx, O.headless);
     if (O.standalone || O.survey) rh_sa_install(exe_abs, &img);   /* last patch: seal + audit + the trap / the survey's traps */
     host_stack_init();
-    rh_dinput_frame(0);
-    if (!O.record && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
+    if (!O.live) rh_dinput_frame(0);
+    if (!O.record && !O.live && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
     call_on_stack((void *)(uintptr_t)img.entry, NULL, MAIN_STACK_LO, MAIN_STACK_HI - 192);   /* CRT entry: never returns */
     finish("entry-returned");
     return 0;
