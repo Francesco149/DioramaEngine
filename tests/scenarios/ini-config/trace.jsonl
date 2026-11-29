@@ -1,0 +1,8 @@
+# quit-title's play from a full ini: every key config_dx9.exe writes (its strings: [kernel] [game] [renderer] [audio]
+# [input], the 34 Assign{…} rows) at the values it writes for an untouched configuration (the game's own defaults: 0x406960,
+# rd_cfg_defaults 0x4d2c90, the key table's default binds 0x569b98 by name), plus the [game] keys the shutdown writes back;
+# windowed 640×480 on Device 0 / Adapter 0 with a zero DeviceIdentifier (accepted: rd_validate) so the gate keeps its
+# device. profile/ys6_win.ini = the start (CRLF, as retail writes)
+{"meta": {"edition": "dx9"}}
+{"savefile": "profile"}
+{"inputs": "@scenario:quit-title"}

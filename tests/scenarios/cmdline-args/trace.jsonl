@@ -1,0 +1,7 @@
+# quit-title's play with a Steam-style command line: the game's path quoted with spaces in it (every real install:
+# "…\Program Files (x86)\Steam\steamapps\common\Ys VI\") and retail's own arguments "-R<state>" / "/r<state>" (the
+# command-line check 0x406270 → Steam's connection state 0x406210 per argument; no Steam: nothing). Every other run has
+# the gate's spaceless "C:\de-rhost\game\dx9\ys6_win_dx9.exe" alone (rhost --cmdline-hex; the product: the user's path)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"cmdline": "\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ys VI\\ys6_win_dx9.exe\" -R1 /r0  \"-R2\""}

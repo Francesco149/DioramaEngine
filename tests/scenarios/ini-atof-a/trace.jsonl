@@ -1,0 +1,7 @@
+# quit-title's play from its own written ini with the four float keys (ini_get_float 0x4c8f80 → atof 0x4fbc08) through
+# atof's paths: leading blanks + sign + exponent + junk, a point first + exponent, overflow (INF), a denormal; the shutdown
+# writes GammaValue back with "%0.8f" (-15.00000000)
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:quit-title"}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"GammaValue": "  -1.5e+1junk"}, "input": {"DeadZone": "+.000123E-2", "RunWalkThreshold": "1e400", "MouseSensitivity": "4.9e-324"}}}

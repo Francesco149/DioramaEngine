@@ -68,8 +68,14 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   calls, leg-17a). Gates: hybrid 1812 → 1854, 42/42 = pure; survey (leg-17a/b) 64 → 0, 476 gate targets all hooked;
   `corpus --check` 42/42; **gate record `corpus --check --standalone` 42/42 PASS + PROVEN (262/262)** at d15cce0 → `standalone_ready` = ready
   (the first full run: NOT PROVEN, 208 B of GoBoss7's tables transcribed → RETAIL_STATIC, rerun).
+- ✅ The user's environment (2026-11-29): the nightly crashed at frame 0 on any existing install (`GammaValue` → atof
+  0x4fbc08, unported; the corpus only booted from the template ini). VC9's atof ported (`src/crt_fltin.c`, 0 differences vs
+  retail over 2M strings; quirk #85), Steam's -R state 0x406210, rhost's hook stub page (overflowed at 2,041 hooks) fixed;
+  8 scenarios (`ini-retail`, `ini-config`, `ini-alt`, `ini-atof-a/-b`, `long-game-title`, `ta-records`, `cmdline-args`) +
+  `leg-18`; the coverage table: docs/plans/standalone.md step 7. Not covered: a gamepad, fullscreen / another GPU, a non-ASCII
+  profile path, a game over.
 - ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
-  send 0x4ba4f0; VC9's atof; atan2 / fmod special classes; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
+  send 0x4ba4f0; atan2 / fmod special classes; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
   core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
   transition draw, the re-hooks, funcid 278, the credits' start / end, the force feedback, the crash reporter; Lanaluna's actor summons need Nightmare or
   < ½ HP at the slam (a save-patch scenario option would do it).

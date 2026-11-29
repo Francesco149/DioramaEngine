@@ -156,6 +156,41 @@ PROVEN at a51a04c, `standalone_ready --built` = ready. The proof: `tools/standal
    exe + every run's audit; `--no-record`). Checked against dry-run records in a scratch clone (no record / NOT PROVEN /
    stale → not ready; PROVEN + fresh → ready; `--built` needs the exe).
 
+7. ☑ The user's environment (2026-11-29: the nightly crashed at boot for every existing install). Cause, confirmed: the
+   product stopped at frame 0 with "reached retail code at 004fbc08" (CRT atof) — the ini's float getter 0x4c8f80 reads
+   `GammaValue` (+ DeadZone / RunWalkThreshold / MouseSensitivity), which retail's shutdown writes back (`%0.8f`) and every
+   real `ys6_win.ini` has; every scenario booted from the template ini (no float key), so the gate never reached it. Same
+   trap under the gate: `ini-retail` with RHOST_DROP_HOOKS=crt_atof,… → "reached retail code at 004fbc08 … frame 0".
+   Ported: VC9's atof whole (`src/crt_fltin.c` + `crt_ctype.c`, rows `crt_atof` (fret) / `crt_atof_l` (fret) / `crt_fltin2` /
+   `crt_strgtold12_l` / `crt_mtold12` / `crt_ld12tod`; `crt_ld12.h` shared with printf's), 0 differences vs retail over 2M
+   strings (docs/findings/msvc-crt.md "atof", quirk #85); gtables / strutil's atof through it too (crt-atof retired); Steam's
+   connection state 0x406210 (`net_state`, gboot.c: a "-R" argument). Found on the way: rhost's entry-stub code page (64 KB)
+   held 2,040 hooks — the 2,043rd ran past it (random crashes at setup, the product included): 256 KB + a check.
+   New scenarios (all = pure in hybrid and standalone): `ini-retail`, `ini-config`, `ini-alt`, `ini-atof-a`, `ini-atof-b`,
+   `long-game-title`, `ta-records`, `cmdline-args` (below).
+
+### The user's environment: what the corpus covers (2026-11-29)
+| input | covered by | not covered / why |
+|---|---|---|
+| `ys6_win.ini` as retail writes it (the shutdown's write-back) | `ini-retail` (quit-title's written ini), `long-game-title` (leg-17b's, 1280×720), `quit-*` (written at the end) | — |
+| every key config_dx9.exe writes, at its untouched values | `ini-config` (profile/ys6_win.ini: [kernel] [game] [renderer] [audio] [input] + 34 quoted `Assign{…}`, the zero DeviceIdentifier) | config_dx9.exe itself could not be driven headlessly (a custom-drawn window, no controls; the desktop was in use): its keys from its strings, its values = the game's defaults (0x406960, 0x4d2c90, the default binds 0x569b98 by name) |
+| every switch away from its default, out-of-range / invalid values | `ini-alt` (archives by file, no movies, vorbisfile, software sound buffers, no BGM, reverb, software VP, triple buffer, MSAA 2, 16-bit back buffer, stretch, low-res textures / shadows, no shaders / mipmaps / shadows, gamma on, high-res text, frame clamps, priority / affinity masks, WindowPosX/Y −1 (quirk #77), volumes −5 / 99999, a remapped / empty / unknown / unquoted key, [debug] NoInitializeGameCtrl, a SJIS PlayerName); `ini-atof-b` (strtol junk / hex / overflow in the volumes and clamps); `quit-title-reverb` / `-sstp` / `-fps1` / `-fps2`; `field-combat-720p` / `-5x4` | Windowed=0 (fullscreen on the runner's desktop), a DeviceIdentifier of another GPU (rd_validate's reset → fullscreen defaults), IniVersion ≠ 0x103 (the whole ini ignored → fullscreen), TextFilter_Dictionary naming a file: not run (fullscreen would take the owner's desktop; the dictionary's loader 0x4486f0 + str_subst_* are ported and shadow-verified) |
+| the float keys' parse | `ini-atof-a` / `-b` (blanks + sign + exponent + junk, a point first, INF, a denormal, "1e", hex, 25+ digits, "-0"; GammaValue INF written back as `1.#INF0000`); `tools/crtdiff` (2M strings vs retail) | — |
+| common.ini | the gate: the pristine one (UserProfileHere=0, BaseDir "": AppData); live: `standalone-play` (UserProfileHere=1) | BaseDir ≠ "" (never set by the installer) |
+| command-line arguments | the gate: the quoted exe path alone; `cmdline-args` (a quoted path with spaces as Steam's, `-R1 /r0 "-R2"`: 0x406270 → 0x406210) | the product passes the game only its own exe path (rhost.c g_cmdline): the user's arguments go to the product. A bad argument → RuntimeError → PORT-DEBT rterror-report (error path) |
+| a save directory from a long game | `long-game-title` (leg-17b's 38 slots, all 8 Load pages, record.ta2, the clear flag's title); every leg loads a save | — |
+| time-attack records | `ta-records` (record.ta with a time, decoded at boot, the ranking), `long-game-title` (record.ta2), `time-attack` (written) | recordc.ta / recordc.ta2 (Catastrophe's) present at boot |
+| the screenshot folder | `screenshot` (the hand-off to `config.exe -s`) | the folder / numbering are config.exe's (Falcom's tool, its own process): no port code reads them |
+| DirectInput devices (gamepad) | — | rhost's scripted DirectInput has no game controller (EnumDevices(GAMECTRL) → none): the pad's enumeration callbacks, open, force feedback and per-frame state reading are ported (hooked: pad_enum_dev / pad_enum_axis / pad_fx_*) but never run under the gate — a pad user runs unverified code (no unhooked gate target on that path: static scan below) |
+| multiple monitors / window position | WindowPosX/Y = −1 read (`ini-alt`), written back (quirk #77) | a second adapter (Adapter=1): the box has one; an out-of-range Adapter is clamped (rd_enum_clamp, ported) |
+| a non-ASCII profile path | — | rhost's AppData redirect is the run dir (ASCII). Paths go through retail's own mbs code under the ACP's tables (ported: _mbschr / _mbsrchr; ACP 1252 here): a name the ACP cannot hold breaks retail the same way |
+
+Static scan (2026-11-29): the literal `gate_call(0x…)` targets in `tools/rhost` that no row hooks — 0x406210 (ported now),
+the ini's bad_alloc / throw / erase error paths (0x406550, 0x4f69fe, 0x4f72f8, 0x4093b0), Steam / Galaxy (0x43d080,
+0x49ebe0, 0x4c00d0: the product hides both DLLs), SSTP's send 0x4ba4f0 (PORT-DEBT sstp-send), NT 5's heap touch 0x4cfc20,
+vector-too-long 0x4dc530, and 0x437790 (the game over: a dead gate — its callers call the port `game_over` directly; no
+scenario dies, so the game over itself is unverified).
+
 ## Data documentation (parallel track)
 `docs/formats/` has the archive, save and model formats. Next, from the code already ported (each verified against the
 exe): maps (`.YCO` collision, `.SOB` objects, `S_BOXn.XSO` chest scripts — the drivers parse these already), the

@@ -1,0 +1,7 @@
+# quit-title's play from the ini retail itself writes: quit-title's end profile = its shutdown's write-back (0x4086c0 /
+# 0x4084c0: [renderer] ShowFPS, GammaValue=1.00000000, [kernel] WindowPosX/Y, [game] …, [audio], [input]). Every other
+# scenario boots from the template ini (no float key): the 2026-11-29 product crash — GammaValue → ini_get_float 0x4c8f80 →
+# atof 0x4fbc08, unported — was invisible to the gate. Boot → title → Exit → the ini written back again
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:quit-title"}
+{"inputs": "@scenario:quit-title"}

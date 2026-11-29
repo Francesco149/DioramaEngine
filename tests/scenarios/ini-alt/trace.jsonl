@@ -1,0 +1,9 @@
+# quit-title's play from a full ini with every switch away from its default (profile/ys6_win.ini): the archives read
+# by file (AccessArchiveViaMemoryMappedFile=0), no movies, vorbisfile instead of wuvorbis, software sound buffers, no BGM,
+# reverb, software vertex processing, triple buffer, multisampling, 32-bit back buffer, stretch, low-res textures / shadows,
+# no shaders / mipmaps / shadows, gamma on (1.2), high-res text, frame-rate clamps, priority / affinity masks, WindowPosX/Y
+# −1 (quirk #77: what the product writes), out-of-range volumes, a remapped / unbound / unknown key, [debug]
+# NoInitializeGameCtrl, a SJIS PlayerName
+{"meta": {"edition": "dx9"}}
+{"savefile": "profile"}
+{"inputs": "@scenario:quit-title"}

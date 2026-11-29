@@ -1,0 +1,7 @@
+# quit-title's play from its own written ini, the float keys' other atof paths: an exponent with no digits ("1e"),
+# hex (atof stops at the x), 25+ digits (the 24th-digit bump) with a negative exponent, "-0"; GammaValue = 1e999 (INF:
+# "%0.8f" writes 1.#INF0000 back); integer keys with junk / hex / huge values (strtol: [audio] volumes, [kernel] clamps)
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:quit-title"}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"GammaValue": "1e999"}, "input": {"DeadZone": "1e", "RunWalkThreshold": " \t0x10", "MouseSensitivity": "99999999999999999999999995.5e-26", "DoubleClickFrame": "-0"}, "audio": {"BgmVolume": "abc", "EffectVolume": "0x200"}, "kernel": {"ClampInternalFrameRateMin": "99999999999", "ClampInternalFrameRateMax": "-7"}}}

@@ -1,0 +1,28 @@
+# boot with the time attack's records file from a real run (time-attack's end profile: record.ta with times, 6 saves) and
+# the clear flag: the title's Time Attack (cursor Load Game → Down) → its ranking (the records decoded at boot: 0x440e90
+# record.ta present, record.ta2 / recordc.* absent) → cancel → Exit → the ini written back
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:time-attack"}
+{"ini": {"game": {"GameClearFlag": "1"}}}
+{"frame": 1, "keys": []}
+{"frame": 504, "keys": [208]}
+{"frame": 505, "keys": []}
+{"frame": 515, "keys": [44]}
+{"frame": 516, "keys": []}
+{"frame": 605, "keys": [208]}
+{"frame": 606, "keys": []}
+{"frame": 617, "keys": [208]}
+{"frame": 618, "keys": []}
+{"frame": 629, "keys": [208]}
+{"frame": 630, "keys": []}
+{"frame": 641, "keys": [208]}
+{"frame": 642, "keys": []}
+{"frame": 653, "keys": [45]}
+{"frame": 654, "keys": []}
+{"frame": 713, "keys": [208]}
+{"frame": 714, "keys": []}
+{"frame": 725, "keys": [208]}
+{"frame": 726, "keys": []}
+{"frame": 737, "keys": [44]}
+{"frame": 738, "keys": []}
+{"end": 737}
