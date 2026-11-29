@@ -73,7 +73,9 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   retail over 2M strings; quirk #85), Steam's -R state 0x406210, rhost's hook stub page (overflowed at 2,041 hooks) fixed;
   8 scenarios (`ini-retail`, `ini-config`, `ini-alt`, `ini-atof-a/-b`, `long-game-title`, `ta-records`, `cmdline-args`) +
   `leg-18`; the coverage table: docs/plans/standalone.md step 7. Not covered: a gamepad, fullscreen / another GPU, a non-ASCII
-  profile path, a game over.
+  profile path, a game over. **Gate record: `corpus --check --standalone` 51/51 PASS + PROVEN** (leg-18 included); `corpus
+  --check` 51/51; hybrid 1860 → 51/51 = pure; host tests 66; build_all green. Live (product, own dir, not --fresh): the
+  retail-written ini and the config_dx9-style ini each boot → title → New Game → the opening / the beach, audit OK.
 - ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
   send 0x4ba4f0; atan2 / fmod special classes; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
   core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
