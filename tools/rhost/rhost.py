@@ -704,9 +704,9 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
 
 
 def crt_hooks():
-    """the ported CRT's rows (rh_msvccrt_rows.h: name, batch); RHOST_CRT_BATCH (default: the batches the hybrid has passed) caps the batch"""
+    """the ported CRT's rows (rh_msvccrt_rows.h: name, batch); RHOST_CRT_BATCH (default 3 = all; the hybrid passed each) caps the batch"""
     rows = re.findall(r'\{ "(crt_\w+)", 0x[0-9a-f]+u, \w+, (\d) \}', open(os.path.join(HERE, "rh_msvccrt_rows.h")).read())
-    cap = int(os.environ.get("RHOST_CRT_BATCH", "2"))
+    cap = int(os.environ.get("RHOST_CRT_BATCH", "3"))
     return [n for n, b in rows if int(b) <= cap]
 
 

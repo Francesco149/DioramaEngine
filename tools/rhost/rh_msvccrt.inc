@@ -5,7 +5,7 @@
  * CreateThread's _threadstartex, EnumSystemLocalesA's procs) and _exit stay the ports' own; the hybrid passes retail's
  * VAs (what retail itself passes; their rows land on the ports). The rows: rh_msvccrt_rows.h, dispatched by rep_msvccrt.
  * Gates (context GC_CRTENTRY = the PE entry's ESP E; __tmainCRTStartup is entered by `jmp` at E; __SEH_prolog4(0x58):
- * its body ESP E − 0x7c — spdelta does not model __SEH_prolog4's frame): WinMain 0x4fc6eb (4 arguments, sp E − 0x7c),
+ * its body ESP E − 0x7c): WinMain 0x4fc6eb (4 arguments, sp E − 0x7c),
  * _cinit (entered at E − 0x84) → _initterm_e (E − 0x94; its `call ecx` 0x4f6d01 at E − 0x9c) / _initterm (E − 0x90; its
  * `call eax` 0x4f6cdd at E − 0x98). An entry hook entered off retail's stack (E below RETAIL_STACK_LO): plain calls. */
 #include "crt_core.h"
@@ -282,7 +282,7 @@ static int WINAPI b_mc_winmain(HINSTANCE h, HINSTANCE p, LPSTR cmd, int show)
     g_mcg[0]++;
     if (!e) return ((int (WINAPI *)(HINSTANCE, HINSTANCE, LPSTR, int))(uintptr_t)0x40abe0u)(h, p, cmd, show);
     const uint32_t a[4] = { A(h), A(p), A(cmd), (uint32_t)show };
-    return (int)gate_call(0x40abe0u, e - 0x7cu + 16u, 0, a, 4);
+    return (int)gate_call(0x40abe0u, e - 0x7cu, 0, a, 4);   /* the body ESP: the arguments below it */
 }
 static uint32_t b_mc_xc(uint32_t va)   /* _initterm's `call eax` 0x4f6cdd (the __xc table, from _cinit) */
 {

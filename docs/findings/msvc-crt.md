@@ -33,6 +33,18 @@ to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into ga
   - 20 locale helpers and 5 stdio helpers (listed in the sub-sections below).
 - Not ported: `__security_check_cookie` 0x4f6435 (lib=0). It is a compiler helper; gcc code has no /GS checks.
 
+## Integration (2026-11-29): what the hybrid's state diff found
+- `__onexitbegin` / `__onexitend` are **0x5e896c / 0x5e8968** (`_initonexit` encodes into 0x5e896c first and copies it; `_onexit`
+  appends at the decoded 0x5e8968). Swapped, the atexit table's two pointers were the only differing dwords.
+- **Stack addresses in the heap.** `__get_qualified_locale` stores pointers into `_expandlocale`'s LC_STRINGS (ebp − 0x94 =
+  its entry ESP − 0x98) in the ptd's `_setloc_struct` (pchLanguage / pchCountry, ptd + 0x9c / + 0xa0): dangling after the call,
+  but hashed. The port keeps that buffer at retail's address — setlocale's row passes its entry ESP (`g_crt_setlocale_esp`),
+  the chain: nolock E − 0x40 (`__SEH_prolog4(0x14)`), its `_expandlocale` − 0xc4, `_setlocale_set_cat` − 0xb0 → its
+  `_expandlocale` − 0x1ec. strtok's ptd + 0x18 (a stack buffer of WinMain's tree) likewise follows retail's ESP.
+- **`__SEH_prolog4(S)`**: body ESP = entry − 0x24 − S (`tools/ida/spdelta.py` models it since 2026-11-29; before, its depths
+  inside such functions lacked S + 0x1c). `__tmainCRTStartup` (S 0x58): body E − 0x7c — WinMain's gate puts its 4 arguments below
+  that; `_cinit` at E − 0x84, `_initterm` E − 0x90 (`call eax` at E − 0x98), `_initterm_e` E − 0x94 (`call ecx` at E − 0x9c).
+
 ## The heap
 Retail's heap is the **system heap**, not the small-block heap:
 - `_heap_init` 0x50e45f (48 B) is `HeapCreate(mt == 0, 0x1000, 0)` → `_crtheap` 0x5e759c, then `__active_heap` 0x5e780c = 1 unconditionally. VC9's `__heap_select` / `_GetLinkerVersion` / V6 checks are not in the exe, and nothing else writes 0x5e780c (data_xrefs).

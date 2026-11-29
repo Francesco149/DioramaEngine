@@ -522,5 +522,26 @@
  },
  "starlight_medal": {
   "expr": "s32(0x579ac8 + 4*36)"
+ },
+ "lana": {
+  "expr": "u32(u32(0x559d38+6*0x24+8)) if u32(0x559d38+6*0x24+0xc) else 0"
+ },
+ "lana_hp": {
+  "expr": "f32(lana+0xd8) if lana else -1"
+ },
+ "lana_x": {
+  "expr": "f32(lana+0x50) if lana else 0"
+ },
+ "lana_z": {
+  "expr": "f32(lana+0x58) if lana else 0"
+ },
+ "lana_yaw": {
+  "expr": "f32(lana+0x254) if lana else 0"
+ },
+ "pyaw": {
+  "expr": "f32(player+0x3fc) if player else 0"
+ },
+ "lana_behind": {
+  "expr": "abs(atan2(sin(pyaw - lana_yaw), cos(pyaw - lana_yaw))) < 1.047"
  }
 }

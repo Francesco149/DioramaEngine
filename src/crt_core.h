@@ -274,7 +274,8 @@ DWORD WINAPI crt_threadstartex(void *ptd);   /* FUN_004fd308 */
 __attribute__((noreturn)) void crt_endthreadex(uint32_t code);   /* FUN_004fd28a */
 
 /* ---- the OS calls, one field per retail call site: site → [IAT slot] import; depth below the function's entry ESP
- * (tools/ida/spdelta.py). A register-loaded slot (mov reg, [IAT]; call reg …) is one field for all its calls. ---- */
+ * (tools/ida/spdelta.py; the depths inside __SEH_prolog4 functions were taken before spdelta modelled its frame: add
+ * S + 0x1c there). A register-loaded slot (mov reg, [IAT]; call reg …) is one field for all its calls. ---- */
 typedef struct crt_core_calls {
     /* 0x50e45f _heap_init */
     HANDLE (WINAPI *hi_create)(DWORD, SIZE_T, SIZE_T);        /* 0x50e474 → [0x52b0c4] HeapCreate (mt == 0, 0x1000, 0); 0x10 */
@@ -368,8 +369,7 @@ typedef struct crt_core_calls {
     /* 0x4fc5dd __tmainCRTStartup */
     void (WINAPI *st_startinfo)(LPSTARTUPINFOA);              /* 0x4fc5f2 → [0x52b254] GetStartupInfoA; 0xc */
     LPSTR (WINAPI *st_cmdline)(void);                         /* 0x4fc687 → [0x52b258] GetCommandLineA; 8 */
-    int (WINAPI *st_winmain)(HINSTANCE, HINSTANCE, LPSTR, int);   /* 0x4fc6eb → 0x40abe0 WinMain (game code); 0x18 (spdelta:
-                                                               * it does not model __SEH_prolog4's frame — real 0x8c) */
+    int (WINAPI *st_winmain)(HINSTANCE, HINSTANCE, LPSTR, int);   /* 0x4fc6eb → 0x40abe0 WinMain (game code); 0x8c */
     /* 0x4fc75b the entry */
     void (*ep_cookie)(void);                                  /* 0x4fc75b → 0x511b89 __security_init_cookie (rhost: its
                                                                * my_security_init_cookie — the default cookie kept) */
