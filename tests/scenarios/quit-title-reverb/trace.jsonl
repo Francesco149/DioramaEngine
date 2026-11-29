@@ -1,0 +1,6 @@
+# quit-title's play with ini audio.Reverb = 1: DirectSound's init 0x4d6570 runs the EAX listener's init 0x4eee40 (the probe
+# 0x4eeb10: a static 3D buffer, its 3D interface; rhost's silent DSound8 has no IKsPropertySet → EAX level 0, the census
+# 0x4eee00 answers E_FAIL); the shutdown's EAX cleanup 0x4eefe0 with that listener. Every other run has Reverb = 0
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"audio": {"Reverb": 1}}}

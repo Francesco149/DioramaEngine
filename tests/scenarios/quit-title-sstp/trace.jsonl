@@ -1,0 +1,5 @@
+# quit-title's play with ini [kernel] SSTPEnable = 1: the engine ini 0x4068e0 asks SSTP's detection 0x4ba200 (the mutexes
+# "sakura" / "ssp": none on the box → 0, so no address 0x406150 and no SSTP send). Every other run has SSTPEnable = 0
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"kernel": {"SSTPEnable": 1}}}

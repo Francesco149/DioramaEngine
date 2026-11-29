@@ -1,0 +1,104 @@
+{"meta": {"edition": "dx9", "rd": true}}
+{"savefile": "@scenario:leg-15"}
+# rhost trace (rd movie: ericcil-lightning: rd run lightning): DIK levels per Present, from boot
+{"frame": 1, "keys": []}
+{"frame": 468, "keys": [44]}
+{"frame": 469, "keys": []}
+{"frame": 480, "keys": [44]}
+{"frame": 481, "keys": []}
+{"frame": 496, "keys": [205]}
+{"frame": 497, "keys": []}
+{"frame": 504, "keys": [205]}
+{"frame": 505, "keys": []}
+{"frame": 512, "keys": [205]}
+{"frame": 513, "keys": []}
+{"frame": 520, "keys": [208]}
+{"frame": 521, "keys": []}
+{"frame": 528, "keys": [208]}
+{"frame": 529, "keys": []}
+{"frame": 536, "keys": [208]}
+{"frame": 537, "keys": []}
+{"frame": 544, "keys": [208]}
+{"frame": 545, "keys": []}
+{"frame": 552, "keys": [208]}
+{"frame": 553, "keys": []}
+{"frame": 560, "keys": [208]}
+{"frame": 561, "keys": []}
+{"frame": 568, "keys": [208]}
+{"frame": 569, "keys": []}
+{"frame": 576, "keys": [44]}
+{"frame": 577, "keys": []}
+{"frame": 588, "keys": [44]}
+{"frame": 589, "keys": []}
+{"frame": 650, "keys": [4]}
+{"frame": 651, "keys": []}
+{"frame": 771, "keys": [200]}
+{"frame": 791, "keys": []}
+{"frame": 3651, "keys": [46]}
+{"frame": 3653, "keys": []}
+{"frame": 3803, "keys": [208]}
+{"frame": 4002, "keys": [203, 208]}
+{"frame": 4017, "keys": []}
+{"frame": 6651, "keys": [208]}
+{"frame": 6786, "keys": [203, 208]}
+{"frame": 6787, "keys": [208]}
+{"frame": 6788, "keys": [203, 208]}
+{"frame": 6789, "keys": [208]}
+{"frame": 6790, "keys": [203, 208]}
+{"frame": 6791, "keys": [208]}
+{"frame": 6792, "keys": [203, 208]}
+{"frame": 6793, "keys": [208]}
+{"frame": 6794, "keys": [203, 208]}
+{"frame": 6795, "keys": [208]}
+{"frame": 6796, "keys": [203, 208]}
+{"frame": 6797, "keys": [208]}
+{"frame": 6798, "keys": [203, 208]}
+{"frame": 6799, "keys": [208]}
+{"frame": 6800, "keys": [203, 208]}
+{"frame": 6801, "keys": [208]}
+{"frame": 6802, "keys": [203, 208]}
+{"frame": 6803, "keys": [208]}
+{"frame": 6804, "keys": [203]}
+{"frame": 6808, "keys": [203, 208]}
+{"frame": 6809, "keys": [203]}
+{"frame": 6810, "keys": [203, 208]}
+{"frame": 6811, "keys": [203]}
+{"frame": 6812, "keys": [203, 208]}
+{"frame": 6813, "keys": [203]}
+{"frame": 6814, "keys": [203, 208]}
+{"frame": 6815, "keys": [203]}
+{"frame": 6816, "keys": [203, 208]}
+{"frame": 6817, "keys": [203]}
+{"frame": 6818, "keys": [203, 208]}
+{"frame": 6819, "keys": [203]}
+{"frame": 6820, "keys": []}
+{"frame": 6854, "keys": [45, 203]}
+{"frame": 6870, "keys": [203]}
+{"frame": 6884, "keys": []}
+{"frame": 6914, "keys": [203]}
+{"frame": 6918, "keys": [203, 208]}
+{"frame": 6919, "keys": [203]}
+{"frame": 6920, "keys": [203, 208]}
+{"frame": 6921, "keys": [203]}
+{"frame": 6922, "keys": [203, 208]}
+{"frame": 6923, "keys": [203]}
+{"frame": 6924, "keys": [203, 208]}
+{"frame": 6925, "keys": [203]}
+{"frame": 6926, "keys": [203, 208]}
+{"frame": 6927, "keys": [203]}
+{"frame": 6928, "keys": [203, 208]}
+{"frame": 6929, "keys": [203]}
+{"frame": 6930, "keys": [203, 208]}
+{"frame": 6931, "keys": [203]}
+{"frame": 6932, "keys": [203, 208]}
+{"frame": 6933, "keys": [203]}
+{"frame": 6934, "keys": [203, 208]}
+{"frame": 6935, "keys": [203]}
+{"frame": 6936, "keys": [203, 208]}
+{"frame": 6937, "keys": [203]}
+{"frame": 6938, "keys": [203, 208]}
+{"frame": 6956, "keys": [203]}
+{"frame": 6960, "keys": [46]}
+{"frame": 6962, "keys": []}
+{"frame": 7172, "keys": []}
+{"end": 7172}

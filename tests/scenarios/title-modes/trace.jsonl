@@ -1,0 +1,37 @@
+{"meta": {"edition": "dx9", "rd": true}}
+{"savefile": "@fresh"}
+# rhost trace (rd movie: title-modes: rd run picks): DIK levels per Present, from boot
+# title (fresh) → New Game → Normal → the mode picker 0x4992a0 → Cancel (0x499410: the difficulty picker again, cursor on
+# Normal) → Cancel (0x498470: back to the main menu, f672) → New Game → Hard (f804) → Catastrophe Mode (0x499250, f844:
+# 0x57a014 = 1) → map 33, the Catastrophe opening to f2373
+{"frame": 1, "keys": []}
+{"frame": 503, "keys": [44]}
+{"frame": 504, "keys": []}
+{"frame": 564, "keys": [44]}
+{"frame": 565, "keys": []}
+{"frame": 595, "keys": [208]}
+{"frame": 596, "keys": []}
+{"frame": 604, "keys": [208]}
+{"frame": 605, "keys": []}
+{"frame": 613, "keys": [44]}
+{"frame": 614, "keys": []}
+{"frame": 644, "keys": [208]}
+{"frame": 645, "keys": []}
+{"frame": 653, "keys": [208]}
+{"frame": 654, "keys": []}
+{"frame": 662, "keys": [208]}
+{"frame": 663, "keys": []}
+{"frame": 671, "keys": [44]}
+{"frame": 672, "keys": []}
+{"frame": 732, "keys": [44]}
+{"frame": 733, "keys": []}
+{"frame": 793, "keys": [208]}
+{"frame": 794, "keys": []}
+{"frame": 802, "keys": [44]}
+{"frame": 803, "keys": []}
+{"frame": 833, "keys": [208]}
+{"frame": 834, "keys": []}
+{"frame": 842, "keys": [44]}
+{"frame": 843, "keys": []}
+{"frame": 2373, "keys": []}
+{"end": 2373}

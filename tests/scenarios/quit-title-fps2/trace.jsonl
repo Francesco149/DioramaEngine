@@ -1,0 +1,5 @@
+# quit-title's play with ini [renderer] ShowFPS = 2: the game's update queues the FPS readout's record 0x437440 every frame
+# (1: "FPS: n"; 2: "FPS: n" + the device description). Every other run has ShowFPS = 0
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"ShowFPS": 2}}}
