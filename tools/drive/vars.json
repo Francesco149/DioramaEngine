@@ -376,7 +376,7 @@
  },
  "gaposdhala_done": {
   "expr": "s32(0x579ecc) == 1",
-  "note": "global flag 257 (0x579ac8 + 4*257): set the frame Gaposdhala (map 29 'Flower Room', the boss = actor kind 70, 1816 HP / STR 192 / DEF 179 on Normal; boss_on is already 1 on entering 29) dies: bosshp 13 -> 0 and boss_on 1 -> 0 on the same frame (leg07b f51133); flag 258 (0x579ed0) follows one frame later. ram mark/diff of 0x579ac8..0x57a000 across the fight: only these, boss_on, emel, the kill counter 0x579d10 and 0x579d0c changed [RD leg07]"
+  "note": "global flag 257 (0x579ac8 + 4*257): set the frame Gaposdhala (map 29 'Flower Room', kind 70, 1816 HP / STR 192 / DEF 179 Normal; boss_on already 1 on entering 29) dies: bosshp 13 -> 0 and boss_on 1 -> 0 on the same frame (leg07b f51133); flag 258 (0x579ed0) one frame later [RD leg07]. CAUTION [RD leg18]: 257 is the room's boss-dead flag, cleared once Gaposasura replaces Gaposdhala (0 in leg 16's save No.34) and set again by Gaposasura's kill (+ flag 259, not 258; leg18 f15920)"
  },
  "gapos": {
   "expr": "u32(u32(0x559d38+5*0x24+8)) if u32(0x559d38+5*0x24+0xc) else 0",
@@ -432,7 +432,7 @@
  },
  "noodollon_done": {
   "expr": "s32(0x579ee4) == 1",
-  "note": "global flag 263 (0x579ac8 + 4*263): set the frame Noodollon dies (map 183 'Cavern Big Slide Room', S exit of 182's S segment; the boss = plain actor kind 52, 1610 HP Normal; boss_on 1 -> 0 the same frame, flag 264 the next) [RD leg09b f33712, flags 255..300 compared across the kill]"
+  "note": "global flag 263 (0x579ac8 + 4*263): set the frame Noodollon dies (map 183 'Cavern Big Slide Room', S exit of 182's S segment; plain actor kind 52, 1610 HP Normal; boss_on 1 -> 0 the same frame, flag 264 the next) [RD leg09b f33712]. CAUTION [RD leg18]: the room's boss-dead flag, 0 again once Deadollon is there (save No.34) and set by Deadollon's kill (+ flag 265; leg18 f25120)"
  },
  "acc_slots": {
   "expr": "s32(0x579c54)",
@@ -778,5 +778,53 @@
  "game_clear": {
   "expr": "u8(0x578c0e) >= 1",
   "note": "ini GameClearFlag (0x578c0e, = clearflag) set by the ending script (funcid -> 0x40c2b0: 1 Normal / 2 Hard / 3 Nightmare by 0x579c2c, + GameFirstPlay 0x578c0d = 1) in map 10 'Village ED' (leg17b f39738); 0 in every save-started run before [RD leg17]"
+ },
+ "emelas_crown": {
+  "expr": "s32(0x579ac8 + 4*40)",
+  "note": "item 40 'Emelas Crown' count (0x579ac8 + 4*40; -1 never held; name 0x57dc08 + 184*40): Gaposasura's reward (Max HP +50%) [RD leg18]"
+ },
+ "emelas_guard": {
+  "expr": "s32(0x579ac8 + 4*39)",
+  "note": "item 39 'Emelas Guards' count (0x579ac8 + 4*39; -1 never held; name 0x57dc08 + 184*39 = 'Emelas Guards'): Deadollon's room box_01 (DEF +5, regen standing still) [RD leg18]"
+ },
+ "gsura": {
+  "expr": "(u32(u32(0x559d38+8)+4) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 81) else (u32(u32(0x559d38+8)+8) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 81) else 0))",
+  "note": "Gaposasura = plain actor kind 81 CAST_M770 (actor pool 0x559d38 live[1] or [2]; +0x164 kind), map 29 'Flower Room' (W exit of 27); 0 when absent [RD leg18]"
+ },
+ "gsura_hp": {
+  "expr": "f32(gsura+0xd8) if gsura else -1",
+  "note": "Gaposasura HP (+0xD8 = bosshp; 2462 Normal) [RD leg18]"
+ },
+ "gsura_mot": {
+  "expr": "s32(gsura+0x8e8) if gsura else -1",
+  "note": "Gaposasura motion id (actor +0x8e8) [RD leg18]"
+ },
+ "deado": {
+  "expr": "(u32(u32(0x559d38+8)+4) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 79) else (u32(u32(0x559d38+8)+8) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 79) else 0))",
+  "note": "Deadollon = plain actor kind 79 CAST_M750 (actor pool 0x559d38 live[1] or [2]; +0x164 kind), map 183 'Cavern Big Slide Room' (Noodollon's room, entered at the y8.6 N ledge (0, 21.5)); 0 when absent [RD leg18]"
+ },
+ "deado_hp": {
+  "expr": "f32(deado+0xd8) if deado else -1",
+  "note": "Deadollon HP (+0xD8 = bosshp; 1773 Normal) [RD leg18]"
+ },
+ "majunun": {
+  "expr": "(u32(u32(0x559d38+8)+4) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 57) else (u32(u32(0x559d38+8)+8) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 57) else 0))",
+  "note": "Majunun = plain actor kind 57 CAST_M530 (actor pool 0x559d38 live[1] or [2]; +0x164 kind), map 66 'Manju Room' (65's high exit (22, y19.6, 19.4), reached from the 4-pillar fall box of 64 = exit 6 '\u9945\u982d\u90e8\u5c4b'); boss_on 1 on entry; 0 when absent [RD leg18]"
+ },
+ "majunun_hp": {
+  "expr": "f32(majunun+0xd8) if majunun else -1",
+  "note": "Majunun HP (+0xD8 = bosshp; 7610 Normal) [RD leg18]"
+ },
+ "majunun_seen": {
+  "expr": "map == 66 and majunun != 0",
+  "note": "Majunun's object is live in 66 'Manju Room' (kind 57 actor; boss_on 1 from the entry frame) = the fight was entered [RD leg18]"
+ },
+ "eldian_orb": {
+  "expr": "s32(0x579ac8 + 4*35)",
+  "note": "item 35 'Eldian Orb' count (-1 never held): BOX1 (0, y0.8, 9) in 66 'Manju Room' behind Majunun, opened from the side block (0.9, 7.9) facing R/L during the fight [RD leg18]"
+ },
+ "saved_leg18": {
+  "expr": "s32(0x572e48+0xA8*3) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*3+0x78) == 0x6e697552 and s32(0x572e48+0xA8*3+4) >= 50 and s32(0x579ac8+4*40) >= 1 and s32(0x579ac8+4*39) >= 1",
+  "note": "save No.36 (page byte 0x5b2814 == 4 = page 5, row 4: summaries 0x572e48 + 0xA8*3 hold the SHOWN page) valid, place 'Ruins - Entrance' ('Ruin' at +0x78), Lv >= 50, with the Emelas Crown (item 40) and Guards (item 39) held: leg 18's end save (58 monument save (2.3, 13.1), Z facing U from (2.0, 11.9)) [RD leg18]"
  }
 }

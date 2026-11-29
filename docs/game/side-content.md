@@ -53,6 +53,15 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
 Gaposasura → **Emelas Crown** · Piana-Pullus → **Emelas Glove** · Deadollon → **Emelas Guard** · **Majunun** (needs
 Lv57–60 + all Lv11 swords; Ruins 4-pillar room) → 3 Capla Water + the Eldian Orb chest is in its room. Details `bosses.md`.
 Early minibosses Gaposdhala / Noodollon give nothing [CS].
+- [RD leg18] Branch from leg 16's slot No.34 (Lv50, before Olha's question): **Gaposasura → `Obtained Emelas Crown.`** (item 40,
+  29's BOX1) and **Deadollon → `Obtained Emelas Guard.`** (item 39, 183's BOX1), both won at Lv50 in ~850 frames each; they paid
+  **+157 / +321 Exp** at Lv50 (= leg 16's formula: its 472 / 965 were for Lv49 with the ×1.5 Medal; no Medal worn here).
+  **Majunun fought, not beaten**: only criticals hurt it at STR 282–287 (10–14 a hit, Explosion 0, Lightning 20), its hits 178 —
+  `bosses.md` [RD leg18]. The **Eldian Orb** was taken during the fight (no death needed: the chest opens with the boss alive).
+  The five Emelas pieces are now all owned (Shield, Armor, Glove, Guards, Crown); "For the Hoard" still lacks the Kite Shield /
+  Ring Mail / Breast Plate — **5,306 G at the leg's end vs 11,470**, not bought. Saved **No.36 `Ruins - Entrance`** (end tree
+  `f8f4d65547bf`). The Wing's map showed a **red triangle** on Limewater before Deadollon's kill (gone after) and one by the Ruins
+  of Lost Time after it — likely the open optional bosses (one picture each, f17192 / f25945; not confirmed in state).
 
 ## 3. Accessories (where) [ABF]
 Wooden Bracelet (Isha, after Demi-Galba; +2/+2) · Thief's Glove (§1-2) · Emel Mallet (§1-3) · Magic Talisman (Rose 1,300;

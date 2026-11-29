@@ -268,6 +268,17 @@ Ruined City of Kishgal → the Ark of Napishtim.
   both rooms respawn. 8 → 268 Emel and 694 → 2,080 G in ~15,000 frames (f4.8k–f20k). The 62 enemies on the upper
   tiers (y 11–21) and 61's on the y 4 ledges were never reached. Adol died once mid-loop (HP 74 → 0 to two lasers,
   rewound): keep a heal readied and the avoid at hp < 90.
+- [RD leg18] **§8.5–6 in state (the 4 pillars → Majunun's room)**: Wing → Ruins `Entrance` 58 → 59 → 60 (the x≈0 corridor has a
+  gap at z≈16: `UX*16` over it; falling = 61) → 63 (the spiked corridor z≈22.8, lasers: short searches E) → 64. The pillars' fall box
+  is 64's exit 6 `饅頭部屋` = x 34.05–36.05, **y −14.95…−7.95**, z −10.85…−8.85 (`rd ram R dwords "u32(0x57980c) + 252*6" 20`: box
+  +0x08, origin +0x20); the catch-all fall (exit 5, y below −15.25) goes to 65's floor instead. From the W walkway's E edge (25.9,
+  −9.9; walkway ends x≈27) a dash jump `R*2 .*3 ZX*2` only reached x 30.5 before dropping (4.6 units), and every jump / dash search
+  fell short. What worked: **Ericcil (`3`) rapid taps `Z . (Z .)x12` facing +x** = the lightning dash (motion 274) carries Adol 10.8
+  units off the edge onto the **E pillar's top** (36.6, y−5.7, −9.9) — the pillar tops are walkable (`b`/`c` on the walk map) —
+  then `L*8` steps into the middle → 65 at (22, y25, 3.3), the Galba Hand ledge. Ledge → 66: `U*2 .*3 ZX*2 .*45 U*2 .*3 ZX*2`
+  (two dash jumps N, ~140 frames; a lightning dash N fell short to the floor). In 66 the **Eldian Orb** BOX1 (0, y0.8, 9) sits on a
+  y+1 block behind Majunun: reached from the side block (0.9, 7.9) facing it (a search, ~150 frames; `Obtained Eldian Orb.`, item
+  35, `eldian_orb`; accessory grid index 7). Leaving: 66's S exit (0, −7) → 65 high ledge; the Wing works from 65.
 
 ## 9. Port Rimorge (upgrade stop)
 1. Buy Breast Plate (if not), **Kite Shield** 4,600 G; all three swords **Lv6** (one to 7).

@@ -190,3 +190,32 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   frames; effect 94 at 3 / 5, effects 102 / 181 + a light at 4 / 2). The floor: timer +0x2C90 in (0, 80) and the player's y near
   core y − 3.82 → 5 HP; the core beam: timer +0x2C94 in (80, 280). Core death: state 5, the player untouchable 480, music out,
   the Time Attack clock stopped, flag 256 100 frames later. While state < 4 a player inside r 17 is pushed out to r 17.
+- [RD leg18] **Gaposasura** (map **29 "Flower Room"**, Gaposdhala's room: Wing → Rehdan `Entrance` 22 → W exit → 25 → N exit (a
+  spear gate at (−24, 34): `L*12 UX*16 U*8` jumps it) → 26 (W path x≈−20 N) → 27 → 29, the leg-7 waypoints from (−21, 2) W; ~14,000
+  frames from the load): a **plain actor, kind 81 CAST_M770** (live[1]; `gsura` / `gsura_hp` / `gsura_mot`), **Normal 2462 HP
+  confirmed, STR 263, DEF 245**, +0xE4 182, **Exp 10,069** (Lv44: **+157 at Lv50**, no Medal). boss_on 1 on entry. Won at **Lv50 /
+  STR 287** (Brillante Lv10, gauge full) in **~840 frames, no HP lost** (f15080 → HP 0 f15920): Explosion opener (`C` within ~2 of
+  it, facing it) 2462 → 2002, then 5 searches (goal −300…−400, avoid 40 HP lost, `--hold 40`, cell incl. its motion) — down-thrusts
+  and combos ~100 a hit. Kill: flags **257 + 259** (0x579ecc / 0x579ed4) and boss_on 0 the next frame. **Flag 257 was 0 in the
+  loaded save although leg 7 killed Gaposdhala** (it set 257 then): 257 is this room's "boss dead" flag, reused — `gaposdhala_done`
+  is true after either. Reward = the room's chest BOX1 (−4, y0, 14) at the N end: Z facing `U` from (−4, 12.5) → `Obtained Emelas
+  Crown.` (item 40; `emelas_crown`). Worn (accessory grid index **12**): Max HP 403.7 → **587.2**.
+- [RD leg18] **Deadollon** (map **183**, Noodollon's room; Midpoint 175 → N 176 → E 178 → N 180 (internal door (33, 37) → (33, 76),
+  then N) → 181 (W along z≈11, internal door x −48 → −67) → 182's E entry (40, y4.5, 20.5) → its internal exit (43.9, −9.2) → S →
+  (43.1, −88) → 183; ~6,500 frames): enters on the N ledge (0, y8.6, 21.5); walking straight at the boss drops into the pit
+  (harmless). A **plain actor, kind 79 CAST_M750** (`deado` / `deado_hp`), **Normal 1773 HP confirmed, STR 246, DEF 233**, +0xE4 186,
+  **Exp 10,295** (Lv45: **+321 at Lv50**). Won at **Lv50 / STR 287** in **~820 frames** (f24302 → HP 0 f25120), Adol lost 10 HP:
+  Explosion 1773 → 1399, then 5 searches (−300 each). Kill: flags **263 + 265** (0x579ee4 / 0x579eec; 263 = `noodollon_done`, the
+  room's flag reused as for 257) + boss_on 0. BOX1 (0, y−0.8, 9) under where it stood: Z facing `L` from (1.5, 10) → `Obtained Emelas
+  Guard.` (item 39, named `Emelas Guards` in the item table; `emelas_guard`). Worn (grid index **11**): DEF 266 → 271.
+- [RD leg18] **Majunun** (map **66 "Manju Room"**, 65's high exit: see `walkthrough.md` §8 [RD leg18] for the way in): a **plain actor,
+  kind 57 CAST_M530** (`majunun` / `majunun_hp`; not a GoBoss pool object — pools 1–11 empty), **Normal 7610 HP confirmed, STR 338,
+  DEF 321**, +0xE4 306, Exp 605 (Lv60), resistances (+0xEC..) 0; boss_on 1 from the entry frame (`majunun_seen`). It stands at (0,
+  y1, 5.9) in front of the Eldian Orb chest and drifts toward Adol (seen at (3.9, 3.9) / (4.8, 2.3)); motions cycle 0 → 1 → 2 → 3 →
+  4 → **5 (the hit)** → 7 → 0 in ~70 frames when Adol is near: **one hit = 178** at DEF 266 (552 → 374 → 196); far from it, 300-frame
+  survival searches lost nothing (~1,500 frames). **Damage at Lv50 / STR 282–287 is criticals only**: STR − 0.98·321 + 10 ≈ −18, so
+  every normal hit, thrust and magic tick shows `0`; a critical (STR + 10, ×2) lands **10–14**. Measured: **Explosion 0** (full
+  Brillante gauge, ~45 frames in contact), **Lightning 20** (Ericcil gauge full: two crit ticks of 10, the rest `0`s — picture
+  f33273), Ericcil slashes / lightning-dash hits 13–14. 7610 HP ≈ 550+ crits with a 178-HP hit every ~70 frames near it: **not
+  beaten** (f31177 enter → f33505 left by the S exit with 18 HP, 7563 HP left). Needed: ≈ STR 330+ for ~50 a normal hit (the
+  guide's Lv57–60 + Lv11 swords). The leg's two bosses paid 478 Exp at Lv50 (Next 14,542): an Exp farm here is not a way there.
