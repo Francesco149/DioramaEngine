@@ -25,6 +25,12 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   real-device `--d3d-probe` boots several times: does the count still vary?
 - ☐ One full sweep: `corpus --check`, `hybrid` (all 16), `snap-check`, `det -n 3 --d3d` on 2–3 scenarios; file leg-06 (★ NEXT)
   only after it.
+- ☐ Two one-off flakes on 2026-11-29 under heavy box load (rd search + corpus batches). Neither recurred, and neither has a
+  known cause (RAM suspected, not shown): (1) standalone menus-wide, state only (sem c52b712f → 1ad43078; frame, rng and d3d
+  equal; 20261129-100944, no dump), 0 in 48 reruns; (2) hybrid leg-06-quatera, d3d only (two isolated frames 47292 and 47731,
+  same call counts, state equal; 20261129-121809, parked), PASS on rerun. Since 9e87090 a state flake keeps its own
+  evidence (STATE-BLOCKS lines + `state_mismatch.rhs`, `tools/rhost/README.md`). A d3d flake keeps nothing yet: the next
+  tool step is per-call hashes for a frame that differs from a reference stream.
 
 ### Standalone — the port alone (`docs/plans/standalone.md`)
 - ✅ Step 4 (2026-11-29): **`corpus --check --standalone` 26/26 PASS** — retail's data only, no retail instruction runs,
