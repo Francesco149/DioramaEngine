@@ -256,6 +256,47 @@ int32_t crt_close(int32_t fh)
     return r;
 }
 
+/* FUN_0051c6ce (_commit): FlushFileBuffers under the handle's lock; a failure → doserrno = its error, EBADF, −1
+ * (retail's __try / __finally unlocks) */
+int32_t crt_commit(int32_t fh)
+{
+    if (fh == -2) {
+        *crt_errno() = CRT_EBADF;
+        return -1;
+    }
+    if (fh < 0 || (uint32_t)fh >= (uint32_t)*g_crtio.nhandle || !(OSFILE(fh) & CRT_FOPEN)) {
+        *crt_errno() = CRT_EBADF;
+        crt_invalid_parameter();
+        return -1;
+    }
+    crt_lock_fhandle(fh);
+    int32_t r;
+    if (OSFILE(fh) & CRT_FOPEN) {
+        DWORD err = g_crtio_calls.cm_flush((HANDLE)crt_get_osfhandle(fh)) ? 0 : g_crtio_calls.cm_err();
+        r = (int32_t)err;
+        if (err != 0) {
+            *crt_doserrno() = err;
+            *crt_errno() = CRT_EBADF;
+            r = -1;
+        }
+    } else {
+        *crt_errno() = CRT_EBADF;
+        r = -1;
+    }
+    crt_unlock_fhandle(fh);
+    return r;
+}
+
+/* FUN_00521850 (__termconout, the __xp pre-terminator 0x52b60c): the console handles (0x56d834, 0x56d830) closed unless
+ * −1 / −2 (never opened) */
+void crt_termconout(void)
+{
+    intptr_t h = *g_crtio.confh;
+    if (h != -1 && h != -2) g_crtio_calls.tc_close((HANDLE)h);
+    h = *g_crtio.coninpfh;
+    if (h != -1 && h != -2) g_crtio_calls.tc_close((HANDLE)h);
+}
+
 /* FUN_00512f95 (_lseek_nolock): SetFilePointer (32-bit), FEOFLAG cleared on success */
 int32_t crt_lseek_nolock(int32_t fh, int32_t pos, uint32_t method)
 {

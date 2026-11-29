@@ -11,7 +11,7 @@
 # Called through the de-rhost queue runner (logon session: D3D needs the desktop); rhost.py standalone-play stages it.
 param([string]$Exe = 'C:\de-rhost\bin\diorama-standalone.exe', [int]$Frames = 3600, [int]$ShotEvery = 300,
       [string]$ShotAt = '', [int]$Key = 0x2C, [double]$KeyFrom = 0, [double]$KeyTo = 0, [double]$KeyEvery = 1.5,
-      [int]$TimeoutS = 240, [double]$BlurAt = 0, [double]$BlurHold = 4, [switch]$Fresh)
+      [int]$TimeoutS = 240, [double]$BlurAt = 0, [double]$BlurHold = 4, [switch]$Fresh, [string]$Taps = '')
 $ErrorActionPreference = 'Continue'
 $g = 'C:\de-rhost\sagame'
 if ($Fresh -and (Test-Path $g)) {   # a new player: no saves, no config but the template (the junction itself only)
@@ -21,6 +21,9 @@ if ($Fresh -and (Test-Path $g)) {   # a new player: no saves, no config but the 
 New-Item -ItemType Directory -Force $g | Out-Null
 if (!(Test-Path "$g\release")) { cmd /c mklink /J "$g\release" "C:\de-rhost\game\dx9\release" | Out-Null }
 Copy-Item 'C:\de-rhost\game\dx9\ys6_win_dx9.exe' "$g\ys6_win_dx9.exe" -Force
+# config.exe (Falcom's configuration tool): Print Screen's PNG writer (0x430410 starts `config.exe -s` and waits for it)
+$cfg = 'C:\Program Files (x86)\Steam\steamapps\common\Ys VI\config.exe'
+if ((Test-Path $cfg) -and !(Test-Path "$g\config.exe")) { Copy-Item $cfg "$g\config.exe" -Force }
 Set-Content -Path "$g\common.ini" -Value "BaseDir=`"`"`r`nUserProfileHere=1"
 $u = "$g\user\$env:USERNAME"
 New-Item -ItemType Directory -Force $u | Out-Null
@@ -45,6 +48,7 @@ public static class DeKeys {
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }   // WM_CLOSE: retail's own exit
+  public static void Snap(IntPtr h) { PostMessage(h, 0x101, (IntPtr)0x2C, (IntPtr)unchecked((int)0xC1370001)); }   // WM_KEYUP VK_SNAPSHOT (no global Print Screen: the snipping tool's hotkey)
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
   delegate bool EnumProc(IntPtr h, IntPtr p);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
@@ -86,6 +90,7 @@ if ($ShotAt) { $a += @('--shot-at', $ShotAt) }
 $t0 = Get-Date
 $p = Start-Process -FilePath "$g\diorama-standalone.exe" -ArgumentList $a -WorkingDirectory $g -PassThru
 "pid=$($p.Id)"
+$tapq = @(); foreach ($x in ($Taps -split ',' | Where-Object { $_ })) { $q = $x -split ':'; $tapq += [pscustomobject]@{ t = [double]$q[0]; k = $q[1] } }
 $pressed = 0; $skipped = 0; $focused = $null; $next = $KeyFrom; $blur = 0
 while (!$p.HasExited -and ((Get-Date) - $t0).TotalSeconds -lt $TimeoutS) {
     Start-Sleep -Milliseconds 100
@@ -107,6 +112,15 @@ while (!$p.HasExited -and ((Get-Date) - $t0).TotalSeconds -lt $TimeoutS) {
     if ($h -eq [IntPtr]::Zero) { continue }
     if ($BlurAt -gt 0 -and $blur -eq 0 -and $t -ge $BlurAt) { [DeKeys]::Min($h); $blur = 1; "blur at $([int]$t)s: minimized" }
     if ($blur -eq 1 -and $t -ge $BlurAt + $BlurHold) { $f = [DeKeys]::Focus($h); $blur = 2; "restore at $([int]$t)s: foreground=$f" }
+    while ($tapq.Count -gt 0 -and $t -ge $tapq[0].t) {   # -Taps 'S:SCAN,S:snap,S:close': one tap / message each, in order
+        $e = $tapq[0]; $tapq = @($tapq | Select-Object -Skip 1)
+        if ($e.k -eq 'snap') { [DeKeys]::Snap($h); "snap at $([int]$t)s (WM_KEYUP VK_SNAPSHOT posted)" }
+        elseif ($e.k -eq 'close') { [DeKeys]::Close($h); "close at $([int]$t)s (WM_CLOSE posted)" }
+        else {
+            if ($focused -eq $null) { $focused = [DeKeys]::Focus($h); "focus at $([int]$t)s: $focused" }
+            if ([DeKeys]::IsFg($h)) { [DeKeys]::Tap([uint16][int]$e.k, 80); $pressed++; "tap $($e.k) at $([math]::Round($t,1))s" } else { $skipped++ }
+        }
+    }
     if ($KeyTo -gt 0 -and $t -ge $next -and $t -le $KeyTo) {
         if ($focused -eq $null) { $focused = [DeKeys]::Focus($h); "focus at $([int]$t)s: $focused" }
         if ($blur -ne 1 -and [DeKeys]::IsFg($h)) { [DeKeys]::Tap([uint16]$Key, 80); $pressed++ } else { $skipped++ }
@@ -123,3 +137,5 @@ $left = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
 "pid $($p.Id) after the run: $(if ($left) { 'STILL RUNNING' } else { 'gone' })"
 if (Test-Path "$rd\rhost.log") { Get-Content "$rd\rhost.log" | Select-String -Pattern 'product:|FATAL|STANDALONE|RESULT|exception|MessageBox|standalone:|d3d: Create|window|shot ' | Select-Object -First 80 | ForEach-Object { $_.Line } }
 Get-ChildItem $rd -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table -AutoSize | Out-String
+if (Test-Path "$g\screenshot") { "screenshots:"; Get-ChildItem "$g\screenshot" | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize | Out-String }
+if (Test-Path "$u\ys6_win.ini") { "ini $u\ys6_win.ini ($((Get-Item "$u\ys6_win.ini").LastWriteTime)):"; Get-Content "$u\ys6_win.ini" }

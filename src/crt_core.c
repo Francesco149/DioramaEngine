@@ -656,6 +656,10 @@ static void doexit(uint32_t code, int32_t quick, int32_t retcaller)
     crt_exit_process(code);
 }
 
+/* FUN_00502c17 (_RTC_Terminate, _cinit's atexit entry — doexit calls it through its VA): __rtc_taa..__rtc_tzz (0x54da54,
+ * empty). crt_start.c's run_entry keeps its own copy for the _initterm path. */
+void crt_rtc_terminate(void) { crt_initterm(g_crt.rtc_ta, g_crt.rtc_tz, C.rt_call); }
+
 void crt_exit(int32_t code) { doexit((uint32_t)code, 0, 0); __builtin_unreachable(); }   /* FUN_004f6f37 */
 void crt__exit(int32_t code) { doexit((uint32_t)code, 1, 0); __builtin_unreachable(); }  /* FUN_004f6f4d */
 void crt_cexit(void) { doexit(0, 0, 1); }                                                 /* FUN_004f6f63 */

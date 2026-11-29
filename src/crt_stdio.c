@@ -19,12 +19,14 @@ static const char *const s_nullstring = "(null)";
 RETAIL_STATIC(0x53c844, const uint16_t, s_wnull, [7]) = { '(', 'n', 'u', 'l', 'l', ')', 0 };
 static const uint16_t *const s_wnullstring = s_wnull;
 static uint32_t s_cfltcvt_tab[10];
+static intptr_t s_confh = -2, s_coninpfh = -2;   /* _confh / _coninpfh: _INVALID_HANDLE −2 until a console is opened */
 crt_stdio_refs g_crtio = {
     s_iob, &s_piob, &s_nstream, s_pioinfo, &s_nhandle, &s_badioinfo, &s_fmode, &s_umaskval, &s_commode, &s_cflush,
     &s_enable_percent_n,
     NULL,   /* lookuptable: retail's .rdata 0x53c860 (88 + 72 bytes of Microsoft's table: bound, never copied into source) */
     &s_nullstring, &s_wnullstring, s_cfltcvt_tab,
     NULL,   /* lookuptrailbytes: retail's .data 0x56d310 (bound) */
+    &s_confh, &s_coninpfh,
 };
 /* the unported callees have no plain-build default (NULL): rhost binds their retail VAs; PORT-DEBT(crt-stdio-write, stub, 0x500462): the
  * write side: _flsbuf / _write / _chsize_nolock / _mbsnb(i)cmp / wctomb_s still retail) */
@@ -39,6 +41,7 @@ crt_stdio_calls g_crtio_calls = {
     EnterCriticalSection, LeaveCriticalSection, EnterCriticalSection, LeaveCriticalSection,
     CreateFileA, CreateFileA, GetLastError, GetFileType, GetLastError, CloseHandle, CloseHandle, CreateFileA, GetLastError,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    DeleteCriticalSection, FlushFileBuffers, GetLastError, CloseHandle,
 };
 
 #define INUSE(f) ((f)->flag & (CRT_IOREAD | CRT_IOWRT | CRT_IORW))
@@ -195,6 +198,73 @@ int32_t crt_fclose(crt_file *f)
         crt_unlock_file(f);
     }
     return r;
+}
+
+/* FUN_00504e3f (_fflush_nolock): NULL = every write stream (_flsall(FFLUSHNULL)); else _flush, then _commit for a
+ * "c" (_IOCOMMIT) stream */
+int32_t crt_fflush_nolock(crt_file *f)
+{
+    if (f == NULL) return crt_flsall(0);
+    if (crt_flush(f) != 0) return -1;
+    if (f->flag & CRT_IOCOMMIT) return crt_commit(crt_fileno(f)) != 0 ? -1 : 0;
+    return 0;
+}
+
+/* FUN_00504e87 (_flsall): under _IOB_SCAN_LOCK, every in-use __piob stream under its lock (_lock_file2): FLUSHALL (1)
+ * flushes each, returns how many succeeded; FFLUSHNULL (0) flushes the write streams, returns −1 if one failed
+ * (retail's __try / __finally unlocks; PORT-DEBT(crt-seh)) */
+int32_t crt_flsall(int32_t flushflag)
+{
+    int32_t count = 0, err = 0;
+    crt_lock(CRT_IOB_SCAN_LOCK);
+    for (int32_t i = 0; i < *g_crtio.nstream; i++) {
+        crt_file *f = (*g_crtio.piob)[i];
+        if (f == NULL || !INUSE(f)) continue;
+        crt_lock_file2(i, f);
+        int32_t flag = (*g_crtio.piob)[i]->flag;
+        if (flag & (CRT_IOREAD | CRT_IOWRT | CRT_IORW)) {
+            if (flushflag == 1) {
+                if (crt_fflush_nolock((*g_crtio.piob)[i]) != -1) count++;
+            } else if (flushflag == 0 && (flag & CRT_IOWRT)) {
+                if (crt_fflush_nolock((*g_crtio.piob)[i]) == -1) err = -1;
+            }
+        }
+        crt_unlock_file2(i, (*g_crtio.piob)[i]);
+    }
+    crt_unlock(CRT_IOB_SCAN_LOCK);
+    return flushflag == 1 ? count : err;
+}
+
+/* FUN_00504fb4 (_flushall) */
+int32_t crt_flushall(void) { return crt_flsall(1); }
+
+/* FUN_00504d38 (_fcloseall): under _IOB_SCAN_LOCK, the streams from 3 on: the in-use ones fclose'd (counted); a _FILEX
+ * slot (≥ 20) loses its lock and block either way */
+int32_t crt_fcloseall(void)
+{
+    int32_t count = 0;
+    crt_lock(CRT_IOB_SCAN_LOCK);
+    for (int32_t i = 3; i < *g_crtio.nstream; i++) {
+        crt_file *f = (*g_crtio.piob)[i];
+        if (f == NULL) continue;
+        if (INUSE(f) && crt_fclose(f) != -1) count++;
+        if (i >= CRT_IOB_ENTRIES) {
+            g_crtio_calls.ca_delete(&((crt_filex *)(*g_crtio.piob)[i])->lock);
+            crt_free((*g_crtio.piob)[i]);
+            (*g_crtio.piob)[i] = NULL;
+        }
+    }
+    crt_unlock(CRT_IOB_SCAN_LOCK);
+    return count;
+}
+
+/* FUN_004f8be1 (_endstdio, the __xp pre-terminator 0x52b610): _flushall; in a returning exit (_exitflag: _cexit) also
+ * _fcloseall; __piob freed */
+void crt_endstdio(void)
+{
+    crt_flushall();
+    if (*g_crt.exitflag_tmp) crt_fcloseall();
+    crt_free(*g_crtio.piob);
 }
 
 /* FUN_00505420 (_getstream): under _IOB_SCAN_LOCK the first __piob slot not in use and not locked (its lock taken: the
@@ -690,8 +760,8 @@ typedef void (*cvtfix_fn)(char *buf, const crt_localeinfo *loc);
 /* FUN_005006a6 (_output_l): the printf engine (ANSI, no positional args). The format walks retail's state table
  * (.rdata 0x53c860); conversions d i u o x X p c C s S Z n e E f g G a A, sizes h l ll w I I32 I64; the float ones
  * through _cfltcvt_tab[6] (_cfltcvt_l) / [9] (_forcdecpt_l, '#' with precision 0) / [8] (_cropzeros_l, %g without '#'),
- * each decoded first (PORT-DEBT(crt-cfltcvt, stub, 0x502546): those bodies are not ported — none is reached by the corpus; the game's
- * only float formats are "%0.8f" (0x4cb410) and a debug "MoveRatio:%f" (0x4026f0)). A stream argument (not _IOSTRG)
+ * each decoded first (their bodies: crt_fltcvt.c, rows in rh_msvccrt_rows.h; the game's only float formats are "%0.8f"
+ * (0x4cb410, the shutdown's ini write) and a debug "MoveRatio:%f" (0x4026f0)). A stream argument (not _IOSTRG)
  * must be ANSI-mode lowio. Returns the chars written, −1 on a write failure; EINVAL −1 for a NULL stream / format or a
  * lead byte ending the format; a disabled %n (the default) is EINVAL −1 too. */
 int32_t crt_output_l(crt_file *f, const char *format, const crt_localeinfo *plocinfo, const uint32_t *args)
@@ -1124,8 +1194,8 @@ int32_t crt_itoa_s(int32_t val, char *buf, uint32_t size, int32_t radix)
 }
 
 /* FUN_004f6966 (__cfltcvt_init): the float-conversion table, raw retail VAs (_initp_misc_cfltcvt_tab 0x502569 encodes
- * them later). (crt-cfltcvt): the targets are retail's (_cfltcvt 0x502546, _cropzeros 0x501aa4, _forcdecpt
- * 0x501a31, _fassign 0x501b84, _positive 0x501b26, _cldcvt 0x5024be …), not ported. */
+ * them later); their rows land on crt_fltcvt.c (_fassign 0x501b84 / _fassign_l 0x501b42: scanf's side, unported and
+ * unreached — PORT-DEBT(crt-fassign, stub, 0x501b42)) */
 void crt_cfltcvt_init(void)
 {
     uint32_t *t = g_crtio.cfltcvt_tab;

@@ -155,8 +155,7 @@ GMBS(b_gi_str_mbsrchr, 54, GI_GSTR, 0x1c, 1, 0x4f71f6u, "0x4c8d22")
 GDEL(b_gi_get_del_value, 55, GI_ITEM, 0x58, DEL_, "0x4cb1c0")
 GDEL(b_gi_get_del_key, 56, GI_ITEM, 0x58, DEL_, "0x4cb1e8")
 GSET(b_gi_seti_memset, 57, GI_SINT, 0xa0, "0x4cb4b6")
-static char *b_gi_seti_itoa(int32_t v, char *buf, int32_t r)
-{ const uint32_t a[3] = { (uint32_t)v, U(buf), (uint32_t)r }; return (char *)(uintptr_t)gate_call(0x4fb86cu, gi_sp(58, GI_SINT, 0xac, 3, 0, "0x4cb4d0"), 0, a, 3); }
+/* 58: 0x4cb4d0 → _itoa 0x4fb86c: the port (crt_itoa, src/gplitem.c; its row crt_itoa in rh_msvccrt_rows.h), no gate */
 /* load */
 GFOPEN(b_gi_ld_open, 59, GI_LOAD, 0x3c, 0x4c18f0u, "0x4cc372")
 GF0(b_gi_ld_dtor_open_, uint32_t, 60, GI_LOAD, 0x34, 0x4c1da0u, "0x4cc383")
@@ -339,7 +338,7 @@ static void ginifile_bind(void)
     c->tok_memset = b_gi_tok_memset; c->ln_mbschr_br = b_gi_ln_mbschr_br; c->ln_mbschr_eq = b_gi_ln_mbschr_eq;
     c->int_strtol = b_gi_int_strtol; c->flt_atof_sso = b_gi_flt_atof_sso; c->flt_atof_heap = b_gi_flt_atof_heap;
     c->str_mbsrchr = b_gi_str_mbsrchr; c->get_del_value = b_gi_get_del_value; c->get_del_key = b_gi_get_del_key;
-    c->seti_memset = b_gi_seti_memset; c->seti_itoa = b_gi_seti_itoa;
+    c->seti_memset = b_gi_seti_memset; c->seti_itoa = crt_itoa;
     c->ld_open = b_gi_ld_open; c->ld_dtor_open = b_gi_ld_dtor_open; c->ld_size = b_gi_ld_size; c->ld_new = b_gi_ld_new;
     c->ld_read = b_gi_ld_read; c->ld_del_bad = b_gi_ld_del_bad; c->ld_dtor_bad = b_gi_ld_dtor_bad; c->ld_close = b_gi_ld_close;
     c->ld_delete = b_gi_ld_delete; c->ld_dtor = b_gi_ld_dtor;

@@ -42,7 +42,7 @@ typedef struct gwndproc_calls {
                                            * DefWindowProcA */
     int (WINAPI *msgbox)(HWND h, LPCSTR t, LPCSTR c, UINT f);    /* 0x408a99 [0x52b308] MessageBoxA (OKCANCEL) */
     HWND (WINAPI *focus)(HWND h);                         /* 0x408ba1 [0x52b330] SetFocus */
-    int32_t (*shot)(HWND h);                              /* 0x4089d0 → 0x430410 (unported: the PNG screenshot; depth 0x58) */
+    int32_t (*shot)(HWND h);                              /* 0x4089d0 → 0x430410 (src/gshot.c gshot_capture; depth 0x58) */
     /* 0x408720 (cdecl; sub esp 14h, 2 pushes) */
     void (*pause_off)(uint8_t on);                        /* 0x408742 → 0x4cfb70 (0) */
     HANDLE (WINAPI *process)(void);                       /* 0x408772 [0x52b230] GetCurrentProcess */

@@ -90,8 +90,33 @@ typedef struct crt_stdio_refs {
     uint32_t *cfltcvt_tab;                /* 0x56c6b8 _cfltcvt_tab[10] (raw from __cfltcvt_init, encoded in place by
                                            * _initp_misc_cfltcvt_tab 0x502569 (core / _cinit)) */
     const uint8_t *lookuptrailbytes;      /* .data 0x56d310 _lookuptrailbytes[256] (UTF-8 reads) */
+    intptr_t *confh;                      /* 0x56d834 the console output handle (__termconout closes it) */
+    intptr_t *coninpfh;                   /* 0x56d830 the console input handle (closed by the same terminator) */
 } crt_stdio_refs;
 extern crt_stdio_refs g_crtio;
+
+/* ---- printf's float conversion (crt_fltcvt.c): the retail data it reads ---- */
+typedef struct crt_fltcvt_refs {
+    const uint8_t *pow10pos;              /* .data 0x56d508 _pow10pos (_LDBL12 powers 10^1.., rows of 7; __multtenpow12 indexes
+                                           * base − 96 + 84·k + 12·digit) */
+    const uint8_t *pow10neg;              /* .data 0x56d668 _pow10neg */
+    const int32_t *outputformat;          /* 0x5e7740 _outputformat (bit 0 _TWO_DIGIT_EXPONENT) */
+    const char *snan, *ind, *inf, *qnan;  /* .rdata 0x547440 "1#SNAN" / 0x547438 "1#IND" / 0x547430 "1#INF" / 0x547428 "1#QNAN" */
+    const char *exp0;                     /* .rdata 0x53c8bc "e+000" (_cftoe2_l) */
+} crt_fltcvt_refs;
+extern crt_fltcvt_refs g_crtflt;
+typedef struct crt_strflt {               /* STRFLT (_fltout2's result) */
+    int32_t sign;                         /* '-' or ' ' */
+    int32_t decpt;
+    int32_t flag;                         /* $I10_OUTPUT's return: 1 a number, 0 INF / NaN */
+    char *mantissa;
+} crt_strflt;
+typedef struct crt_fos {                  /* FOS ($I10_OUTPUT's result, 26 bytes) */
+    int16_t exp;
+    char sign;
+    char manlen;
+    char man[22];                         /* MAX_MAN_DIGITS 21 + NUL */
+} crt_fos;
 
 /* ---- one field per retail call site: OS calls → retail's IAT slot [VA]; unported retail callees → their VA (rhost:
  * gates); depth = the call's ESP below the function's entry ESP (tools/ida/spdelta.py, arguments included) ---- */
@@ -173,6 +198,12 @@ typedef struct crt_stdio_calls {
     crt_mbsncmp_fn of_unicode;                            /* 0x50539d → 0x51d7c2 ("UNICODE"); 0x2c */
     crt_wctomb_s_fn ol_wctomb_c;                          /* 0x500bda → 0x519ce5 wctomb_s (%lc / %C); 0x298 */
     crt_wctomb_s_fn ol_wctomb_s;                          /* 0x501140 → 0x519ce5 (%ls / %S / %wZ); 0x298 */
+    /* exit (crt_stdio.c / crt_lowio.c) */
+    void (WINAPI *ca_delete)(LPCRITICAL_SECTION);         /* 0x504d9a → [0x52b100] DeleteCriticalSection (_fcloseall) */
+    BOOL (WINAPI *cm_flush)(HANDLE);                      /* 0x51c75a → [0x52b094] FlushFileBuffers (_commit) */
+    DWORD (WINAPI *cm_err)(void);                         /* 0x51c764 → [0x52b234] GetLastError (_commit) */
+    BOOL (WINAPI *tc_close)(HANDLE);                      /* 0x521867 / 0x521879 → [0x52b240] CloseHandle (__termconout: one
+                                                           * load into esi at 0x521856) */
     /* the float conversions go through _cfltcvt_tab (decoded at 0x500def / 0x500e1e / 0x500e43, called at 0x500df5
      * depth 0x2a4, 0x500e24 / 0x500e49 depth 0x290): no field, the table's own pointers */
 } crt_stdio_calls;
@@ -221,6 +252,38 @@ int32_t crt_xtoa_s(uint32_t val, char *buf, uint32_t size, uint32_t radix, int32
                                                                                * EAX val, ECX buf) */
 int32_t crt_itoa_s(int32_t val, char *buf, uint32_t size, int32_t radix);   /* FUN_0051e3b4 */
 void crt_cfltcvt_init(void);                                       /* FUN_004f6966 */
+/* exit */
+int32_t crt_fflush_nolock(crt_file *f);                            /* FUN_00504e3f */
+int32_t crt_flsall(int32_t flushflag);                             /* FUN_00504e87 (1 _flushall: the count; 0 fflush(NULL)) */
+int32_t crt_flushall(void);                                        /* FUN_00504fb4 */
+int32_t crt_fcloseall(void);                                       /* FUN_00504d38 */
+void crt_endstdio(void);                                           /* FUN_004f8be1 (an __xp pre-terminator) */
+void crt_termconout(void);                                         /* FUN_00521850 (an __xp pre-terminator) */
+int32_t crt_commit(int32_t fh);                                    /* FUN_0051c6ce */
+
+/* ---- printf's float conversion (crt_fltcvt.c); dbl = the double's two dwords (retail passes double *) ---- */
+int32_t crt_cfltcvt_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt, int32_t prec, int32_t caps,
+                      const crt_localeinfo *loc);                  /* FUN_005024be (_cfltcvt_tab[6]) */
+int32_t crt_cfltcvt(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt, int32_t prec, int32_t caps);   /* FUN_00502546 */
+int32_t crt_cftoe_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc);   /* FUN_00501d52 */
+int32_t crt_cftoe(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps);   /* FUN_00501e22 */
+int32_t crt_cftoa_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc);   /* FUN_00501e42 */
+int32_t crt_cftoa(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps);   /* FUN_005021b5 */
+int32_t crt_cftof_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, const crt_localeinfo *loc);   /* FUN_005022cc */
+int32_t crt_cftof(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec);   /* FUN_00502387 */
+int32_t crt_cftog_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc);   /* FUN_005023a4 */
+int32_t crt_cftog(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps);   /* FUN_0050249e */
+void crt_cropzeros_l(char *buf, const crt_localeinfo *loc);       /* FUN_00501aa4 (_cfltcvt_tab[8]) */
+void crt_cropzeros(char *buf);                                     /* FUN_00501bd0 (_cfltcvt_tab[1]) */
+void crt_forcdecpt_l(char *buf, const crt_localeinfo *loc);       /* FUN_00501a31 (_cfltcvt_tab[9]) */
+void crt_forcdecpt(char *buf);                                     /* FUN_00501bbd (_cfltcvt_tab[3]) */
+int32_t crt_positive(const double *d);                             /* FUN_00501b26 (_cfltcvt_tab[4]) */
+int32_t crt_fptostr(char *buf, uint32_t size, int32_t digits, crt_strflt *pflt);   /* FUN_0051c121 */
+crt_strflt *crt_fltout2(uint32_t lo, uint32_t hi, crt_strflt *flt, char *resultstr, uint32_t size);   /* FUN_0051c298 */
+void crt_dtold(uint32_t *ld, const uint32_t *dbl);                 /* FUN_0051c1e0 (__dtold: 10 bytes written) */
+int32_t crt_i10_output(uint32_t manlo, uint32_t manhi, uint16_t expw, int32_t ndigits, uint32_t flags,
+                       crt_fos *fos);                              /* FUN_00520592 ($I10_OUTPUT; ld by value: 3 dwords) */
+int32_t crt_tolower(int32_t c);                                    /* FUN_004fd1a2 */
 
 /* ---- low-level I/O (crt_lowio.c) ---- */
 static inline crt_ioinfo *crt_pioinfo(int32_t fh)                  /* _pioinfo(fh) */

@@ -1,5 +1,7 @@
 /* gwndproc.c — see gwndproc.h. */
 #include "gwndproc.h"
+#include "gshot.h"
+#include "gaudpause.h"
 #include "gboot.h"
 #include "gdevice.h"
 #include "rdevice.h"
@@ -17,15 +19,11 @@ gwndproc_refs g_gwndproc = { &s_active, &s_windowed, &s_pump_flags, &s_wheel, &s
                              "\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x3f", "Ys VI: The Ark of Napishtim", &s_dev, &s_os, s_ws,
                              &s_iter, &s_hwnd, s_bb, &s_f1, &s_reset, &s_in_idx, s_in_slots };
 
-/* PORT-DEBT(wndproc-calls, stub, 0x430410): the PNG screenshot (Print Screen) and the sound pause 0x4d4a60 are not ported —
- * the port's own build skips them */
-static int32_t no_shot(HWND h) { (void)h; return 0; }
-static void no_snd_pause(uint8_t on) { (void)on; }
 gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, BeginPaint, EndPaint, SetCursor, ShowCursor,
-                                    DefWindowProcA, MessageBoxA, SetFocus, no_shot,
+                                    DefWindowProcA, MessageBoxA, SetFocus, gshot_capture,
                                     app_pause, GetCurrentProcess, SetProcessWorkingSetSize, GetWindowLongA, GetDesktopWindow,
                                     GetWindowRect, SetWindowLongA, mem_trim, gd_reset, app_pause,
-                                    no_snd_pause,
+                                    ga_snd_pause,
                                     GetAsyncKeyState, GetKeyboardState, MapVirtualKeyA, keybd_event };
 
 /* FUN_0040ae20 */

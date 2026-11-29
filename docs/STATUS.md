@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **2214 retail functions** cited (812,869 of 958,891 game bytes, 84.77%), 1576 with an rhost hook — `docs/port-ledger.md`.
+- Port: **2353 retail functions** cited (828,730 of 958,891 game bytes, 86.43%), 1576 with an rhost hook — `docs/port-ledger.md`.
 - PORT-DEBT: **120** open — `docs/port-debt.md`.
 
 ## Current front
@@ -40,11 +40,17 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   data spans 348 / 70,299 B → 0; `prove_no_retail_code.py` + the 26 audits: PROVEN 166/166. hybrid 29/29 = pure;
   `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). **The gate record still says NOT
   PROVEN**: it needs a full-corpus standalone PASS, and quit-title / quit-menu trap at 0x40a820 until the shutdown is ported.
-- ☐ ★ Quitting the product traps: the shutdown 0x40a820 (≈ 3 KB with 0x4084c0 / 0x4086c0 the ini write-back, 0x433810 the
-  teardown, 0x446080, 0x4cc4d0, 0x4cfa60, 0x40ad20) — record a title → Exit scenario (rhost reaches it: hybrid-verifiable),
-  then port.
-- ☐ Live-only paths rhost never reaches (its window filter): Print Screen's PNG 0x430410 (PORT-DEBT wndproc-calls) traps in
-  the product; D3D device loss under fullscreen alt-tab is untested. (Alt-tab's sound pause 0x4d4a60: ported 2026-11-29.)
+- ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
+  `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
+  `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s
+  emulated; `screenshots` in expected.json). Ported (146 rows): the shutdown 0x40a820 + ini write-back + teardown
+  (`src/gquit.c`), the platform teardown 0x4cfa60 + sound destructors (`src/gquitdev.c`), the 59 atexit teardowns
+  (`src/gteardown.c`), the CRT's float formatting + exit flush (`src/crt_fltcvt.c`, crt_stdio / crt_lowio), the screenshot
+  0x430410 (`src/gshot.c`). hybrid 1769 → 29/29 = pure; standalone on the 3 PASS. Live product: title → Exit = clean exit
+  (ini written), Print Screen at the title and on the beach → config.exe wrote img00 / img01 (real pictures), window close
+  = clean exit.
+- ☐ Live-only: D3D device loss under fullscreen alt-tab is untested. One live run (80 s / 86 s snaps) wrote no screenshot,
+  unreproduced (the next two runs did); the port's own `app.c` shell still skips the shutdown (PORT-DEBT shutdown).
 
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,

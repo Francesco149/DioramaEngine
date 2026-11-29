@@ -116,6 +116,10 @@
 #include "gxxnew.h"
 #include "crt.h"
 #include "rh_msvccrt_rows.h"
+#include "rh_gquit_rows.h"
+#include "rh_gquitdev_rows.h"
+#include "rh_gteardown_rows.h"
+#include "rh_gshot_rows.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -234,6 +238,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_AP_PUMP, H_AP_EINI, H_AP_WINDOW, H_AP_INIT, H_AP_MAIN, H_AP_BEGIN, H_AP_END, H_AP_PRESENT, H_AP_WINMAIN, H_AP_WMTRY,
        H_SM_LAG, H_SM_TOP, H_SM_EXT, H_SM_TRIS, H_SM_NOVID, H_SM_STUB, H_SM_AST2, H_SM_XX28, H_SM_XX30, H_SM_XX30D, H_SM_PATHC, H_SM_COLL, H_SM_COLP,
        H_MC_FIRST, H_MC_LAST = H_MC_FIRST + MC_N - 1, H_GMAX_FIRST, H_GMAX_LAST = H_GMAX_FIRST + GM_ATEXIT_N - 1, H_GMCT_FIRST, H_GMCT_LAST = H_GMCT_FIRST + GM_CTOR_N - 1,
+       H_GQUIT_FIRST, H_GQUIT_LAST = H_GQUIT_FIRST + GQUIT_N - 1, H_GQUITDEV_FIRST, H_GQUITDEV_LAST = H_GQUITDEV_FIRST + GQUITDEV_N - 1,
+       H_GTEARDOWN_FIRST, H_GTEARDOWN_LAST = H_GTEARDOWN_FIRST + GTEARDOWN_N - 1, H_GSHOT_FIRST, H_GSHOT_LAST = H_GSHOT_FIRST + GSHOT_N - 1,
        H_GMS_TFONT, H_GMS_MFONT, H_GMS_VFS, H_GMS_THREAD, H_GMS_EAXL, H_GI2_FIRST, H_GI2_LAST = H_GI2_FIRST + 24,
        H_PL_START, H_PL_OS, H_PL_STATS, H_PL_ACH, H_MDL_MDTOR, H_MDL_TDTOR, H_CTL_RESET_J, H_TR_SAVE, H_TR_CSAVE, H_TR_KEY,
 
@@ -2231,6 +2237,10 @@ static void rep_xn(hframe *f)
 #include "rh_gapp.inc"
 #include "rh_gsmall.inc"
 #include "rh_msvccrt.inc"
+#include "rh_gquit.inc"
+#include "rh_gquitdev.inc"
+#include "rh_gteardown.inc"
+#include "rh_gshot.inc"
 #include "rh_gplatform.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
@@ -2891,6 +2901,7 @@ static void bind_port(void)
     bind_gscra();                         /* after: the script interpreter's callees, half A; it rebinds the music fade's, the
                                            * script locks' and the effect spawner's GoXx's retired gates (rh_gscra.inc) */
     bind_gscript_vm();                    /* last: the interpreter's callees and its two retired gates (rh_gscript_vm.inc) */
+    gquit_bind(); gquitdev_bind(); gteardown_bind(); gshot_bind();   /* the quit / Print Screen ports (rh_gquit*.inc, rh_gteardown.inc, rh_gshot.inc) */
     msvccrt_bind();                       /* very last: the CRT (rh_msvccrt.inc) — it rebinds g_sys' new[] / delete[] /
                                            * _control87, the CRT math's errno and mbcs.c's _mbschr / _mbsrchr to the ports */
 }
@@ -6914,6 +6925,14 @@ void rh_hooks_install(void)
         H[H_POOL_FREE + i] = (hook_t){ "pool_free", POOL_FREE_VA[i], 4, pre_pool, post_pool, rep_pool };
     }
     msvccrt_rows();                         /* the ported CRT (rh_msvccrt_rows.h) */
+    static const struct { int first, n; const mc_row *rows; void (*rep)(hframe *); } ROWSETS[] = {   /* rh_*_rows.h row sets */
+        { H_GQUIT_FIRST, GQUIT_N, GQUIT_ROWS, rep_gquit }, { H_GQUITDEV_FIRST, GQUITDEV_N, GQUITDEV_ROWS, rep_gquitdev },
+        { H_GTEARDOWN_FIRST, GTEARDOWN_N, GTEARDOWN_ROWS, rep_gteardown }, { H_GSHOT_FIRST, GSHOT_N, GSHOT_ROWS, rep_gshot },
+    };
+    for (size_t s = 0; s < sizeof ROWSETS / sizeof *ROWSETS; s++)
+        for (int k = 0; k < ROWSETS[s].n; k++)
+            H[ROWSETS[s].first + k] = (hook_t){ ROWSETS[s].rows[k].name, ROWSETS[s].rows[k].va, ROWSETS[s].rows[k].pops, NULL, NULL,
+                                                ROWSETS[s].rep, .entry = 1 };
     for (int k = 0; k < GM_ATEXIT_N; k++)   /* the CRT's atexit-only initializers (src/gminit.c) */
         H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk_va(k), 0, NULL, NULL, rep_gmax, .entry = 1 };
     for (int k = 0; k < GM_CTOR_N; k++)     /* the CRT's ctor-only initializers (src/gminit.c) */

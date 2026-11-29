@@ -219,6 +219,7 @@ void crt_ff_msgbanner(void);              /* FUN_004fe851 */
 __attribute__((noreturn)) void crt_exit(int32_t code);    /* FUN_004f6f37 exit */
 __attribute__((noreturn)) void crt__exit(int32_t code);   /* FUN_004f6f4d _exit */
 void crt_cexit(void);                     /* FUN_004f6f63 */
+void crt_rtc_terminate(void);              /* FUN_00502c17 _RTC_Terminate (the atexit'd one) */
 void crt_c_exit(void);                    /* FUN_004f6f72 */
 __attribute__((noreturn)) void crt_exit_process(uint32_t code);   /* FUN_004f6ca3 __crtExitProcess */
 int32_t crt_atexit(uint32_t fn);          /* FUN_004fa514 (fn: a retail VA or a port function, called as void (*)(void)) */

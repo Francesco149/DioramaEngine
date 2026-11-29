@@ -763,6 +763,17 @@ def crt_hooks():
 
 
 REPLACE_HOOKS += crt_hooks()
+
+
+def rowset_hooks():
+    """the row sets' names (rh_<set>_rows.h: { "name", VA, pops, 0 }): the quit path, the atexit teardowns, Print Screen"""
+    out = []
+    for f in ("rh_gquit_rows.h", "rh_gquitdev_rows.h", "rh_gteardown_rows.h", "rh_gshot_rows.h"):
+        out += re.findall(r'\{ "(\w+)", 0x[0-9a-f]+u, \w+, \d+ \}', open(os.path.join(HERE, f)).read())
+    return out
+
+
+REPLACE_HOOKS += rowset_hooks()
 # standalone step 4: src/gminit.c (the CRT's other game initializers + the constructors they hand the eh vector iterator),
 # src/gplatform.c (Steam / Galaxy's no-platform paths), src/gmodel.c (the element destructors), src/gtarec.c (the records file)
 REPLACE_HOOKS += ["gi_item56", "gi_credits", "gi_chan_text", "gi_hit_pools", "gi_cursor", "gi_ani", "gi_aso", "gi_items52",
@@ -1139,7 +1150,8 @@ def cmd_standalone_play(a):
     os.makedirs(bdir)
     args = (f"-Exe {WROOT}\\bin\\sa-{sha}\\diorama-standalone.exe -Frames {a.frames or 3600} -ShotEvery {a.shot_every or 0} "
             f"-TimeoutS {a.timeout}" + (f" -ShotAt '{a.shot_at}'" if a.shot_at else "") + (" -Fresh" if a.fresh else "")
-            + (f" -BlurAt {a.blur.split(':')[0]} -BlurHold {(a.blur.split(':') + ['4'])[1]}" if a.blur else ""))
+            + (f" -BlurAt {a.blur.split(':')[0]} -BlurHold {(a.blur.split(':') + ['4'])[1]}" if a.blur else "")
+            + (f" -Taps '{a.taps}'" if a.taps else ""))
     if a.keys:   # SCAN@FROM-TO/EVERY (seconds): taps of one key, e.g. the default 0x2c (Z, confirm) through the title + intro
         m = re.match(r"(0x[0-9a-fA-F]+|\d+)@([\d.]+)-([\d.]+)/([\d.]+)$", a.keys)
         if not m:
@@ -1230,6 +1242,8 @@ def main():
     p.add_argument("--keys", help="SCAN@FROM-TO/EVERY: real taps of one key (seconds after launch), e.g. 0x2c@6-70/1.5")
     p.add_argument("--fresh", action="store_true", help="a new player: delete the play dir's saves / config first")
     p.add_argument("--blur", metavar="S[:HOLD]", help="focus-loss test: minimize the game window at S s, restore it HOLD s later (4)")
+    p.add_argument("--taps", help="S:SCAN,S:snap,S:close — timed single taps (seconds after launch; SCAN e.g. 0xd0 Down, 0x2c Z), "
+                   "'snap' = WM_KEYUP VK_SNAPSHOT posted to the window (Print Screen without the OS hotkey), 'close' = WM_CLOSE")
     p.add_argument("--timeout", type=int, default=240, help="wall seconds before the job stops the product")
     p.set_defaults(fn=cmd_standalone_play)
     p = sub.add_parser("crtcheck"); p.add_argument("-n", type=int, default=1000000, help="random inputs per kind (default 1e6)")

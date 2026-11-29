@@ -836,3 +836,13 @@ of `[w % 25]` with `[((w % 25) >> 16) % 25]` (the `HIWORD` of the already-reduce
 order is 25 random swaps with slot 0, not a permutation draw (each swap still consumes one generator word). In its update
 `FUN_00480af0` the dying toad's shadow blob (`0x4307e0`, at 0x481ca3) is moved by 2.75 × (1 − blend) on **z** (the blob's
 third coordinate), not lifted on y. Port: `src/gboss5.c` (both kept).
+
+## 77. Quitting writes WindowPosX / WindowPosY = −1, and Print Screen hands the picture to another program
+The window origin `FUN_004cf230` (WM_MOVE) clamps the client origin to `[0, back-buffer w − 1]` × `[0, h − 1]` (0x5da4e0 /
+0x5da4e4); the window's first moves come before the device sets that size (0), so the clamp is `0 > −1` → −1, and the shutdown
+`FUN_0040a820` (`0x4086c0`) writes `[kernel] WindowPosX=-1` / `WindowPosY=-1` back (seen live in the product's ini, 2026-11-29;
+under rhost the parked window gives 0). The screenshot `FUN_00430410` only runs while the app is active (0x557817), copies the
+client rect out of a screen-sized front-buffer copy (`D3DPOOL_SCRATCH`, the screen size from GetDeviceCaps HORZRES / VERTRES)
+and writes no file itself: it starts `config.exe -s` (Falcom's configuration tool) with the pixels in the mapping
+`ys6_win_share` and sleeps until the tool sets the mapping's first dword — without config.exe in the game dir the game hangs
+there. Ports: `src/gquit.c`, `src/gshot.c`.

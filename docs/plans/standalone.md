@@ -120,7 +120,12 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    ga_snd_pause ×3, no trap, on to Isha on the beach). **Quitting traps:** WM_CLOSE / the title's Exit reach the shutdown
    **0x40a820** (unported: the ini write-back 0x4084c0 / 0x4086c0, 0x40ad20, 0x4cc4d0, 0x446080, 0x4cfa60, the teardown
    0x433810 1.6 KB, Galaxy's 0x4bef20 — ≈ 3 KB) → one fatal box at every quit; next: a title → Exit scenario (retail runs
-   0x40a820 under rhost: hybrid-verifiable), then the port. The proof: `tools/standalone/
+   0x40a820 under rhost: hybrid-verifiable), then the port. **Quitting + Print Screen (2026-11-29):** rhost lets retail's own WM_CLOSE through (a run may end in ExitProcess: `status=exit`)
+and turns the trace's DIK_SYSRQ into WM_KEYUP VK_SNAPSHOT (config.exe -s emulated); scenarios `quit-title`, `quit-menu`,
+`screenshot`; survey 134 retail functions (14.8 KB) → 0: the shutdown 0x40a820 (`src/gquit.c`), the platform teardown 0x4cfa60
+(`src/gquitdev.c`), the atexit teardowns (`src/gteardown.c`), the CRT's float conversion + exit flush (`src/crt_fltcvt.c`),
+the screenshot 0x430410 (`src/gshot.c`) — 146 rows (row sets `rh_g*_rows.h`); hybrid 1769 → 29/29 = pure; live: title → Exit,
+window close and Print Screen (config.exe writes the PNG) run clean. The proof: `tools/standalone/
    prove_no_retail_code.py` (product PE, image rule, retail bytes in our binary, a run's audit): the code is clean (140
    short convergent spans, ≤ 83 B). Its data check failed on ~70 KB of retail `.rdata` / `.data` transcribed into `src/`
    (348 spans) until 2026-11-29 (3f53a96 8123136): every transcribed table is declared with `src/retail_data.h`

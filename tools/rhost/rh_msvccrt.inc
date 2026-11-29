@@ -11,6 +11,7 @@
 #include "crt_core.h"
 #include "crt_locale.h"
 #include "crt_stdio.h"
+#include "gplitem.h"
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
 #define RV(T, va) ((T)(uintptr_t)(va))
 static void crt_core_bind(int sa)
@@ -245,7 +246,19 @@ static void crt_stdio_bind(void)
         RV(const uint16_t *const *, 0x56c544u),   /* __wnullstring */
         RV(uint32_t *, 0x56c6b8u),            /* _cfltcvt_tab */
         RV(const uint8_t *, 0x56d310u),       /* _lookuptrailbytes */
+        RV(intptr_t *, 0x56d834u),            /* the console output handle */
+        RV(intptr_t *, 0x56d830u),            /* the console input handle */
     };
+    g_crtflt = (crt_fltcvt_refs){
+        RV(const uint8_t *, 0x56d508u), RV(const uint8_t *, 0x56d668u),   /* _pow10pos / _pow10neg */
+        RV(const int32_t *, 0x5e7740u),                                   /* _outputformat */
+        RV(const char *, 0x547440u), RV(const char *, 0x547438u), RV(const char *, 0x547430u), RV(const char *, 0x547428u),
+        RV(const char *, 0x53c8bcu),                                      /* "e+000" */
+    };
+    c->ca_delete = IAT(__typeof__(*c->ca_delete), 0x52b100u);
+    c->cm_flush = IAT(__typeof__(*c->cm_flush), 0x52b094u);
+    c->cm_err = IAT(__typeof__(*c->cm_err), 0x52b234u);
+    c->tc_close = IAT(__typeof__(*c->tc_close), 0x52b240u);
     c->lf_enter = c->lf2_enter = c->gs_enter = c->lk_enter = c->ao_enter = IAT(__typeof__(*c->lf_enter), 0x52b0f8u);
     c->uf_leave = c->uf2_leave = c->ul_leave = c->ao_leave = IAT(__typeof__(*c->uf_leave), 0x52b0fcu);
     c->io_startup = IAT(__typeof__(*c->io_startup), 0x52b254u);
@@ -485,6 +498,38 @@ static void rep_msvccrt(hframe *f)
     case 0x51c830u: R(crt_free_osfhnd((int32_t)a[0])); break;
     case 0x51d577u: R(crt_sopen_s(P(a[0]), P(a[1]), (int32_t)a[2], (int32_t)a[3], (int32_t)a[4])); break;
     case 0x521280u: R(crt_get_fmode(P(a[0]))); break;
+    /* the exit's stdio */
+    case 0x502c17u: crt_rtc_terminate(); break;
+    case 0x521850u: crt_termconout(); break;
+    case 0x4f8be1u: crt_endstdio(); break;
+    case 0x504fb4u: R(crt_flushall()); break;
+    case 0x504e87u: R(crt_flsall((int32_t)a[0])); break;
+    case 0x504e3fu: R(crt_fflush_nolock(P(a[0]))); break;
+    case 0x504d38u: R(crt_fcloseall()); break;
+    case 0x51c6ceu: R(crt_commit((int32_t)a[0])); break;
+    case 0x4f8cb0u: crt_unlock_file2((int32_t)a[0], P(a[1])); break;
+    case 0x4fb86cu: R(crt_itoa((int32_t)a[0], P(a[1]), (int32_t)a[2])); break;
+    /* printf's floats */
+    case 0x5024beu: R(crt_cfltcvt_l(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4], (int32_t)a[5], P(a[6]))); break;
+    case 0x502546u: R(crt_cfltcvt(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4], (int32_t)a[5])); break;
+    case 0x501d52u: R(crt_cftoe_l(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4], P(a[5]))); break;
+    case 0x501e22u: R(crt_cftoe(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4])); break;
+    case 0x501e42u: R(crt_cftoa_l(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4], P(a[5]))); break;
+    case 0x5021b5u: R(crt_cftoa(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4])); break;
+    case 0x5022ccu: R(crt_cftof_l(P(a[0]), P(a[1]), a[2], (int32_t)a[3], P(a[4]))); break;
+    case 0x502387u: R(crt_cftof(P(a[0]), P(a[1]), a[2], (int32_t)a[3])); break;
+    case 0x5023a4u: R(crt_cftog_l(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4], P(a[5]))); break;
+    case 0x50249eu: R(crt_cftog(P(a[0]), P(a[1]), a[2], (int32_t)a[3], (int32_t)a[4])); break;
+    case 0x501aa4u: crt_cropzeros_l(P(a[0]), P(a[1])); break;
+    case 0x501bd0u: crt_cropzeros(P(a[0])); break;
+    case 0x501a31u: crt_forcdecpt_l(P(a[0]), P(a[1])); break;
+    case 0x501bbdu: crt_forcdecpt(P(a[0])); break;
+    case 0x501b26u: R(crt_positive(P(a[0]))); break;
+    case 0x51c121u: R(crt_fptostr(P(a[0]), a[1], (int32_t)a[2], P(a[3]))); break;
+    case 0x51c298u: R(crt_fltout2(a[0], a[1], P(a[2]), P(a[3]), a[4])); break;
+    case 0x51c1e0u: crt_dtold(P(a[0]), P(a[1])); R(a[0]); break;   /* retail returns pld */
+    case 0x520592u: R(crt_i10_output(a[0], a[1], (uint16_t)a[2], (int32_t)a[3], a[4], P(a[5]))); break;
+    case 0x4fd1a2u: R(crt_tolower((int32_t)a[0])); break;
     /* the entry: never returns (exit → ExitProcess) */
     case 0x4fc75bu:
         gc_push(GC_CRTENTRY, f->esp);

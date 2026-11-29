@@ -131,6 +131,7 @@ int32_t app_window(cini *f)
 #include "rscene.h"
 #include "rdevice.h"
 #include "system.h"
+#include "gquit.h"
 #include <mbstring.h>
 #include <locale.h>
 #include <stdio.h>
@@ -143,13 +144,11 @@ static void *s_no_cloud;
 gapp_init_refs g_gapp_init = { s_basedir, &s_here, &s_lang, &s_mutex, &s_no_cloud, &s_no_cloud, &rcursor_obj, NULL, &s_hinst, &s_in_pump,
                                &s_quitting, &s_sstp };
 
-/* PORT-DEBT(app-calls, stub, 0x40a820): the shutdown 0x40a820 (the ini written back, the teardown), SSTP's report 0x4ba4f0
- * and the crash reporter 0x407310 are not ported — the port's own build skips them (no clouds: their config syncs never
- * run) */
+/* PORT-DEBT(app-calls, stub, 0x4ba4f0): SSTP's report 0x4ba4f0 and the crash reporter 0x407310 are not ported — the port's
+ * own build skips them (no clouds: their config syncs never run) */
 static void platform(void) { platform_startup(); }   /* 0x408180 (gplatform.c) */
 static uint8_t no_cloud_has(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; return 0; }
 static void no_cloud_get(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; }
-static void no_shutdown(void) {}
 static int32_t no_sstp_send(const char *t) { (void)t; return -1; }
 static uint8_t no_report(const char *t) { (void)t; return 0; }
 static void tables(void) { game_tables_init(); }
@@ -168,7 +167,7 @@ gapp_init_calls g_gapp_init_calls = {
     gini_select, gini_get_byte, CreateMutexA, GetLastError, cmdline_parse, pools_build, ime_disable,
     no_cloud_has, no_cloud_get, app_window, engine, rd_aspect, rs_clear, scene_flag_set, game_cfg, ime_attach, tables,
     cursor_scale, flash_layout, gini_free,
-    system_startup, GetCurrentProcess, SetProcessWorkingSetSize, app_init, gd_post_init, SleepEx, app_pump, no_shutdown,
+    system_startup, GetCurrentProcess, SetProcessWorkingSetSize, app_init, gd_post_init, SleepEx, app_pump, gq_shutdown,
     no_sstp_send, no_report, MessageBoxA,
     p_locale, IsDebuggerPresent, app_main, no_se_translator, NULL, app_main,
 };

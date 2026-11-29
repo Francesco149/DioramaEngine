@@ -143,7 +143,7 @@ typedef struct gapp_init_calls {          /* 0x40a320 (SEH, sub esp 29Ch, cookie
     int32_t (*post_init)(void);                           /* → 0x40ad10 (gdevice.c gd_post_init; EAX unread) */
     DWORD (WINAPI *sleep)(DWORD ms, BOOL a);              /* [0x52b20c] SleepEx (500, TRUE) */
     void (*pump)(void);                                   /* → 0x40b0a0 (app_pump) */
-    void (*shutdown)(void);                               /* → 0x40a820 (unported: the ini written back, the teardown) */
+    void (*shutdown)(void);                               /* → 0x40a820 (gquit.c gq_shutdown: the ini written back, the teardown) */
     int32_t (*sstp_send)(const char *t);                  /* → 0x4ba4f0 (unported: SSTP's report) */
     uint8_t (*report)(const char *t);                     /* → 0x407310 (unported: the crash reporter) */
     int (WINAPI *msgbox)(HWND h, LPCSTR t, LPCSTR c, UINT f);   /* [0x52b308] MessageBoxA */

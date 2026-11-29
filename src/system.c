@@ -109,7 +109,7 @@ void os_identify(void)
     snprintf(g_system.os_name, 400, "Microsoft Windows %s%s", buf, tail);
 }
 
-/* FUN_004cf1e0 (refcounted with the shutdown in FUN_004cfa60): the timer period at its minimum, once */
+/* FUN_004cf1e0 (refcounted with the shutdown in 0x4cfa60): the timer period at its minimum, once */
 void time_init_period(void)
 {
     if (!*g_system.period_refs) {

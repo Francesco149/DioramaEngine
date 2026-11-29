@@ -70,6 +70,20 @@ static const mc_row MC_ROWS[] = {
     { "crt_lock_fhandle", 0x51c92du, 0, 2 },     { "crt_unlock_fhandle", 0x51c9cdu, 0, 2 }, { "crt_alloc_osfhnd", 0x51c9f4u, 0, 2 },
     { "crt_set_osfhnd", 0x51c7afu, 0, 2 },       { "crt_free_osfhnd", 0x51c830u, 0, 2 },   { "crt_sopen_s", 0x51d577u, 0, 2 },
     { "crt_get_fmode", 0x521280u, 0, 2 },
+    /* the exit's stdio (crt_stdio.c, crt_lowio.c, crt_core.c): doexit's onexit entry _RTC_Terminate, the __xp pre-terminators
+     * __termconout 0x521850 / _endstdio 0x4f8be1 (no IDA functions), _flushall → _flsall → _fflush_nolock → _commit */
+    { "crt_rtc_terminate", 0x502c17u, 0, 2 },   { "crt_termconout", 0x521850u, 0, 2 },  { "crt_endstdio", 0x4f8be1u, 0, 2 },
+    { "crt_flushall", 0x504fb4u, 0, 2 },        { "crt_flsall", 0x504e87u, 0, 2 },      { "crt_fflush_nolock", 0x504e3fu, 0, 2 },
+    { "crt_fcloseall", 0x504d38u, 0, 2 },       { "crt_commit", 0x51c6ceu, 0, 2 },      { "crt_unlock_file2", 0x4f8cb0u, 0, 2 },
+    { "crt_itoa", 0x4fb86cu, 0, 2 },            /* src/gplitem.c */
+    /* printf's floats (crt_fltcvt.c): the _cfltcvt_tab entries, the converters, $I10_OUTPUT */
+    { "crt_cfltcvt_l", 0x5024beu, 0, 2 },       { "crt_cfltcvt", 0x502546u, 0, 2 },     { "crt_cftoe_l", 0x501d52u, 0, 2 },
+    { "crt_cftoe", 0x501e22u, 0, 2 },           { "crt_cftoa_l", 0x501e42u, 0, 2 },     { "crt_cftoa", 0x5021b5u, 0, 2 },
+    { "crt_cftof_l", 0x5022ccu, 0, 2 },         { "crt_cftof", 0x502387u, 0, 2 },       { "crt_cftog_l", 0x5023a4u, 0, 2 },
+    { "crt_cftog", 0x50249eu, 0, 2 },           { "crt_cropzeros_l", 0x501aa4u, 0, 2 }, { "crt_cropzeros", 0x501bd0u, 0, 2 },
+    { "crt_forcdecpt_l", 0x501a31u, 0, 2 },     { "crt_forcdecpt", 0x501bbdu, 0, 2 },   { "crt_positive", 0x501b26u, 0, 2 },
+    { "crt_fptostr", 0x51c121u, 0, 2 },         { "crt_fltout2", 0x51c298u, 0, 2 },     { "crt_dtold", 0x51c1e0u, 0, 2 },
+    { "crt_i10_output", 0x520592u, 0, 2 },      { "crt_tolower", 0x4fd1a2u, 0, 2 },
     /* ---- 3: the entry (crt_start.c: the whole start-up, WinMain and the initializer tables through gates) ---- */
     { "crt_entry", 0x4fc75bu, 0, 3 },
 };

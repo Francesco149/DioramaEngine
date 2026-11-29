@@ -96,7 +96,7 @@ static void gapp_note(void)
                g_apg[0], g_apg[1], g_apg[2], g_apg[3], g_apg[6], g_apg[7], g_apg[8], g_apg[4], g_apg[5]);
 }
 /* ---- the app init 0x40a320 (GC_AINIT) and app_main 0x40aa50 (GC_AMAIN): every callee with gates of its own (all of them
- * ported but the platform 0x408180, the shutdown 0x40a820, SSTP's report 0x4ba4f0, the crash reporter 0x407310, _mbsrchr) gated
+ * ported but the platform 0x408180, SSTP's report 0x4ba4f0, the crash reporter 0x407310, _mbsrchr) gated (the shutdown 0x40a820: its port, rh_gquit.inc)
  * at its call site (tools/ida/spdelta.py: the depth, the arguments in it); the clouds' virtuals: whited out (fatal). The device
  * wrappers 0x4078d0 / 0x4078f0 / 0x407910: the port's, direct (rhost's proxies). ---- */
 static long g_aig[64];
@@ -166,7 +166,8 @@ static void b_am_startup(uint32_t n) { g_aig[40]++; const uint32_t a[1] = { n };
 static int32_t b_am_init(char *e) { g_aig[41]++; const uint32_t a[1] = { A(e) }; return (int32_t)gate_call(0x40a320u, AI_SP(11, GC_AMAIN, 0x230, 1, "0x40aae3 → 0x40a320"), 0, a, 1); }
 static int32_t b_am_post(void) { g_aig[42]++; return (int32_t)gate_call(0x40ad10u, AI_SP(11, GC_AMAIN, 0x22c, 0, "0x40aaeb → 0x40ad10"), 0, NULL, 0); }
 static void b_am_pump(void) { g_aig[43]++; gate_call(0x40b0a0u, AI_SP(11, GC_AMAIN, 0x22c, 0, "0x40ab07 → 0x40b0a0"), 0, NULL, 0); }
-static void b_am_shutdown(void) { g_aig[44]++; gate_call(0x40a820u, AI_SP(11, GC_AMAIN, 0x22c, 0, "0x40ab20 → 0x40a820"), 0, NULL, 0); }
+static void gq_rh_shutdown(uint32_t entry);   /* rh_gquit.inc: the port's shutdown 0x40a820 under its context */
+static void b_am_shutdown(void) { g_aig[44]++; gq_rh_shutdown(AI_SP(11, GC_AMAIN, 0x22c, 0, "0x40ab20 → 0x40a820") - 4u); }
 static int32_t b_am_sstp(const char *t) { g_aig[45]++; const uint32_t a[1] = { A(t) }; return (int32_t)gate_call(0x4ba4f0u, AI_SP(11, GC_AMAIN, 0x230, 1, "0x40ab3e → 0x4ba4f0"), 0, a, 1); }
 static uint8_t b_am_report(const char *t) { g_aig[46]++; const uint32_t a[1] = { A(t) }; return (uint8_t)gate_call(0x407310u, AI_SP(11, GC_AMAIN, 0x230, 1, "0x40ab51 → 0x407310"), 0, a, 1); }
 /* WinMain 0x40abe0 (GC_WINMAIN) and its __try body 0x40abd0 (GC_WMTRY; from WinMain's port at 0x40ac66: its entry − 0x34 − 4) */

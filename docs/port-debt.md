@@ -27,14 +27,14 @@
 | `crt-fdiv` | hardcode | `0x5025f3` | src/crt_start.c:289 | the fallback answers 0) |
 | `crt-seh-start` | simplified | `0x4fc5dd` | src/crt_start.c:599 | the __except(_XcptFilter) around it is not reproduced |
 | `crt-seh-image` | simplified | `0x502cd0` | src/crt_start.c:95 | retail's __try (any fault → FALSE) is not reproduced; the headers are retail's (mapped) |
-| `crt-stdio-write` | stub | `0x500462` | src/crt_stdio.c:29 | the |
-| `crt-cfltcvt` | stub | `0x502546` | src/crt_stdio.c:693 | those bodies are not ported — none is reached by the corpus; the game's |
+| `crt-fassign` | stub | `0x501b42` | src/crt_stdio.c:1198 | ) |
+| `crt-stdio-write` | stub | `0x500462` | src/crt_stdio.c:31 | the |
 | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:28 | a tint past 3 makes retail read the .rdata after its 4-entry table (the |
-| `app-calls` | stub | `0x40a820` | src/gapp.c:146 | the shutdown 0x40a820 (the ini written back, the teardown), SSTP's report 0x4ba4f0 |
+| `app-calls` | stub | `0x4ba4f0` | src/gapp.c:147 | SSTP's report 0x4ba4f0 and the crash reporter 0x407310 are not ported — the port's |
+| `se-translator-port` | stub | `0x4074a0` | src/gapp.c:159 | the port's own build installs no structured-exception translator / crash report |
 | `sstp` | stub | `0x4ba200` | src/gapp.c:16 | SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not |
-| `se-translator-port` | stub | `0x4074a0` | src/gapp.c:160 | the port's own build installs no structured-exception translator / crash report |
 | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit |
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:102 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:22 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
@@ -75,6 +75,7 @@
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:57 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
+| `gquitdev-env` | stub | `0x4eee90` | src/gquitdev.c:52 | the EAX listener's environment (0x4eee90) is not ported — the port's own build |
 | `exit-script` | stub | `0x490b30` | src/gregion.c:32 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's |
 | `save-calls` | stub | `0x4c72b0` | src/gsave.c:449 | the save directory 0x4c72b0, the clouds (Steam / Galaxy) and the Win32 calls are |
 | `gscr-steam` | stub | `0x4c00d0` | src/gscr_env.c:17 | the achievements' unlock (0x4c00d0: Steam / Galaxy user stats) is not ported — the |
@@ -101,7 +102,6 @@
 | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, |
 | `dialog-vtable` | stub | `0x49a8c0` | src/gwnddialognew.c:13 | frees the slot only (the destructor 0x49a8c0's release of the 17 text objects |
 | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear |
-| `wndproc-calls` | stub | `0x430410` | src/gwndproc.c:20 | the PNG screenshot (Print Screen) and the sound pause 0x4d4a60 are not ported — |
 | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:30 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not |
 | `tpick-calls` | stub | `0x499200` | src/gwndzzz.c:371 | the mode picker's picks (0x499200 Standard, 0x499250 Catastrophe, 0x499410 Cancel: |
 | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:49 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file |

@@ -14,7 +14,8 @@ to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into ga
 | `crt_start.c` | entry 0x4fc75b, __tmainCRTStartup, __security_init_cookie, _cinit / _initterm(_e) (VA → port dispatch), _RTC_*, _setargv / parse_cmdline / _setenvp / __crtGetEnvironmentStringsA / _wincmdln, PE checks, _control87 / _controlfp_s / _hw_cw / __hw_cw_sse2 / __set_fpsr_sse2 / _fpmath / SSE2 probes |
 | `crt_thread.c` | _beginthreadex, _threadstartex, _callthreadstartex, _endthreadex |
 | `crt_locale.{c,h}`, `crt_mbcs.c`, `crt_ctype.c` | (locale sub-draft) the setlocale chain, the lc_* builders, getqloc, _setmbcp / __initmbctable, _mbschr / _mbsrchr / _ismbblead, the GetStringType / LCMapString / GetLocaleInfo wrappers, _isctype_l / _tolower_l / _stricmp*, strtoxl / strtol / atol |
-| `crt_stdio.{c,h}`, `crt_lowio.c` | (stdio sub-draft) _iob / __piob, fopen / _fsopen / _openfile / _getstream, fread / _filbuf / _read (text mode, CRLF, ^Z, UTF-8 / UTF-16LE), fseek / ftell / _lseek, fclose / _close / _freebuf / _flush, the osfhnd table, _ioinit, _sopen_s chain, sprintf / _output_l, _itoa_s |
+| `crt_stdio.{c,h}`, `crt_lowio.c` | (stdio sub-draft) _iob / __piob, fopen / _fsopen / _openfile / _getstream, fread / _filbuf / _read (text mode, CRLF, ^Z, UTF-8 / UTF-16LE), fseek / ftell / _lseek, fclose / _close / _freebuf / _flush, the osfhnd table, _ioinit, _sopen_s chain, sprintf / _output_l, _itoa_s; the exit's _endstdio / _flushall / _flsall / _fflush_nolock / _fcloseall / _commit / __termconout |
+| `crt_fltcvt.c` | printf's floats: the _cfltcvt_tab entries, _cftoe / _cftof / _cftog / _cftoa (+ `_l`, the `2_l` layouts), _fltout2 / _fptostr / __dtold, $I10_OUTPUT (with __multtenpow12 / __ld12mul inlined), _cropzeros / _forcdecpt, _positive, tolower |
 | `tools/rhost/rh_msvccrt.inc`, `rh_msvccrt_rows.h` | the binds (`sa` = --standalone), the gates (WinMain, the initializer tables), the 136 rows |
 
 ## Coverage of the worklist's lib=1 rows (202 functions, 44,650 B)
@@ -98,7 +99,8 @@ Retail's heap is the **system heap**, not the small-block heap:
     - **__xc** (`_initterm`, 0x52b47c..0x52b5e4, 90 slots): the game's static constructors (src/gminit.c), each through its VA.
     - `__dyn_tls_init_callback` 0x5e8974: NULL.
 11. `_wincmdln`, then **WinMain(0x400000, NULL, cmdline, wShowWindow or SW_SHOWDEFAULT)**. WinMain then calls `setlocale(LC_ALL, "jpn")` (0x40ac10).
-12. `exit(ret)` → doexit: the onexit table last first, the __xp pre-terminators (0x521850 __termconout, 0x4f8be1 _endstdio: unported, called by VA), __xt (empty), ExitProcess.
+12. `exit(ret)` → doexit: the onexit table last first (the game's teardowns, `_RTC_Terminate` 0x502c17), the __xp pre-terminators (0x52b60c __termconout 0x521850, 0x52b610 _endstdio 0x4f8be1: neither is an IDA function; both called by VA, their rows land on the ports), __xt (empty), ExitProcess.
+    - `_endstdio`: `_flushall` 0x504fb4 (= `_flsall(1)`: every in-use stream through `_fflush_nolock` 0x504e3f under `_lock_file2` / `__unlock_file2`), `_fcloseall` 0x504d38 only when `_exitflag` (a returning `_cexit`), then `free(__piob)`. `__termconout` closes the two console handles 0x56d834 / 0x56d830 unless −1 / −2.
 - `_initterm` dispatch: table entries are retail VAs. A CRT entry this draft ports runs as the port, because the standalone has no thunks for CRT-internal VAs. Every other entry runs through its VA.
 
 ## What the Vorbis DLLs call back into
@@ -122,9 +124,15 @@ Retail's heap is the **system heap**, not the small-block heap:
   - 504dd7 `_flush`, 504fbd `_close_nolock`, 505059 `_close`, 505126 `_freebuf`, 519acc `_getbuf`
   - 51c7af `_set_osfhnd`, 512f95 `_lseek_nolock`, 521280 `_get_fmode`
   - unflagged: 51911f `_lseeki64_nolock`, 4f8cb0 `_unlock_file2`, 4f87c9 `_get_printf_count_output`
-- The game's sprintf conversions: `%s %d %u %c %X %x %%` with widths / zero pads. Floats appear only in `"%0.8f"` (0x4cb410) and a debug `"MoveRatio:%f"`, and neither is reached in the corpus.
-- **PORT-DEBT(crt-cfltcvt):** _output_l calls the float converters through the decoded `_cfltcvt_tab` (0x56c6b8) as retail does, but their bodies are unported.
-- **PORT-DEBT(crt-stdio-write):** `_flsbuf` 0x500462, `_write` 0x5199f0, `_chsize_nolock` 0x520eb9, `_mbsnbcmp` / `_mbsnbicmp` (ccs= only) and `wctomb_s` are call fields to their VAs. None is reached by the corpus.
+- The game's sprintf conversions: `%s %d %u %c %X %x %%` with widths / zero pads. Floats appear only in `"%0.8f"` (0x4cb410: the shutdown's ini write of GammaValue, reached by quit-title / quit-menu) and a debug `"MoveRatio:%f"`.
+
+## printf's floats (crt_fltcvt.c, 2026-11-29)
+- `_output_l` calls the converters through the decoded `_cfltcvt_tab` (0x56c6b8) as retail does: [6] `_cfltcvt_l` 0x5024be, [8] `_cropzeros_l` 0x501aa4 (%g without '#'), [9] `_forcdecpt_l` 0x501a31 ('#', precision 0). Every table entry has a row except `_fassign` / `_fassign_l` (0x501b84 / 0x501b42: scanf's side → `_atoflt` / `_atodbl`; PORT-DEBT(crt-fassign): unported, unreached).
+- The chain: `_cftof_l` / `_cftoe_l` / `_cftog_l` → `_fltout2` (`__dtold` → `$I10_OUTPUT(ld, 17, 0)` → 17 significant digits, `strcpy_s` into a 22-byte buffer) → `_fptostr` (round half up at the requested digit) → `_cftof2_l` / `_cftoe2_l` (layout; usercall: EAX / ECX). So %f prints at most 17 significant digits, then '0's (`%.20f` of 0.1 = `0.10000000000000001000`).
+- `$I10_OUTPUT` 0x520592 (2343 B, no IDA name): integer only (no x87). The decimal exponent estimate `((expn >> 8) + (manhi >> 24) · 2) · 77 + expn · 0x4d10 − 0x134312f4) >> 16` (sar, then 16 bits), the value scaled by 10^−estimate through `_pow10pos` 0x56d508 / `_pow10neg` 0x56d668 (rows of 7 _LDBL12 per octal digit, base − 96 + 84·k + 12·digit; an entry with extension word ≥ 0x8000 used with its low dword − 1) with `__ld12mul` inlined (5×5 16-bit partial products, round half even on the extension word), once more by 0.1 (an immediate _LDBL12 `cc…cc fb 3f`) when ≥ 1; then ×10 per digit on the 96-bit fraction, the last digit rounds half up. INF / NaN → `"1#INF"` / `"1#IND"` (negative, mantissa c000…0) / `"1#QNAN"` / `"1#SNAN"` (.rdata 0x547430 / 38 / 28 / 40), exp 1, return 0.
+- `_cftoe2_l`: `"e+000"` (.rdata 0x53c8bc) with digits added in; `_outputformat` 0x5e7740 bit 0 drops the exponent's leading zero (never set by the game).
+- Verified (2026-11-29) by a differential run under wine: retail's code mapped at its VA in a test process, called side by side with the port — 1M random 80-bit `$I10_OUTPUT` inputs (all exponent ranges, ndigits 0..25, F flag) and 960k %e %E %f %g %G %a %A conversions (random / denormal / INF / NaN / decimal-ish doubles, precision 0..119, '#', '.' and ',' locales): 0 differences (mutations of the port are caught).
+- **PORT-DEBT(crt-stdio-write):** `_flsbuf` 0x500462, `_write` 0x5199f0, `_chsize_nolock` 0x520eb9, `_mbsnbcmp` / `_mbsnbicmp` (ccs= only) and `wctomb_s` are call fields to their VAs. None is reached by the corpus (the exit's `_flushall` finds no write stream with pending bytes).
 - `__lookuptable` (.rdata 0x53c860) and `_lookuptrailbytes` (.data 0x56d310) have no plain-build default (no Microsoft table bytes in source). rhost binds them.
 
 ## PORT-DEBT (the derived rows: docs/port-debt.md)
@@ -139,7 +147,7 @@ Retail's heap is the **system heap**, not the small-block heap:
 - `crt-watson-context`: `_invoke_watson`'s CONTEXT is zeros, not retail's registers. It only runs on the way to TerminateProcess.
 - `crt-fdiv`: `_ms_p5_test_fdiv` (the no-IsProcessorFeaturePresent fallback) is taken as 0.
 - `crt-plain-defaults` / `crt-locale-defaults`: the plain build has no retail image. The initializer tables, rterrs, _XcptActTab, the "C" locale tables and lc_time stay NULL / empty until rhost binds them. test_core gives the initial locinfo an lc_time.
-- `crt-cfltcvt`, `crt-stdio-write`: see the stdio notes above.
+- `crt-stdio-write`: see the stdio notes above. `crt-cfltcvt` retired 2026-11-29 (crt_fltcvt.c); `crt-fassign`: scanf's `_fassign(_l)` left (unreached).
 - `crt-strnicmp`: `_strnicmp` 0x4fdf16 is rebuilt from the VC9 source; it is unreached, used only by LangCountryEnumProc.
 
 ## Doubts
