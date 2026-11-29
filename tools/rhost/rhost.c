@@ -362,7 +362,9 @@ void rh_cpuid_ref(uint32_t leaf, uint32_t out[4])
     __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(leaf), "c"(0));
     out[0] = a; out[1] = b; out[2] = c; out[3] = d;
 }
-static void cpuid_install(void)
+/* reserve: the standalone (no retail code to patch) takes the same room on the stub page, zero-filled, so every later
+ * fixed thunk (GetProcAddress's: the CRT keeps their encoded addresses in .data) lands where the hybrid's does */
+static void cpuid_install(int reserve)
 {
     if (O.d3d_probe) {
         static const uint32_t leaves[] = { 0, 1, 2, 0x80000000u, 0x80000001u, 0x80000002u, 0x80000003u, 0x80000004u, 0x80000005u, 0x80000006u };
@@ -372,7 +374,7 @@ static void cpuid_install(void)
             rh_log("probe: cpuid { 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu },\n", leaves[i], a, b, c, d);
         }
     }
-    if (G8(0x4ece24) != 0x8B || G8(0x4ece27) != 0x0F || G8(0x4ece28) != 0xA2) rh_fatal("cpuid helper 0x4ece20: unexpected bytes");
+    if (!reserve && (G8(0x4ece24) != 0x8B || G8(0x4ece27) != 0x0F || G8(0x4ece28) != 0xA2)) rh_fatal("cpuid helper 0x4ece20: unexpected bytes");
     uint8_t code[96], *p = code, *loop, *miss, *jmiss, *jhit;
     uint32_t tab = 0;   /* patched below: the table's copy on the stub page */
     *p++ = 0x8B; *p++ = 0x45; *p++ = 0x0C;                         /* mov eax,[ebp+0Ch] */
@@ -398,6 +400,12 @@ static void cpuid_install(void)
     *p++ = 0xC3;                                                   /* ret */
     uint32_t v = (uint32_t)(uintptr_t)&g_cpuid_last_miss; memcpy(lastp, &v, 4);
     v = (uint32_t)(uintptr_t)&g_cpuid_miss; memcpy(cntp, &v, 4);
+    if (reserve) {
+        static const uint8_t zero[sizeof CPUID_REF];
+        rh_fixed_code(zero, sizeof zero);
+        rh_fixed_code(zero, (size_t)(p - code));
+        return;
+    }
     uint8_t *t = rh_fixed_code(CPUID_REF, sizeof CPUID_REF);
     tab = (uint32_t)(uintptr_t)t; memcpy(tabp, &tab, 4);
     uint8_t *stub = rh_fixed_code(code, (size_t)(p - code));
@@ -851,7 +859,20 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--hash-every")) O.hash_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--log-every")) O.log_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--tail")) O.tail = strtoul(ARG(), 0, 0);
-        else if (!strcmp(a, "--hook")) O.hooks = ARG();
+        else if (!strcmp(a, "--hook")) {   /* @FILE: the spec read from a file (the command line caps at 32 K) */
+            O.hooks = ARG();
+            if (O.hooks[0] == '@') {
+                FILE *hf = fopen(O.hooks + 1, "rb");
+                if (!hf) rh_fatal("--hook %s: cannot open", O.hooks);
+                fseek(hf, 0, SEEK_END); long n = ftell(hf); fseek(hf, 0, SEEK_SET);
+                char *b = malloc((size_t)n + 1);
+                if (!b || fread(b, 1, (size_t)n, hf) != (size_t)n) rh_fatal("--hook %s: cannot read", O.hooks);
+                fclose(hf);
+                while (n > 0 && (b[n - 1] == '\n' || b[n - 1] == '\r')) n--;
+                b[n] = 0;
+                O.hooks = b;
+            }
+        }
         else if (!strcmp(a, "--coverage")) O.coverage = ARG();
         else if (!strcmp(a, "--standalone")) O.standalone = 1;
         else if (!strcmp(a, "--standalone-survey")) O.survey = 1;
@@ -1062,14 +1083,17 @@ int main(int argc, char **argv)
     rh_d3d_install(rh_boundary);
     rh_d3dpx_install();
     rh_movie_install();
+    if (O.standalone) cpuid_install(1);   /* the stub page's room only (see cpuid_install) */
     if (!O.standalone) {   /* (these patch retail's code: the standalone maps none) */
-        cpuid_install();
+        cpuid_install(0);
         int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
         rh_log("hooks: security cookie init %d site(s)\n", nc);
     }
     load_volatile();
     rh_trace_init();
-    if (!O.no_uninit && !O.standalone) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install());
+    if (!O.no_uninit && !O.standalone) rh_log("uninit-fix: %d site(s) patched (quirks #10, #14, #15, #65, #71, #73)\n", rh_uninit_install(0));
+    if (!O.no_uninit && O.standalone) rh_log("uninit-fix: the standalone reserves %d site(s)' stub room\n", rh_uninit_install(1));
+    rh_log("stub page: top %p before the hooks\n", (void *)rh_fixed_code(NULL, 0));
     rh_hooks_install();
     if (O.coverage) cov_install();
     AddVectoredExceptionHandler(0, fault_veh);   /* last: after the savestate tracker's, the traps', the watchpoints' */

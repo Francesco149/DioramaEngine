@@ -26,6 +26,7 @@ static const mc_row MC_ROWS[] = {
     { "crt_mtinitlocknum", 0x502afbu, 0, 2 },    { "crt_init_critsec", 0x503784u, 0, 2 },
     { "crt_encode_pointer", 0x4fe8a4u, 0, 2 },   { "crt_decode_pointer", 0x4fe91fu, 0, 2 }, { "crt_encoded_null", 0x4fe916u, 0, 2 },
     { "crt_invalid_parameter", 0x4fbee8u, 0, 2 },
+    { "crt__exit", 0x4f6f4du, 0, 2 },            /* _amsg_exit's encoded target (.data 0x56c080: retail's VA in both modes) */
     { "crt_atexit", 0x4fa514u, 0, 2 },           { "crt_onexit", 0x4fa4d8u, 0, 2 },        { "crt_initonexit", 0x4fa4a7u, 0, 2 },
     { "crt_lockexit", 0x4f6cbbu, 0, 2 },         { "crt_unlockexit", 0x4f6cc4u, 0, 2 },
     { "crt_srand", 0x4fb12bu, 0, 2 },            { "crt_rand", 0x4fb13du, 0, 2 },          { "crt_set_se_translator", 0x4f90aeu, 0, 2 },

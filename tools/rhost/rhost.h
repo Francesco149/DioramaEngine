@@ -84,7 +84,7 @@ int  iat_try(const char *name, void *fn);
 void *iat_lookup(const char *name);
 void *iat_override_ord(const char *dll, int ord, void *fn);
 int  redirect_calls(uint32_t va, void *hook);
-int  rh_uninit_install(void);
+int  rh_uninit_install(int reserve);   /* reserve: the standalone — the stub room only, nothing patched */
 int  redirect_calls_chain(uint32_t va, void *hook);
 int redirect_jumps(uint32_t va, void *hook);   /* E9 tail calls to va (hooks with .tail) */
 void *rh_fixed_alloc(size_t n);   /* host objects retail may point at: fixed VA (0x5f080000..) */

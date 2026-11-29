@@ -2,7 +2,7 @@
  * docs/findings/msvc-crt.md). The binds: every CRT global → retail's address, every OS call → retail's IAT slot (rhost's
  * overrides under it: the heap arena, the virtual clock, the hermetic files, Fls* / Encode/DecodePointer's fixed thunks),
  * the unported callees → their VAs. `sa` (--standalone): the callbacks handed to the OS (FlsAlloc's _freefls,
- * CreateThread's _threadstartex, EnumSystemLocalesA's procs) and _exit stay the ports' own; the hybrid passes retail's
+ * CreateThread's _threadstartex, EnumSystemLocalesA's procs) stay the ports' own (_exit, stored encoded in .data: retail's VA in both); the hybrid passes retail's
  * VAs (what retail itself passes; their rows land on the ports). The rows: rh_msvccrt_rows.h, dispatched by rep_msvccrt.
  * Gates (context GC_CRTENTRY = the PE entry's ESP E; __tmainCRTStartup is entered by `jmp` at E; __SEH_prolog4(0x58):
  * its body ESP E − 0x7c): WinMain 0x4fc6eb (4 arguments, sp E − 0x7c),
@@ -89,7 +89,7 @@ static void crt_core_bind(int sa)
         r->crt_tls_alloc = 0x4fe991u;
         r->threadstartex = 0x4fd308u;
     }
-    r->exit_ = sa ? (uint32_t)(uintptr_t)crt__exit : 0x4f6f4du;
+    r->exit_ = 0x4f6f4du;                  /* stored encoded in .data (0x56c080): retail's VA in both modes (its row: the port) */
     r->terminate_ = 0x50026du;            /* unported (the EH runtime): reached only by terminate() */
     r->rtc_terminate = 0x502c17u;         /* run_entry() maps it onto the port */
     r->cxx_uef = 0x511661u;               /* unported: runs only on an unhandled exception */
@@ -377,6 +377,7 @@ static void rep_msvccrt(hframe *f)
     case 0x4fe91fu: R(crt_decode_pointer(a[0])); break;
     case 0x4fe916u: R(crt_encoded_null()); break;
     case 0x4fbee8u: crt_invalid_parameter(); break;
+    case 0x4f6f4du: crt__exit((int32_t)a[0]);
     case 0x4fa514u: R(crt_atexit(a[0])); break;
     case 0x4fa4d8u: R(crt_onexit(a[0])); break;
     case 0x4fa4a7u: R(crt_initonexit()); break;

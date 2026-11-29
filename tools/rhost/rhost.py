@@ -382,6 +382,10 @@ def make_batch(a, runs, tag):
         if getattr(a, "funcs_file", None):
             shutil.copy(a.funcs_file, os.path.join(rdir, "funcs_in.txt"))
         args = rhost_args(a, run_win, trace_win, ed)
+        if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file
+            i = args.index("--hook") + 1
+            open(os.path.join(rdir, "hooks_in.txt"), "w").write(args[i])
+            args[i] = f"@{run_win}\\hooks_in.txt"
         open(os.path.join(rdir, "argv.json"), "w").write(json.dumps(args))
         ps_args = ",".join("'" + x.replace("'", "''") + "'" for x in args)
         lines.append(f"while (@($procs | Where-Object {{ !$_.HasExited }}).Count -ge $J) {{ Start-Sleep -Milliseconds 50 }}")
@@ -550,7 +554,8 @@ def cmd_corpus(a):
         a.hook = ",".join("replace:" + h for h in standalone_hooks())
         a.funcs_file = write_funcs(a.edition)
     batch, bdir, res, out = run_batch(a, runs, "corpus-standalone" if getattr(a, "standalone", False) else "corpus",
-                                      fetch=("rhost.log",) + (("gates.txt", "standalone_audit.txt") if getattr(a, "standalone", False) else ()))
+                                      fetch=("rhost.log",) + (("gates.txt", "standalone_audit.txt") if getattr(a, "standalone", False) else ())
+                                      + (("state_*.rhs",) if a.dump_at else ()))
     print_results(res, names)
     if getattr(a, "standalone", False):
         fns = Funcs(a.edition)

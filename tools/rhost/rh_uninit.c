@@ -74,13 +74,18 @@ static const uninit_site SITES[] = {
        * xor eax,eax; rep stosd; pop eax; pop ecx; pop edi (+0x0C for the three pushes) */
 };
 
-int rh_uninit_install(void)
+int rh_uninit_install(int reserve)
 {
     int n = 0;
     for (size_t i = 0; i < sizeof SITES / sizeof *SITES; i++) {
         const uninit_site *s = &SITES[i];
         if (strcmp(s->ed, g_ed->tag)) continue;
         uint8_t *q = (uint8_t *)(uintptr_t)s->va;
+        if (reserve) {   /* the standalone: no retail code — the stub room alone (zeros; the own area is separate) */
+            if (s->stub_len && !s->own) { static const uint8_t zero[64]; rh_fixed_code(zero, (size_t)s->stub_len + s->len + 5u); }
+            n++;
+            continue;
+        }
         if (memcmp(q, s->orig, s->len)) { rh_log("uninit-fix: %s @%08x: bytes differ — skipped\n", s->what, s->va); continue; }
         if (!s->stub_len) {
             memcpy(q, s->patch, s->len);
