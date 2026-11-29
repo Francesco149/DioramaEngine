@@ -7,6 +7,7 @@
  * The inlined table square roots are sqrt_tab. The /GS cookie checks are not ported. */
 #include "gboss7.h"
 #include "gboss7s.h"
+#include "retail_data.h"
 #include <math.h>
 #include <string.h>
 #include <d3dx9math.h>
@@ -118,6 +119,18 @@ bs7_calls g_bs7_calls = { fx_spawn, boss_award, xx_projectile, xx_projectile, fx
                           { fx_spawn, fx_spawn, fx_spawn, fx_spawn }, shot_c, shadow_decal, xx_projectile };
 
 static const float s_zero3[3] = { 0.0f, 0.0f, 0.0f };   /* .rdata 0x537390 */
+/* the transcribed tables (read at their VAs in the rhost builds: retail_data.h) */
+RETAIL_STATIC(0x532a24, const int32_t, s_wait0, [3]) = { 90, 20, 5 };                        /* the pick's first wait by difficulty */
+RETAIL_STATIC(0x5328ec, const int32_t, s_acts, [10]) = { 2, 20, 6, 7, 8, 9, 12, 17, 18, 19 };   /* the act of each move */
+RETAIL_STATIC(0x532914, const int32_t, s_waits, [10]) = { 20, 0, 10, 20, 20, 20, 0, 0, 0, 0 };  /* the wait of each move */
+RETAIL_STATIC(0x532bb0, const int8_t, s_which, [5]) = { 1, 2, 3, 4, 5 };                       /* the spots 1..5 */
+RETAIL_STATIC(0x532b88, const int8_t, s_vol_of, [37]) = { 27, 28, 29, 30, 31, 32, 33, 34, 39, 40, 41, 42, 43, 44, 45, 46, 51,
+                                                        52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70,
+                                                        71, 72, 73 };                       /* their volumes in turn */
+/* the next act at a motion's end (its 24th entry is acts[0]: the tables are adjacent) */
+RETAIL_STATIC(0x532890, const int32_t, s_next, [24]) = { 1, 1, 3, 4, 1, 4, 1, 1, 1, 1, 11, 11, 14, 14, 15, 11, 15, 11, 11, 11, 21,
+                                                       22, 1, 2 };
+RETAIL_STATIC(0x532a88, const int32_t, s_stomp, [3]) = { 25, 50, 65 };                        /* the stomp's % by difficulty */
 static struct gplayer *player(void) { return g_bs7.players[0]; }
 static float dt(void) { return g_pacer_cfg->step; }    /* 0x56a030 */
 static D3DMATRIX *nodew(rmesh_ctx *c, const char *name) { return model_node_world(c, name); }   /* 0x4e6850 */
@@ -303,9 +316,6 @@ void boss7_leap(bs7_boss *ov)
 void boss7_think(bs7_boss *ov)
 {
     uint8_t *o = (uint8_t *)ov;
-    static const int32_t wait0[3] = { 90, 20, 5 };                    /* .rdata 0x532a24 */
-    static const int32_t acts[10] = { 2, 20, 6, 7, 8, 9, 12, 17, 18, 19 };   /* .rdata 0x5328ec */
-    static const int32_t waits[10] = { 20, 0, 10, 20, 20, 20, 0, 0, 0, 0 };  /* .rdata 0x532914 */
     if (I(B7_PHASE) == 1 && 1.0f > F(B7_STATS + 4)) return;           /* fcomp 41h; je */
     if (I(B7_WAIT) != 0) {
         I(B7_WAIT)--;
@@ -321,7 +331,7 @@ void boss7_think(bs7_boss *ov)
     if (I(B7_PHASE) == 0) {
         if (ratio > 0x1.ccccccp-1) {                                  /* qword 0x530f80; fcom 41h; jne */
             if (r % 3 == 0) {
-                I(B7_WAIT) = wait0[g_ps->difficulty];
+                I(B7_WAIT) = s_wait0[g_ps->difficulty];
                 return;
             }
             if (d2 < 16.0f) *mv = 5;                                  /* (overwritten below) */
@@ -375,8 +385,8 @@ leap:
     *mv = 1;
     boss7_leap(ov);
 done:
-    I(B7_ACT) = acts[*mv];
-    I(B7_WAIT) = waits[*mv];
+    I(B7_ACT) = s_acts[*mv];
+    I(B7_WAIT) = s_waits[*mv];
 }
 
 /* the turn toward yaw_to (both into [0, 2π]): by the step the short way, snapped within it */
@@ -498,14 +508,11 @@ void boss7_update(bs7_boss *ov)
         SPOT(5)->coll.r = xf32(0x1.4f8b58p-17 + (long double)SPOT(5)->coll.r);
     }
     {   /* the spots 1..5's further volumes (.rdata 0x532bb0 the spots, 0x532b88 the volumes in turn: 0 coll, k vols[k − 1]) */
-        static const int8_t which[5] = { 1, 2, 3, 4, 5 };
-        static const int8_t vol_of[37] = { 27, 28, 29, 30, 31, 32, 33, 34, 39, 40, 41, 42, 43, 44, 45, 46, 51, 52, 53,
-                                           54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70, 71, 72, 73 };
         const gcoll *vols = *(gcoll *const *)(const void *)(o + B7_VOLS);
         int32_t k = 0;
         for (int i = 0; i < 5; i++) {
-            for (gcoll *c = SPOT(which[i])->coll.next; c; c = c->next, k++) {
-                const gcoll *src = vol_of[k] ? &vols[vol_of[k] - 1] : COLL;
+            for (gcoll *c = SPOT(s_which[i])->coll.next; c; c = c->next, k++) {
+                const gcoll *src = s_vol_of[k] ? &vols[s_vol_of[k] - 1] : COLL;
                 memcpy(c->at, src->at, 12);
                 c->r = src->r;
             }
@@ -836,16 +843,13 @@ void boss7_update(bs7_boss *ov)
         if (act == 19 && sub == 56) gs_play(127, 0x400);
     }
     if (CTL->flags & 1) {                                             /* the motion's end: the next (jump table .text 0x487a38) */
-        static const int32_t next[24] = { 1, 1, 3, 4, 1, 4, 1, 1, 1, 1, 11, 11, 14, 14, 15, 11, 15, 11, 11, 11, 21, 22, 1, 2 };   /*
-                                                                       * .rdata 0x532890 */
-        static const int32_t stomp[3] = { 25, 50, 65 };               /* .rdata 0x532a88 */
         const int32_t act = I(B7_ACT);
         I(B7_SUB) = 0;
         const long double K = 0x1.a367e6p-1;                          /* qword 0x532a98: cos 35° */
         switch (act) {
         case 2:
             if ((long double)F(B7_STATS + 4) / F(B7_STATS) < 0.5 && dot3(FV(B7_DIR), FV(B7_LOOK)) > K) I(B7_ACT) = 5;
-            else I(B7_ACT) = next[act];
+            else I(B7_ACT) = s_next[act];
             break;
         case 5:
             I(B7_ACT) = dot3(FV(B7_LOOK), FV(B7_DIR)) > K ? 5 : 3;
@@ -854,29 +858,29 @@ void boss7_update(bs7_boss *ov)
             if ((long double)F(B7_STATS + 4) / F(B7_STATS) < 0.5 && dot3(FV(B7_DIR), FV(B7_LOOK)) > K) I(B7_ACT) = 5;
             const float d[3] = { xf32((long double)F(B7_TGT) - F(B7_POS)), xf32((long double)F(B7_TGT + 4) - F(B7_POS + 4)),
                                  xf32((long double)F(B7_TGT + 8) - F(B7_POS + 8)) };
-            if (dist2(d) < 16.0f) I(B7_ACT) = next[I(B7_ACT)];       /* .rdata 0x52ce58 */
+            if (dist2(d) < 16.0f) I(B7_ACT) = s_next[I(B7_ACT)];       /* .rdata 0x52ce58 */
             break;
         }
         case 12:
-            I(B7_ACT) = next[act];
+            I(B7_ACT) = s_next[act];
             break;
         case 14:
-            I(B7_ACT) = (int32_t)random_u15() % 100 <= stomp[g_ps->difficulty] ? 16 : 14;
+            I(B7_ACT) = (int32_t)random_u15() % 100 <= s_stomp[g_ps->difficulty] ? 16 : 14;
             /* fall through */
         case 16: {
             const float d[3] = { xf32((long double)F(B7_TGT) - F(B7_POS)), xf32((long double)F(B7_TGT + 4) - F(B7_POS + 4)),
                                  xf32((long double)F(B7_TGT + 8) - F(B7_POS + 8)) };
-            if (dist2(d) < 144.0f) I(B7_ACT) = next[I(B7_ACT)];      /* .rdata 0x52d5f8 */
+            if (dist2(d) < 144.0f) I(B7_ACT) = s_next[I(B7_ACT)];      /* .rdata 0x52d5f8 */
             break;
         }
         case 21:
             if (!(0.0f < F(B7_POS + 4))) {                            /* fcom; test 1; jne */
                 F(B7_POS + 4) = 0.0f;
-                I(B7_ACT) = next[act];
+                I(B7_ACT) = s_next[act];
             }
             break;
         default:
-            I(B7_ACT) = next[act];
+            I(B7_ACT) = s_next[act];
             break;
         }
         const int32_t a = I(B7_ACT);
