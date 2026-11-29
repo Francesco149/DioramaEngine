@@ -60,6 +60,8 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   gamepad), SSTP's detection 0x4ba200 / 0x406150 and the crash reporter 0x407310; the plain build's vtables / scene calls
   wired to the ports. New scenarios (hybrid = pure on each): `title-modes`, `quit-title-reverb`, `quit-title-sstp`,
   `quit-title-fps1` / `-fps2`, `ericcil-lightning` (sub 11 128 / sub 13 504 updates, 488 bolt draws), `leg-15`.
+  Gates (d09b731): `corpus --check` 38/38, hybrid 1812 → 38/38 = pure, **gate record `corpus --check --standalone` 38/38
+  PASS + PROVEN (238/238)** → `standalone_ready` = ready; host tests 64; build_all green.
 - ☐ Class (a) left (no scenario): the late bosses' set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (legs 16+); a RuntimeError's
   catch (rterror-report: the standalone aborts on a data error); SSTP's send 0x4ba4f0; VC9's atof; atan2 / fmod special
   classes. Unverified ports (review only): Majunun / Olha 73, Ernst's AI, subs 24 / 29 / 32, the transition draw, the
