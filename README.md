@@ -26,15 +26,15 @@ the route so far and the surprises found along the way: [the campaign showcase](
 - **A standalone exe that runs none of the original's code.** `diorama-standalone.exe` takes only the data sections of
   your own `ys6_win_dx9.exe` (the Steam build, checked by hash) and the archives; every instruction it executes is the
   port. Download the rolling **[nightly](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**, drop it
-  beside your `ys6_win_dx9.exe`, run it. It is verified test by test: content the tests don't reach yet (today: the final
-  three bosses) may stop with "reached retail code at …"; please report the address with the log.
+  beside your `ys6_win_dx9.exe`, run it. It is verified test by test: the main story is covered to the
+  ending; content the tests don't reach (optional bosses, Nightmare, Time Attack runs) may stop with "reached retail code at …"; please report the address with the log.
 - **Agents played the whole game.** Driver agents played retail Ys VI from the first boss to the ending with no
   human input, picking the route and upgrades from walkthroughs: legs 2–17, 1,162,659 frames (about 5 h 23 min of play),
   through Lanaluna, Kishcarin, Galba-Roa, Ernst and the Ark of Napishtim to the credits and the Time Attack unlock, Adol at
   level 51. Every leg is a regression test.
 - **42 tests, three ways, one result.** Each replays to exactly the same end state (frame count, random-number state,
-  memory state hash, every Direct3D call) under pure retail, under the *hybrid* (1,812 port functions swapped into the
-  original) and under the standalone (zero original code: 40 of the 42 today, the finale's bosses are being ported). A static proof checks the shipped binary carries no window
+  memory state hash, every Direct3D call) under pure retail, under the *hybrid* (1,854 port functions swapped into the
+  original) and under the standalone (zero original code), all 42 of them, the ending included. A static proof checks the shipped binary carries no window
   of the original's code or data.
 
 **Single source of truth for the port's status: [`docs/STATUS.md`](docs/STATUS.md)**. It is generated from the source
