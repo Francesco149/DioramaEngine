@@ -13,6 +13,7 @@
 #include "mbcs.h"
 #include "strutil.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static rtext s_rtext_channel;
 static rtext_tabs s_rt_tabs;
@@ -28,7 +29,7 @@ rtext_gdi g_rt_gdi = { SelectObject, GetTextMetricsA, GetGlyphOutlineA };
 const char *const rt_tag_names[11] = { "color", "rot", "scale", "stpos", "ldpos", "code", "font", "ruby", "endruby",
                                        "count", "nocount" };
 /* DAT_005377d0: a literal table — 13 entries differ in the 6th decimal from cos rounded, 64 is −0 */
-const float g_cos256[256] = {
+RETAIL_GLOBAL(0x5377d0, const float, g_cos256, [256]) = {
     1.000000f, 0.999699f, 0.998795f, 0.997290f, 0.995185f, 0.992480f, 0.989177f, 0.985278f,
     0.980785f, 0.975702f, 0.970031f, 0.963776f, 0.956940f, 0.949528f, 0.941544f, 0.932993f,
     0.923880f, 0.914210f, 0.903989f, 0.893224f, 0.881921f, 0.870087f, 0.857729f, 0.844854f,

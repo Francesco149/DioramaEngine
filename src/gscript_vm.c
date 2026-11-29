@@ -36,6 +36,7 @@
 #include "pstats.h"
 #include "rsprite.h"
 #include "rterror.h"
+#include "retail_data.h"
 
 static uint8_t s_halt, s_scene_on, s_ta_unset, s_loaded, s_menu_flags[15];
 static int32_t s_flags[0x180], s_busy[2], s_busy_any, s_ending, s_579d5c, s_hurt, s_hp_at_level;
@@ -47,7 +48,7 @@ const char *const gscript_vm_scenes[GSV_SCENES] = {
     "s_05\\s_0500", "s_06\\s_0600", "s_10\\s_1000", "s_10\\s_1010", "s_10\\s_1016", "s_20\\s_2001", "s_20\\s_2018",
     "s_30\\s_3013", "s_30\\s_3021", "s_50\\s_5300", "s_50\\s_5307", "s_50\\s_5317", "s_55\\s_5500", "s_55\\s_5513",
     "s_55\\s_5525" };
-const int32_t gscript_vm_gems[10] = { 200, 201, 202, 203, 204, 275, 276, 277, 278, 279 };
+RETAIL_GLOBAL(0x53367c, const int32_t, gscript_vm_gems, [10]) = { 200, 201, 202, 203, 204, 275, 276, 277, 278, 279 };
 gscript_vm_refs g_gscript_vm = { &s_halt, s_flags, s_busy, &s_busy_any, &s_flash, &s_fade_key, s_fade, &s_overlay, &s_loaded,
                                  s_clamp, &s_ta_unset, &s_scene_on, &s_ending, &s_579d5c, &s_hurt, &s_hp_at_level, &s_diff_mul,
                                  s_menu_flags, s_players, gscript_vm_scenes, "s_06\\s_0699", gscript_vm_gems };

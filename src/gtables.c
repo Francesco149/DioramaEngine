@@ -16,6 +16,7 @@
 #include "nnk.h"
 #include "rterror.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 /* ---- the port's own build's state (tools/rhost binds every pointer to retail's) ---- */
 static gs_effect *s_effects;
@@ -29,12 +30,12 @@ static const uint8_t s_vt_file;
 static rbmfont s_timer_font, s_menu_font;
 static IDirect3DBaseTexture9 *s_imgtex[0x284];
 /* .rdata 0x52fb40 / 0x52fab8: the two fonts' advances (characters 33..131) */
-static const int8_t s_w_timer[99] = {
+RETAIL_STATIC(0x52fb40, const int8_t, s_w_timer, [99]) = {
     9, 9, 15, 15, 20, 18, 6, 12, 12, 12, 14, 11, 12, 11, 15, 15, 10, 13, 14, 14, 14, 14, 14, 14, 13, 12, 13, 15, 16, 15, 16,
     16, 18, 18, 16, 17, 17, 17, 18, 21, 12, 14, 17, 17, 23, 19, 17, 17, 17, 18, 16, 18, 18, 18, 22, 18, 17, 18, 12, 11, 12,
     13, 17, 9, 14, 15, 13, 15, 13, 14, 15, 15, 10, 13, 15, 10, 21, 16, 13, 17, 14, 13, 13, 12, 15, 16, 19, 15, 16, 15, 13,
     13, 13, 15, 16, 16, 16, 16, 16 };
-static const int8_t s_w_menu[99] = {
+RETAIL_STATIC(0x52fab8, const int8_t, s_w_menu, [99]) = {
     7, 11, 12, 11, 15, 16, 6, 8, 8, 10, 12, 8, 8, 7, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 7, 8, 12, 12, 12, 10, 14,
     14, 14, 13, 15, 14, 13, 15, 16, 10, 11, 16, 14, 17, 15, 15, 14, 15, 15, 11, 14, 15, 15, 16, 15, 15, 14, 12, 8, 10, 12,
     12, 11, 11, 11, 11, 12, 10, 9, 12, 12, 8, 9, 12, 8, 15, 12, 11, 11, 11, 10, 10, 8, 12, 11, 15, 12, 11, 10, 10, 7, 10,

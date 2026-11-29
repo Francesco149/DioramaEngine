@@ -16,13 +16,14 @@
 #include "pstats.h"
 #include "rhud.h"
 #include "rview.h"
+#include "retail_data.h"
 
 static int32_t s_flags[0x180];
 static int32_t s_in_idx, s_busy_a, s_busy_b;
 static ginput s_in[2];
 static gplayer *s_player;
-static const int32_t s_drops[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 180, 181, 187 };   /* .rdata 0x531048 */
-static const int32_t s_drops_b[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 180, 181, 187 };   /* .rdata 0x53100c */
+RETAIL_STATIC(0x531048, const int32_t, s_drops, [15]) = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 180, 181, 187 };   /* .rdata 0x531048 */
+RETAIL_STATIC(0x53100c, const int32_t, s_drops_b, [15]) = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 180, 181, 187 };   /* .rdata 0x53100c */
 gactpl_refs g_gactpl = { s_flags, &s_in_idx, s_in, &s_player, &s_busy_a, &s_busy_b, &rcursor_obj, s_drops, s_drops_b };
 
 gactpl_calls g_gactpl_calls = { game_over, ps_update, mot_step, mot_step, pl_state, pl_state, fx_spawn, fx_spawn, xx_blood };

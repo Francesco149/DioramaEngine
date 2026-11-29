@@ -23,6 +23,7 @@
 #include "gactnew.h"
 #include "gscr_xx.h"
 #include "gplstate.h"
+#include "retail_data.h"
 
 static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
 static uint8_t s_ta_sword, s_fade_bgm, s_loaded, s_5a1d40;
@@ -60,7 +61,7 @@ static void climb_v(void *o, const float *v) { xx_climb_setup(o, v); }   /* gscr
 static void place_v(gvisit *v, float y) { player_place(v->spawn, y); }   /* gactnew.c: the visit's first field, the spawn */
 gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, xx_new_v, climb_v, place_v, no_call, snd_env_set };
 
-const float gload_diff_mul[3] = { 1.0f, 1.5f, 2.0f };
+RETAIL_GLOBAL(0x5305a0, const float, gload_diff_mul, [3]) = { 1.0f, 1.5f, 2.0f };
 
 /* FUN_00406760: the x87 / SSE control words — denormals kept, every exception masked, round to nearest, projective
  * infinity, 24-bit precision (_control87: retail's CRT under rhost, the linked one in the port); returns the last

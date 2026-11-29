@@ -6915,7 +6915,7 @@ void rh_hooks_install(void)
     }
     msvccrt_rows();                         /* the ported CRT (rh_msvccrt_rows.h) */
     for (int k = 0; k < GM_ATEXIT_N; k++)   /* the CRT's atexit-only initializers (src/gminit.c) */
-        H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk[k], 0, NULL, NULL, rep_gmax, .entry = 1 };
+        H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk_va(k), 0, NULL, NULL, rep_gmax, .entry = 1 };
     for (int k = 0; k < GM_CTOR_N; k++)     /* the CRT's ctor-only initializers (src/gminit.c) */
         H[H_GMCT_FIRST + k] = (hook_t){ "static_ctor", gm_ctor_thunks[k].va, 0, NULL, NULL, rep_gmct, .entry = 1 };
     if (GI2_N != H_GI2_LAST - H_GI2_FIRST + 1) rh_fatal("rh_gminit.inc: GI2 has %d rows, the enum %d", GI2_N, H_GI2_LAST - H_GI2_FIRST + 1);

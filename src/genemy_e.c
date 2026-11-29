@@ -21,6 +21,7 @@
 #include "rgoxx.h"
 #include "rview.h"
 #include <string.h>
+#include "retail_data.h"
 
 static uint32_t s_fx33_once, s_fx48_once, s_fx65_once, s_fx66_once, s_fx67_once, s_fx4_once;
 static float s_fx33_scale[3], s_fx48_at[3], s_fx65_scale[3], s_fx66_scale[3], s_fx67_scale[3], s_fx4_scale[3];
@@ -654,7 +655,7 @@ void enemy_ai23(gplayer *a)
 }
 
 /* the heads (0x45beb0 / 0x45c560 / 0x45cc60): .rdata 0x567b50, the three heads' points by formation (dwords) */
-static const uint32_t s_head_at[7][9] = {
+RETAIL_STATIC(0x567b50, const uint32_t, s_head_at, [7][9]) = {
     { 0xc0d4624eu, 0x00000000u, 0xc1266666u, 0x00000000u, 0x00000000u, 0x40b9999au, 0x40d4624eu, 0x00000000u, 0xc1266666u },
     { 0x40d4624eu, 0x00000000u, 0xc1266666u, 0xc0d4624eu, 0x00000000u, 0xc1266666u, 0x00000000u, 0x00000000u, 0x40b9999au },
     { 0x00000000u, 0x00000000u, 0x40b9999au, 0x40d4624eu, 0x00000000u, 0xc1266666u, 0xc0d4624eu, 0x00000000u, 0xc1266666u },

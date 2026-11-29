@@ -133,13 +133,13 @@ static long g_gmax;
 static void rep_gmax(hframe *f)
 {
     for (uint32_t k = 0; k < GM_ATEXIT_N; k++)
-        if (gm_atexit_thunk[k] == f->h->va) { g_gmax++; f->r_eax = (uint32_t)static_atexit_init(k); return; }
+        if (gm_atexit_thunk_va(k) == f->h->va) { g_gmax++; f->r_eax = (uint32_t)static_atexit_init(k); return; }
     rh_fatal("rep_gmax: %08x is no atexit thunk", f->h->va);
 }
 static void check_gmax(void)   /* each thunk's bytes: push fn; call 0x4fa514; pop ecx; retn */
 {
     for (int k = 0; k < GM_ATEXIT_N; k++) {
-        const uint32_t va = gm_atexit_thunk[k];
+        const uint32_t va = gm_atexit_thunk_va(k);
         if (G8(va) != 0x68 || G32(va + 1) != (uint32_t)(uintptr_t)gm_atexit_fns[k] || G8(va + 5) != 0xE8 || va + 10u + G32(va + 6) != 0x4fa514u
             || G8(va + 10) != 0x59 || G8(va + 11) != 0xC3)
             rh_fatal("port table: the atexit thunk %08x is not `push %08x; call _atexit`", va, (uint32_t)(uintptr_t)gm_atexit_fns[k]);

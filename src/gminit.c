@@ -467,54 +467,18 @@ void thread_static_exit(void) { g_gminit_calls.thread_stop(g_gminit.thread); }  
 void eaxl_static_exit(void) { g_gminit_calls.eaxl_dtor(g_gminit.eaxl); }         /* 0x52a875 */
 
 /* ================================================================ the atexit-only initializers */
-const uint32_t gm_atexit_thunk[GM_ATEXIT_N] = {
-    0x529750u,
-    0x529780u,
-    0x529790u,
-    0x5297a0u,
-    0x5297b0u,
-    0x5297c0u,
-    0x5297d0u,
-    0x5297e0u,
-    0x5297f0u,
-    0x529800u,
-    0x529810u,
-    0x529820u,
-    0x529830u,
-    0x529840u,
-    0x529850u,
-    0x529860u,
-    0x529870u,
-    0x529880u,
-    0x529890u,
-    0x5298a0u,
-    0x5298b0u,
-    0x5298c0u,
-    0x5298d0u,
-    0x5298e0u,
-    0x5298f0u,
-    0x529940u,
-    0x529950u,
-    0x529960u,
-    0x529c20u,
-    0x529dc0u,
-    0x529dd0u,
-    0x529de0u,
-    0x529df0u,
-    0x529e00u,
-    0x529e10u,
-    0x529e20u,
-    0x529e30u,
-    0x529e40u,
-    0x529e50u,
-    0x529e60u,
-    0x529e70u };
+/* the thunks' VAs as offsets from the first (0x529750; gminit.h gm_atexit_thunk_va): a plain VA list would repeat runs of
+ * retail's own initializer table (__xc_a .rdata 0x52b47c…) byte for byte */
+const uint16_t gm_atexit_off[GM_ATEXIT_N] = {
+    0x000, 0x030, 0x040, 0x050, 0x060, 0x070, 0x080, 0x090, 0x0a0, 0x0b0, 0x0c0, 0x0d0, 0x0e0, 0x0f0, 0x100, 0x110,
+    0x120, 0x130, 0x140, 0x150, 0x160, 0x170, 0x180, 0x190, 0x1a0, 0x1f0, 0x200, 0x210, 0x4d0, 0x670, 0x680, 0x690,
+    0x6a0, 0x6b0, 0x6c0, 0x6d0, 0x6e0, 0x6f0, 0x700, 0x710, 0x720 };
 /* PORT-DEBT(static-teardown, stub, 0x529ed0): the static objects' teardowns these register (.text 0x529ed0 …, run at exit)
  * are not ported — the port's own build registers a no-op */
 static void no_teardown(void) {}
 void (*gm_atexit_fns[GM_ATEXIT_N])(void) = { no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown, no_teardown };
 
-/* the atexit-only thunks (k: gm_atexit_thunk's index):
+/* the atexit-only thunks (k: gm_atexit_off's index):
  * FUN_00529750 FUN_00529780 FUN_00529790 FUN_005297a0 FUN_005297b0 FUN_005297c0 FUN_005297d0 FUN_005297e0 FUN_005297f0
  * FUN_00529800 FUN_00529810 FUN_00529820 FUN_00529830 FUN_00529840 FUN_00529850 FUN_00529860 FUN_00529870 FUN_00529880
  * FUN_00529890 FUN_005298a0 FUN_005298b0 FUN_005298c0 FUN_005298d0 FUN_005298e0 FUN_005298f0 FUN_00529940 FUN_00529950

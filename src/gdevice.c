@@ -20,6 +20,7 @@
 #include "rstate.h"
 #include "rterror.h"
 #include "rview.h"
+#include "retail_data.h"
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
@@ -70,7 +71,7 @@ void gd_reset(void)
 }
 
 /* .rdata 0x53916c [24]: index buffer 3's six triangles (a fan of quads around vertex 0) */
-static const uint16_t s_ib3[24] = { 0, 1, 2, 4, 3, 1, 0, 5, 6, 8, 7, 5, 0, 9, 10, 12, 11, 9, 0, 13, 14, 16, 15, 13 };
+RETAIL_STATIC(0x53916c, const uint16_t, s_ib3, [24]) = { 0, 1, 2, 4, 3, 1, 0, 5, 6, 8, 7, 5, 0, 9, 10, 12, 11, 9, 0, 13, 14, 16, 15, 13 };
 
 static _Noreturn void buffers_throw(int32_t hr, const char *what)
 {

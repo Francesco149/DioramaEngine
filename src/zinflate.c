@@ -4,25 +4,26 @@
 #include "zinflate.h"
 #include <stdlib.h>
 #include <string.h>
+#include "retail_data.h"
 
 /* ---- the port's copies of retail's tables (zlib 1.1.4's published constants; retail .rdata / .data match:
  * NOTES.md §tables) ---- */
-static const uint32_t s_border[19] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
-static const uint32_t s_cplens[31] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83,
+RETAIL_STATIC(0x53b160, const uint32_t, s_border, [19]) = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
+RETAIL_STATIC(0x53b1e0, const uint32_t, s_cplens, [31]) = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83,
                                        99, 115, 131, 163, 195, 227, 258, 0, 0 };
-static const uint32_t s_cplext[31] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5,
+RETAIL_STATIC(0x53b260, const uint32_t, s_cplext, [31]) = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5,
                                        5, 0, 112, 112 };
-static const uint32_t s_cpdist[30] = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,
+RETAIL_STATIC(0x53b2e0, const uint32_t, s_cpdist, [30]) = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,
                                        1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 };
-static const uint32_t s_cpdext[30] = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
+RETAIL_STATIC(0x53b358, const uint32_t, s_cpdext, [30]) = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
                                        12, 12, 13, 13 };
-static const uint32_t s_mask[17] = { 0x0000, 0x0001, 0x0003, 0x0007, 0x000f, 0x001f, 0x003f, 0x007f, 0x00ff, 0x01ff,
+RETAIL_STATIC(0x56bfb8, const uint32_t, s_mask, [17]) = { 0x0000, 0x0001, 0x0003, 0x0007, 0x000f, 0x001f, 0x003f, 0x007f, 0x00ff, 0x01ff,
                                      0x03ff, 0x07ff, 0x0fff, 0x1fff, 0x3fff, 0x7fff, 0xffff };
 static const uint32_t s_fixed_bl = 9, s_fixed_bd = 5;
 /* inffixed.h: huft_build over the fixed code lengths (288: 8 × 144, 9 × 112, 7 × 24, 8 × 8; 30 × 5) — {exop, bits,
  * pad 0, base} */
 #define H(e, b, v) { e, b, 0, v }
-static zi_huft s_fixed_tl[512] = {
+RETAIL_STATIC(0x56adc8, zi_huft, s_fixed_tl, [512]) = {
     H(96, 7, 256), H(0, 8, 80), H(0, 8, 16), H(84, 8, 115), H(82, 7, 31), H(0, 8, 112),
     H(0, 8, 48), H(0, 9, 192), H(80, 7, 10), H(0, 8, 96), H(0, 8, 32), H(0, 9, 160),
     H(0, 8, 0), H(0, 8, 128), H(0, 8, 64), H(0, 9, 224), H(80, 7, 6), H(0, 8, 88),
@@ -110,7 +111,7 @@ static zi_huft s_fixed_tl[512] = {
     H(82, 7, 27), H(0, 8, 111), H(0, 8, 47), H(0, 9, 191), H(0, 8, 15), H(0, 8, 143),
     H(0, 8, 79), H(0, 9, 255)
 };
-static zi_huft s_fixed_td[32] = {
+RETAIL_STATIC(0x56bdc8, zi_huft, s_fixed_td, [32]) = {
     H(80, 5, 1), H(87, 5, 257), H(83, 5, 17), H(91, 5, 4097), H(81, 5, 5), H(89, 5, 1025),
     H(85, 5, 65), H(93, 5, 16385), H(80, 5, 3), H(88, 5, 513), H(84, 5, 33), H(92, 5, 8193),
     H(82, 5, 9), H(90, 5, 2049), H(86, 5, 129), H(192, 5, 24577), H(80, 5, 2), H(87, 5, 385),

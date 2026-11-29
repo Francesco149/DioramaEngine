@@ -86,10 +86,13 @@ typedef struct { void **vtbl; LONG refs; } ds_t;
 static long g_ds_buffers, g_ds_plays, g_ds_pos_reads;
 static void **g_dsb_vt, **g_3db_vt, **g_lis_vt;
 
-static const GUID kIID_IDirectSoundBuffer   = { 0x279AFA85, 0x4981, 0x11CE, { 0xA5, 0x21, 0x00, 0x20, 0xAF, 0x0B, 0xE5, 0x60 } };
-static const GUID kIID_IDirectSoundBuffer8  = { 0x6825a449, 0x7524, 0x4d82, { 0x92, 0x0f, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e } };
-static const GUID kIID_IDirectSound3DBuffer = { 0x279AFA86, 0x4981, 0x11CE, { 0xA5, 0x21, 0x00, 0x20, 0xAF, 0x0B, 0xE5, 0x60 } };
-static const GUID kIID_IDirectSound3DListener = { 0x279AFA84, 0x4981, 0x11CE, { 0xA5, 0x21, 0x00, 0x20, 0xAF, 0x0B, 0xE5, 0x60 } };
+/* IIDs retail's .rdata holds are read there (dsound.lib's copies; src/retail_data.h's rule: no retail bytes in our
+ * binaries): IID_IDirectSoundBuffer {279AFA85-4981-11CE-A521-0020AF0BE560}, …3DBuffer {279AFA86-…}, …3DListener
+ * {279AFA84-…} */
+#define kIID_IDirectSoundBuffer (*(const GUID *)(uintptr_t)0x548388u)
+#define kIID_IDirectSoundBuffer8 (*(const GUID *)(uintptr_t)0x548398u)   /* {6825A449-7524-4D82-920F-50E36AB3AB1E} */
+#define kIID_IDirectSound3DBuffer (*(const GUID *)(uintptr_t)0x5483c8u)
+#define kIID_IDirectSound3DListener (*(const GUID *)(uintptr_t)0x5483b8u)
 
 static uint32_t rate(const dsb_t *s)
 {

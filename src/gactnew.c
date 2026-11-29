@@ -25,12 +25,13 @@
 #include "system.h"
 #include <stdio.h>
 #include <string.h>
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a GoActor field by its retail offset (gplayer names the rest) */
 static inline gakind *kind_rec(int32_t k) { return (gakind *)(void *)(*g_gobj.actor_kinds + ((uint32_t)k << 7)); }
 
-const uint16_t act_preload_ids[ACT_PRELOAD_N] = {     /* .rdata 0x530cbc: 0x449050's effect / kind lists */
+RETAIL_GLOBAL(0x530cbc, const uint16_t, act_preload_ids, [ACT_PRELOAD_N]) = {     /* .rdata 0x530cbc: 0x449050's effect / kind lists */
     27, 31, 41, 55, 193, 182, 187, 189, 164, 0, 36, 0, 176, 225, 201, 162, 164, 0, 51, 64, 65, 67,
     68, 69, 205, 206, 207, 0, 177, 0, 219, 0, 181, 0, 161, 160, 168, 0, 220, 226, 160, 222, 128, 129,
     133, 106, 135, 134, 131, 132, 130, 0, 190, 170, 220, 0, 27, 31, 41, 55, 193, 182, 187, 189, 164, 220,

@@ -29,6 +29,20 @@ static IDirect3DBaseTexture9 *s_bar_tex;
 rtitle_extra_refs g_title_extra = { s_extra_quad, &s_extra_init, &s_difficulty, &s_story, &s_cata, &s_bar_tex };
 /* the port has no Steam: its leaderboard object (g_gwndzzz.lb) stays 0, so these never run */
 static void no_lb_request(void *lb, int32_t board, int32_t start) { (void)lb; (void)board; (void)start; }
+/* the full-screen quad both title panels start from (left edge alpha 0, u 0.07), built field by field: as a 112-byte table
+ * its last vertex would repeat an unrelated full-screen quad of retail's .data byte for byte (src/retail_data.h's rule) */
+static void title_quad_init(rtlvert1 *q)
+{
+    for (int i = 0; i < 4; i++) {
+        q[i].x = i < 2 ? 0.5f : 639.5f;
+        q[i].y = (i & 1) ? 479.5f : -0.5f;
+        q[i].z = 0.0f;
+        q[i].rhw = 1.0f;
+        q[i].diffuse = i < 2 ? 0xffffffu : 0xffffffffu;
+        q[i].u = i < 2 ? 0.07000000029802322f : 1.0f;
+        q[i].v = (i & 1) ? 1.0f : 0.0f;
+    }
+}
 static const char *no_persona(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return ""; }
 rtitle_extra_calls g_title_extra_calls = { no_lb_request, no_persona };
 const char *const title_stage_names[18] = { "Boss Rush", "Demi-Galba", "Geis", "Zonplas", "Ud-Meiyu", "Gaposdhala", "Piana-Pius",
@@ -60,12 +74,7 @@ void title_rank(const void *wnd)
     rtlvert1 q[4];
     if (!(*g_title.rank_quad_init & 1)) {
         *g_title.rank_quad_init |= 1;
-        static const rtlvert1 init[4] = {
-            { 0.5f, -0.5f, 0.0f, 1.0f, 0xffffffu, 0.07000000029802322f, 0.0f },
-            { 0.5f, 479.5f, 0.0f, 1.0f, 0xffffffu, 0.07000000029802322f, 1.0f },
-            { 639.5f, -0.5f, 0.0f, 1.0f, 0xffffffffu, 1.0f, 0.0f },
-            { 639.5f, 479.5f, 0.0f, 1.0f, 0xffffffffu, 1.0f, 1.0f } };
-        memcpy(g_title.rank_quad, init, sizeof init);
+        title_quad_init(g_title.rank_quad);
     }
     memcpy(q, g_title.rank_quad, sizeof q);
     const float f = g_title.fx->rank + 1.0;
@@ -311,12 +320,7 @@ void title_extra(const void *wnd)
     float sz[2];
     if (!(*g->quad_init & 1)) {
         *g->quad_init |= 1;
-        static const rtlvert1 init[4] = {
-            { 0.5f, -0.5f, 0.0f, 1.0f, 0xffffffu, 0.07000000029802322f, 0.0f },
-            { 0.5f, 479.5f, 0.0f, 1.0f, 0xffffffu, 0.07000000029802322f, 1.0f },
-            { 639.5f, -0.5f, 0.0f, 1.0f, 0xffffffffu, 1.0f, 0.0f },
-            { 639.5f, 479.5f, 0.0f, 1.0f, 0xffffffffu, 1.0f, 1.0f } };
-        memcpy(g->quad, init, sizeof init);
+        title_quad_init(g->quad);
     }
     rtlvert1 q[4];
     memcpy(q, g->quad, sizeof q);

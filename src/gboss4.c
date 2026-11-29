@@ -45,6 +45,7 @@
 #include "rview.h"
 #include "rxform.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword */
@@ -69,17 +70,17 @@ static const float s_up[3] = { 0.0f, 1.0f, 0.0f };                    /* .data 0
 static const float s_probe_dn[3] = { 0.0f, -50.0f, 0.0f };            /* .data 0x5677cc */
 static const float s_probe_up[3] = { 0.0f, 50.0f, 0.0f };             /* .data 0x5677d8 */
 static const float s_sweep_sc[3] = { 4.5f, 4.5f, 4.5f };              /* .data 0x567f48 */
-static const float s_sum_at[8][3] = {                                 /* .data 0x567f58 (rhost checks it) */
+RETAIL_STATIC(0x567f58, const float, s_sum_at, [8][3]) = {                                 /* .data 0x567f58 (rhost checks it) */
     { -6.0f, 0x1.133334p+2f, 99.0f }, { -0x1.666666p+2f, 0x1.b33334p+2f, 99.0f }, { -0x1.0cccccp+2f, 0x1.166666p+3f, 99.0f },
     { -0x1.59999ap+0f, 0x1.363d70p+3f, 99.0f }, { 0x1.59999ap+0f, 0x1.363d70p+3f, 99.0f }, { 0x1.0cccccp+2f, 0x1.166666p+3f, 99.0f },
     { 0x1.666666p+2f, 0x1.b33334p+2f, 99.0f }, { 6.0f, 0x1.133334p+2f, 99.0f } };
 static const char *const s_models[3] = { "data\\enemy\\boss4\\boss4.ymo", "data\\enemy\\boss4\\boss4r.ymo",
                                          "data\\enemy\\boss4\\boss4l.ymo" };   /* .rdata 0x5323d8 0x5323f4 0x532410 */
-static const uint16_t s_sounds[12] = { 120, 119, 117, 116, 115, 118, 104, 166, 164, 265, 271, 263 };
-static const int8_t s_spot_vol[25] = { 0, 0, 12, 13, 14, 15, 16, 17, 18, 19, 20, 10, 11, 0, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+RETAIL_STATIC(0x53239c, const uint16_t, s_sounds, [12]) = { 120, 119, 117, 116, 115, 118, 104, 166, 164, 265, 271, 263 };
+RETAIL_STATIC(0x5324fc, const int8_t, s_spot_vol, [25]) = { 0, 0, 12, 13, 14, 15, 16, 17, 18, 19, 20, 10, 11, 0, 12, 13, 14, 15, 16, 17, 18, 19, 20,
                                        10, 11 };
-static const int32_t s_keys_r[4] = { 9, 25, 42, 59 };
-static const int32_t s_keys_l[5] = { 3, 17, 34, 51, 69 };
+RETAIL_STATIC(0x5324e0, const int32_t, s_keys_r, [4]) = { 9, 25, 42, 59 };
+RETAIL_STATIC(0x5324cc, const int32_t, s_keys_l, [5]) = { 3, 17, 34, 51, 69 };
 static const char *const s_nodes[16] = { "f_0005", "f_0006", "f_0007", "f_0008", "f_0009", "f_0010", "f_0011", "f_0012",
                                          "f_0013", "f_0014", "f_0015", "f_0016", "f_0017", "f_0018", "f_0019", "f_0020" };
 static void draw_cb(drawrec *r, uint32_t arg) { boss4_draw(r, (bs4_boss *)(uintptr_t)arg); }

@@ -11,11 +11,12 @@
 #include "rdevice.h"
 #include "rterror.h"
 #include "d3dbuf.h"
+#include "retail_data.h"
 
 #define DEV (g_rd->dev)
 
 /* .data 0x5686f0 / 0x568680 (read only here) */
-const rtlvert1 wndtext_band_tmpl[8] = {
+RETAIL_GLOBAL(0x5686f0, const rtlvert1, wndtext_band_tmpl, [8]) = {
     { -0.5f, 479.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, 0.625f },
     { -0.5f, 339.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, 0.0f },
     { 95.5f, 479.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.375f, 0.625f },
@@ -25,7 +26,7 @@ const rtlvert1 wndtext_band_tmpl[8] = {
     { 639.5f, 479.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 1.0f, 0.625f },
     { 639.5f, 339.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 1.0f, 0.0f },
 };
-const rtlvert1 wndtext_face_tmpl[4] = {
+RETAIL_GLOBAL(0x568680, const rtlvert1, wndtext_face_tmpl, [4]) = {
     { 15.5f, 342.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 0.0f },
     { 159.5f, 342.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.78125f, 0.0f },
     { 15.5f, 470.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 1.0f },

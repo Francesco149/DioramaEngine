@@ -16,14 +16,15 @@
 #include "rtext.h"
 #include "rview.h"
 #include <string.h>
+#include "retail_data.h"
 
 static uint8_t s_whole, s_flash;
 static gplayer *s_player;
-static const float s_probe[3] = { 0.0f, 50.0f, 0.0f };                 /* retail .data 0x5677d8 */
+RETAIL_STATIC(0x5677d8, const float, s_probe, [3]) = { 0.0f, 50.0f, 0.0f };                 /* retail .data 0x5677d8 */
 static float s_fade;
 static int32_t s_ta_hold, s_hud_on, s_map;
 static uint32_t s_flash_rgb;
-static const gstep_se s_steps[15] = {   /* retail .data 0x55a260 */
+RETAIL_STATIC(0x55a260, const gstep_se, s_steps, [15]) = {   /* retail .data 0x55a260 */
     { 0, 10, 10, 0, 0 }, { 44, 20, 13, 0, 3 }, { 28, 20, 13, 1, 3 }, { 48, 20, 13, 2, 3 }, { 48, 20, 13, 2, 3 },
     { 24, 20, 13, 0, 3 }, { 32, 20, 13, 2, 3 }, { 36, 20, 13, 0, 3 }, { 40, 20, 13, 1, 3 }, { 20, 20, 13, 0, 3 },
     { 28, 20, 13, 0, 0 }, { 52, 20, 13, 0, 3 }, { 56, 20, 13, 2, 3 }, { 44, 20, 13, 0, 0 }, { 44, 20, 13, 0, 0 },

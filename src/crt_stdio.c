@@ -1,6 +1,7 @@
 /* crt_stdio.c — VC9 libcmt streams and printf as retail reaches them (see crt_stdio.h). Ported from retail's statically
  * linked functions (all_ida.c / the asm; VAs per function); OS calls through g_crtio_calls (retail's IAT slots). */
 #include "crt_stdio.h"
+#include "retail_data.h"
 
 #include <string.h>
 
@@ -10,11 +11,12 @@ static crt_file **s_piob;
 static int32_t s_nstream;
 static crt_ioinfo *s_pioinfo[CRT_IOINFO_ARRAYS];
 static int32_t s_nhandle;
-static crt_ioinfo s_badioinfo = { -1, CRT_FTEXT, 10, { 0, 0 }, 0, { 0 }, 0, { 10, 10 }, 0, 0, 0, 0, { 0 }, 0, { 0 } };
+/* __badioinfo (.data 0x56ce50): pipech2 0, 0 in retail's image (lowio's _alloc_osfhnd sets 10, 10 on the real entries) */
+RETAIL_STATIC(0x56ce50, crt_ioinfo, s_badioinfo, ) = { -1, CRT_FTEXT, 10, { 0, 0 }, 0, { 0 }, 0, { 0, 0 }, 0, 0, 0, 0, { 0 }, 0, { 0 } };
 static int32_t s_fmode, s_umaskval, s_commode, s_cflush;
 static uint32_t s_enable_percent_n;
 static const char *const s_nullstring = "(null)";
-static const uint16_t s_wnull[] = { '(', 'n', 'u', 'l', 'l', ')', 0 };
+RETAIL_STATIC(0x53c844, const uint16_t, s_wnull, [7]) = { '(', 'n', 'u', 'l', 'l', ')', 0 };
 static const uint16_t *const s_wnullstring = s_wnull;
 static uint32_t s_cfltcvt_tab[10];
 crt_stdio_refs g_crtio = {

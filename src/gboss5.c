@@ -48,6 +48,7 @@
 #include "rview.h"
 #include "rxform.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float ctx_f(const rmesh_ctx *c, uint32_t off) { float v; memcpy(&v, (const uint8_t *)c + off, 4); return v; }
@@ -70,23 +71,23 @@ static int32_t s_ta_run, s_boss_on, s_done, s_shake_n, s_load_code, s_globs;
 static float s_shake[3], s_carry[2], s_light[4];
 static uint32_t s_seq, s_mirror_tex;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f };                    /* .data 0x569a88 */
-static const uint8_t s_head_acts[13] = { 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0 };   /* .data 0x567fd0 */
-static const uint16_t s_sounds[9] = { 150, 151, 155, 156, 152, 149, 153, 101, 154 };
+RETAIL_STATIC(0x567fd0, const uint8_t, s_head_acts, [13]) = { 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0 };   /* .data 0x567fd0 */
+RETAIL_STATIC(0x532610, const uint16_t, s_sounds, [9]) = { 150, 151, 155, 156, 152, 149, 153, 101, 154 };
 static const char *const s_models[2] = { "data\\enemy\\boss5\\boss5.ymo", "data\\enemy\\boss5\\boss5_l.ymo" };   /* .rdata
                                                                        * 0x532644 0x532660 */
-static const float s_spot_k[9][4] = { { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f },
+RETAIL_STATIC(0x532570, const float, s_spot_k, [9][4]) = { { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f },
                                       { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f },
                                       { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f }, { 0.5f, 0.75f, 0.0f, 0.0f } };
-static const int32_t s_item_kinds[25] = { 125, 126, 127, 128, 129, 50, 51, 52, 53, 54, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+RETAIL_STATIC(0x5326a8, const int32_t, s_item_kinds, [25]) = { 125, 126, 127, 128, 129, 50, 51, 52, 53, 54, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
                                           13, 14 };
 static const char *const s_fade_nodes[2] = { "f_0012", "f_0022" };   /* .rdata 0x531808 0x5327cc */
-static const float s_shell_hp0[3] = { 13.0f, 19.0f, 25.0f };
-static const uint8_t s_croak_acts[13] = { 1, 0, 1, 2, 1, 1, 1, 2, 2, 0, 0, 0, 0 };
-static const int8_t s_vol_of[67] = { 0, 1, 3, 4, 59, 60, 61, 68, 69, 70, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+RETAIL_STATIC(0x5327c0, const float, s_shell_hp0, [3]) = { 13.0f, 19.0f, 25.0f };
+RETAIL_STATIC(0x5327dc, const uint8_t, s_croak_acts, [13]) = { 1, 0, 1, 2, 1, 1, 1, 2, 2, 0, 0, 0, 0 };
+RETAIL_STATIC(0x5327f8, const int8_t, s_vol_of, [67]) = { 0, 1, 3, 4, 59, 60, 61, 68, 69, 70, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
                                      21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 36, 37, 38, 39, 40, 41, 43, 44, 45, 35, 46, 47,
                                      49, 50, 51, 52, 53, 55, 56, 57, 58, 72, 73, 74, 75, 76, 63, 64, 65, 66, 67 };
 static const int8_t s_spot_ord[9] = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
-static const int8_t s_spot_vol[9] = { 2, 9, 23, 29, 42, 34, 54, 71, 62 };
+RETAIL_STATIC(0x532848, const int8_t, s_spot_vol, [9]) = { 2, 9, 23, 29, 42, 34, 54, 71, 62 };
 static const char *const s_head_nodes[2] = { "f_0022", "f_0023" };   /* .rdata 0x5327cc 0x5327d4 */
 static void draw_cb(drawrec *r, uint32_t arg) { boss5_draw(r, (bs5_boss *)(uintptr_t)arg); }
 bs5_refs g_bs5 = { &s_paused, &s_whole, &s_follow, s_players, 0, &s_ta_run, &s_boss_on, &s_done, s_shake, &s_shake_n,

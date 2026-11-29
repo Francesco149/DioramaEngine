@@ -27,13 +27,14 @@
 #include "rxform.h"
 #include "strutil.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float rdf(const void *p) { float f; memcpy(&f, p, 4); return f; }
 
 /* ---------------------------------------------------------------- the port's own bindings (rhost binds retail's) */
 static uint8_t s_diff_pick;
-static const float s_sky_box[72] = {      /* .data 0x5682d8 (peek.py) */
+RETAIL_STATIC(0x5682d8, const float, s_sky_box, [72]) = {      /* .data 0x5682d8 (peek.py) */
     -1, 1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1,   1, 1, -1, 1, -1, -1, -1, 1, -1, -1, -1, -1,
     1, 1, 1, 1, -1, 1, 1, 1, -1, 1, -1, -1,   -1, 1, -1, -1, -1, -1, -1, 1, 1, -1, -1, 1,
     -1, 1, -1, -1, 1, 1, 1, 1, -1, 1, 1, 1,   -1, -1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1,

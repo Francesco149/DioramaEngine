@@ -22,10 +22,11 @@
 #include "rgoxx.h"
 #include "rhud.h"
 #include <string.h>
+#include "retail_data.h"
 
 static uint32_t s_equip_flags, s_fx68_once, s_off29_once, s_fx41_once;
 static int32_t s_boss_on, s_difficulty, s_shake_n;
-static const float s_up[3] = { 0.0f, 1.0f, 0.0f };                   /* retail .data 0x569a88 */
+RETAIL_STATIC(0x569a88, const float, s_up, [3]) = { 0.0f, 1.0f, 0.0f };                   /* retail .data 0x569a88 */
 static float s_fx68_scale[3], s_off29[3], s_shake_amp[3], s_fx41_scale[3];
 genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s_fx68_once, s_fx68_scale, &s_off29_once, s_off29,
                              s_shake_amp, &s_shake_n, &s_fx41_once, s_fx41_scale };
@@ -228,7 +229,7 @@ void enemy_ai70(gplayer *a)
     spinner(a, &k, g_genemy_f_calls.turn70, g_genemy_f_calls.xx70);
 }
 
-static const uint16_t s_kinds68[6] = { 0x33, 0x40, 0x41, 0x43, 0x44, 0x45 };   /* .rdata 0x5312c0 */
+RETAIL_STATIC(0x5312c0, const uint16_t, s_kinds68, [6]) = { 0x33, 0x40, 0x41, 0x43, 0x44, 0x45 };   /* .rdata 0x5312c0 */
 
 /* the ring of 8 (0x45d3d0's, at timer2 / timer3 40): from the yaw, 45° (ang_from_deg) further each (as floats); the
  * direction (cos, 1.5, sin) — or (cos, 0, sin) + up — normalized, each component a float; 0x4b1fd0: 1, kind 0xab from its
@@ -1129,8 +1130,8 @@ void enemy_ai45(gplayer *a)
     a->ai.unk_680 = r;
 }
 
-static const int32_t s_odds49[3] = { 0x5a, 0x96, 0xd2 };             /* .rdata 0x531634, by difficulty */
-static const int32_t s_heal49[3] = { 100, 200, 300 };                /* .rdata 0x531628 */
+RETAIL_STATIC(0x531634, const int32_t, s_odds49, [3]) = { 0x5a, 0x96, 0xd2 };             /* .rdata 0x531634, by difficulty */
+RETAIL_STATIC(0x531628, const int32_t, s_heal49, [3]) = { 100, 200, 300 };                /* .rdata 0x531628 */
 
 /* 0x46b910's nearest: c's squared distance (dx, dy, dz floats; (dy² + dx²) + dz², a float) below best (fcomp test 41h
  * jnz: NaN not) — best and pick taken */

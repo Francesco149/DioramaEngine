@@ -6,6 +6,7 @@
  * try whose catch only frees the slot (0x4277d0 / 0x4277f0 / 0x403a60) on a constructor throw — the constructors here
  * cannot throw: no unwind; their stack cookies and SEH links stay inside their frames. */
 #include "geffect.h"
+#include "retail_data.h"
 #include "crandom.h"
 #include "gcast.h"
 #include "ghit.h"
@@ -48,7 +49,8 @@ static const gobj_vt s_vt_particle = { vt_get10, vt_del_particle, vt_up_particle
 static uint8_t *s_table;
 static uint32_t s_fx_seq, s_pt_seq, s_xx_live[48];
 static const float s_zaxis[3] = { 0.0f, 0.0f, 1.0f };               /* .data 0x569aa0 */
-static const struct { float color[3][3], a[3], b[3]; uint32_t dur[2], light, loop; } s_light_rec = {   /* .data 0x559bc8 */
+typedef struct { float color[3][3], a[3], b[3]; uint32_t dur[2], light, loop; } ge_light_rec;
+RETAIL_STATIC(0x559bc8, const ge_light_rec, s_light_rec, ) = {   /* .data 0x559bc8 */
     { { 0.0f, 0.0f, 0.3f }, { 0.0f, 0.25f, 0.2f }, { 0.0f, 0.0f, 0.3f } }, { 4.0f, 5.0f, 4.0f }, { 2.0f, 2.5f, 2.0f }, { 70, 60 }, 2, 1 };
 fxnew_refs g_fxnew = { &s_table, &s_fx_seq, &s_pt_seq, g_gobj_hits, s_xx_live, s_zaxis, &s_light_rec, &s_vt_base, &s_vt_effect,
                        &s_vt_particle };

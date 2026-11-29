@@ -10,6 +10,7 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 #include "gmath.h"
 #include "rgoxx.h"
 #include "crt.h"
+#include "retail_data.h"
 
 static rscreen s_rscreen = { 1.0f, 1.0f, 1.0f, 1.0f };
 static uint8_t s_rscreen_on;
@@ -189,7 +190,7 @@ uint32_t rs_channel_fade(rchannel *c, uint32_t diffuse, uint32_t specular, float
 }
 
 /* DAT_005373d0: a byte as a unit float — a literal table (8 entries differ from i / 255 rounded) */
-const float g_u8f[256] = {
+RETAIL_GLOBAL(0x5373d0, const float, g_u8f, [256]) = {
     0.000000f, 0.003922f, 0.007843f, 0.011765f, 0.015686f, 0.019608f, 0.023529f, 0.027451f,
     0.031373f, 0.035294f, 0.039216f, 0.043137f, 0.047059f, 0.050980f, 0.054902f, 0.058824f,
     0.062745f, 0.066667f, 0.070588f, 0.074510f, 0.078431f, 0.082353f, 0.086275f, 0.090196f,

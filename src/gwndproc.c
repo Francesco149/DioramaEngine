@@ -4,6 +4,7 @@
 #include "gdevice.h"
 #include "rdevice.h"
 #include <string.h>
+#include "retail_data.h"
 
 static uint8_t s_active, s_windowed, s_f1;
 static uint32_t s_pump_flags, s_iter, s_reset, s_os, s_bb[2];
@@ -11,7 +12,7 @@ static int32_t s_wheel, s_lang, s_in_idx;
 static uint8_t s_in_slots[2 * 52];
 static HWND s_hwnd;
 static IDirect3DDevice9 *s_dev;
-static const uint32_t s_ws[4] = { 0xffffffffu, 0xffffffffu, 0x2000000u, 0x8000000u };   /* .rdata 0x52cc74 */
+RETAIL_STATIC(0x52cc74, const uint32_t, s_ws, [4]) = { 0xffffffffu, 0xffffffffu, 0x2000000u, 0x8000000u };   /* .rdata 0x52cc74 */
 gwndproc_refs g_gwndproc = { &s_active, &s_windowed, &s_pump_flags, &s_wheel, &s_lang, "Exit game?",
                              "\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x3f", "Ys VI: The Ark of Napishtim", &s_dev, &s_os, s_ws,
                              &s_iter, &s_hwnd, s_bb, &s_f1, &s_reset, &s_in_idx, s_in_slots };

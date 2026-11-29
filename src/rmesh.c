@@ -1,5 +1,6 @@
 /* rmesh.c — the model draw path. See rmesh.h. */
 #include "rmesh.h"
+#include "retail_data.h"
 #include "rstate.h"
 #include "rxform.h"
 #include "rscene.h"
@@ -15,7 +16,7 @@
 
 static rmatfx s_rmatfx;
 rmatfx *g_rmatfx = &s_rmatfx;
-rvsc rs_vsc_tab = {
+RETAIL_GLOBAL(0x56a090, rvsc, rs_vsc_tab, ) = {
     { 0, 0, 0x1.8p+1f, 0x1p+2f, 0x1p-1f, 0x1.921fb6p+1f, 0x1.921fb6p+2f, 0x1.45f306p-3f,
       0x1p+0f, -0x1p-1f, 0x1.555556p-5f, -0x1.6c16c2p-10f, 0x1p+0f, -0x1.555556p-3f, 0x1.111112p-7f, -0x1.a01a02p-13f },
     { 0, 0x1.333334p-3f, 0x1p+0f, 0, 0x1p-1f, 0x1.921fb6p+1f, 0x1.921fb6p+2f, 0x1.45f306p-3f,

@@ -28,6 +28,7 @@
 #include "sysapi.h"
 #include <d3dx9math.h>
 #include <string.h>
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* a constant gcc must not fold (x × −1.0 is no fchs: a NaN keeps its sign through fmul) */
@@ -62,16 +63,16 @@ static const gobj_vt s_vt_xx = { vt_get10, vt_del_xx, vt_up_xx };
 static uint32_t s_xx_seq, s_floor_guard, s_light_guard;
 static int32_t s_flip_a, s_flip_b;
 static float s_floor_down[3];
-static const float s_uv_full[4] = { 0.0f, 0.0f, 1.0f, 1.0f };      /* .data 0x569ab8 */
-static gxx_lightrec s_light_rec = { { { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.1f, 0.0f }, { 0.0f, 0.0f, 0.0f } }, { 0 }, { 0 }, { 0, 0 }, 0, 0 };
-static const uint16_t s_sway_tex[27] = { 0x44, 0x48, 0x4a, 0x5d, 0x5e, 0x62, 0x63, 0xa3, 0xa4, 0xa5, 0xb5, 0xb8, 0xba, 0xd0,
+RETAIL_STATIC(0x569ab8, const float, s_uv_full, [4]) = { 0.0f, 0.0f, 1.0f, 1.0f };      /* .data 0x569ab8 */
+RETAIL_STATIC(0x568d60, gxx_lightrec, s_light_rec, ) = { { { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.1f, 0.0f }, { 0.0f, 0.0f, 0.0f } }, { 0 }, { 0 }, { 0, 0 }, 0, 0 };
+RETAIL_STATIC(0x568cd4, const uint16_t, s_sway_tex, [27]) = { 0x44, 0x48, 0x4a, 0x5d, 0x5e, 0x62, 0x63, 0xa3, 0xa4, 0xa5, 0xb5, 0xb8, 0xba, 0xd0,
                                          0x103, 0x105, 0x158, 0x15a, 0x164, 0x166, 0x167, 0x168, 0x169, 0x16a, 0x16b, 0x16c,
                                          0x16d };   /* .data 0x568cd4 */
 static uint8_t s_blood = 2;               /* the ini's default */
 static gxx *s_proj_head;
-static const float s_zneg[3] = { 0.0f, 0.0f, -1.0f };              /* .data 0x569aac */
+RETAIL_STATIC(0x569aac, const float, s_zneg, [3]) = { 0.0f, 0.0f, -1.0f };              /* .data 0x569aac */
 static uint32_t s_wade_guard;
-static gxx_lightrec s_wade_rec = { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.75f }, { 0.0f, 0.0f, 0.0f } }, { 0 }, { 0 }, { 0, 0 }, 0,
+RETAIL_STATIC(0x568d10, gxx_lightrec, s_wade_rec, ) = { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.75f }, { 0.0f, 0.0f, 0.0f } }, { 0 }, { 0 }, { 0, 0 }, 0,
                                    0 };   /* .data 0x568d10 */
 gxxnew_refs g_gxxnew = { &s_xx_seq, &s_vt_xx, s_uv_full, &s_blood, &s_floor_guard, s_floor_down, xx_decal_tris, &s_light_guard,
                          &s_light_rec, &s_flip_a, &s_flip_b, s_sway_tex, &s_proj_head, s_zneg, &s_wade_guard, &s_wade_rec };

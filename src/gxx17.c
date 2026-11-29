@@ -5,6 +5,7 @@
  * (0x403680) + the constructor (0x4a12e0); retail's catch (the pool's free 0x403a60) cannot run: the constructor cannot
  * throw. Only b 5 and 6 (and the shared head and tail) run in the corpus (leg-04a); the rest is read from the asm. */
 #include "gxx17.h"
+#include "retail_data.h"
 #include <math.h>
 #include <string.h>
 #include <d3dx9math.h>
@@ -60,7 +61,9 @@ static gplayer *s_players[3];
 static int32_t s_held;
 static uint32_t s_xx_live[33], s_guard;
 static float s_down3[3], s_down03[3], s_grow[3];
-static const float s_up[3] = { 0.0f, 1.0f, 0.0f }, s_fwd[3] = { 0.0f, 0.0f, -1.0f }, s_last[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+RETAIL_STATIC(0x569a88, const float, s_up, [3]) = { 0.0f, 1.0f, 0.0f };
+RETAIL_STATIC(0x569aac, const float, s_fwd, [3]) = { 0.0f, 0.0f, -1.0f };
+RETAIL_STATIC(0x569b10, const float, s_last, [4]) = { 0.0f, 0.0f, 0.0f, 1.0f };
 gxx17_refs g_gxx17 = { &s_paused, &s_whole, &s_follow, s_players, &s_held, s_xx_live, &s_guard, s_down3, s_down03, s_grow,
                        s_up, s_fwd, s_last };
 gxx17_calls g_gxx17_calls = { fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, hit_object, hit_object,

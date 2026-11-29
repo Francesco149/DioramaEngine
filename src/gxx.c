@@ -1,6 +1,7 @@
 /* gxx.c — GoXx's per-sub updates. See gxx.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them
  * (each one's NaN case noted where it decides); the depth keys' ftol is __ftol2_sse (crt_ftol). */
 #include "gxx.h"
+#include "retail_data.h"
 #include "crandom.h"
 #include "crt.h"
 #include "gframe.h"
@@ -40,10 +41,11 @@ static void flare_cb(drawrec *r, uint32_t arg) { goxx_flare_draw(r, (goxx_flare 
 static void pic_cb(drawrec *r, uint32_t arg) { pic_draw(r, (const rpicture *)(uintptr_t)arg); }
 static void bill_cb(drawrec *r, uint32_t arg) { fx_bill_draw(r, (rfx_bill *)(uintptr_t)arg); }
 static void bill_shadow_cb(drawrec *r, uint32_t arg) { fx_bill_shadow_draw(r, (rfx_bill *)(uintptr_t)arg); }
-static const float s_down[3] = { 0.0f, -50.0f, 0.0f }, s_probe_up[3] = { 0.0f, 50.0f, 0.0f };   /* .data 0x5677cc / 0x5677d8 */
+RETAIL_STATIC(0x5677cc, const float, s_down, [3]) = { 0.0f, -50.0f, 0.0f };       /* .data 0x5677cc */
+RETAIL_STATIC(0x5677d8, const float, s_probe_up, [3]) = { 0.0f, 50.0f, 0.0f };   /* .data 0x5677d8 */
 static int32_t s_airborne;
 #define W(x, z, calm) { x, z, calm, 0, { 0, 0 } }
-static gxx_wake s_wakes[82] = {           /* .data 0x5688e8: x, z, calm (transcribed; rhost binds retail's) */
+RETAIL_STATIC(0x5688e8, gxx_wake, s_wakes, [82]) = {   /* .data 0x5688e8: x, z, calm */
     W(-42.0f, -0.2f, 1), W(-41.0f, 0.1f, 1), W(-40.0f, 0.4f, 1), W(-39.0f, 0.2f, 1), W(-38.0f, 0.0f, 1), W(-37.0f, 0.4f, 0),
     W(-36.0f, 1.0f, 0), W(-35.0f, 1.3f, 0), W(-34.0f, 1.8f, 0), W(-33.0f, 1.3f, 0), W(-32.0f, 1.1f, 0), W(-31.0f, 1.3f, 0),
     W(-30.0f, 0.1f, 0), W(-34.0f, -8.3f, 1), W(-34.0f, -7.3f, 1), W(-34.0f, -6.3f, 1), W(-34.0f, -5.3f, 1),

@@ -11,17 +11,18 @@
 #include "rstate.h"
 #include <string.h>
 #include <d3dx9math.h>
+#include "retail_data.h"
 
 #define SH_FULL ((int32_t)0x8007000eu)    /* E_OUTOFMEMORY */
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
-static const float s_rates[8] = {         /* .data 0x559cd8: the blob's rates by kind, then (0x559ce8) the decal's */
+RETAIL_STATIC(0x559cd8, const float, s_rates, [8]) = {         /* .data 0x559cd8: the blob's rates by kind, then (0x559ce8) the decal's */
     0x1.47ae14p-3f, 0x1.dca01ep-5f, 0x1.dca01ep-5f, 0x1.47ae14p-3f,
     0x1.745d18p-3f, 0x1.0ecf58p-4f, 0x1.0ecf58p-4f, 0x1.745d18p-3f,
 };
-static const float s_zaxis[3] = { 0.0f, 0.0f, 1.0f };               /* .data 0x569aa0 */
+RETAIL_STATIC(0x569aa0, const float, s_zaxis, [3]) = { 0.0f, 0.0f, 1.0f };               /* .data 0x569aa0 */
 gshadow_refs g_gshadow = { &s_rates[0], &s_rates[4], s_zaxis, decal_tris };
 static void leaves_call(gdecal_cb *fn, const gcpair *pairs, uint32_t n, void *user) { fn(pairs, n, user); }
 gshadow_calls g_gshadow_calls = { shadow_decal, mesh_decal, leaves_call };

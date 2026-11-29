@@ -19,9 +19,15 @@
 #include <stdint.h>
 #include <string.h>
 #include "crtm.h"
+#include "retail_data.h"
 
-static const uint64_t crtm_acos_rd[764], crtm_asin_rd[757], crtm_pow_rd[1831], crtm_atan_rd[42], crtm_log_rd[288],
-    crtm_atan_tab[770];
+/* the .rdata blocks the bodies read, at their retail VAs (retail_data.h) */
+RETAIL_STATIC_DECL(0x53dbd0, const uint64_t, crtm_acos_rd, [764]);
+RETAIL_STATIC_DECL(0x53f440, const uint64_t, crtm_asin_rd, [757]);
+RETAIL_STATIC_DECL(0x540c10, const uint64_t, crtm_pow_rd, [1831]);
+RETAIL_STATIC_DECL(0x544640, const uint64_t, crtm_atan_rd, [42]);
+RETAIL_STATIC_DECL(0x544790, const uint64_t, crtm_log_rd, [288]);
+RETAIL_STATIC_DECL(0x545c18, const uint64_t, crtm_atan_tab, [770]);
 
 const crtm_block g_crtm_blocks[] = {
     { 0x53dbd0u, crtm_acos_rd, sizeof crtm_acos_rd },   { 0x53f440u, crtm_asin_rd, sizeof crtm_asin_rd },
@@ -1366,7 +1372,7 @@ double crt_ci_log(double x) { return log_p4(x); }
 
 /* ---- the transcribed .rdata (checked = retail at rhost startup) ---- */
 /* .rdata 0x53dbd0..0x53f3b0 — acos: [0, 0xf00) the table by |x|'s top bits (16-byte entries), [0xf00, 0x1700) its 8-byte companion, then the constants */
-static const uint64_t crtm_acos_rd[764] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x53dbd0, const uint64_t, crtm_acos_rd, [764]) = {
     0x3ce4facce3dda158u, 0x3fb022bc0ae53100u, 0x3cc53bfc86f52717u, 0x3fb062dd26afc300u,
     0x3ceefc676b1e2c99u, 0x3fb0a2ff4a182100u, 0x3ce1ee31546582c4u, 0x3fb0e32279319d00u,
     0x3ce717fc8c7a10fau, 0x3fb12346b8101d00u, 0x3cec61c29f168d56u, 0x3fb1636c0ac82400u,
@@ -1560,7 +1566,7 @@ static const uint64_t crtm_acos_rd[764] __attribute__((aligned(16))) = {
     0x7fffffffffffffffu, 0xffffc00000000000u, 0x3ff0000000000000u, 0x3fe0000000000000u,
 };
 /* .rdata 0x53f440..0x540be8 — asin: same layout as acos's */
-static const uint64_t crtm_asin_rd[757] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x53f440, const uint64_t, crtm_asin_rd, [757]) = {
     0x3ce4facce3dda158u, 0x3fb022bc0ae53100u, 0x3cc53bfc86f52717u, 0x3fb062dd26afc300u,
     0x3ceefc676b1e2c99u, 0x3fb0a2ff4a182100u, 0x3ce1ee31546582c4u, 0x3fb0e32279319d00u,
     0x3ce717fc8c7a10fau, 0x3fb12346b8101d00u, 0x3cec61c29f168d56u, 0x3fb1636c0ac82400u,
@@ -1753,7 +1759,7 @@ static const uint64_t crtm_asin_rd[757] __attribute__((aligned(16))) = {
     0x3ff0000000000000u,
 };
 /* .rdata 0x540c10..0x544548 — pow: the reciprocal / log tables by mantissa bits, 2^(j/128) (hi, lo), the polynomial and special constants */
-static const uint64_t crtm_pow_rd[1831] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x540c10, const uint64_t, crtm_pow_rd, [1831]) = {
     0x3ff0000000000000u, 0x3fefc08000000000u, 0x3fef820000000000u, 0x3fef448000000000u,
     0x3fef07c000000000u, 0x3feecc0000000000u, 0x3fee914000000000u, 0x3fee574000000000u,
     0x3fee1e0000000000u, 0x3fede5c000000000u, 0x3fedae8000000000u, 0x3fed77c000000000u,
@@ -2214,7 +2220,7 @@ static const uint64_t crtm_pow_rd[1831] __attribute__((aligned(16))) = {
     0x7fe0000000000000u, 0x0010000000000000u, 0xfff8000000000000u,
 };
 /* .rdata 0x544640..0x544790 — atan: masks, ±π/2, the polynomials, the thresholds */
-static const uint64_t crtm_atan_rd[42] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x544640, const uint64_t, crtm_atan_rd, [42]) = {
     0x7ff0000000000000u, 0x7ff0000000000000u, 0x7fffffffffffffffu, 0x7fffffffffffffffu,
     0x3ff921fb54442d18u, 0xbff921fb54442d18u, 0x3fd5555555555552u, 0x0000000000000000u,
     0x3fc249249246aa76u, 0xbfc99999999992acu, 0x3fb745d15933de8au, 0xbfbc71c71b835923u,
@@ -2228,7 +2234,7 @@ static const uint64_t crtm_atan_rd[42] __attribute__((aligned(16))) = {
     0x0010000000000000u, 0x0200000000000000u,
 };
 /* .rdata 0x544790..0x545090 — log: masks and constants, then the reciprocal table and log(1/r) (hi, lo) by the mantissa's top 6 bits */
-static const uint64_t crtm_log_rd[288] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x544790, const uint64_t, crtm_log_rd, [288]) = {
     0x000fffffffffffffu, 0x000fffffffffffffu, 0x428ffffffffff80fu, 0x428ffffffffff80fu,
     0x7fffffffffe00000u, 0x7fffffffffe00000u, 0x3fe62e42fefa3800u, 0x3d2ef35793c76730u,
     0x0000000000000000u, 0xffffffffffffffffu, 0xffffffffffffffffu, 0x0000000000000000u,
@@ -2303,7 +2309,7 @@ static const uint64_t crtm_log_rd[288] __attribute__((aligned(16))) = {
     0x3fe5ee82aa241800u, 0x3d2202380cda46beu, 0x3fe62e42fefa3800u, 0x3d2ef35793c76730u,
 };
 /* .rdata 0x545c18..0x547428 — atan: (atan(b) hi, lo, b) by |x|'s top bits for 0.375 <= |x| < 8; entry 256 = π/2 (|x| >= 8) */
-static const uint64_t crtm_atan_tab[770] __attribute__((aligned(16))) = {
+RETAIL_STATIC(0x545c18, const uint64_t, crtm_atan_tab, [770]) = {
     0x3f9ffd55b8000000u, 0x3ded4bb12542779du, 0x3fa0000000000000u, 0x3faff55bb4000000u,
     0x3df967ef4e36cb28u, 0x3fb0000000000000u, 0x3fb7ee1824000000u, 0x3e00178874609356u,
     0x3fb8000000000000u, 0x3fbfd5ba98000000u, 0x3e05617b6e32c898u, 0x3fc0000000000000u,

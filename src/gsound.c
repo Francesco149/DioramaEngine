@@ -2,6 +2,7 @@
  * blocks retail also frees through g_sys (new[] / delete[]); the queue lock is retail's own CRITICAL_SECTION.
  * No x87 compares; the voice init's float stores are exact constants. */
 #include "gsound.h"
+#include "retail_data.h"
 #include "crt.h"
 #include "nnk.h"
 #include "rtext.h"
@@ -23,14 +24,14 @@ static uint32_t s_slots_free = GS_NSLOT;
 static gs_slot s_slots[GS_NSLOT];
 static uint32_t s_eax_version;
 static const void *const s_eax_vtbl[8];
-static const GUID s_iid_3dbuf = { 0x279afa86, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
-static const GUID s_iid_props = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };
+RETAIL_STATIC(0x5483c8, const GUID, s_iid_3dbuf, ) = { 0x279afa86, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+RETAIL_STATIC(0x548418, const GUID, s_iid_props, ) = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };
 static const GUID s_alg3d = { 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0 } };
 gsound_refs g_gsound = { &s_effects, &s_play_effect, &s_reverb, &s_banks, &s_ds, &s_lock, &s_locked, &s_slots_free,
                          s_slots, &s_soft_only, &s_hw_static_only, &s_eax_version, s_eax_vtbl, &s_iid_3dbuf, &s_iid_props,
                          &s_alg3d };
 
-static DS3DLISTENER s_lis = { 0x40, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f },
+RETAIL_STATIC(0x569dd0, DS3DLISTENER, s_lis, ) = { 0x40, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f },
                               1.0f, 1.0f, 1.0f };   /* .data 0x569dd0 */
 static IDirectSound3DListener *s_lis3d;   /* the port's own build makes none (its sound init: PORT-DEBT app-init) */
 static uint8_t s_lis_commit;

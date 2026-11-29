@@ -11,9 +11,10 @@
 #include "rhud.h"
 #include "rdevice.h"
 #include "d3dbuf.h"
+#include "retail_data.h"
 
 /* .data 0x5687d0 (the port's copy; rhost checks it against retail's at startup) */
-rtlvert dialog_cue_tmpl0[4] = {
+RETAIL_GLOBAL(0x5687d0, rtlvert, dialog_cue_tmpl0, [4]) = {
     { 573.5f, 465.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0, 0.875f, 0.73828125f },
     { 573.5f, 444.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0, 0.875f, 0.65625f },
     { 596.5f, 465.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0, 0.96484375f, 0.73828125f },
@@ -21,7 +22,7 @@ rtlvert dialog_cue_tmpl0[4] = {
 };
 rtlvert *g_dialog_cue_tmpl = dialog_cue_tmpl0;
 
-const uint16_t dialog_frame_idx[54] = {
+RETAIL_GLOBAL(0x533a08, const uint16_t, dialog_frame_idx, [54]) = {
     1, 0, 4, 1, 4, 5, 2, 1, 5, 2, 5, 6, 3, 2, 6, 3, 6, 7,
     5, 4, 8, 5, 8, 9, 6, 5, 9, 6, 9, 10, 7, 6, 10, 7, 10, 11,
     9, 8, 12, 9, 12, 13, 10, 9, 13, 10, 13, 14, 11, 10, 14, 11, 14, 15,

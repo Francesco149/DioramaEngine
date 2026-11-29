@@ -12,6 +12,7 @@
 #include "rflush.h"
 #include "rstate.h"
 #include "rview.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -21,7 +22,7 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 /* .rdata 0x534100..0x534580: by the channel's motion id (+0x78) — 0 [8 × 8], 1 [8 × 8], 2 and 3 [8 × 8], 4 [8 × 4], 7
  * [8 × 8] — each [facing × stride + frame] a dword of two 16-bit points (the high word block 0's, the low block 1's; 0 none):
  * bits 7..13 x, 0..6 y of the sprite texture, bit 7 (x's low bit as well) the wide spread */
-const uint32_t g_xx21_pts[XX21_PTS_N] = {
+RETAIL_GLOBAL(0x534100, const uint32_t, g_xx21_pts, [XX21_PTS_N]) = {
     /* 0x534100 motion 0 */
     0x0000e5b3, 0x0000e5b0, 0x0000e52e, 0x0000e530, 0x0000e5b2, 0x0000e5b0, 0x0000e52e, 0x0000e5b0,
     0, 0, 0, 0, 0, 0, 0, 0,

@@ -27,6 +27,7 @@
 #include "rgoxx.h"
 #include "rhud.h"
 #include "rtext.h"
+#include "retail_data.h"
 
 static gplayer *s_players[3];
 static const int32_t s_crit_tab[4] = { 0, 2, 5, 0 };              /* .data 0x567ebc */
@@ -36,7 +37,7 @@ static uint8_t s_kind_rec[0x108 * 70];
 static uint8_t *s_kinds = s_kind_rec;
 static uint8_t s_blood, s_pad_on, s_fx_on;
 static uint32_t s_crit_once, s_at_once;
-static const int32_t s_boost_fx[4] = { 16, 26, 37, 0 };          /* .rdata 0x531174 */
+RETAIL_STATIC(0x531174, const int32_t, s_boost_fx, [4]) = { 16, 26, 37, 0 };          /* .rdata 0x531174 */
 static gpad_fx s_pad_fx[8];
 gdamage_refs g_gdamage = { s_players, s_crit_tab, &s_no_crit, &s_hurt, &s_dmg_mul, &s_hits, &s_boss_on, &s_kinds, &s_blood,
                            &s_crit_once, s_crit_rgb, "CRITICAL", s_gauge, s_full, s_boost_fx, &s_at_once, s_at, &s_cue,

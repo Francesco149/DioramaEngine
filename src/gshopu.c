@@ -16,6 +16,7 @@
 #include "rdevice.h"
 #include "rshop.h"
 #include "rterror.h"
+#include "retail_data.h"
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline rchannel *CH(void *o, uint32_t off) { return (rchannel *)((uint8_t *)o + off); }
@@ -38,7 +39,7 @@ static IDirect3DBaseTexture9 *s_icons[0x60];
 static su_slot s_slots4[4];
 static su_sword s_swords[3];
 static const int32_t s_cost[12], s_cost_top[3];
-static const int32_t s_up_rows[2][2] = { { 262, 40 }, { 262, 68 } };
+RETAIL_STATIC(0x52d68c, const int32_t, s_up_rows, [2][2]) = { { 262, 40 }, { 262, 68 } };
 static const char *const s_sheets[3][4] = { { "", "", "", "" }, { "", "", "", "" }, { "", "", "", "" } };
 static const su_sprite_def s_sprites[RS_NSPRITE_TEX], s_sprites3[14];
 static const uint8_t s_vt[3][4];

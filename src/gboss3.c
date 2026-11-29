@@ -39,6 +39,7 @@
 #include "rview.h"
 #include "rxform.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword */
@@ -60,7 +61,7 @@ static bs3_tile s_tiles[238];
 static void *s_env_tex, *s_env_def;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f }, s_fwd[3] = { 0.0f, 0.0f, -1.0f };
 /* .rdata 0x531ad0 (rhost checks it): a tile's model by index (row-major, 14 a row), −1 none */
-static const int32_t s_kinds[238] = {
+RETAIL_STATIC(0x531ad0, const int32_t, s_kinds, [238]) = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, -1,
@@ -79,7 +80,7 @@ static const int32_t s_kinds[238] = {
     -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 /* .rdata 0x531e88 (rhost checks it): the leap's nudge by the player's tile — off the floor's edge back onto it */
-static const int32_t s_aim[238] = {
+RETAIL_STATIC(0x531e88, const int32_t, s_aim, [238]) = {
     58, 43, 43, 29, 29, 14, 14, 14, 13, 13, 27, 27, 40, 40,
     44, 29, 29, 15, 15, 0, 0, 0, 0, 14, 14, 27, 27, 41,
     43, 29, 14, 14, 0, 0, 0, 0, 0, 0, 0, 13, 13, 27,
@@ -98,18 +99,18 @@ static const int32_t s_aim[238] = {
     -40, -27, -27, -13, -13, 0, 0, 0, 0, -14, -14, -29, -29, -43,
     -54, -41, -41, -27, -27, -14, -14, -14, -15, -15, -29, -29, -54, -54 };
 /* .rdata 0x53231c [2][19] (even rows, odd rows) and 0x532308 [19] */
-static const int8_t s_ring[38] = { -29, -28, -27, -16, -15, -14, -13, -2, -1, 0, 1, 2, 12, 13, 14, 15, 27, 28, 29,
+RETAIL_STATIC(0x53231c, const int8_t, s_ring, [38]) = { -29, -28, -27, -16, -15, -14, -13, -2, -1, 0, 1, 2, 12, 13, 14, 15, 27, 28, 29,
                                    -29, -28, -27, -15, -14, -13, -12, -2, -1, 0, 1, 2, 13, 14, 15, 16, 27, 28, 29 };
-static const int8_t s_ring_dmg[19] = { 1, 1, 1, 1, 2, 2, 1, 1, 2, 3, 2, 1, 1, 2, 2, 1, 1, 1, 1 };
+RETAIL_STATIC(0x532308, const int8_t, s_ring_dmg, [19]) = { 1, 1, 1, 1, 2, 2, 1, 1, 2, 3, 2, 1, 1, 2, 2, 1, 1, 1, 1 };
 /* .rdata 0x532364 [29] / 0x532384 [5] */
-static const int8_t s_spot_vol[29] = { 0, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25,
+RETAIL_STATIC(0x532364, const int8_t, s_spot_vol, [29]) = { 0, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25,
                                        27, 28, 29, 30, 31, 32, 33 };
 static const int8_t s_spot_of[5] = { 0, 1, 2, 3, 4 };
 static const char *const s_tile_models[3] = { "data\\map\\mapobj\\koware_00\\koware_00.ymo",
                                               "data\\map\\mapobj\\koware_01\\koware_01.ymo",
                                               "data\\map\\mapobj\\koware_02\\koware_02.ymo" };   /* .rdata 0x531aa4 0x531a7c
                                                                                              * 0x531a54 */
-static const uint16_t s_sounds[7] = { 114, 101, 102, 106, 107, 265, 271 };
+RETAIL_STATIC(0x532278, const uint16_t, s_sounds, [7]) = { 114, 101, 102, 106, 107, 265, 271 };
 static void draw_cb(drawrec *r, uint32_t arg) { boss3_draw(r, (bs3_boss *)(uintptr_t)arg); }
 bs3_refs g_bs3 = { &s_paused, &s_whole, &s_follow, s_players, 0, &s_ta_run, &s_won, &s_boss_on, s_shake, &s_shake_n, &s_seq,
                  &s_guard, s_att_idle, s_att_act2, s_att_act3, s_tiles, &s_env_tex, &s_env_def, &s_mirror_tex, &s_load_code,

@@ -22,6 +22,7 @@
 #include "strutil.h"
 #include "system.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 static inline double f64(long double x) { volatile double v = (double)x; return v; }
@@ -35,7 +36,7 @@ static char s_pgm[MAX_PATH];
 static char *s_pgmptr = s_pgm;
 static HIMC s_himc;
 static uint8_t s_blood = 2, s_save_slot, s_title_row, s_title_diff, s_title_ta, s_first_play, s_clear_flag, s_old_wing;
-static gb_names s_names = { "Adol Christin", "Adol", "Christin", " " };
+RETAIL_STATIC(0x5676b4, gb_names, s_names, ) = { "Adol Christin", "Adol", "Christin", " " };
 static char s_dict[260];
 static char s_delim[8] = " \t";
 static uint8_t s_ff = 1, s_gamepad = 1, s_pad_analog, s_pad_on = 1, s_ff_on = 1, s_play_bgm = 1, s_play_effect = 1, s_reverb,
@@ -50,8 +51,8 @@ static IDirectInput8A *s_di;
 static DIDEVCAPS s_pad_caps;
 static uint32_t s_pad_ff_axes;
 static const uint32_t s_pad_enum_flags[1] = { DIEDFL_ATTACHEDONLY };
-static D3DVIEWPORT9 s_overlay_vp = { 0, 0, 640, 480, 0.0f, 1.0f };
-static D3DVIEWPORT9 s_half_vp = { 0, 0, 256, 256, 0.0f, 1.0f };
+RETAIL_STATIC(0x569e68, D3DVIEWPORT9, s_overlay_vp, ) = { 0, 0, 640, 480, 0.0f, 1.0f };
+RETAIL_STATIC(0x569e80, D3DVIEWPORT9, s_half_vp, ) = { 0, 0, 256, 256, 0.0f, 1.0f };
 
 #ifdef DIORAMA_RHOST                           /* rhost scripts DirectInput itself and links no dinput8: rh_gboot.inc binds these */
 #define GB_DF_MOUSE NULL
@@ -86,10 +87,10 @@ gboot_refs g_gboot = {
 };
 
 /* .rdata 0x539074 [10]: the scene triangle lists' capacities (0x4da100; the loop ends at the string 0x539088) */
-static const uint16_t s_tri_caps[10] = { 0xc00, 0x1000, 0x2000, 0x1000, 0x1000, 0x800, 0x800, 0x800, 0x800, 0x1000 };
+RETAIL_STATIC(0x539074, const uint16_t, s_tri_caps, [10]) = { 0xc00, 0x1000, 0x2000, 0x1000, 0x1000, 0x800, 0x800, 0x800, 0x800, 0x1000 };
 /* .rdata 0x52cab4 (the source's SJIS name lost to '?' — compared as is) and 0x52ca9c (アドル＝クリスティン) */
-static const char s_name_q[] = "?A?h?????N???X?e?B?\x81g";
-static const char s_name_sjis[] = "\x83\x41\x83\x68\x83\x8b\x81\x81\x83\x4e\x83\x8a\x83\x58\x83\x65\x83\x42\x83\x93";
+RETAIL_STATIC(0x52cab4, const char, s_name_q, [22]) = "?A?h?????N???X?e?B?\x81g";
+RETAIL_STATIC(0x52ca9c, const char, s_name_sjis, [21]) = "\x83\x41\x83\x68\x83\x8b\x81\x81\x83\x4e\x83\x8a\x83\x58\x83\x65\x83\x42\x83\x93";
 
 void gboot_port_defaults(void)
 {

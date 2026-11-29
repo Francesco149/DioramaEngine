@@ -10,6 +10,7 @@
 #include "rfx.h"
 #include "rscene.h"
 #include "rview.h"
+#include "retail_data.h"
 
 /* fstp dword (+ fld dword): rounded to float through memory */
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
@@ -21,15 +22,15 @@ static inline uint32_t f32_bits(long double x)
     return v.u;
 }
 
-const emotion_cell emotion_anim[EMOTION_KINDS][12] = {
+RETAIL_GLOBAL(0x533308, const emotion_cell, emotion_anim, [EMOTION_KINDS][12]) = {
     { { 2, 10 }, { 3, 5 }, { 4, 5 }, { 5, -1 } },
     { { 0, 12 }, { 1, 12 }, { 0, 12 }, { 1, 12 }, { 0, 12 }, { 1, 12 }, { 0, 12 }, { 1, 12 }, { 0, -1 } },
     { { 8, 10 }, { 9, 10 }, { 8, 10 }, { 9, 10 }, { 8, 10 }, { 9, 10 }, { 8, 10 }, { 9, 10 }, { 8, -1 } },
     { { 10, 5 }, { 11, 5 }, { 12, 5 }, { 13, 10 }, { 10, 5 }, { 11, 5 }, { 12, 5 }, { 13, 10 }, { 10, 5 }, { 11, 5 },
       { 12, 5 }, { 13, -1 } },
 };
-const int32_t emotion_life[EMOTION_KINDS] = { 60, 60, 50, 60 };
-const float emotion_x[EMOTION_KINDS] = { 0.375f, 0.375f, 0.0f, 0.0f };
+RETAIL_GLOBAL(0x5332c4, const int32_t, emotion_life, [EMOTION_KINDS]) = { 60, 60, 50, 60 };
+RETAIL_GLOBAL(0x5332f0, const float, emotion_x, [EMOTION_KINDS]) = { 0.375f, 0.375f, 0.0f, 0.0f };
 
 static uint8_t s_paused, s_whole, s_follow;
 gemotion_refs g_gemotion = { &s_paused, &s_whole, &s_follow };

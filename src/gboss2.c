@@ -35,6 +35,7 @@
 #include "rview.h"
 #include "gscr_scene.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword */
@@ -61,10 +62,10 @@ static int32_t s_ta_run, s_won, s_boss_on, s_ta_on, s_difficulty, s_shake_n, s_l
 static float s_shake[3], s_blur, s_blur_rate, s_light[4], s_centre[3], s_up_x[3], s_up_z[3];
 static uint32_t s_mirror_tex, s_guard_a, s_guard_m, s_seq;
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f }, s_fwd[3] = { 0.0f, 0.0f, -1.0f };
-static const uint32_t s_wait_tab[5] = { 30, 4, 4, 200, 400 };
-static const uint16_t s_fan_life[3] = { 360, 320, 280 };
+RETAIL_STATIC(0x567ee0, const uint32_t, s_wait_tab, [5]) = { 30, 4, 4, 200, 400 };
+RETAIL_STATIC(0x531a34, const uint16_t, s_fan_life, [3]) = { 360, 320, 280 };
 static const char *const s_models[2] = { "data\\enemy\\boss2\\boss2.ymo", "data\\enemy\\boss2\\boss2_l.ymo" };
-static const uint16_t s_sounds[10] = { 112, 113, 109, 108, 101, 111, 110, 271, 296, 275 };
+RETAIL_STATIC(0x531960, const uint16_t, s_sounds, [10]) = { 112, 113, 109, 108, 101, 111, 110, 271, 296, 275 };
 bs2_refs g_bs2 = { &s_paused, &s_whole, &s_follow, s_players, 0, &s_ta_run, &s_won, &s_boss_on, &s_ta_on, &s_difficulty,
                  s_shake, &s_shake_n, &s_blur, &s_blur_rate, &s_mirror_tex, &s_load_code, s_light, &s_guard_a, s_centre,
                  &s_guard_m, s_up_x, s_up_z, s_up, s_fwd, s_wait_tab, s_fan_life, s_models, s_sounds, 0, &s_seq, 0 };

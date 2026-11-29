@@ -20,8 +20,10 @@
 #define DIERR_NOTFOUND_  ((HRESULT)0x80070002L)
 #define E_NOTIMPL_       ((HRESULT)0x80004001L)
 
-static const GUID kGUID_SysKeyboard = { 0x6F1D2B61, 0xD5A0, 0x11CF, { 0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
-static const GUID kGUID_SysMouse    = { 0x6F1D2B60, 0xD5A0, 0x11CF, { 0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
+/* the device GUIDs retail passes, read from its .rdata (dinput8.lib's copies; src/retail_data.h's rule: no retail bytes in
+ * our binaries): GUID_SysKeyboard {6F1D2B61-D5A0-11CF-BFC7-444553540000}, GUID_SysMouse {6F1D2B60-…} */
+#define kGUID_SysKeyboard (*(const GUID *)(uintptr_t)0x548128u)
+#define kGUID_SysMouse    (*(const GUID *)(uintptr_t)0x548118u)
 
 typedef struct { void **vtbl; LONG refs; int kind; } fake_t;   /* kind 1 keyboard, 2 mouse */
 

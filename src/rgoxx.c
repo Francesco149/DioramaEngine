@@ -13,6 +13,7 @@
 #include "rtext.h"
 #include "rfx.h"
 #include "d3dbuf.h"
+#include "retail_data.h"
 
 #define DEV (g_rd->dev)
 #define IMGTEX_FLARE 37                   /* .data 0x5780f4 (g_imgtex[37]): the flare sprites' sheet */
@@ -22,7 +23,7 @@
  * exponent's low bit and the mantissa's top 8 bits, [768, 1280) the slope for the low 15 bits (product >> 17).
  * Transcribed (owner decision 2026-10-15: embed until a generator is found — a minimax linear fit per interval
  * matches 373 of the 512 bases, the slopes within ±4); checked = retail at rhost startup */
-const uint32_t g_sqrt_tab[1280] = {
+RETAIL_GLOBAL(0x535f68, const uint32_t, g_sqrt_tab, [1280]) = {
     /* [0, 256) exponents */
     0x00000000u, 0x20000000u, 0x20000000u, 0x20800000u, 0x20800000u, 0x21000000u, 0x21000000u, 0x21800000u,
     0x21800000u, 0x22000000u, 0x22000000u, 0x22800000u, 0x22800000u, 0x23000000u, 0x23000000u, 0x23800000u,
@@ -190,7 +191,7 @@ const uint32_t g_sqrt_tab[1280] = {
 
 /* .rdata 0x534ad8: the flare's 19 sprites (flare_sprite: rgoxx.h; checked = retail at rhost startup) */
 
-const flare_sprite goxx_flare_tab[19] = {
+RETAIL_GLOBAL(0x534ad8, const flare_sprite, goxx_flare_tab, [19]) = {
     { 0.375f, 0x80ffcf6fu, -0.25f, 8.0f },
     { 0.0f, 0xc0ffa0c0u, 0.0f, 120.0f },
     { 0.125f, 0xa0f06080u, 0.0f, 40.0f },

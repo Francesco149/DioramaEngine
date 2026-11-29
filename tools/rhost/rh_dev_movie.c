@@ -175,8 +175,10 @@ static void build(void)
     S(MK_SAMPLE, 6, smp_Update); S(MK_SAMPLE, 7, smp_CompletionStatus);
 #undef S
 }
-static const GUID CLSID_AMMultiMediaStream_ = { 0x49c47ce5, 0x9ba4, 0x11d0, { 0x82, 0x12, 0x00, 0xc0, 0x4f, 0xc3, 0x2c, 0x45 } };
-static const GUID CLSID_FilterGraph_ = { 0xe436ebb3, 0x524f, 0x11ce, { 0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+/* CLSID_AMMultiMediaStream {49C47CE5-9BA4-11D0-8212-00C04FC32C45} / CLSID_FilterGraph {E436EBB3-524F-11CE-9F53-0020AF0BA770}:
+ * read from retail's .rdata (src/retail_data.h's rule: no retail bytes in our binaries) */
+#define CLSID_AMMultiMediaStream_ (*(const GUID *)(uintptr_t)0x54a8dcu)
+#define CLSID_FilterGraph_ (*(const GUID *)(uintptr_t)0x54a9ccu)
 /* rh_movie.c's CoCreateInstance under --headless: 1 = answered here */
 int rh_dev_movie_create(REFCLSID c, void **out)
 {

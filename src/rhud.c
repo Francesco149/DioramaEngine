@@ -11,6 +11,7 @@
 #include "rxform.h"
 #include "gobj.h"
 #include "gregion.h"
+#include "retail_data.h"
 
 #define DEV (g_rd->dev)
 
@@ -21,7 +22,7 @@ static IDirect3DBaseTexture9 *s_tex, *s_icons[90], *s_tex_quads, *s_tex_bar;
 static rbmfont s_timer_font;
 static rhud s_objs[3];
 /* .data initial values (0x567628..0x5676a8) */
-static rhud_dyn s_dyn = {
+RETAIL_STATIC(0x567628, rhud_dyn, s_dyn, ) = {
     { 0.0009765625f, 0.2890625f, 0.03125f, 0.03515625f }, { 0.0009765625f, 0.2421875f, 0.03125f, 0.03515625f },
     { 0.0f, 0.0f, 20.0f, 20.0f },
     { { 0.0f, 0.0f, 0.078125f, 0.078125f }, { 0.078125f, 0.0f, 0.078125f, 0.078125f }, { 0.15625f, 0.0f, 0.078125f, 0.078125f } },
@@ -34,19 +35,19 @@ rhud_refs g_hud = { &s_hidden_a, &s_hidden_b, &s_color, &s_tex, s_icons, &s_ta_o
                     &s_ta_now, &s_ta_split, &s_ta_stage, s_ta_records, &s_timer_font, &s_tex_quads, &s_tex_bar, s_objs, &s_dyn,
                     s_charged + 1, &s_pulse, s_ring, &s_ring_rot, &s_exp_base, &s_lift, &s_player };
 
-const float hud_quad_tab[36] = {
+RETAIL_GLOBAL(0x5309d8, const float, hud_quad_tab, [36]) = {
     94.5f, 453.5f, 40.0f, 8.0f, 0.5625f, 0.203125f, 0.15625f, 0.03125f,
     93.5f, 463.5f, 200.0f, 12.0f, 0.0f, 0.0f, 0.78125f, 0.046875f,
     115.5f, 448.5f, 72.0f, 32.0f, 0.453125f, 0.875f, 0.28125f, 0.125f,
     -0.5f, 384.5f, 116.0f, 96.0f, 0.0f, 0.62890625f, 0.453125f, 0.37109375f,
     0.296875f, 0.53125f, 0.765625f, 0.0f };
-const float hud_sword_tab[20] = {
+RETAIL_GLOBAL(0x530920, const float, hud_sword_tab, [20]) = {
     26.599998474121094f, 424.25f, 36.0f, 36.0f, 0.0f, 0.328125f, 0.140625f, 0.140625f,
     0.140625f, 0.328125f, 0.140625f, 0.140625f, 0.28125f, 0.328125f, 0.140625f, 0.140625f,
     0.421875f, 0.328125f, 0.140625f, 0.140625f };
-const float hud_gold_uv[4] = { 0.93359375f, 0.0f, 0.06640625f, 0.0625f };
-const float hud_emel_uv[4] = { 0.8828125f, 0.0f, 0.046875f, 0.0625f };
-const float hud_bar_uv[4] = { 0.0f, 0.25f, 1.0f, 1.0f };
+RETAIL_GLOBAL(0x530908, const float, hud_gold_uv, [4]) = { 0.93359375f, 0.0f, 0.06640625f, 0.0625f };
+RETAIL_GLOBAL(0x5308d0, const float, hud_emel_uv, [4]) = { 0.8828125f, 0.0f, 0.046875f, 0.0625f };
+RETAIL_GLOBAL(0x530aa0, const float, hud_bar_uv, [4]) = { 0.0f, 0.25f, 1.0f, 1.0f };
 
 /* FUN_00444040: a timer-font text (the bitmap font 0x57cba8 on screen) */
 void hud_text(const char *s, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, float *size, float scale)
@@ -78,9 +79,10 @@ float hud_time(uint32_t t, float x, float y, float scale, int32_t frames)
  * for a held active item, its icon (a reset channel at 604, 442) with the count in the system font
  * (greyed and red at 0); the HP numbers when the HUD's flag asks; the time-attack timers (now / split at
  * the top, the difficulty's record row below at 0.7 scale). Not in Catastrophe mode: the frame and icon. */
+RETAIL_STATIC(0x530b10, const float, frame_rect, [4]) = { 599.5f, 439.5f, 40.0f, 40.0f };   /* hud_draw's */
 void hud_draw(rhud *h, d3dvbuf *vb)
 {
-    static const float frame_rect[4] = { 599.5f, 439.5f, 40.0f, 40.0f }, frame_uv[4] = { 0.0f, 0.0f, 0.625f, 0.625f };
+    static const float frame_uv[4] = { 0.0f, 0.0f, 0.625f, 0.625f };
     char buf[256];
     if (*g_hud.hidden_a || *g_hud.hidden_b) return;
     if (g_rs->mode != 0x20041u) rs_select(0x20041u);

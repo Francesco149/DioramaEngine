@@ -2,6 +2,7 @@
  * invalid-parameter / fatal-error / exit paths, atexit, rand, the hooks __init_pointers resets. */
 #include "crt_core.h"
 #include "crt_locale.h"
+#include "retail_data.h"
 
 /* ---- plain-build storage (rhost binds the retail addresses: crt_bind_core.inc) ---- */
 static uint32_t s_crtheap, s_maxwait, s_pnh, s_sbh_thr;
@@ -23,9 +24,9 @@ static uint32_t s_hooks[6], s_sigs[4], s_watson, s_nomem_once;
 static uint8_t s_nomem_obj[12];
 static uint32_t s_cfltcvt[10];
 static char s_nmsg_buf[0x314];
-static const uint16_t s_kernel32_w[] = { 'K', 'E', 'R', 'N', 'E', 'L', '3', '2', '.', 'D', 'L', 'L', 0 };
+RETAIL_STATIC(0x53c7c4, const uint16_t, s_kernel32_w, [13]) = { 'K', 'E', 'R', 'N', 'E', 'L', '3', '2', '.', 'D', 'L', 'L', 0 };
 /* errtable (.data 0x56c548, read from the exe): {Win32 error, errno} */
-static const int32_t s_errtable[45 * 2] = {
+RETAIL_STATIC(0x56c548, const int32_t, s_errtable, [45 * 2]) = {
     1, 22, 2, 2, 3, 2, 4, 24, 5, 13, 6, 9, 7, 12, 8, 12, 9, 12, 10, 7, 11, 8, 12, 22, 13, 22, 15, 2, 16, 13, 17, 18,
     18, 2, 33, 13, 53, 2, 65, 13, 67, 2, 80, 17, 82, 13, 83, 13, 87, 22, 89, 11, 108, 13, 109, 32, 112, 28, 114, 9,
     6, 22, 128, 10, 129, 10, 130, 9, 131, 22, 132, 13, 145, 41, 158, 13, 161, 2, 164, 11, 167, 13, 183, 17, 206, 2,

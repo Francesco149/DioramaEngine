@@ -15,6 +15,7 @@
 #include "rinput.h"
 #include "strutil.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 /* ---------- the port's own build's state (tools/rhost binds every pointer to retail's) ---------- */
 
@@ -64,9 +65,9 @@ static const ge_binddef s_bind_def[34] = {
     { 0x103, "Attack/OK" }, { 0x101, "Jump/Cancel" }, { 0x104, "Use Special" }, { 0x102, "Use Item" },
     { 0x105, "Camp Menu" }, { 0x106, "Walk/Run" },
 };
-static const uint32_t s_rc_caps[2] = { 0x400, 0x100 };   /* .rdata 0x52c56c */
-static const char s_base[] = "release\\";                 /* .rdata 0x52c560 */
-static const GUID s_iid_listener = { 0x279afa84, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };   /* .rdata
+RETAIL_STATIC(0x52c56c, const uint32_t, s_rc_caps, [2]) = { 0x400, 0x100 };   /* .rdata 0x52c56c */
+RETAIL_STATIC(0x52c560, const char, s_base, [9]) = "release\\";                 /* .rdata 0x52c560 */
+RETAIL_STATIC(0x5483b8, const GUID, s_iid_listener, ) = { 0x279afa84, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };   /* .rdata
                                                            * 0x5483b8 */
 static HWND s_hwnd;
 static uint8_t s_windowed;

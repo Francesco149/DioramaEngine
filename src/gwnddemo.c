@@ -26,6 +26,7 @@
 #include "sysapi.h"
 #include "system.h"
 #include "unpack.h"
+#include "retail_data.h"
 
 /* ---- the port's own build's state (tools/rhost binds every pointer to retail's) ---- */
 static uint32_t s_seq;
@@ -42,7 +43,7 @@ static void *s_pics[8];
 static const char *const s_movies[6] = {  /* .data 0x53387c */
     "release\\opening.avi", "release\\im01.dt", "release\\im02.dt", "release\\im03a.dt", "release\\im03b.dt",
     "release\\logo.avi" };
-static const int32_t s_movie_bgm[6] = { 31, 26, 27, 28, 29, 0 };   /* .data 0x533864 */
+RETAIL_STATIC(0x533864, const int32_t, s_movie_bgm, [6]) = { 31, 26, 27, 28, 29, 0 };   /* .data 0x533864 */
 static const char *const s_diff_names[3] = { "Normal", "Hard", "Nightmare" };   /* .rdata 0x530b30 */
 static const char *s_ach_boss, *s_ach_nm, *s_ach_cata;
 static const uint8_t s_steam_key;

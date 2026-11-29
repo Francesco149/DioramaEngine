@@ -1,5 +1,6 @@
 /* gregion.c — the regions. See gregion.h. */
 #include "gregion.h"
+#include "retail_data.h"
 #include <string.h>
 #include "crt.h"
 #include "gmath.h"
@@ -508,7 +509,7 @@ void fog_blend(gfog *m)
         m->t = v;
         if (v >= 1.0f) m->t = 1.0f;
     }
-    static const int K[5] = { 0, 1, 2, 4, 5 };
+    static const int8_t K[5] = { 0, 1, 2, 4, 5 };   /* bytes: as int32 its first 16 equal an unrelated retail table */
     if (1.0f == m->t) {
         memcpy(m->param, m->zone[m->cur].param, sizeof m->param);
         m->prev = m->cur;

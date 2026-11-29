@@ -39,6 +39,7 @@
 #include "rterror.h"
 #include "rview.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fistp dword` under the truncating word */
@@ -63,18 +64,18 @@ static inline long double u2ld(uint32_t u)
 
 /* .rdata 0x530c34..0x530c8c (rhost checks it): five-plus overlapping float tables by difficulty — read [base + d], d ≥ 1;
  * [0] is the tail of the string before it */
-const uint32_t g_bs1_diff_tab[23] = {
+RETAIL_GLOBAL(0x530c34, const uint32_t, g_bs1_diff_tab, [23]) = {
     0x00737574u, 0x3fd9999au, 0x4019999au, 0x3fa00000u, 0x3fc00000u, 0x3fc00000u, 0x40000000u, 0x42980000u,
     0x42ac0000u, 0x40000000u, 0x40400000u, 0x00000000u, 0x403b0000u, 0x40000000u, 0x40400000u, 0x00000000u,
     0x40260000u, 0x3fa00000u, 0x3fc00000u, 0x3fa00000u, 0x3fb00000u, 0x3fd9999au, 0x4019999au };
 /* .rdata 0x5317c8 (rhost checks it) */
-const int8_t g_bs1_vol_tab[32] = {
+RETAIL_GLOBAL(0x5317c8, const int8_t, g_bs1_vol_tab, [32]) = {
     3, 4, 1, 18, 30, 9, 10, 11, 12, 13, 14, 15,           /* 0x5317c8 the chains' volumes, in chain order */
     1, 2, 3, 12,                                          /* 0x5317d4 the parts whose volume chains */
     0, 6, 19, 31, 17, 29, 21, 24, 27, 33, 36, 39, 8,      /* 0x5317d8 each part's volume */
     0, 0, 0 };
 /* .rdata 0x531814 (rhost checks it) */
-const uint8_t g_bs1_face_tab[16] = { 1, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0x69, 0, 0x65, 0 };
+RETAIL_GLOBAL(0x531814, const uint8_t, g_bs1_face_tab, [16]) = { 1, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0x69, 0, 0x65, 0 };
 
 static uint8_t s_paused, s_whole, s_follow;
 static gplayer *s_players[3];
@@ -91,7 +92,7 @@ static const char *const s_models[5] = { "data\\enemy\\boss1\\boss1.ymo", "data\
                                          "data\\enemy\\boss1\\bs01_00.ymo", "data\\enemy\\boss1\\bs01_01.ymo",
                                          "data\\enemy\\boss1\\boss1_l.ymo" };   /* .rdata 0x5318b4 0x5318d0 0x5318f0
                                                                        * 0x531910 0x531930 */
-static const uint16_t s_sounds[13] = { 105, 101, 104, 102, 103, 265, 264, 269, 291, 268, 301, 266, 270 };
+RETAIL_STATIC(0x531820, const uint16_t, s_sounds, [13]) = { 105, 101, 104, 102, 103, 265, 264, 269, 291, 268, 301, 266, 270 };
 static void body_cb(drawrec *r, uint32_t arg) { boss1_draw(r, (rboss1 *)(uintptr_t)arg); }
 static void part_cb(drawrec *r, uint32_t arg) { boss1_part_draw(r, (rboss1 *)(uintptr_t)arg); }
 static void ribbon_cb(drawrec *r, uint32_t arg) { fx_ribbon_draw(r, (rfx_ribbon *)(uintptr_t)arg); }

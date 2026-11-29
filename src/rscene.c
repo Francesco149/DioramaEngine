@@ -1,5 +1,6 @@
 /* rscene.c — the renderer's scene state. See rscene.h. */
 #include "rscene.h"
+#include "retail_data.h"
 
 static rscene s_scene;
 static rspecial s_rspecial;
@@ -7,7 +8,7 @@ static rplight s_rplights[4];
 rplight *g_rplights = s_rplights;
 static rplights_vs s_rplights_vs;
 rplights_vs *g_rplights_vs = &s_rplights_vs;
-static const float s_vs_c0[4] = { 0.0f, 0.5f, 1.0f, 2.0f };
+RETAIL_STATIC(0x5697a8, const float, s_vs_c0, [4]) = { 0.0f, 0.5f, 1.0f, 2.0f };
 const float *g_vs_c0 = s_vs_c0;
 rscene *g_scene = &s_scene;
 rspecial *g_rspecial = &s_rspecial;

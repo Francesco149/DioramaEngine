@@ -9,6 +9,7 @@
 #include "d3dbuf.h"
 #include "strutil.h"
 #include "sysapi.h"
+#include "retail_data.h"
 
 #define DEV (g_rd->dev)
 #define RF_MODE 0x41u                     /* the font's render mode (rs_select) */
@@ -184,7 +185,7 @@ static IDirect3DBaseTexture9 *s_rf_sys_tex;
 IDirect3DBaseTexture9 **g_rf_sys_tex = &s_rf_sys_tex;
 
 /* DAT_0052f968: a cell's advance − 1, signed bytes */
-const int8_t rf_sys_widths[320] = {
+RETAIL_GLOBAL(0x52f968, const int8_t, rf_sys_widths, [320]) = {
     5, 5, 5, 7, 7, 7, 6, 3, 4, 4, 7, 7, 4, 6, 3, 7, 6, 6, 6, 6,
     6, 6, 6, 6, 6, 6, 5, 5, 5, 6, 5, 7, 7, 7, 7, 7, 7, 7, 7, 7,
     7, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4,

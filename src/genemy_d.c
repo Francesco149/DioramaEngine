@@ -4,6 +4,7 @@
  * (random_u15, `cdq; idiv`: signed) in retail's order and count. 0x45e990 and 0x464c50 carry an SEH frame (their function
  * static's init) and a stack cookie: nothing observable outside their frames. */
 #include "genemy_d.h"
+#include "retail_data.h"
 #include "crandom.h"
 #include "crt.h"
 #include "gai.h"
@@ -355,9 +356,10 @@ void enemy_ai10(gplayer *a)
  * 7, off cooldown, on the ground, 9 in 100, facing: motion 7, sub 1 for 80, frames 0, cooldown 80 + random % 30. Then
  * (every state) in motion 7 before frame 30 (unsigned), airborne, at frames 8 / 12 / 16 / 24 (.rdata 0x5314ac): the drop
  * (0x4b1fd0: 0x11, kind 0x51 along (0, −1, 0) normalized, 0.2, 0, 0.016333334, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0) */
+RETAIL_STATIC(0x5314ac, const uint32_t, s_ai21_at, [4]) = { 8, 12, 16, 24 };   /* enemy_ai21's */
 void enemy_ai21(gplayer *a)
 {
-    static const uint32_t at[4] = { 8, 12, 16, 24 };                  /* .rdata 0x5314ac */
+    const uint32_t *const at = s_ai21_at;
     if (a->unk_590) return;
     switch (a->ai.state) {
     case 0:

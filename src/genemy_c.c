@@ -16,6 +16,7 @@
 #include "rhud.h"
 #include <math.h>
 #include <string.h>
+#include "retail_data.h"
 
 static gplayer *s_players[3];
 static const uint8_t s_no_exit;
@@ -114,7 +115,7 @@ float ang_from_deg(int32_t deg)
 
 /* .rdata 0x52fc1c..0x52fc80: the difficulty's HP factors, two per kind group, indexed by difficulty from each group's
  * base (its [0] the previous group's [2]; the ends are string bytes) */
-static const uint32_t s_diff_k[26] = {
+RETAIL_STATIC(0x52fc1c, const uint32_t, s_diff_k, [26]) = {
     0x0074696eu, 0x3fd9999au, 0x40133333u, 0x3fb33333u, 0x3fe66666u, 0x3fd9999au, 0x40133333u, 0x3fd9999au, 0x40133333u,
     0x3fa3d70au, 0x3fd28f5cu, 0x40000000u, 0x40800000u, 0x3fd9999au, 0x40133333u, 0x3fbc49bau, 0x40070a3du, 0x3f8ccccdu,
     0x3f99999au, 0x3fd9999au, 0x40133333u, 0x3fa66666u, 0x3fcccccdu, 0x3fb33333u, 0x3fe66666u, 0x726f7773u };

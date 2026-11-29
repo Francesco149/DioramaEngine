@@ -37,6 +37,7 @@
  * header's seeds, CRCs, magic, version and +0x54 zeroed; the whole 0x96c copied over the live block (the header's leftovers
  * — summary, date, place, size — stay in the block's first 0xb4 bytes). */
 #include "gsave.h"
+#include "retail_data.h"
 #include "gfile.h"
 #include <stdio.h>
 #include <string.h>
@@ -194,6 +195,12 @@ int32_t sv_save(const char *name)
     return hr;
 }
 
+/* sv_info's Japanese messages (.rdata 0x530034 "the file does not exist", 0x530004 "the file is corrupted") */
+RETAIL_STATIC(0x530034, const char, s_no_file_jp, [23]) =
+    "\x83t\x83@\x83""C\x83\x8b\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81""B";
+RETAIL_STATIC(0x530004, const char, s_corrupt_jp, [27]) =
+    "\x83t\x83@\x83""C\x83\x8b\x82\xaa\x94j\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81""B";
+
 /* FUN_0043c740 (cdecl): a file's summary into out (the menus' save list: out +0x74 ← EAX, the text +0x44 → +0x78). out
  * +0x00..+0x74 zeroed. The header (0xb4 bytes): with Steam's or Galaxy's copy, a new[] buffer gets the live block then the
  * cloud's file (failure: a message box; the block's own bytes then parsed) — the buffer is never freed (retail leaks it);
@@ -233,14 +240,14 @@ int32_t sv_info(const char *name, rm_saveinfo *out)
         sv_file f = { g->file_vt, -1, { 0, 0, 0 } };
         if (c->in_open(&f, path, 0x8000000u) < 0) {
             strcpy((char *)o + 0x44, *g->lang == 1 ? "File doesn't exist."
-                                                   : "\x83t\x83@\x83""C\x83\x8b\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81""B");   /* .rdata 0x530034 */
+                                                   : s_no_file_jp);
             c->in_close_none(&f);
             return (int32_t)R32(o, 0);
         }
         if (c->in_read(&f, hdr, SV_HDR, NULL) < 0) {
             W32(o, 0, (uint32_t)SV_E_CORRUPT);
             strcpy((char *)o + 0x44, *g->lang == 1 ? "File is corrupted."
-                                                   : "\x83t\x83@\x83""C\x83\x8b\x82\xaa\x94j\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81""B");   /* .rdata 0x530004 */
+                                                   : s_corrupt_jp);
             c->in_close_bad(&f);
             return (int32_t)R32(o, 0);
         }

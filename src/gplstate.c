@@ -24,6 +24,7 @@
 #include "rhud.h"
 #include "rterror.h"
 #include "rview.h"
+#include "retail_data.h"
 
 static int32_t s_in_idx, s_busy_a, s_busy_b, s_full[4], s_env_map, s_env_cur, s_567748, s_held_n, s_gauge_last, s_xx31_n;
 static int32_t s_status_t[4];
@@ -34,11 +35,11 @@ static float s_gauge[4], s_run_mag;
 static uint8_t s_env_on, s_whole, s_flash;
 static const void *s_snd_prop;
 /* .rdata 0x531100 by motion id: the port's copy of 0x531200..0x531227 (ids 0x100..0x127, the player's) */
-static const int8_t s_mot_class[0x140] = {
+RETAIL_STATIC_PART(0x531100, 0x100, 0x128, const int8_t, s_mot_class, [0x140]) = {
     [0x100] = 1, 1, 1, 3, 5, 5, 4, 2, 1, 1, 1, 5, 5, 4, 2, 1, 1, 1, 5, 5, 4, 2, 3, 3, 1, 1, 1, 4, 2, 3, 0, 5, 5, 5, 5, 5, 5, 1, 1, 1,
 };
-const uint16_t pls_combo_mot[20] = { 256, 257, 258, 260, 287, 288, 289, 290, 293, 294, 295, 0, 271, 272, 273, 0, 280, 281, 282, 0 };
-static const uint16_t *const s_combo_tab[4] = { pls_combo_mot, pls_combo_mot + 8, pls_combo_mot + 12, pls_combo_mot + 16 };
+RETAIL_GLOBAL(0x531124, const uint16_t, pls_combo_mot, [20]) = { 256, 257, 258, 260, 287, 288, 289, 290, 293, 294, 295, 0, 271, 272, 273, 0, 280, 281, 282, 0 };
+RETAIL_STATIC_PTRS(0x567a80, const uint16_t *const, s_combo_tab, [4]) = { pls_combo_mot, pls_combo_mot + 8, pls_combo_mot + 12, pls_combo_mot + 16 };
 gplstate_refs g_gplstate = { &s_in_idx, s_in, &rcursor_obj, s_players, &s_busy_a, &s_busy_b, &s_status, s_status_t, s_gauge, s_full,
                              &s_run_mag, &s_env_on, &s_env_map, &s_env_cur, &s_567748, &s_whole, &s_flash, &s_held_n, &s_gauge_once,
                              &s_gauge_last, s_mot_class, s_combo_tab, &s_xx31_n, &s_snd_prop, 0 };
@@ -51,7 +52,7 @@ const uint16_t pls_skin[5] = { 13, 14, 15, 16, 17 };
 const uint16_t pls_air_mot[4] = { 259, 278, 279, 285 };
 const float pls_floor_dmg[3] = { 4.0f, 6.0f, 8.0f };
 const uint16_t pls_mode_mot[4] = { 2, 0, 1, 3 };
-const int32_t pls_sw_fx[4] = { 0x8d, 0x8e, 0x8f, 0x8d };
+RETAIL_GLOBAL(0x53122c, const int32_t, pls_sw_fx, [4]) = { 0x8d, 0x8e, 0x8f, 0x8d };
 
 /* PORT-DEBT(plstate-calls, stub, 0x4eee90): the sound device's environment (0x4eee90) is not ported — the port's own build
  * sets none */

@@ -16,9 +16,16 @@
  * of the surfaces/volumes it handed out). The device's Present/Reset patches (rh_d3d.c) stay
  * on the REAL vtable: the proxy forwards to them. D3DX (two texture loaders) is called with the
  * real device; its texture is wrapped on return. --no-d3dpx: retail gets the real objects. */
-#define INITGUID
 #include "rhost.h"
+#include <initguid.h>   /* after windows.h: defines d3d9.h's IIDs only (INITGUID first defined every GUID windows.h
+                         * declares — power schemes, OLE … — some of them byte-equal to the ones in retail's .rdata) */
 #include <d3d9.h>
+/* IID_IUnknown (rh_dev.c) here too: from libuuid it pulls dxva-uuid.o, every SDK GUID (power schemes …, some in retail's
+ * .rdata). Its own 16 bytes are low-entropy; 16 bytes of fill after it keep a window from running on into a neighbour
+ * (seen: its tail + the next object's 0x08 = retail's IID list at 0x53b46d) */
+static const struct { GUID g; uint8_t fill[16]; } s_iid_unknown __attribute__((used)) =
+    { { 0x00000000, 0x0000, 0x0000, { 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 } }, { 0 } };
+__asm__(".globl _IID_IUnknown\n\t.set _IID_IUnknown, _s_iid_unknown");
 #include "rh_d3dtab.h"
 
 #define PX_LO 0x5f100000u

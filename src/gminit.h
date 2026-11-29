@@ -112,7 +112,8 @@ void eaxl_static_exit(void);              /* FUN_0052a870 */
  * .text 0x529750 … 0x529e70): GM_ATEXIT_N of them, by index; the callbacks (retail .text 0x529ed0 … : the static objects'
  * teardowns) in gm_atexit_fns (tools/rhost: retail's addresses — the CRT keeps them) */
 #define GM_ATEXIT_N 41
-extern const uint32_t gm_atexit_thunk[GM_ATEXIT_N];      /* the thunks' VAs */
+extern const uint16_t gm_atexit_off[GM_ATEXIT_N];        /* the thunks' VAs − 0x529750 */
+#define gm_atexit_thunk_va(k) (0x529750u + gm_atexit_off[k])  /* the thunk's VA */
 extern void (*gm_atexit_fns[GM_ATEXIT_N])(void);         /* their callbacks */
 int static_atexit_init(uint32_t k);       /* FUN_00529750 … (the 41: gminit.c) */
 

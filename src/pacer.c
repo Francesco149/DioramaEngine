@@ -3,10 +3,11 @@
  * to float exactly where it stores a float (fstp dword / fld). The port keeps the same
  * operation order: long double for register values, volatile float where retail stores. */
 #include "pacer.h"
+#include "retail_data.h"
 #include "sysapi.h"
 #include <math.h>
 
-static pacer_cfg s_cfg = { 1.0f, 1.0f, 12.0f, 0.006f };   /* retail's static initializers */
+RETAIL_STATIC(0x56a030, pacer_cfg, s_cfg, ) = { 1.0f, 1.0f, 12.0f, 0.006f };   /* retail's static initializers */
 static pacer_state s_st;
 pacer_cfg *g_pacer_cfg = &s_cfg;
 pacer_state *g_pacer = &s_st;

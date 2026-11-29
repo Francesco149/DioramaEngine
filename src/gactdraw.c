@@ -2,6 +2,7 @@
  * values kept on the x87 stack long double; compares as retail orders them (each one's NaN case noted); __ftol2_sse is
  * crt_ftol; the qword constants are the doubles of floats (hex, .rdata VA beside). */
 #include <string.h>
+#include "retail_data.h"
 #include <d3dx9math.h>
 #include "gactdraw.h"
 #include "ani.h"
@@ -21,11 +22,11 @@
 #include "rview.h"
 
 /* .rdata 0x531258: the tints by the stats' byte +0x105 (0xFF: none), r, g, b, 0 */
-static const float s_tint[255][4] = {
+RETAIL_STATIC_PART(0x531258, 0, 64, const float, s_tint, [255][4]) = {
     { 0.0f, 80.0f, 128.0f, 0.0f }, { 112.0f, 0.0f, 16.0f, 0.0f }, { 80.0f, 80.0f, 0.0f, 0.0f }, { 160.0f, 160.0f, 160.0f, 0.0f },
 };
-/* PORT-DEBT(actor-tint-range, simplified, 0x452f47): a tint past 3 makes retail read the .rdata after its 4-entry table (rhost
- * binds the retail table); the port's own default table is 0 past 3 */
+/* PORT-DEBT(actor-tint-range, simplified, 0x452f47): a tint past 3 makes retail read the .rdata after its 4-entry table (the
+ * rhost builds read the table at its VA, so its neighbours too); the port's own build's table is 0 past 3 */
 static void gauge_cb(drawrec *r, uint32_t arg) { actor_gauge_draw(r, (gplayer *)(uintptr_t)arg); }
 static gplayer *s_subject, *s_players[3];
 static int32_t s_gauge_on, s_gauge_kinds;

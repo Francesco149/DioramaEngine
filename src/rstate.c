@@ -1,5 +1,6 @@
 /* rstate.c — the renderer's Direct3D state shadow. See rstate.h. */
 #include "rstate.h"
+#include "retail_data.h"
 
 static rstate s_rs;
 static d3dvbuf s_vbufs[RS_NVB];
@@ -101,7 +102,7 @@ HRESULT rs_invalidate(void)
 /* .rdata 0x5392d0..0x539360, one block: {MINFILTER, MAGFILTER, MIPFILTER, -} rows by TextureFilter,
  * then the colour ops by 4-bit selector, the cull modes, the alpha refs, the stage-0 second
  * arguments. TextureFilter is not range-checked, so rows 3..8 read the tables after it, as retail. */
-static const uint32_t s_tab[36] = {
+RETAIL_STATIC(0x5392d0, const uint32_t, s_tab, [36]) = {
     D3DTEXF_POINT, D3DTEXF_POINT, D3DTEXF_POINT, 1,               /* 0x5392d0 */
     D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_POINT, 1,
     D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_LINEAR, 1,
