@@ -811,7 +811,8 @@ REPLACE_HOOKS += ["enemy_ai61", "xx_homing_shots"]  # ai61
 def rowset_hooks():
     """the row sets' names (rh_<set>_rows.h: { "name", VA, pops, 0 }): the quit path, the atexit teardowns, Print Screen"""
     out = []
-    for f in ("rh_gquit_rows.h", "rh_gquitdev_rows.h", "rh_gteardown_rows.h", "rh_gshot_rows.h"):
+    for f in ("rh_gquit_rows.h", "rh_gquitdev_rows.h", "rh_gteardown_rows.h", "rh_gshot_rows.h", "rh_gb7u_rows.h", "rh_gb7s_rows.h",
+              "rh_gb8a_rows.h", "rh_gb8m_rows.h", "rh_gb8u_rows.h", "rh_gb8s_rows.h"):
         out += re.findall(r'\{ "(\w+)", 0x[0-9a-f]+u, \w+, \d+ \}', open(os.path.join(HERE, f)).read())
     return out
 

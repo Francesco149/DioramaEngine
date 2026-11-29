@@ -49,7 +49,7 @@ static int bs_try(int kind, uint32_t *out, int depth)
     }
     return 0;
 }
-static long g_bs[96];
+static long g_bs[512];   /* 0..99 bosses 1–5; 100..499 the finale bosses (rh_gb*.inc) */
 /* the ESP retail has at a call site of `kind`'s function (before its arguments are pushed: + 4 × n) */
 static uint32_t bs_site(int k, int kind, uint32_t mask, uint32_t depth, uint32_t n, const char *what)
 {

@@ -121,6 +121,12 @@
 #include "rh_gquitdev_rows.h"
 #include "rh_gteardown_rows.h"
 #include "rh_gshot_rows.h"
+#include "rh_gb7u_rows.h"
+#include "rh_gb7s_rows.h"
+#include "rh_gb8a_rows.h"
+#include "rh_gb8m_rows.h"
+#include "rh_gb8u_rows.h"
+#include "rh_gb8s_rows.h"
 
 typedef struct hframe hframe;
 typedef struct {
@@ -244,6 +250,7 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MC_FIRST, H_MC_LAST = H_MC_FIRST + MC_N - 1, H_GMAX_FIRST, H_GMAX_LAST = H_GMAX_FIRST + GM_ATEXIT_N - 1, H_GMCT_FIRST, H_GMCT_LAST = H_GMCT_FIRST + GM_CTOR_N - 1,
        H_GQUIT_FIRST, H_GQUIT_LAST = H_GQUIT_FIRST + GQUIT_N - 1, H_GQUITDEV_FIRST, H_GQUITDEV_LAST = H_GQUITDEV_FIRST + GQUITDEV_N - 1,
        H_GTEARDOWN_FIRST, H_GTEARDOWN_LAST = H_GTEARDOWN_FIRST + GTEARDOWN_N - 1, H_GSHOT_FIRST, H_GSHOT_LAST = H_GSHOT_FIRST + GSHOT_N - 1,
+       H_GB7U_FIRST, H_GB7U_LAST = H_GB7U_FIRST + GB7U_N - 1, H_GB7S_FIRST, H_GB7S_LAST = H_GB7S_FIRST + GB7S_N - 1, H_GB8A_FIRST, H_GB8A_LAST = H_GB8A_FIRST + GB8A_N - 1, H_GB8M_FIRST, H_GB8M_LAST = H_GB8M_FIRST + GB8M_N - 1, H_GB8U_FIRST, H_GB8U_LAST = H_GB8U_FIRST + GB8U_N - 1, H_GB8S_FIRST, H_GB8S_LAST = H_GB8S_FIRST + GB8S_N - 1,
        H_GMS_TFONT, H_GMS_MFONT, H_GMS_VFS, H_GMS_THREAD, H_GMS_EAXL, H_GI2_FIRST, H_GI2_LAST = H_GI2_FIRST + 24,
        H_PL_START, H_PL_OS, H_PL_STATS, H_PL_ACH, H_MDL_MDTOR, H_MDL_TDTOR, H_CTL_RESET_J, H_TR_SAVE, H_TR_CSAVE, H_TR_KEY,
        H_CR_FIRST, H_CR_START = H_CR_FIRST, H_CR_END, H_CR_TICK, H_CR_INI, H_CR_TA2, H_CR_PACER, H_CR_LAST = H_CR_PACER,   /* endgame (rh_gcredits.inc) */
@@ -474,6 +481,7 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_MSAVES, GC_MSRESET, GC_MSTATUS, GC_MSLIDER, GC_MSLDEF, GC_MINFO, GC_MIITEM, GC_MFRAME, GC_MP3A, GC_MP3B, GC_MP2, GC_MFLAGS, GC_MFREL, GC_MCG32, GC_MCG24, GC_MFWARP, GC_MNSTEP,
        GC_SHTOGGLE, GC_SHOPEN, GC_SHSTEP, GC_SHLIST, GC_SHURU, GC_SHTOP, GC_SHINFO, GC_SHURF, GC_SHUFREE, GC_SHURES, GC_SHTEXT, GC_SHSPR,
        GC_B1UPD, GC_B1THINK, GC_BAWARD, GC_B2UPD, GC_B2SETUP, GC_B3UPD, GC_B3THINK, GC_B3CRACK, GC_B3FLOOR, GC_B3SETUP, GC_B3DTOR, GC_B3DEL, GC_B3CMD, GC_B1SETUP, GC_B1DTOR, GC_B1DEL, GC_B2DTOR, GC_B2DEL, GC_B4UPD, GC_B4THINK, GC_B4SUM, GC_B4ROCKS, GC_B4GUARD, GC_B4SETUP, GC_B4DTOR, GC_B4DEL, GC_B4LOST, GC_B4TEXR, GC_B4CMD, GC_B5UPD, GC_B5THINK, GC_B5SHELL, GC_B5GLOB, GC_B5SUM, GC_B5SETUP, GC_B5TEXR, GC_B5DTOR, GC_B5DEL, GC_B5CMD,
+       GC_GB7U, GC_GB7U_END = GC_GB7U + 15, GC_GB7S, GC_GB7S_END = GC_GB7S + 15, GC_GB8A, GC_GB8A_END = GC_GB8A + 15, GC_GB8M, GC_GB8M_END = GC_GB8M + 15, GC_GB8U, GC_GB8U_END = GC_GB8U + 15, GC_GB8S, GC_GB8S_END = GC_GB8S + 15,   /* the finale bosses: 16 each (rh_gb*.inc) */
        GC_RESOLVE, GC_RESOLVE2,
        GC_SVDEL, GC_SVSAVE, GC_SVINFO, GC_SVLOAD, GC_SVRESET,
        GC_DWNEW, GC_DWSTART, GC_DWTITLE, GC_DWMOVIE, GC_DWTSTEP, GC_DWMESH, GC_DWPICS, GC_DWTAUNL,
@@ -2266,6 +2274,12 @@ static void rep_xn(hframe *f)
 #include "rh_gquitdev.inc"
 #include "rh_gteardown.inc"
 #include "rh_gshot.inc"
+#include "rh_gb7u.inc"
+#include "rh_gb7s.inc"
+#include "rh_gb8a.inc"
+#include "rh_gb8m.inc"
+#include "rh_gb8u.inc"
+#include "rh_gb8s.inc"
 #include "rh_gplatform.inc"
 #include "rh_gscra.inc"
 #include "rh_gscript_vm.inc"
@@ -2932,6 +2946,7 @@ static void bind_port(void)
                                            * script locks' and the effect spawner's GoXx's retired gates (rh_gscra.inc) */
     bind_gscript_vm();                    /* last: the interpreter's callees and its two retired gates (rh_gscript_vm.inc) */
     gquit_bind(); gquitdev_bind(); gteardown_bind(); gshot_bind();   /* the quit / Print Screen ports (rh_gquit*.inc, rh_gteardown.inc, rh_gshot.inc) */
+    gb7u_bind(); gb7s_bind(); gb8a_bind(); gb8m_bind(); gb8u_bind(); gb8s_bind();   /* the finale bosses (rh_gb7u / gb7s / gb8a / gb8m / gb8u / gb8s .inc) */
     dmisc_bind();                         /* draws-misc: gscrini.c's edges and GetUserNameA (rh_dmisc.inc) */
     gcredits_bind();                      /* endgame: after gplatform_bind / bind_gscra — it rebinds gtarec.c's record.ta2 and the
                                            * update's / 0x40c2b0's retired gates (rh_gcredits.inc) */
@@ -7002,6 +7017,7 @@ void rh_hooks_install(void)
     static const struct { int first, n; const mc_row *rows; void (*rep)(hframe *); } ROWSETS[] = {   /* rh_*_rows.h row sets */
         { H_GQUIT_FIRST, GQUIT_N, GQUIT_ROWS, rep_gquit }, { H_GQUITDEV_FIRST, GQUITDEV_N, GQUITDEV_ROWS, rep_gquitdev },
         { H_GTEARDOWN_FIRST, GTEARDOWN_N, GTEARDOWN_ROWS, rep_gteardown }, { H_GSHOT_FIRST, GSHOT_N, GSHOT_ROWS, rep_gshot },
+        { H_GB7U_FIRST, GB7U_N, GB7U_ROWS, rep_gb7u }, { H_GB7S_FIRST, GB7S_N, GB7S_ROWS, rep_gb7s }, { H_GB8A_FIRST, GB8A_N, GB8A_ROWS, rep_gb8a }, { H_GB8M_FIRST, GB8M_N, GB8M_ROWS, rep_gb8m }, { H_GB8U_FIRST, GB8U_N, GB8U_ROWS, rep_gb8u }, { H_GB8S_FIRST, GB8S_N, GB8S_ROWS, rep_gb8s },
     };
     for (size_t s = 0; s < sizeof ROWSETS / sizeof *ROWSETS; s++)
         for (int k = 0; k < ROWSETS[s].n; k++)
