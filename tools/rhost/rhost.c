@@ -436,6 +436,7 @@ static void __cdecl my_security_init_cookie(void) { G32(0x56c068) = ~G32(0x56c06
 /* ---- window + message hermeticity ---- */
 static WNDPROC g_wndproc_orig[4]; static int g_nclass;
 static int g_activated;
+static int g_game_close;   /* WM_CLOSEs retail posted itself (the title's Exit 0x4984d0, the camp menu's Quit 0x41b23f) */
 static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
 {
     switch (m) {
@@ -446,7 +447,9 @@ static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC 
     case WM_DISPLAYCHANGE: case WM_DEVICECHANGE: case WM_POWERBROADCAST: case WM_SYSCOMMAND:
         return DefWindowProcA(h, m, w, l);
     case WM_PAINT: { PAINTSTRUCT ps; BeginPaint(h, &ps); EndPaint(h, &ps); return 0; }
-    case WM_CLOSE:
+    case WM_CLOSE:   /* the OS's (a click on the close box) is dropped; the game's own goes on: DefWindowProc → DestroyWindow →
+                      * WM_DESTROY → PostQuitMessage → the pump returns → the shutdown 0x40a820 → exit → ExitProcess (the end) */
+        if (g_game_close) { g_game_close--; rh_log("WM_CLOSE (posted by the game) at frame %u: passed on\n", g_frame); return CallWindowProcA(orig, h, m, w, l); }
         if (O.record) rh_finish("window-closed");
         return 0;
     default:
@@ -535,6 +538,7 @@ static BOOL WINAPI my_ShowWindow(HWND hw, int cmd)
 }
 static BOOL WINAPI my_SetForegroundWindow(HWND hw) { return O.quiet ? TRUE : SetForegroundWindow(hw); }
 static HWND WINAPI my_SetFocus(HWND hw) { return O.quiet ? hw : SetFocus(hw); }
+static BOOL WINAPI my_PostMessageA(HWND hw, UINT m, WPARAM w, LPARAM l) { if (m == WM_CLOSE) g_game_close++; return PostMessageA(hw, m, w, l); }
 static HWND WINAPI my_GetForegroundWindow(void) { return O.quiet ? NULL : GetForegroundWindow(); }
 static HWND WINAPI my_GetActiveWindow(void) { return O.quiet ? NULL : GetActiveWindow(); }
 static BOOL WINAPI my_SetCursorPos(int x, int y) { (void)x; (void)y; return TRUE; }
@@ -1123,6 +1127,7 @@ int main(int argc, char **argv)
     iat_override("MoveWindow", my_MoveWindow);
     iat_override("SetForegroundWindow", my_SetForegroundWindow);
     iat_override("SetFocus", my_SetFocus);
+    iat_override("PostMessageA", my_PostMessageA);
     iat_override("GetForegroundWindow", my_GetForegroundWindow);
     iat_override("GetActiveWindow", my_GetActiveWindow);
     iat_override("SetCursorPos", my_SetCursorPos);

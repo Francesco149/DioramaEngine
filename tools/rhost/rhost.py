@@ -302,7 +302,7 @@ def ensure_profile(name, chain=()):
     tr, save, ed = scenario_inputs(name, chain)
     batch, bdir, res, out = run_batch(argparse.Namespace(jobs=1), [(name, tr, save, ed)], "profile-" + name)
     r = res.get(name, {})
-    if r.get("status") != "ok" or r.get("complete") != "1":
+    if not ended_ok(r) or r.get("complete") != "1":
         raise SystemExit(f"replaying {name} for its profile failed: {r or out[-2000:]}")
     if want is not None and r.get("profile") != want:
         raise SystemExit(f"replaying {name} no longer ends with its blessed profile ({want} → {r.get('profile')}): "
@@ -451,6 +451,13 @@ def all_scenarios(only=None):
     return [n for n in names if not only or re.search(only, n)]
 
 
+def ended_ok(r):
+    """a run that ended as planned: its frame count ("ok") or retail's own ExitProcess ("exit": the quit scenarios —
+    the title's Exit / the camp menu's Quit post WM_CLOSE, the shutdown 0x40a820 writes the ini, the CRT's exit tears
+    down; the state is hashed in ExitProcess)"""
+    return r.get("status") in ("ok", "exit")
+
+
 def print_results(results, names):
     for n in names:
         r = results.get(n)
@@ -472,7 +479,7 @@ def cmd_run(a):
     fetch = FETCH_RUN + (("state_*.rhs",) if a.dump_at else ())
     batch, bdir, res, out = run_batch(a, runs, "run", fetch=fetch)
     print_results(res, [r[0] for r in runs])
-    return 0 if all(res.get(r[0], {}).get("status") == "ok" for r in runs) else 1
+    return 0 if all(ended_ok(res.get(r[0], {})) for r in runs) else 1
 
 
 def cmd_boot(a):
@@ -578,7 +585,7 @@ def cmd_corpus(a):
     for n in names:
         ep = os.path.join(SCEN, n, "expected.json")
         got = {k: res.get(n, {}).get(k) for k in keys}
-        if a.bless and res.get(n, {}).get("status") == "ok":
+        if a.bless and ended_ok(res.get(n, {})):
             old = json.load(open(ep)) if os.path.exists(ep) else {}
             if old.get("profile") != got["profile"]:
                 changed.add(n)
