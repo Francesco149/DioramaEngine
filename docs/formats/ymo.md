@@ -8,7 +8,9 @@ A sequential little-endian image (usually inside an archive, `.z`-packed). The l
 
 1. **Header**, 0x170 bytes (copied to context +0x40): +0x00 magic `0x004F4D59` "YMO\0"; +0x04 version 9; +0x14 materials;
    +0x18 motions; +0x1C models; +0x20 nodes; +0x24 tracks; +0x2C points; +0x38 flags (bit 0: a wave pair at the end).
-   Nothing else in the header is read by the loader (ys-rendering's three collision names at +0x78: unverified).
+   Nothing else in the header is read by the loader. Three 80-byte collision names at +0x7C / +0xCC / +0x11C (context
+   +0xBC / +0x10C / +0x15C; not +0x78 as ys-rendering has it) are read by GoMesh's set-up (`src/gwnddemo.c` `mesh_setup`
+   `FUN_0048f1c0`): the `__S` / `__W` / `__C` collision sets, [`yco.md`](yco.md).
 2. **Motions:** 64 bytes each (`ranim_seq`).
 3. **Materials:** 0x184 bytes each (`rmaterial`); texture names at +0x94, 3 × 80 bytes — a name starting with '.' is
    kept whole, else its basename is joined to the model's directory (loaded through the resource cache, `rc_tex_load`).

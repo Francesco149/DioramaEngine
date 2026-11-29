@@ -8,6 +8,11 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`engine-quirks.md`](engine-quirks.md) | all | living list |
 | [`../formats/archive.md`](../formats/archive.md) | VFS: `.ni`/`.na`/`.Z`, mount order, lookup | verified 2026-10-14 |
 | [`../formats/aia.md`](../formats/aia.md) | sprite-animation archives: table, load, lookups, RLE frames | verified 2026-10-15 |
+| [`../formats/map.md`](../formats/map.md) | the map table (scenelist.sl), map load, room assembly, `.sen` exits, `.sct` / `.sef` / `.sfo` / `.scm` | port-cited, all files checked 2026-11-29 |
+| [`../formats/yco.md`](../formats/yco.md) | collision: `__C` actors' floors / walls, `__S` shadow / effect / tone surface, `__W` water; triangles, octree | port-cited, all files checked 2026-11-29 |
+| [`../formats/sob.md`](../formats/sob.md) | placed objects: record, types, transform, talk scripts | port-cited, all files checked 2026-11-29 |
+| [`../formats/xso.md`](../formats/xso.md) | event scripts: container, bytecode, funcid table (generated: `tools/formats/xso_ops.py`), `S_BOXn` chests | port-cited, all files checked 2026-11-29 |
+| [`../formats/tables.md`](../formats/tables.md) | `data\misc\*.dat` (castinfo field by field), the effect lists | port-cited 2026-11-29 |
 | [`in-process-retail-host.md`](in-process-retail-host.md) | boot path, pacing, threads, config, x87 CW | verified 2026-10-14 |
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
