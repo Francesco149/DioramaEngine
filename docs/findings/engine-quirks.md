@@ -846,3 +846,10 @@ client rect out of a screen-sized front-buffer copy (`D3DPOOL_SCRATCH`, the scre
 and writes no file itself: it starts `config.exe -s` (Falcom's configuration tool) with the pixels in the mapping
 `ys6_win_share` and sleeps until the tool sets the mapping's first dword — without config.exe in the game dir the game hangs
 there. Ports: `src/gquit.c`, `src/gshot.c`.
+
+## 78. The save point's effect takes the object's radian rotation as degrees; the first fog record's keep flag rules every zone
+`map_objs_load` (the `.sob` reader; [`docs/formats/sob.md`](../formats/sob.md)) spawns effect 198 for every `…save_00.ymo`
+object at its position (y + 0.02) and passes the record's rotation (+0x110, radians: `mesh_setup` `FUN_0048f1c0` feeds the
+same floats to `D3DXMatrixRotationYawPitchRoll`) multiplied by π/180, as if it were in degrees, so a rotated save point's
+glow is turned by 1/57 of the model's angle. `map_sfo` `FUN_0043f2e0` (`src/gscr_sys.c`) reads each `.sfo` record's keep
+flag (+0x30) but uses record 0's for every zone ([`docs/formats/map.md`](../formats/map.md) §6). Both kept in the port.
