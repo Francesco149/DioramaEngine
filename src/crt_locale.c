@@ -340,10 +340,21 @@ char *crt_setlocale_get_all(crt_locinfo *l)
 
 /* FUN_004f9a2f (__expandlocale): "C" as is; else through the ptd's one-entry cache (cachein → cacheout / cacheid /
  * cachecp), resolving a miss with __lc_strtolc + __get_qualified_locale; the full name copied to out */
+/* retail's frames of the setlocale chain, when the caller knows retail's ESP (rhost / the standalone: setlocale's entry
+ * ESP from its row, g_crt_setlocale_esp): __get_qualified_locale leaves pointers into _expandlocale's LC_STRINGS
+ * (ebp − 0x94: entry ESP − 0x98) in the ptd's _setloc_struct (pchLanguage / pchCountry, +0x9c / +0xa0), so the port keeps
+ * that buffer at retail's address (dead retail stack below the gate) and the ptd holds retail's values. Entry ESPs:
+ * setlocale E → __setlocale_nolock E − 0x40 (__SEH_prolog4(0x14) + the call at depth 0xc) → its _expandlocale (0x4fa108,
+ * depth 0xc0) − 0xc4, its _setlocale_set_cat (depth 0xac) − 0xb0 → that one's _expandlocale (0x4f9ca4, depth 0x1e8) − 0x1ec.
+ * 0: no retail frame (the plain build, a direct port caller): a local buffer. */
+uint32_t g_crt_setlocale_esp;
+static uint32_t s_nl_esp, s_sc_esp, s_exp_esp;
 char *crt_expandlocale(const char *s, char *out, uint32_t n, crt_lc_id *id, uint32_t *cp)
 {
     crt_setloc *sl = setloc();
-    char names[0x90];
+    char names_local[0x90];
+    char *names = s_exp_esp ? (char *)CRT_P(s_exp_esp - 0x98u) : names_local;
+    s_exp_esp = 0;
     if (!s || !out || !n) return 0;
     if (s[0] == 'C' && !s[1]) {
         if (crt_strcpy_s(out, n, "C")) crt_invoke_watson();
@@ -394,6 +405,7 @@ char *crt_setlocale_set_cat(crt_locinfo *l, int32_t cat, const char *s)
     crt_lc_id id;
     uint32_t cp;
     crt_lc_cat *c = &l->lc_category[cat];
+    s_exp_esp = s_sc_esp ? s_sc_esp - 0x1ecu : 0;
     if (!crt_expandlocale(s, name, CRT_MAX_LC_LEN, &id, &cp)) return 0;
     if (crt_strcmp(name, c->locale)) {
         int32_t bn = (int32_t)crt_strlen(name) + 5;
@@ -462,6 +474,7 @@ char *crt_setlocale_set_cat(crt_locinfo *l, int32_t cat, const char *s)
 char *crt_setlocale_nolock(crt_locinfo *l, int32_t cat, const char *s)
 {
     char name[CRT_MAX_LC_LEN + 1];
+    s_sc_esp = s_nl_esp ? s_nl_esp - 0xb0u : 0;   /* every set_cat call site: depth 0xac */
     if (cat) return s ? crt_setlocale_set_cat(l, cat, s) : l->lc_category[cat].locale;
     int32_t all_ok = 1, nset = 0;
     if (!s) return crt_setlocale_get_all(l);
@@ -493,6 +506,7 @@ char *crt_setlocale_nolock(crt_locinfo *l, int32_t cat, const char *s)
         } while (*p);
         return nset ? crt_setlocale_get_all(l) : 0;
     }
+    s_exp_esp = s_nl_esp ? s_nl_esp - 0xc4u : 0;
     if (!crt_expandlocale(s, name, CRT_MAX_LC_LEN, 0, 0)) return 0;
     for (int i = 1; i <= 5; i++) {
         if (!crt_strcmp(name, l->lc_category[i].locale) || crt_setlocale_set_cat(l, i, name)) nset++;
@@ -518,7 +532,9 @@ char *crt_setlocale(int32_t cat, const char *s)
         crt_lock(LCK);
         crt_copytlocinfo_nolock(l, (crt_locinfo *)CRT_P(PTD32(ptd, PTD_LOCINFO)));
         crt_unlock(LCK);
+        s_nl_esp = g_crt_setlocale_esp ? g_crt_setlocale_esp - 0x40u : 0;
         r = crt_setlocale_nolock(l, cat, s);
+        s_nl_esp = s_sc_esp = 0;
         if (r) {
             if (s && crt_strcmp(s, R.clocale)) *R.locale_changed = 1;
             crt_lock(LCK);

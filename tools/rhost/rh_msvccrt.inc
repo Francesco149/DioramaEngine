@@ -38,8 +38,8 @@ static void crt_core_bind(int sa)
     r->exitflag_lock = RV(uint32_t *, 0x5e6d30u);
     r->exitflag = RV(uint32_t *, 0x5e6d2cu);
     r->exitflag_tmp = RV(uint8_t *, 0x5e6d28u);
-    r->onexitbegin = RV(uint32_t *, 0x5e8968u);
-    r->onexitend = RV(uint32_t *, 0x5e896cu);
+    r->onexitbegin = RV(uint32_t *, 0x5e896cu);
+    r->onexitend = RV(uint32_t *, 0x5e8968u);
     r->exit_fn = RV(uint32_t *, 0x56c080u);
     r->inval_handler = RV(uint32_t *, 0x5e6d50u);
     r->app_type = RV(uint32_t *, 0x56c410u);
@@ -417,7 +417,11 @@ static void rep_msvccrt(hframe *f)
     case 0x4fd308u: R(crt_threadstartex(P(a[0]))); break;
     case 0x4fd28au: crt_endthreadex(a[0]);
     /* locale / mbcs / ctype */
-    case 0x4fa27du: R(crt_setlocale((int32_t)a[0], P(a[1]))); break;
+    case 0x4fa27du:   /* retail's frames below its entry ESP hold the qualified-locale names (crt_locale.c) */
+        g_crt_setlocale_esp = f->esp >= RETAIL_STACK_LO ? f->esp : 0;
+        R(crt_setlocale((int32_t)a[0], P(a[1])));
+        g_crt_setlocale_esp = 0;
+        break;
     case 0x4f6fcfu: R(crt_locale_update(P(f->ecx), P(a[0]))); break;
     case 0x4f7123u: R(crt_mbschr(P(a[0]), a[1])); break;
     case 0x4f71f6u: R(crt_mbsrchr(P(a[0]), a[1])); break;

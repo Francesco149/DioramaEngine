@@ -291,6 +291,7 @@ char *crt_expandlocale(const char *s, char *out, uint32_t n, crt_lc_id *id, uint
 char *crt_setlocale_set_cat(crt_locinfo *l, int32_t cat, const char *s);   /* FUN_004f9c60 */
 char *crt_setlocale_nolock(crt_locinfo *l, int32_t cat, const char *s);    /* FUN_004f9f62 */
 char *crt_setlocale(int32_t cat, const char *s);          /* FUN_004fa27d */
+extern uint32_t g_crt_setlocale_esp;                      /* retail's ESP at setlocale's entry, 0 none (crt_locale.c) */
 int32_t crt_init_dummy(crt_locinfo *l);                   /* FUN_004f96d9 (LC_ALL) / 0x506725 (LC_COLLATE): return 0 */
 int32_t crt_get_lc_time(crt_locinfo *l, uint32_t *t);     /* FUN_005056da */
 void crt_free_lc_time(uint32_t *t);                       /* FUN_00505af5 */

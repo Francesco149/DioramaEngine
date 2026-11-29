@@ -87,8 +87,8 @@ typedef struct crt_core_refs {
     uint32_t *exitflag_lock;              /* 0x5e6d30 _C_Exit_Done */
     uint32_t *exitflag;                   /* 0x5e6d2c _C_Termination_Done */
     uint8_t *exitflag_tmp;                /* 0x5e6d28 _exitflag */
-    uint32_t *onexitbegin;                /* 0x5e8968 __onexitbegin (encoded) */
-    uint32_t *onexitend;                  /* 0x5e896c __onexitend (encoded) */
+    uint32_t *onexitbegin;                /* 0x5e896c __onexitbegin (encoded) */
+    uint32_t *onexitend;                  /* 0x5e8968 __onexitend (encoded) */
     uint32_t *exit_fn;                    /* 0x56c080 the encoded _exit _amsg_exit calls (__init_pointers) */
     uint32_t *inval_handler;              /* 0x5e6d50 __pInvalidArgHandler (encoded) */
     uint32_t *app_type;                   /* 0x56c410 __app_type (1 console, 2 GUI) */

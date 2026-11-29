@@ -510,5 +510,17 @@
  "str_seeds": {
   "expr": "f32(0x579ab0)",
   "note": "pstate +0xE0 = bonus[1] (src/pstats.h): STR added by Seeds of Power (0x42ecf0); 1 after leg 7's seed, 2 the frame Terra's seed is used (f5825 in leg11; MaxHP bonus +0xDC = 5, DEF +0xE4 = 2) [RD leg11]"
+ },
+ "fleet_entered": {
+  "expr": "s32(0x579e84) == 1 and map in (132, 133, 134, 136, 137)"
+ },
+ "admiral_key": {
+  "expr": "s32(0x579ac8 + 4*61)"
+ },
+ "romun_key": {
+  "expr": "s32(0x579ac8 + 4*60)"
+ },
+ "starlight_medal": {
+  "expr": "s32(0x579ac8 + 4*36)"
  }
 }
