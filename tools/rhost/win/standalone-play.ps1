@@ -4,11 +4,14 @@
 #                        and config in sagame\user\<name>\, never %APPDATA%), the rhost ini template (windowed 640x480),
 #                        no steam_api.dll / Galaxy.dll; the product's log + audit + shots in sagame\diorama-standalone\.
 # Live platform: real clock, real DirectInput / DirectSound / files. Keys (optional) are real key presses: SendInput
-# scancodes to the game window, brought to the foreground first (DirectInput's foreground keyboard reads them).
+# scancodes, sent only while the game window is the foreground window (it is brought forward ONCE, at the first key; a
+# person who switches away keeps their focus: the taps pause). -BlurAt S: the focus-loss test — at S seconds the game
+# window is minimized (WM_ACTIVATEAPP 0: retail's pause path), -BlurHold seconds later restored and brought forward.
+# The product is stopped at -TimeoutS by its own process object (PID logged); nothing else is touched.
 # Called through the de-rhost queue runner (logon session: D3D needs the desktop); rhost.py standalone-play stages it.
 param([string]$Exe = 'C:\de-rhost\bin\diorama-standalone.exe', [int]$Frames = 3600, [int]$ShotEvery = 300,
       [string]$ShotAt = '', [int]$Key = 0x2C, [double]$KeyFrom = 0, [double]$KeyTo = 0, [double]$KeyEvery = 1.5,
-      [int]$TimeoutS = 240, [switch]$Fresh)
+      [int]$TimeoutS = 240, [double]$BlurAt = 0, [double]$BlurHold = 4, [switch]$Fresh)
 $ErrorActionPreference = 'Continue'
 $g = 'C:\de-rhost\sagame'
 if ($Fresh -and (Test-Path $g)) {   # a new player: no saves, no config but the template (the junction itself only)
@@ -39,10 +42,31 @@ public static class DeKeys {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr p);
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool f);
   [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }   // WM_CLOSE: retail's own exit
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
+  delegate bool EnumProc(IntPtr h, IntPtr p);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  public static RECT[] Boxes(uint pid) {   // the visible dialog boxes (#32770) of one process: the message boxes
+    var l = new System.Collections.Generic.List<RECT>();
+    EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); var c = new System.Text.StringBuilder(64);
+      GetClassName(h, c, 64); RECT r; if (q == pid && IsWindowVisible(h) && c.ToString() == "#32770" && GetWindowRect(h, out r)) l.Add(r);
+      return true; }, IntPtr.Zero);
+    return l.ToArray();
+  }
+  public static bool IsFg(IntPtr h) { return GetForegroundWindow() == h; }
+  public static void Min(IntPtr h) { ShowWindow(h, 6); }   // SW_MINIMIZE
   public static bool Focus(IntPtr h) {
     IntPtr fg = GetForegroundWindow(); uint me = GetCurrentThreadId(), o = GetWindowThreadProcessId(fg, IntPtr.Zero);
     if (o != 0 && o != me) AttachThreadInput(o, me, true);
-    ShowWindow(h, 5); BringWindowToTop(h); SetForegroundWindow(h);
+    ShowWindow(h, IsIconic(h) ? 9 : 5); BringWindowToTop(h);   // SW_RESTORE a minimized window, else SW_SHOW
+    if (GetForegroundWindow() != h) Tap(0x38, 10);   // one Alt tap: lifts Windows' foreground lock for this switch only
+    SetForegroundWindow(h);
     if (o != 0 && o != me) AttachThreadInput(o, me, false);
     return GetForegroundWindow() == h;
   }
@@ -61,21 +85,41 @@ if ($ShotEvery -gt 0) { $a += @('--shot-every', "$ShotEvery") }
 if ($ShotAt) { $a += @('--shot-at', $ShotAt) }
 $t0 = Get-Date
 $p = Start-Process -FilePath "$g\diorama-standalone.exe" -ArgumentList $a -WorkingDirectory $g -PassThru
-$pressed = 0; $focused = $null; $next = $KeyFrom
+"pid=$($p.Id)"
+$pressed = 0; $skipped = 0; $focused = $null; $next = $KeyFrom; $blur = 0
 while (!$p.HasExited -and ((Get-Date) - $t0).TotalSeconds -lt $TimeoutS) {
     Start-Sleep -Milliseconds 100
     $t = ((Get-Date) - $t0).TotalSeconds
-    if ($KeyTo -gt 0 -and $t -ge $next -and $t -le $KeyTo) {
-        $p.Refresh(); $h = $p.MainWindowHandle
-        if ($h -ne [IntPtr]::Zero) {
-            $f = [DeKeys]::Focus($h)
-            if ($focused -eq $null) { $focused = $f; "focus at $([int]$t)s: $f" }
-            [DeKeys]::Tap([uint16]$Key, 80); $pressed++
+    if ((Test-Path "$rd\rhost.log") -and (Select-String -Path "$rd\rhost.log" -Pattern '^FATAL' -Quiet)) {
+        # the product stopped with its message box up: a picture of the box (its own window only), then end the product
+        Start-Sleep -Seconds 2
+        Add-Type -AssemblyName System.Drawing
+        $k = 0
+        foreach ($r in [DeKeys]::Boxes([uint32]$p.Id)) {
+            $bmp = New-Object System.Drawing.Bitmap ($r.r - $r.l), ($r.b - $r.t)
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.l, $r.t, 0, 0, $bmp.Size)
+            $bmp.Save("$rd\box_$k.png"); $k++
         }
+        "fatal: $k message box(es) captured, stopping pid $($p.Id)"
+        $p.Kill(); $p.WaitForExit(); break
+    }
+    $p.Refresh(); $h = $p.MainWindowHandle
+    if ($h -eq [IntPtr]::Zero) { continue }
+    if ($BlurAt -gt 0 -and $blur -eq 0 -and $t -ge $BlurAt) { [DeKeys]::Min($h); $blur = 1; "blur at $([int]$t)s: minimized" }
+    if ($blur -eq 1 -and $t -ge $BlurAt + $BlurHold) { $f = [DeKeys]::Focus($h); $blur = 2; "restore at $([int]$t)s: foreground=$f" }
+    if ($KeyTo -gt 0 -and $t -ge $next -and $t -le $KeyTo) {
+        if ($focused -eq $null) { $focused = [DeKeys]::Focus($h); "focus at $([int]$t)s: $focused" }
+        if ($blur -ne 1 -and [DeKeys]::IsFg($h)) { [DeKeys]::Tap([uint16]$Key, 80); $pressed++ } else { $skipped++ }
         $next += $KeyEvery
     }
 }
-if (!$p.HasExited) { "timeout ${TimeoutS}s: stopping the product (its own process object)"; $p.Kill(); $p.WaitForExit() }
-"exit=$($p.ExitCode) wall=$([int]((Get-Date) - $t0).TotalSeconds)s keys=$pressed"
+if (!$p.HasExited) {   # retail's own exit first (WM_CLOSE: the log's RESULT + gates.txt), then the process object
+    "timeout ${TimeoutS}s: closing the game window (WM_CLOSE)"; $p.Refresh()
+    if ($p.MainWindowHandle -ne [IntPtr]::Zero) { [DeKeys]::Close($p.MainWindowHandle) }
+    if (!$p.WaitForExit(8000)) { "  still running: stopping pid $($p.Id)"; $p.Kill(); $p.WaitForExit() }
+}
+"exit=$($p.ExitCode) wall=$([int]((Get-Date) - $t0).TotalSeconds)s keys=$pressed skipped(not foreground)=$skipped"
+$left = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+"pid $($p.Id) after the run: $(if ($left) { 'STILL RUNNING' } else { 'gone' })"
 if (Test-Path "$rd\rhost.log") { Get-Content "$rd\rhost.log" | Select-String -Pattern 'product:|FATAL|STANDALONE|RESULT|exception|MessageBox|standalone:|d3d: Create|window|shot ' | Select-Object -First 80 | ForEach-Object { $_.Line } }
 Get-ChildItem $rd -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table -AutoSize | Out-String

@@ -65,8 +65,8 @@ def check(built):
     if rec.get("result") != "PASS":
         return f"standalone gate FAILED at {rec.get('commit', '?')[:8]} ({rec.get('date', '?')}): {RECORD}"
     if rec.get("proof") != "PROVEN":
-        return (f"standalone gate PASSED at {rec.get('commit', '?')[:8]} but the product is {rec.get('proof') or 'not'} proven free "
-                f"of retail code / bytes (tools/standalone/prove_no_retail_code.py: {rec.get('proof_note', '')[:300]})")
+        return (f"standalone gate PASSED at {rec.get('commit', '?')[:8]} but the product is not proven free of retail code / "
+                f"bytes ({rec.get('proof') or 'no proof'}; tools/standalone/prove_no_retail_code.py: {rec.get('proof_note', '')[:300]})")
     if rec.get("inputs") != inputs_hash():
         return (f"standalone gate STALE: passed at {rec.get('commit', '?')[:8]}, {' / '.join(INPUTS)} changed since "
                 f"(re-run {GATE}, commit {RECORD})")

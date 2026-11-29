@@ -8,6 +8,7 @@
  * FILE * is retail's CRT's: _fread 0x4fd783 / _fseek 0x4fd82a / _fclose 0x4f8eb6 / _ftell 0x4fda4c);
  * critical sections through retail's imports. */
 #include "gaudio.h"
+#include "gaudpause.h"
 static long g_gag[8];
 /* the port's InitSoundSystem 0x4d5b90 (gaudmgr.c) calls 0x4d4b20 / 0x4d56f0 directly: their entry ESP from its context */
 static const struct { int kind, parent; uint32_t depth; } GAU_PARENT[] = {
@@ -100,6 +101,15 @@ static void gaudio_bind(void)
     c->op_close = b_ga_op_close; c->op_fopen = b_ga_op_fopen; c->op_open_wu = b_ov_open_wu; c->op_open = b_ov_open;
     c->op_info_wu = b_ov_info_wu; c->op_info = b_ov_info; c->op_close2 = b_ga_op_close2; c->op_total_wu = b_ov_total_wu;
     c->op_total = b_ov_total; c->op_comment_wu = b_ov_comment_wu; c->op_comment = b_ov_comment;
+    /* the focus-loss pause 0x4d4a60 / the stream's resume 0x4ee2f0 (src/gaudpause.c): retail's globals and imports; the walk's
+     * vt + 0x10 / + 0x14 calls and 0x4d5d90: the port's defaults (all hooked; the window procedure's activation path) */
+    gaudpause_refs *pr = &g_gaudpause;
+    pr->ds = (IDirectSound8 *const *)(uintptr_t)0x5dd710u; pr->env_on = (const void *)(uintptr_t)0x5dd5a0u;
+    pr->lock = (CRITICAL_SECTION *)(uintptr_t)0x5dd6ecu; pr->locked = (int32_t *)(uintptr_t)0x5dd704u;
+    pr->streams = (ga_stream **)(uintptr_t)0x5dd590u; pr->thread = (HANDLE *)(uintptr_t)0x5dd6d8u;
+    pr->thread_flags = (uint32_t *)(uintptr_t)0x5dd6e0u;
+    g_gaudpause_calls.enter = enter; g_gaudpause_calls.leave = leave;
+    g_gaudpause_calls.resume = *(DWORD (WINAPI *const *)(HANDLE))(uintptr_t)0x52b118u;
     /* the refill's / decode's stream calls (up_stop, up_stop2): the port's defaults (fiber: no gates) */
     /* pc_apply / pc_play: the port's defaults (ga_ogg_volume / ga_ogg_play, both hooked): 0x4d5910 runs on the sound fiber,
      * where a hook stays on the fiber's stack — a gate at retail's ESP would land on the port's own live frames */
@@ -146,6 +156,8 @@ static void rep_gau(hframe *f)
     case H_GA_OGG_EXT: f->r_eax = (uint32_t)(uintptr_t)ga_ogg_ext(o); break;
     case H_GA_THREAD: ga_thread((void *)(uintptr_t)a[0]); break;   /* never returns: its hook frame stays open on the fiber */
     case H_GA_THCHECK: f->r_eax = ga_thread_check(o); break;
+    case H_GA_PAUSE: ga_snd_pause((uint8_t)a[0]); break;
+    case H_GA_OGG_RESUME: ga_ogg_resume(o); break;
     default: rh_fatal("rep_gau: no port for %s", f->h->name);
     }
 }

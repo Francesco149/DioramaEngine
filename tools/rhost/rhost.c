@@ -56,10 +56,18 @@ void rh_log(const char *fmt, ...)
 }
 void rh_fatal(const char *fmt, ...)
 {
+    static volatile LONG once;
     char b[512]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    if (InterlockedExchange(&once, 1)) {   /* a second fatal while the first one's box is up (its modal loop dispatches the
+                                            * game window's messages back into port code): logged, out at once — one box */
+        rh_log("FATAL (again, while reporting the first) %s\n", b);
+        ExitProcess(3);
+    }
     rh_sa_report();   /* --standalone / --standalone-survey: what was counted so far */
     rh_log("FATAL %s\nRESULT status=fatal frame=%u\n", b, g_frame);
 #ifdef RH_PRODUCT
+    if (g_ed && G32(g_ed->hwnd_slot[0]))   /* the box's modal loop dispatches the game window's messages: DefWindowProc's now */
+        SetWindowLongPtrA((HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]), GWLP_WNDPROC, (LONG_PTR)DefWindowProcA);
     rh_product_error(b);
 #endif
     ExitProcess(3);
