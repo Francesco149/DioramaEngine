@@ -229,8 +229,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_G2_FIRST, H_G2_TITLE_PICK_NEW = H_G2_FIRST, H_G2_TITLE_PICK_TA, H_G2_TITLE_PICK_LOAD, H_G2_TITLE_PICK_OPT, H_G2_TITLE_DIFF0, H_G2_TITLE_DIFF1, H_G2_TITLE_DIFF2, H_G2_TITLE_MODE_PICK2, H_G2_TITLE_PICK_STANDARD, H_G2_TA_STAGE_BEGIN, H_G2_DEMO_MAP_SET, H_G2_DIALOG_PICK, H_G2_DIALOG_MSG, H_G2_EFFECTS_SL2_LOAD, H_G2_SL2_LOAD, H_G2_TEX_REHOOK, H_G2_RC_PURGE, H_G2_PARTICLE_HIT_START, H_G2_BOSS2_DRAW, H_G2_SKYBOX_SETUP, H_G2_MAIN2_CLEAR0_A, H_G2_MAIN2_CLEAR0_B, H_G2_TITLE_PICK_CATA, H_G2_TITLE_DIFF_AGAIN, H_G2_TITLE_BACK, H_G2_LAST = H_G2_TITLE_BACK,
        H_GA_FIRST, H_GA_VOL_MB = H_GA_FIRST, H_GA_FADE_ALL, H_GA_VOL_MUSIC, H_GA_VOL_SE, H_GA_INIT_STREAMS, H_GA_CHAN_SET, H_GA_CHAN_FADE, H_GA_CMD_PLAY, H_GA_CMD_VOLUME, H_GA_COMMIT, H_GA_BANK_CTOR, H_GA_VOICE_PICK, H_GA_BANK_PLAY, H_GA_BANK_FADE, H_GA_BANK_VOLUME, H_GA_BANK_TICK, H_GA_OGG_TAG, H_GA_OGG_VOLUME, H_GA_OGG_PLAY, H_GA_OGG_STOP, H_GA_STREAM_CTOR, H_GA_OGG_CTOR, H_GA_OGG_EXT, H_GA_MUSIC_PLAY, H_GA_OGG_CLOSE, H_GA_OGG_DECODE, H_GA_OGG_REFILL, H_GA_OGG_OPEN, H_GA_CB_READ, H_GA_CB_SEEK, H_GA_CB_CLOSE, H_GA_CB_TELL, H_GA_THREAD, H_GA_THCHECK, H_GA_PAUSE, H_GA_OGG_RESUME, H_GA_LAST = H_GA_OGG_RESUME,
        H_GB_FIRST, H_GB_CMDLINE_PARSE = H_GB_FIRST, H_GB_IME_DISABLE, H_GB_IME_ATTACH, H_GB_CURSOR_SCALE, H_GB_EXE_DIR_CWD, H_GB_RD_ASPECT, H_GB_MAKE_DIRS, H_GB_SCENE_FLAG_SET, H_GB_WINDOW_ORIGIN, H_GB_DINPUT_INIT, H_GB_PAD_OPEN, H_GB_MOUSE_OPEN, H_GB_KBD_OPEN, H_GB_PAD_ENUM_DEV, H_GB_PAD_ENUM_AXIS, H_GB_INPUT_CONFIG, H_GB_STICK_DEADZONE, H_GB_RC_INIT, H_GB_RC_LIST_INIT, H_GB_RC_LIST_RESERVE, H_GB_FRAME_QUANTUM, H_GB_PACER_QUANTUM, H_GB_RENDERER_INIT, H_GB_VIEW_DEFAULTS, H_GB_RD_STRETCH_OFF, H_GB_GLYPH_INIT, H_GB_MEM_TRIM, H_GB_PAD_FX_CREATE, H_GB_PAD_FX_DESC, H_GB_LAST = H_GB_PAD_FX_DESC,
-       H_GD_FIRST, H_GD_POST_INIT = H_GD_FIRST, H_GD_RESET, H_GD_BUF_CREATE, H_GD_BUF_RELEASE, H_GD_TEX_RESTORE_ALL, H_GD_TEX_LOSE_ALL, H_GD_TEX_RESTORE, H_GD_TEX_LOSE, H_GD_TEX_LOST, H_GD_B1_LOST, H_GD_B2_LOST, H_GD_B3_LOST, H_GD_B5_LOST, H_GD_B8_LOST, H_GD_XX_LOST, H_GD_MODE_SET, H_GD_SWAP_BTN, H_GD_RD_RESET, H_GD_SCR_SCALES, H_GD_VIEW_VP, H_GD_LAST = H_GD_VIEW_VP,
-       H_DM_B1_RESET, H_DM_B2_RESET, H_DM_B3_RESET, H_DM_B8_RESET, H_DM_XX_RESET, H_DM_TRANS_DRAW, H_DM_FPS_DRAW, H_DM_INI_PATH, H_DM_SUKUMIZU,   /* draws-misc */
+       H_GD_FIRST, H_GD_POST_INIT = H_GD_FIRST, H_GD_RESET, H_GD_BUF_CREATE, H_GD_BUF_RELEASE, H_GD_TEX_RESTORE_ALL, H_GD_TEX_LOSE_ALL, H_GD_TEX_RESTORE, H_GD_TEX_LOSE, H_GD_TEX_LOST, H_GD_B1_LOST, H_GD_B2_LOST, H_GD_B3_LOST, H_GD_B5_LOST, H_GD_B7_LOST, H_GD_XX_LOST, H_GD_MODE_SET, H_GD_SWAP_BTN, H_GD_RD_RESET, H_GD_SCR_SCALES, H_GD_VIEW_VP, H_GD_LAST = H_GD_VIEW_VP,
+       H_DM_B1_RESET, H_DM_B2_RESET, H_DM_B3_RESET, H_DM_B7_RESET, H_DM_XX_RESET, H_DM_TRANS_DRAW, H_DM_FPS_DRAW, H_DM_INI_PATH, H_DM_SUKUMIZU,   /* draws-misc */
        H_GE_FIRST, H_GE_SUBSYS = H_GE_FIRST, H_GE_CAST_TABLES, H_GE_DS_INIT, H_GE_DS_ENUM_DEV, H_GE_PAD_WANT, H_GE_KEY_COUNT, H_GE_STRIP_WS, H_GE_LAST = H_GE_STRIP_WS,
        H_MV_FIRST, H_MV_INIT = H_MV_FIRST, H_MV_RELEASE, H_MV_PLAY, H_MV_DONE, H_MV_STEP, H_MV_POW2, H_MV_UPLOAD, H_MV_TEXTURE, H_MV_CF_TAKE, H_MV_FLT_TAKE, H_MV_CF_FROM, H_MV_FLT_FROM, H_MV_DLL, H_MV_OPEN, H_MV_IMG32, H_MV_IMG16, H_MV_IMG32V, H_MV_IMG32F, H_MV_IMG16F, H_MV_IMGRESET, H_MV_BLIT32, H_MV_BLIT16, H_MV_TO565, H_MV_TEXCREATE, H_MV_INFOBAR, H_MV_CURSET, H_MV_CURWARP, H_MV_FREE, H_MV_CRED, H_MV_LAST = H_MV_CRED,
        H_ZI_FIRST, H_ZI_UNPACK = H_ZI_FIRST, H_ZI_RESET, H_ZI_END, H_ZI_INIT2, H_ZI_INIT, H_ZI_INFLATE, H_ZI_BRESET, H_ZI_BNEW, H_ZI_BLOCKS, H_ZI_BFREE, H_ZI_ADLER, H_ZI_ZCALLOC, H_ZI_ZCFREE, H_ZI_CNEW, H_ZI_CODES, H_ZI_CFREE, H_ZI_TBITS, H_ZI_HUFT, H_ZI_TDYN, H_ZI_TFIXED, H_ZI_FLUSH, H_ZI_FAST, H_ZI_LAST = H_ZI_FAST,
@@ -6518,7 +6518,7 @@ static hook_t H[H_N] = {
     [H_GD_B2_LOST] = { "boss2_tex_lost", 0x472a10u, 0, NULL, NULL, rep_gd, .entry = 1 },
     [H_GD_B3_LOST] = { "boss3_tex_lost", 0x4754c0u, 0, NULL, NULL, rep_gd, .entry = 1 },
     [H_GD_B5_LOST] = { "boss5_tex_lost", 0x47d940u, 0, NULL, NULL, rep_gd, .entry = 1 },
-    [H_GD_B8_LOST] = { "boss8_tex_lost", 0x481dd0u, 0, NULL, NULL, rep_gd, .entry = 1 },
+    [H_GD_B7_LOST] = { "boss7_tex_lost", 0x481dd0u, 0, NULL, NULL, rep_gd, .entry = 1 },
     [H_GD_XX_LOST] = { "xx_tex_lost", 0x4a20c0u, 0, NULL, NULL, rep_gd, .entry = 1 },
     [H_GD_MODE_SET] = { "eng_mode_set", 0x4cfb10u, 0, NULL, NULL, rep_gd, .entry = 1 },
     [H_GD_SWAP_BTN] = { "swap_btn_poll", 0x4d3c20u, 0, NULL, NULL, rep_gd, .entry = 1 },
@@ -6530,7 +6530,7 @@ static hook_t H[H_N] = {
     [H_DM_B1_RESET] = { "boss1_tex_reset", 0x46f650u, 0, NULL, NULL, rep_dm, .entry = 1 },
     [H_DM_B2_RESET] = { "boss2_tex_reset", 0x472a40u, 0, NULL, NULL, rep_dm, .entry = 1 },
     [H_DM_B3_RESET] = { "boss3_tex_reset", 0x475650u, 0, NULL, NULL, rep_dm, .entry = 1 },
-    [H_DM_B8_RESET] = { "boss8_tex_reset", 0x482090u, 0, NULL, NULL, rep_dm, .entry = 1 },
+    [H_DM_B7_RESET] = { "boss7_tex_reset", 0x482090u, 0, NULL, NULL, rep_dm, .entry = 1 },
     [H_DM_XX_RESET] = { "xx_tex_reset", 0x4a4550u, 0, NULL, NULL, rep_dm, .entry = 1 },
     [H_DM_TRANS_DRAW] = { "transition_draw", 0x442af0u, 0, NULL, NULL, rep_dm, .entry = 1 },
     [H_DM_FPS_DRAW] = { "fps_draw", 0x437440u, 0, NULL, NULL, rep_dm, .entry = 1 },
@@ -7022,7 +7022,8 @@ void rh_hooks_install(void)
     for (size_t s = 0; s < sizeof ROWSETS / sizeof *ROWSETS; s++)
         for (int k = 0; k < ROWSETS[s].n; k++)
             H[ROWSETS[s].first + k] = (hook_t){ ROWSETS[s].rows[k].name, ROWSETS[s].rows[k].va, ROWSETS[s].rows[k].pops, NULL, NULL,
-                                                ROWSETS[s].rep, .entry = 1 };
+                                                ROWSETS[s].rep, .entry = 1, .fret = ROWSETS[s].rows[k].batch == 1 };   /* a row
+                                           * set's 4th field: 1 = returns st0 (the CRT's own rows keep it as the batch) */
     for (int k = 0; k < GM_ATEXIT_N; k++)   /* the CRT's atexit-only initializers (src/gminit.c) */
         H[H_GMAX_FIRST + k] = (hook_t){ "static_atexit", gm_atexit_thunk_va(k), 0, NULL, NULL, rep_gmax, .entry = 1 };
     for (int k = 0; k < GM_CTOR_N; k++)     /* the CRT's ctor-only initializers (src/gminit.c) */

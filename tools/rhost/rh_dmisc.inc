@@ -41,7 +41,7 @@ static void rep_dm(hframe *f)
     case H_DM_B1_RESET: f->r_eax = (uint32_t)boss1_tex_reset(o); break;
     case H_DM_B2_RESET: f->r_eax = (uint32_t)boss2_tex_reset(o); break;
     case H_DM_B3_RESET: f->r_eax = (uint32_t)boss3_tex_reset(o); break;
-    case H_DM_B8_RESET: f->r_eax = (uint32_t)boss8_tex_reset(o); break;
+    case H_DM_B7_RESET: f->r_eax = (uint32_t)boss7_tex_reset(o); break;
     case H_DM_XX_RESET: f->r_eax = (uint32_t)xx_tex_reset(o); break;
     case H_DM_TRANS_DRAW: transition_draw((drawrec *)(uintptr_t)a[0], (rflash *)(uintptr_t)a[1]); break;
     case H_DM_FPS_DRAW: fps_draw((void *)(uintptr_t)a[0], a[1]); break;

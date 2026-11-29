@@ -83,7 +83,7 @@ static void gmisc2_bind(void)
     c->reset_std = b_g2_reset_std; c->reset_ta = b_g2_reset_ta; c->reset_cata = b_g2_reset_cata; c->layout_cancel = b_g2_layout_again;      /* end / fade: the ports, no gates (demo_end, music_fade) */
     c->pick_fn = b_g2_pick_fn; c->pick_script = b_g2_pick_script; c->text_init = b_g2_text_init;
     c->tex_boss1 = b_g2_tex1; c->tex_boss2 = b_g2_tex2; c->tex_boss3 = b_g2_tex3; c->tex_boss4 = b_g2_tex4; c->tex_boss5 = b_g2_tex5;
-    c->tex_boss8 = b_g2_tex8; c->tex_xx = b_g2_tex_xx; c->purge_model = b_g2_purge_model; c->hit_fx = b_g2_hit_fx;
+    c->tex_boss7 = b_g2_tex8; c->tex_xx = b_g2_tex_xx; c->purge_model = b_g2_purge_model; c->hit_fx = b_g2_hit_fx;
     c->sky_ext = b_g2_sky_ext; c->sky_unpack = b_g2_sky_unpack; c->sky_free = c->sky_free2 = b_g2_sky_free;
 }
 static long g_g2h[H_G2_LAST - H_G2_FIRST + 1];

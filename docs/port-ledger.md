@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2406 functions / 865,352 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (90.25% of bytes); 1616 with an rhost hook.
+**2446 functions / 911,780 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.09% of bytes); 1616 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -258,6 +258,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x41fad0` | `sub_41FAD0` | 457 | `mat_aim` | src/gxxnew.c, src/gxxnew.h |
 | `0x41fdc0` | `sub_41FDC0` | 642 | `aim_throw` | src/gaim.c, src/gaim.h |
 | `0x420050` | `MatrixRotationY_420050` | 114 |  | src/gxx17.c, src/gxx17.h |
+| `0x4200d0` | `MatrixRotationAxis_4200D0` | 236 |  | src/gboss7.c, src/gboss7.h |
 | `0x4201c0` | `ChannelObj420__sub_4201C0` | 269 | `sh_qty_tint` | src/gshopp.c, src/gshopp.h |
 | `0x4202d0` | `T4202D0__Init_4202D0` | 88 | `sh_qty_ctor` | src/gminit.c, src/gminit.h |
 | `0x420330` | `ChannelObj420__Reset_420330` | 496 | `sh_qty_reset` | src/gshopp.c, src/gshopp.h |
@@ -369,6 +370,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4290a0` | `random_f_4290A0` | 112 |  | src/crandom.c, src/crandom.h |
 | `0x429130` | `Lerp_429130` | 48 | `random_range` | src/crandom.c, src/crandom.h |
 | `0x429160` | `sub_429160` | 189 | `ray_init` | src/gactmove.c, src/gactmove.h |
+| `0x429240` | `sub_429240` | 48 |  | src/gboss8a.c, src/gboss8a.h |
 | `0x429270` | `sub_429270` | 454 | `rand_cone` | src/geffect.c, src/geffect.h |
 | `0x429440` | `sub_429440` | 114 | `fx_rscale` | src/geffect.c, src/geffect.h |
 | `0x4294c0` | `sub_4294C0` | 1333 | `psys_init` | src/geffect.c, src/geffect.h |
@@ -984,10 +986,45 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x47efa0` | `sub_47EFA0` | 151 | `boss5_pick` | src/gboss5.c, src/gboss5.h |
 | `0x47f040` | `sub_47F040` | 6789 | `boss5_think` | src/gboss5.c, src/gboss5.h |
 | `0x480af0` | `rdata_ref_00480af0` | 4685 | `boss5_update` | src/gboss5.c, src/gboss5.h |
-| `0x481dd0` | `GoBoss8__ReleaseResources_481DD0` | 11 | `boss8_tex_lost` | src/gdevice.c, src/gdevice.h |
-| `0x482090` | `GoBoss8__InitTexture_482090` | 77 | `boss8_tex_reset` | src/gdevice.c, src/gdevice.h |
+| `0x481db0` | `fsin_481DB0` | 9 |  | src/gboss7.c, src/gboss7.h |
+| `0x481dc0` | `fcos_481DC0` | 9 |  | src/gboss7.c, src/gboss7.h |
+| `0x481dd0` | `GoBoss8__ReleaseResources_481DD0` | 11 | `boss7_tex_lost` | src/gdevice.c, src/gdevice.h |
+| `0x481de0` | `UpdateHierarchy_481DE0` | 110 |  | src/gboss7.c, src/gboss7.h |
+| `0x481e50` | `sub_481E50` | 255 |  | src/gboss7.c, src/gboss7.h |
+| `0x481f50` | `sub_481F50` | 308 |  | src/gboss7.c, src/gboss7.h |
+| `0x482090` | `GoBoss8__InitTexture_482090` | 77 | `boss7_tex_reset` | src/gdevice.c, src/gdevice.h |
+| `0x4820e0` | `sub_4820E0` | 72 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482130` | `sub_482130` | 337 |  | src/gboss7s.c, src/gboss7s.h |
 | `0x482290` | `PoolManager482290__Remove_482290` | 100 | `pool_free` | src/gobj.c |
+| `0x482310` | `sub_482310` | 1564 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482930` | `sub_482930` | 371 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482ab0` | `sub_482AB0` | 161 |  | src/gboss7.c, src/gboss7.h |
+| `0x482b60` | `GoBoss7__VectorDeletingDestructor_482B60` | 32 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482b80` | `GoBoss7__GoBoss7_482B80` | 78 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482bd0` | `sub_482BD0` | 174 |  | src/gboss7s.c, src/gboss7s.h |
+| `0x482c80` | `sub_482C80` | 455 |  | src/gboss7.c, src/gboss7.h |
+| `0x482e50` | `sub_482E50` | 866 |  | src/gboss7.c, src/gboss7.h |
+| `0x4831c0` | `GoBoss7__virtual_8_4831C0` | 18550 |  | src/gboss7.c, src/gboss7.h |
+| `0x487aa0` | `fsin_487AA0` | 9 |  | src/gboss8a.c, src/gboss8a.h |
+| `0x487ab0` | `fcos_487AB0` | 9 |  | src/gboss8a.c, src/gboss8a.h |
+| `0x487b00` | `sub_487B00` | 171 |  | src/gboss8.c, src/gboss8.h |
+| `0x487bb0` | `Pool_487BB0__Walk_487BB0` | 103 |  | src/gboss8.c, src/gboss8.h |
+| `0x487c90` | `sub_487C90` | 85 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x487cf0` | `sub_487CF0` | 242 |  | src/gboss8s.c, src/gboss8s.h |
 | `0x487df0` | `PoolManager487DF0__Remove_487DF0` | 100 | `pool_free` | src/gobj.c |
+| `0x487e70` | `sub_487E70` | 3260 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x488b30` | `sub_488B30` | 5727 |  | src/gboss8m.c, src/gboss8m.h |
+| `0x48a1d0` | `sub_48A1D0` | 917 |  | src/gboss8.c, src/gboss8.h |
+| `0x48a570` | `sub_48A570` | 418 |  | src/gboss8.c, src/gboss8.h |
+| `0x48a720` | `sub_48A720` | 573 |  | src/gboss8.c, src/gboss8.h |
+| `0x48a960` | `sub_48A960` | 854 |  | src/gboss8.c, src/gboss8.h |
+| `0x48acc0` | `sub_48ACC0` | 636 |  | src/gboss8.c, src/gboss8.h |
+| `0x48af40` | `sub_48AF40` | 303 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x48b070` | `GoBoss8__VectorDeletingDestructor_48B070` | 32 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x48b090` | `GoBoss8__GoBoss8_48B090` | 96 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x48b0f0` | `sub_48B0F0` | 146 |  | src/gboss8s.c, src/gboss8s.h |
+| `0x48b190` | `sub_48B190` | 7206 |  | src/gboss8a.c, src/gboss8a.h |
+| `0x48ce10` | `method_GoBoss8_virtual_8_48CE10` | 1783 |  | src/gboss8.c, src/gboss8.h |
 | `0x48d520` | `sub_48D520` | 351 | `boss_script_cmd` | src/gmisc.c, src/gmisc.h |
 | `0x48d730` | `Obj48D730__Clamp_48D730` | 30 | `emotion_expire` | src/gscr_act.c, src/gscr_act.h |
 | `0x48d750` | `Obj48D750__SetFields_48D750` | 33 | `emotion_set` | src/gscr_act.c, src/gscr_act.h |
@@ -1105,7 +1142,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x495a50` | `Obj495__Method_495A50` | 25 | `boss3_cmd` | src/gboss3.c, src/gboss3.h |
 | `0x495a90` | `Obj495__Method_495A90` | 25 | `boss4_cmd` | src/gboss4.c, src/gboss4.h |
 | `0x495ab0` | `Obj495__Method_495AB0` | 25 | `boss5_cmd` | src/gboss5.c, src/gboss5.h |
+| `0x495af0` | `Obj495__Method_495AF0` | 25 |  | src/gboss7s.c, src/gboss7s.h |
 | `0x495b10` | `Obj495__sub_495B10` | 24 | `boss7_moving` | src/gscr_obj.c, src/gscr_obj.h |
+| `0x495b30` | `Obj495__Method_495B30` | 25 |  | src/gboss8s.c, src/gboss8s.h |
 | `0x495b50` | `sub_495B50` | 34 | `scr_mesh_kill` | src/gscr_mesh.c, src/gscr_mesh.h |
 | `0x495b80` | `sub_495B80` | 34 | `sm_collides` | src/gscr_obj.c, src/gscr_obj.h |
 | `0x495bb0` | `sub_495BB0` | 65 | `scr_mesh_fade` | src/gscr_mesh.c, src/gscr_mesh.h |
@@ -1797,6 +1836,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e3250` | `anim_track_sample_4E3250` | 2349 |  | src/ranim.c, src/ranim.h |
 | `0x4e3b80` | `anim_pose_4E3B80` | 170 | `anim_pose` | src/ranim.c, src/ranim.h |
 | `0x4e3c30` | `sub_4E3C30` | 294 | `anim_points` | src/ranimstep.c, src/ranimstep.h |
+| `0x4e3d60` | `sub_4E3D60` | 173 |  | src/gboss8m.c, src/gboss8m.h |
 | `0x4e3e10` | `rs_mesh_end_4E3E10` | 105 | `rs_mesh_end` | src/rmesh.c, src/rmesh.h |
 | `0x4e3e80` | `rs_mesh_material_4E3E80` | 2397 | `rs_mesh_material` | src/rmesh.c, src/rmesh.h |
 | `0x4e4800` | `rs_draw_model_culled_4E4800` | 657 | `rs_draw_model_culled` | src/rmesh.c, src/rmesh.h |

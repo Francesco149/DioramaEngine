@@ -250,7 +250,7 @@ void tex_lost(void)
     if ((b = g_gobj.pool[GP_BOSS3].live[0])) boss3_tex_lost(b);       /* 0x4303aa */
     if ((b = g_gobj.pool[GP_BOSS4].live[0])) boss4_tex_lost(b);       /* 0x4303ba */
     if ((b = g_gobj.pool[GP_BOSS5].live[0])) boss5_tex_lost(b);       /* 0x4303cb */
-    if ((b = g_gobj.pool[GP_BOSS7].live[0])) boss8_tex_lost(b);       /* 0x4303dc */
+    if ((b = g_gobj.pool[GP_BOSS7].live[0])) boss7_tex_lost(b);       /* 0x4303dc */
     const int32_t n = (int32_t)g_gobj.pool[GP_XX].n;                   /* 0x559f84 */
     void **live = g_gobj.pool[GP_XX].live;                             /* 0x559f80 */
     for (int32_t i = n - 1; i >= 0; i--) {                             /* add esi, −1; js */
@@ -268,8 +268,8 @@ void boss2_tex_lost(void *boss) { g_gdevice_calls.lost_boss2(at(boss, 0x3a0)); }
 void boss3_tex_lost(void *boss) { g_gdevice_calls.lost_boss3(at(boss, 0x3b0)); }
 /* FUN_0047d940: GoBoss5's (+0x3A0: gboss5.h bs5_boss.mirror) */
 void boss5_tex_lost(void *boss) { g_gdevice_calls.lost_boss5(at(boss, 0x3a0)); }
-/* FUN_00481dd0: GoBoss8's (+0x800; no gboss8.h yet) */
-void boss8_tex_lost(void *boss) { g_gdevice_calls.lost_boss8(at(boss, 0x800)); }
+/* FUN_00481dd0: GoBoss7's (Galba-Roa, +0x800: gboss7s.h bs7s_boss.mirror; IDA's lead name says GoBoss8) */
+void boss7_tex_lost(void *boss) { g_gdevice_calls.lost_boss7(at(boss, 0x800)); }
 /* FUN_004a20c0: GoXx sub 26's (+0x160, gxx.h gxx_mirror) */
 void xx_tex_lost(void *xx) { g_gdevice_calls.lost_xx(at(xx, 0x160)); }
 
@@ -290,8 +290,8 @@ int32_t boss1_tex_reset(void *boss) { return BOSS_TARGET(reset_boss1, at(boss, 0
 int32_t boss2_tex_reset(void *boss) { return BOSS_TARGET(reset_boss2, at(boss, 0x3a0)); }
 /* FUN_00475650: GoBoss3's (+0x3B0) */
 int32_t boss3_tex_reset(void *boss) { return BOSS_TARGET(reset_boss3, at(boss, 0x3b0)); }
-/* FUN_00482090: GoBoss8's (+0x800; pool GP_BOSS7) */
-int32_t boss8_tex_reset(void *boss) { return BOSS_TARGET(reset_boss8, at(boss, 0x800)); }
+/* FUN_00482090: GoBoss7's (+0x800; pool GP_BOSS7; IDA's lead name says GoBoss8) */
+int32_t boss7_tex_reset(void *boss) { return BOSS_TARGET(reset_boss7, at(boss, 0x800)); }
 #undef BOSS_TARGET
 /* FUN_004a4550: GoXx sub 26's (+0x160): 64 × 64, 2.5 (.rdata 0x530cb8, twice), 0.01, 128 — as its set-up 0x4a7a30 */
 int32_t xx_tex_reset(void *xx)

@@ -32,7 +32,7 @@ typedef struct gdevice_calls {            /* one per retail call site (rhost: re
     void (*lost_boss2)(struct gxx_mirror *m);   /* 0x472a16 → 0x4b9cc0 (GoBoss2 +0x3A0) */
     void (*lost_boss3)(struct gxx_mirror *m);   /* 0x4754c6 → 0x4b9cc0 (GoBoss3 +0x3B0) */
     void (*lost_boss5)(struct gxx_mirror *m);   /* 0x47d946 → 0x4b9cc0 (GoBoss5 +0x3A0) */
-    void (*lost_boss8)(struct gxx_mirror *m);   /* 0x481dd6 → 0x4b9cc0 (GoBoss8 +0x800; pool GP_BOSS7, as tex_rehook) */
+    void (*lost_boss7)(struct gxx_mirror *m);   /* 0x481dd6 → 0x4b9cc0 (GoBoss7 = Galba-Roa +0x800: gboss7s.h mirror; pool GP_BOSS7, as tex_rehook) */
     void (*lost_xx)(struct gxx_mirror *m);      /* 0x4a20c6 → 0x4b9cc0 (GoXx sub 26 +0x160) */
     /* 0x4d8560 */
     HWND (WINAPI *desktop)(void);                         /* 0x4d8613 → [0x52b328] GetDesktopWindow (depth 0x10) */
@@ -51,7 +51,7 @@ typedef struct gdevice_calls {            /* one per retail call site (rhost: re
                                            * 0x4b9e00 (GoBoss1 +0x4A0: 512, 512, 16, 16, 0.01, 128) */
     int32_t (*reset_boss2)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x472a77 (+0x3A0) */
     int32_t (*reset_boss3)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x475687 (+0x3B0) */
-    int32_t (*reset_boss8)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x4820c7 (+0x800) */
+    int32_t (*reset_boss7)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x4820c7 (+0x800) */
     int32_t (*reset_xx)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);      /* 0x4a4581 (GoXx
                                            * +0x160: 64, 64, 2.5, 2.5, 0.01, 128) */
 } gdevice_calls;
@@ -70,13 +70,13 @@ void boss1_tex_lost(void *boss);          /* FUN_0046f500 (thiscall; a tail jump
 void boss2_tex_lost(void *boss);          /* FUN_00472a10 */
 void boss3_tex_lost(void *boss);          /* FUN_004754c0 */
 void boss5_tex_lost(void *boss);          /* FUN_0047d940 */
-void boss8_tex_lost(void *boss);          /* FUN_00481dd0 */
+void boss7_tex_lost(void *boss);          /* FUN_00481dd0 */
 void xx_tex_lost(void *xx);               /* FUN_004a20c0 */
 int32_t boss1_tex_reset(void *boss);      /* FUN_0046f650 (thiscall: the device reset — 0x430270; EAX the target's HRESULT or
                                            * the texture) */
 int32_t boss2_tex_reset(void *boss);      /* FUN_00472a40 */
 int32_t boss3_tex_reset(void *boss);      /* FUN_00475650 */
-int32_t boss8_tex_reset(void *boss);      /* FUN_00482090 */
+int32_t boss7_tex_reset(void *boss);      /* FUN_00482090 */
 int32_t xx_tex_reset(void *xx);           /* FUN_004a4550 */
 uint8_t eng_mode_set(uint8_t windowed);   /* FUN_004cfb10 (cdecl; AL 0x4d3c20's, unread) */
 uint8_t swap_btn_poll(void);              /* FUN_004d3c20 (AL; cdecl, its two arguments unread) */

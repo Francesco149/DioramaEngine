@@ -41,7 +41,7 @@ static void rep_gd(hframe *f)
     case H_GD_B2_LOST: boss2_tex_lost(o); break;
     case H_GD_B3_LOST: boss3_tex_lost(o); break;
     case H_GD_B5_LOST: boss5_tex_lost(o); break;
-    case H_GD_B8_LOST: boss8_tex_lost(o); break;
+    case H_GD_B7_LOST: boss7_tex_lost(o); break;
     case H_GD_XX_LOST: xx_tex_lost(o); break;
     case H_GD_MODE_SET: f->r_eax = (f->r_eax & ~0xffu) | eng_mode_set((uint8_t)a[0]); break;
     case H_GD_SWAP_BTN: f->r_eax = (f->r_eax & ~0xffu) | swap_btn_poll(); break;

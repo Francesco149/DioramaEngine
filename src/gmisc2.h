@@ -86,7 +86,7 @@ typedef struct gmisc2_calls {             /* one per retail call site (rhost: re
     void (*tex_boss3)(void *boss);        /* 0x430306 → 0x475650 (depth 0) */
     void (*tex_boss4)(void *boss);        /* 0x430317 → 0x4787c0 (depth 0) */
     void (*tex_boss5)(void *boss);        /* 0x430327 → 0x47da60 (depth 0) */
-    void (*tex_boss8)(void *boss);        /* 0x430338 → 0x482090 (depth 0) */
+    void (*tex_boss7)(void *boss);        /* 0x430338 → 0x482090 (depth 0) */
     void (*tex_xx)(void *xx);             /* 0x43035a → 0x4a4550 (thiscall on a GoXx of sub 26; depth 8) */
     /* 0x4dc250 (push ebp; and esp, ~7; sub 10h; 4 pushes) */
     void (*purge_model)(rc_rec *r);       /* 0x4dc30f → 0x4e7fc0 (thiscall: the model record's +4 released; depth 0x20) */

@@ -66,7 +66,7 @@ static void rh_b2(void *o) { boss2_tex_reset(o); }
 static void rh_b3(void *o) { boss3_tex_reset(o); }
 static void rh_b4(void *o) { boss4_tex_reset(o); }
 static void rh_b5(void *o) { boss5_tex_reset(o); }
-static void rh_b8(void *o) { boss8_tex_reset(o); }
+static void rh_b7(void *o) { boss7_tex_reset(o); }
 static void rh_xx(void *o) { xx_tex_reset(o); }
 gmisc2_calls g_gmisc2_calls = {
     m2_new, main2_open, no_ctx, no_stats, ta_unlocked, m2_new, main2_open,
@@ -76,7 +76,7 @@ gmisc2_calls g_gmisc2_calls = {
     port_pick_fn, script_start,
     no_text_init,
     ext_replace, unpack_load, scene_file_free, scene_file_free,
-    rh_b1, rh_b2, rh_b3, rh_b4, rh_b5, rh_b8, rh_xx,
+    rh_b1, rh_b2, rh_b3, rh_b4, rh_b5, rh_b7, rh_xx,
     no_model_free,
     gs_play_at, fx_spawn,
     game_reset, demo_end, music_fade,
@@ -416,7 +416,7 @@ int32_t effects_sl2_load(void)
 
 /* FUN_00430270: the scene's ten triangle lists' textures (0x5e6130 + 20k + 0x10) from the image slots 30, 31, 32, 15, 15, 33,
  * 34, 35, 36, 16 (0x5780d8 ..: 0x578060 + 4 × slot; retail's store order); each boss alive (pools 2..7: live[0] of 0x559d88,
- * 0x559dac, 0x559dd0, 0x559df4, 0x559e18, 0x559e3c — the last the lead's "GoBoss8" 0x482090, pool GP_BOSS7) re-hooks its
+ * 0x559dac, 0x559dd0, 0x559df4, 0x559e18, 0x559e3c — the last GoBoss7's 0x482090 — the lead's "GoBoss8" —, pool GP_BOSS7) re-hooks its
  * mirror target; each GoXx of sub 26 (pool 16: its count and list read once, last to first) its own */
 void tex_rehook(void)
 {
@@ -439,7 +439,7 @@ void tex_rehook(void)
     if ((b = g_gobj.pool[GP_BOSS3].live[0])) c->tex_boss3(b);          /* 0x430306 */
     if ((b = g_gobj.pool[GP_BOSS4].live[0])) c->tex_boss4(b);          /* 0x430317 */
     if ((b = g_gobj.pool[GP_BOSS5].live[0])) c->tex_boss5(b);          /* 0x430327 */
-    if ((b = g_gobj.pool[GP_BOSS7].live[0])) c->tex_boss8(b);          /* 0x430338 */
+    if ((b = g_gobj.pool[GP_BOSS7].live[0])) c->tex_boss7(b);          /* 0x430338 */
     const int32_t n = (int32_t)g_gobj.pool[GP_XX].n;                   /* 0x559f84 */
     void **live = g_gobj.pool[GP_XX].live;                             /* 0x559f80 */
     for (int32_t i = n - 1; i >= 0; i--) {                             /* add esi, −1; js */
