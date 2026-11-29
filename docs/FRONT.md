@@ -46,6 +46,21 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   `0x4678b0` ported (template forms `AS_SNAP8` / `AS_CLAMPZ`; quirk #79). Hybrid 1771 → 31/31 = pure; survey (31) 0 retail
   functions. **Gate record: `corpus --check --standalone` 31/31 PASS + PROVEN
   (196/196) at 13e4121 → `standalone_ready` = ready**; `corpus --check` 31/31; host tests 64.
+- ✅ PORT-DEBT triage + the class-(a) retirements (2026-11-29): every open row classed in `docs/port-debt.md`
+  (`docs/port-debt-triage.tsv`; decisions: the SEH rows, Steam / Galaxy, app.c — `docs/port-debt-notes.md`): 120 → 100 rows,
+  a 8 / b 53 / c 39. Ported (+41 rows, 1771 → 1812): GoActor states 46 (Majunun, AI 0x469bb0) / 73 (Olha on Moon Beach), state
+  61's AI 0x458ab0 (Ernst?) + the homing shots 0x4a96e0 / 0x4a89f0, GoXx subs 11 / 13 (Ericcil's Lightning) + 0x4afb30 /
+  0x4aed90, 24 / 29 / 32 + sub 2's trail draw 0x4a4dd0, the transition draw 0x442af0, the FPS readout 0x437440, the mirror
+  re-hooks on a device reset, funcid 278 0x42e600, the credits' start / end 0x40c0c0 / 0x40bda0 (+ record.ta2), the EAX
+  listener 0x4eee40.. (ini Reverb), the title's Catastrophe / Cancel picks, the pad's force-feedback effects 0x4edbe0 (any
+  gamepad), SSTP's detection 0x4ba200 / 0x406150 and the crash reporter 0x407310; the plain build's vtables / scene calls
+  wired to the ports. New scenarios (hybrid = pure on each): `title-modes`, `quit-title-reverb`, `quit-title-sstp`,
+  `quit-title-fps1` / `-fps2`, `ericcil-lightning` (sub 11 128 / sub 13 504 updates, 488 bolt draws), `leg-15`.
+- ☐ Class (a) left (no scenario): the late bosses' set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (legs 16+); a RuntimeError's
+  catch (rterror-report: the standalone aborts on a data error); SSTP's send 0x4ba4f0; VC9's atof; atan2 / fmod special
+  classes. Unverified ports (review only): Majunun / Olha 73, Ernst's AI, subs 24 / 29 / 32, the transition draw, the
+  re-hooks, funcid 278, the credits, the force feedback, the crash reporter; Lanaluna's actor summons need Nightmare or
+  < ½ HP at the slam (a save-patch scenario option would do it).
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

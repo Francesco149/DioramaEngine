@@ -96,8 +96,26 @@ def prev_sizes():
     return out, total
 
 
+def triage():
+    """docs/port-debt-triage.tsv (hand-maintained): (tag, retail VA) → (class, path)"""
+    out, path = {}, os.path.join(DOCS, "port-debt-triage.tsv")
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= 4:
+                out[(f[0], f[1].lower())] = (f[2], f[3])
+    return out
+
+
+CLASSES = {"a": "affects the standalone / hybrid on a reachable path", "b": "the port's own legacy build only",
+           "c": "unreachable in the shipped product, or cosmetic"}
+
+
 def render():
     ported, debts = scan()
+    tri = triage()
     hooks = hooked()
     ida = ida_table()
     carried, carried_total = prev_sizes()
@@ -132,9 +150,18 @@ def render():
     bad = [d for d in debts if d[1] not in KINDS]
     if bad:
         debt += [f"> ⚠️ unknown kind in: " + ", ".join(f"`{d[0]}` ({d[1]})" for d in bad), ""]
-    debt += ["| tag | kind | retail | where | what's missing |", "|---|---|---|---|---|"]
-    for tag, kind, va, where, what in sorted(debts, key=lambda d: d[3]):
-        debt.append(f"| `{tag}` | {kind} | `{va}` | {where} | {what} |")
+    cls = [tri.get((d[0], d[2].lower()), ("?", ""))[0] for d in debts]
+    debt += ["Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): " +
+             ", ".join(f"**{k}** {cls.count(k)} ({v})" for k, v in CLASSES.items()) +
+             (f", **untriaged** {cls.count('?')}" if "?" in cls else ""), ""]
+    debt += ["| class | tag | kind | retail | where | what's missing | path (who reaches it) — coverage |",
+             "|---|---|---|---|---|---|---|"]
+    for tag, kind, va, where, what in sorted(debts, key=lambda d: (tri.get((d[0], d[2].lower()), ("?",))[0], d[3])):
+        c, why = tri.get((tag, va.lower()), ("?", ""))
+        debt.append(f"| {c} | `{tag}` | {kind} | `{va}` | {where} | {what} | {why} |")
+    notes = os.path.join(DOCS, "port-debt-notes.md")
+    if os.path.exists(notes):
+        debt += ["", open(notes, encoding="utf-8").read().rstrip("\n")]
     front = open(os.path.join(DOCS, "FRONT.md"), encoding="utf-8").read()
     m = re.search(r"<!-- FRONT:BEGIN -->\n(.*?)<!-- FRONT:END -->", front, re.S)
     status = ["# Status", "", "> **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from",

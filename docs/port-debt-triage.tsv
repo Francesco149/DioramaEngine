@@ -1,0 +1,104 @@
+# PORT-DEBT triage (hand-maintained; tools/gen_port_ledger.py joins it into docs/port-debt.md by tag + retail VA).
+# class: a = changes the standalone / hybrid on a reachable path; b = the port's own legacy build only (build/diorama.exe,
+# src/app.c's shell: rhost binds retail's data / a hooked port there); c = unreachable in the shipped product, or cosmetic.
+# tag	retail	class	path (who reaches it) — coverage
+engine-ini	0x4068e0	b	app.c's shell only (rhost / product: gapp.c engine_ini, hooked)
+app-init	0x408180	b	app.c's shell only (gapp.c app_init calls gplatform.c platform_startup)
+app-steam	0x40a320	b	app.c's shell only (gapp.c app_init)
+app-flash	0x442810	b	app.c's shell only (gapp.c app_init → flash_layout on 0x579628)
+shutdown	0x40a820	b	app.c's shell only (gapp.c app_main → gquit.c gq_shutdown; scenarios quit-title / quit-menu)
+se-translator	0x4074a0	b	app.c's shell only (see se-translator-port)
+fmod-special	0x50bb34	a	any fmod with a zero / inf / NaN / denormal divisor (the class table's other handlers) — no scenario known to; callers' inputs are finite in the corpus
+atan2-special	0x50ba97	a	atan2 of zeros / inf / NaN (a zero vector's angle): fpatan answers IEEE's same values for zeros / inf; NaN payload / denormal handling may differ — corpus hybrid-equal (31 + 5)
+crt-seh-critsec	0x503784	c	the __except only fires on NT 5's STATUS_NO_MEMORY raise; NT 6+ reports by return value (product needs NT 6+)
+crt-watson-context	0x4fbd81	c	the invalid-parameter report (a CRT misuse = crash path); CONTEXT contents only feed the OS report
+crt-plain-defaults	0x52b47c	b	plain build scaffold (rhost binds the image's tables)
+crt-strnicmp	0x4fdf16	a	every _strnicmp (path / ini compares): body rebuilt from VC9 source; hybrid-equal on all scenarios (no divergence ever seen)
+crt-locale-defaults	0x56cd40	b	plain build scaffold (rhost: retail's "C" tables)
+crt-seh-vec	0x4fb264	c	only when a vector element's constructor throws (none of the game's element ctors throws)
+crt-seh-daz	0x504409	c	the __except fires only if ldmxcsr with DAZ faults: never on an SSE2 CPU (the product requires SSE2)
+crt-fdiv	0x5025f3	c	Pentium FDIV probe: IsProcessorFeaturePresent exists on every supported Windows; the fallback never runs
+crt-seh-start	0x4fc5dd	c	__except(_XcptFilter) around main: only an unhandled exception reaches it; retail installs no signal() handler (no import / caller), so _XcptFilter would pass it on = the same crash
+crt-seh-image	0x502cd0	c	the __try catches a fault reading the PE headers; the headers are retail's, mapped (never fault)
+crt-fassign	0x501b42	c	scanf's float assign: retail has no scanf / _input_l at all (functions_ida.tsv) — the table slot is never called
+crt-stdio-write	0x500462	c	_flsbuf / _write: callers are fprintf (0x408180's Galaxy catch, the Steam / Galaxy glue — DLLs hidden in the product), printf (0x4074a0: crash only) and sprintf's string FILE (count 0x7fffffff: never flushes)
+crt-seh-thread	0x4fd2c7	c	as crt-seh-start, for the sound thread: only an unhandled exception
+crtm-x87	0x4fa9e0	c	the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1)
+actor-tint-range	0x452f47	b	rhost / product read the table at its VA (= retail's overread); the plain build's table is 0 past 3
+sstp-send	0x4ba4f0	a	start-up failure + [kernel] SSTPEnable=1 + an SSTP host (ukagaka mascot) running: the port answers failed → the crash reporter (gsstp.c) takes the text instead — no scenario
+se-translator-port	0x4074a0	c	the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash)
+gaudmgr-lock	0x52a840	b	plain build: atexit not registered (rhost / product: gteardown.c, hooked)
+gboot-calls	0x406210	c	Steam's connection state (Steam only: hidden in the product) and the heap touch 0x4cfc20 (NT 5 and older only)
+rc-calls	0x4e7ff0	b	plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left)
+credits-calls	0x4c1230	c	Steam's leaderboard upload at the credits' end: Steam only (hidden)
+gdamage-calls	0x42a260	b	plain build (rhost: gmisc2.c particle_hit_start, hooked)
+dl-calls	0x4c1f00	b	plain build has no refs (rhost: gdata.c ports, hooked)
+dispatch-calls	0x499cb0	b	plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80)
+emotion-kind-range	0x48d859	c	a GoEmotion kind past 3: kinds come from fixed script data (0..3 only)
+map-change-start	0x43dcb0	b	plain build (rhost: gmisc.c, hooked)
+mkdirs-copy	0x4c7740	c	a save path over 259 characters (retail overruns its /GS cookie: a crash); no real AppData path is that long
+pause-calls	0x49ba10	b	plain build (rhost: gmisc.c main2_new / main2_open, hooked)
+gini-calls	0x4093b0	c	string::erase on a self-assignment and the CIniFile throws: only a malformed ini (hand-edited) — no shipped / tool-written ini reaches it
+gini-line	0x4c7a00	c	an ini line over 1 KB (hand-edited): retail overruns its frame
+gini-str	0x4c8ca0	c	a trailing '\' with escapes in an ini string (hand-edited): retail reads frame padding
+diff-mul-range	0x440760	c	difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway)
+ctor-unwind	0x43fac0	c	a window's constructor throwing (none does)
+bgm-calls	0x4d50a0	b	plain build (rhost: gaudio.c, hooked)
+bgm-missing	0x43dfa0	c	an unknown music id: never with the game's data
+gload-calls	0x4d54f0	b	plain build (rhost: hooked ports)
+mapload-calls	0x498350	b	plain build (rhost: hooked ports)
+gminit-calls	0x4eddd0	b	plain build (rhost: gquitdev.c, hooked)
+static-teardown	0x529ed0	b	plain build (rhost: gteardown.c, hooked)
+wg-calls	0x4c03c0	b	plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden)
+gmisc2-calls	0x4df590	b	plain build (rhost: the text object's port, hooked)
+mi-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
+ml-tables	0x52db58	b	plain build lacks the .rdata/.data transcriptions (rhost reads retail's)
+ml-calls	0x43c3d0	b	plain build (rhost: gsave.c / gcache.c, hooked)
+gmpanel-calls	0x4d56f0	b	plain build (rhost: hooked ports)
+profile-legacy	0x4f1100	c	NT 4 / 5 and Win9x profile paths: the product needs NT 6+
+platform-galaxy-eh	0x408395	c	Galaxy.dll present only: the product hides it (decision: not worth porting while hidden)
+platform-glue	0x4c1510	c	steam_api.dll / Galaxy.dll present only: the product hides both (decision: not worth porting while hidden)
+plitem-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
+exit-script	0x490b30	b	plain build (rhost: gmisc.c GoScript ctor / init, hooked)
+save-calls	0x4c72b0	b	plain build has no refs (rhost: gsave.c / gpath.c, hooked)
+gscr-steam	0x4c00d0	c	the achievements' unlock: Steam / Galaxy flags only (hidden)
+scr-obj-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
+scr-obj-calls	0x46fb10	a	the late bosses' constructors / set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (GoBoss6..8: the Ark) are unported; the standalone stops there — no scenario yet (legs 16+)
+scr-sys-calls	0x43dcb0	b	plain build (rhost: hooked)
+scr-sys-calls	0x4c00d0	c	the achievements' unlock (Steam / Galaxy only: hidden)
+scrwin-calls	0x49a0f0	b	plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked)
+dialog-new-calls	0x4df590	b	plain build (rhost: the text object's port, hooked)
+scrxx-calls	0x4e7f80	b	plain build (rhost: hooked ports)
+script-calls	0x490b30	b	plain build (rhost: gmisc.c, hooked)
+script-missing	0x43ea52	c	a missing script file: never with the game's data
+svm-calls	0x4c03c0	c	the interpreter's Steam / Galaxy stats report (hidden; rhost: whited out)
+shop3-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
+crt-atof	0x4fbc08	a	gtables.c's table tokens at every boot (all scenarios: hybrid-equal) — mingw's msvcrt atof, not VC9's _fltin2; may differ only on a decimal's last-bit rounding
+tables-calls	0x440c00	b	plain build (rhost: hooked ports)
+ctor-unwind	0x499520	c	GoMesh's constructor throwing (it never does)
+demo-calls	0x4f87fa	b	plain build (rhost: hooked ports)
+dialog-calls	0x49a750	b	plain build (rhost: gmisc2.c dialog_pick, hooked)
+dialog-new-calls	0x4df590	b	plain build (rhost: the text object's port, hooked)
+wndzzz-calls	0x498440	b	plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only)
+ta-calls	0x440b30	b	plain build (rhost: hooked ports)
+xx1-calls	0x4c03c0	b	plain build (rhost: gplatform.c, hooked; Steam hidden)
+xx26-calls	0x4ba010	b	plain build (rhost: gboss1.c mirror pass, hooked)
+proj-caps-range	0x4b409d	c	difficulty past 3: never (0..2)
+pacer-lag-hook	0x4d3bf0	b	plain build (rhost: hooked port)
+cap-difficulty-range	0x445995	c	difficulty outside 0..2: never
+price-difficulty-range	0x445973	c	difficulty past 2: never
+models-range	0x4287be	c	a model id ≥ 200: fixed data stays below
+effect-calls	0x426e10	b	plain build (rhost: gdtor.c effect_check, hooked)
+input-setup	0x4d0670	b	plain build (rhost: gboot.c devices, hooked)
+save-difficulty-range	0x41d9b1	c	a save's difficulty past 2: never
+menu-grids	0x558738	b	plain build lacks the .data grids (rhost reads retail's)
+save-difficulty-range	0x41cc78	c	difficulty past 2: never
+shop-grids	0x559960	b	plain build lacks the .data grids
+sword-table	0x558280	b	plain build lacks the .data records (game text)
+upgrade-texts	0x52d568	b	plain build lacks the .rdata texts (game text, never committed)
+rs-filter-range	0x4e1880	c	ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8)
+rterror-report	0x4c4420	a	a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario
+rs-lights-range	0x4dae80	c	a light count past the block: never
+subst-lone-lead	0x447270	c	a text ending in a lone SJIS lead byte: not in the game's data
+crt-atof	0x4fbc08	a	the markup's number tokens (str_parse_ints) as text is shown — hybrid-equal on every scenario so far; as gtables.c's
+new-handler	0x4cfc00	b	plain build (rhost: gsystem port, hooked)
