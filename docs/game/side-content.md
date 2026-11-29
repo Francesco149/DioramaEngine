@@ -42,6 +42,13 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
   Lucky Silver Coin (item 31) + 120 G. Rehdan was already map 9 "Village Attacked" when Adol came back after the Zemeth scene
   (§12.9) + Carmine (which one triggers it: not isolated), so Toksa must come before §12.9. Black Tabula (#7): `walkthrough.md` §12 [RD leg11].
 
+- [RD leg16] #8 done: Emelas Armor (item 15) for 100,000 Emel (`mechanics.md` §2a [RD leg16]). **"For the Hoard" does NOT
+  hold** with what Adol owns: never held Kite Shield (7), Ring Mail (11), Breast Plate (13) (Rose: 4,600 + 670 + 6,200 G);
+  owned Buckler, Round, Rehdan, Galba, Emelas Shield, Hard Leather, Banded Mail, Galba / Emelas Armor. Not bought (the gold
+  went to Seeds); also the Emelas Crown / Guards (Gaposasura / Deadollon) are not owned. #9: 2 Seeds bought (40,000 G) + 1
+  from Kishgal 44 → MaxHP +15. §2: **Piana-Pullus done** (Emelas Gloves); Gaposasura, Deadollon, Majunun skipped (at Lv49+
+  they pay 472 / 965 / ~200 Exp — `mechanics.md` §3 [RD leg16]).
+
 ## 2. Optional bosses (after the first Kishgal run, before Wyvern Corridor's point of no return)
 Gaposasura → **Emelas Crown** · Piana-Pullus → **Emelas Glove** · Deadollon → **Emelas Guard** · **Majunun** (needs
 Lv57–60 + all Lv11 swords; Ruins 4-pillar room) → 3 Capla Water + the Eldian Orb chest is in its room. Details `bosses.md`.

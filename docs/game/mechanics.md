@@ -135,6 +135,29 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 - Guide levels: ~4 for boss 1, 8 Geis, 20 Zonplas, 25 Ud-Meiyu, 38 mid-game, 50 final, 57–60 Majunun [ABF].
   "You WILL have to grind" [ABF].
 
+- [RD leg16] **A kill's Exp, in full** (0x46c980 / 0x46c8d0; enemy stats 0x42f5e0): enemy level = its enemyinfo record
+  (0x578a9c + 0x108·(kind − 14)) **+0xE8**, fixed per kind (not per map); its Exp = 2^((rec +0xDC − 50) / 20) × (10·(lv − 1) +
+  15) (the curve 0x578ae0 / 0x578ae4 = 15 / 605); the kill pays that × **1.2^min(3, enemy lv − Adol lv)** above, **÷ 2^(Adol lv −
+  enemy lv)** below (pcurve 0x578aa0 +0x1C 1.2, +0x18 2.0), × the equipment's Exp multiplier **0x5799e4** (1.5 with the
+  Starlight Medal, else 1), floored. Bosses have rec +0xDC = 140 (×22.6): kind 39 Piana-Pius Lv35 (8,032), **kind 79
+  Deadollon Lv45 (10,296)**, **kind 80 Piana-Pullus Lv49 (11,200)**, **kind 81 Gaposasura Lv44 (10,071)**, kind 72 Lv50 (only
+  in debug map 219), kind 58 Kishcarin Lv45 (+0xDC 100: 2,573); kind 57 = Majunun's Lv60 (+0xDC 50: 605). Highest regular
+  foes before the Ark: Lv47 (kinds 62 / 63 in 51 and 53). Kinds 76–78 are Lv50 but placed by no .SCT (spawned in the Ark?).
+  The boss HP formula checks: 2^((+0xC8 − 50)/20) × (60 + 340·(lv − 1)/59) = 952 Pullus, 1,774 Deadollon, 2,462 Gaposasura.
+- [RD leg16] **Drops** (0x454a00): each id of the record's +0x50 list (8, −1 none) with rate +0x70 (float, %) × (1 + 0.1 ×
+  the player's pstats +0x10 (6 at Lv43–50 with the Lucky Silver Coin: ×1.6)) × (1 + min(0.05 × juggle, 0.5)) > rand % 100.
+  Emel items 68–72 = 1 / 5 / 30 / 150 / 800 Emel, picked up by walking over them (× 0x5799e8, 1.0). Bombs: 800 Emel 36 %,
+  Honey 50 %; kind 63: 800 Emel 50 %; kind 47: 800 Emel 30 %; kind 48: 150 Emel 100 % + 80 %, Herb 2 %.
+- [RD leg16] **Lv11 = 100,000 Emel per sword** (Leav's list at Lv10: `Next 100000` on all three; Normal). Not bought.
+- [RD leg16] **Emelas Armor**: Leav's first talk with ≥ 100,000 Emel goes straight to `…you seem to have quite a lot of
+  emel with you.` → `Give her the emel?` (`All right.` / `Sorry...`) → ~300 frames → `Obtained Emelas Armor.` (item 15;
+  Emel −100,000) → her menu. Worn (armour list `R` ×1 from Galba): DEF 253 → 261, MaxHP 352 → 387.2 (+10 %).
+- [RD leg16] **Emelas Gloves** (item 38, Pullus's chest): accessory grid index **10**; STR +5 / DEF +5 (282 → 287, 261 → 266).
+  The Starlight Medal = grid index **8**. Seeds of Vitality (Kevin, 20,000 G, buy-list row 5): 3 used (one from 44's chest)
+  → MaxHP 387.2 → 403.7 (bonus 0x579aac 10 → 25).
+- [RD leg16] **Sell** at Croix: `Buy/Sell` → panel `D` (tx_cur 1) → Z → the held-item grid (Chito first) → Z → Z = sold
+  (Chito Nut 15 G). Croix answered facing `UR` from (2.75, 6.94) this time (no greeting).
+
 ## 4. Status ailments [F815][ABF items]
 | ailment | visual / effect | prevent (accessory) | cure item |
 |---|---|---|---|

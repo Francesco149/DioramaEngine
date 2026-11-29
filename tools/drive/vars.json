@@ -702,5 +702,17 @@
  "egfull": {
   "expr": "s32(0x57a0e0)",
   "note": "Ericcil gauge full flag (0x57a0d8 [2]); 1 = C casts Lightning [RD lightning]"
+ },
+ "bombs_left": {
+  "expr": "(1 if (u32(0x559d38+0xc) > 0 and s32(u32(u32(0x559d38+8)+0)+0x164) == 44 and f32(u32(u32(0x559d38+8)+0)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 44 and f32(u32(u32(0x559d38+8)+4)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 44 and f32(u32(u32(0x559d38+8)+8)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 3 and s32(u32(u32(0x559d38+8)+12)+0x164) == 44 and f32(u32(u32(0x559d38+8)+12)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 4 and s32(u32(u32(0x559d38+8)+16)+0x164) == 44 and f32(u32(u32(0x559d38+8)+16)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 5 and s32(u32(u32(0x559d38+8)+20)+0x164) == 44 and f32(u32(u32(0x559d38+8)+20)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 6 and s32(u32(u32(0x559d38+8)+24)+0x164) == 44 and f32(u32(u32(0x559d38+8)+24)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 7 and s32(u32(u32(0x559d38+8)+28)+0x164) == 44 and f32(u32(u32(0x559d38+8)+28)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 8 and s32(u32(u32(0x559d38+8)+32)+0x164) == 44 and f32(u32(u32(0x559d38+8)+32)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 9 and s32(u32(u32(0x559d38+8)+36)+0x164) == 44 and f32(u32(u32(0x559d38+8)+36)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 10 and s32(u32(u32(0x559d38+8)+40)+0x164) == 44 and f32(u32(u32(0x559d38+8)+40)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 11 and s32(u32(u32(0x559d38+8)+44)+0x164) == 44 and f32(u32(u32(0x559d38+8)+44)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 12 and s32(u32(u32(0x559d38+8)+48)+0x164) == 44 and f32(u32(u32(0x559d38+8)+48)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 13 and s32(u32(u32(0x559d38+8)+52)+0x164) == 44 and f32(u32(u32(0x559d38+8)+52)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 14 and s32(u32(u32(0x559d38+8)+56)+0x164) == 44 and f32(u32(u32(0x559d38+8)+56)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 15 and s32(u32(u32(0x559d38+8)+60)+0x164) == 44 and f32(u32(u32(0x559d38+8)+60)+0xd8) > 0) else 0)",
+  "note": "Kishgal 44 bomb farm: live kind-44 bombs (CAST_M400, 79 HP, Lv46, Exp 465, 260 G) with HP > 0 among the first 16 actor-pool slots; 6 after a respawn (44's N door \u2192 46 \u2192 back) [RD leg16]"
+ },
+ "mirror_zeme": {
+  "expr": "s32(0x579ac8 + 4*48) >= 1",
+  "note": "item 48 'Mirror of Zeme' held (count -1 never held -> 1): 'Received Mirror of Zeme.' from Olha at the N end of 56 Wyvern Corridor after answering 'I'm ready.' (Kishgal 15.9; the same scene sets flag 252 = 0x579eb8 and flag 110 = 0x579c80) [RD leg16b f53582-53796]"
+ },
+ "saved_leg16": {
+  "expr": "s32(0x572e48+0xA8*2) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*2+0x78) == 0x206b7241 and s32(0x572e48+0xA8*2+4) >= 50 and s32(0x579ac8+4*48) >= 1",
+  "note": "save No.35 (page byte 0x5b2814 == 4 = page 5, row 3: summaries 0x572e48 + 0xA8*2) valid (+0) with place 'Ark of Napishtim - Base' (+0x78 starts 'Ark ' = 0x206b7241), Lv >= 50 (+4), and the Mirror of Zeme held: leg 16's end save, the Ark Base monument (196, save_00 (-9, y4, 3); save facing L from ~(-6.9, 2.9)) = the first monument after the Wyvern Corridor's point of no return [RD leg16b f62324]"
  }
 }

@@ -628,8 +628,45 @@ Ruined City of Kishgal → the Ark of Napishtim.
   `R` from ≈(2.4, 5.0): list opens on No.31, `D`, Z → **No.32 `Kishgal - Wyv. Corridor`**. 56 lists no other exit (the way
   N is the point of no return).
 
+- [RD leg16] **CORRECTION §15.8 "Lv50 on the bombs"**: not reachable that way. A kill's Exp ÷ **2** per level Adol is above
+  the enemy (pcurve 0x578aa0 +0x18 `exp_dn` = 2.0, +0x1C `exp_up` = 1.2, ≤ 3 levels; `mechanics.md` §3 [RD leg16]); bombs
+  are **Lv46** (465 Exp): with the Starlight Medal (×1.5) a bomb pays 1,004 at Lv44, 837 at Lv45, 697 at Lv46, **348 at Lv47,
+  174 at Lv48, 87 at Lv49**. Kishgal's other foes are Lv44–47 (51's kind 63 / 62: Lv47, 335). What got Adol to Lv50: bombs
+  to just under Lv48 (336,406 / 336,846), then **Piana-Pullus** (Lv49, 11,200 Exp: +24,192 at Lv47 → Lv49 in one kill;
+  `bosses.md` [RD leg16]), then 5,400 Exp of Lv49 bombs / kind 63 (~60 kills). Wear the **Starlight Medal** (item 36, owned
+  since the Romun Fleet; accessory grid index 8) for the whole farm: Exp × 1.5 (0x5799e4).
+- [RD leg16] **The bomb farm's Emel = pickups**: a kill drops 800-Emel crystals (item 72) with the record's rate × (1 + 0.1 ×
+  the player's stat +0x10: 6 → ×1.6): bombs 36 % → 58 %, kind 47 blades 30 %, kind 63 50 %, kind 48 150-Emel ×2 near-certain;
+  they lie on the floor (GoXx pool 16, sub 1, +0x178 the item id) and fade (~690 frames): walk over them. A cycle that
+  only killed got ~800 Emel; killing + walking to each crystal (nearest first) ~1,200–3,200 per 6-bomb cycle (~1,000–1,900
+  frames). 57,431 → 109,431 Emel and Lv43 → 50 over ~50,000 frames of farming (legs 16 + 16b). Bombs that blow themselves
+  up pay nothing. `bombs_left` (vars.json) = live bombs; respawn as leg 14 (N door → 46 → `D`).
+- [RD leg16] **44's Seed of Vitality** (leg 14's open chest, BOX1 (15, y8, 17) on the y9 plateau): reached from 45's top exit
+  (arrival (35.5, y8, 12)) by a scored search (`-py*3 - |px-8|`, settle 20) that walked W onto the plateau (13, y9, 16.4) —
+  the plateau joins the E terrace (x 21–30) at its N end. A blade (kind 47) stands on the chest: kill it first. Taken (Z
+  facing `D` from (14.7, 18.5)); the `Obtained` popup holds the count until a later Z closes it.
+- [RD leg16] **45's top → 44's bomb floor by plain walks** (~650 frames): from the arrival (35.5, y8, 12) `rd walk` (25, −2)
+  → (34, −2) (the E ramp down, `abc` on the walk map) → (34, −7) → (18, −7.5) → (17, 6) (the y5 strip N) → (8, 6) (the
+  `gf` ramp down to y1). Midpoint → 44 = 50's lift (`Operate the device?` from (0, −0.7) → 49) → 48 → 47 (a search
+  through the blades' corridor, ~1,900 frames) → 45 (a scored climb, ~1,000–1,450) → 44.
+- [RD leg16] **51 (the kind-63 room by the Midpoint) as a farm**: kind 63 (229 HP, Lv47) hits ~64 and knocks Adol back;
+  at Lv43 a frontal combo did 0; at Lv49 (STR 279) a search got a kill per ~100–500 frames for ~100 HP each — worse than the
+  bombs per Exp, but the Midpoint monument (walk in = full heal) is one exit away and Explosion (`C`) hits several.
+- [RD leg16] **§15.9 in maps**: 56's corridor N (x ≈ 0; the stairs at z 39–44 are narrow, steer to x 0) to the platform
+  (0, y6, 64.5) → `U` + Z: `A vast empty space…` → Olha (~1,400 frames of Z) → `Are you certain that you're ready?`
+  (`I'm ready.` / `Not yet.`; cursor on ready) → the Wyvern Guide scene → **`Received Mirror of Zeme.`** (item 48,
+  `mirror_zeme`; flags 252 + 110 set) → Geis joins → the ride = map **57 "Dragon Corridor Loop"** (~1,900 frames of text),
+  back to 56 (Olha: `Alma... Mother...`) → **196 "Napi Ark Base"** (~4,500 frames from the answer). Olha warns: no way
+  back, no sword tempering in the Ark. No save is offered between the question and the Ark.
+
 ## 16. The Ark of Napishtim (final)
 1. Walk straight → 💎 **Seed of Power** (right). 💾 left. N → ⚔ **#14 Galba-Roa** (2 phases).
 2. Lift → 💎 Capla Water (right), 💾 (left) → ⚔ **#15 Ernst**.
 3. Save at the last monument if needed; up the stairs → ⚔ **#16 The Ark of Napishtim** (central shaft). → ending (achievement "The Ark Lost").
 4. Post-clear: what unlocks (Nightmare? Time Attack? NG+?) — `side-content.md` §6–7; save-after-clear prompt: unknown — confirm in state.
+- [RD leg16] **196 "Napi Ark Base"** (arrival (0, y1, 0); a camera scene, then Adol at (−1, −23.5) with Geis (`This looks
+  like the entrance...`, ~3,000 frames before control). Monument save_00 (−9, y4, 3) on the left ledge: a search reached
+  (−6.9, y5, 2.9); save facing `L` (+Z) → the list opens on page 5 → **No.35 `Ark of Napishtim - Base`** (`saved_leg16`).
+  The **Seed of Power** chest BOX1 (9, y4, 3) on the right ledge was NOT opened (leg 17's). Exit N → 197 "Before Dragon
+  Knight" (z 31–38). Ark maps: 196–206 (`rd map R names --lo 196 --hi 206`: 199 Dragon Knight Boss, 204 Throne Fight,
+  206 Sacred Fight).

@@ -131,3 +131,11 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   −25, avoid ≤ 60–100 HP loss, `--hold 40`, cell with the boss height and offset; 4 Herbs used (V between steps).
   Kill: flag **260** (0x579ed8, `piana_done`) + boss_on → 0 on the same frame, flag 261 the next. The minions give 298
   Exp each when they die to Adol (half the formula's 596: unexplained) — not a usable grind.
+- [RD leg16] **Piana-Pullus** (98 "Beehive", the same arena; route Wing → Limewater `Entrance` 162 → S → 94 → 92 → N 93 →
+  W 97 → 98, ~5,500 frames): a **plain actor, kind 80 CAST_M760** (live[1]; run-local `pullus`), **952 HP, STR 288, DEF 269,
+  Lv49, Exp 11,200** (boss_on 1 on entry). Bees as Pius's (~80–108 a blast; idling 300 frames cost 300 HP). It hovers at
+  y5 out of reach, comes down to y ≈ 1.2–1.6 every few hundred frames. Won at **Lv47 / STR 260** (Brillante Lv10, gauge full
+  on entry) in **~1,300 frames** (f6051 → f7349, leg16b): the first search's **Explosion** (`C*3`) took 952 → 609 in 107
+  frames, a second hit → 426, combos / thrusts while low → 286 → 252 → 42 (a ~210 hit) → 0; survival searches (`goal y <
+  1.7 or +300 frames`, avoid HP loss) while it hovered; one Blue Potion. Kill = **+24,192 Exp at Lv47** (×1.44 ×1.5) → Lv49.
+  Then BOX2 (2.8, y0, 11) next to the Bell's chest = **`Obtained Emelas Gloves.`** (item 38; Z facing `U` from (2.6, 8.4)).
