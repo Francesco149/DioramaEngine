@@ -833,8 +833,9 @@ REPLACE_HOOKS += ["gi_item56", "gi_credits", "gi_chan_text", "gi_hit_pools", "gi
 REPLACE_HOOKS += ["xx_line_update", "xx_aura_update", "xx_expire_update", "xx_homing_draw"]  # xx-24-29-32
 
 REPLACE_HOOKS += ["boss1_tex_reset", "boss2_tex_reset", "boss3_tex_reset", "boss8_tex_reset", "xx_tex_reset",
-                  "transition_draw", "fps_draw", "ini_user_path", "ini_sukumizu"]  # draws-misc (rh_dmisc.inc)
+                  "transition_draw", "fps_draw", "ini_sukumizu"]  # draws-misc (rh_dmisc.inc)
 REPLACE_HOOKS += ["credits_start", "credits_end", "credits_tick", "ini_path", "ta2_records_save", "pacer_elapsed_ms"]  # endgame
+REPLACE_HOOKS += ["title_pick_cata", "title_diff_again", "title_back", "pad_fx_create", "pad_fx_desc"]  # the title's Catastrophe / Cancel picks (rh_gmisc2.inc)
 
 
 def standalone_hooks():

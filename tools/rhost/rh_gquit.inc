@@ -7,6 +7,7 @@
  * listeners 0x4bef20 at 0x40a820's depth 0x158. Imports through retail's IAT (PostMessageA read at each call: rhost's
  * override), Steam / Galaxy through their delay-load slots, the CRT's free / _aligned_free / sprintf: the ports. */
 #include "gquit.h"
+#include "gsstp.h"
 #include "crt_core.h"
 #include "crt_stdio.h"
 #define GC_GQ_BASE 0x51000u               /* the package's own context kinds (outside rh_hooks.c's GC_ enum) */
@@ -49,8 +50,19 @@ static void b_gq_steam_shutdown(void) { g_gqg[2]++; SLOT(gq_v_fn, 0x56ec58u)(); 
 static void *b_gq_galaxy_get(void) { g_gqg[3]++; return SLOT(gq_p_fn, 0x56ec38u)(); }
 static void b_gq_galaxy_reset(void) { SLOT(gq_v_fn, 0x56ec40u)(); }
 static BOOL WINAPI b_gq_post(HWND w, UINT m, WPARAM wp, LPARAM lp) { return SLOT(__typeof__(g_gquit_calls.post), 0x52b358u)(w, m, wp, lp); }   /* [0x52b358] PostMessageA */
+static void gsstp_bind(void)
+{
+#define GS_IAT(f, va) g_gsstp_calls.f = *(__typeof__(g_gsstp_calls.f) *)(uintptr_t)(va)
+    g_gsstp.port = (uint32_t *)(uintptr_t)0x56ec88u;
+    g_gsstp.addr = (char *)(uintptr_t)0x56ec8cu;
+    GS_IAT(open_mutex, 0x52b154u); GS_IAT(close, 0x52b240u); GS_IAT(find, 0x52b304u); GS_IAT(create, 0x52b23cu);
+    GS_IAT(atom_add, 0x52b244u); GS_IAT(send, 0x52b300u); GS_IAT(atom_del, 0x52b298u); GS_IAT(fg_get, 0x52b374u);
+    GS_IAT(thread_of, 0x52b370u); GS_IAT(attach, 0x52b36cu); GS_IAT(spi, 0x52b368u); GS_IAT(fg_set, 0x52b360u);
+#undef GS_IAT
+}
 static void gquit_bind(void)
 {
+    gsstp_bind();
     gquit_calls *c = &g_gquit_calls;
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
     c->enter = b_gq_enter; c->leave = b_gq_leave;
@@ -128,6 +140,10 @@ static void rep_gquit(hframe *f)
     case 0x446fd0u: gq_subst_free(); break;
     case 0x433810u: gq_pools_free(); break;
     case 0x4984d0u: f->r_eax = (uint32_t)gq_title_exit(); break;
+    case 0x4ba200u: f->r_eax = (uint32_t)sstp_running(); break;
+    case 0x406150u: f->r_eax = sstp_addr(); break;
+    case 0x407310u: f->r_eax = (f->r_eax & ~0xffu) | crash_report((const char *)P(0)); break;
+    case 0x4c7370u: window_force_front((HWND)P(0)); break;
     default: rh_fatal("rep_gquit: no row %08x", f->h->va);
     }
 #undef CTX

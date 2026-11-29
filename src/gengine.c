@@ -7,6 +7,7 @@
 #include "crt.h"
 #include "app.h"
 #include "gaudmgr.h"
+#include "geax.h"
 #include "gcast.h"
 #include "gscr_scene.h"
 #include "gsound.h"
@@ -85,9 +86,8 @@ gengine_refs g_gengine = {
     &s_ds, &s_hw_static_only, &s_listener, &s_lis_params, &s_eaxl, &s_iid_listener, ds_enum_dev,
 };
 
-/* PORT-DEBT(gengine-calls, stub, 0x4eee40): the EAX listener's init (0x4eee40) and environment (0x4eee90) are not ported —
- * the port's own build calls nothing there (no EAX interface). The audio manager 0x4d5b90: gaudmgr.c. The OS / COM / CRT
- * calls: the real ones */
+/* the EAX listener's init 0x4eee40 / environment 0x4eee90: geax.c; the audio manager 0x4d5b90: gaudmgr.c. The OS / COM /
+ * CRT calls: the real ones */
 static void ini_sel(void *f, const char *s) { ini_select((ini *)f, s); }
 static int32_t ini_int(void *f, const char *k, int32_t *o) { return ini_get_int((ini *)f, k, o); }
 static int32_t ini_byte(void *f, const char *k, uint8_t *o) { return ini_get_byte((ini *)f, k, o); }
@@ -112,8 +112,8 @@ static HRESULT dsd_caps(IDirectSound8 *d, DSCAPS *c) { return IDirectSound8_GetC
 static HRESULT dsb_qi(IDirectSoundBuffer *b, REFIID iid, void **o) { return IDirectSoundBuffer_QueryInterface(b, iid, o); }
 static HRESULT lis_all(IDirectSound3DListener *l, LPCDS3DLISTENER p, DWORD a) { return IDirectSound3DListener_SetAllParameters(l, p, a); }
 static HRESULT lis_commit(IDirectSound3DListener *l) { return IDirectSound3DListener_CommitDeferredSettings(l); }
-static void no_eax_init(gm_eaxl *x, IDirectSound8 *d, uint32_t r, uint32_t b) { (void)x; (void)d; (void)r; (void)b; }
-static void no_eax_env(gm_eaxl *x, const float *e) { (void)x; (void)e; }
+static void eax_init(gm_eaxl *x, IDirectSound8 *d, uint32_t r, uint32_t b) { eaxl_init(x, d, r, b); }   /* geax.c */
+static void eax_env(gm_eaxl *x, const float *e) { eaxl_env(x, e); }
 static HRESULT dsb_play(IDirectSoundBuffer *b, DWORD r, DWORD p, DWORD f) { return IDirectSoundBuffer_Play(b, r, p, f); }
 static ULONG dsb_release(IDirectSoundBuffer *b) { return IDirectSoundBuffer_Release(b); }
 #ifdef DIORAMA_RHOST                           /* rhost links no dsound: its gate table binds retail's imports */
@@ -128,7 +128,7 @@ gengine_calls g_gengine_calls = {
     cur_dir, ini_sel, ini_int, ini_byte, ini_flt, ini_guid, ini_str,
     mod_handle, cur_proc, prio_class, cur_proc, proc_aff_get, cur_proc, proc_aff_set, cur_thread, thread_aff,
     nnk_mount_base, nnk_mount_overlay, nnk_mount_overlay, nnk_mount_overlay, gam_init,
-    GE_DS_ENUM, dsd_coop, dsd_buffer, dsb_format, dsd_caps, dsb_qi, lis_all, lis_commit, no_eax_init, no_eax_env, dsb_play,
+    GE_DS_ENUM, dsd_coop, dsd_buffer, dsb_format, dsd_caps, dsb_qi, lis_all, lis_commit, eax_init, eax_env, dsb_play,
     dsb_release,
     GE_DS_CREATE,
     subsys_startup,

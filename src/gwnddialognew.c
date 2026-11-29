@@ -1,6 +1,7 @@
 /* gwnddialognew.c — GoWndDialog creation. See gwnddialognew.h. x87: each retail `fstp dword` forced (xf32); the set-up's
  * point copied through fld / fstp too; an unsigned → x87 conversion is retail's fild + 2^32 (.rdata 0x52dd58) when negative. */
 #include "gwnddialognew.h"
+#include "gdtor.h"
 #include <stdio.h>
 #include <string.h>
 #include "geffect.h"
@@ -10,10 +11,9 @@
 #include "rterror.h"
 
 /* the port's own GoWndDialog vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x49a9d0
- * PORT-DEBT(dialog-vtable, stub, 0x49a8c0): frees the slot only (the destructor 0x49a8c0's release of the 17 text objects
- * 0x4df270 not run); the update 0x49b390 (gwnddialog.c) */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_dialog(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_WNDDIALOG], o); return o; }
+ * (gdtor.c dialog_delete); the update 0x49b390 (gwnddialog.c) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_dialog(gobj *o, int32_t f) { return dialog_delete(o, f); }
 static void vt_up_dialog(gobj *o) { dialog_update((rdialog *)o); }
 static const gobj_vt s_vt_dialog = { vt_get10, vt_del_dialog, vt_up_dialog };
 static uint32_t s_seq;

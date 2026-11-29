@@ -30,6 +30,8 @@ typedef struct gmisc2_refs {              /* retail addresses in the comments (a
                                            * main_row 0x578c11, lift 0x578c10, fx 0x577d00, steam_on / steam_off / steam_key) */
     uint8_t *diff_pick;                   /* 0x578c0f the difficulty picked (g_dw.difficulty, written here) */
     uint32_t cb_standard, cb_cata, cb_cancel;   /* 0x4992a0's picks: retail 0x499200, 0x499250, 0x499410 */
+    uint32_t cb_diff[3], cb_back;         /* 0x499410's picks: retail 0x4993b0, 0x4993d0, 0x4993f0 (the difficulties), 0x498470
+                                           * (its Cancel) */
     const float *sky_box;                 /* .data 0x5682d8 [72] the unit sky box's 6 × 4 corners (±1) */
     const char *const *fx_names;          /* .rdata 0x52fcd4 [8] "sword0".."sword5", "sword7", "sword8" */
 } gmisc2_refs;
@@ -94,6 +96,12 @@ typedef struct gmisc2_calls {             /* one per retail call site (rhost: re
     void *(*hit_fx)(int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side,
                     const void *stats, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x42a354 → 0x429a20 (geffect.c
                                            * fx_spawn, its own gates; depth 0x48) */
+    /* 0x499250 (no frame: 0x499200's twin) */
+    void (*reset_cata)(int32_t keep_ta, int32_t kit);  /* 0x499267 → 0x42f400 ((0, 0); depth 8) */
+    void (*end_cata)(gwnddemo *w);        /* 0x499284 → 0x498940 (depth 0) */
+    void (*fade_cata)(int32_t ms);        /* 0x49928e → 0x4d4e30 ((1500); depth 4) */
+    /* 0x499410 (SEH, sub 8, esi, cookie: 0x4992a0's frame) */
+    void (*layout_cancel)(rdialog *w);    /* 0x4994e9 → 0x49a500 (depth 0x1c) */
 } gmisc2_calls;
 extern gmisc2_calls g_gmisc2_calls;
 
@@ -103,6 +111,9 @@ void title_pick_new(void);                /* FUN_00498490 (New Game: difficulty 
 void title_pick_load(void);               /* FUN_004987d0 (Load Game: GoWndMain2 tab 2) */
 void title_pick_ta(void);                 /* FUN_004984b0 (Time Attack: difficulty menu in a time attack) */
 void title_pick_opt(void);                /* FUN_00498860 (Options: GoWndMain2 tab 4; ECX unread) */
+void title_pick_cata(void);               /* FUN_00499250 (Catastrophe Mode) */
+void title_diff_again(void);              /* FUN_00499410 (the mode picker's Cancel: the difficulty picker again) */
+uint8_t title_back(void);                 /* FUN_00498470 (that picker's Cancel: back to the main menu; AL 0) */
 void title_diff0(void);                   /* FUN_004993b0 */
 void title_diff1(void);                   /* FUN_004993d0 */
 void title_diff2(void);                   /* FUN_004993f0 */

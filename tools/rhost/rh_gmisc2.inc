@@ -7,7 +7,7 @@
  * Ported callees with contexts of their own get the one a retail call gives them; retail gates: the bosses' / GoXx's
  * texture inits (device reset only), Steam's stats request, the dialog lines' callbacks. */
 #include "gmisc2.h"
-static long g_g2g[24];
+static long g_g2g[26];
 static uint32_t g2_e(int k, int kind, const char *what)
 {
     if (!g_gc_n || (int)g_gc_kind[g_gc_n - 1] != kind) rh_fatal("gates: %s outside its function (context %d)", what, g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1);
@@ -36,6 +36,8 @@ static uint32_t g2_mp2(int k, const char *what)
 }
 static void b_g2_layout(rdialog *w) { gc_push(GC_DLGLAYOUT, g2_mp2(6, "0x49935f → 0x49a500") - 0x1cu - 4u); dialog_layout(w); gc_pop(); }
 static void b_g2_reset_std(int32_t a, int32_t b) { gc_push(GC_SVRESET, g2_e(7, GC_G2_STD, "0x499217 → 0x42f400") - 0x8u - 4u); game_reset(a, b); gc_pop(); }
+static void b_g2_reset_cata(int32_t a, int32_t b) { gc_push(GC_SVRESET, g2_e(24, GC_G2_CATA, "0x499267 → 0x42f400") - 0x8u - 4u); game_reset(a, b); gc_pop(); }
+static void b_g2_layout_again(rdialog *w) { gc_push(GC_DLGLAYOUT, g2_e(25, GC_G2_AGAIN, "0x4994e9 → 0x49a500") - 0x1cu - 4u); dialog_layout(w); gc_pop(); }
 static void b_g2_reset_ta(int32_t a, int32_t b) { gc_push(GC_SVRESET, g2_e(8, GC_G2_TA, "0x4989eb → 0x42f400") - 0xcu - 4u); game_reset(a, b); gc_pop(); }
 static void b_g2_pick_fn(uint32_t fn, rdialog *w) { gate_call(fn, g2_e(9, GC_G2_DPICK, "0x49a768 → [line+0x100]") - 0x4u, U(w), NULL, 0); }
 static void *b_g2_pick_script(const char *n, int32_t q, int32_t a, int32_t b, int32_t r)
@@ -71,13 +73,14 @@ static void gmisc2_bind(void)
 {
     g_gmisc2.diff_pick = (uint8_t *)(uintptr_t)0x578c0fu;
     g_gmisc2.cb_standard = 0x499200u; g_gmisc2.cb_cata = 0x499250u; g_gmisc2.cb_cancel = 0x499410u;
+    g_gmisc2.cb_diff[0] = 0x4993b0u; g_gmisc2.cb_diff[1] = 0x4993d0u; g_gmisc2.cb_diff[2] = 0x4993f0u; g_gmisc2.cb_back = 0x498470u;
     g_gmisc2.sky_box = (const float *)(uintptr_t)0x5682d8u;
     g_gmisc2.fx_names = (const char *const *)(uintptr_t)0x52fcd4u;
     gmisc2_calls *c = &g_gmisc2_calls;
     c->m2_new_load = b_g2_m2_new; c->m2_open_load = b_g2_open_load; c->steam_ctx = b_g2_steam_ctx; c->stats_req = b_g2_stats_req;
     c->ta_unlocked = b_g2_ta_unl; c->m2_new_opt = b_g2_m2_new; c->m2_open_opt = b_g2_open_opt;
     c->pick_ta0 = c->pick_ta1 = c->pick_ta2 = b_g2_pick; c->layout = b_g2_layout;
-    c->reset_std = b_g2_reset_std; c->reset_ta = b_g2_reset_ta;      /* end / fade: the ports, no gates (demo_end, music_fade) */
+    c->reset_std = b_g2_reset_std; c->reset_ta = b_g2_reset_ta; c->reset_cata = b_g2_reset_cata; c->layout_cancel = b_g2_layout_again;      /* end / fade: the ports, no gates (demo_end, music_fade) */
     c->pick_fn = b_g2_pick_fn; c->pick_script = b_g2_pick_script; c->text_init = b_g2_text_init;
     c->tex_boss1 = b_g2_tex1; c->tex_boss2 = b_g2_tex2; c->tex_boss3 = b_g2_tex3; c->tex_boss4 = b_g2_tex4; c->tex_boss5 = b_g2_tex5;
     c->tex_boss8 = b_g2_tex8; c->tex_xx = b_g2_tex_xx; c->purge_model = b_g2_purge_model; c->hit_fx = b_g2_hit_fx;
@@ -99,6 +102,9 @@ static void rep_g2(hframe *f)
     case H_G2_TITLE_DIFF2: gc_push(GC_G2_DIFF, f->esp); title_diff2(); gc_pop(); break;
     case H_G2_TITLE_MODE_PICK2: gc_push(GC_G2_MP2, f->esp); title_mode_pick2(); gc_pop(); break;
     case H_G2_TITLE_PICK_STANDARD: gc_push(GC_G2_STD, f->esp); title_pick_standard(); gc_pop(); break;
+    case H_G2_TITLE_PICK_CATA: gc_push(GC_G2_CATA, f->esp); title_pick_cata(); gc_pop(); break;
+    case H_G2_TITLE_DIFF_AGAIN: gc_push(GC_G2_AGAIN, f->esp); title_diff_again(); gc_pop(); break;
+    case H_G2_TITLE_BACK: f->r_eax = (f->r_eax & ~0xffu) | title_back(); break;
     case H_G2_TA_STAGE_BEGIN: gc_push(GC_G2_TA, f->esp); ta_stage_begin(); gc_pop(); break;
     case H_G2_DEMO_MAP_SET: demo_map_set(o, (const char *)(uintptr_t)a[0]); break;
     case H_G2_DIALOG_PICK: gc_push(GC_G2_DPICK, f->esp); dialog_pick(o, (int32_t)a[0]); gc_pop(); break;
@@ -120,6 +126,6 @@ static void gmisc2_note(void)
     rh_log("hook-note gmisc2: retail-entered:");
     for (int i = 0; i <= H_G2_LAST - H_G2_FIRST; i++) if (g_g2h[i]) rh_log(" %s %ld;", H[H_G2_FIRST + i].name, g_g2h[i]);
     rh_log("\nhook-note gmisc2 gated:");
-    for (int i = 0; i < 24; i++) if (g_g2g[i]) rh_log(" [%d] %ld;", i, g_g2g[i]);
+    for (int i = 0; i < 26; i++) if (g_g2g[i]) rh_log(" [%d] %ld;", i, g_g2g[i]);
     rh_log("\n");
 }

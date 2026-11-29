@@ -53,7 +53,7 @@ static void gapp_bind(void)
     c->dispatch = IAT(__typeof__(*c->dispatch), 0x52b2fcu);
     c->wait = IAT(__typeof__(*c->wait), 0x52b2f0u);
     c->dev_reset = b_ap_reset; c->frame = b_ap_frame;
-    c->sel_kernel = b_ei_sel_kernel; c->get_sstp = b_ei_get_sstp; c->sstp_ok = b_ei_sstp_ok; c->sstp_init = b_ei_sstp_init;
+    c->sel_kernel = b_ei_sel_kernel; c->get_sstp = b_ei_get_sstp; c->sstp_ok = b_ei_sstp_ok; c->sstp_init = b_ei_sstp_init;   /* gates → the rows sstp_running / sstp_addr */
     c->get_hires = b_ei_get_hires; c->sel_renderer = b_ei_sel_renderer; c->get_windowed = b_ei_get_windowed;
     c->w_image = IAT(__typeof__(*c->w_image), 0x52b364u);
     c->w_stock = IAT(__typeof__(*c->w_stock), 0x52b060u);

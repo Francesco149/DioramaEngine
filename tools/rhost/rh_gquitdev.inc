@@ -10,6 +10,7 @@
  * A caller in port code reaching 0x4cfa60 (src/gquit.c) must come through the VA (a gate: gate_call(0x4cfa60u, sp, 0, NULL, 0))
  * so the row gets retail's entry ESP. */
 #include "gquitdev.h"
+#include "geax.h"
 enum { GQ_TD, GQ_SS, GQ_SC, GQ_DS, GQ_EC, GQ_LD, GQ_RC, GQ_RE, GQ_BK, GQ_NKIND };
 static int g_gq_kind[16]; static uint32_t g_gq_esp[16]; static int g_gq_n;
 static long g_gqdg[8];
@@ -117,6 +118,8 @@ static void rep_gquitdev(hframe *f)
     case 0x4d6dd0u: case 0x4d49e0u: gq_push(GQ_BK, f->esp); gqd_bank_dtor(o); gq_pop(); break;   /* 0x4d49e0: a jmp (the same entry ESP) */
     case 0x4d6900u: gqd_voice_dtor(o); break;
     case 0x4d3440u: gqd_vfs_release(o); break;
+    case 0x4eee40u: f->r_eax = (uint32_t)eaxl_init(o, (IDirectSound8 *)(uintptr_t)a[0], a[1], a[2]); break;
+    case 0x4eee90u: f->r_eax = (uint32_t)eaxl_env(o, (const float *)(uintptr_t)a[0]); break;
     default: rh_fatal("rep_gquitdev: no row %08x", f->h->va);
     }
 }

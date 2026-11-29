@@ -3,6 +3,7 @@
  * dword) is wf32(); sums and products at the thread's precision (long double here); .rdata constants as read from the exe
  * (peek.py, %a). */
 #include "gmisc.h"
+#include "gdtor.h"
 #include "gmovie.h"
 #include <stdio.h>
 #include <string.h>
@@ -37,11 +38,10 @@ static inline void dies(gobj *o) { o->state |= 2; o->flags &= ~0x80u; }
 #include "gdispatch.h"
 #include "gwnd.h"
 #include "rinput.h"
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-/* PORT-DEBT(wg-vtables, stub, 0x491640): the port's GoWndMain2 / GoScript deleting destructors free the slot only (retail's
- * 0x49bb40 / 0x491640 bodies — GoScript's image handle — not run) */
-static gobj *vt_del_main2(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_WNDMAIN2], o); return o; }
-static gobj *vt_del_script(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_SCRIPT], o); return o; }
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+/* the port's GoWndMain2 / GoScript deleting destructors 0x49bb40 / 0x491640: gdtor.c main2_delete / script_delete */
+static gobj *vt_del_main2(gobj *o, int32_t f) { return main2_delete(o, f); }
+static gobj *vt_del_script(gobj *o, int32_t f) { return script_delete(o, f); }
 static void vt_up_main2(gobj *o) { main2_update(o); }
 static void vt_up_script(gobj *o) { script_update(o); }
 static const gobj_vt s_vt_main2 = { vt_get10, vt_del_main2, vt_up_main2 };

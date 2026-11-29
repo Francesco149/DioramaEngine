@@ -2,6 +2,7 @@
  * through fld / fstp are plain float copies here (finite coordinates and texture coordinates from rf_build). Blocks from
  * g_sys.new_arr / delete_arr (rhost: retail's CRT new[] / delete[]). */
 #include "gpopup.h"
+#include "gdtor.h"
 #include <string.h>
 #include "geffect.h"
 #include "ini.h"
@@ -9,10 +10,9 @@
 #include "sysapi.h"
 
 /* the port's own GoPopup vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x4901c0
- * PORT-DEBT(popup-vtable, stub, 0x490120): frees the slot only (the destructor 0x490120's delete[] of the vertices not run);
- * the update 0x490800 (rfx.c) */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_popup(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_POPUP], o); return o; }
+ * (gdtor.c popup_delete); the update 0x490800 (rfx.c) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_popup(gobj *o, int32_t f) { return popup_delete(o, f); }
 static void vt_up_popup(gobj *o) { popup_update((rpopup *)o); }
 static const gobj_vt s_vt_popup = { vt_get10, vt_del_popup, vt_up_popup };
 static uint32_t s_seq;

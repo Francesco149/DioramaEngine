@@ -8,6 +8,7 @@
 #include "crt.h"
 #include "drawlist.h"
 #include "gdata.h"
+#include "gdamage.h"
 #include "gdevice.h"
 #include "gframe.h"
 #include "ini.h"
@@ -100,8 +101,8 @@ void gboot_port_defaults(void)
 }
 
 /* PORT-DEBT(gboot-calls, stub, 0x406210): Steam's connection state (0x406210), the achievements query (0x4bfc80), the
- * viewport matrix (0x4c5140), the screen scales (0x4d9210), the triangle lists' blocks (0x4f12e0), the force-feedback
- * effects (0x4edbe0) and the heap touch (0x4cfc20) are not ported — the port's own build calls nothing there (the lists
+ * viewport matrix (0x4c5140), the screen scales (0x4d9210), the triangle lists' blocks (0x4f12e0) and the heap touch
+ * (0x4cfc20; NT 5 and older only) are not ported — the port's own build calls nothing there (the lists
  * get no vertex block). The OS / COM / CRT calls: the real ones */
 static int32_t no_net(const char *a) { (void)a; return 0; }
 static void ini_sel(void *f, const char *s) { ini_select((ini *)f, s); }
@@ -113,7 +114,6 @@ static unsigned char *mbs_rchr(const unsigned char *s, unsigned c) { return mbcs
 static void *op_new(uint32_t n) { return malloc(n); }
 static void op_delete(void *p) { free(p); }
 static void too_long(void) { abort(); }
-static int32_t no_ff(void) { return (int32_t)0x80004005; }
 static void no_touch(uint32_t pages) { (void)pages; }
 static HRESULT di_enum(IDirectInput8A *di, DWORD cls, LPDIENUMDEVICESCALLBACKA cb, void *ref, DWORD fl)
 {
@@ -151,7 +151,7 @@ gboot_calls g_gboot_calls = {
     view_vp_matrix, rs_screen_scales, view_vp_matrix, trilist_alloc,
     op_new, too_long, op_delete,
     GetSystemMetrics, GB_DI_CREATE,
-    di_enum, dev_format, dev_coop, dev_caps, dev_prop, dev_objs, no_ff, dev_acquire,
+    di_enum, dev_format, dev_coop, dev_caps, dev_prop, dev_objs, pad_fx_create, dev_acquire,
     di_dev, dev_prop,
     di_dev, dev_coop, dev_format, dev_prop, dev_acquire,
     di_dev, dev_format, dev_coop, dev_acquire,
@@ -478,6 +478,65 @@ BOOL CALLBACK pad_enum_axis(LPCDIDEVICEOBJECTINSTANCEA o, LPVOID ref)
 /* FUN_004d0500: the pad — the attached game controllers enumerated (one pass) until one is made; its data format and
  * exclusive foreground mode (failures: E_FAIL), the caps, the auto-centre off, the axes ranged and the actuators counted (at
  * most 2); found on the first pass: the force-feedback effects, then Acquire */
+/* FUN_004eda50 (thiscall, retn 4): a rumble record's effect description — the directions +0x4C / +0x50 0, the axes +0x54 /
+ * +0x58 = 0 / 4 (DIJOFS_X / _Y), the constant force +0x5C 0, the periodic +0x60..+0x6C 0; DIEFFECT at +0x14 (memset 0x38):
+ * 0x38 bytes, flags 0x12 (CARTESIAN | OBJECTOFFSETS), 500,000 µs, period 0, gain 10,000, no trigger (−1), the actuator axes
+ * (0x5dade0), the axes / directions; `kind` 0: the periodic's 16 bytes, 1: the constant force's 4 (else none) */
+void pad_fx_desc(gpad_fx *f, uint32_t kind)
+{
+    uint8_t *b = (uint8_t *)f;
+    uint32_t *d = (uint32_t *)(void *)b;
+    d[0x4c / 4] = 0;
+    d[0x50 / 4] = 0;
+    d[0x54 / 4] = 0;
+    d[0x58 / 4] = 4;
+    d[0x5c / 4] = 0;
+    d[0x60 / 4] = d[0x64 / 4] = d[0x68 / 4] = d[0x6c / 4] = 0;
+    memset(b + 0x14, 0, 0x38);                                                  /* 0x4eda97 → 0x4f6a50 */
+    d[0x14 / 4] = 0x38;
+    d[0x18 / 4] = 0x12;
+    d[0x1c / 4] = 500000;
+    d[0x20 / 4] = 0;
+    d[0x24 / 4] = 10000;
+    d[0x28 / 4] = 0xffffffffu;
+    d[0x2c / 4] = 0;
+    d[0x30 / 4] = *g_gboot.pad_ff_axes;
+    d[0x34 / 4] = (uint32_t)(uintptr_t)(b + 0x54);
+    d[0x38 / 4] = (uint32_t)(uintptr_t)(b + 0x4c);
+    if (kind == 0) {
+        d[0x44 / 4] = (uint32_t)(uintptr_t)(b + 0x60);
+        d[0x40 / 4] = 16;
+    } else if (kind == 1) {
+        d[0x40 / 4] = 4;
+        d[0x44 / 4] = (uint32_t)(uintptr_t)(b + 0x5c);
+    }
+}
+
+RETAIL_STATIC(0x53942c, const uint32_t, s_pad_fx_tab, [12]) = {   /* [k] = { magnitude, duration µs } */
+    5000, 200000, 10000, 200000, 5000, 400000, 10000, 400000, 5000, 1000000, 10000, 1000000 };
+RETAIL_STATIC(0x5481b8, const GUID, s_guid_sine, [1]) = {          /* GUID_Sine */
+    { 0x13541c23, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x00, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } } };
+
+/* FUN_004edbe0 (cdecl): the six rumble records (0x5dae28, 0x74 bytes each): each a periodic description (0x4eda50), its
+ * duration and magnitude from .rdata 0x53942c, the period 50,000 µs, and a sine effect made on the pad (CreateEffect, vt
+ * +0x48, into +0x70). Returns the last CreateEffect's HRESULT */
+int32_t pad_fx_create(void)
+{
+    IDirectInputDevice8A *const *pad = (IDirectInputDevice8A *const *)g_rinput.pad;
+    HRESULT r = 0;
+    for (uint32_t k = 0; k < 6; k++) {
+        gpad_fx *f = &g_gdamage.pad_fx[k];
+        uint32_t *d = (uint32_t *)(void *)f;
+        pad_fx_desc(f, 0);                                                      /* 0x4edbf5 */
+        d[0x1c / 4] = s_pad_fx_tab[2 * k + 1];
+        d[0x60 / 4] = s_pad_fx_tab[2 * k];
+        d[0x6c / 4] = 50000;
+        r = IDirectInputDevice8_CreateEffect(*pad, s_guid_sine, (LPCDIEFFECT)(void *)(d + 0x14 / 4),
+                                             (LPDIRECTINPUTEFFECT *)(void *)&f->fx, NULL);   /* 0x4edc25 */
+    }
+    return r;
+}
+
 int32_t pad_open(HWND hwnd)
 {
     const gboot_calls *c = &g_gboot_calls;

@@ -3,6 +3,7 @@
  * fild + 2^32 (.rdata 0x52dd58) when negative. The class of a window is its +0x10 (every class's virtual slot 0, 0x426bf0).
  * Every `new` is the pool's alloc + the constructor; retail's catch (the pool's free 0x497180 / 0x436470) cannot run. */
 #include "gscr_wnd.h"
+#include "gdtor.h"
 #include <stdio.h>
 #include <string.h>
 #include "gactnew.h"
@@ -27,10 +28,9 @@ static inline uint8_t wnd_class(const gobj *w) { return ((const uint8_t *)w)[0x1
 enum { WND_DIALOG = 21, WND_TEXT = 22 };
 
 /* the port's own GoWndText vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x49ddc0
- * PORT-DEBT(wndtext-vtable, stub, 0x49d8c0): frees the slot only (the destructor 0x49d8c0's release of the text object
- * 0x4df270 and the face's textures not run); the update 0x49e700 (gwndtext.c) */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_wndtext(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_WNDTEXT], o); return o; }
+ * (gdtor.c wndtext_delete); the update 0x49e700 (gwndtext.c) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_wndtext(gobj *o, int32_t f) { return wndtext_delete(o, f); }
 static void vt_up_wndtext(gobj *o) { wndtext_update((rwndtext *)(void *)o); }
 static const gobj_vt s_vt_wndtext = { vt_get10, vt_del_wndtext, vt_up_wndtext };
 static char s_menu_page[0x50];

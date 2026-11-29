@@ -6,6 +6,7 @@
  * try whose catch only frees the slot (0x4277d0 / 0x4277f0 / 0x403a60) on a constructor throw — the constructors here
  * cannot throw: no unwind; their stack cookies and SEH links stay inside their frames. */
 #include "geffect.h"
+#include "gdtor.h"
 #include "retail_data.h"
 #include "crandom.h"
 #include "gcast.h"
@@ -34,11 +35,11 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 #define K17 0x1.b33334p+0                 /* .rdata 0x52f8f0: (double)1.7f */
 
 /* the port's own vtables (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructors 0x429030 /
- * 0x48fd90 PORT-DEBT(fxnew-vtables, stub, 0x429030): free the slot only (0x428110's check and GoParticle's frees not run) */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_base(gobj *o, int32_t f) { return o; }
-static gobj *vt_del_effect(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_EFFECT], o); return o; }
-static gobj *vt_del_particle(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_PARTICLE], o); return o; }
+ * 0x48fd90: gdtor.c effect_delete / particle_delete (GoBase's own: never deleted through this table) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_base(gobj *o, int32_t f) { (void)f; return o; }
+static gobj *vt_del_effect(gobj *o, int32_t f) { return effect_delete(o, f); }
+static gobj *vt_del_particle(gobj *o, int32_t f) { return particle_delete(o, f); }
 static void vt_up_none(gobj *o) {}
 static void vt_up_effect(gobj *o) { effect_update((geffect *)o); }
 static void vt_up_particle(gobj *o) { particle_update(o); }

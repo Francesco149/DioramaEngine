@@ -7,6 +7,7 @@
  * (u2ld). Every `new` is the pool's alloc (0x403680) + the constructor; retail's catch (the pool's free 0x403a60) cannot
  * run. */
 #include "gxxnew.h"
+#include "gdtor.h"
 #include "crandom.h"
 #include "crt.h"
 #include "crtm.h"
@@ -53,10 +54,9 @@ static inline float *xx_frame(gxx *x) { return (float *)((uint8_t *)x + 0x20); }
 #define K035 0x1.666666p-2                /* .rdata 0x52f938 (double)0.35f */
 
 /* the port's own GoXx vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x4a47a0
- * PORT-DEBT(xxnew-vtable, stub, 0x4a2a00): frees the slot only (the destructor body 0x4a2a00 — sub 1's airborne count, sub 4's
- * block … — not run); the update 0x4ae610 (gdispatch.c) */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_xx(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_XX], o); return o; }
+ * (gdtor.c xx_delete → gmisc.c xx_dtor 0x4a2a00); the update 0x4ae610 (gdispatch.c) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_xx(gobj *o, int32_t f) { return xx_delete(o, f); }
 static void vt_up_xx(gobj *o) { xx_update(o); }
 static const gobj_vt s_vt_xx = { vt_get10, vt_del_xx, vt_up_xx };
 
@@ -1237,7 +1237,7 @@ uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s)
     h->n = s->n;
     h->segs = s->segs;
     h->tex = s->tex;
-    h->unk_164 = s->unk_04;
+    h->mode = s->unk_04;
     h->color = s->color;
     h->end = s->end;
     h->radius = s->radius;

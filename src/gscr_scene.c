@@ -4,6 +4,11 @@
  * run: the constructors cannot throw here (as gxxnew.c's). Blocks from g_sys.new_arr / delete_arr (rhost: retail's CRT
  * new[] / delete[]). */
 #include "gscr_scene.h"
+#include "gdtor.h"
+#include "rfx.h"
+#include "gwndzzz.h"
+#include "gwnddemo.h"
+#include "gmisc2.h"
 #include <stdio.h>
 #include <string.h>
 #include "crt.h"
@@ -21,13 +26,13 @@
 #include "strutil.h"
 #include "sysapi.h"
 
-/* the port's own GoSkyBox / GoMesh / RegionEntry vtables (rhost binds retail's): slot 0 0x426bf0 returns +0x10;
- * PORT-DEBT(scene-vtables, stub, 0x48f1a0): the deleting destructors 0x497b50 / 0x48f1a0 free the slot only (the destructors'
- * releases not run); GoSkyBox's update 0x4981a0 does nothing; GoMesh's 0x48f8d0 is gupdate.c's mesh_update */
-static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
-static gobj *vt_del_sky(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_SKYBOX], o); return o; }
-static void vt_up_none(gobj *o) {}
-static gobj *vt_del_mesh(gobj *o, int32_t f) { if (f & 1) pool_free(&g_gobj.pool[GP_MESH], o); return o; }
+/* the port's own GoSkyBox / GoMesh / RegionEntry vtables (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting
+ * destructors 0x497b50 / 0x48f1a0 (gdtor.c sky_delete / mesh_delete); GoSkyBox's update 0x4981a0 (rfx.c sky_update), GoMesh's
+ * 0x48f8d0 (gupdate.c mesh_update) */
+static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
+static gobj *vt_del_sky(gobj *o, int32_t f) { return sky_delete(o, f); }
+static void vt_up_none(gobj *o) { sky_update((rsky *)(void *)o); }
+static gobj *vt_del_mesh(gobj *o, int32_t f) { return mesh_delete(o, f); }
 static void vt_up_mesh(gobj *o) { mesh_update((gmeshobj *)(void *)o); }
 static const gobj_vt s_vt_sky = { vt_get10, vt_del_sky, vt_up_none };
 static const gobj_vt s_vt_mesh = { vt_get10, vt_del_mesh, vt_up_mesh };
@@ -39,17 +44,12 @@ static gplayer *s_player;
 gscr_scene_refs g_gscr_scene = { &s_nmaps, &s_sky_seq, &s_vt_sky, &s_mesh_seq, &s_vt_mesh, s_vt_entry, &s_ta_unset, &s_hits,
                                  &s_player };
 
-/* PORT-DEBT(scene-calls, stub, 0x48f1c0): GoMesh's set-up (0x48f1c0: its model, collision, animation) and GoSkyBox's
- * (0x497bd0) are not ported — the port's own build makes the objects bare; the time attack's records (0x49eef0 / 0x49efa0:
- * Steam's leaderboard) are not kept */
-static void no_sky(void *sky, int32_t a, const uint8_t *rec, const float *scale) {}
-static void no_mesh(void *mesh, const char *model, const float *pos, const float *scale, const float *rot, uint32_t flags,
-                    int32_t type, int32_t a, const uint8_t *b, const uint8_t *c, const uint8_t *d) {}
-static void no_rec(void) {}
-gscr_scene_calls g_gscr_scene_calls = { scene_file_load, scene_file_free, no_sky, no_mesh, fx_spawn, scene_file_free,
+/* GoSkyBox's set-up 0x497bd0 (gmisc2.c skybox_setup), GoMesh's 0x48f1c0 (gwnddemo.c mesh_setup), the time attack's records
+ * 0x49eef0 / 0x49efa0 (gwndzzz.c ta_rec_stage / ta_rec_run) */
+gscr_scene_calls g_gscr_scene_calls = { scene_file_load, scene_file_free, skybox_setup, mesh_setup, fx_spawn, scene_file_free,
                                         scene_file_load, scene_file_free, fx_spawn, scene_file_free,
                                         scene_file_load, scene_file_free, scene_file_free, scene_file_free,
-                                        script_start, no_rec, no_rec };
+                                        script_start, ta_rec_stage, ta_rec_run };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

@@ -9,7 +9,6 @@
 #include "gxx17.h"
 #include "gxx21.h"
 #include "gmisc.h"
-#include "gbolt.h"
 
 static uint8_t s_paused, s_whole;
 gdisp_refs g_gdisp = { &s_paused, &s_whole };

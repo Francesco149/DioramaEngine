@@ -2,6 +2,7 @@
 #include "gplatform.h"
 #include "retail_data.h"
 #include "gapp.h"
+#include "gsstp.h"
 #include <string.h>
 #include "gdevice.h"
 #include "gframe.h"
@@ -13,12 +14,10 @@ static HINSTANCE s_hinst;
 static HWND s_hwnd;
 gapp_refs g_gapp = { &s_active, &s_pump_flags, &s_hires, &s_windowed, &s_hinst, &s_hwnd, wndproc };
 
-/* PORT-DEBT(sstp, stub, 0x4ba200): SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not
- * ported — the port's own build finds no SSTP window */
-static int32_t no_sstp(void) { return 0; }
-static void no_sstp_init(void) {}
+/* SSTP's detection 0x4ba200 / its address 0x406150: gsstp.c */
+static void sstp_init(void) { sstp_addr(); }
 gapp_calls g_gapp_calls = { PeekMessageA, TranslateMessage, DispatchMessageA, gd_reset, pump_frame, WaitMessage,
-                            gini_select, gini_get_byte, no_sstp, no_sstp_init, gini_get_byte, gini_select, gini_get_byte,
+                            gini_select, gini_get_byte, sstp_running, sstp_init, gini_get_byte, gini_select, gini_get_byte,
                             LoadImageA, GetStockObject, RegisterClassExA, GetActiveWindow, GetDC, GetDeviceCaps, ReleaseDC,
                             CreateWindowExA, ShowCursor, gini_select, gini_get_int, gini_get_int, gini_select, gini_get_int,
                             gini_get_int, GetDesktopWindow, GetWindowRect, AdjustWindowRectEx, GetClientRect, CreateSolidBrush,
@@ -144,13 +143,13 @@ static void *s_no_cloud;
 gapp_init_refs g_gapp_init = { s_basedir, &s_here, &s_lang, &s_mutex, &s_no_cloud, &s_no_cloud, &rcursor_obj, NULL, &s_hinst, &s_in_pump,
                                &s_quitting, &s_sstp };
 
-/* PORT-DEBT(app-calls, stub, 0x4ba4f0): SSTP's report 0x4ba4f0 and the crash reporter 0x407310 are not ported — the port's
- * own build skips them (no clouds: their config syncs never run) */
+/* PORT-DEBT(sstp-send, stub, 0x4ba4f0): SSTP's send of a start-up failure text (0x4ba4f0 → 0x4ba240: Winsock to the
+ * mascot at 0x56ec8c:9801; only with [kernel] SSTPEnable and an SSTP host running) is not ported — the port answers failed
+ * (−1: the crash reporter 0x407310, gsstp.c, takes the text). The port's own build: no clouds (their config syncs never run) */
 static void platform(void) { platform_startup(); }   /* 0x408180 (gplatform.c) */
 static uint8_t no_cloud_has(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; return 0; }
 static void no_cloud_get(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; }
 static int32_t no_sstp_send(const char *t) { (void)t; return -1; }
-static uint8_t no_report(const char *t) { (void)t; return 0; }
 static void tables(void) { game_tables_init(); }
 static int32_t save_path(char *o, uint8_t h) { return user_save_path(o, h); }
 static int32_t engine(void *f, char *err) { return engine_config(f, err); }
@@ -168,7 +167,7 @@ gapp_init_calls g_gapp_init_calls = {
     no_cloud_has, no_cloud_get, app_window, engine, rd_aspect, rs_clear, scene_flag_set, game_cfg, ime_attach, tables,
     cursor_scale, flash_layout, gini_free,
     system_startup, GetCurrentProcess, SetProcessWorkingSetSize, app_init, gd_post_init, SleepEx, app_pump, gq_shutdown,
-    no_sstp_send, no_report, MessageBoxA,
+    no_sstp_send, crash_report, MessageBoxA,
     p_locale, IsDebuggerPresent, app_main, no_se_translator, NULL, app_main,
 };
 

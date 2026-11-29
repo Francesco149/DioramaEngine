@@ -46,7 +46,6 @@ static void b_gb_tri_alloc(rtrilist *l, uint32_t n) { const uint32_t a[1] = { n 
 static void *b_gb_rc_new(uint32_t n) { const uint32_t a[1] = { n }; return (void *)(uintptr_t)gate_call(0x4f87fau, gb_site(8, GC_GB_RCL, 0, 0x1c, 1, "0x4dcb36 → 0x4f87fa"), 0, a, 1); }
 static void b_gb_rc_too_long(void) { gate_call(0x4dc530u, gb_site(9, GC_GB_RCR, 0, 0x2c, 0, "0x4dc908 → 0x4dc530"), 0, NULL, 0); }
 static void b_gb_rc_delete(void *p) { const uint32_t a[1] = { U(p) }; gate_call(0x4f5f4du, gb_site(10, GC_GB_RCR, 0, 0x30, 1, "0x4dc99d → 0x4f5f4d"), 0, a, 1); }
-static int32_t b_gb_pad_ff(void) { return (int32_t)gate_call(0x4edbe0u, gb_site(11, GC_GB_PAD, 0, 0x20, 0, "0x4d0647 → 0x4edbe0"), 0, NULL, 0); }
 static void b_gb_mem_touch(uint32_t pages) { const uint32_t a[1] = { pages }; gate_call(0x4cfc20u, gb_site(12, GC_GB_MEM, 0, 0x24, 1, "0x4cfcd6 → 0x4cfc20"), 0, a, 1); }
 static void gboot_bind_refs(void)
 {
@@ -122,7 +121,7 @@ static void gboot_bind(void)
     c->rc_aux_new = b_gb_rc_new; c->rc_too_long = b_gb_rc_too_long; c->rc_delete = b_gb_rc_delete;
     c->swap_buttons = IAT(__typeof__(*c->swap_buttons), 0x52b2e0u);
     c->di_create = IAT(__typeof__(*c->di_create), 0x52b028u);
-    c->pad_ff = b_gb_pad_ff;
+    c->pad_ff = pad_fx_create;            /* 0x4edbe0: the port (its leaves: 0x4eda50, the pad's CreateEffect); b_gb_pad_ff retired */
     c->origin = IAT(__typeof__(*c->origin), 0x52b35cu);
     c->mem_status = IAT(__typeof__(*c->mem_status), 0x52b0d0u); c->mem_heap = IAT(__typeof__(*c->mem_heap), 0x52b0ccu);
     c->mem_compact = IAT(__typeof__(*c->mem_compact), 0x52b0c8u); c->mem_touch = b_gb_mem_touch;
@@ -141,6 +140,8 @@ static void rep_gb(hframe *f)
     case H_GB_IME_DISABLE: ime_disable(); break;
     case H_GB_IME_ATTACH: ime_attach((HWND)(uintptr_t)a[0], (uint8_t)a[1]); break;
     case H_GB_CURSOR_SCALE: cursor_scale(o, (HWND)(uintptr_t)a[0]); break;
+    case H_GB_PAD_FX_CREATE: f->r_eax = (uint32_t)pad_fx_create(); break;
+    case H_GB_PAD_FX_DESC: pad_fx_desc(o, a[0]); break;
     case H_GB_EXE_DIR_CWD: gc_push(GC_GB_EXE, f->esp); exe_dir_cwd(); gc_pop(); break;
     case H_GB_RD_ASPECT: rd_aspect(); break;
     case H_GB_MAKE_DIRS: gc_push(GC_GB_DIRS, f->esp); f->r_eax = (uint32_t)make_dirs((const char *)(uintptr_t)a[0]); gc_pop(); break;

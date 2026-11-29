@@ -34,5 +34,9 @@ static const mc_row GQUITDEV_ROWS[] = {
     { "gqd_bank_dtor_thunk", 0x4d49e0u, 0, 0 },
     { "gqd_voice_dtor", 0x4d6900u, 0, 0 },
     { "gqd_vfs_release", 0x4d3440u, 0, 0 },
+    /* the EAX listener (src/geax.c): its init 0x4eee40 (DirectSound's init with audio.Reverb; gated from gengine.c's port)
+     * and environment 0x4eee90 (gated from gplstate.c / gengine.c / gquitdev.c's ports); the probe / census are its leaves */
+    { "eaxl_init", 0x4eee40u, 0xc, 0 },
+    { "eaxl_env", 0x4eee90u, 4, 0 },
 };
 #define GQUITDEV_N ((int)(sizeof GQUITDEV_ROWS / sizeof *GQUITDEV_ROWS))

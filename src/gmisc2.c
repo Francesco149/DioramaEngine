@@ -21,6 +21,7 @@
 #include "nnk.h"
 #include "pstats.h"
 #include "rflush.h"
+#include "rmenu.h"
 #include "rfx.h"
 #include "rmesh.h"
 #include "rsprite.h"
@@ -43,11 +44,10 @@ RETAIL_STATIC(0x5682d8, const float, s_sky_box, [72]) = {      /* .data 0x5682d8
     -1, 1, -1, -1, 1, 1, 1, 1, -1, 1, 1, 1,   -1, -1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1,
 };
 static const char *const s_fx_names[8] = { "sword0", "sword1", "sword2", "sword3", "sword4", "sword5", "sword7", "sword8" };
-/* PORT-DEBT(gmisc2-picks, stub, 0x499250): the mode picker's Catastrophe Mode (0x499250) and Cancel (0x499410) are not
- * ported — the port's own build's picks do nothing */
-static void no_pick(void) {}
-gmisc2_refs g_gmisc2 = { &s_diff_pick, (uint32_t)(uintptr_t)title_pick_standard, (uint32_t)(uintptr_t)no_pick,
-                         (uint32_t)(uintptr_t)no_pick, s_sky_box, s_fx_names };
+#define CB(f) ((uint32_t)(uintptr_t)(f))
+gmisc2_refs g_gmisc2 = { &s_diff_pick, CB(title_pick_standard), CB(title_pick_cata), CB(title_diff_again),
+                         { CB(title_diff0), CB(title_diff1), CB(title_diff2) }, CB(title_back), s_sky_box, s_fx_names };
+#undef CB
 
 static void *m2_new(void *o) { return main2_new(o); }
 static uint8_t s_no_steam[0x10];          /* the port has no Steam (its presence calls never run with steam_on 0) */
@@ -79,6 +79,8 @@ gmisc2_calls g_gmisc2_calls = {
     rh_b1, rh_b2, rh_b3, rh_b4, rh_b5, rh_b8, rh_xx,
     no_model_free,
     gs_play_at, fx_spawn,
+    game_reset, demo_end, music_fade,
+    dialog_layout,
 };
 
 /* ================================================================ the title's picks */
@@ -202,6 +204,48 @@ void title_pick_standard(void)
         return;
     }
     title_run(c->reset_std, c->end_std, c->fade_std, 0);               /* 0x499217 / 0x499234 / 0x49923e */
+}
+
+/* FUN_00499250: Catastrophe Mode — 0x499200's twin with 0x57a014 = 1 (written again after the reset: kept) */
+void title_pick_cata(void)
+{
+    const gmisc2_calls *c = &g_gmisc2_calls;
+    *g_ps_catastrophe = 1;
+    if (*g_dw.lift == 1) {
+        *g_dw.title_mode = 2;
+        return;
+    }
+    title_run(c->reset_cata, c->end_cata, c->fade_cata, 1);            /* 0x499267 / 0x499284 / 0x49928e */
+}
+
+/* FUN_00499410: the mode picker's Cancel — the difficulty picker again: a GoWndDialog as 0x4992a0's (pool 0x559fc0, 0x2560
+ * bytes, at (104, 184), the "<nocount>" header, frameless), the lines Normal / Hard / Nightmare (the names' pointers
+ * .rdata 0x530b30..: rmenu.c rm_difficulty) with the picks 0x4993b0 / 0x4993d0 / 0x4993f0 and Cancel (0x498470), laid out,
+ * input on; the cursor on the difficulty last picked (0x578c0f + 1: the header is row 0), the cancel line 4 */
+void title_diff_again(void)
+{
+    const gmisc2_refs *g = &g_gmisc2;
+    void *o = pool_alloc(&g_gobj.pool[GP_WNDDIALOG], 0x2560);         /* 0x49943e → 0x435d20 */
+    rdialog *w = o ? dialog_new(o) : NULL;                             /* 0x499455 → 0x49a7e0 */
+    if (!w) return;
+    const float at[2] = { 104.0f, 184.0f };                            /* .rdata 0x52db68, 0x532354 */
+    dialog_setup(w, at, "<nocount>                 ", 0);              /* 0x499492 → 0x49a2f0; .rdata 0x533930 */
+    w->frameless = 1;
+    for (int i = 0; i < 3; i++) dialog_add(w, rm_difficulty[i], g->cb_diff[i]);   /* 0x4994ac / 0x4994bf / 0x4994d1 */
+    dialog_add(w, "Cancel", g->cb_back);                               /* 0x4994e2; .rdata 0x533904 */
+    g_gmisc2_calls.layout_cancel(w);                                   /* 0x4994e9 */
+    dialog_input(w, 1);                                                /* 0x4994f2 → 0x49a7b0 */
+    w->sel = (int32_t)*g_dw.difficulty + 1;                            /* movzx; inc: +0x18CC */
+    w->cancel = 4;                                                     /* +0x18D4 */
+}
+
+/* FUN_00498470: the picker's Cancel — the title's mode 0 (the main menu), both overlays faded out; AL 0 */
+uint8_t title_back(void)
+{
+    *g_dw.title_mode = 0;
+    g_dw.fx->rank_on = 0;
+    g_dw.fx->extra_on = 0;
+    return 0;
 }
 
 /* FUN_004989e0: a time attack stage's start (GoWndZzz's) — the run starts with 0x57a014 kept across the reset */

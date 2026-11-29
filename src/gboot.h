@@ -227,6 +227,9 @@ void window_origin(HWND hwnd);            /* FUN_004cf230 (cdecl) */
 void trilist_alloc(rtrilist *l, uint32_t n);   /* FUN_004f12e0 (thiscall, retn 4; EAX 0) */
 HRESULT dinput_init(HINSTANCE hinst, HWND hwnd, uint32_t devices);   /* FUN_004d0670 (cdecl) */
 int32_t pad_open(HWND hwnd);              /* FUN_004d0500 (cdecl; its second argument, 0, unread) */
+struct gpad_fx;
+void pad_fx_desc(struct gpad_fx *f, uint32_t kind);   /* FUN_004eda50 (thiscall, retn 4: a rumble record's DIEFFECT) */
+int32_t pad_fx_create(void);              /* FUN_004edbe0 (cdecl: the six rumble effects on the pad; HRESULT) */
 int32_t mouse_open(HWND hwnd, uint8_t exclusive);   /* FUN_004d02f0 (cdecl) */
 int32_t kbd_open(HWND hwnd, uint8_t exclusive);     /* FUN_004d03b0 (cdecl) */
 BOOL CALLBACK pad_enum_dev(LPCDIDEVICEINSTANCEA d, LPVOID ref);         /* FUN_004d0420 */

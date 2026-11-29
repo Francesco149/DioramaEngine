@@ -7,6 +7,7 @@
  * EAX listener 0x4eee40 / 0x4eee90. 0x4cff00's ported callees with gates of their own find their context through GB_PARENT
  * (rh_gboot.inc: the renderer / cache / view / pad edges from GC_GE_SUB). */
 #include "gengine.h"
+#include "geax.h"
 static const struct { int kind, parent; uint32_t depth; } GE_PARENT[] = {
     { GC_GE_DS, GC_GE_SUB, 0x1c },            /* 0x4d0192 */
 };
@@ -52,7 +53,8 @@ static void gengine_bind(void)
     c->audio_mgr = b_ge_audio_mgr;
     c->ds_enum = IAT(__typeof__(*c->ds_enum), 0x52b030u);
     c->ds_create = IAT(__typeof__(*c->ds_create), 0x52b034u);
-    c->eax_init = b_ge_eax_init; c->eax_env = b_ge_eax_env;
+    c->eax_init = b_ge_eax_init; c->eax_env = b_ge_eax_env;   /* gates → the rows eaxl_init / eaxl_env (rh_gquitdev_rows.h) */
+    g_geax.level = (uint32_t *)(uintptr_t)0x5e6c50u;
     c->cwd = IAT(__typeof__(*c->cwd), 0x52b29cu);
     gengine_refs *r = &g_gengine;
     r->hwnd = (HWND *)(uintptr_t)0x56eea4u;

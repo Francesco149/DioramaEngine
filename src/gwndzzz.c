@@ -2,6 +2,7 @@
  * float (`fild; fstp dword`, wf32); every compare is ordered (unordered: no row); the rows' divide and the page count's are
  * retail's `fdiv qword` at the thread's precision (long double here, the same control word under rhost). */
 #include "gwndzzz.h"
+#include "gmisc2.h"
 #include <math.h>
 #include "crt.h"
 #include <string.h>
@@ -368,11 +369,10 @@ void ta_rec_run(void)
     if (t->ta_time[1]) ta_rec_put(t->ta_time[1], (uint32_t)(18 * *t->difficulty), g_gta_calls.lb_run);
 }
 
-/* PORT-DEBT(tpick-calls, stub, 0x499200): the mode picker's picks (0x499200 Standard, 0x499250 Catastrophe, 0x499410 Cancel:
- * the title's flow 0x499cb0's) are not ported — the port's own build's picks do nothing */
-static void no_pick(void) {}
+/* the picks: gmisc2.c title_pick_standard 0x499200, title_pick_cata 0x499250, title_diff_again 0x499410 */
 static int32_t s_tp_cata;
-gtpick_refs g_gtpick = { &s_tp_cata, (uint32_t)(uintptr_t)no_pick, (uint32_t)(uintptr_t)no_pick, (uint32_t)(uintptr_t)no_pick };
+gtpick_refs g_gtpick = { &s_tp_cata, (uint32_t)(uintptr_t)title_pick_standard, (uint32_t)(uintptr_t)title_pick_cata,
+                         (uint32_t)(uintptr_t)title_diff_again };
 gtpick_calls g_gtpick_calls = { dialog_layout };
 
 /* FUN_00499bb0: the title's mode picker — a GoWndDialog (pool 0x559fc0, 0x2560 bytes) at (104, 184), its header line

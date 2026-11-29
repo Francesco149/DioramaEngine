@@ -25,8 +25,8 @@ static void cb_draw(drawrec *r, uint32_t arg) { cursor_draw(r, (rcursor *)(uintp
 static uint8_t s_whole, s_follow;
 static int32_t s_busy_a, s_busy_b;
 static gplayer *s_player;
-/* PORT-DEBT(cursor-setup, stub, 0x434e80): the window's scale and clip (0x434e80 / 0x434f10) are not ported — the port's own
- * build's object keeps the static constructor's (cursor_ctor: the CRT initializer 0x529930 under rhost) */
+/* the window's scale 0x434e80: gboot.c cursor_scale (app_init 0x40a320 / app.c call it). 0x434f10 (the clip rectangle +0x74
+ * and its scaled bounds; a null rect → .rdata 0x52fd90) has no caller, code or data, in retail: dead */
 rcursor rcursor_obj;
 rcursor_refs g_rcursor = { &rinput_idx, rinput_slots, &s_whole, &s_follow, &s_busy_a, &s_busy_b, &s_player, cb_draw };
 

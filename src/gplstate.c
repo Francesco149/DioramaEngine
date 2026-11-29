@@ -11,6 +11,7 @@
 #include "gai.h"
 #include "gdamage.h"
 #include "geffect.h"
+#include "geax.h"
 #include "genemy_c.h"
 #include "genemy_d.h"
 #include "gmath.h"
@@ -54,10 +55,8 @@ const float pls_floor_dmg[3] = { 4.0f, 6.0f, 8.0f };
 const uint16_t pls_mode_mot[4] = { 2, 0, 1, 3 };
 RETAIL_GLOBAL(0x53122c, const int32_t, pls_sw_fx, [4]) = { 0x8d, 0x8e, 0x8f, 0x8d };
 
-/* PORT-DEBT(plstate-calls, stub, 0x4eee90): the sound device's environment (0x4eee90) is not ported — the port's own build
- * sets none */
 static void *p_xx_new(void *o) { return xx_new(o); }            /* gxxnew.c (EAX o) */
-static void p_env_set(void *dev, const void *p) {}
+static void p_env_set(void *dev, const void *p) { eaxl_env(dev, p); }   /* 0x4eee90 (geax.c) */
 static void p_mstart(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /* EAX unread */
 static void p_skin(gplayer *a) { pl_skin(a); }                                  /* EAX unread */
 gplstate_calls g_gplstate_calls = {

@@ -13,5 +13,8 @@ static const mc_row GQUIT_ROWS[] = {
     { "gq_sword_free", 0x4ba630u, 0, 0 },    { "gq_cams_free", 0x43a220u, 0, 0 },     { "gq_zones_free", 0x43a9e0u, 0, 0 },
     { "gq_cut_free", 0x43b1f0u, 0, 0 },      { "gq_res_tex_free", 0x443fd0u, 0, 0 },  { "gq_res_mdl_free", 0x444000u, 0, 0 },
     { "gq_subst_free", 0x446fd0u, 0, 0 },    { "gq_pools_free", 0x433810u, 0, 0 },    { "gq_title_exit", 0x4984d0u, 0, 0 },
+    /* app_main's failure outlets and SSTP's detection (src/gsstp.c) */
+    { "sstp_running", 0x4ba200u, 0, 0 },     { "sstp_addr", 0x406150u, 0, 0 },        { "crash_report", 0x407310u, 0, 0 },
+    { "window_force_front", 0x4c7370u, 0, 0 },
 };
 #define GQUIT_N ((int)(sizeof GQUIT_ROWS / sizeof *GQUIT_ROWS))

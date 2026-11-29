@@ -37,9 +37,8 @@ genemy_f_refs g_genemy_f = { &s_equip_flags, &s_boss_on, &s_difficulty, s_up, &s
                              s_shake_amp, &s_shake_n, &s_fx41_once, s_fx41_scale, &s_fx46_once, s_fx46_scale, &s_light46,
                              &s_blur, &s_blur_rate };
 
-/* PORT-DEBT(majunun-beams, stub, 0x4a96e0): Majunun's homing beams (0x4a96e0 → GoXx sub 2's set-up 0x4a89f0, 2.5 KB; also
- * state 61's AI 0x458ab0's) are not ported — the port's own build spawns none */
-static void no_beams(uint32_t n, gplayer *a, float f) { (void)n; (void)a; (void)f; }
+/* Majunun's homing beams: gxxnew.c xx_homing_shots (0x4a96e0; the caller's third dword unread) */
+static void beams(uint32_t n, gplayer *a, float f) { (void)f; xx_homing_shots(n, a); }
 #define SPAWN actor_spawn_child                                       /* 0x453e80 (gactnew.c) */
 genemy_f_calls g_genemy_f_calls = { aim_turn, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
                                     xx_projectile, SPAWN, gs_play_at, xx_projectile, aim_turn, xx_projectile, aim_throw,
@@ -47,7 +46,7 @@ genemy_f_calls g_genemy_f_calls = { aim_turn, xx_projectile, fx_spawn, fx_spawn,
                                     SPAWN, SPAWN, xx_projectile, fx_spawn, fx_spawn, SPAWN, SPAWN, SPAWN, xx_projectile,
                                     xx_projectile, gs_play_at, xx_projectile, fx_spawn, xx_projectile, mot_start, mot_start,
                                     fx_spawn, { fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn, fx_spawn },
-                                    fx_spawn, no_beams, xx_projectile, xx_projectile };
+                                    fx_spawn, beams, xx_projectile, xx_projectile };
 #undef SPAWN
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

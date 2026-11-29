@@ -104,7 +104,7 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     ged_fx_fn *fx46a;                     /* 0x469df0 → 0x429a20 (fx_spawn, ported) */
     ged_fx_fn *fx46b[8];                  /* 0x46a04a 0x46a115 0x46a1da 0x46a2ab 0x46a367 0x46a43e 0x46a50f 0x46a5e0 → 0x429a20 */
     ged_fx_fn *fx46c;                     /* 0x46a825 → 0x429a20 */
-    gef_beams_fn *beams46;                /* 0x46a97a → 0x4a96e0 (unported) */
+    gef_beams_fn *beams46;                /* 0x46a97a → 0x4a96e0 (gxxnew.c xx_homing_shots) */
     ged_xx_fn *xx46a;                     /* 0x46ab37 → 0x4b1fd0 (xx_projectile, ported; its arguments over 0x46aabe's) */
     ged_xx_fn *xx46b;                     /* 0x46ad30 → 0x4b1fd0 (xx_projectile, ported; its arguments over 0x4039a0's) */
 } genemy_f_calls;

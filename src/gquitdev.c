@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "gaudmgr.h"
+#include "geax.h"
 #include "gmodel.h"
 #include "rshader.h"
 #include "sysapi.h"
@@ -42,15 +43,13 @@ gquitdev_refs g_gquitdev = {
 static void p_banks_free(gs_bank *b, int32_t n) { while (--n >= 0) gqd_bank_dtor_thunk(&b[n]); }
 static void p_lists_free(rc_list *l, int32_t n) { while (--n >= 0) gqd_rc_list_dtor(&l[n]); }
 static void p_voices_free(gs_voice *v, int32_t n) { while (--n >= 0) gqd_voice_dtor(&v[n]); }
-static void p_env(gm_eaxl *x, const float *env) { (void)x; (void)env; }   /* 0x4eee90 unported (gengine.c's debt) */
+static void p_env(gm_eaxl *x, const float *env) { eaxl_env(x, env); }   /* 0x4eee90 (geax.c) */
 static void p_model_free(rc_rec *r) { mdl_entry_free((mdl_rc_entry *)(void *)r); }
 static void p_delete(void *p) { free(p); }
 static void p_sound(void) { gqd_sound_stop(); }
 static uint32_t p_ds(void) { return gqd_ds_release(); }
 static void p_rc(void) { gqd_rc_cleanup(); }
 static void p_cleanup(void) { gqd_sound_cleanup(); }
-/* PORT-DEBT(gquitdev-env, stub, 0x4eee90): the EAX listener's environment (0x4eee90) is not ported — the port's own build
- * has no EAX interface (gengine.c: the same); rhost gates it */
 gquitdev_calls g_gquitdev_calls = {
     p_sound, p_ds, p_rc, VirtualFree, timeEndPeriod,
     EnterCriticalSection, LeaveCriticalSection, p_cleanup,
