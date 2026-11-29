@@ -40,11 +40,10 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
 7. **Gate**: `rhost.py corpus --check --standalone` — every scenario equal to pure retail with zero retail code. Then the
    product exe, then the nightly release (below).
 
-## Where it stands (2026-11-28)
-- 1,811 retail functions cited, 76.65% of the game's code bytes (`docs/STATUS.md`); 1,363 replace retail in the hybrid,
-  24/24 scenarios = pure.
-- The corpus still reaches ~60 unported game functions (10 KB; the last coverage pass, legs 1–9) plus the CRT and every
-  retail call gate's target. `--standalone` + the survey: step 1.
+## Where it stands (2026-11-29: the standalone gate passes on the whole 24-scenario corpus — step 4; next: step 5)
+- 2,189 retail functions cited, 82.72% of the game's code bytes (`docs/STATUS.md`); 1,603 replace retail in the hybrid,
+  24/24 scenarios = pure; `corpus --check --standalone` 24/24 PASS (zero retail code).
+- Open: the new legs' functions (step 4's list), the CRT paths no scenario reaches, the product exe (step 5).
 
 ## Steps
 1. ☑ `--standalone` skeleton (2026-11-28, `tools/rhost/rh_sa.c`, README "Standalone"): data-only image + INT3 + the entry
@@ -56,7 +55,8 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    7.7 KB, CRT 28 / 3.2 KB); 47 of the 380 (11.8 KB) already cited by `src/` (a port, no hook row: `wndproc_408820`, the
    VFS mounts, `ani_load`, `unpack_load`…); gates: 311 targets, 240 hooked, 48 unhooked entries, 23 jump-table case bodies
    inside `xx_update` 0x4ae610 (`b_xx_state`). The survey runs ended = pure in all 24 (state_sem).
-2. ◐ Port down the worklist (the hybrid stays the per-function gate); retire gates as their targets land. 2026-11-29
+2. ☑ Port down the worklist (the hybrid stays the per-function gate); retire gates as their targets land. Empty for the
+   24-scenario corpus since step 4; each new leg reopens it (survey → port → hybrid → standalone). 2026-11-29
    (6ca2900 e80edf0 2bcfdc8): every cited-but-unhooked game function now replaces retail (the VFS mounts on retail's IAT,
    the unpack + its loaders, the profile dirs, the system start-up, the whole boot chain WinMain → app_main → app_init →
    the window / its procedure (retail-exact) → the pump, the sound thread's body, the vorbisfile callbacks, the CPUID
@@ -81,7 +81,22 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    retail's iterator hid them. `corpus --check --standalone` (newgame-intro): the CRT start-up runs through; **first hit
    `0x5296d0`** (an unported `__xc` static initializer, through the `_initterm` gate, frame 0) — the next work: the 16
    `__xc` initializers on the list (0x5296d0, 0x529720, 0x529760, 0x529900 …, 0x529eb0), then 0x408180 / Steam.
-4. ☐ `corpus --check --standalone` green on the boot scenarios, then all.
+4. ☑ `corpus --check --standalone` green (2026-11-29; fd9ce76 39ca736): **24/24 PASS** — no retail instruction runs (audit
+   verdict OK, 1,782 entry thunks), every end state = pure retail. Ported, all entry hooks: the 17 other `__xc` game
+   initializers 0x5296d0 … 0x529eb0 + the element constructors they hand the eh vector iterator (`src/gminit.c`, the
+   cursor's 0x434f80 body in `src/rcursor.c`); Steam / Galaxy 0x408180 / 0x406670 / 0x4c03c0 / 0x4bfc80 (`src/gplatform.c`:
+   the no-DLL paths exact; the DLL-present paths structured, their glue unported — PORT-DEBT platform-glue /
+   platform-galaxy-eh); the model / track element destructors 0x4e62a0 / 0x4e6170 + the jmp 0x46f600 (`src/gmodel.c`); the
+   time attack's records file 0x441b40 / 0x441e10 / 0x4c7520 (`src/gtarec.c`). Two state fixes (standalone vs hybrid dump
+   diff): the skipped patches' stub-page room reserved (GetProcAddress's fixed thunks, kept encoded in `.data`, at the
+   hybrid's addresses) and `_exit`'s encoded VA retail's in both (a row). The hook spec now goes by file (`--hook @FILE`:
+   past the 32 K command line). Hybrid 1603 → 24/24 = pure; `corpus --check` PASS; host tests 64. Survey (24 scenarios):
+   35 → **0** retail functions, frontier 29 → 0, gates 433 targets all hooked. Not reached (still retail VAs in the CRT's
+   tables, no gate): float formatting (`_cfltcvt_tab`), the stdio write path (`_flsbuf` / `_write`), operator new's
+   bad_alloc throw, the runtime-error message box, doexit's atexit teardowns (0x529ec0 …, PORT-DEBT static-teardown).
+   **Next corpus content:** the leg-12 driver's legs (`leg-12a` / `leg-12b`, not blessed yet) reach 37 more (18.8 KB: GoBoss5
+   0x47d960 … 0x47e8a0, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0, 0x452b00, 0x45ab10, 0x4a2460; 9 unhooked gate
+   targets) — `$DIORAMA_EPHE/standalone/worklist.tsv` (26 scenarios).
 5. ☐ The product exe + `install-play` for the Windows box; audit + proof tool.
 6. ☐ Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` (in place, disabled until the gate in
    `tools/ci/standalone_ready` passes): a rolling `nightly` pre-release whenever master changed and the last build is

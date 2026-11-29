@@ -26,6 +26,15 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ☐ One full sweep: `corpus --check`, `hybrid` (all 16), `snap-check`, `det -n 3 --d3d` on 2–3 scenarios; file leg-06 (★ NEXT)
   only after it.
 
+### Standalone — the port alone (`docs/plans/standalone.md`)
+- ✅ Step 4 (2026-11-29): **`corpus --check --standalone` 24/24 PASS** — retail's data only, no retail instruction runs,
+  every end state = pure retail; hybrid 1603 → 24/24 = pure. Survey (24): 0 retail functions left, 433 gate targets hooked.
+- ☐ ★ The leg-12 legs (`leg-12a` / `leg-12b`, the driver's, not blessed yet) reach 37 unported functions (18.8 KB: GoBoss5
+  0x47d960 …, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0 / 0x452b00 / 0x45ab10 / 0x4a2460) — port them once blessed:
+  `standalone-survey` → `$DIORAMA_EPHE/standalone/worklist.tsv`; the standalone gate then covers 26.
+- ☐ Step 5: the product exe (`-DRH_PRODUCT`: live platform, GUI) + `install-play`; audit + `prove_no_retail_code.py`. Steam /
+  Galaxy present: their glue is unported (PORT-DEBT platform-glue) — the product with the DLLs would trap there.
+
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,
   sword upgrades and gear from `docs/game/` (wikis / walkthroughs: make reasonable upgrade choices as a player would),
