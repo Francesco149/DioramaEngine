@@ -905,3 +905,11 @@ holding 1 or 0; spot 0's damage is summed as dmg + 0.0; the dying shake's amp[2]
 ribbon nodes) cannot be reached. All kept. Its set-up `FUN_00482310` (`src/gboss7s.c`) flags the materials of all three models
 (boss7 / s\boss7_s / boss7_l), where bosses 1–5 flag only the first; the mirror 0x481dd0 / 0x482090 is GoBoss7's (+0x800, IDA's
 "GoBoss8" name is wrong; `src/gdevice.c` renamed).
+
+## 85. atof rounds an exact tie down, and with 25 digits bumps the 24th
+VC9's atof (`_fltin2` → `__strgtold12_l` / `_ld12tod`, `src/crt_fltin.c`) is not correctly rounded: the 80-bit intermediate's
+round to 53 bits (`_RoundMan`, inlined twice into 0x51f078) adds one only when a bit below the round bit is set — an exact
+tie goes DOWN (`"9079442832619411"` → …c9, glibc …ca); a string with more than 24 significant digits keeps 24, and the bump
+test reads the 24th digit itself (`if (man[23] >= 5) man[23]++`, the 25th never consulted; the 24th may become 10). The
+digits past 25 are dropped from the fraction. Overflow / underflow / no digits are flagged by `_fltin2` and ignored by atof
+(INF / 0 / +0, no errno). 3.9 % of a 2M-string sample differ from a correctly rounded strtod.

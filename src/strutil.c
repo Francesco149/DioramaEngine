@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include "mbcs.h"
 
+double (*g_str_atof)(const char *s) = atof;
+
 /* FUN_004c35b0 */
 int str_hexdigit(uint32_t c)
 {
@@ -83,9 +85,7 @@ int str_parse_ints(const char *str, int32_t *out, uint32_t n, uint32_t prefix, u
             const uint8_t *t = tok;
             uint32_t c0 = getc_mb(&t);
             if (mbcs_chr(tok, '.')) {
-                /* PORT-DEBT(crt-atof, simplified, 0x4fbc08): the linked CRT's atof, not VC9's (differs only where the two
-                 * round a decimal differently; tokens are short) */
-                float f = atof((const char *)tok);
+                float f = (float)g_str_atof((const char *)tok);   /* 0x4fbc08 (st0 → fstp dword) */
                 v = (int32_t)(f * 65536.0);
             } else if (c0 == '0') {
                 uint32_t c1 = getc_mb(&t);

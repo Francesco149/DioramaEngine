@@ -73,7 +73,6 @@ script-calls	0x490b30	b	plain build (rhost: gmisc.c, hooked)
 script-missing	0x43ea52	c	a missing script file: never with the game's data
 svm-calls	0x4c03c0	c	the interpreter's Steam / Galaxy stats report (hidden; rhost: whited out)
 shop3-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
-crt-atof	0x4fbc08	a	gtables.c's table tokens at every boot (all scenarios: hybrid-equal) — mingw's msvcrt atof, not VC9's _fltin2; may differ only on a decimal's last-bit rounding
 tables-calls	0x440c00	b	plain build (rhost: hooked ports)
 ctor-unwind	0x499520	c	GoMesh's constructor throwing (it never does)
 demo-calls	0x4f87fa	b	plain build (rhost: hooked ports)
@@ -100,5 +99,4 @@ rs-filter-range	0x4e1880	c	ini TextureFilter ≥ 9 (hand-edited; the config tool
 rterror-report	0x4c4420	a	a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario
 rs-lights-range	0x4dae80	c	a light count past the block: never
 subst-lone-lead	0x447270	c	a text ending in a lone SJIS lead byte: not in the game's data
-crt-atof	0x4fbc08	a	the markup's number tokens (str_parse_ints) as text is shown — hybrid-equal on every scenario so far; as gtables.c's
 new-handler	0x4cfc00	b	plain build (rhost: gsystem port, hooked)

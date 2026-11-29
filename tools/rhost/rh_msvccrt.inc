@@ -11,6 +11,8 @@
 #include "crt_core.h"
 #include "crt_locale.h"
 #include "crt_stdio.h"
+#include "crt_fltin.h"
+#include "strutil.h"
 #include "gplitem.h"
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
 #define RV(T, va) ((T)(uintptr_t)(va))
@@ -255,6 +257,10 @@ static void crt_stdio_bind(void)
         RV(const char *, 0x547440u), RV(const char *, 0x547438u), RV(const char *, 0x547430u), RV(const char *, 0x547428u),
         RV(const char *, 0x53c8bcu),                                      /* "e+000" */
     };
+    g_crtfltin = (crt_fltin_refs){
+        RV(const uint8_t *, 0x56d508u), RV(const uint8_t *, 0x56d668u),   /* _pow10pos / _pow10neg */
+        RV(const int32_t *, 0x56d4d4u),                                   /* _ld12tod's FpFormatDescriptor (double) */
+    };
     c->ca_delete = IAT(__typeof__(*c->ca_delete), 0x52b100u);
     c->cm_flush = IAT(__typeof__(*c->cm_flush), 0x52b094u);
     c->cm_err = IAT(__typeof__(*c->cm_err), 0x52b234u);
@@ -335,6 +341,7 @@ static void msvccrt_bind(void)
     g_crtm_errno = (int *(*)(void))crt_errno;
     g_mbcs_chr = crt_mbschr;
     g_mbcs_rchr = crt_mbsrchr;
+    g_str_atof = crt_atof;
     g_gaudio_calls.cb_fread = b_mc_fread;
     g_gaudio_calls.cb_fseek = b_mc_fseek;
     g_gaudio_calls.cb_fclose = b_mc_fclose;
@@ -450,6 +457,14 @@ static void rep_msvccrt(hframe *f)
     case 0x4fcc6du: R(crt_strtol(P(a[0]), P(a[1]), (int32_t)a[2])); break;
     case 0x4fca3eu: R(crt_strtoxl(P(a[0]), P(a[1]), P(a[2]), (int32_t)a[3], (int32_t)a[4])); break;
     case 0x4f6babu: R(crt_atol(P(a[0]))); break;
+    /* atof (crt_ctype.c) + its core (crt_fltin.c) */
+    case 0x4fbc08u: f->r_st0 = crt_atof(P(a[0])); break;                 /* st0 (fret row) */
+    case 0x4fbb5du: f->r_st0 = crt_atof_l(P(a[0]), P(a[1])); break;
+    case 0x50f425u: R(crt_fltin2(P(a[0]), P(a[1]), (int32_t)a[2], (int32_t)a[3], (int32_t)a[4], P(a[5]))); break;
+    case 0x50fbbfu: R(crt_strgtold12_l(P(a[0]), P(a[1]), P(a[2]), (int32_t)a[3], (int32_t)a[4], (int32_t)a[5], (int32_t)a[6],
+                                       P(a[7]))); break;
+    case 0x51fc33u: crt_mtold12(P(a[0]), a[1], P(a[2])); R(a[2]); break;   /* retail returns ld12 */
+    case 0x51f078u: R(crt_ld12tod(P(a[0]), P(a[1]))); break;
     case 0x4fd08du: R(crt_tolower_l((int32_t)a[0], P(a[1]))); break;
     case 0x50f4ccu: R(crt_isctype_l((int32_t)a[0], (int32_t)a[1], P(a[2]))); break;
     case 0x5124c0u: R(crt_isleadbyte_l((int32_t)a[0], P(a[1]))); break;
@@ -542,5 +557,6 @@ static void rep_msvccrt(hframe *f)
 static void msvccrt_rows(void)   /* rh_hooks_install */
 {
     for (int k = 0; k < MC_N; k++)
-        H[H_MC_FIRST + k] = (hook_t){ MC_ROWS[k].name, MC_ROWS[k].va, MC_ROWS[k].pops, NULL, NULL, rep_msvccrt, .entry = 1 };
+        H[H_MC_FIRST + k] = (hook_t){ MC_ROWS[k].name, MC_ROWS[k].va, MC_ROWS[k].pops, NULL, NULL, rep_msvccrt, .entry = 1,
+                                      .fret = MC_ROWS[k].fret };
 }

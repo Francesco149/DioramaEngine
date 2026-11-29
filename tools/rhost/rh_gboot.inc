@@ -7,6 +7,7 @@
  * blocks, the force feedback, operator new / delete, the heap touch). The game config 0x407c70 is hooked by rh_ginifile.inc
  * (its getters one field per callee: a call-order table gives each call its site). */
 #include "gboot.h"
+#include "crt_locale.h"
 static const struct { int kind, parent; uint32_t depth; } GB_PARENT[] = {
     { GC_GB_RCR, GC_GB_RCINIT, 0x20 },        /* 0x4dcc9d */
     { GC_GB_RCINIT, GC_GE_SUB, 0x1c },        /* 0x4d01f7 (gengine.c subsys_startup calls the ported callees directly) */
@@ -37,7 +38,11 @@ static uint32_t gb_site(int k, int kind, int aligned, uint32_t depth, uint32_t n
     return (aligned ? ((e - 4u) & ~7u) : e) - depth + 4u * n;
 }
 #define U(x) ((uint32_t)(uintptr_t)(x))
-static int32_t b_gb_net(const char *arg) { const uint32_t a[1] = { U(arg) }; return (int32_t)gate_call(0x406210u, gb_site(0, GC_GB_CMD, 1, 0x544, 1, "0x4062dc → 0x406210"), 0, a, 1); }
+/* 0x406210 (Steam's connection state, a "-R<state>" argument): the port, its Steam calls through retail's import (rhost /
+ * the product: Steam whited out / hidden, never reached) */
+static long b_gb_atol(const char *s) { return crt_atol(s); }   /* 0x4f6bda → atol 0x4f6bab (crt_ctype.c) */
+static void *b_gb_steam_ctx(const void *key) { return (*(void *(__cdecl *volatile *)(const void *))(uintptr_t)0x56ec48u)(key); }
+static void b_gb_conn_set(void *iface, int32_t on) { (void)iface, (void)on; rh_fatal("gboot: Steam's connection state under rhost"); }
 static unsigned char *gb_mbs(uint32_t fn, uint32_t sp, const unsigned char *s, unsigned c) { const uint32_t a[2] = { U(s), c }; return (unsigned char *)(uintptr_t)gate_call(fn, sp, 0, a, 2); }
 static unsigned char *b_gb_exe_cut(const unsigned char *s, unsigned c) { return gb_mbs(0x4f71f6u, gb_site(1, GC_GB_EXE, 0, 0x110, 2, "0x4c7710 → 0x4f71f6"), s, c); }
 static unsigned char *b_gb_dirs_first(const unsigned char *s, unsigned c) { return gb_mbs(0x4f7123u, gb_site(2, GC_GB_DIRS, 0, 0x11c, 2, "0x4d8c91 → 0x4f7123"), s, c); }
@@ -110,7 +115,9 @@ static void gboot_bind_refs(void)
 static void gboot_bind(void)
 {
     gboot_calls *c = &g_gboot_calls;
-    c->net_state = b_gb_net;
+    c->net_state = net_state;             /* 0x406210: the port (the gate retired) */
+    g_gb_net = (gb_net){ (const uint8_t *)(uintptr_t)0x56eeacu, (const uint8_t *)(uintptr_t)0x56eeaeu,
+                         (const void *)(uintptr_t)0x557710u, b_gb_atol, b_gb_steam_ctx, b_gb_conn_set };
     c->ver_ime_off = c->ver_ime_ctx = IAT(__typeof__(*c->ver_ime_off), 0x52b2a0u);
     c->ime_disable = IAT(__typeof__(*c->ime_disable), 0x52b074u);
     c->ime_restore = c->ime_detach = IAT(__typeof__(*c->ime_restore), 0x52b070u);

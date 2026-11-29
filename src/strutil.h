@@ -16,6 +16,9 @@ int str_hexdigit(uint32_t c);                                /* FUN_004c35b0: th
 int str_prefix_nocase(const char *s, const char *prefix);   /* FUN_004c3560: 0 = prefix matches, -1 s ends first, 1 differs */
 int str_skip_blanks(const char **p);                         /* FUN_004c35d0: spaces and tabs; returns how many */
 int str_parse_ints(const char *s, int32_t *out, uint32_t n, uint32_t prefix, uint32_t term, uint32_t sep);   /* FUN_004c37a0 */
+/* str_parse_ints' atof (0x4c38xx → 0x4fbc08): the libc one by default (host tests); rhost / the product bind VC9's port
+ * (crt_ctype.c crt_atof) */
+extern double (*g_str_atof)(const char *s);
 
 /* the text substitutions (retail 0x5a0890, loaded by 0x4486f0): byte sequences starting at an SJIS
  * lead byte and what replaces them */

@@ -100,11 +100,28 @@ void gboot_port_defaults(void)
     GetModuleFileNameA(NULL, s_pgm, sizeof s_pgm);
 }
 
-/* PORT-DEBT(gboot-calls, stub, 0x406210): Steam's connection state (0x406210), the achievements query (0x4bfc80), the
+/* FUN_00406210: a "-R<state>" argument — with Steam up (0x56eeac set, 0x56eeae clear) its connection state through the
+ * context's interface slot 21: on when atol(state) > 1, else off; without Steam nothing. Always 0 */
+static const uint8_t s_no_steam;
+static void *no_steam_ctx(const void *k) { (void)k; return NULL; }
+static void no_conn(void *i, int32_t on) { (void)i, (void)on; }
+gb_net g_gb_net = { &s_no_steam, &s_no_steam, NULL, atol, no_steam_ctx, no_conn };
+int32_t net_state(const char *arg)
+{
+    const gb_net *n = &g_gb_net;
+    if (!*n->steam_on || *n->steam_off) return 0;
+    const int32_t on = n->atol_(arg) > 1;                                      /* 0x406227 */
+    const uint8_t *ctx = n->steam_ctx(n->steam_key);                           /* 0x406239 / 0x406251 */
+    void *iface;
+    memcpy(&iface, ctx + 0x14, sizeof iface);
+    n->conn_set(iface, on);                                                    /* 0x40624c / 0x406264 */
+    return 0;
+}
+
+/* PORT-DEBT(gboot-calls, stub, 0x4bfc80): the achievements query (0x4bfc80), the
  * viewport matrix (0x4c5140), the screen scales (0x4d9210), the triangle lists' blocks (0x4f12e0) and the heap touch
  * (0x4cfc20; NT 5 and older only) are not ported — the port's own build calls nothing there (the lists
  * get no vertex block). The OS / COM / CRT calls: the real ones */
-static int32_t no_net(const char *a) { (void)a; return 0; }
 static void ini_sel(void *f, const char *s) { ini_select((ini *)f, s); }
 static int32_t ini_byte(void *f, const char *k, uint8_t *o) { return ini_get_byte((ini *)f, k, o); }
 static int32_t ini_str(void *f, const char *k, char *o, int32_t n, int32_t e) { return ini_get_str((ini *)f, k, o, n, e); }
@@ -145,7 +162,7 @@ static BOOL WINAPI to_screen(HWND w, POINT *p) { return ClientToScreen(w, p); }
 static void WINAPI mem_status(MEMORYSTATUS *ms) { GlobalMemoryStatus(ms); }
 
 gboot_calls g_gboot_calls = {
-    no_net, ver_ex, ime_off, ver_ex, GB_IME_ASSOC, GB_IME_ASSOC,
+    net_state, ver_ex, ime_off, ver_ex, GB_IME_ASSOC, GB_IME_ASSOC,
     ini_sel, ini_byte, ini_str, no_ach, no_ach, no_ach, mbs_chr, mbs_chr, mbs_rchr, mbs_chr,
     client_rect, mbs_rchr, set_cwd, mbs_chr, mbs_chr, mk_dir,
     view_vp_matrix, rs_screen_scales, view_vp_matrix, trilist_alloc,

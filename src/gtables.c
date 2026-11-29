@@ -83,7 +83,7 @@ static HFONT create_font(int h, int w, int esc, int orient, int weight, DWORD it
 static void no_token(uint32_t off, uint32_t size) {}
 gt_calls g_gt_calls = { no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, del_file, scalable,
                         add_font, create_font, no_text, no_call, no_go, no_img, no_model, no_flags, gentry_reset, gtf_open,
-                        gtf_size, gtf_read, gtf_close, gtf_dtor, game_reset, fog_reset, gcams_reset, no_token };
+                        gtf_size, gtf_read, gtf_close, gtf_dtor, game_reset, fog_reset, gcams_reset, no_token, atof, atof };
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -265,9 +265,8 @@ void effect_table_load(void)
             case 6: *fl |= gt_atol(tok) ? 0x10u : 0u; break;
             case 7: *fl |= gt_atol(tok) ? 8u : 0u; break;
             case 8: e->unk_10 = (uint32_t)gt_atol(tok); break;
-            /* PORT-DEBT(crt-atof, simplified, 0x4fbc08): the linked CRT's atof, not VC9's */
-            case 9: e->min_dist = (float)atof(tok); break;                /* fstp dword (a float slot), fld, fstp dword */
-            case 10: e->max_dist = (float)atof(tok); break;
+            case 9: e->min_dist = (float)g_gt_calls.atof_min(tok); break;   /* 0x4fbc08; fstp dword (a float slot), fld, fstp dword */
+            case 10: e->max_dist = (float)g_gt_calls.atof_max(tok); break;
             case 11: *fl |= gt_atol(tok) ? 0x40u : 0u; break;
             case 12: *fl |= gt_atol(tok) ? 0x20u : 0u; break;
             default: break;

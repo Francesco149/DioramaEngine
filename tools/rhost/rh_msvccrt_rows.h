@@ -2,13 +2,14 @@
  * VA). Included by rh_hooks.c before its row enum (MC_N rows at H_MC_FIRST) and parsed by rhost.py (crt_hooks(): the names
  * join REPLACE_HOOKS). Replace mode, entry hooks: every caller (retail call sites, gates, pointers: the OS's FLS / thread
  * callbacks, EnumSystemLocalesA, vorbisfile through the game's thunks) lands on the port.
- * Columns: name, VA, the bytes the function pops (stdcall / thiscall), batch (1 the heap, 2 the rest, 3 the entry).
+ * Columns: name, VA, the bytes the function pops (stdcall / thiscall), batch (1 the heap, 2 the rest, 3 the entry), fret
+ * (1: returns a double in st0; omitted = 0).
  * Not rows: the CRT's internal helpers whose every caller is ported (reached only from retail CRT code that no longer runs),
  * the usercall ones (_hw_cw EBX, parse_cmdline EDX/EDI, _write_char / _write_string ESI/EDI), compiler helpers. */
 #pragma once
 #include <stdint.h>
 
-typedef struct { const char *name; uint32_t va; uint8_t pops, batch; } mc_row;
+typedef struct { const char *name; uint32_t va; uint8_t pops, batch, fret; } mc_row;
 static const mc_row MC_ROWS[] = {
     /* ---- 1: the heap (crt_heap.c) ---- */
     { "crt_heap_init", 0x50e45fu, 0, 1 },        { "crt_malloc", 0x4fb061u, 0, 1 },        { "crt_free", 0x4fb15fu, 0, 1 },
@@ -84,6 +85,9 @@ static const mc_row MC_ROWS[] = {
     { "crt_forcdecpt_l", 0x501a31u, 0, 2 },     { "crt_forcdecpt", 0x501bbdu, 0, 2 },   { "crt_positive", 0x501b26u, 0, 2 },
     { "crt_fptostr", 0x51c121u, 0, 2 },         { "crt_fltout2", 0x51c298u, 0, 2 },     { "crt_dtold", 0x51c1e0u, 0, 2 },
     { "crt_i10_output", 0x520592u, 0, 2 },      { "crt_tolower", 0x4fd1a2u, 0, 2 },
+    /* atof (crt_ctype.c: atof / _atof_l; crt_fltin.c: _fltin2, __strgtold12_l, __mtold12, _ld12tod) */
+    { "crt_atof", 0x4fbc08u, 0, 2, 1 },         { "crt_atof_l", 0x4fbb5du, 0, 2, 1 },   { "crt_fltin2", 0x50f425u, 0, 2 },
+    { "crt_strgtold12_l", 0x50fbbfu, 0, 2 },    { "crt_mtold12", 0x51fc33u, 0, 2 },     { "crt_ld12tod", 0x51f078u, 0, 2 },
     /* ---- 3: the entry (crt_start.c: the whole start-up, WinMain and the initializer tables through gates) ---- */
     { "crt_entry", 0x4fc75bu, 0, 3 },
 };

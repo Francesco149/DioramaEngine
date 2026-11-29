@@ -8,6 +8,7 @@
  * retail's imports. The reset 0x42f400 (gsave.c) with its context. */
 #include "gtables.h"
 #include "crt_core.h"
+#include "crt_locale.h"
 
 enum { GS_SCN, GS_SCENES, GS_BGM, GS_RTA, GS_RTAC, GS_RTA2, GS_RTAC2, GS_EFTTEX, GS_EFTLIST, GS_TEXT, GS_SL2, GS_MAPGO, GS_IMG,
        GS_MODEL, GS_MFLAGS, GS_FOPEN, GS_FSIZE, GS_FDTOR, GS_N };
@@ -130,7 +131,7 @@ static void gtables_bind(void)
     g_gt_calls = (gt_calls){ b_gt_scn, b_gt_scenes, b_gt_bgm, b_gt_rta, b_gt_rtac, b_gt_rta2, b_gt_rtac2, b_gt_efttex, b_gt_eftlist,
                              b_gt_del, b_gt_scalable, b_gt_addfont, b_gt_createfont, b_gt_text, b_gt_sl2, b_gt_mapgo, b_gt_img,
                              b_gt_model, b_gt_mflags, gentry_reset, b_gt_fopen, b_gt_fsize, b_gt_fread, b_gt_fafter, b_gt_fdtor,
-                             b_gt_reset, b_gt_fog, b_gt_cams, b_gt_token };
+                             b_gt_reset, b_gt_fog, b_gt_cams, b_gt_token, crt_atof, crt_atof };
     g_gt.effects = (__typeof__(g_gt.effects))(uintptr_t)0x578a90u;
     g_gt.n_effects = (__typeof__(g_gt.n_effects))(uintptr_t)0x577ce0u;
     g_gt.play_effect = (__typeof__(g_gt.play_effect))(uintptr_t)0x5676abu;

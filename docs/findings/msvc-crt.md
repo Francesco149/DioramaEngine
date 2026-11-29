@@ -16,6 +16,7 @@ to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into ga
 | `crt_locale.{c,h}`, `crt_mbcs.c`, `crt_ctype.c` | (locale sub-draft) the setlocale chain, the lc_* builders, getqloc, _setmbcp / __initmbctable, _mbschr / _mbsrchr / _ismbblead, the GetStringType / LCMapString / GetLocaleInfo wrappers, _isctype_l / _tolower_l / _stricmp*, strtoxl / strtol / atol |
 | `crt_stdio.{c,h}`, `crt_lowio.c` | (stdio sub-draft) _iob / __piob, fopen / _fsopen / _openfile / _getstream, fread / _filbuf / _read (text mode, CRLF, ^Z, UTF-8 / UTF-16LE), fseek / ftell / _lseek, fclose / _close / _freebuf / _flush, the osfhnd table, _ioinit, _sopen_s chain, sprintf / _output_l, _itoa_s; the exit's _endstdio / _flushall / _flsall / _fflush_nolock / _fcloseall / _commit / __termconout |
 | `crt_fltcvt.c` | printf's floats: the _cfltcvt_tab entries, _cftoe / _cftof / _cftog / _cftoa (+ `_l`, the `2_l` layouts), _fltout2 / _fptostr / __dtold, $I10_OUTPUT (with __multtenpow12 / __ld12mul inlined), _cropzeros / _forcdecpt, _positive, tolower |
+| `crt_fltin.c`, `crt_ld12.h` (+ `crt_ctype.c` atof / _atof_l) | atof: _fltin2, __strgtold12_l (__multtenpow12 / __ld12mul inlined: `crt_ld12.h`, shared with $I10_OUTPUT), __mtold12, _ld12tod (_ld12cvt on the double format, inlined) |
 | `tools/rhost/rh_msvccrt.inc`, `rh_msvccrt_rows.h` | the binds (`sa` = --standalone), the gates (WinMain, the initializer tables), the 136 rows |
 
 ## Coverage of the worklist's lib=1 rows (202 functions, 44,650 B)
@@ -134,6 +135,37 @@ Retail's heap is the **system heap**, not the small-block heap:
 - Verified (2026-11-29) by a differential run under wine: retail's code mapped at its VA in a test process, called side by side with the port — 1M random 80-bit `$I10_OUTPUT` inputs (all exponent ranges, ndigits 0..25, F flag) and 960k %e %E %f %g %G %a %A conversions (random / denormal / INF / NaN / decimal-ish doubles, precision 0..119, '#', '.' and ',' locales): 0 differences (mutations of the port are caught).
 - **PORT-DEBT(crt-stdio-write):** `_flsbuf` 0x500462, `_write` 0x5199f0, `_chsize_nolock` 0x520eb9, `_mbsnbcmp` / `_mbsnbicmp` (ccs= only) and `wctomb_s` are call fields to their VAs. None is reached by the corpus (the exit's `_flushall` finds no write stream with pending bytes).
 - `__lookuptable` (.rdata 0x53c860) and `_lookuptrailbytes` (.data 0x56d310) have no plain-build default (no Microsoft table bytes in source). rhost binds them.
+
+## atof (crt_fltin.c, 2026-11-29: the product's boot crash)
+- Callers: the ini's float getter 0x4c8f80 (GammaValue, DeadZone, RunWalkThreshold, MouseSensitivity — `ys6_win.ini` as
+  retail / config_dx9.exe write it), the effect table's distances 0x443630 (`gtables.c`), the markup's 16.16 tokens 0x4c37a0
+  (`strutil.c`). Until 2026-11-29 the ini's call was a gate to the unported 0x4fbc08 and the other two used mingw's atof:
+  every scenario booted from the template ini (no float key), so the gate never saw it, and the product (the real ini) stopped
+  at frame 0 ("reached retail code at 004fbc08"). Now all three call `crt_atof` (rows `crt_atof` / `crt_atof_l` fret).
+- `atof` 0x4fbc08 → `_atof_l` 0x4fbb5d: _LocaleUpdate; NULL → EINVAL + the handler + 0.0; isspace skipped (the table when
+  mb_cur_max ≤ 1, else `_isctype_l`: retail's "jpn" locale has mb_cur_max 2); `_fltin2` 0x50f425 (strlen passed, unused);
+  its dval returned in st0 — the flags (overflow / underflow / none) ignored, no ERANGE.
+- `_fltin2`: `__strgtold12_l` 0x50fbbf (mult12 0, scale 0, decpt 0, implicit E off) then `_ld12tod` 0x51f078; flags 0x200 no
+  digits (dval +0, even after a '-'), 0x80 overflow, 0x100 underflow; nbytes = characters used.
+- `__strgtold12_l`: " \t\n\r" skipped; a state machine (sign, leading zeros, digits, the locale's decimal point, D / d / E / e
+  exponents with sign and leading zeros, capped at 5201); 25 significant digits kept (integer digits past them bump the
+  exponent, fraction digits are dropped); with 25 kept **the 24th digit is bumped when it is ≥ 5** and the 25th dropped
+  (quirk #85); trailing zeros dropped; `__mtold12` 0x51fc33 (×10 + digit on 96 bits, normalized; exponent 0x404e − shifts);
+  exponent > 5200 → INF, < −5200 → 0; else × 10^e by the same tables / `__ld12mul` as `$I10_OUTPUT` (extension word cleared
+  first: mult12 0). *end = the start when nothing parsed, the D / E when its exponent is invalid.
+- `_ld12tod` = `_ld12cvt` inlined with the double's FpFormatDescriptor (.data 0x56d4d4: max 1024, min −1023, precision 53,
+  exponent width 11, width 64, bias 1023): mantissa + extension word rounded to 53 bits — **an exact tie rounds DOWN**
+  (`_RoundMan` adds only when a bit below the round bit is set; quirk #85); zero exponent → 0 (a nonzero mantissa flushed:
+  underflow); below min − precision → 0; ≤ min → a denormal (the unrounded mantissa shifted by min − the exponent before the
+  carry, rounded again); ≥ max → INF. Integer arithmetic only: the result does not depend on the x87 control word (the
+  callers' `fstp dword` does: the ini's float and the tables' distances are rounded to single by the FPU, as retail's).
+- Verified (2026-11-29, `tools/crtdiff/run_atof_diff.sh`): retail's image mapped at 0x400000 in a test process on the
+  Windows box (wine maps a file view over 0x3c0000..0x443000 before main), its functions called beside the ports: 2M strings
+  (whitespace, signs, junk, long digit runs, invalid / huge exponents, '.' and ',' locales, mb_cur_max 1 and 2, the exact
+  decimal midpoints between adjacent doubles — normal and denormal — and printed doubles of every exponent), 4M random
+  _LDBL12 values (denormal / zero / overflow edges, ties) through `_ld12tod`, 1M digit strings through `__mtold12`: **0
+  differences** in all five functions; mutations (ties rounded up, the 25th digit tested, the denormal shift after the carry)
+  are caught. 3.9 % of the strings give a different double than glibc's strtod. Host test: `tests/test_crtfltin.c`.
 
 ## PORT-DEBT (the derived rows: docs/port-debt.md)
 - `crt-seh`: retail's `__try` / `__except` / `__finally` frames are not reproduced. Affected:

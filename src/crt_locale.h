@@ -357,6 +357,8 @@ int32_t crt_stricmp_x(const char *a, const char *b);      /* FUN_004f8ded _stric
 uint32_t crt_strtoxl(const crt_localeinfo *loc, const char *s, const char **end, int32_t base, int32_t flags);   /* FUN_004fca3e */
 int32_t crt_strtol(const char *s, char **end, int32_t base);   /* FUN_004fcc6d */
 int32_t crt_atol(const char *s);                          /* FUN_004f6bab */
+double crt_atof_l(const char *s, const crt_localeinfo *loc);   /* FUN_004fbb5d (the core: crt_fltin.c) */
+double crt_atof(const char *s);                            /* FUN_004fbc08 */
 int32_t crt_strncmp(const char *a, const char *b, uint32_t n);   /* FUN_0050af39 */
 int32_t crt_strnicmp_x(const char *a, const char *b, uint32_t n);   /* FUN_004fdf16 _strnicmp (unreached) */
 char *crt_strpbrk(const char *s, const char *set);        /* FUN_0050b000 */

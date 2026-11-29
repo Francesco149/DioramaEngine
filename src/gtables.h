@@ -149,6 +149,8 @@ typedef struct gt_calls {                 /* the unported callees, one per retai
     void (*token_out)(uint32_t off, uint32_t size);   /* 0x443630's strtok left its CRT's per-thread `_token` at the
                                            * _alloca'd buffer + off (the buffer: ((entry − 0x570) − (size + 1)) & ~15, the
                                            * probe 0x4fba70's rounding): rhost writes retail's slot; the port's own build: none */
+    double (*atof_min)(const char *s);    /* 0x443630's case 9 → 0x4fbc08 atof (st0; rhost / product: crt_atof, the port) */
+    double (*atof_max)(const char *s);    /* its case 10 → 0x4fbc08 */
 } gt_calls;
 extern gt_calls g_gt_calls;
 

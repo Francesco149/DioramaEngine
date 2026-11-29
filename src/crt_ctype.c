@@ -3,6 +3,7 @@
  * crt_locale.h.  The three f_use probes (0x5e7588 / 0x5e76b4 / 0x5e773c) pick the W path on every NT system (the A
  * fallback = Windows 9x: ported for completeness, never taken under rhost). */
 #include "crt_locale.h"
+#include "crt_fltin.h"
 
 #define C g_crtloc_calls
 #define R g_crtloc
@@ -562,6 +563,37 @@ int32_t crt_strtol(const char *s, char **end, int32_t base)
 
 /* FUN_004f6bab (atol) */
 int32_t crt_atol(const char *s) { return crt_strtol(s, 0, 10); }
+
+/* the decimal point crt_fltin.c's __strgtold12_l compares with (retail reads it inline: locinfo → lconv → [0][0]) */
+char crt_fltin_decpt(const crt_localeinfo *loc) { return loc->locinfo->lconv[0][0]; }
+
+/* FUN_004fbb5d (_atof_l): NULL → EINVAL, the invalid-parameter handler, 0.0; else isspace skipped (the table when
+ * mb_cur_max ≤ 1, else _isctype_l: under retail's "jpn" locale mb_cur_max is 2), _fltin2 on the rest (its strlen passed,
+ * unused), its dval — the flags ignored (no ERANGE) */
+double crt_atof_l(const char *s, const crt_localeinfo *loc)
+{
+    crt_locupd u;
+    crt_locale_update(&u, loc);
+    if (s == NULL) {
+        *crt_errno() = CRT_EINVAL;
+        crt_invalid_parameter();
+        crt_locale_update_end(&u);
+        return 0.0;
+    }
+    for (;;) {
+        const int32_t sp = u.loc.locinfo->mb_cur_max <= 1 ? u.loc.locinfo->pctype[(uint8_t)*s] & CRT_SPACE
+                                                           : crt_isctype_l((uint8_t)*s, CRT_SPACE, &u.loc);
+        if (!sp) break;
+        s++;
+    }
+    crt_flt flt;
+    const double d = crt_fltin2(&flt, s, (int32_t)crt_strlen(s), 0, 0, &u.loc)->dval;
+    crt_locale_update_end(&u);
+    return d;
+}
+
+/* FUN_004fbc08 (atof) */
+double crt_atof(const char *s) { return crt_atof_l(s, NULL); }
 
 /* FUN_0050af39 (strncmp): unsigned byte difference at the first mismatch / NUL within n */
 int32_t crt_strncmp(const char *a, const char *b, uint32_t n)

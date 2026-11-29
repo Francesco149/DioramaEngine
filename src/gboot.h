@@ -214,6 +214,17 @@ extern gboot_calls g_gboot_calls;
 
 /* app_init 0x40a320's */
 int32_t cmdline_parse(void);              /* FUN_00406270 (EAX 0; a bad switch throws "Wha? -> <argv[1]>") */
+
+typedef struct gb_net {                   /* 0x406210's refs / callees */
+    const uint8_t *steam_on, *steam_off;  /* 0x56eeac / 0x56eeae (gmisc.h) */
+    const void *steam_key;                /* .data 0x557710 SteamInternal_ContextInit's context */
+    long (*atol_)(const char *s);         /* 0x406227 → 0x4f6bda (atol) */
+    void *(*steam_ctx)(const void *key);  /* 0x406239 / 0x406251 → [0x56ec48] SteamInternal_ContextInit (cdecl) */
+    void (*conn_set)(void *iface, int32_t on);   /* 0x40624c / 0x406264 → [[ctx + 0x14] + 0x54] (thiscall: the interface,
+                                           * 1 / 0) */
+} gb_net;
+extern gb_net g_gb_net;
+int32_t net_state(const char *arg);       /* FUN_00406210 (cdecl; EAX 0 always) */
 void ime_disable(void);                   /* FUN_00406840 (EAX GetVersionExA's / ImmDisableIME's, unread) */
 void ime_attach(HWND hwnd, uint8_t restore);   /* FUN_004067b0 (cdecl; EAX unread by 0x40a320) */
 int32_t game_config(void *ini);           /* FUN_00407c70 (cdecl; EAX the last ini_get_byte's, unread) */
