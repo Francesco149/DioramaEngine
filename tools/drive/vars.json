@@ -590,5 +590,33 @@
  "saved_leg13": {
   "expr": "s32(0x572e48+0xA8*5) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*5+0x44) == 0x6873694b and s32(0x572e48+0xA8*5+4) >= 39 and s32(0x579ac8+4*45) >= 1",
   "note": "save No.30 (page 3 row 6 of the shown save list: summaries 0x572e48 + 0xA8*row, +0 valid, +4 level, +0x44 place) written with place 'Kishgal - Entrance' ('Kish' = 0x6873694b) at Lv >= 39 while the Daylight Stone (item 45) is held; monument at map 40 (5.5, 0, 0), save opens facing R from ~(4.0, 0.7) [RD leg13]"
+ },
+ "main2_state": {
+  "expr": "s32(u32(u32(0x559d38+19*0x24+8))+0x170) if u32(0x559d38+19*0x24+0xc) else -1",
+  "note": "GoWndMain2's state +0x170 (the menu: pool 19 live[0]; -1 none open; gmpanel.h): 0 the tab bar, 17 save, 19 load, 21 the title's Load list (Z on 'Load Game' at f504 -> 21 at f505), 20 / 22 a load picked [RD rdfix3]"
+ },
+ "saves_state": {
+  "expr": "u32(0x5b1bf8)",
+  "note": "the save list panel's state (RM_SAVES 0x5b1bf8 +0, gmpanel.h MP_SAV_STATE): 0 closed, 1 picking, 2 picked (fading), 3 picked [RD rdfix3]"
+ },
+ "loadlist": {
+  "expr": "main2_state in (19, 21) and saves_state == 1 and wdlg == 0",
+  "note": "1 while a Load list takes input: the menu in load (19 in game, 21 at the title), the save list picking, the title dialog gone. Title (save:94a059cb5693): Z on 'Load Game' at f504 -> main2 / saves_state 1 at f505, but the title GoWndDialog lives to f519 and the list ignores input until then (a D on the tick to f518: ignored; to f519: moved the cursor); once it holds, a Z loads the cursor's slot (leg 13's extra Zs loaded No.01). `rd load-slot R N` waits for it [RD rdfix3]"
+ },
+ "loadslot": {
+  "expr": "savepage * 8 + loadcur + 1",
+  "note": "the save No. under the Load / Save list cursor (No.01 = 1; page u8 0x5b2814 = RM_SAVES +0xc1c, row s32 0x5b2818 = +0xc20); R / L flip pages (wrapping 8), D / U rows (wrapping 8) [RD rdfix3]"
+ },
+ "loadslot_ok": {
+  "expr": "s32(0x572ebc + 168 * loadcur) == 1",
+  "note": "the slot under the cursor holds a good save: its summary's status (rm_saveinfo +0x74 of the shown page's row: 0 no file, 1 good, else broken); +4 level, +0x78 place [RD rdfix3]"
+ },
+ "loadconfirm": {
+  "expr": "main2_state in (20, 22) and u32(0x5b2820) == 1",
+  "note": "the load's confirm is up and takes input: after Z on a good slot the menu goes 21 -> 22 (title) and the 3-row confirm panel RM_PANEL3A (0x5b2820, gmlist.h ml_panel: +0 state 1 open, +4 the row) opens on row 0; Z there loads (title No.30: map 1 -> 40 at once). A second Z is needed: the slot's Z alone left the title at 22 for 1,200 frames [RD rdfix3]"
+ },
+ "loadconfirm_row": {
+  "expr": "s32(0x5b2824)",
+  "note": "the load confirm panel's row (RM_PANEL3A +4; 0 = load, the default) [RD rdfix3]"
  }
 }

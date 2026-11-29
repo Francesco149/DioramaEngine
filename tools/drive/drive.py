@@ -9,12 +9,17 @@ rebuilt by replaying it.
     rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
     rd play R "Z . Z*3 .*30 R*40 ent"  [--until EXPR] [--avoid EXPR] [--watch EXPR,..] [--every N]
     rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N]                press, release, repeat (--until: ≤ 3000 frames)
-    rd walk R X Z [--n 600] [--tol 0.5] [--no-cam]                            the arrows toward (X, Z), in the camera's frame
+    rd walk R X Z [--n 600] [--tol 0.5] [--no-cam] [--stall N] [--sidestep]  the arrows toward (X, Z), in the camera's frame;
+                                                                              a stall (no progress for N frames) is reported
+    rd load-slot R N [--no-load]                                              load save No.N from the title, checked steps
+    rd text R [--raw]                                                         the talk window (speaker, line) + dialog rows
     rd status R | rd eval R EXPR.. [--at CK | --at-frame F]
-    rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. [--note TEXT] | mark | diff
+    rd ram R list | read VA [N] | dwords VA [N] | str VA [N] [--text] [--at CK | --at-frame F] | define NAME .. [--note TEXT]
+              | mark | diff
     rd scan R --from F [--to T] --watch EXPR,.. [--every N] [--changes] [--where EXPR] [--at-run RUN] [--fresh]
     rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
     rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--settle N] [--apply|--apply-best [--min-score X]] [-j N]
+              [--no-shorten] [--shorten-time S]       (--apply / --apply-best shorten the path first: loops and stray actions cut)
     rd map R [--radius U] [--png]  the walk map (room collision, exits, chests, actors) | rd map R names|exits|actors|dialog
     rd look R [--at F,F..]      rd strip R --from F --to F [--every N]    pictures: a real-device replay (Windows queue)
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
@@ -371,16 +376,8 @@ class Vars:
                 for x in n.args:
                     m |= parse_token(x.value)[0][0]
                 return [str(m)]
-            if f == "toward" and len(n.args) in (1, 2):
-                # the arrow along dx (R = +dx); (dx, dead): 0 within ±dead
-                dx = f"({ast.unparse(n.args[0])})"
-                dead = ast.unparse(n.args[1]) if len(n.args) == 2 else "0"
-                return self.compile(f"({BTN['R']} if {dx} > {dead} else ({BTN['L']} if {dx} < -({dead}) else 0))", depth + 1)
-            if f == "pad" and len(n.args) == 2:
-                # the arrows (8 directions) along the vector (dx, dy): R = +dx, D = +dy
-                x, y = (f"({ast.unparse(a)})" for a in n.args)
-                return self.compile(f"(({BTN['R']} if {x} > 0 else {BTN['L']}) if abs({x}) > 0.41421356 * abs({y}) else 0) + "
-                                    f"(({BTN['D']} if {y} > 0 else {BTN['U']}) if abs({y}) > 0.41421356 * abs({x}) else 0)", depth + 1)
+            if f in ("toward", "pad"):
+                return self._steer(n, f, depth, src)
             raise SystemExit(f"unknown function {f}() in {src!r} (u8 s8 u16 s16 u32 s32 f32 f64 min max abs int sqrt sin cos atan2 "
                              "hypot pow key toward pad sum)")
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub)) and self._is_int(n.left, depth) and self._is_int(n.right, depth):
@@ -427,6 +424,34 @@ class Vars:
                 left = right
             return out
         raise SystemExit(f"unsupported syntax in {src!r}: {ast.dump(n)[:80]}")
+
+    def _steer(self, n, f, depth, src):
+        """toward(dx[, dead][, cam=1]) / pad(dx, dy[, cam=1]): the arrows that move the player along the WORLD vector
+        (dx, −dy) — dx = +x (px), dy = −z (pz: D lowers pz on an unturned camera). The game moves along the input's screen
+        angle minus the view yaw (0x5da660, gplstate.c pl_state: heading = ang − yaw), so the vector is turned by +yaw into
+        screen axes first (as `rd walk` does), the yaw re-read on every evaluation: on map 35 (yaw ≈ π) the old forms walked
+        backwards. cam=0: the old screen-axis forms (R = +dx, D = +dy, whatever the camera does)."""
+        kw = {k.arg: k.value for k in n.keywords}
+        if set(kw) - {"cam"} or (f == "toward" and len(n.args) not in (1, 2)) or (f == "pad" and len(n.args) != 2):
+            raise SystemExit(f"{f}() takes {'(dx[, dead][, cam=0|1])' if f == 'toward' else '(dx, dy[, cam=0|1])'} in {src!r}")
+        cam = self._const(kw["cam"]) if "cam" in kw else 1
+        if cam not in (0, 1):
+            raise SystemExit(f"{f}(…, cam=0|1): a constant, in {src!r}")
+        x = f"({ast.unparse(n.args[0])})"
+        if f == "toward":
+            dead = ast.unparse(n.args[1]) if len(n.args) == 2 else "0"
+            if not cam:   # the arrow along dx (R = +dx); (dx, dead): 0 within ±dead
+                return self.compile(f"({BTN['R']} if {x} > {dead} else ({BTN['L']} if {x} < -({dead}) else 0))", depth + 1)
+            # world +x turned into the camera's frame: pad(dx·cos, −dx·sin), nothing within ±dead
+            c, s = f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
+            return self.compile(f"(0 if abs{x} <= {dead} else pad({x} * {c}, 0 - {x} * {s}, cam=0))", depth + 1)
+        y = f"({ast.unparse(n.args[1])})"
+        if cam:   # screen right = dx·cos + dy·sin, screen down = dy·cos − dx·sin (rd walk's turn, in pad's (R, D) axes)
+            c, s = f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
+            x, y = f"({x} * {c} + {y} * {s})", f"({y} * {c} - {x} * {s})"
+        # the arrows (8 directions) along the screen vector (x, y): R = +x, D = +y
+        return self.compile(f"(({BTN['R']} if {x} > 0 else {BTN['L']}) if abs({x}) > 0.41421356 * abs({y}) else 0) + "
+                            f"(({BTN['D']} if {y} > 0 else {BTN['U']}) if abs({y}) > 0.41421356 * abs({x}) else 0)", depth + 1)
 
     INT_TYPES = ("u8", "s8", "u16", "s16", "u32", "s32", "i32")
 
@@ -1164,6 +1189,62 @@ def replay_result(movie, host, sha, stop, headless=True, shot_at=None, tag="rd-v
     return res, ld
 
 
+# ------------------------------------------------------------------ string columns for --watch (read by the client)
+STR_EVERY = 10          # --watch with a string column and no --every: the strings are read every this many frames
+_STR_FN = ("str", "text", "speaker", "shown", "dialog")
+
+
+def is_str_watch(e):
+    return bool(re.match(r"\s*(" + "|".join(_STR_FN) + r")\s*\(", e))
+
+
+def str_watch(lv, V, e):
+    """a string column's value now: text() the talk window's line (decoded, lines joined by ' / '), speaker() its name,
+    shown() the part revealed so far, dialog() the open GoWndDialog's rows ('>' marks the cursor), str(VA[, N]) the
+    marked-up string at VA (an expression, evaluated here) decoded — '' when there is none"""
+    try:
+        t = ast.parse(e.strip(), mode="eval").body
+    except SyntaxError as x:
+        raise SystemExit(f"bad --watch string column {e!r}: {x.msg}")
+    if not (isinstance(t, ast.Call) and isinstance(t.func, ast.Name) and t.func.id in _STR_FN):
+        raise SystemExit(f"bad --watch string column {e!r}: {' '.join(f + '()' for f in _STR_FN[1:])} or str(VA[, N])")
+    f = t.func.id
+    if f == "str":
+        if not 1 <= len(t.args) <= 2:
+            raise SystemExit(f"str(VA[, N]) in {e!r}")
+        va = eval_exprs(lv, V, [ast.unparse(t.args[0])])[0]
+        cap = int(V._const(t.args[1]) or 4096) if len(t.args) == 2 else 4096
+        if va != int(va) or not 0x10000 <= va < 1 << 32:
+            return ""
+        sp, tx, _ = rt_text(read_cstr(lv, int(va), cap))
+        return ((sp + ": ") if sp else "") + tx.replace("\n", " / ")
+    if t.args:
+        raise SystemExit(f"{f}() takes no arguments ({e!r})")
+    if f == "dialog":
+        d = dialog_state(lv)
+        return "" if not d else " | ".join(("> " if k == d[1] else "") + x for k, x in enumerate(d[2]))
+    w = wndtext_state(lv)
+    if not w:
+        return ""
+    return {"text": w["text"], "speaker": w["speaker"], "shown": w["part"]}[f].replace("\n", " / ")
+
+
+def split_segs(segs, k):
+    """a `run` command's segments "m:n,m:n" → chunks of at most K frames each (same inputs, in order)"""
+    out, cur, room = [], [], k
+    for sg in filter(None, segs.split(",")):
+        m, n = sg.rsplit(":", 1)
+        n = int(n)
+        while n > 0:
+            t = min(n, room)
+            cur.append(f"{m}:{t}"); n -= t; room -= t
+            if room == 0:
+                out.append(",".join(cur)); cur, room = [], k
+    if cur:
+        out.append(",".join(cur))
+    return out
+
+
 # ------------------------------------------------------------------ a run
 class Run:
     def __init__(self, name, create=False, lock=True):
@@ -1224,7 +1305,8 @@ class Run:
 
     def auto_snap(self):
         """an automatic savestate at the head when the newest one at or before it is AUTO_EVERY frames back (the ring keeps
-        AUTO_KEEP; a search's re-anchor drops them all, as it drops the checkpoints' — epoch_check). `rd eval --at` /
+        AUTO_KEEP; binaries since rdfix3 keep every savestate across a search's re-anchor, older ones drop them all, as
+        they drop the checkpoints' — epoch_check). `rd eval --at` /
         `rd scan` restore the nearest one at or before the frame they read (scan_frames) instead of a boot replay"""
         if AUTO_EVERY <= 0 or AUTO_KEEP <= 0 or not self.live or not self.sess:
             return
@@ -1386,8 +1468,22 @@ class Run:
             # a pinned mark survives on the server (rebased: diffable, no longer an id): -1 here
             self.sess.update(epoch=int(e), snaps={}, auto=[], mark=-1 if pinned else None)
 
+    def restart(self, why):
+        """end this session and replay the movie into a fresh one (its savestates re-taken on the way)"""
+        print(f"[{why}: restarting the session (a replay of {self.movie.frame} frames)]")
+        if self.live:
+            self.live.close()
+        self.live = None
+        self.stop()
+        return self.attach()
+
     def snap(self):
         r = self.live.cmd("snap", check=False)
+        if "anchor failed" in r:
+            # rh_snap could not set up its base copy (binaries before rdfix3: a 300 MB contiguous block in a fragmented
+            # address space; leg 13 f33752) — the session has no savestates until it restarts
+            self.restart("the session's savestate store failed to re-anchor (rhost.log: 'cannot allocate the … base copy')")
+            r = self.live.cmd("snap", check=False)
         if "pool exhausted" in r and self.sess and self.sess.get("auto"):
             self._auto_trim(0)                               # the automatic savestates give way first
             self.save_sess()
@@ -1454,14 +1550,20 @@ class Run:
         segs, total = spec_to_run(parse_spec(spec), lambda e: lv.prog(self.vars.compile(e)))
         if not total:
             raise SystemExit("empty input spec")
+        swatch = [i for i, e in enumerate(watch) if is_str_watch(e)]   # string columns: read by the client between chunks
+        nwatch = [e for i, e in enumerate(watch) if i not in swatch]
+        if swatch:
+            for i in swatch:
+                str_watch(lv, self.vars, watch[i])                       # (bad syntax fails before anything runs)
+            every = every or STR_EVERY
         if undo:
             self.push_undo()
-        cmd = f"run {segs}"
+        tail = ""
         if until:
-            cmd += f" u={lv.prog(self.vars.program(until))}"
+            tail += f" u={lv.prog(self.vars.program(until))}"
         if avoid:
-            cmd += f" a={lv.prog(self.vars.program(avoid))}"
-        ids, wsl = sampled_cols(lv, self.vars, watch)
+            tail += f" a={lv.prog(self.vars.program(avoid))}"
+        ids, wsl = sampled_cols(lv, self.vars, nwatch)
         ev_names = [n for n, d in self.vars.defs.items() if d.get("event")]
         if len(ids) + len(ev_names) > MAX_SAMPLED:
             if not quiet:
@@ -1470,49 +1572,77 @@ class Run:
             ev_names = ev_names[:MAX_SAMPLED - len(ids)]
         ids += [lv.prog(self.vars.program(e)) for e in ev_names]
         nw = len(ids) - len(ev_names)
-        cols = list(watch) + ev_names
+        cols = list(nwatch) + ev_names
         if cols:
-            cmd += " s=" + ",".join(map(str, ids))
-            cmd += f" e={every if (every and watch) else 1}"
+            tail += " s=" + ",".join(map(str, ids))
+            tail += f" e={every if (every and nwatch and not swatch) else 1}"
         t0 = time.time()
-        r = lv.cmd(cmd)
+        start = self.movie.frame
+        # one `run` — or, with string columns, one per EVERY frames (the strings read after each, as the state stands)
+        chunks = split_segs(segs, every) if swatch else [segs]
+        k, ran, samples, strs = {}, 0, [], {}
+        for ch in chunks:
+            k = Live.kv(lv.cmd(f"run {ch}{tail}"))
+            ran += int(k["ran"])
+            if k.get("samples"):
+                samples.append(k["samples"])
+            if swatch:
+                strs[int(k["frame"])] = [str_watch(lv, self.vars, watch[i]) for i in swatch]
+            if k["stop"] in ("until", "avoid"):
+                break
         dt = time.time() - t0
-        k = Live.kv(r)
         self.sync_movie()
         self.save_sess()
-        out = {"ran": int(k["ran"]), "stop": k["stop"], "frame": int(k["frame"]), "rows": [], "events": [], "wall": dt}
-        if cols and k.get("samples"):
+        out = {"ran": ran, "stop": k["stop"], "frame": int(k["frame"]), "rows": [], "events": [], "wall": dt}
+        if cols and samples:
             prev = None
-            for f, vals in parse_samples(k["samples"]):
-                if watch and (not every or (f - (out["frame"] - out["ran"])) % every == 0):
+            for f, vals in parse_samples(";".join(samples)):
+                if nwatch and not swatch and (not every or (f - start) % every == 0):
                     out["rows"].append((f, fold_row(vals[:nw], wsl)))
+                if swatch and f in strs:
+                    strs[f] = (fold_row(vals[:nw], wsl), strs[f])
                 evs = vals[nw:]
                 if prev is not None:
-                    for n, a, b in zip(ev_names, prev, evs):
-                        if a != b:
-                            out["events"].append((f, n, a, b))
+                    for n, x, y in zip(ev_names, prev, evs):
+                        if x != y:
+                            out["events"].append((f, n, x, y))
                 prev = evs
+        if swatch:                                   # the rows: numbers + strings in --watch order, repeats folded
+            last, same = None, 0
+            for f in sorted(strs):
+                v = strs[f]
+                nums, sv = v if isinstance(v, tuple) else ([None] * len(nwatch), v)
+                it_n, it_s, row = iter(nums), iter(sv), []
+                for i in range(len(watch)):
+                    row.append(next(it_s) if i in swatch else next(it_n))
+                if row == last:
+                    same += 1
+                    continue
+                out["rows"].append((f, row))
+                last = row
+            out["folded"] = same
         if not quiet:
             print(f"ran {out['ran']} ticks ({out['stop']}) in {dt:.2f}s = {out['ran'] / max(dt, 1e-3):.0f}/s  " + self.status_line())
             by = {}
-            for f, n, a, b in out["events"]:
-                by.setdefault(n, []).append((f, a, b))
+            for f, n, x, y in out["events"]:
+                by.setdefault(n, []).append((f, x, y))
             busy = {n for n, v in by.items() if len(v) > 8}
             for n in sorted(busy):
                 v = by[n]
                 vals = [x[1] for x in v] + [v[-1][2]]
                 print(f"  {n}: {len(v)} changes f{v[0][0]}..f{v[-1][0]}, {fmt(v[0][1])} → {fmt(v[-1][2])} (range {fmt(min(vals))}..{fmt(max(vals))})")
             sparse = [e for e in out["events"] if e[1] not in busy]
-            for f, n, a, b in sparse[:60]:
-                print(f"  f{f}: {n} {fmt(a)} → {fmt(b)}")
+            for f, n, x, y in sparse[:60]:
+                print(f"  f{f}: {n} {fmt(x)} → {fmt(y)}")
             if len(sparse) > 60:
                 print(f"  … {len(sparse) - 60} more events")
             if watch:
-                print("  frame  " + "  ".join(watch))
+                print("  frame  " + "  ".join(watch) + (f"   (strings read every {every} frames; unchanged rows folded: "
+                                                        f"{out.get('folded', 0)})" if swatch else ""))
                 if len(out["rows"]) > rows:
                     print(f"  … {len(out['rows']) - rows} earlier rows not shown (--rows N)")
                 for f, vals in out["rows"][-rows:]:
-                    print(f"  {f:6d} " + "  ".join(fmt(v) for v in vals))
+                    print(f"  {f:6d} " + "  ".join(repr(v) if isinstance(v, str) else "?" if v is None else fmt(v) for v in vals))
         return out
 
     def load_frame(self, frame, sid=None, movie=None):
@@ -1551,8 +1681,9 @@ def fmt(v):
 
 
 # ------------------------------------------------------------------ earlier frames: rd scan / rd eval --at-frame
-def replay_window(lv, movie, at, lo, hi, V, exprs):
-    """LV stands at frame AT (≤ LO) of MOVIE: feed it MOVIE's inputs to LO, then sample EXPRS after every tick LO..HI"""
+def replay_window(lv, movie, at, lo, hi, V, exprs, probe=None):
+    """LV stands at frame AT (≤ LO) of MOVIE: feed it MOVIE's inputs to LO, then sample EXPRS after every tick LO..HI
+    (PROBE(lv) instead, with LO == HI: [(LO, its result)] — any reads at that frame: rd ram read --at)"""
     k = Live.kv(lv.cmd("ping"))
     if int(k["frame"]) != at:
         raise SystemExit(f"scan: the session is at frame {k['frame']}, expected {at}")
@@ -1560,6 +1691,8 @@ def replay_window(lv, movie, at, lo, hi, V, exprs):
         k = Live.kv(lv.cmd("run " + movie.run_args(a, b)))
         if int(k["frame"]) != b:
             raise SystemExit(f"scan: the replay stopped at frame {k['frame']} (run {a}..{b}: {k.get('stop')})")
+    if probe is not None:
+        return [(lo, probe(lv))]
     if lo == hi:
         return [(lo, eval_exprs(lv, V, exprs))]
     ids, sl = sampled_cols(lv, V, exprs)
@@ -1575,7 +1708,7 @@ def replay_window(lv, movie, at, lo, hi, V, exprs):
     return rows
 
 
-def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
+def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan", probe=None):
     """EXPRS at every frame LO..HI of MOVIE's replay → (rows, info). Never changes a run: the run's live session from the
     nearest savestate it holds at or before LO — a checkpoint's, an automatic one (Run.auto_snap), an undo one — then back
     to its head; else a fresh side session replaying from boot"""
@@ -1604,7 +1737,7 @@ def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
     if live_run is not None and live_run.live:
         r, lv = live_run, live_run.live
         if r.movie.frame <= lo:
-            rows = replay_window(lv, movie, r.movie.frame, lo, hi, V, exprs)
+            rows = replay_window(lv, movie, r.movie.frame, lo, hi, V, exprs, probe)
             return rows, dict(how="the run's live session at its head", host=r.sess.get("host"), reach=lo - r.movie.frame,
                               wall=time.time() - t0)
         cands = sorted((x for x in r.held_snaps() if x[0] <= lo), reverse=True)
@@ -1617,7 +1750,7 @@ def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
                         rr = lv.cmd(f"restore {sid}", check=False)
                         if rr.startswith("ok") and int(Live.kv(rr)["frame"]) == sf and \
                                 Movie.same_prefix(Movie.from_server(lv.cmd("movie"), movie).ops, movie.ops, sf):
-                            rows = replay_window(lv, movie, sf, lo, hi, V, exprs)
+                            rows = replay_window(lv, movie, sf, lo, hi, V, exprs, probe)
                             return rows, dict(how=f"the run's live session from {what} (f{sf})", host=r.sess.get("host"),
                                               reach=lo - sf, wall=time.time() - t0)
                         print(f"[{what}'s savestate (f{sf}) is not this movie's any more: trying an older one]")
@@ -1638,7 +1771,7 @@ def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
         try:
             lv.cmd("ping")
             t1 = time.time()
-            rows = replay_window(lv, movie, lo, lo, hi, V, exprs)
+            rows = replay_window(lv, movie, lo, lo, hi, V, exprs, probe)
             t2 = time.time()
         finally:
             lv.close()
@@ -1799,13 +1932,29 @@ def cmd_tap(a):
 
 
 def cmd_text(a):
+    """the open talk window's text (GoWndText: speaker, the line decoded from its markup, how much is revealed) and the
+    open GoWndDialog's rows — what the screen shows in words. --raw: the marked-up bytes too"""
     r = Run(a.run)
-    k = Live.kv(r.attach().cmd("text"))
-    print(f"(screen text is not captured for Ys VI yet: n={k.get('n')} rows). Read state instead:\n"
-          f"  rd map {a.run} dialog     the open dialog / message window's rows\n"
-          f"  rd map {a.run} actors     the live actors (kind, state, pos, hp)   rd map {a.run} exits: this map's exits\n"
-          f"  rd status {a.run}         the named status values   rd ram {a.run} list: every named value\n"
-          f"  rd look {a.run}           a picture (real-device replay, ~10 s + queue)")
+    lv = r.attach()
+    t, d = wndtext_state(lv), dialog_state(lv)
+    if not t and not d:
+        print("no text window and no dialog open (rd map R actors / rd status / rd look for the rest)")
+    if t:
+        print(f"text window {t['obj']:08x}: {t['shown']}/{t['total']} glyphs revealed" + (", all shown" if t["whole"] else "")
+              + (", ended" if t["done"] else ""))
+        if t["speaker"]:
+            print(f"  speaker: {t['speaker']}")
+        for ln in (t["text"] or "").splitlines():
+            print(f"  | {ln}")
+        if t["part"] != t["text"]:
+            print(f"  (shown so far: …{t['part'][-60:]!r})")
+        if a.raw:
+            print(f"  raw: {t['raw']!r}")
+    if d:
+        w, curs, rows = d
+        print(f"dialog {w:08x}: cursor {curs}")
+        for k, x in enumerate(rows):
+            print(f"  {'>' if k == curs else ' '}{k:2d} {x}")
     r.close()
 
 
@@ -1863,6 +2012,9 @@ def cmd_scan(a):
     exprs = split_top(a.watch)
     if not exprs:
         raise SystemExit("--watch EXPR,EXPR..: what to read at each frame")
+    if any(is_str_watch(e) for e in exprs):
+        raise SystemExit("scan reads numbers: string columns (text() speaker() shown() dialog() str(VA)) work in play / tap / "
+                         "walk --watch; at an earlier frame: rd ram R str VA --text --at-frame F")
     view = Run(a.run, lock=False)
     src = Run(a.at_run, lock=False) if a.at_run else view
     V = Vars(view.dir, also=[src.dir] if a.at_run else ())
@@ -1923,24 +2075,66 @@ def cmd_ram(a):
                 print(f"{line}  {note}" if note else line)
     elif a.op == "status":
         print(r.status_line())
-    elif a.op == "read":
-        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 64
-        h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n}").split()[1])
-        for i in range(0, len(h), 16):
-            row = h[i:i + 16]
-            dw = " ".join(f"{int.from_bytes(row[j:j + 4], 'little'):08x}" for j in range(0, len(row) - 3, 4))
-            print(f"{va + i:08x}  {dw}  {''.join(chr(b) if 32 <= b < 127 else '.' for b in row)}")
-    elif a.op == "dwords":
-        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 16
-        h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n * 4}").split()[1])
-        for i in range(n):
-            u = int.from_bytes(h[i * 4:i * 4 + 4], "little")
-            f = struct.unpack("<f", h[i * 4:i * 4 + 4])[0]
-            print(f"{va + i * 4:08x}  [{i:3d}]  {u:08x}  {s32(u):>11d}" + (f"  {f:.6g}" if u and 1e-6 < abs(f) < 1e9 else ""))
-    elif a.op == "str":
-        va, n = addr_arg(r, a.args[0]), int(a.args[1], 0) if len(a.args) > 1 else 128
-        h = bytes.fromhex(r.attach().cmd(f"r {va:x} {n}").split()[1])
-        print(repr(h.split(b"\0")[0].decode("cp932", errors="replace")))
+    elif a.op in ("read", "dwords", "str"):
+        if not a.args:
+            raise SystemExit(f"rd ram R {a.op} VA [N] [--at CK | --at-frame F]" + (" [--text] [--raw]" if a.op == "str" else ""))
+        V = r.vars
+
+        def probe(lv):
+            """the reads at this state: the address expression evaluated HERE (a pointer moves with the frame)"""
+            s0 = a.args[0]
+            if re.fullmatch(r"(0x)?[0-9a-fA-F]+", s0.strip()):
+                va = int(s0, 16)
+            else:
+                v = eval_exprs(lv, V, [s0])[0]
+                if v != int(v) or not 0 <= v < 1 << 32:
+                    raise SystemExit(f"{s0!r} = {v}: not an address")
+                va = int(v)
+            if a.op == "str":
+                cap = int(a.args[1], 0) if len(a.args) > 1 else 4096
+                if va < 0x10000:
+                    return va, None
+                return va, read_cstr(lv, va, cap)
+            n = int(a.args[1], 0) if len(a.args) > 1 else (64 if a.op == "read" else 16)
+            r_ = lv.cmd(f"r {va:x} {n if a.op == 'read' else n * 4}", check=False)
+            if not r_.startswith("ok"):
+                raise SystemExit(f"{a.args[0]} = 0x{va:x}: unreadable ({r_})" + (" — a null pointer: is the window open?" if va < 0x10000 else ""))
+            return va, bytes.fromhex(r_.split()[1])
+        if a.at or a.at_frame is not None:
+            cks = r.meta.get("checkpoints", {})
+            if a.at and a.at not in cks:
+                raise SystemExit(f"no checkpoint {a.at!r} ({', '.join(cks) or 'none'})")
+            fr = cks[a.at]["frame"] if a.at else a.at_frame
+            if not 0 <= fr <= r.movie.frame:
+                raise SystemExit(f"frame {fr} is outside the movie (0..{r.movie.frame})")
+            rows, info = scan_frames(r.movie, r.vars, fr, fr, [], r.host, r.sha, live_run=r, tag=f"{r.name}-at", probe=probe)
+            va, h = rows[0][1]
+            print(f"at {'checkpoint ' + a.at + ', ' if a.at else ''}frame {fr} ({info['how']}, {info['host']}, {info['wall']:.1f}s); "
+                  f"the run stays at frame {r.movie.frame}")
+        else:
+            va, h = probe(r.attach())
+        if a.op == "read":
+            for i in range(0, len(h), 16):
+                row = h[i:i + 16]
+                dw = " ".join(f"{int.from_bytes(row[j:j + 4], 'little'):08x}" for j in range(0, len(row) - 3, 4))
+                print(f"{va + i:08x}  {dw}  {''.join(chr(b) if 32 <= b < 127 else '.' for b in row)}")
+        elif a.op == "dwords":
+            for i in range(len(h) // 4):
+                u = int.from_bytes(h[i * 4:i * 4 + 4], "little")
+                f = struct.unpack("<f", h[i * 4:i * 4 + 4])[0]
+                print(f"{va + i * 4:08x}  [{i:3d}]  {u:08x}  {s32(u):>11d}" + (f"  {f:.6g}" if u and 1e-6 < abs(f) < 1e9 else ""))
+        elif h is None:
+            raise SystemExit(f"{a.args[0]} = 0x{va:x}: a null pointer (no such object now: is the window open?)")
+        elif a.text:
+            sp, tx, total = rt_text(h)
+            print((f"speaker: {sp}\n" if sp else "") + "\n".join(f"| {ln}" for ln in tx.splitlines())
+                  + f"\n({len(h)} bytes, {total} counted glyphs)")
+            if a.raw:
+                print(repr(h.decode("cp932", errors="replace")))
+        else:
+            print(repr(h.decode("cp932", errors="replace")))
+            if len(h) >= (int(a.args[1], 0) if len(a.args) > 1 else 4096):
+                print(f"  [cut at {len(h)} bytes: no NUL yet — `str VA N` reads more]")
     elif a.op == "define":
         if not a.args:
             raise SystemExit("rd ram R define NAME --addr HEX [--type u8|s8|u16|s16|u32|s32|f32|f64] | --expr EXPR [--status] [--event] [--note ..]")
@@ -2014,8 +2208,8 @@ def cmd_ram(a):
         if len(rows) > a.show:
             print(f"  … {len(rows) - a.show} more (--show N, --lo/--hi VA to narrow, --minus NAME to drop a noise set)")
     else:
-        raise SystemExit("rd ram R list | status | read VA [NBYTES] | dwords VA [N] | str VA [N] | define NAME .. | mark | diff "
-                         "(VA: hex or an expression)")
+        raise SystemExit("rd ram R list | status | read VA [NBYTES] | dwords VA [N] | str VA [N] [--text] | define NAME .. | mark | "
+                         "diff (VA: hex or an expression; read / dwords / str take --at CK | --at-frame F)")
     r.close()
 
 
@@ -2057,6 +2251,155 @@ def ram_bytes(lv, va, n):
 
 def cstr(b):
     return b.split(b"\0")[0].decode("cp932", errors="replace")
+
+
+# ---- the game's marked-up text (SJIS + <tags>), read the way the text layout reads it (rtext.c rt_layout, FUN_004df9c0;
+# the tags rt_tag 0x4df7b0 / rt_tag_names 0x56a040)
+RT_TAGS = ["color", "rot", "scale", "stpos", "ldpos", "code", "font", "ruby", "endruby", "count", "nocount"]
+
+
+def sjis_lead(c):
+    return 0x81 <= c <= 0x9f or 0xe0 <= c <= 0xfc
+
+
+def rt_glyphs(b):
+    """bytes → [(char, counted)]: what the layout draws, in order. A SJIS lead byte takes two (0x8140, the full-width space:
+    a space); controls ≤ 0x20 drawn as nothing but ' ' / '\\t' (a space) and '\\n' (a line); `<tag>` (up to the next '>',
+    SJIS-aware) changes the pen and draws nothing — but `<code:N>` draws glyph N; `<<` (or a '<' with no '>') draws '<';
+    a glyph counts towards the reveal unless inside `<nocount>` .. `<count>` or `<ruby:..>` .. `<endruby>` (furigana).
+    Spaces / lines carry counted=None (never counted)."""
+    out, i, nocount, ruby = [], 0, False, False
+    n = len(b)
+    while i < n:
+        c = b[i]; i += 1
+        if sjis_lead(c):
+            if i >= n:
+                break
+            c = c << 8 | b[i]; i += 1
+            if c == 0x8140:
+                out.append((" ", None)); continue
+            out.append((bytes([c >> 8, c & 255]).decode("cp932", errors="replace"), not (nocount or ruby)))
+            continue
+        if c <= 0x20:
+            if not c:
+                break
+            if c in (0x20, 0x09):
+                out.append((" ", None))
+            elif c == 0x0a:
+                out.append(("\n", None))
+            continue
+        if c == 0x3c and i < n and b[i] != 0x3c:
+            j = i
+            while j < n and b[j] and b[j] != 0x3e:
+                j += 2 if sjis_lead(b[j]) else 1
+            if j < n and b[j] == 0x3e:
+                tag = b[i:j].decode("cp932", errors="replace").strip()
+                i = j + 1
+                low = tag.lower()
+                name = next((t for t in RT_TAGS if low.startswith(t)), None) if low[:1] not in ("x", "y") else low[:1]
+                arg = tag[len(name):].strip().lstrip(":").strip() if name else ""
+                if name == "nocount":
+                    nocount = True
+                elif name == "count":
+                    nocount = False
+                elif name == "ruby":
+                    ruby = True; out.append(("(", None))
+                elif name == "endruby":
+                    ruby = False; out.append((")", None))
+                elif name == "code":
+                    try:
+                        v = int(arg.split(",")[0], 0)
+                    except ValueError:
+                        continue
+                    if v in (0x20, 0x8140):
+                        continue
+                    ch = bytes([v >> 8, v & 255]).decode("cp932", errors="replace") if v > 255 else chr(v)
+                    out.append((ch, not (nocount or ruby)))
+                continue
+        out.append((chr(c) if c < 0x80 else bytes([c]).decode("cp932", errors="replace"), not (nocount or ruby)))
+    return out
+
+
+def rt_text(b, shown=None):
+    """marked-up text → (speaker, text, counted glyphs): the speaker = the leading uncounted run (the talk window's name
+    line: `<nocount>…Kevin<count>`), the text = the rest (lines kept); SHOWN (the window's reveal >> 16): only that many
+    counted glyphs (+ the spaces among them) — what the screen shows so far"""
+    gl = rt_glyphs(b)
+    k = 0
+    while k < len(gl) and gl[k][1] is not True and (gl[k][1] is False or gl[k][0] in " \n"):
+        k += 1
+    head = gl[:k] if any(g[1] is False for g in gl[:k]) else []
+    body = gl[len(head):]
+    total = sum(1 for _, cnt in body if cnt)
+    if shown is not None:
+        cut, seen = len(body), 0
+        for j, (_, cnt) in enumerate(body):
+            if cnt:
+                if seen == shown:
+                    cut = j
+                    break
+                seen += 1
+        body = body[:cut]
+    sp = "".join(ch for ch, _ in head).strip()
+    tx = "".join(ch for ch, _ in body).strip()
+    return sp, tx, total
+
+
+def read_cstr(lv, va, cap=4096, chunk=256):
+    """the bytes at VA up to the NUL (at most CAP): read in CHUNK-byte steps, never across an unreadable end"""
+    out = b""
+    while len(out) < cap:
+        n = min(chunk, cap - len(out))
+        r = lv.cmd(f"r {va + len(out):x} {n}", check=False)
+        if not r.startswith("ok"):
+            if n > 16:
+                chunk = 16
+                continue
+            break
+        b = bytes.fromhex(r.split()[1])
+        z = b.find(b"\0")
+        if z >= 0:
+            return out + b[:z]
+        out += b
+    return out
+
+
+GP_WNDTEXT_IDX = 21                                          # gobj.h GP_WNDTEXT: the talk window's pool (0x559d38 + 21·0x24)
+
+
+def wndtext_state(lv):
+    """the open talk window (GoWndText, rwndtext.h): None, or {obj, raw, speaker, text, shown, total, done}. The text at
+    +0x2B6 (marked-up SJIS, 0x286 bytes to the object's end), reveal +0x28C (>> 16 = glyphs shown), glyphs +0x290 (<< 16:
+    the reveal's end), shown +0x2AC (the whole text revealed), done +0x2B1"""
+    pool = POOLS_VA + POOL_REC * GP_WNDTEXT_IDX
+    hdr = ram_bytes(lv, pool + 8, 8)
+    live, n = struct.unpack("<II", hdr)
+    if not n or not live:
+        return None
+    w = struct.unpack("<I", ram_bytes(lv, live, 4))[0]
+    o = ram_bytes(lv, w + 0x28C, 0x2B6 - 0x28C + 0x286)
+    reveal, glyphs = struct.unpack_from("<Ii", o, 0)
+    raw = o[0x2B6 - 0x28C:].split(b"\0")[0]
+    sp, full, total = rt_text(raw)
+    _, part, _ = rt_text(raw, reveal >> 16)
+    return {"obj": w, "raw": raw, "speaker": sp, "text": full, "part": part, "shown": reveal >> 16, "total": glyphs >> 16,
+            "whole": o[0x2AC - 0x28C], "done": o[0x2B1 - 0x28C]}
+
+
+def dialog_state(lv):
+    """the open GoWndDialog (pool 18): None, or (object, cursor, [rows decoded]) — rows at +0x160 + 348·k (120 bytes),
+    the count +0x1880, the cursor +0x18cc"""
+    pool = POOLS_VA + POOL_REC * GP_WNDDIALOG
+    live, n = struct.unpack("<II", ram_bytes(lv, pool + 8, 8))
+    if not n or not live:
+        return None
+    w = struct.unpack("<I", ram_bytes(lv, live, 4))[0]
+    cnt, curs = struct.unpack("<I", ram_bytes(lv, w + 0x1880, 4))[0], struct.unpack("<I", ram_bytes(lv, w + 0x18cc, 4))[0]
+    rows = []
+    for k in range(min(cnt, 16)):
+        _, t, _ = rt_text(ram_bytes(lv, w + 0x160 + 348 * k, 120).split(b"\0")[0])
+        rows.append(t.replace("\n", " / "))
+    return w, curs, rows
 
 
 def map_exits(lv, f32, u32):
@@ -2135,16 +2478,14 @@ def cmd_map(a):
             print(f"  {i:2d} {p:08x} {kind:5d} {state:5d}  ({pos[0]:7.1f}, {pos[1]:6.1f}, {pos[2]:7.1f})  {hp:<6.4g} "
                   f"{CLS_NAME[cls] + ('' if coll & 0x80 else ' off'):8s} {coll:02x}  {kname} ({SIDES.get(side, side)})")
     elif a.what == "dialog":
-        pool = POOLS_VA + POOL_REC * GP_WNDDIALOG
-        n = u32(pool + 0xC)
-        if not n:
+        d = dialog_state(lv)
+        if not d:
             print("  no dialog window open")
         else:
-            w = u32(u32(pool + 8))
-            cnt, curs = u32(w + 0x1880), u32(w + 0x18cc)
-            print(f"  GoWndDialog {w:08x}: {cnt} entries, cursor {curs}")
-            for k in range(min(cnt, 16)):
-                print(f"  {'>' if k == curs else ' '}{k:2d} {cstr(ram_bytes(lv, w + 0x160 + 348 * k, 120))}")
+            w, curs, rows = d
+            print(f"  GoWndDialog {w:08x}: {len(rows)} entries, cursor {curs}")
+            for k, t in enumerate(rows):
+                print(f"  {'>' if k == curs else ' '}{k:2d} {t}")
     else:                                                       # floor: the walk map
         walk_map(r, lv, a, cur, f32, u32)
     r.close()
@@ -2198,29 +2539,226 @@ def walk_map(r, lv, a, cur, f32, u32):
 VIEW_YAW = 0x5da660     # rview.h g_view->yaw (f32): the camera's yaw; 0 = U raises pz, π/4 in the fleet's S rooms
 
 
+WALK_CHUNK = 10        # rd walk steps this many frames per round trip (stall detection's resolution)
+WALK_NUDGES = (12, 24, 36, 48)   # --sidestep: frames of each perpendicular nudge (both sides tried; the better kept)
+WALK_RESUME = 40                 # … and the frames walked on toward the goal after it, before the sides are compared
+
+
+def walk_mask(x, z, t, no_cam, vec=None):
+    """the arrows toward (X, Z) — or along the world vector VEC = (vx, vz) — as a mask expression: in the camera's frame
+    (the view yaw 0x5da660, re-read every frame) unless NO_CAM"""
+    if vec is not None:
+        return f"pad({vec[0]!r}, {-vec[1]!r}" + (", cam=0)" if no_cam else ")")
+    if no_cam:
+        return (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
+                f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
+    dx, dz, cy, sy = f"({x} - px)", f"({z} - pz)", f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
+    sx, sv = f"({dx} * {cy} - {dz} * {sy})", f"({dx} * {sy} + {dz} * {cy})"
+    return f"(0 if (abs{dx} <= {t} and abs{dz} <= {t}) else pad({sx}, -{sv}, cam=0))"
+
+
 def cmd_walk(a):
     """steer the player to (X, Z) through 8-way arrows: until within --tol, --until, or --n frames. The arrows are chosen
     in the camera's frame, as the game turns them into movement: the input's screen angle (0 R, π/2 U) minus the view yaw
     (0x5da660) is the world heading, vx = cos, vz = sin (gplstate.c pl_state, FUN_00450ad0) — so the world vector
     (dx, dz) to the goal is turned by +yaw into screen axes and pad() picks the nearest of the 8 directions; re-read every
-    frame (camera regions can turn the view mid-walk). `--no-cam`: the old world-axis arrows (U = +z, R = +x)."""
+    frame (camera regions can turn the view mid-walk). `--no-cam`: the old world-axis arrows (U = +z, R = +x).
+    A STALL — the distance to the goal not shrinking by 0.1 for --stall N frames (a pillar, a door frame at 45°, the
+    monument) — ends the walk with a report (where, how far short); `--sidestep`: nudge perpendicular to the goal (12, 24,
+    36, 48 frames; both sides tried from a savestate, each followed by 40 frames toward the goal; the nearer one kept) and
+    walk on, up to 4 times. A map change ends the walk too. Stepped WALK_CHUNK frames per round trip."""
     r = Run(a.run)
-    t, x, z = a.dead, a.x, a.z
-    if a.no_cam:
-        mask = (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
-                f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
-    else:
+    x, z, t = a.x, a.z, a.dead
+    if not a.no_cam:
         yaw = r.ev(f"f32({VIEW_YAW:#x})")[0]
         if abs(yaw) > 0.01:
             print(f"  [camera yaw {yaw:.4f} rad ({math.degrees(yaw):.0f}°): arrows turned into the camera's frame]")
-        dx, dz, cy, sy = f"({x} - px)", f"({z} - pz)", f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
-        sx, sv = f"({dx} * {cy} - {dz} * {sy})", f"({dx} * {sy} + {dz} * {cy})"
-        mask = f"(0 if (abs{dx} <= {t} and abs{dz} <= {t}) else pad({sx}, -{sv}))"
-    until = f"(abs(px - ({x})) < {a.tol} and abs(pz - ({z})) < {a.tol})" + (f" or ({a.until})" if a.until else "")
-    out = r.play(f"{{{mask}}}*{a.n}", until=until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, quiet=False)
-    if out["stop"] != "until":
-        print(f"  [not there after {out['ran']} frames: blocked? `rd map {a.run} exits`, or walk through a waypoint]")
+    mask = walk_mask(x, z, t, a.no_cam)
+    near = f"(abs(px - ({x})) < {a.tol} and abs(pz - ({z})) < {a.tol})"
+    m0 = r.ev("map")[0] if "map" in r.vars.defs else None
+    # a map change ends the walk (X, Z are this map's coordinates: the old walk went on steering by them in the next map)
+    until = near + (f" or ({a.until})" if a.until else "") + (f" or map != {fmt(m0)}" if m0 is not None and not a.keep_map else "")
+    watch = split_top(a.watch)
+    px, pz = r.ev("px", "pz")
+    d0 = best = math.hypot(x - px, z - pz)
+    since, ran, first, rows, nudges, stop, wall = 0, 0, True, [], 0, "end", 0.0
+    stalls, sides, f0 = [], [], r.movie.frame
+    while ran < a.n:
+        n = min(WALK_CHUNK, a.n - ran)
+        out = r.play(f"{{{mask}}}*{n}", until=until, avoid=a.avoid, watch=watch, every=0, quiet=True, undo=first)
+        first = False
+        ran += out["ran"]; rows += out["rows"]; stop = out["stop"]; wall += out["wall"]
+        if stop in ("until", "avoid"):
+            break
+        px, pz = r.ev("px", "pz")
+        d = math.hypot(x - px, z - pz)
+        if d < best - 0.1:
+            best, since = d, 0
+        else:
+            since += out["ran"]
+        if a.stall and since >= a.stall:
+            stalls.append((r.movie.frame, px, pz, d))
+            if not a.sidestep or nudges >= len(WALK_NUDGES):
+                stop = "stall"
+                break
+            # perpendicular to the goal, both sides tried from a savestate: nudge K frames, walk on WALK_RESUME frames; the
+            # side that ends nearer (or arrives) is kept; no gain of 0.5 → the next, longer nudge
+            ux, uz = (x - px) / max(d, 1e-6), (z - pz) / max(d, 1e-6)
+            k = min(WALK_NUDGES[nudges], a.n - ran)
+            nudges += 1
+            if k <= 0:
+                stop = "stall"
+                break
+            sid = r.snap()
+            tries = []
+
+            def branch(side):
+                o1 = r.play(f"{{{walk_mask(x, z, t, a.no_cam, vec=(round(-uz * side, 4), round(ux * side, 4)))}}}*{k}",
+                            until=until, avoid=a.avoid, watch=watch, every=0, quiet=True, undo=False)
+                o2 = o1 if o1["stop"] in ("until", "avoid") else \
+                    r.play(f"{{{mask}}}*{min(WALK_RESUME, max(1, a.n - ran - o1['ran']))}", until=until, avoid=a.avoid,
+                           watch=watch, every=0, quiet=True, undo=False)
+                qx, qz = r.ev("px", "pz")
+                return {"side": side, "stop": o2["stop"], "ran": o1["ran"] + (o2["ran"] if o2 is not o1 else 0),
+                        "rows": o1["rows"] + (o2["rows"] if o2 is not o1 else []), "wall": o1["wall"] + (o2["wall"] if o2 is not o1 else 0),
+                        "d": math.hypot(x - qx, z - qz)}
+            for side in (1, -1):
+                if tries:
+                    r.live.cmd(f"restore {sid}"); r.sync_movie()
+                tries.append(branch(side))
+                if tries[-1]["stop"] == "until":
+                    break
+            pick = min(tries, key=lambda b: (b["stop"] != "until", b["stop"] == "avoid", b["d"]))
+            if pick is not tries[-1]:
+                r.live.cmd(f"restore {sid}"); r.sync_movie()
+                pick = branch(pick["side"])
+            r.live.cmd(f"free {sid}", check=False)
+            ran += pick["ran"]; rows += pick["rows"]; stop = pick["stop"]; wall += pick["wall"]
+            sides.append((r.movie.frame, "left" if pick["side"] > 0 else "right", k, pick["d"]))
+            if stop in ("until", "avoid"):
+                break
+            if pick["d"] < d - 0.5:
+                best, since = pick["d"], 0
+            else:
+                best, since = min(best, pick["d"]), a.stall     # no gain: stalled again at once → a longer nudge
+    px, pz = r.ev("px", "pz")
+    d = math.hypot(x - px, z - pz)
+    m1 = r.ev("map")[0] if m0 is not None else None
+    if stop == "until" and m1 != m0:
+        stop = "map"
+    print(f"walked {ran} frames ({stop}) in {wall:.2f}s: ({px:.2f}, {pz:.2f}), {d:.2f} from ({x:g}, {z:g}) (was {d0:.2f})"
+          + (f"; {nudges} sidestep(s)" if nudges else "") + "  " + r.status_line())
+    for (f, sx, sz, sd), sd2 in zip(stalls, sides):
+        print(f"  stalled at f{f} ({sx:.2f}, {sz:.2f}), {sd:.2f} short → sidestep {sd2[1]} {sd2[2]} frames + {WALK_RESUME} on: "
+              f"{sd2[3]:.2f} short at f{sd2[0]}")
+    if stop == "stall":
+        f, sx, sz, sd = stalls[-1]
+        print(f"  STALLED at f{f}: ({sx:.2f}, {sz:.2f}), {sd:.2f} short of ({x:g}, {z:g}) — no progress for {a.stall} frames"
+              + (f" after {nudges} sidesteps" if nudges else "") + f". Blocked: `rd map {a.run} --radius 8`, walk through a "
+              "waypoint" + ("" if a.sidestep else ", or --sidestep"))
+    elif stop == "end":
+        print(f"  [not there after {ran} frames: blocked? `rd map {a.run} exits`, or walk through a waypoint]")
+    elif stop == "avoid":
+        print(f"  [--avoid {a.avoid!r} fired]")
+    elif stop == "map":
+        print(f"  [the map changed: {fmt(m0)} → {fmt(m1)} at f{r.movie.frame} (an exit on the way); the walk stops there "
+              "(--keep-map: walk on by the same coordinates)]")
+    if watch:
+        rows = [(f, v) for f, v in rows if not a.every or (f - f0) % a.every == 0]
+        print("  frame  " + "  ".join(watch))
+        if len(rows) > a.rows:
+            print(f"  … {len(rows) - a.rows} earlier rows not shown (--rows N)")
+        for f, vals in rows[-a.rows:]:
+            print(f"  {f:6d} " + "  ".join(repr(v) if isinstance(v, str) else "?" if v is None else fmt(v) for v in vals))
     r.close()
+    return 0
+
+
+SAVEINFO_VA, SAVEINFO_REC = 0x572e48, 168      # rmenu.h rm_saveinfo [8]: the SHOWN page's summaries (+4 level, +0x74 status, +0x78 place)
+
+
+def cmd_load_slot(a):
+    """load save No.N (1..64: page (N−1)//8, row (N−1)%8) from the title, one checked step at a time: the title dialog's
+    cursor onto `Load Game` (found by its row text), ONE Z, wait for the list to take input (`loadlist`: GoWndMain2's state
+    21 at the title / 19 in-game, the save list panel 0x5b1bf8 state 1 picking, the title dialog gone — input sent before
+    that is eaten, input after it acts: leg 13's extra Zs loaded No.01), page / row by single presses until `loadslot` =
+    N, the slot's summary checked (status 1 = a good file; its place and level printed), ONE Z → the confirm panel
+    (`loadconfirm`: state 22, RM_PANEL3A 0x5b2820 open, its row 0 = load), ONE Z, then the map load."""
+    r = Run(a.run)
+    N = a.slot
+    if not 1 <= N <= 64:
+        raise SystemExit("rd load-slot R N: N = 1..64 (No.01 .. No.64)")
+    page, row = (N - 1) // 8, (N - 1) % 8
+    for nm in ("loadlist", "loadslot", "loadconfirm", "loadconfirm_row", "dlg_cursor", "wdlg", "savepage", "loadcur", "map", "player"):
+        if nm not in r.vars.defs:
+            raise SystemExit(f"load-slot needs the shared name {nm!r} (tools/drive/vars.json)")
+    lv = r.attach()
+    r.push_undo()
+    m, ll = r.ev("map", "loadlist")
+    if not ll:
+        if m not in (0, 1):
+            raise SystemExit(f"not at the title (map {fmt(m)}) and no load list open: load-slot starts from the title screen "
+                             "(a fresh `--from save:` session) — in game use the camp menu")
+        if not r.ev("map == 1 and wdlg >= 1 and dlg_cursor >= 1")[0]:
+            out = r.play(".*1500", until="map == 1 and wdlg >= 1 and dlg_cursor >= 1", quiet=True, undo=False)
+            if out["stop"] != "until":
+                raise SystemExit(f"no title menu after {out['ran']} frames (map {fmt(r.ev('map')[0])})")
+            print(f"  title menu up at f{r.movie.frame}")
+        d = dialog_state(lv)
+        k = next((i for i, t in enumerate(d[2] if d else []) if "load" in t.lower()), None)
+        if k is None:
+            raise SystemExit(f"the title menu has no Load entry (rows: {d[2] if d else None}): no saves in this profile?")
+        if r.ev("dlg_cursor")[0] != k:
+            out = r.play(f"{{(D if dlg_cursor < {k} else U) if frame % 8 == 0 else 0}}*200", until=f"dlg_cursor == {k}",
+                         quiet=True, undo=False)
+            if out["stop"] != "until":
+                raise SystemExit(f"the title cursor did not reach {d[2][k]!r} (row {k}) in 200 frames")
+        # Z pulses while no menu is up (an accepted one opens it at once: main2_state 21 stops them — a Z that reached the
+        # list once it takes input would pick its cursor's slot, No.01)
+        out = r.play(".*2 {Z if (main2_state == -1 and frame % 12 == 0) else 0}*300", until="loadlist", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit(f"the load list did not open in {out['ran']} frames after Z on {d[2][k]!r}")
+        print(f"  {d[2][k]!r}: the list takes input at f{r.movie.frame}")
+    if r.ev("loadslot")[0] != N:
+        out = r.play(f"{{(R if savepage != {page} else (D if loadcur != {row} else 0)) if frame % 8 == 0 else 0}}*400",
+                     until=f"loadlist and savepage == {page} and loadcur == {row}", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit(f"the list cursor did not reach No.{N:02d} (page {page + 1}, row {row + 1}) in 400 frames: "
+                             f"at No.{fmt(r.ev('loadslot')[0])}")
+    info = ram_bytes(lv, SAVEINFO_VA + SAVEINFO_REC * row, SAVEINFO_REC)
+    status, level = struct.unpack_from("<i", info, 0x74)[0], struct.unpack_from("<i", info, 4)[0]
+    _, place, _ = rt_text(info[0x78:].split(b"\0")[0])
+    if status != 1:
+        print(f"  No.{N:02d} is {'empty' if status == 0 else 'broken (status %d)' % status}: the list stays open on it at "
+              f"f{r.movie.frame} (`rd undo` goes back)")
+        r.close()
+        return 1
+    print(f"  No.{N:02d}: Lv{level} {place!r}")
+    if a.no_load:
+        print(f"  --no-load: the cursor rests on it at f{r.movie.frame}; Z loads")
+        r.close()
+        return 0
+    m0 = r.ev("map")[0]
+    # Z on the slot → the menu's state 22 and the confirm panel (RM_PANEL3A 0x5b2820: state 1 = open, +4 the row, 0 = load)
+    # Z pulses on the slot until the menu leaves state 21 (21 → 22: the slot taken)
+    out = r.play(f". {{Z if (main2_state == 21 and loadslot == {N} and frame % 12 == 0) else 0}}*300", until="loadconfirm",
+                 quiet=True, undo=False)
+    if out["stop"] != "until":
+        raise SystemExit(f"Z on No.{N:02d}: no load confirm in {out['ran']} frames (main2_state {fmt(r.ev('main2_state')[0])})")
+    print(f"  confirm up at f{r.movie.frame} (row {fmt(r.ev('loadconfirm_row')[0])})")
+    if r.ev("loadconfirm_row")[0] != 0:
+        out = r.play("{U if frame % 8 == 0 else 0}*100", until="loadconfirm and loadconfirm_row == 0", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit("the confirm's cursor did not reach its first row (load)")
+    # the confirm ignores input for ~10 frames after it opens (title No.30: Z on the tick to f596 ignored, f597 loaded; no
+    # state word found that marks it): Z pulses every 12 frames while it is up on row 0 — the first one taken loads
+    out = r.play(f". {{Z if (loadconfirm and loadconfirm_row == 0 and frame % 12 == 0) else 0}}*{a.max}",
+                 until=f"map != {fmt(m0)} and map > 1 and player != 0", quiet=True, undo=False)
+    if out["stop"] != "until":
+        raise SystemExit(f"Z on No.{N:02d}'s confirm did not load a map in {out['ran']} frames ({r.status_line()})")
+    print(f"  loaded No.{N:02d} at f{r.movie.frame}  " + r.status_line())
+    r.close()
+    return 0
 
 
 def cmd_ck(a):
@@ -2428,11 +2966,208 @@ def cmd_search(a):
         r.close()
 
 
+# ------------------------------------------------------------------ search: shortening the path found
+def parse_path(path):
+    """a server path "m:n,m:n" (hex masks) → [[mask, n]] with neighbours of one mask merged"""
+    out = []
+    for sg in filter(None, path.split(",")):
+        m, n = sg.split(":")
+        m, n = int(m, 16), int(n)
+        if n <= 0:
+            continue
+        if out and out[-1][0] == m:
+            out[-1][1] += n
+        else:
+            out.append([m, n])
+    return out
+
+
+def path_str(segs):
+    return ",".join(f"{m:x}:{n}" for m, n in segs if n > 0)
+
+
+def path_frames(segs):
+    return sum(n for _, n in segs)
+
+
+def take_frames(segs, k):
+    """the first K frames of SEGS"""
+    out = []
+    for m, n in segs:
+        if k <= 0:
+            break
+        out.append([m, min(n, k)]); k -= n
+    return out
+
+
+def skip_frames(segs, k):
+    """SEGS after their first K frames"""
+    out = []
+    for m, n in segs:
+        if k >= n:
+            k -= n
+            continue
+        out.append([m, n - k]); k = 0
+    return out
+
+
+class Shortener:
+    """greedy path shortening on the live session, from the search's start state (savestate ROOT), each change kept only
+    when the re-checked path still does what the found one did: the TARGET program turns true (`run u=`) with --avoid
+    clear on that frame and before, then the TAIL (the found hold tail of --hold / --settle; with a score: the --settle
+    idle frames) runs avoid-free (and, for a goal with --hold, the goal still holds after it); the path is cut at the
+    arrival. TARGET = the goal, or for --apply-best `score >= the best score found and map == its map`.
+      1. loops: the path's states at its segment boundaries, by the search's --cell; a cell met again later = a loop: cut
+         the longest one from each boundary (left to right; the path re-sampled after each cut kept)
+      2. stray actions: drop each segment without arrows (Z combos, jumps, waits), then halve each long arrow one
+    Each trial replays only the suffix, from a savestate of the accepted prefix. Stops at --shorten-time seconds."""
+
+    def __init__(self, r, lv, a, P, root, target, tail=None, tail_goal=False):
+        self.r, self.lv, self.a, self.root = r, lv, a, root
+        self.tail, self.tail_goal = tail or [], tail_goal
+        self.g = lv.prog(target)
+        self.av = lv.prog(P["avoid"]) if P["avoid"] else None
+        self.cells = [lv.prog(t) for t in P["cell"]]
+        self.trials = self.kept = self.loops = self.ticks = 0
+
+    def _run(self, segs, until=False, sample=False):
+        cmd = "run " + path_str(segs) + (f" u={self.g}" if until else "") + (f" a={self.av}" if self.av is not None else "") \
+            + (f" s={','.join(map(str, self.cells))} e=1" if sample else "")
+        k = Live.kv(self.lv.cmd(cmd))
+        self.ticks += int(k["ran"])
+        return k
+
+    def _ev(self, *ids):
+        return [pnum(x) for x in Live.kv(self.lv.cmd("eval " + ",".join(map(str, ids))))["v"].split(":")]
+
+    def check(self, segs):
+        """from the current state (the prefix's): does SEGS still reach the target? → SEGS cut at the arrival, or None"""
+        self.trials += 1
+        if not segs:
+            return None
+        k = self._run(segs, until=True)
+        if k["stop"] != "until" or (self.av is not None and self._ev(self.av)[0]):
+            return None
+        got = take_frames(segs, int(k["ran"]))
+        if self.tail:
+            k2 = self._run(self.tail)
+            if k2["stop"] == "avoid" or (self.tail_goal and not self._ev(self.g)[0]):
+                return None
+        return got
+
+    def snap(self):
+        r = self.lv.cmd("snap", check=False)
+        if not r.startswith("ok"):
+            return None
+        self.r.epoch_check(r)
+        return int(Live.kv(r)["id"])
+
+    def restore(self, sid):
+        rr = self.lv.cmd(f"restore {sid}", check=False)
+        if not rr.startswith("ok"):
+            raise SystemExit(f"search: shortening lost its savestate {sid}: {rr}")
+
+    def cells_at(self, segs):
+        """from the current state: the cell after every frame of SEGS ([0] = here, [t] = after t frames)"""
+        first = tuple(self._ev(*self.cells))
+        k = self._run(segs, sample=True)
+        f0 = int(k["frame"]) - int(k["ran"])
+        out = [first] + [None] * path_frames(segs)
+        for f, v in parse_samples(k.get("samples")):
+            if 0 < f - f0 < len(out):
+                out[f - f0] = tuple(v)
+        return out
+
+    def run(self, segs, budget):
+        """SEGS (the found path, without the tail) → the shortest version kept"""
+        t0 = time.time()
+        left = lambda: budget - (time.time() - t0)   # noqa: E731
+        cur = [list(x) for x in segs]
+        # 1. loops: from each segment boundary, the latest later boundary in the same cell
+        i, at, S, owned = 0, 0, self.root, False
+        self.restore(S)
+        fc = self.cells_at(cur)                          # fc[t]: the cell t frames into the path (an estimate after cuts)
+        self.restore(S)
+        while i < len(cur) and left() > 0:
+            here = fc[at] if at < len(fc) else None
+            bounds, acc = [], at                           # the later segment boundaries (a cut lands where an action starts:
+            for m_, n_ in cur[i:]:                         # mid-action states loop back less often — measured, see README)
+                acc += n_
+                bounds.append(acc)
+            ts = [t for t in reversed(bounds) if t < len(fc) and fc[t] is not None and fc[t] == here] if here is not None else []
+            done, tried = False, 0
+            for t in ts:
+                if tried >= 2 or left() <= 0:
+                    break
+                if t >= path_frames(cur):
+                    continue
+                tried += 1
+                got = self.check(skip_frames(cur[i:], t - at))
+                self.restore(S)
+                if got is not None:
+                    cur = cur[:i] + got
+                    self.kept += 1; self.loops += 1
+                    fc = fc[:at] + fc[t:t + path_frames(got) + 1]
+                    fc += [None] * (path_frames(cur) + 1 - len(fc))
+                    done = True
+                    break
+            if done:
+                continue
+            self._run(cur[i:i + 1])
+            n2 = self.snap()
+            if n2 is None:
+                break
+            if owned:
+                self.lv.cmd(f"free {S}", check=False)
+            S, owned, at, i = n2, True, at + cur[i][1], i + 1
+        if owned:
+            self.lv.cmd(f"free {S}", check=False)
+        # 2. stray actions: segments without arrows dropped, then long arrows halved
+        for halve in (False, True):
+            i, S, owned = 0, self.root, False
+            self.restore(S)
+            while i < len(cur) and left() > 0:
+                m, n = cur[i]
+                cand = None
+                if not halve and not m & 0xF:
+                    cand = cur[i + 1:]
+                elif halve and m & 0xF and n >= 8:
+                    cand = [[m, n // 2]] + cur[i + 1:]
+                if cand is not None:
+                    got = self.check(cand)
+                    self.restore(S)
+                    if got is not None:
+                        cur = cur[:i] + got
+                        self.kept += 1
+                        continue
+                self._run(cur[i:i + 1])
+                n2 = self.snap()
+                if n2 is None:
+                    break
+                if owned:
+                    self.lv.cmd(f"free {S}", check=False)
+                S, owned, i = n2, True, i + 1
+            if owned:
+                self.lv.cmd(f"free {S}", check=False)
+        self.restore(self.root)
+        self.wall = time.time() - t0
+        self.timed_out = left() <= 0
+        return cur
+
+
+def shorten_report(sh, f0, f1):
+    print(f"  shortened: {f0} → {f1} frames ({f0 - f1} dropped; {sh.trials} re-checks, {sh.kept} kept ({sh.loops} loops), {sh.ticks} ticks, "
+          f"{sh.wall:.1f}s" + (", stopped at --shorten-time" if sh.timed_out else "") + "; --no-shorten keeps the path as found)")
+
+
 def search_body(r, lv, a, P, st):
     t0 = time.time()
     results = []
     if a.jobs <= 1:
-        res = lv.cmd(explore_cmd(lv, r.vars, a, a.seed, a.apply, P), check=False)
+        res = lv.cmd(explore_cmd(lv, r.vars, a, a.seed, a.apply and a.no_shorten, P), check=False)
+        if "anchor failed" in res:
+            lv = r.restart("the search's re-anchor failed (rh_snap: no room for its base copy)")
+            res = lv.cmd(explore_cmd(lv, r.vars, a, a.seed, a.apply and a.no_shorten, P), check=False)
         if not res.startswith("ok"):
             raise SystemExit("search: " + res)
         r.epoch_check(res)
@@ -2501,6 +3236,24 @@ def search_body(r, lv, a, P, st):
             else:
                 bs, _, i = max(cands)
                 k = results[i][0]
+                if a.apply_best and not a.no_shorten and not (a.min_score is not None and bs < a.min_score):
+                    # the best cell's path, shortened while its score (and the map, the avoid, the settle) still holds
+                    root = r.snap()
+                    try:
+                        tgt = f"({a.score}) >= {bs - 1e-6 * max(1.0, abs(bs))!r}"   # (bs as the server printed it: 9 digits)
+                        if "map" in r.vars.defs:
+                            lv.cmd("run " + k["bpath"])
+                            tgt += f" and map == {fmt(r.ev('map')[0])}"
+                            lv.cmd(f"restore {root}")
+                        sh = Shortener(r, lv, a, P, root, r.vars.program(tgt, "the shortening's target"),
+                                       tail=[[0, a.settle]] if a.settle else None)
+                        segs0 = parse_path(k["bpath"])
+                        segs1 = sh.run(segs0, a.shorten_time)
+                    finally:
+                        lv.cmd(f"restore {root}", check=False)
+                        lv.cmd(f"free {root}", check=False)
+                    shorten_report(sh, path_frames(segs0), path_frames(segs1))
+                    k = dict(k, bpath=path_str(segs1), bframes=str(path_frames(segs1)))
                 spec = segs_to_spec(k["bpath"])
                 print(f"  best score {fmt(bs)} (start {fmt(float(k['score0']))}) after {k['bframes']} frames")
                 if a.save:
@@ -2559,6 +3312,24 @@ def search_body(r, lv, a, P, st):
         else:
             print(f"  goal reached at +{k['arrive']}, then held {a.hold} ticks on hold action {hs!r} (the path includes them)")
     hold_report(results, a)
+    if a.apply and not a.no_shorten:
+        segs0 = parse_path(k["path"])
+        arrive = int(k.get("arrive") or path_frames(segs0))
+        pre, tail = take_frames(segs0, arrive), []
+        rest = path_frames(segs0) - arrive
+        if rest > 0:                                   # the hold tail: the frames after the arrival, as found
+            tail = skip_frames(segs0, arrive)
+        root = r.snap()
+        try:
+            sh = Shortener(r, lv, a, P, root, P["goal"], tail=tail, tail_goal=bool(tail) and not a.hold_no_goal)
+            pre1 = sh.run(pre, a.shorten_time)
+        finally:
+            lv.cmd(f"restore {root}", check=False)
+            lv.cmd(f"free {root}", check=False)
+        new = parse_path(path_str(pre1 + tail))
+        shorten_report(sh, path_frames(segs0), path_frames(new))
+        k = dict(k, path=path_str(new), applied="0")
+        spec = segs_to_spec(k["path"])
     print(f"  path: {spec if len(spec) < 900 else spec[:900] + ' …'}")
     if a.save:
         open(a.save, "w").write(spec + "\n")
@@ -2884,7 +3655,8 @@ def main():
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
     p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
     p = sp.add_parser("status"); p.add_argument("run"); p.add_argument("--hash", action="store_true", help="the state hashes (full / semantic / D3D stream)"); p.set_defaults(fn=cmd_status)
-    p = sp.add_parser("text"); p.add_argument("run"); p.set_defaults(fn=cmd_text)
+    p = sp.add_parser("text", help="the open talk window (speaker, line, reveal) and dialog rows, decoded")
+    p.add_argument("run"); p.add_argument("--raw", action="store_true"); p.set_defaults(fn=cmd_text)
     p = sp.add_parser("endsave"); p.add_argument("run"); p.set_defaults(fn=cmd_endsave)
     p = sp.add_parser("eval"); p.add_argument("run"); p.add_argument("exprs", nargs="+")
     p.add_argument("--at"); p.add_argument("--at-frame", type=int); p.add_argument("--raw", action="store_true"); p.set_defaults(fn=cmd_eval)
@@ -2896,7 +3668,12 @@ def main():
     p.add_argument("--addr"); p.add_argument("--type", default="s32"); p.add_argument("--expr"); p.add_argument("--status", action="store_true")
     p.add_argument("--event", action="store_true"); p.add_argument("--note"); p.add_argument("--shared", action="store_true")
     p.add_argument("--max", type=int, default=4000); p.add_argument("--show", type=int, default=60); p.add_argument("--lo"); p.add_argument("--hi")
-    p.add_argument("--minus"); p.add_argument("--save"); p.set_defaults(fn=cmd_ram)
+    p.add_argument("--minus"); p.add_argument("--save")
+    p.add_argument("--at", help="read / dwords / str: at this checkpoint's frame (the run stays put)")
+    p.add_argument("--at-frame", type=int, help="read / dwords / str: at frame F of the movie (the run stays put)")
+    p.add_argument("--text", action="store_true", help="str: decode the game's markup (speaker, lines; tags dropped)")
+    p.add_argument("--raw", action="store_true", help="str --text: also the raw string")
+    p.set_defaults(fn=cmd_ram)
     p = sp.add_parser("ck"); p.add_argument("run"); p.add_argument("op", choices=("save", "load", "list", "drop")); p.add_argument("name", nargs="?"); p.add_argument("note", nargs="*"); p.set_defaults(fn=cmd_ck)
     p = sp.add_parser("undo"); p.add_argument("run"); p.set_defaults(fn=cmd_undo)
     p = sp.add_parser("rewind"); p.add_argument("run"); p.add_argument("--to", type=int); p.add_argument("--frames", type=int, default=0)
@@ -2910,6 +3687,8 @@ def main():
     p.add_argument("--hold", type=int, default=0); p.add_argument("--hold-actions", nargs="+"); p.add_argument("--hold-no-goal", action="store_true")
     p.add_argument("--settle", type=int, default=0, help="judge every cell / score / goal N idle frames after the inputs end "
                    "(each action gets a `.*N` tail; a goal arrival must still hold N idle frames later)")
+    p.add_argument("--no-shorten", action="store_true", help="--apply / --apply-best: keep the path as found (no shortening pass)")
+    p.add_argument("--shorten-time", type=float, default=30, help="seconds the shortening pass may take (default 30)")
     p.set_defaults(fn=cmd_search)
     p = sp.add_parser("look"); p.add_argument("run"); p.add_argument("--at"); p.set_defaults(fn=cmd_look)
     p = sp.add_parser("strip"); p.add_argument("run"); p.add_argument("--from", dest="frm", type=int, required=True); p.add_argument("--to", type=int)
@@ -2932,10 +3711,19 @@ def main():
     p.add_argument("--png", nargs="?", const="", default=None, help="floor: also a PNG (default the run's view/map-M-fF.png)")
     p.add_argument("--scale", type=float, default=8.0, help="floor: PNG pixels per unit")
     p.set_defaults(fn=cmd_map)
+    p = sp.add_parser("load-slot", help="load save No.N from the title, one checked step at a time")
+    p.add_argument("run"); p.add_argument("slot", type=int); p.add_argument("--no-load", action="store_true",
+                                                                           help="stop with the cursor on the slot")
+    p.add_argument("--max", type=int, default=600, help="frames to wait for the map after the last Z")
+    p.set_defaults(fn=cmd_load_slot)
     p = sp.add_parser("walk"); p.add_argument("run"); p.add_argument("x", type=float); p.add_argument("z", type=float)
     p.add_argument("--n", type=int, default=600); p.add_argument("--tol", type=float, default=0.5); p.add_argument("--dead", type=float, default=0.3)
     p.add_argument("--no-cam", action="store_true", help="world-axis arrows (U = +z, R = +x), ignoring the camera's yaw")
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch"); p.add_argument("--every", type=int, default=0)
+    p.add_argument("--rows", type=int, default=40)
+    p.add_argument("--stall", type=int, default=30, help="frames without 0.1 of progress that count as a stall (0: never)")
+    p.add_argument("--sidestep", action="store_true", help="on a stall, nudge perpendicular to the goal and walk on (4 tries)")
+    p.add_argument("--keep-map", action="store_true", help="do not stop when the map changes")
     p.set_defaults(fn=cmd_walk)
     # an expression may start with "-" (--score "-dist"): hand it to argparse as --flag=VALUE
     argv, i = [], 1

@@ -6,7 +6,8 @@ work in big strides, one `play`, `tap` or `search` per sub-goal, not one per key
 
 `rd` = `/opt/src/DioramaEngine/rd` (run it from the repo root). Retail runs headless (no window, no pixels): state is
 numbers. **Pictures cost a real-device replay** on the Windows queue (`rd look` / `rd strip`: ~10 s + queue wait) — look
-at the moments that matter, not every step. There is no screen text (`rd text` answers nothing yet): read state (`rd map R dialog` = the open dialog's rows).
+at the moments that matter, not every step. Text is read from memory: `rd text R` = the open talk window (speaker,
+lines, how much is revealed) and the dialog's rows, decoded from the game's markup; `--watch "text(),dialog()"` follows it.
 
 ## The loop
 
@@ -26,8 +27,8 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
    `rd scan R --from F --to T --watch ..` read it and leave the run where it is. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
    outlive the session: a replayed session re-takes the savestates of the last 16 (`RD_CK_RETAKE`) on its way to the
    head, plus an automatic one every 1000 frames (the last 12; also taken as you play). `rd eval --at` / `--at-frame` /
-   `rd scan` restore the nearest one at or before the frame (~1 s); only after a search re-anchored them, or the session
-   ended, does the first look restart the session (~40 s for 30k frames).
+   `rd scan` restore the nearest one at or before the frame (~1 s); they survive searches; only after the session ended
+   does the first look restart it (~40 s for 30k frames).
 7. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
    moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
    you learned, what the tool lacked.
@@ -50,10 +51,17 @@ rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [
 rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N] [--watch EXPR,..]   # (KEY .*gap) x n: advance dialogue,
                                                  # step a menu; with --until at most --max frames (default 3000), it says so
 rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows, turned
-                                                 # into the camera's frame (rotated rooms work); --no-cam: world axes
+                                                 # into the camera's frame (rotated rooms work); --no-cam: world axes;
+              [--stall 30] [--sidestep] [--keep-map]  # STALLED (+ where, how far short) after 30 frames without progress;
+                                                 # --sidestep: perpendicular nudges (both sides tried, the nearer kept);
+                                                 # a map change ends the walk
+rd load-slot R N [--no-load]                     # from the title: load save No.N (cursor, list, slot, confirm checked)
+rd text R [--raw]                                # the talk window: speaker + line (decoded), revealed glyphs; dialog rows
 rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
 rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
-rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared] [--note TEXT]
+rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA [N] [--text] | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared] [--note TEXT]
+rd ram R read | dwords | str VA .. --at CK | --at-frame F   # the same reads at an earlier frame (VA evaluated there)
+                                                 # str: to the NUL (≤ 4096 B); --text: speaker / lines, tags dropped
 rd ram R define NAME --note TEXT                 # a note on an existing name (kept where it lives; shown by `ram list`)
                                                  # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
@@ -65,6 +73,8 @@ rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]] [--settle N]
+            [--no-shorten] [--shorten-time 30]   # --apply / --apply-best first SHORTEN the path (loops, stray Z / X /
+                                                 # waits cut, each cut re-checked: goal / score, avoid, hold still hold)
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
 rd wait JOB                                                                # the rest of a PENDING command
 rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
@@ -79,8 +89,15 @@ rd endsave R        rd file R NAME        rd stop R        rd ls
 is the sword key, uppercase `D` is Down.
 
 **Inputs that read state:** `{EXPR}*N` holds the mask EXPR evaluates to, re-read before every frame. In EXPR, key letters
-are masks (`Z`, `RZ`), `key("ent", "sh")` any key, `toward(dx[, dead])` = R or L along dx, `pad(dx, dy)` = the 8-way
-arrows along (dx, dy) with R = +dx, D = +dy. Walk toward px = 10: `{toward(10 - px, 0.2)}*120` (R raises px).
+are masks (`Z`, `RZ`), `key("ent", "sh")` any key, `pad(dx, dy)` = the 8-way arrows that move the player along the WORLD
+vector (dx = +px, dy = −pz) and `toward(dx[, dead])` = the arrows along +px (nothing within ±dead) — both turned into
+the camera's frame (view yaw 0x5da660, read every frame, as `rd walk`): head for (X, Z) with `{pad(X - px, pz - Z)}*40`,
+walk toward px = 10 with `{toward(10 - px, 0.2)}*120`. `cam=0` (`pad(dx, dy, cam=0)`) = the old screen axes (R = +dx,
+D = +dy whatever the camera does).
+
+**String columns in `--watch`** (play / tap / walk): `text()` the talk window's line, `speaker()`, `shown()` (revealed so
+far), `dialog()` the dialog rows (`>` = cursor), `str(VA[, N])` any marked-up string — read every `--every` frames
+(default 10), repeated rows folded: `rd tap R Z --gap 20 --watch "speaker(),text()"` reads a whole conversation.
 
 **Expressions** (goals, `--until`, `--watch`, `eval`, task steps): Python syntax over named state (`rd ram R list`),
 `frame`, `rng` (the server's RNG fold), raw reads `u8(va) s8 u16 s16 u32 s32 f32 f64` (nestable:
@@ -137,6 +154,11 @@ holds, then spends `--refine` seconds shortening the path.
   (1 while the camp/main menu is open: `esc` toggles), `mt` (RNG index), `player` (the player's actor; 0 before a map).
   `gold exp level emel sceneflags` are read from the port's headers, consistent with the screen at 0 / Lv1 but not yet
   proven moving: confirm, report.
+- Loading [rdfix3]: **`rd load-slot R N`** from the title (a `--from save:` run starts there): never hand-tap Z into
+  the Load list — it ignores input until the title dialog is gone (~15 frames), then a Z picks the cursor's slot, and a
+  good slot asks a confirm that ignores input ~10 frames (two Zs in all). State: `loadlist` (the list takes input),
+  `loadslot` (No. under the cursor), `loadslot_ok`, `loadconfirm`, `main2_state` (21 title list, 22 its confirm, 19 the
+  in-game Load).
 - Saving: the camp menu has `Save` / `Load`; monuments heal + save. Saves are `ys6_NN.nacci` (slot NN+1) in the run's
   `appdata\FALCOM\ys6_win`. `rd endsave R` files the run's tree (only once the game wrote a save of its own) →
   `rd new NEXT --from save:DIGEST`. `--from end:SCENARIO` starts from the tree a corpus scenario ends with.
