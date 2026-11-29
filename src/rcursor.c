@@ -25,8 +25,8 @@ static void cb_draw(drawrec *r, uint32_t arg) { cursor_draw(r, (rcursor *)(uintp
 static uint8_t s_whole, s_follow;
 static int32_t s_busy_a, s_busy_b;
 static gplayer *s_player;
-/* PORT-DEBT(cursor-setup, stub, 0x434f80): the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576)
- * and the window's scale and clip (0x434e80 / 0x434f10) are not ported — the port's own build's object stays zeroed */
+/* PORT-DEBT(cursor-setup, stub, 0x434e80): the window's scale and clip (0x434e80 / 0x434f10) are not ported — the port's own
+ * build's object keeps the static constructor's (cursor_ctor: the CRT initializer 0x529930 under rhost) */
 rcursor rcursor_obj;
 rcursor_refs g_rcursor = { &rinput_idx, rinput_slots, &s_whole, &s_follow, &s_busy_a, &s_busy_b, &s_player, cb_draw };
 
@@ -89,6 +89,40 @@ void cursor_place(rcursor *o)
         const float f = f32(floor(b));                                   /* _floor 0x4fa5a0 */
         o->rect[k] = f32((long double)f - 0.5);                          /* .rdata 0x52dab8 */
     }
+}
+
+/* the static constructor (the body at 0x434f80, entered by the CRT initializer FUN_00529930's tail jump; no IDA function): the
+ * fades, angles and timers zero, the rect 40 × 40 (.rdata 0x52ddbc), the clip −48, −48, 736, 576 (.rdata 0x52fd90, copied
+ * as dwords), its limits clip / scale (x87: fld; fdiv / fld; fadd; fdiv — the scale is still 0 at start-up: ±inf), the
+ * mouse from the current input slot's cursor (fild), placed (0x434d00), menu 0. EAX o */
+rcursor *cursor_ctor(rcursor *o)
+{
+    o->alpha2 = 0.0f;
+    o->alpha = 0.0f;
+    o->angle = 0.0f;
+    o->angle_scr = 0.0f;
+    o->idle = 0;
+    o->spin = 0.0f;
+    o->aim_t = 0;
+    o->moved = 0;
+    o->rect[2] = 40.0f;
+    o->shown = 0;
+    o->rect[3] = 40.0f;
+    o->aim = 0;
+    o->clip[0] = -48.0f;
+    o->clip[1] = -48.0f;
+    o->clip[2] = 736.0f;
+    o->clip[3] = 576.0f;
+    o->lo[0] = f32((long double)o->clip[0] / o->scale[0]);
+    o->hi[0] = f32(((long double)o->clip[2] + o->clip[0]) / o->scale[0]);
+    o->lo[1] = f32((long double)o->clip[1] / o->scale[1]);
+    o->hi[1] = f32(((long double)o->clip[3] + o->clip[1]) / o->scale[1]);
+    const ginput *in = &g_rcursor.in_slots[*g_rcursor.in_idx];
+    o->m[0] = f32((long double)in->cur_x);
+    o->m[1] = f32((long double)in->cur_y);
+    cursor_place(o);
+    o->menu = 0;
+    return o;
 }
 
 /* the fade toward 1 (shown: colour opaque unless below 1) or 0 (colour 0 unless above 0), the colour then its alpha */

@@ -123,3 +123,92 @@ typedef struct gm_ctor_thunk { uint32_t va; uint32_t obj; void *(*ctor)(void *p)
 extern const gm_ctor_thunk gm_ctor_thunks[GM_CTOR_N];
 extern void *gm_ctor_obj[GM_CTOR_N];
 void *static_ctor_init(uint32_t k);       /* FUN_00529a60 … (the 26: gminit.c) */
+
+/* ================================================================ the CRT's other game initializers (.text 0x5296d0 …
+ * 0x529eb0: SEH-framed or more than one call; standalone step 4). Their objects and callbacks: g_gminit2 (tools/rhost:
+ * retail's addresses; the port's own build runs no CRT initializer table: NULL / no-ops) */
+struct rcursor;
+struct rtext;
+struct crandom;
+typedef void (__attribute__((thiscall)) *gm_member_fn)(void *self);
+typedef struct gminit2_refs {
+    uint8_t *item56_vec;                  /* 0x56eeb0 std::vector<Item56> (+0 its aux object, +0xC..+0x14 first / last / end) */
+    uint8_t *credits;                     /* 0x56ef20 the credits' 94 channels (rcredits.h g_credits) */
+    struct rtext *chan_text;              /* 0x573468 the screen channels' text object */
+    uint8_t *hit_pools;                   /* 0x573548 [2] 0x24 bytes (gpools.h g_gpools.sides) */
+    struct rcursor *cursor;               /* 0x578c18 */
+    uint8_t *ani_tab;                     /* 0x57a1d8 [239] 0x20 bytes (ani.h ani_file) */
+    uint8_t *aso_tab;                     /* 0x57bfb8 [165] 0x10 bytes (gload.h ASO_N) */
+    uint8_t *items52;                     /* 0x57ca08 [8] 0x34 bytes */
+    struct rtext *menu_text;              /* 0x57db48 (rmenu.h g_rm_text) */
+    uint8_t *panel_5b4478;                /* 0x5b4478 four channels at +8 / +0xB4 / +0x160 / +0x20C */
+    uint8_t *top_chan;                    /* 0x5b51a0 (rmenu.h RM_TOP) one channel at +8 */
+    uint32_t *zero6;                      /* 0x5dae98 six dwords at stride 0x74 */
+    uint32_t *list_a;                     /* 0x5db0e0 [4]: +0 an aux block (new 4: → list_a), +0xC..+0x14 = 0 */
+    uint32_t *list_b;                     /* 0x5db0f8 [4]: the same layout */
+    void *sound_lock;                     /* 0x5dd6ec a CRITICAL_SECTION (gsound.h's lock) */
+    uint8_t *trilists;                    /* 0x5e6130 [10] 0x14 bytes (rquads.h lists) */
+    struct crandom *rng;                  /* 0x5e6520 */
+    const uint32_t *rng_seed;             /* .data 0x53538c */
+    /* the element constructors / destructors handed to the eh vector constructor iterator (retail .text; port defaults:
+     * the ports) — the destructors only for its unwind */
+    gm_member_fn hp_ctor, hp_dtor;        /* 0x432cd0 / 0x434550 */
+    gm_member_fn ani_ctor, ani_dtor;      /* 0x4010a0 / 0x445630 */
+    gm_member_fn aso_ctor, aso_dtor;      /* 0x445610 / 0x445d40 */
+    gm_member_fn it52_ctor, it52_dtor;    /* 0x445650 / 0x445670 */
+    gm_member_fn tl_ctor, tl_dtor;        /* 0x4d8ec0 / 0x4f12b0 (a jmp) */
+    /* the atexit callbacks (retail .text: the teardowns, unported — PORT-DEBT static-teardown) */
+    void (*exit_item56)(void);            /* 0x529ec0 */
+    void (*exit_chan_text)(void);         /* 0x529f10 */
+    void (*exit_hit_pools)(void);         /* 0x52a6a0 */
+    void (*exit_ani)(void);               /* 0x52a6f0 */
+    void (*exit_aso)(void);               /* 0x52a750 */
+    void (*exit_items52)(void);           /* 0x52a710 */
+    void (*exit_menu_text)(void);         /* 0x52a770 */
+    void (*exit_list_a)(void);            /* 0x52a7b0 */
+    void (*exit_list_b)(void);            /* 0x52a7f0 */
+    void (*exit_lock)(void);              /* 0x52a840 */
+    void (*exit_trilists)(void);          /* 0x52a8a0 */
+} gminit2_refs;
+extern gminit2_refs g_gminit2;
+
+typedef struct gminit2_calls {            /* the CRT / OS callees (rhost: the CRT's ports, retail's IAT) */
+    int (*atexit)(void (*fn)(void));      /* → 0x4fa514 _atexit (every initializer's) */
+    void *(*op_new)(uint32_t n);          /* 0x409278 / 0x529ca2 / 0x529d12 → 0x4f87fa operator new */
+    void (__attribute__((stdcall)) *vec_ctor)(void *p, uint32_t size, int32_t n, gm_member_fn ctor, gm_member_fn dtor);
+                                          /* 0x529913 / 0x529986 / 0x5299b6 / 0x5299e3 / 0x529e93 → 0x4fb1ed (stdcall) */
+    void (__attribute__((stdcall)) *init_cs)(void *cs);   /* 0x529d85 → InitializeCriticalSection [0x52b0f4] */
+} gminit2_calls;
+extern gminit2_calls g_gminit2_calls;
+
+/* the element constructors (thiscall; EAX the element) */
+void *ani_file_ctor(void *p);             /* FUN_004010a0 ArchiveFile: +0 −1, +4..+0x18 0, byte +0x1C 0 */
+void *hit_pool_ctor(void *p);             /* FUN_00432cd0: +0..+0x14 0, +0x1C 0x10, +0x20 0 (+0x18 kept) */
+void *aso_ent_ctor(void *p);              /* FUN_00445610: +0 −1, +4..+0xC 0 */
+void *item52_ctor(void *p);               /* FUN_00445650: memset 0x34 */
+void *trilist_ctor(void *p);              /* FUN_004d8ec0: +0 / +4 0, +8 0x24741, +0xC / +0x10 0 */
+/* the Item56 vector's constructor chain (thiscall; the two inner ones pop the allocator argument) */
+void *item56_aux_ctor(void *v, uint32_t al);      /* FUN_00409250 */
+void *item56_vecval_ctor(void *v, uint32_t al);   /* FUN_004095c0 */
+void *item56_vec_ctor(void *v);                   /* FUN_00409f00 */
+/* the two panels' constructors reached only by the initializers' tail jumps (no IDA function) */
+void *panel_5b4478_ctor(void *p);         /* the body at 0x41c0c0 (thiscall) */
+void *top_chan_ctor(void *p);             /* the body at 0x40b170 (thiscall) */
+/* the initializers (cdecl; EAX: the last call's, _initterm ignores it) */
+int gi_item56(void);                      /* FUN_005296d0 */
+void *gi_credits(void);                   /* FUN_00529720 */
+int gi_chan_text(void);                   /* FUN_00529760 */
+int gi_hit_pools(void);                   /* FUN_00529900 */
+struct rcursor *gi_cursor(void);          /* FUN_00529930 (→ cursor_ctor, rcursor.c) */
+int gi_ani(void);                         /* FUN_00529970 */
+int gi_aso(void);                         /* FUN_005299a0 */
+int gi_items52(void);                     /* FUN_005299d0 */
+int gi_menu_text(void);                   /* FUN_00529a40 */
+void *gi_panel_5b4478(void);              /* FUN_00529b40 */
+void *gi_top_chan(void);                  /* FUN_00529b60 */
+int gi_zero6(void);                       /* FUN_00529c50 */
+int gi_list_a(void);                      /* FUN_00529c80 */
+int gi_list_b(void);                      /* FUN_00529cf0 */
+int gi_sound_lock(void);                  /* FUN_00529d80 */
+int gi_trilists(void);                    /* FUN_00529e80 */
+void gi_rng(void);                        /* FUN_00529eb0 */

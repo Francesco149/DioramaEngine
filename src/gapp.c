@@ -1,4 +1,5 @@
 /* gapp.c — see gapp.h. */
+#include "gplatform.h"
 #include "gapp.h"
 #include <string.h>
 #include "gdevice.h"
@@ -141,10 +142,10 @@ static void *s_no_cloud;
 gapp_init_refs g_gapp_init = { s_basedir, &s_here, &s_lang, &s_mutex, &s_no_cloud, &s_no_cloud, &rcursor_obj, NULL, &s_hinst, &s_in_pump,
                                &s_quitting, &s_sstp };
 
-/* PORT-DEBT(app-calls, stub, 0x408180): the Steam / Galaxy start-up 0x408180, the shutdown 0x40a820 (the ini written back, the
- * teardown), SSTP's report 0x4ba4f0 and the crash reporter 0x407310 are not ported — the port's own build skips them (no
- * clouds: their config syncs never run) */
-static void no_platform(void) {}
+/* PORT-DEBT(app-calls, stub, 0x40a820): the shutdown 0x40a820 (the ini written back, the teardown), SSTP's report 0x4ba4f0
+ * and the crash reporter 0x407310 are not ported — the port's own build skips them (no clouds: their config syncs never
+ * run) */
+static void platform(void) { platform_startup(); }   /* 0x408180 (gplatform.c) */
 static uint8_t no_cloud_has(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; return 0; }
 static void no_cloud_get(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; }
 static void no_shutdown(void) {}
@@ -158,7 +159,7 @@ static char *p_locale(int cat, const char *l) { return setlocale(cat, l); }
 /* PORT-DEBT(se-translator-port, stub, 0x4074a0): the port's own build installs no structured-exception translator / crash report */
 static void *no_se_translator(void *fn) { (void)fn; return NULL; }
 gapp_init_calls g_gapp_init_calls = {
-    CoInitialize, no_platform, exe_dir_cwd, save_path, make_dirs, GetModuleFileNameA, _mbsrchr,
+    CoInitialize, platform, exe_dir_cwd, save_path, make_dirs, GetModuleFileNameA, _mbsrchr,
     gini_init, gini_load, gini_get_str, gini_get_int,
     { gini_set_str, gini_set_str, gini_set_str, gini_set_str, gini_set_str, gini_set_str, gini_set_str, gini_set_str },
     gini_set_int, gini_save, SetCurrentDirectoryA, gini_free, save_path,

@@ -562,3 +562,247 @@ void *gm_ctor_obj[GM_CTOR_N];
  * FUN_00529ba0 FUN_00529bb0 FUN_00529bc0 FUN_00529bd0 FUN_00529be0 FUN_00529bf0 FUN_00529c00 FUN_00529c10
  * — each a tail jump into its object's constructor (EAX the ctor's) */
 void *static_ctor_init(uint32_t k) { return gm_ctor_thunks[k].ctor(gm_ctor_obj[k]); }
+
+/* ================================================================ the CRT's other game initializers (0x5296d0 … 0x529eb0) */
+#include "crandom.h"
+#include "gwnddialognew.h"
+#include "rcursor.h"
+#include "crt_core.h"
+
+static void __attribute__((thiscall)) member_noop(void *p) { (void)p; }
+static void __attribute__((stdcall)) port_vec_ctor(void *p, uint32_t size, int32_t n, gm_member_fn ctor, gm_member_fn dtor)
+{
+    crt_vec_ctor((uint8_t *)p, size, n, (crt_member_fn)ctor, (crt_member_fn)dtor);
+}
+static void __attribute__((stdcall)) no_init_cs(void *cs) { (void)cs; }
+static void *port_new(uint32_t n) { return crt_new(n); }
+static void __attribute__((thiscall)) m_hp(void *p) { hit_pool_ctor(p); }
+static void __attribute__((thiscall)) m_ani(void *p) { ani_file_ctor(p); }
+static void __attribute__((thiscall)) m_aso(void *p) { aso_ent_ctor(p); }
+static void __attribute__((thiscall)) m_it52(void *p) { item52_ctor(p); }
+static void __attribute__((thiscall)) m_tl(void *p) { trilist_ctor(p); }
+gminit2_refs g_gminit2 = { .hp_ctor = m_hp, .hp_dtor = member_noop, .ani_ctor = m_ani, .ani_dtor = member_noop, .aso_ctor = m_aso,
+                           .aso_dtor = member_noop, .it52_ctor = m_it52, .it52_dtor = member_noop, .tl_ctor = m_tl, .tl_dtor = member_noop,
+                           .exit_item56 = no_teardown, .exit_chan_text = no_teardown, .exit_hit_pools = no_teardown,
+                           .exit_ani = no_teardown, .exit_aso = no_teardown, .exit_items52 = no_teardown,
+                           .exit_menu_text = no_teardown, .exit_list_a = no_teardown, .exit_list_b = no_teardown,
+                           .exit_lock = no_teardown, .exit_trilists = no_teardown };
+gminit2_calls g_gminit2_calls = { atexit, port_new, port_vec_ctor, no_init_cs };
+#define K2 (&g_gminit2_calls)
+#define R2 (&g_gminit2)
+
+/* ---- the element constructors */
+
+/* FUN_004010a0 (thiscall): ArchiveFile's — +0 = −1, +4..+0x18 = 0, the byte +0x1C = 0 */
+void *ani_file_ctor(void *p)
+{
+    *U32(p, 0x0) = 0xffffffffu;
+    for (uint32_t o = 0x4; o <= 0x18; o += 4) *U32(p, o) = 0;
+    *((uint8_t *)p + 0x1c) = 0;
+    return p;
+}
+
+/* FUN_00432cd0 (thiscall): a hit-record pool's — +0..+0x14 = 0, +0x1C = 16, +0x20 = 0 (+0x18 left) */
+void *hit_pool_ctor(void *p)
+{
+    for (uint32_t o = 0x0; o <= 0x14; o += 4) *U32(p, o) = 0;
+    *U32(p, 0x1c) = 0x10;
+    *U32(p, 0x20) = 0;
+    return p;
+}
+
+/* FUN_00445610 (thiscall): an .aso table entry's — +0 = −1, +4 / +8 / +0xC = 0 */
+void *aso_ent_ctor(void *p)
+{
+    *U32(p, 0x0) = 0xffffffffu;
+    *U32(p, 0x4) = 0;
+    *U32(p, 0x8) = 0;
+    *U32(p, 0xc) = 0;
+    return p;
+}
+
+/* FUN_00445650 (thiscall): an effect archive's (0x34 bytes) — memset 0 (_memset 0x4f6a50) */
+void *item52_ctor(void *p)
+{
+    memset(p, 0, 0x34);
+    return p;
+}
+
+/* FUN_004d8ec0 (thiscall): a triangle list's — +0 / +4 = 0, +8 = 0x24741, +0xC / +0x10 = 0 */
+void *trilist_ctor(void *p)
+{
+    *U32(p, 0x0) = 0;
+    *U32(p, 0x4) = 0;
+    *U32(p, 0x8) = 0x24741u;
+    *U32(p, 0xc) = 0;
+    *U32(p, 0x10) = 0;
+    return p;
+}
+
+/* ---- the Item56 vector (VC9's _HAS_ITERATOR_DEBUGGING container base: an aux object pointing back) */
+
+/* FUN_00409250 (thiscall, retn 4: the allocator, unread; SEH): the aux object — operator new(4); it points at v (when
+ * the new returned one), v+0 = it (or 0). EAX v */
+void *item56_aux_ctor(void *v, uint32_t al)
+{
+    (void)al;
+    uint32_t *x = K2->op_new(4);                                         /* 0x409278 */
+    if (x) *x = (uint32_t)(uintptr_t)v;
+    *U32(v, 0) = (uint32_t)(uintptr_t)x;
+    return v;
+}
+
+/* FUN_004095c0 (thiscall, retn 4; SEH): _Vector_val's — the aux object (0x409250, the allocator passed on). EAX v */
+void *item56_vecval_ctor(void *v, uint32_t al) { return item56_aux_ctor(v, al); }
+
+/* FUN_00409f00 (thiscall; SEH): vector<Item56>'s — _Vector_val (0x4095c0: one argument pushed, its value ECX's), first /
+ * last / end (+0xC / +0x10 / +0x14) = 0. EAX v */
+void *item56_vec_ctor(void *v)
+{
+    item56_vecval_ctor(v, (uint32_t)(uintptr_t)v);
+    *U32(v, 0xc) = 0;
+    *U32(v, 0x10) = 0;
+    *U32(v, 0x14) = 0;
+    return v;
+}
+
+/* ---- the panels the initializers tail-jump into */
+
+/* the body at 0x41c0c0 (thiscall): channels +8, +0xB4, +0x160, +0x20C. EAX p */
+void *panel_5b4478_ctor(void *p)
+{
+    rs_channel_reset(CH(p, 0x8));
+    rs_channel_reset(CH(p, 0xb4));
+    rs_channel_reset(CH(p, 0x160));
+    rs_channel_reset(CH(p, 0x20c));
+    return p;
+}
+
+/* the body at 0x40b170 (thiscall): the channel at +8. EAX p */
+void *top_chan_ctor(void *p)
+{
+    rs_channel_reset(CH(p, 0x8));
+    return p;
+}
+
+/* ---- the initializers */
+
+/* FUN_005296d0 (SEH): the Item56 vector 0x56eeb0 constructed (0x409f00); atexit(0x529ec0) */
+int gi_item56(void)
+{
+    item56_vec_ctor(R2->item56_vec);
+    return K2->atexit(R2->exit_item56);                                  /* 0x529707 */
+}
+
+/* FUN_00529720: the credits' 94 channels (0x56ef20, stride 0xAC) reset in address order (0x4245d0). EAX the last reset's */
+void *gi_credits(void)
+{
+    void *r = 0;
+    for (int32_t i = 0; i < 94; i++) r = rs_channel_reset(CH(R2->credits, 0xacu * (uint32_t)i));
+    return r;
+}
+
+/* FUN_00529760: the screen channels' text object 0x573468 constructed (0x4df220); atexit(0x529f10) */
+int gi_chan_text(void)
+{
+    rt_init(R2->chan_text);
+    return K2->atexit(R2->exit_chan_text);                               /* 0x52976f */
+}
+
+/* FUN_00529900: the two hit-record pools 0x573548 (0x24 bytes) through the eh vector constructor iterator (0x432cd0;
+ * unwind 0x434550); atexit(0x52a6a0) */
+int gi_hit_pools(void)
+{
+    K2->vec_ctor(R2->hit_pools, 0x24, 2, R2->hp_ctor, R2->hp_dtor);      /* 0x529913 */
+    return K2->atexit(R2->exit_hit_pools);                               /* 0x52991d */
+}
+
+/* FUN_00529930: `mov ecx, 0x578c18; jmp 0x434f80` — the cursor's static constructor (rcursor.c). EAX the cursor */
+struct rcursor *gi_cursor(void) { return cursor_ctor(R2->cursor); }
+
+/* FUN_00529970: the archive table 0x57a1d8 (239 × 0x20) through the iterator (0x4010a0; unwind 0x445630); atexit(0x52a6f0) */
+int gi_ani(void)
+{
+    K2->vec_ctor(R2->ani_tab, 0x20, 0xef, R2->ani_ctor, R2->ani_dtor);   /* 0x529986 */
+    return K2->atexit(R2->exit_ani);                                     /* 0x529990 */
+}
+
+/* FUN_005299a0: the .aso table 0x57bfb8 (165 × 0x10) through the iterator (0x445610; unwind 0x445d40); atexit(0x52a750) */
+int gi_aso(void)
+{
+    K2->vec_ctor(R2->aso_tab, 0x10, 0xa5, R2->aso_ctor, R2->aso_dtor);   /* 0x5299b6 */
+    return K2->atexit(R2->exit_aso);                                     /* 0x5299c0 */
+}
+
+/* FUN_005299d0: the effect archives 0x57ca08 (8 × 0x34) through the iterator (0x445650; unwind 0x445670); atexit(0x52a710) */
+int gi_items52(void)
+{
+    K2->vec_ctor(R2->items52, 0x34, 8, R2->it52_ctor, R2->it52_dtor);    /* 0x5299e3 */
+    return K2->atexit(R2->exit_items52);                                 /* 0x5299ed */
+}
+
+/* FUN_00529a40: the menus' text object 0x57db48 constructed (0x4df220); atexit(0x52a770) */
+int gi_menu_text(void)
+{
+    rt_init(R2->menu_text);
+    return K2->atexit(R2->exit_menu_text);                               /* 0x529a4f */
+}
+
+/* FUN_00529b40: `mov ecx, 0x5b4478; jmp 0x41c0c0`. EAX the object */
+void *gi_panel_5b4478(void) { return panel_5b4478_ctor(R2->panel_5b4478); }
+
+/* FUN_00529b60: `mov ecx, 0x5b51a0; jmp 0x40b170`. EAX the object */
+void *gi_top_chan(void) { return top_chan_ctor(R2->top_chan); }
+
+/* FUN_00529c50: six dwords 0 (0x5dae98, stride 0x74). EAX 0 */
+int gi_zero6(void)
+{
+    for (uint32_t k = 0; k < 6; k++) R2->zero6[k * (0x74u / 4)] = 0;
+    return 0;
+}
+
+/* the two list heads' shared body: operator new(4) → it points at the head (when the new returned one), head+0 = it
+ * (or 0), +0xC / +0x10 / +0x14 = 0 */
+static void list_head(uint32_t *h)
+{
+    uint32_t *x = K2->op_new(4);
+    if (x) *x = (uint32_t)(uintptr_t)h;
+    h[0] = (uint32_t)(uintptr_t)x;
+    h[3] = 0;
+    h[4] = 0;
+    h[5] = 0;
+}
+
+/* FUN_00529c80 (SEH): the list head 0x5db0e0 (new 0x529ca2); atexit(0x52a7b0) */
+int gi_list_a(void)
+{
+    list_head(R2->list_a);
+    return K2->atexit(R2->exit_list_a);                                  /* 0x529cd6 */
+}
+
+/* FUN_00529cf0 (SEH): the list head 0x5db0f8 (new 0x529d12); atexit(0x52a7f0) */
+int gi_list_b(void)
+{
+    list_head(R2->list_b);
+    return K2->atexit(R2->exit_list_b);                                  /* 0x529d46 */
+}
+
+/* FUN_00529d80: the sound lock 0x5dd6ec initialized (InitializeCriticalSection [0x52b0f4]); atexit(0x52a840) */
+int gi_sound_lock(void)
+{
+    K2->init_cs(R2->sound_lock);                                         /* 0x529d85 */
+    return K2->atexit(R2->exit_lock);                                    /* 0x529d90 */
+}
+
+/* FUN_00529e80: the ten triangle lists 0x5e6130 (0x14 bytes) through the iterator (0x4d8ec0; unwind 0x4f12b0);
+ * atexit(0x52a8a0) */
+int gi_trilists(void)
+{
+    K2->vec_ctor(R2->trilists, 0x14, 10, R2->tl_ctor, R2->tl_dtor);      /* 0x529e93 */
+    return K2->atexit(R2->exit_trilists);                                /* 0x529e9d */
+}
+
+/* FUN_00529eb0: the generator 0x5e6520 seeded from .data 0x53538c (0x4dedf0) */
+void gi_rng(void) { crandom_init(R2->rng, R2->rng_seed); }
+#undef K2
+#undef R2

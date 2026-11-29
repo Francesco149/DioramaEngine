@@ -821,6 +821,105 @@ int32_t mdl_dds_load(mdl_dds *d, const char *name)
     return r;
 }
 
+/* FUN_004e62a0 (thiscall; 0x4e68e0 jumps here: the eh vector destructor iterator's element destructor): a model's buffers —
+ * with streams: each stream's vertex buffer released (vtable +8) and zeroed, its system copy delete[]d and zeroed (count
+ * re-read each turn), the array delete[]d, 0, the count 0; the index buffers likewise (+0x14 and +0x18 both); the bone
+ * nodes and the bone names delete[]d and zeroed; with submeshes: each one's bone slots (+0x14) delete[]d and zeroed, the
+ * array delete[]d and zeroed (the counts +0x40 kept); +0x50, +0x4C = 0 */
+void mdl_model_dtor(mdl_model *m)
+{
+    if (m->vbs) {
+        for (uint32_t i = 0; i < m->nvb; i++) {
+            mdl_vbuf *v = &m->vbs[i];
+            if (v->vb) {
+                IDirect3DVertexBuffer9_Release(v->vb);
+                v->vb = 0;
+            }
+            if (v->sys) {
+                delete_arr(v->sys);
+                v->sys = 0;
+            }
+        }
+        if (m->vbs) {
+            delete_arr(m->vbs);
+            m->vbs = 0;
+        }
+        m->nvb = 0;
+    }
+    if (m->ibs) {
+        for (uint32_t i = 0; i < m->nib; i++) {
+            mdl_ibuf *b = &m->ibs[i];
+            if (b->ib) {
+                IDirect3DIndexBuffer9_Release(b->ib);
+                b->ib = 0;
+            }
+            if (b->sys) {
+                delete_arr(b->sys);
+                b->sys = 0;
+            }
+            if (b->centroids) {
+                delete_arr(b->centroids);
+                b->centroids = 0;
+            }
+        }
+        if (m->ibs) {
+            delete_arr(m->ibs);
+            m->ibs = 0;
+        }
+        m->nib = 0;
+    }
+    if (m->bone_nodes) {
+        delete_arr(m->bone_nodes);
+        m->bone_nodes = 0;
+    }
+    if (m->bone_names) {
+        delete_arr(m->bone_names);
+        m->bone_names = 0;
+    }
+    if (m->subs) {
+        for (uint32_t i = 0; i < m->nsub; i++) {
+            rsubmesh *u = &m->subs[i];
+            if (u->bones) {
+                delete_arr((void *)u->bones);
+                u->bones = 0;
+            }
+        }
+    }
+    if (m->subs) {
+        delete_arr(m->subs);
+        m->subs = 0;
+    }
+    m->vs_base = 0;
+    m->nbones = 0;
+}
+
+/* FUN_004e6170 (thiscall; Obj4E6170::Release): an animation track's keys — the combined keys (+0x20), the position (+0x28),
+ * rotation (+0x2C) and scale (+0x24) keys delete[]d and zeroed in that order, the matrix keys (+0x30) _aligned_free'd
+ * (0x4fad2d) and zeroed */
+void mdl_track_dtor(ranim_track *t)
+{
+    if (t->keys) {
+        delete_arr((void *)t->keys);
+        t->keys = 0;
+    }
+    if (t->pos_keys) {
+        delete_arr((void *)t->pos_keys);
+        t->pos_keys = 0;
+    }
+    if (t->rot_keys) {
+        delete_arr((void *)t->rot_keys);
+        t->rot_keys = 0;
+    }
+    if (t->scale_keys) {
+        delete_arr((void *)t->scale_keys);
+        t->scale_keys = 0;
+    }
+    if (t->mat_keys) {
+        g_mdl_dtor_calls.aligned_free((void *)t->mat_keys);   /* 0x4e61ca → 0x4fad2d */
+        t->mat_keys = 0;
+    }
+}
+
 /* ---------- the port's own bindings ---------- */
 
 static void *no_alloc(uint32_t n, uint32_t align) { return 0; }
@@ -836,6 +935,7 @@ static int32_t no_read(mdl_file *f, void *buf, uint32_t n, uint32_t *got) { retu
 /* REVIEW: placeholders only — the reviewer binds the port's own: _aligned_malloc / _aligned_free, the model / track
  * destructors (0x4e62a0 / 0x4e6170, unported), unpack_load / scene_file_free (port scratch state: LESSON), the File class */
 mdl_refs g_mdl = { 0 };
+mdl_dtor_calls g_mdl_dtor_calls = { no_free };
 mdl_calls g_mdl_calls = { no_alloc, no_free, no_free, no_free, no_alloc, no_free, no_alloc, no_model_dtor, no_track_dtor,
                           no_unpack, no_unpack_free, no_unpack_free, no_unpack_free, no_open, no_file, no_size, no_read,
                           no_file, no_file };

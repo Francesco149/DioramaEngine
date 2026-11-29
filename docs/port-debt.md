@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**120 open debts** — stub 86, simplified 31, hardcode 1, scaffold 2
+**122 open debts** — stub 87, simplified 32, hardcode 1, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -33,9 +33,9 @@
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
 | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
-| `sstp` | stub | `0x4ba200` | src/gapp.c:14 | SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not |
-| `app-calls` | stub | `0x408180` | src/gapp.c:144 | the Steam / Galaxy start-up 0x408180, the shutdown 0x40a820 (the ini written back, the |
-| `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report |
+| `app-calls` | stub | `0x40a820` | src/gapp.c:145 | the shutdown 0x40a820 (the ini written back, the teardown), SSTP's report 0x4ba4f0 |
+| `sstp` | stub | `0x4ba200` | src/gapp.c:15 | SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not |
+| `se-translator-port` | stub | `0x4074a0` | src/gapp.c:159 | the port's own build installs no structured-exception translator / crash report |
 | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit |
 | `gboot-calls` | stub | `0x406210` | src/gboot.c:101 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the |
 | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:22 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image |
@@ -71,6 +71,8 @@
 | `movie-calls` | stub | `0x40bda0` | src/gmovie.c:107 | the credits roll's end (0x40bda0) is not ported — the port's own build ends |
 | `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:30 | the volumes 0x4d56f0 / 0x4d5720 and the save files |
 | `profile-legacy` | stub | `0x4f1100` | src/gpath.c:10 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) |
+| `platform-galaxy-eh` | simplified | `0x408395` | src/gplatform.c:69 | Galaxy's two calls run in try blocks (the init's catch clears |
+| `platform-glue` | stub | `0x4c1510` | src/gplatform.c:7 | the platform-present paths' glue (the stats object 0x4c1510, the achievements |
 | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not |
 | `plstate-calls` | stub | `0x4eee90` | src/gplstate.c:56 | the sound device's environment (0x4eee90) is not ported — the port's own build |
 | `popup-vtable` | stub | `0x490120` | src/gpopup.c:12 | frees the slot only (the destructor 0x490120's delete[] of the vertices not run); |
@@ -113,7 +115,7 @@
 | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:111 | a difficulty outside 0..2 makes retail read unrelated .rdata |
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:99 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
-| `cursor-setup` | stub | `0x434f80` | src/rcursor.c:28 | the object's static constructor (the 40 × 40 rect, the clip −48, −48, 736, 576) |
+| `cursor-setup` | stub | `0x434e80` | src/rcursor.c:28 | the window's scale and clip (0x434e80 / 0x434f10) are not ported — the port's own |
 | `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `effect-calls` | stub | `0x426e10` | src/rfx.c:387 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c |
 | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's |

@@ -420,8 +420,16 @@ The patches that edit retail code are off (cookie, cpuid, uninit-fix, scrub-befo
 the platform are as in every run. Sealed before the first instruction (image RW, never executable; `.text` RX; DEP asked) and
 audited: `<run>\standalone_audit.txt` (ranges copied / `CODE-not-copied`, every thunk, int3 vs other bytes, no 16-byte window
 of retail `.text` present, exec outside the code range, verdict). Any INT3 hit = `STANDALONE-HIT va= ret= caller= frame=`
-(+ FATAL); `rhost.py corpus --check --standalone` resolves the names (functions_ida.tsv) — the eventual gate. 2026-11-28:
-fails at once, `0x4fc75b` (CRT `start`): the CRT is unported.
+(+ FATAL); `rhost.py corpus --check --standalone` resolves the names (functions_ida.tsv) — the gate. 2026-11-28: failed at
+once, `0x4fc75b` (CRT `start`); **2026-11-29: 24/24 PASS** (no retail instruction runs, every end state = pure retail).
+What the standalone needs beyond the thunks: (1) a gate whose target is a port goes through the target's thunk into its
+entry hook (the same replace wrapper and context push as the hybrid) — every gate target needs a row; (2) the callback
+VAs the CRT stores in `.data` stay retail's (`_exit` 0x4f6f4d, encoded at 0x56c080: a row lands it on the port), only the
+ones handed to the OS (FLS / thread / locale-enum callbacks) are the ports' own; (3) the patches it skips (cpuid helper,
+uninit-fix stubs) still take their room on the fixed stub page (`cpuid_install(1)`, `rh_uninit_install(1)`: zeros), so
+GetProcAddress's fixed thunks — whose encoded addresses the CRT keeps in `.data` (0x5e7084..) — land where the hybrid's do
+(the log line `stub page: top … before the hooks` must match the hybrid's). The hook spec (≈ 1,630 rows) passes the
+Windows command line's 32 K: rhost.py writes a long `--hook` to `<run>\hooks_in.txt` and passes `--hook @FILE`.
 
 **`standalone-survey [--only RE] [SCEN..] [--survey-cap N]`** — the worklist in one pass (`--standalone-survey --funcs F`): retail's
 whole image runs (a hybrid run: same hooks + the standalone's entry thunks), and every other IDA entry (`--funcs`: "va size")

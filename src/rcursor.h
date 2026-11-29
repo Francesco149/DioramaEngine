@@ -61,6 +61,7 @@ extern rcursor rcursor_obj;               /* the port's own build's object (reta
 
 void cursor_update(rcursor *o);           /* FUN_004352c0 (thiscall) */
 void cursor_place(rcursor *o);            /* FUN_00434d00 (thiscall) */
+rcursor *cursor_ctor(rcursor *o);         /* the body at 0x434f80 (thiscall; the CRT initializer FUN_00529930 tail-jumps in) */
 void cursor_stick(float angle, float mag, int32_t dir);   /* FUN_00434e50 (cdecl) */
 uint8_t add_clamp01(float *v, float d);   /* FUN_004c63e0 (cdecl; AL) */
 void cursor_draw(drawrec *r, rcursor *o); /* FUN_00435040 (a draw callback) */

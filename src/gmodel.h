@@ -208,6 +208,12 @@ typedef struct mdl_calls {                /* the unported callees, one per retai
     void (*file_dtor)(mdl_file *f);       /* 0x4e7e6b → 0x4c1da0 (thiscall); depth 0x148 */
 } mdl_calls;
 extern mdl_calls g_mdl_calls;
+typedef struct mdl_dtor_calls {           /* the element destructors' CRT callee (rhost: the CRT's port) */
+    void (*aligned_free)(void *p);        /* 0x4e61ca → 0x4fad2d _aligned_free (cdecl) */
+} mdl_dtor_calls;
+extern mdl_dtor_calls g_mdl_dtor_calls;
+void mdl_model_dtor(mdl_model *m);        /* FUN_004e62a0 (thiscall; via 0x4e68e0's jmp) */
+void mdl_track_dtor(ranim_track *t);      /* FUN_004e6170 (thiscall) */
 
 /* the resource cache (gcache.h): rc_load 0x4dccd0, rc_res 0x4dc0c0, rc_release 0x4dc450, rc_tex_load 0x4de640 */
 #include "gcache.h"

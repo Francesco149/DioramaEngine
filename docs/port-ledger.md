@@ -6,10 +6,11 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2155 functions / 788,229 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (82.20% of bytes); 1546 with an rhost hook.
+**2189 functions / 793,157 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (82.72% of bytes); 1555 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
+| `0x4010a0` | `ArchiveFile__ArchiveFile_4010A0` | 32 |  | src/gminit.c, src/gminit.h |
 | `0x4010c0` | `ani_free_4010C0` | 32 | `ani_free` | src/ani.c, src/ani.h |
 | `0x4010e0` | `ani_find_4010E0` | 62 | `ani_find` | src/ani.c, src/ani.h |
 | `0x401120` | `ani_frame_index_401120` | 80 | `ani_frame_index` | src/ani.c, src/ani.h |
@@ -62,6 +63,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x404790` | `sub_404790` | 4815 | `mot_step` | src/gmotion.c, src/gmotion.h |
 | `0x405d30` | `sub_405D30` | 338 | `mot_start` | src/gmotion.c, src/gmotion.h |
 | `0x406270` | `ParseCommandLine_406270` | 275 | `cmdline_parse` | src/gboot.c, src/gboot.h |
+| `0x406670` | `CheckWindowsVersion_406670` | 213 | `os_at_least` | src/gplatform.c, src/gplatform.h |
 | `0x406760` | `fpu_setup_406760` | 70 | `fpu_setup` | src/gload.c, src/gload.h |
 | `0x4067b0` | `IME_InitContext_4067B0` | 144 | `ime_attach` | src/gboot.c, src/gboot.h |
 | `0x406840` | `sub_406840` | 80 | `ime_disable` | src/gboot.c, src/gboot.h |
@@ -73,16 +75,20 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x407910` | `D3D_Present_407910` | 27 | `d3d_present` | src/gapp.c, src/gapp.h |
 | `0x407930` | `sub_407930` | 29 | `input_cursor_clear` | src/gwndproc.c, src/gwndproc.h |
 | `0x407c70` | `sub_407C70` | 1292 | `game_config` | src/gboot.c, src/gboot.h |
+| `0x408180` | `InitPlatformAndTitle_408180` | 828 | `platform_startup` | src/gplatform.c, src/gplatform.h |
 | `0x408720` | `set_active_408720` | 248 | `app_set_active` | src/gwndproc.c, src/gwndproc.h |
 | `0x408820` | `wndproc_408820` | 1039 | `wndproc` | src/gwndproc.c, src/gwndproc.h |
 | `0x408e90` | `std__allocator_char___allocate_408E90` | 66 |  | src/ginifile.c, src/ginifile.h |
 | `0x408f40` | `std__string___Copy_408F40` | 676 | `app_window` | src/gapp.c, src/gapp.h |
+| `0x409250` | `sub_409250` | 105 |  | src/gminit.c, src/gminit.h |
 | `0x409440` | `std__string___Grow_409440` | 332 |  | src/ginifile.c, src/ginifile.h |
+| `0x4095c0` | `__0___Vector_val_UItem56_447b__V__allocator_UItem56_447b___std___std__IAE_V__allocator_UItem56_447b___1__Z_4095C0` | 85 |  | src/gminit.c, src/gminit.h |
 | `0x409620` | `MyString__Tidy_409620` | 38 |  | src/ginifile.c, src/ginifile.h |
 | `0x409710` | `Item56___Item56_409710` | 135 |  | src/ginifile.c |
 | `0x4098d0` | `std__string__assign_substr_4098D0` | 218 |  | src/ginifile.c, src/ginifile.h |
 | `0x4099b0` | `std__string__assign_buffer_4099B0` | 214 |  | src/ginifile.c, src/ginifile.h |
 | `0x409e50` | `DestroyItem56_cdecl_409E50` | 33 |  | src/ginifile.c |
+| `0x409f00` | `__0__vector_UItem56_447b__V__allocator_UItem56_447b___std___std__QAE_XZ_409F00` | 98 |  | src/gminit.c, src/gminit.h |
 | `0x409f70` | `DestroyItem56_stdcall_409F70` | 35 |  | src/ginifile.c |
 | `0x409ff0` | `VecItem56__Tidy_409FF0` | 70 |  | src/ginifile.c |
 | `0x40a040` | `VecItem56___VecItem56_40A040` | 89 |  | src/ginifile.c |
@@ -410,6 +416,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x432990` | `AxisTable_432990__Build_432990` | 183 |  | src/gobj.c |
 | `0x432ab0` | `AxisTable_432AB0__Build_432AB0` | 183 |  | src/gobj.c |
 | `0x432bd0` | `AxisTable_432BD0__Build_432BD0` | 183 |  | src/gobj.c |
+| `0x432cd0` | `Obj_432CD0__Obj_432CD0` | 32 |  | src/gminit.c, src/gminit.h |
 | `0x432cf0` | `AxisTable_432CF0__Build_432CF0` | 180 |  | src/gobj.c |
 | `0x432e10` | `AxisTable_432E10__Build_432E10` | 183 |  | src/gobj.c |
 | `0x432f30` | `AxisTable_432F30__Build_432F30` | 183 |  | src/gobj.c |
@@ -551,6 +558,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4413e0` | `sub_4413E0` | 650 | `ta2_records_load` | src/gdata.c, src/gdata.h |
 | `0x441670` | `sub_441670` | 639 | `ta2_records_cat_load` | src/gdata.c, src/gdata.h |
 | `0x4418f0` | `sub_4418F0` | 577 | `scene_list_load` | src/gdata.c, src/gdata.h |
+| `0x441b40` | `sub_441B40` | 708 | `ta_records_save` | src/gtarec.c, src/gtarec.h |
+| `0x441e10` | `sub_441E10` | 717 | `ta_records_cat_save` | src/gtarec.c, src/gtarec.h |
 | `0x4426d0` | `Vec2__SetUnitX_4426D0` | 10 | `flash_unit` | src/gfade.c, src/gfade.h |
 | `0x4426e0` | `Vec2__SetUnitY_4426E0` | 10 | `flash_out` | src/gplitem.c, src/gplitem.h |
 | `0x442750` | `rs_set_tss_442750` | 59 | `rs_set_tss` | src/rstate.c, src/rstate.h |
@@ -579,6 +588,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444c10` | `hud_gauge_444C10` | 335 | `hud_gauge` | src/rhud.c, src/rhud.h |
 | `0x444d60` | `hud_bar_444D60` | 839 | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `hud_draw_4450B0` | 1301 | `hud_draw` | src/rhud.c, src/rhud.h |
+| `0x445610` | `sub_445610` | 20 |  | src/gminit.c, src/gminit.h |
+| `0x445650` | `sub_445650` | 20 |  | src/gminit.c, src/gminit.h |
 | `0x4456f0` | `SetGlobal_578bf4_4456F0` | 11 | `scene_flag_set` | src/gboot.c, src/gboot.h |
 | `0x445700` | `NormalizeAngle_445700` | 77 | `deg_wrap_rad` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x445750` | `CheckEquip_445750` | 153 | `ps_equipped` | src/gmotion.c, src/gmotion.h |
@@ -1286,6 +1297,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4bb230` | `Obj4BB__ComputeScaleVector_4BB230` | 68 | `ribbon_center` | src/gboss1.c, src/gboss1.h |
 | `0x4bb280` | `fx_ribbon_draw_4BB280` | 352 | `fx_ribbon_draw` | src/rfx.c, src/rfx.h |
 | `0x4bb5b0` | `TrivialStub_4BB5B0` | 1 | `store_stub` | src/gwnddemo.c, src/gwnddemo.h |
+| `0x4bfc80` | `sub_4BFC80` | 363 | `platform_ach_get` | src/gplatform.c, src/gplatform.h |
 | `0x4c0150` | `sub_4C0150` | 55 | `achv_rank` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c01c0` | `sub_4C01C0` | 82 | `ach_hp` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c0220` | `sub_4C0220` | 36 | `achv_0` | src/gscr_sys.c, src/gscr_sys.h |
@@ -1296,6 +1308,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c0310` | `sub_4C0310` | 36 | `ach_5` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c0340` | `sub_4C0340` | 65 | `achv_6` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c0390` | `sub_4C0390` | 36 | `achv_7` | src/gscr_sys.c, src/gscr_sys.h |
+| `0x4c03c0` | `sub_4C03C0` | 512 | `platform_stats` | src/gplatform.c, src/gplatform.h |
 | `0x4c1840` | `sub_4C1840` | 42 | `io_yield` | src/gfile.c, src/gfile.h |
 | `0x4c1870` | `File__Create_4C1870` | 120 | `file_create` | src/gfile.c, src/gfile.h |
 | `0x4c18f0` | `File__OpenRead_4C18F0` | 98 | `file_open_read` | src/gfile.c, src/gfile.h |
@@ -1350,6 +1363,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c6d50` | `box_test_rot_4C6D50` | 183 | `box_test_rot` | src/gmath.c, src/gmath.h |
 | `0x4c6e10` | `box_clamp_rot_4C6E10` | 304 | `box_clamp_rot` | src/gmath.c, src/gmath.h |
 | `0x4c72b0` | `GetUserSavePath_4C72B0` | 179 | `user_save_path` | src/gpath.c, src/gpath.h |
+| `0x4c7520` | `sub_4C7520` | 52 | `ta_key_decode` | src/gtarec.c, src/gtarec.h |
 | `0x4c7560` | `ColorToVec4_4C7560` | 106 | `rgba_unpack` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c76e0` | `SetCurrentDirFromAppPath_4C76E0` | 94 | `exe_dir_cwd` | src/gboot.c, src/gboot.h |
 | `0x4c7740` | `MakePathDirectories_4C7740` | 191 | `path_mkdirs` | src/gfile.c, src/gfile.h |
@@ -1553,6 +1567,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4d8c40` | `sub_4D8C40` | 188 | `make_dirs` | src/gboot.c, src/gboot.h |
 | `0x4d8db0` | `sub_4D8DB0` | 32 |  | src/rmesh.c |
 | `0x4d8e40` | `rs_set_stream_4D8E40` | 55 | `rs_set_stream` | src/rstate.c, src/rstate.h |
+| `0x4d8ec0` | `sub_4D8EC0` | 23 |  | src/gminit.c, src/gminit.h |
 | `0x4d8fc0` | `rs_upload_glow_4D8FC0` | 148 | `rs_upload_glow` | src/rxform.c, src/rxform.h |
 | `0x4d9110` | `rs_scene_reset_4D9110` | 195 | `rs_scene_reset` | src/rscene.c, src/rscene.h |
 | `0x4d91e0` | `rs_c3_reset_4D91E0` | 39 | `rs_c3_reset` | src/rscene.c, src/rscene.h |
@@ -1687,6 +1702,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e5b90` | `sub_4E5B90` | 110 | `ang_delta` | src/gmath.c, src/gmath.h |
 | `0x4e5c00` | `sub_4E5C00` | 770 | `ang_turn` | src/gmath.c, src/gmath.h |
 | `0x4e5f10` | `sub_4E5F10` | 304 | `ang_toward` | src/gactidle.c, src/gactidle.h |
+| `0x4e6170` | `Obj4E6170__Release_4E6170` | 104 | `mdl_track_dtor` | src/gmodel.c, src/gmodel.h |
+| `0x4e62a0` | `sub_4E62A0` | 348 | `mdl_model_dtor` | src/gmodel.c, src/gmodel.h |
 | `0x4e6400` | `sub_4E6400` | 286 |  | src/gmodel.c, src/gmodel.h |
 | `0x4e6520` | `sub_4E6520` | 449 |  | src/gmodel.c, src/gmodel.h |
 | `0x4e6760` | `sub_4E6760` | 110 |  | src/gmodel.c, src/gmodel.h |
@@ -2088,7 +2105,10 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x51fe01` | `?x_ismbbtype_l@@YAHPAUlocaleinfo_struct@@IHH@Z` | 83 |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x52000d` | `__ismbblead` | 24 |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x521280` | `InvalidParameterDispatch_521280` | 57 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x5296d0` | `rdata_ref_005296d0` | 79 |  | src/gminit.c, src/gminit.h |
+| `0x529720` | `rdata_ref_00529720` | 37 |  | src/gminit.c, src/gminit.h |
 | `0x529750` | `rdata_ref_00529750` | 12 |  | src/gminit.c, src/gminit.h |
+| `0x529760` | `rdata_ref_00529760` | 22 |  | src/gminit.c, src/gminit.h |
 | `0x529780` | `rdata_ref_00529780` | 12 |  | src/gminit.c |
 | `0x529790` | `rdata_ref_00529790` | 12 |  | src/gminit.c |
 | `0x5297a0` | `rdata_ref_005297a0` | 12 |  | src/gminit.c |
@@ -2113,11 +2133,17 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x5298d0` | `rdata_ref_005298d0` | 12 |  | src/gminit.c |
 | `0x5298e0` | `rdata_ref_005298e0` | 12 |  | src/gminit.c |
 | `0x5298f0` | `rdata_ref_005298f0` | 12 |  | src/gminit.c |
+| `0x529900` | `Reg5_529900` | 36 |  | src/gminit.c, src/gminit.h |
+| `0x529930` | `rdata_ref_00529930` | 10 |  | src/gminit.c, src/gminit.h, src/rcursor.c, src/rcursor.h |
 | `0x529940` | `rdata_ref_00529940` | 12 |  | src/gminit.c |
 | `0x529950` | `rdata_ref_00529950` | 12 |  | src/gminit.c |
 | `0x529960` | `rdata_ref_00529960` | 12 |  | src/gminit.c |
+| `0x529970` | `Reg5_529970` | 39 |  | src/gminit.c, src/gminit.h |
+| `0x5299a0` | `Reg5_5299A0` | 39 |  | src/gminit.c, src/gminit.h |
+| `0x5299d0` | `Reg5_5299D0` | 36 |  | src/gminit.c, src/gminit.h |
 | `0x529a00` | `rdata_ref_00529a00` | 22 | `timer_font_static_init` | src/gminit.c, src/gminit.h |
 | `0x529a20` | `rdata_ref_00529a20` | 22 | `menu_font_static_init` | src/gminit.c, src/gminit.h |
+| `0x529a40` | `rdata_ref_00529a40` | 22 |  | src/gminit.c, src/gminit.h |
 | `0x529a60` | `rdata_ref_00529a60` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x529a70` | `rdata_ref_00529a70` | 10 |  | src/gminit.c |
 | `0x529a80` | `rdata_ref_00529a80` | 10 |  | src/gminit.c |
@@ -2132,7 +2158,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x529b10` | `rdata_ref_00529b10` | 10 |  | src/gminit.c |
 | `0x529b20` | `rdata_ref_00529b20` | 10 |  | src/gminit.c |
 | `0x529b30` | `rdata_ref_00529b30` | 10 |  | src/gminit.c |
+| `0x529b40` | `rdata_ref_00529b40` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x529b50` | `rdata_ref_00529b50` | 10 |  | src/gminit.c |
+| `0x529b60` | `rdata_ref_00529b60` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x529b70` | `rdata_ref_00529b70` | 10 |  | src/gminit.c |
 | `0x529b80` | `rdata_ref_00529b80` | 10 |  | src/gminit.c |
 | `0x529b90` | `rdata_ref_00529b90` | 10 |  | src/gminit.c |
@@ -2146,7 +2174,11 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x529c10` | `rdata_ref_00529c10` | 10 |  | src/gminit.c |
 | `0x529c20` | `rdata_ref_00529c20` | 12 |  | src/gminit.c |
 | `0x529c30` | `rdata_ref_00529c30` | 22 | `vfs_static_init` | src/gminit.c, src/gminit.h |
+| `0x529c50` | `rdata_ref_00529c50` | 33 |  | src/gminit.c, src/gminit.h |
+| `0x529c80` | `rdata_ref_00529c80` | 110 |  | src/gminit.c, src/gminit.h |
+| `0x529cf0` | `rdata_ref_00529cf0` | 110 |  | src/gminit.c, src/gminit.h |
 | `0x529d60` | `rdata_ref_00529d60` | 22 | `thread_static_init` | src/gminit.c, src/gminit.h |
+| `0x529d80` | `rdata_ref_00529d80` | 23 |  | src/gminit.c, src/gminit.h |
 | `0x529da0` | `rdata_ref_00529da0` | 22 | `eaxl_static_init` | src/gminit.c, src/gminit.h |
 | `0x529dc0` | `rdata_ref_00529dc0` | 12 |  | src/gminit.c |
 | `0x529dd0` | `rdata_ref_00529dd0` | 12 |  | src/gminit.c |
@@ -2160,6 +2192,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x529e50` | `rdata_ref_00529e50` | 12 |  | src/gminit.c |
 | `0x529e60` | `rdata_ref_00529e60` | 12 |  | src/gminit.c |
 | `0x529e70` | `rdata_ref_00529e70` | 12 |  | src/gminit.c |
+| `0x529e80` | `Reg5_529E80` | 36 |  | src/gminit.c, src/gminit.h |
+| `0x529eb0` | `Forward_529EB0` | 16 |  | src/gminit.c, src/gminit.h |
 | `0x52a730` | `TC2_52A730` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x52a740` | `TC2_52A740` | 10 |  | src/gminit.c, src/gminit.h |
 | `0x52a7a0` | `TC2_52A7A0` | 10 |  | src/gminit.c, src/gminit.h |

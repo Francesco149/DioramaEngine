@@ -716,11 +716,19 @@ def crt_hooks():
 
 
 REPLACE_HOOKS += crt_hooks()
+# standalone step 4: src/gminit.c (the CRT's other game initializers + the constructors they hand the eh vector iterator),
+# src/gplatform.c (Steam / Galaxy's no-platform paths), src/gmodel.c (the element destructors), src/gtarec.c (the records file)
+REPLACE_HOOKS += ["gi_item56", "gi_credits", "gi_chan_text", "gi_hit_pools", "gi_cursor", "gi_ani", "gi_aso", "gi_items52",
+                  "gi_menu_text", "gi_panel_5b4478", "gi_top_chan", "gi_zero6", "gi_list_a", "gi_list_b", "gi_sound_lock",
+                  "gi_trilists", "gi_rng", "ani_file_ctor", "hit_pool_ctor", "aso_ent_ctor", "item52_ctor", "trilist_ctor",
+                  "item56_aux_ctor", "item56_vecval_ctor", "item56_vec_ctor",
+                  "platform_startup", "os_at_least", "platform_stats", "platform_ach_get", "mdl_model_dtor", "mdl_track_dtor",
+                  "ta_records_save", "ta_records_cat_save", "ta_key_decode"]
 
 
 def standalone_hooks():
-    """the standalone's hook set: every hybrid port (replace mode; their entries get the standalone's jmp thunks).
-    The CRT joins it once ported (docs/plans/standalone.md step 3)."""
+    """the standalone's hook set: every hybrid port (replace mode; their entries get the standalone's jmp thunks), the
+    CRT's rows included (docs/plans/standalone.md step 3)"""
     return list(REPLACE_HOOKS)
 
 

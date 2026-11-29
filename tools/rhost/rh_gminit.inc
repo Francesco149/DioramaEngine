@@ -163,3 +163,110 @@ static void check_gmct(void)   /* each thunk's bytes: mov ecx, obj; jmp ctor */
             rh_fatal("port table: the ctor thunk %08x is not `mov ecx, %08x; jmp %08x`", va, gm_ctor_thunks[k].obj, GM_CTOR_VA[k]);
     }
 }
+
+/* ---- the CRT's other game initializers (src/gminit.c gi_*, standalone step 4: the `__xc` slots _initterm's gate
+ * 0x4f6cdd enters) + the element constructors they hand the eh vector constructor iterator and the Item56 vector's chain.
+ * Entry hooks; no gates: the CRT's _atexit / operator new / the iterator are the ports' (crt_*.c), the constructors
+ * handed over retail's VAs (the iterator lands on their rows), InitializeCriticalSection retail's IAT slot. */
+#include "crt_core.h"
+static const struct { const char *name; uint32_t va; uint8_t pops; } GI2[] = {
+    { "gi_item56", 0x5296d0u, 0 }, { "gi_credits", 0x529720u, 0 }, { "gi_chan_text", 0x529760u, 0 },
+    { "gi_hit_pools", 0x529900u, 0 }, { "gi_cursor", 0x529930u, 0 }, { "gi_ani", 0x529970u, 0 }, { "gi_aso", 0x5299a0u, 0 },
+    { "gi_items52", 0x5299d0u, 0 }, { "gi_menu_text", 0x529a40u, 0 }, { "gi_panel_5b4478", 0x529b40u, 0 },
+    { "gi_top_chan", 0x529b60u, 0 }, { "gi_zero6", 0x529c50u, 0 }, { "gi_list_a", 0x529c80u, 0 }, { "gi_list_b", 0x529cf0u, 0 },
+    { "gi_sound_lock", 0x529d80u, 0 }, { "gi_trilists", 0x529e80u, 0 }, { "gi_rng", 0x529eb0u, 0 },
+    { "ani_file_ctor", 0x4010a0u, 0 }, { "hit_pool_ctor", 0x432cd0u, 0 }, { "aso_ent_ctor", 0x445610u, 0 },
+    { "item52_ctor", 0x445650u, 0 }, { "trilist_ctor", 0x4d8ec0u, 0 },
+    { "item56_aux_ctor", 0x409250u, 4 }, { "item56_vecval_ctor", 0x4095c0u, 4 }, { "item56_vec_ctor", 0x409f00u, 0 },
+};
+#define GI2_N ((int)(sizeof GI2 / sizeof GI2[0]))
+static long g_gi2[32];
+static void rep_gi2(hframe *f)
+{
+    void *t = (void *)(uintptr_t)f->ecx;
+    int k = (int)(f->h - &H[H_GI2_FIRST]);
+    g_gi2[k]++;
+    switch (f->h->va) {
+    case 0x5296d0u: f->r_eax = (uint32_t)gi_item56(); break;
+    case 0x529720u: f->r_eax = A(gi_credits()); break;
+    case 0x529760u: f->r_eax = (uint32_t)gi_chan_text(); break;
+    case 0x529900u: f->r_eax = (uint32_t)gi_hit_pools(); break;
+    case 0x529930u: f->r_eax = A(gi_cursor()); break;
+    case 0x529970u: f->r_eax = (uint32_t)gi_ani(); break;
+    case 0x5299a0u: f->r_eax = (uint32_t)gi_aso(); break;
+    case 0x5299d0u: f->r_eax = (uint32_t)gi_items52(); break;
+    case 0x529a40u: f->r_eax = (uint32_t)gi_menu_text(); break;
+    case 0x529b40u: f->r_eax = A(gi_panel_5b4478()); break;
+    case 0x529b60u: f->r_eax = A(gi_top_chan()); break;
+    case 0x529c50u: f->r_eax = (uint32_t)gi_zero6(); break;
+    case 0x529c80u: f->r_eax = (uint32_t)gi_list_a(); break;
+    case 0x529cf0u: f->r_eax = (uint32_t)gi_list_b(); break;
+    case 0x529d80u: f->r_eax = (uint32_t)gi_sound_lock(); break;
+    case 0x529e80u: f->r_eax = (uint32_t)gi_trilists(); break;
+    case 0x529eb0u: gi_rng(); f->r_eax = 0; break;
+    case 0x4010a0u: f->r_eax = A(ani_file_ctor(t)); break;
+    case 0x432cd0u: f->r_eax = A(hit_pool_ctor(t)); break;
+    case 0x445610u: f->r_eax = A(aso_ent_ctor(t)); break;
+    case 0x445650u: f->r_eax = A(item52_ctor(t)); break;
+    case 0x4d8ec0u: f->r_eax = A(trilist_ctor(t)); break;
+    case 0x409250u: f->r_eax = A(item56_aux_ctor(t, f->a[0])); break;
+    case 0x4095c0u: f->r_eax = A(item56_vecval_ctor(t, f->a[0])); break;
+    case 0x409f00u: f->r_eax = A(item56_vec_ctor(t)); break;
+    default: rh_fatal("rep_gi2: no port for %08x", f->h->va);
+    }
+}
+static int gi2_atexit(void (*fn)(void)) { return crt_atexit((uint32_t)(uintptr_t)fn); }
+static void __attribute__((stdcall)) gi2_vec_ctor(void *p, uint32_t size, int32_t n, gm_member_fn ctor, gm_member_fn dtor)
+{
+    crt_vec_ctor((uint8_t *)p, size, n, (crt_member_fn)ctor, (crt_member_fn)dtor);
+}
+#define GV(T, va) ((T)(uintptr_t)(va))
+static void gminit2_bind(void)
+{
+    gminit2_refs *r = &g_gminit2;
+    r->item56_vec = GV(uint8_t *, 0x56eeb0u);
+    r->credits = GV(uint8_t *, 0x56ef20u);
+    r->chan_text = GV(struct rtext *, 0x573468u);
+    r->hit_pools = GV(uint8_t *, 0x573548u);
+    r->cursor = GV(struct rcursor *, 0x578c18u);
+    r->ani_tab = GV(uint8_t *, 0x57a1d8u);
+    r->aso_tab = GV(uint8_t *, 0x57bfb8u);
+    r->items52 = GV(uint8_t *, 0x57ca08u);
+    r->menu_text = GV(struct rtext *, 0x57db48u);
+    r->panel_5b4478 = GV(uint8_t *, 0x5b4478u);
+    r->top_chan = GV(uint8_t *, 0x5b51a0u);
+    r->zero6 = GV(uint32_t *, 0x5dae98u);
+    r->list_a = GV(uint32_t *, 0x5db0e0u);
+    r->list_b = GV(uint32_t *, 0x5db0f8u);
+    r->sound_lock = GV(void *, 0x5dd6ecu);
+    r->trilists = GV(uint8_t *, 0x5e6130u);
+    r->rng = GV(struct crandom *, 0x5e6520u);
+    r->rng_seed = GV(const uint32_t *, 0x53538cu);
+    r->hp_ctor = GV(gm_member_fn, 0x432cd0u); r->hp_dtor = GV(gm_member_fn, 0x434550u);
+    r->ani_ctor = GV(gm_member_fn, 0x4010a0u); r->ani_dtor = GV(gm_member_fn, 0x445630u);
+    r->aso_ctor = GV(gm_member_fn, 0x445610u); r->aso_dtor = GV(gm_member_fn, 0x445d40u);
+    r->it52_ctor = GV(gm_member_fn, 0x445650u); r->it52_dtor = GV(gm_member_fn, 0x445670u);
+    r->tl_ctor = GV(gm_member_fn, 0x4d8ec0u); r->tl_dtor = GV(gm_member_fn, 0x4f12b0u);
+    typedef void (*xf)(void);
+    r->exit_item56 = GV(xf, 0x529ec0u);
+    r->exit_chan_text = GV(xf, 0x529f10u);
+    r->exit_hit_pools = GV(xf, 0x52a6a0u);
+    r->exit_ani = GV(xf, 0x52a6f0u);
+    r->exit_aso = GV(xf, 0x52a750u);
+    r->exit_items52 = GV(xf, 0x52a710u);
+    r->exit_menu_text = GV(xf, 0x52a770u);
+    r->exit_list_a = GV(xf, 0x52a7b0u);
+    r->exit_list_b = GV(xf, 0x52a7f0u);
+    r->exit_lock = GV(xf, 0x52a840u);
+    r->exit_trilists = GV(xf, 0x52a8a0u);
+    g_gminit2_calls = (gminit2_calls){ gi2_atexit, crt_new, gi2_vec_ctor,
+                                       *(void (__attribute__((stdcall)) *const *)(void *))(uintptr_t)0x52b0f4u };
+}
+#undef GV
+static void gminit2_note(void)
+{
+    if (H[H_GI2_FIRST].mode != 2) return;
+    rh_log("hook-note static initializers 2:");
+    for (int i = 0; i < GI2_N; i++) if (g_gi2[i]) rh_log(" %s %ld;", GI2[i].name, g_gi2[i]);
+    rh_log("\n");
+}
