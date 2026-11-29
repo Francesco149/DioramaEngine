@@ -472,6 +472,41 @@ Ruined City of Kishgal → the Ark of Napishtim.
 3. Geis acts; search the Admiral (Agares) → 🔑 **Romun Key**. Upstairs ×2 (Terra's spot) → 💎 **Starlight Medal**. Back to the two-stair room, E, 3rd room → 💎 10,000 G.
 4. Next ship, inside, far W: upstairs → 💎 10,000 G; downstairs → 💎 10,000 G. Return to Rimorge → long scene.
 
+- [RD leg12] **§12.10 CORRECTION — Terra is NOT on the docks any more**: after leg 11's Baslam scene 103's SW exit (record
+  105) lands in **107 "Port 3 - Warship"** (not 106); a Romun soldier on 132's gangway turns Adol back. **Terra** = kind 99
+  in **113 Mansion Hall** (talk facing U from ≈(12.4, 14.0)) → `Ready?` `All ready!` / `Not yet.` (cursor on `All ready!`) →
+  scene in 135 (flag **239** set on entering 135, `fleet_entered`), back in 107 (~4,600 frames of scripted walk; control
+  ≈ f12040 in leg12), then Terra on 132's gangway → control on 132's ship 1 deck.
+- [RD leg12] **Fleet maps**: 132 "Romun Ship Port" (the deck of both ships; exit 0 N gangway → 107, exit 1 (26.7, y−0.7, 47.1)
+  → **133** ship 1, exit 2 (26.7, y−0.5, 0) → **135** ship 2), 134 jail, 135 "Romun Ship Flagship", 136 "Frog Game", 137 boss.
+  133 and 135 share one model: a corridor (x −42…20, z −4…5) + intra-map warps: N doors at x 10.1 / 3.8 / −9.6 / −16.2 /
+  −22.5 lead to 1-room cabins (x 18 / ? / −16 / −33 / −50, z ≈35 — door −22.5 → cabin −50, −16.2 → −33, −9.6 → −16);
+  W end: exit 6 (z −2, up the stairs) → the middle room (x −80…−55; its W stairs up to y≈5.9 → far-W room x≈−105;
+  exit 8 back), exit 7 (z +3.5, down) → the S room (x −45…−8, z −24…−39; exit 16 back up; exit 17 at x≈−3.7, z −32.4 →
+  134 jail on ship 1 / 137 boss on ship 2). Camera is rotated 45° in the S rooms (U = +x+z, R = +x−z): `rd walk` fails there.
+  Exits fire ~10–30 frames after Adol stands in the box.
+- [RD leg12] **13.1**: no soldiers on the way the first time. 134 jail: the guard (kind 74, **145 HP**, hits **~46** at DEF
+  200 — tapping Z through his line killed Adol: game over → Retry reloaded No.26) — killed by a search in ~130 frames; then
+  examine the cell lock (kind 1 at (27.1, −40.9), Z facing U from ≈(27.5, −41.7)) → `The cell is locked.` → ~3,200 frames of
+  scene → **Ur** (`Oh, yeah. Let me give you this.`) → **Admiral's Key** (item 61). The prisoners leave; Olha (kind 82) +
+  another (kind 83) join as AI allies only after the boss.
+- [RD leg12] **13.2**: ship 2's S room = the **Silver Monument** (−28.8, −37) (place `Romun Flagship - Hold`; heal on touch,
+  save facing it); its 137 door: Z → `Adol used the Admiral's Key.` (the key stays, count 1). 137: stairs N, a gate; Z at the
+  gate → scene (`Girl's Voice` …, ~900 frames) → boss_on 1. Kill → 136 "Frog Game" → Olha's scene (~5,400 frames).
+- [RD leg12] **13.3**: the Admiral = kind 101 at (24.6, −28.9) in 136: Z → `Adol searched the unconscious Admiral. Agares'
+  belongings` → **Romun Key** (item 60, kept). No Geis scene seen. Starlight Medal (item 36) = 135's far-W room BOX1
+  (−100.3, y0.3, 4.6) (`The chest is locked.` → the Romun Key opens it; Z facing U from ≈(−100.4, 3.1)); Terra not there.
+  10,000 G = BOX2 (−15.3, 37.7) in the cabin behind door −9.6.
+- [RD leg12] **After the boss the fleet is hostile**: every corridor / deck holds Romun soldiers (kind 74, 145 HP, ~37 a hit;
+  `rd map actors` still labels them npc), and they **respawn at every intra-map warp**. **An AI ally at 0 HP = GAME OVER**
+  (Adol at 153 HP; the ally kind 83 fell to 0 on 132's deck) — avoid on their HP (actor +0xD8). Adol's healing item (V)
+  heals them too (WFM: allies 168 → 284, 103 → 278) [ABF holds]. Allies can fall off 132's plank (x≈11, z 9–11) into the
+  hold (y −5.2) and get stuck there; an exit then does not fire until they catch up (seen twice; not proven).
+- [RD leg12] **13.4**: "the next ship" = ship 1 (133): far-W middle room BOX1 (−74, y4.7, 5) on the upper level (10,000 G),
+  S room BOX2 (−25.5, −37) (10,000 G; was "locked" in leg 12's first visit). Returning via 132's N gangway → 107: flag **246**
+  on arrival, then the long scene: 107 → 193 → 194 (Zemeth) → record 4 (movie, ~3,600 frames) → **113 Mansion Hall** (control
+  ~12,300 frames later). Saved **No.29** at the 95 Plains monument (save opens facing U from ≈(2.6, −11.2), stone at (3, −10)).
+
 ## 14. Backtracking (2) → Kishgal
 1. Leav mentions special armor for 100,000 Emel. 💎 **Emilio** (town centre): find 4 Pikkards (`side-content.md` §1). Kevin now sells **Seed of Vitality** 20,000 G.
 2. 🔑 Rehdan: room where the chief lay → Ord / Olha / Ur → **Wyvern Medaille**. NW through Quatera → Windseeker Heights (4th Pikkard here).

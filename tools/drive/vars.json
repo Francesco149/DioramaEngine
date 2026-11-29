@@ -543,5 +543,14 @@
  },
  "lana_behind": {
   "expr": "abs(atan2(sin(pyaw - lana_yaw), cos(pyaw - lana_yaw))) < 1.047"
+ },
+ "lanaluna_dead": {
+  "expr": "s32(0x579e9c) == 1"
+ },
+ "fleet_done": {
+  "expr": "s32(0x579ac8 + 4*246) == 1 and map >= 103 and map <= 122 and map != 107 and wscr == 0"
+ },
+ "saved_leg12": {
+  "expr": "s32(0x572e48+0xA8*4) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*4+0x44) == 0x74726f50 and s32(0x572e48+0xA8*4+4) >= 39 and s32(0x579ac8+4*246) == 1"
  }
 }

@@ -82,6 +82,20 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   ~25 HP; one Herb (V works mid-fight). **Explosion** (full Brillante gauge) did **178** (433 → 255). Kill: flag **263**
   (0x579ee4, `noodollon_done`) + boss_on → 0 the same frame, flag 264 the next; Exp +699 at Lv35; no item, no chest
   (the room's box_01 (0, y−0.75, 9) = Emelas Guards, Deadollon's — not openable now).
+- [RD leg12] **Lanaluna** (map 137 "Romun Ship Boss", ship 2 behind the Admiral's Key door): a **GoBoss5 pool object**
+  (pool 6 = GP_BOSS5, vtable 0x532604, update 0x480af0; `lana` in vars.json). **Normal 2000 HP confirmed** (+0xD4 max, **+0xD8
+  HP** = `lana_hp`, the HUD bar), **STR 260, DEF 240**, +0xE4 50, Exp +0xE8 9616; position +0x50/+0x58 (y 5.5), facing
+  +0x254 (`lana_yaw`), its motion +0x260: 0 idle, 1 / 3 (~300 frames), 2, 4/5 (turn), 6, 7 (~130), 10, 12 the death.
+  **The rule that matters** (`src/ghit.c`, from 0x46d370): a player hit on its weak spot counts only while the **player's yaw
+  (+0x3FC) is within π/3 of the boss's +0x254** — i.e. attack from BEHIND facing the way it faces; any other hit does 0
+  (its capped parts 1). So "get behind it" is the whole fight. DEF 240 vs STR 227 (Lv36, Brillante Lv8) leaves ~2 a slash:
+  only **down-thrusts from behind** (~7–8, criticals ~24, the Lucky Silver Coin helps) and **Explosion** (~50–70 a cast, any
+  angle) did real damage — **jumping is required**, CORRECTION to "don't jump". Won at **Lv36 → 38** (STR 227) in ~36,100
+  frames (leg12 f28966 boss_on → f65104 HP 0 → f65109 flag **245** `lanaluna_dead`, boss_on 0): ~18 searches (goal
+  `lana_hp` −100, avoid 40–50 HP lost, `--hold 30`, cell incl. `lana_behind`, actions = walk to 2.8 behind it
+  `{pad(lana_x − 2.8·cos(lana_yaw) − px, −(lana_z − 2.8·sin(lana_yaw) − pz))}*8`, face `{pad(cos(lana_yaw), −sin(lana_yaw))}*2`
+  + `X*4 .*13 Z*2 .*10`, `C*3 .*60` toward it), ~90–110 damage per 1,000–2,500 frames; 2 Wild Fowl Meat. Its hits: ~40–55.
+  Adol often stood ON it (py 5.5) doing down-thrusts. Not seen: invisibility / poison by state (no picture taken mid-fight).
 - [RD leg10] **Orjugan** (map 189 "Cavern Boss", N of the Lake monument): a **GoBoss4 pool object** (pool 5, `orj` in
   vars.json; `src/gboss4.c` is its logic — its header calls it Gaposdhala, wrongly). **Normal 1200 HP confirmed, STR 240, DEF 235**;
   the fight waits until Adol passes z 68 (the fragment pickup), then Adol is kept in x ±12.85, z 74..83.4. The body's weak spot

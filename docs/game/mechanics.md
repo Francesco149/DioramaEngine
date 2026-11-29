@@ -295,3 +295,9 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after
   `Yes` did nothing; ~100+ frames later it worked). The Inventory cursor is remembered between openings (it was still on
   the feather the next time).
+- [RD leg12] **Equip → Item slot**: from the slot row (state 1) `D` goes 0 → 1 → 2 → 3 (accessory 1) → 8 (Item); presses
+  8 frames apart dropped one (check `s32(0x5a25d4)` before Z: a Z on slot 3 opens the accessory grid, the next Z unequips).
+  The item grid cursor = s32 **0x5a944c**, 3 columns over every consumable ever held (0 Chito, 1 Honey, 2 Herb, 3 Wild Fowl
+  Meat, …): Z readies the cursor's item even at count 0 (Honey got readied by mistake). `V` with the readied item heals the
+  AI allies too (Romun Fleet). Title `Load Game`: the first Z on a slot did nothing for 300+ frames, a second Z loaded at once
+  (twice: leg12, leg12b).
