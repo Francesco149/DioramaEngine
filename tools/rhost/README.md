@@ -40,6 +40,8 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 {"inputs": "@scenario:field-combat"}         a VARIANT: NAME's input lines (and NAME's start, unless a
                                              savefile is given) — no input lines of its own
 {"ini": {"renderer": {"BackBufferWidth": 1280}}}   overrides in the run's ys6_win.ini (section "" = top)
+{"cmdline": "\"C:\\Program Files (x86)\\…\\ys6_win_dx9.exe\" -R1"}   the game's own command line (GetCommandLineA;
+                                             rhost --cmdline-hex, cp1252 bytes); default "\"<gamedir>\\ys6_win_dx9.exe\""
 {"frame": 620, "keys": [28]}                 from frame 620 on (620 Presents done), exactly DIK 0x1c is held
 {"frame": 624, "keys": []}                   …released
 ```
@@ -439,6 +441,11 @@ uninit-fix stubs) still take their room on the fixed stub page (`cpuid_install(1
 GetProcAddress's fixed thunks — whose encoded addresses the CRT keeps in `.data` (0x5e7084..) — land where the hybrid's do
 (the log line `stub page: top … before the hooks` must match the hybrid's). The hook spec (≈ 1,630 rows) passes the
 Windows command line's 32 K: rhost.py writes a long `--hook` to `<run>\hooks_in.txt` and passes `--hook @FILE`.
+
+`RHOST_DROP_HOOKS=a,b` (diagnostic) runs the standalone / survey without those rows — a fixed trap reproduced
+(2026-11-29: `ini-retail` without the atof rows → "reached retail code at 004fbc08 … frame 0", the product's crash); the
+gate record refuses it. The entry stubs' host code page is 256 KB (32 B a hook; 64 KB overflowed at the 2,041st hook, a
+setup crash that came and went by run) and checked.
 
 **`standalone-survey [--only RE] [SCEN..] [--survey-cap N]`** — the worklist in one pass (`--standalone-survey --funcs F`): retail's
 whole image runs (a hybrid run: same hooks + the standalone's entry thunks), and every other IDA entry (`--funcs`: "va size")

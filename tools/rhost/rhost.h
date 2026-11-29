@@ -72,6 +72,8 @@ typedef struct {
     uint32_t scrub_kb;          /* system stack for external calls (0 = off) */
     uint32_t stack_fill;        /* experiment: the per-Present dead-stack scrub writes this word, not 0 */
     uint32_t slow_ms;           /* experiment: sleep this long at every Present (wall-clock leaks) */
+    const char *cmdline_hex;    /* --cmdline-hex HEX: the game's own command line (GetCommandLineA; bytes in hex), else
+                                 * "\"<gamedir>\\ys6_win_dx9.exe\"" (scenarios: a trace's {"cmdline": …} header) */
     uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
                                  * the first Present, then the run ends; 0 = off */
 } rh_opts_t;

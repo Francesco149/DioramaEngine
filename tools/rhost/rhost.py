@@ -174,14 +174,14 @@ def ensure_staged():
 # ---------------------------------------------------------------- scenarios
 def trace_header(tr):
     """a trace's header objects → {savefile, edition, inputs: refs or None; ini: {section: {key: value}}}"""
-    h = {"savefile": None, "edition": None, "inputs": None, "ini": {}}
+    h = {"savefile": None, "edition": None, "inputs": None, "ini": {}, "cmdline": None}
     for line in open(tr):
         line = line.strip()
         if not line.startswith("{") or is_event(line):
             continue
         o = json.loads(line)
         h["edition"] = (o.get("meta") or {}).get("edition") or h["edition"]
-        for k in ("savefile", "inputs", "edition"):
+        for k in ("savefile", "inputs", "edition", "cmdline"):
             h[k] = o.get(k, h[k])
         for sec, kv in (o.get("ini") or {}).items():
             h["ini"].setdefault(sec, {}).update(kv)
@@ -381,14 +381,16 @@ def make_batch(a, runs, tag):
         if trace:
             write_trace(trace, os.path.join(rdir, "trace.jsonl"))
             trace_win = f"{run_win}\\trace.jsonl"
-            over = trace_header(trace)["ini"]
-            if over:
-                apply_ini(os.path.join(rdir, INI_REL), over)
+            th = trace_header(trace)
+            if th["ini"]:
+                apply_ini(os.path.join(rdir, INI_REL), th["ini"])
         if getattr(a, "coverage_file", None):
             shutil.copy(a.coverage_file, os.path.join(rdir, "coverage_in.txt"))
         if getattr(a, "funcs_file", None):
             shutil.copy(a.funcs_file, os.path.join(rdir, "funcs_in.txt"))
         args = rhost_args(a, run_win, trace_win, ed)
+        if trace and th["cmdline"]:   # the game's own command line (bytes as cp1252: no quoting through PowerShell)
+            args += ["--cmdline-hex", th["cmdline"].encode("cp1252").hex()]
         if (getattr(a, "expect_sem", None) or {}).get(name):   # a mismatching end dumps itself (state_mismatch.rhs)
             args += ["--expect-sem", a.expect_sem[name]]
         if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file
@@ -657,8 +659,9 @@ def standalone_record(a, names, bdir):
     """the release gate's record (tools/ci/standalone_ready): after a FULL-corpus standalone PASS on a clean INPUTS tree,
     prove the product (tools/standalone/prove_no_retail_code.py: the game exe + every run's audit) and write
     tools/ci/standalone_gate.json — PASS with the proof's verdict; standalone_ready is ready only when it says PROVEN"""
-    if a.only or getattr(a, "no_record", False):
-        print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "--no-record") + ")")
+    if a.only or getattr(a, "no_record", False) or os.environ.get("RHOST_DROP_HOOKS"):
+        print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "RHOST_DROP_HOOKS: a reduced hook set"
+                                         if os.environ.get("RHOST_DROP_HOOKS") else "--no-record") + ")")
         return
     ready = [sys.executable, os.path.join(ROOT, "tools", "ci", "standalone_ready")]
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "tools/rhost", "tools/standalone", "tests/scenarios"],
@@ -799,7 +802,7 @@ REPLACE_HOOKS += ["enemy_ai46", "actor_state73"]  # actor-46-73
 
 def crt_hooks():
     """the ported CRT's rows (rh_msvccrt_rows.h: name, batch); RHOST_CRT_BATCH (default 3 = all; the hybrid passed each) caps the batch"""
-    rows = re.findall(r'\{ "(crt_\w+)", 0x[0-9a-f]+u, \w+, (\d) \}', open(os.path.join(HERE, "rh_msvccrt_rows.h")).read())
+    rows = re.findall(r'\{ "(crt_\w+)", 0x[0-9a-f]+u, \w+, (\d)(?:, \d)? \}', open(os.path.join(HERE, "rh_msvccrt_rows.h")).read())
     cap = int(os.environ.get("RHOST_CRT_BATCH", "3"))
     return [n for n, b in rows if int(b) <= cap]
 
@@ -841,8 +844,10 @@ REPLACE_HOOKS += ["title_pick_cata", "title_diff_again", "title_back", "pad_fx_c
 
 def standalone_hooks():
     """the standalone's hook set: every hybrid port (replace mode; their entries get the standalone's jmp thunks), the
-    CRT's rows included (docs/plans/standalone.md step 3)"""
-    return list(REPLACE_HOOKS)
+    CRT's rows included (docs/plans/standalone.md step 3). RHOST_DROP_HOOKS=a,b (diagnostic: reproduce a trap a port
+    fixed — the gate without those rows; the corpus record refuses it)"""
+    drop = {h for h in os.environ.get("RHOST_DROP_HOOKS", "").split(",") if h}
+    return [h for h in REPLACE_HOOKS if h not in drop]
 
 
 def cmd_standalone_spec(a):

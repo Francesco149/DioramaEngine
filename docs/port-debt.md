@@ -5,20 +5,19 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**100 open debts** — stub 65, simplified 32, hardcode 1, scaffold 2
+**98 open debts** — stub 65, simplified 30, hardcode 1, scaffold 2
 
-Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 8 (affects the standalone / hybrid on a reachable path), **b** 53 (the port's own legacy build only), **c** 39 (unreachable in the shipped product, or cosmetic)
+Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 6 (affects the standalone / hybrid on a reachable path), **b** 53 (the port's own legacy build only), **c** 38 (unreachable in the shipped product, or cosmetic), **untriaged** 1
 
 | class | tag | kind | retail | where | what's missing | path (who reaches it) — coverage |
 |---|---|---|---|---|---|---|
+| ? | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:121 | the achievements query (0x4bfc80), the |  |
 | a | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other | any fmod with a zero / inf / NaN / denormal divisor (the class table's other handlers) — no scenario known to; callers' inputs are finite in the corpus |
 | a | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class | atan2 of zeros / inf / NaN (a zero vector's angle): fpatan answers IEEE's same values for zeros / inf; NaN payload / denormal handling may differ — corpus hybrid-equal (31 + 5) |
-| a | `crt-strnicmp` | simplified | `0x4fdf16` | src/crt_ctype.c:426 | the bodies of __ascii_strnicmp / _strnicmp_l rebuilt from the VC9 source, not the asm | every _strnicmp (path / ini compares): body rebuilt from VC9 source; hybrid-equal on all scenarios (no divergence ever seen) |
+| a | `crt-strnicmp` | simplified | `0x4fdf16` | src/crt_ctype.c:427 | the bodies of __ascii_strnicmp / _strnicmp_l rebuilt from the VC9 source, not the asm | every _strnicmp (path / ini compares): body rebuilt from VC9 source; hybrid-equal on all scenarios (no divergence ever seen) |
 | a | `sstp-send` | stub | `0x4ba4f0` | src/gapp.c:146 | SSTP's send of a start-up failure text (0x4ba4f0 → 0x4ba240: Winsock to the | start-up failure + [kernel] SSTPEnable=1 + an SSTP host (ukagaka mascot) running: the port answers failed → the crash reporter (gsstp.c) takes the text instead — no scenario |
 | a | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | the late bosses' constructors / set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (GoBoss6..8: the Ark) are unported; the standalone stops there — no scenario yet (legs 16+) |
-| a | `crt-atof` | simplified | `0x4fbc08` | src/gtables.c:268 | the linked CRT's atof, not VC9's | the markup's number tokens (str_parse_ints) as text is shown — hybrid-equal on every scenario so far; as gtables.c's |
 | a | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not | a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario |
-| a | `crt-atof` | simplified | `0x4fbc08` | src/strutil.c:86 | the linked CRT's atof, not VC9's (differs only where the two | the markup's number tokens (str_parse_ints) as text is shown — hybrid-equal on every scenario so far; as gtables.c's |
 | b | `engine-ini` | simplified | `0x4068e0` | src/app.c:136 | SSTPEnable, HighResoText | app.c's shell only (rhost / product: gapp.c engine_ini, hooked) |
 | b | `app-init` | stub | `0x408180` | src/app.c:150 | Steam / Galaxy start-up (0x408180) | app.c's shell only (gapp.c app_init calls gplatform.c platform_startup) |
 | b | `app-steam` | stub | `0x40a320` | src/app.c:156 | the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) | app.c's shell only (gapp.c app_init) |
@@ -84,7 +83,6 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced | as crt-seh-start, for the sound thread: only an unhandled exception |
 | c | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) | the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1) |
 | c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
-| c | `gboot-calls` | stub | `0x406210` | src/gboot.c:103 | Steam's connection state (0x406210), the achievements query (0x4bfc80), the | Steam's connection state (Steam only: hidden in the product) and the heap touch 0x4cfc20 (NT 5 and older only) |
 | c | `credits-calls` | stub | `0x4c1230` | src/gcredits.c:51 | Steam's leaderboard upload (0x4c1230) is not ported — the port has no Steam (its | Steam's leaderboard upload at the credits' end: Steam only (hidden) |
 | c | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:63 | a kind past 3 makes retail read the .rdata after its tables; | a GoEmotion kind past 3: kinds come from fixed script data (0..3 only) |
 | c | `mkdirs-copy` | simplified | `0x4c7740` | src/gfile.c:268 | a path past 259 characters is truncated — retail's unbounded strcpy | a save path over 259 characters (retail overruns its /GS cookie: a crash); no real AppData path is that long |

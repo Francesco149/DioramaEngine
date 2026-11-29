@@ -290,7 +290,8 @@ static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, 
 static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
 static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
 static volatile double g_p_st0;
-static uint8_t *g_tcode, *g_common, *g_post, *g_post_fp;
+#define TCODE_SZ 0x40000u
+static uint8_t *g_tcode, *g_tcode_lo, *g_common, *g_post, *g_post_fp;
 
 static uint32_t __cdecl __attribute__((used)) hook_enter(void)
 {
@@ -336,7 +337,9 @@ static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
 #define REL(p, t) e32(p, A(t) - (A(p) + 4))
 static void build_common(void)
 {
-    uint8_t *p = g_tcode = VirtualAlloc(NULL, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    /* one 32-byte entry stub per hook (20 bytes, 16-aligned): 64 KB held 2,040 (2026-11-29: the 2,043rd ran past the page
+     * into whatever the OS had mapped next, a crash or a silent overwrite by run) — room for 8 K now, and a check */
+    uint8_t *p = g_tcode = g_tcode_lo = VirtualAlloc(NULL, TCODE_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     if (!p) rh_fatal("hooks: no code page");
     g_common = p;                                                           /* entry: eax, idx saved by the stub */
     p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov [e_ecx],ecx */
@@ -396,6 +399,7 @@ static void build_common(void)
 static void *entry_stub(int idx)
 {
     uint8_t *s = g_tcode, *p = s;
+    if (s + 32 > g_tcode_lo + TCODE_SZ) rh_fatal("hooks: the entry stubs' code page (%u KB) is full at hook %d", TCODE_SZ >> 10, idx);
     p = e8(p, 0xA3); p = e32(p, A(&g_e_eax));                               /* mov [e_eax],eax */
     p = e8(e8(p, 0xC7), 0x05); p = e32(p, A(&g_e_idx)); p = e32(p, (uint32_t)idx);   /* mov dword [e_idx],idx */
     p = e8(p, 0xE9); p = REL(p, g_common);                                  /* jmp common */

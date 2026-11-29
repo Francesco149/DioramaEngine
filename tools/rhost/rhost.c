@@ -956,6 +956,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--stack-fill")) O.stack_fill = strtoul(ARG(), 0, 16);
         else if (!strcmp(a, "--slow-ms")) O.slow_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--crtcheck")) O.crtcheck = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--cmdline-hex")) O.cmdline_hex = ARG();
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
         else if (!strcmp(a, "--show")) O.quiet = 0;
@@ -1111,7 +1112,19 @@ int main(int argc, char **argv)
     iat_override("GetModuleFileNameA", my_GetModuleFileNameA);
     iat_override("ExitProcess", my_ExitProcess);
     g_cmdline = rh_fixed_alloc(MAX_PATH + 8);
-    snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\ys6_win_dx9.exe\"", g_gamedir_abs);
+    if (O.cmdline_hex) {   /* a scenario's own command line (spaces in the quoted path, retail's -R<state> arguments) */
+        size_t n = strlen(O.cmdline_hex) / 2;
+        if (n > MAX_PATH + 7) rh_fatal("--cmdline-hex: longer than %d bytes", MAX_PATH + 7);
+        for (size_t i = 0; i < n; i++) {
+            unsigned v;
+            if (sscanf(O.cmdline_hex + 2 * i, "%2x", &v) != 1) rh_fatal("--cmdline-hex: not hex");
+            g_cmdline[i] = (char)v;
+        }
+        g_cmdline[n] = 0;
+        rh_log("cmdline: %s\n", g_cmdline);
+    } else {
+        snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\ys6_win_dx9.exe\"", g_gamedir_abs);
+    }
     iat_override("GetCommandLineA", my_GetCommandLineA);   /* retail's own command line, as if it were launched */
     if (O.live) {
 #ifdef RH_PRODUCT

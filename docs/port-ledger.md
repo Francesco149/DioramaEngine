@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2446 functions / 911,780 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.09% of bytes); 1616 with an rhost hook.
+**2453 functions / 915,772 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.50% of bytes); 1616 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -63,6 +63,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x404790` | `sub_404790` | 4815 | `mot_step` | src/gmotion.c, src/gmotion.h |
 | `0x405d30` | `sub_405D30` | 338 | `mot_start` | src/gmotion.c, src/gmotion.h |
 | `0x406150` | `InitNetworkAddress_406150` | 47 |  | src/gsstp.c, src/gsstp.h |
+| `0x406210` | `Network_SetConnectionState_406210` | 89 |  | src/gboot.c, src/gboot.h |
 | `0x406270` | `ParseCommandLine_406270` | 275 | `cmdline_parse` | src/gboot.c, src/gboot.h |
 | `0x406670` | `CheckWindowsVersion_406670` | 213 | `os_at_least` | src/gplatform.c, src/gplatform.h |
 | `0x406760` | `fpu_setup_406760` | 70 | `fpu_setup` | src/gload.c, src/gload.h |
@@ -2086,10 +2087,12 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4fb33a` | `crt_atan2_4FB33A` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fb86c` | `_itoa_4FB86C` | 42 |  | src/gplitem.c, src/gplitem.h |
 | `0x4fb9b0` | `_strchr` | 190 |  | src/crt_core.h, src/crt_mem.c |
+| `0x4fbb5d` | `__atof_l` | 171 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x4fbc08` | `_atof` | 19 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x4fbd4a` | `__CIfmod` | 10 |  | src/crt.c, src/crt.h |
 | `0x4fbd72` | `sub_4FBD72` | 15 |  | src/crt_core.c |
 | `0x4fbd81` | `ReportStackFailure_4FBD81` | 296 |  | src/crt_core.c, src/crt_core.h, src/crt_locale.h |
-| `0x4fbee8` | `__invalid_parameter` | 38 |  | src/crt_core.c, src/crt_core.h |
+| `0x4fbee8` | `__invalid_parameter` | 38 |  | src/crt_core.c, src/crt_core.h, src/crt_fltin.c |
 | `0x4fbf30` | `swap_4FBF30` | 34 |  | src/crt.c |
 | `0x4fbf60` | `shortsort_4FBF60` | 131 |  | src/crt.c |
 | `0x4fbff0` | `crt_qsort_4FBFF0` | 589 | `crt_qsort` | src/crt.c, src/crt.h |
@@ -2148,7 +2151,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x50061f` | `_write_string` | 77 |  | src/crt_stdio.c, src/crt_stdio.h |
 | `0x5006a6` | `__output_l` | 2935 |  | src/crt_stdio.c, src/crt_stdio.h |
 | `0x50123e` | `__get_errno_from_oserr` | 66 |  | src/crt_core.c, src/crt_core.h |
-| `0x501280` | `__errno` | 19 |  | src/crt_core.c, src/crt_core.h |
+| `0x501280` | `__errno` | 19 |  | src/crt_core.c, src/crt_core.h, src/crt_fltin.c |
 | `0x501293` | `___doserrno` | 19 |  | src/crt_core.c, src/crt_core.h |
 | `0x5012a6` | `__dosmaperr` | 35 |  | src/crt_core.c, src/crt_core.h |
 | `0x501808` | `_fastcopy_I` | 135 |  | src/crt_mem.c |
@@ -2257,7 +2260,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x50c370` | `__CIpow_pentium4` | 25 |  | src/crtm.c, src/crtm.h |
 | `0x50c389` | `__pow_pentium4` | 2872 |  | src/crtm.c, src/crtm.h |
 | `0x50e45f` | `__heap_init` | 48 |  | src/crt_core.h, src/crt_heap.c |
+| `0x50f425` | `__fltin2` | 167 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x50f4cc` | `__isctype_l` | 184 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x50fbbf` | `___strgtold12_l` | 1736 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x5110ab` | `sub_5110AB` | 8 |  | src/crt_core.c |
 | `0x5112a0` | `__CIatan_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x5112be` | `start_8` | 717 |  | src/crtm.c, src/crtm.h |
@@ -2305,6 +2310,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x51e3b4` | `_itoa_s_51E3B4` | 42 |  | src/crt_locale.h, src/crt_stdio.c, src/crt_stdio.h |
 | `0x51e56b` | `GetLocaleAnsiCodePage_51E56B` | 73 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x51e5b4` | `ConvertCodePage_51E5B4` | 436 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51f078` | `sub_51F078` | 1348 |  | src/crt_fltin.c, src/crt_fltin.h |
+| `0x51fc33` | `___mtold12` | 462 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x51fe01` | `?x_ismbbtype_l@@YAHPAUlocaleinfo_struct@@IHH@Z` | 83 |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x52000d` | `__ismbblead` | 24 |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x520592` | `sub_520592` | 2343 |  | src/crt_fltcvt.c, src/crt_stdio.h |
