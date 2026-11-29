@@ -512,6 +512,35 @@ Ruined City of Kishgal → the Ark of Napishtim.
 2. 🔑 Rehdan: room where the chief lay → Ord / Olha / Ur → **Wyvern Medaille**. NW through Quatera → Windseeker Heights (4th Pikkard here).
 3. 🔑 Touch the altar (Medaille) → stairs → **Ruined City of Kishgal**: touch its 💾 first; return the last Pikkard → **Daylight Stone**.
 
+- [RD leg13] **CORRECTION §14.3 order**: Emilio (Rimorge **103**, kind 107 at (−1.6, −0.1), the town centre; talk from
+  ≈(−0.9, 0.9) facing `DL`; reach it from the E entry via (27, −8) → (3.8, 2.2) → (−1.0, 2.2) → (−1.0, 0.6): a straight
+  `rd walk` W stalls on the pillar at (2, −1)) is the only place a Pikkard is turned in — the Daylight Stone comes at the 4th
+  return there (`Obtained Daylight Stone.`), not in Kishgal. Order that worked: Emilio's first talk (just a sad line: the
+  quest needs no start) → Pikkards 1–3 one per Wing round trip → Rehdan (Medaille, Kevin) → Quatera → Windseeker (Pikkard 4)
+  → altar → Kishgal monument touched (registers the Wing place) → Wing → Rimorge → Emilio → Daylight Stone → Wing →
+  `Ruined City of Kishgal` → save. A caught Pikkard = item 62 count 1 (`Caught a Pikkard.` popup); carrying one does not
+  block the others (not tested with two).
+- [RD leg13] **§14.2 in maps**: Rehdan is still **9 "Village Attacked"**; the chief's house = exit 5 (−2, y10.5, 34.6) →
+  **16 Hallway**; its NW door (exit 1, a 45° box around (−8.4, 18.6): `rd walk` stalls at (−4.7, 16.3), a fine-cell search
+  (`--cell "(map, px//0.4, pz//0.4)"`, 4-frame moves) got in) lands in **14 "Chief's Sleep"** = the room where the chief lay
+  (not 15): a scene starts at once (Ord kind 91, Olha 88, Ur 86; ~2,700 frames of Z) → `Obtained Wyvern Medaille.` (item 63)
+  → more text; back in 16 Ur's line (~1,000 frames) plays before control.
+  **Kevin's Wares** = kind 108 at (−20.5, y1.2, −13.8) in 9 (far SW; Sola kind 133 stands near: a Z-search there talks
+  to her instead); `Talk` / `Buy/Sell` / `Stop talking`; the Seed of Vitality is row 5 (`D` ×5) at 20,000 G; used from the
+  Inventory (index 26): **MaxHP 283 → 288** (bonus 0x579aac 5 → 10). After `Stop talking`, stop pressing Z: the next Z
+  re-opens his menu.
+- [RD leg13] **Quatera → Windseeker**: 22 W exit → 25 (waypoints (−16, 7) then the channel at x≈−24 N) → 26 ((5, −38),
+  (6, 2), (−2, 8), (−12, 14), (−20, 22), (−24, 40), N exit) → 27 (the W loop: (−20, −35), (−15, −15), (−5, −2), (5, 10),
+  then the E arc (15, 15), (22, 22), (12, 30), (−4, 35), N up x≈−6 to z≈56) → **35 "Grave Revived"** (= Windseeker Heights now;
+  34 "Alma's Grave" is the pre-Kishgal one). 27's middle (z 26–36) is NOT reachable across the pools from the W area at
+  (−18, 25): go round by the E arc. `rd map`'s new `__C` PNG drew 27's walkways exactly (the old `__S` one did not).
+- [RD leg13] **35**: Pikkard 4 wanders by the entrance (≈(−2.8, −3.4)); the camera faces the other way here (`U` lowers pz:
+  `pad()`-steered actions walk backwards; `rd walk` copes). The altar = kind-1 actor (0, y6.9, 34.7): Z from ≈(0, 33.3) →
+  `Adol inserted the Wyvern Medaille into the depression…` (~900 frames; the Medaille count 1 → 0, Adol ends at y≈7) → the
+  exit box (0, 28) → **40 "Grave Entrance"** (Kishgal; arrive (0, 4)). Monument save_00 (5.5, 0, 0): walking in heals (HP
+  164 → 288); the Wing byte 0x57a16e (g_rm_flags +2) is set on entering 40. Save: from ≈(4.0, 0.7) facing `R` + Z; place
+  `Kishgal - Entrance`. Wing map: Kishgal = `warp_cur` 2 (from 4: `D` → 3, `L` → 2), one place (arrive (0, 0) in 40).
+
 ## 15. Ruined City of Kishgal
 1. 💾. S; fire-beam enemies (down-thrust); Emel drops are big here. SE past razor enemies, door → ⚔ **#10 Kishcarin** (wall-stuck; down-thrust).
 2. N door: blades + an enemy that heals. W stairs, straight path, down stairs to the open wall → drop. Kill **bomb enemies** (best EXP/Emel farm; re-enter the NE door to respawn) → **Lv47**, **42,700 Emel**.

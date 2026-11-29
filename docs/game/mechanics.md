@@ -288,6 +288,11 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   Motion 274 seen mid-air too (a fall right after the first swing off a narrow platform).
 - [RD leg11] Seeds of Power land in pstate bonus[1] (0x579ab0, `str_seeds`): 1 → 2 with the second seed (MaxHP bonus
   0x579aac = 5, DEF 0x579ab4 = 2 at Lv36).
+- [RD leg13] **Title `Load Game`** (fresh session of a `save:` start): the title menu cursor sits on `Load Game`
+  (`dlg_cursor` 2) at f504; one Z opens the list ~100 frames later (`shopwin` stays 0 there); `R` ×3 = page 4, `D` ×4 =
+  No.29; one Z then loaded (~65 frames). Extra Zs sent while the list was still opening loaded **No.01** (Lv1 Rehdan) and the
+  next ones opened its in-game save screen — send Z one at a time and check `loadcur` / `savepage`. Text windows longer
+  than `rd ram str`'s 128 bytes: `rd ram R read "u32(u32(0x559d38+21*0x24+8))+0x2B6" 640` and strip the `<…>` tags.
 - [RD leg10] Text windows: the open one's text = `rd ram R str "u32(u32(0x559d38+21*0x24+8))+0x2B6"` (speaker name + line,
   e.g. `Captain Ladoc` … `All right, we're setting`) — tells NPCs apart without a picture.
 - [RD leg09] Chest `Obtained …` popups: Z pressed ~150–200 frames after the popup did not close it several times; a

@@ -15,6 +15,15 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
 | 7 | Five tabulas | collect Blue (Grana-Vallis), Red (Ruins, Ericcil gate), Gold (Limewater), Black (Ruins, Ericcil pillar dash), White (Kishgal) → Auguste at the inn reads them → give all 5 | after the Romun Fleet | **Winged God Emblem** (blocks all ailments); "Tabula Amassa" |
 | 8 | Emelas Armor | after the Romun Fleet | 100,000 Emel to Leav | **Emelas Armor**; with every shield/armor → "For the Hoard" |
 | 9 | Seeds of Vitality | after the Romun Fleet | Kevin (Rehdan) sells them, 20,000 G each (PS2: pricier on H/NM [F815]) | Max HP +5 each |
+- [RD leg13] #6 done in state — **where each Pikkard was** (kind-161 actor, wanders slowly; walk into it facing it and Z →
+  `Caught a Pikkard.` popup, item 62 0 → 1): (a) **159 "Grana Peak Broken"** (Wing → Grana-Vallis `Peak` = 155, then its SE
+  exit (the right lane, x≈14.5, walk S to z≈−28) → 159), at ≈(32, y8.3, 1) E across the room (~1,000-frame search);
+  (b) **76 "Ruins Boss Collapse"** (Wing → Ruins `Depths` arrives here), beside the arrival, ≈(−0.7, 5.8); (c) **191 "Lake
+  Basic"** (Sunrise Inlet): Wing → Limewater `Lake` = 187 → climb the right arm to the statue mouth (0, y4.8, 103.6) → 188 →
+  N exit (0, 45.6) → 191, NE at ≈(24, 18); (d) **35 "Grave Revived"** (Windseeker Heights), by the entrance ≈(−2.8, −3.4).
+  Returned one at a time to **Emilio** (Rimorge 103, kind 107, (−1.6, −0.1)): `Emilio took the Pikkard from Adol.`; the count
+  = flag 116 (`pikkards_back`, 0x579c98; cleared on the next map load after the 4th); the 4th → **Daylight Stone** (item 45).
+  The Wing works in 159, 76 and 191. #9: Kevin is in Rehdan (`walkthrough.md` §14 [RD leg13]).
 - [RD leg11] #5 done in state: Toksa = kind 129 outdoors in Rehdan 8 (by House 2's door), `Give him the ale?` → `All right.`
   → Gold Locket (item 66); Carmine = kind 112 on 103's upper level W of the inn door, `Return the locket?` → `All right.` →
   Lucky Silver Coin (item 31) + 120 G. Rehdan was already map 9 "Village Attacked" when Adol came back after the Zemeth scene

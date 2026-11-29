@@ -581,6 +581,14 @@
  },
  "pikkards_back": {
   "expr": "s32(0x579c98)",
-  "note": "global flag 116 (0x579ac8 + 4*116): Pikkards returned to Emilio (Rimorge 103, kind 107 at (-1.6, -0.1)); 1 -> 2 on the 2nd return (ram diff, the only flag that moved besides item 62) [RD leg13]"
+  "note": "global flag 116 (0x579ac8 + 4*116): Pikkards returned to Emilio (Rimorge 103, kind 107 at (-1.6, -0.1)); 0 -> 1 -> 2 -> 3 -> 4 at each return (ram diff on the 2nd; checked at checkpoints), the 4th return gives the Daylight Stone; reset to 0 on the next map load after the 4th (seen f47135 on the Wing arrival in 40) [RD leg13]"
+ },
+ "kishgal_entered": {
+  "expr": "map >= 40 and map <= 56",
+  "note": "the map record is a Ruined City of Kishgal one: 40 'Grave Entrance' (s_10/s_1000, entered by the stairs of 35 'Grave Revived' = Windseeker Heights after the Wyvern Medaille altar, lands (0, 4)) .. 56 'Grave Depths' (s_10/*) [RD leg13]"
+ },
+ "saved_leg13": {
+  "expr": "s32(0x572e48+0xA8*5) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*5+0x44) == 0x6873694b and s32(0x572e48+0xA8*5+4) >= 39 and s32(0x579ac8+4*45) >= 1",
+  "note": "save No.30 (page 3 row 6 of the shown save list: summaries 0x572e48 + 0xA8*row, +0 valid, +4 level, +0x44 place) written with place 'Kishgal - Entrance' ('Kish' = 0x6873694b) at Lv >= 39 while the Daylight Stone (item 45) is held; monument at map 40 (5.5, 0, 0), save opens facing R from ~(4.0, 0.7) [RD leg13]"
  }
 }
