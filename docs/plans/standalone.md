@@ -121,11 +121,12 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    **0x40a820** (unported: the ini write-back 0x4084c0 / 0x4086c0, 0x40ad20, 0x4cc4d0, 0x446080, 0x4cfa60, the teardown
    0x433810 1.6 KB, Galaxy's 0x4bef20 — ≈ 3 KB) → one fatal box at every quit; next: a title → Exit scenario (retail runs
    0x40a820 under rhost: hybrid-verifiable), then the port. The proof: `tools/standalone/
-   prove_no_retail_code.py` (product PE, image rule, retail bytes in our binary, a run's audit): **NOT PROVEN** — the code
-   is clean (128 short convergent spans, ≤ 83 B), but ~70 KB of retail `.rdata` / `.data` is transcribed into `src/` and
-   compiled into every exe (MSVC CRT math tables `crtm_*` 37 KB, zlib's fixed tables, `g_sqrt_tab`, `g_cos256`, `s_aim`,
-   the modules' default statics …). **Next:** a product build of the port objects with those initializers compiled out and
-   every table read at its retail VA (the standalone has the user's copy mapped there).
+   prove_no_retail_code.py` (product PE, image rule, retail bytes in our binary, a run's audit): the code is clean (140
+   short convergent spans, ≤ 83 B). Its data check failed on ~70 KB of retail `.rdata` / `.data` transcribed into `src/`
+   (348 spans) until 2026-11-29 (3f53a96 8123136): every transcribed table is declared with `src/retail_data.h`
+   (`RETAIL_STATIC` / `RETAIL_GLOBAL(va, T, name, dims)`): an absolute symbol at the VA in the rhost builds (rhost.exe, the
+   product), the literal in the host builds (checked = the user's exe by `check_retail_tables.py`); the prover's
+   low-information / text exclusions made principled. Data spans 0: **PROVEN** (with the 26 audits: 166/166).
 6. ☑ (wired; waits on the proof) Releases: `tools/ci/daily_build.py` + `.github/workflows/nightly.yml` build the product in
    `.#ci` (checked from a fresh clone), asset-gate it, run the prover's no-game part, ship it + `diorama-standalone-README.txt`
    (tools/standalone/RELEASE-README.txt: drop it beside your ys6_win_dx9.exe). The gate (`tools/ci/standalone_ready`): the

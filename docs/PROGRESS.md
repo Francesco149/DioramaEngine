@@ -3,6 +3,19 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-11-29 — the product carries no retail data: retail tables read at their VAs
+- `src/retail_data.h`: `RETAIL_STATIC` / `RETAIL_GLOBAL(va, T, name, dims) = { … }` (+ `_PART`, `_PTRS`, `_DECL`). Under
+  DIORAMA_RHOST the name is an absolute symbol at the VA (statics `__rva_<va>`, `build.sh` writes `rva.s`), the
+  transcription a dead static gcc drops; host builds keep the literal + a `.rtab` registry → `check_retail_tables.py`
+  (build_all). 149 tables (crtm 37 KB, zinflate, declarations, boss / HUD / dialog tables, GUIDs, Shift-JIS messages,
+  modules' .data defaults). Re-shaped, not retail objects: `gm_atexit_off`, gregion's `K`, the title panels' quad.
+  Host: retail-identical GUIDs read at their VAs; rh_d3dpx's INITGUID scoped (libuuid's dxva-uuid.o is every SDK GUID).
+- Prover: `boring()` = ≤ 3 bytes, ≤ 2 steps, a 16- / 32-bit progression slice, one ≤ 64-bit scalar among zeros; `texty()`
+  + dense ASCII without the 4-letter rule (format strings); Shift-JIS = data; retail .text matched by our code = code.
+  On the new product the old rules flag 43 spans / 966 B (text 27, code 5, scalars 8, progressions 3).
+- Evidence: data spans 348 / 70,299 B → 0, PROVEN 166/166 (26 audits); hybrid 29/29 = pure; corpus --check 29/29;
+  corpus --check --standalone 26/26 (pre-quit set); host 64; build_all green; live: --fresh → title, audit OK.
+
 ## 2026-11-28 — overnight: legs 6–7 filed; pools, bosses 1/2/4, destructors, resources, sound, boot path
 - Tooling: `tools/job.py` (detached commands under a 240 s call budget — a subagent's prompt cache lives ~5 min; `rd` runs
   every command through it, `rd wait JOB`); `spdelta.py` handles COM / import calls (callee-clean) and data function pointers

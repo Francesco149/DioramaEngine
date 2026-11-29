@@ -34,10 +34,12 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ✅ Step 5 (2026-11-29): the product `build/rhost/diorama-standalone.exe` plays live on the box (`rhost.py standalone-play
   [--blur S:HOLD]`: title → new game → the beach; alt-tab → the sound pause 0x4d4a60 ported). Steam / Galaxy DLLs: hidden
   by the product (PORT-DEBT platform-glue). Release wiring done (step 6): `standalone_ready` = PASS + PROVEN + fresh.
-- ☐ ★ The proof's data check (`tools/standalone/prove_no_retail_code.py`, NOT PROVEN): ~70 KB of retail `.rdata` / `.data`
-  transcribed into `src/` is in every exe (crtm's CRT math tables 37 KB, zinflate's fixed tables, `g_sqrt_tab`, `g_cos256`,
-  `s_aim`, the modules' default statics …) — a product build of the port objects with the initializers compiled out and
-  every table read at its retail VA. Until then the gate record says NOT PROVEN and no nightly ships.
+- ✅ The proof's data check (2026-11-29, 3f53a96 8123136): the port's retail tables (149, 59.7 KB) are read at their VAs in
+  the rhost builds (`src/retail_data.h` RETAIL_STATIC / RETAIL_GLOBAL; the host builds keep the literal, checked by
+  `tools/standalone/check_retail_tables.py`); the prover's window exclusions made principled (boring / texty). Product:
+  data spans 348 / 70,299 B → 0; `prove_no_retail_code.py` + the 26 audits: PROVEN 166/166. hybrid 29/29 = pure;
+  `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). **The gate record still says NOT
+  PROVEN**: it needs a full-corpus standalone PASS, and quit-title / quit-menu trap at 0x40a820 until the shutdown is ported.
 - ☐ ★ Quitting the product traps: the shutdown 0x40a820 (≈ 3 KB with 0x4084c0 / 0x4086c0 the ini write-back, 0x433810 the
   teardown, 0x446080, 0x4cc4d0, 0x4cfa60, 0x40ad20) — record a title → Exit scenario (rhost reaches it: hybrid-verifiable),
   then port.
