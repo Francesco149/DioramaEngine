@@ -81,6 +81,8 @@ extern FILE *g_log;
 void rh_log(const char *fmt, ...);
 void rh_fatal(const char *fmt, ...);
 void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */
+void rh_post_snapshot_keyup(void);   /* the trace's Print Screen release → WM_KEYUP VK_SNAPSHOT to the game window */
+int rh_config_shot(void);            /* rh_handles.c: `config.exe -s` emulated (the screenshot's PNG writer) */
 void iat_override(const char *name, void *fn);
 int  iat_try(const char *name, void *fn);
 void *iat_lookup(const char *name);

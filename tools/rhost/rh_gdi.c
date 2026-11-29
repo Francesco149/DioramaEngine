@@ -8,6 +8,7 @@
  * got from us (stock objects, the window DC of BeginPaint) pass through unchanged.
  * (OpenSummoners origin, re-targeted to ys6's GDI imports.) */
 #include "rhost.h"
+#include <d3d9.h>
 
 #define GFAKE_BASE 0x7D000000u
 #define GFAKE_MAX  16384
@@ -54,7 +55,16 @@ static HGDIOBJ WINAPI g_SelectObject(HDC dc, HGDIOBJ o) { return gback(SelectObj
 static BOOL WINAPI g_GetTextMetricsA(HDC dc, LPTEXTMETRICA tm) { return GetTextMetricsA(R(dc), tm); }
 static DWORD WINAPI g_GetGlyphOutlineA(HDC dc, UINT c, UINT f, LPGLYPHMETRICS gm, DWORD n, LPVOID b, const MAT2 *m)
 { return GetGlyphOutlineA(R(dc), c, f, gm, n, b, m); }
-static int WINAPI g_GetDeviceCaps(HDC dc, int i) { return GetDeviceCaps(R(dc), i); }
+/* HORZRES / VERTRES (the screenshot 0x430410 sizes its front-buffer copy by the screen): the reference display mode
+ * (rh_dev_ref.h, as GetAdapterDisplayMode answers), not this box's monitor */
+static int WINAPI g_GetDeviceCaps(HDC dc, int i)
+{
+    if (!O.live && (i == HORZRES || i == VERTRES)) {
+        D3DDISPLAYMODE dm;
+        if (rh_dev_ref_display_mode(0, &dm) == 0) return (int)(i == HORZRES ? dm.Width : dm.Height);
+    }
+    return GetDeviceCaps(R(dc), i);
+}
 static HDC WINAPI g_GetDC(HWND w) { return gf(GetDC(w)); }
 static int WINAPI g_ReleaseDC(HWND w, HDC dc) { int r = ReleaseDC(w, R(dc)); gforget(dc); return r; }
 static int WINAPI g_FillRect(HDC dc, const RECT *r, HBRUSH b) { return FillRect(R(dc), r, R(b)); }

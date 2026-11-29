@@ -519,8 +519,22 @@ static HRESULT WINAPI dev_UpdateTexture(IDirect3DDevice9 *self, IDirect3DBaseTex
 { DEV; return IDirect3DDevice9_UpdateTexture(r, REAL(s), REAL(d)); }
 static HRESULT WINAPI dev_GetRenderTargetData(IDirect3DDevice9 *self, IDirect3DSurface9 *s, IDirect3DSurface9 *d)
 { DEV; return IDirect3DDevice9_GetRenderTargetData(r, REAL(s), REAL(d)); }
+/* the front buffer = the desktop (other windows, the box's own screen): never retail's input outside the product — the
+ * screenshot 0x430410's copy reads black (as the headless device's), so its pixels (its Image32 block, the hand-off to
+ * config.exe) are a function of nothing but retail's own sizes */
 static HRESULT WINAPI dev_GetFrontBufferData(IDirect3DDevice9 *self, UINT sc, IDirect3DSurface9 *d)
-{ DEV; return IDirect3DDevice9_GetFrontBufferData(r, sc, REAL(d)); }
+{
+    DEV;
+    if (O.live) return IDirect3DDevice9_GetFrontBufferData(r, sc, REAL(d));
+    IDirect3DSurface9 *rd = d ? (IDirect3DSurface9 *)REAL(d) : NULL;
+    D3DSURFACE_DESC sd; D3DLOCKED_RECT lr;
+    if (!rd || IDirect3DSurface9_GetDesc(rd, &sd) != D3D_OK || IDirect3DSurface9_LockRect(rd, &lr, NULL, 0) != D3D_OK) return D3DERR_INVALIDCALL;
+    for (UINT y = 0; y < sd.Height; y++) memset((uint8_t *)lr.pBits + (size_t)y * (size_t)lr.Pitch, 0, (size_t)sd.Width * 4u);
+    IDirect3DSurface9_UnlockRect(rd);
+    (void)r;
+    rh_log("d3dpx: GetFrontBufferData(%u) → black %ux%u (frame %u)\n", sc, sd.Width, sd.Height, g_frame);
+    return D3D_OK;
+}
 static HRESULT WINAPI dev_StretchRect(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *sr, IDirect3DSurface9 *d, const RECT *dr, D3DTEXTUREFILTERTYPE ft)
 { DEV; return IDirect3DDevice9_StretchRect(r, REAL(s), sr, REAL(d), dr, ft); }
 static HRESULT WINAPI dev_ColorFill(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *rc, D3DCOLOR c)

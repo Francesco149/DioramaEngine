@@ -1,0 +1,64 @@
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:field-combat"}
+# rhost trace: field-menus' first 2000 frames (quit-menu's: Quatera Woods, slot 1 loaded) → Print Screen twice in the field
+# (DIK_SYSRQ 0xB7; its release = WM_KEYUP VK_SNAPSHOT to the window procedure → the screenshot 0x430410: screenshot\img00.png,
+# then img01.png — the probe loop; the hand-off to config.exe -s is emulated by rhost, the front buffer reads black) → walk on
+{"frame": 1, "keys": []}
+{"frame": 555, "keys": [44]}
+{"frame": 556, "keys": []}
+{"frame": 623, "keys": [44]}
+{"frame": 628, "keys": []}
+{"frame": 702, "keys": [44]}
+{"frame": 704, "keys": []}
+{"frame": 773, "keys": [208]}
+{"frame": 781, "keys": [203, 208]}
+{"frame": 782, "keys": [203]}
+{"frame": 832, "keys": [200, 203]}
+{"frame": 839, "keys": [203]}
+{"frame": 868, "keys": [200, 203]}
+{"frame": 876, "keys": [203]}
+{"frame": 907, "keys": [200]}
+{"frame": 910, "keys": []}
+{"frame": 917, "keys": [205]}
+{"frame": 939, "keys": [205, 208]}
+{"frame": 944, "keys": [205]}
+{"frame": 977, "keys": [205, 208]}
+{"frame": 989, "keys": [205]}
+{"frame": 1013, "keys": [205, 208]}
+{"frame": 1021, "keys": [205]}
+{"frame": 1065, "keys": [200, 205]}
+{"frame": 1101, "keys": [200]}
+{"frame": 1102, "keys": []}
+{"frame": 1111, "keys": [200]}
+{"frame": 1116, "keys": []}
+{"frame": 1124, "keys": [44]}
+{"frame": 1129, "keys": []}
+{"frame": 1292, "keys": [44]}
+{"frame": 1296, "keys": []}
+{"frame": 1435, "keys": [45]}
+{"frame": 1547, "keys": []}
+{"frame": 1559, "keys": [203]}
+{"frame": 1562, "keys": [203, 208]}
+{"frame": 1564, "keys": [208]}
+{"frame": 1569, "keys": [203, 208]}
+{"frame": 1586, "keys": [203]}
+{"frame": 1598, "keys": [203, 208]}
+{"frame": 1616, "keys": [203]}
+{"frame": 1670, "keys": [200, 203]}
+{"frame": 1707, "keys": [203]}
+{"frame": 1730, "keys": [200, 203]}
+{"frame": 1744, "keys": [203]}
+{"frame": 1773, "keys": [200, 203]}
+{"frame": 1787, "keys": [203]}
+{"frame": 1850, "keys": [203, 208]}
+{"frame": 1863, "keys": [203]}
+{"frame": 1909, "keys": [203, 208]}
+{"frame": 1919, "keys": [203]}
+{"frame": 1940, "keys": []}
+{"frame": 2010, "keys": [183]}
+{"frame": 2012, "keys": []}
+{"frame": 2060, "keys": [183]}
+{"frame": 2062, "keys": []}
+{"frame": 2100, "keys": [205]}
+{"frame": 2160, "keys": []}
+{"frame": 2200, "keys": []}

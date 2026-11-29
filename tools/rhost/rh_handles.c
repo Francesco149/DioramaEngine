@@ -98,8 +98,72 @@ static HANDLE WINAPI h_CreateThread(LPSECURITY_ATTRIBUTES sa, SIZE_T st, LPTHREA
 static HANDLE WINAPI h_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
 { HANDLE h = fake_of(p_CreateMutexA(sa, own, name)); SetLastError(0); return h; }
 static BOOL WINAPI h_ReleaseMutex(HANDLE h) { return ReleaseMutex(real_of(h)); }
+/* a NAMED mapping is session-global: parallel runs (-j N) would share retail's "ys6_win_share" (the screenshot's hand-off
+ * to config.exe, 0x430410) — each run gets its own (the name + the process id); the last share is kept for rh_config_shot */
+static HANDLE g_share;
 static HANDLE WINAPI h_CreateFileMappingA(HANDLE f, LPSECURITY_ATTRIBUTES sa, DWORD prot, DWORD hi, DWORD lo, LPCSTR name)
-{ return fake_of(CreateFileMappingA(real_of(f), sa, prot, hi, lo, name)); }
+{
+    char nm[96];
+    if (name) snprintf(nm, sizeof nm, "%s-rhost%lu", name, (unsigned long)GetCurrentProcessId());
+    HANDLE r = CreateFileMappingA(real_of(f), sa, prot, hi, lo, name ? nm : NULL);
+    if (name && !strcmp(name, "ys6_win_share")) g_share = r;
+    return fake_of(r);
+}
+
+/* `config.exe -s` (Falcom's configuration tool, not part of ys6_win_dx9.exe) emulated for 0x430410: the share holds
+ * +0 the done flag (retail sleeps 100 ms at a time while it is 0), +4 the pitch, +8 width, +12 height, +16 the file name
+ * ("screenshot\\imgNN.png", relative to the game dir), +96 the pixels (32-bit BGRA rows, top-down). Writes a PNG of
+ * them (RGB, stored deflate — config.exe's own encoder is not ours to copy; the file is the hand-off's evidence: rhost.py
+ * hashes the run's screenshot\\ = "screenshots" in expected.json) through the overlay and sets the flag. */
+static uint32_t crc_tab[256];
+static uint32_t crc32_of(uint32_t c, const uint8_t *p, size_t n)
+{
+    if (!crc_tab[1]) for (uint32_t i = 0; i < 256; i++) { uint32_t v = i; for (int k = 0; k < 8; k++) v = v & 1 ? 0xEDB88320u ^ (v >> 1) : v >> 1; crc_tab[i] = v; }
+    c = ~c; while (n--) c = crc_tab[(c ^ *p++) & 0xff] ^ (c >> 8); return ~c;
+}
+static void be32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; }
+static void png_chunk(FILE *f, const char *type, const uint8_t *d, uint32_t n)
+{
+    uint8_t h[8]; be32(h, n); memcpy(h + 4, type, 4); fwrite(h, 1, 8, f); if (n) fwrite(d, 1, n, f);
+    uint32_t c = crc32_of(crc32_of(0, (const uint8_t *)type, 4), d, n); be32(h, c); fwrite(h, 1, 4, f);
+}
+int rh_config_shot(void)
+{
+    if (!g_share) return 0;
+    uint8_t *v = MapViewOfFile(g_share, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+    if (!v) return 0;
+    uint32_t pitch = *(uint32_t *)(v + 4), w = *(uint32_t *)(v + 8), h = *(uint32_t *)(v + 12);
+    char name[80]; snprintf(name, sizeof name, "%s", (const char *)(v + 16));
+    char hp[MAX_PATH]; const char *q = rh_files_write_path(name, hp, sizeof hp);
+    size_t row = 1 + (size_t)w * 3, raw = row * h;
+    uint8_t *z = malloc(2 + raw + (raw / 65535 + 1) * 5 + 4), *o = z, *r = malloc(raw);
+    for (uint32_t y = 0; y < h; y++) {
+        uint8_t *d = r + y * row; const uint8_t *src = v + 96 + (size_t)y * pitch; *d++ = 0;
+        for (uint32_t x = 0; x < w; x++, src += 4) { *d++ = src[2]; *d++ = src[1]; *d++ = src[0]; }
+    }
+    *o++ = 0x78; *o++ = 0x01;
+    uint32_t a = 1, b = 0;
+    for (size_t i = 0; i < raw; i++) { a = (a + r[i]) % 65521u; b = (b + a) % 65521u; }
+    for (size_t i = 0; i < raw || !raw; ) {
+        size_t n = raw - i > 65535 ? 65535 : raw - i;
+        *o++ = (uint8_t)(i + n == raw); *o++ = (uint8_t)n; *o++ = (uint8_t)(n >> 8); *o++ = (uint8_t)~n; *o++ = (uint8_t)(~n >> 8);
+        memcpy(o, r + i, n); o += n; i += n;
+        if (!raw) break;
+    }
+    be32(o, (b << 16) | a); o += 4;
+    FILE *f = fopen(q, "wb");
+    if (f) {
+        static const uint8_t sig[8] = { 0x89, 'P', 'N', 'G', 13, 10, 26, 10 };
+        uint8_t ih[13]; be32(ih, w); be32(ih + 4, h); ih[8] = 8; ih[9] = 2; ih[10] = ih[11] = ih[12] = 0;
+        fwrite(sig, 1, 8, f); png_chunk(f, "IHDR", ih, 13); png_chunk(f, "IDAT", z, (uint32_t)(o - z)); png_chunk(f, "IEND", NULL, 0);
+        fclose(f);
+    }
+    rh_log("config.exe -s (emulated): %s %ux%u pitch %u → %s%s\n", name, w, h, pitch, q, f ? "" : " (open FAILED)");
+    free(z); free(r);
+    *(volatile uint32_t *)v = 1;
+    UnmapViewOfFile(v);
+    return 1;
+}
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
 { return MapViewOfFile(real_of(m), acc, hi, lo, n); }
 /* --headless (savestates): a disk file is closed for real (a restore reopens it: rh_snap module below); any other

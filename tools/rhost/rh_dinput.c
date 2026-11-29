@@ -61,6 +61,9 @@ void rh_dinput_frame(uint32_t frame)
 void rh_dinput_set(uint32_t frame, const uint8_t keys[256]) { (void)frame; level_to(keys); }
 static void level_to(const uint8_t next[256])
 {
+    /* Print Screen: retail never reads it through DirectInput — its window procedure takes WM_KEYUP VK_SNAPSHOT (the
+     * screenshot 0x430410); the trace's DIK_SYSRQ (0xB7) release posts one (rhost.c rh_post_snapshot_keyup) */
+    if ((g_level[0xB7] & 0x80) && !(next[0xB7] & 0x80)) rh_post_snapshot_keyup();
     if (!g_kbd_created) { memcpy(g_level, next, 256); return; }
     for (int sc = 0; sc < 256; sc++)
         if ((next[sc] ^ g_level[sc]) & 0x80) {

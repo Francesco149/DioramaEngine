@@ -341,7 +341,15 @@ static LONG WINAPI my_RegCreateKeyExA(HKEY k, LPCSTR sub, DWORD r, LPSTR c, DWOR
 { (void)k; (void)r; (void)c; (void)o; (void)s; (void)sa; (void)disp; if (out) *out = NULL; rh_log("registry: RegCreateKeyExA(%s) -> refused\n", sub ? sub : ""); return ERROR_ACCESS_DENIED; }
 /* ShellExecute-likes / crash reporter: never spawn processes */
 static BOOL WINAPI my_CreateProcessA(LPCSTR a, LPSTR c, LPSECURITY_ATTRIBUTES p, LPSECURITY_ATTRIBUTES t, BOOL i, DWORD f, LPVOID e, LPCSTR d, LPSTARTUPINFOA si, LPPROCESS_INFORMATION pi)
-{ (void)a; (void)p; (void)t; (void)i; (void)f; (void)e; (void)d; (void)si; (void)pi; rh_log("CreateProcessA(%s) refused (frame %u)\n", c ? c : "", g_frame); SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
+{
+    /* the screenshot 0x430410 hands its pixels to `config.exe -s` (a separate Falcom program, through the mapping
+     * "ys6_win_share") and waits for its done flag: emulated in-process (rh_handles.c rh_config_shot) */
+    if (!a && c && !strcmp(c, "config.exe -s") && rh_config_shot()) {
+        if (pi) { pi->hProcess = pi->hThread = NULL; pi->dwProcessId = pi->dwThreadId = 0; }
+        rh_log("CreateProcessA(%s): emulated (frame %u)\n", c, g_frame);
+        return TRUE;
+    }
+    (void)a; (void)p; (void)t; (void)i; (void)f; (void)e; (void)d; (void)si; (void)pi; rh_log("CreateProcessA(%s) refused (frame %u)\n", c ? c : "", g_frame); SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
 
 /* COM (DirectShow movie playback, FUN_00425d80 / Object_425A10): logged, passed through */
 static HRESULT WINAPI my_CoCreateInstance(REFCLSID c, LPUNKNOWN o, DWORD ctx, REFIID i, LPVOID *out)
@@ -437,11 +445,29 @@ static void __cdecl my_security_init_cookie(void) { G32(0x56c068) = ~G32(0x56c06
 static WNDPROC g_wndproc_orig[4]; static int g_nclass;
 static int g_activated;
 static int g_game_close;   /* WM_CLOSEs retail posted itself (the title's Exit 0x4984d0, the camp menu's Quit 0x41b23f) */
+static int g_synth_keyup;  /* WM_KEYUP VK_SNAPSHOTs rhost posted (the trace's Print Screen) */
+static int g_in_shot;      /* inside the window procedure's Print Screen: my_ClientToScreen */
+void rh_post_snapshot_keyup(void)
+{
+    HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
+    if (O.live || !gw) return;
+    g_synth_keyup++;
+    PostMessageA(gw, WM_KEYUP, VK_SNAPSHOT, (LPARAM)0xC1370001u);
+    rh_log("Print Screen: WM_KEYUP VK_SNAPSHOT posted at frame %u\n", g_frame);
+}
 static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
 {
     switch (m) {
     case WM_ACTIVATEAPP: case WM_ACTIVATE: case WM_NCACTIVATE: case WM_TIMER: case WM_SETFOCUS: case WM_KILLFOCUS:
-    case WM_KEYDOWN: case WM_KEYUP: case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
+    case WM_KEYUP:
+        if (g_synth_keyup && w == VK_SNAPSHOT) {
+            g_synth_keyup--; g_in_shot = 1;
+            LRESULT r = CallWindowProcA(orig, h, m, w, l);
+            g_in_shot = 0;
+            return r;
+        }
+        return DefWindowProcA(h, m, w, l);
+    case WM_KEYDOWN: case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
     case WM_MOUSEMOVE: case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_RBUTTONDOWN: case WM_RBUTTONUP:
     case WM_MBUTTONDOWN: case WM_MBUTTONUP: case WM_MOUSEWHEEL: case WM_SETCURSOR: case WM_NCHITTEST:
     case WM_DISPLAYCHANGE: case WM_DEVICECHANGE: case WM_POWERBROADCAST: case WM_SYSCOMMAND:
@@ -528,6 +554,10 @@ static BOOL WINAPI my_SetWindowPos(HWND hw, HWND after, int x, int y, int cx, in
     if (f0 & SWP_SHOWWINDOW) maybe_activate(hw);
     return r;
 }
+/* quiet runs park the window at -8000: inside the screenshot 0x430410 its client area reads as the screen's top-left
+ * (ClientToScreen = the identity), so the copy of the front buffer stays inside it (at -8000 it read before the surface);
+ * everywhere else the real answer (the window origin 0x4cf230 clamps it — before the device's size is set, to −1) */
+static BOOL WINAPI my_ClientToScreen(HWND hw, LPPOINT pt) { return O.quiet && g_in_shot ? (hw != NULL && pt != NULL) : ClientToScreen(hw, pt); }
 static BOOL WINAPI my_MoveWindow(HWND hw, int x, int y, int w, int h, BOOL rp)
 { if (O.quiet) { x = -8000; y = -8000; } return MoveWindow(hw, x, y, w, h, rp); }
 static BOOL WINAPI my_ShowWindow(HWND hw, int cmd)
@@ -1125,6 +1155,7 @@ int main(int argc, char **argv)
     iat_override("ShowWindow", my_ShowWindow);
     iat_try("SetWindowPos", my_SetWindowPos);
     iat_override("MoveWindow", my_MoveWindow);
+    iat_override("ClientToScreen", my_ClientToScreen);
     iat_override("SetForegroundWindow", my_SetForegroundWindow);
     iat_override("SetFocus", my_SetFocus);
     iat_override("PostMessageA", my_PostMessageA);

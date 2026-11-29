@@ -604,5 +604,5 @@
 {"frame":13382,"keys":[]}
 {"frame":13422,"keys":[75,203]}
 {"frame":13427,"keys":[]}
-{"frame":13433,"keys":[44]}
+# (2026-11-29) the recording ended on the camp menu's Quit Game → Yes (Z at f13433): rhost dropped the WM_CLOSE then; now the game's own WM_CLOSE goes through and retail would exit (writing the ini boss-1 starts from: SaveFileNo / TitleCursorIndex) — the Z is left out, so the run ends on the confirm box as blessed before (the quit itself: quit-menu / quit-title)
 {"frame":13434,"keys":[],"end":1}

@@ -433,8 +433,11 @@ def run_batch(a, runs, tag, fetch=("rhost.log",)):
             scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/{f}", dst, check=False)
         # the AppData retail ends with (config + saves): next to the staged input, never over it
         scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/appdata", os.path.join(bdir, name, "appdata_end"), recursive=True, check=False)
+        # the screenshots retail handed to config.exe (Print Screen 0x430410; rh_handles.c rh_config_shot writes them)
+        scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/screenshot", os.path.join(bdir, name, "screenshot_end"), recursive=True, check=False)
         if name in results:
             results[name]["profile"] = profile_hashes(os.path.join(bdir, name, END_PROFILE_REL))
+            results[name]["screenshots"] = profile_hashes(os.path.join(bdir, name, "screenshot_end")) or None
     print(f"[batch {batch}: {len(runs)} run(s) in {time.time() - t0:.1f}s (-j{a.jobs}) → {bdir}]")
     return batch, bdir, results, out
 
@@ -550,8 +553,8 @@ def cmd_det(a):
     return 0 if not bad else 1
 
 
-# a scenario's expected outcome (expected.json): end frame, RNG position, state hash, D3D stream, AppData profile
-EXPECTED_KEYS = ("frame", "mt", "state_sem", "d3d", "profile")
+# a scenario's expected outcome (expected.json): end frame, RNG position, state hash, D3D stream, AppData profile, screenshots
+EXPECTED_KEYS = ("frame", "mt", "state_sem", "d3d", "profile", "screenshots")   # screenshots: None unless retail took one
 
 
 def cmd_corpus(a):

@@ -423,7 +423,7 @@ static HRESULT WINAPI dev_UpdateTexture(V, ftex_t *s, ftex_t *d)
 }
 static HRESULT WINAPI dev_GetRenderTargetData(V, fsurf_t *s, fsurf_t *d)
 { (void)v; if (!s || !d) return D3DERR_INVALIDCALL; copy_rect(d, NULL, s, NULL); return D3D_OK; }
-static HRESULT WINAPI dev_GetFrontBufferData(V, UINT sc, fsurf_t *d) { (void)v; (void)sc; (void)d; return D3D_OK; }
+static HRESULT WINAPI dev_GetFrontBufferData(V, UINT sc, fsurf_t *d) { (void)v; (void)sc; if (!d) return D3DERR_INVALIDCALL; memset(d->bits, 0, d->bytes); return D3D_OK; }   /* black, as the real-device proxy's (rh_d3dpx.c) */
 static HRESULT WINAPI dev_SetRenderTarget(V, DWORD i, fsurf_t *s)
 { if (i >= 4 || (!i && !s)) return D3DERR_INVALIDCALL; obj_bind((fobj_t *)s); obj_unbind((fobj_t *)v->rt[i]); v->rt[i] = s; return D3D_OK; }
 static HRESULT WINAPI dev_GetRenderTarget(V, DWORD i, IDirect3DSurface9 **o)
