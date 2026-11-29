@@ -21,20 +21,21 @@ original game are granted).
 *Frames from the agent-played campaign, captured from the verification host replaying the recorded runs. **Video clips,
 the route so far and the surprises found along the way: [the campaign showcase](https://claude.ai/artifact/B2F5T2fEG7m6FqUptBAoLH).***
 
-## Status (2026-11-28): the port runs inside the original, not yet on its own
+## Status (2026-11-29): the standalone runs, nightly builds are out
 
+- **A standalone exe that runs none of the original's code.** `diorama-standalone.exe` takes only the data sections of
+  your own `ys6_win_dx9.exe` (the Steam build, checked by hash) and the archives; every instruction it executes is the
+  port. Download the rolling **[nightly](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**, drop it
+  beside your `ys6_win_dx9.exe`, run it. It is verified test by test: content the tests don't reach yet (today: the story
+  past the Romun Fleet) may stop with "reached retail code at …"; please report the address with the log.
 - **Agents are playing the game end to end.** Driver agents play retail Ys VI with no human input, picking the route and
-  upgrades from walkthroughs. Legs 2–11 are done: 708,771 frames (about 3 h 17 min of play), from the first boss through
-  Ud-Meiyu, Gaposdhala, Piana-Pius, Noodollon and Orjugan to the Zemeth Sanctum, Adol at level 36. Every leg becomes a
-  regression test.
-- **1,363 port functions run in place of the original**, and on all 24 tests the game still ends in exactly the same
-  state as pure retail: same frame count, random-number state, memory state hash and every Direct3D call.
-- **The standalone runs (2026-11-29).** `diorama-standalone.exe` plays the game with none of the original's code: it
-  takes only the data sections of your own `ys6_win_dx9.exe` (code range filled with traps, every entry a jump into the
-  port) and runs on the real platform. On the test machine it boots through the logo movie and the title into a new
-  game; the 24 recorded tests replay in this mode with the same end states as the original. Not released yet: the
-  release gate also proves the binary carries none of the original's bytes, and today it still embeds data tables
-  transcribed into the sources (being moved to run-time reads of your own copy).
+  upgrades from walkthroughs. Legs 2–12 are done: 813,568 frames (about 3 h 46 min of play), from the first boss through
+  Ud-Meiyu, Gaposdhala, Piana-Pius, Noodollon, Orjugan and Lanaluna to the Romun Fleet, Adol at level 39. Every leg
+  becomes a regression test.
+- **29 tests, three ways, one result.** Each replays to exactly the same end state (frame count, random-number state,
+  memory state hash, every Direct3D call) under pure retail, under the *hybrid* (1,769 port functions swapped into the
+  original) and under the standalone (zero original code). A static proof checks the shipped binary carries no window
+  of the original's code or data.
 
 **Single source of truth for the port's status: [`docs/STATUS.md`](docs/STATUS.md)**. It is generated from the source
 (function and byte coverage, open shortcuts) together with the current front of work. Supporting pages:
