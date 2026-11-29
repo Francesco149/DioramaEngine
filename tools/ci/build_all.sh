@@ -11,6 +11,8 @@ step "asset gate";                      dev python3 tools/ci/no_proprietary_byte
 # the product's static proof (tools/standalone/prove_no_retail_code.py): the checks that need no game file — the retail-bytes
 # and image checks need the user's exe and run where the corpus runs (rhost.py corpus --check --standalone → the gate record)
 step "standalone proof (no-game part)"; dev python3 tools/standalone/prove_no_retail_code.py --no-game
+# src/retail_data.h's tables: the host exe's transcriptions = the bytes at their retail VAs (skips without the game exe)
+step "retail tables (host transcriptions)"; dev python3 tools/standalone/check_retail_tables.py
 step "host unit suite (ASan/UBSan)";    dev make -C tests run -j16
 step "derived status fresh";            dev python3 tools/gen_port_ledger.py --check
 printf '\n\033[32m✓ ALL BUILDS + TESTS GREEN\033[0m\n'

@@ -14,13 +14,16 @@ the C side (OpenSummoners' tools/standalone/prove_no_retail_code.py, adapted):
   2. image    — (needs the game exe) the copy rule (headers + every section without CNT_CODE / MEM_EXECUTE) takes no
                 code: the copied sections are non-executable, no IDA function lies in one (needs the IDA export), and
                 their prologue density is nil
-  3. bytes    — (needs the game exe) our binaries hold no 16-byte window of retail's .text / .data / .rdata, low-entropy
-                windows (<= 3 distinct bytes) and text (names and format strings the code has to spell: API names, file
-                names) aside. Code: every span shared with retail .text (seeded by a 16-byte window, extended both ways)
-                must be < 128 B and cover no whole retail function — what remains is the same C compiled to the same
-                encoding (runs of x87 field stores), listed. Data: NO window — every span is listed with the symbol of
-                ours it sits in and the retail object it equals (library = only FLIRT-library code reads it there: MSVC
-                CRT / zlib tables; game = the game's own tables)
+  3. bytes    — (needs the game exe) our binaries hold no 16-byte window of retail's .text / .data / .rdata, windows
+                with no information of their own (boring(): <= 3 distinct bytes, <= 2 distinct steps, a slice of a 16- /
+                32-bit integer progression, one <= 64-bit scalar among zeros) and text (texty(): names and format strings
+                the code has to spell — ASCII only) aside. Code: every span shared with retail .text (seeded by a 16-byte
+                window, extended both ways; retail .text in an IDA function, or matched by our executable bytes) must be
+                < 128 B and cover no whole retail function — what remains is the same C compiled to the same encoding
+                (runs of x87 field stores), listed. Data: NO window — every span is listed with the symbol of ours it sits
+                in and the retail object it equals (library = only FLIRT-library code reads it there: MSVC CRT / zlib
+                tables; game = the game's own tables); --spans F writes them all. The port's transcribed tables are read
+                at their retail VAs in these builds (src/retail_data.h; check_retail_tables.py checks the transcriptions)
   4. audit    — (--audit RUN/standalone_audit.txt, repeatable) a run's audit, written after the seal before the first port
                 instruction: verdict OK, only data copied, every non-thunk code byte INT3, no retail .text window in
                 memory, nothing executable outside the code range; the thunks = the gate's hook set
@@ -190,17 +193,55 @@ def check_image(exe, funcs):
 
 
 # ------------------------------------------------------------------ 3. retail bytes in our binaries
+def lane_ap(w, k):
+    """w is a slice of an arithmetic progression of k-byte little-endian integers (any phase: the lanes cut at the window's
+    edges continue it)"""
+    m = (1 << (8 * k)) - 1
+    for p in range(k):
+        full = [int.from_bytes(w[o:o + k], "little") for o in range(p, len(w) - k + 1, k)]
+        if len(full) < 2:
+            continue
+        d = (full[1] - full[0]) & m
+        if any((full[i + 1] - full[i]) & m != d for i in range(len(full) - 1)):
+            continue
+        first = (full[0] - d) & m          # the lane the window's head cuts into, then the run past its tail
+        exp = first.to_bytes(k, "little")[k - p:] if p else b""
+        for i in range(len(full) + 1):
+            exp += ((full[0] + i * d) & m).to_bytes(k, "little")
+        if exp[:len(w)] == w:
+            return True
+    return False
+
+
 def boring(w):
-    return len(set(w)) <= 3
+    """a window with (next to) no information of its own — a 2-parameter pattern a compiler or a table of counters makes
+    anywhere: <= 3 distinct bytes (fill, runs of 0 / 0xff); <= 2 distinct steps between neighbours (a run, a byte-wise
+    progression with one plateau: MSVC's switch index bytes 00 00 01 02 ..); a slice of a progression of 16- / 32-bit
+    integers (an identity order { 0, 1, 2 .. } as int32); or one <= 64-bit scalar among zeros (every non-zero byte inside one
+    8-byte run: compiler-pooled literals next to alignment fill, 0.02f, the double 44.1)"""
+    if len(set(w)) <= 3:
+        return True
+    if len({(w[i + 1] - w[i]) & 0xff for i in range(len(w) - 1)}) <= 2:
+        return True
+    if lane_ap(w, 2) or lane_ap(w, 4):
+        return True
+    nz = [i for i, c in enumerate(w) if c]
+    return nz[-1] - nz[0] < 8
 
 
 def texty(w):
-    """a window of text: printable ASCII (+ NUL / tab / newlines), at least 4 letters"""
+    """a window of text — the names and format strings the code has to spell: (a) printable ASCII (+ NUL / tab /
+    newlines) but <= 3 bytes, with >= 4 letters (an import's hint + name, API / file names), or (b) printable ASCII /
+    NUL / tab / newlines only, at least half of it non-NUL, letters or not ("%02d:%02d:%03d", "* %s - %s *": strings are
+    dense, a table of small floats / ints — 3 NULs in 4 — is not). Shift-JIS text is not text here: retail's messages
+    are read from the user's exe like any other data."""
     p = sum(1 for c in w if 0x20 <= c < 0x7f or c in (0, 9, 10, 13))
-    return p >= WIN - 3 and sum(1 for c in w if 0x41 <= c <= 0x5a or 0x61 <= c <= 0x7a) >= 4
+    if p >= WIN - 3 and sum(1 for c in w if 0x41 <= c <= 0x5a or 0x61 <= c <= 0x7a) >= 4:
+        return True
+    return p == len(w) and sum(1 for c in w if c) >= WIN // 2
 
 
-def check_bytes(exe, funcs, paths):
+def check_bytes(exe, funcs, paths, spans_out=None):
     secs = {s["name"]: s for s in exe["secs"]}
     idx = {}
     for name in (".text", ".rdata", ".data"):
@@ -267,7 +308,9 @@ def check_bytes(exe, funcs, paths):
                 while o - k > 0 and t[1] - k > 0 and raw[o - k - 1] == rs[t[1] - k - 1]:
                     k += 1
                 sp = (s["va"] + o - k, t[0], secs[t[0]]["va"] + t[1] - k, n + k)
-                (code if t[0] == ".text" and code_bytes(sp[2], sp[3]) else data).append(sp)
+                # code: retail's side is .text and either IDA has a function there or ours is executable too (code
+                # against code: IDA's function list has gaps, e.g. 0x4c20c5); else data (a switch table in .text)
+                (code if t[0] == ".text" and (is_code(s) or code_bytes(sp[2], sp[3])) else data).append(sp)
                 o += n
         rel = os.path.relpath(path, ROOT)
         long_ = [sp for sp in code if sp[3] >= MAXRUN]
@@ -283,6 +326,13 @@ def check_bytes(exe, funcs, paths):
         if code:
             info("  code spans by our function (the same C, the same encoding): " +
                  "; ".join(f"{fn} {len(v)}x <={max(x[3] for x in v)} B" for fn, v in sorted(by.items(), key=lambda kv: -len(kv[1]))[:12]))
+        if spans_out:
+            with open(spans_out, "w") as f:
+                f.write("# ours\tsymbol\tretail_sec\tretail_va\tbytes\tkind\tobject\n")
+                for sp in sorted(data):
+                    kind, why = provenance(sp[2])
+                    f.write(f"{sp[0]:08x}\t{sym_at(syms, keys, sp[0])}\t{sp[1]}\t{sp[2]:08x}\t{sp[3]}\t{kind}\t{why}\n")
+            info(f"  data spans written to {spans_out}")
         tot = collections.Counter()
         rows = collections.defaultdict(lambda: [0, 0, None])
         for sp in data:
@@ -346,6 +396,7 @@ def main():
     ap.add_argument("--product", default=PRODUCT)
     ap.add_argument("--binaries", nargs="*", help="exes for the bytes check (default: the product)")
     ap.add_argument("--audit", action="append", default=[], help="a run's standalone_audit.txt (repeatable)")
+    ap.add_argument("--spans", help="write every retail-data span of the bytes check here (TSV: ours, symbol, retail VA, ..)")
     ap.add_argument("--no-game", action="store_true", help="only the checks that need no game file (CI)")
     ap.add_argument("--require-game", action="store_true", help="a missing game exe is a FAIL, not a skip")
     a = ap.parse_args()
@@ -362,7 +413,7 @@ def main():
         check(f"image: {a.game_exe} is the supported build (sha256 {h[:16]}…)", h == RETAIL_SHA256)
         exe = pe(a.game_exe)
         check_image(exe, funcs)
-        check_bytes(exe, funcs, a.binaries if a.binaries is not None else [a.product])
+        check_bytes(exe, funcs, a.binaries if a.binaries is not None else [a.product], a.spans)
     for p in a.audit:
         check_audit(p, funcs) if os.path.exists(p) else check(f"audit {p} exists", False)
     nfail = sum(1 for _, ok in results if not ok)

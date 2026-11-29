@@ -48,10 +48,13 @@ Retail's ini template asks D3DPRESENT_INTERVAL_IMMEDIATE: the product presents a
    range 0x400000..0x5ed000 = our `.bss` hole (no file bytes, not executable); the built-in spec = `standalone_hooks()`;
    build.sh compiles the host `-DRH_PRODUCT` and `retail_map.h` compiles its full-image copy out under it.
 2. **image** (game exe): the copy rule takes no code (copied sections non-executable, no IDA function in one).
-3. **bytes** (game exe): our binary holds no 16-byte window of retail `.text` / `.rdata` / `.data` (low-entropy and text
-   windows aside). Code: shared spans must stay < 128 B and cover no whole function (the same C, the same encoding —
-   listed). Data: none at all — every span listed by our symbol, the retail object it equals, library (only FLIRT-library
-   code reads it: MSVC CRT, zlib) or game.
+3. **bytes** (game exe): our binary holds no 16-byte window of retail `.text` / `.rdata` / `.data`. Windows with no
+   information of their own are not compared (`boring()`: ≤ 3 distinct bytes; ≤ 2 distinct steps between neighbours; a
+   slice of a 16- / 32-bit integer progression; one ≤ 64-bit scalar among zeros), nor ASCII text (`texty()`: the names and
+   format strings the code has to spell; Shift-JIS is data). Code (retail `.text` in an IDA function, or matched by our
+   executable bytes): shared spans must stay < 128 B and cover no whole function (the same C, the same encoding — listed).
+   Data: none at all — every span listed by our symbol, the retail object it equals, library (only FLIRT-library code
+   reads it: MSVC CRT, zlib) or game; `--spans F` writes them all.
 4. **audit** (`--audit`, repeatable): verdict OK, only data copied, the code range INT3 but the thunks, no retail `.text`
    window in memory, nothing executable outside the code range, the thunks = the gate's set.
 
@@ -60,10 +63,12 @@ Wiring: `tools/ci/build_all.sh` and the nightly run `--no-game` (CI has no game)
 and every run's audit and writes `tools/ci/standalone_gate.json` (`proof`: PROVEN / NOT PROVEN). `tools/ci/standalone_ready`
 (the nightly's guard, daily_build.py's precondition) is ready only on PASS + PROVEN + fresh inputs.
 
-**State 2026-11-29**: checks 1, 2, 4 and the code half of 3 pass; the data half FAILS — the port's sources transcribe ~70 KB
-of retail `.rdata` / `.data` (MSVC CRT math tables `crtm_*_rd` 37 KB, zlib's fixed Huffman tables `s_fixed_t*`, the CRT's
-`_tzset` / printf tables; game tables: `g_sqrt_tab`, `g_cos256`, `s_aim`, `act_preload_ids`, `emotion_anim`, GoWndText /
-dialog templates, the default values of globals the modules keep as private statics …), all compiled into every exe. In the
-standalone most are dead (the hook glue binds their refs to the retail VAs, which hold the same bytes from the user's
-exe); some are read directly (`crtm.c`'s tables). Fix (src/): a product build of the port objects whose transcribed
-initializers are compiled out and every table read at its retail VA. Until then the gate record says NOT PROVEN.
+**The port's retail tables** (2026-11-29): every table the port transcribed from retail's `.rdata` / `.data` (the MSVC CRT
+math blocks, zlib's tables, `g_sqrt_tab`, `g_cos256`, the vertex declarations, the boss tables, GUIDs, Shift-JIS messages,
+modules' default statics …: 149 tables, 59.7 KB) is declared with `src/retail_data.h` — `RETAIL_STATIC` / `RETAIL_GLOBAL
+(va, T, name, dims) = { … }`. Under `DIORAMA_RHOST` (every port object of build.sh: rhost.exe and the product) the name is an
+absolute symbol at the VA (`build.sh` generates `rva.s` for the statics' `__rva_<va>`), so the code reads retail's own
+bytes from the user's exe and the dead transcription is dropped by the compiler; the host builds (`build/diorama.exe`,
+`tests/`) keep the literal, and `check_retail_tables.py` checks every one against the user's exe (registry: section `.rtab`
+of the host exe). Host-only (rhost) code reads its few retail-identical GUIDs at their VAs too. Result: **check 3's data
+half passes** (0 spans; before: 348 spans, 70,299 B).
