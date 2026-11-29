@@ -39,6 +39,7 @@ typedef struct {
     uint32_t dump_at[16]; int n_dump;
     uint32_t shot_at[64]; int n_shot; uint32_t shot_every, shot_from;
     uint32_t hash_every;        /* log state hash every N frames (0 = only at end) */
+    uint64_t expect_sem; int has_expect_sem;   /* --expect-sem H: the end's state_sem ≠ H ⇒ state_mismatch.rhs (a flake's dump) */
     uint32_t log_every;         /* status line every N frames */
     uint32_t tail;              /* frames after the last trace entry */
     int realtime;               /* pace Presents at 60 Hz wall clock (human play) */
@@ -140,6 +141,7 @@ HANDLE rh_handle_fake(HANDLE real);   /* register a real handle, get the fake re
 /* rh_state.c */
 typedef struct { uint64_t full, semantic; uint32_t masked, ranges, bytes; } rh_hash_t;
 void rh_state_hash(rh_hash_t *h);
+void rh_state_blocks_log(void);           /* the end's per-block semantic hashes (STATE-BLOCKS lines) */
 int  rh_state_dump(const char *path);
 void rh_state_volatile_add(uint32_t va);
 void rh_state_ext_report(void);

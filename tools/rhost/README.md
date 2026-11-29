@@ -97,6 +97,12 @@ Residual run-to-run differences: slots holding system-DLL/COM pointers and copie
 window handle, listed in `volatile.dx9.txt` (calibrated by `rhost.py det SCEN --calibrate`,
 masked in `state_sem` by ADDRESS; `state_full` hashes every byte).
 
+**A flake that can't be re-run (2026-11-29):** every run ends with `STATE-BLOCKS lo hi step h…` lines (the semantic hash
+per 4 KB of .data, per 64 KB of the arena). `corpus --check` passes each run its expected `state_sem` (`--expect-sem`): a
+run that ends elsewhere logs `STATE-MISMATCH` and writes its own `state_mismatch.rhs` (fetched); a passing run's blocks are
+kept in `$DIORAMA_EPHE/state-blocks/<scen>/<sem>.log`, and a regression prints the blocks that differ from them.
+`rhost.py diff A/rhost.log B/rhost.log` compares two runs' blocks. `det SCEN --standalone` = the standalone gate's runs.
+
 **Stable across rhost rebuilds:** anything retail may point at that rhost owns lives at a fixed VA
 — fake COM objects and the command line / environment (`rh_fixed_alloc`, 0x5f080000), host code
 retail keeps the address of (the CRT caches `EncodePointer`/`DecodePointer` per thread:

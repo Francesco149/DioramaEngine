@@ -797,6 +797,12 @@ static void finish(const char *why)
     rh_log("%s\n", hs);
     if (O.log_ext) rh_state_ext_report();
     rh_hash_t h; rh_state_hash(&h);
+    rh_state_blocks_log();
+    if (O.has_expect_sem && h.semantic != O.expect_sem) {   /* a run that can't be re-run on demand (a flake): keep its state */
+        rh_log("STATE-MISMATCH expected sem=%016llx got %016llx: dump state_mismatch.rhs\n",
+               (unsigned long long)O.expect_sem, (unsigned long long)h.semantic);
+        dump_now("mismatch");
+    }
     LARGE_INTEGER q; QueryPerformanceCounter(&q);
     double ms = (q.QuadPart - g_t0.QuadPart) * 1000.0 / g_qf.QuadPart;
     uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
@@ -888,7 +894,7 @@ static VOID WINAPI my_ExitProcess(UINT code) { g_exit_code = code; if (!g_finish
 static void usage(void)
 {
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
-                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--hash-every N]\n"
+                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--hash-every N] [--expect-sem HEX]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--standalone | --standalone-survey --funcs F [--survey-cap N]] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
                     "  [--d3d-stream] [--d3d-log F[-F]] [--crtcheck N]\n"
@@ -921,6 +927,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--shot-every")) O.shot_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--shot-from")) O.shot_from = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--hash-every")) O.hash_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--expect-sem")) { O.expect_sem = strtoull(ARG(), 0, 16); O.has_expect_sem = 1; }
         else if (!strcmp(a, "--log-every")) O.log_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--tail")) O.tail = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--hook")) {   /* @FILE: the spec read from a file (the command line caps at 32 K) */

@@ -106,6 +106,32 @@ void rh_state_hash(rh_hash_t *h)
     h->full = f; h->semantic = s; h->masked = masked; h->ranges = (uint32_t)n; h->bytes = bytes;
 }
 
+/* the semantic hash per block, logged at the end (`STATE-BLOCKS`): a run whose state_sem differs from another's shows
+ * WHERE without a dump (a rare flake can't be re-run with one): .data in 4 KB blocks, the arena in 64 KB blocks; one
+ * line per range "STATE-BLOCKS lo hi step h0 h1 …" (32-bit FNV-1a of the masked dwords; volatile slots masked) */
+void rh_state_blocks_log(void)
+{
+    static uint32_t r[MAXR][2];
+    static char line[1 << 16];
+    int n = state_ranges(r);
+    for (int i = 0; i < n; i++) {
+        const uint32_t step = i ? 0x10000u : 0x1000u;
+        int k = snprintf(line, sizeof line, "STATE-BLOCKS %08x %08x %x", r[i][0], r[i][1], step);
+        for (uint32_t b = r[i][0]; b < r[i][1] && k < (int)sizeof line - 16; ) {
+            uint32_t e = (b & ~(step - 1)) + step; if (e > r[i][1]) e = r[i][1];
+            uint32_t s = 2166136261u;
+            for (const uint32_t *p = (const uint32_t *)(uintptr_t)b; p < (const uint32_t *)(uintptr_t)e; p++) {
+                uint32_t v = *p;
+                if (g_nvol && is_vol((uint32_t)(uintptr_t)p)) v = 0x9e3779b9u;
+                s ^= v; s *= 16777619u;
+            }
+            k += snprintf(line + k, sizeof line - k, " %08x", s);
+            b = e;
+        }
+        rh_log("%s\n", line);
+    }
+}
+
 int rh_state_dump(const char *path)
 {
     static uint32_t r[MAXR][2];

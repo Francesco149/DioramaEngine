@@ -43,6 +43,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import glob
 import os
 import re
 import shlex
@@ -75,6 +76,7 @@ INI_REL = os.path.join(PROFILE_REL, "ys6_win.ini")
 END_PROFILE_REL = os.path.join("appdata_end", "FALCOM", "ys6_win")
 # scenario profiles: the FALCOM\ys6_win tree each scenario ends with, for scenarios that start from it
 PROFILES = os.environ.get("RHOST_PROFILES", os.path.join(EPHE, "profiles"))
+STATE_BLOCKS = os.path.join(EPHE, "state-blocks")   # <scen>/<state_sem>.log: a passing run's STATE-BLOCKS lines (corpus --check)
 sys.path.insert(0, HERE)
 
 
@@ -387,6 +389,8 @@ def make_batch(a, runs, tag):
         if getattr(a, "funcs_file", None):
             shutil.copy(a.funcs_file, os.path.join(rdir, "funcs_in.txt"))
         args = rhost_args(a, run_win, trace_win, ed)
+        if (getattr(a, "expect_sem", None) or {}).get(name):   # a mismatching end dumps itself (state_mismatch.rhs)
+            args += ["--expect-sem", a.expect_sem[name]]
         if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file
             i = args.index("--hook") + 1
             open(os.path.join(rdir, "hooks_in.txt"), "w").write(args[i])
@@ -515,8 +519,14 @@ def cmd_det(a):
     else:
         tr, save, ed = scenario_inputs(a.scenario)
     a.dump_at = (a.dump_at + ",end") if a.dump_at else "end"
+    if getattr(a, "standalone", False):   # the standalone gate's set (as corpus --standalone): no retail code
+        if a.hook:
+            raise SystemExit("--standalone carries its own hook set (standalone_hooks()): drop --hook")
+        a.hook = ",".join("replace:" + h for h in standalone_hooks())
+        a.funcs_file = write_funcs(a.edition)
     runs = [(f"r{i}", tr, save, ed) for i in range(a.n)]
-    batch, bdir, res, out = run_batch(a, runs, "det-" + os.path.basename(a.scenario), fetch=("rhost.log", "state_end.rhs", "d3d_*.txt"))
+    batch, bdir, res, out = run_batch(a, runs, ("det-sa-" if getattr(a, "standalone", False) else "det-") + os.path.basename(a.scenario),
+                                      fetch=("rhost.log", "state_end.rhs", "d3d_*.txt"))
     print_results(res, [r[0] for r in runs])
     base = os.path.join(bdir, "r0", "state_end.rhs")
     bad, learned = 0, set()
@@ -568,9 +578,12 @@ def cmd_corpus(a):
             raise SystemExit("--standalone carries its own hook set (standalone_hooks()): drop --hook")
         a.hook = ",".join("replace:" + h for h in standalone_hooks())
         a.funcs_file = write_funcs(a.edition)
+    if a.check:   # every run knows its expected end: a flake (state only, can't be re-run on demand) keeps its own dump
+        a.expect_sem = {n: json.load(open(os.path.join(SCEN, n, "expected.json"))).get("state_sem")
+                        for n in names if os.path.exists(os.path.join(SCEN, n, "expected.json"))}
     batch, bdir, res, out = run_batch(a, runs, "corpus-standalone" if getattr(a, "standalone", False) else "corpus",
                                       fetch=("rhost.log",) + (("gates.txt", "standalone_audit.txt") if getattr(a, "standalone", False) else ())
-                                      + (("state_*.rhs",) if a.dump_at else ()))
+                                      + (("state_*.rhs",) if a.dump_at else ("state_mismatch*.rhs",) if a.check else ()))
     print_results(res, names)
     if getattr(a, "standalone", False):
         fns = Funcs(a.edition)
@@ -601,6 +614,9 @@ def cmd_corpus(a):
             if diff:
                 bad += 1
                 print(f"  REGRESSION {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
+                state_regression_hint(n, bdir, exp, got)
+            else:
+                keep_state_blocks(n, bdir, got.get("state_sem"))
     for n in names:
         ref = trace_header(os.path.join(SCEN, n, "trace.jsonl"))["savefile"] or ""
         if ref.startswith("@scenario:") and ref[len("@scenario:"):] in changed:
@@ -611,6 +627,30 @@ def cmd_corpus(a):
             standalone_record(a, names, bdir)
         return 1 if bad else 0
     return 0 if done == len(names) else 1
+
+
+def keep_state_blocks(n, bdir, sem):
+    """a passing run's STATE-BLOCKS → $DIORAMA_EPHE/state-blocks/<scen>/<sem>.txt (the reference a later flake is diffed with)"""
+    log = os.path.join(bdir, n, "rhost.log")
+    if not sem or not os.path.exists(log):
+        return
+    lines = [l for l in open(log, errors="replace") if l.startswith("STATE-BLOCKS ")]
+    if lines:
+        os.makedirs(os.path.join(STATE_BLOCKS, n), exist_ok=True)
+        open(os.path.join(STATE_BLOCKS, n, sem + ".log"), "w").write("".join(lines))
+
+
+def state_regression_hint(n, bdir, exp, got):
+    """a state-only regression (frame / rng / D3D stream equal): where the end states differ, from the kept reference"""
+    ref = os.path.join(STATE_BLOCKS, n, f"{exp.get('state_sem')}.log")
+    log = os.path.join(bdir, n, "rhost.log")
+    if os.path.exists(ref) and os.path.exists(log) and state_blocks(log):
+        A, B = state_blocks(ref), state_blocks(log)
+        d = sorted(k for k in set(A) | set(B) if A.get(k) != B.get(k))
+        print(f"    state differs in {len(d)} block(s) (.data 4 KB, arena 64 KB) vs {ref}: " + " ".join(f"{k:08x}" for k in d[:16]))
+    dumps = glob.glob(os.path.join(bdir, n, "state_mismatch*.rhs"))
+    if dumps:
+        print(f"    its end dump: {dumps[0]} — diff with a passing run's (rhost.py run {n} --dump-at end; rhost.py diff A B)")
 
 
 def standalone_record(a, names, bdir):
@@ -1064,7 +1104,30 @@ def cmd_coverage(a):
     print(f"→ {bdir}/coverage_union.tsv")
 
 
+def state_blocks(log):
+    """a run's STATE-BLOCKS lines (rh_state_blocks_log) → {block VA: hash}"""
+    out = {}
+    for l in open(log, errors="replace"):
+        if l.startswith("STATE-BLOCKS "):
+            f = l.split()
+            lo, hi, step = int(f[1], 16), int(f[2], 16), int(f[3], 16)
+            b = lo
+            for h in f[4:]:
+                out[b] = h
+                b = (b & ~(step - 1)) + step
+    return out
+
+
 def cmd_diff(a):
+    if a.a.endswith(".log") and a.b.endswith(".log"):   # two runs' rhost.log: where their end states differ (no dumps needed)
+        A, B = state_blocks(a.a), state_blocks(a.b)
+        if not A or not B:
+            raise SystemExit("no STATE-BLOCKS lines (a run from before rh_state_blocks_log?)")
+        diff = sorted(k for k in set(A) | set(B) if A.get(k) != B.get(k))
+        for k in diff[:a.show]:
+            print(f"  block {k:08x}: {A.get(k, '-')} vs {B.get(k, '-')}")
+        print(f"{len(diff)} differing block(s) of {len(A)}")
+        return 1 if diff else 0
     import rhs
     rows = rhs.diff(a.a, a.b, show=a.show)
     print(f"{len(rows)} differing dwords")
@@ -1210,7 +1273,9 @@ def main():
     p = sub.add_parser("run"); p.add_argument("scenarios", nargs="+"); common(p); p.set_defaults(fn=cmd_run)
     p = sub.add_parser("boot"); common(p); p.set_defaults(fn=cmd_boot)
     p = sub.add_parser("det"); p.add_argument("scenario"); p.add_argument("-n", type=int, default=3)
-    p.add_argument("--calibrate", action="store_true"); common(p); p.set_defaults(fn=cmd_det)
+    p.add_argument("--calibrate", action="store_true")
+    p.add_argument("--standalone", action="store_true", help="the standalone gate's runs (retail's data only, standalone_hooks())")
+    common(p); p.set_defaults(fn=cmd_det)
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
     p.add_argument("--check", action="store_true")
     p.add_argument("--standalone", action="store_true", help="retail's DATA only (no retail code): the standalone gate (docs/plans/standalone.md)")
