@@ -9,11 +9,10 @@
  * movie's texture locks flagged through rh_movie_lock: rh_d3dpx.c leaves its uploads unhashed). One gate: _mbsrchr in the
  * open. _com_issue_error (a C++ throw): fatal. The credits roll's update 0x40bfc0 (the pump's gate and the roll's 20 ms
  * timer callback 0x40c070 land on its entry) and the release thunk 0x425d70 (a 5-byte jmp into 0x425980) hooked too; the
- * roll's end 0x40bda0 (unported) is 0x40bfc0's tail jmp at 0x40c063: gated at 0x40bfc0's own entry ESP (GC_MVCRED) — the
- * gate's return address in the caller's return slot meanwhile, put back after (entered off retail's stack: a plain call). */
+ * roll's end 0x40bda0 (0x40bfc0's tail jmp at 0x40c063, GC_MVCRED) is ported: rh_gcredits.inc binds cred_end. */
 #include "gmovie.h"
 extern volatile int rh_movie_lock;
-static long g_mvg[2];
+static long g_mvg[1];
 #define U(x) ((uint32_t)(uintptr_t)(x))
 static uint32_t mv_ctx(int kind, const char *what)
 {
@@ -28,15 +27,6 @@ static unsigned char *b_mv_cut(const unsigned char *s, unsigned c)   /* 0x426910
     return (unsigned char *)(uintptr_t)gate_call(0x4f71f6u, mv_ctx(GC_MV_OPEN, "0x426910 → 0x4f71f6") - 0x350u + 8u, 0, a, 2);
 }
 static void b_mv_raise(HRESULT hr) { rh_fatal("gmovie: _com_issue_error(%08lx) (0x522350: a C++ throw)", (unsigned long)hr); }
-static void b_mv_cred_end(void)                                       /* 0x40c063 jmp 0x40bda0 (its callee's entry = 0x40bfc0's) */
-{
-    const uint32_t e = mv_ctx(GC_MVCRED, "0x40c063 → 0x40bda0"), ret = G32(e);
-    g_mvg[1]++;
-    if (e < RETAIL_STACK_LO) { ((void (*)(void))(uintptr_t)0x40bda0u)(); return; }   /* entered off retail's stack (the roll's
-                                       * timer fired under a port frame): our own frames lie below e — a plain call */
-    gate_call(0x40bda0u, e + 4u, 0, NULL, 0);
-    G32(e) = ret;
-}
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
 static void gmovie_bind(void)
 {
@@ -49,7 +39,6 @@ static void gmovie_bind(void)
     c->op_exe = IAT(__typeof__(*c->op_exe), 0x52b270u);
     c->op_cut = b_mv_cut;
     c->op_wide = IAT(__typeof__(*c->op_wide), 0x52b200u);
-    c->cred_end = b_mv_cred_end;
     c->cur_set = IAT(__typeof__(*c->cur_set), 0x52b390u);
     gmovie_refs *r = &g_gmovie;
     r->play_bgm = (const uint8_t *)(uintptr_t)0x5676aau;
@@ -125,5 +114,5 @@ static void gmovie_note(void)
     if (H[H_MV_FIRST].mode != 2) return;
     rh_log("hook-note gmovie: retail-entered:");
     for (int i = 0; i <= H_MV_LAST - H_MV_FIRST; i++) if (g_mvh[i]) rh_log(" %s %ld;", H[H_MV_FIRST + i].name, g_mvh[i]);
-    rh_log("\nhook-note gmovie gated: 0x426910 → 0x4f71f6 %ld, 0x40c063 → 0x40bda0 %ld\n", g_mvg[0], g_mvg[1]);
+    rh_log("\nhook-note gmovie gated: 0x426910 → 0x4f71f6 %ld\n", g_mvg[0]);
 }

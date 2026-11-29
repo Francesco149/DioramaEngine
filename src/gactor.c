@@ -9,6 +9,9 @@
 #include "gacttick.h"
 #include "gactpl.h"
 #include "gaistep.h"
+#include "gcast.h"
+#include "crandom.h"
+#include "crt.h"
 #include "geffect.h"
 #include "genemy.h"
 #include "ghit.h"
@@ -27,9 +30,10 @@ static uint32_t s_fx_guard;
 static float s_fx_scale[3], s_clamp[4];
 static uint32_t s_light_once;
 static float s_light_rgba[4];
-static int32_t s_boss_on;
+static int32_t s_boss_on, s_busy_a, s_busy_b, s_face_on;
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
-                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba, 0, &s_boss_on };
+                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba, 0, &s_boss_on, &s_busy_a, &s_busy_b,
+                         &s_face_on };
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
@@ -42,7 +46,7 @@ gactor_calls g_gactor_calls = { ai_die, p_mot, p_cone, enemy_ai_at, ai_prestep, 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* the template states (generated from the IDA listing: each state's update byte-identical to its form's reference —
- * state 3 / 6 / 62 / 71 / 27 / 20 / 41 / 61 / 37 / 47 — but for its call targets; rhost checks the bytes at start-up) */
+ * state 3 / 6 / 62 / 71 / 27 / 20 / 41 / 61 / 37 / 47 / 46 — but for its call targets; rhost checks the bytes at start-up) */
 const gactor_shell g_actor_shells[AS_N] = {
     {  3, AS_STD, 0x45ed60u, 0x45e990u }, /* FUN_0045ed60 */
     {  4, AS_STD, 0x45f170u, 0x45ee60u }, /* FUN_0045f170 */
@@ -87,6 +91,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 43, AS_NOAI, 0x456d60u, 0 },         /* FUN_00456d60 */
     { 44, AS_STD, 0x4695d0u, 0x469480u }, /* FUN_004695d0 */
     { 45, AS_STD, 0x469ab0u, 0x4696d0u }, /* FUN_00469ab0 */
+    { 46, AS_ZMIN, 0x46adf0u, 0x469bb0u }, /* FUN_0046adf0 */
     { 47, AS_SNAP8, 0x46b650u, 0x46af10u }, /* FUN_0046b650 */
     { 48, AS_STD, 0x456e50u, 0x455f70u }, /* FUN_00456e50 */
     { 49, AS_STD, 0x46c1f0u, 0x46b910u }, /* FUN_0046c1f0 */
@@ -125,8 +130,9 @@ const uint16_t g_actor_sites[AS_FORMS][16] = {
     { 0x4d, 0x59, 0x84, 0xa1, 0xa8, 0xaf, 0xb8, 0xbf, 0xc6, 0xdc, 0xe6, 0xed, 0x162, 0x172, 0x182 },     /* AS_LIGHT (state 41) */
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0x11f, 0x126, 0x12d, 0x173, 0x184 },   /* AS_HUD (61) */
     { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0x114, 0x125 },       /* AS_CLAMPZ (37) */
-    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0x29c, 0x2ac } };     /* AS_SNAP8 (47) */
-const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1, 0x90, 0x81, 0x81 };
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0x29c, 0x2ac },       /* AS_SNAP8 (47) */
+    { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfb, 0x10c } };      /* AS_ZMIN (46) */
+const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1, 0x90, 0x81, 0x81, 0x81 };
 
 /* FUN_0045ed60 and the other g_actor_shells entries: the template (see gactor.h); AS_BF4 / AS_C10: while 0x579bf4 /
  * 0x579c10 is 0, state 1's update instead (a tail call). The view-cone test: +0x3AC set and +0x16C bit 24 clear, outside
@@ -137,7 +143,9 @@ const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa
  * AS_CLAMPZ (FUN_00467be0, state 37, enemy record 0x22): after the body, in a boss fight (0x579c5c), z above 7.325 (fcomp
  * qword .rdata 0x531518, test 41h jnz) set to 7.325f (0x531514), below −4 (0x52fd64; fcom, test 41h jnz) −4 — NaN kept.
  * AS_SNAP8 (FUN_0046b650, state 47 = Kishcarin, enemy record 0x2c): after the body ai.turn0 = yaw; then (frozen too) the
- * yaw snapped (snap8), the environment, the draw (a call), the yaw = ai.turn0 again (fld; fstp: the bits). */
+ * yaw snapped (snap8), the environment, the draw (a call), the yaw = ai.turn0 again (fld; fstp: the bits).
+ * AS_ZMIN (FUN_0046adf0, state 46 = Majunun, kind 57, enemy record 0x2b): after the body, in a boss fight (0x579c5c), z
+ * below −2.75 (.rdata 0x531578; fld, fcom, test 41h jnz: NaN kept) set to −2.75. */
 
 static const volatile double s_k25 = 25.0, s_k0 = 0.0, s_k180 = 180.0;   /* .rdata 0x52dd18, 0x52d028, 0x52ec48: loaded, so
                                                                            * gcc keeps retail's arithmetic */
@@ -203,6 +211,7 @@ void actor_shell(gplayer *a, uint32_t k)
             if (a->pos[2] > 0x1.d4ccccp+2) a->pos[2] = 0x1.d4ccccp+2f;
             if (-4.0f > a->pos[2]) a->pos[2] = -4.0f;
         }
+        if (s->kind == AS_ZMIN && *g->boss_on && -2.75f > a->pos[2]) a->pos[2] = -2.75f;   /* state 46 (0x46aec3) */
         if (s->kind == AS_SNAP8) memcpy(&a->ai.turn0, &a->yaw, 4);      /* state 47 (0x46b723) */
         if (s->kind == AS_TURN0) {                                      /* state 20 (0x463293): motion 7 keeps the yaw */
             if (a->spr.id == 7) memcpy(&a->yaw, &a->ai.turn0, 4);       /* fld; fstp: the floats' bits through x87 */
@@ -305,6 +314,99 @@ void actor_state0(gplayer *a)
             if (b[1] > a->pos[2]) a->pos[2] = b[1];
             if (b[3] < a->pos[2]) a->pos[2] = b[3];
         }
+    }
+    if (a == *g->subject) c->env();
+    if (*g->follow) c->draw(a);
+}
+
+/* FUN_0044e520 (state 73: Olha on Moon Beach, kind 163 — 0x449d20 sets it; a /GS cookie): state 1's body (frozen by
+ * 0x577d07), then on a whole sub-step her follow of the first player P. Busy (0x5a1d38 + 0x5a1d3c non-zero): with 0x579d14
+ * she faces P (unk_448 0, the heading atan2(dz, dx) to P, a float; look 0), and the timer is 50. Else P's point (dwords)
+ * becomes wander.to while P is north of z −17.5 (fld −17.5f fcomp, test 5 jp: NaN not), d = to − pos (floats). The timer
+ * (+0x5A4) running: down by one; at 0 a ray from her along (walk_to x, her y, walk_to z) − pos — a hit (0x437aa0) stops the
+ * walk (unk_448 0) — and random % 100 below 30 turns her to atan2(d z, d x) (look 0). Stopped (unk_448 == 0: fcomp test 44h
+ * jp, NaN not): |d|² (d1² + d0², + d2², a float) above 17.639997 (.rdata 0x5310ec; test 41h jnz: NaN not) — a clear ray
+ * along d (no hit) walks her to wander.to (walk_to x, z; unk_448 9, unk_44c 1); else random % 100: below 6 she faces P,
+ * below 9 a random heading in [0, 2π) (0x429130; .rdata 0x5310e8), each look 0; then the timer 50. Then (every whole
+ * sub-step, not frozen) z kept ≥ −17.5 (fcom test 41h jnz: NaN kept). The environment and the draw (a call) as state 1 */
+void actor_state73(gplayer *a)
+{
+    const gactor_refs *g = &g_gactor;
+    const gactor_calls *c = &g_gactor_calls;
+    if (!*g->paused) {
+        if (*g->whole) {
+            if (1.0f > a->stats.hp) {
+                c->dying1(a);
+                c->sub870((uint8_t *)a + 0x870, a);
+            } else if (a == g->players[0]) c->player1(a);
+            else c->idle(a);
+            c->move(a);
+            c->push(a);
+            c->u44b810(a);
+        } else c->move(a);
+        if (*g->whole) {
+            const float *P = g->players[0]->pos;
+            int reset = 1;
+            if ((uint32_t)*g->busy_b + (uint32_t)*g->busy_a) {        /* add ecx, eax: their sum */
+                if (*g->face_on) {
+                    a->unk_448 = 0.0f;
+                    const float dz = xf32((long double)P[2] - a->pos[2]);
+                    const float dx = xf32((long double)P[0] - a->pos[0]);
+                    a->heading = xf32(crt_atan2(dz, dx));
+                    a->look = 0;
+                }
+            } else {
+                if (-17.5f < P[2]) memcpy(a->wander.to, P, 12);          /* .rdata 0x5310f0 */
+                float d[3];
+                d[0] = xf32((long double)a->wander.to[0] - a->pos[0]);
+                d[1] = xf32((long double)a->wander.to[1] - a->pos[1]);
+                d[2] = xf32((long double)a->wander.to[2] - a->pos[2]);
+                gray ray;
+                if (a->follow_t) {
+                    reset = 0;
+                    if (!--a->follow_t) {
+                        float e[3], v[3];
+                        e[0] = a->walk_to[0];
+                        e[1] = a->pos[1];
+                        e[2] = a->walk_to[1];
+                        v[0] = xf32((long double)e[0] - a->pos[0]);
+                        v[1] = xf32((long double)e[1] - a->pos[1]);
+                        v[2] = xf32((long double)e[2] - a->pos[2]);
+                        ray_init(&ray, a->pos, v);
+                        if (ray_cast_a(&ray)) a->unk_448 = 0.0f;
+                        if ((int32_t)random_u15() % 100 < 30) {
+                            const float h = xf32(crt_atan2(d[2], d[0]));
+                            a->look = 0;
+                            a->heading = h;
+                        }
+                    }
+                } else if (0.0f == a->unk_448) {
+                    const float s = xf32(((long double)d[1] * d[1] + (long double)d[0] * d[0]) + (long double)d[2] * d[2]);
+                    if (s > 0x1.1a3d6ep+4f) {
+                        ray_init(&ray, a->pos, d);
+                        if (!ray_cast_a(&ray)) {
+                            a->walk_to[0] = a->wander.to[0];
+                            a->walk_to[1] = a->wander.to[2];
+                            a->unk_448 = 9.0f;                           /* .rdata 0x5308f0 */
+                            a->unk_44c = 1.0f;
+                        }
+                    } else {
+                        const int32_t r = (int32_t)random_u15() % 100;
+                        if (r < 6) {
+                            const float dz = xf32((long double)P[2] - a->pos[2]);
+                            const float dx = xf32((long double)P[0] - a->pos[0]);
+                            a->heading = xf32(crt_atan2(dz, dx));
+                            a->look = 0;
+                        } else if (r < 9) {
+                            a->heading = random_range(0.0f, 0x1.921fb6p+2f);
+                            a->look = 0;
+                        }
+                    }
+                } else reset = 0;
+            }
+            if (reset) a->follow_t = 50;
+        }
+        if (-17.5f > a->pos[2]) a->pos[2] = -17.5f;
     }
     if (a == *g->subject) c->env();
     if (*g->follow) c->draw(a);

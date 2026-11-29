@@ -11,6 +11,7 @@
 #include <string.h>
 #include "crandom.h"
 #include "crt.h"
+#include "gbolt.h"
 #include "gactmove.h"
 #include "gcast.h"
 #include "geffect.h"
@@ -53,10 +54,7 @@ static uint32_t s_ground_guard;
 static float s_ground_down[3];
 glocus_refs g_glocus = { &s_paused, &s_whole, &s_follow, locus_cb, s_boss4_slots, &s_ground_guard, s_ground_down };
 
-/* PORT-DEBT(aim-bolts, stub, 0x4afb30): GoXx sub 13's set-up (0x4afb30, 1.4 KB: a bolt's segments) is not ported — under
- * the port's own build sub 11's two bolts stay at sub 0 (dead at their first update) */
-static void no_bolt(gxx *x, const gxx_bolt_spec *s) {}
-glocus_calls g_glocus_calls = { hit_test, no_bolt, no_bolt };
+glocus_calls g_glocus_calls = { hit_test, xx_bolt_setup, xx_bolt_setup };   /* gbolt.c (sub 13's set-up) */
 
 /* a GoXx: the pool's slot (NULL when full) constructed */
 static gxx *xx_alloc(void)

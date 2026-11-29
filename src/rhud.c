@@ -12,6 +12,9 @@
 #include "gobj.h"
 #include "gregion.h"
 #include "retail_data.h"
+#include "pacer.h"
+#include "gplitem.h"
+#include "gupdate.h"
 
 #define DEV (g_rd->dev)
 
@@ -358,6 +361,25 @@ static void hud_flush(d3dvbuf *vb, const rtlvert1 *v, int32_t n)
     if (d3dvbuf_put(vb, v, (uint32_t)n, &start)) {
         rs_set_indices_2();
         IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, (UINT)n, 0, prims);
+    }
+}
+
+/* FUN_00437440 (cdecl, both arguments unread; /GS cookie): the FPS readout (the pacer's last full second, 0x5e6508) at the
+ * screen's top left in the menus' font (0x57d378), colour 0xC000FFA0, anchor (1, 0), screen space, scale 1 — ShowFPS
+ * (0x5676ae) 1: "FPS: n" (_itoa 0x4fb86c into a zeroed 16-byte buffer after "FPS: "); else "FPS: %d %s" with the device's
+ * description (0x4d78d0 into 100 bytes; sprintf 0x4f6444) */
+void fps_draw(void *rec, uint32_t arg)
+{
+    (void)rec; (void)arg;
+    if (*g_gupdate.hud_extra == 1) {
+        char b[16] = "FPS: ";                                       /* .rdata 0x52fdfc + the word 0x52fe00; 6..15 zeroed */
+        crt_itoa(g_pacer->fps, b + 5, 10);
+        rf_draw(b, 1, 0, 0.0f, 0.0f, 0xC000FFA0u, g_rm_font, NULL, 1, 1.0f);
+    } else {
+        char dev[100], b[16 + 100];                                 /* retail: 100 bytes, unbounded sprintf */
+        rd_describe(dev);
+        snprintf(b, sizeof b, "FPS: %d %s", g_pacer->fps, dev);     /* .rdata 0x52fdf0 */
+        rf_draw(b, 1, 0, 0.0f, 0.0f, 0xC000FFA0u, g_rm_font, NULL, 1, 1.0f);
     }
 }
 

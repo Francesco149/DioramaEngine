@@ -7,6 +7,7 @@
 #include <string.h>
 #include "crt.h"
 #include "gactnew.h"
+#include "gcredits.h"
 #include "gload.h"
 #include "gplitem.h"
 #include "gsound.h"
@@ -33,13 +34,11 @@ static void no_map_go(int32_t map, int32_t a) {}
 /* PORT-DEBT(scr-sys-calls, stub, 0x4c00d0): the achievements' unlock (0x4c00d0: Steam / Galaxy) is not ported — the port's
  * own build unlocks none */
 static void no_achv(int32_t k) {}
-/* PORT-DEBT(scr-sys-calls, stub, 0x40c0c0): the clear record's save (0x40c0c0) is not ported — the port's own build keeps it
- * in memory only */
-static uint32_t no_clear_save(void) { return 0; }
+static uint32_t clear_roll(void) { return credits_start(); }   /* 0x40c0c0 gcredits.c (MMRESULT) */
 gscr_sys_calls g_gscr_sys_calls = {
     no_map_go, scene_file_load, scene_file_free, scene_file_free, scene_file_load, scene_file_free, scene_file_free,
     scene_file_load, scene_file_free, scene_file_free, no_achv, no_achv, no_achv, no_achv, no_achv, no_achv, no_achv, no_achv,
-    { no_clear_save, no_clear_save, no_clear_save, no_clear_save }, { achv_rank, achv_rank, achv_rank, achv_rank }, ps_update,
+    { clear_roll, clear_roll, clear_roll, clear_roll }, { achv_rank, achv_rank, achv_rank, achv_rank }, ps_update,
 };
 
 static const char s_map_fmt[] = "data\\map\\%s%s%s.z";   /* .rdata 0x530478 */
@@ -413,8 +412,8 @@ void achv_rank(void)
 }
 
 /* FUN_0040c2b0 (cdecl): the game cleared (0x578c0d) — the clear record (0x578c0e, unsigned) raised to the difficulty + 1
- * when below it (difficulty 0..2), else wrapped to 0 from 4 up; then the achievements (0x4c0150) and the record's save
- * (0x40c0c0, a tail jmp; EAX its) */
+ * when below it (difficulty 0..2), else wrapped to 0 from 4 up; then the achievements (0x4c0150) and the credits roll's
+ * start (0x40c0c0 gcredits.c, a tail jmp; EAX its timer id) */
 uint32_t game_cleared(void)
 {
     const gscr_sys_calls *C = &g_gscr_sys_calls;

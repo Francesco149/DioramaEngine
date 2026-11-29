@@ -110,6 +110,20 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   Stop talking) ignored `D` + Z sent 20 frames after it opened (a second `D` ~120 frames later worked); after `Temper sword`
   `up_state` 2 = the list, 5 = Yes/No (Z Yes pays at once), Z ~240 frames later returns to the list. Leav's first talk this
   time = a new scene about the Emelas book (~270 frames of Z) before the menu.
+- [RD leg15] **Lv10 ×3** (Leav, 116; Wing → Port Rimorge `Plains`): Livart 8→9 (4,010), 9→10 (**10,900**); Brillante 9→10
+  (10,900: `STR+ 81→88`, `Increased Explosion's power to maximum.`, STR 253 → 260); Ericcil 9→10 (10,900): 83,341 → 46,631
+  Emel. Chosen over the Emelas Armor (100,000 Emel, not affordable at 83k; Lv10 ×3 = 36,710 maxes all three magics).
+  Leav stood at (1.4, 1.6) this time (talk facing `UL` from (2.5, −0.4)).
+- [RD leg15] **Herb** (V) heals 100 HP. Croix: Blue Potion 8,500 G (bought 3 → 5 held with the Kishgal chest), Herb 400 (×8 →
+  9). Croix answers from ≈(2.4, 7.4) facing `R` (kind 106 at (3.8, 8.6)).
+- [RD leg15] **Accessory grid** (Equip, 5 wide) seen at Lv43: 0 Wooden Bracelet, 3 Lucky Silver Coin, 4 **Daylight Stone**, 5
+  Rainbow Fragment, 6 Bell of Silence, 9 Bloody Nail, 13 Heavy Belt, 14 Galba Hand, 15 Runed Earring, 16 Magic Talisman,
+  17 Sylphen Boots, **19 Winged God Emblem**. Slot row: from the shield (1) `D` → 5 (accessory 3); `R` wraps 7 → 3. A worn
+  **Daylight Stone revives once**: dying (HP 29 → 0 at f47780) refilled HP 312 and removed it (slot −1, count 0).
+- [RD leg15] **Wing**: control returns ~215 frames after the arrival frame (walks before that do nothing). Cursor moves
+  seen: 0 Rehdan `U` → 3 → `U` 2 (Kishgal) → `U` 5 (Grana) → `U` 1; 5 `D` → 6 (Limewater) → `D` 4 (Rimorge); 4 `D` 3 `L` 2.
+- [RD leg15] **Chests**: a Z sent while still walking into the box did nothing several times (52, 149, 143, 53); a second
+  `<dir>*4–6 . Z*5` push-and-Z opened it every time.
 
 ## 3. Stats & levels
 - Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level. Lv1 ≈ 60 HP [CS].

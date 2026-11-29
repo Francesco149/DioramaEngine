@@ -18,6 +18,7 @@ static void gdevice_bind(void)
     g_gdevice.windowed = (const uint8_t *)(uintptr_t)0x56ed8eu;
     g_gdevice.hwnd = (const HWND *)(uintptr_t)0x56eea4u;
     g_gdevice.cursor = (rcursor *)(uintptr_t)0x578c18u;
+    g_gdevice.mirror_tex = (uint32_t *)(uintptr_t)0x5e6190u;   /* the reset hooks' (the rows: rh_dmisc.inc) */
 }
 #undef IAT
 static long g_gdh[H_GD_LAST - H_GD_FIRST + 1];

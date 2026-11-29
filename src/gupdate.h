@@ -32,12 +32,12 @@ typedef struct gupdate_refs {             /* where its inputs live (retail addre
     const uint8_t *scroll_on;             /* 0x5da369 */
     const uint32_t *equip_flags;          /* 0x579a0c bit 8: the brighter lantern (no draw record) */
     uint32_t *zero3;                      /* 0x578054 [3] cleared each update */
-    const uint8_t *hud_extra;             /* 0x5676ae the second HUD record */
+    const uint8_t *hud_extra;             /* 0x5676ae renderer.ShowFPS: the FPS record (1: "FPS: n"; else + the device) */
     void *obj578c18;                      /* 0x578c18 the cursor (rcursor.h; 0x4352c0's object) */
     void (*cb_lantern)(drawrec *r, uint32_t arg);   /* the lantern's draw: 0x437f50 (lantern_draw; rhost: retail's address, an
                                            * entry hook) */
     void (*cb_hud)(drawrec *r, uint32_t arg);       /* the HUD's: 0x437d30 (rhud.c hud_task) */
-    void (*cb_hud2)(drawrec *r, uint32_t arg);      /* 0x437440 (unported) */
+    void (*cb_hud2)(drawrec *r, uint32_t arg);      /* 0x437440 (rhud.c fps_draw) */
 } gupdate_refs;
 extern gupdate_refs g_gupdate;
 

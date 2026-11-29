@@ -8,7 +8,7 @@
  * cleanup deferred). The callees' ports (gscr_*.c: half B 67, half A 66) are called instead of gated — straight (the counter
  * and the context check kept), or at their entry context (the site − 4 × arguments − 4: half B's GC_SC_* (rh_gscrb.inc),
  * half A's GC_SA_* / GC_SO_* / GC_SB_* / GC_SS_* / GC_SW_* (rh_gscra.inc)). Still gated: 0x4c03c0 (Steam / Galaxy's stats,
- * 6 sites) and 0x42e600 (1): rh_gscript_vm.sites. A gate: gate_call(va, body − base, ECX, the stack arguments), ECX 0 (both
+ * 6 sites): rh_gscript_vm.sites (its 0x42e600 site's scrub kept: gscrini.c's ini_sukumizu runs at that context, GC_DM_BASE). A gate: gate_call(va, body − base, ECX, the stack arguments), ECX 0 (both
  * cdecl). Ported callees with gates of their own from before (entry = the call's ESP − 4 × arguments − 4): script_start
  * (funcid 55: body − 0x18, GC_SSTART), bgm_play (60: − 0xC, GC_BGM), map_place (45: − 8, GC_MAPPLACE), ps_update / ps_auras
  * (232 / 233: − 4, GC_PSUPD / GC_AURA), xx_blood (248: − 0x2C, GC_XN_BLOOD); the rest (mot_entry, mot_shift, mot_cmp,
@@ -405,7 +405,7 @@ static void b_svm_495580(gscript *s, int32_t a, int32_t b, const char *name)   /
     scr_actor_popup(a, (uint32_t)b, name);
 }
 static void b_svm_42e4f0(void) { gc_push(GC_SC_WARP, svm_sp(141, 0x0) - 0x4u); scr_warp(); gc_pop(); }
-static void b_svm_42e600(void) { gate_call(0x42e600u, svm_sp(142, 0x0), 0, NULL, 0); }
+static void b_svm_42e600(void) { gc_push((int)(GC_DM_BASE + GSI_K_SUKU), svm_sp(142, 0x0) - 0x4u); ini_sukumizu(); gc_pop(); }   /* → gscrini.c */
 /* the ported callees with gates of their own: their entry contexts (the call's ESP − the arguments − the return) */
 static void *b_svm_script_start(const char *n, int32_t quiet, int32_t a, int32_t b, int32_t raw)   /* 0x4918d5 → 0x43e070 */
 {

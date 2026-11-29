@@ -34,7 +34,7 @@ typedef struct gmovie {                   /* 0x40 bytes (0x425940 clears 0x3C of
 
 typedef struct gcred_rec {                /* retail .data 0x5579a8 [94], 0x18 bytes: a credits line */
     int32_t x, y, w, h;                   /* +0x00 its channel's rectangle (y unread by 0x40bfc0: it scrolls) */
-    int32_t unk_10;
+    int32_t tex;                          /* +0x10 its texture (0x40c0c0: 0x56eed4 [tex], 0..13) */
     int32_t t;                            /* +0x14 when it starts rising (ms of the pacer's stopwatch, 0x4dcfc0) */
 } gcred_rec;
 

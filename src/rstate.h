@@ -52,6 +52,8 @@ extern d3dibuf *g_ibufs;                          /* [RS_NIB] */
 uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t);              /* FUN_00424aa0 */
 uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value);             /* FUN_00442750 */
 uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value);          /* FUN_0043dba0 */
+void rs_tss_save(uint32_t *out, int32_t n);       /* FUN_004e2890: stages 0..n − 1, states 1..6 → out[6 n] */
+void rs_tss_restore(const uint32_t *in, int32_t n); /* FUN_004e29a0 (stage 1's ALPHAARG1 from in[0]: retail quirk) */
 uint32_t rs_set_stream(uint32_t n, IDirect3DVertexBuffer9 *vb, uint32_t stride); /* FUN_004d8e40 */
 void rs_set_rs_cached(D3DRENDERSTATETYPE state, uint32_t value);  /* retail's inline compare-then-set */
 

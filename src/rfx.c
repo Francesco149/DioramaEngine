@@ -17,6 +17,7 @@
 #include "rdevice.h"
 #include "d3dbuf.h"
 #include "gmath.h"
+#include "gload.h"
 
 static IDirect3DBaseTexture9 *s_imgtex[0x284];   /* 0x578060..0x578a70 (unloaded by 0x443fd0) */
 IDirect3DBaseTexture9 **g_imgtex = s_imgtex;
@@ -349,6 +350,84 @@ void flash_draw(drawrec *r, rflash *f)
     d3dvbuf *vb = rs_bind_vb_tl_ds();
     uint32_t start;
     void *p = d3dvbuf_lock_ring(vb, 4, &start, 24 * vb->pos, 0x60);
+    if (!p) return;
+    memcpy(p, f->v, 0x60);
+    d3dvbuf_unlock(vb);
+    IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+}
+
+/* FUN_00442af0: the map transition's tint (script funcid 225: gvisit unk_981 / unk_97c) — first the layer-12 overlay copy
+ * (0x5e27a4, stage 0) over image slot 2 (0x578068, stage 1), dotted with TEXTUREFACTOR 0xA6CA8D, render mode 2: the scene's
+ * ring quad (0x5e6350: 4 × 28 bytes, xyzw / diffuse / uv) as VB 7's XYZRHW | DIFFUSE | SPECULAR | TEX2 strip (diffuse
+ * 0x80FFFFFF, specular 0, both uv pairs the quad's), stages 0 / 1's colour / alpha ops saved (0x4e2890) and put back after
+ * (0x4e29a0, its stage-1 ALPHAARG1 quirk), stage 2 disabled; then the fade's own strip (VB 4, mode 0x40, no texture) in the
+ * tint's colour (0x57997c), specular 0 */
+void transition_draw(drawrec *r, rflash *f)
+{
+    (void)r;
+    if (g_rs->fvf != 0x2C4u) {
+        g_rs->vs = 0;
+        IDirect3DDevice9_SetVertexShader(DEV, NULL);
+        g_rs->fvf = 0x2C4u;
+        IDirect3DDevice9_SetFVF(DEV, 0x2C4u);
+    }
+    uint32_t v[40];                                                  /* esp+0x14: 4 × {x y z rhw, diffuse, specular, u0 v0 u1 v1} */
+    const uint32_t *q = (const uint32_t *)(const void *)g_scene->quad2;   /* 4 × {x y z rhw, diffuse, u v} (fld / fstp copies) */
+    for (int i = 0; i < 4; i++) {
+        const uint32_t *s = q + 7 * i;
+        uint32_t *d = v + 10 * i;
+        d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
+        d[4] = 0x80FFFFFFu;
+        d[5] = 0;
+        d[6] = s[5]; d[7] = s[6]; d[8] = s[5]; d[9] = s[6];
+    }
+    set_tex0((IDirect3DBaseTexture9 *)(uintptr_t)g_rspecial->overlay_tex);
+    rs_set_texture(1, g_imgtex[2]);
+    if (g_rs->mode != 2u) rs_select(2u);
+    rs_set_rs_cached(D3DRS_TEXTUREFACTOR, 0xA6CA8Du);
+    uint32_t saved[12];
+    rs_tss_save(saved, 2);                                           /* 0x442d50 → 0x4e2890 */
+    rs_set_tss(0, D3DTSS_COLOROP, 12);                               /* D3DTOP_BLENDDIFFUSEALPHA */
+    rs_set_tss(0, D3DTSS_COLORARG1, 2);                              /* D3DTA_TEXTURE */
+    rs_set_tss(0, D3DTSS_COLORARG2, 0);                              /* D3DTA_DIFFUSE */
+    rs_set_tss(1, D3DTSS_COLOROP, 24);                               /* D3DTOP_DOTPRODUCT3: a grey tone by the factor */
+    rs_set_tss(1, D3DTSS_COLORARG1, 1);                              /* D3DTA_CURRENT */
+    rs_set_tss(1, D3DTSS_COLORARG2, 3);                              /* D3DTA_TFACTOR */
+    rs_set_tss(0, D3DTSS_ALPHAOP, 2);                                /* D3DTOP_SELECTARG1 */
+    rs_set_tss(0, D3DTSS_ALPHAARG1, 3);                              /* D3DTA_TFACTOR */
+    rs_set_tss(0, D3DTSS_ALPHAARG2, 0);
+    rs_set_tss(1, D3DTSS_ALPHAOP, 2);
+    rs_set_tss(1, D3DTSS_ALPHAARG1, 1);
+    rs_set_tss(1, D3DTSS_ALPHAARG2, 1);
+    rs_set_tss(2, D3DTSS_COLOROP, 1);                                /* D3DTOP_DISABLE */
+    d3dvbuf *vb = rs_bind_vb_tl_ds_t2();                             /* 0x442f1a → 0x4d9780 */
+    uint32_t start;
+    void *p = d3dvbuf_lock_ring(vb, 4, &start, 40 * vb->pos, 0xA0);
+    if (p) {
+        memcpy(p, v, 0xA0);
+        d3dvbuf_unlock(vb);
+        IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
+    }
+    rs_tss_restore(saved, 2);                                        /* 0x442f80 → 0x4e29a0 */
+    const uint32_t c = g_gload.visit->unk_97c;
+    f->v[3].diffuse = c;
+    f->v[2].diffuse = c;
+    f->v[1].diffuse = c;
+    f->v[0].diffuse = c;
+    f->v[3].specular = 0;
+    f->v[2].specular = 0;
+    f->v[1].specular = 0;
+    f->v[0].specular = 0;
+    if (g_rs->mode != 0x40u) rs_select(0x40u);
+    set_tex0(NULL);
+    if (g_rs->fvf != 0xC4u) {
+        g_rs->vs = 0;
+        IDirect3DDevice9_SetVertexShader(DEV, NULL);
+        g_rs->fvf = 0xC4u;
+        IDirect3DDevice9_SetFVF(DEV, 0xC4u);
+    }
+    vb = rs_bind_vb_tl_ds();                                         /* 0x44301d → 0x4d9600 */
+    p = d3dvbuf_lock_ring(vb, 4, &start, 24 * vb->pos, 0x60);
     if (!p) return;
     memcpy(p, f->v, 0x60);
     d3dvbuf_unlock(vb);

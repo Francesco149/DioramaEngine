@@ -28,6 +28,15 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
   Red 53, Gold 54, Black 55, White 56 = 1; **Blue 52 = −1 (never picked up)** — Grana-Vallis' Blue Tabula is still missing, so
   "all 5" / Auguste's Winged God Emblem is not possible yet. With Steam hidden the White Tabula pickup changed only the item
   count and the transient flag 131 (0x579cd4 1 → 0; ram diff 0x579ac8..0x57a200): no achievement state seen.
+- [RD leg15] #7 done: Blue Tabula = Grana 149 BOX2 (`walkthrough.md` §6 [RD leg15]). **Auguste** = kind 113 in the inn's bar
+  (109 Hotel Bar, at (15.7, y2.1, −7.7); 103 → the upper level (ramp at x −12…−1, z 14…17, then W/N) → exit 2 (0.2, y7.5,
+  22)): Z facing `R` from ≈(14.8, −8.1). First talk with a tabula held: ~430 frames (`Oh, my, is that an emelas tabula?`)
+  → `Talk` / `Read tabula` / `Stop talking` → `Select a tabula` (the 5 + `Nothing`): each read = a full-screen text page
+  (no talk / dialog window: `rd text` shows nothing; Z closes it). After the White one (all 5 read): `You appear to have
+  gathered all of the tabulae.` … `Give the tabulae?` `Sure.` → **`Obtained Winged God Emblem.`** (item 47, f18536); the five
+  tabula counts → 0. The tabula list still opens afterwards. Equipping the Emblem (accessory grid index 19) **cured an
+  active poison** the frame the menu closed (`poisoned` 1 → 0, f19715). With Steam whited out no achievement state seen
+  (only item counts in the diff).
 - [RD leg11] #5 done in state: Toksa = kind 129 outdoors in Rehdan 8 (by House 2's door), `Give him the ale?` → `All right.`
   → Gold Locket (item 66); Carmine = kind 112 on 103's upper level W of the inn door, `Return the locket?` → `All right.` →
   Lucky Silver Coin (item 31) + 120 G. Rehdan was already map 9 "Village Attacked" when Adol came back after the Zemeth scene

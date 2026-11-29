@@ -1,7 +1,8 @@
 /* gdevice.h — the device's post-init 0x40ad10 and reset 0x40ae30 (windowed ↔ fullscreen, a lost device) and their callees:
  * the renderer's fixed vertex / index buffers and special targets (made 0x4da4b0, released 0x4daa60), the cache's
  * default-pool textures (lost 0x4dbe30 / 0x4de5f0, restored 0x4dbd60 / 0x4ded60), the bosses' / GoXx sub 26's mirror targets
- * lost (0x430370 and the six 11-byte thunks), the mode switch (0x4cfb10 → the device Reset 0x4d8560: the window's style,
+ * lost (0x430370 and the six 11-byte thunks) and re-made on a reset (0x46f650 / 0x472a40 / 0x475650 / 0x482090 / 0x4a4550;
+ * GoBoss4's / GoBoss5's in gboss4.c / gboss5.c), the mode switch (0x4cfb10 → the device Reset 0x4d8560: the window's style,
  * position; the state shadow, the default mode, the shaders again), the screen scales 0x4d9210, the mouse's swapped
  * buttons 0x4d3c20, and the viewport matrix 0x4c5140 (gboot's view_vp / scr_vp gates).
  * Retail globals behind the existing blocks (g_rd, g_rs, g_vbufs / g_ibufs, g_scene, g_rspecial, g_rscreen /
@@ -21,6 +22,7 @@ typedef struct gdevice_refs {             /* retail addresses in the comments */
     const uint8_t *windowed;              /* 0x56ed8e (app.h g_windowed): 0x40ae30's argument to 0x4cfb10 */
     const HWND *hwnd;                     /* 0x56eea4 (app.h g_hwnd): the cursor's scale */
     rcursor *cursor;                      /* 0x578c18 the mouse cursor (0x434e80's ECX) */
+    uint32_t *mirror_tex;                 /* 0x5e6190 the mirror's texture (the reset hooks: a made target's) */
 } gdevice_refs;
 extern gdevice_refs g_gdevice;
 
@@ -43,6 +45,15 @@ typedef struct gdevice_calls {            /* one per retail call site (rhost: re
                                            * depth 0x24) */
     /* 0x4d3c20 */
     int (WINAPI *swap_buttons)(int idx);  /* 0x4d3c22 → [0x52b2e0] GetSystemMetrics (SM_SWAPBUTTON; depth 0x4) */
+    /* the mirror re-hooks (0x430270's; thiscall on the boss / GoXx; push esi, sub esp 10h, 2 pushes: depth 0x1c) — mirror_target
+     * (gres.h, ported; thiscall, retn 18h) */
+    int32_t (*reset_boss1)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x46f687 →
+                                           * 0x4b9e00 (GoBoss1 +0x4A0: 512, 512, 16, 16, 0.01, 128) */
+    int32_t (*reset_boss2)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x472a77 (+0x3A0) */
+    int32_t (*reset_boss3)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x475687 (+0x3B0) */
+    int32_t (*reset_boss8)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);   /* 0x4820c7 (+0x800) */
+    int32_t (*reset_xx)(struct gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d);      /* 0x4a4581 (GoXx
+                                           * +0x160: 64, 64, 2.5, 2.5, 0.01, 128) */
 } gdevice_calls;
 extern gdevice_calls g_gdevice_calls;
 
@@ -61,6 +72,12 @@ void boss3_tex_lost(void *boss);          /* FUN_004754c0 */
 void boss5_tex_lost(void *boss);          /* FUN_0047d940 */
 void boss8_tex_lost(void *boss);          /* FUN_00481dd0 */
 void xx_tex_lost(void *xx);               /* FUN_004a20c0 */
+int32_t boss1_tex_reset(void *boss);      /* FUN_0046f650 (thiscall: the device reset — 0x430270; EAX the target's HRESULT or
+                                           * the texture) */
+int32_t boss2_tex_reset(void *boss);      /* FUN_00472a40 */
+int32_t boss3_tex_reset(void *boss);      /* FUN_00475650 */
+int32_t boss8_tex_reset(void *boss);      /* FUN_00482090 */
+int32_t xx_tex_reset(void *xx);           /* FUN_004a4550 */
 uint8_t eng_mode_set(uint8_t windowed);   /* FUN_004cfb10 (cdecl; AL 0x4d3c20's, unread) */
 uint8_t swap_btn_poll(void);              /* FUN_004d3c20 (AL; cdecl, its two arguments unread) */
 HRESULT rd_reset(uint8_t windowed);       /* FUN_004d8560 (cdecl): Reset's HRESULT */

@@ -119,6 +119,14 @@ Ruined City of Kishgal → the Ark of Napishtim.
 
 - [RD leg04] After Zonplas: Wing → Port Rimorge `Coast` → walking into town from map 100 starts the Ur + Raba scene
   (Adol is moved; ends inside Raba's house, map 122). Leav's list then shows Brillante (Lv1, next 5 Emel).
+- [RD leg15] **CORRECTION §6.7 (Blue Tabula)**: it is **149 "Inside 7" BOX2 (9, y4.5, 1.5)** on the upper ledge, not in 156 (156
+  / 157 have no chest; Grana chests by .SOB: 140 BOX1, 143 BOX1, 147, 148, 149 BOX1 + BOX2, 151). Reached through **148's
+  exit 2** (19.4, y6.4, 35.3) → 149's ledge (16.5, y4.5, −8): in 148 climb onto the E ledge (y4.5) with dash jumps from ≈(6, 6)
+  (`DRX` / `URX` + `R*3 .*15 RZX*12`), then N along it (x 18–19). 149's ledge has kind-38 stones. Chest: Z facing `L` from
+  ≈(10.3, 1.2). From the Grana `Midpoint` (Wing, 145): S 146 → W bridge → 147 (N up x≈0) → 148. ~3,300 frames.
+- [RD leg15] **143's Accessory Slot** (§6.4, never taken before) = 143 BOX1 (45, y15.2, −15): from the Midpoint 145 → exit 1 →
+  144 → its S exit (0, −20) → 143 arrives high at (45, y33, 11.5); a scored search (`py // 3` in the cell) descended to the
+  chest in ~930 frames; Z facing `R` from ≈(43.4, −14.4). Adol now has **5 accessory slots**.
 
 ## 7. Port Rimorge / Rehdan Village (interlude)
 1. Scene with Ur + Raba. Leav: **both swords Lv5**; buy **Magic Talisman** 1,300 G.
@@ -590,6 +598,35 @@ Ruined City of Kishgal → the Ark of Napishtim.
   heal; save facing `R` from ≈(6.1, −4.4) → the save list opens on page 4 at No.30: `D`, Z → **No.31 `Kishgal - Midpoint`**.
   The Wing byte for it = **0x57a16f** (g_rm_flags + 3), set the frame Adol enters 50 (f50544). Wing map: Kishgal then lists
   `Entrance` / `Midpoint` (`D` = Midpoint, arrive (0, −7.9) in 50's lower corridor: walk (1, −7) → (6, −6.7) → (6.1, −4.4)).
+- [RD leg15] **§15.5 in maps**: 50's S exit → **51 Hidden Door 2** (arrive (−15.5, y16, 43.5) at the top of the W stairs).
+  51 = four octagon rooms round a void: W room y5, middle room y9 (8 kind-63 CAST_M590, 229 HP, they hit hard: walking
+  the W room cost 312 → 64 HP), E room y5, bottom room y0 (S). The middle room links W and E (ramps); the bottom room only
+  by the SE ramp from the E room. **The riches room = 52 "Safe Room"** = 51 exit 2 (15.5, y6.5, 28.5) at the E room's N:
+  3 chests, BOX1 (0, 4) **Accessory Slot** (4th slot), BOX2 (−4, 2) **80,000 Emel**, BOX3 (4, 2) **Emelas Shield** (item 9;
+  DEF+40, "hastens magic gauge recovery" vs the Galba Shield's DEF+30 / STR+5: DEF 222 → 232, STR 258 → 253; equipped).
+  §15.6's way on = 51's W exit 1 (−26.6, y5, 0.2): reached ONLY from the bottom room's W corridor (z −2…2, y0): W room →
+  middle → E room → SE ramp down → bottom → W.
+- [RD leg15] **CORRECTION §15.6–7**: all four crystals are in **53 "Gimmick Room"** (s_blue → s_red switch objects; each hit =
+  `Z Z Z` from ~1 unit, a ~500-frame scene, its flag 248–251 ~150 frames after the hit: `kishgal_crystals`). Layout: a
+  central N–S column (x ≈ 0) of four round **Table** platforms (10_yuka02, (0, z 14 / 22 / 30 / 38), y0 → 11 when raised)
+  over a y0 pit, the centre room (y12, z −7…7) S of them, the W / E rooms (y12, z 16…34) beside them, a W node (−25, y12,
+  0) and an E one joined to the centre by z≈0 walkways; the two shafts **54 Corridor Left** / **55 Corridor Right** (side
+  view, like 46) = the "fork N" doors: top exits (∓14, y14.5, 36.7), bottom exits (∓34, y−9.5, 36.8) into sealed pockets.
+  Crystals: **1** (34, y−12, 30) in the E pocket = 55's bottom exit (drop the shaft; f27575 hit); **2** (9, y8, 25) on the
+  E room's balcony (drop S from (13.5, 27)); **3** (−34, y−12, 30) in the W pocket = 54's bottom; **4** (−15.5, y4, −21.5):
+  W node → S stairs (x −26…−23) to the y8 shelf → SE ramp to the y4 platform. The pockets are dead ends: climb the shaft
+  back up (54 ≈ 7,000 frames of scored search, the last gap = a dash jump `R*2 .*3 ZX*2` from the middle ledge (2.7, y44)
+  to the E ledge; 55's last gap = a plain `LX*16 L*30` from (−3.6, y44)). Crossing: from a connector edge (x ±7.4, z 29.8;
+  NOT ±5.4: Adol slides off) `LX*16` / `RX*16` lands on a raised table; table to table / to the centre room = `UX*16 U*14`
+  / `DX*16 D*14` along x 0. All four tables were up after crystal 3. Chests: 55 BOX1 (−6, y12, 1) **Blue Potion** (taken
+  on the climb back); 54 BOX1 (−6, y8, 1) not reached; **53 BOX1 (−18, y4, 22) = 10,000 Emel** ("drop where the wall is
+  missing": from the W room's E side down to the y8 shelf (x −16…−9, z 22…27), then W to the y4 nook; out again by `UX`
+  jumps). Fire beams (kind 59) on the W node / SW stairs: 4 hits (≈54 each) at 191 HP killed Adol at f47780 — the
+  **Daylight Stone** (worn) revived him at full HP and was used up (item 45 → 0, its accessory slot emptied).
+- [RD leg15] **§15.8**: crystal 4 done → the tables N: centre room (0, 6.5) → 4 × `UX*16 U*14` → the N end (y12) → 53 exit 5
+  (0, y14.5, 52.9) → **56 "Grave Depths"** = the Wyvern Corridor: monument save_00 (4, y0, 6) (touch = heal), save facing
+  `R` from ≈(2.4, 5.0): list opens on No.31, `D`, Z → **No.32 `Kishgal - Wyv. Corridor`**. 56 lists no other exit (the way
+  N is the point of no return).
 
 ## 16. The Ark of Napishtim (final)
 1. Walk straight → 💎 **Seed of Power** (right). 💾 left. N → ⚔ **#14 Galba-Roa** (2 phases).

@@ -658,5 +658,33 @@
  "lv": {
   "expr": "s32(0x579a94)",
   "note": "= level (pstate stats.level 0x579a94), the short name task steps use [RD leg14]"
+ },
+ "emelas_shield": {
+  "expr": "s32(0x579ac8 + 4*9)",
+  "note": "item 9 'Emelas Shield' count (0x579ac8 + 4*9; -1 never held; name table 0x57dc08 + 184*9) [RD leg15]"
+ },
+ "blue_tabula": {
+  "expr": "s32(0x579ac8 + 4*52)",
+  "note": "item 52 'Blue Tabula' count (-1 never held) [RD leg15]"
+ },
+ "winged_emblem": {
+  "expr": "s32(0x579ac8 + 4*47)",
+  "note": "item 47 'Winged God Emblem' count (-1 never held) [RD leg15]"
+ },
+ "emelas_armor": {
+  "expr": "s32(0x579ac8 + 4*15)",
+  "note": "item 15 'Emelas Armor' count (-1 never held) [RD leg15]"
+ },
+ "kishgal_crystals": {
+  "expr": "s32(0x579ea8) + s32(0x579eac) + s32(0x579eb0) + s32(0x579eb4)",
+  "note": "Kishgal 53 'Gimmick Room' crystals hit (flags 248..251 = 0x579ea8..0x579eb4, one per switch s_blue -> s_red GoMesh): 248 Switch1 (34, y-12, 30) in the E pocket below 55 'Corridor Right' (its bottom exit), 249 Switch2 (9, y8, 25) on the E balcony, 250 Switch3 (-34, y-12, 30) in the W pocket below 54 'Corridor Left', 251 Switch4 (-15.5, y4, -21.5) SW (from the W node (-25, y12, 0) S down the stairs to y8, the ramp to y4). Each set ~150 frames after the hit (Z Z Z from ~1 unit, a scene ~500 frames, wscr 1); the hit itself flips flag 130 1->0 / 131 0->1. set in leg15 at f27723 / f33611 / f36270 / f47101 (hits f27575 / ~f33460 / ~f36120 / f46953) [RD leg15]"
+ },
+ "kishgal_bridge": {
+  "expr": "s32(0x579ea8) + s32(0x579eac) + s32(0x579eb0) + s32(0x579eb4) == 4",
+  "note": "all four Kishgal 53 crystals hit (flags 248..251, see kishgal_crystals): the Wyvern Corridor way N opens (53 exit 5 (0, y14.5, 52.9) -> 56 'Grave Depths'); set f47101 in leg15. The four 'Table' platforms 10_yuka02 (0, y0 -> 11, z 14/22/30/38; GoMesh pos +0x50/+0x54/+0x58) were all up after the 3rd crystal [RD leg15]"
+ },
+ "saved_leg15": {
+  "expr": "s32(0x572e48+0xA8*7) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*7+0x44) == 0x6873694b and u16(0x572e48+0xA8*7+0x4e) == 0x7957 and s32(0x572e48+0xA8*7+4) >= 43 and s32(0x579ea8) + s32(0x579eac) + s32(0x579eb0) + s32(0x579eb4) == 4",
+  "note": "save No.32 (page byte 0x5b2814 == 3 = page 4, row 8: summaries 0x572e48 + 0xA8*7) valid with place 'Kishgal - Wyv. Corridor' ('Kish' at +0x44, 'Wy' at +0x4E), Lv >= 43, all four Kishgal crystals hit (flags 248..251). Monument save_00 (4, y0, 6) in 56 'Grave Depths' (= the Wyvern Corridor monument, N across the 53 table bridge); save screen opened facing R from ~(2.4, 5.0): opens on No.31, D, Z [RD leg15]"
  }
 }

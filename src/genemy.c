@@ -8,6 +8,7 @@
 #include "genemy_e.h"
 #include "genemy_f.h"
 #include "genemy_g.h"
+#include "genemy_h.h"
 
 const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x455d20u, enemy_ai33 },
@@ -20,6 +21,7 @@ const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x457e70u, enemy55_ai },
     { 0x458170u, enemy_ai59 },
     { 0x4587d0u, enemy60_ai },
+    { 0x458ab0u, enemy_ai61 },
     { 0x45aca0u, enemy_ai62 },
     { 0x45b370u, enemy_ai63 },
     { 0x45b670u, enemy_ai64 },
@@ -68,6 +70,7 @@ const genemy_ent g_enemy_ais[GENEMY_N] = {
     { 0x469210u, enemy_ai42 },
     { 0x469480u, enemy_ai44 },
     { 0x4696d0u, enemy_ai45 },
+    { 0x469bb0u, enemy_ai46 },
     { 0x46af10u, enemy_ai47 },
     { 0x46b910u, enemy_ai49 },
 };

@@ -188,3 +188,4 @@ void popup_update(rpopup *w);             /* FUN_00490800 (thiscall: GoPopup's v
 void fx_bill_draw(drawrec *r, rfx_bill *b);           /* FUN_004a4a00 */
 void fx_bill_shadow_draw(drawrec *r, rfx_bill *b);    /* FUN_004a4c20 */
 void flash_draw(drawrec *r, rflash *f);               /* FUN_004429d0 */
+void transition_draw(drawrec *r, rflash *f);          /* FUN_00442af0 (the map transition's tint: script funcid 225) */

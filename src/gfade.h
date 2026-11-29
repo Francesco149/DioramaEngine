@@ -14,7 +14,7 @@ typedef struct gfade_refs {               /* where its inputs live (retail addre
     const uint8_t *no_exit;               /* 0x577d05 … unless exits are off — */
     const uint8_t *fade_bgm;              /* 0x577d04 — or always while the music fades out */
     uint8_t *visit_spawn;                 /* 0x5798cc [0x64] the visit block's entrance record */
-    void (*cb_transition)(drawrec *r, uint32_t arg);   /* the transition's draw: retail 0x442af0 (unported) */
+    void (*cb_transition)(drawrec *r, uint32_t arg);   /* the transition's draw: 0x442af0 (rfx.c transition_draw) */
     void (*cb_flash)(drawrec *r, uint32_t arg);        /* the flash's: 0x4429d0 (rfx.c flash_draw) */
 } gfade_refs;
 extern gfade_refs g_gfade;

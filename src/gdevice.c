@@ -27,7 +27,8 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 static uint8_t s_windowed;
 static HWND s_hwnd;
 /* the port's own build: app.c points windowed / hwnd at its g_windowed / g_hwnd (app_main); rhost at retail's */
-gdevice_refs g_gdevice = { &s_windowed, &s_hwnd, &rcursor_obj };
+static uint32_t s_mirror_tex;
+gdevice_refs g_gdevice = { &s_windowed, &s_hwnd, &rcursor_obj, &s_mirror_tex };
 
 static HWND WINAPI os_desktop(void) { return GetDesktopWindow(); }
 static BOOL WINAPI os_rect(HWND w, RECT *r) { return GetWindowRect(w, r); }
@@ -38,6 +39,7 @@ static int WINAPI os_metrics(int i) { return GetSystemMetrics(i); }
 gdevice_calls g_gdevice_calls = {
     mirror_release, mirror_release, mirror_release, mirror_release, mirror_release, mirror_release,
     os_desktop, os_rect, os_adjust, os_style, os_move, os_metrics,
+    mirror_target, mirror_target, mirror_target, mirror_target, mirror_target,
 };
 
 /* ---------------------------------------------------------------- the device's set-up / reset */
@@ -270,6 +272,33 @@ void boss5_tex_lost(void *boss) { g_gdevice_calls.lost_boss5(at(boss, 0x3a0)); }
 void boss8_tex_lost(void *boss) { g_gdevice_calls.lost_boss8(at(boss, 0x800)); }
 /* FUN_004a20c0: GoXx sub 26's (+0x160, gxx.h gxx_mirror) */
 void xx_tex_lost(void *xx) { g_gdevice_calls.lost_xx(at(xx, 0x160)); }
+
+/* a made target: its texture (+0x40) → 0x5e6190 and EAX; else the HRESULT */
+static int32_t made(int32_t r, struct gxx_mirror *m)
+{
+    if (r < 0) return r;
+    r = (int32_t)(uintptr_t)m->tex;
+    *g_gdevice.mirror_tex = (uint32_t)r;
+    return r;
+}
+/* the bosses' arguments: .rdata 0x52ce58 (16, twice: fst / fstp), 0x52fe50 (0.01f), 0x52da70 (128) */
+#define BOSS_TARGET(fn, m) made(g_gdevice_calls.fn((m), 512, 512, 16.0f, 16.0f, 0x1.47ae14p-7f, 128.0f), (m))
+/* FUN_0046f650: the device reset (0x430270) — GoBoss1's mirror (+0x4A0) its 512 × 512 target again (16, 16, 0.01, 128); made:
+ * its texture → 0x5e6190 (EAX the texture, else the HRESULT) */
+int32_t boss1_tex_reset(void *boss) { return BOSS_TARGET(reset_boss1, at(boss, 0x4a0)); }
+/* FUN_00472a40: GoBoss2's (+0x3A0) */
+int32_t boss2_tex_reset(void *boss) { return BOSS_TARGET(reset_boss2, at(boss, 0x3a0)); }
+/* FUN_00475650: GoBoss3's (+0x3B0) */
+int32_t boss3_tex_reset(void *boss) { return BOSS_TARGET(reset_boss3, at(boss, 0x3b0)); }
+/* FUN_00482090: GoBoss8's (+0x800; pool GP_BOSS7) */
+int32_t boss8_tex_reset(void *boss) { return BOSS_TARGET(reset_boss8, at(boss, 0x800)); }
+#undef BOSS_TARGET
+/* FUN_004a4550: GoXx sub 26's (+0x160): 64 × 64, 2.5 (.rdata 0x530cb8, twice), 0.01, 128 — as its set-up 0x4a7a30 */
+int32_t xx_tex_reset(void *xx)
+{
+    struct gxx_mirror *m = at(xx, 0x160);
+    return made(g_gdevice_calls.reset_xx(m, 64, 64, 2.5f, 2.5f, 0x1.47ae14p-7f, 128.0f), m);
+}
 
 /* ---------------------------------------------------------------- the mode switch */
 

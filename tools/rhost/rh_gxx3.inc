@@ -1,7 +1,7 @@
-/* rh_gxx3.inc — included by rh_hooks.c: src/gxx2.c's GoXx subs 2 7 9 10 12 25 27 28 (and sub 25's record callback, GoEffect's
- * owner setter): the entry contexts their ported callees need, the hook rows' replace / shadow code (by retail VA). Contexts
- * — the entry ESP of the update whose call sites run next; a site's ESP = its body (before the site's argument pushes), a
- * callee's entry = that − 4 × its arguments − 4:
+/* rh_gxx3.inc — included by rh_hooks.c: src/gxx2.c's GoXx subs 2 7 9 10 12 24 25 27 28 29 32 (and subs 2 / 25's
+ * record callbacks, GoEffect's owner setter): the entry contexts their ported callees need, the hook rows' replace /
+ * shadow code (by retail VA). Contexts — the entry ESP of the update whose call sites run next; a site's ESP = its body
+ * (before the site's argument pushes), a callee's entry = that − 4 × its arguments − 4:
  *   GC_XX2  0x4a90a0 (sub 2): sub esp, 100h; the cookie; ebx ebp esi edi — body entry − 0x110 at both sites: the player test
  *           0x46ee90 (ported, 3 arguments: GC_HITP at the body − 0x10) and the effect 0x429a20 (fx_spawn_at).
  *   GC_XX10 0x4af3e0 (sub 10): push −1 / handler / fs:0; sub esp, 2B4h; the cookie; ebx ebp esi edi; the EH cookie — body
@@ -9,14 +9,15 @@
  *           body − 8) and the effect 0x429a20 (fx_spawn_at).
  *   GC_XX27 0x4acbb0 (sub 27): sub esp, 0DCh; the cookie; edi esi — body entry − 0xE4: the blood decal 0x4aaa60 (ported, 10
  *           arguments: GC_XN_BLOOD at the body − 0x2C).
- * Subs 7 9 12 25 28 and the callback call only ported code with no gates (the casts 0x429160 / 0x437970 / 0x437aa0 /
+ * Subs 7 9 12 24 25 28 29 32 and the callbacks call only ported code with no gates (the casts 0x429160 / 0x437970 / 0x437aa0 /
  * 0x437bd0, the mesh / node lookups 0x43eba0 / 0x48eda0, the channel's 0x4023c0 / 0x4024a0 / 0x4025b0 / 0x403a70, 0x427720,
  * 0x403940, 0x449c30, the ripples 0x43bbc0 / 0x43bcf0, the pools and 0x4a12e0, 0x4a1390, 0x47e840, the generator, the
- * camera uploads 0x4a2990 / 0x43bb30, the pose 0x4e3b80, the draw 0x4e4ee0, D3DX, draw_alloc): no context. Every gated
+ * camera uploads 0x4a2990 / 0x43bb30, the pose 0x4e3b80, the draw 0x4e4ee0, D3DX, draw_alloc; sub 29's light 0x436240;
+ * sub 2's draw's 0x4a2890 / 0x4e1880 / 0x4dad00 / 0x4e0ee0 / 0x4e0df0 / 0x4d99c0): no context. Every gated
  * callee is ported: no scrub-before site (rh_gxx3.sites). */
 #include "gxx2.h"
 static long g_x3[20];                     /* hooked: homing sprite glow blow wade shade shade-draw glob ripples owner-set;
-                                           * gates: hit fx-hit floor fx-blow blood */
+                                           * gates: hit fx-hit floor fx-blow blood; hooked: line aura expire homing-draw */
 static uint32_t gate_esp_x3(int k, int kind, const char *what)
 {
     if (!g_gc_n || (int)g_gc_kind[g_gc_n - 1] != kind)
@@ -86,7 +87,12 @@ static uint8_t b_x3_blood(uint32_t n, uint32_t rgb, int32_t step, int32_t life, 
  *                                                                              generator)
  *   { "fx_owner_set",      0x426eb0u, 8, pre_gxx3, post_gxx3, rep_gxx3 }       thiscall, 2 (its one caller: sub 10's
  *                                                                              0x4af859); shadow (the effect's +0x168 /
- *                                                                              +0x17C) + replace ---- */
+ *                                                                              +0x17C) + replace
+ *   { "xx_line_update",    0x4aca30u, 0, NULL, NULL, rep_gxx3, .entry = 1 }   sub 24 (replace only: ripples, the generator)
+ *   { "xx_aura_update",    0x4a45a0u, 0, NULL, NULL, rep_gxx3, .entry = 1 }   sub 29 (replace only: the light)
+ *   { "xx_expire_update",  0x4a26e0u, 0, NULL, NULL, rep_gxx3, .entry = 1 }   sub 32 (replace only)
+ *   { "xx_homing_draw",    0x4a4dd0u, 0, NULL, NULL, rep_gxx3, .entry = 1 }   cdecl, 2; sub 2's record callback (the flush
+ *                                                                              calls it by register; replace only: D3D) ---- */
 static void rep_gxx3(hframe *f)
 {
     gxx *o = (gxx *)(uintptr_t)f->ecx;
@@ -100,6 +106,10 @@ static void rep_gxx3(hframe *f)
     case 0x4a44e0u: g_x3[6]++; xx_shade_draw((drawrec *)(uintptr_t)f->a[0], (gxx *)(uintptr_t)f->a[1]); break;   /* EAX unread */
     case 0x4acbb0u: g_x3[7]++; gc_push(GC_XX27, f->esp); xx_glob_update(o); gc_pop(); break;
     case 0x4acd60u: g_x3[8]++; xx_ripples_update(o); break;
+    case 0x4aca30u: g_x3[15]++; xx_line_update(o); break;
+    case 0x4a45a0u: g_x3[16]++; xx_aura_update(o); break;
+    case 0x4a26e0u: g_x3[17]++; xx_expire_update(o); break;
+    case 0x4a4dd0u: g_x3[18]++; xx_homing_draw((drawrec *)(uintptr_t)f->a[0], (gxx *)(uintptr_t)f->a[1]); break;   /* EAX unread */
     case 0x426eb0u: g_x3[9]++; fx_owner_set(o, (void *)(uintptr_t)f->a[0], f->a[1]); f->r_eax = f->a[0]; break;   /* EAX: a */
     default: rh_fatal("rep_gxx3: no port for %08x", f->h->va);
     }
@@ -128,11 +138,12 @@ static void post_gxx3(hframe *f)
 static void note_gxx3(void)
 {
     long any = 0;
-    for (int i = 0; i < 15; i++) any |= g_x3[i];
+    for (int i = 0; i < 19; i++) any |= g_x3[i];
     if (any)
         rh_log("hook-note gxx3: hooked homing %ld sprite %ld glow %ld blow %ld wade %ld shade %ld shade-draw %ld glob %ld ripples %ld "
-               "owner-set %ld; gates hit %ld fx-hit %ld floor %ld fx-blow %ld blood %ld\n", g_x3[0], g_x3[1], g_x3[2], g_x3[3], g_x3[4],
-               g_x3[5], g_x3[6], g_x3[7], g_x3[8], g_x3[9], g_x3[10], g_x3[11], g_x3[12], g_x3[13], g_x3[14]);
+               "owner-set %ld line %ld aura %ld expire %ld homing-draw %ld; gates hit %ld fx-hit %ld floor %ld fx-blow %ld blood %ld\n",
+               g_x3[0], g_x3[1], g_x3[2], g_x3[3], g_x3[4], g_x3[5], g_x3[6], g_x3[7], g_x3[8], g_x3[9], g_x3[15], g_x3[16], g_x3[17],
+               g_x3[18], g_x3[10], g_x3[11], g_x3[12], g_x3[13], g_x3[14]);
 }
 static void bind_gxx3(void)
 {

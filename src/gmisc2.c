@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "gactnew.h"
+#include "gboss4.h"
+#include "gboss5.h"
+#include "gdevice.h"
 #include "gobj.h"
 #include "gsave.h"
 #include "gscr_scene.h"
@@ -52,13 +55,19 @@ static void *no_ctx(const void *key) { (void)key; return s_no_steam; }
 static void no_stats(void *st) { (void)st; }
 static void port_pick_fn(uint32_t fn, rdialog *w) { (void)w; ((void (*)(void))(uintptr_t)fn)(); }
 /* PORT-DEBT(gmisc2-calls, stub, 0x4df590): the message's text object (0x4df590: its texture and DC) is not created — the
- * port's own build reports success and measures without it; the bosses' / GoXx's mirror targets' re-hook (0x46f650,
- * 0x472a40, 0x475650, 0x4787c0, 0x47da60, 0x482090, 0x4a4550) is not ported; the purge's model release (0x4e7fc0) as
- * gcache.c's (the port's own build loads no models into the cache) */
+ * port's own build reports success and measures without it; the purge's model release (0x4e7fc0) as gcache.c's (the port's
+ * own build loads no models into the cache) */
 static int32_t no_text_init(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t hires) { return 0; }
 static void ext_replace(char *path, const char *ext) { path_set_ext(path, ext); }   /* 0x4c3de0 (strutil.c) */
-static void no_obj(void *o) { (void)o; }
 static void no_model_free(rc_rec *r) { (void)r; }
+/* the mirror targets' re-hooks (gdevice.c, gboss4.c, gboss5.c; EAX unread by 0x430270) */
+static void rh_b1(void *o) { boss1_tex_reset(o); }
+static void rh_b2(void *o) { boss2_tex_reset(o); }
+static void rh_b3(void *o) { boss3_tex_reset(o); }
+static void rh_b4(void *o) { boss4_tex_reset(o); }
+static void rh_b5(void *o) { boss5_tex_reset(o); }
+static void rh_b8(void *o) { boss8_tex_reset(o); }
+static void rh_xx(void *o) { xx_tex_reset(o); }
 gmisc2_calls g_gmisc2_calls = {
     m2_new, main2_open, no_ctx, no_stats, ta_unlocked, m2_new, main2_open,
     title_mode_pick, title_mode_pick, title_mode_pick,
@@ -67,7 +76,7 @@ gmisc2_calls g_gmisc2_calls = {
     port_pick_fn, script_start,
     no_text_init,
     ext_replace, unpack_load, scene_file_free, scene_file_free,
-    no_obj, no_obj, no_obj, no_obj, no_obj, no_obj, no_obj,
+    rh_b1, rh_b2, rh_b3, rh_b4, rh_b5, rh_b8, rh_xx,
     no_model_free,
     gs_play_at, fx_spawn,
 };

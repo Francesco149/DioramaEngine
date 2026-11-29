@@ -7,14 +7,17 @@
  *                body ((entry − 4) & ~0xF) − 0x234: the hit test 0x46f0a0 (ported, 4 arguments) enters at the body − 0x14
  *                (GC_HIT). Reached only through the vtable (slot 2): an entry row.
  *   GC_GL_AIM    0x4b0680: push ebp; push −1 / handler / fs:0, sub esp 78h, ebx esi edi, the cookie (entry − 0x98), then
- *                __alloca_probe_16(0x230) — its body (entry − 0x2C8) & ~0xF, where both 0x4afb30 gates run (one push; the
- *                memset's / 0x449bb0's / the pool's arguments popped by then). Entered from a replaced 0x4b0680 or from
- *                gmotobj.c's 0x4044c0 (rh_gmotobj.inc b_mob_aim: that one's entry − 0x50 − 8).
+ *                __alloca_probe_16(0x230) — its body (entry − 0x2C8) & ~0xF. Entered from a replaced 0x4b0680 or from
+ *                gmotobj.c's 0x4044c0 (rh_gmotobj.inc b_mob_aim: that one's entry − 0x50 − 8). Its two 0x4afb30 gates
+ *                (0x4b0fd7 / 0x4b1312, scrub-before sites) retired: sub 13's set-up is ported (gbolt.c xx_bolt_setup, no
+ *                gated callee: called directly).
  * Everything else the two call is ported without gates (0x4ba760, 0x4aa130 → 0x4def10 / 0x4a1540, the pools, 0x4a12e0,
- * 0x4a1390, 0x47e840, 0x429160 → 0x437bd0 / 0x437970, 0x449bb0, the generator, the CRT's floor / ftol / qsort / atan2 / new[],
- * D3DX, draw_alloc). Gated retail call sites (scrub-before) and the retired one: rh_glocus.sites. */
+ * 0x4a1390, 0x47e840, 0x429160 → 0x437bd0 / 0x437970, 0x449bb0, 0x4afb30, the generator, the CRT's floor / ftol / qsort /
+ * atan2 / new[], D3DX, draw_alloc). */
 #include "glocus.h"
-static long g_glc[12];                    /* gates hit bolt-ahead bolt-chain; hooked update key burst chord aim ground rank */
+#include "gbolt.h"
+static long g_glc[12];                    /* gates hit (bolt-ahead bolt-chain: retired); hooked update key burst chord aim ground
+                                           * rank */
 static uint32_t gate_esp_gl(int k, int kind, const char *what)
 {
     if (!g_gc_n || (int)g_gc_kind[g_gc_n - 1] != kind)
@@ -23,7 +26,6 @@ static uint32_t gate_esp_gl(int k, int kind, const char *what)
     return g_gc_esp[g_gc_n - 1];
 }
 static uint32_t gl_update_body(uint32_t e) { return ((e - 4u) & ~0xfu) - 0x234u; }
-static uint32_t gl_aim_body(uint32_t e) { return (e - 0x2c8u) & ~0xfu; }
 static float gl_f(uint32_t v) { float x; memcpy(&x, &v, 4); return x; }
 /* 0x48e462 → 0x46f0a0, ported: hit_test at the entry a retail call would give it */
 static int32_t b_gl_hit(int32_t pl, void *o, const float *at, float r)
@@ -33,14 +35,6 @@ static int32_t b_gl_hit(int32_t pl, void *o, const float *at, float r)
     gc_pop();
     return res;
 }
-/* 0x4b0fd7 / 0x4b1312 → 0x4afb30 (thiscall on the bolt, retn 4: sub 13's set-up from the 17-dword spec; EAX unread) */
-static void gl_bolt(int k, gxx *x, const gxx_bolt_spec *s)
-{
-    const uint32_t v[1] = { A(s) };
-    gate_call(0x4afb30u, gl_aim_body(gate_esp_gl(k, GC_GL_AIM, "sub 11's bolt")), A(x), v, 1);
-}
-static void b_gl_bolt_ahead(gxx *x, const gxx_bolt_spec *s) { gl_bolt(1, x, s); }
-static void b_gl_bolt_chain(gxx *x, const gxx_bolt_spec *s) { gl_bolt(2, x, s); }
 
 /* ---- hook rows (by VA; rows to add to rh_hooks.c's table, H_GL_* after H_LISTENER):
  *   { "locus_update", 0x48dfd0u, 0,   NULL,        NULL,         rep_glocus, .entry = 1 }   thiscall; GoLocusSword's slot 2
@@ -140,5 +134,5 @@ static void bind_glocus(void)
     g_glocus = (glocus_refs){ (const uint8_t *)(uintptr_t)0x577d07u, (const uint8_t *)(uintptr_t)0x578c01u,
                               (const uint8_t *)(uintptr_t)0x578c00u, (void (*)(drawrec *, uint32_t))(uintptr_t)0x48de70u,
                               (const int32_t *)(uintptr_t)0x534d3cu, (uint32_t *)(uintptr_t)0x5b907cu, (float *)(uintptr_t)0x5b9070u };
-    g_glocus_calls = (glocus_calls){ b_gl_hit, b_gl_bolt_ahead, b_gl_bolt_chain };
+    g_glocus_calls = (glocus_calls){ b_gl_hit, xx_bolt_setup, xx_bolt_setup };   /* the bolts: the port (rh_gbolt.inc's row) */
 }

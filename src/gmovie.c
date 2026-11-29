@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "crt.h"
+#include "gcredits.h"
 #include "mbcs.h"
 #include "pacer.h"
 #include "rcredits.h"
@@ -105,9 +106,6 @@ static HRESULT c_get_stream(void *mms, const GUID *pid, void **out) { return ((m
 static HRESULT c_tpf(void *dds, int64_t *t) { return ((m_p_t)VT(dds, 0x38))(dds, t); }
 static unsigned char *mbs_rchr(const unsigned char *s, unsigned c) { return mbcs_rchr(s, c); }
 static void no_raise(HRESULT hr) { (void)hr; abort(); }   /* retail throws _com_error (nothing catches it on these paths) */
-/* PORT-DEBT(movie-calls, stub, 0x40bda0): the credits roll's end (0x40bda0) is not ported — the port's own build ends
- * nothing there */
-static void no_cred_end(void) {}
 
 gmovie_calls g_gmovie_calls = {
     c_release, c_release, c_release, c_release, c_release, c_release,
@@ -122,7 +120,7 @@ gmovie_calls g_gmovie_calls = {
     CoCreateInstance, c_get_graph, CoCreateInstance, c_add_filter, c_release, c_initialize, c_add_stream, c_add_stream,
     GetModuleFileNameA, mbs_rchr, MultiByteToWideChar, c_release, c_add_source, c_open_file, c_get_stream, c_release,
     c_release, c_get_stream, c_qi, c_tpf, c_release, c_release,
-    no_cred_end,
+    credits_end,
     SetCursorPos,
 };
 

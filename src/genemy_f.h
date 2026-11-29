@@ -1,8 +1,8 @@
 /* genemy_f.h — per-enemy AI routines of GoActor, group F (each one kind's AI state, thiscall on the actor; the template
  * state's update calls it, gactor.c g_actor_shells: named here by that actor state, the enemy record = the state − 3).
  * Bosses with a HUD bar (59 / 70 the spinners, 68 / 41 the summoners, 69 / 28 the wardens of kind 36), the thrown
- * ones (18 the homing bomb, 29 the thrower), 47 Kishcarin (its falling rocks) and 37 the spinning
- * fire-thrower, the stand-ins that swap themselves for their successor (38, 45: by the
+ * ones (18 the homing bomb, 29 the thrower), 47 Kishcarin (its falling rocks), 46 Majunun (its beams, quakes and
+ * rings) and 37 the spinning fire-thrower, the stand-ins that swap themselves for their successor (38, 45: by the
  * equipment flag bit 8), 49 the healer. They spawn actors (0x453e80: a child of the actor at an offset, AI state 4),
  * projectiles (0x4b1fd0), effects (0x429a20), particles (0x4a7dd0) and sounds (0x4432f0: gsound.h gs_play_at), aim
  * throws (0x41fdc0) and turn vectors (0x41f8a0): all but the sounds unported, one pointer per retail call site. Retail
@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include "gregion.h"
 #include "genemy_d.h"
+#include "gxxnew.h"
 
 typedef struct genemy_f_refs {            /* their other inputs (retail addresses in the comments) */
     const uint32_t *equip_flags;          /* 0x579a0c (gupdate.h's): bit 8 (0x100) — set: 38 swaps itself for kind 0x38,
@@ -27,6 +28,11 @@ typedef struct genemy_f_refs {            /* their other inputs (retail addresse
     int32_t *shake_n;                     /* 0x579978 gvisit.unk_978: frames of shake (… 8) */
     uint32_t *fx41_once;                  /* 0x5a0a9c 0x468910's guard: bit 0 once fx41_scale is set */
     float *fx41_scale;                    /* 0x5a0a90 [3] its landing effects' scale (7.5 each) */
+    uint32_t *fx46_once;                  /* 0x5a0ac0 0x469bb0's guard: bit 0 once fx46_scale is set, bit 1 light46 */
+    float *fx46_scale;                    /* 0x5a0ab4 [3] its sub-4 effect's scale (0.4 each) */
+    gxx_lightrec *light46;                /* .data 0x567e30 its spin's light keys (a, b 1.25 / 2.25 / 1.25, 3 + 3 frames,
+                                           * light 1, no loop: set once) */
+    float *blur, *blur_rate;              /* 0x579950 / 0x579954 the radial blur (gupdate.h) */
 } genemy_f_refs;
 extern genemy_f_refs g_genemy_f;
 
@@ -41,6 +47,9 @@ typedef gplayer *gef_spawn_fn(gplayer *a, int32_t kind, float x, float y, float 
 typedef void *gef_pt_fn(uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t e, int32_t f, const float *pos,
                         float size, float g, float h, float i, int32_t j);   /* 0x4a7dd0 (cdecl, 12 arguments: n
                                            * particles; EAX unread) */
+typedef void gef_beams_fn(uint32_t n, gplayer *a, float f);   /* 0x4a96e0 (cdecl; n homing beams — GoXx sub 2, 0x4a89f0 —
+                                           * at the n nearest live kind-13 actors from a; both callers push a third
+                                           * argument, a float 0, that it never reads) */
 typedef int32_t gef_start_fn(gchan *c, gplayer *a, int32_t k);   /* gmotion.h mot_start (the port; rhost: its entry
                                            * context GC_MSTART) */
 
@@ -91,6 +100,13 @@ typedef struct genemy_f_calls {           /* the unported callees, one per retai
     /* the ported motion start's calls (not gates: its entry context — 0x4696d0's entry ESP − 0xfc) */
     gef_start_fn *start45a;               /* 0x469890 → 0x405d30 (thiscall on the channel, retn 8) */
     gef_start_fn *start45b;               /* 0x4698b3 → 0x405d30 */
+    /* 0x469bb0's (Majunun; frame 0x130: push −1 / SEH / fs:0, sub 110h, ebx, ebp, esi, edi, cookie) */
+    ged_fx_fn *fx46a;                     /* 0x469df0 → 0x429a20 (fx_spawn, ported) */
+    ged_fx_fn *fx46b[8];                  /* 0x46a04a 0x46a115 0x46a1da 0x46a2ab 0x46a367 0x46a43e 0x46a50f 0x46a5e0 → 0x429a20 */
+    ged_fx_fn *fx46c;                     /* 0x46a825 → 0x429a20 */
+    gef_beams_fn *beams46;                /* 0x46a97a → 0x4a96e0 (unported) */
+    ged_xx_fn *xx46a;                     /* 0x46ab37 → 0x4b1fd0 (xx_projectile, ported; its arguments over 0x46aabe's) */
+    ged_xx_fn *xx46b;                     /* 0x46ad30 → 0x4b1fd0 (xx_projectile, ported; its arguments over 0x4039a0's) */
 } genemy_f_calls;
 extern genemy_f_calls g_genemy_f_calls;
 
@@ -106,5 +122,6 @@ void enemy_ai29(gplayer *a);              /* FUN_00465eb0 (thiscall) */
 void enemy_ai37(gplayer *a);              /* FUN_004678b0 (thiscall) */
 void enemy_ai38(gplayer *a);              /* FUN_00467d10 (thiscall) */
 void enemy_ai45(gplayer *a);              /* FUN_004696d0 (thiscall) */
+void enemy_ai46(gplayer *a);              /* FUN_00469bb0 (thiscall) */
 void enemy_ai47(gplayer *a);              /* FUN_0046af10 (thiscall) */
 void enemy_ai49(gplayer *a);              /* FUN_0046b910 (thiscall) */

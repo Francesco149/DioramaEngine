@@ -167,6 +167,7 @@ static void b_ss_achv13(int32_t a) { ss_achv(31, a); }                          
 static void b_ss_achv7(int32_t a) { ss_achv(32, a); }                                                        /* 0x4c03ad */
 static void b_ss_achv11(int32_t a) { ss_achv(33, a); }                                                       /* 0x4c016d */
 static void b_ss_achv12(int32_t a) { ss_achv(34, a); }                                                       /* 0x4c0180 */
+/* retired: rh_gcredits.inc rebinds clear_save[] to the port (0x40c0c0 gcredits.c) */
 static uint32_t ss_clear_save(void) { return gate_call(0x40c0c0u, scg_ctx(35, GC_SS_CLEAR, "0x40c2b0's save") + 4u, 0, NULL, 0); }
 static uint32_t b_ss_clear_save0(void) { return ss_clear_save(); }                                           /* 0x40c2e4 (jmp) */
 static uint32_t b_ss_clear_save1(void) { return ss_clear_save(); }                                           /* 0x40c2fa (jmp) */

@@ -37,6 +37,28 @@ uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value)
     return (uint32_t)IDirect3DDevice9_SetTextureStageState(DEV, stage, (D3DTEXTURESTAGESTATETYPE)state, value);
 }
 
+/* FUN_004e2890 (usercall: EAX unread but returned for a count outside 1..4): the cached COLOROP .. ALPHAARG2 (states 1..6) of
+ * stages 0 .. n − 1 into out[6 · stage + state − 1] (a jump table falling through from the highest stage) */
+void rs_tss_save(uint32_t *out, int32_t n)
+{
+    if (n < 1 || n > 4) return;
+    for (int32_t st = n - 1; st >= 0; st--)
+        for (uint32_t k = 0; k < 6; k++) out[6 * st + k] = *tss_slot((uint32_t)st, k + 1);
+}
+
+/* FUN_004e29a0 (cdecl): rs_tss_save's block put back, stage n − 1 down to 0, each state compare-then-set (stage 3 through
+ * 0x442750, the others inline). Retail quirk: stage 1's ALPHAARG1 (state 5) is compared with and set to in[0] — stage 0's
+ * COLOROP — not in[10] (0x4e2b87 `mov eax, [esi]`) */
+void rs_tss_restore(const uint32_t *in, int32_t n)
+{
+    if (n < 1 || n > 4) return;
+    for (int32_t st = n - 1; st >= 0; st--)
+        for (uint32_t k = 0; k < 6; k++) {
+            const uint32_t v = st == 1 && k == 4 ? in[0] : in[6 * st + k];
+            rs_set_tss((uint32_t)st, k + 1, v);
+        }
+}
+
 /* FUN_0043dba0: the value when cached, else SetSamplerState's result */
 uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value)
 {

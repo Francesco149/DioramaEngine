@@ -53,7 +53,7 @@ typedef struct gscr_sys_calls {           /* one per retail call site (rhost: re
     void (*achv11)(int32_t k);            /* 0x4c016d (0x4c0150: 11) */
     void (*achv12)(int32_t k);            /* 0x4c0180 (0x4c0150: 12) */
     /* 0x40c2b0: no frame; its tail jumps keep its entry ESP (the gate's call at entry + 4) */
-    uint32_t (*clear_save[4])(void);      /* 0x40c2e4 0x40c2fa 0x40c30e 0x40c324 → 0x40c0c0 (EAX returned) */
+    uint32_t (*clear_save[4])(void);      /* 0x40c2e4 0x40c2fa 0x40c30e 0x40c324 → 0x40c0c0 (the credits roll's start, gcredits.c; tail jmps; EAX returned) */
     void (*clear_achv[4])(void);          /* 0x40c2df 0x40c2f5 0x40c309 0x40c31f → 0x4c0150 (ported; its entry − 4) — both
                                            * arrays by branch: difficulty 2, 1, 0 raised; nothing raised */
     /* 0x42f3e0: no frame */

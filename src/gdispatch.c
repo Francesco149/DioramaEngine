@@ -1,28 +1,30 @@
 /* gdispatch.c — the class updates that hand off by state. See gdispatch.h. */
 #include "gdispatch.h"
 #include "gactor.h"
+#include "gbolt.h"
 #include "gobj.h"
 #include "gscript_vm.h"
 #include "gxx.h"
 #include "gxx2.h"
 #include "gxx17.h"
 #include "gxx21.h"
+#include "gmisc.h"
+#include "gbolt.h"
 
 static uint8_t s_paused, s_whole;
 gdisp_refs g_gdisp = { &s_paused, &s_whole };
-/* PORT-DEBT(dispatch-calls, stub, 0x499cb0): the demo window's states (0x499cb0 0x499a80),
- * GoActor's states 46 73 (0x46adf0 0x44e520) and GoXx's subs 11 13 24
- * 29 31 32 (0x4b1350 0x4b00e0 0x4aca30 0x4a45a0 0x4ad210 0x4a26e0) are not ported — the port's own
- * build runs nothing for them */
+/* PORT-DEBT(dispatch-calls, stub, 0x499cb0): the demo window's states (0x499cb0 0x499a80) are not ported — the port's
+ * own build runs nothing for them */
 static void run_port(void *o) { script_run(o); }    /* the interpreter (gscript_vm.c) */
 static void no_state(void *o, int32_t s) {}
 /* .data 0x567848 [state] (74 entries; retail's index unchecked, the port's past them nothing): 0 actor_state0, 1
- * actor_state1, the template states (g_actor_shells, ascending by state), the rest unported */
+ * actor_state1, 2 actor_state2, 73 actor_state73, the template states (g_actor_shells, ascending by state) */
 static void port_actor_state(void *o, uint32_t state)
 {
     if (state == 0) { actor_state0(o); return; }
     if (state == 1) { actor_state1(o); return; }
     if (state == 2) { actor_state2(o); return; }
+    if (state == 73) { actor_state73(o); return; }
     for (uint32_t k = 0; k < AS_N; k++)
         if (g_actor_shells[k].state == state) { actor_shell(o, k); return; }
 }
@@ -35,6 +37,9 @@ static void (*const s_xx_subs[0x21])(gxx *o) = {
     [2] = xx_homing_update,  [7] = xx_sprite_update,  [9] = xx_glow_update,    [10] = xx_blow_update,
     [12] = xx_wade_update,   [25] = xx_shade_update,  [27] = xx_glob_update,   [28] = xx_ripples_update,
     [17] = xx_proj_update,   [21] = xx_ribbon_update,  [30] = xx_fade_update,
+    [24] = xx_line_update,   [29] = xx_aura_update,   [32] = xx_expire_update,
+    [11] = xx_aim_update,    [13] = xx_bolt_update,
+    [31] = xx_plunge_update,
 };
 static void port_xx_state(void *o, uint32_t sub) { if (s_xx_subs[sub]) s_xx_subs[sub](o); }
 gdisp_calls g_gdisp_calls = { run_port, no_state, port_actor_state, port_xx_state };

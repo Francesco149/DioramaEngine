@@ -7,6 +7,7 @@
 #include <d3dx9math.h>
 #include "crandom.h"
 #include "crt.h"
+#include "d3dbuf.h"
 #include "gactdraw.h"
 #include "gcast.h"
 #include "geffect.h"
@@ -22,6 +23,7 @@
 #include "rgoxx.h"
 #include "rmesh.h"
 #include "rscene.h"
+#include "rstate.h"
 #include "rtext.h"
 #include "rview.h"
 #include "ractor.h"
@@ -40,17 +42,17 @@ static inline long double u2ld(uint32_t u)    /* fild of a dword, + 2^32 below 0
 #define TWO_PI 0x1.921fb6p+2              /* qword 0x52c0a0: (double)(float)(2π) */
 #define K256 0x1.45f306p+5                /* qword 0x52f8c0: (double)(float)(256 / 2π) */
 #define IMGTEX_MIST 47                    /* .data 0x57811c: sub 28's mist texture */
+#define DEV (g_rd->dev)
 
 /* sub 25's record callback (rhost binds retail's 0x4a44e0, its entry hook the port) */
 static void shade_cb(drawrec *r, uint32_t arg) { xx_shade_draw(r, (gxx *)(uintptr_t)arg); }
-/* PORT-DEBT(xx2-ribbon, stub, 0x4a4dd0): sub 2's trail draw (0x4a4dd0, 1.6 KB: the ribbon from the ring's points) is not
- * ported — the port's own build queues its record with a no-op callback */
-static void no_ribbon(drawrec *r, uint32_t arg) {}
+/* sub 2's record callback (rhost binds retail's 0x4a4dd0, its entry hook the port) */
+static void homing_cb(drawrec *r, uint32_t arg) { xx_homing_draw(r, (gxx *)(uintptr_t)arg); }
 static uint32_t s_blow_guard;
 static float s_blow_down[3];
 static int32_t s_ripples_n;
 static void fade_cb(drawrec *r, uint32_t arg) { xx_fade_draw(r, (gxx *)(uintptr_t)arg); }
-gxx2_refs g_gxx2 = { no_ribbon, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
+gxx2_refs g_gxx2 = { homing_cb, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
 gxx2_calls g_gxx2_calls = { hit_player, fx_spawn, xx_floor_setup, fx_spawn, xx_blood };
 
 static void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
@@ -175,7 +177,7 @@ static void homing_reach(gxx *o)
  * it (homing_bounce), with a target and no wait it homes (homing_steer), else the wait counts down (a byte: wraps), it moves
  * by v, and until it hits it may reach the player (homing_reach); unfrozen the head point takes its position (retail then
  * walks back over the ring n times, nothing kept); drawing, its record on layer 11 (the texture's key, the plain depth key;
- * the callback 0x4a4dd0) */
+ * the callback 0x4a4dd0, xx_homing_draw) */
 void xx_homing_update(gxx *o)
 {
     gxx_homing *h = &o->u.homing;
@@ -217,6 +219,105 @@ void xx_homing_update(gxx *o)
     r->h.key0 = (int32_t)h->tex;
     r->fn = g_gxx2.cb_homing;
     r->arg = (uint32_t)(uintptr_t)o;
+}
+
+/* FUN_004a2890 (cdecl): the view's unit-quad corners (rview.h g_view->corners [4][3], 0x5daac0) × s into dst, corner i at
+ * byte offset i × stride (each product a float); EAX the last corner */
+float *view_corners_scaled(float *dst, int32_t stride, float s)
+{
+    float *c = dst;
+    for (int i = 0; i < 4; i++) {
+        c = (float *)(void *)((uint8_t *)dst + i * stride);
+        c[0] = xf32((long double)g_view->corners[i][0] * s);
+        c[1] = xf32((long double)g_view->corners[i][1] * s);
+        c[2] = xf32((long double)g_view->corners[i][2] * s);
+    }
+    return c;
+}
+
+/* one camera-facing quad of sub 2's trail: the 4 corners c (var_30) + at, each a float (fld c; fadd at), one colour */
+static void homing_quad(rvert24 *v, const float *c, const float *at, uint32_t col)
+{
+    for (int q = 0; q < 4; q++) {
+        v[q].x = xf32((long double)c[3 * q] + at[0]);
+        v[q].y = xf32((long double)c[3 * q + 1] + at[1]);
+        v[q].z = xf32((long double)c[3 * q + 2] + at[2]);
+        v[q].color = col;                 /* u, v: the set-up's (not written here) */
+    }
+}
+
+/* FUN_004a4dd0 (cdecl: sub 2's record callback; frame 0x7C, ebx esi edi ebp): the camera upload (0x43bb30), its render mode
+ * (+0x164, 0x4e1880 unless current), its texture on stage 0 (retail's inline compare-then-set); the view's quad corners ×
+ * radius (0x4a2890, var_30); the fade k = 1, or (end − t) / 30 once end − 30 ≤ t (fcompp test ah, 41h; jp: NaN keeps 1).
+ * The ring walked from the head back (wrapping below 0: jns), n points; a point with whole sub-steps left: k × left / 40 at
+ * 40 or below (fild; × (double)0.025f; × k — the product stays k for the later points: k is the x87 register st0 across the
+ * walk), then after an earlier drawn point `prev`, segs quads at t = 1 − inv, 1 − 2 inv … (inv = 1 / (segs + 1), each t a
+ * float) on the lerp point → prev at t (each lerp a float; retail recomputes it per corner, alike), alpha (prev's k − k) × t
+ * + k (the difference a qword temporary); then its own quad at the point, alpha k; prev's k = the point's before the × left
+ * / 40. Colours: rs_alpha_factor — retail ors the set-up's colour's low 24 bits (+0x170) in and then 0xFFFFFF: white. Any
+ * vertices: shader pair 17 / VB 1 (0x4dad00), ring-locked (0x4e0ee0; the start slot var_60: the last drawn point's k bits,
+ * or segs + 1 before any, until the lock writes it), copied from the block +0x1B4, unlocked (0x4e0df0), index buffer 2
+ * (0x4d99c0) and DrawIndexedPrimitive(TRIANGLELIST, start, 0, nv, 0, nv / 2); a failed lock: nothing */
+void xx_homing_draw(drawrec *r, gxx *o)
+{
+    (void)r;
+    const gxx_homing *h = &o->u.homing;
+    rs_upload_camera();
+    if (g_rs->mode != h->mode) rs_select(h->mode);
+    if (g_rs->tex[0] != h->tex) {
+        g_rs->tex[0] = h->tex;
+        IDirect3DDevice9_SetTexture(DEV, 0, (IDirect3DBaseTexture9 *)(uintptr_t)h->tex);
+    }
+    float c[12];                                                        /* var_30 */
+    view_corners_scaled(c, 12, h->radius);
+    float k = 1.0f;                                                     /* var_7C → the x87 register */
+    if ((long double)h->end - 30.0 <= h->t)                             /* .rdata 0x530988: fcompp, test ah, 41h; jp */
+        k = xf32(((long double)h->end - h->t) * 0x1.111112p-5);         /* .rdata 0x531598 (double)(1/30.f) */
+    float prevk = 0.0f;                                                 /* var_6C */
+    const gxx_trailpt *prev = NULL;                                     /* ecx */
+    uint32_t nv = 0;                                                    /* var_78 / edi */
+    const float inv = xf32(1.0L / u2ld(h->segs + 1));                   /* var_64: fild (+ 2^32 below 0), fdivr 1 */
+    uint32_t start = h->segs + 1;                                       /* var_60 */
+    uint32_t idx = h->head;                                             /* var_74 / edx */
+    rvert24 *verts = (rvert24 *)h->verts;
+    for (uint32_t j = 0; j < h->n; j++) {                               /* var_68; n re-read each pass */
+        const gxx_trailpt *p = &h->ring[idx];
+        const uint32_t left = p->left;
+        if (left) {
+            const float k0 = k;                                         /* fst var_60 */
+            start = fbits(k0);
+            if ((int32_t)left <= 40)                                    /* cmp 28h; jg (signed) */
+                k = xf32((long double)k * ((long double)(int32_t)left * 0x1.99999ap-6));   /* .rdata 0x52fd50 */
+            if (prev && h->segs) {
+                volatile double dk = (long double)prevk - k;            /* var_5C: fsub st, st(1); fstp qword */
+                float t = 1.0f;                                         /* var_7C: fld1 → the register */
+                for (uint32_t s = 0; s < h->segs; s++) {                /* var_70 */
+                    t = xf32((long double)t - inv);
+                    float at[3];                                        /* var_54 */
+                    at[0] = xf32(((long double)prev->pos[0] - p->pos[0]) * t + p->pos[0]);
+                    at[1] = xf32(((long double)prev->pos[1] - p->pos[1]) * t + p->pos[1]);
+                    at[2] = xf32(((long double)prev->pos[2] - p->pos[2]) * t + p->pos[2]);
+                    const float a = xf32((long double)dk * t + k);      /* var_6C */
+                    homing_quad(&verts[nv], c, at, rs_alpha_factor(a)); /* + 1.0 (.rdata 0x52c080) a float, its bits */
+                    nv += 4;
+                }
+            }
+            homing_quad(&verts[nv], c, p->pos, rs_alpha_factor(k));     /* fld qword 1.0; fadd k */
+            nv += 4;
+            prevk = k0;                                                 /* var_60 → var_6C */
+            prev = p;
+        }
+        const int32_t i = (int32_t)idx - 1;                             /* sub edx, 1; jns */
+        idx = i < 0 ? h->n - 1 : (uint32_t)i;
+    }
+    if (!nv) return;
+    d3dvbuf *vb = rs_bind_vb_tris_vs17();
+    void *dst = d3dvbuf_lock_ring(vb, nv, &start, 24u * vb->pos, 24u * nv);
+    if (!dst) return;
+    memcpy(dst, h->verts, 24u * nv);
+    d3dvbuf_unlock(vb);
+    rs_set_indices_2();
+    IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, nv >> 1);
 }
 
 /* ---- sub 7 ---- */
@@ -811,4 +912,83 @@ void xx_fade_draw(drawrec *r, gxx *o)
               0.0f, 0, 0x7fffffff, 0.0f);
     m->alpha = s->fade;
     rs_draw_tree_morphed(m, 0, NULL);
+}
+
+/* ---- sub 24 ---- */
+
+/* FUN_004aca30 (sub 24: ripples along a line; set up by 0x4a1f90, gscr_xx.c xx_s24_setup — script funcid 256): unfrozen on
+ * a whole sub-step, each of the n sources (n re-read each pass) counts its wait down, or at 0 waits base + random_u32 %
+ * range (an unsigned div) and spawns ripples (0x43bbc0, turned; alpha 0x80) at v = (i + 1) / (n + 1) of the way a → b (fild
+ * signed / fild unsigned, a float; each lerp (b − a) × v + a a float): size the lerp of a[3] → b[3] + (random_f × 0.3 −
+ * 0.15), turned yaw + (random_f × 0.4 − 0.2) (each step a float; the qwords the doubles of floats) */
+void xx_line_update(gxx *o)
+{
+    gxx_s24 *d = (gxx_s24 *)(void *)&o->u;
+    if (*g_gxx.paused || !*g_gxx.whole) return;
+    uint32_t *cool = (uint32_t *)(void *)((uint8_t *)o + 0x18c);       /* d->cool (n is the script's: past 20 retail runs on) */
+    for (uint32_t i = 0; i < d->n; i++) {
+        if (cool[i]) { cool[i]--; continue; }
+        cool[i] = random_u32() % d->range + d->base;
+        const float v = xf32((long double)(int32_t)(i + 1) / u2ld(d->n + 1));   /* var_18 */
+        float at[3];                                                    /* var_10 */
+        at[0] = xf32(((long double)d->b[0] - d->a[0]) * v + d->a[0]);
+        at[1] = xf32(((long double)d->b[1] - d->a[1]) * v + d->a[1]);
+        at[2] = xf32(((long double)d->b[2] - d->a[2]) * v + d->a[2]);
+        const float w = xf32(((long double)d->b[3] - d->a[3]) * v + d->a[3]);   /* var_4 */
+        const float r1 = xf32((long double)random_f() * 0x1.333334p-2);  /* .rdata 0x5311d8 (double)0.3f */
+        const float s0 = xf32((long double)r1 - 0x1.333334p-3);          /* .rdata 0x52fe98 (double)0.15f */
+        const float r2 = xf32((long double)random_f() * 0x1.99999ap-2);  /* .rdata 0x52fee0 (double)0.4f */
+        const float a0 = xf32((long double)r2 - 0x1.99999ap-3);          /* .rdata 0x52feb8 (double)0.2f */
+        const float a = xf32((long double)d->yaw + a0);
+        const float s = xf32((long double)s0 + w);
+        ripple_spawn_turned(at, s, a, 0x80);
+    }
+}
+
+/* ---- sub 29 ---- */
+
+/* FUN_004a45a0 (sub 29: a light following an actor; set up by 0x4ad1c0, geffect.c xx_target_init — effect 240's): unfrozen
+ * — dead at 480 ≤ t (fcomp the qword 480 kept on the x87 stack: test ah, 1; NaN lives) — t + the step, ang + 0.075 × the step
+ * (a float); the actor dead (state bit 1): dropped, else pos = its pos + (cos k, 3, sin k), k = ftol(yaw × 256/2π) (the
+ * 256-step table, sin = cos (k − 64)). Drawing, point light 1 (0x436240) at pos, colour (0.4, 0.12, 0.4, 0), a 0, b 10 × the
+ * strength: t × 0.02 below 50 (test ah, 5; jp: NaN on), 1 up to 150, past it (480 − t) / 230 (≥ 0: fcom test ah, 41h) */
+void xx_aura_update(gxx *o)
+{
+    gxx_aura *s = &o->u.aura;
+    if (!*g_gxx.paused) {
+        if (s->t >= 480.0f) { xx_dies(o); return; }                     /* .rdata 0x52d038 */
+        s->t = xf32((long double)s->t + g_pacer_cfg->step);
+        const float k = xf32((long double)g_pacer_cfg->step * 0x1.333334p-4);   /* .rdata 0x530f78 (double)0.075f */
+        s->ang = xf32((long double)k + s->ang);
+        const gplayer *a = s->actor;
+        if (a) {
+            if (((const gobj *)(const void *)a)->state & 2) {
+                s->actor = NULL;
+            } else {
+                memcpy(o->pos, a->pos, 12);
+                const int32_t n = crt_ftol((long double)a->yaw * K256);
+                o->pos[0] = xf32((long double)g_cos256[(uint32_t)n & 0xffu] + o->pos[0]);
+                o->pos[2] = xf32((long double)g_cos256[(uint32_t)(n - 64) & 0xffu] + o->pos[2]);
+                o->pos[1] = xf32((long double)o->pos[1] + 3.0);         /* .rdata 0x52ddc0 */
+            }
+        }
+    }
+    if (!*g_gxx.follow) return;
+    float v = 1.0f;                                                     /* var_14 */
+    if (s->t < 50.0f)                                                   /* .rdata 0x52fbe0 */
+        v = xf32((long double)s->t * 0x1.47ae14p-6);                    /* .rdata 0x52ff80 (double)0.02f */
+    else if (150.0f < s->t) {                                           /* .rdata 0x52f8e8 */
+        v = xf32((480.0L - s->t) * 0x1.1cf06ap-8);                      /* .rdata 0x534ac8 (double)(1/230.f) */
+        if (0.0f > v) v = 0.0f;
+    }
+    const float rgba[4] = { 0x1.99999ap-2f, 0x1.eb851ep-4f, 0x1.99999ap-2f, 0.0f };   /* .rdata 0x530f90 0.4f, 0x5310c0 0.12f */
+    rs_light_set(1, o->pos, rgba, 0.0f, xf32((long double)v * 10.0));  /* .rdata 0x52eb30 */
+}
+
+/* ---- sub 32 ---- */
+
+/* FUN_004a26e0 (sub 32: unfrozen on a whole sub-step it dies; its set-up 0x4a26c0 has no caller: no retail path makes one) */
+void xx_expire_update(gxx *o)
+{
+    if (!*g_gxx.paused && *g_gxx.whole) xx_dies(o);
 }

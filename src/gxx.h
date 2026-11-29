@@ -289,16 +289,17 @@ typedef struct gxx_trailpt {              /* 16 bytes: sub 2's trail point */
 } gxx_trailpt;
 
 typedef struct gxx_homing {               /* sub 2: a homing shot leaving a trail (set up by 0x4a89f0, not ported; the update
-                                           * 0x4a90a0: gxx2.c xx_homing_update; its draw 0x4a4dd0 not ported) */
-    uint32_t tex;                         /* +0x160 the record's batch key */
-    uint32_t unk_164;                     /* +0x164 (the spec's +0x04; the draw's) */
+                                           * 0x4a90a0: gxx2.c xx_homing_update; its draw 0x4a4dd0: gxx2.c xx_homing_draw) */
+    uint32_t tex;                         /* +0x160 the record's batch key; the draw's stage-0 texture */
+    uint32_t mode;                        /* +0x164 the draw's render mode (the spec's +0x04) */
     uint32_t n;                           /* +0x168 the trail's points */
-    uint32_t segs;                        /* +0x16C (the spec's +0x0C; the draw's) */
-    uint32_t color;                       /* +0x170 the vertices' (the set-up's) */
+    uint32_t segs;                        /* +0x16C the draw's quads between two points (the spec's +0x0C) */
+    uint32_t color;                       /* +0x170 the vertices' (the set-up's; the draw ors its low 24 bits under 0xFFFFFF: no
+                                           * effect) */
     uint32_t nverts;                      /* +0x174 4 · n · (segs + 1) */
     float t;                              /* +0x178 its age (the step added) … */
     float end;                            /* +0x17C … dead once end ≤ t */
-    float radius;                         /* +0x180 the reach: + 0.4 × the player's volume radius */
+    float radius;                         /* +0x180 the reach: + 0.4 × the player's volume radius; the draw's quad scale */
     float speed;                          /* +0x184 the velocity's length (× 1.0001 each homing step; 0 once it hits) */
     float turn;                           /* +0x188 the homing blend (0.075 at the start) */
     uint32_t head;                        /* +0x18C the ring's newest point */
@@ -346,6 +347,13 @@ typedef struct gxx_ripples {              /* sub 28: ripples over the water arou
     uint8_t unk_17c[4];
     void *model;                          /* +0x180 the first live GoMesh's model (+0x1E0), written each run (no reader here) */
 } gxx_ripples;
+
+typedef struct gxx_aura {                 /* sub 29: a light following an actor (set up by 0x4ad1c0, geffect.c xx_target_init:
+                                           * effect 240's; the update 0x4a45a0: gxx2.c xx_aura_update) */
+    const gplayer *actor;                 /* +0x160 followed (dropped once dead: GoBase state bit 1) */
+    float t;                              /* +0x164 its age (the step added); dead at 480 */
+    float ang;                            /* +0x168 random × 2π at the set-up, + 0.075 × the step (no reader) */
+} gxx_aura;
 
 typedef struct gxx {                      /* GoXx */
     uint8_t unk_000[0x11];
@@ -401,6 +409,7 @@ typedef struct gxx {                      /* GoXx */
         gxx_glow glow;
         gxx_glob glob;
         gxx_ripples ripples;
+        gxx_aura aura;
         uint8_t raw[0x100];
     } u;                                  /* +0x160 */
 } gxx;
@@ -470,6 +479,7 @@ _Static_assert(__builtin_offsetof(gxx_glow, hidden) == 0x18 && __builtin_offseto
                "gxx_glow");
 _Static_assert(__builtin_offsetof(gxx_glob, fx) == 0xc && __builtin_offsetof(gxx_glob, landed) == 0x10, "gxx_glob");
 _Static_assert(__builtin_offsetof(gxx_ripples, n) == 0x18 && __builtin_offsetof(gxx_ripples, model) == 0x20, "gxx_ripples");
+_Static_assert(__builtin_offsetof(gxx_aura, t) == 0x4 && __builtin_offsetof(gxx_aura, ang) == 0x8, "gxx_aura");
 #endif
 
 typedef struct gxx_mat {                  /* 0x184 bytes: a model's material as subs 23 / 26 touch it */

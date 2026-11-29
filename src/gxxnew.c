@@ -1218,3 +1218,164 @@ void *xx_projectile(gplayer *owner, int32_t b, int32_t kind, float x, float y, f
     sp.i17 = i17;
     return (void *)(uintptr_t)g_gxxnew_calls.proj_setup(o, &sp);
 }
+
+/* FUN_004a89f0: sub 2 (a homing shot leaving a trail) from its 17-dword spec, counted ([2]) — pos, n, segs, the texture,
+ * +0x164, the colour (dwords); end, radius, speed (floats); turn 0.075 (.rdata 0x531540); +0x1A8.. the spec's point. The
+ * ring new[] (16 · n; mul, seto: −1 on overflow) zeroed (n << 4), its points at pos, z from pos z up by 1.5 a point (each
+ * a float; .rdata 0x52fde8); nverts 4 · n · (segs + 1), the vertices new[] (24 · nverts, the same) zeroed, each quad's
+ * colour the spec's and uv (0, 0) (0, 1) (1, 0) (1, 1). The velocity: x, y, z each 2 · random_f() − 1 (a float, then the
+ * double 1.0 off, a float; .rdata 0x52c080), drawn x, y, z; normalized as 0x4039a0 inlined (the table root of (y² + x²) +
+ * z², a float; fucom 0, test 44h jp: equal → x, y unscaled, z 1; else the reciprocal a float, each component × it a float)
+ * × speed (each a float). Then the target and its point. The SEH frame only covers the two new[] (no unwind). EAX the
+ * spec's +0x40 */
+uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s)
+{
+    gxx_homing *h = &x->u.homing;
+    x->sub = 2;
+    g_fxnew.xx_live[2] += 1;
+    memcpy(x->pos, s->pos, 12);
+    h->n = s->n;
+    h->segs = s->segs;
+    h->tex = s->tex;
+    h->unk_164 = s->unk_04;
+    h->color = s->color;
+    h->end = s->end;
+    h->radius = s->radius;
+    h->speed = s->speed;
+    h->turn = 0x1.333334p-4f;                                           /* .rdata 0x531540: 0.075f */
+    memcpy(h->unk_1a8, s->p, 12);
+    const uint64_t rb = (uint64_t)h->n * 16u;
+    h->ring = g_sys.new_arr(rb >> 32 ? 0xffffffffu : (uint32_t)rb);   /* 0x4f5c68 */
+    memset(h->ring, 0, h->n << 4);
+    const uint32_t q = (h->segs + 1u) * h->n;                           /* ebp: the quads */
+    h->nverts = 4u * q;
+    const uint64_t vb = (uint64_t)h->nverts * 24u;
+    h->verts = g_sys.new_arr(vb >> 32 ? 0xffffffffu : (uint32_t)vb);
+    memset(h->verts, 0, h->nverts * 24u);
+    float px, py, z;                                                    /* var_24 / var_20 / var_1C (dwords) */
+    memcpy(&px, &x->pos[0], 4);
+    memcpy(&py, &x->pos[1], 4);
+    memcpy(&z, &x->pos[2], 4);
+    for (uint32_t i = 0; i < h->n; i++) {
+        gxx_trailpt *t = &h->ring[i];
+        const float z0 = z;
+        z = xf32((long double)z + 1.5);                                 /* .rdata 0x52fde8 */
+        memcpy(&t->pos[0], &px, 4);
+        memcpy(&t->pos[1], &py, 4);
+        memcpy(&t->pos[2], &z0, 4);
+    }
+    rvert24 *v = h->verts;                                              /* the unrolled loop (4 quads a pass) and its tail */
+    for (uint32_t i = 0; i < q; i++) {
+        rvert24 *e = &v[4 * i];
+        e[0].color = h->color; e[0].u = 0.0f; e[0].v = 0.0f;
+        e[1].color = h->color; e[1].u = 0.0f; e[1].v = 1.0f;
+        e[2].color = h->color; e[2].u = 1.0f; e[2].v = 0.0f;
+        e[3].color = h->color; e[3].u = 1.0f; e[3].v = 1.0f;
+    }
+    const long double r0 = random_f();
+    const float dx = xf32((long double)xf32(r0 + r0) - 1.0);           /* .rdata 0x52c080 */
+    const long double r1 = random_f();
+    const float dy = xf32((long double)xf32(r1 + r1) - 1.0);
+    const long double r2 = random_f();
+    const float dz = xf32((long double)xf32(r2 + r2) - 1.0L);          /* fld1; fsub st(1), st */
+    const float d2 = xf32((long double)dy * dy + (long double)dx * dx + (long double)dz * dz);
+    const float len = sqrt_tab(d2);
+    long double ux, uy;
+    float uz;
+    if (len == 0.0f) {                                                  /* fucom: test 44h jp (unordered divides) */
+        ux = dx;
+        uy = dy;
+        uz = 1.0f;
+    } else {
+        const float inv = xf32(1.0L / (long double)len);
+        ux = xf32((long double)dx * inv);
+        uy = xf32((long double)dy * inv);
+        uz = xf32((long double)inv * dz);
+    }
+    const float sp = h->speed;
+    x->vel[0] = xf32(ux * sp);
+    x->vel[1] = xf32(uy * sp);
+    x->vel[2] = xf32((long double)sp * uz);
+    h->target_at = s->target_at;
+    h->target = s->target;
+    uint32_t r;
+    memcpy(&r, &s->target_at, 4);
+    return r;
+}
+
+/* FUN_004a1530 (cdecl): qsort's comparator — *a − *b (dwords, wrapping) */
+int xx_homing_key_cmp(const void *a, const void *b)
+{
+    uint32_t x, y;
+    memcpy(&x, a, 4);
+    memcpy(&y, b, 4);
+    return (int32_t)(x - y);
+}
+
+/* FUN_004a96e0 (cdecl; a SEH frame for the GoXx news, a stack cookie; two alloca blocks): n homing shots (sub 2) from
+ * `from` (none: nothing). Each live actor of kind 13 (the players) but from with HP at least 1 (fcom 1.0 test 41h jp: NaN
+ * not) keys (its squared distance — the difference a float a component, (dy² + dx²) + dz² a float — clamped to 65535 above
+ * it (.rdata 0x531688 / 0x534c70; test 41h jne), truncated (fistp at chop)) << 16 | its index in the actor list; the keys
+ * sorted (crt_qsort, 0x4a1530); the first min(n, keyed) actors, then repeated in order to fill n (none: all NULL). Each
+ * shot: a GoXx (the pool's slot, constructed; full: none) from a zeroed spec — the image texture 23 (from of kind 72;
+ * .data 0x5780bc) else 24 (0x5780c0), +0x04 0x144c1, n 48, segs 3, colour 0xffffffff, end 120, radius 0.6, speed 0.275
+ * (.rdata 0x52e7d8 / 0x5313f4 / 0x534c64), at from's point (dwords; kind 72: y + (double)2.7f, a float — .rdata 0x534c68);
+ * its target and the target's point, or without one a point about from: radius random × 10 + 20 (a float, the double 20
+ * added, a float — .rdata 0x52eb30 / 0x52fbd8) by 0x449bb0 (x, z), y random × 2.5 + 0.5 (the same; 0x530cb0 / 0x52dab8),
+ * each + from's (a float); then 0x4a89f0 */
+void xx_homing_shots(uint32_t n, gplayer *from)
+{
+    if (!from) return;
+    gplayer *const *live = (gplayer *const *)g_gobj.pool[GP_ACTOR].live;   /* .data 0x559d40 (var_28) */
+    const uint32_t cnt = g_gobj.pool[GP_ACTOR].n;                       /* .data 0x559d44 */
+    gplayer *tgt[n ? n : 1];                                            /* the first alloca (var_24) */
+    uint32_t key[cnt ? cnt : 1];                                        /* the second (var_18) */
+    uint32_t m = 0;
+    for (uint32_t i = 0; i < cnt; i++) {
+        const gplayer *p = live[i];
+        if (p->kind != 13 || p == from) continue;
+        if (!(1.0f <= p->stats.hp)) continue;
+        const float dx = xf32((long double)p->pos[0] - from->pos[0]);   /* var_2C */
+        const float dy = xf32((long double)p->pos[1] - from->pos[1]);   /* var_14 */
+        const float dz = xf32((long double)p->pos[2] - from->pos[2]);   /* var_1C */
+        float d = xf32((long double)dy * dy + (long double)dx * dx + (long double)dz * dz);
+        if (d > 65535.0) d = 65535.0f;
+        key[m++] = (uint32_t)(int64_t)d << 16 | i;
+    }
+    crt_qsort(key, m, 4, xx_homing_key_cmp);
+    if (m > n) m = n;
+    if (m) {
+        for (uint32_t i = 0; i < m; i++) tgt[i] = live[key[i] & 0xffffu];
+        for (uint32_t j = m, c = 0; j < n; j++, c++) tgt[j] = tgt[c % m];
+    } else
+        for (uint32_t j = 0; j < n; j++) tgt[j] = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        gxx *o = xx_alloc();
+        if (!o) continue;
+        gxx_homing_spec s;                                              /* var_70 */
+        memset(&s, 0, sizeof s);
+        const int32_t k = from->kind;
+        s.tex = (uint32_t)(uintptr_t)g_imgtex[k == 0x48 ? 23 : 24];
+        memcpy(s.pos, from->pos, 12);
+        s.unk_04 = 0x144c1u;
+        if (k == 0x48) s.pos[1] = xf32((long double)s.pos[1] + 0x1.59999ap+1);   /* .rdata 0x534c68: (double)2.7f */
+        s.end = 120.0f;                                                 /* .rdata 0x52e7d8 */
+        s.color = 0xffffffffu;
+        s.radius = 0x1.333334p-1f;                                      /* .rdata 0x5313f4: 0.6f */
+        s.n = 0x30;
+        s.segs = 3;
+        s.speed = 0x1.19999ap-2f;                                       /* .rdata 0x534c64: 0.275f */
+        s.target = tgt[i];
+        if (tgt[i])
+            s.target_at = tgt[i]->pos;
+        else {
+            const float r = xf32((long double)xf32((long double)random_f() * 10.0) + 20.0);   /* .rdata 0x52eb30, 0x52fbd8 */
+            rand_dir_xz(&s.p[0], &s.p[2], r);
+            s.p[1] = xf32((long double)xf32((long double)random_f() * 2.5) + 0.5);         /* .rdata 0x530cb0, 0x52dab8 */
+            s.p[0] = xf32((long double)from->pos[0] + s.p[0]);
+            s.p[1] = xf32((long double)from->pos[1] + s.p[1]);
+            s.p[2] = xf32((long double)from->pos[2] + s.p[2]);
+        }
+        (void)xx_homing_setup(o, &s);
+    }
+}

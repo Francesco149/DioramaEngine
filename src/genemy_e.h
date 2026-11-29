@@ -22,7 +22,8 @@ typedef struct genemy_e_refs {            /* their inputs (retail addresses in t
     float *fx67_scale;                    /* 0x5a0a30 [3] */
     uint32_t *fx4_once;                   /* 0x5a0a6c 0x45ee60's */
     float *fx4_scale;                     /* 0x5a0a60 [3] its landing effect's scale (1.5 each) */
-    const int32_t *formation;             /* 0x57a13c the heads' formation 0..6 (0x458ab0 cycles it; 6: no turn attack) */
+    const int32_t *formation;             /* 0x57a13c the heads' formation 0..6 (0x458ab0 cycles it, genemy_h.c through this
+                                           * pointer; 6: no turn attack) */
     const int32_t *sword;                 /* 0x579c48 pstate.sword: the heads' DEF 999 unless it is 2 / 1 / 0 */
     const int32_t *item81;                /* 0x579c0c pstate.count[81]: 0x463c50's spawn table */
 } genemy_e_refs;

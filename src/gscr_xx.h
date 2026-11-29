@@ -30,10 +30,19 @@ typedef struct gxx_sprite7 {              /* sub 7 (+0x160; the first 0x3C bytes
     rvert28 *verts;                       /* +0x1A0 new[] (its quad, 0x70 bytes) */
 } gxx_sprite7;
 
-typedef struct gxx_s24 {                  /* sub 24 (0x4a1f90: 11 dwords copied to +0x160) */
-    float p[11];                          /* +0x160 (p[0], p[2] one point's x, z; p[4], p[6] another's) */
-    uint8_t unk_18c[0x50];
-    float yaw;                            /* +0x1DC atan2(p[6] − p[2], p[4] − p[0]) + π */
+typedef struct gxx_s24 {                  /* sub 24: ripples along a line (0x4a1f90: 11 dwords copied to +0x160, script
+                                           * funcid 256; the update 0x4aca30: gxx2.c xx_line_update) */
+    union {
+        float p[11];                      /* +0x160 (p[0], p[2] one point's x, z; p[4], p[6] another's) */
+        struct {
+            float a[4], b[4];             /* +0x160 / +0x170 the line's ends: x, y, z and the ripples' size there */
+            uint32_t n;                   /* +0x180 the sources along it (at (i + 1) / (n + 1) of the way; their counters
+                                           * follow: n ≤ 20 fits before yaw) */
+            uint32_t base, range;         /* +0x184 / +0x188 a source's wait after it spawns: base + random % range */
+        };
+    };
+    uint32_t cool[20];                    /* +0x18C by source: whole sub-steps to its next ripple */
+    float yaw;                            /* +0x1DC atan2(p[6] − p[2], p[4] − p[0]) + π: the ripples' turn */
 } gxx_s24;
 
 typedef struct gxx_shade25 {              /* sub 25 (0x4a1ff0): the floor shadow ("10_yukakage") under a mesh */
@@ -56,6 +65,8 @@ _Static_assert(sizeof(gxx_flare_spec) == 0x24, "gxx_flare_spec");
 _Static_assert(sizeof(gxx_sprite7) == 0x44 && __builtin_offsetof(gxx_sprite7, mesh) == 0x34 &&
                __builtin_offsetof(gxx_sprite7, chan) == 0x3c, "gxx_sprite7");
 _Static_assert(__builtin_offsetof(gxx_s24, yaw) == 0x7c && __builtin_offsetof(gxx_shade25, mesh) == 8, "gxx subs 24 / 25");
+_Static_assert(__builtin_offsetof(gxx_s24, n) == 0x20 && __builtin_offsetof(gxx_s24, range) == 0x28 &&
+               __builtin_offsetof(gxx_s24, cool) == 0x2c, "gxx_s24");
 #endif
 
 typedef struct gscr_xx_refs {             /* retail addresses in the comments */

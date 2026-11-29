@@ -359,7 +359,7 @@ typedef struct gscript_vm_calls {         /* the callees (one per callee; one pe
     void (*u495580)(gscript *s, int32_t a, int32_t b, const char *name); /* 0x49344c → 0x495580 (scr_actor_popup, ported
                                            * gscr_actor.c; thiscall on the script; 275) */
     void (*u42e4f0)(void);                /* 0x493463 → 0x42e4f0 (scr_warp, ported gscr_scene.c, rhost GC_SC_WARP; cdecl; 277) */
-    void (*u42e600)(void);                /* 0x49346d → 0x42e600 (cdecl; 278) */
+    void (*u42e600)(void);                /* 0x49346d → 0x42e600 (cdecl; 278: gscrini.c ini_sukumizu) */
     /* the ported callees with gates of their own (default: the port; rhost: their entry contexts) */
     gsv_script_fn *script_start;          /* 0x4918d5 → 0x43e070 (gscript.c script_start; 55: ESP − 0x14 at the call) */
     void (*bgm_play)(int32_t id, int32_t a);   /* 0x491926 → 0x43df10 (gload.c; 60: − 8) */

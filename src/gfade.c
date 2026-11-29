@@ -7,14 +7,13 @@
 #include "rdevice.h"
 
 static void flash_cb(drawrec *r, uint32_t arg) { flash_draw(r, (rflash *)(uintptr_t)arg); }
+static void transition_cb(drawrec *r, uint32_t arg) { transition_draw(r, (rflash *)(uintptr_t)arg); }
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
 static uint32_t s_key;
 static uint8_t s_follow, s_transition, s_no_exit, s_fade_bgm, s_visit_spawn[0x64];
 static float s_hp;
-/* PORT-DEBT(transition-draw, stub, 0x442af0): the transition's draw callback is not ported — the port's own build queues
- * no record for it */
-gfade_refs g_gfade = { &s_key, &s_follow, &s_transition, &s_hp, &s_no_exit, &s_fade_bgm, s_visit_spawn, 0,
+gfade_refs g_gfade = { &s_key, &s_follow, &s_transition, &s_hp, &s_no_exit, &s_fade_bgm, s_visit_spawn, transition_cb,
                        flash_cb };
 /* PORT-DEBT(map-change-start, stub, 0x43dcb0): Steam's rich presence and the change's flags are not ported — the port's own
  * build refuses the change */

@@ -85,6 +85,7 @@ void hud_quads(rhud *h, rtlvert1 *out, int32_t *n);                             
 void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n);                               /* FUN_00444c10 (thiscall) */
 void hud_bar(rhud *h);                                                            /* FUN_00444d60 (thiscall) */
 void hud_task(void *rec, uint32_t arg);                                           /* FUN_00437d30 (the HUD's render task) */
+void fps_draw(void *rec, uint32_t arg);                                           /* FUN_00437440 (ShowFPS's record) */
 void hud_color(rhud *h);                                                          /* FUN_00444190 (thiscall) */
 void hud_update(rhud *h);                                                         /* FUN_004442c0 (thiscall) */
 void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp);    /* FUN_00444270 (thiscall) */

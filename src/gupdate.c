@@ -37,14 +37,13 @@ static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
 static uint32_t s_ta_now, s_ta_split, s_hud_color, s_equip, s_zero3[3];
 static float s_hp, s_blur, s_blur_rate, s_fade, s_fade_rate, s_hud_alpha, s_hud_dim;
-/* PORT-DEBT(update-draws, stub, 0x437440): the second HUD record's 0x437440 is not ported — the port's own build queues no
- * record for it */
 static void cb_hud(drawrec *r, uint32_t arg) { hud_task(r, arg); }
+static void cb_fps(drawrec *r, uint32_t arg) { fps_draw(r, arg); }
 static void cb_lantern(drawrec *r, uint32_t arg) { lantern_draw(r, arg); }
 gupdate_refs g_gupdate = { &s_paused, &s_paused2, &s_follow, &s_active, &s_b5799b8, &s_frames, &s_ta_on, &s_ta_run, &s_hp,
                            &s_ta_now, &s_ta_split, &s_blur, &s_blur_rate, &s_fade, &s_fade_rate, &s_hud_alpha, &s_hud_color,
                            &s_hud_dim, &s_hud_on, &s_fade_bgm, &s_lantern_on, &s_scroll_on, &s_equip, s_zero3, &s_hud_extra, &rcursor_obj,
-                           cb_lantern, cb_hud, 0 };
+                           cb_lantern, cb_hud, cb_fps };
 static void call_vupdate(gobj *o, uint32_t site) { o->vt->update(o); }   /* the port's own vtables (gobj.h slot 2) */
 gupdate_calls g_gupdate_calls = { ta_start, call_vupdate };               /* gwndzzz.c FUN_004a0a20 */
 static const float s_identity[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };

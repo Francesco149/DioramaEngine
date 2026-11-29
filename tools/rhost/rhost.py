@@ -794,6 +794,8 @@ REPLACE_HOOKS = ["nnk_hash", "nnk_decrypt", "nnk_find", "nnk_open", "nnk_read", 
                  "enemy5_ai", "enemy11_ai", "enemy50_ai", "enemy51_ai", "enemy52_ai", "enemy55_ai", "enemy60_ai", "enemy_ai14", "enemy_ai15", "enemy_ai16", "enemy_ai17", "enemy_ai31", "enemy_ai32", "enemy_ai36", "enemy_ai39", "enemy_ai44",
                  "enemy_ai3", "enemy_ai7", "enemy_ai9", "enemy_ai10", "enemy_ai21", "enemy_ai26", "enemy_ai30", "enemy_ai35", "enemy_ai42", "enemy_ai12", "enemy_ai13", "enemy_ai19", "enemy_ai24", "enemy_ai25", "enemy_ai40", "enemy_ai62", "enemy_ai63", "enemy_ai71", "enemy_ai72", "ray_cast_b", "mesh_ray_b", "ai_take_off", "ai_children", "ang_from_deg", "enemy_stats", "emel_add", "gold_add", "fx_end_owned", "vec_xz_unit", "actor_place", "fx_attach", "ai_prestep", "ai_event", "ai_hit", "ai_die", "actors_fell", "gs_play", "gs_play_at", "gs_effect_load", "gs_queue_play", "gs_queue_play_at", "gs_slot_alloc", "gs_bank_restore", "gs_bank_load", "gs_bank_create", "gs_voice_ctor", "gs_voice_init", "gs_eax_query", "gs_wave_load", "gs_wave_free", "gs_wave_upload", "enemy_ai4", "enemy_ai8", "enemy_ai22", "enemy_ai23", "enemy_ai33", "enemy_ai48", "enemy_ai64", "enemy_ai65", "enemy_ai66", "enemy_ai67", "enemy_ai59", "enemy_ai68", "enemy_ai41", "enemy_ai37", "enemy_ai47", "enemy_ai69", "enemy_ai70", "enemy_ai18", "enemy_ai28", "enemy_ai29", "enemy_ai38", "enemy_ai45", "enemy_ai49", "fx_spawn", "fx_place", "psys_init", "psys_ring", "rand_cone", "vec_turn", "basis_from", "rot_axes", "fx_rscale", "effect_new", "particle_new", "gobase_init", "dmg_roll", "dmg_player", "dmg_ally", "hurt_player", "hurt_actor", "boost_add", "dmg_number", "pad_cue", "particle_hit", "exp_award", "hp_add", "hp_hud", "hit_stop", "xx_item_update", "xx_wakes_update", "xx_mirror_update", "ripple_spawn_turned", "ripple_spawn"]
 
+REPLACE_HOOKS += ["enemy_ai46", "actor_state73"]  # actor-46-73
+
 
 def crt_hooks():
     """the ported CRT's rows (rh_msvccrt_rows.h: name, batch); RHOST_CRT_BATCH (default 3 = all; the hybrid passed each) caps the batch"""
@@ -803,6 +805,7 @@ def crt_hooks():
 
 
 REPLACE_HOOKS += crt_hooks()
+REPLACE_HOOKS += ["enemy_ai61", "xx_homing_shots"]  # ai61
 
 
 def rowset_hooks():
@@ -814,6 +817,11 @@ def rowset_hooks():
 
 
 REPLACE_HOOKS += rowset_hooks()
+# xx-11-13: src/gbolt.c (GoXx sub 11's update and its fixed aim / trail; sub 13's set-up, drift, update, record callback;
+# the ray-sphere test, shadowed)
+REPLACE_HOOKS += ["xx_aim_update", "aim_sweep", "bolt_push", "bolt_drift", "xx_bolt_setup", "xx_bolt_update", "xx_bolt_draw",
+                  "ray_sphere"]
+VERIFY_HOOKS += ["ray_sphere"]  # xx-11-13
 # standalone step 4: src/gminit.c (the CRT's other game initializers + the constructors they hand the eh vector iterator),
 # src/gplatform.c (Steam / Galaxy's no-platform paths), src/gmodel.c (the element destructors), src/gtarec.c (the records file)
 REPLACE_HOOKS += ["gi_item56", "gi_credits", "gi_chan_text", "gi_hit_pools", "gi_cursor", "gi_ani", "gi_aso", "gi_items52",
@@ -822,6 +830,11 @@ REPLACE_HOOKS += ["gi_item56", "gi_credits", "gi_chan_text", "gi_hit_pools", "gi
                   "item56_aux_ctor", "item56_vecval_ctor", "item56_vec_ctor",
                   "platform_startup", "os_at_least", "platform_stats", "platform_ach_get", "mdl_model_dtor", "mdl_track_dtor",
                   "ta_records_save", "ta_records_cat_save", "ta_key_decode"]
+REPLACE_HOOKS += ["xx_line_update", "xx_aura_update", "xx_expire_update", "xx_homing_draw"]  # xx-24-29-32
+
+REPLACE_HOOKS += ["boss1_tex_reset", "boss2_tex_reset", "boss3_tex_reset", "boss8_tex_reset", "xx_tex_reset",
+                  "transition_draw", "fps_draw", "ini_user_path", "ini_sukumizu"]  # draws-misc (rh_dmisc.inc)
+REPLACE_HOOKS += ["credits_start", "credits_end", "credits_tick", "ini_path", "ta2_records_save", "pacer_elapsed_ms"]  # endgame
 
 
 def standalone_hooks():

@@ -36,6 +36,7 @@
 #include "pstats.h"
 #include "rsprite.h"
 #include "rterror.h"
+#include "gscrini.h"
 #include "retail_data.h"
 
 static uint8_t s_halt, s_scene_on, s_ta_unset, s_loaded, s_menu_flags[15];
@@ -816,8 +817,8 @@ static uint8_t pt_494b50(gscript *s, int32_t id) { return sa_alive(id); }
 static void pt_4950b0(gscript *s, int32_t a, int32_t b) { sa_tint(a, b); }
 static void pt_495580(gscript *s, int32_t a, int32_t b, const char *name) { scr_actor_popup(a, (uint32_t)b, name); }
 /* the unported callees: the port's own build constructs no GoScript (gscript.c: PORT-DEBT script-calls), so none runs */
-/* PORT-DEBT(svm-calls, stub, 0x42e600): the interpreter's two unported callees — 0x42e600 (funcid 278) and Steam / Galaxy's
- * stats report 0x4c03c0 (155 158 159 229 235 262; rhost: whited out) */
+/* PORT-DEBT(svm-calls, stub, 0x4c03c0): the interpreter's unported callee — Steam / Galaxy's stats report 0x4c03c0 (155 158
+ * 159 229 235 262; rhost: whited out) */
 static void no_0(void) {}
 gscript_vm_calls g_gscript_vm_calls = {
     .u490a80_0 = pt_490a80, .u490a80_4 = pt_490a80, .u490a80_8 = pt_490a80, .u490a80_c = pt_490a80, .u490a80_10 = pt_490a80,
@@ -848,6 +849,6 @@ gscript_vm_calls g_gscript_vm_calls = {
     .u42f310 = pt_42f310, .u42f3e0_0 = sword_level, .u42f3e0_8 = sword_level, .u42f3e0_10 = sword_level, .u495d10 = pt_495d10,
     .u40c2b0 = pt_40c2b0, .u495020 = pt_495020, .u495060 = pt_495060, .u4950e0 = scr_kind_preload, .u495650 = pt_495650,
     .u4958c0 = pt_4958c0, .u495080 = pt_495080, .u494b50 = pt_494b50, .u4950b0 = pt_4950b0, .u495580 = pt_495580,
-    .u42e4f0 = scr_warp, .u42e600 = no_0,
+    .u42e4f0 = scr_warp, .u42e600 = ini_sukumizu,
     .script_start = script_start, .bgm_play = bgm_play, .map_place = map_place, .ps_update = ps_update, .ps_auras = ps_auras,
     .xx_blood = xx_blood };

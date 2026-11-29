@@ -25,7 +25,8 @@
 
 static uint32_t s_fx33_once, s_fx48_once, s_fx65_once, s_fx66_once, s_fx67_once, s_fx4_once;
 static float s_fx33_scale[3], s_fx48_at[3], s_fx65_scale[3], s_fx66_scale[3], s_fx67_scale[3], s_fx4_scale[3];
-static const int32_t s_formation, s_sword, s_item81;
+static int32_t s_formation;             /* written by genemy_h.c enemy_ai61 through g_genemy_e.formation */
+static const int32_t s_sword, s_item81;
 genemy_e_refs g_genemy_e = { &s_fx33_once, s_fx33_scale, &s_fx48_once, s_fx48_at, &s_fx65_once, s_fx65_scale, &s_fx66_once,
                              s_fx66_scale, &s_fx67_once, s_fx67_scale, &s_fx4_once, s_fx4_scale, &s_formation, &s_sword,
                              &s_item81 };

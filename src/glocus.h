@@ -21,19 +21,21 @@ typedef struct gxx_aim_rec {              /* 28 bytes: a sub-11 target (0x4b0680
     void *obj;                            /* +0x00 the actor / the boss's part */
     float pos[3];                         /* +0x04 its position (dwords) */
     uint32_t id;                          /* +0x10 its id (+0x14; the update drops a record whose object's id changed) */
-    uint32_t visits;                      /* +0x14 the chain's picks so far (the order's first key; 0 in the block) */
+    uint32_t visits;                      /* +0x14 the chain's picks so far (the order's first key; 0 in the block; the
+                                           * update: 5 at a hit, counted down — the chain ends at its last record's 0) */
     int32_t dist;                         /* +0x18 (int)(100 × the squared distance to the chain's last point), INT_MAX at
-                                           * that point (the second key; 0 in the block) */
+                                           * that point (the second key; 0 in the block; the update: 1 once it has
+                                           * scattered a gone target's record) */
 } gxx_aim_rec;
 
-typedef struct gxx_aim {                  /* GoXx sub 11 (+0x160; the update 0x4b1350 not ported) */
+typedef struct gxx_aim {                  /* GoXx sub 11 (+0x160; the update 0x4b1350: gbolt.c xx_aim_update) */
     uint32_t n;                           /* +0x160 the chain's targets (the spec's d3, 1..20; 0: none found) */
     uint32_t cur;                         /* +0x164 the record it is at (gdamage.c xx_aim) */
     gxx_aim_rec *recs;                    /* +0x168 new[] n records in the chain's order */
     struct gxx *bolt[2];                  /* +0x16C two sub-13 GoXx (held) — with no target none kept */
-    uint8_t unk_174[4];
+    uint32_t cool;                        /* +0x174 the update: whole sub-steps before a bolt may branch again (3) */
     uint32_t delay;                       /* +0x178 the spec's d5 */
-    uint8_t unk_17c;
+    uint8_t ground;                       /* +0x17C the update: the ground probe's hit at its point (0x4afa30) */
     uint8_t fixed;                        /* +0x17D the spec's d4 bit 0; no target: 1 — its aim the angle (xx_aim) */
     uint8_t unk_17e[2];
     uint32_t frames;                      /* +0x180 no target: 19 */
@@ -41,19 +43,21 @@ typedef struct gxx_aim {                  /* GoXx sub 11 (+0x160; the update 0x4
     float dir[3];                         /* +0x188 no target: (fcos, 0, fsin) of it */
 } gxx_aim;
 
-typedef struct gxx_bolt_spec {            /* 17 dwords: 0x4afb30's (sub 13, not ported) as 0x4b0680 fills it */
+typedef struct gxx_bolt_spec {            /* 17 dwords: 0x4afb30's (sub 13: gbolt.c xx_bolt_setup) as 0x4b0680 / sub 13 fill it */
     float a[3];                           /* +0x00 its start: the sub-11 GoXx's point */
     float b[3];                           /* +0x0C its end */
     float w0, w1;                         /* +0x18 the widths at the ends (0.25 / 0.05; the third sword from level 4: 0.5 / 0.1) */
-    int32_t segs;                         /* +0x20 segments (25; no target 12) */
-    float f24;                            /* +0x24 0.15 */
-    int32_t i28;                          /* +0x28 30 */
-    int32_t i2c;                          /* +0x2C 0; no target 1 or 2 (a draw) */
-    float f30;                            /* +0x30 1; no target 0.75 */
-    int32_t i34;                          /* +0x34 7; no target 5 */
+    int32_t segs;                         /* +0x20 segments (25; no target 12; a branch the parent's i34) */
+    float f24;                            /* +0x24 0.15 (a branch 0.1; unread by 0x4afb30) */
+    int32_t i28;                          /* +0x28 the life: whole sub-steps (30; a branch 20) */
+    int32_t i2c;                          /* +0x2C branches to throw (0; no target 1 or 2, a draw; a branch 0) */
+    float f30;                            /* +0x30 the branches' reach × (1; no target 0.75) */
+    int32_t i34;                          /* +0x34 the branches' segments (7; no target 5) */
     uint8_t unk_38[4];
-    uint8_t b3c;                          /* +0x3C 1 (no target 0) */
-    uint8_t ground;                       /* +0x3D no target: the ground probe's hit (0x4afa30) */
+    uint8_t b3c;                          /* +0x3C kept: no life count, every segment hidden until the trail pushes it (1;
+                                           * no target 0) */
+    uint8_t ground;                       /* +0x3D every segment's draw pass (gbolt.h gxx_bolt_seg.dim): no target the
+                                           * ground probe's hit (0x4afa30); a branch its segment's */
     uint8_t unk_3e[2];
     uint32_t tex;                         /* +0x40 image texture 26 */
 } gxx_bolt_spec;
@@ -62,7 +66,8 @@ typedef struct gxx_bolt_spec {            /* 17 dwords: 0x4afb30's (sub 13, not 
 _Static_assert(sizeof(gxx_aim_rec) == 0x1c && __builtin_offsetof(gxx_aim_rec, visits) == 0x14, "gxx_aim_rec");
 _Static_assert(__builtin_offsetof(gxx_aim, recs) == 0x8 && __builtin_offsetof(gxx_aim, delay) == 0x18 &&
                __builtin_offsetof(gxx_aim, fixed) == 0x1d && __builtin_offsetof(gxx_aim, ang) == 0x24 &&
-               __builtin_offsetof(gxx_aim, dir) == 0x28 && sizeof(gxx_aim) == 0x34, "gxx_aim");
+               __builtin_offsetof(gxx_aim, dir) == 0x28 && sizeof(gxx_aim) == 0x34 &&
+               __builtin_offsetof(gxx_aim, cool) == 0x14 && __builtin_offsetof(gxx_aim, ground) == 0x1c, "gxx_aim");
 _Static_assert(sizeof(gxx_bolt_spec) == 0x44 && __builtin_offsetof(gxx_bolt_spec, segs) == 0x20 &&
                __builtin_offsetof(gxx_bolt_spec, b3c) == 0x3c && __builtin_offsetof(gxx_bolt_spec, tex) == 0x40, "gxx_bolt_spec");
 #endif
@@ -84,8 +89,8 @@ typedef struct glocus_calls {             /* one per retail call site (rhost: re
                                            * − it = the ESP before the site's argument pushes) */
     glocus_hit_fn *hit;                   /* 0x48e462 → 0x46f0a0 (ported: hit_test; rhost: its entry = 0x48dfd0's body
                                            * ((entry − 4) & ~0xF) − 0x234, − 0x14) */
-    glocus_bolt_fn *bolt_ahead;           /* 0x4b0fd7 → 0x4afb30 (no target; 0x4b0680's body (entry − 0x2C8) & ~0xF) */
-    glocus_bolt_fn *bolt_chain;           /* 0x4b1312 → 0x4afb30 (the targets' path; the same body) */
+    glocus_bolt_fn *bolt_ahead;           /* 0x4b0fd7 → 0x4afb30 (no target; ported: gbolt.c xx_bolt_setup, no gate) */
+    glocus_bolt_fn *bolt_chain;           /* 0x4b1312 → 0x4afb30 (the targets' path; the same) */
 } glocus_calls;
 extern glocus_calls g_glocus_calls;
 

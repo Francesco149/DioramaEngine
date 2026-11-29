@@ -370,7 +370,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     float alpha;                          /* +0x598 the sprite's (0..1 → its diffuse's top byte) */
     float alpha_to;                       /* +0x59C alpha moves to it … */
     float alpha_rate;                     /* +0x5A0 … by this a call (0: still) */
-    uint8_t unk_5a4[4];
+    int32_t follow_t;                     /* +0x5A4 state 73's (Olha's) frames to its next look (50; 0x44e520) */
     uint16_t tint_n;                      /* +0x5A8 calls left of tint 3 (stats byte +0x31) */
     uint8_t unk_5aa[2];
     float unk_5ac;                        /* +0x5AC */
