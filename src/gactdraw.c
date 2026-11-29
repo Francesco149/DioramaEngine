@@ -8,6 +8,10 @@
 #include "crt.h"
 #include "gshadow.h"
 #include "rcursor.h"
+#include "rdevice.h"
+#include "rfx.h"
+#include "rstate.h"
+#include "d3dbuf.h"
 #include "rflush.h"
 #include "rgoxx.h"
 #include "rmesh.h"
@@ -22,12 +26,10 @@ static const float s_tint[255][4] = {
 };
 /* PORT-DEBT(actor-tint-range, simplified, 0x452f47): a tint past 3 makes retail read the .rdata after its 4-entry table (rhost
  * binds the retail table); the port's own default table is 0 past 3 */
-/* PORT-DEBT(actor-gauge, stub, 0x452b00): the HP gauge's draw is not ported — the port's own build queues its record with a
- * no-op callback */
-static void no_gauge(drawrec *r, uint32_t arg) {}
+static void gauge_cb(drawrec *r, uint32_t arg) { actor_gauge_draw(r, (gplayer *)(uintptr_t)arg); }
 static gplayer *s_subject, *s_players[3];
 static int32_t s_gauge_on, s_gauge_kinds;
-gactdraw_refs g_gactdraw = { &s_subject, s_players, rcursor_obj.scr, &s_gauge_on, &s_gauge_kinds, &s_tint[0][0], no_gauge };
+gactdraw_refs g_gactdraw = { &s_subject, s_players, rcursor_obj.scr, &s_gauge_on, &s_gauge_kinds, &s_tint[0][0], gauge_cb };
 static int32_t shadow_v(int32_t list, uint32_t rgba, float *at, float size, float ground, int32_t fade, float *n, int32_t blob)
 {
     return shadow_put(list, rgba, at, size, ground, fade, n, blob);   /* gshadow.c, for the pointer's non-const arguments */
@@ -415,4 +417,32 @@ void actor_draw_step(gplayer *a)
     r->h.key1 = 0;
     r->fn = g->cb_gauge;
     r->arg = (uint32_t)(uintptr_t)a;
+}
+
+/* FUN_00452b00: the gauge record's callback — render mode 0x4041, image texture 52 (.data 0x578130), one quad (rs_quad:
+ * colour −1) at the screen point: x − 0.5 − 20, y − 0.5, width 40 × hp / max_hp, height 4, uv (0, 0, 0.625 × hp / max_hp,
+ * 0.25); a strip in VB 5 (when the ring takes it) */
+void actor_gauge_draw(drawrec *r, gplayer *a)
+{
+    (void)r;
+    if (g_rs->mode != 0x4041u) rs_select(0x4041u);
+    IDirect3DBaseTexture9 *tex = g_imgtex[52];
+    if (g_rs->tex[0] != (uint32_t)(uintptr_t)tex) {
+        g_rs->tex[0] = (uint32_t)(uintptr_t)tex;
+        IDirect3DDevice9_SetTexture(g_rd->dev, 0, tex);
+    }
+    const float k = xf32((long double)a->stats.hp / a->stats.max_hp);
+    float rect[4], uv[4];
+    rect[0] = xf32((long double)a->scr[0] - 0.5 - 20.0);             /* qwords 0x52dab8, 0x52fbd8 */
+    rect[1] = xf32((long double)a->scr[1] - 0.5);
+    rect[2] = xf32(40.0 * (long double)k);                            /* qword 0x52ece8 */
+    rect[3] = 4.0f;                                                   /* .rdata 0x52fbc8 */
+    uv[0] = 0.0f;
+    uv[1] = 0.0f;
+    uv[2] = xf32((long double)k * 0.625);                             /* qword 0x52c0b0 */
+    uv[3] = 0.25f;                                                    /* .rdata 0x52d66c */
+    rtlvert1 v[4];
+    rs_quad(v, rect, 0xffffffffu, uv, 0, 0);
+    uint32_t start = fbits(k);                                        /* var_94: the ratio's slot (put writes it) */
+    if (d3dvbuf_put(rs_bind_vb_tl_d_t1(), v, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }

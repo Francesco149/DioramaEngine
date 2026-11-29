@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **2189 retail functions** cited (793,157 of 958,891 game bytes, 82.72%), 1555 with an rhost hook — `docs/port-ledger.md`.
-- PORT-DEBT: **122** open — `docs/port-debt.md`.
+- Port: **2214 retail functions** cited (812,869 of 958,891 game bytes, 84.77%), 1576 with an rhost hook — `docs/port-ledger.md`.
+- PORT-DEBT: **120** open — `docs/port-debt.md`.
 
 ## Current front
 
@@ -32,8 +32,18 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
 - ☐ ★ The leg-12 legs (`leg-12a` / `leg-12b`, the driver's, not blessed yet) reach 37 unported functions (18.8 KB: GoBoss5
   0x47d960 …, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0 / 0x452b00 / 0x45ab10 / 0x4a2460) — port them once blessed:
   `standalone-survey` → `$DIORAMA_EPHE/standalone/worklist.tsv`; the standalone gate then covers 26.
-- ☐ Step 5: the product exe (`-DRH_PRODUCT`: live platform, GUI) + `install-play`; audit + `prove_no_retail_code.py`. Steam /
-  Galaxy present: their glue is unported (PORT-DEBT platform-glue) — the product with the DLLs would trap there.
+- ✅ Step 5 (2026-11-29): the product `build/rhost/diorama-standalone.exe` plays live on the box (`rhost.py standalone-play
+  [--blur S:HOLD]`: title → new game → the beach; alt-tab → the sound pause 0x4d4a60 ported). Steam / Galaxy DLLs: hidden
+  by the product (PORT-DEBT platform-glue). Release wiring done (step 6): `standalone_ready` = PASS + PROVEN + fresh.
+- ☐ ★ The proof's data check (`tools/standalone/prove_no_retail_code.py`, NOT PROVEN): ~70 KB of retail `.rdata` / `.data`
+  transcribed into `src/` is in every exe (crtm's CRT math tables 37 KB, zinflate's fixed tables, `g_sqrt_tab`, `g_cos256`,
+  `s_aim`, the modules' default statics …) — a product build of the port objects with the initializers compiled out and
+  every table read at its retail VA. Until then the gate record says NOT PROVEN and no nightly ships.
+- ☐ ★ Quitting the product traps: the shutdown 0x40a820 (≈ 3 KB with 0x4084c0 / 0x4086c0 the ini write-back, 0x433810 the
+  teardown, 0x446080, 0x4cc4d0, 0x4cfa60, 0x40ad20) — record a title → Exit scenario (rhost reaches it: hybrid-verifiable),
+  then port.
+- ☐ Live-only paths rhost never reaches (its window filter): Print Screen's PNG 0x430410 (PORT-DEBT wndproc-calls) traps in
+  the product; D3D device loss under fullscreen alt-tab is untested. (Alt-tab's sound pause 0x4d4a60: ported 2026-11-29.)
 
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,

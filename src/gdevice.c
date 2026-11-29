@@ -263,7 +263,7 @@ void boss1_tex_lost(void *boss) { g_gdevice_calls.lost_boss1(at(boss, 0x4a0)); }
 void boss2_tex_lost(void *boss) { g_gdevice_calls.lost_boss2(at(boss, 0x3a0)); }
 /* FUN_004754c0: GoBoss3's (+0x3B0, gboss3.h bs3_boss.mirror) */
 void boss3_tex_lost(void *boss) { g_gdevice_calls.lost_boss3(at(boss, 0x3b0)); }
-/* FUN_0047d940: GoBoss5's (+0x3A0; no gboss5.h yet) */
+/* FUN_0047d940: GoBoss5's (+0x3A0: gboss5.h bs5_boss.mirror) */
 void boss5_tex_lost(void *boss) { g_gdevice_calls.lost_boss5(at(boss, 0x3a0)); }
 /* FUN_00481dd0: GoBoss8's (+0x800; no gboss8.h yet) */
 void boss8_tex_lost(void *boss) { g_gdevice_calls.lost_boss8(at(boss, 0x800)); }

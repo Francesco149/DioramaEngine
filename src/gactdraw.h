@@ -19,7 +19,7 @@ typedef struct gactdraw_refs {            /* its inputs (retail addresses in the
     const int32_t *gauge_on;              /* 0x579c10 the partners' gauges (lifted 2) */
     const int32_t *gauge_kinds;           /* 0x579bf4 kinds 76..78's gauges (lifted 1) */
     const float *tint;                    /* .rdata 0x531258 [4][4] by the stats' tint byte (+0x105): r, g, b (16 bytes apart) */
-    void (*cb_gauge)(drawrec *r, uint32_t arg);   /* the gauge record's callback: retail 0x452b00 (unported) */
+    void (*cb_gauge)(drawrec *r, uint32_t arg);   /* the gauge record's callback: retail 0x452b00 (actor_gauge_draw) */
 } gactdraw_refs;
 extern gactdraw_refs g_gactdraw;
 typedef struct gactdraw_calls {           /* the ported callee whose gates need its context (rhost: its entry), one per retail call
@@ -36,3 +36,4 @@ rvert28 *chan_quad(const gchan *s, rvert28 *v, float skew, uint32_t d0, uint32_t
 int32_t chan_face(gchan *s, float angle); /* FUN_00403a70 (thiscall, retn 4) */
 void rs_screen_unscale(int32_t n, float *xy, int32_t stride);   /* FUN_004d9300 (cdecl) */
 void actor_draw_step(gplayer *a);         /* FUN_00452c10 (thiscall) */
+void actor_gauge_draw(drawrec *r, gplayer *a);   /* FUN_00452b00 (cdecl: the gauge record's callback) */

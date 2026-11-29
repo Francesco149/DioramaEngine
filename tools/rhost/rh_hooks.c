@@ -203,7 +203,8 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_MP_TABS_U, H_MP_TABS_R, H_MP_TABS_C, H_MP_SAVE_NAME, H_MP_SAVE_C, H_MP_STATUS_C,
        H_MN_FIRST, H_MN_SAVES_U = H_MN_FIRST, H_MN_SAVES_R, H_MN_STATUS_U, H_MN_SLIDER_U, H_MN_SLIDER_D, H_MN_INFO_U, H_MN_INFO_ITEM, H_MN_PICK_U, H_MN_PICK_R, H_MN_STATUS_R, H_MN_SLIDER_SET, H_MN_FRAME, H_MN_P3A_U, H_MN_P3B_U, H_MN_P2_U, H_MN_P3A_R, H_MN_P3B_R, H_MN_P2_R, H_MN_P3A_C, H_MN_P3B_C, H_MN_P2_C, H_MN_FLAGS_U, H_MN_FLAGS_R, H_MN_FLAGS_W, H_MN_FLAGS_REL, H_MN_FLAGS_C, H_MN_CG32_U, H_MN_CG24_U, H_MN_CG32_R, H_MN_CG24_R, H_MN_CG32_C, H_MN_CG24_C, H_MN_STEP,
        H_SH_FIRST, H_SH_TOGGLE = H_SH_FIRST, H_SH_NEW, H_SH_OPEN, H_SH_STEP, H_SH_INFO, H_SH_INFO_R, H_SH_STATS_R, H_SH_QTY_T, H_SH_QTY_R, H_SH_QTY_U, H_SH_P2_C, H_SH_P2_R, H_SH_P2_U, H_SH_LIST_T, H_SH_LIST_R, H_SH_LIST_U, H_SH_C12_C, H_SH_C12_R, H_SH_C12_U, H_SH_C4_C, H_SH_C4_R, H_SH_C4_U, H_SH_PN_R, H_SH_PN_U, H_SH_PN_C, H_SH_TEXT, H_SH_SPR, H_SH_TOP_S, H_SH_TOP_U, H_SH_URF, H_SH_UFREE, H_SH_URES_R, H_SH_URES_U, H_SH_UP_U, H_SH_UP_C, H_SH_UG_R, H_SH_UG_U, H_SH_UG_C, H_SH_LAST = H_SH_UG_C,
-       H_BS_FIRST, H_BS_B1UPD = H_BS_FIRST, H_BS_B1THINK, H_BS_STATS, H_BS_KSCALE, H_BS_SPIN, H_BS_RSHIFT, H_BS_RHEAD, H_BS_RCENTER, H_BS_COLL, H_BS_NODE, H_BS_B2UPD, H_BS_B2PICK, H_BS_B2SETUP, H_BS_BLUR, H_BS_FSIN, H_BS_FCOS, H_BS_AWARD, H_BS_MIRROR, H_BS_B3UPD, H_BS_B3THINK, H_BS_B3NEXT, H_BS_B3AIM, H_BS_B3CRACK, H_BS_B3TX, H_BS_B3TZ, H_BS_B3FLOOR, H_BS_B3SETUP, H_BS_B3NEW, H_BS_B3DTOR, H_BS_B3DEL, H_BS_B3CMD, H_BS_B1NEW, H_BS_B1SETUP, H_BS_B1DTOR, H_BS_B1DEL, H_BS_B2NEW, H_BS_B2DTOR, H_BS_B2DEL, H_BS_B4UPD, H_BS_B4THINK, H_BS_B4SUMS, H_BS_B4SUM, H_BS_B4ROCKS, H_BS_B4GUARD, H_BS_B4DRAW, H_BS_B4SETUP, H_BS_B4NEW, H_BS_B4DTOR, H_BS_B4DEL, H_BS_B4LOST, H_BS_B4TEXR, H_BS_B4CMD, H_BS_B3DRAW, H_BS_LAST = H_BS_B3DRAW,
+       H_BS_FIRST, H_BS_B1UPD = H_BS_FIRST, H_BS_B1THINK, H_BS_STATS, H_BS_KSCALE, H_BS_SPIN, H_BS_RSHIFT, H_BS_RHEAD, H_BS_RCENTER, H_BS_COLL, H_BS_NODE, H_BS_B2UPD, H_BS_B2PICK, H_BS_B2SETUP, H_BS_BLUR, H_BS_FSIN, H_BS_FCOS, H_BS_AWARD, H_BS_MIRROR, H_BS_B3UPD, H_BS_B3THINK, H_BS_B3NEXT, H_BS_B3AIM, H_BS_B3CRACK, H_BS_B3TX, H_BS_B3TZ, H_BS_B3FLOOR, H_BS_B3SETUP, H_BS_B3NEW, H_BS_B3DTOR, H_BS_B3DEL, H_BS_B3CMD, H_BS_B1NEW, H_BS_B1SETUP, H_BS_B1DTOR, H_BS_B1DEL, H_BS_B2NEW, H_BS_B2DTOR, H_BS_B2DEL, H_BS_B4UPD, H_BS_B4THINK, H_BS_B4SUMS, H_BS_B4SUM, H_BS_B4ROCKS, H_BS_B4GUARD, H_BS_B4DRAW, H_BS_B4SETUP, H_BS_B4NEW, H_BS_B4DTOR, H_BS_B4DEL, H_BS_B4LOST, H_BS_B4TEXR, H_BS_B4CMD, H_BS_B3DRAW, H_BS_B5UPD, H_BS_B5THINK, H_BS_B5PICK, H_BS_B5SUMS, H_BS_B5SHELL, H_BS_B5GLOB, H_BS_B5FSIN, H_BS_B5FCOS, H_BS_B5DRAW, H_BS_B5SETUP, H_BS_B5NEW, H_BS_B5DTOR, H_BS_B5DEL, H_BS_B5TEXR, H_BS_B5CMD, H_BS_LAST = H_BS_B5CMD,
+       H_GAUGE_DRAW, H_RESOLVE, H_RESOLVE_FLUSH,
        H_SV_FIRST, H_SV_DEL = H_SV_FIRST, H_SV_SAVE, H_SV_INFO, H_SV_LOAD, H_SV_RESET, H_SV_CRCT, H_SV_CRCW, H_SV_CRC, H_SV_SEED,
        H_DW_FIRST, H_DW_NEW = H_DW_FIRST, H_DW_END, H_DW_START, H_DW_TITLE, H_DW_MOVIE, H_DW_TSTEP, H_DW_STEAM, H_DW_TAUNL, H_DW_PICS, H_DW_MESH, H_DW_LAST = H_DW_MESH,
        H_GT_FIRST, H_GT_INIT = H_GT_FIRST, H_GT_EFFECTS, H_GT_PRELOAD, H_GT_SUBST, H_GT_TFONT, H_GT_MFONT, H_GT_ENTRIES, H_GT_FOG, H_GT_CAMS, H_GT_IMG, H_GT_MODEL, H_GT_LAST = H_GT_MODEL,
@@ -458,7 +459,8 @@ enum { GC_FLUSH = 1, GC_TITLE, GC_WNDTEXT, GC_ANI, GC_FRAMEPRE, GC_OBJSWEEP, GC_
        GC_SA_FX, GC_SA_NEW, GC_SA_SHOT, GC_SA_MOTION, GC_SO_NODEFX, GC_SO_IMG, GC_SO_PICTURE, GC_SO_PIC, GC_SB_CMD, GC_SS_GOTO, GC_SS_SFO, GC_SS_SCM, GC_SS_SBE, GC_SS_ACHV, GC_SS_CLEAR, GC_SS_SWORD, GC_SW_MSG, GC_SW_DIALOG, GC_SW_MENU, GC_SW_TEXT, GC_SW_WTINIT, GC_XX2, GC_XX10, GC_XX27, GC_XX17, GC_SVM, GC_WNDZZZU, GC_TASTART, GC_TPICK,
        GC_MSAVES, GC_MSRESET, GC_MSTATUS, GC_MSLIDER, GC_MSLDEF, GC_MINFO, GC_MIITEM, GC_MFRAME, GC_MP3A, GC_MP3B, GC_MP2, GC_MFLAGS, GC_MFREL, GC_MCG32, GC_MCG24, GC_MFWARP, GC_MNSTEP,
        GC_SHTOGGLE, GC_SHOPEN, GC_SHSTEP, GC_SHLIST, GC_SHURU, GC_SHTOP, GC_SHINFO, GC_SHURF, GC_SHUFREE, GC_SHURES, GC_SHTEXT, GC_SHSPR,
-       GC_B1UPD, GC_B1THINK, GC_BAWARD, GC_B2UPD, GC_B2SETUP, GC_B3UPD, GC_B3THINK, GC_B3CRACK, GC_B3FLOOR, GC_B3SETUP, GC_B3DTOR, GC_B3DEL, GC_B3CMD, GC_B1SETUP, GC_B1DTOR, GC_B1DEL, GC_B2DTOR, GC_B2DEL, GC_B4UPD, GC_B4THINK, GC_B4SUM, GC_B4ROCKS, GC_B4GUARD, GC_B4SETUP, GC_B4DTOR, GC_B4DEL, GC_B4LOST, GC_B4TEXR, GC_B4CMD,
+       GC_B1UPD, GC_B1THINK, GC_BAWARD, GC_B2UPD, GC_B2SETUP, GC_B3UPD, GC_B3THINK, GC_B3CRACK, GC_B3FLOOR, GC_B3SETUP, GC_B3DTOR, GC_B3DEL, GC_B3CMD, GC_B1SETUP, GC_B1DTOR, GC_B1DEL, GC_B2DTOR, GC_B2DEL, GC_B4UPD, GC_B4THINK, GC_B4SUM, GC_B4ROCKS, GC_B4GUARD, GC_B4SETUP, GC_B4DTOR, GC_B4DEL, GC_B4LOST, GC_B4TEXR, GC_B4CMD, GC_B5UPD, GC_B5THINK, GC_B5SHELL, GC_B5GLOB, GC_B5SUM, GC_B5SETUP, GC_B5TEXR, GC_B5DTOR, GC_B5DEL, GC_B5CMD,
+       GC_RESOLVE, GC_RESOLVE2,
        GC_SVDEL, GC_SVSAVE, GC_SVINFO, GC_SVLOAD, GC_SVRESET,
        GC_DWNEW, GC_DWSTART, GC_DWTITLE, GC_DWMOVIE, GC_DWTSTEP, GC_DWMESH, GC_DWPICS, GC_DWTAUNL,
        GC_GTINIT, GC_GTSUBST, GC_GTIMG, GC_GTMODEL, GC_GTFOG, GC_GTCAMS, GC_GTEFFECTS,
@@ -517,6 +519,21 @@ static void b_draw_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
     gate_call(A(fn), gate_sp_flush(), 0, a, 2);
 }
 static void b_resolve(void) { gate_call(0x4f17f0u, gate_sp_flush(), 0, NULL, 0); }
+/* the resolve pass FUN_004f17f0 (push esi, edi) → FUN_004f1330 (sub esp, 18h; 4 pushes): its type-0 callbacks 0x4f16d0 at
+ * the second's entry − 0x28 (rs_resolve calls it directly: the first's entry − 0xc − 0x28) */
+static void b_draw_cb2(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg)
+{
+    if (!g_gc_n || (g_gc_kind[g_gc_n - 1] != GC_RESOLVE && g_gc_kind[g_gc_n - 1] != GC_RESOLVE2)) rh_fatal("gates: a resolve callback outside the pass");
+    const uint32_t e = g_gc_esp[g_gc_n - 1] - (g_gc_kind[g_gc_n - 1] == GC_RESOLVE ? 0xcu : 0u);
+    uint32_t a[2] = { A(r), arg };
+    gate_call(A(fn), e - 0x28u, 0, a, 2);
+}
+static void rep_resolve(hframe *f)
+{
+    if (f->h == &H[H_RESOLVE]) { gc_push(GC_RESOLVE, f->esp); rs_resolve(); gc_pop(); return; }
+    gc_push(GC_RESOLVE2, f->esp); rs_resolve_flush(); gc_pop();
+}
+static void rep_gauge(hframe *f) { actor_gauge_draw((drawrec *)(uintptr_t)f->a[0], (gplayer *)(uintptr_t)f->a[1]); }
 /* the title's call site 0x498d75 (→ 0x49f300, ECX = the window): FUN_00498a20's body ESP (sub esp,88h; push ebp) */
 static void b_title_extra(const void *wnd)
 {
@@ -2448,7 +2465,7 @@ static void post_ang(hframe *f)
  * entry's): what makes one port function with fixed call offsets stand for 63 retail ones */
 static void check_actor_shells(void)
 {
-    static const uint16_t len[AS_FORMS] = { 243, 236, 258, 258, 250, 278, 409 };
+    static const uint16_t len[AS_FORMS] = { 243, 236, 258, 258, 250, 278, 409, 395 };
     uint32_t ref[AS_FORMS] = { 0 };
     for (int k = 0; k < AS_N; k++) if (!ref[g_actor_shells[k].kind]) ref[g_actor_shells[k].kind] = g_actor_shells[k].va;
     for (int k = 0; k < AS_N; k++) {
@@ -2530,6 +2547,7 @@ static void bind_port(void)
     g_rbatch = (rbatch *)(uintptr_t)0x5dd77cu;
     g_rquads = (rquads *)(uintptr_t)0x5e2930u;
     g_rflush_calls.draw_cb = b_draw_cb;
+    g_rflush_calls.draw_cb2 = b_draw_cb2;
     g_rflush_calls.resolve = b_resolve;
     g_title = (rtitle_refs){ (rtitle_fx *)(uintptr_t)0x577d00u, (IDirect3DBaseTexture9 **)(uintptr_t)0x5780ccu, (const uint32_t *)(uintptr_t)0x5777acu,
                              (const uint32_t *)(uintptr_t)0x577794u, (rtlvert1 *)(uintptr_t)0x5b8f08u, (uint32_t *)(uintptr_t)0x5b8f78u, b_title_extra };
@@ -2713,7 +2731,8 @@ static void bind_port(void)
                               (const int32_t *)(uintptr_t)0x579bf8u, (const int32_t *)(uintptr_t)0x579bf4u, (const int32_t *)(uintptr_t)0x579c10u,
                               (const float *)(uintptr_t)0x537390u, (uint32_t *)(uintptr_t)0x5a09dcu, (float *)(uintptr_t)0x5a09d0u,
                               (const int32_t *)(uintptr_t)0x579ce4u, (const float *)(uintptr_t)0x5799bcu,
-                              (uint32_t *)(uintptr_t)0x5a0ab0u, (float *)(uintptr_t)0x5a0aa0u };   /* AS_LIGHT's function static */
+                              (uint32_t *)(uintptr_t)0x5a0ab0u, (float *)(uintptr_t)0x5a0aa0u,   /* AS_LIGHT's function static */
+                              (struct rhud *)(uintptr_t)0x567788u };
     g_gactor_calls = (gactor_calls){ b_as_dying, b_as_sub870, b_as_cone, b_as_ai, b_as_454f10, b_as_453b60, b_as_idle, b_as_move_p, b_as_push_p,
                                      b_as_hit, b_as_tick_p, b_as_draw_p, b_as_state1, b_as_dying1, b_as_player1, b_as_dying0, b_as_alive0,
                                      b_as_land, b_as_effect, b_as_env, b_as_light };
@@ -6304,6 +6323,24 @@ static hook_t H[H_N] = {
     [H_BS_B4GUARD] = { "boss4_guard", 0x4786f0u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4DRAW] = { "boss4_draw", 0x478ee0u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B3DRAW] = { "boss3_draw", 0x476610u, 0, NULL, NULL, rep_bs, .entry = 1 },   /* the type-0 record's callback */
+    [H_BS_B5UPD] = { "boss5_update", 0x480af0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5THINK] = { "boss5_think", 0x47f040u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5PICK] = { "boss5_pick", 0x47efa0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5SUMS] = { "boss5_summons", 0x47e960u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5SHELL] = { "boss5_shell_burst", 0x47d960u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5GLOB] = { "boss5_glob", 0x4a2460u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5FSIN] = { "boss5_fsin", 0x47d920u, 4, NULL, NULL, rep_bs, .entry = 1, .fret = 1 },
+    [H_BS_B5FCOS] = { "boss5_fcos", 0x47d930u, 4, NULL, NULL, rep_bs, .entry = 1, .fret = 1 },
+    [H_BS_B5DRAW] = { "boss5_draw", 0x47e2e0u, 0, NULL, NULL, rep_bs, .entry = 1 },   /* the type-0 record's callback */
+    [H_BS_B5SETUP] = { "boss5_setup", 0x47dd80u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5NEW] = { "boss5_new", 0x47e8a0u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5DTOR] = { "boss5_dtor", 0x47db00u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5DEL] = { "boss5_delete", 0x47e7d0u, 4, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5TEXR] = { "boss5_tex_reset", 0x47da60u, 0, NULL, NULL, rep_bs, .entry = 1 },
+    [H_BS_B5CMD] = { "boss5_cmd", 0x495ab0u, 8, NULL, NULL, rep_bs, .entry = 1 },
+    [H_GAUGE_DRAW] = { "actor_gauge_draw", 0x452b00u, 0, NULL, NULL, rep_gauge, .entry = 1 },   /* the gauge record's callback */
+    [H_RESOLVE] = { "rs_resolve", 0x4f17f0u, 0, NULL, NULL, rep_resolve, .entry = 1 },           /* the flush's gate */
+    [H_RESOLVE_FLUSH] = { "rs_resolve_flush", 0x4f1330u, 0, NULL, NULL, rep_resolve, .entry = 1 },
     [H_BS_B4SETUP] = { "boss4_setup", 0x478a70u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4NEW] = { "boss4_new", 0x478fe0u, 0, NULL, NULL, rep_bs, .entry = 1 },
     [H_BS_B4DTOR] = { "boss4_dtor", 0x478870u, 0, NULL, NULL, rep_bs, .entry = 1 },

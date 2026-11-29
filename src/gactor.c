@@ -1,5 +1,6 @@
 /* gactor.c — GoActor's per-state updates. See gactor.h. */
 #include "gactor.h"
+#include "rhud.h"
 #include "gregion.h"
 #include "gactdraw.h"
 #include "gactidle.h"
@@ -27,7 +28,7 @@ static float s_fx_scale[3], s_clamp[4];
 static uint32_t s_light_once;
 static float s_light_rgba[4];
 gactor_refs g_gactor = { &s_paused, &s_paused2, &s_whole, &s_follow, s_players, &s_subject, &s_calm, &s_bf4, &s_c10, s_zero3, &s_fx_guard,
-                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba };
+                         s_fx_scale, &s_clamp_on, s_clamp, &s_light_once, s_light_rgba, 0 };
 static void *fx_spawn_v(int32_t id, const float *at, const float *v, const float *scale, int32_t b, int32_t c, void *stats,
                         float d, float e, int32_t f, int32_t g, int32_t h)   /* fx_spawn for the pointer's non-const stats */
 { return fx_spawn(id, at, v, scale, b, c, stats, d, e, f, g, h); }
@@ -97,6 +98,7 @@ const gactor_shell g_actor_shells[AS_N] = {
     { 58, AS_NOAI, 0x457310u, 0 },         /* FUN_00457310 */
     { 59, AS_STD, 0x4586d0u, 0x458170u }, /* FUN_004586d0 */
     { 60, AS_STD, 0x4589b0u, 0x4587d0u }, /* FUN_004589b0 */
+    { 61, AS_HUD, 0x45ab10u, 0x458ab0u }, /* FUN_0045ab10 */
     { 62, AS_BF4, 0x45b260u, 0x45aca0u }, /* FUN_0045b260 */
     { 63, AS_BF4, 0x45b560u, 0x45b370u }, /* FUN_0045b560 */
     { 64, AS_STD, 0x45bdb0u, 0x45b670u }, /* FUN_0045bdb0 */
@@ -117,20 +119,22 @@ const uint16_t g_actor_sites[AS_FORMS][16] = {
     { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0xd6, 0xdd, 0xea, 0xfb },   /* AS_C10 (state 71) */
     { 0x33, 0x3f, 0x6b, 0x88, 0x8f, 0x96, 0x9f, 0xa7, 0xae, 0xc4, 0xce, 0xd5, 0xe2, 0xf3 },         /* AS_DIE1 (state 27) */
     { 0x2c, 0x38, 0x64, 0x81, 0x88, 0x8f, 0x98, 0xa0, 0xa7, 0xbd, 0xc7, 0xce, 0xfe, 0x10f },        /* AS_TURN0 (state 20) */
-    { 0x4d, 0x59, 0x84, 0xa1, 0xa8, 0xaf, 0xb8, 0xbf, 0xc6, 0xdc, 0xe6, 0xed, 0x162, 0x172, 0x182 } };   /* AS_LIGHT (state 41) */
-const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1 };
+    { 0x4d, 0x59, 0x84, 0xa1, 0xa8, 0xaf, 0xb8, 0xbf, 0xc6, 0xdc, 0xe6, 0xed, 0x162, 0x172, 0x182 },     /* AS_LIGHT (state 41) */
+    { 0x0d, 0x3b, 0x47, 0x73, 0x90, 0x97, 0x9e, 0xa7, 0xaf, 0xb6, 0xcc, 0x11f, 0x126, 0x12d, 0x173, 0x184 } };   /* AS_HUD (61) */
+const uint8_t g_actor_ai_site[AS_FORMS] = { 0x81, 0, 0x90, 0x90, 0x88, 0x81, 0xa1, 0x90 };
 
 /* FUN_0045ed60 and the other g_actor_shells entries: the template (see gactor.h); AS_BF4 / AS_C10: while 0x579bf4 /
  * 0x579c10 is 0, state 1's update instead (a tail call). The view-cone test: +0x3AC set and +0x16C bit 24 clear, outside
  * a cone of 5 (0x456380 false). Dying: hp below 1 (fcomp 1.0, hp: jnz — NaN lives). AS_LIGHT (FUN_00469070, state 41:
  * Noodollon, kind 52): unfrozen and drawing, after the body, point light 1 at its position (0x436240), the colour a
- * function static (0.25, 0.75, 0.25, 0: set once, under an SEH frame), terms 8 and 3 (.rdata 0x52d628, 0x531298). */
+ * function static (0.25, 0.75, 0.25, 0: set once, under an SEH frame), terms 8 and 3 (.rdata 0x52d628, 0x531298). AS_HUD
+ * (FUN_0045ab10, state 61): AS_BF4 + the boss bar after the hit test and the y clamp after the body (0x579bf4 re-read). */
 void actor_shell(gplayer *a, uint32_t k)
 {
     const gactor_shell *s = &g_actor_shells[k];
     const gactor_refs *g = &g_gactor;
     const gactor_calls *c = &g_gactor_calls;
-    if ((s->kind == AS_BF4 && !*g->bf4) || (s->kind == AS_C10 && !*g->c10)) { c->state1(a); return; }
+    if (((s->kind == AS_BF4 || s->kind == AS_HUD) && !*g->bf4) || (s->kind == AS_C10 && !*g->c10)) { c->state1(a); return; }
     if (!*g->paused2) {
         if (*g->whole) {
             if (1.0f > a->stats.hp) {
@@ -149,8 +153,17 @@ void actor_shell(gplayer *a, uint32_t k)
             c->move(a);
             c->push(a);
             c->hit(1, a, a->pos, a->yaw);
+            if (s->kind == AS_HUD && !a->ai.unk_784 && a->stats.hp != a->ai.bar_hp) {   /* state 61 (0x45abe4): fucompp, test ah 44h
+                                                                                 * jnp — NaN enters */
+                a->ai.bar_hp = a->stats.hp;
+                hud_set(g->hud, a->id, 6, a->stats.hp, a->stats.max_hp);
+            }
             c->u44b810(a);
         } else c->move(a);
+        if (s->kind == AS_HUD && *g->bf4) {                              /* state 61 (0x45ac42): y kept in −13.5 .. 5.75 */
+            if (a->pos[1] > 5.75f) a->pos[1] = 5.75f;                    /* .rdata 0x531378: fcom, test ah 5, jp (NaN kept) */
+            if ((long double)a->pos[1] < -13.5) a->pos[1] = -13.5f;      /* qword 0x531370, .rdata 0x53136c */
+        }
         if (s->kind == AS_TURN0) {                                      /* state 20 (0x463293): motion 7 keeps the yaw */
             if (a->spr.id == 7) memcpy(&a->yaw, &a->ai.turn0, 4);       /* fld; fstp: the floats' bits through x87 */
             else memcpy(&a->ai.turn0, &a->yaw, 4);

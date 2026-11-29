@@ -5,7 +5,7 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**122 open debts** — stub 87, simplified 32, hardcode 1, scaffold 2
+**120 open debts** — stub 85, simplified 32, hardcode 1, scaffold 2
 
 | tag | kind | retail | where | what's missing |
 |---|---|---|---|---|
@@ -31,8 +31,7 @@
 | `crt-cfltcvt` | stub | `0x502546` | src/crt_stdio.c:691 | those bodies are not ported — none is reached by the corpus; the game's |
 | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced |
 | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) |
-| `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:23 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
-| `actor-gauge` | stub | `0x452b00` | src/gactdraw.c:25 | the HP gauge's draw is not ported — the port's own build queues its record with a |
+| `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:27 | a tint past 3 makes retail read the .rdata after its 4-entry table (rhost |
 | `app-calls` | stub | `0x40a820` | src/gapp.c:145 | the shutdown 0x40a820 (the ini written back, the teardown), SSTP's report 0x4ba4f0 |
 | `sstp` | stub | `0x4ba200` | src/gapp.c:15 | SSTP (the "Sakura" scripting bridge: its window 0x4ba200, its address 0x406150) is not |
 | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:159 | the port's own build installs no structured-exception translator / crash report |
@@ -116,7 +115,6 @@
 | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:99 | a difficulty past 2 makes retail read the |
 | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table |
 | `cursor-setup` | stub | `0x434e80` | src/rcursor.c:28 | the window's scale and clip (0x434e80 / 0x434f10) are not ported — the port's own |
-| `resolve` | stub | `0x4f17f0` | src/rflush.c:16 | the resolve pass (clear + a second flush 0x4f1330 into |
 | `effect-calls` | stub | `0x426e10` | src/rfx.c:387 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c |
 | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's |
 | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:141 | a difficulty past 2 makes retail read the |

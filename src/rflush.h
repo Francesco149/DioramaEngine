@@ -90,9 +90,14 @@ extern rquads *g_rquads;
  * zeroed in every run). The port's defaults: direct calls / PORT-DEBT stubs. */
 typedef struct rflush_calls {
     void (*draw_cb)(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg);   /* 0x4ddce7 type-0 callback */
-    void (*resolve)(void);                                                        /* 0x4dd9dc → 0x4f17f0 */
+    void (*resolve)(void);                                                        /* 0x4dd9dc → 0x4f17f0 (rs_resolve) */
+    void (*draw_cb2)(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg);  /* 0x4f16d0 the resolve pass's */
 } rflush_calls;
 extern rflush_calls g_rflush_calls;
 
 int rs_draw_mesh_rec(drawrec_mesh *r);    /* FUN_004e4aa0 */
 uint8_t rs_flush(void);                   /* FUN_004dd9b0 */
+void rs_resolve(void);                    /* FUN_004f17f0 */
+void rs_resolve_flush(void);              /* FUN_004f1330 */
+void draw_sort_depth_n(drawrec **recs, int32_t n);   /* FUN_004dd5a0 (cdecl) */
+void draw_sort_batch_n(drawrec **recs, int32_t n);   /* FUN_004dd690 (cdecl) */

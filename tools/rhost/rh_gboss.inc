@@ -31,6 +31,11 @@ static const struct { int kind, parent; uint32_t depth, mask; } BS_PARENT[] = {
     { GC_B4SUM, GC_B4THINK, 0x60, 0 },     /* 0x479de4 */
     { GC_BAWARD, GC_B4THINK, 0x94, 0 },    /* 0x47a3c9 */
     { GC_B4DTOR, GC_B4DEL, 0x4, 0 },       /* 0x478f63 */
+    { GC_B5THINK, GC_B5UPD, 0x80, ~15u },  /* 0x480b2d */
+    { GC_BAWARD, GC_B5UPD, 0x84, ~15u },   /* 0x4819ba */
+    { GC_B5SUM, GC_B5THINK, 0x130, 0 },    /* 0x48073c */
+    { GC_B5GLOB, GC_B5THINK, 0x134, 0 },   /* 0x47f49a, 0x480870 */
+    { GC_B5DTOR, GC_B5DEL, 0x4, 0 },       /* 0x47e7d3 */
 };
 static int bs_try(int kind, uint32_t *out, int depth)
 {
@@ -288,6 +293,8 @@ static void gboss4_bind(void)
                                b_b4_pctls, b_b4_queue, { b_b4_boost, b_b4_boost } };
 }
 
+#include "rh_gboss5.inc"
+
 static void gboss_bind(void)
 {
     g_bs3.paused = (__typeof__(g_bs3.paused))(uintptr_t)0x577d07u;
@@ -323,6 +330,7 @@ static void gboss_bind(void)
     g_bs3.sounds = (__typeof__(g_bs3.sounds))(uintptr_t)0x532278u;
     g_bs3.draw_cb = (__typeof__(g_bs3.draw_cb))(uintptr_t)0x476610u;
     gboss4_bind();
+    gboss5_bind();
     g_bs3_calls = (bs3_calls){ b_bs3_fx_die, b_bs3_fx_burst, b_bs3_decal_rt, b_bs3_decal, b_bs3_fx_idle, b_bs3_fx_act2, b_bs3_fx_act3,
                                { b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring,
                                  b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring, b_bs3_fx_ring },
@@ -359,6 +367,7 @@ static void rep_bs(hframe *f)
 {
     void *o = (void *)(uintptr_t)f->ecx;
     g_bsh[f->h - &H[H_BS_FIRST]]++;
+    if (rep_bs5(f)) return;
     switch (f->h - H) {
     case H_BS_B1UPD: gc_push(GC_B1UPD, f->esp); boss1_update(o); gc_pop(); break;
     case H_BS_B1THINK: gc_push(GC_B1THINK, f->esp); boss1_think(o); gc_pop(); break;

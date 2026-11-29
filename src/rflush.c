@@ -5,19 +5,16 @@
 #include "rxform.h"
 #include "rscene.h"
 #include "d3dbuf.h"
+#include "gxx.h"
+#include "rdevice.h"
 
 static rbatch s_rbatch;
 static rquads s_rquads;
 rbatch *g_rbatch = &s_rbatch;
 rquads *g_rquads = &s_rquads;
 
-static void no_resolve(void)
-{
-    /* PORT-DEBT(resolve, stub, 0x4f17f0): the resolve pass (clear + a second flush 0x4f1330 into
-     * the resolve targets) is not ported — rhost gates retail's */
-}
 static void call_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg) { fn(r, arg); }
-rflush_calls g_rflush_calls = { call_cb, no_resolve };
+rflush_calls g_rflush_calls = { call_cb, rs_resolve, call_cb };
 
 #define DEV (g_rd->dev)
 
@@ -36,9 +33,9 @@ int rs_draw_mesh_rec(drawrec_mesh *r)
     return set ? e : hr;
 }
 
-/* type 2: the run of quads sharing key0 (at most 128) through VB 2 and the quad index pattern.
- * Returns the index of the last record consumed. */
-static uint32_t draw_quads(uint32_t k, uint32_t n)
+/* type 2: the run of quads sharing key0 (at most 128) through VB 2 and the quad index pattern (the resolve pass: the
+ * vertices through 0x428720, the indices set only when it took them). Returns the index of the last record consumed. */
+static uint32_t draw_quads(uint32_t k, uint32_t n, int put2)
 {
     drawrec_quad *r = (drawrec_quad *)g_rbatch->recs[k];
     memcpy(g_rquads->quad[0], r->verts, 0x70);
@@ -55,6 +52,13 @@ static uint32_t draw_quads(uint32_t k, uint32_t n)
     rs_upload_world(r->world);
     d3dvbuf *vb = rs_bind_vb_quads();
     uint32_t start;
+    if (put2) {
+        if (d3dvbuf_put2(vb, g_rquads->quad, 4 * cnt, &start)) {
+            rs_set_indices_2();
+            IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, start, 0, 4 * cnt, 0, 2 * cnt);
+        }
+        return k + cnt - 1;
+    }
     void *p = d3dvbuf_lock_ring(vb, 4 * cnt, &start, 28 * vb->pos, 112 * cnt);
     if (p) {
         memcpy(p, g_rquads->quad, 112 * cnt);
@@ -265,7 +269,7 @@ uint8_t rs_flush(void)
                 switch (r->type) {
                 case 0: { drawrec_cb *c = (drawrec_cb *)r; g_rflush_calls.draw_cb(c->fn, r, c->arg); break; }
                 case 1: rs_draw_mesh_rec((drawrec_mesh *)r); break;
-                case 2: k = draw_quads(k, n); break;
+                case 2: k = draw_quads(k, n, 0); break;
                 case 3: k = draw_tris(k, n); break;
                 default: break;
                 }
@@ -277,4 +281,85 @@ uint8_t rs_flush(void)
     g_scene->overlay = 0;
     g_scene->unk_2a8 = 0;
     return 1;
+}
+
+/* FUN_004dd5a0 / FUN_004dd690: the sorts of more than one record (depth-first 0x4dd4d0 / batch-first 0x4dd5c0) */
+void draw_sort_depth_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_depth(recs, n); }
+void draw_sort_batch_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_batch(recs, n); }
+
+/* FUN_004f1330: the resolve pass's flush — layers 0..11 again, as rs_flush walks them, while the scene's resolve flag
+ * (0x5e634c) stays set: read after a layer's records are gathered (clear: the pass ends there, no layer-5 lists) and before
+ * each record (clear: the layer ends); quads through 0x428720; after layer 5 the scene's 10 triangle lists: shader DT_L,
+ * then VB 1 with shader pair 17 (0x4dad00) and, with the _sN family, list 0 on DT_S and list 9 on DT_L */
+void rs_resolve_flush(void)
+{
+    for (uint32_t i = 0; i <= 11; i++) {
+        drawlayer *L = &g_drawlayers[i];
+        uint32_t used = L->used, n = 0;
+        if (used) {
+            uint32_t off = 0;
+            do {
+                drawrec *r = (drawrec *)(L->base + off);
+                g_rbatch->recs[n++] = r;
+                if (n >= RB_RECS) break;
+                off += r->size;
+            } while (off < used);
+        }
+        if (!g_scene->resolve) return;
+        if (n) {
+            if (L->by_depth) draw_sort_depth_n(g_rbatch->recs, (int32_t)n);
+            else draw_sort_batch_n(g_rbatch->recs, (int32_t)n);
+            for (uint32_t k = 0; k < n && g_scene->resolve; k++) {
+                drawrec *r = g_rbatch->recs[k];
+                switch (r->type) {
+                case 0: { drawrec_cb *c = (drawrec_cb *)r; g_rflush_calls.draw_cb2(c->fn, r, c->arg); break; }
+                case 1: rs_draw_mesh_rec((drawrec_mesh *)r); break;
+                case 2: k = draw_quads(k, n, 1); break;
+                case 3: k = draw_tris(k, n); break;
+                default: break;
+                }
+            }
+        }
+        if (i == 5) {
+            rs_upload_camera2();
+            rs_bind_shader(rs_vs_for(RS_VS_DT_L));
+            d3dvbuf *vb = rs_bind_vb_tris_vs17();
+            for (uint32_t e = 0; e < 10; e++) {
+                if (g_scene->alt_lights) {
+                    if (e == 0) rs_bind_shader(rs_vs_for(RS_VS_DT_S));
+                    else if (e == 9) rs_bind_shader(rs_vs_for(RS_VS_DT_L));
+                }
+                rtrilist *t = &g_rquads->lists[e];
+                if (!t->count) continue;
+                rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)t->tex);
+                rs_select_cached(t->mode);
+                uint32_t start;
+                void *p = d3dvbuf_lock_ring(vb, 3 * t->count, &start, 24 * vb->pos, 72 * t->count);
+                if (p) {
+                    memcpy(p, t->verts, 72 * t->count);
+                    d3dvbuf_unlock(vb);
+                    IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, t->count);
+                }
+            }
+            rs_upload_camera();
+        }
+    }
+}
+
+/* FUN_004f17f0: the resolve pass — the resolve target / depth (0x5e2790 / 0x5e2798), the batches' target state 1, a clear
+ * (depth only), the config's MultiSampleType (0x5da348) 1 for the pass, then the targets back by the saved state
+ * (0x4dd840) and the type as it was */
+void rs_resolve(void)
+{
+    const uint32_t st = g_rbatch->rt_state;
+    IDirect3DDevice9_SetRenderTarget(DEV, 0, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->resolve_rt);
+    IDirect3DDevice9_SetDepthStencilSurface(DEV, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->resolve_ds);
+    g_rbatch->rt_state = 1;
+    rs_clear(D3DCLEAR_ZBUFFER, 0xff000000u, 0);
+    const uint32_t ms = g_rd->cfg.msaa_type;
+    g_rd->cfg.msaa_type = 1;
+    rs_resolve_flush();
+    g_rbatch->rt_state = st;
+    rs_rt_restore();
+    g_rd->cfg.msaa_type = ms;
 }

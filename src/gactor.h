@@ -11,17 +11,19 @@
 #include <stdint.h>
 #include "gregion.h"
 
-enum { AS_STD, AS_NOAI, AS_BF4, AS_C10, AS_DIE1, AS_TURN0, AS_LIGHT, AS_FORMS };   /* AS_DIE1: AS_STD whose dying first sets
+enum { AS_STD, AS_NOAI, AS_BF4, AS_C10, AS_DIE1, AS_TURN0, AS_LIGHT, AS_HUD, AS_FORMS };   /* AS_DIE1: AS_STD whose dying first sets
                                            * flags16c bit 0; AS_TURN0: AS_STD, then (unfrozen) yaw ↔ ai.turn0 by motion 7;
                                            * AS_LIGHT: AS_STD (an SEH frame, a cookie), then (unfrozen, drawing) point
-                                           * light 1 at the actor (0x436240), the draw a call */
+                                           * light 1 at the actor (0x436240), the draw a call; AS_HUD: AS_BF4 whose
+                                           * whole sub-step also feeds the boss bar (no parent +0x784, the HP changed:
+                                           * hud_set, flags 6) and, while 0x579bf4, keeps y in −13.5 .. 5.75 */
 typedef struct gactor_shell {             /* a template state: its retail VA, form, the AI routine it calls */
     uint8_t state;                        /* its index in .data 0x567848 */
     uint8_t kind;                         /* AS_* */
     uint32_t va;                          /* the state's update */
     uint32_t ai;                          /* the AI routine (thiscall; 0: none) */
 } gactor_shell;
-#define AS_N 66
+#define AS_N 67
 extern const gactor_shell g_actor_shells[AS_N];
 /* the template's rel32 call / tail-jmp sites by form (offsets from the state's VA, in order; 0-terminated): every callee
  * above, the environment's call and the draw's tail jmp (AS_BF4 / AS_C10: first the hand-over's jmp); the AI's call at
@@ -46,6 +48,7 @@ typedef struct gactor_refs {              /* their inputs (retail addresses in t
     const float *clamp;                   /* 0x5799bc [4] … min x, min z, max x, max z */
     uint32_t *light_once;                 /* 0x5a0ab0 bit 0: AS_LIGHT's colour set (a function static's guard) */
     float *light_rgba;                    /* 0x5a0aa0 [4] 0.25, 0.75, 0.25, 0 */
+    struct rhud *hud;                     /* 0x567788 the boss bar's HUD object (AS_HUD; rhud.h hud_set) */
 } gactor_refs;
 extern gactor_refs g_gactor;
 typedef struct gactor_calls {             /* the callees, one pointer per call (rhost: each port at the entry a retail call
