@@ -38,8 +38,8 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   the rhost builds (`src/retail_data.h` RETAIL_STATIC / RETAIL_GLOBAL; the host builds keep the literal, checked by
   `tools/standalone/check_retail_tables.py`); the prover's window exclusions made principled (boring / texty). Product:
   data spans 348 / 70,299 B → 0; `prove_no_retail_code.py` + the 26 audits: PROVEN 166/166. hybrid 29/29 = pure;
-  `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). **The gate record still says NOT
-  PROVEN**: it needs a full-corpus standalone PASS, and quit-title / quit-menu trap at 0x40a820 until the shutdown is ported.
+  `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). **Gate record (2026-11-29, a51a04c): `corpus --check
+  --standalone` 29/29 PASS + PROVEN → `tools/ci/standalone_ready --built` = ready** (the nightly can ship).
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

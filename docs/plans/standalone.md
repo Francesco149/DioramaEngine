@@ -125,7 +125,8 @@ and turns the trace's DIK_SYSRQ into WM_KEYUP VK_SNAPSHOT (config.exe -s emulate
 `screenshot`; survey 134 retail functions (14.8 KB) → 0: the shutdown 0x40a820 (`src/gquit.c`), the platform teardown 0x4cfa60
 (`src/gquitdev.c`), the atexit teardowns (`src/gteardown.c`), the CRT's float conversion + exit flush (`src/crt_fltcvt.c`),
 the screenshot 0x430410 (`src/gshot.c`) — 146 rows (row sets `rh_g*_rows.h`); hybrid 1769 → 29/29 = pure; live: title → Exit,
-window close and Print Screen (config.exe writes the PNG) run clean. The proof: `tools/standalone/
+window close and Print Screen (config.exe writes the PNG) run clean. Gate record: `corpus --check --standalone` 29/29 PASS +
+PROVEN at a51a04c, `standalone_ready --built` = ready. The proof: `tools/standalone/
    prove_no_retail_code.py` (product PE, image rule, retail bytes in our binary, a run's audit): the code is clean (140
    short convergent spans, ≤ 83 B). Its data check failed on ~70 KB of retail `.rdata` / `.data` transcribed into `src/`
    (348 spans) until 2026-11-29 (3f53a96 8123136): every transcribed table is declared with `src/retail_data.h`
