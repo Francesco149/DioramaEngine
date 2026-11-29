@@ -1,0 +1,13 @@
+{"meta": {"edition": "dx9", "rd": true}}
+{"savefile": "@fresh"}
+# rhost trace (rd movie: quit-title: rd run qexit): DIK levels per Present, from boot
+# title (fresh: New Game / Load Game / Options / Exit) → Down ×3 → Exit (Z, f537) → retail posts WM_CLOSE (0x4984d0) → the shutdown 0x40a820 (ini written back) → exit; ends in ExitProcess at f538
+{"frame": 1, "keys": []}
+{"frame": 504, "keys": [208]}
+{"frame": 505, "keys": []}
+{"frame": 515, "keys": [208]}
+{"frame": 516, "keys": []}
+{"frame": 526, "keys": [208]}
+{"frame": 527, "keys": []}
+{"frame": 537, "keys": [44]}
+{"end": 537}
