@@ -139,3 +139,35 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   frames, a second hit → 426, combos / thrusts while low → 286 → 252 → 42 (a ~210 hit) → 0; survival searches (`goal y <
   1.7 or +300 frames`, avoid HP loss) while it hovered; one Blue Potion. Kill = **+24,192 Exp at Lv47** (×1.44 ×1.5) → Lv49.
   Then BOX2 (2.8, y0, 11) next to the Bell's chest = **`Obtained Emelas Gloves.`** (item 38; Z facing `U` from (2.6, 8.4)).
+- [RD leg17] **Galba-Roa** (map **199 "Dragon Knight Boss"**: 197's scene — Geis takes the lift first — then 199): a **GoBoss7 pool
+  object** (pool 7 = GP_BOSS7, vtable 0x532950, update 0x4831c0; `galba` / `galba_hp` / `galba_phase` in vars.json). **Normal
+  2000 + 1000 HP confirmed** (+0xD8; +0x398 = the phase: when HP first hits 0 it is set to 1 and HP refills to 1000), **STR 290,
+  DEF 280**. Phase 1 it hovers (y up to ~30) and drops onto Adol (one landing = 115 at DEF 266); its HP stalls at a few points
+  until it comes down. Won at **Lv50 / STR 288** (Brillante Lv10) in **~4,700 frames** (leg17 f4623 boss_on → f9307 kill), Adol
+  lost ~72 HP in all: an opening **Explosion** (`U*20 C*3`, gauge full on entry) took 2000 → 1435, then 11 searches (goal −200…250,
+  avoid 25 HP lost, `--hold 40`, cell `(px//2, pz//2, hp//40, boss y//3)`, 8-way steps + combos + up / down-thrusts + dash jumps):
+  ~100–250 a step, everything hurts it. Phase 2 began f7133. Kill: flag **253** (0x579ebc, `galbaroa_dead`) + boss_on 0 on
+  the kill frame, HP refilled the next; **Exp +5,600** at Lv50. No item.
+- [RD leg17] **Ernst** (map **204 "Throne Fight"**, N exit of 201 "Throne Exterior"; ~4,000 frames of scene first): a **plain actor,
+  kind 72 CAST_M680** (live[1]; `ernst` / `ernst_hp` / `ernst_mot`), **Normal 2738 HP confirmed, STR 293, DEF 279, Exp 11,426**;
+  three fairies (kind 76: 407 HP; 77: 342 HP, DEF 999; 78: 484 HP). Won at **Lv50 / STR 288** in **~3,050 frames** (f19548 →
+  f22600) with no HP lost: Explosion opener 2738 → 2191, then 8 searches (goal −200…300, avoid 30 HP lost, cell incl. `ernst_mot`,
+  + `C*3 .*40`): combos, thrusts and dash jumps all hurt (~100 a hit). The **healing orb is real**: 16 → 116 at f22542. His HP
+  stops at **1** on the kill (motion 5): flag **255** (0x579ec4, `ernst_dead`) that frame, Exp +11,426 (Lv50 → 51), boss_on 0
+  ~180 frames later. (Flag 254 = the 201 lift / Geis scene, f13320.)
+- [RD leg17] **The Ark of Napishtim** (map **206 "Sacred Fight"**: 203 → the E spiral ramp → 205, an automatic ~7,600-frame walk
+  up the shaft, then 206): a **GoBoss8 pool object** (pool 8, vtable 0x53308c, update 0x48ce10; `ark` / `ark_hp` / `ark_state` /
+  `core`), STR 300 / DEF 300, `ark_state` (+0x28f8) 0 intro → 1 → 2–3 transition → 4 → 5 dying. **Phase 1 = 3 orbs × 1000**
+  (HP = their sum; +0x2238 / +0x226c / +0x22a0, parts at +0x217c..+0x2184, DEF 265) riding the rotating ring at r ≈ 16; **each orb
+  takes damage only from its own sword** (0x48ce10: orb 1 Livart (`1`), orb 2 Brillante (`2`), orb 3 Ericcil (`3`); the others
+  set its DEF to 999) — the guide's same-colour rule, confirmed in code. Adol is held outside r 17 while state < 4. Orbs turn
+  faster than Adol walks: wait for one to come round (a search cell with `frame//30` + an action `.*30` found it; chasing
+  `{pad(orb − p)}` lost 100 HP to beams). Phase 1: f12703 boss_on → f18488 (state 2), no HP lost beyond ~50. **Phase 2 = 5000
+  HP** (+0x28b8), from f19544; standing still costs ~275 HP / 400 frames (beams + the electrified floor, 0x48a570: 5 a tick).
+  The damage that counted came from a **core part** (+0x21fc) circling the shaft at r ≈ 6, y −2.75…2: **Explosion / Lightning
+  cast toward it** (133 a tick for ~6 ticks; the last Explosion took 552 → 0 in 75 frames) and Ericcil slashes when it passed
+  Adol on the lower floor (~95). Searches scored `-ark_hp*3 - cored` with `{pad(core − p)}` steps / casts: 300–650 a call;
+  a Lightning cast with the core on the far side did 0. Gauges: Brillante refills itself (Lv10), Ericcil only by hits; a
+  survival search (goal any gauge full) bridged the gaps. Won at **Lv51 / STR 292** (f12703 → HP 0 f28997, ~16,300 frames;
+  3 Blue Potions). Kill: flag **256** (0x579ec8) at f29097 — **CAUTION: flag 256 is also 1 during the phase 1 → 2 transition
+  (f18489–19549)**: `ark_dead` guards it with `ark_state >= 5 or map != 206`. **No Exp.**

@@ -117,3 +117,8 @@ whited out — whether the in-game screen still records them: unknown.
 
 ## 9. Not on PC (ignore in console guides)
 Alma's Trials, Crevia picture, password cheats, red cheat saves (PS2) [F815]; Sealed Cavern minigames, Rehdan Feather (PSP) [SNK].
+- [RD leg17] **What the Normal clear unlocked** (leg17b, end tree `ede2ca2f0644`): the title now lists `New Game` `Load Game`
+  **`Time Attack`** `Options` `Exit` (before: no Time Attack). `New Game`'s list is `Normal` `Hard` `Nightmare` `Cancel` both
+  before (probe run from the pre-clear tree `c7683ee702b3`) and after — **Nightmare is not a clear unlock on PC**. No NG+ / clear
+  save was offered. Steam is whited out under rhost: no achievement ("The Ark Lost") or leaderboard could be observed; what
+  persisted is only the ini flags and `record.ta2`.

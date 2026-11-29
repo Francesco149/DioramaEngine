@@ -670,3 +670,23 @@ Ruined City of Kishgal → the Ark of Napishtim.
   The **Seed of Power** chest BOX1 (9, y4, 3) on the right ledge was NOT opened (leg 17's). Exit N → 197 "Before Dragon
   Knight" (z 31–38). Ark maps: 196–206 (`rd map R names --lo 196 --hi 206`: 199 Dragon Knight Boss, 204 Throne Fight,
   206 Sacred Fight).
+- [RD leg17] **§16 in maps**: 196 Seed of Power = BOX1 (9, y4, 3) on the right ledge (walk `R` along z 2.9; `R*6 . Z*3`; the
+  popup closes on a later Z; Inventory item row 27 → STR 287 → 288, `seed_power3`). Monument (−9, y4, 3): save facing `L` from
+  (−6.6, 2.9) → list on No.35 → `D` → **No.36** `Ark of Napishtim - Base`. N exit (z 31–38) → **197** "Before Dragon Knight": walk
+  N to z ≈ −22 → Geis's scene (he takes the lift) → **199** = Galba-Roa (`bosses.md` [RD leg17]). After it → **198** "After
+  Dragon Knight": a scripted walk N + `Operate the device?` (Yes) → **200** "Super Long Hallway" = a ~1,000-frame lift ride (y 23 →
+  210, nothing attacks) → **201 "Throne Exterior"**: the lift rises to the y81 terrace, Geis (fainted) scene ~2,300 frames.
+  The y77 lower terrace: chest BOX1 (10, y76, 22) = **Capla Water** (3 → 4; drop off the terrace edge, `D` + Z from (9.8, 23.9)),
+  monument (−10, y76, 22): save facing `L` from (−9, 22.4) → **No.37 `The Ark - Throne`**; back up by the middle stairs
+  (0, 23) → (0, 33); N exit (z 44–49) → **204 "Throne Fight"** = Ernst. After Ernst (~9,700 frames of scenes) → **203 "Throne
+  After Boss"**: its S exit leads to **202 "Throne Exterior After"** (201's twin) — its monument heals and saves (**No.38 `The
+  Ark - Throne`**, Lv51); back N → 203. 203's way on: N corridor → the y2 room → the **E spiral ramp** (waypoints (6, 15.5) (11,
+  14) (15, 11) (18, 8) (21, 4) (22, 0) (22, −8) (21, −14) (18, −21) (12, −26) (6, −27): `rd walk`) up to y27 → W into the exit
+  above the entrance → **205 "Sacred Boss"**: Adol walks the spiral down by script (~7,600 frames) → **206 "Sacred Fight"** = the Ark.
+  No monument between 202 and the Ark.
+- [RD leg17] **§16.3 the ending**: the Ark's kill → ~10,600 frames of scenes (maps 5, 126, 6, 37, 32: the ship, Rehdan, the
+  beach) → **map 10 "Village ED"**: at **f39738 (leg17b)** the script sets ini `GameClearFlag` = 1 (0x578c0e, Normal; 2 Hard /
+  3 Nightmare by 0x579c2c) and `GameFirstPlay` = 1 (0x40c2b0) — `game_clear` — then the credits (~17,000 frames: maps 10, 108,
+  22, 127, 108, 126, 32, 10) → **the title** (map 1, f57088). **No save-after-clear prompt** (no dialog / save list opened from
+  the Ark's kill to the title; the save slots were unchanged). Written to the profile: `ys6_win.ini` `GameClearFlag=1` /
+  `GameFirstPlay=1` and a new **`record.ta2`** (0x40bda0's clear-time record). Z taps through the whole ending are safe.

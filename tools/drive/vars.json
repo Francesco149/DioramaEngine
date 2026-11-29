@@ -714,5 +714,69 @@
  "saved_leg16": {
   "expr": "s32(0x572e48+0xA8*2) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*2+0x78) == 0x206b7241 and s32(0x572e48+0xA8*2+4) >= 50 and s32(0x579ac8+4*48) >= 1",
   "note": "save No.35 (page byte 0x5b2814 == 4 = page 5, row 3: summaries 0x572e48 + 0xA8*2) valid (+0) with place 'Ark of Napishtim - Base' (+0x78 starts 'Ark ' = 0x206b7241), Lv >= 50 (+4), and the Mirror of Zeme held: leg 16's end save, the Ark Base monument (196, save_00 (-9, y4, 3); save facing L from ~(-6.9, 2.9)) = the first monument after the Wyvern Corridor's point of no return [RD leg16b f62324]"
+ },
+ "seed_power3": {
+  "expr": "f32(0x579ab0) >= 3 and s32(0x579ac8 + 4*23) == 0",
+  "note": "the Ark Base's Seed of Power (196 BOX1 (9, y4, 3)) taken and used: str_seeds 2 -> 3, item 23 back to 0, STR 287 -> 288 [RD leg17 f1207]"
+ },
+ "galbaroa_dead": {
+  "expr": "s32(0x579ebc) == 1",
+  "note": "flag 253 (0x579ebc): Galba-Roa (GoBoss7, pool 7, map 199) killed; set with boss_on -> 0 on the kill frame (leg17 f9307), Exp +5,600 [RD leg17]"
+ },
+ "galba": {
+  "expr": "u32(u32(0x559d38+7*0x24+8)) if u32(0x559d38+7*0x24+0xc) else 0",
+  "note": "Galba-Roa = GoBoss7 (vtable 0x532950, update 0x4831c0), pool 7 (GP_BOSS7) live[0]; +0xd4 max HP, +0xd8 HP (= bosshp), +0xdc STR 290, +0xe0 DEF 280; +0x398 phase (0 -> 1 when HP first hits 0: HP reset to 1000) [RD leg17]"
+ },
+ "galba_hp": {
+  "expr": "f32(galba+0xd8) if galba else -1",
+  "note": "Galba-Roa HP (2000 phase 1, then 1000 phase 2, Normal) [RD leg17]"
+ },
+ "galba_phase": {
+  "expr": "s32(galba+0x398) if galba else -1",
+  "note": "GoBoss7 +0x398: 0 phase 1, 1 once its HP first hits 0 (0x4831c0: HP -> 1000) [RD leg17]"
+ },
+ "ernst_dead": {
+  "expr": "s32(0x579ec4) == 1",
+  "note": "flag 255 (0x579ec4): Ernst (kind 72, map 204 Throne Fight) defeated; set on the kill frame (HP stops at 1, motion 5; leg17 f22600), Exp +11,426 at Lv50 -> Lv51; boss_on drops ~180 frames later [RD leg17]"
+ },
+ "ernst": {
+  "expr": "(u32(u32(0x559d38+8)+4) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 72) else (u32(u32(0x559d38+8)+8) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 72) else 0))",
+  "note": "Ernst = a plain actor, kind 72 CAST_M680 (live[1] in 204, else live[2]); +0xd8 HP 2738 (Normal), STR 293, DEF 279, +0xe8 Exp 11426; fairies kind 76 (407 HP), 77 (342, DEF 999), 78 (484) [RD leg17]"
+ },
+ "ernst_hp": {
+  "expr": "f32(ernst+0xd8) if ernst else -1",
+  "note": "Ernst HP (bosshp too); the kill leaves it at 1 [RD leg17]"
+ },
+ "ernst_mot": {
+  "expr": "s32(ernst+0x8e8) if ernst else -1",
+  "note": "Ernst motion: 2 idle, 1, 7, 8, 302 (the opening), 5 death [RD leg17]"
+ },
+ "ark_dead": {
+  "expr": "s32(0x579ec8) == 1 and (ark_state >= 5 or map != 206)",
+  "note": "flag 256 (0x579ec8) outside the fight: the Ark of Napishtim (GoBoss8, map 206) destroyed \u2014 set on its HP-0 death (state 5; leg17b f29097, HP 0 at f28997) and kept; CAUTION the same flag is 1 during the phase 1 -> 2 transition (f18489, state 3) and cleared again at phase 2 (f19550), hence the state / map guard [RD leg17]"
+ },
+ "ark": {
+  "expr": "u32(u32(0x559d38+8*0x24+8)) if u32(0x559d38+8*0x24+0xc) else 0",
+  "note": "the Ark of Napishtim = GoBoss8 (vtable 0x53308c, update 0x48ce10), pool 8 (GP_BOSS8) live[0]; +0xd8 HP (= bosshp), STR 300, DEF 300; +0x28f8 state (ark_state) [RD leg17]"
+ },
+ "ark_hp": {
+  "expr": "f32(ark+0xd8) if ark else -1",
+  "note": "Ark HP: phase 1 = the sum of 3 orbs x 1000 (+0x2238 / +0x226c / +0x22a0; each hurt only by its sword: Livart / Brillante / Ericcil, else DEF 999), phase 2 = +0x28b8 (5000, Normal) [RD leg17]"
+ },
+ "ark_state": {
+  "expr": "s32(ark+0x28f8) if ark else -1",
+  "note": "GoBoss8 +0x28f8: 0 intro, 1 phase 1 (orbs), 2-3 the transition, 4 phase 2 (core), 5 dying [RD leg17]"
+ },
+ "core": {
+  "expr": "u32(ark+0x21fc) if ark else 0",
+  "note": "the Ark's phase-2 core part (+0x21fc): orbits the shaft at r ~6, y -2.75..2; hits on it (+0x170 damage) come off +0x28b8 [RD leg17]"
+ },
+ "cored": {
+  "expr": "hypot(f32(core+0x50) - px, f32(core+0x58) - pz) if core else 99",
+  "note": "Adol's xz distance to the Ark core [RD leg17]"
+ },
+ "game_clear": {
+  "expr": "u8(0x578c0e) >= 1",
+  "note": "ini GameClearFlag (0x578c0e, = clearflag) set by the ending script (funcid -> 0x40c2b0: 1 Normal / 2 Hard / 3 Nightmare by 0x579c2c, + GameFirstPlay 0x578c0d = 1) in map 10 'Village ED' (leg17b f39738); 0 in every save-started run before [RD leg17]"
  }
 }
