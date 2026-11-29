@@ -40,8 +40,12 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   the rhost builds (`src/retail_data.h` RETAIL_STATIC / RETAIL_GLOBAL; the host builds keep the literal, checked by
   `tools/standalone/check_retail_tables.py`); the prover's window exclusions made principled (boring / texty). Product:
   data spans 348 / 70,299 B → 0; `prove_no_retail_code.py` + the 26 audits: PROVEN 166/166. hybrid 29/29 = pure;
-  `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). **Gate record (2026-11-29, a51a04c): `corpus --check
-  --standalone` 29/29 PASS + PROVEN → `tools/ci/standalone_ready --built` = ready** (the nightly can ship).
+  `corpus --check` 29/29; `corpus --check --standalone` 26/26 (`--only` the pre-quit set). Gate record then (a51a04c): 29/29 PASS + PROVEN
+  (superseded: see leg-14 below).
+- ✅ leg-14 (2026-11-29, 13e4121): Kishcarin's GoActor state 47 `0x46b650` + AI `0x46af10` and state 37 `0x467be0` + AI
+  `0x4678b0` ported (template forms `AS_SNAP8` / `AS_CLAMPZ`; quirk #79). Hybrid 1771 → 31/31 = pure; survey (31) 0 retail
+  functions. **Gate record: `corpus --check --standalone` 31/31 PASS + PROVEN
+  (196/196) at 13e4121 → `standalone_ready` = ready**; `corpus --check` 31/31; host tests 64.
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

@@ -40,11 +40,11 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
 7. **Gate**: `rhost.py corpus --check --standalone` — every scenario equal to pure retail with zero retail code. Then the
    product exe, then the nightly release (below).
 
-## Where it stands (2026-11-29: the product exe plays live; release wired, blocked on the proof's data check — steps 5–6)
-- 1,623 port functions replace retail in the hybrid, 26/26 scenarios = pure; `corpus --check --standalone` 26/26 PASS (zero
-  retail code; leg-12a / leg-12b's Lanaluna fight included); 2,214 retail functions cited, 84.77% of the game's code bytes
-  (`docs/STATUS.md`).
-- Open: the CRT paths no scenario reaches, the product's shutdown / live-only paths (step 5), the proof's data check.
+## Where it stands (2026-11-29: the product exe plays live; release gated on the record — steps 5–6)
+- 1,771 port functions replace retail in the hybrid, 31/31 scenarios = pure (leg-14's Kishcarin included); survey (31): 0
+  retail functions; `corpus --check --standalone`: see FRONT's Standalone block for the current gate record
+  (`docs/STATUS.md`: coverage).
+- Open: the CRT paths no scenario reaches, the live-only paths (step 5); each new leg reopens the worklist.
 
 ## Steps
 1. ☑ `--standalone` skeleton (2026-11-28, `tools/rhost/rh_sa.c`, README "Standalone"): data-only image + INT3 + the entry
@@ -101,6 +101,12 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    command), GoActor state 61 0x45ab10 (template form `AS_HUD`), the HP gauge 0x452b00, the resolve pass 0x4f17f0 / 0x4f1330
    (quirk #75). Hybrid 1623 → 26/26 = pure; `corpus --check` PASS; **`corpus --check --standalone` 26/26 PASS** (audit OK,
    1,803 thunks); survey (26): 37 → 0, gates 443 targets all hooked; host tests 64. Each new leg reopens the list.
+   **leg-14 (2026-11-29, 13e4121):** Kishgal / Kishcarin stopped the standalone at `0x46b650` (frame 3030): the survey found
+   4 game functions (3,655 B) + the CRT's atan2 dispatch under them (already ported, `crt_atan2`). Ported, entry hooks:
+   GoActor states 47 `0x46b650` (Kishcarin, template form `AS_SNAP8`: an 8-way yaw snap around the draw, quirk #79) and 37
+   `0x467be0` (`AS_CLAMPZ`: z clamp in a boss fight), their AIs `0x46af10` (the falling rocks) / `0x4678b0`. Hybrid 1771 →
+   31/31 = pure; survey (31): 0 retail functions, 455 gate targets all hooked; `corpus --check` 31/31; **gate record:
+   `corpus --check --standalone` 31/31 PASS + PROVEN (196/196) at 13e4121**.
 5. ☑ The product exe (2026-11-29; tools/standalone/README.md): `build/rhost/diorama-standalone.exe` from `tools/rhost/build.sh`
    — every host object again `-DRH_PRODUCT` (+ `rh_product.c`), the hook set built in (`rhost.py standalone-spec` = the
    gate's), GUI; `retail_map.h` forces data-only and has no full-image copy in it. It finds the user's exe (argument /
