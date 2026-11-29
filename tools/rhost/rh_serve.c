@@ -16,8 +16,10 @@
  *                                          every K frames (default: at the end)
  *   r VA LEN / w VA HEX                    read / poke memory (a poke is not in the movie: `poked` is set)
  *   prog ID tok tok ..                     define RPN program ID (0..255); eval ID,ID..
- *   anchor | snap | restore ID | free ID   savestates (rh_snap.c); an anchor invalidates every id (epoch+1)
- *   mark ID | diff ID|mark [max= lo= hi=]  pin a savestate as the mark: a re-anchor rebases it (diffable, not restorable)
+ *   anchor | snap | restore ID | free ID   savestates (rh_snap.c); an anchor rebases the live ones (ids and the epoch stay;
+ *                                          `kept=N`), or — when it cannot — frees them all (epoch+1)
+ *   mark ID | diff ID|mark [max= lo= hi=]  pin a savestate as the mark (it survives a re-anchor as a savestate; one freed
+ *                                          by a failed rebase stays diffable, not restorable)
  *   diff ID [max=N] [lo=VA] [hi=VA]        dwords that differ from savestate ID (mark → act → diff)
  *   text                                   the TextOutA calls of the last frame (x:y:color:hex, in draw order)
  *   hash | stats | movie | dump PATH | shot PATH   state hashes / counters / the input movie since boot / .rhs dump /
@@ -302,6 +304,8 @@ void rh_step(void);
 static void tick(uint32_t mask) { live_latch(mask); g_ntrow = 0; rh_step(); }
 static void tick_seg(const seg_t *s) { tick(s->prog >= 0 ? (uint32_t)(int64_t)vm_eval(&g_prog[s->prog]) : s->mask); }
 
+int rh_snap_kept(void);                 /* rh_snap.c: savestates the last anchor rebased (0: it freed them: epoch+1) */
+
 /* ---------------- explore ---------------- */
 typedef struct { uint64_t key; int snap; uint32_t frames, chosen, born; mnode_t *head; double v[6], score; } cell_t;
 static uint64_t g_xs;
@@ -357,7 +361,7 @@ static int hold_try(const hold_t *h, int which, uint64_t *ticks)
 static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts, const int *alen, int nact, double tlimit, double refine,
                        int maxlen, double sticky, int apply, int score, double greed, const hold_t *hold, sb_t *out)
 {
-    if (!rh_snap_anchored() || rh_snap_dirty() > 12000) { if (rh_snap_anchor()) { sb_f(out, "err anchor failed"); return; } g_epoch++; }
+    if (!rh_snap_anchored() || rh_snap_dirty() > 12000) { if (rh_snap_anchor()) { sb_f(out, "err anchor failed"); return; } if (!rh_snap_kept()) g_epoch++; }
     int root = rh_snap_take();
     if (!root) { sb_f(out, "err no savestate (pool exhausted?)"); return; }
     mnode_t *root_head = g_mhead; uint32_t root_mask = g_mrec; uint32_t root_frame = g_frame;
@@ -618,9 +622,9 @@ static void command(char *line, sb_t *o)
         g_poked = 1;
         sb_f(o, "ok poked=%u", (unsigned)(hl / 2));
     }
-    else if (!strcmp(c, "anchor")) { if (rh_snap_anchor()) sb_f(o, "err anchor failed (see rhost.log)"); else { g_epoch++; sb_f(o, "ok epoch=%u", g_epoch); } }
+    else if (!strcmp(c, "anchor")) { if (rh_snap_anchor()) sb_f(o, "err anchor failed (see rhost.log)"); else { if (!rh_snap_kept()) g_epoch++; sb_f(o, "ok epoch=%u kept=%d", g_epoch, rh_snap_kept()); } }
     else if (!strcmp(c, "snap")) {
-        if (!rh_snap_anchored()) { if (rh_snap_anchor()) { sb_f(o, "err anchor failed"); return; } g_epoch++; }
+        if (!rh_snap_anchored()) { if (rh_snap_anchor()) { sb_f(o, "err anchor failed (see rhost.log)"); return; } if (!rh_snap_kept()) g_epoch++; }
         int id = rh_snap_take();
         if (!id) sb_f(o, "err savestate pool exhausted"); else sb_f(o, "ok id=%d frame=%u epoch=%u dirty=%u", id, g_frame, g_epoch, rh_snap_dirty());
     }
@@ -648,7 +652,7 @@ static void command(char *line, sb_t *o)
         sb_f(o, "ok full=%016llx sem=%016llx semv=%016llx d3d=%016llx bytes=%u ", (unsigned long long)h.full, (unsigned long long)h.semantic,
              (unsigned long long)h.semantic, (unsigned long long)rh_d3dpx_stream_hash(), h.bytes); status(o);
     }
-    else if (!strcmp(c, "stats")) { char b[320]; rh_snap_stats(b, sizeof b); sb_f(o, "ok %s movie_nodes=%llu badreads=%ld extra_keys=%ld", b, (unsigned long long)g_mnodes, g_bad_reads, g_extra_keys); }
+    else if (!strcmp(c, "stats")) { char b[512]; rh_snap_stats(b, sizeof b); sb_f(o, "ok %s movie_nodes=%llu badreads=%ld extra_keys=%ld", b, (unsigned long long)g_mnodes, g_bad_reads, g_extra_keys); }
     else if (!strcmp(c, "movie")) {
         size_t n; mnode_t **v = movie_list(g_mhead, NULL, &n);
         sb_f(o, "ok frame=%u n=%u poked=%d ops=", g_frame, (unsigned)n, g_poked);
