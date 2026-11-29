@@ -6,7 +6,7 @@ port builds to a standalone exe that runs NO retail code (docs/plans/standalone.
 tools/ci/daily_build.py (not ready → do nothing) and .github/workflows/nightly.yml (guard step: a manual dispatch
 cannot publish a non-standalone build).
 
-The gate, all three must hold:
+The gate, all four must hold:
   1. PRODUCT declared: tools/rhost/build.sh builds build/rhost/diorama-standalone.exe (static check; with --built the
      file must also exist, the nightly's post-build check).
   2. RECORD present: tools/ci/standalone_gate.json (committed) says `rhost.py corpus --check --standalone` PASSED.
@@ -14,9 +14,14 @@ The gate, all three must hold:
      tests/scenarios/) at the current commit. Any change to the port, the host or a scenario since the pass makes
      it stale → not ready, until the corpus check passes again and the new record is committed. Nothing can go stale
      silently: the hash is recomputed on every call, in CI from the checkout.
+  4. PROOF: the record's `proof` = PROVEN — tools/standalone/prove_no_retail_code.py, run with the game exe and the
+     passing runs' standalone_audit.txt when the record was written: the product exe ships no retail code or data (no
+     16-byte window of retail .text / .rdata / .data, text aside) and every run's audit is clean. CI has no game, so
+     the proof can only be made where the corpus runs; it is part of the same record.
 
-Writing the record (to be wired into `rhost.py corpus --check --standalone` when --standalone lands):
-  tools/ci/standalone_ready --record pass --scenarios N    # after a green check; refuses a dirty INPUTS tree
+Writing the record — `rhost.py corpus --check --standalone` does it itself after a FULL-corpus PASS (no --only) on a
+clean INPUTS tree (it runs the prover first; --no-record: don't):
+  tools/ci/standalone_ready --record pass --scenarios N --proof PROVEN|"NOT PROVEN" [--proof-note TEXT]
   tools/ci/standalone_ready --record fail                  # a red check: the record says FAIL → not ready
 then commit tools/ci/standalone_gate.json with the work it certifies.
 
@@ -59,18 +64,22 @@ def check(built):
     rec = json.load(open(rp))
     if rec.get("result") != "PASS":
         return f"standalone gate FAILED at {rec.get('commit', '?')[:8]} ({rec.get('date', '?')}): {RECORD}"
+    if rec.get("proof") != "PROVEN":
+        return (f"standalone gate PASSED at {rec.get('commit', '?')[:8]} but the product is {rec.get('proof') or 'not'} proven free "
+                f"of retail code / bytes (tools/standalone/prove_no_retail_code.py: {rec.get('proof_note', '')[:300]})")
     if rec.get("inputs") != inputs_hash():
         return (f"standalone gate STALE: passed at {rec.get('commit', '?')[:8]}, {' / '.join(INPUTS)} changed since "
                 f"(re-run {GATE}, commit {RECORD})")
     return None
 
 
-def record(result, scenarios):
+def record(result, scenarios, proof=None, proof_note=""):
     dirty = git("status", "--porcelain", "--", *INPUTS).strip()
     if result == "pass" and dirty:
         print(f"standalone_ready: refusing to record a PASS over uncommitted {' / '.join(INPUTS)} changes:\n{dirty}")
         return 1
-    rec = {"gate": GATE, "result": result.upper(), "scenarios": scenarios, "inputs": inputs_hash(),
+    rec = {"gate": GATE, "result": result.upper(), "scenarios": scenarios, "proof": proof, "proof_note": proof_note,
+           "inputs": inputs_hash(),
            "commit": git("rev-parse", "HEAD").strip(),
            "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
     with open(os.path.join(ROOT, RECORD), "w") as f:
@@ -85,11 +94,16 @@ def main():
     ap.add_argument("--built", action="store_true", help="also require the product exe in build/")
     ap.add_argument("--record", choices=("pass", "fail"), help="write the gate record (rhost.py corpus --check --standalone)")
     ap.add_argument("--scenarios", type=int, default=0)
+    ap.add_argument("--proof", choices=("PROVEN", "NOT PROVEN"), help="prove_no_retail_code.py's verdict (with --record)")
+    ap.add_argument("--proof-note", default="", help="its failing checks, one line")
     a = ap.parse_args()
     if a.record:
-        return record(a.record, a.scenarios)
+        if a.record == "pass" and not a.proof:
+            print("standalone_ready: --record pass needs --proof (tools/standalone/prove_no_retail_code.py's verdict)")
+            return 2
+        return record(a.record, a.scenarios, a.proof, a.proof_note)
     why = check(a.built)
-    print(f"standalone: {why}" if why else f"standalone ready: {PRODUCT} + {GATE} PASS on the current inputs")
+    print(f"standalone: {why}" if why else f"standalone ready: {PRODUCT} + {GATE} PASS + PROVEN on the current inputs")
     return 1 if why else 0
 
 

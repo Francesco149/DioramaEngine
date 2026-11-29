@@ -6,8 +6,11 @@ cd "$(dirname "$0")/../.."
 step() { printf '\n\033[1m== %s ==\033[0m\n' "$*"; }
 dev()  { nix develop "${SHELL_ATTR:-.}" --command "$@"; }
 step "port (diorama.exe)";              dev make -C src -j16
-step "rhost (de-rhost.exe)";            dev bash tools/rhost/build.sh
-step "asset gate";                      dev python3 tools/ci/no_proprietary_bytes.py build/diorama.exe build/diorama-debug.exe build/rhost/rhost.exe
+step "rhost (de-rhost.exe) + the standalone product (diorama-standalone.exe)"; dev bash tools/rhost/build.sh
+step "asset gate";                      dev python3 tools/ci/no_proprietary_bytes.py build/diorama.exe build/diorama-debug.exe build/rhost/rhost.exe build/rhost/diorama-standalone.exe
+# the product's static proof (tools/standalone/prove_no_retail_code.py): the checks that need no game file — the retail-bytes
+# and image checks need the user's exe and run where the corpus runs (rhost.py corpus --check --standalone → the gate record)
+step "standalone proof (no-game part)"; dev python3 tools/standalone/prove_no_retail_code.py --no-game
 step "host unit suite (ASan/UBSan)";    dev make -C tests run -j16
 step "derived status fresh";            dev python3 tools/gen_port_ledger.py --check
 printf '\n\033[32m✓ ALL BUILDS + TESTS GREEN\033[0m\n'

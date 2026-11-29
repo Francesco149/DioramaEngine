@@ -30,8 +30,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # the shipped deliverable (tools/ci/standalone_ready PRODUCT)
-  FILES: build/rhost/diorama-standalone.exe
+  # the shipped deliverables: the product exe (tools/ci/standalone_ready PRODUCT) + how to use it (tools/standalone/RELEASE-README.txt)
+  FILES: build/rhost/diorama-standalone.exe build/rhost/diorama-standalone-README.txt
 
 jobs:
   build:
@@ -47,14 +47,19 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
 
-      # src/ = build/diorama.exe (+ -debug); tools/rhost/build.sh = rhost.exe and, once it lands, the product
-      - name: Build — port + rhost (+ the standalone product)
+      # src/ = build/diorama.exe (+ -debug); tools/rhost/build.sh = rhost.exe + the product build/rhost/diorama-standalone.exe
+      - name: Build — port + rhost + the standalone product
         run: |
           nix develop .#ci --command make -C src -j4
           nix develop .#ci --command bash tools/rhost/build.sh
+          cp tools/standalone/RELEASE-README.txt build/rhost/diorama-standalone-README.txt
 
       - name: Guard — the product exe was built
         run: python3 tools/ci/standalone_ready --built
+
+      # the static proof's game-free part (the retail-bytes part ran with the game when the gate record was written)
+      - name: Gate — the product's static proof (no-game part)
+        run: nix develop .#ci --command python3 tools/standalone/prove_no_retail_code.py --no-game
 
       - name: Gate — no embedded game assets
         run: |
@@ -75,7 +80,9 @@ jobs:
             echo "Ships **no game assets**: it reads your own legitimately-owned files at runtime."
             echo "- **diorama-standalone.exe** — the port: runs the Ys VI: The Ark of Napishtim Steam release"
             echo "  with none of the original's code, only the data in your own files. Copy it into the game"
-            echo "  folder (beside \`ys6_win_dx9.exe\`) and run it."
+            echo "  folder (beside \`ys6_win_dx9.exe\`) and run it. It checks that the exe is the supported Steam"
+            echo "  build (sha256 \`8f759b02…\`) and refuses anything else."
+            echo "- **diorama-standalone-README.txt** — how to install and run it, where its log goes, what is not done yet."
             echo
             if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
               n=$(git rev-list --count "$prev..HEAD")
