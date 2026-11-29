@@ -1,0 +1,69 @@
+# tools/standalone — the product exe and its proof
+
+The standalone (docs/plans/standalone.md) is rhost in a data-only mode: the user's `ys6_win_dx9.exe` supplies its data
+sections, its code range is INT3 except a 5-byte `jmp` into the port at every hooked entry. Two binaries, one host:
+
+| binary | what | use |
+|---|---|---|
+| `build/rhost/diorama-standalone.exe` | **the product**: every host object compiled `-DRH_PRODUCT` (`tools/rhost/rh_product.c` + `#ifdef`s in `rhost.c`, `retail_map.h`); always standalone, on the live platform; the hook set built in (`rhost.py standalone-spec` → `g_sa_spec`, = the gate's set); GUI subsystem | play it; the nightly ships it |
+| `build/rhost/rhost.exe --standalone` | the same port on rhost's **deterministic** platform (virtual clock, scripted input, fake DirectSound, heap arena, file overlay) | the gate: `rhost.py corpus --check --standalone` |
+
+Both from `tools/rhost/build.sh`.
+
+## The product (`rh_product.c`, `rhost.c` `#ifdef RH_PRODUCT`)
+- **Finds the exe**: a path argument (the exe or its folder; `--exe F` / `--game D`), else `exe=` / `game=` in
+  `diorama-standalone.ini` beside the product, else `ys6_win_dx9.exe` beside the product. Missing → a message box saying
+  where to put it.
+- **Verifies it**: sha256 of the whole file = `8f759b02…` (docs/reference/vendor-exe.md, Steam build 2683341); anything else →
+  a message box with what was found and what is supported, no run. Then `retail_map` copies headers + `.rdata` `.data`
+  `.rsrc` (the full-image copy is not compiled into the product), the thunks go in, the image is sealed (data RW, the
+  code range RX, DEP asked) and audited before the first instruction.
+- **Live platform**: none of rhost's determinism layers is installed (no virtual clock, scripted input, fake DirectSound,
+  heap arena, file overlay, handle / GDI numbering, window filter, stack scrubbing, D3D proxies, CPUID table). What it keeps:
+  the module handle 0x400000 / module file name / retail's own command line for the game; the sound thread as a fiber run at
+  each Present (the hook frames are one set per process — a second real thread entering port code through a thunk would
+  share them; its timers and the main thread's sleeps are real); retail's D3D parameters as asked (vsync / fullscreen).
+  Three overrides: `DirectInput8Create` gets the product's own HINSTANCE (the hand-mapped image is no module to the
+  loader), `MessageBoxA` is mirrored into the log, and `steam_api.dll` / `Galaxy.dll` are hidden from the game's fopen probe
+  (with them retail takes the Steam / GOG paths, whose glue is not ported: PORT-DEBT platform-glue).
+- **Log + audit**: `<game>\diorama-standalone\` (`rhost.log`, `standalone_audit.txt`, `gates.txt`), or
+  `%LOCALAPPDATA%\DioramaEngine\standalone` when the game folder is not writable (`--run DIR`). A retail-code hit or any
+  fatal = a message box + `FATAL` in the log. Test options: `--frames N` (stop), `--shot-at F,..` / `--shot-every N`
+  (back-buffer PNGs), `--log-every N`.
+
+## Running it on the Windows box
+`RHOST_WIN=win-wifi python3 tools/rhost/rhost.py standalone-play [--fresh] [--keys 0x2c@6-75/1.5] [--frames N]
+[--shot-every N] [--timeout S]` — through the `de-rhost-runner` queue (D3D needs the logon session): `win/standalone-play.ps1`
+stages `C:\de-rhost\sagame\` (ys6_win_dx9.exe + `release\` junction from the pristine staged copy, `common.ini`
+UserProfileHere=1, the rhost ini template; never the Steam folder or the user's profile), launches the product, taps one key
+by real SendInput scancodes after focusing its window (`--keys SCAN@FROM-TO/EVERY` seconds), stops it at `--timeout` by
+its own process object. Results: `$DIORAMA_EPHE/rhost-runs/<stamp>-standalone-play/run/`.
+
+Retail's ini template asks D3DPRESENT_INTERVAL_IMMEDIATE: the product presents as fast as the GPU goes (2,300 fps on the box,
+60,000 frames in 26 s) while the game's pacer keeps the logic at 60 Hz, as retail does. Use `--shot-every` in thousands.
+
+## The proof — `prove_no_retail_code.py`
+`nix develop --command python3 tools/standalone/prove_no_retail_code.py [--audit RUN/standalone_audit.txt ..] [--no-game]`
+1. **product** (no game needed): GUI PE at 0x100000, fixed base; executable sections only ours, below 0x400000; retail's
+   range 0x400000..0x5ed000 = our `.bss` hole (no file bytes, not executable); the built-in spec = `standalone_hooks()`;
+   build.sh compiles the host `-DRH_PRODUCT` and `retail_map.h` compiles its full-image copy out under it.
+2. **image** (game exe): the copy rule takes no code (copied sections non-executable, no IDA function in one).
+3. **bytes** (game exe): our binary holds no 16-byte window of retail `.text` / `.rdata` / `.data` (low-entropy and text
+   windows aside). Code: shared spans must stay < 128 B and cover no whole function (the same C, the same encoding —
+   listed). Data: none at all — every span listed by our symbol, the retail object it equals, library (only FLIRT-library
+   code reads it: MSVC CRT, zlib) or game.
+4. **audit** (`--audit`, repeatable): verdict OK, only data copied, the code range INT3 but the thunks, no retail `.text`
+   window in memory, nothing executable outside the code range, the thunks = the gate's set.
+
+Wiring: `tools/ci/build_all.sh` and the nightly run `--no-game` (CI has no game). The full proof runs inside the gate:
+`rhost.py corpus --check --standalone`, after a full-corpus PASS on a clean INPUTS tree, runs the prover with the game exe
+and every run's audit and writes `tools/ci/standalone_gate.json` (`proof`: PROVEN / NOT PROVEN). `tools/ci/standalone_ready`
+(the nightly's guard, daily_build.py's precondition) is ready only on PASS + PROVEN + fresh inputs.
+
+**State 2026-11-29**: checks 1, 2, 4 and the code half of 3 pass; the data half FAILS — the port's sources transcribe ~70 KB
+of retail `.rdata` / `.data` (MSVC CRT math tables `crtm_*_rd` 37 KB, zlib's fixed Huffman tables `s_fixed_t*`, the CRT's
+`_tzset` / printf tables; game tables: `g_sqrt_tab`, `g_cos256`, `s_aim`, `act_preload_ids`, `emotion_anim`, GoWndText /
+dialog templates, the default values of globals the modules keep as private statics …), all compiled into every exe. In the
+standalone most are dead (the hook glue binds their refs to the retail VAs, which hold the same bytes from the user's
+exe); some are read directly (`crtm.c`'s tables). Fix (src/): a product build of the port objects whose transcribed
+initializers are compiled out and every table read at its retail VA. Until then the gate record says NOT PROVEN.
