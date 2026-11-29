@@ -41,9 +41,10 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    product exe, then the nightly release (below).
 
 ## Where it stands (2026-11-29: the product exe plays live; release wired, blocked on the proof's data check — steps 5–6)
-- 2,189 retail functions cited, 82.72% of the game's code bytes (`docs/STATUS.md`); 1,603 replace retail in the hybrid,
-  24/24 scenarios = pure; `corpus --check --standalone` 24/24 PASS (zero retail code).
-- Open: the new legs' functions (step 4's list), the CRT paths no scenario reaches, the product exe (step 5).
+- 1,623 port functions replace retail in the hybrid, 26/26 scenarios = pure; `corpus --check --standalone` 26/26 PASS (zero
+  retail code; leg-12a / leg-12b's Lanaluna fight included); 2,214 retail functions cited, 84.77% of the game's code bytes
+  (`docs/STATUS.md`).
+- Open: the CRT paths no scenario reaches, the product's shutdown / live-only paths (step 5), the proof's data check.
 
 ## Steps
 1. ☑ `--standalone` skeleton (2026-11-28, `tools/rhost/rh_sa.c`, README "Standalone"): data-only image + INT3 + the entry
@@ -94,9 +95,12 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    35 → **0** retail functions, frontier 29 → 0, gates 433 targets all hooked. Not reached (still retail VAs in the CRT's
    tables, no gate): float formatting (`_cfltcvt_tab`), the stdio write path (`_flsbuf` / `_write`), operator new's
    bad_alloc throw, the runtime-error message box, doexit's atexit teardowns (0x529ec0 …, PORT-DEBT static-teardown).
-   **Next corpus content:** the leg-12 driver's legs (`leg-12a` / `leg-12b`, not blessed yet) reach 37 more (18.8 KB: GoBoss5
-   0x47d960 … 0x47e8a0, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0, 0x452b00, 0x45ab10, 0x4a2460; 9 unhooked gate
-   targets) — `$DIORAMA_EPHE/standalone/worklist.tsv` (26 scenarios).
+   **The leg-12 legs (2026-11-29, e173ea8):** `leg-12a` / `leg-12b` (blessed 768991f) reached 37 more (18,809 B; frontier 9,
+   9 unhooked gate targets) — all ported, entry hooks: GoBoss5 = Lanaluna (`src/gboss5.c`: update 0x480af0, AI 0x47f040,
+   pick, summons, shell burst, the glob's set-up 0x4a2460, draw, set-up, constructor / destructors, device reset, script
+   command), GoActor state 61 0x45ab10 (template form `AS_HUD`), the HP gauge 0x452b00, the resolve pass 0x4f17f0 / 0x4f1330
+   (quirk #75). Hybrid 1623 → 26/26 = pure; `corpus --check` PASS; **`corpus --check --standalone` 26/26 PASS** (audit OK,
+   1,803 thunks); survey (26): 37 → 0, gates 443 targets all hooked; host tests 64. Each new leg reopens the list.
 5. ☑ The product exe (2026-11-29; tools/standalone/README.md): `build/rhost/diorama-standalone.exe` from `tools/rhost/build.sh`
    — every host object again `-DRH_PRODUCT` (+ `rh_product.c`), the hook set built in (`rhost.py standalone-spec` = the
    gate's), GUI; `retail_map.h` forces data-only and has no full-image copy in it. It finds the user's exe (argument /

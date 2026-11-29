@@ -27,11 +27,10 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   only after it.
 
 ### Standalone — the port alone (`docs/plans/standalone.md`)
-- ✅ Step 4 (2026-11-29): **`corpus --check --standalone` 24/24 PASS** — retail's data only, no retail instruction runs,
-  every end state = pure retail; hybrid 1603 → 24/24 = pure. Survey (24): 0 retail functions left, 433 gate targets hooked.
-- ☐ ★ The leg-12 legs (`leg-12a` / `leg-12b`, the driver's, not blessed yet) reach 37 unported functions (18.8 KB: GoBoss5
-  0x47d960 …, 0x4f1330, the resolve pass 0x4f17f0, 0x480af0 / 0x452b00 / 0x45ab10 / 0x4a2460) — port them once blessed:
-  `standalone-survey` → `$DIORAMA_EPHE/standalone/worklist.tsv`; the standalone gate then covers 26.
+- ✅ Step 4 (2026-11-29): **`corpus --check --standalone` 26/26 PASS** — retail's data only, no retail instruction runs,
+  every end state = pure retail; hybrid 1623 → 26/26 = pure. The leg-12 legs' 37 functions ported (e173ea8: GoBoss5 =
+  Lanaluna `src/gboss5.c`, actor state 61, the HP gauge, the resolve pass — quirks #75 / #76). Survey (26): 0 retail
+  functions left, 443 gate targets hooked. Each new leg: `standalone-survey` → port → hybrid → standalone.
 - ✅ Step 5 (2026-11-29): the product `build/rhost/diorama-standalone.exe` plays live on the box (`rhost.py standalone-play
   [--blur S:HOLD]`: title → new game → the beach; alt-tab → the sound pause 0x4d4a60 ported). Steam / Galaxy DLLs: hidden
   by the product (PORT-DEBT platform-glue). Release wiring done (step 6): `standalone_ready` = PASS + PROVEN + fresh.

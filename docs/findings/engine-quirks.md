@@ -814,3 +814,25 @@ leaf number, not on the max extended leaf; on the reference Ryzen 0x80000006's E
 (SSE) is read anywhere — by the dispatch thunks `0x4e2e50` / `0x4e2e80`, whose pointers `0x56a088` / `0x56a08c` nothing
 calls through; D3DX and the CRT detect for themselves. Port: `src/gcpu.c` (hybrid 2026-11-28: 20/20 = pure under rhost's
 pinned CPUID).
+
+## 75. The resolve pass draws the frame's layers 0..11 twice, and the toad's draw is what stops it
+
+When the scene's resolve flag `0x5e634c` is set (`rs_scene_reset` 0x4d9110 copies it from `0x5e62a8` each scene), the flush
+`FUN_004dd9b0` first runs `FUN_004f17f0`: the resolve target / depth (`0x5e2790` / `0x5e2798`), a **depth-only** clear
+(flags 2, the colour argument 0xFF000000 unused), the config's MultiSampleType (`0x5da348`) forced to 1 for the pass, then
+`FUN_004f1330` walks layers 0..11 again exactly as the flush does — every record's callback, mesh, quad and triangle batch,
+and the layer-5 triangle lists — re-checking the flag after each layer's gather (clear: the pass ends, no layer-5 lists)
+and before each record (clear: the layer ends). Nothing in the pass clears it but a draw callback: the only one that does
+is GoBoss5's (Lanaluna) `FUN_0047e2e0`, which on a set flag clears it and draws nothing. So in the toad's fight everything
+sorted before its record is drawn into the resolve target first, then the whole frame normally; every type-0 callback before
+it (the actors' HP gauges `0x452b00`, …) runs twice a frame. Without the toad's record a set flag would re-draw all twelve
+layers. The pass keeps the quads' vertex upload through `0x428720` (byte-identical to `0x42c970`), unlike the flush's
+lock-and-copy. Port: `src/rflush.c` (`rs_resolve`, `rs_resolve_flush`); leg-12a hybrid = pure on the D3D stream.
+
+## 76. Lanaluna's drop "shuffle" only swaps with the first slot; its dying shadow slides along z
+
+GoBoss5's summons `FUN_0047e960` scatters 10 drops from a copy of the 25 kinds at `.rdata 0x5326a8` "shuffled" by 25 swaps
+of `[w % 25]` with `[((w % 25) >> 16) % 25]` (the `HIWORD` of the already-reduced draw): the second index is always 0, so the
+order is 25 random swaps with slot 0, not a permutation draw (each swap still consumes one generator word). In its update
+`FUN_00480af0` the dying toad's shadow blob (`0x4307e0`, at 0x481ca3) is moved by 2.75 × (1 − blend) on **z** (the blob's
+third coordinate), not lifted on y. Port: `src/gboss5.c` (both kept).
