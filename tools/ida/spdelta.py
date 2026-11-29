@@ -11,7 +11,9 @@ every (address, depth) pair reachable — MSVC defers cdecl argument pops, so on
 such call sites are marked SEVERAL (a gate there needs the path); a callee's own `ret N` (read from its bytes) is credited
 after the call; an indirect call (`call reg`, `call [mem]`: COM methods, imports, function pointers) pops what was pushed
 since the previous call or branch on the path unless an `add esp` follows it (cdecl) — --pops SITE=N overrides, --no-infer turns
-the inference off (2026-11-28: before it, every COM call was taken as caller-clean); `and esp` restarts from the aligned base.
+the inference off (2026-11-28: before it, every COM call was taken as caller-clean); `and esp` restarts from the aligned base;
+`__SEH_prolog4(S)` (`push S; push scopetable; call 0x502d90`) leaves ESP at entry − 0x24 − S (2026-11-29: its frame had been
+missing from every depth below it).
 Not arguments: the prologue's pushes (a `lea eax,[esp+N]` only when the SEH link follows) and a late `push R` right before R is
 overwritten (a register save after early returns) — 2026-11-28: both had been taken as the next import call's arguments.
 """
@@ -139,6 +141,9 @@ def caller_cleans(ins, i):
 _pops = {}
 
 
+SEH_PROLOG4 = {0x502d90: 0}   # __SEH_prolog4 (dx9) → extra bytes beyond the plain prolog4
+
+
 def callee_pops(funcs, va):
     if va in _pops:
         return _pops[va]
@@ -212,6 +217,15 @@ def main():
                 m = re.match(r"call\s+0x([0-9a-f]+)$", t)
                 if m and noreturn(funcs, int(m.group(1), 16)):
                     break                                  # _CxxThrowException, exit …: nothing falls through
+                if m and int(m.group(1), 16) in SEH_PROLOG4 and idx[v] >= 2:
+                    # __SEH_prolog4(S): `push S; push scopetable; call` — it allocates S + the SEH record + 3 saves + the
+                    # cookie and returns with ESP = entry − 0x24 − S (2026-11-29: before, its frame was not counted)
+                    ms = re.match(r"push\s+0x([0-9a-f]+)$", ins[idx[v] - 2][1])
+                    if ms:
+                        d = d - 8 + 0x24 + int(ms.group(1), 16) + SEH_PROLOG4[int(m.group(1), 16)]
+                    pend = 0
+                    v = nxt
+                    continue
                 if m:
                     d -= callee_pops(funcs, int(m.group(1), 16))
                 elif v in extra_pops:
