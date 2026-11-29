@@ -13,8 +13,9 @@ dir><name>": "YCO\0", version 1, n, 4 header dwords, then n 96-byte triangles: v
 Checked over every record (`python3 tools/drive/walkmap.py --check`): the 218 game rooms (records 8..225) all load
 "<last>.sob" whose record 0 is "<dir><last>.ymo" (boss rooms' TimeAttack scripts load the same .sob); only the debug
 room s_battle1 (229) borrows s_5599's model.
-The first slot (`__S`) is the solid set the walk map is drawn from (floors + walls); `__W` / `__C` are not drawn (meaning
-unconfirmed). The .SOB's other records place further models (platforms, chests, ...): each one's own `__S` set is added
+The third slot (`__C`, .ymo +0x11C) is the set actors stand on and slide along (actor_move FUN_0044a810's ground / ceiling
+rays + wall sweep; docs/formats/yco.md), so the walk map is drawn from it; `__S` is the visual surface (shadows,
+effects), `__W` water. The .SOB's other records place further models (platforms, chests, ...): each one's own `__S` set is added
 at its position / Y rotation / scale, and `box_*` models are marked as chests.
 
 Pure functions of the bytes + the live overlays the caller passes; no session access here.
@@ -197,7 +198,7 @@ def room(mapdir, game=GAME):
     d = rf["dir"]
     if not rf["model"]:
         raise SystemExit(f"walk map: {rf['script']} loads no room model ({'no .sob' if not rf['sob'] else rf['sob'] + ' is missing'})")
-    s_name = rf["ycos"][0] or rf["model"][:-4] + "__S.YCO"
+    s_name = rf["ycos"][2] or rf["ycos"][0] or rf["model"][:-4] + "__S.YCO"   # __C: what actors walk on
     tris, files = yco_tris(A.get(s_name)), [s_name]
     chests, saves, nobj = [], [], 0
     o0 = rf["objects"][0]
@@ -216,8 +217,8 @@ def room(mapdir, game=GAME):
         om = A.get(m)
         if om is None:
             continue
-        s = ymo_ycos(om)[0]
-        if not s:
+        s = ymo_ycos(om)[2]                                     # __C only: a model without one (asiba_02's bare
+        if not s:                                               # ".yco") gives actors nothing to stand on
             continue
         od = m.rsplit("\\", 1)[0] + "\\"
         t = yco_tris(A.get(od + s))
@@ -459,7 +460,7 @@ def png(geo, player, actors, exits, path, scale=8.0):
 def check_rooms(game=GAME):
     """every map record of the scene list (data\\map\\scenelist.sl: u32 0, count, 232-byte records, the directory +4, the
     name +0x54) through room_files: → [(index, dir, name, model, note)] — note '' when retail's pick is the record's own
-    "<dir><last>.ymo" (what the walk map used to assume) and its __S set exists"""
+    "<dir><last>.ymo" (what the walk map used to assume) and its __C set (what actors walk on) exists"""
     A = Archive(game)
     sl = A.get("MAP\\SCENELIST.SL")
     out = []
@@ -479,8 +480,8 @@ def check_rooms(game=GAME):
             notes.append("several .sob: " + " ".join(rf["sobs"]))
         if rf["model"] and rf["model"] != rf["dir"] + last + ".YMO":
             notes.append("model " + rf["model"])
-        if rf["model"] and not (rf["ycos"][0] and yco_tris(A.get(rf["ycos"][0]))):
-            notes.append("no __S triangles")
+        if rf["model"] and not (rf["ycos"][2] and yco_tris(A.get(rf["ycos"][2]))):
+            notes.append("no __C triangles")
         out.append((i, d, nm, rf["model"], "; ".join(notes)))
     return out
 
@@ -492,7 +493,7 @@ if __name__ == "__main__":
         rooms = [x for x in rows if x[3]]
         odd = [x for x in rooms if x[4]]
         print(f"{len(rows)} map records: {len(rows) - len(rooms)} without a room (title / demos / record 0), {len(rooms)} rooms; "
-              f"{len(rooms) - len(odd)} resolve (script → .sob record 0) to their own <dir><last>.ymo with an __S set; the rest:")
+              f"{len(rooms) - len(odd)} resolve (script → .sob record 0) to their own <dir><last>.ymo with a __C set; the rest:")
         for i, d, nm, model, note in odd:
             print(f"  {i:4d} {d:18s} {nm:28s} {note}")
     else:
