@@ -1,13 +1,21 @@
 r"""walkmap — a top-down walk map of a Ys VI room from its collision files (`rd map R` / `rd map R floor`).
 
 Source: the game's own archives under $DIORAMA_GAME/release (data.ni/.na + the data_1201 / data_a00 / data_us overlays,
-docs/formats/archive.md; read-only, nothing extracted to disk). A room = the map record's directory (+4,
-"s_20\\s_2007\\"); its model `S_2007.YMO` names its collision files in three 80-byte header slots (file offsets 124 / 204 /
-284 = model +188 / +268 / +348, read by GoMesh's set-up 0x48f1c0 into the parts +0x438 / +0x424 / +0x410 through 0x4eb2c0
-→ 0x4eb110: "YCO\0", version 1, n, 4 header dwords, then n 96-byte triangles: v0 v1 v2 (9 f32), the normal (3 f32), ...).
+docs/formats/archive.md; read-only, nothing extracted to disk).
+
+How retail picks a room's model (room_files): the map record's directory (+4, "s_46\\s_4699\\") → the map load 0x43fac0
+starts the script named after its last directory, "data\\map\\<dir><last>.xso" (script_start 0x43e070) → that script's
+funcid 40 (gscript_vm.c; 0x43ecd0 map_objs_load) loads "data\\map\\<dir><name>.sob" → every .SOB record becomes a GoMesh
+(pool 12; 0x48f1c0 mesh_setup: its model path +0, its name kept at GoMesh +0x20C) — record 0 is the room's own model.
+The model names its collision files in three 80-byte header slots (file offsets 124 / 204 / 284 = model +188 / +268 /
++348, read by 0x48f1c0 into the parts +0x438 / +0x424 / +0x410 through 0x4eb2c0 → 0x4eb110, each "<the model's
+dir><name>": "YCO\0", version 1, n, 4 header dwords, then n 96-byte triangles: v0 v1 v2 (9 f32), the normal (3 f32), ...).
+Checked over every record (`python3 tools/drive/walkmap.py --check`): the 218 game rooms (records 8..225) all load
+"<last>.sob" whose record 0 is "<dir><last>.ymo" (boss rooms' TimeAttack scripts load the same .sob); only the debug
+room s_battle1 (229) borrows s_5599's model.
 The first slot (`__S`) is the solid set the walk map is drawn from (floors + walls); `__W` / `__C` are not drawn (meaning
-unconfirmed). The room's `.SOB` places further models (platforms, chests, ...): each one's own `__S` set is added at its
-position / Y rotation / scale, and `box_*` models are marked as chests.
+unconfirmed). The .SOB's other records place further models (platforms, chests, ...): each one's own `__S` set is added
+at its position / Y rotation / scale, and `box_*` models are marked as chests.
 
 Pure functions of the bytes + the live overlays the caller passes; no session access here.
 """
@@ -97,9 +105,62 @@ def ymo_ycos(b):
     return out
 
 
+def xso_calls(b, fns):
+    """→ [(entry id, funcid, string operand)] of a script image's funcid-FNS calls (opcode 2; gscript_vm.c script_run):
+    "XSR\0", ?, n entries (+8); entries at +0x10 (20 bytes: id, prio, code offset, length in dwords, strings); the code
+    from +0x10 + 20 n; after an entry's code its string offsets (dwords), the strings past them (xso_ptr 0x490a80)"""
+    if not b or b[:4] != b"XSR\0":
+        return []
+    n = struct.unpack_from("<I", b, 8)[0]
+    out, cbase = [], 16 + 20 * n
+    for k in range(n):
+        eid, _prio, ofs, ln, ns = struct.unpack_from("<iIIIi", b, 16 + 20 * k)
+        code, pc = cbase + ofs, 0
+        tab = code + 4 * ln
+        while pc < ln:
+            ins = struct.unpack_from("<I", b, code + 4 * pc)[0]
+            pc += 1
+            op = ins >> 24
+            if op == 2:
+                fn = (ins >> 12) & 0xFFF
+                if fn in fns:
+                    i = struct.unpack_from("<i", b, code + 4 * pc)[0]
+                    s = None
+                    if i != -1:
+                        p = tab + struct.unpack_from("<I", b, tab + 4 * i)[0] + 4 * ns
+                        s = b[p:b.index(b"\0", p)].decode("latin1")
+                    out.append((eid, fn, s))
+                pc += ins & 0xFFF
+            elif op in (3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19):
+                pc += 1                                         # (one operand dword)
+    return out
+
+
+def room_files(mapdir, game=GAME):
+    """retail's choice of a room's files (see the module doc): → dict(dir, script, sob, model, ycos) — sob '' when the
+    map's script loads none (title / demo records), model '' when the .SOB is missing"""
+    A = Archive(game)
+    d = "MAP\\" + mapdir.replace("/", "\\").strip("\\").upper() + "\\"
+    last = d.rstrip("\\").split("\\")[-1]
+    script = d + last + ".XSO"
+    calls = xso_calls(A.get(script), (40, 55))
+    sobs = [c[2] for c in calls if c[1] == 40 and c[2]]
+    if not sobs:                                                # one level of called scripts (funcid 55)
+        for c in calls:
+            if c[1] == 55 and c[2]:
+                sobs += [x[2] for x in xso_calls(A.get(d + c[2].upper() + ("" if "." in c[2] else ".XSO")), (40,)) if x[2]]
+    sob = d + sobs[0].upper() + ".SOB" if sobs else ""
+    objs = sob_objects(A.get(sob)) if sob else []
+    model = A.norm(objs[0]["model"]) if objs and objs[0]["type"] != 2 else ""
+    ycos = ymo_ycos(A.get(model)) if model else ["", "", ""]
+    mdir = model.rsplit("\\", 1)[0] + "\\" if model else d
+    return {"dir": d, "script": script, "sobs": sobs, "sob": sob, "objects": objs, "model": model,
+            "ycos": [mdir + y.upper() if y else "" for y in ycos]}
+
+
 def sob_objects(b):
-    """→ [dict(model, pos, rot, scale, label)] of a .SOB ("SOB\0", ver, record size, count; records: the model path
-    +0, position +0x104, rotation (rx, ry, rz radians) +0x110, scale +0x11C, label +0x128)"""
+    """→ [dict(model, pos, rot, scale, label, type)] of a .SOB ("SOB\0", ver, record size, count; records: the model
+    path +0, position +0x104, rotation (rx, ry, rz radians) +0x110, scale +0x11C, label +0x128, type +0x148 (2: a skybox))"""
     if not b or b[:4] != b"SOB\0":
         return []
     _ver, sz, cnt = struct.unpack_from("<3I", b, 4)
@@ -111,7 +172,8 @@ def sob_objects(b):
         out.append({"model": b[o:o + 0x104].split(b"\0")[0].decode("latin1"),
                     "pos": struct.unpack_from("<3f", b, o + 0x104), "rot": struct.unpack_from("<3f", b, o + 0x110),
                     "scale": struct.unpack_from("<3f", b, o + 0x11C),
-                    "label": b[o + 0x128:o + 0x148].split(b"\0")[0].decode("latin1", "replace")})
+                    "label": b[o + 0x128:o + 0x148].split(b"\0")[0].decode("latin1", "replace"),
+                    "type": struct.unpack_from("<i", b, o + 0x148)[0]})
     return out
 
 
@@ -128,17 +190,22 @@ def _xform(tris, pos, ry, sc):
 
 
 def room(mapdir, game=GAME):
-    """the room's geometry: {'tris': [...], 'chests': [(x, y, z, label)], 'saves': [...], 'objects': n, 'files': [...]}"""
+    """the room's geometry: {'tris': [...], 'chests': [(x, y, z, label)], 'saves': [...], 'objects': n, 'files': [...],
+    'model': the room's model (retail's pick: room_files)}"""
     A = Archive(game)
-    d = "MAP\\" + mapdir.replace("/", "\\").strip("\\").upper() + "\\"
-    base = d.rstrip("\\").split("\\")[-1]
-    ymo = A.get(d + base + ".YMO")
-    if ymo is None:
-        raise SystemExit(f"walk map: no {d}{base}.YMO in the archives")
-    s_name = ymo_ycos(ymo)[0] or base + "__s.yco"
-    tris, files = yco_tris(A.get(d + s_name)), [d + s_name.upper()]
+    rf = room_files(mapdir, game)
+    d = rf["dir"]
+    if not rf["model"]:
+        raise SystemExit(f"walk map: {rf['script']} loads no room model ({'no .sob' if not rf['sob'] else rf['sob'] + ' is missing'})")
+    s_name = rf["ycos"][0] or rf["model"][:-4] + "__S.YCO"
+    tris, files = yco_tris(A.get(s_name)), [s_name]
     chests, saves, nobj = [], [], 0
-    for o in sob_objects(A.get(d + base + ".SOB"))[1:]:          # record 0 = the room's own model at the origin
+    o0 = rf["objects"][0]
+    if any(abs(v) > 1e-6 for v in o0["pos"]) or abs(o0["rot"][1]) > 1e-6 or any(abs(v - 1) > 1e-6 for v in o0["scale"]):
+        tris = _xform(tris, o0["pos"], o0["rot"][1], o0["scale"])  # (every game room's record 0 sits at the origin, unscaled)
+    for o in rf["objects"][1:]:                                 # record 0 = the room's own model
+        if o["type"] == 2:                                      # a skybox (GoSkyBox): no collision
+            continue
         m = A.norm(o["model"])
         x, y, z = o["pos"]
         low = m.lower()
@@ -157,7 +224,8 @@ def room(mapdir, game=GAME):
         if t:
             tris += _xform(t, o["pos"], o["rot"][1], o["scale"])
             nobj += 1
-    return {"tris": tris, "chests": chests, "saves": saves, "objects": nobj, "files": files, "dir": d}
+    return {"tris": tris, "chests": chests, "saves": saves, "objects": nobj, "files": files, "dir": d, "model": rf["model"],
+            "sob": rf["sob"]}
 
 
 # ------------------------------------------------------------------ the grid
@@ -233,9 +301,21 @@ def glyph(dy):
     return "abcdefghi"[k - 1] if k <= 9 else "v"
 
 
-def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, center=None):
-    """→ (lines, legend) — the ASCII walk map. player = (x, y, z); actors = [(x, y, z, cls, label)] with cls in 'MN?';
-    exits = [(x0, x1, z0, z1, label)]"""
+def _snap(v, step, up):
+    """v onto the grid whose cell CENTRES are multiples of step (edges at k·step ± step/2)"""
+    k = math.ceil(v / step - 0.5) if up else math.floor(v / step + 0.5)
+    return k * step + (step / 2 if up else -step / 2)
+
+
+def zlabel(z, step):
+    """a row's label: its centre's z — exact (the grid's centres are multiples of the step)"""
+    v = round(z, 2)
+    return f"{v:6.0f} " if v == int(v) else f"{v:6g} "
+
+
+def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, center=None, lands=()):
+    """→ (lines, legend) — the ASCII walk map. player = (x, y, z); actors = [(x, y, z, cls, label)] with cls in 'MNA?';
+    exits = [(x0, x1, z0, z1, label)]; lands = [(x, z, label)]: where intra-map exits put Adol ('+')"""
     T = geo["tris"]
     if not T:
         return ["(no collision triangles)"], []
@@ -250,7 +330,10 @@ def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, cen
         x0, x1, z0, z1 = min(xs) - 1, max(xs) + 1, min(zs) - 1, max(zs) + 1
     if (x1 - x0) / step > width:
         step = math.ceil((x1 - x0) / width * 4) / 4
-    W, H = int(math.ceil((x1 - x0) / step)), int(math.ceil((z1 - z0) / step))
+    # the window snapped so that cell centres sit on multiples of the step: each row's label is its exact centre (an
+    # unsnapped window put centres on .5s, and Python's round-half-even printed "82 80 80 78" for 81.5 80.5 79.5 …)
+    x0, x1, z0, z1 = _snap(x0, step, False), _snap(x1, step, True), _snap(z0, step, False), _snap(z1, step, True)
+    W, H = int(round((x1 - x0) / step)), int(round((z1 - z0) / step))
     floors, walls = _floor_samples(T, x0, z1, step, W, H)
     rows = [[" "] * W for _ in range(H)]
     pick = {}
@@ -287,6 +370,10 @@ def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, cen
         if c:
             rows[c[1]][c[0]] = "S"
         legend.append(f"S save ({x:.1f}, y{y:.1f}, {z:.1f})")
+    for x, z, lab in lands:
+        c = at(x, z)
+        if c and rows[c[1]][c[0]] != "=":
+            rows[c[1]][c[0]] = "+"                         # (the exit's own legend line gives its coordinates)
     for x, y, z, cls, lab in actors:
         c = at(x, z)
         if c:
@@ -300,23 +387,24 @@ def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, cen
     lab = [" "] * W
     tick = [" "] * W
     for g in range(int(math.floor(x0 / 10)) * 10, int(x1) + 10, 10):
-        i = int((g - x0) / step)
+        i = int(math.floor((g - x0) / step))
         if 0 <= i < W:
             tick[i] = "|"
             for k, ch in enumerate(str(g)):
                 if i + k < W:
                     lab[i + k] = ch
-    out = [f"     x {x0:.0f} … {x1:.0f}, z {z0:.0f} … {z1:.0f}, one cell = {step:g} units (up = +z = U, right = +x = R)",
+    out = [f"     x {x0:g} … {x1:g}, z {z0:g} … {z1:g}, one cell = {step:g} units (up = +z = U, right = +x = R)",
            "       " + "".join(lab), "       " + "".join(tick)]
     for j in range(H):
         z = z1 - (j + 0.5) * step
-        out.append((f"{z:6.0f} " if step >= 1 else f"{z:6.1f} ") + "".join(rows[j]).rstrip())
+        out.append(zlabel(z, step) + "".join(rows[j]).rstrip())
     out.append("       " + "".join(tick))
     return out, legend
 
 
 GLYPHS = ("@ Adol   . floor at Adol's height (±0.5)   1-9 ^ that many units higher (^ ≥ 10)   a-i v lower (a = 1 … i = 9, "
-          "v ≥ 10)   # wall   ' ' no floor (pit / outside)   = exit box   $ chest   S save   M enemy   N NPC   ? other actor")
+          "v ≥ 10)   # wall   ' ' no floor (pit / outside)   = exit box   + where an exit in this map lands   $ chest   S save   "
+          "M hostile   A ally   N NPC   ? other actor")
 
 
 def png(geo, player, actors, exits, path, scale=8.0):
@@ -357,7 +445,7 @@ def png(geo, player, actors, exits, path, scale=8.0):
         d.rectangle([a - 4, b - 4, a + 4, b + 4], fill=(255, 215, 0), outline=(0, 0, 0))
     for x, y, z, cls, lab in actors:
         a, b = tp(x, z)
-        d.ellipse([a - 4, b - 4, a + 4, b + 4], fill=(200, 0, 0) if cls == "M" else (0, 160, 0), outline=(0, 0, 0))
+        d.ellipse([a - 4, b - 4, a + 4, b + 4], fill={"M": (200, 0, 0), "A": (0, 90, 230)}.get(cls, (0, 160, 0)), outline=(0, 0, 0))
     a, b = tp(player[0], player[2])
     d.ellipse([a - 6, b - 6, a + 6, b + 6], fill=(255, 255, 255), outline=(0, 0, 0), width=3)
     for k in range(11):                                         # the height legend
@@ -366,3 +454,46 @@ def png(geo, player, actors, exits, path, scale=8.0):
         d.text((30, 6 + k * 14), f"{yy:.1f}", fill=(0, 0, 0))
     im.save(path)
     return path
+
+
+def check_rooms(game=GAME):
+    """every map record of the scene list (data\\map\\scenelist.sl: u32 0, count, 232-byte records, the directory +4, the
+    name +0x54) through room_files: → [(index, dir, name, model, note)] — note '' when retail's pick is the record's own
+    "<dir><last>.ymo" (what the walk map used to assume) and its __S set exists"""
+    A = Archive(game)
+    sl = A.get("MAP\\SCENELIST.SL")
+    out = []
+    for i in range(struct.unpack_from("<I", sl, 4)[0]):
+        r = sl[8 + 232 * i:8 + 232 * (i + 1)]
+        d = r[4:84].split(b"\0")[0].decode("latin1")
+        nm = r[0x54:0x54 + 48].split(b"\0")[0].decode("cp932", "replace")
+        if not d.startswith("s_"):
+            out.append((i, d, nm, "", "no room (title / demo / empty record)"))
+            continue
+        rf = room_files(d, game)
+        last = rf["dir"].rstrip("\\").split("\\")[-1]
+        notes = []
+        if not rf["sob"]:
+            notes.append("its script loads no .sob")
+        elif len(set(x.upper() for x in rf["sobs"])) > 1:
+            notes.append("several .sob: " + " ".join(rf["sobs"]))
+        if rf["model"] and rf["model"] != rf["dir"] + last + ".YMO":
+            notes.append("model " + rf["model"])
+        if rf["model"] and not (rf["ycos"][0] and yco_tris(A.get(rf["ycos"][0]))):
+            notes.append("no __S triangles")
+        out.append((i, d, nm, rf["model"], "; ".join(notes)))
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--check"]:
+        rows = check_rooms()
+        rooms = [x for x in rows if x[3]]
+        odd = [x for x in rooms if x[4]]
+        print(f"{len(rows)} map records: {len(rows) - len(rooms)} without a room (title / demos / record 0), {len(rooms)} rooms; "
+              f"{len(rooms) - len(odd)} resolve (script → .sob record 0) to their own <dir><last>.ymo with an __S set; the rest:")
+        for i, d, nm, model, note in odd:
+            print(f"  {i:4d} {d:18s} {nm:28s} {note}")
+    else:
+        print("python3 tools/drive/walkmap.py --check   (every map record's room model, by retail's rule)")

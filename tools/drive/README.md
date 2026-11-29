@@ -72,17 +72,29 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   `@scenario:NAME`, or a path) — filing writes it as is, so `end:` chains re-derive through `rhost.py ensure_profile`.
   Scenario ini overrides travel in the movie as an `{"ini": …}` header line.
 - `verify` = a fresh SESSION replay (same serve path), not a plain rhost batch: see "Open" (boundary offset).
-- **Walk map** (`rd map R [floor] [--radius U] [--step S] [--center X,Z] [--png [PATH]]`, `walkmap.py`): the room's
-  directory (map record +4, `s_20\s_2007\`) → its model `S_2007.YMO` (collision names in three 80-byte header slots, file
-  offsets 124 / 204 / 284 = model +188 / +268 / +348 → GoMesh parts +0x438 / +0x424 / +0x410 via 0x48f1c0 → 0x4eb2c0 →
-  0x4eb110) → the first slot's `__S.YCO` (28-byte header, 96-byte triangles: 3 vertices, the normal) + every `.SOB`
-  object's own `__S` set at its position / Y rotation / scale (platforms, the floating pillar). Read straight from the
+- **Walk map** (`rd map R [floor] [--radius U] [--step S] [--center X,Z] [--png [PATH]]`, `walkmap.py`): the room's model
+  as retail picks it (`walkmap.room_files`): the map record's directory (+4, `s_46\s_4699\`) → the map load 0x43fac0 starts
+  the script `<dir><last>.xso` → its funcid 40 (0x43ecd0) loads `<dir><name>.sob` → each record a GoMesh (0x48f1c0), record
+  0 = the room's model (its name at GoMesh +0x20C: `rd map` prints it and checks it against the live GoMesh pool's first
+  object) → the collision names in three 80-byte header slots (file offsets 124 / 204 / 284 = model +188 / +268 / +348 →
+  GoMesh parts +0x438 / +0x424 / +0x410 via 0x48f1c0 → 0x4eb2c0 → 0x4eb110, relative to the model's directory) → the
+  first slot's `__S.YCO` (28-byte header, 96-byte triangles: 3 vertices, the normal) + every other `.SOB` object's own
+  `__S` set at its position / Y rotation / scale (platforms, the floating pillar). `python3 tools/drive/walkmap.py --check`
+  runs the rule over all 236 records: the 218 game rooms (8..225) and the debug ones all load `<last>.sob` whose record 0
+  is `<dir><last>.ymo`, except debug room 229 `s_battle1` (s_5599's model) [rdfix2, 2026-11-29: the leg-12 report "map
+  137 drew the jail" was 137's own layout — stairs N up to a cage gate, as `rd look` f27798 shows; live GoMesh = s_4699]. Read straight from the
   archives on maximus (`$DIORAMA_GAME/release`, docs/formats/archive.md: cipher, overlay merge, `.Z` = 8-byte header +
   zlib); nothing is extracted. One char per cell: the floor nearest Adol's own floor level (the highest floor under him at
   or below his feet; feet = `py − 1.075` [RD wm1]) as its height difference (`.` ±0.5, `1-9 ^` up, `a-i v` down), `#` a
   steep triangle rising > 0.8 above that floor, ` ` no floor. Overlays from live state: `@` Adol, `=` exit boxes (the
-  entries table, kill zones left out), `$` chests (`box_*` .SOB objects), `S` save objects, `M` / `N` / `?` actors by
-  their kind's side (+0x6C of the kind record 0x578bf0 + 128 · kind: 16 enemy, 4 NPC). The PNG colours absolute height.
+  entries table, kill zones left out; each legend line names where it lands: the entry's record +0x48 = x y z, +0x54 yaw,
+  +0x5C a label — the gvisit.spawn the next map places Adol at), `+` where an exit that stays in this map lands, `$` chests
+  (`box_*` .SOB objects), `S` save objects, actors by what retail treats them as now: `A` = players[1..2] (0x578a84 /
+  0x578a88, the companions: Olha kind 82 + kind 83 after Lanaluna), else by the collision volume's flags (+0xA0): `M` when
+  they share a bit with 0x38 (the mask the player's hits test, ghit.c hit_start side 0 — gactnew.c spawns enemies 0x88,
+  NPCs 0x84, Adol 0x81; scripts switch them, sa_solid), `N` bit 4, `?` the rest. NOT the kind record's side (+0x6C): the
+  hostile Romun soldiers' kind says NPC (vol 0x88), Olha's says enemy (vol 0x84). Row labels are exact cell centres (the
+  window snaps to the step; an unsnapped one printed "82 80 80 78"). The PNG colours absolute height.
   Limits: `__W` / `__C` sets are not drawn (meaning unconfirmed); .SOB objects at their file position (a moved / hidden
   GoMesh is not tracked live); chests show opened or not; water and damage floors are not distinguished; the walkable
   slope limit is a guess (|normal.y| ≥ 0.35).
@@ -95,7 +107,25 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   A server-side settle (score judged after N idle frames without lengthening the actions) would be cheaper: open below.
 - No bunker, no standalone, no `zones`/`text`/`accept`/`port`, no API-billed agent; `look`/`strip` are real-device
   replays (headless has no pixels). `rd map R names|exits|actors|dialog` reads Ys VI's tables (the map records 0x578bfc,
-  the entries 0x57980c, the actor / dialog pools 0x559d38); `rd walk R X Z` steers through the arrows.
+  the entries 0x57980c with their landing records, the actor / dialog pools 0x559d38); `rd walk R X Z` steers through the
+  arrows **in the camera's frame**: the game moves along the input's screen angle minus the view yaw (0x5da660; gplstate.c
+  pl_state: vx = cos, vz = sin of `ang − g_view->yaw`), so the goal vector is turned by +yaw and `pad()` picks the arrows,
+  re-read every frame (the fleet's S rooms: yaw π/4; walking to a waypoint there: stuck at the first wall before, 28
+  frames after [rdfix2]). `--no-cam` = the old world-axis arrows.
+- **`rd tap --until`** stops at `--max N` frames (default 3000 with `--until`; without `--until` only an explicit `--max`
+  caps) and says so: `wscr` stays ≥ 1 on maps with an ambient script, and `--until "wscr == 0"` ran 10,400 frames twice
+  in leg 12.
+- **Automatic savestates** (`RD_AUTO_EVERY` 1000 frames, `RD_AUTO_KEEP` 12): at a command's end when the newest one is ≥ 1000
+  frames back; a session replay re-takes them (with the checkpoints'). `rd eval --at` / `--at-frame` / `rd scan` restore the
+  nearest held savestate at or before the frame — a checkpoint's, an automatic one, or the undo stack's (they were never
+  used) — and replay from there; a restart of the run's own session only when none is near and the restart would give one.
+  Measured [rdfix2, 137 at f30770, no checkpoint before]: `eval --at-frame 29900` 35.2 s → 0.9 s, `scan --from 30200
+  --to 30260` 35.7 → 0.6 s; after `rd stop` the first look restarts (44.8 s, re-taking 12 automatic + the checkpoints'),
+  the next ones 0.9 s (each was a 35 s boot replay before). Left: a search that re-anchors (`explore`: dirty > 12000 pages)
+  drops every savestate (rh_snap_anchor frees them all) — the next look still restarts; see "Open" 6.
+- `rd ram R define NAME --note TEXT` (no `--addr` / `--expr`) adds a note to an existing name where it lives (shared names
+  in `vars.json`); `--status` / `--event` the same; a redefinition without `--note` keeps the old one. `rd ram R list`
+  prints a long expression's note on its own line.
 - Expressions compile to plain double arithmetic: `vm_eval` runs under 0x027F (53 bits). Each run probes its binary once
   (`meta.json` `vm64`: `0x30002fa0 + 0` must come back exact); only a binary that fails it gets the old 16-bit-halves
   `+` / `-` (`Vars._exact_add`, 3× tokens per operand — the cause of the 598-token overflows drivers hit).
@@ -121,3 +151,8 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
 5. **Settle in `explore`** (optional): `settle=N` — record a cell / score / goal arrival after N idle frames from a savestate
    of the action's end, without the action itself carrying the tail (rd's `--settle` lengthens every action instead, and
    the chained actions of one expansion each wait N frames).
+6. **Savestates across a re-anchor** (rd 2026-11-29): `rh_snap_anchor` frees every savestate (epoch+1), so after a search
+   whose session dirtied > 12000 pages every checkpoint / automatic / undo savestate is gone and the next `eval --at` /
+   `scan` restarts the session (~40 s for 30k frames). Fix in rh_snap.c: at a re-anchor, rebase the live savestates the
+   way `mark_rebase` keeps the mark (pages whose slab equals the new base become "= base", the rest stay slabs; the
+   snapshots' D lists merged into the new D), and keep the epoch — rd's ids would then survive a search.

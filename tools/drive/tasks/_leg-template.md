@@ -17,8 +17,11 @@ bosses.md first).
 Exercise on the way when cheap (`docs/game/exercise-checklist.md`): …
 
 Rooms: **`rd map legNN`** before each new room (the walk map: heights relative to Adol's floor, walls, pits, exits with
-their next map, chests, enemies / NPCs; `--radius 15` to zoom, `--png` for a picture to Read) — plan waypoints on it
-instead of writing your own .YCO parser. Names: `rd ram define … --shared` for every name the steps use. Searches: `-j 1`;
+their next map and where they land (`+` = inside this map), chests, hostiles `M` / allies `A` / NPCs `N`; `--radius 15`
+to zoom, `--png` for a picture to Read) — plan waypoints on it instead of writing your own .YCO parser; `rd walk` follows
+the camera's yaw. Names: `rd ram define … --shared --note "meaning, address, how validated [RD legNN]"` for every name
+the steps use (a note on an existing name: `rd ram legNN define NAME --note TEXT`). `rd tap --until` stops at 3000
+frames (`--max N`): `wscr` stays ≥ 1 on maps with an ambient script. Searches: `-j 1`;
 `--hold 40` for fights and map changes when the avoid tests HP; **`--settle 20–40` for jumps, ledges and fights near
 edges** (cells / scores / goals judged after the landing or knockback; put the fall itself in `--avoid`, e.g.
 `py < LEVEL`, since a pit fall outlasts any short settle); `--min-score` with `--apply-best`; keep a time-rising score

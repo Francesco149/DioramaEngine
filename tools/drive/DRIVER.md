@@ -25,8 +25,9 @@ at the moments that matter, not every step. There is no screen text (`rd text` a
    without `--yes`). **To only look at an earlier state, never cut:** `rd eval R EXPR --at CK | --at-frame F`,
    `rd scan R --from F --to T --watch ..` read it and leave the run where it is. `rd undo` reverts the last state-changing command (8 deep). Checkpoints
    outlive the session: a replayed session re-takes the savestates of the last 16 (`RD_CK_RETAKE`) on its way to the
-   head, and `rd eval --at` / `--at-frame` / `rd scan` restart the run's session for that when it is cheaper than a boot
-   replay to the frame.
+   head, plus an automatic one every 1000 frames (the last 12; also taken as you play). `rd eval --at` / `--at-frame` /
+   `rd scan` restore the nearest one at or before the frame (~1 s); only after a search re-anchored them, or the session
+   ended, does the first look restart the session (~40 s for 30k frames).
 7. **Finish:** `rd check <run> TASK.md` PASS (if there is a task file), `rd verify <run>` MATCH, and you have LOOKED at the
    moment the trace is about (`rd look`). Then report: run name, frames, each step's frame, state you named, game facts
    you learned, what the tool lacked.
@@ -46,16 +47,21 @@ short searches (`--time-limit 60–180`, `--apply-best`) over one long one.
 ```
 rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
 rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N]
-rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--watch EXPR,..]   # (KEY .*gap) x n: advance dialogue, step a menu
-rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows
+rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N] [--watch EXPR,..]   # (KEY .*gap) x n: advance dialogue,
+                                                 # step a menu; with --until at most --max frames (default 3000), it says so
+rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows, turned
+                                                 # into the camera's frame (rotated rooms work); --no-cam: world axes
 rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
 rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
-rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared]
+rd ram R list | read VA [NBYTES] | dwords VA [N] | str VA | define NAME --addr HEX --type s32 | --expr "..." [--status] [--event] [--shared] [--note TEXT]
+rd ram R define NAME --note TEXT                 # a note on an existing name (kept where it lives; shown by `ram list`)
                                                  # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
 rd map R [--radius U] [--step S] [--center X,Z] [--png [PATH]]   # the WALK MAP: top-down ASCII of this room (+ a PNG)
 rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
-                                                 # boxes), the live actors (kind, name, side, pos, hp), the open dialog's rows
+                                                 # boxes, where each lands: `*` = in this map), the live actors (kind,
+                                                 # pos, hp, class: ally / hostile / npc as retail treats them now), the
+                                                 # open dialog's rows
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]] [--settle N]
@@ -123,6 +129,9 @@ holds, then spends `--refine` seconds shortening the path.
   in `--actions` for long walks and fights.
 - Boot [RD]: map 0 at boot, the title at ~frame 444 (`map == 1`); `Z` repeatedly at the title went to `map == 33`
   (new-game path) within ~70 frames. Logo / opening movies come first (they are frames, not skippable as far as known).
+- Walk map glyphs [rdfix2]: `M` hostile, `A` ally (Olha / kind 83 after Lanaluna: an ally at 0 HP = game over), `N` NPC,
+  `+` where an exit within this map lands (its legend line gives the point). The room drawn is the one retail loads
+  (`rd map` prints the model and checks it against the live GoMesh).
 - Named state (`tools/drive/vars.json`) [RD t1/t2]: `map` (record index: 22 = field-menus' area at frame 2000), `px pz`
   (R raises px ~0.123/frame walking, U raises pz), `py` (height, ~1.1 on flat ground), `hp maxhp` (60 at Lv1), `menu`
   (1 while the camp/main menu is open: `esc` toggles), `mt` (RNG index), `player` (the player's actor; 0 before a map).

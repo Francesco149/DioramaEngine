@@ -8,9 +8,10 @@ rebuilt by replaying it.
 
     rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
     rd play R "Z . Z*3 .*30 R*40 ent"  [--until EXPR] [--avoid EXPR] [--watch EXPR,..] [--every N]
-    rd tap R "ent" [--n 40] [--gap 8] [--until EXPR]                          press, release, repeat
+    rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N]                press, release, repeat (--until: ≤ 3000 frames)
+    rd walk R X Z [--n 600] [--tol 0.5] [--no-cam]                            the arrows toward (X, Z), in the camera's frame
     rd status R | rd eval R EXPR.. [--at CK | --at-frame F]
-    rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. | mark | diff
+    rd ram R list | read VA [N] | dwords VA [N] | str VA | define NAME .. [--note TEXT] | mark | diff
     rd scan R --from F [--to T] --watch EXPR,.. [--every N] [--changes] [--where EXPR] [--at-run RUN] [--fresh]
     rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
     rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--settle N] [--apply|--apply-best [--min-score X]] [-j N]
@@ -70,6 +71,9 @@ RD_HOST = os.environ.get("RD_HOST", "win")
 HOSTS = ("win", "wine")
 WIN_MAX_SESSIONS = int(os.environ.get("RD_WIN_MAX_SESSIONS", "8"))
 CK_RETAKE = int(os.environ.get("RD_CK_RETAKE", "16"))   # a fresh session re-takes the savestates of the last N checkpoints
+AUTO_EVERY = int(os.environ.get("RD_AUTO_EVERY", "1000"))  # an automatic savestate at a command's end when the last one is
+AUTO_KEEP = int(os.environ.get("RD_AUTO_KEEP", "12"))      # this many frames back (0: off); the newest N kept — `eval --at` /
+                                                           # `scan` restore the nearest one instead of a boot replay
 
 
 def winpath(p):
@@ -1216,6 +1220,47 @@ class Run:
         if "poked=1" in r:
             self.meta["poked"] = True
         self.save_meta()
+        self.auto_snap()
+
+    def auto_snap(self):
+        """an automatic savestate at the head when the newest one at or before it is AUTO_EVERY frames back (the ring keeps
+        AUTO_KEEP; a search's re-anchor drops them all, as it drops the checkpoints' — epoch_check). `rd eval --at` /
+        `rd scan` restore the nearest one at or before the frame they read (scan_frames) instead of a boot replay"""
+        if AUTO_EVERY <= 0 or AUTO_KEEP <= 0 or not self.live or not self.sess:
+            return
+        f = self.movie.frame
+        auto = [x for x in self.sess.setdefault("auto", []) if x[1] <= f]
+        if any(f - x[1] < AUTO_EVERY for x in auto):
+            return
+        r = self.live.cmd("snap", check=False)
+        if not r.startswith("ok"):
+            return                                       # (pool exhausted: the checkpoints come first)
+        self.epoch_check(r)
+        self.sess.setdefault("auto", []).append([int(Live.kv(r)["id"]), f])
+        self._auto_trim(AUTO_KEEP)
+        self.save_sess()
+
+    def _auto_trim(self, keep):
+        auto = sorted(self.sess.get("auto", []), key=lambda x: x[1])
+        busy = {v[0] for v in self.sess.get("snaps", {}).values()} | {self.sess.get("mark")} | \
+               {u.get("sid") for u in self.meta.get("undo", []) if self.sid_ok(u)}
+        while len(auto) > keep:
+            sid, _ = auto.pop(0)
+            if sid not in busy:
+                self.live.cmd(f"free {sid}", check=False)
+        self.sess["auto"] = auto
+
+    def held_snaps(self):
+        """the savestates this session holds for frames of the movie: [(frame, label, sid)] — checkpoints', the automatic
+        ones, the undo stack's (each still to be checked against the movie's prefix after the restore)"""
+        if not self.sess:
+            return []
+        cks = self.meta.get("checkpoints", {})
+        out = [(sf, f"checkpoint {n}", sid) for n, (sid, sf) in (self.sess.get("snaps") or {}).items()
+               if n in cks and cks[n]["frame"] == sf]
+        out += [(sf, "an automatic savestate", sid) for sid, sf in self.sess.get("auto", [])]
+        out += [(u["frame"], "an undo savestate", u["sid"]) for u in self.meta.get("undo", []) if self.sid_ok(u)]
+        return [x for x in out if x[0] <= self.movie.frame]
 
     def vm_probe(self, lv):
         """does this binary's server compute at 53 bits? (0x30002fa0 + 0: 0x30002f80 under retail's 24-bit word) — once per
@@ -1265,6 +1310,10 @@ class Run:
         # checkpoint to checkpoint to the head (same inputs ⇒ same state: as valid as the ones the old session held)
         cks = self.meta.get("checkpoints", {})
         retake = sorted({c["frame"] for c in cks.values() if 1 <= c["frame"] <= self.movie.frame})[-CK_RETAKE:] if CK_RETAKE > 0 else []
+        # … and the automatic savestates: every AUTO_EVERY frames back from the head (the newest AUTO_KEEP)
+        autos = [self.movie.frame - AUTO_EVERY * k for k in range(1, AUTO_KEEP + 1)] if AUTO_EVERY > 0 and AUTO_KEEP > 0 else []
+        autos = sorted(f for f in autos if f >= 1)
+        retake = sorted(set(retake) | set(autos))
         h = spawn_live(self.name, self.movie, self.host, self.sha, upto=retake[0] if retake else None)
         try:
             self.live = Live(h["port"])
@@ -1277,10 +1326,10 @@ class Run:
             kill_session(h, keep=True)
             raise SystemExit(f"the replayed session is at frame {k['frame']}, expected {want} (movie f{self.movie.frame}; "
                              f"see {h['rundir']}\\rhost.log on {h['host']})")
-        self.sess = dict(h, epoch=int(k["epoch"]), snaps={}, mark=None, bin=self.sha)
+        self.sess = dict(h, epoch=int(k["epoch"]), snaps={}, auto=[], mark=None, bin=self.sha)
         if retake:
             try:
-                got = self._retake(retake, cks)
+                got = self._retake(retake, cks, set(autos))
             except BaseException:
                 self.live.close(); self.live = None
                 kill_session(h)
@@ -1295,8 +1344,9 @@ class Run:
             print(f"[session started on {self.host} by replaying {self.movie.frame} frames in {dt:.1f}s]")
         return self.live
 
-    def _retake(self, frames, cks):
-        """the fresh session stands at frames[0]: snap there and at every later frame in FRAMES, then run to the head"""
+    def _retake(self, frames, cks, autos=()):
+        """the fresh session stands at frames[0]: snap there and at every later frame in FRAMES, then run to the head
+        (AUTOS: frames that become automatic savestates)"""
         lv, at, got, full = self.live, frames[0], [], False
         for f in frames + [self.movie.frame]:
             for a, b in self.movie.chunks(at, f):
@@ -1305,7 +1355,7 @@ class Run:
                     raise SystemExit(f"the replay stopped at frame {k['frame']} (run {a}..{b}: {k.get('stop')})")
             at = f
             names = sorted(n for n, c in cks.items() if c["frame"] == f)
-            if not names or full:
+            if not (names or f in autos) or full:
                 continue
             r = lv.cmd("snap", check=False)
             if not r.startswith("ok"):
@@ -1316,6 +1366,8 @@ class Run:
             sid = int(Live.kv(r)["id"])
             for n in names:
                 self.sess["snaps"][n] = [sid, f]
+            if f in autos:
+                self.sess["auto"].append([sid, f])
             got += names
         return got
 
@@ -1332,10 +1384,14 @@ class Run:
             if self.sess.get("mark") is not None and not pinned:
                 print("[the search re-anchored the savestates: the `ram mark` is gone — mark again]")
             # a pinned mark survives on the server (rebased: diffable, no longer an id): -1 here
-            self.sess.update(epoch=int(e), snaps={}, mark=-1 if pinned else None)
+            self.sess.update(epoch=int(e), snaps={}, auto=[], mark=-1 if pinned else None)
 
     def snap(self):
         r = self.live.cmd("snap", check=False)
+        if "pool exhausted" in r and self.sess and self.sess.get("auto"):
+            self._auto_trim(0)                               # the automatic savestates give way first
+            self.save_sess()
+            r = self.live.cmd("snap", check=False)
         if "pool exhausted" in r:
             cks = (self.sess or {}).get("snaps", {})
             raise SystemExit("savestate pool exhausted: free some with `rd ck " + self.name + " drop NAME` (live: "
@@ -1359,7 +1415,8 @@ class Run:
         stack.append(u)
         while len(stack) > 8:
             old = stack.pop(0)
-            if self.sid_ok(old) and old["sid"] not in ({v[0] for v in self.sess["snaps"].values()} | {self.sess.get("mark")}):
+            if self.sid_ok(old) and old["sid"] not in ({v[0] for v in self.sess["snaps"].values()} | {self.sess.get("mark")}
+                                                       | {x[0] for x in self.sess.get("auto", [])}):
                 self.live.cmd(f"free {old['sid']}", check=False)
             if old.get("tail") and os.path.exists(os.path.join(self.dir, old["tail"])):
                 os.remove(os.path.join(self.dir, old["tail"]))
@@ -1370,7 +1427,8 @@ class Run:
         if not stack:
             return
         u = stack.pop()
-        if self.live and self.sid_ok(u) and u["sid"] not in ({v[0] for v in self.sess["snaps"].values()} | {self.sess.get("mark")}):
+        if self.live and self.sid_ok(u) and u["sid"] not in ({v[0] for v in self.sess["snaps"].values()} | {self.sess.get("mark")}
+                                                              | {x[0] for x in self.sess.get("auto", [])}):
             self.live.cmd(f"free {u['sid']}", check=False)
         if u.get("tail") and os.path.exists(os.path.join(self.dir, u["tail"])):
             os.remove(os.path.join(self.dir, u["tail"]))
@@ -1518,49 +1576,51 @@ def replay_window(lv, movie, at, lo, hi, V, exprs):
 
 
 def scan_frames(movie, V, lo, hi, exprs, host, sha, live_run=None, tag="scan"):
-    """EXPRS at every frame LO..HI of MOVIE's replay → (rows, info). Never changes a run: the run's live session from a
-    checkpoint savestate at or before LO (then back to its head), else a fresh side session replaying from boot"""
+    """EXPRS at every frame LO..HI of MOVIE's replay → (rows, info). Never changes a run: the run's live session from the
+    nearest savestate it holds at or before LO — a checkpoint's, an automatic one (Run.auto_snap), an undo one — then back
+    to its head; else a fresh side session replaying from boot"""
     t0, info = time.time(), {}
     if live_run is not None:
-        # no live savestate of a checkpoint at or before LO (the session ended, or a search re-anchored the savestates):
-        # (re)start the run's own session — it re-takes the checkpoints' savestates on its replay — when that costs at
-        # most twice a side replay to LO; every later look near a checkpoint is then a restore, not a boot replay
+        # no live savestate at or before LO at least as near as a restart would give (the session ended, or a search
+        # re-anchored the savestates): (re)start the run's own session — it re-takes the last CK_RETAKE checkpoints' and the
+        # automatic savestates (every AUTO_EVERY frames, the last AUTO_KEEP) on its replay — when that costs at most twice a
+        # side replay to LO; this look and every later one are then restores, not boot replays
         cks = live_run.meta.get("checkpoints", {})
         lv = live_run.attach(cached_only=True)
-        held = {sf for n, (sid, sf) in ((live_run.sess or {}).get("snaps") or {}).items() if lv and n in cks and cks[n]["frame"] == sf}
-        near = max((c["frame"] for c in cks.values() if 1 <= c["frame"] <= lo), default=None)
-        if near is not None and near not in held and not (lv and (live_run.movie.frame <= lo or live_run.meta.get("poked"))) \
-                and live_run.movie.frame - lo <= lo \
-                and near in sorted({c["frame"] for c in cks.values() if c["frame"] <= live_run.movie.frame})[-CK_RETAKE:]:
+        head = live_run.movie.frame
+        held = [x[0] for x in live_run.held_snaps() if x[0] <= lo] if lv else []
+        ck_frames = sorted({c["frame"] for c in cks.values() if 1 <= c["frame"] <= head})[-CK_RETAKE:] if CK_RETAKE > 0 else []
+        after = [f for f in ck_frames if f <= lo]
+        if AUTO_EVERY > 0 and AUTO_KEEP > 0:
+            after += [head - AUTO_EVERY * k for k in range(1, AUTO_KEEP + 1) if 1 <= head - AUTO_EVERY * k <= lo]
+        gain = max(after, default=None)                 # the nearest savestate a restart would hold
+        if gain is not None and not (held and max(held) >= min(gain, lo - 2 * AUTO_EVERY)) \
+                and not (lv and (head <= lo or live_run.meta.get("poked"))) and head - lo <= lo:
             if lv:
-                print("[the run's session holds no savestate of the checkpoint nearest the frame: restarting it to re-take them]")
+                print("[the run's session holds no savestate near the frame: restarting it to re-take them]")
                 live_run.live.close(); live_run.live = None
                 live_run.stop()
             live_run.attach()
     if live_run is not None and live_run.live:
         r, lv = live_run, live_run.live
-        cks = r.meta.get("checkpoints", {})
-        cands = [(sf, n, sid) for n, (sid, sf) in (r.sess.get("snaps") or {}).items()
-                 if n in cks and cks[n]["frame"] == sf and sf <= lo]
         if r.movie.frame <= lo:
-            cands.append((r.movie.frame, "head", None))
-        best = max(cands, default=None)
-        if best and best[2] is None:
-            rows = replay_window(lv, movie, best[0], lo, hi, V, exprs)
-            return rows, dict(how="the run's live session at its head", host=r.sess.get("host"), reach=0, wall=time.time() - t0)
-        if best:
-            sf, n, sid = best
+            rows = replay_window(lv, movie, r.movie.frame, lo, hi, V, exprs)
+            return rows, dict(how="the run's live session at its head", host=r.sess.get("host"), reach=lo - r.movie.frame,
+                              wall=time.time() - t0)
+        cands = sorted((x for x in r.held_snaps() if x[0] <= lo), reverse=True)
+        if cands:
             sr = lv.cmd("snap", check=False)
             if sr.startswith("ok") and int(Live.kv(sr).get("epoch", -1)) == r.sess.get("epoch"):
                 here = int(Live.kv(sr)["id"])
                 try:
-                    rr = lv.cmd(f"restore {sid}", check=False)
-                    if rr.startswith("ok") and int(Live.kv(rr)["frame"]) == sf and \
-                            Movie.same_prefix(Movie.from_server(lv.cmd("movie"), movie).ops, movie.ops, sf):
-                        rows = replay_window(lv, movie, sf, lo, hi, V, exprs)
-                        return rows, dict(how=f"the run's live session from checkpoint {n} (f{sf})", host=r.sess.get("host"),
-                                          reach=lo - sf, wall=time.time() - t0)
-                    print(f"[checkpoint {n}'s savestate is not this movie's any more: replaying from boot instead]")
+                    for sf, what, sid in cands[:4]:
+                        rr = lv.cmd(f"restore {sid}", check=False)
+                        if rr.startswith("ok") and int(Live.kv(rr)["frame"]) == sf and \
+                                Movie.same_prefix(Movie.from_server(lv.cmd("movie"), movie).ops, movie.ops, sf):
+                            rows = replay_window(lv, movie, sf, lo, hi, V, exprs)
+                            return rows, dict(how=f"the run's live session from {what} (f{sf})", host=r.sess.get("host"),
+                                              reach=lo - sf, wall=time.time() - t0)
+                        print(f"[{what}'s savestate (f{sf}) is not this movie's any more: trying an older one]")
                 finally:
                     lv.cmd(f"restore {here}")
                     lv.cmd(f"free {here}")
@@ -1716,9 +1776,25 @@ def cmd_play(a):
     r.close()
 
 
+TAP_MAX = 3000   # rd tap --until: the default frame cap (`--max N`; 0 = none). Without --until, only an explicit --max caps
+
+
 def cmd_tap(a):
+    """(KEY .*gap) x n — capped at --max frames (default TAP_MAX): an --until that never turns true (`wscr == 0` on a map
+    with an ambient script: wscr stays 1 there while Adol is free) ran 10,400 frames twice in leg 12"""
     r = Run(a.run)
-    r.play(f"({a.spec} .*{a.gap})x{a.n}", until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows)
+    per = sum(n for _m, n in parse_spec(f"{a.spec} .*{a.gap}"))     # frames per tap
+    n, cap = a.n, (a.max if a.max is not None else (TAP_MAX if a.until else 0))
+    if cap and per and n * per > cap:
+        n = max(1, cap // per)
+    out = r.play(f"({a.spec} .*{a.gap})x{n}", until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows)
+    if out["stop"] not in ("until", "avoid") and n < a.n:
+        print(f"  [STOPPED at the --max cap: {out['ran']} frames ({n} of the {a.n} taps) and "
+              + (f"--until {a.until!r} never turned true" if a.until else "no --until")
+              + ". Read state before tapping on (rd status / rd map R dialog); `wscr` stays ≥ 1 on maps with an ambient "
+              f"script — test the dialog instead. More: --max {cap * 2} (0 = no cap)]")
+    elif out["stop"] not in ("until", "avoid") and a.until:
+        print(f"  [--until {a.until!r} never turned true in {out['ran']} frames]")
     r.close()
 
 
@@ -1839,7 +1915,12 @@ def cmd_ram(a):
         for n, d in sorted(r.vars.defs.items()):
             what = d.get("expr") or f"{d.get('type', 's32')} @ {d['addr']}"
             flags = "".join(f" [{f}]" for f in ("status", "event", "unvalidated") if d.get(f))
-            print(f"{n:16s} {what:44s}{flags}  {d.get('note', '')}")
+            line = f"{n:16s} {what:44s}{flags}"
+            note = d.get("note", "")
+            if note and len(line) + len(note) > 200:
+                print(f"{line}\n{'':17s}— {note}")             # (a long expression: the note on its own line)
+            else:
+                print(f"{line}  {note}" if note else line)
     elif a.op == "status":
         print(r.status_line())
     elif a.op == "read":
@@ -1864,20 +1945,27 @@ def cmd_ram(a):
         if not a.args:
             raise SystemExit("rd ram R define NAME --addr HEX [--type u8|s8|u16|s16|u32|s32|f32|f64] | --expr EXPR [--status] [--event] [--note ..]")
         d = {}
+        old = r.vars.defs.get(a.args[0])
+        shared = a.shared
         if a.expr:
             d["expr"] = a.expr
         elif a.addr:
             d.update(addr=f"0x{int(a.addr, 16):x}", type=a.type)
             if a.type not in TYPES:
                 raise SystemExit(f"--type: one of {' '.join(TYPES)}")
+        elif old is not None and (a.note is not None or a.status or a.event):
+            # a note / flags added to a name as it is: kept where it lives (tools/drive/vars.json or the run's)
+            d = dict(old)
+            shared = shared or a.args[0] in json.load(open(VARS))
         else:
-            raise SystemExit("define needs --addr or --expr")
+            raise SystemExit("define needs --addr or --expr (or, for an existing name, only --note TEXT / --status / --event)")
         for f in ("status", "event"):
             if getattr(a, f):
                 d[f] = True
-        if a.note:
+        if a.note is not None:
             d["note"] = a.note
-        old = r.vars.defs.get(a.args[0])
+        elif old and old.get("note") and "note" not in d and (old.get("expr"), old.get("addr")) == (d.get("expr"), d.get("addr")):
+            d["note"] = old["note"]                              # (redefined unchanged: the note stays)
         r.vars.defs[a.args[0]] = d
         try:
             r.vars.compile_parts(a.args[0])
@@ -1889,9 +1977,9 @@ def cmd_ram(a):
             else:
                 r.vars.defs[a.args[0]] = old
             raise
-        r.vars.define(a.args[0], d, shared=a.shared)
+        r.vars.define(a.args[0], d, shared=shared)
         v = r.ev(a.args[0])[0]
-        print(f"{a.args[0]} = {fmt(v)}  ({'tools/drive/vars.json' if a.shared else 'this run'})")
+        print(f"{a.args[0]} = {fmt(v)}  ({'tools/drive/vars.json' if shared else 'this run'})" + (f"  — {d['note']}" if d.get("note") else ""))
     elif a.op == "mark":
         lv = r.attach()
         r.sess["mark"] = r.snap()
@@ -1935,10 +2023,32 @@ def cmd_ram(a):
 MAPS_VA, MAP_REC, MAP_NAME = 0x578bfc, 232, 0x54            # the map records (gload.h): name at +0x54
 ENTRIES_VA, ENTRY_REC, ENTRY_MAX = 0x57980c, 252, 32        # the map's entries (gregion.h gentry): exits, kill zones
 POOLS_VA, POOL_REC = 0x559d38, 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
-GP_ACTOR, GP_WNDDIALOG = 0, 18
+GP_ACTOR, GP_WNDDIALOG, GP_MESH = 0, 18, 12
 MAP_DIR = 4                                                   # the map record's directory ("s_20\\s_2007\\": gload.h)
 KINDS_VA, KIND_REC = 0x578bf0, 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
 SIDES = {2: "player", 4: "npc", 16: "enemy"}
+PLAYERS_VA = 0x578a80                                         # players[3] (gmlist.h): Adol, then the companions (Olha kind 82 /
+                                                              # kind 83 after Lanaluna: 0x578a84 / 0x578a88, party 0x579c10)
+CLS_NAME = {"A": "ally", "M": "hostile", "N": "npc", "?": "other", "@": "Adol"}
+
+
+def actor_class(p, coll, players):
+    """what retail treats the actor as, live: players[1..2] = an ally (A, the companions); else by its collision volume's
+    flags (+0xA0, gregion.h gcoll): the player's attacks hit actors sharing a bit with mask 0x38 (ghit.c hit_start side 0:
+    flags 0x82 mask 0x38; gactnew.c: an enemy kind spawns 0x88, an NPC 0x84, the player 0x81; scripts switch them: sa_solid
+    0x88 / 0x84) → M hostile; bit 2 (0x04) → N; bits 0-1 → A. NOT the kind record's side (+0x6C): the Romun soldiers'
+    kind says NPC (4) while their volume is 0x88, Olha's says enemy (16) while hers is 0x84"""
+    if p == players[0]:
+        return "@"
+    if p in players[1:]:
+        return "A"
+    if coll & 0x38:
+        return "M"
+    if coll & 0x04:
+        return "N"
+    if coll & 0x03:
+        return "A"
+    return "?"
 
 
 def ram_bytes(lv, va, n):
@@ -1950,7 +2060,9 @@ def cstr(b):
 
 
 def map_exits(lv, f32, u32):
-    """this map's entries table (0x57980c): [(index, on, next, kind, kill, origin, box)] up to the first bad record"""
+    """this map's entries table (0x57980c): [(index, on, next, kind, kill, origin, box, angle, land)] up to the first bad
+    record; land = (x, y, z, yaw, label): the entrance record +0x48 (gregion.h gentry.spawn → 0x5796a0 → gvisit.spawn: where
+    the player is placed in NEXT — the same map for an intra-map warp; +0x5C its label, e.g. 部屋３)"""
     base = u32(ENTRIES_VA)
     if not base:
         return None
@@ -1960,13 +2072,17 @@ def map_exits(lv, f32, u32):
         on, nxt, kind, kill = e[4], struct.unpack_from("<i", e, 0x40)[0], struct.unpack_from("<i", e, 0x44)[0], e[0x38]
         if on not in (0, 1) or not -2 <= nxt < 400:
             break
-        out.append((i, on, nxt, kind, kill, [f32(e, 0x20 + 4 * k) for k in range(3)], [f32(e, 8 + 4 * k) for k in range(6)], f32(e, 0x30)))
+        land = (f32(e, 0x48), f32(e, 0x4c), f32(e, 0x50), f32(e, 0x54), cstr(e[0x5c:0x5c + 0x50]))
+        out.append((i, on, nxt, kind, kill, [f32(e, 0x20 + 4 * k) for k in range(3)], [f32(e, 8 + 4 * k) for k in range(6)], f32(e, 0x30),
+                    land))
     return out
 
 
 def map_actors(lv, f32, u32):
-    """the live actors (pool 0): [(object, kind, state, (x, y, z), hp, kind name, side)]; side 16 = enemy, 4 = NPC, 2 = Adol
-    (the kind's record 0x578bf0 + 128 · kind: name +0, side +0x6C)"""
+    """the live actors (pool 0): [(object, kind, state, (x, y, z), hp, kind name, side, cls, coll)]; side = the kind record's
+    (0x578bf0 + 128 · kind: name +0, side +0x6C: 16 enemy, 4 NPC, 2 Adol — what it spawned as); cls = actor_class (what it
+    is now: A / M / N / ?), coll = its volume's flags (+0xA0)"""
+    players = [int.from_bytes(ram_bytes(lv, PLAYERS_VA, 12)[k:k + 4], "little") for k in (0, 4, 8)]
     pool = POOLS_VA + POOL_REC * GP_ACTOR
     live, n = u32(pool + 8), u32(pool + 0xC)
     kinds = u32(KINDS_VA)
@@ -1976,8 +2092,10 @@ def map_actors(lv, f32, u32):
         o = ram_bytes(lv, p, 0x170)
         kind = struct.unpack_from("<i", o, 0x164)[0]
         rec = ram_bytes(lv, kinds + KIND_REC * kind, KIND_REC) if kinds and 0 <= kind < 1024 else b""
+        coll = struct.unpack_from("<I", o, 0xA0)[0]
         out.append((p, kind, o[0x11], (f32(o, 0x50), f32(o, 0x54), f32(o, 0x58)), f32(o, 0xd8),
-                    cstr(rec[:0x30]) if rec else "?", struct.unpack_from("<i", rec, 0x6C)[0] if rec else -1))
+                    cstr(rec[:0x30]) if rec else "?", struct.unpack_from("<i", rec, 0x6C)[0] if rec else -1,
+                    actor_class(p, coll, players), coll))
     return out
 
 
@@ -1998,18 +2116,24 @@ def cmd_map(a):
         ex = map_exits(lv, f32, u32)
         if ex is None:
             raise SystemExit("no entries table (0x57980c = 0: no map loaded)")
-        print("  #  next  kind kill  origin (x, y, z)              x range           z range          angle")
-        for i, on, nxt, kind, kill, org, box, ang in ex:
+        here = int(cur[0])
+        print("  #  next  kind kill  origin (x, y, z)              x range           z range          angle  lands at (x, y, z) yaw"
+              " (in next; * = this map)")
+        for i, on, nxt, kind, kill, org, box, ang, land in ex:
             if not on and not a.all:
                 continue
             print(f"  {i:2d} {nxt:5d} {kind:5d} {kill:4d}  ({org[0]:7.1f}, {org[1]:6.1f}, {org[2]:7.1f})   "
                   f"[{org[0] + box[0]:7.1f}, {org[0] + box[3]:7.1f}]  [{org[2] + box[2]:7.1f}, {org[2] + box[5]:7.1f}]  "
-                  f"{ang:.3g}" + ("" if on else "  (off)"))
+                  f"{ang:<5.3g}  {'*' if nxt == here else ' '}({land[0]:.1f}, {land[1]:.1f}, {land[2]:.1f}) {land[3]:.2f}"
+                  + (f" {land[4]}" if land[4] else "") + ("" if on else "  (off)"))
     elif a.what == "actors":
         acts = map_actors(lv, f32, u32)
-        print(f"  {len(acts)} live actors (pool {POOLS_VA + POOL_REC * GP_ACTOR:#x})\n   i  object    kind  state  pos (x, y, z)                hp     kind name (side)")
-        for i, (p, kind, state, pos, hp, kname, side) in enumerate(acts):
-            print(f"  {i:2d} {p:08x} {kind:5d} {state:5d}  ({pos[0]:7.1f}, {pos[1]:6.1f}, {pos[2]:7.1f})  {hp:<6.4g} {kname} ({SIDES.get(side, side)})")
+        print(f"  {len(acts)} live actors (pool {POOLS_VA + POOL_REC * GP_ACTOR:#x}); class = what retail treats it as now (players[1..2] "
+              f"= ally; else the volume's flags +0xA0: & 0x38 hostile, & 4 npc), kind = what its kind record says\n"
+              "   i  object    kind  state  pos (x, y, z)                hp     class    vol  kind name (kind's side)")
+        for i, (p, kind, state, pos, hp, kname, side, cls, coll) in enumerate(acts):
+            print(f"  {i:2d} {p:08x} {kind:5d} {state:5d}  ({pos[0]:7.1f}, {pos[1]:6.1f}, {pos[2]:7.1f})  {hp:<6.4g} "
+                  f"{CLS_NAME[cls] + ('' if coll & 0x80 else ' off'):8s} {coll:02x}  {kname} ({SIDES.get(side, side)})")
     elif a.what == "dialog":
         pool = POOLS_VA + POOL_REC * GP_WNDDIALOG
         n = u32(pool + 0xC)
@@ -2035,20 +2159,32 @@ def walk_map(r, lv, a, cur, f32, u32):
         raise SystemExit(f"map {fmt(cur[0])} has no directory (no room loaded?)")
     geo = WM.room(mapdir, GAME_LOCAL)
     acts = []
-    for p, kind, state, pos, hp, kname, side in map_actors(lv, f32, u32):
-        if kind == 13:
+    for p, kind, state, pos, hp, kname, side, cls, coll in map_actors(lv, f32, u32):
+        if cls == "@":
             continue
-        cls = {16: "M", 4: "N"}.get(side, "?")
-        acts.append((pos[0], pos[1], pos[2], cls, f"kind {kind} {kname} hp {hp:.4g} state {state}"))
+        acts.append((pos[0], pos[1], pos[2], cls, f"{CLS_NAME[cls]} kind {kind} {kname} hp {hp:.4g} state {state}"
+                     + ("" if coll & 0x80 else " (volume off)")))
     exits = []
-    for i, on, nxt, kind, kill, org, box, ang in map_exits(lv, f32, u32) or []:
+    lands = []
+    for i, on, nxt, kind, kill, org, box, ang, land in map_exits(lv, f32, u32) or []:
         if on and not kill:
+            same = nxt == int(m)
             exits.append((org[0] + box[0], org[0] + box[3], org[2] + box[2], org[2] + box[5],
-                          f"{i} → map {nxt}  x [{org[0] + box[0]:.1f}, {org[0] + box[3]:.1f}] z [{org[2] + box[2]:.1f}, {org[2] + box[5]:.1f}]"))
+                          f"{i} → map {nxt}  x [{org[0] + box[0]:.1f}, {org[0] + box[3]:.1f}] z [{org[2] + box[2]:.1f}, {org[2] + box[5]:.1f}]"
+                          f"  → lands ({land[0]:.1f}, y{land[1]:.1f}, {land[2]:.1f})" + (" here (+ " + str(i) + ")" if same else f" in map {nxt}")))
+            if same:
+                lands.append((land[0], land[2], f"{i}"))
     center = tuple(float(v) for v in a.center.split(",")) if a.center else None
-    lines, legend = WM.grid(geo, (px, py, pz), acts, exits, step=a.step, radius=a.radius, width=a.width, center=center)
-    print(f"  room {geo['dir']} ({len(geo['tris'])} collision triangles, {geo['objects']} .SOB objects added); "
-          f"heights relative to Adol's floor y {WM.feet(geo, px, py, pz):.2f}")
+    lines, legend = WM.grid(geo, (px, py, pz), acts, exits, step=a.step, radius=a.radius, width=a.width, center=center, lands=lands)
+    # retail's pick (walkmap.room_files: the map's script → its .sob → record 0's model) against the live room: the GoMesh
+    # pool's first object (pool 12; its model name at +0x20C, mesh_setup 0x48f1c0) is that record's mesh
+    mp = POOLS_VA + POOL_REC * GP_MESH
+    live0 = cstr(ram_bytes(lv, u32(u32(mp + 8)), 0x20C + 128)[0x20C:]) if u32(mp + 0xC) else ""
+    same = live0 and WM.Archive.norm(live0) == geo["model"]
+    print(f"  room {geo['model']} (map {int(m)}: {geo['dir']} → {geo['sob'].rsplit(chr(92), 1)[-1]} record 0"
+          + ("; = the live GoMesh" if same else f"; the live GoMesh[0] is {live0 or 'none'} — NOT this model: the map is "
+             "changing, or a script swapped it") + f"), {len(geo['tris'])} collision triangles, {geo['objects']} .SOB objects "
+          f"added; heights relative to Adol's floor y {WM.feet(geo, px, py, pz):.2f}")
     print("\n".join(lines))
     print("  " + WM.GLYPHS)
     for ln in legend:
@@ -2059,12 +2195,27 @@ def walk_map(r, lv, a, cur, f32, u32):
         print(f"  png: {WM.png(geo, (px, py, pz), acts, exits, out, scale=a.scale)}  (Read it: colour = absolute height, legend top left)")
 
 
+VIEW_YAW = 0x5da660     # rview.h g_view->yaw (f32): the camera's yaw; 0 = U raises pz, π/4 in the fleet's S rooms
+
+
 def cmd_walk(a):
-    """steer the player to (X, Z) through 8-way arrows (U raises pz, R raises px): until within --tol, --until, or --n frames"""
+    """steer the player to (X, Z) through 8-way arrows: until within --tol, --until, or --n frames. The arrows are chosen
+    in the camera's frame, as the game turns them into movement: the input's screen angle (0 R, π/2 U) minus the view yaw
+    (0x5da660) is the world heading, vx = cos, vz = sin (gplstate.c pl_state, FUN_00450ad0) — so the world vector
+    (dx, dz) to the goal is turned by +yaw into screen axes and pad() picks the nearest of the 8 directions; re-read every
+    frame (camera regions can turn the view mid-walk). `--no-cam`: the old world-axis arrows (U = +z, R = +x)."""
     r = Run(a.run)
     t, x, z = a.dead, a.x, a.z
-    mask = (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
-            f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
+    if a.no_cam:
+        mask = (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
+                f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
+    else:
+        yaw = r.ev(f"f32({VIEW_YAW:#x})")[0]
+        if abs(yaw) > 0.01:
+            print(f"  [camera yaw {yaw:.4f} rad ({math.degrees(yaw):.0f}°): arrows turned into the camera's frame]")
+        dx, dz, cy, sy = f"({x} - px)", f"({z} - pz)", f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
+        sx, sv = f"({dx} * {cy} - {dz} * {sy})", f"({dx} * {sy} + {dz} * {cy})"
+        mask = f"(0 if (abs{dx} <= {t} and abs{dz} <= {t}) else pad({sx}, -{sv}))"
     until = f"(abs(px - ({x})) < {a.tol} and abs(pz - ({z})) < {a.tol})" + (f" or ({a.until})" if a.until else "")
     out = r.play(f"{{{mask}}}*{a.n}", until=until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, quiet=False)
     if out["stop"] != "until":
@@ -2091,8 +2242,8 @@ def cmd_ck(a):
         if a.name not in cks:
             raise SystemExit(f"no checkpoint {a.name!r} ({', '.join(cks) or 'none'})")
         sid = ((r.sess or {}).get("snaps", {}).pop(a.name, None) or [None])[0]
-        if sid is not None and any(v[0] == sid for v in r.sess["snaps"].values()):
-            sid = None   # (another checkpoint at the same frame shares it)
+        if sid is not None and (any(v[0] == sid for v in r.sess["snaps"].values()) or any(x[0] == sid for x in r.sess.get("auto", []))):
+            sid = None   # (another checkpoint at the same frame, or an automatic savestate re-taken there, shares it)
         if sid is not None and r.attach(cached_only=True):
             r.live.cmd(f"free {sid}", check=False)
         del cks[a.name]
@@ -2729,6 +2880,7 @@ def main():
     p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick"); p.add_argument("--every", type=int, default=0)
     p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_play)
     p = sp.add_parser("tap"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--n", type=int, default=40); p.add_argument("--gap", type=int, default=8)
+    p.add_argument("--max", type=int, help=f"at most this many frames in all (default with --until: {TAP_MAX}; 0 = no cap)")
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
     p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
     p = sp.add_parser("status"); p.add_argument("run"); p.add_argument("--hash", action="store_true", help="the state hashes (full / semantic / D3D stream)"); p.set_defaults(fn=cmd_status)
@@ -2782,6 +2934,7 @@ def main():
     p.set_defaults(fn=cmd_map)
     p = sp.add_parser("walk"); p.add_argument("run"); p.add_argument("x", type=float); p.add_argument("z", type=float)
     p.add_argument("--n", type=int, default=600); p.add_argument("--tol", type=float, default=0.5); p.add_argument("--dead", type=float, default=0.3)
+    p.add_argument("--no-cam", action="store_true", help="world-axis arrows (U = +z, R = +x), ignoring the camera's yaw")
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch"); p.add_argument("--every", type=int, default=0)
     p.set_defaults(fn=cmd_walk)
     # an expression may start with "-" (--score "-dist"): hand it to argparse as --flag=VALUE
