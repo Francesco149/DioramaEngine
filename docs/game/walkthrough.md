@@ -552,6 +552,45 @@ Ruined City of Kishgal → the Ark of Napishtim.
 8. All four → bridge N → **Wyvern Corridor** 💾 Silver Monument. ⚠ Point of no return ahead: do side content now (`side-content.md`), reach **Lv50** + **Lv11 swords** (bomb farm, 30–60 min).
 9. 🔑 Save (consider a spare slot), N: tell Olha you're ready → **Mirror of Zeme**.
 
+- [RD leg14] **Maps** (`rd map R names --lo 40 --hi 56`): 40 Grave Entrance (monument) → S exit → **41 Down Stairs 1** (three
+  rooms stepping down: (0, y22, 35) → SW stairs → (−17, y11, 17) → SE stairs → the bottom (0, y0, 0) → E corridor z≈0 →
+  the razor room x 20–40 → N door (32, 10.8)) → **42 Big Enemy 1** (⚔ Kishcarin 1; N door) → **43 Open Space** (4 blades
+  kind 47 + the healer kind 60 in the first room; W corridor at z 60, then a zigzag of rooms down to the W door (−15, 0)) →
+  **44 Hidden Door 1** (the bomb room; arrive on a ledge (−13.5, y13, 6)) → … **48 Big Enemy 2** (⚔ Kishcarin 2) → **49
+  Elevator Up** → **50 Elevator Down** (Midpoint). Fire-beam enemies (kind 59 CAST_M550, 156 HP, STR 250 / DEF 259) sit
+  buried (state 0) and shoot ~95 a hit: walking past them in 41 killed Adol twice (`rd walk` stalls when hit and keeps
+  stalling) — cross their rooms with a search that avoids HP loss (dash jumps), don't fight them (20 a hit at STR 237).
+- [RD leg14] **44 = the bomb farm**: the drop from the arrival ledge = W along it to (−33, 4), S down the stairs at x≈−31
+  (z −5…−9) to the y5 level, then the opening at x≈−22 in its S wall (z −15.5) → the W bottom room (y1). The bottom floor
+  (y≈1) = that W room + a diagonal corridor NE → the centre room (−10, −12) → N corridor x −9…−5 → the E room (2…12, −3…11).
+  **Bombs = kind 44 CAST_M400**: 79 HP, STR 255, DEF 168, Exp 465 (+803 at Lv39–43: the gain did not drop with level), 6 of
+  them; one combo / one down-thrust kills; some blow themselves up (no Exp) — leg14 got 3–5 kills a cycle, ~1,500–1,900
+  frames a cycle. Emel drops are random (+800 some kills, nothing others): 1,241 → 15,641 Emel over ~22,000 frames
+  (f8498 → f31547), Lv39 → 43. **Respawn = the bomb floor's N door** (exit 1, box (−6…−2, 8.4…13.4) at y2.5, reached from
+  (−3.5, 7.3) walking `U`) → 46's arrival (−12, y44, −3.5) → `D` straight back → all 6 bombs again. This is the guide's
+  "NE door" — NOT exit 2 (42, y5.9, 12.2) → 45, which is §15.4's way on.
+- [RD leg14] **CORRECTION §15.3**: the "NE door room" = **46 Hidden Corridor**, a vertical shaft seen side-on (camera
+  sideways: `L`/`R` = x, `U`/`D` = depth): ledges at y 44 / 32 / 24 / 16 / 4 / 0, a fire beam on each; the Blue Potion
+  chest = 46 BOX1 (−2, y16, −1) behind a 2-step stone block (not taken: jumping over the block landed on a higher ledge).
+  The bottom's exit 1 (−12, y2.5, −7) (walk (−2, −0.5) → (−12, −0.5) → (−12, −7)) → **47 H. Passage**'s sealed alcove
+  (0, y−4, 19.5): **White Tabula** = 47 BOX1 (0, y−4, 15) (Z facing `D` from ≈(0, 16.5)). The alcove's only exit is back
+  into 46's bottom: **the shaft can be climbed back up** (a scored search, `py` up, dash jumps + `LX`/`RX`/`UX` jumps:
+  ~5,100 frames to 46's top exit → 44 (−4, 7)). Down: ~2,500 frames + ~1,700 from y16.
+- [RD leg14] **§15.4 in maps**: from the bomb floor's E room dash jumps `R` climb onto the ramp column (x 13–19, y5–8; the
+  "fallen wall"); a search then reached the y5 landing (29…41, −1…5) (its picture: a big fallen pillar rising NE over the
+  pit) and from there **exit 2 (42, 12) → 45 Down Stairs 2** (arrive (−1, y18, 31.5) at the top; the "2 fire circlers" = its 2
+  fire beams + a healer (kind 60) at (16…19, y11, 16…19) on the way down) → its bottom W exit (−11, 0) → **47** (arrive (32.5,
+  y4, 19)) → S → the corridor z≈2 (4 blades kind 47: they took Adol 192 → 48 walking it) → W end x≈−24 → N → exit 2
+  (−24, 19) → **48 Big Enemy 2**. Seed of Vitality NOT taken: the only chest left in 44 = BOX1 (15, y8, 17) on the y12 plateau
+  (x 11…37); no search found the way up onto it from the ramp or the landing (~6 min tried) — open for the next driver.
+- [RD leg14] **49 Elevator Up**: the crystal = a small purple object N at ≈(0, 8): hit it (`U*6 Z . Z . Z`) from ≈(0, 6.9) →
+  flags 111, 112 and 247 set (no text). Then stand mid-platform ≈(0, 0.5): `Operate the device?` → `Yes` (cursor on it) →
+  the lift sinks (~330 frames) → **50 Elevator Down** at (0, y10.5, 0), lands y2.3. 50: BOX1 = **Capla Water** (Capla 2 → 3;
+  the chest box is solid: a fine-cell search opened it from ≈(−5.7, −4.7)); **Silver Monument** save_00 (7, y0, −5): walk in =
+  heal; save facing `R` from ≈(6.1, −4.4) → the save list opens on page 4 at No.30: `D`, Z → **No.31 `Kishgal - Midpoint`**.
+  The Wing byte for it = **0x57a16f** (g_rm_flags + 3), set the frame Adol enters 50 (f50544). Wing map: Kishgal then lists
+  `Entrance` / `Midpoint` (`D` = Midpoint, arrive (0, −7.9) in 50's lower corridor: walk (1, −7) → (6, −6.7) → (6.1, −4.4)).
+
 ## 16. The Ark of Napishtim (final)
 1. Walk straight → 💎 **Seed of Power** (right). 💾 left. N → ⚔ **#14 Galba-Roa** (2 phases).
 2. Lift → 💎 Capla Water (right), 💾 (left) → ⚔ **#15 Ernst**.

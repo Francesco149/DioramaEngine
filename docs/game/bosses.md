@@ -82,6 +82,17 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   ~25 HP; one Herb (V works mid-fight). **Explosion** (full Brillante gauge) did **178** (433 → 255). Kill: flag **263**
   (0x579ee4, `noodollon_done`) + boss_on → 0 the same frame, flag 264 the next; Exp +699 at Lv35; no item, no chest
   (the room's box_01 (0, y−0.75, 9) = Emelas Guards, Deadollon's — not openable now).
+- [RD leg14] **Kishcarin** ×2 (maps **42 "Big Enemy 1"** = the SE door of 41, and **48 "Big Enemy 2"** = 47's W exit): a
+  **plain actor, kind 58 CAST_M540** (actor pool live[1] after Adol; `kc` / `kc_hp` / `kc_mot` in vars.json), not a GoBoss pool
+  object; **Normal 2508 HP confirmed** (+0xD8; = `bosshp`), **STR 233, DEF 233**, +0xE4 275, **Exp 2573** (+4,446 at Lv39:
+  ×1.728); it stays at (0, y1.6, 7) against the N wall (wall-stuck, as the guide says); boss_on is 1 on entry. Motions (+0x8e8)
+  seen: 2 idle, 4, 6, 7 (the punch), 301, 5 = the death. 48 adds 2 kind-48 (156 HP). Won at **Lv39 / STR 237** (Brillante Lv8)
+  in **~2,530 frames** (f3036 enter → f5568 HP 0; Adol lost ~20 HP) and at **Lv43 / STR 250** in ~1,390 frames (f48166 →
+  f49557; ~150 HP lost, mostly to the adds): searches with goal `kc_hp` −150…−300, avoid 35–45 HP lost, `--hold 30`, cell
+  `(px//1, pz//1, kc_hp//40, kc_mot)`, actions = 8-way steps + `X*4 .*13 Z*2 .*10` / `UX*4 …` down-thrusts + `Z .*5 Z .*5 Z .*10`
+  combos: **combos and down-thrusts both hurt it** (~30–60 a hit; no from-behind rule like Lanaluna's). Kill: flag **266**
+  (0x579ef0) + boss_on 0 the frame after HP 0, then flag **267** (0x579ef4, `kishcarin1_dead`) one frame later for the 1st;
+  the 2nd sets 266 again (cleared between the two: a "this room's Kishcarin" flag) + **268** (0x579ef8, `kishcarin2_dead`).
 - [RD leg12] **Lanaluna** (map 137 "Romun Ship Boss", ship 2 behind the Admiral's Key door): a **GoBoss5 pool object**
   (pool 6 = GP_BOSS5, vtable 0x532604, update 0x480af0; `lana` in vars.json). **Normal 2000 HP confirmed** (+0xD4 max, **+0xD8
   HP** = `lana_hp`, the HUD bar), **STR 260, DEF 240**, +0xE4 50, Exp +0xE8 9616; position +0x50/+0x58 (y 5.5), facing

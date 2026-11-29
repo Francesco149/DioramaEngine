@@ -104,6 +104,12 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 - [RD leg03] Maelstrom: the Livart gauge (f32 0x57a0c8) must reach 3000 (Livart Lv2); ~4000 frames of fighting at Lv8
   in Canaan Plains 1 filled it; C fires it and zeroes the gauge.
 - Leav also forges **Emelas Armor** for 100,000 Emel after the Romun Fleet [ABF].
+- [RD leg14] Upgrades bought (Leav, 116, after a Wing from Kishgal Midpoint → Port Rimorge `Plains`): **Brillante 8→9
+  (4,010)**: STR 250 → 258 (Brillante STR+ 73 → 81); **Livart 6→7 (600), 7→8 (1,540)**; **Ericcil 6→7 (600), 7→8 (1,540),
+  8→9 (4,010)**: 15,641 → 3,341 Emel — the table's costs confirmed. Leav's `Select a choice` menu (Talk / Temper sword /
+  Stop talking) ignored `D` + Z sent 20 frames after it opened (a second `D` ~120 frames later worked); after `Temper sword`
+  `up_state` 2 = the list, 5 = Yes/No (Z Yes pays at once), Z ~240 frames later returns to the list. Leav's first talk this
+  time = a new scene about the Emelas book (~270 frames of Z) before the menu.
 
 ## 3. Stats & levels
 - Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level. Lv1 ≈ 60 HP [CS].
@@ -300,6 +306,10 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - [RD leg06] Wing of Alma: the warp map ignores direction keys for a while after it opens (an R sent ~20 frames after
   `Yes` did nothing; ~100+ frames later it worked). The Inventory cursor is remembered between openings (it was still on
   the feather the next time).
+- [RD leg14] **Wing from the Inventory, keys**: esc reopens the last tab (Inventory, mtab 1) on the tab row — one Z enters the
+  grid (cursor remembered; from item 20 Chito `L` → event 4 = the feather, top row right end), Z → `Use this item?`, Z → the
+  map. Wing map cursor (`warp_cur`) in leg14: 0 → `R` 3 → `R` 4 (Port Rimorge); 4 → `D` 3 → `U` / `L` 2 (Kishgal). Items held at
+  the end: Honey **9** (the Inventory picture shows 9: never counted before), Herb 1, Blue Potion 1, Capla Water 3.
 - [RD leg12] **Equip → Item slot**: from the slot row (state 1) `D` goes 0 → 1 → 2 → 3 (accessory 1) → 8 (Item); presses
   8 frames apart dropped one (check `s32(0x5a25d4)` before Z: a Z on slot 3 opens the accessory grid, the next Z unequips).
   The item grid cursor = s32 **0x5a944c**, 3 columns over every consumable ever held (0 Chito, 1 Honey, 2 Herb, 3 Wild Fowl

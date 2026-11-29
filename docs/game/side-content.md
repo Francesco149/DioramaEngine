@@ -24,6 +24,10 @@ but several rewards make the main route far easier (Emel Mallet, Bell of Silence
   Returned one at a time to **Emilio** (Rimorge 103, kind 107, (−1.6, −0.1)): `Emilio took the Pikkard from Adol.`; the count
   = flag 116 (`pikkards_back`, 0x579c98; cleared on the next map load after the 4th); the 4th → **Daylight Stone** (item 45).
   The Wing works in 159, 76 and 191. #9: Kevin is in Rehdan (`walkthrough.md` §14 [RD leg13]).
+- [RD leg14] #7: **White Tabula** = item 56, Kishgal 47's alcove chest (`walkthrough.md` §15 [RD leg14]). Tabulas held now:
+  Red 53, Gold 54, Black 55, White 56 = 1; **Blue 52 = −1 (never picked up)** — Grana-Vallis' Blue Tabula is still missing, so
+  "all 5" / Auguste's Winged God Emblem is not possible yet. With Steam hidden the White Tabula pickup changed only the item
+  count and the transient flag 131 (0x579cd4 1 → 0; ram diff 0x579ac8..0x57a200): no achievement state seen.
 - [RD leg11] #5 done in state: Toksa = kind 129 outdoors in Rehdan 8 (by House 2's door), `Give him the ale?` → `All right.`
   → Gold Locket (item 66); Carmine = kind 112 on 103's upper level W of the inn door, `Return the locket?` → `All right.` →
   Lucky Silver Coin (item 31) + 120 G. Rehdan was already map 9 "Village Attacked" when Adol came back after the Zemeth scene

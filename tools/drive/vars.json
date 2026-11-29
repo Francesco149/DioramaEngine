@@ -591,6 +591,30 @@
   "expr": "s32(0x572e48+0xA8*5) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*5+0x44) == 0x6873694b and s32(0x572e48+0xA8*5+4) >= 39 and s32(0x579ac8+4*45) >= 1",
   "note": "save No.30 (page 3 row 6 of the shown save list: summaries 0x572e48 + 0xA8*row, +0 valid, +4 level, +0x44 place) written with place 'Kishgal - Entrance' ('Kish' = 0x6873694b) at Lv >= 39 while the Daylight Stone (item 45) is held; monument at map 40 (5.5, 0, 0), save opens facing R from ~(4.0, 0.7) [RD leg13]"
  },
+ "white_tabula": {
+  "expr": "s32(0x579ac8 + 4*56)",
+  "note": "item 56 'White Tabula' count (0x579ac8 + 4*56; -1 never held): chest BOX1 (0, y-4, 15) in 47 'H. Passage''s alcove, reached only from the bottom of 46 'Hidden Corridor' (the shaft behind the bomb floor's N door (-4, y2.5, 10.9) of 44): its exit 1 (-12, y2.5, -7) lands (0, -4, 19.5) beside the chest; -1 -> 1 as the 'Obtained White Tabula.' popup closes (f36577 in leg14) [RD leg14]"
+ },
+ "seed_vit": {
+  "expr": "s32(0x579ac8 + 4*22)",
+  "note": "item 22 'Seed of Vitality' count (0x579ac8 + 4*22; -1 never held); used from the Inventory: MaxHP bonus f32 0x579aac +5 [RD leg14]"
+ },
+ "nact": {
+  "expr": "u32(0x559d38+0xc)",
+  "note": "actor pool (0x559d38) live count incl. Adol: drops when a killed enemy's actor is freed (a cheap kill goal: map == M and nact <= N) [RD leg14]"
+ },
+ "kc": {
+  "expr": "u32(u32(0x559d38+8)+4) if s32(u32(u32(0x559d38+8)+4)+0x164) == 58 else (u32(u32(0x559d38+8)) if s32(u32(u32(0x559d38+8))+0x164) == 58 else 0)",
+  "note": "Kishcarin (kind 58 CAST_M540, a plain actor of the actor pool 0x559d38, not a GoBoss pool object): live[1] or live[0] when its kind (+0x164) is 58, else 0; +0x50 pos, +0xD8 HP (2508 Normal) [RD leg14]"
+ },
+ "kc_hp": {
+  "expr": "f32(kc+0xd8) if kc else -1",
+  "note": "Kishcarin's HP (kc +0xD8; 2508 on Normal = the guide), -1 without it [RD leg14]"
+ },
+ "kc_mot": {
+  "expr": "s32(kc+0x8e8) if kc else -1",
+  "note": "Kishcarin's motion id (actor spr +0x870, chan id +0x78 = +0x8e8, as pmot) [RD leg14]"
+ },
  "main2_state": {
   "expr": "s32(u32(u32(0x559d38+19*0x24+8))+0x170) if u32(0x559d38+19*0x24+0xc) else -1",
   "note": "GoWndMain2's state +0x170 (the menu: pool 19 live[0]; -1 none open; gmpanel.h): 0 the tab bar, 17 save, 19 load, 21 the title's Load list (Z on 'Load Game' at f504 -> 21 at f505), 20 / 22 a load picked [RD rdfix3]"
@@ -611,6 +635,10 @@
   "expr": "s32(0x572ebc + 168 * loadcur) == 1",
   "note": "the slot under the cursor holds a good save: its summary's status (rm_saveinfo +0x74 of the shown page's row: 0 no file, 1 good, else broken); +4 level, +0x78 place [RD rdfix3]"
  },
+ "kishcarin1_dead": {
+  "expr": "s32(0x579ef4) == 1",
+  "note": "global flag 267 (0x579ac8 + 4*267): the first Kishcarin beaten (map 42 'Big Enemy 1'; kind 58 CAST_M540 actor, 2508 HP / STR 233 / DEF 233 / Exp 2573 Normal): set one frame after the kill (kc_hp 0 f5568, flag 266 + boss_on 0 f5569, 267 f5570 in leg14) and stays 1. Flag 266 (0x579ef0) is NOT it: it is cleared again by the time Adol enters 48 'Big Enemy 2' and set at the 2nd kill too (a 'this room's Kishcarin dead' flag) [RD leg14]"
+ },
  "loadconfirm": {
   "expr": "main2_state in (20, 22) and u32(0x5b2820) == 1",
   "note": "the load's confirm is up and takes input: after Z on a good slot the menu goes 21 -> 22 (title) and the 3-row confirm panel RM_PANEL3A (0x5b2820, gmlist.h ml_panel: +0 state 1 open, +4 the row) opens on row 0; Z there loads (title No.30: map 1 -> 40 at once). A second Z is needed: the slot's Z alone left the title at 22 for 1,200 frames [RD rdfix3]"
@@ -618,5 +646,17 @@
  "loadconfirm_row": {
   "expr": "s32(0x5b2824)",
   "note": "the load confirm panel's row (RM_PANEL3A +4; 0 = load, the default) [RD rdfix3]"
+ },
+ "kishcarin2_dead": {
+  "expr": "s32(0x579ef8) == 1",
+  "note": "global flag 268 (0x579ac8 + 4*268): the second Kishcarin beaten (map 48 'Big Enemy 2', W exit of 47 'H. Passage'; same kind 58, 2508 HP Normal); set with the kill (leg14 f~49580; ram diff of 0x579ac8..0x57a100 across it: 266 + 268 set, boss_on 0) [RD leg14]"
+ },
+ "saved_leg14": {
+  "expr": "s32(0x572e48+0xA8*6) == 1 and u8(0x5b2814) == 3 and u32(0x572e48+0xA8*6+0x44) == 0x6873694b and u16(0x572e48+0xA8*6+0x4e) == 0x694d and s32(0x572e48+0xA8*6+4) >= 43 and s32(0x579ef8) == 1",
+  "note": "save No.31 (page byte 0x5b2814 == 3 = page 4, row 7: summaries 0x572e48 + 0xA8*6) valid with place 'Kishgal - Midpoint' ('Kish' at +0x44, 'Mi' at +0x4E), Lv >= 43, after the 2nd Kishcarin (flag 268). Monument save_00 (7, y0, -5) in 50 'Elevator Down' (the lift's foot; walk in = heal; save screen opened facing R from ~(6.1, -4.4), cursor on No.30: D, Z); written f51678 in leg14 [RD leg14]"
+ },
+ "lv": {
+  "expr": "s32(0x579a94)",
+  "note": "= level (pstate stats.level 0x579a94), the short name task steps use [RD leg14]"
  }
 }
