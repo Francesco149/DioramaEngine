@@ -1,0 +1,6 @@
+# field-menus' play with common.ini UserProfileHere=1: the profile (ys6_win.ini + the saves) in the game dir's
+# user\<GetUserNameA>\ (0x4c72b0 with the flag; gscrini 0x406890 the ini there), not AppData — rhost --profile-here stages
+# the start profile at user\rhost\ and fetches it back from there (rh_files.c). The saves are field-combat's.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-menus"}
+{"common": {"UserProfileHere": "1"}}

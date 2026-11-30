@@ -1,0 +1,7 @@
+# profile-here on a Japanese Windows whose user is 山田ソフト表 (ANSI code page 932, as profile-sjis): the profile at
+# user\山田ソフト表\ in the game dir — a relative SJIS path whose ソ (83 5C) / 表 (95 5C) end in a '\' byte, through the
+# profile's directory walk (0x4c7740) and every save / ini path.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-menus"}
+{"common": {"UserProfileHere": "1"}}
+{"user": {"name": "山田ソフト表", "acp": 932}}

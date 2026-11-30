@@ -1,0 +1,28 @@
+# A game over in a time attack (rd): boss-1's end + GameClearFlag=1, Time Attack → Normal → Standard → Demi-Galba; Adol dies
+# (f2833), the Retry / Return to Title box 100 frames later (no banner), Retry restarts the fight (HP, the clock), the second
+# death → Return to Title → the time attack's list (map 1); no record written.
+{"meta": {"edition": "dx9", "rd": true}}
+{"savefile": "@scenario:boss-1"}
+{"ini": {"game": {"GameClearFlag": "1"}}}
+# rhost trace (rd movie: ta-game-over: rd run ta-go): DIK levels per Present, from boot
+{"frame": 1, "keys": []}
+{"frame": 501, "keys": [208]}
+{"frame": 502, "keys": []}
+{"frame": 512, "keys": [44]}
+{"frame": 513, "keys": []}
+{"frame": 558, "keys": [44]}
+{"frame": 559, "keys": []}
+{"frame": 774, "keys": [44]}
+{"frame": 775, "keys": []}
+{"frame": 820, "keys": [208]}
+{"frame": 821, "keys": []}
+{"frame": 831, "keys": [44]}
+{"frame": 832, "keys": []}
+{"frame": 2958, "keys": [44]}
+{"frame": 2959, "keys": []}
+{"frame": 4863, "keys": [208]}
+{"frame": 4864, "keys": []}
+{"frame": 4874, "keys": [44]}
+{"frame": 4875, "keys": []}
+{"frame": 5263, "keys": []}
+{"end": 5263}
