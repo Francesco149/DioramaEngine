@@ -3,6 +3,20 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-11-30 — the Windows box's RAM cleared; the deferred checks; headless caps keyed by vertex processing
+- Owner: cutestation's DDR4 at 3200 / 1.2 V, ~5 h memslammer (320k % coverage), 0 errors (the 2026-11-25 failure: a
+  byte-wide error after 178 s).
+- `rd search -j 4` (the 2026-11-20 `c0000005 at eip 75eb78b9` in a system DLL at f45367): 6 runs from leg-05a @44531 ×5
+  (seeds 1–5) and @45200, 4 sessions each, ~3.1 M ticks, up to ~1000 frames deep (past f45367): 0 crashes ⇒ the
+  "`-j 2` at most" rule dropped (leg-05b / leg-06 task files). The original search's goal is lost (job logs pruned).
+- D3D stream flake (mode count 140 → 280, 2026-11-18/19): `boot --extra=--d3d-probe` ×4, the real driver's X8R8G8B8
+  count 140 each, the four probe logs byte-identical. Masked by the pinned mode list in any case.
+- Sweep: `corpus --check` 75/75; hybrid (1862 port functions) 75/75 = pure; `det -n 3 --d3d` leg-05a / leg-06-quatera /
+  title-modes PASS (d3d streams identical); snap-check 70/75 → two tool fixes, then 71/71 + 4 skipped:
+  the error-* scenarios end at frame 0 / 1 (nothing to snapshot: now skipped); `ini-alt` headless ≠ real device (the
+  software-VP caps: `docs/findings/headless-devices.md` §3; `gen_dev_ref.py --base`, +2 rows).
+- The wired link to the box (`win`, 10.0.10.157) was down this session; `RHOST_WIN=win-wifi` throughout.
+
 ## 2026-11-29 — the product carries no retail data: retail tables read at their VAs
 - `src/retail_data.h`: `RETAIL_STATIC` / `RETAIL_GLOBAL(va, T, name, dims) = { … }` (+ `_PART`, `_PTRS`, `_DECL`). Under
   DIORAMA_RHOST the name is an absolute symbol at the VA (statics `__rva_<va>`, `build.sh` writes `rva.s`), the

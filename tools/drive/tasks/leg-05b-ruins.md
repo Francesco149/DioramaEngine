@@ -29,8 +29,7 @@ both: the 2nd accessory slot), **Capla Water**, a dash jump, poison + a cure, a 
 Names: reuse vars.json (`udmeiyu`, `boss_on`, `bosshp`, `brillante_lv`, `wsword`, `bgauge`, `wing_alma`, `warp_cur`, save
 rows …); define `udmeiyu_done` (a flag diff around the kill — `ram mark` before, `diff` after), `ericcil_lv` (sword index
 2: check `pequip` sword[2] like `brillante_lv`, item count 0x579ac8 + 4*2?), `saved_after_zemeth` (a save row with its
-place, like `saved_depths`). Searches: never put `V` in a boss search's actions; `-j 2` at most (leg 5a: `-j 4` crashed the
-host, `c0000005` in a system DLL); long searches in the background (shell calls are cut at ~175 s).
+place, like `saved_depths`). Searches: never put `V` in a boss search's actions; long searches in the background (shell calls are cut at ~175 s).
 
 Report: runs, frames, steps' frames, named state (address, meaning, validation), end stats / items / sword levels, looks,
 guide corrections ([RD leg05] in `docs/game/`), tool gaps.

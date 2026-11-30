@@ -30,8 +30,7 @@ the menus' Status / Options once.
 
 Names: define `rainbow`, `grattheos`, `runed_earring` (item counts: `s32(0x579ac8 + 4*id)`, the id from 0x57dc08's names —
 `rd ram R str "0x57dc08 + 184*ID"`), `quatera_map` (the map record's index), `saved_leg06` (a save row with its place, like
-`saved_depths`). Use `rd ram define … --shared` (leg 5b's driver: without `--shared` names stay in the run). Searches: `-j 2`
-max; long ones in the background; `--hold 40` for fights; never `V` in a boss search's actions. Split (`leg-06b`) at a save
+`saved_depths`). Use `rd ram define … --shared` (leg 5b's driver: without `--shared` names stay in the run). Searches: long ones in the background; `--hold 40` for fights; never `V` in a boss search's actions. Split (`leg-06b`) at a save
 point past ~70k frames.
 
 Report: runs, frames, steps' frames, named state (address, meaning, validation), end stats / items / sword levels / save
