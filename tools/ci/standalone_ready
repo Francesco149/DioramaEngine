@@ -58,10 +58,14 @@ def check(built):
         return f"no standalone yet: docs/plans/standalone.md ({PRODUCT_BUILDER} does not build {PRODUCT})"
     if built and not os.path.exists(os.path.join(ROOT, PRODUCT)):
         return f"{PRODUCT} not built"
-    rp = os.path.join(ROOT, RECORD)
-    if not os.path.exists(rp):
+    # the COMMITTED record (HEAD:), like the inputs hash: a record written but not yet committed must not count
+    # (2026-11-30: daily_build read a fresh work-tree record over a stale committed one and started a build)
+    shown = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{RECORD}"], capture_output=True, text=True)
+    if shown.returncode != 0:
+        if os.path.exists(os.path.join(ROOT, RECORD)):
+            return f"standalone gate record not committed: {RECORD} (commit it with the work it certifies)"
         return f"standalone gate never passed: no {RECORD} (run {GATE})"
-    rec = json.load(open(rp))
+    rec = json.loads(shown.stdout)
     if rec.get("result") != "PASS":
         return f"standalone gate FAILED at {rec.get('commit', '?')[:8]} ({rec.get('date', '?')}): {RECORD}"
     if rec.get("proof") != "PROVEN":
