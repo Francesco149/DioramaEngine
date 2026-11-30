@@ -15,7 +15,7 @@ crt-locale-defaults	0x56cd40	b	plain build scaffold (rhost: retail's "C" tables)
 crt-seh-vec	0x4fb264	c	only when a vector element's constructor throws (none of the game's element ctors throws)
 crt-seh-daz	0x504409	c	the __except fires only if ldmxcsr with DAZ faults: never on an SSE2 CPU (the product requires SSE2)
 crt-fdiv	0x5025f3	c	Pentium FDIV probe: IsProcessorFeaturePresent exists on every supported Windows; the fallback never runs
-crt-fpieee-raise	0x50eba3	c	_CIatan2 / _CIfmod error under a caller word that unmasks an exception: every word the game sets (0x007F / 0x027F / 0x037F) masks all
+crt-fpieee-raise	0x50eba3	c	_CIatan2 / _CIfmod error under a caller word that unmasks an exception — no scenario can reach it: every x87 word the game ever loads (the CRT start 0x027F, D3D9 CreateDevice 0x007F, fpu_setup 0x037F → 0x007F, the transcendental helpers 0x133F) masks all six exceptions, and no game code or ini key changes the mask bits; only a host test with a hand-set word could (tools/crtdiff)
 crt-seh-start	0x4fc5dd	c	__except(_XcptFilter) around main: only an unhandled exception reaches it; retail installs no signal() handler (no import / caller), so _XcptFilter would pass it on = the same crash
 crt-seh-image	0x502cd0	c	the __try catches a fault reading the PE headers; the headers are retail's, mapped (never fault)
 crt-fassign	0x501b42	c	scanf's float assign: retail has no scanf / _input_l at all (functions_ida.tsv) — the table slot is never called
