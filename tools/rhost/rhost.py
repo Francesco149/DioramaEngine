@@ -1160,9 +1160,13 @@ def cmd_snap_check(a):
     names = all_scenarios(a.only)
     runs = resolve_runs(names)
     exp = {n: json.load(open(os.path.join(SCEN, n, "expected.json"))) for n in names if os.path.exists(os.path.join(SCEN, n, "expected.json"))}
-    bad = 0
+    bad = skipped = 0
     for n, *rest in runs:   # one batch per scenario: --snap-test frames differ
-        f = int(exp.get(n, {}).get("frame") or 3000)
+        f = int(exp.get(n, {}).get("frame") if exp.get(n, {}).get("frame") is not None else 3000)
+        if f < 3:   # ends before a snapshot fits (the error-* scenarios exit at frame 0 / 1): nothing to test
+            print(f"{n:24s} skipped: ends at frame {f}")
+            skipped += 1
+            continue
         a.extra = f"--headless --snap-test {f // 3}:{2 * f // 3}:{a.passes}"
         batch, bdir, res, out = run_batch(a, [(n, *rest)], "snapcheck")
         r = res.get(n, {})
@@ -1170,7 +1174,8 @@ def cmd_snap_check(a):
         bad += not ok
         print(f"{n:24s} snap_test={r.get('snap_test')} passes={r.get('passes')} end sem={r.get('state_sem')} "
               f"{'= expected' if r.get('state_sem') == exp.get(n, {}).get('state_sem') else '≠ expected ' + str(exp.get(n, {}).get('state_sem'))} {'OK' if ok else 'FAIL'}")
-    print(f"SNAP-CHECK: {'PASS' if not bad else 'FAIL'} ({len(runs) - bad}/{len(runs)})")
+    print(f"SNAP-CHECK: {'PASS' if not bad else 'FAIL'} ({len(runs) - skipped - bad}/{len(runs) - skipped}"
+          f"{f', {skipped} skipped' if skipped else ''})")
     return 1 if bad else 0
 
 

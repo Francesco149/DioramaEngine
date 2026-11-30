@@ -57,8 +57,18 @@ recorded-glyph layer before its replays can equal Windows'.
 Every D3D9 object retail holds is a proxy at a fixed VA (`rh_d3dpx.c`); headless, the proxies forward to fakes in the DEV
 region `0xD0000000..0xF4000000` (576 MB since 2026-11-19: 192 MB ran out at a sword upgrade; deterministic allocator, metadata in-band) instead of d3d9.dll — no retail-visible value
 changes if every answer equals the real device's:
-- adapter and device queries from `rh_dev_ref.h` (`gen_dev_ref.py` over the corpus' `d3d_probe.txt`: 323 answers); a
-  query outside it is logged (`dev: ref miss`) — the reference must be re-probed;
+- adapter and device queries from `rh_dev_ref.h` (`gen_dev_ref.py` over the corpus' `d3d_probe.txt`: 323 answers; +2
+  on 2026-11-30 via `--base`, below); a query outside it is logged (`dev: ref miss`) — the reference must be re-probed;
+- **a device's answers depend on its creation flags, not only the call's arguments**: `dev.GetDeviceCaps` (and the probe's
+  `dev.GetCreationParameters`) are keyed by `BehaviorFlags & 0xE0`. Found 2026-11-30: `ini-alt`
+  (SoftwareVertexProcessing=1 → CreateDevice flags 0x24, the rest of the corpus 0x50) ended headless at sem 088fd732…
+  vs real 428a7f77…: 13 dwords at 0x5da450.. (retail's copy of the caps: MaxActiveLights, MaxUserClipPlanes, the vertex
+  blend limits, …) took the hardware-VP caps — `dev: ref misses 0`, since the old key had no arguments. Re-probe ⇒ row
+  `{0x20}`; the old keyless rows read as `{0x40}`;
+- **the reference is frozen**: the probe logs behind the 2026-11-19 table are gone, so additions merge into it
+  (`gen_dev_ref.py --base rh_dev_ref.h NEW…`): a base row a new log answers differently stays (warned) — re-probed
+  2026-11-30, the box's desktop now reports 144 Hz (table 60) and 140 R5G6B5 modes (table 0): host state, pinned as the
+  reference; enumeration rows past the table's own mode count are dropped;
 - resources are memory (textures with their level surfaces, VB / IB, depth / render-target surfaces); setters store,
   getters return what was set; draws / Clear / Present do nothing; reference counts as measured (§2);
 - `CreateDevice` without `D3DCREATE_FPU_PRESERVE` sets the x87 word to 0x007F (engine quirk #5);

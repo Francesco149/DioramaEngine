@@ -73,12 +73,18 @@ static HRESULT WINAPI p_cq(IDirect3DDevice9 *d, D3DQUERYTYPE t, IDirect3DQuery9 
 static tcl_t r_tcl; static atm_t r_atm; static dcaps_t r_dcaps; static ddm_t r_ddm; static dcp_t r_dcp;
 static HRESULT WINAPI p_tcl(IDirect3DDevice9 *d) { HRESULT hr = r_tcl(d); emit("dev.TestCooperativeLevel", NULL, 0, hr, NULL, 0); return hr; }
 static UINT WINAPI p_atm(IDirect3DDevice9 *d) { UINT n = r_atm(d); emit("dev.GetAvailableTextureMem", NULL, 0, (HRESULT)n, NULL, 0); return n; }
-static HRESULT WINAPI p_dcaps(IDirect3DDevice9 *d, D3DCAPS9 *o) { HRESULT hr = r_dcaps(d, o); emit("dev.GetDeviceCaps", NULL, 0, hr, o, sizeof *o); return hr; }
 static HRESULT WINAPI p_ddm(IDirect3DDevice9 *d, UINT s, D3DDISPLAYMODE *o) { HRESULT hr = r_ddm(d, s, o); uint32_t g[] = { s }; emit("dev.GetDisplayMode", g, 1, hr, o, sizeof *o); return hr; }
 static HRESULT WINAPI p_dcp(IDirect3DDevice9 *d, D3DDEVICE_CREATION_PARAMETERS *o)
 {   /* the focus window differs per run: logged as 0 */
-    HRESULT hr = r_dcp(d, o); D3DDEVICE_CREATION_PARAMETERS c = *o; c.hFocusWindow = 0; emit("dev.GetCreationParameters", NULL, 0, hr, &c, sizeof c); return hr;
+    HRESULT hr = r_dcp(d, o); D3DDEVICE_CREATION_PARAMETERS c = *o; c.hFocusWindow = 0; uint32_t g[] = { c.BehaviorFlags & 0xE0u };
+    emit("dev.GetCreationParameters", g, 1, hr, &c, sizeof c); return hr;
 }
+/* the device's vertex processing (BehaviorFlags & 0xE0: SOFTWARE 0x20 / HARDWARE 0x40 / MIXED 0x80) keys its answers:
+ * a software-VP device reports other caps (ini-alt, SoftwareVertexProcessing=1: MaxActiveLights, MaxUserClipPlanes,
+ * the blend matrices, … — 2026-11-30) */
+static uint32_t dev_vp(IDirect3DDevice9 *d) { D3DDEVICE_CREATION_PARAMETERS c; return r_dcp(d, &c) >= 0 ? c.BehaviorFlags & 0xE0u : 0; }
+static HRESULT WINAPI p_dcaps(IDirect3DDevice9 *d, D3DCAPS9 *o) { HRESULT hr = r_dcaps(d, o); uint32_t g[] = { dev_vp(d) }; emit("dev.GetDeviceCaps", g, 1, hr, o, sizeof *o); return hr; }
+
 
 /* reference counting: what a binding call does to the bound object's public count (measured by AddRef + Release
  * around the real call), and what a level surface's AddRef / Release return (its own count or the container's) */

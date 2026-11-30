@@ -13,20 +13,10 @@
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
-### ⚠ Windows box RAM unstable (memslammer 2026-11-25)
-The box's DDR4 failed memslammer (byte-wide error after 178 s); the owner loosened the memory settings, retest running.
-rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless came from that box (repeated `corpus --check`
-/ det PASS ⇒ blessed values reproduce; corruption unlikely, not excluded). **After the owner confirms a clean memslammer run:**
-- ☐ `rd search … -j 4` from leg05 checkpoint `in67` (f44531), a few times: the f45367 `c0000005 at eip 75eb78b9 (write
-  00000000)` in a system DLL (2026-11-20, never root-caused, `-j 2` clean) is the prime RAM suspect. Clean ⇒ drop the
-  "`-j 2` at most" rule (`tools/drive/tasks/leg-05b-ruins.md`, `leg-06-quatera.md`); recurs ⇒ a real host bug, chase it.
-- ☐ D3D stream flake (2026-11-18/19): only leg-02 det r0 was decoded (mode count 140 → 280); the 3 earlier sightings
-  (time-attack hybrid ×2, boss-1 in a 10-run batch) were assumed the same and are now masked by the pinned mode list. Run
-  real-device `--d3d-probe` boots several times: does the count still vary?
-- ☐ One full sweep: `corpus --check`, `hybrid` (all 16), `snap-check`, `det -n 3 --d3d` on 2–3 scenarios; file leg-06 (★ NEXT)
-  only after it.
+### Box flakes (RAM cleared 2026-11-30)
 - ☐ Two one-off flakes on 2026-11-29 under heavy box load (rd search + corpus batches). Neither recurred, and neither has a
-  known cause (RAM suspected, not shown): (1) standalone menus-wide, state only (sem c52b712f → 1ad43078; frame, rng and d3d
+  known cause (RAM suspected, not shown; they ran at the earlier memory settings — since 2026-11-30 the box runs 3200 / 1.2 V,
+  memslammer clean, so a recurrence now points at the host): (1) standalone menus-wide, state only (sem c52b712f → 1ad43078; frame, rng and d3d
   equal; 20261129-100944, no dump), 0 in 48 reruns; (2) hybrid leg-06-quatera, d3d only (two isolated frames 47292 and 47731,
   same call counts, state equal; 20261129-121809, parked), PASS on rerun. Since 9e87090 a state flake keeps its own
   evidence (STATE-BLOCKS lines + `state_mismatch.rhs`, `tools/rhost/README.md`). A d3d flake keeps nothing yet: the next

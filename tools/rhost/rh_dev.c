@@ -347,7 +347,8 @@ static void dev_set_backbuffer(fdev_t *v, D3DPRESENT_PARAMETERS *pp)
 static HRESULT WINAPI dev_TestCooperativeLevel(V) { (void)v; return D3D_OK; }
 static UINT WINAPI dev_GetAvailableTextureMem(V) { (void)v; return (UINT)ref_answer(DR_GetAvailableTextureMem, "dev.GetAvailableTextureMem", NULL, 0, NULL, 0, 0); }
 static HRESULT WINAPI dev_GetDirect3D(V, IDirect3D9 **o) { f_AddRef(&v->d3d->h); *o = (IDirect3D9 *)v->d3d; return D3D_OK; }
-static HRESULT WINAPI dev_GetDeviceCaps(V, D3DCAPS9 *o) { (void)v; return ref_answer(DR_DevGetDeviceCaps, "dev.GetDeviceCaps", NULL, 0, o, sizeof *o, 0); }
+/* keyed by the device's vertex processing, like the probe (rh_d3dprobe.c dev_vp): a software-VP device's caps differ */
+static HRESULT WINAPI dev_GetDeviceCaps(V, D3DCAPS9 *o) { ARGS(v->cp.BehaviorFlags & 0xE0u); return ref_answer(DR_DevGetDeviceCaps, "dev.GetDeviceCaps", a_, 1, o, sizeof *o, 0); }
 static HRESULT WINAPI dev_GetDisplayMode(V, UINT s, D3DDISPLAYMODE *o) { (void)v; ARGS(s); return ref_answer(DR_DevGetDisplayMode, "dev.GetDisplayMode", a_, 1, o, sizeof *o, 0); }
 static HRESULT WINAPI dev_GetCreationParameters(V, D3DDEVICE_CREATION_PARAMETERS *o) { *o = v->cp; return D3D_OK; }
 static HRESULT WINAPI dev_GetSwapChain(V, UINT i, IDirect3DSwapChain9 **o)
