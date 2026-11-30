@@ -72,14 +72,26 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   0x4fbc08, unported; the corpus only booted from the template ini). VC9's atof ported (`src/crt_fltin.c`, 0 differences vs
   retail over 2M strings; quirk #85), Steam's -R state 0x406210, rhost's hook stub page (overflowed at 2,041 hooks) fixed;
   8 scenarios (`ini-retail`, `ini-config`, `ini-alt`, `ini-atof-a/-b`, `long-game-title`, `ta-records`, `cmdline-args`) +
-  `leg-18`; the coverage table: docs/plans/standalone.md step 7. Not covered: a gamepad, fullscreen / another GPU, a non-ASCII
-  profile path, a game over. **Gate record: `corpus --check --standalone` 51/51 PASS + PROVEN** (leg-18 included); `corpus
+  `leg-18`; the coverage table: docs/plans/standalone.md step 7. Not covered then: a gamepad, fullscreen / another GPU, a
+  non-ASCII profile path, a game over (all but fullscreen / another GPU closed 2026-11-30, below). **Gate record: `corpus --check --standalone` 51/51 PASS + PROVEN** (leg-18 included); `corpus
   --check` 51/51; hybrid 1860 → 51/51 = pure; host tests 66; build_all green. Live (product, own dir, not --fresh): the
   retail-written ini and the config_dx9-style ini each boot → title → New Game → the opening / the beach, audit OK.
+- ✅ The audit's gaps (2026-11-30; docs/plans/standalone.md step 7 table): **a virtual game pad** in rhost (`{"gamepad"}` /
+  `{"pad"}` trace lines, rh_dinput.c: enumeration through retail's callback, axes / POV / buttons by level, ranges,
+  acquire state, counted rumble effects; no pad line = byte-identical runs) → `pad-play` (stick + hat + buttons: title,
+  Load, menus, talk, a fight in map 23 with 3 rumble starts) and `pad-play-ini` (DeadZone / RunWalkThreshold / PadAnalog /
+  ForceFeedback / GamePadID / DoubleClickFrame changed; two pads, no FF → input_pad's re-acquire); **a user name / ANSI
+  code page** (`{"user": {"name", "acp"}}`: GetACP / CP_ACP conversions / GetUserNameA / the overlay's A→W in that code
+  page; quirk #87) → `profile-sjis` (932, 山田ソフト表), `profile-latin1`, `profile-sjis-1252` (the name lost to '?': no
+  profile, fullscreen defaults, `{"headless"}`); `basedir` (common.ini BaseDir); `ta-records-cata` /
+  `long-game-title-cata` (Catastrophe's record files at boot, `{"profile_copy"}`); **game overs** `game-over-retry` /
+  `game-over-title` (rd; town-shop and boss-1 already died: 1 + 12 Retries, 1 Return to Title — the audit was wrong);
+  **the CRT's special values** ported from the asm (atan2 / fmod class tables, _strnicmp; `tools/crtdiff/
+  run_crt_special_diff.sh`: 0 differences vs retail; quirk #86; crt-fpieee-raise (class c) left).
 - ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
-  send 0x4ba4f0; atan2 / fmod special classes; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
+  send 0x4ba4f0; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
   core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
-  transition draw, the re-hooks, funcid 278, the credits' start / end, the force feedback, the crash reporter; Lanaluna's actor summons need Nightmare or
+  transition draw, the re-hooks, funcid 278, the credits' start / end, the crash reporter; Lanaluna's actor summons need Nightmare or
   < ½ HP at the slam (a save-patch scenario option would do it).
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:

@@ -251,7 +251,11 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   Lv8 / 95 G / 1 Emel (all progress since lost); died in map 94 after saving No.10 at the Limewater Cave monument →
   back at (4.72, 7.55) in map 162, full HP, No.10's stats. The menu is a GoWndDialog (header row + `Retry` +
   `Return to Title`), cursor starts on `Return to Title` (2): `U` then `Z` (wait ~20 frames after the box appears or
-  the Z is dropped); the reload takes ~100 frames.
+  the Z is dropped); the reload takes ~100 frames. [RD gor2, 2026-11-30] the cursor started on `Retry` (row 1): a plain Z
+  at 21 frames after the box (not dropped) retried; `D` + `Z` → the title. Which row it starts on is unexplained (the
+  dialog's input 0x49a7b0 keeps a cursor; leg 04's box may have followed an earlier dialog) — read `dialog()` first.
+  Scenarios: `game-over-retry` / `game-over-title` (Canaan Plains 1, No.09); town-shop (1 Retry, 1 Return to Title) and
+  boss-1 (12 Retries) die too (hybrid hook counts).
 
 ## 10. Difficulty
 - Chosen at New Game: **Normal / Hard / Nightmare** [4G][ABF HP columns]. CONFLICT: some reviews mention Easy;
