@@ -78,6 +78,8 @@ typedef struct {
                                  * overlay's A paths → W; rh_files.c); 0 = the box's own (every run before 2026-11-30) */
     const char *user_hex;       /* --user-hex HEX: the Windows user name (UTF-16LE in hex): GetUserNameA (in --acp), the
                                  * known folder's path <game>\appdata\<name> (scenarios: a trace's {"user": …} header) */
+    uint32_t profile_here;      /* --profile-here: common.ini UserProfileHere=1 — the staged profile (appdata\FALCOM\ys6_win)
+                                 * moved to user\<name>\ at start and back at the end (rh_files.c; a trace's {"common"}) */
     uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
                                  * the first Present, then the run ends; 0 = off */
 } rh_opts_t;

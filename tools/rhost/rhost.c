@@ -973,6 +973,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--crtcheck")) O.crtcheck = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--cmdline-hex")) O.cmdline_hex = ARG();
         else if (!strcmp(a, "--acp")) O.acp = (uint32_t)strtoul(ARG(), NULL, 0);
+        else if (!strcmp(a, "--profile-here")) O.profile_here = 1;
         else if (!strcmp(a, "--user-hex")) O.user_hex = ARG();
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;

@@ -31,6 +31,7 @@ static char g_white[64][96]; static int g_nwhite;         /* exact game-relative
 static const char *g_white_prefix[] = { "appdata\\", "appdata", "user\\", "user", "steam_api.dll", "galaxy.dll" };
 static long g_nopen;
 static char g_appdata[MAX_PATH];
+static void rh_files_finish_user(void);
 
 /* ---- the user name / code page mode (W calls on the real file system) ---- */
 static int g_wide;                         /* --acp or --user-hex given */
@@ -405,6 +406,19 @@ void rh_files_install(void)
     GL = strlen(G);
     snprintf(g_appdata, sizeof g_appdata, "%s\\appdata", G);
     CreateDirectoryA(R, NULL);
+    if (O.profile_here) {   /* common.ini UserProfileHere=1: the staged profile where 0x4c72b0 looks (user\<name>\) */
+        WCHAR rw[MAX_PATH], from[MAX_PATH], dir[MAX_PATH], to[MAX_PATH];
+        MultiByteToWideChar(CP_ACP, 0, R, -1, rw, MAX_PATH);
+        _snwprintf(from, MAX_PATH, L"%ls\\appdata\\FALCOM\\ys6_win", rw);
+        _snwprintf(dir, MAX_PATH, L"%ls\\user", rw);
+        _snwprintf(to, MAX_PATH, L"%ls\\%ls", dir, rh_user_w() ? rh_user_w() : L"rhost");
+        if (GetFileAttributesW(from) != INVALID_FILE_ATTRIBUTES) {
+            CreateDirectoryW(dir, NULL);
+            if (!MoveFileW(from, to)) rh_fatal("cannot move the staged profile to user\\<name> (%lu)", GetLastError());
+        }
+        rh_log("overlay: UserProfileHere: the profile at user\\<name> (%s)\n",
+               GetFileAttributesW(to) != INVALID_FILE_ATTRIBUTES ? "staged" : "none: a fresh profile");
+    }
     g_wide = O.acp || rh_user_w();
     if (g_wide) {
         g_cp = O.acp ? O.acp : GetACP();
@@ -448,7 +462,30 @@ void rh_files_install(void)
 }
 
 /* the run's end: a profile moved under the user name goes back to appdata\FALCOM (rhost.py fetches appdata\) */
+static void profile_here_back(void)
+{
+    if (!O.profile_here) return;
+    WCHAR rw[MAX_PATH], from[MAX_PATH], dir[MAX_PATH], to[MAX_PATH];
+    MultiByteToWideChar(CP_ACP, 0, R, -1, rw, MAX_PATH);
+    _snwprintf(from, MAX_PATH, L"%ls\\user\\%ls", rw, rh_user_w() ? rh_user_w() : L"rhost");
+    _snwprintf(dir, MAX_PATH, L"%ls\\appdata", rw);
+    _snwprintf(to, MAX_PATH, L"%ls\\appdata\\FALCOM\\ys6_win", rw);
+    if (GetFileAttributesW(from) == INVALID_FILE_ATTRIBUTES) return;
+    RemoveDirectoryW(to);   /* an empty one retail made (app_init's first save path, before common.ini is read) */
+    if (GetFileAttributesW(to) != INVALID_FILE_ATTRIBUTES) { rh_log("overlay: appdata\\FALCOM\\ys6_win exists beside user\\<name>: kept both\n"); return; }
+    CreateDirectoryW(dir, NULL);
+    _snwprintf(dir, MAX_PATH, L"%ls\\appdata\\FALCOM", rw);
+    CreateDirectoryW(dir, NULL);
+    if (!MoveFileW(from, to)) rh_log("overlay: cannot move user\\<name> back (%lu)\n", GetLastError());
+}
+
 void rh_files_finish(void)
+{
+    rh_files_finish_user();
+    profile_here_back();
+}
+
+static void rh_files_finish_user(void)
 {
     if (!g_wide || !rh_user_w()) return;
     WCHAR from[MAX_PATH], to[MAX_PATH];

@@ -726,8 +726,9 @@ class Movie:
     save as a trace "savefile" ref: "@fresh", "@scenario:NAME" (the profile NAME ends with), or a local path (a
     FALCOM\\ys6_win tree); + ini overrides the start scenario carried"""
 
-    def __init__(self, ref="@fresh", ops=None, frame=0, ini=None):
+    def __init__(self, ref="@fresh", ops=None, frame=0, ini=None, patch=None):
         self.ref, self.ops, self.frame, self.ini = ref or "@fresh", ops or [], frame, ini or {}
+        self.patch = patch or {}   # {"ys6_NN.nacci": {field: value}}: the start save's fields rewritten (rhost save_patch)
 
     def save_dir(self):
         """the local FALCOM\\ys6_win tree to stage (None: a new install)"""
@@ -744,7 +745,7 @@ class Movie:
         for o in filter(None, kv.get("ops", "").split(",")):
             f, v = o[1:].split(":")
             ops.append((int(f), "m", int(v, 16)))
-        return Movie(like.ref, ops, int(kv["frame"]), like.ini)
+        return Movie(like.ref, ops, int(kv["frame"]), like.ini, like.patch)
 
     @staticmethod
     def load(path):
@@ -760,6 +761,8 @@ class Movie:
                 mv.ref = v if v.startswith("@") else os.path.normpath(os.path.join(os.path.dirname(path), v))
             elif "ini" in d:
                 mv.ini = d["ini"]
+            elif "save_patch" in d:
+                mv.patch = d["save_patch"]
             elif "frame" in d and "keys" in d:
                 m = keys_mask(d["keys"])
                 if not mv.ops or mv.ops[-1][2] != m:
@@ -778,6 +781,8 @@ class Movie:
             f.write(json.dumps({"savefile": ref}) + "\n")
             if self.ini:
                 f.write(json.dumps({"ini": self.ini}) + "\n")
+            if self.patch:
+                f.write(json.dumps({"save_patch": self.patch}) + "\n")
             f.write(f"# rhost trace (rd movie{': ' + comment if comment else ''}): DIK levels per Present, from boot\n")
             for fr, k, v in self.ops:
                 if fr > self.frame:
@@ -788,7 +793,7 @@ class Movie:
         os.replace(path + ".tmp", path)
 
     def truncated(self, frame):
-        return Movie(self.ref, [o for o in self.ops if o[0] <= frame], min(frame, self.frame), self.ini)
+        return Movie(self.ref, [o for o in self.ops if o[0] <= frame], min(frame, self.frame), self.ini, self.patch)
 
     @staticmethod
     def levels(ops, upto):
@@ -1148,6 +1153,7 @@ def stage_dir(ld, movie, src_trace=None):
     if os.path.exists(RH.volatile_file(ED)):
         shutil.copy(RH.volatile_file(ED), os.path.join(ld, "volatile.txt"))
     RH.stage_run_dir(movie.save_dir(), ld)
+    RH.apply_save_patch(ld, movie.patch)
     ini = dict(movie.ini)
     if src_trace:
         RH.write_trace(src_trace, os.path.join(ld, "trace.jsonl"))
@@ -2098,7 +2104,7 @@ def resolve_start(src):
         return (mv.truncated(fr) if fr is not None else mv), None, None
     tr = os.path.join(RH.SCEN, name, "trace.jsonl")
     if os.path.exists(tr):
-        return Movie(scenario_ref(name), [], 0, RH.trace_header(tr)["ini"]), tr, fr
+        return Movie(scenario_ref(name), [], 0, RH.trace_header(tr)["ini"], RH.trace_header(tr)["save_patch"]), tr, fr
     raise SystemExit(f"--from {src!r}: no such run or scenario")
 
 
@@ -2119,6 +2125,12 @@ def cmd_new(a):
         if not key or not _:
             raise SystemExit(f"--ini {o!r}: SECTION.KEY=VALUE (SECTION empty = before the first section: .KEY=VALUE)")
         mv.ini = dict(mv.ini); mv.ini.setdefault(sec, {})[key] = v
+    for o in a.save_patch or ():   # a crafted start save (e.g. ys6_37.nacci:difficulty=2): {"save_patch": …} in the filed trace
+        fn, _, kv = o.partition(":")
+        k, _, v = kv.partition("=")
+        if not fn.endswith(".nacci") or not k or not v:
+            raise SystemExit(f"--save-patch {o!r}: ys6_NN.nacci:FIELD=VALUE (tools/formats/nacci.py FIELDS)")
+        mv.patch = json.loads(json.dumps(mv.patch)); mv.patch.setdefault(fn, {})[k] = int(v, 0)
     r = Run(a.run, create=True)
     r.meta.update(created=time.strftime("%Y-%m-%d %H:%M:%S"), start=a.src, host=RD_HOST, bin=snapshot_exe())
     r.movie = mv
@@ -3435,7 +3447,7 @@ def cmd_undo(a):
     tail = os.path.join(r.dir, u["tail"]) if u.get("tail") else None
     movie = Movie.load(tail) if tail and os.path.exists(tail) else None
     if movie:
-        movie.ref, movie.ini = r.movie.ref, r.movie.ini
+        movie.ref, movie.ini, movie.patch = r.movie.ref, r.movie.ini, r.movie.patch
     if u["frame"] > r.movie.frame and not movie:
         raise SystemExit(f"the undo copy of the movie is gone ({u.get('tail')}): cannot return to f{u['frame']}")
     r.attach(cached_only=True)
@@ -4351,6 +4363,7 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("new"); p.add_argument("run"); p.add_argument("--from", dest="src", required=True); p.add_argument("--force", action="store_true")
     p.add_argument("--ini", action="append", metavar="SECTION.KEY=VALUE", help="override the run's ys6_win.ini (repeatable; filed with the trace)")
+    p.add_argument("--save-patch", action="append", metavar="ys6_NN.nacci:FIELD=VALUE", help="rewrite a start save's field (difficulty, catastrophe; repeatable; filed with the trace)")
     p.set_defaults(fn=cmd_new)
     p = sp.add_parser("play"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--until"); p.add_argument("--avoid")
     p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick"); p.add_argument("--every", type=int, default=0)

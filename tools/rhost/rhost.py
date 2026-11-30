@@ -175,14 +175,14 @@ def ensure_staged():
 def trace_header(tr):
     """a trace's header objects → {savefile, edition, inputs: refs or None; ini: {section: {key: value}}}"""
     h = {"savefile": None, "edition": None, "inputs": None, "ini": {}, "cmdline": None, "user": None, "headless": None,
-         "common": None, "profile_copy": None}
+         "common": None, "profile_copy": None, "save_patch": None}
     for line in open(tr):
         line = line.strip()
         if not line.startswith("{") or is_event(line):
             continue
         o = json.loads(line)
         h["edition"] = (o.get("meta") or {}).get("edition") or h["edition"]
-        for k in ("savefile", "inputs", "edition", "cmdline", "user", "headless", "common", "profile_copy"):
+        for k in ("savefile", "inputs", "edition", "cmdline", "user", "headless", "common", "profile_copy", "save_patch"):
             h[k] = o.get(k, h[k])
         for sec, kv in (o.get("ini") or {}).items():
             h["ini"].setdefault(sec, {}).update(kv)
@@ -364,6 +364,23 @@ def stage_scenario_files(th, rdir):
     for d, sname in (th.get("profile_copy") or {}).items():
         base = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
         shutil.copy(os.path.join(base, sname), os.path.join(base, d))
+    apply_save_patch(rdir, th.get("save_patch"))
+
+
+def apply_save_patch(rdir, patch):
+    """{"save_patch": {"ys6_NN.nacci": {"difficulty": 2}}}: fields of the staged start saves rewritten (deciphered, set,
+    re-enciphered with the file's own seeds, both CRCs redone: tools/formats/nacci.py) — a start retail could only reach
+    by a New Game choice (the difficulty is picked only there, 0x42f400)"""
+    if not patch:
+        return
+    sys.path.insert(0, os.path.join(ROOT, "tools", "formats"))
+    import nacci
+    base = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
+    for fn, fields in patch.items():
+        p = os.path.join(base, fn)
+        if not os.path.exists(p):
+            raise SystemExit(f"save_patch: no {fn} in the start save")
+        nacci.patch_file(p, fields)
 
 
 def scenario_args(th):
@@ -377,6 +394,8 @@ def scenario_args(th):
         args += ["--acp", str(int(u["acp"]))]
     if th.get("headless"):
         args += ["--headless"]
+    if str((th.get("common") or {}).get("UserProfileHere", "0")).strip().strip('"') not in ("", "0"):
+        args += ["--profile-here"]   # the staged profile where retail looks with UserProfileHere=1 (rh_files.c)
     return args
 
 
