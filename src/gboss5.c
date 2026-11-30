@@ -648,7 +648,7 @@ static int walk(bs5_boss *o)
 
 /* the slam (phase 7): at its start a new attack id, motion 3 (then 1 at its end; 1's end: phase 0); sounds 151 at 35, 155 at
  * 180, after 180 swelling 0.0115 (qword 0x532730), after 364 deflating 0.05; from 389 to 433: sound 153 at 390, at 409 2
- * blood (3..3.5, r 3) and on Normal and up the summons (0x47e960), at 416 2 blood (3.5..4.5, r 5) at the mouth (vols[4]);
+ * blood (3..3.5, r 3) and on Hard and up the summons (0x47e960), at 416 2 blood (3.5..4.5, r 5) at the mouth (vols[4]);
  * every even sub-step a glob from the mouth (± 2π/3 about the facing, 0.04..0.25) */
 static int slam(bs5_boss *o)
 {

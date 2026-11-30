@@ -118,7 +118,7 @@ typedef struct bs8s_refs {                  /* retail globals */
     int32_t *g_5a1348;                    /* 0x5a1348 [60] 0 */
     float *fx_mtx;                        /* 0x5a1c20 [3][16] the effects' parents */
     float *fx_s3;                         /* 0x5a1438 [3][3] the effects' scales (1) */
-    const int32_t *diff;                  /* 0x579c2c the difficulty (> 0: Normal and up) */
+    const int32_t *diff;                  /* 0x579c2c the difficulty (0 Normal, 1 Hard, 2 Nightmare: > 0 Hard and up) */
     const int32_t *load_code;             /* 0x5e64cc the model load's status */
     float *vs23;                          /* 0x569918 [4] the draw's c23 */
     const struct gobj_vt *vt;             /* .rdata 0x53308c */

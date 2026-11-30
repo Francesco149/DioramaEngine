@@ -108,9 +108,12 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   re-classed b (its bosses are all ported since the finale: the plain build's defaults only) — class (a) is empty. Not
   reached: a throw mid-game (the other throw sites read archive data: only corrupt data), a std::bad_alloc, the config
   tool's open window (0x407310's atom path), a rethrow through retail's STL catch (...) blocks (rterror.c rt_cxx_kind).
+- ✅ The last unreached boss paths (2026-11-30, rd): `lanaluna-hard` (Hard, under ½ HP: the summons' `max_hp > 2 hp` side,
+  kind 71 ×7 at f27234), `galba-roa-hard-death` (GoBoss7 killed on Hard: phase 1's Hard stats, the death / melt), and
+  `ark-core-beam-l2` (the core beam at level 2 hits Adol on the lower ring ×2). Hybrid = pure, standalone PASS (3/3).
+  docs/game/bosses.md; "Normal and up" comments corrected (`difficulty > 0` = Hard and up).
 - ☐ Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the transition draw, the re-hooks, funcid 278, the
-  credits' start / end; Lanaluna's summons on Hard under ½ HP (the `||`'s other side: Nightmare short-circuits it) and
-  kind 71.
+  credits' start / end.
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

@@ -775,7 +775,7 @@ void boss7_update(bs7_boss *ov)
             xx_spin_setup(x, &s);
         }
     }
-    {   /* the fire (acts 8 / 5 at their sub-steps): on Normal and up aimed half-way toward the player's lead */
+    {   /* the fire (acts 8 / 5 at their sub-steps): on Hard and up aimed half-way toward the player's lead */
         const int32_t act = I(B7_ACT), sub = I(B7_SUB);
         if ((act == 8 && (sub == 90 || sub == 120 || sub == 150 || sub == 180)) || (act == 5 && (sub == 9 || sub == 26))) {
             const D3DMATRIX *n = nodew(CTX(0), "f_0013");

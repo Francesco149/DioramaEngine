@@ -110,6 +110,11 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
 - [RD lana-nm] **Lanaluna on Nightmare** (leg-12's No.27 patched to difficulty 2): HP **3000** confirmed; its slam (phase +0x354
   == 7, t +0x358) summons at t 409: 3 kind 26 (CAST_M220, 443.9 HP) / 5 kind 36 (bees) — the "item 1 held" counts; slams at
   ~1,500-frame intervals once the fight runs. Its hits ~143–146 (Adol 266 max); Adol also lost ~1 HP / 100–120 frames unhit.
+- [RD lana-h] **Lanaluna on Hard** (No.27 patched to difficulty 1; scenario `lanaluna-hard`): HP **2500**. Above half HP a
+  slam only drops (~f9440: no actors, +0x39c stays −1); under half (1238 / 2500 at f26972) the slam's summons at t 409
+  (f27234) took kind **71** — 7 of them (item 1 held), +0x39c −1 → 2. Damage on Hard is slow: Explosion ~48 per full
+  Brillante gauge and thrusts from behind; ~23k frames from 2500 to under half. Ready a big heal (Wild Fowl Meat) or cure
+  the poison before the door: `boss_on` blocks the menu and the item switch, only the readied item works (V).
 - [RD leg10] **Orjugan** (map 189 "Cavern Boss", N of the Lake monument): a **GoBoss4 pool object** (pool 5, `orj` in
   vars.json; `src/gboss4.c` is its logic — its header calls it Gaposdhala, wrongly). **Normal 1200 HP confirmed, STR 240, DEF 235**;
   the fight waits until Adol passes z 68 (the fragment pickup), then Adol is kept in x ±12.85, z 74..83.4. The body's weak spot
@@ -154,10 +159,15 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
 - [RD galba-hard] **Galba-Roa on Hard** (No.36 patched to difficulty 1): HP **4000** (phase 1). Act +0x2A0 / sub +0x370: the leap
   20 → 21 → 22 (~166 frames), the landing shot (act 22 sub 1, Hard and up) = an expanding fire ring around the knight: 196 HP at
   DEF 266.
+- [RD ghk1] **Galba-Roa dies on Hard** (scenario `galba-roa-hard-death`, from galba-roa-hard's f3000): phase 0 → 1 at f5518
+  (`stats_by_kind(9)` on Hard: max HP ×2.0 (0x530c58) = 2000, STR +76 (0x530c50) = 376), act 14's roll on `s_stomp[1]` (50)
+  at f7705, the kill f8169 (act 11, +0x790 = 1, death clock +0x7ac), fade +0x464 = 1 f8409, melt f8529–f8729, the death code
+  done f8890, map 198 "After" f9090. The death code reads no difficulty. The knight's breath (act 8) on Hard: 194 a fireball;
+  dodged only by searching from the fight's start. `difficulty > 0` = Hard and up (0 Normal, 1 Hard, 2 Nightmare).
 - [code, 2026-11-29: `src/gboss7.c` / `gboss7s.c`] **Galba-Roa's logic.** Phase 0 (the knight, act table 0x5328ec): walks to a
   point 6 from Adol toward the origin; the leap targets 16 out from Adol turned by a random multiple of π/16 (`aim_throw`,
   speed 1.0667, g 0.018); attacks claw (3), stomp (5), swipe (2), breath (4), picked by the HP share (0.9 / 0.6), facing
-  (cos 30°), distance² (196) and difficulty; sword ribbons in acts 9 / 17 / 18, spinning sub-15 blades in act 7; Normal and up
+  (cos 30°), distance² (196) and difficulty; sword ribbons in acts 9 / 17 / 18, spinning sub-15 blades in act 7; Hard and up
   the fire (projectile 144) leads Adol by half his position 10 steps ahead. Phase 1 (the dragon, +0x398 = 1): moves 6–9 by
   distance (12) and facing; the head (f_0010) tracks Adol, clamped to 45°, 0.5° a sub-step; the core (f_0022) spins on a random
   axis (effect 206). Death: a 440+ sub-step clock, sounds 102 / 103, pad cues, volume bursts (effect 64 + dust), then the melt
@@ -198,7 +208,9 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   core y − 3.82 → 5 HP; the core beam: timer +0x2C94 in (80, 280). Core death: state 5, the player untouchable 480, music out,
   the Time Attack clock stopped, flag 256 100 frames later. [RD ark-beam] The core beam (`o` = the Ark: +0x2C94 timer from
   300, +0x2C7C level, +0x2908 yaw) fires at levels 4 (beam y 1.7) and 2 (−0.3); Adol's volume centre on the upper floor is
-  y 0.875, hit radius 0.95: only level 4 reaches him there (within ~0.47 sideways of the ray) — 130 a hit (one blocked by armor). While state < 4 a player inside r 17 is pushed out to r 17.
+  y 0.875, hit radius 0.95: only level 4 reaches him there (within ~0.47 sideways of the ray) — 130 a hit (one blocked by armor). [RD core-beam-l2] Level 2 (scenario `ark-core-beam-l2`): the level cycles −4 → 3 → 4 → 5 → 2 → −4 (0.05 a frame), the beam
+  starts on arriving at 4 or 2 (timer 300, the hit test while 80 < timer < 280), the yaw turning ±0.005 or 0 a frame; Adol on
+  the lower ring (y −0.675, 0.375 under the level-2 beam) is hit within ~0.87 sideways: f13061 and f13081, 130 each. While state < 4 a player inside r 17 is pushed out to r 17.
 - [RD leg18] **Gaposasura** (map **29 "Flower Room"**, Gaposdhala's room: Wing → Rehdan `Entrance` 22 → W exit → 25 → N exit (a
   spear gate at (−24, 34): `L*12 UX*16 U*8` jumps it) → 26 (W path x≈−20 N) → 27 → 29, the leg-7 waypoints from (−21, 2) W; ~14,000
   frames from the load): a **plain actor, kind 81 CAST_M770** (live[1]; `gsura` / `gsura_hp` / `gsura_mot`), **Normal 2462 HP
