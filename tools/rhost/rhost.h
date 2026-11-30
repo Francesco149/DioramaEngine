@@ -80,6 +80,12 @@ typedef struct {
                                  * known folder's path <game>\appdata\<name> (scenarios: a trace's {"user": …} header) */
     uint32_t profile_here;      /* --profile-here: common.ini UserProfileHere=1 — the staged profile (appdata\FALCOM\ys6_win)
                                  * moved to user\<name>\ at start and back at the end (rh_files.c; a trace's {"common"}) */
+    const char *missing[16]; int n_missing;   /* --missing REL (repeatable): a game file absent for this run — opens, attribute
+                                 * queries and LoadLibraryA of it fail as on an install without it (rh_files.c; a trace's
+                                 * {"missing": [...]}: the RuntimeError path, PORT-DEBT rterror-report) */
+    uint32_t sstp_host;         /* --sstp-host: a virtual SSTP host (ukagaka mascot) — the mutex "sakura" exists and WSOCK32's
+                                 * socket calls to 127.0.0.1:9801 reach rhost, which keeps what is sent (<rundir>\outbox\
+                                 * sstp.txt) and answers "SSTP/1.4 200 OK" (rh_handles.c; a trace's {"sstp_host": true}) */
     uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
                                  * the first Present, then the run ends; 0 = off */
 } rh_opts_t;
@@ -89,6 +95,7 @@ extern volatile uint32_t g_frame;      /* Presents completed */
 extern FILE *g_log;
 void rh_log(const char *fmt, ...);
 void rh_fatal(const char *fmt, ...);
+void rh_outbox(const char *name, const void *data, size_t n);   /* <rundir>\outbox\name += data (rhost.c) */
 void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */
 void rh_post_snapshot_keyup(void);   /* the trace's Print Screen release → WM_KEYUP VK_SNAPSHOT to the game window */
 int rh_config_shot(void);            /* rh_handles.c: `config.exe -s` emulated (the screenshot's PNG writer) */

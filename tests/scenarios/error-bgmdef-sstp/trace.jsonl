@@ -1,0 +1,10 @@
+# error-bgmdef with [kernel] SSTPEnable = 1 and a virtual SSTP host (PORT-DEBT sstp-send): the engine ini's detection
+# 0x4ba200 finds the mutex "sakura" → 0x406150 the address → after the shutdown the text goes to SSTP's send 0x4ba4f0 →
+# 0x4ba240: SEND SSTP/1.1 to 127.0.0.1:9801 (outbox sstp.txt), the host's 200 OK → 0: no crash reporter, no MessageBoxA
+{"meta": {"edition": "dx9"}}
+{"savefile": "@fresh"}
+{"missing": ["release\\music\\bgmdef.txt"]}
+{"ini": {"kernel": {"SSTPEnable": 1}}}
+{"sstp_host": true}
+{"frame": 0, "keys": []}
+{"end": 600}

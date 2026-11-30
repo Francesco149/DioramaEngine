@@ -1,4 +1,5 @@
 /* gsstp.c — SSTP's detection and the crash reporter. See gsstp.h. */
+#include <winsock2.h>
 #include "gsstp.h"
 #include <string.h>
 #include "crt_stdio.h"
@@ -9,7 +10,9 @@ gsstp_refs g_gsstp = { &s_sstp_port, s_sstp_addr };
 static DWORD WINAPI thread_of(HWND w, LPDWORD pid) { return GetWindowThreadProcessId(w, pid); }
 gsstp_calls g_gsstp_calls = { OpenMutexA, CloseHandle, FindWindowA, CreateProcessA, GlobalAddAtomA, SendMessageA,
                               GlobalDeleteAtom, GetForegroundWindow, thread_of, AttachThreadInput, SystemParametersInfoA,
-                              SetForegroundWindow };
+                              SetForegroundWindow,
+                              WSAStartup, WSACleanup, socket, inet_addr, gethostbyname, htons, connect, send, recv, shutdown,
+                              closesocket };
 #define C g_gsstp_calls
 
 /* FUN_004ba200: OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "sakura") (.rdata 0x5353c4), else "ssp" (0x5353c0); one found: closed,
@@ -84,4 +87,87 @@ uint8_t crash_report(const char *text)
         }
     }
     return 0;
+}
+
+/* the local address .rdata 0x52c4f0 ("127.0.0.1", also 0x406150's), "localhost" 0x5353b0, "" 0x52c549 */
+static const char s_local[] = "127.0.0.1";
+
+/* FUN_004ba240: see gsstp.h */
+int32_t sstp_post(const char *host, uint16_t port, const char *sender, const char *script, const char *opt)
+{
+    int32_t r = (int32_t)0x80004005;
+    if (!host || !*host || !strcmp(host, s_local) || !strcmp(host, "localhost")) {
+        HANDLE h = C.open_mutex(0x1f0001, FALSE, "sakura");               /* 0x4ba2ff */
+        if (!h) {
+            h = C.open_mutex(0x1f0001, FALSE, "ssp");                     /* 0x4ba310 */
+            if (!h) return r;
+        }
+        C.close(h);                                                       /* 0x4ba31b */
+    }
+    char buf[2048], cp[2048], reply[200];
+    memset(buf, 0, sizeof buf);                                           /* 0x4ba334 */
+    strcpy(cp, host && *host ? host : s_local);
+    const SOCKET s = C.ws_socket(2, 1, 0);                                /* 0x4ba36f */
+    if (s == INVALID_SOCKET) return r;
+    unsigned long a = C.ws_inet_addr(cp);                                 /* 0x4ba387 */
+    if (a == INADDR_NONE) {
+        const struct hostent *he = C.ws_gethost(cp);                      /* 0x4ba399 */
+        if (!he) {
+            C.ws_close(s);
+            return r;
+        }
+        a = *(const unsigned long *)he->h_addr_list[0];
+    }
+    struct sockaddr_in name;
+    name.sin_addr.s_addr = a;
+    name.sin_family = 2;
+    name.sin_port = C.ws_htons(port);                                     /* 0x4ba3c4 */
+    memset(name.sin_zero, 0, sizeof name.sin_zero);
+    if (C.ws_connect(s, (const struct sockaddr *)&name, 16) != SOCKET_ERROR) {   /* 0x4ba3e9 */
+        const char *o = "";
+        const size_t on = opt ? strlen(opt) : 0;
+        char obuf[on + 16];                                               /* retail's _alloca(strlen + 16) */
+        if ((int)on > 0) {
+            crt_sprintf(obuf, "Options: %s\r\n", opt);                    /* 0x4ba429 */
+            o = obuf;
+        }
+        crt_sprintf(buf, "SEND SSTP/1.1\r\nSender: %s\r\nScript: %s\\e\r\n%sCharset: SJIS\r\n\r\n", sender, script, o);   /* 0x4ba455 */
+        if (C.ws_send(s, buf, (int)strlen(buf), 0) != SOCKET_ERROR) {    /* 0x4ba479 */
+            for (int n = C.ws_recv(s, reply, 200, 0); n != 0 && n != SOCKET_ERROR; n = C.ws_recv(s, reply, 200, 0))   /* 0x4ba495 / 0x4ba4b4 */
+                if (n < 200) reply[n] = 0;   /* retail: [n] = 0 even at 200 — past the buffer, onto the /GS cookie */
+            r = 0;
+        }
+        C.ws_shutdown(s, 2);                                              /* 0x4ba4c3 */
+    }
+    C.ws_close(s);                                                        /* 0x4ba4ca */
+    return r;
+}
+
+/* FUN_004ba4f0: see gsstp.h */
+int32_t sstp_send(const char *text)
+{
+    WSADATA d;
+    if (C.ws_startup(0x101, &d)) return (int32_t)0x80004005;              /* 0x4ba50d */
+    char sc[0x401];                                                       /* retail: 0x400 — an escape at 0x3fe ends at 0x400,
+                                                                           * the /GS cookie's first byte */
+    memcpy(sc, "\\h\\s0", 6);                                             /* .rdata 0x535430: overwritten from index 0 */
+    uint32_t i = 0;
+    for (const char *p = text;; p++) {
+        const char c = *p;
+        if (c == '\\') { sc[i++] = '\\'; sc[i++] = '\\'; }
+        else if (c == '\n') { sc[i++] = '\\'; sc[i++] = 'n'; }
+        else if (c == '\r') { sc[i++] = '\\'; sc[i++] = 'r'; }
+        else if (c == '\t') { sc[i++] = '\\'; sc[i++] = 't'; }
+        else {
+            sc[i++] = c;
+            if (!c) break;
+        }
+        if (i >= 0x3ff) {
+            sc[i] = 0;
+            break;
+        }
+    }
+    const int32_t r = sstp_post(s_local, 9801, "Ys6_win", sc, "");      /* 0x4ba5fb */
+    C.ws_cleanup();                                                       /* 0x4ba605 */
+    return r;
 }

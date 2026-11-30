@@ -1,0 +1,9 @@
+# A RuntimeError with no file (PORT-DEBT rterror-report): an argument the command-line check 0x406270 rejects ("-R1" then
+# "-windowed": not -R / /R) → RuntimeError(0, NULL, "Wha? -> -R1": always the first argument) → app_main's catch (the text
+# "Wha? -> -R1\n": no "<file>(<line>)" part) → the shutdown → the crash reporter (refused) → MessageBoxA → ExitProcess.
+# Thrown before the window: app_init's state 1 (ys6_win.ini) is unwound
+{"meta": {"edition": "dx9"}}
+{"savefile": "@fresh"}
+{"cmdline": "\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ys VI\\ys6_win_dx9.exe\" -R1 -windowed"}
+{"frame": 0, "keys": []}
+{"end": 600}

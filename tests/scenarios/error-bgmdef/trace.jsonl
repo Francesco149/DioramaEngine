@@ -1,0 +1,9 @@
+# A RuntimeError at boot (PORT-DEBT rterror-report): release\music\bgmdef.txt missing — the app init's tables 0x445db0 →
+# the music table 0x443390 throws (g_sound.cpp:34, "Couldn't open file.") → app_main's catch 0x40ab91 copies the text →
+# the shutdown 0x40a820 → no SSTP (SSTPEnable 0) → the crash reporter 0x407310 (config.exe / config_dx9.exe: refused,
+# outbox createprocess.txt) → MessageBoxA (outbox messagebox.txt) → ExitProcess
+{"meta": {"edition": "dx9"}}
+{"savefile": "@fresh"}
+{"missing": ["release\\music\\bgmdef.txt"]}
+{"frame": 0, "keys": []}
+{"end": 600}

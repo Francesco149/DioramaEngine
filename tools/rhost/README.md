@@ -57,7 +57,17 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 {"save_patch": {"ys6_35.nacci": {"difficulty": 1}}}   a staged start save's fields rewritten (tools/formats/nacci.py:
                                              difficulty 0 Normal / 1 Hard / 2 Nightmare, catastrophe; both CRCs redone, the
                                              file's own seeds); rd: `rd new R --save-patch ys6_NN.nacci:FIELD=V`
+{"missing": ["release\\music\\bgmdef.txt"]}  game files absent for the run (rhost --missing, rh_files.c): opens / attribute
+                                             queries / a LoadLibraryA that would find them in the game dir fail
+{"sstp_host": true}                          a virtual SSTP host (rhost --sstp-host, rhost.c): the mutex "sakura", WSOCK32's
+                                             ordinals answered in-process (127.0.0.1:9801 accepts, "SSTP/1.4 200 OK")
 ```
+**The outbox (2026-11-30):** what retail sends out of the process lands in `<run>\outbox\` — `messagebox.txt` (a
+MessageBoxA's caption, text, type), `createprocess.txt` (a refused start: the crash reporter's `config.exe -o -v"…"`),
+`sstp.txt` (the SSTP request bytes) — and its file hashes are a scenario's `"outbox"` (expected.json; `null` when nothing was
+sent: every scenario but the error paths). The error paths (`error-bgmdef`, `error-bgmdef-sstp`, `error-vorbisfile`,
+`error-cmdline`): a RuntimeError at start-up through app_main's catch (src/rterror.h RT_TRY: an SEH registration in
+retail's own slot of 0x40aa50's frame, rh_gapp.inc `rt_slot_amain`; the hook / gate nesting put back on the catch).
 A `{"common"}` with `UserProfileHere` = 1 adds `--profile-here`: rh_files.c moves the staged `appdata\FALCOM\ys6_win` to
 `user\<GetUserName>\` (`rhost`, or the `{"user"}` name) — where 0x4c72b0 looks with the flag — and back at the end, so the end
 profile is fetched and hashed as always (`profile-here`, `profile-here-sjis`).

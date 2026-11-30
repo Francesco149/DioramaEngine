@@ -15,6 +15,6 @@ static const mc_row GQUIT_ROWS[] = {
     { "gq_subst_free", 0x446fd0u, 0, 0 },    { "gq_pools_free", 0x433810u, 0, 0 },    { "gq_title_exit", 0x4984d0u, 0, 0 },
     /* app_main's failure outlets and SSTP's detection (src/gsstp.c) */
     { "sstp_running", 0x4ba200u, 0, 0 },     { "sstp_addr", 0x406150u, 0, 0 },        { "crash_report", 0x407310u, 0, 0 },
-    { "window_force_front", 0x4c7370u, 0, 0 },
+    { "window_force_front", 0x4c7370u, 0, 0 }, { "sstp_send", 0x4ba4f0u, 0, 0 },      { "sstp_post", 0x4ba240u, 0, 0 },
 };
 #define GQUIT_N ((int)(sizeof GQUIT_ROWS / sizeof *GQUIT_ROWS))

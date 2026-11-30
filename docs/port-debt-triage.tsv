@@ -23,10 +23,9 @@ crt-stdio-write	0x500462	c	_flsbuf / _write: callers are fprintf (0x408180's Gal
 crt-seh-thread	0x4fd2c7	c	as crt-seh-start, for the sound thread: only an unhandled exception
 crtm-x87	0x4fa9e0	c	the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1)
 actor-tint-range	0x452f47	b	rhost / product read the table at its VA (= retail's overread); the plain build's table is 0 past 3
-sstp-send	0x4ba4f0	a	start-up failure + [kernel] SSTPEnable=1 + an SSTP host (ukagaka mascot) running: the port answers failed → the crash reporter (gsstp.c) takes the text instead — no scenario
 se-translator-port	0x4074a0	c	the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash)
 gaudmgr-lock	0x52a840	b	plain build: atexit not registered (rhost / product: gteardown.c, hooked)
-gboot-calls	0x406210	c	Steam's connection state (Steam only: hidden in the product) and the heap touch 0x4cfc20 (NT 5 and older only)
+gboot-calls	0x4bfc80	c	the achievements query (Steam / Galaxy only: hidden in the product), the heap touch 0x4cfc20 (NT 5 and older only); the viewport / scales / triangle-list blocks: the plain build only (rhost binds the ports)
 rc-calls	0x4e7ff0	b	plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left)
 credits-calls	0x4c1230	c	Steam's leaderboard upload at the credits' end: Steam only (hidden)
 gdamage-calls	0x42a260	b	plain build (rhost: gmisc2.c particle_hit_start, hooked)
@@ -61,7 +60,7 @@ exit-script	0x490b30	b	plain build (rhost: gmisc.c GoScript ctor / init, hooked)
 save-calls	0x4c72b0	b	plain build has no refs (rhost: gsave.c / gpath.c, hooked)
 gscr-steam	0x4c00d0	c	the achievements' unlock: Steam / Galaxy flags only (hidden)
 scr-obj-calls	0x4de640	b	plain build (rhost: gcache.c, hooked)
-scr-obj-calls	0x46fb10	a	the late bosses' constructors / set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (GoBoss6..8: the Ark) are unported; the standalone stops there — no scenario yet (legs 16+)
+scr-obj-calls	0x46fb10	b	plain build: no_boss defaults (rhost / product bind the ported constructors / set-ups: gboss1..5, gboss7s / gboss8s 0x482bd0 0x48b0f0 0x482310 0x487e70, the command queue 0x48d520 — 2026-11-29 finale)
 scr-sys-calls	0x43dcb0	b	plain build (rhost: hooked)
 scr-sys-calls	0x4c00d0	c	the achievements' unlock (Steam / Galaxy only: hidden)
 scrwin-calls	0x49a0f0	b	plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked)
@@ -94,7 +93,6 @@ shop-grids	0x559960	b	plain build lacks the .data grids
 sword-table	0x558280	b	plain build lacks the .data records (game text)
 upgrade-texts	0x52d568	b	plain build lacks the .rdata texts (game text, never committed)
 rs-filter-range	0x4e1880	c	ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8)
-rterror-report	0x4c4420	a	a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario
 rs-lights-range	0x4dae80	c	a light count past the block: never
 subst-lone-lead	0x447270	c	a text ending in a lone SJIS lead byte: not in the game's data
 new-handler	0x4cfc00	b	plain build (rhost: gsystem port, hooked)

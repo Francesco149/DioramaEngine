@@ -5,8 +5,10 @@ port leaves out fires only on a fault or a throw that never happens on the produ
 raise (crt-seh-critsec), a DAZ fault on a non-SSE2 CPU (crt-seh-daz), a fault reading mapped PE headers (crt-seh-image), a
 throwing element constructor (crt-seh-vec), an unhandled exception around `main` / the sound thread (crt-seh-start /
 -thread: retail registers no `signal()` handler — no caller of the CRT's signal in functions_ida.tsv — so `_XcptFilter`
-passes every exception on, i.e. the same crash as no frame). The game's own C++ `try` / `catch` (RuntimeError) is a
-separate row: rterror-report (class a, error paths only).
+passes every exception on, i.e. the same crash as no frame). The game's own C++ `try` / `catch` (RuntimeError in
+app_main 0x40aa50) is ported (2026-11-30, rterror.h RT_TRY: a real SEH frame, throws as retail's _CxxThrowException;
+scenarios error-bgmdef / -sstp / error-vorbisfile / error-cmdline). WinMain's catch (...) and the SE translator 0x4074a0
+(se-translator rows) are what is left of the C++ EH.
 
 **Steam / Galaxy (platform-glue, platform-galaxy-eh): not worth porting now.** The product hides steam_api.dll /
 Galaxy.dll, so their glue (stats, achievements, cloud, leaderboards; ~4 KB) is unreachable in it; rhost whites the DLLs

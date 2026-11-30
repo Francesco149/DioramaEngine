@@ -98,10 +98,19 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   unported); `profile-here` / `profile-here-sjis` (UserProfileHere=1: rhost `--profile-here` stages the profile at
   `user\<name>\`). The Daylight Stone's revive was already in `leg-15` (f47784). Port fix: inv_sqrt 0x4e2e10's errno (EDOM on a
   negative / NaN input, as __CIsqrt's _87except; galba-roa-hard). Gates: see the gate record.
-- ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
-  send 0x4ba4f0. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the transition draw, the re-hooks,
-  funcid 278, the credits' start / end, the crash reporter; Lanaluna's summons on Hard under ½ HP (the `||`'s other side:
-  Nightmare short-circuits it) and kind 71.
+- ✅ The error paths (2026-11-30): app_main's catch (RuntimeError / std::bad_alloc, 0x40aa50) ported — `src/rterror.h`
+  RT_TRY: a real SEH frame in retail's own slot of 0x40aa50's frame, rt_throw = retail's `_CxxThrowException` 0x4f69fe
+  (RuntimeError's throw info 0x54dbc0), RtlUnwind for retail's frames, port unwind actions (app_init's two inis, the music
+  table's File), the host's nesting put back, `__NLG_Destination` as retail's catch leaves it; SSTP's send 0x4ba4f0 / 0x4ba240
+  (quirk #88). rhost: `{"missing"}`, a virtual SSTP host `{"sstp_host"}`, the outbox (MessageBoxA / refused CreateProcessA /
+  the SSTP request → expected.json `"outbox"`). Scenarios `error-bgmdef`, `error-bgmdef-sstp`, `error-vorbisfile`,
+  `error-cmdline`: hybrid = pure, standalone PASS. PORT-DEBT rterror-report / sstp-send retired; scr-obj-calls 0x46fb10
+  re-classed b (its bosses are all ported since the finale: the plain build's defaults only) — class (a) is empty. Not
+  reached: a throw mid-game (the other throw sites read archive data: only corrupt data), a std::bad_alloc, the config
+  tool's open window (0x407310's atom path), a rethrow through retail's STL catch (...) blocks (rterror.c rt_cxx_kind).
+- ☐ Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the transition draw, the re-hooks, funcid 278, the
+  credits' start / end; Lanaluna's summons on Hard under ½ HP (the `||`'s other side: Nightmare short-circuits it) and
+  kind 71.
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

@@ -1,0 +1,10 @@
+# A RuntimeError from the sound start-up (PORT-DEBT rterror-report): [audio] UseWuVorbis = 0 and
+# release\programs\vorbisfile.dll missing — 0x4ede50's LoadLibraryA("vorbisfile.dll") (cwd release\programs) fails → the
+# cwd put back, RuntimeError audioss_ogg.cpp:56 "failed: load vorbisfile.dll" → app_main's catch → the shutdown → the crash
+# reporter (refused) → MessageBoxA → ExitProcess
+{"meta": {"edition": "dx9"}}
+{"savefile": "@fresh"}
+{"ini": {"audio": {"UseWuVorbis": 0}}}
+{"missing": ["release\\programs\\vorbisfile.dll"]}
+{"frame": 0, "keys": []}
+{"end": 600}

@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2465 functions / 917,844 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.72% of bytes); 1616 with an rhost hook.
+**2468 functions / 918,915 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.83% of bytes); 1616 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x40a2a0` | `CompositeElem52___CompositeElem52_40A2A0` | 117 | `gini_free` | src/ginifile.c, src/ginifile.h |
 | `0x40a320` | `app_init_40A320` | 1274 | `app_init` | src/gapp.c, src/gapp.h |
 | `0x40a820` | `sub_40A820` | 547 |  | src/gquit.c, src/gquit.h |
-| `0x40aa50` | `app_main_40AA50` | 377 | `app_main` | src/gapp.c, src/gapp.h |
+| `0x40aa50` | `app_main_40AA50` | 377 | `app_main` | src/gapp.c, src/gapp.h, src/rterror.h |
 | `0x40abd0` | `sub_40ABD0` | 16 | `app_main_try` | src/gapp.c, src/gapp.h |
 | `0x40abe0` | `WinMain_40ABE0` | 195 | `app_winmain` | src/gapp.c, src/gapp.h |
 | `0x40ad10` | `sub_40AD10` | 15 | `gd_post_init` | src/gdevice.c, src/gdevice.h |
@@ -1408,6 +1408,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b9ff0` | `sub_4B9FF0` | 30 |  | src/gxx.c, src/gxx.h |
 | `0x4ba010` | `sub_4BA010` | 481 | `mirror_pass` | src/gboss2.c, src/gboss2.h |
 | `0x4ba200` | `sub_4BA200` | 58 |  | src/gsstp.c, src/gsstp.h |
+| `0x4ba240` | `sub_4BA240` | 688 |  | src/gsstp.c, src/gsstp.h |
+| `0x4ba4f0` | `SSTPConnect_4BA4F0` | 307 |  | src/gsstp.c, src/gsstp.h |
 | `0x4ba630` | `Obj4BA630__Free_4BA630` | 28 |  | src/gquit.c, src/gquit.h |
 | `0x4ba650` | `sub_4BA650` | 258 | `sl2_load` | src/gmisc2.c, src/gmisc2.h |
 | `0x4ba760` | `sub_4BA760` | 252 | `locus_key` | src/glocus.c, src/glocus.h |
@@ -2008,6 +2010,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f6600` | `_memcpy` | 869 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4f6966` | `__cfltcvt_init` | 96 |  | src/crt_stdio.c, src/crt_stdio.h |
 | `0x4f69db` | `__fpmath` | 35 |  | src/crt_core.h, src/crt_start.c |
+| `0x4f69fe` | `__CxxThrowException@8` | 76 |  | src/rterror.c, src/rterror.h |
 | `0x4f6a50` | `_memset` | 122 |  | src/crt_core.h, src/crt_mem.c |
 | `0x4f6ad0` | `__ftol2_sse` | 171 |  | src/crt.h |
 | `0x4f6bab` | `_atol` | 22 |  | src/crt_ctype.c, src/crt_locale.h |

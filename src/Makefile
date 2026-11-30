@@ -16,7 +16,7 @@ CFLAGS  ?= -std=gnu11 -O2 -g -march=i686 -mfpmath=387 \
            -MMD -MP
 LDFLAGS ?= -static-libgcc -Wl,--large-address-aware
 LIBS    ?= -ld3d9 -ld3dx9_43 -ldinput8 -ldxguid -ldsound -lwinmm -lole32 -loleaut32 \
-           -lgdi32 -luser32 -lkernel32 -ladvapi32 -lshell32 -limm32
+           -lgdi32 -luser32 -lkernel32 -ladvapi32 -lshell32 -limm32 -lws2_32
 
 SRCS      := $(wildcard *.c)
 B         := ../build/obj

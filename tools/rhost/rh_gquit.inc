@@ -58,6 +58,9 @@ static void gsstp_bind(void)
     GS_IAT(open_mutex, 0x52b154u); GS_IAT(close, 0x52b240u); GS_IAT(find, 0x52b304u); GS_IAT(create, 0x52b23cu);
     GS_IAT(atom_add, 0x52b244u); GS_IAT(send, 0x52b300u); GS_IAT(atom_del, 0x52b298u); GS_IAT(fg_get, 0x52b374u);
     GS_IAT(thread_of, 0x52b370u); GS_IAT(attach, 0x52b36cu); GS_IAT(spi, 0x52b368u); GS_IAT(fg_set, 0x52b360u);
+    GS_IAT(ws_startup, 0x52b3d4u); GS_IAT(ws_cleanup, 0x52b3d8u); GS_IAT(ws_socket, 0x52b3dcu); GS_IAT(ws_inet_addr, 0x52b3e0u);
+    GS_IAT(ws_gethost, 0x52b3bcu); GS_IAT(ws_htons, 0x52b3d0u); GS_IAT(ws_connect, 0x52b3ccu); GS_IAT(ws_send, 0x52b3e4u);
+    GS_IAT(ws_recv, 0x52b3c4u); GS_IAT(ws_shutdown, 0x52b3c0u); GS_IAT(ws_close, 0x52b3c8u);
 #undef GS_IAT
 }
 static void gquit_bind(void)
@@ -144,6 +147,8 @@ static void rep_gquit(hframe *f)
     case 0x406150u: f->r_eax = sstp_addr(); break;
     case 0x407310u: f->r_eax = (f->r_eax & ~0xffu) | crash_report((const char *)P(0)); break;
     case 0x4c7370u: window_force_front((HWND)P(0)); break;
+    case 0x4ba4f0u: f->r_eax = U(sstp_send((const char *)P(0))); break;
+    case 0x4ba240u: f->r_eax = U(sstp_post((const char *)P(0), (uint16_t)a[1], (const char *)P(2), (const char *)P(3), (const char *)P(4))); break;
     default: rh_fatal("rep_gquit: no row %08x", f->h->va);
     }
 #undef CTX

@@ -942,3 +942,13 @@ engine's defaults: fullscreen), the shutdown's write-back and every save fail �
 the same imports. Evidence: scenarios `profile-sjis` (932: field-menus' play, saves byte-identical to field-menus'),
 `profile-latin1`, `profile-sjis-1252` (the directory walk's `CreateDirectoryA` calls all fail 123, the ini read fails 123),
 rhost `--acp` / `--user-hex` (tools/rhost/README.md "A user name / code page").
+
+## 88. SSTP's report loses its "\h\s0" prefix; a 1 KiB script or a 200-byte reply lands on the /GS cookie
+`0x4ba4f0` (SSTP's send of app_main's failure text) copies `"\h\s0"` (.rdata 0x535430: SakuraScript "main character,
+surface 0") into its 1 KiB script buffer, then escapes the text into the same buffer from index **0**, so the prefix is
+always overwritten: the mascot gets the bare text (`\r` `\n` `\t` `\\` escaped) + `\e`. The loop stops at index 0x3ff and
+writes the terminator there — an escape at 0x3fe ends at 0x400, the stack cookie's first byte. `0x4ba240` NUL-terminates
+each `recv` piece at `buf[n]` with a 200-byte buffer: a 200-byte piece writes past it onto its cookie. Both cookies would
+fail the check (`__security_check_cookie` → the CRT's report): a text near 1 KiB with escapes, or a host replying 200+
+bytes in one piece. Evidence: scenario `error-bgmdef-sstp` (outbox `sstp.txt`: `Script: Couldn't open file.(80ff0009h)\r\n
+->release\\music\\bgmdef.txt\ng_sound.cpp(34)\n\e`); the port keeps a 0x401-byte buffer and skips the 200th byte's NUL.

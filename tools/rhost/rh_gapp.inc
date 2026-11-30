@@ -9,6 +9,7 @@
  *            0x4090c6 → 0x4cc2f0 − 0x80 (1), 0x4090d7 / 0x4090e8 → 0x4c8f10 − 0x88 (2). The window's messages during
  *            CreateWindowExA reach the procedure's port nested (rh_gwndproc.inc: off retail's stack). */
 #include "gapp.h"
+#include "rterror.h"
 static long g_apg[16];
 static uint32_t ap_sp(int k, int kind, uint32_t depth, uint32_t n, const char *what)
 {
@@ -182,8 +183,31 @@ static char *b_wm_locale(int cat, const char *l) { g_aig[50]++; const uint32_t a
 static int32_t b_wm_main_dbg(HINSTANCE h) { g_aig[51]++; const uint32_t a[1] = { A(h) }; return (int32_t)gate_call(0x40aa50u, AI_SP(12, GC_WINMAIN, 0x28, 1, "0x40ac26 → 0x40aa50"), 0, a, 1); }
 static void *b_wm_se(void *fn) { g_aig[52]++; const uint32_t a[1] = { A(fn) }; return (void *)(uintptr_t)gate_call(0x4f90aeu, AI_SP(12, GC_WINMAIN, 0x28, 1, "0x40ac47 → 0x4f90ae"), 0, a, 1); }
 static int32_t b_wm_main_try(HINSTANCE h) { g_aig[53]++; const uint32_t a[1] = { A(h) }; return (int32_t)gate_call(0x40aa50u, wm_try_e("0x40abd5 → 0x40aa50") - 8u + 4u, 0, a, 1); }
+/* app_main's catch (rterror.h RT_TRY): its SEH registration where retail's own is — 0x40aa50's [ebp−0xc] = entry − 0x10, on
+ * retail's stack above every gated callee (RtlUnwind refuses a target below the frames it unwinds; the hook stack is below
+ * retail's) — and the hook / gate nesting a throw from below leaves behind: the hook frames, the hook stack's top, the
+ * gate contexts, put back on the catch's longjmp (the gates' own stack switches end with the frames they were in) */
+static void **rt_slot_amain(void)
+{
+    if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_AMAIN) rh_fatal("rt catch: the try outside 0x40aa50 (context %d)", g_gc_n ? g_gc_kind[g_gc_n - 1] : -1);
+    return (void **)(uintptr_t)(g_gc_esp[g_gc_n - 1] - 0x10u);
+}
+static long g_rt_caught;
+static void rt_host_save(uint32_t *s) { s[0] = (uint32_t)g_hd; s[1] = g_hook_top; s[2] = (uint32_t)g_gc_n; }
+static void rt_host_restore(const uint32_t *s)
+{
+    for (int i = (int)s[0]; i < g_hd; i++) { free(g_hf[i].buf); g_hf[i].buf = NULL; }
+    g_hd = (int)s[0]; g_hook_top = s[1]; g_gc_n = (int)s[2];
+}
+static void rt_host_caught(int k)
+{
+    g_rt_caught++;
+    rh_log("rt catch: app_main caught a %s (frame %u)\n", k == 1 ? "RuntimeError" : "std::bad_alloc", g_frame);
+}
 static void gapp_init_bind(void)
 {
+    g_rt_catch_host.slot = rt_slot_amain; g_rt_catch_host.save = rt_host_save; g_rt_catch_host.restore = rt_host_restore;
+    g_rt_catch_host.nlg = (uint32_t *)(uintptr_t)0x56d414u; g_rt_catch_host.caught = rt_host_caught;   /* __NLG_Destination + 4 */
     gapp_init_calls *c = &g_gapp_init_calls;
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
     c->co_init = IAT(__typeof__(*c->co_init), 0x52b474u);

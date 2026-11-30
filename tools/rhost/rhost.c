@@ -25,6 +25,7 @@
  *   input   fake DirectInput8 keyboard fed by the trace (rh_dinput.c); a virtual pad only when the trace declares one
  *   sound   fake DirectSound8, play cursors on the virtual clock, silent (rh_sound.c)
  * Output: <rundir>\rhost.log; last line "RESULT ..." (key=value, parsed by rhost.py). */
+#include <winsock2.h>
 #include "rhost.h"
 
 #ifdef RHOST_PERTURB_LAYOUT
@@ -344,10 +345,82 @@ static int WINAPI my_MultiByteToWideChar(UINT cp, DWORD fl, LPCCH m, int nm, LPW
  * runs and a human playing the real game must not collide) */
 static HANDLE WINAPI my_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
 { (void)name; HANDLE h = CreateMutexA(sa, own, NULL); SetLastError(0); return h; }
-static HANDLE WINAPI my_OpenMutexA(DWORD a, BOOL i, LPCSTR n) { (void)a; (void)i; (void)n; SetLastError(ERROR_FILE_NOT_FOUND); return NULL; }
+/* --sstp-host: the SSTP host's mutex "sakura" exists (SSTP's detection 0x4ba200 and its send 0x4ba240 find it; the handle: a
+ * fresh unnamed event, only ever closed); else every named mutex is absent */
+static HANDLE WINAPI my_OpenMutexA(DWORD a, BOOL i, LPCSTR n)
+{
+    (void)a; (void)i;
+    if (O.sstp_host && n && !strcmp(n, "sakura")) { rh_log("OpenMutexA(sakura): the virtual SSTP host (frame %u)\n", g_frame); return CreateEventA(NULL, TRUE, FALSE, NULL); }
+    SetLastError(ERROR_FILE_NOT_FOUND); return NULL;
+}
 static HWND WINAPI my_FindWindowA(LPCSTR c, LPCSTR t) { (void)c; (void)t; return NULL; }
+/* what retail sends out of the process (the error report's MessageBoxA, a refused process start, the SSTP request): appended
+ * to <rundir>\outbox\<name> — rhost.py fetches the dir, its hashes are a scenario's "outbox" (expected.json) */
+void rh_outbox(const char *name, const void *data, size_t n)
+{
+    char p[MAX_PATH];
+    snprintf(p, sizeof p, "%s\\outbox", O.rundir);
+    CreateDirectoryA(p, NULL);
+    snprintf(p, sizeof p, "%s\\outbox\\%s", O.rundir, name);
+    FILE *f = fopen(p, "ab");
+    if (!f) rh_fatal("outbox: cannot write %s", p);
+    fwrite(data, 1, n, f);
+    fclose(f);
+}
+static void outbox_line(const char *name, const char *a, const char *b)
+{
+    rh_outbox(name, a, strlen(a));
+    rh_outbox(name, "\n", 1);
+    if (b) { rh_outbox(name, b, strlen(b)); rh_outbox(name, "\n", 1); }
+}
 static int WINAPI my_MessageBoxA(HWND h, LPCSTR text, LPCSTR cap, UINT t)
-{ (void)h; (void)t; rh_log("MessageBoxA [%s] %s (frame %u)\n", cap ? cap : "", text ? text : "", g_frame); return IDOK; }
+{
+    (void)h;
+    rh_log("MessageBoxA [%s] %s (frame %u)\n", cap ? cap : "", text ? text : "", g_frame);
+    char k[64]; snprintf(k, sizeof k, "type %08x", (unsigned)t);
+    outbox_line("messagebox.txt", cap ? cap : "(null)", text ? text : "(null)");
+    outbox_line("messagebox.txt", k, NULL);
+    return IDOK;
+}
+/* --sstp-host: WSOCK32 (retail imports it by ordinal) — one virtual socket; a connect to 127.0.0.1:9801 succeeds, what is
+ * sent is kept (outbox\sstp.txt), the reply is "SSTP/1.4 200 OK" then the end; nothing reaches the network */
+#define RH_SOCK 0x5354u
+static int g_sock_rx;
+static int WINAPI ws_startup(WORD v, LPWSADATA d) { if (d) { memset(d, 0, sizeof *d); d->wVersion = v; d->wHighVersion = 0x0202; } rh_log("WSAStartup(%04x) (frame %u)\n", v, g_frame); return 0; }
+static int WINAPI ws_cleanup(void) { return 0; }
+static SOCKET WINAPI ws_socket(int af, int type, int proto) { rh_log("socket(%d, %d, %d)\n", af, type, proto); g_sock_rx = 0; return RH_SOCK; }
+static unsigned long WINAPI ws_inet_addr(const char *cp) { return cp && !strcmp(cp, "127.0.0.1") ? 0x0100007fu : INADDR_NONE; }
+static struct hostent *WINAPI ws_gethost(const char *n) { rh_log("gethostbyname(%s): none\n", n ? n : ""); return NULL; }
+static u_short WINAPI ws_htons(u_short v) { return (u_short)(v << 8 | v >> 8); }
+static int WINAPI ws_connect(SOCKET s, const struct sockaddr *a, int n)
+{
+    const struct sockaddr_in *i = (const struct sockaddr_in *)a;
+    const int ok = s == RH_SOCK && n == 16 && i->sin_family == 2 && i->sin_addr.s_addr == 0x0100007fu && i->sin_port == ws_htons(9801);
+    rh_log("connect(%08lx:%u) = %s\n", (unsigned long)i->sin_addr.s_addr, ws_htons(i->sin_port), ok ? "the SSTP host" : "refused");
+    return ok ? 0 : SOCKET_ERROR;
+}
+static int WINAPI ws_send(SOCKET s, const char *b, int n, int fl) { (void)s; (void)fl; rh_outbox("sstp.txt", b, (size_t)n); rh_log("send: %d bytes to the SSTP host\n", n); return n; }
+static int WINAPI ws_recv(SOCKET s, char *b, int n, int fl)
+{
+    (void)s; (void)fl;
+    static const char r[] = "SSTP/1.4 200 OK\r\nCharset: SJIS\r\n\r\n";
+    if (g_sock_rx) return 0;
+    g_sock_rx = 1;
+    const int k = (int)sizeof r - 1 < n ? (int)sizeof r - 1 : n;
+    memcpy(b, r, (size_t)k);
+    return k;
+}
+static int WINAPI ws_shutdown(SOCKET s, int how) { (void)s; (void)how; return 0; }
+static int WINAPI ws_close(SOCKET s) { (void)s; return 0; }
+static void sstp_host_install(void)
+{
+    static const struct { int ord; void *fn; } t[] = {
+        { 115, ws_startup }, { 116, ws_cleanup }, { 23, ws_socket }, { 10, ws_inet_addr }, { 52, ws_gethost }, { 9, ws_htons },
+        { 4, ws_connect }, { 19, ws_send }, { 16, ws_recv }, { 22, ws_shutdown }, { 3, ws_close } };
+    for (size_t k = 0; k < sizeof t / sizeof *t; k++)
+        if (!iat_override_ord("WSOCK32.dll", t[k].ord, t[k].fn)) rh_fatal("--sstp-host: no WSOCK32 ordinal %d import", t[k].ord);
+    rh_log("sstp: the virtual SSTP host (mutex \"sakura\", 127.0.0.1:9801)\n");
+}
 /* registry: a fresh machine — every key absent (D3D LoadDebugRuntime probe, …) */
 static LONG WINAPI my_RegOpenKeyExA(HKEY k, LPCSTR sub, DWORD o, REGSAM s, PHKEY out)
 { (void)k; (void)o; (void)s; if (out) *out = NULL; rh_log("registry: RegOpenKeyExA(%s) -> not found\n", sub ? sub : ""); return ERROR_FILE_NOT_FOUND; }
@@ -363,7 +436,9 @@ static BOOL WINAPI my_CreateProcessA(LPCSTR a, LPSTR c, LPSECURITY_ATTRIBUTES p,
         rh_log("CreateProcessA(%s): emulated (frame %u)\n", c, g_frame);
         return TRUE;
     }
-    (void)a; (void)p; (void)t; (void)i; (void)f; (void)e; (void)d; (void)si; (void)pi; rh_log("CreateProcessA(%s) refused (frame %u)\n", c ? c : "", g_frame); SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
+    (void)p; (void)t; (void)i; (void)f; (void)e; (void)d; (void)si; (void)pi; rh_log("CreateProcessA(%s) refused (frame %u)\n", c ? c : "", g_frame);
+    outbox_line("createprocess.txt", a ? a : "(null)", c ? c : "(null)");   /* the crash reporter's config.exe -o -v"…" */
+    SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
 
 /* COM (DirectShow movie playback, FUN_00425d80 / Object_425A10): logged, passed through */
 static HRESULT WINAPI my_CoCreateInstance(REFCLSID c, LPUNKNOWN o, DWORD ctx, REFIID i, LPVOID *out)
@@ -974,6 +1049,8 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--cmdline-hex")) O.cmdline_hex = ARG();
         else if (!strcmp(a, "--acp")) O.acp = (uint32_t)strtoul(ARG(), NULL, 0);
         else if (!strcmp(a, "--profile-here")) O.profile_here = 1;
+        else if (!strcmp(a, "--missing")) { if (O.n_missing == 16) rh_fatal("--missing: at most 16"); O.missing[O.n_missing++] = ARG(); }
+        else if (!strcmp(a, "--sstp-host")) O.sstp_host = 1;
         else if (!strcmp(a, "--user-hex")) O.user_hex = ARG();
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
@@ -1191,6 +1268,7 @@ int main(int argc, char **argv)
     }
     iat_override("CreateMutexA", my_CreateMutexA);
     iat_override("OpenMutexA", my_OpenMutexA);
+    if (O.sstp_host) sstp_host_install();
     iat_override("FindWindowA", my_FindWindowA);
     iat_override("MessageBoxA", my_MessageBoxA);
     iat_override("RegOpenKeyExA", my_RegOpenKeyExA);

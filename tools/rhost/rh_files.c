@@ -390,6 +390,14 @@ static HMODULE WINAPI my_LoadLibraryA(LPCSTR name)
         return h;
     }
     char buf[MAX_PATH];
+    if (b && O.n_missing) {   /* --missing: a module whose search would find it in the game dir (the cwd, or a path) */
+        char full[MAX_PATH], rel[MAX_PATH];
+        if (GetFullPathNameA(name, sizeof full, full, NULL) && game_rel(full, rel, sizeof rel) && is_white(rel)) {
+            rh_log("LoadLibraryA(%s): %s missing\n", name, rel);
+            SetLastError(ERROR_MOD_NOT_FOUND);
+            return NULL;
+        }
+    }
     /* a bare module name is a system search, not a path: only paths go through the overlay */
     const char *q = name && (strchr(name, '\\') || strchr(name, '/')) ? resolve(name, 0, 0, buf, sizeof buf) : name;
     HMODULE h = LoadLibraryA(q);
@@ -442,6 +450,11 @@ void rh_files_install(void)
         char hx[800] = ""; size_t o = 0;
         for (const unsigned char *c = (const unsigned char *)ua; *c && o + 5 < sizeof hx; c++) o += (size_t)snprintf(hx + o, sizeof hx - o, "%02x", *c);
         rh_log("overlay: W calls in code page %u; user %s (UTF-8) = %s in it (%s)\n", g_cp, u8, hx, strchr(ua, '?') ? "lossy: '?'" : "lossless");
+    }
+    for (int i = 0; i < O.n_missing; i++) {   /* --missing: absent for this run (as on an install without them) */
+        if (g_nwhite == 64) rh_fatal("--missing: the white list is full");
+        snprintf(g_white[g_nwhite++], sizeof g_white[0], "%s", O.missing[i]);
+        rh_log("overlay: %s missing (whited out)\n", O.missing[i]);
     }
     iat_override("CreateFileA", my_CreateFileA);
     iat_override("GetFileAttributesA", my_GetFileAttributesA);

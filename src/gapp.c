@@ -131,6 +131,7 @@ int32_t app_window(cini *f)
 #include "rdevice.h"
 #include "system.h"
 #include "gquit.h"
+#include "rterror.h"
 #include <mbstring.h>
 #include <locale.h>
 #include <stdio.h>
@@ -143,13 +144,10 @@ static void *s_no_cloud;
 gapp_init_refs g_gapp_init = { s_basedir, &s_here, &s_lang, &s_mutex, &s_no_cloud, &s_no_cloud, &rcursor_obj, NULL, &s_hinst, &s_in_pump,
                                &s_quitting, &s_sstp };
 
-/* PORT-DEBT(sstp-send, stub, 0x4ba4f0): SSTP's send of a start-up failure text (0x4ba4f0 → 0x4ba240: Winsock to the
- * mascot at 0x56ec8c:9801; only with [kernel] SSTPEnable and an SSTP host running) is not ported — the port answers failed
- * (−1: the crash reporter 0x407310, gsstp.c, takes the text). The port's own build: no clouds (their config syncs never run) */
+/* the port's own build: no clouds (their config syncs never run) */
 static void platform(void) { platform_startup(); }   /* 0x408180 (gplatform.c) */
 static uint8_t no_cloud_has(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; return 0; }
 static void no_cloud_get(void *o, uint32_t slot, const char *n) { (void)o; (void)slot; (void)n; }
-static int32_t no_sstp_send(const char *t) { (void)t; return -1; }
 static void tables(void) { game_tables_init(); }
 static int32_t save_path(char *o, uint8_t h) { return user_save_path(o, h); }
 static int32_t engine(void *f, char *err) { return engine_config(f, err); }
@@ -167,7 +165,7 @@ gapp_init_calls g_gapp_init_calls = {
     no_cloud_has, no_cloud_get, app_window, engine, rd_aspect, rs_clear, scene_flag_set, game_cfg, ime_attach, tables,
     cursor_scale, flash_layout, gini_free,
     system_startup, GetCurrentProcess, SetProcessWorkingSetSize, app_init, gd_post_init, SleepEx, app_pump, gq_shutdown,
-    no_sstp_send, crash_report, MessageBoxA,
+    sstp_send, crash_report, MessageBoxA,
     p_locale, IsDebuggerPresent, app_main, no_se_translator, NULL, app_main,
 };
 
@@ -197,6 +195,8 @@ static const char *const s_here_doc[2][2] = {
  * the pools, the IME off; the clouds' config.ini / ys6_win.ini fetched (when they have them); the window, the engine config
  * (0x406960: err), the aspect, a black clear + an empty scene presented, the scene flag, the game config (259), the IME
  * context, the tables, the cursor's scale, the fade strip's layout. Both inis destroyed on the way out; EAX the last step's */
+static void unw_c_free(void *f) { g_gapp_init_calls.c_free(f); }   /* app_init's unwind map: state 0 / 1 → 0x40a2a0 */
+static void unw_y_free(void *f) { g_gapp_init_calls.y_free(f); }
 int32_t app_init(char *err)
 {
     const gapp_init_calls *C = &g_gapp_init_calls;
@@ -211,6 +211,8 @@ int32_t app_init(char *err)
     strcpy((char *)C->rchr((const unsigned char *)path, '\\') + 1, "common.ini");
     cini common;
     C->c_init(&common, path);
+    rt_unwind u;
+    rt_unwind_push(&u, unw_c_free, &common);                          /* state 0 (0x40a3f9) */
     C->c_load(&common);
     C->c_basedir(&common, "BaseDir", R->basedir, 260, 0);
     int32_t here = 0;
@@ -227,11 +229,13 @@ int32_t app_init(char *err)
         *R->profile_here = here != 0;
     }
     if (R->basedir[0]) C->cwd(R->basedir);
+    rt_unwind_pop(&u);                                                /* state −1 (0x40a527) */
     C->c_free(&common);
     C->save_path(prof, *R->profile_here);
     strcat(prof, "ys6_win.ini");
     cini y;
     C->y_init(&y, prof);
+    rt_unwind_push(&u, unw_y_free, &y);                               /* state 1 (0x40a593) */
     C->y_load(&y);
     int32_t ver = 0;
     C->y_ver(&y, "IniVersion", &ver);
@@ -239,6 +243,7 @@ int32_t app_init(char *err)
     HWND other = C->find("Falcom", NULL);
     if (other) {
         if (C->iconic(other)) C->show(other, SW_RESTORE);
+        rt_unwind_pop(&u);                                            /* state −1 (0x40a5fb) */
         C->y_free_other(&y);
         return (int32_t)0x80004005;
     }
@@ -248,6 +253,7 @@ int32_t app_init(char *err)
     if (!nomutex) {
         *R->mutex = C->mutex_new(NULL, TRUE, "MutexYs6Game");
         if (!*R->mutex || C->last_error() == ERROR_ALREADY_EXISTS) {
+            rt_unwind_pop(&u);
             C->y_free_other(&y);
             return (int32_t)0x80004005;
         }
@@ -279,14 +285,17 @@ int32_t app_init(char *err)
             C->flash(R->flash);
         }
     }
+    rt_unwind_pop(&u);                                                /* state −1 (0x40a7dd) */
     C->y_free(&y);
     return r;
 }
 
-/* FUN_0040aa50: the instance; the system (a 10 MiB scratch block); NT 6+: the working set 32 / 128 MiB; the app init (its
- * failure text into err — retail's catch of a RuntimeError: the port's rt_throw handler), the device's post-init, a 500 ms
- * alertable sleep, the pump (0x5db114 set meanwhile), 0x56ed8d set, the shutdown (0x40a820); a failure text: SSTP's (when
- * connected; failed) or the crash reporter's (0x407310; declined) or a MessageBoxA */
+/* FUN_0040aa50: the instance; then, inside the try (state 0): the system (a 10 MiB scratch block); NT 6+: the working set
+ * 32 / 128 MiB; the app init (its failure text into err), the device's post-init, a 500 ms alertable sleep, the pump (0x5db114
+ * set meanwhile), 0x56ed8d set. A RuntimeError thrown anywhere in it: its text into err (catch 0x40ab91), a std::bad_alloc:
+ * nothing (0x40abbc) — both resume past the try (0x40ab19, 0x56ed8d not set): RT_TRY (rterror.h). Then 0x5db114 cleared, the
+ * shutdown (0x40a820); a failure text: SSTP's (when connected; failed) or the crash reporter's (0x407310; declined) or a
+ * MessageBoxA */
 int32_t app_main(HINSTANCE hinst)
 {
     const gapp_init_calls *C = &g_gapp_init_calls;
@@ -294,15 +303,21 @@ int32_t app_main(HINSTANCE hinst)
     char err[512];
     *R->hinst = hinst;
     memset(err, 0, sizeof err);
-    C->startup(0xa00000);
-    if (*g_system.os_index >= 0xB) C->ws_set(C->process(), 0x2000000, 0x8000000);
-    *R->in_pump = 0;
-    C->init(err);
-    C->post_init();
-    C->sleep(500, TRUE);
-    *R->in_pump = 1;
-    C->pump();
-    *R->quitting = 1;
+    rt_catch c;
+    if (RT_TRY(&c, err, 0x40abb7u, 0x40ab19u)) {   /* the two catches' continuations (retail: 0x40ab91 → 0x40abb7, 0x40abbc) */
+        C->startup(0xa00000);
+        if (*g_system.os_index >= 0xB) C->ws_set(C->process(), 0x2000000, 0x8000000);
+        *R->in_pump = 0;
+        C->init(err);
+        C->post_init();
+        C->sleep(500, TRUE);
+        *R->in_pump = 1;
+        C->pump();
+        *R->quitting = 1;
+    }
+    rt_try_leave(&c);
+    C = &g_gapp_init_calls;
+    R = &g_gapp_init;
     *R->in_pump = 0;
     C->shutdown();
     if (err[0] && (!*R->sstp || C->sstp_send(err) < 0) && !C->report(err))

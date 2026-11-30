@@ -175,14 +175,15 @@ def ensure_staged():
 def trace_header(tr):
     """a trace's header objects → {savefile, edition, inputs: refs or None; ini: {section: {key: value}}}"""
     h = {"savefile": None, "edition": None, "inputs": None, "ini": {}, "cmdline": None, "user": None, "headless": None,
-         "common": None, "profile_copy": None, "save_patch": None}
+         "common": None, "profile_copy": None, "save_patch": None, "missing": None, "sstp_host": None}
     for line in open(tr):
         line = line.strip()
         if not line.startswith("{") or is_event(line):
             continue
         o = json.loads(line)
         h["edition"] = (o.get("meta") or {}).get("edition") or h["edition"]
-        for k in ("savefile", "inputs", "edition", "cmdline", "user", "headless", "common", "profile_copy", "save_patch"):
+        for k in ("savefile", "inputs", "edition", "cmdline", "user", "headless", "common", "profile_copy", "save_patch",
+                  "missing", "sstp_host"):
             h[k] = o.get(k, h[k])
         for sec, kv in (o.get("ini") or {}).items():
             h["ini"].setdefault(sec, {}).update(kv)
@@ -394,6 +395,10 @@ def scenario_args(th):
         args += ["--acp", str(int(u["acp"]))]
     if th.get("headless"):
         args += ["--headless"]
+    for rel in th.get("missing") or ():   # {"missing": ["release\\music\\bgmdef.txt"]}: absent for the run (rh_files.c)
+        args += ["--missing", rel]
+    if th.get("sstp_host"):   # {"sstp_host": true}: a virtual SSTP host — the mutex + 127.0.0.1:9801 (rh_handles.c)
+        args += ["--sstp-host"]
     if str((th.get("common") or {}).get("UserProfileHere", "0")).strip().strip('"') not in ("", "0"):
         args += ["--profile-here"]   # the staged profile where retail looks with UserProfileHere=1 (rh_files.c)
     return args
@@ -515,9 +520,13 @@ def run_batch(a, runs, tag, fetch=("rhost.log",)):
         scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/appdata", os.path.join(bdir, name, "appdata_end"), recursive=True, check=False)
         # the screenshots retail handed to config.exe (Print Screen 0x430410; rh_handles.c rh_config_shot writes them)
         scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/screenshot", os.path.join(bdir, name, "screenshot_end"), recursive=True, check=False)
+        # what retail sent out of the process (rhost keeps it: the SSTP request, a MessageBoxA's text, a refused
+        # CreateProcessA's command line — the error report's paths, PORT-DEBT rterror-report / sstp-send)
+        scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/outbox", os.path.join(bdir, name, "outbox_end"), recursive=True, check=False)
         if name in results:
             results[name]["profile"] = profile_hashes(os.path.join(bdir, name, END_PROFILE_REL))
             results[name]["screenshots"] = profile_hashes(os.path.join(bdir, name, "screenshot_end")) or None
+            results[name]["outbox"] = profile_hashes(os.path.join(bdir, name, "outbox_end")) or None
     print(f"[batch {batch}: {len(runs)} run(s) in {time.time() - t0:.1f}s (-j{a.jobs}) → {bdir}]")
     return batch, bdir, results, out
 
@@ -640,7 +649,8 @@ def cmd_det(a):
 
 
 # a scenario's expected outcome (expected.json): end frame, RNG position, state hash, D3D stream, AppData profile, screenshots
-EXPECTED_KEYS = ("frame", "mt", "state_sem", "d3d", "profile", "screenshots")   # screenshots: None unless retail took one
+EXPECTED_KEYS = ("frame", "mt", "state_sem", "d3d", "profile", "screenshots", "outbox")   # screenshots / outbox: None unless
+# retail took one / sent something out (an error report's MessageBoxA / SSTP request / refused config.exe start)
 
 
 def cmd_corpus(a):

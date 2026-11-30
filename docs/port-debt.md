@@ -5,16 +5,12 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**96 open debts** — stub 66, simplified 27, hardcode 1, scaffold 2
+**94 open debts** — stub 64, simplified 27, hardcode 1, scaffold 2
 
-Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 3 (affects the standalone / hybrid on a reachable path), **b** 53 (the port's own legacy build only), **c** 39 (unreachable in the shipped product, or cosmetic), **untriaged** 1
+Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 0 (affects the standalone / hybrid on a reachable path), **b** 54 (the port's own legacy build only), **c** 40 (unreachable in the shipped product, or cosmetic)
 
 | class | tag | kind | retail | where | what's missing | path (who reaches it) — coverage |
 |---|---|---|---|---|---|---|
-| ? | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:121 | the achievements query (0x4bfc80), the |  |
-| a | `sstp-send` | stub | `0x4ba4f0` | src/gapp.c:146 | SSTP's send of a start-up failure text (0x4ba4f0 → 0x4ba240: Winsock to the | start-up failure + [kernel] SSTPEnable=1 + an SSTP host (ukagaka mascot) running: the port answers failed → the crash reporter (gsstp.c) takes the text instead — no scenario |
-| a | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | the late bosses' constructors / set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (GoBoss6..8: the Ark) are unported; the standalone stops there — no scenario yet (legs 16+) |
-| a | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not | a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario |
 | b | `engine-ini` | simplified | `0x4068e0` | src/app.c:136 | SSTPEnable, HighResoText | app.c's shell only (rhost / product: gapp.c engine_ini, hooked) |
 | b | `app-init` | stub | `0x408180` | src/app.c:150 | Steam / Galaxy start-up (0x408180) | app.c's shell only (gapp.c app_init calls gplatform.c platform_startup) |
 | b | `app-steam` | stub | `0x40a320` | src/app.c:156 | the Steam / Galaxy objects' config.ini cloud sync (0x5b9558 / 0x5b9554) | app.c's shell only (gapp.c app_init) |
@@ -27,7 +23,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit | plain build: atexit not registered (rhost / product: gteardown.c, hooked) |
 | b | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:22 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image | plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left) |
 | b | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:46 | a particle's hit start (0x42a260) is not ported — the port's own build starts | plain build (rhost: gmisc2.c particle_hit_start, hooked) |
-| b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:495 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
+| b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:498 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
 | b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
@@ -46,6 +42,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `exit-script` | stub | `0x490b30` | src/gregion.c:32 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's | plain build (rhost: gmisc.c GoScript ctor / init, hooked) |
 | b | `save-calls` | stub | `0x4c72b0` | src/gsave.c:449 | the save directory 0x4c72b0, the clouds (Steam / Galaxy) and the Win32 calls are | plain build has no refs (rhost: gsave.c / gpath.c, hooked) |
 | b | `scr-obj-calls` | stub | `0x4de640` | src/gscr_obj.c:45 | an image's texture (0x4de640: the loader 0x4dccd0) is not loaded — the port's | plain build (rhost: gcache.c, hooked) |
+| b | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | plain build: no_boss defaults (rhost / product bind the ported constructors / set-ups: gboss1..5, gboss7s / gboss8s 0x482bd0 0x48b0f0 0x482310 0x487e70, the command queue 0x48d520 — 2026-11-29 finale) |
 | b | `scr-sys-calls` | stub | `0x43dcb0` | src/gscr_sys.c:31 | the map change's start (0x43dcb0: the next map, Steam's rich presence) is not | plain build (rhost: hooked) |
 | b | `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:12 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and | plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked) |
 | b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:42 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
@@ -80,7 +77,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `crt-stdio-write` | stub | `0x500462` | src/crt_stdio.c:31 | the | _flsbuf / _write: callers are fprintf (0x408180's Galaxy catch, the Steam / Galaxy glue — DLLs hidden in the product), printf (0x4074a0: crash only) and sprintf's string FILE (count 0x7fffffff: never flushes) |
 | c | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced | as crt-seh-start, for the sound thread: only an unhandled exception |
 | c | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) | the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1) |
-| c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
+| c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:156 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
+| c | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:121 | the achievements query (0x4bfc80), the | the achievements query (Steam / Galaxy only: hidden in the product), the heap touch 0x4cfc20 (NT 5 and older only); the viewport / scales / triangle-list blocks: the plain build only (rhost binds the ports) |
 | c | `credits-calls` | stub | `0x4c1230` | src/gcredits.c:51 | Steam's leaderboard upload (0x4c1230) is not ported — the port has no Steam (its | Steam's leaderboard upload at the credits' end: Steam only (hidden) |
 | c | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:63 | a kind past 3 makes retail read the .rdata after its tables; | a GoEmotion kind past 3: kinds come from fixed script data (0..3 only) |
 | c | `mkdirs-copy` | simplified | `0x4c7740` | src/gfile.c:268 | a path past 259 characters is truncated — retail's unbounded strcpy | a save path over 259 characters (retail overruns its /GS cookie: a crash); no real AppData path is that long |
@@ -115,8 +113,10 @@ port leaves out fires only on a fault or a throw that never happens on the produ
 raise (crt-seh-critsec), a DAZ fault on a non-SSE2 CPU (crt-seh-daz), a fault reading mapped PE headers (crt-seh-image), a
 throwing element constructor (crt-seh-vec), an unhandled exception around `main` / the sound thread (crt-seh-start /
 -thread: retail registers no `signal()` handler — no caller of the CRT's signal in functions_ida.tsv — so `_XcptFilter`
-passes every exception on, i.e. the same crash as no frame). The game's own C++ `try` / `catch` (RuntimeError) is a
-separate row: rterror-report (class a, error paths only).
+passes every exception on, i.e. the same crash as no frame). The game's own C++ `try` / `catch` (RuntimeError in
+app_main 0x40aa50) is ported (2026-11-30, rterror.h RT_TRY: a real SEH frame, throws as retail's _CxxThrowException;
+scenarios error-bgmdef / -sstp / error-vorbisfile / error-cmdline). WinMain's catch (...) and the SE translator 0x4074a0
+(se-translator rows) are what is left of the C++ EH.
 
 **Steam / Galaxy (platform-glue, platform-galaxy-eh): not worth porting now.** The product hides steam_api.dll /
 Galaxy.dll, so their glue (stats, achievements, cloud, leaderboards; ~4 KB) is unreachable in it; rhost whites the DLLs

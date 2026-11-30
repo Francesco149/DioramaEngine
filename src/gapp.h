@@ -144,8 +144,8 @@ typedef struct gapp_init_calls {          /* 0x40a320 (SEH, sub esp 29Ch, cookie
     DWORD (WINAPI *sleep)(DWORD ms, BOOL a);              /* [0x52b20c] SleepEx (500, TRUE) */
     void (*pump)(void);                                   /* → 0x40b0a0 (app_pump) */
     void (*shutdown)(void);                               /* → 0x40a820 (gquit.c gq_shutdown: the ini written back, the teardown) */
-    int32_t (*sstp_send)(const char *t);                  /* → 0x4ba4f0 (unported: SSTP's report) */
-    uint8_t (*report)(const char *t);                     /* → 0x407310 (unported: the crash reporter) */
+    int32_t (*sstp_send)(const char *t);                  /* → 0x4ba4f0 (gsstp.c sstp_send: SSTP's report) */
+    uint8_t (*report)(const char *t);                     /* → 0x407310 (gsstp.c crash_report: the crash reporter) */
     int (WINAPI *msgbox)(HWND h, LPCSTR t, LPCSTR c, UINT f);   /* [0x52b308] MessageBoxA */
     /* 0x40abe0 WinMain (stdcall; SEH, 5 pushes) */
     char *(*locale)(int cat, const char *l);              /* 0x40ac10 → 0x4fa27d setlocale (LC_ALL, "jpn"); depth 0x2c */

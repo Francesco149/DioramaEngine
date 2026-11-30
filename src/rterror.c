@@ -13,13 +13,135 @@ static rt_handler_t g_handler;
 
 void rt_set_handler(rt_handler_t h) { g_handler = h; }
 
+/* FUN_004f69fe (_CxxThrowException): the record template .rdata 0x53bfbc (0xE06D7363, EXCEPTION_NONCONTINUABLE, 3
+ * arguments: 0x19930520, the object, the throw info); a throw info with its attribute bit 8 (a pure / WinRT throw) gets the
+ * magic 0x1994000 — retail's own never has it. RaiseException straight from the port (rhost: not through retail's IAT
+ * slot — its thunk would leave the hook stack for the system stack, and the catch's longjmp would strand that) */
+void rt_cxx_throw(void *obj, uint32_t throw_info)
+{
+#ifdef _WIN32
+    ULONG_PTR a[3] = { 0x19930520u, (ULONG_PTR)obj, throw_info };
+    if (throw_info && (*(const uint32_t *)(uintptr_t)throw_info & 8)) a[0] = 0x1994000u;
+    RaiseException(0xE06D7363u, EXCEPTION_NONCONTINUABLE, 3, a);
+#else
+    (void)obj;
+    (void)throw_info;
+#endif
+}
+
 _Noreturn void rt_throw(int line, const char *file, const char *msg)
 {
     if (g_handler) g_handler(line, file, msg);
-    /* PORT-DEBT(rterror-report, stub, 0x4c4420): retail's catch site in WinMain is not
-     * ported yet — until it is, an unhandled throw prints and aborts */
+#if defined(_WIN32) && defined(DIORAMA_RHOST)
+    char obj[512];                                                    /* the thrower's RuntimeError (retail: on its frame) */
+    rt_error(obj, line, file, msg);                                   /* 0x4c4420 */
+    rt_cxx_throw(obj, RT_TI_RUNTIME_ERROR);                           /* 0x4f69fe */
+#endif
     fprintf(stderr, "RuntimeError %s(%d): %s\n", file, line, msg);
     abort();
+}
+
+rt_catch_host g_rt_catch_host;
+static rt_catch *s_try;
+static rt_unwind *s_unw;
+
+void rt_unwind_push(rt_unwind *u, void (*fn)(void *obj), void *obj)
+{
+    u->fn = fn;
+    u->obj = obj;
+    if (g_rt_catch_host.save) g_rt_catch_host.save(u->host);
+    u->next = s_unw;
+    s_unw = u;
+}
+void rt_unwind_pop(rt_unwind *u) { s_unw = u->next; }
+
+#ifdef _WIN32
+/* the catchable type names of a C++ exception's throw info (ThrowInfo +0xc → CatchableTypeArray { n, types[] };
+ * CatchableType +4 → TypeDescriptor, its name at +8): 1 RuntimeError, 2 std::bad_alloc (retail's two handlers, in their
+ * order), 0 neither / not a C++ exception. A rethrow (`throw;`: no throw info — retail's STL catch (...) blocks) is not
+ * matched here: retail's handler finds the exception in flight through its per-thread data, which the port has no view of */
+static int rt_cxx_kind(const EXCEPTION_RECORD *er)
+{
+    if (er->ExceptionCode != 0xE06D7363u || er->NumberParameters != 3) return 0;
+    const uint32_t m = (uint32_t)er->ExceptionInformation[0];
+    if (m != 0x19930520u && m != 0x19930521u && m != 0x19930522u) return 0;
+    const uint32_t ti = (uint32_t)er->ExceptionInformation[2];
+    if (!ti) return 0;
+    const uint32_t cta = *(const uint32_t *)(uintptr_t)(ti + 12);
+    const int32_t n = *(const int32_t *)(uintptr_t)cta;
+    int k = 0;
+    for (int32_t i = 0; i < n; i++) {
+        const uint32_t ct = ((const uint32_t *)(uintptr_t)(cta + 4))[i];
+        const char *name = (const char *)(uintptr_t)(*(const uint32_t *)(uintptr_t)(ct + 4) + 8);
+        if (!strcmp(name, ".?AVRuntimeError@@")) return 1;
+        if (!strcmp(name, ".?AVbad_alloc@std@@")) k = 2;
+    }
+    return k;
+}
+
+/* RtlUnwind to `frame` (each registration above it called with EXCEPTION_UNWINDING, then fs:0 = frame). x86 RtlUnwind keeps
+ * no callee-saved register: MSVC's _global_unwind2 saves them around it, as this does */
+static void __attribute__((noinline)) rt_rtlunwind(void *frame, EXCEPTION_RECORD *er)
+{
+    __asm__ volatile("pushl %%ebx\n\tpushl %%esi\n\tpushl %%edi\n\tpushl %%ebp\n\t"
+                     "pushl $0\n\tpushl %1\n\tpushl $1f\n\tpushl %0\n\tcall *%2\n"
+                     "1:\n\tpopl %%ebp\n\tpopl %%edi\n\tpopl %%esi\n\tpopl %%ebx"
+                     : : "r"(frame), "r"(er), "r"(RtlUnwind) : "eax", "ecx", "edx", "memory", "cc");
+}
+
+static EXCEPTION_DISPOSITION __cdecl rt_seh(EXCEPTION_RECORD *er, void *frame, CONTEXT *cx, void *dc)
+{
+    (void)cx;
+    (void)dc;
+    rt_catch *c = s_try;
+    if (er->ExceptionFlags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND) || !c || (void *)c->reg != frame) return ExceptionContinueSearch;
+    const int k = rt_cxx_kind(er);
+    if (!k) return ExceptionContinueSearch;
+    rt_rtlunwind(frame, er);
+    while (s_unw != c->unw) {                                         /* the port frames' unwind actions, innermost first */
+        rt_unwind *u = s_unw;
+        s_unw = u->next;
+        if (g_rt_catch_host.restore) g_rt_catch_host.restore(u->host);
+        u->fn(u->obj);
+    }
+    if (k == 1) strcpy(c->text, (const char *)(uintptr_t)er->ExceptionInformation[1]);   /* 0x40ab91: the byte loop */
+    c->caught = k;
+    if (g_rt_catch_host.nlg) {                                        /* _CallCatchBlock2's __NLG_Notify(continuation, 2) */
+        g_rt_catch_host.nlg[0] = c->cont[k - 1];
+        g_rt_catch_host.nlg[1] = 2;
+        g_rt_catch_host.nlg[2] = (uint32_t)(uintptr_t)c->reg + 0x10;   /* measured (error-bgmdef, pure): the slot + 0x10 */
+    }
+    if (g_rt_catch_host.restore) g_rt_catch_host.restore(c->host);
+    if (g_rt_catch_host.caught) g_rt_catch_host.caught(k);
+    __builtin_longjmp(c->jb, 1);
+}
+#endif
+
+void rt_try_enter(rt_catch *c, char *text, uint32_t cont_rt, uint32_t cont_ba)
+{
+    c->text = text;
+    c->caught = 0;
+    c->unw = s_unw;
+    c->cont[0] = cont_rt;
+    c->cont[1] = cont_ba;
+    s_try = c;
+#ifdef _WIN32
+    c->reg = g_rt_catch_host.slot ? g_rt_catch_host.slot() : c->own;
+    if (g_rt_catch_host.save) g_rt_catch_host.save(c->host);
+    NT_TIB *t = (NT_TIB *)NtCurrentTeb();
+    c->reg[0] = t->ExceptionList;
+    c->reg[1] = (void *)rt_seh;
+    t->ExceptionList = (struct _EXCEPTION_REGISTRATION_RECORD *)c->reg;
+#endif
+}
+
+void rt_try_leave(rt_catch *c)
+{
+#ifdef _WIN32
+    NT_TIB *t = (NT_TIB *)NtCurrentTeb();
+    t->ExceptionList = (struct _EXCEPTION_REGISTRATION_RECORD *)c->reg[0];
+#endif
+    s_try = NULL;
 }
 
 const struct rt_code rt_codes[RT_CODES] = {   /* .rdata 0x535a70 → 0x535b78 … */

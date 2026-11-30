@@ -221,16 +221,18 @@ static int32_t dl_atol(const char *p)
  * line (both put back from the copy, then tokenizing restarts after it); field 0 the id (atol), field 1 the name copied
  * into the next 20-byte record with the id after it. Then new[] count records (0x578a94) ← the stack table.
  * ==================================================================================================================== */
+static void bgm_unwind_dtor(void *f) { g_dl_calls.bgm_dtor(f); }
 void bgm_table_load(void)
 {
     static const char path[] = "release\\music\\bgmdef.txt";
     static const char delim[] = " \t\r:/.,-";                             /* .rdata Delimiter */
     sv_file f = { g_dl.file_vt, -1, { 0, 0, 0 } };
+    rt_unwind u;
+    rt_unwind_push(&u, bgm_unwind_dtor, &f);                              /* state 0 (0x4433e2): File's destructor 0x4c1da0 */
     const int32_t r = g_dl_calls.bgm_open(&f, path, 0x8000000u);
     if (r < 0) {
         char msg[0x12c];
         rt_format(msg, 0x12c, r, path, 0);                                /* 0x44340e → 0x4c3f70 */
-        /* REVIEW: retail's throw unwinds through its SEH state 0: File's destructor 0x4c1da0 runs on f; rt_throw doesn't */
         rt_throw(34, ".\\game\\g_sound.cpp", msg);                        /* 0x443427 → 0x4c4420, 0x443448 → throw */
     }
     const uint32_t size = g_dl_calls.bgm_size(&f);
@@ -284,6 +286,7 @@ void bgm_table_load(void)
     gbgm *b = new_n(count, 20);
     *g_dl.bgms = b;
     memcpy(b, tab, *g_dl.n_bgm * 20u);
+    rt_unwind_pop(&u);                                                    /* state −1 */
     g_dl_calls.bgm_dtor(&f);
 }
 
