@@ -173,7 +173,8 @@ PROVEN at a51a04c, `standalone_ready --built` = ready. The proof: `tools/standal
    (`profile-sjis`, `profile-latin1`, `profile-sjis-1252`; quirk #87), common.ini BaseDir (`basedir`), Catastrophe's record
    files (`ta-records-cata`, `long-game-title-cata`), game overs (`game-over-retry`, `game-over-title`), the CRT's atan2 /
    fmod special classes + _strnicmp from the asm (crtdiff: 0 differences; quirk #86). Each new scenario: det -n 3, blessed,
-   hybrid = pure, standalone = pure. The table below says what each covers and what stays open.
+   hybrid = pure, standalone = pure. The table below says what each covers and what stays open. Gate record:
+   `corpus --check --standalone` 61/61 PASS + PROVEN (376/376) at c1536e2.
 
 ### The user's environment: what the corpus covers (2026-11-29; gaps closed 2026-11-30)
 | input | covered by | not covered / why |

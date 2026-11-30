@@ -91,7 +91,9 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   `long-game-title-cata` (Catastrophe's record files at boot, `{"profile_copy"}`); **game overs** `game-over-retry` /
   `game-over-title` (rd; town-shop and boss-1 already died: 1 + 12 Retries, 1 Return to Title — the audit was wrong);
   **the CRT's special values** ported from the asm (atan2 / fmod class tables, _strnicmp; `tools/crtdiff/
-  run_crt_special_diff.sh`: 0 differences vs retail; quirk #86; crt-fpieee-raise (class c) left).
+  run_crt_special_diff.sh`: 0 differences vs retail; quirk #86; crt-fpieee-raise (class c) left). **Gate record:
+  `corpus --check --standalone` 61/61 PASS + PROVEN (376/376) at c1536e2** (the first full run: NOT PROVEN — the new
+  tables' bytes, 114 B → RETAIL_STATIC / retail VAs); `corpus --check` 61/61; hybrid 1860 → 61/61 = pure; host tests 67.
 - ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
   send 0x4ba4f0; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
   core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
