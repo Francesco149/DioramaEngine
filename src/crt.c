@@ -97,9 +97,13 @@ RETAIL_STATIC(0x56cfcc, const uint8_t, s_tr_class, [16]) = { 8, 4, 8, 8, 8, 4, 8
 /* _set_statfp's operands: 2^1041 (fistp dword → invalid; fstp qword → overflow), 2^−4095 (1 + 2^−63) (fstp qword → underflow) */
 RETAIL_STATIC(0x56ce30, const uint8_t, s_sf_big, [10]) = { 0, 0, 0, 0, 0, 0, 0, 0x80, 0x10, 0x44 };
 RETAIL_STATIC(0x56ce3c, const uint8_t, s_sf_tiny, [10]) = { 1, 0, 0, 0, 0, 0, 0, 0x80, 0x00, 0x30 };
-static const double k_tr_wrap[2] = { -1536.0, 1536.0 };   /* .rdata 0x5445a0 / 0x5445a8: the IEEE trap's exponent wrap */
-static const double k_tr_dmax = 1.7976931348623157e308, k_tr_dmin = 2.2250738585072014e-308;   /* 0x544590 / 0x544598 */
-static const double k_tr_inf = __builtin_inf(), k_tr_zero = 0.0;                              /* 0x5445b0 / 0x5445b8 */
+RETAIL_STATIC(0x5445a0, const double, k_tr_wrap, [2]) = { -1536.0, 1536.0 };   /* the IEEE trap's exponent wrap */
+RETAIL_STATIC(0x544590, const double, k_tr_dmaxmin, [2]) = { 1.7976931348623157e308, 2.2250738585072014e-308 };
+RETAIL_STATIC(0x5445b0, const double, k_tr_infzero, [2]) = { __builtin_inf(), 0.0 };
+#define k_tr_dmax k_tr_dmaxmin[0]
+#define k_tr_dmin k_tr_dmaxmin[1]
+#define k_tr_inf k_tr_infzero[0]
+#define k_tr_zero k_tr_infzero[1]
 
 typedef struct crt_tran {     /* __cintrindisp2's frame */
     uint16_t savcw;           /* [ebp−0xA4] the caller's control word */
