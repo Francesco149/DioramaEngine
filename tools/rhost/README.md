@@ -54,7 +54,13 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 {"headless": true}                           no real device (rh_dev.c): for a start that goes fullscreen
 {"common": {"BaseDir": "\"../dx9\""}}         the run's common.ini = the game's with these keys (the overlay serves it)
 {"profile_copy": {"recordc.ta": "record.ta"}}   files copied inside the staged FALCOM\ys6_win before the run
+{"save_patch": {"ys6_35.nacci": {"difficulty": 1}}}   a staged start save's fields rewritten (tools/formats/nacci.py:
+                                             difficulty 0 Normal / 1 Hard / 2 Nightmare, catastrophe; both CRCs redone, the
+                                             file's own seeds); rd: `rd new R --save-patch ys6_NN.nacci:FIELD=V`
 ```
+A `{"common"}` with `UserProfileHere` = 1 adds `--profile-here`: rh_files.c moves the staged `appdata\FALCOM\ys6_win` to
+`user\<GetUserName>\` (`rhost`, or the `{"user"}` name) — where 0x4c72b0 looks with the flag — and back at the end, so the end
+profile is fetched and hashed as always (`profile-here`, `profile-here-sjis`).
 A LEVEL format (sticky until the next line) of DirectInput scancodes keyed on the Present
 count — the siblings' schema. `rhost.py record` writes the same format.
 

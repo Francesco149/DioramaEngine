@@ -90,11 +90,18 @@ rhost is Windows-only here: all corpus evidence since the 2026-11-18 re-bless ca
   run_crt_special_diff.sh`: 0 differences vs retail; quirk #86; crt-fpieee-raise (class c) left). **Gate record:
   `corpus --check --standalone` 61/61 PASS + PROVEN (376/376) at c1536e2** (the first full run: NOT PROVEN — the new
   tables' bytes, 114 B → RETAIL_STATIC / retail VAs); `corpus --check` 61/61; hybrid 1860 → 61/61 = pure; host tests 67.
+- ✅ The unreached boss paths + the profile in the game dir (2026-11-30): a start save's fields patched (`{"save_patch"}`,
+  `rd new --save-patch ys6_NN.nacci:difficulty=N`, tools/formats/nacci.py: the difficulty is picked only at New Game) →
+  `lanaluna-nightmare` (the summons' actor branch: 8 actors, sites 79 / 80), `galba-roa-hard` (the landing shot, act 22 sub 1
+  on Hard: site 112 ×2); `ark-core-beam` (Normal: Adol on the beam's line at core level 4, sites 371 / 372 ×2); `ta-game-over`
+  (Retry restarts the fight, Return to Title → the list); `newgame-nightmare` (boot → Nightmare → the first kills: nothing
+  unported); `profile-here` / `profile-here-sjis` (UserProfileHere=1: rhost `--profile-here` stages the profile at
+  `user\<name>\`). The Daylight Stone's revive was already in `leg-15` (f47784). Port fix: inv_sqrt 0x4e2e10's errno (EDOM on a
+  negative / NaN input, as __CIsqrt's _87except; galba-roa-hard). Gates: see the gate record.
 - ☐ Class (a) left (no scenario): a RuntimeError's catch (rterror-report: the standalone aborts on a data error); SSTP's
-  send 0x4ba4f0; GoBoss7's landing shot (gate site 112, act 22 sub 1) and the Ark's
-  core-beam hurt (sites 371 / 372) never fired. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the
-  transition draw, the re-hooks, funcid 278, the credits' start / end, the crash reporter; Lanaluna's actor summons need Nightmare or
-  < ½ HP at the slam (a save-patch scenario option would do it).
+  send 0x4ba4f0. Unverified ports (review only): Majunun / Olha 73, subs 24 / 29 / 32, the transition draw, the re-hooks,
+  funcid 278, the credits' start / end, the crash reporter; Lanaluna's summons on Hard under ½ HP (the `||`'s other side:
+  Nightmare short-circuits it) and kind 71.
 - ✅ Quitting + Print Screen (2026-11-29): scenarios `quit-title` (title → Exit), `quit-menu` (camp menu → Quit Game),
   `screenshot` (Print Screen ×2 in the field) — rhost now lets retail's own WM_CLOSE through (the run ends in ExitProcess:
   `status=exit`, the shutdown's ini in the profile) and posts WM_KEYUP VK_SNAPSHOT for the trace's DIK_SYSRQ (config.exe -s

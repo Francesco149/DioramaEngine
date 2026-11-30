@@ -203,6 +203,14 @@ Retail's heap is the **system heap**, not the small-block heap:
   a quiet NaN raising invalid. The previous port (finite path only) fails 26,826 / 32,814 of the 41,400 special pairs.
   Host test: `tests/test_crt_special.c` (17 retail values, captured with `crt_special_diff.exe <exe> show …`).
 
+## sqrt's errno (gmath.c inv_sqrt, 2026-11-30)
+0x4e2e10 (1 / sqrt) calls `__CIsqrt` 0x4fd1d0 → start_5 0x4fd1ed: a negative input (finite or −inf; not −0) loads the
+indefinite (tbyte 0x56cfb0) and reports type 1; a NaN (quiet after the float load) goes through `__convertTOStoQNaN` 0x50bc8c →
+type 7, which `_87except` 0x51e77f rewrites to _DOMAIN (`mov [esi], 1`, no `_handle_exc`) — both end in
+`_set_errno_from_matherr` → errno EDOM 33. An inexact root under CW 0x7F takes the fast exit's type 8 (the inexact flag through
+`_handle_exc`, masked: no errno). The port's fsqrt matched the value; only errno differed (galba-roa-hard: a NaN in at f3553 on
+Hard; arena 0x20000018 = the ptd's errno). Found: `--dump-at` + `rhs.py` → `--watch-write 20000018@3550` → `--trap 50f0a7`.
+
 ## strnicmp (crt_ctype.c, 2026-11-30)
 - `_strnicmp` 0x4fdf16: `__locale_changed` 0x5e6d4c (WinMain's setlocale(LC_ALL, "jpn")) → `_strnicmp_l(a, b, n, NULL)`;
   else NULL a / b or n > INT_MAX → EINVAL, `_invalid_parameter`, INT_MAX (even for n 0); then jmp `__ascii_strnicmp`.

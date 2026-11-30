@@ -29,6 +29,9 @@ Summary (plain, file offsets): 0x30 a 0 byte (then leftover block bytes); 0x34 l
 with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 0x74 the place's name (0x30 bytes, from
 0x577d10).
 
+- **Tool:** `tools/formats/nacci.py show|patch` (decode / encode keeping the seeds: byte-identical on every save in the corpus;
+  rhost's `{"save_patch"}`). The body's difficulty: block +0x414 = pstate 0x579c2c (0 Normal, 1 Hard, 2 Nightmare; the
+  load derives 0x57a144 from it, gload.c); Catastrophe block +0x7FC = 0x57a014.
 - **Cipher:** `nnk_encrypt` / `nnk_decrypt` (`src/nnk.c`): seed ×= 15625 per byte, byte ± (seed >> 16).
 - **Seeds:** `0x4e5a30(11, 21)` — CRandom draws until one has 11..21 bits set (`random_bits`).
 - **CRC:** CRC-32 (IEEE, reflected 0xEDB88320, init and final ~0; `crc32_of` = zlib's crc32).

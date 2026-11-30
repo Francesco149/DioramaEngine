@@ -119,7 +119,7 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 - [RD leg15] **Accessory grid** (Equip, 5 wide) seen at Lv43: 0 Wooden Bracelet, 3 Lucky Silver Coin, 4 **Daylight Stone**, 5
   Rainbow Fragment, 6 Bell of Silence, 9 Bloody Nail, 13 Heavy Belt, 14 Galba Hand, 15 Runed Earring, 16 Magic Talisman,
   17 Sylphen Boots, **19 Winged God Emblem**. Slot row: from the shield (1) `D` → 5 (accessory 3); `R` wraps 7 → 3. A worn
-  **Daylight Stone revives once**: dying (HP 29 → 0 at f47780) refilled HP 312 and removed it (slot −1, count 0).
+  **Daylight Stone revives once**: dying (HP 29 → 312 at **f47784**, in one frame: HP never reads 0) refilled HP 312 and removed it (slot −1, count 0).
 - [RD leg15] **Wing**: control returns ~215 frames after the arrival frame (walks before that do nothing). Cursor moves
   seen: 0 Rehdan `U` → 3 → `U` 2 (Kishgal) → `U` 5 (Grana) → `U` 1; 5 `D` → 6 (Limewater) → `D` 4 (Rimorge); 4 `D` 3 `L` 2.
 - [RD leg15] **Chests**: a Z sent while still walking into the box did nothing several times (52, 149, 143, 53); a second

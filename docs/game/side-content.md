@@ -95,6 +95,9 @@ screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight M
   `GameClearFlag` (0x578c0e, set at the ending `dword_579C2C`-graded 1..3) != 0, or the achievement BOSS_NAPISHTIM /
   CLEAR_NIGHTMARE / CLEAR_CATASTROPHE is held (Steam / Galaxy; off under rhost). A boss-1 save does NOT unlock it: the
   end:boss-1 title lists only `New Game` `Load Game` `Options` `Exit` (state, f504).
+- [RD ta-go] **A game over in a time attack** (Demi-Galba): the usual Retry / Return to Title box 100 frames after HP 0, over
+  the frozen fight, no "Game Over" banner; the cursor on Retry. **Retry restarts the fight** (HP, the clock 0), not a save;
+  **Return to Title → the time attack's list** (map 1, the ranking), `ta_on` still 1; no record written.
 - [RD ta2] With GameClearFlag=1: title → `Time Attack` → difficulty → Standard/Catastrophe → list. List rows (picture):
   `Boss Rush` `Demi-Galba` **`Geis`** `Zonplas` `Ud-Meiyu` `Gaposdhala` `Piana-Pius` `Noodollon` `Orjugan` `Lanaluna`
   `Gaposasura` `Kishcarin` `Deadollon` `Piana-Pullus` `Galba-Roa` `Ernst` `Napishtim` `Majunun` `Cancel` — Geis IS in
