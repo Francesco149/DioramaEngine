@@ -1,0 +1,6 @@
+# field-menus' play on a Western Windows (ANSI code page 1252) whose user is "Jörg Ñúñez": the known folder <game>\appdata\
+# Jörg Ñúñez → retail's WideCharToMultiByte (0x4f1050) gives cp1252 bytes ≥ 0x80 (no lead bytes in 1252's mbctype) in every
+# profile / save / ini path; GetUserNameA the same. The saves are field-combat's (staged under the name).
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-menus"}
+{"user": {"name": "Jörg Ñúñez", "acp": 1252}}

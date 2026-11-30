@@ -74,6 +74,10 @@ typedef struct {
     uint32_t slow_ms;           /* experiment: sleep this long at every Present (wall-clock leaks) */
     const char *cmdline_hex;    /* --cmdline-hex HEX: the game's own command line (GetCommandLineA; bytes in hex), else
                                  * "\"<gamedir>\\ys6_win_dx9.exe\"" (scenarios: a trace's {"cmdline": …} header) */
+    uint32_t acp;               /* --acp N: the ANSI code page retail sees (GetACP / GetOEMCP, CP_ACP conversions, the
+                                 * overlay's A paths → W; rh_files.c); 0 = the box's own (every run before 2026-11-30) */
+    const char *user_hex;       /* --user-hex HEX: the Windows user name (UTF-16LE in hex): GetUserNameA (in --acp), the
+                                 * known folder's path <game>\appdata\<name> (scenarios: a trace's {"user": …} header) */
     uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
                                  * the first Present, then the run ends; 0 = off */
 } rh_opts_t;
@@ -150,15 +154,23 @@ void rh_state_ext_report(void);
 int  rh_shadow_begin(void);
 int  rh_shadow_end(const char *name, void (*port)(void *), void *ctx, char *why, size_t whyn);
 
-/* rh_trace.c — input script / recorder (DIK scancode levels per frame) */
+/* rh_trace.c — input script / recorder (DIK scancode levels per frame; the virtual pad's levels) */
+typedef struct { int32_t axis[8]; uint32_t pov[4]; uint8_t btn[32]; } rh_padstate;   /* X Y Z Rx Ry Rz S0 S1 in −1024..1024 */
+typedef struct { int count, axes, ff, buttons, povs, driven; } rh_padcfg;
 void rh_trace_init(void);
+const rh_padcfg *rh_trace_gamepad(void);              /* NULL: the trace declares no pad */
+const rh_padstate *rh_trace_pad(uint32_t frame);
+void rh_padstate_neutral(rh_padstate *s);
 const uint8_t *rh_trace_keys(uint32_t frame);
 uint32_t rh_trace_last_frame(void);
 void rh_trace_record(uint32_t frame, const uint8_t keys[256]);
 void rh_trace_finish(void);
 const char *rh_trace_status(void);
 
-/* rh_dinput.c — fake DirectInput8 (keyboard fed by rh_trace; no joysticks) */
+/* rh_files.c — the virtual user name / code page */
+const wchar_t *rh_user_w(void);     /* NULL: none set (the user is "rhost", ASCII) */
+void rh_files_finish(void);         /* the run's end: the profile moved back where rhost.py fetches it */
+/* rh_dinput.c — fake DirectInput8 (keyboard fed by rh_trace; a virtual game pad only when the trace declares one) */
 void rh_dinput_install(void);
 void rh_dinput_frame(uint32_t frame);
 void rh_dinput_report(void);

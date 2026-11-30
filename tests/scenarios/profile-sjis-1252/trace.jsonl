@@ -1,0 +1,9 @@
+# quit-title on a Western Windows (ANSI code page 1252) whose user is 山田ソフト表: retail's WideCharToMultiByte(CP_ACP)
+# (0x4f1050) cannot hold the name — "<game>\appdata\?????\FALCOM\" —, and Windows rejects '?' in a path (123): the
+# profile's directories are not made (0x4c7740), ys6_win.ini is not read (no IniVersion: the engine's defaults, i.e.
+# fullscreen → headless here, the reference adapter's modes), the shutdown's write-back fails. Retail's outcome on such
+# a box: settings never kept, no save possible.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"user": {"name": "山田ソフト表", "acp": 1252}}
+{"headless": true}

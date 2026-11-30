@@ -1,0 +1,6 @@
+# quit-title with common.ini's BaseDir set ("../dx9": the exe's own directory, relative): app_init 0x40a320 reads it and
+# makes it the working directory (SetCurrentDirectoryA 0x40a521) after the exe-dir cwd; the archives / movies then open
+# relative to it. UserProfileHere=0 (the profile in AppData, as shipped).
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"common": {"BaseDir": "\"../dx9\"", "UserProfileHere": "0"}}

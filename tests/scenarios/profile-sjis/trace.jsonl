@@ -1,0 +1,8 @@
+# field-menus' play on a Japanese Windows whose user is 山田ソフト表: ANSI code page 932 (rhost --acp: GetACP, the CP_ACP
+# conversions, the A file calls in cp932), the known folder <game>\appdata\山田ソフト表 → retail's own WideCharToMultiByte
+# (0x4f1050) makes the SJIS path; ソ (83 5C) and 表 (95 5C) end in a '\' byte: the profile's directories (0x4c7740: _mbschr /
+# _mbsrchr under the 932 mbctype the CRT's start-up builds from GetACP) and every save / ini path go through it. The saves
+# are field-combat's (staged under the name).
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-menus"}
+{"user": {"name": "山田ソフト表", "acp": 932}}

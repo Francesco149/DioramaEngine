@@ -7039,7 +7039,7 @@ void rh_hooks_install(void)
         H[H_ASHELL + k] = (hook_t){ "actor_shell", g_actor_shells[k].va, 0, NULL, NULL, rep_actor, .entry = 1 };
     if (strcmp(g_ed->tag, "dx9")) for (int i = 0; i < H_N; i++) H[i].va = 0;   /* dx9 VAs only */
     if (!O.hooks) { if (O.standalone || O.survey) rh_fatal("--standalone / --standalone-survey need the hook spec (rhost.py standalone_hooks())"); return; }
-    mbcs_init(0);   /* the port's _mbsupr tables from this system's ANSI code page, as retail's CRT */
+    mbcs_init(O.acp);   /* the port's _mbsupr tables from the ANSI code page retail sees (--acp, else this system's), as retail's CRT */
     bind_port();
     check_port_tables();
     if (!O.standalone) check_actor_shells();   /* (reads retail's code: the standalone maps none) */

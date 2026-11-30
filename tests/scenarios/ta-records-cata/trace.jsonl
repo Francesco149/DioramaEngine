@@ -1,0 +1,6 @@
+# ta-records with Catastrophe's records file present at boot: recordc.ta = a copy of time-attack's record.ta (the load
+# 0x441130 checks only the seed-deciphered CRC, not the key block: a valid file), decoded into 0x5777c8 [54] beside
+# Standard's; the title's Time Attack ranking, cancel, Exit, the ini written back.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:ta-records"}
+{"profile_copy": {"recordc.ta": "record.ta"}}

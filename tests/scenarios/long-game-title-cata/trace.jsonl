@@ -1,0 +1,5 @@
+# long-game-title with Catastrophe's story-clear times present at boot: recordc.ta2 = a copy of leg-17b's record.ta2 (the
+# load 0x441670 checks the deciphered CRC only), decoded into 0x577794 [6] beside Standard's; the same title / Load pages.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:long-game-title"}
+{"profile_copy": {"recordc.ta2": "record.ta2"}}

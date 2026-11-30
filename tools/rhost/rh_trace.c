@@ -5,6 +5,16 @@
  *                                      scancodes are held (a LEVEL, sticky until the next
  *                                      entry); openrecet / OpenSummoners schema
  *                                      (up 0xc8 down 0xd0 left 0xcb right 0xcd)
+ *   {"frame": N, "pad": {...}}          the virtual game pad's LEVEL from frame N on (sticky; a line may carry "keys"
+ *                                      too): "x" "y" "z" "rx" "ry" "rz" "s0" "s1" axes in −1024..1024 (the range retail
+ *                                      sets, 0x4d0490; mapped onto whatever range the device has), "pov" hundredths of a
+ *                                      degree clockwise from up (−1 centred; a list = POVs 0..3), "buttons" [N, ..] =
+ *                                      the ini's "Button N" (1-based: rgbButtons[N − 1]); a field left out = neutral
+ *   {"gamepad": {...}}                 the trace has a pad: EnumDevices(GAMECTRL) reports it (rh_dinput.c). Optional
+ *                                      fields: "count" pads (1), "axes" X Y Z Rx Ry Rz in that order (6), "ff" the
+ *                                      force-feedback actuator axes (2; 0 = CreateEffect unsupported), "buttons" (12),
+ *                                      "povs" (1), "driven" the pad the "pad" lines feed (0; the others
+ *                                      stay neutral — retail opens pad GamePadID). No such line = no pad (the hermetic default: every older trace)
  *   {"savefile": ...} / {"meta": ...}  ignored here (rhost.py stages saves)
  * Frame N = after N Presents (frame 0 = boot until the first Present). The fake
  * keyboard (rh_dinput.c) reports the level via GetDeviceState and synthesizes the matching
@@ -14,6 +24,77 @@
 typedef struct { uint32_t frame; uint8_t keys[256]; } entry_t;
 static entry_t *g_e; static int g_n, g_cap, g_cur;
 static uint8_t g_none[256];
+typedef struct { uint32_t frame; rh_padstate s; } pentry_t;
+static pentry_t *g_pe; static int g_pn, g_pcap, g_pcur;
+static rh_padcfg g_pcfg; static int g_has_pad;
+
+/* the value of "name" inside [p, e) (a JSON object's text): its start, or NULL */
+static const char *jfield(const char *p, const char *e, const char *name)
+{
+    char k[24]; snprintf(k, sizeof k, "\"%s\"", name);
+    for (const char *q = strstr(p, k); q && q < e; q = strstr(q + 1, k)) {
+        const char *c = q + strlen(k);
+        while (c < e && (*c == ' ' || *c == '\t')) c++;
+        if (c < e && *c == ':') { c++; while (c < e && (*c == ' ' || *c == '\t')) c++; return c; }
+    }
+    return NULL;
+}
+static long jint(const char *p, const char *e, const char *name, long dflt, int ln)
+{
+    const char *v = jfield(p, e, name);
+    if (!v) return dflt;
+    char *end; long r = strtol(v, &end, 0);
+    if (end == v) rh_fatal("trace line %d: bad \"%s\"", ln, name);
+    return r;
+}
+/* the object that starts at the '{' after "name": its [b, e) */
+static int jobj(const char *line, const char *name, const char **b, const char **e)
+{
+    const char *v = jfield(line, line + strlen(line), name);
+    if (!v || *v != '{') return 0;
+    int d = 0;
+    for (const char *q = v; *q; q++) {
+        if (*q == '{') d++;
+        else if (*q == '}' && !--d) { *b = v; *e = q + 1; return 1; }
+    }
+    return 0;
+}
+void rh_padstate_neutral(rh_padstate *s)
+{
+    memset(s, 0, sizeof *s);
+    for (int i = 0; i < 4; i++) s->pov[i] = 0xffffffffu;
+}
+static void pad_parse(const char *b, const char *e, rh_padstate *s, int ln)
+{
+    static const char *const ax[8] = { "x", "y", "z", "rx", "ry", "rz", "s0", "s1" };
+    rh_padstate_neutral(s);
+    for (int i = 0; i < 8; i++) {
+        long v = jint(b, e, ax[i], 0, ln);
+        if (v < -1024 || v > 1024) rh_fatal("trace line %d: pad axis %s = %ld outside -1024..1024", ln, ax[i], v);
+        s->axis[i] = (int32_t)v;
+    }
+    const char *v = jfield(b, e, "pov");
+    if (v && *v == '[') {
+        int i = 0;
+        for (const char *q = v + 1; q < e && *q != ']' && i < 4; i++) {
+            char *end; long r = strtol(q, &end, 0);
+            if (end == q) rh_fatal("trace line %d: bad pov list", ln);
+            s->pov[i] = (uint32_t)r; q = end;
+            while (q < e && (*q == ' ' || *q == ',')) q++;
+        }
+    } else if (v) s->pov[0] = (uint32_t)jint(b, e, "pov", -1, ln);
+    v = jfield(b, e, "buttons");
+    if (v) {
+        if (*v != '[') rh_fatal("trace line %d: bad pad buttons", ln);
+        for (const char *q = v + 1; q < e && *q != ']'; ) {
+            while (q < e && (*q == ' ' || *q == ',')) q++;
+            if (*q == ']') break;
+            char *end; long n = strtol(q, &end, 0);
+            if (end == q || n < 1 || n > 32) rh_fatal("trace line %d: pad button %ld (1..32)", ln, n);
+            s->btn[n - 1] = 0x80; q = end;
+        }
+    }
+}
 static FILE *g_rec; static uint8_t g_rec_last[256]; static int g_rec_lines;
 
 static void add(uint32_t frame, const uint8_t *keys)
@@ -39,7 +120,28 @@ void rh_trace_init(void)
         ln++;
         char *p = line; while (*p == ' ' || *p == '\t') p++;
         if (*p != '{') continue;
+        const char *ob, *oe;
+        if (!strstr(p, "\"frame\"") && jobj(p, "gamepad", &ob, &oe)) {
+            g_has_pad = 1;
+            g_pcfg.count = (int)jint(ob, oe, "count", 1, ln);
+            g_pcfg.axes = (int)jint(ob, oe, "axes", 6, ln);
+            g_pcfg.ff = (int)jint(ob, oe, "ff", 2, ln);
+            g_pcfg.buttons = (int)jint(ob, oe, "buttons", 12, ln);
+            g_pcfg.povs = (int)jint(ob, oe, "povs", 1, ln);
+            g_pcfg.driven = (int)jint(ob, oe, "driven", 0, ln);
+            if (g_pcfg.driven < 0 || g_pcfg.driven >= g_pcfg.count) rh_fatal("trace line %d: gamepad driven %d (0..count-1)", ln, g_pcfg.driven);
+            if (g_pcfg.count < 1 || g_pcfg.count > 4 || g_pcfg.axes < 0 || g_pcfg.axes > 6 || g_pcfg.ff < 0 || g_pcfg.ff > g_pcfg.axes ||
+                g_pcfg.buttons < 0 || g_pcfg.buttons > 32 || g_pcfg.povs < 0 || g_pcfg.povs > 4)
+                rh_fatal("trace line %d: bad gamepad (count 1..4, axes 0..6, ff 0..axes, buttons 0..32, povs 0..4)", ln);
+            continue;
+        }
         char *fr = strstr(p, "\"frame\""), *ks = strstr(p, "\"keys\"");
+        if (fr && jobj(p, "pad", &ob, &oe)) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            if (g_pn && frame < g_pe[g_pn - 1].frame) rh_fatal("trace line %d: pad frame %u goes backwards", ln, frame);
+            if (g_pn == g_pcap) { g_pcap = g_pcap ? g_pcap * 2 : 256; g_pe = realloc(g_pe, g_pcap * sizeof *g_pe); }
+            g_pe[g_pn].frame = frame; pad_parse(ob, oe, &g_pe[g_pn].s, ln); g_pn++;
+        }
         if (!fr && strstr(p, "\"ids\"")) rh_fatal("trace line %d: legacy ring \"ids\" — convert with rhost.py (needs the key map)", ln);
         if (!fr || !ks) continue;
         uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
@@ -57,7 +159,11 @@ void rh_trace_init(void)
         add(frame, k);
     }
     fclose(f);
+    if (g_pn && !g_has_pad) rh_fatal("trace: %d \"pad\" line(s) but no {\"gamepad\": ...} line", g_pn);
     rh_log("trace: %d entries, last frame %u\n", g_n, rh_trace_last_frame());
+    if (g_has_pad)
+        rh_log("trace: gamepad count=%d axes=%d ff=%d buttons=%d povs=%d driven=%d, %d pad entries\n", g_pcfg.count, g_pcfg.axes,
+               g_pcfg.ff, g_pcfg.buttons, g_pcfg.povs, g_pcfg.driven, g_pn);
 }
 
 const uint8_t *rh_trace_keys(uint32_t frame)
@@ -66,7 +172,21 @@ const uint8_t *rh_trace_keys(uint32_t frame)
     if (!g_n || g_e[g_cur].frame > frame) return g_none;
     return g_e[g_cur].keys;
 }
-uint32_t rh_trace_last_frame(void) { return g_n ? g_e[g_n - 1].frame : 0; }
+uint32_t rh_trace_last_frame(void)
+{
+    uint32_t k = g_n ? g_e[g_n - 1].frame : 0, p = g_pn ? g_pe[g_pn - 1].frame : 0;
+    return k > p ? k : p;
+}
+const rh_padcfg *rh_trace_gamepad(void) { return g_has_pad ? &g_pcfg : NULL; }
+/* the pad's level at frame (neutral before the first "pad" line) */
+const rh_padstate *rh_trace_pad(uint32_t frame)
+{
+    static rh_padstate none; static int init;
+    if (!init) { rh_padstate_neutral(&none); init = 1; }
+    while (g_pcur + 1 < g_pn && g_pe[g_pcur + 1].frame <= frame) g_pcur++;
+    if (!g_pn || g_pe[g_pcur].frame > frame) return &none;
+    return &g_pe[g_pcur].s;
+}
 
 void rh_trace_record(uint32_t frame, const uint8_t keys[256])
 {
@@ -93,6 +213,6 @@ const char *rh_trace_status(void)
 }
 
 /* rh_snap.c: the replay cursor (forward-only: a restore must rewind it) */
-void rh_trace_snapreg(void) { rh_snap_register("trace_cur", &g_cur, sizeof g_cur); }
+void rh_trace_snapreg(void) { rh_snap_register("trace_cur", &g_cur, sizeof g_cur); rh_snap_register("trace_pcur", &g_pcur, sizeof g_pcur); }
 
 int rh_trace_done(uint32_t frame) { return frame > rh_trace_last_frame(); }

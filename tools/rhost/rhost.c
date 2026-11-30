@@ -22,7 +22,7 @@
  *   overlay game dir read-only; writes copy-on-write to the run dir; the user's AppData/saves,
  *           steam_api.dll and Galaxy.dll whited out (retail fopen-probes them: no Steam/Galaxy)
  *   cookie  the /GS security cookie (0x511b89 mixes pid/tid/time) stays at its default
- *   input   fake DirectInput8 keyboard fed by the trace (rh_dinput.c); no joysticks
+ *   input   fake DirectInput8 keyboard fed by the trace (rh_dinput.c); a virtual pad only when the trace declares one
  *   sound   fake DirectSound8, play cursors on the virtual clock, silent (rh_sound.c)
  * Output: <rundir>\rhost.log; last line "RESULT ..." (key=value, parsed by rhost.py). */
 #include "rhost.h"
@@ -320,12 +320,26 @@ static BOOL WINAPI my_GetDiskFreeSpaceA(LPCSTR root, LPDWORD spc, LPDWORD bps, L
     if (totc) *totc = 0x04000000u;
     return TRUE;
 }
+/* the user name: "rhost", or a scenario's {"user"} (--user-hex) in the ANSI code page retail sees (unmappable → '?', as
+ * the A function converts) */
+static UINT vacp(void) { return O.acp ? O.acp : GetACP(); }
 static BOOL WINAPI my_GetUserNameA(LPSTR buf, LPDWORD n)
 {
-    static const char u[] = "rhost";
-    if (!n || *n < sizeof u) { if (n) *n = sizeof u; SetLastError(ERROR_INSUFFICIENT_BUFFER); return FALSE; }
-    memcpy(buf, u, sizeof u); *n = sizeof u; return TRUE;
+    char u[256] = "rhost";
+    if (rh_user_w()) WideCharToMultiByte(vacp(), 0, rh_user_w(), -1, u, sizeof u, NULL, NULL);
+    DWORD need = (DWORD)strlen(u) + 1;
+    if (!n || *n < need) { if (n) *n = need; SetLastError(ERROR_INSUFFICIENT_BUFFER); return FALSE; }
+    memcpy(buf, u, need); *n = need; return TRUE;
 }
+/* --acp: a box whose ANSI code page is N (932: a Japanese Windows): the code page queries and every CP_ACP / CP_THREAD_ACP
+ * conversion retail (and the ports, through retail's IAT slots) makes; the OEM code page the one such a system has */
+static UINT WINAPI my_GetACP(void) { return O.acp; }
+static UINT WINAPI my_GetOEMCP(void) { return O.acp == 932 || O.acp == 936 || O.acp == 949 || O.acp == 950 ? O.acp : 437; }
+static UINT acp_of(UINT cp) { return cp == CP_ACP || cp == CP_THREAD_ACP ? O.acp : cp == CP_OEMCP ? my_GetOEMCP() : cp; }
+static int WINAPI my_WideCharToMultiByte(UINT cp, DWORD fl, LPCWCH w, int nw, LPSTR m, int nm, LPCCH d, LPBOOL u)
+{ return WideCharToMultiByte(acp_of(cp), fl, w, nw, m, nm, d, u); }
+static int WINAPI my_MultiByteToWideChar(UINT cp, DWORD fl, LPCCH m, int nm, LPWSTR w, int nw)
+{ return MultiByteToWideChar(acp_of(cp), fl, m, nm, w, nw); }
 /* single-instance: an unnamed mutex, and FindWindowA never finds another instance (parallel
  * runs and a human playing the real game must not collide) */
 static HANDLE WINAPI my_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
@@ -778,6 +792,7 @@ static void finish(const char *why)
         ExitProcess(g_exit_code);
     }
     rh_trace_finish();
+    rh_files_finish();
     cov_dump();
     rh_sa_report();
     rh_hooks_report();
@@ -957,6 +972,8 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--slow-ms")) O.slow_ms = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--crtcheck")) O.crtcheck = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--cmdline-hex")) O.cmdline_hex = ARG();
+        else if (!strcmp(a, "--acp")) O.acp = (uint32_t)strtoul(ARG(), NULL, 0);
+        else if (!strcmp(a, "--user-hex")) O.user_hex = ARG();
         else if (!strcmp(a, "--audible")) O.audible = 1;
         else if (!strcmp(a, "--silent")) O.silent = 1;
         else if (!strcmp(a, "--show")) O.quiet = 0;
@@ -1162,6 +1179,15 @@ int main(int argc, char **argv)
     iat_override("GlobalMemoryStatus", my_GlobalMemoryStatus);
     iat_override("GetDiskFreeSpaceA", my_GetDiskFreeSpaceA);
     iat_override("GetUserNameA", my_GetUserNameA);
+    if (O.acp) {
+        CPINFO ci;
+        if (!GetCPInfo(O.acp, &ci)) rh_fatal("--acp %u: not a code page this box has", O.acp);
+        iat_override("GetACP", my_GetACP);
+        iat_override("GetOEMCP", my_GetOEMCP);
+        iat_override("WideCharToMultiByte", my_WideCharToMultiByte);
+        iat_override("MultiByteToWideChar", my_MultiByteToWideChar);
+        rh_log("acp: retail sees ANSI code page %u (OEM %u); the box's is %u\n", O.acp, my_GetOEMCP(), GetACP());
+    }
     iat_override("CreateMutexA", my_CreateMutexA);
     iat_override("OpenMutexA", my_OpenMutexA);
     iat_override("FindWindowA", my_FindWindowA);

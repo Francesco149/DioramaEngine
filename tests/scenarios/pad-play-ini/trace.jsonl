@@ -1,0 +1,10 @@
+# pad-play's input under retail's pad keys at non-default values: [input] DeadZone 0.6 (the stick's 600/1024 stretches
+# now sit inside it → the hat fallback / no move), RunWalkThreshold 0.8, PadAnalog 1 (the 8-way snap, magnitude 1),
+# ForceFeedback 0 (no rumble starts), GamePadID 2 (the second pad: EnumDevices' callback continues past pad 1, which
+# stays created and unreleased), DoubleClickFrame 20. Two virtual pads, pad 2 driven, neither with force feedback:
+# CreateEffect fails (0x4edbe0 → DIERR_UNSUPPORTED), so pad_open never acquires and input_pad 0x4d0940's first
+# Poll / GetDeviceState answer DIERR_NOTACQUIRED → its Acquire + re-read path.
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:pad-play"}
+{"gamepad": {"count": 2, "axes": 4, "ff": 0, "buttons": 10, "povs": 1, "driven": 1}}
+{"ini": {"input": {"DeadZone": "0.60000002", "RunWalkThreshold": "0.80000001", "PadAnalog": "1", "ForceFeedback": "0", "GamePadID": "2", "DoubleClickFrame": "20"}}}

@@ -1023,6 +1023,7 @@ def stage_dir(ld, movie, src_trace=None):
         RH.write_trace(src_trace, os.path.join(ld, "trace.jsonl"))
         for sec, kv in RH.trace_header(src_trace)["ini"].items():
             ini.setdefault(sec, {}).update(kv)
+        RH.stage_scenario_files(RH.trace_header(src_trace), ld)   # {"common"} / {"profile_copy"}
     if ini:
         RH.apply_ini(os.path.join(ld, RH.INI_REL), ini)
 
@@ -1053,6 +1054,8 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
             if upto > 0:
                 movie.truncated(upto).write(os.path.join(ld, "trace.jsonl"))
         args = session_args(rdir, game, bool(src_trace) or upto > 0, limit if src_trace else upto, idle)
+        if src_trace:   # {"user"}: the scenario's user name / code page (a later restart replays the movie: keys only)
+            args += [x for x in RH.scenario_args(RH.trace_header(src_trace)) if x != "--headless"]
     except BaseException:
         shutil.rmtree(ld, ignore_errors=True)
         raise

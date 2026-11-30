@@ -174,14 +174,15 @@ def ensure_staged():
 # ---------------------------------------------------------------- scenarios
 def trace_header(tr):
     """a trace's header objects → {savefile, edition, inputs: refs or None; ini: {section: {key: value}}}"""
-    h = {"savefile": None, "edition": None, "inputs": None, "ini": {}, "cmdline": None}
+    h = {"savefile": None, "edition": None, "inputs": None, "ini": {}, "cmdline": None, "user": None, "headless": None,
+         "common": None, "profile_copy": None}
     for line in open(tr):
         line = line.strip()
         if not line.startswith("{") or is_event(line):
             continue
         o = json.loads(line)
         h["edition"] = (o.get("meta") or {}).get("edition") or h["edition"]
-        for k in ("savefile", "inputs", "edition", "cmdline"):
+        for k in ("savefile", "inputs", "edition", "cmdline", "user", "headless", "common", "profile_copy"):
             h[k] = o.get(k, h[k])
         for sec, kv in (o.get("ini") or {}).items():
             h["ini"].setdefault(sec, {}).update(kv)
@@ -189,7 +190,7 @@ def trace_header(tr):
 
 
 def is_event(line):
-    return '"frame"' in line and '"keys"' in line
+    return '"frame"' in line and ('"keys"' in line or '"pad"' in line)
 
 
 def scenario_ref(ref, what):
@@ -209,10 +210,28 @@ def trace_events(tr, chain=()):
     return trace_events(os.path.join(SCEN, base, "trace.jsonl"), chain + (base,))
 
 
+def trace_gamepad(tr, chain=()):
+    """the {"gamepad": …} line a trace runs with: its own, else (a variant) its base's — the pad belongs to the inputs"""
+    for l in open(tr).read().splitlines():
+        l = l.strip()
+        if l.startswith("{") and not is_event(l) and "gamepad" in json.loads(l):
+            return l
+    h = trace_header(tr)
+    if not h["inputs"]:
+        return None
+    base = scenario_ref(h["inputs"], tr)
+    if base in chain:
+        raise SystemExit(f"inputs chain loops: {' → '.join(chain + (base,))}")
+    return trace_gamepad(os.path.join(SCEN, base, "trace.jsonl"), chain + (base,))
+
+
 def write_trace(tr, dst):
-    """the trace rhost reads: the header lines, then the input lines (a variant's from its base)"""
-    lines = [l for l in open(tr).read().splitlines() if not is_event(l)] + trace_events(tr)
-    open(dst, "w").write("\n".join(lines) + "\n")
+    """the trace rhost reads: the header lines (+ the base's gamepad line), then the input lines (a variant's from its base)"""
+    lines = [l for l in open(tr).read().splitlines() if not is_event(l)]
+    gp = trace_gamepad(tr)
+    if gp and gp not in lines:
+        lines.append(gp)
+    open(dst, "w").write("\n".join(lines + trace_events(tr)) + "\n")
 
 
 def apply_ini(path, over):
@@ -328,6 +347,39 @@ def stage_run_dir(save, rdir):
         shutil.copy(INI_TEMPLATE, ini)
 
 
+GAME_LOCAL = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
+
+
+def stage_scenario_files(th, rdir):
+    """a trace header's run-dir files: {"common": {key: value}} = the game's common.ini with those keys (served by the
+    overlay instead of the game dir's); {"profile_copy": {dst: src}} = files copied inside the staged FALCOM\\ys6_win"""
+    if th.get("common"):
+        src = os.path.join(GAME_LOCAL, "common.ini")
+        dst = os.path.join(rdir, "common.ini")
+        if os.path.exists(src):
+            shutil.copy(src, dst)
+        else:   # the shipped file's two keys (CRLF), its comments left out
+            open(dst, "w", newline="").write('BaseDir=""\r\nUserProfileHere=0\r\n')
+        apply_ini(dst, {"": th["common"]})
+    for d, sname in (th.get("profile_copy") or {}).items():
+        base = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
+        shutil.copy(os.path.join(base, sname), os.path.join(base, d))
+
+
+def scenario_args(th):
+    """rhost flags a trace header asks for: {"user": {"name": N, "acp": CP}} (the Windows user name + the ANSI code page
+    retail sees: rh_files.c), {"headless": true} (no real device: a fullscreen start stays off the runner's desktop)"""
+    args = []
+    u = th.get("user") or {}
+    if u.get("name"):
+        args += ["--user-hex", u["name"].encode("utf-16-le").hex()]
+    if u.get("acp"):
+        args += ["--acp", str(int(u["acp"]))]
+    if th.get("headless"):
+        args += ["--headless"]
+    return args
+
+
 def rhost_args(a, run_win, trace_win, edition):
     gd = f"{WROOT}\\game\\{edition}"
     args = ["--exe", f"{gd}\\{EXES[edition]}", "--game", gd, "--run", run_win]
@@ -384,6 +436,7 @@ def make_batch(a, runs, tag):
             th = trace_header(trace)
             if th["ini"]:
                 apply_ini(os.path.join(rdir, INI_REL), th["ini"])
+            stage_scenario_files(th, rdir)
         if getattr(a, "coverage_file", None):
             shutil.copy(a.coverage_file, os.path.join(rdir, "coverage_in.txt"))
         if getattr(a, "funcs_file", None):
@@ -391,6 +444,8 @@ def make_batch(a, runs, tag):
         args = rhost_args(a, run_win, trace_win, ed)
         if trace and th["cmdline"]:   # the game's own command line (bytes as cp1252: no quoting through PowerShell)
             args += ["--cmdline-hex", th["cmdline"].encode("cp1252").hex()]
+        if trace:
+            args += [x for x in scenario_args(th) if x not in args or x != "--headless"]
         if (getattr(a, "expect_sem", None) or {}).get(name):   # a mismatching end dumps itself (state_mismatch.rhs)
             args += ["--expect-sem", a.expect_sem[name]]
         if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file

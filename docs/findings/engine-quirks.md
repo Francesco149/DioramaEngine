@@ -913,3 +913,32 @@ tie goes DOWN (`"9079442832619411"` → …c9, glibc …ca); a string with more 
 test reads the 24th digit itself (`if (man[23] >= 5) man[23]++`, the 25th never consulted; the 24th may become 10). The
 digits past 25 are dropped from the fraction. Overflow / underflow / no digits are flagged by `_fltin2` and ignored by atof
 (INF / 0 / +0, no errno). 3.9 % of a 2M-string sample differ from a correctly rounded strtod.
+
+## 86. atan2 truncates an underflowed result, refuses inf/inf; fmod refuses an infinite divisor; _strnicmp answers ±1
+VC9's x87 `_CIatan2` / `_CIfmod` (`FUN_004fb33a` / `FUN_004fbd4a` → `__cintrindisp2` 0x50e5c0, `src/crt.c`) classify both
+operands with `fxam` (table 0x56cfcc: an 80-bit denormal is a zero) and jump through a 4 × 4 handler table. Not IEEE /
+C99: `atan2(±inf, ±inf)` and `fmod(x, ±inf)` (and `fmod(±inf, y)`, `fmod(x, ±0)`) return the indefinite −QNaN c000… with
+EDOM; `fmod(−0, y)` is +0. A NaN operand → the x87's NaN sum rounded to DOUBLE (the 80-bit payload's low 11 bits lost),
+EDOM, the invalid flag only for a signalling one. A finite atan2 below the double range is handed to `_handle_exc`
+(0x50eec5) as the result × 2^1536 stored as a double, then shifted back right — the shift TRUNCATES:
+`atan2(1.5·2^−1074, 1) = 2^−1074` (correct rounding: 2^−1073), `atan2(0.75·2^−1074, 1) = +0`; no errno. A normal
+result stays 80-bit (64-bit precision whatever the caller's word). `_strnicmp` in the "C" locale ends in the hand-written
+`__ascii_strnicmp` 0x5130f0, which returns −1 / 0 / +1, while under "jpn" (`_strnicmp_l` 0x4fde24's `_tolower_l` loop) it
+returns the byte difference; `_strnicmp_l` returns 0 for n = 0 before validating anything, `_strnicmp`'s "C" path
+rejects NULL even then. Proven against retail by `tools/crtdiff/run_crt_special_diff.sh` (docs/findings/msvc-crt.md).
+
+## 87. The profile path is the ANSI code page's: a user name it cannot hold leaves no settings and no saves
+
+Retail asks the shell for the roaming AppData folder in UTF-16 (`SHGetKnownFolderPath`, `FUN_004f1050`) and converts it
+with `WideCharToMultiByte(CP_ACP, 0, …, 256, NULL, NULL)` — every later use is an A function (`CreateFileA`,
+`GetFileAttributesA` / `CreateDirectoryA` in the directory walk `FUN_004c7740`). On a Japanese Windows (ANSI 932) the
+name becomes SJIS and works: the walk splits with `_mbschr` / `_mbsrchr`, whose mbctype the CRT start-up builds from
+`GetACP()` (#1), so the 0x5C trail byte of ソ (83 5C) or 表 (95 5C) is not taken for a separator, and `CreateFileA`
+reads the bytes in 932. A Western Windows (1252) keeps Latin-1 names (`Jörg Ñúñez`: single bytes ≥ 0x80, no lead
+bytes). A name the code page cannot hold (a Japanese name on 1252) converts to '?' per character, and Windows rejects
+'?' in a path (ERROR_INVALID_NAME, 123): no directory is made, `ys6_win.ini` is never read (no `IniVersion` → the
+engine's defaults: fullscreen), the shutdown's write-back and every save fail — nothing is reported to the player.
+`UserProfileHere=1` should not help: `user\<GetUserNameA>\` is the same conversion (not run). The port does the same through
+the same imports. Evidence: scenarios `profile-sjis` (932: field-menus' play, saves byte-identical to field-menus'),
+`profile-latin1`, `profile-sjis-1252` (the directory walk's `CreateDirectoryA` calls all fail 123, the ini read fails 123),
+rhost `--acp` / `--user-hex` (tools/rhost/README.md "A user name / code page").
