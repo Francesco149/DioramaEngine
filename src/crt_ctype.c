@@ -423,46 +423,66 @@ int32_t crt_stricmp_x(const char *a, const char *b)
     return 0x7fffffff;
 }
 
-/* FUN_004fdf16 (_strnicmp) — unreached in the corpus (LangCountryEnumProc only).
- * PORT-DEBT(crt-strnicmp, simplified, 0x4fdf16): the bodies of __ascii_strnicmp / _strnicmp_l rebuilt from the VC9 source, not the asm */
+/* FUN_005130f0 (__ascii_strnicmp, hand asm): n 0 → 0; bytes taken while n lasts and neither is NUL, A..Z folded to a..z,
+ * stopping at the first difference. The result is the sign only, −1 / 0 / +1 (unsigned bytes; at a NUL the two raw
+ * bytes) — not the difference __ascii_stricmp and _strnicmp_l return */
+int32_t crt_ascii_strnicmp(const char *a, const char *b, uint32_t n)
+{
+    uint8_t f, l;
+    if (!n) return 0;
+    do {
+        f = (uint8_t)*a;
+        l = (uint8_t)*b;
+        if (!f || !l) break;
+        a++, b++;
+        if (f >= 'A' && f <= 'Z') f += 0x20;
+        if (l >= 'A' && l <= 'Z') l += 0x20;
+        if (f != l) return f < l ? -1 : 1;
+    } while (--n);
+    return f == l ? 0 : f < l ? -1 : 1;
+}
+
+/* FUN_004fde24 (_strnicmp_l): n 0 → 0 before anything (no _LocaleUpdate); a NULL string or n > INT_MAX → EINVAL, the
+ * handler, INT_MAX; the C ctype (lc_handle[LC_CTYPE] 0) → __ascii_strnicmp (±1); else per byte _tolower_l until n runs
+ * out, a NUL (folded: a byte _tolower_l maps to 0 ends it too) or a difference → the difference of the folded bytes */
+int32_t crt_strnicmp_l(const char *a, const char *b, uint32_t n, const crt_localeinfo *loc)
+{
+    crt_locupd u;
+    int32_t r;
+    if (!n) return 0;
+    crt_locale_update(&u, loc);
+    if (!a || !b || n > 0x7fffffff) {
+        *crt_errno() = CRT_EINVAL;
+        crt_invalid_parameter();
+        crt_locale_update_end(&u);
+        return 0x7fffffff;
+    }
+    if (!u.loc.locinfo->lc_handle[CRT_LC_CTYPE]) {
+        r = crt_ascii_strnicmp(a, b, n);
+    } else {
+        int32_t f, l;
+        do {
+            f = crt_tolower_l((uint8_t)*a++, &u.loc);
+            l = crt_tolower_l((uint8_t)*b++, &u.loc);
+        } while (--n && f && f == l);
+        r = f - l;
+    }
+    crt_locale_update_end(&u);
+    return r;
+}
+
+/* FUN_004fdf16 (_strnicmp) — unreached in the corpus (LangCountryEnumProc only): __locale_changed (WinMain's
+ * setlocale(LC_ALL, "jpn")) → _strnicmp_l(NULL); else a NULL string or n > INT_MAX → EINVAL, the handler, INT_MAX (n 0
+ * included), then __ascii_strnicmp */
 int32_t crt_strnicmp_x(const char *a, const char *b, uint32_t n)
 {
-    int32_t f = 0, l = 0;
-    if (*R.locale_changed) {
-        crt_locupd u;
-        crt_locale_update(&u, 0);
-        if (!n) {
-            crt_locale_update_end(&u);
-            return 0;
-        }
-        if (!a || !b || n > 0x7fffffff) {
-            *crt_errno() = CRT_EINVAL;
-            crt_invalid_parameter();
-            crt_locale_update_end(&u);
-            return 0x7fffffff;
-        }
-        if (u.loc.locinfo->lc_handle[CRT_LC_CTYPE]) {
-            do {
-                f = crt_tolower_l((uint8_t)*a++, &u.loc);
-                l = crt_tolower_l((uint8_t)*b++, &u.loc);
-            } while (--n && f && f == l);
-            crt_locale_update_end(&u);
-            return f - l;
-        }
-        crt_locale_update_end(&u);
-    } else if (!a || !b || n > 0x7fffffff) {
+    if (*R.locale_changed) return crt_strnicmp_l(a, b, n, 0);
+    if (!a || !b || n > 0x7fffffff) {
         *crt_errno() = CRT_EINVAL;
         crt_invalid_parameter();
         return 0x7fffffff;
     }
-    if (!n) return 0;
-    do {
-        f = (uint8_t)*a++;
-        if ((uint32_t)(f - 'A') <= 25) f += 32;
-        l = (uint8_t)*b++;
-        if ((uint32_t)(l - 'A') <= 25) l += 32;
-    } while (--n && f && f == l);
-    return f - l;
+    return crt_ascii_strnicmp(a, b, n);
 }
 
 /* FUN_004fca3e (strtoxl): flags 1 unsigned, 2 negative, 4 overflow, 8 a digit read. Leading isspace (mb_cur_max > 1:

@@ -8,16 +8,14 @@ app-steam	0x40a320	b	app.c's shell only (gapp.c app_init)
 app-flash	0x442810	b	app.c's shell only (gapp.c app_init → flash_layout on 0x579628)
 shutdown	0x40a820	b	app.c's shell only (gapp.c app_main → gquit.c gq_shutdown; scenarios quit-title / quit-menu)
 se-translator	0x4074a0	b	app.c's shell only (see se-translator-port)
-fmod-special	0x50bb34	a	any fmod with a zero / inf / NaN / denormal divisor (the class table's other handlers) — no scenario known to; callers' inputs are finite in the corpus
-atan2-special	0x50ba97	a	atan2 of zeros / inf / NaN (a zero vector's angle): fpatan answers IEEE's same values for zeros / inf; NaN payload / denormal handling may differ — corpus hybrid-equal (31 + 5)
 crt-seh-critsec	0x503784	c	the __except only fires on NT 5's STATUS_NO_MEMORY raise; NT 6+ reports by return value (product needs NT 6+)
 crt-watson-context	0x4fbd81	c	the invalid-parameter report (a CRT misuse = crash path); CONTEXT contents only feed the OS report
 crt-plain-defaults	0x52b47c	b	plain build scaffold (rhost binds the image's tables)
-crt-strnicmp	0x4fdf16	a	every _strnicmp (path / ini compares): body rebuilt from VC9 source; hybrid-equal on all scenarios (no divergence ever seen)
 crt-locale-defaults	0x56cd40	b	plain build scaffold (rhost: retail's "C" tables)
 crt-seh-vec	0x4fb264	c	only when a vector element's constructor throws (none of the game's element ctors throws)
 crt-seh-daz	0x504409	c	the __except fires only if ldmxcsr with DAZ faults: never on an SSE2 CPU (the product requires SSE2)
 crt-fdiv	0x5025f3	c	Pentium FDIV probe: IsProcessorFeaturePresent exists on every supported Windows; the fallback never runs
+crt-fpieee-raise	0x50eba3	c	_CIatan2 / _CIfmod error under a caller word that unmasks an exception: every word the game sets (0x007F / 0x027F / 0x037F) masks all
 crt-seh-start	0x4fc5dd	c	__except(_XcptFilter) around main: only an unhandled exception reaches it; retail installs no signal() handler (no import / caller), so _XcptFilter would pass it on = the same crash
 crt-seh-image	0x502cd0	c	the __try catches a fault reading the PE headers; the headers are retail's, mapped (never fault)
 crt-fassign	0x501b42	c	scanf's float assign: retail has no scanf / _input_l at all (functions_ida.tsv) — the table slot is never called

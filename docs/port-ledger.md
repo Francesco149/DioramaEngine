@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2453 functions / 915,772 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.50% of bytes); 1616 with an rhost hook.
+**2465 functions / 917,844 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (95.72% of bytes); 1616 with an rhost hook.
 
 | VA | IDA name | bytes | rhost hook | port source |
 |---|---|---|---|---|
@@ -2122,6 +2122,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4fd8af` | `__ftell_nolock` | 413 |  | src/crt_stdio.c, src/crt_stdio.h |
 | `0x4fda4c` | `_ftell` | 110 |  | src/crt_stdio.c, src/crt_stdio.h |
 | `0x4fdad0` | `__freea` | 32 |  | src/crt_core.h, src/crt_heap.c |
+| `0x4fde24` | `__strnicmp_l` | 242 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x4fdf16` | `StreamGuard_4FDF16` | 94 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x4fdf74` | `AllocationFailureWrapper_4FDF74` | 64 |  | src/crt_core.h, src/crt_heap.c |
 | `0x4fdfc0` | `_strlen` | 139 |  | src/crt_core.h, src/crt_mem.c |
@@ -2206,6 +2207,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x503ee7` | `EnsureRuntimeInitialized_503EE7` | 30 |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x504275` | `_strcpy_s` | 104 |  | src/crt_core.h, src/crt_mem.c |
 | `0x5042dd` | `__controlfp_s` | 108 |  | src/crt_core.h, src/crt_start.c |
+| `0x50436a` | `__ctrlfp` | 41 |  | src/crt.c |
+| `0x504393` | `__set_statfp` | 88 |  | src/crt.c |
 | `0x504409` | `___set_fpsr_sse2` | 114 |  | src/crt_start.c |
 | `0x504720` | `__ioinit` | 596 |  | src/crt_lowio.c, src/crt_stdio.h |
 | `0x5049c2` | `InvalidParameterDispatch_5049C2` | 50 |  | src/crt_stdio.c, src/crt_stdio.h |
@@ -2255,11 +2258,18 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x50b3c1` | `__sse2_mathfcns_init` | 20 |  | src/crt_core.h, src/crt_start.c, src/crtm.c |
 | `0x50b4d0` | `__CIacos_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x50b4ee` | `start_6` | 1334 |  | src/crtm.c, src/crtm.h |
+| `0x50ba97` | `__trandisp2` | 140 |  | src/crt.c |
 | `0x50bdf0` | `__CIasin_pentium4` | 24 |  | src/crtm.c, src/crtm.h |
 | `0x50be0e` | `start_7` | 1378 |  | src/crtm.c, src/crtm.h |
 | `0x50c370` | `__CIpow_pentium4` | 25 |  | src/crtm.c, src/crtm.h |
 | `0x50c389` | `__pow_pentium4` | 2872 |  | src/crtm.c, src/crtm.h |
 | `0x50e45f` | `__heap_init` | 48 |  | src/crt_core.h, src/crt_heap.c |
+| `0x50e5c0` | `__cintrindisp2` | 62 |  | src/crt.c |
+| `0x50e68a` | `cintrinexit` | 327 |  | src/crt.c |
+| `0x50e9f2` | `_set_exp_50E9F2` | 44 |  | src/crt.c |
+| `0x50eaea` | `__decomp` | 185 |  | src/crt.c |
+| `0x50eec5` | `__handle_exc` | 482 |  | src/crt.c |
+| `0x50f0a7` | `__set_errno_from_matherr` | 45 |  | src/crt.c |
 | `0x50f425` | `__fltin2` | 167 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x50f4cc` | `__isctype_l` | 184 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x50fbbf` | `___strgtold12_l` | 1736 |  | src/crt_fltin.c, src/crt_fltin.h |
@@ -2283,6 +2293,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x512e98` | `__read` | 253 |  | src/crt_lowio.c, src/crt_stdio.h |
 | `0x512f95` | `SeekSlotClear_512F95` | 117 |  | src/crt_lowio.c, src/crt_stdio.h |
 | `0x51300a` | `__lseek` | 220 |  | src/crt_lowio.c, src/crt_stdio.h |
+| `0x5130f0` | `___ascii_strnicmp` | 97 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x513151` | `__calloc_impl` | 286 |  | src/crt_core.h, src/crt_heap.c |
 | `0x51874a` | `__set_error_mode` | 75 |  | src/crt_core.c, src/crt_core.h |
 | `0x51892e` | `CtypeMaskQuery_51892E` | 81 |  | src/crt_ctype.c, src/crt_locale.h |
@@ -2310,6 +2321,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x51e3b4` | `_itoa_s_51E3B4` | 42 |  | src/crt_locale.h, src/crt_stdio.c, src/crt_stdio.h |
 | `0x51e56b` | `GetLocaleAnsiCodePage_51E56B` | 73 |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x51e5b4` | `ConvertCodePage_51E5B4` | 436 |  | src/crt_ctype.c, src/crt_locale.h |
+| `0x51e77f` | `__87except` | 319 |  | src/crt.c |
 | `0x51f078` | `sub_51F078` | 1348 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x51fc33` | `___mtold12` | 462 |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x51fe01` | `?x_ismbbtype_l@@YAHPAUlocaleinfo_struct@@IHH@Z` | 83 |  | src/crt_locale.h, src/crt_mbcs.c |

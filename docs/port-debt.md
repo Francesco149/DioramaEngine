@@ -5,16 +5,13 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**98 open debts** — stub 65, simplified 30, hardcode 1, scaffold 2
+**96 open debts** — stub 66, simplified 27, hardcode 1, scaffold 2
 
-Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 6 (affects the standalone / hybrid on a reachable path), **b** 53 (the port's own legacy build only), **c** 38 (unreachable in the shipped product, or cosmetic), **untriaged** 1
+Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 3 (affects the standalone / hybrid on a reachable path), **b** 53 (the port's own legacy build only), **c** 39 (unreachable in the shipped product, or cosmetic), **untriaged** 1
 
 | class | tag | kind | retail | where | what's missing | path (who reaches it) — coverage |
 |---|---|---|---|---|---|---|
 | ? | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:121 | the achievements query (0x4bfc80), the |  |
-| a | `fmod-special` | simplified | `0x50bb34` | src/crt.c:122 | a zero, infinite, NaN or denormal divisor takes the class table's other | any fmod with a zero / inf / NaN / denormal divisor (the class table's other handlers) — no scenario known to; callers' inputs are finite in the corpus |
-| a | `atan2-special` | simplified | `0x50ba97` | src/crt.c:87 | zeros, infinities, NaNs and denormals take other handlers of the class | atan2 of zeros / inf / NaN (a zero vector's angle): fpatan answers IEEE's same values for zeros / inf; NaN payload / denormal handling may differ — corpus hybrid-equal (31 + 5) |
-| a | `crt-strnicmp` | simplified | `0x4fdf16` | src/crt_ctype.c:427 | the bodies of __ascii_strnicmp / _strnicmp_l rebuilt from the VC9 source, not the asm | every _strnicmp (path / ini compares): body rebuilt from VC9 source; hybrid-equal on all scenarios (no divergence ever seen) |
 | a | `sstp-send` | stub | `0x4ba4f0` | src/gapp.c:146 | SSTP's send of a start-up failure text (0x4ba4f0 → 0x4ba240: Winsock to the | start-up failure + [kernel] SSTPEnable=1 + an SSTP host (ukagaka mascot) running: the port answers failed → the crash reporter (gsstp.c) takes the text instead — no scenario |
 | a | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | the late bosses' constructors / set-ups 0x482bd0 0x48b0f0 0x482310 0x487e70 (GoBoss6..8: the Ark) are unported; the standalone stops there — no scenario yet (legs 16+) |
 | a | `rterror-report` | stub | `0x4c4420` | src/rterror.c:19 | retail's catch site in WinMain is not | a RuntimeError (missing / corrupt data, a failed resource) ends the standalone with stderr + abort instead of retail's catch (app_init's: its text → shutdown → the crash reporter / MessageBox) — error paths only, no scenario |
@@ -71,6 +68,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `sword-table` | stub | `0x558280` | src/rshop.c:18 | the swords' upgrade records (.data: availability, level, STR, cost, | plain build lacks the .data records (game text) |
 | b | `upgrade-texts` | stub | `0x52d568` | src/rshop.c:22 | the upgrade result texts (.rdata game text, never committed; the | plain build lacks the .rdata texts (game text, never committed) |
 | b | `new-handler` | stub | `0x4cfc00` | src/system.c:52 | the port's own build installs no new handler / CRT mode (C++ runtime calls) | plain build (rhost: gsystem port, hooked) |
+| c | `crt-fpieee-raise` | stub | `0x50eba3` | src/crt.c:315 | an unmasked exception (a caller's word that unmasks one: no game word | _CIatan2 / _CIfmod error under a caller word that unmasks an exception: every word the game sets (0x007F / 0x027F / 0x037F) masks all |
 | c | `crt-seh-critsec` | simplified | `0x503784` | src/crt_core.c:212 | the __except — on NT 6+ | the __except only fires on NT 5's STATUS_NO_MEMORY raise; NT 6+ reports by return value (product needs NT 6+) |
 | c | `crt-watson-context` | simplified | `0x4fbd81` | src/crt_core.c:505 | retail fills the CONTEXT with its own registers / return address; zeros here | the invalid-parameter report (a CRT misuse = crash path); CONTEXT contents only feed the OS report |
 | c | `crt-seh-vec` | simplified | `0x4fb264` | src/crt_mem.c:181 | the __finally — a ctor that throws makes retail destroy the built ones (__ArrayUnwind 0x4fb264); | only when a vector element's constructor throws (none of the game's element ctors throws) |

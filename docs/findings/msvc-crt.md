@@ -167,6 +167,59 @@ Retail's heap is the **system heap**, not the small-block heap:
   differences** in all five functions; mutations (ties rounded up, the 25th digit tested, the denormal shift after the carry)
   are caught. 3.9 % of the strings give a different double than glibc's strtod. Host test: `tests/test_crtfltin.c`.
 
+## atan2 / fmod special classes (crt.c, 2026-11-30)
+- `_CIatan2` 0x4fb33a / `_CIfmod` 0x4fbd4a = `mov edx, table; jmp __cintrindisp2` 0x50e5c0 (st1, st0 in; st0 out: atan2 st1 y,
+  st0 x; fmod st1 x, st0 y). Tables (.data 0x56d040 "atan2" op 0x10, 0x56c3b0 "fmod" op 0x16): name, opcode at +0xE, 16
+  handlers at +0x10 indexed [class(ST1)][class(ST0)]. `__cintrindisp2`: fstcw the caller's word; the operands kept as doubles
+  for _matherr only when `_matherr_flag` 0x56d4d0 is 0 (it is 9876, never written: skipped); `__trandisp2` 0x50ba97; cintrinexit.
+- `__trandisp2`: fldcw 0x133F (64-bit precision, nearest, all masked; op 5 only: the caller's RC at 53 bits); fxam each operand;
+  the status byte → shl, sar, rol → & 15 → class table 0x56cfcc: 0 normal (double / float denormals are normal in 80 bits),
+  4 zero or 80-bit denormal, 8 NaN / unsupported / empty, 12 inf; ecx & 0x404 = the two signs.
+- atan2 handlers: normal/normal 0x50e52c fpatan(|y|, |x|) → π − r (fldpi; fsubrp) for x < 0, fchs for y < 0, verdict −2;
+  y normal & x zero, y inf & x finite 0x50e5a8 → ±π/2 (tbyte 0x56cfba) by y; y zero (x not NaN), y finite & x inf 0x50e585 →
+  ±0 / ±π by x's sign, y's sign; inf/inf → 0x50bbd6 the indefinite (tbyte 0x56cfb0 = −QNaN c000…), _DOMAIN.
+  fmod: normal/normal 0x4fbd54 fxch; fprem until C2 clears (`_adj_fprem` 0x510d2c only when `_adjust_fdiv` = 1: never);
+  zero/normal 0x50bb34 fldz (+0); every other non-NaN pair (a zero / inf divisor, an inf dividend) the indefinite.
+  NaNs (both): 0x50bb6f (ST0 NaN) / 0x50bb6d (fxch first) / 0x50bb97 (both): verdict 7 when the NaN(s) are quiet, else 1;
+  faddp (the x87's propagation: the larger significand, quieted).
+- cintrinexit 0x50e68a (skipped entirely when 0x5e6cf8 ≠ 0: only the uncalled 0x4f69c6 writes it): fst qword (the double's
+  exponent; flags); verdict 0 → only if the caller unmasks precision (never) the inexact check; −2 → exponent 0 = _UNDERFLOW
+  (× 2^1536, × 0 when still < DBL_MIN), 0x7FF = _OVERFLOW (× 2^−1536); 1 / 7 → that type. An error: fstp qword retval,
+  `_87except` 0x51e77f (7 → _DOMAIN without flags; 1 / 5 invalid, 2 zero divide, 3 overflow | inexact, 4 underflow | inexact,
+  8 inexact → `_handle_exc` 0x50eec5 under the caller's word: masked → `_set_statfp` 0x504393 raises the flag, overflow
+  ±inf / ±DBL_MAX by RC, underflow `_decomp` 0x50eaea + a right shift that truncates (quirk #86); unmasked → `_raise_exc`,
+  not ported: PORT-DEBT crt-fpieee-raise), `_ctrlfp` 0x50436a(cw, 0xFFFF), errno by `_set_errno_from_matherr` 0x50f0a7
+  (_DOMAIN EDOM 33, _SING / _OVERFLOW ERANGE 34, _UNDERFLOW none); fld qword retval (the 80-bit result is gone: a NaN keeps
+  only the double's payload). Finally fldcw the caller's word.
+- Port: every step as retail's x87 instruction (inline asm; the ambiguous AT&T reverse ops as bytes), so the sticky flags
+  match too. Callers pass floats / doubles loaded by fld (game: all finite in the corpus, the zero vector reaches 0x50e585).
+- Verified (2026-11-30, `tools/crtdiff/run_crt_special_diff.sh 300000 1000000 --mutate`, box win-wifi): 70 special
+  80-bit values (±0, 80-bit denormals / pseudo-denormals, double / float denormal / normal / max edges, ±inf, quiet /
+  signalling NaNs with payloads, pseudo-NaN / pseudo-inf / unnormals, the 80-bit extremes) × 70, plus 300k random pairs per
+  word (80-bit edge exponents, doubles / floats as loaded by fld, exponent-gap pairs for fpatan's double underflow and
+  fprem's long loops), under the caller words 0x007F (in game) / 0x027F / 0x037F / 0x047F / 0x087F / 0x0C7F: **1,829,400
+  calls each of `_CIatan2` and `_CIfmod`, 0 differences** in the 80-bit result, errno, the control word after and the sticky
+  status flags (IE DE ZE OE UE PE SF; condition codes not compared). Mutations caught: the underflow's denormal rounded,
+  a quiet NaN raising invalid. The previous port (finite path only) fails 26,826 / 32,814 of the 41,400 special pairs.
+  Host test: `tests/test_crt_special.c` (17 retail values, captured with `crt_special_diff.exe <exe> show …`).
+
+## strnicmp (crt_ctype.c, 2026-11-30)
+- `_strnicmp` 0x4fdf16: `__locale_changed` 0x5e6d4c (WinMain's setlocale(LC_ALL, "jpn")) → `_strnicmp_l(a, b, n, NULL)`;
+  else NULL a / b or n > INT_MAX → EINVAL, `_invalid_parameter`, INT_MAX (even for n 0); then jmp `__ascii_strnicmp`.
+- `__ascii_strnicmp` 0x5130f0 (hand asm): n 0 → 0; while n lasts: a NUL in either → compare the raw bytes; fold A..Z (+0x20);
+  a difference → **−1 / +1** (unsigned); n exhausted → 0. Not a difference (the VC9 C source's and the old port's).
+- `_strnicmp_l` 0x4fde24: n 0 → 0 before the `_LocaleUpdate`; NULL / n > INT_MAX → EINVAL + handler + INT_MAX (the update
+  undone); lc_handle[LC_CTYPE] 0 → `__ascii_strnicmp`; else `_tolower_l` 0x4fd08d per byte until n ends, a (folded) 0 or a
+  difference → f − l.
+- Verified (2026-11-30, same run): random byte strings (letters in both cases, ≥ 0x80, embedded NULs, case-flipped and
+  mutated copies, equal prefixes) with n 0 / small / ≈ the length / 0x7FFFFFFF / 0x80000000 / 0xFFFFFFFF and NULL operands,
+  1M pairs: `__ascii_strnicmp` 874,409, `_strnicmp_l` 4,000,000 (explicit locales: the C ctype; a CP932-shaped table with
+  mb_cur_max 2; random fold tables — targets 0 included — with mb_cur_max 2 and 1), `_strnicmp` 5,000,000 (__locale_changed
+  0, and 1 with the thread's locale from a fake ptd, owned with or without the scope bit): **0 differences** in the result,
+  errno, the handler calls and the ptd's _ownlocale. The jpn path ran on synthetic tables, not the real CP932 ones (the code
+  path is table-driven; the real tables come from __init_ctype, outside this test). Mutation caught: `__ascii_strnicmp` returning
+  the difference.
+
 ## PORT-DEBT (the derived rows: docs/port-debt.md)
 - `crt-seh`: retail's `__try` / `__except` / `__finally` frames are not reproduced. Affected:
   - __crtInitCritSecAndSpinCount's STATUS_NO_MEMORY catch;
@@ -180,7 +233,7 @@ Retail's heap is the **system heap**, not the small-block heap:
 - `crt-fdiv`: `_ms_p5_test_fdiv` (the no-IsProcessorFeaturePresent fallback) is taken as 0.
 - `crt-plain-defaults` / `crt-locale-defaults`: the plain build has no retail image. The initializer tables, rterrs, _XcptActTab, the "C" locale tables and lc_time stay NULL / empty until rhost binds them. test_core gives the initial locinfo an lc_time.
 - `crt-stdio-write`: see the stdio notes above. `crt-cfltcvt` retired 2026-11-29 (crt_fltcvt.c); `crt-fassign`: scanf's `_fassign(_l)` left (unreached).
-- `crt-strnicmp`: `_strnicmp` 0x4fdf16 is rebuilt from the VC9 source; it is unreached, used only by LangCountryEnumProc.
+- `crt-fpieee-raise`: `_87except`'s unmasked path (`_raise_exc` 0x50eba3: the _FPIEEE_RECORD and RaiseException) is not ported; every word the game sets masks all exceptions.
 
 ## Doubts
 1. **The x87 / SSE2 abstract-word tables are transcribed from the asm, not the pseudocode** (IDA mangled `_control87`). Open edge: `(mxcsr & 0x8040) == 0x8040` maps to `_DN_FLUSH` 0x1000000, matching the asm's third `sub 0x40` case. The common words are host-tested.

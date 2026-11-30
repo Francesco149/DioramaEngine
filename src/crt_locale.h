@@ -361,4 +361,6 @@ double crt_atof_l(const char *s, const crt_localeinfo *loc);   /* FUN_004fbb5d (
 double crt_atof(const char *s);                            /* FUN_004fbc08 */
 int32_t crt_strncmp(const char *a, const char *b, uint32_t n);   /* FUN_0050af39 */
 int32_t crt_strnicmp_x(const char *a, const char *b, uint32_t n);   /* FUN_004fdf16 _strnicmp (unreached) */
+int32_t crt_strnicmp_l(const char *a, const char *b, uint32_t n, const crt_localeinfo *loc);   /* FUN_004fde24 */
+int32_t crt_ascii_strnicmp(const char *a, const char *b, uint32_t n);   /* FUN_005130f0 (±1) */
 char *crt_strpbrk(const char *s, const char *set);        /* FUN_0050b000 */
