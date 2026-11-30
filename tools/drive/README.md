@@ -204,6 +204,78 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   (2026-11-19, rdfix): mark f2053 → 30 frames → 1 / 3 forced anchors → diff = the no-anchor diff (71,852 dwords, sorted
   identical). Binaries without `mark` fall back to the old behaviour (the mark is dropped at a re-anchor).
 
+- **Fixes from legs 14–18 [rdfix4]** (sessions `rdfix1..4` from saves f8f4d65547bf No.36, c76d2ea74c15 No.34 / 35):
+  - **`rd save-slot R N [--overwrite] [--no-save] [--keep-open]`**: at a monument (an `S` within `--reach` 3), turn to it
+    (2 frames of `pad`), Z pulses until the list is up (`main2_state` 17, `saves_state` 1; a text / dialog window
+    opening instead stops it), page / row by single R / D presses until `loadslot` = N, the summary read: empty → Z
+    writes; occupied → **refused** unless `--overwrite`, which answers `Overwrite this save file?` (RM_PANEL3B
+    0x5b2b90: +0 state 1, +4 row, opens on 1 = No; main2_state 18) with L pulses until row 0, then Z. Verified: the
+    row's summary changed (its time string comes from the virtual clock: `12:00:14` → `12:00:15`), the page's other 7
+    rows unchanged, the cursor still on N, `ys6_<N−1>.nacci` on disk in the session's profile; then X closes the list.
+    Measured (rdfix2, 58 Ruins Entrance): No.40 empty → WROTE at f818–865; again → refused (`OCCUPIED`, nothing
+    written); `--overwrite` → `Overwrite?` → Yes at f905, 12:00:14 → 12:00:15; No.39 → 2412-byte file; No.09 (another
+    page) refused; 4.7 units from the monument → refused. Names `save_ow`, `save_ow_row`.
+  - **`rd map R drops [--all]`** / **`rd collect R`**: the floor drops = GoXx pool 16 objects of sub 1 (+0x12) with
+    bit 4 in +0x181 (xx_pickups 0x4a87a0: 690 frames to live), +0x178 the item id (names 0x57dc08 + 184·id: 68..72
+    = 1 / 5 / 30 / 150 / 800 Emel), +0x50 the position; sub-1 objects without bit 4 are a death's blood / debris
+    (xx_pickups_rgb 0x4a8850; ids 220..224 in Ruins 60) — `--all` lists them. `rd collect` walks (rd walk's checks) to
+    the nearest pickup, re-reads, repeats (`--max 20`, `--radius 30`, `--ids 68,69,70,71,72`); a pickup still there
+    after its walk is skipped. Measured: Ruins 60 f2102, a kind-24 kill → `5 Emel` at 1.8 → collected in 14 frames,
+    Emel 10351 → 10356.
+  - **Pool builtins in expressions**: `count(POOL, COND)`, `any(POOL, COND)`, `total(POOL, EXPR[, COND])`,
+    `first(POOL, COND)`, `last(POOL, COND)`, `nearest(POOL, COND)` with `o` = each live object (POOL = a pool index:
+    0 actors, 12 GoMesh, 16 GoXx, …; `n=16` slots — nearest 8 — `newest=1` the newest n). first / last / nearest
+    min / max the SLOT ADDRESS (a sentinel 0xFFFFF000 / 0 reads 0) and read it once, so no object expression repeats;
+    nearest packs floor(16·d)·2³² + the address into one double. `bombs_left` / `foes_hp` are now
+    `count(0, s32(o+0x164) == 44 and f32(o+0xd8) > 0)` / `total(0, max(f32(o+0xd8), 0), s32(o+0x164) != 13)` (427 /
+    443 tokens; equal values in a VM model over a pool with a stale slot past n). eval / --watch split count / total
+    per slot over programs. **The real cost was `pad()`**: its 8-way pick used each argument 6 times (pad(X − px,
+    pz − Z) = 211 tokens; `pad(f32(gsura+0x50) − px, pz − f32(gsura+0x58))` = 751): it is now one
+    `atan2(dy, dx) − yaw` → octant → a packed table (68 / 130 tokens; 0 mismatches against the old pick over 6,000
+    random vectors / yaws, cam 0 and 1; toward() and rd walk's mask likewise). `1 if C else 0` compiles to C. An
+    over-long program now names its biggest names. The 598 limit itself and inline names are the server's: Open 7.
+  - **Consistency**: `rd play --max N` (the spec cut, said); `--until` takes the string functions of `--watch`
+    (`'Seed' in dialog()`, `speaker() == 'Olha'`, `lower()`, `len()`): a top-level `or`'s numeric operands stay on
+    the server (every frame), the string part is checked every `--every` (10) frames; `rd eval` prints strings
+    (`str(VA)`, `text()`, `dialog()`, also `--at`). `rd tap` says what stopped it: the `--n` taps ("STOPPED at the --n
+    cap: 40 taps (the default)"), the `--max` frames, or the `--avoid` (it always stopped the server's run — old code
+    printed only `(avoid)` in the status line: the old drive.py's tap stopped at f1460 / f1461 on two avoids; now a line);
+    any play warns when `--avoid` already holds at its start (it stops after one frame).
+  - **`rd search` diagnostics**: `--avoid ended P of I expansions`; with ≤ 2 cells each action is replayed once from
+    the start and the avoid named (`--avoid fires inside EVERY first action from here (11 of 11)`, or on a goal frame);
+    with more cells and pruning, a ≤ 5 s probe for `goal and avoid` (found → "the avoid holds ON the goal: loosen it
+    there"). `--time-limit` is the whole call: the search gets it minus min(--shorten-time, a quarter), the shortening
+    what is left (≥ that reserve), refine capped at a fifth of the search's share — but the server keeps refining while
+    each better path comes within refine (Open 8): measured 20 s limit → 20.8 s (search 20.5 + shortening 0.3), was
+    27.9 s. `--apply-best` with nothing above the start: "applied NOTHING".
+  - **`rd look --at A,B`** prints each picture's full-size path (`f1005: …/look_f001005.png`) and the sheet's
+    (`look-sheet-f1005-f2102-<ts>.png`, as many columns as pictures). Leg 17/18's sheets were written (leg17b
+    `look-1795977057.png`); only the one printed line was the 3/8-size sheet.
+  - **`rd map exits`** shows each box's y range (64's fall box `y −14.95…−7.95` was read from raw dwords in leg 18).
+  - **`rd map`**: `--level Y` draws relative to floor Y; mid-air Adol is said ("in the air: … above the floor under
+    him"). **Live GoMeshes**: pool 12's objects (+0x20C the model, +0x160 the world matrix, +0x2BC collides) place the
+    .SOB records (each record takes the next live GoMesh of its model) — drawn by the live matrix, left out when its
+    collision is off (53: the four `s_blue` switches after the crystals), moved ones listed (a table lowered: file y11
+    → live y0, its floor 12 → 1 at (0, 22) in a model test), script-made ones added (`--file-pos`: the old file
+    places). **Side-view shafts** by geometry, not the camera: `walkmap.stacked` = the share of floor cells with 3+
+    ledges > 3 apart — 54 / 55: 0.77, 53 / Ruins 59 / 60 / 58 / 56: 0.00 (camera dir y: 54 −0.34, 196 −0.31, Ruins
+    59 −0.28 — no threshold) → "SIDE VIEW / a SHAFT … take a picture, --level Y", with the room's floor heights.
+  - **`rd walk`**: not under control = the busy counters 0x5a1d38 / 0x5a1d3c (player_live 0x452550 drops input while
+    their sum is non-zero; name `pl_locked`) or a menu open (`main2_state` ≠ −1: the arrows would move its cursor) →
+    "NOT UNDER CONTROL", nothing walked; a stall while locked → the same, not STALLED (196's Seed chest: 0x5a1d3c = 1 from the
+    Z through the `Obtained` popup). A stall within 1 unit of the target = `near` (something solid there), no sidesteps
+    (196 monument: 0.91 short → near). **Ledges**: the line to the target is sampled every 0.25 over the room's floors
+    (live meshes included) from Adol's floor: where it drops away (> 0.6 down, or no floor) the walk ends 0.4 before it
+    and says why (the target's floors; "a GAP — jump it" when the target is at his height beyond); rises > 1.2 are
+    walls (left to the stall check), drops inside an exit box are ways out. Measured, Ruins 60 corridor gap (z 14.4):
+    walk (0, 20) from (0.6, 4.5) → stops (0.44, 13.31); before, it "arrived" at (0.29, 19.54) falling (py −5.76).
+    `--off-ledge` = the old walk.
+  - **Wing map cursor**: retail's own. 0x5b1a94 = g_rm_menu + 0xFCE4 = the map panel's (RM_FLAGS + 0x1F24) cursor in
+    .bss: zero at process start; the panel's reset 0x410cd0 saves and restores it (0x4112e9 / 0x4113b8), only the
+    update 0x411910 moves it (0x4120aa / 0x4120bd / 0x41211b); nothing loads it from a save. So every launch opens the
+    Wing map on 0 Rehdan and later openings keep the last place — a fresh rd session is a fresh launch.
+- ~~rd tap --avoid ignored~~: not reproduced (the server always stopped on it); the missing message was the gap.
+
 ## Open (rhost changes requested; tools/rhost is another session's)
 
 1. ~~rh_serve.c VM precision~~ — done: `vm_eval` saves the CW, runs under 0x027F, restores it; rd probes it per binary
@@ -222,3 +294,9 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
    of the action's end, without the action itself carrying the tail (rd's `--settle` lengthens every action instead, and
    the chained actions of one expansion each wait N frames).
 6. ~~Savestates across a re-anchor~~ — done [rdfix3]: rh_snap.c rebases them (above, "Savestates survive a search").
+7. **VM variables / longer programs** [rdfix4]: the VM has no dup / store, so a name expands inline at every use and
+   a program is cut at 598 tokens (the command line's 600). Either `st K` / `ld K` (8 registers per evaluation: a
+   pool loop's `o`, a name used twice) or `progx ID TOKENS…` (append to a program: no line limit) would let pool
+   loops over 32+ slots and steering at pool objects fit one stop condition.
+8. **`explore` time cap** [rdfix4]: `t=` bounds the search only until its first goal; after that each better path
+   buys `refine` more milliseconds without limit. A hard `tmax=` (total) would make `--time-limit` exact.

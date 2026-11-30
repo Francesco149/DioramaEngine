@@ -427,8 +427,8 @@
   "note": "item 54 'Gold Tabula' count (0x579ac8 + 4*54; -1 never held; names 0x57dc08+184*id): 164 'Treasure Room' BOX4 (84, y3, -28), entered from 174 'Clam Bat Room' (its N door ledge (0, y6.1, 24.1)); -1 -> 1 as the Obtained popup closes [RD leg09 f~31180]"
  },
  "foes_hp": {
-  "expr": "(max(f32(u32(u32(0x559d38+8)+0)+0xd8),0) if (u32(0x559d38+0xc) > 0 and s32(u32(u32(0x559d38+8)+0)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+4)+0xd8),0) if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+8)+0xd8),0) if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+12)+0xd8),0) if (u32(0x559d38+0xc) > 3 and s32(u32(u32(0x559d38+8)+12)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+16)+0xd8),0) if (u32(0x559d38+0xc) > 4 and s32(u32(u32(0x559d38+8)+16)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+20)+0xd8),0) if (u32(0x559d38+0xc) > 5 and s32(u32(u32(0x559d38+8)+20)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+24)+0xd8),0) if (u32(0x559d38+0xc) > 6 and s32(u32(u32(0x559d38+8)+24)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+28)+0xd8),0) if (u32(0x559d38+0xc) > 7 and s32(u32(u32(0x559d38+8)+28)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+32)+0xd8),0) if (u32(0x559d38+0xc) > 8 and s32(u32(u32(0x559d38+8)+32)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+36)+0xd8),0) if (u32(0x559d38+0xc) > 9 and s32(u32(u32(0x559d38+8)+36)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+40)+0xd8),0) if (u32(0x559d38+0xc) > 10 and s32(u32(u32(0x559d38+8)+40)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+44)+0xd8),0) if (u32(0x559d38+0xc) > 11 and s32(u32(u32(0x559d38+8)+44)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+48)+0xd8),0) if (u32(0x559d38+0xc) > 12 and s32(u32(u32(0x559d38+8)+48)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+52)+0xd8),0) if (u32(0x559d38+0xc) > 13 and s32(u32(u32(0x559d38+8)+52)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+56)+0xd8),0) if (u32(0x559d38+0xc) > 14 and s32(u32(u32(0x559d38+8)+56)+0x164) != 13) else 0)+(max(f32(u32(u32(0x559d38+8)+60)+0xd8),0) if (u32(0x559d38+0xc) > 15 and s32(u32(u32(0x559d38+8)+60)+0x164) != 13) else 0)",
-  "note": "sum of the HP (+0xd8, clamped >= 0) of the first 16 live actors of the actor pool (0x559d38: +8 live[], +0xc n) whose kind (+0x164) is not 13 (Adol): a room-clearing score for searches (-foes_hp); counts every live non-player actor, NPCs too [RD leg09: 990 = 15 shelled bats x 66 in 174]"
+  "expr": "total(0, max(f32(o+0xd8), 0), s32(o+0x164) != 13)",
+  "note": "sum of the HP (+0xd8, clamped >= 0) of the first 16 live actors of the actor pool (0x559d38: +8 live[], +0xc n) whose kind (+0x164) is not 13 (Adol): a room-clearing score for searches (-foes_hp); counts every live non-player actor, NPCs too [RD leg09: 990 = 15 shelled bats x 66 in 174] [rdfix4: the same as a pool builtin]"
  },
  "noodollon_done": {
   "expr": "s32(0x579ee4) == 1",
@@ -704,8 +704,8 @@
   "note": "Ericcil gauge full flag (0x57a0d8 [2]); 1 = C casts Lightning [RD lightning]"
  },
  "bombs_left": {
-  "expr": "(1 if (u32(0x559d38+0xc) > 0 and s32(u32(u32(0x559d38+8)+0)+0x164) == 44 and f32(u32(u32(0x559d38+8)+0)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 1 and s32(u32(u32(0x559d38+8)+4)+0x164) == 44 and f32(u32(u32(0x559d38+8)+4)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 2 and s32(u32(u32(0x559d38+8)+8)+0x164) == 44 and f32(u32(u32(0x559d38+8)+8)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 3 and s32(u32(u32(0x559d38+8)+12)+0x164) == 44 and f32(u32(u32(0x559d38+8)+12)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 4 and s32(u32(u32(0x559d38+8)+16)+0x164) == 44 and f32(u32(u32(0x559d38+8)+16)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 5 and s32(u32(u32(0x559d38+8)+20)+0x164) == 44 and f32(u32(u32(0x559d38+8)+20)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 6 and s32(u32(u32(0x559d38+8)+24)+0x164) == 44 and f32(u32(u32(0x559d38+8)+24)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 7 and s32(u32(u32(0x559d38+8)+28)+0x164) == 44 and f32(u32(u32(0x559d38+8)+28)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 8 and s32(u32(u32(0x559d38+8)+32)+0x164) == 44 and f32(u32(u32(0x559d38+8)+32)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 9 and s32(u32(u32(0x559d38+8)+36)+0x164) == 44 and f32(u32(u32(0x559d38+8)+36)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 10 and s32(u32(u32(0x559d38+8)+40)+0x164) == 44 and f32(u32(u32(0x559d38+8)+40)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 11 and s32(u32(u32(0x559d38+8)+44)+0x164) == 44 and f32(u32(u32(0x559d38+8)+44)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 12 and s32(u32(u32(0x559d38+8)+48)+0x164) == 44 and f32(u32(u32(0x559d38+8)+48)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 13 and s32(u32(u32(0x559d38+8)+52)+0x164) == 44 and f32(u32(u32(0x559d38+8)+52)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 14 and s32(u32(u32(0x559d38+8)+56)+0x164) == 44 and f32(u32(u32(0x559d38+8)+56)+0xd8) > 0) else 0)+(1 if (u32(0x559d38+0xc) > 15 and s32(u32(u32(0x559d38+8)+60)+0x164) == 44 and f32(u32(u32(0x559d38+8)+60)+0xd8) > 0) else 0)",
-  "note": "Kishgal 44 bomb farm: live kind-44 bombs (CAST_M400, 79 HP, Lv46, Exp 465, 260 G) with HP > 0 among the first 16 actor-pool slots; 6 after a respawn (44's N door \u2192 46 \u2192 back) [RD leg16]"
+  "expr": "count(0, s32(o+0x164) == 44 and f32(o+0xd8) > 0)",
+  "note": "Kishgal 44 bomb farm: live kind-44 bombs (CAST_M400, 79 HP, Lv46, Exp 465, 260 G) with HP > 0 among the first 16 actor-pool slots; 6 after a respawn (44's N door \u2192 46 \u2192 back) [RD leg16] [rdfix4: the same as a pool builtin, 427 tokens (was 479)]"
  },
  "mirror_zeme": {
   "expr": "s32(0x579ac8 + 4*48) >= 1",
@@ -826,5 +826,17 @@
  "saved_leg18": {
   "expr": "s32(0x572e48+0xA8*3) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*3+0x78) == 0x6e697552 and s32(0x572e48+0xA8*3+4) >= 50 and s32(0x579ac8+4*40) >= 1 and s32(0x579ac8+4*39) >= 1",
   "note": "save No.36 (page byte 0x5b2814 == 4 = page 5, row 4: summaries 0x572e48 + 0xA8*3 hold the SHOWN page) valid, place 'Ruins - Entrance' ('Ruin' at +0x78), Lv >= 50, with the Emelas Crown (item 40) and Guards (item 39) held: leg 18's end save (58 monument save (2.3, 13.1), Z facing U from (2.0, 11.9)) [RD leg18]"
+ },
+ "pl_locked": {
+  "expr": "(s32(0x5a1d38) + s32(0x5a1d3c)) != 0",
+  "note": "1 while the player's input is dropped: the busy counters 0x5a1d38 / 0x5a1d3c (gscr_flow.h: a script's lock; player_live 0x452550: their sum non-zero = no input, no movement). `rd walk` / `rd collect` refuse then (\"not under control\") [rdfix4]"
+ },
+ "save_ow": {
+  "expr": "u32(0x5b2b90) == 1",
+  "note": "the save list's 'Overwrite this save file?' panel is up (RM_PANEL3B 0x5b2b90 = g_rm_menu + 0x10de0: +0 state 1 open, +4 the row: 0 Yes, 1 No \u2014 it opens on No; L then Z overwrites; main2_state 18 meanwhile). `rd save-slot R N --overwrite` answers it [rdfix4]"
+ },
+ "save_ow_row": {
+  "expr": "s32(0x5b2b94)",
+  "note": "the overwrite question's row (0 Yes, 1 No = its default) [rdfix4]"
  }
 }

@@ -47,15 +47,21 @@ short searches (`--time-limit 60–180`, `--apply-best`) over one long one.
 
 ```
 rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
-rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N]
-rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N] [--watch EXPR,..]   # (KEY .*gap) x n: advance dialogue,
-                                                 # step a menu; with --until at most --max frames (default 3000), it says so
+rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N] [--max N]
+rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--avoid EXPR] [--max N] [--watch EXPR,..]   # (KEY .*gap) x n:
+                                                 # advance dialogue, step a menu; it says what stopped it: --until,
+                                                 # --avoid, the --n taps, or the --max frames (default 3000 with --until)
 rd walk R X Z [--n 600] [--tol 0.5] [--until EXPR]        # steer the player to (px, pz) = (X, Z) with the arrows, turned
                                                  # into the camera's frame (rotated rooms work); --no-cam: world axes;
-              [--stall 30] [--sidestep] [--keep-map]  # STALLED (+ where, how far short) after 30 frames without progress;
-                                                 # --sidestep: perpendicular nudges (both sides tried, the nearer kept);
-                                                 # a map change ends the walk
+              [--stall 30] [--sidestep] [--keep-map] [--off-ledge]  # STALLED (+ where, how far short) after 30 frames
+                                                 # without progress; --sidestep: perpendicular nudges (both sides tried,
+                                                 # the nearer kept); within 1 unit = "near" (something solid there);
+                                                 # a map change ends the walk; a scene / menu = NOT UNDER CONTROL (nothing
+                                                 # walked); a drop on the way (ledge, pit, gap) = it stops before it
 rd load-slot R N [--no-load]                     # from the title: load save No.N (cursor, list, slot, confirm checked)
+rd save-slot R N [--overwrite] [--no-save]       # at a monument: save to No.N — an OCCUPIED slot is refused unless
+                                                 # --overwrite (answers "Overwrite?" Yes, checked); verified (summary, file)
+rd collect R [--max N] [--radius U] [--ids I,J]  # walk over the floor drops (Emel crystals, items), nearest first
 rd text R [--raw]                                # the talk window: speaker + line (decoded), revealed glyphs; dialog rows
 rd status R [--hash]   rd eval R EXPR [EXPR..] [--at CHECKPOINT | --at-frame F]
 rd scan R --from F [--to T] --watch "EXPR,EXPR.." [--every N] [--changes] [--where EXPR]
@@ -65,17 +71,20 @@ rd ram R read | dwords | str VA .. --at CK | --at-frame F   # the same reads at 
 rd ram R define NAME --note TEXT                 # a note on an existing name (kept where it lives; shown by `ram list`)
                                                  # VA: hex or any expression: `rd ram R str "u32(0x578bfc) + 232*22 + 0x54"`
 rd ram R mark ; (act, search) ; rd ram R diff [--lo VA --hi VA] [--save NAME] [--minus NAME] [--show N] [--max N]
-rd map R [--radius U] [--step S] [--center X,Z] [--png [PATH]]   # the WALK MAP: top-down ASCII of this room (+ a PNG)
-rd map R names [--lo I --hi J] | exits [--all] | actors | dialog   # map records' names, this map's exits (next map,
-                                                 # boxes, where each lands: `*` = in this map), the live actors (kind,
-                                                 # pos, hp, class: ally / hostile / npc as retail treats them now), the
-                                                 # open dialog's rows
+rd map R [--radius U] [--step S] [--center X,Z] [--level Y] [--png [PATH]]   # the WALK MAP: top-down ASCII of this
+                                                 # room (+ a PNG); platforms / switches where the live GoMeshes are now;
+                                                 # --level Y: heights relative to floor Y (Adol in the air, a shaft's ledge)
+rd map R names [--lo I --hi J] | exits [--all] | actors | dialog | drops [--all]   # map records' names, this map's exits
+                                                 # (next map, x / y / z boxes, where each lands: `*` = in this map), the
+                                                 # live actors (kind, pos, hp, class: ally / hostile / npc as retail
+                                                 # treats them now), the open dialog's rows, the floor drops (id, name, pos)
 rd ck R save NAME | load NAME | list | drop NAME          rd undo R        rd rewind R --to F --yes
 rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--time-limit S] [--apply] [-j N]
             [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]] [--settle N]
             [--no-shorten] [--shorten-time 30]   # --apply / --apply-best first SHORTEN the path (loops, stray Z / X /
                                                  # waits cut, each cut re-checked: goal / score, avoid, hold still hold)
-rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them
+rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them (each frame's
+                                                 # full-size path printed, + a sheet of several)
 rd wait JOB                                                                # the rest of a PENDING command
 rd check R TASK.md        rd verify R [--real] [--batch]        rd lint TASK.md --on RUN
 rd endsave R        rd file R NAME        rd stop R        rd ls
@@ -95,6 +104,10 @@ the camera's frame (view yaw 0x5da660, read every frame, as `rd walk`): head for
 walk toward px = 10 with `{toward(10 - px, 0.2)}*120`. `cam=0` (`pad(dx, dy, cam=0)`) = the old screen axes (R = +dx,
 D = +dy whatever the camera does).
 
+**Strings in `--until` and `rd eval`** [rdfix4]: the same functions (+ `lower(s)`, `len(s)`, `'literals'`, `in`, `==`):
+`rd tap R Z --gap 30 --until "'Seed' not in dialog()"`, `rd eval R "dialog()" "str(0x57dc08+184*72)"`. A string
+--until is checked every `--every` (10) frames; the numeric operands of a top-level `or` stay exact (every frame).
+
 **String columns in `--watch`** (play / tap / walk): `text()` the talk window's line, `speaker()`, `shown()` (revealed so
 far), `dialog()` the dialog rows (`>` = cursor), `str(VA[, N])` any marked-up string — read every `--every` frames
 (default 10), repeated rows folded: `rd tap R Z --gap 20 --watch "speaker(),text()"` reads a whole conversation.
@@ -102,11 +115,17 @@ far), `dialog()` the dialog rows (`>` = cursor), `str(VA[, N])` any marked-up st
 **Expressions** (goals, `--until`, `--watch`, `eval`, task steps): Python syntax over named state (`rd ram R list`),
 `frame`, `rng` (the server's RNG fold), raw reads `u8(va) s8 u16 s16 u32 s32 f32 f64` (nestable:
 `f32(u32(0x578a80) + 0x50)`), arithmetic, comparisons, `and or not`, `x in (1, 2)`, `a if c else b`,
-`min max abs int sqrt sin cos atan2 hypot pow`, `sum(..)`. The state read is the one AFTER the frame ran; a session at
+`min max abs int sqrt sin cos atan2 hypot pow`, `sum(..)`, and **pool loops** [rdfix4]: `count(POOL, COND)`,
+`any(POOL, COND)`, `total(POOL, EXPR[, COND])`, `first(POOL, COND)` / `last(..)` / `nearest(POOL, COND)` (→ the object's
+address, 0 = none) with `o` = each live object — POOL 0 actors, 12 GoMesh, 16 GoXx; `n=16` slots (nearest: 8),
+`newest=1`: `count(0, s32(o+0x164) == 44 and f32(o+0xd8) > 0)` = live bombs, `first(0, s32(o+0x164) == 81)` = Gaposasura. The state read is the one AFTER the frame ran; a session at
 frame F has seen F Presents since boot. **Precision:** the server computes, parses and prints in doubles (53 bits: integers exact to 2^53, `eval` / `--watch` /
 `scan` print them as exact integers;
 memory reads of f32 are single-precision values — compare floats with tolerances). Constant subexpressions fold
-(`0x559d38 + 21*0x24 + 8` is one number). A program holds at most 598 postfix tokens: `pad(-10.2 - px, 20 - pz)` is ~90.
+(`0x559d38 + 21*0x24 + 8` is one number). A program holds at most 598 postfix tokens, and the VM has no variables: **a
+name expands inline at every use** (`px` ≈ 9 tokens, a 16-slot pool loop ≈ 430). `pad(X - px, pz - Z)` ≈ 68, a pad at
+a named object (`pad(f32(gsura+0x50) - px, pz - f32(gsura+0x58))`) ≈ 130 [rdfix4: they were 211 / 751]; an over-long
+program names its biggest names. Keep a stop condition to one pool loop; eval / --watch split sums over programs.
 
 `rd ram R define` writes the name into the run only; add `--shared` to put it in `tools/drive/vars.json` for every later run
 (names a task file's steps use must be shared).
@@ -133,6 +152,12 @@ holds, then spends `--refine` seconds shortening the path.
   [RD wm1, map 64] without it the best `-px` cell was mid-air over the pit (map 65 a few frames later); `--settle 30
   --avoid "... or py < -4.5"` crossed the whole Rainbow platform row standing.
 - `-j N` = N independent searches (N sessions), the shortest path applied.
+- **`--time-limit` is the whole call** [rdfix4]: with `--apply` / `--apply-best` the search gets it minus a reserve for the
+  shortening (min(--shorten-time, a quarter)); once a goal is found each better path buys the (capped) refine, so a
+  call can run a few seconds over. **"found: false" says why**: `--avoid ended P of I expansions`; with ≤ 2 cells each
+  action is tried once and the avoid named ("fires inside EVERY first action", or "on the goal's frame"); with more,
+  a short `goal and avoid` probe says when the avoid holds ON the goal (the avoid wins there: loosen it). `--apply-best`
+  with nothing above the start says "applied NOTHING".
 
 ## Ys VI facts (this workbench) — from `docs/game/` (guides) unless tagged [RD]; confirm in state before relying on one
 
@@ -159,10 +184,24 @@ holds, then spends `--refine` seconds shortening the path.
   good slot asks a confirm that ignores input ~10 frames (two Zs in all). State: `loadlist` (the list takes input),
   `loadslot` (No. under the cursor), `loadslot_ok`, `loadconfirm`, `main2_state` (21 title list, 22 its confirm, 19 the
   in-game Load).
+- **Saving: `rd save-slot R N`** next to a monument (an `S` on the walk map within 3 units) [rdfix4]: never Z down the
+  save list by hand — it opens on the last-used slot and Z writes at once on an empty one; an occupied one asks
+  `Overwrite this save file?` (on No). save-slot reads the slot first, refuses an occupied one without `--overwrite`,
+  checks the write (the summary's time / place / level, the file) and closes the list. `saved_legNN` names read the
+  same summaries (0x572e48 + 168·row of the SHOWN page).
 - Saving: the camp menu has `Save` / `Load`; monuments heal + save. Saves are `ys6_NN.nacci` (slot NN+1) in the run's
   `appdata\FALCOM\ys6_win`. `rd endsave R` files the run's tree (only once the game wrote a save of its own) →
   `rd new NEXT --from save:DIGEST`. `--from end:SCENARIO` starts from the tree a corpus scenario ends with.
 - Menus may drop input right after opening: wait ~30 frames after anything opens (unverified for Ys VI; measure).
+- **Wing of Alma map cursor** (`warp_cur` 0x5b1a94) [rdfix4, from the code]: retail starts it on 0 Rehdan at every
+  launch (.bss; the panel's open 0x410cd0 keeps the last value, only its update moves it, no save holds it) — a fresh
+  `--from save:` session is a fresh launch, so the first Wing opens on Rehdan; later ones keep the last place. Read
+  `warp_cur` before pressing a direction.
+- **Floor drops** (Emel crystals 68..72 = 1 / 5 / 30 / 150 / 800, items): `rd map R drops`, then `rd collect R`; they fade
+  ~690 frames after the kill. **Not under control** (`pl_locked`: a scene's busy counters; or a menu): `rd walk` /
+  `rd collect` say so and walk nothing — `rd play R ".*30" --until "not pl_locked"` / `rd tap`.
+- **Side-view shafts** (Kishgal 46 / 54 / 55): `rd map` says "SIDE VIEW / a SHAFT" (ledges stacked) and lists the floor
+  heights — take a picture; `rd map R --level Y` for one ledge. L / R move across the screen, U / D in depth there.
 - `--from fresh` = a new install (no saves, the template ini).
 
 ## What not to do

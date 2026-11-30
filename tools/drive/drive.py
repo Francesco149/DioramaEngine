@@ -7,11 +7,13 @@ exploration search. That process is only a cache — a run is its MOVIE (every k
 rebuilt by replaying it.
 
     rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
-    rd play R "Z . Z*3 .*30 R*40 ent"  [--until EXPR] [--avoid EXPR] [--watch EXPR,..] [--every N]
-    rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--max N]                press, release, repeat (--until: ≤ 3000 frames)
+    rd play R "Z . Z*3 .*30 R*40 ent"  [--until EXPR] [--avoid EXPR] [--watch EXPR,..] [--every N] [--max N]
+    rd tap R "ent" [--n 40] [--gap 8] [--until EXPR] [--avoid EXPR] [--max N]  press, release, repeat (--until: ≤ 3000 frames)
     rd walk R X Z [--n 600] [--tol 0.5] [--no-cam] [--stall N] [--sidestep]  the arrows toward (X, Z), in the camera's frame;
                                                                               a stall (no progress for N frames) is reported
     rd load-slot R N [--no-load]                                              load save No.N from the title, checked steps
+    rd save-slot R N [--overwrite] [--no-save] [--keep-open]                  save to No.N at a monument, checked + verified
+    rd collect R [--max N] [--radius U] [--ids I,J]                           walk over the floor drops, nearest first
     rd text R [--raw]                                                         the talk window (speaker, line) + dialog rows
     rd status R | rd eval R EXPR.. [--at CK | --at-frame F]
     rd ram R list | read VA [N] | dwords VA [N] | str VA [N] [--text] [--at CK | --at-frame F] | define NAME .. [--note TEXT]
@@ -20,7 +22,8 @@ rebuilt by replaying it.
     rd ck R save NAME | load NAME | list | drop NAME        rd undo R        rd rewind R --to F --yes
     rd search R --goal EXPR [--avoid EXPR] [--cell TUPLE] [--actions SPEC ..] [--score EXPR] [--hold N] [--settle N] [--apply|--apply-best [--min-score X]] [-j N]
               [--no-shorten] [--shorten-time S]       (--apply / --apply-best shorten the path first: loops and stray actions cut)
-    rd map R [--radius U] [--png]  the walk map (room collision, exits, chests, actors) | rd map R names|exits|actors|dialog
+    rd map R [--radius U] [--level Y] [--png]  the walk map (room collision, exits, chests, actors, live GoMeshes)
+              | rd map R names|exits|actors|dialog|drops
     rd look R [--at F,F..]      rd strip R --from F --to F [--every N]    pictures: a real-device replay (Windows queue)
     rd verify R [--real]        rd check R TASK.md      rd lint TASK.md --on RUN..
     rd endsave R                the FALCOM\ys6_win tree (saves) this run's session holds → save:DIGEST for the next run
@@ -285,6 +288,7 @@ class Vars:
         self.exact = True   # 16-bit-halves + / − (_exact_add) — off once the run's server is known to compute at 53 bits
         self.split = True   # integer values read back as 16-bit halves (split_parts) — off once the server PRINTS exactly
         self.defs, self.local_path = {}, run_dir and os.path.join(run_dir, "vars.json")
+        self._env = []      # pool builtins' bindings: [{"o": tokens}] (innermost last)
         for p in [VARS] + [os.path.join(d, "vars.json") for d in also] + [self.local_path]:
             if p and os.path.exists(p):
                 self.defs.update({k: v for k, v in json.load(open(p)).items() if not k.startswith("_") or k == "_cell"})
@@ -338,6 +342,9 @@ class Vars:
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float, bool)):
             return [repr(float(n.value))] if isinstance(n.value, float) else self._int_tok(int(n.value))
         if isinstance(n, ast.Name):
+            for env in reversed(self._env):
+                if n.id in env:
+                    return list(env[n.id])
             if n.id in ("frame", "rng"):
                 return [n.id]
             if n.id == "pi" and "pi" not in self.defs:
@@ -378,8 +385,10 @@ class Vars:
                 return [str(m)]
             if f in ("toward", "pad"):
                 return self._steer(n, f, depth, src)
+            if f in self.POOL_FNS:
+                return self._pool(n, f, depth, src)
             raise SystemExit(f"unknown function {f}() in {src!r} (u8 s8 u16 s16 u32 s32 f32 f64 min max abs int sqrt sin cos atan2 "
-                             "hypot pow key toward pad sum)")
+                             "hypot pow key toward pad sum count any total first last nearest)")
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub)) and self._is_int(n.left, depth) and self._is_int(n.right, depth):
             if not self.exact:
                 return c(n.left) + c(n.right) + ["+" if isinstance(n.op, ast.Add) else "-"]
@@ -403,6 +412,9 @@ class Vars:
                 out += c(v) + ["and" if isinstance(n.op, ast.And) else "or"]
             return out
         if isinstance(n, ast.IfExp):
+            b, e = self._const(n.body), self._const(n.orelse)
+            if self._is_bool(n.test) and (b, e) in ((1, 0), (0, 1)):   # `1 if C else 0` = C (a comparison is 0 / 1): 3 tokens less
+                return c(n.test) + ([] if b == 1 else ["not"])
             return c(n.test) + c(n.body) + c(n.orelse) + ["sel"]
         if isinstance(n, ast.Compare):
             out, left = None, n.left
@@ -430,28 +442,118 @@ class Vars:
         (dx, −dy) — dx = +x (px), dy = −z (pz: D lowers pz on an unturned camera). The game moves along the input's screen
         angle minus the view yaw (0x5da660, gplstate.c pl_state: heading = ang − yaw), so the vector is turned by +yaw into
         screen axes first (as `rd walk` does), the yaw re-read on every evaluation: on map 35 (yaw ≈ π) the old forms walked
-        backwards. cam=0: the old screen-axis forms (R = +dx, D = +dy, whatever the camera does)."""
+        backwards. cam=0: the old screen-axis forms (R = +dx, D = +dy, whatever the camera does).
+        Compiled through the screen angle [rdfix4]: atan2(dy, dx) − yaw (the turn is a rotation: one atan2, each argument
+        ONCE) → the octant round(φ / 45°) mod 8 → the arrows from a packed table (PAD_LUT). The old form (an 8-way pick by
+        |x| > tan 22.5° · |y|, every argument 6 times) cost ~210 tokens for pad(X - px, pz - Z) and blew the 598-token limit
+        with any pool expression inside (`pad(f32(gsura+0x50) - px, pz - f32(gsura+0x58))`: 751); now ~30 / ~100. The two
+        agree except on an octant's exact boundary. A zero vector gives no arrows as before while both arguments together
+        are ≤ 80 tokens (the guard repeats them); a longer pad drops the guard (a zero vector then reads as angle 0)."""
         kw = {k.arg: k.value for k in n.keywords}
         if set(kw) - {"cam"} or (f == "toward" and len(n.args) not in (1, 2)) or (f == "pad" and len(n.args) != 2):
             raise SystemExit(f"{f}() takes {'(dx[, dead][, cam=0|1])' if f == 'toward' else '(dx, dy[, cam=0|1])'} in {src!r}")
         cam = self._const(kw["cam"]) if "cam" in kw else 1
         if cam not in (0, 1):
             raise SystemExit(f"{f}(…, cam=0|1): a constant, in {src!r}")
-        x = f"({ast.unparse(n.args[0])})"
+        c = lambda x: self._c(x, depth, src)  # noqa: E731
+        yaw = self._int_tok(VIEW_YAW) + ["f32"]
         if f == "toward":
-            dead = ast.unparse(n.args[1]) if len(n.args) == 2 else "0"
+            x = c(n.args[0])
+            dead = c(n.args[1]) if len(n.args) == 2 else ["0"]
             if not cam:   # the arrow along dx (R = +dx); (dx, dead): 0 within ±dead
-                return self.compile(f"({BTN['R']} if {x} > {dead} else ({BTN['L']} if {x} < -({dead}) else 0))", depth + 1)
-            # world +x turned into the camera's frame: pad(dx·cos, −dx·sin), nothing within ±dead
-            c, s = f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
-            return self.compile(f"(0 if abs{x} <= {dead} else pad({x} * {c}, 0 - {x} * {s}, cam=0))", depth + 1)
-        y = f"({ast.unparse(n.args[1])})"
-        if cam:   # screen right = dx·cos + dy·sin, screen down = dy·cos − dx·sin (rd walk's turn, in pad's (R, D) axes)
-            c, s = f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
-            x, y = f"({x} * {c} + {y} * {s})", f"({y} * {c} - {x} * {s})"
-        # the arrows (8 directions) along the screen vector (x, y): R = +x, D = +y
-        return self.compile(f"(({BTN['R']} if {x} > 0 else {BTN['L']}) if abs({x}) > 0.41421356 * abs({y}) else 0) + "
-                            f"(({BTN['D']} if {y} > 0 else {BTN['U']}) if abs({y}) > 0.41421356 * abs({x}) else 0)", depth + 1)
+                return x + dead + [">", str(BTN["R"])] + x + dead + ["neg", "<", str(BTN["L"]), "0", "sel", "sel"]
+            # world +x turned into the camera's frame: the angle atan2(0, dx) − yaw (0 or π, minus the yaw); 0 within ±dead
+            return x + ["abs"] + dead + ["<=", "0"] + self._lut(["0"] + x + ["atan2"] + yaw + ["-"]) + ["sel"]
+        x, y = c(n.args[0]), c(n.args[1])
+        phi = y + x + ["atan2"] + (yaw + ["-"] if cam else [])
+        out = self._lut(phi)
+        if len(x) + len(y) <= 80:   # a zero vector: no arrows (as the old form)
+            out = x + ["abs"] + y + ["abs", "+", "0", ">"] + out + ["*"]
+        return out
+
+    # the 8 arrows by screen octant o = round(atan2(down, right) / 45°) mod 8: 0 R, 1 DR, 2 D, 3 DL, 4 L, 5 UL, 6 U, 7 UR —
+    # 4 bits each (U 1, D 2, L 4, R 8: the KEYS order)
+    PAD_LUT = sum(m << (4 * o) for o, m in enumerate((8, 10, 2, 6, 4, 5, 1, 9)))
+
+    def _lut(self, phi):
+        return self._int_tok(self.PAD_LUT) + phi + [repr(math.pi / 4), "/", "0.5", "+", "1", "//", "8", "%", "4", "*", ">>", "15", "&"]
+
+    # ---- pool builtins [rdfix4]: count / any / total / first / last / nearest over an object pool's live objects
+    POOL_FNS = ("count", "any", "total", "first", "last", "nearest")
+    POOL_SENT = 0xFFFFF000          # an address no 32-bit process maps (VirtualQuery fails: the VM reads 0 there)
+
+    def _pool(self, n, f, depth, src, terms_only=False):
+        """count(POOL, COND) / any(POOL, COND) / total(POOL, EXPR[, COND]) / first(POOL, COND) / last(POOL, COND) /
+        nearest(POOL, COND) with `o` = each live object's address (POOL: the pool's index in 0x559d38's table, 0 actors, 12
+        GoMesh, 16 GoXx, 18 GoWndDialog, …, or a pool record's address). Keywords: n=16 slots scanned (the first n of
+        live[]; nearest: 8), newest=1 (the n newest instead). first / last / nearest → the object's address, 0 when none (the slot's
+        ADDRESS is min'ed / max'ed and read once: no object expression repeats); nearest = the least x/z distance to
+        (px, pz), to 1/16 unit. Each slot costs ~10 tokens + COND (a two-field COND ≈ 21 → count over 16 slots ≈ 430)"""
+        kw = {k.arg: k.value for k in n.keywords}
+        if set(kw) - {"n", "newest"}:
+            raise SystemExit(f"{f}(): keywords n=SLOTS, newest=0|1 only ({src!r})")
+        want = (2, 3) if f == "total" else (2,)
+        if len(n.args) not in want:
+            raise SystemExit(f"{f}(POOL, {'EXPR[, COND]' if f == 'total' else 'COND'}[, n=16][, newest=1]) in {src!r}")
+        pool = self._const(n.args[0])
+        if not isinstance(pool, int) or pool < 0:
+            raise SystemExit(f"{f}(): POOL is a constant: a pool index (0 actors, 12 GoMesh, 16 GoXx, ...) or a pool record's "
+                             f"address, in {src!r}")
+        P = POOLS_VA + POOL_REC * pool if pool < 64 else pool
+        slots = self._const(kw["n"]) if "n" in kw else (8 if f == "nearest" else 16)
+        newest = self._const(kw["newest"]) if "newest" in kw else 0
+        if not isinstance(slots, int) or not 1 <= slots <= 64 or newest not in (0, 1):
+            raise SystemExit(f"{f}(): n=1..64 and newest=0|1 are constants ({src!r})")
+        T = self._int_tok
+        count_t = T(P + 0xC) + ["r32"]
+
+        def addr(k):                    # &live[k] (or the k-th newest)
+            if newest:
+                return T(P + 8) + ["r32"] + count_t + ["4", "*", "+"] + T(4 + 4 * k) + ["-"]
+            return T(P + 8) + ["r32"] + (T(4 * k) + ["+"] if k else [])
+
+        cond_n = n.args[1] if f != "total" else (n.args[2] if len(n.args) == 3 else None)
+        terms = []
+        for k in range(slots):
+            o = addr(k) + ["r32"]
+            self._env.append({"o": o, "__o": o})
+            try:
+                g = count_t + T(k) + [">"]
+                if cond_n is not None:
+                    g = g + self._c(cond_n, depth, src) + ["and"]
+                if f in ("count", "any"):
+                    terms.append(g)
+                elif f == "total":
+                    terms.append(g + self._c(n.args[1], depth, src) + ["0", "sel"])
+                elif f in ("first", "last"):
+                    terms.append(g + addr(k) + T(self.POOL_SENT if f == "first" else 0) + ["sel"])
+                else:   # nearest: floor(min(d, 4000) · 16) · 2^32 + &live[k] (exact in a double), the sentinel past any
+                    d = self.compile(f"min(hypot(f32(__o + 0x50) - f32(u32({PLAYERS_VA:#x}) + 0x50), f32(__o + 0x58) - "
+                                     f"f32(u32({PLAYERS_VA:#x}) + 0x58)), 4000)", depth + 1)
+                    terms.append(g + d + ["16", "*", "1", "//"] + T(1 << 32) + ["*"] + addr(k) + ["+"]
+                                 + T((1 << 52) + self.POOL_SENT) + ["sel"])
+            finally:
+                self._env.pop()
+        if terms_only:
+            return terms
+        op = {"count": "+", "total": "+", "any": "or", "first": "min", "last": "max", "nearest": "min"}[f]
+        out = list(terms[0])
+        for t in terms[1:]:
+            out += t + [op]
+        if f in ("first", "last"):
+            out += ["r32"]
+        elif f == "nearest":
+            out += T(1 << 32) + ["%", "r32"]
+        return out
+
+    @staticmethod
+    def _is_bool(n):
+        """does N evaluate to exactly 0 or 1 (a comparison, and / or / not over such, a pool's any())?"""
+        if isinstance(n, ast.Compare) or (isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not)):
+            return True
+        if isinstance(n, ast.BoolOp):
+            return True   # (the VM's and / or yield 0 / 1, not an operand)
+        return isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "any"
 
     INT_TYPES = ("u8", "s8", "u16", "s16", "u32", "s32", "i32")
 
@@ -489,7 +591,8 @@ class Vars:
                     return False
             return d.get("type", "s32") in self.INT_TYPES
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
-            return n.func.id in self.INT_TYPES or n.func.id in ("key", "toward", "pad", "int")
+            return n.func.id in self.INT_TYPES or n.func.id in ("key", "toward", "pad", "int", "count", "any", "first", "last",
+                                                                  "nearest")
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod, ast.BitAnd, ast.BitOr,
                                                          ast.BitXor, ast.LShift, ast.RShift)):
             return self._is_int(n.left, depth) and self._is_int(n.right, depth)
@@ -537,6 +640,8 @@ class Vars:
             return self._terms(n.left, depth, src) + right
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "sum":
             return [x for e in self._sum_args(n, src) for x in self._terms(e, depth, src)]
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("count", "total"):
+            return [(1, t) for t in self._pool(n, n.func.id, depth, src, terms_only=True)]   # (a slot per summand)
         if isinstance(n, ast.Name) and n.id in self.defs and "expr" in self.defs[n.id] and depth <= 12:
             d = self.defs[n.id]["expr"]
             try:
@@ -582,7 +687,32 @@ class Vars:
         return out
 
     def program(self, expr, what=None):
-        return prog_check(self.compile(expr), what or repr(expr))
+        toks = self.compile(expr)
+        if len(toks) > MAX_PROG_TOKENS:
+            print(f"[{what or repr(expr)}: {len(toks)} tokens; {self.cost_note(expr)}]", file=sys.stderr)
+        return prog_check(toks, what or repr(expr))
+
+    def cost_note(self, expr):
+        """what an over-long program spends its tokens on: each name / call it uses (× its uses): the VM has no variables, so
+        every use of a name re-expands its definition inline"""
+        try:
+            tree = ast.parse(expr.strip(), mode="eval")
+        except SyntaxError:
+            return ""
+        uses = {}
+        for nd in ast.walk(tree):
+            if isinstance(nd, ast.Name) and nd.id in self.defs and "expr" in self.defs[nd.id]:
+                uses[nd.id] = uses.get(nd.id, 0) + 1
+        cost = []
+        for nm, k in uses.items():
+            try:
+                cost.append((len(self.compile(nm)) * k, nm, k))
+            except SystemExit:
+                pass
+        cost.sort(reverse=True)
+        return ("the biggest names: " + ", ".join(f"{nm} {c // k}" + (f" ×{k}" if k > 1 else "") for c, nm, k in cost[:5])
+                + " — names expand inline at every use (no VM variables); a pool loop: count / any / total / first / last / "
+                  "nearest(POOL, COND, n=N) with fewer slots, or eval / --watch (sums split over programs)") if cost else ""
 
     def compile_tuple(self, expr):
         tree = ast.parse(expr.strip(), mode="eval").body
@@ -1232,6 +1362,89 @@ def str_watch(lv, V, e):
     return {"text": w["text"], "speaker": w["speaker"], "shown": w["part"]}[f].replace("\n", " / ")
 
 
+_STR_HELP = ("lower", "len")
+
+
+def has_str(e):
+    """does the expression call a string function (text() speaker() shown() dialog() str(VA[, N])) or hold a string literal?
+    — then the CLIENT evaluates it (client_eval), between run chunks"""
+    if not e:
+        return False
+    try:
+        t = ast.parse(e.strip(), mode="eval")
+    except SyntaxError:
+        return False
+    return any((isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in _STR_FN + _STR_HELP)
+               or (isinstance(x, ast.Constant) and isinstance(x.value, str)) for x in ast.walk(t))
+
+
+def client_eval(lv, V, e):
+    """an expression with string parts, evaluated here [rdfix4]: the string functions as --watch reads them (str_watch),
+    string literals, `in` / `not in` (substring) / == / != on strings, lower(s), len(s), and / or / not / if-else; every
+    subtree without a string part is one server eval (numbers as the VM computes them). → a str or a number"""
+    try:
+        tree = ast.parse(e.strip(), mode="eval").body
+    except SyntaxError as x:
+        raise SystemExit(f"bad expression {e!r}: {x.msg}")
+
+    def ev(n):
+        src = ast.unparse(n)
+        if isinstance(n, ast.Constant):
+            return n.value
+        if not has_str(src):
+            return eval_exprs(lv, V, [src])[0]
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _STR_FN:
+            return str_watch(lv, V, src)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _STR_HELP and len(n.args) == 1:
+            v = ev(n.args[0])
+            return str(v).lower() if n.func.id == "lower" else len(str(v))
+        if isinstance(n, (ast.Tuple, ast.List)):
+            return tuple(ev(x) for x in n.elts)
+        if isinstance(n, ast.BoolOp):
+            v = None
+            for x in n.values:
+                v = ev(x)
+                if isinstance(n.op, ast.And) and not v or isinstance(n.op, ast.Or) and v:
+                    return v
+            return v
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
+            return int(not ev(n.operand))
+        if isinstance(n, ast.IfExp):
+            return ev(n.body) if ev(n.test) else ev(n.orelse)
+        if isinstance(n, ast.Compare):
+            left = ev(n.left)
+            for op, rn in zip(n.ops, n.comparators):
+                right = ev(rn)
+                ok = {ast.In: lambda: left in right, ast.NotIn: lambda: left not in right, ast.Eq: lambda: left == right,
+                      ast.NotEq: lambda: left != right, ast.Lt: lambda: left < right, ast.LtE: lambda: left <= right,
+                      ast.Gt: lambda: left > right, ast.GtE: lambda: left >= right}.get(type(op))
+                if ok is None:
+                    raise SystemExit(f"unsupported comparison in {e!r}")
+                try:
+                    if not ok():
+                        return 0
+                except TypeError:
+                    raise SystemExit(f"{ast.unparse(n)!r}: compares a string with a number ({left!r}, {right!r})")
+                left = right
+            return 1
+        raise SystemExit(f"{src!r}: string expressions take text() speaker() shown() dialog() str(VA[, N]), lower() len(), "
+                         "'literals', in / == / !=, and / or / not / if-else (numbers inside them go to the server)")
+    return ev(tree)
+
+
+def split_until(e):
+    """an --until with string parts → (server part or None, client part or None): a top-level `or`'s numeric operands
+    stay exact on the server (checked every frame), the string ones are checked here between chunks"""
+    if not has_str(e):
+        return e, None
+    t = ast.parse(e.strip(), mode="eval").body
+    if isinstance(t, ast.BoolOp) and isinstance(t.op, ast.Or):
+        num = [ast.unparse(x) for x in t.values if not has_str(ast.unparse(x))]
+        txt = [ast.unparse(x) for x in t.values if has_str(ast.unparse(x))]
+        return (" or ".join(f"({x})" for x in num) or None), " or ".join(f"({x})" for x in txt)
+    return None, e
+
+
 def split_segs(segs, k):
     """a `run` command's segments "m:n,m:n" → chunks of at most K frames each (same inputs, in order)"""
     out, cur, room = [], [], k
@@ -1548,24 +1761,42 @@ class Run:
         return s
 
     # ---- acting
-    def play(self, spec, until=None, avoid=None, watch=(), every=0, quiet=False, rows=40, undo=True):
+    def play(self, spec, until=None, avoid=None, watch=(), every=0, quiet=False, rows=40, undo=True, max_frames=None):
         lv = self.attach()
-        segs, total = spec_to_run(parse_spec(spec), lambda e: lv.prog(self.vars.compile(e)))
+        items, capped = parse_spec(spec), False
+        if max_frames:                                  # --max: the spec cut after this many frames
+            total0 = sum(k for _m, k in items)
+            if total0 > max_frames:
+                cut, left = [], max_frames
+                for m, k in items:
+                    if left <= 0:
+                        break
+                    cut.append((m, min(k, left))); left -= k
+                items, capped = cut, True
+        segs, total = spec_to_run(items, lambda e: lv.prog(self.vars.compile(e)))
         if not total:
             raise SystemExit("empty input spec")
+        if avoid and has_str(avoid):
+            raise SystemExit("--avoid is numbers only (the server judges it every frame); strings go in --until")
+        srv_until, cli_until = split_until(until) if until else (None, None)
+        if cli_until:
+            client_eval(lv, self.vars, cli_until)                       # (bad syntax fails before anything runs)
         swatch = [i for i, e in enumerate(watch) if is_str_watch(e)]   # string columns: read by the client between chunks
         nwatch = [e for i, e in enumerate(watch) if i not in swatch]
         if swatch:
             for i in swatch:
                 str_watch(lv, self.vars, watch[i])                       # (bad syntax fails before anything runs)
+        if swatch or cli_until:
             every = every or STR_EVERY
         if undo:
             self.push_undo()
         tail = ""
-        if until:
-            tail += f" u={lv.prog(self.vars.program(until))}"
+        if srv_until:
+            tail += f" u={lv.prog(self.vars.program(srv_until))}"
         if avoid:
             tail += f" a={lv.prog(self.vars.program(avoid))}"
+            if not quiet and self.ev(avoid)[0]:
+                print(f"  [--avoid {avoid!r} already holds at f{self.movie.frame}: the play stops after its first frame]")
         ids, wsl = sampled_cols(lv, self.vars, nwatch)
         ev_names = [n for n, d in self.vars.defs.items() if d.get("event")]
         if len(ids) + len(ev_names) > MAX_SAMPLED:
@@ -1582,7 +1813,7 @@ class Run:
         t0 = time.time()
         start = self.movie.frame
         # one `run` — or, with string columns, one per EVERY frames (the strings read after each, as the state stands)
-        chunks = split_segs(segs, every) if swatch else [segs]
+        chunks = split_segs(segs, every) if (swatch or cli_until) else [segs]
         k, ran, samples, strs = {}, 0, [], {}
         for ch in chunks:
             k = Live.kv(lv.cmd(f"run {ch}{tail}"))
@@ -1593,10 +1824,14 @@ class Run:
                 strs[int(k["frame"])] = [str_watch(lv, self.vars, watch[i]) for i in swatch]
             if k["stop"] in ("until", "avoid"):
                 break
+            if cli_until and client_eval(lv, self.vars, cli_until):
+                k = dict(k, stop="until")
+                break
         dt = time.time() - t0
         self.sync_movie()
         self.save_sess()
-        out = {"ran": ran, "stop": k["stop"], "frame": int(k["frame"]), "rows": [], "events": [], "wall": dt}
+        out = {"ran": ran, "stop": k["stop"], "frame": int(k["frame"]), "rows": [], "events": [], "wall": dt, "capped": capped,
+               "until_every": every if cli_until else 0}
         if cols and samples:
             prev = None
             for f, vals in parse_samples(";".join(samples)):
@@ -1626,6 +1861,11 @@ class Run:
             out["folded"] = same
         if not quiet:
             print(f"ran {out['ran']} ticks ({out['stop']}) in {dt:.2f}s = {out['ran'] / max(dt, 1e-3):.0f}/s  " + self.status_line())
+            if cli_until:
+                print(f"  [--until's string part checked every {every} frames (--every N; the numeric `or` operands every frame)]")
+            if capped and out["stop"] not in ("until", "avoid"):
+                print(f"  [STOPPED at the --max cap: {max_frames} frames of the spec played"
+                      + (f"; --until {until!r} never turned true" if until else "") + "]")
             by = {}
             for f, n, x, y in out["events"]:
                 by.setdefault(n, []).append((f, x, y))
@@ -1908,29 +2148,36 @@ def cmd_new(a):
 
 def cmd_play(a):
     r = Run(a.run)
-    r.play(a.spec, until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows)
+    r.play(a.spec, until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows, max_frames=a.max)
     r.close()
 
 
+TAP_N = 40       # rd tap: taps when --n is not given
 TAP_MAX = 3000   # rd tap --until: the default frame cap (`--max N`; 0 = none). Without --until, only an explicit --max caps
 
 
 def cmd_tap(a):
     """(KEY .*gap) x n — capped at --max frames (default TAP_MAX): an --until that never turns true (`wscr == 0` on a map
-    with an ambient script: wscr stays 1 there while Adol is free) ran 10,400 frames twice in leg 12"""
+    with an ambient script: wscr stays 1 there while Adol is free) ran 10,400 frames twice in leg 12. Whatever ends it
+    early or late is said: the --until, the --avoid, the --max cap, or the --n taps (default 40)"""
     r = Run(a.run)
+    nn = TAP_N if a.n is None else a.n
     per = sum(n for _m, n in parse_spec(f"{a.spec} .*{a.gap}"))     # frames per tap
-    n, cap = a.n, (a.max if a.max is not None else (TAP_MAX if a.until else 0))
+    n, cap = nn, (a.max if a.max is not None else (TAP_MAX if a.until else 0))
     if cap and per and n * per > cap:
         n = max(1, cap // per)
     out = r.play(f"({a.spec} .*{a.gap})x{n}", until=a.until, avoid=a.avoid, watch=split_top(a.watch), every=a.every, rows=a.rows)
-    if out["stop"] not in ("until", "avoid") and n < a.n:
-        print(f"  [STOPPED at the --max cap: {out['ran']} frames ({n} of the {a.n} taps) and "
+    if out["stop"] == "avoid":
+        print(f"  [--avoid {a.avoid!r} fired at f{out['frame']}, after {out['ran']} frames: the taps stopped there]")
+    elif out["stop"] != "until" and n < nn:
+        print(f"  [STOPPED at the --max cap: {out['ran']} frames ({n} of the {nn} taps) and "
               + (f"--until {a.until!r} never turned true" if a.until else "no --until")
               + ". Read state before tapping on (rd status / rd map R dialog); `wscr` stays ≥ 1 on maps with an ambient "
               f"script — test the dialog instead. More: --max {cap * 2} (0 = no cap)]")
-    elif out["stop"] not in ("until", "avoid") and a.until:
-        print(f"  [--until {a.until!r} never turned true in {out['ran']} frames]")
+    elif out["stop"] != "until" and a.until:
+        print(f"  [STOPPED at the --n cap: {n} taps{' (the default --n ' + str(TAP_N) + ')' if a.n is None else ''} = "
+              f"{out['ran']} frames, and --until {a.until!r} never turned true. More taps: --n {n * 4}"
+              + (f" (the --max cap {cap} frames still applies)" if cap else "") + "]")
     r.close()
 
 
@@ -1984,13 +2231,24 @@ def cmd_eval(a):
         fr = cks[a.at]["frame"] if a.at else a.at_frame
         if not 0 <= fr <= r.movie.frame:
             raise SystemExit(f"frame {fr} is outside the movie (0..{r.movie.frame})")
-        rows, info = scan_frames(r.movie, r.vars, fr, fr, a.exprs, r.host, r.sha, live_run=r, tag=f"{r.name}-at")
+        strs = any(has_str(e) for e in a.exprs)
+        probe = (lambda lv: [client_eval(lv, r.vars, e) if has_str(e) else eval_exprs(lv, r.vars, [e])[0] for e in a.exprs]) \
+            if strs else None
+        rows, info = scan_frames(r.movie, r.vars, fr, fr, [] if strs else a.exprs, r.host, r.sha, live_run=r, tag=f"{r.name}-at",
+                                 probe=probe)
         vals = rows[0][1]
         print(f"at {'checkpoint ' + a.at + ', ' if a.at else ''}frame {fr} ({info['how']}, {info['host']}, {info['wall']:.1f}s); "
               f"the run stays at frame {r.movie.frame}")
     else:
-        vals = r.ev(*a.exprs)
+        lv = r.attach()
+        vals = [client_eval(lv, r.vars, e) if has_str(e) else None for e in a.exprs]
+        num = [e for e, v in zip(a.exprs, vals) if not has_str(e)]
+        got = iter(eval_exprs(lv, r.vars, num) if num else [])
+        vals = [v if has_str(e) else next(got) for e, v in zip(a.exprs, vals)]
     for e, v in zip(a.exprs, vals):
+        if isinstance(v, str):
+            print(f"{e} = {v!r}")
+            continue
         if not a.raw and isinstance(v, float) and r.vars.is_int_expr(e):
             v = int(round(v))   # (an integer expression: a float here is a sum of parts or an old server's rounding)
         print(f"{e} = {repr(v) if a.raw else fmt(v)}" + (f"  (0x{int(v) & 0xffffffff:x})" if isinstance(v, int) and abs(v) > 9 else ""))
@@ -2445,6 +2703,33 @@ def map_actors(lv, f32, u32):
     return out
 
 
+GP_XX = 16                                                    # gobj.h GP_XX: GoXx (effects, pickups) — 0x559f78
+ITEM_NAMES_VA, ITEM_NAME_REC = 0x57dc08, 184                   # the item names (184-byte records: 1 Brillante, 68..72 Emel, ...)
+
+
+def map_drops(lv, u32, everything=False):
+    """the floor drops: GoXx pool 16 objects of sub 1 (gxxnew.h: +0x12 the sub, 0x4a8250 xx_item_setup: +0x178 the id,
+    +0x181 the bits, +0x50 the position) — pickups are the ones with bit 4 (xx_pickups 0x4a87a0: bits 5 / 0xd, 690 frames
+    to live; Emel crystals 68..72 = 1 / 5 / 30 / 150 / 800, items by their id); the rest of sub 1 are a death's blood /
+    debris (xx_pickups_rgb 0x4a8850: bits 0 / 8) — shown with EVERYTHING. → [(object, id, name, (x, y, z), bits)]"""
+    pool = POOLS_VA + POOL_REC * GP_XX
+    n, base = u32(pool + 0xC), u32(pool + 8)
+    if not n or not base:
+        return []
+    out = []
+    for p in struct.unpack(f"<{n}I", ram_bytes(lv, base, 4 * n)):
+        h = ram_bytes(lv, p + 0x10, 4)
+        if struct.unpack_from("<H", h, 2)[0] != 1:
+            continue
+        b = ram_bytes(lv, p + 0x50, 0x184 - 0x50)
+        iid, bits = struct.unpack_from("<i", b, 0x178 - 0x50)[0], b[0x181 - 0x50]
+        if not (bits & 4) and not everything:
+            continue
+        name = cstr(ram_bytes(lv, ITEM_NAMES_VA + ITEM_NAME_REC * iid, 48)) if 0 <= iid < 200 else ""
+        out.append((p, iid, name or f"#{iid}", struct.unpack_from("<3f", b, 0), bits))
+    return out
+
+
 def cmd_map(a):
     r = Run(a.run)
     lv = r.attach()
@@ -2463,13 +2748,14 @@ def cmd_map(a):
         if ex is None:
             raise SystemExit("no entries table (0x57980c = 0: no map loaded)")
         here = int(cur[0])
-        print("  #  next  kind kill  origin (x, y, z)              x range           z range          angle  lands at (x, y, z) yaw"
-              " (in next; * = this map)")
+        print("  #  next  kind kill  origin (x, y, z)              x range           y range           z range          angle  "
+              "lands at (x, y, z) yaw (in next; * = this map)")
         for i, on, nxt, kind, kill, org, box, ang, land in ex:
             if not on and not a.all:
                 continue
             print(f"  {i:2d} {nxt:5d} {kind:5d} {kill:4d}  ({org[0]:7.1f}, {org[1]:6.1f}, {org[2]:7.1f})   "
-                  f"[{org[0] + box[0]:7.1f}, {org[0] + box[3]:7.1f}]  [{org[2] + box[2]:7.1f}, {org[2] + box[5]:7.1f}]  "
+                  f"[{org[0] + box[0]:7.1f}, {org[0] + box[3]:7.1f}]  [{org[1] + box[1]:7.1f}, {org[1] + box[4]:7.1f}]  "
+                  f"[{org[2] + box[2]:7.1f}, {org[2] + box[5]:7.1f}]  "
                   f"{ang:<5.3g}  {'*' if nxt == here else ' '}({land[0]:.1f}, {land[1]:.1f}, {land[2]:.1f}) {land[3]:.2f}"
                   + (f" {land[4]}" if land[4] else "") + ("" if on else "  (off)"))
     elif a.what == "actors":
@@ -2480,6 +2766,16 @@ def cmd_map(a):
         for i, (p, kind, state, pos, hp, kname, side, cls, coll) in enumerate(acts):
             print(f"  {i:2d} {p:08x} {kind:5d} {state:5d}  ({pos[0]:7.1f}, {pos[1]:6.1f}, {pos[2]:7.1f})  {hp:<6.4g} "
                   f"{CLS_NAME[cls] + ('' if coll & 0x80 else ' off'):8s} {coll:02x}  {kname} ({SIDES.get(side, side)})")
+    elif a.what == "drops":
+        ds = map_drops(lv, u32, a.all)
+        px, pz = float(cur[1]), float(cur[3])
+        ds.sort(key=lambda d: math.hypot(d[3][0] - px, d[3][2] - pz))
+        print(f"  {len(ds)} floor drop(s) (GoXx pool 16, sub 1" + (", every one: blood / debris have no bit 4" if a.all else
+              ", pickups: bit 4") + "), nearest first; walk over one to take it (they fade ~690 frames after the kill): "
+              f"`rd collect {r.name}`")
+        for p, iid, name, (x, y, z), bits in ds:
+            print(f"  {p:08x}  id {iid:4d} {name:22s} ({x:7.2f}, y{y:6.2f}, {z:7.2f})  d {math.hypot(x - px, z - pz):5.1f}"
+                  + ("" if bits & 4 else f"  (bits {bits:#x}: not a pickup)"))
     elif a.what == "dialog":
         d = dialog_state(lv)
         if not d:
@@ -2494,6 +2790,26 @@ def cmd_map(a):
     r.close()
 
 
+def live_meshes(lv, u32):
+    """the GoMesh pool's (12) live objects: [{obj, name (+0x20C), world (+0x160: 16 f32, row 3 = the position), collides
+    (+0x2BC)}] in live order (gupdate.h gmeshobj; walkmap.room places the .SOB records by them)"""
+    mp = POOLS_VA + POOL_REC * GP_MESH
+    n, base = u32(mp + 0xC), u32(mp + 8)
+    if not n or not base:
+        return []
+    ptrs = struct.unpack(f"<{n}I", ram_bytes(lv, base, 4 * n))
+    out = []
+    for p in ptrs:
+        b = ram_bytes(lv, p + 0x160, 0x2C0 - 0x160)
+        out.append({"obj": p, "world": struct.unpack_from("<16f", b, 0), "name": cstr(b[0x20C - 0x160:]),
+                    "collides": b[0x2BC - 0x160]})
+    return out
+
+
+VIEW_DIR = 0x5da674     # rview.h g_view->dir[3]: at − eye, normalised (the camera's look direction)
+SIDE_STACKED = 0.25     # walkmap.stacked above this: a side-view shaft (54 / 55: 0.77; ordinary rooms ~0)
+
+
 def walk_map(r, lv, a, cur, f32, u32):
     """rd map R [floor]: the room's .YCO solid set (walkmap.py) around the player, with exits, chests, actors"""
     import walkmap as WM
@@ -2501,7 +2817,8 @@ def walk_map(r, lv, a, cur, f32, u32):
     mapdir = cstr(ram_bytes(lv, u32(MAPS_VA) + MAP_REC * int(m) + MAP_DIR, 64))
     if not mapdir:
         raise SystemExit(f"map {fmt(cur[0])} has no directory (no room loaded?)")
-    geo = WM.room(mapdir, GAME_LOCAL)
+    meshes = live_meshes(lv, u32) if not a.file_pos else None
+    geo = WM.room(mapdir, GAME_LOCAL, live=meshes)
     acts = []
     for p, kind, state, pos, hp, kname, side, cls, coll in map_actors(lv, f32, u32):
         if cls == "@":
@@ -2514,12 +2831,16 @@ def walk_map(r, lv, a, cur, f32, u32):
         if on and not kill:
             same = nxt == int(m)
             exits.append((org[0] + box[0], org[0] + box[3], org[2] + box[2], org[2] + box[5],
-                          f"{i} → map {nxt}  x [{org[0] + box[0]:.1f}, {org[0] + box[3]:.1f}] z [{org[2] + box[2]:.1f}, {org[2] + box[5]:.1f}]"
+                          f"{i} → map {nxt}  x [{org[0] + box[0]:.1f}, {org[0] + box[3]:.1f}] y [{org[1] + box[1]:.1f}, "
+                          f"{org[1] + box[4]:.1f}] z [{org[2] + box[2]:.1f}, {org[2] + box[5]:.1f}]"
                           f"  → lands ({land[0]:.1f}, y{land[1]:.1f}, {land[2]:.1f})" + (" here (+ " + str(i) + ")" if same else f" in map {nxt}")))
             if same:
                 lands.append((land[0], land[2], f"{i}"))
     center = tuple(float(v) for v in a.center.split(",")) if a.center else None
-    lines, legend = WM.grid(geo, (px, py, pz), acts, exits, step=a.step, radius=a.radius, width=a.width, center=center, lands=lands)
+    under = WM.feet(geo, px, py, pz)
+    ref = a.level if a.level is not None else under
+    lines, legend = WM.grid(geo, (px, py, pz), acts, exits, step=a.step, radius=a.radius, width=a.width, center=center, lands=lands,
+                            level=a.level)
     # retail's pick (walkmap.room_files: the map's script → its .sob → record 0's model) against the live room: the GoMesh
     # pool's first object (pool 12; its model name at +0x20C, mesh_setup 0x48f1c0) is that record's mesh
     mp = POOLS_VA + POOL_REC * GP_MESH
@@ -2527,8 +2848,26 @@ def walk_map(r, lv, a, cur, f32, u32):
     same = live0 and WM.Archive.norm(live0) == geo["model"]
     print(f"  room {geo['model']} (map {int(m)}: {geo['dir']} → {geo['sob'].rsplit(chr(92), 1)[-1]} record 0"
           + ("; = the live GoMesh" if same else f"; the live GoMesh[0] is {live0 or 'none'} — NOT this model: the map is "
-             "changing, or a script swapped it") + f"), {len(geo['tris'])} collision triangles, {geo['objects']} .SOB objects "
-          f"added; heights relative to Adol's floor y {WM.feet(geo, px, py, pz):.2f}")
+             "changing, or a script swapped it") + f"), {len(geo['tris'])} collision triangles, {geo['objects']} objects "
+          f"added" + (" at their LIVE places (GoMesh pool 12)" if geo.get("live") else " at their file places (--file-pos)")
+          + (f"; heights relative to y {ref:.2f} (--level)" if a.level is not None else f"; heights relative to Adol's floor y {ref:.2f}"))
+    if py - WM.FEET > under + 0.5 and a.level is None:
+        print(f"  [Adol is in the air: feet y {py - WM.FEET:.2f}, {py - WM.FEET - under:.2f} above the floor under him (y {under:.2f}) — "
+              "drawn relative to that floor; ledges at his height: --level Y]")
+    st = WM.stacked(geo)
+    if st > SIDE_STACKED:
+        dy = f32(ram_bytes(lv, VIEW_DIR, 12), 4)
+        lvls = sorted({round(y) for t in geo["tris"] if t[3][1] >= WM.FLOOR_NY for y in (t[0][1],)})
+        print(f"  [SIDE VIEW / a SHAFT: {st:.0%} of this room's floor cells hold 3+ ledges stacked over each other (a side-on "
+              f"shaft like Kishgal 46 / 54 / 55; camera dir y {dy:.2f}) — the top-down map draws them on top of each other: take a "
+              f"picture (`rd look {r.name}`), and draw one ledge with --level Y (floor heights here: "
+              f"{', '.join(str(v) for v in lvls[:12])}{' …' if len(lvls) > 12 else ''})]")
+    for lab, (x0, y0, z0), (x1, y1, z1) in geo.get("moved", []):
+        print(f"  [moved: {lab} file ({x0:.1f}, y{y0:.1f}, {z0:.1f}) → live ({x1:.1f}, y{y1:.1f}, {z1:.1f})]")
+    for lab, (x0, y0, z0) in geo.get("off", []):
+        print(f"  [collision off: {lab} at ({x0:.1f}, y{y0:.1f}, {z0:.1f}) — not drawn]")
+    for lab, (x0, y0, z0), drawn in geo.get("extra", []):
+        print(f"  [live GoMesh no .SOB record placed: {lab} at ({x0:.1f}, y{y0:.1f}, {z0:.1f})" + ("" if drawn else ", no __C set") + "]")
     print("\n".join(lines))
     print("  " + WM.GLYPHS)
     for ln in legend:
@@ -2555,34 +2894,115 @@ def walk_mask(x, z, t, no_cam, vec=None):
     if no_cam:
         return (f"(R if px < {x} - {t} else (L if px > {x} + {t} else 0)) + "
                 f"(D if pz > {z} + {t} else (U if pz < {z} - {t} else 0))")
-    dx, dz, cy, sy = f"({x} - px)", f"({z} - pz)", f"cos(f32({VIEW_YAW:#x}))", f"sin(f32({VIEW_YAW:#x}))"
-    sx, sv = f"({dx} * {cy} - {dz} * {sy})", f"({dx} * {sy} + {dz} * {cy})"
-    return f"(0 if (abs{dx} <= {t} and abs{dz} <= {t}) else pad({sx}, -{sv}, cam=0))"
+    dx, dz = f"({x} - px)", f"({z} - pz)"      # pad() turns the world vector by the yaw itself (one atan2: rdfix4)
+    return f"(0 if (abs{dx} <= {t} and abs{dz} <= {t}) else pad({dx}, -{dz}))"
 
 
-def cmd_walk(a):
-    """steer the player to (X, Z) through 8-way arrows: until within --tol, --until, or --n frames. The arrows are chosen
-    in the camera's frame, as the game turns them into movement: the input's screen angle (0 R, π/2 U) minus the view yaw
-    (0x5da660) is the world heading, vx = cos, vz = sin (gplstate.c pl_state, FUN_00450ad0) — so the world vector
-    (dx, dz) to the goal is turned by +yaw into screen axes and pad() picks the nearest of the 8 directions; re-read every
-    frame (camera regions can turn the view mid-walk). `--no-cam`: the old world-axis arrows (U = +z, R = +x).
-    A STALL — the distance to the goal not shrinking by 0.1 for --stall N frames (a pillar, a door frame at 45°, the
-    monument) — ends the walk with a report (where, how far short); `--sidestep`: nudge perpendicular to the goal (12, 24,
-    36, 48 frames; both sides tried from a savestate, each followed by 40 frames toward the goal; the nearer one kept) and
-    walk on, up to 4 times. A map change ends the walk too. Stepped WALK_CHUNK frames per round trip."""
-    r = Run(a.run)
+_GEO = {}
+
+
+def room_geo(r, lv):
+    """the current room's walk geometry (walkmap.room with the live GoMeshes), cached per map + frame in this process"""
+    import walkmap as WM
+    u32 = lambda va: int.from_bytes(ram_bytes(lv, va, 4), "little")  # noqa: E731
+    m = int(r.ev("map")[0])
+    key = (m, r.movie.frame)
+    if key not in _GEO:
+        mapdir = cstr(ram_bytes(lv, u32(MAPS_VA) + MAP_REC * m + MAP_DIR, 64))
+        _GEO.clear()
+        _GEO[key] = WM.room(mapdir, GAME_LOCAL, live=live_meshes(lv, u32)) if mapdir else None
+    return _GEO[key]
+
+
+LEDGE_STEP, LEDGE_DROP, LEDGE_UP, LEDGE_BACK = 0.25, 0.6, 1.2, 0.4   # rd walk's ledge check: sample spacing, the fall one
+                                                      # sample may make (slopes, stairs), the rise (steps; higher = a wall,
+                                                      # the walk stalls there as before), how far before the edge to stop
+
+
+def ledge_stop(geo, px, py, pz, x, z, boxes=()):
+    """the straight line (px, pz) → (x, z) over the room's floors from Adol's: None when the floor goes on to the target
+    (slopes / stairs: ≤ LEDGE_DROP down or LEDGE_UP up per LEDGE_STEP; a wall ahead: left to the stall check), else
+    (x', z', why) — LEDGE_BACK before the point where the floor drops away (a ledge, a pit, a gap); a drop inside an exit
+    box (BOXES: (x0, x1, z0, z1)) is a way out, not a ledge"""
+    import walkmap as WM
+    h = WM.feet(geo, px, py, pz)
+    if py - WM.FEET > h + 0.5:
+        return None                                     # (in the air: no ledge check)
+    d = math.hypot(x - px, z - pz)
+    n = max(1, int(d / LEDGE_STEP))
+    last = (px, pz)
+    for k in range(1, n + 1):
+        qx, qz = px + (x - px) * k / n, pz + (z - pz) * k / n
+        fl = WM.floors_at(geo, qx, qz)
+        hs = [y for y in fl if h - LEDGE_DROP <= y <= h + LEDGE_UP]
+        if not hs:
+            if any(y > h + LEDGE_UP for y in fl):
+                return None                             # a wall / a ledge above: the walk stalls there (as before)
+            if any(x0 <= qx <= x1 and z0 <= qz <= z1 for x0, x1, z0, z1 in boxes):
+                return None                             # an exit's box: the map changes there
+            back = max(0.0, math.hypot(last[0] - px, last[1] - pz) - LEDGE_BACK)
+            ex, ez = px + (x - px) / d * back, pz + (z - pz) / d * back
+            there = WM.floors_at(geo, x, z)
+            at_h = [y for y in there if abs(y - h) <= 1.0]
+            low = max([y for y in fl if y < h], default=None)
+            why = (f"the floor at y {h:.2f} drops away {math.hypot(qx - px, qz - pz):.1f} along the way, at ({qx:.1f}, {qz:.1f}) "
+                   + (f"(below: y {low:.2f})" if low is not None else "(no floor below: a pit)")
+                   + ("; the target's floor is at his height beyond it: a GAP — jump it" if at_h else
+                      "; the target: " + (f"floors y {', '.join(f'{y:.2f}' for y in sorted(set(round(v, 2) for v in there)))}"
+                                          if there else "no floor")))
+            return ex, ez, why
+        h = min(hs, key=lambda y: abs(y - h))
+        last = (qx, qz)
+    return None
+
+
+LOCKED = "(s32(0x5a1d38) + s32(0x5a1d3c)) != 0"   # the player's input is dropped (player_live 0x452550: busy counters)
+
+
+def walk_core(r, a):
+    """rd walk's body on an open run (cmd_walk; rd collect walks with it) → (stop, distance left)"""
     x, z, t = a.x, a.z, a.dead
+    lv = r.attach()
+    lock, menu = r.ev(LOCKED, "main2_state" if "main2_state" in r.vars.defs else "-1")
+    if lock or menu != -1:
+        b = r.ev("s32(0x5a1d38)", "s32(0x5a1d3c)")
+        txt = wndtext_state(lv)
+        print(f"  NOT UNDER CONTROL at f{r.movie.frame}: " + (f"a menu is open (main2_state {fmt(menu)}): the arrows would move "
+              "its cursor" if menu != -1 else f"a scene / script holds Adol (busy 0x5a1d38 = {fmt(b[0])}, 0x5a1d3c = {fmt(b[1])}"
+              + (f", a text window: {txt['speaker'] or ''} {txt['text'][:50]!r}" if txt else "") + ")")
+              + " — nothing walked. " + (f"Close it: rd tap {r.name} X --n 3 --until \"main2_state == -1\"" if menu != -1 else
+                                         f"Wait it out: rd play {r.name} \".*30\" --until \"not pl_locked\" (rd tap for text)"))
+        return "locked", None
     if not a.no_cam:
         yaw = r.ev(f"f32({VIEW_YAW:#x})")[0]
         if abs(yaw) > 0.01:
             print(f"  [camera yaw {yaw:.4f} rad ({math.degrees(yaw):.0f}°): arrows turned into the camera's frame]")
+    px, py, pz = r.ev("px", "py", "pz")
+    if not getattr(a, "off_ledge", False) and "py" in r.vars.defs:
+        try:
+            geo = room_geo(r, lv)
+        except SystemExit as e:
+            geo = None
+            print(f"  [no ledge check: {str(e)[:120]}]")
+        boxes = []
+        u32 = lambda va: int.from_bytes(ram_bytes(lv, va, 4), "little")  # noqa: E731
+        for _i, on, _n, _k, kill, org, box, _a, _l in (map_exits(lv, lambda bb, o: struct.unpack_from("<f", bb, o)[0], u32) or []):
+            if on and not kill:
+                boxes.append((org[0] + box[0], org[0] + box[3], org[2] + box[2], org[2] + box[5]))
+        cut = ledge_stop(geo, px, py, pz, x, z, boxes) if geo else None
+        if cut and math.hypot(cut[0] - px, cut[1] - pz) < 0.3:
+            print(f"  [LEDGE: {cut[2]} — Adol already stands at the edge ({px:.2f}, {pz:.2f}): nothing walked (--off-ledge walks off)]")
+            return "ledge", math.hypot(x - px, z - pz)
+        if cut:
+            print(f"  [LEDGE on the way to ({x:g}, {z:g}): {cut[2]} — walking to the last floor before it, ({cut[0]:.2f}, "
+                  f"{cut[1]:.2f}); --off-ledge walks off the edge]")
+            x, z = round(cut[0], 3), round(cut[1], 3)
     mask = walk_mask(x, z, t, a.no_cam)
     near = f"(abs(px - ({x})) < {a.tol} and abs(pz - ({z})) < {a.tol})"
     m0 = r.ev("map")[0] if "map" in r.vars.defs else None
     # a map change ends the walk (X, Z are this map's coordinates: the old walk went on steering by them in the next map)
     until = near + (f" or ({a.until})" if a.until else "") + (f" or map != {fmt(m0)}" if m0 is not None and not a.keep_map else "")
     watch = split_top(a.watch)
-    px, pz = r.ev("px", "pz")
     d0 = best = math.hypot(x - px, z - pz)
     since, ran, first, rows, nudges, stop, wall = 0, 0, True, [], 0, "end", 0.0
     stalls, sides, f0 = [], [], r.movie.frame
@@ -2600,7 +3020,13 @@ def cmd_walk(a):
         else:
             since += out["ran"]
         if a.stall and since >= a.stall:
+            if r.ev(LOCKED)[0]:
+                stop = "locked"                         # a scene took Adol mid-walk: not a stall
+                break
             stalls.append((r.movie.frame, px, pz, d))
+            if d < WALK_NEAR:
+                stop = "near"                           # < 1 unit short: something solid AT the target, not an obstacle
+                break
             if not a.sidestep or nudges >= len(WALK_NUDGES):
                 stop = "stall"
                 break
@@ -2657,10 +3083,16 @@ def cmd_walk(a):
     if stop == "stall":
         f, sx, sz, sd = stalls[-1]
         print(f"  STALLED at f{f}: ({sx:.2f}, {sz:.2f}), {sd:.2f} short of ({x:g}, {z:g}) — no progress for {a.stall} frames"
-              + (f" after {nudges} sidesteps" if nudges else "") + f". Blocked: `rd map {a.run} --radius 8`, walk through a "
+              + (f" after {nudges} sidesteps" if nudges else "") + f". Blocked: `rd map {r.name} --radius 8`, walk through a "
               "waypoint" + ("" if a.sidestep else ", or --sidestep"))
+    elif stop == "near":
+        print(f"  [stopped {d:.2f} short of ({x:g}, {z:g}): no progress within {WALK_NEAR:g} unit of it — something solid stands at the "
+              "target (an NPC, a chest, the monument): not a stall; --tol to accept it]")
+    elif stop == "locked":
+        print(f"  [NOT UNDER CONTROL from ~f{r.movie.frame - a.stall}: a scene / script took Adol mid-walk (busy counters 0x5a1d38 / "
+              f"0x5a1d3c) — not a stall; wait: rd play {r.name} \".*30\" --until \"not pl_locked\"]")
     elif stop == "end":
-        print(f"  [not there after {ran} frames: blocked? `rd map {a.run} exits`, or walk through a waypoint]")
+        print(f"  [not there after {ran} frames: blocked? `rd map {r.name} exits`, or walk through a waypoint]")
     elif stop == "avoid":
         print(f"  [--avoid {a.avoid!r} fired]")
     elif stop == "map":
@@ -2673,8 +3105,69 @@ def cmd_walk(a):
             print(f"  … {len(rows) - a.rows} earlier rows not shown (--rows N)")
         for f, vals in rows[-a.rows:]:
             print(f"  {f:6d} " + "  ".join(repr(v) if isinstance(v, str) else "?" if v is None else fmt(v) for v in vals))
-    r.close()
-    return 0
+    return stop, d
+
+
+def cmd_collect(a):
+    """walk over the floor drops, nearest first (rd map R drops): each one's position by `rd walk` (the same stall / ledge /
+    control checks), re-read after every walk (a pickup vanishes when taken, they fade ~690 frames after the kill); stops
+    after --max pickups, when none is left within --radius, or when a walk cannot get on"""
+    r = Run(a.run)
+    try:
+        lv = r.attach()
+        u32 = lambda va: int.from_bytes(ram_bytes(lv, va, 4), "little")  # noqa: E731
+        have = [x for x in ("emel", "gold") if x in r.vars.defs]
+        v0 = r.ev(*have) if have else []
+        got, tried, f0 = [], set(), r.movie.frame
+        ids = {int(x) for x in a.ids.split(",")} if a.ids else None
+        while len(got) < a.max:
+            px, pz = r.ev("px", "pz")
+            ds = [d for d in map_drops(lv, u32) if d[0] not in tried and (ids is None or d[1] in ids)
+                  and math.hypot(d[3][0] - px, d[3][2] - pz) <= a.radius]
+            if not ds:
+                break
+            p, iid, name, (x, y, z), _b = min(ds, key=lambda d: math.hypot(d[3][0] - px, d[3][2] - pz))
+            print(f"→ {name} (id {iid}) at ({x:.2f}, y{y:.2f}, {z:.2f}), {math.hypot(x - px, z - pz):.1f} away")
+            w = argparse.Namespace(x=x, z=z, dead=0.05, tol=a.tol, no_cam=False, n=a.n, until=None, avoid=a.avoid, watch=None,
+                                   every=0, rows=0, stall=30, sidestep=True, keep_map=False, off_ledge=a.off_ledge)
+            stop, _d = walk_core(r, w)
+            gone = all(d[0] != p for d in map_drops(lv, u32))
+            if gone:
+                got.append(name)
+            else:
+                tried.add(p)                            # (not taken from there: try the others, not this one again)
+            if stop in ("locked", "avoid", "map"):
+                break
+        v1 = r.ev(*have) if have else []
+        print(f"collected {len(got)}: {', '.join(got) or 'nothing'} in {r.movie.frame - f0} frames"
+              + "".join(f"; {n} {fmt(x)} → {fmt(y)}" for n, x, y in zip(have, v0, v1))
+              + (f"; {len(tried)} not taken (walked there, still on the floor)" if tried else ""))
+    finally:
+        r.close()
+
+
+WALK_NEAR = 1.0         # a stall closer than this to the target is "near" (something solid there), not a stall
+
+
+def cmd_walk(a):
+    """steer the player to (X, Z) through 8-way arrows: until within --tol, --until, or --n frames. The arrows are chosen
+    in the camera's frame, as the game turns them into movement: the input's screen angle (0 R, π/2 U) minus the view yaw
+    (0x5da660) is the world heading, vx = cos, vz = sin (gplstate.c pl_state, FUN_00450ad0) — so the world vector
+    (dx, dz) to the goal is turned by +yaw into screen axes and pad() picks the nearest of the 8 directions; re-read every
+    frame (camera regions can turn the view mid-walk). `--no-cam`: the old world-axis arrows (U = +z, R = +x).
+    A STALL — the distance to the goal not shrinking by 0.1 for --stall N frames (a pillar, a door frame at 45°, the
+    monument) — ends the walk with a report (where, how far short); `--sidestep`: nudge perpendicular to the goal (12, 24,
+    36, 48 frames; both sides tried from a savestate, each followed by 40 frames toward the goal; the nearer one kept) and
+    walk on, up to 4 times. A map change ends the walk too. Stepped WALK_CHUNK frames per round trip.
+    [rdfix4] Not under control (a scene's busy counters, a menu open) → says so and walks nothing; a stall within 1 unit
+    of the target = "near" (something solid there), not STALLED / no sidestep; the target without floor at Adol's height
+    (a ledge's drop, a pit) → walks to the last floor before it (--off-ledge: walk off)."""
+    r = Run(a.run)
+    try:
+        stop, _d = walk_core(r, a)
+    finally:
+        r.close()
+    return 2 if stop == "locked" else 0
 
 
 SAVEINFO_VA, SAVEINFO_REC = 0x572e48, 168      # rmenu.h rm_saveinfo [8]: the SHOWN page's summaries (+4 level, +0x74 status, +0x78 place)
@@ -2762,6 +3255,128 @@ def cmd_load_slot(a):
     print(f"  loaded No.{N:02d} at f{r.movie.frame}  " + r.status_line())
     r.close()
     return 0
+
+
+SAVE_OW = 0x5b2b90          # RM_PANEL3B (g_rm_menu + 0x10de0): the "Overwrite this save file?" Yes / No panel: +0 state (1 open),
+                            # +4 the row (0 Yes, 1 No: it opens on No)
+
+
+def save_rows(lv):
+    """the shown page's 8 slot summaries (rm_saveinfo 0x572e48 + 168·row) as raw bytes"""
+    return [ram_bytes(lv, SAVEINFO_VA + SAVEINFO_REC * k, SAVEINFO_REC) for k in range(8)]
+
+
+def save_summary(b):
+    """a summary record → (status, level, place, time): +0x74 status (0 no file, 1 good, else broken), +4 level, +0x78 the
+    place, +0x30 the save's date and time ('04/12/2018 12:00:15': the virtual clock, 1/60 s a frame under rhost)"""
+    st, lvl = struct.unpack_from("<i", b, 0x74)[0], struct.unpack_from("<i", b, 4)[0]
+    _, place, _ = rt_text(b[0x78:].split(b"\0")[0])
+    when = b[0x30:0x30 + 0x14].replace(b"\0", b" ").decode("latin1", "replace").strip()
+    return st, lvl, place, when
+
+
+def cmd_save_slot(a):
+    """save to No.N at a monument, checked like load-slot [rdfix4]: the save list opened by facing the monument and ONE Z
+    (unless it is open: GoWndMain2 state 17, RM_SAVES state 1), page / row by single R / D presses until `loadslot` = N,
+    the slot's summary read: an EMPTY slot → Z writes; an OCCUPIED one → refused unless --overwrite, which answers the
+    "Overwrite this save file?" panel (RM_PANEL3B 0x5b2b90, it opens on No) with L to Yes, checked, then Z. Verified from
+    the list's summaries after the write: row N now good, its level / place / time changed, the page's other rows as they
+    were. The list is closed with X afterwards (--keep-open: not). Leg 16 nearly overwrote No.25: Z on the cursor's row
+    without reading it."""
+    r = Run(a.run)
+    N = a.slot
+    if not 1 <= N <= 64:
+        raise SystemExit("rd save-slot R N: N = 1..64 (No.01 .. No.64)")
+    page, row = (N - 1) // 8, (N - 1) % 8
+    lv = r.attach()
+    is_open = "main2_state == 17 and saves_state == 1"
+    if not r.ev(is_open)[0]:
+        st = r.ev("main2_state", LOCKED, "map")
+        if st[0] != -1 or st[1]:
+            raise SystemExit(f"a menu (main2_state {fmt(st[0])}) or a scene (busy) is up: save-slot opens the save list from the "
+                             "field, at a monument")
+        geo = room_geo(r, lv)
+        px, py, pz = r.ev("px", "py", "pz")
+        sv = min(geo["saves"], key=lambda q: math.hypot(q[0] - px, q[2] - pz)) if geo and geo["saves"] else None
+        if not sv or math.hypot(sv[0] - px, sv[2] - pz) > a.reach:
+            raise SystemExit(f"no monument within {a.reach:g} units of Adol ({px:.2f}, {pz:.2f})"
+                             + (f": the nearest S is at ({sv[0]:.1f}, {sv[2]:.1f}), {math.hypot(sv[0] - px, sv[2] - pz):.1f} away"
+                                if sv else " (this room has none: `rd map R`)") + " — walk next to it first")
+        r.push_undo()
+        # face it (2 frames of the arrows toward it), then Z pulses while nothing is open
+        r.play(f"{{pad({sv[0]!r} - px, pz - ({sv[2]!r}))}}*2 .*2", quiet=True, undo=False)
+        out = r.play(f"{{Z if (main2_state == -1 and frame % 12 == 0) else 0}}*{a.open_max}",
+                     until=f"({is_open}) or wtext >= 1 or wdlg >= 1", quiet=True, undo=False)
+        if not r.ev(is_open)[0]:
+            raise SystemExit(f"Z facing the monument at ({sv[0]:.1f}, {sv[2]:.1f}) opened no save list in {out['ran']} frames "
+                             f"(main2_state {fmt(r.ev('main2_state')[0])}" + (", a text / dialog window opened" if out["stop"] == "until"
+                             else "") + f"): stand closer, facing it (`rd undo {r.name}` goes back)")
+        print(f"  the save list is open at f{r.movie.frame} (No.{fmt(r.ev('loadslot')[0]):0>2})")
+    else:
+        r.push_undo()
+    if r.ev("loadslot")[0] != N:
+        out = r.play(f"{{(R if savepage != {page} else (D if loadcur != {row} else 0)) if frame % 8 == 0 else 0}}*400",
+                     until=f"{is_open} and savepage == {page} and loadcur == {row}", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit(f"the list cursor did not reach No.{N:02d} (page {page + 1}, row {row + 1}) in 400 frames: at "
+                             f"No.{fmt(r.ev('loadslot')[0])}")
+    before = save_rows(lv)
+    st0, lv0, pl0, t0 = save_summary(before[row])
+    print(f"  No.{N:02d} now: " + ({0: "empty", 1: f"Lv{lv0} {pl0!r} {t0}"}.get(st0, f"broken (status {st0})")))
+    if a.no_save:
+        print(f"  --no-save: the cursor rests on No.{N:02d} at f{r.movie.frame} (the list open)")
+        r.close()
+        return 0
+    if st0 not in (0, 1) and not a.overwrite:
+        r.close()
+        raise SystemExit(f"No.{N:02d} holds a broken file: --overwrite to write over it (the cursor rests on it)")
+    if st0 == 1 and not a.overwrite:
+        r.close()
+        raise SystemExit(f"No.{N:02d} is OCCUPIED (Lv{lv0} {pl0!r}, {t0}): NOT written — --overwrite to replace it, or pick an empty "
+                         f"slot (the cursor rests on No.{N:02d}, the list open; `rd undo {r.name}` goes back)")
+    # Z on the slot: an empty one writes at once (RM_SAVES 1 → 3 → 1); an occupied one opens the overwrite panel on No
+    out = r.play(f". {{Z if ({is_open} and loadslot == {N} and frame % 12 == 0) else 0}}*120",
+                 until=f"saves_state != 1 or u32({SAVE_OW:#x}) == 1", quiet=True, undo=False)
+    if out["stop"] != "until":
+        raise SystemExit(f"Z on No.{N:02d}: the list did not take it in {out['ran']} frames")
+    if r.ev(f"u32({SAVE_OW:#x}) == 1")[0]:
+        if st0 != 1:
+            raise SystemExit(f"an overwrite question on No.{N:02d}, which read as empty: stopped there (rd text / rd look)")
+        out = r.play(f"{{L if (u32({SAVE_OW:#x}) == 1 and s32({SAVE_OW + 4:#x}) != 0 and frame % 8 == 0) else 0}}*120",
+                     until=f"u32({SAVE_OW:#x}) == 1 and s32({SAVE_OW + 4:#x}) == 0", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit("the overwrite question's cursor did not reach Yes: nothing written")
+        print(f"  'Overwrite this save file?' → Yes (row 0) at f{r.movie.frame}")
+        out = r.play(f". {{Z if (u32({SAVE_OW:#x}) == 1 and s32({SAVE_OW + 4:#x}) == 0 and frame % 12 == 0) else 0}}*120",
+                     until=f"u32({SAVE_OW:#x}) != 1", quiet=True, undo=False)
+        if out["stop"] != "until":
+            raise SystemExit("Z on Yes: the overwrite question did not close")
+    out = r.play(".*300", until=f"{is_open} and u32({SAVE_OW:#x}) != 1", quiet=True, undo=False)
+    if out["stop"] != "until":
+        raise SystemExit(f"the save list did not come back after the write ({r.status_line()})")
+    after = save_rows(lv)
+    st1, lv1, pl1, t1 = save_summary(after[row])
+    others = [k for k in range(8) if k != row and after[k] != before[k]]
+    ok = st1 == 1 and (after[row] != before[row]) and not others and r.ev(f"savepage == {page} and loadcur == {row}")[0]
+    print(f"  {'WROTE' if ok else 'CHECK FAILED:'} No.{N:02d}: Lv{lv1} {pl1!r} {t1}" + (f" (was {t0})" if st0 == 1 else " (was empty)")
+          + (f"; other rows changed: {', '.join(f'No.{page * 8 + k + 1:02d}' for k in others)}" if others else "")
+          + ("" if after[row] != before[row] else "; the row's summary did not change"))
+    fn = f"ys6_{N - 1:02d}.nacci"                          # the file: slot N = ys6_<N-1>.nacci in the session's profile
+    if r.sess.get("host") == "win":
+        rel = RH.PROFILE_REL.replace("/", "\\")
+        _rc, o = win_ps(f"$f = Get-Item '{r.sess['rundir']}\\{rel}\\{fn}' -ErrorAction SilentlyContinue; "
+                        "if ($f) { 'SIZE ' + $f.Length } else { 'NOFILE' }", host=r.sess.get("ssh"))
+    else:
+        q = os.path.join(r.sess["rundir"], RH.PROFILE_REL, fn)
+        o = f"SIZE {os.path.getsize(q)}" if os.path.exists(q) else "NOFILE"
+    print(f"  the file {fn}: " + (o.strip().replace("SIZE ", "") + " bytes on disk" if "SIZE" in o else "NOT FOUND in the session's profile"))
+    ok = ok and "SIZE" in o
+    if not a.keep_open:
+        out = r.play("{X if (main2_state == 17 and frame % 12 == 0) else 0}*120", until="main2_state == -1", quiet=True, undo=False)
+        print(f"  the list closed at f{r.movie.frame}" if out["stop"] == "until" else "  [the list did not close: X it]")
+    print("  " + r.status_line())
+    r.close()
+    return 0 if ok else 1
 
 
 def cmd_ck(a):
@@ -2916,7 +3531,7 @@ def explore_cmd(lv, V, a, seed, apply, P):
         cmd += f" hold={a.hold} hacts={action_arg(a.hold_actions or HOLD_ACTIONS, lambda e: lv.prog(V.compile(e)))}"
         if a.hold_no_goal:
             cmd += " hgoal=0"
-    cmd += f" t={int(a.time_limit * 1000)} refine={int(a.refine * 1000)} seed={seed} maxlen={a.max_len} sticky={a.sticky} apply={1 if apply else 0}"
+    cmd += f" t={int(a.search_time * 1000)} refine={int(min(a.refine, max(1.0, a.search_time / 5)) * 1000)} seed={seed} maxlen={a.max_len} sticky={a.sticky} apply={1 if apply else 0}"
     return cmd
 
 
@@ -2942,6 +3557,13 @@ def cmd_search(a):
         a.actions = [f"{x} .*{a.settle}" for x in (a.actions or DEFAULT_ACTIONS)]
         if not a.hold:
             a.hold, a.hold_actions, a.hold_no_goal = a.settle, ["."], False
+    # --time-limit is the whole call [rdfix4]: with --apply / --apply-best (and the shortening on) the search gets it minus
+    # a reserve of min(--shorten-time, a quarter of it); the shortening gets what is left (at least that reserve), so a
+    # 120 s call no longer runs 150 s
+    shorten = a.apply and not a.no_shorten
+    a.reserve = min(a.shorten_time, a.time_limit / 4) if shorten else 0.0
+    a.search_time = max(1.0, a.time_limit - a.reserve)
+    a.t_start = time.time()
     r = Run(a.run)
     if not a.cell:
         a.cell = r.vars.defs.get("_cell", {}).get("expr") or "(map, px // 1, pz // 1, menu)"
@@ -3158,9 +3780,76 @@ class Shortener:
         return cur
 
 
-def shorten_report(sh, f0, f1):
+def shorten_budget(a):
+    """the shortening's seconds: what --time-limit leaves after the search, at least the reserve, at most --shorten-time"""
+    left = a.time_limit - (time.time() - a.t_start)
+    return max(min(a.reserve, a.shorten_time), min(a.shorten_time, left))
+
+
+def shorten_report(sh, f0, f1, a=None):
     print(f"  shortened: {f0} → {f1} frames ({f0 - f1} dropped; {sh.trials} re-checks, {sh.kept} kept ({sh.loops} loops), {sh.ticks} ticks, "
-          f"{sh.wall:.1f}s" + (", stopped at --shorten-time" if sh.timed_out else "") + "; --no-shorten keeps the path as found)")
+          f"{sh.wall:.1f}s" + (", stopped at its budget" if sh.timed_out else "") + "; --no-shorten keeps the path as found)"
+          + (f"\n  time: {time.time() - a.t_start:.1f}s of --time-limit {a.time_limit:g}: the search {time.time() - a.t_start - sh.wall:.1f}s "
+             f"(its share {a.search_time:g}s to a first goal; each better path found then buys {min(a.refine, max(1.0, a.search_time / 5)):g}s "
+             f"more: the server's refine), the shortening {sh.wall:.1f}s (what was left, ≥ {a.reserve:g}s)" if a is not None else ""))
+
+
+def avoid_diag(r, lv, a):
+    """a search that never left its first cells with --avoid pruning: from a savestate of the start, each action once with
+    the goal and the avoid judged per frame — says whether the avoid fires inside every first action, or on a goal frame
+    (the server's explore lets the avoid win there: an arrival with the avoid true is a loss)"""
+    sid = r.snap()
+    g, av = lv.prog(r.vars.program(a.goal)), lv.prog(r.vars.program(a.avoid))
+    rows, at_goal, quick = [], 0, 0
+    try:
+        for spec in a.actions or DEFAULT_ACTIONS:
+            segs, total = spec_to_run(parse_spec(spec), lambda e: lv.prog(r.vars.compile(e)))
+            kk = Live.kv(lv.cmd(f"run {segs} u={g} a={av}"))
+            stop, ran = kk["stop"], int(kk["ran"])
+            gv = Live.kv(lv.cmd(f"eval {g},{av}"))["v"].split(":")
+            goal_now, avoid_now = float(gv[0]) != 0, float(gv[1]) != 0
+            if stop == "avoid" or (stop == "until" and avoid_now):
+                quick += 1
+                at_goal += goal_now
+            rows.append(f"{spec!r}: " + ({"avoid": f"--avoid fires at +{ran}" + (" — on a GOAL frame (the goal holds too)" if goal_now else ""),
+                                          "until": f"goal at +{ran}" + (", the avoid TRUE there too" if avoid_now else ""),
+                                          "end": f"{total} frames, neither"}[stop]))
+            lv.cmd(f"restore {sid}")
+    finally:
+        lv.cmd(f"restore {sid}", check=False)
+        lv.cmd(f"free {sid}", check=False)
+    n = len(rows)
+    if at_goal:
+        print(f"  --avoid holds on the goal's own frame ({at_goal} of {n} first actions reach the goal with the avoid true): the "
+              "search counts an arrival with --avoid true as a loss (the avoid wins). Loosen the avoid at the goal, e.g. "
+              f"--avoid \"({a.avoid}) and not ({a.goal})\"")
+    elif quick == n:
+        print(f"  --avoid fires inside EVERY first action from here ({n} of {n}): the search cannot leave its start cell — the "
+              "avoid, not your actions. Check its parts now: rd eval R … (an avoid already near its edge: a hit, a fall)")
+    else:
+        print(f"  --avoid fired in {quick} of {n} first actions; the rest change no cell coordinate: split the goal, add the "
+              "missing action, or put the mechanic's state in --cell")
+    for x in rows:
+        print("    " + x)
+
+
+def goal_avoid_probe(r, lv, a, P):
+    """a search that pruned on --avoid and found nothing: is the goal reachable with the avoid TRUE on its frame? A short
+    explore for `GOAL and AVOID` without the avoid (≤ 5 s): found = the avoid holds where the goal does (explore lets the
+    avoid win on the goal's frame: every such arrival was a loss)"""
+    import copy
+    a2 = copy.copy(a)
+    a2.search_time, a2.hold, a2.score = min(5.0, max(1.0, a.time_limit / 6)), 0, None
+    P2 = dict(P, goal=r.vars.program(f"({a.goal}) and ({a.avoid})", "the goal-and-avoid probe"), avoid=None, score=None)
+    res = lv.cmd(explore_cmd(lv, r.vars, a2, a.seed + 17, False, P2), check=False)
+    if not res.startswith("ok"):
+        return
+    r.epoch_check(res)
+    k = Live.kv(res)
+    if k.get("found") == "1":
+        print(f"  --avoid holds ON the goal: a {a2.search_time:g} s probe reached `goal and avoid` in {k['frames']} frames — the "
+              "search counts an arrival with --avoid true as a loss (the avoid wins). Loosen the avoid where the goal holds, e.g. "
+              f"--avoid \"({a.avoid}) and not ({a.goal})\"")
 
 
 def search_body(r, lv, a, P, st):
@@ -3227,15 +3916,26 @@ def search_body(r, lv, a, P, st):
     rate = f"{ticks / max(srv_ms / 1000, 0.01):.0f} ticks/s searching" if srv_ms else ""
     if not found:
         k = results[0][0]
-        print(f"found: false   {cells} cells, {ticks} ticks searched in {wall:.1f}s ({rate})")
+        iters = sum(int(x.get("iters", 0)) for x, _ in results)
+        pruned = sum(int(x.get("pruned", 0)) for x, _ in results)
+        print(f"found: false   {cells} cells, {ticks} ticks searched in {wall:.1f}s ({rate})"
+              + (f"; --avoid ended {pruned} of {iters} expansions" if a.avoid else ""))
         print(f"  newest cells (frames@{a.cell}): " + "  ".join(k.get("newest", "").split(";")))
-        print("  one cell only = your actions change nothing the cell sees; split the goal, add the missing action, "
-              "or put the mechanic's state in --cell")
+        if cells <= 2 and a.avoid and pruned:
+            avoid_diag(r, lv, a)
+        elif a.avoid and pruned and a.jobs <= 1:
+            goal_avoid_probe(r, lv, a, P)
+        elif cells <= 2:
+            print(f"  {cells} cell(s) only = your actions change nothing the cell sees; split the goal, add the missing action, "
+                  "or put the mechanic's state in --cell")
         hold_report(results, a)
         if a.score:
-            cands = [(float(k["bscore"]), -int(k["bframes"]), i) for i, (k, _) in enumerate(results) if k.get("bpath")]
+            s0 = float(results[0][0].get("score0", "nan"))
+            cands = [(float(k["bscore"]), -int(k["bframes"]), i) for i, (k, _) in enumerate(results)
+                     if k.get("bpath") and float(k["bscore"]) > s0 + 1e-9 * max(1.0, abs(s0))]
             if not cands:
-                print(f"  score: nothing scored above the start ({results[0][0].get('score0', '?')})")
+                print(f"  score: nothing scored above the start ({results[0][0].get('score0', '?')})"
+                      + (" — --apply-best applied NOTHING: the run stays at the start" if a.apply_best else ""))
             else:
                 bs, _, i = max(cands)
                 k = results[i][0]
@@ -3251,11 +3951,11 @@ def search_body(r, lv, a, P, st):
                         sh = Shortener(r, lv, a, P, root, r.vars.program(tgt, "the shortening's target"),
                                        tail=[[0, a.settle]] if a.settle else None)
                         segs0 = parse_path(k["bpath"])
-                        segs1 = sh.run(segs0, a.shorten_time)
+                        segs1 = sh.run(segs0, shorten_budget(a))
                     finally:
                         lv.cmd(f"restore {root}", check=False)
                         lv.cmd(f"free {root}", check=False)
-                    shorten_report(sh, path_frames(segs0), path_frames(segs1))
+                    shorten_report(sh, path_frames(segs0), path_frames(segs1), a)
                     k = dict(k, bpath=path_str(segs1), bframes=str(path_frames(segs1)))
                 spec = segs_to_spec(k["bpath"])
                 print(f"  best score {fmt(bs)} (start {fmt(float(k['score0']))}) after {k['bframes']} frames")
@@ -3325,12 +4025,12 @@ def search_body(r, lv, a, P, st):
         root = r.snap()
         try:
             sh = Shortener(r, lv, a, P, root, P["goal"], tail=tail, tail_goal=bool(tail) and not a.hold_no_goal)
-            pre1 = sh.run(pre, a.shorten_time)
+            pre1 = sh.run(pre, shorten_budget(a))
         finally:
             lv.cmd(f"restore {root}", check=False)
             lv.cmd(f"free {root}", check=False)
         new = parse_path(path_str(pre1 + tail))
-        shorten_report(sh, path_frames(segs0), path_frames(new))
+        shorten_report(sh, path_frames(segs0), path_frames(new), a)
         k = dict(k, path=path_str(new), applied="0")
         spec = segs_to_spec(k["path"])
     print(f"  path: {spec if len(spec) < 900 else spec[:900] + ' …'}")
@@ -3397,12 +4097,14 @@ def cmd_look(a):
     r = Run(a.run, lock=False)
     frames = [int(x) for x in a.at.split(",")] if a.at else [r.movie.frame]
     ps = real_shots(r, frames)
+    # every picture's own path (full size, look_fNNNNNN.png), then the contact sheet of several [rdfix4: leg 17/18 read
+    # only the one line printed — the sheet — and looked for it under the frames' names]
+    for f, p in zip(sorted(set(frames)), ps):
+        print(f"f{f}: {p}")
     if len(ps) > 1:
-        out = os.path.join(r.dir, "view", f"look-{int(time.time())}.png")
-        sheet(ps, out, labels=[f"f{f}" for f in sorted(set(frames))])
-        print(out)
-    else:
-        print(ps[0])
+        out = os.path.join(r.dir, "view", f"look-sheet-f{min(frames)}-f{max(frames)}-{int(time.time())}.png")
+        sheet(ps, out, cols=min(4, len(ps)), labels=[f"f{f}" for f in sorted(set(frames))])
+        print(f"sheet (the {len(ps)} pictures at 3/8 size): {out}")
 
 
 def cmd_strip(a):
@@ -3652,8 +4354,10 @@ def main():
     p.set_defaults(fn=cmd_new)
     p = sp.add_parser("play"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--until"); p.add_argument("--avoid")
     p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick"); p.add_argument("--every", type=int, default=0)
-    p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_play)
-    p = sp.add_parser("tap"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--n", type=int, default=40); p.add_argument("--gap", type=int, default=8)
+    p.add_argument("--rows", type=int, default=40)
+    p.add_argument("--max", type=int, help="play at most this many frames of the spec (it says so when the cap stops it)")
+    p.set_defaults(fn=cmd_play)
+    p = sp.add_parser("tap"); p.add_argument("run"); p.add_argument("spec"); p.add_argument("--n", type=int, help=f"taps (default {TAP_N})"); p.add_argument("--gap", type=int, default=8)
     p.add_argument("--max", type=int, help=f"at most this many frames in all (default with --until: {TAP_MAX}; 0 = no cap)")
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
     p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
@@ -3704,8 +4408,8 @@ def main():
     sp.add_parser("ls").set_defaults(fn=cmd_ls)
     p = sp.add_parser("wait", help="the rest of a PENDING command's output (same budget)"); p.add_argument("job")
     p.set_defaults(fn=lambda a: JOB.wait(a.job, call_budget(), hint=f"rd wait {a.job}"))
-    p = sp.add_parser("map", help="[floor] (the walk map) | names [--lo --hi] | exits [--all] | actors | dialog")
-    p.add_argument("run"); p.add_argument("what", nargs="?", default="floor", choices=("floor", "names", "exits", "actors", "dialog"))
+    p = sp.add_parser("map", help="[floor] (the walk map) | names [--lo --hi] | exits [--all] | actors | dialog | drops [--all]")
+    p.add_argument("run"); p.add_argument("what", nargs="?", default="floor", choices=("floor", "names", "exits", "actors", "dialog", "drops"))
     p.add_argument("--lo", type=int); p.add_argument("--hi", type=int); p.add_argument("--all", action="store_true")
     p.add_argument("--step", type=float, default=1.0, help="floor: units per cell (raised to fit --width)")
     p.add_argument("--radius", type=float, help="floor: a window of ± this many units around Adol (or --center)")
@@ -3713,7 +4417,24 @@ def main():
     p.add_argument("--width", type=int, default=120, help="floor: at most this many columns")
     p.add_argument("--png", nargs="?", const="", default=None, help="floor: also a PNG (default the run's view/map-M-fF.png)")
     p.add_argument("--scale", type=float, default=8.0, help="floor: PNG pixels per unit")
+    p.add_argument("--level", type=float, help="floor: draw heights relative to this floor y (default: the floor under Adol)")
+    p.add_argument("--file-pos", action="store_true", help="floor: .SOB objects at their file places (not the live GoMeshes')")
     p.set_defaults(fn=cmd_map)
+    p = sp.add_parser("save-slot", help="save to No.N at a monument: list opened, cursor, occupied slots refused (--overwrite), verified")
+    p.add_argument("run"); p.add_argument("slot", type=int)
+    p.add_argument("--overwrite", action="store_true", help="an occupied slot: answer Overwrite? with Yes (checked)")
+    p.add_argument("--no-save", action="store_true", help="stop with the cursor on the slot (nothing written)")
+    p.add_argument("--keep-open", action="store_true", help="leave the save list open after the write")
+    p.add_argument("--reach", type=float, default=3.0, help="a monument within this many units (when the list is not open)")
+    p.add_argument("--open-max", type=int, default=60, help="frames of Z pulses to open the list")
+    p.set_defaults(fn=cmd_save_slot)
+    p = sp.add_parser("collect", help="walk over the floor drops (rd map R drops), nearest first")
+    p.add_argument("run"); p.add_argument("--max", type=int, default=20, help="at most this many pickups")
+    p.add_argument("--radius", type=float, default=30.0, help="only drops within this many units")
+    p.add_argument("--ids", help="only these item ids (e.g. 68,69,70,71,72 = the Emel crystals)")
+    p.add_argument("--n", type=int, default=300, help="frames per walk"); p.add_argument("--tol", type=float, default=0.4)
+    p.add_argument("--avoid"); p.add_argument("--off-ledge", action="store_true")
+    p.set_defaults(fn=cmd_collect)
     p = sp.add_parser("load-slot", help="load save No.N from the title, one checked step at a time")
     p.add_argument("run"); p.add_argument("slot", type=int); p.add_argument("--no-load", action="store_true",
                                                                            help="stop with the cursor on the slot")
@@ -3727,12 +4448,13 @@ def main():
     p.add_argument("--stall", type=int, default=30, help="frames without 0.1 of progress that count as a stall (0: never)")
     p.add_argument("--sidestep", action="store_true", help="on a stall, nudge perpendicular to the goal and walk on (4 tries)")
     p.add_argument("--keep-map", action="store_true", help="do not stop when the map changes")
+    p.add_argument("--off-ledge", action="store_true", help="walk to the target even when it has no floor at Adol's height")
     p.set_defaults(fn=cmd_walk)
     # an expression may start with "-" (--score "-dist"): hand it to argparse as --flag=VALUE
     argv, i = [], 1
     while i < len(sys.argv):
         t = sys.argv[i]
-        if t in ("--goal", "--avoid", "--until", "--score", "--cell", "--watch", "--expr", "--where", "--center") and i + 1 < len(sys.argv) \
+        if t in ("--goal", "--avoid", "--until", "--score", "--cell", "--watch", "--expr", "--where", "--center", "--level") and i + 1 < len(sys.argv) \
                 and sys.argv[i + 1].startswith("-") and not sys.argv[i + 1].startswith("--"):
             argv.append(f"{t}={sys.argv[i + 1]}"); i += 2
         else:

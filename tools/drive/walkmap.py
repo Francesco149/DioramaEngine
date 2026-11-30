@@ -190,9 +190,26 @@ def _xform(tris, pos, ry, sc):
     return [(p(a), p(b), p(d), nrm(n)) for a, b, d, n in tris]
 
 
-def room(mapdir, game=GAME):
+def _xmat(tris, m):
+    """triangles from a mesh's local space by its live world matrix (GoMesh +0x160, D3D row vectors: v' = v·M)"""
+    def p(v):
+        return (v[0] * m[0] + v[1] * m[4] + v[2] * m[8] + m[12], v[0] * m[1] + v[1] * m[5] + v[2] * m[9] + m[13],
+                v[0] * m[2] + v[1] * m[6] + v[2] * m[10] + m[14])
+
+    def nrm(n):
+        x, y, z = n[0] * m[0] + n[1] * m[4] + n[2] * m[8], n[0] * m[1] + n[1] * m[5] + n[2] * m[9], n[0] * m[2] + n[1] * m[6] + n[2] * m[10]
+        k = math.sqrt(x * x + y * y + z * z) or 1.0
+        return (x / k, y / k, z / k)
+    return [(p(a), p(b), p(d), nrm(n)) for a, b, d, n in tris]
+
+
+def room(mapdir, game=GAME, live=None):
     """the room's geometry: {'tris': [...], 'chests': [(x, y, z, label)], 'saves': [...], 'objects': n, 'files': [...],
-    'model': the room's model (retail's pick: room_files)}"""
+    'model': the room's model (retail's pick: room_files)}. LIVE [rdfix4]: the GoMesh pool's objects now, [{name, world
+    (16 f32, +0x160), collides (+0x2BC)}] in live order — each .SOB record past 0 takes the next live GoMesh of its model
+    (by name) and is drawn by that one's world matrix (a platform / table / bridge where it is NOW, not where the file put
+    it), left out when its collision is off; live GoMeshes no record matched (script-made) are added the same way.
+    'moved' / 'off' / 'extra' list what differed from the file"""
     A = Archive(game)
     rf = room_files(mapdir, game)
     d = rf["dir"]
@@ -204,29 +221,50 @@ def room(mapdir, game=GAME):
     o0 = rf["objects"][0]
     if any(abs(v) > 1e-6 for v in o0["pos"]) or abs(o0["rot"][1]) > 1e-6 or any(abs(v - 1) > 1e-6 for v in o0["scale"]):
         tris = _xform(tris, o0["pos"], o0["rot"][1], o0["scale"])  # (every game room's record 0 sits at the origin, unscaled)
+    pool = {}                                                   # live GoMeshes by model, in live order (live[0] = record 0)
+    for k, lm in enumerate(live or []):
+        if k:
+            pool.setdefault(A.norm(lm["name"]), []).append(lm)
+    moved, off, extra = [], [], []
+
+    def ccoll(m):
+        om = A.get(m)
+        sname = ymo_ycos(om)[2] if om is not None else ""      # __C only: a model without one (asiba_02's bare
+        if not sname:                                           # ".yco") gives actors nothing to stand on
+            return []
+        return yco_tris(A.get(m.rsplit("\\", 1)[0] + "\\" + sname))
     for o in rf["objects"][1:]:                                 # record 0 = the room's own model
         if o["type"] == 2:                                      # a skybox (GoSkyBox): no collision
             continue
         m = A.norm(o["model"])
         x, y, z = o["pos"]
+        lm = pool[m].pop(0) if pool.get(m) else None
+        if lm:
+            lx, ly, lz = lm["world"][12:15]
+            if math.dist((x, y, z), (lx, ly, lz)) > 0.05:
+                moved.append((o["label"] or m.rsplit("\\", 1)[-1], (x, y, z), (lx, ly, lz)))
+            x, y, z = lx, ly, lz
         low = m.lower()
         if "\\box" in low:
             chests.append((x, y, z, o["label"]))
         if "save" in low:
             saves.append((x, y, z, o["label"]))
-        om = A.get(m)
-        if om is None:
+        if lm and not lm["collides"]:
+            off.append((o["label"] or m.rsplit("\\", 1)[-1], (x, y, z)))
             continue
-        s = ymo_ycos(om)[2]                                     # __C only: a model without one (asiba_02's bare
-        if not s:                                               # ".yco") gives actors nothing to stand on
-            continue
-        od = m.rsplit("\\", 1)[0] + "\\"
-        t = yco_tris(A.get(od + s))
+        t = ccoll(m)
         if t:
-            tris += _xform(t, o["pos"], o["rot"][1], o["scale"])
+            tris += _xmat(t, lm["world"]) if lm else _xform(t, o["pos"], o["rot"][1], o["scale"])
             nobj += 1
+    for m, rest in pool.items():                                # live meshes no record placed (a script made them)
+        for lm in rest:
+            t = ccoll(m) if lm["collides"] else []
+            if t:
+                tris += _xmat(t, lm["world"])
+                nobj += 1
+            extra.append((m.rsplit("\\", 1)[-1], tuple(lm["world"][12:15]), bool(t)))
     return {"tris": tris, "chests": chests, "saves": saves, "objects": nobj, "files": files, "dir": d, "model": rf["model"],
-            "sob": rf["sob"]}
+            "sob": rf["sob"], "moved": moved, "off": off, "extra": extra, "live": live is not None}
 
 
 # ------------------------------------------------------------------ the grid
@@ -293,6 +331,49 @@ def feet(geo, px, py, pz):
     return py - FEET if best is None else best
 
 
+def floors_at(geo, x, z):
+    """every floor height under (x, z) (the walkable triangles: |normal.y| ≥ FLOOR_NY)"""
+    out = []
+    for a, b, c, n in geo["tris"]:
+        if n[1] < FLOOR_NY:
+            continue
+        if not (min(a[0], b[0], c[0]) - 1e-4 <= x <= max(a[0], b[0], c[0]) + 1e-4 and
+                min(a[2], b[2], c[2]) - 1e-4 <= z <= max(a[2], b[2], c[2]) + 1e-4):
+            continue
+        den = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if abs(den) < 1e-12:
+            continue
+        l1 = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / den
+        l2 = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / den
+        l3 = 1 - l1 - l2
+        if min(l1, l2, l3) >= -1e-4:
+            out.append(l1 * a[1] + l2 * b[1] + l3 * c[1])
+    return out
+
+
+def stacked(geo, step=1.0, gap=3.0):
+    """the share of the room's floor cells that hold 3+ floors more than GAP apart (ledges stacked over each other): the
+    side-view shafts (Kishgal 54 / 55: 0.77) against ordinary rooms (53, Ruins 59 / 60, 196: 0.00) [rdfix4]. The camera's
+    pitch does not tell them apart (view dir y −0.34 in 54, −0.31 in 196, −0.28 in Ruins 59)"""
+    T = geo["tris"]
+    if not T:
+        return 0.0
+    xs = [v[0] for t in T for v in t[:3]]
+    zs = [v[2] for t in T for v in t[:3]]
+    x0, z1 = min(xs), max(zs)
+    W, H = int((max(xs) - x0) / step) + 1, int((z1 - min(zs)) / step) + 1
+    fl, _ = _floor_samples(T, x0, z1, step, W, H)
+    multi = 0
+    for hs in fl.values():
+        hs = sorted(hs)
+        lv = [hs[0]]
+        for h in hs[1:]:
+            if h - lv[-1] > gap:
+                lv.append(h)
+        multi += len(lv) >= 3
+    return multi / max(1, len(fl))
+
+
 def glyph(dy):
     if abs(dy) < 0.5:
         return "."
@@ -314,14 +395,15 @@ def zlabel(z, step):
     return f"{v:6.0f} " if v == int(v) else f"{v:6g} "
 
 
-def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, center=None, lands=()):
+def grid(geo, player, actors=(), exits=(), step=1.0, radius=None, width=120, center=None, lands=(), level=None):
     """→ (lines, legend) — the ASCII walk map. player = (x, y, z); actors = [(x, y, z, cls, label)] with cls in 'MNA?';
-    exits = [(x0, x1, z0, z1, label)]; lands = [(x, z, label)]: where intra-map exits put Adol ('+')"""
+    exits = [(x0, x1, z0, z1, label)]; lands = [(x, z, label)]: where intra-map exits put Adol ('+'); level: the floor
+    height the map is drawn relative to (default the floor under Adol's feet)"""
     T = geo["tris"]
     if not T:
         return ["(no collision triangles)"], []
     px, py, pz = player
-    ref = feet(geo, px, py, pz)
+    ref = feet(geo, px, py, pz) if level is None else level
     cx, cz = center or (px, pz)
     if radius:
         x0, x1, z0, z1 = cx - radius, cx + radius, cz - radius, cz + radius
