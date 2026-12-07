@@ -1,12 +1,18 @@
 ---
 name: leg-19-majunun
-start: end:leg-18
+start: end:leg-18 (ys6_35.nacci patched level=60 exp=530850 sword1..3=11)
 steps:
   - Majunun killed in the story: manju_beaten != 0
   - the Moon Beach reward scene ran (map 32 s_05\s_0550, BIKINI.XSO): map == 32
   - saved at the leg's end: saved_leg19
 forbid: []
 ---
+**OWNER DECISION 2026-12-07 (option b): a CRAFTED START, not a grind** — leg 18's end save No.36 patched to the time
+attack's loadout: `rd new leg19 --from end:leg-18 --save-patch ys6_35.nacci:level=60 --save-patch ys6_35.nacci:exp=530850
+--save-patch ys6_35.nacci:sword1=11 --save-patch ys6_35.nacci:sword2=11 --save-patch ys6_35.nacci:sword3=11` (tools/formats/
+nacci.py; Lv60 = Exp 530850 on gameinfo's curve), then load No.36. Wear the Emelas Glove / Guards / Crown + the Lucky Silver
+Coin (the TA's set), heal at the monument, carry Capla Waters, go to Majunun. The grind text below is superseded.
+
 **Campaign leg 19 — Majunun in the story, and its reward** (rd plan R9; side content). Start = leg 18's end (`rd new leg19
 --from end:leg-18`; its saved slot No.36 `Ruins - Entrance`, Lv50; read leg-18's task + every `[RD leg18]` /
 `[RD majunun-ta]` note in docs/game/bosses.md and side-content.md).
