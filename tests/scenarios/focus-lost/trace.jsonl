@@ -1,0 +1,7 @@
+# field-combat's play with the window losing the focus twice (rhost {"blur": K}: WM_ACTIVATEAPP 0 posted, K WaitMessage
+# calls, WM_ACTIVATEAPP 1) — on the title and in the field: the deactivation 0x408720 (the sound pause 0x4cfb70 /
+# 0x4d4a60, the window style, the working set) and the reactivation (memory trim, the device reset 0x40ae30, resume)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-combat"}
+{"frame": 1500, "blur": 4}
+{"frame": 12000, "blur": 25}

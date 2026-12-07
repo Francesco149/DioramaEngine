@@ -1,0 +1,5 @@
+# galba-roa-hard's play with the device lost (rhost {"device_lost": K}) while Galba-Roa (GoBoss7) leaps
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:galba-roa-hard"}
+{"frame": 3000, "device_lost": 2}
+{"frame": 4000, "device_lost": 5}

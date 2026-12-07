@@ -9,7 +9,8 @@
  * Nothing touches real DirectInput: the keyboard reports the trace's held LEVEL for the current
  * frame (GetDeviceState), and level changes at each frame boundary are queued as buffered edge
  * events (GetDeviceData: dwOfs = DIK, dwData 0x80/0, dwTimeStamp = virtual ms, dwSequence
- * monotonic). The mouse never moves. Numpad handling (FUN_00407690) reads GetAsyncKeyState /
+ * monotonic). The mouse never moves unless the trace has "mouse" lines (rh_trace.c): then GetDeviceState(DIMOUSESTATE)
+ * reports the motion since the last read (the level's change at each frame boundary), the wheel (× 120) and the buttons. Numpad handling (FUN_00407690) reads GetAsyncKeyState /
  * GetKeyboardState and injects keybd_event: here those see nothing held and inject nothing.
  * --record: the level comes from the real keyboard (GetAsyncKeyState while the game window is
  * foreground), sampled once per frame boundary and written to the trace — the game is fed
@@ -44,6 +45,8 @@
 typedef struct { void **vtbl; LONG refs; int kind; } fake_t;   /* kind 1 keyboard, 2 mouse */
 
 static uint8_t g_level[256];
+static rh_mouse g_mlev, g_mprev;     /* the latched mouse level; the level the last mouse GetDeviceState reported from */
+static int g_mhas;
 typedef struct { DWORD ofs, data, ts, seq; UINT_PTR app; } dod_t;   /* DIDEVICEOBJECTDATA (DI8: 20 bytes) */
 static dod_t g_q[512]; static int g_qh, g_qn;
 static DWORD g_seq;
@@ -89,7 +92,16 @@ void rh_dinput_frame(uint32_t frame)
     else memcpy(next, rh_trace_keys(frame), 256);
     level_to(next);
     if (!O.record) pad_to(frame);
+    const rh_mouse *m = O.record ? NULL : rh_trace_mouse(frame);
+    if (m) {
+        if (!g_mhas) { g_mprev = *m; g_mprev.wheel = 0; }   /* the first latch: no motion */
+        g_mhas = 1;
+        if (g_mprev.wheel) g_mprev.wheel = 0;               /* last frame's notches were reported (or are dropped) */
+        g_mlev = *m;
+        if (m->wheel) rh_post_wheel(m->wheel);
+    }
 }
+const rh_mouse *rh_dinput_mouse(void) { return g_mhas ? &g_mlev : NULL; }
 /* rh_serve.c: the level for the frame about to run, from the command loop instead of the trace (the pad: the trace's —
  * a session replaying a pad scenario gets its pad; commands cannot drive it) */
 void rh_dinput_set(uint32_t frame, const uint8_t keys[256]) { level_to(keys); pad_to(frame); }
@@ -151,6 +163,12 @@ static HRESULT WINAPI d_GetDeviceState(fake_t *s, DWORD n, void *buf)
     g_gds_calls++;
     memset(buf, 0, n);
     if (s->kind == 1) memcpy(buf, g_level, n < 256 ? n : 256);
+    if (s->kind == 2 && g_mhas && n >= 16) {   /* DIMOUSESTATE: lX lY lZ relative since the last read, rgbButtons[4] */
+        LONG d[3] = { g_mlev.x - g_mprev.x, g_mlev.y - g_mprev.y, (LONG)g_mlev.wheel * 120 - (LONG)g_mprev.wheel * 120 };
+        memcpy(buf, d, 12);
+        memcpy((uint8_t *)buf + 12, g_mlev.btn, 4);
+        g_mprev = g_mlev;
+    }
     return S_OK_;
 }
 static HRESULT WINAPI d_GetDeviceData(fake_t *s, DWORD cb, void *rg, DWORD *inout, DWORD fl)
@@ -500,7 +518,9 @@ void rh_dinput_report(void)
 /* rh_snap.c */
 void rh_dinput_snapreg(void)
 {
-    rh_snap_register("di_level", g_level, sizeof g_level); rh_snap_register("di_q", g_q, sizeof g_q);
+    rh_snap_register("di_level", g_level, sizeof g_level);
+    rh_snap_register("di_mlev", &g_mlev, sizeof g_mlev); rh_snap_register("di_mprev", &g_mprev, sizeof g_mprev);
+    rh_snap_register("di_mhas", &g_mhas, sizeof g_mhas); rh_snap_register("di_q", g_q, sizeof g_q);
     rh_snap_register("di_qh", &g_qh, sizeof g_qh); rh_snap_register("di_qn", &g_qn, sizeof g_qn); rh_snap_register("di_seq", &g_seq, sizeof g_seq);
     rh_snap_register("di_kbd", &g_kbd_created, sizeof g_kbd_created);
     rh_snap_register("di_gds", &g_gds_calls, sizeof g_gds_calls); rh_snap_register("di_gdd", &g_gdd_calls, sizeof g_gdd_calls);

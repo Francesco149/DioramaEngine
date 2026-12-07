@@ -536,6 +536,32 @@ static int g_activated;
 static int g_game_close;   /* WM_CLOSEs retail posted itself (the title's Exit 0x4984d0, the camp menu's Quit 0x41b23f) */
 static int g_synth_keyup;  /* WM_KEYUP VK_SNAPSHOTs rhost posted (the trace's Print Screen) */
 static int g_in_shot;      /* inside the window procedure's Print Screen: my_ClientToScreen */
+static int g_synth_act;    /* WM_ACTIVATEAPPs rhost posted (the trace's blur): passed to retail */
+static int g_synth_wheel;  /* WM_MOUSEWHEELs rhost posted (the trace's mouse wheel): passed to retail */
+void rh_post_wheel(int32_t notches)
+{
+    HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
+    if (O.live || !gw) return;
+    g_synth_wheel++;
+    PostMessageA(gw, WM_MOUSEWHEEL, (WPARAM)(uint32_t)((uint32_t)(int16_t)(notches * 120) << 16), 0);
+    rh_log("mouse: WM_MOUSEWHEEL %d posted at frame %u\n", notches, g_frame);
+}
+static uint32_t g_blur_left, g_blurred;   /* WaitMessage calls left before the focus comes back; the focus is out */
+static void post_activate(int on)
+{
+    HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
+    if (!gw) return;
+    g_synth_act++;
+    PostMessageA(gw, WM_ACTIVATEAPP, (WPARAM)on, 0);
+    rh_log("focus: WM_ACTIVATEAPP(%d) posted at frame %u\n", on, g_frame);
+}
+/* retail's pump while inactive (0x40a8f0): WaitMessage — nothing would ever arrive here; the trace's K-th brings the focus
+ * back. Any other call (no blur pending) returns at once */
+static BOOL WINAPI my_WaitMessage(void)
+{
+    if (g_blurred && g_blur_left && !--g_blur_left) { g_blurred = 0; post_activate(1); }
+    return TRUE;
+}
 void rh_post_snapshot_keyup(void)
 {
     HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
@@ -547,7 +573,10 @@ void rh_post_snapshot_keyup(void)
 static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
 {
     switch (m) {
-    case WM_ACTIVATEAPP: case WM_ACTIVATE: case WM_NCACTIVATE: case WM_TIMER: case WM_SETFOCUS: case WM_KILLFOCUS:
+    case WM_ACTIVATEAPP:
+        if (g_synth_act) { g_synth_act--; return CallWindowProcA(orig, h, m, w, l); }
+        return DefWindowProcA(h, m, w, l);
+    case WM_ACTIVATE: case WM_NCACTIVATE: case WM_TIMER: case WM_SETFOCUS: case WM_KILLFOCUS:
     case WM_KEYUP:
         if (g_synth_keyup && w == VK_SNAPSHOT) {
             g_synth_keyup--; g_in_shot = 1;
@@ -558,7 +587,10 @@ static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC 
         return DefWindowProcA(h, m, w, l);
     case WM_KEYDOWN: case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
     case WM_MOUSEMOVE: case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_RBUTTONDOWN: case WM_RBUTTONUP:
-    case WM_MBUTTONDOWN: case WM_MBUTTONUP: case WM_MOUSEWHEEL: case WM_SETCURSOR: case WM_NCHITTEST:
+    case WM_MOUSEWHEEL:
+        if (g_synth_wheel) { g_synth_wheel--; return CallWindowProcA(orig, h, m, w, l); }
+        return DefWindowProcA(h, m, w, l);
+    case WM_MBUTTONDOWN: case WM_MBUTTONUP: case WM_SETCURSOR: case WM_NCHITTEST:
     case WM_DISPLAYCHANGE: case WM_DEVICECHANGE: case WM_POWERBROADCAST: case WM_SYSCOMMAND:
         return DefWindowProcA(h, m, w, l);
     case WM_PAINT: { PAINTSTRUCT ps; BeginPaint(h, &ps); EndPaint(h, &ps); return 0; }
@@ -661,7 +693,15 @@ static BOOL WINAPI my_PostMessageA(HWND hw, UINT m, WPARAM w, LPARAM l) { if (m 
 static HWND WINAPI my_GetForegroundWindow(void) { return O.quiet ? NULL : GetForegroundWindow(); }
 static HWND WINAPI my_GetActiveWindow(void) { return O.quiet ? NULL : GetActiveWindow(); }
 static BOOL WINAPI my_SetCursorPos(int x, int y) { (void)x; (void)y; return TRUE; }
-static BOOL WINAPI my_GetCursorPos(LPPOINT p) { p->x = p->y = 0; return TRUE; }
+/* the cursor: fixed at 0, 0 — or the trace's virtual mouse, in client pixels from retail's own client origin (0x5daba8,
+ * WM_MOVE's 0x4cf230: the same on any window position, headless or not) */
+static BOOL WINAPI my_GetCursorPos(LPPOINT p)
+{
+    const rh_mouse *m = rh_dinput_mouse();
+    if (!m) { p->x = p->y = 0; return TRUE; }
+    p->x = (LONG)G32(0x5daba8) + m->x; p->y = (LONG)G32(0x5dabac) + m->y;
+    return TRUE;
+}
 static BOOL WINAPI my_ClipCursor(const RECT *r) { (void)r; return TRUE; }
 static BOOL WINAPI my_AttachThreadInput(DWORD a, DWORD b, BOOL f) { (void)a; (void)b; (void)f; return TRUE; }
 static BOOL WINAPI my_SystemParametersInfoA(UINT a, UINT u, PVOID p, UINT f)
@@ -841,7 +881,11 @@ static void on_present(void)
     if (g_frame >= O.frames) finish("frames");
     g_frame++;
     g_calls_since_present = 0;
-    if (!O.live && !rh_serve_owns_input()) rh_dinput_frame(g_frame);   /* --serve: the command loop latches each frame's keys */
+    if (!O.live && !rh_serve_owns_input()) rh_dinput_frame(g_frame);
+    if (!O.live) {
+        uint32_t k = rh_trace_blur(g_frame - 1);   /* "after frame N's Present": g_frame is N + 1 here */
+        if (k) { g_blur_left = k; g_blurred = 1; post_activate(0); }
+    }   /* --serve: the command loop latches each frame's keys */
     rh_thread_frame();
     if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
     if (O.realtime) {
@@ -1270,6 +1314,7 @@ int main(int argc, char **argv)
     iat_override("OpenMutexA", my_OpenMutexA);
     if (O.sstp_host) sstp_host_install();
     iat_override("FindWindowA", my_FindWindowA);
+    if (!O.live) iat_override("WaitMessage", my_WaitMessage);
     iat_override("MessageBoxA", my_MessageBoxA);
     iat_override("RegOpenKeyExA", my_RegOpenKeyExA);
     iat_override("RegCreateKeyExA", my_RegCreateKeyExA);
@@ -1339,12 +1384,15 @@ hooks:
         rh_snap_install();
         rh_snap_register("frame", (void *)&g_frame, sizeof g_frame);
         rh_snap_register("calls_since_present", &g_calls_since_present, sizeof g_calls_since_present);
+        rh_snap_register("focus_synth", &g_synth_act, sizeof g_synth_act); rh_snap_register("focus_left", &g_blur_left, sizeof g_blur_left);
+        rh_snap_register("focus_out", &g_blurred, sizeof g_blurred);
+        rh_snap_register("wheel_synth", &g_synth_wheel, sizeof g_synth_wheel);
         rh_snap_register("creep", &g_creep_ms, sizeof g_creep_ms);
         rh_snap_register("gesp", &g_gesp, sizeof g_gesp); rh_snap_register("gseh", &g_gseh, sizeof g_gseh);
         rh_snap_register("gtib_lo", &g_gtib_lo, sizeof g_gtib_lo); rh_snap_register("gtib_hi", &g_gtib_hi, sizeof g_gtib_hi);
         void rh_d3dpx_snapreg(void), rh_sound_snapreg(void), rh_dinput_snapreg(void), rh_trace_snapreg(void), rh_handles_snapreg(void),
              rh_gdi_snapreg(void), rh_thread_snapreg(void), rh_hooks_snapreg(void), rh_dev_snapreg(void);
-        rh_d3dpx_snapreg(); rh_sound_snapreg(); rh_dinput_snapreg(); rh_trace_snapreg(); rh_handles_snapreg(); rh_gdi_snapreg();
+        rh_d3dpx_snapreg(); rh_sound_snapreg(); rh_dinput_snapreg(); rh_trace_snapreg(); rh_d3d_snapreg(); rh_handles_snapreg(); rh_gdi_snapreg();
         rh_thread_snapreg(); rh_hooks_snapreg(); rh_dev_snapreg();
         if (!O.no_arena) rh_snap_module("heap", rh_heap_meta_save, rh_heap_snap_restore, rh_heap_meta_free);
     }

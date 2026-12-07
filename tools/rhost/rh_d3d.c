@@ -20,6 +20,11 @@ typedef HRESULT (WINAPI *cd_t)(IDirect3D9 *, UINT, D3DDEVTYPE, HWND, DWORD, D3DP
 typedef HRESULT (WINAPI *pr_t)(IDirect3DDevice9 *, const RECT *, const RECT *, HWND, const RGNDATA *);
 typedef HRESULT (WINAPI *rs_t)(IDirect3DDevice9 *, D3DPRESENT_PARAMETERS *);
 typedef IDirect3D9 *(WINAPI *c9_t)(UINT);
+typedef HRESULT (WINAPI *tc_t)(IDirect3DDevice9 *);
+static tc_t r_TestCooperativeLevel;
+/* a simulated device loss (trace {"frame": N, "device_lost": K}): K DEVICELOST answers, then DEVICENOTRESET until a Reset
+ * succeeds — retail's pump (0x40ae90) returns early on both, then resets (0x40ae30). Real device and headless alike. */
+static uint32_t g_lost_left, g_need_reset;
 static cd_t r_CreateDevice; static pr_t r_Present; static rs_t r_Reset; static c9_t r_Direct3DCreate9;
 static long g_presents, g_resets;
 
@@ -53,7 +58,24 @@ static HRESULT WINAPI my_Present(IDirect3DDevice9 *d, const RECT *s, const RECT 
 {
     g_presents++;
     if (g_on_present) g_on_present();
-    return r_Present(d, s, dr, w, dirty);
+    HRESULT r = r_Present(d, s, dr, w, dirty);
+    uint32_t k = O.live ? 0 : rh_trace_devlost(g_frame - 1);   /* on_present has counted frame N: g_frame is N + 1 */
+    if (k) {
+        g_lost_left = k; g_need_reset = 1;
+        rh_log("d3d: device lost after frame %u (%u DEVICELOST answers, then DEVICENOTRESET)\n", g_frame - 1, k);
+    }
+    return r;
+}
+static HRESULT WINAPI my_TestCooperativeLevel(IDirect3DDevice9 *d)
+{
+    if (g_lost_left) { g_lost_left--; return D3DERR_DEVICELOST; }
+    if (g_need_reset) return D3DERR_DEVICENOTRESET;
+    return r_TestCooperativeLevel(d);
+}
+void rh_d3d_snapreg(void)
+{
+    rh_snap_register("d3d_lost_left", &g_lost_left, sizeof g_lost_left);
+    rh_snap_register("d3d_need_reset", &g_need_reset, sizeof g_need_reset);
 }
 static HRESULT WINAPI my_Reset(IDirect3DDevice9 *d, D3DPRESENT_PARAMETERS *pp)
 {
@@ -63,6 +85,7 @@ static HRESULT WINAPI my_Reset(IDirect3DDevice9 *d, D3DPRESENT_PARAMETERS *pp)
     HRESULT r = r_Reset(d, &use);
     copy_back(pp, &use);
     g_resets++;
+    if (r == D3D_OK && g_need_reset && !g_lost_left) g_need_reset = 0;
     rh_log("d3d: Reset -> %08lx (frame %u)\n", (unsigned long)r, g_frame);
     return r;
 }
@@ -83,6 +106,7 @@ static HRESULT WINAPI my_CreateDevice(IDirect3D9 *d3d, UINT ad, D3DDEVTYPE type,
         rh_d3dprobe_dev(g_dev);
         rh_patch_vtbl(g_dev, 17, (void *)my_Present, (void **)&r_Present);
         rh_patch_vtbl(g_dev, 16, (void *)my_Reset, (void **)&r_Reset);
+        rh_patch_vtbl(g_dev, 3, (void *)my_TestCooperativeLevel, (void **)&r_TestCooperativeLevel);
         *out = rh_d3dpx_device(*out);   /* retail gets the fixed-address proxy (rh_d3dpx.c) */
     }
     return r;

@@ -1,0 +1,6 @@
+# lanaluna-hard's play with the device lost (rhost {"device_lost": K}) around Lanaluna's fight (GoBoss5)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:lanaluna-hard"}
+{"frame": 20000, "device_lost": 2}
+{"frame": 24000, "device_lost": 3}
+{"frame": 26500, "device_lost": 5}

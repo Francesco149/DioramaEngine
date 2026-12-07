@@ -191,7 +191,7 @@ def trace_header(tr):
 
 
 def is_event(line):
-    return '"frame"' in line and ('"keys"' in line or '"pad"' in line)
+    return '"frame"' in line and ('"keys"' in line or '"pad"' in line or '"mouse"' in line)
 
 
 def scenario_ref(ref, what):

@@ -15,6 +15,16 @@
  *                                      force-feedback actuator axes (2; 0 = CreateEffect unsupported), "buttons" (12),
  *                                      "povs" (1), "driven" the pad the "pad" lines feed (0; the others
  *                                      stay neutral — retail opens pad GamePadID). No such line = no pad (the hermetic default: every older trace)
+ *   {"frame": N, "device_lost": K}     after frame N's Present the device is LOST: its TestCooperativeLevel answers
+ *                                      D3DERR_DEVICELOST K times, then D3DERR_DEVICENOTRESET until retail Resets it
+ *                                      (rh_d3d.c; what an alt-tab out of fullscreen does; no frame passes meanwhile)
+ *   {"frame": N, "mouse": {...}}       the mouse from frame N on: "x" "y" the cursor in client pixels and "buttons" [0..3]
+ *                                      held (LEVELS, sticky; a field left out keeps its level), "wheel" notches (+ away
+ *                                      from the user) at frame N only. No mouse line = the old fixed mouse (GetCursorPos
+ *                                      0, 0; DIMOUSESTATE zero): every older trace replays byte-identically
+ *   {"frame": N, "blur": K}            after frame N's Present the game window loses the focus (WM_ACTIVATEAPP 0, posted;
+ *                                      retail pauses and its pump waits in WaitMessage); K WaitMessage calls later it
+ *                                      gets it back (WM_ACTIVATEAPP 1: retail's reset + resume, 0x408720) — rhost.c
  *   {"savefile": ...} / {"meta": ...}  ignored here (rhost.py stages saves)
  * Frame N = after N Presents (frame 0 = boot until the first Present). The fake
  * keyboard (rh_dinput.c) reports the level via GetDeviceState and synthesizes the matching
@@ -27,6 +37,11 @@ static uint8_t g_none[256];
 typedef struct { uint32_t frame; rh_padstate s; } pentry_t;
 static pentry_t *g_pe; static int g_pn, g_pcap, g_pcur;
 static rh_padcfg g_pcfg; static int g_has_pad;
+typedef struct { uint32_t frame, n; } lentry_t;
+static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
+static lentry_t *g_be; static int g_bn, g_bcap, g_bcur;
+typedef struct { uint32_t frame; rh_mouse m; } mentry_t;
+static mentry_t *g_me; static int g_mn, g_mcap, g_mcur;
 
 /* the value of "name" inside [p, e) (a JSON object's text): its start, or NULL */
 static const char *jfield(const char *p, const char *e, const char *name)
@@ -142,6 +157,48 @@ void rh_trace_init(void)
             if (g_pn == g_pcap) { g_pcap = g_pcap ? g_pcap * 2 : 256; g_pe = realloc(g_pe, g_pcap * sizeof *g_pe); }
             g_pe[g_pn].frame = frame; pad_parse(ob, oe, &g_pe[g_pn].s, ln); g_pn++;
         }
+        const char *dl = strstr(p, "\"device_lost\"");
+        if (fr && dl) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            long n = jint(p, p + strlen(p), "device_lost", -1, ln);
+            if (n < 1) rh_fatal("trace line %d: device_lost wants K >= 1", ln);
+            if (g_ln && frame <= g_le[g_ln - 1].frame) rh_fatal("trace line %d: device_lost frame %u not after the last", ln, frame);
+            if (g_ln == g_lcap) { g_lcap = g_lcap ? g_lcap * 2 : 8; g_le = realloc(g_le, g_lcap * sizeof *g_le); }
+            g_le[g_ln].frame = frame; g_le[g_ln].n = (uint32_t)n; g_ln++;
+        }
+        if (fr && jobj(p, "mouse", &ob, &oe)) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            if (g_mn && frame <= g_me[g_mn - 1].frame) rh_fatal("trace line %d: mouse frame %u not after the last", ln, frame);
+            if (g_mn == g_mcap) { g_mcap = g_mcap ? g_mcap * 2 : 64; g_me = realloc(g_me, g_mcap * sizeof *g_me); }
+            rh_mouse m = g_mn ? g_me[g_mn - 1].m : (rh_mouse){ 0 };
+            m.wheel = 0;
+            m.x = (int32_t)jint(ob, oe, "x", m.x, ln);
+            m.y = (int32_t)jint(ob, oe, "y", m.y, ln);
+            m.wheel = (int32_t)jint(ob, oe, "wheel", 0, ln);
+            const char *bv = jfield(ob, oe, "buttons");
+            if (bv) {
+                const char *b = strchr(bv, '['), *e = b ? strchr(b, ']') : NULL;
+                if (!b || !e) rh_fatal("trace line %d: bad mouse buttons", ln);
+                memset(m.btn, 0, sizeof m.btn);
+                for (const char *q = b + 1; q < e; ) {
+                    while (q < e && (*q == ' ' || *q == ',')) q++;
+                    if (q >= e) break;
+                    char *end; unsigned long v = strtoul(q, &end, 0);
+                    if (end == q || v > 3) rh_fatal("trace line %d: mouse button %lu (0..3)", ln, v);
+                    m.btn[v] = 0x80; q = end;
+                }
+            }
+            g_me[g_mn].frame = frame; g_me[g_mn].m = m; g_mn++;
+        }
+        const char *bl = strstr(p, "\"blur\"");
+        if (fr && bl) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            long n = jint(p, p + strlen(p), "blur", -1, ln);
+            if (n < 1) rh_fatal("trace line %d: blur wants K >= 1", ln);
+            if (g_bn && frame <= g_be[g_bn - 1].frame) rh_fatal("trace line %d: blur frame %u not after the last", ln, frame);
+            if (g_bn == g_bcap) { g_bcap = g_bcap ? g_bcap * 2 : 8; g_be = realloc(g_be, g_bcap * sizeof *g_be); }
+            g_be[g_bn].frame = frame; g_be[g_bn].n = (uint32_t)n; g_bn++;
+        }
         if (!fr && strstr(p, "\"ids\"")) rh_fatal("trace line %d: legacy ring \"ids\" — convert with rhost.py (needs the key map)", ln);
         if (!fr || !ks) continue;
         uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
@@ -161,6 +218,9 @@ void rh_trace_init(void)
     fclose(f);
     if (g_pn && !g_has_pad) rh_fatal("trace: %d \"pad\" line(s) but no {\"gamepad\": ...} line", g_pn);
     rh_log("trace: %d entries, last frame %u\n", g_n, rh_trace_last_frame());
+    if (g_mn) rh_log("trace: %d mouse entries (a virtual mouse)\n", g_mn);
+    for (int i = 0; i < g_bn; i++) rh_log("trace: focus lost after frame %u (%u WaitMessage calls)\n", g_be[i].frame, g_be[i].n);
+    for (int i = 0; i < g_ln; i++) rh_log("trace: device lost after frame %u (%u DEVICELOST answers)\n", g_le[i].frame, g_le[i].n);
     if (g_has_pad)
         rh_log("trace: gamepad count=%d axes=%d ff=%d buttons=%d povs=%d driven=%d, %d pad entries\n", g_pcfg.count, g_pcfg.axes,
                g_pcfg.ff, g_pcfg.buttons, g_pcfg.povs, g_pcfg.driven, g_pn);
@@ -174,8 +234,34 @@ const uint8_t *rh_trace_keys(uint32_t frame)
 }
 uint32_t rh_trace_last_frame(void)
 {
-    uint32_t k = g_n ? g_e[g_n - 1].frame : 0, p = g_pn ? g_pe[g_pn - 1].frame : 0;
-    return k > p ? k : p;
+    uint32_t k = g_n ? g_e[g_n - 1].frame : 0, p = g_pn ? g_pe[g_pn - 1].frame : 0, m = g_mn ? g_me[g_mn - 1].frame : 0;
+    if (p > k) k = p;
+    return m > k ? m : k;
+}
+/* the device_lost line due after frame `frame`'s Present: its K, else 0 (each answered once) */
+uint32_t rh_trace_devlost(uint32_t frame)
+{
+    while (g_lcur < g_ln && g_le[g_lcur].frame < frame) g_lcur++;
+    if (g_lcur < g_ln && g_le[g_lcur].frame == frame) return g_le[g_lcur++].n;
+    return 0;
+}
+/* the mouse's level at frame (wheel: that frame's line's only); NULL = the trace has no mouse */
+const rh_mouse *rh_trace_mouse(uint32_t frame)
+{
+    static rh_mouse none, cur;
+    if (!g_mn) return NULL;
+    while (g_mcur + 1 < g_mn && g_me[g_mcur + 1].frame <= frame) g_mcur++;
+    if (g_me[g_mcur].frame > frame) return &none;
+    cur = g_me[g_mcur].m;
+    if (g_me[g_mcur].frame != frame) cur.wheel = 0;
+    return &cur;
+}
+/* the blur line due after frame `frame`'s Present: its K, else 0 */
+uint32_t rh_trace_blur(uint32_t frame)
+{
+    while (g_bcur < g_bn && g_be[g_bcur].frame < frame) g_bcur++;
+    if (g_bcur < g_bn && g_be[g_bcur].frame == frame) return g_be[g_bcur++].n;
+    return 0;
 }
 const rh_padcfg *rh_trace_gamepad(void) { return g_has_pad ? &g_pcfg : NULL; }
 /* the pad's level at frame (neutral before the first "pad" line) */
@@ -213,6 +299,9 @@ const char *rh_trace_status(void)
 }
 
 /* rh_snap.c: the replay cursor (forward-only: a restore must rewind it) */
-void rh_trace_snapreg(void) { rh_snap_register("trace_cur", &g_cur, sizeof g_cur); rh_snap_register("trace_pcur", &g_pcur, sizeof g_pcur); }
+void rh_trace_snapreg(void) { rh_snap_register("trace_cur", &g_cur, sizeof g_cur); rh_snap_register("trace_pcur", &g_pcur, sizeof g_pcur);
+                             rh_snap_register("trace_lcur", &g_lcur, sizeof g_lcur);
+                             rh_snap_register("trace_bcur", &g_bcur, sizeof g_bcur);
+                             rh_snap_register("trace_mcur", &g_mcur, sizeof g_mcur); }
 
 int rh_trace_done(uint32_t frame) { return frame > rh_trace_last_frame(); }

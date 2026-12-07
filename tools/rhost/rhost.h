@@ -171,6 +171,13 @@ const rh_padcfg *rh_trace_gamepad(void);              /* NULL: the trace declare
 const rh_padstate *rh_trace_pad(uint32_t frame);
 void rh_padstate_neutral(rh_padstate *s);
 const uint8_t *rh_trace_keys(uint32_t frame);
+uint32_t rh_trace_devlost(uint32_t frame);
+uint32_t rh_trace_blur(uint32_t frame);
+typedef struct { int32_t x, y, wheel; uint8_t btn[4]; } rh_mouse;
+const rh_mouse *rh_trace_mouse(uint32_t frame);       /* NULL: the trace has no mouse (the fixed one) */
+const rh_mouse *rh_dinput_mouse(void);                /* the mouse latched for the running frame (NULL: none) */
+void rh_post_wheel(int32_t notches);               /* a {"blur": K} line after this frame's Present: K */            /* a {"device_lost": K} line after this frame's Present: K */
+void rh_d3d_snapreg(void);
 uint32_t rh_trace_last_frame(void);
 void rh_trace_record(uint32_t frame, const uint8_t keys[256]);
 void rh_trace_finish(void);

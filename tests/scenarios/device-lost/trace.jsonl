@@ -1,0 +1,8 @@
+# field-combat's play with the device lost three times (rhost {"device_lost": K}: the TestCooperativeLevel answers an
+# alt-tab out of fullscreen gives) — on the title, in the prologue, in the field: the pump's lost / not-reset branches
+# (0x40ae90) and the reset 0x40ae30 → 0x4d8560 with the default-pool releases / restores
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:field-combat"}
+{"frame": 1500, "device_lost": 3}
+{"frame": 9000, "device_lost": 40}
+{"frame": 20000, "device_lost": 1}

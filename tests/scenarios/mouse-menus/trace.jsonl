@@ -1,0 +1,130 @@
+# a virtual mouse (rhost "mouse" lines) on field-menus' start: its keys to the camp menu (Equip tab, f2780), then the mouse
+# alone — hovered over the equipment grids (the cursor shown and drawn 0x4352c0 / 0x435040, the hit test 0x424940), the
+# Inventory and Options tabs clicked, the option rows hovered, a wheel notch each way (WM_MOUSEWHEEL)
+{"savefile": "@scenario:field-combat"}
+{"frame":0,"keys":[]}
+{"frame":555,"keys":[44]}
+{"frame":556,"keys":[]}
+{"frame":623,"keys":[44]}
+{"frame":628,"keys":[]}
+{"frame":702,"keys":[44]}
+{"frame":704,"keys":[]}
+{"frame":773,"keys":[80,208]}
+{"frame":781,"keys":[75,80,203,208]}
+{"frame":782,"keys":[75,203]}
+{"frame":832,"keys":[72,75,200,203]}
+{"frame":839,"keys":[75,203]}
+{"frame":868,"keys":[72,75,200,203]}
+{"frame":876,"keys":[75,203]}
+{"frame":907,"keys":[72,200]}
+{"frame":910,"keys":[]}
+{"frame":917,"keys":[77,205]}
+{"frame":939,"keys":[77,80,205,208]}
+{"frame":944,"keys":[77,205]}
+{"frame":977,"keys":[77,80,205,208]}
+{"frame":989,"keys":[77,205]}
+{"frame":1013,"keys":[77,80,205,208]}
+{"frame":1021,"keys":[77,205]}
+{"frame":1065,"keys":[72,77,200,205]}
+{"frame":1101,"keys":[72,200]}
+{"frame":1102,"keys":[]}
+{"frame":1111,"keys":[72,200]}
+{"frame":1116,"keys":[]}
+{"frame":1124,"keys":[44]}
+{"frame":1129,"keys":[]}
+{"frame":1292,"keys":[44]}
+{"frame":1296,"keys":[]}
+{"frame":1435,"keys":[45]}
+{"frame":1547,"keys":[]}
+{"frame":1559,"keys":[75,203]}
+{"frame":1562,"keys":[75,80,203,208]}
+{"frame":1564,"keys":[80,208]}
+{"frame":1569,"keys":[75,80,203,208]}
+{"frame":1586,"keys":[75,203]}
+{"frame":1598,"keys":[75,80,203,208]}
+{"frame":1616,"keys":[75,203]}
+{"frame":1670,"keys":[72,75,200,203]}
+{"frame":1707,"keys":[75,203]}
+{"frame":1730,"keys":[72,75,200,203]}
+{"frame":1744,"keys":[75,203]}
+{"frame":1773,"keys":[72,75,200,203]}
+{"frame":1787,"keys":[75,203]}
+{"frame":1850,"keys":[75,80,203,208]}
+{"frame":1863,"keys":[75,203]}
+{"frame":1909,"keys":[75,80,203,208]}
+{"frame":1919,"keys":[75,203]}
+{"frame":1940,"keys":[]}
+{"frame":2127,"keys":[75,203]}
+{"frame":2147,"keys":[75,80,203,208]}
+{"frame":2159,"keys":[75,203]}
+{"frame":2178,"keys":[75,80,203,208]}
+{"frame":2199,"keys":[75,203]}
+{"frame":2207,"keys":[75,80,203,208]}
+{"frame":2249,"keys":[75,203]}
+{"frame":2283,"keys":[72,75,200,203]}
+{"frame":2292,"keys":[75,203]}
+{"frame":2329,"keys":[44]}
+{"frame":2334,"keys":[]}
+{"frame":2364,"keys":[75,203]}
+{"frame":2405,"keys":[]}
+{"frame":2427,"keys":[75,203]}
+{"frame":2434,"keys":[]}
+{"frame":2471,"keys":[45]}
+{"frame":2474,"keys":[]}
+{"frame":2486,"keys":[45]}
+{"frame":2493,"keys":[]}
+{"frame":2519,"keys":[75,203]}
+{"frame":2538,"keys":[44,75,203]}
+{"frame":2544,"keys":[75,203]}
+{"frame":2550,"keys":[]}
+{"frame":2573,"keys":[77,205]}
+{"frame":2598,"keys":[44,77,205]}
+{"frame":2601,"keys":[44]}
+{"frame":2604,"keys":[]}
+{"frame":2625,"keys":[75,203]}
+{"frame":2667,"keys":[]}
+{"frame":2696,"keys":[1]}
+{"frame":2697,"keys":[]}
+{"frame": 2780, "keys": []}
+{"frame": 2790, "mouse": {"x": 300, "y": 300}}
+{"frame": 2810, "mouse": {"x": 150, "y": 130}}
+{"frame": 2830, "mouse": {"x": 160, "y": 136}}
+{"frame": 2850, "mouse": {"x": 380, "y": 130}}
+{"frame": 2870, "mouse": {"x": 420, "y": 180}}
+{"frame": 2890, "mouse": {"x": 380, "y": 240, "wheel": 1}}
+{"frame": 2910, "mouse": {"x": 140, "y": 240, "wheel": -1}}
+{"frame": 2940, "mouse": {"x": 50, "y": 136}}
+{"frame": 2960, "mouse": {"x": 51, "y": 136, "buttons": [0]}}
+{"frame": 2966, "mouse": {"x": 51, "y": 136, "buttons": []}}
+{"frame": 3000, "mouse": {"x": 300, "y": 150}}
+{"frame": 3030, "mouse": {"x": 400, "y": 200}}
+{"frame": 3060, "mouse": {"x": 250, "y": 120}}
+{"frame": 3100, "mouse": {"x": 50, "y": 214}}
+{"frame": 3120, "mouse": {"x": 51, "y": 214, "buttons": [0]}}
+{"frame": 3126, "mouse": {"x": 51, "y": 214, "buttons": []}}
+{"frame": 3160, "mouse": {"x": 280, "y": 65}}
+{"frame": 3190, "mouse": {"x": 282, "y": 112}}
+{"frame": 3220, "mouse": {"x": 282, "y": 160, "wheel": 1}}
+{"frame": 3250, "mouse": {"x": 350, "y": 264, "wheel": -1}}
+{"frame": 3280, "mouse": {"x": 350, "y": 310}}
+{"frame": 3320, "mouse": {"x": 200, "y": 100}}
+{"frame": 3330, "mouse": {"x": 230, "y": 140}}
+{"frame": 3340, "mouse": {"x": 260, "y": 180}}
+{"frame": 3350, "mouse": {"x": 290, "y": 220}}
+{"frame": 3360, "mouse": {"x": 200, "y": 260}}
+{"frame": 3370, "mouse": {"x": 230, "y": 100}}
+{"frame": 3380, "mouse": {"x": 260, "y": 140}}
+{"frame": 3390, "mouse": {"x": 290, "y": 180}}
+{"frame": 3400, "mouse": {"x": 200, "y": 220}}
+{"frame": 3410, "mouse": {"x": 230, "y": 260}}
+{"frame": 3420, "mouse": {"x": 260, "y": 100}}
+{"frame": 3430, "mouse": {"x": 290, "y": 140}}
+{"frame": 3440, "mouse": {"x": 200, "y": 180}}
+{"frame": 3450, "mouse": {"x": 230, "y": 220}}
+{"frame": 3460, "mouse": {"x": 260, "y": 260}}
+{"frame": 3470, "mouse": {"x": 290, "y": 100}}
+{"frame": 3480, "mouse": {"x": 200, "y": 140}}
+{"frame": 3490, "mouse": {"x": 230, "y": 180}}
+{"frame": 3500, "mouse": {"x": 260, "y": 220}}
+{"frame": 3510, "mouse": {"x": 290, "y": 260}}
+{"frame": 3600, "keys": []}

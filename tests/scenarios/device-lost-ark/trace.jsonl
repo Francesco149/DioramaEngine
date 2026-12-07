@@ -1,0 +1,5 @@
+# ark-core-beam's play with the device lost (rhost {"device_lost": K}) in the Ark's fight (GoBoss8), phase 1 and the beam
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:ark-core-beam"}
+{"frame": 8000, "device_lost": 2}
+{"frame": 11000, "device_lost": 5}

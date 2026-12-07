@@ -38,7 +38,8 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
                                              "@fresh" (default) | "@scenario:NAME" | a path relative to the
                                              trace (a FALCOM\ys6_win tree or .tar.gz)
 {"inputs": "@scenario:field-combat"}         a VARIANT: NAME's input lines (and NAME's start, unless a
-                                             savefile is given) — no input lines of its own
+                                             savefile is given: then NAME's save_patch / profile_copy / ini come along,
+                                             the variant's own on top — rhost.py start_header) — no input lines of its own
 {"ini": {"renderer": {"BackBufferWidth": 1280}}}   overrides in the run's ys6_win.ini (section "" = top)
 {"cmdline": "\"C:\\Program Files (x86)\\…\\ys6_win_dx9.exe\" -R1"}   the game's own command line (GetCommandLineA;
                                              rhost --cmdline-hex, cp1252 bytes); default "\"<gamedir>\\ys6_win_dx9.exe\""
@@ -49,6 +50,19 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 {"frame": 700, "pad": {"x": 0, "y": -1024, "pov": -1, "buttons": [1]}}   the driven pad's LEVEL from frame 700 on:
                                              axes x y z rx ry rz in −1024..1024 (retail's range), pov hundredths of a
                                              degree (−1 centred; a list = POVs 0..3), buttons = the ini's "Button N"
+{"frame": 700, "mouse": {"x": 50, "y": 136, "buttons": [0], "wheel": 1}}   the virtual mouse from frame 700 on: x y
+                                             (client pixels, from retail's own origin 0x5daba8 — any window position) and
+                                             buttons 0..3 held are LEVELS (a field left out keeps its level); wheel = notches
+                                             at that frame only (WM_MOUSEWHEEL posted + DIMOUSESTATE lZ). GetCursorPos and
+                                             the DInput mouse (motion since the last read) follow it; no mouse line = the
+                                             fixed mouse (0, 0; zero state) of every older trace. rd sessions don't drive it
+{"frame": 1500, "device_lost": 3}            after frame 1500's Present the device is lost: TestCooperativeLevel answers
+                                             DEVICELOST 3 times, then DEVICENOTRESET until retail's Reset (0x40ae90 →
+                                             0x40ae30 → 0x4d8560); real device and headless alike, no frame passes
+{"frame": 1500, "blur": 4}                   after frame 1500's Present the window loses the focus (WM_ACTIVATEAPP 0
+                                             posted: 0x408720 pauses); 4 WaitMessage calls later it comes back (WM_ACTIVATEAPP
+                                             1: trim, the device reset, resume). device_lost / blur lines are a variant's own
+                                             (header lines, kept with `"inputs"`)
 {"user": {"name": "山田ソフト表", "acp": 932}}  the Windows user name (the known folder <game>\appdata\<name>, GetUserNameA)
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
 {"headless": true}                           no real device (rh_dev.c): for a start that goes fullscreen
@@ -137,7 +151,7 @@ own date comes from the virtual clock (04/12/2018 12:06:25 in slot 1).
 | single instance | `FindWindowA("Falcom")`, mutex `MutexYs6Game` | FindWindowA finds nothing; unnamed mutex |
 | files | archives read-only; config + saves under `%APPDATA%\FALCOM\ys6_win\` | overlay: game dir read-only, writes copy-on-write into the run dir; `SHGetKnownFolderPath` (fetched by `GetProcAddress`) → `<game>\appdata` (whited-out unless the run dir has it); `steam_api.dll` / `Galaxy.dll` whited out ⇒ retail runs without Steam/GOG |
 | config | `ys6_win.ini` read only when `IniVersion` = 259; the D3D path keeps `Windowed=1` only when `Device`/`Adapter` are configured (else it resets to fullscreen defaults) | `tools/rhost/ys6_win.ini` staged into every run (retail defaults + windowed 640×480) |
-| input | DirectInput8 keyboard + mouse + game pad (0x4d0500); numpad via `GetAsyncKeyState`/`keybd_event` | fake DirectInput8 fed by the trace (`rh_dinput.c`); mouse never moves; a virtual game pad only when the trace declares one (`{"gamepad"}`, levels in `{"pad"}` lines) |
+| input | DirectInput8 keyboard + mouse + game pad (0x4d0500); numpad via `GetAsyncKeyState`/`keybd_event` | fake DirectInput8 fed by the trace (`rh_dinput.c`); the mouse moves only with `{"mouse"}` lines; a virtual game pad only when the trace declares one (`{"gamepad"}`, levels in `{"pad"}` lines) |
 | the screenshot 0x430410 | sizes a front-buffer copy by the screen (GetDeviceCaps HORZRES / VERTRES), reads the window's client rect in screen coordinates, hands the pixels to `config.exe -s` through the named mapping `ys6_win_share` and sleeps until its done flag | HORZRES / VERTRES = the reference display mode (rh_gdi.c); GetFrontBufferData = black (rh_d3dpx.c, as headless); ClientToScreen = the identity inside it (the window sits at -8000); named mappings get the pid appended (parallel runs); `config.exe -s` emulated (rh_handles.c rh_config_shot: the PNG into the run's `screenshot\`, the flag set) — rhost.py hashes the run's `screenshot\` = `screenshots` in expected.json |
 | sound | DirectSound8 + 3D listener; streams refilled from `GetCurrentPosition` | silent fake DirectSound8, cursors on the virtual clock, fixed-address buffer pool (`rh_sound.c`); EAX reported absent |
 | registry / system info | D3D `LoadDebugRuntime` probe; memory / disk-space queries | registry keys absent; fixed `GlobalMemoryStatus` / `GetDiskFreeSpaceA` |
