@@ -1,12 +1,18 @@
 ---
 name: leg-19-majunun
-start: end:leg-18 (ys6_35.nacci patched level=60 exp=530850 sword1..3=11)
+start: end:leg-18   # + --save-patch ys6_35.nacci:level=60 / exp=530850 / sword1..3=11 (No.36 Lv60, the time attack loadout)
 steps:
-  - Majunun killed in the story: manju_beaten != 0
-  - the Moon Beach reward scene ran (map 32 s_05\s_0550, BIKINI.XSO): map == 32
-  - saved at the leg's end: saved_leg19
+  - Majunun killed in the story: map == 66 and manju_beaten == 1 and boss_on == 0 and difficulty == 0
+  - saved at the end of the leg (No.37 Lv60 Majunun beaten): saved_leg19
 forbid: []
 ---
+**[RD leg19] The Moon Beach step was dropped: unreachable in the story.** `BIKINI.XSO` runs on Moon Beach's load only with
+var 0x95 != 0, written only by `MANJU_WARPCOMMON.XSO`, which only `WARP0..3.XSO` / `MANJU_WARP0..3.XSO` start; nothing starts
+`MANJU_WARPn` (no script, no .SCT entry, no exe string), and `WARPn` is started only by funcid 277 `scr_warp` (FUN_0042e4f0) —
+called only by `TIMEATTACK.XSO` (pc 282), and it returns unless the TA stage byte 0x578c12 == 0 (**Boss Rush**) and the player's
+hit count 0x579d10 >= 20. So Olha's beach reward belongs to a Boss Rush finish (Majunun last), not the story kill (leg19p:
+CONGRATULATIONS popup, then nothing; 600 idle frames in 66, no warp glow).
+
 **OWNER DECISION 2026-12-07 (option b): a CRAFTED START, not a grind** — leg 18's end save No.36 patched to the time
 attack's loadout: `rd new leg19 --from end:leg-18 --save-patch ys6_35.nacci:level=60 --save-patch ys6_35.nacci:exp=530850
 --save-patch ys6_35.nacci:sword1=11 --save-patch ys6_35.nacci:sword2=11 --save-patch ys6_35.nacci:sword3=11` (tools/formats/

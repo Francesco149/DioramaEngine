@@ -119,6 +119,13 @@ screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight M
   (`ta_record_majunun_n1`) f4103, **map 66 → 1, tscreen 2 (the list) f4105**, cursor still 17. **No Moon Beach**: no
   `MANJU_WARPCOMMON` / `BIKINI.XSO` in a TA (66 → title only; flag 0x59 stays 0; TimeAttack's 0x95 branch not taken). No
   talk window (`rd text` empty throughout).
+- [RD leg19] **Olha's Moon Beach reward (`BIKINI.XSO`) is a Boss Rush reward, not the story's** (from the scripts + exe):
+  Moon Beach's `S_0550.XSO` starts `Bikini` only when var 0x95 != 0; only `MANJU_WARPCOMMON.XSO` writes it (−1, then
+  `map_goto s_05\s_0550\`); it is started only by `WARP0..3` / `MANJU_WARP0..3` (a 0.2-unit box per room corner of 66:
+  ±6.38, z 10.12 / −2.07); nothing starts `MANJU_WARPn`; `WARPn` = funcid 277 `scr_warp` (FUN_0042e4f0, `"warp%d"`, k = x < 0 +
+  2·(y ≥ 4)), called only from `TIMEATTACK.XSO` after the kill, and it returns unless the TA stage byte 0x578c12 == 0 (**Boss
+  Rush**) and the hit counter 0x579d10 >= 20. TimeAttack then waits 360 frames and checks var 0x95. The story kill (leg19p)
+  ran only the `CONGRATULATIONS!` popup.
 - Fixed Adol loadout per boss, same in every difficulty (PS2 [F815]). PS2 finished-run reward scenes (Olha on the beach) —
   PC UNVERIFIED.
 - Achievement "Boss Rush'n Attack" = finish Boss Rush on any difficulty.

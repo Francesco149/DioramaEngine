@@ -257,3 +257,11 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   ÷ 16 (bomb 29 / 44), halving again each level: Lv51 alone ≈ 230–330 kills (~130k frames at leg 16's ~2.5 kills / 1000
   frames); Lv58–60 (+24–30 STR) is not reachable by farming. Emel: ~1,000–1,200 / 1000 frames (leg 16) → one Lv11 sword
   (+5 STR, 90k Emel) ≈ 2 legs, all three ≈ 5–6 legs; best case STR 287: normal hits and down-thrusts still 0, crits only.
+- [RD leg19] **Story Majunun beaten (Normal) from a crafted start** (leg 18's No.36 patched Lv60 / Exp 530850 / swords Lv11): in
+  state STR **325 Brillante** (320 Ericcil), DEF 302, HP 680 (Emelas Glove / Guards / Crown + Galba Hand + Lucky Silver Coin
+  for the Winged God Emblem: luck 10). Entered 66 f4763, **kill f7504** (~2,740 frames) with `rd search` chunks (goal hp −300..600
+  with no HP lost, score damage + HP, avoid hp < 250 / leaving the room, actions Z combos / down-thrust `X*4 .*13 Z*2` / `C .*20`
+  Explosion / 8-way steps); full-gauge **Explosion (Brillante Lv11) did ~300–500 per cast** (7610 → 7101 in 62 frames from the
+  entry). 2 Capla Waters used. After the kill: `CheckKillManju` → one `CONGRATULATIONS!` popup (picture f7600), boss_on 0, flag
+  0x152 1, Exp +607, **3 Capla Water dropped** (fade ~690 frames: collect at once); then nothing — no warp, no scene (see
+  side-content.md [RD leg19] for why the Moon Beach reward is Boss-Rush-only).

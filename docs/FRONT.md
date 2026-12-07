@@ -128,7 +128,9 @@ become the corpus the hybrid (and later the standalone) is gated on.
   states 5 / 50 (CAST_M120 placed nowhere; CAST_M570 only in the dev "Enemy Test" maps 207–225), 53 / 54 / 56–58 (no kind), the
   transition tint 0x442af0 (funcid 225: only `S_9000` "NPC Test"), `S_HIDDEN0` talks (a test room, no warp), ~25 funcids no
   script uses (`xso.py`); **reachable, not yet run** — the Moon Beach reward `BIKINI.XSO` (Olha state 73 0x44e520, funcid 278
-  0x42e600): only after **Majunun in the story** (leg 19 stopped: infeasible from leg 18 on Normal — bosses.md [RD leg19]);
+  0x42e600): only after **finishing Boss Rush** (funcid 277 → WARPn → MANJU_WARPCOMMON needs TA stage 0 and ≥ 20 hits —
+  not the story kill: `leg-19`, a crafted Lv60 start (owner, option b; nacci.py level / exp / sword fields), kills Majunun
+  in the story and nothing follows);
   Hard / Nightmare field spawns in ~14 other maps (same code paths as nightmare-extras); the numpad NumLock path 0x407690;
   Catastrophe buy / sell confirms (shop sold out at Lv3); 16-bit textures 0x401ab0; the render-state restore 0x4e29a0.
 - ◐ Boss Rush (`tools/drive/tasks/boss-rush.md`): agent driving.

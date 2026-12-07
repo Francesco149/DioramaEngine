@@ -928,5 +928,9 @@
   "addr": "0x5b7728",
   "type": "s32",
   "note": "shop buy list (0x5b7728 +0) state: 1 while the buy list takes input, 0 on the Buy / Sell / Cancel box [RD catastrophe-field]"
+ },
+ "saved_leg19": {
+  "expr": "s32(0x572e48+0xA8*4) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*4+0x78) == 0x6e697552 and s32(0x572e48+0xA8*4+4) >= 60 and s32(0x579ac8+4*0x152) == 1",
+  "note": "save No.37 (page byte 0x5b2814 == 4, row 5: summaries 0x572e48 + 0xA8*4 = the SHOWN page) valid, 'Ruins - Entrance', Lv >= 60, Majunun beaten (flag 0x152): leg 19's end save (58 monument, after the Wing from 65) [RD leg19]"
  }
 }
