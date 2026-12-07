@@ -1,0 +1,510 @@
+{"meta": {"edition": "dx9", "rd": true}}
+{"savefile": "@scenario:leg-06-quatera"}
+{"save_patch": {"ys6_17.nacci": {"difficulty": 2}, "ys6_16.nacci": {"difficulty": 2}}}
+# rhost trace (rd movie: nightmare-extras: rd run nightmare-extras-2 — Nightmare-only spawns (rd): leg-06-quatera's end, ys6_17 patched difficulty 2, No.18 loaded → the Wing → 100 → 99 → 89 Undersea Exit: the trigger spawns 9 kind-71 + the two kind-26 Simi (175 / 176, difficulty >= 1 / >= 2), both killed (CheckSimi1Kill / CheckSimi2Kill: funcid 270 sa_alive; vars 0x5a f4103, 0x5b f4129)): DIK levels per Present, from boot
+{"frame": 1, "keys": []}
+{"frame": 468, "keys": [44]}
+{"frame": 469, "keys": []}
+{"frame": 480, "keys": [44]}
+{"frame": 481, "keys": []}
+{"frame": 496, "keys": [205]}
+{"frame": 497, "keys": []}
+{"frame": 504, "keys": [205]}
+{"frame": 505, "keys": []}
+{"frame": 512, "keys": [208]}
+{"frame": 513, "keys": []}
+{"frame": 516, "keys": [44]}
+{"frame": 517, "keys": []}
+{"frame": 528, "keys": [44]}
+{"frame": 529, "keys": []}
+{"frame": 590, "keys": [1]}
+{"frame": 591, "keys": []}
+{"frame": 631, "keys": [44]}
+{"frame": 632, "keys": []}
+{"frame": 652, "keys": [208]}
+{"frame": 653, "keys": []}
+{"frame": 665, "keys": [208]}
+{"frame": 666, "keys": []}
+{"frame": 678, "keys": [208]}
+{"frame": 679, "keys": []}
+{"frame": 691, "keys": [200]}
+{"frame": 692, "keys": []}
+{"frame": 706, "keys": [200]}
+{"frame": 707, "keys": []}
+{"frame": 721, "keys": [44]}
+{"frame": 722, "keys": []}
+{"frame": 752, "keys": [200]}
+{"frame": 753, "keys": []}
+{"frame": 767, "keys": [203]}
+{"frame": 768, "keys": []}
+{"frame": 782, "keys": [203]}
+{"frame": 783, "keys": []}
+{"frame": 797, "keys": [203]}
+{"frame": 798, "keys": []}
+{"frame": 812, "keys": [203]}
+{"frame": 813, "keys": []}
+{"frame": 827, "keys": [44]}
+{"frame": 828, "keys": []}
+{"frame": 858, "keys": [45]}
+{"frame": 859, "keys": []}
+{"frame": 875, "keys": [208]}
+{"frame": 876, "keys": []}
+{"frame": 896, "keys": [44]}
+{"frame": 897, "keys": []}
+{"frame": 917, "keys": [203]}
+{"frame": 918, "keys": []}
+{"frame": 932, "keys": [44]}
+{"frame": 933, "keys": []}
+{"frame": 953, "keys": [44]}
+{"frame": 954, "keys": []}
+{"frame": 1114, "keys": [205]}
+{"frame": 1115, "keys": []}
+{"frame": 1139, "keys": [205]}
+{"frame": 1140, "keys": []}
+{"frame": 1164, "keys": [44]}
+{"frame": 1165, "keys": []}
+{"frame": 1205, "keys": [208]}
+{"frame": 1206, "keys": []}
+{"frame": 1226, "keys": [44]}
+{"frame": 1227, "keys": []}
+{"frame": 1710, "keys": [203]}
+{"frame": 1961, "keys": [200, 203]}
+{"frame": 1962, "keys": [203]}
+{"frame": 1963, "keys": [200, 203]}
+{"frame": 1964, "keys": [203]}
+{"frame": 1965, "keys": [200, 203]}
+{"frame": 1966, "keys": [203]}
+{"frame": 1967, "keys": [200, 203]}
+{"frame": 1968, "keys": [203]}
+{"frame": 2063, "keys": [200, 203]}
+{"frame": 2098, "keys": [203, 208]}
+{"frame": 2110, "keys": [200, 203]}
+{"frame": 2119, "keys": [200]}
+{"frame": 2120, "keys": [200, 203]}
+{"frame": 2121, "keys": [200]}
+{"frame": 2124, "keys": [200, 203]}
+{"frame": 2125, "keys": [200]}
+{"frame": 2128, "keys": [200, 203]}
+{"frame": 2129, "keys": [200]}
+{"frame": 2132, "keys": [200, 203]}
+{"frame": 2133, "keys": [200]}
+{"frame": 2136, "keys": [200, 203]}
+{"frame": 2137, "keys": [200]}
+{"frame": 2140, "keys": [200, 203]}
+{"frame": 2141, "keys": [200]}
+{"frame": 2144, "keys": [200, 203]}
+{"frame": 2145, "keys": [200]}
+{"frame": 2148, "keys": [200, 203]}
+{"frame": 2149, "keys": [200]}
+{"frame": 2152, "keys": [200, 203]}
+{"frame": 2153, "keys": [200]}
+{"frame": 2156, "keys": [200, 203]}
+{"frame": 2157, "keys": [200]}
+{"frame": 2160, "keys": [200, 203]}
+{"frame": 2161, "keys": [200]}
+{"frame": 2165, "keys": [200, 203]}
+{"frame": 2166, "keys": [200]}
+{"frame": 2169, "keys": [200, 203]}
+{"frame": 2170, "keys": [200]}
+{"frame": 2173, "keys": [200, 203]}
+{"frame": 2174, "keys": [200]}
+{"frame": 2177, "keys": [200, 203]}
+{"frame": 2178, "keys": [200]}
+{"frame": 2180, "keys": [203]}
+{"frame": 2204, "keys": [200, 205]}
+{"frame": 2227, "keys": [200]}
+{"frame": 2229, "keys": [200, 205]}
+{"frame": 2230, "keys": [200]}
+{"frame": 2233, "keys": [200, 205]}
+{"frame": 2234, "keys": [200]}
+{"frame": 2236, "keys": [200, 205]}
+{"frame": 2237, "keys": [200]}
+{"frame": 2240, "keys": [200, 205]}
+{"frame": 2241, "keys": [200]}
+{"frame": 2243, "keys": [200, 205]}
+{"frame": 2244, "keys": [200]}
+{"frame": 2247, "keys": [200, 205]}
+{"frame": 2248, "keys": [200]}
+{"frame": 2250, "keys": [200, 205]}
+{"frame": 2251, "keys": [200]}
+{"frame": 2254, "keys": [205, 208]}
+{"frame": 2290, "keys": [200, 203]}
+{"frame": 2299, "keys": [200]}
+{"frame": 2300, "keys": [200, 203]}
+{"frame": 2301, "keys": [200]}
+{"frame": 2302, "keys": [200, 203]}
+{"frame": 2303, "keys": [200]}
+{"frame": 2304, "keys": [200, 203]}
+{"frame": 2305, "keys": [200]}
+{"frame": 2306, "keys": [200, 203]}
+{"frame": 2307, "keys": [200]}
+{"frame": 2308, "keys": [200, 203]}
+{"frame": 2309, "keys": [200]}
+{"frame": 2310, "keys": [200, 203]}
+{"frame": 2311, "keys": [200]}
+{"frame": 2312, "keys": [200, 203]}
+{"frame": 2313, "keys": [200]}
+{"frame": 2314, "keys": [200, 203]}
+{"frame": 2315, "keys": [200]}
+{"frame": 2316, "keys": [200, 203]}
+{"frame": 2317, "keys": [200]}
+{"frame": 2318, "keys": [200, 203]}
+{"frame": 2319, "keys": [200]}
+{"frame": 2320, "keys": [200, 203]}
+{"frame": 2321, "keys": [200]}
+{"frame": 2322, "keys": [200, 203]}
+{"frame": 2323, "keys": [200]}
+{"frame": 2325, "keys": [200, 203]}
+{"frame": 2326, "keys": [200]}
+{"frame": 2329, "keys": [200, 203]}
+{"frame": 2330, "keys": [200]}
+{"frame": 2333, "keys": [200, 203]}
+{"frame": 2334, "keys": [200]}
+{"frame": 2337, "keys": [200, 203]}
+{"frame": 2338, "keys": [200]}
+{"frame": 2340, "keys": [203]}
+{"frame": 2388, "keys": [205]}
+{"frame": 2396, "keys": [200, 205]}
+{"frame": 2397, "keys": [205]}
+{"frame": 2398, "keys": [200, 205]}
+{"frame": 2399, "keys": [205]}
+{"frame": 2400, "keys": [200, 205]}
+{"frame": 2401, "keys": [205]}
+{"frame": 2402, "keys": [200, 205]}
+{"frame": 2403, "keys": [205]}
+{"frame": 2404, "keys": [200, 205]}
+{"frame": 2405, "keys": [205]}
+{"frame": 2406, "keys": [200, 205]}
+{"frame": 2407, "keys": [205]}
+{"frame": 2408, "keys": [200, 205]}
+{"frame": 2409, "keys": [205]}
+{"frame": 2410, "keys": [200, 205]}
+{"frame": 2438, "keys": [203]}
+{"frame": 2468, "keys": [203, 208]}
+{"frame": 2469, "keys": [203]}
+{"frame": 2470, "keys": [203, 208]}
+{"frame": 2471, "keys": [203]}
+{"frame": 2472, "keys": [203, 208]}
+{"frame": 2473, "keys": [203]}
+{"frame": 2474, "keys": [203, 208]}
+{"frame": 2475, "keys": [203]}
+{"frame": 2476, "keys": [203, 208]}
+{"frame": 2477, "keys": [203]}
+{"frame": 2478, "keys": [203, 208]}
+{"frame": 2479, "keys": [203]}
+{"frame": 2480, "keys": [203, 208]}
+{"frame": 2481, "keys": [203]}
+{"frame": 2482, "keys": [203, 208]}
+{"frame": 2483, "keys": [203]}
+{"frame": 2484, "keys": [203, 208]}
+{"frame": 2485, "keys": [203]}
+{"frame": 2486, "keys": [203, 208]}
+{"frame": 2487, "keys": [203]}
+{"frame": 2488, "keys": [203, 208]}
+{"frame": 2489, "keys": [203]}
+{"frame": 2490, "keys": [203, 208]}
+{"frame": 2491, "keys": [203]}
+{"frame": 2492, "keys": [203, 208]}
+{"frame": 2493, "keys": [203]}
+{"frame": 2494, "keys": [203, 208]}
+{"frame": 2495, "keys": [203]}
+{"frame": 2496, "keys": [203, 208]}
+{"frame": 2497, "keys": [203]}
+{"frame": 2498, "keys": [203, 208]}
+{"frame": 2499, "keys": [203]}
+{"frame": 2500, "keys": [203, 208]}
+{"frame": 2501, "keys": [203]}
+{"frame": 2502, "keys": [203, 208]}
+{"frame": 2503, "keys": [203]}
+{"frame": 2504, "keys": [203, 208]}
+{"frame": 2505, "keys": [203]}
+{"frame": 2506, "keys": [203, 208]}
+{"frame": 2507, "keys": [203]}
+{"frame": 2508, "keys": [203, 208]}
+{"frame": 2509, "keys": [203]}
+{"frame": 2510, "keys": [203, 208]}
+{"frame": 2511, "keys": [203]}
+{"frame": 2512, "keys": [203, 208]}
+{"frame": 2513, "keys": [203]}
+{"frame": 2514, "keys": [203, 208]}
+{"frame": 2515, "keys": [203]}
+{"frame": 2516, "keys": [203, 208]}
+{"frame": 2517, "keys": [203]}
+{"frame": 2518, "keys": [203, 208]}
+{"frame": 2519, "keys": [203]}
+{"frame": 2520, "keys": [203, 208]}
+{"frame": 2521, "keys": [203]}
+{"frame": 2522, "keys": [203, 208]}
+{"frame": 2523, "keys": [203]}
+{"frame": 2524, "keys": [203, 208]}
+{"frame": 2525, "keys": [203]}
+{"frame": 2526, "keys": [203, 208]}
+{"frame": 2527, "keys": [203]}
+{"frame": 2528, "keys": [203, 208]}
+{"frame": 2529, "keys": [203]}
+{"frame": 2530, "keys": [203, 208]}
+{"frame": 2531, "keys": [203]}
+{"frame": 2532, "keys": [203, 208]}
+{"frame": 2616, "keys": [203]}
+{"frame": 2617, "keys": [203, 208]}
+{"frame": 2618, "keys": [203]}
+{"frame": 2619, "keys": [203, 208]}
+{"frame": 2620, "keys": [203]}
+{"frame": 2621, "keys": [203, 208]}
+{"frame": 2622, "keys": [203]}
+{"frame": 2623, "keys": [203, 208]}
+{"frame": 2624, "keys": [203]}
+{"frame": 2625, "keys": [203, 208]}
+{"frame": 2626, "keys": [208]}
+{"frame": 2662, "keys": [205, 208]}
+{"frame": 2663, "keys": [208]}
+{"frame": 2664, "keys": [205, 208]}
+{"frame": 2665, "keys": [208]}
+{"frame": 2666, "keys": [205, 208]}
+{"frame": 2667, "keys": [208]}
+{"frame": 2668, "keys": [205, 208]}
+{"frame": 2669, "keys": [208]}
+{"frame": 2670, "keys": [205, 208]}
+{"frame": 2671, "keys": [208]}
+{"frame": 2672, "keys": [205, 208]}
+{"frame": 2673, "keys": [208]}
+{"frame": 2674, "keys": [205, 208]}
+{"frame": 2675, "keys": [208]}
+{"frame": 2676, "keys": [205, 208]}
+{"frame": 2677, "keys": [208]}
+{"frame": 2726, "keys": [203]}
+{"frame": 2738, "keys": [205, 208]}
+{"frame": 2746, "keys": [208]}
+{"frame": 2788, "keys": [203]}
+{"frame": 2812, "keys": [205, 208]}
+{"frame": 2818, "keys": [205]}
+{"frame": 2819, "keys": [205, 208]}
+{"frame": 2820, "keys": [205]}
+{"frame": 2821, "keys": [205, 208]}
+{"frame": 2822, "keys": [205]}
+{"frame": 2823, "keys": [205, 208]}
+{"frame": 2824, "keys": [205]}
+{"frame": 2825, "keys": [205, 208]}
+{"frame": 2826, "keys": [205]}
+{"frame": 2827, "keys": [205, 208]}
+{"frame": 2828, "keys": [205]}
+{"frame": 2829, "keys": [205, 208]}
+{"frame": 2830, "keys": [205]}
+{"frame": 2831, "keys": [205, 208]}
+{"frame": 2832, "keys": [205]}
+{"frame": 2833, "keys": [205, 208]}
+{"frame": 2834, "keys": [205]}
+{"frame": 2835, "keys": [208]}
+{"frame": 2992, "keys": [205, 208]}
+{"frame": 2993, "keys": [208]}
+{"frame": 2994, "keys": [205, 208]}
+{"frame": 2995, "keys": [208]}
+{"frame": 2996, "keys": [205, 208]}
+{"frame": 2997, "keys": [208]}
+{"frame": 2998, "keys": [205, 208]}
+{"frame": 2999, "keys": [208]}
+{"frame": 3000, "keys": [205, 208]}
+{"frame": 3001, "keys": [208]}
+{"frame": 3002, "keys": [205, 208]}
+{"frame": 3003, "keys": [208]}
+{"frame": 3004, "keys": [205, 208]}
+{"frame": 3005, "keys": [208]}
+{"frame": 3006, "keys": [205, 208]}
+{"frame": 3007, "keys": [208]}
+{"frame": 3008, "keys": [205, 208]}
+{"frame": 3009, "keys": [208]}
+{"frame": 3010, "keys": [205, 208]}
+{"frame": 3011, "keys": [208]}
+{"frame": 3012, "keys": [205, 208]}
+{"frame": 3013, "keys": [208]}
+{"frame": 3014, "keys": [205, 208]}
+{"frame": 3015, "keys": [208]}
+{"frame": 3016, "keys": [205, 208]}
+{"frame": 3017, "keys": [208]}
+{"frame": 3018, "keys": [205, 208]}
+{"frame": 3019, "keys": [208]}
+{"frame": 3020, "keys": [205, 208]}
+{"frame": 3021, "keys": [208]}
+{"frame": 3022, "keys": [205, 208]}
+{"frame": 3023, "keys": [208]}
+{"frame": 3024, "keys": [205, 208]}
+{"frame": 3025, "keys": [208]}
+{"frame": 3026, "keys": [205, 208]}
+{"frame": 3027, "keys": [208]}
+{"frame": 3028, "keys": [205, 208]}
+{"frame": 3029, "keys": [208]}
+{"frame": 3030, "keys": [205, 208]}
+{"frame": 3031, "keys": [208]}
+{"frame": 3032, "keys": [205, 208]}
+{"frame": 3033, "keys": [208]}
+{"frame": 3034, "keys": [205, 208]}
+{"frame": 3035, "keys": [208]}
+{"frame": 3036, "keys": [205, 208]}
+{"frame": 3037, "keys": [208]}
+{"frame": 3038, "keys": [205, 208]}
+{"frame": 3039, "keys": [208]}
+{"frame": 3040, "keys": [205, 208]}
+{"frame": 3041, "keys": [208]}
+{"frame": 3042, "keys": [205, 208]}
+{"frame": 3043, "keys": [208]}
+{"frame": 3044, "keys": [205, 208]}
+{"frame": 3050, "keys": [205]}
+{"frame": 3051, "keys": [205, 208]}
+{"frame": 3052, "keys": [205]}
+{"frame": 3053, "keys": [205, 208]}
+{"frame": 3054, "keys": [205]}
+{"frame": 3055, "keys": [205, 208]}
+{"frame": 3056, "keys": [205]}
+{"frame": 3057, "keys": [205, 208]}
+{"frame": 3058, "keys": [205]}
+{"frame": 3059, "keys": [205, 208]}
+{"frame": 3060, "keys": [205]}
+{"frame": 3061, "keys": [205, 208]}
+{"frame": 3062, "keys": [205]}
+{"frame": 3063, "keys": [205, 208]}
+{"frame": 3064, "keys": [205]}
+{"frame": 3065, "keys": [205, 208]}
+{"frame": 3066, "keys": [205]}
+{"frame": 3067, "keys": [205, 208]}
+{"frame": 3068, "keys": [205]}
+{"frame": 3069, "keys": [205, 208]}
+{"frame": 3070, "keys": [205]}
+{"frame": 3071, "keys": [205, 208]}
+{"frame": 3072, "keys": [205]}
+{"frame": 3073, "keys": [205, 208]}
+{"frame": 3074, "keys": [205]}
+{"frame": 3075, "keys": [205, 208]}
+{"frame": 3076, "keys": [205]}
+{"frame": 3077, "keys": [205, 208]}
+{"frame": 3078, "keys": [205]}
+{"frame": 3079, "keys": [205, 208]}
+{"frame": 3080, "keys": [205]}
+{"frame": 3081, "keys": [205, 208]}
+{"frame": 3082, "keys": [205]}
+{"frame": 3083, "keys": [205, 208]}
+{"frame": 3084, "keys": [205]}
+{"frame": 3085, "keys": [205, 208]}
+{"frame": 3086, "keys": [205]}
+{"frame": 3087, "keys": [205, 208]}
+{"frame": 3088, "keys": [205]}
+{"frame": 3089, "keys": [205, 208]}
+{"frame": 3090, "keys": [200, 205]}
+{"frame": 3182, "keys": [200]}
+{"frame": 3253, "keys": [200, 205]}
+{"frame": 3255, "keys": [200]}
+{"frame": 3296, "keys": []}
+{"frame": 3405, "keys": [205, 208]}
+{"frame": 3417, "keys": [200]}
+{"frame": 3429, "keys": [208]}
+{"frame": 3435, "keys": [200]}
+{"frame": 3437, "keys": []}
+{"frame": 3449, "keys": [44, 45, 200]}
+{"frame": 3451, "keys": []}
+{"frame": 3481, "keys": [200]}
+{"frame": 3483, "keys": []}
+{"frame": 3495, "keys": [44, 45, 200]}
+{"frame": 3497, "keys": []}
+{"frame": 3527, "keys": [200, 205]}
+{"frame": 3533, "keys": []}
+{"frame": 3557, "keys": [44]}
+{"frame": 3558, "keys": []}
+{"frame": 3563, "keys": [44]}
+{"frame": 3564, "keys": []}
+{"frame": 3569, "keys": [44]}
+{"frame": 3570, "keys": []}
+{"frame": 3578, "keys": [44]}
+{"frame": 3579, "keys": []}
+{"frame": 3584, "keys": [44]}
+{"frame": 3585, "keys": []}
+{"frame": 3590, "keys": [44]}
+{"frame": 3591, "keys": []}
+{"frame": 3599, "keys": [44]}
+{"frame": 3600, "keys": []}
+{"frame": 3605, "keys": [44]}
+{"frame": 3606, "keys": []}
+{"frame": 3611, "keys": [44]}
+{"frame": 3612, "keys": []}
+{"frame": 3620, "keys": [203, 208]}
+{"frame": 3632, "keys": [205, 208]}
+{"frame": 3668, "keys": [208]}
+{"frame": 3670, "keys": []}
+{"frame": 3682, "keys": [44, 45, 208]}
+{"frame": 3684, "keys": []}
+{"frame": 3714, "keys": [200, 203]}
+{"frame": 3720, "keys": [203]}
+{"frame": 3732, "keys": [200, 203]}
+{"frame": 3750, "keys": [44]}
+{"frame": 3751, "keys": []}
+{"frame": 3756, "keys": [44]}
+{"frame": 3757, "keys": []}
+{"frame": 3762, "keys": [44]}
+{"frame": 3763, "keys": []}
+{"frame": 3771, "keys": [44]}
+{"frame": 3772, "keys": []}
+{"frame": 3777, "keys": [44]}
+{"frame": 3778, "keys": []}
+{"frame": 3783, "keys": [44]}
+{"frame": 3784, "keys": []}
+{"frame": 3792, "keys": [44]}
+{"frame": 3793, "keys": []}
+{"frame": 3798, "keys": [44]}
+{"frame": 3799, "keys": []}
+{"frame": 3804, "keys": [44]}
+{"frame": 3805, "keys": []}
+{"frame": 3813, "keys": [44]}
+{"frame": 3814, "keys": []}
+{"frame": 3819, "keys": [44]}
+{"frame": 3820, "keys": []}
+{"frame": 3825, "keys": [44]}
+{"frame": 3826, "keys": []}
+{"frame": 3842, "keys": [200, 203]}
+{"frame": 3860, "keys": []}
+{"frame": 3884, "keys": [44]}
+{"frame": 3885, "keys": []}
+{"frame": 3890, "keys": [44]}
+{"frame": 3891, "keys": []}
+{"frame": 3896, "keys": [44]}
+{"frame": 3897, "keys": []}
+{"frame": 3905, "keys": [45]}
+{"frame": 3907, "keys": []}
+{"frame": 3921, "keys": [44]}
+{"frame": 3922, "keys": []}
+{"frame": 3942, "keys": [45]}
+{"frame": 3944, "keys": []}
+{"frame": 3958, "keys": [44]}
+{"frame": 3959, "keys": []}
+{"frame": 3979, "keys": [45]}
+{"frame": 3981, "keys": []}
+{"frame": 3995, "keys": [44]}
+{"frame": 3996, "keys": []}
+{"frame": 4016, "keys": [44]}
+{"frame": 4017, "keys": []}
+{"frame": 4022, "keys": [44]}
+{"frame": 4023, "keys": []}
+{"frame": 4028, "keys": [44]}
+{"frame": 4029, "keys": []}
+{"frame": 4037, "keys": [44]}
+{"frame": 4038, "keys": []}
+{"frame": 4043, "keys": [44]}
+{"frame": 4044, "keys": []}
+{"frame": 4049, "keys": [44]}
+{"frame": 4050, "keys": []}
+{"frame": 4058, "keys": [45]}
+{"frame": 4060, "keys": []}
+{"frame": 4074, "keys": [44]}
+{"frame": 4075, "keys": []}
+{"frame": 4095, "keys": [44]}
+{"frame": 4096, "keys": []}
+{"frame": 4101, "keys": [44]}
+{"frame": 4102, "keys": []}
+{"frame": 4107, "keys": [44]}
+{"frame": 4108, "keys": []}
+{"frame": 4116, "keys": [44]}
+{"frame": 4117, "keys": []}
+{"frame": 4122, "keys": [44]}
+{"frame": 4123, "keys": []}
+{"frame": 4128, "keys": [44]}
+{"frame": 4129, "keys": [208]}
+{"frame": 4200, "keys": []}
+{"frame": 4230, "keys": []}
+{"end": 4230}

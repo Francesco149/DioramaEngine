@@ -838,5 +838,43 @@
  "save_ow_row": {
   "expr": "s32(0x5b2b94)",
   "note": "the overwrite question's row (0 Yes, 1 No = its default) [rdfix4]"
+ },
+ "ta_total": {
+  "expr": "u32(0x577cfc)",
+  "note": "Boss Rush running clock, frames (1/60 s): the whole rush's time; ta_time (0x577cf8) = the current stage's, equal for stage 1; both freeze at a kill; the rush record 0x49efa0 stores ta_total*1000/60 ms at 0x577a50 + 216*difficulty [RD boss-rush: stage 1 kill f3228 ta_time = ta_total = 2527, 0x4a0a20 advance f3558]"
+ },
+ "difficulty": {
+  "expr": "s32(0x579c2c)",
+  "note": "pstate difficulty 0x579c2c = script var 0x59 (vars base 0x579ac8, 4 B each): 0 Normal, 1 Hard, 2 Nightmare; 2 after loading a --save-patch difficulty=2 save [RD nightmare-extras]"
+ },
+ "simi1_kill": {
+  "expr": "s32(0x579c30)",
+  "note": "script var 0x5a (0x579ac8+4*0x5a): set by map 89 S_2508's CheckSimi1Kill when difficulty-extra actor 175 (kind 26) dies [RD nightmare-extras]"
+ },
+ "simi2_kill": {
+  "expr": "s32(0x579c34)",
+  "note": "script var 0x5b (0x579ac8+4*0x5b): set by map 89 S_2508's CheckSimi2Kill when the Nightmare-only actor 176 (kind 26) dies [RD nightmare-extras]"
+ },
+ "simi_hp": {
+  "expr": "total(0, max(f32(o+0xd8), 0), s32(o+0x164) == 26)",
+  "note": "summed HP of the live kind-26 actors (CAST_M220; map 89's difficulty extras 175/176: 331.2 each on Nightmare) [RD nightmare-extras]"
+ },
+ "cata": {
+  "addr": "0x57a014",
+  "type": "s32",
+  "note": "Catastrophe mode (>0 on): set by the title's mode picker (Catastrophe Mode) for a time attack too; picks the record file at a TA kill: 0x4a0980 -> 0x441e10 recordc.ta (cata > 0) else 0x441b40 [RD ta-catastrophe: 1 after picking Catastrophe at f578]"
+ },
+ "ta_record_c1": {
+  "addr": "0x5777d4",
+  "type": "u32",
+  "note": "Catastrophe time-attack records (ms) 0x5777c8 (648 B = 3 difficulties x 18 stages x 3 dwords, saved as recordc.ta by 0x441e10; the Standard table 0x577a50 follows): stage 1 Normal at +0xC; 34533 after the ta-catastrophe kill (ta_time 2072 frames), list shows 00:34:533 [RD ta-catastrophe]"
+ },
+ "manju_beaten": {
+  "expr": "s32(0x579ac8 + 4*0x152)",
+  "note": "global flag 0x152 (0x579ac8+4*0x152): Majunun dead \u2014 0 -> 1 the frame after its HP hits 0 (TA f3593 HP 0 -> f3594 flag 1, boss_on 1 -> 0); TIMEATTACK.XSO (s_2009) waits on it (funcid 107) and CHECKKILLMANJU.XSO polls it, both then run 'BeatMajuunun' [RD majunun-ta]"
+ },
+ "ta_record_majunun_n1": {
+  "expr": "u32(0x577b1c)",
+  "note": "time-attack record (ms), stage 17 Majunun, Normal, rank 1 (0x577a50 + 0xC*17): 48000 written at f4103 (ta_on 2 for one frame at f4102), = ta_time 2880 frames frozen at the kill [RD majunun-ta]"
  }
 }

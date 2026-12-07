@@ -105,6 +105,20 @@ screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight M
   (chains stages via 0x4a0a20 until 17); a single boss returns to the list on the title after the kill. Pause / camp
   menu is blocked in boss fights (`0x579c5c`), so the only way out is the kill (or a game over). Demi-Galba TA: Lv6,
   HP 88, boss 200 HP (Normal); the timer starts after the intro (~f871 from the OK at f806) and freezes at the kill.
+- [RD ta-catastrophe] **Catastrophe time attack**: title → Time Attack → Normal → `Catastrophe Mode` (D, Z) → the list
+  (`cata` 0x57a014 = 1 from that pick, f579). Demi-Galba: same Lv6 / HP 88 / boss 200 HP as Standard; the kill (f2742,
+  `ta_time` 2072) → back on the list (f3073) → record in the Catastrophe table 0x5777c8 (`ta_record_c1` 0x5777d4 = 34533 ms;
+  the Standard table 0x577a50 untouched) and `recordc.ta` (688 B) written to the profile (0x4a0980 → 0x441e10; no
+  `record.ta`). The list's header reads `* RANKING - CATASTROPHE *`, row Demi-Galba `00:34:533` (picture). A later game
+  over → Return to Title wrote nothing (record and file unchanged).
+- [RD majunun-ta] **What a Majunun TA kill runs** (Normal, row 17): two GoScripts live from the stage start (pool 15, name at
+  +0x164): `TimeAttack` (`s_2009\TIMEATTACK.XSO`; clears flag 0x152) and `CheckKillManju` (its funcid 55). Kill = HP 0 at
+  f3593 → f3594 flag **0x152 `manju_beaten` = 1, boss_on 0** → f3595 flag 0x8b 0 (TimeAttack past its wait). `CHECKKILLMANJU`
+  ends f3743 (wscr 2 → 1); **one `CONGRATULATIONS!` popup** over Adol (picture f3700); TimeAttack holds ~360 frames
+  (pl_locked f4043, flames around Adol f4060 picture), ends f4102 (ta_on 2 that frame), record **48000 ms** → 0x577b1c
+  (`ta_record_majunun_n1`) f4103, **map 66 → 1, tscreen 2 (the list) f4105**, cursor still 17. **No Moon Beach**: no
+  `MANJU_WARPCOMMON` / `BIKINI.XSO` in a TA (66 → title only; flag 0x59 stays 0; TimeAttack's 0x95 branch not taken). No
+  talk window (`rd text` empty throughout).
 - Fixed Adol loadout per boss, same in every difficulty (PS2 [F815]). PS2 finished-run reward scenes (Olha on the beach) —
   PC UNVERIFIED.
 - Achievement "Boss Rush'n Attack" = finish Boss Rush on any difficulty.

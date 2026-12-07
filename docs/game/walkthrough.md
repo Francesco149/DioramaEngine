@@ -50,6 +50,13 @@ Ruined City of Kishgal → the Ark of Napishtim.
   game over either way; HP refilled after; Adol stays in 85. Flags: 179 (0x579d94) = 1 either way, 180 (0x579d98) = 1
   only when won.
 - [RD leg02] Only one sword in this leg: sword switch (`s d 1 2 3`) can't be exercised until Brillante.
+- [RD nightmare-extras] **89 "Undersea Exit" difficulty spawns**: from the Coast (100) W exit → 99 → its exit 2 (x 2.4–7.4,
+  z −5…0, reached from the lower area S of it) → 89 at (0, −7.5). Walking to (0, −3.4) fires S_2508's trigger: 9 kind-71 bugs
+  (CAST_M670, 80.5 HP) drop in over ~110 frames, then on Nightmare 2 kind-26 Simi insects (CAST_M220, **331.2 HP** each:
+  `simi_hp`) from y 15 at (0, −4) / (−1, −3). Lv8 (leg-03's No.08 `Port Rimorge - Coast`, Livart): ground combos 0 damage,
+  down-thrusts 1, a Simi hit ~73 → dead in ~150 frames. Lv24 (leg-06's No.18, Rainbow Fragment worn instead of the Galba
+  Hand, STR 158): 26 a hit, both dead + all bugs in ~720 frames (HP 195 → 105); `simi1_kill` (var 0x5a) 0 → 1 the frame
+  after 175 dies, `simi2_kill` (0x5b) on 176's. Whether the Rainbow is needed here was not isolated.
 
 ## 4. Coastal Road → Port Rimorge
 1. Coastal Road: scene with Xaxon + Lloyd; W/N, 💾, on to **Port Rimorge**.

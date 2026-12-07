@@ -240,3 +240,9 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   f33273), Ericcil slashes / lightning-dash hits 13–14. 7610 HP ≈ 550+ crits with a 178-HP hit every ~70 frames near it: **not
   beaten** (f31177 enter → f33505 left by the S exit with 18 HP, 7563 HP left). Needed: ≈ STR 330+ for ~50 a normal hit (the
   guide's Lv57–60 + Lv11 swords). The leg's two bosses paid 478 Exp at Lv50 (Next 14,542): an Exp farm here is not a way there.
+- [RD majunun-ta] **Majunun Time Attack (Normal) beaten**: the TA stage = map 66 (s_20/s_2009) too, ta_stage 17. Loadout: **Lv60, HP
+  645/648, DEF 302, all three swords Lv11; STR 322 Livart / 325 Brillante / 320 Ericcil**; Lucky Silver Coin, Emelas Glove /
+  Guards / Crown; 3 Capla Water readied (V = full heal to 648). Majunun 7610 HP, STR 338, DEF 321 as in the story. Brillante
+  normal hits **40–41** (0 at STR 285 in leg 18); a Majunun hit **106** at DEF 302. Won with `rd search` chunks (score =
+  damage + HP, avoid hp < 200; Z combos / jumps / C Explosion / 8-way steps), 2 Capla Waters: control f716, **kill f3593**
+  (ta_time frozen at 2880 = **48.000 s**), HP 224 left.
