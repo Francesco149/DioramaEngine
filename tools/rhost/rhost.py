@@ -200,6 +200,26 @@ def scenario_ref(ref, what):
     return ref[len("@scenario:"):]
 
 
+def start_header(tr, chain=()):
+    """trace_header, plus — for a variant without its own savefile, which replays its base's play from the base's start —
+    the base's start state: its save_patch (the variant's own wins), profile_copy and ini (the variant's on top)"""
+    h = trace_header(tr)
+    if not h["inputs"] or h["savefile"]:
+        return h
+    base = scenario_ref(h["inputs"], tr)
+    if base in chain:
+        raise SystemExit(f"inputs chain loops: {' → '.join(chain + (base,))}")
+    b = start_header(os.path.join(SCEN, base, "trace.jsonl"), chain + (base,))
+    ini = {sec: dict(kv) for sec, kv in b["ini"].items()}
+    for sec, kv in h["ini"].items():
+        ini.setdefault(sec, {}).update(kv)
+    h["ini"] = ini
+    h["save_patch"] = h["save_patch"] or b["save_patch"]
+    if b["profile_copy"]:
+        h["profile_copy"] = {**b["profile_copy"], **(h["profile_copy"] or {})}
+    return h
+
+
 def trace_events(tr, chain=()):
     """a trace's input lines — its own, or ("inputs": "@scenario:NAME") NAME's"""
     h = trace_header(tr)
@@ -457,7 +477,7 @@ def make_batch(a, runs, tag):
         if trace:
             write_trace(trace, os.path.join(rdir, "trace.jsonl"))
             trace_win = f"{run_win}\\trace.jsonl"
-            th = trace_header(trace)
+            th = start_header(trace)
             if th["ini"]:
                 apply_ini(os.path.join(rdir, INI_REL), th["ini"])
             stage_scenario_files(th, rdir)
