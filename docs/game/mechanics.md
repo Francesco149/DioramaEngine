@@ -212,6 +212,18 @@ New-game toggle (`Standard Mode` / `Catastrophe Mode` [EXE]), combinable with ea
 used; healing drops are consumed on pickup; no healing items for sale; only Seeds + Capla Water exist; healing-item
 chests hold Capla Water; Capla Water no longer heals HP (status + gauge only). Save names get ` (Catastrophe)`;
 inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achievement "Bag of No Tricks" = clear it.
+- [RD catastrophe-field] A standard save patched `catastrophe=1` (`rd new --save-patch`) loads in Catastrophe (`catastrophe`
+  0x57a014 = 1); the camp menu's footer reads `Normal (Catastrophe)`, the save list tags both rows `Catastrophe` (red,
+  above the place). **Equip**: Weapon / Shield / Armor / Accessories only (no Item slot; the HUD has no item box);
+  `cata_equip_*`. **Inventory**: EVENT ITEMS 5×4 (0..19) + ITEMS 20 21 22 / 23 = Seed of Vitality / Power / Defense /
+  Capla Water (`cata_inv_*`, table 0x559548); a carried Chito Nut (count 1) / Honey (0) from the Standard save are not
+  shown. **Kevin** (map 8, Lv3): the buy list = Hard Leather alone (`---Sold Out---`, already owned) — the heal items are
+  gone; the sell side is a 4-slot grid (22 23 24 / 21 under 22, `cata_sell_*`, ids 22..24 refused by 0x423560): empty
+  here, nothing sellable. **Drops** (map 23 Woods of Quatera: kind 14 Chito 1 %; kind 27 Honey 5 % / Emel 1 10 % /
+  Kamio 12 %): picked up = used at once (0x4ad530: ids 16..20, 25..27; count[id] = 0, a `Cure Status` / heal popup) —
+  Kamio at f7175, Honey at f7504: **HP 26 → 71/71** (Honey count stays 0). A drop is not takeable until it settles
+  (taken 50 / 81 frames after the kill). The kill's drop roll repeats with the kill frame's RNG index: varying only
+  the last blows (k = 0..8 frames) gave 3 outcomes; waiting 263 frames first gave the Honey.
 
 ## 8. Saving, loading, warping
 - **Monuments** (Spirit Monument / Silver Monument [ABF]; "Monolith" [CS]) = touch to heal + save; usually one at
@@ -274,6 +286,14 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   [`Time Attack` only after a game clear, `0x42e760`] [`Achievements` only with Steam on] `Options` `Exit`; Time Attack →
   a `Normal`/`Hard`/`Nightmare` dialog (`0x4984b0` sets 0x577cf7 = 1) → the list window (0x577cf7 = 2). Cursor starts on `Load Game` when a save exists [REPO rhost README]; ini
   `TitleCursorIndex` persists it. Exit prompt `Exit game?` [EXE].
+- [RD save-delete] **Deleting a save**: no delete key — Z on a good slot opens `Load this save file?` with 3 rows: 0 Yes
+  (load), 1 No, 2 the small `Delete` button top right (`loadconfirm_row`; U / D move; title opens on row 0, the in-game Load
+  on row 1). Z on row 2 → `Delete this save file?` (help line `Delete this data?`; main2_state 23, `delpanel` 0x5b2f00,
+  0x40f090): Yes / No, opens on **No** (`delpanel_row` 1), L / R move. No → back to the list (21 title / 19 in game); Yes →
+  DeleteFileA (0x43c2c0), the row reads `-- No Data --` at once, back on the list. Same from the camp menu's Load tab
+  (tab 2 in Rehdan) and (code: row 2 of the save list's overwrite question 0x4101b0). Title No.06 deleted f697, in game
+  No.05 f964; files `ys6_05` / `ys6_04.nacci` gone. Inputs right after a panel opens: the first Z ~1 frame after the
+  question opened was dropped, the next (20 frames later) taken.
 - New Game → mode choice `Standard Mode` / `Catastrophe Mode` (+ `Cancel`) and difficulty [EXE]; order of the two
   pickers unknown — confirm in state. Then opening scene → Adol wakes in Rehdan Village [ABF].
 - Time Attack: list = `Demi-Galba` `Zonplas` `Ud-Meiyu` `Gaposdhala` `Piana-Pius` `Noodollon` `Orjugan` `Lanaluna`

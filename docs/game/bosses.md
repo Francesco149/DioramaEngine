@@ -246,3 +246,14 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   normal hits **40–41** (0 at STR 285 in leg 18); a Majunun hit **106** at DEF 302. Won with `rd search` chunks (score =
   damage + HP, avoid hp < 200; Z combos / jumps / C Explosion / 8-way steps), 2 Capla Waters: control f716, **kill f3593**
   (ta_time frozen at 2880 = **48.000 s**), HP 224 left.
+- [RD leg19] **Why the story Majunun is out of reach from leg 18's save (No.36, Lv50)**: damage (0x46ce00) = pow(S, 0.66) ·
+  (S − 0.98·DEF + 10 + atk_add) / 22.92, floored (fraction rounds up by chance), 0 if negative (Normal has no 1-damage
+  floor: only difficulty > 0 has it); a critical = S + 10 then ×2, chance `rand % 100 <= floor(luck 0x579a78) + 1` (luck 4 in
+  this save without the Lucky Silver Coin = 5 %). Vs DEF 321 (0.98·321 = 314.6) a hit needs S + atk_add > ~305. In state:
+  STR 282 / DEF 271, all swords Lv10, worn Emelas Guards / Galba Hand / Emelas Crown / Winged God Emblem / Emelas Glove,
+  10,351 Emel, Exp 366,686 (Next 14,543). Enemy levels (enemyinfo `u32(0x578a9c) + 0x108·(kind − 14) + 0xE8`, all kinds
+  scanned): nothing above Lv47 outside the bosses (44 bombs 46, 62 / 63 Lv47, 80 Pullus 49, 57 Majunun 60; 72 / 76–78 Lv50 =
+  Ernst + fairies, past the point of no return). At Lv50 a kill pays ÷ 8 (kind 63: 42 Exp, 63 with the Starlight Medal) or
+  ÷ 16 (bomb 29 / 44), halving again each level: Lv51 alone ≈ 230–330 kills (~130k frames at leg 16's ~2.5 kills / 1000
+  frames); Lv58–60 (+24–30 STR) is not reachable by farming. Emel: ~1,000–1,200 / 1000 frames (leg 16) → one Lv11 sword
+  (+5 STR, 90k Emel) ≈ 2 legs, all three ≈ 5–6 legs; best case STR 287: normal hits and down-thrusts still 0, crits only.
