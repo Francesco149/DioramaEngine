@@ -116,6 +116,23 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ☐ Live-only: D3D device loss under fullscreen alt-tab is untested. One live run (80 s / 86 s snaps) wrote no screenshot,
   unreproduced (the next two runs did); the port's own `app.c` shell still skips the shutdown (PORT-DEBT shutdown).
 
+### Coverage gaps: post-game / side content / host events (2026-12-07)
+- Ledger fix (41de579): coverage counts game functions only — **88.77%** of game bytes (2159 fns), not 95.83% (309 CRT fns were
+  counted in). Unported + reachable = Steam / Galaxy glue only (owner policy) + inlined forwarders / STL helpers.
+- `rhost.py coverage` over the corpus: **177 ported game fns (30.8 KB) never ran** → after this pass **143 (19.4 KB)**. New:
+  `ta-catastrophe` (recordc.ta), `majunun-ta` (Majunun killed; TIMEATTACK / CHECKKILLMANJU), `nightmare-extras` (difficulty-only
+  spawns, funcid 270), `catastrophe-field` (Catastrophe grids, shop sell grid, heals on pickup), `save-delete` (0x43c2c0); rhost
+  trace lines `device_lost` / `blur` / `mouse` (README) → `device-lost` ×5, `focus-lost`, `mouse-menus` (the reset 0x40ae30 /
+  0x4d8560, 0x408720, the cursor's draw / hit tests). All: det ×3 --d3d, hybrid = pure, standalone PASS.
+- What is left and why (`/tmp`-free list: rerun the coverage, intersect with the ledger): **unreachable in retail** — actor
+  states 5 / 50 (CAST_M120 placed nowhere; CAST_M570 only in the dev "Enemy Test" maps 207–225), 53 / 54 / 56–58 (no kind), the
+  transition tint 0x442af0 (funcid 225: only `S_9000` "NPC Test"), `S_HIDDEN0` talks (a test room, no warp), ~25 funcids no
+  script uses (`xso.py`); **reachable, not yet run** — the Moon Beach reward `BIKINI.XSO` (Olha state 73 0x44e520, funcid 278
+  0x42e600): only after **Majunun in the story** (leg 19 stopped: infeasible from leg 18 on Normal — bosses.md [RD leg19]);
+  Hard / Nightmare field spawns in ~14 other maps (same code paths as nightmare-extras); the numpad NumLock path 0x407690;
+  Catastrophe buy / sell confirms (shop sold out at Lv3); 16-bit textures 0x401ab0; the render-state restore 0x4e29a0.
+- ◐ Boss Rush (`tools/drive/tasks/boss-rush.md`): agent driving.
+
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,
   sword upgrades and gear from `docs/game/` (wikis / walkthroughs: make reasonable upgrade choices as a player would),
