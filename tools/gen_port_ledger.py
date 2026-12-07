@@ -87,9 +87,9 @@ def prev_sizes():
     p = os.path.join(DOCS, "port-ledger.md")
     if os.path.exists(p):
         for l in open(p, encoding="utf-8"):
-            m = re.match(r"\| `0x([0-9a-f]{6,8})` \| `([^`]*)` \| (\d+) \|", l)
+            m = re.match(r"\| `0x([0-9a-f]{6,8})` \| `([^`]*)` \| (\d+) \| (game|lib) \|", l)
             if m:
-                out[int(m.group(1), 16)] = (m.group(2), int(m.group(3)), False)
+                out[int(m.group(1), 16)] = (m.group(2), int(m.group(3)), m.group(4) == "lib")
             m = re.search(r"<!-- game: (\d+) functions, (\d+) bytes -->", l)
             if m:
                 total = (int(m.group(1)), int(m.group(2)))
@@ -127,20 +127,26 @@ def render():
         total = carried_total or (0, 0)
     rows = []
     for va in sorted(ported):
-        name, size, _ = info.get(va, ("?", 0, False))
-        rows.append((va, name, size, hooks.get(va, ""), ", ".join(sorted(ported[va]))))
-    pbytes = sum(r[2] for r in rows)
+        name, size, lib = info.get(va, ("?", 0, False))
+        rows.append((va, name, size, hooks.get(va, ""), ", ".join(sorted(ported[va])), lib))
+    # the coverage ratio counts game functions only; ported CRT / library functions (FLIRT) are reported apart
+    grows = [r for r in rows if not r[5]]
+    pbytes = sum(r[2] for r in grows)
+    lrows = [r for r in rows if r[5]]
+    lbytes = sum(r[2] for r in lrows)
     ledger = ["# Port ledger", "",
               "> **DERIVED** by `tools/gen_port_ledger.py` (pre-commit hook) — do not edit.", "",
               "Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the function has a shadow /",
               "replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).", "",
               f"<!-- game: {total[0]} functions, {total[1]} bytes -->",
-              f"**{len(rows)} functions / {pbytes:,} bytes** cited, of {total[0]:,} non-library functions / "
+              f"**{len(grows)} game functions / {pbytes:,} bytes** cited, of {total[0]:,} non-library functions / "
               f"{total[1]:,} bytes in `ys6_win_dx9.exe` ({100.0 * pbytes / max(1, total[1]):.2f}% of bytes); "
+              f"+ {len(lrows)} library (CRT, FLIRT) functions / {lbytes:,} bytes; "
               f"{sum(1 for r in rows if r[3])} with an rhost hook.", "",
-              "| VA | IDA name | bytes | rhost hook | port source |", "|---|---|---|---|---|"]
-    for va, name, size, hook, srcs in rows:
-        ledger.append(f"| `0x{va:06x}` | `{name}` | {size} | {('`' + hook + '`') if hook else ''} | {srcs} |")
+              "| VA | IDA name | bytes | kind | rhost hook | port source |", "|---|---|---|---|---|---|"]
+    for va, name, size, hook, srcs, lib in rows:
+        ledger.append(f"| `0x{va:06x}` | `{name}` | {size} | {'lib' if lib else 'game'} | "
+                      f"{('`' + hook + '`') if hook else ''} | {srcs} |")
     debt = ["# PORT-DEBT registry", "",
             "> **DERIVED** by `tools/gen_port_ledger.py` from `PORT-DEBT(tag, kind, retail)` comments in `src/` —",
             "> do not edit. Kinds: `stub` (call boundary wired, body missing), `simplified` (reduced control",
@@ -166,9 +172,9 @@ def render():
     m = re.search(r"<!-- FRONT:BEGIN -->\n(.*?)<!-- FRONT:END -->", front, re.S)
     status = ["# Status", "", "> **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from",
               "> `docs/FRONT.md`. Do not edit.", "",
-              f"- Port: **{len(rows)} retail functions** cited ({pbytes:,} of {total[1]:,} game bytes, "
-              f"{100.0 * pbytes / max(1, total[1]):.2f}%), {sum(1 for r in rows if r[3])} with an rhost hook "
-              "— `docs/port-ledger.md`.",
+              f"- Port: **{len(grows)} game functions** cited ({pbytes:,} of {total[1]:,} game bytes, "
+              f"{100.0 * pbytes / max(1, total[1]):.2f}%) + {len(lrows)} library (CRT) functions ({lbytes:,} B), "
+              f"{sum(1 for r in rows if r[3])} with an rhost hook — `docs/port-ledger.md`.",
               f"- PORT-DEBT: **{len(debts)}** open — `docs/port-debt.md`.", "", "## Current front", "",
               (m.group(1).strip() if m else "(see docs/FRONT.md)")]
     return {"port-ledger.md": "\n".join(ledger) + "\n", "port-debt.md": "\n".join(debt) + "\n", "STATUS.md": "\n".join(status) + "\n"}
