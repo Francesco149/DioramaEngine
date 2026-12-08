@@ -203,9 +203,9 @@ void actor_shell(gplayer *a, uint32_t k)
             }
             c->u44b810(a);
         } else c->move(a);
-        if (s->kind == AS_HUD && *g->bf4) {                              /* state 61 (0x45ac42): y kept in −13.5 .. 5.75 */
-            if (a->pos[1] > 5.75f) a->pos[1] = 5.75f;                    /* .rdata 0x531378: fcom, test ah 5, jp (NaN kept) */
-            if ((long double)a->pos[1] < -13.5) a->pos[1] = -13.5f;      /* qword 0x531370, .rdata 0x53136c */
+        if (s->kind == AS_HUD && *g->bf4) {                              /* state 61 (0x45ac42): z kept in −13.5 .. 5.75 ([esi+58h]) */
+            if (a->pos[2] > 5.75f) a->pos[2] = 5.75f;                    /* .rdata 0x531378: fcom, test ah 5, jp (NaN kept) */
+            if ((long double)a->pos[2] < -13.5) a->pos[2] = -13.5f;      /* qword 0x531370, .rdata 0x53136c */
         }
         if (s->kind == AS_CLAMPZ && *g->boss_on) {                       /* state 37 (0x467cb3) */
             if (a->pos[2] > 0x1.d4ccccp+2) a->pos[2] = 0x1.d4ccccp+2f;

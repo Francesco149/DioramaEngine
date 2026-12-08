@@ -12,6 +12,7 @@
 #include "gboss2.h"
 #include "gboss3.h"
 #include "gboss4.h"
+#include "gres.h"
 #include "gwnddemo.h"
 #include "gcache.h"
 
@@ -229,7 +230,10 @@ static int32_t b_b4_target(gxx_mirror *m, int32_t w, int32_t h, float a, float b
 { return b4_target(bs_site(63, GC_B4SETUP, ~7u, 0x5a4, 6, "0x478e31 → 0x4b9e00"), m, w, h, a, b, c, d); }
 static int32_t b_b4_target2(gxx_mirror *m, int32_t w, int32_t h, float a, float b, float c, float d)
 { return b4_target(bs_site(64, GC_B4TEXR, 0, 0x1c, 6, "0x4787f7 → 0x4b9e00"), m, w, h, a, b, c, d); }
-static void b_b4_lost(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(65, GC_B4LOST, 0, 0, 0, "0x478766 → 0x4b9cc0 (jmp)"), A(m), NULL, 0); }
+/* 0x478766 → 0x4b9cc0 (a tail jump): the ported release itself (src/gres.c mirror_release), as the other bosses' lost hooks
+ * (rh_gdevice.inc) — a gate here needs GC_B4LOST on top, which the port's own device-lost pass 0x430370 (gdevice.c tex_lost →
+ * boss4_tex_lost, port to port) never pushes: boss-rush-lost f26001 (Orjugan's fight) "outside its function (context 422)" */
+static void b_b4_lost(gxx_mirror *m) { g_bs[65]++; mirror_release(m); }
 static void b_b4_release(void *res, int32_t list) { gc_push(GC_RCREL, bs_site(66, GC_B4DTOR, 0, 0x30, 2, "0x4788e6 → 0x4dc450") - 8u - 4u); rc_release(res, list); gc_pop(); }
 static void b_b4_mfree(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(67, GC_B4DTOR, 0, 0x28, 0, "0x47898c → 0x4b9cc0"), A(m), NULL, 0); }
 static void b_b4_mfree2(gxx_mirror *m) { gate_call(0x4b9cc0u, bs_site(68, GC_B4DTOR, 0, 0x28, 0, "0x478998 → 0x4b9cc0"), A(m), NULL, 0); }
