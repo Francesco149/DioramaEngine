@@ -120,24 +120,19 @@ become the corpus the hybrid (and later the standalone) is gated on.
 - ☐ Live-only: D3D device loss under fullscreen alt-tab is untested. One live run (80 s / 86 s snaps) wrote no screenshot,
   unreproduced (the next two runs did); the port's own `app.c` shell still skips the shutdown (PORT-DEBT shutdown).
 
-### Coverage gaps: post-game / side content / host events (2026-12-07)
-- Ledger fix (41de579): coverage counts game functions only — **88.77%** of game bytes (2159 fns), not 95.83% (309 CRT fns were
-  counted in). Unported + reachable = Steam / Galaxy glue only (owner policy) + inlined forwarders / STL helpers.
-- `rhost.py coverage` over the corpus: **177 ported game fns (30.8 KB) never ran** → after this pass **143 (19.4 KB)**. New:
-  `ta-catastrophe` (recordc.ta), `majunun-ta` (Majunun killed; TIMEATTACK / CHECKKILLMANJU), `nightmare-extras` (difficulty-only
-  spawns, funcid 270), `catastrophe-field` (Catastrophe grids, shop sell grid, heals on pickup), `save-delete` (0x43c2c0); rhost
-  trace lines `device_lost` / `blur` / `mouse` (README) → `device-lost` ×5, `focus-lost`, `mouse-menus` (the reset 0x40ae30 /
-  0x4d8560, 0x408720, the cursor's draw / hit tests). All: det ×3 --d3d, hybrid = pure, standalone PASS.
-- What is left and why (`/tmp`-free list: rerun the coverage, intersect with the ledger): **unreachable in retail** — actor
-  states 5 / 50 (CAST_M120 placed nowhere; CAST_M570 only in the dev "Enemy Test" maps 207–225), 53 / 54 / 56–58 (no kind), the
-  transition tint 0x442af0 (funcid 225: only `S_9000` "NPC Test"), `S_HIDDEN0` talks (a test room, no warp), ~25 funcids no
-  script uses (`xso.py`); **reachable, not yet run** — the Moon Beach reward `BIKINI.XSO` (Olha state 73 0x44e520, funcid 278
-  0x42e600): only after **finishing Boss Rush** (funcid 277 → WARPn → MANJU_WARPCOMMON needs TA stage 0 and ≥ 20 hits —
-  not the story kill: `leg-19`, a crafted Lv60 start (owner, option b; nacci.py level / exp / sword fields), kills Majunun
-  in the story and nothing follows);
-  Hard / Nightmare field spawns in ~14 other maps (same code paths as nightmare-extras); the numpad NumLock path 0x407690;
-  Catastrophe buy / sell confirms (shop sold out at Lv3); 16-bit textures 0x401ab0; the render-state restore 0x4e29a0.
-- ◐ Boss Rush (`tools/drive/tasks/boss-rush.md`): agent driving.
+### Coverage gaps: post-game / side content / host events (2026-12-07/08)
+- Ledger (41de579): coverage counts game functions only — **88.77%** of game bytes (2159 fns). Unported + reachable = Steam /
+  Galaxy glue (owner policy) + inlined forwarders / STL helpers.
+- Never-run ported game fns (`rhost.py coverage` ∩ ledger): **177 (30.8 KB) → 135 (18.2 KB)**. 15 new scenarios (PROGRESS
+  2026-12-08); rhost trace lines `device_lost` / `blur` / `mouse`; nacci.py `level` / `exp` / `sword1..3`. **3 port bugs** found by
+  `boss-rush` / `boss-rush-lost` and fixed (2a6b362). Gate record: hybrid 90/90 = pure; **standalone 90/90 PASS + PROVEN** (13af2b3).
+- Left, unreachable in retail: actor states 5 / 50 / 53 / 54 / 56–58 (placed nowhere / only in dev "Enemy Test" maps 207–225), the
+  transition tint 0x442af0 (funcid 225: `S_9000` "NPC Test" only), `S_HIDDEN0`, ~25 funcids no script uses (`xso.py`).
+- ☐ Left, reachable: funcid 278 0x42e600 (BIKINI's ini write: a **Hard / Nightmare** Boss Rush — `boss-rush` is Normal); Hard /
+  Nightmare spawns in ~14 more maps; numpad NumLock 0x407690 (rhost drops WM_KEYDOWN); Catastrophe buy / sell confirms; 16-bit
+  textures 0x401ab0; the render-state restore 0x4e29a0.
+- ☐ Systemic: gcc folds constant FP ops in full precision where retail runs them under cw 007f (the 2π/9 bug). Audit candidates:
+  divisions / products of a `fild`ed count that inlining or a branch can make constant (or build with `-frounding-math`).
 
 ### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
 - **Owner policy (2026-11-18):** agents progress through the whole game autonomously by default — the route, levels,

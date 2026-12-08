@@ -3,6 +3,19 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-08 — coverage gaps: post-game, side content, host events; three boss-rush bugs
+- Ledger: 309 cited CRT / FLIRT functions had been counted as game bytes (95.83% → **88.77%**); a kind column.
+- Coverage-driven: never-run ported game functions 177 / 30.8 KB → 135 / 18.2 KB. Scenarios (rd drivers): `ta-catastrophe`
+  (recordc.ta), `majunun-ta`, `nightmare-extras` (difficulty-only Simi at Undersea Exit, funcid 270), `catastrophe-field`
+  (Catastrophe grids, heals on pickup), `save-delete` (0x43c2c0), `leg-19` (Majunun in the story from a crafted Lv60 start:
+  owner decision; nothing follows the kill), `boss-rush` (17 stages, the record 0x49efa0, then the arena's warp point → Moon
+  Beach: BIKINI.XSO, Olha state 73 — funcid 277 needs TA stage 0 and ≥ 20 hits); rhost's new trace lines → `device-lost` ×5,
+  `focus-lost`, `mouse-menus`, `boss-rush-lost`. A variant now takes its base's save_patch / profile_copy / ini.
+- Bugs (hybrid / standalone split, `--except` bisection + state dumps): Ernst's state-61 clamp on z, not y (gactor.c); his
+  ring's 2π/n · 180° folded by gcc in full precision where retail runs fild + fdivr / fmul under cw 007f (genemy_h.c); GoBoss4's
+  device-lost hook through a stale gate (rh_gboss.inc).
+- Evidence: every new scenario det -n 3 --d3d PASS; hybrid 90/90 = pure; corpus --check --standalone 90/90 PASS + PROVEN.
+
 ## 2026-11-30 — the Windows box's RAM cleared; the deferred checks; headless caps keyed by vertex processing
 - Owner: cutestation's DDR4 at 3200 / 1.2 V, ~5 h memslammer (320k % coverage), 0 errors (the 2026-11-25 failure: a
   byte-wide error after 178 s).
