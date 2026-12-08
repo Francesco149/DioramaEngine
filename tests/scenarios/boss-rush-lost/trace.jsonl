@@ -1,0 +1,12 @@
+# boss-rush's play with the device lost in six bosses' fights (rhost {"device_lost": K}) — Zonplas (GoBoss2), Ud-Meiyu
+# (GoBoss3), Orjugan (GoBoss4), Lanaluna (GoBoss5), Galba-Roa (GoBoss7), the Ark (GoBoss8): their mirror / texture resets
+# on 0x40ae30 — and the focus lost once in Deadollon's (the reactivation's reset)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:boss-rush"}
+{"frame": 8000, "device_lost": 2}
+{"frame": 12000, "device_lost": 2}
+{"frame": 26000, "device_lost": 2}
+{"frame": 40000, "device_lost": 2}
+{"frame": 66000, "device_lost": 2}
+{"frame": 85000, "device_lost": 2}
+{"frame": 57000, "blur": 3}

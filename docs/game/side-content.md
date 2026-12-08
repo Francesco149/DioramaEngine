@@ -129,6 +129,26 @@ screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight M
 - Fixed Adol loadout per boss, same in every difficulty (PS2 [F815]). PS2 finished-run reward scenes (Olha on the beach) —
   PC UNVERIFIED.
 - Achievement "Boss Rush'n Attack" = finish Boss Rush on any difficulty.
+- [RD boss-rush] **Boss Rush finished** (Normal / Standard, run `boss-rush`, 100,814 frames): 17 stages in the list's order
+  (Demi-Galba, Geis, Zonplas, Ud-Meiyu, Gaposdhala, Piana-Pius, Noodollon, Orjugan, Lanaluna, **Gaposasura, Kishcarin** (map 48
+  with 2 kind-48 adds), Deadollon, Piana-Pullus, Galba-Roa, Ernst, Napishtim, Majunun). Between stages `0x4a0a20` (f3558 after
+  stage 1's kill f3228, ~330 frames) zeroes the three gauge floats and sets level 1, then the stage script loads the fixed
+  loadout: Lv 6 / 9 / 20 / 26 / 29 / 34 / 39 / 40 / 41 / 43 / 43 / 44 / 48 / 48 / 49 / 50 / **60** (Majunun: STR 320–322, 648 HP);
+  readied item ×3 refilled each stage: Herb (st 3–5), Wild Fowl Meat (6–8), Blue Potion (9–16), Capla Water (17). The worn sword
+  carries over (0x577cf5). **Quirk:** the gauges' full flags (0x57a0d8 [3]) are NOT cleared — a gauge full at a kill gives a cast
+  at the next stage's start (Orjugan f22153: Explosion at bgauge 122, 1200 → 996). `ta_total` (0x577cfc) runs the whole rush,
+  `ta_time` the stage; both freeze at a kill. Each stage kill writes its stage record (`0x49eef0`); the last kill (Majunun f100243)
+  writes the rush record **0x577a50 = 1,559,433 ms** (ta_total 93,566 frames = 25:59.43) and Majunun's 0x577a50+12·17 = 45,116
+  (f100244, from 0x42e4f0); f100754 back on the list (tscreen 2, ta_on 1). record.ta on disk: not inspectable with rd (0x4a0980 →
+  0x441b40 writes it by the code). Picture f100814: the ranking shows Boss Rush 25:59.433 and every stage's Normal time
+  (each stage kill inside the rush records the stage too).
+- [RD boss-rush] **Retry inside the rush** (Geis, f5262 box, Retry Z f5282): restarts the **current stage** (stage 2 again, HP
+  refilled, stage clock 0) — not the rush; `ta_total` keeps the failed attempt's time (4087 before and after).
+- [RD boss-rush] **Geis 1-HP soft lock in TA:** a hit leaving Geis at 1 HP during his hit reaction (motion 4, f4281) did NOT end
+  the duel — boss_on stayed 1, bar 1, he kept attacking and killed Adol (f5182). The retry's last hit (motion 1 → 5, f5904) ended it.
+- [RD boss-rush] **Moon Beach NOT shown** after this rush: 0x42e4f0's test held (0x578c12 = 0, 0x579d10 = 103 ≥ 20; records
+  written f100244), but Adol stayed free in map 66 for ~450 frames, then the fade to the title (f100754): no map 32, no text.
+  Walking to (0, 5.9) / (0, 0) in that window changed nothing. Why the `warp%d` script didn't lead there: open.
 
 ## 7. Difficulty-gated / NG+
 - Nightmare: "Wake Me Up" = clear on Nightmare. Unlock rule on PC unknown (mechanics §10). Ini flags `GameClearFlag`,

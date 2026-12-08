@@ -31,6 +31,12 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
 | 16 | **The Ark of Napishtim** (central shaft; TA name `Napishtim`) | Ark summit, up the stairs | 3000+5000 / 4500+6250 / 6000+7500 | 50 / all three | phase 1: rotating floor, 3 colours of beams, elemental orbs; phase 2: beams, electrified lower floor, floating crystal-throwers, eye moves up/down out of reach | P1: stay in the starting gap rotating with the floor; hit each orb with the **same-colour sword**. P2: Brillante + Ericcil magic at the eye (Ericcil also for the crystal pests); out of MP → walk down to slash when the floor is safe, never touch it electrified | "The Ark Lost" → ending |
 
 ## Time Attack notes (PS2 [F815]; PC UNVERIFIED)
+- [RD boss-rush] PC Boss Rush loadouts confirmed in state (levels per stage, items): `side-content.md` §6. Stage times (frames,
+  Normal, searched play): Demi-Galba 2527, Geis 477 (retry), Zonplas 4368, Ud-Meiyu 3046, Gaposdhala 2371, Piana-Pius 3535,
+  Noodollon 1135, Orjugan 7891, Lanaluna 19355, Gaposasura 3566, Kishcarin 1586, Deadollon 3314, Piana-Pullus 3833, Galba-Roa 5733, Ernst 2693,
+  Napishtim 23869, Majunun 2707. **Majunun at the TA's Lv60 is beatable**: 7610 HP in ~2,700 frames (Ericcil worn, combos /
+  thrusts / Lightning: hits of 100–460), his hit 106–212 at Lv60, 2 Capla Waters. The Ark phase 1 in TA: orbs ride the ring at
+  ~0.005–0.01 rad/frame; waiting at r ≈ 17–19 for the next orb and switching to its sword (1/2/3) gave 40–175 a pass.
 - Same fights; Adol gets a fixed level/equipment/heal stock per boss (e.g. Demi-Galba Lv6, Zonplas Lv21 + 3 Herbs, Majunun
   Lv60 + max swords); identical across difficulties. PC TA list (16 + Boss Rush) per [EXE]; unlock rules `side-content.md` §6.
 - [RD leg02] Geis (Mythos Path map 85, triggers walking E at x≈−10): Normal 141 HP confirmed (boss bar). Won at Lv7 /

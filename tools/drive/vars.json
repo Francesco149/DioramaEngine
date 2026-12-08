@@ -932,5 +932,9 @@
  "saved_leg19": {
   "expr": "s32(0x572e48+0xA8*4) == 1 and u8(0x5b2814) == 4 and u32(0x572e48+0xA8*4+0x78) == 0x6e697552 and s32(0x572e48+0xA8*4+4) >= 60 and s32(0x579ac8+4*0x152) == 1",
   "note": "save No.37 (page byte 0x5b2814 == 4, row 5: summaries 0x572e48 + 0xA8*4 = the SHOWN page) valid, 'Ruins - Entrance', Lv >= 60, Majunun beaten (flag 0x152): leg 19's end save (58 monument, after the Wing from 65) [RD leg19]"
+ },
+ "rush_record": {
+  "expr": "u32(0x577a50 + 216*s32(0x579c2c))",
+  "note": "Boss Rush best time (ms) for the current difficulty (0x579c2c): 0x49efa0 stores ta_total*1000/60 at 0x577a50 + 216*difficulty when lower or 0; stage N's best at +12*N. 0 before, 1559433 after the boss-rush run's Majunun kill (f100244) [RD boss-rush]"
  }
 }
