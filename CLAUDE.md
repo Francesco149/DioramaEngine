@@ -9,8 +9,7 @@ Felghana, Ys Origin) — keep edition-specific facts in tables, don't build for 
 Legal line: **never redistribute game assets or decompiled code** (the user owns the game;
 we read their files at runtime; never commit game data, decompiler output or saves).
 
-Dense on purpose; auto-loads every session. **The repo is the source of truth**; the
-`~/.claude` auto-memory holds pointers only.
+Dense on purpose; auto-loads every session.
 
 ## Session start
 1. `git log -n 5 --oneline`
@@ -22,11 +21,8 @@ Dense on purpose; auto-loads every session. **The repo is the source of truth**;
   `i686-w64-mingw32-gcc`/`wine`; `nix develop --command …` = the pinned devshell.
 - **`ssh win`** — Windows desktop (native OpenSSH, PowerShell shell). Game:
   `C:\Program Files (x86)\Steam\steamapps\common\Ys VI\`. IDA Pro 9.4 headless. Our dirs:
-  `C:\de-ida\` (IDA DBs + exports), `C:\de-rhost\` (rhost, once built). sshd runs in
-  session 0 (no desktop ⇒ no D3D): GUI/D3D jobs go through a queue runner in the logon
+  `C:\de-ida\` (IDA DBs + exports), `C:\de-rhost\` (rhost, once built). GUI/D3D jobs go through a queue runner in the logon
   session (openrecet's `tools/rhost/README.md` pattern; ours = task `de-rhost-runner`).
-  **Siblings own `C:\orc-*` / `C:\oss-*` and their tasks/processes: never touch them,
-  never kill processes by name.**
 - `ssh wslop` (WSL) is optional and only up while the owner has a WSL terminal open.
 
 ## Paths
@@ -97,8 +93,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
 - **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
   `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).
-- **Subagent call budget:** no call blocks > ~4 min (their prompt cache lives ~5): `tools/job run -- CMD…` /
-  `tools/job wait ID` (detached, 150 s cap, exit 75 = PENDING); `rd` does it itself (`rd wait ID`).
+- Long jobs: `tools/job run -- CMD…` / `tools/job wait ID` (detached, 150 s cap, exit 75 = PENDING); `rd wait ID`.
 - **Everything (= CI):** `bash tools/ci/build_all.sh` (port, rhost, asset gate, host suite,
   derived-status freshness). Status pages are derived: `python3 tools/gen_port_ledger.py`
   (the pre-commit hook runs it).
@@ -112,7 +107,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 ## Conventions
 - **Terse prose** (owner policy, shared with the siblings): telegraphic docs, commits and
   replies; code, hex, identifiers, paths, numbers verbatim. Reasoning depth stays.
-- **Batch** independent tool calls. Delegate mechanical/search work to subagents; keep RE
+- Delegate mechanical/search work to subagents; keep RE
   interpretation, parity adjudication and cross-subsystem decisions (`docs/AGENT-WORKFLOW.md`).
 - **Commits:** logical units, without being asked; `master` only, no branches; push only
   when asked. Subject `area: summary` (area ∈ `repo docs ida rhost port formats tools
@@ -120,12 +115,15 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` style — export
   `DIORAMA_AI_COAUTHOR='<Model Name> <noreply@anthropic.com>'` and the commit-msg hook adds
   it. Never write a model name you are not.
+- **Pre-commit counts the work tree:** the hook regenerates STATUS / ledgers from it, so commit (or `git stash push -u`, when
+  no other agent shares the tree) unrelated port code before a partial commit; check `git show --stat HEAD`.
+- **Agents play, not humans** (owner, 2026-11-18): never queue gameplay recordings; new coverage = an rd task.
 - **Provenance:** a port function cites the retail function it mirrors as `FUN_00xxxxxx`
   (8 hex digits) in its leading comment; the knowledge pack and ledger read those. An
   **unported** callee is cited as a bare VA (`0x4xxxxx`) so it doesn't count as ported.
 - **Knowledge in `docs/`.** `FRONT.md` holds only open work; resolved arcs move to
   `PROGRESS.md` or findings in the same edit (`docs/DOCUMENTATION.md`).
-- **If a tool can't show you something, improve the tool.** Never ship a curve-fit or
+- Never ship a curve-fit or
   guessed constant in place of retail logic.
 - **Human verification:** one-command setup + exactly what to look for.
 
@@ -137,10 +135,8 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - RE writeups: `docs/findings/INDEX.md`; formats: `docs/formats/`.
 - History: `docs/PROGRESS.md`. Delegation: `docs/AGENT-WORKFLOW.md`.
 
-## Storage on maximus (2026-11-06)
+## Storage on maximus
 
 - **On cold, not local:** `/mnt/ephemeral/diorama-engine/rhost-runs/`, and `/mnt/ephemeral/ys6-decomp/` whole
   (including `ys6-decomp/game`, the retail data this port reads: `offload fetch /mnt/ephemeral/ys6-decomp/game`).
   The rest of `/mnt/ephemeral/diorama-engine/` stays local.
-- **Park run output aggressively:** once a batch is no longer needed day to day (the work it was evidence for is committed), `offload park --fast <batch dirs>` — the copy in and out of cold is cheap (~100–250 MB/s), local disk is not.
-- Before recreating any of it (re-running a batch, re-extracting, re-exporting, re-downloading), check cold: the stub `OFFLOADED.md` at the old path, `offload where <path>`, `offload list`; `offload fetch <path>` brings back the whole thing or any sub-path (the cold copy stays, so re-parking is cheap). `/mnt/ephemeral` is now a symlink to `~/data` on maximus rootfs (the btrfs array is retired); cold mirrors it 1:1 at `cold:/gigavault/staging/maximus-ephemeral/<same path>`. Policy: maximus `/opt/src/maximus/AGENTS.md` "Disk space".
