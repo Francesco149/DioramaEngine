@@ -55,6 +55,8 @@ const uint32_t gupdate_sites[GU_SITES] = {
     0x438dc4u, 0x438df4u, 0x438e24u, 0x438e54u, 0x438e84u, 0x438eb4u, 0x438ee6u, 0x438f14u, 0x438f56u, 0x438f86u, 0x438fb4u,
     0x438fe4u, 0x439014u };
 
+#else
+const float *g_identity;
 #endif
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 #ifndef DE_GAME_YSF
@@ -516,7 +518,11 @@ void mesh_draw(drawrec *r, uint32_t arg)
     rs_draw_tree_morphed(MF(rmesh_ctx *, m, 0x1e0), 0, NULL);
 }
 
-/* FUN_00448da0 */
+#endif
+#ifdef DE_GAME_YSF
+#define MF(T, m, off) (*(T *)((uint8_t *)(m) + (off)))
+#endif
+/* FUN_00448da0 / YSF_0042d520 */
 void obj_dec_counts(void *o)
 {
     const uint32_t n = MF(uint32_t, o, 0xcc);
@@ -525,6 +531,7 @@ void obj_dec_counts(void *o)
         if (*c) --*c;
     }
 }
+#ifndef DE_GAME_YSF
 
 /* the record (layer, the sequence's key, 10000 × the squared distance to the eye; the callback 0x48f050: g_gmesh.cb) */
 static void mesh_record(gmeshobj *m, uint32_t layer)

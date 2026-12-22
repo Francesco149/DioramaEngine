@@ -126,8 +126,12 @@ int str_parse_ints(const char *str, int32_t *out, uint32_t n, uint32_t prefix, u
 
 static str_substs s_str_substs;
 str_substs *g_str_substs = &s_str_substs;
+#ifdef DE_GAME_YSF
+static uint8_t s_subst_on;
+const uint8_t *g_str_substs_on = &s_subst_on;
+#endif
 
-/* FUN_00446f50: the first substitution whose source is a prefix of `s` (`n` bytes left), or NULL */
+/* FUN_00446f50 / YSF_0042c400: the first substitution whose source is a prefix of `s` (`n` bytes left), or NULL */
 const str_subst *str_subst_find(const char *s, int32_t n)
 {
     for (int32_t i = 0; i < g_str_substs->n; i++) {
@@ -137,13 +141,17 @@ const str_subst *str_subst_find(const char *s, int32_t n)
     return NULL;
 }
 
-/* FUN_00447270: rewrite `s` in place through the substitutions — at each SJIS lead byte the first
+/* FUN_00447270 / YSF_0042cab0: rewrite `s` in place through the substitutions — at each SJIS lead byte the first
  * matching source becomes its replacement (else the two bytes stay), other bytes stay; the output
  * takes at most `cap` − 1 bytes: a piece that does not fit is dropped, later smaller ones still go in.
  * 0 when the table is not loaded (s untouched). */
 int str_subst_apply(char *s, uint32_t cap)
 {
+#ifdef DE_GAME_YSF
+    if (!*g_str_substs_on) return 0;
+#else
     if (!g_str_substs->on) return 0;
+#endif
     if (!cap) return 1;
     uint32_t len = (uint32_t)strlen(s), left = len;
     char *copy = malloc(len + 1), *o = s;

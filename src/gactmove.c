@@ -94,9 +94,10 @@ gsweep *sweep_init(gsweep *s, const float *from, const float *move, float r)
     return s;
 }
 
+#endif
 /* retail's read of address 4 (`xor eax, eax; mov eax, [eax+4]`): the access violation it takes, kept */
 static const int32_t *volatile s_null;
-/* FUN_00448ca0 (thiscall): the value of the motion table's entry with the current id (signed count; none: retail reads
+/* FUN_00448ca0 / YSF_0042d4e0 (thiscall): the value of the motion table's entry with the current id (signed count; none: retail reads
  * address 4) */
 int32_t mot_value(const gchan *m)
 {
@@ -109,6 +110,7 @@ int32_t mot_value(const gchan *m)
     }
     return s_null[1];
 }
+#ifndef DE_GAME_YSF
 
 /* (x² + y²) + z², stored */
 static float len2(const float *v)

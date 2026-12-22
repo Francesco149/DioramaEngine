@@ -30,6 +30,9 @@ typedef struct str_substs {
     uint8_t on;                           /* +0x0C the table is loaded */
 } str_substs;
 extern str_substs *g_str_substs;
+#ifdef DE_GAME_YSF
+extern const uint8_t *g_str_substs_on;    /* 0x594762: Felghana's `on`, in front of the table (0x59476c; behind it lies the dictionary's path) */
+#endif
 const str_subst *str_subst_find(const char *s, int32_t n);   /* FUN_00446f50 */
 int str_subst_apply(char *s, uint32_t cap);                  /* FUN_00447270 */
 

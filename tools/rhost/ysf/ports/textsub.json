@@ -1,0 +1,49 @@
+{
+ "title": "the text substitutions (game/g_tf.cpp), the pause pool, GoActor's constructor",
+ "sources": ["ysf/textsub"],
+ "needs": ["strutil", "ginifile", "gobj", "gactmove", "gupdate", "gactnew", "geffect", "rterror", "crt", "mbcs"],
+ "headers": ["ysf/textsub.h", "strutil.h", "ginifile.h", "ysf/ini.h", "ysf/stl.h", "gobj.h", "gupdate.h", "gactmove.h", "gactnew.h", "geffect.h", "gai.h"],
+ "functions": {
+  "alloc_19": {"fn": "pool_alloc", "va": "0x42c1e0", "args": [], "call": "pool_alloc((gpool *)0x58edec, 0)"},
+  "free_19": {"fn": "pool_free", "va": "0x42c2e0", "args": ["edi"], "call": "pool_free((gpool *)0x58edec, (void *)f->in.edi)"},
+  "item_make_ts": {"fn": "item_make", "va": "0x42c360", "args": ["s0", "ecx", "s1"], "pops": 8},
+  "str_subst_find": {"va": "0x42c400", "args": ["s0", "s1"]},
+  "ytextsub_cmp": {"va": "0x42c470", "args": ["s0", "s1"], "pure": true},
+  "ytextsub_load": {"va": "0x42c480", "args": [], "call": "({ g_ytextsub_esp = f->in.esp; ytextsub_load(); })"},
+  "str_subst_apply": {"va": "0x42cab0", "args": ["ecx", "s0"], "ret": "al", "not_results": {"ebx": "saved, restored", "esi": "saved, restored", "edi": "saved, restored (0x42cacf: lea esp, three pops)"}},
+  "items_reserve": {"va": "0x42cc50", "args": ["ecx"]},
+  "items_push_back_ts": {"fn": "gi_items_push_back", "va": "0x42cda0", "args": ["s0", "s1"], "pops": 8},
+  "items_insert_it_ts": {"fn": "items_insert_it", "va": "0x42ce50", "args": ["s0", "eax", "s3", "s1"], "pops": 16},
+  "items_insert_n_ts": {"fn": "items_insert_n", "va": "0x42cfe0", "args": ["s0", "s1", "s2", "s3"], "pops": 16, "call": "items_insert_n((gi_items *)f->a[0], (gi_item *)f->a[3], 1, (const gi_item *)f->a[1])"},
+  "vec_val_init_ts": {"fn": "stl_aux_init", "va": "0x42cf80", "args": ["s0"], "nstk": 2, "pops": 8, "call": "stl_aux_init((void *)f->a[0])"},
+  "aux_init_ts": {"fn": "stl_aux_init", "va": "0x42d320", "args": ["esi"], "pops": 4},
+  "items_copy_back_a": {"va": "0x42d490", "args": ["s0", "ecx", "eax"]},
+  "mot_value": {"va": "0x42d4e0", "args": ["eax"]},
+  "obj_dec_counts": {"va": "0x42d520", "args": ["edx"]},
+  "actor_new": {"va": "0x42d560", "args": ["s0"], "pops": 4},
+  "gobase_init": {"va": "0x479e20", "args": ["s0", "s1", "ecx"], "pops": 8}
+ },
+ "binds": {
+  "g_str_substs": "0x59476c",
+  "g_str_substs_on": "0x594762",
+  "g_ytextsub.dict": "0x594778",
+  "g_ytextsub.delim": "0x57ef5c",
+  "g_ytextsub.on": "0x594762",
+  "g_ytextsub.tab": "0x59476c",
+  "g_ytextsub.file_vt": "0x554cc4",
+  "g_ytextsub_calls.mbstok": "0x531dde",
+  "g_ytextsub_calls.getptd": "0x5352c5",
+  "g_identity": "0x590f50",
+  "g_fxnew.table": "own", "g_fxnew.fx_seq": "own", "g_fxnew.pt_seq": "own", "g_fxnew.sides": "own", "g_fxnew.xx_live": "own",
+  "g_fxnew.zaxis": "own", "g_fxnew.light_rec": "own", "g_fxnew.vt_base": "0x55a91c", "g_fxnew.vt_effect": "own", "g_fxnew.vt_particle": "own",
+  "g_gactnew.vt_actor": "0x55bda0", "g_gactnew.player": "own", "g_gactnew.subject": "own", "g_gactnew.kind82": "own", "g_gactnew.kind83": "own",
+  "g_gactnew.visit_944": "own", "g_gactnew.cursor": "own", "g_gactnew.in_idx": "own", "g_gactnew.in_slots": "own"
+ },
+ "calls": {
+  "0x42c244": "rt_format, before the throw",
+  "0x42c266": "rt_error: throws",
+  "0x42c511": "the error's text; the throw follows (rterror.c)",
+  "0x42c52e": "the error's text; the throw follows (rterror.c)",
+  "0x42d067": "0x42cf10: length_error thrown, no return"
+ }
+}

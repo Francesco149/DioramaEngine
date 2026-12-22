@@ -20,10 +20,10 @@
 #include <d3dx9math.h>
 #include <string.h>
 
-#ifndef DE_GAME_YSF   /* Felghana: area_ray_init */
+#define FXM(T, fx, off) (*(T *)((uint8_t *)(fx) + (off)))           /* a GoEffect / GoParticle field by retail offset */
+#ifndef DE_GAME_YSF   /* Felghana: gobase_init, area_ray_init */
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
-#define FXM(T, fx, off) (*(T *)((uint8_t *)(fx) + (off)))           /* a GoEffect / GoParticle field by retail offset */
 #define D8(d, off) (*(const uint8_t *)((d) + (off)))                 /* a definition record's fields */
 #define D16(d, off) (*(const int16_t *)((d) + (off)))
 #define D32(d, off) (*(const int32_t *)((d) + (off)))
@@ -68,7 +68,15 @@ static inline int32_t rnd_sym(void)
     return (int32_t)((r >> 17) - ((r >> 2) & 0x7fffu));
 }
 
-/* FUN_0046c310: GoBase's constructor — class cls, id, its vtable; state 1, hold 0, sub 0; both matrices (+0x20, +0x60)
+#else
+fxnew_refs g_fxnew;
+#endif
+#ifdef DE_GAME_YSF
+#define GOB_HIT 0x110                     /* the stats are 8 bytes longer */
+#else
+#define GOB_HIT 0x108
+#endif
+/* FUN_0046c310 / YSF_00479e20: GoBase's constructor — class cls, id, its vtable; state 1, hold 0, sub 0; both matrices (+0x20, +0x60)
  * identity (g_identity); +0xA0..+0xCB, +0xCC, +0xD0 zero; the stats (+0xD4, 0x34 bytes) zero but +0xD4 / +0xD8 1.0 and
  * +0x105 0xFF; +0x108..+0x157 zero (+0x158..+0x15F untouched) */
 gobj *gobase_init(gobj *o, uint8_t cls, uint32_t id)
@@ -85,13 +93,14 @@ gobj *gobase_init(gobj *o, uint8_t cls, uint32_t id)
     memset(b + 0xa0, 0, 0x2c);
     FXM(uint32_t, b, 0xcc) = 0;
     FXM(uint32_t, b, 0xd0) = 0;
-    memset(b + 0xd4, 0, 0x34);
+    memset(b + 0xd4, 0, GOB_HIT - 0xd4);
     FXM(float, b, 0xd4) = 1.0f;
     FXM(float, b, 0xd8) = 1.0f;
-    b[0x105] = 0xff;
-    memset(b + 0x108, 0, 0x50);
+    b[GOB_HIT - 3] = 0xff;
+    memset(b + GOB_HIT, 0, 0x50);
     return o;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00428fa0: GoEffect's constructor — GoBase class 9, id (++0x573524 & 0xFFFFFF) | 0x09000000; its vtable; +0x160..+0x1CF
  * zero */
@@ -535,7 +544,6 @@ void xx_target_init(gxx *x, void *actor)
 
 #else
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#define FXM(T, p, off) (*(T *)((uint8_t *)(p) + (off)))
 #endif
 /* FUN_0042fff0 / YSF_00417080: a segment query (0x429160's sibling; GoXx's attack area) — the head from a along d (dwords), unit / ud / len
  * 0 and the flags cleared; +0x30 a, +0x3C a + d (each a float), +0x48 f, +0x4C g, +0x50 h */

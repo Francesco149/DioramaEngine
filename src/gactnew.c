@@ -109,19 +109,26 @@ gactnew_calls g_gactnew_calls = {
     scene_file_load, scene_file_free, player_place, actor_init, enemy_stats, scene_file_free,
 };
 
-/* FUN_00449c80: GoActor's constructor — GoBase class 1, id (++0x56ec80 & 0xFFFFFF) | 0x01000000; its vtable; +0x870..+0x977
- * (the channel) and +0x160..+0x86F zero */
+#else
+gactnew_refs g_gactnew;
+#endif
+#ifdef DE_GAME_YSF
+#define ACTOR_CHAN 0x8b0
+#else
+#define ACTOR_CHAN 0x870
+#endif
+/* FUN_00449c80 / YSF_0042d560: GoActor's constructor — GoBase class 1, id (++0x56ec80 & 0xFFFFFF) | 0x01000000; its vtable; +0x870..+0x977
+ * (the channel; Felghana +0x8B0) and +0x160 up to it zero */
 gplayer *actor_new(void *o)
 {
     const uint32_t n = ++*g_gai.atk_seq;
     gobase_init(o, 1, (n & 0xffffffu) | 0x1000000u);
     ((gobj *)o)->vt = g_gactnew.vt_actor;
-    memset((uint8_t *)o + 0x870, 0, 0x108);
-    memset((uint8_t *)o + 0x160, 0, 0x710);
+    memset((uint8_t *)o + ACTOR_CHAN, 0, 0x108);
+    memset((uint8_t *)o + 0x160, 0, ACTOR_CHAN - 0x160);
     return o;
 }
 
-#endif
 #ifdef DE_GAME_YSF
 #define ACTOR_ID_FREE 177
 #else
