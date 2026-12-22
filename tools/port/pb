@@ -89,7 +89,7 @@ def runs(hook, only, frames, tag, extra=""):
 
 
 def trouble(lines):
-    return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|STALL|MessageBox", l)]
+    return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|^exception [0-9a-f]{8} at|STALL|MessageBox", l)]
 
 
 PURE = os.path.join(os.path.dirname(EXE), "pure.json")            # {key(): RESULT fields}: this build's pure runs

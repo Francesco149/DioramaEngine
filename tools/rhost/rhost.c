@@ -291,11 +291,13 @@ static DWORD WINAPI my_GetModuleFileNameA(HMODULE h, LPSTR buf, DWORD n)
 }
 /* last in the vectored chain: log every exception nothing before it handled (retail's own SEH may still catch it) —
  * the first a run did not expect is usually the root of a later crash (savestate restores, hooks) */
+static volatile LONG g_faults;   /* logged below: the watchdog waits a minute at most after one */
 static LONG CALLBACK fault_veh(EXCEPTION_POINTERS *e)
 {
     static int n;
     DWORD c = e->ExceptionRecord->ExceptionCode;
     if (c == 0x406D1388u || c == 0xE06D7363u || c == DBG_PRINTEXCEPTION_C || c == 0x4001000Au) return EXCEPTION_CONTINUE_SEARCH;   /* names, C++, debug prints */
+    InterlockedIncrement(&g_faults);
     if (n++ < 8) {
         CONTEXT *x = e->ContextRecord;
         rh_log("exception %08lx at eip %08lx (%s %08lx) esp %08lx eax %08lx ecx %08lx edx %08lx ebx %08lx esi %08lx edi %08lx ebp %08lx frame %u\n",
@@ -1342,7 +1344,8 @@ static void layout_from_pe(void)
                         nt->OptionalHeader.SizeOfImage, 0x400000u + nt->OptionalHeader.AddressOfEntryPoint);
 }
 
-/* wall-clock watchdog (host thread; reads g_frame only): no Present for --stall-wall ms → stalled */
+/* wall-clock watchdog (host thread; reads g_frame only): no Present for --stall-wall ms → stalled. After a logged fault a minute is
+ * enough: a crash no SEH took ends in the game's crash report (a window nobody closes), and a shadow run's limit is 15 minutes. */
 static DWORD WINAPI watchdog(LPVOID p)
 {
     (void)p;
@@ -1351,9 +1354,11 @@ static DWORD WINAPI watchdog(LPVOID p)
         Sleep(500);
         if (g_finished) return 0;
         if (g_frame != last || rh_serve_waiting) { last = g_frame; since = GetTickCount(); continue; }   /* a session waiting for a command presents nothing */
-        if (GetTickCount() - since > O.stall_wall_ms) {
-            rh_log("STALL: no Present for %u ms wall at frame %u\nRESULT status=stalled reason=wall frame=%u mt=%u\n",
-                   O.stall_wall_ms, g_frame, g_frame, G32(g_ed->mt_index));
+        const int fault = g_faults && !O.perturb && O.stall_wall_ms > 60000;
+        const DWORD limit = fault ? 60000 : O.stall_wall_ms;
+        if (GetTickCount() - since > limit) {
+            rh_log("STALL: no Present for %lu ms wall at frame %u\nRESULT status=stalled reason=%s frame=%u mt=%u\n",
+                   limit, g_frame, fault ? "fault" : "wall", g_frame, G32(g_ed->mt_index));
             if (g_logf) fflush(g_logf);
             ExitProcess(4);
         }

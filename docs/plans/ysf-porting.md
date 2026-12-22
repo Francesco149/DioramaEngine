@@ -220,8 +220,9 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   savestate does not restore: the port sees what retail's run left there (`nnk.json`, `nnk_read`). Log the arguments at the port's entry (`rh_log`) before looking for a cause.
 - `near` / `far` as names are macros of `windef.h`; `src/ysf/ini.h` hides `src/ini.h` from the files beside it (`"../ini.h"`).
 - A retail variable that keeps an address of its own frame (`yengine_config`: no GamePadID): the row passes `f->in.esp`, a ported caller computes it (`yapp_init`).
-- **A crash in the port costs `P shadow` 15 min per scenario** (`--stall-wall 900000`, no message): run `P hybrid --only` on two or three scenarios first; two minutes in, look for
-  `^exception` in the farm's `runs/<date>-pb-shadow/*/rhost.log`. The first cause to look for: a refs member still `own` (NULL here) in *another* module's JSON (`g_fxnew.xx_live`).
+- **A crash in the port** ends a run a minute later (`status=stalled`, the `exception … at eip` line in the report; the address: `rhost.map` beside the exe). A shadow over all
+  scenarios costs that minute in each: `P hybrid --only` on two or three first. The first cause to look for: a refs member still `own` (NULL here) in *another* module's JSON
+  (`g_fxnew.xx_live`).
 - **An enemy's AI state is `gai` at +0x6AC of the actor** (0x18C bytes; Ys VI +0x670, 0x160): the same to `phase`, + 4 from `vec` on, + 0x24 from `mv`, + 0x28 from `at2`; the actor +0x30 .. +0x3C
   (`ysf/gplayer.h`; the wander +0x520). `twin none` in actai was `ai_aim`, `ai_sees`, `ai_chase`, `ai_step_ahead`, `ai_probe`, `ai_walk`, `ai_wander`: `gai.c`'s, nearly unchanged.
 - An actor kind's record is 0x200 bytes: `kind << 9`, its live count +0x70, `actor_init`'s arguments +0x60 .. +0x6C.
