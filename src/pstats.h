@@ -4,6 +4,9 @@
 #pragma once
 #include <stdint.h>
 
+#ifdef DE_GAME_YSF
+#include "ysf/pstate.h"
+#else
 typedef struct pstats {                   /* 13 dwords (+0x98): what the status panel shows */
     float max_hp, hp, str, def;           /* +0x00 */
     float unk_10;                         /* +0x10 the equipment adds fx[3] to it */
@@ -45,6 +48,8 @@ typedef struct pstate {                   /* retail 0x5799d0 */
     int32_t emel;                         /* +0x2A4 the second counter on the status panel */
 } pstate;
 
+#endif
+
 typedef struct pitem {                    /* 184 bytes: an item's record (retail 0x57dc08) */
     char name[0x20];                      /* +0x00 (the upgrade window shows it as a channel's text) */
     int32_t price;                        /* +0x20 */
@@ -53,6 +58,7 @@ typedef struct pitem {                    /* 184 bytes: an item's record (retail
     uint8_t unk_2c[0x8c];
 } pitem;
 
+#ifndef DE_GAME_YSF
 typedef struct pequip_fx {                /* 16 dwords: the equipment's effects (0x42e870) */
     float hp_mul;                         /* [0] max HP multiplier (1.0) */
     float str, def, unk3;                 /* [1] [2] [3] added to the stats */
@@ -61,15 +67,17 @@ typedef struct pequip_fx {                /* 16 dwords: the equipment's effects 
     float unk14;                          /* [14] */
     uint32_t flags;                       /* [15] */
 } pequip_fx;
+#endif
 
 #if UINTPTR_MAX == 0xffffffffu
+_Static_assert(__builtin_offsetof(pitem, price) == 0x20 && __builtin_offsetof(pitem, power) == 0x24 && sizeof(pitem) == 184, "pitem");
+#ifndef DE_GAME_YSF
 _Static_assert(sizeof(pequip) == 152 && sizeof(pstats) == 0x34 && sizeof(pequip_fx) == 0x40, "pstats");
 _Static_assert(__builtin_offsetof(pstate, next_exp) == 0xec && __builtin_offsetof(pstate, count) == 0xf8, "pstate");
 _Static_assert(__builtin_offsetof(pstate, difficulty) == 0x25c && __builtin_offsetof(pstate, sword) == 0x278, "pstate");
-_Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && __builtin_offsetof(pstate, unk_29c) == 0x29c && sizeof(pitem) == 184,
-               "pstate");
-_Static_assert(__builtin_offsetof(pitem, price) == 0x20 && __builtin_offsetof(pitem, power) == 0x24, "pitem");
+_Static_assert(__builtin_offsetof(pstate, emel) == 0x2a4 && __builtin_offsetof(pstate, unk_29c) == 0x29c, "pstate");
 _Static_assert(__builtin_offsetof(pstate, exp_cut) == 0x28c && __builtin_offsetof(pstate, no_boost) == 0x2a0, "pstate");
+#endif
 #endif
 
 typedef struct pcurve {                   /* retail 0x578aa0: the status curves (the game's data; 0x440c00) */

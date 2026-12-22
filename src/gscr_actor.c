@@ -17,12 +17,14 @@
 #include "gscr_scene.h"
 #include "pstats.h"
 
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 gscr_actor_calls g_gscr_actor_calls = { aso_get, ani_get, actor_preload, ani_get, ani_get, ani_get, ani_get,
                                         actor_init, ps_update, enemy_stats, ps_update };
 
-static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
-/* FUN_0043ebf0 (cdecl): the first live actor (pool 0) whose script id (+0x168) is sid; 0: none */
+#endif
+/* FUN_0043ebf0 (cdecl) / YSF_004255a0 (ESI): the first live actor (pool 0) whose script id (+0x168) is sid; 0: none */
 gplayer *actor_by_sid(int32_t sid)
 {
     const gpool *p = &g_gobj.pool[GP_ACTOR];
@@ -32,6 +34,7 @@ gplayer *actor_by_sid(int32_t sid)
         if (GACT_SID(live[i]) == sid) return live[i];
     return 0;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004947d0 (stdcall): the actor killed (0x448ed0) */
 void scr_actor_kill(int32_t sid)
@@ -248,7 +251,8 @@ int32_t pl_reset(gplayer *a, uint8_t place)
     return -1;
 }
 
-/* FUN_0042f310 (cdecl): the player's level set — the next level's and the level's start Exp rebuilt for it (the curve 0x578aa0
+#endif
+/* FUN_0042f310 (cdecl) / YSF_004140a0 (EDX): the player's level set — the next level's and the level's start Exp rebuilt for it (the curve 0x578aa0
  * +0x70: lo + (hi − lo) · i / 59 summed over i < level − 1, resp. < level − 2; each step a float; quirk: level 0 runs the
  * first sum 2^32 − 1 times), the Exp = that next-level sum, pstate dirty |= 5, then the stats update (a tail jmp) */
 void pl_level_set(uint32_t level)
@@ -267,5 +271,9 @@ void pl_level_set(uint32_t level)
             *g_ps_update.exp_base = xf32((long double)i / 59.0 * d + lo + *g_ps_update.exp_base);
     ps->dirty |= 5u;
     ps->stats.exp = ps->next_exp;
+#ifdef DE_GAME_YSF
+    ps_update();
+#else
     g_gscr_actor_calls.lv_stats();
+#endif
 }

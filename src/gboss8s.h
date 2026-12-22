@@ -94,7 +94,7 @@ typedef struct bs8_boss {                   /* GoBoss8 (pool GP_BOSS8; 0x30C0 by
     float f_3090[4];                      /* +0x3090 0.1 */
     uint8_t unk_30a0[0x20];
 } bs8_boss;
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(sizeof(bs8_boss) == 0x30c0 && __builtin_offsetof(bs8_boss, stats) == 0xd4 &&
                __builtin_offsetof(bs8_boss, mtx) == 0x160 && __builtin_offsetof(bs8_boss, ctx) == 0x9e0 &&
                __builtin_offsetof(bs8_boss, ctl) == 0xa70 && __builtin_offsetof(bs8_boss, one_1fb0) == 0x1fb0 &&

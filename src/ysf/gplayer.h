@@ -6,12 +6,17 @@ typedef struct gplayer {
     uint8_t unk_000[0x20];
     float rot[3][4];                      /* +0x020 */
     float pos[3];                         /* +0x050 */
-    uint8_t unk_05c[0x78];
-    uint8_t stats[0x3c];                  /* +0x0D4 (its extent: up to the hit volume) */
+    uint8_t unk_05c[0x44];
+    gcoll coll;                           /* +0x0A0 */
+    uint8_t unk_0cc[8];
+    pstats stats;                         /* +0x0D4 */
     gcoll hit;                            /* +0x110 (Ys VI +0x108) */
     uint8_t unk_13c[0x28];                /* +0x14C the hit's orbit, +0x15C its bit 2 (ghit.h ghit_src) */
     int32_t kind;                         /* +0x164 (13 the player's) */
-    uint8_t unk_168[0x28];
+    uint8_t unk_168[4];                   /* the script id (gactnew.h GACT_SID) */
+    uint32_t flags16c;                    /* +0x16C */
+    uint32_t flags170;                    /* +0x170 bit 2: enemy_stats leaves it alone */
+    uint8_t unk_174[0x1c];
     D3DMATRIX world;                      /* +0x190 */
     rvert28 quad[4];                      /* +0x1D0 */
     uint8_t unk_240[0x150];
@@ -50,7 +55,7 @@ typedef struct gplayer {
 
 #if UINTPTR_MAX == 0xffffffffu
 #define YA(f, o) _Static_assert(__builtin_offsetof(gplayer, f) == (o), "ysf gplayer." #f)
-YA(stats, 0xd4); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(unk_380, 0x390); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
+YA(coll, 0xa0); YA(stats, 0xd4); YA(flags16c, 0x16c); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(unk_380, 0x390); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
 YA(col_to, 0x3e4); YA(col_k, 0x3fc); YA(col_hold, 0x404); YA(heading, 0x420); YA(yaw, 0x42c); YA(vy, 0x448);
 YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(spr, 0x8b0);
 #undef YA

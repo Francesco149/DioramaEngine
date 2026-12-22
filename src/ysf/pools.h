@@ -1,4 +1,4 @@
-/* ysf/pools.h — the object pools' end and the CRT they stand on (the pools: gobj.c), an attack area between two points. */
+/* ysf/pools.h — the object pools' end and the CRT they stand on (the pools: gobj.c). */
 #pragma once
 #include <stdint.h>
 #include "gobj.h"

@@ -112,7 +112,7 @@ typedef struct bs4_boss {                   /* GoBoss4 (its pool GP_BOSS4) */
                                            * projection, tex +0xB10 */
 } bs4_boss;
 
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(__builtin_offsetof(bs4_boss, hud_id) == 0x14 && __builtin_offsetof(bs4_boss, xform) == 0x20 &&
                __builtin_offsetof(bs4_boss, pos) == 0x50 && __builtin_offsetof(bs4_boss, coll) == 0xa0 &&
                __builtin_offsetof(bs4_boss, ncontact) == 0xcc && __builtin_offsetof(bs4_boss, stats) == 0xd4 &&

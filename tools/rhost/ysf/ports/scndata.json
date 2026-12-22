@@ -1,10 +1,10 @@
 {
  "title": "the scenario tables, four pools' alloc / free, maps and kinds by name, the time attack's records (game/g_scn_data.cpp)",
- "sources": ["gtarec", "ysf/scndata"],
+ "sources": ["gtarec"],
  "needs": ["gpath", "gactnew", "gscr_scene"],
- "headers": ["gdata.h", "gtarec.h", "gactnew.h", "gobj.h", "gfade.h", "rfx.h", "gpath.h", "gload.h", "gscr_scene.h", "ysf/scndata.h"],
+ "headers": ["gdata.h", "gtarec.h", "gactnew.h", "gobj.h", "gfade.h", "rfx.h", "gpath.h", "gload.h", "gscr_scene.h", "gscr_actor.h"],
  "functions": {
-  "yactor_by_id": {"va": "0x4255a0", "args": ["esi"]},
+  "actor_by_sid": {"va": "0x4255a0", "args": ["esi"]},
   "actor_id": {"va": "0x4255d0", "args": ["eax"]},
   "alloc_scn0": {"fn": "pool_alloc", "va": "0x425640", "args": [], "call": "pool_alloc((gpool *)0x58eb40, 0)"},
   "free_scn0": {"fn": "pool_free", "va": "0x425740", "args": ["edi"], "call": "pool_free((gpool *)0x58eb40, (void *)f->in.edi)"},

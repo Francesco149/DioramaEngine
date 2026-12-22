@@ -101,7 +101,7 @@ typedef struct bs1_boss {                  /* GoBoss1 (ractor.h rboss1 is its dr
     gxx_mirror mirror;                    /* +0x4A0 the reflection's target (gxx_mirror's +0x160 here) */
 } bs1_boss;
 
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(__builtin_offsetof(bs1_boss, pos) == 0x50 && __builtin_offsetof(bs1_boss, coll) == 0xa0 &&
                __builtin_offsetof(bs1_boss, stats) == 0xd4 && __builtin_offsetof(bs1_boss, ctx) == 0x160 &&
                __builtin_offsetof(bs1_boss, refl) == 0x170 && __builtin_offsetof(bs1_boss, ctl) == 0x180, "bs1_boss");

@@ -99,7 +99,7 @@ typedef struct bs2_boss {                  /* GoBoss2 (its pool GP_BOSS2; gregio
                                            * projection (0x4ba010's `this`), tex +0x3E0 */
 } bs2_boss;
 
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(__builtin_offsetof(bs2_boss, xform) == 0x20 && __builtin_offsetof(bs2_boss, local) == 0x60 &&
                __builtin_offsetof(bs2_boss, coll) == 0xa0 && __builtin_offsetof(bs2_boss, stats) == 0xd4 &&
                __builtin_offsetof(bs2_boss, ctx) == 0x160 && __builtin_offsetof(bs2_boss, ctl) == 0x170, "bs2_boss");

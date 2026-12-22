@@ -110,7 +110,7 @@ typedef struct bs5_boss {                   /* GoBoss5 (its pool GP_BOSS5; 0x3F0
                                            * projection, tex +0x3E0 */
 } bs5_boss;
 
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(__builtin_offsetof(bs5_boss, hud_id) == 0x14 && __builtin_offsetof(bs5_boss, xform) == 0x20 &&
                __builtin_offsetof(bs5_boss, pos) == 0x50 && __builtin_offsetof(bs5_boss, local) == 0x60 &&
                __builtin_offsetof(bs5_boss, coll) == 0xa0 && __builtin_offsetof(bs5_boss, ncontact) == 0xcc &&

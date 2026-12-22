@@ -100,7 +100,7 @@ typedef struct bs7s_boss {                  /* GoBoss7 (pool GP_BOSS7; 0x850 byt
     gxx_mirror mirror;                    /* +0x800 tex +0x840 (the object ends at +0x850: gxx_mirror's last 8 — GoXx sub 26's h — lie past it, unused here) */
 } bs7s_boss;
 
-#if UINTPTR_MAX == 0xffffffffu
+#if UINTPTR_MAX == 0xffffffffu && !defined(DE_GAME_YSF)   /* Felghana's records: the boss areas */
 _Static_assert(__builtin_offsetof(bs7s_boss, coll) == 0xa0 && __builtin_offsetof(bs7s_boss, ncontact) == 0xcc &&
                __builtin_offsetof(bs7s_boss, stats) == 0xd4 && __builtin_offsetof(bs7s_boss, ctx) == 0x1e0 &&
                __builtin_offsetof(bs7s_boss, ctl) == 0x1f0 && __builtin_offsetof(bs7s_boss, ctl.t) == 0x260 &&

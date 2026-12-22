@@ -171,6 +171,11 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - An address in retail's own frame that outlives the call (strtok's position in the CRT's per-thread data, +0x18, pointing into the `_alloca`): the row hands the entry's ESP over
   (`"call": "({ g_ysound_esp = f->in.esp; … })"`), the port computes retail's address (`ysf/sound.c` `token_out`). Whoever ports the *caller* (0x42a870) sets it there.
 - A function that calls the x87-word changers (`yaudio_init`) needs the `fnstcw` hand-back in its own row too, up the whole chain.
+- **The player's state is `src/ysf/pstate.h`** (Ys VI's names; `g_ps` = 0x5c42e4, the equipment; the base stats and what follows lie 0x1098 bytes further on, all in the game
+  block 0x5c4118): `pstats` has max MP / MP at +8, so everything from STR on is 8 bytes later, an actor's too. An actor kind's record is 0x200 bytes (`gakind`), only the name checked.
+- A nested struct in a `g_x_calls` (`g_dl_calls.ta.path`) cannot be bound: `"own"` + the default in the C file.
+- Carving one function out of a Ys VI file: `#ifndef DE_GAME_YSF` … `#endif` around everything else (`gscr_actor.c`, `gaistep.c`); a static initializer that names unported
+  functions goes inside too.
 - Sound: 64 slots at 0x5b6870 (as Ys VI), three streams. Pools: `gobj.c`'s table (24 pools at 0x58eb40, Ys VI's order).
 - The pools lie as in Ys VI, 0x24 apart: Felghana's block = Ys VI's + 0x34e08 (GP_MESH 0x559ee8 → 0x58ecf0, the particles 0x58ed14, GP_XX 0x58ed80). `gcast.c` keeps
   the meshes' own pointer (`g_gcast_meshes`).

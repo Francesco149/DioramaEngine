@@ -21,6 +21,8 @@
 #include "rfx.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a GoActor field by its retail offset (gplayer names the rest) */
 
 /* the port's own GoEmotion vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x48d780;
@@ -277,21 +279,31 @@ void sa_tint(int32_t sid, int32_t mode)
     if (a) stats_tint(&a->stats, mode);
 }
 
-/* FUN_0042e810 (cdecl): the tint byte (+0x31) mode's low byte; −1: its four factors (+0x18..+0x24) 0; else 1, and mode's
- * low byte 0 / 1 / 2 turns the factor +0x18 / +0x1C / +0x20 to −0.05 (.rdata 0x52fbe8) */
+#endif
+/* FUN_0042e810 (cdecl) / YSF_00414270 (EAX, ECX): the tint byte (+0x31) mode's low byte; −1: its four factors (+0x18..+0x24) 0; else 1, and mode's
+ * low byte 0 / 1 / 2 turns the factor +0x18 / +0x1C / +0x20 to −0.05 (.rdata 0x52fbe8). Felghana: +0x39, +0x20..+0x2C, 3 too */
 void stats_tint(pstats *s, int32_t mode)
 {
     uint8_t *p = (uint8_t *)s;
+#ifdef DE_GAME_YSF
+    float *f = (float *)(void *)(p + 0x20);
+    p[0x39] = (uint8_t)mode;
+#else
     float *f = (float *)(void *)(p + 0x18);
     p[0x31] = (uint8_t)mode;
+#endif
     if (mode == -1) {
         f[3] = f[2] = f[1] = f[0] = 0.0f;
         return;
     }
     f[3] = f[2] = f[1] = f[0] = 1.0f;
     const uint8_t k = (uint8_t)mode;
+#ifdef DE_GAME_YSF
+    if (k == 3) f[3] = -0x1.99999ap-5f;
+#endif
     if (k < 3) f[k] = -0x1.99999ap-5f;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004951d0 (stdcall, retn 8): actor sid — a new one from the actor pool (0x449c80) when none has it (a full pool: EAX 0,
  * nothing) — set up as kind record 1's (its kind, state, .aso, side; 0x449d20) with sid (0: a free one from 1, 0x43ec30),
@@ -500,3 +512,4 @@ gobj *emotion_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_EMOTION], o);
     return o;
 }
+#endif

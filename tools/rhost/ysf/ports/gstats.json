@@ -1,0 +1,61 @@
+{
+ "title": "the new game's state, the enemies' and the player's stats (game/g_stats.cpp)",
+ "sources": ["ysf/gstats", "gscr_actor", "gscr_act", "gaistep"],
+ "headers": ["ysf/gstats.h", "gscr_actor.h", "gscr_act.h", "gaistep.h", "genemy_c.h", "gwnddemo.h", "pstats.h"],
+ "functions": {
+  "actors_fell": {"va": "0x413de0", "args": []},
+  "ygame_reset": {"va": "0x413e70", "args": []},
+  "pl_level_set": {"va": "0x4140a0", "args": ["edx"]},
+  "ta_unlocked": {"va": "0x414170", "args": [], "not_results": {"esi": "the caller's own, untouched", "edi": "as esi"}},
+  "stats_tint": {"va": "0x414270", "args": ["eax", "ecx"]},
+  "enemy_stats": {"va": "0x4142e0", "args": ["esi", "eax", "s0"], "not_args": {"ebx": "saved (0x4142f0) and restored (0x4148e9)", "edi": "saved (0x4142f4) and restored (0x4148e8)"}, "not_results": {"ebx": "the caller's own, restored", "edi": "as ebx"}},
+  "ps_stats_with": {"va": "0x414930", "args": ["eax", "s0", "s1"]},
+  "ps_equip_fx": {"va": "0x414980", "args": ["s0", "eax", "esi"]},
+  "ps_update": {"va": "0x414b10", "args": []}
+ },
+ "binds": {
+  "g_ps": "0x5c42e4",
+  "g_ps_items": "0x5c8a08",
+  "g_ps_update.curve": "0x594600",
+  "g_ps_update.sword_lv": "own",
+  "g_ps_update.hp_at_level": "own",
+  "g_ps_update.exp_base": "0x5c5ce4",
+  "g_ps_update.player": "0x5945dc",
+  "g_ygstats.block": "0x5c4118",
+  "g_ygstats.ckpt": "0x5c2300",
+  "g_ygstats.clear_rank": "0x5bdc94",
+  "g_ygstats.ach_any": "0x5c1f74",
+  "g_ygstats.modes": "0x5c1f78",
+  "g_ygstats.unk_57d4d2": "0x57d4d2",
+  "g_ygstats.hud_alpha": "0x5945d0",
+  "g_ygstats.hud_color": "0x5945d4",
+  "g_ygstats.ta_now": "0x593730",
+  "g_ygstats.ta_split": "0x59372c",
+  "g_ygstats.title_map": "0x593710",
+  "g_ygstats.ach": "0x58e0f8",
+  "g_ygstats.fx_cap": "0x58ed28",
+  "g_ygstats.fx_n": "0x58ed20",
+  "g_ygstats.ci_pow": "0x545730",
+  "g_ygstats.diff_k": "0x55aa28"
+ },
+ "gates": {
+  "g_ygstats_calls.ach_get": {"site": "0x4141b5", "in": "0x414170", "off": "8:0x8", "to": "0x502560", "args": ["s0", "s1"]},
+  "g_ygstats_calls.ach_level": {"site": "0x414c6a", "in": "0x414b10", "off": "64:0x104", "to": "0x503600", "args": ["esi"]},
+  "g_ygstats_calls.popup_new": {"site": "0x414c89", "in": "0x414b10", "off": "64:0x104", "to": "0x4b5680", "args": ["s0"]},
+  "g_ygstats_calls.popup_set": {"site": "0x414eac", "in": "0x414b10", "off": "64:0x104", "to": "0x4b57b0", "args": ["esi", "edx", "s0", "s1"]},
+  "g_ygstats_calls.fx_alloc": {"site": "0x414d6d", "in": "0x414b10", "off": "64:0x104", "to": "0x411d50", "args": []},
+  "g_ygstats_calls.fx_new": {"site": "0x414d86", "in": "0x414b10", "off": "64:0x104", "to": "0x4116b0", "args": ["s0"]},
+  "g_ygstats_calls.fx_place": {"site": "0x414de0", "in": "0x414b10", "off": "64:0x104", "to": "0x411890", "args": ["s0", "s1", "ecx", "eax"]},
+  "g_ygstats_calls.fx_start": {"site": "0x414dfb", "in": "0x414b10", "off": "64:0x104", "to": "0x4117d0", "args": ["s0", "ecx", "eax", "s1", "s2"]},
+  "g_ygstats_calls.fx_attach": {"site": "0x414e5f", "in": "0x414b10", "off": "64:0x104", "to": "0x4119f0", "args": ["s0", "s1", "eax", "edx", "s2", "s3"]},
+  "g_ygstats_calls.heal": {"site": "0x415125", "in": "0x414b10", "off": "64:0x104", "to": "0x47a390", "args": ["s0"]},
+  "g_ygstats_calls.hp_hud": {"site": "0x415161", "in": "0x414b10", "off": "64:0x104", "to": "0x47a290", "args": []}
+ },
+ "calls": {
+  "0x4141d2": "as 0x4141b5, the next name: the same member",
+  "0x4141f0": "as 0x4141b5, the next name: the same member",
+  "0x41420e": "as 0x4141b5, the next name: the same member",
+  "0x41422f": "as 0x4141b5, the next name: the same member",
+  "0x414251": "as 0x4141b5, the next name: the same member"
+ }
+}

@@ -18,6 +18,7 @@
 #include "rview.h"
 #include <string.h>
 
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 static uint8_t s_blood;
 static int32_t s_flags[0x180];
 gaistep_refs g_gaistep = { &s_blood, s_flags };
@@ -447,7 +448,8 @@ void ai_die(gplayer *a)
     }
 }
 
-/* FUN_0042e590 (cdecl): every live actor (the pool's count and list as at entry) but the player, alive (HP ≥ 1: fcomp
+#endif
+/* FUN_0042e590 / YSF_00413de0 (cdecl): every live actor (the pool's count and list as at entry) but the player, alive (HP ≥ 1: fcomp
  * test 41h jp, NaN skipped), flags16c bit 7 clear and coll bit 3 (counted) set: HP 0 and, unless in it, motion 5 */
 void actors_fell(void)
 {
@@ -464,3 +466,6 @@ void actors_fell(void)
         if (q->spr.id != 5) chan_motion(&q->spr, 5, 0);
     }
 }
+#ifndef DE_GAME_YSF
+
+#endif

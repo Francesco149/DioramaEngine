@@ -137,7 +137,7 @@ static float stat_curve(double (*pw)(double, double), float k, const float *c, f
     return xf32(floor(q));
 }
 
-/* FUN_0042f5e0 (cdecl): an enemy's stats from record rec and level (0: the record's; with a difficulty: record 65 at 48,
+/* FUN_0042f5e0 (cdecl; Felghana: ysf/gstats.c): an enemy's stats from record rec and level (0: the record's; with a difficulty: record 65 at 48,
  * 67 at 47, 12 at 26 on map 89) — level, unk_10 = mul × level + add, max HP / STR / DEF / Exp from the curves (t =
  * (level − 1) / 59.0, unsigned), gold = floor(2^((gold_k − 50) / 20) × (level ≤ 30: 4 × 5^(level / 15); else 10 ×
  * level − 200, unsigned)), the four resistances and byte +0x104 from the record. With a difficulty (> 0): in a boss
