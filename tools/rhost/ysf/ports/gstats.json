@@ -14,6 +14,11 @@
   "ps_update": {"va": "0x414b10", "args": []}
  },
  "binds": {
+  "g_ygstats_calls.fx_alloc": "port:yfx_alloc",
+  "g_ygstats_calls.fx_new": "port:yfx_new",
+  "g_ygstats_calls.fx_place": "port:yfx_place",
+  "g_ygstats_calls.fx_start": "port:yfx_setup",
+  "g_ygstats_calls.fx_attach": "port:yfx_attach_v",
   "g_ps": "0x5c42e4",
   "g_ps_items": "0x5c8a08",
   "g_ps_update.curve": "0x594600",
@@ -45,11 +50,6 @@
   "g_ygstats_calls.ach_level": {"site": "0x414c6a", "in": "0x414b10", "off": "64:0x104", "to": "0x503600", "args": ["esi"]},
   "g_ygstats_calls.popup_new": {"site": "0x414c89", "in": "0x414b10", "off": "64:0x104", "to": "0x4b5680", "args": ["s0"]},
   "g_ygstats_calls.popup_set": {"site": "0x414eac", "in": "0x414b10", "off": "64:0x104", "to": "0x4b57b0", "args": ["esi", "edx", "s0", "s1"]},
-  "g_ygstats_calls.fx_alloc": {"site": "0x414d6d", "in": "0x414b10", "off": "64:0x104", "to": "0x411d50", "args": []},
-  "g_ygstats_calls.fx_new": {"site": "0x414d86", "in": "0x414b10", "off": "64:0x104", "to": "0x4116b0", "args": ["s0"]},
-  "g_ygstats_calls.fx_place": {"site": "0x414de0", "in": "0x414b10", "off": "64:0x104", "to": "0x411890", "args": ["s0", "s1", "ecx", "eax"]},
-  "g_ygstats_calls.fx_start": {"site": "0x414dfb", "in": "0x414b10", "off": "64:0x104", "to": "0x4117d0", "args": ["s0", "ecx", "eax", "s1", "s2"]},
-  "g_ygstats_calls.fx_attach": {"site": "0x414e5f", "in": "0x414b10", "off": "64:0x104", "to": "0x4119f0", "args": ["s0", "s1", "eax", "edx", "s2", "s3"]},
   "g_ygstats_calls.heal": {"site": "0x415125", "in": "0x414b10", "off": "64:0x104", "to": "0x47a390", "args": ["s0"]},
   "g_ygstats_calls.hp_hud": {"site": "0x415161", "in": "0x414b10", "off": "64:0x104", "to": "0x47a290", "args": []}
  },

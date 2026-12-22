@@ -48,10 +48,18 @@ enum {
     DL_TA2_N = 6,                         /* record.ta2's dwords */
     DL_TA2_SIZE = 0x40,                   /* record.ta2 / recordc.ta2 */
 #endif
+#ifdef DE_GAME_YSF
+    DL_IMG_EFT = 423,                     /* 0x587c40 = 0x57f174 + 84 x 423 */
+    DL_EFT_DEF = 0x924, DL_EFT_CV = 0x1a0, DL_EFT_LINE = 1638,
+    DL_EFT_N2 = 144,                      /* the second list's records at most */
+    DL_EFT_ALL = 400,                     /* the table's records */
+#else
     DL_IMG_EFT = 367,                     /* efttex's row 0 in the image-name table (.data 0x561b98 = 0x55a32c + 84 × 367) */
+    DL_EFT_CV = 0x198, DL_EFT_LINE = 1461,
+    DL_EFT_DEF = 0x91c,                   /* an .ef2 definition (2332 bytes) */
+#endif
     DL_EFT_MAX = 200,                     /* efttex: count < 200; eftmesh: count ≤ 200 */
     DL_EFT_N = 256,                       /* the effect table's records (new[] 0x1400); eftlist: count ≤ 256 */
-    DL_EFT_DEF = 0x91c,                   /* an .ef2 definition (2332 bytes) */
     DL_EFT_TMPL = 0xf0,                   /* an .ef2 template (240 bytes: geffect.h gpsys's first 0xF0; +8 its definition) */
     DL_EFT_CURVES = 17,                   /* a definition's key curves at +0x198, 0x68 bytes apart: {u32 n; {f32 a, v, c}[8]} */
 };

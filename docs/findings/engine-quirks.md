@@ -987,3 +987,7 @@ the `z_` icons are never named (Ys VI has the plain copy in the other branch).
 
 `0x406090` (engine_ini, with SSTPEnable and a "sakura" / "ssp" mutex): the dword 0x2649 goes over the sockaddr's family and port (family 9801, port 0), and the text "127.0.0.1"
 with its NUL is copied where the four address bytes belong (0x593274). Nothing can be connected with it.
+
+## 96. Felghana: the effect table goes by place in the list, not by id
+
+`0x411220`: `eftlist2`'s records are read as `place - 256` whatever `eftlist`'s length: a first list shorter than 256 would read before the block.

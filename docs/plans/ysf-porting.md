@@ -202,6 +202,12 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - Code behind an ini key no scenario sets: a scenario of your own (`tests/scenarios-ysf/tmp-NAME`, never committed) = another's `trace.jsonl` + a line
   `{"ini": {"game": {"KEY": "value"}}}`, its `expected.json` copied. A text file of the game serves as `TextFilter_Dictionary` (`xrelease/music/bgmdef.txt`: forward slashes; the
   first character is lost on the way, the cause not looked into).
+- **The effects**: GoEffect is 0x1D8 bytes (`rfx.h`): the id at +0x198 is a word, the mode +0x19A, from +0x19C on Ys VI's + 4. A particle definition is 0x924 bytes (Ys VI 0x91C): the child's id
+  +2 a word, the count +4, the speed +0xC, **everything from Ys VI's +0x20 on 8 bytes later** (`geffect.c` `DO()`); templates (0xF0) and GoParticle's system as in Ys VI. 0x40dae0 and Ys VI's
+  `particle_step` (0x42a760) are about the same size: look at them side by side before writing anew.
+- A pool's row takes the block's *base*: `pool_alloc`'s code names base + 4 (free list), + 8 (live), + 0xC (n). Wrong by 4: allocations fail, a crash after the first one, and the shadow run hangs
+  instead of ending: read `rhost.log` in the farm's run directory.
+- The second projection's far plane is not in the lens block: 0x596104 (`g_zfar2`).
 
 ## 8. Not yours
 

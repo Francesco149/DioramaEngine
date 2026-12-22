@@ -67,9 +67,7 @@
 
 static uint32_t R32(const uint8_t *p, uint32_t off) { uint32_t v; memcpy(&v, p + off, 4); return v; }
 static void W32(uint8_t *p, uint32_t off, uint32_t v) { memcpy(p + off, &v, 4); }
-#ifndef DE_GAME_YSF
 static float RF(const uint8_t *p, uint32_t off) { float v; memcpy(&v, p + off, 4); return v; }
-#endif
 
 /* operator new[](n × size): `mul; seto; neg; or` — 0xFFFFFFFF on overflow */
 static void *new_n(uint32_t n, uint32_t size)
@@ -395,8 +393,9 @@ void ta2_records_load(void) { ta2_load(&g_dl_calls.ta2, "record.ta2", g_dl.ta2);
 /* FUN_00441670: "recordc.ta2" → 0x577794 [6] (Catastrophe's) */
 void ta2_records_cat_load(void) { ta2_load(&g_dl_calls.ta2_cat, "recordc.ta2", g_dl.ta2_cat); }
 
+#endif
 /* ======================================================================================================================
- * FUN_00427ed0: the effect textures' and meshes' names — efttex.dat.z's {id, name} records into the image-name table's rows
+ * FUN_00427ed0 / YSF_00410fb0: the effect textures' and meshes' names — efttex.dat.z's {id, name} records into the image-name table's rows
  * 367 + id (kind 25, "data\\effect\\eft\\<name>"), then eftmesh.dat.z's into the model-name table's row id
  * ("data\\effect\\eft\\<name>.z"). Header +0 ≠ 0, too many records or a missing entry: RuntimeError eft_new.cpp:1461 (text
  * "").
@@ -434,9 +433,10 @@ fail:;
     g_dl_calls.eft_free_err(eu);
     char msg[0x12c];
     rt_format(msg, 0x12c, err, "", 0);                                    /* 0x427f60 → 0x4c3f70 (.rdata 0x52c549 "") */
-    rt_throw(1461, ".\\gfx\\eft_new.cpp", msg);                           /* 0x427f81 → 0x4c4420, 0x427fa2 → throw */
+    rt_throw(DL_EFT_LINE, ".\\gfx\\eft_new.cpp", msg);                           /* 0x427f81 → 0x4c4420, 0x427fa2 → throw */
 }
 
+#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * FUN_0042a070: the effect table — new[] 256 zeroed 20-byte records (0x578a70); eftlist.dat.z's {id, name} records copied
  * out (new[]: the scratch block is given back before 0x429dc0 reuses it) and each loaded into record id (0x429dc0's result
@@ -472,8 +472,9 @@ fail:;
     rt_throw(1533, ".\\gfx\\eft_new.cpp", msg);                           /* 0x42a141 → 0x4c4420, 0x42a162 → throw */
 }
 
+#endif
 /* ======================================================================================================================
- * FUN_00429dc0: one effect's definitions from "<path without its extension>.ef2.z" into e — the (template, delay) pairs,
+ * FUN_00429dc0 / YSF_00410ce0: one effect's definitions from "<path without its extension>.ef2.z" into e — the (template, delay) pairs,
  * the templates and the definitions each into new[]; each definition's 17 key curves collapsed to one key when they have
  * at most one or all keys' values equal key 0's; each template's +8 pointed at its definition. Missing: 0x80FF0009, e
  * untouched.
@@ -502,7 +503,7 @@ int32_t eft_load(dl_eft *e, const char *path)
     memcpy(e->defs, src + e->n * DL_EFT_TMPL, e->n * DL_EFT_DEF);
     for (uint32_t i = 0; i < e->n; i++) {
         for (uint32_t c = 0; c < DL_EFT_CURVES; c++) {
-            uint8_t *cv = e->defs + DL_EFT_DEF * i + 0x198 + 0x68 * c;    /* each access re-reads e->defs */
+            uint8_t *cv = e->defs + DL_EFT_DEF * i + DL_EFT_CV + 0x68 * c;    /* each access re-reads e->defs */
             const float v0 = RF(cv, 8);                                   /* fld dword; fstp dword (a float slot) */
             if (R32(cv, 0) > 1) {
                 uint32_t k = 1;
@@ -522,7 +523,6 @@ int32_t eft_load(dl_eft *e, const char *path)
     return 0;
 }
 
-#endif
 /* PORT-DEBT(dl-calls, stub, 0x4c1f00): the unpack, the save directory and the clouds are retail's under rhost; the port's
  * own build has no refs or calls here yet but the File class (gfile.c; its app init does not run these loaders) */
 GFILE_VIEW(sv_file, dlf)
@@ -548,9 +548,56 @@ static int32_t dl_msg(void *h, const char *t, const char *c, uint32_t type) { re
 dl_calls g_dl_calls = { .scn_unpack = unpack_load, .scn_free = scene_file_free, .scn_free_none = scene_file_free, .scn_free_bad = scene_file_free,
                         .sl_unpack = unpack_load, .sl_free_bad = scene_file_free, .sl_free = scene_file_free, .ta = DL_REC_YSF, .ta2 = DL_REC_YSF,
                         .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
-                        .bgm_token_out = ybgm_token_out };
+                        .bgm_token_out = ybgm_token_out,
+                        .tex_unpack = unpack_load, .eft_free_err = scene_file_free, .tex_free = scene_file_free, .mesh_unpack = unpack_load, .mesh_free = scene_file_free,
+                        .list_unpack = unpack_load, .list_free_err = scene_file_free, .list_free = scene_file_free, .list_free2 = scene_file_free,
+                        .ef2_unpack = unpack_load, .ef2_free_none = scene_file_free, .ef2_free = scene_file_free };
 #else
 dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
                         .ta = DL_REC_FILE, .ta_cat = DL_REC_FILE, .ta2 = DL_REC_FILE, .ta2_cat = DL_REC_FILE };
 #endif
 #undef DL_REC_FILE
+#ifdef DE_GAME_YSF
+/* YSF_00411220: the effect table — new[] 400 zeroed records; eftlist.dat.z's names (at most 256), then eftlist2.dat.z's (144), each copied
+ * out, loaded in order (the record is the place in the list, not the id; the second list's from place 256 on whatever the first one's length) */
+static int32_t eft_list(unpack_buf *u, const char *name, uint32_t max, uint8_t **list, uint32_t *n)
+{
+    const uint8_t *h = g_dl_calls.list_unpack(u, name);
+    if (!h) return (int32_t)0x80ff0009u;
+    *n = R32(h, 4);
+    if (R32(h, 0) != 0) return (int32_t)0x80ff0003u;
+    if (*n > max) return (int32_t)0x80ff0004u;
+    *list = new_n(*n, 84);
+    memcpy(*list, h + 8, *n * 84u);
+    g_dl_calls.list_free(u);
+    return 0;
+}
+void eft_table_load(void)
+{
+    dl_eft *t = g_sys.new_arr(sizeof(dl_eft) * DL_EFT_ALL);
+    *g_dl.eft = t;
+    memset(t, 0, sizeof(dl_eft) * DL_EFT_ALL);
+    unpack_buf u = { NULL, 0 }, u2 = { NULL, 0 };
+    uint8_t *a, *b;
+    uint32_t na, nb;
+    int32_t err = eft_list(&u, "data\\effect\\eft\\eftlist.dat.z", DL_EFT_N, &a, &na);
+    if (!err) err = eft_list(&u2, "data\\effect\\eft\\eftlist2.dat.z", DL_EFT_N2, &b, &nb);
+    if (err) {
+        g_dl_calls.list_free_err(&u2);
+        g_dl_calls.list_free_err(&u);
+        char msg[0x12c];
+        rt_format(msg, 0x12c, err, "", 0);
+        rt_throw(1756, ".\\gfx\\eft_new.cpp", msg);
+    }
+    char path[0x134];
+    for (uint32_t i = 0; i < na + nb; i++) {
+        const uint8_t *r = i < na ? a + 84 * i : b + 84 * ((int32_t)i - DL_EFT_N);
+        sprintf(path, "data\\effect\\eft\\%s", (const char *)r + 4);
+        eft_load(*g_dl.eft + i, path);
+    }
+    if (a) g_sys.delete_arr(a);
+    if (b) g_sys.delete_arr(b);
+    g_dl_calls.list_free2(&u2);
+    g_dl_calls.list_free2(&u);
+}
+#endif

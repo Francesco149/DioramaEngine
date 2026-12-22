@@ -21,20 +21,37 @@
 #include <string.h>
 
 #define FXM(T, fx, off) (*(T *)((uint8_t *)(fx) + (off)))           /* a GoEffect / GoParticle field by retail offset */
-#ifndef DE_GAME_YSF   /* Felghana: gobase_init, area_ray_init */
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
-#define D8(d, off) (*(const uint8_t *)((d) + (off)))                 /* a definition record's fields */
-#define D16(d, off) (*(const int16_t *)((d) + (off)))
-#define D32(d, off) (*(const int32_t *)((d) + (off)))
-#define DF(d, off) (*(const float *)((d) + (off)))
-#define DFP(d, off) ((const float *)((d) + (off)))
+#ifdef DE_GAME_YSF                        /* the effect's id is a word: what follows it lies 1 byte further on; a definition: from +0x20 on, 8 */
+#define DO(off) ((off) >= 0x20 ? (off) + 8 : (off))
+#define FX_MODE 0x19a
+#define FX_J 0x19b
+#define FX_TAIL 0x78
+#define ST_SIZE 0x3c
+#define DEF_CHILD(d) (*(const int16_t *)((d) + 2))
+#define DEF_N(d) ((d)[4])
+#else
+#define DO(off) (off)
+#define FX_MODE 0x199
+#define FX_J 0x19a
+#define FX_TAIL 0x70
+#define ST_SIZE 0x34
+#define DEF_CHILD(d) D8(d, 2)
+#define DEF_N(d) D8(d, 3)
+#endif
+#define D8(d, off) (*(const uint8_t *)((d) + DO(off)))               /* a definition record's fields (Ys VI's offsets) */
+#define D16(d, off) (*(const int16_t *)((d) + DO(off)))
+#define D32(d, off) (*(const int32_t *)((d) + DO(off)))
+#define DF(d, off) (*(const float *)((d) + DO(off)))
+#define DFP(d, off) ((const float *)((d) + DO(off)))
 
 #define RSYM 0x1.0002p-15                 /* .rdata 0x52f8e0: (double)(1.0f / 32767) */
 #define TWO_PI 0x1.921fb6p+2              /* .rdata 0x52c0a0: (double)(float)2π */
 #define THIRD 0x1.555556p-2               /* .rdata 0x52f920: (double)(1.0f / 3) */
 #define K17 0x1.b33334p+0                 /* .rdata 0x52f8f0: (double)1.7f */
 
+#ifndef DE_GAME_YSF
 /* the port's own vtables (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructors 0x429030 /
  * 0x48fd90: gdtor.c effect_delete / particle_delete (GoBase's own: never deleted through this table) */
 static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
@@ -61,6 +78,10 @@ static void xx_floor_setup_v(gxx *x, const void *spec)   /* xx_floor_setup for t
 { xx_floor_setup(x, spec); }
 fxnew_calls g_fxnew_calls = { sx_sub9, xx_new, xx_new, xx_new, xx_new, xx_floor_setup_v, fx_spawn, fx_spawn };
 
+#else
+fxnew_refs g_fxnew;
+#endif
+
 /* the signed draw of 0x429440 / 0x4294c0: (r >> 17) − ((r >> 2) & 0x7FFF), in [−32767, 32767] */
 static inline int32_t rnd_sym(void)
 {
@@ -68,9 +89,6 @@ static inline int32_t rnd_sym(void)
     return (int32_t)((r >> 17) - ((r >> 2) & 0x7fffu));
 }
 
-#else
-fxnew_refs g_fxnew;
-#endif
 #ifdef DE_GAME_YSF
 #define GOB_HIT 0x110                     /* the stats are 8 bytes longer */
 #else
@@ -100,20 +118,19 @@ gobj *gobase_init(gobj *o, uint8_t cls, uint32_t id)
     memset(b + GOB_HIT, 0, 0x50);
     return o;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_00428fa0: GoEffect's constructor — GoBase class 9, id (++0x573524 & 0xFFFFFF) | 0x09000000; its vtable; +0x160..+0x1CF
+/* FUN_00428fa0 / YSF_004116b0: GoEffect's constructor — GoBase class 9, id (++0x573524 & 0xFFFFFF) | 0x09000000; its vtable; +0x160..+0x1CF
  * zero */
 geffect *effect_new(void *o)
 {
     const uint32_t n = ++*g_fxnew.fx_seq;
     gobase_init(o, 9, (n & 0xffffffu) | 0x9000000u);
     ((gobj *)o)->vt = g_fxnew.vt_effect;
-    memset((uint8_t *)o + 0x160, 0, 0x70);
+    memset((uint8_t *)o + 0x160, 0, FX_TAIL);
     return o;
 }
 
-/* FUN_0048fdc0: GoParticle's constructor — GoBase class 14, id (++0x5a1d30 & 0xFFFFFF) | 0x0E000000; its vtable; the system
+/* FUN_0048fdc0 / YSF_004b5170: GoParticle's constructor — GoBase class 14, id (++0x5a1d30 & 0xFFFFFF) | 0x0E000000; its vtable; the system
  * (+0x160..+0x26F) zero */
 void *particle_new(void *o)
 {
@@ -124,7 +141,7 @@ void *particle_new(void *o)
     return o;
 }
 
-/* FUN_004281f0: the scale copied to +0x16C (dwords); the transform = scaling × yaw-pitch-roll (rot y, x, z) × translation,
+/* FUN_004281f0 / YSF_00411890: the scale copied to +0x16C (dwords); the transform = scaling × yaw-pitch-roll (rot y, x, z) × translation,
  * each by D3DX as retail (16-aligned temporaries), copied to +0x20; +0x160 points at it */
 float *fx_place(geffect *fx, const float *pos, const float *rot, const float *scale)
 {
@@ -141,7 +158,7 @@ float *fx_place(geffect *fx, const float *pos, const float *rot, const float *sc
     return &fx->xform._11;
 }
 
-/* FUN_00429440: a random scale about 1 — a 0 spread 1.0 (fcomp test 44h jnp: equal only; NaN draws); else 1 + the signed
+/* FUN_00429440 / YSF_0040d250: a random scale about 1 — a 0 spread 1.0 (fcomp test 44h jnp: equal only; NaN draws); else 1 + the signed
  * draw / 32767 × a (each a float); below 0 (or NaN: fcom test 1 je) its reciprocal as a float */
 float fx_rscale(float a)
 {
@@ -152,7 +169,7 @@ float fx_rscale(float a)
     return u;
 }
 
-/* FUN_00427830: a frame about a: up (0, 1, 0) — or with a.x and a.z both 0 (fcomp test 44h jp: unequal / NaN keep it)
+/* FUN_00427830 / YSF_0040ced0: a frame about a: up (0, 1, 0) — or with a.x and a.z both 0 (fcomp test 44h jp: unequal / NaN keep it)
  * (−1, 0, 0) when −a.y < 0 (fcompp test 5 jp: NaN +1), else (+1, 0, 0); a normalised in place (0x4039a0); b = (a.z·up.y −
  * a.y·0, 0·a.x − a.z·up.x, up.x·a.y − up.y·a.x) normalised; c = a × b — each component a float */
 float *basis_from(float *a, float *b, float *c)
@@ -179,7 +196,7 @@ float *basis_from(float *a, float *b, float *c)
     return c;
 }
 
-/* FUN_00427a20: the rotation by the quaternion az(z) · ax(x) · ay(y) (D3DXQuaternionRotationAxis about each axis, multiplied
+/* FUN_00427a20 / YSF_0040cff0: the rotation by the quaternion az(z) · ax(x) · ay(y) (D3DXQuaternionRotationAxis about each axis, multiplied
  * in that order; 16-aligned as retail's two locals fall) */
 D3DMATRIX *rot_axes(D3DMATRIX *out, float x, float y, float z, const float *ax, const float *ay, const float *az)
 {
@@ -193,7 +210,7 @@ D3DMATRIX *rot_axes(D3DMATRIX *out, float x, float y, float z, const float *ax, 
     return (D3DMATRIX *)D3DXMatrixRotationQuaternion((D3DXMATRIX *)out, &q);
 }
 
-/* FUN_00427b10: v turned in its own frame (0x427830: a = v's copy, b, c) by ang (x about b, y about c, z about a: 0x427a20),
+/* FUN_00427b10 / YSF_0040d1d0: v turned in its own frame (0x427830: a = v's copy, b, c) by ang (x about b, y about c, z about a: 0x427a20),
  * D3DXVec3TransformCoord in place */
 float *vec_turn(float *v, const float *ang)
 {
@@ -205,7 +222,7 @@ float *vec_turn(float *v, const float *ang)
     return (float *)D3DXVec3TransformCoord((D3DXVECTOR3 *)v, (const D3DXVECTOR3 *)v, &m);
 }
 
-/* FUN_00429270: a random direction in the cone about axis — its frame (0x427830 on a copy), half the extents (× 0.5: .rdata
+/* FUN_00429270 / YSF_0040d070: a random direction in the cone about axis — its frame (0x427830 on a copy), half the extents (× 0.5: .rdata
  * 0x52dab8), each angle −h + random_f() × (h − −h) (the negation, the difference, the product, the sum each a float; x, y,
  * z in that order), turned by them (0x427a20); the frame's c when the extents are (0, 0, non-zero) (fcom test 44h jp:
  * NaN takes a; the third jnp: NaN takes c), else a, through the rotation (D3DXVec3TransformCoord); × lo + random_f() ×
@@ -242,7 +259,7 @@ float *rand_cone(float *out, const float *axis, const float *ext, float lo, floa
     return out;
 }
 
-/* FUN_00427c80: the ring — 2n + 2 28-byte vertices (n: definition +0x8F0; retail's new[] of 28 × that, −1 on overflow) — for
+/* FUN_00427c80 / YSF_0040d390: the ring — 2n + 2 28-byte vertices (n: definition +0x8F0; retail's new[] of 28 × that, −1 on overflow) — for
  * i = 0..n (re-read each pass; none when n < 0): at the angle i × (2π / n) (a float) its cosine and sine (each a float), an
  * inner vertex (c·ri − ri·s, +h, c·ri + ri·s) (ri +0x8F8, h half of +0x8FC) and an outer one (c·ro − s·ro, −h, c·ro + s·ro)
  * (ro +0x8F4), both colour 0xFFFFFFFF, 0, u = the row's +0 then + 1.0 a pass, v the row's +4 / +0xC */
@@ -294,7 +311,7 @@ void psys_ring(gpsys *s)
     } while (i <= D32(s->def, 0x8f0));
 }
 
-/* FUN_004294c0: a particle system from template t for effect fx — t copied (0xF0), hold, owner, fx's mode; the vertices (flags
+/* FUN_004294c0 / YSF_0040d590: a particle system from template t for effect fx — t copied (0xF0), hold, owner, fx's mode; the vertices (flags
  * & 7: bit 3 the ring 0x427c80, else inl); left + the signed draw % +0x8CC (non-zero; idiv), total = left; hold + random %
  * (unsigned)(int16)+0x20 (non-zero; div); +0x64 × a random scale; the rotation + draw / 32767 × +0x900 / 904 / 908 each
  * when non-zero (fcomp test 44h jnp: NaN draws); the scale × the random scales of +0x8D0 (y, z: below 0 x's, fcom test 5
@@ -310,7 +327,7 @@ void psys_init(gpsys *s, geffect *fx, const gpsys *t, int32_t hold, const uint8_
     const uint8_t fl = D8(s->def, 0);
     s->hold = (uint8_t)hold;
     s->owner = fx;
-    s->mode = FXM(uint8_t, fx, 0x199);
+    s->mode = FXM(uint8_t, fx, FX_MODE);
     if (fl & 7) {
         if (fl & 8) psys_ring(s);
         else s->verts = (rvert28 *)s->inl;
@@ -431,7 +448,7 @@ void *particle_find(const geffect *fx)
     return 0;
 }
 
-/* FUN_0042a370: one (template, delay) pair of an effect — none under a stopped parent (+0x175); definition flags bit 4: the
+/* FUN_0042a370 / YSF_004104b0: one (template, delay) pair of an effect — none under a stopped parent (+0x175); definition flags bit 4: the
  * child effect +2 at the parent's system position / rotation (+0x1A8 / +0x1B4) and the template's scale, else at 0 / 0 / 1
  * (.rdata 0x537390 / 0x537380), mode 9 → 1, the effect's side and stats, 0.0, 1.0, 0, 0, −1; else +3 GoParticles (each
  * slot tried, the pool full or not): at the effect's position (+0x90 of the local matrix), the system (0x4294c0); with an
@@ -445,19 +462,19 @@ void fx_child(geffect *fx, const gpsys *t, int32_t hold, const uint8_t *parent)
     if (parent && parent[0x175]) return;
     const uint8_t *def = t->def;
     if (D8(def, 0) & 0x10) {
-        const int32_t e = FXM(uint8_t, fx, 0x199) == 9;
+        const int32_t e = FXM(uint8_t, fx, FX_MODE) == 9;
         if (parent) {
-            C->child_a(D8(def, 2), (const float *)(parent + 0x1a8), (const float *)(parent + 0x1b4), t->scale, e,
+            C->child_a(DEF_CHILD(def), (const float *)(parent + 0x1a8), (const float *)(parent + 0x1b4), t->scale, e,
                        FXM(uint8_t, fx, 0x197), (uint8_t *)fx + 0xd4, 0.0f, 1.0f, 0, 0, -1);
         } else {
             const float one[3] = { 1.0f, 1.0f, 1.0f };                  /* var_30 */
             const float rot[3] = { 0.0f, 0.0f, 0.0f };                  /* var_24 */
             const float pos[3] = { 0.0f, 0.0f, 0.0f };                  /* var_18 */
-            C->child_b(D8(def, 2), pos, rot, one, e, FXM(uint8_t, fx, 0x197), (uint8_t *)fx + 0xd4, 0.0f, 1.0f, 0, 0, -1);
+            C->child_b(DEF_CHILD(def), pos, rot, one, e, FXM(uint8_t, fx, 0x197), (uint8_t *)fx + 0xd4, 0.0f, 1.0f, 0, 0, -1);
         }
         return;
     }
-    int32_t n = D8(def, 3);                                             /* var_38 */
+    int32_t n = DEF_N(def);                                             /* var_38 */
     if (n <= 0) return;
     do {
         void *o = pool_alloc(&g_gobj.pool[GP_PARTICLE], 0x270);        /* 0x4270e0 */
@@ -468,13 +485,13 @@ void fx_child(geffect *fx, const gpsys *t, int32_t hold, const uint8_t *parent)
             psys_init(s, fx, t, hold, parent);
             if (D8(t->def, 0x88c)) {
                 const geffect *own = s->owner;
-                if (own) memcpy(p + 0xd4, (const uint8_t *)own + 0xd4, 0x34);
+                if (own) memcpy(p + 0xd4, (const uint8_t *)own + 0xd4, ST_SIZE);
                 particle_side(p, FXM(uint8_t, fx, 0x197));
                 if (D8(t->def, 0x88d) & 1) particle_set254(p, 0.0f);
                 const float mean = xf32(((long double)t->scale[1] + t->scale[0] + t->scale[2]) * THIRD);   /* var_3C */
                 const float r = xf32((long double)DF(t->def, 0x87c) * mean);                                /* var_34 */
                 hit_start(p, FXM(uint8_t, fx, 0x197), D32(t->def, 0x888), D8(t->def, 0x88e), FXM(float, fx, 0x184),
-                          FXM(float, fx, 0x188), r, FXM(int32_t, fx, 0x17c), FXM(uint8_t, fx, 0x19a), FXM(int32_t, fx, 0x180),
+                          FXM(float, fx, 0x188), r, FXM(int32_t, fx, 0x17c), FXM(uint8_t, fx, FX_J), FXM(int32_t, fx, 0x180),
                           FXM(uint8_t, fx, 0x196));
                 ghit_src *h = (ghit_src *)p;
                 h->orbit_h = xf32((long double)DF(t->def, 0x880) * mean);
@@ -488,6 +505,7 @@ void fx_child(geffect *fx, const gpsys *t, int32_t hold, const uint8_t *parent)
     } while (--n);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0042a680: the effect from its table record (0x578a70 + 20·id) — the stats copied (given), side, scale 1, 1, 1, id
  * (byte), mode; id byte 0x5E at a height of 1 or more (fcomp test 41h jp: NaN not) or 0x3B: mode 12; speed = the first
  * template's definition +8; each pair (signed template index, signed delay; count +0x10 re-read each pass) → 0x42a370 */
@@ -542,8 +560,6 @@ void xx_target_init(gxx *x, void *actor)
     FXM(float, x, 0x168) = xf32((long double)random_f() * TWO_PI);
 }
 
-#else
-static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #endif
 /* FUN_0042fff0 / YSF_00417080: a segment query (0x429160's sibling; GoXx's attack area) — the head from a along d (dwords), unit / ud / len
  * 0 and the flags cleared; +0x30 a, +0x3C a + d (each a float), +0x48 f, +0x4C g, +0x50 h */

@@ -157,9 +157,15 @@ typedef struct geffect {                  /* GoEffect's fields its update uses *
     uint8_t check;                        /* +0x194 0x426e10 runs once (its id 0x9B spawns 0x4aaa60) */
     uint8_t attach;                       /* +0x195 1 / 2 the parent, 3 the player's position (its +0x380 as y) */
     uint8_t unk_196[2];
+#ifdef DE_GAME_YSF
+    int16_t id;                           /* +0x198; from here on the offsets are Ys VI's + 4 */
+    uint8_t unk_19a[2];
+    uint8_t checked;                      /* +0x19C */
+#else
     uint8_t id;                           /* +0x198 */
     uint8_t unk_199[2];
     uint8_t checked;                      /* +0x19B */
+#endif
     float rate, t;                        /* +0x19C t += rate × step: it moves from a to b, dying at 1 (rate 0: still) */
     float a[3], b[3];                     /* +0x1A4 / +0x1B0 */
     float speed;                          /* +0x1BC non-zero: dir = speed × the unit vector from the eye */
@@ -167,7 +173,11 @@ typedef struct geffect {                  /* GoEffect's fields its update uses *
 } geffect;
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(geffect, parent) == 0x164 && __builtin_offsetof(geffect, check) == 0x194, "geffect");
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(geffect, checked) == 0x19c && __builtin_offsetof(geffect, rate) == 0x1a0 && __builtin_offsetof(geffect, dir) == 0x1c4, "ysf geffect");
+#else
 _Static_assert(__builtin_offsetof(geffect, rate) == 0x19c && __builtin_offsetof(geffect, dir) == 0x1c0 && sizeof(geffect) == 0x1cc, "geffect");
+#endif
 #endif
 typedef struct geffect_calls {            /* the unported callee (rhost: a retail call gate) */
     void (*check_state)(geffect *e);      /* 0x42863c → 0x426e10 (thiscall) */

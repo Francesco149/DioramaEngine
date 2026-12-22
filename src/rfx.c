@@ -450,7 +450,9 @@ static uint8_t s_follow;
 static float s_subj[3];
 rsky_refs g_rsky = { &s_579ce0, &s_follow, s_subj, sky_cb };
 
+#endif
 static inline float sf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF
 
 /* FUN_004981a0: following the camera (and 0x579ce0 clear), the box moves to the camera's subject; with the layer-12 overlay
  * (or the scene's unk_2a8) it queues its draw on layer 5 — the sequence's key, 10000 × its squared distance to the eye
@@ -479,10 +481,11 @@ static void no_check(geffect *e) {}
 geffect_calls g_geffect_calls = { no_check };
 static gplayer *s_fx_player;
 gplayer *const *g_geffect_player = &s_fx_player;
+#endif
 
 static void effect_dies(geffect *e) { e->state |= 2; e->flags &= ~0x80u; }
 
-/* FUN_004284b0: dead unless alive; attached: its transform from its local one — × the parent (1), plus the parent's
+/* FUN_004284b0 / YSF_00411ae0: dead unless alive; attached: its transform from its local one — × the parent (1), plus the parent's
  * translation (2) or the player's position (3); moving: t += rate × step, dying at 1, the position a + (b − a) · t; the
  * one-time check; with a speed, dir = speed × the unit vector from the eye (vec3_normalize) */
 void effect_update(geffect *e)
@@ -523,7 +526,11 @@ void effect_update(geffect *e)
         e->xform._42 = sf32(((long double)e->b[1] - e->a[1]) * t + e->a[1]);
         e->xform._43 = sf32(((long double)e->b[2] - e->a[2]) * t + e->a[2]);
     }
+#ifdef DE_GAME_YSF
+    if (e->check && !e->checked) e->checked = 1;
+#else
     if (e->check && !e->checked) g_geffect_calls.check_state(e);
+#endif
     if (0.0f != e->speed) {
         e->dir[0] = sf32((long double)e->xform._41 - g_view->eye[0]);
         e->dir[1] = sf32((long double)e->xform._42 - g_view->eye[1]);
@@ -536,6 +543,7 @@ void effect_update(geffect *e)
     }
 }
 
+#ifndef DE_GAME_YSF
 static void popup_cb(drawrec *r, uint32_t arg) { popup_draw(r, (rpopup *)(uintptr_t)arg); }
 static uint8_t s_pp_paused, s_pp_whole, s_pp_follow;
 rpopup_refs g_rpopup = { &s_pp_paused, &s_pp_whole, &s_pp_follow, popup_cb };

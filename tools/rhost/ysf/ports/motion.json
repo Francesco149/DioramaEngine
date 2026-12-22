@@ -37,6 +37,9 @@
   "actor_sqrt": {"va": "0x405540", "args": ["eax"]}
  },
  "binds": {
+  "g_ymo_calls.attach": "port:yfx_attach_m",
+  "g_gmotobj_calls.fx_orbit": "port:fx_spawn",
+  "g_gmotobj_calls.fx_held": "port:fx_spawn",
   "g_ymot_calls.se_play": "port:gs_queue_play",
   "g_ymot_calls.se_load": "port:gs_effect_load",
   "g_ymot_calls.eq_step": "port:yitem_worn",
@@ -57,11 +60,8 @@
   "g_ymo_calls.blow": {"site": "0x4049b9", "in": "0x404740", "off": "0x54", "to": "0x4f34c0", "args": ["s0", "s1"]},
   "g_ymo_calls.aim": {"site": "0x4048e1", "in": "0x404740", "off": "0x54", "to": "0x4f4e90", "args": ["eax"]},
   "g_ymo_calls.sword": {"site": "0x404b74", "in": "0x404b60", "off": "0x2c", "to": "0x438630", "args": []},
-  "g_ymo_calls.attach": {"site": "0x404d46", "in": "0x404b60", "off": "0x2c", "to": "0x4119f0", "args": ["s0", "s1", "eax", "edx", "s2", "s3"]},
   "g_gmotobj_calls.aim_setup": {"site": "0x4048cd", "in": "0x404740", "off": "0x54", "to": "0x4f4ee0", "args": ["s0", "s1"]},
   "g_gmotobj_calls.tie_setup": {"site": "0x4047b9", "in": "0x404740", "off": "0x54", "to": "0x4f3140", "args": ["esi", "ecx"]},
-  "g_gmotobj_calls.fx_orbit": {"site": "0x404c75", "in": "0x404b60", "off": "0x2c", "to": "0x4107b0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"]},
-  "g_gmotobj_calls.fx_held": {"site": "0x404cfe", "in": "0x404b60", "off": "0x2c", "to": "0x4107b0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"]},
   "g_gmotobj_calls.shot": {"site": "0x4051bd", "in": "0x404f30", "off": "0x2c", "to": "0x4f5ee0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"]},
   "g_gmotion_calls.locus": {"site": "0x4035e3", "in": "0x403180", "off": "0x15c4", "to": "0x435be0", "args": ["-", "s0", "esi"]},
   "g_gmotion_calls.footstep": {"site": "0x4036ab", "in": "0x403180", "off": "0x15c4", "to": "0x430970", "args": ["esi", "eax"]},

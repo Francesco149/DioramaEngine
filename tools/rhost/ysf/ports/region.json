@@ -46,6 +46,7 @@
   "box_order": {"va": "0x50a320", "args": ["ecx"]}
  },
  "binds": {
+  "g_yregion_calls.fx_end_owned": "port:yfx_end_owned",
   "g_zfar2": "0x596104",
   "g_rview.up": "0x590ef8",
   "g_rview.ofs_on": "0x5c428c",
@@ -81,7 +82,6 @@
   "g_yregion.rush_at": "0x5c5cb0"
  },
  "gates": {
-  "g_yregion_calls.fx_end_owned": {"site": "0x41f65d", "in": "0x41f540", "off": "0x4c", "to": "0x411d00", "args": ["s0"]},
   "g_yregion_calls.script_new": {"site": "0x41f861", "in": "0x41f740", "off": "0x84", "to": "0x4b60a0", "args": ["s0"]},
   "g_yregion_calls.script_lock": {"site": "0x41f8aa", "in": "0x41f740", "off": "0x84", "to": "0x4ba300", "args": ["eax", "edi"]},
   "g_yregion_calls.actor_kill": {"site": "0x41f66c", "in": "0x41f540", "off": "0x4c", "to": "0x42d6e0", "args": ["eax"]}
