@@ -1587,6 +1587,9 @@ hooks:
         rh_scrub_before_install();                    /* retail call sites the port's gates mirror */
     }
     rh_scrub_iat();                                   /* last: wraps every IAT slot incl. our overrides */
+#ifdef DE_GAME_YSF
+    rh_hooks_late();                                  /* the port's binds: the IAT slots as retail will read them */
+#endif
     if (O.trace && !O.frames) O.frames = rh_trace_last_frame() + O.tail;
     if (O.serve) {
         if (!O.headless) rh_fatal("--serve needs --headless (savestates)");

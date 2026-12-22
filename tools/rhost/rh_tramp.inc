@@ -1,5 +1,5 @@
-/* rh_tramp.inc — the hook table's types, the stack-neutral trampoline and the plain retail call gate: shared by Ys VI's glue
- * (rh_hooks.c, whose head explains all three) and Felghana's (rh_hooks_ysf.c). The includer defines the table `H[]`. */
+/* rh_tramp.inc — the hook table's types, the stack-neutral trampoline and the plain retail call gate of Ys VI's glue
+ * (rh_hooks.c, whose head explains all three; it defines the table `H[]`). Felghana's core is its own: tools/rhost/ysf/hooks.c. */
 typedef struct hframe hframe;
 typedef struct {
     const char *name; uint32_t va;

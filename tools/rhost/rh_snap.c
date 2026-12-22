@@ -50,7 +50,7 @@ static uint32_t slab_new(void)
 {
     if (!g_nfree) {
         if (g_nchunk >= MAX_CHUNKS || g_nchunk * CHUNK_SLABS >= g_slab_cap) return 0;
-        uint8_t *c = VirtualAlloc(NULL, CHUNK_SLABS * PGSZ, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        uint8_t *c = VirtualAlloc(NULL, CHUNK_SLABS * PGSZ, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!c) return 0;
         g_chunk[g_nchunk] = c; g_ref[g_nchunk] = calloc(CHUNK_SLABS, sizeof(uint16_t));
         if (g_capfree < (g_nchunk + 1) * CHUNK_SLABS) { g_capfree = (g_nchunk + 1) * CHUNK_SLABS; g_free = realloc(g_free, g_capfree * 4); }
@@ -384,7 +384,7 @@ static int base_room(size_t npages)
     uint32_t need = (uint32_t)((npages + BCHUNK / PGSZ - 1) / (BCHUNK / PGSZ));
     if (need > MAX_BCHUNK) return 0;
     while (g_nbchunk < need) {
-        uint8_t *c = VirtualAlloc(NULL, BCHUNK, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        uint8_t *c = VirtualAlloc(NULL, BCHUNK, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!c) return 0;
         g_bchunk[g_nbchunk++] = c; g_basesz += BCHUNK;
     }
@@ -401,9 +401,9 @@ int rh_snap_anchor(void)
     static uint32_t r[MAXR][2];
     if (!O.headless) { rh_log("snap: savestates need --headless (device state must live in the DEV region)\n"); return -1; }
     if (!g_pst) {
-        g_pst = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        g_gone = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        g_base = VirtualAlloc(NULL, NPG * sizeof *g_base, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        g_pst = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
+        g_gone = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
+        g_base = VirtualAlloc(NULL, NPG * sizeof *g_base, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         g_snap = calloc(MAX_SNAP, sizeof *g_snap);
         if (!g_pst || !g_gone || !g_base || !g_snap) rh_fatal("rh_snap: tables");
         AddVectoredExceptionHandler(1, snap_veh);
@@ -459,6 +459,12 @@ int rh_snap_anchor(void)
 }
 int rh_snap_kept(void) { return g_last_kept; }
 
+/* the shadow's savestates (tools/rhost/ysf/hooks.c), taken and put back in the middle of a call: no stack, no fiber context, no
+ * hook frames — the caller is running on them */
+static int g_mem_only;
+static int blk_skipped(int i) { return g_mem_only && !strncmp(g_blk[i].name, "hook_", 5); }
+static int mod_skipped(int m) { return g_mem_only && !strcmp(g_mod[m].name, "fibers"); }
+int rh_snap_live(void) { return g_live_snaps; }
 int rh_snap_take(void)
 {
     if (!g_anchored) return 0;
@@ -488,8 +494,8 @@ int rh_snap_take(void)
     s->host = malloc(g_blk_total ? g_blk_total : 1);
     size_t o = 0;
     for (int i = 0; i < g_nblk; i++) { memcpy(s->host + o, g_blk[i].p, g_blk[i].n); o += g_blk[i].n; }
-    for (int m = 0; m < g_nmod; m++) s->mod[m] = g_mod[m].save();
-    uint32_t sp[MAX_STK][2]; int ns = stack_spans(sp, MAX_STK);
+    for (int m = 0; m < g_nmod; m++) if (!mod_skipped(m)) s->mod[m] = g_mod[m].save();
+    uint32_t sp[MAX_STK][2]; int ns = g_mem_only ? 0 : stack_spans(sp, MAX_STK);
     for (int k = 0; k < ns; k++) {
         uint32_t lo = scan_lo(sp[k][0], sp[k][1]);
         s->stk[k].lo = lo; s->stk[k].hi = sp[k][1];
@@ -522,9 +528,9 @@ int rh_snap_restore(int id)
         memcpy((void *)(uintptr_t)(pg << 12), h == H_ZERO ? g_zero : slab_ptr(h - 1), PGSZ);
     }
     size_t o = 0;
-    for (int i = 0; i < g_nblk; i++) { memcpy(g_blk[i].p, s->host + o, g_blk[i].n); o += g_blk[i].n; }
-    for (int m = 0; m < g_nmod; m++) g_mod[m].restore(s->mod[m]);
-    uint32_t sp[MAX_STK][2]; int ns = stack_spans(sp, MAX_STK);
+    for (int i = 0; i < g_nblk; i++) { if (!blk_skipped(i)) memcpy(g_blk[i].p, s->host + o, g_blk[i].n); o += g_blk[i].n; }
+    for (int m = 0; m < g_nmod; m++) if (!mod_skipped(m)) g_mod[m].restore(s->mod[m]);
+    uint32_t sp[MAX_STK][2]; int ns = g_mem_only ? 0 : stack_spans(sp, MAX_STK);
     if (ns != s->nstk) rh_fatal("rh_snap: %d stack spans now, %d in the savestate", ns, s->nstk);
     for (int k = 0; k < ns; k++) {   /* the savestate's live part, and zeros down to wherever the current dirt ends */
         uint32_t now = scan_lo(sp[k][0], sp[k][1]);
@@ -559,6 +565,15 @@ long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint
                 if (was[k] != now[k] && base + k * 4 >= lo && base + k * 4 < hi) { n++; if (cb) cb(base + k * 4, was[k], now[k], u); }
         }
     return n;
+}
+int rh_snap_take_mem(void) { g_mem_only = 1; int r = rh_snap_take(); g_mem_only = 0; return r; }
+int rh_snap_restore_mem(int id) { g_mem_only = 1; int r = rh_snap_restore(id); g_mem_only = 0; return r; }
+/* the registered host variables that differ from savestate ID */
+void rh_snap_host_diff(int id, void (*cb)(const char *name, void *u), void *u)
+{
+    const snap_t *s = g_snap[id];
+    size_t o = 0;
+    for (int i = 0; i < g_nblk; i++) { if (strncmp(g_blk[i].name, "hook_", 5) && memcmp(g_blk[i].p, s->host + o, g_blk[i].n)) cb(g_blk[i].name, u); o += g_blk[i].n; }
 }
 int rh_snap_frame(int id) { return id > 0 && id < MAX_SNAP && g_snap && g_snap[id] ? (int)g_snap[id]->frame : -1; }
 int rh_snap_anchored(void) { return g_anchored; }

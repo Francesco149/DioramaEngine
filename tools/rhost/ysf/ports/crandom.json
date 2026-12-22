@@ -1,0 +1,12 @@
+{
+ "title": "the random generator (MT, N = 351)",
+ "sources": ["crandom"],
+ "headers": ["crandom.h"],
+ "functions": {
+  "crandom_reload": {"va": "0x405640", "args": [], "ret": "void", "call": "crandom_reload(g_crandom)", "note": "retail's works on its one static object"},
+  "random_u32": {"va": "0x4058e0", "args": []},
+  "random_range": {"va": "0x405960", "args": ["s0", "s1"]},
+  "random_discard": {"va": "0x50a390", "args": ["eax"]}
+ },
+ "binds": {"g_crandom": "0x601540"}
+}

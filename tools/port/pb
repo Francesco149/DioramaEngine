@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""pb — the port bench for Felghana (docs/plans/ysf-porting.md: the page to read first).
+
+  tools/port/pb twins MODULE|FILE.c        the Felghana functions whose Ys VI twin a port file holds, with their ABI
+  tools/port/pb rows VA|NAME..             registry rows from the disassembly: arguments, result, pops; its call sites (gates: site, to, off)
+  tools/port/pb members g_x_calls          a C object's members, their prototypes, what each is bound to
+  tools/port/pb find VA                    a Ys VI address (data or code) → Felghana's, with the votes (a lead)
+  tools/port/pb check [MODULE..]           static checks against the disassembly and the exe (no run, no build)
+  tools/port/pb build                      the Felghana host with every module, on the farm
+  tools/port/pb shadow MODULE.. [--only RE] [--frames N] [--every N]    the module's functions against retail, call by call
+  tools/port/pb hybrid [MODULE..] [--only RE] [--frames N]              retail with every ported function (or those) replaced = pure retail
+
+Runs are the farm's (tools/farm/farm.py, wine, headless) over tests/scenarios-ysf; exit 0 = proven, 1 = not. Longer than ~3 min:
+tools/job run -- tools/port/pb … . The build must be the current tree's: shadow / hybrid build first unless --no-build.
+"""
+import argparse
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+os.environ["DE_ED"] = "ysf"
+sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "rhost", "ysf"), os.path.join(ROOT, "tools", "rhost"), os.path.join(ROOT, "tools", "farm"), os.path.join(ROOT, "tools", "xgame")]
+EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
+EXE = os.path.join(ROOT, "build", "rhost-ysf", "rhost.exe")
+END = ("frame", "mt", "rng", "state_sem", "d3d")
+
+
+# ---- runs ------------------------------------------------------------------------------------------------------------
+def build(a=None):
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools/farm/farm.py"), "build"], cwd=ROOT, capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    bad = [l for l in out.splitlines() if re.search(r"\berror\b|undefined reference|portreg:|multiple definition|cannot map|farm:", l)]
+    if p.returncode:
+        for l in dict.fromkeys(bad):
+            m = re.search(r"undefined reference to `_*(__rva_(0x[0-9a-f]+)|\w+)'", l)
+            print("  " + (f"table {m[2]} has no Felghana address: add it to the module's \"tables\" (pb find {m[2]})   {l.split(':')[0]}" if m and m[2] else l))
+        sys.exit("pb: build failed" + ("" if bad else "\n" + out[-3000:]))
+    warn = [l for l in out.splitlines() if "warning:" in l]
+    for l in dict.fromkeys(warn):
+        print("  " + l)
+    print(next((l for l in out.splitlines() if l.startswith("built ")), "built"))
+
+
+def runs(hook, only, frames, tag):
+    """{scenario: (rhost.log's lines, RESULT fields, directory)}"""
+    import farm
+    import rhost
+    rhost.BUILD = os.path.dirname(EXE)
+    names = [n for n in rhost.all_scenarios() if re.search(only or ".", n)]
+    boot = [("boot", None, None, None)] if only == "boot" else []
+    names = [] if boot else names
+    if not names and not boot:
+        sys.exit(f"pb: no scenario matches {only!r}")
+    ns = argparse.Namespace(jobs=1, coverage_file=None, shot_at=None, shot_every=None, edition=None, frames=frames or (3000 if boot else None), hook=hook, dump_at=None, d3d=True,
+                            extra="--headless", standalone=False, funcs_file=None)
+    _, bdir = rhost.make_batch(ns, boot + (rhost.resolve_runs(names) if names else []), tag)
+    farm.run_batch(bdir, EXE, 6, 3600, quiet=True)
+    out = {}
+    for n in ["boot"] * bool(boot) + names:
+        p = os.path.join(bdir, n, "rhost.log")
+        lines = open(p, errors="replace").read().splitlines() if os.path.exists(p) else []
+        r = [l for l in lines if l.startswith("RESULT ")][-1:]
+        out[n] = (lines, dict(kv.split("=", 1) for kv in r[0].split()[1:] if "=" in kv) if r else {}, os.path.join(bdir, n))
+    return out
+
+
+def trouble(lines):
+    return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|STALL|MessageBox", l)]
+
+
+def end(r):
+    return " ".join(f"{k}={r.get(k)}" for k in ("status",) + END)
+
+
+def shadow(a):
+    import portreg
+    mods = portreg.modules(a.module)
+    if not mods or len(mods) != len(set(a.module)):
+        sys.exit(f"pb: no such module among {a.module} (tools/rhost/ysf/ports)")
+    if not a.no_build:
+        build()
+    fns = [f for m in mods for f in m.functions]
+    res = runs(",".join(f"shadow:{m.name}.*" + (f"@{a.every}" if a.every else "") for m in mods), a.only, a.frames, "pb-shadow")
+    tot, bad = {f.name: [0, 0, 0, 0, 0, ""] for f in fns}, 0
+    for n, (lines, r, d) in res.items():
+        print(f"{n}: {end(r)}   {d}")
+        for l in trouble(lines):
+            print("  " + l)
+        bad += r.get("status") not in ("ok", "exit") or bool(trouble(lines))
+        for l in lines:
+            m = re.match(r"hook-result shadow (\w+) calls=(\d+) diverge=(\d+) skipped=(\d+) compared=(\d+) results=(\d+)(.*)", l)
+            if m and m[1] in tot:
+                t = tot[m[1]]
+                for k in range(5):
+                    t[k] += int(m[2 + k])
+                t[5] = t[5] or m[7].strip()
+    never = []
+    print(f"{'function':28s} {'calls':>9s} {'compared':>9s} {'results':>9s} {'skipped':>8s} {'diverged':>8s}")
+    for f in fns:
+        c, dv, sk, co, rs, why = tot[f.name]
+        if not co and not f.no_shadow:
+            never.append(f.name)
+        print(f"{f.name:28s} {c:9d} {co:9d} {rs:9d} {sk:8d} {dv:8d}  {why}")
+        bad += dv > 0
+    print(f"SHADOW {'FAIL' if bad else 'PASS'}: {len(fns)} functions, {sum(t[0] for t in tot.values())} calls, {sum(t[3] for t in tot.values())} compared in full, "
+          f"{sum(t[1] for t in tot.values())} divergences" + (f"; never compared: {', '.join(never)}" if never else ""))
+    return 1 if bad else 0
+
+
+def hybrid(a):
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+    if not a.no_build:
+        build()
+    hook = ",".join(f"replace:{m}.*" for m in a.module) or "replace:*"
+    with ThreadPoolExecutor(2) as ex:
+        p = ex.submit(runs, None, a.only, a.frames, "pb-pure")
+        time.sleep(1.5)
+        h = ex.submit(runs, hook, a.only, a.frames, "pb-hybrid")
+        pure, hyb = p.result(), h.result()
+    bad, calls = 0, {}
+    for n, (lines, r, d) in hyb.items():
+        pr = pure[n][1]
+        same = r.get("status") in ("ok", "exit") and pr.get("status") == r.get("status") and all(r.get(k) == pr.get(k) for k in END)
+        ref = os.path.join(ROOT, "tests", "scenarios-ysf", n, "expected.json")
+        exp = json.load(open(ref)) if os.path.exists(ref) and not a.frames else {}
+        off = [k for k, v in exp.items() if k in END and str(pr.get(k)) != str(v)]
+        print(f"{n}: {'SAME' if same else 'DIFFERENT'}{f' — but the pure run is not expected.json ({off})' if off else ''}\n  pure   {end(pr)}\n  hybrid {end(r)}   {d}")
+        for l in trouble(lines):
+            print("  " + l)
+        bad += not same or bool(trouble(lines)) or bool(off)
+        for l in lines:
+            m = re.match(r"hook-result replace (\w+) calls=(\d+)", l)
+            if m:
+                calls[m[1]] = calls.get(m[1], 0) + int(m[2])
+            if l.startswith("hook-note"):
+                print("  " + l)
+    idle = [k for k, v in calls.items() if not v]
+    print(f"HYBRID {'FAIL' if bad else 'PASS'}: {len(calls)} functions replaced, {sum(calls.values())} calls, {len(hyb)} scenario(s)" + (f"; never called: {', '.join(idle)}" if idle else ""))
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = ap.add_subparsers(dest="c", required=True)
+    s.add_parser("build").set_defaults(f=build)
+    for n, f, nargs in (("shadow", shadow, "+"), ("hybrid", hybrid, "*")):
+        p = s.add_parser(n)
+        p.add_argument("module", nargs=nargs)
+        p.add_argument("--only", help="scenarios matching this expression (boot = no input)")
+        p.add_argument("--frames", type=int)
+        p.add_argument("--no-build", action="store_true")
+        if n == "shadow":
+            p.add_argument("--every", type=int, help="compare every Nth call (default: thinning)")
+        p.set_defaults(f=f)
+    try:
+        import static
+        static.commands(s)
+    except ImportError as e:
+        print(f"pb: rows / check are not available ({e})", file=sys.stderr)
+    a = ap.parse_args()
+    sys.exit(a.f(a) or 0)
+
+
+if __name__ == "__main__":
+    main()

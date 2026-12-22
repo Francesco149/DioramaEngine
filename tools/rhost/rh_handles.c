@@ -164,8 +164,26 @@ int rh_config_shot(void)
     UnmapViewOfFile(v);
     return 1;
 }
+#ifdef DE_GAME_YSF
+/* Felghana maps one archive (release\data_us.na, 24 MB; data.na's 910 MB do not fit) and keeps the address in its state (0x601ec4): the lowest
+ * free one, which moves with whatever the host allocated before (a shadow's savestates). Its place is held from the start. */
+#define VIEW_AT ((void *)(uintptr_t)0x025f0000u)
+static int g_view_held;
+static void view_hold(void) { g_view_held = VirtualAlloc(VIEW_AT, 0x1800000, MEM_RESERVE, PAGE_NOACCESS) == VIEW_AT; if (!g_view_held) rh_log("rh_handles: the archive view's place is taken\n"); }
+static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
+{
+    if (g_view_held) {
+        VirtualFree(VIEW_AT, 0, MEM_RELEASE); g_view_held = 0;
+        void *v = MapViewOfFileEx(real_of(m), acc, hi, lo, n, VIEW_AT);
+        if (v) return v;
+        view_hold();
+    }
+    return MapViewOfFile(real_of(m), acc, hi, lo, n);
+}
+#else
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
 { return MapViewOfFile(real_of(m), acc, hi, lo, n); }
+#endif
 /* --headless (savestates): a disk file is closed for real (a restore reopens it: rh_snap module below); any other
  * kernel object (mappings, events, thread handles) stays open — a restore to before its close must find it (they leak
  * until exit; the fake numbering stays retail's) */
@@ -231,6 +249,9 @@ void rh_handles_install(void)
     iat_try("ReleaseMutex", h_ReleaseMutex);
     iat_try("CreateFileMappingA", h_CreateFileMappingA);
     iat_try("MapViewOfFile", h_MapViewOfFile);
+#ifdef DE_GAME_YSF
+    view_hold();
+#endif
     iat_try("CloseHandle", h_CloseHandle);
     iat_try("ReadFile", h_ReadFile);
     iat_try("WriteFile", h_WriteFile);

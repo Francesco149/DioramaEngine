@@ -1,0 +1,17 @@
+{
+ "title": "what every module leans on: the OS calls and heap retail shares (sysapi), the CRT's errno",
+ "sources": ["sysapi"],
+ "needs": ["crt", "crtm", "mbcs"],
+ "headers": ["sysapi.h", "crtm.h"],
+ "binds": {
+  "g_sys.timeGetTime": "iat:timeGetTime",
+  "g_sys.QueryPerformanceCounter": "iat:QueryPerformanceCounter",
+  "g_sys.QueryPerformanceFrequency": "iat:QueryPerformanceFrequency",
+  "g_sys.new_arr": "0x52eead",
+  "g_sys.delete_arr": "0x52efaf",
+  "g_sys.SleepEx": "iat:SleepEx",
+  "g_sys.control87": "0x52f7c0",
+  "g_sys.GetCursorPos": "iat:GetCursorPos",
+  "g_crtm_errno": "0x534c5c"
+ }
+}

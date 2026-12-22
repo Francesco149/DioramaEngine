@@ -36,15 +36,22 @@ if [ ! -s "$DLIB9" ]; then
       i686-w64-mingw32-nm "$IMPLIB9" | awk '$2 == "T" && $3 ~ /^_[A-Z]/ { print substr($3, 2) }' | sort -u; } > "$B/d3d9.def"
     i686-w64-mingw32-dlltool -k -d "$B/d3d9.def" -y "$DLIB9"
 fi
-if [ "$ED" = ysf ]; then   # the core alone: no port object (Ys VI's glue rh_hooks.c, its CRT check rh_crt.c and the product stay out)
-    HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace rh_hooks_ysf rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
+if [ "$ED" = ysf ]; then   # Felghana: the core + tools/rhost/ysf/hooks.c + the port modules its registry names (ysf/ports/*.json)
+    python3 "$H/ysf/portreg.py" gen "$B"
+    HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace ysf/hooks rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
               rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa)
-    HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type -DDE_GAME_YSF ${RHOST_CFLAGS:-} -I"$S" -I"$H")
-    HOST_C=(); for f in "${HOST_SRC[@]}"; do HOST_C+=("$H/$f.c"); done
-    $CC "${HFLAGS[@]}" "${LDF[@]}" -o "$B/rhost.exe" "${HOST_C[@]}" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
+    HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type -DDE_GAME_YSF ${RHOST_CFLAGS:-} -I"$S" -I"$H" -I"$B")
+    mkdir -p "$B/o"; rm -f "$B"/o/*.o
+    J=$(nproc)
+    # sections: a linked source brings functions no module uses yet; the linker drops them with what they would need
+    xargs -a "$B/sources.txt" -P "$J" -I{} bash -c 'o=$1/o/port_$(echo "$2" | tr / _).o; shift 2; "$@" -c -o "$o" "'"$S"'/{}.c"' _ "$B" {} \
+        $CC "${PORT_FLAGS[@]}" -DDE_GAME_YSF -ffunction-sections -fdata-sections -I"$S"
+    printf '%s\n' "${HOST_SRC[@]}" | xargs -P "$J" -I{} bash -c 'o=$1/o/host_$(echo "$2" | tr / _).o; shift 2; "$@" -c -o "$o" "'"$H"'/{}.c"' _ "$B" {} $CC "${HFLAGS[@]}"
+    $CC -c -o "$B/o/rva.o" "$B/rva.s"   # rhost.o first: its .bss starts with the hole retail maps into
+    $CC "${LDF[@]}" -Wl,--gc-sections -Wl,-Map,"$B/rhost.map" -o "$B/rhost.exe" "$B/o/host_rhost.o" $(ls "$B"/o/*.o | grep -v /host_rhost.o) "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
     HOLE=$(i686-w64-mingw32-nm "$B/rhost.exe" | awk '$3=="_g_retail_hole"{print $1}')
     if (( 0x$HOLE > 0x400000 )); then echo "rhost.exe: .text/.data reach past 0x400000 (hole at 0x$HOLE): retail cannot map" >&2; exit 1; fi
-    echo "built $B/rhost.exe (Felghana)"
+    echo "built $B/rhost.exe (Felghana: $(wc -l < "$B/sources.txt") port sources, $(grep -c '^    { .name' "$B/port_rows.inc") functions)"
     exit 0
 fi
 PORT_OBJS=()

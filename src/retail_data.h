@@ -10,6 +10,8 @@
  *   RETAIL_STATIC_PTRS / RETAIL_GLOBAL_PTRS(0x56a150, const D3DVERTEXELEMENT9 *const, rs_decl_elems, [15]) = { s_decl0, … };
  *       a table of pointers to RETAIL_* tables, retail's own at the VA: under DIORAMA_RHOST its entries are those tables' VAs,
  *       which retail's holds too; the host builds' literal points at their own copies (no registry entry: never byte-equal)
+ * The VA is Ys VI's. Felghana's build (DE_GAME_YSF) keeps the line as it is: its module's registry file maps it ("tables":
+ * {"0x5377d0": "0x58…"}, tools/rhost/ysf/portreg.py), a table with no mapping stops the link with its name.
  * File scope only (the host form declares the name twice around its registry entry).
  *
  * Host builds (src/Makefile build/diorama.exe, tests/: no retail image) get the literal definition, `static T name dims`
@@ -38,10 +40,16 @@
 #define RETAIL_STATIC_PART(va, from, to, T, name, dims) RETAIL_STATIC(va, T, name, dims)
 #define RETAIL_STATIC_PTRS(va, T, name, dims) RETAIL_STATIC(va, T, name, dims)
 #define RETAIL_GLOBAL_PTRS(va, T, name, dims) RETAIL_GLOBAL(va, T, name, dims)
+#ifdef DE_GAME_YSF   /* tools/rhost/ysf/portreg.py defines the name at Felghana's VA */
+#define RETAIL_GLOBAL(va, T, name, dims) \
+    extern T name dims; \
+    static T name##__rd dims __attribute__((unused))
+#else
 #define RETAIL_GLOBAL(va, T, name, dims) \
     __asm__(".globl " RD_STR(__USER_LABEL_PREFIX__) #name "\n\t.set " RD_STR(__USER_LABEL_PREFIX__) #name ", " #va); \
     extern T name dims; \
     static T name##__rd dims __attribute__((unused))
+#endif
 #else
 #if defined(_WIN32)
 /* the registry check_retail_tables.py reads: { va, our address, size } per table, in section .rtab */

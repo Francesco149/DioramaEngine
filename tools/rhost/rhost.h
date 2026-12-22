@@ -257,6 +257,8 @@ void rh_snap_selftest(void);
 const char *rh_snap_test_status(void);
 int rh_snap_anchor(void); int rh_snap_take(void); int rh_snap_restore(int id); void rh_snap_free(int id);
 void rh_snap_touch(const void *p, size_t n);
+int rh_snap_take_mem(void); int rh_snap_restore_mem(int id); int rh_snap_live(void);   /* mid-call: without the stacks / fibers / hook frames */
+void rh_snap_host_diff(int id, void (*cb)(const char *name, void *u), void *u);
 void rh_snap_stats(char *b, size_t n);
 int rh_snap_frame(int id); int rh_snap_anchored(void); uint32_t rh_snap_dirty(void);
 long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u);
@@ -285,6 +287,7 @@ uint64_t rh_scrub_pages(void);
 
 /* rh_hooks.c */
 void rh_hooks_install(void);
+void rh_hooks_late(void);             /* Felghana (ysf/hooks.c): binds, after every IAT wrapper */
 /* rh_sa.c — --standalone / --standalone-survey */
 void rh_sa_thunk(uint32_t va, void *to, const char *name);   /* a 5-byte jmp at a hooked entry (standalone, survey) */
 void rh_sa_thunks_done(void);
