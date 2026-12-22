@@ -37,7 +37,7 @@ The CRT's own SSE2 test (`0x5019ec`, `cpuid` inline) reads one bit every SSE2 CP
 **Reference counting, measured** (`ref.*` probe lines): no binding call (`SetTexture`, `SetStreamSource`, `SetIndices`,
 `SetRenderTarget`, `SetDepthStencilSurface`, `SetVertexDeclaration`, `SetVertexShader`) changes the bound object's public
 count; a texture level surface counts through its texture (`GetSurfaceLevel`: texture 1 → 2, the surface's AddRef 3,
-Release 2). Lock pitch = round_up(width × bytes per pixel, 4) on all 118 distinct locks (`DEV_PITCH_ALIGN`).
+Release 2). The implicit back buffer / depth-stencil count 0 while retail holds none (§5). Lock pitch = round_up(width × bytes per pixel, 4) on all 118 distinct locks (`DEV_PITCH_ALIGN`).
 
 **Imports** (per-slot counters on the IAT scrub thunks): D3DX math ~250M (`D3DXMatrixMultiply` 77M,
 `…MultiplyTranspose` 35M, `D3DXVec4Normalize` / `Vec4Transform` 22M each, `MatrixTranspose` 18M, scaling /
@@ -109,3 +109,36 @@ DirectShow call changes the x87 word on the Windows box (probe: every scrub-afte
 - **Command server** (`rh_serve.c`, `--serve PORT`): OpenSummoners' protocol; the key mask = 32 keys (rh_serve.c KEYMAP:
   the default bindings + every key the human recordings pressed); `rng` = CRandom's index ⊕ the state word it points at.
   Under wine: run 300 → snap → run 320 → restore → the same 320 → the same FULL hash.
+
+## 5. The farm = the Windows box (`--target farm`, 2026-12-22)
+
+wine on another CPU answers these otherwise; each reaches retail state or the D3D stream, so each is the box's:
+
+| what | retail reads it through | pin |
+|---|---|---|
+| `RSQRTSS` / `RCPSS` / `RCPPS` (26 sites of `d3dx9_43.dll`): AMD ≠ Intel low bits | D3DX math | `rh_cpu.c` + `rh_recip_ref.h` (the 5900X's tables; emulation = instruction on all 2^32 inputs); 80-bit `FSINCOS` / `FPATAN` / … differ too, seen nowhere in state |
+| `d3dx9_43.dll`, its 11 `msvcrt` `_CI*` imports | `D3DXQuaternionSlerp`, … | Microsoft's DLLs staged by `farm.py` (`msvcrt_ref.dll`; wine's: 1–2 ulp) |
+| the CRT's FLS index | `__flsindex` | slots held: 6 |
+| `GetTextMetricsA`, `GetGlyphOutlineA` | the glyph textures | `--glyphs` (`rhost.py glyphs`, recorded on the box); `glyph_miss=N` fails `--check` |
+| `GetLocaleInfoA` | the CRT's locale strings | `rh_locale_ref.h` |
+| desktop 1920×1080, work area 1920×1040, frame 3 px / caption 23 px | cursor scale `0x434e80`, window origin | `GetSystemMetrics`, `SystemParametersInfoA`, `AdjustWindowRectEx`, `GetClientRect`, `GetWindowRect` (rhost.c) |
+| the X screen | wine's max track size | Xvfb 1920×1080 (`remote.sh`): on 1280×1024 the 1280×1024 window got a 1007-high client — `field-combat-5x4`, `0x578c68` (cursor scale y) 1.01688, not 1.0 |
+| processor count 24; `SpinCount` `0x020007d0`; `DeleteCriticalSection` zeroes | `0x5e6bfe`; `0x5dd700` + a heap CS | `rhost.c` |
+
+**Framed or not is the client rectangle's say** (`window-modes`, block `0x578000`): `SetWindowLongA(WS_POPUP)` recalculates
+no frame, so a box's `GetClientRect` still answers 640×480 inside the 646×509 window. The pinned one first derived the
+frame from the style: cursor scale 640/646, 480/509 on Windows and farm alike — the expectation (blessed before the pin)
+caught it. It now replaces the host's frame only where the host's client rectangle is framed.
+
+**The device-loss family was not a driver property** (`device-lost`, `-ark`, `-galba`, `-lanaluna`, `-ta`,
+`boss-rush-lost`, `focus-lost`: headless ≠ real device in `state_sem` and the D3D stream, Windows and farm alike). The
+device's implicit surfaces have public count 0: retail's `0x4daa60` releases what `GetRenderTarget` /
+`GetDepthStencilSurface` handed it, a real device answers 0 (the proxy is freed, the next resource takes its slot), the
+fake answered 1 — from the reset on, every new resource sat at another proxy address (the draw-list sort keys on them).
+Implicit objects now start at 0, 0 does not end them, `Reset` drops them. No second expectation: `expected.json` (real
+device) holds headless. The two headless-only scenarios that reset (`window-modes`, `window-close`: `{"headless": true}`)
+had been blessed with the old fake: re-blessed; without that line on the real device, `window-close` = the new state and
+D3D stream, `window-modes` = the new ones up to f2500 (3 resets; state at f2400 too — past it a real `Reset` under the
+simulated loss answers `0x88760868`, so it stays headless). Method: `rhost.py diff` (only `det-ptr` words) → `--d3d-log` of both (same serials, another
+`sp[1]`) → a log line per proxy release / free.
+

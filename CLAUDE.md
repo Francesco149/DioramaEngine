@@ -91,7 +91,8 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
 - **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8] [--kb] [--fresh]`;
   one function: `python3 tools/ida/show.py <va|name> [--asm|--raw|--xrefs]` (`--raw`: objdump of the exe's bytes).
 - **rhost:** `python3 tools/rhost/rhost.py boot|run|det|verify|corpus|record|coverage|diff`
-  (auto build + stage; results in `$DIORAMA_EPHE/rhost-runs/`). Gates: `det boot -n 3`
+  (auto build + stage; results in `$DIORAMA_EPHE/rhost-runs/`). `--target farm`: the same on wine (ampere), same
+  `expected.json` (README §Target farm) — prefer it to the Windows box. Gates: `det boot -n 3`
   (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
 - **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
   `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).

@@ -41,7 +41,9 @@ python3 tools/rhost/rhost.py corpus --check --target farm
 python3 tools/rhost/rhost.py corpus --check --standalone --target farm --no-record
 ```
 
-`record`, `port`, `standalone-play`, `glyphs`, `--bless` of the reference stay on Windows. What it needs, none of it
+Headless equals the real device's `expected.json` (device loss and window modes included): a farm-only difference is a
+host property to pin, never a second expectation. `record`, `port`, `standalone-play`, `glyphs`, `--bless` of the
+reference stay on Windows. What it needs, none of it
 committed (`$DIORAMA_EPHE/`):
 - `exe/d3dx9_43.dll`, `exe/msvcrt.dll`: the box's `C:\Windows\SysWOW64` copies (sha256 pinned in `farm.py`);
 - `glyphs/dx9.glyphs`: `rhost.py glyphs` (one boot on Windows, ~6 min, 240 MB): every character × every `<scale:>`
@@ -49,6 +51,8 @@ committed (`$DIORAMA_EPHE/`):
   20 × backbuffer height / 480). A run that asks for anything else reports `glyph_miss=N` and fails `corpus --check`.
 
 - `glyphs/ysf.glyphs`: Felghana's (§Editions).
+
+The X screen is the box's desktop (Xvfb `:91`, 1920×1080, own wine prefix `prefix-1080`; `remote.sh`).
 
 Pinned host values (`rh_recip_ref.h`, `rh_locale_ref.h`, `rhost.c`) and why: `docs/findings/headless-devices.md` §5.
 Re-record when the box's Windows changes them: `boot --extra=--cpu-probe --fetch cpu_probe.txt --fetch recip_ref.h`,
