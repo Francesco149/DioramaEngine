@@ -982,3 +982,8 @@ a later mesh's counts only when its push is shorter than the one before it, inde
 
 `0x42a870`: with the back buffer's 32-bit flag (`0x59613c`) `sprintf(dir, "%sz_", "data\menu\icon\")`, then (`0x42a904`) the plain name's 16 bytes, NUL included, over it:
 the `z_` icons are never named (Ys VI has the plain copy in the other branch).
+
+## 95. Felghana: the SSTP address is no address
+
+`0x406090` (engine_ini, with SSTPEnable and a "sakura" / "ssp" mutex): the dword 0x2649 goes over the sockaddr's family and port (family 9801, port 0), and the text "127.0.0.1"
+with its NUL is copied where the four address bytes belong (0x593274). Nothing can be connected with it.

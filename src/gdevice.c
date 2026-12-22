@@ -330,15 +330,19 @@ uint8_t eng_mode_set(uint8_t windowed)
     return swap_btn_poll();
 }
 
+#endif
 /* FUN_004d3c20: GetSystemMetrics(SM_SWAPBUTTON) != 0 → 0x5db138 */
 uint8_t swap_btn_poll(void)
 {
+#ifdef DE_GAME_YSF
+    const uint8_t v = g_gboot_calls.swap_buttons(SM_SWAPBUTTON) != 0;
+#else
     const uint8_t v = g_gdevice_calls.swap_buttons(SM_SWAPBUTTON) != 0;
+#endif
     *(uint8_t *)g_rinput.swap_btn = v;
     return v;
 }
 
-#endif
 
 /* FUN_004d8560 / YSF_00513fd0: the shaders released; cfg.windowed ← windowed (the old kept); the mode −1; a fresh enumeration validates
  * the config into the present parameters (0x4d8100); Reset. Done: the style — popup (0x90000000) fullscreen; windowed the

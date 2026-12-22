@@ -31,6 +31,7 @@
 #include "rtext.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: mat_rot_y */
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword (the values here fit) */
 static inline uint32_t trunc64(long double x) { return (uint32_t)(int64_t)x; }
@@ -1165,7 +1166,8 @@ gxx *xx_sub30_setup(gxx *x, const void *const *spec)
     return x;
 }
 
-/* FUN_00420050: the y rotation by a (fcos / fsin of the float: 0x41f720 / 0x41f710, each kept a float) */
+#endif
+/* FUN_00420050 / YSF_0040aeb0: the y rotation by a (fcos / fsin of the float: 0x41f720 / 0x41f710, each kept a float) */
 void mat_rot_y(float *m, float a)
 {
     const float c = xf32(x87_fcos(a));
@@ -1187,3 +1189,6 @@ void mat_rot_y(float *m, float a)
     m[10] = c;
     m[15] = 1.0f;
 }
+#ifndef DE_GAME_YSF
+
+#endif

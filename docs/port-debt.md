@@ -77,7 +77,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `crt-stdio-write` | stub | `0x500462` | src/crt_stdio.c:31 | the | _flsbuf / _write: callers are fprintf (0x408180's Galaxy catch, the Steam / Galaxy glue — DLLs hidden in the product), printf (0x4074a0: crash only) and sprintf's string FILE (count 0x7fffffff: never flushes) |
 | c | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced | as crt-seh-start, for the sound thread: only an unhandled exception |
 | c | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) | the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1) |
-| c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:158 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
+| c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:170 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
 | c | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:125 | the achievements query (0x4bfc80), the | the achievements query (Steam / Galaxy only: hidden in the product), the heap touch 0x4cfc20 (NT 5 and older only); the viewport / scales / triangle-list blocks: the plain build only (rhost binds the ports) |
 | c | `credits-calls` | stub | `0x4c1230` | src/gcredits.c:51 | Steam's leaderboard upload (0x4c1230) is not ported — the port has no Steam (its | Steam's leaderboard upload at the credits' end: Steam only (hidden) |
 | c | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:63 | a kind past 3 makes retail read the .rdata after its tables; | a GoEmotion kind past 3: kinds come from fixed script data (0..3 only) |
@@ -96,7 +96,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); | a missing script file: never with the game's data |
 | c | `svm-calls` | stub | `0x4c03c0` | src/gscript_vm.c:820 | the interpreter's unported callee — Steam / Galaxy's stats report 0x4c03c0 (155 158 | the interpreter's Steam / Galaxy stats report (hidden; rhost: whited out) |
 | c | `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:400 | retail's EH frame frees the slot if GoMesh's constructor throws | GoMesh's constructor throwing (it never does) |
-| c | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:525 | a difficulty past 3 makes retail read the .rdata after its | difficulty past 3: never (0..2) |
+| c | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:526 | a difficulty past 3 makes retail read the .rdata after its | difficulty past 3: never (0..2) |
 | c | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:111 | a difficulty outside 0..2 makes retail read unrelated .rdata | difficulty outside 0..2: never |
 | c | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:99 | a difficulty past 2 makes retail read the | difficulty past 2: never |
 | c | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table | a model id ≥ 200: fixed data stays below |

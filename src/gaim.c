@@ -11,7 +11,7 @@
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
-/* FUN_0041f8a0 (push ebp; and esp,~0Fh; sub esp,8Ch): d = to − from (each a float); the axis c = d × v (c0 = d1·v2 − v1·d2,
+/* FUN_0041f8a0 / YSF_0040a9b0 (push ebp; and esp,~0Fh; sub esp,8Ch): d = to − from (each a float); the axis c = d × v (c0 = d1·v2 − v1·d2,
  * c1 = d2·v0 − d0·v2, c2 = d0·v1 − d1·v0, floats), c and d made unit (0x4039a0, in place); the angle = acos(v1·d1 + v0·d0
  * + d2·v2) (__CIacos 0x4fa710; the dot a float, the angle a float); max > angle (fcomp: test 41h; unordered keeps max) →
  * max = angle; s = sin max, c = cos max (0x41f710 / 0x41f720: floats); k = 1 − c in a register; the rotation about c by max
@@ -56,6 +56,7 @@ void aim_turn(float *out, const float *from, const float *v, const float *to, fl
     vec3_normalize(out, &r.x);
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: aim_turn */
 /* FUN_0041fdc0 (sub esp,18h; the argument slots reused as temporaries): d = to − from (floats); h = d2² + d0² (a float), r =
  * its table root; q = r·r + d1² (a float); P = ((r·g)·r)·d1; b = −P − (d1·(d1 + d1))·a·a − ((a·a)·r)·r (a float); the
  * constant term cc = r·((((g·(0.25·g))·r)·r)·r) + (a·(P·a) + (((d1²·a)·a)·a)·a) (a float); the discriminant D = b² −
@@ -106,3 +107,4 @@ float atan2_f(float y, float x)
 {
     return f32(crt_atan2(y, x));
 }
+#endif

@@ -19,7 +19,10 @@ gwndproc_refs g_gwndproc = { &s_active, &s_windowed, &s_pump_flags, &s_wheel, &s
                              "\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x3f", "Ys VI: The Ark of Napishtim", &s_dev, &s_os, s_ws,
                              &s_iter, &s_hwnd, s_bb, &s_f1, &s_reset, &s_in_idx, s_in_slots };
 
-#ifndef DE_GAME_YSF   /* Felghana: the rest with the wndproc area */
+#ifdef DE_GAME_YSF
+#include "ysf/frame.h"
+gwndproc_calls g_gwndproc_calls;
+#else
 gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, BeginPaint, EndPaint, SetCursor, ShowCursor,
                                     DefWindowProcA, MessageBoxA, SetFocus, gshot_capture,
                                     app_pause, GetCurrentProcess, SetProcessWorkingSetSize, GetWindowLongA, GetDesktopWindow,
@@ -27,10 +30,10 @@ gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, 
                                     ga_snd_pause,
                                     GetAsyncKeyState, GetKeyboardState, MapVirtualKeyA, keybd_event };
 
+#endif
 /* FUN_0040ae20 */
 void reset_request(void) { *g_gwndproc.reset_req = 1; }
 
-#endif
 /* FUN_00407930 / YSF_0040a1e0: the current input slot's +0x24 / +0x2C / +0x30 dwords (0x5db24c / 0x5db254 / 0x5db258 − 0x5db228) cleared */
 uint32_t input_cursor_clear(void)
 {
@@ -42,7 +45,6 @@ uint32_t input_cursor_clear(void)
     return r * 4u;
 }
 
-#ifndef DE_GAME_YSF
 /* FUN_004cfb70: the sound (0x4d4a60), the mouse buttons' swap (0x4d3c20), the gamma ramp (0x4d7c40) — paused (0) / resumed */
 void app_pause(uint8_t on)
 {
@@ -71,7 +73,7 @@ int32_t numpad_key(int32_t vk)
     return 0;
 }
 
-/* FUN_00408720: the state changed — deactivated: paused (0x4cfb70(0)); NT 6+ (index ≥ 0xB): the working set for it
+/* FUN_00408720 / YSF_00408ab0: the state changed — deactivated: paused (0x4cfb70(0)); NT 6+ (index ≥ 0xB): the working set for it
  * (.rdata 0x52cc74). Always: the pump's count 0, the window's style (GetWindowLongA's read unused) — windowed: caption /
  * sysmenu / minimize (0x10CB0000), a popup (0x10000000) when the desktop fits in the backbuffer (unsigned); fullscreen:
  * 0x90080000. Re-activated: the memory trim, the device reset, the reset request, resumed. AL: the state */
@@ -107,7 +109,7 @@ uint8_t app_set_active(uint8_t on)
     return *R->active;
 }
 
-/* FUN_00408820: WM_DESTROY hide + quit; WM_MOVE the origin (0x4cf230); WM_PAINT validate; WM_ACTIVATEAPP 0x408720(w & 1);
+/* FUN_00408820 / YSF_00409230: WM_DESTROY hide + quit; WM_MOVE the origin (0x4cf230); WM_PAINT validate; WM_ACTIVATEAPP 0x408720(w & 1);
  * WM_SETCURSOR active (windowed: in the client only) — no cursor, the device's hidden too, else default; WM_NCMOUSEMOVE the
  * cursor shown; WM_KEYDOWN (first press) 0x407690; WM_KEYUP Print Screen while active — the screenshot (0x430410) and the
  * reset request, else 0; WM_SYSKEYDOWN active (first press): Alt+Enter toggles windowed + the device reset + focus, then
@@ -173,4 +175,3 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
     default: return C->def(h, WM_SYSCOMMAND, w, l);
     }
 }
-#endif

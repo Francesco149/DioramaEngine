@@ -9,7 +9,13 @@
 #include "gwndproc.h"
 
 #include "rstate.h"
-#ifndef DE_GAME_YSF   /* Felghana: the rest with the engcfg area */
+#ifdef DE_GAME_YSF   /* Felghana: the pump, the window; the rest with the engcfg area */
+#include "ysf/bootwin.h"
+gapp_refs g_gapp;
+gapp_calls g_gapp_calls;
+#define APP_TITLE "Ys: The Oath in Felghana"
+#else
+#define APP_TITLE "Ys VI: The Ark of Napishtim"
 static uint8_t s_active, s_hires, s_windowed;
 static uint32_t s_pump_flags;
 static HINSTANCE s_hinst;
@@ -25,7 +31,8 @@ gapp_calls g_gapp_calls = { PeekMessageA, TranslateMessage, DispatchMessageA, gd
                             gini_get_int, GetDesktopWindow, GetWindowRect, AdjustWindowRectEx, GetClientRect, CreateSolidBrush,
                             SelectObject, FillRect, DeleteObject };
 
-/* FUN_0040b0a0: the messages drained (Translate + Dispatch; WM_QUIT: inactive, out); between them — active: a device reset
+#endif
+/* FUN_0040b0a0 / YSF_0040a840: the messages drained (Translate + Dispatch; WM_QUIT: inactive, out); between them — active: a device reset
  * when bit 1 of the flags asks (cleared), else one frame (0x40ae90: < 0 out); inactive: WaitMessage */
 void app_pump(void)
 {
@@ -51,20 +58,24 @@ void app_pump(void)
     *g_gapp.active = 0;
 }
 
-/* FUN_004068e0: [kernel] SSTPEnable (with an SSTP window: its address, 0x406150), HighResoText; [renderer] Windowed */
+/* FUN_004068e0 / YSF_00406090: [kernel] SSTPEnable (with an SSTP window: its address, 0x406150), HighResoText; [renderer] Windowed */
 int32_t engine_ini(cini *f)
 {
     const gapp_calls *C = &g_gapp_calls;
     C->sel_kernel(f, "kernel");
     uint8_t sstp = 0;
     C->get_sstp(f, "SSTPEnable", &sstp);
+#ifdef DE_GAME_YSF
+    if (sstp) yboot_sstp();
+#else
     if (sstp && (uint8_t)C->sstp_ok()) C->sstp_init();
+#endif
     C->get_hires(f, "HighResoText", g_gapp.hires_text);
     C->sel_renderer(f, "renderer");
     return C->get_windowed(f, "Windowed", g_gapp.windowed);
 }
 
-/* FUN_00408f40: the class (CS 0, the procedure, icon / cursor / small icon, BLACK_BRUSH, "Falcom"; failed: E_FAIL); windowed:
+/* FUN_00408f40 / YSF_00405df0: the class (CS 0, the procedure, icon / cursor / small icon, BLACK_BRUSH, "Falcom"; failed: E_FAIL); windowed:
  * the ini's position (default CW_USEDEFAULT) and backbuffer size (default 640 × 480) — WS_CAPTION | WS_SYSMENU |
  * WS_MINIMIZEBOX, or WS_POPUP at 0, 0 when the desktop fits in it (signed) — adjusted, visible; fullscreen: a visible popup the
  * active window's screen size, the cursor hidden. No window: E_FAIL. The client filled black (a solid brush) */
@@ -97,14 +108,14 @@ int32_t app_window(cini *f)
         C->w_rect(C->w_desktop(), &desk);
         if (desk.right <= r.right && desk.bottom <= r.bottom) { style = WS_POPUP; x = 0; y = 0; }
         C->w_adjust(&r, style, FALSE, 0);
-        w = *g_gapp.hwnd = C->w_create(0, "Falcom", "Ys VI: The Ark of Napishtim", style | WS_VISIBLE, x, y, r.right - r.left,
+        w = *g_gapp.hwnd = C->w_create(0, "Falcom", APP_TITLE, style | WS_VISIBLE, x, y, r.right - r.left,
                                        r.bottom - r.top, NULL, NULL, hi, NULL);
     } else {
         HWND aw = C->w_active();
         HDC dc = C->w_dc(aw);
         const int cx = C->w_caps(dc, HORZRES), cy = C->w_caps(dc, VERTRES);
         C->w_release(aw, dc);
-        *g_gapp.hwnd = C->w_create(0, "Falcom", "Ys VI: The Ark of Napishtim", WS_POPUP | WS_VISIBLE, 0, 0, cx, cy, NULL, NULL, hi, NULL);
+        *g_gapp.hwnd = C->w_create(0, "Falcom", APP_TITLE, WS_POPUP | WS_VISIBLE, 0, 0, cx, cy, NULL, NULL, hi, NULL);
         while (C->w_cursor(FALSE) >= 0) {}
         w = *g_gapp.hwnd;
     }
@@ -121,6 +132,7 @@ int32_t app_window(cini *f)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* ================================================================ the app init, app_main, the device wrappers */
 #include "gboot.h"
 #include "gpath.h"

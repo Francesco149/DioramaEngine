@@ -43,6 +43,7 @@ static inline long double u2ld(uint32_t u)
 /* an `fst qword` temporary retail reloads */
 static inline double d64(long double x) { volatile double v = (double)x; return v; }
 /* GoBase's object matrix (+0x20; its fourth row the position +0x50) */
+#ifndef DE_GAME_YSF   /* Felghana: mat_aim */
 static inline float *xx_frame(gxx *x) { return (float *)((uint8_t *)x + 0x20); }
 
 #define TWO_PI 0x1.921fb6p+2              /* .rdata 0x52c0a0 (double)(float)2π */
@@ -1001,7 +1002,8 @@ void *xx_wade_setup(gxx *x, gplayer *const *owner)
     return (uint8_t *)l + 0x160;
 }
 
-/* FUN_0041fad0: the rotation turning `axis` toward to − from — d = to − from (each a float), c = d × axis (each a float),
+#endif
+/* FUN_0041fad0 / YSF_0040ac60: the rotation turning `axis` toward to − from — d = to − from (each a float), c = d × axis (each a float),
  * both normalised (0x4039a0); the angle acos(axis · d) (__CIacos: crtm.h; the dot and angle floats), s / c its fsin / fcos
  * (FUN_0041f710 / FUN_0041f720 inlined, floats), t = 1 − c kept in st; about c: rows (x·x·t + c, y·x·t − z·s, y·s + z·x·t, 0), (y·x·t + z·s,
  * y·y·t + c, y·z·t − x·s, 0), (z·x·t − y·s, y·z·t + x·s, t·z·z + c, 0), (0, 0, 0, 1) — each product left to right as retail's
@@ -1048,6 +1050,7 @@ float *mat_aim(float *m, const float *from, const float *axis, const float *to)
     m[15] = 1.0f;
     return m;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004b75f0: sub 16 (an attack area / a weak spot) from its 5-dword spec, counted ([16]) — boss, one, quiet; the contact
  * list's 10 slots at +0x17C; its volume live (0x88), mask 3, a sphere, radius r (a float); nvol: above 1 a new[] block of
@@ -1379,3 +1382,4 @@ void xx_homing_shots(uint32_t n, gplayer *from)
         (void)xx_homing_setup(o, &s);
     }
 }
+#endif

@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**845 game functions / 256,352 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (21.02% of bytes); + 0 library functions; 844 with a row.
+**884 game functions / 266,791 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (21.88% of bytes); + 0 library functions; 883 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -20,6 +20,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x401750` | `anitex_upload_401750` | 428 | game | `ani`: `anitex_upload` | src/rani.c |
 | `0x401900` | `img32_rle_401900` | 327 | game | `image`: `img32_rle` | src/image.c |
 | `0x401a50` | `img16_rle_401A50` | 337 | game | `image`: `img16_rle` | src/image.c |
+| `0x401bb0` | `Image16__vf8` | 6 | game | `image`: `img16_bpp` | src/ysf/imgview.c, src/ysf/imgview.h |
+| `0x401bc0` | `Image16__Image16_401BC0` | 103 | game | `image`: `img16_init_view` | src/ysf/imgview.c, src/ysf/imgview.h |
+| `0x401c30` | `ImageHandler__vf4` | 66 | game | `image`: `img_vdtor` | src/ysf/imgview.c, src/ysf/imgview.h |
+| `0x401cc0` | `img32_init_view_401CC0` | 103 | game | `image`: `img32_init_view` | src/gmovie.c |
+| `0x401d30` | `tex_create_401D30` | 47 | game | `image`: `tex_create` | src/gmovie.c |
+| `0x401d80` | `File__vf0` | 63 | game | `image`: `file_vdtor` | src/gfile.c |
 | `0x401dc0` | `mot_entry_401DC0` | 42 | game | `motion`: `mot_entry` | src/gmotion.c |
 | `0x401df0` | `sub_401DF0` | 27 | game | `motion`: `mot_flag` | src/gmotion.c |
 | `0x401e10` | `chan_clear_401E10` | 30 | game | `motion`: `chan_clear` | src/gmotion.c |
@@ -56,6 +62,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
+| `0x405df0` | `app_window_405DF0` | 666 | game | `frame`: `app_window` | src/gapp.c |
+| `0x406090` | `sub_406090` | 236 | game | `frame`: `engine_ini` | src/gapp.c |
+| `0x408ab0` | `app_set_active_408AB0` | 441 | game | `frame`: `app_set_active` | src/gwndproc.c |
+| `0x408c70` | `sub_408C70` | 1410 | game | `frame`: `ykey_down` | src/ysf/frame.c, src/ysf/frame.h |
+| `0x409230` | `wndproc_409230` | 832 | game | `frame`: `wndproc` | src/gwndproc.c |
 | `0x409690` | `item56_vec_ctor_409690` | 97 | game | `stl`: `stl_vec_init` | src/ysf/stl.c |
 | `0x409700` | `sub_409700` | 114 | game | `stl`: `stl_vec_free` | src/ysf/stl.c, src/ysf/stl.h |
 | `0x409780` | `sub_409780` | 70 | game | `stl`: `stl_vec_aux_free` | src/ysf/stl.c |
@@ -94,6 +105,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40a4a0` | `VecElem52__Tidy_40A4A0` | 73 | game | `stl`: `secs_tidy` | src/ginifile.c |
 | `0x40a4f0` | `VecElem52___VecElem52_40A4F0` | 89 | game | `stl`: `secs_free` | src/ginifile.c |
 | `0x40a550` | `gini_free_40A550` | 117 | game | `stl`: `gini_free` | src/ginifile.c |
+| `0x40a5d0` | `pump_frame_40A5D0` | 612 | game | `frame`: `ypump_frame` | src/ysf/frame.c, src/ysf/frame.h |
+| `0x40a840` | `app_pump_40A840` | 175 | game | `frame`: `app_pump` | src/gapp.c |
+| `0x40a8f0` | `rm_pair_ctor_40A8F0` | 25 | game | `frame`: `ygd_post_init` | src/ysf/frame.c, src/ysf/frame.h |
+| `0x40a910` | `sub_40A910` | 138 | game | `frame`: `ygd_reset` | src/ysf/frame.c, src/ysf/frame.h |
+| `0x40a9a0` | `sub_40A9A0` | 14 | game | `frame`: `yinput_slot` | src/ysf/frame.c, src/ysf/frame.h |
+| `0x40a9b0` | `aim_turn_40A9B0` | 677 | game | `frame`: `aim_turn` | src/gaim.c |
+| `0x40ac60` | `sub_40AC60` | 581 | game | `frame`: `mat_aim` | src/gxxnew.c |
+| `0x40aeb0` | `mat_rot_y_40AEB0` | 110 | game | `frame`: `mat_rot_y` | src/gxx17.c |
 | `0x40af20` | `sub_40AF20` | 129 | game | `sprite`: `yspr_dir_flat` | src/ysf/sprite.c, src/ysf/sprite.h |
 | `0x40afb0` | `sh_chantext_init_40AFB0` | 166 | game | `sprite`: `yspr_text_init` | src/ysf/sprite.c, src/ysf/sprite.h |
 | `0x40b060` | `sub_40B060` | 925 | game | `sprite`: `yspr_load` | src/ysf/sprite.c, src/ysf/sprite.h |
@@ -104,7 +123,23 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40baf0` | `rs_channel_draw_40BAF0` | 837 | game | `sprite`: `rs_channel_draw` | src/rsprite.c |
 | `0x40be40` | `sub_40BE40` | 240 | game | `sprite`: `rs_channel_hit` | src/rsprite.c |
 | `0x40bf30` | `sub_40BF30` | 87 | game | `sprite`: `yspr_put4` | src/ysf/sprite.c, src/ysf/sprite.h |
+| `0x40bf90` | `sub_40BF90` | 28 | game | `movie`: `rs_draw_primitive` | src/ysf/movie.c, src/ysf/movie.h |
 | `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
+| `0x40bfe0` | `sub_40BFE0` | 48 | game | `movie`: `rt_release` | src/gdtor.c |
+| `0x40c010` | `sub_40C010` | 302 | game | `movie`: `mv_dll_object` | src/gmovie.c |
+| `0x40c140` | `sub_40C140` | 858 | game | `movie`: `mv_open` | src/gmovie.c |
+| `0x40c4a0` | `mv_release_40C4A0` | 129 | game | `movie`: `mv_release` | src/gmovie.c |
+| `0x40c530` | `mv_step_40C530` | 130 | game | `movie`: `mv_step` | src/gmovie.c |
+| `0x40c5c0` | `mv_upload_40C5C0` | 506 | game | `movie`: `mv_upload` | src/gmovie.c |
+| `0x40c7c0` | `mv_texture_40C7C0` | 580 | game | `movie`: `mv_texture` | src/gmovie.c |
+| `0x40ca20` | `Object_425A10__CreateSurface1_40CA20` | 128 | game | `movie`: `mv_cf_from` | src/gmovie.c |
+| `0x40caa0` | `Object_425A10__CreateSurface2_40CAA0` | 128 | game | `movie`: `mv_flt_from` | src/gmovie.c |
+| `0x40cb20` | `Object_425A10__ReleaseSurface1_40CB20` | 195 | game | `movie`: `mv_cf_take` | src/gmovie.c |
+| `0x40cbf0` | `Object_425A10__ReleaseSurface2_40CBF0` | 195 | game | `movie`: `mv_flt_take` | src/gmovie.c |
+| `0x40ccc0` | `sub_40CCC0` | 23 | game | `movie`: `next_pow2` | src/gmovie.c |
+| `0x40cce0` | `sub_40CCE0` | 95 | game | `movie`: `img16_init` | src/gmovie.c |
+| `0x40cd40` | `img32_init_40CD40` | 95 | game | `movie`: `img32_init` | src/gmovie.c |
+| `0x40cda0` | `shadow_put_40CDA0` | 93 | game | `movie`: `shadow_put` | src/gshadow.c |
 | `0x411ed0` | `PoolManager4271D0__Alloc_411ED0` | 253 | game | `gdraw`: `p58ed14_alloc` | src/ysf/gdraw.c |
 | `0x411fd0` | `sub_411FD0` | 118 | game | `gdraw`: `p58ed14_free` | src/ysf/gdraw.c |
 | `0x412050` | `PoolManager427240__Remove_412050` | 96 | game | `gdraw`: `pool_any_free` | src/ysf/gdraw.c |
@@ -384,8 +419,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x508ab0` | `unpack_inflate_508AB0` | 273 | game | `corefile`: `unpack_inflate` | src/unpack.c |
 | `0x508bd0` | `unpack_load_508BD0` | 412 | game | `corefile`: `unpack_load` | src/unpack.c |
 | `0x508d70` | `rect_clip_508D70` | 224 | game | `image`: `rect_clip` | src/image.c |
+| `0x508e50` | `img_reset_508E50` | 40 | game | `movie`: `img_reset` | src/gmovie.c |
 | `0x508e80` | `img32_clear_508E80` | 90 | game | `image`: `img32_clear` | src/image.c |
+| `0x508ee0` | `img32_blit_508EE0` | 212 | game | `movie`: `img32_blit` | src/gmovie.c |
+| `0x508fc0` | `img16_blit_508FC0` | 183 | game | `movie`: `img16_blit` | src/gmovie.c |
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |
+| `0x5090e0` | `img16_from32_5090E0` | 166 | game | `movie`: `img16_from32` | src/gmovie.c |
 | `0x509710` | `view_vp_matrix_509710` | 251 | game | `xform`: `view_vp_matrix` | src/gdevice.c |
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
 | `0x509f20` | `sub_509F20` | 162 | game | `region`: `box_test_rot` | src/gmath.c |

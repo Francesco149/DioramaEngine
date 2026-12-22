@@ -196,6 +196,12 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - `rep movsd` in a leaf that takes one register: see which of ESI / EDI it becomes before naming it a read (0x41de80 writes the input slot).
 - A flag of the host's display (`0x59613c`, the 32-bit back buffer) can differ between two farm runs with the same pure hash: a branch on it may be proven by luck. Read both arms.
 - Git's pre-commit runs the host suite when C changed (1–2 min): give the tool call a longer timeout.
+- **The movie runs under the bench** (`rh_dev_movie.c`: a fake multimedia stream, `logo.avi` at every start): its COM code is proven like any other. A row whose C locks the
+  movie's texture raises `rh_movie_lock` around the call (`movie.json`), else the D3D hash of frame 1 differs with equal bytes.
+- `SteamAPI_RunCallbacks` is no import of the exe (`iat:` → `FATAL bind`, every run dead at frame 0): a pointer in .data, 0x59276c, as Galaxy's getter 0x592740.
+- Code behind an ini key no scenario sets: a scenario of your own (`tests/scenarios-ysf/tmp-NAME`, never committed) = another's `trace.jsonl` + a line
+  `{"ini": {"game": {"KEY": "value"}}}`, its `expected.json` copied. A text file of the game serves as `TextFilter_Dictionary` (`xrelease/music/bgmdef.txt`: forward slashes; the
+  first character is lost on the way, the cause not looked into).
 
 ## 8. Not yours
 
