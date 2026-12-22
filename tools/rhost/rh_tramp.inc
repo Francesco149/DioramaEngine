@@ -38,6 +38,7 @@ static void diverged(hook_t *h, const char *fmt, ...)
 
 /* ---- the trampoline ---- */
 #define HOOK_TOP 0x587f0000u             /* the hook stack grows down from here (>= 0x58710000 is free) */
+#define HOOK_LO  0x58700000u             /* its floor (rh_scrub.c SYS_TOP) */
 #define RETAIL_STACK_LO 0x58800000u      /* retail's own stack [0x58800000, 0x59000000) (rh_scrub.c) */
 #define A(x) ((uint32_t)(uintptr_t)(x))
 static hframe g_hf[64]; static int g_hd;
@@ -166,12 +167,16 @@ static void *entry_stub(int idx)
 
 static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)
 {
+    uint32_t here, old = g_hook_top, r;
+    __asm__ volatile("mov %%esp, %0" : "=r"(here));
     RH_GATE_NOTE(fn);
+    /* a context entered off retail's stack (the window procedure under user32, its reset's callees: GC_GD_RESET → 0x430270 →
+     * a boss's re-hook): the emulated ESP is a hook-stack address among the port's live frames — run below them */
+    if (sp < RETAIL_STACK_LO && sp >= HOOK_LO && here >= HOOK_LO && here < RETAIL_STACK_LO && sp > here - 0x1000u)
+        sp = ((here - 0x1000u) & ~15u) + 4u * (uint32_t)n;
     rh_scrub_gate(sp);                          /* zero retail's dead stack below the call */
     uint32_t top = sp - 4u * (uint32_t)n;
     for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];
-    uint32_t here, old = g_hook_top, r;
-    __asm__ volatile("mov %%esp, %0" : "=r"(here));
     g_hook_top = (here - 512) & ~15u;
     __asm__ volatile(
         "mov %%esp, %%esi\n\t"

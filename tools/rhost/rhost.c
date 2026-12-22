@@ -298,6 +298,10 @@ static LONG CALLBACK fault_veh(EXCEPTION_POINTERS *e)
         rh_log("exception %08lx at eip %08lx (%s %08lx) esp %08lx eax %08lx ecx %08lx edx %08lx ebx %08lx esi %08lx edi %08lx ebp %08lx frame %u\n",
                (unsigned long)c, x->Eip, e->ExceptionRecord->ExceptionInformation[0] ? "write" : "read",
                (unsigned long)e->ExceptionRecord->ExceptionInformation[1], x->Esp, x->Eax, x->Ecx, x->Edx, x->Ebx, x->Esi, x->Edi, x->Ebp, g_frame);
+        const uint32_t *sp = (const uint32_t *)x->Esp;
+        char b[32 * 9 + 1]; int o = 0;
+        for (int i = 0; i < 32 && !IsBadReadPtr(sp + i, 4); i++) o += snprintf(b + o, sizeof b - o, " %08x", sp[i]);
+        if (o) rh_log("exception stack%s\n", b);   /* return addresses: retail 0x401000.., ours in the .map */
     }
     return EXCEPTION_CONTINUE_SEARCH;
 }
