@@ -33,6 +33,7 @@ enum {
     PTD_FPDS = 0x10,
     PTD_HOLDRAND = 0x14,     /* rand's seed (srand; _initptd: 1) */
     PTD_TOKEN = 0x18,        /* strtok */
+    PTD_MTOKEN = 0x20,       /* _mbstok */
     PTD_ERRMSG = 0x24,       /* the blocks _freefls frees: +0x24 +0x2c +0x34 +0x3c +0x40 +0x44 +0x48 */
     PTD_INITADDR = 0x54,     /* _beginthreadex: the start routine */
     PTD_INITARG = 0x58,      /*                 its argument */

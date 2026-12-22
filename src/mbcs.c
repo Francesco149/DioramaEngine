@@ -98,6 +98,7 @@ unsigned char *mbcs_upr(unsigned char *s)
 
 unsigned char *(*g_mbcs_chr)(const unsigned char *s, unsigned c);
 unsigned char *(*g_mbcs_rchr)(const unsigned char *s, unsigned c);
+unsigned char *(*g_mbcs_tok)(unsigned char *s, const unsigned char *delim);
 
 unsigned char *mbcs_rchr(const unsigned char *s, unsigned c)
 {

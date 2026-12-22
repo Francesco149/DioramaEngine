@@ -13,6 +13,7 @@
 #include "gfade.h"
 #include "gsave.h"
 #include "gscr_scene.h"
+#include "mbcs.h"
 #include "nnk.h"
 #include "rterror.h"
 #include "sysapi.h"
@@ -81,6 +82,7 @@ static HFONT create_font(int h, int w, int esc, int orient, int weight, DWORD it
     return CreateFontA(h, w, esc, orient, weight, italic, under, strike, charset, outprec, clipprec, quality, pitch, face);
 }
 static void no_token(uint32_t off, uint32_t size) {}
+unsigned char *(*g_gt_dict_line)(void);
 gt_calls g_gt_calls = { no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, no_call, del_file, scalable,
                         add_font, create_font, no_text, no_call, no_go, no_img, no_model, no_flags, gentry_reset, gtf_open,
                         gtf_size, gtf_read, gtf_close, gtf_dtor, game_reset, fog_reset, gcams_reset, no_token, atof, atof };
@@ -314,7 +316,39 @@ void effect_preload(void)
  * both strings with their NULs, new[] 16 × n records {from, to, from_len, to_len} (strutil.h str_subst); the table's
  * `on` set when n > 0 (never cleared).
  * ==================================================================================================================== */
-typedef struct gt_pair { char *from, *to; uint32_t from_len, to_len; } gt_pair;   /* the vector's element (Item56) */
+/* the vector's element (retail's Item56: two std::string of 28 bytes, the word at +0 never written): retail's stores and nothing
+ * else, since the freed vector's bytes stay in the heap */
+typedef struct gt_text { uint32_t unk_0; union { char b[16]; char *p; } u; uint32_t len, res; } gt_text;
+typedef struct gt_pair { gt_text from, to; } gt_pair;
+_Static_assert(sizeof(gt_pair) == 56 || sizeof(void *) != 4, "Item56");
+static char *gt_str(gt_text *t) { return t->res < 16 ? t->u.b : t->u.p; }
+static void gt_text_set(gt_text *t, const char *s, uint32_t len)          /* the constructor, then 0x4099b0 */
+{
+    t->res = 15;
+    t->len = 0;
+    t->u.b[0] = 0;
+    if (len > 15) {                                                       /* 0x409440: operator new((len | 15) + 1) */
+        char *b = g_sys.new_arr((len | 15u) + 1u);
+        t->u.p = b;
+        t->res = len | 15u;
+    }
+    memcpy(gt_str(t), s, len);
+    t->len = len;
+    gt_str(t)[len] = 0;
+}
+static void gt_text_free(gt_text *t)
+{
+    if (t->res >= 16) g_sys.delete_arr(t->u.p);
+    t->res = 15;
+    t->len = 0;
+    t->u.b[0] = 0;
+}
+static void gt_pair_copy(gt_pair *d, gt_pair *s)
+{
+    gt_text_set(&d->from, gt_str(&s->from), s->from.len);
+    gt_text_set(&d->to, gt_str(&s->to), s->to.len);
+}
+static void gt_pair_free(gt_pair *p) { gt_text_free(&p->to); gt_text_free(&p->from); }   /* FUN_004476a0 */
 typedef struct gt_sortrec { const gt_pair *p; uint32_t from_len, to_len; } gt_sortrec;   /* 12 bytes, the _alloca'd array */
 static int by_from_len(const void *a, const void *b)                      /* FUN_00446fc0 (cdecl) */
 {
@@ -336,16 +370,17 @@ void text_subst_load(void)
     g_gt_calls.f_read(&fh, text, size, NULL);
     text[size] = 0;
     g_gt_calls.f_close(&fh);
-    /* REVIEW: retail's intermediate heap blocks (the vector's 1024 × 56 reserve, its growth, every std::string of 16+ bytes
-     * and the temporary pair's) come from retail's CRT heap; here they are the port's own — under rhost, with a dictionary
-     * configured, the two kept blocks' addresses can differ from retail's. The default ini has none (never reached). */
+    /* the vector's heap blocks in retail's order and sizes, so the two kept blocks land where retail's do: the debug proxy
+     * (4 bytes, 0x447d90), the reserve of 1024 × 56 (0x4480b0) */
+    void *aux = g_sys.new_arr(4);
     uint32_t n = 0, cap = 0x400;
-    gt_pair *v = malloc(cap * sizeof *v);
+    gt_pair *v = g_sys.new_arr(cap * sizeof *v);
     char from[100], to[100];
-    unsigned char line[100];
+    unsigned char own[100], *const line = g_gt_dict_line ? g_gt_dict_line() : own;
+    unsigned char *(*const tok)(unsigned char *, const unsigned char *) = g_mbcs_tok ? g_mbcs_tok : _mbstok;
     memset(from, 0, sizeof from);                                         /* word + memset(0x62) each */
     memset(to, 0, sizeof to);
-    memset(line, 0, sizeof line);
+    memset(line, 0, 100);
     const uint8_t *p = text;
     for (;;) {
         uint32_t k = 0;
@@ -367,23 +402,32 @@ void text_subst_load(void)
         line[k] = 0;
         from[0] = 0;
         to[0] = 0;
-        /* REVIEW: _mbstok here is the linked msvcrt's (its multibyte code page); retail's libcmt one uses the CRT's, set to
-         * the system's ANSI code page at start-up — the same split unless that page has lead bytes (cp932 …) */
         int32_t ti = 0;
-        for (unsigned char *t = _mbstok(line, (const unsigned char *)g_gt.delim); t;
-             t = _mbstok(NULL, (const unsigned char *)g_gt.delim)) {
+        for (unsigned char *t = tok(line, (const unsigned char *)g_gt.delim); t;                   /* 0x4488c5 */
+             t = tok(NULL, (const unsigned char *)g_gt.delim)) {
             if (ti == 0) strcpy(from, (const char *)t);
             else if (ti == 1) strcpy(to, (const char *)t);
             else break;
             ti++;
         }
         if (from[0] && from[0] != '#') {                                  /* 0x447900 the pair, 0x448640 push_back */
-            if (n == cap) { cap += cap / 2; v = realloc(v, cap * sizeof *v); }
-            v[n].from_len = (uint32_t)strlen(from);
-            v[n].to_len = (uint32_t)strlen(to);
-            v[n].from = strdup(from);
-            v[n].to = strdup(to);
+            gt_pair t;                                                    /* the temporary, then its copy in the vector */
+            const uint32_t fl = (uint32_t)strlen(from), tl = (uint32_t)strlen(to);
+            gt_text_set(&t.from, from, fl);
+            gt_text_set(&t.to, to, tl);
+            if (n == cap) {                                               /* 0x4481f0: ×1.5; the new element, the old ones' copies */
+                cap += cap / 2;
+                gt_pair *w = g_sys.new_arr(cap * sizeof *w);
+                gt_pair_copy(&w[n], &t);
+                for (uint32_t i = 0; i < n; i++) gt_pair_copy(&w[i], &v[i]);
+                for (uint32_t i = 0; i < n; i++) gt_pair_free(&v[i]);
+                g_sys.delete_arr(v);
+                v = w;
+            } else {
+                gt_pair_copy(&v[n], &t);
+            }
             n++;
+            gt_pair_free(&t);
         }
         if (c == 0) break;
         int8_t d = (int8_t)*++p;
@@ -400,8 +444,8 @@ packed:;
     uint32_t total = 0;
     for (int32_t i = 0; i < cnt; i++) {
         idx[i].p = &v[i];
-        idx[i].from_len = v[i].from_len;                                  /* std::string +0x14 */
-        idx[i].to_len = v[i].to_len;                                      /* +0x30 */
+        idx[i].from_len = v[i].from.len;                                  /* std::string +0x14 */
+        idx[i].to_len = v[i].to.len;                                      /* +0x30 */
         total = total + idx[i].to_len + idx[i].from_len + 2;
     }
     crt_qsort(idx, n, 12, by_from_len);                                   /* 0x448a99 → 0x4fbff0 */
@@ -415,15 +459,16 @@ packed:;
         e->from_len = (int32_t)idx[i].from_len;
         e->to_len = (int32_t)idx[i].to_len;
         e->from = pool;
-        memcpy(pool, idx[i].p->from, idx[i].from_len + 1);
+        memcpy(pool, gt_str(&idx[i].p->from), idx[i].from_len + 1);
         pool += idx[i].from_len + 1;
         e->to = pool;
-        memcpy(pool, idx[i].p->to, idx[i].to_len + 1);
+        memcpy(pool, gt_str(&idx[i].p->to), idx[i].to_len + 1);
         pool += idx[i].to_len + 1;
     }
     if (s->n) s->on = 1;
-    for (uint32_t i = 0; i < n; i++) { free(v[i].from); free(v[i].to); }   /* 0x4476a0 each, then the buffers */
-    free(v);
+    for (uint32_t i = 0; i < n; i++) gt_pair_free(&v[i]);
+    g_sys.delete_arr(v);
+    g_sys.delete_arr(aux);
     free(idx);
     free(text);
     g_gt_calls.f_dtor(&fh);

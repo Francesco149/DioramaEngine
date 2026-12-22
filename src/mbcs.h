@@ -15,6 +15,7 @@
  * tables below */
 extern unsigned char *(*g_mbcs_chr)(const unsigned char *s, unsigned c);
 extern unsigned char *(*g_mbcs_rchr)(const unsigned char *s, unsigned c);
+extern unsigned char *(*g_mbcs_tok)(unsigned char *s, const unsigned char *delim);   /* _mbstok: crt_mbstok; default the linked CRT's */
 void mbcs_init(uint32_t codepage);                 /* 0 = the system ANSI code page */
 uint32_t mbcs_codepage(void);
 int mbcs_islead(uint8_t c);

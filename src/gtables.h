@@ -153,6 +153,9 @@ typedef struct gt_calls {                 /* the unported callees, one per retai
     double (*atof_max)(const char *s);    /* its case 10 → 0x4fbc08 */
 } gt_calls;
 extern gt_calls g_gt_calls;
+/* retail's line buffer in 0x4486f0's frame ([entry ESP − 0x6c], 100 bytes) — _mbstok leaves its place in the ptd (+0x20), a pointer
+ * into it; NULL: the port's own */
+extern unsigned char *(*g_gt_dict_line)(void);
 
 void game_tables_init(void);              /* FUN_00445db0 (no arguments; EAX — 0x43dcb0's — unread by app_init) */
 void effect_table_load(void);             /* FUN_00443630 */

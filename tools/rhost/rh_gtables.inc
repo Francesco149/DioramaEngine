@@ -4,7 +4,7 @@
  * 0x443eb0. Entry hooks. Retail gates (depths: tools/ida/spdelta.py): the scenario data 0x440c00, the scene list 0x4418f0,
  * the music table 0x443390, the four record files 0x440e90.., the effect meshes 0x427ed0 / list 0x42a070, the text object's
  * set-up 0x4df590, the .sl2 archives 0x42fe00, the map change's start 0x43dcb0, the texture / model loads, the File class
- * (the dictionary: before 0x4486f0's alloca only — none is configured by default; after it fatal). The GDI calls through
+ * (the dictionary: the file whole on 0x4486f0's stack, 0x4fba70 __alloca_probe_16; the depths after it follow its size). The GDI calls through
  * retail's imports. The reset 0x42f400 (gsave.c) with its context. */
 #include "gtables.h"
 #include "crt_core.h"
@@ -22,9 +22,9 @@ static const struct { int kind; uint32_t depth, fn; uint8_t n; const char *what;
     [GS_RTAC2]   = { GC_GTINIT, 0x10c, 0x441670u, 0, "0x445e03 → 0x441670" },
     [GS_EFTTEX]  = { GC_GTINIT, 0x11c, 0x427ed0u, 0, "0x445f35 → 0x427ed0" },
     [GS_EFTLIST] = { GC_GTINIT, 0x11c, 0x42a070u, 0, "0x445f44 → 0x42a070" },
-    [GS_TEXT]    = { GC_GTINIT, 0x17c, 0x4df590u, 4, "0x44603c → 0x4df590" },
-    [GS_SL2]     = { GC_GTINIT, 0x16c, 0x42fe00u, 0, "0x446041 → 0x42fe00" },
-    [GS_MAPGO]   = { GC_GTINIT, 0x174, 0x43dcb0u, 2, "0x446052 → 0x43dcb0" },
+    [GS_TEXT]    = { GC_GTINIT, 0x12c, 0x4df590u, 4, "0x44603c → 0x4df590" },
+    [GS_SL2]     = { GC_GTINIT, 0x11c, 0x42fe00u, 0, "0x446041 → 0x42fe00" },
+    [GS_MAPGO]   = { GC_GTINIT, 0x124, 0x43dcb0u, 2, "0x446052 → 0x43dcb0" },
     [GS_IMG]     = { GC_GTIMG, 0x3c, 0x4de640u, 6, "0x443fa9 → 0x4de640" },
     [GS_MODEL]   = { GC_GTMODEL, 0x14, 0x4e7f80u, 3, "0x443eca → 0x4e7f80" },
     [GS_MFLAGS]  = { GC_GTMODEL, 0x8, 0x4e6870u, 0, "0x443f08 → 0x4e6870" },
@@ -34,14 +34,15 @@ static const struct { int kind; uint32_t depth, fn; uint8_t n; const char *what;
 };
 static long g_gts[GS_N + 8];
 /* a builder's entry: its own context (retail called it), or 0x445db0's when the ported init called it (no arguments):
- * 0x445f3a → 0x443f40 and 0x445f3f → 0x443eb0 at depth 0x11c, 0x446046 → 0x4486f0 at 0x16c */
+ * 0x445f3a → 0x443f40 and 0x445f3f → 0x443eb0 at depth 0x11c, 0x446046 → 0x4486f0 at 0x11c too (CreateFontA's two argument
+ * lists 0x445fe6 / 0x445ff9 are branches of one call) */
 static uint32_t gt_entry(int kind, const char *what)
 {
     if (g_gc_n && (int)g_gc_kind[g_gc_n - 1] == kind) return g_gc_esp[g_gc_n - 1];
     if (g_gc_n && g_gc_kind[g_gc_n - 1] == GC_GTINIT) {
         const uint32_t e = g_gc_esp[g_gc_n - 1];
         if (kind == GC_GTIMG || kind == GC_GTMODEL) return e - 0x11cu - 4u;
-        if (kind == GC_GTSUBST) return e - 0x16cu - 4u;
+        if (kind == GC_GTSUBST) return e - 0x11cu - 4u;
         if (kind == GC_GTEFFECTS) return e - 0x10cu - 4u;             /* 0x445dd3 → 0x443630 */
     }
     rh_fatal("gates: %s outside its function (context %d)", what, g_gc_n ? (int)g_gc_kind[g_gc_n - 1] : -1);
@@ -65,10 +66,20 @@ static rmesh_ctx *b_gt_model(const char *p, int32_t x, int32_t y)
 { const uint32_t a[3] = { A(p), (uint32_t)x, (uint32_t)y }; return (rmesh_ctx *)(uintptr_t)gt_gate(GS_MODEL, 0, a); }
 static void b_gt_mflags(rmesh_ctx *c) { gt_gate(GS_MFLAGS, A(c), NULL); }
 static int32_t b_gt_fopen(gt_file *f, const char *p, uint32_t attr) { const uint32_t a[2] = { A(p), attr }; return (int32_t)gt_gate(GS_FOPEN, A(f), a); }
-static uint32_t b_gt_fsize(gt_file *f) { return gt_gate(GS_FSIZE, A(f), NULL); }
-static int32_t b_gt_fread(gt_file *f, void *b, uint32_t n, uint32_t *g) { rh_fatal("gtables: the text dictionary's read (after 0x4486f0's alloca) under rhost"); return 0; }
-static void b_gt_fafter(gt_file *f) { rh_fatal("gtables: the text dictionary's close (after 0x4486f0's alloca) under rhost"); }
-static void b_gt_fdtor(gt_file *f) { gt_gate(GS_FDTOR, A(f), NULL); }
+/* 0x4486f0's ESP after its two __alloca_probe_16 (0x4fba70: ESP ← (ESP − n) & ~15): the text (size + 1) at 0x4487ca, the sort's
+ * records (12 × n) at 0x448995 */
+static uint32_t g_gt_dict_esp;
+static uint32_t gt_alloca16(uint32_t esp, uint32_t n) { return (esp - n) & ~15u; }
+static uint32_t b_gt_fsize(gt_file *f)
+{
+    const uint32_t n = gt_gate(GS_FSIZE, A(f), NULL);
+    g_gt_dict_esp = gt_alloca16(gt_entry(GC_GTSUBST, "0x4487ca") - GT_SITE[GS_FSIZE].depth, n + 1u);
+    return n;
+}
+static int32_t b_gt_fread(gt_file *f, void *b, uint32_t n, uint32_t *g) { const uint32_t a[3] = { A(b), n, A(g) }; return (int32_t)gate_call(0x4c1aa0u, g_gt_dict_esp, A(f), a, 3); }   /* 0x4487d7 */
+static unsigned char *b_gt_dict_line(void) { return (unsigned char *)(uintptr_t)(gt_entry(GC_GTSUBST, "0x4487ca") - 0x6cu); }   /* Str */
+static void b_gt_fafter(gt_file *f) { gate_call(0x4c19b0u, g_gt_dict_esp, A(f), NULL, 0); }   /* 0x4487e3 */
+static void b_gt_fdtor(gt_file *f) { gate_call(0x4c1da0u, gt_alloca16(g_gt_dict_esp, 12u * (uint32_t)g_gt.substs->n), A(f), NULL, 0); }   /* 0x448c14 */
 /* the GDI / kernel calls: retail's imports, read at call time */
 static BOOL b_gt_del(const char *p) { g_gts[GS_N]++; return (*(BOOL (WINAPI *volatile *)(LPCSTR))(uintptr_t)0x52b1f0u)(p); }
 static BOOL b_gt_scalable(DWORD h, const char *fot, const char *ttf, const char *path)
@@ -128,6 +139,7 @@ static void rep_gt(hframe *f)
 }
 static void gtables_bind(void)
 {
+    g_gt_dict_line = b_gt_dict_line;
     g_gt_calls = (gt_calls){ b_gt_scn, b_gt_scenes, b_gt_bgm, b_gt_rta, b_gt_rtac, b_gt_rta2, b_gt_rtac2, b_gt_efttex, b_gt_eftlist,
                              b_gt_del, b_gt_scalable, b_gt_addfont, b_gt_createfont, b_gt_text, b_gt_sl2, b_gt_mapgo, b_gt_img,
                              b_gt_model, b_gt_mflags, gentry_reset, b_gt_fopen, b_gt_fsize, b_gt_fread, b_gt_fafter, b_gt_fdtor,

@@ -324,3 +324,93 @@ int32_t crt_x_ismbbtype_l(const crt_localeinfo *loc, uint32_t c, int32_t cmask, 
 
 /* FUN_0052000d (_ismbblead) */
 int32_t crt_ismbblead(uint32_t c) { return crt_x_ismbbtype_l(0, c, 0, 4); }
+
+/* FUN_0051fff4 (_ismbblead_l) */
+int32_t crt_ismbblead_l(uint32_t c, const crt_localeinfo *loc) { return crt_x_ismbbtype_l(loc, c, 0, 4); }
+
+/* FUN_005200be (strtok_s): the delimiters (and NUL) as a 256-bit map */
+char *crt_strtok_s(char *s, const char *delim, char **ctx)
+{
+    if (!ctx || !delim || (!s && !*ctx)) {
+        *crt_errno() = CRT_EINVAL;
+        crt_invalid_parameter();
+        return 0;
+    }
+    uint8_t map[32] = { 0 };
+    const uint8_t *d = (const uint8_t *)delim;
+    do map[*d >> 3] |= (uint8_t)(1u << (*d & 7)); while (*d++);
+    uint8_t *p = (uint8_t *)(s ? s : *ctx);
+    while ((map[*p >> 3] & (1u << (*p & 7))) && *p) p++;
+    uint8_t *const tok = p;
+    for (; *p; p++)
+        if (map[*p >> 3] & (1u << (*p & 7))) { *p++ = 0; break; }
+    *ctx = (char *)p;
+    return p != tok ? (char *)tok : 0;
+}
+
+/* FUN_005110b3 (_mbstok_s_l): SBCS → strtok_s; DBCS: pairs as in _mbschr_l; a lead byte before NUL sets errno EILSEQ (42) in
+ * the skip over leading delimiters, and is cut off as part of a token */
+unsigned char *crt_mbstok_s_l(unsigned char *s, const unsigned char *delim, unsigned char **ctx, const crt_localeinfo *loc)
+{
+    if (!ctx || !delim || (!s && !*ctx)) {
+        *crt_errno() = CRT_EINVAL;
+        crt_invalid_parameter();
+        return 0;
+    }
+    crt_locupd u;
+    crt_locale_update(&u, loc);
+    if (!u.loc.mbcinfo->ismbcodepage) {
+        unsigned char *r = (unsigned char *)crt_strtok_s((char *)s, (const char *)delim, (char **)ctx);
+        crt_locale_update_end(&u);
+        return r;
+    }
+    if (!s) s = *ctx;
+    const unsigned char *d;
+    for (; *s; s++) {                                                     /* the leading delimiters */
+        for (d = delim; *d; d++) {
+            if (crt_ismbblead_l(*d, &u.loc)) {
+                if (!d[1]) { d++; *crt_errno() = 42; break; }
+                if (*d == *s && d[1] == s[1]) break;
+                d++;
+            } else if (*d == *s) {
+                break;
+            }
+        }
+        if (!*d) break;
+        if (crt_ismbblead_l(*s, &u.loc) && !*++s) { *crt_errno() = 42; break; }
+    }
+    unsigned char *const tok = s;
+    for (; *s; s++) {
+        int pair = 0;
+        for (d = delim; *d; d++) {
+            if (crt_ismbblead_l(*d, &u.loc)) {
+                if (!d[1]) { d++; break; }
+                if (*d == *s && d[1] == s[1]) { pair = 1; break; }
+                d++;
+            } else if (*d == *s) {
+                break;
+            }
+        }
+        if (*d) {
+            *s++ = 0;
+            if (pair) *s++ = 0;
+            break;
+        }
+        if (crt_ismbblead_l(*s, &u.loc)) {
+            if (!s[1]) { *s = 0; break; }
+            s++;
+        }
+    }
+    *ctx = s;
+    crt_locale_update_end(&u);
+    return tok != s ? tok : 0;
+}
+
+/* FUN_004fc23d (_mbstok_l): the place kept in the ptd (+0x20) */
+unsigned char *crt_mbstok_l(unsigned char *s, const unsigned char *delim, const crt_localeinfo *loc)
+{
+    return crt_mbstok_s_l(s, delim, (unsigned char **)(crt_getptd() + PTD_MTOKEN), loc);
+}
+
+/* FUN_004fc25e (_mbstok) */
+unsigned char *crt_mbstok(unsigned char *s, const unsigned char *delim) { return crt_mbstok_l(s, delim, 0); }

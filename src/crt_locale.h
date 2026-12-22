@@ -331,6 +331,11 @@ unsigned char *crt_mbsrchr_l(const unsigned char *s, uint32_t c, const crt_local
 unsigned char *crt_mbsrchr(const unsigned char *s, uint32_t c);                                 /* FUN_004f71f6 */
 int32_t crt_x_ismbbtype_l(const crt_localeinfo *loc, uint32_t c, int32_t cmask, int32_t kmask);  /* FUN_0051fe01 */
 int32_t crt_ismbblead(uint32_t c);                        /* FUN_0052000d */
+int32_t crt_ismbblead_l(uint32_t c, const crt_localeinfo *loc);                                 /* FUN_0051fff4 */
+char *crt_strtok_s(char *s, const char *delim, char **ctx);                                     /* FUN_005200be */
+unsigned char *crt_mbstok_s_l(unsigned char *s, const unsigned char *delim, unsigned char **ctx, const crt_localeinfo *loc);   /* FUN_005110b3 */
+unsigned char *crt_mbstok_l(unsigned char *s, const unsigned char *delim, const crt_localeinfo *loc);   /* FUN_004fc23d */
+unsigned char *crt_mbstok(unsigned char *s, const unsigned char *delim);                        /* FUN_004fc25e */
 
 /* ---- ctype / string / number (crt_ctype.c) ---- */
 int32_t crt_crtGetStringTypeA_stat(crt_localeinfo *loc, DWORD type, const char *s, int32_t n, uint16_t *out, uint32_t cp,

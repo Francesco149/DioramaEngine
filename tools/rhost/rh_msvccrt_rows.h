@@ -50,6 +50,7 @@ static const mc_row MC_ROWS[] = {
     { "crt_setlocale", 0x4fa27du, 0, 2 },        { "crt_locale_update", 0x4f6fcfu, 4, 2 },
     { "crt_mbschr", 0x4f7123u, 0, 2 },           { "crt_mbsrchr", 0x4f71f6u, 0, 2 },       { "crt_mbschr_l", 0x4f7067u, 0, 2 },
     { "crt_mbsrchr_l", 0x4f713au, 0, 2 },        { "crt_ismbblead", 0x52000du, 0, 2 },     { "crt_initmbctable", 0x503ee7u, 0, 2 },
+    { "crt_mbstok", 0x4fc25eu, 0, 2 },
     { "crt_setmbcp", 0x503d4du, 0, 2 },          { "crt_stricmp", 0x4f8dedu, 0, 2 },       { "crt_stricmp_l", 0x4f8d18u, 0, 2 },
     { "crt_ascii_stricmp", 0x4f8cdfu, 0, 2 },    { "crt_strtol", 0x4fcc6du, 0, 2 },        { "crt_strtoxl", 0x4fca3eu, 0, 2 },
     { "crt_atol", 0x4f6babu, 0, 2 },             { "crt_tolower_l", 0x4fd08du, 0, 2 },     { "crt_isctype_l", 0x50f4ccu, 0, 2 },

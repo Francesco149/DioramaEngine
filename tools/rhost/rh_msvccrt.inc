@@ -341,6 +341,7 @@ static void msvccrt_bind(void)
     g_crtm_errno = (int *(*)(void))crt_errno;
     g_mbcs_chr = crt_mbschr;
     g_mbcs_rchr = crt_mbsrchr;
+    g_mbcs_tok = crt_mbstok;
     g_str_atof = crt_atof;
     g_gaudio_calls.cb_fread = b_mc_fread;
     g_gaudio_calls.cb_fseek = b_mc_fseek;
@@ -449,6 +450,7 @@ static void rep_msvccrt(hframe *f)
     case 0x4f7067u: R(crt_mbschr_l(P(a[0]), a[1], P(a[2]))); break;
     case 0x4f713au: R(crt_mbsrchr_l(P(a[0]), a[1], P(a[2]))); break;
     case 0x52000du: R(crt_ismbblead(a[0])); break;
+    case 0x4fc25eu: R(crt_mbstok(P(a[0]), P(a[1]))); break;
     case 0x503ee7u: R(crt_initmbctable()); break;
     case 0x503d4du: R(crt_setmbcp((int32_t)a[0])); break;
     case 0x4f8dedu: R(crt_stricmp_x(P(a[0]), P(a[1]))); break;
