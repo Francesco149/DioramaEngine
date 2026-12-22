@@ -167,9 +167,11 @@ int rh_config_shot(void)
 #ifdef DE_GAME_YSF
 /* Felghana maps its archives (data.na, 910 MB; data_us.na, 24 MB) and keeps both addresses in its state (0x601eb4, 0x601ec4). The first
  * finds room at 0x7fff0000 only; the second took the lowest free place, which moves with whatever the host allocated before (a
- * shadow's savestates): held for it from the start. A mapping handle mapped again (a shadow's re-run: the first view still
- * stands, and there is no room for another) gives the view it has. */
-#define VIEW_AT ((void *)(uintptr_t)0x025f0000u)
+ * shadow's savestates, the box's own modules): held for it from the start, above the first view and below DEV (0xD0000000) —
+ * free under wine and on the Windows box (0x025f0000, the first pin, is taken there: 2026-12-22, two runs' views 0x04970000 /
+ * 0x048e0000). A mapping handle mapped again (a shadow's re-run: the first view still stands, and there is no room for
+ * another) gives the view it has. */
+#define VIEW_AT ((void *)(uintptr_t)0xC0000000u)
 static int g_view_held;
 static struct { HANDLE m; void *v; } g_view[8];
 static void view_hold(void) { g_view_held = VirtualAlloc(VIEW_AT, 0x1800000, MEM_RESERVE, PAGE_NOACCESS) == VIEW_AT; if (!g_view_held) rh_log("rh_handles: the archive view's place is taken\n"); }
