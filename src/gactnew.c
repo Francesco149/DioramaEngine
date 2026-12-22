@@ -27,10 +27,9 @@
 #include <string.h>
 #include "retail_data.h"
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF   /* Felghana: only the channel's and the .aso files' functions so far (the rest with its own areas) */
-
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a GoActor field by its retail offset (gplayer names the rest) */
-static inline gakind *kind_rec(int32_t k) { return (gakind *)(void *)(*g_gobj.actor_kinds + ((uint32_t)k << 7)); }
+static inline gakind *kind_rec(int32_t k) { return (gakind *)(void *)(*g_gobj.actor_kinds + ((uint32_t)k << GAKIND_SHIFT)); }
+#ifndef DE_GAME_YSF   /* Felghana: only the channel's, the .aso files' and the lookups' functions so far (the rest with its own areas) */
 
 RETAIL_GLOBAL(0x530cbc, const uint16_t, act_preload_ids, [ACT_PRELOAD_N]) = {     /* .rdata 0x530cbc: 0x449050's effect / kind lists */
     27, 31, 41, 55, 193, 182, 187, 189, 164, 0, 36, 0, 176, 225, 201, 162, 164, 0, 51, 64, 65, 67,
@@ -122,8 +121,14 @@ gplayer *actor_new(void *o)
     return o;
 }
 
-/* FUN_0043ec30: a script id (+0x168) — want when no live actor holds it (and it is not 0), else the first from 166 none holds
- * (the pool's live list and count read once) */
+#endif
+#ifdef DE_GAME_YSF
+#define ACTOR_ID_FREE 177
+#else
+#define ACTOR_ID_FREE 166
+#endif
+/* FUN_0043ec30 / YSF_004255d0: a script id (+0x168) — want when no live actor holds it (and it is not 0), else the first from 166
+ * (Felghana: 177) none holds (the pool's live list and count read once) */
 int32_t actor_id(int32_t want)
 {
     const uint32_t n = g_gobj.pool[GP_ACTOR].n;
@@ -133,13 +138,13 @@ int32_t actor_id(int32_t want)
         for (i = 0; i < n && AF(int32_t, live[i], 0x168) != want; i++) {}
         if (i == n) return want;
     }
-    for (int32_t id = 166;; id++) {
+    for (int32_t id = ACTOR_ID_FREE;; id++) {
         for (i = 0; i < n && AF(int32_t, live[i], 0x168) != id; i++) {}
         if (i == n) return id;
     }
 }
 
-/* FUN_00440ac0: the kind record named `name` (strcmp; the count 0x577cec and the table read once), or NULL */
+/* FUN_00440ac0 / YSF_00425c40: the kind record named `name` (strcmp; the count 0x577cec and the table read once), or NULL */
 const gakind *kind_find(const char *name)
 {
     const uint32_t n = *g_gmapload.nkinds;
@@ -149,7 +154,6 @@ const gakind *kind_find(const char *name)
     return 0;
 }
 
-#endif
 /* FUN_00402390 / YSF_00402120: the channel's two textures released (their slots NULL) */
 void chan_release(gchan *c)
 {

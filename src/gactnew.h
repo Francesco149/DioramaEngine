@@ -43,7 +43,15 @@ typedef struct gakind {                   /* 128 bytes: an actor kind's record (
     uint32_t live;                        /* +0x70 live actors of the kind (0x449d20 up, 0x448ed0 down) */
     int32_t hp;                           /* +0x74 max HP / HP; × 1.13 STR, × 0.615 DEF; (hp − 15) / 8 + 1 the level (≤ 60) */
     uint8_t unk_78[8];
+#ifdef DE_GAME_YSF
+    uint8_t unk_80[0x180];                /* Felghana's record: 0x200 bytes; only the name (+0) is read by a ported function so far */
+#endif
 } gakind;
+#ifdef DE_GAME_YSF
+#define GAKIND_SHIFT 9
+#else
+#define GAKIND_SHIFT 7
+#endif
 
 typedef struct gact_sct {                 /* 0x2B0 bytes: a map's .sct record (0x43f670) */
     char name[0x20];                      /* +0x000 the kind's name */
@@ -73,7 +81,7 @@ typedef struct gxx_ribbon {               /* GoXx sub 21 (0x4a7610's): 1 or 2 bl
 } gxx_ribbon;
 
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(gakind) == 0x80 && __builtin_offsetof(gakind, coll_r) == 0x30 && __builtin_offsetof(gakind, kind) == 0x60 &&
+_Static_assert(__builtin_offsetof(gakind, unk_78) == 0x78 && __builtin_offsetof(gakind, coll_r) == 0x30 && __builtin_offsetof(gakind, kind) == 0x60 &&
                __builtin_offsetof(gakind, live) == 0x70 && __builtin_offsetof(gakind, hp) == 0x74, "gakind");
 _Static_assert(sizeof(gact_sct) == 0x2b0 && __builtin_offsetof(gact_sct, angle) == 0x108 && __builtin_offsetof(gact_sct, pts) == 0x120 &&
                __builtin_offsetof(gact_sct, when) == 0x184 && __builtin_offsetof(gact_sct, box) == 0x2a0 &&

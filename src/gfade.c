@@ -65,7 +65,7 @@ void flash_layout(rflash *f)
     f->v[3].y = f->v[2].y = h;
 }
 
-/* FUN_00442980: cleared; value 1, target 0, speed 0.05, the strip's rhw 1, no pending map; the batch key back to 0x09000000;
+/* FUN_00442980 / YSF_004271f0 (the one record): cleared; value 1, target 0, speed 0.05, the strip's rhw 1, no pending map; the batch key back to 0x09000000;
  * the strip laid out (0x442810: a tail call) */
 void flash_reset(rflash *f)
 {

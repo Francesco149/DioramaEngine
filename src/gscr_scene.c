@@ -26,6 +26,9 @@
 #include "strutil.h"
 #include "sysapi.h"
 
+#ifdef DE_GAME_YSF   /* the registry binds what the ported ones read */
+gscr_scene_refs g_gscr_scene;
+#else
 /* the port's own GoSkyBox / GoMesh / RegionEntry vtables (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting
  * destructors 0x497b50 / 0x48f1a0 (gdtor.c sky_delete / mesh_delete); GoSkyBox's update 0x4981a0 (rfx.c sky_update), GoMesh's
  * 0x48f8d0 (gupdate.c mesh_update) */
@@ -43,6 +46,7 @@ static int32_t s_hits;
 static gplayer *s_player;
 gscr_scene_refs g_gscr_scene = { &s_nmaps, &s_sky_seq, &s_vt_sky, &s_mesh_seq, &s_vt_mesh, s_vt_entry, &s_ta_unset, &s_hits,
                                  &s_player };
+#endif
 
 /* GoSkyBox's set-up 0x497bd0 (gmisc2.c skybox_setup), GoMesh's 0x48f1c0 (gwnddemo.c mesh_setup), the time attack's records
  * 0x49eef0 / 0x49efa0 (gwndzzz.c ta_rec_stage / ta_rec_run) */
@@ -99,7 +103,7 @@ float deg_wrap_rad(float deg)
     return xf32((long double)r * DEG2RAD);
 }
 
-/* FUN_00440b30 (cdecl): the map record (232 bytes, 0x578bfc) whose directory (+4) is name (_stricmp) — with slash the name
+/* FUN_00440b30 (cdecl) / YSF_004262b0 (ECX; always a directory): the map record (232 bytes, 0x578bfc) whose directory (+4) is name (_stricmp) — with slash the name
  * made a directory first (0x4c3c20 on a stack copy, '\'); NULL: none */
 const void *map_find(const char *name, int32_t slash)
 {

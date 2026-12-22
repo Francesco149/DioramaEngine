@@ -10,6 +10,11 @@
 #include <windows.h>
 #include "gfile.h"
 
+#ifdef DE_GAME_YSF
+enum { TA_REC_SIZE = 0x240, TA2_REC_SIZE = 0x30 };   /* 3 × 16 records; 12 dwords (Standard's only: no recordc.ta) */
+#else
+enum { TA_REC_SIZE = 648, TA2_REC_SIZE = 0x18 };     /* 3 × 18 records; 6 dwords */
+#endif
 typedef struct gtarec_refs {              /* retail addresses in the comments */
     void *const *cloud1;                  /* 0x5b9558 */
     void *const *cloud2;                  /* 0x5b9554 */

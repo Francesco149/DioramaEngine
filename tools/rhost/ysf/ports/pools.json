@@ -64,7 +64,7 @@
  },
  "binds": {
   "g_gobj.pool": "0x58eb40",
-  "g_gobj.actor_kinds": "own",
+  "g_gobj.actor_kinds": "0x594750",
   "g_gobj.counted": "own",
   "g_gobj.destroy": "own",
   "g_gpools.hits": "0x5c2218",

@@ -35,9 +35,19 @@ enum {
     DL_MAP_DIR = 0x04,                    /* char[80] "s_02\\s_020c\\" */
     DL_MAP_NAME = 0x54,                   /* char[48] the place's name; the scene list makes it "s_02/s_020c/: <name>" */
     DL_BGM_MAX = 40,                      /* bgmdef's 800-byte stack table (more: retail writes past it) */
+#ifdef DE_GAME_YSF
+    DL_KIND_SIZE = 0x200,                 /* castinfo's record */
+    DL_TA_N = 48,                         /* 3 difficulties × 16 stages */
+    DL_TA_SIZE = 0x268,
+    DL_TA2_N = 12,                        /* 6 × {ms, ?} */
+    DL_TA2_SIZE = 0x58,
+#else
+    DL_KIND_SIZE = 0x80,                  /* castinfo's record */
     DL_TA_N = 54,                         /* ta_record's per file (3 difficulties × 18 stages) */
     DL_TA_SIZE = 0x2b0,                   /* record.ta / recordc.ta */
+    DL_TA2_N = 6,                         /* record.ta2's dwords */
     DL_TA2_SIZE = 0x40,                   /* record.ta2 / recordc.ta2 */
+#endif
     DL_IMG_EFT = 367,                     /* efttex's row 0 in the image-name table (.data 0x561b98 = 0x55a32c + 84 × 367) */
     DL_EFT_MAX = 200,                     /* efttex: count < 200; eftmesh: count ≤ 200 */
     DL_EFT_N = 256,                       /* the effect table's records (new[] 0x1400); eftlist: count ≤ 256 */

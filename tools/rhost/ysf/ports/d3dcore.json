@@ -41,7 +41,7 @@
  "binds": {
   "g_gpath.legacy": "0x5c20ac",
   "g_gpath.roaming": "0x5566c0",
-  "g_gpath_calls.us_user": "own",
+  "g_gpath_calls.us_user": "iat:GetUserNameA",
   "g_gpath_calls.ad_version": "iat:GetVersionExA",
   "g_gpath_calls.ad_special_nt6": "port:dc_folder_shell",
   "g_gpath_calls.ad_special_nt4": "port:dc_folder_shell",

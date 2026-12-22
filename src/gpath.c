@@ -15,9 +15,8 @@ static int WINAPI wide(UINT cp, DWORD fl, LPCWCH w, int nw, LPSTR m, int nm, LPC
 gpath_calls g_gpath_calls = { GetUserNameA, GetVersionExA, no_folder, no_folder, no_folder, LoadLibraryA, GetProcAddress, FreeLibrary,
                               wide, CoTaskMemFree, FreeLibrary };
 
-#ifndef DE_GAME_YSF   /* Felghana's (0x50a520): coremisc */
-/* FUN_004c72b0: the user's name (GetUserNameA into a zeroed 256-byte buffer; failed: ""); `here`: "user\<name>\" (sprintf's
- * count), else the application data folder + "ys6_win\" (0x4d8b40, the name and a NULL passed on) */
+/* FUN_004c72b0 / YSF_0050a520: the user's name (GetUserNameA into a zeroed 256-byte buffer; failed: ""); `here`: "user\<name>\" (sprintf's
+ * count), else the application data folder + "ys6_win\" ("ysf_win\") (0x4d8b40, the name and a NULL passed on) */
 int32_t user_save_path(char *out, uint8_t here)
 {
     char user[256];
@@ -25,9 +24,12 @@ int32_t user_save_path(char *out, uint8_t here)
     memset(user, 0, sizeof user);
     if (!g_gpath_calls.us_user(user, &n)) user[0] = 0;
     if (here) return sprintf(out, "user\\%s\\", user);
+#ifdef DE_GAME_YSF
+    return app_data_dir(out, user, "ysf_win\\", NULL);
+#else
     return app_data_dir(out, user, "ys6_win\\", NULL);
-}
 #endif
+}
 
 /* FUN_004d8b40 / YSF_00512cc0: by GetVersionExA — NT 6+: the known folder (0x4f1050), or with the legacy flag the special folder (0x4f1100);
  * NT 4 / 5: the special folder; Win9x: 0x4f0f40; anything else reads an uninitialized local (the port: 0, success). Failed

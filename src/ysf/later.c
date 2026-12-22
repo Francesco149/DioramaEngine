@@ -8,3 +8,4 @@ rview *g_view;                    /* rview.c */
 rview_lens *g_lens;               /* rview.c */
 gdamage_refs g_gdamage;           /* gdamage.c */
 gload_refs g_gload;               /* gload.c */
+gmapload_refs g_gmapload;         /* gload.c */

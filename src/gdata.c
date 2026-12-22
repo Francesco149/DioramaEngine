@@ -65,9 +65,7 @@
 #include "rterror.h"
 #include "sysapi.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: the music table */
 static uint32_t R32(const uint8_t *p, uint32_t off) { uint32_t v; memcpy(&v, p + off, 4); return v; }
-#endif
 static void W32(uint8_t *p, uint32_t off, uint32_t v) { memcpy(p + off, &v, 4); }
 #ifndef DE_GAME_YSF
 static float RF(const uint8_t *p, uint32_t off) { float v; memcpy(&v, p + off, 4); return v; }
@@ -80,8 +78,11 @@ static void *new_n(uint32_t n, uint32_t size)
     return g_sys.new_arr(b >> 32 ? 0xffffffffu : (uint32_t)b);
 }
 
-#ifndef DE_GAME_YSF
+#ifdef DE_GAME_YSF
+static const char s_caption[] = "Ys: The Oath in Felghana";           /* .rdata 0x5552a4 */
+#else
 static const char s_caption[] = "Ys VI: The Ark of Napishtim";        /* .rdata Caption */
+#endif
 
 /* ======================================================================================================================
  * FUN_004c3520 (cdecl): dst ← dst + src bounded to n bytes (n the buffer's size; 0: nothing): a full buffer (strlen = n)
@@ -98,9 +99,9 @@ void str_cat_n(char *dst, const char *src, int32_t n)
 }
 
 /* ======================================================================================================================
- * FUN_00440c00: the scenario data — five unpacked tables (header +8 the record size, +0xC the count): the actor kinds, the
+ * FUN_00440c00 / YSF_00425cb0: the scenario data — five unpacked tables (header +8 the record size, +0xC the count): the actor kinds, the
  * enemy records and the stat records into new[] blocks (count stored first), the items and the status curves copied over
- * their static blocks. A missing entry or a record size mismatch: RuntimeError g_scn_data.cpp:100.
+ * their static blocks. A missing entry or a record size mismatch: RuntimeError g_scn_data.cpp:100. Felghana: castinfo's records 0x200 bytes.
  * ==================================================================================================================== */
 void scn_data_load(void)
 {
@@ -124,9 +125,9 @@ void scn_data_load(void)
         switch (i) {
         case 0: {
             *g_dl.n_kinds = n;
-            void *p = new_n(n, 0x80);
+            void *p = new_n(n, DL_KIND_SIZE);
             *g_dl.kinds = p;
-            memcpy(p, src, n << 7);
+            memcpy(p, src, n * DL_KIND_SIZE);
             break;
         }
         case 1: {
@@ -151,12 +152,15 @@ void scn_data_load(void)
     fail:;
         char msg[0x12c];
         rt_format(msg, 0x12c, err, name, 0);                              /* 0x440e1b → 0x4c3f70 */
+#ifdef DE_GAME_YSF
+        rt_throw(97, ".\\game\\g_scn_data.cpp", msg);
+#endif
         rt_throw(100, ".\\game\\g_scn_data.cpp", msg);                    /* 0x440e39 → 0x4c4420, 0x440e5a → throw */
     }
 }
 
 /* ======================================================================================================================
- * FUN_004418f0: the scene list — the map records copied into new[] (count 0x578bf8), then each record's name rewritten as
+ * FUN_004418f0 / YSF_00425f50: the scene list — the map records copied into new[] (count 0x578bf8), then each record's name rewritten as
  * "<its directory with '/'>: <name>" (48 bytes at most). Missing: nothing happens; header +0 ≠ 0: RuntimeError
  * g_scn_data.cpp:159.
  * ==================================================================================================================== */
@@ -171,6 +175,9 @@ void scene_list_load(void)
             g_dl_calls.sl_free_bad(&u);
             char msg[0x12c];
             rt_format(msg, 0x12c, (int32_t)0x80ff0003u, "data\\map\\scenelist.sl", 0);   /* 0x441991 → 0x4c3f70 */
+#ifdef DE_GAME_YSF
+            rt_throw(156, ".\\game\\g_scn_data.cpp", msg);
+#endif
             rt_throw(159, ".\\game\\g_scn_data.cpp", msg);                /* 0x4419b2 → 0x4c4420, 0x4419d3 → throw */
         }
         *g_dl.n_maps = n;
@@ -194,7 +201,6 @@ void scene_list_load(void)
     g_dl_calls.sl_free(&u);
 }
 
-#endif
 /* the CRT's strtok / atol (VC9: one strtok position; atol: spaces, a sign, decimal digits, wrapping) — the same as
  * gtables.c's gt_strtok / gt_atol. REVIEW: share them (one position: retail's lives in the CRT's per-thread data) */
 static char *dl_tok_pos;
@@ -299,13 +305,12 @@ void bgm_table_load(void)
     g_dl_calls.bgm_dtor(&f);
 }
 
-#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * The time attack's record files (0x440e90 / 0x441130 / 0x4413e0 / 0x441670: four copies of one body). The bytes come from
  * Steam Cloud when it has the file (its size must be n, else the reset), else GOG Galaxy's likewise, else the save
  * directory's file (File: a failed open / read → the reset). A cloud read failing (≤ 0) shows a message box and goes on
  * with the buffer as it was. Accepted when the local read got n bytes or the cloud's size was n: deciphered from +0x24
- * (seed +0x20) and the CRC of +0x28.. equal to +0x24.
+ * (seed +0x20) and the CRC of +0x28.. equal to +0x24. Felghana: the two files of Standard, 48 records (3 x 16) and 12 dwords.
  * ==================================================================================================================== */
 static int rec_fetch(const dl_rec_calls *c, const char *name, uint8_t *buf, uint32_t n)
 {
@@ -356,25 +361,37 @@ static void ta_load(const dl_rec_calls *c, const char *name, ta_record *rec)
             rec[i].fresh = 0xff;                                          /* +0xA */
         }
     }
+#ifdef DE_GAME_YSF
+    for (uint32_t i = 0; i < DL_TA_N; i++) rec[i].fresh = 0;              /* inlined */
+#else
     ta_clear_new();                                                       /* 0x49eeb0 (ported) */
+#endif
 }
 static void ta2_load(const dl_rec_calls *c, const char *name, uint32_t *rec)
 {
     uint8_t buf[DL_TA2_SIZE] = { 0 };                                     /* REVIEW: as ta_load */
     if (rec_fetch(c, name, buf, DL_TA2_SIZE) && rec_check(buf, DL_TA2_SIZE)) {
-        for (uint32_t i = 0; i < 6; i++) rec[i] = R32(buf, 0x28 + 4 * i);
+        for (uint32_t i = 0; i < DL_TA2_N; i++) rec[i] = R32(buf, 0x28 + 4 * i);
     } else {
         rec[0] = 0;
         rec[2] = 0;
         rec[4] = 0;
+#ifdef DE_GAME_YSF
+        rec[6] = 0;
+        rec[8] = 0;
+        rec[10] = 0;
+#endif
     }
 }
-/* FUN_00440e90: "record.ta" → 0x577a50 [54], then the fresh flags cleared (0x49eeb0) */
+/* FUN_00440e90 / YSF_00426370: "record.ta" → 0x577a50 [54], then the fresh flags cleared (0x49eeb0) */
 void ta_records_load(void) { ta_load(&g_dl_calls.ta, "record.ta", g_dl.ta); }
+#ifndef DE_GAME_YSF
 /* FUN_00441130: "recordc.ta" → 0x5777c8 [54] (Catastrophe's), then 0x49eeb0 */
 void ta_records_cat_load(void) { ta_load(&g_dl_calls.ta_cat, "recordc.ta", g_dl.ta_cat); }
-/* FUN_004413e0: "record.ta2" → 0x5777ac [6] */
+#endif
+/* FUN_004413e0 / YSF_00426ad0: "record.ta2" → 0x5777ac [6] */
 void ta2_records_load(void) { ta2_load(&g_dl_calls.ta2, "record.ta2", g_dl.ta2); }
+#ifndef DE_GAME_YSF
 /* FUN_00441670: "recordc.ta2" → 0x577794 [6] (Catastrophe's) */
 void ta2_records_cat_load(void) { ta2_load(&g_dl_calls.ta2_cat, "recordc.ta2", g_dl.ta2_cat); }
 
@@ -512,8 +529,25 @@ GFILE_VIEW(sv_file, dlf)
 #define DL_REC_FILE { .open = dlf_open, .read = dlf_read, .dtor = dlf_dtor }
 dl_refs g_dl;
 #ifdef DE_GAME_YSF
+#include "gpath.h"
+#include "gtarec.h"
 #include "ysf/sound.h"
-dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
+/* the clouds' virtuals (thiscall), called straight */
+#define DL_VT(o, off, T) (*(T *)(void *)(*(uint8_t **)(o) + (off)))
+typedef int32_t (__attribute__((thiscall)) *dl_vn)(void *o, const char *name);
+typedef int32_t (__attribute__((thiscall)) *dl_vr)(void *o, const char *name, void *buf, uint32_t n);
+static uint8_t dl_st_has(void *o, const char *name) { return (uint8_t)DL_VT(o, 0x34, dl_vn)(o, name); }
+static int32_t dl_st_size(void *o, const char *name) { return DL_VT(o, 0x3c, dl_vn)(o, name); }
+static int32_t dl_st_read(void *o, const char *name, void *buf, uint32_t n) { return DL_VT(o, 4, dl_vr)(o, name, buf, n); }
+static uint8_t dl_gg_has(void *o, const char *name) { return (uint8_t)DL_VT(o, 0x10, dl_vn)(o, name); }
+static int32_t dl_gg_size(void *o, const char *name) { return DL_VT(o, 0x14, dl_vn)(o, name); }
+static int32_t dl_gg_read(void *o, const char *name, void *buf, uint32_t n) { return DL_VT(o, 8, dl_vr)(o, name, buf, n); }
+static int32_t dl_path(char *out, int32_t here) { return user_save_path(out, (uint8_t)here); }
+static int32_t dl_msg(void *h, const char *t, const char *c, uint32_t type) { return g_gtarec_calls.msgbox((HWND)h, t, c, type); }
+#define DL_REC_YSF { dl_st_has, dl_st_size, dl_st_read, dl_msg, dl_gg_has, dl_gg_size, dl_gg_read, dl_msg, dl_path, dlf_open, dlf_read, dlf_dtor }
+dl_calls g_dl_calls = { .scn_unpack = unpack_load, .scn_free = scene_file_free, .scn_free_none = scene_file_free, .scn_free_bad = scene_file_free,
+                        .sl_unpack = unpack_load, .sl_free_bad = scene_file_free, .sl_free = scene_file_free, .ta = DL_REC_YSF, .ta2 = DL_REC_YSF,
+                        .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
                         .bgm_token_out = ybgm_token_out };
 #else
 dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,

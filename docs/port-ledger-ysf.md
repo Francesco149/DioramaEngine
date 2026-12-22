@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**658 game functions / 181,763 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (14.91% of bytes); + 0 library functions; 657 with a row.
+**679 game functions / 189,203 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (15.52% of bytes); + 0 library functions; 678 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -156,6 +156,25 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x41dc60` | `tri_center_41DC60` | 102 | game | `collide`: `tri_center` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
+| `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `yactor_by_id` | src/ysf/scndata.c, src/ysf/scndata.h |
+| `0x4255d0` | `sub_4255D0` | 106 | game | `scndata`: `actor_id` | src/gactnew.c |
+| `0x425640` | `PoolManager43D6E0__Alloc_425640` | 253 | game | `scndata`: `alloc_scn0` | src/gobj.c |
+| `0x425740` | `sub_425740` | 118 | game | `scndata`: `free_scn0` | src/gobj.c |
+| `0x4257c0` | `PoolManager43D840__Alloc_4257C0` | 253 | game | `scndata`: `alloc_scn1` | src/gobj.c |
+| `0x4258c0` | `sub_4258C0` | 118 | game | `scndata`: `free_scn1` | src/gobj.c |
+| `0x425940` | `PoolManager43D9A0__Alloc_425940` | 253 | game | `scndata`: `alloc_scn2` | src/gobj.c |
+| `0x425a40` | `sub_425A40` | 118 | game | `scndata`: `free_scn2` | src/gobj.c |
+| `0x425ac0` | `PoolManager43DB00__Alloc_425AC0` | 253 | game | `scndata`: `alloc_scn3` | src/gobj.c |
+| `0x425bc0` | `sub_425BC0` | 118 | game | `scndata`: `free_scn3` | src/gobj.c |
+| `0x425c40` | `kind_find_425C40` | 109 | game | `scndata`: `kind_find` | src/gactnew.c |
+| `0x425cb0` | `scn_data_load_425CB0` | 641 | game | `scndata`: `scn_data_load` | src/gdata.c |
+| `0x425f50` | `scene_list_load_425F50` | 861 | game | `scndata`: `scene_list_load` | src/gdata.c |
+| `0x4262b0` | `map_find_4262B0` | 190 | game | `scndata`: `map_find` | src/gscr_scene.c |
+| `0x426370` | `sub_426370` | 895 | game | `scndata`: `ta_records_load` | src/gdata.c |
+| `0x4266f0` | `sub_4266F0` | 977 | game | `scndata`: `ta_records_save` | src/gtarec.c |
+| `0x426ad0` | `sub_426AD0` | 846 | game | `scndata`: `ta2_records_load` | src/gdata.c |
+| `0x426e20` | `sub_426E20` | 963 | game | `scndata`: `ta2_records_save` | src/gtarec.c |
+| `0x4271f0` | `sub_4271F0` | 97 | game | `scndata`: `flash_reset` | src/gfade.c |
 | `0x427260` | `flash_layout_427260` | 126 | game | `sound`: `flash_layout` | src/gfade.c |
 | `0x4272e0` | `fade_update_4272E0` | 298 | game | `sound`: `fade_update` | src/gfade.c |
 | `0x427410` | `sub_427410` | 251 | game | `sound`: `flash_draw` | src/rfx.c |
@@ -208,7 +227,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
+| `0x50a520` | `user_save_path_50A520` | 160 | game | `scndata`: `user_save_path` | src/gpath.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |
+| `0x50a760` | `sub_50A760` | 68 | game | `scndata`: `ta_key_decode` | src/gtarec.c |
 | `0x50a7b0` | `rgba_unpack_50A7B0` | 92 | game | `ini`: `rgba_unpack` | src/gscr_env.c |
 | `0x50a810` | `item_make_50A810` | 163 | game | `ini`: `item_make` | src/ginifile.c |
 | `0x50a8c0` | `sec_make_50A8C0` | 130 | game | `ini`: `sec_make` | src/ginifile.c |
