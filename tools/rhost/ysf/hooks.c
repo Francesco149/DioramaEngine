@@ -289,7 +289,7 @@ void __cdecl ysf_on_leave(void)
 /* ---- gates ---- */
 enum { L_NONE = 0xff, L_REG = 0x40, L_ST = 0x60 };              /* a dword's place: 0.. = stack slot, L_REG + n, L_ST: pushed on x87 */
 typedef struct {
-    const char *name; uint32_t site, owner; int32_t off; uint8_t align;   /* ESP before the arguments = base(entry) − off; align: and esp,-align */
+    const char *name; uint32_t site, owner; int32_t off; uint8_t align, below;   /* ESP before the arguments = base − off; base = the entry ESP, or (it − below) & −align */
     uint32_t to; int8_t to_arg; int16_t to_vt;                   /* the target: a VA, or parameter to_arg (to_vt ≥ 0: its vtable's slot at +to_vt) */
     uint8_t n, nstk, fret; uint8_t loc[16];                      /* the C call's dwords */
     uint8_t nset; struct { uint8_t loc; uint32_t v; } set[4];    /* constants retail passes that the C prototype leaves out */
@@ -323,7 +323,7 @@ uint64_t __cdecl ysf_gate(uint32_t idx, uint32_t ret, const uint32_t *a)
     const int on_retail = f->in.esp >= RETAIL_STACK_LO && f->in.esp < RETAIL_STACK_HI;
     uint32_t sp;
     if (on_retail && g->owner == f->h->va && g->site) {
-        sp = (g->align ? (f->in.esp - 4) & ~(uint32_t)(g->align - 1) : f->in.esp) - (uint32_t)g->off; g_exact++;
+        sp = (g->align ? (f->in.esp - g->below) & ~(uint32_t)(g->align - 1) : f->in.esp) - (uint32_t)g->off; g_exact++;
     } else if (on_retail) { sp = (f->in.esp & ~15u) - 0x40u; g_loose++; }
     else { sp = (here - 0x100u) & ~15u; g_loose++; }             /* a fiber, or port code calling retail's address: right here */
     g_gate_n[idx]++;

@@ -225,10 +225,10 @@ class Gate:
         self.member, self.mod, self.d = member, mod, d
         self.site = num(d["site"]) if "site" in d else 0
         self.owner = num(d["in"]) if "in" in d else 0
-        m = re.fullmatch(r"(?:(8|16|32|64|128):)?(-?0x[0-9a-f]+)", d.get("off", "0x0"))
+        m = re.fullmatch(r"(?:(8|16|32|64|128)(?:@(0x[0-9a-f]+))?:)?(-?0x[0-9a-f]+)", d.get("off", "0x0"))
         if not m:
-            raise Bad(f'{member}: off {d["off"]!r}: "0x14", or "8:0x410" (the frame\'s and esp,-8)')
-        self.align, self.off = int(m[1] or 0), int(m[2], 16)
+            raise Bad(f'{member}: off {d["off"]!r}: "0x14", or "8:0x410" (the frame\'s and esp,-8), or "16@0xc:0x20" (and esp,-16 of entry − 0xc)')
+        self.align, self.below, self.off = int(m[1] or 0), int(m[2] or "0x4", 16), int(m[3], 16)
         if "off" not in d:
             self.owner = 0                                           # loose
         m = re.fullmatch(r"(0x[0-9a-f]+)|arg(\d+)(?:\.vt\+(0x[0-9a-f]+))?", d.get("to", ""))
@@ -267,7 +267,7 @@ class Gate:
     def c_row(self):
         ta = self.first[self.to_arg] if self.to_arg >= 0 else -1
         s = ", ".join(f"{{ {a}, 0x{v:x}u }}" for a, v in self.sets)
-        return (f'    {{ "{self.member}", 0x{self.site:x}u, 0x{self.owner:x}u, {self.off}, {self.align}, 0x{self.to:x}u, {ta}, {self.to_vt}, {len(self.locs)}, {self.nstk}, {int(self.fret)}, '
+        return (f'    {{ "{self.member}", 0x{self.site:x}u, 0x{self.owner:x}u, {self.off}, {self.align}, {self.below}, 0x{self.to:x}u, {ta}, {self.to_vt}, {len(self.locs)}, {self.nstk}, {int(self.fret)}, '
                 f"{{ {', '.join(self.locs) or '0'} }}, {len(self.sets)}, {{ {s or '{ 0, 0 }'} }}, {self.out} }},\n")
 
 

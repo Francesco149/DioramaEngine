@@ -9,7 +9,7 @@ Facts per function: `args` {register: bits used (1 low byte, 2 second byte, 4 th
 `pops`, `st_in` / `st_out` x87 values taken / left, `clob` {register: bits it may change}, `out` {register: bits some caller reads
 after the call although this function changes them} = its results, `ptr` its address is taken (callers it cannot see: eax may
 count), `sites` [[site, target | null, depth, align, tail, dwords]] (depth = entry ESP − ESP at the call, the arguments pushed;
-align: the frame's and esp,-N; dwords: the callee's stack arguments, null = unknown).
+align: the frame's and esp,-N, [N, k] when it is taken of entry − k and not of entry − 4; dwords: the callee's stack arguments, null = unknown).
 `ok` false: the stack did not balance (an indirect call whose popped bytes could not be told, a CRT helper): `why`.
 Method: forward symbolic run per function (registers, stack slots), callee summaries to a fixed point; then liveness backwards over
 all callers. IDA gives function bounds and names only. Leads for a person, checked again at run time by the shadow (hooks.c).
@@ -304,7 +304,7 @@ class Prog:
                 done = True
             elif m == "and" and ops[0] == ("r", "esp"):
                 n = (-ops[1][1]) & 0xffffffff
-                sp = (n, 0) if sp == (0, -4) else None
+                sp = ((n if sp[1] == -4 else (n, -sp[1])), 0) if sp and sp[0] == 0 else None   # N: the usual push ebp frame; (N, below entry): MSVC's ebx frame
                 npush = 0
                 done = True
             elif m == "call" or (m == "jmp" and not succ and (tgt is not None or ops[0][0] != "i")):
@@ -619,6 +619,11 @@ def load(ed="ysf"):
     return _facts[ed]
 
 
+def off_text(align, off):
+    """the gate row's "off": "0x14" | "8:0x410" (the frame's and esp,-8 after push ebp) | "16@0xc:0x20" (… of entry − 0xc)"""
+    return (f"{align}:" if isinstance(align, int) and align else f"{align[0]}@{align[1]:#x}:" if align else "") + hex(off)
+
+
 def text(va, t, all_):
     bits = lambda d: ", ".join(k + {7: "", 1: " (low byte)", 3: " (16 bits)"}.get(b, f" (bits {b})") for k, b in d.items()) or "none"
     out = [f"0x{va:x} {t['name']}  {t['size']} B" + ("" if t["ok"] else f"   NOT BALANCED: {t['why']}"),
@@ -629,7 +634,7 @@ def text(va, t, all_):
         g = all_.get(s[1]) if isinstance(s[1], int) else None
         off = None if s[2] is None else s[2] - 4 * (s[5] if s[5] is not None else 0) - (4 if s[4] else 0)
         out.append(f"  {s[0]:x} {'jmp ' if s[4] else 'call'} {format(s[1], 'x') if isinstance(s[1], int) else s[1] or 'indirect':28s} depth {'?' if s[2] is None else hex(s[2])}"
-                   f"{f' (aligned {s[3]})' if s[3] else ''}  off {'?' if off is None else hex(off)}  args {s[5] if s[5] is not None else '?'} {g['name'] if g else ''}")
+                   f"  off {'?' if off is None else off_text(s[3], off)}  args {s[5] if s[5] is not None else '?'} {g['name'] if g else ''}")
     return "\n".join(out)
 
 
