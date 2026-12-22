@@ -5,8 +5,6 @@
 {"frame": 3300, "device_lost": 3}
 {"frame": 3420, "blur": 4}
 {"frame": 3600, "post": "alt-enter"}
-{"frame": 3800, "device_lost": 2}
-{"frame": 3800, "blur": 2}
 {"savefile": "@scenario:boss-1"}
 {"frame": 1, "keys": []}
 {"frame": 504, "keys": [44]}

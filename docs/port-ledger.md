@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2159 game functions / 851,173 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.77% of bytes); + 309 library (CRT, FLIRT) functions / 67,742 bytes; 1616 with an rhost hook.
+**2160 game functions / 851,308 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.78% of bytes); + 314 library (CRT, FLIRT) functions / 68,524 bytes; 1616 with an rhost hook.
 
 | VA | IDA name | bytes | kind | rhost hook | port source |
 |---|---|---|---|---|---|
@@ -648,6 +648,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x446fc0` | `Delta_446FC0` | 15 | game |  | src/gtables.c |
 | `0x446fd0` | `sub_446FD0` | 57 | game |  | src/gquit.c, src/gquit.h |
 | `0x447270` | `str_subst_apply_447270` | 300 | game | `str_subst_apply` | src/strutil.c, src/strutil.h |
+| `0x4476a0` | `sub_4476A0` | 135 | game |  | src/gtables.c |
 | `0x4486f0` | `sub_4486F0` | 1364 | game | `text_subst_load` | src/gtables.c, src/gtables.h |
 | `0x448ca0` | `ActorObj448__GetElementValue_448CA0` | 56 | game | `mot_value` | src/gactmove.c, src/gactmove.h |
 | `0x448da0` | `obj_dec_counts_448DA0` | 47 | game | `obj_dec_counts` | src/gupdate.c, src/gupdate.h |
@@ -2099,6 +2100,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4fbf30` | `swap_4FBF30` | 34 | lib |  | src/crt.c |
 | `0x4fbf60` | `shortsort_4FBF60` | 131 | lib |  | src/crt.c |
 | `0x4fbff0` | `crt_qsort_4FBFF0` | 589 | lib | `crt_qsort` | src/crt.c, src/crt.h |
+| `0x4fc23d` | `ContextSlot32Forward_4FC23D` | 33 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x4fc25e` | `__mbstok` | 23 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x4fc280` | `_atan` | 282 | lib |  | src/crtm.c, src/crtm.h |
 | `0x4fc56d` | `RuntimeGuard_4FC56D` | 37 | lib |  | src/crt_start.c |
 | `0x4fc5dd` | `___tmainCRTStartup` | 382 | lib |  | src/crt_core.h, src/crt_start.c |
@@ -2277,6 +2280,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x50f4cc` | `__isctype_l` | 184 | lib |  | src/crt_ctype.c, src/crt_locale.h |
 | `0x50fbbf` | `___strgtold12_l` | 1736 | lib |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x5110ab` | `sub_5110AB` | 8 | game |  | src/crt_core.c |
+| `0x5110b3` | `__mbstok_s_l` | 463 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x5112a0` | `__CIatan_pentium4` | 24 | lib |  | src/crtm.c, src/crtm.h |
 | `0x5112be` | `start_8` | 717 | lib |  | src/crtm.c, src/crtm.h |
 | `0x5116a3` | `sub_5116A3` | 14 | game |  | src/crt_core.h, src/crt_start.c |
@@ -2328,7 +2332,9 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x51f078` | `sub_51F078` | 1348 | game |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x51fc33` | `___mtold12` | 462 | lib |  | src/crt_fltin.c, src/crt_fltin.h |
 | `0x51fe01` | `?x_ismbbtype_l@@YAHPAUlocaleinfo_struct@@IHH@Z` | 83 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x51fff4` | `__ismbblead_l` | 25 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x52000d` | `__ismbblead` | 24 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
+| `0x5200be` | `_strtok_s` | 238 | lib |  | src/crt_locale.h, src/crt_mbcs.c |
 | `0x520592` | `sub_520592` | 2343 | game |  | src/crt_fltcvt.c, src/crt_stdio.h |
 | `0x521280` | `InvalidParameterDispatch_521280` | 57 | game |  | src/crt_lowio.c, src/crt_stdio.h |
 | `0x521850` | `?` | 0 | game |  | src/crt_lowio.c, src/crt_stdio.h |
