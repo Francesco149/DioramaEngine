@@ -15,16 +15,18 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
-#ifndef DE_GAME_YSF
+#ifndef DE_GAME_YSF   /* Felghana: the text runs come with the rtext area */
 static rtext s_rtext_channel;
 #endif
 static rtext_tabs s_rt_tabs;
 static rglyphs s_rglyphs;
-rtext_tabs *g_rt_tabs = &s_rt_tabs;
-rglyphs *g_rglyphs = &s_rglyphs;
-#ifndef DE_GAME_YSF   /* Felghana: the text runs with the rtext area */
+#ifndef DE_GAME_YSF
 static int32_t s_rt_alpha_key = -1;
 rtext *g_rtext_channel = &s_rtext_channel;
+#endif
+rtext_tabs *g_rt_tabs = &s_rt_tabs;
+rglyphs *g_rglyphs = &s_rglyphs;
+#ifndef DE_GAME_YSF
 int32_t *g_rt_alpha_key = &s_rt_alpha_key;
 #endif
 rtext_gdi g_rt_gdi = { SelectObject, GetTextMetricsA, GetGlyphOutlineA };
