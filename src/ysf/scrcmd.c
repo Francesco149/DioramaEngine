@@ -178,7 +178,7 @@ void ysa_new(int32_t kind, int32_t sid, const float *at, float deg)
 }
 
 /* YSF_004bac90 (ESI) */
-void ysa_kill(int32_t sid) { ACTOR(sid); K.kill(a); }
+void ysa_kill(int32_t sid) { ACTOR(sid); K.kill((gobj *)a); }
 
 /* YSF_004bacd0 (EDI sid, EAX s): the script it runs when spoken to (+0x65C) */
 void ysa_name(int32_t sid, const char *s) { ACTOR(sid); strcpy((char *)a + 0x65c, s); }
