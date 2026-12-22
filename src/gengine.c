@@ -477,7 +477,7 @@ int32_t subsys_startup(const ge_startup *a, char *err)
 
 /* ================= 0x4cd460 ================= */
 
-/* FUN_004cd460: the collision lists' blocks through retail's new[] (each count stored before its block; the sizes
+/* FUN_004cd460 / YSF_00510720: the collision lists' blocks through retail's new[] (each count stored before its block; the sizes
  * overflow-checked to 0xffffffff, never here): 0x800 leaf pairs (8 bytes), 0x100 skip entries (4), 0x100 contacts (0x2c) */
 void cast_tables_init(void)
 {

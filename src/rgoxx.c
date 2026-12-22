@@ -241,13 +241,13 @@ static inline float sqrt_bits(float s)
 
 float sqrt_tab(float s) { return sqrt_bits(s); }
 
-/* FUN_00403940 (cdecl): |v| — the squares summed (x² + y²) + z², stored as a float, through the table root */
+/* FUN_00403940 / YSF_00405580 (cdecl): |v| — the squares summed (x² + y²) + z², stored as a float, through the table root */
 float vec3_length(const float *v)
 {
     return sqrt_bits((long double)v[0] * v[0] + (long double)v[1] * v[1] + (long double)v[2] * v[2]);
 }
 
-/* FUN_004039a0 (cdecl; st0): dst = src / |src| — the length compared with 0 (0x4039c8 jp: unequal or unordered
+/* FUN_004039a0 / YSF_004055e0 (cdecl; st0): dst = src / |src| — the length compared with 0 (0x4039c8 jp: unequal or unordered
  * divides): equal → dst 0, 0, 0 and returns 0; else the reciprocal stored as a float, each component read after the
  * previous one's store (in place is the same), returns the length. The table root never returns 0 (sqrt 0 is the
  * denormal 0x003504f6): the zero branch is unreachable through it */

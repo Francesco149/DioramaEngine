@@ -175,7 +175,7 @@ void gq_dev_lose(void)
     rc_tex_lose_all();
 }
 
-/* FUN_004cc4d0 */
+/* FUN_004cc4d0 / YSF_005107f0 */
 void gq_eng_free(void)
 {
     for (int i = 0; i < 4; i++) del_arr(R.eng_blocks[i]);

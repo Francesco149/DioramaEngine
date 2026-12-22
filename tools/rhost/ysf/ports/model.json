@@ -1,6 +1,6 @@
 {
  "title": "the model files, the animation controller, the collision octree, ray and angle helpers, the rumble effects",
- "sources": ["gmodel", "ysf/model", "gscr_xx", "gboss1", "gcast", "gshadow", "gactidle", "gscr_obj", "gsave"],
+ "sources": ["gmodel", "ysf/model", "gscr_xx", "gboss1", "gshadow", "gactidle", "gscr_obj", "gsave"],
  "headers": ["gmodel.h", "gscr_xx.h", "gboss1.h", "gcast.h", "gshadow.h", "gactidle.h", "gscr_scene.h", "gscr_obj.h", "gres.h", "ranimstep.h", "gboot.h", "gdamage.h", "rinput.h", "ysf/model.h", "gsave.h", "gmath.h"],
  "functions": {
   "mdl_entry_load": {"va": "0x523c80", "args": ["edi", "s0"], "pops": 4},
@@ -46,7 +46,6 @@
   "cbox_seg": {"va": "0x526c30", "args": ["edx", "esi", "ecx"]},
   "pad_fx_create": {"va": "0x526fa0", "args": []},
   "pad_fx_desc": {"va": "0x527000", "args": [], "call": "pad_fx_desc((struct gpad_fx *)f->in.esi, 0)"},
-  "cpairs_grow": {"va": "0x510860", "args": []},
   "ang_turn": {"va": "0x5239e0", "args": ["s0", "s1", "s2"]},
   "random_bits": {"va": "0x5237e0", "args": [], "call": "random_bits(11, 21)"}
  },
@@ -93,9 +92,6 @@
   "g_mdl_calls.file_dtor": "own",
   "g_mdl_calls.file_dtor_fail": "own",
   "g_ray_dir": "0x58eea0",
-  "g_gcast.pairs": "0x5b6864",
-  "g_gcast.cap": "0x5b6868",
-  "g_gcast.n": "0x5b686c",
   "g_gres_calls.snap_alloc": "0x531988",
   "g_gres_calls.snap_free": "0x53196e",
   "g_gres_calls.tree_delete": "0x52f0b2",
@@ -131,7 +127,7 @@
   "0x526181": "floorf: floor, stored as a float",
   "0x526194": "floorf: floor, stored as a float"
  },
- "needs": ["gres", "ranimstep", "gboot", "gscr_scene"],
+ "needs": ["gres", "ranimstep", "gboot", "gscr_scene", "gcast"],
  "tables": {
   "0x53942c": "0x561810",
   "0x5481b8": ["0x553d88", "0x10", "GUID_Sine, 16 bytes"]

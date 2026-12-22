@@ -16,7 +16,6 @@ static uint32_t s_cap, s_n;
 gcast_refs g_gcast = { &s_pairs, &s_cap, &s_n };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF   /* Felghana: only the leaf lists, the box tests and ray_tri so far (the rest with the cast area) */
 static const float FLT_MAX_F = 0x1.fffffep+127f;     /* .rdata 0x52f8d8 */
 
 static void xform(float *out, const float *in, const D3DMATRIX *m)
@@ -26,7 +25,6 @@ static void xform(float *out, const float *in, const D3DMATRIX *m)
 
 /* c = a × b in retail's x87 order (0x4375f0's and 0x4ccb80's inlined copies): each product and difference at the
  * precision control's width, each component stored as a float */
-#endif
 static void cross3(float *c, const float *a, const float *b)
 {
     c[0] = xf32((long double)a[1] * b[2] - (long double)a[2] * b[1]);
@@ -40,7 +38,6 @@ static float ndot(const float *n, const float *v)
     return xf32((long double)n[1] * v[1] + (long double)n[0] * v[0] + (long double)n[2] * v[2]);
 }
 
-#ifndef DE_GAME_YSF
 /* the cast over the live meshes (0x437aa0 and 0x437bd0 differ in the flag, the dispatcher and the per-mesh reset of the
  * ray's ends): the live list and its count read once; per mesh the identity flag kept in the argument slot (retail
  * writes it into the low byte of its own `gray *` argument) */
@@ -160,7 +157,7 @@ void tri_finish(gtri *t)
     tri_center(t);
 }
 
-/* FUN_00437540 (thiscall, retn 4): len = |v| (stored as a float, in its argument slot); 0 < len: n = v × (1/len as a
+/* FUN_00437540 / YSF_0041dbd0 (thiscall, retn 4): len = |v| (stored as a float, in its argument slot); 0 < len: n = v × (1/len as a
  * float), each component a float; else (len ≤ 0, NaN) n = (0, 1, 0); d = −(n·p) stored as a float first (the argument
  * slot again) */
 void plane_set(gplane *pl, const float *v)
@@ -183,7 +180,7 @@ void plane_set(gplane *pl, const float *v)
     pl->d = -ndot(pl->n, pl->p);
 }
 
-/* FUN_00435e90 (thiscall): center = ((v0 + v1) + v2) × (double)(1/3.f), each step stored as a float */
+/* FUN_00435e90 / YSF_0041dc60 (thiscall): center = ((v0 + v1) + v2) × (double)(1/3.f), each step stored as a float */
 void tri_center(gtri *t)
 {
     float *c = t->center;
@@ -223,7 +220,6 @@ void mesh_ray_c(gmeshobj *m, gray *r)
     if (c && m->collides) coll_ray(c, r);
 }
 
-#endif
 /* FUN_004e9810 / YSF_005269e0 (thiscall, retn 4; AL unused): a node an end of the segment is in (0x4e8d10), or the segment crosses
  * (0x4e9090): a leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_ray(const gcnode *nd, gray *r)
@@ -341,8 +337,7 @@ xf:
     return 1;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004cd0e0 (cdecl): the listed leaves' triangles cast at — marks cleared, *t = FLT_MAX; each triangle once (marked):
+/* FUN_004cd0e0 / YSF_00512750 (cdecl): the listed leaves' triangles cast at — marks cleared, *t = FLT_MAX; each triangle once (marked):
  * its plane's distance tt along the unit direction (0x4cc9e0), kept when 0 < tt ≤ |dir| (len, unit cached in the ray);
  * the point from + unit·tt (floats) within its edges (0x4ccb80, 1e-5 slack); the nearest: *t, the point, the record */
 void cpairs_ray(float *hit, float *t, const void **rec, gray *r)
@@ -395,7 +390,7 @@ void cpairs_ray(float *hit, float *t, const void **rec, gray *r)
     }
 }
 
-/* FUN_004cc9e0 (thiscall on the plane, retn 8; AL): *t = 0; unit cached; den = n·unit (a float, in the argument slot t)
+/* FUN_004cc9e0 / YSF_00510190 (thiscall on the plane, retn 8; AL): *t = 0; unit cached; den = n·unit (a float, in the argument slot t)
  * — 0: no; else *t = −((n·from as a float) + d) / den */
 uint8_t plane_ray(const gplane *pl, gray *r, float *t)
 {
@@ -411,7 +406,7 @@ uint8_t plane_ray(const gplane *pl, gray *r, float *t)
     return 1;
 }
 
-/* FUN_004ccb80 (thiscall on the triangle, retn 8; AL): p within the triangle — for each edge (v0 → v2, v1 → v0,
+/* FUN_004ccb80 / YSF_00510330 (thiscall on the triangle, retn 8; AL): p within the triangle — for each edge (v0 → v2, v1 → v0,
  * v2 → v1) n · ((p − vi) × (vj − vi)) (a float, in the argument slot p) not below −eps (in the slot eps); NaN passes */
 uint8_t tri_has_point(const gtri *t, const float *p, float eps)
 {
@@ -445,7 +440,6 @@ uint8_t tri_has_point(const gtri *t, const float *p, float eps)
     return 1;
 }
 
-#endif
 /* FUN_004e8140 / YSF_00525a30 (cdecl; AL): the ray from + s·dir against the triangle v0 v1 v2, front faces only (Möller–Trumbore):
  * e1 = v1 − v0, e2 = v2 − v0, p = dir × e2, det = p · e1 below 2^-23 (.rdata 0x52ff38) misses; w = from − v0, u = p · w
  * (stored to *u first) below 0 or above det misses, q = w × e1, v = dir · q (stored to *v) below 0 or u + v (st, not
@@ -477,7 +471,6 @@ uint8_t ray_tri(const float *from, const float *dir, const float *v0, const floa
     return 1;
 }
 
-#ifndef DE_GAME_YSF
 /* ===== the collision sweep (0x437020 and its callees). gseg is the 0x30-byte head gray, gsweep and the stack planes
  * share; a stack head handed to plane_ray (typed on gray; it reads only the head) is a gsegray. ===== */
 
@@ -682,7 +675,6 @@ void coll_sweep(const gmeshcol *c, gsweep *s)
     sweep_slide(s->res, s->push, (const gseg *)(const void *)s, s->r);
 }
 
-#endif
 /* FUN_004e9740 / YSF_00526960 (thiscall, retn 4): a node whose box grown by r[0] holds a or b (0x4e9620; no segment test, unlike the
  * ray's walk): a leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_sweep(const gcnode *nd, const gsweep *s)
@@ -708,8 +700,7 @@ uint8_t cbox_ends_in_r(const float *box, const float *p, const float *q, float r
     return 0;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004ce4d0 (cdecl; EAX: res): the slide, in the space where the sphere is a unit one — r[0] kept, the head copied,
+/* FUN_004ce4d0 / YSF_00511980 (cdecl; EAX: res): the slide, in the space where the sphere is a unit one — r[0] kept, the head copied,
  * 1 / r per axis (floats); the listed leaves' triangle total (pairs summed two at a time, signed n ≥ 2) sizes the scaled
  * block (grown to twice the total when short: old deleted first, new[] of cap × 0x60, −1 on overflow; then all cap × 0x60
  * bytes zeroed), each listed triangle once (marks) scaled by 1 / r[0] into it; the head's move and from scaled per axis,
@@ -968,7 +959,7 @@ static void hits_add(gtri *tri, const gplane *pl, float t, int32_t kind)
     hits_push(&c);
 }
 
-/* FUN_004cd810 (cdecl; r unused but passed on): each scaled triangle (the block and its count read once; the zero tail
+/* FUN_004cd810 / YSF_00510c10 (cdecl; r unused but passed on): each scaled triangle (the block and its count read once; the zero tail
  * included) not marked (then marked) and not on the skip list, the head's start in front of its plane (0 < dist, NaN
  * too): the ray from the start's nearest sphere point (from − n) along the move's unit at the plane (0x4cc9e0; parallel:
  * none) gives t; the sphere already touching it (0x4cd4e0): kind 4, t = |nearest − from| − 1, the plane through the
@@ -1182,7 +1173,7 @@ void sweep_contacts(float r, gseg *h)
     }
 }
 
-/* FUN_004cca70 (thiscall, retn 8): the triangle scaled by s into dst — s = 1: the 0x60 bytes copied; else (NaN too) the
+/* FUN_004cca70 / YSF_00510230 (thiscall, retn 8): the triangle scaled by s into dst — s = 1: the 0x60 bytes copied; else (NaN too) the
  * corners × s (floats), the centre redone (0x435e90), the normal copied, len × s and d × s (floats; len scales by s, not
  * s², sic), the rest (+0x44..+0x60: the mark, kind, colours) copied */
 void tri_scale(gtri *dst, const gtri *src, float s)
@@ -1203,7 +1194,7 @@ void tri_scale(gtri *dst, const gtri *src, float s)
     memcpy(dst->unk_44, src->unk_44, sizeof *dst - offsetof(gtri, unk_44));   /* rep movsd 7 */
 }
 
-/* FUN_004cc5a0 (cdecl): the triangle appended to the skip list (grown when full: n ≥ cap, unsigned — cap doubled stored
+/* FUN_004cc5a0 / YSF_005108c0 (cdecl): the triangle appended to the skip list (grown when full: n ≥ cap, unsigned — cap doubled stored
  * first, new[] of cap × 4 (−1 on overflow), the n pointers copied, the old block deleted) */
 void skip_push(gtri *t)
 {
@@ -1223,7 +1214,7 @@ void skip_push(gtri *t)
     ++*w->nskip;
 }
 
-/* FUN_004ccf50 (cdecl): the contact appended (grown when full: n ≥ cap — cap doubled stored first, new[] of cap × 0x2C
+/* FUN_004ccf50 / YSF_00510950 (cdecl): the contact appended (grown when full: n ≥ cap — cap doubled stored first, new[] of cap × 0x2C
  * (−1 on overflow), the n contacts copied, the old block deleted); n raised before the copy (rep movsd 0xB) */
 void hits_push(const gscontact *c)
 {
@@ -1244,14 +1235,14 @@ void hits_push(const gscontact *c)
     memcpy(&(*w->hits)[n], c, sizeof *c);
 }
 
-/* FUN_004cc950 (thiscall; EAX): the head's unit, cached (0x4039a0 once unit_ok is 0) */
+/* FUN_004cc950 / YSF_005100d0 (thiscall; EAX): the head's unit, cached (0x4039a0 once unit_ok is 0) */
 float *seg_unit(gseg *h)
 {
     seg_unit_ok(h);
     return h->unit;
 }
 
-/* FUN_004cd2c0 (thiscall; st0): ud = −((unit.y·from.y + unit.x·from.x) + unit.z·from.z) (the sum a float), cached */
+/* FUN_004cd2c0 / YSF_00510070 (thiscall; st0): ud = −((unit.y·from.y + unit.x·from.x) + unit.z·from.z) (the sum a float), cached */
 float seg_ud(gseg *h)
 {
     if (!h->ud_ok) {
@@ -1264,7 +1255,7 @@ float seg_ud(gseg *h)
     return h->ud;
 }
 
-/* FUN_004cd350 (thiscall on the plane, retn 4; st0): p's distance to the plane along −n — a stack head from p along −n
+/* FUN_004cd350 / YSF_00510100 (thiscall on the plane, retn 4; st0): p's distance to the plane along −n — a stack head from p along −n
  * (unit, ud, len 0, flags clear) cast at it (0x4cc9e0; parallel: 0); retail returns t from its own argument slot */
 float plane_dist(const gplane *pl, const float *p)
 {
@@ -1296,7 +1287,7 @@ void plane_project(const gplane *pl, float *out, const float *p)
     out[2] = oz;
 }
 
-/* FUN_004cd5f0 (thiscall on a plane head, retn 8; AL): *t = 0; both units cached (r's first); den = pl.unit · r.unit (a
+/* FUN_004cd5f0 / YSF_0050ff10 (thiscall on a plane head, retn 8; AL): *t = 0; both units cached (r's first); den = pl.unit · r.unit (a
  * float, in the argument slot t) — 0: no (NaN goes on); else *t = −((ud as cached) + pl.unit · r.from (a float, in the
  * slot r)) / den */
 uint8_t seg_plane_ray(gseg *pl, gseg *r, float *t)
@@ -1314,7 +1305,7 @@ uint8_t seg_plane_ray(gseg *pl, gseg *r, float *t)
     return 1;
 }
 
-/* FUN_004cd6c0 (thiscall on a plane head, retn 4; st0): p's distance to it along −unit — a stack head from p along
+/* FUN_004cd6c0 / YSF_0050fe60 (thiscall on a plane head, retn 4; st0): p's distance to it along −unit — a stack head from p along
  * −unit cast at it (0x4cd5f0; parallel: 0); retail returns t from its own argument slot */
 float seg_plane_dist(gseg *pl, const float *p)
 {
@@ -1331,7 +1322,7 @@ float seg_plane_dist(gseg *pl, const float *p)
     return t;
 }
 
-/* FUN_004cd770 (thiscall on a plane head, retn 8; EAX: out): out = p − unit × dist (0x4cd6c0; floats; p read before out
+/* FUN_004cd770 / YSF_0050ffd0 (thiscall on a plane head, retn 8; EAX: out): out = p − unit × dist (0x4cd6c0; floats; p read before out
  * is written); retail keeps dist in the argument slot p */
 float *seg_plane_project(gseg *pl, float *out, const float *p)
 {
@@ -1349,7 +1340,7 @@ float *seg_plane_project(gseg *pl, float *out, const float *p)
     return out;
 }
 
-/* FUN_00427590 (thiscall, retn 8): from, dir copied (dwords), unit / ud / len 0, the flags cleared */
+/* FUN_00427590 / YSF_00412160 (thiscall, retn 8): from, dir copied (dwords), unit / ud / len 0, the flags cleared */
 void seg_init(gseg *h, const float *from, const float *dir)
 {
     memcpy(h->from, from, sizeof h->from);
@@ -1364,7 +1355,7 @@ void seg_init(gseg *h, const float *from, const float *dir)
     h->ud_ok = 0;
 }
 
-/* FUN_004ccfe0 (cdecl; AL; r unused): the head's ray at the unit sphere about c — w = c − from (floats), |w|² (a float,
+/* FUN_004ccfe0 / YSF_00510a20 (cdecl; AL; r unused): the head's ray at the unit sphere about c — w = c − from (floats), |w|² (a float,
  * in the argument slot h), b = unit · w (cached unit; a float, in the slot c), disc = 1 − (|w|² − b²) (a float): below 0
  * no (NaN goes on); else *t = b − table root (disc) */
 uint8_t seg_sphere(float r, const float *c, gseg *h, float *t)
@@ -1382,7 +1373,7 @@ uint8_t seg_sphere(float r, const float *c, gseg *h, float *t)
     return 1;
 }
 
-/* FUN_004cc840 (cdecl; EAX: out): the line a → b's nearest point to p — u = b − a normalised (in place), d = (p − a) · u
+/* FUN_004cc840 / YSF_00512a00 (cdecl; EAX: out): the line a → b's nearest point to p — u = b − a normalised (in place), d = (p − a) · u
  * (floats; d in the argument slot b), out = a + u × d (floats; read before written) */
 float *line_near(float *out, const float *a, const float *b, const float *p)
 {
@@ -1408,7 +1399,7 @@ float *line_near(float *out, const float *a, const float *b, const float *p)
     return out;
 }
 
-/* FUN_004cc6f0 (cdecl; AL: within): the segment a → b's nearest point to p — u = b − a normalised (its length in the
+/* FUN_004cc6f0 / YSF_00512b30 (cdecl; AL: within): the segment a → b's nearest point to p — u = b − a normalised (its length in the
  * argument slot a), d = (p − a) · u (a float, in the slot b): d < 0: out = a, 0; len < d² (the length against d², sic):
  * out = b, 0 (NaN goes on in both); else out = a + u × d (floats), 1 */
 uint8_t seg_near(float *out, const float *a, const float *b, const float *p)
@@ -1453,7 +1444,7 @@ static float dist2(const float *c, const float *p)
     return xf32(((long double)x * x + (long double)y * y) + (long double)z * z);
 }
 
-/* FUN_004ccdb0 (thiscall on the triangle, retn 10h; AL: the kept point within its edge): the edges v2 → v0, v0 → v1,
+/* FUN_004ccdb0 / YSF_00510560 (thiscall on the triangle, retn 10h; AL: the kept point within its edge): the edges v2 → v0, v0 → v1,
  * v1 → v2 (0x4cc6f0), the nearest to p kept (a later one only when strictly nearer; NaN keeps): out = its point, *ea =
  * its start, *eb = the corner off it (v1, v2, v0 — not the edge's end, sic). Retail keeps the kept AL in the low byte of
  * its argument slot p */
@@ -1487,7 +1478,7 @@ uint8_t tri_edge_near(const gtri *t, float *out, const float *p, const float **e
     return k;
 }
 
-/* FUN_004cc660 (cdecl; EAX 1 / 0): (a − c) · (b − c) (floats; the dot in the argument slot b) not above k (NaN: 0) */
+/* FUN_004cc660 / YSF_00512980 (cdecl; EAX 1 / 0): (a − c) · (b − c) (floats; the dot in the argument slot b) not above k (NaN: 0) */
 uint32_t seg_within(const float *a, const float *b, const float *c, float k)
 {
     const float bx = xf32((long double)b[0] - c[0]);                    /* var_C.. */
@@ -1500,7 +1491,7 @@ uint32_t seg_within(const float *a, const float *b, const float *c, float k)
     return k >= d ? 1u : 0u;                                            /* fcompp k, d: test ah,1 jnz */
 }
 
-/* FUN_004cd4e0 (cdecl; AL; r unused): the triangle's nearest point to c within the unit sphere — dist (0x4cd350; in
+/* FUN_004cd4e0 / YSF_00510b10 (cdecl; AL; r unused): the triangle's nearest point to c within the unit sphere — dist (0x4cd350; in
  * the argument slot t) above 0.99999: no (NaN goes on); out = c − n × dist (floats); inside the face (no slack): yes;
  * else out = its nearest edge point (0x4ccdb0 on out itself), yes when |out − c|² (a float) ≤ 0.999 (NaN too) */
 uint8_t tri_sphere_near(float r, const gtri *t, const float *c, float *out)
@@ -1558,4 +1549,3 @@ void mesh_ray_b(gmeshobj *m, gray *r)
     const gmeshcol *c = m->col_b;
     if (c && m->collides) coll_ray(c, r);
 }
-#endif
