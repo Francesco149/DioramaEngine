@@ -1,0 +1,5 @@
+# A play (leg-17a) with the low end again on other maps (mirrors, Boss 7), and no sound effects, no reverb, a refresh rate, multi-threaded device
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"renderer": {"Windowed": 0, "BackBufferFormat32": 0, "LowResoTexture": 1, "CompressedTexture": 0, "LowResoShadow": 1, "Mipmap": 0, "TextureFilter": 1, "SortAlphaTexture": 0, "WindVS": 0, "WaterVS": 0, "CloudVS": 0, "PointLightVS": 0, "DP3Bump": 0, "ShowFPS": 2, "RefreshRate": 75, "ForceMultiThreaded": 1}, "game": {"BloodyEffectLevel": 0, "OldAlmaWing": 1}, "audio": {"PlayBgm": 1, "PlayEffect": 0, "Reverb": 0}, "kernel": {"AccessArchiveViaMemoryMappedFile": 0}}}
+{"inputs": "@scenario:leg-17a"}

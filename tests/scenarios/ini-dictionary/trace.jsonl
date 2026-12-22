@@ -1,0 +1,6 @@
+# newgame-intro's play with a text-substitution dictionary (ys6_win.ini TextFilter_Dictionary, a hand edit: the config tool writes ""):
+# 0x4486f0 loads and sorts it, 0x447270 rewrites each text at its SJIS characters
+# (1,100 filler pairs: past the vector's 1,024, 0x4481f0's growth; texts of 16 characters and more)
+{"meta": {"edition": "dx9"}}
+{"savefile": "profile"}
+{"inputs": "@scenario:newgame-intro"}

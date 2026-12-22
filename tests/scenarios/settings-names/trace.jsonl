@@ -1,0 +1,5 @@
+# newgame-intro's play with another player name and separator (0x407c70's split; the names in the dialogs' texts), only the software mixing's flags
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"game": {"PlayerName": "Dogi-The Wall", "AlternateNameSeparator": "-", "TextFilter_Delimiter": ","}, "input": {"PadAnalog": 1, "ForceFeedback": 0}, "audio": {"ForceSoftwareSoundBuffer": 1, "BgmVolume": 0}, "renderer": {"TextureFilter": 0, "MultiSampleType(dx9)": 2, "MultiSampleQuality(dx9)": 1, "Mipmap": 0}}}
+{"inputs": "@scenario:newgame-intro"}

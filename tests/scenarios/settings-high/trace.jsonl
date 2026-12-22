@@ -1,0 +1,5 @@
+# A play (leg-12b) with the config tool's high end: 1080p fullscreen, MSAA 4, 16x anisotropy, high-resolution text, gamma 1.4, the FPS counter, no shadows
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"renderer": {"Windowed": 0, "BackBufferFormat32": 1, "BackBufferWidth": 1920, "BackBufferHeight": 1080, "StretchAspect": 1, "TextureFilter": 3, "Anisotropy": 16, "MultiSampleType(dx9)": 4, "TripleBuffer": 1, "WaitVSync": 0, "GammaEnable": 1, "GammaValue": 1.4, "ShowFPS": 1, "RenderShadow": 0}, "game": {"BloodyEffectLevel": 1}, "audio": {"Reverb": 1, "BgmVolume": 300, "EffectVolume": 0}, "kernel": {"HighResoText": 1}}}
+{"inputs": "@scenario:leg-12b"}
