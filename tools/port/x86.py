@@ -66,6 +66,47 @@ def import_pops():
     return out
 
 
+def joined(x, y):
+    """what a register holds where two ways meet: ("m", r) = still the caller's r on one of them (a read of it reads an argument)"""
+    if x == y:
+        return x
+    r = {t[1] for t in (x, y) if t and t[0] in "im"}
+    return ("m", r.pop()) if len(r) == 1 else None
+
+
+def com_method(f, i):
+    """"COM+0xe4" when the indirect call at f.ins[i] is a COM method: the last push is the object whose first dword gave the vtable
+    (a C++ virtual takes the object in ecx): mov V,[O] … mov F,[V+off] … push O; call F | call [V+off]"""
+    def full(o):
+        return o[0] == "r" and o[1] in SUB and SUB[o[1]][1] == 7
+    def mem(o):                                                      # [reg + disp], no index
+        return o[0] == "m" and o[1] in SUB and not o[2]
+    o, want, vt, off, obj = f.ins[i][6][0], None, None, None, None
+    if mem(o):
+        vt, off = o[1], o[4]
+    elif full(o):
+        want = o[1]
+    else:
+        return None
+    for j in range(i - 1, max(-1, i - 40), -1):
+        m, ops = f.ins[j][2], f.ins[j][6]
+        if m in ("call", "jmp") or m[0] == "j":
+            return None
+        if m == "push" and obj is None:
+            if not full(ops[0]):
+                return None
+            obj = ops[0][1]
+        elif m == "mov" and want and full(ops[0]) and ops[0][1] == want:
+            if not mem(ops[1]):
+                return None
+            vt, off, want = ops[1][1], ops[1][4], None
+        elif m == "mov" and vt and full(ops[0]) and ops[0][1] == vt:
+            if not mem(ops[1]) or ops[1][4]:
+                return None
+            return f"COM+0x{off:x}" if obj in (None, ops[1][1]) and next((q[6][0][1] for q in reversed(f.ins[j:i]) if q[2] == "push" and full(q[6][0])), None) == ops[1][1] else None
+    return None
+
+
 class Fun:
     __slots__ = ("va", "size", "name", "lib", "ins", "ix", "succ", "args", "nstk", "pops", "st_in", "st_out", "clob", "out", "ptr", "sites", "ok", "why", "noret", "used", "retlive", "rettok", "indirect_pops", "reader")
 
@@ -189,7 +230,7 @@ class Prog:
         sites = {}
 
         def use(tok, bits, slot=None):
-            if tok and tok[0] == "i":
+            if tok and tok[0] in "im":
                 f.args[tok[1]] = f.args.get(tok[1], 0) | bits
 
         def argread(key):
@@ -382,12 +423,14 @@ class Prog:
                             q = (base[0], base[1] + 4 * k)
                             if q in slots:
                                 v = slots[q] and slots[q][0]
-                                if nst is not None or not (v and v[0] == "i" and v[1] >= 3):   # (unknown count: a saved register is no argument)
+                                if nst is not None or not (v and v[0] in "im" and v[1] >= 3):   # (unknown count: a saved register is no argument)
                                     use(getslot(q), 7)
                             elif nst is not None:
                                 argread(q)
                             if nst is not None:
                                 slots[q] = None
+                    if not callee and not name and ops[0][0] != "i":
+                        name = com_method(f, f.ix[a])
                     sites[va] = [va, tgt if callee else name, -sp[1] if sp else None, sp[0] if sp else 0, int(tail), nst]
                     for r, b in cl.items():
                         regs[r] = None
@@ -463,8 +506,9 @@ class Prog:
                     if old[3] != st and f.ok:
                         f.ok, f.why = False, f"x87 depth differs at {s:x}"
                     continue
-                mr = tuple(x if x == y else None for x, y in zip(old[0], new[0]))
-                ms = {k: v if v == slots[k] else None for k, v in old[2].items() if k in slots}
+                mr = tuple(joined(x, y) for x, y in zip(old[0], new[0]))
+                ms = {k: v if v == slots[k] else (joined(v[0], slots[k][0]), v[1]) if v and slots[k] and v[1] == slots[k][1] else None
+                      for k, v in old[2].items() if k in slots}
                 mp = max(old[4], npush)
                 if mr != old[0] or ms != old[2] or mp != old[4]:
                     states[s] = (mr, sp, ms, st, mp)

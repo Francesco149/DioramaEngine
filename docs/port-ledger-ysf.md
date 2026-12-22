@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**83 game functions / 22,474 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (1.84% of bytes); + 0 library functions; 81 with a row.
+**97 game functions / 31,010 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (2.54% of bytes); + 0 library functions; 95 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -62,7 +62,21 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x517ac0` | `sub_517AC0` | 195 | game | `drawlist`: `draw_sort_batch` | src/drawlist.c |
 | `0x517b90` | `draw_alloc_517B90` | 59 | game | `drawlist`: `draw_alloc` | src/drawlist.c |
 | `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
+| `0x51f610` | `sub_51F610` | 25 | game | `geom`: `sqrt_sse` | src/ysf/geom.c, src/ysf/geom.h |
+| `0x51f630` | `sub_51F630` | 21 | game | `geom`: `inv_sqrt_sse` | src/ysf/geom.c, src/ysf/geom.h |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
+| `0x51f6a0` | `Sqrt_Dispatch_51F6A0` | 47 | game | `geom`: `sqrt_dispatch` | src/ysf/geom.c, src/ysf/geom.h |
+| `0x51f6d0` | `InvSqrt_Dispatch_51F6D0` | 47 | game | `geom`: `inv_sqrt_dispatch` | src/ysf/geom.c, src/ysf/geom.h |
+| `0x51f700` | `rs_invalidate_51F700` | 223 | game | `rstate`: `rs_invalidate` | src/rstate.c |
+| `0x51f7e0` | `sub_51F7E0` | 1626 | game | `rstate`: `rs_defaults` | src/rstate.c |
+| `0x51fe40` | `rs_select_51FE40` | 5040 | game | `rstate`: `rs_select` | src/rstate.c |
+| `0x521210` | `sub_521210` | 223 | game | `rstate`: `rs_tss_save` | src/rstate.c, src/rstate.h |
+| `0x521300` | `sub_521300` | 918 | game | `rstate`: `rs_tss_restore` | src/rstate.c, src/rstate.h |
+| `0x5216b0` | `d3dvbuf_create_5216B0` | 116 | game | `geom`: `d3dvbuf_create` | src/d3dbuf.c |
+| `0x521730` | `sub_521730` | 91 | game | `geom`: `d3dvbuf_lock_ring` | src/d3dbuf.c |
+| `0x521790` | `d3dibuf_unlock_521790` | 25 | game | `geom`: `d3dibuf_unlock` | src/d3dbuf.c |
+| `0x5217b0` | `sub_5217B0` | 93 | game | `geom`: `d3dibuf_lock_ring` | src/d3dbuf.c |
+| `0x521810` | `ImageHandler__ImageHandler_521810` | 41 | game | `geom`: `drawrec_mesh_put` | src/ysf/geom.c, src/ysf/geom.h |
 | `0x523740` | `ease_523740` | 113 | game | `gmath`: `ease` | src/gmath.c |
 | `0x5237c0` | `nnk_decrypt_5237C0` | 23 | game | `nnk`: `nnk_decrypt` | src/nnk.c |
 | `0x523970` | `ang_delta_523970` | 110 | game | `gmath`: `ang_delta` | src/gmath.c |

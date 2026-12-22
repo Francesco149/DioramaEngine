@@ -39,7 +39,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1266 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there | plain build (rhost: gsave.c / gcache.c, hooked) |
 | b | `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:30 | the volumes 0x4d56f0 / 0x4d5720 and the save files | plain build (rhost: hooked ports) |
 | b | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not | plain build (rhost: gcache.c, hooked) |
-| b | `exit-script` | stub | `0x490b30` | src/gregion.c:32 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's | plain build (rhost: gmisc.c GoScript ctor / init, hooked) |
+| b | `exit-script` | stub | `0x490b30` | src/gregion.c:33 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's | plain build (rhost: gmisc.c GoScript ctor / init, hooked) |
 | b | `save-calls` | stub | `0x4c72b0` | src/gsave.c:449 | the save directory 0x4c72b0, the clouds (Steam / Galaxy) and the Win32 calls are | plain build has no refs (rhost: gsave.c / gpath.c, hooked) |
 | b | `scr-obj-calls` | stub | `0x4de640` | src/gscr_obj.c:45 | an image's texture (0x4de640: the loader 0x4dccd0) is not loaded — the port's | plain build (rhost: gcache.c, hooked) |
 | b | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:48 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | plain build: no_boss defaults (rhost / product bind the ported constructors / set-ups: gboss1..5, gboss7s / gboss8s 0x482bd0 0x48b0f0 0x482310 0x487e70, the command queue 0x48d520 — 2026-11-29 finale) |
@@ -102,7 +102,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table | a model id ≥ 200: fixed data stays below |
 | c | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:141 | a difficulty past 2 makes retail read the | a save's difficulty past 2: never |
 | c | `save-difficulty-range` | simplified | `0x41cc78` | src/rmenu.c:246 | as the save list's | difficulty past 2: never |
-| c | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:147 | TextureFilter >= 9 (a hand-edited ini) makes | ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8) |
+| c | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:164 | TextureFilter >= 9 (a hand-edited ini) makes | ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8) |
 | c | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads | a light count past the block: never |
 | c | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:173 | a lead byte last in the string makes retail | a text ending in a lone SJIS lead byte: not in the game's data |
 
