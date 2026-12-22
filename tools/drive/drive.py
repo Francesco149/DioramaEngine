@@ -30,7 +30,7 @@ rebuilt by replaying it.
     rd file R NAME [--force]    tests/scenarios/NAME/trace.jsonl (then: rhost.py corpus --only NAME --bless / hybrid)
     rd stop R | rd ls | rd wait JOB
 
-Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 150 s: an agent's prompt cache
+Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 110 s: an agent's prompt cache
 lives ~5 min): past it rd prints `PENDING … rd wait JOB` and exits 75; the command keeps going (tools/job.py).
 
 Hosts (RD_HOST, fixed per run at `rd new`): win (default; ssh $RHOST_WIN, default win-wifi; sessions WMI-started in
@@ -1010,15 +1010,9 @@ def pin_rhost_py(sha):
 
 # ------------------------------------------------------------------ hosts
 def win_ps(ps, host=None):
-    """a PowerShell command on the Windows box → (rc, stdout); pre-auth ssh failures retried. No client-side timeout
-    (a dropped client orphans a spinning Windows sshd) — waits belong in PS"""
-    for attempt in range(4):
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "LogLevel=ERROR", host or RH.WIN, ps],
-                           text=True, capture_output=True)
-        if r.returncode == 255 and re.search(r"Connection (refused|reset|closed)|timed out|kex_exchange", r.stderr) and attempt < 3:
-            time.sleep(2 + 3 * attempt)
-            continue
-        return r.returncode, r.stdout
+    """a PowerShell command on the Windows box → (rc, stdout); pre-connect ssh failures retried. The client is never
+    killed or timed out (RH.SSH_OPTS: a dropped one orphans a spinning Windows sshd) — waits belong in PS"""
+    r = RH.ssh_retrying(["ssh"] + RH.SSH_OPTS + ["-o", "LogLevel=ERROR", host or RH.WIN, ps])
     return r.returncode, r.stdout
 
 
@@ -1066,7 +1060,7 @@ def win_spawn(name, ld, rhost_args, wait, tag, sha):
     exe = win_exe(sha)
     rd = f"{WIN_SESS}\\{name}"
     dst = f"{RH.WIN}:{WIN_SESS.replace(chr(92), '/')}/{name}"       # explicit target: ld becomes NAME (never the parent)
-    if subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "-r", ld, dst], capture_output=True).returncode != 0:
+    if not RH.scp(ld, dst, recursive=True, check=False):
         win_ps(f"New-Item -ItemType Directory -Force '{WIN_SESS}' | Out-Null")
         RH.scp(ld, dst, recursive=True)
     cl = " ".join([exe] + [f'"{x}"' if " " in x else x for x in rhost_args])
@@ -1112,8 +1106,8 @@ def win_forward(wpid, wport):
     """an ssh local forward to the session's port, alive exactly as long as the Windows process → (ssh pid, local port)"""
     for attempt in range(4):
         lp = free_local_port()
-        f = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30",
-                              "-o", "ServerAliveCountMax=4", "-o", "LogLevel=ERROR", "-L", f"127.0.0.1:{lp}:127.0.0.1:{wport}", RH.WIN,
+        f = subprocess.Popen(["ssh"] + RH.SSH_OPTS + ["-o", "ExitOnForwardFailure=yes", "-o", "LogLevel=ERROR",
+                              "-L", f"127.0.0.1:{lp}:127.0.0.1:{wport}", RH.WIN,
                               f"Wait-Process -Id {wpid} -ErrorAction SilentlyContinue"],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         t0 = time.time()
@@ -1121,11 +1115,7 @@ def win_forward(wpid, wport):
             if local_listening(lp):
                 return f.pid, lp
             time.sleep(0.05)
-        try:
-            os.killpg(f.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass
-        f.wait()
+        # not listening: abandon it, never kill it (its remote Wait-Process ends with the session's rhost)
         time.sleep(1 + 2 * attempt)
     raise SystemExit(f"no ssh forward to the live session (pid {wpid}, port {wport}) on {RH.WIN}")
 
@@ -1223,16 +1213,13 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
 
 
 def kill_session(s, keep=False):
-    """end OUR session (never by name): wine — its process group (xvfb-run, Xvfb, the wine process); win — the ssh
-    forward, then the Windows process by PID after checking its command line names this session's dir; drop its dir"""
+    """end OUR session (never by name): wine — its process group (xvfb-run, Xvfb, the wine process); win — the Windows
+    process by PID after checking its command line names this session's dir (the ssh forward then exits by itself);
+    drop its dir"""
     if not s:
         return
     if s.get("host") == "win":
-        if s.get("fwd"):
-            try:
-                os.killpg(s["fwd"], signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+        # the rhost first: the forward's remote Wait-Process then returns and its ssh exits (never killed)
         rd = s.get("rundir", "")
         if not rd.startswith(WIN_SESS + "\\") or not s.get("pid"):
             return
@@ -1240,6 +1227,8 @@ def kill_session(s, keep=False):
                f"if ($p -and $p.Name -eq '{RH.WEXE}' -and $p.CommandLine -like '*{rd}*') {{ Stop-Process -Id {int(s['pid'])} -Force; "
                f"Wait-Process -Id {int(s['pid'])} -Timeout 10 -ErrorAction SilentlyContinue }}; "
                + ("" if keep else f"Remove-Item '{rd}' -Recurse -Force -ErrorAction SilentlyContinue; ") + "exit 0")
+        if s.get("fwd"):
+            wait_exit(s["fwd"], 30)
         return
     try:
         os.killpg(s["pid"], signal.SIGKILL)               # its own group (start_new_session): xvfb-run, Xvfb, the wine process
@@ -1251,6 +1240,19 @@ def kill_session(s, keep=False):
     rundir = s.get("rundir")
     if not keep and rundir and os.path.realpath(rundir).startswith(os.path.realpath(WINE_SESS) + os.sep):
         shutil.rmtree(rundir, ignore_errors=True)
+
+
+def wait_exit(pid, limit):
+    """wait up to LIMIT s for PID to end by itself (reaped when it is our child); never signals it"""
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        try:
+            if os.waitpid(pid, os.WNOHANG)[0]:
+                return
+        except ChildProcessError:
+            if not pid_alive(pid):
+                return
+        time.sleep(0.2)
 
 
 def pid_alive(pid):
@@ -1269,9 +1271,8 @@ def sess_alive(s):
 def sess_file(s, f, dst):
     """copy file (or dir) F of the session's run dir to DST → True when it exists"""
     if s.get("host") == "win":
-        return subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "-r",
-                               f"{s.get('ssh', RH.WIN)}:{s['rundir'].replace(chr(92), '/')}/{f}", dst],
-                              capture_output=True).returncode == 0 and os.path.exists(dst)
+        return RH.scp(f"{s.get('ssh', RH.WIN)}:{s['rundir'].replace(chr(92), '/')}/{f}", dst, recursive=True,
+                      check=False) and os.path.exists(dst)
     src = os.path.join(s["rundir"], f)
     if not os.path.exists(src):
         return False
@@ -4355,7 +4356,7 @@ def cmd_ls(a):
 
 
 def call_budget():
-    return float(os.environ.get("RD_CALL_BUDGET", os.environ.get("JOB_BUDGET", "150")))
+    return float(os.environ.get("RD_CALL_BUDGET", os.environ.get("JOB_BUDGET", "110")))
 
 
 def main():

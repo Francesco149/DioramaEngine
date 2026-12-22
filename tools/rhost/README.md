@@ -540,6 +540,12 @@ by host symbol) + `gates.tsv` (target, hooked?, host site, calls); `--aggregate-
 - `C:\de-rhost\{bin,game,runs,queue}`; binary **`de-rhost.exe`** (never a sibling's process name).
 - Game data: `C:\de-rhost\game\dx9\` (pristine copy, `win/stage-game.ps1`).
 
+## Disk guard
+
+No Windows work starts with less than 30 GB free on C: (`RHOST_WIN_MIN_FREE_GB`, 0 = off): a full C: wedges the box's sshd.
+A refusal means stop and have space freed, not retry or switch hosts. ssh / scp clients are never killed or timed out
+(`SSH_OPTS` in `rhost.py`).
+
 ## Not yet
 
 - The movie graph itself still runs (real decode threads; an audio stream, when retail adds one

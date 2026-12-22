@@ -91,8 +91,40 @@ def sh(cmd, check=True):
     return r
 
 
-def ssh_win(ps, timeout=7200):
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", WIN, ps], text=True, errors="replace", capture_output=True, timeout=timeout)
+# EVERY ssh / scp client to the Windows box uses these options and is never killed or timed out. Win32-OpenSSH
+# orphans a session whose client goes away mid-command and the orphan spins a core; a loaded box then stalls new
+# sessions, whose clients give up too — a self-feeding loop that wedged the box twice on 2026-11-17. So: no ServerAlive*
+# (off), no subprocess timeout, no kill; ConnectTimeout only bounds a connect that never reached the server (no session
+# exists yet). A truly dead link ends through TCP keepalive (hours).
+SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=0", "-o", "TCPKeepAlive=yes"]
+
+# a connection refused before the session started (sshd's MaxStartups throttling, a flaky wifi link): the remote
+# command never ran, so retrying is safe
+SSH_PRECONNECT = re.compile(r"kex_exchange_identification|Connection reset by peer|Connection closed by \S+ port|"
+                            r"Connection timed out during banner|ssh_exchange_identification")
+
+
+def ssh_run(cmd):
+    """one ssh / scp client → CompletedProcess. Its own process group (Ctrl-C reaches this script only), and not
+    subprocess.run(), which kills its child on Ctrl-C or any other exception."""
+    p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         errors="replace", start_new_session=True)
+    out, err = p.communicate()
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
+def ssh_retrying(cmd, attempts=6):
+    for i in range(attempts):
+        r = ssh_run(cmd)
+        if r.returncode != 255 or not SSH_PRECONNECT.search(r.stderr) or i == attempts - 1:
+            return r
+        time.sleep(1.5 * (i + 1))
+
+
+def ssh_win(ps, timeout=None):
+    """run a PowerShell command on the box. The client is never killed: every command sent here ends on its own (win_job's
+    wait ends at .done / JOB VANISHED / its own limit). `timeout` is accepted and ignored."""
+    r = ssh_retrying(["ssh"] + SSH_OPTS + ["-o", "LogLevel=ERROR", WIN, ps])
     err = "\n".join(l for l in r.stderr.splitlines() if not SSH_NOISE.search(l))
     if r.returncode != 0:
         raise SystemExit(f"ssh win failed ({r.returncode}): {ps[:300]}\n{err}")
@@ -100,19 +132,65 @@ def ssh_win(ps, timeout=7200):
 
 
 def scp(src, dst, recursive=False, check=True):
-    cmd = ["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"] + (["-r"] if recursive else []) + [src, dst]
-    r = subprocess.run(cmd, text=True, capture_output=True)
+    """one copy to / from the box, never killed. Retried only when the connection failed before a session existed
+    (SSH_PRECONNECT): a retry loop against a stalled box leaves a spinning session per try."""
+    cmd = ["scp", "-q"] + SSH_OPTS + ["-o", "LogLevel=ERROR"] + (["-r"] if recursive else []) + [src, dst]
+    r = ssh_retrying(cmd)
     if check and r.returncode != 0:
         raise SystemExit(f"scp failed: {' '.join(cmd)}\n{r.stderr}")
     return r.returncode == 0
 
 
+# ---------------------------------------------------------------- Windows disk guard (as ../openrecet's)
+# A full C: on the Windows box wedges its sshd sessions for every project (2026-11-17): every ssh / scp hangs, which
+# looks like a network or runner fault. So no Windows work starts below this much free space.
+WIN_MIN_FREE_GB = float(os.environ.get("RHOST_WIN_MIN_FREE_GB", "30"))
+_disk_ok_at = {}
+
+
+def win_disk_refusal(why):
+    return (f"WINDOWS DISK GUARD — refusing to start work on {WIN}: {why}.\n"
+            "STOP: do not retry, do not wait, do not switch hosts to get around this. Report to the orchestrator "
+            "(the session that dispatched you; at the top level: the owner) that the Windows box needs disk space freed "
+            f"before any further Windows run. Fixes for the orchestrator: delete old run dirs under {WROOT}\\runs that are "
+            "already fetched, check other projects' C:\\*-rhost roots; "
+            f"threshold RHOST_WIN_MIN_FREE_GB={WIN_MIN_FREE_GB:g} (tools/rhost/README.md \"Disk guard\").")
+
+
+def win_disk_guard(host=None, ttl=600):
+    """SystemExit unless the Windows box's C: has ≥ WIN_MIN_FREE_GB free. Checked once per `ttl` s per process."""
+    host = host or WIN
+    if WIN_MIN_FREE_GB <= 0 or time.time() - _disk_ok_at.get(host, 0) < ttl:
+        return
+    p = subprocess.Popen(["ssh"] + SSH_OPTS + ["-o", "LogLevel=ERROR", host, "[math]::Floor((Get-PSDrive C).Free / 1MB)"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         errors="replace", start_new_session=True)
+    try:
+        out, errs = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:        # the client is left running, never killed
+        raise SystemExit(win_disk_refusal("the free-space check got no answer in 60 s (a full disk wedges sshd)"))
+    m = re.search(r"^\s*(\d+)\s*$", out, re.M)
+    if p.returncode != 0 or not m:
+        err = "\n".join(l for l in errs.splitlines() if not SSH_NOISE.search(l)).strip()
+        raise SystemExit(f"windows disk guard: could not read C: free space on {host} (rc {p.returncode}): {err[:300]}")
+    free_gb = int(m.group(1)) / 1024
+    if free_gb < WIN_MIN_FREE_GB:
+        raise SystemExit(win_disk_refusal(f"C: has {free_gb:.1f} GB free, below {WIN_MIN_FREE_GB:g} GB"))
+    _disk_ok_at[host] = time.time()
+
+
 def win_job(job_id, ps_path_win, timeout=14400):
     """run C:\\...\\x.ps1 in the INTERACTIVE session through the de-rhost queue runner"""
+    win_disk_guard()
     q = WROOT + "\\queue"
     ps = (f"if (!(Get-ScheduledTask -TaskName {TASK} -ErrorAction SilentlyContinue)) {{ 'NO RUNNER: rhost.py setup'; exit 3 }}; "
           f"Copy-Item '{ps_path_win}' '{q}\\{job_id}.tmp'; Move-Item '{q}\\{job_id}.tmp' '{q}\\{job_id}.job.ps1'; "
-          f"while (!(Test-Path '{q}\\{job_id}.done')) {{ Start-Sleep -Milliseconds 200 }}; "
+          # the ssh client is never killed, so this wait ends by itself: the job done, gone, or past `timeout`
+          f"$dl = (Get-Date).AddSeconds({int(timeout)}); "
+          f"while (!(Test-Path '{q}\\{job_id}.done')) {{ Start-Sleep -Milliseconds 200; "
+          f"if (!(Test-Path '{q}\\{job_id}.done') -and !(Test-Path '{q}\\{job_id}.job.ps1') -and "
+          f"!(Test-Path '{q}\\{job_id}.running.ps1')) {{ 'JOB VANISHED'; exit 5 }}; "
+          f"if ((Get-Date) -gt $dl) {{ 'JOB WAIT LIMIT'; exit 6 }} }}; "
           f"Get-Content '{q}\\{job_id}.out'; Remove-Item '{q}\\{job_id}.*'")
     return ssh_win(ps, timeout=timeout)
 
@@ -133,6 +211,7 @@ def win_exe():
 
 
 def cmd_stage(a=None):
+    win_disk_guard()
     sha = exe_sha()
     ssh_win(f"New-Item -ItemType Directory -Force {WROOT}\\bin\\{sha},{WROOT}\\runs,{WROOT}\\queue,{WROOT}\\game | Out-Null; exit 0")
     scp(os.path.join(BUILD, "rhost.exe"), f"{WIN}:C:/de-rhost/bin/{sha}/{WEXE}.tmp")
@@ -517,6 +596,7 @@ def make_batch(a, runs, tag):
 
 
 def run_batch(a, runs, tag, fetch=("rhost.log",)):
+    win_disk_guard()   # before any ssh / scp of the batch: a full C: wedges sshd
     ensure_staged()
     batch, bdir = make_batch(a, runs, tag)
     scp(bdir, f"{WIN}:C:/de-rhost/runs/", recursive=True)
@@ -1311,6 +1391,7 @@ def cmd_record(a):
 
 def cmd_port(a):
     """the port on the Windows desktop (its own game dir, UserProfileHere=1, the rhost ini)"""
+    win_disk_guard()
     ensure_staged()
     sh(["nix", "develop", ROOT, "--command", "make", "-s", "-C", os.path.join(ROOT, "src"), "-j16"])
     scp(os.path.join(ROOT, "build", "diorama-debug.exe"), f"{WIN}:C:/de-rhost/bin/diorama-debug.exe")
@@ -1327,6 +1408,7 @@ def cmd_standalone_play(a):
     """the PRODUCT (build/rhost/diorama-standalone.exe) on the Windows desktop, live: its own game dir C:\\de-rhost\\sagame
     (ys6_win_dx9.exe + release\\ from the pristine staged copy, UserProfileHere=1, the rhost ini; win/standalone-play.ps1),
     real key presses (--keys), back-buffer shots → $DIORAMA_EPHE/rhost-runs/<stamp>-standalone-play/"""
+    win_disk_guard()
     ensure_staged()   # (re)builds rhost.exe and the product (tools/rhost/build.sh builds both)
     prod = os.path.join(BUILD, "diorama-standalone.exe")
     spec = ",".join("replace:" + h for h in standalone_hooks()).encode() + b"\0"
