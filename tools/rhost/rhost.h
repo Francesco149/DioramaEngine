@@ -54,6 +54,7 @@ typedef struct {
     int dev_census;                  /* --dev-census: count every IAT call per slot (rh_scrub.c) */
     int d3d_probe;                   /* --d3d-probe: the real D3D9's answers → d3d_probe.txt (rh_d3dprobe.c) */
     int headless;                    /* --headless: the fake Direct3D 9 (rh_dev.c) under the proxies */
+    int fake_movie;                  /* --fake-movie: the headless movies on a real device too (wine: no MPEG-1 decoder) */
     int no_coro;                     /* --no-coro: the boundary work on the system stack inside Present (old) */
     int serve, serve_port, serve_idle; uint32_t serve_until;   /* --serve PORT [--serve-idle S] [--serve-until F] (rh_serve.c) */
     const char *snap_test;           /* --snap-test A:B[:K] (rh_snap.c) */

@@ -154,7 +154,7 @@ def scen(a):
         modes.insert(0, ("pure", None))
     ends, bad = {}, 0
     for mode, hook in modes:
-        ns = argparse.Namespace(jobs=1, coverage_file=a.coverage, shot_at=a.shot_at, shot_every=a.shot_every, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=(("" if a.real else "--headless ") + (a.extra or "")).strip(),
+        ns = argparse.Namespace(jobs=1, coverage_file=a.coverage, shot_at=a.shot_at, shot_every=a.shot_every, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=(("--fake-movie " if a.real else "--headless ") + (a.extra or "")).strip(),
                                 standalone=mode == "standalone", funcs_file=rhost.write_funcs(None) if mode == "standalone" else None)
         _, bdir = rhost.make_batch(ns, runs, "farm-" + mode)
         out = run_batch(bdir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g] + (["state_*.rhs"] if a.dump_at else []) + (["coverage.txt"] if a.coverage else []) + ([] if not (a.shot_at or a.shot_every) else ["shot_*"]), quiet=True)
@@ -166,6 +166,11 @@ def scen(a):
                 ends.setdefault(cur, {})[mode] = dict(kv.split("=", 1) for kv in l.split()[1:] if "=" in kv)
             elif cur:
                 print(f"  {cur} {mode}: {l}")
+        for n in names:   # the runs print side by side (their lines may interleave): the logs decide
+            p = os.path.join(bdir, n, "rhost.log")
+            r = [l for l in open(p, errors="replace") if l.startswith("RESULT ")][-1:] if os.path.exists(p) else []
+            if r:
+                ends.setdefault(n, {})[mode] = dict(kv.split("=", 1) for kv in r[0].split()[1:] if "=" in kv)
         print(f"[{mode}: {bdir}]")
     for n in names:
         e = ends.get(n, {})

@@ -85,7 +85,7 @@ static HRESULT WINAPI my_OpenFile(void *self, LPCWSTR path, DWORD flags)   /* IA
 int rh_dev_movie_create(REFCLSID c, void **out);
 static HRESULT WINAPI my_CoCreateInstance(REFCLSID c, LPUNKNOWN outer, DWORD ctx, REFIID iid, LPVOID *pp)
 {
-    if (O.headless && !getenv("RH_REAL_MOVIE") && pp && rh_dev_movie_create(c, pp)) return S_OK;   /* the fake movie (rh_dev_movie.c) */
+    if ((O.headless || O.fake_movie) && !getenv("RH_REAL_MOVIE") && pp && rh_dev_movie_create(c, pp)) return S_OK;   /* the fake movie (rh_dev_movie.c) */
     HRESULT hr = r_CoCreateInstance(c, outer, ctx, iid, pp);
     if (hr == S_OK && pp && *pp && IsEqualGUID(c, &CLSID_AMMultiMediaStream_)) {
         void **vt = *(void ***)*pp;

@@ -1,0 +1,8 @@
+# rhost volatile addresses, Felghana: copies of the game's window handle (kernel handle values; the first two copies, 0x593488 and
+# 0x596108, are ed_ysf.h's hwnd slots). Learned from a 3-run dump diff of a headless boot on the farm (2026-12-22): in all three
+# runs each slot holds that run's HWND; nothing else differs. System-DLL / COM pointers (a real device) are not calibrated yet.
+005962dc
+005b634c
+005b6768
+005b67c8
+005b8890

@@ -103,7 +103,7 @@ int rh_dev_range(uint32_t *lo, uint32_t *hi)
 }
 int rh_dev_reserve(void)
 {
-    if (!O.headless) return 0;
+    if (!O.headless && !O.fake_movie) return 0;
     if (VirtualAlloc((void *)(uintptr_t)RH_DEV_LO, RH_DEV_HI - RH_DEV_LO, MEM_RESERVE, PAGE_READWRITE) != (void *)(uintptr_t)RH_DEV_LO) return -1;
     g_dev_committed = RH_DEV_LO;
     dev_commit(RH_DEV_LO + 0x1000);

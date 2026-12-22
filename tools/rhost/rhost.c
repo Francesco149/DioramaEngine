@@ -1118,6 +1118,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--dev-census")) O.dev_census = 1;
         else if (!strcmp(a, "--d3d-probe")) O.d3d_probe = 1;
         else if (!strcmp(a, "--headless")) O.headless = 1;
+        else if (!strcmp(a, "--fake-movie")) O.fake_movie = 1;
         else if (!strcmp(a, "--no-coro")) O.no_coro = 1;
         else if (!strcmp(a, "--snap-test")) O.snap_test = ARG();
         else if (!strcmp(a, "--serve")) { O.serve = 1; O.serve_port = (int)strtoul(ARG(), 0, 0); }
