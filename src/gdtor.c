@@ -28,6 +28,9 @@
 #include "sysapi.h"
 #include "gmovie.h"
 
+#ifdef DE_GAME_YSF   /* Felghana: rt_release so far (the rest with its own areas) */
+BOOL (WINAPI *g_rt_delete_dc)(HDC dc);
+#else
 gdtor_refs g_gdtor = { &rcursor_obj };
 
 /* the unported callees' port defaults: nothing (the port's own build never made what they free) */
@@ -69,18 +72,25 @@ uint8_t gobj_get10(const gobj *o)
     return ((const uint8_t *)o)[0x10];
 }
 
-/* FUN_004df270 (thiscall): a text object's release — a texture: Release ([vt+8]), zeroed, the live count (0x5e6aa0) down,
+#endif
+/* FUN_004df270 / YSF_0040bfe0 (thiscall): a text object's release — a texture: Release ([vt+8]), zeroed, the live count (0x5e6aa0) down,
  * its memory DC deleted (DeleteDC), zeroed. No texture: nothing (the DC is left) */
 void rt_release(rtext *t)
 {
     if (!t->tex) return;
     IDirect3DTexture9_Release(t->tex);                                  /* 0x4df27f (depth 0x8) */
     t->tex = 0;
+#ifdef DE_GAME_YSF
+    --*g_rt_objects;
+    g_rt_delete_dc(t->dc);
+#else
     g_rt_tabs->objects--;
     g_gdtor_calls.DeleteDC(t->dc);                                      /* 0x4df291 */
+#endif
     t->dc = 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00424ae0 (thiscall): a jmp to 0x4df270 (the `eh vector destructor iterator`'s callback for the text arrays) */
 void rt_release_thunk(rtext *t)
 {
@@ -430,3 +440,4 @@ gobj *xx_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_XX], o);                   /* 0x4a47b5 */
     return o;
 }
+#endif

@@ -1,12 +1,22 @@
 {
  "title": "software image views",
- "sources": ["image"],
- "headers": ["image.h"],
+ "sources": ["image", "ysf/imgview"],
+ "needs": ["gmovie", "gfile"],
+ "headers": ["image.h", "gmovie.h", "gfile.h", "ysf/imgview.h"],
  "functions": {
   "img32_rle": {"va": "0x401900", "args": ["edx", "esi", "eax"]},
   "img16_rle": {"va": "0x401a50", "args": ["ecx", "edi", "eax"]},
+  "img16_bpp": {"va": "0x401bb0", "args": []},
+  "img16_init_view": {"va": "0x401bc0", "args": ["s0", "ecx", "edx", "s1", "s2"], "pops": 12},
+  "img_vdtor": {"va": "0x401c30", "args": ["ecx", "s0"], "pops": 4},
+  "img32_init_view": {"va": "0x401cc0", "args": ["s0", "ecx", "edx", "s1", "s2"], "pops": 12},
+  "tex_create": {"va": "0x401d30", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "edx"]},
+  "file_vdtor": {"va": "0x401d80", "args": ["ecx", "s0"], "pops": 4},
   "rect_clip": {"va": "0x508d70", "args": ["edx", "s0", "s1", "eax", "s2"]},
   "img32_clear": {"va": "0x508e80", "args": ["eax", "edx"]},
   "img16_clear": {"va": "0x509080", "args": ["eax", "edx"]}
+ },
+ "binds": {
+  "g_yimg_delete": "0x52f0b2"
  }
 }

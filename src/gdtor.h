@@ -81,6 +81,9 @@ typedef struct gdtor_calls {              /* one per retail call site (rhost: re
     BOOL (WINAPI *DeleteDC)(HDC dc);      /* 0x4df291 → import [0x52b04c] (stdcall: the text object's +0x24; depth 0xc) */
 } gdtor_calls;
 extern gdtor_calls g_gdtor_calls;
+#ifdef DE_GAME_YSF
+extern BOOL (WINAPI *g_rt_delete_dc)(HDC dc);          /* 0x40c001 → import DeleteDC */
+#endif
 
 /* ---------------------------------------------------------------- the shared callees */
 uint8_t gobj_get10(const gobj *o);        /* FUN_00426bf0 (thiscall: every class's vtable slot 0; AL +0x10) */

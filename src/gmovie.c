@@ -18,7 +18,7 @@
 #include "sysapi.h"
 
 
-#ifdef DE_GAME_YSF   /* Felghana: the image views so far (the rest with the movie) */
+#ifdef DE_GAME_YSF   /* Felghana: the image views and the movie (the credits, the info bar, the cursor with their areas) */
 gmovie_refs g_gmovie;
 #else
 /* ---------- the port's own build's state (tools/rhost binds every pointer to retail's) ---------- */
@@ -42,6 +42,7 @@ gmovie_refs g_gmovie = {
     &s_clsid_mms, &s_iid_mms, &s_clsid_graph, &s_iid_graph, &s_clsid_xvid, &s_pid_video, &s_pid_audio, &s_iid_dds,
     &s_iid_filter, &s_iid_cf, &s_iid_unk, s_cred,
 };
+#endif
 
 /* the COM methods by vtable offset (stdcall, the interface first), the port's own build's defaults */
 #define VT(p, off) (*(void *const *)((const uint8_t *)*(void *const *)(p) + (off)))
@@ -123,14 +124,15 @@ gmovie_calls g_gmovie_calls = {
     CoCreateInstance, c_get_graph, CoCreateInstance, c_add_filter, c_release, c_initialize, c_add_stream, c_add_stream,
     GetModuleFileNameA, mbs_rchr, MultiByteToWideChar, c_release, c_add_source, c_open_file, c_get_stream, c_release,
     c_release, c_get_stream, c_qi, c_tpf, c_release, c_release,
+#ifndef DE_GAME_YSF
     credits_end,
     SetCursorPos,
+#endif
 };
 
-#endif
 /* ============================== the image views ============================== */
 
-/* FUN_0040c490: ImageHandler's vtable, the fields cleared, Image32's vtable */
+/* FUN_0040c490 / YSF_0040cd40: ImageHandler's vtable, the fields cleared, Image32's vtable */
 rimage *img32_init(rimage *m)
 {
     m->vtbl = g_gmovie.vt_handler;
@@ -139,7 +141,7 @@ rimage *img32_init(rimage *m)
     return m;
 }
 
-/* FUN_0040c4f0: … Image16's */
+/* FUN_0040c4f0 / YSF_0040cce0: … Image16's */
 rimage *img16_init(rimage *m)
 {
     m->vtbl = g_gmovie.vt_handler;
@@ -148,7 +150,7 @@ rimage *img16_init(rimage *m)
     return m;
 }
 
-/* FUN_00401340: a view of (bits, pitch, w, h), owning nothing */
+/* FUN_00401340 / YSF_00401cc0: a view of (bits, pitch, w, h), owning nothing */
 rimage *img32_init_view(rimage *m, void *bits, int32_t pitch, int32_t w, int32_t h)
 {
     m->bits = (uint8_t *)bits;
@@ -161,7 +163,7 @@ rimage *img32_init_view(rimage *m, void *bits, int32_t pitch, int32_t w, int32_t
     return m;
 }
 
-/* FUN_004c2270: the owned block freed (operator delete[]), then the view cleared */
+/* FUN_004c2270 / YSF_00508e50: the owned block freed (operator delete[]), then the view cleared */
 void img_reset(rimage *m)
 {
     if (m->owned) {
@@ -177,7 +179,6 @@ void img32_fini(rimage *m) { m->vtbl = g_gmovie.vt_handler; img_reset(m); }
 /* FUN_004014f0 */
 void img16_fini(rimage *m) { m->vtbl = g_gmovie.vt_handler; img_reset(m); }
 
-#ifndef DE_GAME_YSF
 /* the blits' rectangles: the source's {l, t, r, b} (srect, or the whole of src), the destination's {x, y, x + r − l,
  * y + b − t}; 0x4c2120 clips both (w, h the clipped size) */
 static int blit_clip(const rimage *src, int32_t x, int32_t y, const int32_t *clip, const int32_t *srect, int32_t *s,
@@ -193,7 +194,7 @@ static int blit_clip(const rimage *src, int32_t x, int32_t y, const int32_t *cli
     return rect_clip(clip, w, h, d, s);
 }
 
-/* FUN_004c2520: rows of 4·w bytes (memcpy) */
+/* FUN_004c2520 / YSF_00508ee0 (no x, y, clip): rows of 4·w bytes (memcpy) */
 int32_t img32_blit(rimage *dst, const rimage *src, int32_t x, int32_t y, const int32_t *clip, const int32_t *srect)
 {
     int32_t s[4], d[4], w, h;
@@ -210,7 +211,7 @@ int32_t img32_blit(rimage *dst, const rimage *src, int32_t x, int32_t y, const i
     return (int32_t)(uintptr_t)last;
 }
 
-/* FUN_004c4660: rows of 2·w bytes */
+/* FUN_004c4660 / YSF_00508fc0 (whole, at the origin): rows of 2·w bytes */
 void *img16_blit(rimage *dst, const rimage *src, int32_t x, int32_t y, const int32_t *clip, const int32_t *srect)
 {
     int32_t s[4], d[4], w, h;
@@ -227,7 +228,7 @@ void *img16_blit(rimage *dst, const rimage *src, int32_t x, int32_t y, const int
     return last;
 }
 
-/* FUN_004c47b0: dst's h rows of w pixels from src's (B, G, R, A bytes; src's pitch), each
+/* FUN_004c47b0 / YSF_005090e0: dst's h rows of w pixels from src's (B, G, R, A bytes; src's pitch), each
  * ((R & 0xF8) << 5 | (G & 0xFC)) << 3 | B >> 3 in 16 bits */
 void img16_from32(rimage *dst, const rimage *src)
 {
@@ -248,7 +249,7 @@ void img16_from32(rimage *dst, const rimage *src)
     }
 }
 
-/* FUN_00401230: the device's CreateTexture (no shared handle) */
+/* FUN_00401230 / YSF_00401d30: the device's CreateTexture (no shared handle) */
 HRESULT tex_create(int32_t w, int32_t h, int32_t levels, int32_t usage, int32_t fmt, int32_t pool, IDirect3DTexture9 **out)
 {
     return IDirect3DDevice9_CreateTexture(g_rd->dev, (UINT)w, (UINT)h, (UINT)levels, (DWORD)usage, (D3DFORMAT)fmt, (D3DPOOL)pool,
@@ -280,7 +281,7 @@ gmovie *mv_init(gmovie *m)
     return m;
 }
 
-/* FUN_00425980: each pointer released and cleared — the texture, the surface, the sample, the DirectDraw stream, the
+/* FUN_00425980 / YSF_0040c4a0: each pointer released and cleared — the texture, the surface, the sample, the DirectDraw stream, the
  * video, the audio, the multimedia stream */
 uint32_t mv_release(gmovie *m)
 {
@@ -311,7 +312,7 @@ uint32_t mv_done(gmovie *m)
     return st == 0;
 }
 
-/* FUN_00425ab0: with a sample and the stream running, the next frame (a synchronous Update); its end or a failure: the
+/* FUN_00425ab0 / YSF_0040c530: with a sample and the stream running, the next frame (a synchronous Update); its end or a failure: the
  * audio stream's end of stream, the stream stopped; else the sample waited for */
 void mv_step(gmovie *m)
 {
@@ -330,7 +331,7 @@ void mv_step(gmovie *m)
     if (m->mms) c->step_stop(m->mms, 0);
 }
 
-/* FUN_00425d50: from the lowest set bit, doubled until ≥ v (0 → 0) */
+/* FUN_00425d50 / YSF_0040ccc0: from the lowest set bit, doubled until ≥ v (0 → 0) */
 uint32_t next_pow2(uint32_t v)
 {
     uint32_t r;
@@ -341,7 +342,7 @@ uint32_t next_pow2(uint32_t v)
 /* FUN_00425d70: the release (jmp 0x425980) */
 uint32_t mv_free(gmovie *m) { return mv_release(m); }
 
-/* FUN_00425e00: the texture locked, the surface locked (DDLOCK_WAIT | DDLOCK_READONLY; failed: the texture unlocked),
+/* FUN_00425e00 / YSF_0040c5c0: the texture locked, the surface locked (DDLOCK_WAIT | DDLOCK_READONLY; failed: the texture unlocked),
  * the frame (w × h at the texture's origin) copied: 32-bit — to X8R8G8B8 as is, to R5G6B5 converted; else 16-bit as is */
 void mv_upload(gmovie *m)
 {
@@ -382,7 +383,7 @@ void mv_upload(gmovie *m)
     img32_fini(&src);
 }
 
-/* FUN_00426000: the stream's format (current, desired), the desired one with DDSD_PIXELFORMAT and caps 0x20 set back;
+/* FUN_00426000 / YSF_0040c7c0: the stream's format (current, desired), the desired one with DDSD_PIXELFORMAT and caps 0x20 set back;
  * the bit count (24 → 32, in the desired format too; 16 on an R5G6B5 backbuffer); a surface of it from the stream's
  * DirectDraw (released after; leaked when CreateSurface fails), the stream's sample on it; the frame's size and its powers
  * of two; a managed texture of them — X8R8G8B8 for 32-bit with tex32x, else R5G6B5 — cleared through a locked view.
@@ -441,7 +442,7 @@ HRESULT mv_texture(gmovie *m)
     return lk;
 }
 
-/* FUN_00426380 / FUN_00426450 (_com_ptr_t::_QueryStdInterface): the slot = src's interface (its old one released), or —
+/* FUN_00426380 / FUN_00426450 / YSF_0040cb20 / YSF_0040cbf0 (_com_ptr_t::_QueryStdInterface): the slot = src's interface (its old one released), or —
  * no src — cleared (E_NOINTERFACE); src's reference released. (Their E_POINTER raise on a NULL src is unreachable.) */
 HRESULT mv_cf_take(void **slot, void *src)
 {
@@ -481,7 +482,7 @@ HRESULT mv_flt_take(void **slot, void *src)
     return hr;
 }
 
-/* FUN_00426520 / FUN_004265b0 (_com_ptr_t's converting constructor): the slot cleared, src's pointer AddRef'd and taken
+/* FUN_00426520 / FUN_004265b0 / YSF_0040ca20 / YSF_0040caa0 (_com_ptr_t's converting constructor): the slot cleared, src's pointer AddRef'd and taken
  * (0x426380 / 0x426450); a failure other than E_NOINTERFACE raised (_com_issue_error) */
 void **mv_cf_from(void **slot, void *const *src)
 {
@@ -503,7 +504,7 @@ void **mv_flt_from(void **slot, void *const *src)
     return slot;
 }
 
-/* FUN_00426640: the DLL loaded (never freed), its DllGetClassObject (clsid, IID_IUnknown), the class factory from it,
+/* FUN_00426640 / YSF_0040c010 (xvid.ax folded in): the DLL loaded (never freed), its DllGetClassObject (clsid, IID_IUnknown), the class factory from it,
  * CreateInstance (NULL, IID_IUnknown, out). No DLL / no export: GetLastError as an HRESULT (> 0: 0x8007xxxx, else as is) */
 HRESULT mv_dll_object(const char *dll, const GUID *clsid, void **out)
 {
@@ -527,7 +528,7 @@ HRESULT mv_dll_object(const char *dll, const GUID *clsid, void **out)
     return hr;
 }
 
-/* FUN_00426770: released, then: the multimedia stream; its filter graph (none: a new FilterGraph); the XviD decoder from
+/* FUN_00426770 / YSF_0040c140: released, then: the multimedia stream; its filter graph (none: a new FilterGraph); the XviD decoder from
  * release\xvid.ax added as "XviD"; Initialize (read); the video stream added, with [audio] PlayBgm the audio one (its
  * default renderer); the exe's path with `name` after its last '\\' (built, never used: the file opened is `name` as
  * given, wide); the decoder's filter pointer taken and dropped; AddSourceFilter (name, "Renderer Filter"); OpenFile; the
@@ -597,6 +598,7 @@ out:
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* ============================== the rest ============================== */
 
 /* FUN_0040bfc0: while the roll is on, each line already started (t past the stopwatch) placed at its x, w, h and

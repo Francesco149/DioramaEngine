@@ -1,7 +1,7 @@
 {
  "title": "gfx/g_gfx.cpp: the trails, the device reset's textures, the screenshot, the ground shadows (blob, decal)",
- "sources": ["ysf/ggfx", "gshot", "gmovie"],
- "needs": ["gshadow", "gfile", "rflush"],
+ "sources": ["ysf/ggfx", "gshot"],
+ "needs": ["gmovie", "gshadow", "gfile", "rflush"],
  "headers": ["gshadow.h", "gshot.h", "gmovie.h", "gfile.h", "ysf/ggfx.h"],
  "functions": {
   "ytrails_load": {"va": "0x415310", "args": []},
@@ -42,23 +42,7 @@
   "g_gshot_calls.find_window": "iat:FindWindowA",
   "g_gshot_calls.send": "iat:SendMessageA",
   "g_gshot_calls.create_process": "iat:CreateProcessA",
-  "g_gshot_calls.sleep_ex": "iat:SleepEx",
-  "g_gmovie.play_bgm": "own",
-  "g_gmovie.vt_img16": "own",
-  "g_gmovie.clsid_mms": "own",
-  "g_gmovie.iid_mms": "own",
-  "g_gmovie.clsid_graph": "own",
-  "g_gmovie.iid_graph": "own",
-  "g_gmovie.clsid_xvid": "own",
-  "g_gmovie.pid_video": "own",
-  "g_gmovie.pid_audio": "own",
-  "g_gmovie.iid_dds": "own",
-  "g_gmovie.iid_filter": "own",
-  "g_gmovie.iid_cf": "own",
-  "g_gmovie.iid_unk": "own",
-  "g_gmovie.cred": "own",
-  "g_gmovie.vt_handler": "0x554d0c",
-  "g_gmovie.vt_img32": "0x554cfc"
+  "g_gshot_calls.sleep_ex": "iat:SleepEx"
  },
  "calls": {
   "0x415394": "rt_format, before the throw",

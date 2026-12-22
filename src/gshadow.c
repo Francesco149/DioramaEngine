@@ -44,17 +44,19 @@ static uint32_t bits_byte(float a1)
 /* the colour bits of a byte in grey: 0xFF alpha, the byte in r, g, b ((k | 0xFFFFFF00) << 8 | k) << 8 | k) */
 static inline uint32_t grey(uint32_t k) { return 0xff000000u | k << 16 | k << 8 | k; }
 
-#ifndef DE_GAME_YSF
-/* FUN_00426b50 (cdecl): the shadow at a point — with blob 0 the decal (0x431990) first, the blob (0x4307e0) only when that
+/* FUN_00426b50 / YSF_0040cda0 (cdecl): the shadow at a point — with blob 0 the decal (0x431990) first, the blob (0x4307e0) only when that
  * fails (the list full: then the blob, which needs two triangles, fails too); EAX the decal's 0 or the blob's */
 int32_t shadow_put(int32_t list, uint32_t rgba, const float *at, float size, float ground, int32_t kind, const float *n,
                    int32_t blob)
 {
+#ifdef DE_GAME_YSF
+    if (!blob && !shadow_decal(list, rgba, at, size, ground, kind)) return 0;
+#else
     if (!blob && !g_gshadow_calls.decal(list, rgba, at, size, ground, kind)) return 0;
+#endif
     return shadow_blob(list, rgba, at, size, ground, kind, n);
 }
 
-#endif
 /* FUN_00431990 / YSF_00416d60 (cdecl; Felghana: the query 6 down): the decal. None (E_OUTOFMEMORY) when the list's room (cap − count) is 0. fade = 1 − (at.y −
  * ground) × the kind's decal rate (a float), 0 below 0, 1 above 1 (NaN kept); a query (0x42fff0) from the point 4 down,
  * radius size, the callback 0x430bc0 on the context (0.5 / size, the colour's alpha as a unit float and its low 24 bits,

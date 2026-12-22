@@ -49,6 +49,6 @@
   "g_gfile_calls.wt_sys": "own",
   "g_gfile_calls.md_attr": "iat:GetFileAttributesA",
   "g_gfile_calls.md_mkdir": "iat:CreateDirectoryA",
-  "g_gfile_calls.vd_delete": "own"
+  "g_gfile_calls.vd_delete": "0x52f0b2"
  }
 }

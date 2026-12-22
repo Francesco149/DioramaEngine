@@ -43,7 +43,7 @@ gfile *file_ctor(gfile *f)
     return f;
 }
 
-/* FUN_00401190 (thiscall, retn 4: File's vtable [0]): the destructor (0x4c1da0), then with flags bit 0 operator delete */
+/* FUN_00401190 / YSF_00401d80 (thiscall, retn 4: File's vtable [0]): the destructor (0x4c1da0), then with flags bit 0 operator delete */
 gfile *file_vdtor(gfile *f, uint32_t flags)
 {
     file_dtor(f);                                                       /* 0x401193 */
