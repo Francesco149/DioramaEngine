@@ -32,7 +32,7 @@ typedef struct ygstate_calls {            /* the unported callees */
     void *(*fx_new)(void *o);                                                      /* 0x4116b0 */
     void (*fx_place)(void *fx, const float *pos, const float *rot, const float *scale);   /* 0x411890 */
     void (*fx_start)(void *fx, const void *stats, int32_t id, int32_t a, int32_t layer);   /* 0x4117d0 */
-    void *(*script)(const char *name, int32_t quiet, int32_t a, int32_t b, int32_t raw);   /* 0x424a20 */
+    void *(*script)(const char *name, int32_t quiet, uint32_t n, const uint32_t *args, int32_t raw);   /* 0x424a20 */
     void (*hp_hud)(void);                                                          /* 0x47a290 */
 } ygstate_calls;
 extern ygstate_calls g_ygstate_calls;

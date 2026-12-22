@@ -32,6 +32,7 @@
   "yobj2_new": {"va": "0x47e1a0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ydmg_calls.voice": "port:yvoice_say",
   "g_gdamage_calls.phit_start": "own",
   "g_ydmg_calls.particle": "port:yparticle_hit0",
   "g_gdamage_calls.text_new": "port:popup_new",
@@ -128,7 +129,6 @@
   "g_ydmg_calls.status_add": {"site": "0x47d813", "in": "0x47d350", "off": "8:0x5c", "to": "0x434f10", "args": ["s0"]},
   "g_ydmg_calls.revive": {"site": "0x47d892", "in": "0x47d350", "off": "8:0x5c", "to": "0x433a90", "args": []},
   "g_ydmg_calls.sweat": {"site": "0x47ad7f", "in": "0x47ace0", "off": "0xc", "to": "0x4e2fb0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]},
-  "g_ydmg_calls.voice": {"site": "0x47e0ee", "in": "0x47dc90", "off": "0x28", "to": "0x423400", "args": ["s0", "s1"]},
   "g_ydmg_calls.parts": {"site": "0x47e1fa", "in": "0x47e1a0", "off": "0x1c", "to": "0x4b1470", "args": ["s0"]}
  },
  "calls": {

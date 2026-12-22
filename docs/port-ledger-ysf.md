@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1018 game functions / 331,767 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (27.21% of bytes); + 0 library functions; 1016 with a row.
+**1034 game functions / 341,240 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (27.99% of bytes); + 0 library functions; 1032 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -350,6 +350,22 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x421e70` | `map_change_start_421E70` | 560 | game | `ripple`: `ymap_change` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x423030` | `scene_file_load_423030` | 518 | game | `scene`: `yscene_load` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423240` | `sub_423240` | 436 | game | `scene`: `ybgm_play` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423400` | `sub_423400` | 109 | game | `scene`: `yvoice_say` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423470` | `bgm_stop_423470` | 25 | game | `scene`: `ybgm_stop` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423490` | `scene_chain_423490` | 192 | game | `scene`: `yscene_chain` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423550` | `sub_423550` | 1257 | game | `scene`: `ymap_objs` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423a40` | `sub_423A40` | 484 | game | `scene`: `ymap_fx` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423c30` | `sub_423C30` | 658 | game | `scene`: `ymap_fog` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423ed0` | `sub_423ED0` | 372 | game | `scene`: `ymap_cams` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x424050` | `map_exits_load_424050` | 783 | game | `scene`: `ymap_exits` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x424360` | `player_place_424360` | 425 | game | `scene`: `yplayer_place` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x424510` | `sub_424510` | 829 | game | `scene`: `ymap_actors` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x424850` | `sub_424850` | 381 | game | `scene`: `ymap_sbe` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x4249d0` | `sub_4249D0` | 69 | game | `scene`: `yclip_set` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x424a20` | `script_start_424A20` | 2861 | game | `scene`: `yscript_start` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x425550` | `mesh_find_425550` | 74 | game | `scene`: `ymesh_find` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `actor_by_sid` | src/gscr_actor.c |
 | `0x4255d0` | `sub_4255D0` | 106 | game | `scndata`: `actor_id` | src/gactnew.c |
 | `0x425640` | `PoolManager43D6E0__Alloc_425640` | 253 | game | `scndata`: `alloc_scn0` | src/gobj.c |
