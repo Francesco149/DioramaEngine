@@ -3392,6 +3392,27 @@ def bot_world(r):
     return B, B.World(sys.modules[__name__], r, adr)
 
 
+def bot_geo(r, w):
+    """→ the room's geometry now (walkmap, room_geo), for bot's planner"""
+    import walkmap as WM
+
+    def geo():
+        r.movie.frame = w.frame
+        return WM, room_geo(r, r.live)
+    return geo
+
+
+def exit_boxes(r, B):
+    """{exit index: (bot.Box, next map)} of this room's live exits"""
+    u32 = lambda va: int.from_bytes(ram_bytes(r.live, va, 4), "little")  # noqa: E731
+    f32 = lambda b, o: struct.unpack_from("<f", b, o)[0]  # noqa: E731
+    boxes = {}
+    for i, on, nxt, kind, kill, org, box, ang, land in map_exits(r.live, f32, u32) or []:
+        if on and (org[0] or org[2] or box[0] or box[3]):
+            boxes[i] = (B.Box(org, box, ang), nxt)               # turned by its angle about the origin (S_2003's 69: only so on the way)
+    return boxes
+
+
 def bot_done(r, a, why):
     r.sync_movie()
     r.save_sess()
@@ -3413,7 +3434,8 @@ def cmd_fight(a):
     if a.volley:
         why = B.volley(w, frames=a.max, tries=a.tries, anchor=tuple(a.volley), seed=a.seed)
     else:
-        why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss)
+        why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss, geo_of=bot_geo(r, w), dy=a.dy,
+                      avoid=[b[0] for b in exit_boxes(r, B).values()])
     bot_done(r, a, why)
     return 0 if why in ("clear", "locked (a scene)") else 1
 
@@ -3430,14 +3452,9 @@ def cmd_go(a):
         raise SystemExit("not under control (a scene / text): rd tap it through first")
     u32 = lambda va: int.from_bytes(ram_bytes(r.live, va, 4), "little")  # noqa: E731
     f32 = lambda b, o: struct.unpack_from("<f", b, o)[0]  # noqa: E731
-    boxes = {}
-    for i, on, nxt, kind, kill, org, box, ang, land in map_exits(r.live, f32, u32) or []:
-        if on and (org[0] or org[2] or box[0] or box[3]):
-            boxes[i] = (B.Box(org, box, ang), nxt)               # turned by its angle about the origin (S_2003's 69: only so on the way)
+    boxes = exit_boxes(r, B)
 
-    def geo():
-        r.movie.frame = w.frame
-        return WM, room_geo(r, r.live)
+    geo = bot_geo(r, w)
     g = geo()[1]
     what, tol, box, y = a.to[0], a.tol, None, a.y
     if what == "exit":
@@ -4757,7 +4774,8 @@ def main():
     p.add_argument("--radius", type=float, default=14.0); p.add_argument("--tries", type=int, default=10); p.add_argument("--seg", type=int, default=240)
     p.add_argument("--max", type=int, default=6000); p.add_argument("--seed", type=int, default=0); p.add_argument("--magic", action="store_true")
     p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
-    p.add_argument("--boss", action="store_true", help="also circling / shield-window policies"); p.set_defaults(fn=cmd_fight)
+    p.add_argument("--boss", action="store_true", help="also circling / shield-window policies"); p.add_argument("--dy", type=float, help="height difference a foe still counts within (default 4)")
+    p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
     p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")
     p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, help="ledge drops up to this (default: none, then 2.3, jumps, 4.5, 9 as the way needs)")

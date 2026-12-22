@@ -13,6 +13,7 @@ import time
 U, D, L, R, Z, X, C, V = (1 << i for i in range(8))
 OCT = (R, D | R, D, D | L, L, U | L, U, U | R)
 STEP = 4
+UP_FOE = 1.2   # a foe this far above Adol's centre is out of the ground combo's reach
 
 
 def pad(dx, dz, yaw):
@@ -113,20 +114,28 @@ def rnd_policy(rng, boost=True, magic=False, boss=False):
     st = ("rush", "hitrun", "jump", "circle", "circle", "window", "window", "late", "early", "early") if boss else ("rush", "rush", "hitrun", "strafe", "jump")
     if magic and boss:
         st = ("shoot",) * 5 + ("circle", "circle", "window", "rush")   # `shoot`: circle and, every SHOT steps, turn to it and let the magic go (C held HOLD steps)
-    return dict(shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 36, 40, 42, 46, 52)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
+    elif magic:
+        st += ("shoot", "shoot")
+    air = dict(jd=rng.uniform(0.8, 4.5), jh=rng.choice((1, 2, 3, 4, 5, 6)), zs=tuple(sorted(rng.sample(range(1, 12), rng.choice((1, 2, 3))))),
+               cs=rng.choice((None, 2, 3, 4, 5, 6)) if magic else None, jl=rng.choice((10, 12, 14, 18)), jp=rng.choice((0, 1, 3, 6)))
+    return dict(**air, shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 36, 40, 42, 46, 52)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
                 hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
                 magic=magic and rng.random() < 0.5, wait=rng.choice((0, 0, 0, 4, 8)))
 
 
 def fight_run(w, P, frames, radius, home=None):
-    """policy P for up to FRAMES frames → why it stopped"""
-    k, hits, away, jump = 0, 0, 0, 0
+    """policy P for up to FRAMES frames → why it stopped. A foe above Adol (a flyer, a ledge) is attacked from a jump: within JD, X held
+    JH steps, Z at the steps ZS (C at CS), then JP steps before the next one"""
+    k, hits, away, jump, air, rest = 0, 0, 0, 0, None, 0
     end = w.frames + frames
+    m0 = w.map
     for _ in range(P["wait"]):
         w.step(0, STEP)
     while w.frames < end:
         if w.hp <= 0:
             return "dead"
+        if w.map != m0:
+            return "left the room"
         if w.locked or w.text or w.dlg or w.x is None:
             return "locked"
         fs = w.foes(radius)
@@ -137,7 +146,23 @@ def fight_run(w, P, frames, radius, home=None):
         k += 1
         m = 0
         part = 1 - (end - w.frames) / frames
-        if (P["style"] in ("circle", "shoot") or (P["style"] == "window" and a["coll"] & 0x80) or (P["style"] == "late" and part < P["cut"])
+        up = a["y"] - w.y > UP_FOE
+        rest = max(rest - 1, 0)
+        if air is None and up and d < P["jd"] and not rest and away <= 0:
+            air = 0
+        if air is not None:
+            m = pad(dx, dz, w.yaw) if d > 0.6 or air == 0 else 0
+            if air < P["jh"]:
+                m |= X
+            if air in P["zs"]:
+                m |= Z
+            if P["cs"] is not None:
+                if air == P["cs"]:
+                    m |= C
+            air += 1
+            if air >= P["jl"]:
+                air, rest = None, P["jp"]
+        elif (P["style"] in ("circle", "shoot") or (P["style"] == "window" and a["coll"] & 0x80) or (P["style"] == "late" and part < P["cut"])
                 or (P["style"] == "early" and part > P["cut"])):
             f = max(-1.0, min(1.0, (d - P["ring"]) / 2))           # in / out to the ring, round it otherwise
             m = pad(dx * f + P["side"] * dz * (1 - abs(f)), dz * f - P["side"] * dx * (1 - abs(f)), w.yaw)
@@ -177,16 +202,19 @@ def fight_run(w, P, frames, radius, home=None):
     return "time"
 
 
-def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0, boss=False):
+def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0, boss=False, geo_of=None, dy=None, avoid=()):
     """the foes within RADIUS killed: segments of SEG frames, each the best of TRIES random policies from one savestate — score = foes' HP
     taken off (share of their total at the start) + HPW · Adol's HP share kept; a dead / worse-than-MINHP end is refused"""
     rng = random.Random(seed or w.frame)
     if boss:
         w.dy = 1e9
+    elif dy:
+        w.dy = dy
     t0, f0, hp0 = time.time(), w.frame, w.hp
     total = sum(a["hp"] for _, a in w.foes(radius)) or 1.0
     last, stall = None, 0
-    while w.foes(radius) and not w.locked and w.frame - f0 < maxf:
+    m0 = w.map
+    while w.foes(radius) and not w.locked and w.map == m0 and w.frame - f0 < maxf:
         base, bp = w.snap(), last
         h0 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
         best = None
@@ -197,7 +225,7 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
             fs = w.frame
             why = fight_run(w, P, seg, radius)
             h1 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
-            sc = (h0 - h1) / total + hpw * w.hp / max(w.maxhp, 1) - (1e6 if why == "dead" or w.hp <= minhp else 0) + (0.3 - (w.frame - fs) / 4000 if why == "clear" else 0)
+            sc = (h0 - h1) / total + hpw * w.hp / max(w.maxhp, 1) - (1e6 if why in ("dead", "left the room") or w.hp <= minhp else 0) + (0.3 - (w.frame - fs) / 4000 if why == "clear" else 0)
             if best is None or sc > best[0]:
                 if best:
                     w.free(best[1])
@@ -213,11 +241,34 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
             return "every rollout died"
         last = best[2]
         stall = stall + 1 if best[5] >= h0 - 0.5 else 0
+        if stall and geo_of and w.foes(radius) and not w.locked:
+            approach(w, geo_of, w.foes(radius)[min(stall - 1, len(w.foes(radius)) - 1)][1], avoid=avoid)   # no damage: walk a planned way to one
         if stall >= (12 if boss else 3):
             return "no damage in 3 segments"
-    why = "locked (a scene)" if w.locked else "clear" if not w.foes(radius) else "the frame cap"
+    why = "locked (a scene)" if w.locked else "left the room" if w.map != m0 else "clear" if not w.foes(radius) else "the frame cap"
     if verbose:
         print(f"  fight f{f0}..f{w.frame}: {why}; hp {hp0:.0f} → {w.hp:.0f}, {time.time() - t0:.0f} s")
+    return why
+
+
+def approach(w, geo_of, foe, near=2.0, maxf=900, avoid=()):
+    """walk the planned path (drops, jumps) to within NEAR of FOE's footprint: a foe behind a wall, up a stair, on a lower floor"""
+    WM, geo = geo_of()
+    fx, fy, fz = foe["x"], foe["y"], foe["z"]
+    fl = [h for h in WM.floors_at(geo, fx, fz) if h <= fy + 0.5]
+    y = max(fl) if fl else None
+    nav = Nav(WM, geo)
+
+    def est(n):
+        x, z = nav.pos(n)
+        return max(0.0, math.hypot(x - fx, z - fz) - near)
+
+    def goal(n):
+        x, z = nav.pos(n)
+        return math.hypot(x - fx, z - fz) <= near and (y is None or abs(n[2] - y) < 1.2)
+
+    why = go(w, geo_of, goal, est, avoid=avoid, maxf=maxf, verbose=False, npcs=False)
+    print(f"  f{w.frame}: approach ({fx:.0f}, {fz:.0f}): {why}", flush=True)
     return why
 
 
