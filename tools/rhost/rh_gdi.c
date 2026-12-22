@@ -77,6 +77,7 @@ static HFONT WINAPI g_CreateFontW(int h, int w, int e, int o, int wt, DWORD it, 
 {
     HFONT r = CreateFontW(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f);
     rh_log("gdi: CreateFontW(%d, \"%ls\", charset %lu) = %s\n", h, f ? f : L"", (unsigned long)cs, r ? "ok" : "NULL");
+    rh_glyph_font_w(r, h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f);
     return gf(r);
 }
 #endif

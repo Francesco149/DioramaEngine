@@ -58,7 +58,9 @@ HERE = os.path.join(ROOT, "tools", "rhost")
 # the game: Ys VI ("dx9"), or Felghana ("ysf": DE_ED=ysf, or --edition ysf) — its exe, profile folder / ini, scenarios, game data
 ED = os.environ.get("DE_ED") or ("ysf" if any(a == "--edition=ysf" or (a, b) == ("--edition", "ysf") for a, b in zip(sys.argv, sys.argv[1:] + [""])) else "dx9")
 SCEN = os.path.join(ROOT, "tests", "scenarios-ysf" if ED == "ysf" else "scenarios")
-BUILD = os.path.join(ROOT, "build", "rhost")
+BUILD = os.path.join(ROOT, "build", "rhost-ysf" if ED == "ysf" else "rhost")
+if ED == "ysf":
+    os.environ["DE_ED"] = "ysf"   # farm.py build, and the runs' own children
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 LOCAL_RUNS = os.environ.get("RHOST_RUNS", os.path.join(EPHE, "rhost-runs"))
 IDA_DIR = os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida"))
@@ -203,7 +205,7 @@ def win_job(job_id, ps_path_win, timeout=14400):
 
 # ---------------------------------------------------------------- build/stage
 def cmd_build(a=None):
-    sh(["nix", "develop", ROOT, "--command", "bash", os.path.join(HERE, "build.sh")])
+    sh(["nix", "develop", ROOT, "--command", "env", f"ED={'ysf' if ED == 'ysf' else 'ys6'}", "bash", os.path.join(HERE, "build.sh")])
 
 
 def exe_sha():
@@ -232,7 +234,7 @@ def cmd_setup(a):
     cmd_build()
     cmd_stage()
     print(ssh_win(f"powershell -NoProfile -ExecutionPolicy Bypass -File {WROOT}\\install-runner.ps1"))
-    print(ssh_win(f"powershell -NoProfile -ExecutionPolicy Bypass -File {WROOT}\\stage-game.ps1 -Edition dx9"))
+    print(ssh_win(f"powershell -NoProfile -ExecutionPolicy Bypass -File {WROOT}\\stage-game.ps1 -Edition {ED}"))
 
 
 def rhost_stale():
@@ -240,7 +242,10 @@ def rhost_stale():
     if not os.path.exists(exe):
         return True
     t = os.path.getmtime(exe)
-    return any(os.path.getmtime(os.path.join(HERE, f)) > t for f in os.listdir(HERE) if f.endswith((".c", ".h", ".inc", ".sh"))) or \
+    host = [os.path.join(HERE, f) for f in os.listdir(HERE)]
+    if ED == "ysf":   # its hooks and port registry
+        host += [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(HERE, "ysf")) for f in fs]
+    return any(os.path.getmtime(f) > t for f in host if f.endswith((".c", ".h", ".inc", ".sh", ".json"))) or \
         any(os.path.getmtime(os.path.join(ROOT, "src", f)) > t for f in os.listdir(os.path.join(ROOT, "src")) if f.endswith((".c", ".h")))
 
 
@@ -512,10 +517,12 @@ def scenario_args(th):
 # the reference machine's glyphs (rh_glyph.c; `rhost.py glyphs` records them on Windows): a farm run answers GDI from them
 GLYPHS = os.path.join(EPHE, "glyphs")
 # the <scale:…> values of the game's text (all 13456 archive entries + the exe scanned 2026-12-22; no <rot:>, no <ruby>)
-GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0"}
+# Felghana: the 13383 entries of data.ni + data_us.ni and the exe (2026-12-22; no <rot:>, no <ruby>)
+GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0", "ysf": "0.8,0.9,1.1,1.2,1.3,1.4"}
 # cell sizes beside the one the recording boot creates (20): [kernel] HighResoText makes it 20 × height / 480 (FUN_00445db0),
 # the corpus' 720 and 1024 line backbuffers. Another size = glyph_miss: add it (--fonts) and record again
-GLYPH_FONTS = {"dx9": "30:0,42:0"}
+# Felghana's one CreateFontW (0x42a870) has the same rule: 20, or 20 × height / 480 with HighResoText
+GLYPH_FONTS = {"dx9": "30:0,42:0", "ysf": "30:0,42:0"}
 
 
 def glyph_file(ed):
@@ -1010,7 +1017,7 @@ def cmd_glyphs(a):
     character, every <scale:> transform, for the fonts the game creates (+ --fonts H:W variants)"""
     if TARGET != "win":
         raise SystemExit("glyphs: recorded on the reference machine (--target win)")
-    ed = a.edition or "dx9"
+    ed = a.edition or ED
     words = ["--headless", "--stall-wall", "0", "--glyph-record", "glyphs.bin", "--glyph-scales", a.scales or GLYPH_SCALES[ed]]   # (no watchdog: minutes before frame 1)
     words += ["--glyph-fonts", a.fonts or GLYPH_FONTS[ed]]
     ns = argparse.Namespace(jobs=1, edition=ed, frames=a.frames or 60, extra=shlex.join(words))

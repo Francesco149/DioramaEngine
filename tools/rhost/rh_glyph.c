@@ -2,8 +2,8 @@
  * docs/findings/headless-devices.md §5. Retail's and the port's text goes through GetGlyphOutlineA / GetTextMetricsA
  * only (rh_gdi.c).
  *
- * --glyph-record FILE (on the reference machine, real GDI): for every font the run creates with CreateFontA (and each
- *   --glyph-fonts H:W variant of it) the TEXTMETRICA, and for each transform (--glyph-scales: <scale:…> values as the game
+ * --glyph-record FILE (on the reference machine, real GDI): for every font the run creates with CreateFontA (Felghana:
+ *   CreateFontW; and each --glyph-fonts H:W variant of it) the TEXTMETRICA, and for each transform (--glyph-scales: <scale:…> values as the game
  *   text spells them, plus 1.0, plus any other transform the run asks for) every character code — all single bytes and all
  *   Shift-JIS pairs — in GGO_METRICS and GGO_GRAY4_BITMAP.
  * --glyphs FILE: answers from the recording. A request that is not in it is counted (RESULT glyph_miss=N) and goes to the
@@ -206,8 +206,9 @@ static void record_font(HFONT f, const gkey *k)
 }
 
 /* ---------------- the calls (rh_gdi.c) ---------------- */
-void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
-                   DWORD pf, const char *face)
+/* face: what the key holds; wface (Felghana): the variants are created with the call retail made */
+static void glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
+                       DWORD pf, const char *face, const wchar_t *wface)
 {
     if (g_file == INVALID_HANDLE_VALUE || !f) return;
     gkey k = { h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, { 0 } };
@@ -219,7 +220,8 @@ void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD 
             if (sscanf(p, "%d:%d", &vh, &vw) != 2) rh_fatal("--glyph-fonts: H:W,...");
             p += strcspn(p, ","); if (*p) p++;
             gkey v = k; v.h = vh; v.w = vw;
-            HFONT vf = CreateFontA(vh, vw, e, o, wt, it, un, so, cs, op, cp, q, pf, face);
+            HFONT vf = wface ? CreateFontW(vh, vw, e, o, wt, it, un, so, cs, op, cp, q, pf, wface)
+                             : CreateFontA(vh, vw, e, o, wt, it, un, so, cs, op, cp, q, pf, face);
             record_font(vf, &v);
             DeleteObject(vf);
         }
@@ -232,6 +234,23 @@ void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD 
     g_live[i].font = id;
     if (id == ~0u) rh_log("glyphs: font h=%d w=%d \"%s\" (charset %u) is not in the recording\n", h, w, k.face, cs);
 }
+
+void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
+                   DWORD pf, const char *face)
+{
+    glyph_font(f, h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, face, NULL);
+}
+
+#ifdef DE_GAME_YSF
+/* the key holds the name as UTF-8 (an ASCII name: the same bytes CreateFontA's key would) */
+void rh_glyph_font_w(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
+                     DWORD pf, const wchar_t *face)
+{
+    char u[96] = "";
+    if (face && !WideCharToMultiByte(CP_UTF8, 0, face, -1, u, sizeof u, NULL, NULL)) rh_fatal("glyphs: face name does not fit");
+    glyph_font(f, h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, u, face);
+}
+#endif
 
 static uint32_t dc_font(HDC dc)
 {

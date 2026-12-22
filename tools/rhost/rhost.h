@@ -110,6 +110,10 @@ extern uint32_t g_glyph_miss, g_glyph_hit;
 void rh_glyph_open(void), rh_glyph_close(void);
 void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
                    DWORD pf, const char *face);
+#ifdef DE_GAME_YSF
+void rh_glyph_font_w(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
+                     DWORD pf, const wchar_t *face);
+#endif
 int rh_glyph_outline(HDC dc, UINT c, UINT fmt, GLYPHMETRICS *gm, DWORD n, void *buf, const MAT2 *m, DWORD *ret);
 int rh_glyph_text_metrics(HDC dc, TEXTMETRICA *tm);
 void rh_fatal(const char *fmt, ...);
