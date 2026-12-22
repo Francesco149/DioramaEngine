@@ -86,7 +86,7 @@ typedef struct gapp_init_refs {           /* retail addresses in the comments */
 } gapp_init_refs;
 extern gapp_init_refs g_gapp_init;
 
-typedef struct gapp_init_calls {          /* 0x40a320 (SEH, sub esp 29Ch, cookie, 4 pushes: the call sites' depths in the comments) */
+typedef struct gapp_init_calls {          /* 0x40a320 (SEH, sub esp 294h, cookie, 4 pushes: the call sites' depths in the comments) */
     HRESULT (WINAPI *co_init)(LPVOID r);                  /* 0x40a368 → [0x52b474] CoInitialize (NULL); 0x2b4 */
     void (*platform)(void);                               /* 0x40a373 → 0x408180 (unported: Steam / Galaxy start-up); 0x2b0 */
     void (*exe_cwd)(void);                                /* 0x40a378 → 0x4c76e0 (gboot.c exe_dir_cwd); 0x2b0 */
@@ -114,26 +114,26 @@ typedef struct gapp_init_calls {          /* 0x40a320 (SEH, sub esp 29Ch, cookie
     BOOL (WINAPI *show)(HWND h, int c);                   /* 0x40a5f5 → [0x52b338] ShowWindow (SW_RESTORE); 0x2b8 */
     void (*y_free_other)(cini *f);                        /* 0x40a60a → 0x40a2a0 (another instance runs); 0x2b0 */
     gi_section *(*y_kernel)(cini *f, const char *s);     /* 0x40a623 → 0x4cc2f0; 0x2b4 */
-    int32_t (*y_nomutex)(cini *f, const char *k, uint8_t *o);   /* 0x40a636 → 0x4c91d0 (Don'tUseMutex); 0x2bc */
-    HANDLE (WINAPI *mutex_new)(LPSECURITY_ATTRIBUTES a, BOOL o, LPCSTR n);   /* 0x40a649 → [0x52b218] CreateMutexA; 0x2c0 */
-    DWORD (WINAPI *last_error)(void);                     /* 0x40a658 → [0x52b234] GetLastError; 0x2b4 */
-    int32_t (*cmdline)(void);                             /* 0x40a665 → 0x406270 (gboot.c cmdline_parse); 0x2b4 */
-    int32_t (*pools)(void);                               /* 0x40a674 → 0x4347d0 (gobj.c pools_build); 0x2b4 */
-    void (*ime_off)(void);                                /* 0x40a683 → 0x406840 (gboot.c ime_disable); 0x2b4 */
+    int32_t (*y_nomutex)(cini *f, const char *k, uint8_t *o);   /* 0x40a636 → 0x4c91d0 (Don'tUseMutex); 0x2b8 */
+    HANDLE (WINAPI *mutex_new)(LPSECURITY_ATTRIBUTES a, BOOL o, LPCSTR n);   /* 0x40a649 → [0x52b218] CreateMutexA; 0x2bc */
+    DWORD (WINAPI *last_error)(void);                     /* 0x40a658 → [0x52b234] GetLastError; 0x2b0 */
+    int32_t (*cmdline)(void);                             /* 0x40a665 → 0x406270 (gboot.c cmdline_parse); 0x2b0 */
+    int32_t (*pools)(void);                               /* 0x40a674 → 0x4347d0 (gobj.c pools_build); 0x2b0 */
+    void (*ime_off)(void);                                /* 0x40a683 → 0x406840 (gboot.c ime_disable); 0x2b0 */
     uint8_t (*cloud_has)(void *o, uint32_t slot, const char *n);    /* 0x40a69c … 0x40a736 → the clouds' [vt+0x34 / +0x10] has,
                                            * [vt+0x18 / +0xc] fetch (thiscall; 0x2b8) */
     void (*cloud_get)(void *o, uint32_t slot, const char *n);
-    int32_t (*window)(cini *f);                           /* 0x40a73d → 0x408f40 (app_window); 0x2b8 */
-    int32_t (*engine)(void *f, char *err);                /* 0x40a759 → 0x406960 (gengine.c engine_config); 0x2bc */
-    void (*aspect)(void);                                 /* 0x40a767 → 0x4d6ff0 (gboot.c rd_aspect); 0x2b4 */
-    int32_t (*clear)(uint32_t fl, uint32_t c, uint32_t s);   /* 0x40a774 → 0x4d7bc0 (rscene.c rs_clear); 0x2c0 */
-    void (*scene_on)(void);                               /* 0x40a791 → 0x4456f0 (gboot.c scene_flag_set); 0x2b4 */
-    int32_t (*game_cfg)(void *f);                         /* 0x40a7a5 → 0x407c70 (gboot.c game_config); 0x2b8 */
-    void (*ime_on)(HWND h, uint8_t r);                    /* 0x40a7b5 → 0x4067b0 (gboot.c ime_attach); 0x2bc */
+    int32_t (*window)(cini *f);                           /* 0x40a73d → 0x408f40 (app_window); 0x2b4 */
+    int32_t (*engine)(void *f, char *err);                /* 0x40a759 → 0x406960 (gengine.c engine_config); 0x2b8 */
+    void (*aspect)(void);                                 /* 0x40a767 → 0x4d6ff0 (gboot.c rd_aspect); 0x2b0 */
+    int32_t (*clear)(uint32_t fl, uint32_t c, uint32_t s);   /* 0x40a774 → 0x4d7bc0 (rscene.c rs_clear); 0x2bc */
+    void (*scene_on)(void);                               /* 0x40a791 → 0x4456f0 (gboot.c scene_flag_set); 0x2b0 */
+    int32_t (*game_cfg)(void *f);                         /* 0x40a7a5 → 0x407c70 (gboot.c game_config); 0x2b4 */
+    void (*ime_on)(HWND h, uint8_t r);                    /* 0x40a7b5 → 0x4067b0 (gboot.c ime_attach); 0x2b8 */
     void (*tables)(void);                                 /* 0x40a7bd → 0x445db0 (gtables.c game_tables_init; its two pushed
-                                           * arguments unread); 0x2b4 */
-    void (*cursor)(rcursor *o, HWND h);                   /* 0x40a7ce → 0x434e80 (gboot.c cursor_scale); 0x2b8 */
-    void (*flash)(rflash *f);                             /* 0x40a7d8 → 0x442810 (gfade.c flash_layout); 0x2b4 */
+                                           * arguments unread); 0x2b0 */
+    void (*cursor)(rcursor *o, HWND h);                   /* 0x40a7ce → 0x434e80 (gboot.c cursor_scale); 0x2b4 */
+    void (*flash)(rflash *f);                             /* 0x40a7d8 → 0x442810 (gfade.c flash_layout); 0x2b0 */
     void (*y_free)(cini *f);                              /* 0x40a7ec → 0x40a2a0; 0x2b0 */
     /* 0x40aa50 (SEH, sub esp 218h, cookie) */
     void (*startup)(uint32_t n);                          /* 0x40aa9c → 0x4cfcf0 (system.c system_startup) */

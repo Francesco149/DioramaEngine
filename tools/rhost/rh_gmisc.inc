@@ -19,7 +19,7 @@ static uintptr_t b_wg_sprites(uint32_t set) { gc_push(GC_SHSPR, wg_e(GC_WGOPEN, 
 static int32_t b_wg_font(void) { gc_push(GC_SHTEXT, wg_e(GC_WGOPEN, "0x49bbe5 → 0x424500") - 0x4u - 4u); const int32_t r = sh_chantext_init(); gc_pop(); g_wgg[1]++; return r; }
 static uint32_t b_wg_infobar(void *bar) { g_wgg[2]++; return gate_call(0x416ab0u, wg_e(GC_WGOPEN, "0x49bc97 → 0x416ab0") - 0x4u, U(bar), NULL, 0); }
 static uint32_t b_wg_top(void *top, int32_t st) { const uint32_t a[1] = { U(st) }; g_wgg[3]++; return gate_call(0x40b180u, wg_e(GC_WGOPEN, "0x49bca8 → 0x40b180") - 0x8u + 4u, U(top), a, 1); }
-static void b_wg_stat(void) { g_wgg[4]++; gate_call(0x4c03c0u, wg_e(GC_WGOPEN, "0x49bd24 → 0x4c03c0") - 0x8u, 0, NULL, 0); }
+static void b_wg_stat(void) { g_wgg[4]++; gate_call(0x4c03c0u, wg_e(GC_WGOPEN, "0x49bd24 → 0x4c03c0") - 0x4u, 0, NULL, 0); }
 static uint32_t wg_ss_base(const char *what) { return (wg_e(GC_WGSSETUP, what) - 4u) & ~7u; }
 static void *b_wg_file_new(uint32_t n) { const uint32_t a[1] = { n }; g_wgg[5]++; return (void *)(uintptr_t)gate_call(0x4f87fau, wg_ss_base("0x490c5c → 0x4f87fa") - 0x568u + 4u, 0, a, 1); }
 static int32_t b_wg_file_open(gscr_file *f, const char *p) { const uint32_t a[1] = { U(p) }; g_wgg[6]++; return (int32_t)gate_call(0x4017b0u, wg_ss_base("0x490c9a → 0x4017b0") - 0x568u + 4u, U(f), a, 1); }

@@ -25,10 +25,10 @@ static int32_t b_ap_frame(void) { return (int32_t)gate_call(0x40ae90u, ap_sp(1, 
 #define EI_BYTE(name, k, depth, what) static int32_t name(cini *f, const char *key, uint8_t *o) \
     { const uint32_t a[2] = { A(key), A(o) }; return (int32_t)gate_call(0x4c91d0u, ap_sp(k, GC_EINI, depth, 2, what), A(f), a, 2); }
 EI_SEL(b_ei_sel_kernel, 2, 0xc, "0x4068ed → 0x4cc2f0")
-EI_BYTE(b_ei_get_sstp, 3, 0x14, "0x406903 → 0x4c91d0")
-EI_BYTE(b_ei_get_hires, 6, 0x14, "0x406931 → 0x4c91d0")
-EI_SEL(b_ei_sel_renderer, 7, 0x10, "0x40693d → 0x4cc2f0")
-EI_BYTE(b_ei_get_windowed, 8, 0x18, "0x40694e → 0x4c91d0")
+EI_BYTE(b_ei_get_sstp, 3, 0x10, "0x406903 → 0x4c91d0")
+EI_BYTE(b_ei_get_hires, 6, 0x10, "0x406931 → 0x4c91d0")
+EI_SEL(b_ei_sel_renderer, 7, 0xc, "0x40693d → 0x4cc2f0")
+EI_BYTE(b_ei_get_windowed, 8, 0x10, "0x40694e → 0x4c91d0")
 #undef EI_SEL
 #undef EI_BYTE
 #define AW_SEL(name, k, depth, what) static gi_section *name(cini *f, const char *s) \
@@ -36,15 +36,15 @@ EI_BYTE(b_ei_get_windowed, 8, 0x18, "0x40694e → 0x4c91d0")
 #define AW_INT(name, k, depth, what) static int32_t name(cini *f, const char *key, int32_t *o) \
     { const uint32_t a[2] = { A(key), A(o) }; return (int32_t)gate_call(0x4c8f10u, ap_sp(k, GC_AWIN, depth, 2, what), A(f), a, 2); }
 AW_SEL(b_aw_sel_kernel, 9, 0x7c, "0x409098 → 0x4cc2f0")
-AW_INT(b_aw_pos_x, 9, 0x84, "0x4090a9 → 0x4c8f10")
-AW_INT(b_aw_pos_y, 9, 0x84, "0x4090ba → 0x4c8f10")
-AW_SEL(b_aw_sel_renderer, 9, 0x80, "0x4090c6 → 0x4cc2f0")
-AW_INT(b_aw_bb_w, 9, 0x88, "0x4090d7 → 0x4c8f10")
-AW_INT(b_aw_bb_h, 9, 0x88, "0x4090e8 → 0x4c8f10")
+AW_INT(b_aw_pos_x, 9, 0x80, "0x4090a9 → 0x4c8f10")
+AW_INT(b_aw_pos_y, 9, 0x80, "0x4090ba → 0x4c8f10")
+AW_SEL(b_aw_sel_renderer, 9, 0x7c, "0x4090c6 → 0x4cc2f0")
+AW_INT(b_aw_bb_w, 9, 0x80, "0x4090d7 → 0x4c8f10")
+AW_INT(b_aw_bb_h, 9, 0x80, "0x4090e8 → 0x4c8f10")
 #undef AW_SEL
 #undef AW_INT
-static int32_t b_ei_sstp_ok(void) { return (int32_t)gate_call(0x4ba200u, ap_sp(4, GC_EINI, 0xc, 0, "0x40690f → 0x4ba200"), 0, NULL, 0); }
-static void b_ei_sstp_init(void) { gate_call(0x406150u, ap_sp(5, GC_EINI, 0x10, 0, "0x40691d → 0x406150"), 0, NULL, 0); }
+static int32_t b_ei_sstp_ok(void) { return (int32_t)gate_call(0x4ba200u, ap_sp(4, GC_EINI, 0x8, 0, "0x40690f → 0x4ba200"), 0, NULL, 0); }
+static void b_ei_sstp_init(void) { gate_call(0x406150u, ap_sp(5, GC_EINI, 0xc, 0, "0x40691d → 0x406150"), 0, NULL, 0); }
 #define IAT(T, va) (*(T *const *)(uintptr_t)(va))
 static void gapp_bind(void)
 {
@@ -138,22 +138,22 @@ GI_INT(b_ai_y_ver, 17, 0x2b8, "0x40a5b9 → 0x4c8f10")
 static int32_t b_ai_y_engine(cini *f) { g_aig[18]++; const uint32_t a[1] = { A(f) }; return (int32_t)gate_call(0x4068e0u, AI_SP(10, GC_AINIT, 0x2b4, 1, "0x40a5cd → 0x4068e0"), 0, a, 1); }
 GI_FREE(b_ai_y_free_other, 19, 0x2b0, "0x40a60a → 0x40a2a0")
 static gi_section *b_ai_y_kernel(cini *f, const char *s) { g_aig[20]++; const uint32_t a[1] = { A(s) }; return (gi_section *)(uintptr_t)gate_call(0x4cc2f0u, AI_SP(10, GC_AINIT, 0x2b4, 1, "0x40a623 → 0x4cc2f0"), A(f), a, 1); }
-static int32_t b_ai_y_nomutex(cini *f, const char *k, uint8_t *o) { g_aig[21]++; const uint32_t a[2] = { A(k), A(o) }; return (int32_t)gate_call(0x4c91d0u, AI_SP(10, GC_AINIT, 0x2bc, 2, "0x40a636 → 0x4c91d0"), A(f), a, 2); }
-G0R(b_ai_cmdline, 22, 0x406270u, 0x2b4, "0x40a665 → 0x406270")
-G0R(b_ai_pools, 23, 0x4347d0u, 0x2b4, "0x40a674 → 0x4347d0")
-G0(b_ai_ime_off, 24, 0x406840u, 0x2b4, "0x40a683 → 0x406840")
+static int32_t b_ai_y_nomutex(cini *f, const char *k, uint8_t *o) { g_aig[21]++; const uint32_t a[2] = { A(k), A(o) }; return (int32_t)gate_call(0x4c91d0u, AI_SP(10, GC_AINIT, 0x2b8, 2, "0x40a636 → 0x4c91d0"), A(f), a, 2); }
+G0R(b_ai_cmdline, 22, 0x406270u, 0x2b0, "0x40a665 → 0x406270")
+G0R(b_ai_pools, 23, 0x4347d0u, 0x2b0, "0x40a674 → 0x4347d0")
+G0(b_ai_ime_off, 24, 0x406840u, 0x2b0, "0x40a683 → 0x406840")
 static uint8_t b_ai_cloud_has(void *o, uint32_t slot, const char *n) { rh_fatal("gapp: a cloud's config sync under rhost (whited out)"); return 0; }
 static void b_ai_cloud_get(void *o, uint32_t slot, const char *n) { rh_fatal("gapp: a cloud's config sync under rhost (whited out)"); }
-static int32_t b_ai_window(cini *f) { g_aig[25]++; const uint32_t a[1] = { A(f) }; return (int32_t)gate_call(0x408f40u, AI_SP(10, GC_AINIT, 0x2b8, 1, "0x40a73d → 0x408f40"), 0, a, 1); }
-static int32_t b_ai_engine(void *f, char *err) { g_aig[26]++; const uint32_t a[2] = { A(f), A(err) }; return (int32_t)gate_call(0x406960u, AI_SP(10, GC_AINIT, 0x2bc, 2, "0x40a759 → 0x406960"), 0, a, 2); }
-G0(b_ai_aspect, 27, 0x4d6ff0u, 0x2b4, "0x40a767 → 0x4d6ff0")
-static int32_t b_ai_clear(uint32_t fl, uint32_t c, uint32_t st) { g_aig[28]++; const uint32_t a[3] = { fl, c, st }; return (int32_t)gate_call(0x4d7bc0u, AI_SP(10, GC_AINIT, 0x2c0, 3, "0x40a774 → 0x4d7bc0"), 0, a, 3); }
-G0(b_ai_scene_on, 29, 0x4456f0u, 0x2b4, "0x40a791 → 0x4456f0")
-static int32_t b_ai_game_cfg(void *f) { g_aig[30]++; const uint32_t a[1] = { A(f) }; return (int32_t)gate_call(0x407c70u, AI_SP(10, GC_AINIT, 0x2b8, 1, "0x40a7a5 → 0x407c70"), 0, a, 1); }
-static void b_ai_ime_on(HWND h, uint8_t r) { g_aig[31]++; const uint32_t a[2] = { A(h), r }; gate_call(0x4067b0u, AI_SP(10, GC_AINIT, 0x2bc, 2, "0x40a7b5 → 0x4067b0"), 0, a, 2); }
-static void b_ai_tables(void) { g_aig[32]++; const uint32_t a[2] = { 0x80004005u, 0 }; gate_call(0x445db0u, AI_SP(10, GC_AINIT, 0x2b4, 0, "0x40a7bd → 0x445db0"), 0, a, 0); }
-static void b_ai_cursor(rcursor *o, HWND h) { g_aig[33]++; const uint32_t a[1] = { A(h) }; gate_call(0x434e80u, AI_SP(10, GC_AINIT, 0x2b8, 1, "0x40a7ce → 0x434e80"), A(o), a, 1); }
-static void b_ai_flash(rflash *f) { g_aig[34]++; gate_call(0x442810u, AI_SP(10, GC_AINIT, 0x2b4, 0, "0x40a7d8 → 0x442810"), A(f), NULL, 0); }
+static int32_t b_ai_window(cini *f) { g_aig[25]++; const uint32_t a[1] = { A(f) }; return (int32_t)gate_call(0x408f40u, AI_SP(10, GC_AINIT, 0x2b4, 1, "0x40a73d → 0x408f40"), 0, a, 1); }
+static int32_t b_ai_engine(void *f, char *err) { g_aig[26]++; const uint32_t a[2] = { A(f), A(err) }; return (int32_t)gate_call(0x406960u, AI_SP(10, GC_AINIT, 0x2b8, 2, "0x40a759 → 0x406960"), 0, a, 2); }
+G0(b_ai_aspect, 27, 0x4d6ff0u, 0x2b0, "0x40a767 → 0x4d6ff0")
+static int32_t b_ai_clear(uint32_t fl, uint32_t c, uint32_t st) { g_aig[28]++; const uint32_t a[3] = { fl, c, st }; return (int32_t)gate_call(0x4d7bc0u, AI_SP(10, GC_AINIT, 0x2bc, 3, "0x40a774 → 0x4d7bc0"), 0, a, 3); }
+G0(b_ai_scene_on, 29, 0x4456f0u, 0x2b0, "0x40a791 → 0x4456f0")
+static int32_t b_ai_game_cfg(void *f) { g_aig[30]++; const uint32_t a[1] = { A(f) }; return (int32_t)gate_call(0x407c70u, AI_SP(10, GC_AINIT, 0x2b4, 1, "0x40a7a5 → 0x407c70"), 0, a, 1); }
+static void b_ai_ime_on(HWND h, uint8_t r) { g_aig[31]++; const uint32_t a[2] = { A(h), r }; gate_call(0x4067b0u, AI_SP(10, GC_AINIT, 0x2b8, 2, "0x40a7b5 → 0x4067b0"), 0, a, 2); }
+static void b_ai_tables(void) { g_aig[32]++; const uint32_t a[2] = { 0x80004005u, 0 }; gate_call(0x445db0u, AI_SP(10, GC_AINIT, 0x2b0, 0, "0x40a7bd → 0x445db0"), 0, a, 0); }
+static void b_ai_cursor(rcursor *o, HWND h) { g_aig[33]++; const uint32_t a[1] = { A(h) }; gate_call(0x434e80u, AI_SP(10, GC_AINIT, 0x2b4, 1, "0x40a7ce → 0x434e80"), A(o), a, 1); }
+static void b_ai_flash(rflash *f) { g_aig[34]++; gate_call(0x442810u, AI_SP(10, GC_AINIT, 0x2b0, 0, "0x40a7d8 → 0x442810"), A(f), NULL, 0); }
 GI_FREE(b_ai_y_free, 35, 0x2b0, "0x40a7ec → 0x40a2a0")
 #undef G0
 #undef G0R
@@ -182,7 +182,7 @@ static uint32_t wm_try_e(const char *what)
 static char *b_wm_locale(int cat, const char *l) { g_aig[50]++; const uint32_t a[2] = { (uint32_t)cat, A(l) }; return (char *)(uintptr_t)gate_call(0x4fa27du, AI_SP(12, GC_WINMAIN, 0x2c, 2, "0x40ac10 → 0x4fa27d"), 0, a, 2); }
 static int32_t b_wm_main_dbg(HINSTANCE h) { g_aig[51]++; const uint32_t a[1] = { A(h) }; return (int32_t)gate_call(0x40aa50u, AI_SP(12, GC_WINMAIN, 0x28, 1, "0x40ac26 → 0x40aa50"), 0, a, 1); }
 static void *b_wm_se(void *fn) { g_aig[52]++; const uint32_t a[1] = { A(fn) }; return (void *)(uintptr_t)gate_call(0x4f90aeu, AI_SP(12, GC_WINMAIN, 0x28, 1, "0x40ac47 → 0x4f90ae"), 0, a, 1); }
-static int32_t b_wm_main_try(HINSTANCE h) { g_aig[53]++; const uint32_t a[1] = { A(h) }; return (int32_t)gate_call(0x40aa50u, wm_try_e("0x40abd5 → 0x40aa50") - 8u + 4u, 0, a, 1); }
+static int32_t b_wm_main_try(HINSTANCE h) { g_aig[53]++; const uint32_t a[1] = { A(h) }; return (int32_t)gate_call(0x40aa50u, wm_try_e("0x40abd5 → 0x40aa50") - 4u + 4u, 0, a, 1); }
 /* app_main's catch (rterror.h RT_TRY): its SEH registration where retail's own is — 0x40aa50's [ebp−0xc] = entry − 0x10, on
  * retail's stack above every gated callee (RtlUnwind refuses a target below the frames it unwinds; the hook stack is below
  * retail's) — and the hook / gate nesting a throw from below leaves behind: the hook frames, the hook stack's top, the
