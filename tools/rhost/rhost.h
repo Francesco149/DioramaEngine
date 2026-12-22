@@ -92,6 +92,9 @@ typedef struct {
                                  * the first Present, then the run ends; 0 = off */
     int cpu_probe, cpu_emulate; /* --cpu-probe: record the host's CPU-dependent answers (rh_cpu.c), then end; --cpu-emulate:
                                  * patch D3DX's approximation sites even on the reference CPU */
+    int log_locale;             /* --log-locale: record the box's GetLocaleInfo answers (rh_locale.c) */
+    const char *glyphs;         /* --glyphs FILE: GDI's answers from a recording of the reference machine (rh_glyph.c) */
+    const char *glyph_record, *glyph_scales, *glyph_fonts;   /* --glyph-record NAME [--glyph-scales V,..] [--glyph-fonts H:W,..] */
 } rh_opts_t;
 
 extern rh_opts_t O;
@@ -99,6 +102,16 @@ extern volatile uint32_t g_frame;      /* Presents completed */
 extern FILE *g_log;
 void rh_log(const char *fmt, ...);
 void rh_cpu_pin(void), rh_cpu_probe(void);   /* rh_cpu.c: instructions that differ between CPU vendors */
+/* rh_locale.c: the reference machine's GetLocaleInfo answers */
+extern uint32_t g_locale_miss;
+void rh_locale_install(void);
+/* rh_glyph.c: the reference machine's glyphs */
+extern uint32_t g_glyph_miss, g_glyph_hit;
+void rh_glyph_open(void), rh_glyph_close(void);
+void rh_glyph_font(HFONT f, int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q,
+                   DWORD pf, const char *face);
+int rh_glyph_outline(HDC dc, UINT c, UINT fmt, GLYPHMETRICS *gm, DWORD n, void *buf, const MAT2 *m, DWORD *ret);
+int rh_glyph_text_metrics(HDC dc, TEXTMETRICA *tm);
 void rh_fatal(const char *fmt, ...);
 void rh_outbox(const char *name, const void *data, size_t n);   /* <rundir>\outbox\name += data (rhost.c) */
 void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */

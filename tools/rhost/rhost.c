@@ -781,13 +781,50 @@ static BOOL WINAPI my_SystemParametersInfoA(UINT a, UINT u, PVOID p, UINT f)
     if (f & (SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) { rh_log("SystemParametersInfoA(%u) set refused\n", a); return TRUE; }
     return SystemParametersInfoA(a, u, p, f);
 }
+#define REF_DESKTOP_W 1920
+#define REF_DESKTOP_H 1080
 static int WINAPI my_GetSystemMetrics(int i)
 {
     switch (i) {
-    case SM_CXSCREEN: return 1920;
-    case SM_CYSCREEN: return 1080;
+    case SM_CXSCREEN: return REF_DESKTOP_W;
+    case SM_CYSCREEN: return REF_DESKTOP_H;
     default: return GetSystemMetrics(i);
     }
+}
+
+/* The window manager's numbers retail reads: the Windows box's, on every host (wine frames a window otherwise: the
+ * client area of the 640×480 window read 640×488, the cursor's scale 480/488). The desktop: the screen
+ * GetSystemMetrics answers; a captioned window: 3 px of border and a 23 px caption (646×509 around 640×480); a popup:
+ * none. Recording (a human plays) keeps the box's own. */
+#define NC_SIDE 3
+#define NC_TOP 26
+static SIZE nc_of(DWORD style, int *left, int *top)
+{
+    int framed = (style & WS_CAPTION) == WS_CAPTION;
+    if (left) *left = framed ? NC_SIDE : 0;
+    if (top) *top = framed ? NC_TOP : 0;
+    return (SIZE){ framed ? 2 * NC_SIDE : 0, framed ? NC_TOP + NC_SIDE : 0 };
+}
+static BOOL WINAPI my_AdjustWindowRectEx(LPRECT r, DWORD style, BOOL menu, DWORD ex)
+{
+    if (!r || menu || ex) return AdjustWindowRectEx(r, style, menu, ex);
+    int l, t;
+    SIZE nc = nc_of(style, &l, &t);
+    r->left -= l; r->top -= t; r->right += nc.cx - l; r->bottom += nc.cy - t;
+    return TRUE;
+}
+static BOOL WINAPI my_GetClientRect(HWND hw, LPRECT r)
+{
+    RECT w;
+    if (!hw || !r || IsIconic(hw) || !GetWindowRect(hw, &w)) return GetClientRect(hw, r);
+    SIZE nc = nc_of((DWORD)GetWindowLongA(hw, GWL_STYLE), NULL, NULL);
+    SetRect(r, 0, 0, w.right - w.left - nc.cx, w.bottom - w.top - nc.cy);
+    return TRUE;
+}
+static BOOL WINAPI my_GetWindowRect(HWND hw, LPRECT r)
+{
+    if (r && hw == GetDesktopWindow()) { SetRect(r, 0, 0, REF_DESKTOP_W, REF_DESKTOP_H); return TRUE; }
+    return GetWindowRect(hw, r);
 }
 
 /* ---- coverage: one-shot INT3 at listed entries ---- */
@@ -997,6 +1034,7 @@ static void finish(const char *why)
     rh_thread_report();
     rh_d3dpx_report();
     rh_dev_report();
+    rh_glyph_close();
     if (g_cpuid_miss) rh_log("cpuid: %u calls of unlisted leaves (last %08x): the host's own answers\n", g_cpuid_miss, g_cpuid_last_miss);
     if (O.dev_census) rh_scrub_census();
     rh_movie_report();
@@ -1019,11 +1057,13 @@ static void finish(const char *why)
     uint16_t cw; __asm__ volatile("fnstcw %0" : "=m"(cw));
     char d3ds[40] = "";
     if (rh_d3dpx_stream_hash()) snprintf(d3ds, sizeof d3ds, " d3d=%016llx", (unsigned long long)rh_d3dpx_stream_hash());
-    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x rng=%08x%s %s%s\n",
+    char glyphs[48] = "";
+    if (O.glyphs) snprintf(glyphs, sizeof glyphs, " glyph_miss=%u glyph_hit=%u", g_glyph_miss, g_glyph_hit);
+    rh_log("RESULT status=%s reason=%s frame=%u mt=%u vms=%u state_full=%016llx state_sem=%016llx masked=%u state_bytes=%u wall_ms=%.0f fps=%.0f creep=%u cw=%04x rng=%08x%s %s%s%s\n",
            !strcmp(why, "fatal") ? "fatal" : !strcmp(why, "game-exit") ? "exit" : "ok", why, g_frame, G32(g_ed->mt_index), rh_vms(),
            (unsigned long long)h.full, (unsigned long long)h.semantic, h.masked, h.bytes, ms, ms > 0 ? g_frame * 1000.0 / ms : 0.0,
            g_creep_ms, cw, (G32(g_ed->mt_state + 4u * (G32(g_ed->mt_index) % 351u)) * 0x9E3779B1u) ^ G32(g_ed->mt_index),   /* = rh_serve.c rng32 */
-           d3ds, rh_trace_status(), rh_snap_test_status());
+           d3ds, rh_trace_status(), rh_snap_test_status(), glyphs);
     if (O.stall_ms) Sleep(O.stall_ms);
     if (g_logf) fclose(g_logf);
     ExitProcess(0);
@@ -1196,6 +1236,11 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--fake-movie")) O.fake_movie = 1;
         else if (!strcmp(a, "--cpu-probe")) O.cpu_probe = 1;
         else if (!strcmp(a, "--cpu-emulate")) O.cpu_emulate = 1;
+        else if (!strcmp(a, "--glyphs")) O.glyphs = ARG();
+        else if (!strcmp(a, "--log-locale")) O.log_locale = 1;
+        else if (!strcmp(a, "--glyph-record")) O.glyph_record = ARG();
+        else if (!strcmp(a, "--glyph-scales")) O.glyph_scales = ARG();
+        else if (!strcmp(a, "--glyph-fonts")) O.glyph_fonts = ARG();
         else if (!strcmp(a, "--no-coro")) O.no_coro = 1;
         else if (!strcmp(a, "--snap-test")) O.snap_test = ARG();
         else if (!strcmp(a, "--serve")) { O.serve = 1; O.serve_port = (int)strtoul(ARG(), 0, 0); }
@@ -1434,6 +1479,20 @@ int main(int argc, char **argv)
     iat_override("AttachThreadInput", my_AttachThreadInput);
     iat_override("SystemParametersInfoA", my_SystemParametersInfoA);
     iat_override("GetSystemMetrics", my_GetSystemMetrics);
+    if (!O.record && !O.live) rh_locale_install();
+    if (!O.record && !O.live) {
+        iat_override("AdjustWindowRectEx", my_AdjustWindowRectEx);
+        iat_override("GetClientRect", my_GetClientRect);
+        iat_override("GetWindowRect", my_GetWindowRect);
+    }
+    {   /* what the box's own window manager says (the reference values above are the Windows box's) */
+        RECT d = { 0 }, f = { 0, 0, 640, 480 }, p = { 0, 0, 640, 480 };
+        GetWindowRect(GetDesktopWindow(), &d);
+        AdjustWindowRectEx(&f, 0x10cb0000, FALSE, 0);
+        AdjustWindowRectEx(&p, 0x90000000, FALSE, 0);
+        rh_log("win: desktop %ld,%ld,%ld,%ld frame %ld,%ld,%ld,%ld popup %ld,%ld,%ld,%ld\n", d.left, d.top, d.right, d.bottom,
+               f.left, f.top, f.right, f.bottom, p.left, p.top, p.right, p.bottom);
+    }
     if (!O.no_arena) rh_heap_install();
     if (!O.no_overlay) rh_files_install();
     rh_thread_install();                              /* before handles: thread handles are fakes */

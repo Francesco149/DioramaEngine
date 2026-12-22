@@ -144,6 +144,22 @@ def stage_exe(path):
     return f"C:\\de-rhost\\bin\\{sha}\\de-rhost.exe"
 
 
+_glyphs = {}
+
+
+def stage_glyphs(path):
+    """a glyph recording (rhost.py glyphs) there, by content → its C: path"""
+    if path not in _glyphs:
+        data = open(path, "rb").read()
+        sha = hashlib.sha256(data).hexdigest()[:12]
+        d = f"{R}/de-rhost/glyphs"
+        if ssh(f"test -s {d}/{sha}.bin").returncode:
+            ssh(f"mkdir -p {d}")
+            stage_file(data, f"{d}/{sha}.bin")
+        _glyphs[path] = f"C:\\de-rhost\\glyphs\\{sha}.bin"
+    return _glyphs[path]
+
+
 # a run's end state (rhost.py's names for what it fetches; remote.sh copies them aside under these names)
 END_DIRS = ("appdata_end", "screenshot_end", "outbox_end")
 
@@ -184,6 +200,8 @@ def scen(a):
         a.exe = a.exe or os.path.join(ROOT, "build", "rhost-ysf", "rhost.exe")
     sys.path.insert(0, os.path.join(ROOT, "tools", "rhost"))
     import rhost
+    if not a.real:
+        rhost.TARGET = "farm"   # --headless + the reference machine's glyphs
     known = rhost.all_scenarios()
     boots = [x for x in a.names if re.fullmatch(r"boot\d*", x)]   # boot, boot2, …: no input (3000 frames unless --frames)
     names = boots + [n for x in a.names if x not in boots for n in ([x] if x in known else [k for k in known if re.search(x, k)])]

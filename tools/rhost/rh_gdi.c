@@ -45,7 +45,11 @@ static void gforget(HANDLE h)
 #define R(h) ((void *)gr((HANDLE)(h)))
 
 static HFONT WINAPI g_CreateFontA(int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q, DWORD pf, LPCSTR f)
-{ return gf(CreateFontA(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f)); }
+{
+    HFONT r = CreateFontA(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f);
+    rh_glyph_font(r, h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f);
+    return gf(r);
+}
 #ifdef DE_GAME_YSF
 /* Felghana's text font "Felghana" is a TrueType file of its own, release\im02.dt. Its init (0x42a870) deletes Release\im02.fot, has
  * GDI write it anew (CreateScalableFontResourceA) and adds it to the SESSION's font table (AddFontResourceA). Here the .fot goes
@@ -82,9 +86,13 @@ static HDC WINAPI g_CreateCompatibleDC(HDC dc) { return gf(CreateCompatibleDC(R(
 static BOOL WINAPI g_DeleteDC(HDC dc) { BOOL r = O.headless ? TRUE : DeleteDC(R(dc)); gforget(dc); return r; }
 static BOOL WINAPI g_DeleteObject(HGDIOBJ o) { BOOL r = O.headless ? TRUE : DeleteObject(R(o)); gforget(o); return r; }
 static HGDIOBJ WINAPI g_SelectObject(HDC dc, HGDIOBJ o) { return gback(SelectObject(R(dc), R(o))); }
-static BOOL WINAPI g_GetTextMetricsA(HDC dc, LPTEXTMETRICA tm) { return GetTextMetricsA(R(dc), tm); }
+/* --glyphs: answered from the reference machine's recording (rh_glyph.c) */
+static BOOL WINAPI g_GetTextMetricsA(HDC dc, LPTEXTMETRICA tm) { return rh_glyph_text_metrics(R(dc), tm) ? TRUE : GetTextMetricsA(R(dc), tm); }
 static DWORD WINAPI g_GetGlyphOutlineA(HDC dc, UINT c, UINT f, LPGLYPHMETRICS gm, DWORD n, LPVOID b, const MAT2 *m)
-{ return GetGlyphOutlineA(R(dc), c, f, gm, n, b, m); }
+{
+    DWORD r;
+    return rh_glyph_outline(R(dc), c, f, gm, n, b, m, &r) ? r : GetGlyphOutlineA(R(dc), c, f, gm, n, b, m);
+}
 /* HORZRES / VERTRES (the screenshot 0x430410 sizes its front-buffer copy by the screen): the reference display mode
  * (rh_dev_ref.h, as GetAdapterDisplayMode answers), not this box's monitor */
 static int WINAPI g_GetDeviceCaps(HDC dc, int i)
@@ -101,6 +109,7 @@ static int WINAPI g_FillRect(HDC dc, const RECT *r, HBRUSH b) { return FillRect(
 
 void rh_gdi_install(void)
 {
+    rh_glyph_open();
     iat_try("CreateFontA", g_CreateFontA);
 #ifdef DE_GAME_YSF
     iat_try("CreateFontW", g_CreateFontW);

@@ -509,6 +509,19 @@ def scenario_args(th):
     return args
 
 
+# the reference machine's glyphs (rh_glyph.c; `rhost.py glyphs` records them on Windows): a farm run answers GDI from them
+GLYPHS = os.path.join(EPHE, "glyphs")
+# the <scale:…> values of the game's text (all 13456 archive entries + the exe scanned 2026-12-22; no <rot:>, no <ruby>)
+GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0"}
+# cell sizes beside the one the recording boot creates (20): [kernel] HighResoText makes it 20 × height / 480 (FUN_00445db0),
+# the corpus' 720 and 1024 line backbuffers. Another size = glyph_miss: add it (--fonts) and record again
+GLYPH_FONTS = {"dx9": "30:0,42:0"}
+
+
+def glyph_file(ed):
+    return os.path.join(GLYPHS, f"{ed}.glyphs")
+
+
 def farm_mod():
     sys.path.insert(0, os.path.join(ROOT, "tools", "farm"))
     import farm
@@ -587,8 +600,14 @@ def make_batch(a, runs, tag):
             args += ["--cmdline-hex", th["cmdline"].encode("cp1252").hex()]
         if trace:
             args += [x for x in scenario_args(th) if x not in args or x != "--headless"]
-        if TARGET == "farm" and "--headless" not in args:   # wine: no real device there
-            args += ["--headless"]
+        if TARGET == "farm":   # wine: no real device there, no GDI either
+            if "--headless" not in args:
+                args += ["--headless"]
+            if os.path.exists(glyph_file(ed)):
+                args += ["--glyphs", farm_mod().stage_glyphs(glyph_file(ed))]
+            elif not getattr(make_batch, "warned", False):
+                make_batch.warned = True
+                print(f"WARNING: no {glyph_file(ed)} (rhost.py glyphs): the farm's text is wine's, unlike the Windows box's")
         if (getattr(a, "expect_sem", None) or {}).get(name):   # a mismatching end dumps itself (state_mismatch.rhs)
             args += ["--expect-sem", a.expect_sem[name]]
         if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file
@@ -853,6 +872,8 @@ def cmd_corpus(a):
         if a.check and os.path.exists(ep):
             exp = json.load(open(ep))
             diff = {k: (exp.get(k), got[k]) for k in keys if exp.get(k) != got[k]}
+            if glyph_misses(res, n):
+                diff["glyph_miss"] = (0, glyph_misses(res, n))
             if diff:
                 bad += 1
                 print(f"  REGRESSION {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
@@ -982,6 +1003,35 @@ def cmd_verify(a):
         c, d, k, sc, first = tot.get(h, [0, 0, 0, set(), ""])
         print(f"{h:22s} {c:9d} {d:8d} {k:8d} {len(sc)}" + (f"  FIRST: {first}" if d else ""))
     return 0 if all(tot.get(h, [0, 0])[1] == 0 for h in VERIFY_HOOKS) else 1
+
+
+def cmd_glyphs(a):
+    """record the reference machine's glyphs for the farm: one boot on the Windows box with --glyph-record → every
+    character, every <scale:> transform, for the fonts the game creates (+ --fonts H:W variants)"""
+    if TARGET != "win":
+        raise SystemExit("glyphs: recorded on the reference machine (--target win)")
+    ed = a.edition or "dx9"
+    words = ["--headless", "--glyph-record", "glyphs.bin", "--glyph-scales", a.scales or GLYPH_SCALES[ed]]
+    words += ["--glyph-fonts", a.fonts or GLYPH_FONTS[ed]]
+    ns = argparse.Namespace(jobs=1, edition=ed, frames=a.frames or 60, extra=shlex.join(words))
+    batch, bdir, res, out = run_batch(ns, [("glyphs", None, None, None)], "glyphs", fetch=("rhost.log", "glyphs.bin"))
+    got = os.path.join(bdir, "glyphs", "glyphs.bin")
+    for l in open(os.path.join(bdir, "glyphs", "rhost.log"), errors="replace"):
+        if l.startswith(("glyphs:", "FATAL")):
+            print(l, end="")
+    ssh_win(f"Remove-Item -Force '{WROOT}\\runs\\{batch}\\glyphs\\glyphs.bin' -ErrorAction SilentlyContinue")
+    if res.get("glyphs", {}).get("status") != "ok" or not os.path.exists(got):
+        raise SystemExit(f"glyphs: the recording run failed (see {bdir}/glyphs/rhost.log)")
+    os.makedirs(GLYPHS, exist_ok=True)
+    os.replace(got, glyph_file(ed))
+    print(f"→ {glyph_file(ed)} ({os.path.getsize(glyph_file(ed)) >> 10} KB, "
+          f"sha256 {hashlib.sha256(open(glyph_file(ed), 'rb').read()).hexdigest()[:12]})")
+
+
+def glyph_misses(res, n):
+    """a farm run asked for text the recording lacks: its outcome is wine's there, not the reference's"""
+    m = res.get(n, {}).get("glyph_miss")
+    return int(m) if m else 0
 
 
 # every port function that can stand in for retail (the differential ini getters cannot)
@@ -1304,6 +1354,8 @@ def cmd_hybrid(a):
         exp = json.load(open(ep))
         got = res.get(n, {})
         diff = {k: (exp.get(k), got.get(k)) for k in EXPECTED_KEYS if exp.get(k) != got.get(k)}
+        if glyph_misses(res, n):
+            diff["glyph_miss"] = (0, glyph_misses(res, n))
         if diff:
             bad += 1
             print(f"  HYBRID DIFFERS {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
@@ -1580,6 +1632,9 @@ def main():
                    "'snap' = WM_KEYUP VK_SNAPSHOT posted to the window (Print Screen without the OS hotkey), 'close' = WM_CLOSE")
     p.add_argument("--timeout", type=int, default=240, help="wall seconds before the job stops the product")
     p.set_defaults(fn=cmd_standalone_play)
+    p = sub.add_parser("glyphs", help="record the reference machine's glyphs for --target farm")
+    p.add_argument("--scales", help="<scale:> values beside 1.0 (default: the game text's)"); p.add_argument("--fonts", help="H:W,.. extra cell sizes")
+    p.add_argument("--edition", choices=sorted(EXES)); p.add_argument("--frames", type=int); p.set_defaults(fn=cmd_glyphs)
     p = sub.add_parser("crtcheck"); p.add_argument("-n", type=int, default=1000000, help="random inputs per kind (default 1e6)")
     common(p); p.set_defaults(fn=cmd_crtcheck)
     p = sub.add_parser("record"); p.add_argument("name"); p.add_argument("--save"); p.add_argument("--force", action="store_true")
