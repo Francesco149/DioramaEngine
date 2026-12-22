@@ -1,0 +1,5 @@
+# Felghana: quit-title's play with ini [renderer] ShowFPS = 1: the FPS readout is queued every frame (Ys VI twin: quit-title-fps1)
+{"meta": {"edition": "ysf"}}
+{"savefile": "@fresh"}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"ShowFPS": 1}}}
