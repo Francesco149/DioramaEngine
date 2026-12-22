@@ -4,8 +4,7 @@ the reference machine (rh_movie.c "probe: movie" lines). One row per movie file;
 
   python3 tools/rhost/gen_movie_ref.py RUN/*/rhost.log > tools/rhost/rh_movie_ref.h
 
-The header also holds DERIVED rows (the in-game im0*.dt movies: EOS = video pictures + 1, checked on the two probed
-files): keep them when regenerating until a probe of each replaces them."""
+One batch must hold every movie's run (quit-title or any leg: logo; the attract mode: opening; leg-11 im01, leg-12b im02, leg-17b im03a / b)."""
 import re
 import sys
 
