@@ -1,0 +1,155 @@
+# time-attack's keys with a seeded random mouse on top: the title and the time attack rows by mouse
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:boss-1"}
+{"ini": {"game": {"GameClearFlag": "1"}}}
+{"end": 1110}
+{"frame": 1, "keys": []}
+{"frame": 100, "mouse": {"x": 495, "y": 147}}
+{"frame": 119, "mouse": {"x": 156, "y": 205}}
+{"frame": 122, "mouse": {"x": 504, "y": 150}}
+{"frame": 139, "mouse": {"x": 625, "y": 126}}
+{"frame": 159, "mouse": {"buttons": [0]}}
+{"frame": 162, "mouse": {"buttons": []}}
+{"frame": 168, "mouse": {"x": 158, "y": 235}}
+{"frame": 182, "mouse": {"buttons": [0]}}
+{"frame": 185, "mouse": {"buttons": []}}
+{"frame": 191, "mouse": {"x": 225, "y": 40}}
+{"frame": 200, "mouse": {"buttons": [0]}}
+{"frame": 203, "mouse": {"buttons": []}}
+{"frame": 209, "mouse": {"x": 355, "y": 358}}
+{"frame": 224, "mouse": {"x": 99, "y": 19}}
+{"frame": 228, "mouse": {"x": 531, "y": 124}}
+{"frame": 233, "mouse": {"x": 443, "y": 237}}
+{"frame": 239, "mouse": {"x": 148, "y": 286}}
+{"frame": 252, "mouse": {"x": 581, "y": 93}}
+{"frame": 256, "mouse": {"x": 529, "y": 427}}
+{"frame": 261, "mouse": {"x": 438, "y": 352}}
+{"frame": 279, "mouse": {"x": 403, "y": 287}}
+{"frame": 282, "mouse": {"x": 94, "y": 108}}
+{"frame": 293, "mouse": {"x": 381, "y": 453}}
+{"frame": 308, "mouse": {"x": 126, "y": 139}}
+{"frame": 318, "mouse": {"x": 390, "y": 271}}
+{"frame": 337, "mouse": {"buttons": [0]}}
+{"frame": 340, "mouse": {"buttons": []}}
+{"frame": 346, "mouse": {"x": 400, "y": 431}}
+{"frame": 362, "mouse": {"buttons": [0]}}
+{"frame": 365, "mouse": {"buttons": []}}
+{"frame": 371, "mouse": {"x": 36, "y": 123}}
+{"frame": 387, "mouse": {"buttons": [0]}}
+{"frame": 390, "mouse": {"buttons": []}}
+{"frame": 396, "mouse": {"x": 219, "y": 405}}
+{"frame": 402, "mouse": {"x": 235, "y": 101}}
+{"frame": 407, "mouse": {"x": 47, "y": 231}}
+{"frame": 418, "mouse": {"x": 626, "y": 336}}
+{"frame": 422, "mouse": {"x": 387, "y": 116}}
+{"frame": 435, "mouse": {"buttons": [0]}}
+{"frame": 438, "mouse": {"buttons": []}}
+{"frame": 444, "mouse": {"x": 497, "y": 366}}
+{"frame": 462, "mouse": {"buttons": [0]}}
+{"frame": 465, "mouse": {"buttons": []}}
+{"frame": 471, "mouse": {"x": 181, "y": 247}}
+{"frame": 491, "mouse": {"x": 203, "y": 402}}
+{"frame": 501, "mouse": {"x": 16, "y": 147}}
+{"frame": 504, "keys": [208]}
+{"frame": 505, "keys": []}
+{"frame": 514, "mouse": {"buttons": [0]}}
+{"frame": 515, "keys": [44]}
+{"frame": 516, "keys": []}
+{"frame": 517, "mouse": {"buttons": []}}
+{"frame": 523, "mouse": {"x": 18, "y": 266}}
+{"frame": 527, "mouse": {"buttons": [0]}}
+{"frame": 530, "mouse": {"buttons": []}}
+{"frame": 536, "mouse": {"x": 128, "y": 194}}
+{"frame": 556, "keys": [44]}
+{"frame": 556, "mouse": {"x": 34, "y": 175}}
+{"frame": 557, "keys": []}
+{"frame": 567, "mouse": {"x": 245, "y": 411}}
+{"frame": 586, "mouse": {"x": 511, "y": 331}}
+{"frame": 597, "keys": [44]}
+{"frame": 598, "keys": []}
+{"frame": 600, "mouse": {"buttons": [0]}}
+{"frame": 603, "mouse": {"buttons": []}}
+{"frame": 609, "mouse": {"x": 465, "y": 467}}
+{"frame": 617, "mouse": {"x": 57, "y": 152}}
+{"frame": 630, "mouse": {"x": 537, "y": 337}}
+{"frame": 647, "mouse": {"x": 229, "y": 385}}
+{"frame": 658, "keys": [208]}
+{"frame": 659, "keys": []}
+{"frame": 659, "mouse": {"x": 39, "y": 359}}
+{"frame": 662, "mouse": {"x": 144, "y": 295}}
+{"frame": 669, "keys": [208]}
+{"frame": 670, "keys": []}
+{"frame": 673, "mouse": {"x": 257, "y": 112}}
+{"frame": 680, "keys": [208]}
+{"frame": 681, "keys": []}
+{"frame": 689, "mouse": {"x": 70, "y": 296}}
+{"frame": 691, "keys": [200]}
+{"frame": 692, "keys": []}
+{"frame": 700, "mouse": {"x": 437, "y": 230}}
+{"frame": 702, "keys": [208]}
+{"frame": 703, "keys": []}
+{"frame": 705, "mouse": {"x": 213, "y": 307}}
+{"frame": 713, "keys": [45]}
+{"frame": 714, "keys": []}
+{"frame": 725, "mouse": {"x": 387, "y": 336}}
+{"frame": 740, "mouse": {"x": 27, "y": 362}}
+{"frame": 747, "mouse": {"x": 48, "y": 469}}
+{"frame": 752, "mouse": {"x": 557, "y": 112}}
+{"frame": 754, "keys": [44]}
+{"frame": 755, "keys": []}
+{"frame": 767, "mouse": {"x": 371, "y": 106}}
+{"frame": 779, "mouse": {"buttons": [0]}}
+{"frame": 782, "mouse": {"buttons": []}}
+{"frame": 788, "mouse": {"x": 564, "y": 261}}
+{"frame": 794, "mouse": {"buttons": [0]}}
+{"frame": 795, "keys": [208]}
+{"frame": 796, "keys": []}
+{"frame": 797, "mouse": {"buttons": []}}
+{"frame": 803, "mouse": {"x": 623, "y": 368}}
+{"frame": 806, "keys": [44]}
+{"frame": 807, "keys": []}
+{"frame": 818, "mouse": {"x": 83, "y": 218}}
+{"frame": 832, "mouse": {"x": 350, "y": 82}}
+{"frame": 837, "mouse": {"x": 328, "y": 366}}
+{"frame": 845, "mouse": {"x": 456, "y": 197}}
+{"frame": 853, "mouse": {"buttons": [0]}}
+{"frame": 856, "mouse": {"buttons": []}}
+{"frame": 862, "mouse": {"x": 509, "y": 328}}
+{"frame": 879, "mouse": {"x": 68, "y": 351}}
+{"frame": 892, "mouse": {"x": 345, "y": 59}}
+{"frame": 902, "mouse": {"buttons": [0]}}
+{"frame": 905, "mouse": {"buttons": []}}
+{"frame": 911, "mouse": {"x": 378, "y": 197}}
+{"frame": 922, "mouse": {"x": 452, "y": 161}}
+{"frame": 932, "mouse": {"x": 160, "y": 266}}
+{"frame": 945, "mouse": {"buttons": [0]}}
+{"frame": 948, "mouse": {"buttons": []}}
+{"frame": 954, "mouse": {"x": 485, "y": 209}}
+{"frame": 973, "mouse": {"x": 265, "y": 245}}
+{"frame": 990, "mouse": {"x": 60, "y": 435}}
+{"frame": 1000, "mouse": {"x": 414, "y": 276}}
+{"frame": 1008, "keys": [200, 203]}
+{"frame": 1017, "mouse": {"x": 118, "y": 293}}
+{"frame": 1024, "keys": [200, 205]}
+{"frame": 1029, "mouse": {"x": 27, "y": 174}}
+{"frame": 1032, "keys": [44]}
+{"frame": 1033, "keys": []}
+{"frame": 1040, "keys": [44]}
+{"frame": 1041, "keys": []}
+{"frame": 1047, "mouse": {"x": 324, "y": 97}}
+{"frame": 1048, "keys": [44]}
+{"frame": 1049, "keys": []}
+{"frame": 1054, "mouse": {"x": 567, "y": 78}}
+{"frame": 1056, "keys": [44]}
+{"frame": 1057, "keys": []}
+{"frame": 1064, "keys": [45]}
+{"frame": 1065, "keys": []}
+{"frame": 1065, "mouse": {"x": 449, "y": 421}}
+{"frame": 1067, "keys": [44]}
+{"frame": 1068, "keys": []}
+{"frame": 1079, "mouse": {"buttons": [0]}}
+{"frame": 1082, "keys": [205]}
+{"frame": 1082, "mouse": {"buttons": []}}
+{"frame": 1088, "mouse": {"x": 623, "y": 154}}
+{"frame": 1090, "keys": [200, 205]}
+{"frame": 1103, "mouse": {"x": 338, "y": 85}}
