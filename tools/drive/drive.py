@@ -1216,13 +1216,16 @@ echo "LIVE $(systemctl show -p MainPID --value {unit}) $(cat serve.port)" """)
     return {"host": "farm", "pid": int(m.group(1)), "wport": int(m.group(2)), "unit": unit, "rundir": rdir}
 
 
-def farm_forward(pid, wport):
-    """ssh -L to the session's port, alive as long as the farm's process PID"""
+def farm_forward(pid, wport, rundir=""):
+    """ssh -L to the session's port, alive as long as the farm's process PID. When it goes, what is left of the session (a wine process
+    that still holds the socket: ssh would keep the connection open and the client wait for ever) is killed by the name of its run dir"""
     F = farm()
+    name = rundir.rsplit(chr(92), 1)[-1]
+    mop = f"; pkill -KILL -f -- '[d]{name[1:]}'" if re.fullmatch(r"drive-[A-Za-z0-9._-]{8,}", name) else ""
     for attempt in range(4):
         lp = free_local_port()
         f = subprocess.Popen(F.SSH + ["-o", "ExitOnForwardFailure=yes", "-o", "ControlPath=none", "-o", "ServerAliveInterval=30", "-L",
-                                      f"127.0.0.1:{lp}:127.0.0.1:{wport}", F.HOST, f"while kill -0 {pid} 2>/dev/null; do sleep 1; done"],
+                                      f"127.0.0.1:{lp}:127.0.0.1:{wport}", F.HOST, f"while kill -0 {pid} 2>/dev/null; do sleep 1; done{mop}"],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         t0 = time.time()
         while f.poll() is None and time.time() - t0 < 30:
@@ -1370,7 +1373,7 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
         finally:
             shutil.rmtree(ld, ignore_errors=True)
         try:
-            s["fwd"], s["port"] = farm_forward(s["pid"], s["wport"])
+            s["fwd"], s["port"] = farm_forward(s["pid"], s["wport"], s.get("rundir") or "")
         except BaseException:
             kill_session(s)
             raise
