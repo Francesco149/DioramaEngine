@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**713 game functions / 202,242 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (16.59% of bytes); + 0 library functions; 712 with a row.
+**737 game functions / 209,981 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (17.22% of bytes); + 0 library functions; 736 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -112,6 +112,15 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x413460` | `rf_build_413460` | 1755 | game | `gdraw`: `rf_build` | src/rfont.c |
 | `0x413b40` | `rf_draw_413B40` | 331 | game | `gdraw`: `rf_draw` | src/rfont.c |
 | `0x413c90` | `rf_measure_413C90` | 331 | game | `gdraw`: `rf_measure` | src/rfont.c |
+| `0x413de0` | `actors_fell_413DE0` | 122 | game | `gstats`: `actors_fell` | src/gaistep.c |
+| `0x413e70` | `sub_413E70` | 556 | game | `gstats`: `ygame_reset` | src/ysf/gstats.c, src/ysf/gstats.h |
+| `0x4140a0` | `sub_4140A0` | 197 | game | `gstats`: `pl_level_set` | src/gscr_actor.c |
+| `0x414170` | `sub_414170` | 245 | game | `gstats`: `ta_unlocked` | src/ysf/gstats.c |
+| `0x414270` | `stats_tint_414270` | 92 | game | `gstats`: `stats_tint` | src/gscr_act.c |
+| `0x4142e0` | `sub_4142E0` | 1550 | game | `gstats`: `enemy_stats` | src/ysf/gstats.c |
+| `0x414930` | `sub_414930` | 76 | game | `gstats`: `ps_stats_with` | src/ysf/gstats.c |
+| `0x414980` | `sub_414980` | 376 | game | `gstats`: `ps_equip_fx` | src/ysf/gstats.c |
+| `0x414b10` | `ps_update_414B10` | 1658 | game | `gstats`: `ps_update` | src/ysf/gstats.c |
 | `0x415190` | `PoolManager__Alloc_415190` | 253 | game | `pools`: `alloc_14` | src/gobj.c |
 | `0x415290` | `sub_415290` | 118 | game | `pools`: `free_14` | src/gobj.c |
 | `0x416ff0` | `sub_416FF0` | 129 | game | `cast`: `ray_set` | src/gcast.c |
@@ -190,7 +199,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x41de00` | `decal_set_41DE00` | 124 | game | `cast`: `ray_to_local` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
-| `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `yactor_by_id` | src/ysf/scndata.c, src/ysf/scndata.h |
+| `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `actor_by_sid` | src/gscr_actor.c |
 | `0x4255d0` | `sub_4255D0` | 106 | game | `scndata`: `actor_id` | src/gactnew.c |
 | `0x425640` | `PoolManager43D6E0__Alloc_425640` | 253 | game | `scndata`: `alloc_scn0` | src/gobj.c |
 | `0x425740` | `sub_425740` | 118 | game | `scndata`: `free_scn0` | src/gobj.c |
@@ -224,6 +233,21 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4285a0` | `sa_se_4285A0` | 203 | game | `sound`: `ysa_se` | src/ysf/sound.c, src/ysf/sound.h |
 | `0x428670` | `sub_428670` | 20 | game | `sound`: `yse_fade` | src/ysf/sound.c, src/ysf/sound.h |
 | `0x428690` | `img_table_load_428690` | 135 | game | `sound`: `img_table_load` | src/gtables.c |
+| `0x42ae20` | `frame_pre_42AE20` | 379 | game | `gstate`: `frame_pre` | src/gframe.c |
+| `0x42afa0` | `pause_toggle_42AFA0` | 252 | game | `gstate`: `ypause_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42b0a0` | `shop_toggle_42B0A0` | 235 | game | `gstate`: `yshop_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42b950` | `ang_from_deg_42B950` | 154 | game | `gstate`: `ang_from_deg` | src/genemy_c.c |
+| `0x42b9f0` | `deg_wrap_rad_42B9F0` | 77 | game | `gstate`: `deg_wrap_rad` | src/gscr_scene.c |
+| `0x42ba40` | `sub_42BA40` | 376 | game | `gstate`: `ystats_by_kind` | src/ysf/gstats.c, src/ysf/gstats.h |
+| `0x42bbe0` | `sub_42BBE0` | 141 | game | `gstate`: `yitem_worn` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42bc70` | `sub_42BC70` | 177 | game | `gstate`: `ycheckpoint` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42bd30` | `light_dir_set_42BD30` | 115 | game | `gstate`: `light_dir_set` | src/gscr_env.c |
+| `0x42bdb0` | `sub_42BDB0` | 173 | game | `gstate`: `light_amb_set` | src/gscr_env.c |
+| `0x42be60` | `sub_42BE60` | 120 | game | `gstate`: `yitem_price` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42bf20` | `pl_revive_all_42BF20` | 163 | game | `gstate`: `ypl_revive` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42bfd0` | `fmt_time_42BFD0` | 134 | game | `gstate`: `fmt_time` | src/rtitle.c |
+| `0x42c060` | `sub_42C060` | 253 | game | `gstate`: `alloc_shop` | src/gobj.c |
+| `0x42c160` | `sub_42C160` | 118 | game | `gstate`: `free_shop` | src/gobj.c |
 | `0x42cbe0` | `__0__vector_UItem56_447__V__allocator_UItem56_447___std___std__QAE_XZ_42CBE0` | 97 | game | `ini`: `items_init` | src/ginifile.c |
 | `0x42d380` | `sub_42D380` | 126 | game | `ini`: `item_copy` | src/ginifile.c |
 | `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |

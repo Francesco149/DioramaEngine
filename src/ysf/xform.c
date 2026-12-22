@@ -99,7 +99,7 @@ int32_t xf_renderer_init(const uint32_t *layers)
 
     g_scene->blur_cx = f32((long double)hwd - 0.5L);
     g_scene->blur_cy = f32((long double)hhd - 0.5L);
-    for (uint32_t i = 0; i < RQ_LISTS; i++) g_xform_calls.tri_alloc(s_caps[i], &g_rquads->lists[i]);
+    for (uint32_t i = 0; i < RQ_LISTS; i++) g_xform_calls.tri_alloc(&g_rquads->lists[i], s_caps[i]);
     g_rquads->lists[9].mode |= 0x80;                                    /* 0x605a6c */
     g_rquads->lists[4].mode = 0x20449;                                  /* 0x605a08 */
     g_rquads->lists[10].mode = 0x20449;                                 /* 0x605a80 */

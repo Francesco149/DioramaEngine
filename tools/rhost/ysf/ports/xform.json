@@ -20,6 +20,7 @@
   "rs_screen_scales": {"va": "0x51c6a0", "args": []}
  },
  "binds": {
+  "g_xform_calls.tri_alloc": "port:trilist_alloc",
   "g_glow": "0x590ed0",
   "g_vs_c0": "0x590d60",
   "g_rd_fogvs": "0x590d70",
@@ -37,9 +38,6 @@
   "g_lens": "0x5b62f4",
   "g_xform.overlay_vp": "0x57c744",
   "g_xform.half_vp": "0x57c75c"
- },
- "gates": {
-  "g_xform_calls.tri_alloc": {"site": "0x51b9a4", "in": "0x51aaf0", "off": "0x94", "to": "0x52b3a0", "args": ["esi", "edi"]}
  },
  "calls": {
   "0x51c17c": "the error text of a failed creation (rterror.c)",

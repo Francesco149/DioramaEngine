@@ -37,6 +37,10 @@
   "actor_sqrt": {"va": "0x405540", "args": ["eax"]}
  },
  "binds": {
+  "g_ymot_calls.se_play": "port:gs_queue_play",
+  "g_ymot_calls.se_load": "port:gs_effect_load",
+  "g_ymot_calls.eq_step": "port:yitem_worn",
+  "g_ymot_calls.eq_frames": "port:yitem_worn",
   "g_ysf_5c4118": "0x5c4118",
   "g_gmotion.flags": "0x5c5490", "g_gmotion.players": "0x5945dc", "g_gmotion.recs": "0x5945fc", "g_gmotion.se_tab": "0x5945f0",
   "g_gmotion.sword": "own",   "g_gmotion.armor": "own",   "g_gmotion.shield": "own",   "g_gmotion.acc": "own",   "g_gmotion.nacc": "own",   "g_gmotion.list_b": "own",   "g_gmotion.nlist_b": "own",
@@ -63,13 +67,9 @@
   "g_gmotion_calls.footstep": {"site": "0x4036ab", "in": "0x403180", "off": "0x15c4", "to": "0x430970", "args": ["esi", "eax"]},
   "g_gmotion_calls.fx_a": {"site": "0x404ea8", "in": "0x404de0", "off": "0x8", "to": "0x4e5790", "args": ["s0", "s1", "s2", "edx", "s3", "s4", "s5", "ecx"]},
   "g_gmotion_calls.fx_b": {"site": "0x404f20", "in": "0x404ec0", "off": "0x8", "to": "0x4e56e0", "args": ["s0", "s1", "edx", "ecx", "s2", "s3", "s4"]},
-  "g_ymot_calls.eq_frames": {"site": "0x402976", "in": "0x4027a0", "off": "0xdc8", "to": "0x42bbe0", "args": ["esi"]},
-  "g_ymot_calls.eq_step": {"site": "0x403b53", "in": "0x403180", "off": "0x15c4", "to": "0x42bbe0", "args": ["esi"]},
   "g_ymot_calls.sword": {"site": "0x404ad3", "in": "0x404a90", "off": "0xc", "to": "0x438630", "args": []},
   "g_ymot_calls.hit": {"site": "0x404b0b", "in": "0x404a90", "off": "0xc", "to": "0x432140", "args": ["eax", "s0", "ecx", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]},
-  "g_ymot_calls.act_se": {"site": "0x404d9e", "in": "0x404d50", "off": "-0x4", "to": "0x430aa0", "args": ["ecx", "eax"]},
-  "g_ymot_calls.se_load": {"site": "0x404dbb", "in": "0x404d50", "off": "0xc", "to": "0x428390", "args": ["ecx"]},
-  "g_ymot_calls.se_play": {"site": "0x404dd0", "in": "0x404d50", "off": "0xc", "to": "0x515380", "args": ["edi", "s0", "s1"]}
+  "g_ymot_calls.act_se": {"site": "0x404d9e", "in": "0x404d50", "off": "-0x4", "to": "0x430aa0", "args": ["ecx", "eax"]}
  },
  "calls": {
   "0x4047e6": "xx_new: g_ymo_calls.xnew, the same frame", "0x404914": "xx_new: g_ymo_calls.xnew, the same frame",

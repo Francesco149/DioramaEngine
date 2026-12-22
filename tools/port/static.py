@@ -388,6 +388,8 @@ def check(mods, every):
                     f"(\"gates\", or \"calls\": {{\"0x{s[0]:x}\": \"why none is needed\"}})")
         for g in m.gates:
             say = lambda s: err(f"{m.name}: gate {g.member}: {s}")
+            if g.to in prt:
+                note(f"{m.name}: gate {g.member}: its callee is ported by now: \"port:{prt[g.to]}\" in binds instead")
             if not g.site:
                 note(f"{m.name}: gate {g.member}: no site: runs below the caller's frame (loose)")
                 continue

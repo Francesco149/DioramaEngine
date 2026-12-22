@@ -2,6 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <d3d9.h>
+struct rtrilist;
 
 typedef struct xform_refs {
     D3DVIEWPORT9 *overlay_vp;                               /* 0x57c744 */
@@ -9,7 +10,7 @@ typedef struct xform_refs {
 } xform_refs;
 extern xform_refs g_xform;
 typedef struct xform_calls {
-    void (*tri_alloc)(uint32_t cap, void *list);            /* 0x51b9a4 → 0x52b3a0 (ESI, EDI) */
+    void (*tri_alloc)(struct rtrilist *l, uint32_t n);      /* 0x51b9a4 → 0x52b3a0 (trilist_alloc: ESI n, EDI l) */
 } xform_calls;
 extern xform_calls g_xform_calls;
 
