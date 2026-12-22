@@ -39,7 +39,7 @@ typedef struct ygtabs_calls {
     void (*menu_font)(rbmfont *f);                                                 /* 0x412970 (its object folded in) */
     void (*effects_sl2)(void);                                                     /* 0x415310 */
     void (*text_subst)(void);                                                      /* 0x42c480 */
-    void (*map_go)(int32_t map, int32_t b);                                        /* 0x421e70 */
+    int32_t (*map_go)(int32_t map, int32_t b);                                        /* 0x421e70 */
     BOOL (WINAPI *DeleteFileA)(LPCSTR);
     BOOL (WINAPI *CreateScalableFontResourceA)(DWORD, LPCSTR, LPCSTR, LPCSTR);
     int (WINAPI *AddFontResourceA)(LPCSTR);

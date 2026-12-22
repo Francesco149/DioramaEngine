@@ -20,6 +20,8 @@
   "img_table_load": {"va": "0x428690", "args": []}
  },
  "binds": {
+  "g_ysound_calls.act_se": "port:yact_se",
+  "g_gfade_calls.map_change": "port:ymap_change",
   "g_gfade.key": "0x593490",
   "g_gfade.follow": "0x594760",
   "g_gfade.transition": "0x5c4294",
@@ -106,8 +108,6 @@
   "g_dl_calls.bgm_token_out": "own"
  },
  "gates": {
-  "g_gfade_calls.map_change": {"site": "0x42734a", "in": "0x4272e0", "off": "0xc", "to": "0x421e70", "args": ["edi", "s0"]},
-  "g_ysound_calls.act_se": {"site": "0x428652", "in": "0x4285a0", "off": "-0x4", "to": "0x430aa0", "args": ["eax", "ecx"]}
  },
  "calls": {
   "0x427c25": "the error's text; the throw follows (rterror.c)",

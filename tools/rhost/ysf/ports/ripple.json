@@ -10,9 +10,27 @@
   "ripple_alloc": {"fn": "pool_alloc", "va": "0x420bb0", "args": [], "call": "pool_alloc((gpool *)0x58ee7c, 0x20)"},
   "ripple_spawn": {"va": "0x420480", "args": [], "nstk": 1, "call": "ripple_spawn((const float *)f->in.esi, Y_ARG(float, &f->a[0]), 0x100)"},
   "ripple_spawn_turned": {"va": "0x420500", "args": ["edi", "s0", "s1", "s2"]},
+  "ymap_change": {"va": "0x421e70", "args": ["edi", "s0"]},
   "ysv_save": {"va": "0x420d20", "args": ["s0"], "no_shadow": "writes the save file"}
  },
  "binds": {
+  "g_ymapgo.here": "0x5c4238",
+  "g_ymapgo.next": "0x5c423c",
+  "g_ymapgo.fell": "0x5c5678",
+  "g_ymapgo.unk_5bd4": "0x5c5bd4",
+  "g_ymapgo.steam_on": "0x5bdc90",
+  "g_ymapgo.steam_off": "0x5bdc92",
+  "g_ymapgo.steam_key": "0x59102c",
+  "g_ymapgo.board": "0x595340",
+  "g_ymapgo.attack": "0x5c1f7b",
+  "g_ymapgo.very_easy": "0x5c5738",
+  "g_ymapgo.easy": "0x5c5644",
+  "g_ymapgo.inferno": "0x5c5730",
+  "g_ymapgo.difficulty": "0x5c5648",
+  "g_ymapgo.flags": "0x594754",
+  "g_ymapgo.halt": "0x594763",
+  "g_ymapgo.mode": "0x5c41e8",
+  "g_ymapgo.steam_ctx": "0x592750",
   "g_gupdate.cb_lantern": "own",
   "g_gupdate.cb_hud": "own",
   "g_gupdate.cb_hud2": "own",
@@ -53,7 +71,14 @@
   "g_ysave_calls.GetLocalTime": "iat:GetLocalTime",
   "g_ysave_calls.MessageBoxA": "iat:MessageBoxA"
  },
+ "gates": {
+  "g_ymapgo_calls.stage": {"site": "0x421f13", "in": "0x421e70", "off": "8:0xd0", "to": "0x421d10", "args": ["eax"]},
+  "g_ymapgo_calls.find": {"site": "0x421f1a", "in": "0x421e70", "off": "8:0xd0", "to": "0x4df870", "args": ["esi"]},
+  "g_ymapgo_calls.presence": {"site": "0x422044", "in": "0x421e70", "off": "8:0xd0", "to": "0x506340", "args": ["s0"]}
+ },
  "calls": {
+  "0x421ec5": "Steam's context (SteamInternal_ContextInit): called through its pointer",
+  "0x421ed5": "Steam's friends, virtual +0x28: called straight",
   "0x4210cb": "Steam's cloud, virtual +0: called straight",
   "0x4210fb": "Galaxy's cloud, virtual +4: called straight",
   "0x42114e": "Galaxy's cloud, virtual +4: called straight",

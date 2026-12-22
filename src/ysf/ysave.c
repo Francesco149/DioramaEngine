@@ -92,3 +92,35 @@ int32_t ysv_save(const char *name)
     g_sys.delete_arr(b);
     return hr;
 }
+
+/* YSF_00421e70 (EDI, stack; Ys VI's map_change_start, gmisc.c): another map and no fall under way: 0x5c5bd4 cleared. With Steam up: its rich
+ * presence cleared, then for a map other than 1, 5, 7, 41 the time attack's leaderboard or "Story Mode - <difficulty>". Then a change under way and
+ * force 0: E_FAIL; else the frame's flags |= 3, the scripts halted, the map to go to, the visit's mode emptied: 0 */
+ymapgo_refs g_ymapgo;
+ymapgo_calls g_ymapgo_calls;
+int32_t ymap_change(int32_t map, int32_t force)
+{
+    const ymapgo_refs *g = &g_ymapgo;
+    if (*g->here != map && !*g->fell) *g->unk_5bd4 = 0;
+    if (*g->steam_on && !*g->steam_off) {
+        void *o = *(*g->steam_ctx)(g->steam_key);
+        (*(void (__attribute__((thiscall)) *const **)(void *))o)[10](o);
+        if (*g->board && map != 1 && map != 5 && map != 7 && map != 0x29) {
+            if (*g->attack == 1) g_ymapgo_calls.find(g_ymapgo_calls.stage(map));
+            else {
+                char text[128];
+                const int32_t d = *g->difficulty;
+                sprintf(text, "%s - %s", "Story Mode",
+                        *g->very_easy ? "Very Easy" : *g->easy ? "Easy" : *g->inferno ? "Inferno"
+                        : d == 0 ? "Normal" : d == 1 ? "Hard" : d == 2 ? "Nightmare" : "Unknown");
+                g_ymapgo_calls.presence(text);
+            }
+        }
+    }
+    if (!force && *g->next) return (int32_t)0x80004005u;
+    *g->flags |= 3u;
+    *g->halt = 1;
+    *g->next = map;
+    *g->mode = 0;
+    return 0;
+}

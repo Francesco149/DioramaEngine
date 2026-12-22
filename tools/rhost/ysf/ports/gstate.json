@@ -28,6 +28,7 @@
   "free_shop": {"fn": "pool_free", "va": "0x42c160", "args": ["edi"], "call": "pool_free((gpool *)0x58ee10, (void *)f->in.edi)"}
  },
  "binds": {
+  "g_ygtabs_calls.map_go": "port:ymap_change",
   "g_ygtabs_calls.eft_names": "port:eft_names_load",
   "g_ygtabs_calls.eft_list": "port:eft_table_load",
   "g_ygtabs_calls.items20_free": "port:yfx_table_free",
@@ -101,7 +102,6 @@
   "g_ygstate_calls.shop_new": {"site": "0x42b124", "in": "0x42b0a0", "off": "0x18", "to": "0x4d8030", "args": ["s0"]},
   "g_ygstate_calls.shop_open": {"site": "0x42b140", "in": "0x42b0a0", "off": "0x18", "to": "0x4d82e0", "args": ["ecx", "s0"]},
   "g_ygstate_calls.pl_reset": {"site": "0x42bf48", "in": "0x42bf20", "off": "0x8", "to": "0x438c10", "args": ["eax", "s0"]},
-  "g_ygtabs_calls.map_go": {"site": "0x42abba", "in": "0x42a870", "off": "0x124", "to": "0x421e70", "args": ["edi", "s0"]},
   "g_ygtabs_calls.objs_reset": {"site": "0x42abeb", "in": "0x42abe0", "off": "0x4", "to": "0x41bf70", "args": []},
   "g_ygstate_calls.popup_new": {"site": "0x42b1e9", "in": "0x42b190", "off": "8:0x18c", "to": "0x4b5680", "args": ["s0"]},
   "g_ygstate_calls.script": {"site": "0x42b870", "in": "0x42b190", "off": "8:0x19c", "to": "0x424a20", "args": ["s0", "s1", "s2", "s3", "s4"]},

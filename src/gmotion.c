@@ -224,7 +224,7 @@ void mot_se(gchan *c, gplayer *a, const int32_t *d)
     const int32_t id = d[0];
     if ((*g_gmotion.se_tab)[(uint32_t)id * 0x6cu] & 0x10) {
 #ifdef DE_GAME_YSF
-        g_ymot_calls.act_se(id, a);
+        yact_se(a, id);
         return;
     }
     const uint8_t *r = *g_gmotion.se_tab + (uint32_t)id * 0x6cu;      /* gs_play inlined */

@@ -19,7 +19,6 @@ typedef struct ymot_calls {                                 /* callees of other 
     int32_t (*sword)(void);                                 /* 0x404ad3 -> 0x438630 (the element by the player's motion) */
     void (*hit)(void *a, int32_t side, int32_t n, int32_t tag, float b, float c, float r, int32_t id, int32_t e, int32_t f, int32_t elem);
                                                             /* 0x404b0b -> 0x432140 (hit_start) */
-    void (*act_se)(int32_t id, gplayer *a);                 /* 0x404d9e (a jump) -> 0x430aa0 */
     int32_t (*se_load)(int32_t id);                         /* 0x404dbb -> 0x428390 (gs_effect_load) */
     void (*se_play)(int32_t id, int32_t loop, int32_t vol);    /* 0x404dd0 -> 0x515380 (gs_queue_play) */
 } ymot_calls;
@@ -39,4 +38,9 @@ typedef struct ymo_calls {                                  /* the object handle
     int32_t (*sword)(void);                                 /* 0x404b74 -> 0x438630 */
 } ymo_calls;
 extern ymo_calls g_ymo_calls;
+typedef struct yactse_refs {
+    int32_t *nearer;                                         /* 0x5c5708 > 0: the actors' sounds nearer to the player by tenths (at most 10) */
+} yactse_refs;
+extern yactse_refs g_yactse;
+void yact_se(gplayer *a, int32_t id);                       /* YSF_00430aa0 */
 void *ysf_5c4118(void);                                     /* YSF_00401e30 */
