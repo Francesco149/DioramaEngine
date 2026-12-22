@@ -47,6 +47,16 @@ jmp() {
     ./rd play "$1" "{$d}*5 {$d | X}*${4:-14} {$d}*14 .*40" | tail -1 | cut -c1-60
     ./rd eval "$1" map px py pz hp | sed 's/ *(0x.*//' | tr '\n' ' '; echo
 }
+# hop R M COST X Z   one leg of a way past foes by search: within 4 of (X, Z) of map M, losing at most COST hp (C = a fire shot)
+hop() {
+    local r=$1 m=$2 h
+    h=$(./rd eval "$r" hp | sed 's/.*= //;s/ .*//')
+    timeout 200 ./rd search "$r" --goal "map == $m and hypot(px - ($4), pz - ($5)) < 4" --avoid "hp < $((h - $3 > 1 ? h - $3 : 1)) or map != $m" \
+        --cell "(px // 3, pz // 3, py // 2)" --score "-hypot(px - ($4), pz - ($5))" --apply-best --time-limit 60 \
+        --actions "R*12" "L*12" "U*12" "D*12" "UL*12" "UR*12" "DL*12" "DR*12" "L*8 X*12" "D*8 X*12" "R*8 X*12" "U*8 X*12" \
+                  "DL*8 X*12" "DR*8 X*12" "Z .*7" "C .*11" ".*12" 2>&1 | tail -1 | cut -c1-90
+    ./rd eval "$r" map hp mp px pz | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map hp mp px pz"
+}
 # clr R: the room's foes killed (flyers and lower floors too), then where Adol stands
 clr() {
     timeout 200 ./rd fight "$1" --radius 90 --tries 12 --seg 160 --max 4000 --min-hp 20 2>&1 | grep -E "fight f|PENDING|Error|no foe|every" | cut -c1-100
