@@ -131,6 +131,16 @@
   "expr": "f32(0x5c4390)",
   "note": "DEF (menu)"
  },
+ "saves_state": {
+  "expr": "u32(0x5f56a8)",
+  "note": "the save list panel's state (Ys VI RM_SAVES): 1 the list takes input, 3 a slot picked",
+  "validated": "leg-03 save No.05, camp Load"
+ },
+ "loadconfirm_row": {
+  "expr": "s32(0x5f62d4)",
+  "note": "the load / delete confirm panel's row (state u32 0x5f62d0 == 1): 0 Yes, 1 No (the in-game default), 2 Delete (U)",
+  "validated": "save-load scenario"
+ },
  "savepage": {
   "expr": "s32(0x5f62c4)",
   "validated": "leg01",

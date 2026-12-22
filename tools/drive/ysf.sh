@@ -67,6 +67,19 @@ to() {
     done
     ./rd eval "$r" frame map level exp hp gold raval | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- frame map level exp hp gold raval"
 }
+# cross R M HPFLOOR X Z   a damage-free way to map M by search (goal map == M, never under HPFLOOR hp, never a third map), heading
+#                  toward (X, Z) = the exit's side of this room; for rooms where `to` with FIGHT=0 walks into the foes (ruins:
+#                  10-50 HP a room) and fights cannot finish (flyers, lower floors). HPFLOOR = the hp held now keeps it damage-free
+cross() {
+    local r=$1 m=$2 h=$3 gx=$4 gz=$5 here_
+    ./rd play "$r" ".*16" >/dev/null
+    here_=$(mapof "$r")
+    ./rd search "$r" --goal "map == $m" --avoid "hp < $h or map not in ($here_, $m)" --cell "(map, px // 4, pz // 4, py // 2)" \
+        --score "-hypot(px - ($gx), pz - ($gz))" --apply-best --time-limit 90 \
+        --actions "R*12" "L*12" "U*12" "D*12" "UL*12" "UR*12" "DL*12" "DR*12" "L*8 X*12" "R*8 X*12" "U*8 X*12" "D*8 X*12" ".*12" \
+        2>&1 | tail -1 | cut -c1-150
+    ./rd eval "$r" map hp px pz frame | sed 's/ *(0x.*//' | tr '\n' ' '; echo
+}
 # armory R         in town (map 34) into the armory (map 24): `rd go exit 0` finds no path to that door
 armory() { ./rd go "$1" -1.6 14.4 --tol 0.4 | tail -c 60; echo; ./rd play "$1" "U*40 R*40 .*20" --until "map == 24" | head -1 | cut -c1-60; }
 # temper R KEYS    in the smith's window: per key a press (D U = cursor), Z Z = temper the piece under it; gold / raval after

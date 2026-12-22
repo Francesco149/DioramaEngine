@@ -51,6 +51,12 @@ Town [A][G]: Lochus `S_0160` (Raval 7) · Elena `S_0140` · Church `S_0150`: **B
 Edgar's house · buy **Long Sword** 800 + **Chain Mail** 650, equip.
 `S_0200`→`S_1000`→`S_1100`→`S_1101`→`S_1002` 💾 (use Ruins Key on the gate) →`S_3000`→`S_3100`→`S_3200`→`S_3101`
 (light torch) →`S_3201`→`S_3103`
+[RD leg-04/05] Town: Lochus gives Raval 7; Nikolas is the actor `CAST_C640` in the church, his question is the Ruins Key. Gate (map 38):
+Z facing it at (57, 39) → "Use the Ruins Key?"; `rd go` still sees it shut afterwards, so `rd walk` (61, 40) (66, 45) (77, 56) (78, 62).
+Maps: S_3000 84, S_3100 85, S_3200 97, S_3101 86, S_3201 98, S_3103 88, S_3104 89, S_3105 90, S_3106 91. No monument in the ruins (the next
+is S_3399): going back to map 38 to save is the only way. The exits to 86 / 98 / 88 opened without the torch. S_3105's chest is on the lower
+floor at (6, -4, -10.7).
+
 | from `S_3103` fork | map | loot |
 |---|---|---|
 | south | `S_3105` | **Small Shield** (equip) |

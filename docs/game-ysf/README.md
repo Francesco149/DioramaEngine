@@ -1,7 +1,7 @@
 # docs/game-ysf — play guide, Ys: The Oath in Felghana (XSEED Steam, `ysf_win_dx9.exe`)
 
 For driver agents that see only numbers (map id, position, HP, flags). NOT engine RE. Guide facts are **leads until seen in
-state** (tag `[RD]` when verified, `[RD-no]` when refuted). Verified so far: legs 1-3 (below); the other guide files are unverified.
+state** (tag `[RD]` when verified, `[RD-no]` when refuted). Verified so far: legs 1-3, 4 in part (walkthrough.md); the rest of the guide files are unverified.
 
 | file | what |
 |---|---|
@@ -47,17 +47,22 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-22): where the next leg starts
-Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS): `leg-01` → `leg-02` → `leg-03`, chained by `end:`.
-| leg | ends with |
-|---|---|
-| leg-01 | New Game (Normal) → Ricardo's request, sword tempered, saves No.01 / No.02 at the bridge |
-| leg-02 | quarry 1, Dewey's key, Dularn 1, Ignis Bracelet, Lv 7, save No.03 (map 55) |
-| leg-03 | tempering, quarry depths, Ruby, Edgar (save No.04, map 65), Ellefale, save **No.05** (map 36): Lv 8, HP 100, EXP 8551, gold 437, Raval 0, Moonstar Statue |
+## Handover (2026-12-22, evening): where the next leg starts
+Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
+| scenario | from | what / ends with |
+|---|---|---|
+| leg-01 → leg-02 → leg-03 | New Game | quarry done, Ellefale beaten; save No.05 (map 36), Lv 8, gold 437 |
+| leg-04 | leg-03 | town talks, Raval 7, Ruins Key, save No.06 at the Ruins Road (map 38), gate, into map 84 |
+| leg-05 | leg-04 | Lv 9, Small Shield (tempered to Lv2) worn, ruins as far as S_3105; save **No.08** (map 36): gold 580, Raval 0, EXP 11250 |
+| menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
+| game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 
-**Next: leg-04** (`walkthrough.md` leg 4). `rd new R --ed ysf --from end:leg-03`, then `ld R 4` (title → Load → row 4).
-Lochus (map 31), Elena (29), church (30, Bishop Nikolas → Ruins Key), Edgar's house (27) → 36 → 43 → 44 → 38 (gate). Long Sword 800 /
-Chain Mail 650: not affordable yet. Never attempted. Side scenarios still to file: `menus`, `save-load`, `quit-menu`, `game-over`.
+**Next: leg-06** = the rest of the ruins to the boss. `rd new R --ed ysf --from end:leg-05`, `ld R 7` (row 7 = No.08).
+Open: S_3104 (Raval 12, locks until clear), S_3106 (Raval 6), S_3107 (Katol Elixir, Raval 8), S_3110 → S_3300 (**kill all**) → S_3303
+(Ruby) → S_3399 (save, Chester 1). Level: 9 held, 14 recommended. Gold: Chain Mail 650 in reach (580 held), Long Sword 800. At Lv 9
+STR 74 the ruins' flyers (M240) and lower-floor foes stall `rd fight`; S_3300 needs more level or gear first.
+Farming that works: map 85 cleared (`rd fight R --radius 60 --min-hp 30`), out to 84 and back: ~500 EXP, ~15 gold, ~2000 frames a round,
+less per level. Not exercised anywhere yet: F11 / F12 (not in `rd`'s 32-key table), Wing Talisman, V boost.
 
 ## Driving [RD]
 `. tools/drive/ysf.sh` (adv, tk, ex, to, pk, sv, ld, armory, temper, here; comments there). `tools/drive/ysf_items.py R` = inventory.
@@ -77,4 +82,7 @@ Chain Mail 650: not affordable yet. Never attempted. Side scenarios still to fil
   every 96 frames for 11 HP at that build, dodged by timed jumps). Won within 3000 frames at Lv 7, HP 94.
 - `rd look` replays on a real device: ~90 s at 9 k frames, 3-7 min at 30 k on a loaded farm. Read state instead.
 - Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
-- Gap: `rd load-slot` needs names missing from `vars-ysf.json` (use `ld`).
+- Gap: `rd load-slot` / `save-slot` carry Ys VI's menu state numbers and summary layout (use `ld`, `sv`); Felghana's states: mechanics.md.
+- Ruins: running past the foes costs 10-50 HP a room; `cross R MAP HP X Z` (ysf.sh) finds a damage-free way by search (~1-2 min).
+- After a load, wait ~60 frames before `sp` (ignored earlier: the next arrows walk).
+- `rd look` at 30-45 k frames took 7-10 min on a loaded farm: check state by `rd eval` there.
