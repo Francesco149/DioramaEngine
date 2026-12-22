@@ -45,7 +45,8 @@ static uint8_t *s_no_kinds;
 static int32_t s_counted;
 gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
 
-/* FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
+/* YSF_004053c0;
+ * FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
  * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
  * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 (mempool.h's alloc, one
  * per pool type): the slot at n goes live; full, 0 — or with flags bit 0, RuntimeError("capa:<cap>") at line 137 */
@@ -59,12 +60,17 @@ void *pool_alloc(gpool *p, uint32_t size)
         char capa[24], msg[100];
         snprintf(capa, sizeof capa, "capa:%d", (int)p->cap);
         rt_format(msg, sizeof msg, (int32_t)0x8007000eu, capa, 0);   /* 0x4c3f70 (a 100-byte message, E_OUTOFMEMORY) */
+#ifdef DE_GAME_YSF
+        rt_throw(137, "d:\\ysfelghana\\gamedata\\ys_felghana\\windows7\\ysf_win\\src\\src\\yeti\\../yeti/core/mempool.h", msg);
+#else
         rt_throw(137, "z:\\ys_napishtim\\source\\ys6_win\\sara\\src\\builds\\20180412-gogfixes\\yeti\\../yeti/core/mempool.h", msg);
+#endif
     }
     return 0;
 }
 
-/* FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
+/* YSF_004054c0 YSF_00401e40 (a jump to it, for the unwinder);
+ * FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
  * FUN_0043d840 FUN_0043d9a0 FUN_0043db00 FUN_00445b30 FUN_00445c90 FUN_004496d0 FUN_0044eed0 FUN_0046f870 FUN_00472be0
  * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 (mempool.h's free): o
  * found among the first n − 1 live closes its gap (not found: taken to be the last); the last live slot cleared, o the

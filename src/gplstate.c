@@ -26,6 +26,7 @@
 #include "rterror.h"
 #include "rview.h"
 #include "retail_data.h"
+#ifndef DE_GAME_YSF   /* Felghana: only aso_get so far (the rest with the player area) */
 
 static int32_t s_in_idx, s_busy_a, s_busy_b, s_full[4], s_env_map, s_env_cur, s_567748, s_held_n, s_gauge_last, s_xx31_n;
 static int32_t s_status_t[4];
@@ -102,21 +103,30 @@ void snd_env_set(const void *p)
     if (*g_gplstate.snd_prop) g_gplstate_calls.env_set(g_gplstate.snd_dev, p);
 }
 
-/* FUN_004020a0 (cdecl): .aso archive k (0x57bfb8), loaded on first use (0x401e90: "data\ani\%s.aso"; a failed load throws,
- * line 462) */
+#endif
+/* FUN_004020a0 (cdecl) / YSF_004010c0: .aso archive k (0x57bfb8), loaded on first use (0x401e90: "data\ani\%s.aso"; a failed
+ * load throws, line 462) */
+#ifdef DE_GAME_YSF
+#define ASO_LOAD aso_load
+#define ASO_GET_LINE 500
+#else
+#define ASO_LOAD g_gplstate_calls.aso_load
+#define ASO_GET_LINE 462
+#endif
 aso_file *aso_get(int32_t k)
 {
     aso_file *f = &g_gload.aso[k];
     if (!f->data) {
-        const int32_t r = g_gplstate_calls.aso_load(f, k);
+        const int32_t r = ASO_LOAD(f, k);
         if (r < 0) {
             char msg[300];
             rt_format(msg, sizeof msg, r, aso_names[k], 0);            /* 0x4c3f70 (the name .data 0x5573c0) */
-            rt_throw(462, ".\\gfx\\ani_dat.cpp", msg);
+            rt_throw(ASO_GET_LINE, ".\\gfx\\ani_dat.cpp", msg);
         }
     }
     return f;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0044eb00 (thiscall): the player's sprite archive by sword (.rdata 0x531152 [sword] — sword −1 reads 0x531150's 13 —
  * or 13 with no_boost) into .aso 12's data +0xC, and the channel's archive while the motion is below 0x100 */
@@ -1048,3 +1058,4 @@ jump_part:
                                                                        * fixed rates (the idle's are × turn_rate) */
     act_rot_y(a, a->yaw);
 }
+#endif

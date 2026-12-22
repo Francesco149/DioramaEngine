@@ -221,6 +221,9 @@ typedef struct gai_wander {               /* GoActor +0x4E8: the wander about ho
     float box2[6];                        /* +0x51C (0x4540b0: x, z ±3) */
 } gai_wander;
 
+#ifdef DE_GAME_YSF
+#include "ysf/gplayer.h"
+#else
 typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's slot): the player 0x578a80 [3], the camera's
                                            * subject 0x578a7c, the enemies and NPCs */
     uint8_t unk_000[0x14];
@@ -418,6 +421,7 @@ typedef struct gplayer {                  /* GoActor (0x980 bytes, its pool's sl
     gchan spr;                            /* +0x870 the sprite's channel and motion state */
     uint8_t unk_978[8];
 } gplayer;
+#endif
 
 typedef struct gshape {                   /* a region's volume: a box about an origin, turned about y */
     float box[6];                         /* +0x00 min x, y, z, max x, y, z (relative to the origin) */
@@ -536,6 +540,7 @@ typedef struct gentries {                 /* retail 0x57980c (0x43b140 builds it
 } gentries;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifndef DE_GAME_YSF
 _Static_assert(sizeof(gplayer) == 0x980 && __builtin_offsetof(gplayer, stats) == 0xd4 && __builtin_offsetof(gplayer, kind) == 0x164 &&
                __builtin_offsetof(gplayer, under) == 0x46e && __builtin_offsetof(gplayer, flags16c) == 0x16c && __builtin_offsetof(gplayer, sw_dir) == 0x6b4 && __builtin_offsetof(gplayer, unk_380) == 0x380 && __builtin_offsetof(gplayer, yaw) == 0x3fc, "gplayer");
 _Static_assert(__builtin_offsetof(gplayer, heading) == 0x3f0 && __builtin_offsetof(gplayer, walk_to) == 0x43c && __builtin_offsetof(gplayer, unk_4d8) == 0x4d8, "gplayer");
@@ -546,16 +551,19 @@ _Static_assert(__builtin_offsetof(gplayer, water_y) == 0x404 && __builtin_offset
 _Static_assert(__builtin_offsetof(gplayer, orbit_ang) == 0x144 && __builtin_offsetof(gplayer, hit_left) == 0x150 && __builtin_offsetof(gplayer, speed) == 0x3f4 &&
                __builtin_offsetof(gplayer, atk_id) == 0x498 && __builtin_offsetof(gplayer, wander) == 0x4e8 && __builtin_offsetof(gplayer, spawn) == 0x5c0 &&
                __builtin_offsetof(gplayer, ai) == 0x670 && __builtin_offsetof(gplayer, no_hit) == 0x6b0 && __builtin_offsetof(gplayer, aura) == 0x6b8, "gplayer");
+#endif
 _Static_assert(sizeof(gai_wander) == 0x4c && __builtin_offsetof(gai_wander, box) == 0x1c && sizeof(gai_move) == 0x20 && sizeof(gai_hover) == 0x20, "gai");
 _Static_assert(sizeof(gai) == 0x160 && __builtin_offsetof(gai, wait) == 0x14 && __builtin_offsetof(gai, vec) == 0x40 && __builtin_offsetof(gai, dir) == 0x54 &&
                __builtin_offsetof(gai, home) == 0x9c && __builtin_offsetof(gai, mv) == 0xd4 && __builtin_offsetof(gai, hv) == 0xf4 &&
                __builtin_offsetof(gai, target) == 0x148 && __builtin_offsetof(gai, at2) == 0x14c, "gai");
 _Static_assert(sizeof(gmot_head) == 0x10 && __builtin_offsetof(gchan, prev_id) == 0x84 && __builtin_offsetof(gchan, step) == 0x88, "gmot");
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gplayer, rot) == 0x20 && __builtin_offsetof(gplayer, move_x) == 0x410 && __builtin_offsetof(gplayer, move_z) == 0x418 &&
                __builtin_offsetof(gplayer, look_at) == 0x434 && __builtin_offsetof(gplayer, look_yaw) == 0x444 && __builtin_offsetof(gplayer, turn_rate) == 0x450 &&
                __builtin_offsetof(gplayer, look_obj) == 0x454 && __builtin_offsetof(gplayer, walk3_r2) == 0x464 && __builtin_offsetof(gplayer, look) == 0x471 &&
                __builtin_offsetof(gplayer, jump_wait) == 0x484 && __builtin_offsetof(gplayer, walk_t) == 0x48c && __builtin_offsetof(gplayer, jump_v) == 0x4cc &&
                __builtin_offsetof(gplayer, bob_t) == 0x4dc && __builtin_offsetof(gplayer, unk_5ac) == 0x5ac && __builtin_offsetof(gplayer, ai_flags) == 0x5b4, "gplayer");
+#endif
 _Static_assert(__builtin_offsetof(gchan, unk_80) == 0x80 && __builtin_offsetof(gchan, speed) == 0xb0 && __builtin_offsetof(gchan, can_jump) == 0xb5 &&
                __builtin_offsetof(gchan, unk_ba) == 0xba, "gchan");
 _Static_assert(__builtin_offsetof(gai, aim) == 0x18 && __builtin_offsetof(gai, phase) == 0x38 && __builtin_offsetof(gai, timer) == 0xa8 &&
@@ -564,12 +572,14 @@ _Static_assert(__builtin_offsetof(gai, aim) == 0x18 && __builtin_offsetof(gai, p
                __builtin_offsetof(gai, unk_6bc) == 0x4c, "gai");
 _Static_assert(__builtin_offsetof(gai, stun) == 0x34 && __builtin_offsetof(gai, turn0) == 0xb8 && __builtin_offsetof(gai, def0) == 0xbc &&
                __builtin_offsetof(gai, fx_on) == 0x11c && __builtin_offsetof(gai, unk_79c) == 0x12c, "gai");
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, stance) == 0x130 && __builtin_offsetof(gai, hits6) == 0x138 && __builtin_offsetof(gai, frames) == 0x13c &&
                __builtin_offsetof(gplayer, unk_4d0) == 0x4d0 && __builtin_offsetof(gplayer, spawn_yaw) == 0x5cc, "gai / gplayer");
 _Static_assert(__builtin_offsetof(gai, prev_state) == 0x4 && __builtin_offsetof(gai, unk_69c) == 0x2c && __builtin_offsetof(gai, spawn_d) == 0x50 &&
                __builtin_offsetof(gai, gold) == 0x120 && __builtin_offsetof(gai, emel) == 0x124 && __builtin_offsetof(gai, dead_t) == 0x128 &&
                __builtin_offsetof(gai, clock) == 0x158 && __builtin_offsetof(gplayer, death_t) == 0x4c0 && __builtin_offsetof(gplayer, unk_5bc) == 0x5bc,
                "gai / gplayer");
+#endif
 _Static_assert(__builtin_offsetof(gai, cnt3) == 0xb4 && __builtin_offsetof(gai, def_keep) == 0x15c && __builtin_offsetof(gchan, cue) == 0xe0 &&
                __builtin_offsetof(gchan, unk_f8) == 0xf8, "gai / gchan (genemy_e)");
 _Static_assert(__builtin_offsetof(gai, timer2) == 0xac && __builtin_offsetof(gai, timer3) == 0xb0 && __builtin_offsetof(gai, alpha_n) == 0xb4 &&
@@ -584,6 +594,7 @@ _Static_assert(__builtin_offsetof(gchan, pc) == 0x88 && __builtin_offsetof(gchan
 _Static_assert(sizeof(gchan) == 0x108 && __builtin_offsetof(gchan, ani) == 0x60 && __builtin_offsetof(gchan, dirty) == 0x74 && __builtin_offsetof(gchan, id) == 0x78 &&
                __builtin_offsetof(gchan, ent) == 0x94 && __builtin_offsetof(gchan, unk_a4) == 0xa4 && __builtin_offsetof(gchan, dir_ofs) == 0xa8 &&
                __builtin_offsetof(gchan, unk_ba) == 0xba && __builtin_offsetof(gchan, unk_f8) == 0xf8 && __builtin_offsetof(gchan, ent_ovr) == 0x100, "gchan");
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gplayer, vel) == 0x90 && __builtin_offsetof(gplayer, coll) == 0xa0 && __builtin_offsetof(gplayer, ncontact) == 0xcc &&
                __builtin_offsetof(gplayer, contacts) == 0xd0 && __builtin_offsetof(gplayer, cull_r) == 0x170 && __builtin_offsetof(gplayer, world) == 0x180 &&
                __builtin_offsetof(gplayer, quad) == 0x1c0 && __builtin_offsetof(gplayer, shade2) == 0x310, "gplayer");
@@ -606,6 +617,7 @@ _Static_assert(__builtin_offsetof(gplayer, hit) == 0x108 && __builtin_offsetof(g
                __builtin_offsetof(gplayer, charge_cool) == 0x690 && __builtin_offsetof(gplayer, dash_t) == 0x6a0 && __builtin_offsetof(gplayer, lunge) == 0x6a8 &&
                __builtin_offsetof(gplayer, lunge_t) == 0x6ac && __builtin_offsetof(gplayer, regen_t) == 0x6c8 && __builtin_offsetof(gplayer, sw_wait) == 0x6cc,
                "gplayer (gplstate)");
+#endif
 _Static_assert(sizeof(gshape) == 0x2c && sizeof(gcam_spec) == 0x1d4 && __builtin_offsetof(gcam_spec, fixed) == 0x54, "gcam_spec");
 _Static_assert(sizeof(gcam) == 1108 && __builtin_offsetof(gcam, at) == 0x38 && __builtin_offsetof(gcam, spec_eye) == 0x234, "gcam");
 _Static_assert(__builtin_offsetof(gcam, ofs) == 0x40c && __builtin_offsetof(gcam, unk_444) == 0x444 && sizeof(gcam_terms) == 44, "gcam");

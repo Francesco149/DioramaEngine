@@ -1,0 +1,51 @@
+{
+ "title": "the sprite-animation archives (.aia), the .aso files, the animation textures",
+ "sources": ["ani", "rani", "gactnew"],
+ "needs": ["gplstate"],
+ "headers": ["ani.h", "rani.h", "gactnew.h", "gplstate.h", "gload.h"],
+ "functions": {
+  "ani_get": {"va": "0x401000", "args": ["s0"]},
+  "aso_get": {"va": "0x4010c0", "args": ["ecx"]},
+  "ani_load": {"va": "0x4011a0", "args": ["esi", "s0"], "pops": 4},
+  "ani_frame_index": {"va": "0x401470", "args": ["edi", "s0", "s1", "s2"], "pops": 12},
+  "aso_load": {"va": "0x401500", "args": ["ecx", "s0"], "pops": 4},
+  "aso_open": {"va": "0x401560", "args": ["esi", "ecx"]},
+  "anitex_create": {"va": "0x4016e0", "args": ["esi", "s0", "s1", "edi", "s2"], "pops": 12},
+  "anitex_upload": {"va": "0x401750", "args": ["s0", "s1", "ecx", "s2"], "ret": "void", "pops": 12}
+ },
+ "binds": {
+  "g_ani.tab": "0x5c5d90",
+  "g_ani.lowreso": "0x596142",
+  "g_ani.tex32": "0x5960f7",
+  "g_ani.load": "own",
+  "g_gload.aso": "0x5c7d10",
+  "g_gload.live": "own",
+  "g_gload.ckpt": "own",
+  "g_gload.visit": "own",
+  "g_gload.continues": "own",
+  "g_gload.ckpt_pos": "own",
+  "g_gload.ckpt_yaw": "own",
+  "g_gload.diff_mul": "own",
+  "g_gload.ta_on": "own",
+  "g_gload.ta_sword": "own",
+  "g_gload.ta_now": "own",
+  "g_gload.ta_split": "own",
+  "g_gload.fade_bgm": "own",
+  "g_gload.loaded": "own",
+  "g_gload.unk_5a1d40": "own",
+  "g_gload.label": "own",
+  "g_gload.def_tex": "own",
+  "g_gload.regions": "own",
+  "g_gload.fog": "own",
+  "g_gload.zones": "own",
+  "g_gload.player": "own"
+ },
+ "calls": {
+  "0x401052": "rt_format, before the throw (line 453)", "0x401074": "rt_error: throws", "0x40110c": "rt_format, before the throw (line 500)", "0x40112e": "rt_error: throws",
+  "0x4017c0": "the Image32 view's constructor: anitex_upload's own rimage", "0x401851": "the Image16 view's constructor: anitex_upload's own rimage"
+ },
+ "tables": {
+  "0x557000": ["0x58e490", "0x3f0", "252 names here (Ys VI: 239), pointers"],
+  "0x5573c0": ["0x58e880", "0x2c0", "176 names here (Ys VI: 165), pointers"]
+ }
+}

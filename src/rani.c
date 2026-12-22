@@ -3,7 +3,7 @@
 #include "rdevice.h"
 #include "image.h"
 
-/* FUN_004018f0 (thiscall): release the old texture, CreateTexture(w, h, 1 level, usage 0, fmt, D3DPOOL_MANAGED); on
+/* FUN_004018f0 / YSF_004016e0 (thiscall): release the old texture, CreateTexture(w, h, 1 level, usage 0, fmt, D3DPOOL_MANAGED); on
  * success the size, the scale and the scaled size (fild × scale, scale × fimul: each rounded to a float) */
 HRESULT anitex_create(anitex *t, int32_t w, int32_t h, uint32_t fmt, float scale)
 {
@@ -22,7 +22,7 @@ HRESULT anitex_create(anitex *t, int32_t w, int32_t h, uint32_t fmt, float scale
     return 0;
 }
 
-/* FUN_00401ef0 (thiscall): lock level 0; through an Image32 / Image16 view of it (other formats: nothing) clear the
+/* FUN_00401ef0 / YSF_00401750 (thiscall): lock level 0; through an Image32 / Image16 view of it (other formats: nothing) clear the
  * last rectangle, then decode `src` with `pal` into the frame's; unlock; remember the rectangle. A failed lock
  * returns its status and changes nothing; else retail's EAX holds the frame's y1. */
 int32_t anitex_upload(anitex *t, const uint8_t *src, const uint32_t *pal, const ani_frame *fr)

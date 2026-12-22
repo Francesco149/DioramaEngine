@@ -11,12 +11,15 @@
 #include "gobj.h"
 #include <string.h>
 
+#ifndef DE_GAME_YSF   /* Felghana: only chan_set / chan_motion so far (the rest with its own area) */
 static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
 gai_refs g_gai = { &s_player, &s_recs, &s_atk_seq };
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF
 
 #define PI_F 0x1.921fb6p+1                /* .rdata 0x5311f8: (double)(float)π */
 
@@ -345,8 +348,9 @@ void ai_idle(gplayer *a)
     }
     stop_walk(a);
 }
+#endif
 
-/* FUN_00402930 (thiscall, retn 4; EAX 0): motion `id` set — the previous id kept, the step state cleared, the archive the
+/* FUN_00402930 / YSF_004025e0 (thiscall, retn 4; EAX 0): motion `id` set — the previous id kept, the step state cleared, the archive the
  * table's, no entry override */
 void chan_set(gchan *c, int32_t id)
 {
@@ -369,7 +373,7 @@ static const int32_t *mot_find(const gmot_tab *t, int32_t id)
     return NULL;
 }
 
-/* FUN_00403b10 (thiscall, retn 8; AL): selects motion `id` — an id the table lacks falls back to id 0 (AL 0; none either:
+/* FUN_00403b10 / YSF_004024d0 (thiscall, retn 8; AL): selects motion `id` — an id the table lacks falls back to id 0 (AL 0; none either:
  * AL 0, nothing); with `once` and the current id again: AL 0, nothing; the current motion's entry missing: AL 0, nothing;
  * else the entry override cleared (ent_ovr −1, frame_ovr 0) and, unless the current entry's priority is above the new
  * one's (unsigned: AL 0), the motion set (0x402930; AL 1, the fallback 0) */
@@ -393,6 +397,7 @@ uint8_t chan_motion(gchan *c, int32_t id, int32_t once)
     chan_set(c, id);
     return ok;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004541c0 (thiscall, retn 10h; AL): the target in sight — its height within h (|dy| as a float; fcompp: test 5 jp, NaN
  * passes), its squared distance within r2 ((dy² + (dz² + dx²)) as a float; NaN passes), the heading's |turn| to it within
@@ -495,3 +500,4 @@ int32_t ai_step_ahead(gplayer *a, float up, float over)
     if (ray_cast_a(&r2)) return 0;
     return 1;
 }
+#endif

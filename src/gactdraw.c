@@ -21,6 +21,7 @@
 #include "rtext.h"
 #include "rview.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only the channel's helpers so far (the rest with its own area) */
 /* .rdata 0x531258: the tints by the stats' byte +0x105 (0xFF: none), r, g, b, 0 */
 RETAIL_STATIC_PART(0x531258, 0, 64, const float, s_tint, [255][4]) = {
     { 0.0f, 80.0f, 128.0f, 0.0f }, { 112.0f, 0.0f, 16.0f, 0.0f }, { 80.0f, 80.0f, 0.0f, 0.0f }, { 160.0f, 160.0f, 160.0f, 0.0f },
@@ -36,12 +37,16 @@ static int32_t shadow_v(int32_t list, uint32_t rgba, float *at, float size, floa
     return shadow_put(list, rgba, at, size, ground, fade, n, blob);   /* gshadow.c, for the pointer's non-const arguments */
 }
 gactdraw_calls g_gactdraw_calls = { shadow_v };
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 /* the float-bits factor: the bits of 1 + a (a stored float) → a × 255 in the top byte (bits << 9 | −(bits >> 30)) */
 static inline uint32_t fbits_alpha(float a1) { const uint32_t b = fbits(a1); return b << 9 | (0u - (b >> 30)); }
 static inline uint32_t halve(uint32_t c) { return (c & 0xff000000u) | (c >> 1 & 0x7f7f7fu); }
+#endif
+
 /* a frame's float at `off` (ani.h types +0x0C / +0x10 as dwords: the frame's origin x, y) */
 static inline float frame_f(const ani_frame *fr, uint32_t off) { float v; memcpy(&v, (const uint8_t *)fr + off, 4); return v; }
 
@@ -56,7 +61,7 @@ static void chan_pick(const gchan *s, int32_t *ent, uint32_t *k)
     }
 }
 
-/* FUN_004023c0: the shown frame's depth bias (its +0x08) + the channel's (+0xAC), a float */
+/* FUN_004023c0 / YSF_00402150: the shown frame's depth bias (its +0x08) + the channel's (+0xAC), a float */
 float chan_bias(const gchan *s)
 {
     int32_t ent;
@@ -67,7 +72,7 @@ float chan_bias(const gchan *s)
     return xf32((long double)f->frame[i].unk_08 + s->bias);
 }
 
-/* FUN_004024a0: dirty, or what is shown changed (archive, entry, facing + dir_ofs, frame): remembered, dirty and paired
+/* FUN_004024a0 / YSF_00402290: dirty, or what is shown changed (archive, entry, facing + dir_ofs, frame): remembered, dirty and paired
  * cleared, the frame decoded into tex[0] (0x401ef0) and — with a tex[1] and the frame's flags bit 0 — the next frame into
  * tex[1] (paired set). AL (no caller reads it): the archive's low byte when unchanged, else the last upload's status' low
  * byte, 1 with a tex[1] and no pair */
@@ -100,7 +105,7 @@ uint8_t chan_upload(gchan *s)
     return r;
 }
 
-/* FUN_004025b0: the quad of tex[which] at the shown frame (its facing without dir_ofs): scale sc = the archive's scale ×
+/* FUN_004025b0 / YSF_00402380: the quad of tex[which] at the shown frame (its facing without dir_ofs): scale sc = the archive's scale ×
  * scale / 32; x from the frame's origin x × sc, width tex.w × sc; y from its origin y × sc down tex.h × sc; z leaning by
  * `skew` (the top at (skew·h + o14)·sc, the bottom at (o14 − (h − oy)·skew)·sc); the colours d0 / d1; uv 0..1. Returns v */
 rvert28 *chan_quad(const gchan *s, rvert28 *v, float skew, uint32_t d0, uint32_t d1, int32_t which, float scale)
@@ -151,13 +156,13 @@ rvert28 *chan_quad(const gchan *s, rvert28 *v, float skew, uint32_t d0, uint32_t
     return v;
 }
 
-/* FUN_00403a70: the facing from an angle: a = view yaw + 2π + angle (a float); with more than 8 directions in the shown
+/* FUN_00403a70 / YSF_004021b0: the facing from an angle: a = view yaw + 2π + angle (a float); with more than 8 directions in the shown
  * entry ftol((a + π/16) × 4096/2π) / 256 & 15, else ftol((a + π/8) × 4096/2π) / 512 & 7 (signed division) */
 int32_t chan_face(gchan *s, float angle)
 {
     int32_t ent = s->ent;
     if (s->ent_ovr != -1) ent = s->ent_ovr;
-    const float a = xf32((long double)g_view->yaw + 0x1.921fb6p+2 + angle);   /* .rdata 0x52c0a0 */
+    const float a = xf32((long double)g_lens->yaw + 0x1.921fb6p+2 + angle);   /* .rdata 0x52c0a0 */
     ani_file *f = ani_get(s->ani);
     const ani_ent *e = ani_find(f, ent);                              /* 0x4010e0 */
     int32_t d;
@@ -168,6 +173,7 @@ int32_t chan_face(gchan *s, float angle)
     s->dir = (uint32_t)d;
     return d;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004d9300: n points (stride bytes apart) from backbuffer to virtual 640×480 pixels (× isx, isy) while the backbuffer
  * isn't 640×480; n taken unsigned (retail unrolls by 4 from n ≥ 4 signed, the rest by an unsigned count: n in all) */
@@ -447,3 +453,4 @@ void actor_gauge_draw(drawrec *r, gplayer *a)
     uint32_t start = fbits(k);                                        /* var_94: the ratio's slot (put writes it) */
     if (d3dvbuf_put(rs_bind_vb_tl_d_t1(), v, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }
+#endif

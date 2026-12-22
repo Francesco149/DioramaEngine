@@ -6,12 +6,47 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**503 game functions / 146,073 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (11.98% of bytes); + 0 library functions; 503 with a row.
+**539 game functions / 158,953 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (13.04% of bytes); + 0 library functions; 538 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
+| `0x401000` | `ani_get_401000` | 191 | game | `ani`: `ani_get` | src/ani.c |
+| `0x4010c0` | `aso_get_4010C0` | 177 | game | `ani`: `aso_get` | src/gplstate.c |
+| `0x4011a0` | `ani_load_4011A0` | 720 | game | `ani`: `ani_load` | src/ani.c |
+| `0x401470` | `ani_frame_index_401470` | 139 | game | `ani`: `ani_frame_index` | src/ani.c |
+| `0x401500` | `aso_load_401500` | 91 | game | `ani`: `aso_load` | src/gactnew.c |
+| `0x401560` | `aso_open_401560` | 381 | game | `ani`: `aso_open` | src/gactnew.c |
+| `0x4016e0` | `anitex_create_4016E0` | 98 | game | `ani`: `anitex_create` | src/rani.c |
+| `0x401750` | `anitex_upload_401750` | 428 | game | `ani`: `anitex_upload` | src/rani.c |
 | `0x401900` | `img32_rle_401900` | 327 | game | `image`: `img32_rle` | src/image.c |
 | `0x401a50` | `img16_rle_401A50` | 337 | game | `image`: `img16_rle` | src/image.c |
+| `0x401dc0` | `mot_entry_401DC0` | 42 | game | `motion`: `mot_entry` | src/gmotion.c |
+| `0x401df0` | `sub_401DF0` | 27 | game | `motion`: `mot_flag` | src/gmotion.c |
+| `0x401e10` | `chan_clear_401E10` | 30 | game | `motion`: `chan_clear` | src/gmotion.c |
+| `0x401e30` | `sub_401E30` | 6 | game | `motion`: `ysf_5c4118` | src/ysf/motion.c, src/ysf/motion.h |
+| `0x401e40` | `sub_401E40` | 5 | game |  | src/gobj.c |
+| `0x401e50` | `sub_401E50` | 89 | game | `motion`: `act_blend` | src/gmotion.c |
+| `0x401eb0` | `act_blend_401EB0` | 89 | game | `motion`: `act_blend_col` | src/ysf/motion.c, src/ysf/motion.h |
+| `0x401f10` | `chan_init_401F10` | 524 | game | `motion`: `chan_init` | src/gactnew.c |
+| `0x402120` | `chan_release_402120` | 47 | game | `motion`: `chan_release` | src/gactnew.c |
+| `0x402150` | `chan_bias_402150` | 96 | game | `motion`: `chan_bias` | src/gactdraw.c |
+| `0x4021b0` | `sub_4021B0` | 210 | game | `motion`: `chan_face` | src/gactdraw.c |
+| `0x402290` | `chan_upload_402290` | 233 | game | `motion`: `chan_upload` | src/gactdraw.c |
+| `0x402380` | `chan_quad_402380` | 333 | game | `motion`: `chan_quad` | src/gactdraw.c |
+| `0x4024d0` | `chan_motion_4024D0` | 258 | game | `motion`: `chan_motion` | src/gai.c |
+| `0x4025e0` | `sub_4025E0` | 60 | game | `motion`: `chan_set` | src/gai.c |
+| `0x402620` | `mot_start_402620` | 375 | game | `motion`: `mot_start` | src/gmotion.c |
+| `0x4027a0` | `mot_frames_4027A0` | 2046 | game | `motion`: `mot_frames` | src/gmotion.c |
+| `0x403180` | `mot_step_403180` | 4844 | game | `motion`: `mot_step` | src/gmotion.c |
+| `0x4049d0` | `mot_push_4049D0` | 87 | game | `motion`: `mot_push` | src/gmotion.c |
+| `0x404a30` | `mot_take_off_404A30` | 85 | game | `motion`: `mot_take_off` | src/gmotion.c |
+| `0x404a90` | `mot_attack_404A90` | 194 | game | `motion`: `mot_attack` | src/gmotion.c |
+| `0x404d50` | `mot_se_404D50` | 140 | game | `motion`: `mot_se` | src/gmotion.c |
+| `0x404de0` | `mot_fx_a_404DE0` | 213 | game | `motion`: `mot_fx_a` | src/gmotion.c |
+| `0x404ec0` | `mot_fx_b_404EC0` | 107 | game | `motion`: `mot_fx_b` | src/gmotion.c |
+| `0x4053c0` | `ItemQueue__Alloc_4053C0` | 253 | game | `motion`: `xx_pool_alloc` | src/gobj.c |
+| `0x4054c0` | `sub_4054C0` | 118 | game | `motion`: `xx_pool_free` | src/gobj.c |
+| `0x405540` | `actor_sqrt_405540` | 59 | game | `motion`: `actor_sqrt` | src/gactmove.c |
 | `0x405580` | `vec3_length_405580` | 87 | game | `collide`: `vec3_length` | src/rgoxx.c |
 | `0x4055e0` | `vec3_normalize_4055E0` | 81 | game | `collide`: `vec3_normalize` | src/rgoxx.c |
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
@@ -70,6 +105,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d430` | `sub_42D430` | 91 | game | `ini`: `items_copy_back_t` | src/ginifile.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4ba940` | `mot_cmp_4BA940` | 85 | game | `motion`: `mot_cmp` | src/gmotion.c |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |

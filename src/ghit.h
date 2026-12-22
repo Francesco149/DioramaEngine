@@ -21,7 +21,11 @@ typedef struct ghit_src {                 /* the attacker: any GoBase (a GoActor
     uint8_t unk_05c[0x80];
     float str;                            /* +0x0DC an actor's STR (pstats +0x08): the damage rolls' attack (0x46ce00 0x46cfd0
                                            * 0x46d1e0) */
+#ifdef DE_GAME_YSF                        /* the volume and what follows 8 bytes further on (0x404a90) */
+    uint8_t unk_0e0[0x30];
+#else
     uint8_t unk_0e0[0x28];
+#endif
     gcoll hit;                            /* +0x108 the hit volume (mask +0x10C: the target flags it hits) */
     float atk_add;                        /* +0x134 0x46ce00: added to the attack */
     float dmg_min;                        /* +0x138 0x46ce00: the least damage */
@@ -37,7 +41,9 @@ typedef struct ghit_src {                 /* the attacker: any GoBase (a GoActor
     float orbit_h;                        /* +0x14C this high */
     int32_t left;                         /* +0x150 the calls left that test (−1: forever, 0: none) */
     int32_t unk_154;                      /* +0x154 (0x44c3c0 zeroes it) bit 2: a landed hurt ends its tests (left 0) */
+#ifndef DE_GAME_YSF
     uint8_t unk_158[8];
+#endif
     gplayer *owner;                       /* +0x160 GoLocusSword's: the actor it belongs to */
 } ghit_src;
 
@@ -67,10 +73,15 @@ typedef struct ghit_tgt {                 /* a volume's owner 0x46d370 hits: a b
 } ghit_tgt;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(ghit_src, hit) == 0x110 && __builtin_offsetof(ghit_src, orbit_ang) == 0x14c &&
+               __builtin_offsetof(ghit_src, orbit_h) == 0x154 && __builtin_offsetof(ghit_src, unk_154) == 0x15c, "ysf ghit_src");
+#else
 _Static_assert(__builtin_offsetof(ghit_src, pos) == 0x50 && __builtin_offsetof(ghit_src, unk_143) == 0x143 && __builtin_offsetof(ghit_src, unk_154) == 0x154, "ghit_src");
 _Static_assert(__builtin_offsetof(ghit_src, hit) == 0x108 && __builtin_offsetof(ghit_src, element) == 0x141 &&
                __builtin_offsetof(ghit_src, orbit_ang) == 0x144 && __builtin_offsetof(ghit_src, left) == 0x150 &&
                __builtin_offsetof(ghit_src, owner) == 0x160, "ghit_src");
+#endif
 _Static_assert(__builtin_offsetof(ghit_src, sub) == 0x12 && __builtin_offsetof(ghit_src, str) == 0xdc, "ghit_src");
 _Static_assert(__builtin_offsetof(ghit_tgt, str) == 0xdc && __builtin_offsetof(ghit_tgt, def) == 0xe0 &&
                __builtin_offsetof(ghit_tgt, resist) == 0xec, "ghit_tgt");

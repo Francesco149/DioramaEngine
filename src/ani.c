@@ -6,6 +6,9 @@
 #include "rterror.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef DE_GAME_YSF
+#include "retail_data.h"
+#endif
 
 static ani_file s_tab[ANI_N];
 static uint8_t s_lowreso, s_tex32;
@@ -14,6 +17,11 @@ static void *ld_unpack(void *u, const char *name) { return unpack_load((unpack_b
 ani_calls g_ani_calls = { ld_unpack };
 
 /* .data 0x557000: the archives' names by id (data\ani\NAME.aia) */
+#ifdef DE_GAME_YSF
+RETAIL_GLOBAL_PTRS(0x557000, const char *const, ani_names, [ANI_N]) = { 0 };   /* 0x58e490: retail's own */
+#define ANI_GET_LINE 453
+#else
+#define ANI_GET_LINE 429
 const char *const ani_names[ANI_N] = {
     "c_000", "c_010", "c_020", "c_030", "c_040", "c_050", "m_000", "m_010", "m_020", "m_030",
     "m_040", "m_050", "m_099", "c_101", "c_110", "c_111", "c_112", "c_113", "m_100", "m_110",
@@ -40,9 +48,10 @@ const char *const ani_names[ANI_N] = {
     "c_840", "c_850", "c_860", "c_870", "c_880", "c_890", "c_900", "c_910", "c_920", "c_930",
     "c_940", "c_950", "c_960", "c_970", "c_980", "c_990", "m_681", "m_682", "f800",
 };
+#endif
 
-/* FUN_00401cd0: archive `id`, loaded on first use (a failed load throws, line 429); archive 48's frames get
- * unk_08 = 0.3 and archive 42's unk_14 = −20 right after their load. Marks it used. */
+/* FUN_00401cd0 / YSF_00401000: archive `id`, loaded on first use (a failed load throws, line 429); archive 48's frames get
+ * unk_08 = 0.3 and archive 42's unk_14 = −20 right after their load (Felghana: neither). Marks it used. */
 ani_file *ani_get(int32_t id)
 {
     ani_file *f = &g_ani.tab[id];
@@ -51,8 +60,9 @@ ani_file *ani_get(int32_t id)
         if (r < 0) {
             char msg[300];
             rt_format(msg, sizeof msg, r, ani_names[id], 0);           /* 0x4c3f70 */
-            rt_throw(429, ".\\gfx\\ani_dat.cpp", msg);
+            rt_throw(ANI_GET_LINE, ".\\gfx\\ani_dat.cpp", msg);
         }
+#ifndef DE_GAME_YSF
         if (id == 48) {
             const int32_t n = (int32_t)((const ani_hdr *)g_ani.tab[48].data)->nframe;
             for (int32_t k = 0; k < n; k++) g_ani.tab[48].frame[k].unk_08 = 0.3f;   /* flt_52BE3C */
@@ -60,12 +70,13 @@ ani_file *ani_get(int32_t id)
             const int32_t n = (int32_t)((const ani_hdr *)g_ani.tab[42].data)->nframe;
             for (int32_t k = 0; k < n; k++) g_ani.tab[42].frame[k].unk_14 = -20.0f; /* flt_52BE38 */
         }
+#endif
     }
     f->used = 1;
     return f;
 }
 
-/* FUN_00401540: unpack the file into a new[] block (from the scratch block) and point the tables into it: 0, or
+/* FUN_00401540 / YSF_004011a0: unpack the file into a new[] block (from the scratch block) and point the tables into it: 0, or
  * 0x80FF0009 (no such entry) / 0x80FF0003 (version not 0x140; the block stays). The fallback entry: the first with
  * id 0 (none: ent0 unchanged). Without 32-bit textures every palette dword becomes A4R4G4B4 (alpha F, the top
  * nibble of each channel). Retail also constructs and destroys an unopened File object (vtbl_File, handle −1). */
@@ -120,7 +131,7 @@ void ani_free(ani_file *f)
     f->used = 0;
 }
 
-/* FUN_004010e0: the entry with `id`, else the fallback (also when the file has no entries) */
+/* FUN_004010e0 (Felghana: inlined): the entry with `id`, else the fallback (also when the file has no entries) */
 ani_ent *ani_find(ani_file *f, int32_t id)
 {
     const int32_t n = (int32_t)((const ani_hdr *)f->data)->nent;
@@ -129,7 +140,7 @@ ani_ent *ani_find(ani_file *f, int32_t id)
     return &f->ent[f->ent0];
 }
 
-/* FUN_00401120: the frame index of entry `id`, direction `dir` (wrapped: dir % ndir once dir ≥ ndir) and frame `k`
+/* FUN_00401120 / YSF_00401470: the frame index of entry `id`, direction `dir` (wrapped: dir % ndir once dir ≥ ndir) and frame `k`
  * (clamped to the last); paired files (flags bit 0) count two frames a step */
 uint32_t ani_frame_index(ani_file *f, int32_t id, uint32_t dir, uint32_t k)
 {

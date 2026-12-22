@@ -7,7 +7,11 @@
 #pragma once
 #include <stdint.h>
 
+#ifdef DE_GAME_YSF
+#define ANI_N 252                         /* 0x58e490, 0x5c5d90 */
+#else
 #define ANI_N 239                         /* archives (the names 0x557000, the table's length) */
+#endif
 #define ANI_VERSION 0x140
 
 typedef struct ani_hdr {                  /* the file's first 32 bytes */

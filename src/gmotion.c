@@ -16,7 +16,7 @@
 #include "rterror.h"
 #include "rview.h"
 
-static int32_t s_flags[0x180];
+static int32_t s_flags[GMOT_NFLAG];
 static gplayer *s_players[3];
 static int32_t s_sword = -1, s_armor = -1, s_shield = -1, s_acc[5], s_nacc, s_list_b[12], s_nlist_b;
 static const gai_rec *s_recs;
@@ -24,6 +24,9 @@ static const uint8_t *s_se_tab;                       /* built by 0x443630 (new[
 gmotion_refs g_gmotion = { s_flags, s_players, &s_sword, &s_armor, &s_shield, s_acc, &s_nacc, s_list_b, &s_nlist_b,
                            &s_recs, &s_se_tab };
 
+#ifdef DE_GAME_YSF
+gmotion_calls g_gmotion_calls;
+#else
 static void xx_pickups_rgb_i(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d,
                              uint32_t rgb)   /* xx_pickups_rgb for the pointer's int counts */
 { xx_pickups_rgb(p, (uint32_t)n, (uint32_t)a, at, b, c, d, rgb); }
@@ -32,10 +35,23 @@ static void xx_pickups_i(const int32_t *p, int32_t n, int32_t a, const float *at
 { xx_pickups(p, (uint32_t)n, (uint32_t)a, at, b, c, d); }
 gmotion_calls g_gmotion_calls = { mot_object, mot_locus, mot_effect, act_step_se, mot_shot, xx_pickups_rgb_i, xx_pickups_i,
                                   gs_play, gs_play_at, mot_fx_a, mot_fx_b, mot_se, mot_step };
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float df(const int32_t *p) { float f; memcpy(&f, p, 4); return f; }   /* an operand read as a float */
 #define DEG_F 0x1.1df46ap-6                           /* qword 0x52c010: (double)(float)(π/180) */
+#ifdef DE_GAME_YSF                                    /* the throws' lines; the item test's gates; the operands past 37 */
+#include "ysf/motion.h"
+#define LF 19
+#define LS 41
+#define EQ_FRAMES g_ymot_calls.eq_frames
+#define EQ_STEP g_ymot_calls.eq_step
+#else
+#define LF 0
+#define LS 0
+#define EQ_FRAMES ps_equipped
+#define EQ_STEP ps_equipped
+#endif
 #define SRC ".\\gfx\\ani_script.cpp"                  /* .rdata 0x52bfd4 */
 
 /* RuntimeError(line, ani_script.cpp, 0x4c3f70's message from E_FAIL and `what`) */
@@ -58,7 +74,7 @@ static _Noreturn void bad_op(int line, uint32_t op)
 static inline int32_t *lvar(gchan *c, int32_t i) { return (int32_t *)((uintptr_t)c + 0xc0u + (uint32_t)i * 4u); }
 #define FLAG(i) mot_flag(c, g_gmotion.flags, (uint32_t)(i))
 
-/* FUN_00402160 (thiscall on the table, retn 4): the entry of motion id (signed count), or NULL */
+/* FUN_00402160 / YSF_00401dc0 (thiscall on the table, retn 4): the entry of motion id (signed count), or NULL */
 const gmot_ent *mot_entry(const gmot_tab *t, int32_t id)
 {
     const int32_t n = t->head->n;
@@ -74,22 +90,22 @@ uint32_t mot_shift(uint32_t v, int32_t n)
     return v >> ((0u - (uint32_t)n) & 31);
 }
 
-/* FUN_00402220 (thiscall, retn 8): the script variable i — below 0x180 (unsigned) a global flag, else the channel's local
+/* FUN_00402220 / YSF_00401df0 (thiscall, retn 8): the script variable i — below 0x180 (Felghana: 0x200) (unsigned) a global flag, else the channel's local
  * i − 0x180 (unchecked: [chan + i·4 − 0x540], wrapping) */
 int32_t *mot_flag(gchan *c, int32_t *flags, uint32_t i)
 {
-    if (i < 0x180) return (int32_t *)((uintptr_t)flags + i * 4u);
-    return (int32_t *)((uintptr_t)c + i * 4u - 0x540u);
+    if (i < GMOT_NFLAG) return (int32_t *)((uintptr_t)flags + i * 4u);
+    return (int32_t *)((uintptr_t)c + i * 4u - (GMOT_NFLAG * 4u - 0xc0u));
 }
 
-/* FUN_00402240 (thiscall): the script state +0xA0..+0xDF cleared, no stop mark */
+/* FUN_00402240 / YSF_00401e10 (thiscall): the script state +0xA0..+0xDF cleared, no stop mark */
 void chan_clear(gchan *c)
 {
     memset(&c->mark, 0, 0x40);
     c->stop = -1;
 }
 
-/* FUN_00402320 (thiscall on the actor, retn 10h): the added colour's blend from → to restarted (k 0) at rate, held hold
+/* FUN_00402320 / YSF_00401e50 (thiscall on the actor, retn 10h): the added colour's blend from → to restarted (k 0) at rate, held hold
  * sub-steps at its end; the vectors' dwords moved as they are, in retail's order */
 void act_blend(gplayer *a, const float *from, const float *to, float rate, uint32_t hold)
 {
@@ -101,7 +117,7 @@ void act_blend(gplayer *a, const float *from, const float *to, float rate, uint3
     a->add_hold = hold;
 }
 
-/* FUN_004033e0 (thiscall on the channel, retn 8; funcid 8): on the ground, the take-off — vy (and vy_prev) the operand, or
+/* FUN_004033e0 / YSF_00404a30 (thiscall on the channel, retn 8; funcid 8): on the ground, the take-off — vy (and vy_prev) the operand, or
  * jump_v for 0; pos y raised by it, off the ground, the channel's airborne flag. Retail spills the float into its own first
  * argument's slot (entry ESP + 4) */
 void mot_take_off(gchan *c, gplayer *a, const int32_t *d)
@@ -122,7 +138,7 @@ void mot_dust(gchan *c, gplayer *a, const int32_t *d)
     if (a->on_ground) a->unk_494 |= 1u;
 }
 
-/* FUN_00403460 (retn 8; funcid 25): the actor's attack — 0x44c3c0 (hit_start: side 1 for kinds other than 13 up to 0x54
+/* FUN_00403460 / YSF_00404a90 (retn 8; funcid 25): the actor's attack — 0x44c3c0 (hit_start: side 1 for kinds other than 13 up to 0x54
  * (unsigned), else 0; d6 tests, tag d7, d11, d12, radius d1, its atk_id, d9, d10, the player's sword or −1), then the
  * orbit (h d4, r d2, angle d3 degrees: fmul qword 0x52c010), the volume's h d5 and cyl d0, and +0x154 bit 2 with d8.
  * Retail spills d11 into its frame and d12 into its second argument's slot (entry ESP + 8) */
@@ -130,9 +146,16 @@ void mot_attack(gchan *c, gplayer *a, const int32_t *d)
 {
     ghit_src *s = (ghit_src *)a;
     const uint32_t k = (uint32_t)a->kind;
+#ifdef DE_GAME_YSF
+    const int32_t side = k != 13 && (k < 0x54u || k > 0xa5u);
+    const int32_t elem = k == 13 ? g_ymot_calls.sword() : -1;
+    g_ymot_calls.hit(a,
+#else
     const int32_t side = k != 13 && k <= 0x54u;
     const int32_t elem = k == 13 ? *g_gmotion.sword : -1;
-    hit_start(a, side, d[6], d[7], df(d + 11), df(d + 12), df(d + 1), (int32_t)a->atk_id, d[9], d[10], elem);
+    hit_start(a,
+#endif
+              side, d[6], d[7], df(d + 11), df(d + 12), df(d + 1), (int32_t)a->atk_id, d[9], d[10], elem);
     s->orbit_h = df(d + 4);
     s->orbit_r = df(d + 2);
     s->orbit_ang = xf32((long double)df(d + 3) * DEG_F);
@@ -141,60 +164,84 @@ void mot_attack(gchan *c, gplayer *a, const int32_t *d)
     if (d[8]) s->unk_154 |= 4;
 }
 
-/* FUN_00403530 (retn 0Ch; funcid 28): 0x4a8850 (the points d + 7, n − 7 of them, d0, the actor's position, d1..d3 as
+/* FUN_00403530 / YSF_00404de0 (retn 0Ch; funcid 28): 0x4a8850 (the points d + 7, n − 7 of them, d0, the actor's position, d1..d3 as
  * flags, the colour: 0xFF550A00; enemy kinds 14..0x53 (unsigned) their record's +0xE0 | 0xFF000000, 0 for none). Retail
  * first takes cos and sin of d5 degrees + yaw (into its second argument's slot) and drops both: dead, not mirrored */
 void mot_fx_a(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
 {
     uint32_t rgb = 0xff550a00u;
     const uint32_t k = (uint32_t)a->kind;
+#ifdef DE_GAME_YSF
+    if ((k >= 14 && k <= 0x53u) || (k >= 0xa6u && k <= 0xb0u)) {
+        uint32_t v, i = k - 14;
+        if (i > 0x53u) i -= 0x52u;
+        memcpy(&v, (const uint8_t *)*g_gmotion.recs + i * 0x108u + 0xe0, 4);
+        rgb = v ? v | 0xff000000u : 0;
+    }
+    if ((k == 0x36 || k == 0x37) && !(*g_ymot.equip & 0x8000u)) return;
+#else
     if (k >= 14 && k <= 0x53u) {
         uint32_t v;
         memcpy(&v, (const uint8_t *)(*g_gmotion.recs + (k - 14)) + 0xe0, 4);   /* gai_rec +0xE0 */
         rgb = v ? v | 0xff000000u : 0;
     }
+#endif
     g_gmotion_calls.fx_a(d + 7, (int32_t)(n - 7), d[0], a->pos, d[1] != 0, d[2] != 0, d[3] != 0, rgb);
 }
 
-/* FUN_004035e0 (retn 0Ch; funcid 29): 0x4a87a0 (the points d + 7, n − 7, d0, the actor's position, d1..d3 as flags); the
+/* FUN_004035e0 / YSF_00404ec0 (retn 0Ch; funcid 29): 0x4a87a0 (the points d + 7, n − 7, d0, the actor's position, d1..d3 as flags); the
  * same dropped cos / sin of d5 degrees + yaw first */
 void mot_fx_b(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
 {
     g_gmotion_calls.fx_b(d + 7, (int32_t)(n - 7), d[0], a->pos, d[1] != 0, d[2] != 0, d[3] != 0);
 }
 
-/* FUN_00403c40 (retn 8; funcid 9): move_v x, z = speed d0 along the heading (the first player's less the view's yaw:
+/* FUN_00403c40 / YSF_004049d0 (retn 8; funcid 9): move_v x, z = speed d0 along the heading (the first player's less the view's yaw:
  * fsub dword, stored). Retail keeps the heading in its second argument's slot (entry ESP + 8) */
 void mot_push(gchan *c, gplayer *a, const int32_t *d)
 {
     const float spd = df(d);
     float h = a->heading;
-    if (a == g_gmotion.players[0]) h = xf32((long double)h - g_view->yaw);
+    if (a == g_gmotion.players[0]) h = xf32((long double)h - g_lens->yaw);
     a->move_v[0] = xf32(x87_fcos(h) * spd);
     a->move_v[2] = xf32(x87_fsin(h) * spd);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00449020 (thiscall on the actor, retn 8): its sound effect id at its position (0x4432f0) — with `seen`, not while
  * its sprite is culled */
 void act_se(gplayer *a, int32_t id, uint8_t seen)
 {
     if (!seen || !a->culled) g_gmotion_calls.se_at(id, a->pos);
 }
+#endif
 
-/* FUN_00403ec0 (retn 8; funcid 35): sound effect d0 — one played at a point (its record's byte 0 bit 4) through 0x449020
+/* FUN_00403ec0 / YSF_00404d50 (retn 8; funcid 35): sound effect d0 — one played at a point (its record's byte 0 bit 4) through 0x449020
  * (a tail jump: seen 1), else 0x4432a0(d0, 0x400). Retail first takes cos and sin of d2 degrees + yaw (into its second
  * argument's slot) and drops both: dead, not mirrored */
 void mot_se(gchan *c, gplayer *a, const int32_t *d)
 {
     const int32_t id = d[0];
     if ((*g_gmotion.se_tab)[(uint32_t)id * 0x6cu] & 0x10) {
+#ifdef DE_GAME_YSF
+        g_ymot_calls.act_se(id, a);
+        return;
+    }
+    const uint8_t *r = *g_gmotion.se_tab + (uint32_t)id * 0x6cu;      /* gs_play inlined */
+    if (!(r[8] & 0x80)) {
+        if (!*g_ymot.play_effect) return;
+        if (g_ymot_calls.se_load(id) < 0) return;
+    }
+    g_ymot_calls.se_play(id, r[8] & 1, 0x400);
+#else
         act_se(a, id, 1);
         return;
     }
     g_gmotion_calls.se(id, 0x400);
+#endif
 }
 
-/* FUN_00490f40 (cdecl): a compare by op (unsigned; signed operands): 0 false, 1 <, 2 ==, 3 <=, 4 >, 5 !=, 6 >=, else true */
+/* FUN_00490f40 / YSF_004ba940 (cdecl): a compare by op (unsigned; signed operands): 0 false, 1 <, 2 ==, 3 <=, 4 >, 5 !=, 6 >=, else true */
 int32_t mot_cmp(int32_t a, uint32_t op, int32_t b)
 {
     switch (op) {
@@ -209,6 +256,7 @@ int32_t mot_cmp(int32_t a, uint32_t op, int32_t b)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00445750 (cdecl; AL): item id worn — −1 none; 28..47 among the accessories, 16..27 among list_b (signed counts);
  * 0..3 the sword, 4..9 the shield, 10..15 the armour (the ranges unsigned) */
 uint8_t ps_equipped(uint32_t id)
@@ -232,8 +280,9 @@ uint8_t ps_equipped(uint32_t id)
     if (id - 10u <= 5u) return id == (uint32_t)*r->armor;
     return 0;
 }
+#endif
 
-/* FUN_00402980 (thiscall, retn 0Ch): motion id's script dry-run from its start (register and mark 0, no state touched):
+/* FUN_00402980 / YSF_004027a0 (thiscall, retn 0Ch): motion id's script dry-run from its start (register and mark 0, no state touched):
  * the waits (funcid 2) passed while the mark is within lo..hi (unsigned) summed — to its end or opcode 1; marks (5), the
  * register's tests (30, 31, 150..154, 183..217 but the writes) as the step's; every other funcid skipped. Quirk: the
  * divide-by-flag funcids 197 / 199 test the flag's index, not its value, for 0. Unknown motion: 0 */
@@ -266,7 +315,7 @@ int32_t mot_frames(gchan *c, int32_t id, uint32_t lo, uint32_t hi)
             case 152: reg = mot_cmp(*FLAG(d[0]), (uint32_t)d[1], d[2]); break;
             case 153: v = (uint32_t)*FLAG(d[2]); reg = mot_cmp(*FLAG(d[0]), (uint32_t)d[1], (int32_t)v); break;
             case 154: reg = mot_cmp(*FLAG(d[0]), (uint32_t)d[1], reg); break;
-            case 183: reg = ps_equipped((uint32_t)d[0]); break;
+            case 183: reg = EQ_FRAMES((uint32_t)d[0]); break;
             case 184: case 185: reg = reg == *FLAG(d[0]); break;
             case 186: reg = mot_cmp(reg, (uint32_t)d[0], d[1]); break;
             case 187: reg = mot_cmp(reg, (uint32_t)d[0], *FLAG(d[1])); break;
@@ -279,19 +328,19 @@ int32_t mot_frames(gchan *c, int32_t id, uint32_t lo, uint32_t hi)
             case 194: reg = (int32_t)((uint32_t)reg * (uint32_t)d[0]); break;
             case 195: reg = (int32_t)((uint32_t)reg * (uint32_t)*FLAG(d[0])); break;
             case 196:
-                if (!(v = (uint32_t)d[0])) script_error(480, "FUNCID_REG_DIVINT: divide by 0");
+                if (!(v = (uint32_t)d[0])) script_error(480 + LF, "FUNCID_REG_DIVINT: divide by 0");
                 reg = (int32_t)((uint32_t)reg / v);
                 break;
             case 197:                                                 /* the index tested (quirk) */
-                if (!d[0]) script_error(489, "FUNCID_REG_DIVFLAG: divide by 0");
+                if (!d[0]) script_error(489 + LF, "FUNCID_REG_DIVFLAG: divide by 0");
                 reg = reg / *FLAG(d[0]);
                 break;
             case 198:
-                if (!(v = (uint32_t)d[0])) script_error(498, "FUNCID_REG_MODINT: divide by 0");
+                if (!(v = (uint32_t)d[0])) script_error(498 + LF, "FUNCID_REG_MODINT: divide by 0");
                 reg = (int32_t)((uint32_t)reg % v);
                 break;
             case 199:                                                 /* the index tested (quirk) */
-                if (!d[0]) script_error(507, "FUNCID_REG_MODFLAG: divide by 0");
+                if (!d[0]) script_error(507 + LF, "FUNCID_REG_MODFLAG: divide by 0");
                 reg = reg % *FLAG(d[0]);
                 break;
             case 200: reg &= d[0]; break;
@@ -339,13 +388,13 @@ int32_t mot_frames(gchan *c, int32_t id, uint32_t lo, uint32_t hi)
         case 17: reg &= code[pc++]; break;
         case 18: reg |= code[pc++]; break;
         case 19: reg ^= code[pc++]; break;
-        default: bad_op(700, op);
+        default: bad_op(700 + LF, op);
         }
     }
     return sum;
 }
 
-/* FUN_00404790 (thiscall, retn 4): the channel's script step — a running wait counted down (still waiting: EAX the frames
+/* FUN_00404790 / YSF_00403180 (thiscall, retn 4): the channel's script step — a running wait counted down (still waiting: EAX the frames
  * left); else, unless an entry is forced (ent_ovr), from pc (0: the state cleared first) until a wait (funcid 2: EAX it),
  * an end (opcode 1: EAX the new pc) or the stop mark (funcid 5: pc back onto it, EAX that pc). Past the script's end the
  * motion chains to unk_7c (unk_80 when the id is 3) as 0x402930 + 0x402240 would (no next motion: EAX 0, or the count
@@ -401,6 +450,18 @@ int32_t mot_step(gchan *c, gplayer *a)
             int32_t *p, *q;
             uint32_t v;
             switch ((ins >> 12) & 0xfff) {
+#ifdef DE_GAME_YSF
+            case 1: act_blend_col(a, (const float *)d, (const float *)(d + 3), df(d + 6), (uint32_t)d[7]); break;
+            case 24:                                                  /* a gauge up by 0.8 d0 (at most 30000) while bit 5 */
+                if (*g_ymot.gauge_on & 0x20) {
+                    const float up = xf32((long double)df(d) * 0x1.99999ap-1);   /* qword 0x5632e0 (double)0.8f */
+                    const float v = xf32((long double)up + *g_ymot.gauge);
+                    *g_ymot.gauge = v;
+                    if (!(v < 30000.0f) && v == v) *g_ymot.gauge = 30000.0f;     /* fcomp: test 1 jnz (NaN: kept) */
+                }
+                break;
+            case 50: c->reg = a->unk_6e0; break;
+#endif
             case 2: c->wait = d[0]; return d[0];                      /* wait */
             case 3: c->ani = d[0]; break;
             case 4: c->ent = d[0]; c->frame = (uint32_t)d[1]; break;
@@ -464,25 +525,25 @@ int32_t mot_step(gchan *c, gplayer *a)
             case 162: p = FLAG(d[0]); *p = (int32_t)((uint32_t)d[1] * (uint32_t)*p); break;
             case 163: p = FLAG(d[0]); q = FLAG(d[1]); *p = (int32_t)((uint32_t)*q * (uint32_t)*p); break;
             case 164:
-                if (!(v = (uint32_t)d[1])) script_error(978, "FUNCID_FLAG_DIVINT: divide by 0");
+                if (!(v = (uint32_t)d[1])) script_error(978 + LS, "FUNCID_FLAG_DIVINT: divide by 0");
                 p = FLAG(d[0]);
                 *p = (int32_t)((uint32_t)*p / v);
                 break;
             case 165: {
                 const int32_t s = *FLAG(d[1]);
-                if (!s) script_error(987, "FUNCID_FLAG_DIVFLAG: divide by 0");
+                if (!s) script_error(987 + LS, "FUNCID_FLAG_DIVFLAG: divide by 0");
                 p = FLAG(d[0]);
                 *p = *p / s;
                 break;
             }
             case 166:
-                if (!(v = (uint32_t)d[1])) script_error(996, "FUNCID_FLAG_MODINT: divide by 0");
+                if (!(v = (uint32_t)d[1])) script_error(996 + LS, "FUNCID_FLAG_MODINT: divide by 0");
                 p = FLAG(d[0]);
                 *p = (int32_t)((uint32_t)*p % v);
                 break;
             case 167: {
                 const int32_t s = *FLAG(d[1]);
-                if (!s) script_error(1005, "FUNCID_FLAG_MODFLAG: divide by 0");
+                if (!s) script_error(1005 + LS, "FUNCID_FLAG_MODFLAG: divide by 0");
                 p = FLAG(d[0]);
                 *p = *p % s;
                 break;
@@ -501,7 +562,7 @@ int32_t mot_step(gchan *c, gplayer *a)
             case 179: p = FLAG(d[0]); *p = (int32_t)(0u - (uint32_t)*p); break;
             case 180: p = FLAG(d[0]); *p = (int32_t)((uint32_t)*p * (uint32_t)*p); break;
             case 181: p = FLAG(d[0]); *p = (int32_t)mot_shift((uint32_t)*p, d[1]); break;
-            case 183: c->reg = ps_equipped((uint32_t)d[0]); break;
+            case 183: c->reg = EQ_STEP((uint32_t)d[0]); break;
             case 184: case 185: c->reg = c->reg == *FLAG(d[0]); break;
             case 186: c->reg = mot_cmp(c->reg, (uint32_t)d[0], d[1]); break;
             case 187: c->reg = mot_cmp(c->reg, (uint32_t)d[0], *FLAG(d[1])); break;
@@ -514,22 +575,22 @@ int32_t mot_step(gchan *c, gplayer *a)
             case 194: c->reg = (int32_t)((uint32_t)d[0] * (uint32_t)c->reg); break;
             case 195: c->reg = (int32_t)((uint32_t)*FLAG(d[0]) * (uint32_t)c->reg); break;
             case 196:
-                if (!(v = (uint32_t)d[0])) script_error(1130, "FUNCID_REG_DIVINT: divide by 0");
+                if (!(v = (uint32_t)d[0])) script_error(1130 + LS, "FUNCID_REG_DIVINT: divide by 0");
                 c->reg = (int32_t)((uint32_t)c->reg / v);
                 break;
             case 197: {
                 const int32_t s = *FLAG(d[0]);
-                if (!s) script_error(1139, "FUNCID_REG_DIVFLAG: divide by 0");
+                if (!s) script_error(1139 + LS, "FUNCID_REG_DIVFLAG: divide by 0");
                 c->reg = c->reg / s;
                 break;
             }
             case 198:
-                if (!(v = (uint32_t)d[0])) script_error(1148, "FUNCID_REG_MODINT: divide by 0");
+                if (!(v = (uint32_t)d[0])) script_error(1148 + LS, "FUNCID_REG_MODINT: divide by 0");
                 c->reg = (int32_t)((uint32_t)c->reg % v);
                 break;
             case 199: {
                 const int32_t s = *FLAG(d[0]);
-                if (!s) script_error(1157, "FUNCID_REG_MODFLAG: divide by 0");
+                if (!s) script_error(1157 + LS, "FUNCID_REG_MODFLAG: divide by 0");
                 c->reg = c->reg % s;
                 break;
             }
@@ -580,12 +641,12 @@ int32_t mot_step(gchan *c, gplayer *a)
         case 17: c->reg &= code[pc]; c->pc = pc + 1; break;
         case 18: c->reg |= code[pc]; c->pc = pc + 1; break;
         case 19: c->reg ^= code[pc]; c->pc = pc + 1; break;
-        default: bad_op(1354, op);
+        default: bad_op(1354 + LS, op);
         }
     }
 }
 
-/* FUN_00405d30 (thiscall, retn 8): the script run up to mark k — nothing (EAX 0) with an entry forced, at k already, or
+/* FUN_00405d30 / YSF_00402620 (thiscall, retn 8): the script run up to mark k — nothing (EAX 0) with an entry forced, at k already, or
  * the motion unknown; else no stop mark, and while pc is within the script, the mark not k and the motion the same, the
  * pending wait taken (summed: EAX) and a step run (0x404790); more than 101 steps throw ("AniScript infinite loop?", line
  * 335: the actor's kind, the stop mark, the mark, k) */
@@ -605,10 +666,16 @@ int32_t mot_start(gchan *c, gplayer *a, int32_t k)
         g_gmotion_calls.step_p(c, a);
         if (n++ > 100) {
             char buf[308];
+#ifdef DE_GAME_YSF
+            snprintf(buf, sizeof buf, "AniScript infinite loop? Cast:%d StopMark:%d, CurMark%d, Mark:%d ActionID%d\r\n",   /* 0x554d30 */
+                     (int)a->kind, (int)c->stop, (int)c->mark, (int)k, (int)c->id);
+            rt_throw(354, SRC, buf);
+#else
             snprintf(buf, sizeof buf, "AniScript infinite loop? Cast:%d StopMark:%d, CurMark%d, Mark:%d\r\n",   /* .rdata
                                                                                                                * 0x52c148 */
                      (int)a->kind, (int)c->stop, (int)c->mark, (int)k);
             rt_throw(335, SRC, buf);
+#endif
         }
     }
     return (int32_t)sum;

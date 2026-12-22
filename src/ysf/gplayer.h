@@ -1,0 +1,55 @@
+/* ysf/gplayer.h — GoActor as Felghana lays it out: Ys VI's names (gregion.h gplayer) at Felghana's offsets, only what a ported function has
+ * read there (the areas after motion add theirs; everything else is unk_). Included by gregion.h in Ys VI's place. */
+#pragma once
+
+typedef struct gplayer {
+    uint8_t unk_000[0x20];
+    float rot[3][4];                      /* +0x020 */
+    float pos[3];                         /* +0x050 */
+    uint8_t unk_05c[0x78];
+    uint8_t stats[0x3c];                  /* +0x0D4 (its extent: up to the hit volume) */
+    gcoll hit;                            /* +0x110 (Ys VI +0x108) */
+    uint8_t unk_13c[0x28];                /* +0x14C the hit's orbit, +0x15C its bit 2 (ghit.h ghit_src) */
+    int32_t kind;                         /* +0x164 (13 the player's) */
+    uint8_t unk_168[0x28];
+    D3DMATRIX world;                      /* +0x190 */
+    rvert28 quad[4];                      /* +0x1D0 */
+    uint8_t unk_240[0x180];
+    float add_to[3], add_from[3];         /* +0x3C0 the added colour's blend (funcid 7; Ys VI +0x3B0) */
+    float add_k, add_rate;                /* +0x3D8 */
+    uint32_t add_hold;                    /* +0x3E0 */
+    float col_to[3], col_from[3];         /* +0x3E4 a second colour's (funcid 1, only here) */
+    float col_k, col_rate;                /* +0x3FC */
+    uint32_t col_hold;                    /* +0x404 */
+    uint8_t unk_408[0x18];
+    float heading;                        /* +0x420 */
+    uint8_t unk_424[8];
+    float yaw;                            /* +0x42C */
+    uint8_t unk_430[0x18];
+    float vy;                             /* +0x448 */
+    uint8_t unk_44c[4];
+    float move_v[3];                      /* +0x450 */
+    uint8_t unk_45c[0x44];
+    uint8_t on_ground;                    /* +0x4A0 */
+    uint8_t wading;                       /* +0x4A1 */
+    uint8_t under;                        /* +0x4A2 */
+    uint8_t unk_4a3[0x25];
+    uint32_t unk_494;                     /* +0x4C8 (Ys VI +0x494: bit 0 the dust) */
+    uint32_t atk_id;                      /* +0x4CC */
+    uint8_t unk_4d0[0x34];
+    float jump_v;                         /* +0x504 */
+    uint8_t unk_508[0x14];
+    float vy_prev;                        /* +0x51C */
+    uint8_t unk_520[0x1c0];
+    uint8_t unk_6e0;                      /* +0x6E0 (funcid 50 reads it) */
+    uint8_t unk_6e1[0x1cf];
+    gchan spr;                            /* +0x8B0 */
+} gplayer;
+
+#if UINTPTR_MAX == 0xffffffffu
+#define YA(f, o) _Static_assert(__builtin_offsetof(gplayer, f) == (o), "ysf gplayer." #f)
+YA(stats, 0xd4); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
+YA(col_to, 0x3e4); YA(col_k, 0x3fc); YA(col_hold, 0x404); YA(heading, 0x420); YA(yaw, 0x42c); YA(vy, 0x448);
+YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(spr, 0x8b0);
+#undef YA
+#endif

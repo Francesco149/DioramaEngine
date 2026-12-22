@@ -11,6 +11,11 @@
 #include "gregion.h"
 
 struct gai_rec;
+#ifdef DE_GAME_YSF
+#define GMOT_NFLAG 0x200u                 /* the scripts' global flags (0x401df0) */
+#else
+#define GMOT_NFLAG 0x180u
+#endif
 
 typedef struct gmotion_refs {             /* its inputs (retail addresses in the comments; also rview.h g_view->yaw 0x5da660) */
     int32_t *flags;                       /* 0x579ac8 [0x180] the scripts' global flags (pstate.count on; 0x402220's base) */

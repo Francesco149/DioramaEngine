@@ -13,6 +13,7 @@
 #include "pacer.h"
 #include "rgoxx.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only actor_sqrt so far (the rest with its own area) */
 static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
@@ -35,8 +36,9 @@ float actor_fall_curve(float vy)
     const float q = xf32((long double)m * vy * 0x1.39eb86p+3 * 0.5);
     return xf32(((long double)vy + q) * 0.5);
 }
+#endif
 
-/* FUN_00402460 (cdecl; st0): the table square root (rgoxx.h) of *x's bits: t[e] | base[i] + ((low 15 bits × slope[i]) >>
+/* FUN_00402460 / YSF_00405540 (cdecl; st0): the table square root (rgoxx.h) of *x's bits: t[e] | base[i] + ((low 15 bits × slope[i]) >>
  * 17), i = bits >> 15 & 0x1ff, e = bits >> 23 (.rdata 0x535f68 / 0x536368 / 0x536b68 = g_sqrt_tab + 0 / 256 / 768) */
 float actor_sqrt(const float *x)
 {
@@ -48,6 +50,7 @@ float actor_sqrt(const float *x)
     memcpy(&r, &b, 4);
     return r;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00449780 (cdecl; AL): b == a by component (fucompp: NaN unequal) */
 uint8_t actor_vec3_eq(const float *a, const float *b) { return b[0] == a[0] && b[1] == a[1] && b[2] == a[2]; }
@@ -381,3 +384,4 @@ void actor_move(gplayer *a)
     if (*g->whole) a->touch = 0;
     a->touch |= landed;
 }
+#endif

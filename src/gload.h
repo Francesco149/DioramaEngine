@@ -44,7 +44,11 @@ typedef struct aso_file {                 /* 16 bytes: an .aso archive's slot (c
     uint8_t *data;                        /* +0x04 new[] (0x401e90 loads "data\ani\%s.aso") */
     uint32_t unk_8[2];
 } aso_file;
+#ifdef DE_GAME_YSF
+#define ASO_N 176                         /* 0x5c7d10, the names 0x58e880 */
+#else
 #define ASO_N 165                         /* the table 0x57bfb8 (0x5299a0 constructs it) */
+#endif
 
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(gvisit, map) == 0x64 && __builtin_offsetof(gvisit, unk_978) == 0xac, "gvisit");

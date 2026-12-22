@@ -26,8 +26,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "retail_data.h"
-
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: only the channel's and the .aso files' functions so far (the rest with its own areas) */
+
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a GoActor field by its retail offset (gplayer names the rest) */
 static inline gakind *kind_rec(int32_t k) { return (gakind *)(void *)(*g_gobj.actor_kinds + ((uint32_t)k << 7)); }
 
@@ -63,6 +64,10 @@ static const struct { uint16_t fx; uint8_t nfx; uint16_t kd; uint8_t nkd; } s_pr
     { 12, 5, 10, 1 }, { 4, 5, 0, 4 },
 };
 const char act_cast_adol[] = "CAST_ADOL";
+#else
+RETAIL_GLOBAL_PTRS(0x5573c0, const char *const, aso_names, [ASO_N]) = { 0 };   /* 0x58e880: retail's own */
+#endif
+#ifndef DE_GAME_YSF
 const char *const aso_names[ASO_N] = {                /* .data 0x5573c0 */
     "c_000", "c_010", "c_020", "c_030", "c_040", "c_050", "m_000", "m_010", "m_020", "m_030", "m_040", "m_050", "c_101",
     "m_100", "m_110", "m_120", "m_130", "m_140", "m_150", "m_160", "m_170", "m_180", "m_190", "m_200", "m_210", "m_220",
@@ -89,8 +94,10 @@ static gplayer *s_player, *s_subject, *s_kind82, *s_kind83;
 static int32_t s_visit_944, s_in_idx;
 static ginput s_in[2];
 gactnew_refs g_gactnew = { &s_vt_actor, &s_player, &s_subject, &s_kind82, &s_kind83, &s_visit_944, &rcursor_obj, &s_in_idx, s_in };
+#endif
 
 gactnew_ld_calls g_gactnew_ld_calls = { unpack_load, unpack_load };
+#ifndef DE_GAME_YSF
 
 gactnew_calls g_gactnew_calls = {
     actor_anim_init,
@@ -142,7 +149,8 @@ const gakind *kind_find(const char *name)
     return 0;
 }
 
-/* FUN_00402390: the channel's two textures released (their slots NULL) */
+#endif
+/* FUN_00402390 / YSF_00402120: the channel's two textures released (their slots NULL) */
 void chan_release(gchan *c)
 {
     for (int i = 0; i < 2; i++)
@@ -152,17 +160,25 @@ void chan_release(gchan *c)
         }
 }
 
-/* FUN_004042c0: the channel from .aso aso — its textures released, +0x5C the .aso, its motion table (0x4020a0: the slot), the
+/* FUN_004042c0 / YSF_00401f10: the channel from .aso aso — its textures released, +0x5C the .aso, its motion table (0x4020a0: the slot), the
  * motion ids (+0x78, +0x7C, +0x80) 2, the entry override off; motion 2 started (0x403b10), or, the table without it, motion
  * 0 (ids 0; neither: RuntimeError, line 41); the archive the table plays from (+0x60, 0x401cd0) sizes the textures (32-bit
  * or A4R4G4B4; a second one for paired frames): a failed one returns its status; else what they hold unknown (−1), their
  * rectangles their whole size, an upload due; 0 */
 int32_t chan_init(gchan *c, int32_t aso)
 {
-    const gactnew_calls *C = &g_gactnew_calls;
+#ifdef DE_GAME_YSF
+#define CHAN_ASO aso_get
+#define CHAN_ANI ani_get
+#define CHAN_LINE 42
+#else
+#define CHAN_ASO g_gactnew_calls.chan_aso
+#define CHAN_ANI g_gactnew_calls.chan_ani
+#define CHAN_LINE 41
+#endif
     chan_release(c);
     memcpy(c->unk_5c, &aso, 4);
-    const gmot_tab *t = (const gmot_tab *)(const void *)C->chan_aso(aso);
+    const gmot_tab *t = (const gmot_tab *)(const void *)CHAN_ASO(aso);
     c->tab = t;
     c->unk_80 = 2;
     c->unk_7c = 2;
@@ -182,12 +198,12 @@ int32_t chan_init(gchan *c, int32_t aso)
         if (t->ents[i].id == 0) goto found;
     char msg[300];
     rt_format(msg, sizeof msg, (int32_t)0x80004005u, aso_names[aso], 0);   /* 0x4c3f70 (the name .data 0x5573c0) */
-    rt_throw(41, ".\\gfx\\ani_script.cpp", msg);
+    rt_throw(CHAN_LINE, ".\\gfx\\ani_script.cpp", msg);
 found:
     chan_motion(c, id, 0);
     const int32_t ani = c->tab->head->ani;
     c->ani = ani;
-    const ani_file *f = C->chan_ani(ani);
+    const ani_file *f = CHAN_ANI(ani);
     const ani_hdr *h = (const ani_hdr *)(const void *)f->data;
     const uint32_t fmt = *g_ani.tex32 ? 21u : 26u;                    /* D3DFMT_A8R8G8B8 / D3DFMT_A4R4G4B4 */
     const int32_t w = h->tex_w, hh = h->tex_h;
@@ -214,6 +230,7 @@ found:
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00443270: effect id loaded now (0x4431a0, a tail jmp) unless it is (flags bit 7) or effects are off (ini PlayEffect) */
 void fx_preload(int32_t id)
 {
@@ -638,10 +655,11 @@ void *scene_file_load(unpack_buf *u, uint32_t *hdr, const char *name, uint32_t m
     rt_throw(line, ".\\game\\g_scene.cpp", msg);
 }
 
+#endif
 /* FUN_004c1de0 (thiscall): the handle's scratch block given back (0x4cf920) */
 void scene_file_free(unpack_buf *u) { scratch_give(u->data); }
 
-/* FUN_004017b0 (thiscall, retn 4): an .aso file — the old data freed (delete[]); "<path>.z" unpacked (0x4c1f00; absent:
+/* FUN_004017b0 / YSF_00401560 (thiscall, retn 4): an .aso file — the old data freed (delete[]); "<path>.z" unpacked (0x4c1f00; absent:
  * 0x80FF0009) and copied out (new[] of its size; the scratch block given back, 0x4c1de0); its version (+4, a word) not 0x10:
  * 0x80FF0003 (the copy kept); else the entries (+8: data + 16) and the scripts after them (+0xC: + 20 × the count at +8); the
  * handle released again; 0 */
@@ -676,7 +694,7 @@ int32_t aso_open(aso_file *f, const char *path)
     return 0;
 }
 
-/* FUN_00401e90 (thiscall, retn 4): .aso k — its id, "data\ani\<name>.aso" (.rdata 0x52be54; the names .data 0x5573c0) opened */
+/* FUN_00401e90 / YSF_00401500 (thiscall, retn 4): .aso k — its id, "data\ani\<name>.aso" (.rdata 0x52be54; the names .data 0x5573c0) opened */
 int32_t aso_load(aso_file *f, int32_t k)
 {
     char path[260];
@@ -684,6 +702,7 @@ int32_t aso_load(aso_file *f, int32_t k)
     snprintf(path, sizeof path, "data\\ani\\%s.aso", aso_names[k]);
     return aso_open(f, path);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0043f670 (cdecl): the map's "data\map\<dir><name>.sct.z" placements (0x43d210: "SCT", version 0, 0x2B0-byte records;
  * absent: none) copied out (new[]; the scratch block given back) — each record of a known kind: its id (0: 0x43ec30), its
@@ -762,3 +781,4 @@ gobj *actor_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_ACTOR], o);
     return o;
 }
+#endif
