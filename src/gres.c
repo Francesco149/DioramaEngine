@@ -15,15 +15,16 @@
 #include "mbcs.h"
 #include "unpack.h"
 #include "gactnew.h"
+#include "system.h"
 
-#ifdef DE_GAME_YSF   /* Felghana: only the text objects' part so far (the rest with the model area) */
-gres_calls g_gres_calls;
-#else
+#ifdef DE_GAME_YSF   /* Felghana: the mirror and the ribbon with ggfx; the recursions are the port's own */
+gres_calls g_gres_calls = { .free_rec = coct_free, .load_rec = coct_load };
+#endif
 static uint32_t sat(uint64_t n) { return (n >> 32) ? 0xffffffffu : (uint32_t)n; }      /* mul; seto; neg; or */
 
 /* ---------- the animation controller ---------- */
 
-/* FUN_004e8b10 (thiscall, retn 8): the controller's set-up from a model context — init = flags, ctx = ctx; flag 1: the
+/* FUN_004e8b10 / YSF_00525d40 (thiscall, retn 8): the controller's set-up from a model context — init = flags, ctx = ctx; flag 1: the
  * motions (count +0x58 always copied; the array +0x1B0 when non-zero); flag 2: the snapshot block (nnodes +0x60, when
  * non-zero: _aligned_malloc (0xD0 each, 16)); flag 8: the points' positions out (+0x6C, when non-zero: new[] 12 each);
  * flag 4: the working materials (+0x54, when non-zero: new[] 0x184 each, the context's +0x1B4 copied in). Nothing else
@@ -61,7 +62,7 @@ void anim_ctl_init(ranim_ctl *c, rmesh_ctx *ctx, uint32_t flags)
     }
 }
 
-/* FUN_004e85a0 (thiscall): the controller's reset — the materials delete[]d, the snapshot block _aligned_free'd, the
+/* FUN_004e85a0 / YSF_00525cd0 (thiscall): the controller's reset — the materials delete[]d, the snapshot block _aligned_free'd, the
  * points delete[]d (each when non-NULL, then cleared), all 0xA0 bytes zeroed, the world matrix's diagonal 1.0f */
 void anim_ctl_reset(ranim_ctl *c)
 {
@@ -84,6 +85,7 @@ void anim_ctl_reset(ranim_ctl *c)
     c->world._11 = 1.0f;
 }
 
+#ifndef DE_GAME_YSF
 /* ---------- the mirror's render target ---------- */
 
 /* FUN_004b9d00 (cdecl): IDirect3D9::CheckDeviceFormat (the adapter, the device type, the backbuffer's format,
@@ -211,9 +213,10 @@ void ribbon_init(rfx_ribbon *e, uint32_t n, uint32_t tex, int32_t c)
     ribbon_mesh(v, ix, e->n, (uint32_t)c);                                     /* 0x4bb052 (depth 0x2c) */
 }
 
+#endif
 /* ---------- the collision part ---------- */
 
-/* FUN_004e8c60 (thiscall): an octree node's release — its triangle list (+0x1C) delete[]d and cleared; each of its 8
+/* FUN_004e8c60 / YSF_00526220 (thiscall): an octree node's release — its triangle list (+0x1C) delete[]d and cleared; each of its 8
  * children: released (recursively), operator delete'd, cleared */
 void coct_free(coct_node *n)
 {
@@ -241,7 +244,7 @@ void coct_tree_free(coct_tree *t)
     t->root = 0;
 }
 
-/* FUN_004ead20 (thiscall): a collision part's release — its triangles (+4) delete[]d and cleared; its tree (+8)
+/* FUN_004ead20 / YSF_00526270 (thiscall): a collision part's release — its triangles (+4) delete[]d and cleared; its tree (+8)
  * released (0x4e9560), operator delete'd and cleared */
 void cpart_free(cpart *p)
 {
@@ -257,7 +260,7 @@ void cpart_free(cpart *p)
     }
 }
 
-/* FUN_004eaef0 (thiscall, retn 8): an octree node from the file — 0x48 bytes copied (rep movsd), the list new[]'d
+/* FUN_004eaef0 / YSF_00526670 (thiscall, retn 8): an octree node from the file — 0x48 bytes copied (rep movsd), the list new[]'d
  * (n · 4, saturated) and copied (n · 4: add / add, wraps), each index i made tris + 96 · i (lea / shl: wraps); each child
  * slot the file left non-zero: operator new (0x48) zeroed (NULL: no memset), stored, loaded recursively (the NULL too).
  * EAX 0 */
@@ -282,7 +285,6 @@ int32_t coct_load(coct_node *n, const uint8_t **src, uint8_t *tris)
 
 /* ---------- the text object ---------- */
 
-#endif
 /* FUN_004df2a0 / YSF_0051d560 (thiscall): the texture's level 0 locked (whole, flags 0), Pitch · h (+0xC) bytes zeroed, unlocked. EAX
  * the lock's failure, else the unlock's */
 int32_t rt_tex_clear(rtext *t)
@@ -347,6 +349,7 @@ static void *al_malloc(uint32_t n, uint32_t align) { return _aligned_malloc(n, a
 static void al_free(void *p) { _aligned_free(p); }
 gres_calls g_gres_calls = { al_malloc, al_free, op_delete, op_delete, op_delete, op_new, CreateCompatibleDC, coct_free, coct_load };
 
+#endif
 /* ================================================================ the collision part's file */
 static void *col_new(uint32_t n) { return malloc(n); }
 static void col_delete(void *p) { free(p); }
@@ -356,7 +359,7 @@ gres_col_calls g_gres_col_calls = { coct_tree_free, col_delete, col_new, col_new
 /* FUN_004e8cd0 */
 coct_tree *coct_tree_init(coct_tree *t) { t->root = NULL; return t; }
 
-/* FUN_004eb110: the old triangles (delete[]) and tree (0x4e9560 + operator delete) dropped; the owner kept; the header —
+/* FUN_004eb110 / YSF_005262d0: the old triangles (delete[]) and tree (0x4e9560 + operator delete) dropped; the owner kept; the header —
  * "YCO\0" (0x80FF0001) version 1 (0x80FF0003); the triangles new[]'d and copied; the tree operator new'd (0x18: no NULL
  * test past the init) with the header's [4] [5] [6] [3] at +4 / +8 / +0xC / +0x10; its root operator new'd (0x48) zeroed
  * (NULL: no memset) and loaded (0x4eaef0) — its EAX */
@@ -394,7 +397,13 @@ int32_t col_parse(cpart *p, const uint8_t *src, void *owner)
     return C->cp_load(p->tree->root, &src, p->tris);
 }
 
-/* FUN_004eb2c0: by the extension (_mbsrchr '.'; _stricmp ".z") — a .z: the archives' entry unpacked (absent: 0x80FF0009)
+#ifdef DE_GAME_YSF
+#define FILE_FREE(u) scratch_give((u)->data)                                   /* 0x401d60, inlined */
+#else
+#define FILE_FREE(u) scene_file_free(u)
+#endif
+
+/* FUN_004eb2c0 / YSF_00526470: by the extension (_mbsrchr '.'; _stricmp ".z") — a .z: the archives' entry unpacked (absent: 0x80FF0009)
  * and parsed (EAX unread), the handle released; else the file opened (SEQUENTIAL_SCAN; its error returned), read whole into
  * a new[] block, closed, parsed, the block deleted; 0 */
 int32_t col_load(cpart *p, const char *path, void *owner)
@@ -405,11 +414,11 @@ int32_t col_load(cpart *p, const char *path, void *owner)
         unpack_buf u = { 0, 0 };
         const uint8_t *d = C->cl_unpack(&u, path);
         if (!d) {
-            scene_file_free(&u);
+            FILE_FREE(&u);
             return (int32_t)0x80ff0009u;
         }
         C->cl_parse_z(p, d, owner);
-        scene_file_free(&u);
+        FILE_FREE(&u);
         return 0;
     }
     gfile f;
@@ -428,4 +437,3 @@ int32_t col_load(cpart *p, const char *path, void *owner)
     file_dtor(&f);
     return 0;
 }
-#endif

@@ -502,7 +502,8 @@ BOOL CALLBACK pad_enum_axis(LPCDIDEVICEOBJECTINSTANCEA o, LPVOID ref)
 /* FUN_004d0500: the pad — the attached game controllers enumerated (one pass) until one is made; its data format and
  * exclusive foreground mode (failures: E_FAIL), the caps, the auto-centre off, the axes ranged and the actuators counted (at
  * most 2); found on the first pass: the force-feedback effects, then Acquire */
-/* FUN_004eda50 (thiscall, retn 4): a rumble record's effect description — the directions +0x4C / +0x50 0, the axes +0x54 /
+#endif
+/* FUN_004eda50 / YSF_00527000 (Felghana: ESI, kind 0 folded in): a rumble record's effect description — the directions +0x4C / +0x50 0, the axes +0x54 /
  * +0x58 = 0 / 4 (DIJOFS_X / _Y), the constant force +0x5C 0, the periodic +0x60..+0x6C 0; DIEFFECT at +0x14 (memset 0x38):
  * 0x38 bytes, flags 0x12 (CARTESIAN | OBJECTOFFSETS), 500,000 µs, period 0, gain 10,000, no trigger (−1), the actuator axes
  * (0x5dade0), the axes / directions; `kind` 0: the periodic's 16 bytes, 1: the constant force's 4 (else none) */
@@ -541,7 +542,7 @@ RETAIL_STATIC(0x53942c, const uint32_t, s_pad_fx_tab, [12]) = {   /* [k] = { mag
 RETAIL_STATIC(0x5481b8, const GUID, s_guid_sine, [1]) = {          /* GUID_Sine */
     { 0x13541c23, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x00, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } } };
 
-/* FUN_004edbe0 (cdecl): the six rumble records (0x5dae28, 0x74 bytes each): each a periodic description (0x4eda50), its
+/* FUN_004edbe0 / YSF_00526fa0 (cdecl): the six rumble records (0x5dae28, 0x74 bytes each): each a periodic description (0x4eda50), its
  * duration and magnitude from .rdata 0x53942c, the period 50,000 µs, and a sine effect made on the pad (CreateEffect, vt
  * +0x48, into +0x70). Returns the last CreateEffect's HRESULT */
 int32_t pad_fx_create(void)
@@ -561,6 +562,7 @@ int32_t pad_fx_create(void)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 int32_t pad_open(HWND hwnd)
 {
     const gboot_calls *c = &g_gboot_calls;

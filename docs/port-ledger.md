@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2160 game functions / 851,308 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.78% of bytes); + 314 library (CRT, FLIRT) functions / 68,524 bytes; 1616 with an rhost hook.
+**2162 game functions / 851,336 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.78% of bytes); + 314 library (CRT, FLIRT) functions / 68,524 bytes; 1616 with an rhost hook.
 
 | VA | IDA name | bytes | kind | rhost hook | port source |
 |---|---|---|---|---|---|
@@ -1870,6 +1870,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4e67d0` | `Obj4E6__Find170_4E67D0` | 118 | game | `model_node` | src/gscr_xx.c, src/gscr_xx.h |
 | `0x4e6850` | `sub_4E6850` | 23 | game | `model_node_world` | src/gboss1.c, src/gboss1.h |
 | `0x4e6870` | `Container4E6__SetFlags_4E6870` | 48 | game | `mdl_mats_flag` | src/gmodel.c, src/gmodel.h |
+| `0x4e68c0` | `sub_4E68C0` | 23 | game |  | src/ysf/model.c, src/ysf/model.h |
+| `0x4e68e0` | `sub_4E68E0` | 5 | game |  | src/ysf/model.c, src/ysf/model.h |
 | `0x4e68f0` | `sub_4E68F0` | 302 | game |  | src/gmodel.c, src/gmodel.h |
 | `0x4e6b00` | `Obj4E6__Load_4E6B00` | 94 | game |  | src/gmodel.c, src/gmodel.h |
 | `0x4e6b60` | `sub_4E6B60` | 2607 | game |  | src/gmodel.c, src/gmodel.h |

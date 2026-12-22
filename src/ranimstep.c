@@ -32,8 +32,7 @@ void anim_snap_blend(rmesh_ctx *ctx)
     }
 }
 
-#ifndef DE_GAME_YSF   /* Felghana: the controller with the motion area */
-/* FUN_004e8650 (thiscall, retn 10h): motion k set — nothing without motions; the stop flag off; with `blend` the sampled
+/* FUN_004e8650 / YSF_00525ec0 (thiscall, retn 10h): motion k set — nothing without motions; the stop flag off; with `blend` the sampled
  * pose snapshotted to blend from (0x4e3100), weight 1 (flag bit 1). The range first .. first + count − 1 (wrapping); the
  * time first + ofs, the stop first + stop_ofs (−1: the last), each clamped into the range (unsigned; the stop not before
  * the time) */
@@ -64,7 +63,7 @@ void anim_set(ranim_ctl *c, int32_t k, int32_t blend, uint32_t ofs, uint32_t sto
     }
 }
 
-/* FUN_004e8850 (thiscall, retn 4): the controller stepped by dt. With motions (the motion's record taken once, before any
+/* FUN_004e8850 / YSF_00525fa0 (thiscall, retn 4): the controller stepped by dt. With motions (the motion's record taken once, before any
  * new set): an ascending range (last > first: fcompp test 41h jne, NaN not) moves the time forward by speed × dt, else back;
  * past the stop (forward: stop ≤ t; back: stop ≥ t; NaN not) the stop flag, and the motion's next: −1 the time at the stop,
  * −2 at the range's other end (forward: first; back: last), else that motion set (0x4e8650: no blend, the whole range). A
@@ -123,7 +122,6 @@ void anim_step(ranim_ctl *c, float dt)
     }
 }
 
-#endif
 /* FUN_004e3050 / YSF_00521880 (thiscall on the context, retn 8; EAX junk): its world matrix into dst's first 0x40 bytes, its node count at
  * +0x44, +0x48 / +0x4C zero; each node's 0xD0 bytes from +0x40 into buf (stride 0xD0; the count re-read, unsigned) */
 void anim_copy(const rmesh_ctx *ctx, ranim_ctl *dst, uint8_t *buf)
@@ -187,8 +185,7 @@ void anim_points_out(const rmesh_ctx *ctx, float (*out)[3])
     for (uint32_t i = 0; i < n; i++) memcpy(out[i], ctx->pts[i].pos, 12);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004e8a00 (thiscall, retn 8): with a context, its pose (0x4e3b80) at the time over keys floor(first) ..
+/* FUN_004e8a00 / YSF_00526150 (thiscall, retn 8): with a context, its pose (0x4e3b80) at the time over keys floor(first) ..
  * + floor(last − first) (the difference stored, each floor stored as a float, __ftol2_sse; the count + 1 wrapping) with the
  * weight, world → the context's matrix, local → the root's; then with a snapshot buffer the nodes copied out (0x4e3050),
  * with a points buffer the points placed (0x4e3c30) and copied out (0x4e2fd0), with working materials those copied into
@@ -209,4 +206,3 @@ void anim_ctl_pose(ranim_ctl *c, const D3DMATRIX *world, const D3DMATRIX *local)
     }
     if (c->mats) memcpy(c->ctx->materials, c->mats, 0x184u * c->ctx->nmat);
 }
-#endif

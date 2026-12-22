@@ -18,6 +18,7 @@
 #include "sysapi.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: only anim_seek so far (the rest with scrcmd) */
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a field by its retail offset */
 
 const struct scr_img scr_img[SCR_IMG_N] = {   /* .rdata 0x534590: (name, the texture's format kind) */
@@ -109,7 +110,8 @@ geffect *sm_node_fx(const char *name, const char *node, int32_t id)
     return fx;
 }
 
-/* FUN_004e8610 (thiscall, retn 4): the key time t clamped into the motion's range (below first → first, above last → last;
+#endif
+/* FUN_004e8610 / YSF_00525e80 (thiscall, retn 4): the key time t clamped into the motion's range (below first → first, above last → last;
  * fcomp each way: a NaN t stays) */
 void anim_seek(ranim_ctl *c, float t)
 {
@@ -119,6 +121,7 @@ void anim_seek(ranim_ctl *c, float t)
     c->t = xf32(v);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004978c0 (stdcall, retn 4): the picture fades out (+0x1C0 1) */
 void sx_fade_out(const char *name)
 {
@@ -370,3 +373,4 @@ uint8_t boss7_moving(const void *b)
 {
     return !(AF(const float, b, 0x2dc) == 0.0f);
 }
+#endif

@@ -13,6 +13,7 @@
 #include "pacer.h"
 #include "rtext.h"
 #include "rview.h"
+#ifndef DE_GAME_YSF   /* Felghana: only ang_toward so far (the rest with its own area) */
 
 static gplayer *s_players[3];
 static const float s_zero3[3];
@@ -22,6 +23,7 @@ static void p_start(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /
 static void p_step(gchan *c, gplayer *a) { mot_step(c, a); }
 gactidle_calls g_gactidle_calls = { p_start, p_start, p_step, act_motion, act_motion, act_motion, act_motion };
 
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
  * sign under the fmul) */
@@ -30,6 +32,7 @@ static inline long double neg1(void) { long double m = -1.0L; __asm__("" : "+t"(
 #define PI_F 0x1.921fb6p+1                      /* qword 0x5311f8 (double)(float)π */
 #define TWO_PI_F 0x1.921fb6p+2                  /* qword 0x52c0a0 */
 
+#ifndef DE_GAME_YSF
 /* .rdata 0x5310cc: the motion by mode (0 still, 1 walk, 2 run, 3 airborne) */
 static const uint16_t s_mode_mot[4] = { 2, 0, 1, 3 };
 
@@ -53,7 +56,8 @@ uint32_t act_rot_y(gplayer *a, float yaw)
     return k;
 }
 
-/* FUN_004e5f10 (cdecl): cur turned toward target by rate — c = ang_norm(cur) (stored; rate 0: c), t = ang_norm(target)
+#endif
+/* FUN_004e5f10 / YSF_00523af0 (cdecl): cur turned toward target by rate — c = ang_norm(cur) (stored; rate 0: c), t = ang_norm(target)
  * (stored), both as 14-bit steps i = ftol((x + π) · 8192/π) & 0x3fff (qword 0x539360), d = (ic − it) & 0x3fff. snap with
  * ic 0 and it 0x2000: c + rate; else with ir = ftol(rate · 8192/π): the long way round (d > 0x4000 − d) t when ir passes
  * 0x4000 − d, else c + rate; the short way t when ir passes d, else c − rate (the negation stored into retail's own
@@ -84,6 +88,7 @@ float ang_toward(float rate, float cur, float target, uint8_t snap)
     return v;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0044fdb0 (AL): near the ground — 1 within 0.7 radius of the last ground position (the height difference doubled;
  * fmul qword 0x530fe8 (double)0.7f; the sum (Δx² + (2Δy)²) + Δz² stored, against r² unstored), else falling (vy < 0) with
  * the height over the ground (pos y − unk_408 − ground_y, stored) within 0.01 (under water) or 0.4 */
@@ -469,3 +474,4 @@ void act_ai_move(gplayer *a)
         C->still_motion(a);                                           /* jmp */
     }
 }
+#endif

@@ -51,6 +51,7 @@
 #include "nnk.h"
 #include "pstats.h"
 #include "sysapi.h"
+#ifndef DE_GAME_YSF   /* Felghana: only the CRC and random_bits so far (the rest with save) */
 
 static uint32_t R32(const uint8_t *p, uint32_t off) { uint32_t v; memcpy(&v, p + off, 4); return v; }
 static void W32(uint8_t *p, uint32_t off, uint32_t v) { memcpy(p + off, &v, 4); }
@@ -61,7 +62,8 @@ static const char s_caption[] = "Ys VI: The Ark of Napishtim";        /* .rdata 
 /* strcat onto the save directory (retail's inline strlen + rep movs) */
 static void path_of(char *out, const char *name) { strcat(out, name); }
 
-/* FUN_004e4f60: the CRC-32 table (reflected polynomial 0xEDB88320), 256 entries; EAX the last entry (unread) */
+#endif
+/* FUN_004e4f60 / YSF_005238a0: the CRC-32 table (reflected polynomial 0xEDB88320), 256 entries; EAX the last entry (unread) */
 uint32_t crc32_table(uint32_t *t)
 {
     uint32_t c = 0;
@@ -81,7 +83,7 @@ uint32_t crc32_with(const uint8_t *p, uint32_t n, const uint32_t *t)
     return ~c;
 }
 
-/* FUN_004e5030: the table built on the stack (1 KiB), then the CRC-32 */
+/* FUN_004e5030 / YSF_00523930: the table built on the stack (1 KiB), then the CRC-32 */
 uint32_t crc32_of(const void *p, uint32_t n)
 {
     uint32_t t[256];
@@ -89,7 +91,7 @@ uint32_t crc32_of(const void *p, uint32_t n)
     return crc32_with(p, n, t);
 }
 
-/* FUN_004e5a30: g_crandom's tempered draws (inline: the index, the reload at 351) until one has lo..hi bits set (retail's
+/* FUN_004e5a30 / YSF_005237e0: g_crandom's tempered draws (inline: the index, the reload at 351) until one has lo..hi bits set (retail's
  * SWAR count, unsigned compares); that draw */
 uint32_t random_bits(uint32_t lo, uint32_t hi)
 {
@@ -103,6 +105,7 @@ uint32_t random_bits(uint32_t lo, uint32_t hi)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00436470 (cdecl): GoWndDialog's pool (0x559fc0) frees o (0x435e10, a pool_free copy) — reached only from 0x43ca80's
  * unwind (the dialog's constructor throwing) */
 void wnddialog_free(void *o)
@@ -455,3 +458,4 @@ sv_calls g_sv_calls = { .sv_create = svf_create, .sv_write = svf_write, .sv_clos
                         .ld_open = svf_open, .ld_close_none = svf_dtor, .ld_read = svf_read, .ld_close_bad = svf_dtor, .ld_close = svf_dtor,
                         .reset_ok = game_reset, .reset_bad = game_reset, .level_set = pl_level_set, .stats_sword = ps_update,
                         .stats_all = ps_update };
+#endif

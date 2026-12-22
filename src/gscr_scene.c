@@ -112,7 +112,7 @@ const void *map_find(const char *name, int32_t slash)
     return 0;
 }
 
-/* FUN_004e8ae0 (thiscall): an animation controller zeroed, its world matrix the identity */
+/* FUN_004e8ae0 / YSF_00525ca0 (thiscall): an animation controller zeroed, its world matrix the identity */
 void anim_ctl_new(struct ranim_ctl *c)
 {
     memset(c, 0, 0xa0);

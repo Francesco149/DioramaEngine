@@ -16,6 +16,7 @@ static uint32_t s_cap, s_n;
 gcast_refs g_gcast = { &s_pairs, &s_cap, &s_n };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: only the leaf lists, the box tests and ray_tri so far (the rest with the cast area) */
 static const float FLT_MAX_F = 0x1.fffffep+127f;     /* .rdata 0x52f8d8 */
 
 static void xform(float *out, const float *in, const D3DMATRIX *m)
@@ -25,6 +26,7 @@ static void xform(float *out, const float *in, const D3DMATRIX *m)
 
 /* c = a × b in retail's x87 order (0x4375f0's and 0x4ccb80's inlined copies): each product and difference at the
  * precision control's width, each component stored as a float */
+#endif
 static void cross3(float *c, const float *a, const float *b)
 {
     c[0] = xf32((long double)a[1] * b[2] - (long double)a[2] * b[1]);
@@ -38,6 +40,7 @@ static float ndot(const float *n, const float *v)
     return xf32((long double)n[1] * v[1] + (long double)n[0] * v[0] + (long double)n[2] * v[2]);
 }
 
+#ifndef DE_GAME_YSF
 /* the cast over the live meshes (0x437aa0 and 0x437bd0 differ in the flag, the dispatcher and the per-mesh reset of the
  * ray's ends): the live list and its count read once; per mesh the identity flag kept in the argument slot (retail
  * writes it into the low byte of its own `gray *` argument) */
@@ -220,7 +223,8 @@ void mesh_ray_c(gmeshobj *m, gray *r)
     if (c && m->collides) coll_ray(c, r);
 }
 
-/* FUN_004e9810 (thiscall, retn 4; AL unused): a node an end of the segment is in (0x4e8d10), or the segment crosses
+#endif
+/* FUN_004e9810 / YSF_005269e0 (thiscall, retn 4; AL unused): a node an end of the segment is in (0x4e8d10), or the segment crosses
  * (0x4e9090): a leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_ray(const gcnode *nd, gray *r)
 {
@@ -243,7 +247,7 @@ void cpairs_push(gtri **tris, uint32_t n)
     ++*g->n;
 }
 
-/* FUN_004cc540: cap doubled (stored first), a new[] block of cap pairs (the size −1 when cap × 8 overflows), the n pairs
+/* FUN_004cc540 / YSF_00510860: cap doubled (stored first), a new[] block of cap pairs (the size −1 when cap × 8 overflows), the n pairs
  * copied over, the old block (if any) deleted */
 void cpairs_grow(void)
 {
@@ -259,7 +263,7 @@ void cpairs_grow(void)
     *g->pairs = p;
 }
 
-/* FUN_004e8d10 (thiscall on the node, retn 8; AL): p or q within the box, faces included (a NaN coordinate: not within) */
+/* FUN_004e8d10 / YSF_00526780 (thiscall on the node, retn 8; AL): p or q within the box, faces included (a NaN coordinate: not within) */
 uint8_t cbox_ends_in(const float *box, const float *p, const float *q)
 {
     /* each axis: fcompp min, x: test ah,41h jp; fcompp max, x: test ah,1 jnz — out unless min ≤ x and max ≥ x, ordered */
@@ -268,7 +272,7 @@ uint8_t cbox_ends_in(const float *box, const float *p, const float *q)
     return 0;
 }
 
-/* FUN_004e9090 (cdecl; AL): the segment p → q crosses a face of the box — d = q − p (floats); per axis, y then z then x,
+/* FUN_004e9090 / YSF_00526c30 (cdecl; AL): the segment p → q crosses a face of the box — d = q − p (floats); per axis, y then z then x,
  * the one face the direction faces (d > 0: the max face, d < 0: the min one; d = 0 or NaN: none) when p and q straddle
  * its plane (the product of their distances < 0, or NaN), the point p + s·d (s a float, the other two coordinates
  * floats) tested against the face's rectangle. Retail quirks kept: s is the negated parameter ((p − plane) / d, so the
@@ -337,6 +341,7 @@ xf:
     return 1;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004cd0e0 (cdecl): the listed leaves' triangles cast at — marks cleared, *t = FLT_MAX; each triangle once (marked):
  * its plane's distance tt along the unit direction (0x4cc9e0), kept when 0 < tt ≤ |dir| (len, unit cached in the ray);
  * the point from + unit·tt (floats) within its edges (0x4ccb80, 1e-5 slack); the nearest: *t, the point, the record */
@@ -440,7 +445,8 @@ uint8_t tri_has_point(const gtri *t, const float *p, float eps)
     return 1;
 }
 
-/* FUN_004e8140 (cdecl; AL): the ray from + s·dir against the triangle v0 v1 v2, front faces only (Möller–Trumbore):
+#endif
+/* FUN_004e8140 / YSF_00525a30 (cdecl; AL): the ray from + s·dir against the triangle v0 v1 v2, front faces only (Möller–Trumbore):
  * e1 = v1 − v0, e2 = v2 − v0, p = dir × e2, det = p · e1 below 2^-23 (.rdata 0x52ff38) misses; w = from − v0, u = p · w
  * (stored to *u first) below 0 or above det misses, q = w × e1, v = dir · q (stored to *v) below 0 or u + v (st, not
  * stored) above det misses; else inv = 1 / det (a float), *t = (q · e2) · inv, *u ·= inv, *v = inv · *v. Every vector and
@@ -471,6 +477,7 @@ uint8_t ray_tri(const float *from, const float *dir, const float *v0, const floa
     return 1;
 }
 
+#ifndef DE_GAME_YSF
 /* ===== the collision sweep (0x437020 and its callees). gseg is the 0x30-byte head gray, gsweep and the stack planes
  * share; a stack head handed to plane_ray (typed on gray; it reads only the head) is a gsegray. ===== */
 
@@ -675,7 +682,8 @@ void coll_sweep(const gmeshcol *c, gsweep *s)
     sweep_slide(s->res, s->push, (const gseg *)(const void *)s, s->r);
 }
 
-/* FUN_004e9740 (thiscall, retn 4): a node whose box grown by r[0] holds a or b (0x4e9620; no segment test, unlike the
+#endif
+/* FUN_004e9740 / YSF_00526960 (thiscall, retn 4): a node whose box grown by r[0] holds a or b (0x4e9620; no segment test, unlike the
  * ray's walk): a leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_sweep(const gcnode *nd, const gsweep *s)
 {
@@ -688,7 +696,7 @@ void cnode_sweep(const gcnode *nd, const gsweep *s)
     for (uint32_t i = 0; i < k; i++) cnode_sweep(nd->child[i], s);
 }
 
-/* FUN_004e9620 (thiscall on the box, retn 0Ch; AL): the box grown by r (each bound a float: min − r, max + r) holds p or
+/* FUN_004e9620 / YSF_00526840 (thiscall on the box, retn 0Ch; AL): the box grown by r (each bound a float: min − r, max + r) holds p or
  * q, faces included (a NaN coordinate: not held) */
 uint8_t cbox_ends_in_r(const float *box, const float *p, const float *q, float r)
 {
@@ -700,6 +708,7 @@ uint8_t cbox_ends_in_r(const float *box, const float *p, const float *q, float r
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004ce4d0 (cdecl; EAX: res): the slide, in the space where the sphere is a unit one — r[0] kept, the head copied,
  * 1 / r per axis (floats); the listed leaves' triangle total (pairs summed two at a time, signed n ≥ 2) sizes the scaled
  * block (grown to twice the total when short: old deleted first, new[] of cap × 0x60, −1 on overflow; then all cap × 0x60
@@ -1549,3 +1558,4 @@ void mesh_ray_b(gmeshobj *m, gray *r)
     const gmeshcol *c = m->col_b;
     if (c && m->collides) coll_ray(c, r);
 }
+#endif

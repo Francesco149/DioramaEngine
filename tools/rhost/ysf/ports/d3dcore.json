@@ -102,7 +102,6 @@
   "g_gboot.pad_want": "own",
   "g_gboot.pad_hwnd": "own",
   "g_gboot.pad_caps": "own",
-  "g_gboot.pad_ff_axes": "own",
   "g_gboot.pad_first": "own",
   "g_gboot.pad_enum_cb": "own",
   "g_gboot.pad_axis_cb": "own",

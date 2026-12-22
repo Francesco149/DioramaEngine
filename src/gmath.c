@@ -157,7 +157,7 @@ float ang_norm(float x)
     return x;
 }
 
-/* FUN_004e5c00: from π up (ordered) or to equal to from: normalized to (0x46f570). Else both steps a = from + rate and
+/* FUN_004e5c00 / YSF_005239e0: from π up (ordered) or to equal to from: normalized to (0x46f570). Else both steps a = from + rate and
  * b = from − rate (floats) measured from to (|0x4e5b90-alike delta|, its own inlined wraps); the nearer (b on a tie or NaN)
  * — normalized, unless rate reaches that distance (ordered): then normalized to */
 float ang_turn(float rate, float from, float to)

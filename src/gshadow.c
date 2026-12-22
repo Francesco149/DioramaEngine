@@ -12,10 +12,13 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "retail_data.h"
+#ifndef DE_GAME_YSF   /* Felghana: only the decal's tree walk so far (the rest with ggfx) */
 
 #define SH_FULL ((int32_t)0x8007000eu)    /* E_OUTOFMEMORY */
 
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
 RETAIL_STATIC(0x559cd8, const float, s_rates, [8]) = {         /* .data 0x559cd8: the blob's rates by kind, then (0x559ce8) the decal's */
@@ -166,7 +169,8 @@ void coll_decal(const gmeshcol *c, gdecal_q *q)
     g_gshadow_calls.leaves(q->cb, *g_gcast.pairs, *g_gcast.n, q->user);
 }
 
-/* FUN_004e99f0 (thiscall, retn 4; AL unused): a node whose box grown by the radius (0x4e98b0) the segment a → b touches: a
+#endif
+/* FUN_004e99f0 / YSF_00526bb0 (thiscall, retn 4; AL unused): a node whose box grown by the radius (0x4e98b0) the segment a → b touches: a
  * leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_decal(const gcnode *nd, const gdecal_q *q)
 {
@@ -179,7 +183,7 @@ void cnode_decal(const gcnode *nd, const gdecal_q *q)
     for (uint32_t i = 0; i < k; i++) cnode_decal(nd->child[i], q);
 }
 
-/* FUN_004e98b0 (thiscall on the box, retn 0Ch; AL): the box grown by r (its min y by 3 × r; each bound a float) holds a or b,
+/* FUN_004e98b0 / YSF_00526a70 (thiscall on the box, retn 0Ch; AL): the box grown by r (its min y by 3 × r; each bound a float) holds a or b,
  * faces included (a NaN coordinate: not within), or the segment crosses it (0x4e9090) */
 uint8_t cbox_grown(const float *box, const float *a, const float *b, float r)
 {
@@ -197,6 +201,7 @@ uint8_t cbox_grown(const float *box, const float *a, const float *b, float r)
     return cbox_seg(a, b, g);
 }
 
+#ifndef DE_GAME_YSF
 /* a collision triangle's float at +0x44 (gcast.h gtri unk_44: the decal's height window is about it) */
 static inline float tri_h(const gtri *t)
 {
@@ -378,3 +383,4 @@ int32_t shadow_blob(int32_t list, uint32_t rgba, const float *at, float size, fl
     memcpy(&v[5], &v[1], sizeof *v);
     return 0;
 }
+#endif
