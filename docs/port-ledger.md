@@ -471,7 +471,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436040` | `sub_436040` | 132 | game | `sweep_to_local` | src/gcast.c, src/gcast.h |
 | `0x4360d0` | `StateObj__TransformVectors_4360D0` | 86 | game | `sweep_to_world` | src/gcast.c, src/gcast.h |
 | `0x436130` | `sub_436130` | 131 | game | `sweep_set` | src/gcast.c, src/gcast.h |
-| `0x436200` | `sub_436200` | 31 | game |  | src/gframe.c |
+| `0x436200` | `sub_436200` | 31 | game |  | src/gframe.c, src/ysf/region.c |
 | `0x436240` | `sub_436240` | 103 | game | `rs_light_set` | src/rscene.c, src/rscene.h |
 | `0x4362f0` | `mesh_home_4362F0` | 353 | game | `mesh_home` | src/gupdate.c, src/gupdate.h |
 | `0x436470` | `Forward_436470` | 16 | game |  | src/gsave.c, src/gsave.h |

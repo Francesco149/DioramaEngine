@@ -67,9 +67,9 @@ void ygame_tables_init(void)
     *T->title_map = *(const uint16_t *)map_find("title\\", 1);
     ta_records_load();
     ta2_records_load();
-    K->cams_init();
-    K->entries_init();
-    K->fog_init();
+    entries_init(g_gt.entries);
+    fog_init(g_gt.fog);
+    cams_init(g_gt.cams);
     ygame_reset();
     const int32_t demo6 = *(const uint16_t *)map_find("demo6\\", 1);
     flash_reset(T->flash);
@@ -121,7 +121,7 @@ void ygame_tables_free(void)
         t->dc = NULL;
     }
     drop(T->blk);
-    K->cams_reset();
+    gcams_reset(g_gt.cams);
     drop(T->cams);
     drop(T->fog);
     drop(T->entries);

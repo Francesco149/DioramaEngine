@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**792 game functions / 242,484 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.89% of bytes); + 0 library functions; 790 with a row.
+**827 game functions / 251,659 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (20.64% of bytes); + 0 library functions; 826 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -224,8 +224,38 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x41dcd0` | `tri_finish_41DCD0` | 193 | game | `cast`: `tri_finish` | src/gcast.c |
 | `0x41dda0` | `ray_hit_to_world_41DDA0` | 85 | game | `cast`: `ray_hit_to_world` | src/gcast.c |
 | `0x41de00` | `decal_set_41DE00` | 124 | game | `cast`: `ray_to_local` | src/gcast.c |
+| `0x41de80` | `sub_41DE80` | 29 | game | `region`: `yinput_put` | src/ysf/region.c, src/ysf/region.h |
+| `0x41dea0` | `rs_light_set_41DEA0` | 91 | game | `region`: `rs_light_set` | src/rscene.c |
+| `0x41df00` | `sub_41DF00` | 179 | game | `region`: `cams_init` | src/gtables.c |
+| `0x41e2a0` | `sub_41E2A0` | 2033 | game | `region`: `gcams_update` | src/gregion.c |
+| `0x41eaa0` | `gcams_slot_41EAA0` | 68 | game | `region`: `gcams_slot` | src/gregion.c |
+| `0x41eaf0` | `sub_41EAF0` | 409 | game | `region`: `gcams_reset` | src/gregion.c |
+| `0x41ec90` | `gcam_reset_41EC90` | 380 | game | `region`: `gcam_reset` | src/gregion.c |
+| `0x41ee10` | `sub_41EE10` | 115 | game | `region`: `ycam_add` | src/ysf/region.c, src/ysf/region.h |
+| `0x41ee90` | `sub_41EE90` | 716 | game | `region`: `gcam_spec_eval` | src/gregion.c |
+| `0x41f160` | `sub_41F160` | 228 | game | `region`: `gcam_terms_update` | src/gregion.c |
+| `0x41f250` | `sub_41F250` | 390 | game | `region`: `gcams_pick` | src/gregion.c |
+| `0x41f3e0` | `sub_41F3E0` | 79 | game | `region`: `gshape_xform` | src/gregion.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
-| `0x41fc40` | `PoolManager43AC40__Alloc_41FC40` | 253 | game |  | src/gobj.c |
+| `0x41f470` | `gentry_reset_41F470` | 39 | game | `region`: `gentry_reset` | src/gregion.c |
+| `0x41f4b0` | `cams_init_41F4B0` | 137 | game | `region`: `entries_init` | src/gtables.c |
+| `0x41f540` | `sub_41F540` | 497 | game | `region`: `gentries_update` | src/gregion.c |
+| `0x41f740` | `sub_41F740` | 516 | game | `region`: `gentry_exit` | src/ysf/region.c |
+| `0x41f950` | `Rec_43AA20__Alloc_41F950` | 68 | game | `region`: `gentry_slot` | src/ysf/region.c, src/ysf/region.h |
+| `0x41f9a0` | `gentries_reset_41F9A0` | 44 | game | `region`: `gentries_reset` | src/gregion.c |
+| `0x41f9d0` | `sub_41F9D0` | 84 | game | `region`: `gentries_add` | src/gscr_scene.c |
+| `0x41fa30` | `region_bounds_41FA30` | 121 | game | `region`: `region_bounds` | src/gscr_scene.c |
+| `0x41fab0` | `sub_41FAB0` | 255 | game | `region`: `gentry_setup` | src/gscr_scene.c |
+| `0x41fbb0` | `sub_41FBB0` | 135 | game | `region`: `gentry_at` | src/ysf/region.c, src/ysf/region.h |
+| `0x41fc40` | `PoolManager43AC40__Alloc_41FC40` | 253 | game | `region`: `alloc_script` | src/gobj.c |
+| `0x41fd40` | `sub_41FD40` | 118 | game | `region`: `free_script` | src/gobj.c |
+| `0x41fdc0` | `gzone_reset_41FDC0` | 33 | game | `region`: `gzone_reset` | src/gregion.c |
+| `0x41fdf0` | `entries_init_41FDF0` | 134 | game | `region`: `fog_init` | src/gtables.c |
+| `0x41fe80` | `sub_41FE80` | 1100 | game | `region`: `fog_blend` | src/gregion.c |
+| `0x4202d0` | `fog_slot_4202D0` | 62 | game | `region`: `fog_slot` | src/gregion.c |
+| `0x420310` | `fog_reset_420310` | 68 | game | `region`: `fog_reset` | src/gregion.c |
+| `0x420360` | `fog_zone_new_420360` | 103 | game | `region`: `yfog_zone_new` | src/ysf/region.c, src/ysf/region.h |
+| `0x4203d0` | `fog_color_4203D0` | 162 | game | `region`: `fog_color` | src/gregion.c |
 | `0x420480` | `ripple_spawn_420480` | 124 | game | `ripple`: `ripple_spawn` | src/gxx.c |
 | `0x420500` | `ripple_spawn_turned_420500` | 194 | game | `ripple`: `ripple_spawn_turned` | src/gxx.c |
 | `0x4205d0` | `ripples_update_4205D0` | 173 | game | `ripple`: `ripples_update` | src/rparticles.c |
@@ -307,9 +337,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d380` | `sub_42D380` | 126 | game | `ini`: `item_copy` | src/ginifile.c |
 | `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |
 | `0x42d430` | `sub_42D430` | 91 | game | `ini`: `items_copy_back_t` | src/ginifile.c |
+| `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
 | `0x4ba940` | `mot_cmp_4BA940` | 85 | game | `motion`: `mot_cmp` | src/gmotion.c |
+| `0x4bc1c0` | `sub_4BC1C0` | 114 | game | `region`: `box_test` | src/gmath.c |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
@@ -338,7 +370,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |
 | `0x509710` | `view_vp_matrix_509710` | 251 | game | `xform`: `view_vp_matrix` | src/gdevice.c |
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
+| `0x509f20` | `sub_509F20` | 162 | game | `region`: `box_test_rot` | src/gmath.c |
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
+| `0x50a070` | `sub_50A070` | 293 | game | `region`: `box_clamp_rot` | src/gmath.c |
+| `0x50a320` | `box_order_50A320` | 99 | game | `region`: `box_order` | src/gscr_scene.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
 | `0x50a520` | `user_save_path_50A520` | 160 | game | `scndata`: `user_save_path` | src/gpath.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |

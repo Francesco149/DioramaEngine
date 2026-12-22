@@ -59,7 +59,7 @@ float ease01(float t)
     return ease(t);
 }
 
-/* FUN_00495150: inside the box (each bound ± 0.0; NaN: outside) */
+/* FUN_00495150 / YSF_004bc1c0: inside the box (each bound ± 0.0; NaN: outside) */
 int box_test(const float *p, const float *box)
 {
     return p[0] >= box[0] && box[1] <= p[1] && box[2] <= p[2] && box[3] >= p[0] && box[4] >= p[1] && p[2] <= box[5];
@@ -74,7 +74,7 @@ static void turn(float *q, const float *p, int32_t i)
     q[2] = f32(c * z + s * x);
 }
 
-/* FUN_004c6d50: an angle of 0: the box test; else the point turned by ang · 256/2π (truncated) first */
+/* FUN_004c6d50 / YSF_00509f20: an angle of 0: the box test; else the point turned by ang · 256/2π (truncated) first */
 int box_test_rot(const float *p, const float *box, float ang)
 {
     if (ang == 0.0f) return box_test(p, box);
@@ -97,7 +97,7 @@ uint8_t box_clamp(float *out, const float *p, const float *box)
     return moved;
 }
 
-/* FUN_004c6e10: an angle of 0: the clamp; else the point turned by i, clamped, turned back by −i */
+/* FUN_004c6e10 / YSF_0050a070: an angle of 0: the clamp; else the point turned by i, clamped, turned back by −i */
 uint8_t box_clamp_rot(float *out, const float *p, const float *box, float ang)
 {
     if (ang == 0.0f) return box_clamp(out, p, box);

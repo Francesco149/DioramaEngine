@@ -139,7 +139,7 @@ void rs_lights_upload(void)
     if ((int32_t)n > 0) IDirect3DDevice9_SetVertexShaderConstantF(d, 8, (const float *)vs, 2 * n + 2);
 }
 
-/* FUN_00436240: point light k — its position (3 dwords) and colour (4 dwords) copied, its two terms (rquads.unk_61f8) */
+/* FUN_00436240 / YSF_0041dea0: point light k — its position (3 dwords) and colour (4 dwords) copied, its two terms (rquads.unk_61f8) */
 void rs_light_set(int32_t k, const float *pos, const float *color, float a, float b)
 {
     memcpy(g_rplights[k].pos, pos, 12);

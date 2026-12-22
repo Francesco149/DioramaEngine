@@ -168,7 +168,7 @@ void game_tables_init(void)
 #include "gmodel.h"
 #include "ysf/sound.h"
 gt_refs g_gt;
-gt_calls g_gt_calls = { .token_out = yfx_token_out };
+gt_calls g_gt_calls = { .token_out = yfx_token_out, .entry_reset = gentry_reset, .fog_reset = fog_reset, .cams_reset = gcams_reset };
 #endif
 /* ======================================================================================================================
  * FUN_00443630 / YSF_00427ed0: the sound effect table from data\wave\effect\effectdef.txt (the VFS; RuntimeError g_sound.cpp:107 when
@@ -552,7 +552,8 @@ void menu_font_init(rbmfont *f)
 /* ======================================================================================================================
  * The region managers' arrays (new[] without a cookie: the classes have no destructor to run)
  * ==================================================================================================================== */
-/* FUN_0043b140: the entries — 32 RegionEntry (new[] 0x1F80; each its vtable, ctor 0x43b100), each reset through its
+#endif
+/* FUN_0043b140 / YSF_0041f4b0: the entries — 32 RegionEntry (new[] 0x1F80; each its vtable, ctor 0x43b100), each reset through its
  * vtable's slot 0; none in use */
 void entries_init(gentries *m)
 {
@@ -564,7 +565,7 @@ void entries_init(gentries *m)
     m->n = 0;
 }
 
-/* FUN_0043b910: the fog zones — 16 RegionFog (new[] 0x580; ctor 0x43b8d0), then fog_reset */
+/* FUN_0043b910 / YSF_0041fdf0: the fog zones — 16 RegionFog (new[] 0x580; ctor 0x43b8d0), then fog_reset */
 void fog_init(gfog *m)
 {
     gzone *z = g_sys.new_arr(0x580);
@@ -574,7 +575,7 @@ void fog_init(gfog *m)
     g_gt_calls.fog_reset(m);                                              /* 0x43b974 → 0x43b290 */
 }
 
-/* FUN_0043a920: the camera regions — 64 RegionCamera (new[] 0x11500; ctor 0x43a910), each one's +0x60..+0x43F (both
+/* FUN_0043a920 / YSF_0041df00: the camera regions — 64 RegionCamera (new[] 0x11500; ctor 0x43a910), each one's +0x60..+0x43F (both
  * specs, +0x408, the offset, fovy, rate, +0x420..+0x43F) zeroed, then gcams_reset */
 void cams_init(gcams *m)
 {
@@ -586,7 +587,6 @@ void cams_init(gcams *m)
     g_gt_calls.cams_reset(m);                                             /* 0x43a9b6 → 0x4397e0 */
 }
 
-#endif
 /* ======================================================================================================================
  * FUN_00443f40 / YSF_00428690: the debris rows' names (52..366: debris000..314, kind 25), rows 369 / 401 kind 26; then every named row k's
  * texture loaded (0x4de640(path, kind, 1, 0, scratch, 1)) into image slot k + 1 (an unnamed row's slot untouched). Felghana: 717 rows, debris

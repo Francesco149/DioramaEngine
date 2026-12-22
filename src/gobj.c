@@ -87,7 +87,7 @@ void *pool_alloc(gpool *p, uint32_t size)
  * FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
  * FUN_0043d840 FUN_0043d9a0 FUN_0043db00 FUN_00445b30 FUN_00445c90 FUN_004496d0 FUN_0044eed0 FUN_0046f870 FUN_00472be0
  * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 YSF_00415290 YSF_00425740
- * YSF_0042c160 YSF_004258c0 YSF_00425a40 YSF_00425bc0 (mempool.h's free): o
+ * YSF_0042c160 YSF_0041fd40 YSF_004258c0 YSF_00425a40 YSF_00425bc0 (mempool.h's free): o
  * found among the first n − 1 live closes its gap (not found: taken to be the last); the last live slot cleared, o the
  * free slot at the new n. 0 is ignored. */
 void pool_free(gpool *p, void *o)

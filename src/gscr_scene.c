@@ -83,7 +83,7 @@ void path_dir(char *s, char sep)
     }
 }
 
-/* FUN_004c6580: each axis' min and max swapped where max < min (fcompp: NaN left) */
+/* FUN_004c6580 / YSF_0050a320: each axis' min and max swapped where max < min (fcompp: NaN left) */
 void box_order(float *b)
 {
     for (int k = 0; k < 3; k++)
@@ -279,7 +279,7 @@ int32_t map_fx_load(const char *name)
     return 0;
 }
 
-/* FUN_0043ae30 (thiscall on a region — RegionCamera / RegionFog / RegionEntry, their shape at +8): the box lo..hi, the origin
+/* FUN_0043ae30 / YSF_0041fa30 (thiscall on a region — RegionCamera / RegionFog / RegionEntry, their shape at +8): the box lo..hi, the origin
  * at, the turn ang (gshape +0x24 and the region's +0x34 zero); the box's corners ordered (0x4c6580) */
 void region_bounds(void *r, const float *lo, const float *hi, const float *at, float ang)
 {
@@ -294,7 +294,7 @@ void region_bounds(void *r, const float *lo, const float *hi, const float *at, f
     box_order(s->box);
 }
 
-/* FUN_0043aad0 (thiscall): an exit set up — reset (its vtable's slot 0: gentry_reset), the kill zone (kill ≠ 0), +0x3C idx,
+/* FUN_0043aad0 / YSF_0041fab0 (thiscall): an exit set up — reset (its vtable's slot 0: gentry_reset), the kill zone (kill ≠ 0), +0x3C idx,
  * the map to go to, its directory (+0xAC) and the entrance record's mode (+0x5C) copied (0x4c34c0, 0x50 bytes), the record's
  * position, yaw and argument, the kind */
 void gentry_setup(gentry *e, int32_t idx, int32_t kill, const char *mode, const char *dir, int32_t map, const float *pos,
@@ -312,7 +312,7 @@ void gentry_setup(gentry *e, int32_t idx, int32_t kill, const char *mode, const 
     e->kind = kind;
 }
 
-/* FUN_0043b070 (thiscall on the entries 0x57980c): the first of the 32 not on — none: 0. It on, the high-water mark raised;
+/* FUN_0043b070 / YSF_0041f9d0 (thiscall on the entries 0x57980c): the first of the 32 not on — none: 0. It on, the high-water mark raised;
  * the template copied in (0xFC bytes), +5 keep, on again; its bounds (0x43ae30); 1 */
 uint8_t gentries_add(gentries *m, const gentry *t, const float *lo, const float *hi, const float *at, float ang, uint8_t keep)
 {

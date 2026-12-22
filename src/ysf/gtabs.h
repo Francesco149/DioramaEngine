@@ -32,9 +32,6 @@ typedef struct ygtabs_refs {
 } ygtabs_refs;
 extern ygtabs_refs g_ygtabs;
 typedef struct ygtabs_calls {
-    void (*cams_init)(void);                                                       /* 0x41f4b0 */
-    void (*entries_init)(void);                                                    /* 0x41fdf0 */
-    void (*fog_init)(void);                                                        /* 0x41df00 */
     void (*eft_names)(void);                                                       /* 0x410fb0 */
     void (*models)(void);                                                          /* 0x428720 */
     void (*eft_list)(void);                                                        /* 0x411220 */
@@ -50,7 +47,6 @@ typedef struct ygtabs_calls {
     BOOL (WINAPI *DeleteDC)(HDC);
     BOOL (WINAPI *DeleteObject)(HGDIOBJ);
     void (*objs_reset)(void);                                                      /* 0x41bf70 */
-    void (*cams_reset)(void);                                                      /* 0x41eaf0 */
     void (*items20_free)(void);                                                    /* 0x4115e0 */
 } ygtabs_calls;
 extern ygtabs_calls g_ygtabs_calls;

@@ -28,15 +28,21 @@ typedef struct gplayer {
     float col_to[3], col_from[3];         /* +0x3E4 a second colour's (funcid 1, only here) */
     float col_k, col_rate;                /* +0x3FC */
     uint32_t col_hold;                    /* +0x404 */
-    uint8_t unk_408[0x18];
+    uint8_t pad_408[0x18];
     float heading;                        /* +0x420 */
     uint8_t unk_424[8];
     float yaw;                            /* +0x42C */
-    uint8_t unk_430[0x18];
+    uint8_t unk_430[0xc];
+    float unk_408;                        /* +0x43C (Ys VI +0x408: the height over the ground) */
+    uint8_t unk_440[8];
     float vy;                             /* +0x448 */
-    uint8_t unk_44c[4];
+    uint8_t pad_44c[4];
     float move_v[3];                      /* +0x450 */
-    uint8_t unk_45c[0x44];
+    uint8_t unk_45c[0x14];
+    float walk_to[2];                     /* +0x470 x, z */
+    uint8_t unk_478[4];
+    float unk_448, unk_44c;               /* +0x47C (Ys VI +0x448) */
+    uint8_t unk_484[0x1c];
     uint8_t on_ground;                    /* +0x4A0 */
     uint8_t wading;                       /* +0x4A1 */
     uint8_t under;                        /* +0x4A2 */
@@ -47,7 +53,11 @@ typedef struct gplayer {
     float jump_v;                         /* +0x504 */
     uint8_t unk_508[0x14];
     float vy_prev;                        /* +0x51C */
-    uint8_t unk_520[0x18c];
+    uint8_t unk_520[0xa6];
+    uint8_t unk_58e;                      /* +0x5C6 (Ys VI +0x58E) */
+    uint8_t unk_5c7[0x35];
+    float spawn[3];                       /* +0x5FC */
+    uint8_t unk_608[0xa4];
     int32_t unk_6ac;                      /* +0x6AC */
     uint8_t unk_6b0[0x20];
     int32_t unk_6d0;                      /* +0x6D0 */
@@ -66,6 +76,6 @@ typedef struct gplayer {
 YA(coll, 0xa0); YA(stats, 0xd4); YA(flags16c, 0x16c); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(unk_380, 0x390); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
 YA(col_to, 0x3e4); YA(col_k, 0x3fc); YA(col_hold, 0x404); YA(heading, 0x420); YA(yaw, 0x42c); YA(vy, 0x448);
 YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(unk_748, 0x748); YA(spr, 0x8b0);
-YA(unk_6ac, 0x6ac); YA(unk_6d0, 0x6d0); YA(unk_6e0, 0x6e0); YA(unk_7ec, 0x7ec);
+YA(unk_408, 0x43c); YA(walk_to, 0x470); YA(unk_448, 0x47c); YA(unk_58e, 0x5c6); YA(spawn, 0x5fc); YA(unk_6ac, 0x6ac); YA(unk_6d0, 0x6d0); YA(unk_6e0, 0x6e0); YA(unk_7ec, 0x7ec);
 #undef YA
 #endif
