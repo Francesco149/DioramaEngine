@@ -2,6 +2,7 @@
  * register values kept long double; qword constants are the doubles of floats (hex floats, .rdata VAs noted), dword ones
  * floats. Each compare's NaN branch is noted where it is not the plain C one. */
 #include "gplstate.h"
+#include "fild.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -348,7 +349,7 @@ void pl_attack(gplayer *a, int32_t boost)
         }
         if (plain) {
             a->unk_67c = a->unk_678;
-            a->lunge = xf32(0x1.051eb8p-3 - (long double)n * 0x1.a36e2ep-14);   /* fild (+2^32 if negative): unsigned; qword
+            a->lunge = xf32(0x1.051eb8p-3 - fild_u32(n) * 0x1.a36e2ep-14);   /* fild (+2^32 if negative): unsigned; qword
                                                                                  * 0x531190 (double)0.0001f, fsubr 0x531188 */
             a->lunge_t = 4;
             chan_motion(ch, R->combo_tab[s][n], 0);

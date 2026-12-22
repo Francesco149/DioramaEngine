@@ -5,6 +5,7 @@
  * rolls, 0x46c8d0, 0x46c7a0) — the port in locals. */
 #define DIRECTINPUT_VERSION 0x0800
 #include "gdamage.h"
+#include "fild.h"
 #include <dinput.h>
 #include <math.h>
 #include <string.h>
@@ -656,7 +657,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
     if (lift) {
         const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };
         C->float_fx(49, pos, zero, one, t->under, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
-        const float u = xf32((long double)(uint32_t)t->unk_590 * 0x1.47ae14p-7);   /* fild (unsigned); .rdata 0x531588 */
+        const float u = xf32(fild_u32((uint32_t)t->unk_590) * 0x1.47ae14p-7);   /* fild (unsigned); .rdata 0x531588 */
         float y = xf32(0x1.333334p-3L - u);                           /* fsubr .rdata 0x52fe98 (double)0.15f */
         if (who->mot_class == 3) y = xf32((long double)y + 0x1.99999ap-4);   /* .rdata 0x52fde0 (double)0.1f */
         t->vy = y;

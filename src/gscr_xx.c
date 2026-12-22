@@ -4,6 +4,7 @@
  * throw here (as gxxnew.c's). Blocks from g_sys.new_arr (rhost: retail's CRT new[]; its operator new 0x4f5c68 is a jmp to
  * the scalar one). D3DX math: the system DLL's (CLAUDE.md). */
 #include "gscr_xx.h"
+#include "fild.h"
 #include <stdio.h>
 #include <string.h>
 #include <d3dx9math.h>
@@ -73,7 +74,7 @@ void *fx_moving(int32_t id, float scale, uint32_t frames, const float *ab)
     float sc[3] = { scale, scale, scale }, rot[3];
     memcpy(rot, s_zero3, 12);
     void *fx = g_gscr_xx_calls.mv_fx(id, ab, rot, sc, 0, 0, 0, 0.0f, 1.0f, 0, 0, -1);
-    if (fx && frames > 1u) fx_move_set(fx, xf32(1.0L / (long double)frames), ab);
+    if (fx && frames > 1u) fx_move_set(fx, xf32(1.0L / fild_u32(frames)), ab);
     return fx;
 }
 
@@ -305,7 +306,7 @@ void pic_move(const char *name, const float *to, int32_t frames, int32_t linear,
     p->s = 0.0f;
     p->to[1] = to[1];
     p->rate = 1.0f;
-    if (frames) p->rate = xf32(1.0L / (long double)frames);
+    if (frames) p->rate = xf32(1.0L / fild_u32(frames));
 }
 
 /* FUN_004979a0 (stdcall): the picture's record order */

@@ -55,10 +55,10 @@ int pacer_measure(void)
         v11 = (float)x;
     } else {
         v11 = 0.0f;
-        volatile float t = (float)x;
-        s->quant_acc = t + s->quant_acc;
-        while (s->quant_acc >= q) {
-            s->quant_acc = s->quant_acc - q;
+        volatile float t = (float)x, *acc = &s->quant_acc;   /* 0x4dd155 / 0x4dd16e: every round goes through memory (a float) */
+        *acc = t + *acc;
+        while (*acc >= q) {
+            *acc = *acc - q;
             v11 = q + v11;
         }
     }

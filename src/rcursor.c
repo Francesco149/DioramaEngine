@@ -1,6 +1,7 @@
 /* rcursor.c — the mouse cursor. See rcursor.h. x87: retail's float stores forced (f32), long double between them (the
  * in-game 24-bit precision rounds each operation alike); its constants the doubles of float values (hex literals). */
 #include "rcursor.h"
+#include "fild.h"
 #include <math.h>
 #include <string.h>
 #include <d3d9.h>
@@ -36,14 +37,6 @@ rcursor_refs g_rcursor = { &rinput_idx, rinput_slots, &s_whole, &s_follow, &s_bu
 static const float cursor_uv[4] = { 0.0f, 0.0f, 0.5625f, 0.5625f };      /* .rdata 0x52fdb0 */
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
-
-/* retail's unsigned dword → x87: fild as signed, + 2^32 (flt_52DD58) when the sign bit is set */
-static inline long double fild_u32(uint32_t x)
-{
-    long double v = (int32_t)x;
-    if ((int32_t)x < 0) v += 4294967296.0f;
-    return v;
-}
 
 /* cdq; xor; sub — INT_MIN stays negative */
 static inline int32_t iabs32(uint32_t d)

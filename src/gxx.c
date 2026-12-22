@@ -1,6 +1,7 @@
 /* gxx.c — GoXx's per-sub updates. See gxx.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them
  * (each one's NaN case noted where it decides); the depth keys' ftol is __ftol2_sse (crt_ftol). */
 #include "gxx.h"
+#include "fild.h"
 #ifdef DE_GAME_YSF   /* Felghana: only the two ripples and rs_rt_restore so far (the rest with the xx areas) */
 #include "crt.h"
 #include "gmath.h"
@@ -298,7 +299,7 @@ void xx_spin_update(gxx *o)
             if (c - 1 > 50) {
                 const float base = s->scale;
                 const uint32_t m = 70u - (c - 1);
-                const float k = xf32((long double)m * 0x1.99999ap-5);   /* fild (+2^32 below 0); .rdata 0x52fea0 */
+                const float k = xf32(fild_u32(m) * 0x1.99999ap-5);   /* fild (+2^32 below 0); .rdata 0x52fea0 */
                 const float r = xf32((long double)k * (1.75L - base) + base);   /* .rdata 0x531458 1.75 */
                 o->hit_r = r;
                 o->hit_d = xf32((long double)r + r);
@@ -359,7 +360,7 @@ void xx_light_update(gxx *o)
     }
     if (!*g_gxx.follow) return;
     const uint32_t k = l->phase;
-    const float s = xf32((long double)(l->n - l->start[k]) / (long double)l->dur[k]);   /* fild (+2^32 below 0) each */
+    const float s = xf32(fild_u32(l->n - l->start[k]) / fild_u32(l->dur[k]));   /* fild (+2^32 below 0) each */
     const float *a = l->color[k], *b = l->color[k + 1];
     float c[4];
     c[0] = xf32((long double)a[0] + ((long double)b[0] - a[0]) * s);

@@ -3,6 +3,7 @@
  * float slot (each step stored, reloaded) and its half step in a register; the text object's scaled width is the aspect
  * factor (a double) × the integer width on the x87, truncated by __ftol2_sse (crt_ftol). */
 #include "gres.h"
+#include "fild.h"
 #include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
@@ -163,7 +164,7 @@ void ribbon_mesh(rvert24 *v, uint16_t *idx, uint32_t n, uint32_t color)
     v[0].v = 0.0f;
     v[1].u = 0.0f;
     v[1].v = 1.0f;
-    const float step = (float)(1.0 / (double)n);                               /* fild (unsigned fix-up 0x52dd58); fld1;
+    const float step = (float)(1.0L / fild_u32(n));                               /* fild (unsigned fix-up 0x52dd58); fld1;
                                                                                  * fdivrp; fstp float */
     float u = step;
     if (n) {

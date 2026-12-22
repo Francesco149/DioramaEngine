@@ -274,7 +274,7 @@ void rs_draw_model(rmesh_ctx *ctx, rmodel *m, const D3DMATRIX *world, uint32_t f
         const rsubmesh *s = &m->subs[i];
         rmaterial *mt = &ctx->materials[s->mat];
         if (mt->flags & 0x10) continue;
-        float a = ctx->alpha * m->alpha * mt->alpha;
+        volatile float a = ctx->alpha * m->alpha * mt->alpha;   /* 0x4e4baf: through memory */
         if (a == 0) continue;
         drawrec_mesh *r;
         if (mt->flags & 4) {

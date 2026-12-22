@@ -6,6 +6,7 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "rgoxx.h"
+#include "fild.h"
 #include "rstate.h"
 #include "rxform.h"
 #include "rview.h"
@@ -215,14 +216,6 @@ RETAIL_GLOBAL(0x534ad8, const flare_sprite, goxx_flare_tab, [19]) = {
 
 /* fstp dword (+ fld dword): rounded to float through memory */
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
-
-/* retail's unsigned dword → x87: fild as signed, + 2^32 (flt_52DD58) when the sign bit is set */
-static inline long double fild_u32(uint32_t x)
-{
-    long double v = (int32_t)x;
-    if ((int32_t)x < 0) v += 4294967296.0f;
-    return v;
-}
 
 /* the table square root on the float's bits (0x403960..0x403998; inlined at 0x4a5710..0x4a5744 and
  * 0x4a5a98..0x4a5acc): t[e] | base[i] + ((low 15 bits × slope[i]) >> 17), i = bits >> 15 & 0x1ff, e = bits >> 23;

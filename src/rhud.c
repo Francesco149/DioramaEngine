@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "gmath.h"
+#include "fild.h"
 #include "rhud.h"
 #include "rsprite.h"
 #include "rstate.h"
@@ -478,7 +479,7 @@ void banner_draw(void *rec, rbanner *b)
     uint32_t col = 0xFFFFFFFFu;
     const uint32_t n = b->count;
     if (n <= 45) col = rs_alpha_factor((float)((double)n / 45.0));
-    else if (n >= 105) col = rs_alpha_factor((float)((double)(uint32_t)(150 - n) / 45.0));
+    else if (n >= 105) col = rs_alpha_factor((float)(fild_u32((uint32_t)(150 - n)) / 45.0));
     rtlvert1 q[4] = {
         { x0, y0, 0.0f, 1.0f, col, 0.0f, 0.0f },
         { x0, y1, 0.0f, 1.0f, col, 0.0f, 1.0f },
