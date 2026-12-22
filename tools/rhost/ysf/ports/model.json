@@ -48,26 +48,6 @@
   "random_bits": {"va": "0x5237e0", "args": [], "call": "random_bits(11, 21)"}
  },
  "binds": {
-  "g_gdamage.players": "own",
-  "g_gdamage.crit_tab": "own",
-  "g_gdamage.no_crit": "own",
-  "g_gdamage.hurt": "own",
-  "g_gdamage.dmg_mul": "own",
-  "g_gdamage.hits": "own",
-  "g_gdamage.boss_on": "own",
-  "g_gdamage.kinds": "own",
-  "g_gdamage.blood": "own",
-  "g_gdamage.crit_once": "own",
-  "g_gdamage.crit_rgb": "own",
-  "g_gdamage.critical": "own",
-  "g_gdamage.gauge": "own",
-  "g_gdamage.full": "own",
-  "g_gdamage.boost_fx": "own",
-  "g_gdamage.at_once": "own",
-  "g_gdamage.at": "own",
-  "g_gdamage.cue": "own",
-  "g_gdamage.pad_on": "own",
-  "g_gdamage.fx_on": "own",
   "g_mdl.file_vt": "0x554cc4",
   "g_mdl_calls.ctx_alloc": "0x531988",
   "g_mdl_calls.nodes_alloc": "0x531988",
@@ -105,8 +85,7 @@
   "g_gres_col_calls.cl_parse": "own",
   "g_gres_col_calls.cp_delete": "0x52f0b2",
   "g_gres_col_calls.cp_tree_new": "0x52fee5",
-  "g_gres_col_calls.cp_root_new": "0x52fee5",
-  "g_gdamage.pad_fx": "0x601af0"
+  "g_gres_col_calls.cp_root_new": "0x52fee5"
  },
  "calls": {
   "0x523ccb": "the CRT's _aligned_malloc (g_mdl_calls)",

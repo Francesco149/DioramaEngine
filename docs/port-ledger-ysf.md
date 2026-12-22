@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**918 game functions / 278,890 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (22.87% of bytes); + 0 library functions; 916 with a row.
+**944 game functions / 296,084 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (24.28% of bytes); + 0 library functions; 942 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -418,7 +418,33 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d520` | `obj_dec_counts_42D520` | 47 | game | `textsub`: `obj_dec_counts` | src/gupdate.c |
 | `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
+| `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
+| `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
+| `0x47a1e0` | `sub_47A1E0` | 172 | game | `damage`: `dmg_text` | src/gdamage.c |
+| `0x47a290` | `sub_47A290` | 247 | game | `damage`: `hp_hud` | src/ysf/damage.c |
+| `0x47a390` | `hp_add_47A390` | 148 | game | `damage`: `hp_add` | src/gdamage.c |
+| `0x47a430` | `emel_add_47A430` | 56 | game | `damage`: `emel_add` | src/genemy_c.c |
+| `0x47a470` | `gold_add_47A470` | 69 | game | `damage`: `gold_add` | src/genemy_c.c |
+| `0x47a4c0` | `sub_47A4C0` | 242 | game | `damage`: `yexp_by_level` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47a5c0` | `sub_47A5C0` | 105 | game | `damage`: `ygold_scaled` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47a630` | `exp_award_47A630` | 157 | game | `damage`: `exp_award` | src/ysf/damage.c |
+| `0x47a6d0` | `boss_award_47A6D0` | 99 | game | `damage`: `yboss_award` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47a740` | `sub_47A740` | 471 | game | `damage`: `ydmg_roll` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47a920` | `sub_47A920` | 498 | game | `damage`: `ydmg_player` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47ab20` | `sub_47AB20` | 326 | game | `damage`: `ydmg_ally` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47ac70` | `contact_seen_47AC70` | 102 | game | `damage`: `contact_seen` | src/gactpush.c |
+| `0x47ace0` | `sweat_47ACE0` | 168 | game | `damage`: `sweat` | src/ysf/damage.c |
+| `0x47ad90` | `sub_47AD90` | 214 | game | `damage`: `dmg_number` | src/gdamage.c |
+| `0x47ae70` | `hit_flag_47AE70` | 82 | game | `damage`: `yhit_flag` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47aed0` | `sub_47AED0` | 3302 | game | `damage`: `hit_object` | src/ysf/damage.c |
+| `0x47bc00` | `sub_47BC00` | 114 | game | `damage`: `hit_actor` | src/ysf/damage.c |
+| `0x47bc80` | `sub_47BC80` | 5783 | game | `damage`: `hurt_actor` | src/ysf/damage.c |
+| `0x47d350` | `sub_47D350` | 2109 | game | `damage`: `hurt_player` | src/ysf/damage.c |
+| `0x47db90` | `hit_player_47DB90` | 255 | game | `damage`: `hit_player` | src/ysf/damage.c |
+| `0x47dc90` | `sub_47DC90` | 1155 | game | `damage`: `hit_test` | src/ysf/damage.c |
+| `0x47e160` | `sub_47E160` | 57 | game | `damage`: `ycom_pair_free` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47e1a0` | `sub_47E1A0` | 175 | game | `damage`: `yobj2_new` | src/ysf/damage.c, src/ysf/damage.h |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
 | `0x4b5170` | `particle_new_4B5170` | 134 | game | `effect`: `particle_new` | src/geffect.c |

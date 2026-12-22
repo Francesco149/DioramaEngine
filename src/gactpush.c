@@ -8,9 +8,11 @@
 #include "gmath.h"
 #include "rtext.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only the volumes' test and the contact list so far */
 static int32_t s_party;
 static gplayer *s_players[3];
 gactpush_refs g_gactpush = { &s_party, s_players, g_cos256 };
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -60,7 +62,7 @@ static int pair_hit(const gcoll *p, const gcoll *q, float dx, float dy, float dz
     return e2 >= d2;                                                   /* fcompp e², d2: `test ah, 1; je` hit */
 }
 
-/* FUN_0046c450: the first overlapping node pair of chains a × b (a's nodes outer, b's inner; pair_hit): its depth, the
+/* FUN_0046c450 / YSF_00479ed0: the first overlapping node pair of chains a × b (a's nodes outer, b's inner; pair_hit): its depth, the
  * angle atan2(dz, dx) from a's node to b's, 1; none: depth FLT_MAX, 0 (a and b stored either way) */
 int32_t coll_test(gcoll_hit *out, const gcoll *a, const gcoll *b)
 {
@@ -84,7 +86,7 @@ int32_t coll_test(gcoll_hit *out, const gcoll *a, const gcoll *b)
     return 0;
 }
 
-/* FUN_0046ca80: the actor's contact list holds c's id in a tagged slot: 1; else c's id and tag go into the first untagged
+/* FUN_0046ca80 / YSF_0047ac70: the actor's contact list holds c's id in a tagged slot: 1; else c's id and tag go into the first untagged
  * slot (none: dropped), 0. `other` is unread (0x44c4b0 passes the actor's own volume as c) */
 uint8_t contact_seen(gplayer *a, const void *other, const gcoll *c)
 {
@@ -103,6 +105,7 @@ uint8_t contact_seen(gplayer *a, const void *other, const gcoll *c)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* every GoBase's volume at +0xA0 */
 static inline gcoll *coll_of(void *o) { return (gcoll *)((uint8_t *)o + 0xa0); }
 
@@ -221,3 +224,4 @@ void act_push(gplayer *a)
             if (p && b8->part_on[k] && touches(a, p, coll_of(p), &ang)) push_back_tab(a, ang);
         }
 }
+#endif

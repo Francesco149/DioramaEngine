@@ -35,7 +35,7 @@ typedef struct ygstats_calls {            /* the unported callees */
     void (*fx_place)(void *fx, const float *a, const float *b, const float *c);    /* 0x411890 */
     void (*fx_start)(void *fx, const void *stats, int32_t id, int32_t a, int32_t layer);   /* 0x4117d0 */
     void (*fx_attach)(void *fx, const void *m, const float *a, const float *b, const float *c, int32_t d);   /* 0x4119f0 */
-    void (*heal)(float v);                                                         /* 0x47a390 */
+    uint8_t (*heal)(float v);                                                      /* 0x47a390 */
     void (*hp_hud)(void);                                                          /* 0x47a290 */
 } ygstats_calls;
 extern ygstats_calls g_ygstats_calls;

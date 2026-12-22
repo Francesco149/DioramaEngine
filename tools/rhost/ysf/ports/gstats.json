@@ -19,6 +19,8 @@
   "g_ygstats_calls.fx_place": "port:yfx_place",
   "g_ygstats_calls.fx_start": "port:yfx_setup",
   "g_ygstats_calls.fx_attach": "port:yfx_attach_v",
+  "g_ygstats_calls.hp_hud": "port:hp_hud",
+  "g_ygstats_calls.heal": "port:hp_add",
   "g_ps": "0x5c42e4",
   "g_ps_items": "0x5c8a08",
   "g_ps_update.curve": "0x594600",
@@ -49,9 +51,7 @@
   "g_ygstats_calls.ach_get": {"site": "0x4141b5", "in": "0x414170", "off": "8:0x8", "to": "0x502560", "args": ["s0", "s1"]},
   "g_ygstats_calls.ach_level": {"site": "0x414c6a", "in": "0x414b10", "off": "64:0x104", "to": "0x503600", "args": ["esi"]},
   "g_ygstats_calls.popup_new": {"site": "0x414c89", "in": "0x414b10", "off": "64:0x104", "to": "0x4b5680", "args": ["s0"]},
-  "g_ygstats_calls.popup_set": {"site": "0x414eac", "in": "0x414b10", "off": "64:0x104", "to": "0x4b57b0", "args": ["esi", "edx", "s0", "s1"]},
-  "g_ygstats_calls.heal": {"site": "0x415125", "in": "0x414b10", "off": "64:0x104", "to": "0x47a390", "args": ["s0"]},
-  "g_ygstats_calls.hp_hud": {"site": "0x415161", "in": "0x414b10", "off": "64:0x104", "to": "0x47a290", "args": []}
+  "g_ygstats_calls.popup_set": {"site": "0x414eac", "in": "0x414b10", "off": "64:0x104", "to": "0x4b57b0", "args": ["esi", "edx", "s0", "s1"]}
  },
  "calls": {
   "0x4141d2": "as 0x4141b5, the next name: the same member",

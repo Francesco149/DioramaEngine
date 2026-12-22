@@ -193,6 +193,8 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - A C file whose head is another area's: `#ifdef DE_GAME_YSF` refs only `#else` … `#endif` (`gmovie.c`: the image views alone).
 - `git commit -- <paths>` leaves the hook's regenerated ledgers out: name `docs/STATUS.md docs/port-*.md` too.
 - The twins' names of the three region managers are shifted: 0x41f4b0 makes the entries (0x5c410c), 0x41fdf0 the fog (0x5c40b8), 0x41df00 the cameras (0x5c4008).
+- `fst a; fstp b; fstp c` of one constant: the third store takes what lay *under* it (0x47c13a: a "white" of 255, 255, 0). Count the pops.
+- The attacker of a hit (`ghit_src`) is 8 bytes later from the volume on in Felghana, its STR at +0xE4 (`gplayer.stats`), not at `ghit_src.str`.
 - `rep movsd` in a leaf that takes one register: see which of ESI / EDI it becomes before naming it a read (0x41de80 writes the input slot).
 - A flag of the host's display (`0x59613c`, the 32-bit back buffer) can differ between two farm runs with the same pure hash: a branch on it may be proven by luck. Read both arms.
 - Git's pre-commit runs the host suite when C changed (1–2 min): give the tool call a longer timeout.

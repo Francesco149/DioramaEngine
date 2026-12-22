@@ -29,6 +29,7 @@
 #include "rtext.h"
 #include "retail_data.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: hp_add and the popups; the rest is src/ysf/damage.c */
 static gplayer *s_players[3];
 static const int32_t s_crit_tab[4] = { 0, 2, 5, 0 };              /* .data 0x567ebc */
 static int32_t s_no_crit, s_hurt, s_hits, s_boss_on, s_full[4], s_cue = -1;
@@ -55,8 +56,14 @@ gdamage_calls g_gdamage_calls = {
     popup_new, popup_set, popup_new, popup_set, xx_dust, no_phit,
 };
 
+#else
+gdamage_refs g_gdamage;
+gdamage_calls g_gdamage_calls;
+#endif
+
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF
 #define C066 0x1.51eb86p-1                /* .rdata 0x531650 (double)0.66f */
 #define C098 0x1.f5c29p-1                 /* .rdata 0x531648 (double)0.98f */
 #define C2292 0x1.6eb852p+4               /* .rdata 0x531640 (double)22.92f */
@@ -186,7 +193,8 @@ float exp_award(float exp, int32_t plv, int32_t tlv)
     return f;
 }
 
-/* FUN_0046c7a0: pstate's HP += d (d below 0: the hurt flag), at most the max (NaN kept), else at least 0; unchanged (fucompp,
+#endif
+/* FUN_0046c7a0 / YSF_0047a390: pstate's HP += d (d below 0: the hurt flag), at most the max (NaN kept), else at least 0; unchanged (fucompp,
  * ordered): AL 0; else the player's copy (stats.hp) gets the MAX HP (retail stores the max it loaded, not the new HP) and
  * AL 1 */
 uint8_t hp_add(float d)
@@ -204,6 +212,7 @@ uint8_t hp_add(float d)
     return 1;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0046c760: the HUD's main object owned by the player with pstate's HP and max (flags 6); no player: off */
 void hp_hud(void)
 {
@@ -282,7 +291,8 @@ void pad_cue(int32_t k)
     *g_gdamage.cue = k;
 }
 
-/* FUN_0046cc50: a popup text s in rgb over t (its position, 0.75 up: .rdata 0x52f928), scale 0.75 (.rdata 0x52dd54) */
+#endif
+/* FUN_0046cc50 / YSF_0047a1e0 (the colour always 0xffaa00): a popup text s in rgb over t (its position, 0.75 up: .rdata 0x52f928), scale 0.75 (.rdata 0x52dd54) */
 void dmg_text(ghit_tgt *t, const char *s, int32_t rgb)
 {
     void *o = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);              /* 0x42eb20 */
@@ -299,7 +309,7 @@ void dmg_text(ghit_tgt *t, const char *s, int32_t rgb)
     g_gdamage_calls.text_set(o, 0, s, (uint32_t)rgb, 0.75f);
 }
 
-/* FUN_0046cd10: the damage number v (below 1: 0; _itoa base 10) in rgb at `at` 0.5 up (.rdata 0x52dab8), scale 1 */
+/* FUN_0046cd10 / YSF_0047ad90: the damage number v (below 1: 0; _itoa base 10) in rgb at `at` 0.5 up (.rdata 0x52dab8), scale 1 */
 void dmg_number(int32_t v, const float *at, int32_t rgb)
 {
     void *o = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);              /* 0x42eb20 */
@@ -321,6 +331,7 @@ void dmg_number(int32_t v, const float *at, int32_t rgb)
     g_gdamage_calls.num_set(o, 0, buf, (uint32_t)rgb, 1.0f);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0048fb20: a particle's own hit (0x42a260 on its +0x160 with it, a, b, c): started — +0x250 0, its hit tests (+0x150)
  * 0, 1; else 0 */
 int32_t particle_hit(void *o, int32_t a, const void *b, const void *c)
@@ -751,3 +762,4 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
     if (a->cls == 14) C->act_phit(a, 0, t, NULL);
     return 1;
 }
+#endif

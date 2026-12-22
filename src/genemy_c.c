@@ -280,16 +280,28 @@ done:
     a->stats.hp = xf32(a->stats.max_hp);
 }
 
-/* FUN_0046c840 (cdecl; AL): Emel += d (wrapping), clamped to 0..999999 (999999 or more: 999999); AL: it changed */
+#endif
+#ifdef DE_GAME_YSF
+#define EMEL_AT ((int32_t *)(void *)((uint8_t *)g_ps + 0x13ac))   /* 0x5c5690 */
+#define EMEL_MAX 9999
+#define GOLD_AT (&g_ps->stats.gold)
+#define GOLD_PL (*g_ps_update.player)
+#else
+#define EMEL_AT g_genemy_c.emel
+#define EMEL_MAX 999999
+#define GOLD_AT g_genemy_c.gold
+#define GOLD_PL g_genemy_c.players[0]
+#endif
+/* FUN_0046c840 / YSF_0047a430 (at most 9999 there) (cdecl; AL): Emel += d (wrapping), clamped to 0..999999 (999999 or more: 999999); AL: it changed */
 uint8_t emel_add(int32_t d)
 {
-    int32_t *e = g_genemy_c.emel;
+    int32_t *e = EMEL_AT;
     const int32_t old = *e;
     int32_t v = (int32_t)((uint32_t)old + (uint32_t)d);
     *e = v;
-    if (v >= 999999) {
-        *e = 999999;
-        return old != 999999;
+    if (v >= EMEL_MAX) {
+        *e = EMEL_MAX;
+        return old != EMEL_MAX;
     }
     if (v < 0) {
         v = 0;
@@ -298,10 +310,10 @@ uint8_t emel_add(int32_t d)
     return old != v;
 }
 
-/* FUN_0046c880 (cdecl; AL): gold += d (wrapping), clamped to 0..999999; changed: the player's copy (stats.gold) too, AL 1 */
+/* FUN_0046c880 / YSF_0047a470 (cdecl; AL): gold += d (wrapping), clamped to 0..999999; changed: the player's copy (stats.gold) too, AL 1 */
 uint8_t gold_add(int32_t d)
 {
-    int32_t *g = g_genemy_c.gold;
+    int32_t *g = GOLD_AT;
     const int32_t old = *g;
     int32_t v = (int32_t)((uint32_t)old + (uint32_t)d);
     *g = v;
@@ -313,10 +325,12 @@ uint8_t gold_add(int32_t d)
         *g = v;
     }
     if (old == v) return 0;
-    gplayer *p = g_genemy_c.players[0];
+    gplayer *p = GOLD_PL;
     if (p) p->stats.gold = v;
     return 1;
 }
+
+#ifndef DE_GAME_YSF
 
 /* FUN_004286d0 (cdecl): every live effect (pool order; the list and count read once) not dead (+0x11 0) and owned by m
  * (+0x160: the matrix it follows) or marked +0x1CC 1 gets +0x194 1 (rfx.h geffect.check: its end runs) */

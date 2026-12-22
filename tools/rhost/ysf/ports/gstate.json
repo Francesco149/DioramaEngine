@@ -37,6 +37,8 @@
   "g_ygstate_calls.fx_new": "port:yfx_new",
   "g_ygstate_calls.fx_place": "port:yfx_place",
   "g_ygstate_calls.fx_start": "port:yfx_setup",
+  "g_ygstate_calls.hp_hud": "port:hp_hud",
+  "g_ygstate_calls.hp_add": "port:hp_add",
   "g_ygtabs_calls.text_subst": "port:ytextsub_load",
   "g_ygtabs_calls.effects_sl2": "port:ytrails_load",
   "g_ygtabs_calls.menu_font": "port:menu_font_init",
@@ -102,9 +104,7 @@
   "g_ygtabs_calls.map_go": {"site": "0x42abba", "in": "0x42a870", "off": "0x124", "to": "0x421e70", "args": ["edi", "s0"]},
   "g_ygtabs_calls.objs_reset": {"site": "0x42abeb", "in": "0x42abe0", "off": "0x4", "to": "0x41bf70", "args": []},
   "g_ygstate_calls.popup_new": {"site": "0x42b1e9", "in": "0x42b190", "off": "8:0x18c", "to": "0x4b5680", "args": ["s0"]},
-  "g_ygstate_calls.hp_add": {"site": "0x42b380", "in": "0x42b190", "off": "8:0x18c", "to": "0x47a390", "args": ["s0"]},
   "g_ygstate_calls.script": {"site": "0x42b870", "in": "0x42b190", "off": "8:0x19c", "to": "0x424a20", "args": ["s0", "s1", "s2", "s3", "s4"]},
-  "g_ygstate_calls.hp_hud": {"site": "0x42b8bc", "in": "0x42b190", "off": "8:0x18c", "to": "0x47a290", "args": []},
   "g_ygstate_calls.popup_set": {"site": "0x42b91a", "in": "0x42b190", "off": "8:0x18c", "to": "0x4b57b0", "args": ["esi", "edx", "s0", "s1"]}
  },
  "calls": {
