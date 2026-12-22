@@ -218,7 +218,9 @@ def scen(a):
     if a.repeat > 1:   # the determinism gate: every run N times (NAME, NAME~2, …), compared with the first below
         runs = [(n if i == 1 else f"{n}~{i}", *rest) for n, *rest in runs for i in range(1, a.repeat + 1)]
         names = [r[0] for r in runs]
-    hooks = ",".join("replace:" + h for h in rhost.standalone_hooks()) if a.ed == "dx9" else ""
+    hooks = ",".join("replace:" + h for h in rhost.standalone_hooks()) if a.ed == "dx9" else "replace:*"
+    if a.ed == "ysf" and a.standalone:
+        sys.exit("farm: Felghana has no standalone yet (--hybrid)")
     modes = [("pure", None)] if not (a.hybrid or a.standalone) else [("standalone" if a.standalone else "hybrid", hooks)]
     if a.compare and modes[0][0] != "pure":
         modes.insert(0, ("pure", None))
