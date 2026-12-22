@@ -116,7 +116,10 @@ typedef struct fobj {
     void **vtbl;
     uint32_t ref;              /* the public count (child surfaces forward theirs to the container) */
     uint32_t bind;             /* device bindings holding it (the object outlives a 0 public count while bound) */
-    uint16_t kind, dead;       /* dead: public count reached 0 (memory goes when bind is 0 too) */
+    uint16_t kind;
+    uint8_t dead;              /* public count reached 0 (memory goes when bind is 0 too) */
+    uint8_t implicit;          /* the device's own (swap chain + back buffer, auto depth-stencil): public count 0 while retail
+                                  holds none, and 0 does not end it — only the device replacing it (Reset) */
     uint32_t px;               /* the proxy (rh_d3dpx.c: index + 1) — the real → proxy map, kept in the object */
     struct fobj *container;    /* level surface → its texture; back buffer → its swap chain */
 } fobj_t;
@@ -163,6 +166,8 @@ static void obj_destroy(fobj_t *o);
 static void obj_maybe_free(fobj_t *o) { if (o->dead && !o->bind) obj_destroy(o); }
 static void obj_bind(fobj_t *o) { if (o) o->bind++; }
 static void obj_unbind(fobj_t *o) { if (o && o->bind) { o->bind--; obj_maybe_free(o); } }
+static void obj_implicit(fobj_t *o) { o->implicit = 1; o->ref = 0; }   /* measured: a real device's Release → 0 */
+static void obj_drop(fobj_t *o) { o->implicit = 0; o->dead = !o->ref; obj_unbind(o); }
 /* the object a child counts through */
 static fobj_t *owner(fobj_t *o) { return o->container ? o->container : o; }
 
@@ -172,7 +177,7 @@ static ULONG WINAPI f_Release(fobj_t *o)
     o = owner(o);
     if (!o->ref) { rh_log("dev: Release of a released %s (f%u)\n", KNAME[o->kind], g_frame); return 0; }
     ULONG n = --o->ref;
-    if (!n) { o->dead = 1; obj_maybe_free(o); }
+    if (!n && !o->implicit) { o->dead = 1; obj_maybe_free(o); }
     return n;
 }
 static const GUID *const IIDK[K_N] = { &IID_IDirect3DDevice9, &IID_IDirect3DSwapChain9, &IID_IDirect3DTexture9, &IID_IDirect3DCubeTexture9,
@@ -322,22 +327,23 @@ static void dev_set_backbuffer(fdev_t *v, D3DPRESENT_PARAMETERS *pp)
     if (!pp->BackBufferHeight) pp->BackBufferHeight = 480;
     if (pp->BackBufferFormat == D3DFMT_UNKNOWN) pp->BackBufferFormat = D3DFMT_X8R8G8B8;
     if (!pp->BackBufferCount) pp->BackBufferCount = 1;
-    if (v->swap) { obj_unbind(&v->swap->h); f_Release(&v->swap->h); }
+    for (int i = 0; i < 4; i++) { obj_unbind((fobj_t *)v->rt[i]); v->rt[i] = NULL; }   /* before their owners go */
+    obj_unbind((fobj_t *)v->ds);
+    v->ds = NULL;
+    if (v->swap) obj_drop(&v->swap->h);
     fswap_t *w = dev_alloc(sizeof *w);
     obj_init(&w->h, K_SWAP);
     w->dev = v; w->pp = *pp;
     w->bb = surf_new(pp->BackBufferFormat, pp->BackBufferWidth, pp->BackBufferHeight, D3DRTYPE_SURFACE, D3DUSAGE_RENDERTARGET,
                      D3DPOOL_DEFAULT, pp->MultiSampleType, pp->MultiSampleQuality);
     w->bb->h.container = &w->h;
-    v->swap = w; obj_bind(&w->h);
-    if (v->ds_auto) { obj_unbind(&v->ds_auto->h); f_Release(&v->ds_auto->h); v->ds_auto = NULL; }
+    v->swap = w; obj_implicit(&w->h); obj_bind(&w->h);
+    if (v->ds_auto) { obj_drop(&v->ds_auto->h); v->ds_auto = NULL; }
     if (pp->EnableAutoDepthStencil) {
         v->ds_auto = surf_new(pp->AutoDepthStencilFormat, pp->BackBufferWidth, pp->BackBufferHeight, D3DRTYPE_SURFACE, D3DUSAGE_DEPTHSTENCIL,
                               D3DPOOL_DEFAULT, pp->MultiSampleType, pp->MultiSampleQuality);
-        obj_bind(&v->ds_auto->h);
+        obj_implicit(&v->ds_auto->h); obj_bind(&v->ds_auto->h);
     }
-    for (int i = 0; i < 4; i++) { obj_unbind((fobj_t *)v->rt[i]); v->rt[i] = NULL; }
-    obj_unbind((fobj_t *)v->ds);
     v->rt[0] = w->bb; obj_bind(&w->bb->h);
     v->ds = v->ds_auto; obj_bind((fobj_t *)v->ds);
     v->vp.X = v->vp.Y = 0; v->vp.Width = pp->BackBufferWidth; v->vp.Height = pp->BackBufferHeight; v->vp.MinZ = 0; v->vp.MaxZ = 1;
