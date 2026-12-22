@@ -307,8 +307,8 @@ def check_fn(f, m, facts, err, note):
     for r in t["args"]:
         if r not in used and r not in f.not_args:
             say(f"retail reads {r} as an argument, the row does not place it (\"args\"; not one? \"not_args\": {{\"{r}\": \"why\"}})")
-    for r in sorted(used - set(t["args"])):
-        say(f"the row takes {r}, retail never reads it before writing it")
+    for r in sorted(used - set(t["args"]) - set(f.not_args)):
+        say(f"the row takes {r}, retail never reads it before writing it (it does? \"not_args\": {{\"{r}\": \"where\"}})")
     if f.nstk < t["nstk"]:
         say(f"retail reads {t['nstk']} stack dwords, the row has {f.nstk}")
     elif f.nstk > t["nstk"]:
