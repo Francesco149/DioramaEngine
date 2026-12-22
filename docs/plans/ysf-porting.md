@@ -126,6 +126,12 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - D3D / DirectSound methods need no gate (`COM+0x…` in `rows`). `--only` of `shadow` / `hybrid` picks scenarios, not functions.
 - A global whose file is not in the build yet: `src/ysf/later.c` (weak symbols do not link on PE). Bring the file → take its line out.
 - `tools/job run` puts the cap on itself: no `tools/cap` inside it (`Unit … already loaded`).
+- A register that is both read and pushed at once: IDA's / `rows`' order says nothing (0x50c070: EAX is the *key*, the object is `s0`; swapped, the port read a string as a
+  pointer and the run ended at frame 0, `exception c0000005 at eip …` in `rhost.log`; `i686-w64-mingw32-nm -n build/rhost-ysf/rhost.exe` names the function).
+- `static` members the registry must call: `GI_LOCAL` in `ginifile.c` (empty under `DE_GAME_YSF`, `static` in Ys VI: same object), prototypes under `#ifdef` in the header.
+- `"own"` keeps the C default: right for a view of a ported class (`GFILE_VIEW`), wrong for `malloc` / `free` defaults (retail's 0x52fee5 / 0x52f0b2) and in files whose
+  defaults are cut out (`g_gboot_calls`: NULL). `port:fn` needs the exact C type.
+- VC9 vector inserts / erases return checked iterators (`{proxy, element}`) through an out-pointer: adapters in `src/ysf/ini.c`, the shared C underneath.
 - `pairs.txt` counts register renames as differences in LTCG code: `far` with a small body is often the same C.
 - One VA, two C functions (`xf_snap` = `rt_snap`, `drawrec_mesh_put` = `rs_rec_mesh`): before writing a small `YSF_`-only helper look for its body in the Ys VI file
   its callers come from; `portreg` refuses the second row only when both have one.

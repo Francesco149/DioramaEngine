@@ -630,7 +630,8 @@ int32_t kbd_open(HWND hwnd, uint8_t exclusive)
     return 0;
 }
 
-/* FUN_004d3e60: the key config, the mouse / stick modes, the window, the swapped buttons, the double tap, 0x5db124, the
+#endif
+/* FUN_004d3e60 / YSF_0050d8d0: the key config, the mouse / stick modes, the window, the swapped buttons, the double tap, 0x5db124, the
  * stick's dead zone, 0x5db21c (the input block's floats: fld; fadd st0; fmul 65536.0 (double); _ftol2) */
 int32_t input_config(const gb_incfg *cfg, uint8_t windowed, HWND hwnd)
 {
@@ -647,7 +648,7 @@ int32_t input_config(const gb_incfg *cfg, uint8_t windowed, HWND hwnd)
     return 0;
 }
 
-/* FUN_004d3b30: the dead zone clamped to 0.2f..1 (compared as the double of 0.2f, .rdata 0x52feb8; a NaN kept), ×1024
+/* FUN_004d3b30 / YSF_0050d970: the dead zone clamped to 0.2f..1 (compared as the double of 0.2f, .rdata 0x52feb8; a NaN kept), ×1024
  * truncated (dz2 its square, dz the float), dz_scale = 1 / (1024 − dz) (1 when that is 0) */
 void stick_deadzone(float zone)
 {
@@ -661,8 +662,6 @@ void stick_deadzone(float zone)
     const float rem = f32(1024.0L - *dz);
     if (rem != 0.0f) *dzs = f32(1.0L / rem);
 }
-
-#endif
 
 /* FUN_004dcb10 / YSF_00519720: the vector — its container proxy (operator new(4) → this; NULL when that fails), empty */
 void rc_list_init(rc_list *l)

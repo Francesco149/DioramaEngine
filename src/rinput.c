@@ -27,19 +27,23 @@ static float s_dz, s_dz_scale, s_ang_tab[13];
 rinput_refs g_rinput = { &rinput_idx, rinput_slots, s_dev, &s_kbd, &s_mouse, &s_pad, &s_pad_on, s_org, &s_half_w, s_client, &s_wheel,
                          &s_swap_btn, s_bind, &s_dir_mem, &s_dz2, &s_dz, &s_dz_scale, &s_digital, s_ang_tab, &s_ang_guard,
                          &s_mouse_fixed, &s_dtap_n, &s_dtap_max, s_press_t, &s_rep_n };
+#ifndef DE_GAME_YSF   /* Felghana: the poll itself (0x50dae0, 0x50da00) not yet */
 rinput_calls g_rinput_calls = { input_devices, stick_angle };
+#endif
 
 const int8_t input_bind_base[3] = { 0, 20, 28 }, input_bind_n[3] = { 11, 8, 6 };
 const uint8_t stick_oct[8] = { 2, 3, 1, 5, 4, 0xc, 8, 0xa };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF
 /* FUN_004d3e40: fld the float, fsin (st0 at full precision) */
 long double input_fsin(float x) { return x87_fsin(x); }
 /* FUN_004d3e50: fld the float, fcos */
 long double input_fcos(float x) { return x87_fcos(x); }
 
-/* FUN_004d0890: the mouse's DIMOUSESTATE; lost or not acquired: zeroed, Acquire, once more if that succeeds */
+#endif
+/* FUN_004d0890 / YSF_0050edf0: the mouse's DIMOUSESTATE; lost or not acquired: zeroed, Acquire, once more if that succeeds */
 void input_mouse(void *buf)
 {
     IDirectInputDevice8A *m = (IDirectInputDevice8A *)*g_rinput.mouse;
@@ -50,7 +54,7 @@ void input_mouse(void *buf)
     IDirectInputDevice8_GetDeviceState(m, 16, buf);
 }
 
-/* FUN_004d08e0: the keyboard's 256 bytes alike */
+/* FUN_004d08e0 / YSF_0050ee40: the keyboard's 256 bytes alike */
 void input_kbd(void *buf)
 {
     IDirectInputDevice8A *k = (IDirectInputDevice8A *)*g_rinput.kbd;
@@ -61,7 +65,7 @@ void input_kbd(void *buf)
     IDirectInputDevice8_GetDeviceState(k, 0x100, buf);
 }
 
-/* FUN_004d0940: the pad: Poll — lost: Acquire and Poll again, either failing returns (the state unread; other failures
+/* FUN_004d0940 / YSF_0050eea0: the pad: Poll — lost: Acquire and Poll again, either failing returns (the state unread; other failures
  * read it anyway) —, then its DIJOYSTATE as the keyboard's (the device pointer re-read for each call) */
 void input_pad(void *buf)
 {
@@ -81,7 +85,7 @@ void input_pad(void *buf)
     IDirectInputDevice8_GetDeviceState(p, 0x50, buf);
 }
 
-/* FUN_004d09d0: the block zeroed, then the pad, the keyboard, the mouse (each present one) */
+/* FUN_004d09d0 / YSF_0050ef30: the block zeroed, then the pad, the keyboard, the mouse (each present one) */
 void input_devices(rin_dev *d)
 {
     memset(d, 0, sizeof *d);                              /* _memset 0x4f6a50 */
@@ -90,6 +94,7 @@ void input_devices(rin_dev *d)
     if (*g_rinput.mouse) input_mouse(&d->m_x);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004d3f00 (cdecl; also from 0x4352c0): the magnitude — the table root (rgoxx.h) of (x·wx)² + (y·wy)², / 1024 —, the
  * angle atan2(−y, x) and its octant's dir; stored mag, angle, dir in that order */
 void stick_angle(float *angle, float *mag, int32_t *dir, float x, float y, float wx, float wy)
@@ -376,3 +381,4 @@ void *input_lag_reset(void)
     *g_rinput.rep_n = 0;
     return r;
 }
+#endif

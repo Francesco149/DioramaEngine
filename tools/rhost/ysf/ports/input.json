@@ -1,0 +1,40 @@
+{
+ "title": "DirectInput: the devices' states, the input config, the stick's dead zone",
+ "sources": ["rinput"],
+ "headers": ["rinput.h", "gboot.h"],
+ "functions": {
+  "input_config": {"va": "0x50d8d0", "args": ["s0"], "call": "input_config((const gb_incfg *)f->a[0], 0, *(HWND *)0x5b67c8)"},
+  "stick_deadzone": {"va": "0x50d970", "args": ["s0"]},
+  "input_mouse": {"va": "0x50edf0", "args": ["esi"]},
+  "input_kbd": {"va": "0x50ee40", "args": ["edi"]},
+  "input_pad": {"va": "0x50eea0", "args": ["edi"]},
+  "input_devices": {"va": "0x50ef30", "args": ["eax"]}
+ },
+ "binds": {
+  "g_rinput.idx": "own",
+  "g_rinput.slots": "own",
+  "g_rinput.dev": "own",
+  "g_rinput.kbd": "0x5b6798",
+  "g_rinput.mouse": "0x5b679c",
+  "g_rinput.pad": "0x5b67a4",
+  "g_rinput.pad_on": "own",
+  "g_rinput.org": "own",
+  "g_rinput.half_w": "own",
+  "g_rinput.client": "own",
+  "g_rinput.wheel": "own",
+  "g_rinput.swap_btn": "0x5960f9",
+  "g_rinput.bind": "0x5b63a0",
+  "g_rinput.dir_mem": "own",
+  "g_rinput.dz2": "0x5b6348",
+  "g_rinput.dz": "0x5b6344",
+  "g_rinput.dz_scale": "0x5b6340",
+  "g_rinput.digital": "0x5c1f7e",
+  "g_rinput.ang_tab": "own",
+  "g_rinput.ang_guard": "own",
+  "g_rinput.mouse_fixed": "0x5960fa",
+  "g_rinput.dtap_n": "own",
+  "g_rinput.dtap_max": "0x5b6338",
+  "g_rinput.press_t": "own",
+  "g_rinput.rep_n": "own"
+ }
+}
