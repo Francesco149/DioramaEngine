@@ -392,13 +392,9 @@ static void rings(gplayer *a)
         deg = 180;
     } else if (v == 2)
         n = 12;
-    /* the fild'ed counts kept opaque: on a path where gcc knows n / deg / v (v == 1: 9, 180) it would fold the division and
-     * the product at compile time in full precision — retail does them at run time under the game's 24-bit x87 precision
-     * (cw 007f): step 0.69813174 (24-bit) vs 0.6981317202 (folded); boss-rush f71810, Ernst's 9-ring */
-    long double lv = u2ld(v), ln = (long double)n, ldeg = u2ld(deg);
-    __asm__("" : "+t"(lv));
-    __asm__("" : "+t"(ln));
-    __asm__("" : "+t"(ldeg));
+    /* the fild'ed counts kept opaque: known on a path (v == 1: 9, 180), gcc folds the division and the product in full precision —
+     * step 0.6981317202 for retail's 24-bit 0.69813174; boss-rush f71810, Ernst's 9-ring */
+    const long double lv = x87_rt(u2ld(v)), ln = x87_rt((long double)n), ldeg = x87_rt(u2ld(deg));
     const float r = xf32(lv + lv + 3.75);                              /* var_64 */
     if (n > 0) {
         const double step = d64(TWOPI / ln);                           /* var_60 (qword): fild n; fdivr qword 0x52c0a0 */

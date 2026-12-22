@@ -311,7 +311,7 @@ void act_motion(gplayer *a)
         accel = 0x1.147ae2p-4f;                                       /* 0x5310c4 0.0675f */
     }
     const uint8_t gnd = a->on_ground;                                 /* al */
-    if (!gnd) accel = xf32((long double)accel * 0.75);                /* fmul qword 0x52f928 */
+    if (!gnd) accel = xf32(x87_rt(accel) * 0.75);                /* fmul qword 0x52f928 */
     float blend = 1.0f;
     uint8_t wet = 0;
     float vx_t = 0.0f, vy_t = 0.0f, vz_t = 0.0f;
@@ -338,7 +338,7 @@ void act_motion(gplayer *a)
             a->move_x = vx_t;
             a->move_z = vz_t;
         } else {
-            const float nb = xf32(1.0L - blend);
+            const float nb = xf32(1.0L - x87_rt(blend));
             const float x = xf32((long double)a->move_x * nb + (long double)vx_t * blend);
             a->move_x = x;
             const float z = xf32((long double)nb * a->move_z + (long double)vz_t * blend);

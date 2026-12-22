@@ -130,9 +130,9 @@ void boss8_beams(void *o)
             a = xf32(((long double)tab[k] * D2R - PI2_D) - F32(o, 0x2908 + 4 * i));
             to[2] = xf32(x87_fcos(a) * 20.0);
             memcpy(c, (const uint8_t *)pl + 0xac, 12);
-            dir[0] = xf32((long double)to[0] - from[0]);
+            dir[0] = xf32((long double)to[0] - x87_rt(from[0]));
             dir[1] = xf32((long double)to[1] - from[1]);
-            dir[2] = xf32((long double)to[2] - from[2]);
+            dir[2] = xf32((long double)to[2] - x87_rt(from[2]));
             const float r = xf32((long double)F32(pl, 0xa8) + C02);
             const float len = sqrt_tab(xf32(((long double)dir[1] * dir[1] + (long double)dir[0] * dir[0]) + (long double)dir[2] * dir[2]));
             if (len == 0.0f) {                                        /* fucom 44h; jp (NaN: divides) */
@@ -173,9 +173,9 @@ void boss8_beam(void *o)
     const float to1 = xf32((long double)F32(o, 0x2c7c) - C23);
     a = xf32((long double)F32(o, 0x2908) - PI_D);
     const float co = xf32(x87_fcos(a));
-    dir[0] = xf32((long double)s - from[0]);
+    dir[0] = xf32((long double)s - x87_rt(from[0]));
     dir[1] = xf32((long double)to1 - from[1]);
-    dir[2] = xf32((long double)co - from[2]);
+    dir[2] = xf32((long double)co - x87_rt(from[2]));
     memcpy(c, (const uint8_t *)pl + 0xac, 12);
     const float r = xf32((long double)F32(pl, 0xa8) + 0.5);          /* qword 0x52dab8 */
     vec3_normalize(dir, dir);
@@ -402,7 +402,7 @@ void boss8_update(void *o)
             const float d2 = xf32(((long double)pp[1] * pp[1] + (long double)pp[0] * pp[0]) + (long double)pp[2] * pp[2]);
             if (d2 < 289.0f) {                                        /* .rdata 0x5332c0: test 5; jp */
                 const float y = pp[1];
-                float v[3] = { xf32((long double)pp[0] - 0.0L), xf32((long double)pp[1] - y), xf32((long double)pp[2] - 0.0L) };
+                float v[3] = { xf32((long double)pp[0] - x87_rt(0.0L)), xf32((long double)pp[1] - y), xf32((long double)pp[2] - x87_rt(0.0L)) };
                 vec3_normalize(v, v);
                 pp[0] = xf32((long double)v[0] * R17);
                 pp[2] = xf32(R17 * (long double)v[2]);

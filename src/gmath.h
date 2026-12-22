@@ -20,3 +20,8 @@ uint8_t box_clamp_rot(float *out, const float *p, const float *box, float ang); 
  * float, fsin / fcos, st0 back at full precision — the precision control does not round transcendentals) */
 static inline long double x87_fsin(float x) { long double r = x; __asm__("fsin" : "+t"(r)); return r; }
 static inline long double x87_fcos(float x) { long double r = x; __asm__("fcos" : "+t"(r)); return r; }
+
+/* an operand gcc must not see the value of: a constant operation it could fold (n / 9 after a branch, 150 or 360 times pi / 180)
+ * runs on the x87, as retail's does, and is rounded by the control word in force (007f: 24 bits), not in the type's precision.
+ * tools/ci/x87_fold_check.py finds the places; docs/findings/constant-folding.md */
+static inline long double x87_rt(long double x) { __asm__("" : "+t"(x)); return x; }

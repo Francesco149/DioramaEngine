@@ -1,6 +1,7 @@
 /* rhud.c — the field HUD. See rhud.h. x87: retail's operand order. */
 #include <stdio.h>
 #include <string.h>
+#include "gmath.h"
 #include "rhud.h"
 #include "rsprite.h"
 #include "rstate.h"
@@ -139,7 +140,7 @@ void hud_draw(rhud *h, d3dvbuf *vb)
         hud_text("--:--:---", 3, 0, 563.0f, 20.0f, 0xffffffffu, NULL, 0.7f);
         x = 563.0f;
     } else x = hud_time(g_hud.ta_records[54 * d], 535.0f, 20.0f, 0.7f, 0);
-    hud_text("/", 3, 0, x - 9.800000190734863, 20.0f, 0xffffffffu, NULL, 0.7f);
+    hud_text("/", 3, 0, x87_rt(x) - 9.800000190734863, 20.0f, 0xffffffffu, NULL, 0.7f);
     hud_time(g_hud.ta_records[54 * d + 3 * k], x - 112.0, 20.0f, 0.7f, 0);
 }
 

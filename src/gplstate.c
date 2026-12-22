@@ -912,7 +912,7 @@ jump_part:
         accel = 0x1.147ae2p-4f;                                       /* 0x5310c4 0.0675f */
     }
     const uint8_t gnd = a->on_ground;                                 /* al */
-    if (!gnd) accel = xf32((long double)accel * 0x1.333334p-2);       /* fmul qword 0x5311d8 (double)0.3f */
+    if (!gnd) accel = xf32(x87_rt(accel) * 0x1.333334p-2);       /* fmul qword 0x5311d8 (double)0.3f */
     float blend = 1.0f;
     uint8_t wet = 0;
     float vx_t = 0.0f, vz_t = 0.0f;
@@ -946,7 +946,7 @@ jump_part:
             a->move_x = vx_t;
             a->move_z = vz_t;
         } else {
-            const float nb = xf32(1.0L - blend);
+            const float nb = xf32(1.0L - x87_rt(blend));
             const float x = xf32((long double)vx_t * blend + (long double)nb * a->move_x);
             a->move_x = x;
             const float z = xf32((long double)blend * vz_t + (long double)nb * a->move_z);

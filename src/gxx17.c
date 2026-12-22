@@ -511,7 +511,7 @@ static void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the 
         p->f10 = 0.0f;
         p->f22 = 0.0f;
         frame_at(o);
-        float q[3] = { xf32((long double)p->at[0] - 0.0), xf32((long double)p->at[1] - 0.0), xf32((long double)p->at[2] - 3.0) };
+        float q[3] = { xf32((long double)p->at[0] - x87_rt(0.0)), xf32((long double)p->at[1] - x87_rt(0.0)), xf32((long double)p->at[2] - 3.0) };
         const float d2 = xf32((long double)q[1] * q[1] + (long double)q[0] * q[0] + (long double)q[2] * q[2]);
         if (d2 > 92.16f) {                                                /* .rdata 0x534dac */
             vec3_normalize(p->d, q);

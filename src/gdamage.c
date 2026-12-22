@@ -435,7 +435,7 @@ int32_t hurt_player(ghit_src *a, gplayer *t, gcoll_hit *h)
         gs_play_at(86, t->pos);
     } else if (dmg > 0 && crit)
         C->pl_text((ghit_tgt *)t, g_gdamage.critical, 0xffaa00);
-    t->stats.hp = xf32((long double)t->stats.hp - dmg);               /* fisub */
+    t->stats.hp = xf32((long double)t->stats.hp - x87_rt(dmg));       /* fisub */
     if (t->kind == 13 && dmg > 0) *g_gdamage.hurt = 1;
     uint8_t dead = 0;
     if (1.0f > t->stats.hp) {                                         /* fld1; fcomp: test ah, 41h; jnz (NaN: alive) */
@@ -598,7 +598,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
         float arc = 150.0f;                                           /* .rdata 0x52f8e8 */
         if (t->kind == 63 || (uint32_t)t->kind - 72u <= 1u) arc = 360.0f;   /* .rdata 0x5308c0 */
         /* fmul 0.5, (double)(float)(π/180) (.rdata 0x52c010); fcompp: test ah, 41h; jnz (below, equal or NaN: no guard) */
-        if ((long double)arc * 0.5L * 0x1.1df46ap-6 > ad) {
+        if (x87_rt(arc) * 0.5L * 0x1.1df46ap-6 > ad) {
             dmg = 0;
             guarded = 1;
             if (!a->unk_140) {
@@ -673,7 +673,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
     } else if (kind >= 72 && kind <= 78 && kind != 75 && !*g_gdamage.boss_on)
         dmg = 0;
     if (hit) {
-        t->stats.hp = xf32((long double)t->stats.hp - dmg);           /* fisub */
+        t->stats.hp = xf32((long double)t->stats.hp - x87_rt(dmg));      /* fisub */
         if (dmg > 0 && crit) {
             pad_cue(1);
             const int32_t sw = g_ps->sword;
@@ -702,7 +702,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
             hp_hud();
             g_ps->dirty |= 4;
         }
-        const float gold = xf32((long double)t->stats.gold + 0.0L);   /* fild; fadd .rdata 0x52d028 */
+        const float gold = xf32(x87_rt(t->stats.gold) + 0.0L);          /* fild; fadd .rdata 0x52d028 */
         float xp = C->act_exp(t->stats.exp, g_ps->stats.level, t->stats.level);
         if (t->flags16c & 0x4000000u) {
             if (g_ps->exp_cut) xp = xf32((long double)xp * 0x1.99999ap-4);   /* .rdata 0x52fde0 */

@@ -162,7 +162,7 @@ void enemy_stats(gplayer *a, uint32_t rec, uint32_t level)
     }
     a->stats.level = (int32_t)lv;
     a->stats.unk_10 = xf32((long double)r->atk_mul * u2ld(lv) + r->atk_add);
-    const float t = xf32(u2ld(lv - 1) / 59.0);                        /* .rdata 0x52fc08 */
+    const float t = xf32(x87_rt(u2ld(lv - 1)) / 59.0);                /* 0x42f67e: fdiv qword .rdata 0x52fc08 */
     const gestat_curve *cv = R->curve;
     a->stats.max_hp = stat_curve(C->pow_hp, r->hp_k, cv->hp, t);
     a->stats.str = stat_curve(C->pow_str, r->str_k, cv->str, t);

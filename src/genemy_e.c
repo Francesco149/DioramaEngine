@@ -695,7 +695,7 @@ static void head_pick(gplayer *a, int col, int wide)
         memcpy(&a->ai.at2[1], &p[1], 4);
         memcpy(&a->ai.at2[2], &p[2], 4);
         const float dx = xf32((long double)a->ai.at2[0] - a->pos[0]);
-        const float dy = xf32((long double)a->ai.at2[1] - 0.0);         /* .rdata 0x52d028 */
+        const float dy = xf32((long double)a->ai.at2[1] - x87_rt(0.0));         /* .rdata 0x52d028 */
         a->ai.unk_694 = 1;
         const float dz = xf32((long double)a->ai.at2[2] - a->pos[2]);
         const float s = xf32(((long double)dy * dy + (long double)dx * dx) + (long double)dz * dz);
