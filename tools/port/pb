@@ -5,6 +5,7 @@
   tools/port/pb rows VA|NAME..             registry rows from the disassembly: arguments, result, pops; its call sites (gates: site, to, off)
   tools/port/pb members g_x_calls          a C object's members, their prototypes, what each is bound to
   tools/port/pb find VA                    a Ys VI address (data or code) → Felghana's, with the votes (a lead)
+  tools/port/pb tables FILE..              the RETAIL_* tables of src/FILE.c at Felghana's addresses ("tables" entries, bytes compared)
   tools/port/pb check [MODULE..]           static checks against the disassembly and the exe (no run, no build)
   tools/port/pb build                      the Felghana host with every module, on the farm
   tools/port/pb shadow MODULE.. [--only RE] [--frames N] [--every N]    the module's functions against retail, call by call
@@ -36,9 +37,17 @@ def build(a=None):
     out = p.stdout + p.stderr
     bad = [l for l in out.splitlines() if re.search(r"\berror\b|undefined reference|portreg:|multiple definition|cannot map|farm:", l)]
     if p.returncode:
+        gone = {}
         for l in dict.fromkeys(bad):
-            m = re.search(r"undefined reference to `_*(__rva_(0x[0-9a-f]+)|\w+)'", l)
-            print("  " + (f"table {m[2]} has no Felghana address: add it to the module's \"tables\" (pb find {m[2]})   {l.split(':')[0]}" if m and m[2] else l))
+            m = re.search(r"o/port_(\w+)\.o.*undefined reference to `_*(\w+)'", l) or re.search(r"o/(host_\w+)\.o.*undefined reference to `_*(\w+)'", l)
+            if m:
+                gone.setdefault(m[2], set()).add(m[1])
+            elif "ld returned" not in l and "farm: build" not in l:
+                print("  " + l.split("/ysf-bench/")[-1])
+        for sym, by in sorted(gone.items()):
+            t = re.fullmatch(r"rva_(0x[0-9a-fA-F]+)", sym)
+            print(f"  table {t[1]} (src/{', '.join(sorted(by))}.c) has no Felghana address: \"tables\" (pb tables {' '.join(sorted(by))})" if t
+                  else f"  undefined {sym} (used by {', '.join(sorted(by))}): add the src file that defines it to \"needs\"")
         sys.exit("pb: build failed" + ("" if bad else "\n" + out[-3000:]))
     warn = [l for l in out.splitlines() if "warning:" in l]
     for l in dict.fromkeys(warn):
@@ -99,6 +108,9 @@ def shadow(a):
                 for k in range(5):
                     t[k] += int(m[2 + k])
                 t[5] = t[5] or m[7].strip()
+    if not any(t[0] for t in tot.values()):
+        print("SHADOW FAIL: no call of these functions" + (": the run died" if bad else " in these scenarios: choose others, or prove them by the hybrid"))
+        return 1
     never = []
     print(f"{'function':28s} {'calls':>9s} {'compared':>9s} {'results':>9s} {'skipped':>8s} {'diverged':>8s}")
     for f in fns:

@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 SRC = os.path.join(ROOT, "src")
 DIR = os.path.join(HERE, "ports")
 REGS = ["eax", "ecx", "edx", "ebx", "esi", "edi", "ebp"]
-MOD_KEYS = {"title", "sources", "needs", "headers", "functions", "binds", "gates", "tables"}
-FN_KEYS = {"va", "args", "ret", "pops", "nstk", "pure", "no_shadow", "call", "fn", "note"}
+MOD_KEYS = {"title", "sources", "needs", "headers", "functions", "binds", "gates", "tables", "calls", "not_addresses", "init"}
+FN_KEYS = {"va", "args", "ret", "pops", "nstk", "pure", "no_shadow", "call", "fn", "note", "not_results", "not_args"}
 GATE_KEYS = {"site", "in", "off", "to", "args", "set", "ret", "note"}
 FLOATS = ("float", "double", "long double")
 
@@ -88,6 +88,7 @@ class Headers:
                 d += {"(": 1, ")": -1}.get(self.text[i], 0)
                 i += 1
             rt = " ".join(w for w in " ".join(m[1].split()).replace("*", " * ").split() if w not in ("extern", "static", "inline", "WINAPI", "CALLBACK", "_Noreturn"))
+            rt = "void" if rt == "VOID" else rt
             if rt.startswith(("return", "typedef", "else")):
                 continue
             return rt, params(self.text[m.end():i - 1])
@@ -167,6 +168,7 @@ class Fn:
         self.name, self.mod, self.va, self.cfn = name, mod, num(d["va"]), d.get("fn", name)
         self.call, self.pure, self.no_shadow, self.note = d.get("call"), bool(d.get("pure")), d.get("no_shadow", ""), d.get("note", "")
         self.args = [place(x) for x in d.get("args", [])]
+        self.not_results, self.not_args = d.get("not_results", {}), d.get("not_args", {})
         self.pops, self.ret_key, self.nstk_key = d.get("pops", 0), d.get("ret"), d.get("nstk")
 
     def resolve(self):
@@ -198,7 +200,7 @@ class Fn:
 
     def c_run(self):
         e = self.call or f"{self.cfn}({', '.join(self.arg(a, t) for a, t in zip(self.args, self.pt))})"
-        if self.call and "f->r_" in self.call:
+        if self.call and re.search(r"f->r_|Y_RET", self.call):         # a statement that sets the result itself
             body = self.call.rstrip(";") + ";"
         elif self.void:
             body = e + ";"
@@ -283,12 +285,15 @@ class Module:
             for s in self.sources + self.needs:
                 if not os.path.exists(os.path.join(SRC, s + ".c")):
                     raise Bad(f"no src/{s}.c")
+            self.init = d.get("init", [])                            # C statements after the binds
             self.functions = [Fn(n, f, self.name).resolve() for n, f in d.get("functions", {}).items()]
             self.binds, self.gates = {}, [Gate(m, g, self.name) for m, g in d.get("gates", {}).items()]
             for k, v in d.get("binds", {}).items():
                 if not re.fullmatch(r"g_\w+(\.\w+(\[\d+\])?)?", k) or not isinstance(v, str) or not re.fullmatch(r"0x[0-9a-f]+|iat:\w+|port:\w+|own", v):
                     raise Bad(f'bind {k}: {v!r} — "g_x.member": "0x…" (Felghana\'s address), "iat:Name", "port:function", "own" (the port\'s default stays)')
                 self.binds[k] = v
+            self.calls = {num(k): v for k, v in d.get("calls", {}).items()}          # retail call sites that need no gate: why
+            self.not_addresses = {num(k): v for k, v in d.get("not_addresses", {}).items()}
             self.tables = {num(k): v if isinstance(v, str) else v for k, v in d.get("tables", {}).items()}
         except (Bad, ValueError, KeyError) as e:
             raise SystemExit(f"portreg: {path}: {'missing key ' if isinstance(e, KeyError) else ''}{e}")
@@ -389,6 +394,7 @@ def fragments(mods):
                 binds.append(f"    {k} = {v[5:]};\n")
         for g in m.gates:
             binds.append(f"    Y_VA({g.member}, A(ysf_g{g.i}));\n")
+    binds += [f"    {x.rstrip(';')};\n" for m in mods for x in m.init]
     gates = [g for m in mods for g in m.gates]
     stubs = "".join(f"YSF_GATE_STUB{'_ST' if g.fret else ''}({g.i}, {4 * len(g.locs) if g.win else 0});\n" for g in gates)
     names = sorted((v, k) for m in mods for k, v in m.binds.items() if v.startswith("0x") and num(v) >= 0x551000)

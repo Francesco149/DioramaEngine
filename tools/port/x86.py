@@ -379,7 +379,9 @@ class Prog:
                         if base:
                             q = (base[0], base[1] + 4 * k)
                             if q in slots:
-                                use(getslot(q), 7)
+                                v = slots[q] and slots[q][0]
+                                if nst is not None or not (v and v[0] == "i" and v[1] >= 3):   # (unknown count: a saved register is no argument)
+                                    use(getslot(q), 7)
                             elif nst is not None:
                                 argread(q)
                             if nst is not None:

@@ -1,0 +1,49 @@
+{
+ "title": "the archive VFS",
+ "sources": ["nnk"],
+ "needs": ["rterror", "system", "ini"],
+ "headers": ["nnk.h", "mbcs.h"],
+ "functions": {
+  "nnk_hash": {"va": "0x516800", "args": ["edx"]},
+  "nnk_load_index": {"va": "0x5168e0", "args": ["s0", "s1", "ecx", "edx", "s2"]},
+  "nnk_mount_base": {"va": "0x516dc0", "args": ["ecx"], "call": "Y_RET(int32_t, nnk_mount_base((nnk_vfs *)(uintptr_t)0x601da8u, Y_ARG(const char *, &f->in.ecx), 0))", "note": "the one static object; f->r_eax by Y_RET"},
+  "nnk_mount_overlay": {"va": "0x516ac0", "args": ["s0"], "pops": 4, "call": "Y_RET(int32_t, nnk_mount_overlay((nnk_vfs *)(uintptr_t)0x601da8u, \"data_us\", f->a[0]))"},
+  "nnk_grow": {"va": "0x516d10", "args": ["eax", "s0"], "pops": 4, "ret": "void", "call": "nnk_grow((nnk_vfs *)(uintptr_t)0x601da8u, f->in.eax, f->a[0])"},
+  "nnk_cmp_hash": {"va": "0x516ab0", "args": ["s0", "s1"]},
+  "nnk_slot_open": {"va": "0x516fc0", "args": ["esi", "ecx", "s0"], "pops": 4},
+  "nnk_release": {"va": "0x517040", "args": [], "ret": "void", "call": "nnk_release((nnk_vfs *)(uintptr_t)0x601da8u)"},
+  "nnk_collapse": {"va": "0x5170e0", "args": ["edx", "edi"], "ret": "void"},
+  "nnk_find": {"va": "0x517160", "args": ["s0", "s1"], "pops": 8},
+  "nnk_read": {"va": "0x5172a0", "args": ["s0", "s1", "eax", "s2"], "pops": 12},
+  "nnk_decrypt": {"va": "0x5237c0", "args": ["ecx", "eax", "esi"]}
+ },
+ "binds": {
+  "g_nnk": "0x5b89cc",
+  "g_nnk_read_since_yield": "0x5b89c8",
+  "g_nnk_os_index": "0x5c1fa4",
+  "g_nnk_calls.li_open": "iat:CreateFileA",
+  "g_nnk_calls.li_size": "iat:GetFileSize",
+  "g_nnk_calls.li_read": "iat:ReadFile",
+  "g_nnk_calls.li_close": "iat:CloseHandle",
+  "g_nnk_calls.so_open": "iat:CreateFileA",
+  "g_nnk_calls.so_map": "iat:CreateFileMappingA",
+  "g_nnk_calls.so_view": "iat:MapViewOfFile",
+  "g_nnk_calls.rl_unmap": "iat:UnmapViewOfFile",
+  "g_nnk_calls.rl_close_map": "iat:CloseHandle",
+  "g_nnk_calls.rl_close_file": "iat:CloseHandle",
+  "g_nnk_calls.rd_readex": "iat:ReadFileEx",
+  "g_nnk_calls.rd_wait": "iat:SleepEx",
+  "g_nnk_calls.rd_yield": "iat:SleepEx",
+  "g_nnk_calls.rd_seek": "iat:SetFilePointer",
+  "g_nnk_calls.rd_read": "iat:ReadFile",
+  "g_nnk_calls.rd_done": "0x5081d0"
+ },
+ "init": ["mbcs_init(O.acp)"],
+ "calls": {
+  "0x5169b6": "a corrupt or missing archive: the throw (rterror.c), never reached",
+  "0x516e8f": "a corrupt or missing archive: the throw (rterror.c), never reached",
+  "0x516eae": "a corrupt or missing archive: the throw (rterror.c), never reached",
+  "0x516f49": "a corrupt or missing archive: the throw (rterror.c), never reached",
+  "0x516f6b": "a corrupt or missing archive: the throw (rterror.c), never reached"
+ }
+}

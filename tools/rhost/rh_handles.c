@@ -165,20 +165,31 @@ int rh_config_shot(void)
     return 1;
 }
 #ifdef DE_GAME_YSF
-/* Felghana maps one archive (release\data_us.na, 24 MB; data.na's 910 MB do not fit) and keeps the address in its state (0x601ec4): the lowest
- * free one, which moves with whatever the host allocated before (a shadow's savestates). Its place is held from the start. */
+/* Felghana maps its archives (data.na, 910 MB; data_us.na, 24 MB) and keeps both addresses in its state (0x601eb4, 0x601ec4). The first
+ * finds room at 0x7fff0000 only; the second took the lowest free place, which moves with whatever the host allocated before (a
+ * shadow's savestates): held for it from the start. A mapping handle mapped again (a shadow's re-run: the first view still
+ * stands, and there is no room for another) gives the view it has. */
 #define VIEW_AT ((void *)(uintptr_t)0x025f0000u)
 static int g_view_held;
+static struct { HANDLE m; void *v; } g_view[8];
 static void view_hold(void) { g_view_held = VirtualAlloc(VIEW_AT, 0x1800000, MEM_RESERVE, PAGE_NOACCESS) == VIEW_AT; if (!g_view_held) rh_log("rh_handles: the archive view's place is taken\n"); }
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
 {
+    void *v = NULL;
+    for (int i = 0; i < 8; i++) if (g_view[i].v && g_view[i].m == m) return g_view[i].v;
     if (g_view_held) {
         VirtualFree(VIEW_AT, 0, MEM_RELEASE); g_view_held = 0;
-        void *v = MapViewOfFileEx(real_of(m), acc, hi, lo, n, VIEW_AT);
-        if (v) return v;
-        view_hold();
+        v = MapViewOfFileEx(real_of(m), acc, hi, lo, n, VIEW_AT);
+        if (!v) view_hold();
     }
-    return MapViewOfFile(real_of(m), acc, hi, lo, n);
+    if (!v) v = MapViewOfFile(real_of(m), acc, hi, lo, n);
+    for (int i = 0; v && i < 8; i++) if (!g_view[i].v) { g_view[i].m = m; g_view[i].v = v; break; }
+    return v;
+}
+static BOOL WINAPI h_UnmapViewOfFile(LPCVOID p)
+{
+    for (int i = 0; i < 8; i++) if (g_view[i].v == p) g_view[i].v = NULL;
+    return UnmapViewOfFile(p);
 }
 #else
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
@@ -250,6 +261,7 @@ void rh_handles_install(void)
     iat_try("CreateFileMappingA", h_CreateFileMappingA);
     iat_try("MapViewOfFile", h_MapViewOfFile);
 #ifdef DE_GAME_YSF
+    iat_try("UnmapViewOfFile", h_UnmapViewOfFile);
     view_hold();
 #endif
     iat_try("CloseHandle", h_CloseHandle);

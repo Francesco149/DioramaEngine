@@ -30,7 +30,7 @@ nnk_calls g_nnk_calls = { CreateFileA, GetFileSize, ReadFile, CloseHandle, Creat
  * the system code page — used by the path collapse below and other string code */
 static int sjis_lead(uint8_t c) { return (c >= 0x81 && c <= 0x9f) || (c >= 0xe0 && c <= 0xfb); }
 
-/* FUN_004e5b00: in-place index cipher; seed 0 leaves the bytes alone */
+/* FUN_004e5b00 / YSF_005237c0: in-place index cipher; seed 0 leaves the bytes alone */
 void nnk_decrypt(uint32_t seed, uint8_t *p, uint8_t *end)
 {
     if (!seed) return;
@@ -50,7 +50,7 @@ void nnk_encrypt(uint32_t seed, uint8_t *p, uint8_t *end)
     }
 }
 
-/* FUN_004d2d30: name hash — 5-bit-staggered sum of (byte - 32), mod 0xFFF1 */
+/* FUN_004d2d30 / YSF_00516800: name hash — 5-bit-staggered sum of (byte - 32), mod 0xFFF1 */
 uint32_t nnk_hash(const char *s)
 {
     uint32_t h = 0;
@@ -63,7 +63,7 @@ uint32_t nnk_hash(const char *s)
     return h % 0xFFF1u;
 }
 
-/* FUN_004d3660: copy src to dst collapsing "\.\" → "\" and "\..\" → up one level (truncate the
+/* FUN_004d3660 / YSF_005170e0: copy src to dst collapsing "\.\" → "\" and "\..\" → up one level (truncate the
  * output at its last '\'; with none the output restarts as ".."). SJIS pairs copy through.
  * Returns the end of dst (its terminating NUL). */
 char *nnk_collapse(const char *src, char *dst)
@@ -95,7 +95,7 @@ char *nnk_collapse(const char *src, char *dst)
     return (char *)out;
 }
 
-/* FUN_004d2d80 (LoadNNKFile): read the whole .ni (a new[] block of its size), check the flags, decrypt the record table
+/* FUN_004d2d80 / YSF_005168e0 (LoadNNKFile): read the whole .ni (a new[] block of its size), check the flags, decrypt the record table
  * and the name pool (each from NNK_SEED) into new[] blocks; the file's block deleted */
 int32_t nnk_load_index(const char *path, nnk_rec **tab, char **names, uint32_t *count, uint32_t *names_size)
 {
@@ -127,7 +127,7 @@ int32_t nnk_load_index(const char *path, nnk_rec **tab, char **names, uint32_t *
     return 0;
 }
 
-/* FUN_004d3020: open one .na; FILE_FLAG_OVERLAPPED joins RANDOM_ACCESS on OS index >= 0xB;
+/* FUN_004d3020 / YSF_00516fc0: open one .na; FILE_FLAG_OVERLAPPED joins RANDOM_ACCESS on OS index >= 0xB;
  * map != 0 also maps the whole file */
 int32_t nnk_slot_open(nnk_slot *s, const char *path, uint32_t map)
 {
@@ -154,7 +154,7 @@ static _Noreturn void mount_fail(nnk_vfs *v, int32_t err, const char *ni, int li
     rt_throw(line, ".\\core\\nnk_file.cpp", msg);
 }
 
-/* FUN_004d3450: mount data.ni/data.na from `base` into the next slot (in practice slot 0).
+/* FUN_004d3450 / YSF_00516dc0: mount data.ni/data.na from `base` into the next slot (in practice slot 0).
  * Quirk: the .na map flag passed to the slot open is `names_size` (always non-zero), not the
  * caller's `map` — retail always maps the base data.na (docs/formats/archive.md). */
 int32_t nnk_mount_base(nnk_vfs *v, const char *base, uint32_t map)
@@ -165,20 +165,20 @@ int32_t nnk_mount_base(nnk_vfs *v, const char *base, uint32_t map)
     snprintf(ni, sizeof ni, "%s%s", base, "data.ni");
     snprintf(na, sizeof na, "%s%s", base, "data.na");
     int32_t r = nnk_load_index(ni, &v->tab, &v->names, &v->count, &v->names_size);
-    if (r < 0) mount_fail(v, r, ni, 261);
+    if (r < 0) mount_fail(v, r, ni, NNK_LINE_NI);
     r = nnk_slot_open(&v->slot[v->nslots], na, v->names_size);
-    if (r < 0) mount_fail(v, r, ni, 276);
+    if (r < 0) mount_fail(v, r, ni, NNK_LINE_NA);
     *g_nnk = v;
     v->nslots++;
     return 0;
 }
 
-int nnk_cmp_hash(const void *a, const void *b)   /* FUN_004d2f40 */
+int nnk_cmp_hash(const void *a, const void *b)   /* FUN_004d2f40 / YSF_00516ab0 */
 {
     return (int)(((const nnk_rec *)a)->hash - ((const nnk_rec *)b)->hash);
 }
 
-/* FUN_004d2f50: grow the table by n records and the pool by nbytes (new[] blocks, both copied; the old ones deleted) */
+/* FUN_004d2f50 / YSF_00516d10: grow the table by n records and the pool by nbytes (new[] blocks, both copied; the old ones deleted) */
 void nnk_grow(nnk_vfs *v, uint32_t n, uint32_t nbytes)
 {
     uint32_t cnt = n + v->count;
@@ -195,9 +195,9 @@ void nnk_grow(nnk_vfs *v, uint32_t n, uint32_t nbytes)
     v->names = p;
 }
 
-/* FUN_004d3850: mount an overlay archive `<base><name>.ni/.na` into the next slot. Records
+/* FUN_004d3850 / YSF_00516ac0: mount an overlay archive `<base><name>.ni/.na` into the next slot. Records
  * whose name already exists overwrite that entry's size/offset; the rest are appended and
- * the table re-sorted by hash. */
+ * the table re-sorted by hash. Felghana: the name is always "data_us", the slot one bit (31). */
 int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
 {
     char ni[260], na[260];
@@ -208,7 +208,7 @@ int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
     char *pool = NULL;
     uint32_t n = 0, psz = 0;
     if (nnk_load_index(ni, &recs, &pool, &n, &psz) < 0) return NNK_E_FAIL;
-    uint32_t slotbits = v->nslots << 30, nnew = 0, nbytes = 0;
+    uint32_t slotbits = NNK_SLOT_BITS(v->nslots), nnew = 0, nbytes = 0;
     for (uint32_t i = 0; i < n; i++) {
         const char *nm = pool + recs[i].name;
         nnk_rec *e = nnk_find(v, nm);
@@ -245,7 +245,7 @@ int32_t nnk_mount_overlay(nnk_vfs *v, const char *name, uint32_t map)
     return 0;
 }
 
-/* FUN_004d36e0: look a path up. Upper-case (CRT _mbsupr — code-page dependent, quirk #1), drop a leading "DATA\", collapse
+/* FUN_004d36e0 / YSF_00517160: look a path up. Upper-case (CRT _mbsupr — code-page dependent, quirk #1), drop a leading "DATA\", collapse
  * "\.\" / "\..\", hash, then binary-step to the hash and compare names. */
 nnk_rec *nnk_find(nnk_vfs *v, const char *name)
 {
@@ -272,7 +272,7 @@ nnk_rec *nnk_find(nnk_vfs *v, const char *name)
     return NULL;
 }
 
-/* FUN_004d30f0: close every slot (view, mapping, file — last slot first), free the table.
+/* FUN_004d30f0 / YSF_00517040: close every slot (view, mapping, file — last slot first), free the table.
  * Retail leaves `nslots` as it was. */
 void nnk_release(nnk_vfs *v)
 {
@@ -298,13 +298,13 @@ int32_t nnk_open(nnk_file *f, const char *name)
     return f->e ? 0 : NNK_E_NOTFOUND;
 }
 
-/* FUN_004d3240: read up to n bytes at the handle's position (clamped to the entry) */
+/* FUN_004d3240 / YSF_005172a0: read up to n bytes at the handle's position (clamped to the entry) */
 int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
 {
     if (!f->e) return NNK_E_FAIL;
     int32_t r = 0, len = (int32_t)n;
     if ((uint32_t)len > f->e->size - f->pos) len = (int32_t)(f->e->size - f->pos);
-    nnk_slot *s = &(*g_nnk)->slot[f->e->offset >> 30];
+    nnk_slot *s = &(*g_nnk)->slot[f->e->offset >> NNK_SLOT_SHIFT];
     uint32_t off = (f->e->offset & 0x3FFFFFFFu) + f->pos;
     if (len <= 0) {
         len = 0;

@@ -8,6 +8,24 @@
 #include <stdint.h>
 #include <windows.h>
 
+#ifdef DE_GAME_YSF
+typedef struct gcpu_state {               /* Felghana .bss 0x5bdb58: the same variables, laid out by its linker */
+    uint8_t unk_00, has_3dnow_ext, has_3dnow, has_sse2;                  /* 0x5bdb58.. */
+    uint8_t unk_04[0x20];
+    uint8_t has_sse, has_mmxext, has_tsc, has_cmov;                      /* +0x24 0x5bdb7c */
+    char brand[0x30];                     /* +0x28 0x5bdb80 */
+    uint8_t unk_58[0x66];
+    uint8_t has_mmx, apic_id;             /* +0xbe 0x5bdc16 */
+    uint32_t vendor[3];                   /* +0xc0 0x5bdc18 */
+    uint8_t vendor_nul, clflush, logical, cores, brand_id, stepping, model, family, type, ext_model, ext_family, unk_d7;   /* +0xcc 0x5bdc24 */
+    uint16_t signature;                   /* +0xd8 0x5bdc30 */
+    uint8_t unk_da[2];
+    uint32_t ext_edx, ext_max, edx1, max_leaf;                           /* +0xdc 0x5bdc34 */
+    uint16_t l1d_kb, l1i_kb, trace_k, l2_kb, l3_kb;                      /* +0xec 0x5bdc44 */
+} gcpu_state;
+_Static_assert(__builtin_offsetof(gcpu_state, brand) == 0x28 && __builtin_offsetof(gcpu_state, vendor) == 0xc0 && __builtin_offsetof(gcpu_state, signature) == 0xd8 &&
+               __builtin_offsetof(gcpu_state, max_leaf) == 0xe8 && __builtin_offsetof(gcpu_state, l3_kb) == 0xf4, "gcpu_state");
+#else
 typedef struct gcpu_state {               /* retail .bss 0x5e6b50 (nothing else references 0x5e6b50..0x5e6c2b) */
     char brand[0x30];                     /* +0x00 0x5e6b50 non-Intel: leaves 0x80000002..4 (no terminator written: 0x5e6b80
                                            * is never written); Intel: the brand-index name, NUL-terminated ("" for 0) */
@@ -54,6 +72,7 @@ _Static_assert(__builtin_offsetof(gcpu_state, has_3dnow_ext) == 0x96 && __builti
                __builtin_offsetof(gcpu_state, signature) == 0xb8 && __builtin_offsetof(gcpu_state, ext_edx) == 0xc0 &&
                __builtin_offsetof(gcpu_state, max_leaf) == 0xcc && __builtin_offsetof(gcpu_state, l3_kb) == 0xd8 &&
                sizeof(gcpu_state) == 0xdc, "gcpu_state");   /* ends 0x5e6c2c: dword_5E6C2C (0x4ede50) is the next global */
+#endif
 #endif
 
 typedef struct gcpu_refs {                /* retail addresses in the comments */

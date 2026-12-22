@@ -1,0 +1,26 @@
+{
+ "title": "CPU detection",
+ "sources": ["gcpu"],
+ "headers": ["gcpu.h"],
+ "functions": {
+  "cpu_has_cpuid": {"va": "0x527090", "args": []},
+  "cpu_cpuid": {"va": "0x5270c0", "args": ["s0", "s1"], "not_args": {"ecx": "the instruction's sub-leaf, whatever the caller had: leaves 0 .. 2 and 0x8000000x have none"}},
+  "cpu_detect": {"va": "0x5270e0", "args": []},
+  "cpu_caches": {"va": "0x5273a0", "args": []},
+  "cpu_brand": {"va": "0x527a20", "args": []}
+ },
+ "binds": {
+  "g_gcpu.s": "0x5bdb58",
+  "g_gcpu_hw.cpuid": "port:rh_cpuid_ref",
+  "g_gcpu_calls.id_vendor": "port:cpu_cpuid",
+  "g_gcpu_calls.id_sig": "port:cpu_cpuid",
+  "g_gcpu_calls.id_ext": "port:cpu_cpuid",
+  "g_gcpu_calls.id_desc": "port:cpu_cpuid",
+  "g_gcpu_calls.id_l1": "port:cpu_cpuid",
+  "g_gcpu_calls.id_l2": "port:cpu_cpuid",
+  "g_gcpu_calls.id_brand0": "port:cpu_cpuid",
+  "g_gcpu_calls.id_brand1": "port:cpu_cpuid",
+  "g_gcpu_calls.id_brand2": "port:cpu_cpuid",
+  "g_gcpu_calls.sysinfo": "iat:GetSystemInfo"
+ }
+}

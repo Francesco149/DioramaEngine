@@ -6,6 +6,17 @@
 
 #define NNK_SEED 0x7C53F961u            /* index cipher seed (FUN_004d2d80) */
 #define NNK_MAX_SLOTS 4
+#ifdef DE_GAME_YSF
+#define NNK_SLOT_SHIFT 31               /* a record's slot: one bit (0x5172d5), the overlay's records get it set (0x516c24) */
+#define NNK_SLOT_BITS(slot) 0x80000000u
+#define NNK_LINE_NI 268                 /* nnk_file.cpp's lines in the errors */
+#define NNK_LINE_NA 283
+#else
+#define NNK_SLOT_SHIFT 30
+#define NNK_SLOT_BITS(slot) ((slot) << 30)
+#define NNK_LINE_NI 261
+#define NNK_LINE_NA 276
+#endif
 #define NNK_NAME_MAX 80                 /* lookup's stack buffers (FUN_004d36e0) */
 
 /* status codes retail returns */

@@ -1,0 +1,12 @@
+{
+ "title": "software image views",
+ "sources": ["image"],
+ "headers": ["image.h"],
+ "functions": {
+  "img32_rle": {"va": "0x401900", "args": ["edx", "esi", "eax"]},
+  "img16_rle": {"va": "0x401a50", "args": ["ecx", "edi", "eax"]},
+  "rect_clip": {"va": "0x508d70", "args": ["edx", "s0", "s1", "eax", "s2"]},
+  "img32_clear": {"va": "0x508e80", "args": ["eax", "edx"]},
+  "img16_clear": {"va": "0x509080", "args": ["eax", "edx"]}
+ }
+}

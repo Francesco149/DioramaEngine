@@ -1,0 +1,15 @@
+{
+ "title": "game math helpers",
+ "sources": ["gmath"],
+ "headers": ["gmath.h"],
+ "functions": {
+  "ease01": {"va": "0x41f430", "args": ["s0"]},
+  "ang_norm": {"va": "0x480900", "args": ["s0"]},
+  "approach": {"va": "0x509ec0", "args": ["ecx", "s0", "s1"]},
+  "box_clamp": {"va": "0x509fd0", "args": ["edx", "esi", "ecx"]},
+  "inv_sqrt": {"va": "0x51f650", "args": ["s0"]},
+  "ease": {"va": "0x523740", "args": ["s0"]},
+  "ang_delta": {"va": "0x523970", "args": ["s0", "s1"]},
+  "ang_wrap": {"va": "0x523c20", "args": ["s0"]}
+ }
+}
