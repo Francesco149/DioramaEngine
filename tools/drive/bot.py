@@ -107,11 +107,13 @@ class World:
 # ------------------------------------------------------------------ fights
 def rnd_policy(rng, boost=True, magic=False, boss=False):
     """boss: also `circle` (stay at RING, going round, a hop every HOP steps) and `window` (circle while its volume flag 0x80 is on, rush
-    while it is off: Dularn's shield), `late` / `early` (rush only the last / first part of the segment)"""
+    while it is off: Dularn's shield), `late` / `early` (rush only the last / first part of the segment). magic + boss: mostly
+    `shoot`; CHOLD x STEP frames of C held: the press fires a plain shot at once, held >= ~150 frames the release adds a charged one
+    (Felghana, Ignis + Ruby: ~25 damage, no MP beyond the press's 300)"""
     st = ("rush", "hitrun", "jump", "circle", "circle", "window", "window", "late", "early", "early") if boss else ("rush", "rush", "hitrun", "strafe", "jump")
     if magic and boss:
         st = ("shoot",) * 5 + ("circle", "circle", "window", "rush")   # `shoot`: circle and, every SHOT steps, turn to it and let the magic go (C held HOLD steps)
-    return dict(shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 0, 0, 6, 10, 16)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
+    return dict(shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 36, 40, 42, 46, 52)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
                 hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
                 magic=magic and rng.random() < 0.5, wait=rng.choice((0, 0, 0, 4, 8)))
 
@@ -142,10 +144,11 @@ def fight_run(w, P, frames, radius, home=None):
             if P["hop"] and (k + P["hop0"]) % P["hop"] < 2:
                 m |= X
             if P["style"] == "shoot":
-                q = k % (P["shot"] + P["chold"])
-                if q >= P["shot"] - 1:                            # held while circling; the last step turns to it
+                n = P["shot"] + P["chold"]
+                q = k % n
+                if q >= P["shot"] - 1:                            # held while circling
                     m |= C
-                if q == (P["shot"] + P["chold"] - 2) % (P["shot"] + P["chold"]):
+                if q in (P["shot"] - 2, P["shot"] - 1, n - 1, 0): # facing it at the press and at the release
                     m = pad(dx, dz, w.yaw) | (m & (C | X))
         elif away > 0:
             away -= 1
@@ -216,6 +219,111 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
     if verbose:
         print(f"  fight f{f0}..f{w.frame}: {why}; hp {hp0:.0f} → {w.hp:.0f}, {time.time() - t0:.0f} s")
     return why
+
+
+# ------------------------------------------------------------------ the charged volley (a ranged boss: Felghana's Ellefale)
+def volley(w, frames=3000, tries=14, anchor=(0.0, 14.0), charge=46, seed=0, verbose=True, retries=5):
+    """C held for CHARGE x STEP frames, then released facing the foe (Ignis + gem: the press is a plain shot, the release the charged
+    one). The dodge is searched on savestates: 8 steps at a time, the first move (toward ANCHOR first) that loses no HP within the next
+    14 steps, else the one that keeps the most. Until the foes are dead, FRAMES, or death."""
+    rng = random.Random(seed or w.frame)
+    f0 = w.frame
+
+    def total():
+        return sum(a["hp"] for a in w.acts if a["foe"])
+
+    def aim():
+        fs = sorted((a for a in w.acts if a["foe"]), key=lambda a: -a["hp"])
+        return pad(fs[0]["x"] - w.x, fs[0]["z"] - w.z, w.yaw) if fs and w.x is not None else 0
+
+    def home():
+        dx, dz = anchor[0] - w.x, anchor[1] - w.z
+        return pad(dx, dz, w.yaw) if math.hypot(dx, dz) > 1.0 else 0
+
+    def chunk(first, move, jump, n=8, look=5):
+        """run one option (JUMP: the step X goes down, None = no jump) → (hp after the look-ahead, distance from the anchor after)"""
+        for i in range(n):
+            w.step((first if i == 0 else move) | C | (X if jump is not None and jump <= i < jump + 3 else 0), STEP)
+        d, mid = math.hypot(anchor[0] - w.x, anchor[1] - w.z), w.snap()
+        for i in range(look):
+            w.step(C, STEP)
+        hp = w.hp
+        w.restore(mid)
+        w.free(mid)
+        return hp, d
+
+    def cycle():
+        """one charge and release from the current state"""
+        h0 = total()
+        for k in range(charge // 8 + 1):
+            base, hp = w.snap(), w.hp
+            first = aim() if k == 0 else None
+            alts = [(m, j) for j in (None, 0, 2, 4, 6) for m in (0, U, D, L, R) if j is not None or m]
+            rng.shuffle(alts)
+            best = None
+            for t, (m, j) in enumerate([(home(), None)] + alts[:tries - 1]):
+                if t:
+                    w.restore(base)
+                got, d = chunk(m if first is None else first, m, j)
+                sc = got * 100 - d
+                if best is None or sc > best[0]:
+                    if best:
+                        w.free(best[1])
+                    best = (sc, w.snap(), got)
+                if got >= hp:
+                    break
+            w.restore(best[1])
+            w.free(best[1])
+            w.free(base)
+            if w.hp <= 0 or w.locked or w.dlg:
+                return
+        # the release: facing the foe, a few variants of the moment; the one that takes the most HP off the foe and keeps Adol's
+        base, best = w.snap(), None
+        for t in range(6):
+            if t:
+                w.restore(base)
+            for i in range(t // 2):
+                w.step(C, STEP)
+            w.step(aim() | C, STEP)
+            w.step(aim() | (X if t % 2 else 0), STEP)
+            for i in range(3):
+                w.step(X if t % 2 and i < 1 else 0, STEP)
+            mid = w.snap()
+            for i in range(20):
+                w.step(0, STEP)
+            sc = (h0 - total()) * 3 + w.hp
+            w.restore(mid)
+            w.free(mid)
+            if best is None or sc > best[0]:
+                if best:
+                    w.free(best[1])
+                best = (sc, w.snap())
+        w.restore(best[1])
+        w.free(best[1])
+        w.free(base)
+
+    while w.frame - f0 < frames and total() > 0 and not w.locked and not w.dlg:
+        h0, hp0 = total(), w.hp
+        base, best = w.snap(), None
+        for t in range(retries):   # a whole cycle again with other dice while it costs HP
+            if t:
+                w.restore(base)
+            cycle()
+            sc = w.hp * 6 + (h0 - total()) - (1e6 if w.hp <= 0 else 0)
+            if best is None or sc > best[0]:
+                if best:
+                    w.free(best[1])
+                best = (sc, w.snap())
+            if w.locked or w.dlg or (w.hp >= hp0 and h0 - total() >= 25):
+                break
+        w.restore(best[1])
+        w.free(best[1])
+        w.free(base)
+        if verbose:
+            print(f"  f{w.frame}: volley: foe hp {h0:.0f} → {total():.0f} (+ in flight), Adol {hp0:.0f} → {w.hp:.0f} at ({w.x:.1f}, {w.z:.1f}), {t + 1} tries", flush=True)
+        if w.hp <= 0:
+            return "dead"
+    return "locked (a scene)" if w.locked or w.dlg else "clear" if total() <= 0 else "the frame cap"
 
 
 # ------------------------------------------------------------------ path finding

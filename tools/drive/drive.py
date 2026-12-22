@@ -3410,7 +3410,10 @@ def cmd_fight(a):
     B, w = bot_world(r)
     if not w.foes(a.radius, 6):
         print(f"  no foe within {a.radius:g} (rd map {r.name} actors)")
-    why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss)
+    if a.volley:
+        why = B.volley(w, frames=a.max, tries=a.tries, anchor=tuple(a.volley), seed=a.seed)
+    else:
+        why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss)
     bot_done(r, a, why)
     return 0 if why in ("clear", "locked (a scene)") else 1
 
@@ -4750,6 +4753,7 @@ def main():
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
     p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
     p = sp.add_parser("fight", help="kill the foes around: rollouts of small policies on savestates (bot.py)"); p.add_argument("run")
+    p.add_argument("--volley", type=float, nargs=2, metavar=("X", "Z"), help="a ranged boss: charged C shots from around (X, Z), the dodge searched (bot.volley)")
     p.add_argument("--radius", type=float, default=14.0); p.add_argument("--tries", type=int, default=10); p.add_argument("--seg", type=int, default=240)
     p.add_argument("--max", type=int, default=6000); p.add_argument("--seed", type=int, default=0); p.add_argument("--magic", action="store_true")
     p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
