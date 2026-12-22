@@ -1,0 +1,107 @@
+# every one of the config tool's 34 key / pad / mouse assignments at another value: ericcil-lightning's first 3,900 frames (a late save, all three
+# swords) with its keys translated, then each diagonal, walk, sword, special, item and menu key, each pad button and each mouse button
+{"meta": {"edition": "dx9"}}
+{"savefile": "@scenario:leg-15"}
+{"gamepad": {"count": 1, "axes": 6, "ff": 0, "buttons": 12, "povs": 1}}
+{"ini": {"input": {"Assign{KEY_ACTION}": "\"J\"", "Assign{KEY_JUMP}": "\"K\"", "Assign{KEY_SHOT}": "\"L\"", "Assign{KEY_USE}": "\";\"", "Assign{KEY_MENU}": "\"Tab\"", "Assign{KEY_WALK}": "\"R-Shift\"", "Assign{KEY_SWORD_REVD}": "\"Q\"", "Assign{KEY_SWORD_REVU}": "\"E\"", "Assign{KEY_SWORD0}": "\"8\"", "Assign{KEY_SWORD1}": "\"9\"", "Assign{KEY_SWORD2}": "\"0\"", "Assign{KEY_UP}": "\"W\"", "Assign{KEY_DOWN}": "\"S\"", "Assign{KEY_LEFT}": "\"A\"", "Assign{KEY_RIGHT}": "\"D\"", "Assign{KEY_UPLEFT}": "\"R\"", "Assign{KEY_UPRIGHT}": "\"T\"", "Assign{KEY_DOWNLEFT}": "\"F\"", "Assign{KEY_DOWNRIGHT}": "\"G\"", "Assign{MOUSE_DIR}": "\"M-Button\"", "Assign{PAD_ACTION}": "\"Button 3\"", "Assign{PAD_JUMP}": "\"Button 4\"", "Assign{PAD_SHOT}": "\"Button 1\"", "Assign{PAD_USE}": "\"Button 2\"", "Assign{PAD_MENU}": "\"Button 11\"", "Assign{PAD_WALK}": "\"Button 12\"", "Assign{PAD_SWORD_REVD}": "\"Button 7\"", "Assign{PAD_SWORD_REVU}": "\"Button 6\"", "Assign{MOUSE_ACTION}": "\"L-Button\"", "Assign{MOUSE_JUMP}": "\"---\"", "Assign{MOUSE_SHOT}": "\"R-Button\"", "Assign{MOUSE_USE}": "\"---\"", "Assign{MOUSE_MENU}": "\"---\"", "Assign{MOUSE_WALK}": "\"---\""}}}
+{"frame": 1, "keys": []}
+{"frame": 468, "keys": [36]}
+{"frame": 469, "keys": []}
+{"frame": 480, "keys": [36]}
+{"frame": 481, "keys": []}
+{"frame": 496, "keys": [32]}
+{"frame": 497, "keys": []}
+{"frame": 504, "keys": [32]}
+{"frame": 505, "keys": []}
+{"frame": 512, "keys": [32]}
+{"frame": 513, "keys": []}
+{"frame": 520, "keys": [31]}
+{"frame": 521, "keys": []}
+{"frame": 528, "keys": [31]}
+{"frame": 529, "keys": []}
+{"frame": 536, "keys": [31]}
+{"frame": 537, "keys": []}
+{"frame": 544, "keys": [31]}
+{"frame": 545, "keys": []}
+{"frame": 552, "keys": [31]}
+{"frame": 553, "keys": []}
+{"frame": 560, "keys": [31]}
+{"frame": 561, "keys": []}
+{"frame": 568, "keys": [31]}
+{"frame": 569, "keys": []}
+{"frame": 576, "keys": [36]}
+{"frame": 577, "keys": []}
+{"frame": 588, "keys": [36]}
+{"frame": 589, "keys": []}
+{"frame": 650, "keys": [11]}
+{"frame": 651, "keys": []}
+{"frame": 771, "keys": [17]}
+{"frame": 791, "keys": []}
+{"frame": 3651, "keys": [38]}
+{"frame": 3653, "keys": []}
+{"frame": 3803, "keys": [31]}
+{"frame": 3823, "keys": []}
+{"frame": 3843, "keys": [19]}
+{"frame": 3873, "keys": []}
+{"frame": 3897, "keys": [20]}
+{"frame": 3927, "keys": []}
+{"frame": 3951, "keys": [33]}
+{"frame": 3981, "keys": []}
+{"frame": 4005, "keys": [34]}
+{"frame": 4035, "keys": []}
+{"frame": 4059, "keys": [54, 17]}
+{"frame": 4119, "keys": []}
+{"frame": 4143, "keys": [16]}
+{"frame": 4145, "keys": []}
+{"frame": 4175, "keys": [18]}
+{"frame": 4177, "keys": []}
+{"frame": 4207, "keys": [9]}
+{"frame": 4209, "keys": []}
+{"frame": 4239, "keys": [10]}
+{"frame": 4241, "keys": []}
+{"frame": 4271, "keys": [11]}
+{"frame": 4273, "keys": []}
+{"frame": 4303, "keys": [36]}
+{"frame": 4305, "keys": []}
+{"frame": 4329, "keys": [37]}
+{"frame": 4335, "keys": []}
+{"frame": 4385, "keys": [38]}
+{"frame": 4388, "keys": []}
+{"frame": 4508, "keys": [39]}
+{"frame": 4510, "keys": []}
+{"frame": 4570, "keys": [15]}
+{"frame": 4572, "keys": []}
+{"frame": 4632, "keys": [37]}
+{"frame": 4634, "keys": []}
+{"frame": 4694, "pad": {"x": 0, "y": -1000, "buttons": []}}
+{"frame": 4754, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 4794, "pad": {"x": 0, "y": 1000, "buttons": [12]}}
+{"frame": 4854, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 4894, "pad": {"x": 0, "y": 0, "buttons": [3]}}
+{"frame": 4897, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 4967, "pad": {"x": 0, "y": 0, "buttons": [4]}}
+{"frame": 4970, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5040, "pad": {"x": 0, "y": 0, "buttons": [1]}}
+{"frame": 5043, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5113, "pad": {"x": 0, "y": 0, "buttons": [2]}}
+{"frame": 5116, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5186, "pad": {"x": 0, "y": 0, "buttons": [7]}}
+{"frame": 5189, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5259, "pad": {"x": 0, "y": 0, "buttons": [6]}}
+{"frame": 5262, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5332, "pad": {"x": 0, "y": 0, "buttons": [11]}}
+{"frame": 5335, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5405, "pad": {"x": 0, "y": 0, "buttons": [4]}}
+{"frame": 5408, "pad": {"x": 0, "y": 0, "buttons": []}}
+{"frame": 5474, "mouse": {"x": 400, "y": 300}}
+{"frame": 5478, "mouse": {"x": 400, "y": 300, "buttons": [0]}}
+{"frame": 5481, "mouse": {"x": 400, "y": 300, "buttons": []}}
+{"frame": 5527, "mouse": {"x": 250, "y": 200}}
+{"frame": 5531, "mouse": {"x": 250, "y": 200, "buttons": [1]}}
+{"frame": 5534, "mouse": {"x": 250, "y": 200, "buttons": []}}
+{"frame": 5650, "mouse": {"x": 500, "y": 240}}
+{"frame": 5654, "mouse": {"x": 500, "y": 240, "buttons": [2]}}
+{"frame": 5714, "mouse": {"x": 500, "y": 240, "buttons": []}}
+{"frame": 5760, "mouse": {"x": 200, "y": 400}}
+{"frame": 5764, "mouse": {"x": 200, "y": 400, "buttons": [2]}}
+{"frame": 5824, "mouse": {"x": 200, "y": 400, "buttons": []}}
