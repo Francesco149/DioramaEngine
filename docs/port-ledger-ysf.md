@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**769 game functions / 227,875 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (18.69% of bytes); + 0 library functions; 768 with a row.
+**776 game functions / 235,198 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.29% of bytes); + 0 library functions; 775 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -135,6 +135,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x414b10` | `ps_update_414B10` | 1658 | game | `gstats`: `ps_update` | src/ysf/gstats.c |
 | `0x415190` | `PoolManager__Alloc_415190` | 253 | game | `pools`: `alloc_14` | src/gobj.c |
 | `0x415290` | `sub_415290` | 118 | game | `pools`: `free_14` | src/gobj.c |
+| `0x415310` | `effects_sl2_load_415310` | 201 | game | `ggfx`: `ytrails_load` | src/ysf/ggfx.c, src/ysf/ggfx.h |
+| `0x4153e0` | `sub_4153E0` | 679 | game | `ggfx`: `ytex_rehook` | src/ysf/ggfx.c, src/ysf/ggfx.h |
+| `0x415690` | `tex_lost_415690` | 229 | game | `ggfx`: `ytex_lost` | src/ysf/ggfx.c, src/ysf/ggfx.h |
+| `0x415780` | `gshot_capture_415780` | 1092 | game | `ggfx`: `gshot_capture` | src/gshot.c |
+| `0x415bd0` | `shadow_blob_415BD0` | 973 | game | `ggfx`: `shadow_blob` | src/gshadow.c |
+| `0x415fa0` | `decal_tris_415FA0` | 3508 | game | `ggfx`: `decal_tris` | src/gshadow.c |
+| `0x416d60` | `shadow_decal_416D60` | 641 | game | `ggfx`: `shadow_decal` | src/gshadow.c |
 | `0x416ff0` | `sub_416FF0` | 129 | game | `cast`: `ray_set` | src/gcast.c |
 | `0x417080` | `area_ray_init_417080` | 162 | game | `pools`: `area_ray_init` | src/geffect.c |
 | `0x417130` | `pools_build_417130` | 694 | game | `pools`: `pools_build` | src/gobj.c |

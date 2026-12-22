@@ -18,6 +18,8 @@ Order (each wave leans on the one before; areas of one wave go **side by side**,
 
 - `·` separates groups that call each other: give a group to one agent in turn, not to two at once. Size for one agent: 100–200 small functions or ~15 KB of
   untwinned code; split a bigger area at a function boundary (`areas.tsv`: add a line) before handing it out.
+- `platform` is the Steam / Galaxy glue (stats, achievements, leaderboards, cloud): not ported (owner policy; `docs/port-debt-notes.md`), its call sites are gated. Its few functions of
+  the game itself (0x502d40, 0x506ad0, 0x506cc0, 0x5072b0, 0x501170 …: those a scenario runs, `rhost.py coverage`) belong to whoever meets them first.
 - Leave `crt` alone (CRT / unwind code IDA did not flag; the few the port needs exist in `src/crt*.c`).
 - `twin src … (owned by X)`: the shared file belongs to area X. Only X's agent restructures it; you may add a citation or an `#ifdef DE_GAME_YSF` statement there.
 

@@ -36,7 +36,7 @@ typedef struct yhud_calls {
     int32_t (*magic_kind)(void);          /* 0x4295ed, 0x4297d8, 0x4299bd → 0x438500 (area gstate): the bracelet 0..2, 3 none */
     int32_t (*magic_kind_a)(void);
     int32_t (*magic_kind_b)(void);
-    void (*time_text)(char *buf, uint32_t ms);   /* 0x42a265 → 0x42bfd0 (area dialog: fmt_time) */
+    void (*time_text)(char *buf, uint32_t ms);   /* 0x42a265 → 0x42bfd0 (fmt_time) */
     void (*play_stat)(uint32_t ms);       /* 0x42a2c2 → 0x502d40 (area platform) */
 } yhud_calls;
 extern yhud_calls g_yhud_calls;
