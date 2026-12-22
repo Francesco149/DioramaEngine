@@ -253,6 +253,7 @@ class Nav:
     def path(self, start, goal, est, limit=400000):
         """A*: START node → a node for which GOAL(node) holds; EST(node) = a lower bound → [node] or None"""
         openq, g, prev, n = [(est(start), 0, start)], {start: 0.0}, {start: None}, 0
+        self.closest = (1e9, start)
         while openq:
             _f, _c, cur = heapq.heappop(openq)
             if goal(cur):
@@ -261,6 +262,7 @@ class Nav:
                     cur = prev[cur]
                     out.append(cur)
                 return out[::-1]
+            self.closest = min(self.closest, (est(cur), cur))
             n += 1
             if n > limit:
                 return None
@@ -319,6 +321,8 @@ def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0
             return "off the map"
         path = nav.path(st, goal, est)
         if not path:
+            c = nav.closest[1]
+            print(f"  no path: the nearest reachable point is ({nav.pos(c)[0]:.1f}, y{c[2]:.1f}, {nav.pos(c)[1]:.1f}), {nav.closest[0]:.1f} short")
             return "no path"
         pts = [(*nav.pos(p), p[2]) for p in path]
         i, best, idle = 0, 1e9, 0

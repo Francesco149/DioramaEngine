@@ -7,81 +7,101 @@
  "mt": {
   "expr": "u32(0x601abc)",
   "status": true,
-  "note": "CRandom index"
+  "note": "CRandom index",
+  "validated": "leg01 2026-12-22"
  },
  "map": {
   "expr": "s32(0x5c4238)",
   "status": true,
-  "note": "current map record (<- 0x579930)"
+  "note": "current map record (<- 0x579930)",
+  "validated": "leg01 2026-12-22"
  },
  "player": {
   "expr": "u32(0x5945dc)",
-  "note": "players[0] (<- 0x578a80)"
+  "note": "players[0] (<- 0x578a80)",
+  "validated": "leg01 2026-12-22"
  },
  "px": {
   "expr": "f32(player + 0x50) if player else 0",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "py": {
   "expr": "f32(player + 0x54) if player else 0",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "pz": {
   "expr": "f32(player + 0x58) if player else 0",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "maxhp": {
   "expr": "f32(0x5c437c)",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "hp": {
   "expr": "f32(0x5c4380)",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "exp": {
-  "expr": "f32(0x5c438c)",
-  "status": true
+  "expr": "f32(0x5c4398)",
+  "status": true,
+  "validated": "leg01: 0 → 16.4 after 3 kills"
  },
  "gold": {
   "expr": "s32(0x5c43ac)",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "level": {
   "expr": "s32(0x5c43b0)",
-  "status": true
+  "status": true,
+  "validated": "as the save list shows"
  },
  "raval": {
   "expr": "s32(0x5c5690)",
-  "status": true
+  "status": true,
+  "validated": "leg01 (1 → 0 on tempering)"
  },
  "menu": {
   "expr": "u32(0x594768) & 1",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "wtext": {
   "expr": "u32(0x58eb40+21*0x24+0xc)",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "wdlg": {
   "expr": "u32(0x58eb40+18*0x24+0xc)",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "wscr": {
   "expr": "u32(0x58eb40+15*0x24+0xc)",
   "status": true
  },
  "dlg_items": {
-  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x1880) if u32(0x58eb40+18*0x24+0xc) else 0"
+  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x1880) if u32(0x58eb40+18*0x24+0xc) else 0",
+  "validated": "leg01 2026-12-22"
  },
  "dlg_cursor": {
-  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x18cc) if u32(0x58eb40+18*0x24+0xc) else -1"
+  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x18cc) if u32(0x58eb40+18*0x24+0xc) else -1",
+  "validated": "leg01 2026-12-22"
  },
  "main2_state": {
-  "expr": "s32(u32(u32(0x58eb40+19*0x24+8))+0x170) if u32(0x58eb40+19*0x24+0xc) else -1"
+  "expr": "s32(u32(u32(0x58eb40+19*0x24+8))+0x170) if u32(0x58eb40+19*0x24+0xc) else -1",
+  "note": "menu state (GoWndMain2 pool 19 +0x170): -1 none, 4 save list, 5 overwrite question, 8 → 9 the title's load list / its confirm",
+  "validated": "leg01 (4 at the monument)"
  },
  "pl_locked": {
   "expr": "(s32(0x5948a0) + s32(0x5948a4)) != 0",
-  "status": true
+  "status": true,
+  "validated": "leg01 2026-12-22"
  },
  "foes": {
   "expr": "count(0, (u32(o+0xa0) & 0x38) != 0 and f32(o+0xd8) > 0)",
@@ -98,5 +118,46 @@
  "pmot": {
   "expr": "s32(player+0x928)",
   "note": "the player's motion id (<- +0x8e8): 0 walk, 1 run, 2 idle, 3 jump, 256.. sword"
+ },
+ "pstr": {
+  "expr": "f32(0x5c438c)",
+  "note": "STR (menu)"
+ },
+ "pdef": {
+  "expr": "f32(0x5c4390)",
+  "note": "DEF (menu)"
+ },
+ "savepage": {
+  "expr": "s32(0x5f62c4)",
+  "validated": "leg01",
+  "note": "save list page (8 slots each)"
+ },
+ "loadcur": {
+  "expr": "s32(0x5f62c8)",
+  "validated": "leg01: D moves it",
+  "note": "save list row"
+ },
+ "saved_ok": {
+  "expr": "s32(0x594974)",
+  "validated": "leg01: 0 → 1 on the write",
+  "note": "summary 0x5948f8 + 176·row of the shown page: +4 level, +0x34 date, +0x7C status (1 good), +0x80 place"
+ },
+ "shopwin": {
+  "expr": "u32(0x594768) & 2",
+  "validated": "leg01: the tempering and shop windows"
+ },
+ "wsword_lv": {
+  "expr": "s32(0x5c4334)",
+  "validated": "leg01: 0 → 1 on tempering",
+  "note": "the first sword's upgrade level (record STR 0x5c42ec 20 → 22)"
+ },
+ "save_ow_row": {
+  "expr": "s32(0x5f6644)",
+  "validated": "leg01: 1 = No (the default) → 0 = Yes on L",
+  "note": "the overwrite question's row (main2_state 5)"
+ },
+ "item": {
+  "expr": "0x5c5490",
+  "note": "item counts s32[id]: s32(item + 4*id); <- 0x579ac8. (0x5c5690 = [128] is Raval)"
  }
 }

@@ -2822,7 +2822,7 @@ GP_WNDTEXT_IDX = 21                                          # gobj.h GP_WNDTEXT
 
 
 def wndtext_state(lv):
-    """the open talk window (GoWndText, rwndtext.h): None, or {obj, raw, speaker, text, shown, total, done}. The text at
+    """the open talk window (GoWndText, rwndtext.h; Felghana: the text one byte later, +0x2B7, a flag at +0x2B6): None, or {obj, raw, speaker, text, shown, total, done}. The text at
     +0x2B6 (marked-up SJIS, 0x286 bytes to the object's end), reveal +0x28C (>> 16 = glyphs shown), glyphs +0x290 (<< 16:
     the reveal's end), shown +0x2AC (the whole text revealed), done +0x2B1"""
     pool = POOLS_VA + POOL_REC * GP_WNDTEXT_IDX
@@ -2833,7 +2833,7 @@ def wndtext_state(lv):
     w = struct.unpack("<I", ram_bytes(lv, live, 4))[0]
     o = ram_bytes(lv, w + 0x28C, 0x2B6 - 0x28C + 0x286)
     reveal, glyphs = struct.unpack_from("<Ii", o, 0)
-    raw = o[0x2B6 - 0x28C:].split(b"\0")[0]
+    raw = o[(0x2B7 if ED == "ysf" else 0x2B6) - 0x28C:].split(b"\0")[0]
     sp, full, total = rt_text(raw)
     _, part, _ = rt_text(raw, reveal >> 16)
     return {"obj": w, "raw": raw, "speaker": sp, "text": full, "part": part, "shown": reveal >> 16, "total": glyphs >> 16,
@@ -3438,14 +3438,15 @@ def cmd_go(a):
         if k not in pp:
             raise SystemExit(f"no {what} {k} ({len(pp)} here)")
         gx, y, gz = pp[k][:3]
-        y, tol = None, max(tol, 1.6)
+        fl = [h for h in WM.floors_at(g, gx, gz) if h <= y + 0.8]   # its own floor (not a storey above it)
+        y, tol = max(fl) if fl else None, max(tol, 1.6)
     else:
         gx, gz = float(a.to[0]), float(a.to[1])
     nav0 = B.Nav(WM, g)
     if box:
         def goal(n):
             x, z = nav0.pos(n)
-            return box[0] <= x <= box[1] and box[4] <= z <= box[5] and box[2] - 2 <= n[2] + WM.FEET <= box[3] + 1
+            return est(n) <= 1.4 and box[2] - 2 <= n[2] + WM.FEET <= box[3] + 1     # (a door's box starts behind its wall)
 
         def est(n):
             x, z = nav0.pos(n)
@@ -3461,23 +3462,41 @@ def cmd_go(a):
     kw = dict(tries=a.tries, magic=a.magic)
     why = B.go(w, geo, goal, est, avoid=[b[:6] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw)
     if why == "there" and box:
-        for _ in range(30):                                     # on into the box until the map changes
-            w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 4)
-            if w.locked or w.x is None or w.map != int(r.ev("map")[0]):
-                break
-            if math.hypot(gx - w.x, gz - w.z) < 0.4:
-                break
         n0 = w.map
+        for side in (0, 5, -10, 15, -20):                       # on into the box until the map changes; a door ajar of the line: aside
+            if side and w.x is not None:
+                dx, dz = gx - w.x, gz - w.z
+                w.step(B.pad(-dx, -dz, w.yaw), 4)
+                w.step(B.pad(-dz * side, dx * side, w.yaw), abs(side))
+            for _ in range(26):
+                w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 4)
+                if w.locked or w.x is None or w.map != n0 or math.hypot(gx - w.x, gz - w.z) < 0.4:
+                    break
+            if w.locked or w.x is None or w.map != n0:
+                break
         for _ in range(60):                                     # the next map's load and its fade
             if not w.locked and w.x is not None and _ > 5:
                 break
             w.step(0, 4)
-        why = f"map {w.map}" + (" (still here)" if w.map == n0 and not w.locked and w.map == int(r.meta.get("_m", -9)) else "")
+        why = f"map {w.map}" + (" (still here)" if w.map == n0 else "")
     elif why == "there" and what in ("actor", "chest", "save"):  # face it
-        w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 2)
-        w.step(0, 2)
+        p0 = al[int(a.to[1]) if len(a.to) > 1 else 0][0] if what == "actor" else None
+        for k in range(6 if a.talk else 1):
+            q = next((q for q in w.acts if q["p"] == p0), None)
+            if q:
+                gx, gz = q["x"], q["z"]
+            w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 3 + k)
+            w.step(0, 2)
+            if a.talk:                                           # one Z, then: did a text / scene open?
+                w.step(B.Z, 3)
+                w.step(0, 14)
+                if w.text or w.dlg or w.locked or r.ev("menu")[0]:
+                    why = "talking"
+                    break
+        else:
+            why = "there" + (" (Z opened nothing)" if a.talk else "")
     bot_done(r, a, why)
-    return 0 if why.split()[0] in ("there", "map", "until", "text", "locked") else 1
+    return 0 if why.split()[0] in ("there", "map", "until", "text", "locked", "talking") else 1
 
 
 def cmd_gate(a):
@@ -4714,6 +4733,7 @@ def main():
     p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
     p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
+    p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")
     p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, default=1.0)
     p.add_argument("--tol", type=float, default=0.6); p.add_argument("--y", type=float, help="the target's floor height"); p.add_argument("--max", type=int, default=6000)
     p.add_argument("--tries", type=int, default=10); p.add_argument("--magic", action="store_true"); p.set_defaults(fn=cmd_go)
