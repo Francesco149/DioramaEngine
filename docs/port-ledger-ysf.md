@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**277 game functions / 95,298 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (7.82% of bytes); + 0 library functions; 277 with a row.
+**376 game functions / 111,944 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (9.18% of bytes); + 0 library functions; 376 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -15,12 +15,54 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
+| `0x409690` | `item56_vec_ctor_409690` | 97 | game | `stl`: `stl_vec_init` | src/ysf/stl.c |
+| `0x409700` | `sub_409700` | 114 | game | `stl`: `stl_vec_free` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409780` | `sub_409780` | 70 | game | `stl`: `stl_vec_aux_free` | src/ysf/stl.c |
+| `0x4097d0` | `__0___Vector_val_UItem56_447b__V__allocator_UItem56_447b___std___std__IAE_V__allocator_UItem56_447b___1__Z_4097D0` | 78 | game | `stl`: `stl_vec_val_init` | src/ysf/stl.c |
+| `0x409830` | `item56_aux_ctor_409830` | 100 | game | `stl`: `stl_aux_init` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x4098a0` | `std__allocator_int___allocate_4098A0` | 64 | game | `stl`: `stl_alloc4` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x4098f0` | `sub_4098F0` | 72 | game | `stl`: `length_free` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409940` | `sub_409940` | 93 | game | `stl`: `length_copy` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x4099a0` | `std__string__basic_string_substr_4099A0` | 121 | game | `stl`: `logic_copy` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409a20` | `ms_assign_409A20` | 214 | game | `stl`: `ms_assign` | src/ginifile.c |
+| `0x409b00` | `std__basic_string_char___basic_string_409B00` | 57 | game | `stl`: `ms_init_cstr` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409b40` | `SafeMemcpy_409B40` | 33 | game | `stl`: `stl_move` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409b70` | `std__string__erase_409B70` | 131 | game | `stl`: `ms_erase` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409c00` | `std__bad_alloc__bad_alloc_409C00` | 93 | game | `stl`: `bad_alloc_init` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409c60` | `sub_409C60` | 72 | game | `stl`: `bad_alloc_free` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409cb0` | `std__bad_alloc__vf0` | 96 | game | `stl`: `bad_alloc_del` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409d10` | `std__bad_alloc__bad_alloc_copy_409D10` | 93 | game | `stl`: `bad_alloc_copy` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x409d70` | `ms_alloc_409D70` | 66 | game | `stl`: `ms_alloc` | src/ginifile.c |
+| `0x409dc0` | `ms_copy_409DC0` | 332 | game | `stl`: `ms_copy` | src/ginifile.c |
+| `0x409f10` | `ms_assign_sub_409F10` | 218 | game | `stl`: `ms_assign_sub` | src/ginifile.c |
+| `0x409ff0` | `std__logic_error__logic_error_409FF0` | 115 | game | `stl`: `logic_init` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a070` | `FreeQuad_409590__reset_40A070` | 30 | game | `stl`: `logic_del` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a090` | `std__logic_error___logic_error_40A090` | 122 | game | `stl`: `logic_free` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a110` | `std__length_error__vf0` | 96 | game | `stl`: `length_del` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a180` | `std__length_error__length_error_40A180` | 93 | game | `stl`: `length_init` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a1e0` | `input_cursor_clear_40A1E0` | 29 | game | `stl`: `input_cursor_clear` | src/gwndproc.c |
+| `0x40a200` | `D3D_Present_40A200` | 27 | game | `stl`: `d3d_present` | src/gapp.c |
+| `0x40a220` | `sub_40A220` | 73 | game | `stl`: `stl_aux_free` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x40a270` | `ms_tidy_40A270` | 38 | game | `stl`: `ms_tidy` | src/ginifile.c |
+| `0x40a2a0` | `sub_40A2A0` | 134 | game | `stl`: `item_free` | src/ginifile.c |
+| `0x40a330` | `DestroyItem56Array_40A330` | 22 | game | `stl`: `items_destroy` | src/ginifile.c |
+| `0x40a350` | `items_tidy_40A350` | 73 | game | `stl`: `items_tidy` | src/ginifile.c |
+| `0x40a3a0` | `items_free_40A3A0` | 89 | game | `stl`: `items_free` | src/ginifile.c |
+| `0x40a400` | `sec_free_40A400` | 117 | game | `stl`: `sec_free` | src/ginifile.c |
+| `0x40a480` | `DestroyElem52_stdcall_40A480` | 22 | game | `stl`: `secs_destroy` | src/ginifile.c |
+| `0x40a4a0` | `VecElem52__Tidy_40A4A0` | 73 | game | `stl`: `secs_tidy` | src/ginifile.c |
+| `0x40a4f0` | `VecElem52___VecElem52_40A4F0` | 89 | game | `stl`: `secs_free` | src/ginifile.c |
+| `0x40a550` | `gini_free_40A550` | 117 | game | `stl`: `gini_free` | src/ginifile.c |
 | `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
 | `0x4120e0` | `rs_draw_indexed_4120E0` | 43 | game | `anim`: `rs_draw_indexed` | src/rmesh.c |
 | `0x412270` | `rs_frustum_sphere_412270` | 70 | game | `anim`: `rs_frustum_sphere` | src/rmesh.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
+| `0x42cbe0` | `__0__vector_UItem56_447__V__allocator_UItem56_447___std___std__QAE_XZ_42CBE0` | 97 | game | `ini`: `items_init` | src/ginifile.c |
+| `0x42d380` | `sub_42D380` | 126 | game | `ini`: `item_copy` | src/ginifile.c |
+| `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |
+| `0x42d430` | `sub_42D430` | 91 | game | `ini`: `items_copy_back_t` | src/ginifile.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
@@ -52,6 +94,63 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |
+| `0x50a7b0` | `rgba_unpack_50A7B0` | 92 | game | `ini`: `rgba_unpack` | src/gscr_env.c |
+| `0x50a810` | `item_make_50A810` | 163 | game | `ini`: `item_make` | src/ginifile.c |
+| `0x50a8c0` | `sec_make_50A8C0` | 130 | game | `ini`: `sec_make` | src/ginifile.c |
+| `0x50a950` | `sub_50A950` | 182 | game | `ini`: `gini_init` | src/ginifile.c |
+| `0x50aa10` | `sub_50AA10` | 423 | game | `ini`: `gini_load` | src/ginifile.c |
+| `0x50abc0` | `sub_50ABC0` | 398 | game | `ini`: `gini_tokenize` | src/ginifile.c |
+| `0x50ad50` | `sub_50AD50` | 364 | game | `ini`: `gini_line` | src/ginifile.c |
+| `0x50aec0` | `gini_save_50AEC0` | 1726 | game | `ini`: `gini_save` | src/ginifile.c |
+| `0x50b580` | `gini_sec_find_50B580` | 201 | game | `ini`: `gini_sec_find` | src/ginifile.c |
+| `0x50b650` | `sub_50B650` | 194 | game | `ini`: `gini_sec_select` | src/ginifile.c |
+| `0x50b720` | `sub_50B720` | 265 | game | `ini`: `gini_find` | src/ginifile.c |
+| `0x50b830` | `gini_item_50B830` | 253 | game | `ini`: `gini_item` | src/ginifile.c |
+| `0x50b930` | `sub_50B930` | 911 | game | `ini`: `gini_get_guid` | src/ginifile.c |
+| `0x50bcc0` | `gini_set_str_50BCC0` | 280 | game | `ini`: `gini_set_str` | src/ginifile.c |
+| `0x50bde0` | `sub_50BDE0` | 281 | game | `ini`: `gini_get_str` | src/ginifile.c |
+| `0x50bf00` | `sub_50BF00` | 109 | game | `ini`: `gini_set_gamma` | src/ysf/ini.c, src/ysf/ini.h |
+| `0x50bf70` | `gini_set_int_50BF70` | 251 | game | `ini`: `gini_set_int` | src/ginifile.c |
+| `0x50c070` | `Config4C8__sub_50C070` | 113 | game | `ini`: `gini_get_int` | src/ginifile.c |
+| `0x50c0f0` | `sub_50C0F0` | 164 | game | `ini`: `gi_items_push_back` | src/ginifile.c |
+| `0x50c1a0` | `gi_secs_push_back_50C1A0` | 152 | game | `ini`: `gi_secs_push_back` | src/ginifile.c |
+| `0x50c240` | `sub_50C240` | 181 | game | `ini`: `items_insert_it` | src/ysf/ini.c, src/ysf/ini.h |
+| `0x50c300` | `items_buy_50C300` | 44 | game | `ini`: `items_buy` | src/ginifile.c |
+| `0x50c330` | `sub_50C330` | 43 | game | `ini`: `items_ufill` | src/ginifile.c |
+| `0x50c360` | `secs_insert_50C360` | 199 | game | `ini`: `secs_insert_it` | src/ysf/ini.c, src/ysf/ini.h |
+| `0x50c430` | `Elem52_4CA___Ufill_50C430` | 42 | game | `ini`: `secs_ufill` | src/ginifile.c |
+| `0x50c460` | `ms_append_sub_50C460` | 240 | game | `ini`: `ms_append_sub` | src/ginifile.c |
+| `0x50c550` | `ms_append_50C550` | 259 | game | `ini`: `ms_append` | src/ginifile.c |
+| `0x50c660` | `sub_50C660` | 830 | game | `ini`: `items_insert_n` | src/ginifile.c |
+| `0x50c9a0` | `std__allocator_Item56___allocate_50C9A0` | 75 | game | `ini`: `items_alloc` | src/ginifile.c |
+| `0x50c9f0` | `secs_insert_n_50C9F0` | 760 | game | `ini`: `secs_insert_n` | src/ginifile.c |
+| `0x50cd70` | `secs_alloc_50CD70` | 63 | game | `ini`: `secs_alloc` | src/ginifile.c |
+| `0x50cdb0` | `sec_copy_50CDB0` | 117 | game | `ini`: `sec_copy` | src/ginifile.c |
+| `0x50ce30` | `items_init_copy_50CE30` | 305 | game | `ini`: `items_init_copy` | src/ginifile.c |
+| `0x50cf70` | `std___Vector_const_iterator_Item56___operator___50CF70` | 84 | game | `ini`: `items_iter_add_it` | src/ysf/ini.c, src/ysf/ini.h |
+| `0x50cfd0` | `ms_cstr_cat_50CFD0` | 211 | game | `ini`: `ms_cstr_cat` | src/ginifile.c |
+| `0x50d0b0` | `ms_cat_cstr_50D0B0` | 208 | game | `ini`: `ms_cat_cstr` | src/ginifile.c |
+| `0x50d180` | `__Ucopy___VectorHelper_UElem52_4CA____QAEPAUElem52_4CA__PAU2_00_Z_50D180` | 36 | game | `ini`: `secs_ucopy_v` | src/ginifile.c |
+| `0x50d1b0` | `sub_50D1B0` | 83 | game | `ini`: `secs_copy_back_t` | src/ginifile.c |
+| `0x50d210` | `UninitFillItem56Array_50D210` | 155 | game | `ini`: `items_ufill_n` | src/ginifile.c |
+| `0x50d2b0` | `sub_50D2B0` | 155 | game | `ini`: `secs_ufill_n` | src/ginifile.c |
+| `0x50d350` | `FillItem56Array_50D350` | 58 | game | `ini`: `items_fill` | src/ginifile.c |
+| `0x50d390` | `secs_fill_50D390` | 57 | game | `ini`: `secs_fill` | src/ginifile.c |
+| `0x50d3d0` | `gi_items_assign_50D3D0` | 399 | game | `ini`: `gi_items_assign` | src/ginifile.c |
+| `0x50d560` | `sub_50D560` | 61 | game | `ini`: `items_clear` | src/ginifile.c |
+| `0x50d5a0` | `items_erase_50D5A0` | 180 | game | `ini`: `items_erase_it` | src/ysf/ini.c, src/ysf/ini.h |
+| `0x50d660` | `UninitCopyItem56Array_50D660` | 166 | game | `ini`: `items_ucopy` | src/ginifile.c |
+| `0x50d710` | `Item56_447___Unchecked_copy_50D710` | 37 | game | `ini`: `items_copy_t` | src/ginifile.c |
+| `0x50d740` | `CopyBackwardElem52Array_50D740` | 57 | game | `ini`: `secs_copy_back_a` | src/ginifile.c |
+| `0x50d780` | `CopyItem56_50D780` | 84 | game | `ini`: `items_copy` | src/ginifile.c |
+| `0x50d7e0` | `sub_50D7E0` | 166 | game | `ini`: `secs_ucopy` | src/ginifile.c |
+| `0x50d890` | `items_copy_a_50D890` | 60 | game | `ini`: `items_copy_a` | src/ginifile.c |
+| `0x50d8d0` | `sub_50D8D0` | 147 | game | `input`: `input_config` | src/gboot.c |
+| `0x50d970` | `stick_deadzone_50D970` | 141 | game | `input`: `stick_deadzone` | src/gboot.c |
+| `0x50edf0` | `input_mouse_50EDF0` | 74 | game | `input`: `input_mouse` | src/rinput.c |
+| `0x50ee40` | `input_kbd_50EE40` | 83 | game | `input`: `input_kbd` | src/rinput.c |
+| `0x50eea0` | `input_pad_50EEA0` | 132 | game | `input`: `input_pad` | src/rinput.c |
+| `0x50ef30` | `input_devices_50EF30` | 79 | game | `input`: `input_devices` | src/rinput.c |
 | `0x512cc0` | `app_data_dir_512CC0` | 218 | game | `d3dcore`: `app_data_dir` | src/gpath.c |
 | `0x512da0` | `make_dirs_512DA0` | 188 | game | `d3dcore`: `make_dirs` | src/gboot.c |
 | `0x512e80` | `sub_512E80` | 348 | game | `d3dcore`: `rd_cfg_reset` | src/rdevice.c |
