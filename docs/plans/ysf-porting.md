@@ -227,6 +227,13 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   (`ysf/gplayer.h`; the wander +0x520). `twin none` in actai was `ai_aim`, `ai_sees`, `ai_chase`, `ai_step_ahead`, `ai_probe`, `ai_walk`, `ai_wander`: `gai.c`'s, nearly unchanged.
 - An actor kind's record is 0x200 bytes: `kind << 9`, its live count +0x70, `actor_init`'s arguments +0x60 .. +0x6C.
 - A gate member must be written out (`void (*state)(…);`), not through a function typedef: `portreg` finds no member otherwise.
+- `P rows VA VA …` loads the facts once: a whole area in one call into a file (103 functions: under a minute), then `grep`.
+- An entry that is a bare `jmp` into a ported function (0x41a100, 0x41a3f0, 0x4bd620): no row; its target's row sees the call.
+- An object's virtual calls (update +8, destructor +4) from one function at one depth: **one** gate (`"to": "arg0.vt+0x8"`), the other sites in `calls` (`update.json`).
+- The map loaders (`scene.json`) read the archives and are shadowed all the same; only what opens a window (a script, the game over's dialog) differs, in `gdi_real`.
+- The walk takes `push ecx` for a save when it is `sprintf`'s argument (all of `scene`'s loaders): `not_args` with the address.
+- `gobj.c` is in the host suite: no header with Direct3D in it.
+- The interpreter's commands (`ysf/scrcmd.c`) find their actor by +0x168 (`who`); most of what is left of that area does the same with meshes (+0x25C, `ymesh_find`).
 
 ## 8. Not yours
 

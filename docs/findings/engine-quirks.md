@@ -1001,3 +1001,8 @@ The guard's blend there is (255, 255, 0): the third store takes the 0 left under
 ## 98. Felghana: without GamePadID the pad asked for is a stack address
 
 `0x406ae0`: the variable `GamePadID` is read into last held the loop's pointer over the 34 actions; with the key absent, `0x5b6760` gets that address (its entry's ESP - 0x240).
+
+## 99. Felghana: "is the actor still walking" of an actor that is not there
+
+`0x4bb420` alone of the interpreter's actor commands does not test what its search found: with no such script id it reads +0x47C / +0x498 of
+NULL and faults. The game over on map 142 (`0x41a510`) says two lines at once when kind 72 is the last one alive (`vo_35014`, then `vo_35214`).
