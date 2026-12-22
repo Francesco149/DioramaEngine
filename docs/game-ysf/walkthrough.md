@@ -2,7 +2,9 @@
 
 Spine [A], order cross-checked with [G] and [J] (all three agree on the order of dungeons, bosses and key items).
 Chains are **map ids from `SCENELIST.SL`**, links from each map's `.SEN` exit targets [D]; which physical exit is which
-direction comes from [A] and is a lead. Levels = [A]'s "Adol: Level N" at each boss, Normal `[1src]`; [G] gives one
+direction comes from [A] and is a lead.
+Exit records are sometimes one-way (e.g. only the way back is listed: `S_3111`→`S_3202`, `S_4501`→`S_4500`, clock
+tower floors, `S_2506..S_2510`): the forward move is then a door script, climb or drop. Confirm in state. Levels = [A]'s "Adol: Level N" at each boss, Normal `[1src]`; [G] gives one
 (44 at Chester 2 vs [A] 42, CONFLICT). 💾 monument · ⚔ boss (`bosses.md`) · chest ids in `()`.
 Event names in `code` = script names [D]; flag ids unknown — find them by watching state across the event.
 
@@ -39,7 +41,7 @@ S_1103/S_1004 area ─ S_1005 Island Road (dock) ─ S_6002 (sail) ─ S_6000
 - Rec Lv **6**; temper the starting set to Lv.3 if Raval allows [A]. Enemies: Picmole, Gulms, Kayron, Radel.
 
 ## Leg 3 — Quarry depths, boss 2 (`S_2004` → `S_2099` → `S_0200`)
-`S_2003`→`S_2002`→`S_2006`→…→`S_2009`→`S_2010` (Raval 8) →`S_2011`→`S_2012`: light the torch with fire → chest **Ruby**
+`S_2003`→`S_2002`→`S_2006`→…→`S_2009`→`S_2010` (chest Raval 8 needs glide: later) →`S_2011`→`S_2012`: light the torch with fire → chest **Ruby**
 (charge shot; take it, boss 2 is fire-only) →`S_2013` 💾, talk **Edgar**, go north.
 - ⚔ **Ellefale** `S_2099` (`S_2098`) → **Moonstar Statue** (`BATTLEEND`). Scene with Edgar + Chester; Edgar takes you to town.
 - Rec Lv **8**. Enemies added: Mozuk (use fire).

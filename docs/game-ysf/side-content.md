@@ -17,10 +17,10 @@
 | needs | where | loot |
 |---|---|---|
 | glide | `S_2007` side | Bob's Pendant, 600 G |
-| glide | quarry upper chasm (from `S_2013`) | Raval 8 |
-| fire + glide | ruins `S_3101` torch room | Raval 20, 600 G |
+| glide | quarry upper chasm `S_2010` (from `S_2013`) | Raval 8 |
+| fire + glide | ruins `S_3101` torch → `S_3102` | Raval 20, 600 G |
 | double jump | `S_2002` shaft top | 1200 G |
-| double jump | lava Topside side cave | Katol |
+| double jump | lava Topside side cave `S_3512` | Katol |
 | Terra | ruins hidden room (`S_3203`; Skull-Alnada: run) | Spirit Cape |
 | Terra | lava dead end (`S_3516`) | Raval 200 |
 | Terra | mine wall (`S_2510`; Skull-Alnada: run) | Raval 200 |
