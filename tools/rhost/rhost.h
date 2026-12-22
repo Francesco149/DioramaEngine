@@ -39,6 +39,7 @@ typedef struct {
     const char *record;         /* realtime human play: write a flat trace */
     uint32_t dump_at[16]; int n_dump;
     uint32_t shot_at[64]; int n_shot; uint32_t shot_every, shot_from;
+    uint32_t draw_near;         /* --draw-near N: drawing reaches the device only in the N frames before a --shot-at (0 = always): rh_draw_near */
     uint32_t hash_every;        /* log state hash every N frames (0 = only at end) */
     uint64_t expect_sem; int has_expect_sem;   /* --expect-sem H: the end's state_sem ≠ H ⇒ state_mismatch.rhs (a flake's dump) */
     uint32_t log_every;         /* status line every N frames */
@@ -234,6 +235,7 @@ int  rh_in_retail_fiber(void);       /* 1 while a retail worker fiber runs */
 /* rh_d3d.c — Direct3D 9: device hooks, Present = the frame boundary, back-buffer shots */
 void rh_d3d_install(void (*on_present)(void));
 void rh_shot(const char *tag);
+int rh_draw_near(void);     /* rh_d3dpx.c */
 uint32_t rh_d3d_create_flags(void);
 
 /* rh_scrub.c — external calls on a system stack */

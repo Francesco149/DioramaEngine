@@ -1170,7 +1170,7 @@ static VOID WINAPI my_ExitProcess(UINT code) { g_exit_code = code; if (!g_finish
 static void usage(void)
 {
     fprintf(stderr, "usage: rhost --exe RETAIL --game DIR --run DIR [--frames N] [--trace F] [--record F]\n"
-                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--hash-every N] [--expect-sem HEX]\n"
+                    "  [--realtime] [--dump-at F[,F|end]] [--shot-at F[,F|end]] [--shot-every N [--shot-from F]] [--draw-near N] [--hash-every N] [--expect-sem HEX]\n"
                     "  [--log-every N] [--hook SPEC] [--coverage F] [--standalone | --standalone-survey --funcs F [--survey-cap N]] [--stall-ms N] [--tail N] [--watch VA,..]\n"
                     "  [--watch-write VA@F,..] [--trap VA,..] [--qpf N] [--show] [--no-arena] [--no-overlay] [--no-fiber] [--no-d3dpx] [--no-uninit-fix]\n"
                     "  [--d3d-stream] [--d3d-log F[-F]] [--crtcheck N]\n"
@@ -1201,6 +1201,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--dump-at")) parse_list(ARG(), O.dump_at, &O.n_dump, 16);
         else if (!strcmp(a, "--shot-at")) parse_list(ARG(), O.shot_at, &O.n_shot, 64);
         else if (!strcmp(a, "--shot-every")) O.shot_every = strtoul(ARG(), 0, 0);
+        else if (!strcmp(a, "--draw-near")) O.draw_near = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--shot-from")) O.shot_from = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--hash-every")) O.hash_every = strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--expect-sem")) { O.expect_sem = strtoull(ARG(), 0, 16); O.has_expect_sem = 1; }

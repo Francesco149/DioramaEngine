@@ -545,8 +545,20 @@ static HRESULT WINAPI dev_GetFrontBufferData(IDirect3DDevice9 *self, UINT sc, ID
     rh_log("d3dpx: GetFrontBufferData(%u) → black %ux%u (frame %u)\n", sc, sd.Width, sd.Height, g_frame);
     return D3D_OK;
 }
+/* --draw-near N: the four Draw* calls, Clear, StretchRect and Present end here (S_OK, already logged and hashed) unless a
+ * --shot-at comes within N frames: a picture of frame 30,000 costs the last N frames of software rendering, not all. What a
+ * frame keeps from an older one (a menu's captured background) is black when the capture lies before that window. */
+int rh_draw_near(void)
+{
+    if (!O.draw_near || O.shot_every) return 1;
+    for (int i = 0; i < O.n_shot; i++) {
+        uint32_t at = O.shot_at[i] == 0xffffffffu ? O.frames : O.shot_at[i];
+        if (g_frame <= at + 1 && at - g_frame + 1 <= O.draw_near) return 1;
+    }
+    return 0;
+}
 static HRESULT WINAPI dev_StretchRect(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *sr, IDirect3DSurface9 *d, const RECT *dr, D3DTEXTUREFILTERTYPE ft)
-{ DEV; return IDirect3DDevice9_StretchRect(r, REAL(s), sr, REAL(d), dr, ft); }
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_StretchRect(r, REAL(s), sr, REAL(d), dr, ft) : S_OK; }
 static HRESULT WINAPI dev_ColorFill(IDirect3DDevice9 *self, IDirect3DSurface9 *s, const RECT *rc, D3DCOLOR c)
 { DEV; return IDirect3DDevice9_ColorFill(r, REAL(s), rc, c); }
 static HRESULT WINAPI dev_CreateOffscreenPlainSurface(IDirect3DDevice9 *self, UINT w, UINT h, D3DFORMAT f, D3DPOOL pl, IDirect3DSurface9 **out, HANDLE *sh)
@@ -612,6 +624,19 @@ static HRESULT WINAPI dev_CreateQuery(IDirect3DDevice9 *self, D3DQUERYTYPE t, ID
     WRAP_OUT(out, K_QUERY, NULL, 1);   /* out == NULL: a support probe, nothing created */
     return hr;
 }
+
+/* ---- the drawing calls under --draw-near (rh_draw_near) ---- */
+static HRESULT WINAPI dev_DrawPrimitive(IDirect3DDevice9 *self, D3DPRIMITIVETYPE t, UINT v, UINT n)
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_DrawPrimitive(r, t, v, n) : S_OK; }
+static HRESULT WINAPI dev_DrawIndexedPrimitive(IDirect3DDevice9 *self, D3DPRIMITIVETYPE t, INT b, UINT lo, UINT nv, UINT si, UINT n)
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_DrawIndexedPrimitive(r, t, b, lo, nv, si, n) : S_OK; }
+static HRESULT WINAPI dev_DrawPrimitiveUP(IDirect3DDevice9 *self, D3DPRIMITIVETYPE t, UINT n, const void *v, UINT st)
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_DrawPrimitiveUP(r, t, n, v, st) : S_OK; }
+static HRESULT WINAPI dev_DrawIndexedPrimitiveUP(IDirect3DDevice9 *self, D3DPRIMITIVETYPE t, UINT lo, UINT nv, UINT n, const void *ix, D3DFORMAT f, const void *v, UINT st)
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_DrawIndexedPrimitiveUP(r, t, lo, nv, n, ix, f, v, st) : S_OK; }
+
+static HRESULT WINAPI dev_Clear(IDirect3DDevice9 *self, DWORD n, const D3DRECT *rc, DWORD fl, D3DCOLOR col, float z, DWORD st)
+{ DEV; return rh_draw_near() ? IDirect3DDevice9_Clear(r, n, rc, fl, col, z, st) : S_OK; }
 
 /* ---- D3DX: the two texture loaders retail imports run on the real device ---- */
 typedef HRESULT (WINAPI *xmem_t)(IDirect3DDevice9 *, LPCVOID, UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, DWORD, DWORD,
@@ -742,6 +767,7 @@ static void build_vtables(void)
     d[91] = dev_CreateVertexShader; d[92] = dev_SetVertexShader; d[93] = dev_GetVertexShader;
     d[100] = dev_SetStreamSource; d[101] = dev_GetStreamSource; d[104] = dev_SetIndices; d[105] = dev_GetIndices;
     d[106] = dev_CreatePixelShader; d[107] = dev_SetPixelShader; d[108] = dev_GetPixelShader; d[118] = dev_CreateQuery;
+    if (O.draw_near) { d[81] = dev_DrawPrimitive; d[82] = dev_DrawIndexedPrimitive; d[83] = dev_DrawPrimitiveUP; d[84] = dev_DrawIndexedPrimitiveUP; d[43] = dev_Clear; }
 }
 
 /* early in main (before DLLs can land there): the fixed proxy region */

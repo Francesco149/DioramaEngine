@@ -1477,7 +1477,7 @@ def sess_file(s, f, dst):
 
 
 # ------------------------------------------------------------------ a non-serving replay (verify, --real, look)
-def replay_result(movie, host, sha, stop, headless=True, shot_at=None, tag="rd-verify"):
+def replay_result(movie, host, sha, stop, headless=True, shot_at=None, tag="rd-verify", near=0):
     """MOVIE replayed from boot by a plain rhost (no server) to `--frames STOP` on HOST → (RESULT dict, local dir with
     rhost.log [+ shot_*.png]). win: rhost.py's batch on the queue runner (the interactive session); wine: here"""
     tr_dir = os.path.join(DRIVE, ".replay", f"{tag}-{os.getpid()}-{int(time.time() * 1000) % 10 ** 9}")
@@ -1497,7 +1497,7 @@ def replay_result(movie, host, sha, stop, headless=True, shot_at=None, tag="rd-v
         return r, os.path.join(bd, "r")
     if host == "farm":   # pictures: a real device under wine (llvmpipe), the movies' stand-in on (--fake-movie)
         bd, res = farm_batch([("r", tr, movie.save_dir(), ED)], tag, sha, fetch=("shot_*",) if shot_at else (), frames=stop, shot_at=shot_at,
-                             extra="--headless" if headless else "--fake-movie")
+                             extra="--headless" if headless else "--fake-movie" + (f" --draw-near {near}" if near else ""))
         shutil.rmtree(tr_dir, ignore_errors=True)
         return res["r"], os.path.join(bd, "r")
     ld = os.path.join(WINE_SESS, os.path.basename(tr_dir))
@@ -4457,7 +4457,8 @@ def search_body(r, lv, a, P, st):
 # ------------------------------------------------------------------ pictures: a real-device replay with shots
 def real_shots(r, frames, tag="look"):
     """PNGs of the movie at FRAMES (live frame F = after F Presents = rhost --shot-at F-1) from a real-device replay on
-    the Windows queue (headless renders nothing) → [local paths]"""
+    the farm or the Windows queue (headless renders nothing) → [local paths]. Farm: only the 120 frames before each picture are drawn
+    (a background captured earlier, as a menu's, is black: RD_DRAW_ALL=1 draws everything)"""
     frames = sorted(set(frames))
     if any(f > r.movie.frame or f < 1 for f in frames):
         raise SystemExit(f"frames outside the movie (1..{r.movie.frame})")
@@ -4465,7 +4466,7 @@ def real_shots(r, frames, tag="look"):
         raise SystemExit(f"pictures need the Windows box (ssh {RH.WIN})")
     t0 = time.time()
     res, d = replay_result(r.movie.truncated(frames[-1]), "farm" if r.host == "farm" else "win", r.sha, frames[-1] - 1, headless=False,
-                           shot_at=",".join(str(f - 1) for f in frames), tag=f"rd-{tag}")
+                           shot_at=",".join(str(f - 1) for f in frames), tag=f"rd-{tag}", near=0 if os.environ.get("RD_DRAW_ALL") else 120)
     out_dir = os.path.join(r.dir, "view")
     os.makedirs(out_dir, exist_ok=True)
     paths = []

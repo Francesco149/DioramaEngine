@@ -195,6 +195,7 @@ DE_ED=ysf python3 tools/farm/farm.py build                          # on the far
 python3 tools/farm/farm.py scen --ed ysf boot --repeat 3            # 3 headless boots to frame 3000, one hash (boot = no input)
 python3 tools/farm/farm.py scen --ed ysf newgame-boot --repeat 3    # tests/scenarios-ysf/newgame-boot
 python3 tools/farm/farm.py scen --ed ysf newgame-boot --real --shot-every 60   # pictures: wine's d3d9 on llvmpipe (--fake-movie)
+python3 tools/farm/farm.py scen --ed ysf leg-04 --real --shot-at 13000 "--extra=--draw-near 120"   # one late picture: only the 120 frames before it are drawn (186 s -> 38 s)
 ```
 **The reference is the Windows box**, as for Ys VI: `expected.json` comes from its runs, the farm must equal them.
 `DE_ED=ysf` turns `rhost.py` to `build/rhost-ysf/`; on maximus run `DE_ED=ysf farm.py build` first — a stale exe

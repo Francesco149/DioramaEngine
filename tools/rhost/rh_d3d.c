@@ -58,7 +58,7 @@ static HRESULT WINAPI my_Present(IDirect3DDevice9 *d, const RECT *s, const RECT 
 {
     g_presents++;
     if (g_on_present) g_on_present();
-    HRESULT r = r_Present(d, s, dr, w, dirty);
+    HRESULT r = rh_draw_near() ? r_Present(d, s, dr, w, dirty) : S_OK;
     uint32_t k = O.live ? 0 : rh_trace_devlost(g_frame - 1);   /* on_present has counted frame N: g_frame is N + 1 */
     if (k) {
         g_lost_left = k; g_need_reset = 1;
