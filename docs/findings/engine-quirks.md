@@ -952,3 +952,8 @@ each `recv` piece at `buf[n]` with a 200-byte buffer: a 200-byte piece writes pa
 fail the check (`__security_check_cookie` → the CRT's report): a text near 1 KiB with escapes, or a host replying 200+
 bytes in one piece. Evidence: scenario `error-bgmdef-sstp` (outbox `sstp.txt`: `Script: Couldn't open file.(80ff0009h)\r\n
 ->release\\music\\bgmdef.txt\ng_sound.cpp(34)\n\e`); the port keeps a 0x401-byte buffer and skips the 200th byte's NUL.
+
+## 89. Felghana: the radial blur's centre vertex has diffuse 0x0fffffff
+
+`rs_flush` (0x518818) writes seven F's where Ys VI (0x4dd9b0) has 0xffffffff: the fan's centre goes out with alpha 15, its rings with the quad's own. Seen in leg-03,
+frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.

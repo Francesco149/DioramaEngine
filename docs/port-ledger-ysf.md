@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**234 game functions / 71,644 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (5.88% of bytes); + 0 library functions; 234 with a row.
+**255 game functions / 83,695 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (6.86% of bytes); + 0 library functions; 255 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -15,9 +15,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
+| `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
+| `0x4120e0` | `rs_draw_indexed_4120E0` | 43 | game | `anim`: `rs_draw_indexed` | src/rmesh.c |
+| `0x412270` | `rs_frustum_sphere_412270` | 70 | game | `anim`: `rs_frustum_sphere` | src/rmesh.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
+| `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
+| `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
 | `0x507fb0` | `file_dtor_507FB0` | 43 | game | `gfile`: `file_dtor` | src/gfile.c |
 | `0x507fe0` | `file_create_507FE0` | 120 | game | `gfile`: `file_create` | src/gfile.c |
@@ -87,6 +92,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
 | `0x517c40` | `rs_render_setup_517C40` | 218 | game | `drawlist`: `rs_render_setup` | src/rscene.c |
 | `0x517d20` | `rs_rt_restore_517D20` | 142 | game | `drawlist`: `rs_rt_restore` | src/gxx.c |
+| `0x517db0` | `rs_flush_517DB0` | 3863 | game | `drawlist`: `rs_flush` | src/rflush.c |
 | `0x518ce0` | `sub_518CE0` | 163 | game | `cache`: `rc_init` | src/gboot.c |
 | `0x518d90` | `sub_518D90` | 87 | game | `cache`: `rc_quit` | src/ysf/cache.c, src/ysf/cache.h |
 | `0x518df0` | `sub_518DF0` | 252 | game | `cache`: `rc_empty` | src/ysf/cache.c, src/ysf/cache.h |
@@ -187,7 +193,22 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x521730` | `sub_521730` | 91 | game | `geom`: `d3dvbuf_lock_ring` | src/d3dbuf.c |
 | `0x521790` | `d3dibuf_unlock_521790` | 25 | game | `geom`: `d3dibuf_unlock` | src/d3dbuf.c |
 | `0x5217b0` | `sub_5217B0` | 93 | game | `geom`: `d3dibuf_lock_ring` | src/d3dbuf.c |
-| `0x521810` | `ImageHandler__ImageHandler_521810` | 41 | game | `geom`: `drawrec_mesh_put` | src/ysf/geom.c, src/ysf/geom.h |
+| `0x521810` | `ImageHandler__ImageHandler_521810` | 41 | game | `anim`: `rs_rec_mesh` | src/rmesh.c |
+| `0x521840` | `anim_points_out_521840` | 55 | game | `anim`: `anim_points_out` | src/ranimstep.c |
+| `0x521880` | `anim_copy_521880` | 90 | game | `anim`: `anim_copy` | src/ranimstep.c |
+| `0x5218e0` | `anim_snap_blend_5218E0` | 181 | game | `anim`: `anim_snap_blend` | src/ranimstep.c |
+| `0x5219a0` | `anim_track_sample_5219A0` | 2351 | game | `anim`: `anim_track_sample` | src/ranim.c |
+| `0x5222d0` | `anim_pose_5222D0` | 173 | game | `anim`: `anim_pose` | src/ranim.c |
+| `0x522380` | `anim_points_522380` | 293 | game | `anim`: `anim_points` | src/ranimstep.c |
+| `0x5224b0` | `anim_node_world_5224B0` | 65 | game | `anim`: `anim_node_world` | src/ranim.c |
+| `0x522500` | `sub_522500` | 79 | game | `anim`: `rs_walk_models_culled` | src/rmesh.c |
+| `0x522550` | `rs_draw_model_culled_522550` | 637 | game | `anim`: `rs_draw_model_culled` | src/rmesh.c |
+| `0x5227d0` | `rs_draw_mesh_rec_5227D0` | 105 | game | `anim`: `rs_draw_mesh_rec` | src/rflush.c |
+| `0x522840` | `rs_draw_model_522840` | 796 | game | `anim`: `rs_draw_model` | src/rmesh.c |
+| `0x522b60` | `Obj4E4E__TraverseAndDispatch4B10_522B60` | 73 | game | `anim`: `rs_walk_models` | src/rmesh.c |
+| `0x522bb0` | `rs_mesh_end_522BB0` | 96 | game | `anim`: `rs_mesh_end` | src/rmesh.c |
+| `0x522c10` | `rs_mesh_material_522C10` | 2495 | game | `anim`: `rs_mesh_material` | src/rmesh.c |
+| `0x5235f0` | `sub_5235F0` | 328 | game | `anim`: `rs_quad` | src/rsprite.c |
 | `0x523740` | `ease_523740` | 113 | game | `gmath`: `ease` | src/gmath.c |
 | `0x5237c0` | `nnk_decrypt_5237C0` | 23 | game | `nnk`: `nnk_decrypt` | src/nnk.c |
 | `0x523970` | `ang_delta_523970` | 110 | game | `gmath`: `ang_delta` | src/gmath.c |

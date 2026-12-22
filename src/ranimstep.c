@@ -19,7 +19,7 @@ static inline long double u2ld(uint32_t u)
     return v;
 }
 
-/* FUN_004e3100 (thiscall on the context; EAX junk): every node's blend pose = its sampled one — scale, rotation,
+/* FUN_004e3100 / YSF_005218e0 (thiscall on the context; EAX junk): every node's blend pose = its sampled one — scale, rotation,
  * translation, as dwords (the count unsigned) */
 void anim_snap_blend(rmesh_ctx *ctx)
 {
@@ -32,6 +32,7 @@ void anim_snap_blend(rmesh_ctx *ctx)
     }
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: the controller with the motion area */
 /* FUN_004e8650 (thiscall, retn 10h): motion k set — nothing without motions; the stop flag off; with `blend` the sampled
  * pose snapshotted to blend from (0x4e3100), weight 1 (flag bit 1). The range first .. first + count − 1 (wrapping); the
  * time first + ofs, the stop first + stop_ofs (−1: the last), each clamped into the range (unsigned; the stop not before
@@ -122,7 +123,8 @@ void anim_step(ranim_ctl *c, float dt)
     }
 }
 
-/* FUN_004e3050 (thiscall on the context, retn 8; EAX junk): its world matrix into dst's first 0x40 bytes, its node count at
+#endif
+/* FUN_004e3050 / YSF_00521880 (thiscall on the context, retn 8; EAX junk): its world matrix into dst's first 0x40 bytes, its node count at
  * +0x44, +0x48 / +0x4C zero; each node's 0xD0 bytes from +0x40 into buf (stride 0xD0; the count re-read, unsigned) */
 void anim_copy(const rmesh_ctx *ctx, ranim_ctl *dst, uint8_t *buf)
 {
@@ -134,7 +136,7 @@ void anim_copy(const rmesh_ctx *ctx, ranim_ctl *dst, uint8_t *buf)
     for (uint32_t i = 0; i < n; i++) memcpy(buf + 0xd0u * i, (const uint8_t *)&ctx->root[i] + 0x40, 0xd0);
 }
 
-/* FUN_004e3c30 (thiscall on the context): each point placed (on above 0: fcom test 1 je, NaN places) at its node's world
+/* FUN_004e3c30 / YSF_00522380 (thiscall on the context): each point placed (on above 0: fcom test 1 je, NaN places) at its node's world
  * translation (dwords), then — a pull not 0 (fucom test 44h jnp: NaN pulls) — moved toward its neighbour's by k:
  * pull > 0 (fcom test 5 jp: ordered) the child's (k = pull; none: the parent's, k = −pull), else the parent's (k = −pull;
  * none: the child's, k = pull); neither: left there. Each difference, product and sum a float */
@@ -178,13 +180,14 @@ void anim_points(rmesh_ctx *ctx)
     }
 }
 
-/* FUN_004e2fd0 (thiscall on the context, retn 4): the points' positions into out (dwords, 12 bytes each; unsigned count) */
+/* FUN_004e2fd0 / YSF_00521840 (thiscall on the context, retn 4): the points' positions into out (dwords, 12 bytes each; unsigned count) */
 void anim_points_out(const rmesh_ctx *ctx, float (*out)[3])
 {
     const uint32_t n = ctx->npts;
     for (uint32_t i = 0; i < n; i++) memcpy(out[i], ctx->pts[i].pos, 12);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004e8a00 (thiscall, retn 8): with a context, its pose (0x4e3b80) at the time over keys floor(first) ..
  * + floor(last − first) (the difference stored, each floor stored as a float, __ftol2_sse; the count + 1 wrapping) with the
  * weight, world → the context's matrix, local → the root's; then with a snapshot buffer the nodes copied out (0x4e3050),
@@ -206,3 +209,4 @@ void anim_ctl_pose(ranim_ctl *c, const D3DMATRIX *world, const D3DMATRIX *local)
     }
     if (c->mats) memcpy(c->ctx->materials, c->mats, 0x184u * c->ctx->nmat);
 }
+#endif

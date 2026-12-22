@@ -110,7 +110,7 @@ static void pose_translate(rnode *n, float blend)
     D3DXMatrixMultiply(&n->local, &n->local, &m);        /* in place, as retail */
 }
 
-/* FUN_004e3250: sample one track at t over keys [lo, hi] into its node's local matrix. Combined keys: scale,
+/* FUN_004e3250 / YSF_005219a0: sample one track at t over keys [lo, hi] into its node's local matrix. Combined keys: scale,
  * rotation, translation from one key pair. Else matrix keys: the nearer key's matrix (fraction > 0.5: the
  * next). Else separate scale / rotation / translation keys (identity / none / base_pos when absent). The
  * blend weight mixes scale, rotation and keyed translation toward the node's blend pose. */
@@ -201,14 +201,14 @@ void anim_track_sample(ranim_track *tr, float t, int32_t lo, int32_t hi, float b
     }
 }
 
-/* FUN_004e31c0: world = local × parent, then the children (child, next siblings) under it; ctx only passed on */
+/* FUN_004e31c0 / YSF_005224b0: world = local × parent, then the children (child, next siblings) under it; ctx only passed on */
 void anim_node_world(rmesh_ctx *ctx, rnode *node, const D3DMATRIX *parent)
 {
     D3DXMatrixMultiply(&node->world, &node->local, parent);
     for (rnode *c = node->child; c; c = c->next) anim_node_world(ctx, c, &node->world);
 }
 
-/* FUN_004e3b80: pose a model at t — every track over keys [first, first + count − 1] with the blend weight;
+/* FUN_004e3b80 / YSF_005222d0: pose a model at t — every track over keys [first, first + count − 1] with the blend weight;
  * local → the root's local matrix, world → the context's; root world = local × world, then the tree */
 void anim_pose(rmesh_ctx *ctx, const D3DMATRIX *world, const D3DMATRIX *local, float t, int32_t first, int32_t count,
                float blend)

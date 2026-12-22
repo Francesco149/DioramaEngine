@@ -54,3 +54,5 @@ void *d3dibuf_lock(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t off_byt
 void *d3dibuf_lock_ring(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t off_bytes, uint32_t size_bytes);   /* FUN_004e1030 */
 void d3dibuf_unlock(d3dibuf *b);                                                                   /* FUN_004e0f50 */
 void d3dibuf_release(d3dibuf *b);                                                                  /* FUN_004e10e0 */
+/* Felghana: not ported, as in Ys VI (0x4e2db0..0x4e2e80): the SSE root pair 0x51f610 / 0x51f630 and its two dispatchers 0x51f6a0 / 0x51f6d0 —
+ * nothing calls them, their pointers 0x57c708 / 0x57c70c are read by nobody else. */

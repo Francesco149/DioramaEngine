@@ -16,12 +16,16 @@
 
 static rmatfx s_rmatfx;
 rmatfx *g_rmatfx = &s_rmatfx;
+#ifdef DE_GAME_YSF
+rvsc *g_vsc;                                /* 0x592368, retail's own */
+#else
 RETAIL_GLOBAL(0x56a090, rvsc, rs_vsc_tab, ) = {
     { 0, 0, 0x1.8p+1f, 0x1p+2f, 0x1p-1f, 0x1.921fb6p+1f, 0x1.921fb6p+2f, 0x1.45f306p-3f,
       0x1p+0f, -0x1p-1f, 0x1.555556p-5f, -0x1.6c16c2p-10f, 0x1p+0f, -0x1.555556p-3f, 0x1.111112p-7f, -0x1.a01a02p-13f },
     { 0, 0x1.333334p-3f, 0x1p+0f, 0, 0x1p-1f, 0x1.921fb6p+1f, 0x1.921fb6p+2f, 0x1.45f306p-3f,
       0x1p+0f, -0x1p-1f, 0x1.555556p-5f, -0x1.6c16c2p-10f, 0x1p+0f, -0x1.555556p-3f, 0x1.111112p-7f, -0x1.a01a02p-13f },};
 rvsc *g_vsc = &rs_vsc_tab;
+#endif
 float rs_morph_c3_tab[4] = { 0, 0x1.47ae14p-7f, 0, 0 };   /* .data 0x5697d8 */
 float *g_morph_c3 = rs_morph_c3_tab;
 
@@ -36,7 +40,7 @@ static void morph_streams(const rmodel *m, const rmorph *mo)
     stream_of(2, &m->streams[mo->b + 1]);
 }
 
-/* FUN_004e3e80 (thiscall on the draw context): stream 0 + the index buffer; then either the flat
+/* FUN_004e3e80 / YSF_00522c10 (thiscall on the draw context): stream 0 + the index buffer; then either the flat
  * pass (untextured: mode 0x3d00, pixel shader 0, a fixed shader) or the material: streams 1 / 2
  * for skinned or morphed models, the vertex shader by model kind / flags / light count (the tables
  * at 0x538e78..0x539044, the skinned ones offset by the model's vs_base), the special textures of
@@ -201,7 +205,7 @@ HRESULT rs_mesh_material(rmesh_ctx *ctx, rmodel *model, rmaterial *mat, uint32_t
     return (HRESULT)(uintptr_t)ctx;
 }
 
-/* FUN_004e3e10: after a mesh: zero c2 if a material colour went there, forget `morph`. Returns
+/* FUN_004e3e10 / YSF_00522bb0: after a mesh: zero c2 if a material colour went there, forget `morph`. Returns
  * SetVertexShaderConstantF's result; without the reset retail returns EAX as it came (callers
  * ignore it) — here 0. */
 HRESULT rs_mesh_end(rmesh_ctx *m)
@@ -216,13 +220,13 @@ HRESULT rs_mesh_end(rmesh_ctx *m)
     return hr;
 }
 
-/* FUN_00427620 */
+/* FUN_00427620 / YSF_004120e0 */
 HRESULT rs_draw_indexed(uint32_t type, int32_t base, uint32_t minv, uint32_t nverts, uint32_t start, uint32_t prims)
 {
     return IDirect3DDevice9_DrawIndexedPrimitive(DEV, (D3DPRIMITIVETYPE)type, base, minv, nverts, start, prims);
 }
 
-/* FUN_00427720: a sphere against the six frustum planes — 0 when it lies wholly outside one
+/* FUN_00427720 / YSF_00412270: a sphere against the six frustum planes — 0 when it lies wholly outside one
  * (n·c + d + r <= 0, summed y, x, z, d, r as retail; a NaN distance counts as inside) */
 uint8_t rs_frustum_sphere(const float c[3], float r)
 {
@@ -234,7 +238,7 @@ uint8_t rs_frustum_sphere(const float c[3], float r)
     return 1;
 }
 
-/* FUN_004e2f80: a submesh record for the flush (type 1) */
+/* FUN_004e2f80 / YSF_00521810: a submesh record for the flush (type 1) */
 uint32_t rs_rec_mesh(drawrec_mesh *r, rmesh_ctx *ctx, rmodel *m, rmaterial *mt, const rsubmesh *s, const D3DMATRIX *world, uint8_t flags)
 {
     r->ctx = ctx; r->model = m; r->mat = mt; r->sub = s; r->world = world;
@@ -252,7 +256,7 @@ void rs_rec_tri(drawrec_tri *r, uint32_t mode, rmesh_ctx *ctx, rmodel *m, rmater
 
 static int32_t next_key(void) { return (int32_t)(g_rspecial->seq++ & 0xFFFFFFu); }
 
-/* FUN_004e4b10 (thiscall on the context): object-space lights + world constants, then per
+/* FUN_004e4b10 / YSF_00522840 (thiscall on the context): object-space lights + world constants, then per
  * submesh (hidden materials and zero alpha skipped): flag 4 → a record on layer 11; flags 0/3
  * with sorted alpha (config) or flag 3 → one record per triangle on layer 11, keyed by the
  * squared distance of its centroid to the eye × 10000; mode bit 0x40 → layer 10 keyed by the
@@ -317,7 +321,7 @@ void rs_draw_model(rmesh_ctx *ctx, rmodel *m, const D3DMATRIX *world, uint32_t f
     rs_mesh_end(ctx);
 }
 
-/* FUN_004e4800 (thiscall on the context): flag 8 tests the bounding sphere against the frustum.
+/* FUN_004e4800 / YSF_00522550 (thiscall on the context): flag 8 tests the bounding sphere against the frustum.
  * Skinned models: the light in world space (flag 0x200) or object space, and per submesh its bone
  * palette — (bone pair product × view)ᵀ into c24 + 3 per slot — before the material and the draw;
  * others: lights + world constants, then material + draw. Every submesh is drawn now (alpha 0 and
@@ -363,7 +367,7 @@ void rs_draw_model_culled(rmesh_ctx *ctx, rmodel *m, const D3DMATRIX *world, uin
     }
 }
 
-/* FUN_004e4e20 / FUN_004e4e90 (thiscall): a node's model with the node's world matrix, then its
+/* FUN_004e4e20 / YSF_00522b60 / FUN_004e4e90 / YSF_00522500 (thiscall): a node's model with the node's world matrix, then its
  * children, depth first */
 void rs_walk_models(rmesh_ctx *ctx, rnode *n, uint32_t flags)
 {
@@ -376,6 +380,7 @@ void rs_walk_models_culled(rmesh_ctx *ctx, rnode *n, uint32_t flags)
     for (rnode *c = n->child; c; c = c->next) rs_walk_models_culled(ctx, c, flags);
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: the trees with their own areas */
 /* FUN_004e4e70 (thiscall) */
 void rs_draw_tree(rmesh_ctx *ctx, uint32_t flags) { rs_walk_models(ctx, ctx->root, flags); }
 
@@ -395,3 +400,4 @@ HRESULT rs_draw_tree_morphed(rmesh_ctx *ctx, uint32_t flags, const rmorph *mo)
     rs_walk_models_culled(ctx, ctx->root, flags);
     return rs_mesh_end(ctx);
 }
+#endif

@@ -12,24 +12,20 @@ typedef struct rscene {                   /* retail 0x5e6298 */
     uint32_t alt_lights;                  /* 0x5e62a0 the _sN shader family */
     uint32_t overlay;                     /* 0x5e62a4 the flush's layer-12 quad (cleared after each flush) */
     uint32_t unk_2a8;                     /* 0x5e62a8 */
-#ifdef DE_GAME_YSF
-    uint32_t unk_b44;                     /* 0x605b44 */
-#else
     float fade;                           /* 0x5e62ac layer 12: the quad again, mode 0x1041, alpha from fade */
-#endif
     float blur;                           /* 0x5e62b0 layer 12: radial blur strength (with blur_n) */
     uint32_t blur_n;                      /* 0x5e62b4 radial blur rings (at most 8 drawn) */
     float blur_step;                      /* 0x5e62b8 scale step per ring */
 #ifdef DE_GAME_YSF
-    float fade;                           /* 0x605b54 (a lead: datawalk, 2 votes to 1 for 0x605b44) */
-    uint32_t unk_b58;
+    float grid_fade;                      /* 0x605b54 layer 12: the grid, mode 0x1041, alpha from it */
+    uint8_t grid_on, unk_b59[3];          /* 0x605b58 */
 #endif
     float blur_cx, blur_cy;               /* 0x5e62bc the blur centre, screen pixels */
     uint8_t quad[0x70];                   /* 0x5e62c4 4 pre-transformed vertices, 28 bytes each */
 #ifdef DE_GAME_YSF
     uint8_t grid[72][28];                 /* 0x605bd4 the full-screen quad cut 3 x 5, one strip, twice (0x51aaf0) */
     int32_t grid_ofs[72];                 /* 0x6063b4 per vertex, 0..360 in steps of 60 */
-    uint32_t unk_4d4;                     /* 0x6064d4 */
+    uint32_t grid_drawn;                  /* 0x6064d4 set by the flush */
 #endif
     uint32_t c3[4];                       /* 0x5e6334 VS constant c3 (floats); c3[2] (0x5e633c), tested as a
                                              dword, also selects the cover-map path */

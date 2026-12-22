@@ -504,19 +504,23 @@ rtextline *rs_channel_text(rchannel *c, const char *str, uint32_t color)
     return &c->line;
 }
 
-/* FUN_004e5480: a screen quad's four vertices (strip order x0y0, x1y0, x0y1, x1y1) from the rectangle
+#endif
+/* FUN_004e5480 / YSF_005235f0 (Felghana: no unscaled mode, anchor_y 0): a screen quad's four vertices (strip order x0y0, x1y0, x0y1, x1y1) from the rectangle
  * {x, y, w, h} and the texture rectangle {u, v, du, dv} — mapped to the backbuffer, then either put back
  * unscaled (a fit mode of 573 on either axis) or fitted on each anchored axis from the unscaled values */
 rtlvert1 *rs_quad(rtlvert1 *out, const float *rect, uint32_t color, const float *uv, int32_t anchor_x, int32_t anchor_y)
 {
     float q[4] = { rect[0], rect[1], rect[0] + rect[2], rect[3] + rect[1] };
     rs_screen_scale(2, q, 8);
+#ifndef DE_GAME_YSF
     if (anchor_x == RCH_UNSCALED || anchor_y == RCH_UNSCALED) {
         q[0] = rect[0];
         q[1] = rect[1];
         q[2] = rect[0] + rect[2];
         q[3] = rect[3] + rect[1];
-    } else {
+    } else
+#endif
+    {
         if (anchor_x && rs_aspect_x(0) != 1.0) {
             q[0] = (float)rs_fit_x(rect[0], anchor_x, 0);
             q[2] = (float)rs_fit_x(rect[0] + rect[2], anchor_x, 0);
@@ -533,4 +537,3 @@ rtlvert1 *rs_quad(rtlvert1 *out, const float *rect, uint32_t color, const float 
     out[3] = (rtlvert1){ q[2], q[3], 0.0f, 1.0f, color, u1, v1 };
     return out;
 }
-#endif

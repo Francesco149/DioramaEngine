@@ -1,13 +1,12 @@
 {
- "title": "dynamic buffers, the mesh draw record",
- "sources": ["d3dbuf", "ysf/geom"],
- "headers": ["d3dbuf.h", "ysf/geom.h"],
+ "title": "dynamic buffers",
+ "sources": ["d3dbuf"],
+ "headers": ["d3dbuf.h"],
  "functions": {
   "d3dvbuf_create": {"va": "0x5216b0", "args": [], "nstk": 3, "pops": 12, "call": "Y_RET(HRESULT, d3dvbuf_create((d3dvbuf *)f->in.eax, (IDirect3DDevice9 *)f->a[0], f->a[1], f->in.ecx, f->a[2], 0, 0x208))"},
   "d3dvbuf_lock_ring": {"va": "0x521730", "args": ["esi", "edi", "s0", "edx", "s1"], "pops": 8},
   "d3dibuf_lock": {"va": "0x51d1a0", "args": [], "nstk": 1, "pops": 4, "call": "Y_RET(void *, d3dibuf_lock((d3dibuf *)f->in.esi, f->in.edi, (uint32_t *)f->a[0], 2 * ((d3dibuf *)f->in.esi)->pos, 2 * f->in.edi))"},
   "d3dibuf_unlock": {"va": "0x521790", "args": ["esi"]},
-  "d3dibuf_lock_ring": {"va": "0x5217b0", "args": ["esi", "edi", "s0", "edx", "s1"], "pops": 8},
-  "drawrec_mesh_put": {"va": "0x521810", "args": ["eax", "ecx", "s0", "s1", "s2", "s3", "s4"], "pops": 20}
+  "d3dibuf_lock_ring": {"va": "0x5217b0", "args": ["esi", "edi", "s0", "edx", "s1"], "pops": 8}
  }
 }

@@ -14,11 +14,15 @@ rbatch *g_rbatch = &s_rbatch;
 rquads *g_rquads = &s_rquads;
 
 static void call_cb(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg) { fn(r, arg); }
+#ifdef DE_GAME_YSF
+rflush_calls g_rflush_calls = { call_cb, NULL, call_cb };
+#else
 rflush_calls g_rflush_calls = { call_cb, rs_resolve, call_cb };
+#endif
 
 #define DEV (g_rd->dev)
 
-/* FUN_004e4aa0: one submesh: object-space lights, transforms, the material, the draw, the end.
+/* FUN_004e4aa0 / YSF_005227d0: one submesh: object-space lights, transforms, the material, the draw, the end.
  * Returns the mesh end's result, or the draw's when the end had nothing to reset (retail's EAX). */
 int rs_draw_mesh_rec(drawrec_mesh *r)
 {
@@ -111,7 +115,7 @@ static void layer5_lists(void)
         g_rs->stream_vb[0] = (uint32_t)(uintptr_t)vb->vb;
         IDirect3DDevice9_SetStreamSource(DEV, 0, vb->vb, 0, 24);
     }
-    for (uint32_t e = 0; e < 10; e++) {
+    for (uint32_t e = 0; e < RQ_LISTS; e++) {
         if (e == 9) rs_bind_shader(17);
         rtrilist *t = &g_rquads->lists[e];
         if (!t->count) continue;
@@ -159,7 +163,11 @@ static void draw_blur(d3dvbuf *vb)
     float cx = S->blur_cx, cy = S->blur_cy;
     vert28 v[1 + 4 * 8];
     v[0].x = cx; v[0].y = cy; v[0].z = 0; v[0].rhw = 1;
+#ifdef DE_GAME_YSF
+    v[0].diffuse = 0x0FFFFFFFu;                                      /* 0x518818: seven F's, the centre's alpha 15 */
+#else
     v[0].diffuse = 0xFFFFFFFFu;
+#endif
     v[0].u = (float)(cx / (double)pow2_at_least(g_rd->pp.BackBufferWidth));
     v[0].v = (float)(cy / (double)pow2_at_least(g_rd->pp.BackBufferHeight));
     const vert28 *q = (const vert28 *)S->quad2;
@@ -232,6 +240,22 @@ static void layer12_effects(int overlay)
         rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)X->overlay_tex);
         draw_blur(vb);
     }
+#ifdef DE_GAME_YSF
+    if (S->grid_on && S->grid_fade != 0) {                           /* 0x518a93: the quad cut 3 x 5, its first copy */
+        const uint32_t f = rs_alpha_factor(S->grid_fade);
+        rs_select_cached(0x1041);
+        rs_set_rs_cached(D3DRS_TEXTUREFACTOR, f);
+        rs_set_texture(0, (IDirect3DBaseTexture9 *)(uintptr_t)X->overlay_tex);
+        uint32_t start;
+        void *p = d3dvbuf_lock_ring(vb, 36, &start, 28 * vb->pos, 36 * 28);
+        if (p) {
+            memcpy(p, S->grid, 36 * 28);
+            d3dvbuf_unlock(vb);
+            IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 34);
+        }
+        S->grid_drawn = 1;
+    }
+#endif
     if (toggle && g_rs->rs[D3DRS_MULTISAMPLEANTIALIAS] != msaa) {
         g_rs->rs[D3DRS_MULTISAMPLEANTIALIAS] = msaa;
         IDirect3DDevice9_SetRenderState(DEV, D3DRS_MULTISAMPLEANTIALIAS, msaa);
@@ -241,7 +265,7 @@ static void layer12_effects(int overlay)
     rs_set_sampler(0, D3DSAMP_MIPFILTER, mipf);
 }
 
-/* FUN_004dd9b0: the 14 layers in order. Each is walked by the records' size bytes (at most 4096),
+/* FUN_004dd9b0 / YSF_00517db0: the 14 layers in order. Each is walked by the records' size bytes (at most 4096),
  * sorted (depth-first or batch-first by the layer's flag) and dispatched: 0 callback, 1 submesh,
  * 2 quads, 3 mesh triangles (2 and 3 batch runs of equal key0). The overlay flag is read before
  * anything is drawn; the flush ends by clearing it and the dword after it. Returns 1. */
@@ -283,6 +307,7 @@ uint8_t rs_flush(void)
     return 1;
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: the resolve pass (0x52ae50 / 0x52af00) with its own area */
 /* FUN_004dd5a0 / FUN_004dd690: the sorts of more than one record (depth-first 0x4dd4d0 / batch-first 0x4dd5c0) */
 void draw_sort_depth_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_depth(recs, n); }
 void draw_sort_batch_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_batch(recs, n); }
@@ -363,3 +388,4 @@ void rs_resolve(void)
     rs_rt_restore();
     g_rd->cfg.msaa_type = ms;
 }
+#endif

@@ -119,13 +119,26 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   stack argument: `Y_ARG(double, &f->a[0])`. `"-"` works in gates only; a C parameter retail does not pass needs a `call`.
 - `NOT BALANCED` around COM calls (`call edx`): the walk does not know what they pop. The registers of such a function (0x528eb0) and of what calls it are unchecked;
   a register the checker calls unread but the disassembly reads: `not_args` with the address.
-- Ys VI files in the build with only some functions: `gboot`, `gpath`, `gdevice`, `rsprite`, `gcache`, `rtext` (`#ifndef DE_GAME_YSF` around the rest). Bringing
-  one more in = moving the `#endif` / `#ifndef` pair; `g_gboot_calls` / `g_rc_calls` members still `own` in `d3dcore.json` / `cache.json` are bound then.
+- Ys VI files in the build with only some functions: `gboot`, `gpath`, `gdevice`, `rsprite`, `gres`, `gwnddialognew`, `gxx`, `rflush` (without the resolve
+  pass), `rmesh`, `ranimstep` (`#ifndef DE_GAME_YSF` around the rest; `needs` when the file is another area's). Bringing one more function in = moving the
+  `#endif` / `#ifndef` pair; `g_gboot_calls` / `g_gres_calls` members still `own` in `d3dcore.json` / `rtext.json` are bound then.
 - An `eh vector constructor` / `destructor` over a class with a ported (de)structor: call it in a C loop, no gate.
 - D3D / DirectSound methods need no gate (`COM+0x…` in `rows`). `--only` of `shadow` / `hybrid` picks scenarios, not functions.
 - A global whose file is not in the build yet: `src/ysf/later.c` (weak symbols do not link on PE). Bring the file → take its line out.
 - `tools/job run` puts the cap on itself: no `tools/cap` inside it (`Unit … already loaded`).
 - `pairs.txt` counts register renames as differences in LTCG code: `far` with a small body is often the same C.
+- One VA, two C functions (`xf_snap` = `rt_snap`, `drawrec_mesh_put` = `rs_rec_mesh`): before writing a small `YSF_`-only helper look for its body in the Ys VI file
+  its callers come from; `portreg` refuses the second row only when both have one.
+- A structure's offsets are proven as far as something has read them: `rview.planes` lay 4 bytes further on, the wind / water constants (`rvsc`) are swapped, `rscene.fade` was
+  where Ys VI has it and the "lead" was a new layer-12 effect (the 3 x 5 grid, `grid_on` / `grid_fade`). Walk every global of a new function through its C member's address.
+- A function that makes a GDI object (`CreateCompatibleDC`) diverges in `gdi_real` only: the host's real handle. `no_shadow`, the hybrid proves it.
+- `RETAIL_GLOBAL(va, T, name, )` with empty `dims`: `portreg` takes the type for the name → `undefined NAME`. Leave the table out here and bind the pointer (`g_vsc`).
+- SetRenderTarget (+0x94), the buffers' Lock (+0x2c) and calls through a register loaded early show as `indirect`: a `calls` line. A function-pointer parameter needs a typedef.
+- Shadow samples (~1,400 of 138,014 flushes): a branch that runs in 30 frames is seen by the hybrid's D3D hash only. To find it: `farm.py scen NAME --ed ysf
+  "--extra=--hook replace:* --d3d-stream" --fetch d3d_stream.txt`, the same without the hook, diff the frames, then `--d3d-log F-F` on both (stack addresses differ, the
+  `arg[…]` / `data[…]` lines count). `farm.py scen --ed ysf --hybrid` replaces nothing: it is a pure run.
+- IDA's `0FFFFFFFh` has seven F's: count them (the radial blur's centre colour, 0x0fffffff, Ys VI 0xffffffff).
+- `VS(0x538f04)` and the like are row names of `rs_vs_by_lights` (the block at 0x556748 is equal): `not_addresses`.
 
 ## 8. Not yours
 

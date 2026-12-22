@@ -62,7 +62,7 @@ HRESULT rs_upload_light_world(void)
     return VSC(19, &a, 1);
 }
 
-/* FUN_0043bb30: the camera without a world: c36 identity (cover path), c28 view^T, c24 viewproj^T,
+/* FUN_0043bb30 / YSF_00420cb0: the camera without a world: c36 identity (cover path), c28 view^T, c24 viewproj^T,
  * c4 proj^T */
 HRESULT rs_upload_camera(void)
 {
@@ -72,7 +72,7 @@ HRESULT rs_upload_camera(void)
     return VSC(4, &g_view->proj_t, 4);
 }
 
-/* FUN_004a2990: the same through the second projection (c24 viewproj2^T, c4 proj2^T) */
+/* FUN_004a2990 / YSF_004f2ef0: the same through the second projection (c24 viewproj2^T, c4 proj2^T) */
 HRESULT rs_upload_camera2(void)
 {
     if (cover()) VSC(36, &s_identity, 4);

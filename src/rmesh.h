@@ -120,8 +120,12 @@ typedef struct rmatfx {                   /* retail 0x5dd770 */
 } rmatfx;
 
 typedef struct rvsc {                     /* retail .data 0x56a090: c32..c35 of the wind / water shaders */
+#ifdef DE_GAME_YSF
+    float water[16], wind[16];            /* 0x592368 / 0x5923a8: the other way round */
+#else
     float wind[16];                       /* 0x56a090 [0] set per mesh; then pi, 2 pi, 1/2pi, cos / sin series */
     float water[16];                      /* 0x56a0d0 [0..2] set per mesh */
+#endif
 } rvsc;
 
 /* retail .data 0x5697d8: c3 of the morphing shaders {0, 0.01, t, 1 - t} (0x4e4ee0) */

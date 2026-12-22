@@ -47,13 +47,16 @@ typedef struct rview {                    /* retail 0x5da630 */
     float at[3];                          /* 0x5daaa4 */
     float eye_view[4];                    /* 0x5daab0 the eye in view space */
     float corners[4][3];                  /* 0x5daac0 the unit quad's corners through billboard */
+#ifdef DE_GAME_YSF
+    uint32_t unk_47c;                     /* 0x6014dc */
+#endif
     float planes[6][4];                   /* 0x5daaf0 the view frustum (0x4c5290): inside when n·p + d > 0 */
 } rview;
 
 #if UINTPTR_MAX == 0xffffffffu
 #ifdef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(rview, viewproj2_t) == 0x3c0 && __builtin_offsetof(rview, dir) == 0x400, "rview.dir");
-_Static_assert(__builtin_offsetof(rview, eye) == 0x424, "rview.eye");
+_Static_assert(__builtin_offsetof(rview, eye) == 0x424 && __builtin_offsetof(rview, planes) == 0x480, "rview.eye");
 #else
 _Static_assert(__builtin_offsetof(rview, yaw) == 0x30 && __builtin_offsetof(rview, dist) == 0x08, "rview.yaw");
 _Static_assert(__builtin_offsetof(rview, unk_664) == 0x34 && __builtin_offsetof(rview, dir) == 0x44, "rview.dir");

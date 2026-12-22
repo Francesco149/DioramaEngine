@@ -24,7 +24,7 @@ static uint32_t *tss_slot(uint32_t stage, uint32_t state)
     return (uint32_t *)((uint8_t *)g_rs + __builtin_offsetof(rstate, tss) + (stage * 33 + state) * 4);
 }
 
-/* FUN_00424aa0: the stage when cached, else SetTexture's result */
+/* FUN_00424aa0 / YSF_0040bfb0: the stage when cached, else SetTexture's result */
 uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t)
 {
     if (g_rs->tex[stage] == (uint32_t)(uintptr_t)t) return stage;

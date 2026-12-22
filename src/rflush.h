@@ -95,10 +95,11 @@ extern rquads *g_rquads;
 /* Retail functions the flush still reaches, one pointer per RETAIL CALL SITE: tools/rhost runs each
  * exactly where retail's own call would run (its retail call gates: same stack address, dead stack
  * zeroed in every run). The port's defaults: direct calls / PORT-DEBT stubs. */
+typedef void drawcb_fn(drawrec *r, uint32_t arg);
 typedef struct rflush_calls {
-    void (*draw_cb)(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg);   /* 0x4ddce7 type-0 callback */
+    void (*draw_cb)(drawcb_fn *fn, drawrec *r, uint32_t arg);   /* 0x4ddce7 type-0 callback */
     void (*resolve)(void);                                                        /* 0x4dd9dc → 0x4f17f0 (rs_resolve) */
-    void (*draw_cb2)(void (*fn)(drawrec *, uint32_t), drawrec *r, uint32_t arg);  /* 0x4f16d0 the resolve pass's */
+    void (*draw_cb2)(drawcb_fn *fn, drawrec *r, uint32_t arg);  /* 0x4f16d0 the resolve pass's */
 } rflush_calls;
 extern rflush_calls g_rflush_calls;
 
