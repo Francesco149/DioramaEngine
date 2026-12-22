@@ -3429,13 +3429,15 @@ def cmd_fight(a):
     r.attach()
     r.push_undo()
     B, w = bot_world(r)
+    if a.target:
+        w.target = tuple(int(k) for k in a.target.split(","))
     if not w.foes(a.radius, 6):
         print(f"  no foe within {a.radius:g} (rd map {r.name} actors)")
     if a.volley:
         why = B.volley(w, frames=a.max, tries=a.tries, anchor=tuple(a.volley), seed=a.seed)
     else:
         why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss, geo_of=bot_geo(r, w), dy=a.dy,
-                      avoid=[b[0] for b in exit_boxes(r, B).values()])
+                      avoid=[b[0] for b in exit_boxes(r, B).values()], hover=a.hover)
     bot_done(r, a, why)
     return 0 if why in ("clear", "locked (a scene)") else 1
 
@@ -4776,6 +4778,8 @@ def main():
     p.add_argument("--max", type=int, default=6000); p.add_argument("--seed", type=int, default=0); p.add_argument("--magic", action="store_true")
     p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
     p.add_argument("--boss", action="store_true", help="also circling / shield-window policies"); p.add_argument("--dy", type=float, help="height difference a foe still counts within (default 4)")
+    p.add_argument("--hover", action="store_true", help="Ventus worn: policies that charge C, jump onto the foe and let go above it")
+    p.add_argument("--target", help="actor kinds aimed at first, comma separated (a boss's weak part: 77,76)")
     p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
     p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")

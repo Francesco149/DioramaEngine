@@ -57,6 +57,11 @@ hop() {
                   "DL*8 X*12" "DR*8 X*12" "Z .*7" "C .*11" ".*12" 2>&1 | tail -1 | cut -c1-90
     ./rd eval "$r" map hp mp px pz | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map hp mp px pz"
 }
+# gyl R: from the bracelet room (116, Ventus taken) through S_3599 to Guilen's intro, past the holes
+gyl() {
+    ./rd go "$1" exit 0 | tail -1 | cut -c1-60; ./rd play "$1" ".*30" >/dev/null; ./rd play "$1" "R*40 .*20" >/dev/null; ROWS=2 adv "$1" | tail -1
+    ./rd play "$1" "R*900" --until "pl_locked or hp < 10" | tail -1 | cut -c1-60; ROWS=2 adv "$1" | tail -1; ./rd play "$1" ".*150" >/dev/null
+}
 # clr R: the room's foes killed (flyers and lower floors too), then where Adol stands
 clr() {
     timeout 200 ./rd fight "$1" --radius 90 --tries 12 --seg 160 --max 4000 --min-hp 20 2>&1 | grep -E "fight f|PENDING|Error|no foe|every" | cut -c1-100

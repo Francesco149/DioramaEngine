@@ -29,6 +29,7 @@ class World:
     def __init__(self, DR, r, hpva):
         self.D, self.r, self.lv, self.hpva = DR, r, r.attach(), hpva
         self.ptrs, self.player, self.frames, self.dy = [], 0, 0, 4.0
+        self.target = ()                                        # actor kinds aimed at first (a boss's weak part)
         self.step(0, 0)
         self.step(0, 0)
 
@@ -90,7 +91,7 @@ class World:
         if self.x is None:
             return []
         out = [(math.hypot(a["x"] - self.x, a["z"] - self.z), a) for a in self.acts if a["foe"]]
-        return sorted([t for t in out if t[0] <= radius and abs(t[1]["y"] - self.y) <= dy], key=lambda t: t[0])
+        return sorted([t for t in out if t[0] <= radius and abs(t[1]["y"] - self.y) <= dy], key=lambda t: (t[1]["kind"] not in self.target, t[0]))
 
     def snap(self):
         return self.r.snap()
@@ -106,7 +107,7 @@ class World:
 
 
 # ------------------------------------------------------------------ fights
-def rnd_policy(rng, boost=True, magic=False, boss=False):
+def rnd_policy(rng, boost=True, magic=False, boss=False, hover=False):
     """boss: also `circle` (stay at RING, going round, a hop every HOP steps) and `window` (circle while its volume flag 0x80 is on, rush
     while it is off: Dularn's shield), `late` / `early` (rush only the last / first part of the segment). magic + boss: mostly
     `shoot`; CHOLD x STEP frames of C held: the press fires a plain shot at once, held >= ~150 frames the release adds a charged one
@@ -116,7 +117,9 @@ def rnd_policy(rng, boost=True, magic=False, boss=False):
         st = ("shoot",) * 5 + ("circle", "circle", "window", "rush")   # `shoot`: circle and, every SHOT steps, turn to it and let the magic go (C held HOLD steps)
     elif magic:
         st += ("shoot", "shoot")
-    air = dict(jd=rng.uniform(0.8, 4.5), jh=rng.choice((1, 2, 3, 4, 5, 6)), zs=tuple(sorted(rng.sample(range(1, 12), rng.choice((1, 2, 3))))),
+    if hover:                                                    # `hover` (Ventus): C held HCH steps, jump onto the foe, let go HREL steps on → Adol whirls above it
+        st = ("hover", "hover", "hover", "rush", "jump")
+    air = dict(hch=rng.choice((40, 44, 50)), hrel=rng.choice((2, 3, 4, 6, 8)), hd=rng.uniform(1.0, 5.0), rush=rng.choice((0, 20, 40, 60)), jd=rng.uniform(0.8, 4.5), jh=rng.choice((1, 2, 3, 4, 5, 6)), zs=tuple(sorted(rng.sample(range(1, 12), rng.choice((1, 2, 3))))),
                cs=rng.choice((None, 2, 3, 4, 5, 6)) if magic else None, jl=rng.choice((10, 12, 14, 18)), jp=rng.choice((0, 1, 3, 6)))
     return dict(**air, shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 36, 40, 42, 46, 52)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
                 hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
@@ -127,6 +130,7 @@ def fight_run(w, P, frames, radius, home=None):
     """policy P for up to FRAMES frames → why it stopped. A foe above Adol (a flyer, a ledge) is attacked from a jump: within JD, X held
     JH steps, Z at the steps ZS (C at CS), then JP steps before the next one"""
     k, hits, away, jump, air, rest = 0, 0, 0, 0, None, 0
+    held, fly, after = 0, None, 0
     end = w.frames + frames
     m0 = w.map
     for _ in range(P["wait"]):
@@ -148,6 +152,21 @@ def fight_run(w, P, frames, radius, home=None):
         part = 1 - (end - w.frames) / frames
         up = a["y"] - w.y > UP_FOE
         rest = max(rest - 1, 0)
+        if P["style"] == "hover" and after <= 0:
+            if fly is None and held >= P["hch"] and d < P["hd"]:
+                fly = 0
+            if fly is None:
+                f = max(-1.0, min(1.0, (d - P["ring"] / 2) / 2)) if held < P["hch"] else 1.0
+                m = pad(dx * f + P["side"] * dz * (1 - abs(f)), dz * f - P["side"] * dx * (1 - abs(f)), w.yaw) | C
+                held += 1
+            else:
+                m = (pad(dx, dz, w.yaw) if d > 0.6 else 0) | (X if fly < 3 else 0) | (C if fly < P["hrel"] else 0)
+                fly += 1
+                if fly >= 30:
+                    fly, held, after = None, 0, P["rush"]
+            w.step(m, STEP)
+            continue
+        after -= 1
         if air is None and up and d < P["jd"] and not rest and away <= 0:
             air = 0
         if air is not None:
@@ -202,7 +221,7 @@ def fight_run(w, P, frames, radius, home=None):
     return "time"
 
 
-def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0, boss=False, geo_of=None, dy=None, avoid=()):
+def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0, boss=False, geo_of=None, dy=None, avoid=(), hover=False):
     """the foes within RADIUS killed: segments of SEG frames, each the best of TRIES random policies from one savestate — score = foes' HP
     taken off (share of their total at the start) + HPW · Adol's HP share kept; a dead / worse-than-MINHP end is refused"""
     rng = random.Random(seed or w.frame)
@@ -221,7 +240,7 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
         for t in range(tries):
             if t:
                 w.restore(base)
-            P = dict(bp) if (t == 0 and bp) else rnd_policy(rng, magic=magic, boss=boss)
+            P = dict(bp) if (t == 0 and bp) else rnd_policy(rng, magic=magic, boss=boss, hover=hover)
             fs = w.frame
             why = fight_run(w, P, seg, radius)
             h1 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
