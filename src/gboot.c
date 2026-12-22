@@ -24,6 +24,9 @@
 #include "system.h"
 #include "sysapi.h"
 #include "retail_data.h"
+#ifdef DE_GAME_YSF
+#include "ysf/cursor.h"
+#endif
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 static inline double f64(long double x) { volatile double v = (double)x; return v; }
@@ -338,7 +341,8 @@ int32_t game_config(void *f)
     return r;
 }
 
-/* FUN_00434e80: the cursor's scale = the configured backbuffer (cfg.bb_width / bb_height, unsigned) over the client area,
+#endif
+/* FUN_00434e80 / YSF_00419d20 (YSF_00419d80 the limits): the cursor's scale = the configured backbuffer (cfg.bb_width / bb_height, unsigned) over the client area,
  * then its limits over the scale (fild / fidiv / fstp; fld / fadd / fdiv / fstp) */
 void cursor_scale(rcursor *o, HWND hwnd)
 {
@@ -346,11 +350,17 @@ void cursor_scale(rcursor *o, HWND hwnd)
     g_gboot_calls.cursor_client(hwnd, &r);
     o->scale[0] = f32((long double)(uint32_t)g_rd->cfg.bb_width / (long double)r.right);
     o->scale[1] = f32((long double)(uint32_t)g_rd->cfg.bb_height / (long double)r.bottom);
+#ifdef DE_GAME_YSF
+    ycursor_limits(o);
+#else
     o->lo[0] = f32((long double)o->clip[0] / o->scale[0]);
     o->hi[0] = f32(((long double)o->clip[2] + o->clip[0]) / o->scale[0]);
     o->lo[1] = f32((long double)o->clip[1] / o->scale[1]);
     o->hi[1] = f32(((long double)o->clip[3] + o->clip[1]) / o->scale[1]);
+#endif
 }
+
+#ifndef DE_GAME_YSF
 
 /* FUN_004c76e0: the current directory ← the exe's directory (_pgmptr up to its last '\\'; none: unchanged) */
 void exe_dir_cwd(void)

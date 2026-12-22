@@ -1,0 +1,25 @@
+{
+ "title": "the mouse cursor: its update, place, scale, draw; the flash's colours",
+ "sources": ["rcursor", "ysf/cursor"],
+ "needs": ["gboot", "gobj", "rinput", "gmath", "rfx"],
+ "headers": ["rcursor.h", "gboot.h", "ysf/cursor.h"],
+ "functions": {
+  "cursor_update": {"va": "0x4194c0", "args": [], "call": "cursor_update((rcursor *)0x5c2260)"},
+  "ycursor_turn": {"va": "0x419c90", "args": [], "nstk": 1, "pops": 4, "call": "ycursor_turn((rcursor *)0x5c2260, Y_ARG(float, &f->a[0]))"},
+  "cursor_scale": {"va": "0x419d20", "args": [], "call": "cursor_scale((rcursor *)0x5c2260, *(HWND *)0x593488)"},
+  "ycursor_limits": {"va": "0x419d80", "args": [], "call": "ycursor_limits((rcursor *)0x5c2260)"},
+  "cursor_place": {"va": "0x419de0", "args": [], "call": "cursor_place((rcursor *)0x5c2260)"},
+  "cursor_draw": {"va": "0x419ee0", "args": ["s0", "s1"]},
+  "yatan2": {"va": "0x41a0c0", "args": ["s0", "s1"], "pure": true},
+  "yflash_colors": {"va": "0x41a0e0", "args": ["ecx", "eax"]}
+ },
+ "binds": {
+  "g_rcursor.in_idx": "0x5b6498", "g_rcursor.in_slots": "0x5b6430", "g_rcursor.whole": "0x594761", "g_rcursor.follow": "0x594760",
+  "g_rcursor.busy_a": "0x5948a0", "g_rcursor.busy_b": "0x5948a4", "g_rcursor.player": "0x5945dc", "g_rcursor.cb_draw": "0x419ee0",
+  "g_ycursor.flash_a": "0x5c3f34", "g_ycursor.flash_b": "0x5c3f38"
+ },
+ "calls": {"0x419938": "crt_atan2 (crt.c): fpatan", "0x4199ba": "crt_atan2 (crt.c): fpatan", "0x419b56": "crt_atan2 (crt.c): fpatan", "0x41a0c8": "crt_atan2 (crt.c): fpatan"},
+ "gates": {
+  "g_ycursor_calls.subject": {"site": "0x419a25", "in": "0x4194c0", "off": "0x44", "to": "0x42e320", "args": ["ecx", "edx"]}
+ }
+}

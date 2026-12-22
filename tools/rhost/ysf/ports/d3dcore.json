@@ -124,7 +124,7 @@
   "g_gboot_calls.name_sep": "own",
   "g_gboot_calls.name_sep_last": "own",
   "g_gboot_calls.name_sep_next": "own",
-  "g_gboot_calls.cursor_client": "own",
+  "g_gboot_calls.cursor_client": "iat:GetClientRect",
   "g_gboot_calls.exe_dir_cut": "own",
   "g_gboot_calls.exe_dir_set": "own",
   "g_gboot_calls.dirs_first": "0x52fc12",

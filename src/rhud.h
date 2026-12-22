@@ -26,7 +26,7 @@ typedef struct rhud_refs {                /* where the HUD's inputs live (retail
     struct rhud *objs;                    /* 0x567700: three HUD objects, 0x44 apart */
     struct rhud_dyn *dyn;                 /* 0x567628 */
     const int32_t *charged;               /* 0x57a0d8: by worn sword; 1 picks render mode 0xC1 and pulses the gauge */
-    int32_t *pulse;                       /* 0x57a128: the pulse's counter */
+    int32_t *pulse;                       /* 0x57a128: the pulse's counter (Felghana: three) */
     int32_t *ring;                        /* 0x57a12c: three ring angles (0: not shown) */
     float *ring_rot;                      /* 0x57a138: the ring's rotation */
     const float *exp_base;                /* 0x57a11c: the Exp the level started at */

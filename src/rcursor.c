@@ -17,6 +17,9 @@
 #include "rsprite.h"
 #include "rstate.h"
 #include "rview.h"
+#ifdef DE_GAME_YSF
+#include "ysf/cursor.h"
+#endif
 
 #define DEV (g_rd->dev)
 #define IMGTEX_MOUSE 8                    /* 0x578080 data\image\cursor.dds */
@@ -78,7 +81,7 @@ void cursor_stick(float angle, float mag, int32_t dir)
     in->dir = (uint32_t)dir;
 }
 
-/* FUN_00434d00: the mouse clamped into [lo, hi] per axis (NaN anywhere: left), scaled (b), and floor(b) − 0.5 (rect) */
+/* FUN_00434d00 / YSF_00419de0 (the object folded in, as in its neighbours): the mouse clamped into [lo, hi] per axis (NaN anywhere: left), scaled (b), and floor(b) − 0.5 (rect) */
 void cursor_place(rcursor *o)
 {
     for (int k = 0; k < 2; k++) {
@@ -91,6 +94,7 @@ void cursor_place(rcursor *o)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* the static constructor (the body at 0x434f80, entered by the CRT initializer FUN_00529930's tail jump; no IDA function): the
  * fades, angles and timers zero, the rect 40 × 40 (.rdata 0x52ddbc), the clip −48, −48, 736, 576 (.rdata 0x52fd90, copied
  * as dwords), its limits clip / scale (x87: fld; fdiv / fld; fadd; fdiv — the scale is still 0 at start-up: ±inf), the
@@ -124,6 +128,7 @@ rcursor *cursor_ctor(rcursor *o)
     o->menu = 0;
     return o;
 }
+#endif
 
 /* the fade toward 1 (shown: colour opaque unless below 1) or 0 (colour 0 unless above 0), the colour then its alpha */
 static void fade(float *a, uint32_t *color, int32_t up)
@@ -162,7 +167,11 @@ static void aim(rcursor *o, const ginput *in)
     const gplayer *pl = *g->player;
     if (!pl) return;
     float pt[3];
+#ifdef DE_GAME_YSF
+    g_ycursor_calls.subject(pl, pt);
+#else
     gcam_subject(pl, pt);
+#endif
     pt[1] = f32((long double)pt[1] - 2.0);                               /* .rdata 0x52e900 */
     D3DXVECTOR4 h;
     D3DXVec3Transform(&h, (const D3DXVECTOR3 *)pt, (const D3DXMATRIX *)&g_view->m880);
@@ -191,7 +200,7 @@ static void aim(rcursor *o, const ginput *in)
     cursor_stick(o->angle, 1.0f, dir);
 }
 
-/* FUN_004352c0: the flags (menu: a GoWndZzz / GoWndDialog / GoWndShop2 / GoWndMain2; busy: 0x5a1d38 + 0x5a1d3c or a
+/* FUN_004352c0 / YSF_004194c0: the flags (menu: a GoWndZzz / GoWndDialog / GoWndShop2 / GoWndMain2; busy: 0x5a1d38 + 0x5a1d3c or a
  * GoWndText); a whole sub-step: the mouse placed (0x434d00) — moved over 1 pixel: shown with a menu, steering with a menu or
  * button 0x1000; still: a direction stops the steering —; the idle count (to 62: hidden) from the first stick / button
  * input; the steering shows it; the demo window's state 1 hides it; button 0x1000 (no menu, not busy) the second fade (37
@@ -252,7 +261,7 @@ void cursor_update(rcursor *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_00435040: with a colour, the quad (rs_quad over rect: its colour and uv) re-cornered — no menu and a player: a 23-pixel
+/* FUN_00435040 / YSF_00419ee0: with a colour, the quad (rs_quad over rect: its colour and uv) re-cornered — no menu and a player: a 23-pixel
  * square turned by angle_scr − π/4 (−15 .. 8 along its axes about rect's x, y); else upright, x − 15 .. x + 8 with corners 1
  * / 2 swapped against the uv's order (the texture transposed) —, mapped to the back buffer (0x4d9460), squared on a wide
  * screen (x moved by half the width − height, the width the height); render mode 0x41, image texture 8, a strip in VB 5 */

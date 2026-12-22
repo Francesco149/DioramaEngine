@@ -165,6 +165,7 @@ void game_tables_init(void)
 
 #else
 #include "gcache.h"
+#include "gmodel.h"
 #include "ysf/sound.h"
 gt_refs g_gt;
 gt_calls g_gt_calls = { .token_out = yfx_token_out };
@@ -612,19 +613,25 @@ void img_table_load(void)
     }
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_00443eb0: the shared models — row r's model (0x4e7f80(path, 1, 0)) into g_models[r]; one that fails loading clears
+/* FUN_00443eb0 / YSF_00428720: the shared models — row r's model (0x4e7f80(path, 1, 0)) into g_models[r]; one that fails loading clears
  * its name; models 63, 172, 174, 184, 195 (retail ids 64, 173, 175, 185, 196) get 0x4e6870 (their materials' flag
- * 0x100000) */
+ * 0x100000); Felghana: ids 35, 61, 89, 105, 150, 162 */
 void model_table_load(void)
 {
     for (int32_t i = 1; i < 201; i++) {
         gt_name *r = &g_gt.model[i - 1];
         if (!r->path[0]) continue;
+#ifdef DE_GAME_YSF
+        rmesh_ctx *m = (rmesh_ctx *)mdl_get(r->path, 1, 0);
+#else
         rmesh_ctx *m = g_gt_calls.model_load(r->path, 1, 0);
+#endif
         g_gt.models[i - 1] = m;
         if (!m) { r->path[0] = 0; continue; }
+#ifdef DE_GAME_YSF
+        if (i == 35 || i == 61 || i == 89 || i == 105 || i == 150 || i == 162) mdl_mats_flag((mdl_ctx *)m);
+#else
         if (i == 64 || i == 173 || i == 175 || i == 185 || i == 196) g_gt_calls.model_flags(m);
+#endif
     }
 }
-#endif

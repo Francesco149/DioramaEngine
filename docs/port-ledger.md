@@ -454,7 +454,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x434bd0` | `Math_Sin_434BD0` | 9 | game |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
 | `0x434be0` | `Math_Cos_434BE0` | 9 | game |  | src/gactnew.c, src/rcursor.c, src/rcursor.h |
 | `0x434c00` | `CWindowMgr__sub_434C00` | 49 | game | `cursor_warp` | src/gmovie.c, src/gmovie.h |
-| `0x434c40` | `CWindowMgr__SetAngleAndScale_434C40` | 125 | game | `cursor_turn` | src/gactnew.c, src/gactnew.h |
+| `0x434c40` | `CWindowMgr__SetAngleAndScale_434C40` | 125 | game | `cursor_turn` | src/gactnew.c, src/gactnew.h, src/ysf/cursor.c |
 | `0x434d00` | `cursor_place_434D00` | 209 | game | `cursor_place` | src/rcursor.c, src/rcursor.h |
 | `0x434e50` | `cursor_stick_434E50` | 39 | game | `cursor_stick` | src/rcursor.c, src/rcursor.h |
 | `0x434e80` | `CWindowMgr__sub_434E80` | 143 | game | `cursor_scale` | src/gboot.c, src/gboot.h |

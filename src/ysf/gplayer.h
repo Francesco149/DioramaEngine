@@ -49,7 +49,9 @@ typedef struct gplayer {
     float vy_prev;                        /* +0x51C */
     uint8_t unk_520[0x1c0];
     uint8_t unk_6e0;                      /* +0x6E0 (funcid 50 reads it) */
-    uint8_t unk_6e1[0x1cf];
+    uint8_t unk_6e1[0x67];
+    uint32_t unk_748;                     /* +0x748 not 0: a quick save to load (the HUD's key line) */
+    uint8_t unk_74c[0x164];
     gchan spr;                            /* +0x8B0 */
 } gplayer;
 
@@ -57,6 +59,6 @@ typedef struct gplayer {
 #define YA(f, o) _Static_assert(__builtin_offsetof(gplayer, f) == (o), "ysf gplayer." #f)
 YA(coll, 0xa0); YA(stats, 0xd4); YA(flags16c, 0x16c); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(unk_380, 0x390); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
 YA(col_to, 0x3e4); YA(col_k, 0x3fc); YA(col_hold, 0x404); YA(heading, 0x420); YA(yaw, 0x42c); YA(vy, 0x448);
-YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(spr, 0x8b0);
+YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(unk_748, 0x748); YA(spr, 0x8b0);
 #undef YA
 #endif

@@ -28,13 +28,5 @@
   "g_ycast.show_fps": "0x57d4c9", "g_ycast.tex": "0x593b50", "g_ycast.objs": "0x57ef88", "g_ycast.hidden": "0x58edf8",
   "g_glantern.players": "0x5945dc", "g_glantern.tex": "0x593b08", "g_glantern.phase": "0x5c42ac", "g_glantern.on": "0x59614a", "g_glantern.equip": "0x5c4324"
  },
- "calls": {"0x41d93e": "rt_format, before the throw", "0x41d960": "rt_error: throws"},
- "gates": {
-  "g_ycast_calls.gauge": {"site": "0x41d38f", "in": "0x41d290", "off": "8:0x1648", "to": "0x429ae0", "args": ["s0", "s1"]},
-  "g_ycast_calls.quads1": {"site": "0x41d425", "in": "0x41d290", "off": "8:0x1648", "to": "0x4295d0", "args": ["s0", "esi"]},
-  "g_ycast_calls.quads0": {"site": "0x41d445", "in": "0x41d290", "off": "8:0x1648", "to": "0x428dc0", "args": ["s0", "s1", "esi"]},
-  "g_ycast_calls.gauge1": {"site": "0x41d4de", "in": "0x41d290", "off": "8:0x1648", "to": "0x4297c0", "args": ["s0", "s1"]},
-  "g_ycast_calls.draw": {"site": "0x41d551", "in": "0x41d290", "off": "8:0x1648", "to": "0x429c80", "args": ["s0"], "set": {"edi": "0x0"}},
-  "g_ycast_calls.bar": {"site": "0x41d564", "in": "0x41d290", "off": "8:0x1648", "to": "0x428ae0", "args": ["esi"]}
- }
+ "calls": {"0x41d93e": "rt_format, before the throw", "0x41d960": "rt_error: throws"}
 }

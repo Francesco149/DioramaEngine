@@ -19,6 +19,9 @@
 
 #define DEV (g_rd->dev)
 
+#ifdef DE_GAME_YSF   /* Felghana: the numbers, the bar, the colours, the update; the rest is src/ysf/hud.c's */
+rhud_refs g_hud;
+#else
 static int32_t s_hidden_a, s_hidden_b, s_ta_on, s_ta_hold, s_ta_stage;
 static uint32_t s_color, s_ta_now, s_ta_split, s_ta_records[3 * 54];
 static uint8_t s_ta_unset;
@@ -51,15 +54,18 @@ RETAIL_GLOBAL(0x530920, const float, hud_sword_tab, [20]) = {
     0.421875f, 0.328125f, 0.140625f, 0.140625f };
 RETAIL_GLOBAL(0x530908, const float, hud_gold_uv, [4]) = { 0.93359375f, 0.0f, 0.06640625f, 0.0625f };
 RETAIL_GLOBAL(0x5308d0, const float, hud_emel_uv, [4]) = { 0.8828125f, 0.0f, 0.046875f, 0.0625f };
+#endif
 RETAIL_GLOBAL(0x530aa0, const float, hud_bar_uv, [4]) = { 0.0f, 0.25f, 1.0f, 1.0f };
 
+#ifndef DE_GAME_YSF
 /* FUN_00444040: a timer-font text (the bitmap font 0x57cba8 on screen) */
 void hud_text(const char *s, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, float *size, float scale)
 {
     rf_draw(s, anchor_x, anchor_y, x, y, color, g_hud.timer_font, size, 1, scale);
 }
 
-/* FUN_00444090: a time — frames (×1000 / 60) or milliseconds — as hh:mm:ss:mmm, or mm:ss:mmm moved right
+#endif
+/* FUN_00444090 / YSF_00428800: a time — frames (×1000 / 60) or milliseconds — as hh:mm:ss:mmm, or mm:ss:mmm moved right
  * by 34 × scale when under an hour; returns the x it drew at */
 float hud_time(uint32_t t, float x, float y, float scale, int32_t frames)
 {
@@ -79,6 +85,7 @@ float hud_time(uint32_t t, float x, float y, float scale, int32_t frames)
     return x;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004450b0 (thiscall): unless hidden — the sword frame (a quad from `vb`, render mode 0x20041) and,
  * for a held active item, its icon (a reset channel at 604, 442) with the count in the system font
  * (greyed and red at 0); the HP numbers when the HUD's flag asks; the time-attack timers (now / split at
@@ -294,7 +301,8 @@ void hud_gauge(rhud *h, rtlvert1 *out, int32_t *n)
     *n += 4;
 }
 
-/* FUN_00444d60 (thiscall, the third object): unless hidden — its HP numbers "hp/max" (flag bit 2) at (501,
+#endif
+/* FUN_00444d60 / YSF_00428ae0 (thiscall, the third object; Felghana: the fourth, its numbers at y 445, the frame 42 and the bar 41.5 lower): unless hidden — its HP numbers "hp/max" (flag bit 2) at (501,
  * 403) right-aligned; a frame (383.5, 407.5, 256 × 48) and a 204-wide bar at (409.5, 420.5) emptied from the
  * left (the trailing value its own quad), all 48 lower in Catastrophe mode; drawn at once through the quad
  * index buffer */
@@ -302,12 +310,18 @@ void hud_bar(rhud *h)
 {
     char buf[32];
     if (*g_hud.hidden_a || *g_hud.hidden_b) return;
+#ifndef DE_GAME_YSF
     float yo = 0.0f;
     if (*g_ps_catastrophe > 0) yo = 48.0f;
+#endif
     const uint32_t col = *g_hud.color;
     if (h->flags & 4) {
         snprintf(buf, sizeof buf, "%d/%d", (int32_t)h->hp, (int32_t)h->max_hp);
+#ifdef DE_GAME_YSF
+        rf_draw(buf, 3, 0, 501.0f, 445.0f, (col & 0xffa1e4c9u) | 0xa1e4c9u, g_rm_font, NULL, 1, 1.0f);
+#else
         rf_draw(buf, 3, 0, 501.0f, (yo + 408.0) - 5.0, (col & 0xffa1e4c9u) | 0xa1e4c9u, g_rm_font, NULL, 1, 1.0f);
+#endif
     }
     if (g_rs->mode != 0x20041u) rs_select(0x20041u);
     IDirect3DBaseTexture9 *tx = *g_hud.tex_bar;
@@ -317,7 +331,11 @@ void hud_bar(rhud *h)
     }
     d3dvbuf *vb = rs_bind_vb_tl_d_t1();
     rtlvert1 v[12];
+#ifdef DE_GAME_YSF
+    float rect[4] = { 383.5f, 449.5f, 256.0f, 48.0f }, uv[4];
+#else
     float rect[4] = { 383.5f, (yo + 408.0) - 0.5, 256.0f, 48.0f }, uv[4];
+#endif
     rs_quad(v, rect, col, hud_bar_uv, 3, 0);
     uint32_t k = 4;
     const float r = h->hp / h->max_hp;
@@ -326,7 +344,11 @@ void hud_bar(rhud *h)
         const float tw = (t - r) * 204.0;
         const float tx0 = 204.0 * (1.0 - t);
         rect[0] = 409.5 + tx0;
+#ifdef DE_GAME_YSF
+        rect[1] = 462.5f;
+#else
         rect[1] = (yo + 421.0) - 0.5;
+#endif
         rect[2] = tw;
         rect[3] = 4.0f;
         uv[0] = tx0 * 0.00390625;
@@ -339,7 +361,11 @@ void hud_bar(rhud *h)
     const float w = r * 204.0;
     const double x0 = 204.0 - w;
     rect[0] = x0 + 409.5;
+#ifdef DE_GAME_YSF
+    rect[1] = 462.5f;
+#else
     rect[1] = (yo + 421.0) - 0.5;
+#endif
     rect[2] = w;
     rect[3] = 4.0f;
     uv[0] = x0 * 0.00390625;
@@ -355,6 +381,7 @@ void hud_bar(rhud *h)
     }
 }
 
+#ifndef DE_GAME_YSF
 static void hud_flush(d3dvbuf *vb, const rtlvert1 *v, int32_t n)
 {
     if (!n) return;
@@ -475,9 +502,10 @@ void banner_draw(void *rec, rbanner *b)
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
+#endif
 static inline float hf32(long double x) { volatile float v = (float)x; return v; }
 
-/* FUN_00444190: the bar's colour — color_lo's low three bytes moved toward color_hi's by hp / max_hp, each difference × the
+/* FUN_00444190 / YSF_00428a00: the bar's colour — color_lo's low three bytes moved toward color_hi's by hp / max_hp, each difference × the
  * ratio truncated (fistp, the precision in force) and summed with carries into the byte above; the alpha color_lo's */
 void hud_color(rhud *h)
 {
@@ -492,7 +520,7 @@ void hud_color(rhud *h)
     h->color = (uint32_t)(int64_t)((long double)t * d0) + c;
 }
 
-/* FUN_004442c0 (from the game update while the environment runs): the main object sets the sword ring's angles from the
+/* FUN_004442c0 / YSF_00428940 (Felghana: no ring, three pulse counters, the step x 0.2 x the pacer's; from the game update while the environment runs): the main object sets the sword ring's angles from the
  * swords held (the third: 135 / 15 / 255; else the second: 135 / 315; else the first: 135 / 0), turns the ring by 12 × the
  * player's switch direction (0: 1, clamped to ±1) until it reaches the worn sword's angle (0, 120 — 180 with the second's
  * ring —, 240), wraps it into [0, 360) and pulses by 3 while no text window is open; every object then moves its trailing
@@ -500,6 +528,13 @@ void hud_color(rhud *h)
 void hud_update(rhud *h)
 {
     rhud_refs *g = &g_hud;
+#ifdef DE_GAME_YSF
+    if (!h->kind && !g_gobj.pool[GP_WNDTEXT].n) {
+        g->pulse[0] += 3;
+        g->pulse[1] += 6;
+        g->pulse[2] += 16;
+    }
+#else
     if (!h->kind) {
         int32_t r1 = 0;
         g->ring[0] = g->ring[1] = g->ring[2] = 0;
@@ -521,8 +556,14 @@ void hud_update(rhud *h)
         else if (r < 0.0f) *g->ring_rot = hf32((long double)r + 360.0);   /* 0x5308b8 */
         if (!g_gobj.pool[GP_WNDTEXT].n) *g->pulse += 3;
     }
+#endif
     if (h->hp_trail == h->hp) return;
+#ifdef DE_GAME_YSF
+    const float slow = hf32((long double)g_pacer_cfg->step * 0.20000000298023224);
+    const float step = hf32((long double)h->max_hp * h->rate * slow);
+#else
     const float step = hf32((long double)h->max_hp * h->rate);
+#endif
     if (h->hp_trail > h->hp) {
         h->hp_trail = hf32((long double)h->hp_trail - step);
         if (h->hp >= h->hp_trail) h->hp_trail = h->hp;
@@ -533,7 +574,7 @@ void hud_update(rhud *h)
     hud_color(h);
 }
 
-/* FUN_00444270: the owner, its HP and max (a new owner's trail starts at the HP, the same owner's at the old HP), the flags;
+/* FUN_00444270 / YSF_004288f0 (Felghana: the flags always 6): the owner, its HP and max (a new owner's trail starts at the HP, the same owner's at the old HP), the flags;
  * unk_c 0, unk_3c (unk_18 − 2) / max_hp; recoloured */
 void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp)
 {
@@ -547,6 +588,7 @@ void hud_set(rhud *h, int32_t owner, uint32_t flags, float hp, float max_hp)
     hud_color(h);
 }
 
+#ifndef DE_GAME_YSF
 const int16_t hud_charge_tab[4][2] = { { 2999, 3000 }, { 2999, 3000 }, { 2999, 3000 }, { 2999, 3000 } };
 const int16_t hud_charge_n[4] = { 2, 2, 2, 2 };
 static const int16_t *const s_charge_tab[4] = { hud_charge_tab[0], hud_charge_tab[1], hud_charge_tab[2], hud_charge_tab[3] };
@@ -566,3 +608,4 @@ void hud_gauge_set(void)
     const gplayer *pl = *g_hud.player;
     hud_set(&g_hud.objs[1], pl ? pl->id : 0, 0, lo, hi);
 }
+#endif

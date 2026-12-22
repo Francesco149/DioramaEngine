@@ -7,10 +7,10 @@
 #include "rfont.h"
 #include "rmesh.h"
 #include "rstate.h"
+#include "ysf/hud.h"
 
 #define DEV (g_rd->dev)
 ycast_refs g_ycast;
-ycast_calls g_ycast_calls;
 
 /* FUN_00437440 / YSF_0041d1b0: the last full second's frames at the screen's top left, 0xC000FFA0, in the system font (Ys VI: the menus'):
  * ShowFPS 1 "FPS: n", else with the device's description */
@@ -65,20 +65,20 @@ void yhud_task(struct drawrec *r, uint32_t arg)
     }
     if (g_rs->mode != 0xc1u) rs_select(0xc1u);
     if (o[0].on && !*g_ycast.hidden) {
-        g_ycast_calls.gauge(v, &n);
+        yhud_boost(v, &n);
         flush(vb, v, (uint32_t)n);
     }
     n = 0;
     if (g_rs->mode != 0x20041u) rs_select(0x20041u);
-    if (o[1].on && !*g_ycast.hidden) g_ycast_calls.quads1(v, &n);
-    if (o[0].on) g_ycast_calls.quads0(&o[0], v, &n);
+    if (o[1].on && !*g_ycast.hidden) yhud_mp(v, &n);
+    if (o[0].on) yhud_main(&o[0], v, &n);
     flush(vb, v, (uint32_t)n);
     n = 0;
     if (g_rs->mode != 0xc1u) rs_select(0xc1u);
     if (o[1].on && !*g_ycast.hidden) {
-        g_ycast_calls.gauge1(v, &n);
+        yhud_mp_ready(v, &n);
         flush(vb, v, (uint32_t)n);
     }
-    if (o[0].on && !*g_ycast.hidden) g_ycast_calls.draw(&o[0]);
-    if (o[3].on) g_ycast_calls.bar(&o[3]);
+    if (o[0].on && !*g_ycast.hidden) yhud_draw(&o[0]);
+    if (o[3].on) hud_bar((rhud *)&o[3]);
 }
