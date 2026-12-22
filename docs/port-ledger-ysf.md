@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**255 game functions / 83,695 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (6.86% of bytes); + 0 library functions; 255 with a row.
+**277 game functions / 95,298 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (7.82% of bytes); + 0 library functions; 277 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -213,6 +213,22 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5237c0` | `nnk_decrypt_5237C0` | 23 | game | `nnk`: `nnk_decrypt` | src/nnk.c |
 | `0x523970` | `ang_delta_523970` | 110 | game | `gmath`: `ang_delta` | src/gmath.c |
 | `0x523c20` | `ang_wrap_523C20` | 83 | game | `gmath`: `ang_wrap` | src/gmath.c |
+| `0x523c80` | `mdl_entry_load_523C80` | 304 | game | `model`: `mdl_entry_load` | src/gmodel.c |
+| `0x523df0` | `mdl_node_init_523DF0` | 295 | game | `model`: `mdl_node_init` | src/gmodel.c |
+| `0x523f20` | `mdl_track_dtor_523F20` | 104 | game | `model`: `mdl_track_dtor` | src/gmodel.c |
+| `0x523f90` | `mdl_ctx_free_523F90` | 409 | game | `model`: `mdl_ctx_free` | src/gmodel.c |
+| `0x524130` | `mdl_model_dtor_524130` | 342 | game | `model`: `mdl_model_dtor` | src/gmodel.c |
+| `0x524290` | `mdl_mat_textures_524290` | 288 | game | `model`: `mdl_mat_textures` | src/gmodel.c |
+| `0x5243b0` | `mdl_load_file_5243B0` | 718 | game | `model`: `mdl_load_file` | src/gmodel.c |
+| `0x524680` | `mdl_parse_524680` | 1008 | game | `model`: `mdl_parse` | src/gmodel.c |
+| `0x524a70` | `mdl_read_node_524A70` | 436 | game | `model`: `mdl_read_node` | src/gmodel.c |
+| `0x524c30` | `mdl_read_track_524C30` | 538 | game | `model`: `mdl_read_track` | src/gmodel.c |
+| `0x524e50` | `mdl_read_point_524E50` | 93 | game | `model`: `mdl_read_point` | src/gmodel.c |
+| `0x524eb0` | `mdl_read_model_524EB0` | 2636 | game | `model`: `mdl_read_model` | src/gmodel.c |
+| `0x525900` | `mdl_model_by_name_525900` | 108 | game | `model`: `mdl_model_by_name` | src/gmodel.c |
+| `0x525970` | `model_node_525970` | 115 | game | `model`: `model_node` | src/gscr_xx.c |
+| `0x5259f0` | `model_node_world_5259F0` | 15 | game | `model`: `model_node_world` | src/gboss1.c |
+| `0x525a00` | `mdl_mats_flag_525A00` | 47 | game | `model`: `mdl_mats_flag` | src/gmodel.c |
 | `0x527090` | `cpu_has_cpuid_527090` | 45 | game | `gcpu`: `cpu_has_cpuid` | src/gcpu.c |
 | `0x5270c0` | `cpu_cpuid_5270C0` | 26 | game | `gcpu`: `cpu_cpuid` | src/gcpu.c |
 | `0x5270e0` | `cpu_detect_5270E0` | 692 | game | `gcpu`: `cpu_detect` | src/gcpu.c |
@@ -244,6 +260,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x529570` | `rs_load_shaders_529570` | 802 | game | `d3dcore`: `rs_load_shaders` | src/rshader.c |
 | `0x5298a0` | `rs_release_shaders_5298A0` | 167 | game | `d3dcore`: `rs_release_shaders` | src/rshader.c |
 | `0x529950` | `sub_529950` | 62 | game | `d3dcore`: `dc_thread_start` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x52b410` | `mdl_dds_free_52B410` | 95 | game | `model2`: `mdl_dds_free` | src/gmodel.c |
+| `0x52b470` | `mdl_dds_load_52B470` | 204 | game | `model2`: `mdl_dds_load` | src/gmodel.c |
+| `0x52b540` | `mdl_dds_parse_52B540` | 737 | game | `model2`: `mdl_dds_parse` | src/gmodel.c |
+| `0x52b830` | `mdl_dds_texture_52B830` | 1915 | game | `model2`: `mdl_dds_texture` | src/gmodel.c |
+| `0x52bfb0` | `gam_wu_load_52BFB0` | 959 | game | `model2`: `gam_wu_load` | src/gaudmgr.c |
+| `0x52c370` | `gam_wu_unload_52C370` | 237 | game | `model2`: `gam_wu_unload` | src/gaudmgr.c |
 | `0x52c510` | `sub_52C510` | 63 | game | `zinflate`: `zi_inflateReset` | src/zinflate.c |
 | `0x52c550` | `sub_52C550` | 72 | game | `zinflate`: `zi_inflateEnd` | src/zinflate.c |
 | `0x52c5a0` | `sub_52C5A0` | 250 | game | `zinflate`: `zi_inflateInit2_` | src/zinflate.c |

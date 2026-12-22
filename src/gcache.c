@@ -14,7 +14,26 @@
 #include "unpack.h"
 #ifdef DE_GAME_YSF
 #include "ysf/cache.h"
+#include "gmodel.h"
 #include "system.h"
+/* the model loader and the DDS decoder are ports there: called directly */
+#define MODEL_LOAD(r, param) mdl_entry_load((mdl_rc_entry *)(r), (param))
+#define IMG_MEM(d, src) mdl_dds_parse((d), (src))
+#define IMG_FILE(d, path) mdl_dds_load((d), (path))
+#define IMG_TEX_MEM(d, out, info, one, pool, fmt) mdl_dds_texture((d), (out), (mdl_image_info *)(info), (one), (D3DPOOL)(pool), (D3DFORMAT)(fmt))
+#define IMG_TEX_FILE IMG_TEX_MEM
+#define IMG_FREE_MEM(d) mdl_dds_free(d)
+#define IMG_FREE_FILE(d) mdl_dds_free(d)
+typedef mdl_dds rc_img_obj;
+#else
+#define MODEL_LOAD g_rc_calls.model_load
+#define IMG_MEM g_rc_calls.img_mem
+#define IMG_FILE g_rc_calls.img_file
+#define IMG_TEX_MEM g_rc_calls.img_tex_mem
+#define IMG_TEX_FILE g_rc_calls.img_tex_file
+#define IMG_FREE_MEM g_rc_calls.img_free_mem
+#define IMG_FREE_FILE g_rc_calls.img_free_file
+typedef rc_img rc_img_obj;
 #endif
 
 /* ---- the port's own build: the cache's globals and the retail callees ---- */
@@ -322,7 +341,7 @@ uint32_t rc_load(const char *name, const void *param, int32_t list, int32_t keep
     }
     int32_t hr = (int32_t)0x80004005;     /* E_FAIL */
     if (rec.type == 0) hr = rc_tex_loader(&rec, (const rc_texparam *)param);
-    else if (rec.type == 1) hr = g_rc_calls.model_load(&rec, param);
+    else if (rec.type == 1) hr = MODEL_LOAD(&rec, param);
     *g_rc.hr = hr;
     if (hr != 0) return 0;
     rec.id = rc_new_id(list);
@@ -418,26 +437,26 @@ found:;
 #endif
             return (int32_t)0x80FF0009;
         }
-        rc_img d;
+        rc_img_obj d;
         memset(&d, 0, sizeof d);
-        if (g_rc_calls.img_mem(&d, data) < 0 ||
-            (hr = g_rc_calls.img_tex_mem(&d, out, &ii, mips == 1, p->pool, p->format)) < 0)
+        if (IMG_MEM(&d, data) < 0 ||
+            (hr = IMG_TEX_MEM(&d, out, &ii, mips == 1, p->pool, p->format)) < 0)
             hr = g_rc_calls.d3dx_mem(g_rd->dev, data, u.size, (UINT)-1, (UINT)-1, mips, p->usage, (D3DFORMAT)fmt,
                                      (D3DPOOL)p->pool, (DWORD)-1, (DWORD)-1, 0, &ii, NULL, out);
-        g_rc_calls.img_free_mem(&d);
+        IMG_FREE_MEM(&d);
 #ifdef DE_GAME_YSF
         scratch_give(u.data);                                       /* 0x401d60, inlined */
 #else
         g_rc_calls.unpack_free(&u);
 #endif
     } else {
-        rc_img d;
+        rc_img_obj d;
         memset(&d, 0, sizeof d);
-        if (g_rc_calls.img_file(&d, s) < 0 ||
-            (hr = g_rc_calls.img_tex_file(&d, out, &ii, mips == 1, p->pool, p->format)) < 0)
+        if (IMG_FILE(&d, s) < 0 ||
+            (hr = IMG_TEX_FILE(&d, out, &ii, mips == 1, p->pool, p->format)) < 0)
             hr = g_rc_calls.d3dx_file(g_rd->dev, s, (UINT)-1, (UINT)-1, mips, p->usage, (D3DFORMAT)fmt, (D3DPOOL)p->pool,
                                       (DWORD)-1, (DWORD)-1, 0, &ii, NULL, out);
-        g_rc_calls.img_free_file(&d);
+        IMG_FREE_FILE(&d);
     }
     if (hr >= 0) {
         D3DSURFACE_DESC desc;

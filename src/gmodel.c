@@ -5,11 +5,13 @@
 #include "gmodel.h"
 #include <string.h>
 #include "crt.h"
+#include "gfile.h"
 #include "mbcs.h"
 #include "nnk.h"
 #include "rdevice.h"
 #include "sysapi.h"
 #include "gscr_xx.h"
+#include "system.h"
 
 #define DEV (g_rd->dev)
 
@@ -21,7 +23,7 @@ static uint32_t sat4(uint64_t n) { const uint32_t s = sat(n); return s > 0xfffff
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static void cpy_str(char *d, const char *s) { while ((*d++ = *s++) != 0) {} }   /* the inline byte loop (unbounded) */
 
-/* FUN_004e6400 (thiscall on the context, retn 8): a material's three textures — each named slot (+0x94 + 80 k, first byte
+/* FUN_004e6400 / YSF_00524290 (thiscall on the context, retn 8): a material's three textures — each named slot (+0x94 + 80 k, first byte
  * non-zero) loaded from dir (NULL: "") + the name when it starts with '.', else + its part after the last '\' (_mbsrchr), as
  * the texture kind (0x4de640 (path, 0x19, 0, the context's +0x1CC, NULL, 1)) into +0x88 [k]. An empty slot keeps the file's
  * dword. EAX 0 */
@@ -46,7 +48,7 @@ int32_t mdl_mat_textures(mdl_ctx *c, rmaterial *m, const char *dir)
     return 0;
 }
 
-/* FUN_004e6520 (stdcall, retn 8; the caller's ECX unread): a node's 240-byte file record at *p (*p += 240): +0x30 the
+/* FUN_004e6520 / YSF_00524a70 (stdcall, retn 8; the caller's ECX unread): a node's 240-byte file record at *p (*p += 240): +0x30 the
  * matrix into +0x80 (local), +0x70 the one into +0x00, +0xB0 the base translation (+0xC0), the names (+0x00 own → +0x140,
  * +0x08 child → +0x148, +0x10 next → +0x150, +0x18 parent → +0x158, +0x20 model → +0x160; strcpy each), +0xBC the scale
  * into +0xD8 and +0xCC, +0xC8 the translation into +0xF0 and +0xE4, +0xD4 the rotation into +0x10C and +0xFC (dword
@@ -73,7 +75,7 @@ int32_t mdl_read_node(const uint8_t **p, rnode *n)
     return 0;
 }
 
-/* FUN_004e6760 (thiscall, retn 4): the model named name (+0x74, strcmp); NULL: none */
+/* FUN_004e6760 / YSF_00525900 (thiscall, retn 4): the model named name (+0x74, strcmp); NULL: none */
 mdl_model *mdl_model_by_name(const mdl_ctx *c, const char *name)
 {
     const uint32_t n = c->nmodels;
@@ -84,14 +86,14 @@ mdl_model *mdl_model_by_name(const mdl_ctx *c, const char *name)
     return 0;
 }
 
-/* FUN_004e6870 (thiscall): every material's render-mode bits (+0x08) |= 0x100000 (unsigned count). EAX: the last
+/* FUN_004e6870 / YSF_00525a00 (thiscall): every material's render-mode bits (+0x08) |= 0x100000 (unsigned count). EAX: the last
  * material's &mode (none: unset) — read by no caller */
 void mdl_mats_flag(mdl_ctx *c)
 {
     for (uint32_t i = 0; i < c->nmat; i++) c->mats[i].mode |= 0x100000u;
 }
 
-/* FUN_004e68f0 (thiscall): a node zeroed (0x170), its three matrices (+0x00, +0x40 world, +0x80 local) identity, the
+/* FUN_004e68f0 / YSF_00523df0 (thiscall): a node zeroed (0x170), its three matrices (+0x00, +0x40 world, +0x80 local) identity, the
  * scale and the blend scale (+0xCC, +0xD8) 1, the rotations' w (+0x108 rot, +0x118 blend_rot, +0x128 rot_ex) 1. EAX: 1.0f's
  * bits — read by no caller */
 void mdl_node_init(rnode *n)
@@ -106,7 +108,7 @@ void mdl_node_init(rnode *n)
     n->rot_ex[3] = 1.0f;
 }
 
-/* FUN_004e6b00 (thiscall, retn 8): an attachment point's 52-byte record at *p (*p += 52): +0x08..+0x10 into +0x0C..+0x14
+/* FUN_004e6b00 / YSF_00524e50 (thiscall, retn 8): an attachment point's 52-byte record at *p (*p += 52): +0x08..+0x10 into +0x0C..+0x14
  * (dwords), +0x14 / +0x18 / +0x1C into +0x18 / +0x1C (pull) / +0x20 (on) (floats: fld / fstp — an SNaN would come out
  * quiet), +0x20 into +0x24, the name (+0x00) into +0x28 (strcpy), its node (0x4e67d0) into +0x30. +0x00..+0x0B (pos) not
  * written: the block is a plain new[] (uninitialised until 0x4e3c30 places it). EAX 0 */
@@ -158,7 +160,7 @@ static void *read_entries(const uint8_t **p, uint32_t n)
 /* a triangle's vertex k position (the stream's first 12 bytes) */
 static const float *vpos(const uint8_t *base, uint32_t stride, uint16_t k) { return (const float *)(base + (uint32_t)k * stride); }
 
-/* FUN_004e6b60 (thiscall, retn 0xc; the third argument — the caller's &p again — unread): a model's record at *p. Its
+/* FUN_004e6b60 / YSF_00524eb0 (thiscall, retn 0xc; the third argument — the caller's &p again — unread): a model's record at *p. Its
  * 96-byte header (*p += 96): +0x00..+0x24 into the same (bound), +0x40 nsub, +0x44 nvb, +0x48 nib, +0x4C nbones, +0x50
  * vs_base, +0x54 nbone_names (dword moves), alpha 1, the name (+0x58) into +0x74. With bone names: bone_nodes new[]
  * zeroed (4 n, saturated), the names (8 n, a plain shift) copied, each name's node (0x4e67d0; signed count) when found.
@@ -299,7 +301,7 @@ mdl_ctx *mdl_ctx_init(mdl_ctx *c)
     return c;
 }
 
-/* FUN_004e75b0 (thiscall): everything the parse made freed — the motions (delete[]), the models (each destroyed last first
+/* FUN_004e75b0 / YSF_00523f90 (thiscall): everything the parse made freed — the motions (delete[]), the models (each destroyed last first
  * by 0x4e62a0, then the block from its count dword), the nodes (_aligned_free, NULL too), the tracks (0x4e6170 each, last
  * first; the block), the points; the materials' textures (last material first, slot 2..0: a named slot's non-zero texture
  * released, 0x4dc450 (tex, 0), and zeroed; signed count) and the materials; then the context zeroed. EAX it (memset's) */
@@ -312,7 +314,11 @@ mdl_ctx *mdl_ctx_free(mdl_ctx *c)
     }
     if (c->models) {
         uint32_t *blk = (uint32_t *)c->models - 1;
+#ifdef DE_GAME_YSF
+        for (uint32_t i = blk[0]; i-- > 0;) mdl_model_dtor(&c->models[i]);     /* the iterator over 0x523de0 */
+#else
         k->model_dtor(c->models, blk[0]);              /* the eh vector iterator: last to first */
+#endif
         delete_arr(blk);
         c->models = 0;
     }
@@ -320,7 +326,11 @@ mdl_ctx *mdl_ctx_free(mdl_ctx *c)
     c->nodes = 0;
     if (c->tracks) {
         uint32_t *blk = (uint32_t *)c->tracks - 1;
+#ifdef DE_GAME_YSF
+        for (uint32_t i = blk[0]; i-- > 0;) mdl_track_dtor(&c->tracks[i]);
+#else
         k->track_dtor(c->tracks, blk[0]);
+#endif
         delete_arr(blk);
         c->tracks = 0;
     }
@@ -350,7 +360,7 @@ mdl_ctx *mdl_ctx_free(mdl_ctx *c)
 /* FUN_004e7900 (a jmp to 0x4e75b0) */
 mdl_ctx *mdl_ctx_free_fwd(mdl_ctx *c) { return mdl_ctx_free(c); }
 
-/* FUN_004e7750 (thiscall, retn 8): an animation track's 28-byte record at *p (*p += 28): the name (strcpy into +0x00),
+/* FUN_004e7750 / YSF_00524c30 (thiscall, retn 8): an animation track's 28-byte record at *p (*p += 28): the name (strcpy into +0x00),
  * +0x08..+0x18 the key counts, the node by the name (0x4e67d0) into +0x1C. Matrix keys: 80 each, 16-aligned (+0x30);
  * else combined keys: 44 each (+0x20); else scale keys 16 each (+0x24), rotation keys 20 each (+0x2C), translation keys
  * 16 each (+0x28), in that file order (each new[] saturated). EAX 0 */
@@ -401,7 +411,7 @@ int32_t mdl_read_track(mdl_ctx *c, const uint8_t **p, ranim_track *t)
     return 0;
 }
 
-/* FUN_004e7910 (thiscall, retn 0xc): the model image parsed into the context — the old one freed (0x4e75b0), +0x1CC life,
+/* FUN_004e7910 / YSF_00524680 (thiscall, retn 0xc): the model image parsed into the context — the old one freed (0x4e75b0), +0x1CC life,
  * the 0x170-byte header copied to +0x40 (before the checks: a bad image leaves it there); magic "YMO\0" (else 0x80FF0001)
  * and version 9 (else 0x80FF0003); alpha 1, +0x1C8 flags; the motions (64 each), the materials (0x184 each: new[]
  * saturated, the file's bytes), the nodes (0x170 each, _aligned_malloc 16 — imul, no saturation; constructed, then read),
@@ -485,7 +495,7 @@ int32_t mdl_parse(mdl_ctx *c, const uint8_t *data, int32_t life, uint32_t flags)
     return 0;
 }
 
-/* FUN_004e7cd0 (thiscall, retn 0xc): the model file read and parsed. An extension (_mbsrchr '.') of ".z" (_stricmp): the
+/* FUN_004e7cd0 / YSF_005243b0 (thiscall, retn 0xc): the model file read and parsed. An extension (_mbsrchr '.') of ".z" (_stricmp): the
  * archive entry unpacked (0x4c1f00; absent: 0x80FF0009), parsed, the block given back (0x4c1de0 twice: the call and the
  * handle's destructor); else through a File object (open with FILE_FLAG_SEQUENTIAL_SCAN; failed: its result), the size,
  * new[] it, read, close, parsed, delete[], destroyed. Then the materials' textures from the name's directory (up to and
@@ -493,20 +503,50 @@ int32_t mdl_parse(mdl_ctx *c, const uint8_t *data, int32_t life, uint32_t flags)
  * the header's count over a NULL materials block). EAX the parse's */
 int32_t mdl_load_file(mdl_ctx *c, const char *name, int32_t life, uint32_t flags)
 {
+#ifndef DE_GAME_YSF
     const mdl_calls *k = &g_mdl_calls;
+#endif
     int32_t r;
     const unsigned char *ext = mbcs_rchr((const unsigned char *)name, '.');
     if (ext && crt_stricmp((const char *)ext, ".z") == 0) {       /* .rdata 0x539368 ".z" */
         unpack_buf u = { 0, 0 };
+#ifdef DE_GAME_YSF
+        const uint8_t *data = unpack_load(&u, name);
+#else
         const uint8_t *data = k->unpack(&u, name);
+#endif
         if (!data) {
+#ifdef DE_GAME_YSF
+            scratch_give(u.data);         /* 0x401d60, inlined (below twice) */
+#else
             k->unpack_free_fail(&u);
+#endif
             return (int32_t)0x80ff0009u;
         }
         r = mdl_parse(c, data, life, flags);
+#ifdef DE_GAME_YSF
+        scratch_give(u.data);
+        scratch_give(u.data);
+#else
         k->unpack_free(&u);
         k->unpack_free2(&u);
+#endif
     } else {
+#ifdef DE_GAME_YSF   /* the File class is a port there (its closes inlined) */
+        gfile f = { g_mdl.file_vt, INVALID_HANDLE_VALUE, 0, 0, 0 };
+        const int32_t o = file_open_read(&f, name, 0x8000000u);
+        if (o < 0) {
+            file_dtor(&f);
+            return o;
+        }
+        const uint32_t size = file_size(&f);
+        uint8_t *buf = new_arr(size);
+        file_read(&f, buf, size, NULL);
+        file_close(&f);
+        r = mdl_parse(c, buf, life, flags);
+        if (buf) delete_arr(buf);
+        file_dtor(&f);
+#else
         mdl_file f = { g_mdl.file_vt, (void *)(intptr_t)-1, { 0, 0, 0 } };
         const int32_t o = k->file_open(&f, name, 0x8000000u);
         if (o < 0) {
@@ -520,6 +560,7 @@ int32_t mdl_load_file(mdl_ctx *c, const char *name, int32_t life, uint32_t flags
         r = mdl_parse(c, buf, life, flags);
         if (buf) delete_arr(buf);
         k->file_dtor(&f);
+#endif
     }
     char dir[260];
     cpy_str(dir, name);
@@ -553,7 +594,7 @@ void mdl_entry_free(mdl_rc_entry *e)
     }
 }
 
-/* FUN_004e7ff0 (thiscall, retn 4): a cache entry's model made — a context (_aligned_malloc 0x1F0, 16; zeroed by 0x4e7590;
+/* FUN_004e7ff0 / YSF_00523c80 (thiscall, retn 4): a cache entry's model made — a context (_aligned_malloc 0x1F0, 16; zeroed by 0x4e7590;
  * NULL: the load runs on NULL) into +4, loaded (0x4e7cd0) from "<name>.z" when the archive has it (0x4c36d0, 0x4d36e0),
  * else from the name; life = the entry's +9, flags = *flags. Failed: the context freed and +4 zeroed. EAX the load's */
 int32_t mdl_entry_load(mdl_rc_entry *e, const uint32_t *flags)
@@ -578,7 +619,7 @@ int32_t mdl_entry_load(mdl_rc_entry *e, const uint32_t *flags)
 
 /* ---------- DDS ---------- */
 
-/* FUN_004f1870 (thiscall): the levels' pixel blocks freed (unsigned count) and the levels' array */
+/* FUN_004f1870 / YSF_0052b410 (thiscall): the levels' pixel blocks freed (unsigned count) and the levels' array */
 void mdl_dds_free(mdl_dds *d)
 {
     for (uint32_t i = 0; i < d->nlevels; i++) {
@@ -593,7 +634,7 @@ void mdl_dds_free(mdl_dds *d)
     }
 }
 
-/* FUN_004f18e0 (thiscall, retn 4): a DDS image parsed — "DDS " (else 0x80FF0001); the 0x7C-byte header copied; size 124,
+/* FUN_004f18e0 / YSF_0052b540 (thiscall, retn 4): a DDS image parsed — "DDS " (else 0x80FF0001); the 0x7C-byte header copied; size 124,
  * flags ⊇ 0x1007 and a 32-byte pixel format (else 0x80FF0002). RGB (pf flags & 0x44 = 0x40): 32 bits → 21, 24 → 20, 16 by
  * masks (A 0 / F800 / 7E0 / 1F → 23; 8000 / 7C00 / 3E0 / 1F → 25; F000 / F00 / F0 / F → 26). FourCC (= 4): DXT1 / DXT3
  * (stored; the device's cap 0x5da398 / 0x5da399 off: 0x80FF0002). Format still 0: 0x80FF0002 (no other path clears it). The
@@ -680,7 +721,7 @@ static uint32_t to4444_hi(uint32_t p)
 }
 static uint32_t rgb24(const uint8_t *b) { return ((((uint32_t)b[0] | 0xffffff00u) << 8 | b[1]) << 8) | b[2]; }
 
-/* FUN_004f1bd0 (thiscall, retn 0x14 — IDA's __userpurge / EBP argument is a misread: five stack arguments): the D3D
+/* FUN_004f1bd0 / YSF_0052b830 (thiscall, retn 0x14 — IDA's __userpurge / EBP argument is a misread: five stack arguments): the D3D
  * texture of a parsed DDS. No levels: E_FAIL. The target format: the image's, R8G8B8 (20) → A8R8G8B8 (21) with 32-bit
  * textures (0x5da31b) else A1R5G5B5 (25); A8R8G8B8 without them → fallback. A conversion when they differ (level 0 width
  * 1: 0x80FF0002): 20 → 21 / 23 / 25 modes 4 / 5 / 6; 21 → 23 / 25 / 26 modes 1 / 2 / 3; else 0x80FF0002.
@@ -801,7 +842,7 @@ HRESULT mdl_dds_texture(mdl_dds *d, IDirect3DTexture9 **out, mdl_image_info *inf
     return hr;
 }
 
-/* FUN_004f2350 (thiscall, retn 4): a DDS file from the archive — nnk_open (failed: its result), new[] the entry's size (no
+/* FUN_004f2350 / YSF_0052b470 (thiscall, retn 4): a DDS file from the archive — nnk_open (failed: its result), new[] the entry's size (no
  * entry: 0), nnk_read (got NULL), parsed when the read succeeded, delete[]; the handle reset (0x4d31e0) on both paths. EAX
  * the open's / read's / parse's */
 int32_t mdl_dds_load(mdl_dds *d, const char *name)
@@ -821,7 +862,7 @@ int32_t mdl_dds_load(mdl_dds *d, const char *name)
     return r;
 }
 
-/* FUN_004e62a0 (thiscall; 0x4e68e0 jumps here: the eh vector destructor iterator's element destructor): a model's buffers —
+/* FUN_004e62a0 / YSF_00524130 (thiscall; 0x4e68e0 jumps here: the eh vector destructor iterator's element destructor): a model's buffers —
  * with streams: each stream's vertex buffer released (vtable +8) and zeroed, its system copy delete[]d and zeroed (count
  * re-read each turn), the array delete[]d, 0, the count 0; the index buffers likewise (+0x14 and +0x18 both); the bone
  * nodes and the bone names delete[]d and zeroed; with submeshes: each one's bone slots (+0x14) delete[]d and zeroed, the
@@ -893,7 +934,7 @@ void mdl_model_dtor(mdl_model *m)
     m->nbones = 0;
 }
 
-/* FUN_004e6170 (thiscall; Obj4E6170::Release): an animation track's keys — the combined keys (+0x20), the position (+0x28),
+/* FUN_004e6170 / YSF_00523f20 (thiscall; Obj4E6170::Release): an animation track's keys — the combined keys (+0x20), the position (+0x28),
  * rotation (+0x2C) and scale (+0x24) keys delete[]d and zeroed in that order, the matrix keys (+0x30) _aligned_free'd
  * (0x4fad2d) and zeroed */
 void mdl_track_dtor(ranim_track *t)

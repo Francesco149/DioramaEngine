@@ -41,6 +41,7 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only model_node_world so far (the rest with boss3) */
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* `fistp dword` under the truncating word */
 static inline int32_t trunc32(long double x) { return (int32_t)x; }
@@ -285,13 +286,15 @@ float *ribbon_center(const rfx_ribbon *e, float *out)
     return out;
 }
 
-/* FUN_004e6850: the named node's world matrix (node + 0x40), NULL when there is none */
+#endif
+/* FUN_004e6850 / YSF_005259f0: the named node's world matrix (node + 0x40), NULL when there is none */
 D3DMATRIX *model_node_world(void *model, const char *name)
 {
     uint8_t *n = model_node(model, name);
     return n ? (D3DMATRIX *)(n + 0x40) : NULL;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0046f4c0: volume i — 0 its own, else nodes[i − 1] */
 gcoll *boss1_coll(bs1_boss *b, int32_t i)
 {
@@ -1108,3 +1111,4 @@ gobj *boss1_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_BOSS1], o);
     return o;
 }
+#endif

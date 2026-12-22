@@ -1,0 +1,45 @@
+{
+ "title": "the DDS decoder; the wuvorbis back-end",
+ "sources": ["gaudmgr"],
+ "needs": ["gmodel"],
+ "headers": ["gmodel.h", "gaudmgr.h"],
+ "functions": {
+  "mdl_dds_free": {"va": "0x52b410", "args": ["esi"]},
+  "mdl_dds_load": {"va": "0x52b470", "args": ["s0", "s1"], "pops": 8},
+  "mdl_dds_parse": {"va": "0x52b540", "args": ["s0", "s1"], "pops": 8},
+  "mdl_dds_texture": {"va": "0x52b830", "args": ["s0", "s1", "s2", "s3", "s4", "s5"], "pops": 24},
+  "gam_wu_load": {"va": "0x52bfb0", "args": [], "call": "gam_wu_load(NULL)", "no_shadow": "loads / frees a DLL: a host effect"},
+  "gam_wu_unload": {"va": "0x52c370", "args": [], "no_shadow": "frees a DLL: a host effect"}
+ },
+ "binds": {
+  "g_gaudmgr.wu": "0x5c20b4",
+  "g_gaudmgr.ds": "own",
+  "g_gaudmgr.cfg": "own",
+  "g_gaudmgr.thread": "own",
+  "g_gaudmgr.use_wu": "own",
+  "g_gaudmgr.vf": "own",
+  "g_gaudmgr.start": "own",
+  "g_gaudmgr.programs": "own",
+  "g_gaudmgr_calls.wl_load": "iat:LoadLibraryA",
+  "g_gaudmgr_calls.wl_gpa_size": "iat:GetProcAddress",
+  "g_gaudmgr_calls.wf_free": "iat:FreeLibrary",
+  "g_gaudmgr_calls.am_aff": "own",
+  "g_gaudmgr_calls.sp_prio": "own",
+  "g_gaudmgr_calls.st_begin": "own",
+  "g_gaudmgr_calls.st_prio": "own",
+  "g_gaudmgr_calls.vi_cwd": "own",
+  "g_gaudmgr_calls.vi_cd": "own",
+  "g_gaudmgr_calls.vi_detect": "own",
+  "g_gaudmgr_calls.vi_setcpu": "own",
+  "g_gaudmgr_calls.vi_load": "own",
+  "g_gaudmgr_calls.vi_cd_fail": "own",
+  "g_gaudmgr_calls.vi_gpa": "own",
+  "g_gaudmgr_calls.vi_cd_back": "own",
+  "g_gaudmgr_calls.wl_size": "own",
+  "g_gaudmgr_calls.wl_gpa": "own"
+ },
+ "init": ["for (int i = 0; i < GAM_WU_N; i++) g_gaudmgr_calls.wl_gpa[i] = g_gaudmgr_calls.wl_gpa_size;"],
+ "calls": {
+  "0x52bff2": "Query_sizeof_OggVorbis_File through the pointer just stored (p_size)"
+ }
+}

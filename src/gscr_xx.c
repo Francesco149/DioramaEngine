@@ -20,6 +20,7 @@
 #include "rhud.h"
 #include "sysapi.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only model_node so far (the rest with xx1 / xx2) */
 static uint32_t s_mirror_tex;
 gscr_xx_refs g_gscr_xx = { &s_mirror_tex };
 
@@ -84,7 +85,8 @@ void *fx_at(int32_t id, const float *pos, float scale)
     return g_gscr_xx_calls.at_fx(id, pos, rot, sc, 0, 0, 0, 0.0f, 1.0f, 0, 0, -1);
 }
 
-/* FUN_004e67d0 (thiscall on a model): its node (0x170 bytes, gxx_model.frames [frame]) named name (+0x140, strcmp); NULL: none */
+#endif
+/* FUN_004e67d0 / YSF_00525970 (thiscall on a model): its node (0x170 bytes, gxx_model.frames [frame]) named name (+0x140, strcmp); NULL: none */
 void *model_node(void *model, const char *name)
 {
     const gxx_model *md = model;
@@ -95,6 +97,7 @@ void *model_node(void *model, const char *name)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0048eda0 (thiscall on a GoMesh): its model's node named name (0x4e67d0) — its matrix (+0x40); NULL: none */
 void *mesh_node(void *mesh, const char *name)
 {
@@ -311,3 +314,4 @@ void pic_order(const char *name, uint32_t order)
     gxx *x = pic_find(name);
     if (x) x->u.pic.order = order;
 }
+#endif

@@ -1,5 +1,6 @@
 /* ysf/cache.c — see ysf/cache.h. (The _SECURE_SCL checks 0x53226a not ported: gcache.h) */
 #include "ysf/cache.h"
+#include "gmodel.h"
 #include "sysapi.h"
 #include "gboot.h"
 
@@ -12,11 +13,11 @@ static void tex_free(rc_rec *r)
     t->lpVtbl->Release(t);
     r->res = NULL;
 }
-static void model_free(rc_rec *r, void (*fin)(void *))
+static void model_free(rc_rec *r)
 {
     void *const m = r->res;
     if (!m) return;
-    fin(m);
+    mdl_ctx_free(m);
     g_rcy_calls.aligned_free(m);
     r->res = NULL;
 }
@@ -25,7 +26,7 @@ static void model_free(rc_rec *r, void (*fin)(void *))
 void rc_rec_free(rc_rec *r)
 {
     if (r->type == 0) tex_free(r);
-    else if (r->type == 1) model_free(r, g_rcy_calls.mdl_free);
+    else if (r->type == 1) model_free(r);
 }
 
 /* YSF_00518d90 (Ys VI: 0x4dc880): both lists emptied, 1 then 0; the vectors destroyed (the last first), the array deleted */
@@ -49,7 +50,7 @@ void rc_empty(int32_t list)
     rc_rec *const r = l->first;
     while (r != l->last) {
         if (r->type == 0) tex_free(r);
-        else if (r->type == 1) model_free(r, g_rcy_calls.mdl_free_empty);
+        else if (r->type == 1) model_free(r);
         for (rc_rec *s = r + 1, *const end = l->last; s != end; s++) s[-1] = *s;
         l->last--;
     }
@@ -65,7 +66,7 @@ void rc_purge_resident(void)
         while (r != l->last) {
             if (r->keep != 2 || r->refs > 1) { r++; continue; }
             if (r->type == 0) tex_free(r);
-            else if (r->type == 1) model_free(r, g_rcy_calls.mdl_free_purge);
+            else if (r->type == 1) model_free(r);
             for (rc_rec *s = r + 1, *const end = l->last; s != end; s++) s[-1] = *s;
             l->last--;
         }

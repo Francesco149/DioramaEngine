@@ -20,8 +20,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `crt-plain-defaults` | scaffold | `0x52b47c` | src/crt_core.c:71 | the plain build has no retail image: image_base / the initializer tables / rterrs / | plain build scaffold (rhost binds the image's tables) |
 | b | `crt-locale-defaults` | scaffold | `0x56cd40` | src/crt_locale.c:42 | the plain port build — the defaults only give the refs valid storage; the "C" tables | plain build scaffold (rhost: retail's "C" tables) |
 | b | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:28 | a tint past 3 makes retail read the .rdata after its 4-entry table (the | rhost / product read the table at its VA (= retail's overread); the plain build's table is 0 past 3 |
-| b | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:47 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit | plain build: atexit not registered (rhost / product: gteardown.c, hooked) |
-| b | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:29 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image | plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left) |
+| b | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:52 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit | plain build: atexit not registered (rhost / product: gteardown.c, hooked) |
+| b | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:48 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image | plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left) |
 | b | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:46 | a particle's hit start (0x42a260) is not ported — the port's own build starts | plain build (rhost: gmisc2.c particle_hit_start, hooked) |
 | b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:498 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
@@ -46,7 +46,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `scr-sys-calls` | stub | `0x43dcb0` | src/gscr_sys.c:31 | the map change's start (0x43dcb0: the next map, Steam's rich presence) is not | plain build (rhost: hooked) |
 | b | `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:12 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and | plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked) |
 | b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:42 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
-| b | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:26 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its | plain build (rhost: hooked ports) |
+| b | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:27 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its | plain build (rhost: hooked ports) |
 | b | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:48 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers | plain build (rhost: gcache.c, hooked) |
 | b | `tables-calls` | stub | `0x440c00` | src/gtables.c:62 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the | plain build (rhost: hooked ports) |

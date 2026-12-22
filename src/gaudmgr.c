@@ -8,6 +8,7 @@
 #include "rterror.h"
 
 /* ---------------------------------------------------------------- refs / calls (port defaults) */
+#ifndef DE_GAME_YSF   /* Felghana: only wuvorbis's load / unload so far (the rest with the audio area) */
 static ge_audio s_cfg;
 static gm_thread s_thread;
 static uint8_t s_use_wu;
@@ -17,6 +18,9 @@ static IDirectSound8 *s_no_ds;            /* until gaudmgr_port_defaults points 
 static const char s_programs[] = "release\\programs\\";   /* .rdata 0x539500 */
 
 gaudmgr_refs g_gaudmgr = { &s_no_ds, &s_cfg, &s_thread, &s_use_wu, &s_vf, &s_wu, ga_thread, s_programs };
+#else
+gaudmgr_refs g_gaudmgr;
+#endif
 
 /* the DLL entry points retail calls through its .data pointers: read at the call, as retail's `call [0x5e6cd0]` */
 static int32_t p_detect(void) { return g_gaudmgr.wu->detect_cpu(); }
@@ -36,6 +40,7 @@ gaudmgr_calls g_gaudmgr_calls = {
 };
 #undef GPA7
 
+#ifndef DE_GAME_YSF
 void gaudmgr_port_defaults(void)
 {
     g_gaudmgr.ds = g_gsound.ds;                                       /* 0x5dd710: gsound's (gengine's s_ds: see NOTES) */
@@ -59,6 +64,7 @@ static const struct { const char *name; uint8_t slot; } s_vf_names[GAM_VF_N] = {
     { "ov_open_callbacks", 5 },           /* 0x539464 → 0x5e6c40 */
     { "ov_read", 0 },                     /* 0x53945c → 0x5e6c2c */
 };
+#endif
 static const char *const s_wu_names[GAM_WU_N] = {   /* 0x4f2530's fetch order = gam_wu.fn[] (sites: the GetProcAddress calls) */
     "wu_ov_clear",                        /* 0x4f259b */
     "wu_ov_open_callbacks",               /* 0x4f25b6 */
@@ -95,6 +101,7 @@ static const char *const s_wu_names[GAM_WU_N] = {   /* 0x4f2530's fetch order = 
     "wu_ScaleOutput",                     /* 0x4f28dd */
 };
 
+#ifndef DE_GAME_YSF
 /* ---------------------------------------------------------------- the thread object */
 
 /* FUN_004edd10 (thiscall, retn 4): +0x10 ← prio; with a handle, SetThreadPriority(handle, prio) — EAX its BOOL, else prio */
@@ -117,9 +124,10 @@ int32_t gam_thread_start(gm_thread *t, uint32_t (WINAPI *fn)(void *), void *arg,
     return 0;
 }
 
+#endif
 /* ---------------------------------------------------------------- the Ogg back-ends */
 
-/* FUN_004f2440: with wuvorbis loaded — every entry point (0x5e6cdc first, then 0x5e6c54..0x5e6cd4) NULL, FreeLibrary, the
+/* FUN_004f2440 / YSF_0052c370: with wuvorbis loaded — every entry point (0x5e6cdc first, then 0x5e6c54..0x5e6cd4) NULL, FreeLibrary, the
  * handle 0; EAX 0 */
 int32_t gam_wu_unload(void)
 {
@@ -132,7 +140,7 @@ int32_t gam_wu_unload(void)
     return 0;
 }
 
-/* FUN_004f2530 (cdecl): loaded already: 0. LoadLibraryA(name, NULL: "wuvorbis.dll") — none: 1. Query_sizeof_OggVorbis_File
+/* FUN_004f2530 / YSF_0052bfb0 (cdecl; Felghana: no parameter, NULL): loaded already: 0. LoadLibraryA(name, NULL: "wuvorbis.dll") — none: 1. Query_sizeof_OggVorbis_File
  * fetched (stored, then tested) and called: above 0x3C0 (unsigned; ga_stream's +0x58 room) 0x4f2440 and 3. The 33 wu_*
  * entry points fetched in order, each stored before its test: the first missing → 0x4f2440 (all cleared, unloaded) and 2;
  * all there: 0 */
@@ -163,6 +171,7 @@ fail:
     return 2;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004ede50 (cdecl): the cwd saved (0x104), a copy made a directory (0x4c3c20 '\\') + "release\\programs\\" and made
  * current. wu (ini UseWuVorbis): 0x4f2530(NULL) — failed (any non-0): wu ← 0; loaded: wu_SetCPUType(wu_DetectCPU()).
  * 0x5e6c4c ← wu. Without wu: LoadLibraryA("vorbisfile.dll") → 0x5e6c48 — none: the cwd restored and RuntimeError(56,
@@ -220,3 +229,4 @@ int32_t gam_init(ge_audio *cfg, DWORD_PTR bgm_aff)
     if (started >= 0 && bgm_aff) g_gaudmgr_calls.am_aff(g_gaudmgr.thread->thread, bgm_aff);   /* 0x4d5c10 */
     return started;
 }
+#endif

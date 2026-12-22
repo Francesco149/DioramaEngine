@@ -4,9 +4,6 @@
 #include "gcache.h"
 
 typedef struct rcy_calls {
-    void (*mdl_free)(void *m);                              /* 0x5196e8 → 0x523f90 (ECX the model) */
-    void (*mdl_free_empty)(void *m);                        /* 0x518e6b */
-    void (*mdl_free_purge)(void *m);                        /* 0x518fc0 */
     void (*aligned_free)(void *p);                          /* 0x53196e */
 } rcy_calls;
 extern rcy_calls g_rcy_calls;
