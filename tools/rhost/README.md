@@ -161,6 +161,14 @@ and 6600 (+3 draws at 720p, −1 at 5:4) and the plays part ways later (by frame
 the run's ys6_win.ini and writes the same `{"ini": …}` line into the trace, so replays run it too — a play
 recorded at 1280×720 is its own scenario (not a variant: plays at other sizes part ways, quirk #20).
 
+**The base ini (2026-12-22)** `ys6_win.ini` = a normal installation: every key as the config tool writes it (`ini-config`'s profile),
+windowed 640×480. Vertex shaders (WindVS / WaterVS / CloudVS / PointLightVS), 32-bit colour, compressed textures, bump, shadows,
+vsync on; `HighResoText=0` (absent: the engine's 1). Until then it named `Device=0` and nothing else, so 0x4d8100 kept 0x4d2c90's zeros.
+A start profile has its own `ys6_win.ini` (the tracked plays' saves: 7 lines): `stage_run_dir` adds the template's keys that one does
+not name — its own keys (resolution, what the game rewrote) win; a trace's `{"ini"}` goes on top. Options off: `noshader-leg-08`
+(wind, water, the lantern) / `-leg-17b`. Two save fields follow these options (`docs/formats/save.md`). Felghana: `ysf_win.ini`,
+its chain starts `@fresh`.
+
 **Profiles — saves carried between scenarios (2026-10-15).** Retail keeps config + saves in
 `%APPDATA%\FALCOM\ys6_win\` (`ys6_NN.nacci`, slot N+1; the title probes 64 names with `CreateFileA`
 and puts the cursor on Load Game when one exists). Every run fetches the tree retail ends with

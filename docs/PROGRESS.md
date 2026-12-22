@@ -3,6 +3,22 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-22 — Ys VI: every recording under a normal installation's settings
+
+- `tools/rhost/ys6_win.ini` = the config tool's untouched file (`ini-config`'s profile), windowed 640×480. That alone reached almost nothing: a start
+  profile's own ini replaced the template whole (the tracked plays' `_saves` hold 7 lines, and so every chain end). `stage_run_dir` now adds the
+  keys such an ini does not name.
+- Re-blessed on the farm in the chain's order. 130 kept scenarios, old vs new: frame and mt equal everywhere, outbox / screenshot hashes equal;
+  1,705 of 1,730 saves identical, 20 differ in the cloud scroll, 5 (Limewater) in the lantern's strength `0x57999c` — the second
+  settings-dependent save field (`docs/formats/save.md`). State / d3d hashes: 127 / 125 new. Seen at frame 1 (`leg-04b`'s, against the sweep's
+  `default-leg-04b`): `HighResoText=0` (the config tool's; absent = 1) makes the text atlas 512 × 32 for 2048 × 64, and another ini moves
+  the heap (out-pointers in `CreateVertexBuffer` / `CreateIndexBuffer`, part of the stream's hash).
+- `default-*` removed (new expectations identical to `boss-rush`, `leg-04b` / `-08` / `-09b` / `-19`). `noshader-leg-08` / `-17b`: the options off,
+  chosen by the blocks behind the four tests in 0x437f50 / 0x438230 / 0x43b520 / 0x4e3e80 (options on, 35 legs: the pair reaches 64 of the 65 any
+  leg does); their frame, mt and saves = the old `leg-08` / `-17b`.
+- `corpus --check` 132/132 PASS; `--standalone` 132/132 PASS (`--no-record`: the release gate wants a recorded pass). Windows box, real device:
+  `field-menus`, `leg-02-mythos`, `leg-08`, `boss-rush-lost`, `save-delete` = expected.
+
 ## 2026-12-22 — Ys VI coverage gaps, third part: no row open (`docs/findings/unreached.md`)
 
 - 121 → 114 never-run game functions, each with a proof. Three run now (0x427600, 0x4da0c0, 0x48d730), four always did (no IDA function there, so

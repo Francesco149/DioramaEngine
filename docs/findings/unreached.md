@@ -8,8 +8,9 @@ ended like retail. What that does not say:
 - *Function*, not path: 5,723 of 32,074 basic blocks have never run (error exits, rare branches, other hardware), not looked at one by one.
 - The reference machine: class H and X need another card, sound card or Windows, or a second program.
 - Class E needs an exception (the error scenarios reach the handlers, not these unwinding steps).
-- The settings: until 2026-12-22 every play ran with the four vertex shader options off, which a real installation has on; all 66 plays were then swept
-  with them on (hybrid = pure), five are filed (`default-*`). `[debug] NoInitializeGameCtrl` and `[kernel] Don'tUseMutex` only a hand edit can set.
+- The settings: every play runs a normal installation's (the four vertex shader options on, 32-bit, compressed textures:
+  `tools/rhost/ys6_win.ini`, since 2026-12-22; before, off); `noshader-leg-08` / `-17b` keep the options-off branches.
+  `[debug] NoInitializeGameCtrl` and `[kernel] Don'tUseMutex` only a hand edit can set.
 
 | class | functions | bytes | meaning |
 |---|---|---|---|

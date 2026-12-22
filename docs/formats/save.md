@@ -39,6 +39,15 @@ with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 
 - The save sets live HP to max HP before copying the block (permanent). The load caps gold to 999,999 only within
   (999,999, 9,999,999]; it rebuilds the entrance record from the continue point (quirk #73).
 
+### Two fields depend on the graphics settings (retail's own behaviour)
+
+- **Cloud scroll** `0x5799a0` / `0x5799a4` (+0x188 / +0x18C, `gvisit.unk_9a0` / `unk_9a4`): advances only with CloudVS (0x438ba1).
+- **Lantern's strength** `0x57999c` (+0x184, `gvisit.lantern`), dark maps (Limewater Cave): 0x438230 takes it toward 1 with
+  PointLightVS (0x438942 → 0x438a2c), sets 0 without (0x43909e).
+- Proof (2026-12-22, every Ys VI scenario's saves before / after the base ini got the options): 1,705 of 1,730 equal; 20 differ only
+  in +0x188..+0x18F, 5 only in +0x184..+0x187 (0.0 → 1.0), each with the body CRC. `noshader-leg-08` / `-17b` (options off): every
+  save = the old `leg-08` / `leg-17b`.
+
 ## Felghana (`ysf_NN.nacci`)
 
 > Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22. Not ported yet.

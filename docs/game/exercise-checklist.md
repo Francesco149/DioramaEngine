@@ -83,6 +83,6 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 
 ## I. Config / input edge cases
 - [ ] Non-default ini bindings (corpus: ini-keys, all 34 `Assign{…}` rows) — the trace's DIK codes must match the profile's `Assign{…}`.
-- [ ] The settings of a real installation, vertex shader options on (corpus: default-*); a replaced graphics card (corpus: ini-device-changed).
+- [ ] The settings of a real installation, vertex shader options on (corpus: the base ini; off: noshader-*); a replaced graphics card (corpus: ini-device-changed).
 - [ ] Keyboard repeat / held keys in menus (cursor auto-repeat rate) (probe).
 - [ ] Numpad movement vs cursor keys (both default).
