@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**884 game functions / 266,791 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (21.88% of bytes); + 0 library functions; 883 with a row.
+**888 game functions / 269,051 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (22.07% of bytes); + 0 library functions; 887 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -262,6 +262,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x41de80` | `sub_41DE80` | 29 | game | `region`: `yinput_put` | src/ysf/region.c, src/ysf/region.h |
 | `0x41dea0` | `rs_light_set_41DEA0` | 91 | game | `region`: `rs_light_set` | src/rscene.c |
 | `0x41df00` | `sub_41DF00` | 179 | game | `region`: `cams_init` | src/gtables.c |
+| `0x41dfc0` | `sub_41DFC0` | 724 | game | `region`: `rv_follow` | src/rview.c |
 | `0x41e2a0` | `sub_41E2A0` | 2033 | game | `region`: `gcams_update` | src/gregion.c |
 | `0x41eaa0` | `gcams_slot_41EAA0` | 68 | game | `region`: `gcams_slot` | src/gregion.c |
 | `0x41eaf0` | `sub_41EAF0` | 409 | game | `region`: `gcams_reset` | src/gregion.c |
@@ -426,6 +427,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |
 | `0x5090e0` | `img16_from32_5090E0` | 166 | game | `movie`: `img16_from32` | src/gmovie.c |
 | `0x509710` | `view_vp_matrix_509710` | 251 | game | `xform`: `view_vp_matrix` | src/gdevice.c |
+| `0x509810` | `rv_planes_509810` | 555 | game | `region`: `rv_planes` | src/rview.c |
+| `0x509a40` | `rv_build_509A40` | 655 | game | `region`: `rv_build` | src/rview.c |
+| `0x509cd0` | `rv_look_509CD0` | 326 | game | `region`: `rv_look` | src/rview.c |
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
 | `0x509f20` | `sub_509F20` | 162 | game | `region`: `box_test_rot` | src/gmath.c |
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
