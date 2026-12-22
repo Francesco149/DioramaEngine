@@ -1,0 +1,86 @@
+{
+ "_doc": "named Felghana (ysf) state for rd. Leads: vars.json through $DIORAMA_EPHE/xgame/{data,layout}-ysf-dx9.tsv; \"validated\": how it was confirmed live; without it = read from code / carried over only.",
+ "_cell": {
+  "expr": "(map, px // 1, pz // 1, menu)",
+  "note": "search's default cell"
+ },
+ "mt": {
+  "expr": "u32(0x601abc)",
+  "status": true,
+  "note": "CRandom index"
+ },
+ "map": {
+  "expr": "s32(0x5c4238)",
+  "status": true,
+  "note": "current map record (<- 0x579930)"
+ },
+ "player": {
+  "expr": "u32(0x5945dc)",
+  "note": "players[0] (<- 0x578a80)"
+ },
+ "px": {
+  "expr": "f32(player + 0x50) if player else 0",
+  "status": true
+ },
+ "py": {
+  "expr": "f32(player + 0x54) if player else 0",
+  "status": true
+ },
+ "pz": {
+  "expr": "f32(player + 0x58) if player else 0",
+  "status": true
+ },
+ "maxhp": {
+  "expr": "f32(0x5c437c)",
+  "status": true
+ },
+ "hp": {
+  "expr": "f32(0x5c4380)",
+  "status": true
+ },
+ "exp": {
+  "expr": "f32(0x5c438c)",
+  "status": true
+ },
+ "gold": {
+  "expr": "s32(0x5c43ac)",
+  "status": true
+ },
+ "level": {
+  "expr": "s32(0x5c43b0)",
+  "status": true
+ },
+ "raval": {
+  "expr": "s32(0x5c5690)",
+  "status": true
+ },
+ "menu": {
+  "expr": "u32(0x594768) & 1",
+  "status": true
+ },
+ "wtext": {
+  "expr": "u32(0x58eb40+21*0x24+0xc)",
+  "status": true
+ },
+ "wdlg": {
+  "expr": "u32(0x58eb40+18*0x24+0xc)",
+  "status": true
+ },
+ "wscr": {
+  "expr": "u32(0x58eb40+15*0x24+0xc)",
+  "status": true
+ },
+ "dlg_items": {
+  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x1880) if u32(0x58eb40+18*0x24+0xc) else 0"
+ },
+ "dlg_cursor": {
+  "expr": "u32(u32(u32(0x58eb40+18*0x24+8)) + 0x18cc) if u32(0x58eb40+18*0x24+0xc) else -1"
+ },
+ "main2_state": {
+  "expr": "s32(u32(u32(0x58eb40+19*0x24+8))+0x170) if u32(0x58eb40+19*0x24+0xc) else -1"
+ },
+ "pl_locked": {
+  "expr": "(s32(0x5948a0) + s32(0x5948a4)) != 0",
+  "status": true
+ }
+}

@@ -45,6 +45,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -57,6 +58,27 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "rhost"))
+
+
+def _edition(argv):
+    """dx9 | ysf: --ed X (rd new), the named run's own (meta.json "ed"), DE_ED; settled before rhost.py is imported (it keys its
+    exe, profile folder and scenarios on DE_ED)"""
+    for i, x in enumerate(argv):
+        if x == "--ed" and i + 1 < len(argv):
+            return argv[i + 1]
+        if x.startswith("--ed="):
+            return x[5:]
+    base = os.environ.get("RD_RUNS", os.path.join(os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine"), "drive", "runs"))
+    mp = os.path.join(base, argv[1], "meta.json") if len(argv) > 1 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", argv[1]) else ""
+    if mp and argv[0] != "new" and os.path.exists(mp):
+        return json.load(open(mp)).get("ed", "dx9")
+    return os.environ.get("DE_ED") or "dx9"
+
+
+ED = _edition(sys.argv[1:]) if __name__ == "__main__" else os.environ.get("DE_ED") or "dx9"
+if ED not in ("dx9", "ysf"):
+    raise SystemExit(f"--ed {ED!r}: dx9 (Ys VI) | ysf (Felghana)")
+os.environ["DE_ED"] = ED
 if "RHOST_WIN" not in os.environ:
     os.environ["RHOST_WIN"] = "win-wifi"                       # rd's default box until `win` is the wired name again
 import rhost as RH  # noqa: E402
@@ -69,14 +91,24 @@ RUNS = os.environ.get("RD_RUNS", os.path.join(DRIVE, "runs"))
 WINE_SESS = os.path.join(DRIVE, "sessions")                     # wine sessions' rhost run dirs (+ local replays)
 BIN = os.path.join(DRIVE, "bin")                                # content-addressed snapshots of build/rhost/rhost.exe
 WINE_PREFIX = os.environ.get("RD_WINEPREFIX", os.path.join(EPHE, "prefix"))
-GAME_LOCAL = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
-VARS = os.path.join(HERE, "vars.json")
+GAME_LOCAL = RH.GAME_LOCAL
+VARS = os.path.join(HERE, "vars-ysf.json" if ED == "ysf" else "vars.json")
+EXE = os.path.join(ROOT, "build", "rhost-ysf" if ED == "ysf" else "rhost", "rhost.exe")
 SCEN_SAVES = os.path.join(RH.SCEN, "_saves")
-ED = "dx9"
 WIN_SESS = f"{RH.WROOT}\\runs\\drive"
 WIN_GAME = f"{RH.WROOT}\\game\\{ED}"
-RD_HOST = os.environ.get("RD_HOST", "win")
-HOSTS = ("win", "wine")
+RD_HOST = os.environ.get("RD_HOST", "farm" if ED == "ysf" else "win")
+HOSTS = ("win", "wine", "farm")
+FARM_MAX_SESSIONS = int(os.environ.get("RD_FARM_MAX_SESSIONS", "6"))
+FARM_SESS_GB = int(os.environ.get("RD_FARM_SESS_GB", "5"))   # one session's memory cap (a 32-bit process: savestates included)
+SAVE_FILE = RH.PROFILE.split("_")[0] + "_%02d.nacci"         # ys6_NN | ysf_NN
+
+# retail's addresses, per edition: Ys VI's are read from the port's headers; Felghana's come through the crosswalk
+# ($DIORAMA_EPHE/xgame/data-ysf-dx9.tsv), confirmed live where docs/game-ysf/state.md says so
+VA = {"dx9": dict(maps=0x578bfc, entries=0x57980c, pools=0x559d38, kinds=0x578bf0, players=0x578a80, item_names=0x57dc08, yaw=0x5da660,
+                  view_dir=0x5da674, busy=0x5a1d38, saveinfo=0x572e48, mt=0x5e6a9c),
+      "ysf": dict(maps=0x59475c, entries=0x5c4114, pools=0x58eb40, kinds=0x594750, players=0x5945dc, item_names=0x5c8a08, yaw=0x5b6324,
+                  view_dir=0x601460, busy=0x5948a0, saveinfo=0, mt=0x601abc)}[ED]
 WIN_MAX_SESSIONS = int(os.environ.get("RD_WIN_MAX_SESSIONS", "8"))
 CK_RETAKE = int(os.environ.get("RD_CK_RETAKE", "16"))   # a fresh session re-takes the savestates of the last N checkpoints
 AUTO_EVERY = int(os.environ.get("RD_AUTO_EVERY", "1000"))  # an automatic savestate at a command's end when the last one is
@@ -960,7 +992,9 @@ def snapshot_exe():
     """build/rhost/rhost.exe → a content-addressed copy BIN/<sha12>/rhost.exe (another session rebuilds in place: gcc
     truncates the file a running process maps) → sha12. Builds only when there is no exe at all (RD_BUILD=1: when
     stale too — the tree may hold another session's half-done edits)"""
-    exe = os.path.join(RH.BUILD, "rhost.exe")
+    exe = EXE
+    if ED == "ysf" and not os.path.exists(exe):
+        raise SystemExit(f"no {exe}: DE_ED=ysf python3 tools/farm/farm.py build")
     if not os.path.exists(exe) or (os.environ.get("RD_BUILD") == "1" and RH.rhost_stale()):
         RH.cmd_build()
     for _ in range(20):
@@ -1129,6 +1163,118 @@ def xvfb_num():
     raise SystemExit("no free X display number")
 
 
+# ---- the farm (tools/farm/farm.py): rhost under wine on another Linux box
+def farm():
+    sys.path.insert(0, os.path.join(ROOT, "tools", "farm"))
+    import farm as F
+    return F
+
+
+def farm_sh(cmd, timeout=None):
+    F = farm()
+    p = subprocess.run(F.SSH + [F.HOST, cmd], capture_output=True, text=True, errors="replace")
+    return p.returncode, p.stdout + p.stderr
+
+
+def farm_dir(rundir):
+    """a session's C:\\de-rhost\\runs\\X as the farm's own path"""
+    F = farm()
+    if not re.fullmatch(re.escape(RH.WROOT) + r"\\runs\\drive-[A-Za-z0-9._-]+", rundir):
+        raise SystemExit(f"not a farm session dir: {rundir!r}")
+    return f"{F.R}/de-rhost/runs/{rundir.rsplit(chr(92), 1)[1]}"
+
+
+def farm_spawn(ld, rdir, args, sha):
+    """LD (a local dir) → the farm's RDIR; rhost started there as the unit de-rd-<name> (its own memory cap; only its main process
+    ends with it: a wineserver it started serves the other runs) → {host, pid, wport, unit, rundir}. At most FARM_MAX_SESSIONS."""
+    F = farm()
+    exe = F.stage_exe(bin_local(sha))
+    d = farm_dir(rdir)
+    unit = "de-rd-" + os.path.basename(d)[len("drive-"):]
+    F.rsync([ld + "/", f"{F.HOST}:{d}/"], "send session")
+    words = " ".join(shlex.quote(w) for w in ["bash", f"{F.R}/remote.sh", "env", "wine", exe] + args)
+    rc, out = farm_sh(f"""set -u; cd {d} || exit 9
+exec 8> {F.R}/.rd-admit.lock; flock 8
+n=$(systemctl list-units --plain --no-legend --state=active 'de-rd-*' | wc -l)
+if [ "$n" -ge {FARM_MAX_SESSIONS} ]; then echo "NOADMIT $n rd sessions (cap {FARM_MAX_SESSIONS})"; rm -rf {d}; exit 0; fi
+bash {F.R}/remote.sh env true
+systemd-run --quiet --collect --unit={unit} --working-directory={d} -p KillMode=process -p MemoryMax={FARM_SESS_GB}G -p MemorySwapMax=0 \\
+  -p StandardOutput=file:{d}/stdout.txt -p StandardError=file:{d}/stderr.txt --setenv=PATH="$PATH" -- {words} || {{ echo NOSTART; exit 0; }}
+flock -u 8
+for i in $(seq 9000); do
+  [ -s serve.port ] && break
+  [ "$(systemctl show -p ActiveState --value {unit})" = active ] || {{ echo NOSTART; tail -12 rhost.log; tail -5 stderr.txt; exit 0; }}
+  sleep 0.1
+done
+echo "LIVE $(systemctl show -p MainPID --value {unit}) $(cat serve.port)" """)
+    m = re.search(r"^LIVE (\d+) (\d+) ", out, re.M)
+    if not m:
+        if "NOADMIT" in out:
+            raise NotAdmitted("live session on the farm: not admitted — " + out.split("NOADMIT", 1)[1].strip() + " (`./rd ls`, `./rd stop R`)")
+        raise SystemExit(f"the live session did not start on {F.HOST} ({d}, rc {rc})\n{out[-2000:]}")
+    return {"host": "farm", "pid": int(m.group(1)), "wport": int(m.group(2)), "unit": unit, "rundir": rdir}
+
+
+def farm_forward(pid, wport):
+    """ssh -L to the session's port, alive as long as the farm's process PID"""
+    F = farm()
+    for attempt in range(4):
+        lp = free_local_port()
+        f = subprocess.Popen(F.SSH + ["-o", "ExitOnForwardFailure=yes", "-o", "ControlPath=none", "-o", "ServerAliveInterval=30", "-L",
+                                      f"127.0.0.1:{lp}:127.0.0.1:{wport}", F.HOST, f"while kill -0 {pid} 2>/dev/null; do sleep 1; done"],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        t0 = time.time()
+        while f.poll() is None and time.time() - t0 < 30:
+            if local_listening(lp):
+                return f.pid, lp
+            time.sleep(0.05)
+        if f.poll() is None:
+            f.terminate()
+        time.sleep(1 + attempt)
+    raise SystemExit(f"no ssh forward to the farm session (pid {pid}, port {wport})")
+
+
+def farm_batch(runs, tag, sha, fetch=(), **ns):
+    """RUNS (rhost.py make_batch's (name, trace, save, edition)) headless on the farm with the binary SHA → (batch dir, {name:
+    RESULT dict}). ns: frames, shot_at, extra"""
+    a = argparse.Namespace(**dict(dict(jobs=1, frames=None, shot_at=None, extra="--headless", d3d=True, edition=ED), **ns))
+    pin_rhost_py(sha)
+    RH.ensure_staged = lambda: f"{RH.WROOT}\\bin\\{sha}\\{RH.WEXE}"
+    _, bd = RH.make_batch(a, runs, tag)
+    farm().run_batch(bd, bin_local(sha), jobs=min(4, len(runs)), fetch=fetch, quiet=True)
+    res = {}
+    for n, *_ in runs:
+        lp = os.path.join(bd, n, "rhost.log")
+        r = [x for x in open(lp, errors="replace") if x.startswith("RESULT ")][-1:] if os.path.exists(lp) else []
+        res[n] = dict(kv.split("=", 1) for kv in r[0].split()[1:] if "=" in kv) if r else {}
+    return bd, res
+
+
+PROFILE_GLOBS = ("*.nacci", RH.PROFILE + ".ini", "record.ta*")
+
+
+def farm_ensure_profile(name, chain=()):
+    """rhost.py ensure_profile, its replay on the farm: the stored profile when it is the blessed one, else NAME replayed"""
+    store, ep = os.path.join(RH.PROFILES, name), os.path.join(RH.SCEN, name, "expected.json")
+    want = json.load(open(ep)).get("profile") if os.path.exists(ep) else None
+    have = RH.profile_hashes(store)
+    if have and (want is None or have == want):
+        return store
+    print(f"[profile {name}: {'stale' if have else 'missing'} → replaying it on the farm]")
+    tr, save, ed = RH.scenario_inputs(name, chain)
+    bd, res = farm_batch([(name, tr, save, ed)], "profile-" + name, snapshot_exe(), fetch=PROFILE_GLOBS)
+    end = os.path.join(bd, name, RH.END_PROFILE_REL)
+    if not RH.ended_ok(res[name]) or not RH.profile_hashes(end):
+        raise SystemExit(f"replaying {name} for its profile failed: {res[name]} ({bd})")
+    if want is not None and RH.profile_hashes(end) != want:
+        raise SystemExit(f"replaying {name} no longer ends with its blessed profile ({want} → {RH.profile_hashes(end)})")
+    return RH.store_profile(name, end)
+
+
+if ED == "ysf":
+    RH.ensure_profile = farm_ensure_profile
+
+
 def wine_env():
     return dict(os.environ, WINEPREFIX=WINE_PREFIX, WINEDEBUG="-all")
 
@@ -1169,6 +1315,9 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
     if host == "win":
         ld = os.path.join(DRIVE, ".winstage", name)
         rdir, game = f"{WIN_SESS}\\{name}", WIN_GAME
+    elif host == "farm":
+        ld = os.path.join(DRIVE, ".winstage", name)
+        rdir, game = f"{RH.WROOT}\\runs\\drive-{name}", WIN_GAME
     else:
         ld = os.path.join(WINE_SESS, name)
         rdir, game = winpath(ld), winpath(GAME_LOCAL)
@@ -1193,6 +1342,17 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
         s = {"host": "win", "ssh": RH.WIN, "pid": wpid, "wport": wport, "rundir": rdir}
         try:
             s["fwd"], s["port"] = win_forward(wpid, wport)
+        except BaseException:
+            kill_session(s)
+            raise
+        return s
+    if host == "farm":
+        try:
+            s = farm_spawn(ld, rdir, args, sha)
+        finally:
+            shutil.rmtree(ld, ignore_errors=True)
+        try:
+            s["fwd"], s["port"] = farm_forward(s["pid"], s["wport"])
         except BaseException:
             kill_session(s)
             raise
@@ -1230,6 +1390,13 @@ def kill_session(s, keep=False):
         if s.get("fwd"):
             wait_exit(s["fwd"], 30)
         return
+    if s.get("host") == "farm":
+        d, pid = farm_dir(s["rundir"]), int(s["pid"])
+        farm_sh(f"if tr '\\0' ' ' < /proc/{pid}/cmdline 2>/dev/null | grep -qF {shlex.quote(os.path.basename(d))}; then kill -9 {pid}; "
+                f"for i in $(seq 50); do kill -0 {pid} 2>/dev/null || break; sleep 0.1; done; fi; " + ("" if keep else f"rm -rf {d}"))
+        if s.get("fwd"):
+            wait_exit(s["fwd"], 10)
+        return
     try:
         os.killpg(s["pid"], signal.SIGKILL)               # its own group (start_new_session): xvfb-run, Xvfb, the wine process
         for _ in range(50):
@@ -1265,7 +1432,7 @@ def pid_alive(pid):
 
 def sess_alive(s):
     """win: the forward lives exactly as long as the Windows process (its remote command waits on it)"""
-    return bool(s) and pid_alive(s["fwd"] if s.get("host") == "win" else s["pid"])
+    return bool(s) and pid_alive(s["fwd"] if s.get("host") in ("win", "farm") else s["pid"])
 
 
 def sess_file(s, f, dst):
@@ -1273,6 +1440,14 @@ def sess_file(s, f, dst):
     if s.get("host") == "win":
         return RH.scp(f"{s.get('ssh', RH.WIN)}:{s['rundir'].replace(chr(92), '/')}/{f}", dst, recursive=True,
                       check=False) and os.path.exists(dst)
+    if s.get("host") == "farm":
+        F = farm()
+        src = f"{F.HOST}:{farm_dir(s['rundir'])}/{f.replace(chr(92), '/')}"
+        for tail in ("/", ""):                                  # a directory's contents become DST, else a file
+            if subprocess.run(["rsync", "-a", "--no-owner", "--no-group", "-e", " ".join(F.SSH), src + tail, dst + tail],
+                              stderr=subprocess.DEVNULL).returncode == 0:
+                return os.path.exists(dst)
+        return False
     src = os.path.join(s["rundir"], f)
     if not os.path.exists(src):
         return False
@@ -1302,6 +1477,11 @@ def replay_result(movie, host, sha, stop, headless=True, shot_at=None, tag="rd-v
         if not r:
             print(out[-1500:])
         return r, os.path.join(bd, "r")
+    if host == "farm":   # pictures: a real device under wine (llvmpipe), the movies' stand-in on (--fake-movie)
+        bd, res = farm_batch([("r", tr, movie.save_dir(), ED)], tag, sha, fetch=("shot_*",) if shot_at else (), frames=stop, shot_at=shot_at,
+                             extra="--headless" if headless else "--fake-movie")
+        shutil.rmtree(tr_dir, ignore_errors=True)
+        return res["r"], os.path.join(bd, "r")
     ld = os.path.join(WINE_SESS, os.path.basename(tr_dir))
     stage_dir(ld, movie)
     shutil.copy(tr, os.path.join(ld, "trace.jsonl"))
@@ -2038,7 +2218,7 @@ def save_digest(d):
 
 
 def save_slots(d):
-    return sorted(f for f in os.listdir(d) if re.fullmatch(r"ys6_\d\d\.nacci", f, re.I)) if os.path.isdir(d) else []
+    return sorted(f for f in os.listdir(d) if re.fullmatch(r"ys[6f]_\d\d\.nacci", f, re.I)) if os.path.isdir(d) else []
 
 
 def store_save(src):
@@ -2112,7 +2292,7 @@ def resolve_start(src):
 # ------------------------------------------------------------------ commands
 def cmd_new(a):
     if RD_HOST not in HOSTS:
-        raise SystemExit(f"RD_HOST={RD_HOST!r}: win | wine")
+        raise SystemExit(f"RD_HOST={RD_HOST!r}: win | wine | farm")
     rd = os.path.join(RUNS, a.run)
     if os.path.exists(os.path.join(rd, "meta.json")):
         if not a.force:
@@ -2133,7 +2313,7 @@ def cmd_new(a):
             raise SystemExit(f"--save-patch {o!r}: ys6_NN.nacci:FIELD=VALUE (tools/formats/nacci.py FIELDS)")
         mv.patch = json.loads(json.dumps(mv.patch)); mv.patch.setdefault(fn, {})[k] = int(v, 0)
     r = Run(a.run, create=True)
-    r.meta.update(created=time.strftime("%Y-%m-%d %H:%M:%S"), start=a.src, host=RD_HOST, bin=snapshot_exe())
+    r.meta.update(created=time.strftime("%Y-%m-%d %H:%M:%S"), start=a.src, ed=ED, host=RD_HOST, bin=snapshot_exe())
     r.movie = mv
     t0 = time.time()
     if trace:
@@ -2488,14 +2668,14 @@ def cmd_ram(a):
 
 
 # ------------------------------------------------------------------ the map: names, exits, actors, the dialog; walking
-MAPS_VA, MAP_REC, MAP_NAME = 0x578bfc, 232, 0x54            # the map records (gload.h): name at +0x54
-ENTRIES_VA, ENTRY_REC, ENTRY_MAX = 0x57980c, 252, 32        # the map's entries (gregion.h gentry): exits, kill zones
-POOLS_VA, POOL_REC = 0x559d38, 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
+MAPS_VA, MAP_REC, MAP_NAME = VA["maps"], 232, 0x54            # the map records (gload.h): name at +0x54
+ENTRIES_VA, ENTRY_REC, ENTRY_MAX = VA["entries"], 252, 32        # the map's entries (gregion.h gentry): exits, kill zones
+POOLS_VA, POOL_REC = VA["pools"], 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
 GP_ACTOR, GP_WNDDIALOG, GP_MESH = 0, 18, 12
 MAP_DIR = 4                                                   # the map record's directory ("s_20\\s_2007\\": gload.h)
-KINDS_VA, KIND_REC = 0x578bf0, 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
+KINDS_VA, KIND_REC = VA["kinds"], 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
 SIDES = {2: "player", 4: "npc", 16: "enemy"}
-PLAYERS_VA = 0x578a80                                         # players[3] (gmlist.h): Adol, then the companions (Olha kind 82 /
+PLAYERS_VA = VA["players"]                                         # players[3] (gmlist.h): Adol, then the companions (Olha kind 82 /
                                                               # kind 83 after Lanaluna: 0x578a84 / 0x578a88, party 0x579c10)
 CLS_NAME = {"A": "ally", "M": "hostile", "N": "npc", "?": "other", "@": "Adol"}
 
@@ -2717,7 +2897,7 @@ def map_actors(lv, f32, u32):
 
 
 GP_XX = 16                                                    # gobj.h GP_XX: GoXx (effects, pickups) — 0x559f78
-ITEM_NAMES_VA, ITEM_NAME_REC = 0x57dc08, 184                   # the item names (184-byte records: 1 Brillante, 68..72 Emel, ...)
+ITEM_NAMES_VA, ITEM_NAME_REC = VA["item_names"], 184                   # the item names (184-byte records: 1 Brillante, 68..72 Emel, ...)
 
 
 def map_drops(lv, u32, everything=False):
@@ -2819,7 +2999,7 @@ def live_meshes(lv, u32):
     return out
 
 
-VIEW_DIR = 0x5da674     # rview.h g_view->dir[3]: at − eye, normalised (the camera's look direction)
+VIEW_DIR = VA["view_dir"]     # rview.h g_view->dir[3]: at − eye, normalised (the camera's look direction)
 SIDE_STACKED = 0.25     # walkmap.stacked above this: a side-view shaft (54 / 55: 0.77; ordinary rooms ~0)
 
 
@@ -2891,7 +3071,7 @@ def walk_map(r, lv, a, cur, f32, u32):
         print(f"  png: {WM.png(geo, (px, py, pz), acts, exits, out, scale=a.scale)}  (Read it: colour = absolute height, legend top left)")
 
 
-VIEW_YAW = 0x5da660     # rview.h g_view->yaw (f32): the camera's yaw; 0 = U raises pz, π/4 in the fleet's S rooms
+VIEW_YAW = VA["yaw"]     # rview.h g_view->yaw (f32): the camera's yaw; 0 = U raises pz, π/4 in the fleet's S rooms
 
 
 WALK_CHUNK = 10        # rd walk steps this many frames per round trip (stall detection's resolution)
@@ -2969,7 +3149,7 @@ def ledge_stop(geo, px, py, pz, x, z, boxes=()):
     return None
 
 
-LOCKED = "(s32(0x5a1d38) + s32(0x5a1d3c)) != 0"   # the player's input is dropped (player_live 0x452550: busy counters)
+LOCKED = f"(s32({VA['busy']:#x}) + s32({VA['busy'] + 4:#x})) != 0"   # the player's input is dropped (player_live 0x452550: busy counters)
 
 
 def walk_core(r, a):
@@ -2978,7 +3158,7 @@ def walk_core(r, a):
     lv = r.attach()
     lock, menu = r.ev(LOCKED, "main2_state" if "main2_state" in r.vars.defs else "-1")
     if lock or menu != -1:
-        b = r.ev("s32(0x5a1d38)", "s32(0x5a1d3c)")
+        b = r.ev(f"s32({VA['busy']:#x})", f"s32({VA['busy'] + 4:#x})")
         txt = wndtext_state(lv)
         print(f"  NOT UNDER CONTROL at f{r.movie.frame}: " + (f"a menu is open (main2_state {fmt(menu)}): the arrows would move "
               "its cursor" if menu != -1 else f"a scene / script holds Adol (busy 0x5a1d38 = {fmt(b[0])}, 0x5a1d3c = {fmt(b[1])}"
@@ -3374,7 +3554,7 @@ def cmd_save_slot(a):
     print(f"  {'WROTE' if ok else 'CHECK FAILED:'} No.{N:02d}: Lv{lv1} {pl1!r} {t1}" + (f" (was {t0})" if st0 == 1 else " (was empty)")
           + (f"; other rows changed: {', '.join(f'No.{page * 8 + k + 1:02d}' for k in others)}" if others else "")
           + ("" if after[row] != before[row] else "; the row's summary did not change"))
-    fn = f"ys6_{N - 1:02d}.nacci"                          # the file: slot N = ys6_<N-1>.nacci in the session's profile
+    fn = SAVE_FILE % (N - 1)                          # the file: slot N = ys6_<N-1>.nacci in the session's profile
     if r.sess.get("host") == "win":
         rel = RH.PROFILE_REL.replace("/", "\\")
         _rc, o = win_ps(f"$f = Get-Item '{r.sess['rundir']}\\{rel}\\{fn}' -ErrorAction SilentlyContinue; "
@@ -4070,10 +4250,10 @@ def real_shots(r, frames, tag="look"):
     frames = sorted(set(frames))
     if any(f > r.movie.frame or f < 1 for f in frames):
         raise SystemExit(f"frames outside the movie (1..{r.movie.frame})")
-    if not win_up():
+    if r.host != "farm" and not win_up():
         raise SystemExit(f"pictures need the Windows box (ssh {RH.WIN})")
     t0 = time.time()
-    res, d = replay_result(r.movie.truncated(frames[-1]), "win", r.sha, frames[-1] - 1, headless=False,
+    res, d = replay_result(r.movie.truncated(frames[-1]), "farm" if r.host == "farm" else "win", r.sha, frames[-1] - 1, headless=False,
                            shot_at=",".join(str(f - 1) for f in frames), tag=f"rd-{tag}")
     out_dir = os.path.join(r.dir, "view")
     os.makedirs(out_dir, exist_ok=True)
@@ -4085,7 +4265,7 @@ def real_shots(r, frames, tag="look"):
         dst = os.path.join(out_dir, f"{tag}_f{f:06d}.png")
         shutil.copy(src, dst)
         paths.append(dst)
-    print(f"[real-device replay of {frames[-1]} frames on {RH.WIN}: {time.time() - t0:.1f}s]")
+    print(f"[real-device replay of {frames[-1]} frames on {farm().HOST if r.host == 'farm' else RH.WIN}: {time.time() - t0:.1f}s]")
     return paths
 
 
@@ -4141,7 +4321,7 @@ def cmd_verify(a):
     r = Run(a.run)
     lv = r.attach()
     k = Live.kv(lv.cmd("hash"))
-    mt, = r.ev("u32(0x5e6a9c)")
+    mt, = r.ev(f"u32({VA['mt']:#x})")
     live = {"frame": int(k["frame"]), "mt": int(mt), "sem": k["sem"], "full": k["full"], "rng": k["rng"]}
     host = r.host
     print(f"live session:   frame {live['frame']} mt {live['mt']} rng {live['rng']} sem {live['sem']} full {live['full']}  [{host}]")
@@ -4150,7 +4330,7 @@ def cmd_verify(a):
     try:
         lx = Live(h["port"])
         kx = Live.kv(lx.cmd("hash"))
-        mx, = eval_exprs(lx, r.vars, ["u32(0x5e6a9c)"])
+        mx, = eval_exprs(lx, r.vars, [f"u32({VA['mt']:#x})"])
         lx.close()
     finally:
         kill_session(h)
@@ -4362,7 +4542,7 @@ def call_budget():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    p = sp.add_parser("new"); p.add_argument("run"); p.add_argument("--from", dest="src", required=True); p.add_argument("--force", action="store_true")
+    p = sp.add_parser("new"); p.add_argument("run"); p.add_argument("--from", dest="src", required=True); p.add_argument("--ed", choices=("dx9", "ysf"), help="ysf: Felghana (host farm by default)"); p.add_argument("--force", action="store_true")
     p.add_argument("--ini", action="append", metavar="SECTION.KEY=VALUE", help="override the run's ys6_win.ini (repeatable; filed with the trace)")
     p.add_argument("--save-patch", action="append", metavar="ys6_NN.nacci:FIELD=VALUE", help="rewrite a start save's field (difficulty, catastrophe; repeatable; filed with the trace)")
     p.set_defaults(fn=cmd_new)
