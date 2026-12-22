@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # remote.sh — the farm host's side of tools/farm/farm.py (staged to $ROOT/remote.sh by `farm.py setup`).
 #   remote.sh env CMD..            CMD with the wine environment
-#   remote.sh display              the shared Xvfb (:90), started when absent
+#   remote.sh display              the shared Xvfb (:91), started when absent: the Windows box's desktop, 1920×1080 — a
+#                                  smaller screen clamps a 1280×1024 window (wine's max track size: its client read 1007)
 #   remote.sh run RUNDIR           one rhost run (RUNDIR/cmd.txt = the argument words, one per line, hex) in a global slot
 #   remote.sh batch BATCH J LIMIT  every run dir of runs/BATCH, J at once, each under LIMIT seconds; '=== name rc secs' lines
 ROOT=${DE_FARM_ROOT:-/data/diorama}
 # d3dx9_43=n: Microsoft's, staged beside the exe by farm.py (wine's own computes other low bits)
-export WINEPREFIX=$ROOT/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=;d3dx9_43=n" HOME=$ROOT/home DISPLAY=:90 DE_FARM_ROOT=$ROOT
+export WINEPREFIX=$ROOT/prefix-1080 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=;d3dx9_43=n" HOME=$ROOT/home DISPLAY=:91 DE_FARM_ROOT=$ROOT
 export PATH=$ROOT/wine/bin:$ROOT/xorg/bin:$PATH LIBGL_ALWAYS_SOFTWARE=1
 SLOTS=${DE_FARM_SLOTS:-10}
 display() {
-    [ -e /tmp/.X11-unix/X90 ] && return 0
-    ( flock 9; [ -e /tmp/.X11-unix/X90 ] || { systemd-run --quiet --unit=de-xvfb --collect "$ROOT/xorg/bin/Xvfb" :90 -screen 0 1280x1024x24 -nolisten tcp
-      for _ in $(seq 50); do [ -e /tmp/.X11-unix/X90 ] && break; sleep 0.1; done; } ) 9> "$ROOT/.display.lock"
+    [ -e /tmp/.X11-unix/X91 ] && return 0
+    ( flock 9; [ -e /tmp/.X11-unix/X91 ] || { systemd-run --quiet --unit=de-xvfb-1080 --collect "$ROOT/xorg/bin/Xvfb" :91 -screen 0 1920x1080x24 -nolisten tcp
+      for _ in $(seq 50); do [ -e /tmp/.X11-unix/X91 ] && break; sleep 0.1; done; } ) 9> "$ROOT/.display.lock"
 }
 prefix() {
     [ -e "$WINEPREFIX/system.reg" ] && return 0

@@ -20,7 +20,8 @@
 
 Host: $DE_FARM (default root@ampere), root directory $DE_FARM_ROOT (default /data/diorama). C:\\de-rhost there = <root>/de-rhost: the
 Windows box's own layout, so retail sees the same absolute paths. Every run takes one of $DE_FARM_SLOTS (10) global slots (flock),
-whoever started it; a batch and a build run under a hard memory cap (systemd scope). The one Xvfb (:90, unit de-xvfb) is shared.
+whoever started it; a batch and a build run under a hard memory cap (systemd scope). The one Xvfb (:91, unit de-xvfb-1080,
+1920×1080 = the Windows box's desktop) is shared.
 """
 import argparse
 import hashlib
