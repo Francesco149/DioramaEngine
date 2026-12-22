@@ -47,7 +47,7 @@ reference stay on Windows. What it needs, none of it
 committed (`$DIORAMA_EPHE/`):
 - `exe/d3dx9_43.dll`, `exe/msvcrt.dll`: the box's `C:\Windows\SysWOW64` copies (sha256 pinned in `farm.py`);
 - `glyphs/dx9.glyphs`: `rhost.py glyphs` (one boot on Windows, ~4 min, 395 MB): every character × every `<scale:>`
-  transform of the game's font for the cells 20, 30, 42, 45:18 (`--fonts H:W,..` more; `[kernel] HighResoText` = height
+  transform of the game's font for the cells 20, 30, 42, 45:18 (`--fonts H:W,..` more; `[kernel] HighResoText`: height =
   20 × backbuffer height / 480 — 720, 1024, 1080 lines; the other modes' sizes: `GLYPH_FONTS`, `rhost.py`). A run that asks for anything else reports `glyph_miss=N` and fails `corpus --check`.
 
 - `glyphs/ysf.glyphs`: Felghana's (§Editions).
