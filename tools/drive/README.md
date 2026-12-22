@@ -27,7 +27,7 @@ DirectInput key LEVELS, a 32-bit mask (`KEYS` here = `KEYMAP` in `tools/rhost/rh
 |---|---|
 | `drive.py` (`./rd`) | the stateless CLI: runs, movies, sessions, expressions, search, pictures, check / verify, filing |
 | `DRIVER.md` | the one-page card a driving agent reads |
-| `../job.py` (`tools/job`) | detached commands under a call budget: every rd command runs through it; past `RD_CALL_BUDGET` (240 s) a call returns `PENDING` (exit 75) and `rd wait JOB` continues — no agent turn blocks past its prompt cache's ~5 min |
+| `../job.py` (`tools/job`) | detached commands under a call budget: every rd command runs through it; past `RD_CALL_BUDGET` (110 s) a call returns `PENDING` (exit 75) and `rd wait JOB` continues — no agent turn blocks past its prompt cache's ~5 min |
 | `vars.json` | named Ys VI state shared by all runs (`unvalidated` = read from the port's headers, not yet confirmed) |
 | `walkmap.py` | `rd map R` (floor): the room's collision geometry read from the game's archives → an ASCII walk map + PNG |
 | `../rhost/rh_serve.c` `rh_snap.c` `rh_dev.c` | the command server, savestates, headless devices |

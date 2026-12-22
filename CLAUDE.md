@@ -93,7 +93,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
 - **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
   `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).
-- Long jobs: `tools/job run -- CMD…` / `tools/job wait ID` (detached, 150 s cap, exit 75 = PENDING); `rd wait ID`.
+- Long jobs: `tools/job run -- CMD…` / `tools/job wait ID` (detached, 110 s cap, exit 75 = PENDING), `tools/job stop ID`; `rd wait ID`.
 - **Everything (= CI):** `bash tools/ci/build_all.sh` (port, rhost, asset gate, host suite,
   derived-status freshness). Status pages are derived: `python3 tools/gen_port_ledger.py`
   (the pre-commit hook runs it).
@@ -111,8 +111,7 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   interpretation, parity adjudication and cross-subsystem decisions (`docs/AGENT-WORKFLOW.md`).
 - **Commits:** logical units, without being asked; `master` only, no branches; push only
   when asked. Subject `area: summary` (area ∈ `repo docs ida rhost port formats tools
-  tests ci findings`). Trailer = the session's **own exact model name**:
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` style — export
+  tests ci findings`). Trailer = the session's **own exact model name**: export
   `DIORAMA_AI_COAUTHOR='<Model Name> <noreply@anthropic.com>'` and the commit-msg hook adds
   it. Never write a model name you are not.
 - **Pre-commit counts the work tree:** the hook regenerates STATUS / ledgers from it, so commit (or `git stash push -u`, when

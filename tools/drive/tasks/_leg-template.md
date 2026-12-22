@@ -37,7 +37,7 @@ names a firing avoid; **`--settle 20–40` for jumps, ledges and fights near
 edges** (cells / scores / goals judged after the landing or knockback; put the fall itself in `--avoid`, e.g.
 `py < LEVEL`, since a pit fall outlasts any short settle); `--min-score` with `--apply-best`; keep a time-rising score
 quantised (a raw rising score freezes the search at "1 cells"); add `map not in (…)` to an avoid when the score is in one
-map's coordinates. **No call blocks past ~2.5 min** (`RD_CALL_BUDGET` 150 s: `rd wait JOB` on `PENDING`; never end your
+map's coordinates. **No call blocks past ~2 min** (`RD_CALL_BUDGET` 110 s: `rd wait JOB` on `PENDING`; never end your
 turn to wait; single searches ≲120 s). Split (`legNNb`, `rd new legNNb --from save:<digest>`) at a save point past ~50k
 frames.
 

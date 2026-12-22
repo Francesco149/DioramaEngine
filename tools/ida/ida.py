@@ -32,7 +32,7 @@ FILES = ["all_ida.c", "all_ida.asm", "functions_ida.tsv", "data_xrefs.tsv", "str
 
 def ssh(cmd, check=True):
     r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "win", cmd],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, start_new_session=True)   # own session: `tools/job stop` never kills it
     if check and r.returncode:
         sys.exit("ssh failed (%d): %s\n%s" % (r.returncode, cmd[:200], (r.stderr or "")[-2000:]))
     return r.stdout
@@ -40,7 +40,7 @@ def ssh(cmd, check=True):
 
 def scp_to(local, remote):
     subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", local,
-                    "win:" + remote.replace("\\", "/")], check=True)
+                    "win:" + remote.replace("\\", "/")], check=True, start_new_session=True)
 
 
 def stage(eds):
@@ -78,7 +78,7 @@ def fetch(ed):
     os.makedirs(dst, exist_ok=True)
     src = "win:C:/de-ida/out/%s/" % ed
     for f in FILES:
-        subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", src + f, dst + "/"], check=False)
+        subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", src + f, dst + "/"], check=False, start_new_session=True)
     s = os.path.join(dst, "export_summary.txt")
     return open(s).read().strip() if os.path.exists(s) else "(no summary)"
 
