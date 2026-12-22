@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**193 game functions / 59,106 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.85% of bytes); + 0 library functions; 190 with a row.
+**195 game functions / 61,003 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (5.00% of bytes); + 0 library functions; 192 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -136,6 +136,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x51d1a0` | `sub_51D1A0` | 67 | game | `geom`: `d3dibuf_lock` | src/d3dbuf.c |
 | `0x51d2f0` | `rt_mat2_51D2F0` | 137 | game | `rtext`: `rt_mat2` | src/rtext.c |
 | `0x51d380` | `rt_fixed_51D380` | 21 | game | `rtext`: `rt_fixed` | src/rtext.c |
+| `0x51eea0` | `rc_tex_loader_51EEA0` | 1740 | game | `cache`: `rc_tex_loader` | src/gcache.c |
+| `0x51f570` | `rc_tex_load_51F570` | 157 | game | `cache`: `rc_tex_load` | src/gcache.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
 | `0x51f700` | `rs_invalidate_51F700` | 223 | game | `rstate`: `rs_invalidate` | src/rstate.c |
 | `0x51f7e0` | `sub_51F7E0` | 1626 | game | `rstate`: `rs_defaults` | src/rstate.c |

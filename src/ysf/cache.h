@@ -4,8 +4,6 @@
 #include "gcache.h"
 
 typedef struct rcy_calls {
-    int32_t (*load_tex)(rc_rec *r, const rc_texparam *p);   /* 0x5194e3 → 0x51eea0 (ECX p, the record on the stack) */
-    int32_t (*restore_tex)(rc_rec *r, const rc_texparam *p);   /* 0x519114 → 0x51eea0 */
     void (*mdl_free)(void *m);                              /* 0x5196e8 → 0x523f90 (ECX the model) */
     void (*mdl_free_empty)(void *m);                        /* 0x518e6b */
     void (*mdl_free_purge)(void *m);                        /* 0x518fc0 */

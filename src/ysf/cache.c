@@ -81,7 +81,7 @@ void rc_restore_all(void)
         rc_list *const l = *g_rc.lists + i;
         for (rc_rec *r = l->first; r != l->last; r++) {
             if (r->type != 0 || r->res || r->info.pool) continue;
-            if (g_rcy_calls.restore_tex(r, (const rc_texparam *)(const void *)&r->info) < 0) continue;
+            if (rc_tex_loader(r, (const rc_texparam *)(const void *)&r->info) < 0) continue;
             for (int32_t k = 1; k < r->refs; k++) {
                 IUnknown *const u = r->res;
                 u->lpVtbl->AddRef(u);

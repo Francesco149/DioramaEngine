@@ -14,6 +14,7 @@
 #include "unpack.h"
 #ifdef DE_GAME_YSF
 #include "ysf/cache.h"
+#include "system.h"
 #endif
 
 /* ---- the port's own build: the cache's globals and the retail callees ---- */
@@ -320,11 +321,7 @@ uint32_t rc_load(const char *name, const void *param, int32_t list, int32_t keep
         while ((*d = *s) != 0 && d < lim) { d++; s++; }
     }
     int32_t hr = (int32_t)0x80004005;     /* E_FAIL */
-#ifdef DE_GAME_YSF
-    if (rec.type == 0) hr = g_rcy_calls.load_tex(&rec, (const rc_texparam *)param);
-#else
     if (rec.type == 0) hr = rc_tex_loader(&rec, (const rc_texparam *)param);
-#endif
     else if (rec.type == 1) hr = g_rc_calls.model_load(&rec, param);
     *g_rc.hr = hr;
     if (hr != 0) return 0;
@@ -333,8 +330,7 @@ uint32_t rc_load(const char *name, const void *param, int32_t list, int32_t keep
     return rec.id;
 }
 
-#ifndef DE_GAME_YSF   /* Felghana: with the rtext area */
-/* FUN_004de640: an image's texture (cdecl: name, format, mips, keep, info out or NULL, pool) — the parameters {0, 0, mips,
+/* FUN_004de640 / YSF_0051f570: an image's texture (cdecl: name, format, mips, keep, info out or NULL, pool) — the parameters {0, 0, mips,
  * 0, format, pool, 0, 0} into list 0 (0x4dccd0); loaded: the record's info (28 bytes, +0x60) copied out, the texture
  * (0x4dc0c0); else 0 */
 IDirect3DTexture9 *rc_tex_load(const char *name, uint32_t format, uint32_t mips, int32_t keep, rc_texinfo *info, uint32_t pool)
@@ -354,7 +350,7 @@ IDirect3DTexture9 *rc_tex_load(const char *name, uint32_t format, uint32_t mips,
     return (IDirect3DTexture9 *)rc_res(id, 0);
 }
 
-/* FUN_004de6e0 (thiscall on the record, retn 4): a texture record's texture from its name. Mips = p->mips (1 with
+/* FUN_004de6e0 / YSF_0051eea0 (thiscall on the record, retn 4): a texture record's texture from its name. Mips = p->mips (1 with
  * renderer.Mipmap off); the info (+0x60..+0x7B) zeroed. The file: with LowResoTexture the low-res variants first, then the
  * normal ones — each "<dir>\<prefix><file>" (0x4c3c90: "l\\" / "h\\"; with CompressedTexture "…_c_" first), its packed
  * "….z" (0x4c36d0) before it, the first the VFS has (0x4d36e0) wins; none: "<name>.z", then the name itself. A ".z": unpacked
@@ -415,7 +411,11 @@ found:;
         unpack_buf u = { NULL, 0 };
         void *const data = g_rc_calls.unpack(&u, s);
         if (!data) {
+#ifdef DE_GAME_YSF
+            scratch_give(u.data);                                       /* 0x401d60, inlined */
+#else
             g_rc_calls.unpack_free0(&u);
+#endif
             return (int32_t)0x80FF0009;
         }
         rc_img d;
@@ -425,7 +425,11 @@ found:;
             hr = g_rc_calls.d3dx_mem(g_rd->dev, data, u.size, (UINT)-1, (UINT)-1, mips, p->usage, (D3DFORMAT)fmt,
                                      (D3DPOOL)p->pool, (DWORD)-1, (DWORD)-1, 0, &ii, NULL, out);
         g_rc_calls.img_free_mem(&d);
+#ifdef DE_GAME_YSF
+        scratch_give(u.data);                                       /* 0x401d60, inlined */
+#else
         g_rc_calls.unpack_free(&u);
+#endif
     } else {
         rc_img d;
         memset(&d, 0, sizeof d);
@@ -451,4 +455,3 @@ found:;
     }
     return hr;
 }
-#endif

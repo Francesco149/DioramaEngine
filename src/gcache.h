@@ -102,6 +102,14 @@ extern rc_refs g_rc;
 typedef struct rc_img rc_img;             /* 0x88 bytes: the image decoder's object (0x4f1870..0x4f2350; zeroed by its user) */
 struct rc_img { uint32_t w[34]; };
 
+#ifdef DE_GAME_YSF                        /* the callees are ports there: their own types */
+typedef uint32_t rc_path_ret;
+typedef struct unpack_buf rc_unpack_buf;
+#else
+typedef void rc_path_ret;
+typedef void rc_unpack_buf;
+#endif
+
 typedef struct rc_calls {                 /* the unported callees, one per retail call site (rhost: retail call gates) */
     /* 0x4dccd0 */
     int32_t (*model_load)(rc_rec *r, const void *param);   /* 0x4dce4a → 0x4e7ff0 (thiscall ECX the record, retn 4: the
@@ -117,17 +125,17 @@ typedef struct rc_calls {                 /* the unported callees, one per retai
     void *(*op_new)(uint32_t n);          /* 0x4db524 → 0x4f87fa (cdecl operator new(136 × count); depth 0x10 in 0x4db510) */
     void (*op_delete)(void *p);           /* 0x4dc733 → 0x4f5f4d (cdecl operator delete: the old block; depth 0xc0) */
     /* 0x4de6e0 (depths: the call instruction's ESP below the return address) */
-    void (*path_l_c)(char *buf, const char *fmt, const char *ext, const char *dir);   /* 0x4de79b → 0x4c3c90 (cdecl:
+    rc_path_ret (*path_l_c)(char *buf, const char *fmt, const char *ext, const char *dir);   /* 0x4de79b → 0x4c3c90 (cdecl:
                                            * sprintf(buf, fmt) — the name used as the format — then `dir` inserted after the
                                            * last '\\' (ext: NULL, unread); (String, name, 0, "l\\_c_"); depth 0x314) */
-    void (*path_l2)(char *buf, const char *fmt, const char *ext, const char *dir);    /* 0x4de7fd → 0x4c3c90 ("l\\") */
-    void (*path_l)(char *buf, const char *fmt, const char *ext, const char *dir);     /* 0x4de88a → 0x4c3c90 ("l\\") */
-    void (*path_h_c)(char *buf, const char *fmt, const char *ext, const char *dir);   /* 0x4de8fc → 0x4c3c90 ("h\\_c_") */
-    void (*path_h2)(char *buf, const char *fmt, const char *ext, const char *dir);    /* 0x4de95e → 0x4c3c90 ("h\\") */
-    void (*path_h)(char *buf, const char *fmt, const char *ext, const char *dir);     /* 0x4dea07 → 0x4c3c90 ("h\\") */
+    rc_path_ret (*path_l2)(char *buf, const char *fmt, const char *ext, const char *dir);    /* 0x4de7fd → 0x4c3c90 ("l\\") */
+    rc_path_ret (*path_l)(char *buf, const char *fmt, const char *ext, const char *dir);     /* 0x4de88a → 0x4c3c90 ("l\\") */
+    rc_path_ret (*path_h_c)(char *buf, const char *fmt, const char *ext, const char *dir);   /* 0x4de8fc → 0x4c3c90 ("h\\_c_") */
+    rc_path_ret (*path_h2)(char *buf, const char *fmt, const char *ext, const char *dir);    /* 0x4de95e → 0x4c3c90 ("h\\") */
+    rc_path_ret (*path_h)(char *buf, const char *fmt, const char *ext, const char *dir);     /* 0x4dea07 → 0x4c3c90 ("h\\") */
     unsigned char *(*mbsrchr)(const unsigned char *s, unsigned int c);   /* 0x4dead1 → 0x4f71f6 (cdecl _mbsrchr: the code
                                            * page's lead bytes; (String, '.'); depth 0x30c) */
-    void *(*unpack)(void *u, const char *name);   /* 0x4deb13 → 0x4c1f00 (thiscall ECX the {data, size} handle, retn 4:
+    void *(*unpack)(rc_unpack_buf *u, const char *name);   /* 0x4deb13 → 0x4c1f00 (thiscall ECX the {data, size} handle, retn 4:
                                            * unpack_load — ported, but its scratch block is port state (demo-review LESSON);
                                            * depth 0x308) */
     void (*unpack_free0)(void *u);        /* 0x4deb33 → 0x4c1de0 (thiscall: the scratch block given back; the entry absent;
