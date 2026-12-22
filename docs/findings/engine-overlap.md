@@ -19,7 +19,7 @@
 
 | pair | game code with a twin | exact bytes / opcodes | library (CRT, zlib-like) |
 |---|---|---|---|
-| Felghana → Ys VI | **848 / 1,997 fns, 20.4 % of bytes** (718 fns / 233 KB already ported here) | 193 fns, 40.6 KB | 96 % of bytes: the same CRT, function for function |
+| Felghana → Ys VI | **1,102 / 1,997 fns, 32.1 % of bytes** (945 fns / 368 KB already ported here) | 193 fns, 40.6 KB | 96 % of bytes: the same CRT, function for function |
 | Origin → Ys VI | 201 / 3,648 fns, 1.1 % | 34 fns, 0.9 KB | none (UCRT) |
 | Origin → Felghana | 99 / 3,648 fns, 1.0 % | 9 fns | none |
 
