@@ -124,7 +124,7 @@ void ypl_revive(void)
 {
     gplayer *p = *g_ps_update.player;
     if (!p || !(1.0f > p->stats.hp)) return;
-    C->pl_reset(p, 0.0f);
+    C->pl_reset(p, 0);
     chan_motion(&p->spr, 4, 0);
     *S->flash_target = 0.0f;
     *S->no_exit = 0;
