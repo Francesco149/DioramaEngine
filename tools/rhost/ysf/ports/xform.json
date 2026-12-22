@@ -17,8 +17,7 @@
   "rs_buffers_release": {"va": "0x51c1d0", "args": []},
   "rs_scene_reset": {"va": "0x51c4b0", "args": []},
   "rs_lights_reset": {"va": "0x51c550", "args": []},
-  "rs_screen_scales": {"va": "0x51c6a0", "args": []},
-  "xf_snap": {"va": "0x51c790", "args": ["esi"]}
+  "rs_screen_scales": {"va": "0x51c6a0", "args": []}
  },
  "binds": {
   "g_glow": "0x590ed0",

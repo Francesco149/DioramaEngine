@@ -48,7 +48,7 @@ void d3dvbuf_unlock(d3dvbuf *b)
     }
 }
 
-/* FUN_0042c970 (thiscall): append n 28-byte vertices to the ring (lock, copy, unlock); 1 when written.
+/* FUN_0042c970 / YSF_00412900 (thiscall): append n 28-byte vertices to the ring (lock, copy, unlock); 1 when written.
  * Retail returns the flag in AL (its callers test AL only). */
 uint8_t d3dvbuf_put(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start)
 {

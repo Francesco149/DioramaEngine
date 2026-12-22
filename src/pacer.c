@@ -17,7 +17,7 @@ void (*g_pacer_on_lag)(void) = no_lag;
 
 static uint32_t abs32(int32_t v) { return v < 0 ? (uint32_t)-(uint32_t)v : (uint32_t)v; }   /* cdq; xor; sub */
 
-/* FUN_004dd060: measure the frames elapsed since the previous call (QPC Δ·60/freq, or
+/* FUN_004dd060 / YSF_00517530: measure the frames elapsed since the previous call (QPC Δ·60/freq, or
  * timeGetTime Δ·0.06), optionally quantize, clamp to [min, max] (lag mode above max), and set
  * up the sub-step dealer. Also rolls the per-second FPS counter. */
 int pacer_measure(void)
@@ -93,7 +93,7 @@ int pacer_measure(void)
     return forced;
 }
 
-/* FUN_004dd2a0: QPC setup, the clamps from [kernel] ClampInternalFrameRateMin/Max, first measure */
+/* FUN_004dd2a0 / YSF_00517450: QPC setup, the clamps from [kernel] ClampInternalFrameRateMin/Max, first measure */
 int pacer_init(uint32_t min_fps, uint32_t max_fps)
 {
     pacer_state *s = g_pacer;
@@ -123,7 +123,7 @@ int pacer_init(uint32_t min_fps, uint32_t max_fps)
     return pacer_measure();
 }
 
-/* FUN_004dcf10: deal out the next sub-step (≤ 1 frame); 0 when nothing is left (the first call
+/* FUN_004dcf10 / YSF_00517790: deal out the next sub-step (≤ 1 frame); 0 when nothing is left (the first call
  * of an iteration always deals one, possibly of 0 frames) */
 int pacer_substep(void)
 {
@@ -155,7 +155,7 @@ void pacer_stamp(void)
     }
 }
 
-/* FUN_004dcfc0: milliseconds since pacer_stamp (truncated) */
+/* FUN_004dcfc0 / YSF_005177f0: milliseconds since pacer_stamp (truncated) */
 uint32_t pacer_elapsed_ms(void)
 {
     pacer_state *s = g_pacer;

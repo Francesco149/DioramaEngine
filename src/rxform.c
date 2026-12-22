@@ -123,7 +123,7 @@ uint32_t rs_vs_for(int table)
     return rs_vs_by_lights[i < RS_VS_N ? i : (uint32_t)table];
 }
 
-/* FUN_004dae80: bind a material's vertex shader for render mode `id` and return the mode to
+/* FUN_004dae80 / YSF_0051cbd0: bind a material's vertex shader for render mode `id` and return the mode to
  * select. Additive materials (bit 7) always take shader 3. The _sN family binds its variant; the
  * cover path also puts the cover map on stage 1, uploads c3 and turns `id` into a two-texture
  * mode (combiner 2, stage-1 addressing cleared) with the scene's extra bits. */

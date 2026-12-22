@@ -72,7 +72,7 @@ uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value)
     return (uint32_t)IDirect3DDevice9_SetSamplerState(DEV, stage, (D3DSAMPLERSTATETYPE)type, value);
 }
 
-/* FUN_004d8e40: stream n's vertex buffer through the cache (offset 0); the stream when cached */
+/* FUN_004d8e40 / YSF_005178c0: stream n's vertex buffer through the cache (offset 0); the stream when cached */
 uint32_t rs_set_stream(uint32_t n, IDirect3DVertexBuffer9 *vb, uint32_t stride)
 {
     if (g_rs->stream_vb[n] == (uint32_t)(uintptr_t)vb) return n;
@@ -95,7 +95,7 @@ static uint32_t set_rs(D3DRENDERSTATETYPE state, uint32_t value, uint32_t keep)
     return (uint32_t)IDirect3DDevice9_SetRenderState(DEV, state, value);
 }
 
-/* FUN_004d9e10: declaration + shader pair idx; the FVF cache is forgotten. When the shader is
+/* FUN_004d9e10 / YSF_00517870: declaration + shader pair idx; the FVF cache is forgotten. When the shader is
  * already bound retail returns whatever EAX held (callers ignore it) — here 0. */
 HRESULT rs_bind_shader(uint32_t idx)
 {
@@ -367,13 +367,13 @@ static d3dvbuf *bind_fvf_vb(int k, uint32_t fvf, uint32_t stride)
     }
     return b;
 }
-/* FUN_004d9600 */
+/* FUN_004d9600 / YSF_0051c9d0 */
 d3dvbuf *rs_bind_vb_tl_ds(void) { return bind_fvf_vb(4, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR, 24); }
-/* FUN_004d9680 */
+/* FUN_004d9680 / YSF_0051ca50 */
 d3dvbuf *rs_bind_vb_tl_d_t1(void) { return bind_fvf_vb(5, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1, 28); }
-/* FUN_004d9700 */
+/* FUN_004d9700 / YSF_0051cad0 */
 d3dvbuf *rs_bind_vb_tl_ds_t1(void) { return bind_fvf_vb(6, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1, 32); }
-/* FUN_004d9780 */
+/* FUN_004d9780 / YSF_0051cb50 */
 d3dvbuf *rs_bind_vb_tl_ds_t2(void) { return bind_fvf_vb(7, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX2, 40); }
 
 /* FUN_004d9860 */
@@ -387,14 +387,14 @@ d3dvbuf *rs_bind_vb_quads(void)
     return b;
 }
 
-/* FUN_004dad80: shader pair 3 (0x4d9e10's body) and VB 2's stream (0x4d9860's) */
+/* FUN_004dad80 / YSF_0051c950: shader pair 3 (0x4d9e10's body) and VB 2's stream (0x4d9860's) */
 d3dvbuf *rs_bind_vb_quads_vs3(void)
 {
     rs_bind_shader(3);
     return rs_bind_vb_quads();
 }
 
-/* FUN_004dad00: shader pair 17 (0x4d9e10's body) and VB 1's stream, 24-byte stride */
+/* FUN_004dad00 / YSF_0051c8d0: shader pair 17 (0x4d9e10's body) and VB 1's stream, 24-byte stride */
 d3dvbuf *rs_bind_vb_tris_vs17(void)
 {
     rs_bind_shader(17);

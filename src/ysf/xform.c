@@ -123,13 +123,3 @@ void xf_lists_free(void)
         g_drawlayers[i].base = NULL;
     }
 }
-
-/* YSF_0051c790 (ESI; Ys VI's 0x4d93c0 for one vertex): a virtual 640 × 480 position → its backbuffer pixel's centre */
-void xf_snap(float *xy)
-{
-    if (!*g_rscreen_on) return;
-    float f = f32(floor(f32((xy[0] + 0.5L) * g_rscreen->sx)));
-    xy[0] = f32(f - 0.5L);
-    f = f32(floor(f32((xy[1] + 0.5L) * g_rscreen->sy)));
-    xy[1] = f32(f - 0.5L);
-}

@@ -16,6 +16,9 @@
 #include "unpack.h"
 #include "gactnew.h"
 
+#ifdef DE_GAME_YSF   /* Felghana: only the text objects' part so far (the rest with the model area) */
+gres_calls g_gres_calls;
+#else
 static uint32_t sat(uint64_t n) { return (n >> 32) ? 0xffffffffu : (uint32_t)n; }      /* mul; seto; neg; or */
 
 /* ---------- the animation controller ---------- */
@@ -279,7 +282,8 @@ int32_t coct_load(coct_node *n, const uint8_t **src, uint8_t *tris)
 
 /* ---------- the text object ---------- */
 
-/* FUN_004df2a0 (thiscall): the texture's level 0 locked (whole, flags 0), Pitch · h (+0xC) bytes zeroed, unlocked. EAX
+#endif
+/* FUN_004df2a0 / YSF_0051d560 (thiscall): the texture's level 0 locked (whole, flags 0), Pitch · h (+0xC) bytes zeroed, unlocked. EAX
  * the lock's failure, else the unlock's */
 int32_t rt_tex_clear(rtext *t)
 {
@@ -290,7 +294,7 @@ int32_t rt_tex_clear(rtext *t)
     return IDirect3DTexture9_UnlockRect(t->tex, 0);                           /* 0x4df2e1 (depth 0x28) */
 }
 
-/* FUN_004df590 (thiscall, retn 10h): a text object's set-up — scaled (+0x22) = the flag; scaled: w = ftol(aspect_x(0)
+/* FUN_004df590 / YSF_0051d480 (thiscall, retn 10h): a text object's set-up — scaled (+0x22) = the flag; scaled: w = ftol(aspect_x(0)
  * × (w · BackBufferWidth (imul: wraps) / 640, unsigned)), h = h · BackBufferHeight / 480 (unsigned). Each side rounded up
  * to a power of two from its lowest set bit (0 stays 0). CreateTexture (w, h, 1, 0, A4R4G4B4, MANAGED, +0); failed: its
  * HRESULT. Then w, h, the clip {0, 0, w, h}, font = font; the texture cleared (0x4df2a0, result unread), a memory DC
@@ -322,10 +326,15 @@ int32_t rt_setup(rtext *t, HFONT font, uint32_t w, uint32_t h, uint8_t scaled)
     t->font = font;
     rt_tex_clear(t);                                                           /* 0x4df658 (depth 0x30) */
     t->dc = g_gres_calls.CreateCompatibleDC(NULL);                             /* 0x4df65f */
+#ifdef DE_GAME_YSF
+    ++*g_rt_objects;
+#else
     g_rt_tabs->objects++;
+#endif
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* ---------- the port's own bindings ---------- */
 
 static uint8_t render_shadow = 1, lowreso_shadow = 0;                          /* .data 0x5676b0 / 0x5676af */
@@ -419,3 +428,4 @@ int32_t col_load(cpart *p, const char *path, void *owner)
     file_dtor(&f);
     return 0;
 }
+#endif

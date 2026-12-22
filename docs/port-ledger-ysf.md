@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**195 game functions / 61,003 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (5.00% of bytes); + 0 library functions; 192 with a row.
+**234 game functions / 71,644 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (5.88% of bytes); + 0 library functions; 234 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
+| `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
@@ -72,12 +73,20 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5170e0` | `nnk_collapse_5170E0` | 125 | game | `nnk`: `nnk_collapse` | src/nnk.c |
 | `0x517160` | `nnk_find_517160` | 299 | game | `nnk`: `nnk_find` | src/nnk.c |
 | `0x5172a0` | `nnk_read_5172A0` | 417 | game | `nnk`: `nnk_read` | src/nnk.c |
-| `0x5178f0` | `sub_5178F0` | 113 | game |  | src/drawlist.c |
-| `0x517970` | `sub_517970` | 113 | game |  | src/drawlist.c |
+| `0x517450` | `sub_517450` | 211 | game | `drawlist`: `pacer_init` | src/pacer.c |
+| `0x517530` | `pacer_measure_517530` | 597 | game | `drawlist`: `pacer_measure` | src/pacer.c, src/ysf/drawlist.c |
+| `0x517790` | `pacer_substep_517790` | 96 | game | `drawlist`: `pacer_substep` | src/pacer.c |
+| `0x5177f0` | `pacer_elapsed_ms_5177F0` | 121 | game | `drawlist`: `pacer_elapsed_ms` | src/pacer.c |
+| `0x517870` | `D3D_SetVertexShaderIfChanged_517870` | 75 | game | `drawlist`: `rs_bind_shader` | src/rstate.c |
+| `0x5178c0` | `rs_set_stream_5178C0` | 41 | game | `drawlist`: `rs_set_stream` | src/rstate.c |
+| `0x5178f0` | `sub_5178F0` | 113 | game | `drawlist`: `isort_depth` | src/drawlist.c, src/drawlist.h |
+| `0x517970` | `sub_517970` | 113 | game | `drawlist`: `isort_batch` | src/drawlist.c, src/drawlist.h |
 | `0x5179f0` | `sub_5179F0` | 195 | game | `drawlist`: `draw_sort_depth` | src/drawlist.c |
 | `0x517ac0` | `sub_517AC0` | 195 | game | `drawlist`: `draw_sort_batch` | src/drawlist.c |
 | `0x517b90` | `draw_alloc_517B90` | 59 | game | `drawlist`: `draw_alloc` | src/drawlist.c |
 | `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
+| `0x517c40` | `rs_render_setup_517C40` | 218 | game | `drawlist`: `rs_render_setup` | src/rscene.c |
+| `0x517d20` | `rs_rt_restore_517D20` | 142 | game | `drawlist`: `rs_rt_restore` | src/gxx.c |
 | `0x518ce0` | `sub_518CE0` | 163 | game | `cache`: `rc_init` | src/gboot.c |
 | `0x518d90` | `sub_518D90` | 87 | game | `cache`: `rc_quit` | src/ysf/cache.c, src/ysf/cache.h |
 | `0x518df0` | `sub_518DF0` | 252 | game | `cache`: `rc_empty` | src/ysf/cache.c, src/ysf/cache.h |
@@ -131,11 +140,41 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x51c4b0` | `rs_scene_reset_51C4B0` | 152 | game | `xform`: `rs_scene_reset` | src/rscene.c |
 | `0x51c550` | `rs_lights_reset_51C550` | 336 | game | `xform`: `rs_lights_reset` | src/rscene.c |
 | `0x51c6a0` | `rs_screen_scales_51C6A0` | 225 | game | `xform`: `rs_screen_scales` | src/gdevice.c |
-| `0x51c790` | `rt_snap_51C790` | 120 | game | `xform`: `xf_snap` | src/ysf/xform.c, src/ysf/xform.h |
-| `0x51c810` | `rs_screen_scale_51C810` | 192 | game |  | src/rsprite.c |
+| `0x51c790` | `rt_snap_51C790` | 120 | game | `rtext`: `rt_snap` | src/rtext.c |
+| `0x51c810` | `rs_screen_scale_51C810` | 192 | game | `rtext`: `rs_screen_scale` | src/rsprite.c |
+| `0x51c8d0` | `rs_bind_vb_tris_vs17_51C8D0` | 120 | game | `rtext`: `rs_bind_vb_tris_vs17` | src/rstate.c |
+| `0x51c950` | `rs_bind_vb_quads_vs3_51C950` | 120 | game | `rtext`: `rs_bind_vb_quads_vs3` | src/rstate.c |
+| `0x51c9d0` | `sub_51C9D0` | 119 | game | `rtext`: `rs_bind_vb_tl_ds` | src/rstate.c |
+| `0x51ca50` | `sub_51CA50` | 119 | game | `rtext`: `rs_bind_vb_tl_d_t1` | src/rstate.c |
+| `0x51cad0` | `sub_51CAD0` | 119 | game | `rtext`: `rs_bind_vb_tl_ds_t1` | src/rstate.c |
+| `0x51cb50` | `sub_51CB50` | 119 | game | `rtext`: `rs_bind_vb_tl_ds_t2` | src/rstate.c |
+| `0x51cbd0` | `rs_material_shader_51CBD0` | 196 | game | `rtext`: `rs_material_shader` | src/rxform.c |
+| `0x51cca0` | `sub_51CCA0` | 129 | game | `rtext`: `vbuf0_ctor` | src/ysf/rtext.c, src/ysf/rtext.h |
+| `0x51cd30` | `sub_51CD30` | 129 | game | `rtext`: `vbuf1_ctor` | src/ysf/rtext.c |
+| `0x51cdc0` | `sub_51CDC0` | 129 | game | `rtext`: `vbuf2_ctor` | src/ysf/rtext.c |
+| `0x51ce50` | `sub_51CE50` | 129 | game | `rtext`: `vbuf3_ctor` | src/ysf/rtext.c |
+| `0x51cee0` | `sub_51CEE0` | 129 | game | `rtext`: `vbuf4_ctor` | src/ysf/rtext.c |
+| `0x51cf70` | `sub_51CF70` | 129 | game | `rtext`: `vbuf5_ctor` | src/ysf/rtext.c |
+| `0x51d000` | `sub_51D000` | 129 | game | `rtext`: `vbuf6_ctor` | src/ysf/rtext.c |
+| `0x51d090` | `rc_list_init_51D090` | 129 | game | `rtext`: `vbuf7_ctor` | src/ysf/rtext.c, src/ysf/rtext.h |
+| `0x51d120` | `sub_51D120` | 122 | game | `rtext`: `ibuf0_ctor` | src/ysf/rtext.c, src/ysf/rtext.h |
 | `0x51d1a0` | `sub_51D1A0` | 67 | game | `geom`: `d3dibuf_lock` | src/d3dbuf.c |
+| `0x51d1f0` | `sub_51D1F0` | 95 | game | `rtext`: `rtx_image8_ctor` | src/ysf/rtext.c, src/ysf/rtext.h |
+| `0x51d250` | `Image8__vf8` | 6 | game | `rtext`: `rtx_ret1` | src/ysf/rtext.c, src/ysf/rtext.h |
+| `0x51d260` | `Image16__vf4` | 31 | game | `rtext`: `rtx_image_delete` | src/ysf/rtext.c, src/ysf/rtext.h |
+| `0x51d280` | `sub_51D280` | 105 | game | `rtext`: `rtx_image_fini` | src/ysf/rtext.c, src/ysf/rtext.h |
 | `0x51d2f0` | `rt_mat2_51D2F0` | 137 | game | `rtext`: `rt_mat2` | src/rtext.c |
 | `0x51d380` | `rt_fixed_51D380` | 21 | game | `rtext`: `rt_fixed` | src/rtext.c |
+| `0x51d3a0` | `rt_set_font_51D3A0` | 43 | game | `rtext`: `rt_set_font` | src/rtext.c |
+| `0x51d3d0` | `rt_measure_spaces_51D3D0` | 94 | game | `rtext`: `rt_measure_spaces` | src/rtext.c |
+| `0x51d430` | `rt_init_51D430` | 67 | game | `rtext`: `rt_init` | src/gwnddialognew.c |
+| `0x51d480` | `rt_setup_51D480` | 214 | game | `rtext`: `rt_setup` | src/gres.c |
+| `0x51d560` | `rt_tex_clear_51D560` | 67 | game | `rtext`: `rt_tex_clear` | src/gres.c |
+| `0x51d5b0` | `rt_blit_51D5B0` | 352 | game | `rtext`: `rt_blit` | src/rtext.c |
+| `0x51d710` | `rt_tag_51D710` | 164 | game | `rtext`: `rt_tag` | src/rtext.c |
+| `0x51d7c0` | `rt_measure_51D7C0` | 1525 | game | `rtext`: `rt_measure` | src/rtext.c |
+| `0x51ddf0` | `rt_layout_51DDF0` | 2575 | game | `rtext`: `rt_layout` | src/rtext.c |
+| `0x51e840` | `rt_draw_51E840` | 1630 | game | `rtext`: `rt_draw` | src/rtext.c |
 | `0x51eea0` | `rc_tex_loader_51EEA0` | 1740 | game | `cache`: `rc_tex_loader` | src/gcache.c |
 | `0x51f570` | `rc_tex_load_51F570` | 157 | game | `cache`: `rc_tex_load` | src/gcache.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |

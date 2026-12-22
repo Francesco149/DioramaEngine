@@ -72,7 +72,7 @@ int32_t rs_clear(uint32_t flags, uint32_t color, uint32_t stencil)
     return IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, flags, color, 1.0f, stencil);
 }
 
-/* FUN_004dd770: with the layer-12 overlay: the special target / depth (0x5e278c / 0x5e2794) and the overlay's viewport,
+/* FUN_004dd770 / YSF_00517c40: with the layer-12 overlay: the special target / depth (0x5e278c / 0x5e2794) and the overlay's viewport,
  * the batches' target state 0; else the overlay target / depth (0x5e279c / 0x5e27a0) and the view's viewport, state 4;
  * then the clear (flags, opaque black, stencil 0) */
 int32_t rs_render_setup(uint32_t flags)

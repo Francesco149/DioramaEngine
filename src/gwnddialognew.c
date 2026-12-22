@@ -10,6 +10,7 @@
 #include "rsprite.h"
 #include "rterror.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only the text object's constructor so far */
 /* the port's own GoWndDialog vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x49a9d0
  * (gdtor.c dialog_delete); the update 0x49b390 (gwnddialog.c) */
 static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
@@ -33,7 +34,8 @@ static inline long double u2ld(uint32_t u)
     return v;
 }
 
-/* FUN_004df220: a text object's constructor — its texture, font, size, the bytes +0x20 / +0x21, the DC, its font, the
+#endif
+/* FUN_004df220 / YSF_0051d430: a text object's constructor — its texture, font, size, the bytes +0x20 / +0x21, the DC, its font, the
  * metrics, the space advances and the cached layout's size, key and string's first byte zero (the clip, `scaled` and the
  * cached count left as the memory had them) */
 rtext *rt_init(rtext *t)
@@ -55,6 +57,7 @@ rtext *rt_init(rtext *t)
     t->font_sel = 0;
     return t;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0049a7e0: GoWndDialog's constructor — GoBase class 21, id (++0x5a1da0 & 0xFFFFFF) | 0x15000000; its vtable; the 17 text
  * objects constructed (0x4fb1ed: the CRT's vector constructor, its unwind 0x424ae0 unreachable); +0x160..+0x18DB zero; the
@@ -160,3 +163,4 @@ void dialog_input(rdialog *w, uint8_t on)
     w->input = on;
     if (on) w->t_open = g_pacer->last_ms;
 }
+#endif

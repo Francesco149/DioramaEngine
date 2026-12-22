@@ -15,4 +15,3 @@ extern xform_calls g_xform_calls;
 
 int32_t xf_renderer_init(const uint32_t *layers);           /* YSF_0051aaf0 */
 void xf_lists_free(void);                                   /* YSF_0051b9f0 */
-void xf_snap(float *xy);                                    /* YSF_0051c790 */

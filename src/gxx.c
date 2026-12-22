@@ -1,6 +1,12 @@
 /* gxx.c — GoXx's per-sub updates. See gxx.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them
  * (each one's NaN case noted where it decides); the depth keys' ftol is __ftol2_sse (crt_ftol). */
 #include "gxx.h"
+#ifdef DE_GAME_YSF   /* Felghana: only rs_rt_restore so far (the rest with the xx areas) */
+#include "rdevice.h"
+#include "rflush.h"
+#include "rscene.h"
+#include "rview.h"
+#else
 #include "retail_data.h"
 #include "crandom.h"
 #include "crt.h"
@@ -771,7 +777,8 @@ void mirror_rt_end(void)
     rs_rt_restore();
 }
 
-/* FUN_004dd840: the frame's targets back by the batches' target state — 4: the overlay target / depth (0x5e279c / 0x5e27a0)
+#endif
+/* FUN_004dd840 / YSF_00517d20: the frame's targets back by the batches' target state — 4: the overlay target / depth (0x5e279c / 0x5e27a0)
  * and the view's viewport; else the special target / depth (0x5e278c / 0x5e2794) and the overlay's viewport (0x4dd770's
  * two cases, no clear, the state kept) */
 void rs_rt_restore(void)
@@ -779,13 +786,14 @@ void rs_rt_restore(void)
     if (g_rbatch->rt_state == 4) {
         IDirect3DDevice9_SetRenderTarget(g_rd->dev, 0, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->overlay_rt);
         IDirect3DDevice9_SetDepthStencilSurface(g_rd->dev, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->overlay_ds);
-        IDirect3DDevice9_SetViewport(g_rd->dev, &g_view->vp);
+        IDirect3DDevice9_SetViewport(g_rd->dev, &g_lens->vp);
     } else {
         IDirect3DDevice9_SetRenderTarget(g_rd->dev, 0, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->unk_78c);
         IDirect3DDevice9_SetDepthStencilSurface(g_rd->dev, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->unk_794);
         IDirect3DDevice9_SetViewport(g_rd->dev, g_rs_overlay_vp);
     }
 }
+#ifndef DE_GAME_YSF
 
 /* sub 1's sparkle trail's angle: random_f × 2π, then − π/2, each a float */
 static float spark_angle(void)
@@ -1272,3 +1280,4 @@ void xx_mirror_update(gxx *o)
     if (!g_gxx_calls.act_table(4, a, o->pos, 1.25f, h, 1)) return;      /* .rdata 0x531084 */
     g_gxx_calls.act_setup(4, a, o->pos, 1.25f, h, 1, g_rview.up);       /* .data 0x569a88 */
 }
+#endif

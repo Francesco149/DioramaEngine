@@ -44,12 +44,17 @@ void *draw_alloc_n(uint32_t layer, uint32_t type, uint32_t size, int32_t *count)
 /* (int32)(a - b): retail compares keys by the sign of the wrapping difference */
 static int32_t kdiff(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
 
+#ifdef DE_GAME_YSF
+#define DRAW_ISORT                                           /* rows of their own there */
+#else
+#define DRAW_ISORT static
+#endif
 /* The quicksort + insertion-sort pair, once per key order. Pivot = the middle element swapped to
  * the front; one Lomuto pass moves every record whose key is greater to the left; the left part
  * recurses, the right part loops; parts of at most 8 records go to the insertion sort (which
  * inserts after equal keys). K1/K2 = the primary/secondary key fields. */
 #define DRAW_SORT(QS, IS, K1, K2)                                                            \
-    static void IS(drawrec **a, int32_t n)                                                   \
+    DRAW_ISORT void IS(drawrec **a, int32_t n)                                               \
     {                                                                                        \
         for (int32_t j = 1; j < n; j++) {                                                    \
             drawrec *x = a[j];                                                               \

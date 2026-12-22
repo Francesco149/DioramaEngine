@@ -15,25 +15,26 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: the text runs come with the rtext area */
 static rtext s_rtext_channel;
-#endif
 static rtext_tabs s_rt_tabs;
 static rglyphs s_rglyphs;
-#ifndef DE_GAME_YSF
 static int32_t s_rt_alpha_key = -1;
 rtext *g_rtext_channel = &s_rtext_channel;
-#endif
 rtext_tabs *g_rt_tabs = &s_rt_tabs;
 rglyphs *g_rglyphs = &s_rglyphs;
-#ifndef DE_GAME_YSF
 int32_t *g_rt_alpha_key = &s_rt_alpha_key;
+#ifdef DE_GAME_YSF
+int32_t *g_rt_objects;
 #endif
 rtext_gdi g_rt_gdi = { SelectObject, GetTextMetricsA, GetGlyphOutlineA };
 
-/* DAT_0056a040 */
-const char *const rt_tag_names[11] = { "color", "rot", "scale", "stpos", "ldpos", "code", "font", "ruby", "endruby",
-                                       "count", "nocount" };
+/* DAT_0056a040 / 0x57c710 */
+const char *const rt_tag_names[RT_TAGS] = { "color", "rot", "scale", "stpos", "ldpos", "code", "font", "ruby", "endruby",
+                                       "count", "nocount",
+#ifdef DE_GAME_YSF   /* codes 14 / 15: the passes skip them */
+                                       "voice", "narration",
+#endif
+                                     };
 /* DAT_005377d0: a literal table — 13 entries differ in the 6th decimal from cos rounded, 64 is −0 */
 RETAIL_GLOBAL(0x5377d0, const float, g_cos256, [256]) = {
     1.000000f, 0.999699f, 0.998795f, 0.997290f, 0.995185f, 0.992480f, 0.989177f, 0.985278f,
@@ -207,8 +208,7 @@ rglyph *rt_glyph(HDC dc, uint32_t ch, const MAT2 *m)
     return rt_glyph_find(ch, m);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004df1b0: the advances of the full-width (0x8140) and half-width space under `m` (GGO_METRICS;
+/* FUN_004df1b0 / YSF_0051d3d0: the advances of the full-width (0x8140) and half-width space under `m` (GGO_METRICS;
  * a failed query keeps the previous metrics). Returns the second query's result. */
 uint32_t rt_measure_spaces(rtext *t, const MAT2 *m)
 {
@@ -221,7 +221,7 @@ uint32_t rt_measure_spaces(rtext *t, const MAT2 *m)
     return r;
 }
 
-/* FUN_004df550: select a font into the object's DC (when not already), with its metrics and spaces */
+/* FUN_004df550 / YSF_0051d3a0: select a font into the object's DC (when not already), with its metrics and spaces */
 uint32_t rt_set_font(rtext *t, HFONT f, const MAT2 *m)
 {
     if (t->font_sel == f) return (uint32_t)(uintptr_t)f;
@@ -231,7 +231,7 @@ uint32_t rt_set_font(rtext *t, HFONT f, const MAT2 *m)
     return rt_measure_spaces(t, m);
 }
 
-/* FUN_004df470: a tag's code — 'x' 1, 'y' 2, the names 3..13 by prefix, −1 none — and *p past it,
+/* FUN_004df470 / YSF_0051d710: a tag's code — 'x' 1, 'y' 2, the names 3..13 by prefix, −1 none — and *p past it,
  * its blanks and a ':'. Retail lowers the first byte with the CRT's tolower (sign-extended, under the
  * "jpn" locale); only 'X' / 'Y' can become 'x' / 'y' either way. */
 int32_t rt_tag(const char **p)
@@ -244,7 +244,7 @@ int32_t rt_tag(const char **p)
     if (c == 'x') { s++; code = 1; }
     else if (c == 'y') { s++; code = 2; }
     else
-        for (int k = 0; k < 11; k++)
+        for (int k = 0; k < RT_TAGS; k++)
             if (!str_prefix_nocase(s, rt_tag_names[k])) { s += strlen(rt_tag_names[k]); code = k + 3; break; }
     str_skip_blanks(&s);
     if (*s == ':') s++;
@@ -252,7 +252,7 @@ int32_t rt_tag(const char **p)
     return code;
 }
 
-/* FUN_004df2f0 (thiscall on the 16-bit view): an 8-bit grey-level bitmap (GGO_GRAY4: 0..16) into
+/* FUN_004df2f0 / YSF_0051d5b0 (thiscall on the 16-bit view): an 8-bit grey-level bitmap (GGO_GRAY4: 0..16) into
  * A4R4G4B4 at (x, y), clipped; levels 0 and 1 are skipped. `color` is A4R4G4B4: level L gets
  * alpha (L − 1) for alpha 15, else (L − 1)·alpha / 15, cached by alpha in 0x56a084 / the table;
  * the pixel table is rebuilt every call. Returns retail's EAX (the last row's width). */
@@ -282,7 +282,7 @@ uint32_t rt_blit(const rimage *dst, const rimage *src, uint32_t color, int32_t x
     return r;
 }
 
-/* FUN_004dfcd0 (thiscall): lay `l` out into the object's texture (locked for the pass), pen from the
+/* FUN_004dfcd0 / YSF_0051ddf0 (thiscall): lay `l` out into the object's texture (locked for the pass), pen from the
  * top-left; the result's size into l->w / h (and vw / vh). See rtext.h for the markup. A newline adds
  * the tallest font's height on that line plus the line gap; a space or tab advances half-width (a
  * line's first: 10). Glyphs past the reveal count stop the pass; the last revealed one is drawn
@@ -460,7 +460,7 @@ void rt_layout(rtext *t, rtextline *l)
     }
 }
 
-/* FUN_004df680 (thiscall): measure `l` as rt_layout would lay it out, without drawing and without
+/* FUN_004df680 / YSF_0051d7c0 (thiscall): measure `l` as rt_layout would lay it out, without drawing and without
  * the reveal stop: l->w / h (and vw / vh), and l->done = the counted glyphs << 16. Differences from
  * the layout, all retail's: <color> tags are skipped unparsed; every glyph goes through the cache
  * (result unused) and then advances by its GGO_METRICS cell (none when that fails); for a `scaled`
@@ -484,6 +484,9 @@ uint32_t rt_measure(rtext *t, rtextline *l)
     uint8_t nocount = 0, ruby = 0;
     const int32_t W = g_rd->cfg.bb_width, H = g_rd->cfg.bb_height;
     const uint8_t *str = (const uint8_t *)l->str;
+#ifdef DE_GAME_YSF
+    if (!str) str = (const uint8_t *)"";  /* 0x51d8c1 */
+#endif
     uint32_t i = 0;
     for (;;) {
         uint32_t c = str[i++];
@@ -586,7 +589,7 @@ uint32_t rt_measure(rtext *t, rtextline *l)
     return (uint32_t)max_x;
 }
 
-/* FUN_004d93c0: virtual 640×480 positions → backbuffer pixel centres, floor((v + 0.5) · s) − 0.5,
+/* FUN_004d93c0 / YSF_0051c790: virtual 640×480 positions → backbuffer pixel centres, floor((v + 0.5) · s) − 0.5,
  * the x, y of n vertices `stride` bytes apart (only when the backbuffer is not 640×480). n is
  * unsigned to retail. */
 void rt_snap(int32_t n, float *xy, int32_t stride)
@@ -602,7 +605,7 @@ void rt_snap(int32_t n, float *xy, int32_t stride)
     }
 }
 
-/* FUN_004e0720 (thiscall): the laid-out text (0x4dfcd0 left it in the texture's top-left w × h
+/* FUN_004e0720 / YSF_0051e840 (thiscall): the laid-out text (0x4dfcd0 left it in the texture's top-left w × h
  * texels) as two quads — the shadow at (−scale.x, +scale.y) from the text — in one 12-vertex
  * triangle list. `pos` is the top-left in virtual pixels; the text starts scale.y lower. A `scaled`
  * text object's texels are backbuffer pixels: the corner is snapped and the size kept; otherwise the
@@ -665,4 +668,3 @@ uint32_t rt_draw(rtext *t, const float pos[2], const rtextline *l, const float s
     if (!d3dvbuf_put(b, q, 12, &start)) return 0;
     return (uint32_t)IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, 4);
 }
-#endif

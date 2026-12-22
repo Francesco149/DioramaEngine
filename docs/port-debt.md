@@ -52,11 +52,11 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `tables-calls` | stub | `0x440c00` | src/gtables.c:62 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the | plain build (rhost: hooked ports) |
 | b | `demo-calls` | stub | `0x4f87fa` | src/gwnddemo.c:61 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to | plain build (rhost: hooked ports) |
 | b | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, | plain build (rhost: gmisc2.c dialog_pick, hooked) |
-| b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:23 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
+| b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:24 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
 | b | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:31 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not | plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only) |
 | b | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:50 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file | plain build (rhost: hooked ports) |
-| b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:86 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
-| b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:89 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
+| b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:92 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
+| b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:95 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
 | b | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:15 | the lag notification is not ported yet | plain build (rhost: hooked port) |
 | b | `effect-calls` | stub | `0x426e10` | src/rfx.c:466 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
 | b | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's | plain build (rhost: gboot.c devices, hooked) |

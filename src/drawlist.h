@@ -41,3 +41,7 @@ void *draw_alloc(uint32_t layer, uint32_t type, uint32_t size);                 
 void *draw_alloc_n(uint32_t layer, uint32_t type, uint32_t size, int32_t *count);  /* FUN_004dd6f0 */
 void draw_sort_depth(drawrec **a, int32_t n);   /* FUN_004dd4d0: key1 desc, then key0 desc */
 void draw_sort_batch(drawrec **a, int32_t n);   /* FUN_004dd5c0: key0 desc, then key1 desc */
+#ifdef DE_GAME_YSF
+void isort_depth(drawrec **a, int32_t n);                    /* YSF_005178f0 */
+void isort_batch(drawrec **a, int32_t n);                    /* YSF_00517970 */
+#endif

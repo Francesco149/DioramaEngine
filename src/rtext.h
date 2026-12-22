@@ -80,6 +80,17 @@ typedef struct rglyphs {                  /* retail 0x5e6b2c, set up by 0x4ec970
     uint32_t need;                        /* 0x5e6b48: the last uncached glyph's size (−1: none) */
 } rglyphs;
 
+#ifdef DE_GAME_YSF
+typedef struct rtext_tabs {               /* 0x6066a0 */
+    int32_t unk_00, zero;                 /* 0x6066a4 */
+    uint32_t unk_08[5];
+    uint16_t pix[17];                     /* 0x6066bc */
+    uint16_t unk_3e;
+    uint32_t alpha[17];                   /* 0x6066e0 */
+} rtext_tabs;
+#define RT_TAGS 13
+#else
+#define RT_TAGS 11
 typedef struct rtext_tabs {               /* retail 0x5e6aa0 */
     int32_t objects;                      /* live text objects (0x4df590 / 0x4df270) */
     int32_t zero;                         /* 0x5e6aa4 the unrotated MAT2's off-diagonal (never written) */
@@ -87,6 +98,7 @@ typedef struct rtext_tabs {               /* retail 0x5e6aa0 */
     uint16_t unk_aca[3];
     uint32_t alpha[17];                   /* 0x5e6ad0 alpha << 12 by grey level ([0] unused) */
 } rtext_tabs;
+#endif
 
 typedef struct rtlvert1 {                 /* XYZRHW | DIFFUSE | TEX1, 28 bytes */
     float x, y, z, rhw;
@@ -107,7 +119,11 @@ _Static_assert(__builtin_offsetof(rtext, space_full) == 0x64 && sizeof(rtext) ==
 _Static_assert(sizeof(rtextline) == 0x3c && __builtin_offsetof(rtextline, cache) == 0x38, "rtextline");
 _Static_assert(sizeof(rglyph) == 52 && __builtin_offsetof(rglyph, hash) == 0x28, "rglyph");
 _Static_assert(sizeof(rglyphs) == 0x20, "rglyphs");
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(rtext_tabs, pix) == 0x1c && __builtin_offsetof(rtext_tabs, alpha) == 0x40, "rtext_tabs");
+#else
 _Static_assert(__builtin_offsetof(rtext_tabs, alpha) == 0x30 && sizeof(rtext_tabs) == 0x74, "rtext_tabs");
+#endif
 _Static_assert(sizeof(rtlvert1) == 28, "rtlvert1");
 #endif
 
@@ -116,7 +132,7 @@ extern rtext_tabs *g_rt_tabs;
 extern rglyphs *g_rglyphs;
 extern int32_t *g_rt_alpha_key;           /* retail 0x56a084 (−1): the alpha the table was built for */
 extern rtext_gdi g_rt_gdi;
-extern const char *const rt_tag_names[11];   /* retail 0x56a040 */
+extern const char *const rt_tag_names[RT_TAGS];   /* retail 0x56a040 */
 extern const float g_cos256[256];         /* retail 0x5377d0: cos(2πi/256), 6-decimal literals */
 
 void rt_mat2(int32_t angle, MAT2 *m, int32_t size);                  /* FUN_004df100 (usercall: eax, edi) */
@@ -137,5 +153,6 @@ void rt_snap(int32_t n, float *xy, int32_t stride);                  /* FUN_004d
 uint32_t rt_draw(rtext *t, const float pos[2], const rtextline *l, const float scale[2], uint32_t color,
                  uint32_t shadow, int32_t anchor_x, int32_t anchor_y); /* FUN_004e0720 (thiscall) */
 #ifdef DE_GAME_YSF
+extern int32_t *g_rt_objects;            /* 0x5bdb5c: live text objects (Ys VI: rtext_tabs.objects) */
 int cmp_hash(const void *a, const void *b);                          /* YSF_00527c90 */
 #endif
