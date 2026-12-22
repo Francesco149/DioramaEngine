@@ -42,10 +42,17 @@ typedef struct gt_name {                  /* 84 bytes: a row of the image-name t
 _Static_assert(sizeof(gt_name) == 84, "gt_name");
 #endif
 enum {
+#ifdef DE_GAME_YSF
+    GT_IMG_N = 717,                       /* 0x57f174 .. */
+    GT_IMG_DEBRIS = 48,                   /* 0x580134 */
+    GT_IMG_DEBRIS_N = 375,
+    GT_IMG_KIND26_A = 425, GT_IMG_KIND26_B = 457,   /* 0x587ce8 / 0x588768 */
+#else
     GT_IMG_N = 643,                       /* rows (0x443f40's end 0x56762c = path of row 643) */
     GT_IMG_DEBRIS = 52,                   /* rows 52..366: data\image\debris\debris%03d.dds (0x55b43c) */
     GT_IMG_DEBRIS_N = 315,
     GT_IMG_KIND26_A = 369, GT_IMG_KIND26_B = 401,   /* 0x561c40 / 0x5626c0: kind 26 */
+#endif
     GT_IMG_ICON = 567,                    /* rows 567..639: the items' icons (0x565d38), 640 tl_14, 641 em_05, 642 sw_04b */
     GT_IMG_ICON_N = 73,
     GT_MODEL_N = 200,

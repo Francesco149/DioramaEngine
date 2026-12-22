@@ -65,9 +65,13 @@
 #include "rterror.h"
 #include "sysapi.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: the music table */
 static uint32_t R32(const uint8_t *p, uint32_t off) { uint32_t v; memcpy(&v, p + off, 4); return v; }
+#endif
 static void W32(uint8_t *p, uint32_t off, uint32_t v) { memcpy(p + off, &v, 4); }
+#ifndef DE_GAME_YSF
 static float RF(const uint8_t *p, uint32_t off) { float v; memcpy(&v, p + off, 4); return v; }
+#endif
 
 /* operator new[](n × size): `mul; seto; neg; or` — 0xFFFFFFFF on overflow */
 static void *new_n(uint32_t n, uint32_t size)
@@ -76,6 +80,7 @@ static void *new_n(uint32_t n, uint32_t size)
     return g_sys.new_arr(b >> 32 ? 0xffffffffu : (uint32_t)b);
 }
 
+#ifndef DE_GAME_YSF
 static const char s_caption[] = "Ys VI: The Ark of Napishtim";        /* .rdata Caption */
 
 /* ======================================================================================================================
@@ -189,6 +194,7 @@ void scene_list_load(void)
     g_dl_calls.sl_free(&u);
 }
 
+#endif
 /* the CRT's strtok / atol (VC9: one strtok position; atol: spaces, a sign, decimal digits, wrapping) — the same as
  * gtables.c's gt_strtok / gt_atol. REVIEW: share them (one position: retail's lives in the CRT's per-thread data) */
 static char *dl_tok_pos;
@@ -215,7 +221,7 @@ static int32_t dl_atol(const char *p)
 }
 
 /* ======================================================================================================================
- * FUN_00443390: the music table from release\music\bgmdef.txt (the File class; RuntimeError g_sound.cpp:34 when it won't
+ * FUN_00443390 / YSF_00427ba0: the music table from release\music\bgmdef.txt (the File class; RuntimeError g_sound.cpp:34 when it won't
  * open). The text read into an _alloca'd buffer and copied to a second (the pristine copy); tokens as the sound effect table
  * 0x443630 (gtables.c effect_table_load): ';' comments out the rest of the line, a token starting with '\n' starts a new
  * line (both put back from the copy, then tokenizing restarts after it); field 0 the id (atol), field 1 the name copied
@@ -233,6 +239,9 @@ void bgm_table_load(void)
     if (r < 0) {
         char msg[0x12c];
         rt_format(msg, 0x12c, r, path, 0);                                /* 0x44340e → 0x4c3f70 */
+#ifdef DE_GAME_YSF
+        rt_throw(35, ".\\game\\g_sound.cpp", msg);
+#endif
         rt_throw(34, ".\\game\\g_sound.cpp", msg);                        /* 0x443427 → 0x4c4420, 0x443448 → throw */
     }
     const uint32_t size = g_dl_calls.bgm_size(&f);
@@ -290,6 +299,7 @@ void bgm_table_load(void)
     g_dl_calls.bgm_dtor(&f);
 }
 
+#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * The time attack's record files (0x440e90 / 0x441130 / 0x4413e0 / 0x441670: four copies of one body). The bytes come from
  * Steam Cloud when it has the file (its size must be n, else the reset), else GOG Galaxy's likewise, else the save
@@ -495,11 +505,18 @@ int32_t eft_load(dl_eft *e, const char *path)
     return 0;
 }
 
+#endif
 /* PORT-DEBT(dl-calls, stub, 0x4c1f00): the unpack, the save directory and the clouds are retail's under rhost; the port's
  * own build has no refs or calls here yet but the File class (gfile.c; its app init does not run these loaders) */
 GFILE_VIEW(sv_file, dlf)
 #define DL_REC_FILE { .open = dlf_open, .read = dlf_read, .dtor = dlf_dtor }
 dl_refs g_dl;
+#ifdef DE_GAME_YSF
+#include "ysf/sound.h"
+dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
+                        .bgm_token_out = ybgm_token_out };
+#else
 dl_calls g_dl_calls = { .bgm_open = dlf_open, .bgm_size = dlf_size, .bgm_read = dlf_read, .bgm_dtor = dlf_dtor,
                         .ta = DL_REC_FILE, .ta_cat = DL_REC_FILE, .ta2 = DL_REC_FILE, .ta2_cat = DL_REC_FILE };
+#endif
 #undef DL_REC_FILE

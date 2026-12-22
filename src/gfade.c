@@ -37,7 +37,7 @@ static void queue(uint32_t key, void (*cb)(drawrec *, uint32_t), rflash *f)
     r->arg = (uint32_t)(uintptr_t)f;
 }
 
-/* FUN_00443080: the value approaches its target by speed × step (0x4c6460); there, a pending map changes (with the map
+/* FUN_00443080 / YSF_004272e0: the value approaches its target by speed × step (0x4c6460); there, a pending map changes (with the map
  * ready and exits on, or while the music fades) and is cleared; following the camera: the transition's record (key + 1,
  * while the visit wants it) and the flash's (key, while its value is not 0) queued on layer 13 */
 void fade_update(rflash *f)
@@ -53,7 +53,7 @@ void fade_update(rflash *f)
     if (0.0f != f->alpha) queue(*g_gfade.key, g_gfade.cb_flash, f);
 }
 
-/* FUN_00442810: the strip covers the back buffer — x −0.5 / width − 0.5, y −0.5 / height − 0.5 (the sizes as unsigned) */
+/* FUN_00442810 / YSF_00427260 (the one record, 0x5c3f28): the strip covers the back buffer — x −0.5 / width − 0.5, y −0.5 / height − 0.5 (the sizes as unsigned) */
 void flash_layout(rflash *f)
 {
     const float lo = -0.5f;                                                  /* .rdata 0x52fe54 */

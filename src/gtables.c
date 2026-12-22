@@ -19,6 +19,7 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: the effect table, its preload, the image names */
 /* ---- the port's own build's state (tools/rhost binds every pointer to retail's) ---- */
 static gs_effect *s_effects;
 static uint32_t s_n_effects;
@@ -161,17 +162,24 @@ void game_tables_init(void)
     g_gt_calls.map_go(demo6, 0);
 }
 
+#else
+#include "gcache.h"
+#include "ysf/sound.h"
+gt_refs g_gt;
+gt_calls g_gt_calls = { .token_out = yfx_token_out };
+#endif
 /* ======================================================================================================================
- * FUN_00443630: the sound effect table from data\wave\effect\effectdef.txt (the VFS; RuntimeError g_sound.cpp:107 when
+ * FUN_00443630 / YSF_00427ed0: the sound effect table from data\wave\effect\effectdef.txt (the VFS; RuntimeError g_sound.cpp:107 when
  * missing). Tokens split at " \t\r:/.,-" (strtok; '\n' is no delimiter: a line's first token starts with it); a token
  * starting with ';' comments out the rest of its line (strtok's NUL put back from a pristine copy, then from after the next
  * '\n'), one starting with '\n' starts a new line (likewise put back; tokenizing again after the '\n'). Per line the fields:
  * id, name, 3D (DSBCAPS_CTRL3D | MUTE3DATMAXDISTANCE, always CTRLVOLUME), loop, one voice, voices, preload, 8, +0x10,
  * min / max distance (floats), software, hardware. Records are built in a 512-record scratch (new[] 0xD800, unchecked ids:
  * retail writes wherever the id points), then copied into new[] (max id + 1) records. Then retail's own patch, applied when
- * record 16 lacks GS_FX_ONE: flags / voices of ~70 fixed records (up to 301 — with a shorter file retail writes past the
+ * record 16 lacks GS_FX_ONE (not in Felghana): flags / voices of ~70 fixed records (up to 301 — with a shorter file retail writes past the
  * block).
  * ==================================================================================================================== */
+#ifndef DE_GAME_YSF
 enum { GT_OR, GT_SET };
 static const struct { uint16_t off; uint8_t op, v; } s_fx_patch[] = {   /* 0x443a46..0x443d32, retail's order */
     { 0x8, GT_OR, 0x20 }, { 0x74, GT_OR, 0x40 }, { 0xe0, GT_OR, 0x40 }, { 0x14c, GT_OR, 0x20 }, { 0x1b8, GT_OR, 0x40 },
@@ -188,10 +196,16 @@ static const struct { uint16_t off; uint8_t op, v; } s_fx_patch[] = {   /* 0x443
     { 0x7c7c, GT_OR, 0x40 }, { 0x7ce8, GT_OR, 0x40 }, { 0x7d54, GT_OR, 0x40 }, { 0x7dc0, GT_OR, 0x40 }, { 0x7e2c, GT_OR, 0x40 },
     { 0x7e98, GT_OR, 0x40 }, { 0x7f04, GT_OR, 0x40 },
 };   /* byte offsets into the table: record off / 0x6C, +4 nvoice (GT_SET), +8 flags (GT_OR) */
+#endif
 
 /* the CRT's strtok / atol, VC9's semantics (strtok: one position, here gt_tok_pos — retail's lives in its CRT's per-thread
  * data and stays pointing into the _alloca'd buffer: g_gt_calls.token_out puts retail's value there; atol: spaces, a sign,
  * decimal digits, wrapping) */
+#ifdef DE_GAME_YSF
+#define GT_FX_LINE 108
+#else
+#define GT_FX_LINE 107
+#endif
 static char *gt_tok_pos;
 static char *gt_strtok(char *s, const char *delim)
 {
@@ -223,7 +237,7 @@ void effect_table_load(void)
     if (r < 0) {
         char msg[0x12c];
         rt_format(msg, 0x12c, r, path, 0);                                /* 0x44369b → 0x4c3f70 */
-        rt_throw(107, ".\\game\\g_sound.cpp", msg);                       /* 0x4436b4 → 0x4c4420, 0x4436d5 → throw */
+        rt_throw(GT_FX_LINE, ".\\game\\g_sound.cpp", msg);                       /* 0x4436b4 → 0x4c4420, 0x4436d5 → throw */
     }
     const uint32_t size = fh.e ? fh.e->size : 0;
     char buf[size + 1];                                                   /* retail's _alloca (16-byte rounded) */
@@ -284,6 +298,7 @@ void effect_table_load(void)
     *g_gt.effects = (gs_effect *)tab;
     memcpy(tab, scratch, *g_gt.n_effects * 0x6c);
     if (scratch) g_sys.delete_arr(scratch);
+#ifndef DE_GAME_YSF
     tab = (uint8_t *)*g_gt.effects;
     if (!(tab[0x6c8] & 4)) {                                              /* test byte: record 16's flags */
         for (uint32_t i = 0; i < sizeof s_fx_patch / sizeof s_fx_patch[0]; i++) {
@@ -292,19 +307,25 @@ void effect_table_load(void)
             else *p = s_fx_patch[i].v;
         }
     }
+#endif
     fh.e = NULL;                                                          /* 0x443d42 → 0x4d31e0: the handle's reset */
 }
 
-/* FUN_00443db0: with a sound device and ini PlayEffect, every GS_FX_PRELOAD effect loaded up front (gs_effect_load);
+/* FUN_00443db0 / YSF_00428490: with a sound device and ini PlayEffect, every GS_FX_PRELOAD effect loaded up front (gs_effect_load);
  * without a device PlayEffect is cleared */
 void effect_preload(void)
 {
     if (!*g_gt.ds) { *g_gt.play_effect = 0; return; }
     if (!*g_gt.play_effect) return;
-    for (uint32_t i = 0; i < *g_gt.n_effects; i++)                        /* the count re-read each pass */
+    for (uint32_t i = 0; i < *g_gt.n_effects; i++) {                      /* the count re-read each pass */
+#ifdef DE_GAME_YSF
+        (*g_gt.effects)[i].ds_flags &= ~0x200u;                           /* no DSBCAPS_CTRLFX */
+#endif
         if ((*g_gt.effects)[i].flags & GS_FX_PRELOAD) gs_effect_load((int32_t)i);   /* 0x443ded → 0x4431a0 */
+    }
 }
 
+#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * FUN_004486f0: the text substitutions from the ini's TextFilter_Dictionary (a file path; "" — nothing). Read whole through
  * the File class (RuntimeError g_tf.cpp:97 when it can't be opened). Each line (ended by NUL, CR or LF; CR / LF runs
@@ -561,9 +582,11 @@ void cams_init(gcams *m)
     g_gt_calls.cams_reset(m);                                             /* 0x43a9b6 → 0x4397e0 */
 }
 
+#endif
 /* ======================================================================================================================
- * FUN_00443f40: the debris rows' names (52..366: debris000..314, kind 25), rows 369 / 401 kind 26; then every named row k's
- * texture loaded (0x4de640(path, kind, 1, 0, scratch, 1)) into image slot k + 1 (an unnamed row's slot untouched)
+ * FUN_00443f40 / YSF_00428690: the debris rows' names (52..366: debris000..314, kind 25), rows 369 / 401 kind 26; then every named row k's
+ * texture loaded (0x4de640(path, kind, 1, 0, scratch, 1)) into image slot k + 1 (an unnamed row's slot untouched). Felghana: 717 rows, debris
+ * 48..422, kind 26 at 425 / 457 (gtables.h)
  * ==================================================================================================================== */
 void img_table_load(void)
 {
@@ -577,10 +600,16 @@ void img_table_load(void)
     g_gt.img[GT_IMG_KIND26_B].kind = 26;
     for (int32_t k = 0; k < GT_IMG_N; k++) {
         const gt_name *r = &g_gt.img[k];
+#ifdef DE_GAME_YSF
+        if (r->path[0])
+            g_gt.imgtex_w[k] = (IDirect3DBaseTexture9 *)rc_tex_load(r->path, (uint32_t)r->kind, 1, 0, (rc_texinfo *)(void *)info, 1);
+#else
         if (r->path[0]) g_gt.imgtex_w[k] = g_gt_calls.img_load(r->path, r->kind, 1, 0, info, 1);
+#endif
     }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00443eb0: the shared models — row r's model (0x4e7f80(path, 1, 0)) into g_models[r]; one that fails loading clears
  * its name; models 63, 172, 174, 184, 195 (retail ids 64, 173, 175, 185, 196) get 0x4e6870 (their materials' flag
  * 0x100000) */
@@ -595,3 +624,4 @@ void model_table_load(void)
         if (i == 64 || i == 173 || i == 175 || i == 185 || i == 196) g_gt_calls.model_flags(m);
     }
 }
+#endif

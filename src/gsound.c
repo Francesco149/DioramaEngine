@@ -53,7 +53,7 @@ gs_listener_refs g_gs_listener;
 /* FUN_004d31e0: the VFS handle's reset (thiscall; the loaders' local handle) */
 static void file_reset(nnk_file *f) { f->e = NULL; }
 
-/* FUN_004432a0: play effect `id` at volume `vol` (0x400 = full). Not loaded yet: nothing when ini PlayEffect is off or
+/* FUN_004432a0 / YSF_00428520: play effect `id` at volume `vol` (0x400 = full). Not loaded yet: nothing when ini PlayEffect is off or
  * the load fails. The record pointer is taken once, before the load. */
 void gs_play(int32_t id, int32_t vol)
 {
@@ -65,7 +65,7 @@ void gs_play(int32_t id, int32_t vol)
     gs_queue_play(id, (int32_t)(e->flags & GS_FX_LOOP), vol);
 }
 
-/* FUN_004432f0: the same at the point `at` (3 floats, copied into the slot) */
+/* FUN_004432f0 / YSF_00428560: the same at the point `at` (3 floats, copied into the slot) */
 void gs_play_at(int32_t id, const float *at)
 {
     gs_effect *e = &(*g_gsound.effects)[id];
@@ -76,7 +76,7 @@ void gs_play_at(int32_t id, const float *at)
     gs_queue_play_at(id, (int32_t)(e->flags & GS_FX_LOOP), at);
 }
 
-/* FUN_004431a0: load effect `id`: a failed one again → E_FAIL. Its name becomes "data\wave\effect\<name>.wav" in place
+/* FUN_004431a0 / YSF_00428390: load effect `id`: a failed one again → E_FAIL. Its name becomes "data\wave\effect\<name>.wav" in place
  * (retail: strcpy into an 80-byte stack buffer, sprintf back unbounded — names over 58 characters overrun; the
  * port truncates), ini Reverb sets GS_FX_REVERB, then the bank load: failure → GS_FX_FAILED and its HRESULT, else
  * GS_FX_LOADED and 0. The table pointer is reread after each write as retail does. */

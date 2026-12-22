@@ -18,6 +18,9 @@
 #include "d3dbuf.h"
 #include "gmath.h"
 #include "gload.h"
+#ifdef DE_GAME_YSF
+#include "ysf/sound.h"
+#endif
 
 static IDirect3DBaseTexture9 *s_imgtex[0x284];   /* 0x578060..0x578a70 (unloaded by 0x443fd0) */
 IDirect3DBaseTexture9 **g_imgtex = s_imgtex;
@@ -32,6 +35,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: the flash and the transition */
 /* FUN_004b7b10: a quad facing the camera at the effect's position (the billboard matrix's translation),
  * render mode 0x44C1, spun by `angle` with half-diagonal 3 (sin / cos through 0x4b73b0 / 0x4b73c0), its
  * vertex colours black with alpha fade / 10 (the float-bits factor) or white past 10; one strip from VB 1 */
@@ -329,7 +333,8 @@ void fx_bill_shadow_draw(drawrec *r, rfx_bill *b)
     if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-/* FUN_004429d0: a screen flash — diffuse and specular RGB under the alpha factor's byte; render mode 0x40, no texture,
+#endif
+/* FUN_004429d0 / YSF_00427410: a screen flash — diffuse and specular RGB under the alpha factor's byte; render mode 0x40, no texture,
  * the fixed-function path (vertex shader off, FVF 0xC4), VB 4, one pre-transformed strip */
 void flash_draw(drawrec *r, rflash *f)
 {
@@ -356,7 +361,7 @@ void flash_draw(drawrec *r, rflash *f)
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-/* FUN_00442af0: the map transition's tint (script funcid 225: gvisit unk_981 / unk_97c) — first the layer-12 overlay copy
+/* FUN_00442af0 / YSF_00427510: the map transition's tint (script funcid 225: gvisit unk_981 / unk_97c) — first the layer-12 overlay copy
  * (0x5e27a4, stage 0) over image slot 2 (0x578068, stage 1), dotted with TEXTUREFACTOR 0xA6CA8D, render mode 2: the scene's
  * ring quad (0x5e6350: 4 × 28 bytes, xyzw / diffuse / uv) as VB 7's XYZRHW | DIFFUSE | SPECULAR | TEX2 strip (diffuse
  * 0x80FFFFFF, specular 0, both uv pairs the quad's), stages 0 / 1's colour / alpha ops saved (0x4e2890) and put back after
@@ -409,7 +414,11 @@ void transition_draw(drawrec *r, rflash *f)
         IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
     }
     rs_tss_restore(saved, 2);                                        /* 0x442f80 → 0x4e29a0 */
+#ifdef DE_GAME_YSF
+    const uint32_t c = *g_ysound.tint;
+#else
     const uint32_t c = g_gload.visit->unk_97c;
+#endif
     f->v[3].diffuse = c;
     f->v[2].diffuse = c;
     f->v[1].diffuse = c;
@@ -434,6 +443,7 @@ void transition_draw(drawrec *r, rflash *f)
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
+#ifndef DE_GAME_YSF
 static void sky_cb(drawrec *r, uint32_t arg) { sky_draw(r, (rsky *)(uintptr_t)arg); }
 static int32_t s_579ce0;
 static uint8_t s_follow;
@@ -570,3 +580,4 @@ void popup_update(rpopup *w)
     r->fn = g->cb;
     r->arg = (uint32_t)(uintptr_t)w;
 }
+#endif
