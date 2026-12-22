@@ -1235,13 +1235,28 @@ def farm_forward(pid, wport):
     raise SystemExit(f"no ssh forward to the farm session (pid {pid}, port {wport})")
 
 
+def farm_glyphs(ed):
+    """the reference machine's glyphs staged on the farm → their C: path. Without them wine rasterises the game's text and the
+    run is not the reference's: no run goes on without the file"""
+    f = RH.glyph_file(ed)
+    if not os.path.exists(f):
+        raise SystemExit(f"no {f} (rhost.py glyphs): a farm run without it rasterises text with wine")
+    return farm().stage_glyphs(f)
+
+
 def farm_batch(runs, tag, sha, fetch=(), **ns):
     """RUNS (rhost.py make_batch's (name, trace, save, edition)) headless on the farm with the binary SHA → (batch dir, {name:
     RESULT dict}). ns: frames, shot_at, extra"""
     a = argparse.Namespace(**dict(dict(jobs=1, frames=None, shot_at=None, extra="--headless", d3d=True, edition=ED), **ns))
     pin_rhost_py(sha)
     RH.ensure_staged = lambda: f"{RH.WROOT}\\bin\\{sha}\\{RH.WEXE}"
-    _, bd = RH.make_batch(a, runs, tag)
+    was, RH.TARGET = RH.TARGET, "farm" if "--headless" in a.extra.split() else RH.TARGET   # headless: + the reference's glyphs
+    if RH.TARGET == "farm":
+        farm_glyphs(a.edition)
+    try:
+        _, bd = RH.make_batch(a, runs, tag)
+    finally:
+        RH.TARGET = was
     farm().run_batch(bd, bin_local(sha), jobs=min(4, len(runs)), fetch=fetch, quiet=True)
     res = {}
     for n, *_ in runs:
@@ -1330,6 +1345,8 @@ def spawn_live(tag, movie, host, sha, upto=None, idle=1800, wait=300, src_trace=
             if upto > 0:
                 movie.truncated(upto).write(os.path.join(ld, "trace.jsonl"))
         args = session_args(rdir, game, bool(src_trace) or upto > 0, limit if src_trace else upto, idle)
+        if host == "farm":
+            args += ["--glyphs", farm_glyphs(ED)]
         if src_trace:   # {"user"}: the scenario's user name / code page (a later restart replays the movie: keys only)
             args += [x for x in RH.scenario_args(RH.trace_header(src_trace)) if x != "--headless"]
     except BaseException:
@@ -3515,6 +3532,10 @@ def cmd_gate(a):
         ks = ("frame", "mt", "state_sem", "d3d")
         end = [os.path.join(bd, n, RH.PROFILE_REL) for n in (name, name + "~2")]
         h1, h2 = (RH.profile_hashes(e) for e in end)
+        if r1.get("glyph_miss") != "0" or r2.get("glyph_miss") != "0":
+            print(f"{name}: REFUSED, glyph_miss {r1.get('glyph_miss')} / {r2.get('glyph_miss')} (None = run without --glyphs)\n  {bd}")
+            bad += 1
+            continue
         if not RH.ended_ok(r1) or not RH.ended_ok(r2) or any(r1.get(k) != r2.get(k) for k in ks) or h1 != h2 or not h1:
             print(f"{name}: NOT EQUAL / FAILED\n  {r1}\n  {r2}\n  {h1}\n  {h2}\n  {bd}")
             bad += 1
