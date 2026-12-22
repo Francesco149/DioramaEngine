@@ -141,3 +141,10 @@ bossloop() {
         echo "hp $h0 -> $h1, boss $f0 -> $f1"
     done
 }
+# vj R X Z [N]: Ventus jump toward the world point (X, Z): jump, the whirl 6 frames in (+3.85 against +2.95 plain: the
+# Depths' +3 ledges), ~900 MP a time
+vj() {
+    local d="pad($2 - px, pz - ($3))"
+    ./rd play "$1" "{$d}*4 {$d | X}*6 {$d | C}*3 {$d}*${4:-45} .*30" | tail -1 | cut -c1-40
+    ./rd eval "$1" map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
+}
