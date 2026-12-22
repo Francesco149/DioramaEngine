@@ -32,7 +32,7 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 ## C. Combat
 - [ ] Each sword's 3-hit combo; Livart extended combo (8+ hits); Brillante charge (hold Z) on each combo step; Ericcil rapid-tap lightning dash.
 - [ ] Sword switch S / D / 1 / 2 / 3 and mouse wheel; switching mid-combo and mid-air (probe).
-- [ ] Sword magic C: Maelstrom (move inside it), Explosion, Lightning; each at Lv1 / Lv2 / Lv3; C with an empty gauge (no-op).
+- [ ] Sword magic C: Maelstrom (move inside it), Explosion, Lightning (corpus: ericcil-lightning; at bosses: ta-lightning-*); each at Lv1 / Lv2 / Lv3; C with an empty gauge (no-op).
 - [ ] Magic gauge: fill by hits, by taking damage; auto-regen (sword Lv8); Eldian Orb / Emelas Shield speed-up.
 - [ ] 0-damage hits on an over-levelled enemy/boss.
 - [ ] Shelled flier invulnerable without Bell of Silence / killable with it; black enemy invisible without Rainbow Fragment.
@@ -78,10 +78,11 @@ recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-h
 - [ ] Time Attack: list navigation (arrows + mouse), locked vs unlocked entries, start a boss, quit back, record time, ranking display (`* RANKING *`), leaderboards window with Steam whited out (`Loading leaderboard...` → failure text) — rd probe `time-attack` (scenario, 2026-11-18): list, a fight, the record.
 - [ ] Boss Rush (unlock probe).
 - [ ] Catastrophe new game: healing pickups auto-consumed, no healing in shops, Capla Water = status + gauge only.
-- [ ] Hard and Nightmare new games (boss HP differs; colour-coded enemies? probe).
+- [ ] Hard and Nightmare new games (corpus: newgame-nightmare; the extra enemies of every story map whose script asks for the difficulty: nightmare-*).
 - [ ] Clear flags written to the ini after an ending (`GameClearFlag`, `CLEAR_NIGHTMARE`, `CLEAR_CATASTROPHE`); what the title changes afterward.
 
 ## I. Config / input edge cases
-- [ ] Non-default ini bindings (Preset Type 2 WASD/Mouse) — the trace's DIK codes must match the profile's `Assign{…}`.
+- [ ] Non-default ini bindings (corpus: ini-keys, all 34 `Assign{…}` rows) — the trace's DIK codes must match the profile's `Assign{…}`.
+- [ ] The settings of a real installation, vertex shader options on (corpus: default-*); a replaced graphics card (corpus: ini-device-changed).
 - [ ] Keyboard repeat / held keys in menus (cursor auto-repeat rate) (probe).
 - [ ] Numpad movement vs cursor keys (both default).

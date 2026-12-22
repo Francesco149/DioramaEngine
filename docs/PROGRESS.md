@@ -3,6 +3,26 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-22 — Ys VI coverage gaps, third part: no row open (`docs/findings/unreached.md`)
+
+- 121 → 114 never-run game functions, each with a proof. Three run now (0x427600, 0x4da0c0, 0x48d730), four always did (no IDA function there, so
+  no breakpoint: 0x499a80, 0x4ee040, 0x4f8be1, 0x521850). `tools/formats/reach.py --check` re-derives the data side (maps, .XSO, .ASO, .SCT, .SEN, tags).
+- **Every play had run with WindVS / WaterVS / CloudVS / PointLightVS off:** the staged ini names Device=0 without those keys, so 0x4d8100 keeps the zeros of
+  0x4d2c90; a real installation has them on (0x4d7df0, config tool), with 32-bit and compressed textures. All 66 plays swept once with them on:
+  hybrid = pure (state, d3d, rng), 137 new blocks. Filed: `default-boss-rush-lost`, `-leg-04b`, `-leg-08`, `-leg-09b`, `-leg-19`.
+- `dialog-mash`: a line clicked away at 7.5 presses a second → an emotion over the last one.
+- Script branches on the difficulty: 26 .XSO on 16 reachable maps read var 0x59 (`BIKINI` and `TIMEATTACK` rows had runs). The 12 story maps not run above Normal:
+  `nightmare-leg-02-mythos`, `-04b`, `-05b`, `-08`, `-09b`, `-12a`, `-14`, `-17a`, `-17b`, `-18` (the difficulty poked before the map).
+- Settings: `ini-device` (the card's own DeviceIdentifier), `ini-device-changed` (another card's, adapter and device type gone), `ini-keys` (all 34
+  assignments at another value: keys, pad, mouse). `GameFirstPlay=1`: `long-game-title` already starts with it. The config tool writes neither
+  `NoInitializeGameCtrl` nor `Don'tUseMutex` (not in its strings).
+- Ericcil's Lightning had been cast since `ericcil-lightning`; `ta-lightning-08`, `-11`, `-13`, `-15` cast it at bosses and their parts (76 new blocks,
+  its gauge poked full: it fills by hits, and by itself on that save).
+- FRONT's "unverified ports": Majunun `majunun-ta` / `boss-rush` / `leg-18` / `leg-19`; Olha 73 `bikini-hard` / `boss-rush`; sub 24 `leg-17b`; sub 29
+  `majunun-ta` / `leg-18`; funcid 278 `bikini-hard` / `-nightmare`; the credits' start / end `leg-17b`; the re-hooks `device-lost-*`; sub 32 and the
+  transition draw never run (dead / test map).
+- Movies: im01 / im02 / im03a / im03b.dt's derived rows (`rh_movie_ref.h`) equal the real device's (`--d3d-probe`, leg-11 / -12b / -17b, state = expected).
+
 ## 2026-12-22 — Ys VI coverage gaps, second part (`docs/findings/unreached.md`)
 
 - New scenarios: nightmare-bridge, enemy-rare-moth (kind 61, "never placed" by the static walk), ini-first-run, device-lost-mirror,
