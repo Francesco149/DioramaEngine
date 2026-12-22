@@ -15,6 +15,7 @@
  },
  "init": ["g_gobj.destroy = yobjs_destroy;"],
  "binds": {
+  "g_yupd_calls.xx_new": "port:xx_new",
   "g_yupd.open": "0x594768",
   "g_yupd.paused": "0x59373b",
   "g_yupd.paused2": "0x59373a",
@@ -66,7 +67,6 @@
   "g_yupd_calls.del_sweep": {"site": "0x41bbaa", "in": "0x41bb70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
   "g_yupd_calls.del_reset": {"site": "0x41bfd5", "in": "0x41bf70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
   "g_yupd_calls.del_reset2": {"site": "0x41c538", "in": "0x41bf70", "off": "0xc", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
-  "g_yupd_calls.xx_new": {"site": "0x41a8b3", "in": "0x41a510", "off": "0x84", "to": "0x4e25a0", "args": ["s0"]},
   "g_yupd_calls.xx_image": {"site": "0x41a925", "in": "0x41a510", "off": "0x84", "to": "0x500c80", "args": ["esi", "eax"]},
   "g_yupd_calls.dlg_new": {"site": "0x41a944", "in": "0x41a510", "off": "0x84", "to": "0x4c19f0", "args": ["s0"]},
   "g_yupd_calls.dlg_setup": {"site": "0x41a979", "in": "0x41a510", "off": "0x84", "to": "0x4c1db0", "args": ["ecx", "eax", "edi", "s0"]},

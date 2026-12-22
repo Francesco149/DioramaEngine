@@ -31,6 +31,7 @@
   "act_ai_move": {"va": "0x43b4b0", "args": ["eax"]}
  },
  "binds": {
+  "g_yai_calls.game_over": "port:ygame_over",
   "g_yai.paused": "0x59373b", "g_yai.whole": "0x594761", "g_yai.follow": "0x594760", "g_yai.subject": "0x5945d8",
   "g_yai.clamp_on": "0x5c5700", "g_yai.clamp": "0x5c42d0", "g_yai.fx_guard": "0x606bcc", "g_yai.fx_scale": "0x606bc0",
   "g_yai.revive": "0x5c561c", "g_yai.flag_a": "0x5c5610", "g_yai.flag_b": "0x57f058", "g_yai.kinds": "0x594750",
@@ -53,7 +54,6 @@
   "g_yai_calls.draw": {"site": "0x439378", "in": "0x4390d0", "off": "8:0x34", "to": "0x439510", "args": ["s0"]},
   "g_yai_calls.hover": {"site": "0x43909f", "in": "0x439030", "off": "0x4", "to": "0x4326e0", "args": ["ecx"]},
   "g_yai_calls.ach_death": {"site": "0x438e6f", "in": "0x438e00", "off": "0x4", "to": "0x5036c0", "args": []},
-  "g_yai_calls.game_over": {"site": "0x438ede", "in": "0x438e00", "off": "0x4", "to": "0x41a510", "args": []},
   "g_yai_calls.init": {"site": "0x43a3c2", "in": "0x43a330", "off": "0x34", "to": "0x42d730", "args": ["s0", "s1", "s2", "s3", "ecx", "edx"]},
   "g_yai_calls.init_child": {"site": "0x43add2", "in": "0x43ad40", "off": "0x2c", "to": "0x42d730", "args": ["s0", "s1", "s2", "s3", "ecx", "edx"]},
   "g_yai_calls.place": {"site": "0x43a3f0", "in": "0x43a330", "off": "0x34", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},

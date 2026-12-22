@@ -51,7 +51,7 @@ typedef struct yupd_calls {               /* the unported callees */
     void (*del_sweep)(gobj *o, int32_t f);                                         /* its destructor, +4: the sweep's, */
     void (*del_reset)(gobj *o, int32_t f);                                         /* the reset's, */
     void (*del_reset2)(gobj *o, int32_t f);                                        /* its last seven */
-    void *(*xx_new)(void *o);                                                      /* 0x4e25a0 */
+    struct gxx *(*xx_new)(void *o);                                               /* 0x4e25a0 */
     void (*xx_image)(void *xx, const void *spec);                                  /* 0x500c80 */
     void *(*dlg_new)(void *o);                                                     /* 0x4c19f0 */
     void (*dlg_setup)(void *d, const char *text, const float *at, int32_t a);      /* 0x4c1db0 */
