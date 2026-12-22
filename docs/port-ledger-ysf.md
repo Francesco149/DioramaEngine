@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**143 game functions / 51,799 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.25% of bytes); + 0 library functions; 140 with a row.
+**184 game functions / 58,006 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.76% of bytes); + 0 library functions; 181 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -78,6 +78,47 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x517ac0` | `sub_517AC0` | 195 | game | `drawlist`: `draw_sort_batch` | src/drawlist.c |
 | `0x517b90` | `draw_alloc_517B90` | 59 | game | `drawlist`: `draw_alloc` | src/drawlist.c |
 | `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
+| `0x518ce0` | `sub_518CE0` | 163 | game | `cache`: `rc_init` | src/gboot.c |
+| `0x518d90` | `sub_518D90` | 87 | game | `cache`: `rc_quit` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x518df0` | `sub_518DF0` | 252 | game | `cache`: `rc_empty` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x518ef0` | `sub_518EF0` | 388 | game | `cache`: `rc_purge_resident` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519080` | `sub_519080` | 253 | game | `cache`: `rc_restore_all` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519180` | `sub_519180` | 220 | game | `cache`: `rc_lose_all` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519260` | `rc_new_id_519260` | 260 | game | `cache`: `rc_new_id` | src/gcache.c |
+| `0x519370` | `rc_load_519370` | 452 | game | `cache`: `rc_load` | src/gcache.c |
+| `0x519540` | `rc_release_519540` | 196 | game | `cache`: `rc_release` | src/gcache.c |
+| `0x519610` | `rc_find_519610` | 184 | game | `cache`: `rc_find` | src/gcache.c |
+| `0x5196d0` | `sub_5196D0` | 70 | game | `cache`: `rc_rec_free` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519720` | `sub_519720` | 99 | game | `cache`: `rc_list_init` | src/gboot.c |
+| `0x519790` | `sub_519790` | 109 | game | `cache`: `rc_list_dtor` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519800` | `sub_519800` | 300 | game | `cache`: `rc_list_reserve` | src/gboot.c |
+| `0x519930` | `sub_519930` | 31 | game | `cache`: `rc_begin` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519950` | `sub_519950` | 31 | game | `cache`: `rc_end` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x519970` | `rc_push_back_519970` | 151 | game | `cache`: `rc_push_back` | src/gcache.c |
+| `0x519a10` | `rc_erase_519A10` | 92 | game | `cache`: `rc_erase` | src/gcache.c |
+| `0x519a70` | `VectorIterator8__CheckBounds_519A70` | 43 | game | `cache`: `rc_iter_deref` | src/gcache.c |
+| `0x519aa0` | `rc_insert_519AA0` | 202 | game | `cache`: `rc_insert` | src/gcache.c |
+| `0x519b70` | `rc_ufill_519B70` | 35 | game | `cache`: `rc_ufill` | src/gcache.c |
+| `0x519bb0` | `rc_alloc_519BB0` | 68 | game | `cache`: `rc_alloc` | src/gcache.c |
+| `0x519c00` | `rc_insert_n_519C00` | 720 | game | `cache`: `rc_insert_n` | src/gcache.c |
+| `0x519ed0` | `Struct88___Umove_519ED0` | 36 | game | `cache`: `rc_umove` | src/gcache.c |
+| `0x519f00` | `rc_fill_519F00` | 40 | game | `cache`: `rc_fill` | src/gcache.c |
+| `0x519f30` | `rc_copy_519F30` | 78 | game | `cache`: `rc_copy` | src/gcache.c |
+| `0x519f80` | `sub_519F80` | 131 | game | `cache`: `rc_ufill_n` | src/gcache.c |
+| `0x51a010` | `sub_51A010` | 91 | game | `cache`: `rc_copy_backward` | src/gcache.c |
+| `0x51a070` | `sub_51A070` | 136 | game | `cache`: `rc_ucopy` | src/gcache.c |
+| `0x51a160` | `trilist_ctor_51A160` | 23 | game | `cache`: `rc_tl_ctor` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x51a180` | `gqd_tl_free_51A180` | 33 | game | `cache`: `rc_tl_free` | src/ysf/cache.c, src/ysf/cache.h |
+| `0x51a1b0` | `sub_51A1B0` | 125 | game | `cache`: `vbuf0_exit` | src/d3dbuf.c |
+| `0x51a230` | `sub_51A230` | 125 | game | `cache`: `vbuf1_exit` | src/d3dbuf.c |
+| `0x51a2b0` | `sub_51A2B0` | 125 | game | `cache`: `vbuf2_exit` | src/d3dbuf.c |
+| `0x51a330` | `sub_51A330` | 125 | game | `cache`: `vbuf3_exit` | src/d3dbuf.c |
+| `0x51a3b0` | `sub_51A3B0` | 125 | game | `cache`: `vbuf4_exit` | src/d3dbuf.c |
+| `0x51a430` | `sub_51A430` | 125 | game | `cache`: `vbuf5_exit` | src/d3dbuf.c |
+| `0x51a4b0` | `sub_51A4B0` | 125 | game | `cache`: `vbuf6_exit` | src/d3dbuf.c |
+| `0x51a530` | `sub_51A530` | 125 | game | `cache`: `vbuf7_exit` | src/d3dbuf.c |
+| `0x51a5b0` | `sub_51A5B0` | 125 | game | `cache`: `ibuf0_exit` | src/d3dbuf.c |
+| `0x51a630` | `sub_51A630` | 108 | game | `cache`: `d3dibuf_release` | src/d3dbuf.c |
 | `0x51a6a0` | `rs_lights_upload_51A6A0` | 526 | game | `xform`: `rs_lights_upload` | src/rscene.c |
 | `0x51a8b0` | `rs_upload_world_51A8B0` | 189 | game | `xform`: `rs_upload_world` | src/rxform.c |
 | `0x51a970` | `rs_upload_lights_51A970` | 147 | game | `xform`: `rs_upload_lights` | src/rxform.c |

@@ -12,6 +12,9 @@
 #include "nnk.h"
 #include "rdevice.h"
 #include "unpack.h"
+#ifdef DE_GAME_YSF
+#include "ysf/cache.h"
+#endif
 
 /* ---- the port's own build: the cache's globals and the retail callees ---- */
 static rc_list *s_lists;
@@ -19,6 +22,9 @@ static uint32_t s_seq[2];
 static int32_t s_hr;
 rc_refs g_rc = { &s_lists, s_seq, &s_hr };
 
+#ifdef DE_GAME_YSF
+rc_calls g_rc_calls;
+#else
 /* PORT-DEBT(rc-calls, stub, 0x4e7ff0): the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image
  * decoders (0x4f1870..0x4f2350) are another draft's; until then models fail (E_FAIL), the path variants are the name itself
  * and every texture goes through D3DX */
@@ -43,31 +49,32 @@ rc_calls g_rc_calls = { no_model, no_model_free, too_long, op_new, op_delete,
                         path_name, path_name, path_name, path_name, path_name, path_name, mbs_rchr,
                         unpack, unpack_free, no_img_mem, no_img_tex, D3DXCreateTextureFromFileInMemoryEx, no_img_free,
                         unpack_free, no_img_file, no_img_tex, D3DXCreateTextureFromFileExA, no_img_free };
+#endif
 
 /* ---- the element helpers (136-byte records copied whole, retail's element order) ---- */
 
-/* FUN_004db810: fill [first, last) with *v (assignment); the end */
+/* FUN_004db810 / YSF_00519f00: fill [first, last) with *v (assignment); the end */
 rc_rec *rc_fill(rc_rec *first, rc_rec *last, const rc_rec *v)
 {
     for (; first != last; first++) memcpy(first, v, sizeof *first);
     return first;
 }
 
-/* FUN_004db850: uninitialized fill — n copies of *v from dst (a NULL slot skipped, as the placement new's test) */
+/* FUN_004db850 / YSF_00519f80: uninitialized fill — n copies of *v from dst (a NULL slot skipped, as the placement new's test) */
 void rc_ufill_n(rc_rec *dst, int32_t n, const rc_rec *v)
 {
     for (int32_t i = n; i != 0; i--, dst++)
         if (dst) memcpy(dst, v, sizeof *dst);
 }
 
-/* FUN_004dba90 (stdcall; ECX the vector, unread): _Ufill — 0x4db850, then dst + n */
+/* FUN_004dba90 / YSF_00519b70 (stdcall; ECX the vector, unread): _Ufill — 0x4db850, then dst + n */
 rc_rec *rc_ufill(rc_rec *dst, int32_t n, const rc_rec *v)
 {
     rc_ufill_n(dst, n, v);
     return dst + n;
 }
 
-/* FUN_004db670: uninitialized copy [first, last) → dst (a NULL slot skipped); dst's end */
+/* FUN_004db670 / YSF_0051a070: uninitialized copy [first, last) → dst (a NULL slot skipped); dst's end */
 rc_rec *rc_ucopy(const rc_rec *first, const rc_rec *last, rc_rec *dst)
 {
     for (; first != last; first++, dst++)
@@ -75,10 +82,10 @@ rc_rec *rc_ucopy(const rc_rec *first, const rc_rec *last, rc_rec *dst)
     return dst;
 }
 
-/* FUN_004dbcb0 (stdcall; ECX unread): _Umove — 0x4db670 */
+/* FUN_004dbcb0 / YSF_00519ed0 (stdcall; ECX unread): _Umove — 0x4db670 */
 rc_rec *rc_umove(const rc_rec *first, const rc_rec *last, rc_rec *dst) { return rc_ucopy(first, last, dst); }
 
-/* FUN_004db580: std::copy [first, last) → dst, forward; dst + the count (EAX computed first: the signed / 136 of the span) */
+/* FUN_004db580 / YSF_00519f30: std::copy [first, last) → dst, forward; dst + the count (EAX computed first: the signed / 136 of the span) */
 rc_rec *rc_copy(const rc_rec *first, const rc_rec *last, rc_rec *dst)
 {
     rc_rec *const end = dst + (int32_t)((const char *)last - (const char *)first) / 136;
@@ -97,7 +104,7 @@ rc_rec *rc_copy_backward_n(const rc_rec *first, const rc_rec *last, rc_rec *dst_
     return dst_end;
 }
 
-/* FUN_004db600: std::copy_backward — 0x4db310; dst_end − the count */
+/* FUN_004db600 / YSF_0051a010: std::copy_backward — 0x4db310; dst_end − the count */
 rc_rec *rc_copy_backward(const rc_rec *first, const rc_rec *last, rc_rec *dst_end)
 {
     rc_copy_backward_n(first, last, dst_end);
@@ -107,14 +114,14 @@ rc_rec *rc_copy_backward(const rc_rec *first, const rc_rec *last, rc_rec *dst_en
 /* FUN_004db9f0: _Unchecked_move_backward — 0x4db600 */
 rc_rec *rc_move_backward(const rc_rec *first, const rc_rec *last, rc_rec *dst_end) { return rc_copy_backward(first, last, dst_end); }
 
-/* FUN_004db510: _Allocate — operator new(136 × n) (n 0: new(0)). Its bad_alloc (0xFFFFFFFF / n < 136) is dead here: every
+/* FUN_004db510 / YSF_00519bb0: _Allocate — operator new(136 × n) (n 0: new(0)). Its bad_alloc (0xFFFFFFFF / n < 136) is dead here: every
  * caller holds n ≤ max_size 0x1E1E1E1 (0x1E1E1E1 × 136 = 0xFFFFFFF8) — not ported */
 rc_rec *rc_alloc(uint32_t n)
 {
     return g_rc_calls.op_new(n * 136u);
 }
 
-/* FUN_004db6b0 (thiscall on the iterator): the checked dereference — the pointer (its range check not ported) */
+/* FUN_004db6b0 / YSF_00519a70 (thiscall on the iterator): the checked dereference — the pointer (its range check not ported) */
 rc_rec *rc_iter_deref(const rc_iter *it) { return it->ptr; }
 
 /* the vector's signed element count of a span (retail: imul 0x78787879, sar 6, + the sign: a signed / 136) */
@@ -122,7 +129,7 @@ static inline int32_t span(const void *a, const void *b) { return (int32_t)((con
 
 /* ---- the vector ---- */
 
-/* FUN_004dc0f0 (thiscall on the list, retn 0xc): erase(where) — the tail copied down one record (0x4db580), last − 1;
+/* FUN_004dc0f0 / YSF_00519a10 (thiscall on the list, retn 0xc): erase(where) — the tail copied down one record (0x4db580), last − 1;
  * *out = {the list's aux, where} */
 rc_iter *rc_erase(rc_list *l, rc_iter *out, rc_aux *aux, rc_rec *where)
 {
@@ -135,7 +142,7 @@ rc_iter *rc_erase(rc_list *l, rc_iter *out, rc_aux *aux, rc_rec *where)
     return out;
 }
 
-/* FUN_004dc5b0 (thiscall on the list, retn 0x10): _Insert_n(where, n, *v). With room: *v copied to a local first (it may
+/* FUN_004dc5b0 / YSF_00519c00 (thiscall on the list, retn 0x10): _Insert_n(where, n, *v). With room: *v copied to a local first (it may
  * live in the vector), then the tail moved up — either the last n records into the uninitialized end and the rest moved
  * backward, or (fewer than n behind where) the tail moved past the gap and the gap's uninitialized part filled — and the
  * gap's assigned part filled. Without room: a new block of cap + cap / 2 (0 when that would pass max_size; at least the new
@@ -180,7 +187,7 @@ void rc_insert_n(rc_list *l, rc_aux *aux, rc_rec *where, uint32_t n, const rc_re
     }
 }
 
-/* FUN_004dc9f0 (thiscall on the list, retn 0x10): insert(where, *v) — where's index taken (0 on an empty vector), one
+/* FUN_004dc9f0 / YSF_00519aa0 (thiscall on the list, retn 0x10): insert(where, *v) — where's index taken (0 on an empty vector), one
  * record inserted (0x4dc5b0); *out = {the list's aux, first + the index} */
 rc_iter *rc_insert(rc_list *l, rc_iter *out, rc_aux *aux, rc_rec *where, const rc_rec *v)
 {
@@ -192,7 +199,7 @@ rc_iter *rc_insert(rc_list *l, rc_iter *out, rc_aux *aux, rc_rec *where, const r
     return out;
 }
 
-/* FUN_004dcb70 (thiscall on the list, retn 4): push_back — at capacity (unsigned size ≥ cap) through insert at last
+/* FUN_004dcb70 / YSF_00519970 (thiscall on the list, retn 4): push_back — at capacity (unsigned size ≥ cap) through insert at last
  * (0x4dc9f0), else the record constructed at last (0x4db850) and last + 1 */
 void rc_push_back(rc_list *l, const rc_rec *v)
 {
@@ -212,7 +219,7 @@ void rc_push_back(rc_list *l, const rc_rec *v)
 
 static inline rc_list *list_of(int32_t list) { return *g_rc.lists + list; }
 
-/* FUN_004dbef0: a free id in the list — ((list | 0x40) << 24) + seq[list]; while a record holds it: seq + 1 (past 0xFFFFFF:
+/* FUN_004dbef0 / YSF_00519260: a free id in the list — ((list | 0x40) << 24) + seq[list]; while a record holds it: seq + 1 (past 0xFFFFFF:
  * 0) and again. seq is left on the id handed out */
 uint32_t rc_new_id(int32_t list)
 {
@@ -228,7 +235,7 @@ uint32_t rc_new_id(int32_t list)
     }
 }
 
-/* FUN_004dc000: the record with this id, in the list its bits 24..29 name; NULL */
+/* FUN_004dc000 / YSF_00519610: the record with this id, in the list its bits 24..29 name; NULL */
 rc_rec *rc_find(uint32_t id)
 {
     rc_list *const l = list_of((int32_t)(id >> 24 & 0x3f));
@@ -257,7 +264,7 @@ void rc_tex_free(rc_rec *r)
     }
 }
 
-/* FUN_004dc450: a reference to `res` dropped in `list` (res 0: nothing). The first record holding it: refs − 1; unless
+/* FUN_004dc450 / YSF_00519540: a reference to `res` dropped in `list` (res 0: nothing). The first record holding it: refs − 1; unless
  * resident (keep 2), at refs ≤ 0 its resource released by type (0 texture 0x4de620, 1 model 0x4e7fc0, else none) and the
  * record erased (0x4dc0f0). Not found: nothing */
 void rc_release(void *res, int32_t list)
@@ -268,8 +275,12 @@ void rc_release(void *res, int32_t list)
         if (r->res != res) continue;
         r->refs--;
         if (r->keep != 2 && r->refs <= 0) {
+#ifdef DE_GAME_YSF
+            rc_rec_free(r);
+#else
             if (r->type == 0) rc_tex_free(r);
             else if (r->type == 1) g_rc_calls.model_free(r);
+#endif
             rc_iter it;
             rc_erase(l, &it, l->aux, r);
         }
@@ -277,7 +288,7 @@ void rc_release(void *res, int32_t list)
     }
 }
 
-/* FUN_004dccd0: a resource by name into list `list` (cdecl: name, the loader's parameters, list, keep). An empty / NULL name:
+/* FUN_004dccd0 / YSF_00519370: a resource by name into list `list` (cdecl: name, the loader's parameters, list, keep). An empty / NULL name:
  * 0. A record of that name (crt_stricmp, first to last): refs + 1, its id. Else a record built on the stack — type = list
  * (byte), keep (byte), refs (keep == 2) + 1, the name (zero-filled 80, then copied byte by byte, unbounded) — loaded by type
  * (0 the texture loader 0x4de6e0, 1 the model loader 0x4e7ff0, else E_FAIL), the HRESULT stored in 0x5e64cc; failed: 0;
@@ -309,7 +320,11 @@ uint32_t rc_load(const char *name, const void *param, int32_t list, int32_t keep
         while ((*d = *s) != 0 && d < lim) { d++; s++; }
     }
     int32_t hr = (int32_t)0x80004005;     /* E_FAIL */
+#ifdef DE_GAME_YSF
+    if (rec.type == 0) hr = g_rcy_calls.load_tex(&rec, (const rc_texparam *)param);
+#else
     if (rec.type == 0) hr = rc_tex_loader(&rec, (const rc_texparam *)param);
+#endif
     else if (rec.type == 1) hr = g_rc_calls.model_load(&rec, param);
     *g_rc.hr = hr;
     if (hr != 0) return 0;
@@ -318,6 +333,7 @@ uint32_t rc_load(const char *name, const void *param, int32_t list, int32_t keep
     return rec.id;
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: with the rtext area */
 /* FUN_004de640: an image's texture (cdecl: name, format, mips, keep, info out or NULL, pool) — the parameters {0, 0, mips,
  * 0, format, pool, 0, 0} into list 0 (0x4dccd0); loaded: the record's info (28 bytes, +0x60) copied out, the texture
  * (0x4dc0c0); else 0 */
@@ -435,3 +451,4 @@ found:;
     }
     return hr;
 }
+#endif

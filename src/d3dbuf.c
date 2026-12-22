@@ -62,7 +62,8 @@ uint8_t d3dvbuf_put(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start)
 /* FUN_00428720 (thiscall): byte-identical to 0x42c970 */
 uint8_t d3dvbuf_put2(d3dvbuf *b, const void *src, uint32_t n, uint32_t *start) { return d3dvbuf_put(b, src, n, start); }
 
-/* FUN_004e10a0: a buffer still locked without a D3D object is left alone */
+/* FUN_004e10a0 / YSF_0051a1b0 YSF_0051a230 YSF_0051a2b0 YSF_0051a330 YSF_0051a3b0 YSF_0051a430 YSF_0051a4b0 YSF_0051a530 (the eight global
+ * buffers' destructors at exit, inlined): a buffer still locked without a D3D object is left alone */
 void d3dvbuf_release(d3dvbuf *b)
 {
     if (b->locked) {
@@ -132,7 +133,7 @@ void d3dibuf_unlock(d3dibuf *b)
     }
 }
 
-/* FUN_004e10e0 */
+/* FUN_004e10e0 / YSF_0051a630 (stdcall) / YSF_0051a5b0 (the first global one's destructor, inlined) */
 void d3dibuf_release(d3dibuf *b)
 {
     if (b->locked) {

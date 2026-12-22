@@ -662,7 +662,9 @@ void stick_deadzone(float zone)
     if (rem != 0.0f) *dzs = f32(1.0L / rem);
 }
 
-/* FUN_004dcb10: the vector — its container proxy (operator new(4) → this; NULL when that fails), empty */
+#endif
+
+/* FUN_004dcb10 / YSF_00519720: the vector — its container proxy (operator new(4) → this; NULL when that fails), empty */
 void rc_list_init(rc_list *l)
 {
     rc_aux *a = g_gboot_calls.rc_aux_new(4);                                    /* 0x4dcb36 */
@@ -674,7 +676,7 @@ void rc_list_init(rc_list *l)
     l->end = NULL;
 }
 
-/* FUN_004dc8d0: reserve(n) — over max_size: the length error; capacity below n: a new block (0x4db510), the records moved
+/* FUN_004dc8d0 / YSF_00519800: reserve(n) — over max_size: the length error; capacity below n: a new block (0x4db510), the records moved
  * (0x4db670), the old block deleted, first / last / end set */
 void rc_list_reserve(rc_list *l, uint32_t n)
 {
@@ -693,7 +695,7 @@ void rc_list_reserve(rc_list *l, uint32_t n)
     l->first = nb;
 }
 
-/* FUN_004dcc20: the cache's lists — new[](0x34): the count 2, then the two vectors constructed (the CRT's `eh vector
+/* FUN_004dcc20 / YSF_00518ce0: the cache's lists — new[](0x34): the count 2, then the two vectors constructed (the CRT's `eh vector
  * constructor iterator` 0x4fb1ed with 0x4dcb10; its unwind 0x4dbba0 unreachable); NULL when new[] fails (the reserves then
  * fault, as retail's) — each reserved to its capacity. EAX 0 */
 int32_t rc_init(const uint32_t caps[2])
@@ -710,6 +712,7 @@ int32_t rc_init(const uint32_t caps[2])
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004cfae0: the frame quantum at the refresh rate when fullscreen with WaitVSync and a RefreshRate */
 void frame_quantum(uint8_t windowed)
 {
