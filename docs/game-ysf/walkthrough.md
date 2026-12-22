@@ -84,7 +84,18 @@ Drop in at `S_3517` → `S_3500` 💾 → `S_3501` (hub).
 2. `S_3502`→`S_3503` (damage zone): `S_3504` **Broad Sword** (equip) → `S_3503`→`S_3505` → `S_3506` 💾 "Depths".
 3. `S_3506` west → `S_3599` → `S_3507`: pedestal → **Ventus Bracelet** (`GETMAGIC_2`; Dularn appears). Equip.
 4. Back into `S_3599`: flames chase; run → ⚔ **Guilen**.
+[RD leg-08/10] Maps: S_3304 105, S_3517 126, S_3500..S_3506 109..115, S_3507 116, S_3508 117, S_3509 118, S_3510 119, S_3599 128.
+After Chester the fall is scripted to S_3304; walking on drops to S_3517 → S_3500.
+- S_3501 → S_3502 (map 111): the west exit is reached round the **north** rim (the middle is a pit into S_3508).
+- S_3508: entered by falling; platforms over the void (jumps) to chest (-52, -44) = Amulet; the only way out is another fall, to
+  S_3509 (chest (-10, -19.5) = Raval 18), then S_3510 → S_3501.
+- S_3504 (north of S_3503): chest (-51, 13) = Broad Sword. S_3505 is a slope of one-way drops: **take the sword before going down**.
+- S_3599, first crossing: keep to the edges ((-23, -4) (-23, -34) (-52, -36) (-156, -36)): no HP lost; straight across cost ~100.
+- S_3507: talk to the actor at (-42, 36) → Dularn's scene, Ventus Bracelet (item 73; `d` switches). Then west exit of 116, run east
+  (~10 HP to the flames), boss starts at x -52. No save between.
 - Rec Lv **17**. Enemies: Zown, Zual, Almenger, Gewme, Mozgouz, Kelzarl.
+- [RD] Guilen actors: head kind 75 (215 HP), 8 segments kind 76 (98), tail kind 77 (98); the bar (1100) is their sum. The burning head
+  takes 1 a hit.
 
 ## Leg 6 — Zone of Lava exit, boss 5 (`S_3599` → `S_0200`)
 1. Optional now: `S_3505` chest via charged wind-glide → **Emerald**.

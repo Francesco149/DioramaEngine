@@ -26,7 +26,7 @@
 | bracelet | from (map) | effect | gems (each = stronger / charge) |
 |---|---|---|---|
 | **Ignis** (fire) | chest S_2004, after boss 1 | fireball; lights torches; melts ice; charged = big shot | Ruby: S_2012, S_3303, S_5401 |
-| **Ventus** (wind) | S_3507 | whirl; charged + jump = glide over long gaps (works in mid-air, after double jump) | Emerald: S_3505, S_2507, S_6101 |
+| **Ventus** (wind) | S_3507 | whirl; charged + jump = glide over long gaps (works in mid-air, after double jump). [RD] no Emerald needed: hold C ~170 frames, jump holding it, let go in the air = ~60 frames of hover, 900 of 3000 MP | Emerald: S_3505, S_2507, S_6101 |
 | **Terra** (earth) | Dogi, S_4505 | tackle dash; breaks cracked walls / rock enemies; blocks damage while active; climbs icy slopes | Topaz: S_4505, S_5005, S_6105 |
 Maps [D: chest scripts]; effects [A][G].
 
