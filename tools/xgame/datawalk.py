@@ -4,8 +4,8 @@
 For every pair of the crosswalk (score ≥ --min) both functions are decoded and aligned; where two aligned instructions name an
 absolute address in .rdata / .data (operand or immediate), that is one vote for the pair of addresses; aligned call targets vote for a
 pair of functions; aligned [reg+disp] operands vote for a structure offset pair.
-Out ($DIORAMA_EPHE/xgame/): data-ysf-dx9.tsv (ysf_va dx9_va votes rivals n_functions), calls-ysf-dx9.tsv (function pairs the crosswalk
-lacks or has otherwise), layout-ysf-dx9.tsv (per Ys VI port file: dx9 offset → ysf offset votes). LEADS, as the crosswalk.
+Out ($DIORAMA_EPHE/xgame/): data-ysf-dx9.tsv (ysf_va dx9_va votes rivals n_functions), calls-ysf-dx9.tsv (function pairs, with
+what the crosswalk says), layout-ysf-dx9.tsv (per Ys VI port file: dx9 offset → ysf offset votes). LEADS, as the crosswalk.
   python3 tools/xgame/datawalk.py [--min 0.6]
 """
 import argparse
@@ -73,10 +73,9 @@ def main():
         o.write(f"{ea}_va\t{eb}_va\tvotes\tcrosswalk\n")
         for (u, v), n in sorted(calls.items(), key=lambda kv: (kv[0][0], -kv[1])):
             k = known.get(u)
-            if k != v:
-                o.write(f"{u:06x}\t{v:06x}\t{n}\t{'%06x' % k if k else ''}\n")
-                new += k is None
-                conf += k is not None
+            o.write(f"{u:06x}\t{v:06x}\t{n}\t{'%06x' % k if k else ''}\n")
+            new += k is None
+            conf += k not in (None, v)
     with open(os.path.join(d, f"layout-{ea}-{eb}.tsv"), "w") as o:
         o.write(f"port_file\t{eb}_off\t{ea}_off\tvotes\n")
         for f in sorted(layout):

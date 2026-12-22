@@ -11,6 +11,9 @@ Sources, strongest last (a later source overrides an earlier one at the same VA)
   2. GLOBALS below: singletons established in docs/findings (cite the finding).
   3. PORT   src/*.c provenance: a C function whose leading comment names exactly one
      `FUN_<va>` → that C name (a VA claimed by two port functions is skipped).
+Edition ysf (Felghana): the Ys VI pack's names carried over the crosswalk (tools/xgame/: $DIORAMA_EPHE/xgame/ysf-dx9.tsv function twins with
+score ≥ 0.55, data-ysf-dx9.tsv globals without real rivals), as <name>_<Felghana VA> with a "twin of dx9 …" comment: leads. A function
+src/ cites as YSF_<va> gets the port's name.
 Every applied name keeps the VA suffix so grep-by-address still works.
 """
 import argparse
@@ -68,18 +71,17 @@ def ys6_decomp_leads():
     return names, cmts
 
 
-def port_names():
+def port_names(tag="FUN"):
     """VA -> port C function name from provenance comments directly above definitions"""
     defn = re.compile(r"^(?:static\s+)?[A-Za-z_][\w\s\*]*?\b([a-z_][a-z0-9_]*)\s*\([^;]*$")
-    fun = re.compile(r"\bFUN_([0-9a-fA-F]{8})\b")
+    fun = re.compile(r"\b" + tag + r"_([0-9a-fA-F]{8})\b")
     claims = {}
     if not os.path.isdir(SRC):
         return {}
-    for fn in sorted(os.listdir(SRC)):
-        if not fn.endswith(".c"):
-            continue
+    files = [os.path.join(d, f) for d, _, fs in os.walk(SRC) for f in fs if f.endswith(".c")]
+    for fn in sorted(files):
         comment = []
-        for line in open(os.path.join(SRC, fn), encoding="utf-8", errors="replace"):
+        for line in open(fn, encoding="utf-8", errors="replace"):
             s = line.strip()
             if s.startswith(("/*", "*", "//")):
                 comment.append(s)
@@ -92,6 +94,37 @@ def port_names():
             if s:
                 comment = []
     return {va: next(iter(n)) for va, n in claims.items() if len(n) == 1}
+
+
+def twins():
+    """Felghana names from the Ys VI pack through the crosswalk"""
+    x = os.path.join(os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine"), "xgame")
+    base, cm = ys6_decomp_leads()
+    for va, nm in port_names().items():
+        base[va] = "%s_%X" % (nm, va)
+        cm[va] = "port: src/ %s" % nm
+    strip = lambda n, va: re.sub(r"_%x$" % va, "", n, flags=re.I)
+    names, cmts = {}, {}
+    for l in list(open(os.path.join(x, "ysf-dx9.tsv"), encoding="utf-8"))[1:]:
+        c = l.rstrip("\n").split("\t")
+        if not c[6] or c[3] == "1":
+            continue
+        va, six, sc = int(c[0], 16), int(c[6], 16), float(c[5] or 0)
+        cmts[va] = "twin of dx9 %06x (%s %.2f)%s%s" % (six, c[4], sc, " " + strip(base[six], six) if six in base else "", " src/" + c[10] if c[10] else "")
+        if six in base and sc >= 0.55:
+            names[va] = "%s_%X" % (strip(base[six], six), va)
+    for l in list(open(os.path.join(x, "data-ysf-dx9.tsv"), encoding="utf-8"))[1:]:
+        c = l.rstrip("\n").split("\t")
+        va, six, n, riv = int(c[0], 16), int(c[1], 16), int(c[2]), int(c[3])
+        if riv * 4 > n:
+            continue
+        cmts[va] = "twin of dx9 %06x (%d votes)" % (six, n)
+        nm = strip(base[six], six) if six in base else "g6"
+        names[va] = "%s_%06x_%06X" % (nm, six, va)
+    for va, nm in port_names("YSF").items():
+        names[va] = "%s_%X" % (nm, va)
+        cmts[va] = "port: src/ %s" % nm
+    return names, cmts
 
 
 def main():
@@ -111,6 +144,9 @@ def main():
         for va, nm in port_names().items():
             names[va] = "%s_%X" % (nm, va)
             cmts[va] = "port: src/ %s" % nm
+    elif a.edition == "ysf":
+        names, cmts = twins()
+        n_leads = len(names)
     else:
         n_leads = 0
     kb = {"names": {"%x" % k: v for k, v in sorted(names.items())},
