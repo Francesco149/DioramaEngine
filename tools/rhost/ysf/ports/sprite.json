@@ -1,0 +1,24 @@
+{
+ "title": "yoshi/cSprite.cpp: the screen channels, their textures and text object",
+ "sources": ["ysf/sprite"],
+ "needs": ["rsprite", "rgoxx"],
+ "headers": ["rsprite.h", "ysf/sprite.h"],
+ "functions": {
+  "yspr_dir_flat": {"va": "0x40af20", "args": ["edx", "esi"]},
+  "yspr_text_init": {"va": "0x40afb0", "args": [], "no_shadow": "makes GDI objects: the host's real handles (gdi_real) differ"},
+  "yspr_load": {"va": "0x40b060", "args": ["s0"]},
+  "rs_channel_reset": {"va": "0x40b420", "args": ["ecx"]},
+  "rs_channel_rect": {"va": "0x40b480", "args": [], "nstk": 5, "pops": 20, "call": "(rs_channel_rect((rchannel *)f->in.eax, Y_ARG(float, &f->a[0]), Y_ARG(float, &f->a[1]), Y_ARG(float, &f->a[2]), Y_ARG(float, &f->a[3]), (int32_t)f->in.ecx, (int32_t)f->a[4]), (int32_t)f->in.eax)"},
+  "rs_channel_step": {"va": "0x40b4c0", "args": ["esi"], "ret": "al"},
+  "rs_channel_text": {"va": "0x40ba80", "args": ["esi", "s0", "edi"], "pops": 4, "ret": "void"},
+  "rs_channel_draw": {"va": "0x40baf0", "args": ["eax"], "ret": "void"},
+  "rs_channel_hit": {"va": "0x40be40", "args": ["edi", "s0", "s1"], "pops": 8, "ret": "al"},
+  "yspr_put4": {"va": "0x40bf30", "args": ["ecx", "s0", "eax"], "pops": 4}
+ },
+ "binds": {
+  "g_yspr.defs": "0x55a448", "g_yspr.defs3": "0x55a700", "g_yspr.yield": "0x5b67c7", "g_yspr.hires": "0x57d4cc",
+  "g_rs_sprite_tex": "0x5bdc98", "g_rs_channel_fonts": "0x593494"
+ },
+ "calls": {"0x40affa": "rt_format, before the throw", "0x40b019": "rt_error: throws", "0x40b105": "rt_format, before the throw", "0x40b127": "rt_error: throws", "0x40b1b5": "rt_format, before the throw", "0x40b1d7": "rt_error: throws", "0x40b259": "rt_format, before the throw", "0x40b27b": "rt_error: throws", "0x40b305": "rt_format, before the throw", "0x40b327": "rt_error: throws", "0x40b3af": "rt_format, before the throw", "0x40b3d1": "rt_error: throws"},
+ "tables": {"0x5373d0": "0x558310"}
+}

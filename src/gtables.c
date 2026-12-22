@@ -19,6 +19,8 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
+static inline float wf32(long double x) { volatile float v = (float)x; return v; }
+
 #ifndef DE_GAME_YSF   /* Felghana: the effect table, its preload, the image names */
 /* ---- the port's own build's state (tools/rhost binds every pointer to retail's) ---- */
 static gs_effect *s_effects;
@@ -88,7 +90,6 @@ gt_calls g_gt_calls = { no_call, no_call, no_call, no_call, no_call, no_call, no
                         add_font, create_font, no_text, no_call, no_go, no_img, no_model, no_flags, gentry_reset, gtf_open,
                         gtf_size, gtf_read, gtf_close, gtf_dtor, game_reset, fog_reset, gcams_reset, no_token, atof, atof };
 
-static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 
 /* ======================================================================================================================
  * FUN_00445db0: the app init's game tables — the scenario data, the scene list, the BGM and sound effect tables (and the
@@ -495,8 +496,9 @@ packed:;
     g_gt_calls.f_dtor(&fh);
 }
 
+#endif
 /* ======================================================================================================================
- * FUN_0042d4c0: the timer / popup bitmap font — 99 glyphs (characters 33..131) in 24 × 24 cells, 21 a row, on a 512 × 128
+ * FUN_0042d4c0 / YSF_00412e50 (the object folded in): the timer / popup bitmap font — 99 glyphs (characters 33..131) in 24 × 24 cells, 21 a row, on a 512 × 128
  * texture: glyph i's cell (i % 21, i / 21); u0 = col × 24 / 512, v0 = row × 24 / 128, u1 = u0 + adv / 512, v1 = v0 + 23 / 128;
  * line height, space and +0x7C4 all 24; the texture image slot 7 (0x57807c). Retail unrolls 9 glyphs a pass.
  * ==================================================================================================================== */
@@ -521,7 +523,7 @@ void timer_font_init(rbmfont *f)
 }
 
 /* ======================================================================================================================
- * FUN_0042d010: the menus' bitmap font — 99 glyphs, glyph i in cell c = i + 1 of 16 × 17 cells, 16 a row, on a 256 × 128
+ * FUN_0042d010 / YSF_00412970 (the object folded in): the menus' bitmap font — 99 glyphs, glyph i in cell c = i + 1 of 16 × 17 cells, 16 a row, on a 256 × 128
  * texture: u0 = (col × 16 + 1) / 256, v0 = row × 17 / 128, u1 = u0 + adv / 256, v1 = v0 + 16 / 128; space 16, line height
  * and +0x7C4 17; the texture image slot 6 (0x578078). Retail unrolls 9 glyphs a pass (11 passes).
  * ==================================================================================================================== */
@@ -545,6 +547,7 @@ void menu_font_init(rbmfont *f)
     f->tex = g_gt.imgtex[6];
 }
 
+#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * The region managers' arrays (new[] without a cookie: the classes have no destructor to run)
  * ==================================================================================================================== */

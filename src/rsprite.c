@@ -11,6 +11,9 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 #include "rgoxx.h"
 #include "crt.h"
 #include "retail_data.h"
+#ifdef DE_GAME_YSF
+#include "ysf/sprite.h"
+#endif
 
 static rscreen s_rscreen = { 1.0f, 1.0f, 1.0f, 1.0f };
 static uint8_t s_rscreen_on;
@@ -82,7 +85,6 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
 double rs_fit_x(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 0, mode, cover); }
 double rs_fit_y(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 1, mode, cover); }
 
-#ifndef DE_GAME_YSF   /* Felghana: the rest with its own area */
 /* FUN_004d7570: rs_fit for the 2:1 content area — 2H × H (with `cover`, a wider backbuffer: W × W / 2), the
  * wide aspect factors [2] / [3], vertical reference 320; no StretchAspect early-out */
 double rs_fit_wide(double v, int32_t axis, int32_t mode, uint8_t cover)
@@ -124,7 +126,7 @@ double rs_fit_wide(double v, int32_t axis, int32_t mode, uint8_t cover)
 /* FUN_004d7850 */
 double rs_fit_wide_y(double v, int32_t mode, uint8_t cover) { return rs_fit_wide(v, 1, mode, cover); }
 
-/* FUN_00425500 (thiscall): draw the channel now — a 4-vertex strip from VB 6 under its render mode
+/* FUN_00425500 / YSF_0040baf0 (thiscall): draw the channel now — a 4-vertex strip from VB 6 under its render mode
  * and texture, or its text line (white on a black shadow, scale 1). Returns retail's EAX
  * (DrawPrimitive's result; 0 when the lock fails). Retail fits an anchored channel's y into vertices 0, 1, 2, 3 as y0, y0, y1, y1 — vertices
  * 1 and 2 swapped (quirk #16); x and the unanchored layout are x0/y0, x0/y1, x1/y0, x1/y1. */
@@ -165,11 +167,15 @@ uint32_t rs_channel_draw(rchannel *c)
     rs_set_texture(0, c->tex);
     d3dvbuf *b = rs_bind_vb_tl_ds_t1();
     uint32_t start;
+#ifdef DE_GAME_YSF
+    if (!yspr_put4(b, q, &start)) return 0;
+#else
     memcpy(&start, &c->u1, 4);           /* retail's start slot still holds u1 (only a failed lock that maps leaves it) */
     void *p = d3dvbuf_lock_ring(b, 4, &start, b->pos * sizeof *q, sizeof q);
     if (!p) return 0;
     memcpy(p, q, sizeof q);
     d3dvbuf_unlock(b);
+#endif
     return (uint32_t)IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
@@ -250,7 +256,7 @@ uint32_t rs_color_mul(uint32_t a, uint32_t b)
     return ((ca << 8 | cr) << 8 | cg) << 8 | cb;
 }
 
-/* FUN_00424630 (thiscall): place the channel — the rectangle (and the "as set" copy) and the fit
+/* FUN_00424630 / YSF_0040b480 (thiscall; Felghana: EAX the channel): place the channel — the rectangle (and the "as set" copy) and the fit
  * modes; returns anchor_x (retail's EAX) */
 int32_t rs_channel_rect(rchannel *c, float x, float y, float w, float h, int32_t anchor_x, int32_t anchor_y)
 {
@@ -333,7 +339,7 @@ static uint32_t fade_toward(uint32_t cur, uint32_t to, float speed, int table)
     return ai << 24 | ri << 16 | gi << 8 | ri;
 }
 
-/* FUN_00424ee0 (thiscall): the channel's step — the corner toward (x0, y0) at +0x20 a step and the size toward (w0, h0) at
+/* FUN_00424ee0 / YSF_0040b4c0 (thiscall): the channel's step — the corner toward (x0, y0) at +0x20 a step and the size toward (w0, h0) at
  * +0x24 (a NaN difference moves; past the speed: speed / root along it, else there); the diffuse's flash (+0x48: the alpha
  * between 32 and 255 by +0x4B, the colour white) or its fade toward +0x30; the specular's blink (+0x3D: a grey between 0
  * and 160 by +0x40) or its fade toward +0x34. Returns (AL) 1 when the rectangle or a fade moved (a flash or blink alone: 0) */
@@ -404,7 +410,7 @@ int rs_channel_step(rchannel *c)
     return moved;
 }
 
-/* FUN_00424940 (thiscall, pops 8): the point (px, py) in the channel's rectangle (x ≤ px < x + w, y ≤ py < y + h: the
+/* FUN_00424940 / YSF_0040be40 (thiscall, pops 8): the point (px, py) in the channel's rectangle (x ≤ px < x + w, y ≤ py < y + h: the
  * ints as floats, the far edges unrounded sums); fit mode 2 maps px from the screen into the 4:3 area first (truncated:
  * _ftol), fit mode 2 on y takes the corner's y through the y fit */
 int rs_channel_hit(const rchannel *c, int32_t px, int32_t py)
@@ -446,7 +452,7 @@ void rs_channel_uv(rchannel *c, float u0, float v0, float u1, float v1)
     c->v1 = v1;
 }
 
-/* FUN_004245d0 (thiscall): a channel's defaults — off-screen at (1280, 960) 1 × 1, white, the full
+/* FUN_004245d0 / YSF_0040b420 (thiscall): a channel's defaults — off-screen at (1280, 960) 1 × 1, white, the full
  * texture, no texture, render mode 1, no text; the rest (fade speed, the text line, the fit modes) is
  * left as it was */
 rchannel *rs_channel_reset(rchannel *c)
@@ -485,7 +491,7 @@ uint32_t rs_channel_mode(rchannel *c, uint32_t mode) { return c->mode = mode; }
 
 static HFONT s_channel_fonts[2];
 HFONT *g_rs_channel_fonts = s_channel_fonts;
-/* FUN_004248c0 (thiscall): show `str` as the channel's text line in `color` — the line cleared, then
+/* FUN_004248c0 / YSF_0040ba80 (thiscall): show `str` as the channel's text line in `color` — the line cleared, then
  * 4 pixels between lines, the channels' two fonts, all of it revealed, the texture cleared first; the
  * layout cache only when the colour is the line's previous one. Returns the line (memset's EAX). */
 rtextline *rs_channel_text(rchannel *c, const char *str, uint32_t color)
@@ -504,7 +510,6 @@ rtextline *rs_channel_text(rchannel *c, const char *str, uint32_t color)
     return &c->line;
 }
 
-#endif
 /* FUN_004e5480 / YSF_005235f0 (Felghana: no unscaled mode, anchor_y 0): a screen quad's four vertices (strip order x0y0, x1y0, x0y1, x1y1) from the rectangle
  * {x, y, w, h} and the texture rectangle {u, v, du, dv} — mapped to the backbuffer, then either put back
  * unscaled (a fit mode of 573 on either axis) or fitted on each anchored axis from the unscaled values */

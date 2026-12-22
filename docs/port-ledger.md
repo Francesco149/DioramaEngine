@@ -290,7 +290,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4243f0` | `sh_panel_4243F0` | 100 | game | `sh_panel` | src/rshop.c, src/rshop.h |
 | `0x424460` | `Obj424460__GetVec4_424460` | 42 | game | `sh_panel_rect` | src/gshopu.c, src/gshopu.h |
 | `0x424490` | `T424490__Init_424490` | 83 | game | `sh_panel_ctor` | src/gminit.c, src/gminit.h |
-| `0x424500` | `sub_424500` | 173 | game | `sh_chantext_init` | src/gshopu.c, src/gshopu.h |
+| `0x424500` | `sub_424500` | 173 | game | `sh_chantext_init` | src/gshopu.c, src/gshopu.h, src/ysf/sprite.c |
 | `0x4245b0` | `ChannelCleanup_4245B0` | 31 | game | `chan_text_free` | src/gdtor.c, src/gdtor.h |
 | `0x4245d0` | `rs_channel_reset_4245D0` | 92 | game | `rs_channel_reset` | src/rsprite.c, src/rsprite.h |
 | `0x424630` | `rs_channel_rect_424630` | 62 | game | `rs_channel_rect` | src/rsprite.c, src/rsprite.h |
@@ -311,7 +311,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x424a80` | `rs_select_cached_424A80` | 22 | game | `rs_select_cached` | src/rstate.c, src/rstate.h |
 | `0x424aa0` | `rs_set_texture_424AA0` | 46 | game | `rs_set_texture` | src/rstate.c, src/rstate.h |
 | `0x424ae0` | `j_Obj4DF270__Release_4DF270` | 5 | game |  | src/gdtor.c, src/gdtor.h |
-| `0x424af0` | `sub_424AF0` | 927 | game | `sh_sprite_load` | src/gshopu.c, src/gshopu.h |
+| `0x424af0` | `sub_424AF0` | 927 | game | `sh_sprite_load` | src/gshopu.c, src/gshopu.h, src/ysf/sprite.c |
 | `0x424eb0` | `StopAllChannels_424EB0` | 38 | game | `sprite_tex_free` | src/gdtor.c, src/gdtor.h |
 | `0x424ee0` | `ChannelQuad_424ee0` | 1478 | game | `rs_channel_step` | src/rsprite.c, src/rsprite.h |
 | `0x425500` | `rs_channel_draw_425500` | 1050 | game | `rs_channel_draw` | src/rsprite.c, src/rsprite.h |
