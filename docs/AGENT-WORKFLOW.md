@@ -112,11 +112,8 @@ REPORT
 Changed paths; tests/results; artifacts; unresolved evidence. Short and factual.
 ```
 
-Every packet also carries the **call budget** (2026-11-28, owner): a subagent's prompt cache lives ~5 minutes, so no
-tool call may block longer than ~4 — a longer one makes the next turn re-read the whole context uncached. Long
-commands go through `tools/job run -- CMD…` (detached; streams up to 150 s, then `PENDING`, exit 75) and
-`tools/job wait ID`; `rd` does this by itself (`rd wait ID`). Never `sleep` to wait, never a Bash `run_in_background`, never end a turn to wait (an
-idle subagent loses its cache).
+Long commands in a packet go through `tools/job run -- CMD…` (detached; streams up to 110 s, then `PENDING`, exit 75)
+and `tools/job wait ID`; `rd` does this by itself (`rd wait ID`). No `sleep` to wait.
 
 For parity-exact work, add:
 
@@ -139,7 +136,7 @@ Compare values and order, not only counts.
 8. Re-run the decisive value-level gate personally.
 9. Adjudicate any residual; send a narrower follow-up or take over.
 10. Integrate documentation/status through authoritative mechanisms.
-11. Commit one logical unit; never push without explicit instruction.
+11. Commit one logical unit.
 
 Worker self-assessment is not evidence. Binary commands, artifacts, hashes, and
 file:line facts are evidence.
@@ -197,7 +194,7 @@ delegate unless the active orchestration environment explicitly supports and req
 ## 8. File and repository discipline
 
 - Preserve unrelated user changes; never sweep with `git add -A`.
-- Workers never commit or push. Root commits only the requested logical unit.
+- Workers never commit or push; the orchestrator commits.
 - Never modify or commit `vendor/`, local game assets, saves, retail frames/audio, or
   generated licensed artifacts.
 - Do not modify `C:\de-ida\*.i64` by hand; regenerate through `tools/ida/ida.py`.
@@ -248,16 +245,14 @@ If unset, it leaves attribution untouched. Human-only and environments without a
 AI identity require no opt-out. Never amend/rebase or bypass hooks without explicit
 authorization.
 
-## 12. Stop and report
+## 12. Return to R3, report
 
-Stop at a natural boundary when:
+A work package goes back to R3 when:
 
 - an R3 decision is required;
 - retail evidence contradicts a locked task packet;
 - exact acceptance fails after localization;
-- a risky/destructive/external action needs new authority;
-- a work package or subsystem milestone is complete;
-- the next work is a materially new scope.
+- a risky, destructive or external action needs new authority.
 
 Report outcome first, then changed paths, verification, remaining risks, and the next
 stable work-package ID.
