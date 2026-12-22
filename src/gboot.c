@@ -133,6 +133,7 @@ static void *op_new(uint32_t n) { return malloc(n); }
 static void op_delete(void *p) { free(p); }
 static void too_long(void) { abort(); }
 static void no_touch(uint32_t pages) { (void)pages; }
+#endif
 static HRESULT di_enum(IDirectInput8A *di, DWORD cls, LPDIENUMDEVICESCALLBACKA cb, void *ref, DWORD fl)
 {
     return IDirectInput8_EnumDevices(di, cls, cb, ref, fl);
@@ -150,6 +151,7 @@ static HRESULT dev_objs(IDirectInputDevice8A *d, LPDIENUMDEVICEOBJECTSCALLBACKA 
     return IDirectInputDevice8_EnumObjects(d, cb, ref, fl);
 }
 static HRESULT dev_acquire(IDirectInputDevice8A *d) { return IDirectInputDevice8_Acquire(d); }
+#ifndef DE_GAME_YSF
 static BOOL WINAPI ver_ex(OSVERSIONINFOA *vi) { return GetVersionExA(vi); }
 #ifdef DIORAMA_RHOST
 static BOOL WINAPI ime_off(DWORD tid) { (void)tid; return FALSE; }   /* rh_gboot.inc binds retail's import */
@@ -362,8 +364,14 @@ void exe_dir_cwd(void)
 }
 
 #else
+#include "ysf/sysboot.h"
 gboot_refs g_gboot;
-gboot_calls g_gboot_calls;
+gboot_calls g_gboot_calls = {             /* Felghana: the COM calls; the registry binds the rest */
+    .pad_enum = di_enum, .pad_format = dev_format, .pad_coop = dev_coop, .pad_caps = dev_caps, .pad_prop = dev_prop,
+    .pad_objs = dev_objs, .pad_ff = pad_fx_create, .pad_acquire = dev_acquire, .pad_create = di_dev, .pad_range = dev_prop,
+    .mouse_create = di_dev, .mouse_coop = dev_coop, .mouse_format = dev_format, .mouse_prop = dev_prop, .mouse_acquire = dev_acquire,
+    .kbd_create = di_dev, .kbd_format = dev_format, .kbd_coop = dev_coop, .kbd_acquire = dev_acquire,
+};
 #endif
 
 /* FUN_004d6ff0 / YSF_005130b0: how much wider ([0]: than 4:3, [2]: than 2:1) / taller ([1]: than 4:3, [3]: than 1:2) the backbuffer is
@@ -413,10 +421,11 @@ int32_t make_dirs(const char *path)
 #ifndef DE_GAME_YSF
 /* FUN_004456f0 (a dword store: gframe.h's flags) */
 void scene_flag_set(void) { *g_gframe.flags = 1; }
+#endif
 
 /* ================= the engine start-up 0x4cff00's ================= */
 
-/* FUN_004cf230: with the engine's window — the client origin zeroed, the backbuffer's half size (unsigned shr); windowed:
+/* FUN_004cf230 / YSF_0050efb0 (EDX hwnd): with the engine's window — the client origin zeroed, the backbuffer's half size (unsigned shr); windowed:
  * the origin in screen pixels (a minimized window's −32000 replaced by the saved position), clamped to 0..size − 1 and
  * saved */
 void window_origin(HWND hwnd)
@@ -460,6 +469,7 @@ void window_origin(HWND hwnd)
     g_gboot.win_pos[1] = y;
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: src/ysf/sysboot.c */
 /* FUN_004d0670: DirectInput8 (its failure returned), then the devices asked for and not yet made — mouse, pad, keyboard
  * (their results unread); 0 */
 HRESULT dinput_init(HINSTANCE hinst, HWND hwnd, uint32_t devices)
@@ -472,7 +482,9 @@ HRESULT dinput_init(HINSTANCE hinst, HWND hwnd, uint32_t devices)
     return 0;
 }
 
-/* FUN_004d0420 (EnumDevices' callback): the pad created from the instance (into rinput's pad 0x5dae24 — a later hit
+#endif
+
+/* FUN_004d0420 / YSF_0050eaa0 (EnumDevices' callback): the pad created from the instance (into rinput's pad 0x5dae24 — a later hit
  * overwrites it, unreleased); failed: continue; else count it and stop at the wanted one */
 BOOL CALLBACK pad_enum_dev(LPCDIDEVICEINSTANCEA d, LPVOID ref)
 {
@@ -482,7 +494,7 @@ BOOL CALLBACK pad_enum_dev(LPCDIDEVICEINSTANCEA d, LPVOID ref)
     return *g_gboot.pad_want != n;
 }
 
-/* FUN_004d0490 (EnumObjects' callback): a force-feedback actuator counted (ref); an axis ranged −1024..1024 by its id */
+/* FUN_004d0490 / YSF_0050eaf0 (EnumObjects' callback): a force-feedback actuator counted (ref); an axis ranged −1024..1024 by its id */
 BOOL CALLBACK pad_enum_axis(LPCDIDEVICEOBJECTINSTANCEA o, LPVOID ref)
 {
     if (o->dwFlags & DIDOI_FFACTUATOR) ++*(uint32_t *)ref;
@@ -499,11 +511,10 @@ BOOL CALLBACK pad_enum_axis(LPCDIDEVICEOBJECTINSTANCEA o, LPVOID ref)
     return TRUE;
 }
 
-/* FUN_004d0500: the pad — the attached game controllers enumerated (one pass) until one is made; its data format and
+/* FUN_004d0500 / YSF_0050eb60: the pad — the attached game controllers enumerated (one pass) until one is made; its data format and
  * exclusive foreground mode (failures: E_FAIL), the caps, the auto-centre off, the axes ranged and the actuators counted (at
  * most 2); found on the first pass: the force-feedback effects, then Acquire */
-#endif
-/* FUN_004eda50 / YSF_00527000 (Felghana: ESI, kind 0 folded in): a rumble record's effect description — the directions +0x4C / +0x50 0, the axes +0x54 /
+/* FUN_004eda50 / YSF_00527000 (thiscall, retn 4; Felghana: ESI, `kind` 0 only): a rumble record's effect description — the directions +0x4C / +0x50 0, the axes +0x54 /
  * +0x58 = 0 / 4 (DIJOFS_X / _Y), the constant force +0x5C 0, the periodic +0x60..+0x6C 0; DIEFFECT at +0x14 (memset 0x38):
  * 0x38 bytes, flags 0x12 (CARTESIAN | OBJECTOFFSETS), 500,000 µs, period 0, gain 10,000, no trigger (−1), the actuator axes
  * (0x5dade0), the axes / directions; `kind` 0: the periodic's 16 bytes, 1: the constant force's 4 (else none) */
@@ -550,7 +561,11 @@ int32_t pad_fx_create(void)
     IDirectInputDevice8A *const *pad = (IDirectInputDevice8A *const *)g_rinput.pad;
     HRESULT r = 0;
     for (uint32_t k = 0; k < 6; k++) {
+#ifndef DE_GAME_YSF
         gpad_fx *f = &g_gdamage.pad_fx[k];
+#else
+        gpad_fx *f = &g_ysys.pad_fx[k];                                         /* (gdamage.c is not in its build) */
+#endif
         uint32_t *d = (uint32_t *)(void *)f;
         pad_fx_desc(f, 0);                                                      /* 0x4edbf5 */
         d[0x1c / 4] = s_pad_fx_tab[2 * k + 1];
@@ -562,7 +577,6 @@ int32_t pad_fx_create(void)
     return r;
 }
 
-#ifndef DE_GAME_YSF
 int32_t pad_open(HWND hwnd)
 {
     const gboot_calls *c = &g_gboot_calls;
@@ -595,7 +609,7 @@ int32_t pad_open(HWND hwnd)
     return 0;
 }
 
-/* FUN_004d02f0: the mouse — created, cooperative (exclusive: 5, else 6 — foreground), DIMOUSESTATE, absolute axes; each
+/* FUN_004d02f0 / YSF_0050e970: the mouse — created, cooperative (exclusive: 5, else 6 — foreground), DIMOUSESTATE, absolute axes; each
  * failure's HRESULT returned, but the axis mode's failure returns 0 (unacquired); else Acquire and the axis mode's result */
 int32_t mouse_open(HWND hwnd, uint8_t exclusive)
 {
@@ -619,7 +633,7 @@ int32_t mouse_open(HWND hwnd, uint8_t exclusive)
     return hr;
 }
 
-/* FUN_004d03b0: the keyboard — created, its 256-byte format, cooperative (as the mouse's), Acquire; a failure E_FAIL */
+/* FUN_004d03b0 / YSF_0050ea30: the keyboard — created, its 256-byte format, cooperative (as the mouse's), Acquire; a failure E_FAIL */
 int32_t kbd_open(HWND hwnd, uint8_t exclusive)
 {
     const gboot_calls *c = &g_gboot_calls;
@@ -632,7 +646,6 @@ int32_t kbd_open(HWND hwnd, uint8_t exclusive)
     return 0;
 }
 
-#endif
 /* FUN_004d3e60 / YSF_0050d8d0: the key config, the mouse / stick modes, the window, the swapped buttons, the double tap, 0x5db124, the
  * stick's dead zone, 0x5db21c (the input block's floats: fld; fadd st0; fmul 65536.0 (double); _ftol2) */
 int32_t input_config(const gb_incfg *cfg, uint8_t windowed, HWND hwnd)
@@ -713,8 +726,7 @@ int32_t rc_init(const uint32_t caps[2])
     return 0;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004cfae0: the frame quantum at the refresh rate when fullscreen with WaitVSync and a RefreshRate */
+/* FUN_004cfae0 / YSF_0050fce0 (0x4dcec0 inside): the frame quantum at the refresh rate when fullscreen with WaitVSync and a RefreshRate */
 void frame_quantum(uint8_t windowed)
 {
     uint8_t on = 0;
@@ -738,6 +750,7 @@ void pacer_quantum(uint32_t hz, uint8_t on)
     g_pacer->quantum = f32(60.0L / (long double)v);
 }
 
+#ifndef DE_GAME_YSF
 /* the four corners of a full-screen pre-transformed quad (x, y, z 0, rhw 1, white, u, v) */
 static void quad_corners(uint8_t *dst, float x1, float y1, float u1, float v1)
 {
@@ -860,8 +873,7 @@ int32_t glyph_init(int32_t w, int32_t h, int32_t n)
     return 0;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004cfc60: with free physical memory at least a third of the total — NT 6+ (index ≥ 0xB): the process heap compacted;
+/* FUN_004cfc60 / YSF_0050fde0: with free physical memory at least a third of the total — NT 6+ (index ≥ 0xB): the process heap compacted;
  * else a heap of (total − 32 MiB) / 4 (at most 32 MiB) touched (0x4cfc20) */
 void mem_trim(void)
 {
@@ -879,6 +891,7 @@ void mem_trim(void)
     g_gboot_calls.mem_touch(v >> 12);                                           /* 0x4cfcd6 */
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004f12e0: the list's vertex block (new[] of 24 × n bytes) and its capacity n / 3 triangles */
 void trilist_alloc(rtrilist *l, uint32_t n)
 {

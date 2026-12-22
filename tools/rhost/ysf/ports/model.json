@@ -44,8 +44,6 @@
   "cbox_grown": {"va": "0x526a70", "args": ["eax", "edx", "s0", "s1"], "pops": 8},
   "cnode_decal": {"va": "0x526bb0", "args": ["ecx", "s0"], "pops": 4},
   "cbox_seg": {"va": "0x526c30", "args": ["edx", "esi", "ecx"]},
-  "pad_fx_create": {"va": "0x526fa0", "args": []},
-  "pad_fx_desc": {"va": "0x527000", "args": [], "call": "pad_fx_desc((struct gpad_fx *)f->in.esi, 0)"},
   "ang_turn": {"va": "0x5239e0", "args": ["s0", "s1", "s2"]},
   "random_bits": {"va": "0x5237e0", "args": [], "call": "random_bits(11, 21)"}
  },
@@ -108,7 +106,6 @@
   "g_gres_col_calls.cp_delete": "0x52f0b2",
   "g_gres_col_calls.cp_tree_new": "0x52fee5",
   "g_gres_col_calls.cp_root_new": "0x52fee5",
-  "g_gboot.pad_ff_axes": "0x5b6764",
   "g_gdamage.pad_fx": "0x601af0"
  },
  "calls": {

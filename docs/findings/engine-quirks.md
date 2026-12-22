@@ -957,3 +957,5 @@ bytes in one piece. Evidence: scenario `error-bgmdef-sstp` (outbox `sstp.txt`: `
 
 `rs_flush` (0x518818) writes seven F's where Ys VI (0x4dd9b0) has 0xffffffff: the fan's centre goes out with alpha 15, its rings with the quad's own. Seen in leg-03,
 frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
+- **Felghana, the rumble cue `0x50e4c0`:** when a cue was played before, the new cue's effect is started twice (once in the branch that stopped the old one, once
+  after it). **`0x50f880`:** a failed `data_us` mount writes its error text and goes on (every other failure returns).

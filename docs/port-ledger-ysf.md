@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**433 game functions / 130,622 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (10.71% of bytes); + 0 library functions; 433 with a row.
+**467 game functions / 139,189 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (11.41% of bytes); + 0 library functions; 467 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -69,7 +69,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |
 | `0x42d430` | `sub_42D430` | 91 | game | `ini`: `items_copy_back_t` | src/ginifile.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
+| `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
+| `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
 | `0x507fb0` | `file_dtor_507FB0` | 43 | game | `gfile`: `file_dtor` | src/gfile.c |
 | `0x507fe0` | `file_create_507FE0` | 120 | game | `gfile`: `file_create` | src/gfile.c |
@@ -152,10 +154,42 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50d890` | `items_copy_a_50D890` | 60 | game | `ini`: `items_copy_a` | src/ginifile.c |
 | `0x50d8d0` | `sub_50D8D0` | 147 | game | `input`: `input_config` | src/gboot.c |
 | `0x50d970` | `stick_deadzone_50D970` | 141 | game | `input`: `stick_deadzone` | src/gboot.c |
+| `0x50da00` | `stick_angle_50DA00` | 211 | game | `input`: `stick_angle` | src/rinput.c |
+| `0x50dae0` | `input_poll_50DAE0` | 2221 | game | `input`: `input_poll` | src/rinput.c |
+| `0x50e3c0` | `cursor_set_pos_50E3C0` | 250 | game | `input`: `cursor_put` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50e4c0` | `sub_50E4C0` | 134 | game | `input`: `rumble_play` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50e550` | `sub_50E550` | 97 | game | `input`: `sysvec_a_init` | src/ysf/stl.c |
+| `0x50e5c0` | `sub_50E5C0` | 114 | game | `input`: `sysvec_a_free` | src/ysf/stl.c |
+| `0x50e640` | `sub_50E640` | 97 | game | `input`: `sysvec_b_init` | src/ysf/stl.c |
+| `0x50e6b0` | `sub_50E6B0` | 114 | game | `input`: `sysvec_b_free` | src/ysf/stl.c |
+| `0x50e730` | `sub_50E730` | 70 | game | `input`: `sysvec_a_aux_free` | src/ysf/stl.c |
+| `0x50e780` | `sub_50E780` | 70 | game | `input`: `sysvec_b_aux_free` | src/ysf/stl.c |
+| `0x50e7d0` | `sub_50E7D0` | 78 | game | `input`: `sysvec_a_val_init` | src/ysf/stl.c |
+| `0x50e830` | `sub_50E830` | 78 | game | `input`: `sysvec_b_val_init` | src/ysf/stl.c |
+| `0x50e890` | `sub_50E890` | 100 | game | `input`: `sysvec_a_aux_init` | src/ysf/stl.c |
+| `0x50e900` | `sub_50E900` | 100 | game | `input`: `sysvec_b_aux_init` | src/ysf/stl.c |
+| `0x50e970` | `mouse_open_50E970` | 187 | game | `input`: `mouse_open` | src/gboot.c |
+| `0x50ea30` | `kbd_open_50EA30` | 108 | game | `input`: `kbd_open` | src/gboot.c |
+| `0x50eaa0` | `sub_50EAA0` | 67 | game | `input`: `pad_enum_dev` | src/gboot.c |
+| `0x50eaf0` | `pad_enum_axis_50EAF0` | 100 | game | `input`: `pad_enum_axis` | src/gboot.c |
+| `0x50eb60` | `sub_50EB60` | 341 | game | `input`: `pad_open` | src/gboot.c |
+| `0x50ecc0` | `dinput_init_50ECC0` | 99 | game | `input`: `dinput_devices` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50ed30` | `gqd_input_release_50ED30` | 188 | game | `input`: `gqd_input_release` | src/gquitdev.c |
 | `0x50edf0` | `input_mouse_50EDF0` | 74 | game | `input`: `input_mouse` | src/rinput.c |
 | `0x50ee40` | `input_kbd_50EE40` | 83 | game | `input`: `input_kbd` | src/rinput.c |
 | `0x50eea0` | `input_pad_50EEA0` | 132 | game | `input`: `input_pad` | src/rinput.c |
 | `0x50ef30` | `input_devices_50EF30` | 79 | game | `input`: `input_devices` | src/rinput.c |
+| `0x50ef80` | `time_init_period_50EF80` | 41 | game | `input`: `time_init_period` | src/system.c |
+| `0x50efb0` | `sub_50EFB0` | 195 | game | `input`: `window_origin` | src/gboot.c |
+| `0x50f080` | `os_identify_50F080` | 1519 | game | `input`: `os_identify` | src/system.c |
+| `0x50f670` | `system_startup_50F670` | 515 | game | `input`: `system_startup` | src/system.c |
+| `0x50f880` | `sub_50F880` | 853 | game | `input`: `subsys_start` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50fbe0` | `sub_50FBE0` | 253 | game | `input`: `subsys_stop` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50fce0` | `sub_50FCE0` | 89 | game | `input`: `frame_quantum` | src/gboot.c |
+| `0x50fd40` | `_NewHandler_50FD40` | 55 | game | `input`: `new_handler` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50fd80` | `sys_handlers_50FD80` | 21 | game | `input`: `sys_handlers` | src/system.c |
+| `0x50fda0` | `sub_50FDA0` | 58 | game | `input`: `heap_touch` | src/ysf/sysboot.c, src/ysf/sysboot.h |
+| `0x50fde0` | `mem_trim_50FDE0` | 126 | game | `input`: `mem_trim` | src/gboot.c |
 | `0x50fe60` | `sub_50FE60` | 176 | game | `collide`: `seg_plane_dist` | src/gcast.c |
 | `0x50ff10` | `sub_50FF10` | 192 | game | `collide`: `seg_plane_ray` | src/gcast.c |
 | `0x50ffd0` | `sub_50FFD0` | 149 | game | `collide`: `seg_plane_project` | src/gcast.c |
@@ -383,8 +417,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x526a70` | `cbox_grown_526A70` | 305 | game | `model`: `cbox_grown` | src/gshadow.c |
 | `0x526bb0` | `cnode_decal_526BB0` | 125 | game | `model`: `cnode_decal` | src/gshadow.c |
 | `0x526c30` | `cbox_seg_526C30` | 880 | game | `model`: `cbox_seg` | src/gcast.c |
-| `0x526fa0` | `pad_fx_create_526FA0` | 87 | game | `model`: `pad_fx_create` | src/gboot.c |
-| `0x527000` | `sub_527000` | 130 | game | `model`: `pad_fx_desc` | src/gboot.c |
+| `0x526fa0` | `pad_fx_create_526FA0` | 87 | game | `input`: `pad_fx_create` | src/gboot.c |
+| `0x527000` | `sub_527000` | 130 | game | `input`: `pad_fx_desc` | src/gboot.c |
 | `0x527090` | `cpu_has_cpuid_527090` | 45 | game | `gcpu`: `cpu_has_cpuid` | src/gcpu.c |
 | `0x5270c0` | `cpu_cpuid_5270C0` | 26 | game | `gcpu`: `cpu_cpuid` | src/gcpu.c |
 | `0x5270e0` | `cpu_detect_5270E0` | 692 | game | `gcpu`: `cpu_detect` | src/gcpu.c |

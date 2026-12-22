@@ -41,10 +41,11 @@ void *stl_move(void *d, uint32_t dn, const void *s, uint32_t n)
  * container's max_size) */
 void *stl_alloc4(uint32_t n) { return C.op_new(4 * n); }                         /* 0x4098ae */
 
-/* YSF_0040a220 (YSF_00409780: of the static vector): a container's proxy deleted */
+/* YSF_0040a220 (YSF_00409780: of the static vector; YSF_0050e730, YSF_0050e780: of 0x601ac0, 0x601ad8): a container's proxy deleted */
 void stl_aux_free(void **v) { C.op_delete(*v); }                                 /* 0x40a24f, 0x4097ae */
 
-/* YSF_00409830 (YSF_004097d0: the same through _Vector_val's constructor): the static vector's proxy */
+/* YSF_00409830 (YSF_004097d0: the same through _Vector_val's constructor; YSF_0050e890, YSF_0050e7d0: of 0x601ac0,
+ * YSF_0050e900, YSF_0050e830: of 0x601ad8): the static vector's proxy */
 void *stl_aux_init(void *v)
 {
     void **a = C.op_new(4);                                                      /* 0x409852 */
@@ -53,7 +54,8 @@ void *stl_aux_init(void *v)
     return v;
 }
 
-/* YSF_00409700: the static vector's destructor (its constructor, YSF_00409690: items_init) */
+/* YSF_00409700 (YSF_0050e5c0, YSF_0050e6b0: 0x601ac0's, 0x601ad8's): the static vector's destructor (its constructor, YSF_00409690;
+ * YSF_0050e550, YSF_0050e640: items_init) */
 void stl_vec_free(gi_items *v)
 {
     if (v->first) C.op_delete(v->first);                                         /* 0x409731 */

@@ -27,22 +27,18 @@ static float s_dz, s_dz_scale, s_ang_tab[13];
 rinput_refs g_rinput = { &rinput_idx, rinput_slots, s_dev, &s_kbd, &s_mouse, &s_pad, &s_pad_on, s_org, &s_half_w, s_client, &s_wheel,
                          &s_swap_btn, s_bind, &s_dir_mem, &s_dz2, &s_dz, &s_dz_scale, &s_digital, s_ang_tab, &s_ang_guard,
                          &s_mouse_fixed, &s_dtap_n, &s_dtap_max, s_press_t, &s_rep_n };
-#ifndef DE_GAME_YSF   /* Felghana: the poll itself (0x50dae0, 0x50da00) not yet */
 rinput_calls g_rinput_calls = { input_devices, stick_angle };
-#endif
 
 const int8_t input_bind_base[3] = { 0, 20, 28 }, input_bind_n[3] = { 11, 8, 6 };
 const uint8_t stick_oct[8] = { 2, 3, 1, 5, 4, 0xc, 8, 0xa };
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
-#ifndef DE_GAME_YSF
-/* FUN_004d3e40: fld the float, fsin (st0 at full precision) */
+/* FUN_004d3e40 / YSF_00501960: fld the float, fsin (st0 at full precision) */
 long double input_fsin(float x) { return x87_fsin(x); }
-/* FUN_004d3e50: fld the float, fcos */
+/* FUN_004d3e50 / YSF_004a73b0: fld the float, fcos */
 long double input_fcos(float x) { return x87_fcos(x); }
 
-#endif
 /* FUN_004d0890 / YSF_0050edf0: the mouse's DIMOUSESTATE; lost or not acquired: zeroed, Acquire, once more if that succeeds */
 void input_mouse(void *buf)
 {
@@ -94,8 +90,7 @@ void input_devices(rin_dev *d)
     if (*g_rinput.mouse) input_mouse(&d->m_x);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004d3f00 (cdecl; also from 0x4352c0): the magnitude — the table root (rgoxx.h) of (x·wx)² + (y·wy)², / 1024 —, the
+/* FUN_004d3f00 / YSF_0050da00 (cdecl; also from 0x4352c0): the magnitude — the table root (rgoxx.h) of (x·wx)² + (y·wy)², / 1024 —, the
  * angle atan2(−y, x) and its octant's dir; stored mag, angle, dir in that order */
 void stick_angle(float *angle, float *mag, int32_t *dir, float x, float y, float wx, float wy)
 {
@@ -161,7 +156,7 @@ static void buttons(const rin_dev *d, const ginput *prev, uint32_t *held_out, ui
     *edge_out = edge;
 }
 
-/* FUN_004d3fe0: the slot flipped; the devices polled into the slot's block; the cursor (GetCursorPos) from the client area
+/* FUN_004d3fe0 / YSF_0050dae0: the slot flipped; the devices polled into the slot's block; the cursor (GetCursorPos) from the client area
  * to 640×480 — x stretched 368/320 about half the screen's width —, the wheel's delta taken; the mouse's buttons 0 / 1
  * swapped (SM_SWAPBUTTON); the direction from the bound keys and the arrows, opposites to the newer one; the pad (when on):
  * the left stick, under the dead zone or zero the right one, under it zero, zero the hat as (cos, −sin)·1024 — keys idle,
@@ -381,4 +376,3 @@ void *input_lag_reset(void)
     *g_rinput.rep_n = 0;
     return r;
 }
-#endif

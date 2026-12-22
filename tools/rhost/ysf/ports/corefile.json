@@ -30,13 +30,13 @@
   "g_system.scratch_owner": "0x5b67b8",
   "g_system.scratch_size": "0x5b67bc",
   "g_system.scratch_cap": "0x5b67c0",
-  "g_system.os_name": "own",
-  "g_system.period_refs": "own",
-  "g_system.tc": "own",
-  "g_system.cwd_sector": "own",
-  "g_system.bytes_per_sector": "own",
-  "g_system.drive_type": "own",
-  "g_system.corrupt": "own"
+  "g_system.os_name": "0x5b67e0",
+  "g_system.period_refs": "0x5bdb78",
+  "g_system.tc": "0x5bdb70",
+  "g_system.cwd_sector": "0x5b67a8",
+  "g_system.bytes_per_sector": "0x5b67b0",
+  "g_system.drive_type": "0x5b67ac",
+  "g_system.corrupt": "0x5c1f7f"
  },
  "calls": {
   "0x508d0c": "the error before a throw: rt_throw makes its own text"

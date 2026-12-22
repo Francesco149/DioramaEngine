@@ -9,6 +9,7 @@
 #include "sysapi.h"
 
 /* ---------------------------------------------------------------- refs / calls (port defaults: private statics) */
+#ifndef DE_GAME_YSF   /* Felghana: only what its build uses; the registry binds these */
 static void *s_arena;
 static uint32_t s_arena_n;
 static int32_t s_time_refs;
@@ -62,6 +63,11 @@ gquitdev_calls g_gquitdev_calls = {
     p_delete,
 };
 
+#else
+gquitdev_refs g_gquitdev;
+gquitdev_calls g_gquitdev_calls;
+#endif
+
 /* a COM call with no arguments (stdcall, this pushed): Release +8, Unacquire +0x20 */
 static uint32_t com0(void *o, uint32_t off)
 {
@@ -70,6 +76,7 @@ static uint32_t com0(void *o, uint32_t off)
 }
 
 /* ---------------------------------------------------------------- the teardown */
+#ifndef DE_GAME_YSF   /* Felghana: src/ysf/sysboot.c */
 /* FUN_004cfa60: the sound 0x4d57b0, DirectSound 0x4d5d40, the scratch buffers 0x4eca30, 0x4c50f0, the vertex streams 0x4d9060,
  * the resource cache 0x4dc880, 0x4d3b20, DirectInput 0x4d0770, Direct3D 0x4d80b0; 0x5dab94 = 0; the arena (VirtualFree
  * MEM_RELEASE, then 0); a timeBeginPeriod reference dropped (> 0 only), timeEndPeriod(wPeriodMin) when it reaches 0.
@@ -140,6 +147,7 @@ void gqd_sound_cleanup(void)
     }
 }
 
+#endif
 /* FUN_004edd70 (thiscall, retn 4): no handle → −1. Else the quit request (flags | 1); with the handle (still) the suspend
  * request cleared (flags & ~2) and ResumeThread; WaitForSingleObject(ms), CloseHandle; handle, +8, +0xC zeroed; the wait's */
 DWORD gqd_thread_stop(gm_thread *t, DWORD ms)
@@ -159,6 +167,7 @@ DWORD gqd_thread_stop(gm_thread *t, DWORD ms)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004eddd0 (thiscall): 0x4edd70(INFINITE) */
 DWORD gqd_thread_stop_inf(gm_thread *t) { return gqd_thread_stop(t, INFINITE); }
 
@@ -231,6 +240,7 @@ uint32_t gqd_eaxl_dtor(gm_eaxl *x)
     return r;
 }
 
+#endif
 /* FUN_004d5c40 (thiscall): +4 released (0) */
 uint32_t gqd_eax_release(gqd_eaxi *x)
 {
@@ -242,6 +252,7 @@ uint32_t gqd_eax_release(gqd_eaxi *x)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004eca30: the buffers 0x5e6b34 then 0x5e6b30 delete[]'d (0) */
 void gqd_bufs_free(void)
 {
@@ -324,7 +335,8 @@ void gqd_rc_list_dtor(rc_list *l)
     g_gquitdev_calls.op_delete(aux);
 }
 
-/* FUN_004d0770: the device 0x5dae24 (with it: Unacquire, the six pads' devices [5] .. [0] released (0), itself released
+#endif
+/* FUN_004d0770 / YSF_0050ed30: the device 0x5dae24 (with it: Unacquire, the six pads' devices [5] .. [0] released (0), itself released
  * (0)); 0x5dae18 and 0x5dae14 each Unacquire'd and released (0); the IDirectInput8 0x5dae1c released (0) */
 uint32_t gqd_input_release(void)
 {
@@ -361,6 +373,7 @@ uint32_t gqd_input_release(void)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004d80b0: the shaders released (0x4ef650), 0x5d95c0 = −1, the device and the IDirect3D9 released (0) */
 uint32_t gqd_d3d_release(void)
 {
@@ -457,3 +470,4 @@ void gqd_voice_dtor(gs_voice *v)
 
 /* FUN_004d3440 (thiscall): a jmp to 0x4d30f0 (the VFS's release) */
 void gqd_vfs_release(nnk_vfs *v) { nnk_release(v); }
+#endif

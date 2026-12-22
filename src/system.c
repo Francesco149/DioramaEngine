@@ -55,14 +55,14 @@ static int32_t no_nh_mode(int32_t m) { (void)m; return 0; }
 system_calls g_system_calls = { GetVersionExA, (UINT (WINAPI *)(void *, UINT))timeGetDevCaps, timeBeginPeriod, p_srand, no_nh_set, NULL,
                                 no_nh_mode, GetDiskFreeSpaceA, GetModuleFileNameA, GetDiskFreeSpaceA, GetDriveTypeA, VirtualAlloc };
 
-/* FUN_004cfc00: _set_new_handler(0x4cfbb0), the CRT's mode 1 (0x4fccfe) */
+/* FUN_004cfc00 / YSF_0050fd80: _set_new_handler(0x4cfbb0), the CRT's mode 1 (0x4fccfe) */
 void sys_handlers(void)
 {
     g_system_calls.nh_set(g_system_calls.nh_fn);
     g_system_calls.nh_mode(1);
 }
 
-/* FUN_004cf300: an OS index from GetVersionExA (NT 5+: by MINOR version only — an unmanifested
+/* FUN_004cf300 / YSF_0050f080: an OS index from GetVersionExA (NT 5+: by MINOR version only — an unmanifested
  * exe sees 6.2 on Windows 8+ ⇒ ".Net Server 2003 Family", index 16) and the display name */
 void os_identify(void)
 {
@@ -109,7 +109,7 @@ void os_identify(void)
     snprintf(g_system.os_name, 400, "Microsoft Windows %s%s", buf, tail);
 }
 
-/* FUN_004cf1e0 (refcounted with the shutdown in 0x4cfa60): the timer period at its minimum, once */
+/* FUN_004cf1e0 / YSF_0050ef80 (refcounted with the shutdown in 0x4cfa60): the timer period at its minimum, once */
 void time_init_period(void)
 {
     if (!*g_system.period_refs) {
@@ -119,7 +119,7 @@ void time_init_period(void)
     }
 }
 
-/* FUN_004cfcf0: system startup — the CPU (0x4ed790), the OS (Unsupported below index 8: RuntimeError line 241), the timer
+/* FUN_004cfcf0 / YSF_0050f670 (the scratch block's size 0xa00000 folded in): system startup — the CPU (0x4ed790), the OS (Unsupported below index 8: RuntimeError line 241), the timer
  * period, the CRT's rand seeded and the game's RNG stepped (timeGetTime each), the CRT handlers (0x4cfc00), the disk's
  * sector size (the current drive's into 0x5dab80; the exe's "X:\" root: its size into 0x5dab88 and its drive type),
  * the scratch block (VirtualAlloc MEM_COMMIT), the corrupt-executable flag (line 310) */
