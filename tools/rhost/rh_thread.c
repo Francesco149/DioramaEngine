@@ -232,7 +232,7 @@ void rh_thread_install(void)
     iat_override("ExitThread", my_ExitThread);
     iat_override("SuspendThread", my_SuspendThread);
     iat_override("ResumeThread", my_ResumeThread);
-    iat_override("TerminateThread", my_TerminateThread);
+    iat_override_ed("TerminateThread", my_TerminateThread);
     iat_override("WaitForSingleObject", my_WaitForSingleObject);
     iat_override("SetThreadPriority", my_SetThreadPriority);
     iat_override("SetThreadAffinityMask", my_SetThreadAffinityMask);
@@ -246,8 +246,8 @@ void rh_thread_install(void)
         iat_override("GetCurrentThreadId", my_GetCurrentThreadId);
         iat_override("GetCurrentProcessId", my_GetCurrentProcessId);
     }
-    iat_override("timeSetEvent", my_timeSetEvent);
-    iat_override("timeKillEvent", my_timeKillEvent);
+    iat_override_ed("timeSetEvent", my_timeSetEvent);
+    iat_override_ed("timeKillEvent", my_timeKillEvent);
 }
 
 /* rh_snap.c: the fibers' bookkeeping and timers are blocks; each live fiber's committed stack is a stack span, and its

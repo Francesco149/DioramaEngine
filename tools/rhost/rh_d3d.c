@@ -43,7 +43,7 @@ static void real_params(const D3DPRESENT_PARAMETERS *in, D3DPRESENT_PARAMETERS *
     if (O.live) return;   /* the product: exactly what retail asked for (vsync, fullscreen) */
     if (!O.realtime) out->PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     if (!out->Windowed) {   /* rhost never takes the display; retail runs windowed from its ini */
-        rh_log("d3d: retail asked for FULLSCREEN — forced windowed (fix the run's ys6_win.ini)\n");
+        rh_log("d3d: retail asked for FULLSCREEN — forced windowed (fix the run's " ED_INI ")\n");
         out->Windowed = TRUE; out->FullScreen_RefreshRateInHz = 0;
     }
 }

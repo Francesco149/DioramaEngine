@@ -18,7 +18,9 @@
  *           save ret/esp; copy [esp+4..+68) → SYS_TOP-64; push post; esp = sys; jmp target
  *   post:   ecx = esp - esp_at_call (4 + callee pops); esp = retail_esp + ecx; jmp saved ret */
 #include "rhost.h"
+#ifndef DE_GAME_YSF
 #include "gactor.h"
+#endif
 
 static volatile uint32_t g_jmp, g_main_tid;
 static uint8_t *g_code, *g_post;
@@ -198,9 +200,7 @@ void rh_scrub_census(void)
  * point's call sites get a thunk: the return address is swapped for a shared post stub, which
  * moves to the system stack, zeroes every dirty page below retail's ESP (deep scan: stops after
  * 8 clean pages), and returns with the callee's eax/edx. */
-static const uint32_t SCRUB_AFTER_DX9[] = {
-    0x425940, 0x425a10, 0x425a60, 0x425ab0, 0x425d70, 0x425e00, 0x426770,   /* Object_425A10 entry points */
-    0 };
+static const uint32_t SCRUB_AFTER[] = ED_SCRUB_AFTER;
 static volatile uint32_t g_adepth, g_aret[64], g_asv_eax, g_asv_edx, g_asv_esp;
 static uint8_t *g_apost;
 static long g_after_calls, g_gate_calls;
@@ -286,7 +286,7 @@ static void *after_thunk(uint32_t target)
 }
 void rh_scrub_after_install(void)
 {
-    if (!O.scrub_kb || strcmp(g_ed->tag, "dx9")) return;
+    if (!O.scrub_kb || strcmp(g_ed->tag, ED_TAG)) return;
     if (!g_code) {
         g_code = VirtualAlloc((void *)(uintptr_t)CODE_LO, 0x40000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
         if (g_code != (uint8_t *)(uintptr_t)CODE_LO) rh_fatal("rh_scrub: cannot map thunks at %08x", CODE_LO);
@@ -294,7 +294,7 @@ void rh_scrub_after_install(void)
     }
     build_after_post();
     int sites = 0, n = 0;
-    for (const uint32_t *v = SCRUB_AFTER_DX9; *v; v++, n++) sites += redirect_calls(*v, after_thunk(*v));
+    for (const uint32_t *v = SCRUB_AFTER; *v; v++, n++) sites += redirect_calls(*v, after_thunk(*v));
     rh_log("scrub: %d retail entry points scrub retail's dead stack on return (%d call sites)\n", n, sites);
 }
 long rh_scrub_after_calls(void) { return g_after_calls; }
@@ -307,6 +307,9 @@ long rh_scrub_after_calls(void) { return g_after_calls; }
  * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
  * is replaced whole. Stubs live in their own fixed range (scrub_code; hooks install first, so a stub's final jmp may
  * reach a hook's stub). */
+#ifdef DE_GAME_YSF   /* the sites belong to Ys VI's port (its gates): Felghana's come with its own glue */
+void rh_scrub_before_install(void) {}
+#else
 typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call; 2: a virtual
                                                                * delete `mov r,[r+4]; push 1; call r` (va: the call); 3: a
                                                                * virtual call `lea ecx,[r+r]; mov eax,[edx]; call eax` (va:
@@ -657,6 +660,7 @@ void rh_scrub_before_install(void)
     for (const uint32_t *v = AS1_SITES; *v; v++) { const scrub_site t = { *v, *(const uint8_t *)(uintptr_t)*v == 0xE9 ? 6 : 0 }; n += scrub_before_site(&t); }
     rh_log("scrub: %d retail call sites zero the dead stack before the call (retail call gates)\n", n);
 }
+#endif
 /* our own host code on the retail stack (pre_flip: logging, dumps, shots — msvcrt heap
  * pointers, system calls) leaves garbage too: zero below the caller's frame */
 void __attribute__((noinline)) rh_scrub_here(void)

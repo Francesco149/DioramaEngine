@@ -106,7 +106,7 @@ static HANDLE WINAPI h_CreateFileMappingA(HANDLE f, LPSECURITY_ATTRIBUTES sa, DW
     char nm[96];
     if (name) snprintf(nm, sizeof nm, "%s-rhost%lu", name, (unsigned long)GetCurrentProcessId());
     HANDLE r = CreateFileMappingA(real_of(f), sa, prot, hi, lo, name ? nm : NULL);
-    if (name && !strcmp(name, "ys6_win_share")) g_share = r;
+    if (name && !strcmp(name, ED_SHARE)) g_share = r;
     return fake_of(r);
 }
 

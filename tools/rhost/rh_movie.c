@@ -15,7 +15,7 @@
 #define AMMSF_NOCLOCK_ 0x4u
 /* CLSID_AMMultiMediaStream {49C47CE5-9BA4-11D0-8212-00C04FC32C45} / IID_IDirectDrawMediaStream {F4104FCE-9A70-11D0-8FDE-
  * 00C04FD9189D}: read from retail's .rdata (src/retail_data.h's rule: no retail bytes in our binaries) */
-#define CLSID_AMMultiMediaStream_ (*(const GUID *)(uintptr_t)0x54a8dcu)
+#define CLSID_AMMultiMediaStream_ ED_CLSID_AMMultiMediaStream
 typedef HRESULT (WINAPI *cci_t)(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID *);
 typedef HRESULT (WINAPI *openfile_t)(void *, LPCWSTR, DWORD);
 static cci_t r_CoCreateInstance;
@@ -24,8 +24,8 @@ static long g_opens;
 
 /* --d3d-probe: what the real stream answers (the reference for --headless's fake movie, rh_dev_movie.c): the video
  * stream's GetFormat / GetTimePerFrame, and every sample Update's result (how many frames until MS_S_ENDOFSTREAM) */
-#define MSPID_PrimaryVideo_ (*(const GUID *)(uintptr_t)0x54bf2cu)   /* {A35FF56A-9FDA-11D0-8FDF-00C04FD9189D} */
-#define IID_IDirectDrawMediaStream_ (*(const GUID *)(uintptr_t)0x54a88cu)
+#define MSPID_PrimaryVideo_ ED_MSPID_PrimaryVideo   /* {A35FF56A-9FDA-11D0-8FDF-00C04FD9189D} */
+#define IID_IDirectDrawMediaStream_ ED_IID_IDirectDrawMediaStream
 typedef HRESULT (WINAPI *upd_t)(void *, DWORD, HANDLE, void *, DWORD_PTR);
 typedef HRESULT (WINAPI *csamp_t)(void *, void *, const RECT *, DWORD, void **);
 static upd_t r_Update; static csamp_t r_CreateSample;

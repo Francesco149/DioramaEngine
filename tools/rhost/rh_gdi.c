@@ -46,6 +46,36 @@ static void gforget(HANDLE h)
 
 static HFONT WINAPI g_CreateFontA(int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q, DWORD pf, LPCSTR f)
 { return gf(CreateFontA(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f)); }
+#ifdef DE_GAME_YSF
+/* Felghana's text font "Felghana" is a TrueType file of its own, release\im02.dt. Its init (0x42a870) deletes Release\im02.fot, has
+ * GDI write it anew (CreateScalableFontResourceA) and adds it to the SESSION's font table (AddFontResourceA). Here the .fot goes
+ * to the run dir and the font is added to this process only, from the .dt itself: nothing is written to the game dir, parallel
+ * runs share nothing. Without it retail falls back to MS Gothic / Verdana. */
+static char g_fot[MAX_PATH], g_ttf[MAX_PATH];
+static BOOL WINAPI g_CreateScalableFontResourceA(DWORD hidden, LPCSTR fot, LPCSTR ttf, LPCSTR path)
+{
+    char fb[MAX_PATH], tb[MAX_PATH], tf[MAX_PATH];
+    if (path) { rh_log("gdi: CreateScalableFontResourceA with a path: not handled\n"); return FALSE; }
+    const char *f = rh_files_resolve(fot, 1, fb, sizeof fb), *t = rh_files_resolve(ttf, 0, tb, sizeof tb);
+    if (!GetFullPathNameA(t, sizeof tf, tf, NULL)) return FALSE;
+    BOOL r = CreateScalableFontResourceA(hidden, f, tf, NULL);
+    if (r) { snprintf(g_fot, sizeof g_fot, "%s", fot); snprintf(g_ttf, sizeof g_ttf, "%s", tf); }
+    rh_log("gdi: CreateScalableFontResourceA(%s, %s) = %d\n", f, tf, r);
+    return r;
+}
+static int WINAPI g_AddFontResourceA(LPCSTR fot)
+{
+    int n = g_fot[0] && !_stricmp(fot, g_fot) ? AddFontResourceExA(g_ttf, FR_PRIVATE, NULL) : 0;
+    rh_log("gdi: AddFontResourceA(%s) = %d (private to this process)\n", fot, n);
+    return n;
+}
+static HFONT WINAPI g_CreateFontW(int h, int w, int e, int o, int wt, DWORD it, DWORD un, DWORD so, DWORD cs, DWORD op, DWORD cp, DWORD q, DWORD pf, LPCWSTR f)
+{
+    HFONT r = CreateFontW(h, w, e, o, wt, it, un, so, cs, op, cp, q, pf, f);
+    rh_log("gdi: CreateFontW(%d, \"%ls\", charset %lu) = %s\n", h, f ? f : L"", (unsigned long)cs, r ? "ok" : "NULL");
+    return gf(r);
+}
+#endif
 static HBRUSH WINAPI g_CreateSolidBrush(COLORREF c) { return gf(CreateSolidBrush(c)); }
 static HDC WINAPI g_CreateCompatibleDC(HDC dc) { return gf(CreateCompatibleDC(R(dc))); }
 /* --headless (savestates): deletes are deferred to exit — a restore to before one must find the object */
@@ -72,6 +102,11 @@ static int WINAPI g_FillRect(HDC dc, const RECT *r, HBRUSH b) { return FillRect(
 void rh_gdi_install(void)
 {
     iat_try("CreateFontA", g_CreateFontA);
+#ifdef DE_GAME_YSF
+    iat_try("CreateFontW", g_CreateFontW);
+    iat_override("CreateScalableFontResourceA", g_CreateScalableFontResourceA);
+    iat_override("AddFontResourceA", g_AddFontResourceA);
+#endif
     iat_try("CreateSolidBrush", g_CreateSolidBrush);
     iat_try("CreateCompatibleDC", g_CreateCompatibleDC);
     iat_try("DeleteDC", g_DeleteDC);

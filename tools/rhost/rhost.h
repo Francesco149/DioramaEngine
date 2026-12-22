@@ -6,6 +6,7 @@
  * OpenSummoners tools/rhost (2026-10-13/14 methodology). See README.md. */
 #pragma once
 #include "retail_map.h"
+#include "ed.h"
 #include <stdarg.h>
 
 #define G32(va) (*(volatile uint32_t *)(uintptr_t)(va))

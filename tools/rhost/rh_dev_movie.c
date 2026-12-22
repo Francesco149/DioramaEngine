@@ -22,7 +22,11 @@ void rh_dev_free(void *p);
 
 typedef struct { const char *file; uint32_t eos_update; int64_t tpf; const char *cur, *des; } movie_ref_t;   /* descs: 108 bytes hex */
 static const movie_ref_t MOVIE_REF[] = {
+#ifdef DE_GAME_YSF
+#include "rh_movie_ref_ysf.h"
+#else
 #include "rh_movie_ref.h"
+#endif
     { NULL, 0, 0, NULL, NULL } };
 static void unhex(uint8_t *d, const char *h) { for (int i = 0; i < 108; i++) { unsigned v = 0; sscanf(h + 2 * i, "%2x", &v); d[i] = (uint8_t)v; } }
 
@@ -177,8 +181,8 @@ static void build(void)
 }
 /* CLSID_AMMultiMediaStream {49C47CE5-9BA4-11D0-8212-00C04FC32C45} / CLSID_FilterGraph {E436EBB3-524F-11CE-9F53-0020AF0BA770}:
  * read from retail's .rdata (src/retail_data.h's rule: no retail bytes in our binaries) */
-#define CLSID_AMMultiMediaStream_ (*(const GUID *)(uintptr_t)0x54a8dcu)
-#define CLSID_FilterGraph_ (*(const GUID *)(uintptr_t)0x54a9ccu)
+#define CLSID_AMMultiMediaStream_ ED_CLSID_AMMultiMediaStream
+#define CLSID_FilterGraph_ ED_CLSID_FilterGraph
 /* rh_movie.c's CoCreateInstance under --headless: 1 = answered here */
 int rh_dev_movie_create(REFCLSID c, void **out)
 {

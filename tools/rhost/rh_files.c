@@ -417,7 +417,7 @@ void rh_files_install(void)
     if (O.profile_here) {   /* common.ini UserProfileHere=1: the staged profile where 0x4c72b0 looks (user\<name>\) */
         WCHAR rw[MAX_PATH], from[MAX_PATH], dir[MAX_PATH], to[MAX_PATH];
         MultiByteToWideChar(CP_ACP, 0, R, -1, rw, MAX_PATH);
-        _snwprintf(from, MAX_PATH, L"%ls\\appdata\\FALCOM\\ys6_win", rw);
+        _snwprintf(from, MAX_PATH, L"%ls\\appdata\\FALCOM\\" ED_WIDE(ED_PROFILE), rw);
         _snwprintf(dir, MAX_PATH, L"%ls\\user", rw);
         _snwprintf(to, MAX_PATH, L"%ls\\%ls", dir, rh_user_w() ? rh_user_w() : L"rhost");
         if (GetFileAttributesW(from) != INVALID_FILE_ATTRIBUTES) {
@@ -460,7 +460,7 @@ void rh_files_install(void)
     iat_override("GetFileAttributesA", my_GetFileAttributesA);
     iat_override("DeleteFileA", my_DeleteFileA);
     iat_override("CreateDirectoryA", my_CreateDirectoryA);
-    iat_override("FindFirstFileA", my_FindFirstFileA);
+    iat_override_ed("FindFirstFileA", my_FindFirstFileA);
     iat_override("SHGetSpecialFolderLocation", my_SHGetSpecialFolderLocation);
     iat_override("SHGetPathFromIDListA", my_SHGetPathFromIDListA);
     /* mov eax,[esp+4]; xor eax,0x5EED1E55; ret 4 */
@@ -482,10 +482,10 @@ static void profile_here_back(void)
     MultiByteToWideChar(CP_ACP, 0, R, -1, rw, MAX_PATH);
     _snwprintf(from, MAX_PATH, L"%ls\\user\\%ls", rw, rh_user_w() ? rh_user_w() : L"rhost");
     _snwprintf(dir, MAX_PATH, L"%ls\\appdata", rw);
-    _snwprintf(to, MAX_PATH, L"%ls\\appdata\\FALCOM\\ys6_win", rw);
+    _snwprintf(to, MAX_PATH, L"%ls\\appdata\\FALCOM\\" ED_WIDE(ED_PROFILE), rw);
     if (GetFileAttributesW(from) == INVALID_FILE_ATTRIBUTES) return;
     RemoveDirectoryW(to);   /* an empty one retail made (app_init's first save path, before common.ini is read) */
-    if (GetFileAttributesW(to) != INVALID_FILE_ATTRIBUTES) { rh_log("overlay: appdata\\FALCOM\\ys6_win exists beside user\\<name>: kept both\n"); return; }
+    if (GetFileAttributesW(to) != INVALID_FILE_ATTRIBUTES) { rh_log("overlay: appdata\\FALCOM\\" ED_PROFILE " exists beside user\\<name>: kept both\n"); return; }
     CreateDirectoryW(dir, NULL);
     _snwprintf(dir, MAX_PATH, L"%ls\\appdata\\FALCOM", rw);
     CreateDirectoryW(dir, NULL);

@@ -39,8 +39,8 @@
 
 /* the device GUIDs retail passes, read from its .rdata (dinput8.lib's copies; src/retail_data.h's rule: no retail bytes in
  * our binaries): GUID_SysKeyboard {6F1D2B61-D5A0-11CF-BFC7-444553540000}, GUID_SysMouse {6F1D2B60-…} */
-#define kGUID_SysKeyboard (*(const GUID *)(uintptr_t)0x548128u)
-#define kGUID_SysMouse    (*(const GUID *)(uintptr_t)0x548118u)
+#define kGUID_SysKeyboard ED_GUID_SysKeyboard
+#define kGUID_SysMouse    ED_GUID_SysMouse
 
 typedef struct { void **vtbl; LONG refs; int kind; } fake_t;   /* kind 1 keyboard, 2 mouse */
 
@@ -141,9 +141,9 @@ static GUID pad_guid(int i, int product)
 /* the axes' / buttons' / POVs' standard GUIDs, read from retail's .rdata (dinput8.lib's copies, as the keyboard's above:
  * no retail bytes in our binaries): GUID_XAxis .. GUID_RzAxis 0x548068 [6] (X Y Z Rx Ry Rz), GUID_Button 0x5480d8,
  * GUID_POV 0x5480f8 (retail reads none of them back) */
-#define kAxisGuid ((const GUID *)(uintptr_t)0x548068u)
-#define kButtonGuid (*(const GUID *)(uintptr_t)0x5480d8u)
-#define kPovGuid (*(const GUID *)(uintptr_t)0x5480f8u)
+#define kAxisGuid ED_GUID_Axes
+#define kButtonGuid ED_GUID_Button
+#define kPovGuid ED_GUID_Pov
 static const char *const kAxisName[6] = { "X Axis", "Y Axis", "Z Axis", "X Rotation", "Y Rotation", "Z Rotation" };
 
 static HRESULT WINAPI f_QI(fake_t *s, REFIID r, void **o) { (void)r; *o = s; s->refs++; return S_OK_; }

@@ -89,10 +89,10 @@ static void **g_dsb_vt, **g_3db_vt, **g_lis_vt;
 /* IIDs retail's .rdata holds are read there (dsound.lib's copies; src/retail_data.h's rule: no retail bytes in our
  * binaries): IID_IDirectSoundBuffer {279AFA85-4981-11CE-A521-0020AF0BE560}, …3DBuffer {279AFA86-…}, …3DListener
  * {279AFA84-…} */
-#define kIID_IDirectSoundBuffer (*(const GUID *)(uintptr_t)0x548388u)
-#define kIID_IDirectSoundBuffer8 (*(const GUID *)(uintptr_t)0x548398u)   /* {6825A449-7524-4D82-920F-50E36AB3AB1E} */
-#define kIID_IDirectSound3DBuffer (*(const GUID *)(uintptr_t)0x5483c8u)
-#define kIID_IDirectSound3DListener (*(const GUID *)(uintptr_t)0x5483b8u)
+#define kIID_IDirectSoundBuffer ED_IID_IDirectSoundBuffer
+#define kIID_IDirectSoundBuffer8 ED_IID_IDirectSoundBuffer8   /* {6825A449-7524-4D82-920F-50E36AB3AB1E} */
+#define kIID_IDirectSound3DBuffer ED_IID_IDirectSound3DBuffer
+#define kIID_IDirectSound3DListener ED_IID_IDirectSound3DListener
 
 static uint32_t rate(const dsb_t *s)
 {

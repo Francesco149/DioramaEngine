@@ -43,11 +43,9 @@ uint32_t RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI, RT_IMG_HI;
 
 /* ---- editions ---- */
 static const rh_edition_t EDITIONS[] = {
-    /* tag    SizeOfImage entry       d3d        device     hwnd slots              fps_frames mt_index   mt_state */
-    { "dx9", 0x1ed000u, 0x4fc75bu, 0x5da324u, 0x5da320u, { 0x56eea4u, 0x5da328u }, 0x5e6518u, 0x5e6a9cu, 0x5e6520u },
+    ED_EDITION,   /* one per build: ed.h */
 };
 const rh_edition_t *g_ed;
-#define COOKIE_INIT 0x511b89u    /* ___security_init_cookie (dx9) */
 
 void rh_log(const char *fmt, ...)
 {
@@ -285,7 +283,7 @@ static HANDLE WINAPI my_GetStdHandle(DWORD n) { (void)n; return INVALID_HANDLE_V
 static HMODULE WINAPI my_GetModuleHandleA(LPCSTR n) { return n ? GetModuleHandleA(n) : (HMODULE)0x400000; }
 static DWORD WINAPI my_GetModuleFileNameA(HMODULE h, LPSTR buf, DWORD n)
 {
-    if (!h || h == (HMODULE)0x400000) { snprintf(buf, n, "%s\\ys6_win_dx9.exe", g_gamedir_abs); return (DWORD)strlen(buf); }
+    if (!h || h == (HMODULE)0x400000) { snprintf(buf, n, "%s\\" ED_EXE, g_gamedir_abs); return (DWORD)strlen(buf); }
     return GetModuleFileNameA(h, buf, n);
 }
 /* last in the vectored chain: log every exception nothing before it handled (retail's own SEH may still catch it) —
@@ -431,7 +429,7 @@ static BOOL WINAPI my_CreateProcessA(LPCSTR a, LPSTR c, LPSECURITY_ATTRIBUTES p,
 {
     /* the screenshot 0x430410 hands its pixels to `config.exe -s` (a separate Falcom program, through the mapping
      * "ys6_win_share") and waits for its done flag: emulated in-process (rh_handles.c rh_config_shot) */
-    if (!a && c && !strcmp(c, "config.exe -s") && rh_config_shot()) {
+    if (!a && c && !strcmp(c, ED_CONFIG_SHOT) && rh_config_shot()) {
         if (pi) { pi->hProcess = pi->hThread = NULL; pi->dwProcessId = pi->dwThreadId = 0; }
         rh_log("CreateProcessA(%s): emulated (frame %u)\n", c, g_frame);
         return TRUE;
@@ -489,7 +487,7 @@ static void cpuid_install(int reserve)
             rh_log("probe: cpuid { 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu, 0x%08xu },\n", leaves[i], a, b, c, d);
         }
     }
-    if (!reserve && (G8(0x4ece24) != 0x8B || G8(0x4ece27) != 0x0F || G8(0x4ece28) != 0xA2)) rh_fatal("cpuid helper 0x4ece20: unexpected bytes");
+    if (!reserve && (G8(ED_CPUID_FN + 4) != 0x8B || G8(ED_CPUID_FN + 7) != 0x0F || G8(ED_CPUID_FN + 8) != 0xA2)) rh_fatal("cpuid helper " ED_CPUID_S ": unexpected bytes");
     uint8_t code[96], *p = code, *loop, *miss, *jmiss, *jhit;
     uint32_t tab = 0;   /* patched below: the table's copy on the stub page */
     *p++ = 0x8B; *p++ = 0x45; *p++ = 0x0C;                         /* mov eax,[ebp+0Ch] */
@@ -524,11 +522,11 @@ static void cpuid_install(int reserve)
     uint8_t *t = rh_fixed_code(CPUID_REF, sizeof CPUID_REF);
     tab = (uint32_t)(uintptr_t)t; memcpy(tabp, &tab, 4);
     uint8_t *stub = rh_fixed_code(code, (size_t)(p - code));
-    G8(0x4ece24) = 0xE8; *(int32_t *)(uintptr_t)0x4ece25 = (int32_t)((uint32_t)(uintptr_t)stub - 0x4ece29u);
-    rh_log("cpuid: helper 0x4ece20 answers %u reference leaves\n", (unsigned)(sizeof CPUID_REF / sizeof *CPUID_REF - 1));
+    G8(ED_CPUID_FN + 4) = 0xE8; *(int32_t *)(uintptr_t)(ED_CPUID_FN + 5) = (int32_t)((uint32_t)(uintptr_t)stub - (ED_CPUID_FN + 9));
+    rh_log("cpuid: helper " ED_CPUID_S " answers %u reference leaves\n", (unsigned)(sizeof CPUID_REF / sizeof *CPUID_REF - 1));
 }
 
-static void __cdecl my_security_init_cookie(void) { G32(0x56c068) = ~G32(0x56c064); }
+static void __cdecl my_security_init_cookie(void) { G32(ED_COOKIE + 4) = ~G32(ED_COOKIE); }
 
 /* ---- window + message hermeticity ---- */
 static WNDPROC g_wndproc_orig[4]; static int g_nclass;
@@ -699,7 +697,7 @@ static BOOL WINAPI my_GetCursorPos(LPPOINT p)
 {
     const rh_mouse *m = rh_dinput_mouse();
     if (!m) { p->x = p->y = 0; return TRUE; }
-    p->x = (LONG)G32(0x5daba8) + m->x; p->y = (LONG)G32(0x5dabac) + m->y;
+    p->x = (LONG)G32(ED_CLIENT_ORG) + m->x; p->y = (LONG)G32(ED_CLIENT_ORG + 4) + m->y;
     return TRUE;
 }
 static BOOL WINAPI my_ClipCursor(const RECT *r) { (void)r; return TRUE; }
@@ -852,8 +850,12 @@ static void on_present(void)
 {
     if (g_finished) return;
     if (O.crtcheck) {   /* opt-in: retail's CRT is up (_errno 0x501280: retail's per-thread errno) */
-        crt_check_run(rh_log, O.crtcheck, (int *(*)(void))(uintptr_t)0x501280u);
+#ifdef DE_GAME_YSF
+        rh_fatal("--crtcheck: Ys VI only so far (rh_crt.c and src/crtm.c are not in Felghana's build)");
+#else
+        crt_check_run(rh_log, O.crtcheck, (int *(*)(void))(uintptr_t)ED_ERRNO);
         finish("crtcheck");
+#endif
     }
     if (g_nw) watch_arm_due();
     char t[32]; snprintf(t, sizeof t, "f%06u", g_frame);
@@ -1262,7 +1264,7 @@ int main(int argc, char **argv)
         g_cmdline[n] = 0;
         rh_log("cmdline: %s\n", g_cmdline);
     } else {
-        snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\ys6_win_dx9.exe\"", g_gamedir_abs);
+        snprintf(g_cmdline, MAX_PATH + 8, "\"%s\\" ED_EXE "\"", g_gamedir_abs);
     }
     iat_override("GetCommandLineA", my_GetCommandLineA);   /* retail's own command line, as if it were launched */
     if (O.live) {
@@ -1293,7 +1295,7 @@ int main(int argc, char **argv)
     iat_override("GetLocalTime", my_GetLocalTime);
     iat_override("GetSystemTime", my_GetSystemTime);
     iat_override("GetSystemTimeAsFileTime", my_GetSystemTimeAsFileTime);
-    iat_override("GetTimeZoneInformation", my_GetTimeZoneInformation);
+    iat_override_ed("GetTimeZoneInformation", my_GetTimeZoneInformation);
     iat_override("timeGetDevCaps", my_timeGetDevCaps);
     iat_override("timeBeginPeriod", my_timePeriod);
     iat_override("timeEndPeriod", my_timePeriod);
@@ -1317,7 +1319,7 @@ int main(int argc, char **argv)
     if (!O.live) iat_override("WaitMessage", my_WaitMessage);
     iat_override("MessageBoxA", my_MessageBoxA);
     iat_override("RegOpenKeyExA", my_RegOpenKeyExA);
-    iat_override("RegCreateKeyExA", my_RegCreateKeyExA);
+    iat_override_ed("RegCreateKeyExA", my_RegCreateKeyExA);
     iat_override("CreateProcessA", my_CreateProcessA);
     iat_override("CoCreateInstance", my_CoCreateInstance);
     iat_override("RegisterClassExA", my_RegisterClassExA);
@@ -1350,7 +1352,7 @@ int main(int argc, char **argv)
     if (O.standalone) cpuid_install(1);   /* the stub page's room only (see cpuid_install) */
     if (!O.standalone) {   /* (these patch retail's code: the standalone maps none) */
         cpuid_install(0);
-        int nc = redirect_calls(COOKIE_INIT, my_security_init_cookie);
+        int nc = redirect_calls(ED_COOKIE_INIT, my_security_init_cookie);
         rh_log("hooks: security cookie init %d site(s)\n", nc);
     }
     load_volatile();
