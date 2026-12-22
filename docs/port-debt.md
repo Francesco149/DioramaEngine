@@ -104,7 +104,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `save-difficulty-range` | simplified | `0x41cc78` | src/rmenu.c:246 | as the save list's | difficulty past 2: never |
 | c | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:164 | TextureFilter >= 9 (a hand-edited ini) makes | ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8) |
 | c | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads | a light count past the block: never |
-| c | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:181 | a lead byte last in the string makes retail | a text ending in a lone SJIS lead byte: not in the game's data |
+| c | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:180 | a lead byte last in the string makes retail | a text ending in a lone SJIS lead byte: not in the game's data |
 
 ## Decisions (hand-maintained: `docs/port-debt-notes.md`, appended by the generator)
 

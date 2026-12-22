@@ -21,3 +21,22 @@
 49d960	:1@0049d980 	retail-ub	a string that ends in a lone backslash / lead byte: retail walks past its copy's end (0x49d9c7)
 49dbc0	:1@0049dce0 	retail-ub	a string cut in the middle: the bytes after the NUL come from retail's unset local
 4dd9b0	005e6298:4@	retail-ub	the light count (0..4) past the shader tables 0x538e8c ...
+401960	:4@0040196d \S+>0 	retail-ub	no rows to unpack: eax is whatever it held (no caller reads it)
+4a9f90	:4@004a9fe2 \S+>0 	retail-ub	no burst asked for: eax is whatever it held (no caller reads it)
+40b910	:4@0040b9\S+ \S+>fffffff	retail-ub	the shop's page -1 / -2: the copied rectangles read before their start
+49d0a0	:4@0049d4e1 \S+>fffffff	retail-ub	the shop's page -1 / -2: the copied rectangles read before their start
+41d700	00572f08:4@	retail-ub	a save's difficulty (0..3) past the name table 0x530b30
+4a5f50	:4@004a6007 	value-range	a picture's height from 2^24 on: the int no longer fits a float
+403180	result r	unread	Felghana: no function of that number: retail returns the count it searched, 0 in the port; no caller reads EAX (src/gactor.c p_mot)
+40fc40	:2@0040fc62 	retail-ub	Felghana: a part's texture number 0xffff past the archive table
+423400	:4@00423461 \S+>0 	retail-ub	Felghana: a voice without a name (every caller passes its own buffer)
+4b2810	:4@004b2869 	retail-ub	Felghana: the emotion's frame past its sheet
+508060	:4@00508068 	retail-ub	Felghana: open flags no caller passes
+50ce30	:4@0050ce72 	retail-ub	Felghana: the copied vector's end before its begin
+50f670	:4@0050f7c8 	retail-ub	Felghana: the local size of its one allocation changed to 0
+51cbd0	:4@0051cc04 	retail-ub	Felghana: the light count past the shader tables
+51f7e0	00596130:4@	retail-ub	Felghana: the filter mode past its table
+522c10	00605b30:4@	retail-ub	Felghana: the light count past the shader tables
+5284e0	005923e8:4@	const	Felghana: retail's own table of display formats changed; the port has its copy
+529570	:4@005296d9 	retail-ub	Felghana: a shader's length cut: the token stream ends nowhere
+*	zi_[a-z_]+ 	library	zlib on a broken stream
