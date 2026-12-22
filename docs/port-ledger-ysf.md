@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**68 game functions / 19,444 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (1.59% of bytes); + 0 library functions; 68 with a row.
+**77 game functions / 21,697 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (1.78% of bytes); + 0 library functions; 77 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -28,7 +28,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5081f0` | `file_read_5081F0` | 252 | game | `gfile`: `file_read` | src/gfile.c |
 | `0x5082f0` | `file_write_5082F0` | 232 | game | `gfile`: `file_write` | src/gfile.c |
 | `0x5083e0` | `file_flush_5083E0` | 38 | game | `gfile`: `file_flush` | src/gfile.c |
+| `0x508410` | `ini_strncpy_mb_508410` | 81 | game | `corefile`: `ini_strncpy_mb` | src/ini.c |
+| `0x508470` | `str_prefix_nocase_508470` | 77 | game | `corefile`: `str_prefix_nocase` | src/strutil.c |
+| `0x5084c0` | `str_hexdigit_5084C0` | 25 | game | `corefile`: `str_hexdigit` | src/strutil.c |
+| `0x5084e0` | `str_parse_ints_5084E0` | 1042 | game | `corefile`: `str_parse_ints` | src/strutil.c |
+| `0x508900` | `path_dir_508900` | 86 | game | `corefile`: `path_dir` | src/gscr_scene.c |
+| `0x508960` | `path_compose_508960` | 183 | game | `corefile`: `path_compose` | src/strutil.c |
 | `0x508a20` | `path_slashes_508A20` | 64 | game | `gfile`: `path_slashes` | src/gscr_scene.c |
+| `0x508a60` | `sub_508A60` | 74 | game | `corefile`: `str_strip_blanks` | src/ysf/corefile.c, src/ysf/corefile.h |
+| `0x508ab0` | `unpack_inflate_508AB0` | 273 | game | `corefile`: `unpack_inflate` | src/unpack.c |
+| `0x508bd0` | `unpack_load_508BD0` | 412 | game | `corefile`: `unpack_load` | src/unpack.c |
 | `0x508d70` | `rect_clip_508D70` | 224 | game | `image`: `rect_clip` | src/image.c |
 | `0x508e80` | `img32_clear_508E80` | 90 | game | `image`: `img32_clear` | src/image.c |
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |

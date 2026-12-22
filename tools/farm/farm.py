@@ -30,6 +30,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HOST = os.environ.get("DE_FARM", "root@ampere")
@@ -58,7 +59,8 @@ def rsync(args, what="rsync"):
 
 
 def cap(gb, cmd):
-    return f"systemd-run --scope --quiet -p MemoryMax={gb}G -p MemorySwapMax=0 -- bash -c {shlex.quote(cmd)}"
+    # a unit name of our own: resmon (work repo, tools/resmon/rules.toml) knows de-* on ampere's GPU, not an anonymous run-p….scope
+    return f"systemd-run --scope --quiet --unit=de-rhost-{os.getpid()}-{time.time_ns() // 1000000} -p MemoryMax={gb}G -p MemorySwapMax=0 -- bash -c {shlex.quote(cmd)}"
 
 
 def wt():
