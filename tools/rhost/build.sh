@@ -39,7 +39,7 @@ fi
 if [ "$ED" = ysf ]; then   # Felghana: the core + tools/rhost/ysf/hooks.c + the port modules its registry names (ysf/ports/*.json)
     python3 "$H/ysf/portreg.py" gen "$B"
     HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace ysf/hooks rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
-              rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa rh_cpu rh_glyph rh_locale)
+              rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa rh_cpu rh_glyph rh_locale rh_perturb)
     HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type -DDE_GAME_YSF ${RHOST_CFLAGS:-} -I"$S" -I"$H" -I"$B")
     mkdir -p "$B/o"; rm -f "$B"/o/*.o
     J=$(nproc)
@@ -67,11 +67,13 @@ done
 $CC -c -o "$B/rva.o" "$B/rva.s"
 PORT_OBJS+=("$B/rva.o")
 HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace rh_hooks rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
-          rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_crt rh_sa rh_cpu rh_glyph rh_locale)
+          rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_crt rh_sa rh_cpu rh_glyph rh_locale rh_perturb)
 HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type ${RHOST_CFLAGS:-} -I"$S" -I"$H")
 LIBS=(-luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32)
-HOST_C=(); for f in "${HOST_SRC[@]}"; do HOST_C+=("$H/$f.c"); done
-$CC "${HFLAGS[@]}" "${LDF[@]}" -o "$B/rhost.exe" "${HOST_C[@]}" "${PORT_OBJS[@]}" "$DLIB" "$DLIB9" "${LIBS[@]}"
+HOST_C=(); for f in "${HOST_SRC[@]}"; do [ $f = rh_hooks ] || HOST_C+=("$H/$f.c"); done
+for k in 0 1; do $CC -std=gnu11 -O2 -DMK=$k -c -o "$B/rh_mk$k.o" "$H/rh_mark.c"; done
+# rh_hooks and the port's objects between the two marks (rh_perturb.c: their statics)
+$CC "${HFLAGS[@]}" "${LDF[@]}" -o "$B/rhost.exe" "${HOST_C[@]}" "$B/rh_mk0.o" "$H/rh_hooks.c" "${PORT_OBJS[@]}" "$B/rh_mk1.o" "$DLIB" "$DLIB9" "${LIBS[@]}"
 echo "built $B/rhost.exe"
 # ---- the product: diorama-standalone.exe (docs/plans/standalone.md step 5, tools/standalone/README.md) ----
 # The same port objects and host, every host file compiled -DRH_PRODUCT: always --standalone on the live platform

@@ -187,6 +187,7 @@ static HANDLE WINAPI my_CreateFileA(LPCSTR p, DWORD acc, DWORD share, LPSECURITY
 {
     int w = (acc & (GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA)) || disp == CREATE_ALWAYS ||
             disp == CREATE_NEW || disp == TRUNCATE_EXISTING;
+    if (w) rh_pt_abort("a file opened for writing");
     int keep = disp == OPEN_EXISTING || disp == OPEN_ALWAYS;
     if (g_wide) {
         WCHAR pw[MAX_PATH], wb[MAX_PATH];

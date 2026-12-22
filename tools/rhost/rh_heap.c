@@ -81,6 +81,7 @@ static void commit_to(region_t *r, uint32_t top)
     if (top <= r->committed) return;
     uint32_t want = (top + COMMIT_STEP - 1) & ~(COMMIT_STEP - 1);
     if (want > r->hi) want = r->hi;
+    rh_pt_commit(want - r->committed);
     if (!VirtualAlloc((void *)(uintptr_t)r->committed, want - r->committed, MEM_COMMIT, PAGE_READWRITE))
         rh_fatal("rh_heap: commit %08x..%08x failed (err %lu)", r->committed, want, GetLastError());
     rh_snap_committed(r->committed, want);   /* savestates: pages born after an anchor */

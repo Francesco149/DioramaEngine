@@ -50,6 +50,7 @@ const rh_edition_t *g_ed;
 void rh_log(const char *fmt, ...)
 {
     va_list ap;
+    if (rh_pt_run) return;               /* an attempt (rh_perturb.c): its calls say nothing */
     va_start(ap, fmt); vfprintf(stdout, fmt, ap); va_end(ap); fflush(stdout);
     if (g_logf) { va_start(ap, fmt); vfprintf(g_logf, fmt, ap); va_end(ap); fflush(g_logf); }
 }
@@ -57,6 +58,7 @@ void rh_fatal(const char *fmt, ...)
 {
     static volatile LONG once;
     char b[512]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    rh_pt_abort(b);
     if (InterlockedExchange(&once, 1)) {   /* a second fatal while the first one's box is up (its modal loop dispatches the
                                             * game window's messages back into port code): logged, out at once — one box */
         rh_log("FATAL (again, while reporting the first) %s\n", b);
@@ -302,6 +304,8 @@ static LONG CALLBACK fault_veh(EXCEPTION_POINTERS *e)
         const uint32_t *sp = (const uint32_t *)x->Esp;
         char b[32 * 9 + 1]; int o = 0;
         for (int i = 0; i < 32 && !IsBadReadPtr(sp + i, 4); i++) o += snprintf(b + o, sizeof b - o, " %08x", sp[i]);
+        const uint8_t *ip = (const uint8_t *)(uintptr_t)x->Eip;
+        if (!IsBadReadPtr(ip, 16)) { char h[64]; int q = 0; for (int i = 0; i < 16; i++) q += snprintf(h + q, sizeof h - (size_t)q, " %02x", ip[i]); rh_log("exception code%s\n", h); }
         if (o) rh_log("exception stack%s\n", b);   /* return addresses: retail 0x401000.., ours in the .map */
     }
     return EXCEPTION_CONTINUE_SEARCH;
@@ -1055,6 +1059,9 @@ static void finish(const char *why)
     cov_dump();
     rh_sa_report();
     rh_hooks_report();
+#if !defined RH_PRODUCT && !defined DE_GAME_YSF
+    rh_pt_report();
+#endif
     rh_dinput_report();
     rh_sound_report();
     rh_thread_report();
@@ -1160,6 +1167,7 @@ static void host_stack_init(void)
 /* rh_d3d.c my_Present: the frame boundary */
 void rh_boundary(void)
 {
+    rh_pt_abort("Present");
     if (O.no_coro) { on_present(); return; }
     present_swap();
 }
@@ -1270,6 +1278,7 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--glyph-fonts")) O.glyph_fonts = ARG();
         else if (!strcmp(a, "--no-coro")) O.no_coro = 1;
         else if (!strcmp(a, "--snap-test")) O.snap_test = ARG();
+        else if (!strcmp(a, "--perturb")) O.perturb = ARG();
         else if (!strcmp(a, "--serve")) { O.serve = 1; O.serve_port = (int)strtoul(ARG(), 0, 0); }
         else if (!strcmp(a, "--serve-idle")) O.serve_idle = (int)strtoul(ARG(), 0, 0);
         else if (!strcmp(a, "--serve-until")) O.serve_until = strtoul(ARG(), 0, 0);

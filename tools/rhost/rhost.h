@@ -68,6 +68,7 @@ typedef struct {
     uint32_t survey_cap;        /* --survey-cap N: entries counted per function before its trap is left off (default 1000) */
     uint32_t stall_ms;
     const char *hooks;          /* hook spec, see rh_hooks.c */
+    const char *perturb;        /* --perturb FILE (tools/rhost/perturb.py writes it): rh_perturb.c */
     uint32_t watch[16]; int n_watch;   /* dwords appended to each status line */
     uint32_t qpf;               /* virtual QueryPerformanceFrequency (a multiple of 60) */
     uint32_t stall_wall_ms;     /* watchdog: no Present for this long (wall) → RESULT status=stalled */
@@ -313,5 +314,18 @@ void rh_product_paths(int argc, char **argv);       /* O.exe / O.gamedir / O.run
 void rh_product_verify(const char *exe_abs);        /* the exe's sha256 = the supported build, else a message box + exit */
 void rh_product_install(void);                      /* the live platform's IAT overrides (after the map) */
 void rh_product_error(const char *text);            /* a message box (the log has the details) */
+/* rh_perturb.c — the port vs retail on altered states (`--hook perturb:NAME --perturb FILE`) */
+typedef struct {
+    const char *name; uint32_t va, retail;   /* the function; where its body starts (past a hook's patch) */
+    uint32_t reg[7], esp;                    /* eax ecx edx ebx esi edi ebp at the entry; ESP → the return address */
+    uint32_t pops; int fret;
+    void (*port)(void *ctx, uint32_t out[2], double *st0); void *ctx;   /* the port as a replaced call runs it; out[0] untouched = void */
+    volatile uint32_t *hook_top;
+} rh_pt_call;
+extern int rh_pt_on; extern volatile int rh_pt_active; extern volatile int rh_pt_run __asm__("_rh_pt_run");
+void rh_pt_install(const char *file); void rh_pt_report(void);
+int rh_pt_wants(uint32_t va, uint32_t esp); void rh_pt_call_hook(const rh_pt_call *c); int rh_pt_steal(uint32_t va); int rh_pt_knows(uint32_t va);
+void rh_pt_abort(const char *why);           /* an attempt is running: it ends here (no return); else nothing */
+void rh_pt_commit(uint32_t n);
 /* rh_crt.c */
 uint64_t crt_check_run(void (*log)(const char *fmt, ...), uint32_t nrand, int *(*retail_errno)(void));   /* → mismatches */

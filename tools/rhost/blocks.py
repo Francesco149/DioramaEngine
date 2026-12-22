@@ -27,6 +27,8 @@ take the class of the cut. The rules, each decided from the disassembly:
   twin      the port has one C function for several of the exe's, and the same condition ran in another of them
   pad       the jump a loop's alignment leaves behind (no way in)
   unwind    no way in, outside the function's body: an exception handler
+A never-run block that altered calls entered with the port equal to retail (tools/rhost/perturb.py, gaps/perturbed.tsv: block, compared
+attempts, 3 counted per run) is `perturbed` whatever a rule says of it: compared, but on states no play reached.
 blocks_verdicts.tsv: verdicts by reading (dead, hardware, library, steam, read = compared with the port line by line, …); a line that
 fits no edge any more is reported."""
 import argparse
@@ -538,6 +540,11 @@ def main():
         return
     g = Graph(hits)
     k = g.classify()
+    pt = os.path.join(DATA, "perturbed.tsv")
+    for l in open(pt) if os.path.exists(pt) else ():
+        b = int(l.split()[0], 16)
+        if b in k:
+            k[b] = "perturbed"
     size = lambda b: g.end[b] - b
     if a.src:
         for f in sorted({v[2] for v in g.led.values()}):

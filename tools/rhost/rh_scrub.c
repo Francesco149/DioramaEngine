@@ -201,7 +201,9 @@ void rh_scrub_census(void)
  * moves to the system stack, zeroes every dirty page below retail's ESP (deep scan: stops after
  * 8 clean pages), and returns with the callee's eax/edx. */
 static const uint32_t SCRUB_AFTER[] = ED_SCRUB_AFTER;
-static volatile uint32_t g_adepth, g_aret[64], g_asv_eax, g_asv_edx, g_asv_esp;
+static volatile uint32_t g_adepth;
+void rh_scrub_depths(uint32_t d[2], int put) { if (put) { g_depth = d[0]; g_adepth = d[1]; } else { d[0] = g_depth; d[1] = g_adepth; } }   /* rh_perturb.c */
+static volatile uint32_t g_aret[64], g_asv_eax, g_asv_edx, g_asv_esp;
 static uint8_t *g_apost;
 static long g_after_calls, g_gate_calls;
 /* zero retail's dead stack below hi (page by page, until 8 consecutive clean pages) */

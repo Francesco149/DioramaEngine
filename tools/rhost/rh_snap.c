@@ -49,7 +49,7 @@ static uint8_t *slab_ptr(uint32_t i) { return g_chunk[i / CHUNK_SLABS] + (size_t
 static uint32_t slab_new(void)
 {
     if (!g_nfree) {
-        if (g_nchunk >= MAX_CHUNKS || g_nchunk * CHUNK_SLABS >= g_slab_cap) return 0;
+        if (g_nchunk >= MAX_CHUNKS || g_nchunk * CHUNK_SLABS >= (O.perturb ? 8 * CHUNK_SLABS : g_slab_cap)) return 0;
         uint8_t *c = VirtualAlloc(NULL, CHUNK_SLABS * PGSZ, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!c) return 0;
         g_chunk[g_nchunk] = c; g_ref[g_nchunk] = calloc(CHUNK_SLABS, sizeof(uint16_t));
@@ -131,7 +131,7 @@ unsigned long rh_ww(void)
     if (on < 0) on = O.headless && O.hooks && strstr(O.hooks, "shadow:");
     return on ? MEM_WRITE_WATCH : 0;
 #else
-    return 0;
+    return O.perturb ? MEM_WRITE_WATCH : 0;
 #endif
 }
 static uint32_t g_wr[4096][2]; static int g_nwr;       /* the watched ranges of this anchor */

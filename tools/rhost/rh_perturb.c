@@ -1,0 +1,508 @@
+/* rh_perturb.c — --perturb FILE + `--hook perturb:NAME`: the port against retail on states no play reaches (README §Perturbed calls).
+ *
+ * At a chosen hook entry of a running play (pure retail otherwise): savestate S (rh_snap.c + the retail stack, the x87 state, the
+ * port's and the glue's own statics, the SEH head); then up to K attempts: S with a few dwords changed → retail's body → its outcome
+ * kept; S with the same change → the port, as `replace:` calls it → every dword compared (.data, heap, devices, the D3D stream hash,
+ * the caller's stack, eax / st0); then S again and the real call goes on: the play ends as a pure run ends.
+ * What is changed: a single-stepped run of the body records which addresses its own instructions read (sites from FILE: tools/rhost/
+ * perturb.py reads them, and the constants each is compared with, off the disassembly). An attempt that enters a block no play ever
+ * ran (INT3s, FILE's O lines) becomes a parent: traced anew, changed further.
+ * An attempt ends early (S goes back) on a fault, a C++ throw, a call that would reach the host (a file written, a window, a thread,
+ * Present, …: ABORT_IMPORTS, rh_pt_abort), 32 MB of new heap, or the watchdog. Retail ending early: nothing to compare. */
+#include "rhost.h"
+#include <math.h>
+
+volatile int rh_pt_active;                       /* between S and its return */
+volatile int rh_pt_run __asm__("_rh_pt_run");    /* 1: retail's body, 2: the port's */
+int rh_pt_on;
+#if !defined RH_PRODUCT && !defined DE_GAME_YSF
+extern uint8_t rh_mk0_d[], rh_mk1_d[], rh_mk0_b[], rh_mk1_b[];   /* rh_mark.c: around the glue's and the port's .data / .bss */
+#define ST_LO 0x58800000u
+#define ST_HI 0x59000000u
+#define A32(p) ((uint32_t)(uintptr_t)(p))
+
+/* ---- the call: every register, retail's ESP, the x87 state; any end comes back to pt_go's caller ---- */
+struct { uint32_t r[7], esp, to; uint32_t o[7], oesp, host; } rh_pt_c __asm__("_rh_pt_c");
+uint8_t rh_pt_fi[512] __asm__("_rh_pt_fi") __attribute__((aligned(16))), rh_pt_fo[512] __asm__("_rh_pt_fo") __attribute__((aligned(16)));
+static uint8_t g_fh[512] __attribute__((aligned(16)));
+__asm__(".text\n.globl _rh_pt_go\n_rh_pt_go:\n pushal\n movl %esp,_rh_pt_c+68\n fxrstor _rh_pt_fi\n"
+    " movl _rh_pt_c,%eax\n movl _rh_pt_c+4,%ecx\n movl _rh_pt_c+8,%edx\n movl _rh_pt_c+12,%ebx\n movl _rh_pt_c+16,%esi\n movl _rh_pt_c+20,%edi\n"
+    " movl _rh_pt_c+24,%ebp\n movl _rh_pt_c+28,%esp\n jmp *_rh_pt_c+32\n"
+    ".globl _rh_pt_land\n_rh_pt_land:\n movl $0,_rh_pt_run\n"
+    " movl %eax,_rh_pt_c+36\n movl %ecx,_rh_pt_c+40\n movl %edx,_rh_pt_c+44\n movl %ebx,_rh_pt_c+48\n movl %esi,_rh_pt_c+52\n movl %edi,_rh_pt_c+56\n"
+    " movl %ebp,_rh_pt_c+60\n movl %esp,_rh_pt_c+64\n fxsave _rh_pt_fo\n"
+    ".globl _rh_pt_out\n_rh_pt_out:\n movl $0,_rh_pt_run\n cld\n fninit\n movl _rh_pt_c+68,%esp\n popal\n ret\n");
+extern char rh_pt_land[] __asm__("_rh_pt_land"), rh_pt_out[] __asm__("_rh_pt_out");
+void rh_pt_go(void) __asm__("_rh_pt_go");
+_Static_assert(__builtin_offsetof(__typeof__(rh_pt_c), oesp) == 64 && __builtin_offsetof(__typeof__(rh_pt_c), host) == 68, "the asm knows these");
+
+enum { E_OK, E_FAULT, E_THROW, E_TIME, E_HOST };
+static volatile int g_end; static char g_why[128]; static volatile LONG g_seq; static DWORD g_t0, g_lim; static HANDLE g_main; static DWORD g_main_id;
+static uint32_t g_commit;
+
+/* called from anywhere below the running body (an import, a host layer): does not return when an attempt runs */
+void rh_pt_abort(const char *why)
+{
+    if (!rh_pt_run || GetCurrentThreadId() != g_main_id) return;
+    g_end = E_HOST; snprintf(g_why, sizeof g_why, "%s", why);
+    __asm__ volatile("jmp _rh_pt_out");
+}
+void rh_pt_commit(uint32_t n) { if (rh_pt_run && (g_commit += n) > (32u << 20)) rh_pt_abort("heap: more than 32 MB"); }
+
+/* imports an attempt must not reach: `cmp [rh_pt_run],0; je → jmp the old slot; push name; call rh_pt_abort` */
+static const char *const ABORT_IMPORTS[] = { "DeleteFileA", "MoveFileA", "MoveFileExA", "CopyFileA", "CreateDirectoryA", "RemoveDirectoryA", "WriteFile",
+    "SetFileAttributesA", "MessageBoxA", "CreateWindowExA", "DestroyWindow", "RegisterClassExA", "PeekMessageA", "GetMessageA", "DispatchMessageA",
+    "SendMessageA", "PostMessageA", "PostQuitMessage", "SetWindowPos", "MoveWindow", "ShowWindow", "SetWindowTextA", "SetWindowLongA", "WaitMessage",
+    "SetForegroundWindow", "CreateThread", "_beginthreadex", "ExitThread", "ResumeThread", "SuspendThread", "TerminateThread", "WaitForSingleObject",
+    "WaitForMultipleObjects", "timeSetEvent", "timeKillEvent", "ExitProcess", "TerminateProcess", "CreateProcessA", "ShellExecuteA",
+    "ShellExecuteExA", "LoadLibraryA", "FreeLibrary", "CoCreateInstance", "CoInitialize", "CoInitializeEx", "CoUninitialize", "CreateMutexA", "ReleaseMutex",
+    "HeapCreate", "HeapDestroy", "SetUnhandledExceptionFilter", "UnhandledExceptionFilter", "ChangeDisplaySettingsA", "RaiseException", "DebugBreak",
+    "InitializeCriticalSection", "DeleteCriticalSection", "TlsAlloc", "TlsFree", "FlsAlloc", "FlsFree", "Direct3DCreate9", "DirectSoundCreate8", "DirectInput8Create" };
+static void imports_install(void)
+{
+    uint8_t *c = VirtualAlloc(NULL, 0x2000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE), *p = c;
+    int n = 0;
+    for (size_t i = 0; i < sizeof ABORT_IMPORTS / sizeof *ABORT_IMPORTS; i++) {
+        void *old = iat_lookup(ABORT_IMPORTS[i]);
+        if (!old) continue;
+        uint8_t *s = p;
+#define B(x) (*p++ = (uint8_t)(x))
+#define D(x) (*(uint32_t *)p = (uint32_t)(x), p += 4)
+        B(0x83); B(0x3D); D(A32(&rh_pt_run)); B(0); B(0x74); B(10);               /* cmp dword [run],0; je +10 */
+        B(0x68); D(A32(ABORT_IMPORTS[i])); B(0xE8); D(A32(rh_pt_abort) - (A32(p) + 4));   /* push name; call abort */
+        B(0xE9); D(A32(old) - (A32(p) + 4));                                        /* jmp old */
+        p = (uint8_t *)((A32(p) + 15) & ~15u);
+        iat_override(ABORT_IMPORTS[i], s); n++;
+    }
+    rh_log("perturb: %d imports end an attempt\n", n);
+}
+
+/* ---- FILE ---- */
+typedef struct { uint32_t va, c0; int32_t disp; uint8_t sz, base, idx, scale, kind, nc, w; } site_t;   /* base / idx: 0..7 = eax ecx edx ebx esp ebp esi edi, 8 none */
+typedef struct { uint32_t va, end, c0; uint16_t nc, steal; int s0, ns, call0, ncall; int states, k; int tried; uint32_t mask; uint8_t mask_set, off;
+                 long calls, att, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96]; } fn_t;
+typedef struct { uint32_t va; uint8_t len; } call_t;
+typedef struct { char k; uint32_t v; } cst_t;                                                 /* 'i' integer, 'x' bits, 'f' float */
+static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint32_t NK;
+static uint32_t *O_va, *O_n, *O_bad; static uint8_t *O_org, *O_seen; static int NO;
+static uint32_t (*g_ro)[2]; static int g_nro;                                      /* .data nothing writes: tables, not state */
+static FILE *g_out;
+static void *grow(void *p, int n, size_t s) { return n && (n & (n - 1)) ? p : realloc(p, (n ? 2 * (size_t)n : 1) * s); }
+static fn_t *fn_find(uint32_t va) { int lo = 0, hi = NF - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (F[m].va == va) return &F[m]; if (F[m].va < va) lo = m + 1; else hi = m - 1; } return NULL; }
+static int o_find(uint32_t va) { int lo = 0, hi = NO - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (O_va[m] == va) return m; if (O_va[m] < va) lo = m + 1; else hi = m - 1; } return -1; }
+static void consts(char *t, uint32_t *c0, unsigned *n)
+{
+    *c0 = NK; *n = 0;
+    for (t = strtok(t, " \r\n"); t; t = strtok(NULL, " \r\n")) { K = grow(K, (int)NK, sizeof *K); K[NK].k = t[0]; K[NK++].v = strtoul(t + 1, NULL, 16); ++*n; }
+}
+static void load(const char *path)
+{
+    static char l[65536];
+    FILE *f = fopen(path, "r"); if (!f) rh_fatal("--perturb: cannot read %s", path);
+    while (fgets(l, sizeof l, f)) {
+        unsigned a, b, c, d, e, g, h, w, st; int at = 0, x; char k;
+        if (l[0] == 'F' && sscanf(l, "F %x %x %u %u %u%n", &a, &b, &c, &d, &st, &at) == 5) {   /* va end states attempts steal + the function's constants */
+            F = grow(F, NF, sizeof *F); fn_t *q = &F[NF++]; memset(q, 0, sizeof *q);
+            q->va = a; q->end = b; q->states = (int)c; q->k = (int)d; q->steal = (uint16_t)st; q->s0 = NS; q->call0 = NCL; q->mask = 0xffffffffu;
+            unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint16_t)n;
+        } else if (l[0] == 'S' && sscanf(l, "S %x %u %c %u %u %u %x %u%n", &a, &b, &k, &c, &d, &e, (unsigned *)&x, &w, &at) == 8) {
+            S = grow(S, NS, sizeof *S); site_t *q = &S[NS++]; q->va = a; q->sz = (uint8_t)b; q->kind = (uint8_t)k; q->base = (uint8_t)c; q->idx = (uint8_t)d;
+            q->scale = (uint8_t)e; q->disp = x; q->w = (uint8_t)w; unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint8_t)n; F[NF - 1].ns++;
+        } else if (l[0] == 'C' && sscanf(l, "C %x %u", &a, &b) == 2) { CL = grow(CL, NCL, sizeof *CL); CL[NCL].va = a; CL[NCL++].len = (uint8_t)b; F[NF - 1].ncall++; }
+        else if (l[0] == 'R' && sscanf(l, "R %x %x", &a, &b) == 2) { g_ro = grow(g_ro, g_nro, sizeof *g_ro); g_ro[g_nro][0] = a; g_ro[g_nro++][1] = b; }
+        else if (l[0] == 'O' && sscanf(l, "O %x", &a) == 1) { O_va = grow(O_va, NO, 4); O_va[NO++] = a; }
+        (void)g; (void)h;
+    }
+    fclose(f);
+    O_n = calloc(NO + 1, 4); O_bad = calloc(NO + 1, 4); O_org = calloc(NO + 1, 1); O_seen = calloc(NO + 1, 1);
+    rh_log("perturb: %d functions, %d sites, %d calls, %u constants, %d never-run blocks\n", NF, NS, NCL, NK, NO);
+}
+
+/* ---- the trace: the body single-stepped, calls run through ---- */
+typedef struct { uint32_t ea; int site; uint16_t used, bad; } cand_t;
+#define MAXC 384
+typedef struct { uint32_t ea, v; uint8_t sz; int site; } mut_t;
+#define MAXM 8
+typedef struct { mut_t m[MAXM]; int nm, nc; cand_t c[MAXC]; } parent_t;
+#define MAXP 24
+static parent_t *P; static int NP;
+static struct { int on, steps; fn_t *f; parent_t *p; uint32_t tmp; uint8_t torg; uint32_t esp; } T;
+static int g_hit[256], g_nhit;
+static int site_find(const fn_t *f, uint32_t va, int *n)
+{
+    int lo = f->s0, hi = f->s0 + f->ns - 1, r = -1;
+    while (lo <= hi) { int m = (lo + hi) / 2; if (S[m].va >= va) { if (S[m].va == va) r = m; hi = m - 1; } else lo = m + 1; }
+    *n = 0; if (r >= 0) while (r + *n < f->s0 + f->ns && S[r + *n].va == va) ++*n;
+    return r;
+}
+static int call_len(const fn_t *f, uint32_t va)
+{ int lo = f->call0, hi = f->call0 + f->ncall - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (CL[m].va == va) return CL[m].len; if (CL[m].va < va) lo = m + 1; else hi = m - 1; } return 0; }
+static uint32_t reg_of(const CONTEXT *x, int r)
+{ switch (r) { case 0: return x->Eax; case 1: return x->Ecx; case 2: return x->Edx; case 3: return x->Ebx; case 4: return x->Esp; case 5: return x->Ebp; case 6: return x->Esi; case 7: return x->Edi; } return 0; }
+static uint32_t g_ar[4096][2]; static int g_nar;                                    /* the arena's committed ranges at S */
+static int in_state(uint32_t a, int sz)
+{
+    if (a >= RT_DATA_LO && a + (uint32_t)sz <= RT_DATA_HI) return 1;
+    if (a >= T.esp + 4 && a + (uint32_t)sz <= ST_HI && a < ST_HI) return 1;
+    int lo = 0, hi = g_nar - 1;
+    while (lo <= hi) { int m = (lo + hi) / 2; if (a < g_ar[m][0]) hi = m - 1; else if (a >= g_ar[m][1]) lo = m + 1; else return a + (uint32_t)sz <= g_ar[m][1]; }
+    return 0;
+}
+static int is_ptr(uint32_t v) { return (v >= RT_IMG_LO && v < RT_IMG_HI) || (v >= 0x58000000u && v < 0x5f300000u) || (v >= RH_DEV_LO && v < RH_DEV_HI) || (v >= 0x10000u && in_state(v, 1)); }
+static int constant(uint32_t a) { int lo = 0, hi = g_nro - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (a < g_ro[m][0]) hi = m - 1; else if (a >= g_ro[m][1]) lo = m + 1; else return 1; } return 0; }
+static void tmp_off(void) { if (T.tmp) { *(volatile uint8_t *)(uintptr_t)T.tmp = T.torg; T.tmp = 0; } }
+static void step(CONTEXT *x)                                                        /* at an instruction: what it reads; a call: run through */
+{
+    const uint32_t ip = x->Eip;
+    if (ip < T.f->va || ip >= T.f->end || ++T.steps > 6000) {                       /* (the stolen entry bytes run in their copy) */
+        if (T.steps > 6000 || (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || ip == A32(rh_pt_land)) return;
+        x->EFlags |= 0x100; return;
+    }
+    int n, s = site_find(T.f, ip, &n);
+    for (int i = s; i < s + n; i++) {
+        const site_t *q = &S[i];
+        uint32_t ea = (uint32_t)q->disp + (q->base < 8 ? reg_of(x, q->base) : 0) + (q->idx < 8 ? reg_of(x, q->idx) * q->scale : 0);
+        if (T.p->nc >= MAXC || !in_state(ea, q->sz) || constant(ea)) continue;
+        int k = 0; while (k < T.p->nc && T.p->c[k].ea != ea) k++;
+        if (k == T.p->nc) T.p->c[T.p->nc++] = (cand_t){ ea, i, 0, 0 };
+        else if (S[T.p->c[k].site].nc < q->nc || S[T.p->c[k].site].w < q->w) T.p->c[k].site = i;
+    }
+    int l = call_len(T.f, ip);
+    if (l) { T.tmp = ip + (uint32_t)l; T.torg = *(volatile uint8_t *)(uintptr_t)T.tmp; *(volatile uint8_t *)(uintptr_t)T.tmp = 0xCC; return; }
+    x->EFlags |= 0x100;
+}
+static LONG leave(EXCEPTION_POINTERS *e, int how) { g_end = how; e->ContextRecord->Eip = A32(rh_pt_out); e->ContextRecord->EFlags &= ~0x500u; return EXCEPTION_CONTINUE_EXECUTION; }
+static LONG CALLBACK pt_veh(EXCEPTION_POINTERS *e)
+{
+    const DWORD c = e->ExceptionRecord->ExceptionCode; CONTEXT *x = e->ContextRecord;
+    if (c == EXCEPTION_BREAKPOINT) {
+        const uint32_t a = A32(e->ExceptionRecord->ExceptionAddress);
+        if (T.tmp && a == T.tmp) { tmp_off(); x->Eip = a; x->EFlags &= ~0x100u; if (T.on) step(x); return EXCEPTION_CONTINUE_EXECUTION; }
+        int i = o_find(a);
+        if (i >= 0 && O_org[i]) {
+            *(volatile uint8_t *)(uintptr_t)a = O_org[i]; x->Eip = a; O_org[i] = 0;
+            if (rh_pt_run) { if (g_nhit < 256) g_hit[g_nhit++] = i; } else { fprintf(g_out, "P %08x %u\n", a, g_frame); fflush(g_out); }
+            if (T.on) step(x);
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+    }
+    if (!rh_pt_run || GetCurrentThreadId() != g_main_id) return EXCEPTION_CONTINUE_SEARCH;
+    if (c == EXCEPTION_SINGLE_STEP) { x->EFlags &= ~0x100u; if (T.on) step(x); return EXCEPTION_CONTINUE_EXECUTION; }
+    if (c == 0xE06D7363u) { snprintf(g_why, sizeof g_why, "throw"); return leave(e, E_THROW); }
+    if (c == 0x406D1388u || c == DBG_PRINTEXCEPTION_C || c == 0x4001000Au || !(c & 0x80000000u)) return EXCEPTION_CONTINUE_SEARCH;
+    snprintf(g_why, sizeof g_why, "%08lx at %08lx (%s %08lx)", (unsigned long)c, (unsigned long)x->Eip, e->ExceptionRecord->ExceptionInformation[0] ? "write" : "read",
+             c == EXCEPTION_ACCESS_VIOLATION ? (unsigned long)e->ExceptionRecord->ExceptionInformation[1] : 0ul);
+    return leave(e, E_FAULT);
+}
+static DWORD WINAPI dog(LPVOID u)
+{
+    (void)u;
+    for (LONG seen = 0;;) {
+        Sleep(8);
+        const LONG q = g_seq;
+        if (!rh_pt_run || GetTickCount() - g_t0 < g_lim) continue;
+        if (q == seen) continue;                                        /* (told already) */
+        SuspendThread(g_main);
+        CONTEXT x; x.ContextFlags = CONTEXT_CONTROL;
+        if (rh_pt_run && q == g_seq && GetThreadContext(g_main, &x)) {
+            const uint32_t ip = x.Eip;
+            const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= 0x100000u && ip < 0x400000u) || GetTickCount() - g_t0 > 4 * g_lim + 400;
+            if (ours && !(ip >= A32(rh_pt_go) && ip < A32(rh_pt_out) + 40)) {   /* (a DLL's code may hold a lock: a little later) */
+                snprintf(g_why, sizeof g_why, "no return after %lu ms, at %08x", (unsigned long)(GetTickCount() - g_t0), ip);
+                g_end = E_TIME; x.Eip = A32(rh_pt_out); x.EFlags &= ~0x500u; SetThreadContext(g_main, &x); seen = q;
+            }
+        }
+        ResumeThread(g_main);
+    }
+    return 0;
+}
+
+/* ---- S ---- */
+static int g_sid; static uint32_t g_slo; static uint8_t *g_sstk, *g_sd, *g_sb; static uint32_t g_seh, g_dep[4];
+void rh_scrub_depths(uint32_t d[2], int put);
+static const uint8_t Z[4096];
+static void stack_put(void)
+{
+    uint32_t pg = g_slo; int clean = 0;
+    while (pg > ST_LO && clean < 8) { pg -= 4096; if (memcmp((void *)(uintptr_t)pg, Z, 4096)) { memset((void *)(uintptr_t)pg, 0, 4096); clean = 0; } else clean++; }
+    memcpy((void *)(uintptr_t)g_slo, g_sstk, ST_HI - g_slo);
+}
+static void statics_put(void) { memcpy(rh_mk0_d, g_sd, (size_t)(rh_mk1_d - rh_mk0_d)); memcpy(rh_mk0_b, g_sb, (size_t)(rh_mk1_b - rh_mk0_b)); }
+static void put_back(void)
+{
+    if (rh_snap_restore_mem(g_sid)) rh_fatal("perturb: restore");
+    stack_put(); statics_put(); rh_scrub_depths(g_dep, 1); __writefsdword(0, g_seh);
+}
+
+/* ---- one run of one side ---- */
+typedef struct { int end; char why[128]; uint32_t eax, edx, pop; double st0; } res_t;
+static const rh_pt_call *g_cl;
+static uint32_t g_pr[2]; static double g_pst;
+static void __cdecl port_tramp(void) { g_cl->port(g_cl->ctx, g_pr, &g_pst); }
+static void go(int who, res_t *r)
+{
+    uint32_t here; __asm__ volatile("movl %%esp,%0" : "=r"(here));
+    memset(r, 0, sizeof *r);
+    memcpy(rh_pt_c.r, g_cl->reg, sizeof rh_pt_c.r);
+    const uint32_t top = *g_cl->hook_top;
+    if (who == 1) { rh_pt_c.esp = g_cl->esp; rh_pt_c.to = g_cl->retail; *g_cl->hook_top = (here - 2048) & ~15u; }
+    else { rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(port_tramp); g_pr[0] = 0xBAD0BAD0u; g_pr[1] = 0; g_pst = 0; }
+    G32(rh_pt_c.esp) = A32(rh_pt_land);
+    __asm__ volatile("fxsave %0" : "=m"(g_fh));
+    g_end = E_OK; g_why[0] = 0; g_commit = 0; g_lim = who == 1 ? 60 : 1500; if (T.on) g_lim = 3000;
+    g_t0 = GetTickCount(); InterlockedIncrement(&g_seq);
+    rh_pt_run = who;
+    rh_pt_go();
+    __asm__ volatile("fxrstor %0" : : "m"(g_fh));
+    __writefsdword(0, g_seh);
+    *g_cl->hook_top = top;
+    r->end = g_end; memcpy(r->why, g_why, sizeof r->why);
+    if (r->end == E_OK) {
+        if (who == 1) { r->eax = rh_pt_c.o[0]; r->edx = rh_pt_c.o[2]; r->pop = rh_pt_c.oesp - g_cl->esp - 4; }
+        else { r->eax = g_pr[0]; r->edx = g_pr[1]; r->st0 = g_pst; }
+        if (g_cl->fret && who == 1) { long double v; memcpy(&v, rh_pt_fo + 32, 10); r->st0 = (double)v; }
+    }
+}
+static void poke(const mut_t *m, int n) { for (int i = 0; i < n; i++) memcpy((void *)(uintptr_t)m[i].ea, &m[i].v, m[i].sz); }
+static void arm(int i) { if (!O_org[i]) { volatile uint8_t *q = (volatile uint8_t *)(uintptr_t)O_va[i]; O_org[i] = *q; *q = 0xCC; } }
+
+typedef struct { int n, nan; int w; char s[700]; } dif_t;
+static int is_nan32(uint32_t v) { return (v & 0x7f800000u) == 0x7f800000u && (v & 0x7fffffu); }
+static void on_dif(uint32_t va, uint32_t was, uint32_t now, void *u)
+{
+    dif_t *d = u;
+    if (is_nan32(was) && is_nan32(now)) { d->nan++; return; }
+    if (d->n++ < 6) d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " [%08x] r%08x p%08x", va, was, now);
+}
+static void on_host(const char *name, void *u) { dif_t *d = u; if (d->n++ < 8 && d->w < 600) d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " host:%s", name); }
+
+/* S + m: both sides → 0 equal, 1 differ (d), −1 not comparable (r1 says why); hits (g_hit) = never-run blocks retail entered */
+static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int quiet)
+{
+    static uint8_t *rs; static uint32_t rsn;
+    res_t r2;
+    memset(d, 0, sizeof *d);
+    int hits;
+    g_nhit = 0;
+    do {                                                                        /* an INT3 leaves its frame on retail's stack: once more without */
+        hits = g_nhit;
+        put_back(); poke(m, nm);
+        go(1, r1);
+    } while (g_nhit > hits && g_nhit < 256);
+    if (!quiet) f->att++;
+    if (r1->end) { if (!quiet) { if (r1->end == E_FAULT) f->fault++; else if (r1->end == E_THROW) f->thrown++; else if (r1->end == E_TIME) f->timeout++;
+                       else { f->host++; if (!f->why[0]) snprintf(f->why, sizeof f->why, "%s", r1->why); } } return -1; }
+    const uint32_t top = g_cl->esp + 4, n = ST_HI - top;
+    if (n > rsn) { rs = realloc(rs, n); rsn = n; }
+    memcpy(rs, (void *)(uintptr_t)top, n);
+    const int post = rh_snap_take_mem();
+    if (!post) { snprintf(r1->why, sizeof r1->why, "no savestate room"); f->host++; return -1; }
+    put_back(); poke(m, nm);
+    go(2, &r2);
+    if (!quiet) f->cmp++;
+    if (r2.end) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " PORT: %s", r2.why); }
+    else {
+        rh_snap_diff(post, 0, 0xfffff000u, on_dif, d);
+        rh_snap_host_diff(post, on_host, d);
+        uint32_t lo = top + 64;                                                 /* the arguments are the callee's; a local a pointer names is not */
+        for (int i = 0; i < 24; i++) { uint32_t v = i < 16 ? ((uint32_t *)(g_sstk + (top - g_slo)))[i] : i - 16 < 3 ? g_cl->reg[i - 16] : 0; if (v > top && v < lo) lo = v & ~3u; }
+        for (uint32_t a = lo; a < ST_HI; a += 4) { uint32_t v; memcpy(&v, rs + (a - top), 4); if (v != G32(a)) on_dif(a, v, G32(a), d); }
+        if (r2.eax != 0xBAD0BAD0u) {
+            if (!f->mask_set || !nm) {                                          /* what of eax retail defines: learnt on states of the play */
+                uint32_t x = r1->eax ^ r2.eax; if (x & f->mask) f->mask = !(x & 0xffff) ? f->mask & 0xffff : !(x & 0xff) ? f->mask & 0xff : 0;
+                f->mask_set = 1;
+            }
+            if ((r1->eax ^ r2.eax) & f->mask) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " eax r%08x p%08x", r1->eax, r2.eax); }
+        }
+        if (g_cl->fret && memcmp(&r1->st0, &r2.st0, 8) && !(isnan(r1->st0) && isnan(r2.st0))) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " st0 r%.17g p%.17g", r1->st0, r2.st0); }
+        if (r1->pop != g_cl->pops) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " popped %u, the row says %u", r1->pop, g_cl->pops); }
+    }
+    rh_snap_free(post);
+    f->nan += d->nan != 0;
+    return d->n ? 1 : 0;
+}
+
+/* ---- the choice of changes ---- */
+static uint64_t g_rng;
+static uint32_t rnd(uint32_t n) { g_rng ^= g_rng << 13; g_rng ^= g_rng >> 7; g_rng ^= g_rng << 17; return (uint32_t)((g_rng >> 16) % (n ? n : 1)); }
+static uint32_t rd(uint32_t a, int sz) { uint32_t v = 0; memcpy(&v, (void *)(uintptr_t)a, (size_t)(sz > 4 ? 4 : sz)); return v; }
+static uint32_t f2u(float x) { uint32_t v; memcpy(&v, &x, 4); return v; }
+static float u2f(uint32_t v) { float x; memcpy(&x, &v, 4); return x; }
+static int floaty(uint32_t v) { uint32_t e = v >> 23 & 255; return e > 90 && e < 160 && (v & 0x7fffff) != 0x7fffff; }
+static int choose(const fn_t *f, parent_t *p, mut_t *o)                         /* one change of parent p (memory = S + p's) */
+{
+    uint32_t tot = 0;
+#define WT(c) (1 + 64u * S[(c)->site].w / (1 + (c)->used / 4u + 4u * (c)->bad))
+    for (int i = 0; i < p->nc; i++) tot += WT(&p->c[i]);
+    if (!tot) return -1;
+    uint32_t x = rnd(tot); int i = 0;
+    while (i < p->nc - 1 && x >= WT(&p->c[i])) { x -= WT(&p->c[i]); i++; }
+    cand_t *c = &p->c[i]; const site_t *s = &S[c->site];
+    const int sz = s->sz > 4 ? 4 : s->sz; const uint32_t cur = rd(c->ea, sz);
+    c->used++;
+    o->ea = c->ea; o->sz = (uint8_t)sz; o->site = c->site;
+    if (sz == 4 && !(s->kind == 'f' && floaty(cur)) && is_ptr(cur)) { if (rnd(4)) return 0; o->v = 0; return 1; }
+    int fl = s->kind == 'f' || (s->kind == 'i' && sz == 4 && !s->nc && floaty(cur));
+    uint32_t v = 0; const uint32_t r = rnd(100); const cst_t *k = NULL;
+    if (s->nc && r < 60) k = &K[s->c0 + rnd(s->nc)];
+    else if (f->nc && r < 72) { k = &K[f->c0 + rnd(f->nc)]; if ((k->k == 'f') != fl) k = NULL; }
+    if (k) {
+        v = k->v;
+        if (k->k == 'x') { v = rnd(2) ? cur ^ v : v; }
+        else if (k->k == 'f') { float q = u2f(v); switch (rnd(5)) { case 0: q = nextafterf(q, 1e30f); break; case 1: q = nextafterf(q, -1e30f); break; case 2: q += 1.0f; break; case 3: q -= 1.0f; break; } v = f2u(q); fl = 1; }
+        else { switch (rnd(4)) { case 0: v++; break; case 1: v--; break; } if (fl && s->kind == 'f') v = f2u((float)(int32_t)v); }
+    } else if (r < 82 && p->nc > 1) {                                           /* another field's value, or beside it */
+        const cand_t *q = &p->c[rnd((uint32_t)p->nc)]; v = rd(q->ea, sz); if (sz == 4 && is_ptr(v) && !fl) return 0;
+        if (fl) { if (!floaty(v)) return 0; v = f2u(u2f(v) + (float)((int)rnd(3) - 1)); } else v += rnd(3) - 1;
+    } else if (fl) { static const float G[] = { 0, 1, -1, 0.5f, 2, 10, 100, 1000, -100, 0.01f }; float q = u2f(cur); uint32_t t = rnd(14); v = f2u(t < 10 ? G[t] : t == 10 ? -q : t == 11 ? q * 2 : t == 12 ? q * 0.5f : q + 1); }
+    else { static const uint32_t G[] = { 0, 1, 2, 3, 4, 5, 0xffffffffu, 8, 16, 10 }; uint32_t t = rnd(14); v = t < 10 ? G[t] : t < 12 ? cur + 1 : cur - 1; }
+    if (sz < 4) v &= (1u << (8 * sz)) - 1;
+    if (v == cur) return 0;
+    o->v = v;
+    return 1;
+}
+static void say(const fn_t *f, char kind, const mut_t *m, int nm, const char *txt)
+{
+    put_back();
+    fprintf(g_out, "%c %08x %s f%u from %08x |", kind, f->va, g_cl->name, g_frame, G32(g_cl->esp));
+    for (int i = 0; i < nm; i++) fprintf(g_out, " %08x:%u@%08x %x>%x", m[i].ea, m[i].sz, S[m[i].site].va, rd(m[i].ea, m[i].sz), m[i].v);
+    fprintf(g_out, " |%s\n", txt); fflush(g_out);
+}
+static void trace(fn_t *f, parent_t *p)
+{
+    res_t r;
+    p->nc = 0;
+    put_back(); poke(p->m, p->nm);
+    memset(&T, 0, sizeof T); T.on = 1; T.f = f; T.p = p; T.esp = g_cl->esp;
+    /* the first step's trap: the flag goes in through popf */
+    extern volatile uint32_t rh_pt_tf __asm__("_rh_pt_tf");
+    uint32_t to = g_cl->retail; rh_pt_call c = *g_cl; const rh_pt_call *old = g_cl; extern char rh_pt_tfgo[] __asm__("_rh_pt_tfgo");
+    rh_pt_tf = to; c.retail = A32(rh_pt_tfgo); g_cl = &c;
+    go(1, &r);
+    g_cl = old; T.on = 0; tmp_off();
+}
+volatile uint32_t rh_pt_tf __asm__("_rh_pt_tf");
+__asm__(".text\n.globl _rh_pt_tfgo\n_rh_pt_tfgo:\n pushfl\n orl $0x100,(%esp)\n popfl\n jmp *_rh_pt_tf\n");
+
+static uint32_t g_seen_d[4096]; static int g_nseen;                              /* (function, site) of the divergences told */
+static int told(uint32_t key) { for (int i = 0; i < g_nseen; i++) if (g_seen_d[i] == key) return 1; if (g_nseen < 4096) g_seen_d[g_nseen++] = key; return 0; }
+
+int rh_pt_wants(uint32_t va, uint32_t esp)
+{
+    if (rh_pt_active || !rh_pt_on || esp < ST_LO || esp >= ST_HI || GetCurrentThreadId() != g_main_id || rh_in_retail_fiber()) return 0;
+    fn_t *f = fn_find(va);
+    if (!f || f->off || f->tried >= f->states) return 0;
+    ++f->calls;
+    static const uint32_t AT[] = { 1, 10, 100, 1000, 4000, 16000, 64000, 256000, 1000000 };   /* the calls tried: far apart */
+    return f->tried < 9 && f->calls >= (long)AT[f->tried];
+}
+void rh_pt_call_hook(const rh_pt_call *cl)
+{
+    fn_t *f = fn_find(cl->va);
+    dif_t *d = malloc(sizeof *d); res_t r;
+    LARGE_INTEGER q0, q1, qf; QueryPerformanceCounter(&q0); QueryPerformanceFrequency(&qf);
+    f->tried++;
+    fprintf(g_out, "B %08x %s %u\n", f->va, cl->name, g_frame); fflush(g_out);   /* a run that dies here names it */
+    __asm__ volatile("fxsave %0" : "=m"(rh_pt_fi));
+    rh_pt_active = 1; g_cl = cl; T.esp = cl->esp;
+    if (!rh_snap_anchored() || rh_snap_dirty() > 700) if (rh_snap_anchor()) rh_fatal("perturb: no savestate (--headless?)");
+    g_seh = __readfsdword(0); rh_scrub_depths(g_dep, 0);
+    uint32_t pg = cl->esp & ~0xfffu, lo = pg; int clean = 0;
+    while (pg > ST_LO && clean < 8) { pg -= 4096; if (memcmp((void *)(uintptr_t)pg, Z, 4096)) { lo = pg; clean = 0; } else clean++; }
+    g_slo = lo; g_sstk = realloc(g_sstk, ST_HI - lo); memcpy(g_sstk, (void *)(uintptr_t)lo, ST_HI - lo);
+    memcpy(g_sd, rh_mk0_d, (size_t)(rh_mk1_d - rh_mk0_d)); memcpy(g_sb, rh_mk0_b, (size_t)(rh_mk1_b - rh_mk0_b));
+    g_nar = rh_heap_ranges(g_ar, 4096);
+    if (!(g_sid = rh_snap_take_mem())) rh_fatal("perturb: no savestate");
+    g_rng = 0x9e3779b97f4a7c15ull ^ ((uint64_t)f->va << 20) ^ (uint64_t)f->tried * 0x100000001b3ull;
+    int b = attempt(f, NULL, 0, d, &r, 0);
+    if (b) {                                                                     /* the play's own state: a row this mode cannot judge */
+        if (b > 0) say(f, 'U', NULL, 0, d->s); else say(f, 'U', NULL, 0, r.why);
+        if (b > 0 || r.end == E_HOST) f->off = 1;
+    } else {
+        NP = 1; memset(&P[0], 0, sizeof P[0]); trace(f, &P[0]);
+        const long was = f->att; int kmax = f->k; long tries = 0;
+        while (f->att - was < kmax && ++tries < 8l * kmax && P[0].nc) {
+            parent_t *p = &P[NP > 1 && rnd(3) ? NP - 1 - (int)rnd(NP < 4 ? (uint32_t)NP : 4) : (int)rnd((uint32_t)NP)];
+            if (!p->nc) continue;
+            mut_t m[MAXM]; int nm = p->nm; memcpy(m, p->m, sizeof m);
+            put_back(); poke(m, nm);
+            for (int k = 1 + (rnd(3) == 0); k > 0 && nm < MAXM; k--) {
+                mut_t o; if (choose(f, p, &o) <= 0) continue;
+                int j = 0; while (j < nm && m[j].ea != o.ea) j++;
+                m[j] = o; if (j == nm) nm++;
+            }
+            if (nm == p->nm && !memcmp(m, p->m, sizeof m)) continue;
+            int x = attempt(f, m, nm, d, &r, 0), nh = g_nhit, fresh = 0; int hit[256]; memcpy(hit, g_hit, sizeof hit);
+            if (x < 0) { for (int k = p->nm; k < nm; k++) for (int j = 0; j < p->nc; j++) if (p->c[j].ea == m[k].ea) p->c[j].bad += r.end == E_TIME ? 8 : 1; }
+            for (int k = 0; k < nh; k++) {
+                const int i = hit[k];
+                if (x < 0) { arm(i); if (!O_seen[i]) O_seen[i] = 1; continue; }    /* retail did not come back: seen, not compared */
+                if (x) O_bad[i]++; else O_n[i]++;
+                if (O_n[i] + O_bad[i] == 1) fresh = 1;
+                if (O_n[i] < 3 && O_bad[i] < 8) arm(i);
+            }
+            if (x > 0) {
+                f->div++;
+                for (int k = 0; k < nm && nm > 1; ) {                            /* fewer changes that still differ */
+                    mut_t t[MAXM]; int nt = 0; for (int j = 0; j < nm; j++) if (j != k) t[nt++] = m[j];
+                    dif_t *e = malloc(sizeof *e); res_t r3;
+                    if (attempt(f, t, nt, e, &r3, 1) > 0) { memcpy(m, t, sizeof m); nm = nt; *d = *e; } else k++;
+                    for (int j = 0; j < g_nhit; j++) arm(g_hit[j]);
+                    free(e);
+                }
+                uint32_t key = f->va; for (int k = 0; k < nm; k++) key = key * 16777619u ^ S[m[k].site].va;
+                if (f->div < 400 && !told(key)) { char t[760]; snprintf(t, sizeof t, " %d:%s", d->n, d->s); say(f, 'D', m, nm, t); }
+            }
+            if (fresh && x == 0 && nm > p->nm && NP < MAXP && nm < MAXM) {
+                parent_t *c = &P[NP++]; memset(c, 0, sizeof *c); memcpy(c->m, m, sizeof m); c->nm = nm; trace(f, c);
+                if (kmax < 4 * f->k) kmax += f->k / 4;
+            }
+        }
+    }
+    put_back();
+    rh_snap_free(g_sid);
+    __asm__ volatile("fxrstor %0" : : "m"(rh_pt_fi));
+    rh_pt_active = 0; free(d);
+    QueryPerformanceCounter(&q1); f->ms += (double)(q1.QuadPart - q0.QuadPart) * 1000.0 / (double)qf.QuadPart;
+}
+int rh_pt_steal(uint32_t va) { fn_t *f = rh_pt_on ? fn_find(va) : NULL; return f ? f->steal : 0; }
+int rh_pt_knows(uint32_t va) { return rh_pt_on && fn_find(va) != NULL; }
+
+void rh_pt_install(const char *file)
+{
+    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\perturb.txt", O.rundir);
+    if (!O.headless) rh_fatal("--perturb needs --headless");
+    g_out = fopen(p, "w"); if (!g_out) rh_fatal("--perturb: cannot write %s", p);
+    load(file);
+    P = calloc(MAXP, sizeof *P);
+    g_sd = malloc((size_t)(rh_mk1_d - rh_mk0_d) + 1); g_sb = malloc((size_t)(rh_mk1_b - rh_mk0_b) + 1);
+    g_main_id = GetCurrentThreadId(); DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    AddVectoredExceptionHandler(1, pt_veh);
+    imports_install();
+    CloseHandle(CreateThread(NULL, 0, dog, NULL, 0, NULL));
+    for (int i = 0; i < NO; i++) arm(i);
+    rh_pt_on = 1;
+    rh_log("perturb: the port's and the glue's statics %u KB\n", (unsigned)((rh_mk1_d - rh_mk0_d + rh_mk1_b - rh_mk0_b) >> 10));
+}
+void rh_pt_report(void)
+{
+    if (!rh_pt_on) return;
+    long att = 0, cmp = 0, div = 0, bl = 0; double ms = 0; int nf = 0;
+    for (int i = 0; i < NF; i++) {
+        fn_t *f = &F[i]; if (!f->tried) continue;
+        fprintf(g_out, "F %08x states=%d att=%ld cmp=%ld fault=%ld throw=%ld time=%ld host=%ld nan=%ld div=%ld off=%d ms=%.0f mask=%x %s\n", f->va, f->tried, f->att, f->cmp,
+                f->fault, f->thrown, f->timeout, f->host, f->nan, f->div, f->off, f->ms, f->mask, f->why);
+        att += f->att; cmp += f->cmp; div += f->div; ms += f->ms; nf++;
+    }
+    for (int i = 0; i < NO; i++) if (O_n[i] || O_bad[i] || O_seen[i]) { fprintf(g_out, "O %08x %u %u\n", O_va[i], O_n[i], O_bad[i]); bl += O_n[i] != 0; }
+    fclose(g_out);
+    rh_log("hook-result perturb functions=%d attempts=%ld compared=%ld divergent=%ld blocks=%ld ms=%.0f\n", nf, att, cmp, div, bl, ms);
+}
+#else
+void rh_pt_abort(const char *why) { (void)why; }
+void rh_pt_commit(uint32_t n) { (void)n; }
+int rh_pt_wants(uint32_t va, uint32_t esp) { (void)va; (void)esp; return 0; }
+void rh_pt_call_hook(const rh_pt_call *c) { (void)c; }
+int rh_pt_steal(uint32_t va) { (void)va; return 0; }
+int rh_pt_knows(uint32_t va) { (void)va; return 0; }
+#endif

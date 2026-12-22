@@ -79,6 +79,7 @@ void rh_d3d_snapreg(void)
 }
 static HRESULT WINAPI my_Reset(IDirect3DDevice9 *d, D3DPRESENT_PARAMETERS *pp)
 {
+    rh_pt_abort("Reset");
     D3DPRESENT_PARAMETERS use;
     real_params(pp, &use);
     log_pp("Reset", pp);

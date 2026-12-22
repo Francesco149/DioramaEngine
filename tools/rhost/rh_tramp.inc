@@ -13,6 +13,7 @@ typedef struct {
     int mode;                            /* 0 off, 1 shadow, 2 replace */
     uint32_t every;
     long calls, compared, diverge, skipped; char first[256];
+    uint32_t body;                       /* perturb: where retail's body goes on (a copy of the patched entry bytes) */
 } hook_t;
 struct hframe {
     hook_t *h;
@@ -48,12 +49,38 @@ static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, 
 static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
 static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
 static volatile double g_p_st0;
+static volatile uint32_t g_e_ebx, g_e_esi, g_e_edi, g_e_ebp;   /* perturb runs only */
 #define TCODE_SZ 0x40000u
 static uint8_t *g_tcode, *g_tcode_lo, *g_common, *g_post, *g_post_fp;
 
+/* mode 3 (`perturb:`): retail's body runs, unhooked; first, at a few entries, the attempts of rh_perturb.c */
+static void pt_port(void *ctx, uint32_t out[2], double *st0)
+{
+    hframe *f = ctx;
+    f->r_eax = out[0]; f->r_edx = f->edx;
+    memcpy(f->a, (const void *)(uintptr_t)(f->esp + 4), sizeof f->a);   /* (an attempt may have changed them) */
+    f->h->rep(f);
+    out[0] = f->r_eax; out[1] = f->r_edx; *st0 = f->r_st0;
+}
+static uint32_t __attribute__((noinline)) hook_perturb(hook_t *h)
+{
+    if (rh_pt_wants(h->va, g_e_esp) && g_hd < 63) {
+        hframe *f = &g_hf[g_hd++];
+        memset(f, 0, sizeof *f);
+        f->h = h; f->esp = g_e_esp; f->ret = G32(g_e_esp); f->eax = g_e_eax; f->ecx = g_e_ecx; f->edx = g_e_edx;
+        memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
+        rh_pt_call c = { h->name, h->va, h->body, { g_e_eax, g_e_ecx, g_e_edx, g_e_ebx, g_e_esi, g_e_edi, g_e_ebp }, g_e_esp, h->pops, h->fret, pt_port, f, &g_hook_top };
+        rh_pt_call_hook(&c);
+        g_hd--;
+    }
+    g_post_sel = G32(g_e_esp);           /* the return slot keeps what it holds */
+    g_jmp = h->body;
+    return 0;
+}
 static uint32_t __cdecl __attribute__((used)) hook_enter(void)
 {
     hook_t *h = &H[g_e_idx];
+    if (h->mode == 3) return hook_perturb(h);
     if (g_hd >= 64) rh_fatal("hooks: nesting deeper than 64");
     hframe *f = &g_hf[g_hd++];
     memset(f, 0, sizeof *f);
@@ -103,6 +130,10 @@ static void build_common(void)
     p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov [e_ecx],ecx */
     p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_e_edx));                     /* mov [e_edx],edx */
     p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_e_esp));                     /* mov [e_esp],esp */
+    if (rh_pt_on) {                                                         /* mov [..],ebx / esi / edi / ebp */
+        p = e32(e8(e8(p, 0x89), 0x1D), A(&g_e_ebx)); p = e32(e8(e8(p, 0x89), 0x35), A(&g_e_esi));
+        p = e32(e8(e8(p, 0x89), 0x3D), A(&g_e_edi)); p = e32(e8(e8(p, 0x89), 0x2D), A(&g_e_ebp));
+    }
     p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
     p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
     p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_hook_top));                  /* mov esp,[g_hook_top] */
@@ -163,6 +194,22 @@ static void *entry_stub(int idx)
     p = e8(p, 0xE9); p = REL(p, g_common);                                  /* jmp common */
     g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
     return s;
+}
+
+/* perturb: every way in (calls, tail calls, pointers) through a jmp at the entry; the bytes it covers run from a copy */
+static int perturb_patch(hook_t *h, void *stub)
+{
+    static uint8_t *c; static uint32_t left;
+    const int st = rh_pt_steal(h->va), n = st & 255;
+    uint8_t *q = (uint8_t *)(uintptr_t)h->va, sum = 0;
+    for (int i = 0; i < n; i++) sum = (uint8_t)(sum * 31 + q[i]);
+    h->body = h->va;
+    if (n < 5 || sum != st >> 8) return redirect_calls_chain(h->va, stub);   /* not coverable that way, or patched by another layer */
+    if (left < 32) { c = VirtualAlloc(NULL, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE); left = 0x10000; if (!c) rh_fatal("perturb: no code page"); }
+    memcpy(c, q, (size_t)n); c[n] = 0xE9; *(int32_t *)(c + n + 1) = (int32_t)(h->va + (uint32_t)n - (A(c) + (uint32_t)n + 5));
+    h->body = A(c); c += 32; left -= 32;
+    q[0] = 0xE9; *(int32_t *)(q + 1) = (int32_t)(A(stub) - (h->va + 5));
+    return 1;
 }
 
 static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)

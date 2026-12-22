@@ -6864,6 +6864,9 @@ void rh_hooks_install(void)
     bind_port();
     check_port_tables();
     if (!O.standalone) check_actor_shells();   /* (reads retail's code: the standalone maps none) */
+#ifndef RH_PRODUCT
+    if (O.perturb) rh_pt_install(O.perturb);
+#endif
     build_common();
     char *b = strdup(O.hooks);   /* a full hybrid spec runs past 1 KB */
     for (char *t = strtok(b, ","); t; t = strtok(NULL, ",")) {
@@ -6876,12 +6879,13 @@ void rh_hooks_install(void)
             hook_t *h = &H[i];
             found++;
             if (!h->va) { rh_log("hook %s: no VA for edition %s — skipped\n", name, g_ed->tag); continue; }
-            h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : 0;
+            h->mode = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : !strcmp(mode, "perturb") && h->rep && rh_pt_knows(h->va) ? 3 : 0;
             if (h->mode == 2 && !h->rep) rh_fatal("hook %s: differential only (no replace mode)", name);
             if (h->mode == 1 && !h->post) rh_fatal("hook %s: replace only (calls Direct3D: gate = hybrid state + --d3d stream)", name);
             h->every = every;
             if (!h->mode) continue;
             void *stub = entry_stub((int)(h - H));
+            if (h->mode == 3) { if (!perturb_patch(h, stub)) h->mode = 0; continue; }
             if (O.standalone) {   /* no retail code: a jmp thunk at the entry is the only way in (calls, slots, by address, gates) */
                 if (h->mode != 2) rh_fatal("hook %s: --standalone runs no retail code to shadow", name);
                 rh_sa_thunk(h->va, stub, h->name);
@@ -6910,7 +6914,7 @@ void rh_hooks_report(void)
 {
     for (int i = 0; i < H_N; i++) {
         hook_t *h = &H[i];
-        if (!h->mode) continue;
+        if (!h->mode || h->mode == 3) continue;
         if (h->mode == 1)
             rh_log("hook-result shadow %s calls=%ld diverge=%ld skipped=%ld compared=%ld%s%s\n", h->name, h->calls, h->diverge,
                    h->skipped, h->compared, h->diverge ? " first: " : "", h->diverge ? h->first : "");
