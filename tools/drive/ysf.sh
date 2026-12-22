@@ -148,3 +148,11 @@ vj() {
     ./rd play "$1" "{$d}*4 {$d | X}*6 {$d | C}*3 {$d}*${4:-45} .*30" | tail -1 | cut -c1-40
     ./rd eval "$1" map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
 }
+# gl R X Z [K]: Ventus glide toward (X, Z): charge (175 frames), jump, let go in the air, one more whirl K frames later
+# (that hover carries ~20 units on the level)
+gl() {
+    local d="pad($2 - px, pz - ($3))"
+    ./rd play "$1" ".*600" --until "mp >= 2900" >/dev/null
+    ./rd play "$1" "C*175 {$d | C | X}*14 {$d | C}*10 {$d}*${4:-50} {$d | C}*3 {$d}*60 .*30" | tail -1 | cut -c1-40
+    ./rd eval "$1" map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
+}
