@@ -142,3 +142,8 @@ D3D stream, `window-modes` = the new ones up to f2500 (3 resets; state at f2400 
 simulated loss answers `0x88760868`, so it stays headless). Method: `rhost.py diff` (only `det-ptr` words) → `--d3d-log` of both (same serials, another
 `sp[1]`) → a log line per proxy release / free.
 
+**A d3d-only flake under load** (`galba-roa-hard-death`, `boss-rush`; state equal, a few frames): the stream masked every
+argument equal to the run's window handle — wine's handles are small numbers that move with the load (`0x00010110` = a
+`Lock` offset at f2809). Only the window arguments are masked now. Method: keep the `--d3d-log` of the frames whose hash
+differs from a reference stream (temporary patch) over 20 loaded runs.
+
