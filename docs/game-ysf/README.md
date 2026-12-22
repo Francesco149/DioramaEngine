@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-22, night): where the next leg starts
+## Handover (2026-12-23): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -61,18 +61,22 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-10 | leg-09 | side branch (Long Sword): Damage Zone, the long slope; save No.13 (S_3506, map 115) |
 | **leg-11** | leg-09 | farm to Lv 16 (S_3501 ↔ S_3500), Broad Sword (worn), slope; save **No.14** (S_3506 "Depths") |
 | **leg-12** | leg-11 | Ventus Bracelet (worn), **Guilen beaten**; save **No.15** (S_3506): Lv 17, HP 155, gold 2407, Raval 37 |
+| **leg-13** | leg-12 | up out of the Depths (Ventus), save No.16 (S_3500) |
+| **leg-14** | leg-13 | S_3501 swarm to Lv 19, S_3511 glides, Brocia Serum used (Dash); save No.17 (S_3514 "Topside") |
+| **leg-15** | leg-14 | **Gyalva beaten**, ruins exit, town, Broad Sword + Chain Mail tempered, Large Shield (worn), Wing Talisman; save **No.18** (town road, map 36): Lv 19, HP 166, gold 372, Raval 12 |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: up out of the Depths, then Gyalva (leg-13).** `ld R 14` = No.15 (page 2). Walkthrough leg 6 wants S_3500 → S_3501 →
-east glide gaps → S_3511. From S_3506 the exits are only S_3505 (bottom) and S_3599 (→ S_3507, a dead end), so the way is
-UP the S_3505 slope with Ventus. Not solved yet: `rd go` finds no path up; the steps measured at the bottom are +3, a
-charged Ventus jump rises ~2.9 (C held ~175, X+C ~12, C released ~6 later, then hover), plain walking cannot. One try
-ended wedged (map 114 (-56.7, y -52.9, -55.5): no walk, no jump). If the slope will not climb, the leg-10 / 11 saves are
-on the same side: the leg-09 save (S_3500) is the last one above it — a leg-11 that beats Guilen without saving below
-does not help, the slope is between Guilen and S_3500 either way, so solve the climb.
+**Next: leg-16.** `ld R 17` = No.18 (page 3). Walkthrough leg 7: Edgar (Raval 20), Sister Nell, Dewey's invitation
+(given on the return) → Abandoned Mine `S_25xx`, boss Istersiva. The Wing Talisman (warp) is unused: no scenario yet; it
+and V boost / Dash in the field are the next cheap wishes. Dash is learnt (double-tap a direction).
+
+**Ventus climbs [RD leg-13].** A plain jump rises 2.95; C (whirl, no charge) ~6 frames into the jump rises 3.85 and
+takes the +3 ledges of S_3505 (`vj`, ~900 of 3000 MP each). Stand back from the edge: a ledge overhead or a wall
+face stops a jump started under it. `gl` = charged glide (~20 units level); `2` selects Ventus first (rollouts leave
+Ignis on). Emerald (S_3505 box001, -47): from the -43 floor kill the M290 by the -48 ledge, then glide from that ledge.
 
 Wish list still unhit: 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw, 0x401eb0 act_blend_col,
 0x404ec0 mot_fx_b, 0x404740, 0x4051d0, 0x41ced0, 0x41d570. F11 / F12 (not in `rd`'s 32-key table), Wing Talisman,
@@ -96,6 +100,8 @@ V boost: no scenario.
   every 96 frames for 11 HP at that build, dodged by timed jumps). Won within 3000 frames at Lv 7, HP 94.
 - `rd look` replays on a real device: ~90 s at 9 k frames, 3-7 min at 30 k on a loaded farm. Read state instead.
 - Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
+- After Guilen S_3501 holds a swarm of ~30 M570 (117 hp; ~950 EXP a round at Lv 18): `rd fight --radius 40 --magic`
+  from S_3500 and back; 4-9 rounds = a level there. Before him:
 - Farming: S_3501 (map 110) 8 × M280, ~300 EXP a clear at Lv 15, ~240 at Lv 16; out to S_3500 and back respawns
   (`farm2`, ~2000 frames a round). Opening a monument heals without saving (X out). S_3502's `clr` walks into the pit to
   S_3508 (check `py` / rewind).
@@ -104,6 +110,9 @@ V boost: no scenario.
   --magic`: heals drop). `rd fight` there can walk out of the room or into lava.
 - S_3505 down: `hop R 114 5 X Z` along (2,-15) (12,-20) (8,-26) (-2,-26) (-8,-25) (-16,-28) (-11,-34) (-2,-33)
   (-10,-40) (-18,-43) (-40,-43) (-43,-53) (-55,-55) (-68,-57): 5 HP lost in all.
+- Gyalva (map 130, 1200 HP, object pool 3; Lv 19 enough): walk the bridge to x 60. Rollout policies lose too much HP.
+  He dives across the bridge, then hovers ~200 frames by it: jump attacks there (`bs R 3 180 20`, ysf.sh, five
+  stretches, 140 HP lost). Guide's charged-Ventus tactic did ~40 a release: weaker than the sword.
 - Guilen: Lv 16 + Broad Sword is enough; `rd fight --boss --hover --radius 80`, or `bossloop R SEED` (ysf.sh) when
   rollouts die at low HP. The kill gives Lv 17.
 - `rd look` with `RHOST_TARGET=farm` set works since 2026-12-22 (it drew nothing before).
@@ -113,6 +122,9 @@ V boost: no scenario.
   lost. Up a ledge or over a gap: `jmp R X Z` (world point; raw arrows turn with the camera). A leg that stops short usually means a
   ledge (`jmp`) or a wall to go round (`rd map --png`). A walk that ends mid-air (py far below the floor) is a fall: load an earlier one.
 - [RD, once] `Retry` after a field death in S_3504 came back at the loaded save point (map 109, inventory as saved), not the room's entrance.
+- "savestate pool exhausted" can persist with no checkpoints listed: `rd stop R` (the next command replays). Keep few
+  checkpoints; a `ck load` that failed leaves the bad stretch in the movie (check, `rd rewind`).
+- `rd ram dwords 0x5c5484` (f32) = EXP of the next level: 19: 49378.
 - A farm session that dies leaves the rd command waiting at 0 % CPU: `tools/job stop ID`, `rd stop R`; the next command replays the movie.
 - `clr R` (ysf.sh) = kill the room's foes (`rd fight --radius 90 --min-hp 20`): flyers and lower floors included, 5-60 s a room.
 - `rd go` says "no path" past a moved wall / opened gate GoMesh (S_3108, S_3109): `rd walk` waypoint by waypoint.

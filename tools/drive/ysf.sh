@@ -156,3 +156,17 @@ gl() {
     ./rd play "$1" "C*175 {$d | C | X}*14 {$d | C}*10 {$d}*${4:-50} {$d | C}*3 {$d}*60 .*30" | tail -1 | cut -c1-40
     ./rd eval "$1" map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
 }
+# bs R POOL DMG LOSS [S]: one stretch of a boss fight by search: the boss (object pool POOL) -DMG hp, losing at most LOSS;
+# macros: jump attacks at where it is now, moves, waits. Call it in its hover windows, again until it is dead
+bs() {
+    local r=$1 B="total($2, f32(o+0xd8), f32(o+0xd8) > 0)" dmg=$3 loss=$4 h b bx bz P
+    h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//'); b=$(./rd eval $r "$B" | sed 's/.*= //;s/ .*//')
+    bx=$(./rd eval $r "f32(first($2, f32(o+0xd8) > 0)+0x50)" | sed 's/.*= //;s/ .*//')
+    bz=$(./rd eval $r "f32(first($2, f32(o+0xd8) > 0)+0x58)" | sed 's/.*= //;s/ .*//')
+    P="pad($bx - px, pz - ($bz))"
+    ./rd search $r --goal "$B <= $((b > dmg ? b - dmg : 0))" --avoid "hp < $((h - loss > 1 ? h - loss : 1))" --score "-$B" \
+        --cell "(px // 1, py // 2, frame // 30)" --apply-best --min-score -$((b - 30)) --time-limit ${5:-100} \
+        --actions "{$P}*4 {$P | X}*8 (Z .*3)x6 .*8" "(Z .*3)x5" "X*12 (Z .*3)x6" "L*12" "R*12" ".*12" ".*60" \
+                  "L*8 X*12 (Z .*3)x4" "R*8 X*12 (Z .*3)x4" "X*6 C*3 .*12" "{$P}*30" 2>&1 | grep -E "applied|PENDING" | cut -c1-60
+    echo "boss $b -> $(./rd eval $r "$B" | sed 's/.*= //;s/ .*//')  hp $h -> $(./rd eval $r hp | sed 's/.*= //;s/ .*//')"
+}

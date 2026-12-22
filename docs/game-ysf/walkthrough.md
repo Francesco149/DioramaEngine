@@ -98,13 +98,17 @@ After Chester the fall is scripted to S_3304; walking on drops to S_3517 → S_3
   takes 1 a hit.
 
 ## Leg 6 — Zone of Lava exit, boss 5 (`S_3599` → `S_0200`)
-[RD leg-12] Guilen fell at Lv 16 with the Broad Sword (the kill: Lv 17). [RD-no, so far] the way from S_3506 back to
-S_3500 is not a walk: S_3505 climbs need Ventus (README handover).
-1. Optional now: `S_3505` chest via charged wind-glide → **Emerald**.
+[RD leg-12] Guilen fell at Lv 16 with the Broad Sword (the kill: Lv 17).
+[RD leg-13] Back to S_3500 = up the same way; S_3505's +3 ledges need the whirl in mid-jump (README handover). No
+script opens another way. S_3502 → S_3501: keep north of the pit. After Guilen S_3501 is an M570 swarm.
+1. Optional now: `S_3505` chest via charged wind-glide → **Emerald** [RD leg-13].
 2. 💾 `S_3500` → `S_3501` hub, east across two glide gaps → `S_3511` → `S_3514` 💾 "Topside": examine the pedestal →
    **Brocia Serum**; use it from Items (learn dash).
 3. ⚔ **Gyalva** `S_3699` (`S_3698`) → **Sunset Statue**.
 4. `S_3515` → `S_3305` (glide: Raval 12) → `S_3302` → `S_3301` (scene: Chester, Elena, Dogi) → Redmont.
+- [RD leg-14, leg-15] the pedestal gives the Serum (Items → use → Dash); Gyalva 1200 HP on Normal;
+  exit east → S_3515 → S_3305 (glide to the chest: Raval 12; then drop into the gap) → S_3302 → scenes → Mayor's
+  study. Elena waits at the bridge monument [RD: Wing Talisman]; the figure standing by the road start is Gardner.
 - Rec Lv **19** (farm Mozgouz in `S_3509`, 19-20) [A]. Gyalva: charged Ventus [A][J]; [G] uses Ignis.
 
 ## Leg 7 — town, sidequests, Abandoned Mine, boss 6 (`S_0200` → `S_2599`)

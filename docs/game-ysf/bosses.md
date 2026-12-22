@@ -45,6 +45,7 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
   from; stand away from it (lava splash). [J]: go to the far corner.
 
 ## 5 Gyalva `S_3699`
+- [RD leg-15] 1200 HP on Normal (as the table); hovers by the bridge after a dive: sword jump attacks.
 - Breaking bridge of tiles; tile launches hurt more than breath [J]. Never fall-fight at the middle when he charges a big shot.
 - Short mouth glow = fireballs: dash to the wider side. Long glow = tile-flip blast: go to the end. Body glow = dive: far end.
 - When he hovers near the tiles, release charged Ventus (jump when the fireball lands to get height).
