@@ -14,12 +14,10 @@
   "yflash_colors": {"va": "0x41a0e0", "args": ["ecx", "eax"]}
  },
  "binds": {
+  "g_ycursor_calls.subject": "port:gcam_subject",
   "g_rcursor.in_idx": "0x5b6498", "g_rcursor.in_slots": "0x5b6430", "g_rcursor.whole": "0x594761", "g_rcursor.follow": "0x594760",
   "g_rcursor.busy_a": "0x5948a0", "g_rcursor.busy_b": "0x5948a4", "g_rcursor.player": "0x5945dc", "g_rcursor.cb_draw": "0x419ee0",
   "g_ycursor.flash_a": "0x5c3f34", "g_ycursor.flash_b": "0x5c3f38"
  },
- "calls": {"0x419938": "crt_atan2 (crt.c): fpatan", "0x4199ba": "crt_atan2 (crt.c): fpatan", "0x419b56": "crt_atan2 (crt.c): fpatan", "0x41a0c8": "crt_atan2 (crt.c): fpatan"},
- "gates": {
-  "g_ycursor_calls.subject": {"site": "0x419a25", "in": "0x4194c0", "off": "0x44", "to": "0x42e320", "args": ["ecx", "edx"]}
- }
+ "calls": {"0x419938": "crt_atan2 (crt.c): fpatan", "0x4199ba": "crt_atan2 (crt.c): fpatan", "0x419b56": "crt_atan2 (crt.c): fpatan", "0x41a0c8": "crt_atan2 (crt.c): fpatan"}
 }

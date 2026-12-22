@@ -35,8 +35,8 @@ typedef struct ygtabs_calls {
     void (*eft_names)(void);                                                       /* 0x410fb0 */
     void (*models)(void);                                                          /* 0x428720 */
     void (*eft_list)(void);                                                        /* 0x411220 */
-    void (*timer_font)(void);                                                      /* 0x412e50 */
-    void (*menu_font)(void);                                                       /* 0x412970 */
+    void (*timer_font)(rbmfont *f);                                                /* 0x412e50 (its object folded in) */
+    void (*menu_font)(rbmfont *f);                                                 /* 0x412970 (its object folded in) */
     void (*effects_sl2)(void);                                                     /* 0x415310 */
     void (*text_subst)(void);                                                      /* 0x42c480 */
     void (*map_go)(int32_t map, int32_t b);                                        /* 0x421e70 */

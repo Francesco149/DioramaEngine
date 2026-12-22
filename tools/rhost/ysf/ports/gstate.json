@@ -28,6 +28,10 @@
   "free_shop": {"fn": "pool_free", "va": "0x42c160", "args": ["edi"], "call": "pool_free((gpool *)0x58ee10, (void *)f->in.edi)"}
  },
  "binds": {
+  "g_ygtabs_calls.effects_sl2": "port:ytrails_load",
+  "g_ygtabs_calls.menu_font": "port:menu_font_init",
+  "g_ygtabs_calls.timer_font": "port:timer_font_init",
+  "g_ygtabs_calls.models": "port:model_table_load",
   "g_gframe.flags": "0x594754",
   "g_gframe.saved_lights": "0x5c5d40",
   "g_gframe.unk_578c08": "0x594768",
@@ -87,11 +91,7 @@
   "g_ygstate_calls.shop_open": {"site": "0x42b140", "in": "0x42b0a0", "off": "0x18", "to": "0x4d82e0", "args": ["ecx", "s0"]},
   "g_ygstate_calls.pl_reset": {"site": "0x42bf48", "in": "0x42bf20", "off": "0x8", "to": "0x438c10", "args": ["eax", "s0"]},
   "g_ygtabs_calls.eft_names": {"site": "0x42aa14", "in": "0x42a870", "off": "0x124", "to": "0x410fb0", "args": []},
-  "g_ygtabs_calls.models": {"site": "0x42aa1e", "in": "0x42a870", "off": "0x124", "to": "0x428720", "args": []},
   "g_ygtabs_calls.eft_list": {"site": "0x42aa23", "in": "0x42a870", "off": "0x124", "to": "0x411220", "args": []},
-  "g_ygtabs_calls.timer_font": {"site": "0x42aa4c", "in": "0x42a870", "off": "0x124", "to": "0x412e50", "args": []},
-  "g_ygtabs_calls.menu_font": {"site": "0x42aa51", "in": "0x42a870", "off": "0x124", "to": "0x412970", "args": []},
-  "g_ygtabs_calls.effects_sl2": {"site": "0x42abaa", "in": "0x42a870", "off": "0x124", "to": "0x415310", "args": []},
   "g_ygtabs_calls.text_subst": {"site": "0x42abaf", "in": "0x42a870", "off": "0x124", "to": "0x42c480", "args": []},
   "g_ygtabs_calls.map_go": {"site": "0x42abba", "in": "0x42a870", "off": "0x124", "to": "0x421e70", "args": ["edi", "s0"]},
   "g_ygtabs_calls.objs_reset": {"site": "0x42abeb", "in": "0x42abe0", "off": "0x4", "to": "0x41bf70", "args": []},

@@ -91,8 +91,8 @@ void ygame_tables_init(void)
     K->models();
     K->eft_list();
     const int32_t h = *T->hires ? (int32_t)((uint32_t)*T->bb_height * 20u / 480u) : 20;
-    K->timer_font();
-    K->menu_font();
+    K->timer_font(g_gt.timer_font);
+    K->menu_font(g_gt.menu_font);
     K->DeleteFileA("Release\\im02.fot");
     K->CreateScalableFontResourceA(1, "Release\\im02.fot", "Release\\im02.dt", NULL);
     const int added = K->AddFontResourceA("Release\\im02.fot");
