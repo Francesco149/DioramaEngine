@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**784 game functions / 238,735 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.58% of bytes); + 0 library functions; 783 with a row.
+**792 game functions / 242,484 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.89% of bytes); + 0 library functions; 790 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -225,7 +225,15 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x41dda0` | `ray_hit_to_world_41DDA0` | 85 | game | `cast`: `ray_hit_to_world` | src/gcast.c |
 | `0x41de00` | `decal_set_41DE00` | 124 | game | `cast`: `ray_to_local` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
+| `0x41fc40` | `PoolManager43AC40__Alloc_41FC40` | 253 | game |  | src/gobj.c |
+| `0x420480` | `ripple_spawn_420480` | 124 | game | `ripple`: `ripple_spawn` | src/gxx.c |
+| `0x420500` | `ripple_spawn_turned_420500` | 194 | game | `ripple`: `ripple_spawn_turned` | src/gxx.c |
+| `0x4205d0` | `ripples_update_4205D0` | 173 | game | `ripple`: `ripples_update` | src/rparticles.c |
+| `0x420680` | `sub_420680` | 1212 | game | `ripple`: `particles_draw` | src/rparticles.c |
+| `0x420b40` | `sub_420B40` | 98 | game | `ripple`: `vb24_put` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x420bb0` | `GlobalObj55A074__Alloc_420BB0` | 253 | game | `ripple`: `ripple_alloc` | src/gobj.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
+| `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `actor_by_sid` | src/gscr_actor.c |
 | `0x4255d0` | `sub_4255D0` | 106 | game | `scndata`: `actor_id` | src/gactnew.c |
 | `0x425640` | `PoolManager43D6E0__Alloc_425640` | 253 | game | `scndata`: `alloc_scn0` | src/gobj.c |

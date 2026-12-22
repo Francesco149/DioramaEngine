@@ -1,11 +1,18 @@
 /* gxx.c — GoXx's per-sub updates. See gxx.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them
  * (each one's NaN case noted where it decides); the depth keys' ftol is __ftol2_sse (crt_ftol). */
 #include "gxx.h"
-#ifdef DE_GAME_YSF   /* Felghana: only rs_rt_restore so far (the rest with the xx areas) */
+#ifdef DE_GAME_YSF   /* Felghana: only the two ripples and rs_rt_restore so far (the rest with the xx areas) */
+#include "crt.h"
+#include "gmath.h"
+#include "gobj.h"
 #include "rdevice.h"
 #include "rflush.h"
+#include "rparticles.h"
 #include "rscene.h"
+#include "rtext.h"
 #include "rview.h"
+#include <string.h>
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #else
 #include "retail_data.h"
 #include "crandom.h"
@@ -707,8 +714,9 @@ void xx_climb_update(gxx *o)
 }
 
 /* ---- subs 1, 23, 26 and their leaves ---- */
+#endif
 
-/* FUN_0043bbc0 (cdecl; an EH frame for the pool's throw, a /GS cookie): a turned ripple — a slot of the ripples' pool
+/* FUN_0043bbc0 / YSF_00420500 (cdecl; an EH frame for the pool's throw, a /GS cookie): a turned ripple — a slot of the ripples' pool
  * (0x43b9e0: pool_alloc), at `at`, half size s × 0.5, age 0, dir the cosine table at the index (a + π/2) × 256/2π (ftol)
  * and 64 less, the alpha word */
 void ripple_spawn_turned(const float *at, float s, float a, uint16_t alpha)
@@ -727,7 +735,7 @@ void ripple_spawn_turned(const float *at, float s, float a, uint16_t alpha)
     r->alpha = alpha;
 }
 
-/* FUN_0043bcf0 (cdecl; the same frame): an axis-aligned ripple — at `at`, half size s × 0.5, age 0, the alpha word (dir as
+/* FUN_0043bcf0 / YSF_00420480 (cdecl; the same frame; Felghana: always 0x100): an axis-aligned ripple — at `at`, half size s × 0.5, age 0, the alpha word (dir as
  * the slot had it) */
 void ripple_spawn(const float *at, float s, uint16_t alpha)
 {
@@ -741,6 +749,7 @@ void ripple_spawn(const float *at, float s, uint16_t alpha)
     r->alpha = alpha;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00427500 (cdecl): (1 + a)'s float bits << 9 | −(bits >> 30), its alpha byte (255 at a = 1) */
 uint32_t color_pack_alpha(const float *a)
 {

@@ -62,7 +62,7 @@ gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
  * FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
  * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
  * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 YSF_00415190 YSF_00425640
- * YSF_0042c060 YSF_004257c0 YSF_00425940 YSF_00425ac0 (mempool.h's alloc, one
+ * YSF_0042c060 YSF_0041fc40 YSF_00420bb0 YSF_004257c0 YSF_00425940 YSF_00425ac0 (mempool.h's alloc, one
  * per pool type): the slot at n goes live; full, 0 — or with flags bit 0, RuntimeError("capa:<cap>") at line 137 */
 void *pool_alloc(gpool *p, uint32_t size)
 {

@@ -13,7 +13,11 @@
 #include "rflush.h"
 
 #define DEV (g_rd->dev)
+#ifdef DE_GAME_YSF
+#define IMGTEX_RIPPLE 30
+#else
 #define IMGTEX_RIPPLE 29        /* data\image\ripple.dds: retail reads the slot as .data 0x5780d4 */
+#endif
 
 /* fstp dword (+ fld dword): rounded to float through memory */
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
@@ -37,7 +41,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
  * refuses at n >= cap; cap is written only by 0x4347d0), 256 × 4 vertices × 24 bytes = 0x6000 exactly. */
 static rvert24 s_verts[0x6000 / sizeof(rvert24)];
 
-/* FUN_0043bd80: every live ripple (the list base read once, the count each pass: 0x43c107) as a flat quad at its
+/* FUN_0043bd80 / YSF_00420680: every live ripple (the list base read once, the count each pass: 0x43c107) as a flat quad at its
  * height: half extent h = (age × 0.02f + 0.5) × size, vertex alpha 0xff below age 35 else (int64)((50 − age) × 17)
  * (fistp under chop), scaled by its alpha word / 256 unless 0x100, RGB white; axis-aligned (x ∓ h, z ∓ h; uv in the
  * texture's top half) or, with the byte at +0x1e, turned by its dir vector (the bottom half). Then the camera
@@ -106,7 +110,7 @@ void particles_draw(drawrec *r, void *arg)
 static void ripples_cb(drawrec *r, uint32_t arg) { particles_draw(r, (void *)(uintptr_t)arg); }
 void (*g_ripples_cb)(drawrec *r, uint32_t arg) = ripples_cb;
 
-/* FUN_0043c1e0: unless paused, every ripple ages by the step (a stored copy) and is freed at 50 (the count and index stepped
+/* FUN_0043c1e0 / YSF_004205d0: unless paused, every ripple ages by the step (a stored copy) and is freed at 50 (the count and index stepped
  * back); any left (or paused): following the camera, their draw record on layer 10 (keys 0) */
 void ripples_update(void)
 {
