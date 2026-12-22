@@ -11,7 +11,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | VA | IDA name | bytes | kind | rhost hook | port source |
 |---|---|---|---|---|---|
 | `0x4010a0` | `ArchiveFile__ArchiveFile_4010A0` | 32 | game |  | src/gminit.c, src/gminit.h |
-| `0x4010c0` | `ani_free_4010C0` | 32 | game | `ani_free` | src/ani.c, src/ani.h |
+| `0x4010c0` | `ani_free_4010C0` | 32 | game | `ani_free` | src/ani.c, src/ani.h, src/ysf/gtabs.c |
 | `0x4010e0` | `ani_find_4010E0` | 62 | game | `ani_find` | src/ani.c, src/ani.h |
 | `0x401120` | `ani_frame_index_401120` | 80 | game | `ani_frame_index` | src/ani.c, src/ani.h |
 | `0x401170` | `sub_401170` | 27 | game | `file_ctor` | src/gfile.c, src/gfile.h |
@@ -617,7 +617,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x444c10` | `hud_gauge_444C10` | 335 | game | `hud_gauge` | src/rhud.c, src/rhud.h |
 | `0x444d60` | `hud_bar_444D60` | 839 | game | `hud_bar` | src/rhud.c, src/rhud.h |
 | `0x4450b0` | `hud_draw_4450B0` | 1301 | game | `hud_draw` | src/rhud.c, src/rhud.h |
-| `0x445610` | `sub_445610` | 20 | game |  | src/gminit.c, src/gminit.h |
+| `0x445610` | `sub_445610` | 20 | game |  | src/gminit.c, src/gminit.h, src/ysf/gtabs.c |
 | `0x445630` | `Fwd_445630` | 5 | game |  | src/gteardown.c, src/gteardown.h |
 | `0x445650` | `sub_445650` | 20 | game |  | src/gminit.c, src/gminit.h |
 | `0x445670` | `Fwd_445670` | 5 | game |  | src/gteardown.c, src/gteardown.h |
@@ -633,7 +633,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x445b30` | `PoolManager445B30__Remove_445B30` | 100 | game | `pool_free` | src/gobj.c |
 | `0x445ba0` | `PoolManager445C90__Alloc_445BA0` | 234 | game | `pool_alloc` | src/gobj.c |
 | `0x445c90` | `PoolManager445C90__Remove_445C90` | 100 | game | `pool_free` | src/gobj.c |
-| `0x445d40` | `sub_445D40` | 28 | game |  | src/gteardown.c, src/gteardown.h |
+| `0x445d40` | `sub_445D40` | 28 | game |  | src/gteardown.c, src/gteardown.h, src/ysf/gtabs.c |
 | `0x445db0` | `sub_445DB0` | 707 | game | `game_tables_init` | src/gtables.c, src/gtables.h |
 | `0x446080` | `sub_446080` | 335 | game |  | src/gquit.c, src/gquit.h |
 | `0x4461d0` | `frame_pre_4461D0` | 354 | game | `frame_pre` | src/gframe.c, src/gframe.h |
@@ -1411,7 +1411,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4ba200` | `sub_4BA200` | 58 | game |  | src/gsstp.c, src/gsstp.h |
 | `0x4ba240` | `sub_4BA240` | 688 | game |  | src/gsstp.c, src/gsstp.h |
 | `0x4ba4f0` | `SSTPConnect_4BA4F0` | 307 | game |  | src/gsstp.c, src/gsstp.h |
-| `0x4ba630` | `Obj4BA630__Free_4BA630` | 28 | game |  | src/gquit.c, src/gquit.h |
+| `0x4ba630` | `Obj4BA630__Free_4BA630` | 28 | game |  | src/gquit.c, src/gquit.h, src/ysf/gtabs.c |
 | `0x4ba650` | `sub_4BA650` | 258 | game | `sl2_load` | src/gmisc2.c, src/gmisc2.h |
 | `0x4ba760` | `sub_4BA760` | 252 | game | `locus_key` | src/glocus.c, src/glocus.h |
 | `0x4ba860` | `locus_trail_4BA860` | 1520 | game | `locus_trail` | src/rlocus.c, src/rlocus.h |

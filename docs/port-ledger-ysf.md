@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**776 game functions / 235,198 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.29% of bytes); + 0 library functions; 775 with a row.
+**784 game functions / 238,735 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (19.58% of bytes); + 0 library functions; 783 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -272,9 +272,17 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4297c0` | `sub_4297C0` | 787 | game | `hud`: `yhud_mp_ready` | src/ysf/hud.c, src/ysf/hud.h |
 | `0x429ae0` | `sub_429AE0` | 405 | game | `hud`: `yhud_boost` | src/ysf/hud.c, src/ysf/hud.h |
 | `0x429c80` | `sub_429C80` | 2847 | game | `hud`: `yhud_draw` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x42a7b0` | `aso_ent_ctor_42A7B0` | 20 | game | `gstate`: `yaso_ctor` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42a7d0` | `gt_arr_free_42A7D0` | 28 | game | `gstate`: `yaso_free` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42a7f0` | `ani_free_42A7F0` | 32 | game | `gstate`: `yani_free` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42a810` | `sub_42A810` | 20 | game | `gstate`: `ysword_ctor` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42a830` | `Obj4BA630__Free_42A830` | 28 | game | `gstate`: `ysword_free` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42a870` | `sub_42A870` | 875 | game | `gstate`: `ygame_tables_init` | src/ysf/gtabs.c, src/ysf/gtabs.h |
+| `0x42abe0` | `gq_tables_free_42ABE0` | 563 | game | `gstate`: `ygame_tables_free` | src/ysf/gtabs.c, src/ysf/gtabs.h |
 | `0x42ae20` | `frame_pre_42AE20` | 379 | game | `gstate`: `frame_pre` | src/gframe.c |
 | `0x42afa0` | `pause_toggle_42AFA0` | 252 | game | `gstate`: `ypause_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
 | `0x42b0a0` | `shop_toggle_42B0A0` | 235 | game | `gstate`: `yshop_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
+| `0x42b190` | `sub_42B190` | 1971 | game | `gstate`: `yitem_use` | src/ysf/gstate.c, src/ysf/gstate.h |
 | `0x42b950` | `ang_from_deg_42B950` | 154 | game | `gstate`: `ang_from_deg` | src/genemy_c.c |
 | `0x42b9f0` | `deg_wrap_rad_42B9F0` | 77 | game | `gstate`: `deg_wrap_rad` | src/gscr_scene.c |
 | `0x42ba40` | `sub_42BA40` | 376 | game | `gstate`: `ystats_by_kind` | src/ysf/gstats.c, src/ysf/gstats.h |
