@@ -1011,7 +1011,7 @@ def cmd_glyphs(a):
     if TARGET != "win":
         raise SystemExit("glyphs: recorded on the reference machine (--target win)")
     ed = a.edition or "dx9"
-    words = ["--headless", "--glyph-record", "glyphs.bin", "--glyph-scales", a.scales or GLYPH_SCALES[ed]]
+    words = ["--headless", "--stall-wall", "0", "--glyph-record", "glyphs.bin", "--glyph-scales", a.scales or GLYPH_SCALES[ed]]   # (no watchdog: minutes before frame 1)
     words += ["--glyph-fonts", a.fonts or GLYPH_FONTS[ed]]
     ns = argparse.Namespace(jobs=1, edition=ed, frames=a.frames or 60, extra=shlex.join(words))
     batch, bdir, res, out = run_batch(ns, [("glyphs", None, None, None)], "glyphs", fetch=("rhost.log", "glyphs.bin"))
