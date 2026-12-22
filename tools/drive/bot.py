@@ -27,7 +27,7 @@ class World:
 
     def __init__(self, DR, r, hpva):
         self.D, self.r, self.lv, self.hpva = DR, r, r.attach(), hpva
-        self.ptrs, self.player, self.frames = [], 0, 0
+        self.ptrs, self.player, self.frames, self.dy = [], 0, 0, 4.0
         self.step(0, 0)
         self.step(0, 0)
 
@@ -47,7 +47,7 @@ class World:
         VA = self.D.VA
         lines = [f"run {mask:x}:{n}"] if n else ["ping"]
         fixed = [(VA["players"], 4), (self.hpva["map"], 4), (self.hpva["maxhp"], 8), (VA["busy"], 8), (VA["yaw"], 4),
-                 (VA["pools"] + 8, 8), (VA["pools"] + 36 * 21 + 12, 4), (VA["pools"] + 36 * 18 + 12, 4)]
+                 (VA["pools"], 36 * 7), (VA["pools"] + 36 * 21 + 12, 4), (VA["pools"] + 36 * 18 + 12, 4)]
         lines += [f"r {a:x} {k}" for a, k in fixed]
         ps = ([self.player] if self.player else []) + self.ptrs
         lines += [f"r {p + 0x10:x} 352" for p in ps]
@@ -61,7 +61,8 @@ class World:
         self.maxhp, self.hp = struct.unpack("<2f", b[2])
         self.locked = sum(struct.unpack("<2i", b[3])) != 0
         self.yaw = struct.unpack("<f", b[4])[0]
-        live, cnt = struct.unpack("<2I", b[5])
+        # pool 0 the actors; 1..6 the bosses' own (Ellefale: pool 2; the same +0x50 / +0xA0 / +0xD8 as an actor)
+        live = tuple(struct.unpack_from("<2I", b[5], 36 * k + 8) for k in range(7))
         self.text, self.dlg = struct.unpack("<I", b[6])[0] != 0, struct.unpack("<I", b[7])[0] != 0
         self.acts, self.x = [], None
         for p, q in zip(ps, b[len(fixed):]):
@@ -74,14 +75,17 @@ class World:
                 coll = struct.unpack_from("<I", q, 0xA0 - 0x10)[0]
                 self.acts.append(dict(p=p, x=f(0x50), y=f(0x54), z=f(0x58), coll=coll, hp=f(0xD8), kind=struct.unpack_from("<i", q, 0x164 - 0x10)[0],
                                       state=q[1], foe=bool(coll & 0x38) and f(0xD8) > 0))
-        if player != self.player or cnt != len(self.ptrs) + (1 if player else 0) or not hasattr(self, "live") or self.live != live or self.frames % 32 < n:
-            self.player, self.live = player, live
-            q = self.pipe([f"r {live:x} {4 * min(cnt, 48)}"])[0].split() if live and cnt else []
-            pl = struct.unpack(f"<{min(cnt, 48)}I", bytes.fromhex(q[1])) if len(q) > 1 else ()
+        if player != self.player or getattr(self, "live", None) != live or self.frames % 32 < n:
+            self.player, self.live, pl = player, live, ()
+            for q in self.pipe([f"r {va:x} {4 * min(n_, 48)}" for va, n_ in live if va and n_] or ["ping"]):
+                q = q.split()
+                if len(q) == 2 and len(q[1]) % 8 == 0:
+                    pl += struct.unpack(f"<{len(q[1]) // 8}I", bytes.fromhex(q[1]))
             self.ptrs = [p for p in pl if p != player]
         return self
 
-    def foes(self, radius=1e9, dy=4.0):
+    def foes(self, radius=1e9, dy=None):
+        dy = self.dy if dy is None else dy
         if self.x is None:
             return []
         out = [(math.hypot(a["x"] - self.x, a["z"] - self.z), a) for a in self.acts if a["foe"]]
@@ -105,7 +109,9 @@ def rnd_policy(rng, boost=True, magic=False, boss=False):
     """boss: also `circle` (stay at RING, going round, a hop every HOP steps) and `window` (circle while its volume flag 0x80 is on, rush
     while it is off: Dularn's shield), `late` / `early` (rush only the last / first part of the segment)"""
     st = ("rush", "hitrun", "jump", "circle", "circle", "window", "window", "late", "early", "early") if boss else ("rush", "rush", "hitrun", "strafe", "jump")
-    return dict(ring=rng.uniform(4, 11), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
+    if magic and boss:
+        st = ("shoot",) * 5 + ("circle", "circle", "window", "rush")   # `shoot`: circle and, every SHOT steps, turn to it and let the magic go (C held HOLD steps)
+    return dict(shot=rng.choice((8, 10, 14, 20, 30)), chold=rng.choice((0, 0, 0, 6, 10, 16)), ring=rng.uniform(4, 11 if magic or not boss else 18), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
                 hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
                 magic=magic and rng.random() < 0.5, wait=rng.choice((0, 0, 0, 4, 8)))
 
@@ -129,12 +135,18 @@ def fight_run(w, P, frames, radius, home=None):
         k += 1
         m = 0
         part = 1 - (end - w.frames) / frames
-        if (P["style"] == "circle" or (P["style"] == "window" and a["coll"] & 0x80) or (P["style"] == "late" and part < P["cut"])
+        if (P["style"] in ("circle", "shoot") or (P["style"] == "window" and a["coll"] & 0x80) or (P["style"] == "late" and part < P["cut"])
                 or (P["style"] == "early" and part > P["cut"])):
             f = max(-1.0, min(1.0, (d - P["ring"]) / 2))           # in / out to the ring, round it otherwise
             m = pad(dx * f + P["side"] * dz * (1 - abs(f)), dz * f - P["side"] * dx * (1 - abs(f)), w.yaw)
             if P["hop"] and (k + P["hop0"]) % P["hop"] < 2:
                 m |= X
+            if P["style"] == "shoot":
+                q = k % (P["shot"] + P["chold"])
+                if q >= P["shot"] - 1:                            # held while circling; the last step turns to it
+                    m |= C
+                if q == (P["shot"] + P["chold"] - 2) % (P["shot"] + P["chold"]):
+                    m = pad(dx, dz, w.yaw) | (m & (C | X))
         elif away > 0:
             away -= 1
             m = pad(-dx + P["side"] * dz * 0.5, -dz - P["side"] * dx * 0.5, w.yaw)
@@ -166,6 +178,8 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
     """the foes within RADIUS killed: segments of SEG frames, each the best of TRIES random policies from one savestate — score = foes' HP
     taken off (share of their total at the start) + HPW · Adol's HP share kept; a dead / worse-than-MINHP end is refused"""
     rng = random.Random(seed or w.frame)
+    if boss:
+        w.dy = 1e9
     t0, f0, hp0 = time.time(), w.frame, w.hp
     total = sum(a["hp"] for _, a in w.foes(radius)) or 1.0
     last, stall = None, 0
