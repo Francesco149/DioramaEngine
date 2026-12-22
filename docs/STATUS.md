@@ -3,7 +3,7 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **2159 game functions** cited (851,173 of 958,891 game bytes, 88.77%) + 309 library (CRT) functions (67,742 B), 1616 with an rhost hook — `docs/port-ledger.md`.
+- Port: **2160 game functions** cited (851,308 of 958,891 game bytes, 88.78%) + 314 library (CRT) functions (68,524 B), 1616 with an rhost hook — `docs/port-ledger.md`.
 - Felghana: **193 game functions** cited (59,106 of 1,219,354 game bytes, 4.85%), 190 with a row in the bench — `docs/port-ledger-ysf.md`.
 - PORT-DEBT: **94** open — `docs/port-debt.md`.
 
@@ -19,14 +19,16 @@ become the corpus the hybrid (and later the standalone) is gated on.
 --standalone` **90/90 PASS + PROVEN** (13af2b3). Coverage counts game functions only: **88.77%** of game bytes.
 
 ## Open, ranked
-1. Never-run ported game fns: 135 (18.2 KB). Left, reachable: funcid 278 0x42e600 (BIKINI's ini write: a **Hard /
-   Nightmare** Boss Rush — `boss-rush` is Normal); Hard / Nightmare spawns in ~14 more maps; numpad NumLock 0x407690
-   (rhost drops WM_KEYDOWN); Catastrophe buy / sell confirms; 16-bit textures 0x401ab0; the render-state restore
-   0x4e29a0. Unreachable in retail: actor states 5 / 50 / 53 / 54 / 56–58, the transition tint 0x442af0, `S_HIDDEN0`,
-   ~25 funcids no script uses.
+1. Never-run ported game fns: 121 (14.2 KB), each with its reason in `docs/findings/unreached.md`. ★ Its class O (64 fns, 5.4 KB): decide per
+   function whether the game's data or a setting can meet the condition, then a scenario or a proof. Also open: Hard / Nightmare spawns in
+   ~14 more maps, not yet derived from the map data.
 2. Box flakes: two one-off flakes on 2026-11-29 under heavy load (standalone menus-wide state only; hybrid
    leg-06-quatera d3d only), cause unknown; the box's RAM is clean since 2026-11-30. A d3d flake keeps nothing yet:
    next tool step = per-call hashes for a frame that differs from a reference stream.
+   2026-12-22, farm: `boss-rush` **pure** gave two other d3d hashes in two runs (c2ba89b0d85879bf, d0139a867d8299db), state equal, hybrid =
+   expected both times; `leg-04a` hybrid once (026c657743b8517b), the rerun clean. Cause unknown.
+   A loss while fullscreen: Windows and wine give the 1280x720 window other client rectangles after a style change (`my_GetClientRect`).
+   The farm has no glyph recording for 1080p (`settings-high`: Windows only).
 3. Live-only: D3D device loss under fullscreen alt-tab is untested; one live run wrote no screenshot (unreproduced).
 4. rhost: log the x87 CW at hooks (quirk #5); a port-side determinism mode so port and rhost runs align by frame number.
 5. wine sessions on maximus: glyphs (`GetGlyphOutlineA`) and D3DX's CPU dispatch differ from Windows — a recorded-glyph
