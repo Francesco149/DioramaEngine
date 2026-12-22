@@ -745,7 +745,7 @@ static void build_vtables(void)
 int rh_d3dpx_reserve(void)
 {
     if (O.no_d3dpx) return 0;
-    g_px = VirtualAlloc((void *)(uintptr_t)PX_LO, PX_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    g_px = VirtualAlloc((void *)(uintptr_t)PX_LO, PX_SZ, MEM_RESERVE | MEM_COMMIT | rh_ww(), PAGE_READWRITE);
     return g_px == (px_t *)(uintptr_t)PX_LO ? 0 : -1;
 }
 void rh_d3dpx_install(void)

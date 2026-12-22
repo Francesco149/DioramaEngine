@@ -189,7 +189,7 @@ int rh_fixed_range(uint32_t *lo, uint32_t *hi);
 void *rh_fixed_alloc(size_t n)
 {
     if (!g_fixed_top) {
-        g_fixed_top = VirtualAlloc((void *)(uintptr_t)FIXED_LO, FIXED_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        g_fixed_top = VirtualAlloc((void *)(uintptr_t)FIXED_LO, FIXED_SZ, MEM_RESERVE | MEM_COMMIT | rh_ww(), PAGE_READWRITE);
         if (g_fixed_top != (uint8_t *)(uintptr_t)FIXED_LO) rh_fatal("cannot map the fixed object page at %08x", FIXED_LO);
     }
     uint8_t *p = g_fixed_top;

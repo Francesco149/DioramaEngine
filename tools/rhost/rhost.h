@@ -257,6 +257,7 @@ void rh_snap_selftest(void);
 const char *rh_snap_test_status(void);
 int rh_snap_anchor(void); int rh_snap_take(void); int rh_snap_restore(int id); void rh_snap_free(int id);
 void rh_snap_touch(const void *p, size_t n);
+unsigned long rh_ww(void);                                  /* MEM_WRITE_WATCH for the tracked regions while functions are shadowed, else 0 */
 int rh_snap_take_mem(void); int rh_snap_restore_mem(int id); int rh_snap_live(void);   /* mid-call: without the stacks / fibers / hook frames */
 void rh_snap_host_diff(int id, void (*cb)(const char *name, void *u), void *u);
 void rh_snap_stats(char *b, size_t n);

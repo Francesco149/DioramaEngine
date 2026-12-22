@@ -290,7 +290,7 @@ static BOOL WINAPI my_VirtualFree(LPVOID a, SIZE_T n, DWORD type)
 
 static int reserve(region_t *r)
 {
-    void *p = VirtualAlloc((void *)(uintptr_t)r->lo, r->hi - r->lo, MEM_RESERVE, PAGE_READWRITE);
+    void *p = VirtualAlloc((void *)(uintptr_t)r->lo, r->hi - r->lo, MEM_RESERVE | rh_ww(), PAGE_READWRITE);
     if (p != (void *)(uintptr_t)r->lo) {
         MEMORY_BASIC_INFORMATION mi; VirtualQuery((void *)(uintptr_t)r->lo, &mi, sizeof mi);
         fprintf(stderr, "rh_heap: cannot reserve %08x..%08x (err %lu; state %lx base %p)\n",

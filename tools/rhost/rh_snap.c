@@ -121,8 +121,24 @@ static snap_t **g_snap; static int g_next_id = 1, g_live_snaps; static snap_t *g
 static int g_mark_id, g_mark_rebased;   /* the pinned mark (below) */
 static int g_last_kept;                 /* savestates the last anchor kept (rebased) */
 
+/* ---- shadowed runs (tools/rhost/ysf/hooks.c): the regions' own write watch instead of protected pages. A write fault while retail runs puts
+ * an exception frame on ITS stack, below ESP, where it reads stale words later (0x20127f60, newgame-boot: two of six runs). What
+ * cannot be watched (.data in the host's image, a DLL's sections: ~2 MB) counts as written from the anchor on. */
+unsigned long rh_ww(void)
+{
+#ifdef DE_GAME_YSF
+    static int on = -1;
+    if (on < 0) on = O.headless && O.hooks && strstr(O.hooks, "shadow:");
+    return on ? MEM_WRITE_WATCH : 0;
+#else
+    return 0;
+#endif
+}
+static uint32_t g_wr[4096][2]; static int g_nwr;       /* the watched ranges of this anchor */
+static void ww_collect(void);
 static void page_dirty(uint32_t pg, int unprotect)
 {
+    if (rh_ww()) unprotect = 0;
     if (g_nD == g_capD) { g_capD = g_capD ? g_capD * 2 : 8192; g_D = realloc(g_D, g_capD * 4); }
     g_D[g_nD++] = pg; g_pst[pg] = PG_DIRTY;
     if (unprotect) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); }
@@ -137,6 +153,19 @@ static LONG CALLBACK snap_veh(EXCEPTION_POINTERS *e)
     g_faults++;
     page_dirty(pg, 1);
     return EXCEPTION_CONTINUE_EXECUTION;
+}
+static void ww_collect(void)
+{
+    static void *at[4096];
+    if (!rh_ww() || !g_anchored) return;
+    for (int i = 0; i < g_nwr; i++)
+        for (uint32_t lo = g_wr[i][0]; lo < g_wr[i][1]; ) {
+            ULONG_PTR n = 4096; DWORD gran;
+            if (GetWriteWatch(0, (void *)(uintptr_t)lo, g_wr[i][1] - lo, at, &n, &gran)) rh_fatal("rh_snap: GetWriteWatch %08x (err %lu)", lo, GetLastError());
+            for (ULONG_PTR k = 0; k < n; k++) { uint32_t pg = (uint32_t)(uintptr_t)at[k] >> 12; if (g_pst[pg] == PG_CLEAN) { g_faults++; page_dirty(pg, 0); } }
+            if (n < 4096) break;
+            lo = (uint32_t)(uintptr_t)at[n - 1] + PGSZ;
+        }
 }
 void rh_snap_touch(const void *p, size_t n)
 {
@@ -430,7 +459,7 @@ int rh_snap_anchor(void)
         if (!base_room(tot >> 12)) {
             for (uint32_t i = 0; i < g_nD; i++) { g_pst[g_D[i]] = PG_NONE; g_gone[g_D[i]] = 0; }
             for (uint32_t pg = 0; pg < NPG; pg++)
-                if (g_pst[pg] == PG_CLEAN) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); g_pst[pg] = PG_NONE; }
+                if (g_pst[pg] == PG_CLEAN && rh_ww()) g_pst[pg] = PG_NONE; else if (g_pst[pg] == PG_CLEAN) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); g_pst[pg] = PG_NONE; }
             g_nD = 0; g_anchored = 0;
             rh_log("snap: cannot allocate the %u MB base copy (%u of %u chunks)\n", (unsigned)(tot >> 20), g_nbchunk, (unsigned)((tot + BCHUNK - 1) / BCHUNK));
             return -1;
@@ -438,9 +467,10 @@ int rh_snap_anchor(void)
     }
     for (uint32_t i = 0; i < g_nD; i++) { g_pst[g_D[i]] = PG_NONE; g_gone[g_D[i]] = 0; }
     for (uint32_t pg = 0; pg < NPG; pg++)
-        if (g_pst[pg] == PG_CLEAN) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); g_pst[pg] = PG_NONE; }
+        if (g_pst[pg] == PG_CLEAN && rh_ww()) g_pst[pg] = PG_NONE; else if (g_pst[pg] == PG_CLEAN) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); g_pst[pg] = PG_NONE; }
     g_nD = 0; g_anchored = 0;
     memset(g_base, 0, NPG * sizeof *g_base);
+    g_nwr = 0;
     size_t o = 0;                                       /* pages into the base chunks */
     for (int i = 0; i < n; i++) {
         size_t l = r[i][1] - r[i][0];
@@ -448,6 +478,11 @@ int rh_snap_anchor(void)
             uint8_t *dst = g_bchunk[o / (BCHUNK / PGSZ)] + (o % (BCHUNK / PGSZ)) * PGSZ;
             memcpy(dst, (void *)(uintptr_t)(pg << 12), PGSZ);
             g_base[pg] = dst; g_pst[pg] = PG_CLEAN;
+        }
+        if (rh_ww()) {
+            if (!ResetWriteWatch((void *)(uintptr_t)r[i][0], l)) { g_wr[g_nwr][0] = r[i][0]; g_wr[g_nwr++][1] = r[i][1]; }
+            else for (uint32_t pg = r[i][0] >> 12; pg < r[i][1] >> 12; pg++) page_dirty(pg, 0);
+            continue;
         }
         DWORD old;
         if (!VirtualProtect((void *)(uintptr_t)r[i][0], l, PAGE_READONLY, &old))
@@ -468,6 +503,7 @@ int rh_snap_live(void) { return g_live_snaps; }
 int rh_snap_take(void)
 {
     if (!g_anchored) return 0;
+    ww_collect();
     int id = 0;
     for (int k = 0; k < MAX_SNAP - 1; k++) { int c = g_next_id; g_next_id = g_next_id + 1 < MAX_SNAP ? g_next_id + 1 : 1; if (!g_snap[c]) { id = c; break; } }
     if (!id) return 0;
@@ -513,6 +549,7 @@ int rh_snap_restore(int id)
 {
     if (!g_anchored || id <= 0 || id >= MAX_SNAP || !g_snap[id]) return -1;
     snap_t *s = g_snap[id];
+    ww_collect();
     for (uint32_t i = 0; i < g_nD; i++) {
         uint32_t pg = g_D[i], h = i < s->count ? s->pp[i] : g_base[pg] ? 0 : H_GONE;
         if (h == H_GONE || g_gone[pg]) { if (g_gone[pg] && h != H_GONE) g_recommits++; page_commit_state(pg, h == H_GONE); }
@@ -547,6 +584,7 @@ long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint
     if (!g_anchored || id <= 0 || id >= MAX_SNAP || !g_snap[id]) return -1;
     const snap_t *s = g_snap[id];
     long n = 0;
+    ww_collect();
     for (uint32_t pass = 0; pass < 2; pass++)          /* D, then a rebased savestate's extra pages outside D */
         for (uint32_t i = 0; i < (pass ? s->nx : g_nD); i++) {
             uint32_t pg = pass ? s->x[i].pg : g_D[i], base = pg << 12;
@@ -577,7 +615,7 @@ void rh_snap_host_diff(int id, void (*cb)(const char *name, void *u), void *u)
 }
 int rh_snap_frame(int id) { return id > 0 && id < MAX_SNAP && g_snap && g_snap[id] ? (int)g_snap[id]->frame : -1; }
 int rh_snap_anchored(void) { return g_anchored; }
-uint32_t rh_snap_dirty(void) { return g_nD; }
+uint32_t rh_snap_dirty(void) { ww_collect(); return g_nD; }
 void rh_snap_stats(char *b, size_t n)
 {
     snprintf(b, n, "snap: anchors=%llu dirty=%u pages takes=%llu restores=%llu live=%d slabs=%u (%u MB) faults=%llu touches=%llu decommits=%llu recommits=%llu base=%u MB "
