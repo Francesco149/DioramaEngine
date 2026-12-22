@@ -6,9 +6,10 @@
   farm.py sync                           this checkout's files (tracked + new, not ignored) → <root>/wt/<checkout name>
   farm.py build [CMD..]                  sync, then CMD (default: bash tools/rhost/build.sh) there in the flake's devshell; build/rhost/*.exe
                                          come back to build/rhost/
-  farm.py batch DIR [-j N] [--limit S] [--exe PATH] [--fetch GLOB,..]
+  farm.py batch DIR [-j N] [--limit S] [--exe PATH] [--fetch GLOB,..] [--keep]
                                          DIR = a batch directory (one directory per run, each with argv.json = rhost's arguments): run
-                                         all of it, results into DIR (rhost.log, stdout.txt, stderr.txt + the --fetch globs)
+                                         all of it, results into DIR (rhost.log, stdout.txt, stderr.txt + the --fetch globs); the host's
+                                         copy goes afterwards unless --keep. `rhost.py .. --target farm` uses this.
   farm.py scen NAMES|RE [--hybrid|--standalone] [--extra ARGS] [-j N] [--fetch GLOB,..] [--exe PATH] [--compare]
                                          Ys VI scenarios headless (tests/scenarios; a regular expression when no name matches): prints each
                                          run's end; --hybrid = every port function replaces retail; --compare = pure AND hybrid (or
@@ -36,6 +37,7 @@ EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 GAMES = {"dx9": os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game"), "ysf": os.path.join(EPHE, "game", "ysf")}
 GAME_FILES = {"dx9": ["ys6_win_dx9.exe", "common.ini", "release"], "ysf": ["ysf_win_dx9.exe", "common.ini", "release"]}
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"]
+D3DX_SHA = "0b28546be22c71834501f7d7185ede5d79742457331c7ee09efc14490dd64f5f"
 
 
 def ssh(cmd, **kw):
@@ -67,9 +69,40 @@ def setup(a):
     rc(ssh(f"bash {R}/remote.sh env wine --version"), "wine")
 
 
+def stage_file(data, path):
+    """data → path there, atomically"""
+    rc(ssh(f"cat > {path}.$$ && mv {path}.$$ {path}", input=data), f"stage {path}")
+
+
 def stage():
-    data = open(os.path.join(ROOT, "tools/farm/remote.sh"), "rb").read()
-    rc(ssh(f"cat > {R}/remote.sh.$$ && mv {R}/remote.sh.$$ {R}/remote.sh", input=data), "stage remote.sh")
+    stage_file(open(os.path.join(ROOT, "tools/farm/remote.sh"), "rb").read(), f"{R}/remote.sh")
+
+
+_remote = None
+
+
+def remote():
+    """this checkout's remote.sh there, by content: a batch never runs another checkout's copy"""
+    global _remote
+    if not _remote:
+        data = open(os.path.join(ROOT, "tools/farm/remote.sh"), "rb").read()
+        path = f"{R}/remote-{hashlib.sha256(data).hexdigest()[:12]}.sh"
+        if ssh(f"test -s {path}").returncode:
+            stage_file(data, path)
+        _remote = path
+    return _remote
+
+
+def stage_d3dx():
+    """Microsoft's d3dx9_43.dll (the Windows box's own, $DIORAMA_EPHE/exe/, never committed) at <root>/d3dx9_43.dll: wine's
+    own computes other low bits (docs/findings/headless-devices.md §5)"""
+    if ssh(f"echo '{D3DX_SHA}  {R}/d3dx9_43.dll' | sha256sum -c --status").returncode == 0:
+        return
+    src = os.path.join(EPHE, "exe", "d3dx9_43.dll")
+    data = open(src, "rb").read() if os.path.exists(src) else b""
+    if hashlib.sha256(data).hexdigest() != D3DX_SHA:
+        sys.exit(f"farm: {src}: not the reference d3dx9_43.dll (sha256 {D3DX_SHA[:12]}…; from the Windows box's C:\\Windows\\SysWOW64)")
+    stage_file(data, f"{R}/d3dx9_43.dll")
 
 
 def game(a):
@@ -101,14 +134,21 @@ def build(a):
 
 
 def stage_exe(path):
-    sha = hashlib.sha256(open(path, "rb").read()).hexdigest()[:12]
+    """the binary + the reference d3dx9_43.dll beside it (remote.sh: d3dx9_43=n) → its C: path"""
+    stage_d3dx()
+    sha = hashlib.sha256(open(path, "rb").read()).hexdigest()[:12] + "-" + D3DX_SHA[:4]
     d = f"{R}/de-rhost/bin/{sha}"
-    if ssh(f"test -s {d}/de-rhost.exe").returncode:
-        rc(ssh(f"mkdir -p {d} && cat > {d}/x.$$ && mv {d}/x.$$ {d}/de-rhost.exe", input=open(path, "rb").read()), "stage exe")
+    if ssh(f"test -s {d}/de-rhost.exe && test -s {d}/d3dx9_43.dll").returncode:
+        rc(ssh(f"mkdir -p {d} && cp {R}/d3dx9_43.dll {d}/d.$$ && mv {d}/d.$$ {d}/d3dx9_43.dll"), "stage d3dx")
+        stage_file(open(path, "rb").read(), f"{d}/de-rhost.exe")
     return f"C:\\de-rhost\\bin\\{sha}\\de-rhost.exe"
 
 
-def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False):
+# a run's end state (rhost.py's names for what it fetches; remote.sh copies them aside under these names)
+END_DIRS = ("appdata_end", "screenshot_end", "outbox_end")
+
+
+def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False, keep=False):
     """every run dir of bdir on the farm; its output lines ('=== name rc=… …s', then the log's RESULT / FATAL … lines)"""
     bdir = os.path.abspath(bdir)
     b = os.path.basename(bdir)
@@ -118,7 +158,7 @@ def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False):
         words = [win] + json.load(open(os.path.join(bdir, n, "argv.json")))
         open(os.path.join(bdir, n, "cmd.txt"), "w").write("".join(w.encode("utf-8").hex() + "\n" for w in words))
     rsync([bdir, f"{HOST}:{R}/de-rhost/runs/"], "send batch")
-    p = subprocess.Popen(SSH + [HOST, cap(4 + 3 * jobs, f"bash {R}/remote.sh batch {shlex.quote(b)} {jobs} {limit}")], stdout=subprocess.PIPE, text=True,
+    p = subprocess.Popen(SSH + [HOST, cap(4 + 3 * jobs, f"bash {remote()} batch {shlex.quote(b)} {jobs} {limit}")], stdout=subprocess.PIPE, text=True,
                          errors="replace")
     out = []
     for line in p.stdout:
@@ -128,11 +168,13 @@ def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False):
     p.wait()
     inc = ["rhost.log", "stdout.txt", "stderr.txt"] + list(fetch)
     rsync(["--include=*/"] + [f"--include={g}" for g in inc] + ["--exclude=*", "-m", f"{HOST}:{R}/de-rhost/runs/{b}/", bdir + "/"], "fetch results")
+    if not keep:   # the host's disk is shared: what was asked for is here now
+        ssh(f"rm -rf {shlex.quote(f'{R}/de-rhost/runs/{b}')}")
     return "".join(out)
 
 
 def batch(a):
-    run_batch(a.dir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g])
+    run_batch(a.dir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g], keep=a.keep)
 
 
 def scen(a):
@@ -212,7 +254,7 @@ def main():
     s.add_parser("stage").set_defaults(f=lambda a: stage())
     p = s.add_parser("build"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=build)
     p = s.add_parser("batch"); p.add_argument("dir"); p.add_argument("-j", type=int, default=6); p.add_argument("--limit", type=int, default=3600)
-    p.add_argument("--exe"); p.add_argument("--fetch"); p.set_defaults(f=batch)
+    p.add_argument("--exe"); p.add_argument("--fetch"); p.add_argument("--keep", action="store_true"); p.set_defaults(f=batch)
     p = s.add_parser("scen"); p.add_argument("names", nargs="+"); p.add_argument("--hybrid", action="store_true"); p.add_argument("--standalone", action="store_true")
     p.add_argument("--compare", action="store_true"); p.add_argument("--extra"); p.add_argument("-j", type=int, default=6); p.add_argument("--fetch")
     p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at"); p.add_argument("--repeat", type=int, default=1, help="N runs of each, all equal (determinism)")

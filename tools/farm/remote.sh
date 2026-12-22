@@ -5,7 +5,8 @@
 #   remote.sh run RUNDIR           one rhost run (RUNDIR/cmd.txt = the argument words, one per line, hex) in a global slot
 #   remote.sh batch BATCH J LIMIT  every run dir of runs/BATCH, J at once, each under LIMIT seconds; '=== name rc secs' lines
 ROOT=${DE_FARM_ROOT:-/data/diorama}
-export WINEPREFIX=$ROOT/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" HOME=$ROOT/home DISPLAY=:90 DE_FARM_ROOT=$ROOT
+# d3dx9_43=n: Microsoft's, staged beside the exe by farm.py (wine's own computes other low bits)
+export WINEPREFIX=$ROOT/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=;d3dx9_43=n" HOME=$ROOT/home DISPLAY=:90 DE_FARM_ROOT=$ROOT
 export PATH=$ROOT/wine/bin:$ROOT/xorg/bin:$PATH LIBGL_ALWAYS_SOFTWARE=1
 SLOTS=${DE_FARM_SLOTS:-10}
 display() {
@@ -28,6 +29,7 @@ run1() {   # RUNDIR LIMIT
     t0=$(date +%s)
     ( cd "$r" && exec timeout -k 10 "$lim" wine "${args[@]}" > stdout.txt 2> stderr.txt ); rc=$?
     exec {fd}>&-
+    for d in appdata screenshot outbox; do [ -d "$r/$d" ] && cp -a "$r/$d" "$r/${d}_end"; done   # the end state, never over the input
     echo "=== $(basename "$r") rc=$rc $(( $(date +%s) - t0 ))s"
     grep -aE 'FATAL|DIVERGE|diverged=[1-9]|^STATE-MISMATCH|^STANDALONE-HIT|STALL|SNAP-TEST' "$r/rhost.log" 2>/dev/null | head -${DE_FARM_LINES:-8}
     grep -aE '^RESULT' "$r/rhost.log" 2>/dev/null | tail -1

@@ -63,6 +63,9 @@ EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 LOCAL_RUNS = os.environ.get("RHOST_RUNS", os.path.join(EPHE, "rhost-runs"))
 IDA_DIR = os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida"))
 WIN = os.environ.get("RHOST_WIN", "win")
+# where runs go: "win" = the Windows box (real device unless --headless) | "farm" = tools/farm (wine, always --headless);
+# --target / RHOST_TARGET
+TARGET = os.environ.get("RHOST_TARGET", "win")
 WROOT = "C:\\de-rhost"
 WEXE = os.environ.get("RHOST_WEXE", "de-rhost.exe")   # distinct process name from the siblings' rhost/oss-rhost
 # (RHOST_WEXE: another name in C:\de-rhost\bin, so a parallel worktree's build does not replace the staged one)
@@ -506,6 +509,18 @@ def scenario_args(th):
     return args
 
 
+def farm_mod():
+    sys.path.insert(0, os.path.join(ROOT, "tools", "farm"))
+    import farm
+    return farm
+
+
+def farm_build():
+    """the binary is built on the farm (maximus carries no builds); it comes back to build/rhost/"""
+    if rhost_stale():
+        sh([sys.executable, os.path.join(ROOT, "tools", "farm", "farm.py"), "build"])
+
+
 def rhost_args(a, run_win, trace_win, edition):
     gd = f"{WROOT}\\game\\{edition}"
     args = ["--exe", f"{gd}\\{EXES[edition]}", "--game", gd, "--run", run_win]
@@ -572,6 +587,8 @@ def make_batch(a, runs, tag):
             args += ["--cmdline-hex", th["cmdline"].encode("cp1252").hex()]
         if trace:
             args += [x for x in scenario_args(th) if x not in args or x != "--headless"]
+        if TARGET == "farm" and "--headless" not in args:   # wine: no real device there
+            args += ["--headless"]
         if (getattr(a, "expect_sem", None) or {}).get(name):   # a mismatching end dumps itself (state_mismatch.rhs)
             args += ["--expect-sem", a.expect_sem[name]]
         if "--hook" in args and len(args[args.index("--hook") + 1]) > 4096:   # the command line caps at 32 K: a file
@@ -598,23 +615,35 @@ def make_batch(a, runs, tag):
     return batch, bdir
 
 
-def run_batch(a, runs, tag, fetch=("rhost.log",)):
-    win_disk_guard()   # before any ssh / scp of the batch: a full C: wedges sshd
-    ensure_staged()
-    batch, bdir = make_batch(a, runs, tag)
+# Select-String's pattern in go.ps1 (case-insensitive): the lines of rhost.log a batch reports
+REPORT_LINES = re.compile(r"RESULT|FATAL|DIVERGE|hook-result|MessageBox|STALL", re.I)
+
+
+def farm_run(a, batch, bdir, fetch):
+    """the batch on the farm → the output go.ps1 prints on Windows; the wanted files + the runs' end state in bdir"""
+    farm = farm_mod()
+    ends = [f"{d}/***" for d in farm.END_DIRS]
+    raw = farm.run_batch(bdir, os.path.join(BUILD, "rhost.exe"), a.jobs, fetch=list(fetch) + ends, quiet=True)
+    status = dict(re.findall(r"^=== (\S+) rc=(\d+)", raw, re.M))
+    out = []
+    for name in sorted(os.listdir(bdir)):
+        rdir = os.path.join(bdir, name)
+        if not os.path.exists(os.path.join(rdir, "argv.json")):
+            continue
+        out.append(f"=== {name}")
+        log, err = os.path.join(rdir, "rhost.log"), os.path.join(rdir, "stderr.txt")
+        if os.path.exists(log):
+            out += [l.rstrip("\r\n") for l in open(log, errors="replace") if REPORT_LINES.search(l)]
+        if os.path.exists(err):
+            out += open(err, errors="replace").read().splitlines()[:5]
+        if status.get(name) != "0":
+            out.append(f"farm: wine exit {status.get(name, 'unknown (no === line)')}")
+    return "\n".join(out) + "\n"
+
+
+def win_run(a, batch, bdir, fetch, runs):
     scp(bdir, f"{WIN}:C:/de-rhost/runs/", recursive=True)
-    t0 = time.time()
     out = win_job(batch, f"{WROOT}\\runs\\{batch}\\go.ps1")
-    results = {}
-    cur = None
-    for line in out.splitlines():
-        if line.startswith("=== "):
-            cur = line[4:].strip()
-        elif cur and line.startswith("RESULT"):
-            results[cur] = dict(kv.split("=", 1) for kv in line.split()[1:] if "=" in kv)
-        elif cur and line.strip():
-            results.setdefault(cur + "#notes", []).append(line.strip())
-    fetch = tuple(fetch) + tuple(getattr(a, "fetch", None) or ())
     for name, *_ in runs:
         for f in fetch:
             dst = os.path.join(bdir, name) if "*" in f else os.path.join(bdir, name, f)
@@ -626,11 +655,35 @@ def run_batch(a, runs, tag, fetch=("rhost.log",)):
         # what retail sent out of the process (rhost keeps it: the SSTP request, a MessageBoxA's text, a refused
         # CreateProcessA's command line — the error report's paths, PORT-DEBT rterror-report / sstp-send)
         scp(f"{WIN}:C:/de-rhost/runs/{batch}/{name}/outbox", os.path.join(bdir, name, "outbox_end"), recursive=True, check=False)
+    return out
+
+
+def run_batch(a, runs, tag, fetch=("rhost.log",)):
+    farm = TARGET == "farm"
+    if farm:
+        farm_build()
+    else:
+        win_disk_guard()   # before any ssh / scp of the batch: a full C: wedges sshd
+        ensure_staged()
+    batch, bdir = make_batch(a, runs, tag)
+    fetch = tuple(fetch) + tuple(getattr(a, "fetch", None) or ())
+    t0 = time.time()
+    out = farm_run(a, batch, bdir, fetch) if farm else win_run(a, batch, bdir, fetch, runs)
+    results = {}
+    cur = None
+    for line in out.splitlines():
+        if line.startswith("=== "):
+            cur = line[4:].strip()
+        elif cur and line.startswith("RESULT"):
+            results[cur] = dict(kv.split("=", 1) for kv in line.split()[1:] if "=" in kv)
+        elif cur and line.strip():
+            results.setdefault(cur + "#notes", []).append(line.strip())
+    for name, *_ in runs:
         if name in results:
             results[name]["profile"] = profile_hashes(os.path.join(bdir, name, END_PROFILE_REL))
             results[name]["screenshots"] = profile_hashes(os.path.join(bdir, name, "screenshot_end")) or None
             results[name]["outbox"] = profile_hashes(os.path.join(bdir, name, "outbox_end")) or None
-    print(f"[batch {batch}: {len(runs)} run(s) in {time.time() - t0:.1f}s (-j{a.jobs}) → {bdir}]")
+    print(f"[batch {batch}: {len(runs)} run(s) in {time.time() - t0:.1f}s ({TARGET} -j{a.jobs}) → {bdir}]")
     return batch, bdir, results, out
 
 
@@ -1133,7 +1186,8 @@ def cmd_standalone_survey(a):
             json.dump(res.get(n, {}), open(os.path.join(dst, "result.json"), "w"))
         if not a.keep:   # disk hygiene: the per-scenario files are kept in SA_DIR; the batch (appdata copies etc.) goes
             shutil.rmtree(bdir, ignore_errors=True)
-            ssh_win(f"Remove-Item -Recurse -Force '{WROOT}\\runs\\{batch}' -ErrorAction SilentlyContinue")
+            if TARGET == "win":
+                ssh_win(f"Remove-Item -Recurse -Force '{WROOT}\\runs\\{batch}' -ErrorAction SilentlyContinue")
     return survey_aggregate(a)
 
 
@@ -1478,7 +1532,8 @@ def main():
         p.add_argument("--edition", choices=sorted(EXES))
         p.add_argument("--show", action="store_true")
         p.add_argument("--d3d", action="store_true", help="capture the D3D call stream (d3d_stream.txt; det compares it)")
-        p.add_argument("-j", "--jobs", type=int, default=6)
+        p.add_argument("-j", "--jobs", type=int, help="runs at once (default 6; farm: 8 of its 10 global slots)")
+        p.add_argument("--target", choices=("win", "farm"), help="where the runs go (default $RHOST_TARGET, else win)")
         p.add_argument("--extra")
         p.add_argument("--fetch", action="append", metavar="FILE", help="also fetch this run-dir file (glob ok; repeatable)")
     sub.add_parser("build").set_defaults(fn=cmd_build)
@@ -1533,8 +1588,15 @@ def main():
                    help="override the run's ys6_win.ini (repeatable); the trace keeps it as an \"ini\" line for replays")
     common(p); p.set_defaults(fn=cmd_record)
     a = ap.parse_args()
+    global TARGET
+    TARGET = getattr(a, "target", None) or TARGET
+    if TARGET not in ("win", "farm"):
+        raise SystemExit(f"RHOST_TARGET={TARGET}: win | farm")
+    if TARGET == "farm" and a.fn in (cmd_record, cmd_port, cmd_standalone_play):
+        raise SystemExit(f"{a.cmd}: needs the Windows desktop (--target win)")
     if not hasattr(a, "jobs"):
         a.jobs = 1
+    a.jobs = a.jobs or (8 if TARGET == "farm" else 6)
     r = a.fn(a)
     sys.exit(r or 0)
 
