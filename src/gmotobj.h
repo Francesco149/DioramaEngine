@@ -23,6 +23,9 @@ typedef struct gmo_aim_spec {             /* 13 dwords: 0x4b0680's (sub 11) as 0
     int32_t d3;                           /* +0x24 → GoXx +0x160 (non-zero after the set-up: the actor turns to its aim) */
     int32_t zero;                         /* +0x28 */
     int32_t d4, d5;                       /* +0x2C */
+#ifdef DE_GAME_YSF
+    uint32_t aim;                         /* 0x4f4ee0: which of its aims (0) */
+#endif
 } gmo_aim_spec;
 
 typedef struct glocus {                   /* GoLocusSword (0x220 bytes, its pool 0x559ec4, vtable .rdata 0x53348c) as its
@@ -61,7 +64,12 @@ typedef struct glocus {                   /* GoLocusSword (0x220 bytes, its pool
 } glocus;
 
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(gmo_aim_spec) == 0x34 && __builtin_offsetof(gmo_aim_spec, owner) == 0x1c &&
+#ifdef DE_GAME_YSF
+_Static_assert(sizeof(gmo_aim_spec) == 0x38, "gmo_aim_spec");
+#else
+_Static_assert(sizeof(gmo_aim_spec) == 0x34, "gmo_aim_spec");
+#endif
+_Static_assert( __builtin_offsetof(gmo_aim_spec, owner) == 0x1c &&
                __builtin_offsetof(gmo_aim_spec, d3) == 0x24, "gmo_aim_spec");
 _Static_assert(sizeof(glocus) == 0x220 && __builtin_offsetof(glocus, pre) == 0x60 && __builtin_offsetof(glocus, hit) == 0x108 &&
                __builtin_offsetof(glocus, owner) == 0x160 && __builtin_offsetof(glocus, tex) == 0x174 &&
@@ -81,11 +89,6 @@ typedef struct gmotobj_refs {             /* retail addresses in the comments */
 } gmotobj_refs;
 extern gmotobj_refs g_gmotobj;
 
-typedef void *gmo_fx_fn(int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side,
-                        const void *stats, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x429a20 (cdecl, 12) */
-typedef void *gmo_shot_fn(struct gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz,
-                          float f10, float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18,
-                          float f19, float f20, float f21, float f22);   /* 0x4b1fd0 (cdecl, 22) */
 typedef struct gmotobj_calls {            /* one per retail call site (rhost: retail call gates; frame: the function's entry ESP
                                            * − it = the ESP before the site's argument pushes) */
     void (*aim_setup)(gxx *x, const gmo_aim_spec *s);   /* 0x404673 → 0x4b0680 (glocus.c xx_aim_setup; thiscall, retn 4: sub
@@ -93,9 +96,12 @@ typedef struct gmotobj_calls {            /* one per retail call site (rhost: re
     void (*tie_setup)(gxx *x, struct gplayer *const *owner);   /* 0x40454c → 0x4ae810 (gxxnew.c xx_wade_setup; thiscall, retn 4: sub 12 of *owner;
                                            * 0x50) */
     /* ported, with gates of their own (default: the port; rhost gives each its callee's entry context) */
-    gmo_fx_fn *fx_orbit;                  /* 0x403da9 → 0x429a20 (fx_spawn; 0x403ca0's frame 0x44) */
-    gmo_fx_fn *fx_held;                   /* 0x403e4d → 0x429a20 (fx_spawn; 0x48) */
-    gmo_shot_fn *shot;                    /* 0x4040b0 → 0x4b1fd0 (xx_projectile; 0x403f30's frame 0x28) */
+    void *(*fx_orbit)(int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side, const void *stats,
+                      float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x403da9 → 0x429a20 (fx_spawn; 0x403ca0's frame 0x44) */
+    void *(*fx_held)(int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side, const void *stats,
+                      float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x403e4d → 0x429a20 (fx_spawn; 0x48) */
+    void *(*shot)(struct gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz, float f10, float f11,
+                  float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19, float f20, float f21, float f22);   /* 0x4040b0 → 0x4b1fd0 (xx_projectile; 0x403f30's frame 0x28) */
 } gmotobj_calls;
 extern gmotobj_calls g_gmotobj_calls;
 

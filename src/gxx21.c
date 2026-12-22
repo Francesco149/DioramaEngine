@@ -16,6 +16,7 @@
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF                       /* Felghana so far: spr_point (motion) */
 #define IMGTEX_RIBBON 28                  /* .data 0x5780d0 (g_imgtex[28]): the ribbon's texture */
 #define DEV (g_rd->dev)
 
@@ -68,9 +69,10 @@ RETAIL_GLOBAL(0x534100, const uint32_t, g_xx21_pts, [XX21_PTS_N]) = {
 
 static void draw_cb(drawrec *r, uint32_t arg) { xx_ribbon_draw(r, (gxx *)(uintptr_t)arg); }
 gxx21_refs g_gxx21 = { g_xx21_pts, draw_cb };
+#endif
 gxx21_calls g_gxx21_calls = { ani_get };
 
-/* FUN_004040d0 (cdecl): the point (px, py) of the actor's sprite texture (its archive's header tex_w × tex_h) on screen —
+/* FUN_004040d0 / YSF_004051d0 (cdecl): the point (px, py) of the actor's sprite texture (its archive's header tex_w × tex_h) on screen —
  * the sprite quad's four corners through its world matrix (D3DXVec3TransformCoord), each pushed by the view's direction ×
  * push; the left edge corner 0 → 2 and the right 1 → 3 at v = py / tex_h, between them at u = px / tex_w (each a float);
  * through the view-projection m880 (D3DXVec3Transform) into out [4]: x, y, z × 1 / w, w → 1 / w. AL 1 (0, out untouched:
@@ -106,6 +108,7 @@ uint8_t spr_point(float *out, const gplayer *a, float px, float py, float push)
     return 1;
 }
 
+#ifndef DE_GAME_YSF
 /* block b of the ribbon */
 static gxx21_strip *strip(const gxx_ribbon *s, uint32_t b) { return (gxx21_strip *)(void *)(s->block + 0x1f94u * b); }
 
@@ -253,3 +256,4 @@ void xx_ribbon_draw(drawrec *r, gxx *o)
         IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, (UINT)nv, 0, (UINT)(nv / 2));
     }
 }
+#endif

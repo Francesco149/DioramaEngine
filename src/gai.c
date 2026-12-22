@@ -16,6 +16,8 @@ static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
 gai_refs g_gai = { &s_player, &s_recs, &s_atk_seq };
+#else
+gai_refs g_gai;
 #endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

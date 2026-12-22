@@ -29,12 +29,14 @@ typedef struct gxx21_strip {              /* 0x1F94 bytes: one block of gxx_ribb
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(sizeof(rtlvert1) == 28 && sizeof(gxx21_strip) == 0x1f94 && __builtin_offsetof(gxx21_strip, v) == 0x14,
                "gxx21_strip");
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gplayer, stats) + 4 == 0xd8 && __builtin_offsetof(gplayer, world) == 0x180 &&
                __builtin_offsetof(gplayer, quad) == 0x1c0 && __builtin_offsetof(gplayer, culled) == 0x3ac &&
                __builtin_offsetof(gplayer, spr) + __builtin_offsetof(gchan, ani) == 0x8d0 &&
                __builtin_offsetof(gplayer, spr) + __builtin_offsetof(gchan, id) == 0x8e8 &&
                __builtin_offsetof(gplayer, spr) + __builtin_offsetof(gchan, dir) == 0x908 &&
                __builtin_offsetof(gplayer, spr) + __builtin_offsetof(gchan, frame) == 0x90c, "gplayer (sub 21)");
+#endif
 #endif
 
 #define XX21_PTS_N 0x120                  /* .rdata 0x534100..0x534580: [64] motion 0, [64] 1, [64] 2 / 3, [32] 4, [64] 7 */

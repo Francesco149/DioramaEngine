@@ -21,6 +21,10 @@
 #include "rgoxx.h"
 #include "rlocus.h"
 #include "rview.h"
+#ifdef DE_GAME_YSF
+#include "crandom.h"
+#include "ysf/motion.h"
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float df(const void *p) { float f; memcpy(&f, p, 4); return f; }   /* a dword read as a float */
@@ -35,6 +39,14 @@ static inline long double u2ld(uint32_t u)
 #define DEG_F 0x1.1df46ap-6               /* qword 0x52c010: (double)(float)(π/180) */
 #define HALF_PI 0x1.921fb6p+0             /* qword 0x52c0a8: (double)(float)(π/2) */
 
+#ifdef DE_GAME_YSF                        /* the locus (area locus) is not in yet; its callees through g_ymo_calls */
+gmotobj_refs g_gmotobj;
+gmotobj_calls g_gmotobj_calls;
+#define xx_new g_ymo_calls.xnew
+#define fx_attach g_ymo_calls.attach
+#define VIEW_YAW g_lens->yaw
+#else
+#define VIEW_YAW g_view->yaw
 /* the port's own GoLocusSword vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x48df00
  * — its body 0x48dc40 lets the owner go (its +0x18 count down), bit 0 frees the slot; the update 0x48dfd0 (glocus.c) */
 static uint8_t vt_get10(gobj *o) { return ((const uint8_t *)o)[0x10]; }
@@ -54,6 +66,7 @@ gmotobj_refs g_gmotobj = { &s_shot_seq, s_shot_dir, &s_locus_seq, &s_vt_locus };
 
 static void p_tie(gxx *x, gplayer *const *o) { xx_wade_setup(x, o); }   /* gxxnew.c (EAX unread) */
 gmotobj_calls g_gmotobj_calls = { xx_aim_setup, p_tie, fx_spawn, fx_spawn, xx_projectile };   /* glocus.c (EAX unread) */
+#endif
 
 /* a GoXx: the pool's slot (0x403680; NULL when full) constructed (0x4a12e0) */
 static gxx *xx_alloc(void)
@@ -62,12 +75,12 @@ static gxx *xx_alloc(void)
     return o ? xx_new(o) : 0;
 }
 
-/* FUN_004044c0 (thiscall, retn 0Ch; funcid 10): an object by type d0 — 1: sub 10 (0x4ae9d0: at the actor, f3 d6, the
+/* FUN_004044c0 / YSF_00404740 (thiscall, retn 0Ch; funcid 10): an object by type d0 — 1: sub 10 (0x4ae9d0: at the actor, f3 d6, the
  * heading less the view's yaw (fsub dword, stored), f5..f7 d1..d3, the actor, a new attack id (0x56ec80 + 1, | 0x1000000),
  * d4 d5 d7); 2: sub 11 (0x4b0680: the actor's point 1.5 out along its heading when d4 is not 0 (else 0: fcos / fsin × it +
  * the coordinate, each stored), 0.45, the heading, d1 d2, the actor, a new attack id, d3, 0, d4 d5) — GoXx +0x160 then not 0
  * (unsigned): the actor's heading its aim (0x4ae7a0); 3: sub 12 (0x4ae810) of the actor (retail passes its own argument's
- * slot); else nothing. A full pool: nothing */
+ * slot); else nothing. A full pool: nothing. Felghana: sub 11's spec has a 14th dword, 0 */
 void mot_object(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
 {
     const gmotobj_calls *C = &g_gmotobj_calls;
@@ -84,14 +97,18 @@ void mot_object(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
         s.f3 = fl(d + 6);
         memcpy(&s.pos[0], &a->pos[0], 4);
         const uint32_t seq = ++*g_gai.atk_seq;
-        s.ang = xf32((long double)a->heading - g_view->yaw);
+        s.ang = xf32((long double)a->heading - VIEW_YAW);
         memcpy(&s.pos[2], &a->pos[2], 4);
         memcpy(&s.pos[1], &a->pos[1], 4);
         s.atk_id = (seq & 0xffffffu) | 0x1000000u;
         s.owner = a;
         memcpy(&s.i11, d + 5, 4);
         memcpy(&s.i12, d + 7, 4);
+#ifdef DE_GAME_YSF
+        g_ymo_calls.blow(x, &s);
+#else
         xx_blow_setup(x, &s);
+#endif
         return;
     }
     case 2: {
@@ -119,7 +136,11 @@ void mot_object(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
         C->aim_setup(x, &s);
         uint32_t aim;
         memcpy(&aim, x->u.raw, 4);
+#ifdef DE_GAME_YSF
+        if (aim) a->heading = g_ymo_calls.aim(x);
+#else
         if (aim) a->heading = xx_aim(x);
+#endif
         return;
     }
     case 3: {
@@ -134,6 +155,7 @@ void mot_object(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0048df40 (thiscall: GoLocusSword's constructor; EAX o): GoBase class 11, id (++0x5a1d28 & 0xFFFFFF) | 0xB000000; its
  * vtable; +0x160..+0x21B zero */
 glocus *locus_new(void *o)
@@ -249,21 +271,33 @@ void mot_locus(gchan *c, gplayer *a, const int32_t *d)
     l->d3 = xf32(u2ld((uint32_t)d[3]));
 }
 
-/* FUN_00403ca0 (thiscall, retn 8; funcid 27): effect d0 (0x429a20: under, side 1 for kinds other than 13 up to 0x54
+#endif
+
+/* FUN_00403ca0 / YSF_00404b60 (thiscall, retn 8; funcid 27): effect d0 (0x429a20: under, side 1 for kinds other than 13 up to 0x54
  * (unsigned), else 0; the actor's stats; d8, d9, d6, d7; the element: the player's sword, else −1) scaled by d4 — d5 0: on
  * the orbit d1 out, d3 up, d2 degrees (fmul qword) from the actor's yaw (that angle stored into the second argument's slot),
  * turned by the angle less the yaw + π/2; else at the origin unturned, then held on the actor's matrix (0x4283c0: at (0, d3,
  * −d1), turned (0, d2 degrees, 0), the same scale, attach d5) and for effects 0xAC / 0x50 +0x1CC set. Two .rdata zero
- * vectors (0x537390) are its origin and turn */
+ * vectors (0x537390) are its origin and turn. Felghana: side 1 for kinds other than 13 below 0x54 and above 0xA5, the element by the
+ * player's motion (0x438630), no +0x1CC */
 void mot_effect(gchan *c, gplayer *a, const int32_t *d)
 {
     const gmotobj_calls *C = &g_gmotobj_calls;
     const uint32_t kind = (uint32_t)a->kind;
     int32_t elem = -1, side;
     if (kind == 13) {
+#ifdef DE_GAME_YSF
+        elem = g_ymo_calls.sword();
+#else
         elem = *g_gmotion.sword;
+#endif
         side = 0;
-    } else side = kind <= 0x54u;
+    }
+#ifdef DE_GAME_YSF
+    else side = kind < 0x54u || kind > 0xa5u;
+#else
+    else side = kind <= 0x54u;
+#endif
     float scale[3];                                                   /* var_30 (d5 0) / var_3C */
     if (!d[5]) {
         const float th = xf32((long double)df(d + 2) * DEG_F + a->yaw);   /* the second argument's slot */
@@ -296,9 +330,45 @@ void mot_effect(gchan *c, gplayer *a, const int32_t *d)
     const float at[3] = { 0.0f, fl(d + 3), xf32(-(long double)df(d + 1)) };   /* var_C */
     const float rot[3] = { 0.0f, th, 0.0f };                          /* var_18 */
     fx_attach(fx, a->rot, at, rot, scale, (uint8_t)d[5]);
+#ifndef DE_GAME_YSF
     if (d[0] == 0xac || d[0] == 0x50) ((uint8_t *)fx)[0x1cc] = 1;
+#endif
 }
 
+#ifdef DE_GAME_YSF
+/* YSF_00404f30 (d ESI, a EDI; funcid 37; Ys VI's 0x403f30 has other operands): projectile d1 of d0 (0x4f5ee0) from the actor's point, d2 out
+ * along th = yaw + d4 degrees and d3 up, along (cos th, 0, sin th), or (d5, d6, d7) when that is no zero vector (a NaN: that), or for d0 0x1B
+ * along the yaw; normalized; its speed d9, for kind 0xB with 0x5c5648 above 0 (signed) + a random 0..0.03 */
+void mot_shot(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
+{
+    float p[3], dir[3], v[3];                                         /* var_18, var_24, var_C */
+    memcpy(p, a->pos, 12);
+    const float th = xf32((long double)df(d + 4) * DEG_F + a->yaw);   /* var_2C */
+    dir[0] = xf32(x87_fcos(th));
+    dir[1] = 0.0f;
+    dir[2] = xf32(x87_fsin(th));
+    v[0] = fl(d + 5);
+    v[1] = fl(d + 6);
+    v[2] = fl(d + 7);
+    const float sq = xf32(((long double)v[1] * v[1] + (long double)v[0] * v[0]) + (long double)v[2] * v[2]);   /* var_28 */
+    if (!(sq == 0.0f)) memcpy(dir, v, 12);                            /* fcomp 0; test ah, 44h; jnp */
+    const float out = fl(d + 2);
+    p[1] = xf32((long double)df(d + 3) + p[1]);
+    p[0] = xf32(x87_fcos(th) * out + p[0]);
+    p[2] = xf32(x87_fsin(th) * out + p[2]);
+    float spd = fl(d + 9);
+    if (d[0] == 0x1b) {
+        const float y = xf32(x87_rt(0.0) * DEG_F + a->yaw);
+        dir[0] = xf32(x87_fcos(y));
+        dir[1] = 0.0f;
+        dir[2] = xf32(x87_fsin(y));
+    }
+    if (d[1] == 0xb && *g_ymo.shot_fast > 0) spd = xf32((long double)random_range(0.0f, 0x1.eb851ep-6f) + spd);
+    vec3_normalize(dir, dir);                                         /* inlined */
+    g_gmotobj_calls.shot(a, d[0], d[1], p[0], p[1], p[2], dir[0], dir[1], dir[2], fl(d + 8), spd, fl(d + 10), fl(d + 11),
+                         fl(d + 12), d[13], d[14], d[15], xf32((long double)df(d + 16) * DEG_F), fl(d + 17), fl(d + 18), fl(d + 19), fl(d + 20));
+}
+#else
 /* FUN_00403f30 (thiscall, retn 0Ch; funcid 37): projectile kind d1 of d0 (0x4b1fd0 owned by the actor: f10..f14 d8..d12,
  * i15..i17 d13..d15, f18..f22 d16..d20) from the actor's point along (cos yaw, 0, sin yaw) normalized (0x4039a0, each
  * stored) — kind 0x22: from 0.625 out at yaw + π/2 (each stored; 0x56ec84 counted); kind 0xBB: from (x, 1, z) along
@@ -329,3 +399,4 @@ void mot_shot(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
     g_gmotobj_calls.shot(a, d[0], d[1], x, y, z, dir[0], dir[1], dir[2], fl(d + 8), fl(d + 9), fl(d + 10), fl(d + 11),
                          fl(d + 12), d[13], d[14], d[15], fl(d + 16), fl(d + 17), fl(d + 18), fl(d + 19), fl(d + 20));
 }
+#endif

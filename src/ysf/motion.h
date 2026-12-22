@@ -25,4 +25,18 @@ typedef struct ymot_calls {                                 /* callees of other 
 } ymot_calls;
 extern ymot_calls g_ymot_calls;
 
+typedef struct ymo_refs { const int32_t *shot_fast; } ymo_refs;   /* 0x5c5648 (mot_shot: kind 0xB's speed) */
+extern ymo_refs g_ymo;
+struct gxx;
+struct geffect;
+struct gee_xspec;
+typedef struct ymo_calls {                                  /* the object handlers' (gmotobj.c) callees, one site stands for all of a kind */
+    struct gxx *(*xnew)(void *o);                           /* 0x404796, 0x4047e6, 0x404914 -> 0x4e25a0 (xx_new) */
+    void (*blow)(struct gxx *x, const struct gee_xspec *s); /* 0x4049b9 -> 0x4f34c0 (xx_blow_setup) */
+    float (*aim)(const struct gxx *x);                      /* 0x4048e1 -> 0x4f4e90 (xx_aim) */
+    uint8_t (*attach)(struct geffect *fx, const void *parent, const float *at, const float *rot, const float *scale, uint8_t attach);
+                                                            /* 0x404d46 -> 0x4119f0 (fx_attach) */
+    int32_t (*sword)(void);                                 /* 0x404b74 -> 0x438630 */
+} ymo_calls;
+extern ymo_calls g_ymo_calls;
 void *ysf_5c4118(void);                                     /* YSF_00401e30 */

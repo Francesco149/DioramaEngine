@@ -5,6 +5,8 @@
 void *g_ysf_5c4118;
 ymot_refs g_ymot;
 ymot_calls g_ymot_calls;
+ymo_refs g_ymo;
+ymo_calls g_ymo_calls;
 
 /* YSF_00401e30 */
 void *ysf_5c4118(void) { return g_ysf_5c4118; }
