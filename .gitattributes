@@ -1,0 +1,5 @@
+# derived pages (tools/gen_port_ledger.py): a merge / cherry-pick keeps ours, then regenerate. Needs once per clone: git config merge.ours.driver true
+docs/STATUS.md merge=ours
+docs/port-ledger.md merge=ours
+docs/port-ledger-ysf.md merge=ours
+docs/port-debt.md merge=ours
