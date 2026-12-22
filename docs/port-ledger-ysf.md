@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**984 game functions / 317,069 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.00% of bytes); + 0 library functions; 982 with a row.
+**991 game functions / 318,503 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.12% of bytes); + 0 library functions; 989 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -426,7 +426,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
 | `0x430aa0` | `sub_430AA0` | 222 | game | `motion`: `yact_se` | src/ysf/motion.c, src/ysf/motion.h |
+| `0x4313e0` | `sub_4313E0` | 118 | game | `locus`: `free_emotion` | src/gobj.c |
 | `0x431540` | `sweep_init_431540` | 180 | game | `mesh`: `sweep_init` | src/gactmove.c |
+| `0x439490` | `sub_439490` | 118 | game | `locus`: `free_locus` | src/gobj.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
@@ -456,6 +458,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x47e1a0` | `sub_47E1A0` | 175 | game | `damage`: `yobj2_new` | src/ysf/damage.c, src/ysf/damage.h |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4b27b0` | `emotion_delete_4B27B0` | 93 | game | `locus`: `yemotion_delete` | src/ysf/locus.c, src/ysf/locus.h |
+| `0x4b2810` | `emotion_update_4B2810` | 854 | game | `locus`: `emotion_update` | src/gemotion.c |
+| `0x4b2b70` | `emotion_ctor_4B2B70` | 134 | game | `locus`: `locus_new` | src/gmotobj.c |
+| `0x4b2c00` | `GoLocusSword__vf4` | 27 | game | `locus`: `locus_delete` | src/gdtor.c |
+| `0x4b2c20` | `locus_dtor_4B2C20` | 90 | game | `locus`: `locus_dtor` | src/gdtor.c |
 | `0x4b3b70` | `mesh_new_4B3B70` | 258 | game | `mesh`: `mesh_new` | src/gscr_scene.c |
 | `0x4b3c80` | `GoMesh__vf4` | 27 | game | `mesh`: `ymesh_delete` | src/ysf/mesh.c, src/ysf/mesh.h |
 | `0x4b3ca0` | `Obj48EDA0__Obj48EDA0_4B3CA0` | 103 | game | `mesh`: `ymesh_part_ctor` | src/ysf/mesh.c, src/ysf/mesh.h |
