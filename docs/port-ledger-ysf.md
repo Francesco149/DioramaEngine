@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**376 game functions / 111,944 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (9.18% of bytes); + 0 library functions; 376 with a row.
+**406 game functions / 118,548 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (9.72% of bytes); + 0 library functions; 406 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -151,6 +151,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50ee40` | `input_kbd_50EE40` | 83 | game | `input`: `input_kbd` | src/rinput.c |
 | `0x50eea0` | `input_pad_50EEA0` | 132 | game | `input`: `input_pad` | src/rinput.c |
 | `0x50ef30` | `input_devices_50EF30` | 79 | game | `input`: `input_devices` | src/rinput.c |
+| `0x510860` | `Elem_510860` | 89 | game | `model`: `cpairs_grow` | src/gcast.c |
 | `0x512cc0` | `app_data_dir_512CC0` | 218 | game | `d3dcore`: `app_data_dir` | src/gpath.c |
 | `0x512da0` | `make_dirs_512DA0` | 188 | game | `d3dcore`: `make_dirs` | src/gboot.c |
 | `0x512e80` | `sub_512E80` | 348 | game | `d3dcore`: `rd_cfg_reset` | src/rdevice.c |
@@ -310,9 +311,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5235f0` | `sub_5235F0` | 328 | game | `anim`: `rs_quad` | src/rsprite.c |
 | `0x523740` | `ease_523740` | 113 | game | `gmath`: `ease` | src/gmath.c |
 | `0x5237c0` | `nnk_decrypt_5237C0` | 23 | game | `nnk`: `nnk_decrypt` | src/nnk.c |
+| `0x5237e0` | `sub_5237E0` | 178 | game | `model`: `random_bits` | src/gsave.c |
+| `0x5238a0` | `sub_5238A0` | 138 | game | `model`: `crc32_table` | src/gsave.c |
+| `0x523930` | `sub_523930` | 63 | game | `model`: `crc32_of` | src/gsave.c |
 | `0x523970` | `ang_delta_523970` | 110 | game | `gmath`: `ang_delta` | src/gmath.c |
+| `0x5239e0` | `sub_5239E0` | 260 | game | `model`: `ang_turn` | src/gmath.c |
+| `0x523af0` | `ang_toward_523AF0` | 296 | game | `model`: `ang_toward` | src/gactidle.c |
 | `0x523c20` | `ang_wrap_523C20` | 83 | game | `gmath`: `ang_wrap` | src/gmath.c |
 | `0x523c80` | `mdl_entry_load_523C80` | 304 | game | `model`: `mdl_entry_load` | src/gmodel.c |
+| `0x523dc0` | `sub_523DC0` | 23 | game | `model`: `mdl_model_ctor` | src/ysf/model.c, src/ysf/model.h |
+| `0x523de0` | `sub_523DE0` | 10 | game | `model`: `mdl_model_dtor_ecx` | src/ysf/model.c, src/ysf/model.h |
 | `0x523df0` | `mdl_node_init_523DF0` | 295 | game | `model`: `mdl_node_init` | src/gmodel.c |
 | `0x523f20` | `mdl_track_dtor_523F20` | 104 | game | `model`: `mdl_track_dtor` | src/gmodel.c |
 | `0x523f90` | `mdl_ctx_free_523F90` | 409 | game | `model`: `mdl_ctx_free` | src/gmodel.c |
@@ -328,6 +336,28 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x525970` | `model_node_525970` | 115 | game | `model`: `model_node` | src/gscr_xx.c |
 | `0x5259f0` | `model_node_world_5259F0` | 15 | game | `model`: `model_node_world` | src/gboss1.c |
 | `0x525a00` | `mdl_mats_flag_525A00` | 47 | game | `model`: `mdl_mats_flag` | src/gmodel.c |
+| `0x525a30` | `ray_tri_525A30` | 617 | game | `model`: `ray_tri` | src/gcast.c |
+| `0x525ca0` | `anim_ctl_new_525CA0` | 36 | game | `model`: `anim_ctl_new` | src/gscr_scene.c |
+| `0x525cd0` | `anim_ctl_reset_525CD0` | 99 | game | `model`: `anim_ctl_reset` | src/gres.c |
+| `0x525d40` | `anim_ctl_init_525D40` | 312 | game | `model`: `anim_ctl_init` | src/gres.c |
+| `0x525e80` | `anim_seek_525E80` | 60 | game | `model`: `anim_seek` | src/gscr_obj.c |
+| `0x525ec0` | `anim_set_525EC0` | 224 | game | `model`: `anim_set` | src/ranimstep.c |
+| `0x525fa0` | `anim_step_525FA0` | 423 | game | `model`: `anim_step` | src/ranimstep.c |
+| `0x526150` | `anim_ctl_pose_526150` | 197 | game | `model`: `anim_ctl_pose` | src/ranimstep.c |
+| `0x526220` | `coct_free_526220` | 76 | game | `model`: `coct_free` | src/gres.c |
+| `0x526270` | `cpart_free_526270` | 87 | game | `model`: `cpart_free` | src/gres.c |
+| `0x5262d0` | `col_parse_5262D0` | 403 | game | `model`: `col_parse` | src/gres.c |
+| `0x526470` | `col_load_526470` | 502 | game | `model`: `col_load` | src/gres.c |
+| `0x526670` | `coct_load_526670` | 262 | game | `model`: `coct_load` | src/gres.c |
+| `0x526780` | `cbox_ends_in_526780` | 180 | game | `model`: `cbox_ends_in` | src/gcast.c |
+| `0x526840` | `cbox_ends_in_r_526840` | 284 | game | `model`: `cbox_ends_in_r` | src/gcast.c |
+| `0x526960` | `sub_526960` | 123 | game | `model`: `cnode_sweep` | src/gcast.c |
+| `0x5269e0` | `cnode_sweep_5269E0` | 135 | game | `model`: `cnode_ray` | src/gcast.c |
+| `0x526a70` | `cbox_grown_526A70` | 305 | game | `model`: `cbox_grown` | src/gshadow.c |
+| `0x526bb0` | `cnode_decal_526BB0` | 125 | game | `model`: `cnode_decal` | src/gshadow.c |
+| `0x526c30` | `cbox_seg_526C30` | 880 | game | `model`: `cbox_seg` | src/gcast.c |
+| `0x526fa0` | `pad_fx_create_526FA0` | 87 | game | `model`: `pad_fx_create` | src/gboot.c |
+| `0x527000` | `sub_527000` | 130 | game | `model`: `pad_fx_desc` | src/gboot.c |
 | `0x527090` | `cpu_has_cpuid_527090` | 45 | game | `gcpu`: `cpu_has_cpuid` | src/gcpu.c |
 | `0x5270c0` | `cpu_cpuid_5270C0` | 26 | game | `gcpu`: `cpu_cpuid` | src/gcpu.c |
 | `0x5270e0` | `cpu_detect_5270E0` | 692 | game | `gcpu`: `cpu_detect` | src/gcpu.c |
