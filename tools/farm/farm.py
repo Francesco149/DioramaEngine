@@ -224,8 +224,18 @@ def scen(a):
     modes = [("pure", None)] if not (a.hybrid or a.standalone) else [("standalone" if a.standalone else "hybrid", hooks)]
     if a.compare and modes[0][0] != "pure":
         modes.insert(0, ("pure", None))
-    ends, bad = {}, 0
-    for mode, hook in modes:
+    ends, bad, all_runs = {}, 0, runs
+    short = len(modes) == 2 and a.repeat == 1 and not (a.frames or a.extra or a.dump_at or a.coverage or a.real)   # pure retail: from expected.json, run only where that differs
+    for mode, hook in reversed(modes) if short else modes:
+        if short and mode == "pure":
+            for n in names:
+                p, r = os.path.join(rhost.SCEN, n, "expected.json"), ends.get(n, {}).get(modes[1][0], {})
+                e = json.load(open(p)) if os.path.exists(p) else {}
+                if e.get("d3d") and all(str(e.get(k)) == r.get(k) for k in ("frame", "mt", "state_sem", "d3d")):
+                    ends[n]["pure"] = dict(r, status="ok", fps="(recorded) 0")
+            runs = [x for x in all_runs if "pure" not in ends.get(x[0], {})]
+            if not runs:
+                break
         ns = argparse.Namespace(jobs=1, coverage_file=a.coverage, shot_at=a.shot_at, shot_every=a.shot_every, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=(("--fake-movie " if a.real else "--headless ") + (a.extra or "")).strip(),
                                 standalone=mode == "standalone", funcs_file=rhost.write_funcs(None) if mode == "standalone" else None)
         _, bdir = rhost.make_batch(ns, runs, "farm-" + mode)

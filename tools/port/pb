@@ -92,7 +92,7 @@ def trouble(lines):
     return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|STALL|MessageBox", l)]
 
 
-PURE = os.path.join(os.path.dirname(EXE), "pure.json")            # {key(): RESULT fields}: this build's pure runs, never expected.json (another host's)
+PURE = os.path.join(os.path.dirname(EXE), "pure.json")            # {key(): RESULT fields}: this build's pure runs
 
 
 def key(n, frames):
@@ -127,15 +127,23 @@ def pure_runs(only, frames):
     return {n: k[key(n, frames)] for n in names}
 
 
+def recorded(n, r):
+    """the hooked run ended as tests/scenarios-ysf/N/expected.json says: pure retail's end, recorded twice equal, on the farm and on the box"""
+    p = os.path.join(ROOT, "tests", "scenarios-ysf", n, "expected.json")
+    e = json.load(open(p)) if os.path.exists(p) else {}
+    k = [x for x in END if x != "rng"]                               # (the generator's state is in state_sem)
+    return all(e.get(x) for x in k) and all(str(e[x]) == r.get(x) for x in k)
+
+
 def with_pure(hook, a, tag, extra=""):
-    """the hooked runs and the pure ones side by side"""
-    from concurrent.futures import ThreadPoolExecutor
-    import time
-    with ThreadPoolExecutor(2) as ex:
-        p = ex.submit(pure_runs, a.only, a.frames)
-        time.sleep(1.5)                                              # the batch directories are named by the second
-        h = ex.submit(runs, hook, a.only, a.frames, tag, extra)
-        return p.result(), h.result()
+    """the hooked runs, and pure retail's ends: the recorded ones; where a run ends elsewhere (a difference, --frames, a start profile of
+    another day) pure retail in this very build, run now"""
+    got = runs(hook, a.only, a.frames, tag, extra)
+    rest = [n for n, (_, r, _) in got.items() if a.frames or not recorded(n, r)]
+    pure = {n: r for n, (_, r, _) in got.items() if n not in rest}
+    if rest:
+        pure.update(pure_runs("boot" if rest == ["boot"] else "^(" + "|".join(map(re.escape, rest)) + ")$", a.frames))
+    return pure, got
 
 
 def end(r):
