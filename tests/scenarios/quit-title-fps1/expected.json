@@ -1,10 +1,11 @@
 {
  "frame": "538",
  "mt": "229",
- "state_sem": "fb97f657548603a9",
- "d3d": "663290e858bee2a4",
+ "state_sem": "9f578752c51eb72e",
+ "d3d": "ff4c6186b58d4def",
  "profile": {
-  "ys6_win.ini": "568e444b3c81f632"
+  "ys6_win.ini": "a9320ce9006f338c"
  },
- "screenshots": null
+ "screenshots": null,
+ "outbox": null
 }

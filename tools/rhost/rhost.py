@@ -345,9 +345,34 @@ def write_trace(tr, dst):
     open(dst, "w").write("\n".join(lines + trace_events(tr)) + "\n")
 
 
+def read_ini(path):
+    """{section: {key: value}} of an ini file ("" = before the first section; comments skipped)"""
+    out, sec = {}, ""
+    for l in open(path, errors="surrogateescape").read().splitlines():
+        s = l.strip()
+        if s.startswith("["):
+            sec = s[1:].split("]", 1)[0]
+        elif "=" in s and not s.startswith(";"):
+            k, v = s.split("=", 1)
+            out.setdefault(sec, {})[k.strip()] = v
+    return out
+
+
+def fill_ini(path, template):
+    """the keys of template that path does not name, added to path (its own keys keep their values)"""
+    have = {(s.lower(), k.lower()) for s, kv in read_ini(path).items() for k in kv}
+    missing = {}
+    for sec, kv in read_ini(template).items():
+        for k, v in kv.items():
+            if (sec.lower(), k.lower()) not in have:
+                missing.setdefault(sec, {})[k] = v
+    if missing:
+        apply_ini(path, missing)
+
+
 def apply_ini(path, over):
     """{section: {key: value}} into an ini file ("" = the keys before the first section)"""
-    raw = open(path, newline="").read()
+    raw = open(path, newline="", errors="surrogateescape").read()   # any code page's bytes go through unchanged
     nl = "\r\n" if "\r\n" in raw else "\n"
     lines = raw.splitlines()
     for sec, kv in over.items():
@@ -366,7 +391,7 @@ def apply_ini(path, over):
                 lines[hit[0]] = f"{k}={v}"
             else:
                 lines.insert(end, f"{k}={v}")
-    open(path, "w", newline="").write(nl.join(lines) + nl)
+    open(path, "w", newline="", errors="surrogateescape").write(nl.join(lines) + nl)
 
 
 def scenario_inputs(name, chain=()):
@@ -443,7 +468,9 @@ def ensure_profile(name, chain=()):
 
 
 def stage_run_dir(save, rdir):
-    """the run's AppData: the ini template, plus a save = the FALCOM\\ys6_win tree (dir or .tar.gz)"""
+    """the run's AppData: a save = the FALCOM\\ys6_win tree (dir or .tar.gz), and the ini template — whole, or, where the save
+    brings its own ini, the keys that one does not name (a start profile's ini holds the few keys its recording had and what
+    the game rewrote; the config tool's other keys, as of a normal installation, come from the template)"""
     if save:
         dst = os.path.join(rdir, PROFILE_REL)
         if os.path.isdir(save):
@@ -453,7 +480,11 @@ def stage_run_dir(save, rdir):
             with tarfile.open(save) as t:
                 t.extractall(dst, filter="data")
     ini = os.path.join(rdir, INI_REL)
-    if os.path.exists(INI_TEMPLATE) and not os.path.exists(ini):
+    if not os.path.exists(INI_TEMPLATE):
+        return
+    if os.path.exists(ini):
+        fill_ini(ini, INI_TEMPLATE)
+    else:
         os.makedirs(os.path.dirname(ini), exist_ok=True)
         shutil.copy(INI_TEMPLATE, ini)
 

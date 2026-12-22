@@ -1,8 +1,8 @@
 {
  "frame": "58345",
  "mt": "292",
- "state_sem": "d5598cb49a0d7ad5",
- "d3d": "0643fd77834a41bc",
+ "state_sem": "4bdb9ce25f28f8ec",
+ "d3d": "5687a284423fee99",
  "profile": {
   "ys6_00.nacci": "dfe94f32e127159e",
   "ys6_01.nacci": "23254c921b7d164a",
@@ -35,7 +35,8 @@
   "ys6_28.nacci": "7e3e8d7293739e83",
   "ys6_29.nacci": "b1a523290d5996d4",
   "ys6_30.nacci": "d17fe792707c857a",
-  "ys6_win.ini": "24402205a33ba889"
+  "ys6_win.ini": "35b716b836b19a4d"
  },
- "screenshots": null
+ "screenshots": null,
+ "outbox": null
 }

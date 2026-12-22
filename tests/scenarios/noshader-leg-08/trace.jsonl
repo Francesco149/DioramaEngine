@@ -1,0 +1,5 @@
+# leg-08 with the config tool's graphics options off (the four vertex shader options, 32-bit, compressed textures, bump, shadows, vsync): wind, water and the lantern's point lights (Limewater).
+# Every other play runs tools/rhost/ys6_win.ini, which has them on; this pair keeps the other branches of 0x437f50 / 0x438230 / 0x43b520 / 0x4e3e80 covered
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:leg-08"}
+{"ini": {"renderer": {"BackBufferFormat32": 0, "CompressedTexture": 0, "WindVS": 0, "WaterVS": 0, "CloudVS": 0, "PointLightVS": 0, "DP3Bump": 0, "RenderShadow": 0, "WaitVSync": 0}}}
