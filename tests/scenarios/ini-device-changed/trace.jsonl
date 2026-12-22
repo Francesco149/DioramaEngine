@@ -1,0 +1,6 @@
+# quit-title's play after the card was replaced: another DeviceIdentifier → the enumeration's settings (0x4d7df0; fullscreen), and an
+# adapter and a device type the machine no longer has (clamped)
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"renderer": {"DeviceIdentifier": "\"{D7B71E3E-6E45-11CF-0000-B1610EC2ED35}\"", "Adapter": 3, "Device": 7}}}
+{"inputs": "@scenario:quit-title"}

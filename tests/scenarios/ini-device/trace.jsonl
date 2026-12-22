@@ -1,0 +1,5 @@
+# quit-title's play with the card's own DeviceIdentifier, as the config tool writes it: 0x4d8100 keeps the settings
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"renderer": {"DeviceIdentifier": "\"{D7B71E3E-6E45-11CF-A873-B1610EC2ED35}\"", "BackBufferFormat32": 1, "WindVS": 1, "WaterVS": 1, "CloudVS": 1, "PointLightVS": 1}}}
+{"inputs": "@scenario:quit-title"}
