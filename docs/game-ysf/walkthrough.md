@@ -103,7 +103,8 @@ Before leaving (optional, `side-content.md`): Anya's game, Elena escort, Hugo / 
 2. `S_4007`→`S_4008`→`S_4009` (Berm 4; glide down-left to a Katol Elixir) →`S_4504`→`S_4505` 💾: meet **Dogi**; charged glide
    across, he throws the **Terra Bracelet** (`GET_BRACELET`). Required for walls, rocks, boss 8.
 3. Break the cracked wall in `S_4505` → **Topaz**.
-4. **Stone Shoes**: `S_4504`→`S_4507`→`S_4506`… the ice route to `S_4510` (chest; equip) (`S_4508`→`S_4509`→`S_4510`).
+4. **Stone Shoes**: `S_4505` → `S_4508` → `S_4509` → `S_4510` (cracked wall, ice slides; chest; equip at once).
+   `S_4504` ↔ `S_4507` ↔ `S_4506` ↔ `S_4505` is a side loop.
 5. Climb: `S_4508` (Raval 140) →`S_4511` (Raval 120) →`S_4512` (Raval 140) →`S_4513` (Katol) →`S_4514` 💾 "Ice Caves".
 - Enemies: Vi-Jigel, Almetron, Galgado, Mon-Jigel (spawns), Jigradel.
 
