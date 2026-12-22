@@ -5,6 +5,18 @@
 #include "sysapi.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef DE_GAME_YSF
+#include "ysf/ggfx.h"
+#define SHOT_N 100000
+#define SHOT_MAPPING "ysf_win_share"
+#define SHOT_CLASS "ClassYsFConfig"
+#define SHOT_TOOL "config_dx9.exe -s"
+#else
+#define SHOT_N 100
+#define SHOT_MAPPING "ys6_win_share"
+#define SHOT_CLASS "ClassYs6Config"
+#define SHOT_TOOL "config.exe -s"
+#endif
 
 static IDirect3DDevice9 *s_dev;
 static int32_t s_bb[2];
@@ -28,7 +40,7 @@ int32_t img_alloc(rimage *m, int32_t bpp, int32_t w, int32_t h)
     return 0;
 }
 
-/* FUN_00430410: "screenshot\" made; the first free "screenshot\imgNN.png" (NN < 100; none → 0); the screen's size
+/* FUN_00430410 / YSF_00415780 (Felghana: NN < 100000, its own names): "screenshot\" made; the first free "screenshot\imgNN.png" (NN < 100; none → 0); the screen's size
  * (GetDeviceCaps HORZRES / VERTRES of the active window's DC); a D3DPOOL_SCRATCH A8R8G8B8 surface of it, the front buffer
  * into it, locked: an Image32 view (bits, pitch, the back buffer's w / h 0x5da4e0 / 0x5da4e4) whose client rect (in
  * screen coordinates) is copied into an owned Image32 (0x4c2210, 0x4c2520), unlocked; the mapping "ys6_win_share" of
@@ -44,7 +56,7 @@ int32_t gshot_capture(HWND h)
     uint32_t n;
     C->mkdirs("screenshot\\", 0);
     for (n = 0;; n++) {
-        if (n >= 100) return 0;
+        if (n >= SHOT_N) return 0;
         C->sprintf_(name, "screenshot\\img%02u.png", n);
         if (!C->exists(name, 3)) break;
     }
@@ -72,9 +84,13 @@ int32_t gshot_capture(HWND h)
                 rc.bottom = rc.top + ht;
                 img32_init(&dst);
                 img_alloc(&dst, 4, w, ht);
+#ifdef DE_GAME_YSF
+                g_yggfx_calls.blit(&dst, (const int32_t *)&rc, &src);
+#else
                 img32_blit(&dst, &src, 0, 0, NULL, (const int32_t *)&rc);
+#endif
                 IDirect3DSurface9_UnlockRect(surf);
-                HANDLE m = C->mapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)(4 * w * ht + 0x60), "ys6_win_share");
+                HANDLE m = C->mapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)(4 * w * ht + 0x60), SHOT_MAPPING);
                 if (m) {
                     uint8_t *v = C->map_view(m, FILE_MAP_ALL_ACCESS, 0, 0, 0);
                     if (v) {
@@ -84,7 +100,7 @@ int32_t gshot_capture(HWND h)
                         *(int32_t *)(v + 12) = ht;
                         *(volatile uint32_t *)v = 0;
                         memcpy(v + 0x60, dst.bits, (size_t)(*(int32_t *)(v + 4) * ht));
-                        HWND cfg = C->find_window("ClassYs6Config", NULL);
+                        HWND cfg = C->find_window(SHOT_CLASS, NULL);
                         if (cfg) C->send(cfg, 0x402, 0, 0);
                         else {
                             STARTUPINFOA si;
@@ -92,7 +108,7 @@ int32_t gshot_capture(HWND h)
                             memset(&si, 0, sizeof si);
                             memset(&pi, 0, sizeof pi);
                             si.cb = sizeof si;
-                            static char cmd[] = "config.exe -s";
+                            static char cmd[] = SHOT_TOOL;
                             if (C->create_process(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
                                 C->close(pi.hThread);
                                 C->close(pi.hProcess);

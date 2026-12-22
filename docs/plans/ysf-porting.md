@@ -185,6 +185,11 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - Areas are address ranges, not files: `cast` holds the HUD's task, the frame rate and the lantern (`src/ysf/cast.c`, `gupdate.c`). A record's callback (*by pointer*) is hooked at its entry
   like any other function.
 - A static helper retail keeps as a function: `RF_LOCAL` in `rfont.c` (as `GI_LOCAL`), so that it gets a row and is compared by itself.
+- The cursor object (0x5c2260), the channels, the fonts, the triangle lists lie as in Ys VI; the constants beside equal code do not: `pair.py` prints 0x416d60 without a word on
+  its query's depth (-6, Ys VI -4) or the decal's rates (`P tables`: *BYTES DIFFER*). Peek at every constant a shared function reads.
+- An array member of a refs struct: `"own"` + one `init` loop (`hud.json` `worn`, `timer`). Gate members need their own `T (*name)(…);` line each (`portreg` reads the header).
+- A C file whose head is another area's: `#ifdef DE_GAME_YSF` refs only `#else` … `#endif` (`gmovie.c`: the image views alone).
+- `git commit -- <paths>` leaves the hook's regenerated ledgers out: name `docs/STATUS.md docs/port-*.md` too.
 - Git's pre-commit runs the host suite when C changed (1–2 min): give the tool call a longer timeout.
 
 ## 8. Not yours

@@ -12,15 +12,15 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "retail_data.h"
-#ifndef DE_GAME_YSF   /* Felghana: only the decal's tree walk so far (the rest with ggfx) */
-
 #define SH_FULL ((int32_t)0x8007000eu)    /* E_OUTOFMEMORY */
 
-#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
+#ifdef DE_GAME_YSF
+gshadow_refs g_gshadow;
+gshadow_calls g_gshadow_calls;
+#else
 RETAIL_STATIC(0x559cd8, const float, s_rates, [8]) = {         /* .data 0x559cd8: the blob's rates by kind, then (0x559ce8) the decal's */
     0x1.47ae14p-3f, 0x1.dca01ep-5f, 0x1.dca01ep-5f, 0x1.47ae14p-3f,
     0x1.745d18p-3f, 0x1.0ecf58p-4f, 0x1.0ecf58p-4f, 0x1.745d18p-3f,
@@ -29,6 +29,7 @@ RETAIL_STATIC(0x569aa0, const float, s_zaxis, [3]) = { 0.0f, 0.0f, 1.0f };      
 gshadow_refs g_gshadow = { &s_rates[0], &s_rates[4], s_zaxis, decal_tris };
 static void leaves_call(gdecal_cb *fn, const gcpair *pairs, uint32_t n, void *user) { fn(pairs, n, user); }
 gshadow_calls g_gshadow_calls = { shadow_decal, mesh_decal, leaves_call };
+#endif
 
 /* a unit value's byte from the float bits of 1 + it (signed compares): from 2.0's bits up 255, to 1.0's (and every negative
  * float) 0, else bits >> 15's low byte — the top 8 mantissa bits */
@@ -43,6 +44,7 @@ static uint32_t bits_byte(float a1)
 /* the colour bits of a byte in grey: 0xFF alpha, the byte in r, g, b ((k | 0xFFFFFF00) << 8 | k) << 8 | k) */
 static inline uint32_t grey(uint32_t k) { return 0xff000000u | k << 16 | k << 8 | k; }
 
+#ifndef DE_GAME_YSF
 /* FUN_00426b50 (cdecl): the shadow at a point — with blob 0 the decal (0x431990) first, the blob (0x4307e0) only when that
  * fails (the list full: then the blob, which needs two triangles, fails too); EAX the decal's 0 or the blob's */
 int32_t shadow_put(int32_t list, uint32_t rgba, const float *at, float size, float ground, int32_t kind, const float *n,
@@ -52,7 +54,8 @@ int32_t shadow_put(int32_t list, uint32_t rgba, const float *at, float size, flo
     return shadow_blob(list, rgba, at, size, ground, kind, n);
 }
 
-/* FUN_00431990 (cdecl): the decal. None (E_OUTOFMEMORY) when the list's room (cap − count) is 0. fade = 1 − (at.y −
+#endif
+/* FUN_00431990 / YSF_00416d60 (cdecl; Felghana: the query 6 down): the decal. None (E_OUTOFMEMORY) when the list's room (cap − count) is 0. fade = 1 − (at.y −
  * ground) × the kind's decal rate (a float), 0 below 0, 1 above 1 (NaN kept); a query (0x42fff0) from the point 4 down,
  * radius size, the callback 0x430bc0 on the context (0.5 / size, the colour's alpha as a unit float and its low 24 bits,
  * the room, the kind, the list); then each live mesh with cast_c and collides: the segment in its space (identity: as it
@@ -74,12 +77,20 @@ int32_t shadow_decal(int32_t list, uint32_t rgba, const float *at, float size, f
     c.rgb = rgba & 0xffffffu;
     c.kind = kind;
     c.room = room;
+#ifdef DE_GAME_YSF
+    if (size == 0.0f) c.inv2 = 0.0f;                                    /* retail leaves it unwritten (quirk #92; the bench zeroes it) */
+    else
+#endif
     c.inv2 = xf32(0.5 / (long double)size);                             /* fdivr qword .rdata 0x52dab8 (0.5) */
     c.size = size;
     c.ground = ground;
     c.alpha = g_u8f[rgba >> 24];                                        /* .rdata 0x5373d0 */
     const float s1 = xf32(1.0L - size);                                 /* body + 0xC */
+#ifdef DE_GAME_YSF
+    const float dir[3] = { 0.0f, -6.0f, 0.0f };                         /* .rdata 0x56336c */
+#else
     const float dir[3] = { 0.0f, -4.0f, 0.0f };                         /* .rdata 0x52fd64 */
+#endif
     area_ray_init(&q, at, dir, size, (int32_t)(uintptr_t)g_gshadow.cb_tris, (int32_t)(uintptr_t)&c);
     float A[3], B[3];                                                   /* body + 0x14 / + 0x20: the world segment */
     memcpy(A, q.a, 12);
@@ -152,6 +163,7 @@ void decal_set(gdecal_q *q, const float *a, const float *b)
     q->h.dir[2] = dz;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0048ece0 (thiscall, retn 4): col_c's leaves to the query's callback, when it has one and collides (a jump into
  * 0x4e9a50) */
 void mesh_decal(gmeshobj *m, gdecal_q *q)
@@ -201,7 +213,6 @@ uint8_t cbox_grown(const float *box, const float *a, const float *b, float r)
     return cbox_seg(a, b, g);
 }
 
-#ifndef DE_GAME_YSF
 /* a collision triangle's float at +0x44 (gcast.h gtri unk_44: the decal's height window is about it) */
 static inline float tri_h(const gtri *t)
 {
@@ -220,7 +231,7 @@ static uint32_t decal_alpha(const gdecal_ctx *c, float y)
     return bits_byte(xf32((long double)a + 1.0));                       /* fadd qword .rdata 0x52c080 (1.0) */
 }
 
-/* FUN_00430bc0 (cdecl; the decal query's callback, user = 0x431990's context): with room left, every listed triangle's mark
+/* FUN_00430bc0 / YSF_00415fa0 (cdecl; the decal query's callback, user = 0x431990's context): with room left, every listed triangle's mark
  * cleared, then each one not yet marked marked and kept when at.y (less the world's y translation, without an identity)
  * − its +0x44 lies in [−3.5, 7] ([−0.75, 0.75] for kind 2; NaN kept) and its corners' u = (x + 1 + m._41) × 0.5 / size,
  * v = (z + 1 + m._43) × 0.5 / size (the mesh's space; floats) are neither all < 0 nor all > 1, each axis: appended to the
@@ -287,7 +298,7 @@ void decal_tris(const gcpair *pairs, uint32_t n, void *user)
     c->room = room;
 }
 
-/* FUN_004307e0 (cdecl): the blob — two triangles (count + 2 within cap, unsigned; the count advanced before the vertex
+/* FUN_004307e0 / YSF_00415bd0 (cdecl): the blob — two triangles (count + 2 within cap, unsigned; the count advanced before the vertex
  * pointer is tested: verts + count × 72, 0 fails with the count moved) — f = 1 − (at.y − ground) × the kind's blob rate (a
  * float), 0.25 below 0.25, 1 above 1 (NaN kept); at h = ground + 0.025 a quad about the point: the normal (0, 1, 0) to the
  * bit (+0.0 x and z) flat, x ± size, z ± size; else A = n × (0, 0, 1) and B = n × A normalised (0x4039a0), A.x, A.y, B.y,
@@ -383,4 +394,3 @@ int32_t shadow_blob(int32_t list, uint32_t rgba, const float *at, float size, fl
     memcpy(&v[5], &v[1], sizeof *v);
     return 0;
 }
-#endif

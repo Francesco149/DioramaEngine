@@ -409,13 +409,13 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x42f3e0` | `sub_42F3E0` | 29 | game | `sword_level` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x42f400` | `sub_42F400` | 479 | game | `game_reset` | src/gsave.c, src/gsave.h |
 | `0x42f5e0` | `sub_42F5E0` | 1883 | game | `enemy_stats` | src/genemy_c.c, src/genemy_c.h |
-| `0x42fe00` | `LoadEffects_42FE00` | 207 | game | `effects_sl2_load` | src/gmisc2.c, src/gmisc2.h |
+| `0x42fe00` | `LoadEffects_42FE00` | 207 | game | `effects_sl2_load` | src/gmisc2.c, src/gmisc2.h, src/ysf/ggfx.c |
 | `0x42fed0` | `sub_42FED0` | 26 | game |  | src/gquit.c, src/gquit.h |
 | `0x42fff0` | `sub_42FFF0` | 168 | game |  | src/geffect.c, src/geffect.h |
 | `0x4300a0` | `sub_4300A0` | 132 | game | `decal_to_local` | src/gshadow.c, src/gshadow.h |
 | `0x430130` | `sub_430130` | 131 | game | `decal_set` | src/gshadow.c, src/gshadow.h |
-| `0x430270` | `Monster_InitActionGlobalTable_430270` | 247 | game | `tex_rehook` | src/gmisc2.c, src/gmisc2.h |
-| `0x430370` | `Sound_StopAllEffects_430370` | 155 | game | `tex_lost` | src/gdevice.c, src/gdevice.h |
+| `0x430270` | `Monster_InitActionGlobalTable_430270` | 247 | game | `tex_rehook` | src/gmisc2.c, src/gmisc2.h, src/ysf/ggfx.c |
+| `0x430370` | `Sound_StopAllEffects_430370` | 155 | game | `tex_lost` | src/gdevice.c, src/gdevice.h, src/ysf/ggfx.c |
 | `0x430410` | `CaptureScreenshot_430410` | 975 | game |  | src/gshot.c, src/gshot.h |
 | `0x4307e0` | `Monster_SetupActionInstance_4307E0` | 978 | game | `shadow_blob` | src/gshadow.c, src/gshadow.h |
 | `0x430bc0` | `sub_430BC0` | 3508 | game | `decal_tris` | src/gshadow.c, src/gshadow.h |

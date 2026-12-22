@@ -18,6 +18,9 @@
 #include "sysapi.h"
 
 
+#ifdef DE_GAME_YSF   /* Felghana: the image views so far (the rest with the movie) */
+gmovie_refs g_gmovie;
+#else
 /* ---------- the port's own build's state (tools/rhost binds every pointer to retail's) ---------- */
 
 static uint8_t s_play_bgm = 1;
@@ -124,6 +127,7 @@ gmovie_calls g_gmovie_calls = {
     SetCursorPos,
 };
 
+#endif
 /* ============================== the image views ============================== */
 
 /* FUN_0040c490: ImageHandler's vtable, the fields cleared, Image32's vtable */
@@ -173,6 +177,7 @@ void img32_fini(rimage *m) { m->vtbl = g_gmovie.vt_handler; img_reset(m); }
 /* FUN_004014f0 */
 void img16_fini(rimage *m) { m->vtbl = g_gmovie.vt_handler; img_reset(m); }
 
+#ifndef DE_GAME_YSF
 /* the blits' rectangles: the source's {l, t, r, b} (srect, or the whole of src), the destination's {x, y, x + r − l,
  * y + b − t}; 0x4c2120 clips both (w, h the clipped size) */
 static int blit_clip(const rimage *src, int32_t x, int32_t y, const int32_t *clip, const int32_t *srect, int32_t *s,
@@ -674,3 +679,4 @@ BOOL cursor_warp(rcursor *o, int32_t x, int32_t y, int32_t mode_x, int32_t mode_
     o->m[1] = (float)y;
     return r;
 }
+#endif
