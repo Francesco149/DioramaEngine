@@ -70,7 +70,7 @@ Your file only; nobody edits a shared list (`base.json` = what every module lean
 - **gates**: unported retail callee per call site; `off` = ESP depth at the call before its arguments, from `P rows` (`"16:0x20"` = aligned frame). `set`: constants retail passes in registers.
   `to`: a VA, `arg0` (the parameter is the target), `arg0.vt+0x8` (virtual). When the callee gets ported, its row makes the gate obsolete: turn it into `port:`.
 - **tables** `{ys6: ysf}`; `["0x…", "0xSIZE", "why the bytes differ"]` when the size is not in the source or the games differ on purpose.
-- **calls** `{"0xSITE": "why no gate is needed"}`, **not_addresses** `{"0x…": "what the constant is"}`, **init** `["C statement"]` after the binds.
+- **calls** `{"0xSITE": "why no gate is needed"}` (the callee is a `static` inside the port's function, an error path that throws), **not_addresses** `{"0x…": "what the constant is"}`, **init** `["C statement"]` after the binds.
 - **dead_stack** `{"0xVA": "why"}`: a retail function that reads its own uninitialized frame. It is entered with the dead stack zeroed in every run, pure ones too; its port writes zeros there.
 
 ## 5. Prove it

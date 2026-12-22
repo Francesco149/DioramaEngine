@@ -1,0 +1,18 @@
+{
+ "title": "the renderer's draw lists: record allocation, the two sorts",
+ "sources": ["drawlist"],
+ "headers": ["drawlist.h"],
+ "functions": {
+  "draw_sort_depth": {"va": "0x5179f0", "args": ["s0", "s1"]},
+  "draw_sort_batch": {"va": "0x517ac0", "args": ["s0", "s1"]},
+  "draw_alloc": {"va": "0x517b90", "args": ["ecx", "edx", "s0"]},
+  "draw_alloc_n": {"va": "0x517bd0", "args": [], "nstk": 1, "call": "Y_RET(void *, draw_alloc_n(11, 3, 0x34, (int32_t *)f->a[0]))", "note": "retail's is the one use"}
+ },
+ "binds": {"g_drawlayers": "0x5bda78"},
+ "calls": {
+  "0x517a88": "the insertion sort 0x5178f0, inside the port's draw_sort_depth",
+  "0x517aaa": "the insertion sort 0x5178f0, inside the port's draw_sort_depth",
+  "0x517b58": "the insertion sort 0x517970, inside the port's draw_sort_batch",
+  "0x517b7a": "the insertion sort 0x517970, inside the port's draw_sort_batch"
+ }
+}

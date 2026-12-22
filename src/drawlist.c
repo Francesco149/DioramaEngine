@@ -11,7 +11,7 @@ static void put_tag(uint8_t *rec, uint32_t type, uint32_t size)
     memcpy(rec + 8, &t, 4);
 }
 
-/* FUN_004dd6b0: one record of `size` bytes, or NULL when the layer is full */
+/* FUN_004dd6b0 / YSF_00517b90: one record of `size` bytes, or NULL when the layer is full */
 void *draw_alloc(uint32_t layer, uint32_t type, uint32_t size)
 {
     drawlayer *l = &g_drawlayers[layer];
@@ -23,7 +23,7 @@ void *draw_alloc(uint32_t layer, uint32_t type, uint32_t size)
     return rec;
 }
 
-/* FUN_004dd6f0: *count records of `size` bytes in one block, clamped to what still fits
+/* FUN_004dd6f0 / YSF_00517bd0 (layer 11, type 3, 52 bytes: its one use): *count records of `size` bytes in one block, clamped to what still fits
  * (*count = the number handed out); NULL when not even one fits */
 void *draw_alloc_n(uint32_t layer, uint32_t type, uint32_t size, int32_t *count)
 {
@@ -93,7 +93,7 @@ static int32_t kdiff(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uin
         if (n > 1) IS(a + s + 1, n);                                                         \
     }
 
-/* FUN_004dd4d0 (insertion sort FUN_004dd3d0) */
+/* FUN_004dd4d0 / YSF_005179f0 (insertion sort FUN_004dd3d0 / YSF_005178f0) */
 DRAW_SORT(draw_sort_depth, isort_depth, key1, key0)
-/* FUN_004dd5c0 (insertion sort FUN_004dd450) */
+/* FUN_004dd5c0 / YSF_00517ac0 (insertion sort FUN_004dd450 / YSF_00517970) */
 DRAW_SORT(draw_sort_batch, isort_batch, key0, key1)
