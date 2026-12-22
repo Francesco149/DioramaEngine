@@ -30,6 +30,9 @@
  *                                      several lines may share a frame
  *   {"frame": N, "poke": "VA=V"}         after frame N's Present retail's dword at VA (hex) = V (decimal or 0x..): a state the
  *                                      play did not make (as {"save_patch"}, mid-play: a map entered on another difficulty)
+ *   {"frame": N, "fps": F}               from frame N on a Present lasts 1/F s on the virtual clock (default 60; 1..1000): a
+ *                                      display / machine at another rate. Retail's pacer then deals partial sub-steps (F > 60:
+ *                                      step 60/F) or several per Present (F < 60)
  *   {"running": "window"}              another instance of the game runs: its window is found ("iconic": minimized), or only
  *                                      its mutex ("mutex")
  *   {"msgbox": 2}                      what a MessageBoxA answers (default 1 = IDOK; 2 = IDCANCEL)
@@ -55,6 +58,7 @@ static rh_padcfg g_pcfg; static int g_has_pad;
 typedef struct { uint32_t frame, n; } lentry_t;
 static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
 static lentry_t *g_be; static int g_bn, g_bcap, g_bcur;
+static lentry_t g_fe[64]; static int g_fn;      /* the {"fps"} lines */
 typedef struct { uint32_t frame, va, v; } kentry_t;
 static kentry_t *g_ke; static int g_kn, g_kcap, g_kcur;
 static lentry_t *g_po; static int g_pon, g_pocap, g_pocur;   /* n = the post's number */
@@ -231,6 +235,15 @@ void rh_trace_init(void)
             if (g_kn == g_kcap) { g_kcap = g_kcap ? g_kcap * 2 : 8; g_ke = realloc(g_ke, g_kcap * sizeof *g_ke); }
             g_ke[g_kn].frame = frame; g_ke[g_kn].va = va; g_ke[g_kn].v = (uint32_t)strtol(vs, NULL, 0); g_kn++;
         }
+        const char *fp = strstr(p, "\"fps\"");
+        if (fr && fp) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            long n = jint(p, p + strlen(p), "fps", -1, ln);
+            if (n < 1 || n > 1000) rh_fatal("trace line %d: fps wants 1..1000", ln);
+            if (g_fn && frame <= g_fe[g_fn - 1].frame) rh_fatal("trace line %d: fps frame %u not after the last", ln, frame);
+            if (g_fn == (int)(sizeof g_fe / sizeof *g_fe)) rh_fatal("trace line %d: more than %d fps lines", ln, g_fn);
+            g_fe[g_fn].frame = frame; g_fe[g_fn].n = (uint32_t)n; g_fn++;
+        }
         const char *bl = strstr(p, "\"blur\"");
         if (fr && bl) {
             uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
@@ -303,6 +316,16 @@ uint32_t rh_trace_blur(uint32_t frame)
     while (g_bcur < g_bn && g_be[g_bcur].frame < frame) g_bcur++;
     if (g_bcur < g_bn && g_be[g_bcur].frame == frame) return g_be[g_bcur++].n;
     return 0;
+}
+uint64_t rh_trace_time(uint32_t frame, uint32_t rate)
+{
+    uint64_t t = 0;
+    uint32_t from = 0, fps = 60;
+    for (int i = 0; i < g_fn && g_fe[i].frame < frame; i++) {
+        t += (uint64_t)(g_fe[i].frame - from) * rate / fps;
+        from = g_fe[i].frame; fps = g_fe[i].n;
+    }
+    return t + (uint64_t)(frame - from) * rate / fps;
 }
 /* the pokes due after frame `frame`'s Present, written */
 void rh_trace_pokes(uint32_t frame)

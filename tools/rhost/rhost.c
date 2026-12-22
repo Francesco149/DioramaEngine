@@ -235,7 +235,8 @@ static uint32_t __attribute__((noinline)) call_on_stack(void *fn, void *arg, uin
 
 /* ---- the virtual clock ----
  * tick = Presents completed. QPC = base + tick·(qpf/60) + creep·(qpf/1000); ms = base +
- * tick·1000/60 + creep. Integer formulas: the pacer's Δqpc·60/qpf is exactly 1.0 per Present. */
+ * tick·1000/60 + creep. Integer formulas: the pacer's Δqpc·60/qpf is exactly 1.0 per Present.
+ * A trace's {"fps"} lines make a Present last 1/fps s from their frame on (rh_trace_time). */
 #define VMS_BASE 1000000u
 static uint32_t g_calls_since_present, g_creep_ms;
 #define CREEP_AFTER 2000u
@@ -246,9 +247,9 @@ static void clock_read(void)
 uint64_t rh_vqpc(void)
 {
     if (O.live) { LARGE_INTEGER q; QueryPerformanceCounter(&q); return (uint64_t)q.QuadPart; }   /* the product: real time */
-    return (uint64_t)VMS_BASE * (O.qpf / 1000u) + (uint64_t)g_frame * (O.qpf / 60u) + (uint64_t)g_creep_ms * (O.qpf / 1000u);
+    return (uint64_t)VMS_BASE * (O.qpf / 1000u) + rh_trace_time(g_frame, O.qpf) + (uint64_t)g_creep_ms * (O.qpf / 1000u);
 }
-uint32_t rh_vms(void) { if (O.live) return timeGetTime(); return VMS_BASE + (uint32_t)((uint64_t)g_frame * 1000u / 60u) + g_creep_ms; }
+uint32_t rh_vms(void) { if (O.live) return timeGetTime(); return VMS_BASE + (uint32_t)rh_trace_time(g_frame, 1000u) + g_creep_ms; }
 void rh_clock_save(uint32_t s[4]) { s[0] = g_frame; s[1] = g_calls_since_present; s[2] = g_creep_ms; s[3] = 0; }
 void rh_clock_restore(const uint32_t s[4]) { g_calls_since_present = s[1]; g_creep_ms = s[2]; }
 

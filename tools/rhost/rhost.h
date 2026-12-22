@@ -126,6 +126,7 @@ int rh_post_known(const char *name);       /* a {"post": NAME}'s number, −1 */
 const char *rh_trace_running(void);        /* {"running": "window" | "iconic" | "mutex"}: another instance; "" = none */
 int rh_trace_msgbox(void);                 /* what MessageBoxA answers: {"msgbox": N}, default IDOK */
 void rh_trace_pokes(uint32_t frame);       /* the trace's {"poke"} lines due after that frame's Present */
+uint64_t rh_trace_time(uint32_t frame, uint32_t rate);   /* `frame` Presents' time in units of 1/rate s: 60 a second, or the trace's {"fps"} */
 int rh_trace_post(uint32_t frame);         /* the next post due after that frame's Present, −1 */
 void rh_post_snapshot_keyup(void);   /* the trace's Print Screen release → WM_KEYUP VK_SNAPSHOT to the game window */
 int rh_config_shot(void);            /* rh_handles.c: `config.exe -s` emulated (the screenshot's PNG writer) */

@@ -99,6 +99,10 @@ Re-record when the box's Windows changes them: `boot --extra=--cpu-probe --fetch
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
 {"frame": 1500, "poke": "579c2c=2"}          after frame 1500's Present retail's dword at that VA is set: a state the play did not
                                              make, as {"save_patch"} mid-play (579c2c: the difficulty). Say so in the scenario's comment
+{"frame": 600, "fps": 144}                   from frame 600 on a Present lasts 1/144 s on the virtual clock (default 60, 1..1000):
+                                             another display or a slower machine. Retail's pacer deals steps of 60 / fps — partial
+                                             ones above 60 (actors think every 60th only), several per Present below. Inputs stay
+                                             keyed on Presents: scale a 60 fps play's frame numbers by fps / 60 to keep it
 {"running": "window"}                        the game is running already: 0x40a530 finds its window ("iconic": minimized → restored) or
                                              only its mutex ("mutex") and quits
 {"msgbox": 2}                                what MessageBoxA answers (default 1 = IDOK, 2 = IDCANCEL: the close asked while inactive)
