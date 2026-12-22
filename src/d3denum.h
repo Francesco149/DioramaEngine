@@ -79,3 +79,6 @@ HRESULT rd_enum_build(rd_enum *e, IDirect3D9 *d3d);                         /* F
 HRESULT rd_enum_devices(rd_enum *e, IDirect3D9 *d3d);                       /* FUN_004f0500 (thiscall) */
 int rd_enum_depth(rd_enum *e, IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3DFORMAT fmt, uint32_t *out);   /* FUN_004efb50 */
 int rd_mode_cmp(const void *a, const void *b);                              /* FUN_004efad0 (the collected sizes' qsort order) */
+#ifdef DE_GAME_YSF
+int depth_ok(IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3DFORMAT fmt, D3DFORMAT depth);   /* YSF_00528eb0 */
+#endif

@@ -15,6 +15,7 @@ static int WINAPI wide(UINT cp, DWORD fl, LPCWCH w, int nw, LPSTR m, int nm, LPC
 gpath_calls g_gpath_calls = { GetUserNameA, GetVersionExA, no_folder, no_folder, no_folder, LoadLibraryA, GetProcAddress, FreeLibrary,
                               wide, CoTaskMemFree, FreeLibrary };
 
+#ifndef DE_GAME_YSF   /* Felghana's (0x50a520): coremisc */
 /* FUN_004c72b0: the user's name (GetUserNameA into a zeroed 256-byte buffer; failed: ""); `here`: "user\<name>\" (sprintf's
  * count), else the application data folder + "ys6_win\" (0x4d8b40, the name and a NULL passed on) */
 int32_t user_save_path(char *out, uint8_t here)
@@ -26,8 +27,9 @@ int32_t user_save_path(char *out, uint8_t here)
     if (here) return sprintf(out, "user\\%s\\", user);
     return app_data_dir(out, user, "ys6_win\\", NULL);
 }
+#endif
 
-/* FUN_004d8b40: by GetVersionExA — NT 6+: the known folder (0x4f1050), or with the legacy flag the special folder (0x4f1100);
+/* FUN_004d8b40 / YSF_00512cc0: by GetVersionExA — NT 6+: the known folder (0x4f1050), or with the legacy flag the special folder (0x4f1100);
  * NT 4 / 5: the special folder; Win9x: 0x4f0f40; anything else reads an uninitialized local (the port: 0, success). Failed
  * (< 0): −1; else `sub` appended, 0 */
 int32_t app_data_dir(char *out, const char *user, const char *sub, char *a4)
@@ -47,7 +49,7 @@ int32_t app_data_dir(char *out, const char *user, const char *sub, char *a4)
     return 0;
 }
 
-/* FUN_004f1050: shell32's SHGetKnownFolderPath (looked up by name) for FOLDERID_RoamingAppData (KF_FLAG_CREATE 0x8000),
+/* FUN_004f1050 / YSF_005281f0: shell32's SHGetKnownFolderPath (looked up by name) for FOLDERID_RoamingAppData (KF_FLAG_CREATE 0x8000),
  * converted to the ANSI code page (256 bytes) + "\FALCOM\"; the wide string freed (CoTaskMemFree), the library too */
 int32_t roaming_app_data(char *out)
 {

@@ -133,3 +133,6 @@ void rd_describe(char *buf);                                                    
 uint8_t rd_no_video(void);                                                     /* FUN_004d6fe0: cfg.disable_movies */
 void rd_gamma(uint8_t on);                                                      /* FUN_004d7c40 (cdecl) */
 HRESULT rd_init(const rcfg *src);                                               /* FUN_004d8800 (cdecl) */
+#ifdef DE_GAME_YSF
+HRESULT reg_dword(HKEY k, const char *name, DWORD *v);                          /* YSF_00528390 */
+#endif

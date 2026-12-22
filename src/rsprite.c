@@ -23,7 +23,7 @@ uint8_t *g_rscreen_on = &s_rscreen_on;
 static int32_t ftol(double d) { return (int32_t)d; }
 static int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
 
-/* FUN_004d9460: virtual 640×480 positions → backbuffer pixels, the x, y of n vertices `stride`
+/* FUN_004d9460 / YSF_0051c810: virtual 640×480 positions → backbuffer pixels, the x, y of n vertices `stride`
  * bytes apart (only when the backbuffer is not 640×480). n is unsigned to retail. */
 void rs_screen_scale(int32_t n, float *xy, int32_t stride)
 {
@@ -38,7 +38,7 @@ void rs_screen_scale(int32_t n, float *xy, int32_t stride)
 double rs_aspect_x(uint8_t wide) { return wide ? g_rd->cfg.aspect[2] : g_rd->cfg.aspect[0]; }
 double rs_aspect_y(uint8_t wide) { return wide ? g_rd->cfg.aspect[3] : g_rd->cfg.aspect[1]; }
 
-/* FUN_004d71e0: a virtual coordinate on `axis` → backbuffer pixels, fitted to the 4:3 content area
+/* FUN_004d71e0 / YSF_005131d0 (Felghana: never `cover`): a virtual coordinate on `axis` → backbuffer pixels, fitted to the 4:3 content area
  * (`cover`: the area covering the backbuffer). Unchanged with StretchAspect, or when the axis's
  * aspect factor is 1 (and not `cover`). A fitted result is truncated to whole pixels. */
 double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
@@ -78,10 +78,11 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
     return ftol(s);
 }
 
-/* FUN_004d74d0 / FUN_004d74f0 */
+/* FUN_004d74d0 / YSF_00513440 (a float; never `cover`) / FUN_004d74f0 */
 double rs_fit_x(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 0, mode, cover); }
 double rs_fit_y(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 1, mode, cover); }
 
+#ifndef DE_GAME_YSF   /* Felghana: the rest with its own area */
 /* FUN_004d7570: rs_fit for the 2:1 content area — 2H × H (with `cover`, a wider backbuffer: W × W / 2), the
  * wide aspect factors [2] / [3], vertical reference 320; no StretchAspect early-out */
 double rs_fit_wide(double v, int32_t axis, int32_t mode, uint8_t cover)
@@ -532,3 +533,4 @@ rtlvert1 *rs_quad(rtlvert1 *out, const float *rect, uint32_t color, const float 
     out[3] = (rtlvert1){ q[2], q[3], 0.0f, 1.0f, color, u1, v1 };
     return out;
 }
+#endif

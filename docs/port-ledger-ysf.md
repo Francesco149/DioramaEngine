@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**121 game functions / 47,216 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (3.87% of bytes); + 0 library functions; 119 with a row.
+**143 game functions / 51,799 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.25% of bytes); + 0 library functions; 140 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -46,14 +46,21 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |
+| `0x512cc0` | `app_data_dir_512CC0` | 218 | game | `d3dcore`: `app_data_dir` | src/gpath.c |
+| `0x512da0` | `make_dirs_512DA0` | 188 | game | `d3dcore`: `make_dirs` | src/gboot.c |
 | `0x512e80` | `sub_512E80` | 348 | game | `d3dcore`: `rd_cfg_reset` | src/rdevice.c |
 | `0x512fe0` | `sub_512FE0` | 198 | game | `d3dcore`: `rd_cfg_caps` | src/rdevice.c |
+| `0x5130b0` | `rd_aspect_5130B0` | 274 | game | `d3dcore`: `rd_aspect` | src/gboot.c |
+| `0x5131d0` | `sub_5131D0` | 616 | game | `d3dcore`: `rs_fit` | src/rsprite.c |
+| `0x513440` | `sub_513440` | 23 | game | `d3dcore`: `rs_fit_x` | src/rsprite.c |
 | `0x513460` | `sub_513460` | 224 | game | `d3dcore`: `rd_params` | src/rdevice.c |
 | `0x513540` | `sub_513540` | 895 | game | `d3dcore`: `rd_init` | src/rdevice.c |
 | `0x5138c0` | `sub_5138C0` | 1108 | game | `d3dcore`: `rd_validate` | src/rdevice.c |
 | `0x513d20` | `rd_describe_513D20` | 619 | game | `d3dcore`: `rd_describe` | src/rdevice.c |
+| `0x513fd0` | `sub_513FD0` | 458 | game | `d3dcore`: `rd_reset` | src/gdevice.c |
 | `0x5141a0` | `rs_clear_5141A0` | 56 | game | `xform`: `rs_clear` | src/rscene.c |
 | `0x5141e0` | `sub_5141E0` | 420 | game | `d3dcore`: `rd_gamma` | src/rdevice.c |
+| `0x514390` | `Lock_4D4980__Init_514390` | 10 | game | `d3dcore`: `dc_groups_free` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
 | `0x516800` | `nnk_hash_516800` | 68 | game | `nnk`: `nnk_hash` | src/nnk.c |
 | `0x5168e0` | `nnk_load_index_5168E0` | 459 | game | `nnk`: `nnk_load_index` | src/nnk.c |
 | `0x516ab0` | `sub_516AB0` | 13 | game | `nnk`: `nnk_cmp_hash` | src/nnk.c |
@@ -84,6 +91,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x51c550` | `rs_lights_reset_51C550` | 336 | game | `xform`: `rs_lights_reset` | src/rscene.c |
 | `0x51c6a0` | `rs_screen_scales_51C6A0` | 225 | game | `xform`: `rs_screen_scales` | src/gdevice.c |
 | `0x51c790` | `rt_snap_51C790` | 120 | game | `xform`: `xf_snap` | src/ysf/xform.c, src/ysf/xform.h |
+| `0x51c810` | `rs_screen_scale_51C810` | 192 | game |  | src/rsprite.c |
 | `0x51d1a0` | `sub_51D1A0` | 67 | game | `geom`: `d3dibuf_lock` | src/d3dbuf.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
 | `0x51f700` | `rs_invalidate_51F700` | 223 | game | `rstate`: `rs_invalidate` | src/rstate.c |
@@ -105,11 +113,25 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5270e0` | `cpu_detect_5270E0` | 692 | game | `gcpu`: `cpu_detect` | src/gcpu.c |
 | `0x5273a0` | `cpu_caches_5273A0` | 1342 | game | `gcpu`: `cpu_caches` | src/gcpu.c |
 | `0x527a20` | `cpu_brand_527A20` | 535 | game | `gcpu`: `cpu_brand` | src/gcpu.c |
+| `0x528070` | `sub_528070` | 383 | game | `d3dcore`: `dc_folder_shell` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x5281f0` | `roaming_app_data_5281F0` | 171 | game | `d3dcore`: `roaming_app_data` | src/gpath.c |
+| `0x5282a0` | `sub_5282A0` | 232 | game | `d3dcore`: `dc_folder_win9x` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x528390` | `sub_528390` | 70 | game | `d3dcore`: `reg_dword` | src/rdevice.c, src/rdevice.h |
 | `0x5283e0` | `sub_5283E0` | 177 | game | `d3dcore`: `rd_enum_build` | src/d3denum.c |
 | `0x5284a0` | `rd_mode_cmp_5284A0` | 59 | game | `d3dcore`: `rd_mode_cmp` | src/d3denum.c |
 | `0x5284e0` | `sub_5284E0` | 2500 | game | `d3dcore`: `rd_enum_devices` | src/d3denum.c |
+| `0x528eb0` | `sub_528EB0` | 68 | game | `d3dcore`: `depth_ok` | src/d3denum.c, src/d3denum.h |
+| `0x528f00` | `sub_528F00` | 389 | game | `d3dcore`: `rd_enum_depth` | src/d3denum.c |
+| `0x529090` | `sub_529090` | 188 | game | `d3dcore`: `dc_sort` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x529150` | `sub_529150` | 368 | game | `d3dcore`: `dc_partition` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x5292c0` | `sub_5292C0` | 59 | game | `d3dcore`: `dc_make_heap` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x529300` | `sub_529300` | 336 | game | `d3dcore`: `dc_median` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x529450` | `sub_529450` | 59 | game | `d3dcore`: `dc_sort_heap` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x529490` | `sub_529490` | 110 | game | `d3dcore`: `dc_insertion` | src/ysf/u32sort.c, src/ysf/u32sort.h |
+| `0x529500` | `sub_529500` | 109 | game | `d3dcore`: `dc_adjust_heap` | src/ysf/u32sort.c, src/ysf/u32sort.h |
 | `0x529570` | `rs_load_shaders_529570` | 802 | game | `d3dcore`: `rs_load_shaders` | src/rshader.c |
 | `0x5298a0` | `rs_release_shaders_5298A0` | 167 | game | `d3dcore`: `rs_release_shaders` | src/rshader.c |
+| `0x529950` | `sub_529950` | 62 | game | `d3dcore`: `dc_thread_start` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
 | `0x52c510` | `sub_52C510` | 63 | game | `zinflate`: `zi_inflateReset` | src/zinflate.c |
 | `0x52c550` | `sub_52C550` | 72 | game | `zinflate`: `zi_inflateEnd` | src/zinflate.c |
 | `0x52c5a0` | `sub_52C5A0` | 250 | game | `zinflate`: `zi_inflateInit2_` | src/zinflate.c |

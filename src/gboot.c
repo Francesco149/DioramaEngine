@@ -29,6 +29,7 @@ static inline float f32(long double x) { volatile float v = (float)x; return v; 
 static inline double f64(long double x) { volatile double v = (double)x; return v; }
 static inline float fbits(uint32_t b) { float f; memcpy(&f, &b, 4); return f; }
 
+#ifndef DE_GAME_YSF   /* Felghana: only what its build uses so far; the state below is the port's own build's */
 /* ---------- the port's own build's state (tools/rhost binds every pointer to retail's) ---------- */
 
 static int32_t s_argc;
@@ -360,7 +361,12 @@ void exe_dir_cwd(void)
     g_gboot_calls.exe_dir_set(path);
 }
 
-/* FUN_004d6ff0: how much wider ([0]: than 4:3, [2]: than 2:1) / taller ([1]: than 4:3, [3]: than 1:2) the backbuffer is
+#else
+gboot_refs g_gboot;
+gboot_calls g_gboot_calls;
+#endif
+
+/* FUN_004d6ff0 / YSF_005130b0: how much wider ([0]: than 4:3, [2]: than 2:1) / taller ([1]: than 4:3, [3]: than 1:2) the backbuffer is
  * (1.0 when not; the integer thresholds truncated); StretchAspect: [0] = [1] = 1 */
 void rd_aspect(void)
 {
@@ -384,7 +390,7 @@ void rd_aspect(void)
     }
 }
 
-/* FUN_004d8c40: path's directories created one by one from the first '\\' on (each prefix up to the next '\\', the copy
+/* FUN_004d8c40 / YSF_00512da0: path's directories created one by one from the first '\\' on (each prefix up to the next '\\', the copy
  * restored between); a path of one character or less: nothing. EAX 0 */
 int32_t make_dirs(const char *path)
 {
@@ -404,6 +410,7 @@ int32_t make_dirs(const char *path)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004456f0 (a dword store: gframe.h's flags) */
 void scene_flag_set(void) { *g_gframe.flags = 1; }
 
@@ -871,3 +878,4 @@ void trilist_alloc(rtrilist *l, uint32_t n)
     l->verts = g_sys.new_arr(24u * n);
     l->cap = n / 3u;
 }
+#endif

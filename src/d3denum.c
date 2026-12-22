@@ -1,6 +1,9 @@
 /* d3denum.c — the Direct3D enumeration. See d3denum.h. Every IDirect3D9 call's result is checked only where retail checks it. */
 #include <string.h>
 #include "d3denum.h"
+#ifdef DE_GAME_YSF
+#include "ysf/u32sort.h"
+#endif
 #include "crt.h"
 #include "ini.h"
 
@@ -28,15 +31,18 @@ uint32_t rd_enum_clamp(rd_enum *e, uint32_t *adapter, uint32_t *dev, uint32_t *m
     return n;
 }
 
-/* FUN_004efb10 (usercall: ebx the depth format, edi the adapter format, esi the IDirect3D9): usable as a depth buffer
+/* FUN_004efb10 / YSF_00528eb0 (usercall: ebx the depth format, edi the adapter format, esi the IDirect3D9): usable as a depth buffer
  * and with that backbuffer format */
-static int depth_ok(IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3DFORMAT fmt, D3DFORMAT depth)
+#ifndef DE_GAME_YSF
+static
+#endif
+int depth_ok(IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3DFORMAT fmt, D3DFORMAT depth)
 {
     if (IDirect3D9_CheckDeviceFormat(d3d, adapter, type, fmt, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, depth) < 0) return 0;
     return IDirect3D9_CheckDepthStencilMatch(d3d, adapter, type, fmt, fmt, depth) >= 0;
 }
 
-/* FUN_004efb50 (thiscall): the first depth format meeting min_depth / min_stencil: D16, D15S1, D24X8, D24S8, D24X4S4,
+/* FUN_004efb50 / YSF_00528f00 (thiscall): the first depth format meeting min_depth / min_stencil: D16, D15S1, D24X8, D24S8, D24X4S4,
  * D32 (the first two inline); 1 with *out set, else 0 (*out untouched) */
 int rd_enum_depth(rd_enum *e, IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3DFORMAT fmt, uint32_t *out)
 {
@@ -189,12 +195,16 @@ HRESULT rd_enum_devices(rd_enum *e, IDirect3D9 *d3d)
                     memcpy(md->rates, sizes[i].rates, sizeof md->rates);
                     if (md->nrates) {
                         /* retail: MSVC std::sort (0x4f0410 …) — the rates are distinct, so any ascending sort is the same */
+#ifdef DE_GAME_YSF
+                        dc_sort(md->rates, md->rates + md->nrates, (int32_t)md->nrates);
+#else
                         for (uint32_t x = 1; x < md->nrates; x++)
                             for (uint32_t y = x; y > 0 && md->rates[y] < md->rates[y - 1]; y--) {
                                 const uint32_t v = md->rates[y];
                                 md->rates[y] = md->rates[y - 1];
                                 md->rates[y - 1] = v;
                             }
+#endif
                     }
                     d->nmodes++;
                     if (d->type == D3DDEVTYPE_HAL) hal_modes = 1;

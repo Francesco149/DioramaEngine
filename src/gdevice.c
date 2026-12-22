@@ -24,7 +24,7 @@
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
-#ifndef DE_GAME_YSF   /* Felghana: only the buffers and the screen scales, until the areas of the rest are ported */
+#ifndef DE_GAME_YSF   /* Felghana: only the buffers, the reset and the screen scales, until the areas of the rest are ported */
 static uint8_t s_windowed;
 static HWND s_hwnd;
 /* the port's own build: app.c points windowed / hwnd at its g_windowed / g_hwnd (app_main); rhost at retail's */
@@ -42,6 +42,10 @@ gdevice_calls g_gdevice_calls = {
     os_desktop, os_rect, os_adjust, os_style, os_move, os_metrics,
     mirror_target, mirror_target, mirror_target, mirror_target, mirror_target,
 };
+#else
+gdevice_calls g_gdevice_calls;
+#endif
+#ifndef DE_GAME_YSF
 
 /* ---------------------------------------------------------------- the device's set-up / reset */
 
@@ -334,7 +338,9 @@ uint8_t swap_btn_poll(void)
     return v;
 }
 
-/* FUN_004d8560: the shaders released; cfg.windowed ← windowed (the old kept); the mode −1; a fresh enumeration validates
+#endif
+
+/* FUN_004d8560 / YSF_00513fd0: the shaders released; cfg.windowed ← windowed (the old kept); the mode −1; a fresh enumeration validates
  * the config into the present parameters (0x4d8100); Reset. Done: the style — popup (0x90000000) fullscreen; windowed the
  * caption style (0x10CB0000) unless the desktop fits in the backbuffer (then popup), the client rect 0, 0, w, h adjusted to
  * it, moved by the window's position (0x569b90) — set; turned windowed: the window moved there (x, y clamped to
@@ -387,8 +393,6 @@ HRESULT rd_reset(uint8_t windowed)
 }
 
 /* ---------------------------------------------------------------- the screen */
-
-#endif
 
 /* FUN_004d9210 / YSF_0051c6a0: the backbuffer over 640 × 480 (g_rscreen sx / sy) and back (isx / isy, divided last); not 640 × 480
  * (0x5e2898: 0 stored first when the width is 640); the sizes' next powers of two as floats (g_scene unk_3c0 / unk_3c4) */

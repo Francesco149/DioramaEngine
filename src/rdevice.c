@@ -302,7 +302,10 @@ static HRESULT reg_open(HKEY *k, HKEY root, const char *sub)
     if (*k) { g_rd_os.RegCloseKey(*k); *k = NULL; }
     return g_rd_os.RegOpenKeyExA(root, sub, 0, KEY_READ, k) ? (HRESULT)0x80004005 : 0;
 }
-static HRESULT reg_dword(HKEY k, const char *name, DWORD *v)
+#ifndef DE_GAME_YSF   /* Felghana: YSF_00528390 (EDX v, the key object on the stack, the name inside) */
+static
+#endif
+HRESULT reg_dword(HKEY k, const char *name, DWORD *v)
 {
     if (!k) return 0;
     DWORD n = 4, type = REG_DWORD;
