@@ -183,7 +183,7 @@ static _Noreturn void fail(int line, HRESULT hr, const char *what)
     rt_throw(line, SRC_FILE, msg);
 }
 
-/* FUN_004ef700 (after CreateDevice / Reset). Retail first fetches the exe's path
+/* FUN_004ef700 / YSF_00529570 (after CreateDevice / Reset). Retail first fetches the exe's path
  * (GetModuleFileNameA + _strlwr) and never uses it. Each shader: open, new[] a block of the size
  * rounded down to whole dwords, read, CreateVertexShader, pair it with its declaration (AddRef'd)
  * — the pair is stored even when creation failed, then the error is thrown. Then the 96 vertex
@@ -219,7 +219,7 @@ HRESULT rs_load_shaders(void)
     return hr;
 }
 
-/* FUN_004ef650 (before Reset / at release): every shader pair and bytecode block, the
+/* FUN_004ef650 / YSF_005298a0 (before Reset / at release): every shader pair and bytecode block, the
  * declarations, the pixel shaders. Returns the last pixel shader's Release (0 if none). */
 HRESULT rs_release_shaders(void)
 {

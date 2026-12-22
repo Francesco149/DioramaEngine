@@ -113,6 +113,8 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   `src/`. Compare with what the Ys VI caller calls before writing anything new.
 - Structures split or shift by single bytes: `mipmap` is +0x45 of the config (Ys VI +0x44), `rview`'s lens half is a block of its own (`g_lens`), the pixel-shader
   cache and the fog's end left the device block (`RD_PS`, `RD_FOG_END`). `twin same` compares code with mapped addresses: it does not see this.
+- `replaying leg-01 no longer ends with its blessed profile`: another agent re-recorded a leg and the shared store (`EPHE/profiles-ysf`) moved. Give your tree its own
+  (`RHOST_PROFILES=…`) or leave out the scenario that starts from it (`--only`), and say so; never `--bless` from here.
 - D3D / DirectSound methods need no gate (`COM+0x…` in `rows`). `--only` of `shadow` / `hybrid` picks scenarios, not functions.
 - A global whose file is not in the build yet: `src/ysf/later.c` (weak symbols do not link on PE). Bring the file → take its line out.
 - `tools/job run` puts the cap on itself: no `tools/cap` inside it (`Unit … already loaded`).

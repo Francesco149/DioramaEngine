@@ -53,7 +53,7 @@ int rd_enum_depth(rd_enum *e, IDirect3D9 *d3d, UINT adapter, D3DDEVTYPE type, D3
     return 0;
 }
 
-/* FUN_004efad0: adapter format descending (signed), then width, then height ascending */
+/* FUN_004efad0 / YSF_005284a0: adapter format descending (signed), then width, then height ascending */
 int rd_mode_cmp(const void *pa, const void *pb)
 {
     const uint32_t *a = pa, *b = pb;
@@ -76,7 +76,7 @@ typedef struct rd_size {                  /* 108 bytes: a size collected from th
 } rd_size;
 _Static_assert(sizeof(rd_size) == 108, "rd_size");
 
-/* FUN_004f0500 (thiscall; IDA's stack tracking is off by 8 inside its device-type loop — read from the raw
+/* FUN_004f0500 / YSF_005284e0 (thiscall; IDA's stack tracking is off by 8 inside its device-type loop — read from the raw
  * displacements). Per adapter (at most 4; stored at the next free slot): its identifier and desktop mode; the sizes of
  * every mode it lists in X8R8G8B8 and R5G6B5 (at most 149, deduplicated by size: the first listing's format, refresh
  * rates added while fewer than 19), sorted (0x4efad0). Then HAL and REF (stored at the next free device slot; caps
@@ -223,7 +223,7 @@ HRESULT rd_enum_devices(rd_enum *e, IDirect3D9 *d3d)
     return (HRESULT)0x82000004u;
 }
 
-/* FUN_004f0ed0 (thiscall): enumerate, then copy the current adapter, its current device and that device's 640 × 480 mode
+/* FUN_004f0ed0 / YSF_005283e0 (thiscall): enumerate, then copy the current adapter, its current device and that device's 640 × 480 mode
  * index, and the adapter's description (99 bytes, SJIS-safe: 0x4c34c0) */
 HRESULT rd_enum_build(rd_enum *e, IDirect3D9 *d3d)
 {

@@ -1,7 +1,6 @@
 {
  "title": "the D3D state shadow: invalidate, defaults, the render-mode select, the combiner save / restore",
  "sources": ["rstate"],
- "needs": ["rdevice", "d3denum", "rshader", "rterror"],
  "headers": ["rstate.h"],
  "functions": {
   "rs_invalidate": {"va": "0x51f700", "args": [], "ret": "void"},

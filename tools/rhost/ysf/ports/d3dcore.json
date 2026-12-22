@@ -1,0 +1,61 @@
+{
+ "title": "the device: configuration, validation, present parameters, creation, gamma; the adapters' enumeration; the vertex shaders",
+ "sources": ["rdevice", "d3denum", "rshader"],
+ "needs": ["rterror"],
+ "headers": ["rdevice.h", "d3denum.h", "rshader.h"],
+ "functions": {
+  "rd_cfg_reset": {"va": "0x512e80", "args": ["s0", "eax"], "pops": 4, "ret": "void"},
+  "rd_cfg_caps": {"va": "0x512fe0", "args": ["ecx", "edi", "eax", "esi"]},
+  "rd_params": {"va": "0x513460", "args": ["eax", "s0"]},
+  "rd_init": {"va": "0x513540", "args": ["s0"]},
+  "rd_validate": {"va": "0x5138c0", "args": ["ecx"]},
+  "rd_describe": {"va": "0x513d20", "args": ["s0"]},
+  "rd_gamma": {"va": "0x5141e0", "args": ["s0"], "not_args": {"esi": "saved at 0x5141fb", "edi": "saved at 0x5141fc"}, "not_results": {"edi": "restored: saved at 0x5141fc"}},
+  "rd_enum_build": {"va": "0x5283e0", "args": [], "call": "rd_enum_build((rd_enum *)f->in.eax, g_rd->d3d)"},
+  "rd_mode_cmp": {"va": "0x5284a0", "args": ["s0", "s1"]},
+  "rd_enum_devices": {"va": "0x5284e0", "args": ["s0", "s1"], "pops": 8, "ret": "void"},
+  "rs_load_shaders": {"va": "0x529570", "args": [], "ret": "void", "not_args": {"edi": "saved, then _strupr's own"}},
+  "rs_release_shaders": {"va": "0x5298a0", "args": [], "ret": "void"}
+ },
+ "binds": {
+  "g_vsrc": "0x57bca0",
+  "g_vs_prefix": "0x5c1fa8",
+  "g_rd_os.Direct3DCreate9": "iat:Direct3DCreate9",
+  "g_rd_os.RegOpenKeyExA": "iat:RegOpenKeyExA",
+  "g_rd_os.RegQueryValueExA": "iat:RegQueryValueExA",
+  "g_rd_os.RegCloseKey": "iat:RegCloseKey"
+ },
+ "init": ["{ static const char *const n[2] = { (const char *)0x561978, (const char *)0x56197c }; g_rd_devtype_names = n; }"],
+ "calls": {
+  "0x513765": "an error's text; the throw follows",
+  "0x513787": "an error's text; the throw follows",
+  "0x529691": "an error's text; the throw follows",
+  "0x5296b3": "an error's text; the throw follows",
+  "0x5297ec": "an error's text; the throw follows",
+  "0x52980b": "an error's text; the throw follows",
+  "0x52984a": "an error's text; the throw follows",
+  "0x52986c": "an error's text; the throw follows",
+  "0x5297a8": "the declaration's AddRef (COM+0x4)",
+  "0x51369e": "0x528390: reg_dword, a static of rdevice.c",
+  "0x5288c3": "0x528f00: inside the port's rd_enum_devices",
+  "0x528cff": "0x529090: rd_enum_depth, called directly in d3denum.c"
+ },
+ "tables": {
+  "0x53a438": ["0x556288", "0x18"],
+  "0x53a470": ["0x5562c0", "0x28"],
+  "0x53a498": ["0x5562e8", "0x30"],
+  "0x53a450": ["0x5562a0", "0x20"],
+  "0x53a4f0": ["0x556340", "0x30"],
+  "0x53a4c8": ["0x556318", "0x28"],
+  "0x53a560": ["0x5563b0", "0x48"],
+  "0x53a5a8": ["0x5563f8", "0x50"],
+  "0x53a5f8": ["0x556448", "0x50"],
+  "0x53a648": ["0x556498", "0x50"],
+  "0x53a698": ["0x5564e8", "0x70"],
+  "0x53a708": ["0x556558", "0x78"],
+  "0x53a780": ["0x5565d0", "0x78"],
+  "0x53a7f8": ["0x556648", "0x78"],
+  "0x53a520": ["0x556370", "0x40"],
+  "0x56a150": ["0x57bc60", "0x3c", "pointers to the declarations above"]
+ }
+}

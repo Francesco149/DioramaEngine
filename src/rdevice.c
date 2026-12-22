@@ -30,7 +30,7 @@ void rd_cfg_defaults(rcfg *c)
     c->mipmap = 1;
 }
 
-/* FUN_004d6ed0 (thiscall): raise the capability bytes the mode and the device grant (none is cleared). The multisample
+/* FUN_004d6ed0 / YSF_00512fe0 (thiscall): raise the capability bytes the mode and the device grant (none is cleared). The multisample
  * table: the windowed one where the device is windowed-capable (never: d3denum.h). max_aniso 1, or the device's when ≥ 2
  * with anisotropic minification. */
 void rd_cfg_caps(rcfg *c, const D3DCAPS9 *caps, const rd_devtype *d, const rd_mode *m)
@@ -53,7 +53,7 @@ void rd_cfg_caps(rcfg *c, const D3DCAPS9 *caps, const rd_devtype *d, const rd_mo
     if (caps->Caps2 & D3DCAPS2_FULLSCREENGAMMA) c->fullscreen_gamma = 1;
 }
 
-/* FUN_004d7df0 (thiscall): the config back to its defaults (the window kept) on the enumeration's selection: its
+/* FUN_004d7df0 / YSF_00512e80 (thiscall): the config back to its defaults (the window kept) on the enumeration's selection: its
  * adapter and device (written back as current), that device's mode640 = the selected mode, the adapter's
  * DeviceIdentifier, the mode's size, refresh 0; the capability bytes; then 32-bit backbuffer where listed in X8R8G8B8,
  * TextureFilter 2 with linear mip filtering else 1, Anisotropy ≤ 4, CompressedTexture with DXT1 and DXT3, no
@@ -95,7 +95,7 @@ uint8_t rd_cfg_reset(rcfg *c, rd_enum *e)
     return vs;
 }
 
-/* FUN_004d8100 (quirk #4): enumerate; with a configured Device (≠ −1) clamp Adapter / Device, keep the configuration
+/* FUN_004d8100 / YSF_005138c0 (quirk #4): enumerate; with a configured Device (≠ −1) clamp Adapter / Device, keep the configuration
  * when its DeviceIdentifier is unset or the adapter's, and the device lists BackBufferWidth × Height (windowed: or any
  * mode at least that large, keeping the configured size) — a RefreshRate the mode does not list becomes 0; anything else
  * resets the configuration to the enumeration's defaults (0x4d7df0) and takes the mode of the (new) size. Then the
@@ -203,7 +203,7 @@ void rd_validate(rd_enum *e)
     if (c->anisotropy == 0) c->anisotropy = 1;
 }
 
-/* FUN_004d8710: take the configuration; SimpleWindowed skips the validation: 640 × 480 in the desktop's format, D16,
+/* FUN_004d8710 / YSF_00513460: take the configuration; SimpleWindowed skips the validation: 640 × 480 in the desktop's format, D16,
  * no refresh, the configured windowed / triple-buffer / vsync choices */
 void rd_params(const rcfg *src, rd_enum *e)
 {
@@ -230,7 +230,7 @@ void rd_params(const rcfg *src, rd_enum *e)
     pp->PresentationInterval = c->wait_vsync ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE;
 }
 
-/* FUN_004d78d0: "WxHxFORMAT(DEPTH)(a-b multisample) flags DX9.0" for the device-failure message */
+/* FUN_004d78d0 / YSF_00513d20: "WxHxFORMAT(DEPTH)(a-b multisample) flags DX9.0" for the device-failure message */
 void rd_describe(char *buf)
 {
     const D3DPRESENT_PARAMETERS *pp = &g_rd->pp;
@@ -266,7 +266,7 @@ void rd_describe(char *buf)
     strcat(buf, " DX9.0");
 }
 
-/* FUN_004d7c40: with GammaEnable and a device, the gamma ramp (equal channels): `on` — x^(1 / gamma), gamma clamped to
+/* FUN_004d7c40 / YSF_005141e0: with GammaEnable and a device, the gamma ramp (equal channels): `on` — x^(1 / gamma), gamma clamped to
  * [0.25, 5] (unordered: 0.25), x = i × (1/255 as a double) through a float; else linear i × 65535 × (1/255); × 65535
  * truncated; calibrated where the device can. */
 void rd_gamma(uint8_t on)
@@ -315,7 +315,7 @@ static void reg_close(HKEY *k)
     *k = NULL;
 }
 
-/* FUN_004d8800 (Subsys D3D::Initialize): IDirect3D9 (once; none: 0x80FF0011), the configuration + present parameters
+/* FUN_004d8800 / YSF_00513540 (Subsys D3D::Initialize): IDirect3D9 (once; none: 0x80FF0011), the configuration + present parameters
  * on a fresh enumeration (0x4d8710); CreateDevice on the configured adapter and device type with the mode's vertex
  * processing — software where the enumeration's current device lacks HW T&L or VS 1.1, or ForceSoftwareVP; +
  * multithreaded with the registry's Direct3D LoadDebugRuntime or ForceMultiThreaded (a failure throws, line 697, with
