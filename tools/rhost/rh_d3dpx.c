@@ -267,16 +267,17 @@ static uint32_t decl_len(const D3DVERTEXELEMENT9 *e)
     return 8 * (n + 1);
 }
 
-/* an argument as the stream sees it: the run's window handles (different per run) and addresses
+/* an argument as the stream sees it: the run's window handles (different per run; only where the argument IS a window —
+ * an HWND is a small number, 0x00010110: a vertex buffer's Lock offset equal to it read "HWND" in one run and not the next) and addresses
  * inside the main stack reservation (out-pointers to a caller's locals: retail's stack, or the
  * hook stack when a port function makes the call) are replaced by markers. An input pointer whose
  * data is hashed (rects, matrices, viewports, constants, UP vertex / index data, declarations,
  * shader tokens) counts only as DATA / NULL: Direct3D copies what it names during the call, so
  * where the caller keeps it (retail's .rdata, a port's own table) is not part of the stream.
  * Out-pointers (where D3D stores a result) and object pointers keep their values. */
-static uint32_t arg_key(uint32_t v, uint32_t hw0, uint32_t hw1)
+static uint32_t arg_key(uint32_t v, int window, uint32_t hw0, uint32_t hw1)
 {
-    if (v && (v == hw0 || v == hw1)) return 0x484e4457u;   /* "HWND" */
+    if (window && v && (v == hw0 || v == hw1)) return 0x484e4457u;   /* "HWND" */
     if (v >= 0x58000000u && v < 0x59000000u) return 0x4b415453u;   /* "STAK" */
     return v;
 }
@@ -303,6 +304,8 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     uint64_t h = mix64(mix64(0x6a09e667f3bcc908ull, id), sp[1]);
     uint32_t hw0 = G32(g_ed->hwnd_slot[0]), hw1 = G32(g_ed->hwnd_slot[1]);
     g_hd = 0; g_dmask = 0; g_dlc = 0;
+    /* IDirect3D9::CreateDevice's focus window, the device's / swap chain's Present override: argument 2 */
+    const int hwnd_arg = (k == K_D3D && s == 16) || (k == K_DEV && s == 17) || (k == K_SWAP && s == 3) ? 2 : -1;
     if (k == K_DEV) switch (s) {
     case 16: { D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[0]; pp.hDeviceWindow = 0; g_hd = hash_bytes(g_hd, &pp, sizeof pp); break; }
     case 17: dptr(a, 0, 16); dptr(a, 1, 16); break;
@@ -325,7 +328,7 @@ static void __cdecl __attribute__((used)) px_log(uint32_t id, const uint32_t *sp
     case 94: case 96: case 109: case 111: dptr(a, 1, (size_t)a[2] * 16); break;
     case 98: case 113: dptr(a, 1, (size_t)a[2] * 4); break;
     }
-    for (int i = 0; i < na; i++) h = mix64(h, g_dmask >> i & 1 ? (a[i] ? 0x41544144u /* "DATA" */ : 0) : arg_key(a[i], hw0, hw1));
+    for (int i = 0; i < na; i++) h = mix64(h, g_dmask >> i & 1 ? (a[i] ? 0x41544144u /* "DATA" */ : 0) : arg_key(a[i], i == hwnd_arg, hw0, hw1));
     h = mix64(h, g_hd);
     if (k == K_D3D && s == 16) {   /* CreateDevice: the parameters, window masked */
         D3DPRESENT_PARAMETERS pp = *(const D3DPRESENT_PARAMETERS *)(uintptr_t)a[4]; pp.hDeviceWindow = 0; h = hash_bytes(h, &pp, sizeof pp);
