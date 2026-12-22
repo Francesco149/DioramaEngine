@@ -20,3 +20,4 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`ysf-boot.md`](ysf-boot.md) | **Felghana** (`ysf_win_dx9.exe`): boot path beside its Ys VI twins, config / profile, RNG, pacing, every address of `ed_ysf.h` | measured headless on the farm 2026-12-22 |
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
+| [`unreached.md`](unreached.md) | every ported game function no scenario has run, with its class and reason; class O is open | coverage 2026-12-22 |
