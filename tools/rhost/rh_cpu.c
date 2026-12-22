@@ -133,12 +133,47 @@ static int host_is_reference(void)
 }
 #endif
 
+/* D3DX's generic paths (quaternion slerp, …) take sin / atan2 / acos from msvcrt: wine's are other code than Microsoft's and
+ * round otherwise. Where farm.py staged the reference box's own msvcrt.dll beside the exe (as msvcrt_ref.dll: its _CI*
+ * entry points are SSE2 polynomials, the same on every CPU), d3dx9_43's _CI* imports are pointed at it. */
+static void math_pin(uint8_t *base)
+{
+    char path[MAX_PATH];
+    DWORD n = GetModuleFileNameA(NULL, path, sizeof path);
+    while (n && path[n - 1] != '\\') n--;
+    snprintf(path + n, sizeof path - n, "msvcrt_ref.dll");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) return;   /* the reference box: d3dx9_43 has it already */
+    HMODULE m = LoadLibraryA(path);
+    if (!m) rh_fatal("cpu: cannot load %s (%lu)", path, GetLastError());
+    const IMAGE_NT_HEADERS32 *nt = (const void *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    const IMAGE_IMPORT_DESCRIPTOR *d = (const void *)(base + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
+    unsigned done = 0;
+    for (; d->Name; d++) {
+        if (_stricmp((const char *)base + d->Name, "msvcrt.dll")) continue;
+        const IMAGE_THUNK_DATA32 *names = (const void *)(base + d->OriginalFirstThunk);
+        uint32_t *iat = (uint32_t *)(base + d->FirstThunk);
+        for (unsigned i = 0; names[i].u1.AddressOfData; i++) {
+            if (IMAGE_SNAP_BY_ORDINAL32(names[i].u1.Ordinal)) continue;
+            const char *fn = (const char *)((const IMAGE_IMPORT_BY_NAME *)(base + names[i].u1.AddressOfData))->Name;
+            if (strncmp(fn, "_CI", 3)) continue;
+            FARPROC p = GetProcAddress(m, fn);
+            DWORD old;
+            if (!p || !VirtualProtect(&iat[i], 4, PAGE_READWRITE, &old)) rh_fatal("cpu: cannot rebind d3dx9_43's %s", fn);
+            iat[i] = (uint32_t)(uintptr_t)p;
+            VirtualProtect(&iat[i], 4, old, &old);
+            done++;
+        }
+    }
+    rh_log("cpu: %u msvcrt math imports of d3dx9_43 answered by the reference box's msvcrt\n", done);
+}
+
 /* after retail's imports are resolved (they load d3dx9_43.dll), before anything calls it */
 void rh_cpu_pin(void)
 {
-#if RECIP_K
     uint8_t *base = (uint8_t *)GetModuleHandleA("d3dx9_43.dll");
     if (!base) rh_fatal("cpu: d3dx9_43.dll not loaded");
+    math_pin(base);
+#if RECIP_K
     int ref = host_is_reference();
     if (ref && !O.cpu_emulate) { rh_log("cpu: the host's RSQRTSS / RCPSS are the reference's: d3dx9_43 as is\n"); return; }
     const IMAGE_NT_HEADERS32 *nt = (const void *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);

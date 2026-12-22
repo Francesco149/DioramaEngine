@@ -844,6 +844,12 @@ static void WINAPI my_InitializeCriticalSection(LPCRITICAL_SECTION cs)
     cs->SpinCount = REF_SPIN;
 }
 
+static void WINAPI my_DeleteCriticalSection(LPCRITICAL_SECTION cs)   /* ntdll zeroes it; wine leaves LockCount −1 + spin */
+{
+    DeleteCriticalSection(cs);
+    memset(cs, 0, sizeof *cs);
+}
+
 /* ---- coverage: one-shot INT3 at listed entries ---- */
 static uint32_t *g_cov_va; static uint8_t *g_cov_orig; static uint32_t *g_cov_hit; static int g_cov_n;
 static int cov_find(uint32_t va)
@@ -1500,6 +1506,7 @@ int main(int argc, char **argv)
         rh_locale_install();
         iat_override("GetSystemInfo", my_GetSystemInfo);
         iat_override("InitializeCriticalSection", my_InitializeCriticalSection);
+        iat_override("DeleteCriticalSection", my_DeleteCriticalSection);
     }
     if (!O.record && !O.live) {
         iat_override("AdjustWindowRectEx", my_AdjustWindowRectEx);

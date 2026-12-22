@@ -38,6 +38,9 @@ GAMES = {"dx9": os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
 GAME_FILES = {"dx9": ["ys6_win_dx9.exe", "common.ini", "release"], "ysf": ["ysf_win_dx9.exe", "common.ini", "release"]}
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"]
 D3DX_SHA = "0b28546be22c71834501f7d7185ede5d79742457331c7ee09efc14490dd64f5f"
+MSVCRT_SHA = "ba206a2fc14c9ad39dad6645b7ea1b366d2ec6444fe4f713dcba3f4eb3b9c241"   # the box's SysWOW64 (10.0.26100)
+# the reference box's system DLLs beside the exe there: $DIORAMA_EPHE/exe/NAME (never committed) → the name beside it
+REF_DLLS = (("d3dx9_43.dll", "d3dx9_43.dll", D3DX_SHA), ("msvcrt.dll", "msvcrt_ref.dll", MSVCRT_SHA))
 
 
 def ssh(cmd, **kw):
@@ -93,16 +96,17 @@ def remote():
     return _remote
 
 
-def stage_d3dx():
-    """Microsoft's d3dx9_43.dll (the Windows box's own, $DIORAMA_EPHE/exe/, never committed) at <root>/d3dx9_43.dll: wine's
-    own computes other low bits (docs/findings/headless-devices.md §5)"""
-    if ssh(f"echo '{D3DX_SHA}  {R}/d3dx9_43.dll' | sha256sum -c --status").returncode == 0:
-        return
-    src = os.path.join(EPHE, "exe", "d3dx9_43.dll")
-    data = open(src, "rb").read() if os.path.exists(src) else b""
-    if hashlib.sha256(data).hexdigest() != D3DX_SHA:
-        sys.exit(f"farm: {src}: not the reference d3dx9_43.dll (sha256 {D3DX_SHA[:12]}…; from the Windows box's C:\\Windows\\SysWOW64)")
-    stage_file(data, f"{R}/d3dx9_43.dll")
+def stage_ref_dlls():
+    """Microsoft's d3dx9_43.dll and msvcrt.dll (the Windows box's own) at <root>/: wine's compute other low bits
+    (docs/findings/headless-devices.md §5)"""
+    for name, _, sha in REF_DLLS:
+        if ssh(f"echo '{sha}  {R}/{name}' | sha256sum -c --status").returncode == 0:
+            continue
+        src = os.path.join(EPHE, "exe", name)
+        data = open(src, "rb").read() if os.path.exists(src) else b""
+        if hashlib.sha256(data).hexdigest() != sha:
+            sys.exit(f"farm: {src}: not the reference {name} (sha256 {sha[:12]}…; from the Windows box's C:\\Windows\\SysWOW64)")
+        stage_file(data, f"{R}/{name}")
 
 
 def game(a):
@@ -134,12 +138,12 @@ def build(a):
 
 
 def stage_exe(path):
-    """the binary + the reference d3dx9_43.dll beside it (remote.sh: d3dx9_43=n) → its C: path"""
-    stage_d3dx()
-    sha = hashlib.sha256(open(path, "rb").read()).hexdigest()[:12] + "-" + D3DX_SHA[:4]
+    """the binary + the reference DLLs beside it (remote.sh: d3dx9_43=n; rh_cpu.c: msvcrt_ref.dll) → its C: path"""
+    stage_ref_dlls()
+    sha = hashlib.sha256(open(path, "rb").read()).hexdigest()[:12] + "-" + D3DX_SHA[:4] + MSVCRT_SHA[:4]
     d = f"{R}/de-rhost/bin/{sha}"
-    if ssh(f"test -s {d}/de-rhost.exe && test -s {d}/d3dx9_43.dll").returncode:
-        rc(ssh(f"mkdir -p {d} && cp {R}/d3dx9_43.dll {d}/d.$$ && mv {d}/d.$$ {d}/d3dx9_43.dll"), "stage d3dx")
+    if ssh(" && ".join(f"test -s {d}/{n}" for n in ["de-rhost.exe"] + [to for _, to, _ in REF_DLLS])).returncode:
+        rc(ssh(f"mkdir -p {d} && " + " && ".join(f"cp {R}/{n} {d}/{to}.$$ && mv {d}/{to}.$$ {d}/{to}" for n, to, _ in REF_DLLS)), "stage ref dlls")
         stage_file(open(path, "rb").read(), f"{d}/de-rhost.exe")
     return f"C:\\de-rhost\\bin\\{sha}\\de-rhost.exe"
 
