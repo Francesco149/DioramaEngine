@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# remote.sh — the farm host's side of tools/farm/farm.py (staged to $ROOT/remote.sh by `farm.py setup`).
+#   remote.sh env CMD..            CMD with the wine environment
+#   remote.sh display              the shared Xvfb (:90), started when absent
+#   remote.sh run RUNDIR           one rhost run (RUNDIR/cmd.txt = the argument words, one per line, hex) in a global slot
+#   remote.sh batch BATCH J LIMIT  every run dir of runs/BATCH, J at once, each under LIMIT seconds; '=== name rc secs' lines
+ROOT=${DE_FARM_ROOT:-/data/diorama}
+export WINEPREFIX=$ROOT/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" HOME=$ROOT/home DISPLAY=:90 DE_FARM_ROOT=$ROOT
+export PATH=$ROOT/wine/bin:$ROOT/xorg/bin:$PATH LIBGL_ALWAYS_SOFTWARE=1
+SLOTS=${DE_FARM_SLOTS:-10}
+display() {
+    [ -e /tmp/.X11-unix/X90 ] && return 0
+    ( flock 9; [ -e /tmp/.X11-unix/X90 ] || { systemd-run --quiet --unit=de-xvfb --collect "$ROOT/xorg/bin/Xvfb" :90 -screen 0 1280x1024x24 -nolisten tcp
+      for _ in $(seq 50); do [ -e /tmp/.X11-unix/X90 ] && break; sleep 0.1; done; } ) 9> "$ROOT/.display.lock"
+}
+prefix() {
+    [ -e "$WINEPREFIX/system.reg" ] && return 0
+    ( flock 9; [ -e "$WINEPREFIX/system.reg" ] || { wineboot -i >/dev/null 2>&1; wineserver -w; ln -sfn "$ROOT/de-rhost" "$WINEPREFIX/drive_c/de-rhost"; } ) 9> "$ROOT/.prefix.lock"
+}
+run1() {   # RUNDIR LIMIT
+    local r=$1 lim=$2 i=0 fd t0 rc args=()
+    while :; do   # a global slot: every agent's runs on this host share SLOTS
+        exec {fd}> "$ROOT/slots/$i"
+        if flock -n $fd; then break; fi
+        exec {fd}>&-; i=$((i + 1)); if [ $i -ge "$SLOTS" ]; then i=0; sleep 0.5; fi
+    done
+    while IFS= read -r h; do args+=("$(printf '%b' "$(sed 's/../\\x&/g' <<< "$h")")"); done < "$r/cmd.txt"
+    t0=$(date +%s)
+    ( cd "$r" && exec timeout -k 10 "$lim" wine "${args[@]}" > stdout.txt 2> stderr.txt ); rc=$?
+    exec {fd}>&-
+    echo "=== $(basename "$r") rc=$rc $(( $(date +%s) - t0 ))s"
+    grep -aE '^(RESULT|.*FATAL|.*DIVERGE|hook-result|STATE-MISMATCH|.*STALL|SNAP-TEST)' "$r/rhost.log" 2>/dev/null | head -${DE_FARM_LINES:-12}
+}
+case "$1" in
+env) shift; display; prefix; exec "$@" ;;
+display) display ;;
+run) display; prefix; run1 "$2" "${3:-3600}" ;;
+batch)
+    display; prefix; mkdir -p "$ROOT/slots"
+    export -f run1; export ROOT SLOTS
+    for d in "$ROOT/de-rhost/runs/$2"/*/; do printf '%s\0' "${d%/}"; done | xargs -0 -P "$3" -I{} bash -c 'run1 "$1" "$2"' _ {} "${4:-3600}" ;;
+esac

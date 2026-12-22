@@ -6,6 +6,12 @@
 The port targets **`ys6_win_dx9.exe`**. Everything DioramaEngine claims about "retail" is
 about this exact file unless a doc names another edition.
 
+**The second game (2026-12-22):** Ys: The Oath in Felghana (Steam 579450), `ysf_win_dx9.exe`, 1,782,784 B, sha256
+`94e33171740a94896fffde4c20a9c6c3ea43de69aa7fdf0b69a69e2002f7d393`: PE32, MSVC 2008 (linker 9.0), 2020-02-19, base 0x400000, no relocations,
+`.text 0x401000+0x14f758`, `.rdata 0x551000`, `.data 0x578000` (to 0x608000 with its zero tail), `.rsrc 0x608000`, SizeOfImage 0x22b000, entry
+0x5325f4, no DRM wrapper. Its Direct3D 8 sibling `ysf_win.exe` is not used. Origin (`yso_win.exe`, sha256 `092c735f…`): assessed only,
+`../findings/engine-overlap.md`. Ys VI below.
+
 ## Install
 
 - Steam app **312540**, buildid **2683341**, install dir

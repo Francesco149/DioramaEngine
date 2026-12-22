@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""ida.py — drive headless IDA 9.x on the Windows box (`ssh win`) for the Ys VI editions.
+"""ida.py — drive headless IDA 9.x on the Windows box (`ssh win`) for the Napishtim-engine editions.
 
   python3 tools/ida/ida.py export [EDITION ...] [--kb] [--noasm] [--fresh]   # analyse/re-export, fetch
   python3 tools/ida/ida.py fetch  [EDITION ...]                              # re-fetch outputs only
   python3 tools/ida/ida.py status
 
 EDITIONs (default: dx9): dx9 = ys6_win_dx9.exe (the port target, Direct3D 9, MSVC 2008),
-dx8 = ys6_win.exe (Direct3D 8 sibling build shipped in the same Steam package).
+dx8 = ys6_win.exe (Direct3D 8 sibling build shipped in the same Steam package);
+ysf = ysf_win_dx9.exe (Ys: The Oath in Felghana), yso = yso_win.exe (Ys Origin). Several editions export one after
+another (-j N: N at once; each idat peaks at ~0.5-1.5 GB and the box is shared).
 Windows layout: C:\\de-ida\\<ed>\\<exe> (+ the cached .i64 next to it), outputs
 C:\\de-ida\\out\\<ed>\\ → fetched to $DIORAMA_EPHE/decompiled-ida/<ed>/ (derived from the
 user's binary: never commit). Separate from openrecet's C:\\orc-ida and OpenSummoners'
@@ -19,11 +21,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 LOCAL = os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida"))
 WIN = r"C:\de-ida"
-STEAM = r"C:\Program Files (x86)\Steam\steamapps\common\Ys VI"
+STEAM = r"C:\Program Files (x86)\Steam\steamapps\common"
 EDITIONS = {
-    # tag: (exe file name in the Steam dir, expected sha256 — docs/reference/vendor-exe.md)
-    "dx9": ("ys6_win_dx9.exe", "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef"),
-    "dx8": ("ys6_win.exe", "44e0e3fa888d8549af34021d915e06da3147cfc1713ab0eed360bb645f2ee8e0"),
+    # tag: (exe file name, expected sha256 — docs/reference/vendor-exe.md, Steam game dir)
+    "dx9": ("ys6_win_dx9.exe", "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef", "Ys VI"),
+    "dx8": ("ys6_win.exe", "44e0e3fa888d8549af34021d915e06da3147cfc1713ab0eed360bb645f2ee8e0", "Ys VI"),
+    "ysf": ("ysf_win_dx9.exe", "94e33171740a94896fffde4c20a9c6c3ea43de69aa7fdf0b69a69e2002f7d393", "Ys The Oath in Felghana"),
+    "yso": ("yso_win.exe", "092c735fe21d9e09420071b48ebc1879458f4ef295095b7124d019bff725e7da", "Ys Origin"),
 }
 FILES = ["all_ida.c", "all_ida.asm", "functions_ida.tsv", "data_xrefs.tsv", "strings_ida.tsv",
          "vtables_ida.tsv", "rtti_ida.tsv", "imports_ida.tsv", "fingerprints.jsonl",
@@ -48,11 +52,11 @@ def stage(eds):
     for f in ("de_ida_export.py", "run_ida.ps1"):
         scp_to(os.path.join(ROOT, "tools/ida", f), WIN + "\\" + f)
     for ed in eds:
-        exe, sha = EDITIONS[ed]
+        exe, sha, game = EDITIONS[ed]
         dst = "%s\\%s\\%s" % (WIN, ed, exe)
         ps = ("New-Item -ItemType Directory -Force '%s\\%s' | Out-Null; "
-              "if (-not (Test-Path '%s')) { Copy-Item '%s\\%s' '%s' }; "
-              "(Get-FileHash '%s').Hash.ToLower()") % (WIN, ed, dst, STEAM, exe, dst, dst)
+              "if (-not (Test-Path '%s')) { Copy-Item '%s\\%s\\%s' '%s' }; "
+              "(Get-FileHash '%s').Hash.ToLower()") % (WIN, ed, dst, STEAM, game, exe, dst, dst)
         got = ssh(ps).strip()
         if got != sha:
             sys.exit("[%s] %s sha256 %s != expected %s (docs/reference/vendor-exe.md)" % (ed, dst, got, sha))
@@ -89,6 +93,7 @@ def main():
     ap.add_argument("editions", nargs="*")
     ap.add_argument("--kb", action="store_true", help="apply tools/ida/gen_knowledge.py's pack first")
     ap.add_argument("--noasm", action="store_true")
+    ap.add_argument("-j", type=int, default=1, help="editions exported at once (default 1)")
     ap.add_argument("--fresh", action="store_true", help="re-analyse from the exe (drop the cached .i64)")
     a = ap.parse_args()
     eds = a.editions or ["dx9"]
@@ -113,7 +118,7 @@ def main():
         if a.fresh:
             for e in eds:
                 ssh("Remove-Item -ErrorAction SilentlyContinue '%s\\%s\\%s.i64'; exit 0" % (WIN, e, EDITIONS[e][0]))
-        with cf.ThreadPoolExecutor(len(eds)) as ex:
+        with cf.ThreadPoolExecutor(max(1, a.j)) as ex:
             for ed, out in ex.map(lambda e: export_one(e, kb_win.get(e), a.noasm), eds):
                 print("[%s] %s" % (ed, out))
     for ed in eds:

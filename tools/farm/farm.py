@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""farm.py — builds and headless rhost runs on a spare Linux box (wine), so neither maximus nor the Windows desktop carries them.
+
+  farm.py setup                          once per host: wine + Xvfb (nix), directories, remote.sh, the wine prefix
+  farm.py game ED                        copy a game's data there (ED: dx9 | ysf)
+  farm.py sync                           this checkout's files (tracked + new, not ignored) → <root>/wt/<checkout name>
+  farm.py build [CMD..]                  sync, then CMD (default: bash tools/rhost/build.sh) there in the flake's devshell; build/rhost/*.exe
+                                         come back to build/rhost/
+  farm.py batch DIR [-j N] [--limit S] [--exe PATH] [--fetch GLOB,..]
+                                         DIR = a batch directory (one directory per run, each with argv.json = rhost's arguments): run
+                                         all of it, results into DIR (rhost.log, stdout.txt, stderr.txt + the --fetch globs)
+  farm.py sh CMD..                       a shell command on the host with the wine environment
+  farm.py gc [--hours H]                 delete run directories older than H (default 12) hours there
+
+Host: $DE_FARM (default root@ampere), root directory $DE_FARM_ROOT (default /data/diorama). C:\\de-rhost there = <root>/de-rhost: the
+Windows box's own layout, so retail sees the same absolute paths. Every run takes one of $DE_FARM_SLOTS (10) global slots (flock),
+whoever started it; a batch and a build run under a hard memory cap (systemd scope). The one Xvfb (:90, unit de-xvfb) is shared.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shlex
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HOST = os.environ.get("DE_FARM", "root@ampere")
+R = os.environ.get("DE_FARM_ROOT", "/data/diorama")
+EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
+GAMES = {"dx9": os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game"), "ysf": os.path.join(EPHE, "game", "ysf")}
+GAME_FILES = {"dx9": ["ys6_win_dx9.exe", "common.ini", "release"], "ysf": ["ysf_win_dx9.exe", "common.ini", "release"]}
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"]
+
+
+def ssh(cmd, **kw):
+    return subprocess.run(SSH + [HOST, cmd], **kw)
+
+
+def rc(p, what):
+    if p.returncode:
+        sys.exit(f"farm: {what} failed ({p.returncode})")
+
+
+def rsync(args, what="rsync"):
+    rc(subprocess.run(["rsync", "-a", "--no-owner", "--no-group", "-e", " ".join(SSH)] + args), what)
+
+
+def cap(gb, cmd):
+    return f"systemd-run --scope --quiet -p MemoryMax={gb}G -p MemorySwapMax=0 -- bash -c {shlex.quote(cmd)}"
+
+
+def wt():
+    return f"{R}/wt/{os.path.basename(ROOT)}"
+
+
+def setup(a):
+    rc(ssh(f"mkdir -p {R}/de-rhost/game {R}/de-rhost/bin {R}/de-rhost/runs {R}/slots {R}/home {R}/wt && cd {R} && "
+           "nix build --out-link wine nixpkgs#wineWow64Packages.unstable && nix build --out-link xorg nixpkgs#xvfb && "
+           "nix build --out-link rsync nixpkgs#rsync"), "setup")
+    stage()
+    rc(ssh(f"bash {R}/remote.sh env wine --version"), "wine")
+
+
+def stage():
+    data = open(os.path.join(ROOT, "tools/farm/remote.sh"), "rb").read()
+    rc(ssh(f"cat > {R}/remote.sh.$$ && mv {R}/remote.sh.$$ {R}/remote.sh", input=data), "stage remote.sh")
+
+
+def game(a):
+    src = GAMES[a.ed]
+    rc(ssh(f"mkdir -p {R}/de-rhost/game/{a.ed}"), "mkdir")
+    rsync([os.path.join(src, f) for f in GAME_FILES[a.ed]] + [f"{HOST}:{R}/de-rhost/game/{a.ed}/"], "game copy")
+
+
+def sync(a=None):
+    files = subprocess.run(["git", "ls-files", "-coz", "--exclude-standard"], cwd=ROOT, capture_output=True, check=True).stdout
+    files = b"\0".join(f for f in files.split(b"\0") if f and os.path.exists(os.path.join(ROOT.encode(), f)))
+    rc(ssh(f"mkdir -p {wt()}"), "mkdir")
+    rc(subprocess.run(["rsync", "-a", "--no-owner", "--no-group", "--from0", "--files-from=-", "-e", " ".join(SSH), ROOT + "/", f"{HOST}:{wt()}/"],
+                      input=files), "sync")
+    # files deleted here since the last sync
+    p = ssh(f"cd {wt()} && find . -path ./build -prune -o -path ./.git -prune -o -type f -printf '%P\\0'", capture_output=True)
+    gone = set(p.stdout.split(b"\0")) - set(files.split(b"\0")) - {b""}
+    if gone:
+        rc(ssh(f"cd {wt()} && xargs -0 rm -f --", input=b"\0".join(sorted(gone))), "prune")
+
+
+def build(a):
+    sync()
+    cmd = shlex.join(a.cmd) if a.cmd else "bash tools/rhost/build.sh"
+    rc(ssh(cap(12, f"cd {wt()} && nix develop path:{wt()} --command bash -c {shlex.quote(cmd)}")), "build")
+    subprocess.run(["rsync", "-a", "-m", "--no-owner", "--no-group", "-e", " ".join(SSH), "--include=rhost*/", "--include=*.exe", "--include=*.map",
+                    "--exclude=*", f"{HOST}:{wt()}/build/", os.path.join(ROOT, "build") + "/"])
+
+
+def stage_exe(path):
+    sha = hashlib.sha256(open(path, "rb").read()).hexdigest()[:12]
+    d = f"{R}/de-rhost/bin/{sha}"
+    if ssh(f"test -s {d}/de-rhost.exe").returncode:
+        rc(ssh(f"mkdir -p {d} && cat > {d}/x.$$ && mv {d}/x.$$ {d}/de-rhost.exe", input=open(path, "rb").read()), "stage exe")
+    return f"C:\\de-rhost\\bin\\{sha}\\de-rhost.exe"
+
+
+def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False):
+    """every run dir of bdir on the farm; its output lines ('=== name rc=… …s', then the log's RESULT / FATAL … lines)"""
+    bdir = os.path.abspath(bdir)
+    b = os.path.basename(bdir)
+    win = stage_exe(exe or os.path.join(ROOT, "build", "rhost", "rhost.exe"))
+    names = [n for n in sorted(os.listdir(bdir)) if os.path.exists(os.path.join(bdir, n, "argv.json"))]
+    for n in names:
+        words = [win] + json.load(open(os.path.join(bdir, n, "argv.json")))
+        open(os.path.join(bdir, n, "cmd.txt"), "w").write("".join(w.encode("utf-8").hex() + "\n" for w in words))
+    rsync([bdir, f"{HOST}:{R}/de-rhost/runs/"], "send batch")
+    p = subprocess.Popen(SSH + [HOST, cap(4 + 3 * jobs, f"bash {R}/remote.sh batch {shlex.quote(b)} {jobs} {limit}")], stdout=subprocess.PIPE, text=True,
+                         errors="replace")
+    out = []
+    for line in p.stdout:
+        out.append(line)
+        if not quiet:
+            print(line, end="", flush=True)
+    p.wait()
+    inc = ["rhost.log", "stdout.txt", "stderr.txt"] + list(fetch)
+    rsync(["--include=*/"] + [f"--include={g}" for g in inc] + ["--exclude=*", "-m", f"{HOST}:{R}/de-rhost/runs/{b}/", bdir + "/"], "fetch results")
+    return "".join(out)
+
+
+def batch(a):
+    run_batch(a.dir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g])
+
+
+def sh_(a):
+    sys.exit(ssh(f"bash {R}/remote.sh env bash -c {shlex.quote(' '.join(a.cmd))}").returncode)
+
+
+def gc(a):
+    rc(ssh(f"find {R}/de-rhost/runs -mindepth 1 -maxdepth 1 -mmin +{a.hours * 60} -exec rm -rf {{}} + ; df -h {R} | tail -1"), "gc")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = ap.add_subparsers(dest="c", required=True)
+    s.add_parser("setup").set_defaults(f=setup)
+    p = s.add_parser("game"); p.add_argument("ed", choices=GAMES); p.set_defaults(f=game)
+    s.add_parser("sync").set_defaults(f=sync)
+    s.add_parser("stage").set_defaults(f=lambda a: stage())
+    p = s.add_parser("build"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=build)
+    p = s.add_parser("batch"); p.add_argument("dir"); p.add_argument("-j", type=int, default=6); p.add_argument("--limit", type=int, default=3600)
+    p.add_argument("--exe"); p.add_argument("--fetch"); p.set_defaults(f=batch)
+    p = s.add_parser("sh"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=sh_)
+    p = s.add_parser("gc"); p.add_argument("--hours", type=int, default=12); p.set_defaults(f=gc)
+    a = ap.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()
