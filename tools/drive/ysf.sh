@@ -42,11 +42,13 @@ sv() {
     ./rd play "$1" "X*3 .*60" --until "main2_state == -1" | cut -c1-70
 }
 here() { ./rd map "$1" actors | sed 1,3d | cut -c1-125; ./rd map "$1" exits | sed 1,2d | cut -c1-175; }
-# ld R ROW : at the title of a fresh run (--from end:…): Load Game → ROW (0-based) → confirm → in the map
+# ld R N : at the title of a fresh run (--from end:…): Load Game → save No.N+1 (0-based; 8 a page, R turns) → confirm → in the map
 ld() {
     ./rd play "$1" ".*600" --until "wdlg and frame > 420" >/dev/null
     ./rd play "$1" ".*24 D*3 .*20 Z*3 .*60" >/dev/null
-    ./rd play "$1" "{D if loadcur < $2 and frame % 10 < 2 else 0}*100" --until "loadcur == $2" >/dev/null
+    local pg
+    for ((pg = 0; pg < $2 / 8; pg++)); do ./rd play "$1" ".*10 R*3 .*30" >/dev/null; done
+    ./rd play "$1" "{D if loadcur < $2 % 8 and frame % 10 < 2 else 0}*100" --until "loadcur == $2 % 8" >/dev/null
     ./rd play "$1" ".*12 Z*3 .*40" >/dev/null
     ./rd play "$1" "{Z if frame % 14 < 2 else 0}*400" --until "map > 2 and player and map != 3" | tail -1 | cut -c1-240
 }
