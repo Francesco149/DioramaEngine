@@ -2,7 +2,12 @@
 #include <winsock2.h>
 #include "gsstp.h"
 #include <string.h>
+#ifdef DE_GAME_YSF
+#include <stdio.h>
+#define crt_sprintf sprintf
+#else
 #include "crt_stdio.h"
+#endif
 
 #ifdef DE_GAME_YSF                        /* Felghana: the crash reporter alone */
 gsstp_calls g_gsstp_calls;
@@ -61,14 +66,19 @@ void window_force_front(HWND w)
     C.attach(own, fg, FALSE);                                          /* 0x4c73db */
 }
 
-/* FUN_00407310 (/GS): the config tool's window "ClassYs6Config" (.rdata 0x52c92c) open: forced to the front (0x4c7370), the
+#ifdef DE_GAME_YSF
+#define CONFIG_CLASS "ClassYsFConfig"
+#else
+#define CONFIG_CLASS "ClassYs6Config"
+#endif
+/* FUN_00407310 / YSF_00408530 (/GS): the config tool's window "ClassYs6Config" (.rdata 0x52c92c) open: forced to the front (0x4c7370), the
  * text as a global atom sent (0x401, atom, strlen + 1) and deleted: 1. Else each of the tool's names (.rdata 0x52c924:
  * config.exe, config_dx9.exe) started as `%s -o -v"%s"` (0x52c914; sprintf into 300 bytes, cut at 255), default start-up
  * info (cb 0x44): the first that starts — its handles closed — 1; neither: 0 */
 uint8_t crash_report(const char *text)
 {
     static const char *const tools[2] = { "config.exe", "config_dx9.exe" };
-    HWND w = C.find("ClassYs6Config", NULL);                          /* 0x407336 */
+    HWND w = C.find(CONFIG_CLASS, NULL);                          /* 0x407336 */
     if (w) {
         window_force_front(w);                                         /* 0x4073ef */
         const uint32_t n = (uint32_t)strlen(text);

@@ -19,7 +19,11 @@ void rt_set_handler(rt_handler_t h);
  * (their unwinds run) and app_main's catch (RT_TRY, the port's or retail's) takes it. Nothing caught it: stderr + abort */
 _Noreturn void rt_throw(int line, const char *file, const char *msg);
 void rt_cxx_throw(void *obj, uint32_t throw_info);        /* FUN_004f69fe (_CxxThrowException, stdcall: never returns) */
+#ifdef DE_GAME_YSF
+#define RT_TI_RUNTIME_ERROR 0x56efd4u                      /* .rdata the same in Felghana (thrown at 0x405b97) */
+#else
 #define RT_TI_RUNTIME_ERROR 0x54dbc0u                      /* .rdata __TI1?AVRuntimeError@@ (one catchable type, 512 bytes) */
+#endif
 
 /* app_main's try (FUN_0040aa50: try { … } catch (RuntimeError &e) { strcpy(err, e's text) } catch (std::bad_alloc &) {} —
  * both resume at 0x40ab19, past the try's end; funcinfo 0x54e368, magic 0x19930522). C has no try: RT_TRY registers an
