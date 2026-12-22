@@ -183,6 +183,78 @@ def cmd_members(a):
     return subprocess.run([sys.executable, os.path.join(portreg.HERE, "portreg.py"), "members", a.object]).returncode
 
 
+# ---- modules ---------------------------------------------------------------------------------------------------------
+def areas():
+    """[(lo, name, wave, title)] of areas.tsv"""
+    out = [l.rstrip("\n").split("\t") for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "areas.tsv"), encoding="utf-8") if l[0] not in "#l"]
+    out = [(int(c[0], 16), c[1], c[2], c[3]) for c in out]
+    assert out == sorted(out) and len({c[1] for c in out}) == len(out), "areas.tsv: not in order, or a name twice"
+    return out
+
+
+def quality():
+    """{Felghana VA: (different, instructions)} of the twins (tools/xgame/pair.py)"""
+    out = {}
+    for l in open(os.path.join(XG, "pairs.txt"), encoding="utf-8"):
+        c = l.split()
+        if len(c) > 5 and re.fullmatch(r"\d+/\d+", c[5]):
+            out[int(c[0], 16)] = tuple(map(int, c[5].split("/")))
+    return out
+
+
+def cmd_modules(a):
+    from bisect import bisect_right
+    from collections import Counter
+    facts, prt, diff, ar = x86.load(), ported(), quality(), areas()
+    tw = {int(r["ysf_va"], 16): r for r in tsv("ysf-dx9.tsv")}
+    lo = [c[0] for c in ar]
+    of = lambda va: ar[bisect_right(lo, va) - 1][1]
+    fns = {c[1]: [] for c in ar}
+    for va, t in sorted(facts.items()):
+        if not t["lib"] and va >= lo[0]:
+            fns[of(va)].append(va)
+    src = lambda va: (tw[va]["port_src"].split(",")[0] if va in tw else "")
+    kind = lambda va: "none" if not src(va) else "same" if diff.get(va, (9, 9))[0] == 0 else "near" if diff.get(va, (9, 9))[0] <= max(2, diff.get(va, (9, 9))[1] // 10) else "far"
+    owner = {}
+    for s in {src(va) for va in tw} - {""}:
+        owner[s] = Counter(of(va) for va in facts if src(va) == s and not facts[va]["lib"]).most_common(1)
+    owner = {s: o[0][0] for s, o in owner.items() if o}
+
+    def needs(name):
+        c = Counter()
+        for va in fns[name]:
+            for s in facts[va]["sites"]:
+                g = facts.get(s[1]) if isinstance(s[1], int) else None
+                if g and not g["lib"] and s[1] not in prt and of(s[1]) not in (name, "crt"):
+                    c[of(s[1])] += 1
+        return c
+    if a.area:
+        for name in a.area:
+            if name not in fns:
+                print(f"no area {name} (tools/port/areas.tsv)")
+                return 1
+            c = next(c for c in ar if c[1] == name)
+            print(f"{name}: {c[3]}   wave {c[2]}, {len(fns[name])} functions, {sum(facts[v]['size'] for v in fns[name])} bytes")
+            print(f"  calls unported code of: {', '.join(f'{k} {n}' for k, n in needs(name).most_common()) or 'none'}")
+            print("  twin src: " + (", ".join(f"{s} {n}" + ("" if owner[s] == name else f" (owned by {owner[s]})") for s, n in Counter(filter(None, map(src, fns[name]))).most_common()) or "none"))
+            for va in fns[name]:
+                t, w = facts[va], tw.get(va)
+                d = diff.get(va)
+                print(f"  0x{va:x} {t['size']:6d}  {'ROW ' if va in prt else '    '}{kind(va):4s} {'%d/%d' % d if d and w else '-':>9s}  {('0x' + w['dx9_va']) if w else '-':8s} "
+                      f"{(prt.get(va) or (w and w['port_hook']) or t['name'])[:40]:40s} {src(va):16s}{'' if t['ok'] else ' NOT BALANCED'}{' by pointer' if t['ptr'] else ''}")
+        return 0
+    print("area      wave  functions   bytes  ported | twins ported in Ys VI: same near  far | none | calls unported code of (call sites)")
+    tot = Counter()
+    for l, name, wave, title in ar:
+        k = Counter(kind(v) for v in fns[name] if v not in prt)
+        b, d = sum(facts[v]["size"] for v in fns[name]), sum(v in prt for v in fns[name])
+        tot.update(k, f=len(fns[name]), b=b, d=d)
+        n = needs(name)
+        print(f"{name:10s} {wave:>3s} {len(fns[name]):9d} {b:8d} {d:7d} | {k['same']:26d} {k['near']:4d} {k['far']:4d} | {k['none']:4d} | {' '.join(f'{x}:{y}' for x, y in n.most_common(6))}")
+    print(f"{'total':10s}     {tot['f']:9d} {tot['b']:8d} {tot['d']:7d} | {tot['same']:26d} {tot['near']:4d} {tot['far']:4d} | {tot['none']:4d} |   (pb modules AREA = its functions)")
+    return 0
+
+
 # ---- check -----------------------------------------------------------------------------------------------------------
 def ysf_text(path):
     """a source as Felghana's build sees it: DE_GAME_YSF's #if branches chosen, comments and other directives gone"""
@@ -403,3 +475,6 @@ def commands(sub):
     p = sub.add_parser("check")
     p.add_argument("module", nargs="*")
     p.set_defaults(f=cmd_check)
+    p = sub.add_parser("modules")
+    p.add_argument("area", nargs="*")
+    p.set_defaults(f=cmd_modules)

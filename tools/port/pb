@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """pb — the port bench for Felghana (docs/plans/ysf-porting.md: the page to read first).
 
+  tools/port/pb modules [AREA..]           the game cut into units of work (areas.tsv): size, twins, what is ported, dependencies; one: its functions
   tools/port/pb twins MODULE|FILE.c        the Felghana functions whose Ys VI twin a port file holds, with their ABI
   tools/port/pb rows VA|NAME..             registry rows from the disassembly: arguments, result, pops; its call sites (gates: site, to, off)
   tools/port/pb members g_x_calls          a C object's members, their prototypes, what each is bound to

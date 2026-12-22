@@ -1,0 +1,87 @@
+# Felghana's code cut into units of work: every game function from `lo` up to the next line's belongs to the area (the linker kept the original
+# source files together, in the order of their folders). Read by `pb modules`. wave: 1 = the runtime under everything, 2 = the game's services, 3 = its objects.
+lo	area	wave	what (original file where a string names it)
+401000	ani	2	animation files (gfx/ani_dat.cpp)
+401900	image	1	software images: runs, views, blits
+401d90	motion	2	motion playback, scripted models (gfx/ani_script.cpp)
+405640	crandom	1	the random generator
+4059d0	bootwin	2	command line, IME, paths, app window
+406180	engcfg	2	engine configuration, platform, app init / main, quit
+408ab0	wndproc	2	the window procedure
+409690	stl	1	std::string / vector instances, ini item types
+40a5d0	frame	2	the frame pump, app pump, aim helpers
+40af20	sprite	2	cSprite (yoshi/cSprite.cpp)
+40bf90	movie	2	the movie class, image pools
+40ce00	effect	3	GoEffect, particle systems, effect files (gfx/eft_new.cpp)
+411ed0	gdraw	2	object pools, indexed draws, system font, the menu font's text
+413de0	gstats	2	game reset, player stats, tints
+415310	ggfx	2	screenshots, blob and decal shadows (gfx/g_gfx.cpp)
+416ff0	pools	2	the object pools' tables (one template, ~35 instances)
+4193b0	cursor	2	the cursor
+41a100	update	3	the game's update, object sweeps and resets
+41c6c0	cast	2	ray and sweep casts against meshes
+41de80	region	2	camera / fog / entry regions, the environment
+4205d0	ripple	2	ripples, view helpers
+4212d0	save	2	saves, the map change and load
+423030	scene	3	scene files, exits, the script start (game/g_scene.cpp)
+4255a0	scndata	2	scene tables, pools (game/g_scn_data.cpp)
+427260	sound	2	fades, music / effect tables, sound calls (game/g_sound.cpp)
+428720	hud	2	the HUD
+42a7b0	gstate	2	the frame's front half, toggles, tables, lights
+42c1e0	textsub	2	text substitution (game/g_tf.cpp)
+42d600	actor	3	GoActor: life, move (object/go_actor.cpp from here to 47e250)
+42fba0	acttick	3	actor tick, push, slopes
+432140	actidle	3	actor motions, hit tests, items
+434f10	player	3	the player
+438bb0	actai	3	scripted actors, draw, AI helpers
+43b520	aistep	3	AI steps, deaths
+43d4e0	enemy1	3	enemy AIs
+444a60	enemy2	3	enemy AIs
+44ec10	enemy3	3	enemy AIs
+457690	enemy4	3	enemy AIs
+4628f0	enemy5	3	enemy AIs
+46ee50	enemy6	3	enemy AIs
+475250	enemy7	3	enemy AIs
+479ce0	damage	3	damage, hits
+47e250	boss1	3	object/go_boss1.cpp
+480af0	boss2	3	object/go_boss2.cpp
+487140	boss3	3	object/go_boss3.cpp
+4958d0	boss4	3	object/go_boss4.cpp
+49ec10	boss5	3	object/go_boss5.cpp
+4a75e0	boss7	3	yoshi/go_boss7.cpp
+4b1450	boss8	3	object/go_boss8.cpp
+4b27b0	locus	3	GoEmotion, GoLocusSword
+4b3c80	mesh	3	GoMesh, GoParticle, GoPopup (object/go_mesh.cpp ..)
+4b6130	script	3	GoScript, the interpreter (object/go_script.cpp)
+4b7ff0	scrcmd	3	the interpreter's callees
+4be640	skybox	3	GoSkyBox, GoWndDemo (object/go_skybox.cpp ..)
+4c1ad0	dialog	3	GoWndDialog (object/go_wnddialog.cpp)
+4c3c30	menu1	3	GoWndMain2, first half (yoshi/go_wndmain2.cpp)
+4cc000	menu2	3	GoWndMain2, second half
+4d8140	shop	3	GoWndShop2 (yoshi/go_wndshop2.cpp)
+4dd590	title	3	GoWndText, GoWndZzz: title, credits (object/go_wndtext.cpp ..)
+4e2630	xx1	3	GoXx, first half: items, triggers, effects' subs
+4f2c70	xx2	3	GoXx, second half: its update, bolts
+501000	platform	1	Steam, Galaxy, leaderboards
+507a00	corefile	1	errors, File, strings, unpack (core/unpack.cpp)
+508d70	coreimg	1	image views, clears, view and math helpers
+50a390	coremisc	1	path helpers, SSTP, random
+50a7b0	ini	1	the ini parser and its item tree
+50d970	input	1	DirectInput, boot helpers, system (core/system.cpp)
+50fe60	collide	1	collision trees, their loader and walks
+512cc0	d3dcore	1	the device wrapper (lowlv/d3d/d3d_core.cpp)
+5143a0	audio	1	DirectSound buffers, groups, 3D sound
+516800	nnk	1	archives (core/nnk_file.cpp)
+517450	drawlist	1	pacer, draw list, the flush
+518ce0	cache	1	texture and resource caches
+51a6a0	xform	1	scene, transforms, device set-up (scenegraph/renderer.cpp)
+51c810	rtext	1	render states, text layout, resources
+51f610	geom	1	matrices, blits, dynamic buffers
+521840	anim	1	animation steps, meshes, materials
+5237e0	model	1	model files, ray helpers
+527090	cpu	1	CPU detection, text runs
+5281f0	d3denum	1	adapters, shaders (lowlv/d3d/d3d_shader.cpp)
+529990	ogg	1	Ogg streams, EAX (lowlv/audio/audioss_ogg.cpp)
+52b410	model2	1	model loads, audio manager
+52c510	zinflate	1	zlib 1.1.4 inflate
+52ec70	crt	-	CRT and unwind code IDA did not flag: not to be ported by hand
