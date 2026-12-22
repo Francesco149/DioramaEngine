@@ -15,3 +15,9 @@
 4e1220	005da350:4@	retail-ub	the filter mode (config, 0..4) past the table 0x5392d0
 4e3e80	005e6298:4@	retail-ub	the light count (0..4) past the shader tables 0x538e8c ...
 4ef700	:4@004ef80b 	retail-ub	a shader's length shorter than what was read: the block's tail is unset heap
+*	PORT: gates: 	host	the port reached retail code through a call gate that only knows its frame inside a replaced caller (the hybrid replaces them all)
+*	PORT: GoWndZzz: a leaderboard's 	host	Steam's leaderboards are not ported (owner policy)
+40b1f0	:4@0040b212 \S+>fffffff	retail-ub	the new menu page -2 (-1, 0..30): the copied rectangles read before their start
+49d960	:1@0049d980 	retail-ub	a string that ends in a lone backslash / lead byte: retail walks past its copy's end (0x49d9c7)
+49dbc0	:1@0049dce0 	retail-ub	a string cut in the middle: the bytes after the NUL come from retail's unset local
+4dd9b0	005e6298:4@	retail-ub	the light count (0..4) past the shader tables 0x538e8c ...

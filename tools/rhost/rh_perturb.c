@@ -75,22 +75,29 @@ static BOOL WINAPI fly_read(HANDLE h, LPVOID b, DWORD n, LPOVERLAPPED ov, LPOVER
     if (!ok) { DWORD e = GetLastError(); for (int i = g_nfly - 1; i >= 0; i--) if (g_fly[i].ov == ov) { g_fly[i] = g_fly[--g_nfly]; break; } SetLastError(e); }
     return ok;
 }
+/* GDI objects are real (a savestate does not take them back): a few per attempt, so many per run */
+static const char *const SOFT_IMPORTS[] = { "CreateFontA", "CreateCompatibleDC", "GetDC", "CreateSolidBrush", "LoadImageA" };
+static uint32_t g_soft, g_soft_all;
+static void __cdecl soft(const char *name) { if (++g_soft > 12 || ++g_soft_all > 5000) rh_pt_abort(name); }
 static void imports_install(void)
 {
     if ((g_rfx = iat_lookup("ReadFileEx"))) iat_override("ReadFileEx", fly_read);
     uint8_t *c = VirtualAlloc(NULL, 0x2000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE), *p = c;
     int n = 0;
-    for (size_t i = 0; i < sizeof ABORT_IMPORTS / sizeof *ABORT_IMPORTS; i++) {
-        void *old = iat_lookup(ABORT_IMPORTS[i]);
+    const size_t na = sizeof ABORT_IMPORTS / sizeof *ABORT_IMPORTS;
+    for (size_t i = 0; i < na + sizeof SOFT_IMPORTS / sizeof *SOFT_IMPORTS; i++) {
+        const char *nm = i < na ? ABORT_IMPORTS[i] : SOFT_IMPORTS[i - na];
+        void *old = iat_lookup(nm);
         if (!old) continue;
         uint8_t *s = p;
 #define B(x) (*p++ = (uint8_t)(x))
 #define D(x) (*(uint32_t *)p = (uint32_t)(x), p += 4)
-        B(0x83); B(0x3D); D(A32(&rh_pt_run)); B(0); B(0x74); B(10);               /* cmp dword [run],0; je +10 */
-        B(0x68); D(A32(ABORT_IMPORTS[i])); B(0xE8); D(A32(rh_pt_abort) - (A32(p) + 4));   /* push name; call abort */
+        B(0x83); B(0x3D); D(A32(&rh_pt_run)); B(0); B(0x74); B(i < na ? 10 : 13);   /* cmp dword [run],0; je +10 / +13 */
+        B(0x68); D(A32(nm)); B(0xE8); D(A32(i < na ? (void *)rh_pt_abort : (void *)soft) - (A32(p) + 4));   /* push name; call abort / soft */
+        if (i >= na) { B(0x83); B(0xC4); B(4); }                                    /* add esp,4 */
         B(0xE9); D(A32(old) - (A32(p) + 4));                                        /* jmp old */
         p = (uint8_t *)((A32(p) + 15) & ~15u);
-        iat_override(ABORT_IMPORTS[i], s); n++;
+        iat_override(nm, s); n++;
     }
     rh_log("perturb: %d imports end an attempt\n", n);
 }
@@ -235,14 +242,16 @@ static LONG CALLBACK pt_veh(EXCEPTION_POINTERS *e)
              c == EXCEPTION_ACCESS_VIOLATION ? (unsigned long)e->ExceptionRecord->ExceptionInformation[1] : 0ul);
     return leave(e, E_FAULT);
 }
+static volatile uint32_t g_tip, g_tms;
 static DWORD WINAPI dog(LPVOID u)
 {
     (void)u;
-    for (LONG seen = 0;;) {
+    for (LONG seen = 0, t = 0;;) {
         Sleep(8);
         const LONG q = g_seq;
         if (!rh_pt_run || GetTickCount() - g_t0 < g_lim) continue;
-        if (q == seen) continue;                                        /* (told already) */
+        if (q == seen && ++t < 60) continue;                            /* (told already; again after half a second) */
+        t = 0;
         SuspendThread(g_main);
         CONTEXT x; x.ContextFlags = CONTEXT_CONTROL;
         if (rh_pt_run && q == g_seq && GetThreadContext(g_main, &x)) {
@@ -251,7 +260,7 @@ static DWORD WINAPI dog(LPVOID u)
              * have a list half written: a little later */
             const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= A32(rh_mk0_t) && ip < A32(rh_mk1_t)) || GetTickCount() - g_t0 > g_lim + 8000;
             if (ours && !(ip >= A32(rh_pt_go) && ip < A32(rh_pt_out) + 40)) {
-                snprintf(g_why, sizeof g_why, "no return after %lu ms, at %08x", (unsigned long)(GetTickCount() - g_t0), ip);
+                g_tip = ip; g_tms = GetTickCount() - g_t0;          /* (no CRT call here: the suspended thread may hold its locks) */
                 g_end = E_TIME; x.Eip = A32(rh_pt_out); x.EFlags &= ~0x500u; SetThreadContext(g_main, &x); seen = q;
             }
         }
@@ -295,7 +304,7 @@ static void go(int who, res_t *r)
     else { rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(port_tramp); g_pr[0] = 0xBAD0BAD0u; g_pr[1] = 0; g_pst = 0; }
     G32(rh_pt_c.esp) = A32(rh_pt_land);
     __asm__ volatile("fxsave %0" : "=m"(g_fh));
-    g_end = E_OK; g_why[0] = 0; g_commit = 0; g_lim = who == 1 ? g_rlim : 25 * g_rlim; if (T.on) g_lim = 4000;
+    g_end = E_OK; g_why[0] = 0; g_commit = 0; g_soft = 0; g_lim = who == 1 ? g_rlim : 25 * g_rlim; if (T.on) g_lim = 4000;
     g_t0 = GetTickCount(); InterlockedIncrement(&g_seq);
     rh_snap_seal(1);
     rh_pt_run = who;
@@ -303,6 +312,7 @@ static void go(int who, res_t *r)
     __asm__ volatile("fxrstor %0" : : "m"(g_fh));
     __writefsdword(0, g_seh);
     *g_cl->hook_top = top; rh_snap_seal(0);
+    if (g_end == E_TIME) snprintf(g_why, sizeof g_why, "no return after %u ms, at %08x", g_tms, g_tip);
     r->end = g_end; memcpy(r->why, g_why, sizeof r->why);
     if (r->end != E_OK) {
         rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(drain); G32(rh_pt_c.esp) = A32(rh_pt_land);
