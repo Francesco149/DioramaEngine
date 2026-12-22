@@ -24,7 +24,11 @@
  *
  * GATES. A port function calls unported retail code through a pointer bound to a generated thunk: the target runs on retail's
  * stack at the ESP retail has at that call site when the gate row gives it (`off`) and the running function is the site's owner
- * (exact), else below everything live there (loose; counted). Dead stack below is zeroed first. */
+ * (exact), else below everything live there (loose; counted). Dead stack below is zeroed first.
+ *
+ * DEAD STACK. A retail function that reads its own uninitialized frame sees what earlier calls left there — a replaced one left
+ * nothing. The registry names such a function ("dead_stack"): in EVERY run, pure ones too, retail's dead stack is zeroed as it
+ * is entered, so its frame starts as zeros whoever ran before. (Ys VI does the same per call site of its gates.) */
 #include "rhost.h"
 #include "sysapi.h"
 
@@ -83,8 +87,9 @@ __asm__(".text\n"
     "  movl _ysf_t+20,%edi\n movl _ysf_t+24,%ebp\n movl _ysf_t+28,%esp\n jmp *_ysf_t+144\n"
     ".endm\n"
     ".globl _ysf_enter\n_ysf_enter:\n YSAVE\n call _ysf_on_enter\n YLEAVE\n"      /* a hooked entry (idx set by the stub) */
-    ".globl _ysf_post\n_ysf_post:\n YSAVE\n call _ysf_on_leave\n YLEAVE\n");      /* retail returned */
-extern char ysf_enter[], ysf_post[];
+    ".globl _ysf_post\n_ysf_post:\n YSAVE\n call _ysf_on_leave\n YLEAVE\n"        /* retail returned */
+    ".globl _ysf_dead\n_ysf_dead:\n YSAVE\n call _ysf_on_dead\n YLEAVE\n");       /* a "dead_stack" function's entry (idx = its VA) */
+extern char ysf_enter[], ysf_post[], ysf_dead[];
 
 /* fnsave's image: control, status (TOP: bits 11-13), tag (2 bits per physical register, 3 = empty), …, ST(0) .. ST(7) at +28 */
 static int fpu_depth(const uint8_t *p) { uint16_t t; memcpy(&t, p + 8, 2); int n = 0; for (int i = 0; i < 8; i++) n += (t >> (2 * i) & 3) != 3; return n; }
@@ -382,6 +387,34 @@ static void bind_all(void)
 }
 
 /* ---- installation ---- */
+static const struct { uint32_t va; const char *why; } DEAD[] = {
+#include "port_dead.inc"
+    { 0, 0 }
+};
+void __cdecl ysf_on_dead(void) __asm__("_ysf_on_dead");
+void __cdecl ysf_on_dead(void)
+{
+    if (ysf_t.esp >= RETAIL_STACK_LO && ysf_t.esp < RETAIL_STACK_HI) rh_scrub_gate(ysf_t.esp);
+    ysf_t.jmp = ysf_t.idx;
+}
+/* mov dword [ysf_t.idx], idx; jmp to */
+static void stub16(uint8_t *s, uint32_t idx, const char *to)
+{
+    s[0] = 0xC7; s[1] = 0x05; *(uint32_t *)(s + 2) = A(&ysf_t.idx); *(uint32_t *)(s + 6) = idx;
+    s[10] = 0xE9; *(int32_t *)(s + 11) = (int32_t)(A(to) - A(s + 15));
+}
+void rh_scrub_before_install(void)
+{
+    if (!O.scrub_kb) return;
+    uint8_t *p = VirtualAlloc(NULL, 16u * (uint32_t)(sizeof DEAD / sizeof *DEAD), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    if (!p) rh_fatal("dead stack: no code page");
+    for (int i = 0; DEAD[i].va; i++, p += 16) {
+        stub16(p, DEAD[i].va, ysf_dead);
+        const int n = redirect_calls_chain(DEAD[i].va, p);
+        if (!n) rh_fatal("dead_stack %08x: no direct call reaches it", DEAD[i].va);
+        rh_log("scrub: %08x entered with a zeroed dead stack (%d call sites)\n", DEAD[i].va, n);
+    }
+}
 static int spec_match(const hook_t *h, const char *s)
 {
     if (!strcmp(s, "*") || !strcmp(s, h->name)) return 1;
@@ -419,9 +452,8 @@ void rh_hooks_install(void)
         n[h->mode]++;
         if (!h->mode) continue;
         if (O.standalone && h->mode != 2) rh_fatal("hook %s: --standalone runs no retail code to shadow", h->name);
-        uint8_t *s = p; p += 16;                                /* mov dword [ysf_t.idx], i; jmp ysf_enter */
-        s[0] = 0xC7; s[1] = 0x05; *(uint32_t *)(s + 2) = A(&ysf_t.idx); *(uint32_t *)(s + 6) = (uint32_t)i;
-        s[10] = 0xE9; *(int32_t *)(s + 11) = (int32_t)(A(ysf_enter) - A(s + 15));
+        uint8_t *s = p; p += 16;
+        stub16(s, (uint32_t)i, ysf_enter);
         h->stub = s;
         if (O.standalone) { rh_sa_thunk(h->va, s, h->name); continue; }
         memcpy(h->orig, (void *)(uintptr_t)h->va, 5);

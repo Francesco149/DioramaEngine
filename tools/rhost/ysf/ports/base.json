@@ -27,5 +27,8 @@
   "0x540c10": "0x5664d0",
   "0x544640": "0x566350",
   "0x545c18": "0x56b630"
+ },
+ "dead_stack": {
+  "0x424050": "map_exits_load: the RegionEntry template on its frame, the name's tail never written, copied into every exit (Ys VI: 0x4402c0, scrubbed at 0x4917f9)"
  }
 }

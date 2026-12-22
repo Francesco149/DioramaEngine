@@ -341,6 +341,9 @@ def check(mods, every):
                 h = x86.off_text(g.align if g.below == 4 else [g.align, g.below] if g.align else 0, g.off)
                 if w != h:
                     say(f"off {h}, the disassembly says {w}")
+        for k in m.dead_stack:
+            if k not in facts or facts[k]["ptr"]:
+                err(f"{m.name}: dead_stack 0x{k:x}: " + ("reached through a pointer too: only direct calls are caught" if k in facts else "no function starts there"))
         for k, v in m.binds.items():
             if v.startswith("iat:") and v[4:] not in imports():
                 err(f"{m.name}: bind {k}: Felghana does not import {v[4:]} (\"own\" if nothing it runs calls it)")

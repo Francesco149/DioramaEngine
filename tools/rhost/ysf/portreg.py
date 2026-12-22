@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 SRC = os.path.join(ROOT, "src")
 DIR = os.path.join(HERE, "ports")
 REGS = ["eax", "ecx", "edx", "ebx", "esi", "edi", "ebp"]
-MOD_KEYS = {"title", "sources", "needs", "headers", "functions", "binds", "gates", "tables", "calls", "not_addresses", "init"}
+MOD_KEYS = {"title", "sources", "needs", "headers", "functions", "binds", "gates", "tables", "calls", "not_addresses", "init", "dead_stack"}
 FN_KEYS = {"va", "args", "ret", "pops", "nstk", "pure", "no_shadow", "call", "fn", "note", "not_results", "not_args"}
 GATE_KEYS = {"site", "in", "off", "to", "args", "set", "ret", "note"}
 FLOATS = ("float", "double", "long double")
@@ -294,6 +294,7 @@ class Module:
                 self.binds[k] = v
             self.calls = {num(k): v for k, v in d.get("calls", {}).items()}          # retail call sites that need no gate: why
             self.not_addresses = {num(k): v for k, v in d.get("not_addresses", {}).items()}
+            self.dead_stack = {num(k): v for k, v in d.get("dead_stack", {}).items()}          # retail functions that read their uninitialized frame: why
             self.tables = {num(k): v if isinstance(v, str) else v for k, v in d.get("tables", {}).items()}
         except (Bad, ValueError, KeyError) as e:
             raise SystemExit(f"portreg: {path}: {'missing key ' if isinstance(e, KeyError) else ''}{e}")
@@ -404,6 +405,7 @@ def fragments(mods):
     return {
         "port_headers.inc": "".join(f'#include "{h}"\n' for h in heads),
         "port_gates.inc": stubs + "enum { G_N = %d };\nstatic const ygate G[G_N + 1] = {\n%s    { 0 }\n};\nstatic long g_gate_n[G_N + 1];\n" % (len(gates), "".join(g.c_row() for g in gates)),
+        "port_dead.inc": "".join(f"    {{ 0x{k:x}u, {json.dumps(v)} }},\n" for k, v in sorted({k: v for m in mods for k, v in m.dead_stack.items()}.items())),
         "port_run.inc": "".join(f.c_run() for m in mods for f in m.functions),
         "port_rows.inc": "".join(f.c_row() for m in mods for f in m.functions),
         "port_names.inc": "".join(f'    {{ "{k}", {v}u }},\n' for v, k in names),

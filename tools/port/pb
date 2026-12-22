@@ -15,6 +15,7 @@ Runs are the farm's (tools/farm/farm.py, wine, headless) over tests/scenarios-ys
 tools/job run -- tools/port/pb … . The build must be the current tree's: shadow / hybrid build first unless --no-build.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -55,12 +56,17 @@ def build(a=None):
     print(next((l for l in out.splitlines() if l.startswith("built ")), "built"))
 
 
+def scenarios(only):
+    import rhost
+    return [n for n in rhost.all_scenarios() if re.search(only or ".", n)]
+
+
 def runs(hook, only, frames, tag, extra=""):
     """{scenario: (rhost.log's lines, RESULT fields, directory)}"""
     import farm
     import rhost
     rhost.BUILD = os.path.dirname(EXE)
-    names = [n for n in rhost.all_scenarios() if re.search(only or ".", n)]
+    names = scenarios(only)
     boot = [("boot", None, None, None)] if only == "boot" else []
     names = [] if boot else names
     if not names and not boot:
@@ -82,10 +88,50 @@ def trouble(lines):
     return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|STALL|MessageBox", l)]
 
 
-def expected(n, frames):
-    """the scenario's recorded end (whole runs only)"""
-    ref = os.path.join(ROOT, "tests", "scenarios-ysf", n, "expected.json")
-    return {k: v for k, v in json.load(open(ref)).items() if k in END} if os.path.exists(ref) and not frames else {}
+PURE = os.path.join(os.path.dirname(EXE), "pure.json")            # {key(): RESULT fields}: this build's pure runs, never expected.json (another host's)
+
+
+def key(n, frames):
+    h = hashlib.sha256(open(EXE, "rb").read())
+    d = os.path.join(ROOT, "tests", "scenarios-ysf", n)
+    for b, _, fs in sorted(os.walk(d)):
+        for f in sorted(fs):
+            if f != "expected.json":
+                h.update(f.encode() + open(os.path.join(b, f), "rb").read())
+    return f"{n} {frames or 'whole'} {h.hexdigest()[:24]}"
+
+
+def known():
+    return json.load(open(PURE)) if os.path.exists(PURE) else {}
+
+
+def pure_runs(only, frames):
+    """{scenario: RESULT fields} of pure retail in this very build: run once, kept beside the exe"""
+    names = ["boot"] if only == "boot" else scenarios(only)
+    todo = [n for n in names if key(n, frames) not in known()]
+    if todo:
+        got = runs(None, "boot" if only == "boot" else "^(" + "|".join(map(re.escape, todo)) + ")$", frames, "pb-pure")
+        old = dict(list(known().items())[-40:])
+        for n, (lines, r, d) in got.items():
+            if r.get("status") not in ("ok", "exit") or trouble(lines):
+                sys.exit("\n".join([f"pb: pure retail itself fails in {n}: {end(r)}   {d}"] + trouble(lines)))
+            old[key(n, frames)] = r
+        with open(PURE + ".tmp", "w") as f:
+            json.dump(old, f, indent=1)
+        os.replace(PURE + ".tmp", PURE)
+    k = known()
+    return {n: k[key(n, frames)] for n in names}
+
+
+def with_pure(hook, a, tag, extra=""):
+    """the hooked runs and the pure ones side by side"""
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+    with ThreadPoolExecutor(2) as ex:
+        p = ex.submit(pure_runs, a.only, a.frames)
+        time.sleep(1.5)                                              # the batch directories are named by the second
+        h = ex.submit(runs, hook, a.only, a.frames, tag, extra)
+        return p.result(), h.result()
 
 
 def end(r):
@@ -101,17 +147,16 @@ def shadow(a):
     if not a.no_build:
         build()
     fns = [f for m in mods for f in m.functions]
-    res = runs(",".join(f"shadow:{m.name}.*" + (f"@{a.every}" if a.every else "") for m in mods), a.only, a.frames, "pb-shadow", " --stall-wall 900000")
+    pure, res = with_pure(",".join(f"shadow:{m.name}.*" + (f"@{a.every}" if a.every else "") for m in mods), a, "pb-shadow", " --stall-wall 900000")
     tot, bad = {f.name: [0, 0, 0, 0, 0, ""] for f in fns}, 0
     for n, (lines, r, d) in res.items():
         print(f"{n}: {end(r)}   {d}")
         for l in trouble(lines):
             print("  " + l)
         bad += r.get("status") not in ("ok", "exit") or bool(trouble(lines))
-        exp = expected(n, a.frames)
-        off = [k for k, v in exp.items() if str(r.get(k)) != str(v)]
+        off = [k for k in END if r.get(k) != pure[n].get(k)]
         if off:
-            print(f"  the shadowed run is not the pure run ({', '.join(off)} differ from expected.json): the bench disturbed it — report it, or a function that cannot run twice (\"no_shadow\")")
+            print(f"  the shadowed run is not the pure run ({', '.join(off)} differ from this build's pure run): the bench disturbed it — report it, or a function that cannot run twice (\"no_shadow\")")
             bad += 1
         for l in lines:
             m = re.match(r"hook-result shadow (\w+) calls=(\d+) diverge=(\d+) skipped=(\d+) compared=(\d+) results=(\d+)(.*)", l)
@@ -137,25 +182,18 @@ def shadow(a):
 
 
 def hybrid(a):
-    from concurrent.futures import ThreadPoolExecutor
-    import time
     if not a.no_build:
         build()
     hook = ",".join(f"replace:{m}.*" for m in a.module) or "replace:*"
-    with ThreadPoolExecutor(2) as ex:
-        p = ex.submit(runs, None, a.only, a.frames, "pb-pure")
-        time.sleep(1.5)
-        h = ex.submit(runs, hook, a.only, a.frames, "pb-hybrid")
-        pure, hyb = p.result(), h.result()
+    pure, hyb = with_pure(hook, a, "pb-hybrid")
     bad, calls = 0, {}
     for n, (lines, r, d) in hyb.items():
-        pr = pure[n][1]
+        pr = pure[n]
         same = r.get("status") in ("ok", "exit") and pr.get("status") == r.get("status") and all(r.get(k) == pr.get(k) for k in END)
-        off = [k for k, v in expected(n, a.frames).items() if str(pr.get(k)) != str(v)]
-        print(f"{n}: {'SAME' if same else 'DIFFERENT'}{f' — but the pure run is not expected.json ({off})' if off else ''}\n  pure   {end(pr)}\n  hybrid {end(r)}   {d}")
+        print(f"{n}: {'SAME' if same else 'DIFFERENT'}\n  pure   {end(pr)}\n  hybrid {end(r)}   {d}")
         for l in trouble(lines):
             print("  " + l)
-        bad += not same or bool(trouble(lines)) or bool(off)
+        bad += not same or bool(trouble(lines))
         for l in lines:
             m = re.match(r"hook-result replace (\w+) calls=(\d+)", l)
             if m:
