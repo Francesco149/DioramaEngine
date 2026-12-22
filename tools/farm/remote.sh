@@ -19,6 +19,12 @@ prefix() {
     [ -e "$WINEPREFIX/system.reg" ] && return 0
     ( flock 9; [ -e "$WINEPREFIX/system.reg" ] || { wineboot -i >/dev/null 2>&1; wineserver -w; ln -sfn "$ROOT/de-rhost" "$WINEPREFIX/drive_c/de-rhost"; } ) 9> "$ROOT/.prefix.lock"
 }
+nodebugger() {   # a crash ends the process: wine's default starts `winedbg --auto`, which outlives the run and holds what it inherited
+    [ -e "$WINEPREFIX/.no-debugger" ] && return 0
+    ( flock 9; [ -e "$WINEPREFIX/.no-debugger" ] || {
+        for k in Software Software\\Wow6432Node; do wine reg add "HKLM\\$k\\Microsoft\\Windows NT\\CurrentVersion\\AeDebug" /v Debugger /t REG_SZ /d none /f >/dev/null 2>&1 || exit; done
+        touch "$WINEPREFIX/.no-debugger"; } ) 9> "$ROOT/.prefix.lock"
+}
 run1() {   # RUNDIR LIMIT
     local r=$1 lim=$2 i=0 fd t0 rc args=()
     while :; do   # a global slot: every agent's runs on this host share SLOTS
@@ -28,7 +34,7 @@ run1() {   # RUNDIR LIMIT
     done
     while IFS= read -r h; do args+=("$(printf '%b' "$(sed 's/../\\x&/g' <<< "$h")")"); done < "$r/cmd.txt"
     t0=$(date +%s)
-    ( cd "$r" && exec timeout -k 10 "$lim" wine "${args[@]}" > stdout.txt 2> stderr.txt ); rc=$?
+    ( exec {fd}>&-; cd "$r" && exec timeout -k 10 "$lim" wine "${args[@]}" > stdout.txt 2> stderr.txt ); rc=$?
     exec {fd}>&-
     for d in appdata screenshot outbox; do [ -d "$r/$d" ] && cp -a "$r/$d" "$r/${d}_end"; done   # the end state, never over the input
     echo "=== $(basename "$r") rc=$rc $(( $(date +%s) - t0 ))s"
@@ -36,11 +42,11 @@ run1() {   # RUNDIR LIMIT
     grep -aE '^RESULT' "$r/rhost.log" 2>/dev/null | tail -1
 }
 case "$1" in
-env) shift; display; prefix; exec "$@" ;;
+env) shift; display; prefix; nodebugger; exec "$@" ;;
 display) display ;;
-run) display; prefix; run1 "$2" "${3:-3600}" ;;
+run) display; prefix; nodebugger; run1 "$2" "${3:-3600}" ;;
 batch)
-    display; prefix; mkdir -p "$ROOT/slots"
+    display; prefix; nodebugger; mkdir -p "$ROOT/slots"
     export -f run1; export ROOT SLOTS
     for d in "$ROOT/de-rhost/runs/$2"/*/; do printf '%s\0' "${d%/}"; done | xargs -0 -P "$3" -I{} bash -c 'run1 "$1" "$2"' _ {} "${4:-3600}" ;;
 esac
