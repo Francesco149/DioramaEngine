@@ -16,7 +16,7 @@ ini (`0x406960` reads them [EXE]); **the rhost profile's ini decides what is liv
 | `Use Special` | **C** | Button 3 | — | sword magic (needs full magic gauge) |
 | `Use Item` | **V** | Button 4 | M-Button | uses the item readied in the Item slot |
 | `Camp Menu` | **Space** | Button 8 | — | opens the camp (pause) menu |
-| `Walk/Run` | **L-Shift** | Button 9 | — | hold = walk (FRONT's field-menus "shift-walk") |
+| `Walk/Run` | **L-Shift** | Button 9 | — | hold = walk (PROGRESS 2026-12-22, old FRONT: field-menus "shift-walk") |
 | `Prev. Sword` / `Next Sword` | **S** / **D** | Button 5 / 6 | mouse wheel (fixed) | cycle swords |
 | `Sword 1` / `2` / `3` | **1** / **2** / **3** | — | — | direct sword select |
 | `Move Up/Down/Left/Right` | Numpad 8/2/4/6 | stick/pad | L-Button = `Mouse Movement` | |

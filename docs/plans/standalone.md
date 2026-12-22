@@ -42,7 +42,7 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
 
 ## Where it stands (2026-11-29: the product exe plays live; release gated on the record — steps 5–6)
 - 1,854 port functions replace retail in the hybrid, 42/42 scenarios = pure (the finale, leg-17a / leg-17b, included); survey
-  (leg-17a / b): 0 retail functions; `corpus --check --standalone`: see FRONT's Standalone block for the current gate record
+  (leg-17a / b): 0 retail functions; `corpus --check --standalone`: see FRONT's **State** line for the current gate record
   (`docs/STATUS.md`: coverage).
 - Open: the CRT paths no scenario reaches, the live-only paths (step 5); each new leg reopens the worklist.
 
@@ -115,7 +115,7 @@ the hybrid (the existing `*_bind()` tables are the standalone's storage layout, 
    update 0x48ce10 + beams / floor / deaths; `gboss8a.c` the parts' AI 0x48b190; `gboss8m.c` the pose 0x488b30;
    `gboss8s.c` set-up, lifecycle, draw, command). The CRT's `_floor` / acos dispatch and the D3DX thunks dropped out with their
    callers (libm floor; d3dx9 direct). Quirks #81–#84. Hybrid 1812 → 1854, 42/42 = pure; survey 64 → 0, 476 gate targets all
-   hooked; gate record: see FRONT.
+   hooked; gate record: PROGRESS 2026-12-22 (old FRONT).
 5. ☑ The product exe (2026-11-29; tools/standalone/README.md): `build/rhost/diorama-standalone.exe` from `tools/rhost/build.sh`
    — every host object again `-DRH_PRODUCT` (+ `rh_product.c`), the hook set built in (`rhost.py standalone-spec` = the
    gate's), GUI; `retail_map.h` forces data-only and has no full-image copy in it. It finds the user's exe (argument /
@@ -180,7 +180,7 @@ PROVEN at a51a04c, `standalone_ready --built` = ready. The proof: `tools/standal
    `lanaluna-nightmare` (GoBoss5's summoned actors), `galba-roa-hard` (GoBoss7's landing shot, site 112); `ark-core-beam`
    (GoBoss8's core-beam hurt, sites 371 / 372); `ta-game-over`; `newgame-nightmare` (boot → Nightmare: nothing unported);
    `profile-here` / `profile-here-sjis` (rhost `--profile-here`). One port fix (inv_sqrt's errno, docs/findings/msvc-crt.md).
-   Gate record: see FRONT.
+   Gate record: PROGRESS 2026-12-22 (old FRONT).
 
 ### The user's environment: what the corpus covers (2026-11-29; gaps closed 2026-11-30)
 | input | covered by | not covered / why |
