@@ -1,6 +1,7 @@
 /* ysf/d3dcore.h — the device files' leftovers with no C in Ys VI's port: the old Windows' profile folders
  * (Ys VI: 0x4f1100 / 0x4f0f40, unported there), the sound thread's start, the stream groups' release. */
 #pragma once
+#include "gsound.h"
 #include <stdint.h>
 #include <windows.h>
 
@@ -25,7 +26,7 @@ typedef struct dcore_calls {
     uintptr_t (*thread_new)(void *sec, unsigned stack, unsigned (__stdcall *fn)(void *), void *arg, unsigned fl, unsigned *tid);   /* 0x532ff8 */
     unsigned (__stdcall *thread_fn)(void *arg);                                 /* 0x5145c0 the sound thread's routine */
     BOOL (WINAPI *thread_prio)(HANDLE t, int prio);
-    void (*groups_free)(void *g);                                               /* 0x514393 → 0x5161b0 (EDI) */
+    void (*groups_free)(gs_bank *g);                                             /* 0x514393 → 0x5161b0 (EDI) */
 } dcore_calls;
 extern dcore_calls g_dcore_calls;
 

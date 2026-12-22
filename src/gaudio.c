@@ -13,6 +13,7 @@
 
 #define GA_DSERR_BUFFERLOST ((HRESULT)0x88780096L)
 
+#ifndef DE_GAME_YSF   /* Felghana: the banks (0x4d5dd0..0x4d6290); the rest is src/ysf/audio.c, src/ysf/ogg.c */
 /* ---------------------------------------------------------------- refs / calls (port defaults) */
 static ga_stream *s_streams[2];
 static uint32_t s_snd_now;
@@ -86,6 +87,11 @@ static gs_bank *bank_at(int32_t id) { return (gs_bank *)((uintptr_t)*banks_ref()
 /* a volume 0..0x400 scaled by a master volume (imul; shr 10: unsigned) to millibels */
 static int32_t scaled_mb(int32_t v, int32_t master) { return ga_vol_mb((int32_t)(((uint32_t)v * (uint32_t)master) >> 10)); }
 
+#else
+#include "ysf/audio.h"
+gaudio_refs g_gaudio;
+#define scaled_mb(v, master) vol_db((v), (master))
+#endif
 /* |a − b| as retail's cdq / xor / sub (INT_MIN stays negative) */
 static int32_t abs_diff(uint32_t a, uint32_t b)
 {
@@ -93,6 +99,7 @@ static int32_t abs_diff(uint32_t a, uint32_t b)
     return (int32_t)((d ^ m) - m);
 }
 
+#ifndef DE_GAME_YSF
 /* ---------------------------------------------------------------- the music / volumes */
 
 /* FUN_004d4a40 (cdecl): v (0x400 = full) → millibels: 6000·v / 1024 − 6000 (imul: wrapping; signed, toward zero) */
@@ -312,14 +319,15 @@ void ga_commit(void)
     IDirectSound3DListener_CommitDeferredSettings(l);
 }
 
-/* FUN_004d5dd0 (thiscall): the bank entry's ctor — no voices, nothing pending */
+#endif
+/* FUN_004d5dd0 / YSF_00515d20 (thiscall): the bank entry's ctor — no voices, nothing pending */
 void ga_bank_ctor(gs_bank *b)
 {
     b->voice = NULL;
     b->pending = 0;
 }
 
-/* FUN_004d5de0 (thiscall, retn 4): the voice to play — the first not playing (GetStatus bit 0, the status zeroed before
+/* FUN_004d5de0 / YSF_00516250 (thiscall, retn 4): the voice to play — the first not playing (GetStatus bit 0, the status zeroed before
  * each); all playing: −1 with effect flag 4 (GS_FX_ONE), else the oldest started at least the record's +0x10 ms before now
  * (|now − start| signed; ties: the first; none: −1). Counts signed (jle / jl). */
 int32_t ga_voice_pick(const gs_bank *b, uint32_t now)
@@ -343,7 +351,7 @@ int32_t ga_voice_pick(const gs_bank *b, uint32_t now)
     return best;
 }
 
-/* FUN_004d6090 (thiscall, retn 10h): play the bank (no voices: nothing) — pending cleared; one voice mid-fade (vol[1] ≠
+/* FUN_004d6090 / YSF_00516520 (thiscall, retn 10h): play the bank (no voices: nothing) — pending cleared; one voice mid-fade (vol[1] ≠
  * vol[0]) and playing: its fade retargeted to vol at once (the stop-at-target flag +0x5D cleared, the step = the whole
  * difference). Else the voice 0x4d5de0 picks (−1: nothing): with a point and a 3D facet, its position (the bits), the
  * record's distances (fld / fstp dword) and SetAllParameters (DS3D_DEFERRED; the commit flag up); its volume / target vol,
@@ -385,7 +393,7 @@ void ga_bank_play(gs_bank *b, uint32_t now, int32_t loop, int32_t vol, const flo
     v->loop = loop != 0;
 }
 
-/* FUN_004d61b0 (thiscall, retn 10h; `now` unread): the bank's voices (no array: nothing; count unsigned) fade to target
+/* FUN_004d61b0 / YSF_005143a0 (thiscall, retn 10h; `now` unread): the bank's voices (no array: nothing; count unsigned) fade to target
  * over ms (0 → 1): each with a buffer, its target set and step = 16·(target − volume) / ms (shl 4: wrapping; idiv);
  * those playing (state 2) take the stop-at-target flag (stop ≠ 0) */
 void ga_bank_fade(gs_bank *b, uint32_t now, int32_t target, int32_t ms, int32_t stop)
@@ -404,7 +412,7 @@ void ga_bank_fade(gs_bank *b, uint32_t now, int32_t target, int32_t ms, int32_t 
     }
 }
 
-/* FUN_004d6230 (thiscall): the bank's playing voices (state 2, with a buffer) SetVolume'd: their volume scaled by
+/* FUN_004d6230 / YSF_00516640 (thiscall): the bank's playing voices (state 2, with a buffer) SetVolume'd: their volume scaled by
  * 0x569e10 (0x4d4a40) */
 void ga_bank_volume(gs_bank *b)
 {
@@ -417,7 +425,7 @@ void ga_bank_volume(gs_bank *b)
     }
 }
 
-/* FUN_004d6290 (thiscall): one 16 ms step of the bank's voices (no array / count 0, unsigned: nothing). Each with a
+/* FUN_004d6290 / YSF_005166a0 (thiscall): one 16 ms step of the bank's voices (no array / count 0, unsigned: nothing). Each with a
  * buffer: a fade (target ≠ volume) steps (volume += step; reaching / passing the target, signed, by the difference's
  * sign: the target, no step) and SetVolume's; then state 1 → 2: SetCurrentPosition 0, SetVolume, Play (LOOPING when its
  * loop; TERMINATEBY_TIME (8) with the record's LOCDEFER) — failed: state 0, no stop flag; state 2 at its target with the
@@ -461,6 +469,7 @@ void ga_bank_tick(gs_bank *b)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* ---------------------------------------------------------------- the sound thread */
 
 /* One pass of FUN_004d59b0 (the loop's body, from its top to its SleepEx): t = now; under the lock the clock (0x5dd598)
@@ -823,3 +832,4 @@ int32_t ga_cb_close(void *f) { return g_gaudio_calls.cb_fclose(f); }
 
 /* FUN_004ee0b0 (cdecl): the tell callback — _ftell (a tail jmp) */
 int32_t ga_cb_tell(void *f) { return g_gaudio_calls.cb_ftell(f); }
+#endif

@@ -194,6 +194,7 @@
   "g_dcore_calls.sh_path": "iat:SHGetPathFromIDListA",
   "g_dcore_calls.thread_new": "0x532ff8",
   "g_dcore_calls.thread_fn": "0x5145c0",
+  "g_dcore_calls.groups_free": "port:ybank_free",
   "g_dcore_calls.thread_prio": "iat:SetThreadPriority",
   "g_vsrc": "0x57bca0",
   "g_vs_prefix": "0x5c1fa8",
@@ -203,7 +204,6 @@
   "g_rd_os.RegCloseKey": "iat:RegCloseKey"
  },
  "gates": {
-  "g_dcore_calls.groups_free": {"site": "0x514393", "in": "0x514390", "off": "0x4", "to": "0x5161b0", "args": ["edi"]}
  },
  "init": ["{ static const char *const n[2] = { (const char *)0x561978, (const char *)0x56197c }; g_rd_devtype_names = n; }"],
  "calls": {

@@ -13,7 +13,7 @@
 #define GS_E_FAIL ((HRESULT)0x80004005L)
 #define GS_DSERR_BUFFERLOST ((HRESULT)0x88780096L)
 
-#ifndef DE_GAME_YSF   /* Felghana: the chunk walk only; the rest is src/ysf/ogg.c, src/ysf/audio.c */
+#ifndef DE_GAME_YSF
 static gs_effect *s_effects;
 static uint8_t s_play_effect, s_reverb, s_soft_only, s_hw_static_only;
 static gs_bank *s_banks;
@@ -37,6 +37,16 @@ RETAIL_STATIC(0x569dd0, DS3DLISTENER, s_lis, ) = { 0x40, { 0.0f, 0.0f, 0.0f }, {
 static IDirectSound3DListener *s_lis3d;   /* the port's own build makes none (its sound init: PORT-DEBT app-init) */
 static uint8_t s_lis_commit;
 gs_listener_refs g_gs_listener = { &s_lis, &s_lis3d, &s_lis_commit };
+#else   /* Felghana: the WAVE files and the EAX query are src/ysf/ogg.c's, the voice's constructor src/ysf/audio.c's */
+#include "ysf/audio.h"
+gsound_refs g_gsound;
+gs_listener_refs g_gs_listener;
+#define gs_wave_load(w, path) wave_load((yo_wave *)(w), (path))
+#define gs_wave_free(w) ywave_free((yo_wave *)(w))
+#define gs_wave_upload(w, b, n) wave_upload((b), (n), (const yo_wave *)(w))
+#define gs_eax_query(x, b, b3d) eax_query((b), (b3d), (yo_eaxsrc *)(x))
+#define gs_voice_ctor(v) yvoice_ctor(v)
+#endif
 
 #define K256 0x1.45f306p+5                /* .rdata 0x52f8c0 (double)(float)(256 / 2π) */
 
@@ -90,7 +100,7 @@ int32_t gs_effect_load(int32_t id)
     return 0;
 }
 
-/* FUN_004d5370: queue cmd 4 (play bank `id`: loop, volume) for the sound thread — after restoring its lost buffers
+/* FUN_004d5370 / YSF_00515380: queue cmd 4 (play bank `id`: loop, volume) for the sound thread — after restoring its lost buffers
  * (a bank without voices, or a failed restore: nothing). Under the lock, with a free slot (unsigned ≥ 1): the slot
  * (when one is found) gets loop + volume, and the bank is marked pending even when none was found. */
 void gs_queue_play(int32_t id, int32_t loop, int32_t vol)
@@ -113,7 +123,7 @@ void gs_queue_play(int32_t id, int32_t loop, int32_t vol)
     *g_gsound.locked = 0;
 }
 
-/* FUN_004d53f0: the same with cmd 5 and the point (its 3 dwords copied); pending only when a slot was found */
+/* FUN_004d53f0 / YSF_00515400: the same with cmd 5 and the point (its 3 dwords copied); pending only when a slot was found */
 void gs_queue_play_at(int32_t id, int32_t loop, const float *at)
 {
     gs_bank *banks = *g_gsound.banks;
@@ -136,7 +146,7 @@ void gs_queue_play_at(int32_t id, int32_t loop, const float *at)
     *g_gsound.locked = 0;
 }
 
-/* FUN_004d4ce0: the first free slot (cmd 0) of the 64: cmd, the time, one fewer free, delay, id; NULL when none */
+/* FUN_004d4ce0 / YSF_00514aa0: the first free slot (cmd 0) of the 64: cmd, the time, one fewer free, delay, id; NULL when none */
 gs_slot *gs_slot_alloc(uint32_t cmd, uint32_t delay, int32_t id)
 {
     for (uint32_t i = 0; i < GS_NSLOT; i++) {
@@ -153,7 +163,7 @@ gs_slot *gs_slot_alloc(uint32_t cmd, uint32_t delay, int32_t id)
     return NULL;
 }
 
-/* FUN_004d5eb0: before a play: each voice whose status says BUFFERLOST is restored (retried until Restore returns 0;
+/* FUN_004d5eb0 / YSF_00516320: before a play: each voice whose status says BUFFERLOST is restored (retried until Restore returns 0;
  * DSERR_BUFFERLOST sleeps 1 ms alertable first); any restored → the wave is read again and uploaded into voice 0 (a
  * load failure → 0x80FF0009 whatever it was). No voices → E_FAIL; else 0. The voice array is reread at each use. */
 int32_t gs_bank_restore(gs_bank *b)
@@ -201,7 +211,7 @@ int32_t gs_bank_load(const gs_effect *fx)
     return gs_bank_create(&banks[fx->bank], *g_gsound.ds, fx);
 }
 
-/* FUN_004d69b0: the bank entry from record `fx`: the record copied, its flags adjusted (soft_only or SOFT → SOFT, no
+/* FUN_004d69b0 / YSF_00515d30: the bank entry from record `fx`: the record copied, its flags adjusted (soft_only or SOFT → SOFT, no
  * REVERB / HARD; DSBCAPS: LOCDEFER cleared; hw_static_only → STATIC, no CTRLFX; else no STATIC, plus LOCSOFTWARE (SOFT)
  * or LOCDEFER; GETCURRENTPOSITION2 always), the wave loaded (none / no data → its error / E_FAIL), nvoice forced ≥ 1
  * (ONE: 1), the voice array new[]'d (count·0xA0 + 4, saturating; cookie = count), constructed and initialized; voice 0
@@ -213,7 +223,11 @@ int32_t gs_bank_create(gs_bank *b, IDirectSound8 *ds, const gs_effect *fx)
     memcpy(&b->fx, fx, sizeof b->fx);     /* rep movsd 0x1B */
     if (*g_gsound.soft_only || (b->fx.flags & GS_FX_SOFT))
         b->fx.flags = (b->fx.flags & ~0x22u) | GS_FX_SOFT;
+#ifdef DE_GAME_YSF
+    b->fx.ds_flags &= 0xFFFBFDFFu;        /* LOCDEFER, CTRLFX */
+#else
     b->fx.ds_flags &= ~0x40000u;          /* DSBCAPS_LOCDEFER */
+#endif
     uint32_t f = b->fx.ds_flags;
     if (*g_gsound.hw_static_only) {
         f = (f & 0xFFFBFDFFu) | 2;        /* no LOCDEFER / CTRLFX; STATIC */
@@ -296,6 +310,7 @@ made:
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004d68d0: the voice's EAX object (vtable, no interface, +0x68 and the 0x34 bytes from +0x6C zeroed) */
 void gs_voice_ctor(gs_voice *v)
 {
@@ -305,7 +320,8 @@ void gs_voice_ctor(gs_voice *v)
     memset(v->eax.unk_0c, 0, sizeof v->eax.unk_0c);
 }
 
-/* FUN_004d6840: no buffers; the 3D block zeroed then dwSize 0x40, cones 360°/360°, orientation (0, 1, 0), distances
+#endif
+/* FUN_004d6840 / YSF_00515c90: no buffers; the 3D block zeroed then dwSize 0x40, cones 360°/360°, orientation (0, 1, 0), distances
  * 1 … 1e9 (.rdata 0x538c8c), mode 0; volumes 0x400; the play state cleared */
 void gs_voice_init(gs_voice *v)
 {
@@ -331,6 +347,7 @@ void gs_voice_init(gs_voice *v)
     v->vol[0] = 0x400;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004eef40: the voice's IKsPropertySet: no EAX → E_FAIL; a 3D facet and EAX ≠ 0x100 → its QueryInterface's
  * result; else the buffer's (none → E_FAIL; any non-zero result → E_FAIL) */
 HRESULT gs_eax_query(gs_eax *x, IDirectSoundBuffer *buf, IDirectSound3DBuffer *buf3d)
@@ -440,7 +457,8 @@ HRESULT gs_wave_upload(const gs_wave *w, IDirectSoundBuffer *b, uint32_t n)
     return IDirectSoundBuffer_Unlock(b, p1, n1, p2, n2);
 }
 
-/* FUN_004d67c0 (cdecl): the listener at pos (dwords) facing yaw — its front's x and z the 256-step cosine table (rtext.h
+#endif
+/* FUN_004d67c0 / YSF_00515c20 (cdecl): the listener at pos (dwords) facing yaw — its front's x and z the 256-step cosine table (rtext.h
  * g_cos256, retail 0x5377d0) at k = ftol(yaw × 256/2π) and k − 64 (fmul qword; __ftol2_sse; the low byte), the rest of the
  * block as it was — set deferred (the primary's SetAllParameters, DS3D_DEFERRED), the commit flag up. The listener is not
  * tested: retail's caller (0x43a240) calls only with ini PlayEffect on, which a missing device clears. EAX the call's */
@@ -455,4 +473,3 @@ HRESULT snd_listener(const float *pos, float yaw)
     *g_gs_listener.commit = 1;
     return hr;
 }
-#endif

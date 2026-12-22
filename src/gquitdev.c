@@ -243,7 +243,7 @@ uint32_t gqd_eaxl_dtor(gm_eaxl *x)
 }
 
 #endif
-/* FUN_004d5c40 (thiscall): +4 released (0) */
+/* FUN_004d5c40 / YSF_00515770 (thiscall): +4 released (0) */
 uint32_t gqd_eax_release(gqd_eaxi *x)
 {
     uint32_t r = (uint32_t)(uintptr_t)x->iface;

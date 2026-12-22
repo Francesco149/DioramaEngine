@@ -6,6 +6,7 @@
 #include "gdamage.h"
 #include "gengine.h"
 #include "gminit.h"
+#include "ysf/audio.h"
 
 typedef struct ysys_refs {
     gpad_fx *pad_fx;                      /* 0x601af0 [6] the rumble cues */
@@ -33,8 +34,8 @@ typedef struct ysys_calls {
     void *(*fopen)(const char *name, const char *mode);                            /* 0x50f99c → 0x52fdc0 */
     int (*fclose)(void *f);                                                        /* 0x50f9a9 → 0x52fe4e */
     HRESULT (WINAPI *di_create)(HINSTANCE h, DWORD v, REFIID iid, void **out, IUnknown *outer);   /* 0x50fa28 → 0x544e6e */
-    int32_t (*ds_init)(void *cfg);                                                 /* 0x50fabf → 0x5159c0 */
-    int32_t (*audio_init)(void *cfg, uint32_t bgm_aff);                            /* 0x50faf1 → 0x5147e0 */
+    int32_t (*ds_init)(const ya_cfg *cfg);                                                 /* 0x50fabf → 0x5159c0 */
+    int32_t (*audio_init)(const ya_cfg *cfg, uint32_t bgm_aff);                            /* 0x50faf1 → 0x5147e0 */
     void (*view_defaults)(void);                                                   /* 0x50fb9a → 0x509190 */
     void (*audio_quit)(void);                                                      /* 0x50fbe1 → 0x5148a0 */
     uint32_t (*eax_clean)(gm_eaxl *x);                                               /* 0x50fbeb → 0x52aa40 */
