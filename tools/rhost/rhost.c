@@ -813,12 +813,14 @@ static BOOL WINAPI my_AdjustWindowRectEx(LPRECT r, DWORD style, BOOL menu, DWORD
     r->left -= l; r->top -= t; r->right += nc.cx - l; r->bottom += nc.cy - t;
     return TRUE;
 }
+/* whether the window is framed is its client rectangle's say, not its style's: a style change alone recalculates nothing
+ * (window-modes: WS_POPUP set, the client still 640×480 inside the 646×509 window until the size changes) */
 static BOOL WINAPI my_GetClientRect(HWND hw, LPRECT r)
 {
     RECT w;
-    if (!hw || !r || IsIconic(hw) || !GetWindowRect(hw, &w)) return GetClientRect(hw, r);
-    SIZE nc = nc_of((DWORD)GetWindowLongA(hw, GWL_STYLE), NULL, NULL);
-    SetRect(r, 0, 0, w.right - w.left - nc.cx, w.bottom - w.top - nc.cy);
+    if (!hw || !r || IsIconic(hw) || !GetWindowRect(hw, &w) || !GetClientRect(hw, r)) return GetClientRect(hw, r);
+    if (r->right == w.right - w.left && r->bottom == w.bottom - w.top) return TRUE;
+    SetRect(r, 0, 0, w.right - w.left - 2 * NC_SIDE, w.bottom - w.top - NC_TOP - NC_SIDE);
     return TRUE;
 }
 static BOOL WINAPI my_GetWindowRect(HWND hw, LPRECT r)
