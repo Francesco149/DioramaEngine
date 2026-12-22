@@ -21,3 +21,4 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
 | [`unreached.md`](unreached.md) | every ported game function no scenario has run (114), each with the proof that nothing asks for it; none open | coverage 2026-12-22 |
+| [`unrun-blocks.md`](unrun-blocks.md) | basic blocks no run has executed: classes, rules, the open ones; other frame rates; full object pools | coverage 2026-12-22 |

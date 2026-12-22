@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-22 — Ys VI: basic blocks no run has executed, first part (`docs/findings/unrun-blocks.md`)
+
+- `tools/rhost/blocks.py`: control flow graph of every ported game function, never-run blocks classed by the edge in front of them. 5,033 → 4,676
+  never run; open 2,905 → 2,578. Not finished.
+- rhost `{"fps"}` trace lines: until now every run had exactly 60 Presents a second, one step of 1.0 each. 54 plays at 144 / 50 / 45 fps: pure = hybrid.
+- 12 scenarios (mouse in the menus, shop and title, Catastrophe's grids, other frame rates, full object pools). No divergence; no port change.
+- Full Xx pool: retail crashes (0x4b761b, a write to 0x12) and the port faults in the same frame.
+
 ## 2026-12-22 — Ys VI: every recording under a normal installation's settings
 
 - `tools/rhost/ys6_win.ini` = the config tool's untouched file (`ini-config`'s profile), windowed 640×480. That alone reached almost nothing: a start

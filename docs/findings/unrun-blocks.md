@@ -1,0 +1,79 @@
+# Basic blocks no recorded run has executed (Ys VI)
+
+2026-12-22. One level below [`unreached.md`](unreached.md) (functions). Pure retail with a breakpoint on every block, over every filed scenario
++ ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
+`tools/rhost/blocks_verdicts.tsv`.
+
+**State: not finished.** 2,578 blocks (48 KB, 8 % of the blocks of the ported game functions) are `open`: neither run nor explained. No
+divergence was found in anything newly run.
+
+| class | before | after | meaning |
+|---|---|---|---|
+| open | 2,905 | 2,578 | no rule, no verdict: candidates |
+| steam | 302 | 302 | Steam / Galaxy objects that are null here (not ported, owner policy) |
+| data | 260 | 260 | a VM case or text tag no shipped data asks for |
+| twin | 244 | 235 | same C function, same condition, run in another of the exe's copies |
+| idiom | 242 | 242 | signed `%` of a negative, unsigned → float: the compiler's, in C the operator itself |
+| hardware / system | 199 / 70 | 199 / 70 | another CPU, card, Windows / a failed API or device call |
+| throw / crtcheck / alloc / unwind | 149 / 120 / 27 / 0 | same | on the way to an exception, the CRT's report, out of memory |
+| library | 120 | 120 | zlib |
+| pool | 105 | 85 | a fixed object pool is full |
+| dead / pad | 66 / 12 | 66 / 12 | the exe's own code never lets it happen |
+| null | 63 | 63 | a NULL check that was never NULL so far: **not a proof** |
+| zerolen / rng | 50 / 30 | 50 / 29 | a vector of length 0 / the inlined generator's table end |
+| file | 41 | 41 | a missing or corrupt file or save |
+| read | 28 | 28 | compared with the port by reading (the script name aliases) |
+| all | 5,033 | 4,676 | + 690 in the functions of `unreached.md` = the 5,723 counted there |
+
+"Before" = the same rules on the hits of 2026-12-22 17:23. 28 verdicts of the rules were read against the disassembly: 27 right, one mislabelled
+(0x4d303a: `null`, really a failed CreateFile).
+
+## The frame rate: what no scenario had varied
+
+rhost's clock gave exactly 60 Presents a second, so the pacer (0x4dd060) dealt one step of 1.0 per Present, always. With another display
+rate or a slower machine it deals partial steps (above 60: 60 / fps; actors think only when `0x578c01` is set, every 60th) or several per
+Present (only the last one draws, `0x578c00`). The trace line `{"frame": N, "fps": F}` does that now (README §Scenarios). Compared pure vs hybrid,
+end state and D3D stream: 46 plays (legs, bosses, towns up to frame 32,000 of the original) at 144 or 50 fps, 8 at 144 / 45: **all equal**.
+Filed: `fps50-leg-15`, `fps144-leg-16b`, `fps45-ta-h15`, `fps144-ta-n17`; `pools-full-leg-15` mixes 144, 40, 240, 25, 75.
+
+## Pools
+
+The pools (0x559d38 + 0x24·k, capacity +0x14: actors 80, effects 256, emotions 32, loci 8, meshes 512, popups 32, Xx 512) are built with flags 0:
+a full one answers 0, it does not throw. Whether a play can fill one is **not measured** (peak use unknown). Forced with `{"poke"}` on the
+capacity: 9 of 12 plays run on, pure = hybrid. In the other 3 retail itself crashes — 0x4b761b writes to 0 + 0x12, a boss's attack without
+its Xx object — and the port faults in the same frame at the same address (2 of the 3 read: frames 2757, 1217).
+Filed: `pools-full-ta`, `pools-full-leg-15`. Actor and script pools were not forced.
+
+## Scenarios (blocks each brought, greedy order)
+
+`menus-mouse-catastrophe` 102, `shop-mouse` 47, `field-menus-mouse` 30, `fps50-leg-15` 26, `pools-full-ta` 22, `title-mouse` 18, `menus-mouse-late` 14,
+`fps45-ta-h15` 11, `menus-mouse-catastrophe-2` 8, `pools-full-leg-15` 8, `fps144-ta-n17` 6, `fps144-leg-16b` 3. The remaining ~60 hits come from
+one-time sweeps. The mouse ones are seeded random clicks over a play's start.
+
+## Open, by weight (`blocks.py`; edges with `--src FILE`)
+
+| VA | function | blocks | bytes | what is seen in front of it |
+|---|---|---|---|---|
+| `0x47ac50` | `boss4_update` | 34 | 1678 | states +0x958 / +0x364, the rest unread |
+| `0x419b20` | `rm_cgrid24_update` | 69 | 1549 | Catastrophe item grid: two more VM-like cases 0x41a48e, 0x41a659 and five more hit rectangles |
+| `0x4a0ad0` | `wndzzz_update` | ~30 | | time attack records window, the parts not Steam's |
+| `0x4b2150` | `xx_proj_update` | 24 | 1251 | +0x1c4, +0x124, kind 0x16 |
+| `0x4e1880` | `rs_select` | 46 | 1160 | a render state already set as wanted (`ne` on the cached value) |
+| `0x4486f0` | `text_subst_load` | 55 | 1136 | 0x5a08a0 non-zero on entry: loaded a second time |
+| `0x4ab970` | `xx_puffs` | 19 | 1025 | its count argument 0 / 1 |
+| `0x4a5f50` | `pic_draw` | 25 | 871 | a name whose 4th byte is not `3`; flag 1 |
+| `0x411910` | `rm_flags_update` | 33 | 834 | the warp page by mouse |
+| `0x46b910` | `enemy_ai49` | 44 | 810 | distances; 0x579c2c > 0 (a harder difficulty) |
+| `0x42a760` | `particle_step` | 33 | 798 | curve kinds 1..5 at +0x408 … +0x5a8 |
+| `0x4ce4d0` | `sweep_slide` | 15 | 792 | the collision flags +0x2c / +0x44 clear |
+
+By file: gmlist 144, ginifile 129, strutil 109, gobj 89, rfont 66, genemy_f 61, gmotion 60, rsprite 59, gtables 59, gshopp 56, gboot 55, gboss4 55, …
+`ginifile` / `strutil` / `gobj` are mostly parsers of the ini and containers: a list of odd ini files, or host tests, reach them cheaper
+than plays.
+
+## Go on
+
+1. `blocks.py --src gboss4.c` (…); find what sets the state; a play or one verdict line in `blocks_verdicts.tsv` (a line that fits no
+   edge any more is reported).
+2. `blocks.py --run NAME --add`: coverage on the farm; `--add` keeps the hits in `$DIORAMA_EPHE/gaps/hitblocks.txt` (not in git; from zero:
+   `--hits EMPTYFILE --run . --add`, without the sweeps' share).

@@ -22,7 +22,8 @@ a day, just before the nightly is due (> 24 h after the last; `rhost.py corpus -
 
 ## Open, ranked
 1. Never-run ported game fns: 114 (14.1 KB), **none open**: each has its proof in `docs/findings/unreached.md` (data side: `tools/formats/reach.py --check`).
-   ★ Next level down: 5,723 of 32,074 basic blocks never run, not looked at (error exits, rare branches, other hardware; `rhost.py coverage` counts functions).
+   ★ Next level down, basic blocks (`tools/rhost/blocks.py`, `docs/findings/unrun-blocks.md`): 4,676 of 31,380 never run, 2,098 of them classed,
+   **2,578 open** (48 KB; `boss4_update`, `rm_cgrid24_update`, `wndzzz_update`, `xx_proj_update` first). Unmeasured: can a play fill an object pool.
 2. Box flakes: two one-off flakes on 2026-11-29 under heavy load (standalone menus-wide state only; hybrid
    leg-06-quatera d3d only), cause unknown; the box's RAM is clean since 2026-11-30. A d3d flake keeps nothing yet:
    next tool step = per-call hashes for a frame that differs from a reference stream.

@@ -1,0 +1,27 @@
+# where (FROM>TO | va:FUNCTION | fn:PORT NAME | src:FILE)	regex on the edge's condition (blocks.py --src)	class	reason
+src:zinflate.c	.	library	zlib 1.1.x statically linked; the port is a port of the same source (corrupt or unusual streams only)
+src:inflate.h	.	library	zlib
+src:unpack.c	.	file	a corrupt or unreadable .Z entry
+src:gcpu.c	.	hardware	CPUID answers of another processor (feature flags for the log and the decoder choice)
+src:geax.c	.	hardware	an EAX sound card
+src:d3denum.c	.	hardware	another adapter's formats / depth formats
+src:system.c	.	hardware	another Windows version, or a failed start-up call
+src:gsstp.c	.	system	a failed socket call (SSTPEnable=1, off in a normal installation)
+src:rterror.c	.	throw	the error report's text; runs only after a throw
+src:gscript.c	crt_stricmp_4F8DED,0	read	one row of the 31-row alias table (gscript_alias, compared with the exe's strings: equal); the loop is run by the other rows
+fn:actor_shell	0x578a7c\]	dead	the camera's subject is only ever an actor of kind 13 (0x43f4a0, 0x4952a0), whose state is 0; these are the other states
+fn:actor_state1	0x578a[78][0c]\]	dead	as actor_shell: state 1 is never kind 13
+fn:actor_state73	0x578a[78][0c]\]	dead	as actor_shell: state 73 is kind 163
+src:rtitle.c	0x5b955c	steam	Steam's leaderboard object: null without Steam (owner policy: not ported)
+src:gwndzzz.c	0x5b955c	steam	as above
+src:gsave.c	0x5b955[48]	steam	Steam cloud objects: null without Steam
+src:gtarec.c	0x5b955[48]	steam	as above
+src:gplatform.c	0x56eea[cd]	steam	a store client is up (Steam / Galaxy)
+src:gscr_sys.c	0x56eea[cd]	steam	as above
+src:gwnddemo.c	0x56eeac	steam	as above
+fn:sv_info	(367359|96c|,4$|sub_4E5030)	file	a save whose magic / version / size / CRC is wrong
+fn:sv_load	(367359|96c|,4$|sub_4E5030)	file	as above
+4a0afc>4a0b11	.	steam	level 2 is Steam's leaderboard list
+4a0ed9>4a0ee1	.	steam	as above
+fn:rt_measure	case	data	a text tag other than <color> / <scale>: in no shipped text (reach.py --check)
+fn:rt_layout	case	data	as above
