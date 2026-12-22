@@ -1,0 +1,9 @@
+# Felghana: shop's play with the window losing the focus three times (rhost {"blur": K}: WM_ACTIVATEAPP 0 posted,
+# K WaitMessage calls, WM_ACTIVATEAPP 1) — on the title, in the field with BGM and in a shop window: the sound pause
+# (ysnd_pause 0x5144d0) and the device reset on the way back
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:leg-03"}
+{"inputs": "@scenario:shop"}
+{"frame": 400, "blur": 4}
+{"frame": 2000, "blur": 25}
+{"frame": 4500, "blur": 10}
