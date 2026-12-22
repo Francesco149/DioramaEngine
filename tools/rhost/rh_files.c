@@ -187,7 +187,10 @@ static HANDLE WINAPI my_CreateFileA(LPCSTR p, DWORD acc, DWORD share, LPSECURITY
 {
     int w = (acc & (GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA)) || disp == CREATE_ALWAYS ||
             disp == CREATE_NEW || disp == TRUNCATE_EXISTING;
-    if (w) rh_pt_abort("a file opened for writing");
+    /* an altered call (rh_perturb.c) may only read what exists: flags changed to ~0 hold FILE_FLAG_DELETE_ON_CLOSE, which deleted the farm's
+     * shared common.ini through a plain read open (2026-12-22) */
+    if (w || disp != OPEN_EXISTING || (acc & ~(GENERIC_READ | FILE_GENERIC_READ)) || (fl & ~(FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED | FILE_FLAG_SEQUENTIAL_SCAN |
+        FILE_FLAG_RANDOM_ACCESS | FILE_FLAG_NO_BUFFERING))) rh_pt_abort("a file opened for more than reading");
     int keep = disp == OPEN_EXISTING || disp == OPEN_ALWAYS;
     if (g_wide) {
         WCHAR pw[MAX_PATH], wb[MAX_PATH];

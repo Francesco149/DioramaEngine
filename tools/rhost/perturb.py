@@ -271,6 +271,15 @@ def dictionary(path, only=None, k=60, states=2, skip=(), check=False, mods=None)
     return n
 
 
+def shared_files(farm):
+    """the game directories every run on the farm reads: names, sizes, times (all) and the small files' hashes"""
+    r = farm.ssh(f"cd {farm.R}/de-rhost/game && find . -printf '%p %s %T@\\n' | sort && find . -type f -size -64k -print0 | sort -z | xargs -0 sha256sum",
+                 capture_output=True, text=True)
+    if r.returncode or not r.stdout:
+        raise SystemExit("perturb: cannot list the farm's game directories: " + r.stderr[-300:])
+    return r.stdout.splitlines()
+
+
 def run(a):
     sys.path[:0] = [os.path.join(ROOT, "tools", "farm")]
     os.chdir(ROOT)
@@ -303,7 +312,13 @@ def run(a):
             open(aj, "w").write(json.dumps(args))
         res.append(b)
         print(f"batch {b}", flush=True)
+        was = shared_files(farm)
         farm.run_batch(b, os.path.join(rhost.BUILD, "rhost.exe"), a.j, a.limit, ["perturb.txt", "d3d_stream.txt"], quiet=True)
+        now = shared_files(farm)
+        if now != was:                                            # an altered call got out: every other agent's run reads these files
+            print("THE FARM'S GAME FILES CHANGED DURING THIS BATCH — repair them (farm.py game ED) and find the call before the next run:")
+            print("\n".join(["  - " + l for l in was if l not in now] + ["  + " + l for l in now if l not in was][:20]))
+            raise SystemExit(3)
         again = []
         for n in dead:
             ends = result(os.path.join(b, n))
