@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**77 game functions / 21,697 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (1.78% of bytes); + 0 library functions; 77 with a row.
+**83 game functions / 22,474 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (1.84% of bytes); + 0 library functions; 81 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -56,6 +56,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5170e0` | `nnk_collapse_5170E0` | 125 | game | `nnk`: `nnk_collapse` | src/nnk.c |
 | `0x517160` | `nnk_find_517160` | 299 | game | `nnk`: `nnk_find` | src/nnk.c |
 | `0x5172a0` | `nnk_read_5172A0` | 417 | game | `nnk`: `nnk_read` | src/nnk.c |
+| `0x5178f0` | `sub_5178F0` | 113 | game |  | src/drawlist.c |
+| `0x517970` | `sub_517970` | 113 | game |  | src/drawlist.c |
+| `0x5179f0` | `sub_5179F0` | 195 | game | `drawlist`: `draw_sort_depth` | src/drawlist.c |
+| `0x517ac0` | `sub_517AC0` | 195 | game | `drawlist`: `draw_sort_batch` | src/drawlist.c |
+| `0x517b90` | `draw_alloc_517B90` | 59 | game | `drawlist`: `draw_alloc` | src/drawlist.c |
+| `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
 | `0x523740` | `ease_523740` | 113 | game | `gmath`: `ease` | src/gmath.c |
 | `0x5237c0` | `nnk_decrypt_5237C0` | 23 | game | `nnk`: `nnk_decrypt` | src/nnk.c |
