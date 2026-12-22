@@ -66,8 +66,8 @@ HRESULT rs_mesh_material(rmesh_ctx *ctx, rmodel *model, rmaterial *mat, uint32_t
         }
         rs_select_cached(0x3d00);
         rs_set_rs_cached(D3DRS_TEXTUREFACTOR, 0xFFFFFFFFu);
-        if (g_rd->ps != (uint32_t)(uintptr_t)g_rs->ps[0]) {
-            g_rd->ps = (uint32_t)(uintptr_t)g_rs->ps[0];
+        if (RD_PS != (uint32_t)(uintptr_t)g_rs->ps[0]) {
+            RD_PS = (uint32_t)(uintptr_t)g_rs->ps[0];
             IDirect3DDevice9_SetPixelShader(DEV, g_rs->ps[0]);
         }
         return rs_bind_shader(vs);

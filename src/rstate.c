@@ -10,6 +10,10 @@ rstate *g_rs = &s_rs;
 d3dvbuf *g_vbufs = s_vbufs;
 d3dibuf *g_ibufs = s_ibufs;
 uint8_t *g_dp3bump = &s_dp3bump;
+#ifdef DE_GAME_YSF
+static uint32_t s_rd_ps;
+uint32_t *g_rd_ps = &s_rd_ps;
+#endif
 
 #define DEV (g_rd->dev)
 
@@ -37,7 +41,7 @@ uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value)
     return (uint32_t)IDirect3DDevice9_SetTextureStageState(DEV, stage, (D3DTEXTURESTAGESTATETYPE)state, value);
 }
 
-/* FUN_004e2890 (usercall: EAX unread but returned for a count outside 1..4): the cached COLOROP .. ALPHAARG2 (states 1..6) of
+/* FUN_004e2890 / YSF_00521210 (usercall: EAX unread but returned for a count outside 1..4): the cached COLOROP .. ALPHAARG2 (states 1..6) of
  * stages 0 .. n − 1 into out[6 · stage + state − 1] (a jump table falling through from the highest stage) */
 void rs_tss_save(uint32_t *out, int32_t n)
 {
@@ -46,9 +50,9 @@ void rs_tss_save(uint32_t *out, int32_t n)
         for (uint32_t k = 0; k < 6; k++) out[6 * st + k] = *tss_slot((uint32_t)st, k + 1);
 }
 
-/* FUN_004e29a0 (cdecl): rs_tss_save's block put back, stage n − 1 down to 0, each state compare-then-set (stage 3 through
+/* FUN_004e29a0 / YSF_00521300 (cdecl): rs_tss_save's block put back, stage n − 1 down to 0, each state compare-then-set (stage 3 through
  * 0x442750, the others inline). Retail quirk: stage 1's ALPHAARG1 (state 5) is compared with and set to in[0] — stage 0's
- * COLOROP — not in[10] (0x4e2b87 `mov eax, [esi]`) */
+ * COLOROP — not in[10] (0x4e2b87 `mov eax, [esi]`; Felghana's 0x521567 too) */
 void rs_tss_restore(const uint32_t *in, int32_t n)
 {
     if (n < 1 || n > 4) return;
@@ -104,13 +108,13 @@ HRESULT rs_bind_shader(uint32_t idx)
     return hr;
 }
 
-/* FUN_004e2cd0 (after CreateDevice / Reset): forget everything but the sampler states; textures
+/* FUN_004e2cd0 / YSF_0051f700 (after CreateDevice / Reset): forget everything but the sampler states; textures
  * are unbound for real. Returns the last SetTexture's result. */
 HRESULT rs_invalidate(void)
 {
     for (int i = 0; i < 210; i++) g_rs->rs[i] = RS_RS_UNKNOWN;
     g_rs->vs = 0;
-    g_rd->ps = 0;
+    RD_PS = 0;
     for (int i = 0; i < 4; i++) g_rs->stream_vb[i] = RS_UNKNOWN;
     HRESULT hr = 0;
     for (uint32_t st = 0; st < 4; st++) {
@@ -123,8 +127,14 @@ HRESULT rs_invalidate(void)
 
 /* .rdata 0x5392d0..0x539360, one block: {MINFILTER, MAGFILTER, MIPFILTER, -} rows by TextureFilter,
  * then the colour ops by 4-bit selector, the cull modes, the alpha refs, the stage-0 second
- * arguments. TextureFilter is not range-checked, so rows 3..8 read the tables after it, as retail. */
-RETAIL_STATIC(0x5392d0, const uint32_t, s_tab, [36]) = {
+ * arguments. TextureFilter is not range-checked, so rows 3..8 read the tables after it, as retail.
+ * Felghana's block 0x5566d0 ends with the cull modes; the alpha refs and second arguments lie at 0x5617fc / 0x5617f4. */
+#ifdef DE_GAME_YSF
+#define S_TAB_N 30
+#else
+#define S_TAB_N 36
+#endif
+RETAIL_STATIC(0x5392d0, const uint32_t, s_tab, [S_TAB_N]) = {
     D3DTEXF_POINT, D3DTEXF_POINT, D3DTEXF_POINT, 1,               /* 0x5392d0 */
     D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_POINT, 1,
     D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_LINEAR, 1,
@@ -133,20 +143,27 @@ RETAIL_STATIC(0x5392d0, const uint32_t, s_tab, [36]) = {
     D3DTOP_ADDSMOOTH, D3DTOP_SUBTRACT, D3DTOP_BLENDDIFFUSEALPHA, D3DTOP_BLENDFACTORALPHA,
     D3DTOP_BLENDTEXTUREALPHA, D3DTOP_BLENDCURRENTALPHA, D3DTOP_BUMPENVMAP, D3DTOP_DOTPRODUCT3,
     D3DCULL_NONE, D3DCULL_CCW,                                     /* 0x539340 */
+#ifndef DE_GAME_YSF
     0x08, 0x60, 0xa0, 0xf8,                                        /* 0x539348 */
     D3DTA_DIFFUSE, D3DTA_TFACTOR,                                  /* 0x539358 */
+#endif
 };
 #define TAB_OP (s_tab + 12)
 #define TAB_CULL (s_tab + 28)
+#ifndef DE_GAME_YSF
 #define TAB_AREF (s_tab + 30)
 #define TAB_ARG (s_tab + 34)
+#else
+RETAIL_STATIC(0x539348, const uint32_t, TAB_AREF, [4]) = { 0x08, 0x60, 0xa0, 0xf8 };
+RETAIL_STATIC(0x539358, const uint32_t, TAB_ARG, [2]) = { D3DTA_DIFFUSE, D3DTA_TFACTOR };
+#endif
 
 static const uint32_t *filter_row(void)
 {
     uint32_t n = g_rd->cfg.tex_filter;
     /* PORT-DEBT(rs-filter-range, simplified, 0x4e1880): TextureFilter >= 9 (a hand-edited ini) makes
      * retail read unrelated .rdata past 0x539360; the port falls back to row 0 */
-    return s_tab + 4 * (n < 9 ? n : 0);
+    return s_tab + 4 * (n < S_TAB_N / 4 ? n : 0);
 }
 
 /* the anisotropic upgrade shared by 0x4e1220 / 0x4e1880: Anisotropy >= 2 turns LINEAR min / mag
@@ -172,7 +189,7 @@ static void stage(uint32_t st, uint32_t cop, uint32_t carg1, uint32_t carg2, uin
     rs_set_tss(st, D3DTSS_ALPHAARG2, aarg2);
 }
 
-/* FUN_004e1880. The mode id:
+/* FUN_004e1880 / YSF_0051fe40. The mode id:
  *   bits 0-2   combiner: 0 untextured; 1 texture (colour op A, alpha modulate); 2 two textures
  *              (A, then B on stage 1); 3 texture colour, alpha diffuse × factor; 4 / 5 dot3 + A
  *              (+ B) + × factor on 3 / 4 stages; 6 vertex colour, texture alpha; 7 texture alpha
@@ -269,7 +286,7 @@ uint32_t rs_select_cached(uint32_t id)
     return rs_select(id);
 }
 
-/* FUN_004e1220 (after CreateDevice / Reset, behind rs_invalidate): every default written and set
+/* FUN_004e1220 / YSF_0051f7e0 (after CreateDevice / Reset, behind rs_invalidate): every default written and set
  * unconditionally. Returns the last SetSamplerState's result. */
 static const uint32_t s_rs_defaults[][2] = {
     { D3DRS_ALPHABLENDENABLE, FALSE }, { D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL }, { D3DRS_ALPHAREF, 8 },

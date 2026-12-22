@@ -9,6 +9,7 @@
 #include "pacer.h"
 #include "rview.h"
 #include "rdevice.h"
+#include "rstate.h"
 #include "gsound.h"
 
 /* the port's own build: each manager's one class reset directly (its objects are not built yet: PORT-DEBT app-init) */
@@ -545,7 +546,7 @@ void fog_blend(gfog *m)
     fog_color(col);
     const float end = m->param[5];
     g_rd->fog_start = m->param[4];
-    g_rd->fog_end = end;
+    RD_FOG_END = end;
     const float d = f32((long double)end - g_rd->fog_start);
     g_rd_fogvs[0] = f32(-1.0 / (long double)d);                 /* .rdata 0x52ff68 */
     g_rd_fogvs[1] = f32((long double)end / d);

@@ -365,13 +365,13 @@ HRESULT rd_init(const rcfg *src)
         if (g_rd->cfg.tex_a8r8g8b8) g_rd->tex32 = 1;
     }
     g_rd->fog_start = 5.0f;                                             /* flt_5312DC */
-    g_rd->fog_end = 300.0f;                                             /* flt_52E7DC */
+    RD_FOG_END = 300.0f;                                             /* flt_52E7DC */
     rs_invalidate();
     g_rs->mode = 0xFFFFFFFFu;
     rs_defaults();
     g_rs->mode = 0xFFFFFFFFu;
     rs_load_shaders();
-    const long double end = g_rd->fog_end;
+    const long double end = RD_FOG_END;
     const float range = (float)(end - g_rd->fog_start);                 /* fstp dword; fld */
     g_rd_fogvs[0] = (float)(-1.0 / (long double)range);                 /* dbl_52FF68 fdivr */
     g_rd_fogvs[1] = (float)(end / (long double)range);

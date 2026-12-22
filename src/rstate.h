@@ -24,13 +24,18 @@ typedef struct rs_shader { IDirect3DVertexDeclaration9 *decl; IDirect3DVertexSha
 
 typedef struct rstate {                           /* retail 0x5d9568 */
     IDirect3DVertexDeclaration9 *decl[15];        /* 0x5d9568 created by 0x4ef700 */
+#ifndef DE_GAME_YSF
     uint32_t unk_5a4;                             /* 0x5d95a4 (no xrefs) */
+#endif
     uint32_t stream_vb[4];                        /* 0x5d95a8 SetStreamSource cache (IDirect3DVertexBuffer9*) */
     uint32_t vs;                                  /* 0x5d95b8 current vertex shader */
     uint32_t fvf;                                 /* 0x5d95bc current FVF (0 after a shader bind) */
     uint32_t mode;                                /* 0x5d95c0 current blend/state id (0x4e1880) */
     uint32_t tex[4];                              /* 0x5d95c4 SetTexture cache */
     IDirect3DPixelShader9 *ps[3];                 /* 0x5d95d4 */
+#ifdef DE_GAME_YSF
+    float fog_end;                                /* 0x5953bc the fog's end (Ys VI keeps it in rdevice) */
+#endif
     rs_shader shader[222];                        /* 0x5d95e0 vertex declaration + shader pairs */
     uint32_t samp[4][14];                         /* 0x5d9cd0 by D3DSAMPLERSTATETYPE */
     uint32_t tss[4][33];                          /* 0x5d9db0 by D3DTEXTURESTAGESTATETYPE */
@@ -38,7 +43,11 @@ typedef struct rstate {                           /* retail 0x5d9568 */
 } rstate;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(rstate, stream_vb) == 0x40, "rstate.stream_vb");
+#else
+_Static_assert(__builtin_offsetof(rstate, stream_vb) == 0x3c, "rstate.stream_vb");      /* base 0x595348 */
+#endif
 _Static_assert(__builtin_offsetof(rstate, shader) == 0x78, "rstate.shader");
 _Static_assert(__builtin_offsetof(rstate, samp) == 0x768, "rstate.samp");
 _Static_assert(__builtin_offsetof(rstate, rs) == 0xa58, "rstate.rs");
@@ -52,8 +61,8 @@ extern d3dibuf *g_ibufs;                          /* [RS_NIB] */
 uint32_t rs_set_texture(uint32_t stage, IDirect3DBaseTexture9 *t);              /* FUN_00424aa0 */
 uint32_t rs_set_tss(uint32_t stage, uint32_t state, uint32_t value);             /* FUN_00442750 */
 uint32_t rs_set_sampler(uint32_t stage, uint32_t type, uint32_t value);          /* FUN_0043dba0 */
-void rs_tss_save(uint32_t *out, int32_t n);       /* FUN_004e2890: stages 0..n − 1, states 1..6 → out[6 n] */
-void rs_tss_restore(const uint32_t *in, int32_t n); /* FUN_004e29a0 (stage 1's ALPHAARG1 from in[0]: retail quirk) */
+void rs_tss_save(uint32_t *out, int32_t n);       /* FUN_004e2890 / YSF_00521210: stages 0..n − 1, states 1..6 → out[6 n] */
+void rs_tss_restore(const uint32_t *in, int32_t n); /* FUN_004e29a0 / YSF_00521300 (stage 1's ALPHAARG1 from in[0]: retail quirk) */
 uint32_t rs_set_stream(uint32_t n, IDirect3DVertexBuffer9 *vb, uint32_t stride); /* FUN_004d8e40 */
 void rs_set_rs_cached(D3DRENDERSTATETYPE state, uint32_t value);  /* retail's inline compare-then-set */
 

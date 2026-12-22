@@ -1,0 +1,21 @@
+{
+ "title": "the D3D state shadow: invalidate, defaults, the render-mode select, the combiner save / restore",
+ "sources": ["rstate"],
+ "needs": ["rdevice", "d3denum", "rshader", "rterror"],
+ "headers": ["rstate.h"],
+ "functions": {
+  "rs_invalidate": {"va": "0x51f700", "args": [], "ret": "void"},
+  "rs_defaults": {"va": "0x51f7e0", "args": [], "ret": "void"},
+  "rs_select": {"va": "0x51fe40", "args": ["s0"], "ret": "void"},
+  "rs_tss_save": {"va": "0x521210", "args": [], "call": "rs_tss_save((uint32_t *)f->in.eax, (int32_t)f->in.ecx + 1)", "note": "ecx = the highest stage"},
+  "rs_tss_restore": {"va": "0x521300", "args": [], "call": "rs_tss_restore((const uint32_t *)f->in.esi, (int32_t)f->in.eax + 1)"}
+ },
+ "binds": {
+  "g_rs": "0x595348",
+  "g_rd": "0x5960e8",
+  "g_rd_ps": "0x5c1fa0",
+  "g_vbufs": "0x601fdc",
+  "g_ibufs": "0x60211c"
+ },
+ "tables": {"0x5392d0": ["0x5566d0", "0x78"], "0x539348": "0x5617fc", "0x539358": "0x5617f4"}
+}

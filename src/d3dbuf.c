@@ -3,7 +3,7 @@
 #include "d3dbuf.h"
 #include "rdevice.h"
 
-/* FUN_004e0e10 */
+/* FUN_004e0e10 / YSF_005216b0 (Felghana: pool 0 and usage DYNAMIC | WRITEONLY folded in) */
 HRESULT d3dvbuf_create(d3dvbuf *b, IDirect3DDevice9 *dev, uint32_t fvf, uint32_t count, uint32_t stride,
                        uint32_t pool, uint32_t usage)
 {
@@ -20,7 +20,7 @@ HRESULT d3dvbuf_create(d3dvbuf *b, IDirect3DDevice9 *dev, uint32_t fvf, uint32_t
     return IDirect3DDevice9_CreateVertexBuffer(dev, count * stride, usage, fvf, (D3DPOOL)pool, &b->vb, NULL);
 }
 
-/* FUN_004e0ee0 */
+/* FUN_004e0ee0 / YSF_00521730 */
 void *d3dvbuf_lock_ring(d3dvbuf *b, uint32_t count, uint32_t *start, uint32_t off_bytes, uint32_t size_bytes)
 {
     void *p = NULL;
@@ -92,7 +92,7 @@ HRESULT d3dibuf_create(d3dibuf *b, IDirect3DDevice9 *dev, uint32_t count, uint32
     return IDirect3DDevice9_CreateIndexBuffer(dev, count * isize, usage, fmt, (D3DPOOL)pool, &b->ib, NULL);
 }
 
-/* FUN_004e0fe0: a plain lock at the caller's offset (flags 0) */
+/* FUN_004e0fe0 / YSF_0051d1a0: a plain lock at the caller's offset (flags 0) */
 void *d3dibuf_lock(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t off_bytes, uint32_t size_bytes)
 {
     void *p = NULL;
@@ -104,7 +104,7 @@ void *d3dibuf_lock(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t off_byt
     return p;
 }
 
-/* FUN_004e1030 */
+/* FUN_004e1030 / YSF_005217b0 */
 void *d3dibuf_lock_ring(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t off_bytes, uint32_t size_bytes)
 {
     void *p = NULL;
@@ -123,7 +123,7 @@ void *d3dibuf_lock_ring(d3dibuf *b, uint32_t count, uint32_t *start, uint32_t of
     return p;
 }
 
-/* FUN_004e0f50 */
+/* FUN_004e0f50 / YSF_00521790 */
 void d3dibuf_unlock(d3dibuf *b)
 {
     if (b->locked && b->ib) {
