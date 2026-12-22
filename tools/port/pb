@@ -55,7 +55,7 @@ def build(a=None):
     print(next((l for l in out.splitlines() if l.startswith("built ")), "built"))
 
 
-def runs(hook, only, frames, tag):
+def runs(hook, only, frames, tag, extra=""):
     """{scenario: (rhost.log's lines, RESULT fields, directory)}"""
     import farm
     import rhost
@@ -66,7 +66,7 @@ def runs(hook, only, frames, tag):
     if not names and not boot:
         sys.exit(f"pb: no scenario matches {only!r}")
     ns = argparse.Namespace(jobs=1, coverage_file=None, shot_at=None, shot_every=None, edition=None, frames=frames or (3000 if boot else None), hook=hook, dump_at=None, d3d=True,
-                            extra="--headless", standalone=False, funcs_file=None)
+                            extra="--headless" + extra, standalone=False, funcs_file=None)
     _, bdir = rhost.make_batch(ns, boot + (rhost.resolve_runs(names) if names else []), tag)
     farm.run_batch(bdir, EXE, 6, 3600, quiet=True)
     out = {}
@@ -82,25 +82,37 @@ def trouble(lines):
     return [l[:1500] for l in lines if re.search(r"FATAL|Unhandled|fault at|STALL|MessageBox", l)]
 
 
+def expected(n, frames):
+    """the scenario's recorded end (whole runs only)"""
+    ref = os.path.join(ROOT, "tests", "scenarios-ysf", n, "expected.json")
+    return {k: v for k, v in json.load(open(ref)).items() if k in END} if os.path.exists(ref) and not frames else {}
+
+
 def end(r):
     return " ".join(f"{k}={r.get(k)}" for k in ("status",) + END)
 
 
 def shadow(a):
     import portreg
+    a.module = [m.name for m in portreg.modules() if m.functions] if a.module == ["all"] else a.module
     mods = portreg.modules(a.module)
     if not mods or len(mods) != len(set(a.module)):
         sys.exit(f"pb: no such module among {a.module} (tools/rhost/ysf/ports)")
     if not a.no_build:
         build()
     fns = [f for m in mods for f in m.functions]
-    res = runs(",".join(f"shadow:{m.name}.*" + (f"@{a.every}" if a.every else "") for m in mods), a.only, a.frames, "pb-shadow")
+    res = runs(",".join(f"shadow:{m.name}.*" + (f"@{a.every}" if a.every else "") for m in mods), a.only, a.frames, "pb-shadow", " --stall-wall 900000")
     tot, bad = {f.name: [0, 0, 0, 0, 0, ""] for f in fns}, 0
     for n, (lines, r, d) in res.items():
         print(f"{n}: {end(r)}   {d}")
         for l in trouble(lines):
             print("  " + l)
         bad += r.get("status") not in ("ok", "exit") or bool(trouble(lines))
+        exp = expected(n, a.frames)
+        off = [k for k, v in exp.items() if str(r.get(k)) != str(v)]
+        if off:
+            print(f"  the shadowed run is not the pure run ({', '.join(off)} differ from expected.json): the bench disturbed it — report it, or a function that cannot run twice (\"no_shadow\")")
+            bad += 1
         for l in lines:
             m = re.match(r"hook-result shadow (\w+) calls=(\d+) diverge=(\d+) skipped=(\d+) compared=(\d+) results=(\d+)(.*)", l)
             if m and m[1] in tot:
@@ -139,9 +151,7 @@ def hybrid(a):
     for n, (lines, r, d) in hyb.items():
         pr = pure[n][1]
         same = r.get("status") in ("ok", "exit") and pr.get("status") == r.get("status") and all(r.get(k) == pr.get(k) for k in END)
-        ref = os.path.join(ROOT, "tests", "scenarios-ysf", n, "expected.json")
-        exp = json.load(open(ref)) if os.path.exists(ref) and not a.frames else {}
-        off = [k for k, v in exp.items() if k in END and str(pr.get(k)) != str(v)]
+        off = [k for k, v in expected(n, a.frames).items() if str(pr.get(k)) != str(v)]
         print(f"{n}: {'SAME' if same else 'DIFFERENT'}{f' — but the pure run is not expected.json ({off})' if off else ''}\n  pure   {end(pr)}\n  hybrid {end(r)}   {d}")
         for l in trouble(lines):
             print("  " + l)
@@ -163,7 +173,7 @@ def main():
     s.add_parser("build").set_defaults(f=build)
     for n, f, nargs in (("shadow", shadow, "+"), ("hybrid", hybrid, "*")):
         p = s.add_parser(n)
-        p.add_argument("module", nargs=nargs)
+        p.add_argument("module", nargs=nargs, help="ports/<module>.json" + ("; all = every module" if n == "shadow" else " (none: every module)"))
         p.add_argument("--only", help="scenarios matching this expression (boot = no input)")
         p.add_argument("--frames", type=int)
         p.add_argument("--no-build", action="store_true")

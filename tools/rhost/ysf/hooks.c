@@ -189,7 +189,7 @@ void __cdecl ysf_on_enter(void)
     const uint32_t every = h->every ? h->every : 1u << (h->compared / 32 < 24 ? h->compared / 32 : 24);
     f->cmp = !g_busy && h->run && !h->no_shadow && h->calls % every == 0;
     if (f->cmp) {
-        if (!rh_snap_anchored() || (rh_snap_dirty() > 16384 && !rh_snap_live())) { if (rh_snap_anchor()) rh_fatal("shadow: no savestate (--headless?)"); }
+        if (!rh_snap_anchored() || (rh_snap_dirty() > 1536 && !rh_snap_live())) { if (rh_snap_anchor()) rh_fatal("shadow: no savestate (--headless?)"); }
         f->pre = rh_snap_take_mem();
         if (!f->pre) { f->cmp = 0; skip(h, "no savestate room"); }
         else {
