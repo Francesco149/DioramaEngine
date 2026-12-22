@@ -39,7 +39,7 @@ fi
 if [ "$ED" = ysf ]; then   # Felghana: the core + tools/rhost/ysf/hooks.c + the port modules its registry names (ysf/ports/*.json)
     python3 "$H/ysf/portreg.py" gen "$B"
     HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace ysf/hooks rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
-              rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa)
+              rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa rh_cpu rh_glyph rh_locale)
     HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type -DDE_GAME_YSF ${RHOST_CFLAGS:-} -I"$S" -I"$H" -I"$B")
     mkdir -p "$B/o"; rm -f "$B"/o/*.o
     J=$(nproc)
