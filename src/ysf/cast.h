@@ -11,8 +11,7 @@ typedef struct ycast_refs {
     const int32_t *hidden;                /* 0x58edf8 not 0: only the enemy's bar */
 } ycast_refs;
 extern ycast_refs g_ycast;
-typedef struct ycast_calls {              /* the HUD's (area hud), the system font's */
-    void (*sys_draw)(const char *s, int32_t anchor, float x, float y, uint32_t color);   /* 0x41d26e -> 0x4122c0 (rf_sys_draw) */
+typedef struct ycast_calls {              /* the HUD's (area hud) */
     void (*gauge)(rtlvert1 *v, int32_t *n);             /* 0x41d38f -> 0x429ae0 */
     void (*quads1)(rtlvert1 *v, int32_t *n);            /* 0x41d425 -> 0x4295d0 */
     void (*quads0)(const rhud *o, rtlvert1 *v, int32_t *n);   /* 0x41d445 -> 0x428dc0 */

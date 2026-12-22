@@ -347,7 +347,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x427500` | `Color_PackAlpha_427500` | 38 | game |  | src/gxx.c, src/gxx.h |
 | `0x427540` | `Color_ModulateAlpha_427540` | 76 | game | `rgba_alpha_mul` | src/gparticle.c, src/gparticle.h |
 | `0x427590` | `Vertex48__Set_427590` | 74 | game | `seg_init` | src/gcast.c, src/gcast.h |
-| `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 | game |  | src/rmesh.c |
+| `0x427600` | `D3D_SetVertexShaderConstantF_427600` | 32 | game |  | src/rmesh.c, src/ysf/gdraw.c, src/ysf/gdraw.h |
 | `0x427620` | `rs_draw_indexed_427620` | 47 | game | `rs_draw_indexed` | src/rmesh.c, src/rmesh.h |
 | `0x427720` | `rs_frustum_sphere_427720` | 74 | game | `rs_frustum_sphere` | src/rmesh.c, src/rmesh.h |
 | `0x427770` | `D3D_SetVertexShaderConstantF_Reg2_427770` | 26 | game |  | src/ractor.c |

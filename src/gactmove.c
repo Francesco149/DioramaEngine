@@ -13,7 +13,8 @@
 #include "pacer.h"
 #include "rgoxx.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: only actor_sqrt so far (the rest with its own area) */
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF   /* Felghana: only actor_sqrt, ray_init so far (the rest with its own area) */
 static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
@@ -22,7 +23,6 @@ static void p_start(void *mot, gplayer *a, int32_t k) { mot_start(mot, a, k); } 
 static void p_step(void *mot, gplayer *a) { mot_step(mot, a); }
 gactmove_calls g_gactmove_calls = { ray_tri, p_start, p_step, p_start };
 
-static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
  * sign under the fmul) */
 static inline long double neg1(void) { long double m = -1.0L; __asm__("" : "+t"(m)); return m; }
@@ -55,7 +55,8 @@ float actor_sqrt(const float *x)
 /* FUN_00449780 (cdecl; AL): b == a by component (fucompp: NaN unequal) */
 uint8_t actor_vec3_eq(const float *a, const float *b) { return b[0] == a[0] && b[1] == a[1] && b[2] == a[2]; }
 
-/* FUN_00429160: a ray query from `from` along `dir` — its end from + dir (each sum a float), its hit at from, t FLT_MAX, no
+#endif
+/* FUN_00429160 / YSF_004121b0: a ray query from `from` along `dir` — its end from + dir (each sum a float), its hit at from, t FLT_MAX, no
  * record, mesh index −1; the vectors copied as dwords */
 gray *ray_init(gray *r, const float *from, const float *dir)
 {
@@ -74,6 +75,7 @@ gray *ray_init(gray *r, const float *from, const float *dir)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004497c0: a sphere of radius r swept from `from` along `move` — its end from + move (each sum a float), its result at
  * from, no push; the vectors copied as dwords */
 gsweep *sweep_init(gsweep *s, const float *from, const float *move, float r)

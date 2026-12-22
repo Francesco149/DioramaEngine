@@ -43,6 +43,9 @@ void rf_measure(const char *str, const rbmfont *f, float *size);                
 void rf_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, const rbmfont *f,
              float *size, int32_t screen, float scale);                                         /* FUN_0042e360 */
 
+#ifdef DE_GAME_YSF
+int markup(float *x, uint32_t *c, const uint8_t **s, uint32_t *color, const uint32_t *def);
+#endif
 extern IDirect3DBaseTexture9 **g_rf_sys_tex;   /* retail 0x578074 */
 extern const int8_t rf_sys_widths[320];       /* retail 0x52f968 */
 void rf_sys_measure(const char *str, float *size);                                             /* FUN_0042c860 */

@@ -172,6 +172,12 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   (`"call": "({ g_ysound_esp = f->in.esp; … })"`), the port computes retail's address (`ysf/sound.c` `token_out`). Whoever ports the *caller* (0x42a870) sets it there.
 - A function that calls the x87-word changers (`yaudio_init`) needs the `fnstcw` hand-back in its own row too, up the whole chain.
 - Sound: 64 slots at 0x5b6870 (as Ys VI), three streams. Pools: `gobj.c`'s table (24 pools at 0x58eb40, Ys VI's order).
+- The pools lie as in Ys VI, 0x24 apart: Felghana's block = Ys VI's + 0x34e08 (GP_MESH 0x559ee8 → 0x58ecf0, the particles 0x58ed14, GP_XX 0x58ed80). `gcast.c` keeps
+  the meshes' own pointer (`g_gcast_meshes`).
+- Areas are address ranges, not files: `cast` holds the HUD's task, the frame rate and the lantern (`src/ysf/cast.c`, `gupdate.c`). A record's callback (*by pointer*) is hooked at its entry
+  like any other function.
+- A static helper retail keeps as a function: `RF_LOCAL` in `rfont.c` (as `GI_LOCAL`), so that it gets a row and is compared by itself.
+- Git's pre-commit runs the host suite when C changed (1–2 min): give the tool call a longer timeout.
 
 ## 8. Not yours
 

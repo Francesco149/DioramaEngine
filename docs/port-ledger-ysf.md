@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**700 game functions / 197,212 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (16.17% of bytes); + 0 library functions; 699 with a row.
+**713 game functions / 202,242 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (16.59% of bytes); + 0 library functions; 712 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -95,10 +95,23 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40a4f0` | `VecElem52___VecElem52_40A4F0` | 89 | game | `stl`: `secs_free` | src/ginifile.c |
 | `0x40a550` | `gini_free_40A550` | 117 | game | `stl`: `gini_free` | src/ginifile.c |
 | `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
+| `0x411ed0` | `PoolManager4271D0__Alloc_411ED0` | 253 | game | `gdraw`: `p58ed14_alloc` | src/ysf/gdraw.c |
+| `0x411fd0` | `sub_411FD0` | 118 | game | `gdraw`: `p58ed14_free` | src/ysf/gdraw.c |
+| `0x412050` | `PoolManager427240__Remove_412050` | 96 | game | `gdraw`: `pool_any_free` | src/ysf/gdraw.c |
+| `0x4120b0` | `sub_4120B0` | 35 | game | `gdraw`: `ybillboard_at` | src/ysf/gdraw.c, src/ysf/gdraw.h |
 | `0x4120e0` | `rs_draw_indexed_4120E0` | 43 | game | `anim`: `rs_draw_indexed` | src/rmesh.c |
+| `0x412110` | `D3D_SetVertexShaderConstantF_412110` | 25 | game | `gdraw`: `yvsc_set1` | src/ysf/gdraw.c, src/ysf/gdraw.h |
+| `0x412130` | `sub_412130` | 38 | game | `gdraw`: `yfloor` | src/ysf/gdraw.c, src/ysf/gdraw.h |
 | `0x412160` | `sub_412160` | 70 | game | `collide`: `seg_init` | src/gcast.c |
+| `0x4121b0` | `ray_init_4121B0` | 183 | game | `gdraw`: `ray_init` | src/gactmove.c |
 | `0x412270` | `rs_frustum_sphere_412270` | 70 | game | `anim`: `rs_frustum_sphere` | src/rmesh.c |
+| `0x4122c0` | `rf_sys_draw_4122C0` | 1343 | game | `gdraw`: `rf_sys_draw` | src/rfont.c |
+| `0x412800` | `rf_sys_measure_412800` | 246 | game | `gdraw`: `rf_sys_measure` | src/rfont.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
+| `0x413340` | `markup_413340` | 276 | game | `gdraw`: `markup` | src/rfont.c |
+| `0x413460` | `rf_build_413460` | 1755 | game | `gdraw`: `rf_build` | src/rfont.c |
+| `0x413b40` | `rf_draw_413B40` | 331 | game | `gdraw`: `rf_draw` | src/rfont.c |
+| `0x413c90` | `rf_measure_413C90` | 331 | game | `gdraw`: `rf_measure` | src/rfont.c |
 | `0x415190` | `PoolManager__Alloc_415190` | 253 | game | `pools`: `alloc_14` | src/gobj.c |
 | `0x415290` | `sub_415290` | 118 | game | `pools`: `free_14` | src/gobj.c |
 | `0x416ff0` | `sub_416FF0` | 129 | game | `cast`: `ray_set` | src/gcast.c |

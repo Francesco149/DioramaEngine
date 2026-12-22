@@ -1,0 +1,26 @@
+{
+ "title": "two pool copies and the shared free, the ray query's set-up, the system font, the menu font's text",
+ "sources": ["rfont", "ysf/gdraw"],
+ "needs": ["gobj", "gactmove", "rsprite", "rstate"],
+ "headers": ["rfont.h", "gobj.h", "gactmove.h", "ysf/gdraw.h"],
+ "functions": {
+  "p58ed14_alloc": {"va": "0x411ed0", "args": [], "fn": "pool_alloc", "call": "pool_alloc((gpool *)0x58ed14, 0)"},
+  "p58ed14_free": {"va": "0x411fd0", "args": [], "fn": "pool_free", "call": "pool_free((gpool *)0x58ed14, (void *)f->in.edi)"},
+  "pool_any_free": {"va": "0x412050", "args": ["ecx", "edi"], "fn": "pool_free"},
+  "ybillboard_at": {"va": "0x4120b0", "args": ["eax"]},
+  "yvsc_set1": {"va": "0x412110", "args": ["s0", "edx"]},
+  "yfloor": {"va": "0x412130", "args": ["s0"], "pure": true},
+  "ray_init": {"va": "0x4121b0", "args": ["s0", "ecx", "edx"], "pops": 4},
+  "rf_sys_draw": {"va": "0x4122c0", "args": [], "nstk": 5, "call": "rf_sys_draw((const char *)f->a[0], (int32_t)f->a[1], 0, Y_ARG(float, &f->a[2]), Y_ARG(float, &f->a[3]), f->a[4], NULL)"},
+  "rf_sys_measure": {"va": "0x412800", "args": ["ecx", "esi"]},
+  "markup": {"va": "0x413340", "args": ["s0", "ecx", "edx", "edi", "s1"]},
+  "rf_build": {"va": "0x413460", "args": [], "nstk": 10, "call": "rf_build(f->a[0], (void *)f->in.eax, (const char *)f->a[1], Y_ARG(float, &f->a[2]), Y_ARG(float, &f->a[3]), f->a[4], (const rbmfont *)f->a[5], (float *)f->a[6], (int32_t)f->a[7], Y_ARG(float, &f->a[8]), (int32_t)f->a[9], 0)"},
+  "rf_draw": {"va": "0x413b40", "args": [], "nstk": 6, "call": "rf_draw((const char *)f->in.ecx, (int32_t)f->a[0], 0, Y_ARG(float, &f->a[1]), Y_ARG(float, &f->a[2]), f->a[3], (const rbmfont *)f->a[4], NULL, 1, Y_ARG(float, &f->a[5]))"},
+  "rf_measure": {"va": "0x413c90", "args": [], "nstk": 1, "call": "rf_measure((const char *)f->a[0], (const rbmfont *)0x58f688, (float *)f->in.esi)"}
+ },
+ "binds": {
+  "g_rf_sys_tex": "0x593aac"
+ },
+ "calls": {"0x411f2e": "rt_format, before the throw", "0x411f50": "rt_error: throws"},
+ "tables": {"0x52f968": "0x55a308"}
+}

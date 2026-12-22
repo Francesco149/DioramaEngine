@@ -972,3 +972,8 @@ frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
 `0x416d60` (shadow_decal) computes the context's 0.5 / size only when size ≠ 0 (Ys VI's `0x431990` always divides: inf); at 0 the field keeps what lay on the
 stack, `0x415fa0` multiplies u, v by it and drops triangles by their sign. Seen in leg-06, frames 12906–19666: colour 0x0000001e, alpha 0, so the player sees nothing; the
 D3D stream and the triangle list's bytes differ. Every run zeroes the dead stack at the entry (`dead_stack`, `base.json`): the port writes 0 there.
+
+## 93. Felghana: the first live mesh's sweep result stays in its local space
+
+`0x41cc00` / `0x41ced0`: the mesh at index 0 of the live list is swept, but its result is neither taken back to world space nor made the next end (`test ebx, ebx; jbe` past both);
+a later mesh's counts only when its push is shorter than the one before it, index 0's local one included. Right only while mesh 0 has the identity matrix.

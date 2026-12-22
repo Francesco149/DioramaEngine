@@ -14,10 +14,16 @@
 #define DEV (g_rd->dev)
 #define RF_MODE 0x41u                     /* the font's render mode (rs_select) */
 
-/* FUN_0042d990 (usercall: eax x, edi c, esi s): after a '#', an inline code — 1 when one was
+#ifdef DE_GAME_YSF
+#define RF_LOCAL                          /* the registry has a row for it */
+#else
+#define RF_LOCAL static
+#endif
+
+/* FUN_0042d990 / YSF_00413340 (usercall: eax x, edi c, esi s): after a '#', an inline code — 1 when one was
  * consumed (the caller reads on). Otherwise 0 with *c the character to handle: the one after the
  * '#' (the '#' is dropped), or the one that broke a code. */
-static int markup(float *x, uint32_t *c, const uint8_t **s, uint32_t *color, const uint32_t *def)
+RF_LOCAL int markup(float *x, uint32_t *c, const uint8_t **s, uint32_t *color, const uint32_t *def)
 {
     if (*c != '#') return 0;
     *c = *(*s)++;
@@ -49,7 +55,7 @@ static int markup(float *x, uint32_t *c, const uint8_t **s, uint32_t *color, con
 
 static const rbmglyph *glyph(const rbmfont *f, uint32_t c) { return &f->g[(int32_t)c >= 0x84 ? 9 : c - 33]; }
 
-/* FUN_0042dae0: `str` as two triangles per glyph into `out` from the top-left (x, y) − 0.5; returns
+/* FUN_0042dae0 / YSF_00413460 (Felghana: anchor_y always 0): `str` as two triangles per glyph into `out` from the top-left (x, y) − 0.5; returns
  * the triangle count, *size = the widest line's glyph advances (spaces and inline moves excluded)
  * and the lines' total height. FVF 0x144 writes screen vertices (28 bytes), anything else the
  * 24-byte layout. `screen`: map the cells to the backbuffer (0x4d9460), or fit an anchored axis
@@ -124,7 +130,7 @@ uint32_t rf_build(uint32_t fvf, void *out, const char *str, float x, float y, ui
     return tris;
 }
 
-/* FUN_0042e200: `str`'s size in font pixels, unscaled — like rf_build's, except that spaces and inline
+/* FUN_0042e200 / YSF_00413c90 (Felghana: the menu font alone, 0x58f688): `str`'s size in font pixels, unscaled — like rf_build's, except that spaces and inline
  * moves count toward a line's width here */
 void rf_measure(const char *str, const rbmfont *f, float *size)
 {
@@ -157,7 +163,7 @@ void rf_measure(const char *str, const rbmfont *f, float *size)
     if (size) { size[0] = max_w; size[1] = total_h; }
 }
 
-/* FUN_0042e360: build `str` as screen vertices in a new[] block (6 per byte + 300 spare) and draw it
+/* FUN_0042e360 / YSF_00413b40 (Felghana: on screen, no size, anchor_y 0): build `str` as screen vertices in a new[] block (6 per byte + 300 spare) and draw it
  * now; an empty string only zeroes *size */
 void rf_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, float y, uint32_t color, const rbmfont *f,
              float *size, int32_t screen, float scale)
@@ -216,7 +222,7 @@ static int sys_cell(const uint8_t **s, int *alt, uint32_t *c)
     return *alt ? (int)*c - 32 : (int)*c + 64;
 }
 
-/* FUN_0042c860: `str`'s size in the system font — the widest line's advances (a cell its width, a
+/* FUN_0042c860 / YSF_00412800: `str`'s size in the system font — the widest line's advances (a cell its width, a
  * space or tab 5); a line break adds 12 to the width instead of ending a line, the height is always
  * 12 (quirk #21) */
 void rf_sys_measure(const char *str, float *size)
@@ -238,7 +244,7 @@ void rf_sys_measure(const char *str, float *size)
     if (size) { size[0] = w; size[1] = 12.0f; }
 }
 
-/* FUN_0042c9d0: draw `str` in the system font now — two triangles per cell from the top-left (x, y) −
+/* FUN_0042c9d0 / YSF_004122c0 (Felghana: anchor_y, *size always 0; the x axis fitted unanchored too): draw `str` in the system font now — two triangles per cell from the top-left (x, y) −
  * 0.5 in VB 5 under render mode 0x41, mapped to the backbuffer (0x4d9460) or fitted on an anchored
  * axis (0x4d71e0) from the unscaled position; *size as rf_sys_measure's, except that a cell adds
  * its advance + 1 to the line. A string without a cell leaks its vertex block (quirk #21). */
@@ -263,7 +269,11 @@ void rf_sys_draw(const char *str, int32_t anchor_x, int32_t anchor_y, float x, f
             float q[4] = { pen_x, pen_y, pen_x + adv, pen_y + 12.0 };     /* x0, y0, x1, y1 */
             const float x1 = q[2], y1 = q[3];
             rs_screen_scale(2, q, 8);
+#ifdef DE_GAME_YSF
+            if (rs_aspect_x(0) != 1.0) {
+#else
             if (anchor_x && rs_aspect_x(0) != 1.0) {
+#endif
                 q[0] = (float)rs_fit_x(pen_x, anchor_x, 0);
                 q[2] = (float)rs_fit_x(x1, anchor_x, 0);
             }

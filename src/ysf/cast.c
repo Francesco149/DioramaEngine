@@ -4,6 +4,7 @@
 #include <string.h>
 #include "pacer.h"
 #include "rdevice.h"
+#include "rfont.h"
 #include "rmesh.h"
 #include "rstate.h"
 
@@ -19,12 +20,12 @@ void yfps_draw(struct drawrec *r, uint32_t arg)
     if (*g_ycast.show_fps == 1) {
         char b[16] = "FPS: ";
         snprintf(b + 5, sizeof b - 5, "%d", g_pacer->fps);          /* _itoa */
-        g_ycast_calls.sys_draw(b, 1, 0.0f, 0.0f, 0xC000FFA0u);
+        rf_sys_draw(b, 1, 0, 0.0f, 0.0f, 0xC000FFA0u, NULL);
     } else {
         char dev[100], b[16 + 100];                                 /* retail: 100 bytes, unbounded sprintf */
         rd_describe(dev);
         snprintf(b, sizeof b, "FPS: %d %s", g_pacer->fps, dev);
-        g_ycast_calls.sys_draw(b, 1, 0.0f, 0.0f, 0xC000FFA0u);
+        rf_sys_draw(b, 1, 0, 0.0f, 0.0f, 0xC000FFA0u, NULL);
     }
 }
 

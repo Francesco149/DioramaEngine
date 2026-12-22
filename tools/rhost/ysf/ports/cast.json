@@ -30,7 +30,6 @@
  },
  "calls": {"0x41d93e": "rt_format, before the throw", "0x41d960": "rt_error: throws"},
  "gates": {
-  "g_ycast_calls.sys_draw": {"site": "0x41d26e", "in": "0x41d1b0", "off": "8:0xe8", "to": "0x4122c0", "args": ["s0", "s1", "s2", "s3", "s4"]},
   "g_ycast_calls.gauge": {"site": "0x41d38f", "in": "0x41d290", "off": "8:0x1648", "to": "0x429ae0", "args": ["s0", "s1"]},
   "g_ycast_calls.quads1": {"site": "0x41d425", "in": "0x41d290", "off": "8:0x1648", "to": "0x4295d0", "args": ["s0", "esi"]},
   "g_ycast_calls.quads0": {"site": "0x41d445", "in": "0x41d290", "off": "8:0x1648", "to": "0x428dc0", "args": ["s0", "s1", "esi"]},
