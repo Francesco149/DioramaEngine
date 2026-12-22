@@ -148,7 +148,7 @@ void gqd_sound_cleanup(void)
 }
 
 #endif
-/* FUN_004edd70 (thiscall, retn 4): no handle → −1. Else the quit request (flags | 1); with the handle (still) the suspend
+/* FUN_004edd70 / YSF_00529990 (Felghana: the one thread 0x601f58) (thiscall, retn 4): no handle → −1. Else the quit request (flags | 1); with the handle (still) the suspend
  * request cleared (flags & ~2) and ResumeThread; WaitForSingleObject(ms), CloseHandle; handle, +8, +0xC zeroed; the wait's */
 DWORD gqd_thread_stop(gm_thread *t, DWORD ms)
 {
@@ -202,7 +202,8 @@ uint32_t gqd_ds_release(void)
     return r;
 }
 
-/* FUN_004eefe0 (thiscall): with the interface +4, the environment {0.0f, 1.0f} (0x4eee90); +0x50, +0x4C, +4 released (0) */
+#endif
+/* FUN_004eefe0 / YSF_0052aa40 (thiscall): with the interface +4, the environment {0.0f, 1.0f} (0x4eee90); +0x50, +0x4C, +4 released (0) */
 uint32_t gqd_eaxl_clean(gm_eaxl *x)
 {
     if (x->iface) {
@@ -225,6 +226,7 @@ uint32_t gqd_eaxl_clean(gm_eaxl *x)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004d6480 (thiscall): EAXListener's destructor — its vtable, 0x4eefe0; EAXInterface's — its vtable, +4 released (0) */
 uint32_t gqd_eaxl_dtor(gm_eaxl *x)
 {

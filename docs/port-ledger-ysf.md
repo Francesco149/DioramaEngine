@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**467 game functions / 139,189 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (11.41% of bytes); + 0 library functions; 467 with a row.
+**503 game functions / 146,073 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (11.98% of bytes); + 0 library functions; 503 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -228,6 +228,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5141a0` | `rs_clear_5141A0` | 56 | game | `xform`: `rs_clear` | src/rscene.c |
 | `0x5141e0` | `sub_5141E0` | 420 | game | `d3dcore`: `rd_gamma` | src/rdevice.c |
 | `0x514390` | `Lock_4D4980__Init_514390` | 10 | game | `d3dcore`: `dc_groups_free` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x514410` | `sub_514410` | 186 | game | `audio`: `vol_db` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5155d0` | `sub_5155D0` | 82 | game | `audio`: `ychan_fade` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515630` | `sub_515630` | 76 | game | `audio`: `ychan_set` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515680` | `sub_515680` | 73 | game | `audio`: `ychan_apply` | src/ysf/audio.c, src/ysf/audio.h |
 | `0x516800` | `nnk_hash_516800` | 68 | game | `nnk`: `nnk_hash` | src/nnk.c |
 | `0x5168e0` | `nnk_load_index_5168E0` | 459 | game | `nnk`: `nnk_load_index` | src/nnk.c |
 | `0x516ab0` | `sub_516AB0` | 13 | game | `nnk`: `nnk_cmp_hash` | src/nnk.c |
@@ -450,6 +454,38 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x529570` | `rs_load_shaders_529570` | 802 | game | `d3dcore`: `rs_load_shaders` | src/rshader.c |
 | `0x5298a0` | `rs_release_shaders_5298A0` | 167 | game | `d3dcore`: `rs_release_shaders` | src/rshader.c |
 | `0x529950` | `sub_529950` | 62 | game | `d3dcore`: `dc_thread_start` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x529990` | `gqd_thread_stop_529990` | 116 | game | `ogg`: `gqd_thread_stop` | src/gquitdev.c |
+| `0x529a30` | `sub_529A30` | 150 | game | `ogg`: `ystream_init` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529ad0` | `sub_529AD0` | 123 | game | `ogg`: `ystream_free` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529b50` | `SoundStream__vf0` | 30 | game | `ogg`: `ystream_del` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529b70` | `SoundStream_OggVorbis__vf20` | 6 | game | `ogg`: `yogg_ext` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529b80` | `gam_vorbis_load_529B80` | 468 | game | `ogg`: `vorbis_load` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529d70` | `Forward_529D70` | 24 | game | `ogg`: `yogg_cb_seek` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529db0` | `sub_529DB0` | 100 | game | `ogg`: `yogg_init` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529e20` | `SoundStream_OggVorbis__vf0` | 31 | game | `ogg`: `yogg_del` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529e40` | `sub_529E40` | 92 | game | `ogg`: `yogg_free` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529ea0` | `ga_ogg_tag_529EA0` | 156 | game | `ogg`: `yogg_tag` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529f40` | `SoundStream_OggVorbis__vf4` | 877 | game | `ogg`: `yogg_open` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a2b0` | `SoundStream_OggVorbis__vf1C` | 17 | game | `ogg`: `yogg_volume` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a2d0` | `ga_ogg_close_52A2D0` | 131 | game | `ogg`: `yogg_close` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a360` | `ga_ogg_decode_52A360` | 112 | game | `ogg`: `yogg_decode` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a3d0` | `ga_ogg_play_52A3D0` | 39 | game | `ogg`: `yogg_play` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a400` | `ga_ogg_stop_52A400` | 24 | game | `ogg`: `yogg_stop` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a420` | `ga_ogg_resume_52A420` | 37 | game | `ogg`: `yogg_resume` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a450` | `ga_ogg_refill_52A450` | 700 | game | `ogg`: `yogg_refill` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52a710` | `eax_probe_52A710` | 490 | game | `ogg`: `eax_probe` | src/geax.c |
+| `0x52a900` | `eaxl_support_52A900` | 93 | game | `ogg`: `eaxl_support` | src/geax.c |
+| `0x52a960` | `eaxl_census_52A960` | 60 | game | `ogg`: `eaxl_census` | src/geax.c |
+| `0x52a9a0` | `sub_52A9A0` | 156 | game | `ogg`: `eaxl_new` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52aa40` | `EAXListener__vf4` | 93 | game | `ogg`: `gqd_eaxl_clean` | src/gquitdev.c |
+| `0x52aaa0` | `eaxl_env_52AAA0` | 159 | game | `ogg`: `eaxl_env` | src/geax.c |
+| `0x52ab40` | `gs_eax_query_52AB40` | 89 | game | `ogg`: `eax_query` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52aba0` | `gs_riff_find_52ABA0` | 212 | game | `ogg`: `gs_riff_find` | src/gsound.c |
+| `0x52ac80` | `sub_52AC80` | 249 | game | `ogg`: `wave_load` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52ad80` | `gs_wave_upload_52AD80` | 203 | game | `ogg`: `wave_upload` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x52ae50` | `rs_resolve_52AE50` | 161 | game | `drawlist`: `rs_resolve` | src/rflush.c |
+| `0x52af00` | `rs_resolve_flush_52AF00` | 1157 | game | `drawlist`: `rs_resolve_flush` | src/rflush.c |
+| `0x52b3a0` | `sub_52B3A0` | 112 | game | `ogg`: `trilist_alloc` | src/gboot.c |
 | `0x52b410` | `mdl_dds_free_52B410` | 95 | game | `model2`: `mdl_dds_free` | src/gmodel.c |
 | `0x52b470` | `mdl_dds_load_52B470` | 204 | game | `model2`: `mdl_dds_load` | src/gmodel.c |
 | `0x52b540` | `mdl_dds_parse_52B540` | 737 | game | `model2`: `mdl_dds_parse` | src/gmodel.c |

@@ -962,3 +962,7 @@ frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
 
 `0x50e4c0`: when a cue was played before, the new cue's effect is started twice (once in the branch that stopped the old one, once
   after it). `0x50f880`: a failed `data_us` mount writes its error text and goes on (every other failure returns).
+
+## 91. Felghana: the Ogg refill, a failed Lock
+
+`0x52a450`: when the buffer's second Lock fails too, the stream is silenced and stopped, but `busy` (+0x2e) stays 1 and the half is not marked refilled.

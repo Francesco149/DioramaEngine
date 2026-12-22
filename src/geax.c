@@ -26,7 +26,7 @@ RETAIL_STATIC(0x531350, const float, s_reverb_mix, [1]) = { 0.2f };
 #define QI(p, iid, out) ((IUnknown *)(void *)(p))->lpVtbl->QueryInterface((IUnknown *)(void *)(p), (iid), (void **)(out))
 #define REL(p) ((IUnknown *)(void *)(p))->lpVtbl->Release((IUnknown *)(void *)(p))
 
-/* FUN_004eeb10 (cdecl; /GS): a static 3D buffer (DSBUFFERDESC 0x24 bytes, flags 0x12 = CTRL3D | STATIC, 2 · rate bytes;
+/* FUN_004eeb10 / YSF_0052a710 (cdecl; /GS): a static 3D buffer (DSBUFFERDESC 0x24 bytes, flags 0x12 = CTRL3D | STATIC, 2 · rate bytes;
  * the format PCM mono at `rate`, bits (a word: shr 3 for the block, movzx · rate for the bytes per second), cbSize 0x12 —
  * retail's literal) made on `ds`; failed: its HRESULT. Then *level 0 and, in turn, its IDirectSound3DBuffer into *b3d, the
  * 3D buffer's IKsPropertySet into *ps and EAX 2.0's listener set (0x53b118) id 1 supported (both get and set bits): *level
@@ -82,7 +82,7 @@ int32_t eaxl_init(gm_eaxl *x, IDirectSound8 *ds, uint32_t rate, uint32_t bits)
     return eaxl_census(x);                                            /* 0x4eee7a */
 }
 
-/* FUN_004eee00 (thiscall): +8 cleared; no EAX level: E_FAIL; else each of the 16 ids (.rdata 0x539598) asked in turn (a
+/* FUN_004eee00 / YSF_0052a960 (thiscall): +8 cleared; no EAX level: E_FAIL; else each of the 16 ids (.rdata 0x539598) asked in turn (a
  * negative answer ends it with that; the support test itself always answers 0) */
 int32_t eaxl_census(gm_eaxl *x)
 {
@@ -95,7 +95,7 @@ int32_t eaxl_census(gm_eaxl *x)
     return 0;
 }
 
-/* FUN_004eed90 (thiscall, retn 4): the level 0x100 (EAX 1.0) asks EAX 2.0's LISTENER set (0x53b118) with id 0, any other
+/* FUN_004eed90 / YSF_0052a900 (thiscall, retn 4): the level 0x100 (EAX 1.0) asks EAX 2.0's LISTENER set (0x53b118) with id 0, any other
  * level the buffer set (0x53b128) with `id` (retail's order: `jne` past the 0x53b118 / 0 pair); supported for both get and
  * set: +8 |= 1 << id (shl by cl). The support out is the argument's own slot, zeroed first. Returns 0 */
 int32_t eaxl_support(gm_eaxl *x, uint32_t id)
@@ -110,7 +110,7 @@ int32_t eaxl_support(gm_eaxl *x, uint32_t id)
     return 0;
 }
 
-/* FUN_004eee90 (thiscall, retn 4): with a property set (+4): env's two dwords into +0x44 / +0x48; the level 0x100: EAX 1.0
+/* FUN_004eee90 / YSF_0052aaa0 (thiscall, retn 4): with a property set (+4): env's two dwords into +0x44 / +0x48; the level 0x100: EAX 1.0
  * reverb's property 1 = +0x44 (4 bytes) then property 2 = 0.2f (.rdata 0x531350, through the argument's slot); else EAX
  * 2.0 listener's 11 = +0x44 then 9 = 125. No instance data. Returns the last Set's HRESULT; no property set: 0 */
 int32_t eaxl_env(gm_eaxl *x, const float *env)

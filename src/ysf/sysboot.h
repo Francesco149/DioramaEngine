@@ -5,6 +5,7 @@
 #include "gboot.h"
 #include "gdamage.h"
 #include "gengine.h"
+#include "gminit.h"
 
 typedef struct ysys_refs {
     gpad_fx *pad_fx;                      /* 0x601af0 [6] the rumble cues */
@@ -13,7 +14,7 @@ typedef struct ysys_refs {
     const double *aspect_x;               /* 0x596150 the backbuffer's width against 4:3 */
     void **listener, **ds;                /* 0x5b89c0 IDirectSound3DListener, 0x5b89c4 IDirectSound8 */
     void **scratch[2];                    /* 0x5bdc58, 0x5bdc54 (freed in that order) */
-    void *eaxl;                           /* 0x601f88 the EAX listener */
+    gm_eaxl *eaxl;                        /* 0x601f88 the EAX listener */
     int32_t *vs;                          /* 0x59539c the vertex shader set last (−1) */
     void **d3d_dev, **d3d;                /* 0x5960fc, 0x596100 */
     void *vfs;                            /* 0x601da8 */
@@ -36,7 +37,7 @@ typedef struct ysys_calls {
     int32_t (*audio_init)(void *cfg, uint32_t bgm_aff);                            /* 0x50faf1 → 0x5147e0 */
     void (*view_defaults)(void);                                                   /* 0x50fb9a → 0x509190 */
     void (*audio_quit)(void);                                                      /* 0x50fbe1 → 0x5148a0 */
-    void (*eax_clean)(void *x);                                                    /* 0x50fbeb → 0x52aa40 */
+    uint32_t (*eax_clean)(gm_eaxl *x);                                               /* 0x50fbeb → 0x52aa40 */
     BOOL (WINAPI *vfree)(LPVOID p, SIZE_T n, DWORD type);                          /* 0x50fcb2 */
     MMRESULT (WINAPI *time_end)(UINT period);                                      /* 0x50fcd6 */
     HANDLE (WINAPI *heap_new)(DWORD fl, SIZE_T n, SIZE_T max);                     /* 0x50fdac */

@@ -1,7 +1,7 @@
 {
  "title": "DirectInput: the poll, the devices, the config; the engine's start-up, teardown and system pieces (core/system.cpp)",
  "sources": ["rinput", "gquitdev", "ysf/sysboot"],
- "headers": ["rinput.h", "gboot.h", "gquitdev.h", "system.h", "ysf/sysboot.h", "ysf/stl.h", "ginifile.h"],
+ "headers": ["rinput.h", "gboot.h", "gquitdev.h", "system.h", "ysf/sysboot.h", "ysf/stl.h", "ginifile.h", "geax.h"],
  "functions": {
   "input_config": {"va": "0x50d8d0", "args": ["s0"], "call": "input_config((const gb_incfg *)f->a[0], 0, *(HWND *)0x5b67c8)"},
   "stick_deadzone": {"va": "0x50d970", "args": ["s0"]},
@@ -38,7 +38,7 @@
   "window_origin": {"va": "0x50efb0", "args": ["edx"]},
   "os_identify": {"va": "0x50f080", "args": []},
   "system_startup": {"va": "0x50f670", "args": [], "call": "system_startup(0xa00000)", "not_results": {"ebx": "not touched: the caller's own (0x5328c5 / the bytes after the throw misread)"}},
-  "subsys_start": {"va": "0x50f880", "args": ["s0", "s1"], "no_shadow": "mounts the archives, makes the device, DirectInput, DirectSound, the sound thread: the hybrid proves it"},
+  "subsys_start": {"va": "0x50f880", "args": ["s0", "s1"], "no_shadow": "mounts the archives, makes the device, DirectInput, DirectSound, the sound thread: the hybrid proves it", "call": "({ uint16_t cw; int32_t r = subsys_start((const ge_startup *)f->a[0], (char *)f->a[1]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); r; })", "note": "wuvorbis sets the x87 control word and retail leaves it so; the stub would put back the one at the entry"},
   "subsys_stop": {"va": "0x50fbe0", "args": [], "no_shadow": "the teardown of all of it: the hybrid proves it"},
   "frame_quantum": {"va": "0x50fce0", "args": ["s0"]},
   "new_handler": {"va": "0x50fd40", "args": ["s0"], "no_shadow": "throws"},
@@ -169,15 +169,15 @@
   "g_system_calls.module": "iat:GetModuleFileNameA",
   "g_system_calls.disk_exe": "iat:GetDiskFreeSpaceA",
   "g_system_calls.drive": "iat:GetDriveTypeA",
-  "g_system_calls.valloc": "iat:VirtualAlloc"
+  "g_system_calls.valloc": "iat:VirtualAlloc",
+  "g_ysys_calls.eax_clean": "port:gqd_eaxl_clean"
  },
  "needs": ["rgoxx"],
  "gates": {
   "g_ysys_calls.ds_init": {"site": "0x50fabf", "in": "0x50f880", "off": "0x1c", "to": "0x5159c0", "args": ["edi"]},
   "g_ysys_calls.audio_init": {"site": "0x50faf1", "in": "0x50f880", "off": "0x1c", "to": "0x5147e0", "args": ["s0", "s1"]},
   "g_ysys_calls.view_defaults": {"site": "0x50fb9a", "in": "0x50f880", "off": "0x1c", "to": "0x509190", "args": []},
-  "g_ysys_calls.audio_quit": {"site": "0x50fbe1", "in": "0x50fbe0", "off": "0x4", "to": "0x5148a0", "args": []},
-  "g_ysys_calls.eax_clean": {"site": "0x50fbeb", "in": "0x50fbe0", "off": "0x4", "to": "0x52aa40", "args": ["ecx"]}
+  "g_ysys_calls.audio_quit": {"site": "0x50fbe1", "in": "0x50fbe0", "off": "0x4", "to": "0x5148a0", "args": []}
  },
  "tables": {
   "0x538c28": ["0x560a40", "0x8"],
@@ -192,5 +192,6 @@
   "0x50dab5": "floorf: the double floor of a float, exact",
   "0x50f6ce": "an error's text; the throw follows",
   "0x50f83a": "an error's text; the throw follows"
- }
+ },
+ "init": ["g_gquitdev_calls.ec_env = (void (*)(gm_eaxl *, const float *))eaxl_env;"]
 }

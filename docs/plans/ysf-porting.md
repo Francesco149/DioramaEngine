@@ -152,6 +152,13 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   D3D hash showed it). Bind `iat:`; an array member takes an `init` loop.
 - Several `--hook` arguments: only the last counts. One, comma-separated: `--hook replace:model.*,replace:mdl_dds_free` (`module.*` or a bare function name).
 - A new caller of a gated function: when the callee is ported, call it directly under `DE_GAME_YSF` and mark the member `own`; `port:` fails to compile when the two prototypes' types differ.
+- **The x87 control word is a result no row names:** the stub puts back the entry's (fnsave / frstor). A function that changes it for good (`vorbis_load`: wuvorbis; what
+  calls it) gives floats one ulp off in *later, retail* code: shadow clean, hybrid different in `state_sem` only. Hand it back in the `call`: `ogg.json`, `vorbis_load`.
+- An entry that is a bare `jmp rel32` (0x529d60: fread) cannot be hooked (`another patch sits on the entry (e9)`): no row, bind its address.
+- `__CIpow` / `__CIlog10` take the x87 stack: `ysf/audio.c` `ci_pow`, `ci_log10` call retail's through a bound address.
+- A header next to your file wins over `src/`'s of the same name (`src/ysf/system.h` hid `system.h`): name `src/ysf/` files unlike any in `src/`.
+- A pointer to a function pointer as a struct member: typedef the function type (`yo_open_fn **open`); a struct inside a refs struct: `"own"` + `init`.
+- The sound thread's functions ran under shadow without trouble (`yogg_refill`, 1.2 M calls): only loaders, thread ends and device makers are `no_shadow`.
 
 ## 8. Not yours
 

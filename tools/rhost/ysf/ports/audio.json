@@ -1,0 +1,23 @@
+{
+ "title": "the volumes, the channels",
+ "sources": ["ysf/audio"],
+ "headers": ["ysf/audio.h"],
+ "functions": {
+  "vol_db": {"va": "0x514410", "args": ["s0", "s1"], "pure": true},
+  "ychan_set": {"va": "0x515630", "args": ["eax", "edi"]},
+  "ychan_fade": {"va": "0x5155d0", "args": ["esi"]},
+  "ychan_apply": {"va": "0x515680", "args": ["esi"]}
+ },
+ "binds": {
+  "g_yaudio.vol_bgm": "0x57c7cc",
+  "g_yaudio.vol_se": "0x57c7d0",
+  "g_yaudio.ci_pow": "0x545730",
+  "g_yaudio.ci_log10": "0x545090"
+ },
+ "calls": {
+  "0x515655": "the buffer's SetVolume (+0x3c)",
+  "0x515676": "the buffer's SetVolume (+0x3c)",
+  "0x5156a1": "the buffer's SetVolume (+0x3c)",
+  "0x5156c4": "the buffer's SetVolume (+0x3c)"
+ }
+}

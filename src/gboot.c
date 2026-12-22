@@ -891,11 +891,9 @@ void mem_trim(void)
     g_gboot_calls.mem_touch(v >> 12);                                           /* 0x4cfcd6 */
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004f12e0: the list's vertex block (new[] of 24 × n bytes) and its capacity n / 3 triangles */
+/* FUN_004f12e0 / YSF_0052b3a0 (EDI l, ESI n; the block's size saturated: no caller comes near): the list's vertex block (new[] of 24 × n bytes) and its capacity n / 3 triangles */
 void trilist_alloc(rtrilist *l, uint32_t n)
 {
     l->verts = g_sys.new_arr(24u * n);
     l->cap = n / 3u;
 }
-#endif

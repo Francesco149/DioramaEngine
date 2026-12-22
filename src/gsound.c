@@ -13,6 +13,7 @@
 #define GS_E_FAIL ((HRESULT)0x80004005L)
 #define GS_DSERR_BUFFERLOST ((HRESULT)0x88780096L)
 
+#ifndef DE_GAME_YSF   /* Felghana: the chunk walk only; the rest is src/ysf/ogg.c, src/ysf/audio.c */
 static gs_effect *s_effects;
 static uint8_t s_play_effect, s_reverb, s_soft_only, s_hw_static_only;
 static gs_bank *s_banks;
@@ -362,7 +363,8 @@ int32_t gs_wave_load(gs_wave *w, const char *path)
     return ok ? 0 : GS_E_FAIL;
 }
 
-/* FUN_004ef040: walk a "RIFF"…"WAVE" image's chunks (each even-padded; up to the RIFF size + 8, unsigned, 32-bit
+#endif
+/* FUN_004ef040 / YSF_0052aba0: walk a "RIFF"…"WAVE" image's chunks (each even-padded; up to the RIFF size + 8, unsigned, 32-bit
  * wrapping) for the first "fmt " (≥ 14 bytes, else fail) and the first "data" (pointer + size); each NULL out is
  * skipped. Success (1) once all requested are found — the requested ones' current values decide, as retail tests
  * them; else 0 (the outs zeroed first). */
@@ -409,6 +411,7 @@ uint8_t gs_riff_find(const uint8_t *p, const uint8_t **fmt, const uint8_t **data
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004ef230: delete[] the file block */
 void gs_wave_free(gs_wave *w)
 {
@@ -452,3 +455,4 @@ HRESULT snd_listener(const float *pos, float yaw)
     *g_gs_listener.commit = 1;
     return hr;
 }
+#endif
