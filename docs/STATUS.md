@@ -15,11 +15,15 @@
 become the corpus the hybrid (and later the standalone) is gated on.
 
 **State** (narrative: `PROGRESS.md`). **Ys VI:** the campaign is played to the ending by agents (legs 1–19). **Standalone**
-(`docs/plans/standalone.md`): ready, the product runs live; `corpus --check --standalone` **112/112 PASS + PROVEN** on the farm
-(2026-12-22, db0527c); the farm (ampere, wine) gives the Windows box's own hashes on every scenario (`docs/findings/headless-devices.md` §5), so
-the box is needed for real-device samples and new recordings only. Coverage counts game functions only: **88.78%** of game bytes.
+(`docs/plans/standalone.md`): ready, the product runs live; since 2026-12-22 every play runs under a normal installation's settings
+(`tools/rhost/ys6_win.ini`), re-recorded: `corpus --check` and `--check --standalone` **132/132 PASS** on the farm. The farm (ampere, wine) gives the
+Windows box's own hashes on every scenario (`docs/findings/headless-devices.md` §5), so the box is needed for real-device samples and new
+recordings only. Coverage counts game functions only: **88.78%** of game bytes.
 **Felghana** (`docs/plans/felghana.md`): F0–F1, F3 done, F4 under way: areas ported side by side (`docs/plans/ysf-porting.md`; count in STATUS),
-legs 1–5 and the menu scenarios filed (`docs/game-ysf/README.md` §Handover), the farm = the box.
+legs 1–7 (next: Chester 1) and the menu scenarios filed (`docs/game-ysf/README.md` §Handover), the farm = the box. After every merge: the hybrid of all
+ported functions on **all** filed scenarios; a new leg finds what the older ones cannot (quirk 92, leg-06).
+**Release gate:** the record in `tools/ci/standalone_gate.json` goes stale with every merge that touches `src/`, `tools/rhost/`, `tests/scenarios/`: record it once
+a day, just before the nightly is due (> 24 h after the last; `rhost.py corpus --check --standalone --target farm`, ~22 min), commit it alone.
 
 ## Open, ranked
 1. Never-run ported game fns: 114 (14.1 KB), **none open**: each has its proof in `docs/findings/unreached.md` (data side: `tools/formats/reach.py --check`).
