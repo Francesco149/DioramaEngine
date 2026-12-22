@@ -18,7 +18,7 @@ float *g_glow = s_glow;
 /* the cover-map path: c3.z non-zero as a dword (-0.0 counts) */
 static int cover(void) { return g_scene->c3[2] != 0; }
 
-/* FUN_004d9e80: c36 = world^T (cover path), c28 = (world x view)^T, c24 = (world x view x proj)^T */
+/* FUN_004d9e80 / YSF_0051a8b0: c36 = world^T (cover path), c28 = (world x view)^T, c24 = (world x view x proj)^T */
 HRESULT rs_upload_world(const D3DMATRIX *world)
 {
     D3DXMATRIX t, m, wv;
@@ -34,7 +34,7 @@ HRESULT rs_upload_world(const D3DMATRIX *world)
     return VSC(24, &t, 4);
 }
 
-/* FUN_004da020: light terms 4 and 2 into the world's object space, normalized: c19 (w forced to 1)
+/* FUN_004da020 / YSF_0051a970: light terms 4 and 2 into the world's object space, normalized: c19 (w forced to 1)
  * and c22. The normalizes run in place, as retail's. A singular / NaN world: D3DXMatrixInverse returns
  * NULL and leaves `inv` unwritten — retail transforms its stack garbage (engine quirk #71; rhost's
  * uninit-fix zeroes retail's local in every run): the port's starts zeroed. */
@@ -53,7 +53,7 @@ HRESULT rs_upload_lights(const D3DMATRIX *world)
     return VSC(22, &b, 1);
 }
 
-/* FUN_004da0c0: light term 4 as it is (world space: skinned models), normalized, w forced to 1 → c19 */
+/* FUN_004da0c0 / YSF_0051aa10: light term 4 as it is (world space: skinned models), normalized, w forced to 1 → c19 */
 HRESULT rs_upload_light_world(void)
 {
     D3DXVECTOR4 a;
@@ -148,7 +148,7 @@ uint32_t rs_material_shader(uint32_t id)
     return id;
 }
 
-/* FUN_004d8fc0: c23 = the glow of strength s — zero for 0 (any sign; integer zeros), else a fixed orange
+/* FUN_004d8fc0 / YSF_0051aa50: c23 = the glow of strength s — zero for 0 (any sign; integer zeros), else a fixed orange
  * (0.2098, 0.1078, 0.0373) × s with alpha s / 2, s above 1 first lowered by 0.65 (as a float) */
 HRESULT rs_upload_glow(float s)
 {

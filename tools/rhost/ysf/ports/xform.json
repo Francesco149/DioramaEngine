@@ -1,0 +1,54 @@
+{
+ "title": "the renderer's set-up, buffers, scene state and per-draw constants (scenegraph/renderer.cpp)",
+ "sources": ["rxform", "rscene", "gdevice", "ysf/xform"],
+ "needs": ["ysf/later"],
+ "headers": ["rxform.h", "rscene.h", "rview.h", "rflush.h", "rmesh.h", "rsprite.h", "gdevice.h", "ysf/xform.h"],
+ "functions": {
+  "view_vp_matrix": {"va": "0x509710", "args": [], "ret": "void"},
+  "rs_clear": {"va": "0x5141a0", "args": [], "nstk": 1, "call": "Y_RET(int32_t, rs_clear(f->a[0], 0xff000000u, 0))"},
+  "rs_lights_upload": {"va": "0x51a6a0", "args": []},
+  "rs_upload_world": {"va": "0x51a8b0", "args": ["eax"], "ret": "void"},
+  "rs_upload_lights": {"va": "0x51a970", "args": ["eax"], "ret": "void"},
+  "rs_upload_light_world": {"va": "0x51aa10", "args": [], "ret": "void"},
+  "rs_upload_glow": {"va": "0x51aa50", "args": ["s0"], "ret": "void"},
+  "xf_renderer_init": {"va": "0x51aaf0", "args": ["eax"]},
+  "xf_lists_free": {"va": "0x51b9f0", "args": []},
+  "rs_buffers_create": {"va": "0x51ba50", "args": []},
+  "rs_buffers_release": {"va": "0x51c1d0", "args": []},
+  "rs_scene_reset": {"va": "0x51c4b0", "args": []},
+  "rs_lights_reset": {"va": "0x51c550", "args": []},
+  "rs_screen_scales": {"va": "0x51c6a0", "args": []},
+  "xf_snap": {"va": "0x51c790", "args": ["esi"]}
+ },
+ "binds": {
+  "g_glow": "0x590ed0",
+  "g_vs_c0": "0x590d60",
+  "g_rd_fogvs": "0x590d70",
+  "g_scene": "0x605b30",
+  "g_rspecial": "0x5bda40",
+  "g_rplights": "0x605ab0",
+  "g_rplights_vs": "0x6067a8",
+  "g_rs_overlay_vp": "0x57c744",
+  "g_rbatch": "0x5b8a3c",
+  "g_rquads": "0x6021b0",
+  "g_rmatfx": "0x5b8a30",
+  "g_rscreen": "0x591000",
+  "g_rscreen_on": "0x5bdb58",
+  "g_view": "0x601060",
+  "g_lens": "0x5b62f4",
+  "g_xform.overlay_vp": "0x57c744",
+  "g_xform.half_vp": "0x57c75c"
+ },
+ "gates": {
+  "g_xform_calls.tri_alloc": {"site": "0x51b9a4", "in": "0x51aaf0", "off": "0x94", "to": "0x52b3a0", "args": ["esi", "edi"]}
+ },
+ "calls": {
+  "0x51c17c": "the error text of a failed creation (rterror.c)",
+  "0x51c19e": "the exception's text; the throw follows"
+ },
+ "tables": {
+  "0x5697a8": "0x590d60",
+  "0x539074": ["0x5615c4", "0x16", "eleven lists in Felghana"],
+  "0x53916c": "0x561654"
+ }
+}

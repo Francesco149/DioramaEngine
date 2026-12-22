@@ -24,6 +24,7 @@
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF   /* Felghana: only the buffers and the screen scales, until the areas of the rest are ported */
 static uint8_t s_windowed;
 static HWND s_hwnd;
 /* the port's own build: app.c points windowed / hwnd at its g_windowed / g_hwnd (app_main); rhost at retail's */
@@ -72,6 +73,8 @@ void gd_reset(void)
     *g_gframe.yield = 1;
 }
 
+#endif
+
 /* .rdata 0x53916c [24]: index buffer 3's six triangles (a fan of quads around vertex 0) */
 RETAIL_STATIC(0x53916c, const uint16_t, s_ib3, [24]) = { 0, 1, 2, 4, 3, 1, 0, 5, 6, 8, 7, 5, 0, 9, 10, 12, 11, 9, 0, 13, 14, 16, 15, 13 };
 
@@ -79,10 +82,15 @@ static _Noreturn void buffers_throw(int32_t hr, const char *what)
 {
     char msg[300];
     rt_format(msg, 0x12c, hr, what, 0);                                /* 0x4daa12 → 0x4c3f70 */
-    rt_throw(526, ".\\scenegraph\\renderer.cpp", msg);                 /* 0x4daa33 → 0x4c4420, 0x4daa54 _CxxThrowException */
+#ifdef DE_GAME_YSF
+#define BUFFERS_LINE 661
+#else
+#define BUFFERS_LINE 526
+#endif
+    rt_throw(BUFFERS_LINE, ".\\scenegraph\\renderer.cpp", msg);                 /* 0x4daa33 → 0x4c4420, 0x4daa54 _CxxThrowException */
 }
 
-/* FUN_004da4b0: the 8 fixed vertex buffers (D3DUSAGE_DYNAMIC | WRITEONLY, the default pool); index buffer 0 (dynamic, its
+/* FUN_004da4b0 / YSF_0051ba50: the 8 fixed vertex buffers (D3DUSAGE_DYNAMIC | WRITEONLY, the default pool); index buffer 0 (dynamic, its
  * result unchecked), 1 (0..2047), 2 (512 quads' two triangles each), 3 (s_ib3) managed and write-only; the backbuffer and
  * the Z buffer (rspecial overlay_rt / overlay_ds); two Z surfaces at the power-of-two size and half of it (0x5e2794 /
  * 0x5e2798), two render-target textures (0x5e27a4 / 0x5e27a8) the same sizes and their level-0 surfaces (0x5e278c /
@@ -160,7 +168,7 @@ int32_t rs_buffers_create(void)
     return r;
 }
 
-/* FUN_004daa60: index buffers 1, 2, 3, 0, vertex buffers 7..0 released; the scene's layers reset (0x4d9110); the six
+/* FUN_004daa60 / YSF_0051c1d0: index buffers 1, 2, 3, 0, vertex buffers 7..0 released; the scene's layers reset (0x4d9110); the six
  * surfaces 0x5e278c.. and the four textures 0x5e27a4.. released and cleared */
 void rs_buffers_release(void)
 {
@@ -187,6 +195,7 @@ void rs_buffers_release(void)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* ---------------------------------------------------------------- the cache's default-pool textures */
 
 /* FUN_004dbd60: the cache made — list 0 then 1, each record first to last (`last` re-read): a texture record's lost
@@ -379,7 +388,9 @@ HRESULT rd_reset(uint8_t windowed)
 
 /* ---------------------------------------------------------------- the screen */
 
-/* FUN_004d9210: the backbuffer over 640 × 480 (g_rscreen sx / sy) and back (isx / isy, divided last); not 640 × 480
+#endif
+
+/* FUN_004d9210 / YSF_0051c6a0: the backbuffer over 640 × 480 (g_rscreen sx / sy) and back (isx / isy, divided last); not 640 × 480
  * (0x5e2898: 0 stored first when the width is 640); the sizes' next powers of two as floats (g_scene unk_3c0 / unk_3c4) */
 void rs_screen_scales(void)
 {
@@ -399,11 +410,11 @@ void rs_screen_scales(void)
     g_rscreen->isy = f32(480.0L / fh);
 }
 
-/* FUN_004c5140: the viewport matrix m840 from the frame's viewport: x · w/2 + X + w/2, y · −h/2 + Y + h/2, z · (MaxZ −
+/* FUN_004c5140 / YSF_00509710: the viewport matrix m840 from the frame's viewport: x · w/2 + X + w/2, y · −h/2 + Y + h/2, z · (MaxZ −
  * MinZ) + MinZ (w/2, h/2 stored as floats first). EAX vp.Y */
 int32_t view_vp_matrix(void)
 {
-    const D3DVIEWPORT9 *vp = &g_view->vp;                              /* 0x5da648 */
+    const D3DVIEWPORT9 *vp = &g_lens->vp;                              /* 0x5da648 */
     D3DMATRIX *m = &g_view->m840;                                      /* 0x5da840 */
     const float hw = f32((long double)vp->Width * 0.5L);               /* .rdata 0x52dab8 (double) */
     const float hh = f32(0.5L * (long double)vp->Height);

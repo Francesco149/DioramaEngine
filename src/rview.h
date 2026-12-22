@@ -7,6 +7,7 @@
 #include <d3d9.h>
 
 typedef struct rview {                    /* retail 0x5da630 */
+#ifndef DE_GAME_YSF
     float zfar2, znear2;                  /* 0x5da630 the second projection's clip range */
     float dist;                           /* 0x5da638 |at − eye| (0x4c6150) */
     float range;                          /* 0x5da63c zfar − znear (0x4c5100) */
@@ -16,7 +17,11 @@ typedef struct rview {                    /* retail 0x5da630 */
     float unk_664;                        /* 0x5da664 0.4 · sin(the camera update's second argument) */
     float unk_668;                        /* 0x5da668 fovy · 0.7778 */
     float fovy, aspect;                   /* 0x5da66c */
+#else                                     /* 0x601060: proj .. viewproj2_t, then dir; the lens is a block of its own */
+#endif
+#ifndef DE_GAME_YSF
     float dir[3];                         /* 0x5da674 at − eye, normalized (unless its length is 0) */
+#endif
     D3DMATRIX proj;                       /* 0x5da680 D3DXMatrixPerspectiveFovLH */
     D3DMATRIX view;                       /* 0x5da6c0 D3DXMatrixLookAtLH(eye, at, up) */
     D3DMATRIX viewproj;                   /* 0x5da700 */
@@ -33,6 +38,9 @@ typedef struct rview {                    /* retail 0x5da630 */
     D3DMATRIX viewproj2;                  /* 0x5da9c0 */
     D3DMATRIX proj2_t;                    /* 0x5daa00 */
     D3DMATRIX viewproj2_t;                /* 0x5daa40 */
+#ifdef DE_GAME_YSF
+    float dir[3];                         /* 0x5da674 at − eye, normalized (unless its length is 0) */
+#endif
     float up[3];                          /* 0x5daa80 */
     float unk_a8c[3];                     /* 0x5daa8c (1, 0, 0) after 0x4c6150 */
     float eye[3];                         /* 0x5daa98 */
@@ -43,6 +51,10 @@ typedef struct rview {                    /* retail 0x5da630 */
 } rview;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(rview, viewproj2_t) == 0x3c0 && __builtin_offsetof(rview, dir) == 0x400, "rview.dir");
+_Static_assert(__builtin_offsetof(rview, eye) == 0x424, "rview.eye");
+#else
 _Static_assert(__builtin_offsetof(rview, yaw) == 0x30 && __builtin_offsetof(rview, dist) == 0x08, "rview.yaw");
 _Static_assert(__builtin_offsetof(rview, unk_664) == 0x34 && __builtin_offsetof(rview, dir) == 0x44, "rview.dir");
 _Static_assert(__builtin_offsetof(rview, proj) == 0x50, "rview.proj");
@@ -50,8 +62,26 @@ _Static_assert(__builtin_offsetof(rview, viewproj2_t) == 0x410, "rview.viewproj2
 _Static_assert(__builtin_offsetof(rview, eye) == 0x468, "rview.eye");
 _Static_assert(sizeof(rview) == 0x520, "rview");
 #endif
+#endif
 
 extern rview *g_view;
+/* the lens / viewport half: part of the same block in Ys VI, 0x5b62f4 in Felghana */
+#ifdef DE_GAME_YSF
+typedef struct rview_lens {
+    float zfar2, znear2;                  /* 0x5da630 the second projection's clip range */
+    float dist;                           /* 0x5da638 |at − eye| (0x4c6150) */
+    float range;                          /* 0x5da63c zfar − znear (0x4c5100) */
+    float zfar, znear;                    /* 0x5da640 */
+    D3DVIEWPORT9 vp;                      /* 0x5da648 the frame's viewport (0x4dd770 sets it without the overlay) */
+    float yaw;                            /* 0x5da660 the view's heading + pi/2, wrapped to (-pi, pi] */
+    float unk_664;                        /* 0x5da664 0.4 · sin(the camera update's second argument) */
+    float unk_668;                        /* 0x5da668 fovy · 0.7778 */
+    float fovy, aspect;                   /* 0x5da66c */
+} rview_lens;
+extern rview_lens *g_lens;
+#else
+#define g_lens g_view
+#endif
 
 typedef struct rview_refs {               /* the camera update's other inputs (retail addresses in the comments) */
     const float *up;                      /* 0x569a88 the world's up (0, 1, 0) */

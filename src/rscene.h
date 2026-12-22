@@ -12,17 +12,33 @@ typedef struct rscene {                   /* retail 0x5e6298 */
     uint32_t alt_lights;                  /* 0x5e62a0 the _sN shader family */
     uint32_t overlay;                     /* 0x5e62a4 the flush's layer-12 quad (cleared after each flush) */
     uint32_t unk_2a8;                     /* 0x5e62a8 */
+#ifdef DE_GAME_YSF
+    uint32_t unk_b44;                     /* 0x605b44 */
+#else
     float fade;                           /* 0x5e62ac layer 12: the quad again, mode 0x1041, alpha from fade */
+#endif
     float blur;                           /* 0x5e62b0 layer 12: radial blur strength (with blur_n) */
     uint32_t blur_n;                      /* 0x5e62b4 radial blur rings (at most 8 drawn) */
     float blur_step;                      /* 0x5e62b8 scale step per ring */
+#ifdef DE_GAME_YSF
+    float fade;                           /* 0x605b54 (a lead: datawalk, 2 votes to 1 for 0x605b44) */
+    uint32_t unk_b58;
+#endif
     float blur_cx, blur_cy;               /* 0x5e62bc the blur centre, screen pixels */
     uint8_t quad[0x70];                   /* 0x5e62c4 4 pre-transformed vertices, 28 bytes each */
+#ifdef DE_GAME_YSF
+    uint8_t grid[72][28];                 /* 0x605bd4 the full-screen quad cut 3 x 5, one strip, twice (0x51aaf0) */
+    int32_t grid_ofs[72];                 /* 0x6063b4 per vertex, 0..360 in steps of 60 */
+    uint32_t unk_4d4;                     /* 0x6064d4 */
+#endif
     uint32_t c3[4];                       /* 0x5e6334 VS constant c3 (floats); c3[2] (0x5e633c), tested as a
                                              dword, also selects the cover-map path */
     uint32_t id_bits;                     /* 0x5e6344 OR'd into a material's render mode (cover path) */
     uint32_t id_bits2;                    /* 0x5e6348 (0x4e3e80) */
     uint32_t resolve;                     /* 0x5e634c the flush first runs 0x4f17f0 */
+#ifdef DE_GAME_YSF
+    uint32_t unk_4f4;                     /* 0x6064f4 */
+#endif
     uint8_t quad2[0x70];                  /* 0x5e6350 the radial blur's ring quad */
     uint32_t unk_3c0, unk_3c4;            /* 0x5e63c0 */
     float light[5][4];                    /* 0x5e63c8 light terms; [2] → c22, [4] → c19 (0x4da020) */
@@ -40,10 +56,15 @@ typedef struct rspecial {                 /* retail 0x5e2780 (proxy pointers und
 } rspecial;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(rscene, quad) == 0x34 && __builtin_offsetof(rscene, c3) == 0x9a8, "rscene.quad");
+_Static_assert(__builtin_offsetof(rscene, unk_3c0) == 0xa38 && sizeof(rscene) == 0xa90, "rscene");
+#else
 _Static_assert(__builtin_offsetof(rscene, quad) == 0x2c, "rscene.quad");
 _Static_assert(__builtin_offsetof(rscene, c3) == 0x9c, "rscene.c3");
 _Static_assert(__builtin_offsetof(rscene, light) == 0x130, "rscene.light");
 _Static_assert(sizeof(rscene) == 0x180, "rscene");
+#endif
 _Static_assert(sizeof(rspecial) == 0x38, "rspecial");
 #endif
 

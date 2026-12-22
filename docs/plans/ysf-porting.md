@@ -78,8 +78,8 @@ Your file only; nobody edits a shared list (`base.json` = what every module lean
 ```
 P check                   static: every row, gate, bind, table, citation against the disassembly. 0 errors before you build
 P build                   on the farm; errors come back digested
-P shadow AREA [--only RE] retail runs, the port re-runs each call from the same state; every byte, register, D3D call compared
-P hybrid [--only RE]      retail with EVERY ported function replaced; end state = the pure run of the same exe
+P shadow AREA [--only SCENARIO_RE] retail runs, the port re-runs each call from the same state; every byte, register, D3D call compared
+P hybrid [--only SCENARIO_RE]      retail with EVERY ported function replaced; end state = the pure run of the same exe
 python3 tools/farm/farm.py build make -C tests run        host tests, when you touched shared C
 ```
 
@@ -107,6 +107,15 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - A WinAPI member whose C type is cdecl gets an adapter by itself; do not cast.
 - `expected.json` belongs to the reference host: neither compared nor edited here. `P` compares with a pure run of the same exe (`build/rhost-ysf/pure.json`).
 - The twins' names in IDA (`rt_format_507B10`) are carried-over leads with a score, not facts.
+- **Constants: take the bytes** (`peek.py --exe …/ysf_win_dx9.exe -t f64`). IDA prints 16 digits: `0.3333399891853333` is the next double after retail's
+  `(double)0.33334f` — one ulp in 48 floats. Write `0x1.555714p-2`.
+- `twin none` in `pb modules` often is a twin the matcher missed (inlined parts, folded arguments): 0x521210 / 0x521300 / 0x513540 / 0x51c1d0 have their C in
+  `src/`. Compare with what the Ys VI caller calls before writing anything new.
+- Structures split or shift by single bytes: `mipmap` is +0x45 of the config (Ys VI +0x44), `rview`'s lens half is a block of its own (`g_lens`), the pixel-shader
+  cache and the fog's end left the device block (`RD_PS`, `RD_FOG_END`). `twin same` compares code with mapped addresses: it does not see this.
+- D3D / DirectSound methods need no gate (`COM+0x…` in `rows`). `--only` of `shadow` / `hybrid` picks scenarios, not functions.
+- A global whose file is not in the build yet: `src/ysf/later.c` (weak symbols do not link on PE). Bring the file → take its line out.
+- `tools/job run` puts the cap on itself: no `tools/cap` inside it (`Unit … already loaded`).
 - `pairs.txt` counts register renames as differences in LTCG code: `far` with a small body is often the same C.
 
 ## 8. Not yours

@@ -23,7 +23,7 @@ rspecial *g_rspecial = &s_rspecial;
 
 static inline float fb(uint32_t b) { float f; memcpy(&f, &b, 4); return f; }
 
-/* FUN_004d9110 (after a map load 0x4461d0, and 0x438230 / 0x4daa60): every layer's bytes used 0, the flush's resolve
+/* FUN_004d9110 / YSF_0051c4b0 (after a map load 0x4461d0, and 0x438230 / 0x4daa60): every layer's bytes used 0, the flush's resolve
  * flag from 0x5e62a8, c3.z 0, the ten triangle lists' counts 0, the record sequence 0x111, the render-target state 4,
  * the _sN family off, the material id bits 0 / 0x50000000, the two records at 0x5e61f8 zeroed */
 void rs_scene_reset(void)
@@ -31,7 +31,7 @@ void rs_scene_reset(void)
     for (int i = 0; i < DRAW_LAYERS; i++) g_drawlayers[i].used = 0;
     g_scene->resolve = g_scene->unk_2a8;
     g_scene->c3[2] = 0;                                                  /* fldz; fstp: +0.0 */
-    for (int k = 0; k < 10; k++) g_rquads->lists[k].count = 0;
+    for (int k = 0; k < RQ_LISTS; k++) g_rquads->lists[k].count = 0;
     g_rspecial->seq = 0x111;
     g_rbatch->rt_state = 4;
     g_scene->alt_lights = 0;
@@ -47,7 +47,7 @@ void rs_c3_reset(void)
     memcpy(g_scene->c3, c, sizeof c);
 }
 
-/* FUN_004dab30: ambient-ish (0.451, 0.471, 0.490, 1), (0.294, 0.337, 0.314, 1), (0, 1, 0, 0.1), (1, 1, 1, 1) and the
+/* FUN_004dab30 / YSF_0051c550: ambient-ish (0.451, 0.471, 0.490, 1), (0.294, 0.337, 0.314, 1), (0, 1, 0, 0.1), (1, 1, 1, 1) and the
  * light direction (−0.193, 0.781, −0.594, 0) — .rdata 0x539214..0x539234, 0x530fa0 */
 void rs_lights_reset(void)
 {
@@ -64,7 +64,7 @@ void rs_lights_reset(void)
 static const D3DVIEWPORT9 s_overlay_vp;
 const D3DVIEWPORT9 *g_rs_overlay_vp = &s_overlay_vp;
 
-/* FUN_004d7bc0: the device's cooperative level, then Clear(0, NULL, flags, color, z 1, stencil) */
+/* FUN_004d7bc0 / YSF_005141a0: the device's cooperative level, then Clear(0, NULL, flags, color, z 1, stencil) */
 int32_t rs_clear(uint32_t flags, uint32_t color, uint32_t stencil)
 {
     const HRESULT r = IDirect3DDevice9_TestCooperativeLevel(g_rd->dev);
@@ -85,7 +85,7 @@ int32_t rs_render_setup(uint32_t flags)
     } else {
         IDirect3DDevice9_SetRenderTarget(g_rd->dev, 0, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->overlay_rt);
         IDirect3DDevice9_SetDepthStencilSurface(g_rd->dev, (IDirect3DSurface9 *)(uintptr_t)g_rspecial->overlay_ds);
-        IDirect3DDevice9_SetViewport(g_rd->dev, &g_view->vp);
+        IDirect3DDevice9_SetViewport(g_rd->dev, &g_lens->vp);
         g_rbatch->rt_state = 4;
     }
     return rs_clear(flags, 0xff000000u, 0);
@@ -105,7 +105,7 @@ static uint32_t amb_byte(float x)
     return 0;
 }
 
-/* FUN_004daf50: VS c4..c7 the projection's transpose, c1 the fog pair, c0; the texture factor from the ambient light
+/* FUN_004daf50 / YSF_0051a6a0: VS c4..c7 the projection's transpose, c1 the fog pair, c0; the texture factor from the ambient light
  * (light[3]); c20 / c21 / c18 light[0], [1], [3]; the point lights with a term set packed (their terms, the view-space
  * position — D3DX —, the colour), their count the scene's light count, c8.. uploaded */
 void rs_lights_upload(void)

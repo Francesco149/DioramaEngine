@@ -33,7 +33,14 @@ typedef struct rtrilist {                 /* 20 bytes: a scene triangle list dra
 
 typedef struct rquads {                   /* retail 0x5e2930 */
     uint8_t quad[RQ_QUADS][0x70];         /* type-2 vertex staging: 4 × 28 bytes per quad */
-    rtrilist lists[10];                   /* 0x5e6130 */
+#ifndef DE_GAME_YSF
+#define RQ_LISTS 10
+    rtrilist lists[RQ_LISTS];             /* 0x5e6130 */
+#else
+#define RQ_LISTS 11
+    rtrilist lists[RQ_LISTS];             /* 0x6059b0 */
+    uint32_t unk_a8c;
+#endif
     uint32_t unk_61f8[2][4];              /* 0x5e61f8 / 0x5e6208 (0x4d9060 / 0x4daf50 read, 0x436240 / 0x438230 write;
                                            * zeroed by 0x4d9110): [0][3] / [1][3] the lantern's range terms (floats) */
 } rquads;
