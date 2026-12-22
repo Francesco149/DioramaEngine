@@ -1,0 +1,5 @@
+# leg-08 (Limewater) under the settings the game and its config tool write on a machine like the reference (ini-config's): the four vertex shader
+# options on, 32-bit, compressed textures — every play before 2026-12-22 ran with them off (the staged ys6_win.ini names a Device, so 0x4d8100 keeps 0x4d2c90's zeros)
+{"meta": {"edition": "dx9"}}
+{"ini": {"renderer": {"BackBufferFormat32": 1, "CompressedTexture": 1, "WindVS": 1, "WaterVS": 1, "CloudVS": 1, "PointLightVS": 1, "SortAlphaTexture": 1, "Mipmap": 1, "DP3Bump": 1, "RenderShadow": 1, "WaitVSync": 1}, "game": {"BloodyEffectLevel": 2}, "kernel": {"AccessArchiveViaMemoryMappedFile": 1}}}
+{"inputs": "@scenario:leg-08"}
