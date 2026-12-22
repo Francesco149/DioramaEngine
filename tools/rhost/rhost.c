@@ -827,6 +827,23 @@ static BOOL WINAPI my_GetWindowRect(HWND hw, LPRECT r)
     return GetWindowRect(hw, r);
 }
 
+/* GetSystemInfo: the processor count reaches retail's CPU record (0x4ed790: 0x5e6bfe = count / logical per package) */
+#define REF_CPUS 24u
+static void WINAPI my_GetSystemInfo(LPSYSTEM_INFO s)
+{
+    GetSystemInfo(s);
+    s->dwNumberOfProcessors = REF_CPUS;
+    s->dwActiveProcessorMask = (1u << REF_CPUS) - 1;
+}
+/* a plain critical section's SpinCount is in retail's .data / heap: what the box's ntdll writes there (dynamic spin
+ * count flag | 2000); wine writes 0 */
+#define REF_SPIN 0x020007d0u
+static void WINAPI my_InitializeCriticalSection(LPCRITICAL_SECTION cs)
+{
+    InitializeCriticalSection(cs);
+    cs->SpinCount = REF_SPIN;
+}
+
 /* ---- coverage: one-shot INT3 at listed entries ---- */
 static uint32_t *g_cov_va; static uint8_t *g_cov_orig; static uint32_t *g_cov_hit; static int g_cov_n;
 static int cov_find(uint32_t va)
@@ -1479,7 +1496,11 @@ int main(int argc, char **argv)
     iat_override("AttachThreadInput", my_AttachThreadInput);
     iat_override("SystemParametersInfoA", my_SystemParametersInfoA);
     iat_override("GetSystemMetrics", my_GetSystemMetrics);
-    if (!O.record && !O.live) rh_locale_install();
+    if (!O.record && !O.live) {
+        rh_locale_install();
+        iat_override("GetSystemInfo", my_GetSystemInfo);
+        iat_override("InitializeCriticalSection", my_InitializeCriticalSection);
+    }
     if (!O.record && !O.live) {
         iat_override("AdjustWindowRectEx", my_AdjustWindowRectEx);
         iat_override("GetClientRect", my_GetClientRect);
