@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# tools/cap CMD.. — CMD under a hard 2 GB memory cap (CAP_MB=N for more): every analysis command an agent runs on maximus
+exec /opt/src/nix-lab/utils/cap-run.sh -m "${CAP_MB:-2000}" -- "$@"

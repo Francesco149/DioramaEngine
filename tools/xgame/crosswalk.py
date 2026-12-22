@@ -9,6 +9,8 @@ Tiers (a function is matched once, best tier first):
   M  identical mnemonic sequence + CFG shape, unique on both sides
   S  the same string literals (unique on both sides), size within 40 %
   P  callees of a matched pair, paired by position (same callee count, close shapes); to a fixpoint
+  C  both called at the same place of a matched pair's aligned instructions (calls-<a>-<b>.tsv, written by datawalk.py from
+     the previous crosswalk; --iterate runs the two in turns until the counts stand still)
   A  aligned: between two neighbouring anchors (both games link the same objects in the same order) the unmatched functions
      are paired in order by a DP over instruction similarity (opcode sequence ratio + shared constants), ratio ≥ --min
 Every pair is a LEAD, never evidence: the port still verifies against the game's own code under rhost.
@@ -157,9 +159,24 @@ def main():
     ap.add_argument("eds", nargs="*", default=["ysf", "dx9"])
     ap.add_argument("--min-size", type=int, default=8)
     ap.add_argument("--min", type=float, default=0.55)
+    ap.add_argument("--iterate", action="store_true", help="crosswalk and datawalk in turns until no pair is added")
     ap.add_argument("--by-file", action="store_true", help="per Ys VI port module: how much of it has a twin")
     a = ap.parse_args()
     ea, eb = a.eds
+    if a.iterate:
+        import subprocess
+        import sys
+        f, n = os.path.join(EPHE, "xgame", f"calls-{ea}-{eb}.tsv"), -1
+        if os.path.exists(f):
+            os.remove(f)
+        for _ in range(8):
+            for c in (["crosswalk.py", ea, eb, "--min", str(a.min)], ["datawalk.py", ea, eb]):
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), c[0])] + c[1:], check=True, stdout=subprocess.DEVNULL)
+            k = sum(1 for l in open(os.path.join(EPHE, "xgame", f"{ea}-{eb}.tsv")) if l.split("\t")[6].strip())
+            print("pairs:", k, flush=True)
+            if k <= n:
+                break
+            n = k
     A0, B0 = load(ea), load(eb)
     keep = lambda r: r["size"] >= a.min_size and not r["thunk"]
     A = {k: v for k, v in A0.items() if keep(v)}
@@ -198,6 +215,16 @@ def main():
                         ch |= take(u, v, "P", sim(A[u], B[v]))
 
     propagate()
+    cf = os.path.join(EPHE, "xgame", f"calls-{ea}-{eb}.tsv")
+    if os.path.exists(cf):
+        cand = [l.rstrip("\n").split("\t") for l in open(cf)][1:]
+        for u, v, n, _ in sorted(cand, key=lambda c: -int(c[2])):
+            u, v = int(u, 16), int(v, 16)
+            if u in A and v in B and u not in match and v not in used:
+                s = sim(A[u], B[v])
+                if s >= 0.3 or int(n) >= 3:
+                    take(u, v, "C", s)
+        propagate()
     for _ in range(4):
         before = len(match)
         chain = [(0, 0)] + monotone([(x, y) for x, y in match.items()]) + [(1 << 40, 1 << 40)]
