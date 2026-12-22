@@ -90,12 +90,15 @@ typedef struct {
                                  * sstp.txt) and answers "SSTP/1.4 200 OK" (rh_handles.c; a trace's {"sstp_host": true}) */
     uint32_t crtcheck;          /* --crtcheck N: rh_crt.c (the port's CRT math vs retail's, N random inputs per kind) at
                                  * the first Present, then the run ends; 0 = off */
+    int cpu_probe, cpu_emulate; /* --cpu-probe: record the host's CPU-dependent answers (rh_cpu.c), then end; --cpu-emulate:
+                                 * patch D3DX's approximation sites even on the reference CPU */
 } rh_opts_t;
 
 extern rh_opts_t O;
 extern volatile uint32_t g_frame;      /* Presents completed */
 extern FILE *g_log;
 void rh_log(const char *fmt, ...);
+void rh_cpu_pin(void), rh_cpu_probe(void);   /* rh_cpu.c: instructions that differ between CPU vendors */
 void rh_fatal(const char *fmt, ...);
 void rh_outbox(const char *name, const void *data, size_t n);   /* <rundir>\outbox\name += data (rhost.c) */
 void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */

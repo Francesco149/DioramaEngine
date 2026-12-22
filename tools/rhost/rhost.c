@@ -1194,6 +1194,8 @@ static void parse(int argc, char **argv)
         else if (!strcmp(a, "--d3d-probe")) O.d3d_probe = 1;
         else if (!strcmp(a, "--headless")) O.headless = 1;
         else if (!strcmp(a, "--fake-movie")) O.fake_movie = 1;
+        else if (!strcmp(a, "--cpu-probe")) O.cpu_probe = 1;
+        else if (!strcmp(a, "--cpu-emulate")) O.cpu_emulate = 1;
         else if (!strcmp(a, "--no-coro")) O.no_coro = 1;
         else if (!strcmp(a, "--snap-test")) O.snap_test = ARG();
         else if (!strcmp(a, "--serve")) { O.serve = 1; O.serve_port = (int)strtoul(ARG(), 0, 0); }
@@ -1291,6 +1293,20 @@ RETAIL_HOLE_DEFINE
  * numbering, window filter, stack scrubbing, D3D proxies) is installed. */
 extern const char g_sa_spec[];   /* build.sh: rhost.py standalone-spec */
 #endif
+/* The CRT's FLS index (__flsindex 0x56c510) is retail state: it is whatever FlsAlloc finds free, which depends on the DLLs
+ * in the process (the Windows box: 6; wine: 1). The slots below it are taken just before retail runs, so it gets 6 on
+ * every host (on the reference box the first FlsAlloc already returns 6: nothing is held). */
+#define FLS_REF 6u
+static void fls_pin(void)
+{
+    DWORD x;
+    unsigned held = 0;
+    for (; (x = FlsAlloc(NULL)) != FLS_OUT_OF_INDEXES && x < FLS_REF; held++) ;
+    if (x != FLS_OUT_OF_INDEXES) FlsFree(x);
+    if (x != FLS_REF) rh_log("fls: index %u is taken: retail's __flsindex will be %lu\n", FLS_REF, x);
+    else if (held) rh_log("fls: %u slot(s) held: retail's __flsindex is %u\n", held, FLS_REF);
+}
+
 int main(int argc, char **argv)
 {
 #ifdef RH_PRODUCT
@@ -1304,6 +1320,7 @@ int main(int argc, char **argv)
     char lp[MAX_PATH]; snprintf(lp, sizeof lp, "%s\\rhost.log", O.rundir);
     g_logf = fopen(lp, "w");
     g_log = stdout;
+    if (O.cpu_probe) rh_cpu_probe();   /* no return */
     if (!O.live) {
         if (!O.no_arena && rh_heap_init()) rh_fatal("heap arena reservation failed");
         if (rh_sound_reserve()) rh_fatal("sound pool reservation failed");
@@ -1325,6 +1342,7 @@ int main(int argc, char **argv)
     layout_from_pe();
     rh_log("rhost: mapped %s edition=%s (imports %d resolved, %d stubbed) entry=%08x text=%08x+%x data=%08x..%08x\n",
            exe_abs, g_ed->tag, img.n_imports_resolved, img.n_imports_stubbed, img.entry, RT_TEXT_LO, RT_TEXT_SZ, RT_DATA_LO, RT_DATA_HI);
+    if (!O.live) rh_cpu_pin();   /* d3dx9_43 (loaded by the imports above) answers as on the reference CPU */
     iat_override("GetModuleHandleA", my_GetModuleHandleA);
     iat_override("GetModuleFileNameA", my_GetModuleFileNameA);
     iat_override("ExitProcess", my_ExitProcess);
@@ -1491,7 +1509,7 @@ hooks:
            O.frames, O.qpf, O.realtime, O.quiet, O.audible, !O.no_arena, !O.no_overlay, !O.no_fiber, !O.no_d3dpx, O.headless);
     if (O.standalone || O.survey) rh_sa_install(exe_abs, &img);   /* last patch: seal + audit + the trap / the survey's traps */
     host_stack_init();
-    if (!O.live) rh_dinput_frame(0);
+    if (!O.live) { rh_dinput_frame(0); fls_pin(); }
     if (!O.record && !O.live && O.stall_wall_ms) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
     call_on_stack((void *)(uintptr_t)img.entry, NULL, MAIN_STACK_LO, MAIN_STACK_HI - 192);   /* CRT entry: never returns */
     finish("entry-returned");
