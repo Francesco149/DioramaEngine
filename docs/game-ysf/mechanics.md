@@ -36,9 +36,11 @@ Maps [D: chest scripts]; effects [A][G].
   S_4514, S_1004, S_5011, S_5111, S_5303, S_5502, S_6000, S_6110. Extra night copy of the bridge: S_1010 [D].
 - **Warp**: Wing Talisman (Elena, S_1000, after the Lava Zone) → any monument already saved at [A][G][J]. Not during escorts [A].
   Zone of Lava has no exit until Gyalva [A].
-- Game over: `Retry` / `Return to Title` [D]; boss deaths can be retried on the spot [G].
+- Game over: `Retry` / `Return to Title` [D][RD]. A field death's Retry puts Adol at the room's entrance with the HP he entered it with [RD game-over]; boss deaths can be retried on the spot [G].
 
 ## Town, shop, smith (S_0110 Armory: Cynthia sells, Adonis tempers)
+[RD shop] Armory actors: Adonis = npc 84 `CAST_C350` (by the forge), Cynthia = `CAST_C360`; Cynthia's first talk is the bracelet event.
+Her rows: Talk / Buy Equipment / Buy Items / Leave. Items (Mirror, Amulet 50 G, x2 each purchase of that item) cannot be used indoors.
 Adonis works only after Gardner's message (leg 2) [A]. Cynthia first asks to see the bracelet (`TALK_BANGLE`) [D][A].
 
 | item | stat | price G | from | 
@@ -79,6 +81,11 @@ Stats and base prices [D: `INVINFO.DAT`]; price doubling, carry limit, places [A
 [D: descriptions] + [A][G].
 
 ## Camp menu [D: help strings]
+[RD menus] Space / Esc. Tabs: Equip, Inventory, Load, Option, Topic (Character / Monster / Manual). `main2_state`: 0 tabs, 1 equip, 2 inventory,
+3 item use question, 4 save list (monument), 5 overwrite question, 6 camp load list, 7 load confirm (rows Yes / No / Delete above), 8 / 9 the
+title's load list / confirm, 10 delete question, 11 options, 15 / 16 Return to Title / Exit Game questions, 18 topic, 19 / 20 the books,
+22 manual. Option rows: BGM / SFX / Voice volume, Analog as Digital, Double-Tap to Dash, Hold Attack to Use Magic, Always Dash, Default, BGM
+Type (Oath / PC-88 / X68K), Return to Title, Exit Game. Load confirm's Delete: U, Z, then L Z (Yes).
 Equipment (sword, shield, armour, accessory, bracelet) · Items (examine / use) · Save (at monuments) · Load · Topic
 (monster / character / manual logs) · Options · map (Map of Felghana, used from items [G]).
 
