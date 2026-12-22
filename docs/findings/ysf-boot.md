@@ -1,18 +1,23 @@
 # Felghana inside rhost — boot, config, RNG, pacing (`ysf_win_dx9.exe`)
 
-> **Status:** verified (disassembly / IDA reading + headless rhost runs on the farm: wine, `farm.py scen --ed ysf`)  \
+> **Status:** verified (disassembly / IDA reading + rhost runs on the Windows box, real device and headless, = the farm)  \
 > **Last verified:** 2026-12-22 (exe md5 `ce30313ea706dba1c974fbf29af03e8b`)  \
 > Tool: `tools/rhost/README.md` §Editions. The Ys VI side: `in-process-retail-host.md`. `A ← B` = Felghana VA ← its Ys VI twin.
 
 ## Results
 
-| run | result |
-|---|---|
-| boot, no input, 3000 frames, headless; 3 runs, and one under `--coverage`, and one from a build with every host function shifted 4 KB (`RHOST_PERTURB_LAYOUT`) | frame 3000, mt 229, state_sem `06f32c79e1310538`, d3d `6d63c95a83962352`, cw `007f`, creep 0, ref misses 0 — all five |
-| `newgame-boot` (tests/scenarios-ysf), 7085 frames, 3 runs + the shifted build | mt 322, state_sem `aa57ae3b66a44fcb`, d3d `92319a696779f008` — all four |
+The Windows box is the reference; the farm (wine, headless) gives the same hashes. 2026-12-22, two equal runs a side:
 
-A dump diff of 3 runs differs only in 7 slots, each holding that run's HWND (`ed_ysf.h` hwnd slots + `volatile.ysf.txt`).
-Nothing else needed pinning beyond Ys VI's layers and the two items under "What differs".
+| run | frame | mt | state_sem | d3d | box real / box headless / farm |
+|---|---|---|---|---|---|
+| boot, no input | 3000 | 229 | `ec75a3840a968b82` | `d9c12a0ef7800fdf` | equal (one run each) |
+| `newgame-boot` | 7085 | 302 | `7b6aeeda46c329a0` | `83706298ae9029b6` | equal |
+| `quit-title` (retail's own exit) | 469 | 229 | `4b08422fb00cf77b` | `fb40b7b52af5a415` | equal |
+| `leg-01` (played through, saves) | 52611 | 153 | `13cd5dd29ac11973` | `40eb31c0a99ffe1b` | box real = farm (one run each), same profile files |
+| `leg-02` | 30757 | 333 | `c7b10f48fa0a5dc3` | `eb7e683dc3920a01` | the same |
+
+All `cw=007f`, farm `glyph_miss=0`, the box `dev: ref misses 0`. Earlier farm-only numbers (`newgame-boot` mt 322, d3d
+`92319a69…`) were wine's d3dx9 math and fonts.
 
 D3D calls per frame of the boot: f0 956 (device, state), f1 6548 (all loads), f2..f361 66 / 58 (the logo), f362 66 / f363 64 (movie over, map
 change), f383 821 (the title scene's load; 59 functions entered for the first time in f383–f385), f385.. 67, f402.. 59, f403–f404 the menu's text (glyph
@@ -65,10 +70,16 @@ the harbour; Dogi's dialogs; the first fight with the HUD.
 
 - **Text font:** `release\im02.dt` is a TrueType file ("Felghana"), not a movie. `0x42a870` deletes `Release\im02.fot`, writes it anew
   (`CreateScalableFontResourceA`), adds it to the session (`AddFontResourceA`), then `CreateFontW` (20 px, charset 128). rhost: the .fot goes to the run
-  dir, the font is added to this process only (`rh_gdi.c`).
-- **Movies** are 512×384 MPEG-1 (Ys VI 640×320): `logo.avi` 360 pictures, `opening.avi` 5010, `im01.dt` 2250, `im03a.dt` 6880 (the exe also names
-  `im03b.dt`, absent from this install). The headless reference (`rh_movie_ref_ysf.h`) is **derived** (pictures + 1; Ys VI's probed formats with these
-  sizes), not probed: confirm with `--d3d-probe` on the Windows box. Under wine the real stream does not open (`80040217`, no decoder) and retail goes on.
+  dir, the font is added to this process only (`rh_gdi.c`). Rasteriser: `GetGlyphOutlineA` (formats 0 and 5) +
+  `GetTextMetricsA`, as Ys VI. One font, height 20, or 20 × backbuffer height / 480 with `[kernel] HighResoText`. The farm answers
+  from `$DIORAMA_EPHE/glyphs/ysf.glyphs` (20 / 30 / 42; `<scale:>` 0.8 0.9 1.1 1.2 1.3 1.4 + 1.0: all 13383 entries of
+  `data.ni` + `data_us.ni` and the exe). Another size or transform = `glyph_miss`: record it (`--fonts` / `--scales`).
+- **Movies** are 512×384 MPEG-1 (Ys VI 640×320): `logo.avi`, `opening.avi`, `im01.dt`, `im03a.dt` (the exe also names `im03b.dt`,
+  absent from this install). The headless reference (`rh_movie_ref_ysf.h`) is probed on the box: `MS_S_ENDOFSTREAM` on Update
+  #361 / #5011 / #2250 / #6881, 333333 per frame. Pictures are 360 / 5010 / 2250 / 6880: **not pictures + 1 for `im01.dt`**.
+  Only `logo.avi` plays without progress; the others were probed by giving `release\logo.avi` their content in a game dir of
+  hard links (`boot --extra="--d3d-probe --exe … --game …"`). Under wine the real stream does not open (`80040217`, no decoder)
+  and retail goes on.
 - The movie class: open `0x40c140`, release `0x40c4a0`, update `0x40c530` (← `0x425ab0`), copy `0x40c5c0` (← `0x425e00`), texture `0x40c7c0` (← `0x426000`);
   the run / state calls are inlined into GoWndDemo `0x4c0f60` / `0x4c12c0`.
 - No `timeSetEvent`, `TerminateThread`, `FindFirstFileA`, `RegCreateKeyExA`, `GetTimeZoneInformation` imports.
@@ -98,8 +109,19 @@ Uninit-fix sites (`rh_uninit.c`; quirk numbers: `engine-quirks.md`), all seven p
 `0x4bf64f` (#65), `0x51a979` (#71), `0x42178e` (#73). The other five functions that copy into the entrance record `0x5c3fa0` (`0x41a400`,
 `0x41a490`, `0x4d0850`, `0x4e2290`, `0x4e2420`) clear their 100-byte local first; `0x41f740` copies stored records.
 
+## Host properties pinned or masked (on top of Ys VI's: `headless-devices.md` §5)
+
+| retail | what | fix |
+|---|---|---|
+| `0x601eb4`, `0x601ec4` | the mapped views of `data.na` (910 MB) and `data_us.na` (24 MB) | both held from the start: `0x7fff0000`, `0xC0000000` (`rh_handles.c`). `0x025f0000` is taken on the box; with one pin a real device (no DEV region) put `data.na` on it |
+| `0x57992c` | `__tlsindex` (← `0x56c514`): an OS slot number (box 15, wine 23) | masked (`volatile.ysf.txt`), as Ys VI |
+| `0x593488`, `0x596108`, 5 more | the HWND's copies | masked |
+
+A real device adds no COM pointer to the list: `newgame-boot` / `quit-title` hash as headless does.
+
 ## Open
 
-- Volatile list: window handles only; a real device's COM pointers are not calibrated (Windows box).
-- Movie reference to be probed; Quit, screenshot, saves, pad: not yet run.
+- Quit dialog, screenshot, saves, pad: not run here.
+- `tests/scenarios-ysf/leg-01`, `leg-02`: `expected.json` still wine's (`corpus --check` fails): `leg-01`'s inputs no longer reach its
+  save (profile: ini only) and need re-authoring; `leg-02` differs in `state_sem` and d3d only — re-bless after `leg-01`.
 - `rh_scrub.c` scrub-before sites, hooks, `--standalone`, `--crtcheck`: with the port (F1).

@@ -48,6 +48,8 @@ committed (`$DIORAMA_EPHE/`):
   transform of the game's font for the cell sizes 20, 30, 42 (`--fonts H:W,..` more; `[kernel] HighResoText` =
   20 × backbuffer height / 480). A run that asks for anything else reports `glyph_miss=N` and fails `corpus --check`.
 
+- `glyphs/ysf.glyphs`: Felghana's (§Editions).
+
 Pinned host values (`rh_recip_ref.h`, `rh_locale_ref.h`, `rhost.c`) and why: `docs/findings/headless-devices.md` §5.
 Re-record when the box's Windows changes them: `boot --extra=--cpu-probe --fetch cpu_probe.txt --fetch recip_ref.h`,
 `boot --extra=--log-locale --fetch locale_ref.h`.
@@ -182,7 +184,21 @@ python3 tools/farm/farm.py scen --ed ysf boot --repeat 3            # 3 headless
 python3 tools/farm/farm.py scen --ed ysf newgame-boot --repeat 3    # tests/scenarios-ysf/newgame-boot
 python3 tools/farm/farm.py scen --ed ysf newgame-boot --real --shot-every 60   # pictures: wine's d3d9 on llvmpipe (--fake-movie)
 ```
-Facts and addresses: `docs/findings/ysf-boot.md`.
+**The reference is the Windows box**, as for Ys VI: `expected.json` comes from its runs, the farm must equal them.
+`DE_ED=ysf` turns `rhost.py` to `build/rhost-ysf/`; on maximus run `DE_ED=ysf farm.py build` first — a stale exe
+would otherwise be built locally.
+
+```sh
+ssh win 'powershell -ExecutionPolicy Bypass -File C:\de-rhost\stage-game.ps1 -Edition ysf'   # once: C:\de-rhost\game\ysf (`stage` copies the script)
+DE_ED=ysf python3 tools/rhost/rhost.py glyphs                                          # → $DIORAMA_EPHE/glyphs/ysf.glyphs, 165 MB, ~1 min
+DE_ED=ysf python3 tools/rhost/rhost.py corpus --bless --only '^newgame-boot$'          # the box: expected.json
+DE_ED=ysf python3 tools/rhost/rhost.py corpus --check --only '^newgame-boot$' --target farm
+```
+
+**After a pin changes** (rhost's host values, glyphs, device / movie reference): `DE_ED=ysf farm.py build`, `corpus --bless` on the
+box, then `corpus --check --target farm` must PASS; a scenario whose inputs no longer get where they did is re-authored first.
+
+Facts, hashes and addresses: `docs/findings/ysf-boot.md`.
 
 ## What makes a run deterministic
 
