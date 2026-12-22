@@ -5,7 +5,7 @@ ones, 14,106 bytes. None is open: each row has its reason below.
 
 **What holds:** every ported function that the shipped game can call on the reference machine has run under rhost with the port in retail's place and
 ended like retail. What that does not say:
-- *Function*, not path: 5,800 of 32,070 basic blocks have never run (error exits, rare branches, other hardware), not looked at one by one.
+- *Function*, not path: 5,723 of 32,074 basic blocks have never run (error exits, rare branches, other hardware), not looked at one by one.
 - The reference machine: class H and X need another card, sound card or Windows, or a second program.
 - Class E needs an exception (the error scenarios reach the handlers, not these unwinding steps).
 - The settings: until 2026-12-22 every play ran with the four vertex shader options off, which a real installation has on; all 66 plays were then swept
