@@ -101,8 +101,11 @@ class World:
 
 
 # ------------------------------------------------------------------ fights
-def rnd_policy(rng, boost=True, magic=False):
-    return dict(style=rng.choice(("rush", "rush", "hitrun", "strafe", "jump")), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
+def rnd_policy(rng, boost=True, magic=False, boss=False):
+    """boss: also `circle` (stay at RING, going round, a hop every HOP steps) and `window` (circle while its volume flag 0x80 is on, rush
+    while it is off: Dularn's shield), `late` / `early` (rush only the last / first part of the segment)"""
+    st = ("rush", "hitrun", "jump", "circle", "circle", "window", "window", "late", "early", "early") if boss else ("rush", "rush", "hitrun", "strafe", "jump")
+    return dict(ring=rng.uniform(4, 11), hop=rng.choice((0, 0, 7, 10, 14, 20)), hop0=rng.randrange(20), cut=rng.uniform(0.25, 0.75), style=rng.choice(st), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
                 hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
                 magic=magic and rng.random() < 0.5, wait=rng.choice((0, 0, 0, 4, 8)))
 
@@ -125,7 +128,14 @@ def fight_run(w, P, frames, radius, home=None):
         dx, dz = a["x"] - w.x, a["z"] - w.z
         k += 1
         m = 0
-        if away > 0:
+        part = 1 - (end - w.frames) / frames
+        if (P["style"] == "circle" or (P["style"] == "window" and a["coll"] & 0x80) or (P["style"] == "late" and part < P["cut"])
+                or (P["style"] == "early" and part > P["cut"])):
+            f = max(-1.0, min(1.0, (d - P["ring"]) / 2))           # in / out to the ring, round it otherwise
+            m = pad(dx * f + P["side"] * dz * (1 - abs(f)), dz * f - P["side"] * dx * (1 - abs(f)), w.yaw)
+            if P["hop"] and (k + P["hop0"]) % P["hop"] < 2:
+                m |= X
+        elif away > 0:
             away -= 1
             m = pad(-dx + P["side"] * dz * 0.5, -dz - P["side"] * dx * 0.5, w.yaw)
         elif jump > 0:
@@ -152,7 +162,7 @@ def fight_run(w, P, frames, radius, home=None):
     return "time"
 
 
-def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0):
+def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0, boss=False):
     """the foes within RADIUS killed: segments of SEG frames, each the best of TRIES random policies from one savestate — score = foes' HP
     taken off (share of their total at the start) + HPW · Adol's HP share kept; a dead / worse-than-MINHP end is refused"""
     rng = random.Random(seed or w.frame)
@@ -166,7 +176,7 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
         for t in range(tries):
             if t:
                 w.restore(base)
-            P = dict(bp) if (t == 0 and bp) else rnd_policy(rng, magic=magic)
+            P = dict(bp) if (t == 0 and bp) else rnd_policy(rng, magic=magic, boss=boss)
             fs = w.frame
             why = fight_run(w, P, seg, radius)
             h1 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
@@ -186,7 +196,7 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
             return "every rollout died"
         last = best[2]
         stall = stall + 1 if best[5] >= h0 - 0.5 else 0
-        if stall >= 3:
+        if stall >= (12 if boss else 3):
             return "no damage in 3 segments"
     why = "locked (a scene)" if w.locked else "clear" if not w.foes(radius) else "the frame cap"
     if verbose:
@@ -195,6 +205,21 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
 
 
 # ------------------------------------------------------------------ path finding
+class Box:
+    """an entry's box (map_exits: origin, [x0 y0 z0 x1 y1 z1], angle): the offsets turned by the angle about the origin"""
+
+    def __init__(self, org, box, ang):
+        self.o, self.b, self.c, self.s = org, box, math.cos(ang), math.sin(ang)
+        self.y0, self.y1 = org[1] + box[1], org[1] + box[4]
+        mx, mz = (box[0] + box[3]) / 2, (box[2] + box[5]) / 2
+        self.center = org[0] + mx * self.c + mz * self.s, org[2] - mx * self.s + mz * self.c
+
+    def dist(self, x, z):
+        dx, dz = x - self.o[0], z - self.o[2]
+        lx, lz = dx * self.c - dz * self.s, dx * self.s + dz * self.c
+        return math.hypot(max(self.b[0] - lx, 0, lx - self.b[3]), max(self.b[2] - lz, 0, lz - self.b[5]))
+
+
 class Nav:
     """a grid (S units) over the room's collision (walkmap.room): nodes = (i, j, floor height), 8 neighbours; a step up ≤ UP, a drop ≤
     DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price"""
@@ -263,8 +288,8 @@ class Nav:
             return True
         if self.boxes:
             x, z = self.pos(c)
-            for x0, x1, y0, y1, z0, z1 in self.boxes:
-                if x0 - 0.5 <= x <= x1 + 0.5 and z0 - 0.5 <= z <= z1 + 0.5 and y0 - 1 <= h + 1.075 <= y1 + 1:
+            for b in self.boxes:
+                if b.y0 - 1 <= h + 1.075 <= b.y1 + 1 and b.dist(x, z) <= 0.5:
                     return True
         return False
 
@@ -404,9 +429,9 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
                 if why != "clear":
                     fightr = 0.0
                 break                                            # plan again from here
-            near = min(range(i, min(i + 12, len(pts))), key=lambda k: math.hypot(pts[k][0] - w.x, pts[k][1] - w.z) + abs(pts[k][2] + WM.FEET - w.y) * 0.5)
+            near = min(range(i, min(i + 12, len(pts))), key=lambda k: math.hypot(pts[k][0] - w.x, pts[k][1] - w.z) + abs(pts[k][2] + WM.FEET - w.y))
             i = max(i, near)
-            if i >= len(pts) - 1 or (goal(path[-1]) and math.hypot(pts[-1][0] - w.x, pts[-1][1] - w.z) < 0.45):
+            if (i >= len(pts) - 1 or math.hypot(pts[-1][0] - w.x, pts[-1][1] - w.z) < 0.45) and abs(pts[-1][2] + WM.FEET - w.y) < 1.6:
                 return "there"
             tgt = min(i + 2, len(pts) - 1)
             seg_jump = any(math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) > 0.75 or pts[k + 1][2] - pts[k][2] > nav.UP

@@ -245,7 +245,7 @@ def room(mapdir, game=GAME, live=None):
                 moved.append((o["label"] or m.rsplit("\\", 1)[-1], (x, y, z), (lx, ly, lz)))
             x, y, z = lx, ly, lz
         low = m.lower()
-        if "\\box" in low:
+        if "\\box" in low or "\\takara" in low:
             chests.append((x, y, z, o["label"]))
         if "save" in low:
             saves.append((x, y, z, o["label"]))

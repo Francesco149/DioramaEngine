@@ -3392,7 +3392,7 @@ def cmd_fight(a):
     B, w = bot_world(r)
     if not w.foes(a.radius, 6):
         print(f"  no foe within {a.radius:g} (rd map {r.name} actors)")
-    why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp)
+    why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp, boss=a.boss)
     bot_done(r, a, why)
     return 0 if why in ("clear", "locked (a scene)") else 1
 
@@ -3412,7 +3412,7 @@ def cmd_go(a):
     boxes = {}
     for i, on, nxt, kind, kill, org, box, ang, land in map_exits(r.live, f32, u32) or []:
         if on and (org[0] or org[2] or box[0] or box[3]):
-            boxes[i] = (org[0] + box[0], org[0] + box[3], org[1] + box[1], org[1] + box[4], org[2] + box[2], org[2] + box[5], nxt)
+            boxes[i] = (B.Box(org, box, ang), nxt)               # turned by its angle about the origin (S_2003's 69: only so on the way)
 
     def geo():
         r.movie.frame = w.frame
@@ -3422,11 +3422,11 @@ def cmd_go(a):
     if what == "exit":
         i = int(a.to[1])
         if i not in boxes:
-            i = next((k for k, b in boxes.items() if b[6] == i), None)
+            i = next((k for k, b in boxes.items() if b[1] == i), None)
         if i is None:
-            raise SystemExit(f"no exit {a.to[1]} here: {', '.join(f'{k} → {b[6]}' for k, b in boxes.items())}")
-        box = boxes.pop(i)
-        gx, gz = (box[0] + box[1]) / 2, (box[4] + box[5]) / 2
+            raise SystemExit(f"no exit {a.to[1]} here: {', '.join(f'{k} → {b[1]}' for k, b in boxes.items())}")
+        box = boxes.pop(i)[0]
+        gx, gz = box.center
     elif what in ("actor", "chest", "save"):
         if what == "actor":
             pp = [(q["x"], q["y"], q["z"]) for q in w.acts]
@@ -3446,11 +3446,11 @@ def cmd_go(a):
     if box:
         def goal(n):
             x, z = nav0.pos(n)
-            return est(n) <= 1.4 and box[2] - 2 <= n[2] + WM.FEET <= box[3] + 1     # (a door's box starts behind its wall)
+            return est(n) <= 1.4 and box.y0 - 0.7 <= n[2] + WM.FEET <= box.y1 + 1     # (a door's box starts behind its wall)
 
         def est(n):
             x, z = nav0.pos(n)
-            return math.hypot(max(box[0] - x, 0, x - box[1]), max(box[4] - z, 0, z - box[5]))
+            return box.dist(x, z)
     else:
         def goal(n):
             x, z = nav0.pos(n)
@@ -3460,7 +3460,7 @@ def cmd_go(a):
             x, z = nav0.pos(n)
             return max(0.0, math.hypot(x - gx, z - gz) - tol)
     kw = dict(tries=a.tries, magic=a.magic)
-    why = B.go(w, geo, goal, est, avoid=[b[:6] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw)
+    why = B.go(w, geo, goal, est, avoid=[b[0] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw)
     if why == "there" and box:
         n0 = w.map
         for side in (0, 5, -10, 15, -20):                       # on into the box until the map changes; a door ajar of the line: aside
@@ -4731,7 +4731,7 @@ def main():
     p.add_argument("--radius", type=float, default=14.0); p.add_argument("--tries", type=int, default=10); p.add_argument("--seg", type=int, default=240)
     p.add_argument("--max", type=int, default=6000); p.add_argument("--seed", type=int, default=0); p.add_argument("--magic", action="store_true")
     p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
-    p.set_defaults(fn=cmd_fight)
+    p.add_argument("--boss", action="store_true", help="also circling / shield-window policies"); p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
     p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")
     p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, help="ledge drops up to this (default: none, then 2.3, jumps, 4.5, 9 as the way needs)")
