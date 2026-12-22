@@ -1,0 +1,6 @@
+# the first start of a new installation: a ys6_win.ini without its version (0x40a320 reads IniVersion ≠ 0x103: the engine's ini 0x4068e0
+# skipped, the defaults 0x4d2c90, the enumeration's mode; fullscreen) — quit-title's play, the ini written back
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"ini": {"": {"IniVersion": "0"}}}
+{"inputs": "@scenario:quit-title"}
