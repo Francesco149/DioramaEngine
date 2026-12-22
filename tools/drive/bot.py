@@ -186,8 +186,8 @@ def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw
             return "every rollout died"
         last = best[2]
         stall = stall + 1 if best[5] >= h0 - 0.5 else 0
-        if stall >= 6:
-            return "no damage in 6 segments"
+        if stall >= 3:
+            return "no damage in 3 segments"
     why = "locked (a scene)" if w.locked else "clear" if not w.foes(radius) else "the frame cap"
     if verbose:
         print(f"  fight f{f0}..f{w.frame}: {why}; hp {hp0:.0f} → {w.hp:.0f}, {time.time() - t0:.0f} s")
@@ -205,7 +205,8 @@ class Nav:
         pts = [p for t in geo["tris"] for p in t[:3]]
         self.x0, self.z1 = min(p[0] for p in pts) - 1, max(p[2] for p in pts) + 1
         self.W, self.H = int((max(p[0] for p in pts) + 1 - self.x0) / self.S) + 1, int((self.z1 - min(p[2] for p in pts) + 1) / self.S) + 1
-        fl, self.walls = WM._floor_samples(geo["tris"], self.x0, self.z1, self.S, self.W, self.H)
+        fl, _ = WM._floor_samples([t for t in geo["tris"] if t[3][1] >= WM.FLOOR_NY], self.x0, self.z1, self.S, self.W, self.H)
+        self.walls = self._walls(geo["tris"])
         self.fl = {}
         for c, hs in fl.items():
             o = []
@@ -217,6 +218,37 @@ class Nav:
             self.fl[c] = o
         self.bad, self.boxes = {}, list(avoid)
 
+    def _walls(self, tris):
+        """{cell: [(bottom, top)]}: every steep triangle's vertical span at its xz footprint, touching spans joined — not one span
+        per cell: a side-on shaft (Felghana's S_2002) stacks ten ledges' faces over a cell"""
+        S, out = self.S, {}
+        for a, b, c, n in tris:
+            if abs(n[1]) >= self.WM.FLOOR_NY:
+                continue
+            e = max(((a, b), (b, c), (c, a)), key=lambda p: math.hypot(p[0][0] - p[1][0], p[0][2] - p[1][2]))
+            dx, dz = e[1][0] - e[0][0], e[1][2] - e[0][2]
+            ln2 = dx * dx + dz * dz
+            k = max(1, int(math.sqrt(ln2) / (S * 0.4)) + 1)
+            pr = sorted((((p[0] - e[0][0]) * dx + (p[2] - e[0][2]) * dz) / ln2 if ln2 > 1e-9 else 0.0, p[1]) for p in (a, b, c))
+            for t in range(k + 1):
+                u = t / k
+                ys = []                                          # the triangle cut at u along its footprint
+                for (u0, y0), (u1, y1) in ((pr[0], pr[1]), (pr[1], pr[2]), (pr[0], pr[2])):
+                    if u0 - 1e-6 <= u <= u1 + 1e-6:
+                        ys += [y0, y1] if u1 - u0 < 1e-6 else [y0 + (y1 - y0) * (u - u0) / (u1 - u0)]
+                if ys:
+                    out.setdefault(self.cell(e[0][0] + dx * u, e[0][2] + dz * u), []).append((min(ys), max(ys)))
+        for c, v in out.items():
+            v.sort()
+            m = [v[0]]
+            for lo, hi in v[1:]:
+                if lo <= m[-1][1] + 0.05:
+                    m[-1] = (m[-1][0], max(hi, m[-1][1]))
+                else:
+                    m.append((lo, hi))
+            out[c] = m
+        return out
+
     def cell(self, x, z):
         return int((x - self.x0) / self.S), int((self.z1 - z) / self.S)
 
@@ -224,9 +256,9 @@ class Nav:
         return self.x0 + (c[0] + 0.5) * self.S, self.z1 - (c[1] + 0.5) * self.S
 
     def blocked(self, c, h):
-        w = self.walls.get(c)
-        if w and w[1] > h + 0.8 and w[0] < h + 1.9:
-            return True
+        for lo, hi in self.walls.get(c, ()):
+            if hi > h + 0.8 and lo < h + 1.9:
+                return True
         if self.bad.get(c, 0) >= 1:
             return True
         if self.boxes:
@@ -235,6 +267,10 @@ class Nav:
                 if x0 - 0.5 <= x <= x1 + 0.5 and z0 - 0.5 <= z <= z1 + 0.5 and y0 - 1 <= h + 1.075 <= y1 + 1:
                     return True
         return False
+
+    def edge(self, c, h):
+        """no floor at this level there, or a wall"""
+        return not any(abs(v - h) < 1.0 for v in self.fl.get(c, ())) or any(hi > h + 0.8 and lo < h + 1.9 for lo, hi in self.walls.get(c, ()))
 
     def near(self, x, y, z, rad=3):
         """the node nearest to the point (feet height y)"""
@@ -283,15 +319,29 @@ class Nav:
                         if di and dj and (self.blocked((i + di, j), v) or self.blocked((i, j + dj), v)):
                             continue
                         ok = True
-                        cost = gc + ln + 0.6 * sum(1 for q in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (c[0] + q[0], c[1] + q[1]) in self.walls
-                                                   or (c[0] + q[0], c[1] + q[1]) not in self.fl) * self.S
+                        cost = gc + ln + 0.6 * sum(1 for q in ((1, 0), (-1, 0), (0, 1), (0, -1)) if self.edge((c[0] + q[0], c[1] + q[1]), v)) * self.S
                         t = (c[0], c[1], v)
                         if cost < g.get(t, 1e18):
                             g[t], prev[t] = cost, cur
                             heapq.heappush(openq, (cost + est(t), n, t))
+                    if not ok and self.drop > 1.2:               # walk off a ledge: past its face's cells, nothing in the way up here
+                        for k in range(1, 5):
+                            c = (i + di * k, j + dj * k)
+                            if self.blocked(c, h):
+                                break
+                            vs = [v for v in self.fl.get(c, ()) if h - self.drop <= v <= h + self.UP and not self.blocked(c, v)]
+                            if vs:
+                                v = max(vs)
+                                t, cost = (c[0], c[1], v), gc + ln * k + 2
+                                if cost < g.get(t, 1e18):
+                                    g[t], prev[t] = cost, cur
+                                    heapq.heappush(openq, (cost + est(t), n, t))
+                                break
                     if not ok and self.jump:
                         for k in range(1, int(self.JUMPLEN / ln) + 1):
                             c = (i + di * k, j + dj * k)
+                            if self.blocked(c, h + self.JUMPUP):
+                                break
                             for v in self.fl.get(c, ()):
                                 if h - 6 <= v <= h + self.JUMPUP and not self.blocked(c, v) and (k > 1 or v > h + self.UP or v < h - self.drop):
                                     t = (c[0], c[1], v)
@@ -302,12 +352,16 @@ class Nav:
         return None
 
 
-def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0.0, until=None, verbose=True, fight_kw=None, npcs=True):
+LADDER = ((1.0, False), (2.3, False), (1.0, True), (4.5, False), (4.5, True), (9.0, True))
+
+
+def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=0.0, until=None, verbose=True, fight_kw=None, npcs=True):
     """walk to a node where GOAL holds; GEO_OF() = the room's geometry now. → 'there' | 'map' | 'locked' | 'text' | 'no path' | 'stuck' | …"""
     WM, geo = geo_of()
-    nav = Nav(WM, geo, drop, jump, avoid)
-    end, m0, fails = w.frames + maxf, w.map, 0
-    while w.frames < end:
+    nav = Nav(WM, geo, drop or 1.0, jump, avoid)
+    ladder, said = drop is None, None
+    end, m0, fails = w.frame + maxf, w.map, 0
+    while w.frame < end:
         for c in [c for c, v in nav.bad.items() if v == 2]:
             del nav.bad[c]
         for a in (w.acts if npcs else ()):
@@ -319,14 +373,20 @@ def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0
         st = nav.near(w.x, w.y - WM.FEET, w.z)
         if not st:
             return "off the map"
-        path = nav.path(st, goal, est)
+        for nav.drop, nav.jump in LADDER if ladder else ((drop, jump),):   # stairs first; then ledges to drop from; then jumps
+            path = nav.path(st, goal, est)
+            if path:
+                break
+        if ladder and path and (nav.drop, nav.jump) != LADDER[0] and (nav.drop, nav.jump) != said:
+            said = nav.drop, nav.jump
+            print(f"  [f{w.frame}: the way needs drops of up to {nav.drop:g}" + (" and jumps]" if nav.jump else "]"))
         if not path:
             c = nav.closest[1]
             print(f"  no path: the nearest reachable point is ({nav.pos(c)[0]:.1f}, y{c[2]:.1f}, {nav.pos(c)[1]:.1f}), {nav.closest[0]:.1f} short")
             return "no path"
         pts = [(*nav.pos(p), p[2]) for p in path]
         i, best, idle = 0, 1e9, 0
-        while w.frames < end:
+        while w.frame < end:
             if w.map != m0:
                 return "map"
             if w.hp <= 0:
@@ -339,7 +399,7 @@ def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0
                 return "until"
             if fightr and w.foes(fightr, 2.5):
                 why = fight(w, radius=fightr + 4, verbose=verbose, **(fight_kw or {}))
-                if why not in ("clear", "no damage in 6 segments"):
+                if why not in ("clear", "no damage in 3 segments"):
                     return why
                 if why != "clear":
                     fightr = 0.0
@@ -353,12 +413,13 @@ def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0
                            for k in range(i, min(i + 1, len(pts) - 1)))
             if seg_jump:
                 q = pts[i + 1]
+                hop = X if q[2] > pts[i][2] - 0.5 or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > 2.6 else 0   # else: walk off
                 for _ in range(2):                               # line up on the take-off cell, facing the landing
                     w.step(pad(q[0] - w.x, q[1] - w.z, w.yaw), 2)
                 for t in range(18):
                     dq = math.hypot(q[0] - w.x, q[1] - w.z)
-                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | (X if t < 5 else 0), 3)
-                    if w.map != m0 or w.locked or w.x is None:
+                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | (hop if t < 5 else 0), 3)
+                    if w.map != m0 or w.locked or w.x is None or (t > 5 and dq < 0.5 and abs(w.y - WM.FEET - q[2]) < 0.3):
                         break
                 if w.map == m0 and w.x is not None and abs(w.y - WM.FEET - q[2]) > 1.0:
                     fails += 1

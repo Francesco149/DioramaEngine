@@ -4734,7 +4734,7 @@ def main():
     p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
     p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")
-    p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, default=1.0)
+    p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, help="ledge drops up to this (default: none, then 2.3, jumps, 4.5, 9 as the way needs)")
     p.add_argument("--tol", type=float, default=0.6); p.add_argument("--y", type=float, help="the target's floor height"); p.add_argument("--max", type=int, default=6000)
     p.add_argument("--tries", type=int, default=10); p.add_argument("--magic", action="store_true"); p.set_defaults(fn=cmd_go)
     p = sp.add_parser("gate", help="farm: a filed scenario twice, equal → expected.json"); p.add_argument("names", nargs="+"); p.add_argument("--bless", action="store_true")
