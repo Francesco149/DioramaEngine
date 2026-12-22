@@ -7,10 +7,11 @@
 #
 # Retail is MSVC 2008 x87 code: keep float math on the x87 (-mfpmath=387, no SSE) and
 # -std=gnu11 (c11's excess-precision=standard widens float literals; see CLAUDE.md x87).
+# -frounding-math: no inexact constant operation folded (docs/findings/constant-folding.md).
 # --large-address-aware: retail is LAA and maps the 835 MB data.na whole.
 
 CC      := i686-w64-mingw32-gcc
-CFLAGS  ?= -std=gnu11 -O2 -g -march=i686 -mfpmath=387 \
+CFLAGS  ?= -std=gnu11 -O2 -g -march=i686 -mfpmath=387 -frounding-math \
            -Wall -Wextra -Wno-unused-parameter \
            -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 \
            -MMD -MP

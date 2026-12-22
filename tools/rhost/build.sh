@@ -9,7 +9,9 @@ CC=${RHOST_CC:-i686-w64-mingw32-gcc}
 # -mwindows: GUI subsystem — no console window of its own (stdout still goes wherever the launcher
 # redirects it; rhost.log is the record anyway)
 LDF=(-mwindows -Wl,--image-base,0x100000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -static-libgcc)
-PORT_FLAGS=(-std=gnu11 -O2 -march=i686 -mfpmath=387 -DDIORAMA_RHOST)
+# -frounding-math: gcc folds no inexact constant operation (retail runs them at 24-bit precision; docs/findings/constant-folding.md).
+# It still folds what is exact in 64 bits: tools/ci/x87_fold_check.py finds those.
+PORT_FLAGS=(-std=gnu11 -O2 -march=i686 -mfpmath=387 -frounding-math -DDIORAMA_RHOST)
 mkdir -p "$B"
 # d3dx9_43.dll is DELAY-loaded: a static import maps it before main() can reserve rhost's fixed ranges,
 # and its ASLR base (kept while any process has it mapped) can fall inside them (seen: 0x66cb0000, in the
