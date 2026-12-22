@@ -11,6 +11,12 @@
 
 static rview s_view;
 rview *g_view = &s_view;
+#ifdef DE_GAME_YSF
+static rview_lens s_lens;
+rview_lens *g_lens = &s_lens;
+static float s_zfar2;
+float *g_zfar2 = &s_zfar2;
+#endif
 static const float s_up[3] = { 0.0f, 1.0f, 0.0f };
 static const int32_t s_ofs_on;
 static const float s_ofs[3];
@@ -19,7 +25,7 @@ rview_refs g_rview = { s_up, &s_ofs_on, s_ofs };
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
 
-/* FUN_004c5290: the six planes from viewproj's columns (c3 − c0, c3 + c0, c3 + c1, c3 − c1, c3 − c2, c3 + c2), each
+/* FUN_004c5290 / YSF_00509810: the six planes from viewproj's columns (c3 − c0, c3 + c0, c3 + c1, c3 − c1, c3 − c2, c3 + c2), each
  * scaled by the inverse length of its normal ((x² + y²) + z², stored, through 0x4e2e10; 0 for a zero normal) */
 void rv_planes(void)
 {
@@ -43,7 +49,7 @@ void rv_planes(void)
     }
 }
 
-/* FUN_004c5dd0: view = LookAtLH(eye, at, up) and its transpose, the eye in view space, the view's inverse; the heading
+/* FUN_004c5dd0 / YSF_00509a40: view = LookAtLH(eye, at, up) and its transpose, the eye in view space, the view's inverse; the heading
  * atan2(−view_t._33, view_t._31) (the CRT's x87 intrinsic, stored) + π/2, wrapped once past π (the double constants
  * of the float values) and its Y rotation; the billboard (the inverse without translation) and the unit quad's corners
  * through it; proj = PerspectiveFovLH(fovy, aspect, znear, zfar), its transpose, viewproj = view × proj and its
@@ -51,6 +57,7 @@ void rv_planes(void)
 void rv_build(void)
 {
     rview *v = g_view;
+    rview_lens *l = RV_LENS(v);
     D3DXMatrixLookAtLH((D3DXMATRIX *)&v->view, (const D3DXVECTOR3 *)v->eye, (const D3DXVECTOR3 *)v->at,
                        (const D3DXVECTOR3 *)v->up);
     D3DXMatrixTranspose((D3DXMATRIX *)&v->view_t, (const D3DXMATRIX *)&v->view);
@@ -62,30 +69,31 @@ void rv_build(void)
     float yaw = f32((long double)a + 0x1.921fb6p+0);                /* .rdata 0x52c0a8 (double)(float)(π/2) */
     if ((long double)yaw > 0x1.921fb6p+1)                            /* 0x5311f8, (double)(float)π */
         yaw = f32((long double)yaw - 0x1.921fb6p+2);                 /* 0x52c0a0 */
-    v->yaw = yaw;
+    l->yaw = yaw;
     D3DXMatrixRotationY((D3DXMATRIX *)&v->yaw_rot, yaw);
     D3DXMatrixInverse((D3DXMATRIX *)&v->billboard, 0, (const D3DXMATRIX *)&v->view);
     v->billboard._41 = v->billboard._42 = v->billboard._43 = 0.0f;
     static const float corner[4][3] = { { -0.5f, -0.5f, 0 }, { -0.5f, 0.5f, 0 }, { 0.5f, -0.5f, 0 }, { 0.5f, 0.5f, 0 } };
     for (int i = 0; i < 4; i++)
         D3DXVec3TransformCoord((D3DXVECTOR3 *)v->corners[i], (const D3DXVECTOR3 *)corner[i], (const D3DXMATRIX *)&v->billboard);
-    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&v->proj, v->fovy, v->aspect, v->znear, v->zfar);
+    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&v->proj, l->fovy, l->aspect, l->znear, l->zfar);
     D3DXMatrixTranspose((D3DXMATRIX *)&v->proj_t, (const D3DXMATRIX *)&v->proj);
     D3DXMatrixMultiply((D3DXMATRIX *)&v->viewproj, (const D3DXMATRIX *)&v->view, (const D3DXMATRIX *)&v->proj);
     D3DXMatrixTranspose((D3DXMATRIX *)&v->viewproj_t, (const D3DXMATRIX *)&v->viewproj);
     D3DXMatrixMultiply((D3DXMATRIX *)&v->m880, (const D3DXMATRIX *)&v->viewproj, (const D3DXMATRIX *)&v->m840);
     rv_planes();
-    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&v->proj2, v->fovy, v->aspect, v->znear2, v->zfar2);
+    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&v->proj2, l->fovy, l->aspect, l->znear2, RV_ZFAR2(l));
     D3DXMatrixTranspose((D3DXMATRIX *)&v->proj2_t, (const D3DXMATRIX *)&v->proj2);
     D3DXMatrixMultiply((D3DXMATRIX *)&v->viewproj2, (const D3DXMATRIX *)&v->view, (const D3DXMATRIX *)&v->proj2);
     D3DXMatrixTranspose((D3DXMATRIX *)&v->viewproj2_t, (const D3DXMATRIX *)&v->viewproj2);
 }
 
-/* FUN_004c6150: eye and at set, m940 = Translation(eye); dir = at − eye (stored), dist = its length (0x403940), dir
+/* FUN_004c6150 / YSF_00509cd0: eye and at set, m940 = Translation(eye); dir = at − eye (stored), dist = its length (0x403940), dir
  * scaled by the stored 1 / dist unless dist is 0; up set, unk_a8c = (1, 0, 0) */
 void rv_look(const float *eye, const float *at, const float *up)
 {
     rview *v = g_view;
+    rview_lens *l = RV_LENS(v);
     memcpy(v->eye, eye, 12);
     memcpy(v->at, at, 12);
     D3DXMatrixTranslation((D3DXMATRIX *)&v->m940, v->eye[0], v->eye[1], v->eye[2]);
@@ -93,9 +101,9 @@ void rv_look(const float *eye, const float *at, const float *up)
     v->dir[0] = dx;
     v->dir[1] = f32(at[1] - eye[1]);
     v->dir[2] = f32(at[2] - eye[2]);
-    v->dist = vec3_length(v->dir);
-    if (v->dist != 0.0f) {
-        const float inv = f32(1.0L / v->dist);
+    l->dist = vec3_length(v->dir);
+    if (l->dist != 0.0f) {
+        const float inv = f32(1.0L / l->dist);
         v->dir[0] = dx * inv;
         v->dir[1] = v->dir[1] * inv;
         v->dir[2] = inv * v->dir[2];
@@ -106,13 +114,13 @@ void rv_look(const float *eye, const float *at, const float *up)
     v->unk_a8c[2] = 0.0f;
 }
 
-/* FUN_00439580: the camera from base toward target — f = normalize(target − base), r = normalize(up × f), u = f × r
+/* FUN_00439580 / YSF_0041dfc0: the camera from base toward target — f = normalize(target − base), r = normalize(up × f), u = f × r
  * (each stored); the offset (+ the visit's while it is on) turned into that frame, w = (r·o.x + u·o.y) + f·o.z per
  * axis, eye = base + w, at = target + w; fovy, fovy · 0.7778, 0.4 · fsin(sway) (0x439140; the double constants of
  * the float values); 0x4c6150, 0x4c5dd0 */
 void rv_follow(float fovy, float sway, const float *base, const float *target, const float *ofs)
 {
-    rview *v = g_view;
+    rview_lens *l = g_lens;
     const float *U = g_rview.up;
     float f[3] = { f32(target[0] - base[0]), f32(target[1] - base[1]), f32(target[2] - base[2]) };
     vec3_normalize(f, f);
@@ -129,13 +137,14 @@ void rv_follow(float fovy, float sway, const float *base, const float *target, c
         e[k] = f32(base[k] + w[k]);
         t[k] = f32(w[k] + target[k]);
     }
-    v->fovy = fovy;
-    v->unk_668 = (float)((long double)fovy * 0x1.8e3e18p-1);    /* .rdata 0x52fed8 (double)0.7778175f */
-    v->unk_664 = (float)(x87_fsin(sway) * 0x1.99999ap-2);       /* 0x52fee0 (double)0.4f */
+    l->fovy = fovy;
+    l->unk_668 = (float)((long double)fovy * 0x1.8e3e18p-1);    /* .rdata 0x52fed8 (double)0.7778175f */
+    l->unk_664 = (float)(x87_fsin(sway) * 0x1.99999ap-2);       /* 0x52fee0 (double)0.4f */
     rv_look(e, t, U);
     rv_build();
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004c5100: the clip range, its length, the second projection's (near + 0.005, far + 0.015: doubles) */
 void rv_clip(float znear, float zfar)
 {
@@ -183,3 +192,4 @@ uint8_t view_sees(const float *p, float r)
 {
     return view_cone(g_view->eye, g_view->dir, g_view->dist, g_view->unk_668, p, r);
 }
+#endif

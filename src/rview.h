@@ -71,7 +71,8 @@ extern rview *g_view;
 /* the lens / viewport half: part of the same block in Ys VI, 0x5b62f4 in Felghana */
 #ifdef DE_GAME_YSF
 typedef struct rview_lens {
-    float zfar2, znear2;                  /* 0x5da630 the second projection's clip range */
+    uint32_t unk_00;                      /* 0x5b62f4 (Ys VI's zfar2 is elsewhere: g_zfar2) */
+    float znear2;                         /* 0x5da634 the second projection's near plane */
     float dist;                           /* 0x5da638 |at − eye| (0x4c6150) */
     float range;                          /* 0x5da63c zfar − znear (0x4c5100) */
     float zfar, znear;                    /* 0x5da640 */
@@ -82,8 +83,14 @@ typedef struct rview_lens {
     float fovy, aspect;                   /* 0x5da66c */
 } rview_lens;
 extern rview_lens *g_lens;
+extern float *g_zfar2;                    /* 0x596104 the second projection's far plane */
+#define RV_ZFAR2(l) (*g_zfar2)
+#define RV_LENS(v) g_lens
 #else
 #define g_lens g_view
+#define RV_ZFAR2(l) ((l)->zfar2)
+#define RV_LENS(v) (v)
+typedef rview rview_lens;
 #endif
 
 typedef struct rview_refs {               /* the camera update's other inputs (retail addresses in the comments) */

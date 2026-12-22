@@ -481,11 +481,7 @@ void gcams_update(gcams *m)
         }
     }
     if (!*g_gcams.follow) return;
-#ifdef DE_GAME_YSF
-    g_yregion_calls.follow(T->fovy, T->pitch, T->eye, T->at, T->ofs);
-#else
     rv_follow(T->fovy, T->pitch, T->eye, T->at, T->ofs);
-#endif
     if (!*g_gcams.listener_on) return;
     float L[3];
     for (int k = 0; k < 3; k++) L[k] = f32(((long double)T->eye[k] - T->at[k]) * 0x1.666666p-3 + T->at[k]);   /* 0x52ff30 */

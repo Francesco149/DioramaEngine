@@ -1,12 +1,16 @@
 {
  "title": "the camera, fog and entry regions (game/g_region.cpp)",
- "sources": ["gregion", "ysf/region"],
+ "sources": ["gregion", "rview", "ysf/region"],
  "needs": ["gscr_scene", "gmath", "gtables", "rscene"],
- "headers": ["gregion.h", "gmath.h", "gscr_scene.h", "gtables.h", "gobj.h", "rscene.h", "ysf/region.h"],
+ "headers": ["gregion.h", "gmath.h", "gscr_scene.h", "gtables.h", "gobj.h", "rscene.h", "rview.h", "ysf/region.h"],
  "functions": {
   "yinput_put": {"va": "0x41de80", "args": ["eax"]},
   "rs_light_set": {"va": "0x41dea0", "args": ["esi", "edx", "ecx", "s0", "s1"]},
   "cams_init": {"va": "0x41df00", "args": [], "call": "cams_init((gcams *)0x5c4008)"},
+  "rv_follow": {"va": "0x41dfc0", "args": ["s0", "s1", "ecx", "eax", "s2"]},
+  "rv_planes": {"va": "0x509810", "args": []},
+  "rv_build": {"va": "0x509a40", "args": []},
+  "rv_look": {"va": "0x509cd0", "args": [], "call": "rv_look((const float *)f->in.edi, (const float *)f->in.esi, (const float *)0x590ef8)"},
   "gcams_update": {"va": "0x41e2a0", "args": [], "call": "gcams_update((gcams *)0x5c4008)"},
   "gcams_slot": {"va": "0x41eaa0", "args": [], "call": "gcams_slot((gcams *)0x5c4008)"},
   "gcams_reset": {"va": "0x41eaf0", "args": [], "call": "gcams_reset((gcams *)0x5c4008)"},
@@ -42,6 +46,10 @@
   "box_order": {"va": "0x50a320", "args": ["ecx"]}
  },
  "binds": {
+  "g_zfar2": "0x596104",
+  "g_rview.up": "0x590ef8",
+  "g_rview.ofs_on": "0x5c428c",
+  "g_rview.ofs": "0x5c4280",
   "g_gcams.subject": "0x5945d8",
   "g_gcams.player": "0x5945dc",
   "g_gcams.boss_on": "0x5c5678",
@@ -73,13 +81,13 @@
   "g_yregion.rush_at": "0x5c5cb0"
  },
  "gates": {
-  "g_yregion_calls.follow": {"site": "0x41ea00", "in": "0x41e2a0", "off": "0x24", "to": "0x41dfc0", "args": ["s0", "s1", "ecx", "eax", "s2"]},
+  "g_yregion_calls.fx_end_owned": {"site": "0x41f65d", "in": "0x41f540", "off": "0x4c", "to": "0x411d00", "args": ["s0"]},
   "g_yregion_calls.script_new": {"site": "0x41f861", "in": "0x41f740", "off": "0x84", "to": "0x4b60a0", "args": ["s0"]},
   "g_yregion_calls.script_lock": {"site": "0x41f8aa", "in": "0x41f740", "off": "0x84", "to": "0x4ba300", "args": ["eax", "edi"]},
-  "g_yregion_calls.fx_end_owned": {"site": "0x41f65d", "in": "0x41f540", "off": "0x4c", "to": "0x411d00", "args": ["s0"]},
   "g_yregion_calls.actor_kill": {"site": "0x41f66c", "in": "0x41f540", "off": "0x4c", "to": "0x42d6e0", "args": ["eax"]}
  },
  "calls": {
+  "0x509acb": "the CRT's atan2: crt_atan2, the port",
   "0x41efce": "the CRT's atan2: crt_atan2, the port",
   "0x41fc9e": "the error before a throw: rt_throw makes its own text",
   "0x41fcc0": "the error before a throw: rt_throw makes its own text",

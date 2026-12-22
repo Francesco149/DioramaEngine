@@ -10,7 +10,6 @@ typedef struct yregion_refs {
 } yregion_refs;
 extern yregion_refs g_yregion;
 typedef struct yregion_calls {            /* the unported callees */
-    void (*follow)(float fovy, float sway, const float *base, const float *target, const float *ofs);   /* 0x41dfc0 (rview.c rv_follow) */
     void *(*script_new)(void *o);                                                  /* 0x4b60a0 */
     void (*script_lock)(void *o, int32_t a);                                       /* 0x4ba300 */
     void (*fx_end_owned)(const void *m);                                           /* 0x411d00 */
