@@ -31,6 +31,12 @@ shaders 100 %, images 100 %, particles 99 %, shadows 97 %, actor movement 96 %, 
 idle / locomotion 88 %, GoActor's shells 87 %, `File` 82 %, title 81 %, tables 69 %, audio 64 %, objects 61 %. **Where it does not:**
 bosses, enemies, menus, shops, the script VM's switch (0x490d80, 18 KB, against Ys VI's 11 KB): the game itself.
 
+**Felghana was linked with link-time code generation** (Ys VI was not): 681 of its 2,618 functions take arguments in registers no
+convention names (IDA `__usercall`; Ys VI: 155 of 5,315), and inlining halves the function count. So most twins differ in every
+instruction's registers while the C is the same: with addresses mapped, 177 game twins (26 KB) are identical, 67 more differ in ≤ 5 % of
+their instructions, 482 (227 KB) in more than half (`tools/xgame/pair.py --ls`). Reading decides, not the percentage. A hook has to
+hand over and preserve every register.
+
 **Data layouts drift.** Of 670 game-code pairs with structure accesses, 294 use identical displacements; the others differ
 by a few constant shifts (+8, +16, +48 .. +64): members added in the middle of `GoActor` / `GoBase` / the motion channel. So a
 shared C file needs the game's own structure header, not another algorithm.
