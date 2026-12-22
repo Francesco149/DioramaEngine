@@ -869,7 +869,7 @@ at 0 or NaN. Each rock starts at a random point whose downward ray hits the map'
 The transition's draw `FUN_00442af0` (script funcid 225 on: gvisit unk_981; used once, `MAP\S_90\S_9000\TALKKAMARA.XSO`) saves
 stages 0 / 1's texture-stage states 1..6 (`FUN_004e2890`), sets its own (stage 0 BLENDDIFFUSEALPHA of the layer-12 overlay copy,
 stage 1 DOTPRODUCT3 of it with TEXTUREFACTOR 0xA6CA8D, stage 2 off), draws, and puts them back (`FUN_004e29a0`). The restore reads
-stage 1's ALPHAARG1 from the block's dword 0 — stage 0's saved COLOROP — not dword 10 (0x4e2b87 `mov eax, [esi]`). After every
+stage 1's ALPHAARG1 from the block's dword 0 — stage 0's saved COLOROP — not dword 10 (0x4e2b87 `mov eax, [esi]`; Felghana 0x521567 the same). After every
 tinted frame stage 1's ALPHAARG1 holds stage 0's old COLOROP value until a render mode sets it again. The port keeps the slip
 (`src/rstate.c` `rs_tss_restore`).
 
