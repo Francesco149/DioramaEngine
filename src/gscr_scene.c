@@ -67,7 +67,7 @@ void path_slashes(char *s)
     }
 }
 
-/* FUN_004c3c20: the path's slashes made '\' (0x4c3640), sep appended unless it is empty or ends in '\' (its end found by
+/* FUN_004c3c20 / YSF_00508900: the path's slashes made '\' (0x4c3640), sep appended unless it is empty or ends in '\' (its end found by
  * _mbschr(s, 0)); its last pass rewrites each '\' outside the SJIS pairs with itself (no change) */
 void path_dir(char *s, char sep)
 {

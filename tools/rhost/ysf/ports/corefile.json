@@ -1,0 +1,44 @@
+{
+ "title": "core strings, the unpacker (core/unpack.cpp)",
+ "sources": ["strutil", "unpack", "ini", "ysf/corefile"],
+ "needs": ["gscr_scene", "system", "rterror"],
+ "headers": ["strutil.h", "unpack.h", "ini.h", "system.h", "gscr_scene.h", "ysf/corefile.h"],
+ "functions": {
+  "ini_strncpy_mb": {"va": "0x508410", "args": ["eax", "ecx", "s0"], "ret": "void"},
+  "str_prefix_nocase": {"va": "0x508470", "args": ["eax", "edx"], "pure": true},
+  "str_hexdigit": {"va": "0x5084c0", "args": ["eax"], "pure": true},
+  "str_parse_ints": {"va": "0x5084e0", "args": [], "nstk": 1, "call": "Y_RET(int, str_parse_ints((const char *)f->in.ecx, (int32_t *)f->a[0], 2, 0, 0, ','))",
+   "note": "retail's is the one use: two values, no prefix, a comma between"},
+  "path_dir": {"va": "0x508900", "args": [], "call": "path_dir((char *)f->in.esi, '\\\\')", "ret": "void"},
+  "path_compose": {"va": "0x508960", "args": [], "nstk": 2, "ret": "void", "call": "path_compose((char *)f->in.ecx, (const char *)f->a[0], NULL, (const char *)f->a[1])",
+   "not_args": {"esi": "saved and restored (push at 0x508983, pop at 0x508a07)"}, "not_results": {"esi": "the caller's own, restored"}},
+  "str_strip_blanks": {"va": "0x508a60", "args": ["eax"]},
+  "unpack_inflate": {"va": "0x508ab0", "args": ["s0", "s1"]},
+  "unpack_load": {"va": "0x508bd0", "args": ["ecx", "s0"], "pops": 4}
+ },
+ "binds": {
+  "g_unpack.in": "0x5a62f8",
+  "g_unpack.out": "0x5962f8",
+  "g_unpack_calls.init": "port:zi_inflateInit_",
+  "g_unpack_calls.inflate": "port:zi_inflate",
+  "g_unpack_calls.end_err": "port:zi_inflateEnd",
+  "g_unpack_calls.end": "port:zi_inflateEnd",
+  "g_unpack_ld_calls.inflate": "port:unpack_inflate",
+  "g_str_atof": "0x531daa",
+  "g_system.os_index": "0x5c1fa4",
+  "g_system.scratch": "0x5b67b4",
+  "g_system.scratch_owner": "0x5b67b8",
+  "g_system.scratch_size": "0x5b67bc",
+  "g_system.scratch_cap": "0x5b67c0",
+  "g_system.os_name": "own",
+  "g_system.period_refs": "own",
+  "g_system.tc": "own",
+  "g_system.cwd_sector": "own",
+  "g_system.bytes_per_sector": "own",
+  "g_system.drive_type": "own",
+  "g_system.corrupt": "own"
+ },
+ "calls": {
+  "0x508d0c": "the error before a throw: rt_throw makes its own text"
+ }
+}

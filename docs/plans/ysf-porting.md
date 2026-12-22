@@ -32,7 +32,7 @@ EPHE/xgame/layout-ysf-dx9.tsv             structure offsets Ys VI → Felghana p
 ```
 
 **Same code or not.** `same`: share the C as is. Differs in a few lines / offsets: share it, `#ifdef DE_GAME_YSF` around **whole statements** (offsets: in the
-struct's header). More than that: a new function in `src/ysf/<area>.c|h`. Never copy a shared file. **Ys VI's objects must not change** (§5).
+struct's header). More than that, or no twin: `src/ysf/<area>.c|h` (`#include "ysf/<area>.h"`, `"sources": ["ysf/<area>"]`). Never copy a shared file. **Ys VI's objects must not change** (§5).
 Read a `near` twin's differences as carefully as new code: a changed constant is one line in the diff.
 
 ## 3. Write it
@@ -60,8 +60,13 @@ Your file only; nobody edits a shared list (`base.json` = what every module lean
 - **functions**: key = C name (or `"fn"`). `args`: where retail keeps each C parameter, in the C order: `eax ecx edx ebx esi edi ebp`, `s0`… (stack dword; a double takes two),
   `st0`…, `-`. `ret`: only when not the C type's default (`void st0 al ax` or a register). `pops`: bytes. `call`: a C expression when no plain call fits
   (`f->in.esi`, `f->a[0]`). `pure: true`: no memory effect, every call's result compared. `no_shadow: "why"`: cannot run twice.
+  **`rows` prints the places in register order, not in the C order**: take the order from a caller (a literal in a register tells). The bench catches a swap only
+  where the two results differ. Parameters that are the same at every call are gone from Felghana's function: pass them in `call`
+  (`str_parse_ints`: `"call": "Y_RET(int, str_parse_ints((const char *)f->in.ecx, (int32_t *)f->a[0], 2, 0, 0, ','))"`, with `"args": [], "nstk": 1`).
   `not_args` / `not_results`: `{"edx": "why"}` when the bench is wrong about a register, with the evidence.
-- **binds**: every member of every `g_x` struct you bind (`P members g_x_calls` lists them): an address, `iat:Name`, `port:fn`, or `own` (nothing Felghana runs uses it).
+- **binds**: every member of every `g_x` struct you bind (`P members g_x_calls` lists them): an address, `iat:Name`, `port:fn`, or `own` (nothing ported uses it yet).
+  A struct two areas use is bound once: whoever comes first binds what it needs, `own` for the rest; the area that owns the source later takes the lines over.
+  CRT functions behind a pointer (`g_str_atof`) take retail's address.
 - **gates**: unported retail callee per call site; `off` = ESP depth at the call before its arguments, from `P rows` (`"16:0x20"` = aligned frame). `set`: constants retail passes in registers.
   `to`: a VA, `arg0` (the parameter is the target), `arg0.vt+0x8` (virtual). When the callee gets ported, its row makes the gate obsolete: turn it into `port:`.
 - **tables** `{ys6: ysf}`; `["0x…", "0xSIZE", "why the bytes differ"]` when the size is not in the source or the games differ on purpose.
@@ -91,6 +96,7 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - Shadow clean, hybrid different early in rng: a function called where shadow skipped it (`--every 1`), or one that keeps a register its caller relies on (`P rows`: *results read by*).
 - `retail popped N` / `x87 depth`: the row is wrong, not the C.
 - `SHADOW … the bench disturbed it`: report it with the scenario.
+- `check` says a register is an argument and the disassembly saves and restores it: the walk's error → `not_args` with the two addresses.
 - `NOT BALANCED` in rows: read arguments and depths yourself.
 
 ## 7. Traps

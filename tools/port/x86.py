@@ -161,6 +161,8 @@ class Prog:
                     succ = []
                     if m.startswith("ret"):
                         f.pops = ops[0][1] if ops else 0
+                if m == "lea" and ops[1][1] == ops[0][1] and not ops[1][2] and not ops[1][4] or m == "mov" and ops[0] == ops[1]:
+                    m, rd, wr, ops = "nop", 0, 0, []                 # padding: lea ecx,[ecx+0], mov edi,edi — no use of the register
                 raw[a] = (a, i.size, m, pre, rd, wr, tuple(ops), tuple(succ), tgt)
                 todo += [s for s in succ if s != nxt]
                 if nxt not in succ:

@@ -49,11 +49,13 @@ void ini_free(ini *f)
     memset(f, 0, sizeof *f);
 }
 
-/* FUN_004c34c0: copy at most n-1 bytes, never splitting an SJIS pair; a lead byte followed by the
+/* FUN_004c34c0 / YSF_00508410: copy at most n-1 bytes, never splitting an SJIS pair; a lead byte followed by the
  * CHARACTER '0' ends the copy (retail compares the trail with 48, not 0) */
 char *ini_strncpy_mb(char *dst, const char *src, int n)
 {
+#ifndef DE_GAME_YSF   /* Felghana: n 0 writes the terminator */
     if (!n) return NULL;
+#endif
     uint8_t *o = (uint8_t *)dst;
     const uint8_t *p = (const uint8_t *)src;
     int left = n - 1;

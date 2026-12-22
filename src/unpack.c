@@ -17,7 +17,7 @@ unpack_refs g_unpack = { s_in, s_out };
 unpack_calls g_unpack_calls = { zi_inflateInit_, zi_inflate, zi_inflateEnd, zi_inflateEnd };
 unpack_ld_calls g_unpack_ld_calls = { unpack_inflate };
 
-/* FUN_004c1df0: inflate the rest of the entry into dst. A z_stream on the stack (zalloc / zfree / opaque, next_in,
+/* FUN_004c1df0 / YSF_00508ab0: inflate the rest of the entry into dst. A z_stream on the stack (zalloc / zfree / opaque, next_in,
  * avail_in cleared; the rest left to inflateInit_), inflateInit_(&z, "1.1.4" 0x535644, 56); then: whenever avail_in
  * is 0, a 64 KiB nnk_read into the read buffer (its status ignored: avail_in = the bytes read); inflate(&z, 0); every
  * full 64 KiB of output copied to dst + off. Z_STREAM_END: the partial tail copied, inflateEnd's 0 returned; any
@@ -60,7 +60,7 @@ int32_t unpack_inflate(void *dst, nnk_file *f)
     }
 }
 
-/* FUN_004c1f00: unpack `name` into the scratch block; NULL when the entry is absent or the
+/* FUN_004c1f00 / YSF_00508bd0: unpack `name` into the scratch block; NULL when the entry is absent or the
  * block is busy / too small. A read or inflate error throws (retail line 141). */
 void *unpack_load(unpack_buf *u, const char *name)
 {

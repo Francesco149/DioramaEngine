@@ -7,14 +7,14 @@
 
 double (*g_str_atof)(const char *s) = atof;
 
-/* FUN_004c35b0 */
+/* FUN_004c35b0 / YSF_005084c0 */
 int str_hexdigit(uint32_t c)
 {
     uint32_t d = (c - '0') & 0xff;
     return d <= 0x36 ? str_hexval(d) : -1;
 }
 
-/* FUN_004c3560: ASCII letters fold to lower case; an empty prefix matches */
+/* FUN_004c3560 / YSF_00508470: ASCII letters fold to lower case; an empty prefix matches */
 int str_prefix_nocase(const char *s, const char *prefix)
 {
     int p = (signed char)*prefix++;
@@ -54,7 +54,7 @@ static uint32_t getc_mb(const uint8_t **p)
 }
 static int blank(uint32_t c) { return c == ' ' || c == 0x8140 || c == '\t'; }   /* 0x8140: the SJIS full-width space */
 
-/* FUN_004c37a0: up to n integers, `sep`-separated and ended by `term`, after an optional `prefix`
+/* FUN_004c37a0 / YSF_005084e0: up to n integers, `sep`-separated and ended by `term`, after an optional `prefix`
  * character (0: none). A token (str_numchar, at most 39 kept) is decimal, 0x… hex, 0b… binary, or —
  * with a '.' — a 16.16 fixed-point number (atof, through a float, × 65536, truncated); a sign may
  * precede it, blanks surround it, an empty token stores nothing. Returns how many were stored, −1
@@ -191,7 +191,7 @@ void path_set_ext(char *path, const char *ext)
     while ((*p++ = *ext++)) {}
 }
 
-/* FUN_004c3c90: buf ← sprintf(buf, fmt) (the name itself the format); with `prefix`: inserted after the last '\\' (_mbsrchr;
+/* FUN_004c3c90 / YSF_00508960: buf ← sprintf(buf, fmt) (the name itself the format); with `prefix`: inserted after the last '\\' (_mbsrchr;
  * none: nothing); with `ext`: inserted before the last '.' (none: appended) */
 uint32_t path_compose(char *buf, const char *fmt, const char *ext, const char *prefix)
 {
