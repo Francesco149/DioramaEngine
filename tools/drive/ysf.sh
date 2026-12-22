@@ -8,6 +8,8 @@
 #                    occupied slot is overwritten), close; prints main2_state and the row's summary
 #   here R           actors and exits of this map
 
+export RD_CALL_BUDGET=${RD_CALL_BUDGET:-170} RD_AUTO_KEEP=4 RD_AUTO_EVERY=3000 RD_CK_RETAKE=2   # (savestate pool: long runs exhaust it)
+
 _ysf_quiet="''  ''"
 _ysf_done="(player and not pl_locked and not wtext and not wdlg and map > 2) or (wdlg and dlg_items >= 2) or shopwin or menu"
 
@@ -58,10 +60,14 @@ to() {
         [ "$(mapof "$r")" = "$m" ] && continue
         i=$(./rd map "$r" exits | awk -v m="$m" '$2 == m { print $1; exit }')
         [ -n "$i" ] || { echo "to: no exit to $m in map $(mapof "$r")"; return 1; }
-        ./rd go "$r" exit "$i" --fight ${FIGHT:-0} --max ${MAXF:-14000} "${GX[@]}" | grep -v "^  f\|fight f" | cut -c1-150 | tail -3
+        ./rd go "$r" exit "$i" --fight ${FIGHT:-0} --max ${MAXF:-14000} ${GX[@]+"${GX[@]}"} | grep -v "^  f\|fight f" | cut -c1-150 | tail -3
         ./rd play "$r" ".*16" >/dev/null
         [ "$(./rd eval "$r" 'pl_locked or wtext or wdlg' | sed 's/.*= //;s/ .*//')" = 1 ] && adv "$r" | tail -3
         [ "$(mapof "$r")" = "$m" ] || { echo "to: stopped in map $(mapof "$r"), wanted $m"; return 1; }
     done
     ./rd eval "$r" frame map level exp hp gold raval | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- frame map level exp hp gold raval"
 }
+# armory R         in town (map 34) into the armory (map 24): `rd go exit 0` finds no path to that door
+armory() { ./rd go "$1" -1.6 14.4 --tol 0.4 | tail -c 60; echo; ./rd play "$1" "U*40 R*40 .*20" --until "map == 24" | head -1 | cut -c1-60; }
+# temper R KEYS    in the smith's window: per key a press (D U = cursor), Z Z = temper the piece under it; gold / raval after
+temper() { local r=$1 k; shift; for k in "$@"; do ./rd play "$r" ".*10 ${k}*3 .*50" --watch "gold,raval,shopwin" --every 50 | tail -1 | sed "s/\$/ <- $k/"; done; }
