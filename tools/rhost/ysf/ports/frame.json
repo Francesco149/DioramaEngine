@@ -19,6 +19,8 @@
   "yinput_slot": {"va": "0x40a9a0", "args": []}
  },
  "binds": {
+  "g_yframe_calls.sweep": "port:objs_sweep",
+  "g_yframe_calls.step": "port:ygstep_update",
   "g_gwndproc_calls.show": "iat:ShowWindow",
   "g_gwndproc_calls.quit": "iat:PostQuitMessage",
   "g_gwndproc_calls.origin": "port:window_origin",
@@ -129,8 +131,6 @@
   "g_yframe.steam_run": "0x59276c"
  },
  "gates": {
-  "g_yframe_calls.step": {"site": "0x40a770", "in": "0x40a5d0", "off": "0x14", "to": "0x41bb30", "args": []},
-  "g_yframe_calls.sweep": {"site": "0x40a7ec", "in": "0x40a5d0", "off": "0x14", "to": "0x41bb70", "args": []},
   "g_yframe_calls.ach": {"site": "0x408da2", "in": "0x408c70", "off": "0x158", "to": "0x502900", "args": ["s0"]},
   "g_yframe_calls.xx_mark": {"site": "0x40913c", "in": "0x408c70", "off": "0x158", "to": "0x4eaf80", "args": ["s0", "edx"]}
  },

@@ -107,12 +107,10 @@ done:
     p->slots[p->n] = o;
 }
 
-#ifndef DE_GAME_YSF
-#endif
 /* FUN_00448ed0 / YSF_0042d6e0: a live actor killed — its kind's live count down, a counted one (flags bit 3) off 0x579bfc while
  * positive; dead, flags bit 7 cleared */
 #ifdef DE_GAME_YSF
-#define KIND_SHIFT 9                      /* gakind: 0x200 bytes */
+#define KIND_SHIFT 9                      /* gakind: 0x200 bytes (gactnew.h GAKIND_SHIFT; not for the host tests: its Direct3D headers) */
 #else
 #define KIND_SHIFT 7
 #endif
@@ -125,7 +123,6 @@ void actor_kill(gobj *a)
     a->state |= 2;
     a->flags &= ~0x80u;
 }
-#ifndef DE_GAME_YSF
 
 /* both sweeps visit the pools in this order; the retail call sites of their virtual deletes (0x436900's last seven
  * after its pop ebp) */
@@ -144,7 +141,7 @@ static const struct { uint8_t pool, list; uint32_t sweep_site, reset_site; } ORD
     { GP_BOSS8, 0, 0x4368f1u, 0x436fedu },
 };
 
-/* FUN_00436500: every dead object nothing holds (+0x18 = 0) deleted. A list's base and count are read once, the count
+/* FUN_00436500 / YSF_0041bb70: every dead object nothing holds (+0x18 = 0) deleted. A list's base and count are read once, the count
  * and index stepped back per delete (the delete frees it from this pool); a one-slot pool's object is live[0]. */
 void objs_sweep(void)
 {
@@ -172,7 +169,7 @@ static void kill(gobj *o)
     o->flags &= ~0x80u;
 }
 
-/* FUN_00436900: every object killed and deleted, held or not. A list: all killed (actors by actor_kill), then the
+/* FUN_00436900 / YSF_0041bf70: every object killed and deleted, held or not. A list: all killed (actors by actor_kill), then the
  * dead deleted as the sweep does (base and count re-read). A one-slot pool: live[0] killed, then deleted — except
  * GoWndZzz's: retail's delete test there reads GoWndDialog's live[0] (deleted if dead; GoWndZzz's own is left, dead,
  * to the next sweep: quirk #27). Then the ripples all freed. */
@@ -207,7 +204,6 @@ void objs_reset(void)
     while (r->live[0]) pool_free(r, r->live[0]);
 }
 
-#endif
 /* FUN_00431c10 FUN_00431d30 FUN_00431e50 FUN_00431f70 FUN_00432090 FUN_004321b0 FUN_004322d0 FUN_004323f0 FUN_00432510
  * FUN_00432630 FUN_00432750 FUN_00432870 FUN_00432990 FUN_00432ab0 FUN_00432bd0 FUN_00432cf0 FUN_00432e10 FUN_00432f30
  * FUN_00433050 FUN_00433170 FUN_00433290 FUN_004333b0 FUN_004334d0 FUN_004335f0 FUN_00433710

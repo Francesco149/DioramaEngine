@@ -29,6 +29,8 @@
  },
  "binds": {
   "g_ygstate_calls.pl_reset": "port:pl_reset",
+  "g_ygtabs_calls.objs_reset": "port:objs_reset",
+  "g_gframe.objs_reset": "port:objs_reset",
   "g_ygstate_calls.script": "port:yscript_start",
   "g_ygtabs_calls.map_go": "port:ymap_change",
   "g_ygstate_calls.popup_new": "port:popup_new",
@@ -99,8 +101,6 @@
   "g_ygstate.made": "0x606b9c"
  },
  "gates": {
-  "g_gframe.objs_reset": {"site": "0x42ae3e", "in": "0x42ae20", "off": "0x4", "to": "0x41bf70", "args": []},
-  "g_ygtabs_calls.objs_reset": {"site": "0x42abeb", "in": "0x42abe0", "off": "0x4", "to": "0x41bf70", "args": []},
   "g_gframe.load": {"site": "0x42af81", "in": "0x42ae20", "off": "0x4", "to": "0x4220d0", "args": []},
   "g_ygstate_calls.main2_new": {"site": "0x42b025", "in": "0x42afa0", "off": "0x20", "to": "0x4c3b90", "args": ["s0"]},
   "g_ygstate_calls.main2_open": {"site": "0x42b040", "in": "0x42afa0", "off": "0x20", "to": "0x4c3da0", "args": ["esi", "ecx"]},

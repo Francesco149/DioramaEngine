@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1072 game functions / 354,939 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (29.11% of bytes); + 0 library functions; 1070 with a row.
+**1080 game functions / 364,510 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (29.89% of bytes); + 0 library functions; 1078 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -289,6 +289,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x419ee0` | `cursor_draw_419EE0` | 469 | game | `cursor`: `cursor_draw` | src/rcursor.c |
 | `0x41a0c0` | `sub_41A0C0` | 22 | game | `cursor`: `yatan2` | src/ysf/cursor.c, src/ysf/cursor.h |
 | `0x41a0e0` | `sub_41A0E0` | 23 | game | `cursor`: `yflash_colors` | src/ysf/cursor.c, src/ysf/cursor.h |
+| `0x41a110` | `sub_41A110` | 727 | game | `update`: `ymesh_home` | src/ysf/update.c, src/ysf/update.h |
+| `0x41a400` | `sub_41A400` | 130 | game | `update`: `yretry` | src/ysf/update.c, src/ysf/update.h |
+| `0x41a490` | `game_title_41A490` | 120 | game | `update`: `ytitle` | src/ysf/update.c, src/ysf/update.h |
+| `0x41a510` | `sub_41A510` | 1273 | game | `update`: `ygame_over` | src/ysf/update.c, src/ysf/update.h |
+| `0x41aa10` | `game_update_41AA10` | 4378 | game | `update`: `ygame_update` | src/ysf/update.c, src/ysf/update.h |
+| `0x41bb30` | `Region_UpdateAndProcess_41BB30` | 62 | game | `update`: `ygstep_update` | src/ysf/update.c, src/ysf/update.h |
+| `0x41bb70` | `objs_sweep_41BB70` | 1016 | game | `update`: `objs_sweep` | src/gobj.c |
+| `0x41bf70` | `objs_reset_41BF70` | 1865 | game | `update`: `objs_reset` | src/gobj.c |
 | `0x41c6c0` | `ray_cast_b_41C6C0` | 424 | game | `cast`: `ray_cast_b` | src/gcast.c |
 | `0x41c870` | `sub_41C870` | 424 | game | `cast`: `ray_cast_a` | src/gcast.c |
 | `0x41ca20` | `sub_41CA20` | 476 | game | `cast`: `ray_cast_c` | src/gcast.c |
