@@ -33,7 +33,7 @@ divergence was found in anything newly run.
 rhost's clock gave exactly 60 Presents a second, so the pacer (0x4dd060) dealt one step of 1.0 per Present, always. With another display
 rate or a slower machine it deals partial steps (above 60: 60 / fps; actors think only when `0x578c01` is set, every 60th) or several per
 Present (only the last one draws, `0x578c00`). The trace line `{"frame": N, "fps": F}` does that now (README §Scenarios). Compared pure vs hybrid,
-end state and D3D stream: 46 plays (legs, bosses, towns up to frame 32,000 of the original) at 144 or 50 fps, 8 at 144 / 45: **all equal**.
+end state and D3D stream: 46 plays (legs, bosses, towns up to frame 32,000 of the original) at 144 or 50 fps, 4 more at 144 / 45: **all equal**.
 Filed: `fps50-leg-15`, `fps144-leg-16b`, `fps45-ta-h15`, `fps144-ta-n17`; `pools-full-leg-15` mixes 144, 40, 240, 25, 75.
 
 ## Pools
@@ -41,7 +41,7 @@ Filed: `fps50-leg-15`, `fps144-leg-16b`, `fps45-ta-h15`, `fps144-ta-n17`; `pools
 The pools (0x559d38 + 0x24·k, capacity +0x14: actors 80, effects 256, emotions 32, loci 8, meshes 512, popups 32, Xx 512) are built with flags 0:
 a full one answers 0, it does not throw. Whether a play can fill one is **not measured** (peak use unknown). Forced with `{"poke"}` on the
 capacity: 9 of 12 plays run on, pure = hybrid. In the other 3 retail itself crashes — 0x4b761b writes to 0 + 0x12, a boss's attack without
-its Xx object — and the port faults in the same frame at the same address (2 of the 3 read: frames 2757, 1217).
+its Xx object — and the port faults in the same frame at the same address (frames 2757, 5254, 1217).
 Filed: `pools-full-ta`, `pools-full-leg-15`. Actor and script pools were not forced.
 
 ## Scenarios (blocks each brought, greedy order)
@@ -56,7 +56,7 @@ one-time sweeps. The mouse ones are seeded random clicks over a play's start.
 |---|---|---|---|---|
 | `0x47ac50` | `boss4_update` | 34 | 1678 | states +0x958 / +0x364, the rest unread |
 | `0x419b20` | `rm_cgrid24_update` | 69 | 1549 | Catastrophe item grid: two more VM-like cases 0x41a48e, 0x41a659 and five more hit rectangles |
-| `0x4a0ad0` | `wndzzz_update` | ~30 | | time attack records window, the parts not Steam's |
+| `0x4a0ad0` | `wndzzz_update` | 29 | 456 | time attack records window, the parts not Steam's |
 | `0x4b2150` | `xx_proj_update` | 24 | 1251 | +0x1c4, +0x124, kind 0x16 |
 | `0x4e1880` | `rs_select` | 46 | 1160 | a render state already set as wanted (`ne` on the cached value) |
 | `0x4486f0` | `text_subst_load` | 55 | 1136 | 0x5a08a0 non-zero on entry: loaded a second time |
