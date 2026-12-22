@@ -69,9 +69,17 @@ def _edition(argv):
         if x.startswith("--ed="):
             return x[5:]
     base = os.environ.get("RD_RUNS", os.path.join(os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine"), "drive", "runs"))
-    mp = os.path.join(base, argv[1], "meta.json") if len(argv) > 1 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", argv[1]) else ""
+    def run_meta(name):
+        return os.path.join(base, name, "meta.json") if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) else ""
+    mp = run_meta(argv[1]) if len(argv) > 1 else ""
     if mp and argv[0] != "new" and os.path.exists(mp):
         return json.load(open(mp)).get("ed", "dx9")
+    if argv[:1] == ["new"]:   # --from RUN[:CK|@F]: the edition of the run it forks
+        src = next((x[7:] for x in argv if x.startswith("--from=")), None)
+        src = argv[argv.index("--from") + 1] if src is None and "--from" in argv[:-1] else src
+        mp = run_meta(re.split(r"[:@]", src or "")[0])
+        if mp and os.path.exists(mp):
+            return json.load(open(mp)).get("ed", "dx9")
     return os.environ.get("DE_ED") or ("ysf" if argv[:1] == ["gate"] else "dx9")   # (gate: Felghana's, on the farm)
 
 
@@ -1909,10 +1917,14 @@ class Run:
             # address space; leg 13 f33752) — the session has no savestates until it restarts
             self.restart("the session's savestate store failed to re-anchor (rhost.log: 'cannot allocate the … base copy')")
             r = self.live.cmd("snap", check=False)
+        if "pool exhausted" in r and self.sess and self._free_orphans():
+            r = self.live.cmd("snap", check=False)           # savestates of checkpoints a load / rewind dropped go first
         if "pool exhausted" in r and self.sess and self.sess.get("auto"):
-            self._auto_trim(0)                               # the automatic savestates give way first
+            self._auto_trim(0)                               # then the automatic ones
             self.save_sess()
             r = self.live.cmd("snap", check=False)
+        if "pool exhausted" in r and self.sess and self._free_undo():
+            r = self.live.cmd("snap", check=False)           # then the undo stack's (rd undo replays without them)
         if "pool exhausted" in r:
             cks = (self.sess or {}).get("snaps", {})
             raise SystemExit("savestate pool exhausted: free some with `rd ck " + self.name + " drop NAME` (live: "
@@ -1922,11 +1934,46 @@ class Run:
         self.epoch_check(r)
         return int(Live.kv(r)["id"])
 
+    def _free_orphans(self):
+        """free the savestates of checkpoints no longer listed (a `ck load` / rewind cut them; kept so far for `rd undo`,
+        which replays without them) → how many"""
+        cks, snaps = self.meta.get("checkpoints", {}), self.sess.get("snaps") or {}
+        gone = [n for n in snaps if n not in cks]
+        sids = {snaps.pop(n)[0] for n in gone}
+        busy = {v[0] for v in snaps.values()} | {self.sess.get("mark")} | {x[0] for x in self.sess.get("auto", [])} | \
+               {u.get("sid") for u in self.meta.get("undo", []) if self.sid_ok(u)}
+        for sid in sids - busy:
+            self.live.cmd(f"free {sid}", check=False)
+        if gone:
+            self.save_sess()
+        return len(sids - busy)
+
+    def _free_undo(self):
+        """free the undo stack's savestates (not those a checkpoint or the mark shares) → how many"""
+        busy = {v[0] for v in self.sess.get("snaps", {}).values()} | {self.sess.get("mark")} | {x[0] for x in self.sess.get("auto", [])}
+        n = 0
+        for u in self.meta.get("undo", []):
+            if self.sid_ok(u) and u["sid"] not in busy:
+                self.live.cmd(f"free {u['sid']}", check=False)
+                u["sid"] = None
+                n += 1
+        if n:
+            self.save_meta()
+        return n
+
     def sid_ok(self, u):
         return bool(self.sess and u.get("sid") is not None and u.get("pid") == self.sess["pid"] and u.get("epoch") == self.sess["epoch"])
 
     def push_undo(self, tail=False):
-        u = {"sid": self.snap() if self.live else None, "pid": self.sess and self.sess["pid"], "epoch": self.sess and self.sess["epoch"],
+        sid = None
+        if self.live:
+            try:
+                sid = self.snap()
+            except SystemExit as e:     # the undo savestate is only a shortcut: a full pool must not stop a `ck load` or rewind
+                if "pool exhausted" not in str(e):
+                    raise
+                print("[savestate pool full: no undo savestate (`rd undo` will replay)]")
+        u = {"sid": sid, "pid": self.sess and self.sess["pid"], "epoch": self.sess and self.sess["epoch"],
              "frame": self.movie.frame, "cks": dict(self.meta.get("checkpoints", {})), "tail": None}
         if tail:
             os.makedirs(os.path.join(self.dir, "undo"), exist_ok=True)
@@ -3801,16 +3848,21 @@ def cmd_ck(a):
         r.attach()
         sid = r.snap()
         cks[a.name] = {"frame": r.movie.frame, "note": " ".join(a.note)}
+        old = (r.sess["snaps"].pop(a.name, None) or [None])[0]   # a name saved again: its old savestate goes
+        if old is not None and old not in {v[0] for v in r.sess["snaps"].values()} | {x[0] for x in r.sess.get("auto", [])} \
+                | {u.get("sid") for u in r.meta.get("undo", []) if r.sid_ok(u)}:
+            r.live.cmd(f"free {old}", check=False)
         r.sess["snaps"][a.name] = [sid, r.movie.frame]
         r.save_meta(); r.save_sess()
         print(f"checkpoint {a.name} at frame {r.movie.frame}")
     elif a.op == "drop":
         if a.name not in cks:
             raise SystemExit(f"no checkpoint {a.name!r} ({', '.join(cks) or 'none'})")
+        r.attach(cached_only=True)   # r.sess is None until attached: without this nothing was ever freed
         sid = ((r.sess or {}).get("snaps", {}).pop(a.name, None) or [None])[0]
         if sid is not None and (any(v[0] == sid for v in r.sess["snaps"].values()) or any(x[0] == sid for x in r.sess.get("auto", []))):
             sid = None   # (another checkpoint at the same frame, or an automatic savestate re-taken there, shares it)
-        if sid is not None and r.attach(cached_only=True):
+        if sid is not None and r.live:
             r.live.cmd(f"free {sid}", check=False)
         del cks[a.name]
         r.save_meta()
