@@ -40,6 +40,9 @@ Negative tests (one fix undone in a copy of the file, `-v`):
 with and without it (`--flags=-frounding-math`: 0 differ), so it changes no behaviour and costs nothing; it covers the inexact half for
 new code. The check covers the rest.
 
+Speed, leg-05a hybrid on the farm (same end state d31e85717c66a1a5 / eb4d9b8f53660168), before: 644, 630 fps; after: 698, 762 (host
+shared, load ~10: the spread is noise, no slowdown seen).
+
 ## Candidates (all of them)
 
 Single operation then stored as a float ("one op"): fold = RN24(exact) unless the 64-bit step rounds twice; each value computed
