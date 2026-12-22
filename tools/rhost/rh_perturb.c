@@ -15,8 +15,8 @@
 volatile int rh_pt_active;                       /* between S and its return */
 volatile int rh_pt_run __asm__("_rh_pt_run");    /* 1: retail's body, 2: the port's */
 int rh_pt_on;
-#if !defined RH_PRODUCT && !defined DE_GAME_YSF
-extern uint8_t rh_mk0_d[], rh_mk1_d[], rh_mk0_b[], rh_mk1_b[];   void rh_mk0_t(void), rh_mk1_t(void);   /* rh_mark.c: around the glue's and the port's .data / .bss */
+#ifndef RH_PRODUCT
+extern uint8_t rh_mk0_d[], rh_mk1_d[], rh_mk0_b[], rh_mk1_b[], rh_mk0_ds[], rh_mk1_ds[];   /* (…s: -fdata-sections' own, Felghana's port) */   void rh_mk0_t(void), rh_mk1_t(void), rh_mk0_ts(void), rh_mk1_ts(void);   /* rh_mark.c: around the glue's and the port's .data / .bss */
 #define ST_LO 0x58800000u
 #define ST_HI 0x59000000u
 #define A32(p) ((uint32_t)(uintptr_t)(p))
@@ -111,7 +111,7 @@ typedef struct { char k; uint32_t v; } cst_t;                                   
 static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint32_t NK;
 static uint32_t *O_va, *O_n, *O_bad; static uint8_t *O_org, *O_seen; static int NO;
 static uint32_t (*g_ro)[2]; static int g_nro;                                      /* .data nothing writes: tables, not state */
-static FILE *g_out; static uint32_t g_errno; static int g_check;
+static FILE *g_out; static uint32_t g_errno; static int g_check, g_local;   /* g_local (L line): the O blocks only while their own function is tried */
 static void *grow(void *p, int n, size_t s) { return n && (n & (n - 1)) ? p : realloc(p, (n ? 2 * (size_t)n : 1) * s); }
 static fn_t *fn_find(uint32_t va) { int lo = 0, hi = NF - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (F[m].va == va) return &F[m]; if (F[m].va < va) lo = m + 1; else hi = m - 1; } return NULL; }
 static int o_find(uint32_t va) { int lo = 0, hi = NO - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (O_va[m] == va) return m; if (O_va[m] < va) lo = m + 1; else hi = m - 1; } return -1; }
@@ -135,6 +135,7 @@ static void load(const char *path)
             q->scale = (uint8_t)e; q->disp = x; q->w = (uint8_t)w; unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint8_t)n; F[NF - 1].ns++;
         } else if (l[0] == 'C' && sscanf(l, "C %x %u", &a, &b) == 2) { CL = grow(CL, NCL, sizeof *CL); CL[NCL].va = a; CL[NCL++].len = (uint8_t)b; F[NF - 1].ncall++; }
         else if (l[0] == 'X') g_check = 1;
+        else if (l[0] == 'L') g_local = 1;
         else if (l[0] == 'N' && sscanf(l, "N %x", &a) == 1) g_errno = a;
         else if (l[0] == 'R' && sscanf(l, "R %x %x", &a, &b) == 2) { g_ro = grow(g_ro, g_nro, sizeof *g_ro); g_ro[g_nro][0] = a; g_ro[g_nro++][1] = b; }
         else if (l[0] == 'O' && sscanf(l, "O %x", &a) == 1) { O_va = grow(O_va, NO, 4); O_va[NO++] = a; }
@@ -258,7 +259,7 @@ static DWORD WINAPI dog(LPVOID u)
             const uint32_t ip = x.Eip;
             /* in retail's code, the glue's or the port's: anywhere else (the heap, the savestates' books, a DLL) it may hold a lock or
              * have a list half written: a little later */
-            const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= A32(rh_mk0_t) && ip < A32(rh_mk1_t)) || GetTickCount() - g_t0 > g_lim + 8000;
+            const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= A32(rh_mk0_t) && ip < A32(rh_mk1_t)) || (ip >= A32(rh_mk0_ts) && ip < A32(rh_mk1_ts)) || GetTickCount() - g_t0 > g_lim + 8000;
             if (ours && !(ip >= A32(rh_pt_go) && ip < A32(rh_pt_out) + 40)) {
                 g_tip = ip; g_tms = GetTickCount() - g_t0;          /* (no CRT call here: the suspended thread may hold its locks) */
                 g_end = E_TIME; x.Eip = A32(rh_pt_out); x.EFlags &= ~0x500u; SetThreadContext(g_main, &x); seen = q;
@@ -270,7 +271,7 @@ static DWORD WINAPI dog(LPVOID u)
 }
 
 /* ---- S ---- */
-static int g_sid; static uint32_t g_slo; static uint8_t *g_sstk, *g_sd, *g_sb; static uint32_t g_seh, g_dep[4];
+static int g_sid; static uint32_t g_slo; static uint8_t *g_sstk; static uint32_t g_seh, g_dep[4];
 void rh_scrub_depths(uint32_t d[2], int put);
 static const uint8_t Z[4096];
 static void stack_put(void)
@@ -279,7 +280,8 @@ static void stack_put(void)
     while (pg > ST_LO && clean < 8) { pg -= 4096; if (memcmp((void *)(uintptr_t)pg, Z, 4096)) { memset((void *)(uintptr_t)pg, 0, 4096); clean = 0; } else clean++; }
     memcpy((void *)(uintptr_t)g_slo, g_sstk, ST_HI - g_slo);
 }
-static void statics_put(void) { memcpy(rh_mk0_d, g_sd, (size_t)(rh_mk1_d - rh_mk0_d)); memcpy(rh_mk0_b, g_sb, (size_t)(rh_mk1_b - rh_mk0_b)); }
+static struct { uint8_t *lo, *hi, *copy; } g_st[3] = { { rh_mk0_d, rh_mk1_d }, { rh_mk0_b, rh_mk1_b }, { rh_mk0_ds, rh_mk1_ds } };
+static void statics_put(void) { for (int i = 0; i < 3; i++) memcpy(g_st[i].lo, g_st[i].copy, (size_t)(g_st[i].hi - g_st[i].lo)); }
 static void put_back(void)
 {
     if (rh_snap_restore_mem(g_sid)) rh_fatal("perturb: restore");
@@ -320,7 +322,7 @@ static void go(int who, res_t *r)
         __asm__ volatile("fxrstor %0" : : "m"(g_fh)); __writefsdword(0, g_seh);
     }
     if (r->end == E_OK) {
-        if (who == 1) { r->eax = rh_pt_c.o[0]; r->edx = rh_pt_c.o[2]; r->pop = rh_pt_c.oesp - g_cl->esp - 4; }
+        if (who == 1) { r->eax = rh_pt_c.o[g_cl->out]; r->edx = rh_pt_c.o[2]; r->pop = rh_pt_c.oesp - g_cl->esp - 4; }
         else { r->eax = g_pr[0]; r->edx = g_pr[1]; r->st0 = g_pst; }
         if (g_cl->fret && who == 1) { long double v; memcpy(&v, rh_pt_fo + 32, 10); r->st0 = (double)v; }
     }
@@ -371,9 +373,14 @@ static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int qui
         rh_snap_host_diff(post, on_host, d);
         uint32_t lo = top + 64;                                                 /* the arguments are the callee's; a local a pointer names is not */
         for (int i = 0; i < 24; i++) { uint32_t v = i < 16 ? ((uint32_t *)(g_sstk + (top - g_slo)))[i] : i - 16 < 3 ? g_cl->reg[i - 16] : 0; if (v > top && v < lo) lo = v & ~3u; }
+        if (g_cl->decl) lo = top + 4u * (uint32_t)g_cl->nstk;
         if (lo < top + g_cl->pops) lo = top + g_cl->pops;                       /* (a struct by value is the callee's too) */
         for (uint32_t a = lo; a < ST_HI; a += 4) { uint32_t v; memcpy(&v, rs + (a - top), 4); if (v != G32(a)) on_dif(a, v, G32(a), d); }
-        if ((r2.eax & ~0xffu) == 0xBAD0BA00u) f->mask &= 0xff;                   /* the port wrote al only */
+        if (g_cl->decl) {
+            if ((r1->eax ^ r2.eax) & g_cl->mask) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " result r%08x p%08x (mask %x)", r1->eax, r2.eax, g_cl->mask); }
+            if ((r1->edx ^ r2.edx) & g_cl->edx_mask) { d->n++; d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " edx r%08x p%08x", r1->edx, r2.edx); }
+            r2.eax = 0xBAD0BAD0u;
+        } else if ((r2.eax & ~0xffu) == 0xBAD0BA00u) f->mask &= 0xff;                   /* the port wrote al only */
         else if (r2.eax < 0x100u && !((r1->eax ^ r2.eax) & 0xff)) r2.eax = r1->eax;   /* a bool: retail's upper bytes are junk */
         if (r2.eax != 0xBAD0BAD0u) {
             if (!f->mask_set || !nm) {                                          /* what of eax retail defines: learnt on states of the play */
@@ -484,18 +491,21 @@ void rh_pt_call_hook(const rh_pt_call *cl)
     f->tried++;
     fprintf(g_out, "B %08x %s %u\n", f->va, cl->name, g_frame); fflush(g_out);   /* a run that dies here names it */
     __asm__ volatile("fxsave %0" : "=m"(rh_pt_fi));
+    if (cl->fpu) { static uint8_t was[512] __attribute__((aligned(16))); memcpy(was, rh_pt_fi, 512);
+                   __asm__ volatile("frstor %1\n\tfxsave %0\n\tfxrstor %2" : "=m"(rh_pt_fi) : "m"(*(const uint8_t (*)[108])cl->fpu), "m"(was)); }
     rh_pt_active = 1; g_cl = cl; T.esp = cl->esp;
     if (!rh_snap_anchored() || rh_snap_dirty() > 700) if (rh_snap_anchor()) rh_fatal("perturb: no savestate (--headless?)");
     g_seh = __readfsdword(0); rh_scrub_depths(g_dep, 0);
     uint32_t pg = cl->esp & ~0xfffu, lo = pg; int clean = 0;
     while (pg > ST_LO && clean < 8) { pg -= 4096; if (memcmp((void *)(uintptr_t)pg, Z, 4096)) { lo = pg; clean = 0; } else clean++; }
     g_slo = lo; g_sstk = realloc(g_sstk, ST_HI - lo); memcpy(g_sstk, (void *)(uintptr_t)lo, ST_HI - lo);
-    memcpy(g_sd, rh_mk0_d, (size_t)(rh_mk1_d - rh_mk0_d)); memcpy(g_sb, rh_mk0_b, (size_t)(rh_mk1_b - rh_mk0_b));
+    for (int i = 0; i < 3; i++) memcpy(g_st[i].copy, g_st[i].lo, (size_t)(g_st[i].hi - g_st[i].lo));
     g_nar = rh_heap_ranges(g_ar, 4096);
     if (!(g_sid = rh_snap_take_mem())) rh_fatal("perturb: no savestate");
     g_rng = 0x9e3779b97f4a7c15ull ^ ((uint64_t)f->va << 20) ^ (uint64_t)f->tried * 0x100000001b3ull;
     if (g_check) ch = sum_all(cs[0], cr[0], &cn[0]);
     g_rlim = 2000; const DWORD b0 = GetTickCount();
+    if (g_local) for (int i = 0; i < NO; i++) if (O_va[i] >= f->va + 20u && O_va[i] < f->end && O_n[i] < 3) arm(i);
     int b = attempt(f, NULL, 0, d, &r, 0);
     g_rlim = (GetTickCount() - b0) * 10; if (g_rlim < 60) g_rlim = 60; if (g_rlim > 1000) g_rlim = 1000;
     if (b) {                                                                     /* the play's own state: a row this mode cannot judge */
@@ -549,7 +559,8 @@ void rh_pt_call_hook(const rh_pt_call *cl)
         uint32_t a = 0, k = rh_snap_audit(&a); fprintf(g_out, " %u written pages missed (%08x)\n", k, a); fflush(g_out);
     }
     rh_snap_free(g_sid);
-    __asm__ volatile("fxrstor %0" : : "m"(rh_pt_fi));
+    if (g_local) for (int i = 0; i < NO; i++) if (O_org[i] && O_va[i] >= f->va && O_va[i] < f->end) { code8(O_va[i], O_org[i]); O_org[i] = 0; }
+    if (cl->fpu) __asm__ volatile("fxrstor %0" : : "m"(g_fh)); else __asm__ volatile("fxrstor %0" : : "m"(rh_pt_fi));
     rh_pt_active = 0; free(d);
     QueryPerformanceCounter(&q1); f->ms += (double)(q1.QuadPart - q0.QuadPart) * 1000.0 / (double)qf.QuadPart;
 }
@@ -566,14 +577,18 @@ void rh_pt_install(const char *file)
     if (!VirtualAlloc((void *)(uintptr_t)ST_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS)) rh_log("perturb: no guard above the stack (err %lu)\n", GetLastError());
     VirtualAlloc((void *)(uintptr_t)RH_DEV_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS);
     P = calloc(MAXP, sizeof *P);
-    g_sd = malloc((size_t)(rh_mk1_d - rh_mk0_d) + 1); g_sb = malloc((size_t)(rh_mk1_b - rh_mk0_b) + 1);
+    size_t st = 0;
+    for (int i = 0; i < 3; i++) {
+        if (g_st[i].hi < g_st[i].lo) rh_fatal("perturb: the statics' marks are out of order (%d)", i);
+        g_st[i].copy = malloc((size_t)(g_st[i].hi - g_st[i].lo) + 1); st += (size_t)(g_st[i].hi - g_st[i].lo);
+    }
     g_main_id = GetCurrentThreadId(); DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE, DUPLICATE_SAME_ACCESS);
     AddVectoredExceptionHandler(1, pt_veh);
     imports_install();
     CloseHandle(CreateThread(NULL, 0, dog, NULL, 0, NULL));
-    for (int i = 0; i < NO; i++) arm(i);
+    if (!g_local) for (int i = 0; i < NO; i++) arm(i);
     rh_pt_on = 1;
-    rh_log("perturb: the port's and the glue's statics %u KB\n", (unsigned)((rh_mk1_d - rh_mk0_d + rh_mk1_b - rh_mk0_b) >> 10));
+    rh_log("perturb: the port's and the glue's statics %u KB\n", (unsigned)(st >> 10));
 }
 void rh_pt_report(void)
 {

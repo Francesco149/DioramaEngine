@@ -128,7 +128,7 @@ unsigned long rh_ww(void)
 {
 #ifdef DE_GAME_YSF
     static int on = -1;
-    if (on < 0) on = O.headless && O.hooks && strstr(O.hooks, "shadow:");
+    if (on < 0) on = O.headless && (O.perturb || (O.hooks && strstr(O.hooks, "shadow:")));
     return on ? MEM_WRITE_WATCH : 0;
 #else
     return O.perturb ? MEM_WRITE_WATCH : 0;

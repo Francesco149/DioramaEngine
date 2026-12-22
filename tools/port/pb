@@ -9,6 +9,7 @@
   tools/port/pb tables FILE..              the RETAIL_* tables of src/FILE.c at Felghana's addresses ("tables" entries, bytes compared)
   tools/port/pb check [MODULE..]           static checks against the disassembly and the exe (no run, no build)
   tools/port/pb build                      the Felghana host with every module, on the farm
+  tools/port/pb perturb MODULE.. [--only RE] [--k N]    the same on altered states of a few plays: branches no play takes (rhost README §Perturbed calls)
   tools/port/pb shadow MODULE.. [--only RE] [--frames N] [--every N]    the module's functions against retail, call by call
   tools/port/pb hybrid [MODULE..] [--only RE] [--frames N]              retail with every ported function (or those) replaced = pure retail
   tools/port/pb same [REV]                 Ys VI's objects unchanged by this tree's edits of shared sources (compiled both ways, on the farm)
@@ -256,6 +257,14 @@ def same(a):
     return int(m[1] != "0")
 
 
+def perturb(a):
+    """altered calls (tools/rhost/perturb.py): retail and the port on states of a play with a few fields changed"""
+    if not a.no_build:
+        build()
+    return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "rhost", "perturb.py"), "--run", a.only, "--module", *a.module, "--k", str(a.k)],
+                           env={**os.environ, "DE_ED": "ysf"})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = ap.add_subparsers(dest="c", required=True)
@@ -272,6 +281,12 @@ def main():
         if n == "shadow":
             p.add_argument("--every", type=int, help="compare every Nth call (default: thinning)")
         p.set_defaults(f=f)
+    p = s.add_parser("perturb")
+    p.add_argument("module", nargs="+", help="ports/<module>.json")
+    p.add_argument("--only", default=r"^leg-0[126]$|^shop$", help="scenarios matching this expression")
+    p.add_argument("--k", type=int, default=40)
+    p.add_argument("--no-build", action="store_true")
+    p.set_defaults(f=perturb)
     try:
         import static
         static.commands(s)

@@ -1061,7 +1061,7 @@ static void finish(const char *why)
     cov_dump();
     rh_sa_report();
     rh_hooks_report();
-#if !defined RH_PRODUCT && !defined DE_GAME_YSF
+#ifndef RH_PRODUCT
     rh_pt_report();
 #endif
     rh_dinput_report();

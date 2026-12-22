@@ -49,6 +49,7 @@ typedef struct {
     const char *no_shadow;          /* why it cannot run twice */
     uint8_t pure;                   /* no memory effect: the result of every call is compared */
     int mode; uint32_t every; void *stub; uint8_t orig[5];
+    uint32_t body;                  /* perturb: retail's body past the entry patch (a copy of the covered bytes) */
     long calls, compared, diverge, skipped, results; const char *skipwhy; char first[768];
 } hook_t;
 struct hframe {
@@ -166,11 +167,46 @@ static void dead_restore(deadstk *d)
 static void run_port(hframe *f) { f->r_eax = 0; f->r_edx = 0; f->r_st = 0; f->h->run(f); }
 static uint32_t *reg_slot(yregs *r, int i) { return &r->eax + i; }
 
+/* mode 3 (`perturb:`): retail's body runs, the hook stays; first, at a few entries, the altered calls of rh_perturb.c */
+static void pt_port(void *ctx, uint32_t out[2], double *st0)
+{
+    hframe *f = ctx;
+    memcpy(f->a, (const void *)(uintptr_t)(f->in.esp + 4), sizeof f->a);
+    run_port(f);
+    out[0] = f->r_eax; out[1] = f->r_edx; *st0 = (double)f->r_st;
+}
+static void perturb_enter(hook_t *h, int t)
+{
+    const yregs in = ysf_t;
+    if (!t && !h->no_shadow && h->run && g_hd[0] < 63 && rh_pt_wants(h->va, in.esp)) {
+        hframe *f = &g_hf[0][g_hd[0]++];
+        memset(f, 0, sizeof *f);
+        f->h = h; f->in = in; f->ret = G32(in.esp); f->frame = g_frame;
+        rh_pt_call c = { h->name, h->va, h->body, { in.eax, in.ecx, in.edx, in.ebx, in.esi, in.edi, in.ebp }, in.esp, h->pops, h->fret,
+                         1, h->out, h->nstk, h->mask, h->edx_mask, in.fpu, pt_port, f, &ysf_hook_top };
+        rh_pt_call_hook(&c);
+        g_hd[0]--;
+    }
+    ysf_t = in; ysf_t.jmp = h->body;
+}
+static int perturb_patch(hook_t *h)
+{
+    static uint8_t *c;
+    const int st = rh_pt_steal(h->va), n = st & 255;
+    uint8_t *q = (uint8_t *)(uintptr_t)h->va, sum = 0;
+    for (int i = 0; i < n; i++) sum = (uint8_t)(sum * 31 + q[i]);
+    if (n < 5 || sum != st >> 8) return 0;           /* its first bytes cannot run from a copy, or another layer patched them */
+    if (!c && !(c = VirtualAlloc(NULL, 32u * (uint32_t)(H_N + 1), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE))) rh_fatal("perturb: no code page");
+    memcpy(c, q, (size_t)n); c[n] = 0xE9; *(int32_t *)(c + n + 1) = (int32_t)(h->va + (uint32_t)n - (A(c) + (uint32_t)n + 5));
+    h->body = A(c); c += 32;
+    return 1;
+}
 void __cdecl ysf_on_enter(void) __asm__("_ysf_on_enter");
 void __cdecl ysf_on_enter(void)
 {
     hook_t *h = &H[ysf_t.idx];
     const int t = fib();
+    if (h->mode == 3) { perturb_enter(h, t); return; }
     if (g_hd[t] >= 64) rh_fatal("hooks: calls nested deeper than 64 at %s", h->name);
     hframe *f = &g_hf[t][g_hd[t]++];
     memset(f, 0, sizeof *f);
@@ -432,8 +468,8 @@ void rh_hooks_install(void)
         char *c = strchr(t, ':'); if (!c) rh_fatal("bad hook spec %s", t);
         *c = 0; const char *mode = t; char *name = c + 1;
         uint32_t every = 0; char *at = strchr(name, '@'); if (at) { *at = 0; every = strtoul(at + 1, 0, 0); }
-        const int m = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : !strcmp(mode, "off") ? 0 : -1;
-        if (m < 0) rh_fatal("hook %s: mode %s? (shadow | replace | off)", name, mode);
+        const int m = !strcmp(mode, "shadow") ? 1 : !strcmp(mode, "replace") ? 2 : !strcmp(mode, "off") ? 0 : !strcmp(mode, "perturb") ? 3 : -1;
+        if (m < 0) rh_fatal("hook %s: mode %s? (shadow | replace | perturb | off)", name, mode);
         int found = 0;
         for (int i = 0; i < H_N; i++)
             if (spec_match(&H[i], name)) { H[i].mode = m; H[i].every = every; found++; }
@@ -446,9 +482,13 @@ void rh_hooks_install(void)
     g_any = 1;
     uint8_t *p = VirtualAlloc(NULL, 16u * (uint32_t)(H_N + 1), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     if (!p) rh_fatal("hooks: no code page");
-    int n[3] = { 0 };
+    int n[4] = { 0 };
+#ifndef RH_PRODUCT
+    if (O.perturb) rh_pt_install(O.perturb);
+#endif
     for (int i = 0; i < H_N; i++) {
         hook_t *h = &H[i];
+        if (h->mode == 3 && !(rh_pt_knows(h->va) && perturb_patch(h))) h->mode = 0;
         n[h->mode]++;
         if (!h->mode) continue;
         if (O.standalone && h->mode != 2) rh_fatal("hook %s: --standalone runs no retail code to shadow", h->name);
@@ -471,7 +511,7 @@ void rh_hooks_report(void)
         if (h->mode == 1)
             rh_log("hook-result shadow %s calls=%ld diverge=%ld skipped=%ld compared=%ld results=%ld%s%s%s%s\n", h->name, h->calls, h->diverge, h->skipped, h->compared,
                    h->results, h->no_shadow ? " no-shadow: " : h->skipwhy ? " skip: " : "", h->no_shadow ? h->no_shadow : h->skipwhy ? h->skipwhy : "", h->diverge ? " first: " : "", h->diverge ? h->first : "");
-        else if (h->mode) rh_log("hook-result replace %s calls=%ld\n", h->name, h->calls);
+        else if (h->mode == 2) rh_log("hook-result replace %s calls=%ld\n", h->name, h->calls);
     }
     if (g_exact + g_loose) rh_log("hook-note gates: %ld at retail's ESP, %ld loose\n", g_exact, g_loose);
     for (int i = 0; i < G_N; i++) if (g_gate_n[i]) rh_log("hook-gate %s %ld\n", G[i].name, g_gate_n[i]);

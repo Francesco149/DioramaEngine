@@ -47,8 +47,10 @@ if [ "$ED" = ysf ]; then   # Felghana: the core + tools/rhost/ysf/hooks.c + the 
     xargs -a "$B/sources.txt" -P "$J" -I{} bash -c 'o=$1/o/port_$(echo "$2" | tr / _).o; shift 2; "$@" -c -o "$o" "'"$S"'/{}.c"' _ "$B" {} \
         $CC "${PORT_FLAGS[@]}" -DDE_GAME_YSF -ffunction-sections -fdata-sections -I"$S"
     printf '%s\n' "${HOST_SRC[@]}" | xargs -P "$J" -I{} bash -c 'o=$1/o/host_$(echo "$2" | tr / _).o; shift 2; "$@" -c -o "$o" "'"$H"'/{}.c"' _ "$B" {} $CC "${HFLAGS[@]}"
+    for k in 0 1; do $CC -std=gnu11 -O2 -DMK=$k -c -o "$B/rh_mk$k.o" "$H/rh_mark.c"; done   # rh_perturb.c: the glue's and the port's statics lie between
     $CC -c -o "$B/o/rva.o" "$B/rva.s"   # rhost.o first: its .bss starts with the hole retail maps into
-    $CC "${LDF[@]}" -Wl,--gc-sections -Wl,-Map,"$B/rhost.map" -o "$B/rhost.exe" "$B/o/host_rhost.o" $(ls "$B"/o/*.o | grep -v /host_rhost.o) "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
+    $CC "${LDF[@]}" -Wl,--gc-sections -Wl,-Map,"$B/rhost.map" -o "$B/rhost.exe" "$B/o/host_rhost.o" $(ls "$B"/o/host_*.o | grep -v '/host_rhost.o\|/host_ysf_hooks.o') "$B/rh_mk0.o" \
+        "$B/o/host_ysf_hooks.o" $(ls "$B"/o/port_*.o) "$B/o/rva.o" "$B/rh_mk1.o" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
     HOLE=$(i686-w64-mingw32-nm "$B/rhost.exe" | awk '$3=="_g_retail_hole"{print $1}')
     if (( 0x$HOLE > 0x400000 )); then echo "rhost.exe: .text/.data reach past 0x400000 (hole at 0x$HOLE): retail cannot map" >&2; exit 1; fi
     echo "built $B/rhost.exe (Felghana: $(wc -l < "$B/sources.txt") port sources, $(grep -c '^    { .name' "$B/port_rows.inc") functions)"

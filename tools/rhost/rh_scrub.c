@@ -309,6 +309,9 @@ long rh_scrub_after_calls(void) { return g_after_calls; }
  * zeroes below its entry ESP and jumps on to the original target; the indirect draw-callback site
  * is replaced whole. Stubs live in their own fixed range (scrub_code; hooks install first, so a stub's final jmp may
  * reach a hook's stub). */
+#ifdef DE_GAME_YSF
+int rh_scrub_code(uint32_t r[2][2]) { r[0][0] = CODE_LO; r[0][1] = CODE_LO + 0x40000u; return 1; }
+#endif
 #ifndef DE_GAME_YSF   /* the sites belong to Ys VI's port (its gates); Felghana: ysf/hooks.c, by the function that reads */
 typedef struct { uint32_t va; uint8_t kind; } scrub_site;   /* kind 0: E8 call; 1: the flush's callback call; 2: a virtual
                                                                * delete `mov r,[r+4]; push 1; call r` (va: the call); 3: a

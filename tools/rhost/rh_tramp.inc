@@ -69,7 +69,8 @@ static uint32_t __attribute__((noinline)) hook_perturb(hook_t *h)
         memset(f, 0, sizeof *f);
         f->h = h; f->esp = g_e_esp; f->ret = G32(g_e_esp); f->eax = g_e_eax; f->ecx = g_e_ecx; f->edx = g_e_edx;
         memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
-        rh_pt_call c = { h->name, h->va, h->body, { g_e_eax, g_e_ecx, g_e_edx, g_e_ebx, g_e_esi, g_e_edi, g_e_ebp }, g_e_esp, h->pops, h->fret, pt_port, f, &g_hook_top };
+        rh_pt_call c = { h->name, h->va, h->body, { g_e_eax, g_e_ecx, g_e_edx, g_e_ebx, g_e_esi, g_e_edi, g_e_ebp }, g_e_esp, h->pops, h->fret,
+                         0, 0, 0, 0, 0, NULL, pt_port, f, &g_hook_top };
         rh_pt_call_hook(&c);
         g_hd--;
     }

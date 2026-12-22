@@ -11,6 +11,7 @@ A play that dies in a function's attempts is run again without that function (up
 import argparse
 import bisect
 import collections
+import json
 import os
 import re
 import struct
@@ -26,6 +27,7 @@ FAM = {s: r for r in ("a", "b", "c", "d") for s in (f"e{r}x", f"{r}x", f"{r}l", 
 FAM.update({s: r for r in ("si", "di", "bp", "sp") for s in ("e" + r, r)})
 FLOADS = {"fld", "fcom", "fcomp", "fadd", "fsub", "fsubr", "fmul", "fdiv", "fdivr"}
 VERDICTS = os.path.join(HERE, "perturb_verdicts.tsv")
+YIDA = os.path.join(EPHE, "decompiled-ida", "ysf")
 PERTURBED = os.path.join(DATA, "perturbed.tsv")
 
 
@@ -169,7 +171,7 @@ class Dict:
 def constant_data(g):
     """the initialised .data that is only ever read by address (tables, the port has its own copies): [lo, hi) ranges; an object = from one
     referenced address to the next, state if anything writes it or takes its address"""
-    va, _, raw, ra = next(s for s in g.exe.sec if s[0] <= 0x557000 < s[0] + s[1])
+    va, _, raw, ra = g.exe.sec[2]                                 # .data
     end = len(g.exe.b[ra:ra + raw].rstrip(b"\0")) + va
     ref = collections.defaultdict(set)
     for l in open(os.path.join(blocks.IDA, "data_xrefs.tsv")).readlines()[1:]:
@@ -179,9 +181,74 @@ def constant_data(g):
     return [(x, y) for x, y in zip(a, a[1:]) if ref[x] == {"r"}]
 
 
-def dictionary(path, only=None, k=60, states=2, skip=(), check=False):
+class YsfGraph(blocks.Graph):
+    """Felghana: the blocks of the functions of tools/rhost/ysf/ports, found by following the code from each entry (no list of run blocks exists:
+    every block is a target)"""
+
+    def __init__(self, mods=None):
+        self.exe = blocks.Exe(os.path.join(EPHE, "game", "ysf", "ysf_win_dx9.exe"))
+        rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(YIDA, "functions_ida.tsv")).readlines()[1:]]
+        self.F = sorted((int(c[0], 16), int(c[1]), c[2], False) for c in rows)
+        self.V, self.H, self.led, self.unreached = [f[0] for f in self.F], set(), {}, set()
+        self.F0 = set(self.V)
+        d = os.path.join(HERE, "ysf", "ports")
+        for m in sorted(os.listdir(d)):
+            if m.endswith(".json") and (not mods or m[:-5] in mods):
+                for n, f in json.load(open(os.path.join(d, m))).get("functions", {}).items():
+                    self.led[int(str(f["va"]), 16)] = ("game", n, m[:-5])
+        self.ins, self.succ, self.fn = {}, {}, {}
+        md = blocks.capstone.Cs(blocks.capstone.CS_ARCH_X86, blocks.capstone.CS_MODE_32)
+        md.detail = True
+        size = {f[0]: f[1] for f in self.F}
+        for f in self.led:
+            end = f + size.get(f, 0)
+            o = self.exe.off(f)
+            code, start, edge, todo = {}, {f}, {}, [f]
+            while todo:                                            # every instruction reached, then cut at the targets
+                a = todo.pop()
+                while f <= a < end and a not in code:
+                    x = next(md.disasm(self.exe.b[o + a - f:o + a - f + 16], a), None)
+                    if x is None:
+                        break
+                    code[a], s = x, None
+                    t = x.operands[0] if x.operands else None
+                    if x.mnemonic == "jmp":
+                        s = [t.imm & 0xFFFFFFFF] if t.type == x86.X86_OP_IMM else self.cases(t.mem.disp & 0xFFFFFFFF, f, end) if t.type == x86.X86_OP_MEM and t.mem.scale == 4 else []
+                    elif x.mnemonic[0] == "j":
+                        s = [t.imm & 0xFFFFFFFF, a + x.size]
+                    elif x.mnemonic in ("ret", "int3"):
+                        s = []
+                    if s is not None:
+                        edge[a] = [v for v in s if f <= v < end]
+                        start.update(edge[a])
+                        todo += edge[a]
+                        break
+                    a += x.size
+            for b in start & set(code):
+                L, a = [], b
+                while a in code and (a == b or a not in start):
+                    L.append(code[a])
+                    if a in edge:
+                        break
+                    a += code[a].size
+                self.ins[b], self.fn[b] = L, f
+                self.succ[b] = [(v, "") for v in edge.get(L[-1].address, [a] if a in start else [])]
+        self.B = sorted(self.ins)
+
+    def cases(self, a, lo, hi):
+        out = []
+        while len(out) < 512 and (v := self.exe.u32(a + 4 * len(out))) is not None and lo <= v < hi:
+            out.append(v)
+        return out
+
+
+def dictionary(path, only=None, k=60, states=2, skip=(), check=False, mods=None):
     """FILE for --perturb → the functions in it"""
-    g = blocks.Graph(blocks.read_vas(os.path.join(DATA, "hitblocks.txt")))
+    ysf = blocks.IDA != YIDA and os.environ.get("DE_ED") == "ysf"
+    if ysf:
+        blocks.IDA = YIDA
+    ysf = blocks.IDA == YIDA
+    g = YsfGraph(mods) if ysf else blocks.Graph(blocks.read_vas(os.path.join(DATA, "hitblocks.txt")))
     d, by = Dict(g), collections.defaultdict(list)
     for b in g.ins:
         by[g.fn[b]].append(b)
@@ -194,10 +261,10 @@ def dictionary(path, only=None, k=60, states=2, skip=(), check=False):
         S, C, pool = d.sites(f, sorted(by[f]))
         op = sum(b not in g.H for b in by[f])
         st = d.steal(f, g.B)
-        out.append("F %x %x %d %d %d %s" % (f, f + size[f], states + 2 * bool(op), k * (1 + min(op, 9)), st, " ".join(pool)))
+        out.append("F %x %x %d %d %d %s" % (f, f + size[f], states + 2 * bool(op and not ysf), k * (1 + min(op, 9) // (3 if ysf else 1)), st, " ".join(pool)))
         out += S + C
         n.append(f)
-    out += ["X"] * check + ["N 20000018"]                             # errno: the CRT's block of the main thread, the arena's first
+    out += ["X"] * check + ["L"] * ysf + ["N 20000018"]                             # errno: the CRT's block of the main thread, the arena's first
     out += ["R %x %x" % r for r in constant_data(g)]
     out += ["O %x" % b for b in g.B if b not in g.H]
     open(path, "w").write("\n".join(out) + "\n")
@@ -218,7 +285,7 @@ def run(a):
     names = [n for x in a.run for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
     dead, skip, res = names, collections.defaultdict(set), []
     for _ in range(a.retry + 1):
-        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=",".join("perturb:" + h for h in rhost.REPLACE_HOOKS), dump_at=None, d3d=True,
+        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=",".join("perturb:" + h for h in (["%s.*" % m for m in a.module or []] or ["*"] if rhost.ED == "ysf" else rhost.REPLACE_HOOKS)), dump_at=None, d3d=True,
                                 extra="--headless", standalone=False, funcs_file=None, coverage_file=None)
         batch, b = rhost.make_batch(ns, rhost.resolve_runs(dead), "perturb")
         cache = {}
@@ -226,12 +293,11 @@ def run(a):
             key = frozenset(skip[n])
             p = os.path.join(b, n, "perturb_in.txt")
             if key not in cache:
-                dictionary(p, set(a.only.split(",")) if a.only else None, a.k, a.states, skip[n], a.check)
+                dictionary(p, set(a.only.split(",")) if a.only else None, a.k, a.states, skip[n], a.check, a.module)
                 cache[key] = p
             else:
                 os.link(cache[key], p)
             aj = os.path.join(b, n, "argv.json")
-            import json
             args = json.load(open(aj))
             args += ["--perturb", f"{rhost.WROOT}\\runs\\{batch}\\{n}\\perturb_in.txt", "--stall-wall", "900000"] + a.extra.split()
             open(aj, "w").write(json.dumps(args))
@@ -325,6 +391,7 @@ def main():
     ap.add_argument("--show", nargs="+")
     ap.add_argument("--add", nargs="+")
     ap.add_argument("--only")
+    ap.add_argument("--module", nargs="+", help="Felghana (DE_ED=ysf): the functions of these ports/<module>.json")
     ap.add_argument("--open", action="store_true", help="only the functions blocks.py still counts open blocks in")
     ap.add_argument("--k", type=int, default=60)
     ap.add_argument("--states", type=int, default=2)

@@ -319,6 +319,8 @@ typedef struct {
     const char *name; uint32_t va, retail;   /* the function; where its body starts (past a hook's patch) */
     uint32_t reg[7], esp;                    /* eax ecx edx ebx esi edi ebp at the entry; ESP → the return address */
     uint32_t pops; int fret;
+    int decl;                                /* the row declares its results (Felghana): the register `out`, its bits, edx's, `nstk` stack arguments */
+    int out, nstk; uint32_t mask, edx_mask; const uint8_t *fpu;   /* fpu: the entry's x87 state as an fnsave image (NULL: still loaded) */
     void (*port)(void *ctx, uint32_t out[2], double *st0); void *ctx;   /* the port as a replaced call runs it; out[0] untouched = void */
     volatile uint32_t *hook_top;
 } rh_pt_call;
