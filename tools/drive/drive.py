@@ -72,7 +72,7 @@ def _edition(argv):
     mp = os.path.join(base, argv[1], "meta.json") if len(argv) > 1 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", argv[1]) else ""
     if mp and argv[0] != "new" and os.path.exists(mp):
         return json.load(open(mp)).get("ed", "dx9")
-    return os.environ.get("DE_ED") or "dx9"
+    return os.environ.get("DE_ED") or ("ysf" if argv[:1] == ["gate"] else "dx9")   # (gate: Felghana's, on the farm)
 
 
 ED = _edition(sys.argv[1:]) if __name__ == "__main__" else os.environ.get("DE_ED") or "dx9"
@@ -1263,7 +1263,7 @@ def farm_ensure_profile(name, chain=()):
     print(f"[profile {name}: {'stale' if have else 'missing'} → replaying it on the farm]")
     tr, save, ed = RH.scenario_inputs(name, chain)
     bd, res = farm_batch([(name, tr, save, ed)], "profile-" + name, snapshot_exe(), fetch=PROFILE_GLOBS)
-    end = os.path.join(bd, name, RH.END_PROFILE_REL)
+    end = os.path.join(bd, name, RH.PROFILE_REL)   # (the farm's results come back over the staged input)
     if not RH.ended_ok(res[name]) or not RH.profile_hashes(end):
         raise SystemExit(f"replaying {name} for its profile failed: {res[name]} ({bd})")
     if want is not None and RH.profile_hashes(end) != want:
@@ -2673,7 +2673,7 @@ ENTRIES_VA, ENTRY_REC, ENTRY_MAX = VA["entries"], 252, 32        # the map's ent
 POOLS_VA, POOL_REC = VA["pools"], 0x24                         # the object pools (gobj.h gpool): +8 live[], +0xc n
 GP_ACTOR, GP_WNDDIALOG, GP_MESH = 0, 18, 12
 MAP_DIR = 4                                                   # the map record's directory ("s_20\\s_2007\\": gload.h)
-KINDS_VA, KIND_REC = VA["kinds"], 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
+KINDS_VA, KIND_REC = VA["kinds"], 512 if ED == "ysf" else 128                            # the actor kinds' records (gactnew.h gakind): name +0, side +0x6C
 SIDES = {2: "player", 4: "npc", 16: "enemy"}
 PLAYERS_VA = VA["players"]                                         # players[3] (gmlist.h): Adol, then the companions (Olha kind 82 /
                                                               # kind 83 after Lanaluna: 0x578a84 / 0x578a88, party 0x579c10)
@@ -3484,6 +3484,8 @@ def cmd_gate(a):
     """rd gate SCENARIO.. : each filed scenario replayed twice on the farm (headless, pure) with the current build; equal → expected.json
     (frame, mt, state_sem, d3d, the end profile's hashes) written — a different one already there is refused without --bless — and
     the end profile stored for `end:` chains"""
+    if ED != "ysf":
+        raise SystemExit("rd gate is Felghana's (its expectations are the farm's); Ys VI: rhost.py corpus --only NAME --bless")
     sha = snapshot_exe()
     bad = 0
     for name in a.names:
@@ -3491,7 +3493,7 @@ def cmd_gate(a):
         bd, res = farm_batch([(name, tr, save, ed), (name + "~2", tr, save, ed)], "gate-" + name, sha, fetch=PROFILE_GLOBS)
         r1, r2 = res[name], res[name + "~2"]
         ks = ("frame", "mt", "state_sem", "d3d")
-        end = [os.path.join(bd, n, RH.END_PROFILE_REL) for n in (name, name + "~2")]
+        end = [os.path.join(bd, n, RH.PROFILE_REL) for n in (name, name + "~2")]
         h1, h2 = (RH.profile_hashes(e) for e in end)
         if not RH.ended_ok(r1) or not RH.ended_ok(r2) or any(r1.get(k) != r2.get(k) for k in ks) or h1 != h2 or not h1:
             print(f"{name}: NOT EQUAL / FAILED\n  {r1}\n  {r2}\n  {h1}\n  {h2}\n  {bd}")
@@ -4633,10 +4635,13 @@ def cmd_file(a):
         raise SystemExit(f"{os.path.relpath(p, ROOT)} exists (--force overwrites it)")
     if not r.movie.ref.startswith("@") and not os.path.realpath(r.movie.ref).startswith(os.path.realpath(SCEN_SAVES) + os.sep):
         print(f"[note: the start save {r.movie.ref} is outside tests/scenarios/_saves: the filed trace points at it by a relative path]")
+    if a.last:   # the input that ends the process (Exit / Quit): it cannot be played live without losing the session
+        m = parse_token(a.last)[0][0]
+        r.movie.ops = [o for o in r.movie.ops if o[0] < r.movie.frame] + [(r.movie.frame, "m", m)]
     os.makedirs(d, exist_ok=True)
     r.movie.write(p, comment=f"{a.name}: rd run {r.name}" + (f" — {' '.join(a.note)}" if a.note else ""), rel_to=d)
-    print(f"filed {os.path.relpath(p, ROOT)} ({r.movie.frame} frames). Next: rhost.py run {a.name}; "
-          f"rhost.py corpus --only '^{a.name}$' --bless; rhost.py hybrid --only '^{a.name}$'")
+    print(f"filed {os.path.relpath(p, ROOT)} ({r.movie.frame} frames). Next: " + (f"rd gate {a.name}" if ED == "ysf" else f"rhost.py run {a.name}; "
+          f"rhost.py corpus --only '^{a.name}$' --bless; rhost.py hybrid --only '^{a.name}$'"))
 
 
 def cmd_endsave(a):
@@ -4756,7 +4761,7 @@ def main():
     p = sp.add_parser("verify"); p.add_argument("run"); p.add_argument("--real", action="store_true"); p.add_argument("--batch", action="store_true"); p.set_defaults(fn=cmd_verify)
     p = sp.add_parser("check"); p.add_argument("run"); p.add_argument("task"); p.set_defaults(fn=cmd_check)
     p = sp.add_parser("lint"); p.add_argument("task"); p.add_argument("--on", nargs="+", required=True); p.set_defaults(fn=cmd_lint)
-    p = sp.add_parser("file"); p.add_argument("run"); p.add_argument("name"); p.add_argument("note", nargs="*"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_file)
+    p = sp.add_parser("file"); p.add_argument("--last", metavar="KEYS", help="the keys held on the last frame: the press that ends the game (title Exit, Quit)"); p.add_argument("run"); p.add_argument("name"); p.add_argument("note", nargs="*"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_file)
     p = sp.add_parser("stop"); p.add_argument("run"); p.set_defaults(fn=cmd_stop)
     sp.add_parser("ls").set_defaults(fn=cmd_ls)
     p = sp.add_parser("wait", help="the rest of a PENDING command's output (same budget)"); p.add_argument("job")
