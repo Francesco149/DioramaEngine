@@ -6,3 +6,6 @@
 005b6768
 005b67c8
 005b8890
+# the CRT's TLS index (__tlsindex, TlsAlloc; dx9 0x56c514, masked there too): an OS slot number, whatever the DLLs in the process
+# leave free. The Windows box 15, wine 23: the only dword besides the HWND slots that differed (newgame-boot f7085, 2026-12-22)
+0057992c

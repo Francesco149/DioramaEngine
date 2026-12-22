@@ -165,26 +165,39 @@ int rh_config_shot(void)
     return 1;
 }
 #ifdef DE_GAME_YSF
-/* Felghana maps its archives (data.na, 910 MB; data_us.na, 24 MB) and keeps both addresses in its state (0x601eb4, 0x601ec4). The first
- * finds room at 0x7fff0000 only; the second took the lowest free place, which moves with whatever the host allocated before (a
- * shadow's savestates, the box's own modules): held for it from the start, above the first view and below DEV (0xD0000000) —
- * free under wine and on the Windows box (0x025f0000, the first pin, is taken there: 2026-12-22, two runs' views 0x04970000 /
- * 0x048e0000). A mapping handle mapped again (a shadow's re-run: the first view still stands, and there is no room for
+/* Felghana maps its archives (data.na, 910 MB, then data_us.na, 24 MB) and keeps both addresses in its state (0x601eb4, 0x601ec4).
+ * Left alone, a view lands where the host's earlier allocations leave room (a shadow's savestates, the box's modules, a real
+ * device's): both places are held from the start and given out in mapping order — where headless runs had the first (0x7fff0000),
+ * and above it, below DEV (0xD0000000), the second. Seen 2026-12-22 on the Windows box: the second pin at 0x025f0000 is taken there
+ * (two runs' views 0x04970000 / 0x048e0000); with only one pin at 0xC0000000, a real-device run (no DEV) put data.na on it and
+ * data_us.na floated. A mapping handle mapped again (a shadow's re-run: the first view still stands, and there is no room for
  * another) gives the view it has. */
-#define VIEW_AT ((void *)(uintptr_t)0xC0000000u)
-static int g_view_held;
+static struct { uint32_t at, size; int held; } g_pin[2] = { { 0x7fff0000u, 0x37000000u, 0 }, { 0xC0000000u, 0x01800000u, 0 } };
 static struct { HANDLE m; void *v; } g_view[8];
-static void view_hold(void) { g_view_held = VirtualAlloc(VIEW_AT, 0x1800000, MEM_RESERVE, PAGE_NOACCESS) == VIEW_AT; if (!g_view_held) rh_log("rh_handles: the archive view's place is taken\n"); }
+static int view_hold(int k)
+{
+    g_pin[k].held = VirtualAlloc((void *)(uintptr_t)g_pin[k].at, g_pin[k].size, MEM_RESERVE, PAGE_NOACCESS) != NULL;
+    return g_pin[k].held;
+}
+static void view_hold_all(void)
+{
+    for (int k = 0; k < 2; k++)
+        if (!view_hold(k)) rh_log("rh_handles: the archive view's place %08x is taken\n", g_pin[k].at);
+}
 static LPVOID WINAPI h_MapViewOfFile(HANDLE m, DWORD acc, DWORD hi, DWORD lo, SIZE_T n)
 {
     void *v = NULL;
     for (int i = 0; i < 8; i++) if (g_view[i].v && g_view[i].m == m) return g_view[i].v;
-    if (g_view_held) {
-        VirtualFree(VIEW_AT, 0, MEM_RELEASE); g_view_held = 0;
-        v = MapViewOfFileEx(real_of(m), acc, hi, lo, n, VIEW_AT);
-        if (!v) view_hold();
+    for (int k = 0; !v && k < 2; k++) {
+        if (!g_pin[k].held) continue;
+        VirtualFree((void *)(uintptr_t)g_pin[k].at, 0, MEM_RELEASE); g_pin[k].held = 0;
+        v = MapViewOfFileEx(real_of(m), acc, hi, lo, n, (void *)(uintptr_t)g_pin[k].at);
+        if (!v) view_hold(k);
     }
-    if (!v) v = MapViewOfFile(real_of(m), acc, hi, lo, n);
+    if (!v) {
+        v = MapViewOfFile(real_of(m), acc, hi, lo, n);
+        rh_log("rh_handles: an archive view at %p: no pinned place for it (the state is host-dependent)\n", v);
+    }
     for (int i = 0; v && i < 8; i++) if (!g_view[i].v) { g_view[i].m = m; g_view[i].v = v; break; }
     return v;
 }
@@ -264,7 +277,7 @@ void rh_handles_install(void)
     iat_try("MapViewOfFile", h_MapViewOfFile);
 #ifdef DE_GAME_YSF
     iat_try("UnmapViewOfFile", h_UnmapViewOfFile);
-    view_hold();
+    view_hold_all();
 #endif
     iat_try("CloseHandle", h_CloseHandle);
     iat_try("ReadFile", h_ReadFile);
