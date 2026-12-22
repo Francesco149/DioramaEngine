@@ -19,6 +19,7 @@ gwndproc_refs g_gwndproc = { &s_active, &s_windowed, &s_pump_flags, &s_wheel, &s
                              "\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x3f", "Ys VI: The Ark of Napishtim", &s_dev, &s_os, s_ws,
                              &s_iter, &s_hwnd, s_bb, &s_f1, &s_reset, &s_in_idx, s_in_slots };
 
+#ifndef DE_GAME_YSF   /* Felghana: the rest with the wndproc area */
 gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, BeginPaint, EndPaint, SetCursor, ShowCursor,
                                     DefWindowProcA, MessageBoxA, SetFocus, gshot_capture,
                                     app_pause, GetCurrentProcess, SetProcessWorkingSetSize, GetWindowLongA, GetDesktopWindow,
@@ -29,7 +30,8 @@ gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, 
 /* FUN_0040ae20 */
 void reset_request(void) { *g_gwndproc.reset_req = 1; }
 
-/* FUN_00407930: the current input slot's +0x24 / +0x2C / +0x30 dwords (0x5db24c / 0x5db254 / 0x5db258 − 0x5db228) cleared */
+#endif
+/* FUN_00407930 / YSF_0040a1e0: the current input slot's +0x24 / +0x2C / +0x30 dwords (0x5db24c / 0x5db254 / 0x5db258 − 0x5db228) cleared */
 uint32_t input_cursor_clear(void)
 {
     const uint32_t r = 13u * (uint32_t)*g_gwndproc.in_idx;
@@ -40,6 +42,7 @@ uint32_t input_cursor_clear(void)
     return r * 4u;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004cfb70: the sound (0x4d4a60), the mouse buttons' swap (0x4d3c20), the gamma ramp (0x4d7c40) — paused (0) / resumed */
 void app_pause(uint8_t on)
 {
@@ -170,3 +173,4 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
     default: return C->def(h, WM_SYSCOMMAND, w, l);
     }
 }
+#endif

@@ -9,6 +9,7 @@
 #include "rscene.h"
 #include "rview.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only rgba_unpack so far (ini); the rest with the areas that use it */
 static float s_znear, s_zfar, s_hp;
 static uint8_t s_steam, s_galaxy;
 static int32_t s_hurt, s_hp1, s_ta_on;
@@ -19,8 +20,10 @@ gscr_env_refs g_gscr_env = { &s_znear, &s_zfar, &s_steam, &s_galaxy, &s_hurt, &s
 static void no_ach(int32_t k) {}
 gscr_env_calls g_gscr_env_calls = { no_ach, no_ach, no_ach, no_ach, no_ach };
 
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF
 /* 1 / frames (fild; fld1; fdivrp; fstp dword), 1 when frames is 0 */
 static float rate_of(int32_t frames) { return frames ? xf32(1.0L / (long double)frames) : 1.0f; }
 
@@ -79,9 +82,10 @@ void clip_set(float znear, float zfar)
     rv_clip(znear, zfar);
 }
 
+#endif
 #define K255 0x1.0101020000000p-8         /* .rdata 0x52ff58 (double)(1 / 255.0f) */
 
-/* FUN_004c7560: an ARGB colour as four floats r, g, b, a (each byte × 1/255) */
+/* FUN_004c7560 / YSF_0050a7b0: an ARGB colour as four floats r, g, b, a (each byte × 1/255) */
 void rgba_unpack(float *out, uint32_t argb)
 {
     out[0] = xf32((long double)(int32_t)((argb >> 16) & 0xffu) * K255);
@@ -90,6 +94,7 @@ void rgba_unpack(float *out, uint32_t argb)
     out[3] = xf32((long double)(argb >> 24) * K255);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004458a0: the save block's light terms 2 and 3 (0x57a1a4 / 0x57a1b4) from two colours, term 4's first three from v
  * (0x57a1c4); the scene's terms 2, 0, 1 (0x5e63e8, 0x5e63c8, 0x5e63d8) copied from them, four dwords each */
 void light_amb_set(uint32_t c0, uint32_t c1, const float *v)
@@ -150,3 +155,4 @@ void ach_1(void) { if (ach_on()) g_gscr_env_calls.ach_1(1); }
 void ach_3(void) { if (ach_on()) g_gscr_env_calls.ach_3(3); }
 /* FUN_004c0310: … achievement 5 */
 void ach_5(void) { if (ach_on()) g_gscr_env_calls.ach_5(5); }
+#endif

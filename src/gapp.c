@@ -8,6 +8,8 @@
 #include "gframe.h"
 #include "gwndproc.h"
 
+#include "rstate.h"
+#ifndef DE_GAME_YSF   /* Felghana: the rest with the engcfg area */
 static uint8_t s_active, s_hires, s_windowed;
 static uint32_t s_pump_flags;
 static HINSTANCE s_hinst;
@@ -173,9 +175,11 @@ gapp_init_calls g_gapp_init_calls = {
 void d3d_begin(void) { IDirect3DDevice9_BeginScene(g_rd->dev); }
 /* FUN_004078f0 */
 void d3d_end(void) { IDirect3DDevice9_EndScene(g_rd->dev); }
-/* FUN_00407910 */
+#endif
+/* FUN_00407910 / YSF_0040a200 */
 void d3d_present(void) { IDirect3DDevice9_Present(g_rd->dev, NULL, NULL, g_rd->cfg.hwnd, NULL); }
 
+#ifndef DE_GAME_YSF
 /* the comments a new common.ini gets (.rdata: 0x52c549 "", 0x52cd94 / 0x52cd48, 0x52cdf0 / 0x52cd00) */
 RETAIL_STATIC(0x52cd48, const char, s_here_jp0, [82]) =
     " \x8a\xc2\x8b\xab\x90\xdd\x92\xe8\x82\xe2\x83Z\x81[\x83u\x83" "f\x81[\x83^\x82\xcc\x88\xca\x92u: 0=\x22%userprofile%\x5c"
@@ -342,3 +346,4 @@ int WINAPI app_winmain(HINSTANCE h, HINSTANCE prev, LPSTR cmd, int show)
     C->se_translator(C->se_fn);
     return app_main_try(h, prev, cmd, show);
 }
+#endif

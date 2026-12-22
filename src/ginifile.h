@@ -255,3 +255,45 @@ void gi_items_push_back(gi_items *v, const gi_item *val);         /* FUN_004caeb
 void gi_secs_push_back(gi_sections *v, const gi_section *val);    /* FUN_004cbf40 (retn 4) */
 gi_items *gi_items_assign(gi_items *v, const gi_items *r);        /* FUN_004cab70 (operator=; retn 4) */
 void gi_secs_clear(gi_sections *v);                               /* FUN_004cba70 */
+#ifdef DE_GAME_YSF   /* the members themselves (ginifile.c: static in Ys VI's build) */
+gi_item *item_copy(gi_item *d, const gi_item *s);
+gi_item *item_make(gi_item *d, const char *key, const char *value);
+void item_free(gi_item *it);
+void items_destroy(gi_item *f, gi_item *l);
+gi_item *items_ucopy(const gi_item *f, const gi_item *l, gi_item *d);
+gi_item *items_umove(const gi_item *f, const gi_item *l, gi_item *d);
+void items_ufill_n(gi_item *d, uint32_t n, const gi_item *val);
+gi_item *items_ufill(gi_item *d, uint32_t n, const gi_item *val);
+gi_item *items_copy_a(const gi_item *f, const gi_item *l, gi_item *d);
+gi_item *items_copy(const gi_item *f, const gi_item *l, gi_item *d);
+gi_item *items_copy_t(const gi_item *f, const gi_item *l, gi_item *d);
+gi_item *items_copy_back_a(const gi_item *f, const gi_item *l, gi_item *d);
+gi_item *items_copy_back_t(const gi_item *f, const gi_item *l, gi_item *d);
+void items_fill(gi_item *f, gi_item *l, const gi_item *val);
+gi_item *items_alloc(uint32_t n);
+int items_buy(gi_items *v, uint32_t n);
+gi_items *items_init(gi_items *v);
+gi_items *items_init_copy(gi_items *v, const gi_items *r);
+void items_tidy(gi_items *v);
+void items_free(gi_items *v);
+gi_item *items_erase(gi_items *v, gi_item *where, gi_item *last);
+void items_clear(gi_items *v);
+void items_insert_n(gi_items *v, gi_item *where, uint32_t n, const gi_item *val);
+gi_item *items_insert(gi_items *v, gi_item *where, const gi_item *val);
+gi_section *sec_copy(gi_section *d, const gi_section *s);
+gi_section *sec_make(gi_section *d, const char *name);
+void sec_free(gi_section *s);
+void secs_destroy(gi_section *f, gi_section *l);
+gi_section *secs_ucopy(const gi_section *f, const gi_section *l, gi_section *d);
+gi_section *secs_ucopy_v(const gi_section *f, const gi_section *l, gi_section *d);
+void secs_ufill_n(gi_section *d, uint32_t n, const gi_section *val);
+gi_section *secs_ufill(gi_section *d, uint32_t n, const gi_section *val);
+gi_section *secs_copy_back_a(const gi_section *f, const gi_section *l, gi_section *d);
+gi_section *secs_copy_back_t(const gi_section *f, const gi_section *l, gi_section *d);
+void secs_fill(gi_section *f, gi_section *l, const gi_section *val);
+gi_section *secs_alloc(uint32_t n);
+void secs_tidy(gi_sections *v);
+void secs_free(gi_sections *v);
+void secs_insert_n(gi_sections *v, gi_section *where, uint32_t n, const gi_section *val);
+gi_section *secs_insert(gi_sections *v, gi_section *where, const gi_section *val);
+#endif

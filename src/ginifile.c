@@ -14,6 +14,12 @@
 #define SEC_MAX 0x4ec4ec4u                /* vector<gi_section>::max_size() (82595524) */
 /* sizes below as sizeof: retail's 56 / 52 / 4 on the 32-bit build (ginifile.h asserts); the host suite runs 64-bit */
 
+#ifdef DE_GAME_YSF
+#define GI_LOCAL                          /* Felghana's registry calls the containers' members by name */
+#else
+#define GI_LOCAL static
+#endif
+
 static const char s_empty[] = "";         /* .rdata 0x52c549 */
 
 /* ---------- the port's own build: the real CRT / Win32 (rhost binds every field to retail's) ---------- */
@@ -124,7 +130,7 @@ static inline int ms_inside(ms_string *s, const char *p)   /* _Inside (pointer c
     return p && (uintptr_t)p >= d && d + s->size > (uintptr_t)p;
 }
 
-/* FUN_00408e90: allocator<char>::allocate — operator new(n) (n · 1 cannot overflow: the bad_alloc branch is dead) */
+/* FUN_00408e90 / YSF_00409d70: allocator<char>::allocate — operator new(n) (n · 1 cannot overflow: the bad_alloc branch is dead) */
 void *ms_alloc(uint32_t n)
 {
     if (n && 0xffffffffu / n < 1) {
@@ -135,7 +141,7 @@ void *ms_alloc(uint32_t n)
     return C.str_new(n);                                                         /* 0x408e9e */
 }
 
-/* FUN_00409440 (_Copy): the new capacity newsize | 15 (over max_size: newsize), raised to res + res/2 when res/2 is over
+/* FUN_00409440 / YSF_00409dc0 (_Copy): the new capacity newsize | 15 (over max_size: newsize), raised to res + res/2 when res/2 is over
  * that / 3 and fits; a block of capacity + 1, the old oldlen bytes copied in, the old heap block freed */
 void ms_copy(ms_string *s, uint32_t newsize, uint32_t oldlen)
 {
@@ -155,7 +161,7 @@ void ms_copy(ms_string *s, uint32_t newsize, uint32_t oldlen)
     (nres >= 16 ? p : s->bx.buf)[oldlen] = 0;
 }
 
-/* FUN_004098d0: assign(r, off, n) — self: the two erases; n over max_size: _Xlen; capacity short: _Copy */
+/* FUN_004098d0 / YSF_00409f10: assign(r, off, n) — self: the two erases; n over max_size: _Xlen; capacity short: _Copy */
 ms_string *ms_assign_sub(ms_string *s, const ms_string *r, uint32_t off, uint32_t n)
 {
     if (r->size < off) C.as_xran();                                              /* 0x4098e3 */
@@ -177,7 +183,7 @@ ms_string *ms_assign_sub(ms_string *s, const ms_string *r, uint32_t off, uint32_
     return s;
 }
 
-/* FUN_004099b0: assign(p, n) — p inside the string: assign(*this, p − data, n) */
+/* FUN_004099b0 / YSF_00409a20: assign(p, n) — p inside the string: assign(*this, p − data, n) */
 ms_string *ms_assign(ms_string *s, const char *p, uint32_t n)
 {
     if (ms_inside(s, p)) return GI_E(GI_ASUB, 0x18, ms_assign_sub(s, s, (uint32_t)(p - ms_ptr(s)), n));   /* 0x4099f8 */
@@ -192,14 +198,14 @@ ms_string *ms_assign(ms_string *s, const char *p, uint32_t n)
     return s;
 }
 
-/* FUN_00409620: _Tidy(true) */
+/* FUN_00409620 / YSF_0040a270: _Tidy(true) */
 void ms_tidy(ms_string *s)
 {
     if (s->res >= 16) C.tidy_delete(s->bx.ptr);                                  /* 0x40962d */
     ms_empty(s);
 }
 
-/* FUN_004c88b0: append(r, off, n) */
+/* FUN_004c88b0 / YSF_0050c460: append(r, off, n) */
 ms_string *ms_append_sub(ms_string *s, const ms_string *r, uint32_t off, uint32_t n)
 {
     if (r->size < off) C.ps_xran();                                              /* 0x4c88c3 */
@@ -219,7 +225,7 @@ ms_string *ms_append_sub(ms_string *s, const ms_string *r, uint32_t off, uint32_
     return s;
 }
 
-/* FUN_004c89b0: append(p, n) — p inside the string: append(*this, p − data, n) */
+/* FUN_004c89b0 / YSF_0050c550: append(p, n) — p inside the string: append(*this, p − data, n) */
 ms_string *ms_append(ms_string *s, const char *p, uint32_t n)
 {
     if (ms_inside(s, p)) return GI_E(GI_APSUB, 0x18, ms_append_sub(s, s, (uint32_t)(p - ms_ptr(s)), n));   /* 0x4c89f8 */
@@ -237,7 +243,7 @@ ms_string *ms_append(ms_string *s, const char *p, uint32_t n)
     return s;
 }
 
-/* FUN_004c92d0: operator+(a, b) — a local copy of a, b appended, the result copied into out, the local freed */
+/* FUN_004c92d0 / YSF_0050d0b0: operator+(a, b) — a local copy of a, b appended, the result copied into out, the local freed */
 ms_string *ms_cat_cstr(ms_string *out, const ms_string *a, const char *b)
 {
     ms_string t;
@@ -250,7 +256,7 @@ ms_string *ms_cat_cstr(ms_string *out, const ms_string *a, const char *b)
     return out;
 }
 
-/* FUN_004c95d0: operator+(a, b) */
+/* FUN_004c95d0 / YSF_0050cfd0: operator+(a, b) */
 ms_string *ms_cstr_cat(ms_string *out, const char *a, const ms_string *b)
 {
     ms_string t;
@@ -265,8 +271,8 @@ ms_string *ms_cstr_cat(ms_string *out, const char *a, const ms_string *b)
 
 /* ---------- gi_item (56) and vector<gi_item> ---------- */
 
-/* FUN_004c9250: the copy constructor */
-static gi_item *item_copy(gi_item *d, const gi_item *s)
+/* FUN_004c9250 / YSF_0042d380: the copy constructor */
+GI_LOCAL gi_item *item_copy(gi_item *d, const gi_item *s)
 {
     ms_empty(&d->key);
     GI_EV(GI_ASUB, 0x2c, ms_assign_sub(&d->key, &s->key, 0, MS_NPOS));          /* 0x4c9291 */
@@ -275,8 +281,8 @@ static gi_item *item_copy(gi_item *d, const gi_item *s)
     return d;
 }
 
-/* FUN_004c9420: (key, value) — both emptied, then assigned */
-static gi_item *item_make(gi_item *d, const char *key, const char *value)
+/* FUN_004c9420 / YSF_0050a810: (key, value) — both emptied, then assigned */
+GI_LOCAL gi_item *item_make(gi_item *d, const char *key, const char *value)
 {
     ms_empty(&d->key);
     ms_empty(&d->value);
@@ -285,8 +291,8 @@ static gi_item *item_make(gi_item *d, const char *key, const char *value)
     return d;
 }
 
-/* FUN_00409710: the destructor — value, then key */
-static void item_free(gi_item *it)
+/* FUN_00409710 / YSF_0040a2a0: the destructor — value, then key */
+GI_LOCAL void item_free(gi_item *it)
 {
     if (it->value.res >= 16) C.it_del_value(it->value.bx.ptr);                   /* 0x409749 */
     ms_empty(&it->value);
@@ -294,39 +300,39 @@ static void item_free(gi_item *it)
     ms_empty(&it->key);
 }
 
-/* FUN_00409e50 (cdecl) / FUN_00409f70 (stdcall): _Destroy over [f, l) */
-static void items_destroy(gi_item *f, gi_item *l) { for (; f != l; f++) GI_EV(GI_ITFREE, 0x8, item_free(f)); }       /* 0x409e62 */
+/* FUN_00409e50 / YSF_0040a330 (cdecl) / FUN_00409f70 (stdcall): _Destroy over [f, l) */
+GI_LOCAL void items_destroy(gi_item *f, gi_item *l) { for (; f != l; f++) GI_EV(GI_ITFREE, 0x8, item_free(f)); }       /* 0x409e62 */
 static void items_destroy_std(gi_item *f, gi_item *l) { for (; f != l; f++) GI_EV(GI_ITFREE, 0x8, item_free(f)); }   /* 0x409f82 */
 
-/* FUN_004c96e0 / FUN_004c97e0: _Uninitialized_copy (copy-constructed; a NULL destination skipped); the end */
+/* FUN_004c96e0 / FUN_004c97e0 / YSF_0050d660: _Uninitialized_copy (copy-constructed; a NULL destination skipped); the end */
 static gi_item *items_ucopy_ci(const gi_item *f, const gi_item *l, gi_item *d)
 {
     for (; f != l; f++, d++) if (d) GI_EV(GI_ITCOPY, 0x30, item_copy(d, f));   /* 0x4c9736 */
     return d;
 }
-static gi_item *items_ucopy(const gi_item *f, const gi_item *l, gi_item *d)
+GI_LOCAL gi_item *items_ucopy(const gi_item *f, const gi_item *l, gi_item *d)
 {
     for (; f != l; f++, d++) if (d) GI_EV(GI_ITCOPY, 0x30, item_copy(d, f));   /* 0x4c9836 */
     return d;
 }
-/* FUN_004ca630 (_Ucopy) / FUN_004ca340 (_Umove): → 0x4c97e0 */
+/* FUN_004ca630 (_Ucopy) / FUN_004ca340 / YSF_0042d400 (_Umove): → 0x4c97e0 */
 static gi_item *items_ucopy_v(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITUC, 0x1c, items_ucopy(f, l, d)); }   /* 0x4ca651 */
-static gi_item *items_umove(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITUC, 0x1c, items_ucopy(f, l, d)); }     /* 0x4ca361 */
+GI_LOCAL gi_item *items_umove(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITUC, 0x1c, items_ucopy(f, l, d)); }     /* 0x4ca361 */
 
-/* FUN_004c9f70: _Uninitialized_fill_n */
-static void items_ufill_n(gi_item *d, uint32_t n, const gi_item *val)
+/* FUN_004c9f70 / YSF_0050d210: _Uninitialized_fill_n */
+GI_LOCAL void items_ufill_n(gi_item *d, uint32_t n, const gi_item *val)
 {
     for (; n; n--, d++) if (d) GI_EV(GI_ITCOPY, 0x30, item_copy(d, val));      /* 0x4c9fc8 */
 }
-/* FUN_004ca370 (_Ufill): the end */
-static gi_item *items_ufill(gi_item *d, uint32_t n, const gi_item *val)
+/* FUN_004ca370 / YSF_0050c330 (_Ufill): the end */
+GI_LOCAL gi_item *items_ufill(gi_item *d, uint32_t n, const gi_item *val)
 {
     GI_EV(GI_ITUFN, 0x24, items_ufill_n(d, n, val));                             /* 0x4ca395 */
     return d + n;
 }
 
-/* FUN_004c9890: copy, assigning; the end */
-static gi_item *items_copy_a(const gi_item *f, const gi_item *l, gi_item *d)
+/* FUN_004c9890 / YSF_0050d890: copy, assigning; the end */
+GI_LOCAL gi_item *items_copy_a(const gi_item *f, const gi_item *l, gi_item *d)
 {
     for (; f != l; f++, d++) {
         GI_EV(GI_ASUB, 0x18, ms_assign_sub(&d->key, &f->key, 0, MS_NPOS));      /* 0x4c98aa */
@@ -334,15 +340,15 @@ static gi_item *items_copy_a(const gi_item *f, const gi_item *l, gi_item *d)
     }
     return d;
 }
-/* FUN_004ca120: → 0x4c9890; FUN_004ca310: → 0x4ca120 */
-static gi_item *items_copy(const gi_item *f, const gi_item *l, gi_item *d)
+/* FUN_004ca120 / YSF_0050d780: → 0x4c9890; FUN_004ca310 / YSF_0050d710: → 0x4ca120 */
+GI_LOCAL gi_item *items_copy(const gi_item *f, const gi_item *l, gi_item *d)
 {
     GI_EV(GI_ITCPA, 0x2c, items_copy_a(f, l, d));                                /* 0x4ca14e */
     return d + (l - f);
 }
-static gi_item *items_copy_t(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITCP, 0x1c, items_copy(f, l, d)); }   /* 0x4ca332 */
+GI_LOCAL gi_item *items_copy_t(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITCP, 0x1c, items_copy(f, l, d)); }   /* 0x4ca332 */
 /* FUN_004c9790: copy_backward, assigning; the new start */
-static gi_item *items_copy_back_a(const gi_item *f, const gi_item *l, gi_item *d)
+GI_LOCAL gi_item *items_copy_back_a(const gi_item *f, const gi_item *l, gi_item *d)
 {
     while (l != f) {
         --l; --d;
@@ -351,15 +357,15 @@ static gi_item *items_copy_back_a(const gi_item *f, const gi_item *l, gi_item *d
     }
     return d;
 }
-/* FUN_004ca080: → 0x4c9790; FUN_004ca4a0: → 0x4ca080 */
+/* FUN_004ca080: → 0x4c9790; FUN_004ca4a0 / YSF_0042d430: → 0x4ca080 */
 static gi_item *items_copy_back(const gi_item *f, const gi_item *l, gi_item *d)
 {
     GI_EV(GI_ITCBA, 0x2c, items_copy_back_a(f, l, d));                           /* 0x4ca0ae */
     return d - (l - f);
 }
-static gi_item *items_copy_back_t(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITCB, 0x1c, items_copy_back(f, l, d)); }   /* 0x4ca4c2 */
-/* FUN_004ca010: fill [f, l) with val, assigning */
-static void items_fill(gi_item *f, gi_item *l, const gi_item *val)
+GI_LOCAL gi_item *items_copy_back_t(const gi_item *f, const gi_item *l, gi_item *d) { return GI_E(GI_ITCB, 0x1c, items_copy_back(f, l, d)); }   /* 0x4ca4c2 */
+/* FUN_004ca010 / YSF_0050d350: fill [f, l) with val, assigning */
+GI_LOCAL void items_fill(gi_item *f, gi_item *l, const gi_item *val)
 {
     for (; f != l; f++) {
         GI_EV(GI_ASUB, 0x1c, ms_assign_sub(&f->key, &val->key, 0, MS_NPOS));    /* 0x4ca02e */
@@ -367,8 +373,8 @@ static void items_fill(gi_item *f, gi_item *l, const gi_item *val)
     }
 }
 
-/* FUN_004c7f00 (_Allocate<gi_item>): operator new(56 · n); n over 0xFFFFFFFF / 56: bad_alloc */
-static gi_item *items_alloc(uint32_t n)
+/* FUN_004c7f00 / YSF_0050c9a0 (_Allocate<gi_item>): operator new(56 · n); n over 0xFFFFFFFF / 56: bad_alloc */
+GI_LOCAL gi_item *items_alloc(uint32_t n)
 {
     if (n && 0xffffffffu / n < sizeof(gi_item)) {          /* 56 */
         uint32_t exc[3];
@@ -380,8 +386,8 @@ static gi_item *items_alloc(uint32_t n)
     return C.a56_new((uint32_t)sizeof(gi_item) * n);                            /* 0x4c7f1d (56 · n) */
 }
 
-/* FUN_004c9ec0 (_Buy): emptied; n 0: false; over max_size: _Xlen; else the block */
-static int items_buy(gi_items *v, uint32_t n)
+/* FUN_004c9ec0 / YSF_0050c300 (_Buy): emptied; n 0: false; over max_size: _Xlen; else the block */
+GI_LOCAL int items_buy(gi_items *v, uint32_t n)
 {
     v->first = v->last = v->end = NULL;
     if (!n) return 0;
@@ -392,8 +398,8 @@ static int items_buy(gi_items *v, uint32_t n)
     return 1;
 }
 
-/* FUN_004ca180: the constructor — the proxy (operator new(4) → this; NULL when that fails), empty */
-static gi_items *items_init(gi_items *v)
+/* FUN_004ca180 / YSF_0042cbe0: the constructor — the proxy (operator new(4) → this; NULL when that fails), empty */
+GI_LOCAL gi_items *items_init(gi_items *v)
 {
     ms_aux *a = C.its_aux_new(sizeof(ms_aux));                                   /* 0x4ca1a6 */
     if (a) a->cont = v;
@@ -403,8 +409,8 @@ static gi_items *items_init(gi_items *v)
     return v;
 }
 
-/* FUN_004ca3b0: the copy constructor — the proxy, then _Buy(r's size) and the copies */
-static gi_items *items_init_copy(gi_items *v, const gi_items *r)
+/* FUN_004ca3b0 / YSF_0050ce30: the copy constructor — the proxy, then _Buy(r's size) and the copies */
+GI_LOCAL gi_items *items_init_copy(gi_items *v, const gi_items *r)
 {
     ms_aux *a = C.itc_aux_new(sizeof(ms_aux));                                   /* 0x4ca3e2 */
     if (a) a->cont = v;
@@ -415,8 +421,8 @@ static gi_items *items_init_copy(gi_items *v, const gi_items *r)
     return v;
 }
 
-/* FUN_00409ff0: _Tidy */
-static void items_tidy(gi_items *v)
+/* FUN_00409ff0 / YSF_0040a350: _Tidy */
+GI_LOCAL void items_tidy(gi_items *v)
 {
     if (v->first) {
         for (gi_item *p = v->first; p != v->last; p++) GI_EV(GI_ITFREE, 0xc, item_free(p));   /* 0x40a005 */
@@ -425,15 +431,15 @@ static void items_tidy(gi_items *v)
     v->first = v->last = v->end = NULL;
 }
 
-/* FUN_0040a040: the destructor — _Tidy, the proxy deleted */
-static void items_free(gi_items *v)
+/* FUN_0040a040 / YSF_0040a3a0: the destructor — _Tidy, the proxy deleted */
+GI_LOCAL void items_free(gi_items *v)
 {
     GI_EV(GI_ITTIDY, 0x18, items_tidy(v));                                       /* 0x40a070 */
     C.its_aux_delete(v->aux);                                                    /* 0x40a080 */
 }
 
 /* FUN_004ca500: erase(where, last) — the tail copied down (assigning), the leftovers destroyed */
-static gi_item *items_erase(gi_items *v, gi_item *where, gi_item *last)
+GI_LOCAL gi_item *items_erase(gi_items *v, gi_item *where, gi_item *last)
 {
     if (where != last) {
         gi_item *e = GI_E(GI_ITCP, 0x24, items_copy(last, v->last, where));     /* 0x4ca57a */
@@ -442,10 +448,10 @@ static gi_item *items_erase(gi_items *v, gi_item *where, gi_item *last)
     }
     return where;
 }
-/* FUN_004ca660: clear */
-static void items_clear(gi_items *v) { GI_EV(GI_ITERASE, 0x2c, items_erase(v, v->first, v->last)); }   /* 0x4ca692 */
+/* FUN_004ca660 / YSF_0050d560: clear */
+GI_LOCAL void items_clear(gi_items *v) { GI_EV(GI_ITERASE, 0x2c, items_erase(v, v->first, v->last)); }   /* 0x4ca692 */
 
-/* FUN_004cab70: operator= */
+/* FUN_004cab70 / YSF_0050d3d0: operator= */
 gi_items *gi_items_assign(gi_items *v, const gi_items *r)
 {
     if (v == r) return v;
@@ -475,10 +481,10 @@ gi_items *gi_items_assign(gi_items *v, const gi_items *r)
     return v;
 }
 
-/* FUN_004ca790: _Insert_n(where, n, val) — room: the tail moved up and val (copied first) filled in; none: a new block of
+/* FUN_004ca790 / YSF_0050c660: _Insert_n(where, n, val) — room: the tail moved up and val (copied first) filled in; none: a new block of
  * capacity cap + cap/2 (0 when that overflows max_size), at least size + n: val's copies at where's offset, then the
  * head, then the tail copy-constructed; the old destroyed and deleted */
-static void items_insert_n(gi_items *v, gi_item *where, uint32_t n, const gi_item *val)
+GI_LOCAL void items_insert_n(gi_items *v, gi_item *where, uint32_t n, const gi_item *val)
 {
     const uint32_t cap = v->first ? (uint32_t)(v->end - v->first) : 0;
     if (!n) return;
@@ -523,14 +529,14 @@ static void items_insert_n(gi_items *v, gi_item *where, uint32_t n, const gi_ite
 static gi_item *items_iter_add(gi_item *p, int32_t n) { return p + n; }
 
 /* FUN_004cad20: insert(where, val) → the inserted element */
-static gi_item *items_insert(gi_items *v, gi_item *where, const gi_item *val)
+GI_LOCAL gi_item *items_insert(gi_items *v, gi_item *where, const gi_item *val)
 {
     const int32_t off = v->last != v->first ? (int32_t)(where - v->first) : 0;
     GI_EV(GI_ITINSN, 0x24, items_insert_n(v, where, 1, val));                    /* 0x4cad93 */
     return items_iter_add(v->first, off);                                        /* 0x4cadb4 */
 }
 
-/* FUN_004caeb0: push_back — room: copy-constructed at last; none: insert(last, val) */
+/* FUN_004caeb0 / YSF_0050c0f0: push_back — room: copy-constructed at last; none: insert(last, val) */
 void gi_items_push_back(gi_items *v, const gi_item *val)
 {
     const uint32_t cap = v->first ? (uint32_t)(v->end - v->first) : 0;
@@ -542,8 +548,8 @@ void gi_items_push_back(gi_items *v, const gi_item *val)
 
 /* ---------- gi_section (52) and vector<gi_section> ---------- */
 
-/* FUN_004ca5b0: the copy constructor — the name, then the items' copy constructor */
-static gi_section *sec_copy(gi_section *d, const gi_section *s)
+/* FUN_004ca5b0 / YSF_0050cdb0: the copy constructor — the name, then the items' copy constructor */
+GI_LOCAL gi_section *sec_copy(gi_section *d, const gi_section *s)
 {
     ms_empty(&d->name);
     GI_EV(GI_ASUB, 0x28, ms_assign_sub(&d->name, &s->name, 0, MS_NPOS));        /* 0x4ca5f4 */
@@ -551,8 +557,8 @@ static gi_section *sec_copy(gi_section *d, const gi_section *s)
     return d;
 }
 
-/* FUN_004ca700: (name) — the name emptied, the items constructed (their proxy allocated first), the name assigned */
-static gi_section *sec_make(gi_section *d, const char *name)
+/* FUN_004ca700 / YSF_0050a8c0: (name) — the name emptied, the items constructed (their proxy allocated first), the name assigned */
+GI_LOCAL gi_section *sec_make(gi_section *d, const char *name)
 {
     ms_empty(&d->name);
     GI_EV(GI_ITINIT, 0x1c, items_init(&d->items));                               /* 0x4ca746 */
@@ -560,31 +566,31 @@ static gi_section *sec_make(gi_section *d, const char *name)
     return d;
 }
 
-/* FUN_0040a0a0: the destructor — the items, then the name */
-static void sec_free(gi_section *s)
+/* FUN_0040a0a0 / YSF_0040a400: the destructor — the items, then the name */
+GI_LOCAL void sec_free(gi_section *s)
 {
     GI_EV(GI_ITSFREE, 0x18, items_free(&s->items));                              /* 0x40a0d3 */
     if (s->name.res >= 16) C.sec_del_name(s->name.bx.ptr);                       /* 0x40a0ea */
     ms_empty(&s->name);
 }
 
-/* FUN_0040a160: _Destroy (its stdcall twin 0x40a1c0 runs only on 0x4cbab0's unwind: not ported) */
-static void secs_destroy(gi_section *f, gi_section *l) { for (; f != l; f++) GI_EV(GI_SFREE, 0x8, sec_free(f)); }   /* 0x40a172 */
+/* FUN_0040a160 / YSF_0040a480: _Destroy (its stdcall twin 0x40a1c0 runs only on 0x4cbab0's unwind: not ported) */
+GI_LOCAL void secs_destroy(gi_section *f, gi_section *l) { for (; f != l; f++) GI_EV(GI_SFREE, 0x8, sec_free(f)); }   /* 0x40a172 */
 
-/* FUN_004cb060: _Uninitialized_copy; FUN_004cba40 (_Ucopy): → it */
-static gi_section *secs_ucopy(const gi_section *f, const gi_section *l, gi_section *d)
+/* FUN_004cb060 / YSF_0050d7e0: _Uninitialized_copy; FUN_004cba40 / YSF_0050d180 (_Ucopy): → it */
+GI_LOCAL gi_section *secs_ucopy(const gi_section *f, const gi_section *l, gi_section *d)
 {
     for (; f != l; f++, d++) if (d) GI_EV(GI_SCOPY, 0x30, sec_copy(d, f));     /* 0x4cb0b6 */
     return d;
 }
-static gi_section *secs_ucopy_v(const gi_section *f, const gi_section *l, gi_section *d) { return GI_E(GI_SUC, 0x1c, secs_ucopy(f, l, d)); }   /* 0x4cba61 */
+GI_LOCAL gi_section *secs_ucopy_v(const gi_section *f, const gi_section *l, gi_section *d) { return GI_E(GI_SUC, 0x1c, secs_ucopy(f, l, d)); }   /* 0x4cba61 */
 
-/* FUN_004cb700: _Uninitialized_fill_n; FUN_004cb940 (_Ufill): the end */
-static void secs_ufill_n(gi_section *d, uint32_t n, const gi_section *val)
+/* FUN_004cb700 / YSF_0050d2b0: _Uninitialized_fill_n; FUN_004cb940 / YSF_0050c430 (_Ufill): the end */
+GI_LOCAL void secs_ufill_n(gi_section *d, uint32_t n, const gi_section *val)
 {
     for (; n; n--, d++) if (d) GI_EV(GI_SCOPY, 0x30, sec_copy(d, val));        /* 0x4cb758 */
 }
-static gi_section *secs_ufill(gi_section *d, uint32_t n, const gi_section *val)
+GI_LOCAL gi_section *secs_ufill(gi_section *d, uint32_t n, const gi_section *val)
 {
     GI_EV(GI_SUFN, 0x24, secs_ufill_n(d, n, val));                               /* 0x4cb965 */
     return d + n;
@@ -604,8 +610,8 @@ static gi_section *secs_copy(const gi_section *f, const gi_section *l, gi_sectio
     GI_EV(GI_SCPA, 0x2c, secs_copy_a(f, l, d));                                  /* 0x4cb6be */
     return d + (l - f);
 }
-/* FUN_004cae60: copy_backward, assigning; FUN_004cb000: → it; FUN_004cb8e0: → 0x4cb000 */
-static gi_section *secs_copy_back_a(const gi_section *f, const gi_section *l, gi_section *d)
+/* FUN_004cae60 / YSF_0050d740: copy_backward, assigning; FUN_004cb000: → it; FUN_004cb8e0 / YSF_0050d1b0: → 0x4cb000 */
+GI_LOCAL gi_section *secs_copy_back_a(const gi_section *f, const gi_section *l, gi_section *d)
 {
     while (l != f) {
         --l; --d;
@@ -619,9 +625,9 @@ static gi_section *secs_copy_back(const gi_section *f, const gi_section *l, gi_s
     GI_EV(GI_SCBA, 0x2c, secs_copy_back_a(f, l, d));                             /* 0x4cb02e */
     return d - (l - f);
 }
-static gi_section *secs_copy_back_t(const gi_section *f, const gi_section *l, gi_section *d) { return GI_E(GI_SCB, 0x1c, secs_copy_back(f, l, d)); }   /* 0x4cb902 */
-/* FUN_004cafc0: fill, assigning */
-static void secs_fill(gi_section *f, gi_section *l, const gi_section *val)
+GI_LOCAL gi_section *secs_copy_back_t(const gi_section *f, const gi_section *l, gi_section *d) { return GI_E(GI_SCB, 0x1c, secs_copy_back(f, l, d)); }   /* 0x4cb902 */
+/* FUN_004cafc0 / YSF_0050d390: fill, assigning */
+GI_LOCAL void secs_fill(gi_section *f, gi_section *l, const gi_section *val)
 {
     for (; f != l; f++) {
         GI_EV(GI_ASUB, 0x1c, ms_assign_sub(&f->name, &val->name, 0, MS_NPOS));  /* 0x4cafde */
@@ -629,8 +635,8 @@ static void secs_fill(gi_section *f, gi_section *l, const gi_section *val)
     }
 }
 
-/* FUN_004c7f80 (_Allocate<gi_section>): operator new(52 · n) */
-static gi_section *secs_alloc(uint32_t n)
+/* FUN_004c7f80 / YSF_0050cd70 (_Allocate<gi_section>): operator new(52 · n) */
+GI_LOCAL gi_section *secs_alloc(uint32_t n)
 {
     if (n && 0xffffffffu / n < sizeof(gi_section)) {       /* 52 */
         uint32_t exc[3];
@@ -653,8 +659,8 @@ static gi_sections *secs_init(gi_sections *v)
     return v;
 }
 
-/* FUN_0040a1f0: _Tidy; FUN_0040a240: the destructor */
-static void secs_tidy(gi_sections *v)
+/* FUN_0040a1f0 / YSF_0040a4a0: _Tidy; FUN_0040a240 / YSF_0040a4f0: the destructor */
+GI_LOCAL void secs_tidy(gi_sections *v)
 {
     if (v->first) {
         for (gi_section *p = v->first; p != v->last; p++) GI_EV(GI_SFREE, 0xc, sec_free(p));   /* 0x40a205 */
@@ -662,14 +668,14 @@ static void secs_tidy(gi_sections *v)
     }
     v->first = v->last = v->end = NULL;
 }
-static void secs_free(gi_sections *v)
+GI_LOCAL void secs_free(gi_sections *v)
 {
     GI_EV(GI_STIDY, 0x18, secs_tidy(v));                                         /* 0x40a270 */
     C.secs_aux_delete(v->aux);                                                   /* 0x40a280 */
 }
 
-/* FUN_004cbab0: _Insert_n (as 0x4ca790; 52-byte elements) */
-static void secs_insert_n(gi_sections *v, gi_section *where, uint32_t n, const gi_section *val)
+/* FUN_004cbab0 / YSF_0050c9f0: _Insert_n (as 0x4ca790; 52-byte elements) */
+GI_LOCAL void secs_insert_n(gi_sections *v, gi_section *where, uint32_t n, const gi_section *val)
 {
     const uint32_t cap = v->first ? (uint32_t)(v->end - v->first) : 0;
     if (!n) return;
@@ -711,14 +717,14 @@ static void secs_insert_n(gi_sections *v, gi_section *where, uint32_t n, const g
 }
 
 /* FUN_004cbe70: insert(where, val) */
-static gi_section *secs_insert(gi_sections *v, gi_section *where, const gi_section *val)
+GI_LOCAL gi_section *secs_insert(gi_sections *v, gi_section *where, const gi_section *val)
 {
     const int32_t off = v->last != v->first ? (int32_t)(where - v->first) : 0;
     GI_EV(GI_SINSN, 0x28, secs_insert_n(v, where, 1, val));                      /* 0x4cbee0 */
     return v->first + off;
 }
 
-/* FUN_004cbf40: push_back */
+/* FUN_004cbf40 / YSF_0050c1a0: push_back */
 void gi_secs_push_back(gi_sections *v, const gi_section *val)
 {
     const uint32_t cap = v->first ? (uint32_t)(v->end - v->first) : 0;
@@ -745,7 +751,7 @@ void gi_secs_clear(gi_sections *v) { GI_EV(GI_SERASE, 0x2c, secs_erase(v, v->fir
 
 static inline uint32_t n_secs(const cini *f) { return (uint32_t)(f->secs.last - f->secs.first); }
 
-/* FUN_004cbfe0: the path emptied, the sections constructed, cur 0, the path assigned, the unnamed section "" pushed
+/* FUN_004cbfe0 / YSF_0050a950: the path emptied, the sections constructed, cur 0, the path assigned, the unnamed section "" pushed
  * (a temporary: made, copied in, destroyed — its proxy and name freed), not dirty */
 cini *gini_init(cini *f, const char *path)
 {
@@ -762,7 +768,7 @@ cini *gini_init(cini *f, const char *path)
     return f;
 }
 
-/* FUN_0040a2a0: the destructor — the sections, then the path */
+/* FUN_0040a2a0 / YSF_0040a550: the destructor — the sections, then the path */
 void gini_free(cini *f)
 {
     GI_EV(GI_SSFREE, 0x18, secs_free(&f->secs));                                 /* 0x40a2d3 */
@@ -770,7 +776,7 @@ void gini_free(cini *f)
     ms_empty(&f->path);
 }
 
-/* FUN_004c8ac0: the first section whose name _stricmp-matches → selected (cur); NULL: none (cur kept) */
+/* FUN_004c8ac0 / YSF_0050b580: the first section whose name _stricmp-matches → selected (cur); NULL: none (cur kept) */
 gi_section *gini_sec_find(cini *f, const char *name)
 {
     uint32_t i = 0;
@@ -779,7 +785,7 @@ gi_section *gini_sec_find(cini *f, const char *name)
     return NULL;
 }
 
-/* FUN_004cc0b0: find, else push a new one (a temporary) and select it */
+/* FUN_004cc0b0 / YSF_0050b650: find, else push a new one (a temporary) and select it */
 gi_section *gini_sec_select(cini *f, const char *name)
 {
     gi_section *r = GI_E(GI_SECFIND, 0x54, gini_sec_find(f, name));              /* 0x4cc0dd */
@@ -799,7 +805,7 @@ gi_section *gini_select(cini *f, const char *name)
     return GI_E(GI_SECSEL, (uint32_t)-4, gini_sec_select(f, name ? name : s_empty));
 }
 
-/* FUN_004c8b90: the current section's first item whose key equals key (strcmp, inlined) */
+/* FUN_004c8b90 / YSF_0050b720: the current section's first item whose key equals key (strcmp, inlined) */
 gi_item *gini_find(cini *f, const char *key)
 {
     gi_items *v = &f->secs.first[f->cur].items;
@@ -808,7 +814,7 @@ gi_item *gini_find(cini *f, const char *key)
     return NULL;
 }
 
-/* FUN_004c7a00: split into lines; per line: ';' at column 0 starts a comment (kept verbatim minus CR), "…" and '…' runs
+/* FUN_004c7a00 / YSF_0050abc0: split into lines; per line: ';' at column 0 starts a comment (kept verbatim minus CR), "…" and '…' runs
  * and everything after '[' copied verbatim, CR / TAB → space, runs of spaces collapse, trailing spaces go (not in a
  * comment). Every line (empty ones too) reaches the handler (port: the callback's frame through GI_LINE). */
 void gini_tokenize(const uint8_t *text, int (*line)(uint8_t *buf, void *ctx), void *ctx)
@@ -858,7 +864,7 @@ void gini_tokenize(const uint8_t *text, int (*line)(uint8_t *buf, void *ctx), vo
     } while (c != 0);
 }
 
-/* FUN_004cc180: "[name…" → the name up to its first ']' selected / created (1); else the current section gets ";…" as
+/* FUN_004cc180 / YSF_0050ad50: "[name…" → the name up to its first ']' selected / created (1); else the current section gets ";…" as
  * ("", line), or "key=value" as (everything before '=' through the bounded MBCS copy, the value after blanks — spaces,
  * then tabs, then spaces again …) (1); a line without '=' is dropped (0). The temporary item copied in, destroyed. */
 int gini_line(uint8_t *buf, void *ctx)
@@ -903,7 +909,7 @@ void gini_parse(cini *f, const char *text)
     f->cur = 0;
 }
 
-/* FUN_004cc310: File::OpenRead (FILE_FLAG_SEQUENTIAL_SCAN), the whole file into new[](size + 1), NUL appended, parsed;
+/* FUN_004cc310 / YSF_0050aa10: File::OpenRead (FILE_FLAG_SEQUENTIAL_SCAN), the whole file into new[](size + 1), NUL appended, parsed;
  * cur 0. No file: 0x80FF0009; a failed read: 0x80FF000A */
 int32_t gini_load(cini *f)
 {
@@ -928,7 +934,7 @@ int32_t gini_load(cini *f)
     return 0;
 }
 
-/* FUN_004c8f10: "0x…"/"0X…" base 16, "0b…"/"0B…" base 2 (prefix skipped), else base 10; strtol */
+/* FUN_004c8f10 / YSF_0050c070: "0x…"/"0X…" base 16, "0b…"/"0B…" base 2 (prefix skipped), else base 10; strtol */
 int32_t gini_get_int(cini *f, const char *key, int32_t *out)
 {
     gi_item *it = gini_find(f, key);                                             /* 0x4c8f15 (no gates) */
@@ -965,7 +971,7 @@ int32_t gini_get_float(cini *f, const char *key, float *out)
     return 0;
 }
 
-/* FUN_004c8ca0: the value from its 2nd character (an empty value: from past its NUL, as retail) into an _alloca copy,
+/* FUN_004c8ca0 / YSF_0050bde0: the value from its 2nd character (an empty value: from past its NUL, as retail) into an _alloca copy,
  * cut at the last '"' (_mbsrchr), then into out (n bytes): \\ \t \r \n escapes when asked (another escape: both
  * characters dropped; no escapes: '\' kept, the next read normally), SJIS pairs whole (with fewer than 3 left the lead is
  * skipped, its trail then read as a character) */
@@ -1008,7 +1014,7 @@ int32_t gini_get_str(cini *f, const char *key, char *out, int32_t n, int32_t esc
     return 0;
 }
 
-/* FUN_004c9060: a GUID string read as a quoted value (40 bytes, no escapes); 38 characters or more parsed by position —
+/* FUN_004c9060 / YSF_0050b930: a GUID string read as a quoted value (40 bytes, no escapes); 38 characters or more parsed by position —
  * Data1 [1..8], Data2 [10..13], Data3 [15..18], Data4 [20..23] and [25..36] — each digit through 0x4c35b0 (−1 for a
  * non-digit, accumulated as is); shorter: 0x80004005 */
 int32_t gini_get_guid(cini *f, const char *key, uint8_t out[16])
@@ -1039,7 +1045,7 @@ int32_t gini_get_guid(cini *f, const char *key, uint8_t out[16])
     return r;
 }
 
-/* FUN_004cb110: key's item in the current section (a NULL key: never looked up, "" used) — none: (key, "") appended
+/* FUN_004cb110 / YSF_0050b830: key's item in the current section (a NULL key: never looked up, "" used) — none: (key, "") appended
  * (a temporary, its strings freed after), the new last item */
 gi_item *gini_item(cini *f, const char *key)
 {
@@ -1058,7 +1064,7 @@ gi_item *gini_item(cini *f, const char *key)
     return v->first + ((v->last - v->first) - 1);
 }
 
-/* FUN_004cb2f0: value (control characters: with escapes \t \r \n, the rest dropped; '\' and '"' escaped; SJIS pairs
+/* FUN_004cb2f0 / YSF_0050bcc0: value (control characters: with escapes \t \r \n, the rest dropped; '\' and '"' escaped; SJIS pairs
  * whole — the trail copied even when NUL), quoted when key is non-NULL, into the item's value; dirty */
 ms_string *gini_set_str(cini *f, const char *key, const char *value, int32_t escapes)
 {
@@ -1090,7 +1096,7 @@ ms_string *gini_set_str(cini *f, const char *key, const char *value, int32_t esc
     return r;
 }
 
-/* FUN_004cb480: _itoa in radix; "0b" / "0x" prefixed for 2 / 16; another radix but 10: "(error)" */
+/* FUN_004cb480 / YSF_0050bf70: _itoa in radix; "0b" / "0x" prefixed for 2 / 16; another radix but 10: "(error)" */
 ms_string *gini_set_int(cini *f, const char *key, int32_t value, int32_t radix)
 {
     gi_item *it = GI_E(GI_ITEM, 0x98, gini_item(f, key));                        /* 0x4cb4a1 */
@@ -1098,8 +1104,11 @@ ms_string *gini_set_int(cini *f, const char *key, int32_t value, int32_t radix)
     s[0] = 0;
     C.seti_memset(s + 1, 0, 0x41);                                               /* 0x4cb4b6 */
     C.seti_itoa(value, b, radix);                                                /* 0x4cb4d0 */
+#ifndef DE_GAME_YSF   /* Felghana: a binary number is "(error)" */
     if (radix == 2) memcpy(s, "0b", 3);                                          /* .rdata 0x537c48 */
-    else if (radix == 16) memcpy(s, "0x", 3);                                    /* 0x537c44 */
+    else
+#endif
+    if (radix == 16) memcpy(s, "0x", 3);                                    /* 0x537c44 */
     else if (radix != 10) memcpy(b, "(error)", 8);                               /* 0x537c3c */
     strcat(s, b);
     ms_string *r = GI_E(GI_ASSIGN, 0x9c, ms_assign(&it->value, s, (uint32_t)strlen(s)));   /* 0x4cb572 */
@@ -1107,7 +1116,7 @@ ms_string *gini_set_int(cini *f, const char *key, int32_t value, int32_t radix)
     return r;
 }
 
-/* FUN_004c98e0: dirty only (cleared first): File::Create(path), per section — a named one: "[name]\r\n" (preceded by
+/* FUN_004c98e0 / YSF_0050aec0: dirty only (cleared first): File::Create(path), per section — a named one: "[name]\r\n" (preceded by
  * "\r\n" past the file's start) — per item: "key=value\r\n", or (key "") ";value\r\n" (no ';' added when the value has
  * one; an empty value: "\r\n"). The first failed write ends it; EAX the last HRESULT (Create's, then Write's) */
 int32_t gini_save(cini *f)
