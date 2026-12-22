@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**827 game functions / 251,659 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (20.64% of bytes); + 0 library functions; 826 with a row.
+**845 game functions / 256,352 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (21.02% of bytes); + 0 library functions; 844 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -333,11 +333,29 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42bfd0` | `fmt_time_42BFD0` | 134 | game | `gstate`: `fmt_time` | src/rtitle.c |
 | `0x42c060` | `sub_42C060` | 253 | game | `gstate`: `alloc_shop` | src/gobj.c |
 | `0x42c160` | `sub_42C160` | 118 | game | `gstate`: `free_shop` | src/gobj.c |
+| `0x42c1e0` | `PoolManager445B30__Alloc_42C1E0` | 253 | game | `textsub`: `alloc_19` | src/ysf/textsub.c |
+| `0x42c2e0` | `sub_42C2E0` | 118 | game | `textsub`: `free_19` | src/ysf/textsub.c |
+| `0x42c360` | `sub_42C360` | 160 | game | `textsub`: `item_make_ts` | src/ysf/textsub.c |
+| `0x42c400` | `str_subst_find_42C400` | 105 | game | `textsub`: `str_subst_find` | src/strutil.c |
+| `0x42c470` | `Delta_42C470` | 15 | game | `textsub`: `ytextsub_cmp` | src/ysf/textsub.c, src/ysf/textsub.h |
+| `0x42c480` | `sub_42C480` | 1572 | game | `textsub`: `ytextsub_load` | src/ysf/textsub.c, src/ysf/textsub.h |
+| `0x42cab0` | `str_subst_apply_42CAB0` | 300 | game | `textsub`: `str_subst_apply` | src/strutil.c |
 | `0x42cbe0` | `__0__vector_UItem56_447__V__allocator_UItem56_447___std___std__QAE_XZ_42CBE0` | 97 | game | `ini`: `items_init` | src/ginifile.c |
+| `0x42cc50` | `sub_42CC50` | 332 | game | `textsub`: `items_reserve` | src/ysf/textsub.c, src/ysf/textsub.h |
+| `0x42cda0` | `sub_42CDA0` | 162 | game | `textsub`: `items_push_back_ts` | src/ysf/textsub.c |
+| `0x42ce50` | `sub_42CE50` | 181 | game | `textsub`: `items_insert_it_ts` | src/ysf/textsub.c |
+| `0x42cf80` | `__0___Vector_val_UItem56_447__V__allocator_UItem56_447___std___std__IAE_V__allocator_UItem56_447___1__Z_42CF80` | 81 | game | `textsub`: `vec_val_init_ts` | src/ysf/textsub.c |
+| `0x42cfe0` | `sub_42CFE0` | 830 | game | `textsub`: `items_insert_n_ts` | src/ysf/textsub.c |
+| `0x42d320` | `sub_42D320` | 90 | game | `textsub`: `aux_init_ts` | src/ysf/textsub.c |
 | `0x42d380` | `sub_42D380` | 126 | game | `ini`: `item_copy` | src/ginifile.c |
 | `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |
 | `0x42d430` | `sub_42D430` | 91 | game | `ini`: `items_copy_back_t` | src/ginifile.c |
+| `0x42d490` | `sub_42D490` | 60 | game | `textsub`: `items_copy_back_a` | src/ysf/textsub.c |
+| `0x42d4e0` | `mot_value_42D4E0` | 64 | game | `textsub`: `mot_value` | src/gactmove.c |
+| `0x42d520` | `obj_dec_counts_42D520` | 47 | game | `textsub`: `obj_dec_counts` | src/gupdate.c |
+| `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
+| `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
 | `0x4ba940` | `mot_cmp_4BA940` | 85 | game | `motion`: `mot_cmp` | src/gmotion.c |

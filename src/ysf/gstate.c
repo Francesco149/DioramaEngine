@@ -36,7 +36,7 @@ void ypause_toggle(int32_t mode)
     }
     wnd_close(GP_WNDSHOP2);
     *S->flags &= ~2u;
-    void *o = C->main2_alloc();
+    void *o = pool_alloc(&g_gobj.pool[GP_WNDMAIN2], 0);
     if (o) o = C->main2_new(o);
     if (o) C->main2_open(o, mode);
     *S->flags |= 1u;
