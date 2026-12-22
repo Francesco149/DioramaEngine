@@ -27,4 +27,4 @@ void mesh_queue0(gmeshobj *m);            /* gupdate.c */
 void mesh_queue1(gmeshobj *m);
 /* for the makers in other files, with their pointers' types */
 void ypopup_set(void *o, const char *s, uint32_t rgb, float scale);
-void yparticle_hit(void *o, int32_t a);
+void yparticle_hit0(void *o, int32_t a);

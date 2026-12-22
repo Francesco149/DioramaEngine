@@ -592,7 +592,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
         gs_play_at(all_round ? 0xe9 : 0x49, t->pos);
     dmg_number(dmg, t->pos, -1);
     if (a->unk_154 & 4) a->left = 0;
-    if (a->cls == 14 && C->act_phit((uint8_t *)a + 0x160, a, 0)) {
+    if (a->cls == 14 && yparticle_hit((gpsys *)(void *)((uint8_t *)a + 0x160), a, 0)) {
         ((uint8_t *)a)[0x250] = 0;
         a->left = 0;
     }
@@ -726,7 +726,7 @@ int32_t hurt_player(ghit_src *a, gplayer *t, gcoll_hit *h)
     dmg_number(dmg, t->pos, (int32_t)0xffff0000u);
     if (t->kind == 13 && dmg > 0) *g_ydmg.hurt = 1;
     if (a->unk_154 & 4) a->left = 0;
-    if (a->cls == 14 && C->pl_phit((uint8_t *)a + 0x160, a, 0)) {
+    if (a->cls == 14 && yparticle_hit((gpsys *)(void *)((uint8_t *)a + 0x160), a, 0)) {
         ((uint8_t *)a)[0x250] = 0;
         a->left = 0;
     }

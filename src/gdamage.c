@@ -57,8 +57,10 @@ gdamage_calls g_gdamage_calls = {
 };
 
 #else
+#include "ysf/effect.h"
+static int32_t phit(void *self, void *o, int32_t a, const void *b, const void *c) { (void)b; (void)c; return yparticle_hit(self, o, a); }
 gdamage_refs g_gdamage;
-gdamage_calls g_gdamage_calls;
+gdamage_calls g_gdamage_calls = { .phit_start = phit };
 #endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }

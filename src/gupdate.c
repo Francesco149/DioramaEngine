@@ -631,15 +631,9 @@ void mesh_update(gmeshobj *m)
 #endif
 }
 
-#ifndef DE_GAME_YSF
 static void port_pstep(void *sys, void *p) { particle_step(sys, p); }
-#endif
 static void port_phit(void *a, void *p, const float *at, float r) { hit_test((int32_t)(uintptr_t)a, p, at, r); }
-#ifdef DE_GAME_YSF
-gparticle_calls g_gparticle_calls = { 0, particle_sweep, port_phit, particle_hit };
-#else
 gparticle_calls g_gparticle_calls = { port_pstep, particle_sweep, port_phit, particle_hit };
-#endif
 
 /* FUN_0048fe50 / YSF_004b52e0 (thiscall; +0x250 set, a whole sub-step): the first call only arms +0x251; then the move since the last call
  * (pos − +0x258, floats) is cast at the meshes' col_c — a ray (0x429160 / 0x437bd0) with no radius (+0x254 == 0: fcomp, test

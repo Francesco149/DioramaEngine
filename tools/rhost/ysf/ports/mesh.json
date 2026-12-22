@@ -38,6 +38,7 @@
   "yscript_new": {"va": "0x4b60a0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_gparticle_calls.step": "own",
   "g_ymesh.script_seq": "0x606654",
   "g_ymesh.vt_script": "0x55d304",
   "g_ymesh.wind_on": "0x5c4296",
@@ -55,9 +56,6 @@
   "g_map_z": "0x5c424c",
   "g_gmesh_calls.anim_step": "own", "g_gmesh_calls.anim_pose": "own", "g_gmesh_calls.draw_now": "own",
   "g_gparticle_calls.u48fe50": "own", "g_gparticle_calls.hit": "own", "g_gparticle_calls.hit2": "own"
- },
- "gates": {
-  "g_gparticle_calls.step": {"site": "0x4b5436", "in": "0x4b5420", "off": "8:0x18", "to": "0x40dae0", "args": ["s0", "ecx"]}
  },
  "calls": {
   "0x4b3f08": "the error before a throw: rt_throw makes its own text",

@@ -43,8 +43,6 @@ typedef struct ydmg_calls {               /* the unported callees by call site *
     void (*stop)(gplayer *a);             /* 0x430b80 */
     void (*burst)(float a, const float *at, float b, float c, float d, float e, float f, float g);   /* 0x4e8c30 */
     void (*kill_mark)(void);              /* 0x502980 */
-    int32_t (*act_phit)(void *self, void *o, int32_t a);   /* 0x40fab0 */
-    int32_t (*pl_phit)(void *self, void *o, int32_t a);
     void (*status_add)(int32_t bit);      /* 0x434f10 */
     uint8_t (*revive)(void);              /* 0x433a90 */
     void (*sweat)(int32_t a, uint32_t rgb, int32_t b, const float *at, float c, float d, float e, float f, int32_t under);   /* 0x4e2fb0 */

@@ -266,4 +266,4 @@ void *yscript_new(void *o)
 }
 
 void ypopup_set(void *o, const char *s, uint32_t rgb, float scale) { popup_set(o, 0, s, rgb, scale); }
-void yparticle_hit(void *o, int32_t a) { particle_hit(o, a, 0, 0); }
+void yparticle_hit0(void *o, int32_t a) { particle_hit(o, a, 0, 0); }
