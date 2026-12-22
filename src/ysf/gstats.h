@@ -20,6 +20,8 @@ typedef struct ygstats_refs {
     const uint32_t *fx_cap, *fx_n;        /* 0x58ed28, 0x58ed20 the effects' pool */
     void *ci_pow;                         /* 0x545730 __CIpow (x87 stack in, st0 out) */
     const float *diff_k;                  /* .rdata 0x55aa28 the max HP's factor by difficulty (1: 1.25, 2: 1.5; read above 0) */
+    const float *diff_k0;                 /* .rdata 0x55ba68 the same for kind 0 of 0x42ba40 */
+    uint8_t *const *kind_recs;            /* 0x5945f8 (gdata.h eex) */
 } ygstats_refs;
 extern ygstats_refs g_ygstats;
 
@@ -39,4 +41,5 @@ typedef struct ygstats_calls {            /* the unported callees */
 extern ygstats_calls g_ygstats_calls;
 
 enum { YG_BLOCK = 0x1c28 };
+void ystats_by_kind(int32_t k, pstats *s);                             /* YSF_0042ba40 */
 void ygame_reset(void);                                                /* YSF_00413e70 */

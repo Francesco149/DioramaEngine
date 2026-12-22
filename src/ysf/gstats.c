@@ -223,6 +223,43 @@ void enemy_stats(gplayer *a, uint32_t rec, uint32_t level)
     s->hp = s->max_hp;
 }
 
+/* YSF_0042ba40 (stack k, ESI s; Ys VI 0x446af0): stats from record k (0x5945f8, 64 bytes: max HP, STR, DEF, unk_10, gold, the Exp's k, the
+ * level); with a difficulty max HP × a factor, kinds 0, 4, 6 STR / DEF moved; `half` × 0.75; HP = max HP; the rest of s untouched */
+void ystats_by_kind(int32_t k, pstats *s)
+{
+    const pstate *ps = g_ps;
+    const float *r = (const float *)(const void *)(*g_ygstats.kind_recs + 64 * k);
+    s->max_hp = r[0];
+    s->str = r[1];
+    s->def = r[2];
+    s->unk_10 = r[3];
+    const float p = scale20(r[5]);
+    uint32_t level;
+    memcpy(&level, &r[6], 4);
+    const float t = f32(x87_rt(u2ld(level - 1u)) / 59.0);
+    const float *e = (const float *)(const void *)((const uint8_t *)g_ps_update.curve + 0x40);
+    const float m = f32(((long double)e[1] - e[0]) * t + e[0]);
+    s->exp = f32(floor(f32((long double)p * m)));
+    s->gold = crt_ftol(r[4]);
+    s->level = (int32_t)level;
+    const int32_t d = ps->difficulty;
+    if (d > 0) {
+        const float *f = g_ygstats.diff_k;
+        if (k == 0) {
+            s->str = f32((long double)s->str + 5.0);
+            f = g_ygstats.diff_k0;
+        }
+        s->max_hp = f32((long double)f[d] * s->max_hp);
+        if (k == 4) {
+            s->str = f32((long double)s->str + 3.0);
+            s->def = f32((long double)s->def - 1.0);
+        } else if (k == 6)
+            s->str = f32((long double)s->str + 5.0);
+    }
+    if (ps->half != 0) s->max_hp = f32((long double)s->max_hp * 0.75);
+    s->hp = s->max_hp;
+}
+
 /* YSF_00414930 (EAX s, stack e, fx; Ys VI 0x42eca0): s = the base stats (everything else 0) with e's effects */
 void ps_stats_with(pstats *s, const pequip *e, pequip_fx *fx)
 {

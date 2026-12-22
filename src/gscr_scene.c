@@ -94,7 +94,7 @@ void box_order(float *b)
         }
 }
 
-/* FUN_00445700: degrees wrapped by fmod 360 (_CIfmod; a float), from 180 up (fcom: NaN not) 360 less, in radians (× .rdata
+/* FUN_00445700 / YSF_0042b9f0: degrees wrapped by fmod 360 (_CIfmod; a float), from 180 up (fcom: NaN not) 360 less, in radians (× .rdata
  * 0x52c010; a float) */
 float deg_wrap_rad(float deg)
 {

@@ -18,6 +18,7 @@
 #include <string.h>
 #include "retail_data.h"
 
+#ifndef DE_GAME_YSF
 static gplayer *s_players[3];
 static const uint8_t s_no_exit;
 static int32_t s_near_a, s_near_b, s_boss_on, s_c68, s_bf4, s_difficulty, s_map;
@@ -31,9 +32,10 @@ genemy_c_refs g_genemy_c = { &s_no_exit, s_players, &s_near_a, &s_near_b, &s_car
                              &s_difficulty, &s_map, s_flags, &s_curve, &s_emel, &s_gold, s_down, s_probe };
 
 genemy_c_calls g_genemy_c_calls = { crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, crt_ci_pow, enemy_stats, enemy_stats, enemy_stats };
-
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 #define PI4 0x1.921fb6p-1                 /* .rdata 0x52fda8: (double)(float)(π/4) */
 
 static inline int32_t rnd(void) { return (int32_t)random_u15(); }
@@ -95,7 +97,8 @@ int32_t ai_children(const gplayer *a)
     return k;
 }
 
-/* FUN_00446eb0 (cdecl; st0, a float — spilled into its own argument's slot): a script's degrees as the engine's radians:
+#endif
+/* FUN_00446eb0 / YSF_0042b950 (cdecl; st0, a float — spilled into its own argument's slot): a script's degrees as the engine's radians:
  * 90 − deg wrapped into [0, 360) (signed remainders), past 179 less 360, × (double)(float)(π/180) (.rdata 0x52c010). −1
  * and 360: 45 × ((random_u15 >> 16) % 7) — always 0 (a 15-bit draw), the draw still taken */
 float ang_from_deg(int32_t deg)
@@ -112,6 +115,7 @@ float ang_from_deg(int32_t deg)
     }
     return xf32((long double)v * 0x1.1df46ap-6);
 }
+#ifndef DE_GAME_YSF
 
 /* .rdata 0x52fc1c..0x52fc80: the difficulty's HP factors, two per kind group, indexed by difficulty from each group's
  * base (its [0] the previous group's [2]; the ends are string bytes) */
@@ -1117,3 +1121,4 @@ void enemy_ai19(gplayer *a)
     }
     if (a->spr.id == 1 && (a->flags16c & 0x400000u) && ai_step_ahead(a, 0.25f, 1.0f)) chan_motion(&a->spr, 3, 0);
 }
+#endif

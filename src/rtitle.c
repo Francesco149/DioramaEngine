@@ -14,6 +14,7 @@
 #include "gobj.h"
 #include "gwndzzz.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 #define DEV (g_rd->dev)
 
 static rtitle_fx s_fx;
@@ -51,7 +52,8 @@ const char *const title_stage_names[18] = { "Boss Rush", "Demi-Galba", "Geis", "
 const int32_t title_diff_x[3] = { 126, 232, 314 };
 const char *const title_diff_names[3] = { "Normal", "Hard", "Nightmare" };
 
-/* FUN_004459a0: milliseconds as "h:mm:ss:mmm" (hours at most 9999); 0 as a dashed placeholder in the bitmap
+#endif
+/* FUN_004459a0 / YSF_0042bfd0 (ECX, EAX): milliseconds as "h:mm:ss:mmm" (hours at most 9999); 0 as a dashed placeholder in the bitmap
  * font's markup */
 void fmt_time(char *buf, uint32_t ms)
 {
@@ -63,6 +65,7 @@ void fmt_time(char *buf, uint32_t ms)
     if (h > 9999u) h = 9999u;
     sprintf(buf, "%d:%02d:%02d:%03d", (int)h, (int)min, (int)sec, (int)msec);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a0590: the ranking — a full-screen gradient quad (a function-static quad, initialized on the first
  * call; its right edge's alpha from the fade through the float bits of 1 + fade), "* RANKING *", the three
@@ -456,3 +459,4 @@ void wndzzz_draw(void *rec, const void *wnd)
     uint32_t start = 0;
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
+#endif

@@ -176,6 +176,9 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - A nested struct in a `g_x_calls` (`g_dl_calls.ta.path`) cannot be bound: `"own"` + the default in the C file.
 - Carving one function out of a Ys VI file: `#ifndef DE_GAME_YSF` … `#endif` around everything else (`gscr_actor.c`, `gaistep.c`); a static initializer that names unported
   functions goes inside too.
+- The x87 word again: `frame_pre` (its gate, the map change 0x4220d0, loads music) was clean under shadow and different in **every** hybrid. Any row on the way to
+  `vorbis_load` hands the word back, through gates too (`gstate.json`). A new function that calls a gate which may load music: put it in from the start.
+- A window's constructor makes a DC: `gdi_real`, `no_shadow` (`ypause_toggle`, `yshop_toggle`).
 - Sound: 64 slots at 0x5b6870 (as Ys VI), three streams. Pools: `gobj.c`'s table (24 pools at 0x58eb40, Ys VI's order).
 - The pools lie as in Ys VI, 0x24 apart: Felghana's block = Ys VI's + 0x34e08 (GP_MESH 0x559ee8 → 0x58ecf0, the particles 0x58ed14, GP_XX 0x58ed80). `gcast.c` keeps
   the meshes' own pointer (`g_gcast_meshes`).

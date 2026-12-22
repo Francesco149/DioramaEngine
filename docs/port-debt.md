@@ -26,7 +26,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:526 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
 | b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
-| b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
+| b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:180 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
 | b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:333 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
 | b | `gload-calls` | stub | `0x4d54f0` | src/gload.c:42 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the | plain build (rhost: hooked ports) |
 | b | `mapload-calls` | stub | `0x498350` | src/gload.c:55 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |

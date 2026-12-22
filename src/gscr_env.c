@@ -94,8 +94,7 @@ void rgba_unpack(float *out, uint32_t argb)
     out[3] = xf32((long double)(argb >> 24) * K255);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004458a0: the save block's light terms 2 and 3 (0x57a1a4 / 0x57a1b4) from two colours, term 4's first three from v
+/* FUN_004458a0 / YSF_0042bdb0 (EAX, stack, ECX): the save block's light terms 2 and 3 (0x57a1a4 / 0x57a1b4) from two colours, term 4's first three from v
  * (0x57a1c4); the scene's terms 2, 0, 1 (0x5e63e8, 0x5e63c8, 0x5e63d8) copied from them, four dwords each */
 void light_amb_set(uint32_t c0, uint32_t c1, const float *v)
 {
@@ -108,7 +107,7 @@ void light_amb_set(uint32_t c0, uint32_t c1, const float *v)
     memcpy(g_scene->light[1], &sv[12], 16);
 }
 
-/* FUN_00446d10: the save block's light term 1 (0x57a194) from the colour, term 0's first three the direction normalized
+/* FUN_00446d10 / YSF_0042bd30 (EAX, EDI): the save block's light term 1 (0x57a194) from the colour, term 0's first three the direction normalized
  * (0x4039a0, its length dropped); the scene's terms 3 and 4 (0x5e63f8 / 0x5e6408) copied from them */
 void light_dir_set(uint32_t c, const float *dir)
 {
@@ -118,6 +117,7 @@ void light_dir_set(uint32_t c, const float *dir)
     memcpy(g_scene->light[3], &sv[4], 16);
     memcpy(g_scene->light[4], &sv[0], 16);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00443340: with the effects on (0x5676ab) its tail 0x4d5490 — with a sound manager, under the slot queue's lock: a free
  * slot (unsigned ≥ 1) takes command 6 (the thread's 0x4d61b0: the effect faded out) for bank id, ms in its +0x10 */

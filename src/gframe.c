@@ -18,6 +18,10 @@
 #include "rscene.h"
 #include "sysapi.h"
 
+#ifdef DE_GAME_YSF
+gframe_refs g_gframe;
+#endif
+#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
 static uint32_t s_flags, s_saved_lights[20], s_578c08;
 static uint8_t s_yield, s_timer_on, s_timer_held;
 static rflash s_fade;
@@ -38,7 +42,8 @@ void timer_release(void)
     *g_gframe.timer_held = 0;
 }
 
-/* FUN_004461d0: bit 1 — the object pools reset (0x436900), the renderer's scene reset, c3 and the default lights,
+#endif
+/* FUN_004461d0 / YSF_0042ae20 (no timer): bit 1 — the object pools reset (0x436900), the renderer's scene reset, c3 and the default lights,
  * the light terms copied into the save block in the order 4, 3, 0, 1, 2, 0x578c08 = 0, one forced lag step; bit 0
  * (the flags re-read after bit 1) — around the map change (gload) the timer held and the yield flag off, one
  * forced lag step */
@@ -66,14 +71,19 @@ int32_t frame_pre(void)
     if (f & 1) {
         *g_gframe.flags = f & ~1u;
         *g_gframe.yield = 0;
+#ifndef DE_GAME_YSF
         timer_hold();
+#endif
         g_gframe.load();
+#ifndef DE_GAME_YSF
         timer_release();
+#endif
         g_pacer->lag = 1;
         *g_gframe.yield = 1;
     }
     return 0;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0040ad60: the current input state */
 static ginput *input_slot(void) { return &g_gframe.in_slots[*g_gframe.in_idx]; }
@@ -196,3 +206,4 @@ void pause_toggle(int32_t a)
     }
     *m &= ~1u;
 }
+#endif

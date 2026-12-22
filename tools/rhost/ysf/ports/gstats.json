@@ -36,7 +36,9 @@
   "g_ygstats.fx_cap": "0x58ed28",
   "g_ygstats.fx_n": "0x58ed20",
   "g_ygstats.ci_pow": "0x545730",
-  "g_ygstats.diff_k": "0x55aa28"
+  "g_ygstats.diff_k": "0x55aa28",
+  "g_ygstats.diff_k0": "0x55ba68",
+  "g_ygstats.kind_recs": "0x5945f8"
  },
  "gates": {
   "g_ygstats_calls.ach_get": {"site": "0x4141b5", "in": "0x414170", "off": "8:0x8", "to": "0x502560", "args": ["s0", "s1"]},
