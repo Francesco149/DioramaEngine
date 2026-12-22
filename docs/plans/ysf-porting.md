@@ -210,6 +210,11 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - A pool's row takes the block's *base*: `pool_alloc`'s code names base + 4 (free list), + 8 (live), + 0xC (n). Wrong by 4: allocations fail, a crash after the first one, and the shadow run hangs
   instead of ending: read `rhost.log` in the farm's run directory.
 - The second projection's far plane is not in the lens block: 0x596104 (`g_zfar2`).
+- **GoMesh is `ysf/mesh.h`**: the collision holders +0x10 (+0x420 / +0x434 / +0x448), +0x414 a flag byte Ys VI does not have (effects 0x79 / 0x7D / 0x7E at the model's nodes
+  `f_00xx`, ground shadows), +0x418 added to the culling radius. A particle's hit fields (+0x110 .. +0x150) lie 8 bytes later, as everybody's.
+- A maker inlined with `[+0x19B] = 2, [+0x196] = 0xFF`, then 0x411890, 0x4117d0, 0x42ba40 and the rush's - 5 is `fx_spawn` inlined: call it, no code of its own.
+- The scripts' arguments start at variable 0x200 (Ys VI 0x180). The matcher's `emotion_ctor` (0x4b2b70) is GoLocusSword's constructor: read the class number `gobase_init` gets.
+- `tools/job ls` lists every agent's jobs: give yours a `--label`.
 
 ## 8. Not yours
 

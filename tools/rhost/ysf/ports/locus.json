@@ -1,0 +1,26 @@
+{
+ "title": "GoEmotion, GoLocusSword (object/go_locus.cpp ..): made, unmade, the emotion's update; two pools' frees",
+ "sources": ["gemotion", "ysf/locus"],
+ "needs": ["gmotobj", "gdtor", "gobj"],
+ "headers": ["gdtor.h", "gemotion.h", "gmotobj.h", "gobj.h", "ysf/locus.h"],
+ "functions": {
+  "free_emotion": {"fn": "pool_free", "va": "0x4313e0", "args": ["edi"], "call": "pool_free((gpool *)0x58eca8, (void *)f->in.edi)"},
+  "free_locus": {"fn": "pool_free", "va": "0x439490", "args": ["edi"], "call": "pool_free((gpool *)0x58eccc, (void *)f->in.edi)"},
+  "yemotion_delete": {"va": "0x4b27b0", "args": ["ecx", "s0"], "pops": 4},
+  "emotion_update": {"va": "0x4b2810", "args": ["ecx"]},
+  "locus_new": {"va": "0x4b2b70", "args": ["s0"], "pops": 4},
+  "locus_delete": {"va": "0x4b2c00", "args": ["ecx", "s0"], "pops": 4},
+  "locus_dtor": {"va": "0x4b2c20", "args": ["s0"], "pops": 4}
+ },
+ "binds": {
+  "g_ylocus.vt_emotion": "0x55cfac",
+  "g_gemotion.paused": "0x59373b",
+  "g_gemotion.whole": "0x594761",
+  "g_gemotion.follow": "0x594760"
+ },
+ "tables": {
+  "0x5332c4": ["0x559b4c", "0x10"],
+  "0x5332f0": ["0x55cf98", "0x10"],
+  "0x533308": ["0x55ce18", "0x180"]
+ }
+}

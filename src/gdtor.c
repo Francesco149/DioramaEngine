@@ -152,7 +152,8 @@ gobj *effect_delete(gobj *o, int32_t flags)
     return o;
 }
 
-/* FUN_0048dc40 (thiscall): GoLocusSword's destructor — its vtable (.rdata 0x53348c); the owner's (+0x160, no null test) +0x18
+#endif
+/* FUN_0048dc40 / YSF_004b2c20 (thiscall): GoLocusSword's destructor — its vtable (.rdata 0x53348c); the owner's (+0x160, no null test) +0x18
  * hold down; GoBase's */
 void locus_dtor(glocus *l)
 {
@@ -160,14 +161,17 @@ void locus_dtor(glocus *l)
     ((gobj *)(void *)l->owner)->hold--;
     ((gobj *)(void *)l)->vt = g_fxnew.vt_base;
 }
+#ifndef DE_GAME_YSF
 
-/* FUN_0048df00 (thiscall, retn 4): 0x48dc40; flags bit 0: its pool (0x559ec4, the free 0x44eed0) */
+#endif
+/* FUN_0048df00 / YSF_004b2c00 (thiscall, retn 4): 0x48dc40; flags bit 0: its pool (0x559ec4, the free 0x44eed0) */
 gobj *locus_delete(gobj *o, int32_t flags)
 {
     locus_dtor((glocus *)(void *)o);
     if (flags & 1) pool_free(&g_gobj.pool[GP_LOCUS], o);
     return o;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0048eee0 (thiscall): GoMesh's destructor — its vtable (.rdata 0x5334c8); the model +0x1E0 released (0x4dc450, list 1)
  * and zeroed; the three parts +0x410 / +0x424 / +0x438 cleaned (0x4ead20), then again as their member destructors in

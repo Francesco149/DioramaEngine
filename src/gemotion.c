@@ -32,8 +32,12 @@ RETAIL_GLOBAL(0x533308, const emotion_cell, emotion_anim, [EMOTION_KINDS][12]) =
 RETAIL_GLOBAL(0x5332c4, const int32_t, emotion_life, [EMOTION_KINDS]) = { 60, 60, 50, 60 };
 RETAIL_GLOBAL(0x5332f0, const float, emotion_x, [EMOTION_KINDS]) = { 0.375f, 0.375f, 0.0f, 0.0f };
 
+#ifdef DE_GAME_YSF
+gemotion_refs g_gemotion;
+#else
 static uint8_t s_paused, s_whole, s_follow;
 gemotion_refs g_gemotion = { &s_paused, &s_whole, &s_follow };
+#endif
 
 static void emotion_dies(gemotion *e)
 {
@@ -42,7 +46,7 @@ static void emotion_dies(gemotion *e)
     o->flags &= ~0x80u;
 }
 
-/* FUN_0048d800: unfrozen: on its owner (height + 0.75 above); a whole sub-step ages it — the kind's cells walked by
+/* FUN_0048d800 / YSF_004b2810: unfrozen: on its owner (height + 0.75 above); a whole sub-step ages it — the kind's cells walked by
  * their durations (signed; a −1 duration ends the walk on its cell), the cell's uv (column c & 7 of 1/8, row c / 8 of
  * 1/2), the quad's x (the kind's offset ± 0.375) and top y (0.75); alpha age / 15 below 15 (unsigned), 1 until the
  * kind's life, then (25 − (age − life)) / 25, dead at life + 25 (returning before the draw). Drawing: the alpha into the

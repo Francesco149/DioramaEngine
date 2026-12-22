@@ -155,8 +155,7 @@ void mot_object(gchan *c, gplayer *a, const int32_t *d, uint32_t n)
     }
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0048df40 (thiscall: GoLocusSword's constructor; EAX o): GoBase class 11, id (++0x5a1d28 & 0xFFFFFF) | 0xB000000; its
+/* FUN_0048df40 / YSF_004b2b70 (thiscall: GoLocusSword's constructor; EAX o): GoBase class 11, id (++0x5a1d28 & 0xFFFFFF) | 0xB000000; its
  * vtable; +0x160..+0x21B zero */
 glocus *locus_new(void *o)
 {
@@ -166,6 +165,7 @@ glocus *locus_new(void *o)
     memset((uint8_t *)o + 0x160, 0, 0xbc);
     return o;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0048dca0 (thiscall, retn 34h; EAX junk): the trail of item `item`'s sequence `seq` (16-byte records: first frame,
  * frames, scale — the frames' last = count − 1, fsub qword 1.0) for owner (held: its +0x18 count up), alpha 1, image

@@ -53,7 +53,7 @@
   "g_gmotion_calls.create": "port:mot_object", "g_gmotion_calls.effect": "port:mot_effect", "g_gmotion_calls.spawn": "port:mot_shot",
   "g_gai.player": "0x5945dc", "g_gai.recs": "0x5945fc", "g_gai.atk_seq": "0x593268",
   "g_ymo.shot_fast": "0x5c5648", "g_gxx21_calls.ani": "port:ani_get",
-  "g_gmotobj.shot_seq": "own", "g_gmotobj.shot_dir": "own", "g_gmotobj.locus_seq": "own", "g_gmotobj.vt_locus": "own",
+  "g_gmotobj.shot_seq": "own", "g_gmotobj.shot_dir": "own", "g_gmotobj.locus_seq": "0x606644", "g_gmotobj.vt_locus": "0x55cfbc",
   "g_gmotion_calls.fx_a_p": "port:mot_fx_a", "g_gmotion_calls.fx_b_p": "port:mot_fx_b", "g_gmotion_calls.se_p": "port:mot_se", "g_gmotion_calls.step_p": "port:mot_step",
   "g_gmotion_calls.se": "own", "g_gmotion_calls.se_at": "own"
  },
