@@ -14,6 +14,7 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`../formats/sob.md`](../formats/sob.md) | placed objects: record, types, transform, talk scripts | port-cited, all files checked 2026-11-29 |
 | [`../formats/xso.md`](../formats/xso.md) | event scripts: container, bytecode, funcid table (generated: `tools/formats/xso_ops.py`), `S_BOXn` chests | port-cited, all files checked 2026-11-29 |
 | [`../formats/tables.md`](../formats/tables.md) | `data\misc\*.dat` (castinfo field by field), the effect lists | port-cited 2026-11-29 |
+| [`constant-folding.md`](constant-folding.md) | gcc folds constant FP operations at 53 / 64 bits, retail runs them at 24: the audit, the check | closed 2026-12-22 |
 | [`in-process-retail-host.md`](in-process-retail-host.md) | boot path, pacing, threads, config, x87 CW | verified 2026-10-14 |
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |

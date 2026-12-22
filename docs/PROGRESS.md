@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-22 — constant folding closed: gcc's folds vs the 24-bit x87 (`docs/findings/constant-folding.md`)
+
+FRONT's ★ NEXT since the boss-rush split (2a6b362: Ernst's 9-ring). Complete by construction: `tools/ci/x87_fold_check.py` compiles
+every port file as built and "strict" (`-frounding-math` + an `LD_PRELOAD` that makes cc1 refuse every fold not exact in 24 bits) and
+compares the code per function. `-frounding-math` alone is not enough: it still folds what is exact in 64 bits (`180 * DEG`, one of
+2a6b362's three). 11 of 3060 functions differed; one real defect: `hurt_actor` 0046db80's guard arc `150 * 0.5 * DEG > ad`
+(`0x1.4f1a6c38p+0` for retail's `0x1.4f1a6cp+0`), the other ten equal for every reachable operand. All kept at run time now (`x87_rt`,
+`src/gmath.h`): 0 of 3060. The flag is in the build (code identical with and without it), the check in `build_all.sh`. Farm:
+boss-rush, leg-05a, leg-14, ark-core-beam, field-combat, leg-17b `--standalone --compare`: SAME.
+
 ## 2026-12-22 — moved from FRONT.md (verbatim): finished stories + the long form of condensed items
 
 Text as it stood in FRONT.md; not current status. Open work: `FRONT.md`.

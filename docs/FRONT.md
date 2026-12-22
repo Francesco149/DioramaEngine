@@ -13,11 +13,6 @@ become the corpus the hybrid (and later the standalone) is gated on.
 (`docs/plans/standalone.md`): ready, the product runs live; gate record hybrid 90/90 = pure, `corpus --check
 --standalone` **90/90 PASS + PROVEN** (13af2b3). Coverage counts game functions only: **88.77%** of game bytes.
 
-## ★ NEXT
-Systemic constant-folding audit: gcc folds constant FP ops in full precision where retail runs them under cw 007f (the
-2π/9 bug). Audit candidates: divisions / products of a `fild`ed count that inlining or a branch can make constant (or
-build with `-frounding-math`).
-
 ## Open, ranked
 1. Never-run ported game fns: 135 (18.2 KB). Left, reachable: funcid 278 0x42e600 (BIKINI's ini write: a **Hard /
    Nightmare** Boss Rush — `boss-rush` is Normal); Hard / Nightmare spawns in ~14 more maps; numpad NumLock 0x407690

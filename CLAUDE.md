@@ -73,6 +73,8 @@ hash (boot → title: 7 runs, one hash). Windows only, through the `de-rhost-run
   in-game control word (rhost status line) before porting float code; mind literal types
   (`0.9` ≠ `0.9f`). IDA's `--asm` listing names typed stack slots without `qword ptr` (a double
   temporary reads like a float): read x87 stores / operands with `show.py --raw`.
+- **Constant folding:** gcc folds constant FP ops in full precision, retail runs them at 24 bits. `tools/ci/x87_fold_check.py`
+  (in `build_all.sh`) finds such folds; keep the operand at run time with `x87_rt()` (`docs/findings/constant-folding.md`).
 - **D3DX9 math is a CPU-dispatched system DLL** (`d3dx9_43.dll`, DirectX redist — not a
   game asset): the port imports the same functions rather than re-implementing them
   (openrecet measured its D3DX8 twin differing Intel vs AMD).
