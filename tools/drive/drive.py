@@ -1192,12 +1192,13 @@ def farm_spawn(ld, rdir, args, sha):
     d = farm_dir(rdir)
     unit = "de-rd-" + os.path.basename(d)[len("drive-"):]
     F.rsync([ld + "/", f"{F.HOST}:{d}/"], "send session")
-    words = " ".join(shlex.quote(w) for w in ["bash", f"{F.R}/remote.sh", "env", "wine", exe] + args)
+    rsh = F.remote()   # this checkout's remote.sh (the pins: d3dx9_43=n, the 1080 display), not the host's setup-time copy
+    words = " ".join(shlex.quote(w) for w in ["bash", rsh, "env", "wine", exe] + args)
     rc, out = farm_sh(f"""set -u; cd {d} || exit 9
 exec 8> {F.R}/.rd-admit.lock; flock 8
 n=$(systemctl list-units --plain --no-legend --state=active 'de-rd-*' | wc -l)
 if [ "$n" -ge {FARM_MAX_SESSIONS} ]; then echo "NOADMIT $n rd sessions (cap {FARM_MAX_SESSIONS})"; rm -rf {d}; exit 0; fi
-bash {F.R}/remote.sh env true
+bash {rsh} env true
 systemd-run --quiet --collect --unit={unit} --working-directory={d} -p KillMode=process -p MemoryMax={FARM_SESS_GB}G -p MemorySwapMax=0 \\
   -p StandardOutput=file:{d}/stdout.txt -p StandardError=file:{d}/stderr.txt --setenv=PATH="$PATH" -- {words} || {{ echo NOSTART; exit 0; }}
 flock -u 8
