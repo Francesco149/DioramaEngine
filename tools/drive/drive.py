@@ -1253,7 +1253,8 @@ def farm_batch(runs, tag, sha, fetch=(), **ns):
     a = argparse.Namespace(**dict(dict(jobs=1, frames=None, shot_at=None, extra="--headless", d3d=True, edition=ED), **ns))
     pin_rhost_py(sha)
     RH.ensure_staged = lambda: f"{RH.WROOT}\\bin\\{sha}\\{RH.WEXE}"
-    was, RH.TARGET = RH.TARGET, "farm" if "--headless" in a.extra.split() else RH.TARGET   # headless: + the reference's glyphs
+    # headless: + the reference's glyphs. Pictures: "win" even under RHOST_TARGET=farm (make_batch adds --headless for "farm")
+    was, RH.TARGET = RH.TARGET, "farm" if "--headless" in a.extra.split() else "win"
     if RH.TARGET == "farm":
         farm_glyphs(a.edition)
     try:
