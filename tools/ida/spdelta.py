@@ -29,7 +29,7 @@ def disasm(va, size):
     import io, contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        show.raw(va, size)
+        show.raw(va, size, "dx9")
     ins = []
     for line in buf.getvalue().splitlines():
         m = re.match(r"\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$", line)
@@ -159,6 +159,10 @@ def callee_pops(funcs, va):
         else:
             if len(code) == 1 and code[0][1].startswith("jmp") and c[4] == "stdcall":
                 n = 4 * int(c[5] or 0)                     # an import thunk (jmp [iat]): the DLL's stdcall pops its args
+            else:                                          # no ret of its own: it ends in another function's (0x4cc2f0 → 0x4cc0b0)
+                m = re.match(r"jmp\s+0x([0-9a-f]+)$", code[-1][1]) if code else None
+                if m and int(m.group(1), 16) in funcs and int(m.group(1), 16) != va:
+                    n = callee_pops(funcs, int(m.group(1), 16))
     _pops[va] = n
     return n
 
