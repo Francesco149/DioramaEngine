@@ -9,9 +9,12 @@
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
-**State** (narrative: `PROGRESS.md`): the campaign is played to the ending by agents (legs 1–19). **Standalone**
-(`docs/plans/standalone.md`): ready, the product runs live; gate record hybrid 90/90 = pure, `corpus --check
---standalone` **90/90 PASS + PROVEN** (13af2b3). Coverage counts game functions only: **88.77%** of game bytes.
+**State** (narrative: `PROGRESS.md`). **Ys VI:** the campaign is played to the ending by agents (legs 1–19). **Standalone**
+(`docs/plans/standalone.md`): ready, the product runs live; `corpus --check --standalone` **112/112 PASS + PROVEN** on the farm
+(2026-12-22, db0527c); the farm (ampere, wine) gives the Windows box's own hashes on every scenario (`docs/findings/headless-devices.md` §5), so
+the box is needed for real-device samples and new recordings only. Coverage counts game functions only: **88.78%** of game bytes.
+**Felghana** (`docs/plans/felghana.md`): F0–F1, F3 done, F4 under way: areas ported side by side (`docs/plans/ysf-porting.md`; count in STATUS),
+legs 1–3 filed (`docs/game-ysf/README.md` §Handover), the farm = the box.
 
 ## Open, ranked
 1. Never-run ported game fns: 121 (14.2 KB), each with its reason in `docs/findings/unreached.md`. ★ Its class O (64 fns, 5.4 KB): decide per
@@ -20,14 +23,12 @@ become the corpus the hybrid (and later the standalone) is gated on.
 2. Box flakes: two one-off flakes on 2026-11-29 under heavy load (standalone menus-wide state only; hybrid
    leg-06-quatera d3d only), cause unknown; the box's RAM is clean since 2026-11-30. A d3d flake keeps nothing yet:
    next tool step = per-call hashes for a frame that differs from a reference stream.
-   2026-12-22, farm: `boss-rush` **pure** gave two other d3d hashes in two runs (c2ba89b0d85879bf, d0139a867d8299db), state equal, hybrid =
-   expected both times; `leg-04a` hybrid once (026c657743b8517b), the rerun clean. Cause unknown.
+   Since 39d3404 one cause of d3d-only flakes is gone: a buffer offset equal to the run's window handle was hashed as "HWND"
+   (`boss-rush`, `galba-roa-hard-death` on the farm; perhaps the leg-06-quatera one).
    A loss while fullscreen: Windows and wine give the 1280x720 window other client rectangles after a style change (`my_GetClientRect`).
-   The farm has no glyph recording for 1080p (`settings-high`: Windows only).
 3. Live-only: D3D device loss under fullscreen alt-tab is untested; one live run wrote no screenshot (unreproduced).
 4. rhost: log the x87 CW at hooks (quirk #5); a port-side determinism mode so port and rhost runs align by frame number.
-5. wine sessions on maximus: glyphs (`GetGlyphOutlineA`) and D3DX's CPU dispatch differ from Windows — a recorded-glyph
-   layer + native `d3dx9_43` before wine replays can equal Windows'.
+5. Glyph recording: only the cell sizes in use (20, 30, 42, 45:18); another resolution with HighResoText = `glyph_miss`, record it then.
 6. rd: Ericcil's C magic never cast (its gauge fills only from its hits); a server-side settle (tools/drive README
    request 5).
 7. Error paths not reached: a throw mid-game (only corrupt data), a std::bad_alloc, the config tool's open window
