@@ -223,7 +223,7 @@ class Box:
 class Nav:
     """a grid (S units) over the room's collision (walkmap.room): nodes = (i, j, floor height), 8 neighbours; a step up ≤ UP, a drop ≤
     DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price"""
-    S, UP, JUMPUP, JUMPLEN = 0.5, 0.75, 2.4, 4.0
+    S, UP, JUMPUP, JUMPLEN = 0.5, 0.75, 2.4, 5.0
 
     def __init__(self, WM, geo, drop=1.0, jump=False, avoid=()):
         self.WM, self.drop, self.jump = WM, drop, jump
@@ -387,6 +387,8 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
     ladder, said = drop is None, None
     end, m0, fails = w.frame + maxf, w.map, 0
     while w.frame < end:
+        if w.map != m0:
+            return "map"
         for c in [c for c, v in nav.bad.items() if v == 2]:
             del nav.bad[c]
         for a in (w.acts if npcs else ()):
