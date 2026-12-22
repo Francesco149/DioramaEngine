@@ -977,3 +977,8 @@ D3D stream and the triangle list's bytes differ. Every run zeroes the dead stack
 
 `0x41cc00` / `0x41ced0`: the mesh at index 0 of the live list is swept, but its result is neither taken back to world space nor made the next end (`test ebx, ebx; jbe` past both);
 a later mesh's counts only when its push is shorter than the one before it, index 0's local one included. Right only while mesh 0 has the identity matrix.
+
+## 94. Felghana: the 32-bit back buffer's icon prefix is written over
+
+`0x42a870`: with the back buffer's 32-bit flag (`0x59613c`) `sprintf(dir, "%sz_", "data\menu\icon\")`, then (`0x42a904`) the plain name's 16 bytes, NUL included, over it:
+the `z_` icons are never named (Ys VI has the plain copy in the other branch).

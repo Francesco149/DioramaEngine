@@ -74,8 +74,8 @@ void ygame_tables_init(void)
     const int32_t demo6 = *(const uint16_t *)map_find("demo6\\", 1);
     flash_reset(T->flash);
     char dir[260];
-    if (*T->bb_format32) sprintf(dir, "%sz_", "data\\menu\\icon\\");
-    else memcpy(dir, "data\\menu\\icon\\", 16);
+    if (*T->bb_format32) sprintf(dir, "%sz_", "data\\menu\\icon\\");   /* dead: 0x42a904 writes the plain name over it, its NUL too */
+    memcpy(dir, "data\\menu\\icon\\", 16);
     gt_name *r = T->img + YGT_ICON0;
     for (int32_t i = 0; i < YGT_ICONS; i++, r++) {
         r->kind = 25;
