@@ -519,10 +519,12 @@ GLYPHS = os.path.join(EPHE, "glyphs")
 # the <scale:…> values of the game's text (all 13456 archive entries + the exe scanned 2026-12-22; no <rot:>, no <ruby>)
 # Felghana: the 13383 entries of data.ni + data_us.ni and the exe (2026-12-22; no <rot:>, no <ruby>)
 GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0", "ysf": "0.8,0.9,1.1,1.2,1.3,1.4"}
-# cell sizes beside the one the recording boot creates (20): [kernel] HighResoText makes it 20 × height / 480 (FUN_00445db0),
-# the corpus' 720 and 1024 line backbuffers. Another size = glyph_miss: add it (--fonts) and record again
+# cells H:W beside the one the recording boot creates (20:0): [kernel] HighResoText makes H = 20 × height / 480 and, H odd,
+# W = 8 × height / 480 rounded up to even (FUN_00445db0). dx9 has the sizes the corpus uses: 720, 1024, 1080 (45:18) lines.
+# Left out (the box's other mode heights, ~700 MB more): 576, 600, 664, 768, 800, 864, 900, 960, 1050 — and above 1080
+# (not in the box's mode list). Another size = glyph_miss: add it (--fonts) and record again
 # Felghana's one CreateFontW (0x42a870) has the same rule: 20, or 20 × height / 480 with HighResoText
-GLYPH_FONTS = {"dx9": "30:0,42:0", "ysf": "30:0,42:0"}
+GLYPH_FONTS = {"dx9": "30:0,42:0,45:18", "ysf": "30:0,42:0"}
 
 
 def glyph_file(ed):
