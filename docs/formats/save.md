@@ -1,4 +1,4 @@
-# Save files (`ys6_NN.nacci`)
+# Save files (`ys6_NN.nacci`; Felghana `ysf_NN.nacci`: last section)
 
 > Source: the port of the save / load / summary / delete functions (`src/gsave.c`: `FUN_0043c3d0`, `FUN_0043ca80`,
 > `FUN_0043c740`, `FUN_0043c2c0`), verified by rhost hybrid 2026-11-24 (the port's written files hash equal to retail's
@@ -38,3 +38,43 @@ with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 
 - **Errors** (the summary's status / the load's result): 0x80FF0003 version mismatch, 0x80FF0006 corrupt (CRC).
 - The save sets live HP to max HP before copying the block (permanent). The load caps gold to 999,999 only within
   (999,999, 9,999,999]; it rebuilds the entrance record from the continue point (quirk #73).
+
+## Felghana (`ysf_NN.nacci`)
+
+> Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22. Not ported yet.
+
+Exactly **0x1C28 bytes** = the game block `0x5c4118`; file offset + 0x5c4118 = the global. Cipher, CRC-32 and `random_bits(11, 21)` as
+Ys VI. Header 0xBC bytes; **CRC and seed swapped against Ys VI** (0x0C / 0x10). One version, one size.
+
+| offset | content |
+|---|---|
+| 0x00 / 0x04 / 0x08 | magic `0x00337359` ("Ys3\0") / version 1 / size 0x1C28 |
+| 0x0C | header CRC-32 over the enciphered 0x30..0x5F |
+| 0x10 | header seed |
+| 0x14 | 3 random dwords, never read |
+| 0x20 | the 16-byte tag, plain |
+| 0x30..0xBB | enciphered with the header seed; 0x30..0xAB = the summary (124 bytes) |
+| 0xAC / 0xB0 | body seed / body CRC-32 over the enciphered 0xBC..0x1C27 (0x1B6C bytes) |
+| 0xB4 / 0xB8 | 0 / random dword, never read |
+| 0xBC..0x1C27 | the block, enciphered with the body seed |
+
+Summary: 0x34 level, 0x38 HP, 0x3C MP, 0x40 max HP, 0x44 max MP, 0x48 Exp (floats truncated), 0x4C gold, 0x50 difficulty + 1, 0x54 the
+block's own dword, 0x58 Easy, 0x5C Very Easy, 0x60 Inferno (flags), 0x64 play time in 1/60 s, 0x68 `MM/DD/YYYY`, 0x73 `hh:mm:ss`,
+0x7C the place's name (from 0x593744). The save refills HP and MP live first.
+
+Body (block offset = VA): +0x19C / +0x1A0 cloud scroll (below), +0x1A4 its scale, +0x1A8 / +0x1AC its rates; +0x264 max HP `0x5c437c`,
++0x268 HP, +0x26C max MP, +0x270 MP, +0x280 Exp (all f32); +0x294 gold, +0x298 level, +0x152C Easy `0x5c5644`, +0x1530 difficulty
+`0x5c5648` (0 Normal, 1 Hard, 2 Nightmare), +0x1578 Raval, +0x1610 play frames `0x5c5728`, +0x1618 Inferno, +0x1620 Very Easy `0x5c5738`.
+
+### +0x19C..+0x1A3 depends on the graphics settings (retail's own behaviour)
+
+- **Field:** `0x5c42b4` / `0x5c42b8`, the cloud shadow's texture scroll (Ys VI `0x5799a0` / `0x5799a4`, `gvisit.unk_9a0` / `unk_9a4`).
+- **Writer:** `game_update` 0x41aa10, 0x41b5e3..0x41b634: `if (scale 0x5c42bc && CloudVS 0x596149) { if (!paused 0x59373b) scroll += rate × dt; … }`,
+  rates 0.0005 / 0.00015. The scale comes from script opcode 228 (0x4b7ebd; 0.01 in leg-01). `0x596149` = ini WindVS **and** CloudVS (0x512e80).
+- **Read** only there, copied to `0x6064d8` → vertex shader constant c3 (0x51cbd0, 0x522c10). No game logic reads it: cosmetic.
+- **Not garbage:** a map change zeroes it (0x422470), the load copies it back, the map entry right after zeroes it again (leg-02: loaded
+  f588, 0 at f589).
+- **Proof:** leg-01, options off / on: script writes the scale at f35614 in both; the scroll's first non-zero write is f35614 with them
+  on, never with them off. End state (f53397): the whole block differs in these 8 bytes only. `CloudVS=0` alone, the rest on, gives the
+  options-off hashes of leg-01's two saves and leg-05's No.07.
+- All 12 scenarios' saves, before / after `ysf_win.ini` got the options: equal, or only these 8 bytes + the body CRC.
