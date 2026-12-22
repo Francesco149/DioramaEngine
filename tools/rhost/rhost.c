@@ -568,6 +568,15 @@ void rh_post_snapshot_keyup(void)
     PostMessageA(gw, WM_KEYUP, VK_SNAPSHOT, (LPARAM)0xC1370001u);
     rh_log("Print Screen: WM_KEYUP VK_SNAPSHOT posted at frame %u\n", g_frame);
 }
+static int g_synth_keydown;   /* WM_KEYDOWNs rhost posted (the trace's numpad digits / F1): passed to retail */
+void rh_post_keydown(int vk, int scan)
+{
+    HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
+    if (O.live || !gw) return;
+    g_synth_keydown++;
+    PostMessageA(gw, WM_KEYDOWN, (WPARAM)vk, (LPARAM)(1u | (uint32_t)scan << 16));
+    rh_log("key: WM_KEYDOWN vk %02x posted at frame %u\n", vk, g_frame);
+}
 static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
 {
     switch (m) {
@@ -583,7 +592,10 @@ static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC 
             return r;
         }
         return DefWindowProcA(h, m, w, l);
-    case WM_KEYDOWN: case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
+    case WM_KEYDOWN:
+        if (g_synth_keydown) { g_synth_keydown--; return CallWindowProcA(orig, h, m, w, l); }
+        return DefWindowProcA(h, m, w, l);
+    case WM_SYSKEYDOWN: case WM_SYSKEYUP: case WM_CHAR: case WM_SYSCHAR:
     case WM_MOUSEMOVE: case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_RBUTTONDOWN: case WM_RBUTTONUP:
     case WM_MOUSEWHEEL:
         if (g_synth_wheel) { g_synth_wheel--; return CallWindowProcA(orig, h, m, w, l); }
@@ -1390,6 +1402,7 @@ hooks:
         rh_snap_register("focus_synth", &g_synth_act, sizeof g_synth_act); rh_snap_register("focus_left", &g_blur_left, sizeof g_blur_left);
         rh_snap_register("focus_out", &g_blurred, sizeof g_blurred);
         rh_snap_register("wheel_synth", &g_synth_wheel, sizeof g_synth_wheel);
+        rh_snap_register("keydown_synth", &g_synth_keydown, sizeof g_synth_keydown);
         rh_snap_register("creep", &g_creep_ms, sizeof g_creep_ms);
         rh_snap_register("gesp", &g_gesp, sizeof g_gesp); rh_snap_register("gseh", &g_gseh, sizeof g_gseh);
         rh_snap_register("gtib_lo", &g_gtib_lo, sizeof g_gtib_lo); rh_snap_register("gtib_hi", &g_gtib_hi, sizeof g_gtib_hi);

@@ -99,6 +99,8 @@ void rh_log(const char *fmt, ...);
 void rh_fatal(const char *fmt, ...);
 void rh_outbox(const char *name, const void *data, size_t n);   /* <rundir>\outbox\name += data (rhost.c) */
 void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, ExitProcess */
+void rh_post_keydown(int vk, int scan);   /* a numpad digit's / F1's press → WM_KEYDOWN to the game window */
+int rh_trace_numlock(void);                /* the trace's {"numlock": 1} header (0: NumLock off) */
 void rh_post_snapshot_keyup(void);   /* the trace's Print Screen release → WM_KEYUP VK_SNAPSHOT to the game window */
 int rh_config_shot(void);            /* rh_handles.c: `config.exe -s` emulated (the screenshot's PNG writer) */
 void iat_override(const char *name, void *fn);

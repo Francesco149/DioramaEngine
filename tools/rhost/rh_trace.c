@@ -25,6 +25,8 @@
  *   {"frame": N, "blur": K}            after frame N's Present the game window loses the focus (WM_ACTIVATEAPP 0, posted;
  *                                      retail pauses and its pump waits in WaitMessage); K WaitMessage calls later it
  *                                      gets it back (WM_ACTIVATEAPP 1: retail's reset + resume, 0x408720) — rhost.c
+ *   {"numlock": 1}                     NumLock is on at the start (default off; DIK_NUMLOCK 0x45 toggles it): a numpad digit's
+ *                                      press then reaches the window procedure as WM_KEYDOWN VK_NUMPADn (rh_dinput.c)
  *   {"savefile": ...} / {"meta": ...}  ignored here (rhost.py stages saves)
  * Frame N = after N Presents (frame 0 = boot until the first Present). The fake
  * keyboard (rh_dinput.c) reports the level via GetDeviceState and synthesizes the matching
@@ -36,6 +38,8 @@ static entry_t *g_e; static int g_n, g_cap, g_cur;
 static uint8_t g_none[256];
 typedef struct { uint32_t frame; rh_padstate s; } pentry_t;
 static pentry_t *g_pe; static int g_pn, g_pcap, g_pcur;
+static int g_numlock_on;
+int rh_trace_numlock(void) { return g_numlock_on; }
 static rh_padcfg g_pcfg; static int g_has_pad;
 typedef struct { uint32_t frame, n; } lentry_t;
 static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
@@ -136,6 +140,7 @@ void rh_trace_init(void)
         char *p = line; while (*p == ' ' || *p == '\t') p++;
         if (*p != '{') continue;
         const char *ob, *oe;
+        if (!strstr(p, "\"frame\"") && strstr(p, "\"numlock\"")) g_numlock_on = jint(p, p + strlen(p), "numlock", 0, ln) != 0;
         if (!strstr(p, "\"frame\"") && jobj(p, "gamepad", &ob, &oe)) {
             g_has_pad = 1;
             g_pcfg.count = (int)jint(ob, oe, "count", 1, ln);

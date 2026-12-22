@@ -10,8 +10,12 @@
  * frame (GetDeviceState), and level changes at each frame boundary are queued as buffered edge
  * events (GetDeviceData: dwOfs = DIK, dwData 0x80/0, dwTimeStamp = virtual ms, dwSequence
  * monotonic). The mouse never moves unless the trace has "mouse" lines (rh_trace.c): then GetDeviceState(DIMOUSESTATE)
- * reports the motion since the last read (the level's change at each frame boundary), the wheel (× 120) and the buttons. Numpad handling (FUN_00407690) reads GetAsyncKeyState /
- * GetKeyboardState and injects keybd_event: here those see nothing held and inject nothing.
+ * reports the motion since the last read (the level's change at each frame boundary), the wheel (× 120) and the buttons. Numpad handling (FUN_00407690: WM_KEYDOWN, which
+ * rhost otherwise drops) reads GetAsyncKeyState / GetKeyboardState and injects keybd_event: a virtual keyboard state here —
+ * Shift = the trace's level, NumLock = the {"numlock": 1} header, toggled by DIK_NUMLOCK (0x45) or an injected VK_NUMLOCK. A
+ * numpad digit pressed with NumLock on and Shift up (Windows sends VK_NUMPADn then, VK_HOME … otherwise) and F1 post their
+ * WM_KEYDOWN; every other key's is a no-op in retail (0x407690 looks at no other) and is not posted. An injected key's
+ * device events join the keyboard's buffer (GetDeviceData; its down / up fall inside one frame: no level).
  * --record: the level comes from the real keyboard (GetAsyncKeyState while the game window is
  * foreground), sampled once per frame boundary and written to the trace — the game is fed
  * through the same fake, so a recording replays bit-exactly. (OpenSummoners DI7 origin.)
@@ -52,6 +56,9 @@ static dod_t g_q[512]; static int g_qh, g_qn;
 static DWORD g_seq;
 static long g_gds_calls, g_gdd_calls, g_events;
 static int g_kbd_created;
+static uint32_t g_numlock = 2;       /* the virtual NumLock toggle (2: the trace's header not read yet) */
+static long g_vk_down, g_vk_inj;     /* WM_KEYDOWNs posted, keybd_events retail injected */
+static uint32_t numlock(void) { if (g_numlock > 1) g_numlock = (uint32_t)rh_trace_numlock(); return g_numlock; }
 static uint8_t g_vk_of[256];
 
 static void enqueue(DWORD ofs, DWORD data)
@@ -105,8 +112,22 @@ const rh_mouse *rh_dinput_mouse(void) { return g_mhas ? &g_mlev : NULL; }
 /* rh_serve.c: the level for the frame about to run, from the command loop instead of the trace (the pad: the trace's —
  * a session replaying a pad scenario gets its pad; commands cannot drive it) */
 void rh_dinput_set(uint32_t frame, const uint8_t keys[256]) { level_to(keys); pad_to(frame); }
+/* the window messages of this frame's presses that retail's window procedure looks at (0x407690) */
+static void post_presses(const uint8_t next[256])
+{
+    static const uint8_t pad_vk[14] = { VK_NUMPAD7, VK_NUMPAD8, VK_NUMPAD9, 0, VK_NUMPAD4, VK_NUMPAD5, VK_NUMPAD6, 0,
+                                        VK_NUMPAD1, VK_NUMPAD2, VK_NUMPAD3, VK_NUMPAD0 };      /* DIK 0x47.. */
+    #define PRESS(sc) ((next[sc] & 0x80) && !(g_level[sc] & 0x80))
+    if (PRESS(0x45)) g_numlock = !numlock();
+    if (PRESS(0x3b)) { g_vk_down++; rh_post_keydown(VK_F1, 0x3b); }
+    if (numlock() && !((next[0x2a] | next[0x36]) & 0x80))
+        for (int sc = 0x47; sc <= 0x52; sc++)
+            if (PRESS(sc) && pad_vk[sc - 0x47]) { g_vk_down++; rh_post_keydown(pad_vk[sc - 0x47], sc); }
+    #undef PRESS
+}
 static void level_to(const uint8_t next[256])
 {
+    if (!O.record) post_presses(next);
     /* Print Screen: retail never reads it through DirectInput — its window procedure takes WM_KEYUP VK_SNAPSHOT (the
      * screenshot 0x430410); the trace's DIK_SYSRQ (0xB7) release posts one (rhost.c rh_post_snapshot_keyup) */
     if ((g_level[0xB7] & 0x80) && !(next[0xB7] & 0x80)) rh_post_snapshot_keyup();
@@ -486,9 +507,25 @@ static HRESULT WINAPI my_DirectInput8Create(HINSTANCE h, DWORD ver, REFIID iid, 
     rh_log("dinput: DirectInput8Create(ver %lx) = fake\n", (unsigned long)ver);
     return S_OK_;
 }
-static SHORT WINAPI my_GetAsyncKeyState(int vk) { (void)vk; return 0; }
-static BOOL WINAPI my_GetKeyboardState(PBYTE k) { memset(k, 0, 256); return TRUE; }
-static VOID WINAPI my_keybd_event(BYTE vk, BYTE sc, DWORD fl, ULONG_PTR x) { (void)vk; (void)sc; (void)fl; (void)x; }
+static SHORT WINAPI my_GetAsyncKeyState(int vk)   /* retail asks for VK_SHIFT only (0x407745) */
+{
+    return vk == VK_SHIFT && ((g_level[0x2a] | g_level[0x36]) & 0x80) ? (SHORT)0x8000 : 0;
+}
+static BOOL WINAPI my_GetKeyboardState(PBYTE k)
+{
+    memset(k, 0, 256);
+    k[VK_NUMLOCK] = (BYTE)numlock();
+    return TRUE;
+}
+static VOID WINAPI my_keybd_event(BYTE vk, BYTE sc, DWORD fl, ULONG_PTR x)   /* VK_MENU / VK_NUMLOCK (0x4076e1..) */
+{
+    (void)x;
+    const int up = (fl & KEYEVENTF_KEYUP) != 0;
+    if (vk == VK_NUMLOCK && !up) g_numlock = !numlock();
+    if (g_kbd_created && sc) enqueue(sc, up ? 0 : 0x80);
+    g_vk_inj++;
+    rh_log("keybd_event vk %02x scan %02x %s at frame %u (NumLock %u)\n", vk, sc, up ? "up" : "down", g_frame, numlock());
+}
 
 void rh_dinput_install(void)
 {
@@ -510,6 +547,7 @@ void rh_dinput_install(void)
 void rh_dinput_report(void)
 {
     rh_log("dinput: GetDeviceState=%ld GetDeviceData=%ld events=%ld\n", g_gds_calls, g_gdd_calls, g_events);
+    if (g_vk_down) rh_log("dinput: WM_KEYDOWN posted=%ld, keybd_event=%ld, NumLock %u\n", g_vk_down, g_vk_inj, numlock());
     if (rh_trace_gamepad())
         rh_log("dinput: pad enumerated=%ld GetDeviceState=%ld Poll=%ld not-acquired=%ld; effects made=%ld start=%ld stop=%ld set=%ld\n",
                g_pad_enum, g_pad_gds, g_pad_poll, g_pad_notacq, g_fx_made, g_fx_start, g_fx_stop, g_fx_set);
@@ -523,6 +561,7 @@ void rh_dinput_snapreg(void)
     rh_snap_register("di_mhas", &g_mhas, sizeof g_mhas); rh_snap_register("di_q", g_q, sizeof g_q);
     rh_snap_register("di_qh", &g_qh, sizeof g_qh); rh_snap_register("di_qn", &g_qn, sizeof g_qn); rh_snap_register("di_seq", &g_seq, sizeof g_seq);
     rh_snap_register("di_kbd", &g_kbd_created, sizeof g_kbd_created);
+    rh_snap_register("di_numlock", &g_numlock, sizeof g_numlock);
     rh_snap_register("di_gds", &g_gds_calls, sizeof g_gds_calls); rh_snap_register("di_gdd", &g_gdd_calls, sizeof g_gdd_calls);
     rh_snap_register("di_events", &g_events, sizeof g_events);
     rh_snap_register("di_pad_level", &g_pad_level, sizeof g_pad_level); rh_snap_register("di_pad_acq", g_pad_acq, sizeof g_pad_acq);

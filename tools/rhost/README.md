@@ -65,6 +65,9 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
                                              (header lines, kept with `"inputs"`)
 {"user": {"name": "山田ソフト表", "acp": 932}}  the Windows user name (the known folder <game>\appdata\<name>, GetUserNameA)
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
+{"numlock": 1}                               NumLock is on at the start (default off; DIK 0x45 toggles it): a numpad digit
+                                             (Shift up) then posts WM_KEYDOWN VK_NUMPADn → 0x407690's keybd_events, which turn
+                                             it off; F1 always posts its WM_KEYDOWN (Shift + F1: the FPS readout 0x5676ae)
 {"headless": true}                           no real device (rh_dev.c): for a start that goes fullscreen
 {"common": {"BaseDir": "\"../dx9\""}}         the run's common.ini = the game's with these keys (the overlay serves it)
 {"profile_copy": {"recordc.ta": "record.ta"}}   files copied inside the staged FALCOM\ys6_win before the run
