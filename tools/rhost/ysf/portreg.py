@@ -256,8 +256,8 @@ class Gate:
             self.first.append(len(locs))
             for w in range(words(t)):
                 locs.append("L_NONE" if a == "-" else f"L_ST + {a[2:]}" if a.startswith("st") else str(int(a[1:]) + w) if re.fullmatch(r"s\d+", a) else f"L_REG + {REGS.index(a)}")
-        if len(locs) > 16:
-            raise Bad(f"{self.member}: more than 16 argument dwords")
+        if len(locs) > 32:
+            raise Bad(f"{self.member}: more than 32 argument dwords")
         self.locs, self.win = locs, win
         self.sets = [(str(int(k[1:])) if re.fullmatch(r"s\d+", k) else f"L_REG + {REGS.index(place(k))}", num(v)) for k, v in self.set.items()]
         self.nstk = max([int(x) + 1 for x in locs + [s[0] for s in self.sets] if x.isdigit()] + [0])

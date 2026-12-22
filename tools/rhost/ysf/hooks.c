@@ -296,7 +296,7 @@ enum { L_NONE = 0xff, L_REG = 0x40, L_ST = 0x60 };              /* a dword's pla
 typedef struct {
     const char *name; uint32_t site, owner; int32_t off; uint8_t align, below;   /* ESP before the arguments = base − off; base = the entry ESP, or (it − below) & −align */
     uint32_t to; int8_t to_arg; int16_t to_vt;                   /* the target: a VA, or parameter to_arg (to_vt ≥ 0: its vtable's slot at +to_vt) */
-    uint8_t n, nstk, fret; uint8_t loc[16];                      /* the C call's dwords */
+    uint8_t n, nstk, fret; uint8_t loc[32];                      /* the C call's dwords */
     uint8_t nset; struct { uint8_t loc; uint32_t v; } set[4];    /* constants retail passes that the C prototype leaves out */
     uint8_t out;                                                 /* the register its result comes back in */
 } ygate;
