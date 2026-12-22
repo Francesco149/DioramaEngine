@@ -109,7 +109,7 @@ static EXCEPTION_DISPOSITION __cdecl rt_seh(EXCEPTION_RECORD *er, void *frame, C
     if (g_rt_catch_host.nlg) {                                        /* _CallCatchBlock2's __NLG_Notify(continuation, 2) */
         g_rt_catch_host.nlg[0] = c->cont[k - 1];
         g_rt_catch_host.nlg[1] = 2;
-        g_rt_catch_host.nlg[2] = (uint32_t)(uintptr_t)c->reg + 0x10;   /* measured (error-bgmdef, pure): the slot + 0x10 */
+        g_rt_catch_host.nlg[2] = (uint32_t)(uintptr_t)c->reg + 0xc;   /* 0x40aa50's EBP: its registration is [ebp - 0xc] */
     }
     if (g_rt_catch_host.restore) g_rt_catch_host.restore(c->host);
     if (g_rt_catch_host.caught) g_rt_catch_host.caught(k);
