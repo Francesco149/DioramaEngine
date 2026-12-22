@@ -4,3 +4,4 @@
 #define N2(n, s) rh_mk##n##s
 #define N(n, s) N2(n, s)
 uint8_t N(MK, _d)[16] __attribute__((aligned(16))) = { 1 }, N(MK, _b)[16] __attribute__((aligned(16)));
+void N(MK, _t)(void) { __asm__ volatile("nop"); }

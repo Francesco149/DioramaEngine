@@ -161,6 +161,10 @@ static DWORD WINAPI my_GetCurrentProcessId(void) { return 0x2000u; }
 
 static DWORD WINAPI my_SleepEx(DWORD ms, BOOL alertable)
 {
+    if (alertable && ms == INFINITE && rh_pt_run) {   /* an attempt (rh_perturb.c) may wait for a read that never was */
+        for (int i = 0; i < 40; i++) { DWORD r = SleepEx(1, TRUE); if (r) { g_alert_inf++; return r; } }
+        rh_pt_abort("waits for a read");
+    }
     if (alertable && ms == INFINITE) { g_alert_inf++; return SleepEx(INFINITE, TRUE); }
     if (g_cur) { g_sleeps_fiber++; yield(); return 0; }
     g_sleeps_main++;

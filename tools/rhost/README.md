@@ -568,6 +568,29 @@ pacer_substep over the boot → `state_sem` identical to pure retail (then `7640
 Port code reaches OS time through `src/sysapi.h` (`g_sys`), which the hooks rebind to rhost's
 virtual clock.
 
+## Perturbed calls — the port vs retail on states no play reaches (`rh_perturb.c`, `perturb.py`)
+
+`python3 tools/rhost/perturb.py --run NAME|RE.. [--only FN,..] [--k 30] [--states 1] [--check]` (farm): pure retail plays, `--hook perturb:` on
+every function with a `replace` hook, `--perturb FILE` (`perturb_in.txt`, written per run). `--show BATCH`: summary; `--add BATCH`: the blocks into
+`$DIORAMA_EPHE/gaps/perturbed.tsv`, `blocks.py`'s class `perturbed`. Divergences with a reading: `perturb_verdicts.tsv`.
+
+- **At a hook's entry** (calls 1, 10, 100, 1000, … of a function): savestate S (`rh_snap.c`, mid-call) + retail's stack, x87 image, SEH head, scrub depths, the
+  port's and the glue's statics (between `rh_mark.c`'s marks). Then K attempts: S + changes → retail's body → outcome kept; S + the same changes →
+  the row's `rep` → every tracked dword, the host variables (`px_fh` = the D3D stream), the caller's stack, eax / st0, popped bytes compared.
+  Last S again; the real call goes on. **Gate of the mode itself:** the play ends with `expected.json`'s state and D3D stream (`perturb.py` says so per run).
+- **What changes:** one single-stepped run of retail's body records the state its own instructions read (no pointers off a pointer needed: the addresses
+  are concrete); values from the constants each field is compared with (disassembly), ± 1, a neighbour field's, 0 / −1 / …; pointers only become 0.
+  An attempt that enters a never-run block (INT3s) is kept as a parent, traced again and changed further.
+- **Every way in** goes through a `jmp` at the entry; the covered bytes run from a copy (68 functions cannot take one: their call sites are redirected).
+- **An attempt ends early** on a fault, a C++ throw, an import that would reach the host (`ABORT_IMPORTS`: file writes, windows, threads, COM …), Present / Reset,
+  `rh_fatal`, 32 MB of new heap, or the watchdog thread (60 ms; only while EIP is in retail's, the glue's or the port's code). Retail ending early = not
+  compared; only the port ending = divergence.
+- **eax** is learnt on the play's own state (all, 16 bits, al, none); two NaNs are equal; `errno` is left out.
+- **Wild writes** outlive a savestate: retail's code, .rdata, the thunks are read-only during such runs, guards stand behind its image, its stack and the
+  device region. `--check` hashes everything tracked before and after each function (`NOT PUT BACK`).
+- Never the state of a play: a divergence is a lead. Read which field changed and what values the code that writes it can produce.
+- Memory: savestate slabs capped at 128 MB in this mode; a play that dies is run again without the function it died in.
+
 ## Standalone — no retail code (`--standalone`, `standalone-survey`; `rh_sa.c`, docs/plans/standalone.md)
 
 OpenSummoners' recipe. **`--standalone`**: `retail_map(…, data_only)` copies the PE headers + `.rdata` `.data` `.rsrc`; `.text`

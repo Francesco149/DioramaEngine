@@ -522,6 +522,17 @@ def new_hits(batches, hits):
     return new
 
 
+def classes(g):
+    """never-run block → class, the blocks altered calls have compared taken out of the others"""
+    k = g.classify()
+    pt = os.path.join(DATA, "perturbed.tsv")
+    for l in open(pt) if os.path.exists(pt) else ():
+        b = int(l.split()[0], 16)
+        if b in k:
+            k[b] = "perturbed"
+    return k
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", action="append", help="list the open edges of this src/ file (repeatable; 'all')")
@@ -539,12 +550,7 @@ def main():
             open(a.hits, "w").write("".join("%08x\n" % v for v in sorted(hits)))
         return
     g = Graph(hits)
-    k = g.classify()
-    pt = os.path.join(DATA, "perturbed.tsv")
-    for l in open(pt) if os.path.exists(pt) else ():
-        b = int(l.split()[0], 16)
-        if b in k:
-            k[b] = "perturbed"
+    k = classes(g)
     size = lambda b: g.end[b] - b
     if a.src:
         for f in sorted({v[2] for v in g.led.values()}):

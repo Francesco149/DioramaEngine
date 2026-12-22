@@ -230,6 +230,23 @@ static int tracked_ranges(uint32_t (*r)[2])
     return n;
 }
 
+/* the savestates' copies read-only / writable (rh_perturb.c: while an altered call runs, whose wild writes would hit them) */
+void rh_snap_seal(int ro)
+{
+    DWORD o;
+    for (uint32_t c = 0; c < g_nchunk; c++) VirtualProtect(g_chunk[c], CHUNK_SLABS * PGSZ, ro ? PAGE_READONLY : PAGE_READWRITE, &o);
+    for (uint32_t c = 0; c < g_nbchunk; c++) VirtualProtect(g_bchunk[c], BCHUNK, ro ? PAGE_READONLY : PAGE_READWRITE, &o);
+}
+/* pages taken for unwritten since the anchor that differ from its copy (a hole in the write watch): how many, the first one */
+uint32_t rh_snap_audit(uint32_t *first)
+{
+    uint32_t n = 0;
+    ww_collect();
+    for (uint32_t pg = 0; g_anchored && pg < NPG; pg++)
+        if (g_pst[pg] == PG_CLEAN && memcmp((void *)(uintptr_t)(pg << 12), g_base[pg], PGSZ) && !n++) *first = pg << 12;
+    return n;
+}
+int rh_snap_tracked(uint32_t (*r)[2], int max) { return max < MAXR ? 0 : tracked_ranges(r); }   /* rh_perturb.c */
 static int slab_h(uint32_t h) { return h && h != H_GONE && h != H_ZERO; }
 static void snap_free_one(snap_t *s)
 {

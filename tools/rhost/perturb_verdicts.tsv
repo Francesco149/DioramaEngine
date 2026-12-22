@@ -1,0 +1,17 @@
+# divergences of altered calls, decided by reading (tools/rhost/perturb.py): function VA or *, a regular expression on the D line, class, why
+# class: retail-ub (retail reads outside its data / its dead stack), host (not the game's state), port-bug (fixed: a line here must not match any more)
+*	00579c48:4@\S+ \S+>(?!0 |1 |2 )[0-9a-f]+ .*\|	retail-ub	the worn sword (written: 0..2, 0x44eb70; -1 none) used as an index past its .rdata tables (0x531152 ...)
+401540	:4@0040157b 	retail-ub	an archive number past the table 0x557000 (0x9d names)
+41c330	005b447[8c]:4@	value-range	the panel's x / y (screen pixels) from 2^24 on: int + 64 no longer fits a float
+434e80	:4@00434e8a 	retail-ub	no such window: GetClientRect fails, retail divides by its unset stack rectangle
+43a240	00579710:4@	retail-ub	the camera region's index (written: a region of the map's list) past the list
+48d800	:4@0048d859 	retail-ub	the emotion's frame -1 before its first (0x48d859 indexes the sheet's rectangles)
+40b1f0	005b51a0:4@	retail-ub	the menu page -1 / -2 (0..6): the panel table read before its start, a block copied from retail's dead stack
+49bd50	:4@0049c402 	retail-ub	the menu page -1 / -2 (0..6): the panel table read before its start, a block copied from retail's dead stack
+4a87a0	:4@004a8832 1>0	retail-ub	no pickup asked for: retail returns / links an unset local
+4aaa60	:4@004aaa97 \S+>0 	retail-ub	no drop asked for: eax is whatever it held (no caller reads it)
+4cfcf0	:4@004cfe49 	retail-ub	the local size of its one allocation changed to 0
+4d2f50	005dad74:4@	retail-ub	the VFS table's used count above its capacity: copies past the old block
+4e1220	005da350:4@	retail-ub	the filter mode (config, 0..4) past the table 0x5392d0
+4e3e80	005e6298:4@	retail-ub	the light count (0..4) past the shader tables 0x538e8c ...
+4ef700	:4@004ef80b 	retail-ub	a shader's length shorter than what was read: the block's tail is unset heap

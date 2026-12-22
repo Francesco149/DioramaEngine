@@ -16,7 +16,7 @@ volatile int rh_pt_active;                       /* between S and its return */
 volatile int rh_pt_run __asm__("_rh_pt_run");    /* 1: retail's body, 2: the port's */
 int rh_pt_on;
 #if !defined RH_PRODUCT && !defined DE_GAME_YSF
-extern uint8_t rh_mk0_d[], rh_mk1_d[], rh_mk0_b[], rh_mk1_b[];   /* rh_mark.c: around the glue's and the port's .data / .bss */
+extern uint8_t rh_mk0_d[], rh_mk1_d[], rh_mk0_b[], rh_mk1_b[];   void rh_mk0_t(void), rh_mk1_t(void);   /* rh_mark.c: around the glue's and the port's .data / .bss */
 #define ST_LO 0x58800000u
 #define ST_HI 0x59000000u
 #define A32(p) ((uint32_t)(uintptr_t)(p))
@@ -50,7 +50,7 @@ void rh_pt_abort(const char *why)
 void rh_pt_commit(uint32_t n) { if (rh_pt_run && (g_commit += n) > (32u << 20)) rh_pt_abort("heap: more than 32 MB"); }
 
 /* imports an attempt must not reach: `cmp [rh_pt_run],0; je → jmp the old slot; push name; call rh_pt_abort` */
-static const char *const ABORT_IMPORTS[] = { "DeleteFileA", "MoveFileA", "MoveFileExA", "CopyFileA", "CreateDirectoryA", "RemoveDirectoryA", "WriteFile",
+static const char *const ABORT_IMPORTS[] = { "WriteFileEx", "SetEndOfFile", "SetFilePointerEx", "CreateFileMappingA", "GlobalAddAtomA", "GlobalDeleteAtom", "keybd_event", "SetFocus", "AttachThreadInput", "UnregisterClassA", "CreateScalableFontResourceA", "AddFontResourceA", "RegDeleteKeyA", "RegDeleteValueA", "MiniDumpWriteDump", "FatalAppExitA", "FormatMessageA", "SetCurrentDirectoryA", "EndDialog", "DefWindowProcA", "RegCreateKeyExA", "RegSetValueExA", "DeleteFileA", "MoveFileA", "MoveFileExA", "CopyFileA", "CreateDirectoryA", "RemoveDirectoryA", "WriteFile",
     "SetFileAttributesA", "MessageBoxA", "CreateWindowExA", "DestroyWindow", "RegisterClassExA", "PeekMessageA", "GetMessageA", "DispatchMessageA",
     "SendMessageA", "PostMessageA", "PostQuitMessage", "SetWindowPos", "MoveWindow", "ShowWindow", "SetWindowTextA", "SetWindowLongA", "WaitMessage",
     "SetForegroundWindow", "CreateThread", "_beginthreadex", "ExitThread", "ResumeThread", "SuspendThread", "TerminateThread", "WaitForSingleObject",
@@ -58,8 +58,26 @@ static const char *const ABORT_IMPORTS[] = { "DeleteFileA", "MoveFileA", "MoveFi
     "ShellExecuteExA", "LoadLibraryA", "FreeLibrary", "CoCreateInstance", "CoInitialize", "CoInitializeEx", "CoUninitialize", "CreateMutexA", "ReleaseMutex",
     "HeapCreate", "HeapDestroy", "SetUnhandledExceptionFilter", "UnhandledExceptionFilter", "ChangeDisplaySettingsA", "RaiseException", "DebugBreak",
     "InitializeCriticalSection", "DeleteCriticalSection", "TlsAlloc", "TlsFree", "FlsAlloc", "FlsFree", "Direct3DCreate9", "DirectSoundCreate8", "DirectInput8Create" };
+/* reads in flight (ReadFileEx: the completion runs in a later alertable wait): an attempt would run the play's own completion and undo it, so
+ * none starts while one is out */
+static struct { LPOVERLAPPED ov; LPOVERLAPPED_COMPLETION_ROUTINE cr; } g_fly[16]; static int g_nfly;
+static __typeof__(ReadFileEx) *g_rfx;
+static VOID CALLBACK fly_done(DWORD err, DWORD n, LPOVERLAPPED ov)
+{
+    for (int i = g_nfly - 1; i >= 0; i--)
+        if (g_fly[i].ov == ov) { LPOVERLAPPED_COMPLETION_ROUTINE cr = g_fly[i].cr; g_fly[i] = g_fly[--g_nfly]; cr(err, n, ov); return; }
+}
+static BOOL WINAPI fly_read(HANDLE h, LPVOID b, DWORD n, LPOVERLAPPED ov, LPOVERLAPPED_COMPLETION_ROUTINE cr)
+{
+    if (g_nfly == 16) rh_fatal("perturb: more than 16 reads in flight");
+    g_fly[g_nfly].ov = ov; g_fly[g_nfly++].cr = cr;
+    BOOL ok = g_rfx(h, b, n, ov, fly_done);
+    if (!ok) { DWORD e = GetLastError(); for (int i = g_nfly - 1; i >= 0; i--) if (g_fly[i].ov == ov) { g_fly[i] = g_fly[--g_nfly]; break; } SetLastError(e); }
+    return ok;
+}
 static void imports_install(void)
 {
+    if ((g_rfx = iat_lookup("ReadFileEx"))) iat_override("ReadFileEx", fly_read);
     uint8_t *c = VirtualAlloc(NULL, 0x2000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE), *p = c;
     int n = 0;
     for (size_t i = 0; i < sizeof ABORT_IMPORTS / sizeof *ABORT_IMPORTS; i++) {
@@ -86,7 +104,7 @@ typedef struct { char k; uint32_t v; } cst_t;                                   
 static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint32_t NK;
 static uint32_t *O_va, *O_n, *O_bad; static uint8_t *O_org, *O_seen; static int NO;
 static uint32_t (*g_ro)[2]; static int g_nro;                                      /* .data nothing writes: tables, not state */
-static FILE *g_out;
+static FILE *g_out; static uint32_t g_errno; static int g_check;
 static void *grow(void *p, int n, size_t s) { return n && (n & (n - 1)) ? p : realloc(p, (n ? 2 * (size_t)n : 1) * s); }
 static fn_t *fn_find(uint32_t va) { int lo = 0, hi = NF - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (F[m].va == va) return &F[m]; if (F[m].va < va) lo = m + 1; else hi = m - 1; } return NULL; }
 static int o_find(uint32_t va) { int lo = 0, hi = NO - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (O_va[m] == va) return m; if (O_va[m] < va) lo = m + 1; else hi = m - 1; } return -1; }
@@ -109,6 +127,8 @@ static void load(const char *path)
             S = grow(S, NS, sizeof *S); site_t *q = &S[NS++]; q->va = a; q->sz = (uint8_t)b; q->kind = (uint8_t)k; q->base = (uint8_t)c; q->idx = (uint8_t)d;
             q->scale = (uint8_t)e; q->disp = x; q->w = (uint8_t)w; unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint8_t)n; F[NF - 1].ns++;
         } else if (l[0] == 'C' && sscanf(l, "C %x %u", &a, &b) == 2) { CL = grow(CL, NCL, sizeof *CL); CL[NCL].va = a; CL[NCL++].len = (uint8_t)b; F[NF - 1].ncall++; }
+        else if (l[0] == 'X') g_check = 1;
+        else if (l[0] == 'N' && sscanf(l, "N %x", &a) == 1) g_errno = a;
         else if (l[0] == 'R' && sscanf(l, "R %x %x", &a, &b) == 2) { g_ro = grow(g_ro, g_nro, sizeof *g_ro); g_ro[g_nro][0] = a; g_ro[g_nro++][1] = b; }
         else if (l[0] == 'O' && sscanf(l, "O %x", &a) == 1) { O_va = grow(O_va, NO, 4); O_va[NO++] = a; }
         (void)g; (void)h;
@@ -149,11 +169,30 @@ static int in_state(uint32_t a, int sz)
     return 0;
 }
 static int is_ptr(uint32_t v) { return (v >= RT_IMG_LO && v < RT_IMG_HI) || (v >= 0x58000000u && v < 0x5f300000u) || (v >= RH_DEV_LO && v < RH_DEV_HI) || (v >= 0x10000u && in_state(v, 1)); }
+/* retail's code and .rdata are read-only while attempts run, as in a real process (a wild write there would outlive the attempt: it faults) */
+static int g_sealed; extern char g_retail_hole[];
+static void code8(uint32_t a, uint8_t v)
+{
+    DWORD o; if (g_sealed) VirtualProtect((void *)(uintptr_t)a, 1, PAGE_EXECUTE_READWRITE, &o);
+    *(volatile uint8_t *)(uintptr_t)a = v;
+    if (g_sealed) VirtualProtect((void *)(uintptr_t)a, 1, o, &o);
+}
+int rh_scrub_code(uint32_t r[2][2]);
+static void seal(void)
+{
+    DWORD o; uint32_t r[2][2]; const uint32_t lim = A32(g_retail_hole) + 0x600000u;
+    if (!VirtualProtect((void *)(uintptr_t)RT_IMG_LO, RT_DATA_LO - RT_IMG_LO, PAGE_EXECUTE_READ, &o)) rh_log("perturb: retail's code stays writable (err %lu)\n", GetLastError());
+    const uint32_t g = (RT_IMG_HI + 4095u) & ~4095u;           /* the rest of the hole retail is mapped in: a guard before the host's .bss */
+    if (lim > g + 4096u && !VirtualProtect((void *)(uintptr_t)g, (lim & ~4095u) - g, PAGE_NOACCESS, &o)) rh_log("perturb: no guard above retail's image (err %lu)\n", GetLastError());
+    for (int i = 0, n = rh_scrub_code(r); i < n; i++) VirtualProtect((void *)(uintptr_t)r[i][0], r[i][1] - r[i][0], PAGE_EXECUTE_READ, &o);
+    g_sealed = 1;
+}
 static int constant(uint32_t a) { int lo = 0, hi = g_nro - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (a < g_ro[m][0]) hi = m - 1; else if (a >= g_ro[m][1]) lo = m + 1; else return 1; } return 0; }
-static void tmp_off(void) { if (T.tmp) { *(volatile uint8_t *)(uintptr_t)T.tmp = T.torg; T.tmp = 0; } }
+static void tmp_off(void) { if (T.tmp) { code8(T.tmp, T.torg); T.tmp = 0; } }
 static void step(CONTEXT *x)                                                        /* at an instruction: what it reads; a call: run through */
 {
     const uint32_t ip = x->Eip;
+    x->EFlags &= ~0x100u;
     if (ip < T.f->va || ip >= T.f->end || ++T.steps > 6000) {                       /* (the stolen entry bytes run in their copy) */
         if (T.steps > 6000 || (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || ip == A32(rh_pt_land)) return;
         x->EFlags |= 0x100; return;
@@ -168,7 +207,7 @@ static void step(CONTEXT *x)                                                    
         else if (S[T.p->c[k].site].nc < q->nc || S[T.p->c[k].site].w < q->w) T.p->c[k].site = i;
     }
     int l = call_len(T.f, ip);
-    if (l) { T.tmp = ip + (uint32_t)l; T.torg = *(volatile uint8_t *)(uintptr_t)T.tmp; *(volatile uint8_t *)(uintptr_t)T.tmp = 0xCC; return; }
+    if (l) { tmp_off(); T.tmp = ip + (uint32_t)l; T.torg = *(volatile uint8_t *)(uintptr_t)T.tmp; code8(T.tmp, 0xCC); return; }
     x->EFlags |= 0x100;
 }
 static LONG leave(EXCEPTION_POINTERS *e, int how) { g_end = how; e->ContextRecord->Eip = A32(rh_pt_out); e->ContextRecord->EFlags &= ~0x500u; return EXCEPTION_CONTINUE_EXECUTION; }
@@ -180,13 +219,15 @@ static LONG CALLBACK pt_veh(EXCEPTION_POINTERS *e)
         if (T.tmp && a == T.tmp) { tmp_off(); x->Eip = a; x->EFlags &= ~0x100u; if (T.on) step(x); return EXCEPTION_CONTINUE_EXECUTION; }
         int i = o_find(a);
         if (i >= 0 && O_org[i]) {
-            *(volatile uint8_t *)(uintptr_t)a = O_org[i]; x->Eip = a; O_org[i] = 0;
+            code8(a, O_org[i]); x->Eip = a; O_org[i] = 0;
             if (rh_pt_run) { if (g_nhit < 256) g_hit[g_nhit++] = i; } else { fprintf(g_out, "P %08x %u\n", a, g_frame); fflush(g_out); }
             if (T.on) step(x);
             return EXCEPTION_CONTINUE_EXECUTION;
         }
     }
-    if (!rh_pt_run || GetCurrentThreadId() != g_main_id) return EXCEPTION_CONTINUE_SEARCH;
+    if (GetCurrentThreadId() != g_main_id || !rh_pt_active) return EXCEPTION_CONTINUE_SEARCH;
+    if (c == EXCEPTION_SINGLE_STEP && !rh_pt_run) { x->EFlags &= ~0x100u; return EXCEPTION_CONTINUE_EXECUTION; }   /* (an abort under the trace) */
+    if (!rh_pt_run) return EXCEPTION_CONTINUE_SEARCH;
     if (c == EXCEPTION_SINGLE_STEP) { x->EFlags &= ~0x100u; if (T.on) step(x); return EXCEPTION_CONTINUE_EXECUTION; }
     if (c == 0xE06D7363u) { snprintf(g_why, sizeof g_why, "throw"); return leave(e, E_THROW); }
     if (c == 0x406D1388u || c == DBG_PRINTEXCEPTION_C || c == 0x4001000Au || !(c & 0x80000000u)) return EXCEPTION_CONTINUE_SEARCH;
@@ -206,8 +247,10 @@ static DWORD WINAPI dog(LPVOID u)
         CONTEXT x; x.ContextFlags = CONTEXT_CONTROL;
         if (rh_pt_run && q == g_seq && GetThreadContext(g_main, &x)) {
             const uint32_t ip = x.Eip;
-            const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= 0x100000u && ip < 0x400000u) || GetTickCount() - g_t0 > 4 * g_lim + 400;
-            if (ours && !(ip >= A32(rh_pt_go) && ip < A32(rh_pt_out) + 40)) {   /* (a DLL's code may hold a lock: a little later) */
+            /* in retail's code, the glue's or the port's: anywhere else (the heap, the savestates' books, a DLL) it may hold a lock or
+             * have a list half written: a little later */
+            const int ours = (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || (ip >= A32(rh_mk0_t) && ip < A32(rh_mk1_t)) || GetTickCount() - g_t0 > g_lim + 8000;
+            if (ours && !(ip >= A32(rh_pt_go) && ip < A32(rh_pt_out) + 40)) {
                 snprintf(g_why, sizeof g_why, "no return after %lu ms, at %08x", (unsigned long)(GetTickCount() - g_t0), ip);
                 g_end = E_TIME; x.Eip = A32(rh_pt_out); x.EFlags &= ~0x500u; SetThreadContext(g_main, &x); seen = q;
             }
@@ -236,9 +279,12 @@ static void put_back(void)
 
 /* ---- one run of one side ---- */
 typedef struct { int end; char why[128]; uint32_t eax, edx, pop; double st0; } res_t;
-static const rh_pt_call *g_cl;
+static const rh_pt_call *g_cl; static DWORD g_rlim;             /* ms retail's body may take: a second on the play's own state, then 20 times what it took there */
 static uint32_t g_pr[2]; static double g_pst;
+/* a read an ended attempt left behind: its completion routine (retail's) runs now, before the state goes back, never inside the play */
+static void __cdecl drain(void) { while (SleepEx(0, TRUE) == WAIT_IO_COMPLETION); for (int i = 0; g_nfly && i < 50; i++) SleepEx(1, TRUE); }
 static void __cdecl port_tramp(void) { g_cl->port(g_cl->ctx, g_pr, &g_pst); }
+void rh_snap_seal(int ro);
 static void go(int who, res_t *r)
 {
     uint32_t here; __asm__ volatile("movl %%esp,%0" : "=r"(here));
@@ -249,14 +295,20 @@ static void go(int who, res_t *r)
     else { rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(port_tramp); g_pr[0] = 0xBAD0BAD0u; g_pr[1] = 0; g_pst = 0; }
     G32(rh_pt_c.esp) = A32(rh_pt_land);
     __asm__ volatile("fxsave %0" : "=m"(g_fh));
-    g_end = E_OK; g_why[0] = 0; g_commit = 0; g_lim = who == 1 ? 60 : 1500; if (T.on) g_lim = 3000;
+    g_end = E_OK; g_why[0] = 0; g_commit = 0; g_lim = who == 1 ? g_rlim : 25 * g_rlim; if (T.on) g_lim = 4000;
     g_t0 = GetTickCount(); InterlockedIncrement(&g_seq);
+    rh_snap_seal(1);
     rh_pt_run = who;
     rh_pt_go();
     __asm__ volatile("fxrstor %0" : : "m"(g_fh));
     __writefsdword(0, g_seh);
-    *g_cl->hook_top = top;
+    *g_cl->hook_top = top; rh_snap_seal(0);
     r->end = g_end; memcpy(r->why, g_why, sizeof r->why);
+    if (r->end != E_OK) {
+        rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(drain); G32(rh_pt_c.esp) = A32(rh_pt_land);
+        g_t0 = GetTickCount(); InterlockedIncrement(&g_seq); rh_pt_run = 3; rh_pt_go();
+        __asm__ volatile("fxrstor %0" : : "m"(g_fh)); __writefsdword(0, g_seh);
+    }
     if (r->end == E_OK) {
         if (who == 1) { r->eax = rh_pt_c.o[0]; r->edx = rh_pt_c.o[2]; r->pop = rh_pt_c.oesp - g_cl->esp - 4; }
         else { r->eax = g_pr[0]; r->edx = g_pr[1]; r->st0 = g_pst; }
@@ -264,17 +316,20 @@ static void go(int who, res_t *r)
     }
 }
 static void poke(const mut_t *m, int n) { for (int i = 0; i < n; i++) memcpy((void *)(uintptr_t)m[i].ea, &m[i].v, m[i].sz); }
-static void arm(int i) { if (!O_org[i]) { volatile uint8_t *q = (volatile uint8_t *)(uintptr_t)O_va[i]; O_org[i] = *q; *q = 0xCC; } }
+static void arm(int i) { if (!O_org[i]) { volatile uint8_t *q = (volatile uint8_t *)(uintptr_t)O_va[i]; O_org[i] = *q; code8(O_va[i], 0xCC); } }
 
 typedef struct { int n, nan; int w; char s[700]; } dif_t;
 static int is_nan32(uint32_t v) { return (v & 0x7f800000u) == 0x7f800000u && (v & 0x7fffffu); }
+/* FILE's N line: the CRT's errno, which nothing in the game reads */
 static void on_dif(uint32_t va, uint32_t was, uint32_t now, void *u)
 {
     dif_t *d = u;
+    if (va == g_errno) return;
     if (is_nan32(was) && is_nan32(now)) { d->nan++; return; }
     if (d->n++ < 6) d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " [%08x] r%08x p%08x", va, was, now);
 }
-static void on_host(const char *name, void *u) { dif_t *d = u; if (d->n++ < 8 && d->w < 600) d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " host:%s", name); }
+static void on_host(const char *name, void *u) { dif_t *d = u; if (!strcmp(name, "gdi_real")) return;   /* (the real handles behind the numbers: new ones each time) */
+    if (d->n++ < 8 && d->w < 600) d->w += snprintf(d->s + d->w, sizeof d->s - (size_t)d->w, " host:%s", name); }
 
 /* S + m: both sides → 0 equal, 1 differ (d), −1 not comparable (r1 says why); hits (g_hit) = never-run blocks retail entered */
 static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int quiet)
@@ -306,7 +361,10 @@ static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int qui
         rh_snap_host_diff(post, on_host, d);
         uint32_t lo = top + 64;                                                 /* the arguments are the callee's; a local a pointer names is not */
         for (int i = 0; i < 24; i++) { uint32_t v = i < 16 ? ((uint32_t *)(g_sstk + (top - g_slo)))[i] : i - 16 < 3 ? g_cl->reg[i - 16] : 0; if (v > top && v < lo) lo = v & ~3u; }
+        if (lo < top + g_cl->pops) lo = top + g_cl->pops;                       /* (a struct by value is the callee's too) */
         for (uint32_t a = lo; a < ST_HI; a += 4) { uint32_t v; memcpy(&v, rs + (a - top), 4); if (v != G32(a)) on_dif(a, v, G32(a), d); }
+        if ((r2.eax & ~0xffu) == 0xBAD0BA00u) f->mask &= 0xff;                   /* the port wrote al only */
+        else if (r2.eax < 0x100u && !((r1->eax ^ r2.eax) & 0xff)) r2.eax = r1->eax;   /* a bool: retail's upper bytes are junk */
         if (r2.eax != 0xBAD0BAD0u) {
             if (!f->mask_set || !nm) {                                          /* what of eax retail defines: learnt on states of the play */
                 uint32_t x = r1->eax ^ r2.eax; if (x & f->mask) f->mask = !(x & 0xffff) ? f->mask & 0xffff : !(x & 0xff) ? f->mask & 0xff : 0;
@@ -393,14 +451,26 @@ int rh_pt_wants(uint32_t va, uint32_t esp)
     fn_t *f = fn_find(va);
     if (!f || f->off || f->tried >= f->states) return 0;
     ++f->calls;
+    if (g_nfly) return 0;
     static const uint32_t AT[] = { 1, 10, 100, 1000, 4000, 16000, 64000, 256000, 1000000 };   /* the calls tried: far apart */
     return f->tried < 9 && f->calls >= (long)AT[f->tried];
 }
+/* FILE's X line (perturb.py --check): after a function's attempts every tracked byte must be what it was */
+int rh_snap_tracked(uint32_t (*r)[2], int max); uint32_t rh_snap_audit(uint32_t *first);
+static uint64_t sum_all(uint64_t *per, uint32_t (*r)[2], int *n)
+{
+    uint64_t h = 1469598103934665603ull;
+    *n = rh_snap_tracked(r, 4096);
+    for (int i = 0; i < *n; i++) { uint64_t q = 1469598103934665603ull; for (const uint64_t *p = (const uint64_t *)(uintptr_t)r[i][0]; p < (const uint64_t *)(uintptr_t)r[i][1]; p++) { q ^= *p; q *= 1099511628211ull; } if (i < 64) per[i] = q; h = (h ^ q) * 1099511628211ull; }
+    return h;
+}
 void rh_pt_call_hook(const rh_pt_call *cl)
 {
+    static uint32_t cr[2][4096][2]; uint64_t cs[2][64]; int cn[2]; uint64_t ch = 0;
     fn_t *f = fn_find(cl->va);
     dif_t *d = malloc(sizeof *d); res_t r;
     LARGE_INTEGER q0, q1, qf; QueryPerformanceCounter(&q0); QueryPerformanceFrequency(&qf);
+    if (!g_sealed) seal();
     f->tried++;
     fprintf(g_out, "B %08x %s %u\n", f->va, cl->name, g_frame); fflush(g_out);   /* a run that dies here names it */
     __asm__ volatile("fxsave %0" : "=m"(rh_pt_fi));
@@ -414,14 +484,17 @@ void rh_pt_call_hook(const rh_pt_call *cl)
     g_nar = rh_heap_ranges(g_ar, 4096);
     if (!(g_sid = rh_snap_take_mem())) rh_fatal("perturb: no savestate");
     g_rng = 0x9e3779b97f4a7c15ull ^ ((uint64_t)f->va << 20) ^ (uint64_t)f->tried * 0x100000001b3ull;
+    if (g_check) ch = sum_all(cs[0], cr[0], &cn[0]);
+    g_rlim = 2000; const DWORD b0 = GetTickCount();
     int b = attempt(f, NULL, 0, d, &r, 0);
+    g_rlim = (GetTickCount() - b0) * 10; if (g_rlim < 60) g_rlim = 60; if (g_rlim > 1000) g_rlim = 1000;
     if (b) {                                                                     /* the play's own state: a row this mode cannot judge */
         if (b > 0) say(f, 'U', NULL, 0, d->s); else say(f, 'U', NULL, 0, r.why);
-        if (b > 0 || r.end == E_HOST) f->off = 1;
+        if (b > 0) f->off = 1;
     } else {
         NP = 1; memset(&P[0], 0, sizeof P[0]); trace(f, &P[0]);
         const long was = f->att; int kmax = f->k; long tries = 0;
-        while (f->att - was < kmax && ++tries < 8l * kmax && P[0].nc) {
+        while (f->att - was < kmax && ++tries < 8l * kmax && P[0].nc && GetTickCount() - b0 < 12000) {
             parent_t *p = &P[NP > 1 && rnd(3) ? NP - 1 - (int)rnd(NP < 4 ? (uint32_t)NP : 4) : (int)rnd((uint32_t)NP)];
             if (!p->nc) continue;
             mut_t m[MAXM]; int nm = p->nm; memcpy(m, p->m, sizeof m);
@@ -460,6 +533,11 @@ void rh_pt_call_hook(const rh_pt_call *cl)
         }
     }
     put_back();
+    if (g_check && sum_all(cs[1], cr[1], &cn[1]) != ch) {
+        fprintf(g_out, "X %08x %s f%u: the state is not back:", f->va, cl->name, g_frame);
+        for (int i = 0; i < cn[1] && i < 64; i++) if (i >= cn[0] || cs[0][i] != cs[1][i] || cr[0][i][1] != cr[1][i][1]) fprintf(g_out, " %08x..%08x (was ..%08x)", cr[1][i][0], cr[1][i][1], i < cn[0] ? cr[0][i][1] : 0);
+        uint32_t a = 0, k = rh_snap_audit(&a); fprintf(g_out, " %u written pages missed (%08x)\n", k, a); fflush(g_out);
+    }
     rh_snap_free(g_sid);
     __asm__ volatile("fxrstor %0" : : "m"(rh_pt_fi));
     rh_pt_active = 0; free(d);
@@ -474,6 +552,9 @@ void rh_pt_install(const char *file)
     if (!O.headless) rh_fatal("--perturb needs --headless");
     g_out = fopen(p, "w"); if (!g_out) rh_fatal("--perturb: cannot write %s", p);
     load(file);
+    /* guards behind the retail stack and the device region: a copy run wild there would reach the savestates' own memory */
+    if (!VirtualAlloc((void *)(uintptr_t)ST_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS)) rh_log("perturb: no guard above the stack (err %lu)\n", GetLastError());
+    VirtualAlloc((void *)(uintptr_t)RH_DEV_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS);
     P = calloc(MAXP, sizeof *P);
     g_sd = malloc((size_t)(rh_mk1_d - rh_mk0_d) + 1); g_sb = malloc((size_t)(rh_mk1_b - rh_mk0_b) + 1);
     g_main_id = GetCurrentThreadId(); DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE, DUPLICATE_SAME_ACCESS);

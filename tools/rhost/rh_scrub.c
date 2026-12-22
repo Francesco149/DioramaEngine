@@ -540,6 +540,7 @@ static uint8_t *emit_gate_scrub(uint8_t *p)
 #define BCODE_LO 0x5f050000u
 #define BCODE_SZ 0x30000u
 static uint8_t *g_bcode;
+int rh_scrub_code(uint32_t r[2][2]) { r[0][0] = CODE_LO; r[0][1] = CODE_LO + 0x40000u; r[1][0] = BCODE_LO; r[1][1] = BCODE_LO + BCODE_SZ; return g_bcode ? 2 : 1; }   /* rh_perturb.c */
 static uint8_t *scrub_code(const uint8_t *code, size_t n)
 {
     if (!g_bcode) {

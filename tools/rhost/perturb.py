@@ -25,6 +25,7 @@ REG = {"eax": 0, "ecx": 1, "edx": 2, "ebx": 3, "esp": 4, "ebp": 5, "esi": 6, "ed
 FAM = {s: r for r in ("a", "b", "c", "d") for s in (f"e{r}x", f"{r}x", f"{r}l", f"{r}h")}
 FAM.update({s: r for r in ("si", "di", "bp", "sp") for s in ("e" + r, r)})
 FLOADS = {"fld", "fcom", "fcomp", "fadd", "fsub", "fsubr", "fmul", "fdiv", "fdivr"}
+VERDICTS = os.path.join(HERE, "perturb_verdicts.tsv")
 PERTURBED = os.path.join(DATA, "perturbed.tsv")
 
 
@@ -178,7 +179,7 @@ def constant_data(g):
     return [(x, y) for x, y in zip(a, a[1:]) if ref[x] == {"r"}]
 
 
-def dictionary(path, only=None, k=60, states=2, skip=()):
+def dictionary(path, only=None, k=60, states=2, skip=(), check=False):
     """FILE for --perturb → the functions in it"""
     g = blocks.Graph(blocks.read_vas(os.path.join(DATA, "hitblocks.txt")))
     d, by = Dict(g), collections.defaultdict(list)
@@ -188,7 +189,7 @@ def dictionary(path, only=None, k=60, states=2, skip=()):
     out, n = [], []
     for f in sorted(by):
         nm = g.led[f][1] or g.name(f)
-        if only and nm not in only and "%x" % f not in only or f in skip or f not in g.ins:
+        if only and nm not in only and "%x" % f not in only or f in skip or f not in g.ins or nm.startswith("z_"):   # z_: zlib
             continue
         S, C, pool = d.sites(f, sorted(by[f]))
         op = sum(b not in g.H for b in by[f])
@@ -196,6 +197,7 @@ def dictionary(path, only=None, k=60, states=2, skip=()):
         out.append("F %x %x %d %d %d %s" % (f, f + size[f], states + 2 * bool(op), k * (1 + min(op, 9)), st, " ".join(pool)))
         out += S + C
         n.append(f)
+    out += ["X"] * check + ["N 20000018"]                             # errno: the CRT's block of the main thread, the arena's first
     out += ["R %x %x" % r for r in constant_data(g)]
     out += ["O %x" % b for b in g.B if b not in g.H]
     open(path, "w").write("\n".join(out) + "\n")
@@ -207,6 +209,11 @@ def run(a):
     os.chdir(ROOT)
     import farm
     import rhost
+    if a.open:                                                # only the functions that still have an open block
+        g = blocks.Graph(blocks.read_vas(os.path.join(DATA, "hitblocks.txt")))
+        a.only = ",".join(sorted({"%x" % g.fn[b] for b, c in blocks.classes(g).items() if c == "open"}))
+        print(f"{a.only.count(',') + 1} functions with open blocks")
+        del g
     known = rhost.all_scenarios()
     names = [n for x in a.run for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
     dead, skip, res = names, collections.defaultdict(set), []
@@ -219,14 +226,14 @@ def run(a):
             key = frozenset(skip[n])
             p = os.path.join(b, n, "perturb_in.txt")
             if key not in cache:
-                dictionary(p, set(a.only.split(",")) if a.only else None, a.k, a.states, skip[n])
+                dictionary(p, set(a.only.split(",")) if a.only else None, a.k, a.states, skip[n], a.check)
                 cache[key] = p
             else:
                 os.link(cache[key], p)
             aj = os.path.join(b, n, "argv.json")
             import json
             args = json.load(open(aj))
-            args += ["--perturb", f"{rhost.WROOT}\\runs\\{batch}\\{n}\\perturb_in.txt", "--stall-wall", "900000"]
+            args += ["--perturb", f"{rhost.WROOT}\\runs\\{batch}\\{n}\\perturb_in.txt", "--stall-wall", "900000"] + a.extra.split()
             open(aj, "w").write(json.dumps(args))
         res.append(b)
         print(f"batch {b}", flush=True)
@@ -279,6 +286,8 @@ def gather(batches):
                     D.setdefault((int(c[1], 16), c[2], " ".join(re.findall(r"@([0-9a-f]+)", l.split("|")[1]))), n + ": " + l)
                 elif l[0] == "U":
                     U.setdefault((int(c[1], 16), c[2]), l)
+                elif l[0] == "X":
+                    print(f"NOT PUT BACK {n}: {l[2:300]}")
                 elif l[0] == "P":
                     P.add(int(c[1], 16))
     return F, O, D, U, P
@@ -294,8 +303,19 @@ def show(batches):
     print(f"not judged ({len(U)} functions):")
     for (f, n), l in sorted(U.items()):
         print("  " + l[:260])
-    print(f"divergences ({len(D)}):")
+    rules = [l.split("\t") for l in read(VERDICTS) if l and l[0] != "#"]
+    left, by = [], collections.Counter()
     for k, l in sorted(D.items()):
+        v = next((r for r in rules if r[0] in ("*", "%x" % k[0]) and re.search(r[1], l)), None)
+        if v:
+            by[v[0], v[2], v[3]] += 1
+        else:
+            left.append(l)
+    print(f"divergences: {len(D)}, {len(D) - len(left)} with a verdict (perturb_verdicts.tsv):")
+    for (f, c, why), n in by.most_common():
+        print(f"  {n:4d} {f} {c}: {why[:200]}")
+    print(f"open ({len(left)}):")
+    for l in left:
         print("  " + l[:420])
 
 
@@ -305,9 +325,12 @@ def main():
     ap.add_argument("--show", nargs="+")
     ap.add_argument("--add", nargs="+")
     ap.add_argument("--only")
+    ap.add_argument("--open", action="store_true", help="only the functions blocks.py still counts open blocks in")
     ap.add_argument("--k", type=int, default=60)
     ap.add_argument("--states", type=int, default=2)
     ap.add_argument("--frames", type=int)
+    ap.add_argument("--check", action="store_true", help="hash everything tracked before and after each function's attempts (slow)")
+    ap.add_argument("--extra", default="", help="more rhost arguments")
     ap.add_argument("--retry", type=int, default=6)
     ap.add_argument("--limit", type=int, default=3000)
     ap.add_argument("-j", type=int, default=4)
