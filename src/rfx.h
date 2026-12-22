@@ -126,7 +126,11 @@ _Static_assert(__builtin_offsetof(rsky, vd) == 0x164 && __builtin_offsetof(rsky,
 /* the image textures (data\image\*.dds, 643 names from .data 0x55a330, loaded by 0x443f40 into slots 1..; retail
  * .data 0x578060): the sky's faces are 41..46; actor sprites' textures from 368 (retail reads them as 0x578620) */
 #define IMGTEX_SKY 41
+#ifdef DE_GAME_YSF
+#define IMGTEX_ACTOR 424
+#else
 #define IMGTEX_ACTOR 368
+#endif
 #define IMGTEX_POPUP 7
 extern IDirect3DBaseTexture9 **g_imgtex;
 

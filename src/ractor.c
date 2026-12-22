@@ -44,7 +44,17 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
-/* FUN_00428790 (thiscall on the actor's sprite): with flag 0x200 its model (g_models[def->model], if any) — the
+#ifdef DE_GAME_YSF                        /* the tree call inlined, no morph */
+static void draw_tree(rmesh_ctx *m, uint32_t flags)
+{
+    m->morph = NULL;
+    rs_walk_models_culled(m, m->root, flags);
+    rs_mesh_end(m);
+}
+#define rs_draw_tree_morphed(m, flags, mo) draw_tree(m, flags)
+#endif
+
+/* FUN_00428790 / YSF_0040fc40 (Felghana: posed at its own time, from key t0; the lit models are 0x78 and 0x7A) (thiscall on the actor's sprite): with flag 0x200 its model (g_models[def->model], if any) — the
  * frame's uv scroll (+ the sprite's) into every material's c2 when either is non-zero as a dword, the frame's texture
  * over material 0's for the draw, the alpha from quad[0]'s colour byte, posed (0x4e3b80: world = its translation,
  * local = its orientation, time - t0 over floor(t1 - t0) keys), drawn as a morphed tree (model 0xAB: light 4
@@ -85,9 +95,14 @@ void actor_draw(ractor_spr *sp, ractor *a)
         m->alpha = alpha;
         const float span = d->t1 - d->t0;
         const float keys = floor(span);
+#ifdef DE_GAME_YSF
+        anim_pose(m, &world, &local, sp->time, (int32_t)d->t0, (int32_t)keys + 1, 0.0f);
+        if (sp->def->model == 0x78 || sp->def->model == 0x7a) {
+#else
         const float t = sp->time - d->t0;
         anim_pose(m, &world, &local, t, 0, (int32_t)keys, 0.0f);
         if (sp->def->model == 0xab) {
+#endif
             const int32_t ai = (int32_t)((double)sp->angle * 1.0185916423797607);
             float light[4];
             memcpy(light, g_scene->light[4], 16);
@@ -183,13 +198,14 @@ void actor_draw(ractor_spr *sp, ractor *a)
     set_c2(s_zero4);
 }
 
-/* FUN_00429a00: the draw record's callback — the actor's sprite */
+/* FUN_00429a00 / YSF_0040dac0: the draw record's callback — the actor's sprite */
 void actor_draw_cb(drawrec *r, ractor *a)
 {
     (void)r;
     actor_draw(&a->spr, a);
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: its bosses have files of their own */
 /* FUN_0046f900: the first boss's two models (tree flags 0x100, 0x300 with DP3Bump) at its alpha, with c23 = its
  * glow (0x4d8fc0) and / or a flat glow while those are non-zero (NaN counts), both reset to zero afterwards */
 void boss1_draw(drawrec *r, rboss1 *b)
@@ -225,3 +241,4 @@ void boss1_part_draw(drawrec *r, rboss1 *b)
     anim_pose(b->ctx[b->part], &b->xform, &b->world, b->part_t, 0, 22, 0.0f);
     rs_draw_tree_morphed(b->ctx[b->part], 0, NULL);
 }
+#endif

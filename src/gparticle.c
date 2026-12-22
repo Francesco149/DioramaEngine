@@ -21,12 +21,17 @@
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
-#define D8(d, off) (*(const uint8_t *)((d) + (off)))                 /* a definition record's fields */
-#define D16(d, off) (*(const uint16_t *)((d) + (off)))
-#define D32(d, off) (*(const int32_t *)((d) + (off)))
-#define DU32(d, off) (*(const uint32_t *)((d) + (off)))
-#define DF(d, off) (*(const float *)((d) + (off)))
-#define CV(d, i) ((const ptcurve *)((d) + 0x194 + 0x68 * (i)))       /* its curves (gparticle.h PTC_*) */
+#ifdef DE_GAME_YSF                        /* the ids are words: a definition's fields lie 4, 6, 8 bytes further on (Ys VI's offsets in the code) */
+#define DO(off) ((off) >= 0x14 ? (off) + 8 : (off) >= 0x12 ? (off) + 6 : (off) >= 4 ? (off) + 4 : (off))
+#else
+#define DO(off) (off)
+#endif
+#define D8(d, off) (*(const uint8_t *)((d) + DO(off)))               /* a definition record's fields */
+#define D16(d, off) (*(const uint16_t *)((d) + DO(off)))
+#define D32(d, off) (*(const int32_t *)((d) + DO(off)))
+#define DU32(d, off) (*(const uint32_t *)((d) + DO(off)))
+#define DF(d, off) (*(const float *)((d) + DO(off)))
+#define CV(d, i) ((const ptcurve *)((d) + DO(0x194) + 0x68 * (i)))   /* its curves (gparticle.h PTC_*) */
 #define FXM(T, fx, off) (*(T *)((uint8_t *)(fx) + (off)))           /* a GoEffect field by retail offset (geffect.c's) */
 #define PS(par) ((const gpsys *)((par) + 0x160))                     /* a parent GoParticle's system */
 
@@ -43,7 +48,7 @@ static void draw_cb(drawrec *r, uint32_t arg) { actor_draw_cb(r, (ractor *)(uint
 gpstep_refs g_gpstep = { &s_paused, &s_whole, &s_follow, &s_subject, &s_guard, s_down10, s_down1, draw_cb };
 gpstep_calls g_gpstep_calls = { fx_child, fx_child, shadow_put, shadow_put, shadow_decal, shadow_decal };
 
-/* FUN_00426c50 (cdecl; st0): k = (hi − lo) × 0.5; x at or above 0.5 (fcom test ah 1: below or NaN the other way): 1 + k ×
+/* FUN_00426c50 / YSF_0040ce60 (cdecl; st0): k = (hi − lo) × 0.5; x at or above 0.5 (fcom test ah 1: below or NaN the other way): 1 + k ×
  * (x − 0.5); else v = 1 + k × (0.5 − x) and its reciprocal — x itself when v is 0 (fucom test 44h jnp; NaN divides). The
  * constants: .rdata 0x52c64c 0.5f, 0x52dab8 0.5, 0x52c080 1.0 */
 float curve_scale(float x, float lo, float hi)
@@ -55,7 +60,7 @@ float curve_scale(float x, float lo, float hi)
     return xf32(1.0L / v);
 }
 
-/* FUN_00427b90 (cdecl; st0): n ≤ 2 (unsigned): 1 key its value, else k[0].v + (k[1].v − k[0].v) × t; more: the key whose t
+/* FUN_00427b90 / YSF_0040d2d0 (cdecl; st0): n ≤ 2 (unsigned): 1 key its value, else k[0].v + (k[1].v − k[0].v) × t; more: the key whose t
  * is the last at or below t by bisection over [0, n − 1) (fcomp test 41h jne: at or below, NaN too, moves lo), u = (t −
  * its t) × its inv, its v + (the next v − its v) × u (lo past n − 2 — never — the last v) */
 float ptcurve_at(const ptcurve *c, float t)
@@ -78,7 +83,7 @@ float ptcurve_at(const ptcurve *c, float t)
     return xf32((long double)v + ((long double)c->k[lo + 1].v - v) * u);
 }
 
-/* FUN_00427540 (cdecl; EAX): m = a's alpha × b's as unit floats (rsprite.h g_u8f, .rdata 0x5373d0), 1 + m's float bits << 9
+/* FUN_00427540 (cdecl; EAX; Felghana: inlined at 0x40f7b0): m = a's alpha × b's as unit floats (rsprite.h g_u8f, .rdata 0x5373d0), 1 + m's float bits << 9
  * (−(bits >> 30) saturating from 2.0) as the alpha byte over a's low 24 bits */
 uint32_t rgba_alpha_mul(uint32_t a, uint32_t b)
 {
@@ -129,7 +134,8 @@ static void to_parent(const gpsys *s, float *v)
     vec3_normalize(v, v);
 }
 
-/* FUN_0042a760 (thiscall on p + 0x160, retn 4). Whole = unpaused (0x577d07) on a whole sub-step (0x578c01). None left: dead
+/* FUN_0042a760 / YSF_0040dae0 (thiscall on p + 0x160, retn 4; Felghana: a definition's +0x3D bit 0x10 leaves the effect's transform out, the
+ * culling is the respawning particles' (flag 0x800) alone). Whole = unpaused (0x577d07) on a whole sub-step (0x578c01). None left: dead
  * (whole). Held: a whole step counts it down, else nothing. A whole step: left − 1; its effect stopping (+0x194) with
  * definition +0x88D bit 1: dying (fade_rate from the effect's +0x190, else 6, unless set); dying: the hit record freed to
  * its side's pool (0x427240's copy), fade + fade_rate — none (rate 0, past 255: fade 255) left. Then by definition flags
@@ -299,7 +305,12 @@ void particle_step(gpsys *s, void *po)
         M._42 = xf32((long double)s->pos[1] + M._42);
         M._43 = xf32((long double)s->pos[2] + M._43);
         const uint8_t fw = s->follow;
-        if (!fw || D8(s->def, 0x8c1)) D3DXMatrixMultiply(&M, &M, FXM(const D3DXMATRIX *, s->owner, 0x160));
+        if (!fw || D8(s->def, 0x8c1)) {
+#ifdef DE_GAME_YSF
+            if (!(D8(s->def, 0x35) & 0x10))                             /* 0x40e99a */
+#endif
+            D3DXMatrixMultiply(&M, &M, FXM(const D3DXMATRIX *, s->owner, 0x160));
+        }
         else if (s->parent) {
             const uint8_t *par = s->parent;
             if (!PS(par)->left) {
@@ -487,6 +498,9 @@ end:
     if (!*g->follow) return;
     d = s->def;
     const float *at0 = (const float *)(p + 0x90);                      /* its transform's translation */
+#ifdef DE_GAME_YSF
+    if (!(D16(d, 0) & 0x800)) goto shown;                              /* 0x40f55a */
+#endif
     if (D8(d, 0x10)) {
         if (s->stop) {
             if (rs_frustum_sphere(at0, DF(d, 0xc))) {                   /* 0x427720 */
@@ -498,6 +512,9 @@ end:
         else s->cull_wait = 8;
     } else if (s->parent) s->stop = PS(s->parent)->stop;
     if (s->stop) return;
+#ifdef DE_GAME_YSF
+shown:
+#endif
     if (D16(d, 0) & 0x400) {
         if (!s->owner->alive) s->left = 0;
         return;

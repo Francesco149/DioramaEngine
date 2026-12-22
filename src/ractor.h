@@ -9,6 +9,23 @@
 #include "rmesh.h"
 #include "rstate.h"
 
+#ifdef DE_GAME_YSF
+typedef struct ractor_def {               /* the same, the ids words: later by 4, 6, 8 bytes (gparticle.c DO) */
+    uint16_t flags;                       /* +0 */
+    uint8_t unk_002[6];
+    uint32_t mode;                        /* +8 */
+    uint8_t unk_00c[0xc];
+    uint8_t model;                        /* +0x18 g_models; 0x78, 0x7A: lit from its own angle */
+    uint8_t unk_019[7];
+    float t0, t1;                         /* +0x20 */
+    uint8_t unk_028[0x20];
+    uint32_t ntex;                        /* +0x48 */
+    int32_t tex[16];                      /* +0x4c */
+    float frame[16][4];                   /* +0x8c */
+    uint8_t unk_18c[0x76c];
+    uint32_t strip;                       /* +0x8f8 */
+} ractor_def;
+#else
 typedef struct ractor_def {               /* an actor sprite's definition (loaded by 0x42a760) */
     uint16_t flags;                       /* +0 0x200 a model; else drawn when & 7: 8 a strip, 0x100 camera-facing,
                                                  else a quad in the world */
@@ -26,11 +43,16 @@ typedef struct ractor_def {               /* an actor sprite's definition (loade
     uint8_t unk_184[0x76c];
     uint32_t strip;                       /* +0x8f0 a strip's segments n: 2n + 2 vertices */
 } ractor_def;
+#endif
 
 typedef struct ractor_ref {               /* an actor sprite's reference frame */
     uint8_t unk_000[0x16c];
     float scale;                          /* +0x16c a camera-facing quad's size factor */
+#ifdef DE_GAME_YSF
+    uint8_t unk_170[0x54];                /* origin +0x1c4 */
+#else
     uint8_t unk_170[0x50];
+#endif
     float origin[3];                      /* +0x1c0 subtracted from the actor's position */
 } ractor_ref;
 
@@ -64,9 +86,14 @@ typedef struct ractor {                   /* an actor (the draw record's argumen
 } ractor;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(ractor_def, model) == 0x18 && __builtin_offsetof(ractor_def, frame) == 0x8c &&
+               __builtin_offsetof(ractor_def, strip) == 0x8f8 && __builtin_offsetof(ractor_ref, origin) == 0x1c4, "ysf ractor_def");
+#else
 _Static_assert(__builtin_offsetof(ractor_def, model) == 0x12 && __builtin_offsetof(ractor_def, frame) == 0x84 &&
                __builtin_offsetof(ractor_def, strip) == 0x8f0, "ractor_def");
 _Static_assert(__builtin_offsetof(ractor_ref, origin) == 0x1c0, "ractor_ref");
+#endif
 _Static_assert(__builtin_offsetof(ractor_spr, frame) == 0x1a && __builtin_offsetof(ractor_spr, rot) == 0x5c &&
                __builtin_offsetof(ractor_spr, quad) == 0x78, "ractor_spr");
 _Static_assert(__builtin_offsetof(ractor, spr) == 0x160, "ractor");

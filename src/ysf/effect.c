@@ -3,6 +3,7 @@
 #include "gdata.h"
 #include "ghit.h"
 #include "gobj.h"
+#include "gsound.h"
 #include "gupdate.h"
 #include "sysapi.h"
 #include "ysf/gstats.h"
@@ -232,3 +233,36 @@ void yfx_attach_v(void *fx, const void *m, const float *pos, const float *rot, c
 { yfx_attach(fx, m, pos, rot, scale, (uint8_t)d); }
 uint8_t yfx_attach_m(struct geffect *fx, const void *parent, const float *at, const float *rot, const float *scale, uint8_t attach)
 { return yfx_attach(fx, parent, at, rot, scale, attach); }
+
+/* YSF_0040fab0 (ECX the system, EAX its particle, one argument, retn 4): Ys VI's particle_hit_start (gmisc2.c). With `a`, or the definition's
+ * +0x894 2 (0: nothing, 0): the system dying, its effect ending at its fade rate; 1. Then the definition's effect (word +0x16), unless its
+ * +0x14 >= 2 and the system is culled: a sound by the owner's id; the effect at the particle, turned as the system (id 0x13B: not turned) */
+int32_t yparticle_hit(gpsys *s, void *p, int32_t a)
+{
+    int32_t started = 0;
+    if (!a) {
+        const uint8_t m = s->def[0x894];
+        if (!m) return 0;
+        if (m == 2) a = 1;
+    }
+    if (a) {
+        s->dying = 1;
+        F(uint8_t, s->owner, 0x194) = 1;
+        F(int32_t, s->owner, 0x190) = s->fade_rate;
+        started = 1;
+    }
+    if (!F(const int16_t, s->def, 0x16)) return started;
+    if (s->def[0x14] >= 2 && s->stop) return started;
+    const float *at = &F(const float, p, 0x90);
+    const uint16_t own = F(uint16_t, F(void *, p, 0x160), 0x198);
+    const int32_t se = own == 0x13f ? 0x15d : own == 0xf7 || own == 0x85 ? 0x123 : own == 0x3d || own == 0x3c ? 0x188 : 0;
+    if (se) gs_play_at(se, at);
+    float rot[3];
+    memcpy(rot, s->rot, 12);
+    const int16_t id = F(const int16_t, s->def, 0x16);
+    if (id == 0x13b) rot[0] = rot[1] = rot[2] = 0.0f;                   /* .rdata 0x5582d4, 0x5582d8 */
+    const float one[3] = { 1.0f, 1.0f, 1.0f };
+    uint8_t *fx = (uint8_t *)s->owner;
+    fx_spawn(id, at, rot, one, fx[0x19a] == 9, fx[0x197], fx + 0xd4, 0.0f, 1.0f, 0, 0, -1);
+    return started;
+}

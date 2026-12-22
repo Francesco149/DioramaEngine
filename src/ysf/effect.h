@@ -32,6 +32,7 @@ gobj *ygobase_del(gobj *o, int32_t f);    /* YSF_0040ce20 */
 void yeffect_dtor(void *fx);              /* YSF_00411760 */
 void *yeffect_del(void *fx, int32_t f);   /* YSF_00411740 */
 uint8_t yfx_attach(void *fx, const void *parent, const float *at, const float *rot, const float *scale, uint8_t attach);   /* YSF_004119f0 */
+int32_t yparticle_hit(gpsys *s, void *p, int32_t a);     /* YSF_0040fab0 */
 void yfx_end_owned(const void *m);        /* YSF_00411d00 */
 /* for the makers inlined elsewhere (gstate.c, gstats.c, motion.c), with their pointers' types */
 void *yfx_alloc(void);
