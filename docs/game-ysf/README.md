@@ -1,7 +1,7 @@
 # docs/game-ysf — play guide, Ys: The Oath in Felghana (XSEED Steam, `ysf_win_dx9.exe`)
 
 For driver agents that see only numbers (map id, position, HP, flags). NOT engine RE. Guide facts are **leads until seen in
-state** (tag `[RD]` when verified, `[RD-no]` when refuted). Nothing here has been verified in a running game.
+state** (tag `[RD]` when verified, `[RD-no]` when refuted). Verified so far: legs 1-3 (below); the other guide files are unverified.
 
 | file | what |
 |---|---|
@@ -46,3 +46,35 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Difficulty at New Game: Very Easy, Easy, Normal (default target here), Hard, Nightmare; Inferno after a clear.
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
+
+## Handover (2026-12-22): where the next leg starts
+Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS): `leg-01` → `leg-02` → `leg-03`, chained by `end:`.
+| leg | ends with |
+|---|---|
+| leg-01 | New Game (Normal) → Ricardo's request, sword tempered, saves No.01 / No.02 at the bridge |
+| leg-02 | quarry 1, Dewey's key, Dularn 1, Ignis Bracelet, Lv 7, save No.03 (map 55) |
+| leg-03 | tempering, quarry depths, Ruby, Edgar (save No.04, map 65), Ellefale, save **No.05** (map 36): Lv 8, HP 100, EXP 8551, gold 437, Raval 0, Moonstar Statue |
+
+**Next: leg-04** (`walkthrough.md` leg 4). `rd new R --ed ysf --from end:leg-03`, then `ld R 4` (title → Load → row 4).
+Lochus (map 31), Elena (29), church (30, Bishop Nikolas → Ruins Key), Edgar's house (27) → 36 → 43 → 44 → 38 (gate). Long Sword 800 /
+Chain Mail 650: not affordable yet. Never attempted. Side scenarios still to file: `menus`, `save-load`, `quit-menu`, `game-over`.
+
+## Driving [RD]
+`. tools/drive/ysf.sh` (adv, tk, ex, to, pk, sv, ld, armory, temper, here; comments there). `tools/drive/ysf_items.py R` = inventory.
+- Farm runs need the reference's glyphs (`$DIORAMA_EPHE/glyphs/ysf.glyphs`; `rd` passes them; `rd gate` refuses `glyph_miss` ≠ 0). Close a
+  filed leg with `DE_ED=ysf python3 tools/rhost/rhost.py corpus --check --target farm --only NAME`.
+- Maps (`rd map R names`): 20 inn, 24 armory, 34 Redmont, 36 town road (bridge monument (34, -22)), 43 branch 1, 47 before quarry,
+  37 quarry road, 53-56 quarry 1-2..storehouse, 58-64 quarry 1-7..1-13, 65 save + Edgar, 67 Ellefale.
+- Town → quarry: `to R 36 43 47 37 53 54 58 59 60 61 62 63 64 65` (`FIGHT=8; GX=(--magic --tries 5)`); from 24, `34` first.
+- Town → armory: `armory R` (`rd go exit 0` finds no path). `rd go` reaches every other exit on this route, drops included.
+- Adonis: talk, `pk R 2`, then `Z Z` per upgrade (`temper R Z Z D Z Z …`); leave: X, X, dialog row 3, Z. Cynthia's rows: Talk / Buy
+  Equipment / Buy Items / Leave.
+- Ricardo's event: Elena, Gardner (map 36), Paul (37), Father Pierre + Sister Nell (church), then walk to (-8, 28) in town.
+- Map 64: at (-9, 16) face +z, C, jump, C (candles); Ruby chest at (-3, y10, 12), Z. The Ruby is not among the item counts.
+- Magic (Ignis + Ruby): a C press shoots at once (300 of 3000 MP); C held ≥ ~150 frames adds a charged shot on release (~25 boss HP, no
+  further MP). Jumping works while charging.
+- `rd fight R --volley 0 14 --max 1900 --tries 30` beat Ellefale (arena 0, 14; boss at (0, 22), 400 HP in object pool 2; attacks about
+  every 96 frames for 11 HP at that build, dodged by timed jumps). Won within 3000 frames at Lv 7, HP 94.
+- `rd look` replays on a real device: ~90 s at 9 k frames, 3-7 min at 30 k on a loaded farm. Read state instead.
+- Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
+- Gap: `rd load-slot` needs names missing from `vars-ysf.json` (use `ld`).

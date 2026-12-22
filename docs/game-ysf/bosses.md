@@ -30,6 +30,7 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Arced flame / slash: jump. Later he teleports after the volley: chase and punish.
 
 ## 2 Ellefale `S_2099`
+- [RD] Normal: 400 HP. Beaten at Lv 7 (sword Max, shield / armor tempered, Ruby) by charged shots from the arena's far end (`README.md` §Driving).
 - Sword useless [A]. Keep distance, fire (charged if Ruby).
 - Her horizontal arm swing → jump (late, or she re-aims). Vertical → sidestep.
 - Below 50 % (~200 dmg [G]): homing wind ball (run past), lightning (close in, jump back as it strikes) / blue lasers (jump).
