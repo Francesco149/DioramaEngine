@@ -966,3 +966,9 @@ frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
 ## 91. Felghana: the Ogg refill, a failed Lock
 
 `0x52a450`: when the buffer's second Lock fails too, the stream is silenced and stopped, but `busy` (+0x2e) stays 1 and the half is not marked refilled.
+
+## 92. Felghana: a decal of size 0 is scaled by stack garbage
+
+`0x416d60` (shadow_decal) computes the context's 0.5 / size only when size ≠ 0 (Ys VI's `0x431990` always divides: inf); at 0 the field keeps what lay on the
+stack, `0x415fa0` multiplies u, v by it and drops triangles by their sign. Seen in leg-06, frames 12906–19666: colour 0x0000001e, alpha 0, so the player sees nothing; the
+D3D stream and the triangle list's bytes differ. Every run zeroes the dead stack at the entry (`dead_stack`, `base.json`): the port writes 0 there.

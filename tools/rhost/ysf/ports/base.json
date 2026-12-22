@@ -29,6 +29,7 @@
   "0x545c18": "0x56b630"
  },
  "dead_stack": {
-  "0x424050": "map_exits_load: the RegionEntry template on its frame, the name's tail never written, copied into every exit (Ys VI: 0x4402c0, scrubbed at 0x4917f9)"
+  "0x424050": "map_exits_load: the RegionEntry template on its frame, the name's tail never written, copied into every exit (Ys VI: 0x4402c0, scrubbed at 0x4917f9)",
+  "0x416d60": "shadow_decal: size 0 leaves the context's 0.5 / size (ebp-0x24) unwritten; the callback 0x415fa0 scales u, v by it and culls on them (quirk 92)"
  }
 }
