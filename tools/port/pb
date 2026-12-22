@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 os.environ["DE_ED"] = "ysf"
+os.environ["RHOST_TARGET"] = "farm"      # a stale stored profile is replayed by rhost.py on its default target: the Windows box
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "rhost", "ysf"), os.path.join(ROOT, "tools", "rhost"), os.path.join(ROOT, "tools", "farm"), os.path.join(ROOT, "tools", "xgame")]
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 EXE = os.path.join(ROOT, "build", "rhost-ysf", "rhost.exe")
