@@ -15,6 +15,8 @@
   "rs_bind_shader": {"va": "0x517870", "args": ["ecx"], "ret": "void"},
   "rs_set_stream": {"va": "0x5178c0", "args": ["ecx", "eax", "edi"], "ret": "void", "not_args": {"edi": "the stride, pushed at 0x5178d0 into SetStreamSource (0x5178e5)"}},
   "rs_flush": {"va": "0x517db0", "args": [], "ret": "al"},
+  "rs_resolve": {"va": "0x52ae50", "args": []},
+  "rs_resolve_flush": {"va": "0x52af00", "args": []},
   "rs_upload_camera": {"va": "0x420cb0", "args": [], "ret": "void"},
   "rs_upload_camera2": {"va": "0x4f2ef0", "args": [], "ret": "void"},
   "draw_sort_depth": {"va": "0x5179f0", "args": ["s0", "s1"]},
@@ -23,10 +25,12 @@
   "draw_alloc_n": {"va": "0x517bd0", "args": [], "nstk": 1, "call": "Y_RET(void *, draw_alloc_n(11, 3, 0x34, (int32_t *)f->a[0]))", "note": "retail's is the one use"}
  },
  "gates": {
-  "g_rflush_calls.resolve": {"site": "0x517dd6", "in": "0x517db0", "off": "0x41c", "to": "0x52ae50", "args": []},
+  "g_rflush_calls.draw_cb2": {"site": "0x52b2b9", "in": "0x52af00", "off": "0x2c", "to": "arg0", "args": ["-", "s0", "s1"]},
   "g_rflush_calls.draw_cb": {"site": "0x51815e", "in": "0x517db0", "off": "0x41c", "to": "arg0", "args": ["-", "s0", "s1"]}
  },
  "calls": {
+  "0x52b33b": "0x420b40, the vertex ring's put (24 bytes each): lock, copy, unlock in place",
+  "0x52b07b": "0x4c3a50, the index ring's put: lock, copy, unlock in draw_tris",
   "0x517f77": "the index buffer's Lock: D3D", "0x518332": "the vertex buffer's Lock: D3D",
   "0x517c60": "SetRenderTarget: D3D (the device's +0x94)",
   "0x517caa": "SetRenderTarget: D3D (the device's +0x94)",
@@ -36,7 +40,7 @@
  "tables": {"0x56a030": "0x57c774"},
  "binds": {
   "g_drawlayers": "0x5bda78",
-  "g_rflush_calls.draw_cb2": "own",
+  "g_rflush_calls.resolve": "port:rs_resolve",
   "g_pacer_cfg": "0x57c774",
   "g_pacer": "0x5b89d0",
   "g_pacer_on_lag": "port:pacer_lag_reset",

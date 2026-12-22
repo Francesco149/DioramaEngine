@@ -307,14 +307,13 @@ uint8_t rs_flush(void)
     return 1;
 }
 
-#ifndef DE_GAME_YSF   /* Felghana: the resolve pass (0x52ae50 / 0x52af00) with its own area */
 /* FUN_004dd5a0 / FUN_004dd690: the sorts of more than one record (depth-first 0x4dd4d0 / batch-first 0x4dd5c0) */
 void draw_sort_depth_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_depth(recs, n); }
 void draw_sort_batch_n(drawrec **recs, int32_t n) { if (n > 1) draw_sort_batch(recs, n); }
 
-/* FUN_004f1330: the resolve pass's flush — layers 0..11 again, as rs_flush walks them, while the scene's resolve flag
+/* FUN_004f1330 / YSF_0052af00: the resolve pass's flush — layers 0..11 again, as rs_flush walks them, while the scene's resolve flag
  * (0x5e634c) stays set: read after a layer's records are gathered (clear: the pass ends there, no layer-5 lists) and before
- * each record (clear: the layer ends); quads through 0x428720; after layer 5 the scene's 10 triangle lists: shader DT_L,
+ * each record (clear: the layer ends); quads through 0x428720; after layer 5 the scene's 10 (Felghana 11) triangle lists: shader DT_L,
  * then VB 1 with shader pair 17 (0x4dad00) and, with the _sN family, list 0 on DT_S and list 9 on DT_L */
 void rs_resolve_flush(void)
 {
@@ -349,7 +348,7 @@ void rs_resolve_flush(void)
             rs_upload_camera2();
             rs_bind_shader(rs_vs_for(RS_VS_DT_L));
             d3dvbuf *vb = rs_bind_vb_tris_vs17();
-            for (uint32_t e = 0; e < 10; e++) {
+            for (uint32_t e = 0; e < RQ_LISTS; e++) {
                 if (g_scene->alt_lights) {
                     if (e == 0) rs_bind_shader(rs_vs_for(RS_VS_DT_S));
                     else if (e == 9) rs_bind_shader(rs_vs_for(RS_VS_DT_L));
@@ -371,7 +370,7 @@ void rs_resolve_flush(void)
     }
 }
 
-/* FUN_004f17f0: the resolve pass — the resolve target / depth (0x5e2790 / 0x5e2798), the batches' target state 1, a clear
+/* FUN_004f17f0 / YSF_0052ae50: the resolve pass — the resolve target / depth (0x5e2790 / 0x5e2798), the batches' target state 1, a clear
  * (depth only), the config's MultiSampleType (0x5da348) 1 for the pass, then the targets back by the saved state
  * (0x4dd840) and the type as it was */
 void rs_resolve(void)
@@ -388,4 +387,3 @@ void rs_resolve(void)
     rs_rt_restore();
     g_rd->cfg.msaa_type = ms;
 }
-#endif
