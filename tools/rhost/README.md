@@ -68,6 +68,10 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
                                              close box / Alt+F4: the run ends as retail quits), sizemove, setcursor-client, … (rhost.c kPost)
 {"user": {"name": "山田ソフト表", "acp": 932}}  the Windows user name (the known folder <game>\appdata\<name>, GetUserNameA)
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
+{"frame": 1500, "poke": "579c2c=2"}          after frame 1500's Present retail's dword at that VA is set: a state the play did not
+                                             make, as {"save_patch"} mid-play (579c2c: the difficulty). Say so in the scenario's comment
+{"running": "window"}                        the game is running already: 0x40a530 finds its window ("iconic": minimized → restored) or
+                                             only its mutex ("mutex") and quits
 {"msgbox": 2}                                what MessageBoxA answers (default 1 = IDOK, 2 = IDCANCEL: the close asked while inactive)
 {"numlock": 1}                               NumLock is on at the start (default off; DIK 0x45 toggles it): a numpad digit
                                              (Shift up) then posts WM_KEYDOWN VK_NUMPADn → 0x407690's keybd_events, which turn

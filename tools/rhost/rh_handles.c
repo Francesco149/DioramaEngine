@@ -96,7 +96,7 @@ static HANDLE WINAPI h_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRI
 static HANDLE WINAPI h_CreateThread(LPSECURITY_ATTRIBUTES sa, SIZE_T st, LPTHREAD_START_ROUTINE fn, LPVOID arg, DWORD fl, LPDWORD tid)
 { return fake_of(p_CreateThread(sa, st, fn, arg, fl, tid)); }
 static HANDLE WINAPI h_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
-{ HANDLE h = fake_of(p_CreateMutexA(sa, own, name)); SetLastError(0); return h; }
+{ HANDLE r = p_CreateMutexA(sa, own, name); const DWORD e = GetLastError(); HANDLE h = fake_of(r); SetLastError(e); return h; }
 static BOOL WINAPI h_ReleaseMutex(HANDLE h) { return ReleaseMutex(real_of(h)); }
 /* a NAMED mapping is session-global: parallel runs (-j N) would share retail's "ys6_win_share" (the screenshot's hand-off
  * to config.exe, 0x430410) — each run gets its own (the name + the process id); the last share is kept for rh_config_shot */

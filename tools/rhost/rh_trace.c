@@ -28,6 +28,10 @@
  *   {"frame": N, "post": NAME}         after frame N's Present the window gets a message a player's window handling sends:
  *                                      alt-enter, maximize, restore, close, sizemove, … (rhost.c kPost); one per line,
  *                                      several lines may share a frame
+ *   {"frame": N, "poke": "VA=V"}         after frame N's Present retail's dword at VA (hex) = V (decimal or 0x..): a state the
+ *                                      play did not make (as {"save_patch"}, mid-play: a map entered on another difficulty)
+ *   {"running": "window"}              another instance of the game runs: its window is found ("iconic": minimized), or only
+ *                                      its mutex ("mutex")
  *   {"msgbox": 2}                      what a MessageBoxA answers (default 1 = IDOK; 2 = IDCANCEL)
  *   {"numlock": 1}                     NumLock is on at the start (default off; DIK_NUMLOCK 0x45 toggles it): a numpad digit's
  *                                      press then reaches the window procedure as WM_KEYDOWN VK_NUMPADn (rh_dinput.c)
@@ -42,6 +46,8 @@ static entry_t *g_e; static int g_n, g_cap, g_cur;
 static uint8_t g_none[256];
 typedef struct { uint32_t frame; rh_padstate s; } pentry_t;
 static pentry_t *g_pe; static int g_pn, g_pcap, g_pcur;
+static char g_running[8];
+const char *rh_trace_running(void) { return g_running; }
 static int g_numlock_on, g_msgbox = 1 /* IDOK */;
 int rh_trace_msgbox(void) { return g_msgbox; }
 int rh_trace_numlock(void) { return g_numlock_on; }
@@ -49,6 +55,8 @@ static rh_padcfg g_pcfg; static int g_has_pad;
 typedef struct { uint32_t frame, n; } lentry_t;
 static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
 static lentry_t *g_be; static int g_bn, g_bcap, g_bcur;
+typedef struct { uint32_t frame, va, v; } kentry_t;
+static kentry_t *g_ke; static int g_kn, g_kcap, g_kcur;
 static lentry_t *g_po; static int g_pon, g_pocap, g_pocur;   /* n = the post's number */
 typedef struct { uint32_t frame; rh_mouse m; } mentry_t;
 static mentry_t *g_me; static int g_mn, g_mcap, g_mcur;
@@ -146,6 +154,8 @@ void rh_trace_init(void)
         char *p = line; while (*p == ' ' || *p == '\t') p++;
         if (*p != '{') continue;
         const char *ob, *oe;
+        const char *rn = strstr(p, "\"running\"");
+        if (rn && !strstr(p, "\"frame\"") && sscanf(rn + 9, " : \"%7[a-z]\"", g_running) != 1) rh_fatal("trace line %d: running wants \"window\", \"iconic\" or \"mutex\"", ln);
         if (!strstr(p, "\"frame\"") && strstr(p, "\"msgbox\"")) g_msgbox = (int)jint(p, p + strlen(p), "msgbox", 1, ln);
         if (!strstr(p, "\"frame\"") && strstr(p, "\"numlock\"")) g_numlock_on = jint(p, p + strlen(p), "numlock", 0, ln) != 0;
         if (!strstr(p, "\"frame\"") && jobj(p, "gamepad", &ob, &oe)) {
@@ -210,6 +220,16 @@ void rh_trace_init(void)
             if (g_pon && frame < g_po[g_pon - 1].frame) rh_fatal("trace line %d: post frame %u goes backwards", ln, frame);
             if (g_pon == g_pocap) { g_pocap = g_pocap ? g_pocap * 2 : 8; g_po = realloc(g_po, g_pocap * sizeof *g_po); }
             g_po[g_pon].frame = frame; g_po[g_pon].n = (uint32_t)rh_post_known(nm); g_pon++;
+        }
+        const char *pk = strstr(p, "\"poke\"");
+        if (fr && pk) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0), va = 0;
+            char vs[24] = "";
+            if (sscanf(pk + 6, " : \"%x=%23[0-9a-fxA-F-]\"", &va, vs) != 2 || va < 0x557000u || va >= 0x5e8940u || (va & 3))
+                rh_fatal("trace line %d: poke wants \"VA=V\" (a dword of retail's .data)", ln);
+            if (g_kn && frame < g_ke[g_kn - 1].frame) rh_fatal("trace line %d: poke frame %u goes backwards", ln, frame);
+            if (g_kn == g_kcap) { g_kcap = g_kcap ? g_kcap * 2 : 8; g_ke = realloc(g_ke, g_kcap * sizeof *g_ke); }
+            g_ke[g_kn].frame = frame; g_ke[g_kn].va = va; g_ke[g_kn].v = (uint32_t)strtol(vs, NULL, 0); g_kn++;
         }
         const char *bl = strstr(p, "\"blur\"");
         if (fr && bl) {
@@ -283,6 +303,15 @@ uint32_t rh_trace_blur(uint32_t frame)
     while (g_bcur < g_bn && g_be[g_bcur].frame < frame) g_bcur++;
     if (g_bcur < g_bn && g_be[g_bcur].frame == frame) return g_be[g_bcur++].n;
     return 0;
+}
+/* the pokes due after frame `frame`'s Present, written */
+void rh_trace_pokes(uint32_t frame)
+{
+    while (g_kcur < g_kn && g_ke[g_kcur].frame < frame) g_kcur++;
+    for (; g_kcur < g_kn && g_ke[g_kcur].frame == frame; g_kcur++) {
+        rh_log("poke: %08x %d -> %d at frame %u\n", g_ke[g_kcur].va, (int)G32(g_ke[g_kcur].va), (int)g_ke[g_kcur].v, frame);
+        G32(g_ke[g_kcur].va) = g_ke[g_kcur].v;
+    }
 }
 int rh_trace_post(uint32_t frame)
 {

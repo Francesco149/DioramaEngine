@@ -102,7 +102,9 @@ void rh_finish(const char *why);   /* end the run now: hash, dumps, RESULT, Exit
 void rh_post_keydown(int vk, int scan);   /* a numpad digit's / F1's press → WM_KEYDOWN to the game window */
 int rh_trace_numlock(void);                /* the trace's {"numlock": 1} header (0: NumLock off) */
 int rh_post_known(const char *name);       /* a {"post": NAME}'s number, −1 */
+const char *rh_trace_running(void);        /* {"running": "window" | "iconic" | "mutex"}: another instance; "" = none */
 int rh_trace_msgbox(void);                 /* what MessageBoxA answers: {"msgbox": N}, default IDOK */
+void rh_trace_pokes(uint32_t frame);       /* the trace's {"poke"} lines due after that frame's Present */
 int rh_trace_post(uint32_t frame);         /* the next post due after that frame's Present, −1 */
 void rh_post_snapshot_keyup(void);   /* the trace's Print Screen release → WM_KEYUP VK_SNAPSHOT to the game window */
 int rh_config_shot(void);            /* rh_handles.c: `config.exe -s` emulated (the screenshot's PNG writer) */

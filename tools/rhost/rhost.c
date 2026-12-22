@@ -346,7 +346,13 @@ static int WINAPI my_MultiByteToWideChar(UINT cp, DWORD fl, LPCCH m, int nm, LPW
 /* single-instance: an unnamed mutex, and FindWindowA never finds another instance (parallel
  * runs and a human playing the real game must not collide) */
 static HANDLE WINAPI my_CreateMutexA(LPSECURITY_ATTRIBUTES sa, BOOL own, LPCSTR name)
-{ (void)name; HANDLE h = CreateMutexA(sa, own, NULL); SetLastError(0); return h; }
+{
+    HANDLE h = CreateMutexA(sa, own, NULL);
+    const int dup = name && !strcmp(name, "MutexYs6Game") && !strcmp(rh_trace_running(), "mutex");
+    if (dup) rh_log("CreateMutexA(%s): owned already\n", name);
+    SetLastError(dup ? ERROR_ALREADY_EXISTS : 0);
+    return h;
+}
 /* --sstp-host: the SSTP host's mutex "sakura" exists (SSTP's detection 0x4ba200 and its send 0x4ba240 find it; the handle: a
  * fresh unnamed event, only ever closed); else every named mutex is absent */
 static HANDLE WINAPI my_OpenMutexA(DWORD a, BOOL i, LPCSTR n)
@@ -355,7 +361,15 @@ static HANDLE WINAPI my_OpenMutexA(DWORD a, BOOL i, LPCSTR n)
     if (O.sstp_host && n && !strcmp(n, "sakura")) { rh_log("OpenMutexA(sakura): the virtual SSTP host (frame %u)\n", g_frame); return CreateEventA(NULL, TRUE, FALSE, NULL); }
     SetLastError(ERROR_FILE_NOT_FOUND); return NULL;
 }
-static HWND WINAPI my_FindWindowA(LPCSTR c, LPCSTR t) { (void)c; (void)t; return NULL; }
+#define OTHER_GAME ((HWND)(uintptr_t)0x7ffe)   /* the running game's window ({"running"}): no real window has this handle */
+static HWND WINAPI my_FindWindowA(LPCSTR c, LPCSTR t)
+{
+    (void)t;
+    const char *how = rh_trace_running();
+    if (HIWORD((uintptr_t)c) && !strcmp(c, "Falcom") && (!strcmp(how, "window") || !strcmp(how, "iconic"))) { rh_log("FindWindowA(Falcom): a running game\n"); return OTHER_GAME; }
+    return NULL;
+}
+static BOOL WINAPI my_IsIconic(HWND w) { return w == OTHER_GAME ? !strcmp(rh_trace_running(), "iconic") : IsIconic(w); }
 /* what retail sends out of the process (the error report's MessageBoxA, a refused process start, the SSTP request): appended
  * to <rundir>\outbox\<name> — rhost.py fetches the dir, its hashes are a scenario's "outbox" (expected.json) */
 void rh_outbox(const char *name, const void *data, size_t n)
@@ -739,6 +753,7 @@ static BOOL WINAPI my_MoveWindow(HWND hw, int x, int y, int w, int h, BOOL rp)
 { if (O.quiet) { x = -8000; y = -8000; } return MoveWindow(hw, x, y, w, h, rp); }
 static BOOL WINAPI my_ShowWindow(HWND hw, int cmd)
 {
+    if (hw == OTHER_GAME) { rh_log("ShowWindow(the running game, %d)\n", cmd); return TRUE; }
     BOOL r = ShowWindow(hw, O.quiet && cmd != SW_HIDE ? SW_SHOWNOACTIVATE : cmd);
     if (cmd != SW_HIDE) maybe_activate(hw);
     return r;
@@ -946,6 +961,7 @@ static void on_present(void)
         uint32_t k = rh_trace_blur(g_frame - 1);   /* "after frame N's Present": g_frame is N + 1 here */
         if (k) { g_blur_left = k; g_blurred = 1; post_activate(0); }
         for (int i; (i = rh_trace_post(g_frame - 1)) >= 0; ) post_named(i);
+        rh_trace_pokes(g_frame - 1);
     }   /* --serve: the command loop latches each frame's keys */
     rh_thread_frame();
     if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
@@ -1376,6 +1392,7 @@ int main(int argc, char **argv)
     iat_override("OpenMutexA", my_OpenMutexA);
     if (O.sstp_host) sstp_host_install();
     iat_override("FindWindowA", my_FindWindowA);
+    iat_try("IsIconic", my_IsIconic);
     if (!O.live) iat_override("WaitMessage", my_WaitMessage);
     iat_override("MessageBoxA", my_MessageBoxA);
     iat_override("RegOpenKeyExA", my_RegOpenKeyExA);
