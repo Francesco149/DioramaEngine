@@ -7,8 +7,10 @@ Inputs: src/*.c|h (FUN_<va> citations = ported retail functions; PORT-DEBT(tag, 
 tools/rhost/rh_hooks.c (which ported functions have an rhost hook = in-game evidence), the IDA
 export functions_ida.tsv (names, sizes, FLIRT-library flag; $DIORAMA_EPHE/decompiled-ida/dx9 —
 optional: without it sizes are carried over from the previous ledger), docs/FRONT.md.
-Outputs: docs/STATUS.md, docs/port-ledger.md, docs/port-debt.md. --check exits 3 if stale.
+Felghana: YSF_<va> citations + tools/rhost/ysf/ports/*.json (the rows of the bench).
+Outputs: docs/STATUS.md, docs/port-ledger.md, docs/port-ledger-ysf.md, docs/port-debt.md. --check exits 3 if stale.
 """
+import json
 import os
 import re
 import sys
@@ -18,6 +20,7 @@ SRC = os.path.join(ROOT, "src")
 DOCS = os.path.join(ROOT, "docs")
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 IDA = os.path.join(os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida")), "dx9", "functions_ida.tsv")
+YSF = re.compile(r"\bYSF_([0-9a-fA-F]{8})\b")       # Felghana's function (docs/plans/felghana.md): port-ledger-ysf.md
 FUN = re.compile(r"\bFUN_([0-9a-fA-F]{8})\b")
 DEBT = re.compile(r"PORT-DEBT\(([\w-]+),\s*([\w-]+),\s*([^)]*)\)\s*:?\s*([^\n]*?)\s*(?:\*/.*)?$")
 KINDS = ("stub", "simplified", "hardcode", "scaffold")
@@ -81,10 +84,51 @@ def ida_table():
     return rows
 
 
-def prev_sizes():
+def ysf_ledger():
+    """Felghana's page and its line in STATUS.md"""
+    cited = {}
+    for p in src_files():
+        for va in YSF.findall(open(p, encoding="utf-8", errors="replace").read()):
+            cited.setdefault(int(va, 16), set()).add(os.path.relpath(p, ROOT))
+    rows = {}
+    d = os.path.join(ROOT, "tools", "rhost", "ysf", "ports")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith(".json"):
+            for name, r in json.load(open(os.path.join(d, f), encoding="utf-8")).get("functions", {}).items():
+                rows[int(r["va"], 16)] = (name, f[:-5])
+    info, total = {}, None
+    p = IDA.replace(os.sep + "dx9" + os.sep, os.sep + "ysf" + os.sep)
+    if os.path.exists(p):
+        for l in open(p, encoding="utf-8"):
+            c = l.rstrip("\n").split("\t")
+            if c[0] != "va":
+                info[int(c[0], 16)] = (c[2], int(c[1]), c[3] == "1")
+        game = [r for r in info.values() if not r[2]]
+        total = (len(game), sum(r[1] for r in game))
+    else:
+        info, total = prev_sizes("port-ledger-ysf.md")
+    total = total or (0, 0)
+    get = lambda va: info.get(va, ("?", 0, False))
+    g = [va for va in cited if not get(va)[2]]
+    lib = [va for va in cited if get(va)[2]]
+    size = sum(get(va)[1] for va in g)
+    share = f"{100.0 * size / max(1, total[1]):.2f}%"
+    page = ["# Port ledger — Felghana", "", "> **DERIVED** by `tools/gen_port_ledger.py` (pre-commit hook) — do not edit.", "",
+            "Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its line in `tools/rhost/ysf/ports/<module>.json`", "(`tools/port/pb shadow <module>` is the evidence run).", "",
+            f"<!-- game: {total[0]} functions, {total[1]} bytes -->",
+            f"**{len(g)} game functions / {size:,} bytes** cited, of {total[0]:,} non-library functions / {total[1]:,} bytes ({share} of bytes); + {len(lib)} library functions; {len(set(rows) & set(cited))} with a row.", "",
+            "| VA | IDA name | bytes | kind | row | port source |", "|---|---|---|---|---|---|"]
+    for va in sorted(cited):
+        n, z, l = get(va)
+        page.append(f"| `0x{va:06x}` | `{n}` | {z} | {'lib' if l else 'game'} | {f'`{rows[va][1]}`: `{rows[va][0]}`' if va in rows else ''} | {', '.join(sorted(cited[va]))} |")
+    line = f"- Felghana: **{len(g)} game functions** cited ({size:,} of {total[1]:,} game bytes, {share}), {len(set(rows) & set(cited))} with a row in the bench — `docs/port-ledger-ysf.md`."
+    return "\n".join(page) + "\n", line
+
+
+def prev_sizes(page="port-ledger.md"):
     """carry name/size over from the previous ledger when the IDA export is absent (CI)"""
     out, total = {}, None
-    p = os.path.join(DOCS, "port-ledger.md")
+    p = os.path.join(DOCS, page)
     if os.path.exists(p):
         for l in open(p, encoding="utf-8"):
             m = re.match(r"\| `0x([0-9a-f]{6,8})` \| `([^`]*)` \| (\d+) \| (game|lib) \|", l)
@@ -170,14 +214,16 @@ def render():
         debt += ["", open(notes, encoding="utf-8").read().rstrip("\n")]
     front = open(os.path.join(DOCS, "FRONT.md"), encoding="utf-8").read()
     m = re.search(r"<!-- FRONT:BEGIN -->\n(.*?)<!-- FRONT:END -->", front, re.S)
+    ysf_page, ysf_line = ysf_ledger()
     status = ["# Status", "", "> **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from",
               "> `docs/FRONT.md`. Do not edit.", "",
               f"- Port: **{len(grows)} game functions** cited ({pbytes:,} of {total[1]:,} game bytes, "
               f"{100.0 * pbytes / max(1, total[1]):.2f}%) + {len(lrows)} library (CRT) functions ({lbytes:,} B), "
               f"{sum(1 for r in rows if r[3])} with an rhost hook — `docs/port-ledger.md`.",
+              ysf_line,
               f"- PORT-DEBT: **{len(debts)}** open — `docs/port-debt.md`.", "", "## Current front", "",
               (m.group(1).strip() if m else "(see docs/FRONT.md)")]
-    return {"port-ledger.md": "\n".join(ledger) + "\n", "port-debt.md": "\n".join(debt) + "\n", "STATUS.md": "\n".join(status) + "\n"}
+    return {"port-ledger.md": "\n".join(ledger) + "\n", "port-ledger-ysf.md": ysf_page, "port-debt.md": "\n".join(debt) + "\n", "STATUS.md": "\n".join(status) + "\n"}
 
 
 def main():

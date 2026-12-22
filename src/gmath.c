@@ -4,7 +4,7 @@
 #include "crtm.h"
 #include "rtext.h"
 
-/* FUN_004c6460: move *v toward target by step (up while below it, else down), stopping on it; 1 when *v
+/* FUN_004c6460 / YSF_00509ec0: move *v toward target by step (up while below it, else down), stopping on it; 1 when *v
  * is (now) the target. NaN anywhere: down, and not reached. */
 uint8_t approach(float *v, float target, float step)
 {
@@ -22,7 +22,7 @@ uint8_t approach(float *v, float target, float step)
     return 1;
 }
 
-/* FUN_004e2e10: 1 / sqrt(x) (the CRT's fsqrt at the caller's precision, stored; the quotient stored), 0 when the root
+/* FUN_004e2e10 / YSF_0051f650: 1 / sqrt(x) (the CRT's fsqrt at the caller's precision, stored; the quotient stored), 0 when the root
  * is 0 (NaN: NaN). __CIsqrt 0x4fd1d0 (start_5 0x4fd1ed) reports two inputs through _startOneArgErrorHandling 0x50bc17 →
  * _87except 0x51e77f → errno EDOM 33 (0x50f0a7): below 0 (a negative finite or −inf; not −0: type 1, the indefinite
  * tbyte 0x56cfb0 = what fsqrt makes) and a NaN (the float load quiets it: 0x50bc8c type 7, which _87except turns into
@@ -38,7 +38,7 @@ float inv_sqrt(float x)
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
 
-/* FUN_004e5650: with a = 1 / (1 − t), b = 1 / t (stored), t², t³ (stored): t·a + (t²·((3 − 2a) − b) + ((a − 2) + b)·t³) */
+/* FUN_004e5650 / YSF_00523740: with a = 1 / (1 − t), b = 1 / t (stored), t², t³ (stored): t·a + (t²·((3 − 2a) − b) + ((a − 2) + b)·t³) */
 float ease(float t)
 {
     const long double T = t;
@@ -51,7 +51,7 @@ float ease(float t)
     return f32(T * a + ((long double)t2 * B + A * t3));
 }
 
-/* FUN_004393e0: 0 at or below 0, 1 at or above 1, else ease(t) (NaN: ease) */
+/* FUN_004393e0 / YSF_0041f430: 0 at or below 0, 1 at or above 1, else ease(t) (NaN: ease) */
 float ease01(float t)
 {
     if (t <= 0.0f) return 0.0f;
@@ -85,7 +85,7 @@ int box_test_rot(const float *p, const float *box, float ang)
     return box_test(q, box);
 }
 
-/* FUN_004c64d0: each axis to the box (above the max: the max; below the min: the min; NaN kept); 1 if any moved */
+/* FUN_004c64d0 / YSF_00509fd0: each axis to the box (above the max: the max; below the min: the min; NaN kept); 1 if any moved */
 uint8_t box_clamp(float *out, const float *p, const float *box)
 {
     uint8_t moved = 0;
@@ -116,7 +116,7 @@ uint8_t box_clamp_rot(float *out, const float *p, const float *box, float ang)
 #define PI_F 0x1.921fb6p+1                /* .rdata 0x5311f8: (double)(float)π (−: 0x531698) */
 #define TWO_PI_F 0x1.921fb6p+2            /* .rdata 0x52c0a0: (double)(float)2π */
 
-/* FUN_004e5b30: above 2π (ordered) fmod 2π, a float; below 0 the same plus 2π, a float; else (NaN too) unchanged */
+/* FUN_004e5b30 / YSF_00523c20: above 2π (ordered) fmod 2π, a float; below 0 the same plus 2π, a float; else (NaN too) unchanged */
 float ang_wrap(float x)
 {
     if (x > TWO_PI_F) return f32(crt_fmod(x, TWO_PI_F));               /* fcom 2π, x: test ah 5, jp */
@@ -127,7 +127,7 @@ float ang_wrap(float x)
     return x;
 }
 
-/* FUN_004e5b90: wrap(b) − wrap(a) (a float), then below −π + 2π, above π (or NaN) − 2π, a float */
+/* FUN_004e5b90 / YSF_00523970: wrap(b) − wrap(a) (a float), then below −π + 2π, above π (or NaN) − 2π, a float */
 float ang_delta(float a, float b)
 {
     const float wb = ang_wrap(b);
@@ -140,7 +140,7 @@ float ang_delta(float a, float b)
     return f32(r);
 }
 
-/* FUN_0046f570: from π up (ordered): fmod(x + π, 2π) − π; below −π: fmod(x − π, 2π) + π — each step a float; else (NaN
+/* FUN_0046f570 / YSF_00480900: from π up (ordered): fmod(x + π, 2π) − π; below −π: fmod(x − π, 2π) + π — each step a float; else (NaN
  * too) unchanged */
 float ang_norm(float x)
 {

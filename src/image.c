@@ -5,7 +5,7 @@
 static int32_t sub(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
 static void add(int32_t *a, int32_t d) { *a = (int32_t)((uint32_t)*a + (uint32_t)d); }
 
-/* FUN_004c2120 */
+/* FUN_004c2120 / YSF_00508d70 */
 int rect_clip(const int32_t *clip, int32_t *w, int32_t *h, int32_t *rect, int32_t *acc)
 {
     if (clip) {
@@ -30,7 +30,7 @@ int rect_clip(const int32_t *clip, int32_t *w, int32_t *h, int32_t *rect, int32_
 static inline void st32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); }
 static inline void st16(uint8_t *p, uint16_t v) { memcpy(p, &v, 2); }
 
-/* FUN_004c24c0 */
+/* FUN_004c24c0 / YSF_00508e80 */
 void img32_clear(rimage *m, const int32_t *rect)
 {
     int32_t l = 0, t = 0, r = m->w, b = m->h;
@@ -41,7 +41,7 @@ void img32_clear(rimage *m, const int32_t *rect)
     for (int32_t y = h; y > 0; y--, p += m->pitch) memset(p, 0, 4 * (size_t)w);
 }
 
-/* FUN_004c4750 */
+/* FUN_004c4750 / YSF_00509080 */
 void img16_clear(rimage *m, const int32_t *rect)
 {
     int32_t l = 0, t = 0, r = m->w, b = m->h;
@@ -52,7 +52,7 @@ void img16_clear(rimage *m, const int32_t *rect)
     for (int32_t y = h; y > 0; y--, p += m->pitch) memset(p, 0, 2 * (size_t)w);
 }
 
-/* FUN_00401960. A run header's bit 15: n & 0xFFF palette indices (pixels = the palette's ARGB); else bit 14:
+/* FUN_00401960 / YSF_00401900. A run header's bit 15: n & 0xFFF palette indices (pixels = the palette's ARGB); else bit 14:
  * n & 0xFFF (alpha, index) pairs — the palette colour with its alpha ANDed by (alpha << 24 | 0xFFFFFF); else n
  * (14 bits) pixels left as they are. */
 const uint8_t *img32_rle(rimage *m, const uint32_t *pal, const uint8_t *s)
@@ -90,7 +90,7 @@ const uint8_t *img32_rle(rimage *m, const uint32_t *pal, const uint8_t *s)
     return s;
 }
 
-/* FUN_00401ab0: the same runs into 16-bit pixels — the palette's low words (A4R4G4B4 after the load's conversion);
+/* FUN_00401ab0 / YSF_00401a50: the same runs into 16-bit pixels — the palette's low words (A4R4G4B4 after the load's conversion);
  * literal pairs stored as one dword (pal[second] << 16) + pal[first]; an alpha pair keeps the alpha byte's high
  * nibble over the palette's low 12 bits */
 const uint8_t *img16_rle(rimage *m, const uint32_t *pal, const uint8_t *s)

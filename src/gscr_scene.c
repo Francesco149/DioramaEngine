@@ -56,7 +56,7 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 static const float s_one3[3] = { 1.0f, 1.0f, 1.0f };   /* .rdata 0x537380 */
 #define DEG2RAD 0x1.1df46a0000000p-6      /* .rdata 0x52c010 (double)0.0174533f */
 
-/* FUN_004c3640: '/' → '\' outside the game's SJIS pairs (0x569930; a lead byte's successor skipped) */
+/* FUN_004c3640 / YSF_00508a20: '/' → '\' outside the game's SJIS pairs (0x569930; a lead byte's successor skipped) */
 void path_slashes(char *s)
 {
     unsigned char *p = (unsigned char *)s;

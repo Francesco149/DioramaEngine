@@ -29,7 +29,7 @@ if [ -f tools/gen_port_ledger.py ]; then
     if ! run python3 tools/gen_port_ledger.py >"$log" 2>&1; then
         echo "pre-commit: port-ledger generation failed:" >&2; cat "$log" >&2; exit 1
     fi
-    git add docs/STATUS.md docs/port-ledger.md docs/port-debt.md 2>/dev/null || true
+    git add docs/STATUS.md docs/port-ledger.md docs/port-ledger-ysf.md docs/port-debt.md 2>/dev/null || true
 fi
 
 staged="$(git diff --cached --name-only)"

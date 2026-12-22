@@ -24,7 +24,7 @@ static uint32_t twist(uint32_t hi, uint32_t lo, uint32_t far)
     return far ^ (y >> 1) ^ ((lo & 1u) ? MATRIX : 0u);
 }
 
-/* FUN_0040c550 (unrolled ×6 in retail): regenerate all N words, idx = 0 */
+/* FUN_0040c550 / YSF_00405640 (unrolled ×6 in retail): regenerate all N words, idx = 0 */
 void crandom_reload(crandom *r)
 {
     uint32_t *mt = r->mt;
@@ -50,13 +50,13 @@ uint32_t crandom_next(crandom *r)
     return temper(r->mt[r->idx++]);
 }
 
-/* FUN_00429050 */
+/* FUN_00429050 / YSF_004058e0 */
 uint32_t random_u32(void) { return crandom_next(g_crandom); }
 
 /* FUN_0040cfa0: retail skips the last tempering step, which leaves the top 17 bits alone */
 uint32_t random_u15(void) { return crandom_next(g_crandom) >> 17; }
 
-/* FUN_004dee40: advance n & 0x3FF draws (retail passes timeGetTime(), truncated to 16 bits) */
+/* FUN_004dee40 / YSF_0050a390: advance n & 0x3FF draws (retail passes timeGetTime(), truncated to 16 bits) */
 void random_discard(uint32_t n)
 {
     crandom *r = g_crandom;
@@ -76,7 +76,7 @@ float random_f(void)
     return r;
 }
 
-/* FUN_00429130 (cdecl; st0, a float): a + random_f() × (b − a) — the difference and the product each a float */
+/* FUN_00429130 / YSF_00405960 (cdecl; st0, a float): a + random_f() × (b − a) — the difference and the product each a float */
 float random_range(float a, float b)
 {
     const long double r = random_f();

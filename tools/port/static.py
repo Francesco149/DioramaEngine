@@ -206,9 +206,21 @@ def ysf_text(path):
     return "\n".join(out)
 
 
+_cites = []
+
+
+def cites():
+    if not _cites:
+        for d, _, fs in os.walk(SRC):
+            _cites.extend(open(os.path.join(d, f), encoding="utf-8").read() for f in fs if f.endswith((".c", ".h")))
+    return _cites
+
+
 def check_fn(f, m, facts, err, note):
     t = facts.get(f.va)
     say = lambda s: err(f"{m.name}: {f.name} 0x{f.va:x}: {s}")
+    if not any(f"YSF_{f.va:08x}" in text for text in cites()):
+        say(f"src/ does not cite YSF_{f.va:08x} (in the function's leading comment, beside its FUN_…: the ledger counts it from there)")
     if not t:
         return say(f"no function starts there (inside 0x{inside(facts, f.va) or 0:x})")
     after = min((v for v in facts if v > f.va), default=f.va + 16)

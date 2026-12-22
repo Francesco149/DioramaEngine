@@ -15,7 +15,7 @@ gcpu_calls g_gcpu_calls = {
     cpu_cpuid, cpu_cpuid, cpu_cpuid,
 };
 
-/* FUN_004ecdf0: CPUID present ⇔ EFLAGS.ID (bit 21) can be flipped. Retail's exact sequence — it does NOT restore EFLAGS:
+/* FUN_004ecdf0 / YSF_00527090: CPUID present ⇔ EFLAGS.ID (bit 21) can be flipped. Retail's exact sequence — it does NOT restore EFLAGS:
  * the thread leaves with ID toggled. var_4 = 1, cleared when the flags read back unchanged; AL = var_4 & 1. */
 uint8_t cpu_has_cpuid(void)
 {
@@ -43,7 +43,7 @@ static void hw_cpuid(uint32_t leaf, uint32_t out[4])
 }
 gcpu_hw g_gcpu_hw = { hw_cpuid };
 
-/* FUN_004ece20 (cdecl): `mov eax,[ebp+0Ch]; cpuid` — ECX is whatever the caller left (every leaf retail asks ignores it),
+/* FUN_004ece20 / YSF_005270c0 (cdecl): `mov eax,[ebp+0Ch]; cpuid` — ECX is whatever the caller left (every leaf retail asks ignores it),
  * then EAX, EBX, ECX, EDX stored to out[0..3]; EAX returned. Retail saves only EDI: its callers lose EBX (none uses it). */
 int32_t cpu_cpuid(uint32_t out[4], uint32_t leaf)
 {
@@ -56,7 +56,7 @@ int32_t cpu_cpuid(uint32_t out[4], uint32_t leaf)
     return (int32_t)r[0];
 }
 
-/* MSVC's inlined strcmp (FUN_004ecea0 ×3, FUN_004ed520 ×1): the vendor block (+0x98, its terminator +0xa4 never written)
+/* MSVC's inlined strcmp (FUN_004ecea0 / YSF_005273a0 ×3, FUN_004ed520 / YSF_00527a20 ×1): the vendor block (+0x98, its terminator +0xa4 never written)
  * against a literal, two bytes a step; only == 0 is tested. */
 static int vendor_is(const char *lit)
 {
@@ -188,7 +188,7 @@ void cpu_brand(void)
     } while (c != 0);
 }
 
-/* FUN_004ed790: CPU detection. −1 without CPUID; 0 (nothing else written) when leaf 0's max leaf is 0. Leaf 1: signature
+/* FUN_004ed790 / YSF_005270e0: CPU detection. −1 without CPUID; 0 (nothing else written) when leaf 0's max leaf is 0. Leaf 1: signature
  * fields, brand index, features (EDX); GetSystemInfo's processor count (with HTT: divided by the logical count, idiv — a
  * 0 logical count faults as retail's); leaf 0x80000000: max extended leaf, and — retail's slip — ITS EDX as the extended
  * features (0x80000001 is never asked). Then the flag bytes, the caches 0x4ecea0, the brand 0x4ed520. */

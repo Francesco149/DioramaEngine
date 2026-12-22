@@ -170,7 +170,7 @@ zinf_edges g_zinf_edges = {
 enum { I_METHOD, I_FLAG, I_DICT4, I_DICT3, I_DICT2, I_DICT1, I_DICT0, I_BLOCKS, I_CHECK4, I_CHECK3, I_CHECK2, I_CHECK1,
        I_DONE, I_BAD };
 
-/* FUN_004f2900: inflateReset — totals and msg cleared, METHOD (BLOCKS when nowrap), the blocks reset */
+/* FUN_004f2900 / YSF_0052c510: inflateReset — totals and msg cleared, METHOD (BLOCKS when nowrap), the blocks reset */
 int32_t zi_inflateReset(zi_stream *z)
 {
     if (z == NULL || z->state == NULL) return ZI_STREAM_ERROR;
@@ -181,7 +181,7 @@ int32_t zi_inflateReset(zi_stream *z)
     return ZI_OK;
 }
 
-/* FUN_004f2940: inflateEnd — the blocks state freed, then the internal state */
+/* FUN_004f2940 / YSF_0052c550: inflateEnd — the blocks state freed, then the internal state */
 int32_t zi_inflateEnd(zi_stream *z)
 {
     if (z == NULL || z->state == NULL || z->zfree == NULL) return ZI_STREAM_ERROR;
@@ -191,7 +191,7 @@ int32_t zi_inflateEnd(zi_stream *z)
     return ZI_OK;
 }
 
-/* FUN_004f2990: inflateInit2_ — version[0] == '1' (0x56ac08 "1.1.4") and stream_size 56 or Z_VERSION_ERROR; msg
+/* FUN_004f2990 / YSF_0052c5a0: inflateInit2_ — version[0] == '1' (0x56ac08 "1.1.4") and stream_size 56 or Z_VERSION_ERROR; msg
  * cleared, NULL zalloc / zfree → zcalloc / zcfree (opaque cleared with zalloc only); w < 0 = nowrap; 8..15 */
 int32_t zi_inflateInit2_(zi_stream *z, int32_t w, const char *version, int32_t stream_size)
 {
@@ -228,7 +228,7 @@ int32_t zi_inflateInit2_(zi_stream *z, int32_t w, const char *version, int32_t s
     return ZI_OK;
 }
 
-/* FUN_004f2a90: inflateInit_ = inflateInit2_(z, 15, …) (0x4f2aa1, depth 0x10) */
+/* FUN_004f2a90 / YSF_0052c6a0: inflateInit_ = inflateInit2_(z, 15, …) (0x4f2aa1, depth 0x10) */
 int32_t zi_inflateInit_(zi_stream *z, const char *version, int32_t stream_size)
 {
     return E.init2(z, 15, version, stream_size);
@@ -237,7 +237,7 @@ int32_t zi_inflateInit_(zi_stream *z, const char *version, int32_t stream_size)
 #define NEEDBYTE { if (z->avail_in == 0) return r; r = f; }
 #define NEXTBYTE (z->avail_in--, z->total_in++, *z->next_in++)
 
-/* FUN_004f2ab0: inflate — the zlib header, the blocks, the adler32 trailer; f == Z_FINISH turns progress into
+/* FUN_004f2ab0 / YSF_0052c6c0: inflate — the zlib header, the blocks, the adler32 trailer; f == Z_FINISH turns progress into
  * Z_BUF_ERROR (retail: setnz / dec / and 0xFFFFFFFB) */
 int32_t zi_inflate(zi_stream *z, int32_t f)
 {
@@ -379,7 +379,7 @@ int32_t zi_inflate(zi_stream *z, int32_t f)
 
 enum { B_TYPE, B_LENS, B_STORED, B_TABLE, B_BTREE, B_DTREE, B_CODES, B_DRY, B_DONE, B_BAD };
 
-/* FUN_004f2fe0: inflate_blocks_reset — *c = check; the BTREE / DTREE blens or the CODES state freed; TYPE, empty bit
+/* FUN_004f2fe0 / YSF_0052ca70: inflate_blocks_reset — *c = check; the BTREE / DTREE blens or the CODES state freed; TYPE, empty bit
  * buffer, read = write = window; check = checkfn(0, NULL, 0) (→ z->adler) */
 void zi_blocks_reset(zi_blocks *s, zi_stream *z, uint32_t *c)
 {
@@ -393,7 +393,7 @@ void zi_blocks_reset(zi_blocks *s, zi_stream *z, uint32_t *c)
     if (s->checkfn != NULL) z->adler = s->check = g_zinf_calls.c_reset(s->checkfn, 0, NULL, 0);
 }
 
-/* FUN_004f3060: inflate_blocks_new — the state (64), the hufts (8 × 1440), the window (w); each failure frees what
+/* FUN_004f3060 / YSF_0052caf0: inflate_blocks_new — the state (64), the hufts (8 × 1440), the window (w); each failure frees what
  * came before (no window: hufts, then s) */
 zi_blocks *zi_blocks_new(zi_stream *z, zi_check_fn c, uint32_t w)
 {
@@ -415,7 +415,7 @@ zi_blocks *zi_blocks_new(zi_stream *z, zi_check_fn c, uint32_t w)
     return s;
 }
 
-/* FUN_004f3100: inflate_blocks — block headers, stored blocks, the dynamic tables; CODES hands off to inflate_codes.
+/* FUN_004f3100 / YSF_0052cb90: inflate_blocks — block headers, stored blocks, the dynamic tables; CODES hands off to inflate_codes.
  * Every exit = LEAVE (bits, input, write pointer stored, then inflate_flush) */
 int32_t zi_inflate_blocks(zi_blocks *s, zi_stream *z, int32_t r)
 {
@@ -612,7 +612,7 @@ int32_t zi_inflate_blocks(zi_blocks *s, zi_stream *z, int32_t r)
     }
 }
 
-/* FUN_004f3d30: inflate_blocks_free — reset, then window, hufts, the state */
+/* FUN_004f3d30 / YSF_0052d7c0: inflate_blocks_free — reset, then window, hufts, the state */
 int32_t zi_blocks_free(zi_blocks *s, zi_stream *z)
 {
     E.bfree_breset(s, z, NULL);                                /* 0x4f3d3f (depth 0x18) */
@@ -622,7 +622,7 @@ int32_t zi_blocks_free(zi_blocks *s, zi_stream *z)
     return ZI_OK;
 }
 
-/* FUN_004f3dc0: adler32 (BASE 65521, NMAX 5552, 16-byte unrolled); NULL buf → 1 */
+/* FUN_004f3dc0 / YSF_0052d800: adler32 (BASE 65521, NMAX 5552, 16-byte unrolled); NULL buf → 1 */
 uint32_t zi_adler32(uint32_t adler, const uint8_t *buf, uint32_t len)
 {
     uint32_t s1 = adler & 0xffff, s2 = (adler >> 16) & 0xffff;
@@ -646,13 +646,13 @@ uint32_t zi_adler32(uint32_t adler, const uint8_t *buf, uint32_t len)
     return (s2 << 16) | s1;
 }
 
-/* FUN_004f3f10: zcalloc — calloc(items, size) (opaque unused) */
+/* FUN_004f3f10 / YSF_0052d920: zcalloc — calloc(items, size) (opaque unused) */
 void *zi_zcalloc(void *opaque, uint32_t items, uint32_t size)
 {
     return g_zinf_calls.crt_calloc(items, size);
 }
 
-/* FUN_004f3f30: zcfree */
+/* FUN_004f3f30 / YSF_0052d940: zcfree */
 void zi_zcfree(void *opaque, void *p)
 {
     g_zinf_calls.crt_free(p);
@@ -662,7 +662,7 @@ void zi_zcfree(void *opaque, void *p)
 
 enum { C_START, C_LEN, C_LENEXT, C_DIST, C_DISTEXT, C_COPY, C_LIT, C_WASH, C_END, C_BADCODE };
 
-/* FUN_004f3f40: inflate_codes_new — calloc(1, 28): START, the bits and trees */
+/* FUN_004f3f40 / YSF_0052d950: inflate_codes_new — calloc(1, 28): START, the bits and trees */
 zi_codes *zi_codes_new(uint32_t bl, uint32_t bd, zi_huft *tl, zi_huft *td, zi_stream *z)
 {
     zi_codes *c = (zi_codes *)ZALLOC(a_codes, z, 1, sizeof(zi_codes));   /* (1, 28) */
@@ -676,7 +676,7 @@ zi_codes *zi_codes_new(uint32_t bl, uint32_t bd, zi_huft *tl, zi_huft *td, zi_st
     return c;
 }
 
-/* FUN_004f3f80: inflate_codes — literal / length / distance decode with the window copy; inflate_fast whenever
+/* FUN_004f3f80 / YSF_0052d990: inflate_codes — literal / length / distance decode with the window copy; inflate_fast whenever
  * m >= 258 and n >= 10 at START */
 int32_t zi_inflate_codes(zi_blocks *s, zi_stream *z, int32_t r)
 {
@@ -808,7 +808,7 @@ int32_t zi_inflate_codes(zi_blocks *s, zi_stream *z, int32_t r)
     }
 }
 
-/* FUN_004f4650: inflate_codes_free */
+/* FUN_004f4650 / YSF_0052e060: inflate_codes_free */
 void zi_codes_free(zi_codes *c, zi_stream *z)
 {
     ZFREE(f_codes, z, c);
@@ -816,7 +816,7 @@ void zi_codes_free(zi_codes *c, zi_stream *z)
 
 /* ===== inftrees.c ===== */
 
-/* FUN_004f4670: inflate_trees_bits — the code-length code (19 symbols, all simple) into hp */
+/* FUN_004f4670 / YSF_0052e080: inflate_trees_bits — the code-length code (19 symbols, all simple) into hp */
 int32_t zi_trees_bits(uint32_t *c, uint32_t *bb, zi_huft **tb, zi_huft *hp, zi_stream *z)
 {
     int32_t r;
@@ -837,7 +837,7 @@ int32_t zi_trees_bits(uint32_t *c, uint32_t *bb, zi_huft **tb, zi_huft *hp, zi_s
     return r;
 }
 
-/* FUN_004f4720: huft_build — the decoding tables for code lengths b[0..n-1] (s simple values, then bases d / extra
+/* FUN_004f4720 / YSF_0052e130: huft_build — the decoding tables for code lengths b[0..n-1] (s simple values, then bases d / extra
  * bits e), into hp from *hn on (at most 1440 entries: else Z_DATA_ERROR); Z_BUF_ERROR for an incomplete code (unless
  * the longest is 1 bit). The table entry r is a local copied whole into each slot: its two pad bytes and (until the
  * first value) its base are never set — retail's stale stack (NOTES.md §huft pad); the port: 0 */
@@ -951,7 +951,7 @@ int32_t zi_huft_build(const uint32_t *b, uint32_t n, uint32_t s, const uint32_t 
     return y != 0 && g != 1 ? ZI_BUF_ERROR : ZI_OK;
 }
 
-/* FUN_004f4bd0: inflate_trees_dynamic — literal/length then distance tables into hp (work area calloc(288, 4)) */
+/* FUN_004f4bd0 / YSF_0052e5e0: inflate_trees_dynamic — literal/length then distance tables into hp (work area calloc(288, 4)) */
 int32_t zi_trees_dynamic(uint32_t nl, uint32_t nd, uint32_t *c, uint32_t *bl, uint32_t *bd, zi_huft **tl,
                          zi_huft **td, zi_huft *hp, zi_stream *z)
 {
@@ -988,7 +988,7 @@ int32_t zi_trees_dynamic(uint32_t nl, uint32_t nd, uint32_t *c, uint32_t *bl, ui
     return ZI_OK;
 }
 
-/* FUN_004f4d30: inflate_trees_fixed — retail's .data tables (no z argument in retail's build: 4 pushed) */
+/* FUN_004f4d30 / YSF_0052e740: inflate_trees_fixed — retail's .data tables (no z argument in retail's build: 4 pushed) */
 int32_t zi_trees_fixed(uint32_t *bl, uint32_t *bd, zi_huft **tl, zi_huft **td)
 {
     *bl = *g_zinf.fixed_bl;
@@ -1000,7 +1000,7 @@ int32_t zi_trees_fixed(uint32_t *bl, uint32_t *bd, zi_huft **tl, zi_huft **td)
 
 /* ===== infutil.c ===== */
 
-/* FUN_004f4d60: inflate_flush — window bytes read..write (or ..end, then from the window's start) to next_out, the
+/* FUN_004f4d60 / YSF_0052e770: inflate_flush — window bytes read..write (or ..end, then from the window's start) to next_out, the
  * check over each part; Z_BUF_ERROR → Z_OK when anything moved */
 int32_t zi_flush(zi_blocks *s, zi_stream *z, int32_t r)
 {
@@ -1038,7 +1038,7 @@ int32_t zi_flush(zi_blocks *s, zi_stream *z, int32_t r)
 #define GRABBITS(j) { while (k < (j)) { b |= ((uint32_t)NEXTBYTE) << k; k += 8; } }
 #define UNGRAB { cc = z->avail_in - n; cc = (k >> 3) < cc ? k >> 3 : cc; n += cc; p -= cc; k -= cc << 3; }
 
-/* FUN_004f4e90: inflate_fast — the decode loop while m >= 258 and n >= 10 (no input / output checks inside); unused
+/* FUN_004f4e90 / YSF_0052e8a0: inflate_fast — the decode loop while m >= 258 and n >= 10 (no input / output checks inside); unused
  * whole bytes handed back (UNGRAB) on every exit */
 int32_t zi_fast(uint32_t bl, uint32_t bd, zi_huft *tl, zi_huft *td, zi_blocks *s, zi_stream *z)
 {
