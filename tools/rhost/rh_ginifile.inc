@@ -221,18 +221,18 @@ typedef struct { uint8_t t; uint16_t d; } cf_site;
 #define R8(x) R4(x), R4(x)
 #define R34(x) R8(x), R8(x), R8(x), R8(x), R2(x)
 static const cf_site GB_CFG[] = {
-    { CF_SEL, 0x58 }, R7(((cf_site){ CF_BYTE, 0x60 })), { CF_BYTE, 0x60 }, R4(((cf_site){ CF_STR, 0x68 })),
-    { CF_SEL, 0x5c }, R3(((cf_site){ CF_BYTE, 0x64 })), { CF_SEL, 0x60 }, R3(((cf_site){ CF_BYTE, 0x68 })),
-    { CF_SEL, 0x64 }, R4(((cf_site){ CF_BYTE, 0x6c })),
+    { CF_SEL, 0x58 }, R7(((cf_site){ CF_BYTE, 0x5c })), { CF_BYTE, 0x5c }, R4(((cf_site){ CF_STR, 0x64 })),
+    { CF_SEL, 0x58 }, R3(((cf_site){ CF_BYTE, 0x5c })), { CF_SEL, 0x58 }, R3(((cf_site){ CF_BYTE, 0x5c })),
+    { CF_SEL, 0x58 }, R4(((cf_site){ CF_BYTE, 0x5c })),
 };
 static const cf_site GE_CFG[] = {
-    { CF_SEL, 0x3b8 }, R3(((cf_site){ CF_INT, 0x3c0 })), R5(((cf_site){ CF_BYTE, 0x3c0 })),
-    { CF_SEL, 0x3bc }, R4(((cf_site){ CF_INT, 0x3c4 })), R2(((cf_site){ CF_BYTE, 0x3c4 })), R5(((cf_site){ CF_INT, 0x3c4 })),
-    R7(((cf_site){ CF_BYTE, 0x3c4 })), { CF_GUID, 0x3c4 }, { CF_BYTE, 0x3c4 }, { CF_FLT, 0x3c4 }, R6(((cf_site){ CF_BYTE, 0x3c4 })),
-    { CF_SEL, 0x3c0 }, R8(((cf_site){ CF_INT, 0x3c8 })),
-    { CF_SEL, 0x3c4 }, R2(((cf_site){ CF_BYTE, 0x3cc })), { CF_INT, 0x3cc }, R34(((cf_site){ CF_STR, 0x3dc })),
-    { CF_INT, 0x3d4 }, R3(((cf_site){ CF_FLT, 0x3d4 })), { CF_INT, 0x3d4 },
-    { CF_SEL, 0x3d0 }, { CF_BYTE, 0x3d8 }, { CF_SEL, 0x3cc }, { CF_BYTE, 0x3d4 },
+    { CF_SEL, 0x3b8 }, R3(((cf_site){ CF_INT, 0x3bc })), R5(((cf_site){ CF_BYTE, 0x3bc })),
+    { CF_SEL, 0x3b8 }, R4(((cf_site){ CF_INT, 0x3bc })), R2(((cf_site){ CF_BYTE, 0x3bc })), R5(((cf_site){ CF_INT, 0x3bc })),
+    R7(((cf_site){ CF_BYTE, 0x3bc })), { CF_GUID, 0x3bc }, { CF_BYTE, 0x3bc }, { CF_FLT, 0x3bc }, R6(((cf_site){ CF_BYTE, 0x3bc })),
+    { CF_SEL, 0x3b8 }, R8(((cf_site){ CF_INT, 0x3bc })),
+    { CF_SEL, 0x3b8 }, R2(((cf_site){ CF_BYTE, 0x3bc })), { CF_INT, 0x3bc }, R34(((cf_site){ CF_STR, 0x3cc })),
+    { CF_INT, 0x3c4 }, R3(((cf_site){ CF_FLT, 0x3c4 })), { CF_INT, 0x3c4 },
+    { CF_SEL, 0x3c0 }, { CF_BYTE, 0x3c4 }, { CF_SEL, 0x3b8 }, { CF_BYTE, 0x3bc },
 };
 #undef R2
 #undef R3
@@ -269,7 +269,7 @@ static uint32_t cf_sp(int k, uint32_t depth, uint32_t n, const char *what)
     return g_gc_esp[g_gc_n - 1] - depth + 4u * n;
 }
 #define ACH(name, k, what) \
-    static void name(const char *s, uint8_t *got) { const uint32_t a[2] = { U(s), U(got) }; gate_call(0x4bfc80u, cf_sp(k, 0x60, 2, what), 0, a, 2); }
+    static void name(const char *s, uint8_t *got) { const uint32_t a[2] = { U(s), U(got) }; gate_call(0x4bfc80u, cf_sp(k, 0x5c, 2, what), 0, a, 2); }
 ACH(b_cf_ach_nightmare, 85, "0x407d29 → 0x4bfc80")
 ACH(b_cf_ach_napishtim, 86, "0x407d58 → 0x4bfc80")
 ACH(b_cf_ach_catastrophe, 87, "0x407d88 → 0x4bfc80")
@@ -277,10 +277,10 @@ ACH(b_cf_ach_catastrophe, 87, "0x407d88 → 0x4bfc80")
 #define MBS(name, k, va, depth, what) \
     static unsigned char *name(const unsigned char *s, unsigned c) \
     { const uint32_t a[2] = { U(s), c }; return (unsigned char *)(uintptr_t)gate_call(va, cf_sp(k, depth, 2, what), 0, a, 2); }
-MBS(b_cf_name_space, 88, 0x4f7123u, 0x6c, "0x407f1b → _mbschr")
-MBS(b_cf_name_sep, 89, 0x4f7123u, 0x60, "0x407f2f → _mbschr")
-MBS(b_cf_name_sep_last, 90, 0x4f71f6u, 0x64, "0x407f49 → _mbsrchr")
-MBS(b_cf_name_sep_next, 91, 0x4f7123u, 0x64, "0x407f6d → _mbschr")
+MBS(b_cf_name_space, 88, 0x4f7123u, 0x68, "0x407f1b → _mbschr")
+MBS(b_cf_name_sep, 89, 0x4f7123u, 0x5c, "0x407f2f → _mbschr")
+MBS(b_cf_name_sep_last, 90, 0x4f71f6u, 0x60, "0x407f49 → _mbsrchr")
+MBS(b_cf_name_sep_next, 91, 0x4f7123u, 0x60, "0x407f6d → _mbschr")
 #undef MBS
 static int32_t b_cf_subsys(const ge_startup *st, char *err)
 {

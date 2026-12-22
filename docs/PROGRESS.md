@@ -9,7 +9,8 @@ Reverse-chronological, dated narrative. Append-only; never source current status
   ini-dictionary, ini-title-rows, settings-high / -low / -low-2 / -names, six ta-monkey-* (Time Attack rows on Hard / Nightmare, random play).
 - The text dictionary 0x4486f0 exact under rhost (vector growth past 1,024 pairs, `_mbstok` with its place in the ptd).
 - That pointer into retail's stack showed gates at a wrong depth: the section selector 0x4cc2f0 ends in a tail jump, which
-  `tools/ida/spdelta.py` counted as popping nothing. 32 depths corrected in rh_gapp / rh_gshop / rh_gmisc.inc, 4 in rh_gtables.inc;
+  `tools/ida/spdelta.py` counted as popping nothing. 32 depths corrected in rh_gapp / rh_gshop / rh_gmisc.inc, 4 in rh_gtables.inc, the two config tables
+  + 7 gates in rh_ginifile.inc;
   `tools/ida/gate_depth.py` compares all 511 gates that name their site. `__NLG_Destination`'s frame (+ 0x10 "measured") had hidden one of them.
 - The config tool's settings, high and low, over 14 plays each + 34 Time Attack monkeys: hybrid = pure (farm, once).
 - Ini keys so far run with one value only: renderer Device / Adapter / DeviceIdentifier, NoInitializeGameCtrl, and the key assignments of
