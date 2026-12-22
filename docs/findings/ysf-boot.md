@@ -13,8 +13,8 @@ The Windows box is the reference; the farm (wine, headless) gives the same hashe
 | boot, no input | 3000 | 229 | `ec75a3840a968b82` | `d9c12a0ef7800fdf` | equal (one run each) |
 | `newgame-boot` | 7085 | 302 | `7b6aeeda46c329a0` | `83706298ae9029b6` | equal |
 | `quit-title` (retail's own exit) | 469 | 229 | `4b08422fb00cf77b` | `fb40b7b52af5a415` | equal |
-| `leg-01` (played through, saves) | 52611 | 153 | `13cd5dd29ac11973` | `40eb31c0a99ffe1b` | box real = farm (one run each), same profile files |
-| `leg-02` | 30757 | 333 | `c7b10f48fa0a5dc3` | `eb7e683dc3920a01` | the same |
+| `leg-01` (played through, saves) — before its re-authoring | 52611 | 153 | `13cd5dd29ac11973` | `40eb31c0a99ffe1b` | box real = farm (one run each), same profile files |
+| `leg-02` — from the old `leg-01`'s saves | 30757 | 333 | `c7b10f48fa0a5dc3` | `eb7e683dc3920a01` | the same |
 
 All `cw=007f`, farm `glyph_miss=0`, the box `dev: ref misses 0`. Earlier farm-only numbers (`newgame-boot` mt 322, d3d
 `92319a69…`) were wine's d3dx9 math and fonts.
@@ -122,6 +122,4 @@ A real device adds no COM pointer to the list: `newgame-boot` / `quit-title` has
 ## Open
 
 - Quit dialog, screenshot, saves, pad: not run here.
-- `tests/scenarios-ysf/leg-01`, `leg-02`: `expected.json` still wine's (`corpus --check` fails): `leg-01`'s inputs no longer reach its
-  save (profile: ini only) and need re-authoring; `leg-02` differs in `state_sem` and d3d only — re-bless after `leg-01`.
 - `rh_scrub.c` scrub-before sites, hooks, `--standalone`, `--crtcheck`: with the port (F1).
