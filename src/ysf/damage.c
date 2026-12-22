@@ -16,6 +16,7 @@
 #include "rgoxx.h"
 #include "rhud.h"
 #include "rview.h"
+#include "ysf/effect.h"
 #include "ysf/gdraw.h"
 #include "ysf/gstats.h"
 #include "ysf/rtext.h"
@@ -238,25 +239,21 @@ void yhit_flag(void *a)
     if (w) w->touch |= 0x20;
 }
 
-typedef struct fx_site { void *(*alloc)(void); void *(*make)(void *); void (*place)(void *, const float *, const float *, const float *); void (*start)(void *, const void *, int32_t, int32_t, int32_t); } fx_site;
-
 /* the spawner inlined (0x4107b0 without its lights): only while the pool beside the effects' own has room */
-static void fx(int site, int32_t id, uint8_t mode, const float *pos, const float *rot, const float *scale, const void *stats, int32_t layer)
+static void fx(int32_t id, uint8_t mode, const float *pos, const float *rot, const float *scale, const void *stats, int32_t layer)
 {
-    const fx_site *c = (const fx_site *)(const void *)&g_ydmg_calls + site;
     if (!(*g_ygstats.fx_cap > *g_ygstats.fx_n)) return;
-    uint8_t *o = c->alloc();
-    if (o) o = c->make(o);
+    uint8_t *o = yfx_alloc();
+    if (o) o = yfx_new(o);
     if (!o) return;
     *(float *)(void *)(o + 0x184) = 0.0f;
     *(float *)(void *)(o + 0x188) = 1.0f;
     o[0x19b] = 0;
     *(uint32_t *)(void *)(o + 0x180) = 0;
     o[0x196] = mode;
-    c->place(o, pos, rot, scale);
-    c->start(o, stats, id, 0, layer);
+    yfx_place(o, pos, rot, scale);
+    yfx_setup(o, stats, id, 0, layer);
 }
-enum { FX_OBJ, FX_GUARD = 6, FX_LIFT, FX_FLOAT, FX_STUN, FX_ACT, FX_LOCUS = 16 };
 
 /* an element's bonus: the bracelet's level: x (0.1 level + 1), floored */
 static const int8_t k_lv[3] = { 1, 0, 2 };
@@ -358,7 +355,7 @@ int32_t hit_object(ghit_src *a, ghit_tgt *t, int32_t exact)
             const float rot[3] = { 0.0f, 0.0f, 0.0f };
             const int m = e & 3, bit = e >= 4 ? m : m + 3;
             const float *one = elem_one(g_ydmg.obj_once, g_ydmg.obj_one, bit);
-            fx(FX_OBJ + bit, k_fx[m], (uint8_t)m, t->pos, rot, one, (const uint8_t *)a + 0xd4, 11);
+            fx(k_fx[m], (uint8_t)m, t->pos, rot, one, (const uint8_t *)a + 0xd4, 11);
             dmg = elem_bonus(m, x87_rt(dmg));                         /* fimul: the int, not a float */
         }
         t->hp = xf32((long double)t->hp - x87_rt(dmg));
@@ -383,7 +380,7 @@ int32_t hit_object(ghit_src *a, ghit_tgt *t, int32_t exact)
     for (int i = 0; i < 3; i++) n[i] = xf32((long double)n[i] * r);
     for (int i = 0; i < 3; i++) p[i] = xf32((long double)n[i] + p[i]);
     const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };
-    g_ydmg_calls.spark(0x97, p, zero, one, 0, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+    fx_spawn(0x97, p, zero, one, 0, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
     if (se != -1 && sound) gs_play_at(se, p);
     if (!quiet) dmg_number(dmg, t->pos, -1);
     if (a->cls == 14) g_ydmg_calls.particle(a, 0);
@@ -479,7 +476,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
             float pos[3];
             memcpy(pos, t->pos, 12);
             const float one[3] = { 1.0f, 1.0f, 1.0f }, zero2[3] = { 0.0f, 0.0f, 0.0f };
-            fx(FX_GUARD, 0x30, 0xff, pos, zero2, one, NULL, layer_of(t->under));
+            fx(0x30, 0xff, pos, zero2, one, NULL, layer_of(t->under));
             C->burst(0x1.c28f5cp-4f, t->pos, 0x1.99999ap-5f, 0.125f, 0x1.99999ap-5f, 0x1.333334p-4f, 0.0f, 0x1.921fb6p+2f);
         }
     }
@@ -494,14 +491,14 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
             dmg = scaled_by_diff(dmg);
             const int32_t under = t->under;
             t->unk_590 = 1;
-            fx(FX_LIFT, 1, 0xff, pos, zero, one, NULL, layer_of(under));
+            fx(1, 0xff, pos, zero, one, NULL, layer_of(under));
             t->vy = xf32(0.0L + 0x1.666666p-3);
             t->pos[1] = xf32(0x1.666666p-3L + t->pos[1]);
             t->on_ground = 0;
         }
     } else if (t->unk_590) {
         dmg = scaled_by_diff(dmg);
-        fx(FX_FLOAT, 1, 0xff, pos, zero, one, NULL, layer_of(t->under));
+        fx(1, 0xff, pos, zero, one, NULL, layer_of(t->under));
         const float u = xf32((long double)t->unk_590 * 0x1.99999ap-7);  /* fild (unsigned); .rdata 0x5642e8 */
         const float y = xf32(0x1.333334p-3L - u);
         t->vy = y;
@@ -511,7 +508,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
         t->move_v[2] = xf32(0.875L * t->move_v[2]);
     } else if (t->unk_46f && t->unk_6e0) {
         dmg = scaled_by_diff(dmg);
-        fx(FX_STUN, 1, 0xff, pos, zero, one, NULL, layer_of(t->under));
+        fx(1, 0xff, pos, zero, one, NULL, layer_of(t->under));
         const uint32_t n = (uint32_t)t->unk_6d0 + 12u;
         t->unk_6d0 = n >= 99u ? 99 : (int32_t)n;
     }
@@ -571,7 +568,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
             t->touch |= k_touch[bit];
             const float rot[3] = { 0.0f, xf32(-KPI2 - (long double)t->yaw), 0.0f };
             const float *s = elem_one(g_ydmg.act_once, g_ydmg.act_one, bit);
-            fx(FX_ACT + bit, k_fx[m], (uint8_t)m, t->pos, rot, s, &who->stats, layer_of(t->under));
+            fx(k_fx[m], (uint8_t)m, t->pos, rot, s, &who->stats, layer_of(t->under));
             dmg = elem_bonus(m, dmgf);
         }
         yhit_flag(a);
@@ -654,7 +651,7 @@ int32_t hurt_player(ghit_src *a, gplayer *t, gcoll_hit *h)
     }
     if (!ward && dmg > 0 && a->cls == 11) {
         const float one[3] = { 1.0f, 1.0f, 1.0f }, zero[3] = { 0.0f, 0.0f, 0.0f };
-        fx(FX_LOCUS, 0x134, 0xff, t->pos, zero, one, NULL, layer_of(t->under));
+        fx(0x134, 0xff, t->pos, zero, one, NULL, layer_of(t->under));
     }
     const float dmgf = xf32(x87_rt(dmg));
     t->stats.hp = xf32((long double)t->stats.hp - dmgf);

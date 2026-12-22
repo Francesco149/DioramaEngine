@@ -33,42 +33,6 @@ extern ydmg_refs g_ydmg;
 
 
 typedef struct ydmg_calls {               /* the unported callees by call site */
-    /* the spawner inlined, by site: 0x411d50, 0x4116b0, 0x411890, 0x4117d0 */
-    void *(*fx0_alloc)(void); void *(*fx0_new)(void *o);
-    void (*fx0_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx0_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx1_alloc)(void); void *(*fx1_new)(void *o);
-    void (*fx1_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx1_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx2_alloc)(void); void *(*fx2_new)(void *o);
-    void (*fx2_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx2_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx3_alloc)(void); void *(*fx3_new)(void *o);
-    void (*fx3_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx3_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx4_alloc)(void); void *(*fx4_new)(void *o);
-    void (*fx4_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx4_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx5_alloc)(void); void *(*fx5_new)(void *o);
-    void (*fx5_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx5_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx6_alloc)(void); void *(*fx6_new)(void *o);
-    void (*fx6_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx6_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx7_alloc)(void); void *(*fx7_new)(void *o);
-    void (*fx7_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx7_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx8_alloc)(void); void *(*fx8_new)(void *o);
-    void (*fx8_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx8_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx9_alloc)(void); void *(*fx9_new)(void *o);
-    void (*fx9_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx9_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx10_alloc)(void); void *(*fx10_new)(void *o);
-    void (*fx10_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx10_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx11_alloc)(void); void *(*fx11_new)(void *o);
-    void (*fx11_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx11_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx12_alloc)(void); void *(*fx12_new)(void *o);
-    void (*fx12_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx12_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx13_alloc)(void); void *(*fx13_new)(void *o);
-    void (*fx13_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx13_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx14_alloc)(void); void *(*fx14_new)(void *o);
-    void (*fx14_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx14_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx15_alloc)(void); void *(*fx15_new)(void *o);
-    void (*fx15_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx15_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*fx16_alloc)(void); void *(*fx16_new)(void *o);
-    void (*fx16_place)(void *fx, const float *pos, const float *rot, const float *scale); void (*fx16_start)(void *fx, const void *stats, int32_t id, int32_t side, int32_t layer);
-    void *(*spark)(int32_t id, const float *at, const float *rot, const float *scale, int32_t under, int32_t side, const void *stats, float a8, float a9, int32_t a10, int32_t a11, int32_t a12);   /* 0x4107b0 */
     void (*spot_boost)(float v);          /* 0x437d50 */
     void (*act_boost)(float v);
     void (*pl_boost)(float v);
