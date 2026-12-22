@@ -166,6 +166,12 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - `mt=` / `rng` differing with everything else running = a wrong argument or field, bisect by function (`farm.py scen
   game-over --ed ysf "--extra=--hook replace:NAME"`, 20 s each), then shadow that scenario.
 - `anitex_create` / `anitex_upload`: the register argument is in the *middle* of the C order (format EDI, palette ECX). A swap is a crash inside the port, `STALL` at the frame; the eip is in `rhost.log`.
+- `P rows` takes ~20 s per function: not in a loop over an area. Write the rows from the disassembly, let `P check` correct them (pipe its errors through `| head`).
+- One body, many VAs (templates with the object folded in): rows `"build_3": {"fn": "pool_build", "va": …, "args": [], "call": "pool_build((gpool *)0x…, 0x…, 0)"}` (`pools.json`).
+- An address in retail's own frame that outlives the call (strtok's position in the CRT's per-thread data, +0x18, pointing into the `_alloca`): the row hands the entry's ESP over
+  (`"call": "({ g_ysound_esp = f->in.esp; … })"`), the port computes retail's address (`ysf/sound.c` `token_out`). Whoever ports the *caller* (0x42a870) sets it there.
+- A function that calls the x87-word changers (`yaudio_init`) needs the `fnstcw` hand-back in its own row too, up the whole chain.
+- Sound: 64 slots at 0x5b6870 (as Ys VI), three streams. Pools: `gobj.c`'s table (24 pools at 0x58eb40, Ys VI's order).
 
 ## 8. Not yours
 

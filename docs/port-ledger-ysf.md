@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**539 game functions / 158,953 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (13.04% of bytes); + 0 library functions; 538 with a row.
+**658 game functions / 181,763 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (14.91% of bytes); + 0 library functions; 657 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -95,10 +95,82 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x412160` | `sub_412160` | 70 | game | `collide`: `seg_init` | src/gcast.c |
 | `0x412270` | `rs_frustum_sphere_412270` | 70 | game | `anim`: `rs_frustum_sphere` | src/rmesh.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
+| `0x415190` | `PoolManager__Alloc_415190` | 253 | game | `pools`: `alloc_14` | src/gobj.c |
+| `0x415290` | `sub_415290` | 118 | game | `pools`: `free_14` | src/gobj.c |
+| `0x416ff0` | `sub_416FF0` | 129 | game | `pools`: `yarea_ray_to` | src/ysf/pools.c, src/ysf/pools.h |
+| `0x417080` | `area_ray_init_417080` | 162 | game | `pools`: `area_ray_init` | src/geffect.c |
+| `0x417130` | `pools_build_417130` | 694 | game | `pools`: `pools_build` | src/gobj.c |
+| `0x4173f0` | `sub_4173F0` | 255 | game | `pools`: `ypools_quit` | src/ysf/pools.c, src/ysf/pools.h |
+| `0x4174f0` | `MonsterAxisTable_431C10__Build_4174F0` | 230 | game | `pools`: `build_23` | src/gobj.c |
+| `0x4175e0` | `sub_4175E0` | 75 | game | `pools`: `quit_23` | src/ysf/pools.c |
+| `0x417630` | `AxisTable_431D30__Build_417630` | 232 | game | `pools`: `build_16` | src/gobj.c |
+| `0x417720` | `sub_417720` | 75 | game | `pools`: `quit_16` | src/ysf/pools.c |
+| `0x417770` | `AxisTable_431E50__Build_417770` | 232 | game | `pools`: `build_9` | src/gobj.c |
+| `0x417860` | `sub_417860` | 75 | game | `pools`: `quit_9` | src/ysf/pools.c |
+| `0x4178b0` | `AxisTable_431F70__Build_4178B0` | 232 | game | `pools`: `build_0` | src/gobj.c |
+| `0x4179a0` | `sub_4179A0` | 75 | game | `pools`: `quit_0` | src/ysf/pools.c |
+| `0x4179f0` | `AxisTable_432090__Build_4179F0` | 232 | game | `pools`: `build_2` | src/gobj.c |
+| `0x417ae0` | `sub_417AE0` | 75 | game | `pools`: `quit_2` | src/ysf/pools.c |
+| `0x417b30` | `AxisTable_4321B0__Build_417B30` | 232 | game | `pools`: `build_3` | src/gobj.c |
+| `0x417c20` | `sub_417C20` | 75 | game | `pools`: `quit_3` | src/ysf/pools.c |
+| `0x417c70` | `AxisTable_4322D0__Build_417C70` | 232 | game | `pools`: `build_4` | src/gobj.c |
+| `0x417d60` | `sub_417D60` | 75 | game | `pools`: `quit_4` | src/ysf/pools.c |
+| `0x417db0` | `AxisTable_4323F0__Build_417DB0` | 232 | game | `pools`: `build_5` | src/gobj.c |
+| `0x417ea0` | `sub_417EA0` | 75 | game | `pools`: `quit_5` | src/ysf/pools.c |
+| `0x417ef0` | `AxisTable_432510__Build_417EF0` | 230 | game | `pools`: `build_6` | src/gobj.c |
+| `0x417fe0` | `sub_417FE0` | 75 | game | `pools`: `quit_6` | src/ysf/pools.c |
+| `0x418030` | `AxisTable_432630__Build_418030` | 232 | game | `pools`: `build_7` | src/gobj.c |
+| `0x418120` | `sub_418120` | 75 | game | `pools`: `quit_7` | src/ysf/pools.c |
+| `0x418170` | `AxisTable_432750__Build_418170` | 232 | game | `pools`: `build_8` | src/gobj.c |
+| `0x418260` | `sub_418260` | 75 | game | `pools`: `quit_8` | src/ysf/pools.c |
+| `0x4182b0` | `AxisTable_432870__Build_4182B0` | 232 | game | `pools`: `build_10` | src/gobj.c |
+| `0x4183a0` | `sub_4183A0` | 75 | game | `pools`: `quit_10` | src/ysf/pools.c |
+| `0x4183f0` | `AxisTable_432990__Build_4183F0` | 232 | game | `pools`: `build_11` | src/gobj.c |
+| `0x4184e0` | `sub_4184E0` | 75 | game | `pools`: `quit_11` | src/ysf/pools.c |
+| `0x418530` | `AxisTable_432AB0__Build_418530` | 232 | game | `pools`: `build_12` | src/gobj.c |
+| `0x418620` | `sub_418620` | 75 | game | `pools`: `quit_12` | src/ysf/pools.c |
+| `0x418670` | `AxisTable_432BD0__Build_418670` | 232 | game | `pools`: `build_13` | src/gobj.c |
+| `0x418760` | `sub_418760` | 75 | game | `pools`: `quit_13` | src/ysf/pools.c |
+| `0x4187b0` | `sub_4187B0` | 32 | game | `pools`: `ypool_init` | src/ysf/pools.c, src/ysf/pools.h |
+| `0x4187d0` | `Teardown_4187D0` | 62 | game | `pools`: `ypool_quit` | src/ysf/pools.c, src/ysf/pools.h |
+| `0x418810` | `AxisTable_432CF0__Build_418810` | 176 | game | `pools`: `build_hits` | src/gobj.c |
+| `0x4188c0` | `AxisTable_432E10__Build_4188C0` | 232 | game | `pools`: `build_14` | src/gobj.c |
+| `0x4189b0` | `sub_4189B0` | 75 | game | `pools`: `quit_14` | src/ysf/pools.c |
+| `0x418a00` | `AxisTable_432F30__Build_418A00` | 232 | game | `pools`: `build_15` | src/gobj.c |
+| `0x418af0` | `sub_418AF0` | 75 | game | `pools`: `quit_15` | src/ysf/pools.c |
+| `0x418b40` | `AxisTable_433050__Build_418B40` | 232 | game | `pools`: `build_1` | src/gobj.c |
+| `0x418c30` | `sub_418C30` | 75 | game | `pools`: `quit_1` | src/ysf/pools.c |
+| `0x418c80` | `AxisTable_433170__Build_418C80` | 232 | game | `pools`: `build_17` | src/gobj.c |
+| `0x418d70` | `sub_418D70` | 75 | game | `pools`: `quit_17` | src/ysf/pools.c |
+| `0x418dc0` | `AxisTable_433290__Build_418DC0` | 232 | game | `pools`: `build_18` | src/gobj.c |
+| `0x418eb0` | `sub_418EB0` | 75 | game | `pools`: `quit_18` | src/ysf/pools.c |
+| `0x418f00` | `AxisTable_4333B0__Build_418F00` | 232 | game | `pools`: `build_20` | src/gobj.c |
+| `0x418ff0` | `sub_418FF0` | 75 | game | `pools`: `quit_20` | src/ysf/pools.c |
+| `0x419040` | `AxisTable_4334D0__Build_419040` | 230 | game | `pools`: `build_19` | src/gobj.c |
+| `0x419130` | `sub_419130` | 75 | game | `pools`: `quit_19` | src/ysf/pools.c |
+| `0x419180` | `AxisTable_4335F0__Build_419180` | 232 | game | `pools`: `build_21` | src/gobj.c |
+| `0x419270` | `sub_419270` | 75 | game | `pools`: `quit_21` | src/ysf/pools.c |
+| `0x4192c0` | `AxisTable_433710__Build_4192C0` | 230 | game | `pools`: `build_22` | src/gobj.c |
+| `0x4193b0` | `sub_4193B0` | 75 | game | `pools`: `quit_22` | src/ysf/pools.c |
 | `0x41dbd0` | `plane_set_41DBD0` | 142 | game | `collide`: `plane_set` | src/gcast.c |
 | `0x41dc60` | `tri_center_41DC60` | 102 | game | `collide`: `tri_center` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
+| `0x427260` | `flash_layout_427260` | 126 | game | `sound`: `flash_layout` | src/gfade.c |
+| `0x4272e0` | `fade_update_4272E0` | 298 | game | `sound`: `fade_update` | src/gfade.c |
+| `0x427410` | `sub_427410` | 251 | game | `sound`: `flash_draw` | src/rfx.c |
+| `0x427510` | `sub_427510` | 1575 | game | `sound`: `transition_draw` | src/rfx.c |
+| `0x427b40` | `sub_427B40` | 91 | game | `sound`: `flash_put` | src/ysf/sound.c, src/ysf/sound.h |
+| `0x427ba0` | `sub_427BA0` | 810 | game | `sound`: `bgm_table_load` | src/gdata.c |
+| `0x427ed0` | `sub_427ED0` | 1152 | game | `sound`: `effect_table_load` | src/gtables.c |
+| `0x428390` | `gs_effect_load_428390` | 251 | game | `sound`: `gs_effect_load` | src/gsound.c |
+| `0x428490` | `sub_428490` | 91 | game | `sound`: `effect_preload` | src/gtables.c |
+| `0x4284f0` | `fx_preload_4284F0` | 35 | game | `sound`: `yfx_preload` | src/ysf/sound.c, src/ysf/sound.h |
+| `0x428520` | `gs_play_428520` | 64 | game | `sound`: `gs_play` | src/gsound.c |
+| `0x428560` | `gs_play_at_428560` | 64 | game | `sound`: `gs_play_at` | src/gsound.c |
+| `0x4285a0` | `sa_se_4285A0` | 203 | game | `sound`: `ysa_se` | src/ysf/sound.c, src/ysf/sound.h |
+| `0x428670` | `sub_428670` | 20 | game | `sound`: `yse_fade` | src/ysf/sound.c, src/ysf/sound.h |
+| `0x428690` | `img_table_load_428690` | 135 | game | `sound`: `img_table_load` | src/gtables.c |
 | `0x42cbe0` | `__0__vector_UItem56_447__V__allocator_UItem56_447___std___std__QAE_XZ_42CBE0` | 97 | game | `ini`: `items_init` | src/ginifile.c |
 | `0x42d380` | `sub_42D380` | 126 | game | `ini`: `item_copy` | src/ginifile.c |
 | `0x42d400` | `Item56_447___Umove_42D400` | 36 | game | `ini`: `items_umove` | src/ginifile.c |
@@ -264,10 +336,57 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5141a0` | `rs_clear_5141A0` | 56 | game | `xform`: `rs_clear` | src/rscene.c |
 | `0x5141e0` | `sub_5141E0` | 420 | game | `d3dcore`: `rd_gamma` | src/rdevice.c |
 | `0x514390` | `Lock_4D4980__Init_514390` | 10 | game | `d3dcore`: `dc_groups_free` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
+| `0x5143a0` | `ga_bank_fade_5143A0` | 102 | game | `audio`: `ga_bank_fade` | src/gaudio.c |
 | `0x514410` | `sub_514410` | 186 | game | `audio`: `vol_db` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5144d0` | `ga_snd_pause_5144D0` | 233 | game | `audio`: `ysnd_pause` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5145c0` | `StartAddress` | 502 | game | `audio`: `ythread` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5147e0` | `sub_5147E0` | 178 | game | `audio`: `yaudio_init` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5148a0` | `sub_5148A0` | 141 | game | `audio`: `yaudio_quit` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514930` | `ga_init_streams_514930` | 260 | game | `audio`: `ystreams_init` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514a40` | `gqd_sound_cleanup_514A40` | 87 | game | `audio`: `ysound_cleanup` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514aa0` | `gs_slot_alloc_514AA0` | 87 | game | `audio`: `gs_slot_alloc` | src/gsound.c |
+| `0x514b00` | `sub_514B00` | 90 | game | `audio`: `ycmd_play` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514b60` | `sub_514B60` | 76 | game | `audio`: `ycmd_voice_play` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514bb0` | `sub_514BB0` | 92 | game | `audio`: `ycmd_volume` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514c10` | `sub_514C10` | 81 | game | `audio`: `ycmd_voice_stop` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514c70` | `sub_514C70` | 118 | game | `audio`: `ycmd_bank_volume` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514cf0` | `music_fade_514CF0` | 102 | game | `audio`: `ymusic_fade` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x514d60` | `ga_music_play_514D60` | 684 | game | `audio`: `ymusic_play` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515010` | `sub_515010` | 681 | game | `audio`: `yvoice_play` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5152c0` | `sub_5152C0` | 87 | game | `audio`: `ymusic_volume` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515320` | `sub_515320` | 85 | game | `audio`: `yvoice_stop` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515380` | `gs_queue_play_515380` | 121 | game | `audio`: `gs_queue_play` | src/gsound.c |
+| `0x515400` | `gs_queue_play_at_515400` | 139 | game | `audio`: `gs_queue_play_at` | src/gsound.c |
+| `0x515490` | `sub_515490` | 88 | game | `audio`: `ybank_fade` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5154f0` | `ga_fade_all_5154F0` | 117 | game | `audio`: `ybanks_fade` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515570` | `sub_515570` | 95 | game | `audio`: `ybank_volume` | src/ysf/audio.c, src/ysf/audio.h |
 | `0x5155d0` | `sub_5155D0` | 82 | game | `audio`: `ychan_fade` | src/ysf/audio.c, src/ysf/audio.h |
 | `0x515630` | `sub_515630` | 76 | game | `audio`: `ychan_set` | src/ysf/audio.c, src/ysf/audio.h |
 | `0x515680` | `sub_515680` | 73 | game | `audio`: `ychan_apply` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5156d0` | `sub_5156D0` | 40 | game | `audio`: `yvol_music` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515700` | `sub_515700` | 59 | game | `audio`: `yvol_banks` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515770` | `EAXInterface__vf4` | 27 | game | `audio`: `gqd_eax_release` | src/gquitdev.c |
+| `0x515790` | `gqd_eax_release_515790` | 53 | game | `audio`: `yeaxi_del` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5157d0` | `sub_5157D0` | 113 | game | `audio`: `yeaxl_free` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515850` | `EAXListener__vf0` | 31 | game | `audio`: `yeaxl_del` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515870` | `sub_515870` | 105 | game | `audio`: `yeaxsrc_init` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5158e0` | `EAXSource__vf0` | 31 | game | `audio`: `yeaxsrc_del` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515900` | `sub_515900` | 92 | game | `audio`: `yeaxsrc_free` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515980` | `ds_enum_dev_515980` | 50 | game | `audio`: `yds_enum` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5159c0` | `sub_5159C0` | 594 | game | `audio`: `yds_init` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x515c20` | `sub_515C20` | 110 | game | `audio`: `snd_listener` | src/gsound.c |
+| `0x515c90` | `sub_515C90` | 133 | game | `audio`: `gs_voice_init` | src/gsound.c |
+| `0x515d20` | `ga_bank_ctor_515D20` | 13 | game | `audio`: `ga_bank_ctor` | src/gaudio.c |
+| `0x515d30` | `sub_515D30` | 989 | game | `audio`: `gs_bank_create` | src/gsound.c |
+| `0x516110` | `sub_516110` | 76 | game | `audio`: `yvoice_ctor` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x516160` | `sub_516160` | 70 | game | `audio`: `yvoice_dtor` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x5161b0` | `sub_5161B0` | 154 | game | `audio`: `ybank_free` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x516250` | `ga_voice_pick_516250` | 194 | game | `audio`: `ga_voice_pick` | src/gaudio.c |
+| `0x516320` | `gs_bank_restore_516320` | 330 | game | `audio`: `gs_bank_restore` | src/gsound.c |
+| `0x516470` | `bank_busy_516470` | 163 | game | `audio`: `ybank_busy` | src/ysf/audio.c, src/ysf/audio.h |
+| `0x516520` | `ga_bank_play_516520` | 285 | game | `audio`: `ga_bank_play` | src/gaudio.c |
+| `0x516640` | `ga_bank_volume_516640` | 93 | game | `audio`: `ga_bank_volume` | src/gaudio.c |
+| `0x5166a0` | `ga_bank_tick_5166A0` | 352 | game | `audio`: `ga_bank_tick` | src/gaudio.c |
 | `0x516800` | `nnk_hash_516800` | 68 | game | `nnk`: `nnk_hash` | src/nnk.c |
 | `0x5168e0` | `nnk_load_index_5168E0` | 459 | game | `nnk`: `nnk_load_index` | src/nnk.c |
 | `0x516ab0` | `sub_516AB0` | 13 | game | `nnk`: `nnk_cmp_hash` | src/nnk.c |

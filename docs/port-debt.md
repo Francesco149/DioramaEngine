@@ -23,7 +23,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:52 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit | plain build: atexit not registered (rhost / product: gteardown.c, hooked) |
 | b | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:48 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image | plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left) |
 | b | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:46 | a particle's hit start (0x42a260) is not ported — the port's own build starts | plain build (rhost: gmisc2.c particle_hit_start, hooked) |
-| b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:498 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
+| b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:509 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
 | b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:170 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
@@ -49,7 +49,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:27 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its | plain build (rhost: hooked ports) |
 | b | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:48 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers | plain build (rhost: gcache.c, hooked) |
-| b | `tables-calls` | stub | `0x440c00` | src/gtables.c:62 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the | plain build (rhost: hooked ports) |
+| b | `tables-calls` | stub | `0x440c00` | src/gtables.c:63 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the | plain build (rhost: hooked ports) |
 | b | `demo-calls` | stub | `0x4f87fa` | src/gwnddemo.c:61 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to | plain build (rhost: hooked ports) |
 | b | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, | plain build (rhost: gmisc2.c dialog_pick, hooked) |
 | b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:24 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
@@ -58,7 +58,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:92 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
 | b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:95 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
 | b | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:15 | the lag notification is not ported yet | plain build (rhost: hooked port) |
-| b | `effect-calls` | stub | `0x426e10` | src/rfx.c:466 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
+| b | `effect-calls` | stub | `0x426e10` | src/rfx.c:476 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
 | b | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's | plain build (rhost: gboot.c devices, hooked) |
 | b | `menu-grids` | stub | `0x558738` | src/rmenu.c:18 | the slot grids' initial .data contents (0x558738..0x5598a8: | plain build lacks the .data grids (rhost reads retail's) |
 | b | `shop-grids` | stub | `0x559960` | src/rshop.c:13 | the shop's counted grids' .data (0x559960..0x559ba0, beside the | plain build lacks the .data grids |

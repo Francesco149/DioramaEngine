@@ -7,6 +7,7 @@
 #endif
 #include "rterror.h"
 
+#ifndef DE_GAME_YSF
 /* 0x4347d0's statics (cap, flags 0, align); until pools_build runs their live lists are one NULL, so the sweeps and the
  * update see them empty */
 static void *s_none[1];
@@ -40,15 +41,27 @@ static void *c_aligned(uint32_t va, uint32_t n, uint32_t align)
 #endif
 }
 gpool_calls g_gpool_calls = { c_rand, c_malloc, c_aligned };
+#else   /* Felghana: the build, the free, the alloc / free of one object */
+#include "ysf/pools.h"
+gpool g_gobj_hits[2];
+gpools_refs g_gpools;
+static int32_t c_rand(uint32_t va) { (void)va; return g_ypool_crt.rand(); }
+static void *c_malloc(uint32_t va, int which, uint32_t n) { (void)va; (void)which; return g_ypool_crt.malloc(n); }
+static void *c_aligned(uint32_t va, uint32_t n, uint32_t align) { (void)va; return g_ypool_crt.aligned_malloc(n, align); }
+gpool_calls g_gpool_calls = { c_rand, c_malloc, c_aligned };
+gobj_refs g_gobj;
+#endif
+#ifndef DE_GAME_YSF
 static void call_destroy(gobj *o, uint32_t site) { o->vt->destroy(o, 1); }
 static uint8_t *s_no_kinds;
 static int32_t s_counted;
 gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
+#endif
 
 /* YSF_004053c0;
  * FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
  * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
- * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 (mempool.h's alloc, one
+ * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 YSF_00415190 (mempool.h's alloc, one
  * per pool type): the slot at n goes live; full, 0 — or with flags bit 0, RuntimeError("capa:<cap>") at line 137 */
 void *pool_alloc(gpool *p, uint32_t size)
 {
@@ -72,7 +85,7 @@ void *pool_alloc(gpool *p, uint32_t size)
 /* YSF_004054c0 YSF_00401e40 (a jump to it, for the unwinder);
  * FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
  * FUN_0043d840 FUN_0043d9a0 FUN_0043db00 FUN_00445b30 FUN_00445c90 FUN_004496d0 FUN_0044eed0 FUN_0046f870 FUN_00472be0
- * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 (mempool.h's free): o
+ * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 YSF_00415290 (mempool.h's free): o
  * found among the first n − 1 live closes its gap (not found: taken to be the last); the last live slot cleared, o the
  * free slot at the new n. 0 is ignored. */
 void pool_free(gpool *p, void *o)
@@ -92,6 +105,7 @@ done:
     p->slots[p->n] = o;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00448ed0: a live actor killed — its kind's live count down, a counted one (flags bit 3) off 0x579bfc while
  * positive; dead, flags bit 7 cleared */
 void actor_kill(gobj *a)
@@ -184,9 +198,14 @@ void objs_reset(void)
     while (r->live[0]) pool_free(r, r->live[0]);
 }
 
+#endif
 /* FUN_00431c10 FUN_00431d30 FUN_00431e50 FUN_00431f70 FUN_00432090 FUN_004321b0 FUN_004322d0 FUN_004323f0 FUN_00432510
  * FUN_00432630 FUN_00432750 FUN_00432870 FUN_00432990 FUN_00432ab0 FUN_00432bd0 FUN_00432cf0 FUN_00432e10 FUN_00432f30
- * FUN_00433050 FUN_00433170 FUN_00433290 FUN_004333b0 FUN_004334d0 FUN_004335f0 FUN_00433710 (mempool.h's build, one per
+ * FUN_00433050 FUN_00433170 FUN_00433290 FUN_004333b0 FUN_004334d0 FUN_004335f0 FUN_00433710
+ * YSF_004174f0 YSF_00417630 YSF_00417770 YSF_004178b0 YSF_004179f0 YSF_00417b30 YSF_00417c70 YSF_00417db0 YSF_00417ef0 YSF_00418030
+ * YSF_00418170 YSF_004182b0 YSF_004183f0 YSF_00418530 YSF_00418670 YSF_004188c0 YSF_00418a00 YSF_00418b40 YSF_00418c80 YSF_00418dc0
+ * YSF_00418f00 YSF_00419040 YSF_00419180 YSF_004192c0 YSF_00418810
+ * (mempool.h's build, one per
  * class: the same body but the class's size, an immediate — 0x20 0x1d0 0x980 0x4f0 0x3f0 0x400 0xb20 0x3f0 0x850 0x30c0 0x1f0
  * 0x260 0x220 0x450 0x270 8 0x2a0 0x210 0x2e0 0x3d0 0x2560 0x180 0x390 0x540 0x180): the slots' stride = size rounded up to
  * the alignment (unsigned (align + size − 1) / align · align); a random start (rand() >> 12 & 7: `sar` of a 15-bit value)
@@ -211,12 +230,21 @@ int32_t pool_build(gpool *p, uint32_t size, uint32_t va)
     return 0;
 }
 
-/* FUN_004347d0 (cdecl; app_init 0x40a320 after the command line): the 24 pools at 0x559d38 (gobj.h's order) and the two
+/* FUN_004347d0 / YSF_00417130 (cdecl; app_init 0x40a320 after the command line): the 24 pools at 0x559d38 (gobj.h's order) and the two
  * 8-byte hit-record pools 0x573548 / 0x57356c (both 0x432cf0's), each cap / flags 0 / align then its class's build (their
  * results unread); the built flag 0x56ed8f; 0 */
 int32_t pools_build(void)
 {
     static const struct { uint32_t cap, align, size, va; } P[GP_N + 2] = {
+#ifdef DE_GAME_YSF
+        { 80, 16, 0x9c0, 0 }, { 2, 16, 0x330, 0 }, { 1, 16, 0x3d0, 0 }, { 1, 16, 0x4510, 0 },
+        { 1, 16, 0x1100, 0 }, { 1, 16, 0x13690, 0 }, { 1, 16, 0x480, 0 }, { 1, 16, 0xaa0, 0 },
+        { 1, 16, 0x3b0, 0 }, { 256, 16, 0x1e0, 0 }, { 32, 16, 0x1f0, 0 }, { 8, 16, 0x220, 0 },
+        { 512, 16, 0x460, 0 }, { 2048, 16, 0x270, 0 }, { 32, 16, 0x2a0, 0 }, { 256, 16, 0x210, 0 },
+        { 512, 16, 0x260, 0 }, { 1, 16, 0x3d0, 0 }, { 2, 16, 0x2560, 0 }, { 1, 16, 0x180, 0 },
+        { 1, 16, 0x390, 0 }, { 1, 16, 0x540, 0 }, { 1, 16, 0x180, 0 }, { 256, 8, 0x20, 0 },
+        { 32, 8, 0x8, 0 }, { 256, 8, 0x8, 0 },
+#else
         { 80, 16, 0x980, 0x431e50 }, { 2, 16, 0x2e0, 0x433050 }, { 1, 16, 0x4f0, 0x431f70 }, { 1, 16, 0x3f0, 0x432090 },
         { 1, 16, 0x400, 0x4321b0 }, { 1, 16, 0xb20, 0x4322d0 }, { 1, 16, 0x3f0, 0x4323f0 }, { 1, 16, 0x850, 0x432510 },
         { 1, 16, 0x30c0, 0x432630 }, { 256, 16, 0x1d0, 0x431d30 }, { 32, 16, 0x1f0, 0x432750 }, { 8, 16, 0x220, 0x432990 },
@@ -224,6 +252,7 @@ int32_t pools_build(void)
         { 512, 16, 0x260, 0x432870 }, { 1, 16, 0x3d0, 0x433170 }, { 2, 16, 0x2560, 0x433290 }, { 1, 16, 0x180, 0x4333b0 },
         { 1, 16, 0x390, 0x4334d0 }, { 1, 16, 0x540, 0x4335f0 }, { 1, 16, 0x180, 0x433710 }, { 256, 8, 0x20, 0x431c10 },
         { 32, 8, 8, 0x432cf0 }, { 256, 8, 8, 0x432cf0 },
+#endif
     };
     _Static_assert(GP_N == 24, "pools");
     for (int k = 0; k < GP_N + 2; k++) {

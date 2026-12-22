@@ -20,6 +20,7 @@
 #include <d3dx9math.h>
 #include <string.h>
 
+#ifndef DE_GAME_YSF   /* Felghana: area_ray_init */
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 #define FXM(T, fx, off) (*(T *)((uint8_t *)(fx) + (off)))           /* a GoEffect / GoParticle field by retail offset */
@@ -532,7 +533,11 @@ void xx_target_init(gxx *x, void *actor)
     FXM(float, x, 0x168) = xf32((long double)random_f() * TWO_PI);
 }
 
-/* FUN_0042fff0: a segment query (0x429160's sibling; GoXx's attack area) — the head from a along d (dwords), unit / ud / len
+#else
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#define FXM(T, p, off) (*(T *)((uint8_t *)(p) + (off)))
+#endif
+/* FUN_0042fff0 / YSF_00417080: a segment query (0x429160's sibling; GoXx's attack area) — the head from a along d (dwords), unit / ud / len
  * 0 and the flags cleared; +0x30 a, +0x3C a + d (each a float), +0x48 f, +0x4C g, +0x50 h */
 void *area_ray_init(void *r, const float *a, const float *d, float f, int32_t g, int32_t h)
 {
@@ -560,6 +565,7 @@ void *area_ray_init(void *r, const float *a, const float *d, float f, int32_t g,
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00429a20: an effect — ids 110 / 200 a GoXx (0x4958c0) and none; id 236 takes the player's `under` (when there is one)
  * for the 5th; none while GoParticle's pool is full (cap ≤ n, unsigned); a GoEffect (pool 0x559e7c, 0x1D0; 0x428fa0) with
  * +0x184 h, +0x188 i, +0x19A j, +0x180 k, +0x196 l, placed (0x4281f0), set up (0x42a680: mode 11 when not under, else 9).
@@ -639,3 +645,4 @@ void *fx_spawn(int32_t id, const float *pos, const float *rot, const float *scal
     }
     return fx;
 }
+#endif
