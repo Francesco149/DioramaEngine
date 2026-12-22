@@ -63,8 +63,12 @@ restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
                                              posted: 0x408720 pauses); 4 WaitMessage calls later it comes back (WM_ACTIVATEAPP
                                              1: trim, the device reset, resume). device_lost / blur lines are a variant's own
                                              (header lines, kept with `"inputs"`)
+{"frame": 1500, "post": "alt-enter"}         after frame 1500's Present the window gets what a player's window handling sends:
+                                             alt-enter (windowed ↔ fullscreen + the reset), maximize, restore, close (the
+                                             close box / Alt+F4: the run ends as retail quits), sizemove, setcursor-client, … (rhost.c kPost)
 {"user": {"name": "山田ソフト表", "acp": 932}}  the Windows user name (the known folder <game>\appdata\<name>, GetUserNameA)
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
+{"msgbox": 2}                                what MessageBoxA answers (default 1 = IDOK, 2 = IDCANCEL: the close asked while inactive)
 {"numlock": 1}                               NumLock is on at the start (default off; DIK 0x45 toggles it): a numpad digit
                                              (Shift up) then posts WM_KEYDOWN VK_NUMPADn → 0x407690's keybd_events, which turn
                                              it off; F1 always posts its WM_KEYDOWN (Shift + F1: the FPS readout 0x5676ae)

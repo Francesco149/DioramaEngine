@@ -25,6 +25,10 @@
  *   {"frame": N, "blur": K}            after frame N's Present the game window loses the focus (WM_ACTIVATEAPP 0, posted;
  *                                      retail pauses and its pump waits in WaitMessage); K WaitMessage calls later it
  *                                      gets it back (WM_ACTIVATEAPP 1: retail's reset + resume, 0x408720) — rhost.c
+ *   {"frame": N, "post": NAME}         after frame N's Present the window gets a message a player's window handling sends:
+ *                                      alt-enter, maximize, restore, close, sizemove, … (rhost.c kPost); one per line,
+ *                                      several lines may share a frame
+ *   {"msgbox": 2}                      what a MessageBoxA answers (default 1 = IDOK; 2 = IDCANCEL)
  *   {"numlock": 1}                     NumLock is on at the start (default off; DIK_NUMLOCK 0x45 toggles it): a numpad digit's
  *                                      press then reaches the window procedure as WM_KEYDOWN VK_NUMPADn (rh_dinput.c)
  *   {"savefile": ...} / {"meta": ...}  ignored here (rhost.py stages saves)
@@ -38,12 +42,14 @@ static entry_t *g_e; static int g_n, g_cap, g_cur;
 static uint8_t g_none[256];
 typedef struct { uint32_t frame; rh_padstate s; } pentry_t;
 static pentry_t *g_pe; static int g_pn, g_pcap, g_pcur;
-static int g_numlock_on;
+static int g_numlock_on, g_msgbox = 1 /* IDOK */;
+int rh_trace_msgbox(void) { return g_msgbox; }
 int rh_trace_numlock(void) { return g_numlock_on; }
 static rh_padcfg g_pcfg; static int g_has_pad;
 typedef struct { uint32_t frame, n; } lentry_t;
 static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
 static lentry_t *g_be; static int g_bn, g_bcap, g_bcur;
+static lentry_t *g_po; static int g_pon, g_pocap, g_pocur;   /* n = the post's number */
 typedef struct { uint32_t frame; rh_mouse m; } mentry_t;
 static mentry_t *g_me; static int g_mn, g_mcap, g_mcur;
 
@@ -140,6 +146,7 @@ void rh_trace_init(void)
         char *p = line; while (*p == ' ' || *p == '\t') p++;
         if (*p != '{') continue;
         const char *ob, *oe;
+        if (!strstr(p, "\"frame\"") && strstr(p, "\"msgbox\"")) g_msgbox = (int)jint(p, p + strlen(p), "msgbox", 1, ln);
         if (!strstr(p, "\"frame\"") && strstr(p, "\"numlock\"")) g_numlock_on = jint(p, p + strlen(p), "numlock", 0, ln) != 0;
         if (!strstr(p, "\"frame\"") && jobj(p, "gamepad", &ob, &oe)) {
             g_has_pad = 1;
@@ -194,6 +201,15 @@ void rh_trace_init(void)
                 }
             }
             g_me[g_mn].frame = frame; g_me[g_mn].m = m; g_mn++;
+        }
+        const char *po = strstr(p, "\"post\"");
+        if (fr && po) {
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0);
+            char nm[32] = "";
+            if (sscanf(po + 6, " : \"%31[^\"]\"", nm) != 1 || rh_post_known(nm) < 0) rh_fatal("trace line %d: unknown post '%s'", ln, nm);
+            if (g_pon && frame < g_po[g_pon - 1].frame) rh_fatal("trace line %d: post frame %u goes backwards", ln, frame);
+            if (g_pon == g_pocap) { g_pocap = g_pocap ? g_pocap * 2 : 8; g_po = realloc(g_po, g_pocap * sizeof *g_po); }
+            g_po[g_pon].frame = frame; g_po[g_pon].n = (uint32_t)rh_post_known(nm); g_pon++;
         }
         const char *bl = strstr(p, "\"blur\"");
         if (fr && bl) {
@@ -267,6 +283,11 @@ uint32_t rh_trace_blur(uint32_t frame)
     while (g_bcur < g_bn && g_be[g_bcur].frame < frame) g_bcur++;
     if (g_bcur < g_bn && g_be[g_bcur].frame == frame) return g_be[g_bcur++].n;
     return 0;
+}
+int rh_trace_post(uint32_t frame)
+{
+    while (g_pocur < g_pon && g_po[g_pocur].frame < frame) g_pocur++;
+    return g_pocur < g_pon && g_po[g_pocur].frame == frame ? (int)g_po[g_pocur++].n : -1;
 }
 const rh_padcfg *rh_trace_gamepad(void) { return g_has_pad ? &g_pcfg : NULL; }
 /* the pad's level at frame (neutral before the first "pad" line) */

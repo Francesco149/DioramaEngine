@@ -378,7 +378,7 @@ static int WINAPI my_MessageBoxA(HWND h, LPCSTR text, LPCSTR cap, UINT t)
     char k[64]; snprintf(k, sizeof k, "type %08x", (unsigned)t);
     outbox_line("messagebox.txt", cap ? cap : "(null)", text ? text : "(null)");
     outbox_line("messagebox.txt", k, NULL);
-    return IDOK;
+    return rh_trace_msgbox();
 }
 /* --sstp-host: WSOCK32 (retail imports it by ordinal) — one virtual socket; a connect to 127.0.0.1:9801 succeeds, what is
  * sent is kept (outbox\sstp.txt), the reply is "SSTP/1.4 200 OK" then the end; nothing reaches the network */
@@ -577,8 +577,50 @@ void rh_post_keydown(int vk, int scan)
     PostMessageA(gw, WM_KEYDOWN, (WPARAM)vk, (LPARAM)(1u | (uint32_t)scan << 16));
     rh_log("key: WM_KEYDOWN vk %02x posted at frame %u\n", vk, g_frame);
 }
+/* the trace's {"frame": N, "post": NAME}: what a player's window handling sends — Alt+Enter, the maximize / restore / close
+ * commands, a move, a sleep … — posted, passed to retail */
+static const struct { const char *name; UINT m; WPARAM w; LPARAM l; } kPost[] = {
+    { "alt-enter", WM_SYSKEYDOWN, VK_RETURN, 0x201C0001 },
+    { "alt-enter-held", WM_SYSKEYDOWN, VK_RETURN, 0x601C0001 },
+    { "alt-other", WM_SYSKEYDOWN, VK_F10, 0x20440001 },
+    { "maximize", WM_SYSCOMMAND, SC_MAXIMIZE, 0 },
+    { "restore", WM_SYSCOMMAND, SC_RESTORE, 0 },
+    { "close", WM_SYSCOMMAND, SC_CLOSE, 0 },
+    { "screensave", WM_SYSCOMMAND, SC_SCREENSAVE, 0 },
+    { "monitorpower", WM_SYSCOMMAND, SC_MONITORPOWER, 2 },
+    { "keymenu", WM_SYSCOMMAND, SC_KEYMENU, 0 },
+    { "setcursor-client", WM_SETCURSOR, 0, HTCLIENT | WM_MOUSEMOVE << 16 },
+    { "setcursor-caption", WM_SETCURSOR, 0, HTCAPTION | WM_MOUSEMOVE << 16 },
+    { "ncmousemove", WM_NCMOUSEMOVE, HTCAPTION, 0 },
+    { "sizemove", WM_ENTERSIZEMOVE, 0, 0 },
+    { "suspend", WM_POWERBROADCAST, PBT_APMQUERYSUSPEND, 0 },
+    { "resume", WM_POWERBROADCAST, PBT_APMRESUMESUSPEND, 0 },
+    { "devicechange", WM_DEVICECHANGE, 7, 0 },
+};
+static int g_synth_post;     /* those posted and not yet handled */
+int rh_post_known(const char *name)
+{
+    for (size_t i = 0; i < sizeof kPost / sizeof *kPost; i++) if (!strcmp(kPost[i].name, name)) return (int)i;
+    return -1;
+}
+static void post_named(int i)
+{
+    HWND gw = g_ed ? (HWND)(uintptr_t)G32(g_ed->hwnd_slot[0]) : NULL;
+    if (!gw) return;
+    g_synth_post++;
+    PostMessageA(gw, WM_APP + 0x52, (WPARAM)i, 0);   /* carried under a private number: the OS's own never match it */
+    rh_log("post: %s at frame %u\n", kPost[i].name, g_frame);
+}
 static LRESULT CALLBACK filter_proc(HWND h, UINT m, WPARAM w, LPARAM l, WNDPROC orig)
 {
+    if (m == WM_APP + 0x52 && g_synth_post && w < sizeof kPost / sizeof *kPost) {
+        const WPARAM pw = kPost[w].m == WM_SETCURSOR ? (WPARAM)h : kPost[w].w;
+        g_synth_post--;
+        if (kPost[w].m == WM_SYSCOMMAND && kPost[w].w == SC_CLOSE) g_game_close++;   /* DefWindowProc sends WM_CLOSE: the player's */
+        LRESULT r = CallWindowProcA(orig, h, kPost[w].m, pw, kPost[w].l);
+        rh_log("post: %s -> %ld\n", kPost[w].name, (long)r);
+        return r;
+    }
     switch (m) {
     case WM_ACTIVATEAPP:
         if (g_synth_act) { g_synth_act--; return CallWindowProcA(orig, h, m, w, l); }
@@ -899,6 +941,7 @@ static void on_present(void)
     if (!O.live) {
         uint32_t k = rh_trace_blur(g_frame - 1);   /* "after frame N's Present": g_frame is N + 1 here */
         if (k) { g_blur_left = k; g_blurred = 1; post_activate(0); }
+        for (int i; (i = rh_trace_post(g_frame - 1)) >= 0; ) post_named(i);
     }   /* --serve: the command loop latches each frame's keys */
     rh_thread_frame();
     if (O.slow_ms) Sleep(O.slow_ms);   /* experiment: does wall-clock speed leak into retail? */
@@ -1401,6 +1444,7 @@ hooks:
         rh_snap_register("calls_since_present", &g_calls_since_present, sizeof g_calls_since_present);
         rh_snap_register("focus_synth", &g_synth_act, sizeof g_synth_act); rh_snap_register("focus_left", &g_blur_left, sizeof g_blur_left);
         rh_snap_register("focus_out", &g_blurred, sizeof g_blurred);
+        rh_snap_register("post_synth", &g_synth_post, sizeof g_synth_post);
         rh_snap_register("wheel_synth", &g_synth_wheel, sizeof g_synth_wheel);
         rh_snap_register("keydown_synth", &g_synth_keydown, sizeof g_synth_keydown);
         rh_snap_register("creep", &g_creep_ms, sizeof g_creep_ms);

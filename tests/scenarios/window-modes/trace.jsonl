@@ -1,0 +1,35 @@
+# field-menus' play with the window handled as a player does (rhost {"post"}: the window procedure 0x408820's cases a run never gets):
+# Alt+Enter to fullscreen and back (0x408820 → the pump's reset 0x40ae30 → 0x4d8560 with the window style / size of each mode), its
+# auto-repeat, another Alt key, maximize (→ fullscreen), restore, the resize loop, the cursor in the client / on the caption, sleep and
+# resume, the system commands it swallows; an alt-tab out of fullscreen (focus + device lost); Close while inactive, cancelled
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"msgbox": 2}
+{"inputs": "@scenario:field-menus"}
+{"frame": 300, "post": "alt-enter"}
+{"frame": 520, "post": "alt-enter-held"}
+{"frame": 530, "post": "alt-other"}
+{"frame": 900, "post": "alt-enter"}
+{"frame": 1500, "post": "setcursor-client"}
+{"frame": 1501, "post": "setcursor-caption"}
+{"frame": 1502, "post": "ncmousemove"}
+{"frame": 1600, "post": "sizemove"}
+{"frame": 2000, "post": "maximize"}
+{"frame": 2100, "post": "setcursor-caption"}
+{"frame": 2500, "blur": 4}
+{"frame": 2500, "device_lost": 3}
+{"frame": 3000, "post": "restore"}
+{"frame": 3300, "post": "screensave"}
+{"frame": 3301, "post": "monitorpower"}
+{"frame": 3302, "post": "keymenu"}
+{"frame": 3303, "post": "devicechange"}
+{"frame": 3304, "post": "suspend"}
+{"frame": 3305, "post": "resume"}
+{"frame": 4000, "post": "alt-enter"}
+{"frame": 4001, "post": "alt-enter"}
+{"frame": 4002, "post": "alt-enter"}
+{"frame": 5000, "blur": 6}
+{"frame": 5000, "post": "close"}
+{"frame": 5000, "post": "alt-enter"}
+{"frame": 7000, "post": "restore"}
+{"frame": 8000, "post": "alt-enter"}
