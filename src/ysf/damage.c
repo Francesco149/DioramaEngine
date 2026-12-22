@@ -1,5 +1,6 @@
 /* ysf/damage.c — see ysf/damage.h. x87 as gdamage.c: 24-bit, each retail `fstp dword` forced (xf32), compares as retail orders them. */
 #include "ysf/damage.h"
+#include "fild.h"
 #include <math.h>
 #include <string.h>
 #include "crandom.h"
@@ -499,7 +500,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
     } else if (t->unk_590) {
         dmg = scaled_by_diff(dmg);
         fx(1, 0xff, pos, zero, one, NULL, layer_of(t->under));
-        const float u = xf32((long double)t->unk_590 * 0x1.99999ap-7);  /* fild (unsigned); .rdata 0x5642e8 */
+        const float u = xf32(fild_u32((uint32_t)t->unk_590) * 0x1.99999ap-7);  /* fild (unsigned); .rdata 0x5642e8 */
         const float y = xf32(0x1.333334p-3L - u);
         t->vy = y;
         t->pos[1] = xf32((long double)y + t->pos[1]);

@@ -2,6 +2,7 @@
  * x87: positions are integers converted by `fild; fstp dword` (exact here); the dispatcher's glide speeds are retail's
  * table square root of a float-stored sum of squares (sqrt_tab, rgoxx.h) × 0.125 (.rdata 0x52ce60, a double; exact). */
 #include "gmlist.h"
+#include "fild.h"
 #include "gmovie.h"
 #include <string.h>
 #include <math.h>
@@ -509,7 +510,7 @@ void rm_flags_reset(void *p)
         rs_channel_mode(c, 0x24041);
         rs_channel_tex_id(c, 0x36);
         const int lit = rm_flag_group(i);
-        const long double a = (long double)i * 25.0 + 0.0;
+        const long double a = fild_u32((uint32_t)i) * 25.0 + 0.0;
         const long double b = (25.0 + a) - 1.0;
         float v0, v1;
         if (lit) {

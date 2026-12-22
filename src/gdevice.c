@@ -3,6 +3,7 @@
  * word (24-bit after CreateDevice), as retail's; unsigned → float conversions are `fild` (+ 2^32 below 0: exact in long
  * double); constants written as the double values they are (.rdata in comments). */
 #include "gdevice.h"
+#include "fild.h"
 #include <string.h>
 #include "d3dbuf.h"
 #include "d3denum.h"
@@ -439,8 +440,8 @@ int32_t view_vp_matrix(void)
     const float zmin = vp->MinZ;
     m->_33 = f32((long double)vp->MaxZ - zmin);
     m->_34 = 0.0f;
-    m->_41 = f32((long double)hw + (long double)vp->X);
-    m->_42 = f32((long double)hh + (long double)vp->Y);
+    m->_41 = f32((long double)hw + fild_u32(vp->X));
+    m->_42 = f32((long double)hh + fild_u32(vp->Y));
     m->_43 = zmin;
     m->_44 = 1.0f;
     return (int32_t)vp->Y;

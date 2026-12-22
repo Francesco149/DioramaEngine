@@ -3,6 +3,7 @@
  * __ftol2_sse (crt_ftol). Every `new` is the pool's alloc + the constructor; retail's catches (the pools' frees 0x43dc40 /
  * 0x42ec90) cannot run: the constructors cannot throw here (as gxxnew.c's). */
 #include "gscr_actor.h"
+#include "fild.h"
 #include <string.h>
 #include "ani.h"
 #include "crt.h"
@@ -271,10 +272,10 @@ void pl_level_set(uint32_t level)
     const float d = xf32((long double)cv->exp[1] - cv->exp[0]);
     const float lo = cv->exp[0];
     for (uint32_t i = 0; i < level - 1u; i++)
-        ps->next_exp = xf32((long double)i / 59.0 * d + lo + ps->next_exp);   /* .rdata 0x52fc08 */
+        ps->next_exp = xf32(fild_u32(i) / 59.0 * d + lo + ps->next_exp);   /* .rdata 0x52fc08 */
     if (level > 1u)
         for (uint32_t i = 0; i < level - 2u; i++)
-            *g_ps_update.exp_base = xf32((long double)i / 59.0 * d + lo + *g_ps_update.exp_base);
+            *g_ps_update.exp_base = xf32(fild_u32(i) / 59.0 * d + lo + *g_ps_update.exp_base);
     ps->dirty |= 5u;
     ps->stats.exp = ps->next_exp;
 #ifdef DE_GAME_YSF

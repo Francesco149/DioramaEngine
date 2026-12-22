@@ -3,6 +3,7 @@
 #include <string.h>
 #include <d3dx9math.h>
 #include "rfx.h"
+#include "fild.h"
 #include "gobj.h"
 #include "gregion.h"
 #include "rgoxx.h"
@@ -567,7 +568,7 @@ void popup_update(rpopup *w)
         }
         if (*g->whole) {
             const uint32_t a = ++w->age;
-            if (a < 14) w->alpha = sf32((long double)a / 14.0);                 /* 0x52daf8 */
+            if (a < 14) w->alpha = sf32(fild_u32(a) / 14.0);                 /* 0x52daf8 */
             else {
                 const uint32_t e = w->n + 35;
                 if (a >= e) {

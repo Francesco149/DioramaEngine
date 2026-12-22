@@ -1,5 +1,6 @@
 /* ysf/gstats.c — see ysf/gstats.h. x87: every retail `fstp dword` forced (f32). */
 #include "ysf/gstats.h"
+#include "fild.h"
 #include <math.h>
 #include <string.h>
 #include "crt.h"
@@ -19,7 +20,7 @@ pitem *g_ps_items;
 ps_update_refs g_ps_update;
 
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
-static inline long double u2ld(uint32_t v) { return (long double)v; }
+static inline long double u2ld(uint32_t v) { return fild_u32(v); }
 
 /* YSF_00413e70: the new game's state — the game block zeroed, then its fields; the player at the curve's level (0x4140a0), every item's
  * level 0 (the stats rebuilt after each), HP and MP full; the checkpoint = the block, its next map the title's, enciphered */

@@ -3,6 +3,7 @@
  * the caller's control word (24-bit after CreateDevice), as retail's; int → float conversions are `fild` (+ 2^32 for the
  * unsigned ones: exact in long double); its constants written as the float / double values they are (hex in comments). */
 #include "gboot.h"
+#include "fild.h"
 #include <stdlib.h>
 #include <string.h>
 #include "crt.h"
@@ -350,8 +351,8 @@ void cursor_scale(rcursor *o, HWND hwnd)
 {
     RECT r;
     g_gboot_calls.cursor_client(hwnd, &r);
-    o->scale[0] = f32((long double)(uint32_t)g_rd->cfg.bb_width / (long double)r.right);
-    o->scale[1] = f32((long double)(uint32_t)g_rd->cfg.bb_height / (long double)r.bottom);
+    o->scale[0] = f32(fild_u32(g_rd->cfg.bb_width) / (long double)r.right);
+    o->scale[1] = f32(fild_u32(g_rd->cfg.bb_height) / (long double)r.bottom);
 #ifdef DE_GAME_YSF
     ycursor_limits(o);
 #else
@@ -846,7 +847,7 @@ int32_t view_defaults(void)
     l->unk_664 = 1.0f;
     l->aspect = fbits(0x3faaaaabu);                                             /* .rdata 0x53737c 1.3333334 */
     const uint32_t bw = g_rd->pp.BackBufferWidth, bh = g_rd->pp.BackBufferHeight;
-    if (rd_stretch_off()) l->aspect = f32((long double)bw / (long double)bh);   /* 0x4c5d06 (direct; depth 0x10) */
+    if (rd_stretch_off()) l->aspect = f32(fild_u32(bw) / fild_u32(bh));   /* 0x4c5d06 (direct; depth 0x10) */
     l->fovy = fbits(0x3f20d97cu);                                               /* .rdata 0x537378 0.62831855 */
     l->vp.X = 0;
     l->vp.Y = 0;

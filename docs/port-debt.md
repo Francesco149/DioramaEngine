@@ -25,7 +25,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:48 | a particle's hit start (0x42a260) is not ported — the port's own build starts | plain build (rhost: gmisc2.c particle_hit_start, hooked) |
 | b | `dl-calls` | stub | `0x4c1f00` | src/gdata.c:526 | the unpack, the save directory and the clouds are retail's under rhost; the port's | plain build has no refs (rhost: gdata.c ports, hooked) |
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
-| b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:18 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
+| b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:180 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
 | b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:333 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
 | b | `gload-calls` | stub | `0x4d54f0` | src/gload.c:42 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the | plain build (rhost: hooked ports) |
@@ -35,8 +35,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:54 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
 | b | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:57 | the message's text object (0x4df590: its texture and DC) is not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own | plain build (rhost: gcache.c, hooked) |
-| b | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1249 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records | plain build lacks the .rdata/.data transcriptions (rhost reads retail's) |
-| b | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1266 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there | plain build (rhost: gsave.c / gcache.c, hooked) |
+| b | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1250 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records | plain build lacks the .rdata/.data transcriptions (rhost reads retail's) |
+| b | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1267 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there | plain build (rhost: gsave.c / gcache.c, hooked) |
 | b | `gmpanel-calls` | stub | `0x4d56f0` | src/gmpanel.c:30 | the volumes 0x4d56f0 / 0x4d5720 and the save files | plain build (rhost: hooked ports) |
 | b | `plitem-calls` | stub | `0x4de640` | src/gplitem.c:31 | the banner's image texture (0x4de640: the loader 0x4dccd0, its D3D texture) is not | plain build (rhost: gcache.c, hooked) |
 | b | `exit-script` | stub | `0x490b30` | src/gregion.c:38 | a scripted exit's GoScript (constructor, init 0x490bc0) is not ported — the port's | plain build (rhost: gmisc.c GoScript ctor / init, hooked) |
@@ -58,7 +58,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:100 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
 | b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:103 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
 | b | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:15 | the lag notification is not ported yet | plain build (rhost: hooked port) |
-| b | `effect-calls` | stub | `0x426e10` | src/rfx.c:480 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
+| b | `effect-calls` | stub | `0x426e10` | src/rfx.c:481 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
 | b | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's | plain build (rhost: gboot.c devices, hooked) |
 | b | `menu-grids` | stub | `0x558738` | src/rmenu.c:18 | the slot grids' initial .data contents (0x558738..0x5598a8: | plain build lacks the .data grids (rhost reads retail's) |
 | b | `shop-grids` | stub | `0x559960` | src/rshop.c:13 | the shop's counted grids' .data (0x559960..0x559ba0, beside the | plain build lacks the .data grids |
@@ -78,7 +78,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `crt-seh-thread` | simplified | `0x4fd2c7` | src/crt_thread.c:48 | retail's __except(_XcptFilter) around the call is not reproduced | as crt-seh-start, for the sound thread: only an unhandled exception |
 | c | `crtm-x87` | simplified | `0x4fa9e0` | src/crtm.c:10 | the stubs' x87 branch is not ported (never taken in-game) | the math stubs' x87 branch: taken only without SSE2 (the product requires SSE2; MXCSR 0x1FA1) |
 | c | `se-translator-port` | stub | `0x4074a0` | src/gapp.c:170 | the port's own build installs no structured-exception translator / crash report | the SE → C++ translator + crash report: only after an access violation / hardware exception (a crash) |
-| c | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:125 | the achievements query (0x4bfc80), the | the achievements query (Steam / Galaxy only: hidden in the product), the heap touch 0x4cfc20 (NT 5 and older only); the viewport / scales / triangle-list blocks: the plain build only (rhost binds the ports) |
+| c | `gboot-calls` | stub | `0x4bfc80` | src/gboot.c:126 | the achievements query (0x4bfc80), the | the achievements query (Steam / Galaxy only: hidden in the product), the heap touch 0x4cfc20 (NT 5 and older only); the viewport / scales / triangle-list blocks: the plain build only (rhost binds the ports) |
 | c | `credits-calls` | stub | `0x4c1230` | src/gcredits.c:51 | Steam's leaderboard upload (0x4c1230) is not ported — the port has no Steam (its | Steam's leaderboard upload at the credits' end: Steam only (hidden) |
 | c | `emotion-kind-range` | simplified | `0x48d859` | src/gemotion.c:67 | a kind past 3 makes retail read the .rdata after its tables; | a GoEmotion kind past 3: kinds come from fixed script data (0..3 only) |
 | c | `mkdirs-copy` | simplified | `0x4c7740` | src/gfile.c:268 | a path past 259 characters is truncated — retail's unbounded strcpy | a save path over 259 characters (retail overruns its /GS cookie: a crash); no real AppData path is that long |
@@ -97,8 +97,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `svm-calls` | stub | `0x4c03c0` | src/gscript_vm.c:820 | the interpreter's unported callee — Steam / Galaxy's stats report 0x4c03c0 (155 158 | the interpreter's Steam / Galaxy stats report (hidden; rhost: whited out) |
 | c | `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:400 | retail's EH frame frees the slot if GoMesh's constructor throws | GoMesh's constructor throwing (it never does) |
 | c | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:526 | a difficulty past 3 makes retail read the .rdata after its | difficulty past 3: never (0..2) |
-| c | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:111 | a difficulty outside 0..2 makes retail read unrelated .rdata | difficulty outside 0..2: never |
-| c | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:99 | a difficulty past 2 makes retail read the | difficulty past 2: never |
+| c | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:100 | a difficulty past 2 makes retail read the | difficulty past 2: never |
+| c | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:112 | a difficulty outside 0..2 makes retail read unrelated .rdata | difficulty outside 0..2: never |
 | c | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table | a model id ≥ 200: fixed data stays below |
 | c | `save-difficulty-range` | simplified | `0x41d9b1` | src/rmenu.c:141 | a difficulty past 2 makes retail read the | a save's difficulty past 2: never |
 | c | `save-difficulty-range` | simplified | `0x41cc78` | src/rmenu.c:246 | as the save list's | difficulty past 2: never |

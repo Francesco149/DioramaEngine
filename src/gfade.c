@@ -1,5 +1,6 @@
 /* gfade.c — the map transition's fade. See gfade.h. */
 #include "gfade.h"
+#include "fild.h"
 #include <string.h>
 #include "gmath.h"
 #include "pacer.h"
@@ -58,10 +59,10 @@ void flash_layout(rflash *f)
 {
     const float lo = -0.5f;                                                  /* .rdata 0x52fe54 */
     f->v[2].x = f->v[0].x = lo;
-    const float w = f32((long double)g_rd->pp.BackBufferWidth - 0.5);         /* 0x5da4e0; .rdata 0x52dab8 */
+    const float w = f32(fild_u32(g_rd->pp.BackBufferWidth) - 0.5);         /* 0x5da4e0; .rdata 0x52dab8 */
     f->v[3].x = f->v[1].x = w;
     f->v[1].y = f->v[0].y = lo;
-    const float h = f32((long double)g_rd->pp.BackBufferHeight - 0.5);        /* 0x5da4e4 */
+    const float h = f32(fild_u32(g_rd->pp.BackBufferHeight) - 0.5);        /* 0x5da4e4 */
     f->v[3].y = f->v[2].y = h;
 }
 

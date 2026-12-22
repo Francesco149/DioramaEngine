@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "rtitle.h"
+#include "fild.h"
 #include "rsprite.h"
 #include "rstate.h"
 #include "rxform.h"
@@ -135,8 +136,8 @@ void title_draw(void *rec, const void *wnd)
         rs_channel_draw((rchannel *)(w + 0x20c));
     }
     float x0 = -0.5f;
-    float x1 = (double)(uint32_t)g_rd->pp.BackBufferWidth - 0.5;
-    const float y1 = (double)(uint32_t)g_rd->pp.BackBufferHeight - 0.5;
+    float x1 = fild_u32(g_rd->pp.BackBufferWidth) - 0.5;
+    const float y1 = fild_u32(g_rd->pp.BackBufferHeight) - 0.5;
     if (rs_aspect_x(0) != 1.0) {
         x0 = rs_fit_x(0.0, 2, 0) - 0.5;
         x1 = rs_fit_x(640.0, 2, 0) - 0.5;

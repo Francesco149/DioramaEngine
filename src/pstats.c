@@ -1,6 +1,7 @@
 /* pstats.c — the player's stats from the equipment. See pstats.h. x87: retail's operand order. */
 #include <string.h>
 #include "pstats.h"
+#include "fild.h"
 #include "gdamage.h"
 #include "gregion.h"
 #include "geffect.h"
@@ -191,9 +192,9 @@ void ps_update(void)
                 const uint32_t n = (uint32_t)ps->stats.level;
                 const float d = pf32((long double)cv->exp[1] - cv->exp[0]);
                 for (uint32_t i = 0; i < n; i++)
-                    ps->next_exp = pf32((long double)i / 59.0 * d + cv->exp[0] + ps->next_exp);   /* .rdata 0x52fc08 */
+                    ps->next_exp = pf32(fild_u32(i) / 59.0 * d + cv->exp[0] + ps->next_exp);   /* .rdata 0x52fc08 */
                 for (uint32_t i = 0; i < n - 1; i++)
-                    *g_ps_update.exp_base = pf32((long double)i / 59.0 * d + cv->exp[0] + *g_ps_update.exp_base);
+                    *g_ps_update.exp_base = pf32(fild_u32(i) / 59.0 * d + cv->exp[0] + *g_ps_update.exp_base);
                 if (!(ps->stats.exp >= ps->next_exp)) break;
                 *g_ps_update.hp_at_level = crt_ftol(ps->stats.hp);
                 ps->dirty |= 4;
@@ -205,7 +206,7 @@ void ps_update(void)
     }
     if (ps->dirty & 4) {
         ps->dirty = (ps->dirty ^ 4) | 0x60;
-        const float u = pf32(pf32((long double)(uint32_t)ps->stats.level - 1.0) / 59.0);   /* .rdata 0x52c080, 0x52fc08 */
+        const float u = pf32(pf32(fild_u32((uint32_t)ps->stats.level) - 1.0) / 59.0);   /* .rdata 0x52c080, 0x52fc08 */
         const float mh = pf32((long double)lerp_floor(cv->hp, u) + ps->bonus[0]);
         ps->stats.hp = pf32((long double)mh - ps->base_max_hp + ps->stats.hp);
         ps->base_max_hp = mh;
