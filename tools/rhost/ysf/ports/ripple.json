@@ -35,7 +35,7 @@
   "g_gupdate.cb_hud": "own",
   "g_gupdate.cb_hud2": "own",
   "g_gupdate.paused": "0x59373b",
-  "g_gupdate.paused2": "own",
+  "g_gupdate.paused2": "0x59373a",
   "g_gupdate.follow": "0x594760",
   "g_gupdate.active": "own",
   "g_gupdate.b5799b8": "own",

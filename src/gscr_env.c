@@ -27,7 +27,8 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 /* 1 / frames (fild; fld1; fdivrp; fstp dword), 1 when frames is 0 */
 static float rate_of(int32_t frames) { return frames ? xf32(1.0L / (long double)frames) : 1.0f; }
 
-/* FUN_00490990 (thiscall on the camera regions 0x579708): the subject point's lerp — a = at, b = the camera's look-at (its
+#endif
+/* FUN_00490990 / YSF_004b5f50 (thiscall on the camera regions 0x579708): the subject point's lerp — a = at, b = the camera's look-at (its
  * terms' first point), the weight 0 toward 1 by rate a frame (linear or eased); rate exactly 1 (fucompp): reset set */
 void cams_lerp_set(gcams *m, const float *at, float rate, int32_t linear)
 {
@@ -39,6 +40,7 @@ void cams_lerp_set(gcams *m, const float *at, float rate, int32_t linear)
     m->w_linear = linear;
     if (rate == 1.0f) m->reset = 1;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00490e20 (stdcall): the subject point eased to at over frames (0: at once) */
 void cam_lerp_to(const float *at, int32_t frames, int32_t linear)

@@ -2,10 +2,12 @@
 #include "gscr_flow.h"
 #include "crt.h"
 
+#ifndef DE_GAME_YSF
 static int32_t s_busy[2], s_busy_on;
 gscr_flow_refs g_gscr_flow = { s_busy, &s_busy_on };
+#endif
 
-/* FUN_00490a80 (thiscall on the image handle): i −1: 0; else the table hdr names (base image + hdr[2] + 4 hdr[3]) — its i-th
+/* FUN_00490a80 / YSF_004b6050 (thiscall on the image handle): i −1: 0; else the table hdr names (base image + hdr[2] + 4 hdr[3]) — its i-th
  * offset added to it, + 4 hdr[4] */
 uint8_t *xso_ptr(const gscr_file *f, const uint32_t *hdr, int32_t i)
 {
@@ -14,14 +16,19 @@ uint8_t *xso_ptr(const gscr_file *f, const uint32_t *hdr, int32_t i)
     return t + *(const uint32_t *)(const void *)(t + 4u * (uint32_t)i) + 4u * hdr[4];
 }
 
-/* FUN_00490af0 (thiscall): variable i's slot — from 0x180 the script's arguments (this + 4i − 0x440: args[i − 0x180]), else
+/* FUN_00490af0 / YSF_004b6080 (thiscall): variable i's slot — from 0x180 (Felghana 0x200) the script's arguments (this + 4i − 0x440, Felghana − 0x640), else
  * vars[i] */
 uint32_t *scr_var(gscr *s, uint32_t *vars, uint32_t i)
 {
+#ifdef DE_GAME_YSF
+    if (i >= 0x200u) return (uint32_t *)(uintptr_t)((uintptr_t)s + 4u * i - 0x640u);
+#else
     if (i >= 0x180u) return (uint32_t *)(uintptr_t)((uintptr_t)s + 4u * i - 0x440u);
+#endif
     return (uint32_t *)(uintptr_t)((uintptr_t)vars + 4u * i);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00490db0 (thiscall): the busy counter the script holds down by one (to 0), the flag = either counter non-zero; the
  * lock −1. EAX the flag (−1 when it held none) */
 int32_t scr_unlock(gscr *s)
@@ -76,7 +83,8 @@ uint8_t no_window(void)
     return !g_gobj.pool[GP_WNDDIALOG].live[0];
 }
 
-/* FUN_00490a50 (thiscall on two floats — the flash 0x579628's value and target): 1 when f[1] == f[0] (fucompp: NaN unequal) */
+#endif
+/* FUN_00490a50 / YSF_004b6030 (thiscall on two floats — the flash 0x579628's value and target): 1 when f[1] == f[0] (fucompp: NaN unequal) */
 uint32_t flash_at_target(const float *f)
 {
     return f[1] == f[0];

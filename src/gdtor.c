@@ -28,6 +28,18 @@
 #include "sysapi.h"
 #include "gmovie.h"
 
+static void *ptr_at(const void *o, uint32_t off)
+{
+    void *p;
+    memcpy(&p, (const uint8_t *)o + off, sizeof p);
+    return p;
+}
+static void ptr_clear(void *o, uint32_t off)
+{
+    void *z = 0;
+    memcpy((uint8_t *)o + off, &z, sizeof z);
+}
+
 #ifdef DE_GAME_YSF   /* Felghana: rt_release so far (the rest with its own areas) */
 BOOL (WINAPI *g_rt_delete_dc)(HDC dc);
 #else
@@ -51,18 +63,6 @@ gdtor_calls g_gdtor_calls = {
     bgm_play, warp, rc_release, rc_release, no_stat,
     rc_release, rc_release, DeleteDC,
 };
-
-static void *ptr_at(const void *o, uint32_t off)
-{
-    void *p;
-    memcpy(&p, (const uint8_t *)o + off, sizeof p);
-    return p;
-}
-static void ptr_clear(void *o, uint32_t off)
-{
-    void *z = 0;
-    memcpy((uint8_t *)o + off, &z, sizeof z);
-}
 
 /* ================================================================ the shared callees */
 
@@ -200,7 +200,8 @@ gobj *mesh_delete(gobj *o, int32_t flags)
     return o;
 }
 
-/* FUN_0048fc50 (thiscall): GoParticle's destructor — its vtable (.rdata 0x5334f8); its hit record +0x264 (the system's
+#endif
+/* FUN_0048fc50 / YSF_004b5220 (thiscall): GoParticle's destructor — its vtable (.rdata 0x5334f8); its hit record +0x264 (the system's
  * +0x104) freed to its side's pool (0x573548 + 0x24 · record +4; the free 0x427240) and zeroed; with an owner effect (the
  * system's +0x00, +0x160): the effect's live particles (+0x178) down, the system's vertices (+0x16C) delete[]d unless the
  * inline ones (+0x1D8) or none, zeroed either way; GoBase's */
@@ -226,16 +227,20 @@ void particle_dtor(gobj *p)
     }
     p->vt = g_fxnew.vt_base;
 }
+#ifndef DE_GAME_YSF
 
-/* FUN_0048fd90 (thiscall, retn 4): 0x48fc50; flags bit 0: its pool (0x559f0c, the free 0x4271d0) */
+#endif
+/* FUN_0048fd90 / YSF_004b5200 (thiscall, retn 4): 0x48fc50; flags bit 0: its pool (0x559f0c, the free 0x4271d0) */
 gobj *particle_delete(gobj *o, int32_t flags)
 {
     particle_dtor(o);
     if (flags & 1) pool_free(&g_gobj.pool[GP_PARTICLE], o);
     return o;
 }
+#ifndef DE_GAME_YSF
 
-/* FUN_00490120 (thiscall): GoPopup's destructor — its vtable (.rdata 0x533508); the vertices +0x298 delete[]d and zeroed;
+#endif
+/* FUN_00490120 / YSF_004b5730 (thiscall): GoPopup's destructor — its vtable (.rdata 0x533508); the vertices +0x298 delete[]d and zeroed;
  * GoBase's */
 void popup_dtor(gobj *p)
 {
@@ -247,14 +252,17 @@ void popup_dtor(gobj *p)
     }
     p->vt = g_fxnew.vt_base;
 }
+#ifndef DE_GAME_YSF
 
-/* FUN_004901c0 (thiscall, retn 4): 0x490120; flags bit 0: its pool (0x559f30, the free 0x42ec10) */
+#endif
+/* FUN_004901c0 / YSF_004b5710 (thiscall, retn 4): 0x490120; flags bit 0: its pool (0x559f30, the free 0x42ec10) */
 gobj *popup_delete(gobj *o, int32_t flags)
 {
     popup_dtor(o);
     if (flags & 1) pool_free(&g_gobj.pool[GP_POPUP], o);
     return o;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00491570 (thiscall): GoScript's destructor — its vtable (.rdata 0x53361c); a lock held (+0x200 not −1): that busy
  * counter (0x5a1d38 [lock]) down unless already ≤ 0, the either-busy flag (0x579cd4) recomputed, the lock −1; the file

@@ -331,17 +331,21 @@ void dmg_number(int32_t v, const float *at, int32_t rgb)
     g_gdamage_calls.num_set(o, 0, buf, (uint32_t)rgb, 1.0f);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0048fb20: a particle's own hit (0x42a260 on its +0x160 with it, a, b, c): started — +0x250 0, its hit tests (+0x150)
+/* FUN_0048fb20 / YSF_004b53f0 (b, c 0): a particle's own hit (0x42a260 on its +0x160 with it, a, b, c): started — +0x250 0, its hit tests (+0x150)
  * 0, 1; else 0 */
 int32_t particle_hit(void *o, int32_t a, const void *b, const void *c)
 {
     uint8_t *p = o;
     if (!g_gdamage_calls.phit_start(p + 0x160, p, a, b, c)) return 0;
     p[0x250] = 0;
+#ifdef DE_GAME_YSF
+    *(int32_t *)(p + 0x158) = 0;
+#else
     *(int32_t *)(p + 0x150) = 0;
+#endif
     return 1;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0046cb00: sweat (0x4a7dd0: 5, 402, rgb …) at t's position less its radius along ang (the cosine table by
  * ftol(ang × 256/2π), sine 64 back), each axis a float */

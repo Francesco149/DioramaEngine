@@ -380,7 +380,6 @@ void rs_walk_models_culled(rmesh_ctx *ctx, rnode *n, uint32_t flags)
     for (rnode *c = n->child; c; c = c->next) rs_walk_models_culled(ctx, c, flags);
 }
 
-#ifndef DE_GAME_YSF   /* Felghana: the trees with their own areas */
 /* FUN_004e4e70 (thiscall) */
 void rs_draw_tree(rmesh_ctx *ctx, uint32_t flags) { rs_walk_models(ctx, ctx->root, flags); }
 
@@ -400,4 +399,3 @@ HRESULT rs_draw_tree_morphed(rmesh_ctx *ctx, uint32_t flags, const rmorph *mo)
     rs_walk_models_culled(ctx, ctx->root, flags);
     return rs_mesh_end(ctx);
 }
-#endif

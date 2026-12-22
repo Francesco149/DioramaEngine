@@ -137,7 +137,7 @@ void *sky_new(void *o)
     return o;
 }
 
-/* FUN_0048f090: GoMesh's constructor — GoBase class 13, id (++0x5a1d2c & 0xFFFFFF) | 0x0D000000; its vtable; the member at
+/* FUN_0048f090 / YSF_004b3b70: GoMesh's constructor — GoBase class 13, id (++0x5a1d2c & 0xFFFFFF) | 0x0D000000; its vtable; the member at
  * +0x160 built (0x48ee40: its animation controller +0x2E0, 0x4e8ae0), its three collision holders +0x410 / +0x424 / +0x438
  * zero; then +0x160..+0x40F zeroed (the controller's identity included); collides-by-default +0x2BD set */
 void *mesh_new(void *o)
@@ -147,13 +147,18 @@ void *mesh_new(void *o)
     gobase_init(o, 13, (n & 0xffffffu) | 0xd000000u);
     ((gobj *)o)->vt = g_gscr_scene.vt_mesh;
     anim_ctl_new((struct ranim_ctl *)(void *)(m + 0x2e0));
+#ifdef DE_GAME_YSF
+    memset(m + 0x420, 0, 0x3c);
+    memset(m + 0x160, 0, 0x2c0);
+#else
     memset(m + 0x410, 0, 0x3c);
     memset(m + 0x160, 0, 0x2b0);
+#endif
     m[0x2bd] = 1;
     return o;
 }
 
-/* FUN_0048ec70 (thiscall): a mesh's collision volume — live, flags 0xA0, mask 0x29, radius r, half-height h, cylinder cyl;
+/* FUN_0048ec70 / YSF_004b4480 (thiscall): a mesh's collision volume — live, flags 0xA0, mask 0x29, radius r, half-height h, cylinder cyl;
  * the offset (+0x394) ofs */
 void mesh_coll_set(void *m, int32_t cyl, float r, float h, const float *ofs)
 {

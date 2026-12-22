@@ -14,7 +14,7 @@
 #include "rgoxx.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF   /* Felghana: only actor_sqrt, ray_init so far (the rest with its own area) */
+#ifndef DE_GAME_YSF   /* Felghana: only actor_sqrt, ray_init, sweep_init so far (the rest with its own area) */
 static uint8_t s_whole;
 static const float s_down[3] = { 0.0f, -50.0f, 0.0f };
 static int32_t s_busy_a, s_busy_b;
@@ -75,8 +75,7 @@ gray *ray_init(gray *r, const float *from, const float *dir)
     return r;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004497c0: a sphere of radius r swept from `from` along `move` — its end from + move (each sum a float), its result at
+/* FUN_004497c0 / YSF_00431540: a sphere of radius r swept from `from` along `move` — its end from + move (each sum a float), its result at
  * from, no push; the vectors copied as dwords */
 gsweep *sweep_init(gsweep *s, const float *from, const float *move, float r)
 {
@@ -94,7 +93,6 @@ gsweep *sweep_init(gsweep *s, const float *from, const float *move, float r)
     return s;
 }
 
-#endif
 /* retail's read of address 4 (`xor eax, eax; mov eax, [eax+4]`): the access violation it takes, kept */
 static const int32_t *volatile s_null;
 /* FUN_00448ca0 / YSF_0042d4e0 (thiscall): the value of the motion table's entry with the current id (signed count; none: retail reads

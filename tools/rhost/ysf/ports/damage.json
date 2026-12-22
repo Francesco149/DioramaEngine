@@ -32,6 +32,11 @@
   "yobj2_new": {"va": "0x47e1a0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ydmg_calls.particle": "port:yparticle_hit",
+  "g_gdamage_calls.text_new": "port:popup_new",
+  "g_gdamage_calls.text_set": "port:popup_set",
+  "g_gdamage_calls.num_new": "port:popup_new",
+  "g_gdamage_calls.num_set": "port:popup_set",
   "g_ydmg.players": "0x5945dc",
   "g_ydmg.status": "0x5c5cc0",
   "g_ydmg.dmg_mul": "0x5c5cf4",
@@ -100,7 +105,6 @@
   "g_gdamage_calls.act_number": "own",
   "g_gdamage_calls.act_phit": "own",
   "g_gdamage_calls.sweat_burst": "own",
-  "g_gdamage_calls.phit_start": "own",
   "g_gdamage_calls.guard_fx": "own",
   "g_gdamage_calls.guard_burst": "own",
   "g_gdamage_calls.guard_fx72": "own",
@@ -111,12 +115,12 @@
   "g_gdamage_calls.boost_fx": "own"
  },
  "gates": {
+  "g_gdamage_calls.phit_start": {"site": "0x4b53fa", "in": "0x4b53f0", "off": "0x4", "to": "0x40fab0", "args": ["ecx", "eax", "s0", "-", "-"]},
   "g_ydmg_calls.spot_boost": {"site": "0x47b07b", "in": "0x47aed0", "off": "8:0x84", "to": "0x437d50", "args": ["s0"]},
   "g_ydmg_calls.act_boost": {"site": "0x47d18f", "in": "0x47bc80", "off": "8:0x84", "to": "0x437d50", "args": ["s0"]},
   "g_ydmg_calls.pl_boost": {"site": "0x47d8f6", "in": "0x47d350", "off": "8:0x5c", "to": "0x437d50", "args": ["s0"]},
   "g_ydmg_calls.spot_blood": {"site": "0x47b2f9", "in": "0x47aed0", "off": "8:0x84", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
   "g_ydmg_calls.pl_blood": {"site": "0x47da57", "in": "0x47d350", "off": "8:0x5c", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
-  "g_ydmg_calls.particle": {"site": "0x47bb8e", "in": "0x47aed0", "off": "8:0x84", "to": "0x4b53f0", "args": ["esi", "eax"]},
   "g_ydmg_calls.aim": {"site": "0x47bd95", "in": "0x47bc80", "off": "8:0x84", "to": "0x4f4e90", "args": ["eax"]},
   "g_ydmg_calls.stop": {"site": "0x47bdb9", "in": "0x47bc80", "off": "8:0x84", "to": "0x430b80", "args": ["ecx"]},
   "g_ydmg_calls.burst": {"site": "0x47c279", "in": "0x47bc80", "off": "8:0x84", "to": "0x4e8c30", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
@@ -127,11 +131,7 @@
   "g_ydmg_calls.revive": {"site": "0x47d892", "in": "0x47d350", "off": "8:0x5c", "to": "0x433a90", "args": []},
   "g_ydmg_calls.sweat": {"site": "0x47ad7f", "in": "0x47ace0", "off": "0xc", "to": "0x4e2fb0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]},
   "g_ydmg_calls.voice": {"site": "0x47e0ee", "in": "0x47dc90", "off": "0x28", "to": "0x423400", "args": ["s0", "s1"]},
-  "g_ydmg_calls.parts": {"site": "0x47e1fa", "in": "0x47e1a0", "off": "0x1c", "to": "0x4b1470", "args": ["s0"]},
-  "g_gdamage_calls.text_new": {"site": "0x47a21c", "in": "0x47a1e0", "off": "0x28", "to": "0x4b5680", "args": ["s0"]},
-  "g_gdamage_calls.text_set": {"site": "0x47a276", "in": "0x47a1e0", "off": "0x28", "to": "0x4b57b0", "args": ["esi", "-", "edx", "s0", "s1"]},
-  "g_gdamage_calls.num_new": {"site": "0x47adda", "in": "0x47ad90", "off": "0x4c", "to": "0x4b5680", "args": ["s0"]},
-  "g_gdamage_calls.num_set": {"site": "0x47ae44", "in": "0x47ad90", "off": "0x4c", "to": "0x4b57b0", "args": ["esi", "-", "edx", "s0", "s1"]}
+  "g_ydmg_calls.parts": {"site": "0x47e1fa", "in": "0x47e1a0", "off": "0x1c", "to": "0x4b1470", "args": ["s0"]}
  },
  "calls": {
   "0x479fe0": "_CIatan2: crt_atan2 is the port's",

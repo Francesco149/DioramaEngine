@@ -9,6 +9,9 @@
 #include "rstate.h"
 #include "sysapi.h"
 
+#ifdef DE_GAME_YSF
+gpopup_refs g_gpopup;
+#else
 /* the port's own GoPopup vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x4901c0
  * (gdtor.c popup_delete); the update 0x490800 (rfx.c) */
 static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
@@ -18,12 +21,13 @@ static const gobj_vt s_vt_popup = { vt_get10, vt_del_popup, vt_up_popup };
 static uint32_t s_seq;
 static rbmfont s_font;                    /* (the port's own build loads no bitmap font yet: rf_build's glyphs all zero) */
 gpopup_refs g_gpopup = { &s_seq, &s_vt_popup, &s_font };
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 #define K002 0x1.47ae14p-6                /* .rdata 0x52ff80 (double)0.02f */
 
-/* FUN_00490520: GoPopup's constructor — GoBase class 15, id (++0x5a1d34 & 0xFFFFFF) | 0x0F000000; its vtable; +0x160..+0x29B
+/* FUN_00490520 / YSF_004b5680: GoPopup's constructor — GoBase class 15, id (++0x5a1d34 & 0xFFFFFF) | 0x0F000000; its vtable; +0x160..+0x29B
  * zero */
 void *popup_new(void *o)
 {
@@ -41,7 +45,7 @@ static void *new_n(uint32_t n, uint32_t size)
     return g_sys.new_arr((m >> 32) ? 0xffffffffu : (uint32_t)m);
 }
 
-/* FUN_004901f0 (thiscall): the popup's owner (+0x160, followed 0.75 above) and colour (low 24 bits); its text (at most 31
+/* FUN_004901f0 / YSF_004b57b0 (Felghana: no owner) (thiscall): the popup's owner (+0x160, followed 0.75 above) and colour (low 24 bits); its text (at most 31
  * bytes, 0x4c34c0) laid out by the bitmap font from (0, 0) in rgb at scale 1 (0x42dae0, 24-byte vertices into a new[] of
  * 6 × 24 bytes a byte — strlen × 6 wraps unchecked, the × 24 saturates); n its triangles. With any: the vertices' new[]
  * (+0x298, 3n of 24 bytes), the text's size halved, k = scale × 0.02 (each a float); each glyph's corners 0 and 4 centred and

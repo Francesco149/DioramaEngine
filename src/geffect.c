@@ -437,7 +437,7 @@ void particle_set254(void *p, float v)
     FXM(float, p, 0x254) = xf32(v);
 }
 
-/* FUN_0048fd50: the first live GoParticle whose system's owner (+0x160) is fx, or 0 */
+/* FUN_0048fd50 / YSF_004b5560: the first live GoParticle whose system's owner (+0x160) is fx, or 0 */
 void *particle_find(const geffect *fx)
 {
     const gpool *pp = &g_gobj.pool[GP_PARTICLE];

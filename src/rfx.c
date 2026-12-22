@@ -207,7 +207,8 @@ void fx_particle_draw(drawrec *r, rfx_particle *p)
     if (d3dvbuf_put2(vb, p->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-/* FUN_004905b0: GoPopup's band — per pair of triangles the heights base + s, s = sin(t · π/32) below t 16 (0x4901a0), else 1
+#endif
+/* FUN_004905b0 / YSF_004b5ca0: GoPopup's band — per pair of triangles the heights base + s, s = sin(t · π/32) below t 16 (0x4901a0), else 1
  * rising as 2 − cos((t − (n + 30)) · 3π/72) (0x4901b0) once t reaches n + 30 (unordered: 0x490647 the cosine branch,
  * 0x490679 keeps 1); t falls by 2 a pair. Every vertex coloured rgb under the alpha factor's byte; at its position
  * facing the camera, render mode 0x41, image texture 7, 3n vertices through VB 1, a triangle list */
@@ -260,6 +261,7 @@ void popup_draw(drawrec *r, rpopup *w)
     d3dvbuf_unlock(vb);
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, n);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a4a00: the standing sprite — at its position lifted 0.1 (nearer the camera by 0.15 of its forward unless
  * `back`; back and not `lit`: RGB halved) and 0.075 of the camera's up, facing the camera; corners' heights as y, z 0;
@@ -548,7 +550,11 @@ static void popup_cb(drawrec *r, uint32_t arg) { popup_draw(r, (rpopup *)(uintpt
 static uint8_t s_pp_paused, s_pp_whole, s_pp_follow;
 rpopup_refs g_rpopup = { &s_pp_paused, &s_pp_whole, &s_pp_follow, popup_cb };
 
-/* FUN_00490800: unfrozen: on its owner (0.75 above); a whole sub-step ages it — alpha age / 14 for the first 14, held
+#endif
+#ifdef DE_GAME_YSF
+rpopup_refs g_rpopup;
+#endif
+/* FUN_00490800 / YSF_004b5b20: unfrozen: on its owner (0.75 above); a whole sub-step ages it — alpha age / 14 for the first 14, held
  * until n + 35, then (n + 43 − age) / 8, dead at n + 43 —; its phase advances by the step. Drawing with triangles: its
  * record on layer 13 (key 0x0C000007, 10000 × its squared distance to the eye) */
 void popup_update(rpopup *w)
@@ -588,4 +594,5 @@ void popup_update(rpopup *w)
     r->fn = g->cb;
     r->arg = (uint32_t)(uintptr_t)w;
 }
+#ifndef DE_GAME_YSF
 #endif

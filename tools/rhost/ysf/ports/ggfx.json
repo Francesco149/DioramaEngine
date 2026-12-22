@@ -13,6 +13,7 @@
   "shadow_decal": {"va": "0x416d60", "args": ["s0", "edx", "ecx", "s1", "s2", "s3"]}
  },
  "binds": {
+  "g_gshadow_calls.mesh": "port:mesh_decal",
   "g_yggfx_calls.lost1": "port:ycom_pair_free",
   "g_yggfx.trails": "0x55a2ec",
   "g_yggfx.items": "0x5c8810",
@@ -65,7 +66,6 @@
   "g_yggfx_calls.lost4": {"site": "0x4156dd", "in": "0x415690", "off": "0x8", "to": "0x4957a0", "args": ["esi"]},
   "g_yggfx_calls.lost5": {"site": "0x4156ee", "in": "0x415690", "off": "0x8", "to": "0x49eab0", "args": ["esi"]},
   "g_yggfx_calls.lost7": {"site": "0x4156ff", "in": "0x415690", "off": "0x8", "to": "0x4a74a0", "args": ["esi"]},
-  "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]},
-  "g_gshadow_calls.mesh": {"site": "0x416fc6", "in": "0x416d60", "off": "16:0x120", "to": "0x4b5120", "args": ["ecx", "esi"]}
+  "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]}
  }
 }

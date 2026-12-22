@@ -165,8 +165,7 @@ void decal_set(gdecal_q *q, const float *a, const float *b)
     q->h.dir[2] = dz;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0048ece0 (thiscall, retn 4): col_c's leaves to the query's callback, when it has one and collides (a jump into
+/* FUN_0048ece0 / YSF_004b5120 (ECX, ESI; both callees inlined) (retn 4): col_c's leaves to the query's callback, when it has one and collides (a jump into
  * 0x4e9a50) */
 void mesh_decal(gmeshobj *m, gdecal_q *q)
 {
@@ -180,10 +179,13 @@ void coll_decal(const gmeshcol *c, gdecal_q *q)
 {
     *g_gcast.n = 0;
     cnode_decal(c->root, q);
+#ifdef DE_GAME_YSF
+    q->cb(*g_gcast.pairs, *g_gcast.n, q->user);                         /* 0x4b515a: the callback hooked at its entry */
+#else
     g_gshadow_calls.leaves(q->cb, *g_gcast.pairs, *g_gcast.n, q->user);
+#endif
 }
 
-#endif
 /* FUN_004e99f0 / YSF_00526bb0 (thiscall, retn 4; AL unused): a node whose box grown by the radius (0x4e98b0) the segment a → b touches: a
  * leaf's triangles appended to the list, an inner node's children in turn */
 void cnode_decal(const gcnode *nd, const gdecal_q *q)

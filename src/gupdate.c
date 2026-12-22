@@ -32,6 +32,9 @@
 #include "gactdraw.h"
 #include "rstate.h"
 #include "d3dbuf.h"
+#ifdef DE_GAME_YSF
+#include "ysf/mesh.h"
+#endif
 
 #ifndef DE_GAME_YSF   /* Felghana: only the lantern's draw so far (the rest with its own area) */
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
@@ -278,7 +281,8 @@ void lantern_draw(drawrec *r, uint32_t arg)
 }
 
 #ifndef DE_GAME_YSF
-/* FUN_0048efd0: world = pre × xform (D3DX), whether it is the identity (dword equality), its inverse */
+#endif
+/* FUN_0048efd0 / YSF_004b46b0: world = pre × xform (D3DX), whether it is the identity (dword equality), its inverse */
 void mesh_xform(gmeshobj *m)
 {
     D3DXMATRIX t;
@@ -287,6 +291,7 @@ void mesh_xform(gmeshobj *m)
     m->identity = !memcmp(&m->world, g_identity, 64);
     D3DXMatrixInverse((D3DXMATRIX *)&m->world_inv, NULL, (const D3DXMATRIX *)&m->world);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004362f0: unless paused — not homing: no velocity; homing: within reach of the target (squared): stops (reach 0),
  * else a velocity of speed toward it (0x4e2e10) moving the position by it × step; then (both but the first) 0x48efd0 */
@@ -505,9 +510,19 @@ static uint8_t s_gm_paused, s_gm_whole, s_gm_follow;
 gmesh_refs g_gmesh = { &s_gm_paused, &s_gm_whole, &s_gm_follow, mesh_draw };
 gmesh_calls g_gmesh_calls = { anim_step, anim_ctl_pose, mesh_draw };
 
+#endif
+#ifdef DE_GAME_YSF
+#define MQ_LOCAL                          /* functions of their own in Felghana, with a row each */
+gmesh_refs g_gmesh;
+gmesh_calls g_gmesh_calls = { anim_step, anim_ctl_pose, mesh_draw };
+#else
+#define MQ_LOCAL static
+#endif
 #define MF(T, m, off) (*(T *)((uint8_t *)(m) + (off)))   /* a GoMesh field by its offset (gmeshobj names the rest) */
+#ifndef DE_GAME_YSF
 
-/* FUN_0048f050 (cdecl: the records' callback, r unread; 0x48f720 calls it with r 0): the mesh's controller (+0x2E0) posed
+#endif
+/* FUN_0048f050 / YSF_004b50c0 (cdecl: the records' callback, r unread; 0x48f720 calls it with r 0): the mesh's controller (+0x2E0) posed
  * with its transform and pre-transform (0x4e8a00), its alpha (+0x384) into the model's (+0x1D0: fld / fstp), the model's
  * tree drawn (0x4e4ee0: flags 0, no morph; its HRESULT returned, unread) */
 void mesh_draw(drawrec *r, uint32_t arg)
@@ -517,10 +532,8 @@ void mesh_draw(drawrec *r, uint32_t arg)
     MF(rmesh_ctx *, m, 0x1e0)->alpha = f32(MF(float, m, 0x384));   /* fld / fstp */
     rs_draw_tree_morphed(MF(rmesh_ctx *, m, 0x1e0), 0, NULL);
 }
+#ifndef DE_GAME_YSF
 
-#endif
-#ifdef DE_GAME_YSF
-#define MF(T, m, off) (*(T *)((uint8_t *)(m) + (off)))
 #endif
 /* FUN_00448da0 / YSF_0042d520 */
 void obj_dec_counts(void *o)
@@ -531,7 +544,6 @@ void obj_dec_counts(void *o)
         if (*c) --*c;
     }
 }
-#ifndef DE_GAME_YSF
 
 /* the record (layer, the sequence's key, 10000 × the squared distance to the eye; the callback 0x48f050: g_gmesh.cb) */
 static void mesh_record(gmeshobj *m, uint32_t layer)
@@ -547,8 +559,8 @@ static void mesh_record(gmeshobj *m, uint32_t layer)
     r->arg = (uint32_t)(uintptr_t)m;
 }
 
-/* FUN_0048f800 (kind 0): opaque (+0x384 ≥ 1): posed and its tree drawn now; else a record on layer 6 */
-static void mesh_queue0(gmeshobj *m)
+/* FUN_0048f800 / YSF_004b45d0 (kind 0): opaque (+0x384 ≥ 1): posed and its tree drawn now; else a record on layer 6 */
+MQ_LOCAL void mesh_queue0(gmeshobj *m)
 {
     if (MF(float, m, 0x384) >= 1.0f) {
         g_gmesh_calls.anim_pose((ranim_ctl *)((uint8_t *)m + 0x2e0), &m->xform, &m->pre);
@@ -556,9 +568,9 @@ static void mesh_queue0(gmeshobj *m)
     } else mesh_record(m, 6);
 }
 
-/* FUN_0048f720 (kind 1): direct (+0x2BF) and opaque without the layer-12 overlay: drawn now; else a record on its layer
+/* FUN_0048f720 / YSF_004b44d0 (kind 1): direct (+0x2BF) and opaque without the layer-12 overlay: drawn now; else a record on its layer
  * (+0x404) */
-static void mesh_queue1(gmeshobj *m)
+MQ_LOCAL void mesh_queue1(gmeshobj *m)
 {
     if (MF(uint8_t, m, 0x2bf) && MF(float, m, 0x384) >= 1.0f && !(g_scene->overlay | g_scene->unk_2a8)) {
         g_gmesh_calls.draw_now(NULL, (uint32_t)(uintptr_t)m);
@@ -567,10 +579,11 @@ static void mesh_queue1(gmeshobj *m)
     mesh_record(m, MF(uint32_t, m, 0x404));
 }
 
-/* FUN_0048f8d0: on (+0x2BC): unfrozen — the animation stepped; a whole sub-step with the object's flag 0x80: its hit
+/* FUN_0048f8d0 / YSF_004b4730: on (+0x2BC): unfrozen — the animation stepped; a whole sub-step with the object's flag 0x80: its hit
  * sphere's centre (+0xAC: the position + its offset +0x394 + the model's centre) and the records' counts down; the model
  * animated (+0x58): +0x390 follows +0xD8; +0x384 approaches +0x388 at +0x38C × the step —; drawing: culled to the frustum
- * (+0x2BD, the model's sphere) or queued by kind (+0x1E4: 0 / 1) */
+ * (+0x2BD, the model's sphere) or queued by kind (+0x1E4: 0 / 1).
+ * Felghana: a whole sub-step also makes the effects of its flags (+0x414), its sphere is +0x418 larger, shadows follow (ysf/mesh.c) */
 void mesh_update(gmeshobj *m)
 {
     const gmesh_refs *g = &g_gmesh;
@@ -589,6 +602,9 @@ void mesh_update(gmeshobj *m)
             MF(float, m, 0xb4) = f32((long double)c[2] + e);
             obj_dec_counts(m);                                          /* 0x448da0 */
         }
+#ifdef DE_GAME_YSF
+        if (*g->whole) ymesh_effects(m);
+#endif
         model = MF(const uint8_t *, m, 0x1e0);
         if (*(const uint32_t *)(model + 0x58) && MF(float, m, 0xd8) != MF(float, m, 0x390)) MF(float, m, 0x390) = MF(float, m, 0xd8);
         if (MF(float, m, 0x388) != MF(float, m, 0x384))
@@ -598,7 +614,11 @@ void mesh_update(gmeshobj *m)
     model = MF(const uint8_t *, m, 0x1e0);
     const float *c = (const float *)(model + 0x94);
     const float p[3] = { f32((long double)c[0] + pos[0]), f32((long double)pos[1] + c[1]), f32((long double)pos[2] + c[2]) };
+#ifdef DE_GAME_YSF
+    if (MF(uint8_t, m, 0x2bd) && !rs_frustum_sphere(p, f32((long double)MF(float, m, 0x418) + c[3]))) {
+#else
     if (MF(uint8_t, m, 0x2bd) && !rs_frustum_sphere(p, c[3])) {        /* 0x427720 (+0xA0: the radius) */
+#endif
         MF(uint8_t, m, 0x2be) = 1;
         return;
     }
@@ -606,13 +626,22 @@ void mesh_update(gmeshobj *m)
     const uint32_t kind = MF(uint32_t, m, 0x1e4);
     if (kind == 0) mesh_queue0(m);                                      /* 0x48f800 (a tail call) */
     else if (kind == 1) mesh_queue1(m);                                 /* 0x48f720 */
+#ifdef DE_GAME_YSF
+    ymesh_shadows(m);
+#endif
 }
 
+#ifndef DE_GAME_YSF
 static void port_pstep(void *sys, void *p) { particle_step(sys, p); }
+#endif
 static void port_phit(void *a, void *p, const float *at, float r) { hit_test((int32_t)(uintptr_t)a, p, at, r); }
+#ifdef DE_GAME_YSF
+gparticle_calls g_gparticle_calls = { 0, particle_sweep, port_phit, particle_hit };
+#else
 gparticle_calls g_gparticle_calls = { port_pstep, particle_sweep, port_phit, particle_hit };
+#endif
 
-/* FUN_0048fe50 (thiscall; +0x250 set, a whole sub-step): the first call only arms +0x251; then the move since the last call
+/* FUN_0048fe50 / YSF_004b52e0 (thiscall; +0x250 set, a whole sub-step): the first call only arms +0x251; then the move since the last call
  * (pos − +0x258, floats) is cast at the meshes' col_c — a ray (0x429160 / 0x437bd0) with no radius (+0x254 == 0: fcomp, test
  * 44h jp — NaN sweeps), else a sphere of radius +0x254 (0x4497c0 / 0x437220) —; a hit puts pos at the ray's hit point / the
  * sweep's end and runs its own hit (0x48fb20 (1, 0, 0)): started, +0x258 is left as it was; anything else: +0x258 = pos */
@@ -644,7 +673,7 @@ void particle_sweep(void *p)
     memcpy(last, pos, 12);
 }
 
-/* FUN_0048ff70: its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
+/* FUN_0048ff70 / YSF_004b5420 (+0x110 .. +0x150 lie 8 bytes later): its system stepped; none left (+0x180): dead; unless held (+0x17B) or frozen: its transform from the
  * local one, 0x48fe50 (+0x250, a whole sub-step), and with an attack (+0x264) on (+0x150): the hit sphere — the position
  * raised by +0x14C, the radius the mean of the system's scale × its extent (+0x190) × its owner's +0x87C — and its hit
  * test (a whole sub-step, 0x577d06 clear) */
@@ -661,6 +690,15 @@ void particle_update(void *p)
     memcpy((uint8_t *)p + 0x20, (uint8_t *)p + 0x60, 0x40);
     if (MF(uint8_t, p, 0x250) && *g_gmesh.whole) g_gparticle_calls.u48fe50(p);
     uint8_t *atk = MF(uint8_t *, p, 0x264);
+#ifdef DE_GAME_YSF
+    if (!atk || !MF(int32_t, p, 0x158)) return;
+    memcpy((uint8_t *)p + 0x11c, o->pos, 12);
+    MF(float, p, 0x120) = f32((long double)MF(float, p, 0x154) + MF(float, p, 0x120));
+    const float *d = MF(const float *, (uint8_t *)p + 0x160, 0);        /* the system's definition */
+    const float m = f32(((long double)d[0x170 / 4] * MF(float, p, 0x194) + (long double)d[0x16c / 4] * MF(float, p, 0x190)
+                         + (long double)d[0x174 / 4] * MF(float, p, 0x198)) * 0x1.555556p-2);   /* .rdata 0x52f920 (1/3) */
+    MF(float, p, 0x118) = f32((long double)m * MF(float, MF(uint8_t *, p, 0x168), 0x884));
+#else
     if (!atk || !MF(int32_t, p, 0x150)) return;
     memcpy((uint8_t *)p + 0x114, o->pos, 12);
     MF(float, p, 0x118) = f32((long double)MF(float, p, 0x14c) + MF(float, p, 0x118));
@@ -668,6 +706,6 @@ void particle_update(void *p)
     const float m = f32(((long double)d[0x170 / 4] * MF(float, p, 0x194) + (long double)d[0x16c / 4] * MF(float, p, 0x190)
                          + (long double)d[0x174 / 4] * MF(float, p, 0x198)) * 0x1.555556p-2);   /* .rdata 0x52f920 (1/3) */
     MF(float, p, 0x110) = f32((long double)m * MF(float, MF(uint8_t *, p, 0x168), 0x87c));
+#endif
     if (*g_gmesh.whole && !*g_gupdate.paused2) g_gparticle_calls.hit(MF(void *, atk, 4), p, 0, 0.0f);
 }
-#endif

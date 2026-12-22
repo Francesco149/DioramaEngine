@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**944 game functions / 296,084 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (24.28% of bytes); + 0 library functions; 942 with a row.
+**984 game functions / 317,069 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.00% of bytes); + 0 library functions; 982 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -142,13 +142,19 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40cda0` | `shadow_put_40CDA0` | 93 | game | `movie`: `shadow_put` | src/gshadow.c |
 | `0x40ce10` | `sub_40CE10` | 7 | game |  | src/ysf/effect.c, src/ysf/effect.h |
 | `0x40ce20` | `GoBase___GoBase_40CE20` | 31 | game | `effect`: `ygobase_del` | src/ysf/effect.c, src/ysf/effect.h |
+| `0x40ce60` | `curve_scale_40CE60` | 105 | game | `effect`: `curve_scale` | src/gparticle.c |
 | `0x40ced0` | `basis_from_40CED0` | 277 | game | `effect`: `basis_from` | src/geffect.c |
 | `0x40cff0` | `rot_axes_40CFF0` | 122 | game | `effect`: `rot_axes` | src/geffect.c |
 | `0x40d070` | `sub_40D070` | 346 | game | `effect`: `rand_cone` | src/geffect.c |
 | `0x40d1d0` | `vec_turn_40D1D0` | 117 | game | `effect`: `vec_turn` | src/geffect.c |
 | `0x40d250` | `fx_rscale_40D250` | 114 | game | `effect`: `fx_rscale` | src/geffect.c |
+| `0x40d2d0` | `ptcurve_at_40D2D0` | 184 | game | `effect`: `ptcurve_at` | src/gparticle.c |
 | `0x40d390` | `psys_ring_40D390` | 506 | game | `effect`: `psys_ring` | src/geffect.c |
 | `0x40d590` | `psys_init_40D590` | 1324 | game | `effect`: `psys_init` | src/geffect.c |
+| `0x40dac0` | `sub_40DAC0` | 17 | game | `effect`: `actor_draw_cb` | src/ractor.c |
+| `0x40dae0` | `sub_40DAE0` | 8118 | game | `effect`: `particle_step` | src/gparticle.c |
+| `0x40fab0` | `sub_40FAB0` | 397 | game | `effect`: `yparticle_hit` | src/ysf/effect.c, src/ysf/effect.h |
+| `0x40fc40` | `sub_40FC40` | 2153 | game | `effect`: `actor_draw` | src/ractor.c |
 | `0x4104b0` | `fx_child_4104B0` | 764 | game | `effect`: `fx_child` | src/geffect.c |
 | `0x4107b0` | `sub_4107B0` | 1317 | game | `effect`: `fx_spawn` | src/ysf/effect.c |
 | `0x410ce0` | `sub_410CE0` | 716 | game | `effect`: `eft_load` | src/gdata.c |
@@ -327,6 +333,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x420bb0` | `GlobalObj55A074__Alloc_420BB0` | 253 | game | `ripple`: `ripple_alloc` | src/gobj.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x421e70` | `map_change_start_421E70` | 560 | game | `ripple`: `ymap_change` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `actor_by_sid` | src/gscr_actor.c |
 | `0x4255d0` | `sub_4255D0` | 106 | game | `scndata`: `actor_id` | src/gactnew.c |
 | `0x425640` | `PoolManager43D6E0__Alloc_425640` | 253 | game | `scndata`: `alloc_scn0` | src/gobj.c |
@@ -418,6 +425,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d520` | `obj_dec_counts_42D520` | 47 | game | `textsub`: `obj_dec_counts` | src/gupdate.c |
 | `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
+| `0x430aa0` | `sub_430AA0` | 222 | game | `motion`: `yact_se` | src/ysf/motion.c, src/ysf/motion.h |
+| `0x431540` | `sweep_init_431540` | 180 | game | `mesh`: `sweep_init` | src/gactmove.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
@@ -447,8 +456,39 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x47e1a0` | `sub_47E1A0` | 175 | game | `damage`: `yobj2_new` | src/ysf/damage.c, src/ysf/damage.h |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4b3b70` | `mesh_new_4B3B70` | 258 | game | `mesh`: `mesh_new` | src/gscr_scene.c |
+| `0x4b3c80` | `GoMesh__vf4` | 27 | game | `mesh`: `ymesh_delete` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b3ca0` | `Obj48EDA0__Obj48EDA0_4B3CA0` | 103 | game | `mesh`: `ymesh_part_ctor` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b3d10` | `sub_4B3D10` | 75 | game | `mesh`: `ymesh_part_dtor` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b3d60` | `sub_4B3D60` | 210 | game | `mesh`: `ymesh_dtor` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b3e40` | `mesh_setup_4B3E40` | 1592 | game | `mesh`: `ymesh_setup` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b4480` | `mesh_coll_set_4B4480` | 79 | game | `mesh`: `mesh_coll_set` | src/gscr_scene.c |
+| `0x4b44d0` | `sub_4B44D0` | 256 | game | `mesh`: `mesh_queue1` | src/gupdate.c |
+| `0x4b45d0` | `sub_4B45D0` | 223 | game | `mesh`: `mesh_queue0` | src/gupdate.c |
+| `0x4b46b0` | `mesh_xform_4B46B0` | 120 | game | `mesh`: `mesh_xform` | src/gupdate.c |
+| `0x4b4730` | `GoMesh__vf8` | 2439 | game | `mesh`: `mesh_update` | src/gupdate.c |
+| `0x4b50c0` | `sub_4B50C0` | 81 | game | `mesh`: `mesh_draw` | src/gupdate.c |
+| `0x4b5120` | `mesh_decal_4B5120` | 64 | game | `mesh`: `mesh_decal` | src/gshadow.c |
 | `0x4b5170` | `particle_new_4B5170` | 134 | game | `effect`: `particle_new` | src/geffect.c |
+| `0x4b5200` | `GoParticle__vf4` | 27 | game | `mesh`: `particle_delete` | src/gdtor.c |
+| `0x4b5220` | `sub_4B5220` | 186 | game | `mesh`: `particle_dtor` | src/gdtor.c |
+| `0x4b52e0` | `sub_4B52E0` | 272 | game | `mesh`: `particle_sweep` | src/gupdate.c |
+| `0x4b53f0` | `sub_4B53F0` | 44 | game | `mesh`: `particle_hit` | src/gdamage.c |
+| `0x4b5420` | `GoParticle__vf8` | 306 | game | `mesh`: `particle_update` | src/gupdate.c |
+| `0x4b5560` | `sub_4B5560` | 43 | game | `mesh`: `particle_find` | src/geffect.c |
 | `0x4b5590` | `MempoolAlloc_4B5590` | 231 | game | `effect`: `alloc_hit` | src/ysf/effect.c |
+| `0x4b5680` | `popup_new_4B5680` | 134 | game | `mesh`: `popup_new` | src/gpopup.c |
+| `0x4b5710` | `GoPopup__vf4` | 27 | game | `mesh`: `popup_delete` | src/gdtor.c |
+| `0x4b5730` | `sub_4B5730` | 113 | game | `mesh`: `popup_dtor` | src/gdtor.c |
+| `0x4b57b0` | `popup_set_4B57B0` | 877 | game | `mesh`: `popup_set` | src/gpopup.c |
+| `0x4b5b20` | `popup_update_4B5B20` | 381 | game | `mesh`: `popup_update` | src/rfx.c |
+| `0x4b5ca0` | `sub_4B5CA0` | 678 | game | `mesh`: `popup_draw` | src/rfx.c |
+| `0x4b5f50` | `sub_4B5F50` | 114 | game | `mesh`: `cams_lerp_set` | src/gscr_env.c |
+| `0x4b5fd0` | `sub_4B5FD0` | 82 | game | `mesh`: `ycams_back` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b6030` | `flash_at_target_4B6030` | 30 | game | `mesh`: `flash_at_target` | src/gscr_flow.c |
+| `0x4b6050` | `xso_ptr_4B6050` | 42 | game | `mesh`: `xso_ptr` | src/gscr_flow.c |
+| `0x4b6080` | `sub_4B6080` | 27 | game | `mesh`: `scr_var` | src/gscr_flow.c |
+| `0x4b60a0` | `script_new_4B60A0` | 139 | game | `mesh`: `yscript_new` | src/ysf/mesh.c, src/ysf/mesh.h |
 | `0x4ba940` | `mot_cmp_4BA940` | 85 | game | `motion`: `mot_cmp` | src/gmotion.c |
 | `0x4bc1c0` | `sub_4BC1C0` | 114 | game | `region`: `box_test` | src/gmath.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
