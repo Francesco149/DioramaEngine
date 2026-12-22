@@ -115,6 +115,13 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   cache and the fog's end left the device block (`RD_PS`, `RD_FOG_END`). `twin same` compares code with mapped addresses: it does not see this.
 - `replaying leg-01 no longer ends with its blessed profile`: another agent re-recorded a leg and the shared store (`EPHE/profiles-ysf`) moved. Give your tree its own
   (`RHOST_PROFILES=…`) or leave out the scenario that starts from it (`--only`), and say so; never `--bless` from here.
+- `call` rows: a plain C expression is enough (the result goes where the C type says, `st0` too); `Y_RET` puts a `double` into EAX:EDX. A float / double
+  stack argument: `Y_ARG(double, &f->a[0])`. `"-"` works in gates only; a C parameter retail does not pass needs a `call`.
+- `NOT BALANCED` around COM calls (`call edx`): the walk does not know what they pop. The registers of such a function (0x528eb0) and of what calls it are unchecked;
+  a register the checker calls unread but the disassembly reads: `not_args` with the address.
+- Ys VI files in the build with only some functions: `gboot`, `gpath`, `gdevice`, `rsprite`, `gcache`, `rtext` (`#ifndef DE_GAME_YSF` around the rest). Bringing
+  one more in = moving the `#endif` / `#ifndef` pair; `g_gboot_calls` / `g_rc_calls` members still `own` in `d3dcore.json` / `cache.json` are bound then.
+- An `eh vector constructor` / `destructor` over a class with a ported (de)structor: call it in a C loop, no gate.
 - D3D / DirectSound methods need no gate (`COM+0x…` in `rows`). `--only` of `shadow` / `hybrid` picks scenarios, not functions.
 - A global whose file is not in the build yet: `src/ysf/later.c` (weak symbols do not link on PE). Bring the file → take its line out.
 - `tools/job run` puts the cap on itself: no `tools/cap` inside it (`Unit … already loaded`).

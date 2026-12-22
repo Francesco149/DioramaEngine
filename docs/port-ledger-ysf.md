@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**184 game functions / 58,006 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.76% of bytes); + 0 library functions; 181 with a row.
+**193 game functions / 59,106 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (4.85% of bytes); + 0 library functions; 190 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -134,6 +134,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x51c790` | `rt_snap_51C790` | 120 | game | `xform`: `xf_snap` | src/ysf/xform.c, src/ysf/xform.h |
 | `0x51c810` | `rs_screen_scale_51C810` | 192 | game |  | src/rsprite.c |
 | `0x51d1a0` | `sub_51D1A0` | 67 | game | `geom`: `d3dibuf_lock` | src/d3dbuf.c |
+| `0x51d2f0` | `rt_mat2_51D2F0` | 137 | game | `rtext`: `rt_mat2` | src/rtext.c |
+| `0x51d380` | `rt_fixed_51D380` | 21 | game | `rtext`: `rt_fixed` | src/rtext.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
 | `0x51f700` | `rs_invalidate_51F700` | 223 | game | `rstate`: `rs_invalidate` | src/rstate.c |
 | `0x51f7e0` | `sub_51F7E0` | 1626 | game | `rstate`: `rs_defaults` | src/rstate.c |
@@ -154,6 +156,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5270e0` | `cpu_detect_5270E0` | 692 | game | `gcpu`: `cpu_detect` | src/gcpu.c |
 | `0x5273a0` | `cpu_caches_5273A0` | 1342 | game | `gcpu`: `cpu_caches` | src/gcpu.c |
 | `0x527a20` | `cpu_brand_527A20` | 535 | game | `gcpu`: `cpu_brand` | src/gcpu.c |
+| `0x527c90` | `cmp_hash_527C90` | 15 | game | `rtext`: `cmp_hash` | src/rtext.c, src/rtext.h |
+| `0x527ca0` | `rt_glyph_hash_527CA0` | 78 | game | `rtext`: `rt_glyph_hash` | src/rtext.c |
+| `0x527cf0` | `glyph_init_527CF0` | 161 | game | `rtext`: `glyph_init` | src/gboot.c |
+| `0x527da0` | `rt_glyph_find_527DA0` | 172 | game | `rtext`: `rt_glyph_find` | src/rtext.c |
+| `0x527e50` | `rt_glyph_slot_527E50` | 93 | game | `rtext`: `rt_glyph_slot` | src/rtext.c |
+| `0x527eb0` | `rt_glyph_compact_527EB0` | 113 | game | `rtext`: `rt_glyph_compact` | src/rtext.c |
+| `0x527f30` | `rt_glyph_527F30` | 310 | game | `rtext`: `rt_glyph` | src/rtext.c |
 | `0x528070` | `sub_528070` | 383 | game | `d3dcore`: `dc_folder_shell` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |
 | `0x5281f0` | `roaming_app_data_5281F0` | 171 | game | `d3dcore`: `roaming_app_data` | src/gpath.c |
 | `0x5282a0` | `sub_5282A0` | 232 | game | `d3dcore`: `dc_folder_win9x` | src/ysf/d3dcore.c, src/ysf/d3dcore.h |

@@ -1,0 +1,24 @@
+{
+ "title": "text: the glyph cache (cpu area) and its transforms; the text runs are not ported yet",
+ "sources": ["rtext"],
+ "headers": ["rtext.h", "gboot.h"],
+ "functions": {
+  "rt_mat2": {"va": "0x51d2f0", "args": ["eax", "edi", "s0"]},
+  "rt_fixed": {"va": "0x51d380", "args": ["eax"]},
+  "cmp_hash": {"va": "0x527c90", "args": ["s0", "s1"]},
+  "rt_glyph_hash": {"va": "0x527ca0", "args": ["ecx", "edx"]},
+  "glyph_init": {"va": "0x527cf0", "args": ["ecx", "eax"], "call": "glyph_init((int32_t)f->in.eax, (int32_t)f->in.ecx, 0x100)"},
+  "rt_glyph_find": {"va": "0x527da0", "args": ["s0", "s1"]},
+  "rt_glyph_slot": {"va": "0x527e50", "args": []},
+  "rt_glyph_compact": {"va": "0x527eb0", "args": []},
+  "rt_glyph": {"va": "0x527f30", "args": ["s0", "s1", "edi"]}
+ },
+ "tables": {"0x5377d0": "0x558710"},
+ "binds": {
+  "g_rt_tabs": "0x6066a0",
+  "g_rglyphs": "0x5bdc50",
+  "g_rt_gdi.SelectObject": "iat:SelectObject",
+  "g_rt_gdi.GetTextMetricsA": "iat:GetTextMetricsA",
+  "g_rt_gdi.GetGlyphOutlineA": "iat:GetGlyphOutlineA"
+ }
+}

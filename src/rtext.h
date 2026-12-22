@@ -136,3 +136,6 @@ uint32_t rt_measure(rtext *t, rtextline *l);                         /* FUN_004d
 void rt_snap(int32_t n, float *xy, int32_t stride);                  /* FUN_004d93c0 */
 uint32_t rt_draw(rtext *t, const float pos[2], const rtextline *l, const float scale[2], uint32_t color,
                  uint32_t shadow, int32_t anchor_x, int32_t anchor_y); /* FUN_004e0720 (thiscall) */
+#ifdef DE_GAME_YSF
+int cmp_hash(const void *a, const void *b);                          /* YSF_00527c90 */
+#endif

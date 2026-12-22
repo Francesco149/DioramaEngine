@@ -836,7 +836,9 @@ int32_t view_defaults(void)
 /* FUN_004d6fd0 */
 uint8_t rd_stretch_off(void) { return g_rd->cfg.stretch_aspect == 0; }
 
-/* FUN_004ec970: the glyph cache — slot w × h, n slots: the pool (new[] w·h·n, zeroed), the records (new[] 52·n, 0xFFFFFFFF
+#endif
+
+/* FUN_004ec970 / YSF_00527cf0 (EAX w, ECX h; n 0x100): the glyph cache — slot w × h, n slots: the pool (new[] w·h·n, zeroed), the records (new[] 52·n, 0xFFFFFFFF
  * on overflow) each free with its slot; need −1. EAX 0 */
 int32_t glyph_init(int32_t w, int32_t h, int32_t n)
 {
@@ -857,6 +859,7 @@ int32_t glyph_init(int32_t w, int32_t h, int32_t n)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004cfc60: with free physical memory at least a third of the total — NT 6+ (index ≥ 0xB): the process heap compacted;
  * else a heap of (total − 32 MiB) / 4 (at most 32 MiB) touched (0x4cfc20) */
 void mem_trim(void)

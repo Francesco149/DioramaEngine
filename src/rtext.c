@@ -15,14 +15,18 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
+#ifndef DE_GAME_YSF
 static rtext s_rtext_channel;
+#endif
 static rtext_tabs s_rt_tabs;
 static rglyphs s_rglyphs;
-static int32_t s_rt_alpha_key = -1;
-rtext *g_rtext_channel = &s_rtext_channel;
 rtext_tabs *g_rt_tabs = &s_rt_tabs;
 rglyphs *g_rglyphs = &s_rglyphs;
+#ifndef DE_GAME_YSF   /* Felghana: the text runs with the rtext area */
+static int32_t s_rt_alpha_key = -1;
+rtext *g_rtext_channel = &s_rtext_channel;
 int32_t *g_rt_alpha_key = &s_rt_alpha_key;
+#endif
 rtext_gdi g_rt_gdi = { SelectObject, GetTextMetricsA, GetGlyphOutlineA };
 
 /* DAT_0056a040 */
@@ -76,7 +80,7 @@ static uint32_t argb4444(uint32_t c)
     return ((((c >> 4 & 0x0f000000u) | (c & 0x00f00000u)) >> 4 | (c & 0xf000u)) >> 4 | (c & 0xf0u)) >> 4;
 }
 
-/* FUN_004df100: the glyph transform — `size` (16.16) on the diagonal, rotated by `angle` degrees
+/* FUN_004df100 / YSF_0051d2f0: the glyph transform — `size` (16.16) on the diagonal, rotated by `angle` degrees
  * through the 256-step cosine table (truncated products) */
 void rt_mat2(int32_t angle, MAT2 *m, int32_t size)
 {
@@ -97,7 +101,7 @@ void rt_mat2(int32_t angle, MAT2 *m, int32_t size)
     fixed(&m->eM21, sn);
 }
 
-/* FUN_004df190: a <scale> value as 16.16 — none or negative: 1.0, below 256: whole */
+/* FUN_004df190 / YSF_0051d380: a <scale> value as 16.16 — none or negative: 1.0, below 256: whole */
 int32_t rt_fixed(int32_t v)
 {
     if (v <= 0) return 0x10000;
@@ -105,7 +109,7 @@ int32_t rt_fixed(int32_t v)
     return v;
 }
 
-/* FUN_004ec920: the glyph cache's sort key from the transform's 16-bit halves and the character */
+/* FUN_004ec920 / YSF_00527ca0: the glyph cache's sort key from the transform's 16-bit halves and the character */
 uint32_t rt_glyph_hash(const MAT2 *m, uint32_t ch)
 {
     uint16_t w[8];
@@ -115,13 +119,16 @@ uint32_t rt_glyph_hash(const MAT2 *m, uint32_t ch)
     return h ^ ch << 15;
 }
 
-/* FUN_004ec910: qsort order (the difference, signed) */
-static int cmp_hash(const void *a, const void *b)
+/* FUN_004ec910 / YSF_00527c90: qsort order (the difference, signed) */
+#ifndef DE_GAME_YSF
+static
+#endif
+int cmp_hash(const void *a, const void *b)
 {
     return (int32_t)(((const rglyph *)a)->hash - ((const rglyph *)b)->hash);
 }
 
-/* FUN_004ecab0: binary-step to the key, then scan the equal keys for the character and transform */
+/* FUN_004ecab0 / YSF_00527da0: binary-step to the key, then scan the equal keys for the character and transform */
 rglyph *rt_glyph_find(uint32_t ch, const MAT2 *m)
 {
     if (!ch) return NULL;
@@ -139,7 +146,7 @@ rglyph *rt_glyph_find(uint32_t ch, const MAT2 *m)
     return NULL;
 }
 
-/* FUN_004ecbb0: the next unused record, or (all used) the oldest — the first of equal ages */
+/* FUN_004ecbb0 / YSF_00527e50: the next unused record, or (all used) the oldest — the first of equal ages */
 rglyph *rt_glyph_slot(void)
 {
     rglyphs *G = g_rglyphs;
@@ -151,7 +158,7 @@ rglyph *rt_glyph_slot(void)
     return &G->recs[best];
 }
 
-/* FUN_004ecc10: drop the free records — the live ones move down whole, so a vacated record keeps
+/* FUN_004ecc10 / YSF_00527eb0: drop the free records — the live ones move down whole, so a vacated record keeps
  * the bitmap pointer of the one that moved out of it (two records then share a slot; retail's) */
 void rt_glyph_compact(void)
 {
@@ -163,7 +170,7 @@ void rt_glyph_compact(void)
     for (int32_t i = n; i < G->cap; i++) G->recs[i].ch = 0;
 }
 
-/* FUN_004ecc90: a glyph's bitmap from the cache, rasterized into it (GGO_GRAY4_BITMAP) on a miss.
+/* FUN_004ecc90 / YSF_00527f30: a glyph's bitmap from the cache, rasterized into it (GGO_GRAY4_BITMAP) on a miss.
  * Every lookup ages the records (a hit: the live ones, the hit to 0; a miss: all). A bitmap of
  * slot_bytes or more is not cached: its size goes to `need` and the caller rasterizes it itself;
  * a failed rasterization frees the record and clears `need`. GDI_ERROR from the size query passes
@@ -198,6 +205,7 @@ rglyph *rt_glyph(HDC dc, uint32_t ch, const MAT2 *m)
     return rt_glyph_find(ch, m);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004df1b0: the advances of the full-width (0x8140) and half-width space under `m` (GGO_METRICS;
  * a failed query keeps the previous metrics). Returns the second query's result. */
 uint32_t rt_measure_spaces(rtext *t, const MAT2 *m)
@@ -655,3 +663,4 @@ uint32_t rt_draw(rtext *t, const float pos[2], const rtextline *l, const float s
     if (!d3dvbuf_put(b, q, 12, &start)) return 0;
     return (uint32_t)IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, 4);
 }
+#endif
