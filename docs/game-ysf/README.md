@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-22, late): where the next leg starts
+## Handover (2026-12-22, night): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -56,26 +56,27 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-05 | leg-04 | Lv 9, Small Shield (Lv2) worn, ruins as far as S_3105; save No.08 (map 36) |
 | leg-06 | leg-05 | ruins farm, Long Sword (Lv2) + Chain Mail bought and worn, Lv 13; save No.09 (map 36, list page 2) |
 | leg-07 | leg-06 | rest of the ruins to the Ritual Area; save No.10 at the S_3399 monument (map 108), Lv 14 |
-| leg-08 | leg-07 | Chester 1 (first try, `rd fight --boss`), fall into the lava; save No.11 (S_3500, map 109) |
+| leg-08 | leg-07 | Chester 1 (`rd fight --boss`), fall into the lava; save No.11 (S_3500, map 109) |
 | leg-09 | leg-08 | Firewyrm's Amulet (worn), Raval 18, Lv 15; save No.12 (S_3500) |
-| leg-10 | leg-09 | Damage Zone, the long slope; save **No.13** (S_3506 "Depths", map 115): Lv 15, HP 143, gold 1332, Raval 37 |
+| leg-10 | leg-09 | side branch (Long Sword): Damage Zone, the long slope; save No.13 (S_3506, map 115) |
+| **leg-11** | leg-09 | farm to Lv 16 (S_3501 ↔ S_3500), Broad Sword (worn), slope; save **No.14** (S_3506 "Depths") |
+| **leg-12** | leg-11 | Ventus Bracelet (worn), **Guilen beaten**; save **No.15** (S_3506): Lv 17, HP 155, gold 2407, Raval 37 |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
+| quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: Ventus + Guilen (leg-11).** `ld R 12` = No.13, `ld R 11` = No.12 (both page 2). Two starts:
-- **With the Broad Sword (recommended):** from `end:leg-09`, redo leg-10's way but take the sword in S_3504 before going down (S_3505's slope
-  is one-way: no way back from S_3506). Tried: enter 113 with 96 HP, chest reached at 47, sword worn, out of 113 at 4 HP and died in 112
-  to the M620 swarm. Get there with more HP (foes drop heals: clear 110 / 112 first) or find a better way past them.
-- **Long Sword, from `end:leg-10`:** the boss is reached at full HP (walkthrough leg 5). Not beaten: Lv 15 (rec 17), STR 106. `rd fight
-  --boss --dy 12` takes ~165 of 1100 HP in 2500 frames and loses ~50 HP; `--hover` (Ventus) ~80 in 1700 and drains MP;
-  `--target 77,76` no better. Gear and level are fixed here (no shop until after Gyalva).
+**Next: up out of the Depths, then Gyalva (leg-13).** `ld R 14` = No.15 (page 2). Walkthrough leg 6 wants S_3500 → S_3501 →
+east glide gaps → S_3511. From S_3506 the exits are only S_3505 (bottom) and S_3599 (→ S_3507, a dead end), so the way is
+UP the S_3505 slope with Ventus. Not solved yet: `rd go` finds no path up; the steps measured at the bottom are +3, a
+charged Ventus jump rises ~2.9 (C held ~175, X+C ~12, C released ~6 later, then hover), plain walking cannot. One try
+ended wedged (map 114 (-56.7, y -52.9, -55.5): no walk, no jump). If the slope will not climb, the leg-10 / 11 saves are
+on the same side: the leg-09 save (S_3500) is the last one above it — a leg-11 that beats Guilen without saving below
+does not help, the slope is between Guilen and S_3500 either way, so solve the climb.
 
-After Guilen (walkthrough leg 6): S_3500 → S_3501 → east glide gaps → S_3511. Town again only after Gyalva (gold 1332, Raval 37 wait).
-
-Not exercised by any scenario yet: F11 / F12 (not in `rd`'s 32-key table), Wing Talisman, V boost. Ported functions no run has hit (wish
-list; legs 08-10 hit none, `rhost.py coverage`): 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw,
-0x401eb0 act_blend_col, 0x404ec0 mot_fx_b, 0x404740, 0x4051d0, 0x41ced0, 0x41d570, 0x41d1b0 (ShowFPS=1).
+Wish list still unhit: 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw, 0x401eb0 act_blend_col,
+0x404ec0 mot_fx_b, 0x404740, 0x4051d0, 0x41ced0, 0x41d570. F11 / F12 (not in `rd`'s 32-key table), Wing Talisman,
+V boost: no scenario.
 
 ## Driving [RD]
 `. tools/drive/ysf.sh` (adv, tk, ex, to, pk, sv, ld, armory, temper, here; comments there). `tools/drive/ysf_items.py R` = inventory.
@@ -95,6 +96,17 @@ list; legs 08-10 hit none, `rhost.py coverage`): 0x514c70 0x515570 0x515320 (sou
   every 96 frames for 11 HP at that build, dodged by timed jumps). Won within 3000 frames at Lv 7, HP 94.
 - `rd look` replays on a real device: ~90 s at 9 k frames, 3-7 min at 30 k on a loaded farm. Read state instead.
 - Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
+- Farming: S_3501 (map 110) 8 × M280, ~300 EXP a clear at Lv 15, ~240 at Lv 16; out to S_3500 and back respawns
+  (`farm2`, ~2000 frames a round). Opening a monument heals without saving (X out). S_3502's `clr` walks into the pit to
+  S_3508 (check `py` / rewind).
+- S_3504 (map 113): the corridor's lava pits (3.5 wide, platforms 2.5) cost 3 HP / 10 frames; walking straight across
+  costs ~45 HP each way, less than the fights. Kill the M620 on the chest's platform first (`rd fight R --radius 12
+  --magic`: heals drop). `rd fight` there can walk out of the room or into lava.
+- S_3505 down: `hop R 114 5 X Z` along (2,-15) (12,-20) (8,-26) (-2,-26) (-8,-25) (-16,-28) (-11,-34) (-2,-33)
+  (-10,-40) (-18,-43) (-40,-43) (-43,-53) (-55,-55) (-68,-57): 5 HP lost in all.
+- Guilen: Lv 16 + Broad Sword is enough; `rd fight --boss --hover --radius 80`, or `bossloop R SEED` (ysf.sh) when
+  rollouts die at low HP. The kill gives Lv 17.
+- `rd look` with `RHOST_TARGET=farm` set works since 2026-12-22 (it drew nothing before).
 - Gap: `rd load-slot` / `save-slot` carry Ys VI's menu state numbers and summary layout (use `ld`, `sv`); Felghana's states: mechanics.md.
 - Ruins: running past the foes costs 10-50 HP a room; `cross R MAP HP X Z` (ysf.sh) finds a damage-free way by search (~1-2 min).
 - Past foes without fighting: `hop R M COST X Z` (ysf.sh), one short leg by search, chained along the room: the whole S_3505 slope at 0 HP

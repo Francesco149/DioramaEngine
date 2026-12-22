@@ -112,3 +112,32 @@ cross() {
 armory() { ./rd go "$1" -1.6 14.4 --tol 0.4 | tail -c 60; echo; ./rd play "$1" "U*40 R*40 .*20" --until "map == 24" | head -1 | cut -c1-60; }
 # temper R KEYS    in the smith's window: per key a press (D U = cursor), Z Z = temper the piece under it; gold / raval after
 temper() { local r=$1 k; shift; for k in "$@"; do ./rd play "$r" ".*10 ${k}*3 .*50" --watch "gold,raval,shopwin" --every 50 | tail -1 | sed "s/\$/ <- $k/"; done; }
+# farm2 R N [TARGET]   R in map 110 (S_3501), cleared: N rounds of 110 -> S_3500 -> 110 (respawn) -> clear; EXP to Lv TARGET
+farm2() {
+    local r=$1 n=$2 i
+    for ((i = 0; i < n; i++)); do
+        ex $r 0 >/dev/null 2>&1; ex $r 0 >/dev/null 2>&1
+        [ "$(mapof $r)" = 110 ] || { echo "farm2: in map $(mapof $r)"; return 1; }
+        clr $r | tail -1
+        [ "$(./rd eval $r "level >= ${3:-17} or hp < 60" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+    done
+}
+# bossloop R SEED   a Ventus boss (Guilen: kinds 75..77) in 240-frame chunks of `rd fight --boss --hover`; a chunk that
+# dies, or loses > 12 hp for < 60 damage, is redone from its start with another seed. Returns after ~150 s: call again
+bossloop() {
+    local r=$1 s=$2 h0 h1 f0 f1 out t0=$SECONDS
+    while ((SECONDS - t0 < 150)); do
+        ./rd ck $r save bl >/dev/null
+        h0=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+        out=$(./rd fight $r --boss --hover --radius 80 --tries 24 --seg 240 --max 240 --min-hp 12 --seed $s 2>&1)
+        s=$((s + 17))
+        h1=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+        if echo "$out" | grep -q "clear  frame\|: clear;"; then echo "clear, hp $h1"; return 0; fi
+        f0=$(echo "$out" | sed -n "s/.*foes' hp \([0-9]*\) → \([0-9]*\).*/\1/p" | head -1)
+        f1=$(echo "$out" | sed -n "s/.*foes' hp \([0-9]*\) → \([0-9]*\).*/\2/p" | tail -1)
+        if echo "$out" | grep -q "every rollout died" || { ((h0 - h1 > 12 && ${f0:-0} - ${f1:-0} < 60)); }; then
+            ./rd ck $r load bl >/dev/null; continue
+        fi
+        echo "hp $h0 -> $h1, boss $f0 -> $f1"
+    done
+}

@@ -2889,7 +2889,7 @@ def map_exits(lv, f32, u32):
     for i in range(ENTRY_MAX):
         e = b[i * ENTRY_REC:(i + 1) * ENTRY_REC]
         on, nxt, kind, kill = e[4], struct.unpack_from("<i", e, 0x40)[0], struct.unpack_from("<i", e, 0x44)[0], e[0x38]
-        if on not in (0, 1) or not -2 <= nxt < 400:
+        if on not in (0, 1) or not -2 <= nxt < 400 or not 0 <= kind < 256:   # kind: junk past the last record passes the rest
             break
         land = (f32(e, 0x48), f32(e, 0x4c), f32(e, 0x50), f32(e, 0x54), cstr(e[0x5c:0x5c + 0x50]))
         out.append((i, on, nxt, kind, kill, [f32(e, 0x20 + 4 * k) for k in range(3)], [f32(e, 8 + 4 * k) for k in range(6)], f32(e, 0x30),

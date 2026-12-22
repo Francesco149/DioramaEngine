@@ -98,6 +98,8 @@ After Chester the fall is scripted to S_3304; walking on drops to S_3517 → S_3
   takes 1 a hit.
 
 ## Leg 6 — Zone of Lava exit, boss 5 (`S_3599` → `S_0200`)
+[RD leg-12] Guilen fell at Lv 16 with the Broad Sword (the kill: Lv 17). [RD-no, so far] the way from S_3506 back to
+S_3500 is not a walk: S_3505 climbs need Ventus (README handover).
 1. Optional now: `S_3505` chest via charged wind-glide → **Emerald**.
 2. 💾 `S_3500` → `S_3501` hub, east across two glide gaps → `S_3511` → `S_3514` 💾 "Topside": examine the pedestal →
    **Brocia Serum**; use it from Items (learn dash).
