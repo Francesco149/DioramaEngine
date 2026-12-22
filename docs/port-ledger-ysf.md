@@ -6,12 +6,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**406 game functions / 118,548 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (9.72% of bytes); + 0 library functions; 406 with a row.
+**433 game functions / 130,622 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (10.71% of bytes); + 0 library functions; 433 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
 | `0x401900` | `img32_rle_401900` | 327 | game | `image`: `img32_rle` | src/image.c |
 | `0x401a50` | `img16_rle_401A50` | 337 | game | `image`: `img16_rle` | src/image.c |
+| `0x405580` | `vec3_length_405580` | 87 | game | `collide`: `vec3_length` | src/rgoxx.c |
+| `0x4055e0` | `vec3_normalize_4055E0` | 81 | game | `collide`: `vec3_normalize` | src/rgoxx.c |
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
@@ -55,8 +57,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40a550` | `gini_free_40A550` | 117 | game | `stl`: `gini_free` | src/ginifile.c |
 | `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
 | `0x4120e0` | `rs_draw_indexed_4120E0` | 43 | game | `anim`: `rs_draw_indexed` | src/rmesh.c |
+| `0x412160` | `sub_412160` | 70 | game | `collide`: `seg_init` | src/gcast.c |
 | `0x412270` | `rs_frustum_sphere_412270` | 70 | game | `anim`: `rs_frustum_sphere` | src/rmesh.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
+| `0x41dbd0` | `plane_set_41DBD0` | 142 | game | `collide`: `plane_set` | src/gcast.c |
+| `0x41dc60` | `tri_center_41DC60` | 102 | game | `collide`: `tri_center` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x42cbe0` | `__0__vector_UItem56_447__V__allocator_UItem56_447___std___std__QAE_XZ_42CBE0` | 97 | game | `ini`: `items_init` | src/ginifile.c |
@@ -151,7 +156,29 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50ee40` | `input_kbd_50EE40` | 83 | game | `input`: `input_kbd` | src/rinput.c |
 | `0x50eea0` | `input_pad_50EEA0` | 132 | game | `input`: `input_pad` | src/rinput.c |
 | `0x50ef30` | `input_devices_50EF30` | 79 | game | `input`: `input_devices` | src/rinput.c |
-| `0x510860` | `Elem_510860` | 89 | game | `model`: `cpairs_grow` | src/gcast.c |
+| `0x50fe60` | `sub_50FE60` | 176 | game | `collide`: `seg_plane_dist` | src/gcast.c |
+| `0x50ff10` | `sub_50FF10` | 192 | game | `collide`: `seg_plane_ray` | src/gcast.c |
+| `0x50ffd0` | `sub_50FFD0` | 149 | game | `collide`: `seg_plane_project` | src/gcast.c |
+| `0x510070` | `sub_510070` | 84 | game | `collide`: `seg_ud` | src/gcast.c |
+| `0x5100d0` | `sub_5100D0` | 39 | game | `collide`: `seg_unit` | src/gcast.c |
+| `0x510100` | `sub_510100` | 132 | game | `collide`: `plane_dist` | src/gcast.c |
+| `0x510190` | `sub_510190` | 146 | game | `collide`: `plane_ray` | src/gcast.c |
+| `0x510230` | `sub_510230` | 255 | game | `collide`: `tri_scale` | src/gcast.c |
+| `0x510330` | `sub_510330` | 559 | game | `collide`: `tri_has_point` | src/gcast.c |
+| `0x510560` | `sub_510560` | 433 | game | `collide`: `tri_edge_near` | src/gcast.c |
+| `0x510720` | `sub_510720` | 193 | game | `collide`: `cast_tables_init` | src/gengine.c |
+| `0x5107f0` | `gq_eng_free_5107F0` | 101 | game | `collide`: `gq_eng_free` | src/gquit.c |
+| `0x510860` | `Elem_510860` | 89 | game | `collide`: `cpairs_grow` | src/gcast.c |
+| `0x5108c0` | `nnk_grow_5108C0` | 137 | game | `collide`: `skip_push` | src/gcast.c |
+| `0x510950` | `sub_510950` | 194 | game | `collide`: `hits_push` | src/gcast.c |
+| `0x510a20` | `sub_510A20` | 239 | game | `collide`: `seg_sphere` | src/gcast.c |
+| `0x510b10` | `sub_510B10` | 250 | game | `collide`: `tri_sphere_near` | src/gcast.c |
+| `0x510c10` | `sub_510C10` | 3432 | game | `collide`: `sweep_contacts` | src/gcast.c |
+| `0x511980` | `sub_511980` | 3526 | game | `collide`: `sweep_slide` | src/gcast.c |
+| `0x512750` | `sub_512750` | 556 | game | `collide`: `cpairs_ray` | src/gcast.c |
+| `0x512980` | `sub_512980` | 125 | game | `collide`: `seg_within` | src/gcast.c |
+| `0x512a00` | `sub_512A00` | 289 | game | `collide`: `line_near` | src/gcast.c |
+| `0x512b30` | `sub_512B30` | 385 | game | `collide`: `seg_near` | src/gcast.c |
 | `0x512cc0` | `app_data_dir_512CC0` | 218 | game | `d3dcore`: `app_data_dir` | src/gpath.c |
 | `0x512da0` | `make_dirs_512DA0` | 188 | game | `d3dcore`: `make_dirs` | src/gboot.c |
 | `0x512e80` | `sub_512E80` | 348 | game | `d3dcore`: `rd_cfg_reset` | src/rdevice.c |

@@ -145,6 +145,13 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
   `arg[…]` / `data[…]` lines count). `farm.py scen --ed ysf --hybrid` replaces nothing: it is a pure run.
 - IDA's `0FFFFFFFh` has seven F's: count them (the radial blur's centre colour, 0x0fffffff, Ys VI 0xffffffff).
 - `VS(0x538f04)` and the like are row names of `rs_vs_by_lights` (the block at 0x556748 is equal): `not_addresses`.
+- **`twin none` = search before writing**: of model's and collide's 28 "none" functions 26 had their C in Ys VI's files (the whole sweep in `gcast.c`; `ang_turn`, `random_bits`,
+  `crc32_of`). Search by constant, by what it calls, by its place between ported neighbours (the linker kept the order). The matcher's pick can be the sibling: 0x5269e0 is `cnode_ray`, not `cnode_sweep`.
+- A run that ends early with `reason=game-exit` and no error: look at the last new function called. `col_load`'s path is ECX and its object on the stack: the load failed, the game quit.
+- `own` for a member that calls the OS: its default is the host's own import, past the bench's hooks (wuvorbis's `GetProcAddress`: every later heap address moved; one frame's
+  D3D hash showed it). Bind `iat:`; an array member takes an `init` loop.
+- Several `--hook` arguments: only the last counts. One, comma-separated: `--hook replace:model.*,replace:mdl_dds_free` (`module.*` or a bare function name).
+- A new caller of a gated function: when the callee is ported, call it directly under `DE_GAME_YSF` and mark the member `own`; `port:` fails to compile when the two prototypes' types differ.
 
 ## 8. Not yours
 
