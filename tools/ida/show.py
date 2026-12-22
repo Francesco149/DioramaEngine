@@ -7,7 +7,7 @@
   python3 tools/ida/show.py 4d3850 --raw      # objdump of the exe's own bytes: operand sizes explicit (IDA's listing
                                               # names a typed stack slot without `qword ptr`: a double reads like a float)
   python3 tools/ida/show.py ArchiveFile__Load # by (sub)name, first match
-  --ed dx8 selects the edition (default dx9).
+  --ed dx9 (Ys VI, default) | dx8 | ysf (Felghana) | yso (Origin; no --raw) selects the edition.
 """
 import argparse, os, re, struct, subprocess, sys, tempfile
 
@@ -54,8 +54,17 @@ def block(path, va, header):
     return "".join(out)
 
 
-def raw(va, size):
-    exe = os.path.join(os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game"), "ys6_win_dx9.exe")
+# edition → (game directory, its override, exe); the dx8 / dx9 exes of Ys VI share a directory
+GAMES = {"dx9": ("/mnt/ephemeral/ys6-decomp/game", "DIORAMA_GAME", "ys6_win_dx9.exe"),
+         "dx8": ("/mnt/ephemeral/ys6-decomp/game", "DIORAMA_GAME", "ys6_win.exe"),
+         "ysf": (os.path.join(EPHE, "game", "ysf"), "DIORAMA_GAME_YSF", "ysf_win_dx9.exe")}
+
+
+def raw(va, size, ed):
+    if ed not in GAMES:
+        sys.exit("--raw: no exe known for edition %s" % ed)
+    d, env, name = GAMES[ed]
+    exe = os.path.join(os.environ.get(env, d), name)
     img = open(exe, "rb").read()
     pe = struct.unpack_from("<I", img, 0x3c)[0]
     nsec, opt = struct.unpack_from("<H", img, pe + 6)[0], struct.unpack_from("<H", img, pe + 20)[0]
@@ -88,7 +97,7 @@ def main():
     va = resolve(funcs, a.key)
     c = funcs[va]
     if a.raw:
-        return raw(va, int(c[1]))
+        return raw(va, int(c[1]), a.ed)
     if a.xrefs:
         name = lambda x: funcs[int(x, 16)][2] if x and int(x, 16) in funcs else "?"
         print("%08x %s size=%s cc=%s proto=%s" % (va, c[2], c[1], c[4], c[8]))
