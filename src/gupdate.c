@@ -33,6 +33,7 @@
 #include "rstate.h"
 #include "d3dbuf.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: only the lantern's draw so far (the rest with its own area) */
 static uint8_t s_paused, s_paused2, s_follow, s_active, s_b5799b8, s_fade_bgm, s_lantern_on, s_scroll_on, s_hud_extra;
 static int32_t s_frames, s_ta_on, s_ta_run, s_hud_on;
 static uint32_t s_ta_now, s_ta_split, s_hud_color, s_equip, s_zero3[3];
@@ -54,7 +55,9 @@ const uint32_t gupdate_sites[GU_SITES] = {
     0x438dc4u, 0x438df4u, 0x438e24u, 0x438e54u, 0x438e84u, 0x438eb4u, 0x438ee6u, 0x438f14u, 0x438f56u, 0x438f86u, 0x438fb4u,
     0x438fe4u, 0x439014u };
 
+#endif
 static inline float f32(long double x) { volatile float v = (float)x; return v; }
+#ifndef DE_GAME_YSF
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
 /* the pools whose live objects update alike: bit 0 of the state cleared, the virtual update while the state is 0 (the
@@ -208,6 +211,8 @@ static void lantern(gvisit *v)
     if (draw) queue(0x0e000000u, g->cb_lantern);
 }
 
+#endif
+
 static gplayer *s_lt_players[3];
 static IDirect3DBaseTexture9 *s_lt_tex;
 static float s_lt_phase;
@@ -215,7 +220,7 @@ static uint8_t s_lt_on;
 static uint32_t s_lt_equip;
 glantern_refs g_glantern = { s_lt_players, &s_lt_tex, &s_lt_phase, &s_lt_on, &s_lt_equip };
 
-/* FUN_00437f50 (cdecl draw callback, layer 14: the lantern's darkness): render mode 0x20041 (when not current), D3DRS_ALPHAREF
+/* FUN_00437f50 / YSF_0041d570 (cdecl draw callback, layer 14: the lantern's darkness): render mode 0x20041 (when not current), D3DRS_ALPHAREF
  * 1 for the draw (the cached value put back after), its texture (0x5780cc) on stage 0 (cached); the centre (0.5, 0.5), or the
  * first player's point (x, +0x380, z) through m880 and back to 640×480 (0x4d9300) as 1 − x × 0.0015625, 1 − y × 0.0020833334
  * (qwords 0x52fe80 / 0x52fe78; floats); the backbuffer's right / bottom edges less 0.5 (fild: unsigned through + 2^32); the
@@ -270,6 +275,7 @@ void lantern_draw(drawrec *r, uint32_t arg)
     rs_set_rs_cached(D3DRS_ALPHAREF, old);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0048efd0: world = pre × xform (D3DX), whether it is the identity (dword equality), its inverse */
 void mesh_xform(gmeshobj *m)
 {
@@ -657,3 +663,4 @@ void particle_update(void *p)
     MF(float, p, 0x110) = f32((long double)m * MF(float, MF(uint8_t *, p, 0x168), 0x87c));
     if (*g_gmesh.whole && !*g_gupdate.paused2) g_gparticle_calls.hit(MF(void *, atk, 4), p, 0, 0.0f);
 }
+#endif

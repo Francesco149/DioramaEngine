@@ -15,6 +15,13 @@ static gcpair *s_pairs;
 static uint32_t s_cap, s_n;
 gcast_refs g_gcast = { &s_pairs, &s_cap, &s_n };
 
+#ifdef DE_GAME_YSF
+const gpool *g_gcast_meshes;                         /* 0x58ecf0 */
+#define MESHES (*g_gcast_meshes)
+#else
+#define MESHES g_gobj.pool[GP_MESH]
+#endif
+
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static const float FLT_MAX_F = 0x1.fffffep+127f;     /* .rdata 0x52f8d8 */
 
@@ -43,12 +50,15 @@ static float ndot(const float *n, const float *v)
  * writes it into the low byte of its own `gray *` argument) */
 static uint8_t cast_meshes(gray *r, int c)
 {
+#ifdef DE_GAME_YSF
+    gray keep;                                                          /* (0xC0 bytes) the ray before the mesh's cast */
+#endif
     float best = FLT_MAX_F;                                             /* var_24 */
     float a[3], b[3];                                                   /* var_C, var_18: the ray's ends as given */
     memcpy(a, r->a, sizeof a);
     memcpy(b, r->b, sizeof b);
-    void **live = g_gobj.pool[GP_MESH].live;                            /* .data 0x559ef0 */
-    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4 */
+    void **live = MESHES.live;                            /* .data 0x559ef0 */
+    const uint32_t n = MESHES.n;                          /* .data 0x559ef4 */
     for (uint32_t i = 0; i < n; i++) {
         const gmeshobj *m = live[i];
         if (!(c ? m->cast_c : m->cast_a) || !m->collides) continue;
@@ -59,8 +69,17 @@ static uint8_t cast_meshes(gray *r, int c)
         const uint8_t ident = ((const gmeshobj *)live[i])->identity;
         if (!ident) ray_to_local(r, a, b, &((const gmeshobj *)live[i])->world_inv);
         else ray_set(r, a, b);
+#ifdef DE_GAME_YSF
+        memcpy(&keep, r, sizeof keep);
+#endif
         if (c) mesh_ray_c(live[i], r);
         else mesh_ray_a(live[i], r);
+#ifdef DE_GAME_YSF
+        if (!(r->t < best)) {                                           /* no nearer hit: the ray as it was, whole */
+            memcpy(r, &keep, sizeof keep);
+            continue;
+        }
+#endif
         if (r->t < best) {                                              /* fcompp t, best: test ah,5 jp — NaN keeps best */
             best = r->t;
             r->idx = (int32_t)i;
@@ -71,16 +90,17 @@ static uint8_t cast_meshes(gray *r, int c)
     return r->rec != NULL;                                              /* xor eax, eax; setnz al */
 }
 
-/* FUN_00437aa0 (cdecl; AL: the ray holds a hit record): the ray cast at every live mesh with cast_a and collides — its
+/* FUN_00437aa0 / YSF_0041c870 (cdecl; AL: the ray holds a hit record): the ray cast at every live mesh with cast_a and collides — its
  * ends (a, b) into the mesh's local space (world_inv; identity: as they are), col_a's test (0x48ed20), the nearest t kept
- * with the mesh's index and the hit taken back to world space (0x4376b0; identity: the record copied) */
+ * with the mesh's index and the hit taken back to world space (0x4376b0; identity: the record copied). Felghana: a mesh with no nearer hit
+ * leaves the ray (its ends, record) as it was before that mesh */
 uint8_t ray_cast_a(gray *r) { return cast_meshes(r, 0); }
 
-/* FUN_00437bd0 (cdecl; AL): the same at cast_c / col_c (0x48ed60), the ray's ends put back to the world ones before each
+/* FUN_00437bd0 / YSF_0041ca20 (cdecl; AL): the same at cast_c / col_c (0x48ed60), the ray's ends put back to the world ones before each
  * mesh */
 uint8_t ray_cast_c(gray *r) { return cast_meshes(r, 1); }
 
-/* FUN_00435f00 (thiscall, retn 0Ch): the ray's ends a, b through the matrix (D3DX), from = a, dir = b − a (each a float),
+/* FUN_00435f00 / YSF_0041de00 (thiscall, retn 0Ch): the ray's ends a, b through the matrix (D3DX), from = a, dir = b − a (each a float),
  * the three cached flags cleared */
 void ray_to_local(gray *r, const float *a, const float *b, const D3DMATRIX *m)
 {
@@ -99,7 +119,7 @@ void ray_to_local(gray *r, const float *a, const float *b, const D3DMATRIX *m)
     r->dir[2] = dz;
 }
 
-/* FUN_00435f90 (thiscall, retn 8): the same without a matrix (dword moves in retail's order) */
+/* FUN_00435f90 / YSF_00416ff0 (thiscall, retn 8): the same without a matrix (dword moves in retail's order) */
 void ray_set(gray *r, const float *a, const float *b)
 {
     memcpy(&r->a[0], &a[0], 4);
@@ -127,7 +147,7 @@ void ray_set(gray *r, const float *a, const float *b)
     r->dir[2] = dz;
 }
 
-/* FUN_004376b0 (thiscall, retn 4): with a hit record, the record copied into the ray (+0x5C, 0x60 bytes), its corners
+/* FUN_004376b0 / YSF_0041dda0 (thiscall, retn 4): with a hit record, the record copied into the ray (+0x5C, 0x60 bytes), its corners
  * through the matrix in place, its normal / plane / centre redone (0x4375f0), the hit point through the matrix */
 void ray_hit_to_world(gray *r, const D3DMATRIX *m)
 {
@@ -140,7 +160,7 @@ void ray_hit_to_world(gray *r, const D3DMATRIX *m)
     xform(r->hit, r->hit, m);
 }
 
-/* FUN_004375f0 (thiscall): the plane from (v0 − v1) × (v1 − v2) through corner 2 (0x437540), then the centre (0x435e90,
+/* FUN_004375f0 / YSF_0041dcd0 (thiscall): the plane from (v0 − v1) × (v1 − v2) through corner 2 (0x437540), then the centre (0x435e90,
  * a tail jump) */
 void tri_finish(gtri *t)
 {
@@ -505,21 +525,35 @@ static float mesh_radius(const gmeshobj *m)
     return r;
 }
 
-/* FUN_00437020 (cdecl; AL: push ends (0, 0, 0), full EAX 0 / 1): the sphere swept at every live mesh with cast_a and
+#ifdef DE_GAME_YSF
+/* the new push is shorter than the kept one (both squared lengths floats; fcompp old, new: test ah,41h jnz; NaN: not) */
+static int sweep_shorter(const gsweep *old, const gsweep *s)
+{
+    const float n2 = xf32(((long double)s->push[1] * s->push[1] + (long double)s->push[0] * s->push[0]) + (long double)s->push[2] * s->push[2]);
+    const float o2 = xf32(((long double)old->push[1] * old->push[1] + (long double)old->push[0] * old->push[0]) + (long double)old->push[2] * old->push[2]);
+    return o2 > n2;
+}
+#endif
+
+/* FUN_00437020 / YSF_0041cc00 (cdecl; AL: push ends (0, 0, 0), full EAX 0 / 1): the sphere swept at every live mesh with cast_a and
  * collides — the live list and its count read once, a and b (the world start and end) saved, r² as a float; per mesh a
  * put back; past live[0] (the list's index, not the first swept) one whose model radius is not 0 (NaN: measured) is
  * skipped when 1.5 × (radius² + r²) < |position − a|² (NaN: swept); the start / end into its local space (world_inv;
  * identity: as they are), col_a's sweep
  * (0x48ed40), res / push back to world space (identity: as they are), the next end b = a + push. Retail keeps the radius,
- * the squared distance and the radius² in its own argument slot (the caller's pushed `gsweep *`). */
+ * the squared distance and the radius² in its own argument slot (the caller's pushed `gsweep *`). Felghana (both sweeps): live[0]'s result is left
+ * in its local space and b unchanged; a later mesh's counts only when its push is shorter than before it, else the sweep is put back */
 uint8_t sweep_meshes(gsweep *s)
 {
-    void **live = g_gobj.pool[GP_MESH].live;                            /* ebp, .data 0x559ef0 */
+    void **live = MESHES.live;                            /* ebp, .data 0x559ef0 */
     float a[3], b[3];                                                   /* var_30, var_24 */
     memcpy(a, s->a, sizeof a);
     const float rr = xf32((long double)s->r[0] * s->r[0]);              /* var_38 */
     memcpy(b, s->b, sizeof b);
-    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4, var_34 */
+    const uint32_t n = MESHES.n;                          /* .data 0x559ef4, var_34 */
+#ifdef DE_GAME_YSF
+    gsweep keep;                                                        /* (0x6C bytes) the sweep before the mesh's */
+#endif
     for (uint32_t i = 0; i < n; i++) {
         gmeshobj *m = live[i];
         if (!m->cast_a || !m->collides) continue;
@@ -539,7 +573,17 @@ uint8_t sweep_meshes(gsweep *s)
         const uint8_t ident = m->identity;                              /* bl */
         if (!ident) sweep_to_local(s, a, b, &m->world_inv);
         else sweep_set(s, a, b);
+#ifdef DE_GAME_YSF
+        memcpy(&keep, s, sizeof keep);
+#endif
         mesh_sweep_a(live[i], s);
+#ifdef DE_GAME_YSF
+        if (i == 0) continue;                                           /* its result stays in its local space */
+        if (!sweep_shorter(&keep, s)) {
+            memcpy(s, &keep, sizeof keep);
+            continue;
+        }
+#endif
         if (!ident) sweep_to_world(s, &((gmeshobj *)live[i])->world);
         b[0] = xf32((long double)s->push[0] + a[0]);
         b[1] = xf32((long double)s->push[1] + a[1]);
@@ -549,7 +593,7 @@ uint8_t sweep_meshes(gsweep *s)
     return s->push[0] == 0.0f && s->push[1] == 0.0f && s->push[2] == 0.0f;
 }
 
-/* FUN_00437220 (cdecl; EAX 0 / 1: push ends (0, 0, 0)): the sphere swept at every live mesh with cast_c and collides (col_c)
+/* FUN_00437220 / YSF_0041ced0 (cdecl; EAX 0 / 1: push ends (0, 0, 0)): the sphere swept at every live mesh with cast_c and collides (col_c)
  * — 0x437020's twin with three differences: no put-back of a per mesh (the distance test past live[0] measures from the
  * sweep's a as the previous mesh left it: its local space), no identity shortcut (always pre × xform, D3DXMatrixMultiply,
  * and its inverse, D3DXMatrixInverse), and col_c's sweep (0x48ed80). r² a float; a model radius of 0 (fucom: equal; NaN
@@ -561,8 +605,11 @@ uint8_t sweep_meshes_c(gsweep *s)
     const float rr = xf32((long double)s->r[0] * s->r[0]);
     memcpy(a, s->a, sizeof a);
     memcpy(b, s->b, sizeof b);
-    void **live = g_gobj.pool[GP_MESH].live;                            /* .data 0x559ef0 */
-    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4 */
+    void **live = MESHES.live;                            /* .data 0x559ef0 */
+    const uint32_t n = MESHES.n;                          /* .data 0x559ef4 */
+#ifdef DE_GAME_YSF
+    gsweep keep;                                                        /* (0x6C bytes) the sweep before the mesh's */
+#endif
     for (uint32_t i = 0; i < n; i++) {
         gmeshobj *m = live[i];
         if (!m->cast_c || !m->collides) continue;
@@ -581,7 +628,17 @@ uint8_t sweep_meshes_c(gsweep *s)
         Q = P;
         D3DXMatrixInverse(&R, NULL, &Q);
         sweep_to_local(s, a, b, (const D3DMATRIX *)&R);
+#ifdef DE_GAME_YSF
+        memcpy(&keep, s, sizeof keep);
+#endif
         mesh_sweep_c(live[i], s);
+#ifdef DE_GAME_YSF
+        if (i == 0) continue;                                           /* its result stays in its local space */
+        if (!sweep_shorter(&keep, s)) {
+            memcpy(s, &keep, sizeof keep);
+            continue;
+        }
+#endif
         sweep_to_world(s, (const D3DMATRIX *)&Q);
         b[0] = xf32((long double)s->push[0] + a[0]);
         b[1] = xf32((long double)s->push[1] + a[1]);
@@ -597,7 +654,7 @@ void mesh_sweep_c(gmeshobj *m, gsweep *s)
     if (c && m->collides) coll_sweep(c, s);
 }
 
-/* FUN_00436040 (thiscall, retn 0Ch): a, b through the matrix into the sweep's a, b (D3DX), from = a, move = b − a (each a
+/* FUN_00436040 / YSF_0041db50 (thiscall, retn 0Ch): a, b through the matrix into the sweep's a, b (D3DX), from = a, move = b − a (each a
  * float), the three cached flags cleared (ray_to_local's twin at the sweep's offsets) */
 void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *m)
 {
@@ -616,7 +673,7 @@ void sweep_to_local(gsweep *s, const float *a, const float *b, const D3DMATRIX *
     s->move[2] = dz;
 }
 
-/* FUN_004360d0 (thiscall, retn 4): push = res + push (floats), res and push through the matrix in place (D3DX), push −=
+/* FUN_004360d0 / YSF_0041da60 (thiscall, retn 4): push = res + push (floats), res and push through the matrix in place (D3DX), push −=
  * res (floats): the end and the move back to world space */
 void sweep_to_world(gsweep *s, const D3DMATRIX *m)
 {
@@ -630,7 +687,7 @@ void sweep_to_world(gsweep *s, const D3DMATRIX *m)
     s->push[2] = xf32((long double)s->push[2] - s->res[2]);
 }
 
-/* FUN_00436130 (thiscall, retn 8): the same without a matrix (dword moves in retail's order) */
+/* FUN_00436130 / YSF_0041dac0 (thiscall, retn 8): the same without a matrix (dword moves in retail's order) */
 void sweep_set(gsweep *s, const float *a, const float *b)
 {
     memcpy(&s->a[0], &a[0], 4);
@@ -1514,8 +1571,8 @@ uint8_t tri_sphere_near(float r, const gtri *t, const float *c, float *out)
     return 1;
 }
 
-/* FUN_00437970 (cdecl; AL: the ray holds a hit record): byte-identical to 0x437aa0 but the flag (cast_b, +0x2C1) and the
- * dispatcher (0x48ed00: col_b) — the ends into each mesh's space (world_inv; identity: as they are), the nearest t kept
+/* FUN_00437970 / YSF_0041c6c0 (cdecl; AL: the ray holds a hit record): byte-identical to 0x437aa0 but the flag (cast_b, +0x2C1) and the
+ * dispatcher (0x48ed00: col_b; Felghana: no nearer hit puts the ray back) — the ends into each mesh's space (world_inv; identity: as they are), the nearest t kept
  * with the mesh's index (fcompp t, best: test ah,5 jp — NaN keeps best), the hit back in world space (0x4376b0; identity:
  * the record copied); the identity flag kept in the low byte of its own argument's slot (entry ESP + 4) */
 uint8_t ray_cast_b(gray *r)
@@ -1524,15 +1581,27 @@ uint8_t ray_cast_b(gray *r)
     float a[3], b[3];                                                   /* var_C, var_18 */
     memcpy(a, r->a, sizeof a);
     memcpy(b, r->b, sizeof b);
-    void **live = g_gobj.pool[GP_MESH].live;                            /* .data 0x559ef0 */
-    const uint32_t n = g_gobj.pool[GP_MESH].n;                          /* .data 0x559ef4 */
+    void **live = MESHES.live;                            /* .data 0x559ef0 */
+    const uint32_t n = MESHES.n;                          /* .data 0x559ef4 */
+#ifdef DE_GAME_YSF
+    gray keep;
+#endif
     for (uint32_t i = 0; i < n; i++) {
         const gmeshobj *m = live[i];
         if (!m->cast_b || !m->collides) continue;
         const uint8_t ident = m->identity;
         if (!ident) ray_to_local(r, a, b, &m->world_inv);
         else ray_set(r, a, b);
+#ifdef DE_GAME_YSF
+        memcpy(&keep, r, sizeof keep);
         mesh_ray_b(live[i], r);
+        if (!(r->t < best)) {
+            memcpy(r, &keep, sizeof keep);
+            continue;
+        }
+#else
+        mesh_ray_b(live[i], r);
+#endif
         if (r->t < best) {
             best = r->t;
             r->idx = (int32_t)i;

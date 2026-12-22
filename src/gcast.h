@@ -69,6 +69,10 @@ typedef struct gcast_refs {               /* the candidate-leaf list (retail add
     uint32_t *n;                          /* 0x5dab7c (0 at each dispatch) */
 } gcast_refs;
 extern gcast_refs g_gcast;
+#ifdef DE_GAME_YSF
+struct gpool;
+extern const struct gpool *g_gcast_meshes;   /* the live meshes' pool */
+#endif
 
 uint8_t ray_cast_a(gray *r);              /* FUN_00437aa0 (cdecl; AL: a hit): the meshes' col_a (cast_a) */
 uint8_t ray_cast_c(gray *r);              /* FUN_00437bd0 (cdecl; AL): the meshes' col_c (cast_c), the ends reset per mesh */

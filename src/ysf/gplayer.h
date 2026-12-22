@@ -14,7 +14,9 @@ typedef struct gplayer {
     uint8_t unk_168[0x28];
     D3DMATRIX world;                      /* +0x190 */
     rvert28 quad[4];                      /* +0x1D0 */
-    uint8_t unk_240[0x180];
+    uint8_t unk_240[0x150];
+    float unk_380;                        /* +0x390 (Ys VI +0x380: the lantern's height) */
+    uint8_t unk_394[0x2c];
     float add_to[3], add_from[3];         /* +0x3C0 the added colour's blend (funcid 7; Ys VI +0x3B0) */
     float add_k, add_rate;                /* +0x3D8 */
     uint32_t add_hold;                    /* +0x3E0 */
@@ -48,7 +50,7 @@ typedef struct gplayer {
 
 #if UINTPTR_MAX == 0xffffffffu
 #define YA(f, o) _Static_assert(__builtin_offsetof(gplayer, f) == (o), "ysf gplayer." #f)
-YA(stats, 0xd4); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
+YA(stats, 0xd4); YA(hit, 0x110); YA(kind, 0x164); YA(world, 0x190); YA(quad, 0x1d0); YA(unk_380, 0x390); YA(add_to, 0x3c0); YA(add_hold, 0x3e0);
 YA(col_to, 0x3e4); YA(col_k, 0x3fc); YA(col_hold, 0x404); YA(heading, 0x420); YA(yaw, 0x42c); YA(vy, 0x448);
 YA(move_v, 0x450); YA(on_ground, 0x4a0); YA(under, 0x4a2); YA(atk_id, 0x4cc); YA(jump_v, 0x504); YA(vy_prev, 0x51c); YA(spr, 0x8b0);
 #undef YA

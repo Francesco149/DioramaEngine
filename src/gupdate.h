@@ -74,7 +74,11 @@ typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass, trans
     float target[3];                      /* +0x3F0 homing toward it … */
     float reach;                          /* +0x3FC … while its squared distance is above this (0: not homing) */
     float speed;                          /* +0x400 */
+#ifdef DE_GAME_YSF                        /* + 0x10 from here on at the latest */
+    uint8_t unk_404[0x24];
+#else
     uint8_t unk_404[0x14];
+#endif
     struct gmeshcol *col_a;               /* +0x418 its collision objects (gcast.h gmeshcol; 0: none) … */
     uint8_t unk_41c[0x10];
     struct gmeshcol *col_b;               /* +0x42C */
@@ -84,9 +88,14 @@ typedef struct gmeshobj {                 /* GoMesh's fields its pre-pass, trans
 #if UINTPTR_MAX == 0xffffffffu
 _Static_assert(__builtin_offsetof(gmeshobj, world) == 0x160 && __builtin_offsetof(gmeshobj, identity) == 0x2c3, "gmeshobj");
 _Static_assert(__builtin_offsetof(gmeshobj, target) == 0x3f0 && __builtin_offsetof(gmeshobj, speed) == 0x400, "gmeshobj");
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(gmeshobj, col_a) == 0x428 && __builtin_offsetof(gmeshobj, col_b) == 0x43c &&
+               __builtin_offsetof(gmeshobj, col_c) == 0x450, "gmeshobj (collision)");
+#else
 _Static_assert(__builtin_offsetof(gmeshobj, collides) == 0x2bc && __builtin_offsetof(gmeshobj, cast_a) == 0x2c2 &&
                __builtin_offsetof(gmeshobj, col_a) == 0x418 && __builtin_offsetof(gmeshobj, col_b) == 0x42c &&
                __builtin_offsetof(gmeshobj, col_c) == 0x440 && sizeof(gmeshobj) == 0x444, "gmeshobj (collision)");
+#endif
 #endif
 extern const float *g_identity;           /* retail .data 0x569ae0: the identity matrix */
 

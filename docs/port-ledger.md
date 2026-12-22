@@ -480,7 +480,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x436900` | `objs_reset_436900` | 1816 | game | `objs_reset` | src/gobj.c, src/gobj.h |
 | `0x437020` | `sub_437020` | 502 | game | `sweep_meshes` | src/gcast.c, src/gcast.h |
 | `0x437220` | `sub_437220` | 532 | game |  | src/gcast.c, src/gcast.h |
-| `0x437440` | `sub_437440` | 244 | game | `fps_draw` | src/rhud.c, src/rhud.h |
+| `0x437440` | `sub_437440` | 244 | game | `fps_draw` | src/rhud.c, src/rhud.h, src/ysf/cast.c, src/ysf/cast.h |
 | `0x437540` | `sub_437540` | 162 | game | `plane_set` | src/gcast.c, src/gcast.h |
 | `0x4375f0` | `sub_4375F0` | 184 | game | `tri_finish` | src/gcast.c, src/gcast.h |
 | `0x4376b0` | `BoundingVolume437__TransformBox_4376B0` | 84 | game | `ray_hit_to_world` | src/gcast.c, src/gcast.h |

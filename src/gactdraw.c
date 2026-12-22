@@ -173,7 +173,6 @@ int32_t chan_face(gchan *s, float angle)
     s->dir = (uint32_t)d;
     return d;
 }
-#ifndef DE_GAME_YSF
 
 /* FUN_004d9300: n points (stride bytes apart) from backbuffer to virtual 640×480 pixels (× isx, isy) while the backbuffer
  * isn't 640×480; n taken unsigned (retail unrolls by 4 from n ≥ 4 signed, the rest by an unsigned count: n in all) */
@@ -186,6 +185,7 @@ void rs_screen_unscale(int32_t n, float *xy, int32_t stride)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* one channel's tone (+0x57E): below 0 the diffuse 2v + 257 and nothing added, else 255 and 2v added */
 static void tone(int8_t t, int32_t *mul, int32_t *add)
 {

@@ -1,0 +1,41 @@
+{
+ "title": "the casts at the live meshes; the pools of the actors and the effects; the HUD's task, the lantern, the frame rate",
+ "sources": ["gupdate", "ysf/cast"],
+ "needs": ["gcast", "gobj", "gactdraw"],
+ "headers": ["gcast.h", "gobj.h", "gupdate.h", "ysf/cast.h"],
+ "functions": {
+  "ray_cast_b": {"va": "0x41c6c0", "args": ["s0"]},
+  "ray_cast_a": {"va": "0x41c870", "args": ["s0"]},
+  "ray_cast_c": {"va": "0x41ca20", "args": ["s0"]},
+  "sweep_meshes": {"va": "0x41cc00", "args": ["s0"]},
+  "sweep_meshes_c": {"va": "0x41ced0", "args": ["s0"]},
+  "yfps_draw": {"va": "0x41d1b0", "args": [], "call": "yfps_draw(NULL, 0)"},
+  "yhud_task": {"va": "0x41d290", "args": [], "call": "yhud_task(NULL, 0)", "not_args": {"edi": "0x429c80 (draw) reads EDI only past its four cases (ebx 0..3)"}},
+  "lantern_draw": {"va": "0x41d570", "args": [], "call": "lantern_draw(NULL, 0)"},
+  "p58ee_free": {"va": "0x41d860", "args": [], "fn": "pool_free", "call": "pool_free((gpool *)0x58ee7c, (void *)f->in.edi)"},
+  "p58ed_alloc": {"va": "0x41d8e0", "args": [], "fn": "pool_alloc", "call": "pool_alloc((gpool *)0x58edc8, 0)"},
+  "p58ed_free": {"va": "0x41d9e0", "args": [], "fn": "pool_free", "call": "pool_free((gpool *)0x58edc8, (void *)f->in.edi)"},
+  "sweep_to_world": {"va": "0x41da60", "args": ["eax", "s0"], "pops": 4},
+  "sweep_set": {"va": "0x41dac0", "args": ["s0", "edx", "ecx"], "pops": 4},
+  "sweep_to_local": {"va": "0x41db50", "args": ["esi", "eax", "s0", "s1"], "pops": 8},
+  "tri_finish": {"va": "0x41dcd0", "args": ["s0"], "pops": 4},
+  "ray_hit_to_world": {"va": "0x41dda0", "args": ["s0", "s1"], "pops": 8, "not_results": {"edx": "its three callers reload it (0x41c838, 0x41c9e8, 0x41cbcc)"}},
+  "ray_to_local": {"va": "0x41de00", "args": ["esi", "eax", "s0", "s1"], "pops": 8},
+  "ray_set": {"va": "0x416ff0", "args": ["s0", "edx", "ecx"], "pops": 4}
+ },
+ "binds": {
+  "g_gcast_meshes": "0x58ecf0",
+  "g_ycast.show_fps": "0x57d4c9", "g_ycast.tex": "0x593b50", "g_ycast.objs": "0x57ef88", "g_ycast.hidden": "0x58edf8",
+  "g_glantern.players": "0x5945dc", "g_glantern.tex": "0x593b08", "g_glantern.phase": "0x5c42ac", "g_glantern.on": "0x59614a", "g_glantern.equip": "0x5c4324"
+ },
+ "calls": {"0x41d93e": "rt_format, before the throw", "0x41d960": "rt_error: throws"},
+ "gates": {
+  "g_ycast_calls.sys_draw": {"site": "0x41d26e", "in": "0x41d1b0", "off": "8:0xe8", "to": "0x4122c0", "args": ["s0", "s1", "s2", "s3", "s4"]},
+  "g_ycast_calls.gauge": {"site": "0x41d38f", "in": "0x41d290", "off": "8:0x1648", "to": "0x429ae0", "args": ["s0", "s1"]},
+  "g_ycast_calls.quads1": {"site": "0x41d425", "in": "0x41d290", "off": "8:0x1648", "to": "0x4295d0", "args": ["s0", "esi"]},
+  "g_ycast_calls.quads0": {"site": "0x41d445", "in": "0x41d290", "off": "8:0x1648", "to": "0x428dc0", "args": ["s0", "s1", "esi"]},
+  "g_ycast_calls.gauge1": {"site": "0x41d4de", "in": "0x41d290", "off": "8:0x1648", "to": "0x4297c0", "args": ["s0", "s1"]},
+  "g_ycast_calls.draw": {"site": "0x41d551", "in": "0x41d290", "off": "8:0x1648", "to": "0x429c80", "args": ["s0"], "set": {"edi": "0x0"}},
+  "g_ycast_calls.bar": {"site": "0x41d564", "in": "0x41d290", "off": "8:0x1648", "to": "0x428ae0", "args": ["esi"]}
+ }
+}
