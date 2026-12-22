@@ -83,8 +83,7 @@
   "g_yregion.rush_at": "0x5c5cb0"
  },
  "gates": {
-  "g_yregion_calls.script_lock": {"site": "0x41f8aa", "in": "0x41f740", "off": "0x84", "to": "0x4ba300", "args": ["eax", "edi"]},
-  "g_yregion_calls.actor_kill": {"site": "0x41f66c", "in": "0x41f540", "off": "0x4c", "to": "0x42d6e0", "args": ["eax"]}
+  "g_yregion_calls.script_lock": {"site": "0x41f8aa", "in": "0x41f740", "off": "0x84", "to": "0x4ba300", "args": ["eax", "edi"]}
  },
  "calls": {
   "0x509acb": "the CRT's atan2: crt_atan2, the port",

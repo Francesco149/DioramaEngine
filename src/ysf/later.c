@@ -7,5 +7,4 @@
 gload_refs g_gload;               /* gload.c */
 gmapload_refs g_gmapload;         /* gload.c */
 rbmfont *g_rm_font;               /* rmenu.c */
-int32_t *g_map_z;                 /* rlocus.c */
 gupdate_refs g_gupdate;           /* gupdate.c (its update is in a part left out) */

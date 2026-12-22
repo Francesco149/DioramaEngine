@@ -1,5 +1,6 @@
 /* ysf/frame.c — see ysf/frame.h. */
 #include "ysf/frame.h"
+#include "gxxnew.h"
 #include <d3d9.h>
 #include <string.h>
 #include "gactnew.h"
@@ -174,7 +175,7 @@ int32_t ykey_down(int32_t vk)
             a->unk_748 = 1;
             memcpy(QSAVE_POS(a), a->pos, 12);
             void *const o = pool_alloc(&g_gobj.pool[GP_XX], 0);                  /* 0x409076 */
-            void *const x = o ? g_yframe_calls.xx_new(o) : NULL;                 /* 0x40908f */
+            void *const x = o ? xx_new(o) : NULL;                 /* 0x40908f */
             if (!x) break;
             const uint8_t *const p = (const uint8_t *)a;
             yxx_spec s;

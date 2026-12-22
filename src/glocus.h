@@ -80,6 +80,10 @@ typedef struct glocus_refs {              /* retail addresses in the comments */
     const int32_t *boss4_slots;           /* .rdata 0x534d3c [3] (0, 1, 13): the fourth boss's parts 0x4b0680 tests */
     uint32_t *ground_guard;               /* 0x5b907c bit 0: 0x4afa30's static ray set (a function static's guard) */
     float *ground_down;                   /* 0x5b9070 [3] (0, −10.25, 0) */
+#ifdef DE_GAME_YSF
+    struct gplayer *const *player;        /* 0x5945dc */
+    const uint32_t *boosts;               /* 0x5c5cfc bit 0 (STR): the player's sword leaves sparks */
+#endif
 } glocus_refs;
 extern glocus_refs g_glocus;
 
@@ -87,6 +91,10 @@ typedef int32_t glocus_hit_fn(int32_t players, void *src, const float *at, float
 typedef void glocus_bolt_fn(gxx *x, const gxx_bolt_spec *s);   /* 0x4afb30 (thiscall, retn 4: sub 13) */
 typedef struct glocus_calls {             /* one per retail call site (rhost: retail call gates; frame: the function's entry ESP
                                            * − it = the ESP before the site's argument pushes) */
+#ifdef DE_GAME_YSF
+    void (*sparks)(const float *at, float width, const float *axis, float ang, float lo, float hi);   /* 0x4b3476 -> 0x4e8f20 (spark_burst:
+                                           * two of texture 26, step 1, 20) */
+#endif
     glocus_hit_fn *hit;                   /* 0x48e462 → 0x46f0a0 (ported: hit_test; rhost: its entry = 0x48dfd0's body
                                            * ((entry − 4) & ~0xF) − 0x234, − 0x14) */
     glocus_bolt_fn *bolt_ahead;           /* 0x4b0fd7 → 0x4afb30 (no target; ported: gbolt.c xx_bolt_setup, no gate) */

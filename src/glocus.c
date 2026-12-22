@@ -29,6 +29,9 @@
 #include "sysapi.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifdef DE_GAME_YSF
+static inline double d64(long double x) { volatile double v = (double)x; return v; }
+#endif
 static inline float df(const void *p) { float f; memcpy(&f, p, 4); return f; }   /* a dword read as a float */
 static inline float fl(const void *p) { return xf32(df(p)); }                    /* … moved through fld / fstp */
 static inline long double u2ld(uint32_t u)
@@ -45,6 +48,12 @@ static inline long double u2ld(uint32_t u)
 #define IMGTEX_SPARK 373                  /* .data 0x578634: the drifting sparks' texture */
 #define IMGTEX_BOLT 26                    /* .data 0x5780c8: the bolts' */
 
+#ifdef DE_GAME_YSF
+glocus_refs g_glocus;
+glocus_calls g_glocus_calls;
+#define VIEW_YAW g_lens->yaw
+#else
+#define VIEW_YAW g_view->yaw
 /* the draw records' callback (rhost binds retail's 0x48de70, its entry hook the port) */
 static void locus_cb(drawrec *r, uint32_t arg) { locus_draw(r, (rlocus *)(uintptr_t)arg); }
 
@@ -55,6 +64,7 @@ static float s_ground_down[3];
 glocus_refs g_glocus = { &s_paused, &s_whole, &s_follow, locus_cb, s_boss4_slots, &s_ground_guard, s_ground_down };
 
 glocus_calls g_glocus_calls = { hit_test, xx_bolt_setup, xx_bolt_setup };   /* gbolt.c (sub 13's set-up) */
+#endif
 
 /* a GoXx: the pool's slot (NULL when full) constructed */
 static gxx *xx_alloc(void)
@@ -69,7 +79,7 @@ static const uint8_t *key_at(const ritem52 *it, int32_t k)
     return (const uint8_t *)((uintptr_t)it->frames + (uint32_t)((uint32_t)k * it->stride));
 }
 
-/* FUN_004ba760 (thiscall on the effect, retn 0Ch; EAX out): its key frames' point at `frame` — k = (int)floor(frame)
+/* FUN_004ba760 / YSF_005073d0 (thiscall on the effect, retn 0Ch; EAX out): its key frames' point at `frame` — k = (int)floor(frame)
  * (stored, __ftol2_sse), f = frame − k (fisub, stored); f == 0 (fucom; test ah, 44h; jp — not equal or unordered blends)
  * frame k's first vertex (dwords), else blended toward k + 1's ((b − a) × f + a, each stored); then x, z × scale and y ×
  * (1 + scale) × 0.5 (stored) */
@@ -94,6 +104,7 @@ float *locus_key(const ritem52 *it, float *out, float frame, float scale)
     return out;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004def10 (cdecl): out = the unit vector of axis + a random offset — k = ftol(ang × 256 / 2π) (from st0), the chord
  * (1 − cos k, 0 − sin k) (each stored) and its length r (the squares summed, stored, the table root); the generator's top
  * byte n (the draw inlined; the tempering's last step leaves it alone), t = sin n × r (stored): (r cos n (stored) + x,
@@ -148,7 +159,8 @@ void spark_burst(uint32_t n, int32_t step, int32_t m, int32_t tex, float width, 
     }
 }
 
-/* FUN_0048dfd0 (thiscall: GoLocusSword's virtual update; a /GS cookie, an SEH frame for the sparks' new). Unfrozen:
+#endif
+/* FUN_0048dfd0 / YSF_004b2e40 (thiscall: GoLocusSword's virtual update; a /GS cookie, an SEH frame for the sparks' new). Unfrozen:
  * k = (int)floor(frame) (stored, __ftol2_sse) and its key frame's advance (the rate × the step, stored); held by a hit stop
  * (+0x1C0: down on whole sub-steps) the frame stays, else it advances — past k + 1 (ordered) the excess rescaled to k + 1's
  * rate. Dead (no draw) once end ≤ frame (NaN: alive) or, fading (+0x17C not 0, NaN too), its alpha (less the fade × the
@@ -194,7 +206,7 @@ void locus_update(glocus *l)
     locus_key(it, l->key, fl(&l->frame), fl(&l->scale));
     const float th = xf32(-(long double)w->yaw - HALF_PI);            /* var_210 */
     {
-        const float ry = xf32((long double)th - g_view->yaw);         /* var_214 */
+        const float ry = xf32((long double)th - VIEW_YAW);         /* var_214 */
         D3DXMATRIX rot, m;                                             /* var_120, var_1E0 */
         D3DXMatrixRotationY(&rot, ry);
         D3DXMatrixMultiply(&m, (const D3DXMATRIX *)&l->pre, &rot);
@@ -262,8 +274,12 @@ void locus_update(glocus *l)
                 refl[0] = xf32((long double)dx + rx);
                 refl[1] = xf32((long double)dy + ry);
                 refl[2] = xf32((long double)rz + dz);
+#ifdef DE_GAME_YSF
+                g_glocus_calls.sparks(ray.hit, 0x1.c28f5cp-4f, refl, 0x1.0c1524p-2f, 0x1.47ae14p-5f, 0x1.3d70a4p-3f);
+#else
                 spark_burst(2, 1, 20, 25, 0x1.c28f5cp-4f, ray.hit, refl, 0x1.0c1524p-2f, 0x1.47ae14p-5f, 0x1.3d70a4p-3f);   /* .rdata
                                            * 0x5312ac 0.11f, 0x531358 (float)(π/12), 0x5313b0 0.04f, 0x5334bc 0.155f */
+#endif
                 if (!l->bounced) {
                     l->bounced = 1;
                     const float ang = xf32(crt_atan2(ray.n[2], ray.n[0]));   /* _CIatan2 (st1 nz, st0 nx); stored twice */
@@ -278,7 +294,21 @@ void locus_update(glocus *l)
             }
         }
     }
+#ifdef DE_GAME_YSF
+    /* no operands: the player's under the STR boost (his kind 0x50 form past its first level: sparks half as long, texture 24) */
+    float wide = 5.0f;                                                 /* 0x562e88; var_218 */
+    int lit = 0, form = 0;
+    if (w == *g->player && (*g->boosts & 1u)) lit = 1;
+    if (w->kind == 0x50 && g_ps->unk_1398 > 1) {
+        wide = 2.5f;                                                   /* 0x562eb4 */
+        form = 1;
+    } else if (!lit) goto draw;
+    l->d2 = 0.0f;
+    l->d1 = 142;
+    l->d3 = 500.0f;                                                    /* 0x562ea4 */
+#else
     if (!l->d1) goto draw;
+#endif
     {
         const float ax = xf32((long double)v[0] * -0x1.c28f5cp-3);    /* qword 0x5334b0 (double)−0.22f */
         const float ay = xf32((long double)v[1] * -0x1.c28f5cp-3);
@@ -287,18 +317,27 @@ void locus_update(glocus *l)
         p[0] = xf32((long double)l->hit.at[0] + ax);
         p[1] = xf32((long double)l->hit.at[1] + ay);
         p[2] = xf32((long double)l->hit.at[2] + az);
+#ifdef DE_GAME_YSF
+        float lo = xf32(x87_rt(0.0) * (long double)df(rate));          /* qwords 0x562cc8, 0x5640f0 */
+        float hi = xf32((long double)df(rate) * 500.0);
+#else
         float lo = xf32((long double)l->d2 * df(rate));                /* var_210 */
         float hi = xf32((long double)l->d3 * df(rate));                /* var_208 */
         if (l->d1 == 79) {
             lo = 79.0f;                                                /* .rdata 0x5334ac */
             hi = 82.0f;                                                /* .rdata 0x5334a8 */
         }
+#endif
         if (lo <= l->frame && hi >= l->frame) {                        /* fcompp; test ah, 41h; jp / test ah, 1; jne */
             gxx_drift_spec s;                                          /* var_D8 (the ray's place) */
             memset(&s, 0, sizeof s);
             s.mode = 0x46c1u;
             s.rgba = 0xffffffffu;
+#ifdef DE_GAME_YSF
+            s.key = (uint32_t)(uintptr_t)g_imgtex[form ? 24 : 429];
+#else
             s.key = (uint32_t)(uintptr_t)g_imgtex[IMGTEX_SPARK];
+#endif
             s.layer = w->under ? 9u : 11u;
             for (uint32_t i = 0; i < 4; i++) {
                 const float fi = xf32((long double)(int32_t)i);        /* var_210 */
@@ -307,9 +346,16 @@ void locus_update(glocus *l)
                 q[0] = xf32(((long double)p[0] - l->at[0]) * t + l->at[0]);
                 q[1] = xf32(((long double)p[1] - l->at[1]) * t + l->at[1]);
                 q[2] = xf32(((long double)p[2] - l->at[2]) * t + l->at[2]);
+#ifdef DE_GAME_YSF
+                const float an = xf32((long double)fi * QUARTER_PI);
+                const double sw = d64(x87_fsin(an) * 0x1.333334p-3 + 1.0);
+                const float rr = xf32((long double)random_f() * 0x1.99999ap-4f);   /* 0x405930 */
+                const float sc = xf32((long double)rr + sw);
+#else
                 const float rr = xf32((long double)random_f() * 0x1.99999ap-4);   /* qword 0x52fde0 (double)0.1f */
                 const float an = xf32((long double)fi * QUARTER_PI);
                 const float sc = xf32((x87_fsin(an) * 0x1.333334p-3 + 1.0) + rr);   /* qword 0x52fe98 (double)0.15f, 0x52c080 */
+#endif
                 q[0] = xf32(((long double)q[0] - l->pos[0]) * sc + l->pos[0]);
                 q[1] = xf32(((long double)q[1] - l->pos[1]) * sc + l->pos[1]);
                 q[2] = xf32(((long double)q[2] - l->pos[2]) * sc + l->pos[2]);
@@ -320,7 +366,11 @@ void locus_update(glocus *l)
                 s.k2 = 14.0f;                                          /* .rdata 0x532a40 */
                 const float h = xf32(0.5 * (long double)sz);           /* qword 0x52dab8 */
                 s.size[0] = h;
+#ifdef DE_GAME_YSF
+                s.size[1] = xf32((long double)sz * wide);
+#else
                 s.size[1] = sz;
+#endif
                 s.size[2] = xf32((long double)sz * 0.75);              /* qword 0x52f928 */
                 s.size[3] = h;
                 s.alpha[0] = 0.5f;                                     /* .rdata 0x52c64c */
@@ -383,6 +433,7 @@ dies:
     o->flags &= ~0x80u;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004afa30 (cdecl; AL; a function static, an SEH frame for it): a ray from 10 above p (stored) down the static
  * (0, −10.25, 0) (0x5b9070, set on the first call: guard 0x5b907c bit 0) cast at the meshes' col_b (0x437970) */
 uint8_t aim_ground(const float *p)
@@ -611,3 +662,4 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
         bo->hold = (int32_t)((uint32_t)bo->hold + 1u);
     }
 }
+#endif

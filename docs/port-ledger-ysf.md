@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1034 game functions / 341,240 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (27.99% of bytes); + 0 library functions; 1032 with a row.
+**1072 game functions / 354,939 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (29.11% of bytes); + 0 library functions; 1070 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -456,11 +456,42 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d4e0` | `mot_value_42D4E0` | 64 | game | `textsub`: `mot_value` | src/gactmove.c |
 | `0x42d520` | `obj_dec_counts_42D520` | 47 | game | `textsub`: `obj_dec_counts` | src/gupdate.c |
 | `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
+| `0x42d6e0` | `actor_kill_42D6E0` | 72 | game | `acttick`: `actor_kill` | src/gobj.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
+| `0x430890` | `actor_path_set_430890` | 92 | game | `acttick`: `actor_path_set` | src/gactnew.c |
 | `0x430aa0` | `sub_430AA0` | 222 | game | `motion`: `yact_se` | src/ysf/motion.c, src/ysf/motion.h |
 | `0x4313e0` | `sub_4313E0` | 118 | game | `locus`: `free_emotion` | src/gobj.c |
+| `0x431460` | `sub_431460` | 61 | game | `acttick`: `rand_dir_xz` | src/gxxnew.c |
+| `0x4314a0` | `sub_4314A0` | 91 | game | `acttick`: `rand_ring_xz` | src/gxxnew.c |
+| `0x431500` | `Vec3_Equal_431500` | 52 | game | `acttick`: `actor_vec3_eq` | src/gactmove.c |
 | `0x431540` | `sweep_init_431540` | 180 | game | `mesh`: `sweep_init` | src/gactmove.c |
+| `0x432140` | `hit_start_432140` | 223 | game | `damage`: `hit_start` | src/ghit.c |
+| `0x438bb0` | `Matrix44E__SetRotationY_438BB0` | 91 | game | `actai`: `act_rot_y` | src/gactidle.c |
+| `0x438c10` | `pl_reset_438C10` | 482 | game | `actai`: `pl_reset` | src/gscr_actor.c |
+| `0x438e00` | `sub_438E00` | 242 | game | `actai`: `yplayer_die` | src/ysf/actai.c, src/ysf/actai.h |
+| `0x438f00` | `player_live_438F00` | 289 | game | `actai`: `player_live` | src/gactpl.c |
+| `0x439030` | `player_live1_439030` | 157 | game | `actai`: `player_live1` | src/gactpl.c |
+| `0x4390d0` | `actor_state0_4390D0` | 703 | game | `actai`: `yactor_state0` | src/ysf/actai.c, src/ysf/actai.h |
+| `0x439390` | `sub_439390` | 253 | game | `actai`: `alloc_locus` | src/gobj.c |
 | `0x439490` | `sub_439490` | 118 | game | `locus`: `free_locus` | src/gobj.c |
+| `0x43a220` | `actor_gauge_draw_43A220` | 271 | game | `actai`: `actor_gauge_draw` | src/gactdraw.c |
+| `0x43a330` | `sub_43A330` | 318 | game | `actai`: `yactor_spawn` | src/ysf/actai.c, src/ysf/actai.h |
+| `0x43a470` | `ai_reset_43A470` | 43 | game | `actai`: `ai_reset` | src/gai.c |
+| `0x43a4a0` | `ai_reset2_43A4A0` | 57 | game | `actai`: `ai_reset2` | src/gai.c |
+| `0x43a4e0` | `sub_43A4E0` | 237 | game | `actai`: `ai_aim` | src/gai.c |
+| `0x43a5f0` | `sub_43A5F0` | 321 | game | `actai`: `ai_sees` | src/gai.c |
+| `0x43a740` | `sub_43A740` | 604 | game | `actai`: `ai_chase` | src/gai.c |
+| `0x43a9a0` | `sub_43A9A0` | 382 | game | `actai`: `ai_step_ahead` | src/gai.c |
+| `0x43ab20` | `ai_face_43AB20` | 88 | game | `actai`: `ai_face` | src/gai.c |
+| `0x43ab80` | `ai_hover_43AB80` | 444 | game | `actai`: `ai_hover` | src/gai.c |
+| `0x43ad40` | `sub_43AD40` | 345 | game | `actai`: `yactor_child` | src/ysf/actai.c, src/ysf/actai.h |
+| `0x43aea0` | `sub_43AEA0` | 524 | game | `actai`: `ai_wander` | src/gai.c |
+| `0x43b0b0` | `ai_take_off_43B0B0` | 36 | game | `actai`: `ai_take_off` | src/genemy_c.c |
+| `0x43b0e0` | `sub_43B0E0` | 298 | game | `actai`: `ai_probe` | src/gai.c |
+| `0x43b210` | `ai_stop_43B210` | 40 | game | `actai`: `ai_stop` | src/gai.c |
+| `0x43b240` | `sub_43B240` | 450 | game | `actai`: `ai_walk` | src/gai.c |
+| `0x43b410` | `ai_attack_43B410` | 151 | game | `actai`: `ai_attack` | src/gai.c |
+| `0x43b4b0` | `act_ai_move_43B4B0` | 105 | game | `actai`: `act_ai_move` | src/gactidle.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
@@ -495,6 +526,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4b2b70` | `emotion_ctor_4B2B70` | 134 | game | `locus`: `locus_new` | src/gmotobj.c |
 | `0x4b2c00` | `GoLocusSword__vf4` | 27 | game | `locus`: `locus_delete` | src/gdtor.c |
 | `0x4b2c20` | `locus_dtor_4B2C20` | 90 | game | `locus`: `locus_dtor` | src/gdtor.c |
+| `0x4b2c80` | `locus_setup_4B2C80` | 438 | game | `locus`: `locus_setup` | src/gmotobj.c |
+| `0x4b2e40` | `locus_update_4B2E40` | 3251 | game | `locus`: `locus_update` | src/glocus.c |
+| `0x4b3b00` | `sub_4B3B00` | 105 | game | `locus`: `locus_draw` | src/rlocus.c |
 | `0x4b3b70` | `mesh_new_4B3B70` | 258 | game | `mesh`: `mesh_new` | src/gscr_scene.c |
 | `0x4b3c80` | `GoMesh__vf4` | 27 | game | `mesh`: `ymesh_delete` | src/ysf/mesh.c, src/ysf/mesh.h |
 | `0x4b3ca0` | `Obj48EDA0__Obj48EDA0_4B3CA0` | 103 | game | `mesh`: `ymesh_part_ctor` | src/ysf/mesh.c, src/ysf/mesh.h |
@@ -530,9 +564,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4b60a0` | `script_new_4B60A0` | 139 | game | `mesh`: `yscript_new` | src/ysf/mesh.c, src/ysf/mesh.h |
 | `0x4ba940` | `mot_cmp_4BA940` | 85 | game | `motion`: `mot_cmp` | src/gmotion.c |
 | `0x4bc1c0` | `sub_4BC1C0` | 114 | game | `region`: `box_test` | src/gmath.c |
+| `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
+| `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
+| `0x5073d0` | `locus_key_5073D0` | 238 | game | `locus`: `locus_key` | src/glocus.c |
+| `0x5074c0` | `sub_5074C0` | 1602 | game | `locus`: `locus_trail` | src/rlocus.c |
 | `0x507b10` | `rt_format_507B10` | 805 | game | `corefile`: `rt_format` | src/rterror.c |
 | `0x507e40` | `sub_507E40` | 273 | game | `corefile`: `rt_error_text` | src/rterror.c |
 | `0x507f60` | `sub_507F60` | 18 | game | `corefile`: `rt_error` | src/rterror.c |

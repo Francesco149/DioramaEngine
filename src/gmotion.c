@@ -149,12 +149,11 @@ void mot_attack(gchan *c, gplayer *a, const int32_t *d)
 #ifdef DE_GAME_YSF
     const int32_t side = k != 13 && (k < 0x54u || k > 0xa5u);
     const int32_t elem = k == 13 ? g_ymot_calls.sword() : -1;
-    g_ymot_calls.hit(a,
 #else
     const int32_t side = k != 13 && k <= 0x54u;
     const int32_t elem = k == 13 ? *g_gmotion.sword : -1;
-    hit_start(a,
 #endif
+    hit_start(a,
               side, d[6], d[7], df(d + 11), df(d + 12), df(d + 1), (int32_t)a->atk_id, d[9], d[10], elem);
     s->orbit_h = df(d + 4);
     s->orbit_r = df(d + 2);

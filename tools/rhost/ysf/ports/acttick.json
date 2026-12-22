@@ -1,0 +1,13 @@
+{
+ "title": "the actor: killed, its patrol points; the tick's small helpers",
+ "sources": [],
+ "needs": ["gxxnew", "gobj", "gactnew", "gactmove"],
+ "headers": ["gxxnew.h", "gobj.h", "gactnew.h", "gactmove.h"],
+ "functions": {
+  "actor_kill": {"va": "0x42d6e0", "args": ["eax"]},
+  "actor_path_set": {"va": "0x430890", "args": ["esi", "ecx", "eax", "edi"]},
+  "actor_vec3_eq": {"va": "0x431500", "args": ["edx", "ecx"], "pure": true},
+  "rand_dir_xz": {"va": "0x431460", "args": ["s0", "s1", "s2"]},
+  "rand_ring_xz": {"va": "0x4314a0", "args": ["s0", "s1", "s2", "s3"]}
+ }
+}

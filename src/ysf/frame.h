@@ -48,7 +48,6 @@ typedef struct yframe_calls {
     void (*step)(void);                                                            /* 0x41bb30 */
     void (*sweep)(void);                                                           /* 0x41bb70 */
     void (*ach)(int32_t id);                                                       /* 0x502900 (the stores' glue) */
-    void *(*xx_new)(void *o);                                                      /* 0x4e25a0 */
     void (*xx_mark)(void *x, const yxx_spec *s);                                   /* 0x4eaf80 */
 } yframe_calls;
 extern yframe_calls g_yframe_calls;

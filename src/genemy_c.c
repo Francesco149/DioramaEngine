@@ -72,7 +72,8 @@ static long double u2ld(uint32_t v)
 
 static void put_f(uint32_t *d, float v) { memcpy(d, &v, 4); }
 
-/* FUN_004539f0 (thiscall, retn 4): the take-off with vy v (0x4033e0 on the channel: on the ground only; v spilled as a
+#endif
+/* FUN_004539f0 / YSF_0043b0b0 (thiscall, retn 4): the take-off with vy v (0x4033e0 on the channel: on the ground only; v spilled as a
  * float into its own argument's slot first), then the dust request (unk_494 bit 0) */
 void ai_take_off(gplayer *a, float v)
 {
@@ -83,6 +84,7 @@ void ai_take_off(gplayer *a, float v)
     a->unk_494 |= 1u;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00453fe0 (thiscall; EAX): the live actors (pool order, unrolled by 4) whose parent is a and whose hp is not 0 (fcom
  * 0: test 44h jnp — NaN counts) */
 int32_t ai_children(const gplayer *a)

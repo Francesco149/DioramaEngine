@@ -58,7 +58,6 @@
   "g_gmotion_calls.se": "own", "g_gmotion_calls.se_at": "own"
  },
  "gates": {
-  "g_ymo_calls.xnew": {"site": "0x404796", "in": "0x404740", "off": "0x54", "to": "0x4e25a0", "args": ["s0"]},
   "g_ymo_calls.blow": {"site": "0x4049b9", "in": "0x404740", "off": "0x54", "to": "0x4f34c0", "args": ["s0", "s1"]},
   "g_ymo_calls.aim": {"site": "0x4048e1", "in": "0x404740", "off": "0x54", "to": "0x4f4e90", "args": ["eax"]},
   "g_ymo_calls.sword": {"site": "0x404b74", "in": "0x404b60", "off": "0x2c", "to": "0x438630", "args": []},
@@ -69,11 +68,9 @@
   "g_gmotion_calls.footstep": {"site": "0x4036ab", "in": "0x403180", "off": "0x15c4", "to": "0x430970", "args": ["esi", "eax"]},
   "g_gmotion_calls.fx_a": {"site": "0x404ea8", "in": "0x404de0", "off": "0x8", "to": "0x4e5790", "args": ["s0", "s1", "s2", "edx", "s3", "s4", "s5", "ecx"]},
   "g_gmotion_calls.fx_b": {"site": "0x404f20", "in": "0x404ec0", "off": "0x8", "to": "0x4e56e0", "args": ["s0", "s1", "edx", "ecx", "s2", "s3", "s4"]},
-  "g_ymot_calls.sword": {"site": "0x404ad3", "in": "0x404a90", "off": "0xc", "to": "0x438630", "args": []},
-  "g_ymot_calls.hit": {"site": "0x404b0b", "in": "0x404a90", "off": "0xc", "to": "0x432140", "args": ["eax", "s0", "ecx", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]}
+  "g_ymot_calls.sword": {"site": "0x404ad3", "in": "0x404a90", "off": "0xc", "to": "0x438630", "args": []}
  },
  "calls": {
-  "0x4047e6": "xx_new: g_ymo_calls.xnew, the same frame", "0x404914": "xx_new: g_ymo_calls.xnew, the same frame",
   "0x402771": "rt_error: throws", "0x402d8b": "rt_format, before a throw", "0x402dad": "rt_error: throws",
   "0x402df0": "rt_format, before a throw", "0x402e12": "rt_error: throws", "0x402e55": "rt_format, before a throw",
   "0x402e77": "rt_error: throws", "0x402eba": "rt_format, before a throw", "0x402edc": "rt_error: throws",

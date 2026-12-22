@@ -11,7 +11,7 @@
 #include "gobj.h"
 #include <string.h>
 
-#ifndef DE_GAME_YSF   /* Felghana: only chan_set / chan_motion so far (the rest with its own area) */
+#ifndef DE_GAME_YSF   /* Felghana: ai_move_params .. ai_init and ai_float have no copy of their own */
 static gplayer *s_player;
 static const gai_rec *s_recs;
 static uint32_t s_atk_seq;
@@ -21,11 +21,10 @@ gai_refs g_gai;
 #endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF
 
 #define PI_F 0x1.921fb6p+1                /* .rdata 0x5311f8: (double)(float)π */
 
-/* FUN_00453700 (thiscall; EAX 0): the AI's state 1; tick, unk_680, unk_694, hit_left, ncrumb zeroed */
+/* FUN_00453700 / YSF_0043a470 (thiscall; EAX 0): the AI's state 1; tick, unk_680, unk_694, hit_left, ncrumb zeroed */
 void ai_reset(gplayer *a)
 {
     a->ai.state = 1;
@@ -36,7 +35,7 @@ void ai_reset(gplayer *a)
     a->ai.ncrumb = 0;
 }
 
-/* FUN_00453730 (thiscall; EAX 0): unless unk_7b4, state 2; tick, unk_690, unk_694, unk_680, hit_left, ncrumb zeroed */
+/* FUN_00453730 / YSF_0043a4a0 (thiscall; EAX 0): unless unk_7b4, state 2; tick, unk_690, unk_694, unk_680, hit_left, ncrumb zeroed */
 void ai_reset2(gplayer *a)
 {
     if (a->ai.unk_7b4) return;
@@ -58,13 +57,14 @@ static void stop_walk(gplayer *a)
     a->vel[2] = 0.0f;
 }
 
-/* FUN_00453a20 (thiscall, retn 4; EAX the byte): stops, the turn waiting `wait` frames */
+/* FUN_00453a20 / YSF_0043b210 (thiscall, retn 4; EAX the byte): stops, the turn waiting `wait` frames */
 void ai_stop(gplayer *a, uint8_t wait)
 {
     a->ai.wait = wait;
     stop_walk(a);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00453b00 (thiscall, retn 4): the walk parameters from enemy record `rec` (32 bytes; the index × 0x108 wraps) */
 void ai_move_params(gplayer *a, int32_t rec)
 {
@@ -108,7 +108,8 @@ void ai_init(gplayer *a)
     }
 }
 
-/* FUN_00453770 (thiscall, retn 8; EAX junk): while the wait counts down (by one), nothing; else the heading turned by
+#endif
+/* FUN_00453770 / YSF_0043ab20 (thiscall, retn 8; EAX junk): while the wait counts down (by one), nothing; else the heading turned by
  * rate toward v's xz direction (atan2(v z, v x) as a float; 0x4e5c00 = ang_turn) */
 void ai_face(gplayer *a, const float *v, float rate)
 {
@@ -124,6 +125,13 @@ static void hover_toward(gplayer *a, float h)
 {
     const long double t = (long double)h + a->ai.hv.off;
     if (a->pos[1] < t) {                                              /* fcomp: test 5 jp */
+#ifdef DE_GAME_YSF                        /* not into a ceiling: a ray from the actor, 1.05 radius + the step up */
+        float up[3] = { 0.0f, 0.0f, 0.0f };
+        up[1] = xf32((long double)a->radius * 0x1.0cccccp+0 + a->ai.hv.rise);   /* qword 0x563168 */
+        gray ray;
+        ray_init(&ray, a->pos, up);
+        if (ray_cast_a(&ray)) return;
+#endif
         a->pos[1] = xf32((long double)a->ai.hv.rise + a->pos[1]);
         if (a->pos[1] > t) a->pos[1] = xf32(t);                       /* test 41h jnz (NaN: kept) */
     } else if (a->pos[1] > t) {                                       /* test 41h jnz */
@@ -133,15 +141,22 @@ static void hover_toward(gplayer *a, float h)
         a->pos[1] = xf32(t);
 }
 
-/* FUN_004537e0 (thiscall, retn 4; the argument unread): hovers over the higher of its own ground and its target's (the
+/* FUN_004537e0 / YSF_0043ab80 (thiscall, retn 4; the argument unread): hovers over the higher of its own ground and its target's (the
  * player without one; the target's ground height kept while the target stands on it; fcompp test 5 jp: NaN its own) —
  * the bob taken out (pos y as a double − sin(phase° as a float) × amp), the height stepped, the bob put back, the phase
  * stepped (.rdata 0x52c010: (double)(float)(π/180)) */
 void ai_hover(gplayer *a, int32_t unused)
 {
     const gplayer *t = a->ai.target ? a->ai.target : *g_gai.player;
+#ifdef DE_GAME_YSF
+    if (a->ai.stun) return;
+#endif
     if (t->on_ground) a->ai.ground = t->ground_y;
+#ifdef DE_GAME_YSF                        /* up to state 1 (unsigned) over the water */
+    const float h = (uint32_t)a->ai.state <= 1u ? a->water_y : a->ground_y < a->ai.ground ? a->ai.ground : a->ground_y;
+#else
     const float h = a->ground_y < a->ai.ground ? a->ai.ground : a->ground_y;
+#endif
     const double y0 = a->pos[1];
     const float ph = xf32((long double)a->ai.hv.phase * 0x1.1df46ap-6);
     a->pos[1] = xf32((long double)y0 - x87_fsin(ph) * a->ai.hv.amp);
@@ -151,6 +166,7 @@ void ai_hover(gplayer *a, int32_t unused)
     a->ai.hv.phase = xf32((long double)a->ai.hv.rate + a->ai.hv.phase);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00453920 (thiscall): hovers over water_y, the bob (phase × π / 180.0: .rdata 0x5311f8, 0x52ec48) added after the
  * step (not taken out first), the phase stepped */
 void ai_float(gplayer *a)
@@ -161,7 +177,8 @@ void ai_float(gplayer *a)
     a->ai.hv.phase = xf32((long double)a->ai.hv.rate + a->ai.hv.phase);
 }
 
-/* FUN_00453a50 (thiscall, retn 28h; EAX junk): an attack under a new id ((++seq & 0xFFFFFF) | 0x1000000, kept at atk_id):
+#endif
+/* FUN_00453a50 / YSF_0043b410 (thiscall, retn 28h; EAX junk): an attack under a new id ((++seq & 0xFFFFFF) | 0x1000000, kept at atk_id):
  * 0x44c3c0(1, n, f1 truncated (fistp qword, the low dword), f2, f3, r, the id, c8, c9, −1), then the orbit = (hx, hy, hz) */
 void ai_attack(gplayer *a, int32_t n, float f1, float f2, float f3, float r, float hz, float hy, float hx, int32_t c8,
                int32_t c9)
@@ -176,7 +193,7 @@ void ai_attack(gplayer *a, int32_t n, float f1, float f2, float f3, float r, flo
     a->orbit_ang = hx;
 }
 
-/* FUN_00453d40 (thiscall, retn 4; EAX junk): dir by how (unsigned; above 4 nothing) — 0: crumb[0] − pos (with crumbs; else as
+/* FUN_00453d40 / YSF_0043a4e0 (thiscall, retn 4; EAX junk): dir by how (unsigned; above 4 nothing) — 0: crumb[0] − pos (with crumbs; else as
  * 2), 1: (cos, —, sin) of the heading (y kept), 2: vec, 3: −vec, 4: at2 − pos (float differences) */
 void ai_aim(gplayer *a, int32_t how)
 {
@@ -216,7 +233,7 @@ void ai_aim(gplayer *a, int32_t how)
     a->ai.dir[2] = z;
 }
 
-/* FUN_00454700 (thiscall, retn 0Ch; EAX): 1 when the ground probe finds nothing: a ray (0x429160) from the point k ahead
+/* FUN_00454700 / YSF_0043b0e0 (thiscall, retn 0Ch; EAX): 1 when the ground probe finds nothing: a ray (0x429160) from the point k ahead
  * along the heading and k up (k 1 walking, else 1.5: .rdata 0x52c0b8), 7.5 down (0x5312a8), tested by 0x437aa0 (AL 0);
  * 0 without the probe (flags16c bit 20, unk_46f, off the ground, or tick's low 4 bits) */
 int32_t ai_probe(gplayer *a, float x, float y, float z)
@@ -235,7 +252,7 @@ int32_t ai_probe(gplayer *a, float x, float y, float z)
     return !ray_cast_a(&ray);
 }
 
-/* FUN_00454830 (thiscall, retn 8): the walk along the heading — the probe ahead finding no ground (0x454700): stops (wait
+/* FUN_00454830 / YSF_0043b240 (thiscall, retn 8): the walk along the heading — the probe ahead finding no ground (0x454700): stops (wait
  * 0). Else the speed: with a1 the base, or 0 when unk_6bc is below 0.75 (.rdata 0x52dd54; fcomp test 41h jnz: NaN the base),
  * move 0 at speed 0 (fcom test 44h jnp: NaN moves), else 1, 2 (runs) with no wait and no a2; without a1 the base, move 1
  * with a2, else 2. The factor (walk, run by move; else 0), with a cap (non-zero): above it less adj (still above: adj −=
@@ -278,7 +295,7 @@ void ai_walk(gplayer *a, int32_t a1, int32_t a2)
     a->vel[2] = xf32(x87_fsin(a->heading) * a->push_k);
 }
 
-/* FUN_004554b0 (thiscall): the wander — standing (stand 1): stops, wait 1. The timer out: walking flips, the timer a new
+/* FUN_004554b0 / YSF_0043aea0 (thiscall): the wander — standing (stand 1): stops, wait 1. The timer out: walking flips, the timer a new
  * 90 + (random_u15 / 256) % 240; walking: (unless stand) the point home + random_range(box x), random_range(box z) (box's
  * min / max x, z all 0: set ±3), moving 1; else moving 0. Running: down by one; walking (and stand 0) every 8th
  * frame the heading toward the point (atan2 as a float), or within 1 (squared, below 1.0: .rdata 0x52c080; NaN steers) the
@@ -328,6 +345,7 @@ void ai_wander(gplayer *a)
     ai_walk(a, 1, 1);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00455c10 (thiscall): by idle — 0: wanders (0x4554b0, a tail call), 1: stops, wait 0, 2: stops, wait 1 (others:
  * nothing); hovering (unk_46f) first, each of the three (0x4537e0 with unk_6a0) */
 void ai_idle(gplayer *a)
@@ -399,9 +417,8 @@ uint8_t chan_motion(gchan *c, int32_t id, int32_t once)
     chan_set(c, id);
     return ok;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004541c0 (thiscall, retn 10h; AL): the target in sight — its height within h (|dy| as a float; fcompp: test 5 jp, NaN
+/* FUN_004541c0 / YSF_0043a5f0 (thiscall, retn 10h; AL): the target in sight — its height within h (|dy| as a float; fcompp: test 5 jp, NaN
  * passes), its squared distance within r2 ((dy² + (dz² + dx²)) as a float; NaN passes), the heading's |turn| to it within
  * cone (atan2 as a float, 0x4e5b90; test 5 jnp, NaN passes), and a ray from the actor to it (0x429160, 0x437aa0) hitting
  * nothing */
@@ -437,15 +454,22 @@ static uint8_t ray_to(const float *from, const gplayer *t)
     return ray_cast_a(&ray);
 }
 
-/* FUN_00454310 (thiscall, retn 10h — its three last arguments unread; AL: 0 the target lost): the chase's breadcrumbs —
+/* FUN_00454310 / YSF_0043a740 (Felghana: first the heights, within h, else 0; thiscall, retn 10h — its three last arguments unread; AL: 0 the target lost): the chase's breadcrumbs —
  * flags16c bit 21: 1. With crumbs, a clear ray from the actor to the target drops them all (1). Then a ray from the last
  * crumb (or the actor) to the target: blocked — the pending crumb kept (count + 1; a fifth: all dropped, 0); clear — the
  * pending crumb (count below 4) takes the target's place. With crumbs, the first one reached — its squared distance
  * ((dx² + dy²) + dz², a float) from pos less hv.off (y) below 1.5625 (.rdata 0x5312a0; NaN not) — dropped, the rest moved
  * up (1) */
+#ifdef DE_GAME_YSF
+uint8_t ai_chase(gplayer *a, const gplayer *t, float h)
+{
+    const float dh = xf32((long double)t->pos[1] - a->pos[1]);
+    if (h < xf32(__builtin_fabsl(dh))) return 0;                       /* fcompp: test 5 jnp */
+#else
 uint8_t ai_chase(gplayer *a, const gplayer *t, int32_t u1, int32_t u2, int32_t u3)
 {
     if (a->flags16c & 0x200000u) return 1;
+#endif
     const float *from = a->pos;
     if (a->ai.ncrumb != 0) {
         if (!ray_to(a->pos, t)) {
@@ -479,7 +503,7 @@ uint8_t ai_chase(gplayer *a, const gplayer *t, int32_t u1, int32_t u2, int32_t u
     return 1;
 }
 
-/* FUN_00454570 (thiscall, retn 8; EAX 0 / 1): a step ahead to climb — from 0.1 behind the actor (pos − (cos, sin of the
+/* FUN_00454570 / YSF_0043a9a0 (thiscall, retn 8; EAX 0 / 1): a step ahead to climb — from 0.1 behind the actor (pos − (cos, sin of the
  * heading) × (double)0.1f, .rdata 0x52fde0) at ground_y + up a ray along the heading (unit) hits (0x437aa0), and from
  * ground_y + up + over a ray 1.5 along it (.rdata 0x52fde8) does not */
 int32_t ai_step_ahead(gplayer *a, float up, float over)
@@ -502,4 +526,3 @@ int32_t ai_step_ahead(gplayer *a, float up, float over)
     if (ray_cast_a(&r2)) return 0;
     return 1;
 }
-#endif

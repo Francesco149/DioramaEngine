@@ -132,7 +132,6 @@
   "g_yframe_calls.step": {"site": "0x40a770", "in": "0x40a5d0", "off": "0x14", "to": "0x41bb30", "args": []},
   "g_yframe_calls.sweep": {"site": "0x40a7ec", "in": "0x40a5d0", "off": "0x14", "to": "0x41bb70", "args": []},
   "g_yframe_calls.ach": {"site": "0x408da2", "in": "0x408c70", "off": "0x158", "to": "0x502900", "args": ["s0"]},
-  "g_yframe_calls.xx_new": {"site": "0x40908f", "in": "0x408c70", "off": "0x158", "to": "0x4e25a0", "args": ["s0"]},
   "g_yframe_calls.xx_mark": {"site": "0x40913c", "in": "0x408c70", "off": "0x158", "to": "0x4eaf80", "args": ["s0", "edx"]}
  },
  "calls": {

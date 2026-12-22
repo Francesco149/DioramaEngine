@@ -1,8 +1,8 @@
 {
- "title": "GoEmotion, GoLocusSword (object/go_locus.cpp ..): made, unmade, the emotion's update; two pools' frees",
- "sources": ["gemotion", "ysf/locus"],
- "needs": ["gmotobj", "gdtor", "gobj"],
- "headers": ["gdtor.h", "gemotion.h", "gmotobj.h", "gobj.h", "ysf/locus.h"],
+ "title": "GoEmotion, GoLocusSword (object/go_locus.cpp ..): made, set up, updated, drawn, unmade; two pools' frees; GoXx's constructor, its drift",
+ "sources": ["gemotion", "glocus", "rlocus", "ysf/locus"],
+ "needs": ["gmotobj", "gxxnew", "gdtor", "gobj"],
+ "headers": ["gdtor.h", "glocus.h", "gxxnew.h", "rlocus.h", "gactmove.h", "gemotion.h", "gmotobj.h", "gobj.h", "ysf/locus.h"],
  "functions": {
   "free_emotion": {"fn": "pool_free", "va": "0x4313e0", "args": ["edi"], "call": "pool_free((gpool *)0x58eca8, (void *)f->in.edi)"},
   "free_locus": {"fn": "pool_free", "va": "0x439490", "args": ["edi"], "call": "pool_free((gpool *)0x58eccc, (void *)f->in.edi)"},
@@ -10,13 +10,33 @@
   "emotion_update": {"va": "0x4b2810", "args": ["ecx"]},
   "locus_new": {"va": "0x4b2b70", "args": ["s0"], "pops": 4},
   "locus_delete": {"va": "0x4b2c00", "args": ["ecx", "s0"], "pops": 4},
-  "locus_dtor": {"va": "0x4b2c20", "args": ["s0"], "pops": 4}
+  "locus_dtor": {"va": "0x4b2c20", "args": ["s0"], "pops": 4},
+  "locus_setup": {"va": "0x4b2c80", "args": [], "nstk": 11, "pops": 44, "call": "locus_setup((glocus *)f->a[0], (gplayer *)f->a[1], (int32_t)f->in.ecx, (int32_t)f->in.eax, (int32_t)f->a[2], f->a[3], Y_ARG(float, &f->a[4]), Y_ARG(float, &f->a[5]), 0, (int32_t)f->a[6], (int32_t)f->a[7], (int32_t)f->a[8], (int32_t)f->a[9], (int32_t)f->a[10])"},
+  "locus_update": {"va": "0x4b2e40", "args": ["ecx"]},
+  "locus_draw": {"va": "0x4b3b00", "args": ["s0", "s1"]},
+  "locus_trail": {"va": "0x5074c0", "args": [], "nstk": 4, "pops": 16, "call": "locus_trail((ritem52 *)f->in.esi, Y_ARG(float, &f->a[0]), (IDirect3DBaseTexture9 *)f->a[1], Y_ARG(float, &f->a[2]), Y_ARG(float, &f->a[3]), 0x246c1u)"},
+  "locus_key": {"va": "0x5073d0", "args": ["s0", "esi", "s1", "s2"], "pops": 12, "ret": "void"},
+  "xx_new": {"va": "0x4e25a0", "args": ["s0"], "pops": 4},
+  "xx_drift_setup": {"va": "0x4e28e0", "args": ["esi", "eax"]}
  },
  "binds": {
   "g_ylocus.vt_emotion": "0x55cfac",
+  "g_glocus.paused": "0x59373b", "g_glocus.whole": "0x594761", "g_glocus.follow": "0x594760", "g_glocus.cb": "0x4b3b00",
+  "g_glocus.boss4_slots": "own", "g_glocus.ground_guard": "own", "g_glocus.ground_down": "own",
+  "g_glocus.player": "0x5945dc", "g_glocus.boosts": "0x5c5cfc",
+  "g_glocus_calls.hit": "port:hit_test", "g_glocus_calls.bolt_ahead": "own", "g_glocus_calls.bolt_chain": "own",
+  "g_items52": "0x5c8810", "g_map_z": "0x5c424c",
+  "g_gxxnew.xx_seq": "0x60666c", "g_gxxnew.vt_xx": "0x5600ac", "g_gxxnew.uv_full": "0x590f28",
+  "g_gxxnew.blood": "own", "g_gxxnew.floor_guard": "own", "g_gxxnew.floor_down": "own", "g_gxxnew.floor_tris": "own", "g_gxxnew.light_guard": "own", "g_gxxnew.light_rec": "own", "g_gxxnew.flip_a": "own", "g_gxxnew.flip_b": "own", "g_gxxnew.sway_tex": "own", "g_gxxnew.proj_head": "own", "g_gxxnew.zneg": "own", "g_gxxnew.wade_guard": "own", "g_gxxnew.wade_rec": "own",
   "g_gemotion.paused": "0x59373b",
   "g_gemotion.whole": "0x594761",
   "g_gemotion.follow": "0x594760"
+ },
+ "gates": {
+  "g_glocus_calls.sparks": {"site": "0x4b3476", "in": "0x4b2e40", "off": "16:0x234", "to": "0x4e8f20", "args": ["esi", "s0", "s1", "s2", "s3", "s4"]}
+ },
+ "calls": {
+  "0x4b3752": "random_f x 0.1, inline in the port", "0x4b37a2": "random_f x 0.25, inline in the port", "0x4b3aea": "the /GS cookie", "0x4b34a3": "the CRT's _CIatan2", "0x507a99": "the vertex buffer's Lock (+0x2c)"
  },
  "tables": {
   "0x5332c4": ["0x559b4c", "0x10"],

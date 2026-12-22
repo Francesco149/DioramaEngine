@@ -612,18 +612,25 @@ void player_place(const float *pos, float yaw)
     hp_hud();
 }
 
-/* FUN_00448fb0 (thiscall, retn 0Ch): the patrol points (+0x51C, at most 8; their count +0x4F4), extra appended while fewer
+#endif
+/* FUN_00448fb0 / YSF_00430890 (thiscall, retn 0Ch): the patrol points (+0x51C, at most 8; their count +0x4F4), extra appended while fewer
  * than 7 */
+#ifdef DE_GAME_YSF
+#define PATH_N 0x52c
+#else
+#define PATH_N 0x4f4
+#endif
 void actor_path_set(gplayer *a, const float *pts, uint32_t n, const float *extra)
 {
     const uint32_t k = n < 8u ? n : 8u;
-    AF(uint32_t, a, 0x4f4) = k;
-    if (k) memcpy((uint8_t *)a + 0x51c, pts, 12 * k);
-    if (extra && AF(uint32_t, a, 0x4f4) < 7u) {
-        memcpy((uint8_t *)a + 0x51c + 12 * AF(uint32_t, a, 0x4f4), extra, 12);
-        AF(uint32_t, a, 0x4f4)++;
+    AF(uint32_t, a, PATH_N) = k;
+    if (k) memcpy((uint8_t *)a + PATH_N + 0x28, pts, 12 * k);
+    if (extra && AF(uint32_t, a, PATH_N) < 7u) {
+        memcpy((uint8_t *)a + PATH_N + 0x28 + 12 * AF(uint32_t, a, PATH_N), extra, 12);
+        AF(uint32_t, a, PATH_N)++;
     }
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0044b650 (thiscall, retn 4): a patrol point — none: NULL; more than one: draws (the inlined generator's top 15 bits)
  * until one modulo the count differs from the last (+0x57C), but retail discards it: always the first point; with cull and

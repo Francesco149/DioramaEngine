@@ -35,11 +35,19 @@ typedef struct glocus {                   /* GoLocusSword (0x220 bytes, its pool
     uint8_t unk_05c[4];
     D3DMATRIX pre;                        /* +0x060 the item's scale */
     uint8_t unk_0a0[0x34];
+#ifdef DE_GAME_YSF                        /* 15 dwords: the volume and its count 8 bytes further on, the owner where it was */
+    uint8_t stats[0x3c];
+#else
     uint8_t stats[0x34];                  /* +0x0D4 the owner's (13 dwords) */
+#endif
     gcoll hit;                            /* +0x108 its hit volume (0x44c3c0); next: chain[0] */
     uint8_t unk_134[0x1c];                /* +0x134 the rest of 0x44c3c0's (ghit.h ghit_src) … */
     int32_t left;                         /* +0x150 … its hit tests left (glocus.c: 0 — no tip, no test, no sparks) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_15c[4];
+#else
     uint8_t unk_154[0xc];
+#endif
     struct gplayer *owner;                /* +0x160 (held: its +0x18 count up) */
     int32_t item;                         /* +0x164 g_items52 index */
     float frame, end;                     /* +0x168 / +0x16C the sequence's first frame and last (count − 1) */
@@ -66,17 +74,19 @@ typedef struct glocus {                   /* GoLocusSword (0x220 bytes, its pool
 #if UINTPTR_MAX == 0xffffffffu
 #ifdef DE_GAME_YSF
 _Static_assert(sizeof(gmo_aim_spec) == 0x38, "gmo_aim_spec");
+#define GLOCUS_HIT 0x110
 #else
 _Static_assert(sizeof(gmo_aim_spec) == 0x34, "gmo_aim_spec");
+#define GLOCUS_HIT 0x108
 #endif
 _Static_assert( __builtin_offsetof(gmo_aim_spec, owner) == 0x1c &&
                __builtin_offsetof(gmo_aim_spec, d3) == 0x24, "gmo_aim_spec");
-_Static_assert(sizeof(glocus) == 0x220 && __builtin_offsetof(glocus, pre) == 0x60 && __builtin_offsetof(glocus, hit) == 0x108 &&
+_Static_assert(sizeof(glocus) == 0x220 && __builtin_offsetof(glocus, pre) == 0x60 && __builtin_offsetof(glocus, hit) == GLOCUS_HIT &&
                __builtin_offsetof(glocus, owner) == 0x160 && __builtin_offsetof(glocus, tex) == 0x174 &&
                __builtin_offsetof(glocus, scale) == 0x180 && __builtin_offsetof(glocus, at) == 0x190 &&
                __builtin_offsetof(glocus, flag) == 0x1a8 && __builtin_offsetof(glocus, side) == 0x1bc &&
                __builtin_offsetof(glocus, chain) == 0x1c4, "glocus");
-_Static_assert(__builtin_offsetof(glocus, left) == 0x150 && __builtin_offsetof(glocus, fade) == 0x17c &&
+_Static_assert(__builtin_offsetof(glocus, left) == GLOCUS_HIT + 0x48 && __builtin_offsetof(glocus, fade) == 0x17c &&
                __builtin_offsetof(glocus, key) == 0x184 && __builtin_offsetof(glocus, bounced) == 0x1ac &&
                __builtin_offsetof(glocus, stop) == 0x1c0, "glocus");
 #endif

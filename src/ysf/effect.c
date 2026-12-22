@@ -5,6 +5,7 @@
 #include "gobj.h"
 #include "gsound.h"
 #include "gupdate.h"
+#include "gxxnew.h"
 #include "sysapi.h"
 #include "ysf/gstats.h"
 #include <d3dx9math.h>
@@ -17,10 +18,6 @@ yfx_calls g_yfx_calls;
 static gplayer *s_player;
 gplayer *const *g_geffect_player = &s_player;
 fxnew_calls g_fxnew_calls = { .child_a = fx_spawn, .child_b = fx_spawn };
-
-/* the hit volume's start: retail's until ghit.c is in the build */
-void hit_start(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d, int32_t e, int32_t l)
-{ g_yfx_calls.hit(o, side, n, a, b, c, r, id, d, e, l); }
 
 /* YSF_0040ce10: GoBase's destructor: its vtable */
 gobj *ygobase_dtor(gobj *o) { o->vt = g_fxnew.vt_base; return o; }
@@ -206,14 +203,14 @@ void *fx_spawn(int32_t id, const float *pos, const float *rot, const float *scal
     if (id != 4 && id != 23 && id != 18) return fx;
     o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
     if (id == 4) {
-        uint8_t *x = o ? g_yfx_calls.xx_a(o) : 0;
+        uint8_t *x = o ? (uint8_t *)xx_new(o) : 0;
         if (!x) return fx;
         light_rec(g_yfx.light_a, 1, 8.0f, 16.0f, 0.0f, 30, 30);
         memcpy(x + 0x50, pos, 12);
         yxx_light_init(x, g_yfx.light_a);
         return fx;
     }
-    uint8_t *x = o ? (id == 23 ? g_yfx_calls.xx_b : g_yfx_calls.xx_c)(o) : 0;
+    uint8_t *x = o ? (uint8_t *)xx_new(o) : 0;
     if (!x) return fx;
     if (id == 23) light_rec(g_yfx.light_b, 2, 7.5f, 8.5f, 7.5f, 20, 80);
     else light_rec(g_yfx.light_c, 4, 6.0f, 7.0f, 6.0f, 10, 40);

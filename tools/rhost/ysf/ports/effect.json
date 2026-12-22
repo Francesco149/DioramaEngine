@@ -81,9 +81,5 @@
   "0x4b5608": "the error before a throw: rt_throw makes its own text"
  },
  "gates": {
-  "g_yfx_calls.hit": {"site": "0x41073a", "in": "0x4104b0", "off": "0x54", "to": "0x432140", "args": ["eax", "s0", "ecx", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]},
-  "g_yfx_calls.xx_a": {"site": "0x4109dd", "in": "0x4107b0", "off": "8:0x12c", "to": "0x4e25a0", "args": ["s0"]},
-  "g_yfx_calls.xx_b": {"site": "0x410ab1", "in": "0x4107b0", "off": "8:0x12c", "to": "0x4e25a0", "args": ["s0"]},
-  "g_yfx_calls.xx_c": {"site": "0x410bbe", "in": "0x4107b0", "off": "8:0x12c", "to": "0x4e25a0", "args": ["s0"]}
  }
 }

@@ -89,7 +89,11 @@ static gxx *xx_alloc(void)
 
 static inline void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 
-/* FUN_004a12e0: GoXx's constructor — GoBase class 19, id (++0x5b902c & 0xFFFFFF) | 0x13000000; its vtable; +0x160..+0x25F
+#else
+#define K256 0x1.45f306p+5
+gxxnew_refs g_gxxnew;
+#endif
+/* FUN_004a12e0 / YSF_004e25a0: GoXx's constructor — GoBase class 19, id (++0x5b902c & 0xFFFFFF) | 0x13000000; its vtable; +0x160..+0x25F
  * zero */
 gxx *xx_new(void *o)
 {
@@ -103,7 +107,7 @@ gxx *xx_new(void *o)
 /* FUN_0047e840: the generator's next word (the draw inlined) halved, modulo m (unsigned; m 0 faults as retail's div) */
 uint32_t random_mod(uint32_t m) { return (crandom_next(g_crandom) >> 1) % m; }
 
-/* FUN_00449bb0: a random 256-step direction — the next word's top byte k (retail skips the tempering's last step, which
+/* FUN_00449bb0 / YSF_00431460: a random 256-step direction — the next word's top byte k (retail skips the tempering's last step, which
  * leaves it alone) — r × cos k into x, r × cos (k − 64) into z, each a float */
 void rand_dir_xz(float *x, float *z, float r)
 {
@@ -112,9 +116,10 @@ void rand_dir_xz(float *x, float *z, float r)
     *z = xf32((long double)r * g_cos256[(k - 64u) & 0xffu]);
 }
 
-/* FUN_00449c30: 0x449bb0 at random_range(lo, hi) (0x429130's arithmetic inlined: the difference, product and sum each a
+/* FUN_00449c30 / YSF_004314a0: 0x449bb0 at random_range(lo, hi) (0x429130's arithmetic inlined: the difference, product and sum each a
  * float) */
 void rand_ring_xz(float *x, float *z, float lo, float hi) { rand_dir_xz(x, z, random_range(lo, hi)); }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a2720: the rotation by ang about the unit axis (c = fcos, s = fsin, each a float; t = 1 − c kept in st): rows
  * (x·t·x + c, x·t·y + s·z, x·t·z − y·s, 0), (x·t·y − s·z, y·t·y + c, x·s − y·t·z, 0), (y·s − x·t·z, y·t·z − s·x, t·z·z + c,
@@ -142,7 +147,8 @@ void mat_axis_angle(float *m, const float *a, float ang)
     m[15] = 1.0f;
 }
 
-/* FUN_004a1390: sub 0 (the drift) from its spec, counted ([0]) — the point and velocity (dwords), key / mode / layer, the
+#endif
+/* FUN_004a1390 / YSF_004e28e0: sub 0 (the drift) from its spec, counted ([0]) — the point and velocity (dwords), key / mode / layer, the
  * colour's low 24 bits, the delay, t 0, drag / depth / end, the turn's cos / sin (the angle × 256 / 2π through ftol), the
  * keys, the alpha keys × the colour's alpha byte (a float), the sizes, the strip's uv from the spec's rectangle (its NULL:
  * .data 0x569ab8); EAX that rectangle */
@@ -187,6 +193,7 @@ const float *xx_drift_setup(gxx *x, const gxx_drift_spec *s)
     d->v[3].v = xf32(uv[3]);
     return uv;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a1540: sub 3 (the bouncing trail) from its spec, counted ([3]) — the point; the velocity (dwords) or (fcos(angle)
  * × speed, vy, fsin(angle) × speed); tex / mode, the colour's low 24 bits, the delay byte, end, width × 0.5; the 11 history

@@ -1,8 +1,8 @@
 {
  "title": "what a landed hit does: the hit test, the damage, the hurt, Exp and gold",
- "sources": ["ysf/damage", "gdamage", "gactpush"],
+ "sources": ["ysf/damage", "ghit", "gdamage", "gactpush"],
  "needs": ["genemy_c"],
- "headers": ["ysf/damage.h", "gactpush.h", "genemy_c.h", "rview.h"],
+ "headers": ["ysf/damage.h", "ghit.h", "gactpush.h", "genemy_c.h", "rview.h"],
  "functions": {
   "view_sees": {"va": "0x479ce0", "args": ["eax", "s0"], "pure": true},
   "coll_test": {"va": "0x479ed0", "args": ["s0", "s1", "s2"]},
@@ -27,6 +27,7 @@
   "hurt_actor": {"va": "0x47bc80", "args": ["s0", "ecx", "s1"], "not_args": {"edi": "saved at the entry, restored 0x47d305"}},
   "hurt_player": {"va": "0x47d350", "args": ["ecx", "s0", "s1"]},
   "hit_player": {"va": "0x47db90", "args": ["s0", "esi", "s1"]},
+  "hit_start": {"va": "0x432140", "args": ["eax", "s0", "ecx", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], "pops": 36},
   "hit_test": {"va": "0x47dc90", "args": ["s0", "s1", "eax", "s2"]},
   "ycom_pair_free": {"va": "0x47e160", "args": ["esi"]},
   "yobj2_new": {"va": "0x47e1a0", "args": ["s0"], "pops": 4}

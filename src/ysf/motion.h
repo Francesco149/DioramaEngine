@@ -17,8 +17,6 @@ typedef struct ymot_calls {                                 /* callees of other 
     uint8_t (*eq_frames)(int32_t id);                       /* 0x402976 -> 0x42bbe0 (ps_equipped) */
     uint8_t (*eq_step)(int32_t id);                         /* 0x403b53 */
     int32_t (*sword)(void);                                 /* 0x404ad3 -> 0x438630 (the element by the player's motion) */
-    void (*hit)(void *a, int32_t side, int32_t n, int32_t tag, float b, float c, float r, int32_t id, int32_t e, int32_t f, int32_t elem);
-                                                            /* 0x404b0b -> 0x432140 (hit_start) */
     int32_t (*se_load)(int32_t id);                         /* 0x404dbb -> 0x428390 (gs_effect_load) */
     void (*se_play)(int32_t id, int32_t loop, int32_t vol);    /* 0x404dd0 -> 0x515380 (gs_queue_play) */
 } ymot_calls;
@@ -30,7 +28,6 @@ struct gxx;
 struct geffect;
 struct gee_xspec;
 typedef struct ymo_calls {                                  /* the object handlers' (gmotobj.c) callees, one site stands for all of a kind */
-    struct gxx *(*xnew)(void *o);                           /* 0x404796, 0x4047e6, 0x404914 -> 0x4e25a0 (xx_new) */
     void (*blow)(struct gxx *x, const struct gee_xspec *s); /* 0x4049b9 -> 0x4f34c0 (xx_blow_setup) */
     float (*aim)(const struct gxx *x);                      /* 0x4048e1 -> 0x4f4e90 (xx_aim) */
     uint8_t (*attach)(struct geffect *fx, const void *parent, const float *at, const float *rot, const float *scale, uint8_t attach);

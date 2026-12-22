@@ -39,10 +39,9 @@ static inline long double u2ld(uint32_t u)
 #define DEG_F 0x1.1df46ap-6               /* qword 0x52c010: (double)(float)(π/180) */
 #define HALF_PI 0x1.921fb6p+0             /* qword 0x52c0a8: (double)(float)(π/2) */
 
-#ifdef DE_GAME_YSF                        /* the locus (area locus) is not in yet; its callees through g_ymo_calls */
+#ifdef DE_GAME_YSF                        /* mot_locus (0x435be0) is not in yet */
 gmotobj_refs g_gmotobj;
 gmotobj_calls g_gmotobj_calls;
-#define xx_new g_ymo_calls.xnew
 #define fx_attach g_ymo_calls.attach
 #define VIEW_YAW g_lens->yaw
 #else
@@ -165,9 +164,8 @@ glocus *locus_new(void *o)
     memset((uint8_t *)o + 0x160, 0, 0xbc);
     return o;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_0048dca0 (thiscall, retn 34h; EAX junk): the trail of item `item`'s sequence `seq` (16-byte records: first frame,
+/* FUN_0048dca0 / YSF_004b2c80 (thiscall, retn 34h; EAX junk; Felghana: seq EAX, item ECX, no flag): the trail of item `item`'s sequence `seq` (16-byte records: first frame,
  * frames, scale — the frames' last = count − 1, fsub qword 1.0) for owner (held: its +0x18 count up), alpha 1, image
  * texture `tex`, the item's scale as its pre-transform (D3DXMatrixScaling), the owner's stats and point; side = the owner's
  * flags bit 3; its hit volume armed (0x44c3c0: side, n (0: m; m 0: 15), m (0: 15), b, c, radius 0.45, id, 0, 0, elem) and
@@ -187,7 +185,7 @@ void locus_setup(glocus *l, gplayer *owner, int32_t item, int32_t seq, int32_t t
     D3DXMatrixScaling((D3DXMATRIX *)&l->pre, s, s, s);
     gobj *w = (gobj *)owner;
     w->hold = (int32_t)((uint32_t)w->hold + 1u);
-    memcpy(l->stats, &owner->stats, 0x34);
+    memcpy(l->stats, &owner->stats, sizeof l->stats);
     memcpy(l->pos, owner->pos, 12);
     l->side = 0;
     if (w->flags & 8) l->side = 1;                                    /* test byte +0xA0, 8 */
@@ -204,6 +202,7 @@ void locus_setup(glocus *l, gplayer *owner, int32_t item, int32_t seq, int32_t t
     l->hit.next = &l->chain[0];
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0044fb50 (thiscall on the channel, retn 8; funcid 26): a GoLocusSword (pool 0x559ec4: 0x44ede0; NULL when full:
  * nothing) set up (0x48dca0) by the actor's kind and the motion d0: the player (13) — item 0 (seq d0 − 0x100), 1 from 0x108
  * (− 0x108), 2 from 0x10F (− 0x10F; flag below 0x112), the texture 17 + item, sword 3's 20, motion 0x103's 17 + sword (the

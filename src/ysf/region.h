@@ -13,7 +13,6 @@ typedef struct yregion_calls {            /* the unported callees */
     void *(*script_new)(void *o);                                                  /* 0x4b60a0 */
     void (*script_lock)(void *o, int32_t a);                                       /* 0x4ba300 */
     void (*fx_end_owned)(const void *m);                                           /* 0x411d00 */
-    void (*actor_kill)(void *a);                                                   /* 0x42d6e0 */
 } yregion_calls;
 extern yregion_calls g_yregion_calls;
 

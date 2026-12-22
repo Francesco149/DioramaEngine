@@ -53,7 +53,6 @@
   "g_gmesh.whole": "0x594761",
   "g_gmesh.follow": "0x594760",
   "g_gmesh.cb": "0x4b50c0",
-  "g_map_z": "0x5c424c",
   "g_gmesh_calls.anim_step": "own", "g_gmesh_calls.anim_pose": "own", "g_gmesh_calls.draw_now": "own",
   "g_gparticle_calls.u48fe50": "own", "g_gparticle_calls.hit": "own", "g_gparticle_calls.hit2": "own"
  },

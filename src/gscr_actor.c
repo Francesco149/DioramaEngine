@@ -7,6 +7,7 @@
 #include "ani.h"
 #include "crt.h"
 #include "gactidle.h"
+#include "gai.h"
 #include "gactnew.h"
 #include "gdamage.h"
 #include "genemy_c.h"
@@ -211,7 +212,8 @@ void scr_actor_popup(int32_t sid, uint32_t rgb, const char *s)
     popup_set(pop, 0, s, rgb, 1.0f);
 }
 
-/* FUN_004504c0 (thiscall): the player back to life — its volume live (flags bit 7), its death count 0, HP + 9999.9 (.rdata
+#endif
+/* FUN_004504c0 / YSF_00438c10 (thiscall): the player back to life — its volume live (flags bit 7), its death count 0, HP + 9999.9 (.rdata
  * 0x5311a8; 0x46c7a0). place: at its placement — yaw and heading from spawn_yaw (0x44ec80), unk_380 / unk_384 the spawn's
  * height, the position and the volume's centre the spawn, the ground the height less unk_4d8 + unk_408, the walk, push and
  * move velocities zero (.rdata 0x537390). Always: the colours white / none, alpha 1 (still), unk_388 0, the half-colour quad's
@@ -220,6 +222,9 @@ int32_t pl_reset(gplayer *a, uint8_t place)
 {
     a->coll.flags |= 0x80u;
     a->death_t = 0;
+#ifdef DE_GAME_YSF
+    if (a == *g_gai.player && a->kind == 13)
+#endif
     hp_add(0x1.387f34p+13f);
     if (place) {
         const float y = a->spawn_yaw;
@@ -250,6 +255,7 @@ int32_t pl_reset(gplayer *a, uint8_t place)
     }
     return -1;
 }
+#ifndef DE_GAME_YSF
 
 #endif
 /* FUN_0042f310 (cdecl) / YSF_004140a0 (EDX): the player's level set — the next level's and the level's start Exp rebuilt for it (the curve 0x578aa0

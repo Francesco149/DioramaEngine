@@ -12,13 +12,8 @@ typedef struct yfx_refs {
     uint8_t *light_a, *light_b, *light_c; /* 0x591118 (id 4), 0x591168 (id 23), 0x5911b8 (id 18): 0x4C bytes each */
 } yfx_refs;
 extern yfx_refs g_yfx;
-typedef struct yfx_calls {                /* the unported callees */
-    void (*hit)(void *o, int32_t side, int32_t n, int32_t a, float b, float c, float r, int32_t id, int32_t d, int32_t e, int32_t l);
-                                          /* 0x41073a -> 0x432140 (ghit.c hit_start) */
+typedef struct yfx_calls {
     void (*del)(void *p);                 /* operator delete: retail's CRT */
-    void *(*xx_a)(void *o);               /* 0x4109dd -> 0x4e25a0 (xx_new) */
-    void *(*xx_b)(void *o);               /* 0x410ab1 */
-    void *(*xx_c)(void *o);               /* 0x410bbe */
 } yfx_calls;
 extern yfx_calls g_yfx_calls;
 

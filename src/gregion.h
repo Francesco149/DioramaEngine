@@ -154,6 +154,9 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     uint8_t unk_6a5[3];
     int32_t phase;                        /* +0x6A8 a state's phase (state 4: 0 mounts the parent, 1 rides it; the rider drops when
                                            * the parent's phase is 1) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_6e8[4];                   /* (the actor's offsets: ysf/gplayer.h) */
+#endif
     uint8_t unk_6ac[4];
     float vec[3];                         /* +0x6B0 a direction (0x453d40 2, 3) */
     float unk_6bc;                        /* +0x6BC below 0.75: no walk (0x454830 with a) */
@@ -180,6 +183,9 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     uint8_t unk_734[4];
     float vel[3];                         /* +0x738 a thrown one's velocity (0x41fdc0's aim: 0x462250's own, 0x465eb0's
                                            * child's) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_784y[0x20];
+#endif
     gai_move mv;                          /* +0x744 */
     gai_hover hv;                         /* +0x764 */
     union {
@@ -205,10 +211,16 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     int32_t unk_7b4;                      /* +0x7B4 non-zero: 0x453730 changes nothing */
     struct gplayer *target;               /* +0x7B8 the actor whose ground it hovers over (NULL: the player); kind 0x52's: the
                                            * first live kind 0x53 */
+#ifdef DE_GAME_YSF
+    uint8_t unk_81c[4];
+#endif
     float at2[3];                         /* +0x7BC a point (0x453d40 4) */
     uint32_t clock;                       /* +0x7C8 up by one each pre-step (0x454f10; never reset there — 0x458ab0 reads it) */
     float def_keep;                       /* +0x7CC stats.def at init (the heads 0x45beb0 …: DEF each call, 999 unless the worn
                                            * sword is theirs) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_834[4];
+#endif
 } gai;
 
 typedef struct gai_wander {               /* GoActor +0x4E8: the wander about home (0x4554b0) */
@@ -553,9 +565,11 @@ _Static_assert(__builtin_offsetof(gplayer, orbit_ang) == 0x144 && __builtin_offs
                __builtin_offsetof(gplayer, ai) == 0x670 && __builtin_offsetof(gplayer, no_hit) == 0x6b0 && __builtin_offsetof(gplayer, aura) == 0x6b8, "gplayer");
 #endif
 _Static_assert(sizeof(gai_wander) == 0x4c && __builtin_offsetof(gai_wander, box) == 0x1c && sizeof(gai_move) == 0x20 && sizeof(gai_hover) == 0x20, "gai");
+#ifndef DE_GAME_YSF
 _Static_assert(sizeof(gai) == 0x160 && __builtin_offsetof(gai, wait) == 0x14 && __builtin_offsetof(gai, vec) == 0x40 && __builtin_offsetof(gai, dir) == 0x54 &&
                __builtin_offsetof(gai, home) == 0x9c && __builtin_offsetof(gai, mv) == 0xd4 && __builtin_offsetof(gai, hv) == 0xf4 &&
                __builtin_offsetof(gai, target) == 0x148 && __builtin_offsetof(gai, at2) == 0x14c, "gai");
+#endif
 _Static_assert(sizeof(gmot_head) == 0x10 && __builtin_offsetof(gchan, prev_id) == 0x84 && __builtin_offsetof(gchan, step) == 0x88, "gmot");
 #ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gplayer, rot) == 0x20 && __builtin_offsetof(gplayer, move_x) == 0x410 && __builtin_offsetof(gplayer, move_z) == 0x418 &&
@@ -566,12 +580,16 @@ _Static_assert(__builtin_offsetof(gplayer, rot) == 0x20 && __builtin_offsetof(gp
 #endif
 _Static_assert(__builtin_offsetof(gchan, unk_80) == 0x80 && __builtin_offsetof(gchan, speed) == 0xb0 && __builtin_offsetof(gchan, can_jump) == 0xb5 &&
                __builtin_offsetof(gchan, unk_ba) == 0xba, "gchan");
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, aim) == 0x18 && __builtin_offsetof(gai, phase) == 0x38 && __builtin_offsetof(gai, timer) == 0xa8 &&
                __builtin_offsetof(gai, parent) == 0x114 && __builtin_offsetof(gai, frames) == 0x13c && __builtin_offsetof(gai, bar_hp) == 0x140 &&
                __builtin_offsetof(gai_move, turn) == 0 && __builtin_offsetof(gai, idle) == 0x1c && __builtin_offsetof(gai, unk_690) == 0x20 &&
                __builtin_offsetof(gai, unk_6bc) == 0x4c, "gai");
+#endif
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, stun) == 0x34 && __builtin_offsetof(gai, turn0) == 0xb8 && __builtin_offsetof(gai, def0) == 0xbc &&
                __builtin_offsetof(gai, fx_on) == 0x11c && __builtin_offsetof(gai, unk_79c) == 0x12c, "gai");
+#endif
 #ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, stance) == 0x130 && __builtin_offsetof(gai, hits6) == 0x138 && __builtin_offsetof(gai, frames) == 0x13c &&
                __builtin_offsetof(gplayer, unk_4d0) == 0x4d0 && __builtin_offsetof(gplayer, spawn_yaw) == 0x5cc, "gai / gplayer");
@@ -580,10 +598,14 @@ _Static_assert(__builtin_offsetof(gai, prev_state) == 0x4 && __builtin_offsetof(
                __builtin_offsetof(gai, clock) == 0x158 && __builtin_offsetof(gplayer, death_t) == 0x4c0 && __builtin_offsetof(gplayer, unk_5bc) == 0x5bc,
                "gai / gplayer");
 #endif
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, cnt3) == 0xb4 && __builtin_offsetof(gai, def_keep) == 0x15c && __builtin_offsetof(gchan, cue) == 0xe0 &&
                __builtin_offsetof(gchan, unk_f8) == 0xf8, "gai / gchan (genemy_e)");
+#endif
+#ifndef DE_GAME_YSF
 _Static_assert(__builtin_offsetof(gai, timer2) == 0xac && __builtin_offsetof(gai, timer3) == 0xb0 && __builtin_offsetof(gai, alpha_n) == 0xb4 &&
                __builtin_offsetof(gai, unk_730) == 0xc0 && __builtin_offsetof(gai, vel) == 0xc8 && __builtin_offsetof(gai, child) == 0x118, "gai (genemy_f)");
+#endif
 _Static_assert(sizeof(gcoll) == 0x2c && __builtin_offsetof(gcoll, cyl) == 0x1c && __builtin_offsetof(gcoll, next) == 0x28, "gcoll");
 _Static_assert(__builtin_offsetof(gmot_tab, ent) == 8 && __builtin_offsetof(gmot_head, n) == 8, "gmot");
 _Static_assert(sizeof(gmot_ent) == 20 && __builtin_offsetof(gmot_ent, len) == 0xc && __builtin_offsetof(gmot_tab, code) == 0xc, "gmot");

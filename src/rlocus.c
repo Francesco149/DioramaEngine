@@ -37,7 +37,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
-/* FUN_004ba860 (thiscall, ret 0x14): an effect's strip at key frame position `frame` — nothing when it has no key
+/* FUN_004ba860 / YSF_005074c0 (thiscall, ret 0x14): an effect's strip at key frame position `frame` — nothing when it has no key
  * frames (0x4ba86a: unsigned); k = (int)floor(frame) (stored float, __ftol2_sse), f = frame − k (fisub, stored);
  * f == 0 (0x4ba8bf: test ah, 44h; jp — not equal or unordered blends) copies frame k's positions and alpha × `alpha`,
  * else blends frame k toward k + 1 by f. A new alpha (0x4bacfa: test ah, 44h; jnp — only equal keeps the colours)
@@ -101,7 +101,7 @@ void locus_trail(ritem52 *it, float frame, IDirect3DBaseTexture9 *tex, float alp
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, it->ntri);
 }
 
-/* FUN_0048de70: the draw record's callback — the object's world matrix, then its effect's trail (0x4ba860) at its
+/* FUN_0048de70 / YSF_004b3b00: the draw record's callback — the object's world matrix, then its effect's trail (0x4ba860) at its
  * key frame position with its texture, alpha (× 0.72 when g_map_z == 1: dbl_533498) and scale, render mode 0x246C1 */
 void locus_draw(drawrec *r, rlocus *o)
 {

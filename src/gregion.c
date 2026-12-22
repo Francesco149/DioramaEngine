@@ -641,7 +641,7 @@ void gentries_update(gentries *m)
 #ifdef DE_GAME_YSF
             if (!a->state && (const void *)a != (const void *)pl && in_shape(&e->shape, a->pos)) {
                 g_yregion_calls.fx_end_owned((const uint8_t *)a + 0x20);
-                g_yregion_calls.actor_kill(alive[j]);
+                actor_kill(a);
             }
 #else
             if (!a->state && (const void *)a != (const void *)pl && in_shape(&e->shape, a->pos)) actor_kill((gobj *)alive[j]);

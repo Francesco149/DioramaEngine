@@ -50,12 +50,8 @@ float actor_sqrt(const float *x)
     memcpy(&r, &b, 4);
     return r;
 }
-#ifndef DE_GAME_YSF
-
-/* FUN_00449780 (cdecl; AL): b == a by component (fucompp: NaN unequal) */
+/* FUN_00449780 / YSF_00431500 (cdecl; AL): b == a by component (fucompp: NaN unequal) */
 uint8_t actor_vec3_eq(const float *a, const float *b) { return b[0] == a[0] && b[1] == a[1] && b[2] == a[2]; }
-
-#endif
 /* FUN_00429160 / YSF_004121b0: a ray query from `from` along `dir` — its end from + dir (each sum a float), its hit at from, t FLT_MAX, no
  * record, mesh index −1; the vectors copied as dwords */
 gray *ray_init(gray *r, const float *from, const float *dir)

@@ -58,7 +58,7 @@ static int32_t s_counted;
 gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
 #endif
 
-/* YSF_004053c0;
+/* YSF_004053c0 YSF_00439390;
  * FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
  * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
  * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 YSF_00415190 YSF_00425640
@@ -108,17 +108,24 @@ done:
 }
 
 #ifndef DE_GAME_YSF
-/* FUN_00448ed0: a live actor killed — its kind's live count down, a counted one (flags bit 3) off 0x579bfc while
+#endif
+/* FUN_00448ed0 / YSF_0042d6e0: a live actor killed — its kind's live count down, a counted one (flags bit 3) off 0x579bfc while
  * positive; dead, flags bit 7 cleared */
+#ifdef DE_GAME_YSF
+#define KIND_SHIFT 9                      /* gakind: 0x200 bytes */
+#else
+#define KIND_SHIFT 7
+#endif
 void actor_kill(gobj *a)
 {
     if (a->state & 2) return;
-    uint32_t *live = (uint32_t *)(*g_gobj.actor_kinds + ((uint32_t)a->kind << 7) + 0x70);
+    uint32_t *live = (uint32_t *)(*g_gobj.actor_kinds + ((uint32_t)a->kind << KIND_SHIFT) + 0x70);
     --*live;
     if ((a->flags & 8) && *g_gobj.counted > 0) --*g_gobj.counted;
     a->state |= 2;
     a->flags &= ~0x80u;
 }
+#ifndef DE_GAME_YSF
 
 /* both sweeps visit the pools in this order; the retail call sites of their virtual deletes (0x436900's last seven
  * after its pop ebp) */

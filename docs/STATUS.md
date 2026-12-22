@@ -4,7 +4,7 @@
 > `docs/FRONT.md`. Do not edit.
 
 - Port: **2162 game functions** cited (851,336 of 958,891 game bytes, 88.78%) + 314 library (CRT) functions (68,524 B), 1616 with an rhost hook — `docs/port-ledger.md`.
-- Felghana: **1034 game functions** cited (341,240 of 1,219,354 game bytes, 27.99%), 1032 with a row in the bench — `docs/port-ledger-ysf.md`.
+- Felghana: **1072 game functions** cited (354,939 of 1,219,354 game bytes, 29.11%), 1070 with a row in the bench — `docs/port-ledger-ysf.md`.
 - PORT-DEBT: **94** open — `docs/port-debt.md`.
 
 ## Current front

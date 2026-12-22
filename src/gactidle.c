@@ -23,6 +23,8 @@ static void p_start(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /
 static void p_step(gchan *c, gplayer *a) { mot_step(c, a); }
 gactidle_calls g_gactidle_calls = { p_start, p_start, p_step, act_motion, act_motion, act_motion, act_motion };
 
+#else
+gactidle_calls g_gactidle_calls;
 #endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
@@ -39,7 +41,8 @@ static const uint16_t s_mode_mot[4] = { 2, 0, 1, 3 };
 /* FUN_0044cf40 / FUN_0044cf50: this function's sine / cosine wrappers (stdcall: fld the float, fsin / fcos, retn 4; st0 at
  * full precision) — gmath.h's x87_fsin / x87_fcos */
 
-/* FUN_0044ec80: the object matrix's rotation about y by yaw — i = ftol((3π/2 − yaw) · 128/π) (fsubr / fmul qword 0x531160,
+#endif
+/* FUN_0044ec80 / YSF_00438bb0: the object matrix's rotation about y by yaw — i = ftol((3π/2 − yaw) · 128/π) (fsubr / fmul qword 0x531160,
  * 0x52f8c0; __ftol2_sse), c = cos256[i & 0xff], s = cos256[(i − 64) & 0xff]: _11 c, _13 −s, _22 1, _31 s, _33 c (in that
  * order). Retail stores c into its own argument's slot (entry ESP + 4); EAX: (i − 64) & 0xff */
 uint32_t act_rot_y(gplayer *a, float yaw)
@@ -55,8 +58,6 @@ uint32_t act_rot_y(gplayer *a, float yaw)
     a->rot[2][2] = c;
     return k;
 }
-
-#endif
 /* FUN_004e5f10 / YSF_00523af0 (cdecl): cur turned toward target by rate — c = ang_norm(cur) (stored; rate 0: c), t = ang_norm(target)
  * (stored), both as 14-bit steps i = ftol((x + π) · 8192/π) & 0x3fff (qword 0x539360), d = (ic − it) & 0x3fff. snap with
  * ic 0 and it 0x2000: c + rate; else with ir = ftol(rate · 8192/π): the long way round (d > 0x4000 − d) t when ir passes
@@ -451,7 +452,8 @@ void act_idle(gplayer *a)
     C->idle_motion(a);                                                /* jmp */
 }
 
-/* FUN_00453b60: the AI's move by ai_move — 2 running, 1 walking (ai_flags bit 5), else still; the requests cleared; then the
+#endif
+/* FUN_00453b60 / YSF_0043b4b0: the AI's move by ai_move — 2 running, 1 walking (ai_flags bit 5), else still; the requests cleared; then the
  * motion select (a tail jump each) */
 void act_ai_move(gplayer *a)
 {
@@ -474,4 +476,3 @@ void act_ai_move(gplayer *a)
         C->still_motion(a);                                           /* jmp */
     }
 }
-#endif

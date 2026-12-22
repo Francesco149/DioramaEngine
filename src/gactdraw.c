@@ -40,8 +40,8 @@ gactdraw_calls g_gactdraw_calls = { shadow_v };
 #endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
+#ifndef DE_GAME_YSF
 /* the float-bits factor: the bits of 1 + a (a stored float) → a × 255 in the top byte (bits << 9 | −(bits >> 30)) */
 static inline uint32_t fbits_alpha(float a1) { const uint32_t b = fbits(a1); return b << 9 | (0u - (b >> 30)); }
 static inline uint32_t halve(uint32_t c) { return (c & 0xff000000u) | (c >> 1 & 0x7f7f7fu); }
@@ -426,14 +426,19 @@ void actor_draw_step(gplayer *a)
     r->arg = (uint32_t)(uintptr_t)a;
 }
 
-/* FUN_00452b00: the gauge record's callback — render mode 0x4041, image texture 52 (.data 0x578130), one quad (rs_quad:
+#endif
+/* FUN_00452b00 / YSF_0043a220: the gauge record's callback — render mode 0x4041, image texture 52 (.data 0x578130), one quad (rs_quad:
  * colour −1) at the screen point: x − 0.5 − 20, y − 0.5, width 40 × hp / max_hp, height 4, uv (0, 0, 0.625 × hp / max_hp,
  * 0.25); a strip in VB 5 (when the ring takes it) */
 void actor_gauge_draw(drawrec *r, gplayer *a)
 {
     (void)r;
     if (g_rs->mode != 0x4041u) rs_select(0x4041u);
+    #ifdef DE_GAME_YSF
+    IDirect3DBaseTexture9 *tex = g_imgtex[48];
+#else
     IDirect3DBaseTexture9 *tex = g_imgtex[52];
+#endif
     if (g_rs->tex[0] != (uint32_t)(uintptr_t)tex) {
         g_rs->tex[0] = (uint32_t)(uintptr_t)tex;
         IDirect3DDevice9_SetTexture(g_rd->dev, 0, tex);
@@ -453,4 +458,3 @@ void actor_gauge_draw(drawrec *r, gplayer *a)
     uint32_t start = fbits(k);                                        /* var_94: the ratio's slot (put writes it) */
     if (d3dvbuf_put(rs_bind_vb_tl_d_t1(), v, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }
-#endif

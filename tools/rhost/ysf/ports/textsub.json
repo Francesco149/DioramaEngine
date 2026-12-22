@@ -34,7 +34,7 @@
   "g_ytextsub_calls.mbstok": "0x531dde",
   "g_ytextsub_calls.getptd": "0x5352c5",
   "g_identity": "0x590f50",
-  "g_fxnew.table": "0x593a94", "g_fxnew.fx_seq": "0x6065c4", "g_fxnew.pt_seq": "0x60664c", "g_fxnew.sides": "0x5c2218", "g_fxnew.xx_live": "own",
+  "g_fxnew.table": "0x593a94", "g_fxnew.fx_seq": "0x6065c4", "g_fxnew.pt_seq": "0x60664c", "g_fxnew.sides": "0x5c2218", "g_fxnew.xx_live": "0x594ea0",
   "g_fxnew.zaxis": "0x590f10", "g_fxnew.light_rec": "own", "g_fxnew.vt_base": "0x55a91c", "g_fxnew.vt_effect": "0x55a92c", "g_fxnew.vt_particle": "0x55d01c",
   "g_gactnew.vt_actor": "0x55bda0", "g_gactnew.player": "own", "g_gactnew.subject": "own", "g_gactnew.kind82": "own", "g_gactnew.kind83": "own",
   "g_gactnew.visit_944": "own", "g_gactnew.cursor": "own", "g_gactnew.in_idx": "own", "g_gactnew.in_slots": "own"

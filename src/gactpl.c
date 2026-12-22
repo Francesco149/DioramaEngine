@@ -17,7 +17,14 @@
 #include "rhud.h"
 #include "rview.h"
 #include "retail_data.h"
+#ifdef DE_GAME_YSF
+#include "ysf/actai.h"
+#endif
 
+#ifdef DE_GAME_YSF                        /* Felghana: the live steps; its death is ysf/actai.c's, the rest with its own area */
+gactpl_refs g_gactpl;
+gactpl_calls g_gactpl_calls;
+#else
 static int32_t s_flags[0x180];
 static int32_t s_in_idx, s_busy_a, s_busy_b;
 static ginput s_in[2];
@@ -28,10 +35,12 @@ gactpl_refs g_gactpl = { s_flags, &s_in_idx, s_in, &s_player, &s_busy_a, &s_busy
 
 gactpl_calls g_gactpl_calls = { game_over, ps_update, mot_step, mot_step, pl_state, pl_state, fx_spawn, fx_spawn, xx_blood };
 
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 enum { GF_BF4 = 75, GF_REVIVE = 78, GF_BOSS_ON = 101 };   /* 0x579bf4, 0x579c00, 0x579c5c (gaistep.h) */
 
+#ifndef DE_GAME_YSF
 /* FUN_0044ecf0 (thiscall): the player's death (state 0 below 1 HP). Script flag 78 set: flags 101 (a boss fight) and 75
  * off, the boss's bar off (objs[2].on, 0x56778c), HP 1 (the actor's, then pstate's), the HUD's HP (0x46c760), pstate dirty
  * |= 0x75, the stats update, the walk and vel x / z 0. Else death_t 0: 1, 0x5AC..0x5BC 0, the walk / vel x, z 0, coll bit 7
@@ -78,6 +87,7 @@ void player_die(gplayer *a)
     g_gactpl_calls.mot(&a->spr, a);
 }
 
+#endif
 /* the input slot into the AI's request fields: moving the direction's low byte, ai_req the buttons pressed, ai_flags held,
  * unk_5ac the stick's magnitude (0x452550 / 0x452680's shared head) */
 static const ginput *take_input(gplayer *a)
@@ -90,7 +100,7 @@ static const ginput *take_input(gplayer *a)
     return in;
 }
 
-/* FUN_00452550 (thiscall): state 0's live step — the input taken (take_input); another actor than the player or busy
+/* FUN_00452550 / YSF_00438f00 (thiscall): state 0's live step — the input taken (take_input); another actor than the player or busy
  * (0x5a1d38 + 0x5a1d3c): none (moving, unk_5ac, ai_req, ai_flags 0), its heading and wheel 0; else the slot's angle (the
  * cursor's with mouse 1, and mouse passed), moving dropped while unk_5b9 is set and the direction turns over 4π/7 from the
  * heading (|0x4e5b90(angle, heading)| a float, above .rdata 0x5304a8 or NaN; else unk_5b9 cleared, as with no direction),
@@ -124,7 +134,7 @@ void player_live(gplayer *a)
     g_gactpl_calls.state(a, ang, wheel, mouse, 0);
 }
 
-/* FUN_00452680 (thiscall): state 1's step for the first player — the input taken (take_input), none while busy_a
+/* FUN_00452680 / YSF_00439030 (thiscall): state 1's step for the first player — the input taken (take_input), none while busy_a
  * (0x5a1d38), the hover (0x44cfd0) while unk_46f, flags16c bit 18: ai_flags | 0x20; then 0x450ad0(the slot's angle, 0, 0,
  * 1) */
 void player_live1(gplayer *a)
@@ -137,11 +147,16 @@ void player_live1(gplayer *a)
         a->ai_req = 0;
         a->ai_flags = 0;
     }
+#ifdef DE_GAME_YSF
+    if (a->unk_46f) g_yai_calls.hover(a);
+#else
     if (a->unk_46f) act_hover(a);
+#endif
     if (a->flags16c & 0x40000u) a->ai_flags |= 0x20u;
     g_gactpl_calls.state1(a, ang, 0, 0, 1);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0044d0e0 (thiscall): state 1's death. Its first frame: death_t 1, 0x5AC..0x5BC 0, the walk and vel x / z 0, unk_388
  * 1.65 (.rdata 0x530ff0: the added colour's flash), sound 0x40 at pos (0x4432f0), effects 154 then 151 at pos − the view's
  * dir × 0.2 (.rdata qword 0x52feb8; floats), rotation 0, scale 1, under their flag; kinds outside 0x92..0xA0 (unsigned)
@@ -194,3 +209,4 @@ void actor_die1(gplayer *a)
     a->d0 = (uint32_t)v << 24 | 0xffffffu;
     a->alpha = xf32((long double)v * 0x1.010102p-8);
 }
+#endif
