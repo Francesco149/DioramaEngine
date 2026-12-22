@@ -29,6 +29,29 @@ Results land in `$DIORAMA_EPHE/rhost-runs/<batch>/<run>/` (`rhost.log`, last lin
 `RESULT key=value…`; shots `shot_fNNNNNN.png`; dumps `state_*.rhs`). The driver rebuilds +
 restages automatically when `tools/rhost/*.c|h|sh` or `src/*.c|h` change.
 
+## Target `farm` — the corpus on wine, without the Windows box
+
+`--target farm` (or `RHOST_TARGET=farm`) on `run` / `boot` / `det` / `corpus` / `verify` / `hybrid` / `coverage` /
+`snap-check`: the same batch through `tools/farm/farm.py` (always `--headless`, `-j 8` of the host's 10 global slots,
+built there by `farm.py build`), results read back as the Windows path's. The gate is the same `expected.json`
+(recorded on Windows):
+
+```sh
+python3 tools/rhost/rhost.py corpus --check --target farm
+python3 tools/rhost/rhost.py corpus --check --standalone --target farm --no-record
+```
+
+`record`, `port`, `standalone-play`, `glyphs`, `--bless` of the reference stay on Windows. What it needs, none of it
+committed (`$DIORAMA_EPHE/`):
+- `exe/d3dx9_43.dll`, `exe/msvcrt.dll`: the box's `C:\Windows\SysWOW64` copies (sha256 pinned in `farm.py`);
+- `glyphs/dx9.glyphs`: `rhost.py glyphs` (one boot on Windows, ~6 min, 240 MB): every character × every `<scale:>`
+  transform of the game's font for the cell sizes 20, 30, 42 (`--fonts H:W,..` more; `[kernel] HighResoText` =
+  20 × backbuffer height / 480). A run that asks for anything else reports `glyph_miss=N` and fails `corpus --check`.
+
+Pinned host values (`rh_recip_ref.h`, `rh_locale_ref.h`, `rhost.c`) and why: `docs/findings/headless-devices.md` §5.
+Re-record when the box's Windows changes them: `boot --extra=--cpu-probe --fetch cpu_probe.txt --fetch recip_ref.h`,
+`boot --extra=--log-locale --fetch locale_ref.h`.
+
 ## Scenarios — `tests/scenarios/<name>/trace.jsonl`
 
 ```
