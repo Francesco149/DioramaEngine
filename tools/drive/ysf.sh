@@ -41,6 +41,11 @@ sv() {
     ./rd eval "$1" main2_state "s32(0x594974+176*$2)" "str(0x594978+176*$2)" | cut -c1-90 | tr '\n' ' '; echo
     ./rd play "$1" "X*3 .*60" --until "main2_state == -1" | cut -c1-70
 }
+# clr R: the room's foes killed (flyers and lower floors too), then where Adol stands
+clr() {
+    timeout 200 ./rd fight "$1" --radius 90 --tries 12 --seg 160 --max 4000 --min-hp 20 2>&1 | grep -E "fight f|PENDING|Error|no foe|every" | cut -c1-100
+    ./rd eval "$1" frame map level exp hp gold raval | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- frame map level exp hp gold raval"
+}
 here() { ./rd map "$1" actors | sed 1,3d | cut -c1-125; ./rd map "$1" exits | sed 1,2d | cut -c1-175; }
 # ld R N : at the title of a fresh run (--from end:…): Load Game → save No.N+1 (0-based; 8 a page, R turns) → confirm → in the map
 ld() {

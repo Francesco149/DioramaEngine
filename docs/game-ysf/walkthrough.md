@@ -54,7 +54,16 @@ Edgar's house · buy **Long Sword** 800 + **Chain Mail** 650, equip.
 [RD leg-04/05] Town: Lochus gives Raval 7; Nikolas is the actor `CAST_C640` in the church, his question is the Ruins Key. Gate (map 38):
 Z facing it at (57, 39) → "Use the Ruins Key?"; `rd go` still sees it shut afterwards, so `rd walk` (61, 40) (66, 45) (77, 56) (78, 62).
 Maps: S_3000 84, S_3100 85, S_3200 97, S_3101 86, S_3201 98, S_3103 88, S_3104 89, S_3105 90, S_3106 91. No monument in the ruins (the next
-is S_3399): going back to map 38 to save is the only way. The exits to 86 / 98 / 88 opened without the torch. S_3105's chest is on the lower
+is S_3399): going back to map 38 to save is the only way.
+[RD leg-06/07] Rest of the way: S_3107 92, S_3108 93, S_3109 94, S_3110 95, S_3202 99, S_3203 100, S_3111 96, S_3300 101, S_3301 102,
+S_3302 103, S_3303 104, S_3399 108. **S_3301 is the last hub** (→ S_3303 Ruby chest, → S_3399), not S_3300. Best farm to Lv 13: S_3104
+(M220, out to 88 and back, ~900 EXP and 35-55 gold a round); the gate at map 38 opens on Z every visit.
+- S_3106: torches on the back wall at x 16 / 28 / 40 (y 3), each lit by **jump + Ignis**, raise the floor over the pit at x 49; then from
+  block A (x 49, reached from (49.5, -2) by `U*2 X*14 U*14`) jump + C lights the 4th at (50, 8): the block at x 65 rises. Up A → B → C → D
+  → ledge (the direction held through each jump) to the exit; the Raval chest (75, 0) needs none of it.
+- S_3108: torch (22, 3, 14) jump + Ignis moves the wall at x -10; Raval 8 chest at (-38, 10).
+- S_3109: Katol Elixir `box001` (0, -22) (max HP +3). `TAKARA_xx` here and in S_3300 / S_3303 are urns: Z does nothing, the sword breaks them.
+- S_3203 (Spirit Cape): a cracked wall in S_3202 at (22, 33): **needs Terra**. The exits to 86 / 98 / 88 opened without the torch. S_3105's chest is on the lower
 floor at (6, -4, -10.7).
 
 | from `S_3103` fork | map | loot |

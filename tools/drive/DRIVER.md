@@ -45,6 +45,9 @@ short searches (`--time-limit 60–180`, `--apply-best`) over one long one.
 
 ## Commands
 
+`rd fight R [--radius U] [--magic] [--boss] [--dy H]`: rollouts of small policies; a foe above gets jump attacks, a segment without
+damage walks a planned way to a foe (drops, jumps; exits avoided), leaving the room is refused. `--dy`: height a foe still counts within (4).
+
 ```
 rd new R --from fresh | SCENARIO[@F] | RUN[:CK|@F] | end:SCENARIO | save:DIGEST   [--force]
 rd play R "SPEC" [--until EXPR] [--avoid EXPR] [--watch EXPR,EXPR] [--every N] [--rows N] [--max N]

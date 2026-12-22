@@ -47,22 +47,26 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-22, evening): where the next leg starts
+## Handover (2026-12-22, night): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
 | leg-01 → leg-02 → leg-03 | New Game | quarry done, Ellefale beaten; save No.05 (map 36), Lv 8, gold 437 |
 | leg-04 | leg-03 | town talks, Raval 7, Ruins Key, save No.06 at the Ruins Road (map 38), gate, into map 84 |
-| leg-05 | leg-04 | Lv 9, Small Shield (tempered to Lv2) worn, ruins as far as S_3105; save **No.08** (map 36): gold 580, Raval 0, EXP 11250 |
+| leg-05 | leg-04 | Lv 9, Small Shield (Lv2) worn, ruins as far as S_3105; save No.08 (map 36) |
+| leg-06 | leg-05 | ruins farm, Long Sword (Lv2) + Chain Mail bought and worn, Lv 13; save **No.09** (map 36, list page 2) |
+| leg-07 | leg-06 | rest of the ruins to the Ritual Area; save **No.10** at the S_3399 monument (map 108): Lv 14, HP 137, gold 1099, Raval 19 |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
+| focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 
-**Next: leg-06** = the rest of the ruins to the boss. `rd new R --ed ysf --from end:leg-05`, `ld R 7` (row 7 = No.08).
-Open: S_3104 (Raval 12, locks until clear), S_3106 (Raval 6), S_3107 (Katol Elixir, Raval 8), S_3110 → S_3300 (**kill all**) → S_3303
-(Ruby) → S_3399 (save, Chester 1). Level: 9 held, 14 recommended. Gold: Chain Mail 650 in reach (580 held), Long Sword 800. At Lv 9
-STR 74 the ruins' flyers (M240) and lower-floor foes stall `rd fight`; S_3300 needs more level or gear first.
-Farming that works: map 85 cleared (`rd fight R --radius 60 --min-hp 30`), out to 84 and back: ~500 EXP, ~15 gold, ~2000 frames a round,
-less per level. Not exercised anywhere yet: F11 / F12 (not in `rd`'s 32-key table), Wing Talisman, V boost.
+**Next: leg-08 = Chester 1** (S_3399, map 108). `rd new R --ed ysf --from end:leg-07`, `ld R 9` (No.10 = page 2, row 1). The monument is at
+(10, 3); the scene's actors (`CAST_M760`, `CAST_C310`) stand at (39, 25) / (41, 29), not yet approached. Boss: `rd fight --boss`,
+`--magic` (charged shot: Ignis + 2 Rubies). Exit 105 (S_3304) of that map: not tried. After the boss no way back to town until the lava zone
+is cleared (walkthrough leg 4 → 5): Spirit Cape (S_3203) needs Terra; gold is ahead of the shop (1099: nothing bought past Chain Mail).
+
+Not exercised by any scenario yet: F11 / F12 (not in `rd`'s 32-key table), Wing Talisman, V boost. Ported functions no run has hit (wish
+list, `rhost.py coverage`): 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw, 0x401eb0 act_blend_col, 0x404ec0 mot_fx_b.
 
 ## Driving [RD]
 `. tools/drive/ysf.sh` (adv, tk, ex, to, pk, sv, ld, armory, temper, here; comments there). `tools/drive/ysf_items.py R` = inventory.
@@ -84,5 +88,11 @@ less per level. Not exercised anywhere yet: F11 / F12 (not in `rd`'s 32-key tabl
 - Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
 - Gap: `rd load-slot` / `save-slot` carry Ys VI's menu state numbers and summary layout (use `ld`, `sv`); Felghana's states: mechanics.md.
 - Ruins: running past the foes costs 10-50 HP a room; `cross R MAP HP X Z` (ysf.sh) finds a damage-free way by search (~1-2 min).
+- `clr R` (ysf.sh) = kill the room's foes (`rd fight --radius 90 --min-hp 20`): flyers and lower floors included, 5-60 s a room.
+- `rd go` says "no path" past a moved wall / opened gate GoMesh (S_3108, S_3109): `rd walk` waypoint by waypoint.
+- Cynthia's equipment list: Z = confirm question, Z = buy; rows Long Sword, Banded Slayer, Large / Banded Shield, Chain / Plate / Banded
+  Mail (`D` moves). Buying does not equip (camp Equip tab: Z, R, Z sword; D D Z armour). Adonis: a grid, columns = pieces, rows = weapon /
+  shield / armour, `R Z Z` tempers the second sword. Item use: camp `sp R Z`, `D` to the item, Z, question (`main2_state` 3), Z = Yes.
+- `ram dwords 0x5c5484 1` (f32) = EXP of the next level: Lv10 12333, 11 15229, 12 18430, 13 21936, 14 25747. Over-levelled foes give ~0.
 - After a load, wait ~60 frames before `sp` (ignored earlier: the next arrows walk).
 - `rd look` at 30-45 k frames took 7-10 min on a loaded farm: check state by `rd eval` there.
