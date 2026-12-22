@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**991 game functions / 318,503 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.12% of bytes); + 0 library functions; 989 with a row.
+**1010 game functions / 323,126 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.50% of bytes); + 0 library functions; 1008 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -61,7 +61,15 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4055e0` | `vec3_normalize_4055E0` | 81 | game | `collide`: `vec3_normalize` | src/rgoxx.c |
 | `0x405640` | `sub_405640` | 670 | game | `crandom`: `crandom_reload` | src/crandom.c |
 | `0x4058e0` | `RandomInt_4058E0` | 73 | game | `crandom`: `random_u32` | src/crandom.c |
+| `0x405930` | `sub_405930` | 48 | game | `crandom`: `random_scaled` | src/crandom.c, src/crandom.h |
 | `0x405960` | `sub_405960` | 76 | game | `crandom`: `random_range` | src/crandom.c |
+| `0x4059d0` | `Func_4059D0` | 17 | game | `bootwin`: `ysteam_ctx` | src/ysf/bootwin.c, src/ysf/bootwin.h |
+| `0x4059f0` | `Network_SetConnectionState_4059F0` | 83 | game | `bootwin`: `ynet_state` | src/ysf/bootwin.c, src/ysf/bootwin.h |
+| `0x405a50` | `cmdline_parse_405A50` | 355 | game | `bootwin`: `cmdline_parse` | src/gboot.c |
+| `0x405c00` | `os_at_least_405C00` | 197 | game | `bootwin`: `yos_vista` | src/ysf/bootwin.c, src/ysf/bootwin.h |
+| `0x405cd0` | `ime_attach_405CD0` | 143 | game | `bootwin`: `ime_attach` | src/gboot.c |
+| `0x405d60` | `ime_disable_405D60` | 80 | game | `bootwin`: `ime_disable` | src/gboot.c |
+| `0x405db0` | `sub_405DB0` | 58 | game | `bootwin`: `yini_path` | src/ysf/bootwin.c, src/ysf/bootwin.h |
 | `0x405df0` | `app_window_405DF0` | 666 | game | `frame`: `app_window` | src/gapp.c |
 | `0x406090` | `sub_406090` | 236 | game | `frame`: `engine_ini` | src/gapp.c |
 | `0x408ab0` | `app_set_active_408AB0` | 441 | game | `frame`: `app_set_active` | src/gwndproc.c |
@@ -501,6 +509,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
+| `0x507b10` | `rt_format_507B10` | 805 | game | `corefile`: `rt_format` | src/rterror.c |
+| `0x507e40` | `sub_507E40` | 273 | game | `corefile`: `rt_error_text` | src/rterror.c |
+| `0x507f60` | `sub_507F60` | 18 | game | `corefile`: `rt_error` | src/rterror.c |
 | `0x507f80` | `io_yield_507F80` | 42 | game | `gfile`: `io_yield` | src/gfile.c |
 | `0x507fb0` | `file_dtor_507FB0` | 43 | game | `gfile`: `file_dtor` | src/gfile.c |
 | `0x507fe0` | `file_create_507FE0` | 120 | game | `gfile`: `file_create` | src/gfile.c |
@@ -529,17 +540,23 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x508fc0` | `img16_blit_508FC0` | 183 | game | `movie`: `img16_blit` | src/gmovie.c |
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |
 | `0x5090e0` | `img16_from32_5090E0` | 166 | game | `movie`: `img16_from32` | src/gmovie.c |
+| `0x509190` | `sub_509190` | 1402 | game | `xform`: `view_defaults` | src/gboot.c |
 | `0x509710` | `view_vp_matrix_509710` | 251 | game | `xform`: `view_vp_matrix` | src/gdevice.c |
 | `0x509810` | `rv_planes_509810` | 555 | game | `region`: `rv_planes` | src/rview.c |
 | `0x509a40` | `rv_build_509A40` | 655 | game | `region`: `rv_build` | src/rview.c |
 | `0x509cd0` | `rv_look_509CD0` | 326 | game | `region`: `rv_look` | src/rview.c |
+| `0x509e20` | `sub_509E20` | 152 | game | `xform`: `xf_in_depth` | src/ysf/xform.c, src/ysf/xform.h |
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
 | `0x509f20` | `sub_509F20` | 162 | game | `region`: `box_test_rot` | src/gmath.c |
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
 | `0x50a070` | `sub_50A070` | 293 | game | `region`: `box_clamp_rot` | src/gmath.c |
+| `0x50a1a0` | `ray_sphere_50A1A0` | 379 | game | `bootwin`: `ray_sphere` | src/gbolt.c |
 | `0x50a320` | `box_order_50A320` | 99 | game | `region`: `box_order` | src/gscr_scene.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
+| `0x50a3c0` | `sub_50A3C0` | 263 | game | `bootwin`: `xf_cone_dir` | src/ysf/xform.c, src/ysf/xform.h |
 | `0x50a520` | `user_save_path_50A520` | 160 | game | `scndata`: `user_save_path` | src/gpath.c |
+| `0x50a5c0` | `window_force_front_50A5C0` | 119 | game | `bootwin`: `window_force_front` | src/gsstp.c |
+| `0x50a640` | `exe_dir_cwd_50A640` | 94 | game | `bootwin`: `exe_dir_cwd` | src/gboot.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |
 | `0x50a760` | `sub_50A760` | 68 | game | `scndata`: `ta_key_decode` | src/gtarec.c |
 | `0x50a7b0` | `rgba_unpack_50A7B0` | 92 | game | `ini`: `rgba_unpack` | src/gscr_env.c |
@@ -721,6 +738,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x516640` | `ga_bank_volume_516640` | 93 | game | `audio`: `ga_bank_volume` | src/gaudio.c |
 | `0x5166a0` | `ga_bank_tick_5166A0` | 352 | game | `audio`: `ga_bank_tick` | src/gaudio.c |
 | `0x516800` | `nnk_hash_516800` | 68 | game | `nnk`: `nnk_hash` | src/nnk.c |
+| `0x516850` | `sub_516850` | 130 | game | `nnk`: `nnk_vfs_init` | src/nnk.c, src/nnk.h |
 | `0x5168e0` | `nnk_load_index_5168E0` | 459 | game | `nnk`: `nnk_load_index` | src/nnk.c |
 | `0x516ab0` | `sub_516AB0` | 13 | game | `nnk`: `nnk_cmp_hash` | src/nnk.c |
 | `0x516ac0` | `sub_516AC0` | 582 | game | `nnk`: `nnk_mount_overlay` | src/nnk.c |
@@ -730,6 +748,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x517040` | `nnk_release_517040` | 152 | game | `nnk`: `nnk_release` | src/nnk.c |
 | `0x5170e0` | `nnk_collapse_5170E0` | 125 | game | `nnk`: `nnk_collapse` | src/nnk.c |
 | `0x517160` | `nnk_find_517160` | 299 | game | `nnk`: `nnk_find` | src/nnk.c |
+| `0x517290` | `sub_517290` | 7 | game | `nnk`: `nnk_file_clear` | src/nnk.c, src/nnk.h |
 | `0x5172a0` | `nnk_read_5172A0` | 417 | game | `nnk`: `nnk_read` | src/nnk.c |
 | `0x517450` | `sub_517450` | 211 | game | `drawlist`: `pacer_init` | src/pacer.c |
 | `0x517530` | `pacer_measure_517530` | 597 | game | `drawlist`: `pacer_measure` | src/pacer.c, src/ysf/drawlist.c |
