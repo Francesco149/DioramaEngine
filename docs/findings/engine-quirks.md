@@ -997,3 +997,7 @@ with its NUL is copied where the four address bytes belong (0x593274). Nothing c
 `0x47bc80` (hurt_actor) takes the damage off the HP at 0x47c725, then multiplies it by the bracelet's level (x (0.1 level + 1), floored) for the number and the sweat alone;
 a weak spot or a mesh (`0x47aed0`) multiplies first. `0x47a740`: element 255 (none) still reads "the resistance" 255 floats on (+0x4F0 of the target) for the least damage of 1.
 The guard's blend there is (255, 255, 0): the third store takes the 0 left under the 255 on the x87 stack; the player's ward (`0x47d350`) is white.
+
+## 98. Felghana: without GamePadID the pad asked for is a stack address
+
+`0x406ae0`: the variable `GamePadID` is read into last held the loop's pointer over the 34 actions; with the key absent, `0x5b6760` gets that address (its entry's ESP - 0x240).

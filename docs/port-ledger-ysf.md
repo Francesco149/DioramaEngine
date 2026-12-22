@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1010 game functions / 323,126 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (26.50% of bytes); + 0 library functions; 1008 with a row.
+**1018 game functions / 331,767 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (27.21% of bytes); + 0 library functions; 1016 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -72,6 +72,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x405db0` | `sub_405DB0` | 58 | game | `bootwin`: `yini_path` | src/ysf/bootwin.c, src/ysf/bootwin.h |
 | `0x405df0` | `app_window_405DF0` | 666 | game | `frame`: `app_window` | src/gapp.c |
 | `0x406090` | `sub_406090` | 236 | game | `frame`: `engine_ini` | src/gapp.c |
+| `0x406180` | `sub_406180` | 2391 | game | `engcfg`: `ygame_config` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x406ae0` | `engine_config_406AE0` | 3213 | game | `engcfg`: `yengine_config` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x407ab0` | `sub_407AB0` | 1310 | game | `engcfg`: `yapp_init` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x407fd0` | `sub_407FD0` | 698 | game | `engcfg`: `ycfg_save_game` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x408290` | `gq_cfg_kernel_408290` | 98 | game | `engcfg`: `ycfg_save_kernel` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x408300` | `gq_shutdown_408300` | 552 | game | `engcfg`: `yapp_shutdown` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x408530` | `crash_report_408530` | 313 | game | `engcfg`: `crash_report` | src/gsstp.c |
+| `0x408670` | `sub_408670` | 66 | game | `engcfg`: `yreport_error` | src/ysf/engcfg.c, src/ysf/engcfg.h |
 | `0x408ab0` | `app_set_active_408AB0` | 441 | game | `frame`: `app_set_active` | src/gwndproc.c |
 | `0x408c70` | `sub_408C70` | 1410 | game | `frame`: `ykey_down` | src/ysf/frame.c, src/ysf/frame.h |
 | `0x409230` | `wndproc_409230` | 832 | game | `frame`: `wndproc` | src/gwndproc.c |

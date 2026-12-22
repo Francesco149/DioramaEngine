@@ -14,7 +14,8 @@
   "nnk_release": {"va": "0x517040", "args": [], "ret": "void", "call": "nnk_release((nnk_vfs *)(uintptr_t)0x601da8u)"},
   "nnk_collapse": {"va": "0x5170e0", "args": ["edx", "edi"], "ret": "void"},
   "nnk_find": {"va": "0x517160", "args": ["s0", "s1"], "pops": 8},
-  "nnk_read": {"va": "0x5172a0", "args": ["s0", "s1", "eax", "s2"], "pops": 12},
+  "nnk_read": {"va": "0x5172a0", "args": ["s0", "s1", "eax", "s2"], "pops": 12,
+   "note": "shadow of focus-lost: 8 divergences at the shaders' reload after the focus comes back (0x52970e, frame 401): a limit of the comparison. The file object lies on the system stack (0x586930a4), which the savestate in the middle of a call does not put back: the port enters with pos = size, where retail's run left it, and copies nothing. The hybrid is SAME"},
   "nnk_vfs_init": {"va": "0x516850", "args": [], "call": "Y_RET(nnk_vfs *, nnk_vfs_init((nnk_vfs *)(uintptr_t)0x601da8u))"},
   "nnk_file_clear": {"va": "0x517290", "args": ["eax"]},
   "nnk_decrypt": {"va": "0x5237c0", "args": ["ecx", "eax", "esi"]}

@@ -203,7 +203,7 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - `SteamAPI_RunCallbacks` is no import of the exe (`iat:` → `FATAL bind`, every run dead at frame 0): a pointer in .data, 0x59276c, as Galaxy's getter 0x592740.
 - Code behind an ini key no scenario sets: a scenario of your own (`tests/scenarios-ysf/tmp-NAME`, never committed) = another's `trace.jsonl` + a line
   `{"ini": {"game": {"KEY": "value"}}}`, its `expected.json` copied. A text file of the game serves as `TextFilter_Dictionary` (`xrelease/music/bgmdef.txt`: forward slashes; the
-  first character is lost on the way, the cause not looked into).
+  value goes in quotes: `gini_get_str` 0x50bde0 drops the first character unseen, as in Ys VI; without quotes a letter is lost).
 - **The effects**: GoEffect is 0x1D8 bytes (`rfx.h`): the id at +0x198 is a word, the mode +0x19A, from +0x19C on Ys VI's + 4. A particle definition is 0x924 bytes (Ys VI 0x91C): the child's id
   +2 a word, the count +4, the speed +0xC, **everything from Ys VI's +0x20 on 8 bytes later** (`geffect.c` `DO()`); templates (0xF0) and GoParticle's system as in Ys VI. 0x40dae0 and Ys VI's
   `particle_step` (0x42a760) are about the same size: look at them side by side before writing anew.
@@ -215,6 +215,11 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - A maker inlined with `[+0x19B] = 2, [+0x196] = 0xFF`, then 0x411890, 0x4117d0, 0x42ba40 and the rush's - 5 is `fx_spawn` inlined: call it, no code of its own.
 - The scripts' arguments start at variable 0x200 (Ys VI 0x180). The matcher's `emotion_ctor` (0x4b2b70) is GoLocusSword's constructor: read the class number `gobase_init` gets.
 - `tools/job ls` lists every agent's jobs: give yours a `--label`.
+- A particle definition below +0x20: Ys VI's +4 .. +0x11 lie 4 bytes further on, +0x12 / +0x13 6, from +0x14 on 8 (`gparticle.c` `DO`). `IMGTEX_ACTOR` is 424.
+- A shadow divergence of code that runs in the window procedure (focus, device reset): its locals are on the system stack (0x5801.... - 0x586f....), which the
+  savestate does not restore: the port sees what retail's run left there (`nnk.json`, `nnk_read`). Log the arguments at the port's entry (`rh_log`) before looking for a cause.
+- `near` / `far` as names are macros of `windef.h`; `src/ysf/ini.h` hides `src/ini.h` from the files beside it (`"../ini.h"`).
+- A retail variable that keeps an address of its own frame (`yengine_config`: no GamePadID): the row passes `f->in.esp`, a ported caller computes it (`yapp_init`).
 
 ## 8. Not yours
 
