@@ -1,8 +1,8 @@
 {
  "title": "the frame pump, the message pump, the device's reset, the window and its procedure",
- "sources": ["gapp", "gwndproc", "gaim", "gxxnew", "gxx17", "ysf/frame", "ysf/bootwin"],
+ "sources": ["gapp", "gwndproc", "gaim", "gxxnew", "gxx17", "ysf/frame"],
  "needs": ["gdevice", "gboot", "gframe", "ginifile", "gobj", "rinput", "rflush"],
- "headers": ["gaim.h", "gxxnew.h", "gxx17.h", "gapp.h", "gwndproc.h", "gshot.h", "gboot.h", "ginifile.h", "ysf/audio.h", "ysf/frame.h", "ysf/bootwin.h"],
+ "headers": ["gaim.h", "gxxnew.h", "gxx17.h", "gapp.h", "gwndproc.h", "gshot.h", "gboot.h", "ginifile.h", "ysf/audio.h", "ysf/frame.h"],
  "functions": {
   "aim_turn": {"va": "0x40a9b0", "args": ["s0", "ecx", "s1", "eax", "s2"]},
   "mat_aim": {"va": "0x40ac60", "args": ["esi", "ecx", "edi", "eax"], "ret": "void"},
@@ -88,9 +88,6 @@
   "g_gapp.hinst": "0x593484",
   "g_gapp.hwnd": "0x593488",
   "g_gapp.proc": "0x409230",
-  "g_ybootwin.sstp_addr": "0x593270",
-  "g_ybootwin.open_mutex": "iat:OpenMutexA",
-  "g_ybootwin.close": "iat:CloseHandle",
   "g_yframe.yield": "0x5b67c7",
   "g_yframe.windowed": "0x593376",
   "g_yframe.mode": "0x5b67c4",

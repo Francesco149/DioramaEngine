@@ -67,6 +67,10 @@ typedef struct nnk_file {
 } nnk_file;
 
 /* retail globals, behind pointers so tools/rhost can bind them to retail's */
+#ifdef DE_GAME_YSF
+nnk_vfs *nnk_vfs_init(nnk_vfs *v);        /* YSF_00516850 (a static initializer) */
+void nnk_file_clear(uint32_t *f);         /* YSF_00517290 */
+#endif
 extern nnk_vfs **g_nnk;                 /* DAT_005db118 the mounted VFS (nnk_open / nnk_read) */
 extern uint32_t *g_nnk_read_since_yield; /* DAT_005db110 bytes read since the last yield (quirk #3) */
 

@@ -39,6 +39,7 @@ static inline long double u2ld(uint32_t u)
     return v;
 }
 
+#ifndef DE_GAME_YSF
 #define IMGTEX_BOLT 26                    /* .data 0x5780c8: the bolts' */
 #define DEV (g_rd->dev)
 
@@ -60,7 +61,8 @@ static gxx *xx_alloc(void)
     return o ? xx_new(o) : 0;
 }
 
-/* FUN_004c6fd0 (cdecl; AL): the ray from `from` along the unit `dir` against the sphere (c, r) — v = c − from, t = dir · v,
+#endif
+/* FUN_004c6fd0 / YSF_0050a1a0 (cdecl; AL): the ray from `from` along the unit `dir` against the sphere (c, r) — v = c − from, t = dir · v,
  * L = |v|² (each stored), r² stored over r: behind (t < 0) and outside (L > r²): 0; the squared miss h = L − t² past r²: 0
  * (NaN goes on); else out (when given) = from + dir × k, k = t − √(r² − h) from outside (r² < L), s + t from inside (or NaN)
  * — the root the table one (0x402460); 1 */
@@ -87,6 +89,7 @@ uint8_t ray_sphere(float *out, const float *from, const float *dir, const float 
     out[2] = xf32((long double)from[2] + q2);
     return 1;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004aec40 (thiscall: sub 11's fixed aim each whole sub-step of its 19): every live actor (the pool's list and count
  * taken once; flags 0x88 both set, hp ≥ 1 — NaN too) the ray from the point along the aim hits within its volume's radius
@@ -585,3 +588,4 @@ void xx_bolt_draw(drawrec *r, gxx *x)
     rs_set_indices_2();
     IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, prims);
 }
+#endif

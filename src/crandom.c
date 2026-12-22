@@ -84,3 +84,12 @@ float random_range(float a, float b)
     const float p = cr_f32(r * d);
     return cr_f32((long double)a + p);
 }
+
+#ifdef DE_GAME_YSF
+/* YSF_00405930 */
+float random_scaled(float a)
+{
+    const float r = random_f();
+    return cr_f32((long double)r * a);
+}
+#endif

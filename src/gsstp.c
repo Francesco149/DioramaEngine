@@ -4,6 +4,9 @@
 #include <string.h>
 #include "crt_stdio.h"
 
+#ifdef DE_GAME_YSF                        /* Felghana: the crash reporter alone */
+gsstp_calls g_gsstp_calls;
+#else
 static uint32_t s_sstp_port;
 static char s_sstp_addr[12];
 gsstp_refs g_gsstp = { &s_sstp_port, s_sstp_addr };
@@ -13,8 +16,10 @@ gsstp_calls g_gsstp_calls = { OpenMutexA, CloseHandle, FindWindowA, CreateProces
                               SetForegroundWindow,
                               WSAStartup, WSACleanup, socket, inet_addr, gethostbyname, htons, connect, send, recv, shutdown,
                               closesocket };
+#endif
 #define C g_gsstp_calls
 
+#ifndef DE_GAME_YSF
 /* FUN_004ba200: OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "sakura") (.rdata 0x5353c4), else "ssp" (0x5353c0); one found: closed,
  * 1; neither: 0 */
 int32_t sstp_running(void)
@@ -40,7 +45,8 @@ uint32_t sstp_addr(void)
     return r;
 }
 
-/* FUN_004c7370: `w` to the front past the foreground lock — the foreground window's thread and w's attached (TRUE), the
+#endif
+/* FUN_004c7370 / YSF_0050a5c0: `w` to the front past the foreground lock — the foreground window's thread and w's attached (TRUE), the
  * lock timeout read (SPI 0x2000) and set to 0 (0x2001), SetForegroundWindow, the timeout put back, detached */
 void window_force_front(HWND w)
 {
@@ -89,6 +95,7 @@ uint8_t crash_report(const char *text)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* the local address .rdata 0x52c4f0 ("127.0.0.1", also 0x406150's), "localhost" 0x5353b0, "" 0x52c549 */
 static const char s_local[] = "127.0.0.1";
 
@@ -171,3 +178,4 @@ int32_t sstp_send(const char *text)
     C.ws_cleanup();                                                       /* 0x4ba605 */
     return r;
 }
+#endif

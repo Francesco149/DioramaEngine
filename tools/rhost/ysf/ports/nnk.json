@@ -15,6 +15,8 @@
   "nnk_collapse": {"va": "0x5170e0", "args": ["edx", "edi"], "ret": "void"},
   "nnk_find": {"va": "0x517160", "args": ["s0", "s1"], "pops": 8},
   "nnk_read": {"va": "0x5172a0", "args": ["s0", "s1", "eax", "s2"], "pops": 12},
+  "nnk_vfs_init": {"va": "0x516850", "args": [], "call": "Y_RET(nnk_vfs *, nnk_vfs_init((nnk_vfs *)(uintptr_t)0x601da8u))"},
+  "nnk_file_clear": {"va": "0x517290", "args": ["eax"]},
   "nnk_decrypt": {"va": "0x5237c0", "args": ["ecx", "eax", "esi"]}
  },
  "binds": {

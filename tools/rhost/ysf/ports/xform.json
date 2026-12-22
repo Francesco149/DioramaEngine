@@ -4,6 +4,8 @@
  "needs": ["ysf/later"],
  "headers": ["rxform.h", "rscene.h", "rview.h", "rflush.h", "rmesh.h", "rsprite.h", "gdevice.h", "ysf/xform.h"],
  "functions": {
+  "view_defaults": {"va": "0x509190", "args": [], "ret": "void"},
+  "xf_in_depth": {"va": "0x509e20", "args": ["ecx"]},
   "view_vp_matrix": {"va": "0x509710", "args": [], "ret": "void"},
   "rs_clear": {"va": "0x5141a0", "args": [], "nstk": 1, "call": "Y_RET(int32_t, rs_clear(f->a[0], 0xff000000u, 0))"},
   "rs_lights_upload": {"va": "0x51a6a0", "args": []},

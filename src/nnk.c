@@ -345,3 +345,23 @@ int32_t nnk_read(nnk_file *f, void *buf, uint32_t n, int32_t *got)
     }
     return r;
 }
+
+#ifdef DE_GAME_YSF
+/* YSF_00516850 (over the one block 0x601da8; EAX it): no archive, the overlay slots empty */
+nnk_vfs *nnk_vfs_init(nnk_vfs *v)
+{
+    for (int i = 0; i < NNK_MAX_SLOTS; i++) {
+        memset(&v->slot[i], 0, sizeof v->slot[i]);
+        memset(&v->slot[i], 0xff, 4);
+    }
+    v->tab = NULL;
+    v->names = NULL;
+    v->count = v->names_size = 0;
+    v->nslots = 0;
+    v->unk_1a8[0] = v->unk_1a8[1] = 0;
+    return v;
+}
+
+/* YSF_00517290 (EAX): a file's handle: none */
+void nnk_file_clear(uint32_t *f) { *f = 0; }
+#endif

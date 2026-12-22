@@ -180,7 +180,7 @@ static void rt_last_error(char *s, size_t n)
 #endif
 }
 
-/* FUN_004c3f70 (cdecl): see rterror.h. Its two 768-byte buffers: s "unknown code." then zeros; the named codes E_FAIL,
+/* FUN_004c3f70 / YSF_00507b10 (cdecl; Felghana: no last_error): see rterror.h. Its two 768-byte buffers: s "unknown code." then zeros; the named codes E_FAIL,
  * E_NOINTERFACE, E_ACCESSDENIED, E_OUTOFMEMORY first copy a phrase ("Failed." …) that the table search's s[0] = 0 then
  * overwrites (every code but 0, a last error or a 0x80FF00xx: s emptied, then the table's name when found). A 0x80FF0011 ..
  * 0x80FF0020 code reads past the 16 texts in retail (the floats after them as pointers): "" here. The end found by _mbschr */
@@ -218,14 +218,14 @@ char *rt_format(char *out, uint32_t n, int32_t code, const char *what, int32_t l
     return ini_strncpy_mb(out, t, (int)n);
 }
 
-/* FUN_004c4420 (thiscall, retn 0Ch): RuntimeError's constructor — its text (0x4c42b0: file, line, msg, no extra); EAX obj */
+/* FUN_004c4420 / YSF_00507f60 (thiscall, retn 0Ch): RuntimeError's constructor — its text (0x4c42b0: file, line, msg, no extra); EAX obj */
 char *rt_error(char *obj, int32_t line, const char *file, const char *msg)
 {
     rt_error_text(obj, file, (uint32_t)line, msg, 0);
     return obj;
 }
 
-/* FUN_004c42b0 (thiscall, retn 10h): see rterror.h — each part sprintf'd into a 500-byte buffer and appended (obj 512 bytes;
+/* FUN_004c42b0 / YSF_00507e40 (thiscall, retn 10h; Felghana: no extra): see rterror.h — each part sprintf'd into a 500-byte buffer and appended (obj 512 bytes;
  * the file copied into 264 bytes, its base after the last '\\' by _mbsrchr) */
 void rt_error_text(char *obj, const char *file, uint32_t line, const char *msg, const char *extra)
 {

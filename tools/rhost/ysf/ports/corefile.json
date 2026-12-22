@@ -2,8 +2,11 @@
  "title": "core strings, the unpacker (core/unpack.cpp)",
  "sources": ["strutil", "unpack", "ini", "ysf/corefile"],
  "needs": ["gscr_scene", "system", "rterror"],
- "headers": ["strutil.h", "unpack.h", "ini.h", "system.h", "gscr_scene.h", "ysf/corefile.h"],
+ "headers": ["strutil.h", "unpack.h", "ini.h", "system.h", "rterror.h", "gscr_scene.h", "ysf/corefile.h"],
  "functions": {
+  "rt_format": {"va": "0x507b10", "args": ["s0", "s1", "ecx", "edx"], "call": "Y_RET(char *, rt_format((char *)f->a[0], f->a[1], (int32_t)f->in.ecx, (const char *)f->in.edx, 0))"},
+  "rt_error_text": {"va": "0x507e40", "args": ["s0", "s1", "s2", "s3"], "pops": 16, "call": "rt_error_text((char *)f->a[0], (const char *)f->a[1], f->a[2], (const char *)f->a[3], 0)"},
+  "rt_error": {"va": "0x507f60", "args": ["esi", "ecx", "s0", "eax"], "pops": 4},
   "ini_strncpy_mb": {"va": "0x508410", "args": ["eax", "ecx", "s0"], "ret": "void"},
   "str_prefix_nocase": {"va": "0x508470", "args": ["eax", "edx"], "pure": true},
   "str_hexdigit": {"va": "0x5084c0", "args": ["eax"], "pure": true},

@@ -183,7 +183,8 @@ gboot_calls g_gboot_calls = {
 
 /* ================= app_init 0x40a320's ================= */
 
-/* FUN_00406270: every argument from argv[1] on must be "-R<state>" or "/R<state>" (the R case-insensitive, 0x4c3560;
+#endif
+/* FUN_00406270 / YSF_00405a50: every argument from argv[1] on must be "-R<state>" or "/R<state>" (the R case-insensitive, 0x4c3560;
  * 0x406210 takes what follows); anything else — or a negative state result after the last — throws RuntimeError("Wha? ->
  * " + argv[1], bounded 300: always the FIRST argument, whichever failed) with line 0 and no file. argc / argv are re-read
  * each pass */
@@ -210,7 +211,7 @@ bad:;
                                                                                  * _CxxThrowException (RuntimeError) */
 }
 
-/* FUN_00406840: on NT 6.0 and later the process's IME disabled (ImmDisableIME(0)). The version block's other fields are
+/* FUN_00406840 / YSF_00405d60: on NT 6.0 and later the process's IME disabled (ImmDisableIME(0)). The version block's other fields are
  * read even when GetVersionExA fails (retail: stale stack; here zero) */
 void ime_disable(void)
 {
@@ -220,7 +221,7 @@ void ime_disable(void)
     if (vi.dwPlatformId == 2 && vi.dwMajorVersion >= 6) g_gboot_calls.ime_disable(0);
 }
 
-/* FUN_004067b0: before NT 6.0 only — restore: the saved context put back (when there is one); else the window's context
+/* FUN_004067b0 / YSF_00405cd0: before NT 6.0 only — restore: the saved context put back (when there is one); else the window's context
  * detached and saved (0x56eec8) */
 void ime_attach(HWND hwnd, uint8_t restore)
 {
@@ -235,6 +236,7 @@ void ime_attach(HWND hwnd, uint8_t restore)
     *g_gboot.himc = g_gboot_calls.ime_detach(hwnd, NULL);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00407c70 (IniVersion 259 only): [game] — the title's picks, the clear flag (raised by the Steam / Galaxy achievements:
  * Nightmare cleared → 3, Napishtim beaten or Catastrophe cleared → at least 1), the player's name split into first / last at
  * a space or the AlternateNameSeparator (the default and the two Adol spellings reset it to "Adol Christin" and " "), the text
@@ -360,9 +362,7 @@ void cursor_scale(rcursor *o, HWND hwnd)
 #endif
 }
 
-#ifndef DE_GAME_YSF
-
-/* FUN_004c76e0: the current directory ← the exe's directory (_pgmptr up to its last '\\'; none: unchanged) */
+/* FUN_004c76e0 / YSF_0050a640: the current directory ← the exe's directory (_pgmptr up to its last '\\'; none: unchanged) */
 void exe_dir_cwd(void)
 {
     char path[260];
@@ -373,7 +373,7 @@ void exe_dir_cwd(void)
     g_gboot_calls.exe_dir_set(path);
 }
 
-#else
+#ifdef DE_GAME_YSF
 #include "ysf/sysboot.h"
 gboot_refs g_gboot;
 gboot_calls g_gboot_calls = {             /* Felghana: the COM calls; the registry binds the rest */
@@ -815,12 +815,13 @@ int32_t renderer_init(const uint32_t *layers)
     return 0;
 }
 
+#endif
 static void mat_ident(D3DMATRIX *m)
 {
     for (int i = 0; i < 16; i++) (&m->_11)[i] = (i % 5 == 0) ? 1.0f : 0.0f;
 }
 
-/* FUN_004c5850: the camera's defaults — proj, view, viewproj, billboard, yaw_rot, m940, proj2, viewproj2 and their
+/* FUN_004c5850 / YSF_00509190: the camera's defaults — proj, view, viewproj, billboard, yaw_rot, m940, proj2, viewproj2 and their
  * transposes proj2_t / viewproj2_t identity (proj_t / view_t / viewproj_t / view_inv / m840 / m880 untouched), dir (0, 0,
  * 1), up (0, 1, 0), unk_a8c (1, 0, 0), eye (0, 0, 1), at 0, yaw 0, unk_664 1, aspect 4:3 (unless StretchAspect is off: the
  * backbuffer's, fdiv of the unsigned sizes), fovy 0.2π, unk_668, the viewport at the backbuffer, depth 0..1, clip 1..500
@@ -828,6 +829,11 @@ static void mat_ident(D3DMATRIX *m)
 int32_t view_defaults(void)
 {
     rview *v = g_view;
+#ifdef DE_GAME_YSF
+    rview_lens *const l = g_lens;
+#else
+    rview *const l = v;
+#endif
     D3DMATRIX *const ids[10] = { &v->proj, &v->view, &v->viewproj, &v->billboard, &v->yaw_rot, &v->m940, &v->proj2,
                                  &v->viewproj2, &v->proj2_t, &v->viewproj2_t };
     for (int i = 0; i < 10; i++) mat_ident(ids[i]);
@@ -836,31 +842,29 @@ int32_t view_defaults(void)
     v->unk_a8c[0] = 1.0f; v->unk_a8c[1] = 0.0f; v->unk_a8c[2] = 0.0f;
     v->eye[0] = 0.0f; v->eye[1] = 0.0f; v->eye[2] = 1.0f;
     v->at[0] = 0.0f; v->at[1] = 0.0f; v->at[2] = 0.0f;
-    v->yaw = 0.0f;
-    v->unk_664 = 1.0f;
-    v->aspect = fbits(0x3faaaaabu);                                             /* .rdata 0x53737c 1.3333334 */
+    l->yaw = 0.0f;
+    l->unk_664 = 1.0f;
+    l->aspect = fbits(0x3faaaaabu);                                             /* .rdata 0x53737c 1.3333334 */
     const uint32_t bw = g_rd->pp.BackBufferWidth, bh = g_rd->pp.BackBufferHeight;
-    if (rd_stretch_off()) v->aspect = f32((long double)bw / (long double)bh);   /* 0x4c5d06 (direct; depth 0x10) */
-    v->fovy = fbits(0x3f20d97cu);                                               /* .rdata 0x537378 0.62831855 */
-    v->vp.X = 0;
-    v->vp.Y = 0;
-    v->unk_668 = fbits(0x3efa3923u);                                            /* .rdata 0x537374 0.48871717 */
-    v->vp.Width = bw;
-    v->vp.Height = bh;
-    v->znear = 1.0f;
-    v->zfar = 500.0f;                                                           /* .rdata 0x530590 */
-    v->range = 499.0f;                                                          /* .rdata 0x537370 */
-    v->znear2 = fbits(0x3f80a3d7u);                                             /* .rdata 0x53736c 1.005 */
-    v->zfar2 = fbits(0x43fa01ecu);                                              /* .rdata 0x537368 500.01501 */
-    v->vp.MinZ = 0.0f;
-    v->vp.MaxZ = 1.0f;
+    if (rd_stretch_off()) l->aspect = f32((long double)bw / (long double)bh);   /* 0x4c5d06 (direct; depth 0x10) */
+    l->fovy = fbits(0x3f20d97cu);                                               /* .rdata 0x537378 0.62831855 */
+    l->vp.X = 0;
+    l->vp.Y = 0;
+    l->unk_668 = fbits(0x3efa3923u);                                            /* .rdata 0x537374 0.48871717 */
+    l->vp.Width = bw;
+    l->vp.Height = bh;
+    l->znear = 1.0f;
+    l->zfar = 500.0f;                                                           /* .rdata 0x530590 */
+    l->range = 499.0f;                                                          /* .rdata 0x537370 */
+    l->znear2 = fbits(0x3f80a3d7u);                                             /* .rdata 0x53736c 1.005 */
+    RV_ZFAR2(l) = fbits(0x43fa01ecu);                                              /* .rdata 0x537368 500.01501 */
+    l->vp.MinZ = 0.0f;
+    l->vp.MaxZ = 1.0f;
     return g_gboot_calls.view_vp();                                             /* 0x4c5dc0 (jmp) */
 }
 
 /* FUN_004d6fd0 */
 uint8_t rd_stretch_off(void) { return g_rd->cfg.stretch_aspect == 0; }
-
-#endif
 
 /* FUN_004ec970 / YSF_00527cf0 (EAX w, ECX h; n 0x100): the glyph cache — slot w × h, n slots: the pool (new[] w·h·n, zeroed), the records (new[] 52·n, 0xFFFFFFFF
  * on overflow) each free with its slot; need −1. EAX 0 */

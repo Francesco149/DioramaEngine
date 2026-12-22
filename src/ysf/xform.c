@@ -3,6 +3,11 @@
 #include <string.h>
 #include "ysf/xform.h"
 #include "drawlist.h"
+#include "crandom.h"
+#include "crt.h"
+#include "gactmove.h"
+#include "rgoxx.h"
+#include "rtext.h"
 #include "gdevice.h"
 #include "rdevice.h"
 #include "retail_data.h"
@@ -122,4 +127,33 @@ void xf_lists_free(void)
         g_sys.delete_arr(g_drawlayers[i].base);
         g_drawlayers[i].base = NULL;
     }
+}
+
+/* YSF_00509e20 (ECX; AL): a point through viewproj x m840 between the viewport's MinZ and MaxZ; 0 behind the eye */
+uint8_t xf_in_depth(const float *p)
+{
+    const D3DMATRIX *m = &g_view->m880;
+    const float w = f32(((long double)p[0] * m->_14 + (long double)m->_24 * p[1]) + (long double)m->_34 * p[2] + m->_44);
+    if (!(w > 0.0f)) return 0;
+    const float n = f32(((long double)p[0] * m->_13 + (long double)m->_23 * p[1]) + (long double)m->_33 * p[2] + m->_43);
+    const float z = f32((long double)n / w);
+    return g_lens->vp.MinZ <= z && g_lens->vp.MaxZ >= z;
+}
+
+/* YSF_0050a3c0 (EAX the axis, stack): a random direction about the axis, the radius the chord of ang */
+void xf_cone_dir(const float *axis, float *out, float ang)
+{
+    const int32_t ai = crt_ftol((long double)ang * 0x1.45f306p+5);      /* .rdata 0x562e40 */
+    const float a = f32(1.0L - g_cos256[ai & 0xff]);
+    const float b = f32(0.0L - g_cos256[(ai - 64) & 0xff]);
+    float r = f32((long double)b * b + (long double)a * a);
+    r = actor_sqrt(&r);
+    const uint32_t i = random_u32() >> 24, j = (i - 64) & 0xff;
+    const float q = f32((long double)g_cos256[j] * r);
+    float v[3];
+    v[2] = f32((long double)g_cos256[i] * q + axis[2]);
+    v[1] = f32((long double)q * g_cos256[j] + axis[1]);
+    const float x = f32((long double)r * g_cos256[i]);
+    v[0] = f32((long double)x + axis[0]);
+    vec3_normalize(out, v);
 }

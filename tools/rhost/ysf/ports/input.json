@@ -47,6 +47,7 @@
   "mem_trim": {"va": "0x50fde0", "args": []}
  },
  "binds": {
+  "g_ysys_calls.view_defaults": "port:view_defaults",
   "g_rinput.idx": "0x5b6498",
   "g_rinput.slots": "0x5b6430",
   "g_rinput.dev": "0x5b64a0",
@@ -177,7 +178,6 @@
  },
  "needs": ["rgoxx"],
  "gates": {
-  "g_ysys_calls.view_defaults": {"site": "0x50fb9a", "in": "0x50f880", "off": "0x1c", "to": "0x509190", "args": []}
  },
  "tables": {
   "0x538c28": ["0x560a40", "0x8"],
