@@ -9,6 +9,10 @@
   farm.py batch DIR [-j N] [--limit S] [--exe PATH] [--fetch GLOB,..]
                                          DIR = a batch directory (one directory per run, each with argv.json = rhost's arguments): run
                                          all of it, results into DIR (rhost.log, stdout.txt, stderr.txt + the --fetch globs)
+  farm.py scen NAMES|RE [--hybrid|--standalone] [--extra ARGS] [-j N] [--fetch GLOB,..] [--exe PATH] [--compare]
+                                         Ys VI scenarios headless (tests/scenarios; a regular expression when no name matches): prints each
+                                         run's end; --hybrid = every port function replaces retail; --compare = pure AND hybrid (or
+                                         standalone), end states compared with each other (the farm's own truth)
   farm.py sh CMD..                       a shell command on the host with the wine environment
   farm.py gc [--hours H]                 delete run directories older than H (default 12) hours there
 
@@ -129,6 +133,49 @@ def batch(a):
     run_batch(a.dir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g])
 
 
+def scen(a):
+    import re
+    sys.path.insert(0, os.path.join(ROOT, "tools", "rhost"))
+    import rhost
+    known = rhost.all_scenarios()
+    names = [n for x in a.names for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
+    if not names:
+        sys.exit("farm: no such scenario")
+    runs = rhost.resolve_runs(names)
+    hooks = ",".join("replace:" + h for h in rhost.standalone_hooks())
+    modes = [("pure", None)] if not (a.hybrid or a.standalone) else [("standalone" if a.standalone else "hybrid", hooks)]
+    if a.compare and modes[0][0] != "pure":
+        modes.insert(0, ("pure", None))
+    ends, bad = {}, 0
+    for mode, hook in modes:
+        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=("--headless " + (a.extra or "")).strip(),
+                                standalone=mode == "standalone", funcs_file=rhost.write_funcs(None) if mode == "standalone" else None)
+        _, bdir = rhost.make_batch(ns, runs, "farm-" + mode)
+        out = run_batch(bdir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g] + (["state_*.rhs"] if a.dump_at else []), quiet=True)
+        cur = None
+        for l in out.splitlines():
+            if l.startswith("=== "):
+                cur = l.split()[1]
+            elif l.startswith("RESULT "):
+                ends.setdefault(cur, {})[mode] = dict(kv.split("=", 1) for kv in l.split()[1:] if "=" in kv)
+            elif cur:
+                print(f"  {cur} {mode}: {l}")
+        print(f"[{mode}: {bdir}]")
+    for n in names:
+        e = ends.get(n, {})
+        for mode, _ in modes:
+            r = e.get(mode, {})
+            print(f"{n:28s} {mode:10s} {r.get('status', 'NO RESULT'):5s} f={r.get('frame')} mt={r.get('mt')} sem={r.get('state_sem')} d3d={r.get('d3d')} {r.get('fps')}fps")
+            bad += r.get("status") not in ("ok", "exit")
+        if len(modes) == 2:
+            k = ("frame", "mt", "rng", "state_sem", "d3d")
+            same = all(e.get("pure", {}).get(x) == e.get(modes[1][0], {}).get(x) for x in k)
+            print(f"{n:28s} {'SAME' if same else 'DIFFERENT'}")
+            bad += not same
+    print(f"FARM {'PASS' if not bad else 'FAIL'}: {len(names)} scenario(s)")
+    sys.exit(1 if bad else 0)
+
+
 def sh_(a):
     sys.exit(ssh(f"bash {R}/remote.sh env bash -c {shlex.quote(' '.join(a.cmd))}").returncode)
 
@@ -147,6 +194,9 @@ def main():
     p = s.add_parser("build"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=build)
     p = s.add_parser("batch"); p.add_argument("dir"); p.add_argument("-j", type=int, default=6); p.add_argument("--limit", type=int, default=3600)
     p.add_argument("--exe"); p.add_argument("--fetch"); p.set_defaults(f=batch)
+    p = s.add_parser("scen"); p.add_argument("names", nargs="+"); p.add_argument("--hybrid", action="store_true"); p.add_argument("--standalone", action="store_true")
+    p.add_argument("--compare", action="store_true"); p.add_argument("--extra"); p.add_argument("-j", type=int, default=6); p.add_argument("--fetch")
+    p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at"); p.set_defaults(f=scen)
     p = s.add_parser("sh"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=sh_)
     p = s.add_parser("gc"); p.add_argument("--hours", type=int, default=12); p.set_defaults(f=gc)
     a = ap.parse_args()

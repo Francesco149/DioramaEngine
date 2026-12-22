@@ -29,7 +29,8 @@ run1() {   # RUNDIR LIMIT
     ( cd "$r" && exec timeout -k 10 "$lim" wine "${args[@]}" > stdout.txt 2> stderr.txt ); rc=$?
     exec {fd}>&-
     echo "=== $(basename "$r") rc=$rc $(( $(date +%s) - t0 ))s"
-    grep -aE '^(RESULT|.*FATAL|.*DIVERGE|hook-result|STATE-MISMATCH|.*STALL|SNAP-TEST)' "$r/rhost.log" 2>/dev/null | head -${DE_FARM_LINES:-12}
+    grep -aE 'FATAL|DIVERGE|diverged=[1-9]|^STATE-MISMATCH|^STANDALONE-HIT|STALL|SNAP-TEST' "$r/rhost.log" 2>/dev/null | head -${DE_FARM_LINES:-8}
+    grep -aE '^RESULT' "$r/rhost.log" 2>/dev/null | tail -1
 }
 case "$1" in
 env) shift; display; prefix; exec "$@" ;;
