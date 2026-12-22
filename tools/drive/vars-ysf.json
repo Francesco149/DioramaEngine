@@ -105,19 +105,23 @@
  },
  "foes": {
   "expr": "count(0, (u32(o+0xa0) & 0x38) != 0 and f32(o+0xd8) > 0)",
-  "note": "live hostile actors (volume flags & 0x38, HP +0xD8 > 0)"
+  "note": "live hostile actors (volume flags & 0x38, HP +0xD8 > 0)",
+  "validated": "leg02"
  },
  "foes_hp": {
   "expr": "total(0, max(f32(o+0xd8), 0), (u32(o+0xa0) & 0x38) != 0)",
-  "note": "their HP together"
+  "note": "their HP together",
+  "validated": "leg02"
  },
  "foe": {
   "expr": "nearest(0, (u32(o+0xa0) & 0x38) != 0 and f32(o+0xd8) > 0)",
-  "note": "the nearest live hostile actor's address (0 none)"
+  "note": "the nearest live hostile actor's address (0 none)",
+  "validated": "leg02"
  },
  "pmot": {
   "expr": "s32(player+0x928)",
-  "note": "the player's motion id (<- +0x8e8): 0 walk, 1 run, 2 idle, 3 jump, 256.. sword"
+  "note": "the player's motion id (<- +0x8e8): 0 walk, 1 run, 2 idle, 3 jump, 256.. sword",
+  "validated": "leg02"
  },
  "pstr": {
   "expr": "f32(0x5c438c)",
@@ -158,6 +162,28 @@
  },
  "item": {
   "expr": "0x5c5490",
-  "note": "item counts s32[id]: s32(item + 4*id); <- 0x579ac8. (0x5c5690 = [128] is Raval)"
+  "note": "item counts s32[id]: s32(item + 4*id); <- 0x579ac8. (0x5c5690 = [128] is Raval)",
+  "validated": "leg02: 40 Storehouse Key, 45 Map, 72 Ignis, 0/6/12 the starting set; names 0x5c8a08 + 184·id"
+ },
+ "mp": {
+  "expr": "f32(0x5c4388)",
+  "status": true,
+  "validated": "leg02: 3000 → 2700 on a fireball",
+  "note": "magic gauge; max 0x5c4384"
+ },
+ "bracelet": {
+  "expr": "s32(0x5c4330)",
+  "status": true,
+  "validated": "leg02: -1 → 72 (Ignis) on the `d` key",
+  "note": "worn bracelet's item id"
+ },
+ "boost": {
+  "expr": "f32(0x5c5d18)",
+  "note": "UNCONFIRMED: rises 1 a frame; the Boost gauge?"
+ },
+ "boss_flagoff": {
+  "expr": "foe != 0 and (u32(foe+0xa0) & 0x80) == 0",
+  "validated": "leg02: Dularn's shield",
+  "note": "the nearest foe's volume is off: Dularn's window"
  }
 }
