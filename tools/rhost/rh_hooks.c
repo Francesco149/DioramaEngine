@@ -128,32 +128,7 @@
 #include "rh_gb8u_rows.h"
 #include "rh_gb8s_rows.h"
 
-typedef struct hframe hframe;
-typedef struct {
-    const char *name; uint32_t va;
-    uint8_t pops;                        /* bytes the retail function pops on return (thiscall/stdcall args) */
-    void (*pre)(hframe *);               /* shadow: before retail runs (snapshots) */
-    void (*post)(hframe *);              /* shadow: after — the port on the pre-state, compare */
-    void (*rep)(hframe *);               /* replace: the port instead of retail (NULL: shadow only) */
-    uint8_t fret;                        /* returns a double in st0 (rows: `.fret = 1`) */
-    uint8_t entry;                       /* reached through pointers (a render task): replace also jmps from the entry */
-    uint8_t tail;                        /* reached by tail calls (`jmp va`): those redirected too (shadow and replace) */
-    int mode;                            /* 0 off, 1 shadow, 2 replace */
-    uint32_t every;
-    long calls, compared, diverge, skipped; char first[256];
-} hook_t;
-struct hframe {
-    hook_t *h;
-    uint32_t esp, ret;                   /* ESP at entry (→ the return address), the return address */
-    uint32_t eax, ecx, edx;              /* registers at entry (thiscall: ecx = this) */
-    uint32_t a[16];                      /* stack arguments at entry (callees may overwrite their own) */
-    uint32_t r_eax, r_edx;               /* the results */
-    double r_st0;                        /* … and st0 (fret hooks) */
-    int cmp;                             /* this call is compared */
-    void *buf; size_t n; uint32_t aux[8];   /* per-hook scratch (pre → post) */
-};
-
-static hook_t H[];
+#include "rh_tramp.inc"
 enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_MEASURE, H_PACER_SUBSTEP, H_PACER_INIT, H_INI_INT, H_INI_FLOAT, H_INI_STR,
        H_RND_INIT, H_RND_RELOAD, H_RND_U32, H_RND_U15, H_RND_DISCARD,
        H_DRAW_ALLOC, H_DRAW_ALLOC_N, H_DRAW_SORT_DEPTH, H_DRAW_SORT_BATCH,
@@ -270,143 +245,6 @@ enum { H_NNK_HASH, H_NNK_DECRYPT, H_NNK_FIND, H_NNK_OPEN, H_NNK_READ, H_PACER_ME
        H_ANIM_COPY, H_ANIM_PTS, H_ANIM_PTS_OUT, H_MESH_DRAW, H_LISTENER, H_GL_UPDATE, H_GL_KEY, H_GL_SPARK, H_GL_CHORD, H_GL_AIM, H_GL_GROUND, H_GL_RANK, H_SVM_RUN, H_X3_HOMING, H_X3_SPRITE, H_X3_GLOW, H_X3_BLOW, H_X3_WADE, H_X3_SHADE, H_X3_SHADEDRAW, H_X3_GLOB, H_X3_RIPPLES, H_X3_OWNER, H_X17_PROJ, H_SA_LOOKOBJ, H_SA_LOOKAT, H_SA_LOOKYAW, H_SA_HEADING, H_SA_HEADTO, H_SA_PLACE, H_SA_SHADOW, H_SA_WALK, H_SA_WALK3, H_SA_ALIVE, H_SA_EXITS, H_SA_MOTION, H_SA_EMOTION, H_SA_STEPS, H_SA_NOHIT, H_SA_WANDER, H_SA_SOLID, H_SA_SHOT, H_SA_FADE, H_SA_U394, H_SA_TINT, H_SA_NEW, H_SA_NEAR, H_SA_NEARCYL, H_SA_EFFECT, H_SA_SE, H_PL_AURASOFF, H_PL_REVIVEALL, H_STATS_TINT, H_EMO_NEW, H_EMO_CTOR, H_EMO_EXPIRE, H_EMO_SET, H_EMO_DELETE, H_SM_COLLIDES, H_SM_ANIM, H_SM_NODEFX, H_ANIM_SEEK, H_SX_FADEOUT, H_SX_COLORS, H_SX_FADESPD, H_SX_PICTURE, H_PIC_SETUP, H_IMG_KIND, H_IMG_V2, H_IMG_BIND, H_SX_SUB9, H_XX_SUB9, H_XX_WAKESSET, H_SB_CMD, H_SB_IDLE, H_BOSS7_MOVING, H_SCENE_CHAIN, H_MAP_GOTO, H_LABEL_SET, H_SET_57A118, H_BGM_STOP, H_MUSIC_FADE, H_MUSIC_CMD, H_SE_CMD7, H_SE_DONE, H_SE_PLAYING, H_BANK_BUSY, H_MAP_SFO, H_FOG_ZONE, H_MAP_SCM, H_GCAM_SPAWN, H_RD_ASPECTW, H_RD_ASPECT0, H_MAP_SBE, H_SET_5797B0, H_SWORD_LEVEL, H_ACHV_0, H_ACHV_2, H_ACHV_4, H_ACHV_6, H_ACHV_7, H_ACHV_RANK, H_GAME_CLEARED, H_SCR_LOCK, H_WND_DROP, H_WND_CHOICE, H_WND_MSG, H_WND_WAIT, H_WND_TEXT, H_WND_DIALOG, H_MENU_OPEN, H_DLG_ENTRY, H_STR_ESCAPES, H_WT_NEW, H_WT_INIT, H_WT_SET, H_RT_FORMAT, H_RT_ERROR, H_RT_TEXT, H_SCB_XSO_PTR, H_SCB_SCR_VAR, H_SCB_SCR_UNLOCK, H_SCB_SCR_NAME_FREE, H_SCB_BOSS_IDLE, H_SCB_NO_WINDOW, H_SCB_FLASH_AT_TARGET, H_SCB_CAMS_LERP_SET, H_SCB_CAM_LERP_TO, H_SCB_CAM_LERP_BACK, H_SCB_CAM_FORCE_BLEND, H_SCB_LANTERN_SET, H_SCB_CLIP_SET, H_SCB_RGBA_UNPACK, H_SCB_LIGHT_AMB_SET, H_SCB_LIGHT_DIR_SET, H_SCB_GS_FADE_OUT, H_SCB_ACH_HP, H_SCB_ACH_1, H_SCB_ACH_3, H_SCB_ACH_5, H_SCB_ACTOR_BY_SID, H_SCB_SCR_ACTOR_KILL, H_SCB_SCR_ACTOR_TALK, H_SCB_SCR_ACTOR_JUMP, H_SCB_SCR_ACTOR_WALKING, H_SCB_SCR_ACTOR_FLAG10, H_SCB_SCR_ACTOR_FLAG40, H_SCB_SCR_ACTOR_POSE, H_SCB_SCR_ACTOR_ATTACK, H_SCB_SCR_ACTOR_TURN, H_SCB_SCR_ACTOR_MODE400, H_SCB_SCR_ACTOR_PLAIN, H_SCB_SCR_KIND_PRELOAD, H_SCB_SCR_ACTOR_NEW, H_SCB_SCR_ACTOR_IN_BOX, H_SCB_SCR_ACTOR_POPUP, H_SCB_PL_RESET, H_SCB_PL_LEVEL_SET, H_SCB_SCR_MESH_KILL, H_SCB_SCR_MESH_FADE, H_SCB_SCR_MESH_ALPHA, H_SCB_SCR_MESH_HOME, H_SCB_SCR_MESH_MOVE, H_SCB_SCR_MESH_DROP, H_SCB_SCR_MESH_COLL, H_SCB_SCR_MESH_STILL, H_SCB_PATH_SLASHES, H_SCB_PATH_DIR, H_SCB_BOX_ORDER, H_SCB_DEG_WRAP_RAD, H_SCB_MAP_FIND, H_SCB_ANIM_CTL_NEW, H_SCB_SKY_NEW, H_SCB_MESH_NEW, H_SCB_MESH_COLL_SET, H_SCB_MAP_OBJS_LOAD, H_SCB_MAP_FX_LOAD, H_SCB_REGION_BOUNDS, H_SCB_GENTRY_SETUP, H_SCB_GENTRIES_ADD, H_SCB_MAP_EXITS_LOAD, H_SCB_SCR_WARP, H_SCB_XX_BANNER_BY_NAME, H_SCB_FX_MOVE_SET, H_SCB_FX_MOVING, H_SCB_FX_AT, H_SCB_MODEL_NODE, H_SCB_MESH_NODE, H_SCB_XX_SPRITE_SETUP, H_SCB_XX_NODE_SPRITE, H_SCB_XX_ITEM_DROP, H_SCB_XX_FLARE_SETUP, H_SCB_XX_S24_SETUP, H_SCB_XX_SHADE_SETUP, H_SCB_XX_CLIMB_SETUP, H_SCB_XX_MIRROR_SETUP, H_SCB_PIC_FIND, H_SCB_PIC_MOVE, H_SCB_PIC_ORDER, H_SCB_SCR_WND_OPENING, H_SCB_SCR_WND_PICK, H_SCB_DIALOG_CANCEL_LABEL, H_SCB_SCR_WND_CANCEL, H_SCB_DIALOG_PROMPT, H_SCB_SCR_MSG, H_SCB_SCR_ASK, H_SCB_SCR_SHOP, H_SCB_SCR_MENU,
        H_ACTOR_KILL, H_OBJS_SWEEP, H_OBJS_RESET, H_POOL_ALLOC, H_POOL_FREE = H_POOL_ALLOC + 25, H_N = H_POOL_FREE + 25 };
 
-static void diverged(hook_t *h, const char *fmt, ...)
-{
-    h->diverge++;
-    if (h->diverge == 1) {
-        va_list ap; va_start(ap, fmt); vsnprintf(h->first, sizeof h->first, fmt, ap); va_end(ap);
-        rh_log("DIVERGE %s frame %u: %s\n", h->name, g_frame, h->first);
-    }
-}
-
-/* ---- the trampoline ---- */
-#define HOOK_TOP 0x587f0000u             /* the hook stack grows down from here (>= 0x58710000 is free) */
-#define RETAIL_STACK_LO 0x58800000u      /* retail's own stack [0x58800000, 0x59000000) (rh_scrub.c) */
-#define A(x) ((uint32_t)(uintptr_t)(x))
-static hframe g_hf[64]; static int g_hd;
-static volatile uint32_t g_hook_top = HOOK_TOP;   /* where a hook entered from retail's stack switches to: lowered
-                                                   while a port function on the hook stack calls into retail */
-static volatile uint32_t g_e_idx, g_e_eax, g_e_ecx, g_e_edx, g_e_esp, g_e_pops, g_p_eax, g_p_ecx, g_p_edx, g_p_esp, g_jmp, g_r_ret;
-static volatile uint32_t g_post_sel;      /* the post stub retail returns to: g_post, or g_post_fp (fret) */
-static volatile uint8_t g_e_fret, g_l_fret; /* the replaced / the returning hook loads st0 */
-static volatile double g_p_st0;
-#define TCODE_SZ 0x40000u
-static uint8_t *g_tcode, *g_tcode_lo, *g_common, *g_post, *g_post_fp;
-
-static uint32_t __cdecl __attribute__((used)) hook_enter(void)
-{
-    hook_t *h = &H[g_e_idx];
-    if (g_hd >= 64) rh_fatal("hooks: nesting deeper than 64");
-    hframe *f = &g_hf[g_hd++];
-    memset(f, 0, sizeof *f);
-    f->h = h; f->esp = g_e_esp; f->ret = G32(g_e_esp);
-    f->eax = g_e_eax; f->ecx = g_e_ecx; f->edx = g_e_edx;
-    memcpy(f->a, (const void *)(uintptr_t)(g_e_esp + 4), sizeof f->a);
-    h->calls++;
-    if (h->mode == 2) {
-        /* ECX / EDX come back as the caller passed them unless the port returns EDX: retail's callers (LTCG)
-         * keep values in them across leaves that never touch them (0x41172b: EDX across 0x4107e0) */
-        f->r_edx = f->edx;
-        h->rep(f);   /* may call retail code that enters other hooks (nested: they reuse the g_e_ / g_p_ slots) */
-        g_p_eax = f->r_eax; g_p_edx = f->r_edx; g_e_pops = h->pops; g_e_esp = f->esp; g_e_ecx = f->ecx;
-        g_p_st0 = f->r_st0; g_e_fret = h->fret;
-        g_hd--;
-        return 1;
-    }
-    f->cmp = h->every <= 1 || h->calls % h->every == 0;
-    if (f->cmp && h->pre) h->pre(f);
-    g_post_sel = A(h->fret ? g_post_fp : g_post);
-    g_jmp = h->va;
-    return 0;
-}
-static uint32_t __cdecl __attribute__((used)) hook_leave(void)
-{
-    hframe *f = &g_hf[--g_hd];
-    uint32_t peax = g_p_eax, pecx = g_p_ecx, pedx = g_p_edx, pesp = g_p_esp;
-    double pst0 = g_p_st0;
-    f->r_eax = peax; f->r_edx = pedx; f->r_st0 = pst0;
-    G32(f->esp) = f->ret;                /* the dead slot holds what a direct call leaves there */
-    if (f->cmp) f->h->post(f);           /* a port run may enter other hooks: put this frame's slots back */
-    free(f->buf); f->buf = NULL;
-    g_p_eax = peax; g_p_ecx = pecx; g_p_edx = pedx; g_p_esp = pesp; g_p_st0 = pst0;
-    g_l_fret = f->h->fret;
-    return f->ret;
-}
-static uint8_t *e8(uint8_t *p, uint8_t b) { *p = b; return p + 1; }
-static uint8_t *e32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return p + 4; }
-#define REL(p, t) e32(p, A(t) - (A(p) + 4))
-static void build_common(void)
-{
-    /* one 32-byte entry stub per hook (20 bytes, 16-aligned): 64 KB held 2,040 (2026-11-29: the 2,043rd ran past the page
-     * into whatever the OS had mapped next, a crash or a silent overwrite by run) — room for 8 K now, and a check */
-    uint8_t *p = g_tcode = g_tcode_lo = VirtualAlloc(NULL, TCODE_SZ, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (!p) rh_fatal("hooks: no code page");
-    g_common = p;                                                           /* entry: eax, idx saved by the stub */
-    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov [e_ecx],ecx */
-    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_e_edx));                     /* mov [e_edx],edx */
-    p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_e_esp));                     /* mov [e_esp],esp */
-    p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
-    p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
-    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_hook_top));                  /* mov esp,[g_hook_top] */
-    p = e8(p, 0xE8); p = REL(p, hook_enter);                                /* call hook_enter */
-    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_e_esp));                     /* mov esp,[e_esp] */
-    p = e8(e8(p, 0x85), 0xC0);                                              /* test eax,eax */
-    p = e8(p, 0x75); uint8_t *jrep = p++;                                   /* jnz replaced */
-    p = e8(p, 0xA1); p = e32(p, A(&g_post_sel));                            /* mov eax,[post_sel] */
-    p = e8(e8(e8(p, 0x89), 0x04), 0x24);                                    /* mov [esp],eax */
-    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov ecx,[e_ecx] */
-    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_e_edx));                     /* mov edx,[e_edx] */
-    p = e8(p, 0xA1); p = e32(p, A(&g_e_eax));                               /* mov eax,[e_eax] */
-    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
-    *jrep = (uint8_t)(p - (jrep + 1));                                      /* replaced: */
-    p = e8(e8(e8(p, 0x8B), 0x0C), 0x24);                                    /* mov ecx,[esp] (the caller's ret) */
-    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_r_ret));                     /* mov [r_ret],ecx */
-    p = e8(e8(p, 0x03), 0x25); p = e32(p, A(&g_e_pops));                    /* add esp,[e_pops] */
-    p = e8(e8(e8(p, 0x83), 0xC4), 0x04);                                    /* add esp,4 */
-    p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
-    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
-    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_e_ecx));                     /* mov ecx,[e_ecx] (the caller's) */
-    p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_e_fret)); p = e8(p, 0);      /* cmp byte [e_fret],0 */
-    p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
-    p = e8(e8(p, 0xDD), 0x05); p = e32(p, A(&g_p_st0));                     /* fld qword [p_st0] */
-    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_r_ret));                     /* jmp [r_ret] */
-    p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
-    g_post_fp = p;                                                          /* post, fret: pop retail's st0 first */
-    p = e8(e8(p, 0xDD), 0x1D); p = e32(p, A(&g_p_st0));                     /* fstp qword [p_st0] */
-    p = e8(e8(p, 0xEB), 0x08);                                              /* jmp post (the next 16-byte slot) */
-    p = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
-    g_post = p;                                                             /* post: retail returned */
-    p = e8(p, 0xA3); p = e32(p, A(&g_p_eax));                               /* mov [p_eax],eax */
-    p = e8(e8(p, 0x89), 0x0D); p = e32(p, A(&g_p_ecx));                     /* mov [p_ecx],ecx (retail's callers (LTCG) may */
-    p = e8(e8(p, 0x89), 0x15); p = e32(p, A(&g_p_edx));                     /*  keep ECX across a leaf: 0x401120 / 0x4010e0) */
-    p = e8(e8(p, 0x89), 0x25); p = e32(p, A(&g_p_esp));                     /* mov [p_esp],esp */
-    p = e8(e8(p, 0x81), 0xFC); p = e32(p, RETAIL_STACK_LO);                 /* cmp esp,RETAIL_STACK_LO */
-    p = e8(e8(p, 0x72), 0x06);                                              /* jb +6 (nested: stay) */
-    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_hook_top));                  /* mov esp,[g_hook_top] */
-    p = e8(p, 0xE8); p = REL(p, hook_leave);                                /* call hook_leave → eax = ret */
-    p = e8(e8(p, 0x8B), 0x25); p = e32(p, A(&g_p_esp));                     /* mov esp,[p_esp] */
-    p = e8(p, 0xA3); p = e32(p, A(&g_jmp));                                 /* mov [g_jmp],eax */
-    p = e8(p, 0xA1); p = e32(p, A(&g_p_eax));                               /* mov eax,[p_eax] */
-    p = e8(e8(p, 0x8B), 0x0D); p = e32(p, A(&g_p_ecx));                     /* mov ecx,[p_ecx] */
-    p = e8(e8(p, 0x8B), 0x15); p = e32(p, A(&g_p_edx));                     /* mov edx,[p_edx] */
-    p = e8(e8(p, 0x80), 0x3D); p = e32(p, A(&g_l_fret)); p = e8(p, 0);      /* cmp byte [l_fret],0 */
-    p = e8(e8(p, 0x74), 0x06);                                              /* je +6 */
-    p = e8(e8(p, 0xDD), 0x05); p = e32(p, A(&g_p_st0));                     /* fld qword [p_st0] */
-    p = e8(e8(p, 0xFF), 0x25); p = e32(p, A(&g_jmp));                       /* jmp [g_jmp] */
-    if (g_post - g_post_fp != 16) rh_fatal("hooks: post stub layout");
-    g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
-}
-static void *entry_stub(int idx)
-{
-    uint8_t *s = g_tcode, *p = s;
-    if (s + 32 > g_tcode_lo + TCODE_SZ) rh_fatal("hooks: the entry stubs' code page (%u KB) is full at hook %d", TCODE_SZ >> 10, idx);
-    p = e8(p, 0xA3); p = e32(p, A(&g_e_eax));                               /* mov [e_eax],eax */
-    p = e8(e8(p, 0xC7), 0x05); p = e32(p, A(&g_e_idx)); p = e32(p, (uint32_t)idx);   /* mov dword [e_idx],idx */
-    p = e8(p, 0xE9); p = REL(p, g_common);                                  /* jmp common */
-    g_tcode = (uint8_t *)(((uintptr_t)p + 15) & ~(uintptr_t)15);
-    return s;
-}
-
 /* ---- FUN_004d2d30 name hash (cdecl, pure) vs src/nnk.c nnk_hash ---- */
 static void post_nnk_hash(hframe *f)
 {
@@ -506,24 +344,7 @@ static void gc_push(int kind, uint32_t esp) { if (g_gc_n >= 32) rh_fatal("gates:
 static void gc_pop(void) { g_gc_n--; }
 /* FUN_004dd9b0's body ESP: push ebp; and esp,~7; sub esp,400h; 4 pushes */
 static uint32_t flush_esp(uint32_t entry) { return ((entry - 4) & ~7u) - 0x410; }
-static uint32_t __attribute__((noinline)) gate_call(uint32_t fn, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)
-{
-    RH_GATE_NOTE(fn);
-    rh_scrub_gate(sp);                          /* zero retail's dead stack below the call */
-    uint32_t top = sp - 4u * (uint32_t)n;
-    for (int i = 0; i < n; i++) G32(top + 4u * (uint32_t)i) = a[i];
-    uint32_t here, old = g_hook_top, r;
-    __asm__ volatile("mov %%esp, %0" : "=r"(here));
-    g_hook_top = (here - 512) & ~15u;
-    __asm__ volatile(
-        "mov %%esp, %%esi\n\t"
-        "mov %[top], %%esp\n\t"
-        "call *%[fn]\n\t"
-        "mov %%esi, %%esp\n\t"
-        : "=a"(r), "+c"(ecx) : [top] "r"(top), [fn] "r"(fn) : "esi", "edx", "memory", "cc");
-    g_hook_top = old;
-    return r;
-}
+/* gate_call: rh_tramp.inc */
 /* the port's effect spawner FUN_00429a20 (geffect.c) for a gated call site: its context at the entry a retail call would have
  * (sp − 12 arguments − the return address) */
 static uint32_t fx_spawn_at(uint32_t sp, const uint32_t *v)

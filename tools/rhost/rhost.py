@@ -55,7 +55,9 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HERE = os.path.join(ROOT, "tools", "rhost")
-SCEN = os.path.join(ROOT, "tests", "scenarios")
+# the game: Ys VI ("dx9"), or Felghana ("ysf": DE_ED=ysf, or --edition ysf) — its exe, profile folder / ini, scenarios, game data
+ED = os.environ.get("DE_ED") or ("ysf" if any(a == "--edition=ysf" or (a, b) == ("--edition", "ysf") for a, b in zip(sys.argv, sys.argv[1:] + [""])) else "dx9")
+SCEN = os.path.join(ROOT, "tests", "scenarios-ysf" if ED == "ysf" else "scenarios")
 BUILD = os.path.join(ROOT, "build", "rhost")
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 LOCAL_RUNS = os.environ.get("RHOST_RUNS", os.path.join(EPHE, "rhost-runs"))
@@ -65,17 +67,18 @@ WROOT = "C:\\de-rhost"
 WEXE = os.environ.get("RHOST_WEXE", "de-rhost.exe")   # distinct process name from the siblings' rhost/oss-rhost
 # (RHOST_WEXE: another name in C:\de-rhost\bin, so a parallel worktree's build does not replace the staged one)
 TASK = "de-rhost-runner"
-EXES = {"dx9": "ys6_win_dx9.exe"}
+EXES = {"dx9": "ys6_win_dx9.exe", "ysf": "ysf_win_dx9.exe"}
+PROFILE = {"dx9": "ys6_win", "ysf": "ysf_win"}[ED]   # the folder under AppData\\FALCOM and the ini's name
 SSH_NOISE = re.compile(r"post-quantum|pq\.html|may need to be upgraded|store now, decrypt later")
 # the run's fake roaming AppData (rh_files.c): config + saves live under it
 APPDATA_REL = "appdata"
-INI_TEMPLATE = os.path.join(HERE, "ys6_win.ini")
-PROFILE_REL = os.path.join(APPDATA_REL, "FALCOM", "ys6_win")
-INI_REL = os.path.join(PROFILE_REL, "ys6_win.ini")
+INI_TEMPLATE = os.path.join(HERE, PROFILE + ".ini")
+PROFILE_REL = os.path.join(APPDATA_REL, "FALCOM", PROFILE)
+INI_REL = os.path.join(PROFILE_REL, PROFILE + ".ini")
 # a run's AppData as retail left it (fetched back next to the staged input `appdata`)
-END_PROFILE_REL = os.path.join("appdata_end", "FALCOM", "ys6_win")
+END_PROFILE_REL = os.path.join("appdata_end", "FALCOM", PROFILE)
 # scenario profiles: the FALCOM\ys6_win tree each scenario ends with, for scenarios that start from it
-PROFILES = os.environ.get("RHOST_PROFILES", os.path.join(EPHE, "profiles"))
+PROFILES = os.environ.get("RHOST_PROFILES", os.path.join(EPHE, "profiles-ysf" if ED == "ysf" else "profiles"))
 STATE_BLOCKS = os.path.join(EPHE, "state-blocks")   # <scen>/<state_sem>.log: a passing run's STATE-BLOCKS lines (corpus --check)
 sys.path.insert(0, HERE)
 
@@ -434,7 +437,7 @@ def ensure_profile(name, chain=()):
 def stage_run_dir(save, rdir):
     """the run's AppData: the ini template, plus a save = the FALCOM\\ys6_win tree (dir or .tar.gz)"""
     if save:
-        dst = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
+        dst = os.path.join(rdir, PROFILE_REL)
         if os.path.isdir(save):
             shutil.copytree(save, dst)
         else:
@@ -447,7 +450,7 @@ def stage_run_dir(save, rdir):
         shutil.copy(INI_TEMPLATE, ini)
 
 
-GAME_LOCAL = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
+GAME_LOCAL = os.path.join(EPHE, "game", "ysf") if ED == "ysf" else os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
 
 
 def stage_scenario_files(th, rdir):
@@ -462,7 +465,7 @@ def stage_scenario_files(th, rdir):
             open(dst, "w", newline="").write('BaseDir=""\r\nUserProfileHere=0\r\n')
         apply_ini(dst, {"": th["common"]})
     for d, sname in (th.get("profile_copy") or {}).items():
-        base = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
+        base = os.path.join(rdir, PROFILE_REL)
         shutil.copy(os.path.join(base, sname), os.path.join(base, d))
     apply_save_patch(rdir, th.get("save_patch"))
 
@@ -475,7 +478,7 @@ def apply_save_patch(rdir, patch):
         return
     sys.path.insert(0, os.path.join(ROOT, "tools", "formats"))
     import nacci
-    base = os.path.join(rdir, APPDATA_REL, "FALCOM", "ys6_win")
+    base = os.path.join(rdir, PROFILE_REL)
     for fn, fields in patch.items():
         p = os.path.join(base, fn)
         if not os.path.exists(p):
@@ -543,7 +546,7 @@ def make_batch(a, runs, tag):
     lines = ["$ErrorActionPreference = 'Continue'", f"$J = {max(1, a.jobs)}", "$procs = @()"]
     names = []
     for name, trace, save, ed in runs:
-        ed = getattr(a, "edition", None) or ed or "dx9"
+        ed = getattr(a, "edition", None) or ed or ED
         rdir = os.path.join(bdir, name)
         os.makedirs(rdir)
         if os.path.exists(volatile_file(ed)):
@@ -1042,7 +1045,7 @@ def cmd_standalone_spec(a):
 
 def write_funcs(edition):
     """IDA's function entries ("va size") for --funcs (thunk size checks, the survey's traps)"""
-    tsv = os.path.join(IDA_DIR, edition or "dx9", "functions_ida.tsv")
+    tsv = os.path.join(IDA_DIR, edition or ED, "functions_ida.tsv")
     out = os.path.join(LOCAL_RUNS, "funcs_in.txt")
     os.makedirs(LOCAL_RUNS, exist_ok=True)
     open(out, "w").write("".join(f"{r[0]} {r[1]}\n" for r in (l.split("\t") for l in open(tsv).readlines()[1:])))
@@ -1054,7 +1057,7 @@ class Funcs:
     def __init__(self, edition=None):
         import bisect
         self._bisect = bisect
-        rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(IDA_DIR, edition or "dx9", "functions_ida.tsv")).readlines()[1:]]
+        rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(IDA_DIR, edition or ED, "functions_ida.tsv")).readlines()[1:]]
         self.by = {int(r[0], 16): (int(r[1]), r[2], r[3] == "1") for r in rows}
         self.vas = sorted(self.by)
 
@@ -1280,7 +1283,7 @@ def cmd_snap_check(a):
 
 
 def cmd_coverage(a):
-    tsv = os.path.join(IDA_DIR, a.edition or "dx9", "functions_ida.tsv")
+    tsv = os.path.join(IDA_DIR, a.edition or ED, "functions_ida.tsv")
     vas = [l.split("\t")[0] for l in open(tsv).readlines()[1:]]
     cov_in = os.path.join(LOCAL_RUNS, "coverage_in.txt")
     os.makedirs(LOCAL_RUNS, exist_ok=True)
@@ -1376,7 +1379,7 @@ def cmd_record(a):
                          "Was the game window visible and focused? (rhost.log 'window:' lines)")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "trace.jsonl"), "w") as f:
-        f.write(f'{{"meta": {{"recorded": "{datetime.datetime.now().isoformat(timespec="seconds")}", "edition": "{a.edition or "dx9"}"}}}}\n')
+        f.write(f'{{"meta": {{"recorded": "{datetime.datetime.now().isoformat(timespec="seconds")}", "edition": "{a.edition or ED}"}}}}\n')
         if save_ref:
             f.write(f'{{"savefile": "{save_ref}"}}\n')
         if a.ini_over:

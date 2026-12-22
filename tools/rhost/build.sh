@@ -5,6 +5,9 @@
 # port's own -std and FP flags (src/Makefile CFLAGS).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); S=$ROOT/src; H=$ROOT/tools/rhost; B=$ROOT/build/rhost
+# ED=ysf: Ys: The Oath in Felghana (docs/plans/felghana.md) → build/rhost-ysf/rhost.exe; default (ys6): Ys VI, build/rhost/
+ED=${ED:-ys6}
+case $ED in ys6) ;; ysf) B=$ROOT/build/rhost-ysf ;; *) echo "build.sh: ED=$ED? (ys6 | ysf)" >&2; exit 2 ;; esac
 CC=${RHOST_CC:-i686-w64-mingw32-gcc}
 # -mwindows: GUI subsystem — no console window of its own (stdout still goes wherever the launcher
 # redirects it; rhost.log is the record anyway)
@@ -32,6 +35,17 @@ if [ ! -s "$DLIB9" ]; then
     { echo "LIBRARY d3d9.dll"; echo "EXPORTS"
       i686-w64-mingw32-nm "$IMPLIB9" | awk '$2 == "T" && $3 ~ /^_[A-Z]/ { print substr($3, 2) }' | sort -u; } > "$B/d3d9.def"
     i686-w64-mingw32-dlltool -k -d "$B/d3d9.def" -y "$DLIB9"
+fi
+if [ "$ED" = ysf ]; then   # the core alone: no port object (Ys VI's glue rh_hooks.c, its CRT check rh_crt.c and the product stay out)
+    HOST_SRC=(rhost rh_heap rh_files rh_state rh_trace rh_hooks_ysf rh_handles rh_gdi rh_scrub rh_dinput rh_sound rh_thread rh_d3d rh_d3dpx
+              rh_d3dprobe rh_dev rh_dev_movie rh_dll rh_snap rh_serve rh_movie rh_uninit rh_sa)
+    HFLAGS=(-std=gnu11 -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-cast-function-type -DDE_GAME_YSF ${RHOST_CFLAGS:-} -I"$S" -I"$H")
+    HOST_C=(); for f in "${HOST_SRC[@]}"; do HOST_C+=("$H/$f.c"); done
+    $CC "${HFLAGS[@]}" "${LDF[@]}" -o "$B/rhost.exe" "${HOST_C[@]}" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
+    HOLE=$(i686-w64-mingw32-nm "$B/rhost.exe" | awk '$3=="_g_retail_hole"{print $1}')
+    if (( 0x$HOLE > 0x400000 )); then echo "rhost.exe: .text/.data reach past 0x400000 (hole at 0x$HOLE): retail cannot map" >&2; exit 1; fi
+    echo "built $B/rhost.exe (Felghana)"
+    exit 0
 fi
 PORT_OBJS=()
 for f in nnk mbcs system rterror inflate pacer sysapi ini crandom drawlist d3dbuf rdevice rstate rshader rview rscene rxform rmesh rflush rsprite rtext crt strutil image rfont rmenu pstats rhud rshop rcredits rpicture rtitle gmath rfx ractor ranim rlocus rdialog rparticles rgoxx unpack ani rani rwndtext d3denum gframe gobj gload gregion gfade gupdate gscript rinput rcursor gwnd gdispatch gemotion gwndzzz gwndtext gwnddialog gxx gactor gactmove gactpush gactdraw gacttick ghit gai gcast gactidle gmotion genemy_a genemy_b genemy_c genemy_d gaistep genemy_e genemy_f genemy_g genemy_h gaim gsound geffect gdamage genemy gactpl gxxnew crtm gshadow gplstate gparticle gpopup gwnddialognew gplitem gactnew gmotobj ranimstep glocus gscr_actor gscr_env gscr_flow gscr_mesh gscr_scene gscr_win gscr_xx gscr_act gscr_obj gscr_sys gscr_wnd gxx2 gxx17 gscript_vm gmgrid gmpanel gmlist gmitem gmenu gshop gshopp gshopu gboss1 gboss2 gboss3 gboss4 gboss5 gsave gwnddemo gtables gcache gmodel gmisc gdata gminit gdtor gres gmisc2 gaudio gboot gdevice gengine gmovie zinflate gcpu gaudmgr gaudpause ginifile gxx21 gfile gpath gwndproc gapp gplatform gtarec crt_core crt_heap crt_mem crt_start crt_thread crt_locale crt_mbcs crt_ctype crt_fltin crt_stdio crt_lowio crt_fltcvt gquit gquitdev geax gsstp gteardown gshot gbolt gscrini gcredits gboss7 gboss7s gboss8 gboss8a gboss8m gboss8s; do

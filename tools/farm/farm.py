@@ -13,6 +13,7 @@
                                          Ys VI scenarios headless (tests/scenarios; a regular expression when no name matches): prints each
                                          run's end; --hybrid = every port function replaces retail; --compare = pure AND hybrid (or
                                          standalone), end states compared with each other (the farm's own truth)
+  (DE_ED=ysf farm.py build = Felghana's host, build/rhost-ysf/; scen --ed ysf runs it; scen boot boot2 …: runs without input)
   farm.py sh CMD..                       a shell command on the host with the wine environment
   farm.py gc [--hours H]                 delete run directories older than H (default 12) hours there
 
@@ -92,7 +93,8 @@ def sync(a=None):
 
 def build(a):
     sync()
-    cmd = shlex.join(a.cmd) if a.cmd else "bash tools/rhost/build.sh"
+    ed = "ED=ysf " if os.environ.get("DE_ED") == "ysf" else ""
+    cmd = shlex.join(a.cmd) if a.cmd else ed + "bash tools/rhost/build.sh"
     rc(ssh(cap(12, f"cd {wt()} && nix develop path:{wt()} --command bash -c {shlex.quote(cmd)}")), "build")
     subprocess.run(["rsync", "-a", "-m", "--no-owner", "--no-group", "-e", " ".join(SSH), "--include=rhost*/", "--include=*.exe", "--include=*.map",
                     "--exclude=*", f"{HOST}:{wt()}/build/", os.path.join(ROOT, "build") + "/"])
@@ -135,23 +137,27 @@ def batch(a):
 
 def scen(a):
     import re
+    if a.ed == "ysf":
+        os.environ["DE_ED"] = "ysf"   # rhost.py: Felghana's exe, profile, scenarios
+        a.exe = a.exe or os.path.join(ROOT, "build", "rhost-ysf", "rhost.exe")
     sys.path.insert(0, os.path.join(ROOT, "tools", "rhost"))
     import rhost
     known = rhost.all_scenarios()
-    names = [n for x in a.names for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
+    boots = [x for x in a.names if re.fullmatch(r"boot\d*", x)]   # boot, boot2, …: no input (3000 frames unless --frames)
+    names = boots + [n for x in a.names if x not in boots for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
     if not names:
         sys.exit("farm: no such scenario")
-    runs = rhost.resolve_runs(names)
+    runs = [(b, None, None, None) for b in boots] + rhost.resolve_runs(names[len(boots):])
     hooks = ",".join("replace:" + h for h in rhost.standalone_hooks())
     modes = [("pure", None)] if not (a.hybrid or a.standalone) else [("standalone" if a.standalone else "hybrid", hooks)]
     if a.compare and modes[0][0] != "pure":
         modes.insert(0, ("pure", None))
     ends, bad = {}, 0
     for mode, hook in modes:
-        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=("--headless " + (a.extra or "")).strip(),
+        ns = argparse.Namespace(jobs=1, coverage_file=a.coverage, shot_at=a.shot_at, shot_every=a.shot_every, edition=None, frames=a.frames, hook=hook, dump_at=a.dump_at, d3d=True, extra=(("" if a.real else "--headless ") + (a.extra or "")).strip(),
                                 standalone=mode == "standalone", funcs_file=rhost.write_funcs(None) if mode == "standalone" else None)
         _, bdir = rhost.make_batch(ns, runs, "farm-" + mode)
-        out = run_batch(bdir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g] + (["state_*.rhs"] if a.dump_at else []), quiet=True)
+        out = run_batch(bdir, a.exe, a.j, a.limit, [g for g in (a.fetch or "").split(",") if g] + (["state_*.rhs"] if a.dump_at else []) + (["coverage.txt"] if a.coverage else []) + ([] if not (a.shot_at or a.shot_every) else ["shot_*"]), quiet=True)
         cur = None
         for l in out.splitlines():
             if l.startswith("=== "):
@@ -196,7 +202,11 @@ def main():
     p.add_argument("--exe"); p.add_argument("--fetch"); p.set_defaults(f=batch)
     p = s.add_parser("scen"); p.add_argument("names", nargs="+"); p.add_argument("--hybrid", action="store_true"); p.add_argument("--standalone", action="store_true")
     p.add_argument("--compare", action="store_true"); p.add_argument("--extra"); p.add_argument("-j", type=int, default=6); p.add_argument("--fetch")
-    p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at"); p.set_defaults(f=scen)
+    p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at")
+    p.add_argument("--ed", choices=GAMES, default="dx9", help="ysf: Felghana (tests/scenarios-ysf, build/rhost-ysf/rhost.exe)")
+    p.add_argument("--real", action="store_true", help="a real device under wine (llvmpipe), not --headless: pictures (--shot-at / --shot-every)")
+    p.add_argument("--shot-at"); p.add_argument("--shot-every", type=int)
+    p.add_argument("--coverage", help="a file of function VAs, one per line: first-hit coverage (coverage.txt)"); p.set_defaults(f=scen)
     p = s.add_parser("sh"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(f=sh_)
     p = s.add_parser("gc"); p.add_argument("--hours", type=int, default=12); p.set_defaults(f=gc)
     a = ap.parse_args()
