@@ -62,6 +62,10 @@ static uint32_t slab_new(void)
     return i + 1;
 }
 static void slab_ref(uint32_t h) { g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_SLABS]++; }
+/* per page number: the slab the last savestate stored it in. A new savestate shares it when the content still matches, also
+ * with its parent freed (else it copies every page written since the anchor, ~100 MB: eight of those filled the pool) */
+static uint32_t *g_last;
+static int slab_used(uint32_t h) { return h && (h - 1) / CHUNK_SLABS < g_nchunk && g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_SLABS]; }
 /* no slab in use: give every chunk's address space back (the base copy and the next chunks get unfragmented room) */
 static void slab_release_all(void)
 {
@@ -451,7 +455,8 @@ int rh_snap_anchor(void)
         g_gone = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         g_base = VirtualAlloc(NULL, NPG * sizeof *g_base, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         g_snap = calloc(MAX_SNAP, sizeof *g_snap);
-        if (!g_pst || !g_gone || !g_base || !g_snap) rh_fatal("rh_snap: tables");
+        g_last = VirtualAlloc(NULL, NPG * sizeof *g_last, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
+        if (!g_pst || !g_gone || !g_base || !g_snap || !g_last) rh_fatal("rh_snap: tables");
         AddVectoredExceptionHandler(1, snap_veh);
     }
     int n = tracked_ranges(r);
@@ -532,8 +537,10 @@ int rh_snap_take(void)
         uint32_t ph = par && i < par->count ? par->pp[i] : 0;
         if (g_gone[pg]) { s->pp[i] = H_GONE; continue; }
         if (ph == H_GONE) ph = 0;
-        if (ph && !memcmp(cur, slab_ptr(ph - 1), PGSZ)) { slab_ref(ph); s->pp[i] = ph; continue; }
+        if (ph && !memcmp(cur, slab_ptr(ph - 1), PGSZ)) { slab_ref(ph); s->pp[i] = g_last[pg] = ph; continue; }
         if (!ph && !memcmp(cur, g_base[pg] ? g_base[pg] : g_zero, PGSZ)) { s->pp[i] = 0; continue; }
+        uint32_t lh = g_last[pg];
+        if (lh != ph && slab_used(lh) && !memcmp(cur, slab_ptr(lh - 1), PGSZ)) { slab_ref(lh); s->pp[i] = lh; continue; }
         uint32_t h = slab_new();
         if (!h) {
             for (uint32_t k = 0; k < i; k++) if (s->pp[k] && s->pp[k] != H_GONE) slab_unref(s->pp[k]);
@@ -542,7 +549,7 @@ int rh_snap_take(void)
             return 0;
         }
         memcpy(slab_ptr(h - 1), cur, PGSZ);
-        s->pp[i] = h;
+        s->pp[i] = g_last[pg] = h;
     }
     s->host = malloc(g_blk_total ? g_blk_total : 1);
     size_t o = 0;
