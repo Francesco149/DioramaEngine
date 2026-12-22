@@ -1,0 +1,384 @@
+"""bot — closed-loop play for rd: `rd go` (path finding over the walk map) and `rd fight` (rollouts of small fight policies on savestates).
+
+The server's VM has no variables, so steering at a pool object, a path or a fight does not fit one {EXPR} mask (README Open 7). Here the
+client decides: every STEP frames one pipelined round trip = run + the state it needs. What is kept is a plain input movie: the best
+rollout's, so `rd verify` replays it like any other. Works on both editions through drive.py's VA table (object offsets: gobj.h / gactor.h,
+the same in Ys VI and Felghana: position +0x50, volume flags +0xA0, HP +0xD8, kind +0x164)."""
+import heapq
+import math
+import random
+import struct
+import time
+
+U, D, L, R, Z, X, C, V = (1 << i for i in range(8))
+OCT = (R, D | R, D, D | L, L, U | L, U, U | R)
+STEP = 4
+
+
+def pad(dx, dz, yaw):
+    """the arrows that move along the world vector (dx, dz) (drive.py _steer: screen angle − yaw)"""
+    if abs(dx) < 1e-6 and abs(dz) < 1e-6:
+        return 0
+    return OCT[int(math.floor((math.atan2(-dz, dx) - yaw) / (math.pi / 4) + 0.5)) % 8]
+
+
+class World:
+    """the live session's state for a bot, one round trip per step"""
+
+    def __init__(self, DR, r, hpva):
+        self.D, self.r, self.lv, self.hpva = DR, r, r.attach(), hpva
+        self.ptrs, self.player, self.frames = [], 0, 0
+        self.step(0, 0)
+        self.step(0, 0)
+
+    def pipe(self, lines):
+        f = self.lv.f
+        f.write(("\n".join(lines) + "\n").encode())
+        f.flush()
+        out = []
+        for ln in lines:
+            t = f.readline().decode(errors="replace").rstrip("\n")
+            if not t:
+                raise self.D.SessionEnded()
+            out.append(t)
+        return out
+
+    def step(self, mask, n):
+        VA = self.D.VA
+        lines = [f"run {mask:x}:{n}"] if n else ["ping"]
+        fixed = [(VA["players"], 4), (self.hpva["map"], 4), (self.hpva["maxhp"], 8), (VA["busy"], 8), (VA["yaw"], 4),
+                 (VA["pools"] + 8, 8), (VA["pools"] + 36 * 21 + 12, 4), (VA["pools"] + 36 * 18 + 12, 4)]
+        lines += [f"r {a:x} {k}" for a, k in fixed]
+        ps = ([self.player] if self.player else []) + self.ptrs
+        lines += [f"r {p + 0x10:x} 352" for p in ps]
+        o = self.pipe(lines)
+        if not o[0].startswith("ok"):
+            raise SystemExit(f"bot: {o[0]}")
+        b = [bytes.fromhex(x.split()[1]) if x.startswith("ok") and len(x.split()) > 1 else b"" for x in o[1:]]
+        self.frames += n
+        self.frame = int(self.D.Live.kv(o[0])["frame"])
+        player, self.map = struct.unpack("<I", b[0])[0], struct.unpack("<i", b[1])[0]
+        self.maxhp, self.hp = struct.unpack("<2f", b[2])
+        self.locked = sum(struct.unpack("<2i", b[3])) != 0
+        self.yaw = struct.unpack("<f", b[4])[0]
+        live, cnt = struct.unpack("<2I", b[5])
+        self.text, self.dlg = struct.unpack("<I", b[6])[0] != 0, struct.unpack("<I", b[7])[0] != 0
+        self.acts, self.x = [], None
+        for p, q in zip(ps, b[len(fixed):]):
+            if len(q) < 352:
+                continue
+            f = lambda k: struct.unpack_from("<f", q, k - 0x10)[0]  # noqa: E731
+            if p == self.player:
+                self.x, self.y, self.z = f(0x50), f(0x54), f(0x58)
+            else:
+                coll = struct.unpack_from("<I", q, 0xA0 - 0x10)[0]
+                self.acts.append(dict(p=p, x=f(0x50), y=f(0x54), z=f(0x58), coll=coll, hp=f(0xD8), kind=struct.unpack_from("<i", q, 0x164 - 0x10)[0],
+                                      state=q[1], foe=bool(coll & 0x38) and f(0xD8) > 0))
+        if player != self.player or cnt != len(self.ptrs) + (1 if player else 0) or not hasattr(self, "live") or self.live != live or self.frames % 32 < n:
+            self.player, self.live = player, live
+            q = self.pipe([f"r {live:x} {4 * min(cnt, 48)}"])[0].split() if live and cnt else []
+            pl = struct.unpack(f"<{min(cnt, 48)}I", bytes.fromhex(q[1])) if len(q) > 1 else ()
+            self.ptrs = [p for p in pl if p != player]
+        return self
+
+    def foes(self, radius=1e9, dy=4.0):
+        if self.x is None:
+            return []
+        out = [(math.hypot(a["x"] - self.x, a["z"] - self.z), a) for a in self.acts if a["foe"]]
+        return sorted([t for t in out if t[0] <= radius and abs(t[1]["y"] - self.y) <= dy], key=lambda t: t[0])
+
+    def snap(self):
+        return self.r.snap()
+
+    def restore(self, sid):
+        self.lv.cmd(f"restore {sid}")
+        self.ptrs, self.player = [], 0
+        self.step(0, 0)
+        self.step(0, 0)
+
+    def free(self, sid):
+        self.lv.cmd(f"free {sid}", check=False)
+
+
+# ------------------------------------------------------------------ fights
+def rnd_policy(rng, boost=True, magic=False):
+    return dict(style=rng.choice(("rush", "rush", "hitrun", "strafe", "jump")), reach=rng.uniform(1.6, 3.2), period=rng.choice((2, 2, 3, 4)),
+                hits=rng.choice((2, 3, 4, 6)), away=rng.choice((3, 5, 8)), side=rng.choice((-1, 1)), boost=boost and rng.random() < 0.6,
+                magic=magic and rng.random() < 0.5, wait=rng.choice((0, 0, 0, 4, 8)))
+
+
+def fight_run(w, P, frames, radius, home=None):
+    """policy P for up to FRAMES frames → why it stopped"""
+    k, hits, away, jump = 0, 0, 0, 0
+    end = w.frames + frames
+    for _ in range(P["wait"]):
+        w.step(0, STEP)
+    while w.frames < end:
+        if w.hp <= 0:
+            return "dead"
+        if w.locked or w.text or w.dlg or w.x is None:
+            return "locked"
+        fs = w.foes(radius)
+        if not fs:
+            return "clear"
+        d, a = fs[0]
+        dx, dz = a["x"] - w.x, a["z"] - w.z
+        k += 1
+        m = 0
+        if away > 0:
+            away -= 1
+            m = pad(-dx + P["side"] * dz * 0.5, -dz - P["side"] * dx * 0.5, w.yaw)
+        elif jump > 0:
+            jump -= 1
+            m = pad(dx, dz, w.yaw) | (X if jump >= 7 else 0) | (Z if jump in (3, 1) else 0)
+        elif d > P["reach"]:
+            if P["style"] == "jump" and d < 5:
+                jump = 9
+            m = pad(dx, dz, w.yaw)
+            if P["style"] == "strafe" and d < P["reach"] + 2.5 and k % 6 < 3:
+                m = pad(dx + P["side"] * dz, dz - P["side"] * dx, w.yaw)
+        else:
+            m = pad(dx, dz, w.yaw) if d > 1.0 or k % 4 == 0 else 0
+            if k % P["period"] == 0:
+                m |= Z
+                hits += 1
+                if P["style"] in ("hitrun", "strafe") and hits % P["hits"] == 0:
+                    away = P["away"]
+        if P["boost"] and k % 9 == 0:
+            m |= V
+        if P["magic"] and k % 7 == 3:
+            m |= C
+        w.step(m, STEP)
+    return "time"
+
+
+def fight(w, tries=10, seg=240, radius=14.0, maxf=6000, seed=0, magic=False, hpw=1.5, verbose=True, minhp=0.0):
+    """the foes within RADIUS killed: segments of SEG frames, each the best of TRIES random policies from one savestate — score = foes' HP
+    taken off (share of their total at the start) + HPW · Adol's HP share kept; a dead / worse-than-MINHP end is refused"""
+    rng = random.Random(seed or w.frame)
+    t0, f0, hp0 = time.time(), w.frame, w.hp
+    total = sum(a["hp"] for _, a in w.foes(radius)) or 1.0
+    last, stall = None, 0
+    while w.foes(radius) and not w.locked and w.frame - f0 < maxf:
+        base, bp = w.snap(), last
+        h0 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
+        best = None
+        for t in range(tries):
+            if t:
+                w.restore(base)
+            P = dict(bp) if (t == 0 and bp) else rnd_policy(rng, magic=magic)
+            fs = w.frame
+            why = fight_run(w, P, seg, radius)
+            h1 = sum(a["hp"] for _, a in w.foes(1e9, 1e9))
+            sc = (h0 - h1) / total + hpw * w.hp / max(w.maxhp, 1) - (1e6 if why == "dead" or w.hp <= minhp else 0) + (0.3 - (w.frame - fs) / 4000 if why == "clear" else 0)
+            if best is None or sc > best[0]:
+                if best:
+                    w.free(best[1])
+                best = (sc, w.snap(), P, why, w.hp, h1)
+            if why in ("clear", "locked") and w.hp >= w.maxhp * 0.98:
+                break
+        w.restore(best[1])
+        w.free(best[1])
+        w.free(base)
+        if verbose:
+            print(f"  f{w.frame}: {best[3]} {best[2]['style']} hp {best[4]:.0f}/{w.maxhp:.0f} foes' hp {h0:.0f} → {best[5]:.0f} ({t + 1} tries)", flush=True)
+        if best[0] < -1e5:
+            return "every rollout died"
+        last = best[2]
+        stall = stall + 1 if best[5] >= h0 - 0.5 else 0
+        if stall >= 6:
+            return "no damage in 6 segments"
+    why = "locked (a scene)" if w.locked else "clear" if not w.foes(radius) else "the frame cap"
+    if verbose:
+        print(f"  fight f{f0}..f{w.frame}: {why}; hp {hp0:.0f} → {w.hp:.0f}, {time.time() - t0:.0f} s")
+    return why
+
+
+# ------------------------------------------------------------------ path finding
+class Nav:
+    """a grid (S units) over the room's collision (walkmap.room): nodes = (i, j, floor height), 8 neighbours; a step up ≤ UP, a drop ≤
+    DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price"""
+    S, UP, JUMPUP, JUMPLEN = 0.5, 0.75, 2.4, 4.0
+
+    def __init__(self, WM, geo, drop=1.0, jump=False, avoid=()):
+        self.WM, self.drop, self.jump = WM, drop, jump
+        pts = [p for t in geo["tris"] for p in t[:3]]
+        self.x0, self.z1 = min(p[0] for p in pts) - 1, max(p[2] for p in pts) + 1
+        self.W, self.H = int((max(p[0] for p in pts) + 1 - self.x0) / self.S) + 1, int((self.z1 - min(p[2] for p in pts) + 1) / self.S) + 1
+        fl, self.walls = WM._floor_samples(geo["tris"], self.x0, self.z1, self.S, self.W, self.H)
+        self.fl = {}
+        for c, hs in fl.items():
+            o = []
+            for h in sorted(hs):
+                if not o or h - o[-1] > 0.3:
+                    o.append(h)
+                else:
+                    o[-1] = h
+            self.fl[c] = o
+        self.bad, self.boxes = {}, list(avoid)
+
+    def cell(self, x, z):
+        return int((x - self.x0) / self.S), int((self.z1 - z) / self.S)
+
+    def pos(self, c):
+        return self.x0 + (c[0] + 0.5) * self.S, self.z1 - (c[1] + 0.5) * self.S
+
+    def blocked(self, c, h):
+        w = self.walls.get(c)
+        if w and w[1] > h + 0.8 and w[0] < h + 1.9:
+            return True
+        if self.bad.get(c, 0) >= 1:
+            return True
+        if self.boxes:
+            x, z = self.pos(c)
+            for x0, x1, y0, y1, z0, z1 in self.boxes:
+                if x0 - 0.5 <= x <= x1 + 0.5 and z0 - 0.5 <= z <= z1 + 0.5 and y0 - 1 <= h + 1.075 <= y1 + 1:
+                    return True
+        return False
+
+    def near(self, x, y, z, rad=3):
+        """the node nearest to the point (feet height y)"""
+        i, j = self.cell(x, z)
+        best = None
+        for a in range(-rad, rad + 1):
+            for b in range(-rad, rad + 1):
+                for h in self.fl.get((i + a, j + b), ()):
+                    if y is not None and h > y + 1.0:
+                        continue
+                    d = math.hypot(a, b) + (abs(h - y) * 2 if y is not None else 0) + (3 if self.blocked((i + a, j + b), h) else 0)
+                    if best is None or d < best[0]:
+                        best = (d, (i + a, j + b, h))
+        return best and best[1]
+
+    def path(self, start, goal, est, limit=400000):
+        """A*: START node → a node for which GOAL(node) holds; EST(node) = a lower bound → [node] or None"""
+        openq, g, prev, n = [(est(start), 0, start)], {start: 0.0}, {start: None}, 0
+        while openq:
+            _f, _c, cur = heapq.heappop(openq)
+            if goal(cur):
+                out = [cur]
+                while prev[cur]:
+                    cur = prev[cur]
+                    out.append(cur)
+                return out[::-1]
+            n += 1
+            if n > limit:
+                return None
+            i, j, h = cur
+            gc = g[cur]
+            if _f > gc + est(cur) + 1e-6:
+                continue
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    if not (di or dj):
+                        continue
+                    c, ln = (i + di, j + dj), math.hypot(di, dj) * self.S
+                    nxt = [v for v in self.fl.get(c, ()) if h - self.drop <= v <= h + self.UP]
+                    ok = False
+                    for v in nxt:
+                        if self.blocked(c, v):
+                            continue
+                        if di and dj and (self.blocked((i + di, j), v) or self.blocked((i, j + dj), v)):
+                            continue
+                        ok = True
+                        cost = gc + ln + 0.6 * sum(1 for q in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (c[0] + q[0], c[1] + q[1]) in self.walls
+                                                   or (c[0] + q[0], c[1] + q[1]) not in self.fl) * self.S
+                        t = (c[0], c[1], v)
+                        if cost < g.get(t, 1e18):
+                            g[t], prev[t] = cost, cur
+                            heapq.heappush(openq, (cost + est(t), n, t))
+                    if not ok and self.jump:
+                        for k in range(1, int(self.JUMPLEN / ln) + 1):
+                            c = (i + di * k, j + dj * k)
+                            for v in self.fl.get(c, ()):
+                                if h - 6 <= v <= h + self.JUMPUP and not self.blocked(c, v) and (k > 1 or v > h + self.UP or v < h - self.drop):
+                                    t = (c[0], c[1], v)
+                                    cost = gc + ln * k + 6
+                                    if cost < g.get(t, 1e18):
+                                        g[t], prev[t] = cost, cur
+                                        heapq.heappush(openq, (cost + est(t), n, t))
+        return None
+
+
+def go(w, geo_of, goal, est, avoid=(), drop=1.0, jump=False, maxf=4000, fightr=0.0, until=None, verbose=True, fight_kw=None, npcs=True):
+    """walk to a node where GOAL holds; GEO_OF() = the room's geometry now. → 'there' | 'map' | 'locked' | 'text' | 'no path' | 'stuck' | …"""
+    WM, geo = geo_of()
+    nav = Nav(WM, geo, drop, jump, avoid)
+    end, m0, fails = w.frames + maxf, w.map, 0
+    while w.frames < end:
+        for c in [c for c, v in nav.bad.items() if v == 2]:
+            del nav.bad[c]
+        for a in (w.acts if npcs else ()):
+            if not a["foe"] and a["coll"] & 0x80 and math.hypot(a["x"] - w.x, a["z"] - w.z) > 1.2:
+                i, j = nav.cell(a["x"], a["z"])
+                for q in range(-1, 2):
+                    for s in range(-1, 2):
+                        nav.bad.setdefault((i + q, j + s), 2)
+        st = nav.near(w.x, w.y - WM.FEET, w.z)
+        if not st:
+            return "off the map"
+        path = nav.path(st, goal, est)
+        if not path:
+            return "no path"
+        pts = [(*nav.pos(p), p[2]) for p in path]
+        i, best, idle = 0, 1e9, 0
+        while w.frames < end:
+            if w.map != m0:
+                return "map"
+            if w.hp <= 0:
+                return "dead"
+            if w.locked:
+                return "locked"
+            if w.text or w.dlg:
+                return "text"
+            if until and until(w):
+                return "until"
+            if fightr and w.foes(fightr, 2.5):
+                why = fight(w, radius=fightr + 4, verbose=verbose, **(fight_kw or {}))
+                if why not in ("clear", "no damage in 6 segments"):
+                    return why
+                if why != "clear":
+                    fightr = 0.0
+                break                                            # plan again from here
+            near = min(range(i, min(i + 12, len(pts))), key=lambda k: math.hypot(pts[k][0] - w.x, pts[k][1] - w.z) + abs(pts[k][2] + WM.FEET - w.y) * 0.5)
+            i = max(i, near)
+            if i >= len(pts) - 1 or (goal(path[-1]) and math.hypot(pts[-1][0] - w.x, pts[-1][1] - w.z) < 0.45):
+                return "there"
+            tgt = min(i + 2, len(pts) - 1)
+            seg_jump = any(math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) > 0.75 or pts[k + 1][2] - pts[k][2] > nav.UP
+                           for k in range(i, min(i + 1, len(pts) - 1)))
+            if seg_jump:
+                q = pts[i + 1]
+                for _ in range(2):                               # line up on the take-off cell, facing the landing
+                    w.step(pad(q[0] - w.x, q[1] - w.z, w.yaw), 2)
+                for t in range(18):
+                    dq = math.hypot(q[0] - w.x, q[1] - w.z)
+                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | (X if t < 5 else 0), 3)
+                    if w.map != m0 or w.locked or w.x is None:
+                        break
+                if w.map == m0 and w.x is not None and abs(w.y - WM.FEET - q[2]) > 1.0:
+                    fails += 1
+                    if fails > 6:
+                        return "jump failed"
+                    nav.bad[path[i + 1][:2]] = 1
+                break
+            w.step(pad(pts[tgt][0] - w.x, pts[tgt][1] - w.z, w.yaw), STEP)
+            if w.x is None:
+                continue
+            left = (len(pts) - i) * nav.S + math.hypot(pts[tgt][0] - w.x, pts[tgt][1] - w.z)
+            if left < best - 0.15:
+                best, idle = left, 0
+            else:
+                idle += 1
+            if idle > 9:
+                fails += 1
+                c = path[min(i + 1, len(path) - 1)][:2]
+                nav.bad[c] = 1
+                a = path[min(i + 2, len(path) - 1)][:2]
+                nav.bad[a] = 1
+                if fails > 14:
+                    return "stuck"
+                for _ in range(3):                               # step back before the new plan
+                    w.step(pad(w.x - pts[tgt][0] + 0.3, w.z - pts[tgt][1], w.yaw), STEP)
+                break
+    return "the frame cap"

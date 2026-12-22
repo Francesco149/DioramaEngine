@@ -107,7 +107,7 @@ SAVE_FILE = RH.PROFILE.split("_")[0] + "_%02d.nacci"         # ys6_NN | ysf_NN
 # ($DIORAMA_EPHE/xgame/data-ysf-dx9.tsv), confirmed live where docs/game-ysf/state.md says so
 VA = {"dx9": dict(maps=0x578bfc, entries=0x57980c, pools=0x559d38, kinds=0x578bf0, players=0x578a80, item_names=0x57dc08, yaw=0x5da660,
                   view_dir=0x5da674, busy=0x5a1d38, saveinfo=0x572e48, mt=0x5e6a9c),
-      "ysf": dict(maps=0x59475c, entries=0x5c4114, pools=0x58eb40, kinds=0x594750, players=0x5945dc, item_names=0x5c8a08, yaw=0x5b6324,
+      "ysf": dict(maps=0x59475c, entries=0x5c410c, pools=0x58eb40, kinds=0x594750, players=0x5945dc, item_names=0x5c8a08, yaw=0x5b6324,
                   view_dir=0x601460, busy=0x5948a0, saveinfo=0, mt=0x601abc)}[ED]
 WIN_MAX_SESSIONS = int(os.environ.get("RD_WIN_MAX_SESSIONS", "8"))
 CK_RETAKE = int(os.environ.get("RD_CK_RETAKE", "16"))   # a fresh session re-takes the savestates of the last N checkpoints
@@ -3366,6 +3366,154 @@ def cmd_walk(a):
 SAVEINFO_VA, SAVEINFO_REC = 0x572e48, 168      # rmenu.h rm_saveinfo [8]: the SHOWN page's summaries (+4 level, +0x74 status, +0x78 place)
 
 
+def bot_world(r):
+    import bot as B
+    adr = {}
+    for nm in ("map", "maxhp"):   # vars: "s32(0x…)" / "f32(0x…)"
+        adr[nm] = int(re.search(r"0x[0-9a-fA-F]+", r.vars.defs[nm]["expr"]).group(0), 16)
+    return B, B.World(sys.modules[__name__], r, adr)
+
+
+def bot_done(r, a, why):
+    r.sync_movie()
+    r.save_sess()
+    print(f"  {why}  " + r.status_line())
+    txt = wndtext_state(r.live)
+    if txt:
+        print(f"  text: {txt['speaker']}: {txt['text']!r}")
+    r.close()
+
+
+def cmd_fight(a):
+    """rd fight R: the hostile actors within --radius killed by rollouts (bot.fight): per --seg frames the best of --tries random policies"""
+    r = Run(a.run)
+    r.attach()
+    r.push_undo()
+    B, w = bot_world(r)
+    if not w.foes(a.radius, 6):
+        print(f"  no foe within {a.radius:g} (rd map {r.name} actors)")
+    why = B.fight(w, tries=a.tries, seg=a.seg, radius=a.radius, maxf=a.max, seed=a.seed, magic=a.magic, hpw=a.hpw, minhp=a.min_hp)
+    bot_done(r, a, why)
+    return 0 if why in ("clear", "locked (a scene)") else 1
+
+
+def cmd_go(a):
+    """rd go R X Z | exit N | actor I | chest I | save: a path over the walk map (bot.Nav), walked closed-loop; --fight D: every foe that
+    comes within D is fought on the way (bot.fight)"""
+    import walkmap as WM
+    r = Run(a.run)
+    r.attach()
+    r.push_undo()
+    B, w = bot_world(r)
+    if w.x is None or w.locked or w.text or w.dlg:
+        raise SystemExit("not under control (a scene / text): rd tap it through first")
+    u32 = lambda va: int.from_bytes(ram_bytes(r.live, va, 4), "little")  # noqa: E731
+    f32 = lambda b, o: struct.unpack_from("<f", b, o)[0]  # noqa: E731
+    boxes = {}
+    for i, on, nxt, kind, kill, org, box, ang, land in map_exits(r.live, f32, u32) or []:
+        if on and (org[0] or org[2] or box[0] or box[3]):
+            boxes[i] = (org[0] + box[0], org[0] + box[3], org[1] + box[1], org[1] + box[4], org[2] + box[2], org[2] + box[5], nxt)
+
+    def geo():
+        r.movie.frame = w.frame
+        return WM, room_geo(r, r.live)
+    g = geo()[1]
+    what, tol, box, y = a.to[0], a.tol, None, a.y
+    if what == "exit":
+        i = int(a.to[1])
+        if i not in boxes:
+            i = next((k for k, b in boxes.items() if b[6] == i), None)
+        if i is None:
+            raise SystemExit(f"no exit {a.to[1]} here: {', '.join(f'{k} → {b[6]}' for k, b in boxes.items())}")
+        box = boxes.pop(i)
+        gx, gz = (box[0] + box[1]) / 2, (box[4] + box[5]) / 2
+    elif what in ("actor", "chest", "save"):
+        if what == "actor":
+            pp = [(q["x"], q["y"], q["z"]) for q in w.acts]
+            al = map_actors(r.live, f32, u32)
+            pp = {k: q[3] for k, q in enumerate(al)}
+        else:
+            pp = dict(enumerate(g["chests" if what == "chest" else "saves"]))
+        k = int(a.to[1]) if len(a.to) > 1 else 0
+        if k not in pp:
+            raise SystemExit(f"no {what} {k} ({len(pp)} here)")
+        gx, y, gz = pp[k][:3]
+        y, tol = None, max(tol, 1.6)
+    else:
+        gx, gz = float(a.to[0]), float(a.to[1])
+    nav0 = B.Nav(WM, g)
+    if box:
+        def goal(n):
+            x, z = nav0.pos(n)
+            return box[0] <= x <= box[1] and box[4] <= z <= box[5] and box[2] - 2 <= n[2] + WM.FEET <= box[3] + 1
+
+        def est(n):
+            x, z = nav0.pos(n)
+            return math.hypot(max(box[0] - x, 0, x - box[1]), max(box[4] - z, 0, z - box[5]))
+    else:
+        def goal(n):
+            x, z = nav0.pos(n)
+            return math.hypot(x - gx, z - gz) <= tol and (y is None or abs(n[2] - y) < 1.2)
+
+        def est(n):
+            x, z = nav0.pos(n)
+            return max(0.0, math.hypot(x - gx, z - gz) - tol)
+    kw = dict(tries=a.tries, magic=a.magic)
+    why = B.go(w, geo, goal, est, avoid=[b[:6] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw)
+    if why == "there" and box:
+        for _ in range(30):                                     # on into the box until the map changes
+            w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 4)
+            if w.locked or w.x is None or w.map != int(r.ev("map")[0]):
+                break
+            if math.hypot(gx - w.x, gz - w.z) < 0.4:
+                break
+        n0 = w.map
+        for _ in range(60):                                     # the next map's load and its fade
+            if not w.locked and w.x is not None and _ > 5:
+                break
+            w.step(0, 4)
+        why = f"map {w.map}" + (" (still here)" if w.map == n0 and not w.locked and w.map == int(r.meta.get("_m", -9)) else "")
+    elif why == "there" and what in ("actor", "chest", "save"):  # face it
+        w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 2)
+        w.step(0, 2)
+    bot_done(r, a, why)
+    return 0 if why.split()[0] in ("there", "map", "until", "text", "locked") else 1
+
+
+def cmd_gate(a):
+    """rd gate SCENARIO.. : each filed scenario replayed twice on the farm (headless, pure) with the current build; equal → expected.json
+    (frame, mt, state_sem, d3d, the end profile's hashes) written — a different one already there is refused without --bless — and
+    the end profile stored for `end:` chains"""
+    sha = snapshot_exe()
+    bad = 0
+    for name in a.names:
+        tr, save, ed = RH.scenario_inputs(name)
+        bd, res = farm_batch([(name, tr, save, ed), (name + "~2", tr, save, ed)], "gate-" + name, sha, fetch=PROFILE_GLOBS)
+        r1, r2 = res[name], res[name + "~2"]
+        ks = ("frame", "mt", "state_sem", "d3d")
+        end = [os.path.join(bd, n, RH.END_PROFILE_REL) for n in (name, name + "~2")]
+        h1, h2 = (RH.profile_hashes(e) for e in end)
+        if not RH.ended_ok(r1) or not RH.ended_ok(r2) or any(r1.get(k) != r2.get(k) for k in ks) or h1 != h2 or not h1:
+            print(f"{name}: NOT EQUAL / FAILED\n  {r1}\n  {r2}\n  {h1}\n  {h2}\n  {bd}")
+            bad += 1
+            continue
+        new = {**{k: r1[k] for k in ks}, "profile": h1}
+        ep = os.path.join(RH.SCEN, name, "expected.json")
+        old = json.load(open(ep)) if os.path.exists(ep) else None
+        if old == new:
+            print(f"{name}: = expected ({r1['frame']} frames, sem {r1['state_sem']}, 2 runs)")
+        elif old and not a.bless:
+            print(f"{name}: DIFFERS from expected.json (--bless replaces it)\n  was {old}\n  now {new}")
+            bad += 1
+            continue
+        else:
+            with open(ep, "w") as f:
+                f.write(json.dumps(new, indent=1) + "\n")
+            print(f"{name}: 2 runs equal, expected.json written: {r1['frame']} frames mt {r1['mt']} sem {r1['state_sem']} d3d {r1['d3d']}")
+        RH.store_profile(name, end[0])
+    return 1 if bad else 0
+
+
 def cmd_load_slot(a):
     """load save No.N (1..64: page (N−1)//8, row (N−1)%8) from the title, one checked step at a time: the title dialog's
     cursor onto `Load Game` (found by its row text), ONE Z, wait for the list to take input (`loadlist`: GoWndMain2's state
@@ -4555,6 +4703,17 @@ def main():
     p.add_argument("--max", type=int, help=f"at most this many frames in all (default with --until: {TAP_MAX}; 0 = no cap)")
     p.add_argument("--until"); p.add_argument("--avoid"); p.add_argument("--watch", help="EXPR,EXPR..: print these per sampled tick")
     p.add_argument("--every", type=int, default=0); p.add_argument("--rows", type=int, default=40); p.set_defaults(fn=cmd_tap)
+    p = sp.add_parser("fight", help="kill the foes around: rollouts of small policies on savestates (bot.py)"); p.add_argument("run")
+    p.add_argument("--radius", type=float, default=14.0); p.add_argument("--tries", type=int, default=10); p.add_argument("--seg", type=int, default=240)
+    p.add_argument("--max", type=int, default=6000); p.add_argument("--seed", type=int, default=0); p.add_argument("--magic", action="store_true")
+    p.add_argument("--hpw", type=float, default=1.5, help="weight of Adol's HP share against the foes' HP share taken"); p.add_argument("--min-hp", type=float, default=0.0)
+    p.set_defaults(fn=cmd_fight)
+    p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
+    p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, default=1.0)
+    p.add_argument("--tol", type=float, default=0.6); p.add_argument("--y", type=float, help="the target's floor height"); p.add_argument("--max", type=int, default=6000)
+    p.add_argument("--tries", type=int, default=10); p.add_argument("--magic", action="store_true"); p.set_defaults(fn=cmd_go)
+    p = sp.add_parser("gate", help="farm: a filed scenario twice, equal → expected.json"); p.add_argument("names", nargs="+"); p.add_argument("--bless", action="store_true")
+    p.set_defaults(fn=cmd_gate)
     p = sp.add_parser("status"); p.add_argument("run"); p.add_argument("--hash", action="store_true", help="the state hashes (full / semantic / D3D stream)"); p.set_defaults(fn=cmd_status)
     p = sp.add_parser("text", help="the open talk window (speaker, line, reveal) and dialog rows, decoded")
     p.add_argument("run"); p.add_argument("--raw", action="store_true"); p.set_defaults(fn=cmd_text)
