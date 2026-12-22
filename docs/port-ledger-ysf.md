@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**97 game functions / 31,010 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (2.54% of bytes); + 0 library functions; 95 with a row.
+**109 game functions / 39,699 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (3.26% of bytes); + 0 library functions; 107 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -41,10 +41,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x508d70` | `rect_clip_508D70` | 224 | game | `image`: `rect_clip` | src/image.c |
 | `0x508e80` | `img32_clear_508E80` | 90 | game | `image`: `img32_clear` | src/image.c |
 | `0x509080` | `img16_clear_509080` | 88 | game | `image`: `img16_clear` | src/image.c |
+| `0x509710` | `view_vp_matrix_509710` | 251 | game | `xform`: `view_vp_matrix` | src/gdevice.c |
 | `0x509ec0` | `approach_509EC0` | 93 | game | `gmath`: `approach` | src/gmath.c |
 | `0x509fd0` | `box_clamp_509FD0` | 157 | game | `gmath`: `box_clamp` | src/gmath.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
 | `0x50a6a0` | `path_mkdirs_50A6A0` | 191 | game | `gfile`: `path_mkdirs` | src/gfile.c |
+| `0x5141a0` | `rs_clear_5141A0` | 56 | game | `xform`: `rs_clear` | src/rscene.c |
 | `0x516800` | `nnk_hash_516800` | 68 | game | `nnk`: `nnk_hash` | src/nnk.c |
 | `0x5168e0` | `nnk_load_index_5168E0` | 459 | game | `nnk`: `nnk_load_index` | src/nnk.c |
 | `0x516ab0` | `sub_516AB0` | 13 | game | `nnk`: `nnk_cmp_hash` | src/nnk.c |
@@ -62,11 +64,21 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x517ac0` | `sub_517AC0` | 195 | game | `drawlist`: `draw_sort_batch` | src/drawlist.c |
 | `0x517b90` | `draw_alloc_517B90` | 59 | game | `drawlist`: `draw_alloc` | src/drawlist.c |
 | `0x517bd0` | `sub_517BD0` | 102 | game | `drawlist`: `draw_alloc_n` | src/drawlist.c |
-| `0x51f610` | `sub_51F610` | 25 | game | `geom`: `sqrt_sse` | src/ysf/geom.c, src/ysf/geom.h |
-| `0x51f630` | `sub_51F630` | 21 | game | `geom`: `inv_sqrt_sse` | src/ysf/geom.c, src/ysf/geom.h |
+| `0x51a6a0` | `rs_lights_upload_51A6A0` | 526 | game | `xform`: `rs_lights_upload` | src/rscene.c |
+| `0x51a8b0` | `rs_upload_world_51A8B0` | 189 | game | `xform`: `rs_upload_world` | src/rxform.c |
+| `0x51a970` | `rs_upload_lights_51A970` | 147 | game | `xform`: `rs_upload_lights` | src/rxform.c |
+| `0x51aa10` | `rs_upload_light_world_51AA10` | 53 | game | `xform`: `rs_upload_light_world` | src/rxform.c |
+| `0x51aa50` | `rs_upload_glow_51AA50` | 148 | game | `xform`: `rs_upload_glow` | src/rxform.c |
+| `0x51aaf0` | `sub_51AAF0` | 3835 | game | `xform`: `xf_renderer_init` | src/ysf/xform.c, src/ysf/xform.h |
+| `0x51b9f0` | `gqd_streams_free_51B9F0` | 88 | game | `xform`: `xf_lists_free` | src/ysf/xform.c, src/ysf/xform.h |
+| `0x51ba50` | `rs_buffers_create_51BA50` | 1908 | game | `xform`: `rs_buffers_create` | src/gdevice.c |
+| `0x51c1d0` | `sub_51C1D0` | 728 | game | `xform`: `rs_buffers_release` | src/gdevice.c |
+| `0x51c4b0` | `rs_scene_reset_51C4B0` | 152 | game | `xform`: `rs_scene_reset` | src/rscene.c |
+| `0x51c550` | `rs_lights_reset_51C550` | 336 | game | `xform`: `rs_lights_reset` | src/rscene.c |
+| `0x51c6a0` | `rs_screen_scales_51C6A0` | 225 | game | `xform`: `rs_screen_scales` | src/gdevice.c |
+| `0x51c790` | `rt_snap_51C790` | 120 | game | `xform`: `xf_snap` | src/ysf/xform.c, src/ysf/xform.h |
+| `0x51d1a0` | `sub_51D1A0` | 67 | game | `geom`: `d3dibuf_lock` | src/d3dbuf.c |
 | `0x51f650` | `inv_sqrt_51F650` | 78 | game | `gmath`: `inv_sqrt` | src/gmath.c |
-| `0x51f6a0` | `Sqrt_Dispatch_51F6A0` | 47 | game | `geom`: `sqrt_dispatch` | src/ysf/geom.c, src/ysf/geom.h |
-| `0x51f6d0` | `InvSqrt_Dispatch_51F6D0` | 47 | game | `geom`: `inv_sqrt_dispatch` | src/ysf/geom.c, src/ysf/geom.h |
 | `0x51f700` | `rs_invalidate_51F700` | 223 | game | `rstate`: `rs_invalidate` | src/rstate.c |
 | `0x51f7e0` | `sub_51F7E0` | 1626 | game | `rstate`: `rs_defaults` | src/rstate.c |
 | `0x51fe40` | `rs_select_51FE40` | 5040 | game | `rstate`: `rs_select` | src/rstate.c |

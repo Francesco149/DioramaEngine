@@ -814,4 +814,5 @@ void rh_d3dpx_snapreg(void)
     rh_snap_register("px_freed", g_freed, sizeof g_freed); rh_snap_register("px_fh", &g_fh, sizeof g_fh);
     rh_snap_register("px_total", &g_total, sizeof g_total); rh_snap_register("px_fcalls", &g_fcalls, sizeof g_fcalls);
     rh_snap_register("px_sv_esp", (void *)&g_sv_esp, sizeof g_sv_esp); rh_snap_register("px_devpx", &g_devpx, sizeof g_devpx);
+    rh_snap_register("px_lock", g_lock, sizeof g_lock);              /* a buffer locked before a shadowed call and unlocked in it */
 }
