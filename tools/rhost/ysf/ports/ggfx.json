@@ -66,7 +66,6 @@
   "g_yggfx_calls.lost5": {"site": "0x4156ee", "in": "0x415690", "off": "0x8", "to": "0x49eab0", "args": ["esi"]},
   "g_yggfx_calls.lost7": {"site": "0x4156ff", "in": "0x415690", "off": "0x8", "to": "0x4a74a0", "args": ["esi"]},
   "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]},
-  "g_yggfx_calls.blit": {"site": "0x4159fb", "in": "0x415780", "off": "0x1e0", "to": "0x508ee0", "args": ["s0", "ecx", "eax"]},
   "g_gshadow_calls.mesh": {"site": "0x416fc6", "in": "0x416d60", "off": "16:0x120", "to": "0x4b5120", "args": ["ecx", "esi"]}
  }
 }

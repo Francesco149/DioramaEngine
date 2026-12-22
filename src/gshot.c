@@ -84,11 +84,7 @@ int32_t gshot_capture(HWND h)
                 rc.bottom = rc.top + ht;
                 img32_init(&dst);
                 img_alloc(&dst, 4, w, ht);
-#ifdef DE_GAME_YSF
-                g_yggfx_calls.blit(&dst, (const int32_t *)&rc, &src);
-#else
                 img32_blit(&dst, &src, 0, 0, NULL, (const int32_t *)&rc);
-#endif
                 IDirect3DSurface9_UnlockRect(surf);
                 HANDLE m = C->mapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)(4 * w * ht + 0x60), SHOT_MAPPING);
                 if (m) {

@@ -34,7 +34,6 @@ typedef struct yggfx_calls {
     void (*lost5)(void *o);                                 /* 0x4156ee → 0x49eab0 */
     void (*lost7)(void *o);                                 /* 0x4156ff → 0x4a74a0 */
     void (*lost8)(void *o);                                 /* 0x41570f → 0x4b1360 */
-    void (*blit)(rimage *dst, const int32_t *srect, const rimage *src);   /* 0x4159fb → 0x508ee0 (coreimg: img32_blit at 0, 0, no clip) */
 } yggfx_calls;
 extern yggfx_calls g_yggfx_calls;
 
