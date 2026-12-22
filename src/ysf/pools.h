@@ -15,4 +15,3 @@ extern ypool_crt g_ypool_crt;
 gpool *ypool_init(gpool *p);                                           /* YSF_004187b0 */
 void ypool_quit(gpool *p);                                             /* YSF_004187d0 .. */
 void ypools_quit(void);                                                /* YSF_004173f0 */
-void *yarea_ray_to(void *r, const float *a, const float *b);           /* YSF_00416ff0 */

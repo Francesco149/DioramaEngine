@@ -4,7 +4,6 @@
  "needs": ["geffect"],
  "headers": ["gobj.h", "geffect.h", "ysf/pools.h"],
  "functions": {
-  "yarea_ray_to": {"va": "0x416ff0", "args": ["s0", "edx", "ecx"], "pops": 4},
   "area_ray_init": {"va": "0x417080", "args": ["s0", "ecx", "edx", "s1", "s2", "s3"], "pops": 16},
   "pools_build": {"va": "0x417130", "args": []},
   "ypools_quit": {"va": "0x4173f0", "args": []},

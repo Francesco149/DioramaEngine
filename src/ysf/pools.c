@@ -40,24 +40,3 @@ void ypools_quit(void)
     for (int k = 0; k < 2; k++) ypool_quit(&g_gpools.hits[k]);
     *g_gpools.built = 0;
 }
-
-static inline float f32(long double x) { volatile float v = (float)x; return v; }
-
-/* YSF_00416ff0 (EDX a, ECX b, stack r): the attack area from a to b: the segment's head from a along b − a, its unit / length not known yet
- * (the rest untouched); +0x30 a, +0x3c b */
-void *yarea_ray_to(void *r, const float *a, const float *b)
-{
-    uint8_t *q = r;
-    float *f = r;
-    memcpy(q + 0x30, a, 12);
-    memcpy(q + 0x3c, b, 12);
-    memcpy(q, q + 0x30, 12);
-    const float d0 = f32((long double)f[15] - f[12]), d1 = f32((long double)f[16] - f[13]), d2 = f32((long double)f[17] - f[14]);
-    f[3] = d0;
-    f[4] = d1;
-    f[5] = d2;
-    q[0x2c] = 0;
-    q[0x2d] = 0;
-    q[0x2e] = 0;
-    return r;
-}

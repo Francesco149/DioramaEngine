@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**679 game functions / 189,203 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (15.52% of bytes); + 0 library functions; 678 with a row.
+**700 game functions / 197,212 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (16.17% of bytes); + 0 library functions; 699 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -38,12 +38,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x402620` | `mot_start_402620` | 375 | game | `motion`: `mot_start` | src/gmotion.c |
 | `0x4027a0` | `mot_frames_4027A0` | 2046 | game | `motion`: `mot_frames` | src/gmotion.c |
 | `0x403180` | `mot_step_403180` | 4844 | game | `motion`: `mot_step` | src/gmotion.c |
+| `0x404740` | `mot_object_404740` | 656 | game | `motion`: `mot_object` | src/gmotobj.c |
 | `0x4049d0` | `mot_push_4049D0` | 87 | game | `motion`: `mot_push` | src/gmotion.c |
 | `0x404a30` | `mot_take_off_404A30` | 85 | game | `motion`: `mot_take_off` | src/gmotion.c |
 | `0x404a90` | `mot_attack_404A90` | 194 | game | `motion`: `mot_attack` | src/gmotion.c |
+| `0x404b60` | `sub_404B60` | 496 | game | `motion`: `mot_effect` | src/gmotobj.c |
 | `0x404d50` | `mot_se_404D50` | 140 | game | `motion`: `mot_se` | src/gmotion.c |
 | `0x404de0` | `mot_fx_a_404DE0` | 213 | game | `motion`: `mot_fx_a` | src/gmotion.c |
 | `0x404ec0` | `mot_fx_b_404EC0` | 107 | game | `motion`: `mot_fx_b` | src/gmotion.c |
+| `0x404f30` | `sub_404F30` | 665 | game | `motion`: `mot_shot` | src/gmotobj.c |
+| `0x4051d0` | `spr_point_4051D0` | 493 | game | `motion`: `spr_point` | src/gxx21.c |
 | `0x4053c0` | `ItemQueue__Alloc_4053C0` | 253 | game | `motion`: `xx_pool_alloc` | src/gobj.c |
 | `0x4054c0` | `sub_4054C0` | 118 | game | `motion`: `xx_pool_free` | src/gobj.c |
 | `0x405540` | `actor_sqrt_405540` | 59 | game | `motion`: `actor_sqrt` | src/gactmove.c |
@@ -97,7 +101,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
 | `0x415190` | `PoolManager__Alloc_415190` | 253 | game | `pools`: `alloc_14` | src/gobj.c |
 | `0x415290` | `sub_415290` | 118 | game | `pools`: `free_14` | src/gobj.c |
-| `0x416ff0` | `sub_416FF0` | 129 | game | `pools`: `yarea_ray_to` | src/ysf/pools.c, src/ysf/pools.h |
+| `0x416ff0` | `sub_416FF0` | 129 | game | `cast`: `ray_set` | src/gcast.c |
 | `0x417080` | `area_ray_init_417080` | 162 | game | `pools`: `area_ray_init` | src/geffect.c |
 | `0x417130` | `pools_build_417130` | 694 | game | `pools`: `pools_build` | src/gobj.c |
 | `0x4173f0` | `sub_4173F0` | 255 | game | `pools`: `ypools_quit` | src/ysf/pools.c, src/ysf/pools.h |
@@ -152,8 +156,25 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x419270` | `sub_419270` | 75 | game | `pools`: `quit_21` | src/ysf/pools.c |
 | `0x4192c0` | `AxisTable_433710__Build_4192C0` | 230 | game | `pools`: `build_22` | src/gobj.c |
 | `0x4193b0` | `sub_4193B0` | 75 | game | `pools`: `quit_22` | src/ysf/pools.c |
+| `0x41c6c0` | `ray_cast_b_41C6C0` | 424 | game | `cast`: `ray_cast_b` | src/gcast.c |
+| `0x41c870` | `sub_41C870` | 424 | game | `cast`: `ray_cast_a` | src/gcast.c |
+| `0x41ca20` | `sub_41CA20` | 476 | game | `cast`: `ray_cast_c` | src/gcast.c |
+| `0x41cc00` | `sweep_meshes_41CC00` | 718 | game | `cast`: `sweep_meshes` | src/gcast.c |
+| `0x41ced0` | `sweep_meshes_c_41CED0` | 727 | game | `cast`: `sweep_meshes_c` | src/gcast.c |
+| `0x41d1b0` | `fps_draw_41D1B0` | 216 | game | `cast`: `yfps_draw` | src/ysf/cast.c, src/ysf/cast.h |
+| `0x41d290` | `sub_41D290` | 735 | game | `cast`: `yhud_task` | src/ysf/cast.c, src/ysf/cast.h |
+| `0x41d570` | `sub_41D570` | 749 | game | `cast`: `lantern_draw` | src/gupdate.c |
+| `0x41d860` | `sub_41D860` | 118 | game | `cast`: `p58ee_free` | src/ysf/cast.c |
+| `0x41d8e0` | `PoolManager435E10__Alloc_41D8E0` | 253 | game | `cast`: `p58ed_alloc` | src/ysf/cast.c |
+| `0x41d9e0` | `sub_41D9E0` | 118 | game | `cast`: `p58ed_free` | src/ysf/cast.c |
+| `0x41da60` | `sweep_to_world_41DA60` | 86 | game | `cast`: `sweep_to_world` | src/gcast.c |
+| `0x41dac0` | `sub_41DAC0` | 129 | game | `cast`: `sweep_set` | src/gcast.c |
+| `0x41db50` | `sweep_to_local_41DB50` | 124 | game | `cast`: `sweep_to_local` | src/gcast.c |
 | `0x41dbd0` | `plane_set_41DBD0` | 142 | game | `collide`: `plane_set` | src/gcast.c |
 | `0x41dc60` | `tri_center_41DC60` | 102 | game | `collide`: `tri_center` | src/gcast.c |
+| `0x41dcd0` | `tri_finish_41DCD0` | 193 | game | `cast`: `tri_finish` | src/gcast.c |
+| `0x41dda0` | `ray_hit_to_world_41DDA0` | 85 | game | `cast`: `ray_hit_to_world` | src/gcast.c |
+| `0x41de00` | `decal_set_41DE00` | 124 | game | `cast`: `ray_to_local` | src/gcast.c |
 | `0x41f430` | `ease01_41F430` | 49 | game | `gmath`: `ease01` | src/gmath.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x4255a0` | `sub_4255A0` | 43 | game | `scndata`: `yactor_by_id` | src/ysf/scndata.c, src/ysf/scndata.h |
