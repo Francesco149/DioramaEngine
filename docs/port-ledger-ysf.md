@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**737 game functions / 209,981 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (17.22% of bytes); + 0 library functions; 736 with a row.
+**769 game functions / 227,875 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (18.69% of bytes); + 0 library functions; 768 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -94,6 +94,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x40a4a0` | `VecElem52__Tidy_40A4A0` | 73 | game | `stl`: `secs_tidy` | src/ginifile.c |
 | `0x40a4f0` | `VecElem52___VecElem52_40A4F0` | 89 | game | `stl`: `secs_free` | src/ginifile.c |
 | `0x40a550` | `gini_free_40A550` | 117 | game | `stl`: `gini_free` | src/ginifile.c |
+| `0x40af20` | `sub_40AF20` | 129 | game | `sprite`: `yspr_dir_flat` | src/ysf/sprite.c, src/ysf/sprite.h |
+| `0x40afb0` | `sh_chantext_init_40AFB0` | 166 | game | `sprite`: `yspr_text_init` | src/ysf/sprite.c, src/ysf/sprite.h |
+| `0x40b060` | `sub_40B060` | 925 | game | `sprite`: `yspr_load` | src/ysf/sprite.c, src/ysf/sprite.h |
+| `0x40b420` | `rs_channel_reset_40B420` | 92 | game | `sprite`: `rs_channel_reset` | src/rsprite.c |
+| `0x40b480` | `rs_channel_rect_40B480` | 58 | game | `sprite`: `rs_channel_rect` | src/rsprite.c |
+| `0x40b4c0` | `rs_channel_step_40B4C0` | 1472 | game | `sprite`: `rs_channel_step` | src/rsprite.c |
+| `0x40ba80` | `sub_40BA80` | 109 | game | `sprite`: `rs_channel_text` | src/rsprite.c |
+| `0x40baf0` | `rs_channel_draw_40BAF0` | 837 | game | `sprite`: `rs_channel_draw` | src/rsprite.c |
+| `0x40be40` | `sub_40BE40` | 240 | game | `sprite`: `rs_channel_hit` | src/rsprite.c |
+| `0x40bf30` | `sub_40BF30` | 87 | game | `sprite`: `yspr_put4` | src/ysf/sprite.c, src/ysf/sprite.h |
 | `0x40bfb0` | `sub_40BFB0` | 38 | game | `anim`: `rs_set_texture` | src/rstate.c |
 | `0x411ed0` | `PoolManager4271D0__Alloc_411ED0` | 253 | game | `gdraw`: `p58ed14_alloc` | src/ysf/gdraw.c |
 | `0x411fd0` | `sub_411FD0` | 118 | game | `gdraw`: `p58ed14_free` | src/ysf/gdraw.c |
@@ -108,6 +118,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4122c0` | `rf_sys_draw_4122C0` | 1343 | game | `gdraw`: `rf_sys_draw` | src/rfont.c |
 | `0x412800` | `rf_sys_measure_412800` | 246 | game | `gdraw`: `rf_sys_measure` | src/rfont.c |
 | `0x412900` | `d3dvbuf_put_412900` | 106 | game | `rtext`: `d3dvbuf_put` | src/d3dbuf.c |
+| `0x412970` | `menu_font_init_412970` | 1242 | game | `gdraw`: `menu_font_init` | src/gtables.c |
+| `0x412e50` | `sub_412E50` | 1249 | game | `gdraw`: `timer_font_init` | src/gtables.c |
 | `0x413340` | `markup_413340` | 276 | game | `gdraw`: `markup` | src/rfont.c |
 | `0x413460` | `rf_build_413460` | 1755 | game | `gdraw`: `rf_build` | src/rfont.c |
 | `0x413b40` | `rf_draw_413B40` | 331 | game | `gdraw`: `rf_draw` | src/rfont.c |
@@ -178,6 +190,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x419270` | `sub_419270` | 75 | game | `pools`: `quit_21` | src/ysf/pools.c |
 | `0x4192c0` | `AxisTable_433710__Build_4192C0` | 230 | game | `pools`: `build_22` | src/gobj.c |
 | `0x4193b0` | `sub_4193B0` | 75 | game | `pools`: `quit_22` | src/ysf/pools.c |
+| `0x4194c0` | `cursor_update_4194C0` | 1996 | game | `cursor`: `cursor_update` | src/rcursor.c |
+| `0x419c90` | `cursor_turn_419C90` | 130 | game | `cursor`: `ycursor_turn` | src/ysf/cursor.c, src/ysf/cursor.h |
+| `0x419d20` | `sub_419D20` | 93 | game | `cursor`: `cursor_scale` | src/gboot.c |
+| `0x419d80` | `sub_419D80` | 85 | game | `cursor`: `ycursor_limits` | src/gboot.c, src/ysf/cursor.c, src/ysf/cursor.h |
+| `0x419de0` | `sub_419DE0` | 241 | game | `cursor`: `cursor_place` | src/rcursor.c |
+| `0x419ee0` | `cursor_draw_419EE0` | 469 | game | `cursor`: `cursor_draw` | src/rcursor.c |
+| `0x41a0c0` | `sub_41A0C0` | 22 | game | `cursor`: `yatan2` | src/ysf/cursor.c, src/ysf/cursor.h |
+| `0x41a0e0` | `sub_41A0E0` | 23 | game | `cursor`: `yflash_colors` | src/ysf/cursor.c, src/ysf/cursor.h |
 | `0x41c6c0` | `ray_cast_b_41C6C0` | 424 | game | `cast`: `ray_cast_b` | src/gcast.c |
 | `0x41c870` | `sub_41C870` | 424 | game | `cast`: `ray_cast_a` | src/gcast.c |
 | `0x41ca20` | `sub_41CA20` | 476 | game | `cast`: `ray_cast_c` | src/gcast.c |
@@ -233,6 +253,18 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4285a0` | `sa_se_4285A0` | 203 | game | `sound`: `ysa_se` | src/ysf/sound.c, src/ysf/sound.h |
 | `0x428670` | `sub_428670` | 20 | game | `sound`: `yse_fade` | src/ysf/sound.c, src/ysf/sound.h |
 | `0x428690` | `img_table_load_428690` | 135 | game | `sound`: `img_table_load` | src/gtables.c |
+| `0x428720` | `sub_428720` | 168 | game | `hud`: `model_table_load` | src/gtables.c |
+| `0x4287d0` | `sub_4287D0` | 44 | game | `hud`: `yhud_text` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x428800` | `hud_time_428800` | 239 | game | `hud`: `hud_time` | src/rhud.c |
+| `0x4288f0` | `sub_4288F0` | 69 | game | `hud`: `hud_set` | src/rhud.c |
+| `0x428940` | `sub_428940` | 177 | game | `hud`: `hud_update` | src/rhud.c |
+| `0x428a00` | `hud_color_428A00` | 215 | game | `hud`: `hud_color` | src/rhud.c |
+| `0x428ae0` | `hud_bar_428AE0` | 730 | game | `hud`: `hud_bar` | src/rhud.c |
+| `0x428dc0` | `sub_428DC0` | 2063 | game | `hud`: `yhud_main` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x4295d0` | `sub_4295D0` | 485 | game | `hud`: `yhud_mp` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x4297c0` | `sub_4297C0` | 787 | game | `hud`: `yhud_mp_ready` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x429ae0` | `sub_429AE0` | 405 | game | `hud`: `yhud_boost` | src/ysf/hud.c, src/ysf/hud.h |
+| `0x429c80` | `sub_429C80` | 2847 | game | `hud`: `yhud_draw` | src/ysf/hud.c, src/ysf/hud.h |
 | `0x42ae20` | `frame_pre_42AE20` | 379 | game | `gstate`: `frame_pre` | src/gframe.c |
 | `0x42afa0` | `pause_toggle_42AFA0` | 252 | game | `gstate`: `ypause_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
 | `0x42b0a0` | `shop_toggle_42B0A0` | 235 | game | `gstate`: `yshop_toggle` | src/ysf/gstate.c, src/ysf/gstate.h |
