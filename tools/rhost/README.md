@@ -134,6 +134,22 @@ to the recording's (`dfe94f32…`); a trace from it loads slot 1 into Quatera Wo
 save's file times (`GetFileTime` / `_findfirst32` users `0x4c1d30`, `0x4c7800` are uncalled), and the save's
 own date comes from the virtual clock (04/12/2018 12:06:25 in slot 1).
 
+## Editions — Ys VI and Felghana
+
+One source, two builds (`ed.h`): the default (`ed_ys6.h`, tag `dx9`) → `build/rhost/`; `ED=ysf bash tools/rhost/build.sh`
+(`-DDE_GAME_YSF`, `ed_ysf.h`, tag `ysf`) → `build/rhost-ysf/rhost.exe`: the core plus `rh_hooks_ysf.c`, an empty hook table on the shared
+trampoline (`rh_tramp.inc`); no port object, no product, no `--crtcheck`. Everything in the core that names a retail address, file or
+folder goes through an `ED_*` name defined in both headers; the uninit-fix sites and the movie reference have a table each.
+`DE_ED=ysf` (or `--edition ysf`) turns `rhost.py` to Felghana: `ysf_win.ini`, `volatile.ysf.txt`, `tests/scenarios-ysf/`, `profiles-ysf/`.
+
+```sh
+DE_ED=ysf python3 tools/farm/farm.py build                          # on the farm; the exe comes back to build/rhost-ysf/
+python3 tools/farm/farm.py scen --ed ysf boot --repeat 3            # 3 headless boots to frame 3000, one hash (boot = no input)
+python3 tools/farm/farm.py scen --ed ysf newgame-boot --repeat 3    # tests/scenarios-ysf/newgame-boot
+python3 tools/farm/farm.py scen --ed ysf newgame-boot --real --shot-every 60   # pictures: wine's d3d9 on llvmpipe (--fake-movie)
+```
+Facts and addresses: `docs/findings/ysf-boot.md`.
+
 ## What makes a run deterministic
 
 | source of run-to-run difference | ys6 specifics | rhost layer |

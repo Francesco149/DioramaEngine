@@ -9,8 +9,8 @@
 #define ED_SHARE   "ysf_win_share"       /* 0x415780 */
 #define ED_CONFIG_SHOT "config_dx9.exe -s"
 /* rh_edition_t:   tag    SizeOfImage entry       d3d        device     hwnd slots              fps_frames mt_index   mt_state
- * (fps_frames: unused by the core, 0 = not looked up) */
-#define ED_EDITION { ED_TAG, 0x22b000u, 0x5325f4u, 0x596100u, 0x5960fcu, { 0x593488u, 0x596108u }, 0, 0x601abcu, 0x601540u }
+ */
+#define ED_EDITION { ED_TAG, 0x22b000u, 0x5325f4u, 0x596100u, 0x5960fcu, { 0x593488u, 0x596108u }, 0x5b8a18u, 0x601abcu, 0x601540u }
 #define ED_COOKIE      0x5796e0u
 #define ED_COOKIE_INIT 0x53dc55u         /* B */
 #define ED_CPUID_FN    0x5270c0u         /* B: the same 26 bytes */

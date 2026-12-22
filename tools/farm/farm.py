@@ -148,7 +148,10 @@ def scen(a):
     if not names:
         sys.exit("farm: no such scenario")
     runs = [(b, None, None, None) for b in boots] + rhost.resolve_runs(names[len(boots):])
-    hooks = ",".join("replace:" + h for h in rhost.standalone_hooks())
+    if a.repeat > 1:   # the determinism gate: every run N times (NAME, NAME~2, …), compared with the first below
+        runs = [(n if i == 1 else f"{n}~{i}", *rest) for n, *rest in runs for i in range(1, a.repeat + 1)]
+        names = [r[0] for r in runs]
+    hooks = ",".join("replace:" + h for h in rhost.standalone_hooks()) if a.ed == "dx9" else ""
     modes = [("pure", None)] if not (a.hybrid or a.standalone) else [("standalone" if a.standalone else "hybrid", hooks)]
     if a.compare and modes[0][0] != "pure":
         modes.insert(0, ("pure", None))
@@ -178,6 +181,11 @@ def scen(a):
             r = e.get(mode, {})
             print(f"{n:28s} {mode:10s} {r.get('status', 'NO RESULT'):5s} f={r.get('frame')} mt={r.get('mt')} sem={r.get('state_sem')} d3d={r.get('d3d')} {r.get('fps')}fps")
             bad += r.get("status") not in ("ok", "exit")
+        if "~" in n:
+            k, first = ("frame", "mt", "rng", "state_sem", "d3d"), ends.get(n.split("~")[0], {})
+            same = all(e.get(m, {}).get(x) == first.get(m, {}).get(x) for x in k for m, _ in modes)
+            print(f"{n:28s} {'= run 1' if same else 'NOT = run 1'}")
+            bad += not same
         if len(modes) == 2:
             k = ("frame", "mt", "rng", "state_sem", "d3d")
             same = all(e.get("pure", {}).get(x) == e.get(modes[1][0], {}).get(x) for x in k)
@@ -207,7 +215,7 @@ def main():
     p.add_argument("--exe"); p.add_argument("--fetch"); p.set_defaults(f=batch)
     p = s.add_parser("scen"); p.add_argument("names", nargs="+"); p.add_argument("--hybrid", action="store_true"); p.add_argument("--standalone", action="store_true")
     p.add_argument("--compare", action="store_true"); p.add_argument("--extra"); p.add_argument("-j", type=int, default=6); p.add_argument("--fetch")
-    p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at")
+    p.add_argument("--exe"); p.add_argument("--limit", type=int, default=3600); p.add_argument("--frames", type=int); p.add_argument("--dump-at"); p.add_argument("--repeat", type=int, default=1, help="N runs of each, all equal (determinism)")
     p.add_argument("--ed", choices=GAMES, default="dx9", help="ysf: Felghana (tests/scenarios-ysf, build/rhost-ysf/rhost.exe)")
     p.add_argument("--real", action="store_true", help="a real device under wine (llvmpipe), not --headless: pictures (--shot-at / --shot-every)")
     p.add_argument("--shot-at"); p.add_argument("--shot-every", type=int)

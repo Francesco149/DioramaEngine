@@ -24,7 +24,7 @@ Why this game and why here: `docs/findings/engine-overlap.md`. Tag everywhere: *
 
 | | deliverable | accepted when |
 |---|---|---|
-| F0 | rhost runs Felghana: boot → logo → title, headless | `det boot -n 3`: one semantic hash |
+| F0 | rhost runs Felghana: boot → logo → title, headless — **done 2026-12-22** (`docs/findings/ysf-boot.md`) | `farm.py scen --ed ysf boot --repeat 3`: one semantic hash |
 | F1 | the port bench: registry, generic shadow / replace, gates | one module of byte-identical twins: shadow 0 divergences, replaced run = pure |
 | F2 | names: the Ys VI knowledge pack carried over through the crosswalk | IDA export re-made with names as leads |
 | F3 | `rd` for Felghana, first scenarios: new game → town → first field, menus, a save | `corpus --check` green |

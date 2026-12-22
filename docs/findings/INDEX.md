@@ -16,5 +16,6 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`../formats/tables.md`](../formats/tables.md) | `data\misc\*.dat` (castinfo field by field), the effect lists | port-cited 2026-11-29 |
 | [`constant-folding.md`](constant-folding.md) | gcc folds constant FP operations at 53 / 64 bits, retail runs them at 24: the audit, the check | closed 2026-12-22 |
 | [`in-process-retail-host.md`](in-process-retail-host.md) | boot path, pacing, threads, config, x87 CW | verified 2026-10-14 |
+| [`ysf-boot.md`](ysf-boot.md) | **Felghana** (`ysf_win_dx9.exe`): boot path beside its Ys VI twins, config / profile, RNG, pacing, every address of `ed_ysf.h` | measured headless on the farm 2026-12-22 |
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
