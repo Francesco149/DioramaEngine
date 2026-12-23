@@ -270,6 +270,7 @@ void flash_out(rflash *f)
     f->target = 1.0f;
 }
 
+#ifndef DE_GAME_YSF   /* Felghana's has no second render mode: ysf/xx5.c yxx_image_setup */
 /* FUN_004b7180 (thiscall): GoXx sub 14, the banner — the set-up count + 1 (0x5b8fe0), 150 frames, hold and alt from the spec;
  * blend2 1 for the map names map_name00..21 (_stricmp, .rdata 0x535024 down by 0x1C), else 0; its texture (0x4de640(the
  * path, 26, 1, 2, NULL, 1)) */
@@ -293,6 +294,7 @@ void banner_setup(gxx *x, const gxx_banner_spec *s)
     }
     b->tex = (IDirect3DBaseTexture9 *)(uintptr_t)g_gplitem_calls.banner_tex(s->path, 0x1a, 1, 2, NULL, 1);
 }
+#endif
 
 /* FUN_00437790 (cdecl): the game over, once (0x577d05: set, and the exits off) — the flash toward 1/3 (.rdata 0x52fe4c
  * 0.333333) at 0.01 a step (0x52fe50), black; outside time attack the banner (a GoXx from the pool 0x559f78, 0x4a12e0;
