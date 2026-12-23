@@ -1010,3 +1010,8 @@ NULL and faults. The game over on map 142 (`0x41a510`) says two lines at once wh
 ## 100. Felghana: an actor with several patrol points always starts at the first
 
 `0x4308f0`: draws a random point other than the last (+0x5B4), then sets +0x5B4 to 0 and returns the first point: only the draws from the random stream remain.
+
+## 101. Felghana: the magic at full charge is held to the next table's first number
+
+`0x437fb0`: the two thresholds of a level lie at `0x55a278` (300, 3000; held 1, 3000) and are read by the level without a bound: at level 2 the charge is set to the entry
+past the pair + 1, 2 (or 271: the first motion of `0x55a280`). Nothing shows: the level stays 2.

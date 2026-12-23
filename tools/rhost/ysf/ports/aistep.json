@@ -1,0 +1,43 @@
+{
+ "title": "the enemies' AI step: the pre-step, its event, the start, the idle; the hit reaction, the death; the hoppers' step",
+ "sources": ["ysf/aistep"],
+ "needs": ["gai", "gaistep"],
+ "headers": ["gai.h", "gaistep.h", "ysf/aistep.h"],
+ "functions": {
+  "yactor_update": {"va": "0x42e310", "args": ["ecx"]},
+  "yai_die": {"va": "0x43b520", "args": [], "not_results": {"esi": "the actor, untouched"}, "call": "({ uint16_t cw; yai_die((gplayer *)f->in.esi); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })", "note": "as yplayer_die"},
+  "ai_init": {"va": "0x43be70", "args": ["esi"]},
+  "ai_idle": {"va": "0x43bf30", "args": ["eax"]},
+  "yai_hit": {"va": "0x43bfb0", "args": ["s0", "s1", "s2"], "pops": 12},
+  "ai_event": {"va": "0x43c7f0", "args": ["ecx", "eax"]},
+  "ai_prestep": {"va": "0x43c8a0", "args": ["ecx"]},
+  "yai_hop": {"va": "0x43d130", "args": ["s0"], "pops": 4}
+ },
+ "binds": {
+  "g_yaistep.states": "0x591350",
+  "g_yaistep.party": "0x5c58e0",
+  "g_yaistep.no_drops": "0x5c5bc8",
+  "g_yaistep.unk_57d4d2": "0x57d4d2",
+  "g_yaistep.bar": "0x57f054",
+  "g_yaistep.stun_guard": "0x606aa0",
+  "g_yaistep.stun_scale": "0x606a94"
+ },
+ "calls": {
+  "0x43c077": "the CRT's _CIatan2",
+  "0x43c27c": "the CRT's _CIatan2",
+  "0x43d24b": "the CRT's _CIatan2",
+  "0x43d34a": "the CRT's _CIatan2"
+ },
+ "gates": {
+  "g_yaistep_calls.state": {"site": "0x42e31d", "in": "0x42e310", "off": "-0x4", "to": "arg0", "args": ["-", "ecx"]},
+  "g_yaistep_calls.burst": {"site": "0x43c29f", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4edd50", "args": ["esi", "s0", "s1", "s2", "s3"]},
+  "g_yaistep_calls.pickups": {"site": "0x43c47d", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4e56e0", "args": ["ecx", "edx", "s0", "s1", "s2", "s3", "s4"]},
+  "g_yaistep_calls.items": {"site": "0x43c5fd", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},
+  "g_yaistep_calls.blood_dead": {"site": "0x43c663", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
+  "g_yaistep_calls.blood": {"site": "0x43c7c4", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
+  "g_yaistep_calls.ach_3d": {"site": "0x43b6b0", "in": "0x43b520", "off": "0x14", "to": "0x5033c0", "args": []},
+  "g_yaistep_calls.ach_36": {"site": "0x43b6c3", "in": "0x43b520", "off": "0x14", "to": "0x503200", "args": []},
+  "g_yaistep_calls.ach_kill": {"site": "0x43b6ca", "in": "0x43b520", "off": "0x14", "to": "0x5032c0", "args": []},
+  "g_yaistep_calls.ach_34": {"site": "0x43b6d8", "in": "0x43b520", "off": "0x14", "to": "0x5034e0", "args": []}
+ }
+}

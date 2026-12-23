@@ -18,7 +18,23 @@
 #include "rview.h"
 #include <string.h>
 
-#ifndef DE_GAME_YSF   /* Felghana: only the functions with a YSF_ address so far */
+#ifdef DE_GAME_YSF
+#include "ysf/aistep.h"
+#include "ysf/damage.h"
+#include "ysf/effect.h"
+#define BLOOD (*g_ydmg.blood)
+#define SIGHT_OFF 10.0
+#define MOT_STUN 0x13b
+#define HIT(c, a, lo, hi) yai_hit(a, lo, hi)
+#define HIT_SE(c, id, at) gs_play_at(0x48, at)
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+static inline int32_t dec(int32_t v) { return (int32_t)((uint32_t)v - 1u); }
+#else
+#define BLOOD (*g_gaistep.blood)
+#define SIGHT_OFF 2.5
+#define MOT_STUN 0x133
+#define HIT(c, a, lo, hi) (c)->hit_p(a, lo, hi)
+#define HIT_SE(c, id, at) (c)->hit_se(id, at)
 static uint8_t s_blood;
 static int32_t s_flags[0x180];
 gaistep_refs g_gaistep = { &s_blood, s_flags };
@@ -46,14 +62,15 @@ typedef struct rec_drops {                /* an enemy record (gai.h gai_rec, 0x1
 _Static_assert(sizeof(rec_drops) == 0x108 && __builtin_offsetof(rec_drops, rate) == 0x70 &&
                __builtin_offsetof(rec_drops, rgb) == 0xe0, "rec_drops");
 #endif
+#endif
 
 /* the actor's target, or the player (0x454f10 and 0x454a00 inline it at each use) */
 static const gplayer *target(const gplayer *a) { return a->ai.target ? a->ai.target : *g_gai.player; }
 
 /* the sight's height range: hv.off × 0.5 + 2.5 (.rdata 0x52dab8, 0x530cb0: doubles) as a float */
-static float sight_h(const gplayer *a) { return xf32((long double)a->ai.hv.off * 0.5 + 2.5); }
+static float sight_h(const gplayer *a) { return xf32((long double)a->ai.hv.off * 0.5 + SIGHT_OFF); }
 
-/* FUN_00454e90 (thiscall, retn 4): the sub-action's event (signed compares) — 0x10: the walk 0x454830(1, 1), 0x20: (0, 1),
+/* FUN_00454e90 / YSF_0043c7f0 (thiscall, retn 4): the sub-action's event (signed compares) — 0x10: the walk 0x454830(1, 1), 0x20: (0, 1),
  * 0x400: (1, 0), 0x800: (0, 0); 1 / 2: the stop 0x453a20 with wait 1 / 0 (tail jumps over its own argument slot) */
 void ai_event(gplayer *a, int32_t ev)
 {
@@ -70,7 +87,7 @@ void ai_event(gplayer *a, int32_t ev)
     }
 }
 
-/* FUN_00454f10 (thiscall; a /GS cookie): the enemies' AI pre-step, after each kind's routine. Hit (touch bit 1): the hit
+/* FUN_00454f10 / YSF_0043c8a0 (thiscall; a /GS cookie; Felghana: the stun by an element, its end, flags16c bits 13, 21): the enemies' AI pre-step, after each kind's routine. Hit (touch bit 1): the hit
  * reaction (0x454a00(1.5, 2.0)) and sound 0x40 at pos. Nothing more while juggled (unk_590). vec = target − pos (floats),
  * unk_6bc its length, spawn_d |pos − spawn| (0x403940). A changed state: a ray (0x437bd0) from pos through the spawn point
  * to twice as far — hitting, the spawn point becomes pos and unk_7b4 >>= 2 (unsigned) —; home the spawn point. By state:
@@ -84,10 +101,12 @@ void ai_event(gplayer *a, int32_t ev)
  * mv.adj, aim zeroed; sub −1: unk_69c down (not from 0 / −1); unk_7b4 down to 0 */
 void ai_prestep(gplayer *a)
 {
+#ifndef DE_GAME_YSF
     const gaistep_calls *c = &g_gaistep_calls;
+#endif
     if (a->touch & 2u) {
-        c->hit_p(a, 1.5f, 2.0f);                                      /* .rdata 0x52c0b8, 0x52eb18 */
-        c->hit_se(0x40, a->pos);
+        HIT(c, a, 1.5f, 2.0f);                                      /* .rdata 0x52c0b8, 0x52eb18 */
+        HIT_SE(c, 0x40, a->pos);
     }
     if (a->unk_590) return;
     const gplayer *t = target(a);
@@ -126,7 +145,7 @@ void ai_prestep(gplayer *a)
     a->ai.prev_state = st;
     switch (st) {
     case 1:
-        if (*g_gaistep.blood > 1u || 1.0f <= t->stats.hp) {           /* fcomp: test 41h jp (NaN: neither) */
+        if (BLOOD > 1u || 1.0f <= t->stats.hp) {           /* fcomp: test 41h jp (NaN: neither) */
             if (!(a->ai.tick & 0xfu)) {
                 const gplayer *s = target(a);
                 const float h = sight_h(a);
@@ -142,7 +161,12 @@ void ai_prestep(gplayer *a)
         break;
     case 2:
         if (a->ai.unk_690 == -1) break;
+#ifdef DE_GAME_YSF
+        yai_stun(a);
+        if (!(a->flags16c & 0x2000u) && BLOOD <= 1u && 1.0f > t->stats.hp) {
+#else
         if (1.0f > t->stats.hp) {                                     /* fcomp: test 41h jnz (NaN: alive) */
+#endif
             if (a->ai.unk_680 == 0) {
                 a->ai.state = 1;
                 a->ai.tick = 0;
@@ -159,8 +183,15 @@ void ai_prestep(gplayer *a)
         if (a->ai.aim == 0 && !(a->ai.tick & 0xfu)) {
             const gplayer *s = target(a);
             const float h = sight_h(a);
+#ifdef DE_GAME_YSF
+            if (!(a->flags16c & 0x200000u) && !ai_chase(a, s, h)) ai_reset(a);
+#else
             if (!ai_chase(a, s, f2i(100.0f), f2i(0x1.921fb6p+1f), f2i(h))) ai_reset(a);   /* 0x52f934, 0x5312b4 (unread) */
+#endif
         }
+#ifdef DE_GAME_YSF
+        if ((uint32_t)a->ai.aim <= 4u)
+#endif
         ai_aim(a, a->ai.aim);
         ai_face(a, a->ai.dir, a->ai.mv.turn);
         if (a->unk_46f) ai_hover(a, a->ai.unk_6a0);
@@ -169,7 +200,7 @@ void ai_prestep(gplayer *a)
     case 3:
         if (a->ai.stun) {
             const int32_t id = a->spr.id;
-            if (id != 0x133 && id != 4) chan_motion(&a->spr, 0x133, 0);
+            if (id != MOT_STUN && id != 4) chan_motion(&a->spr, MOT_STUN, 0);
         }
         if (a->unk_46f) ai_hover(a, a->ai.unk_6a0);
         a->ai.wait = 1;
@@ -179,7 +210,15 @@ void ai_prestep(gplayer *a)
         a->vel[2] = 0.0f;
         if (a->ai.unk_694 == 0 && a->ai.stun) {
             a->ai.stun = 0;
+#ifdef DE_GAME_YSF
+            yfx_end_owned(a->rot);
+            chan_set(&a->spr, 4);
+            a->ai.unk_694 = 0;
+            a->ai.unk_680 = 0;
+            a->unk_590 = 0;
+#else
             chan_motion(&a->spr, 0x132, 0);
+#endif
             a->ai.state = 2;
         }
         break;
@@ -203,6 +242,7 @@ void ai_prestep(gplayer *a)
     if (a->ai.unk_7b4 != 0) a->ai.unk_7b4 = dec(a->ai.unk_7b4);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00454a00 (thiscall, retn 8; its argument slots reused as temporaries): the hit reaction — the flash (unk_388 1.65:
  * .rdata 0x530ff0); at = pos − the view's direction; rot (0, −π/2 − atan2(vec z, vec x), 0); the scale lo + random_f ×
  * (hi − lo) (the difference, product, sum each a float). No blood (BloodyEffectLevel ≤ 1 and kind 74, 82, 83, 72, 73).

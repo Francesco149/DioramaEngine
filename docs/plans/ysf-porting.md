@@ -249,6 +249,11 @@ farm's game files changed: stop, tell the orchestrator.
 - **GoWndDialog (`rdialog`) and GoWndDemo (`gwnddemo`) have Ys VI's layout to the byte.** What differs is the code: the mouse row is always fitted with mode 2, a changed selection plays
   sound 3, the title's picks are six difficulties (`ysf/skybox.c`). `dialog_pick_label` (0x4c1970) is Ys VI's 0x49a0a0; `g_gload.label` = 0x5948a8.
 - `P build` syncs the tree the farm's hybrid reads: no build while one runs. A `no_shadow` for `gdi_real` hides the rest: shadow it once without, see that nothing else differs, then mark it.
+- A tail `jmp edx` through a table (0x42e310) can be gated: `"off": "-0x4"`, `"to": "arg0"`, the C hands the target over (`aistep.json`, `g_yaistep_calls.state`).
+- **A function static's first use is invisible to a shadow sample** (its guard is set by then): the effects' points were (0, -0.5, 0) in the C, (0, 0, -0.5) in retail: read
+  the three stores' addresses. The first look at a hybrid that differs in `state_sem` alone: `rhost.py diff` of the two logs, a block 0x606000 = the statics.
+- Equal rng, equal D3D, one heap block: not always stale stack. Two *constants* that differ (`00000000` / `ffffffff`) are an argument swap: `fx_spawn`'s last three are +0x19B, +0x180, +0x196.
+- `random_f()` is `random_scaled(1.0f)` here; `g_view->yaw` is 0x5b6324, a block of its own (`g_ypl.view_yaw`), the quads' skew 0x5b6328.
 
 ## 8. Not yours
 

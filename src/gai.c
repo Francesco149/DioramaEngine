@@ -77,7 +77,8 @@ void ai_hover_params(gplayer *a, int32_t rec)
     memcpy(&a->ai.hv, (const uint8_t *)*g_gai.recs + (uint32_t)rec * 0x108u + __builtin_offsetof(gai_rec, hv), sizeof a->ai.hv);
 }
 
-/* FUN_004540b0 (thiscall): the AI's state cleared (0x160 bytes, keeping unk_784 and the byte unk_79c), state 1, home the
+#endif
+/* FUN_004540b0 / YSF_0043be70 (thiscall; Felghana: no kind's target): the AI's state cleared (0x160 bytes, keeping unk_784 and the byte unk_79c), state 1, home the
  * spawn point, hit_left 0, flags16c bit 4; the wander's box2 x, z ±3 (.rdata 0x53129c, 0x531298), timer 0, walking 1;
  * unk_44c the (cleared) base speed; no target — a kind 0x52's: the first live actor (pool order) of kind 0x53 */
 void ai_init(gplayer *a)
@@ -99,6 +100,7 @@ void ai_init(gplayer *a)
     a->wander.box2[5] = 3.0f;
     a->unk_44c = a->ai.mv.base;
     a->ai.target = NULL;
+#ifndef DE_GAME_YSF
     if (a->kind != 0x52) return;
     const uint32_t n = g_gobj.pool[GP_ACTOR].n;
     void *const *live = g_gobj.pool[GP_ACTOR].live;
@@ -106,9 +108,9 @@ void ai_init(gplayer *a)
         gplayer *o = live[i];
         if (o->kind == 0x53) { a->ai.target = o; return; }
     }
+#endif
 }
 
-#endif
 /* FUN_00453770 / YSF_0043ab20 (thiscall, retn 8; EAX junk): while the wait counts down (by one), nothing; else the heading turned by
  * rate toward v's xz direction (atan2(v z, v x) as a float; 0x4e5c00 = ang_turn) */
 void ai_face(gplayer *a, const float *v, float rate)
@@ -345,8 +347,7 @@ void ai_wander(gplayer *a)
     ai_walk(a, 1, 1);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_00455c10 (thiscall): by idle — 0: wanders (0x4554b0, a tail call), 1: stops, wait 0, 2: stops, wait 1 (others:
+/* FUN_00455c10 / YSF_0043bf30 (thiscall): by idle — 0: wanders (0x4554b0, a tail call), 1: stops, wait 0, 2: stops, wait 1 (others:
  * nothing); hovering (unk_46f) first, each of the three (0x4537e0 with unk_6a0) */
 void ai_idle(gplayer *a)
 {
@@ -368,7 +369,6 @@ void ai_idle(gplayer *a)
     }
     stop_walk(a);
 }
-#endif
 
 /* FUN_00402930 / YSF_004025e0 (thiscall, retn 4; EAX 0): motion `id` set — the previous id kept, the step state cleared, the archive the
  * table's, no entry override */

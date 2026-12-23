@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1262 game functions / 450,063 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (36.91% of bytes); + 0 library functions; 1260 with a row.
+**1270 game functions / 458,175 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (37.58% of bytes); + 0 library functions; 1268 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -472,6 +472,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d6e0` | `actor_kill_42D6E0` | 72 | game | `acttick`: `actor_kill` | src/gobj.c |
 | `0x42d730` | `sub_42D730` | 2050 | game | `acttick`: `actor_init` | src/ysf/acttick.c |
 | `0x42e080` | `actor_place_42E080` | 642 | game | `acttick`: `actor_place` | src/genemy_c.c |
+| `0x42e310` | `GoActor__vf8` | 15 | game | `aistep`: `yactor_update` | src/ysf/aistep.c, src/ysf/aistep.h |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
 | `0x42e3a0` | `actor_move_42E3A0` | 6132 | game | `acttick`: `actor_move` | src/gactmove.c |
 | `0x42fba0` | `act_tick_42FBA0` | 3089 | game | `acttick`: `act_tick` | src/gacttick.c |
@@ -546,6 +547,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x43b240` | `sub_43B240` | 450 | game | `actai`: `ai_walk` | src/gai.c |
 | `0x43b410` | `ai_attack_43B410` | 151 | game | `actai`: `ai_attack` | src/gai.c |
 | `0x43b4b0` | `act_ai_move_43B4B0` | 105 | game | `actai`: `act_ai_move` | src/gactidle.c |
+| `0x43b520` | `sub_43B520` | 2380 | game | `aistep`: `yai_die` | src/ysf/aistep.c, src/ysf/aistep.h |
+| `0x43be70` | `ai_init_43BE70` | 188 | game | `aistep`: `ai_init` | src/gai.c |
+| `0x43bf30` | `sub_43BF30` | 127 | game | `aistep`: `ai_idle` | src/gai.c |
+| `0x43bfb0` | `sub_43BFB0` | 2108 | game | `aistep`: `yai_hit` | src/ysf/aistep.c, src/ysf/aistep.h |
+| `0x43c7f0` | `sub_43C7F0` | 173 | game | `aistep`: `ai_event` | src/gaistep.c |
+| `0x43c8a0` | `sub_43C8A0` | 2188 | game | `aistep`: `ai_prestep` | src/gaistep.c |
+| `0x43d130` | `sub_43D130` | 933 | game | `aistep`: `yai_hop` | src/ysf/aistep.c, src/ysf/aistep.h |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
