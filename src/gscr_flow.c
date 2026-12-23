@@ -76,14 +76,14 @@ uint8_t boss_idle(void)
     return 1;
 }
 
-/* FUN_00497470: no GoWndText and no GoWndDialog live (their pools' first object) */
+#endif
+/* FUN_00497470 / YSF_004bd9c0: no GoWndText and no GoWndDialog live (their pools' first object) */
 uint8_t no_window(void)
 {
     if (g_gobj.pool[GP_WNDTEXT].live[0]) return 0;
     return !g_gobj.pool[GP_WNDDIALOG].live[0];
 }
 
-#endif
 /* FUN_00490a50 / YSF_004b6030 (thiscall on two floats — the flash 0x579628's value and target): 1 when f[1] == f[0] (fucompp: NaN unequal) */
 uint32_t flash_at_target(const float *f)
 {

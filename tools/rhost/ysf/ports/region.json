@@ -47,6 +47,7 @@
  },
  "binds": {
   "g_yregion_calls.script_new": "port:yscript_new",
+  "g_yregion_calls.script_lock": "port:yscr_lock",
   "g_yregion_calls.fx_end_owned": "port:yfx_end_owned",
   "g_zfar2": "0x596104",
   "g_rview.up": "0x590ef8",
@@ -82,9 +83,7 @@
   "g_yregion.here_map": "0x5c4238",
   "g_yregion.rush_at": "0x5c5cb0"
  },
- "gates": {
-  "g_yregion_calls.script_lock": {"site": "0x41f8aa", "in": "0x41f740", "off": "0x84", "to": "0x4ba300", "args": ["eax", "edi"]}
- },
+ "gates": {},
  "calls": {
   "0x509acb": "the CRT's atan2: crt_atan2, the port",
   "0x41efce": "the CRT's atan2: crt_atan2, the port",

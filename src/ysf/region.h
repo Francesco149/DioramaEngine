@@ -2,6 +2,7 @@
 #pragma once
 #include "win32.h"
 #include "gregion.h"
+#include "gscr_flow.h"
 
 typedef struct yregion_refs {
     uint8_t *rush_exit;                   /* 0x57d4d2 not 0: an exit of the rush restarts here; 2 once taken */
@@ -11,7 +12,7 @@ typedef struct yregion_refs {
 extern yregion_refs g_yregion;
 typedef struct yregion_calls {            /* the unported callees */
     void *(*script_new)(void *o);                                                  /* 0x4b60a0 */
-    void (*script_lock)(void *o, int32_t a);                                       /* 0x4ba300 */
+    void (*script_lock)(gscr *o, int32_t a);                                       /* 0x4ba300 */
     void (*fx_end_owned)(const void *m);                                           /* 0x411d00 */
 } yregion_calls;
 extern yregion_calls g_yregion_calls;

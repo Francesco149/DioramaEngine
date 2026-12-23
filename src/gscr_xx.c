@@ -279,7 +279,8 @@ int32_t xx_mirror_setup(gxx *x)
     return r;
 }
 
-/* FUN_00497860 (cdecl): the newest live GoXx (pool 16, from the end) of sub 8 whose file is name (_stricmp); NULL: none */
+#endif
+/* FUN_00497860 / YSF_004bde60 (cdecl): the newest live GoXx (pool 16, from the end) of sub 8 whose file is name (_stricmp); NULL: none */
 gxx *pic_find(const char *name)
 {
     const gpool *p = &g_gobj.pool[GP_XX];
@@ -291,6 +292,7 @@ gxx *pic_find(const char *name)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004978e0 (stdcall): the picture moved from where it is to `to` (2 floats) over frames (s 0, rate 1 / frames, a float;
  * 0: 1), linear or eased; +0x1DC v1dc */
 void pic_move(const char *name, const float *to, int32_t frames, int32_t linear, uint32_t v1dc)

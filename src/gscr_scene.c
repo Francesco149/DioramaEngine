@@ -126,14 +126,18 @@ void anim_ctl_new(struct ranim_ctl *c)
     c->world._11 = 1.0f;
 }
 
-/* FUN_00497f80: GoSkyBox's constructor — GoBase class 0x12, id (++0x5a1d48 & 0xFFFFFF) | 0x12000000; its vtable; +0x160..+0x2DF
+/* FUN_00497f80 / YSF_004be5b0: GoSkyBox's constructor — GoBase class 0x12, id (++0x5a1d48 & 0xFFFFFF) | 0x12000000; its vtable; +0x160..+0x2DF
  * zero */
 void *sky_new(void *o)
 {
     const uint32_t n = ++*g_gscr_scene.sky_seq;
     gobase_init(o, 0x12, (n & 0xffffffu) | 0x12000000u);
     ((gobj *)o)->vt = g_gscr_scene.vt_sky;
+#ifdef DE_GAME_YSF
+    memset((uint8_t *)o + 0x160, 0, 0x1d0);
+#else
     memset((uint8_t *)o + 0x160, 0, 0x180);
+#endif
     return o;
 }
 
