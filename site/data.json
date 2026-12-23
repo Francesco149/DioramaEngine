@@ -2,15 +2,27 @@
  "repo": "https://github.com/Francesco149/DioramaEngine",
  "nightly": "https://github.com/Francesco149/DioramaEngine/releases/tag/nightly",
  "felghana_exe": false,
- "felghana_hybrid": {"plays": 54, "commit": "ab63c0a", "date": "2026-12-23"},
- "pick_quirks": [79, 47, 20, 97, 23, 7, 77],
+ "felghana_hybrid": {
+  "plays": 54,
+  "commit": "ab63c0a",
+  "date": "2026-12-23"
+ },
+ "pick_quirks": [
+  79,
+  47,
+  20,
+  97,
+  23,
+  7,
+  77
+ ],
  "pick_hidden": [
-  "The two fights behind the Time Attack",
-  "A moth in a hundred",
-  "The shop could sell by the dozen",
-  "Eight states of a monster, made for nobody",
-  "A map with a transition nobody sees",
-  "Error messages for a desktop mascot",
-  "An empty collision file"
+  "The developers' event menu is still in Ys VI, translated",
+  "The prologue that was meant to be played: Adol and Dogi below deck",
+  "Felghana has one too, with a boss test and \"Event Skip\"",
+  "Kiiro, the girl behind the jumping puzzle",
+  "The room with the pin-ups",
+  "The game can talk to a desktop mascot",
+  "Twenty-three outtakes in the voice folder"
  ]
 }

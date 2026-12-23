@@ -250,7 +250,7 @@ def inline(t, repo):
         t = re.sub(a, b, t)
     t = esc(t, quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-    t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r"\[([^\]]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)", r'<a href="\2">\1</a>', t)
     t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)
     t = re.sub(r"\b([Qq]uirks?) #?(\d+)", r'\1 <a href="quirks.html#q\2">\2</a>', t)
     t = re.sub(r"(?<![\w/])(docs/[\w./-]+\.md)", lambda m: f'<a href="{repo}/blob/master/{m[1]}">{m[1]}</a>', t)
@@ -310,11 +310,20 @@ def md(t, repo):
     return "\n".join(done)
 
 
+PICS = (os.path.join(SITE, "img"), os.path.join(ROOT, "docs", "img", "hidden"))   # both go into the page's img/
+
+
 def picture(p, who):
-    p = os.path.basename(p)
-    if not os.path.exists(os.path.join(SITE, "img", p)):
-        sys.exit(f"build: {who}: no picture site/img/{p}")
+    p = os.path.basename(p.split(",")[0].strip())
+    if not any(os.path.exists(os.path.join(d, p)) for d in PICS):
+        sys.exit(f"build: {who}: no picture {p} in " + " or ".join(os.path.relpath(d, ROOT) for d in PICS))
     return p
+
+
+def side(pics, who):
+    """an entry's picture at its right, several in a row; each a link to itself"""
+    P = [picture(x, who) for x in pics.split(",") if x.strip()]
+    return f'<div class="{"side" if len(P) == 1 else "row"}">' + "".join(f'<a href="img/{x}"><img src="img/{x}" alt="{esc(who)}"></a>' for x in P) + "</div>" if P else ""
 
 
 def slug(t):
@@ -394,7 +403,7 @@ def quirks(repo):
             also = "".join(f'<i id="q{x}"></i>' for x in q["nos"][1:])
             seen = {"yes": "You can see it. ", "rare": "Rarely seen. ", "no": "Not visible. "}.get(q["seen"], "")
             head = f'<h4><span>{nos(q)}</span>{NAME[q["game"]] if q["game"] != "both" else "Both games"}<em>{seen}{mark(q, True)}</em></h4>'
-            ent.append(f'<div class="q" id="q{q["no"]}">{also}{head}' + (f'<img class="side" src="img/{picture(q["pic"], "quirk")}" alt="{esc(q["plain"] or q["title"])}">' if q["pic"] else "")
+            ent.append(f'<div class="q" id="q{q["no"]}">{also}{head}' + side(q["pic"], q["plain"] or q["title"])
                        + (f'<p class="plain">{esc(q["plain"])}' if q["plain"] else "")
                        + f'<details open><summary>From our notes: {esc(q["title"])}</summary><div class="tech">{md(q["body"], repo)}</div></details></div>')
     for q in gone:
@@ -436,8 +445,7 @@ def hidden(repo):
             continue
         out.append(f'<h3>{title} <b>{len(sel)}</b></h3>')
         for e in sel:
-            pic = picture(e["pic"], e["title"]) if e["pic"] else ""
-            out.append(f'<div class="q" id="{slug(e["title"])}"><h4>{esc(e["title"])}<em>{"both games" if e["game"] == "both" else NAME[e["game"]]}</em></h4>' + (f'<img class="side" src="img/{pic}" alt="{esc(e["title"])}">' if pic else "") + md(e["text"], repo)
+            out.append(f'<div class="q" id="{slug(e["title"])}"><h4>{esc(e["title"])}<em>{"both games" if e["game"] == "both" else NAME[e["game"]]}</em></h4>' + (side(e["pic"], e["title"]) + md(e["text"], repo) if "," not in e["pic"] else md(e["text"], repo) + side(e["pic"], e["title"]))
                        + (f'<p class="proof">How we know: {inline(e["proof"], repo)}' if e["proof"] else "") + "</div>")
     return H, "\n".join(out)
 
@@ -551,7 +559,8 @@ def build(out):
     os.makedirs(out)
     for f in ("style.css", "sort.js", "wave.png", "name.png"):
         shutil.copy(os.path.join(SITE, f), out)
-    shutil.copytree(os.path.join(SITE, "img"), os.path.join(out, "img"))
+    for d in PICS:
+        shutil.copytree(d, os.path.join(out, "img"), dirs_exist_ok=True)
     for k, t in PAGES:
         with open(os.path.join(out, k + ".html"), "w", encoding="utf-8") as f:
             f.write(frame(k, t, read(f"site/pages/{k}.html"), v))
