@@ -1,0 +1,246 @@
+/* ysf/enemy.c — see ysf/enemy.h. */
+#include "ysf/enemy.h"
+#include "crandom.h"
+#include "crt.h"
+#include "gactdraw.h"
+#include "gactidle.h"
+#include "gactmove.h"
+#include "gactpush.h"
+#include "gacttick.h"
+#include "gai.h"
+#include "gaistep.h"
+#include "gdamage.h"
+#include "geffect.h"
+#include "genemy_c.h"
+#include "ghit.h"
+#include "gmath.h"
+#include "gmotion.h"
+#include "gsound.h"
+#include "rgoxx.h"
+#include "rinput.h"
+#include "rview.h"
+#include "ysf/actai.h"
+#include "ysf/aistep.h"
+#include "ysf/damage.h"
+#include "ysf/region.h"
+#include <string.h>
+
+yen_refs g_yen;
+yen_calls g_yen_calls;
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+
+/* ---- what the AIs share (retail has each inlined) ---- */
+int32_t yen_rnd(int32_t n) { return (int32_t)random_u15() % n; }
+
+void yen_start(gplayer *a, int32_t rec, uint8_t hover)
+{
+    ai_init(a);
+    const uint8_t *r = *g_ydmg.kinds + rec * 0x108;
+    memcpy(&a->ai.mv, r + 0x90, 32);
+    if (hover) memcpy(&a->ai.hv, r + 0xb0, 32);
+}
+
+/* an AI's first lines: past its first call, a step into a map exit (0x41fbb0) is taken back, x or z alone where that is enough. The AI stores the place then */
+void yen_keep_out(gplayer *a)
+{
+    float *p = a->pos;
+    const float *f = a->ai.floor;
+    if (!a->ai.state || !gentry_at(p[0], p[1], p[2])) return;
+    const float x = xf32(((long double)p[0] - f[0]) + f[0]);
+    if (!gentry_at(x, f[1], f[2])) {
+        const float y = f[1], z = f[2];
+        p[0] = x;
+        p[1] = y;
+        p[2] = z;
+        return;
+    }
+    const float z = xf32(((long double)p[2] - f[2]) + f[2]);
+    p[2] = gentry_at(f[0], f[1], z) ? f[2] : z;
+    p[0] = f[0];
+    p[1] = f[1];
+}
+
+/* the next step (ai.unk_690 = ev) for rnd % n + m calls; now and then, the target further than range, a stop */
+void yen_pick(gplayer *a, int32_t ev, int32_t n, int32_t m, int32_t per_mille, float range, int32_t n2, int32_t m2)
+{
+    a->ai.unk_690 = ev;
+    a->ai.unk_694 = yen_rnd(n) + m;
+    if (yen_rnd(1000) >= per_mille || !(range < a->ai.unk_6bc)) return;
+    a->ai.unk_690 = 2;
+    a->ai.unk_694 = yen_rnd(n2) + m2;
+}
+
+/* turned to the target within cone */
+uint8_t yen_faces(const gplayer *a, float cone)
+{
+    const float an = xf32(crt_atan2(a->ai.vec[2], a->ai.vec[0]));
+    return xf32(__builtin_fabsl(ang_delta(a->heading, an))) < cone;
+}
+
+uint8_t yen_ready(const gplayer *a) { return !a->ai.unk_680 && a->on_ground == 1; }
+
+/* it strikes: not in motion 7, ready, turned to the target; that below 0.75 away always, below range by the dice */
+uint8_t yen_wants(gplayer *a, float range, int32_t per_mille, float cone)
+{
+    if (a->spr.id == 7) return 0;
+    if (0.75f > a->ai.unk_6bc) return yen_ready(a) && yen_faces(a, cone);
+    return range > a->ai.unk_6bc && yen_ready(a) && yen_rnd(1000) < per_mille && yen_faces(a, cone);
+}
+
+/* the motion mot, the step ev for t calls, the next strike rnd % n + m calls after it */
+void yen_strike(gplayer *a, int32_t mot, int32_t ev, int32_t t, int32_t n, int32_t m)
+{
+    chan_motion(&a->spr, mot, 0);
+    a->ai.unk_690 = ev;
+    a->ai.unk_694 = t;
+    a->ai.unk_680 = t + yen_rnd(n) + m;
+}
+
+/* effect id at the actor, its stats' */
+uint8_t *yen_fx(gplayer *a, int32_t id)
+{
+    static const float zero[3], one[3] = { 1.0f, 1.0f, 1.0f };
+    return fx_spawn(id, a->pos, zero, one, a->under, 1, &a->stats, 0.0f, 1.0f, 0, 0, -1);
+}
+
+/* the effect rides the actor, until its death */
+void yen_rides(gplayer *a, uint8_t *fx)
+{
+    if (!fx) return;
+    *(void **)(void *)(fx + 0x160) = a->rot;
+    fx[0x195] = 1;
+    a->ai.fx_on = 1;
+}
+
+/* stuck: a point 30 ahead of its direction (its velocity without one) turned by ang, for ai_aim(4) */
+void yen_turn_away(gplayer *a, float ang)
+{
+    float *d = a->ai.dir;
+    const float l = xf32(((long double)d[1] * d[1] + (long double)d[0] * d[0]) + (long double)d[2] * d[2]);
+    if (l < 0x1.0c6f7ap-20f) memcpy(d, a->vel, 12);
+    const float x = d[0];
+    const long double s = input_fsin(ang), c = input_fcos(ang);        /* not rounded: the products are */
+    d[0] = xf32(c * x + s * d[2]);
+    d[2] = xf32(c * d[2] - s * x);
+    vec3_normalize(d, d);
+    for (int i = 0; i < 3; i++) a->ai.at2[i] = xf32((long double)a->pos[i] + (long double)d[i] * 30.0);
+}
+
+/* off the ground: 0x43b0b0's jump inlined */
+void yen_hop_up(gplayer *a, float v)
+{
+    a->on_ground = 0;
+    a->vy = v;
+    a->pos[1] = xf32((long double)a->pos[1] + v);
+    a->on_ground = 0;
+    a->spr.unk_ba = 1;
+}
+
+/* ---- the template ---- */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW };              /* what a state has beside it (enemy.h) */
+typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
+static const yen_row s_rows[85] = {
+    [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
+    [4] = { YF_STD, yen_ai4 },            /* YSF_0043ded0 */
+    [5] = { YF_STEP, yen_ai5 },           /* YSF_0043e670 */
+    [6] = { YF_STD, yen_ai6 },            /* YSF_0043f410 */
+    [7] = { YF_STD, yen_ai7 },            /* YSF_0043fa10 */
+    [8] = { YF_STD, yen_ai8 },            /* YSF_0043ff50 */
+    [9] = { YF_STD, yen_ai9 },            /* YSF_00440900 */
+    [10] = { YF_STD, yen_ai10 },          /* YSF_00440d40 */
+    [11] = { YF_STD, yen_ai11 },          /* YSF_00441380 */
+    [12] = { YF_STD, yen_ai12 },          /* YSF_00441830 */
+    [13] = { YF_FALL, yen_ai13 },         /* YSF_00441ef0 */
+    [14] = { YF_STD, yen_ai14 },          /* YSF_00442c20 */
+    [15] = { YF_STD, yen_ai15 },          /* YSF_00443250 */
+    [16] = { YF_STD, yen_ai16 },          /* YSF_00443df0 */
+    [17] = { YF_STD, yen_ai17 },          /* YSF_00444a60 */
+};
+
+/* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from
+ * the 60th, then the usual death */
+static void fall(gplayer *a)
+{
+    if (!a->ai.timer) {
+        yai_die(a);
+        a->unk_46f = 0;
+        a->ai.move = 0;
+        a->ai.unk_690 = 1;
+        a->ai.wait = 0;
+        a->speed = 0.0f;
+        a->vel[0] = 0.0f;
+        a->vel[2] = 0.0f;
+        a->ai.timer++;
+        const float x = xf32(random_range(-2.5f, 2.5f)), z = xf32(random_range(-2.5f, 2.5f));
+        a->move_v[0] = xf32((long double)a->move_v[0] + x);
+        a->move_v[1] = xf32((long double)a->move_v[1] + 0.1f);
+        a->move_v[2] = xf32((long double)a->move_v[2] + z);
+        a->move_x = x;
+        a->vy = 0.1f;
+        a->move_z = z;
+        a->on_ground = 0;
+        a->pos[1] = xf32((long double)a->vy + a->pos[1]);
+        a->on_ground = 0;
+        a->spr.unk_ba = 1;
+        return;
+    }
+    if ((uint32_t)a->ai.timer >= 180) {
+        yai_die(a);
+        mot_step(&a->spr, a);
+        return;
+    }
+    if ((uint32_t)a->ai.timer % 60 == 0) {
+        static const float from[3] = { 192.0f, 192.0f, 192.0f }, to[3];
+        act_blend(a, from, to, 0.075f, 0);
+        if (a->ai.timer == 120) gs_play_at(0x18d, a->pos);
+    }
+    a->move_x = xf32((long double)a->move_v[0] + a->move_x);
+    a->move_z = xf32((long double)a->move_v[2] + a->move_z);
+    a->ai.timer++;
+}
+
+/* an enemy's update (Ys VI: gactor.c actor_shell): out of view it idles only in the AI's states 0, 1; frozen by 0x59373a, the cameras by 0x59373b */
+void yenemy_update(gplayer *a, int32_t state)
+{
+    const yen_row *r = &s_rows[state];
+    if (!*g_yen.frozen) {
+        if (r->form == YF_STEP) a->ai.unk_730 = xf32((long double)a->ai.unk_730 + *g_yen.step);
+        if (*g_yai.whole) {
+            if (1.0f > a->stats.hp) {
+                if (r->form == YF_NOSHADOW) a->flags16c |= 1u;
+                if (r->form == YF_FALL) fall(a);
+                else {
+                    yai_die(a);
+                    mot_step(&a->spr, a);
+                }
+                if (r->form == YF_CHILD && (a->touch & 0x1200u) && !a->ai.timer2) {      /* its shell breaks off */
+                    a->ai.timer2 = 1;
+                    gplayer *c = yactor_child(a, 0x26, 0.0f, 0.0f, 0.0f, (uint32_t)a->stats.level, 0);
+                    if (c) {
+                        c->ai.state = 0;
+                        c->coll.flags &= ~0x80u;
+                    }
+                }
+            } else {
+                const uint8_t out = (uint32_t)a->ai.state <= 1 && a->culled && !(a->flags16c & 0x1000000u) && !view_sees(a->pos, 5.0f);
+                if (!*g_yen.idle && !out) {
+                    r->ai(a);
+                    ai_prestep(a);
+                    act_ai_move(a);
+                } else act_idle(a);
+            }
+            actor_move(a);
+            act_push(a);
+            hit_test(1, a, a->pos, a->yaw);
+            act_tick(a);
+        } else actor_move(a);
+    }
+    if (a == *g_yai.subject && !*g_yai.paused) {
+        if (*g_yai.whole) {
+            gentries_update(g_genv.entries);
+            fog_blend(g_genv.fog);
+        }
+        gcams_update(g_genv.cams);
+    }
+    if (*g_yai.follow) g_yai_calls.draw(a);
+}

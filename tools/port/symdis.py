@@ -46,6 +46,18 @@ def fields():
 F = fields()
 
 
+def number(v):
+    """a constant as C can take it: 0.15f, for a double of that very value too; hex when no float has it"""
+    if v == 4294967296.0:
+        return "2^32"
+    if struct.unpack("<f", struct.pack("<f", v))[0] != v:
+        return f"{v.hex()}({v:.6g})"
+    t = next(t for t in (f"{v:.{p}g}" for p in range(1, 10)) if struct.unpack("<f", struct.pack("<f", float(t)))[0] == v)
+    if "e" in t and 1e-5 < abs(v) < 1e6:
+        t = f"{float(t):.9f}".rstrip("0").rstrip(".")
+    return t + ("f" if "." in t or "e" in t else ".0f")
+
+
 def split(e):
     m = re.fullmatch(r"(.+)\+(0x[0-9a-f]+)", e)
     return (m[1], int(m[2], 16)) if m and m[1].count("(") == m[1].count(")") else (e, 0)
@@ -187,6 +199,8 @@ def run(va, out=print):
 
     def val_reg(r):
         nm = i.reg_name(r)
+        if nm == "esp":
+            return slot_name(s.d, "&L")
         return s.r.get(SUB.get(nm, nm), nm)
 
     def load(o, fl=False):
@@ -201,7 +215,7 @@ def run(va, out=print):
             return s.sl.get(d, slot_name(d))
         if fl and re.fullmatch(r"\d+", e) and 0x54f000 <= int(e) < 0x579000:
             v = struct.unpack("<f" if o.size == 4 else "<d", E.peek(int(e), o.size))[0]
-            return (f"{v:.7g}" + ("f" if o.size == 4 else "d")) if v != 4294967296.0 else "2^32"
+            return number(v)
         return {1: "(b)", 2: "(w)"}.get(o.size, "") + mem(e) + ("d" if fl and o.size == 8 else "")
 
     def store(o, v):
@@ -213,12 +227,25 @@ def run(va, out=print):
         if e.startswith("&L"):
             d = int(e[2:], 16)
             old = slot_name(d)
-            spill(lambda x: re.search(rf"(?<![\w-]){re.escape(old)}\b", x) is not None)
+            spill(lambda x: re.search(rf"(?<![\w&-]){re.escape(old)}\b", x) is not None)
+            if len(v) > 64 and i.mnemonic[0] == "f":                  # a long value gets a name at once
+                n["t"] += 1
+                W(f"t{n['t']} = {v}")
+                for b2 in (s.r, s.sl, s.st):
+                    for k2 in (range(len(b2)) if isinstance(b2, list) else list(b2)):
+                        if b2[k2] == v:
+                            b2[k2] = f"t{n['t']}"
+                v = f"t{n['t']}"
             s.sl[d] = v
             return
         t = mem(e)
         spill(lambda x: t in x and x != v)
         W({1: "(b)", 2: "(w)"}.get(o.size, "") + f"{t} = {v}")
+        if t in v:                                                   # what still holds the value is the field's new one
+            for b2 in (s.r, s.sl, s.st):
+                for k2 in (range(len(b2)) if isinstance(b2, list) else list(b2)):
+                    if b2[k2] == v:
+                        b2[k2] = t
 
     def join(a, st, first):
         """state at a label: what all known ways agree on"""
@@ -241,6 +268,27 @@ def run(va, out=print):
                 note.append((f"st{k}", first.st[k], st.st[k]))
                 m.st[k] = f"F{k}_{a:x}"
         return m, note
+
+    def put(l, last=[]):
+        """X[0] = Y[0], X[1] = Y[1], X[2] = Y[2] in one line"""
+        q = re.fullmatch(r"    (\S+)\[0\] = (\S+)\[0\]", l)
+        if last:
+            w = [f"    {last[0]}[{j}] = {last[1]}[{j}]" for j in range(3)]
+            if l == w[len(last) - 1]:
+                last.append(0)
+                if len(last) == 4:
+                    raw(f"    {last[0]}[3] = {last[1]}[3]")
+                    last.clear()
+                return
+            for j in range(len(last) - 1):
+                raw(w[j])
+            last.clear()
+        if q:
+            last[:] = [q[1], q[2]]
+        else:
+            raw(l)
+
+    raw, out = out, put
 
     def goto(t, st):
         pend.setdefault(t, []).append(st.copy())
@@ -392,6 +440,8 @@ def run(va, out=print):
             for _ in range(f["st_in"]):
                 if s.st:
                     s.st.pop()
+            for r in ("eax", "ecx", "edx"):
+                s.r[r] = r + "?"
             if nm not in ("ang_delta", "input_fcos", "input_fsin", "random_u32", "random_range", "actor_sqrt", "vec3_length", "vec3_normalize", "cookie", "ai_probe"):
                 spill(lambda x: "[" in x and not x.startswith("a+") or x.startswith("a.") or " a." in x or "(a." in x)
             for v in args:                                           # out-pointers: what a call may have written is no longer known
@@ -446,6 +496,11 @@ def run(va, out=print):
                     x, y = q[1], str(int(y) + int(q[2]))
                 c = f"{x} " + {"je": "==", "jne": "!=", "jl": "<", "jle": "<=", "jg": ">", "jge": ">=", "jb": "<u", "jbe": "<=u", "ja": ">u", "jae": ">=u", "js": "< 0 of", "jns": ">= 0 of"}.get(m, m) + f" {y}"
             nx = ins[k + 1]
+            if m == "jns" and nx.mnemonic == "dec" and x.endswith(" & 0x80000001)") and ins[k + 3].mnemonic == "inc":
+                r = SUB.get(i.reg_name(nx.operands[0].reg), i.reg_name(nx.operands[0].reg))
+                s.r[r] = f"({x[1:-14]} % 2)"
+                k += 4
+                continue
             if m in ("jge", "jns") and nx.mnemonic == "fadd" and nx.address + nx.size == t and s.st and nx.operands[0].type == cx.X86_OP_MEM and E.peek(nx.operands[0].mem.disp & 0xffffffff, 4) == struct.pack("<f", 4294967296.0):
                 s.st[-1] = f"u32({s.st[-1]})"
                 k += 2

@@ -184,7 +184,8 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     float vel[3];                         /* +0x738 a thrown one's velocity (0x41fdc0's aim: 0x462250's own, 0x465eb0's
                                            * child's) */
 #ifdef DE_GAME_YSF
-    uint8_t unk_784y[0x20];
+    uint8_t unk_784y[0x14];
+    float floor[3];                       /* +0x798 the place of its last call (a step into a map exit goes back to it: ysf/enemy.c keep_out) */
 #endif
     gai_move mv;                          /* +0x744 */
     gai_hover hv;                         /* +0x764 */

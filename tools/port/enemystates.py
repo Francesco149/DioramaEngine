@@ -210,7 +210,7 @@ def facts():
 # what an update has beside the template (state 3's), read in the disassembly; no entry = the template
 EXTRA = {
     0: "the player's: ported (yactor_state0)", 1: "a townsperson's: ported (yactor_state1)", 2: "a bare ret",
-    5: "live, before its AI: ai +0x770 += [0x57c774]",
+    5: "unfrozen, first of all: ai.unk_730 += [0x57c774]",
     13: "dying: a death in the air: 180 calls (ai.timer), then the usual one",
     24: "dying: a hit (touch & 0x1200) throws a child once (kind 0x26, ai.timer2)",
     25: "own body (1198 B), not the template",
