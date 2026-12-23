@@ -417,7 +417,7 @@ class Nav:
     DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price. JUMP = 2: Felghana's double
     jump (measured: X*12 .*3 X*12 rises 5.8 against a plain jump's 2.95), DJUMPUP / DJUMPLEN, at a higher price"""
     S, UP, JUMPUP, JUMPLEN = 0.5, 0.75, 2.4, 5.0
-    DJUMPUP, DJUMPLEN = 6.1, 7.0
+    DJUMPUP, DJUMPLEN = 6.1, 9.0
 
     def __init__(self, WM, geo, drop=1.0, jump=False, avoid=()):
         self.WM, self.drop, self.jump = WM, drop, jump
@@ -595,7 +595,7 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
         for c in [c for c, v in nav.bad.items() if v == 2]:
             del nav.bad[c]
         for a in (w.acts if npcs else ()):
-            if not a["foe"] and a["coll"] & 0x80 and math.hypot(a["x"] - w.x, a["z"] - w.z) > 1.2:
+            if not a["foe"] and a["coll"] & 0x80 and abs(a["y"] - w.y) < 3 and math.hypot(a["x"] - w.x, a["z"] - w.z) > 1.2:
                 i, j = nav.cell(a["x"], a["z"])
                 for q in range(-1, 2):
                     for s in range(-1, 2):
