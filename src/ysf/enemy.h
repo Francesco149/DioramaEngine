@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy5.c (65, 66), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -30,6 +30,7 @@ typedef struct yen_refs {
     const int32_t *raval;                 /* 0x5c5690 */
     int32_t *rage;                        /* 0x5c5bcc state 83 rages */
     int32_t *no_drops;                    /* 0x5c5bc8 */
+    const float *part_reach;              /* .rdata 0x55a25c by the difficulty: the states 65, 66 */
     const int32_t *alive;                 /* 0x5c5618 the counted enemies alive */
 } yen_refs;
 extern yen_refs g_yen;
@@ -151,6 +152,8 @@ void yen_ai60(gplayer *a);                /* YSF_0045c0b0 */
 void yen_ai61(gplayer *a);                /* YSF_0045dec0 */
 void yen_ai62(gplayer *a);                /* YSF_0045fdd0 */
 void yen_ai63(gplayer *a);                /* YSF_00461de0 */
+void yen_ai65(gplayer *a);                /* YSF_00464fa0 */
+void yen_ai66(gplayer *a);                /* YSF_00465340 */
 void yen_ai71(gplayer *a);                /* YSF_0046ee50 */
 void yen_ai72(gplayer *a);                /* YSF_004706e0 */
 void yen_ai73(gplayer *a);                /* YSF_00470b20 */

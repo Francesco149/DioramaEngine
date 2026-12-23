@@ -1044,3 +1044,8 @@ says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x4
 `0x42e792` (the motion step, `actor_move`): an actor on its feet with no floor under it within the ray is tested for ice (kind 10) by `[esp+261h]`, which only a hit writes: what an earlier call
 left there; its normal, by which it would slide, likewise. In 48 plays retail never found a 10. The port sets the kind to 0 before the cast: no ice. (Found by a build whose stack happened to hold a 10: newgame-boot,
 frame 3347, an enemy of state 52.)
+
+## 108. Felghana: the hidden fight's waits, a partner's walk, a caster's dice
+`0x477570` (state 83, kind 0xb0): the calls after each strike are reckoned as rnd % 40 + 110 less one while it rages, and the sum used only as non-zero or not (`neg; sbb; and 0x32`): always 50
+(60 after motion 8, 30 after 300); the dice are drawn for nothing. `0x4706e0` (state 72, the partners): two of them get their walk slowed (0.8, 0.9) before the kind's record is copied over it: all walk
+alike. `0x473730` (state 76): the time to the first rock is a macro's min(120, rnd % 240): below 120 the dice are thrown again, so it can be up to 239.

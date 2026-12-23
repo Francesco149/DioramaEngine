@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1610 game functions / 827,260 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (67.84% of bytes); + 0 library functions; 1608 with a row.
+**1614 game functions / 829,106 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (68.00% of bytes); + 0 library functions; 1612 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -686,6 +686,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x461c00` | `sub_461C00` | 473 | game | `enemy`: `yen_shock` | src/ysf/enemy.h |
 | `0x461de0` | `sub_461DE0` | 2402 | game | `enemy`: `yen_ai63` | src/ysf/enemy.h, src/ysf/enemy4.c |
 | `0x462750` | `state63_of_42E310_462750` | 405 | game | `enemy`: `yenemy_63` | src/ysf/enemy.c |
+| `0x464fa0` | `sub_464FA0` | 635 | game | `enemy`: `yen_ai65` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x465220` | `state65_of_42E310_465220` | 282 | game | `enemy`: `yenemy_65` | src/ysf/enemy.c |
+| `0x465340` | `sub_465340` | 647 | game | `enemy`: `yen_ai66` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x4655d0` | `Update_4655D0` | 282 | game | `enemy`: `yenemy_66` | src/ysf/enemy.c |
 | `0x46ee50` | `sub_46EE50` | 5826 | game | `enemy`: `yen_ai71` | src/ysf/enemy.h, src/ysf/enemy6.c |
 | `0x470540` | `state71_of_42E310_470540` | 412 | game | `enemy`: `yenemy_71` | src/ysf/enemy.c |
 | `0x4706e0` | `sub_4706E0` | 714 | game | `enemy`: `yen_ai72` | src/ysf/enemy.h, src/ysf/enemy6.c |

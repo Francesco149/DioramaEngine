@@ -1,6 +1,6 @@
 {
  "title": "the enemies' updates by state: the template; the AIs of the states 4 .. 63",
- "sources": ["ysf/enemy", "ysf/enemy1", "ysf/enemy3", "ysf/enemy4", "ysf/enemy6", "ysf/enemy7", "ysf/entrio", "ysf/enemy2"],
+ "sources": ["ysf/enemy", "ysf/enemy1", "ysf/enemy3", "ysf/enemy4", "ysf/enemy5", "ysf/enemy6", "ysf/enemy7", "ysf/entrio", "ysf/enemy2"],
  "headers": ["ysf/enemy.h"],
  "functions": {
   "yenemy_18": {"fn": "yenemy_update", "va": "0x445080", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 18)"},
@@ -117,6 +117,10 @@
   "yen_ai83": {"va": "0x477570", "args": ["s0"], "pops": 4},
   "yenemy_84": {"fn": "yenemy_update", "va": "0x479bc0", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 84)"},
   "yen_ai84": {"va": "0x479040", "args": ["s0"], "pops": 4},
+  "yenemy_65": {"fn": "yenemy_update", "va": "0x465220", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 65)"},
+  "yen_ai65": {"va": "0x464fa0", "args": ["s0"], "pops": 4},
+  "yenemy_66": {"fn": "yenemy_update", "va": "0x4655d0", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 66)"},
+  "yen_ai66": {"va": "0x465340", "args": ["s0"], "pops": 4},
   "yen_shell": {"va": "0x461a10", "args": ["s0"]},
   "yen_shock": {"va": "0x461c00", "args": ["s0"]},
   "yenemy_54": {"fn": "yenemy_update", "va": "0x4570d0", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 54)"},
@@ -186,6 +190,7 @@
   "g_yen.rage": "0x5c5bcc",
   "g_yen.no_drops": "0x5c5bc8",
   "g_yen.alive": "0x5c5618",
+  "g_yen.part_reach": "0x55a25c",
   "g_yen.held": "0x593739",
   "g_yen.follows": "0x5c564c",
   "g_yen.partner_hp": "0x5c5d1c"
