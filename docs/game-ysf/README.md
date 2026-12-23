@@ -102,8 +102,8 @@ M530 / M370 at no cost with 33 HP left. ADDR = the first column of `rd map R act
 moves: ~25 calls, ~22 k frames. Its grab throws Adol to py 500 (not a bug; idling after it can be fatal: rewind). Do not
 idle in the fight. Kill: Lv 30, +16 k EXP. After it: walk down to (0, -3), Terra C at the cave-in (-5, 1) → scenes → cabin
 (map 33) → Wing (cursor starts on Redmont; monument "Bridge").
-The climb to `S_4514` (legs 25-26): from `S_4505` exit 3, tunnel jump north at (101.9, 32) → `S_4508`..`S_4512` as
-`git show` of leg-26's trace replays; `rd go exit N --plan` + `wps` works everywhere but broken walls and `S_4513`.
+The way up to `S_4514` (legs 25-26): `S_4505` exit 3, jump north through the broken wall at (101.9, 32), `S_4508` →
+`S_4511` → `S_4512` → `S_4513`; `rd go exit N --plan` + `wps` work everywhere but broken walls and `S_4513`.
 Left behind: M870 (maps 134 / 135), chests of `S_4503`, `S_4004`, `S_4508` / `S_4511` / `S_4512` / `S_4513` (TAKARA_00 at
 (-52.6, -6), box001 at (4.8, -60)), `S_4502`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk, the smith's page
 (0x4dc550: no play opens it; the shop window's state 4 / 5).
@@ -127,7 +127,8 @@ not fought; M630 died without its attack observed.
 
 **Time attack** (ini `[game] GameClearFlag=3` ..): a death's dialog → Return to Title lands back in the ranking, cursor kept;
 rows Boss Rush, then the 15 bosses, Cancel. `rd fight --boss` works where the boss is an actor (Gildias, Garland and Galbalan are
-not: fixed input patterns).
+not: fixed input patterns,
+or `bosshp` in ysf.sh, which beat Gildias).
 
 **Ventus climbs [RD leg-13].** A plain jump rises 2.95; C (whirl, no charge) ~6 frames into the jump rises 3.85 and
 takes the +3 ledges of S_3505 (`vj`, ~900 of 3000 MP each). Stand back from the edge: a ledge overhead or a wall

@@ -156,6 +156,35 @@ gl() {
     ./rd play "$1" "C*175 {$d | C | X}*14 {$d | C}*10 {$d}*${4:-50} {$d | C}*3 {$d}*60 .*30" | tail -1 | cut -c1-40
     ./rd eval "$1" map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
 }
+# snipe R ADDR [LOSS [S]]: one foe (ADDR = first column of `rd map R actors`) killed by search, losing at most LOSS hp;
+# Ignis selected (`1`), so `C` shoots from a distance
+snipe() {
+    local r=$1 A=$2 h m
+    h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//'); m=$(mapof $r)
+    timeout 180 ./rd search $r --goal "f32($A+0xd8) <= 0" --avoid "hp < $(( ${h%.*} - ${3:-0} )) or map != $m" \
+        --cell "(px // 2, py // 3, pz // 2, frame // 90, f32($A+0xd8) // 40)" --apply-best --time-limit ${4:-90} \
+        --score "-f32($A+0xd8) - 4 * abs(hypot(px - f32($A+0x50), py - f32($A+0x54)) - 6)" \
+        --actions "L*10" "R*10" "D*8" "U*8" "{L|X}*12 L*16" "{R|X}*12 R*16" "C*3 .*20" "L*3 C*3 .*20" "R*3 C*3 .*20" "Z .*7" "X*12 Z .*7" ".*30" \
+        2>&1 | grep -E "found:|PENDING" | cut -c1-90
+    ./rd eval $r level exp hp mp "f32($A+0xd8)" | sed 's/.*= //;s/ .*//' | tr '\n' ' '; echo " <- level exp hp mp foe-hp"
+}
+# bosshp R ADDR [LOSS [S]]: a boss that is not an actor (HP = f32(ADDR+0xd8), position +0x50 / +0x58; Gildias 0x300950f0):
+# stretches of -300 by search (moves, C tackles, sword strings), each losing at most LOSS hp, for ~2 min; call again
+bosshp() {
+    local r=$1 A=$2 B="f32($2+0xd8)" P="pad(f32($2+0x50) - px, pz - f32($2+0x58))" t0=$SECONDS m b h
+    m=$(mapof $r)
+    while ((SECONDS - t0 < 110)); do
+        b=$(./rd eval $r "$B" | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+        ((${b%.*} <= 0)) && break
+        timeout 100 ./rd search $r --goal "$B <= $((${b%.*} > 300 ? ${b%.*} - 300 : 0))" \
+            --avoid "hp < $((${h%.*} > ${3:-40} ? ${h%.*} - ${3:-40} : 1)) or map != $m" --cell "(px // 3, pz // 3, $B // 40, frame // 60)" \
+            --score "-$B" --apply-best --time-limit ${4:-50} --shorten-time 8 \
+            --actions "{$P}*12" "{$P}*4 C*3 .*20" "{$P}*4 C*30 .*20" "{$P|X}*12 {$P}*8 C*3 .*20" "(Z .*3)x5" "X*12 (Z .*3)x5" \
+                      "{$P|X}*8 (Z .*3)x6" "L*12" "R*12" "D*12" ".*30" >/dev/null 2>&1
+        echo "boss $b -> $(./rd eval $r "$B" | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | sed 's/.*= //;s/ .*//')"
+        [ "$(./rd eval $r "$B >= $b" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+    done
+}
 # bs R POOL DMG LOSS [S]: one stretch of a boss fight by search: the boss (object pool POOL) -DMG hp, losing at most LOSS;
 # macros: jump attacks at where it is now, moves, waits. Call it in its hover windows, again until it is dead
 bs() {
