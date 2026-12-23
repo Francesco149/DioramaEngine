@@ -1397,7 +1397,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b73c0` | `fcos_4B73C0` | 9 | game |  | src/gmath.h |
 | `0x4b73d0` | `state16_of_4AE610_4B73D0` | 137 | game | `xx_attack_update` | src/gxx.c, src/gxx.h |
 | `0x4b7460` | `sub_4B7460` | 396 | game | `xx_spin_setup` | src/gboss1.c, src/gboss1.h |
-| `0x4b75f0` | `sub_4B75F0` | 389 | game | `xx_attack_setup` | src/gxxnew.c, src/gxxnew.h, src/ysf/xx2.c |
+| `0x4b75f0` | `sub_4B75F0` | 389 | game | `xx_attack_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b7780` | `banner_draw_4B7780` | 905 | game | `banner_draw` | src/rhud.c, src/rhud.h |
 | `0x4b7b10` | `fx_spin_draw_4B7B10` | 485 | game | `fx_spin_draw` | src/rfx.c, src/rfx.h |
 | `0x4b7d00` | `state14_of_4AE610_4B7D00` | 120 | game | `xx_banner_update` | src/gxx.c, src/gxx.h |

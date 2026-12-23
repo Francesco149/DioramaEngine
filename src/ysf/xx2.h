@@ -27,5 +27,4 @@ typedef struct yxx_refs {
 } yxx_refs;
 extern yxx_refs g_yxx;
 
-void yxx_attack_setup(gxx *x, const gxx_atk_spec *s);     /* YSF_00501720 */
 void yxx_proj_setup(gxx *x, const yxx_proj_spec *s);      /* YSF_004f6090 */

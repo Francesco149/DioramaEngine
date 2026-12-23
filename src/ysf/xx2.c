@@ -29,41 +29,6 @@ static gxx *make(void)
     return slot ? xx_new(slot) : 0;
 }
 
-/* FUN_004b75f0 / YSF_00501720: Ys VI's xx_attack_setup (gxxnew.c), the hit volume 8 bytes on */
-void yxx_attack_setup(gxx *x, const gxx_atk_spec *s)
-{
-    gxx_attack *a = &x->u.attack;
-    gcoll **next = &((gplayer *)(void *)x)->hit.next;                  /* +0x138 */
-    x->sub = 0x10;
-    g_fxnew.xx_live[16] += 1;
-    a->boss = s->boss;
-    a->one = s->one;
-    a->quiet = s->quiet;
-    x->ncontact = 10;
-    x->contacts = a->contacts;
-    x->coll.flags = 0x88;
-    x->coll.mask = 3;
-    x->coll.cyl = 0;
-    x->coll.r = xf32(s->r);
-    const uint32_t n = s->nvol;
-    a->nvol = n;
-    if (n > 1) {
-        const uint64_t sz = (uint64_t)(n - 1u) * 0x2cu;
-        gcoll *b = g_sys.new_arr(sz >> 32 ? 0xffffffffu : (uint32_t)sz);
-        a->vols = b;
-        memset(b, 0, (n - 1u) * 0x2cu);
-        x->coll.next = a->vols;
-        for (uint32_t i = 0; i < a->nvol - 2u; i++) a->vols[i].next = &a->vols[i + 1];
-        for (gcoll *v = &x->coll; v; v = v->next) {
-            v->flags = x->coll.flags;
-            v->r = 0.5f;
-            v->mask = x->coll.mask;
-            v->cyl = 0;
-        }
-    }
-    *next = x->coll.next;
-}
-
 /* the kinds 20, 21: the nearest live thing ahead (within 90 degrees of d) — an enemy in sight (out of view only within 12, no mesh between), a boss's part
  * (its DEF not 999). Retail keeps it as a list of one, its distance and a sort of it, both without effect */
 typedef struct yaim { const float *at, *d; const gobj *best; float near_; } yaim;
@@ -148,7 +113,7 @@ void yxx_proj_setup(gxx *x, const yxx_proj_spec *s)
             dies(x);
             return;
         }
-        yxx_attack_setup(h, &as);
+        xx_attack_setup(h, &as);
         g->atk_add = 1.0f;
         g->stats.def = 999.0f;
         memcpy(h->pos, p->at, 12);
