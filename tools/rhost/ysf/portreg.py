@@ -23,6 +23,7 @@ MOD_KEYS = {"title", "sources", "needs", "headers", "functions", "binds", "gates
 FN_KEYS = {"va", "args", "ret", "pops", "nstk", "pure", "no_shadow", "call", "fn", "note", "not_results", "not_args"}
 GATE_KEYS = {"site", "in", "off", "to", "args", "set", "ret", "note"}
 FLOATS = ("float", "double", "long double")
+NARG = 24                                                # hooks.c hframe.a
 
 
 class Bad(Exception):
@@ -190,6 +191,8 @@ class Fn:
             raise Bad(f"{self.name}: ret {rk!r}: void, st0, al, ax or a register")
         self.nstk = self.nstk_key if self.nstk_key is not None else max(
             [int(a[1:]) + (words(t) if t else 1) for a, t in zip(self.args, self.pt or [None] * len(self.args)) if re.fullmatch(r"s\d+", a)] + [self.pops // 4])
+        if max([self.nstk] + [int(x) + 1 for x in re.findall(r"f->a\[(\d+)\]", self.call or "")]) > NARG:
+            raise Bad(f"{self.name}: more than {NARG} stack dwords (hooks.c hframe.a)")
         self.st_in = sum(a.startswith("st") for a in self.args)
         return self
 

@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1321 game functions / 506,203 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (41.51% of bytes); + 0 library functions; 1319 with a row.
+**1360 game functions / 547,621 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (44.91% of bytes); + 0 library functions; 1358 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -588,6 +588,44 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x443df0` | `Update_443DF0` | 282 | game | `enemy`: `yenemy_16` | src/ysf/enemy.c |
 | `0x443f10` | `sub_443F10` | 2858 | game | `enemy`: `yen_ai17` | src/ysf/enemy.h, src/ysf/enemy1.c |
 | `0x444a60` | `Update_444A60` | 283 | game | `enemy`: `yenemy_17` | src/ysf/enemy.c |
+| `0x444b80` | `sub_444B80` | 1273 | game | `enemy`: `yen_ai18` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x445080` | `Update_445080` | 282 | game | `enemy`: `yenemy_18` | src/ysf/enemy.c |
+| `0x4451a0` | `sub_4451A0` | 2779 | game | `enemy`: `yen_ai19` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x445c90` | `Update_445C90` | 282 | game | `enemy`: `yenemy_19` | src/ysf/enemy.c |
+| `0x445db0` | `sub_445DB0` | 2695 | game | `enemy`: `yen_ai20` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x446850` | `state20_of_42E310_446850` | 282 | game | `enemy`: `yenemy_20` | src/ysf/enemy.c |
+| `0x446970` | `sub_446970` | 1311 | game | `enemy`: `yen_ai21` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x446e90` | `Update_446E90` | 282 | game | `enemy`: `yenemy_21` | src/ysf/enemy.c |
+| `0x446fb0` | `sub_446FB0` | 1020 | game | `enemy`: `yen_ai22` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x4473b0` | `Update_4473B0` | 282 | game | `enemy`: `yenemy_22` | src/ysf/enemy.c |
+| `0x4474d0` | `sub_4474D0` | 2017 | game | `enemy`: `yen_ai23` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x447cd0` | `Update_447CD0` | 282 | game | `enemy`: `yenemy_23` | src/ysf/enemy.c |
+| `0x447df0` | `sub_447DF0` | 2959 | game | `enemy`: `yen_ai24` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x448980` | `state24_of_42E310_448980` | 423 | game | `enemy`: `yenemy_24` | src/ysf/enemy.c |
+| `0x448b30` | `sub_448B30` | 1320 | game | `enemy`: `yen_ai25` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x449060` | `state25_of_42E310_449060` | 1198 | game | `enemy`: `yenemy_25` | src/ysf/enemy.c |
+| `0x449510` | `sub_449510` | 1395 | game | `enemy`: `yen_ai26` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x449a90` | `Update_449A90` | 282 | game | `enemy`: `yenemy_26` | src/ysf/enemy.c |
+| `0x449bb0` | `sub_449BB0` | 1384 | game | `enemy`: `yen_ai27` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44a120` | `Update_44A120` | 289 | game | `enemy`: `yenemy_27` | src/ysf/enemy.c |
+| `0x44a250` | `sub_44A250` | 1367 | game | `enemy`: `yen_ai28` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44a7b0` | `state28_of_42E310_44A7B0` | 282 | game | `enemy`: `yenemy_28` | src/ysf/enemy.c |
+| `0x44a8d0` | `sub_44A8D0` | 1019 | game | `enemy`: `yen_ai29` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44acd0` | `state29_of_42E310_44ACD0` | 282 | game | `enemy`: `yenemy_29` | src/ysf/enemy.c |
+| `0x44adf0` | `sub_44ADF0` | 1178 | game | `enemy`: `yen_ai30` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44b290` | `Update_44B290` | 282 | game | `enemy`: `yenemy_30` | src/ysf/enemy.c |
+| `0x44b3b0` | `sub_44B3B0` | 1445 | game | `enemy`: `yen_ai31` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44b960` | `state31_of_42E310_44B960` | 282 | game | `enemy`: `yenemy_31` | src/ysf/enemy.c |
+| `0x44ba80` | `sub_44BA80` | 2293 | game | `enemy`: `yen_ai32` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44c380` | `Update_44C380` | 282 | game | `enemy`: `yenemy_32` | src/ysf/enemy.c |
+| `0x44c4a0` | `sub_44C4A0` | 2359 | game | `enemy`: `yen_ai33` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44cdf0` | `Update_44CDF0` | 283 | game | `enemy`: `yenemy_33` | src/ysf/enemy.c |
+| `0x44cf10` | `sub_44CF10` | 1550 | game | `enemy`: `yen_ai34` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44d540` | `Update_44D540` | 282 | game | `enemy`: `yenemy_34` | src/ysf/enemy.c |
+| `0x44d660` | `sub_44D660` | 1592 | game | `enemy`: `yen_ai35` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44dca0` | `state35_of_42E310_44DCA0` | 282 | game | `enemy`: `yenemy_35` | src/ysf/enemy.c |
+| `0x44ddc0` | `sub_44DDC0` | 3649 | game | `enemy`: `yen_ai36` | src/ysf/enemy.h, src/ysf/enemy2.c |
+| `0x44ec10` | `Update_44EC10` | 282 | game | `enemy`: `yenemy_36` | src/ysf/enemy.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
@@ -817,6 +855,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
+| `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
 | `0x5073d0` | `locus_key_5073D0` | 238 | game | `locus`: `locus_key` | src/glocus.c |
 | `0x5074c0` | `sub_5074C0` | 1602 | game | `locus`: `locus_trail` | src/rlocus.c |

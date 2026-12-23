@@ -53,7 +53,7 @@ typedef struct {
     long calls, compared, diverge, skipped, results; const char *skipwhy; char first[768];
 } hook_t;
 struct hframe {
-    hook_t *h; yregs in; uint32_t ret, a[16];
+    hook_t *h; yregs in; uint32_t ret, a[24];        /* portreg.py NARG */
     uint32_t r_eax, r_edx; long double r_st;         /* the port's result */
     int cmp, pre; uint32_t frame;
     uint8_t *stk; uint32_t stk_n;                    /* the caller's stack [in.esp, +stk_n) before retail */

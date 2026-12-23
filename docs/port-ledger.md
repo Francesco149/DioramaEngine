@@ -1390,7 +1390,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4b1350` | `state11_of_4AE610_4B1350` | 1602 | game | `xx_aim_update` | src/gbolt.c, src/gbolt.h |
 | `0x4b1a10` | `sub_4B1A10` | 1165 | game | `xx_proj_setup` | src/gxxnew.c, src/gxxnew.h |
 | `0x4b1ea0` | `sub_4B1EA0` | 298 | game |  | src/gxx17.c, src/gxx17.h |
-| `0x4b1fd0` | `sub_4B1FD0` | 384 | game | `xx_projectile` | src/gxxnew.c, src/gxxnew.h |
+| `0x4b1fd0` | `sub_4B1FD0` | 384 | game | `xx_projectile` | src/gxxnew.c, src/gxxnew.h, src/ysf/xx2.c |
 | `0x4b2150` | `state17_of_4AE610_4B2150` | 20433 | game | `xx_proj_update` | src/gxx17.c, src/gxx17.h |
 | `0x4b7180` | `sub_4B7180` | 553 | game | `banner_setup` | src/gplitem.c, src/gplitem.h |
 | `0x4b73b0` | `fsin_4B73B0` | 9 | game |  | src/gmath.h |
