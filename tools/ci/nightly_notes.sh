@@ -22,20 +22,37 @@ echo
 echo "The \`…-README.txt\` of each says how to run it from elsewhere, where its log goes, what is not done yet. Settings and saves are the game's own: keep backups."
 if [ "${FELGHANA:-}" = true ]; then
     echo
-    echo "Felghana is the younger port: tested play by play up to Death Faleon, the rest of the story not yet; tried live under Wine only so far."
+    boss=$(awk -F'\t' '$1 == "f" && $3 == "story" && $5 != "" { b = $5 } END { print b }' site/plays.tsv)   # the last story boss a play beats
+    echo "Felghana is the younger port: tested play by play up to ${boss}, the rest of the story not yet; tried live under Wine only so far. Keep copies of your saves."
 else
     echo
     echo "Ys: The Oath in Felghana is not in this build: its own test run has not passed on this version of the code."
 fi
 echo
+# what a player reads: the web page's news lines (site/news.tsv) the previous nightly did not have
+old=$([ -n "$prev" ] && git show "$prev:site/news.tsv" 2>/dev/null || true)
+since=$([ -n "$prev" ] && git log -1 --format=%cs "$prev" 2>/dev/null || echo 9999)
+news=$(tail -n +2 site/news.tsv | while IFS=$'\t' read -r day what; do
+    if [ -n "$old" ]; then grep -qF "$what" <<< "$old" || echo "- $what"; elif [ ! "$day" \< "$since" ]; then echo "- $what"; fi
+done)
+if [ -n "$news" ]; then
+    echo "### What is new"
+    echo "$news"
+    echo
+    echo "Status, quirks and hidden content of both games: https://francesco149.github.io/DioramaEngine/"
+    echo
+fi
 if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
     n=$(git rev-list --count "$prev..HEAD")
-    echo "### Changes since the previous nightly (\`${prev:0:7}\` → \`${GITHUB_SHA:0:7}\`, $n commits)"
+    echo "<details><summary>Changes since the previous nightly (<code>${prev:0:7}</code> → <code>${GITHUB_SHA:0:7}</code>, $n commits)</summary>"
+    echo
     echo "[Full diff](https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_SHA})"
     echo
     if [ "$n" -eq 0 ]; then echo "- (none: a rebuild of the same commit)"; fi
     git log -60 --pretty='- %s (%h)' "$prev..HEAD"
     if [ "$n" -gt 60 ]; then echo "- … and $((n - 60)) more"; fi
+    echo
+    echo "</details>"
 else
     echo "### Recent changes"
     git log -15 --pretty='- %s (%h)'
