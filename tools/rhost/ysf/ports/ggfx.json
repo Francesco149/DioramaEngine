@@ -13,6 +13,13 @@
   "shadow_decal": {"va": "0x416d60", "args": ["s0", "edx", "ecx", "s1", "s2", "s3"]}
  },
  "binds": {
+  "g_yggfx_calls.mk_boss1": "port:mirror_target",
+  "g_yggfx_calls.mk_boss2": "port:mirror_target",
+  "g_yggfx_calls.mk_boss3": "port:mirror_target",
+  "g_yggfx_calls.mk_boss4": "port:mirror_target",
+  "g_yggfx_calls.mk_boss5": "port:mirror_target",
+  "g_yggfx_calls.mk_boss8": "port:mirror_target",
+  "g_yggfx_calls.mk_xx": "port:mirror_target",
   "g_gshadow_calls.mesh": "port:mesh_decal",
   "g_yggfx_calls.lost1": "port:ycom_pair_free",
   "g_yggfx.trails": "0x55a2ec",
@@ -53,13 +60,6 @@
  },
  "gates": {
   "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]},
-  "g_yggfx_calls.mk_boss1": {"site": "0x41544d", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_boss2": {"site": "0x4154a6", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_boss3": {"site": "0x4154fa", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_boss4": {"site": "0x41554e", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_boss5": {"site": "0x4155a3", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_boss8": {"site": "0x415608", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
-  "g_yggfx_calls.mk_xx": {"site": "0x415668", "in": "0x4153e0", "off": "0xc", "to": "0x506ad0", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5"]},
   "g_yggfx_calls.mk_boss7": {"site": "0x4155c3", "in": "0x4153e0", "off": "0xc", "to": "0x4a7400", "args": ["edi"]},
   "g_yggfx_calls.lost2": {"site": "0x4156bc", "in": "0x415690", "off": "0x8", "to": "0x4809f0", "args": ["esi"]},
   "g_yggfx_calls.lost3": {"site": "0x4156cd", "in": "0x415690", "off": "0x8", "to": "0x487050", "args": ["esi"]},

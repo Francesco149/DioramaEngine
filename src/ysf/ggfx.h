@@ -13,18 +13,18 @@ typedef struct yggfx_refs {
 } yggfx_refs;
 extern yggfx_refs g_yggfx;
 
-struct ymirror;                                             /* +0x40 its texture, +0x44 its depth surface */
-typedef int32_t ymirror_make(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);
+struct gxx_mirror;                                             /* +0x40 its texture, +0x44 its depth surface */
+typedef int32_t ymirror_make(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);
 typedef struct yggfx_calls {
     int32_t (*sl2_load)(ritem52 *it, const char *path);     /* 0x415350 → 0x5072b0 (platform) */
     /* a mirror's target → 0x506ad0 (platform) */
-    int32_t (*mk_boss1)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x41544d */
-    int32_t (*mk_boss2)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4154a6 */
-    int32_t (*mk_boss3)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4154fa */
-    int32_t (*mk_boss4)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x41554e */
-    int32_t (*mk_boss5)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4155a3 */
-    int32_t (*mk_boss8)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x415608 */
-    int32_t (*mk_xx)(struct ymirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x415668 */
+    int32_t (*mk_boss1)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x41544d */
+    int32_t (*mk_boss2)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4154a6 */
+    int32_t (*mk_boss3)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4154fa */
+    int32_t (*mk_boss4)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x41554e */
+    int32_t (*mk_boss5)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x4155a3 */
+    int32_t (*mk_boss8)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x415608 */
+    int32_t (*mk_xx)(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);   /* 0x415668 */
     void (*mk_boss7)(void *o);                              /* 0x4155c3 → 0x4a7400 (EDI) */
     /* a boss's target released (ESI) */
     void (*lost1)(void *o);                                 /* 0x4156ab → 0x47e160 */

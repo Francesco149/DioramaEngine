@@ -1029,3 +1029,8 @@ follows. A `<narration:N>` tag's number is copied 4 bytes too long (`'>' - tag -
 
 State 48 (`0x454380`, kind 0x3b). Before a hop it looks for a ceiling with the ray (0, 0, h + 0.4): along z, not up (`0x4545e9`, `0x454c21`). At a wall it reads the normals of three rays
 in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x4549f9`): the others' normals are what an earlier ray of the call, or an earlier call, left in the slot.
+
+## 105. Felghana: the first boss asks for the player's maximum HP, not his HP
+
+`0x47ea90`: with the player dead a boss is meant to fall back to motion 2; the test (`0x47ebd7`) reads the maximum (0x5c437c; the one 0x47edc3 at its death reads the HP,
+0x5c4380), never under 1: it goes on drawing its attacks. Its head (`0x47f0a0`) turns by D3DX's (yaw, pitch, roll) = (0, y, y), one angle twice.

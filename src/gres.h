@@ -56,6 +56,9 @@ typedef struct gres_refs {                /* retail addresses in the comments; p
     const uint8_t *lowreso_shadow;        /* 0x5676af [renderer] LowResoShadow (0x407c70; .data 0): the target halved */
     uint32_t *rflags;                     /* 0x5e6188 renderer flags (0x4da100: 0x20449); bit 0x4000 = the mirror's target
                                            * has alpha (0x4b9e00) */
+#ifdef DE_GAME_YSF
+    uint32_t *rflags2;                    /* 0x605a80 */
+#endif
 } gres_refs;
 extern gres_refs g_gres;
 

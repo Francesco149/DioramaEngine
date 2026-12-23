@@ -1057,9 +1057,13 @@ float *mat_aim(float *m, const float *from, const float *axis, const float *to)
     m[15] = 1.0f;
     return m;
 }
-#ifndef DE_GAME_YSF
+#ifdef DE_GAME_YSF
+#define HIT_NEXT(x) (*(gcoll **)(void *)((uint8_t *)(x) + 0x138))   /* gxx.h's hit fields 8 bytes further on */
+#else
+#define HIT_NEXT(x) ((x)->hit_next)
+#endif
 
-/* FUN_004b75f0: sub 16 (an attack area / a weak spot) from its 5-dword spec, counted ([16]) — boss, one, quiet; the contact
+/* FUN_004b75f0 / YSF_00501720: sub 16 (an attack area / a weak spot) from its 5-dword spec, counted ([16]) — boss, one, quiet; the contact
  * list's 10 slots at +0x17C; its volume live (0x88), mask 3, a sphere, radius r (a float); nvol: above 1 a new[] block of
  * nvol − 1 more (size × 44, 0xFFFFFFFF when that overflows; zeroed) linked after its own, then the chain from its own
  * through each: flags its own's, mask its own's, radius 0.5, a sphere (r lost to its own too); the hit volume's next
@@ -1081,7 +1085,7 @@ uint32_t xx_attack_setup(gxx *x, const gxx_atk_spec *s)
     const uint32_t n = s->nvol;
     a->nvol = n;
     if (n <= 1) {
-        x->hit_next = x->coll.next;
+        HIT_NEXT(x) = x->coll.next;
         return n;
     }
     const uint64_t sz = (uint64_t)(n - 1u) * 0x2cu;                    /* mul; seto: −1 on overflow */
@@ -1096,9 +1100,10 @@ uint32_t xx_attack_setup(gxx *x, const gxx_atk_spec *s)
         v->mask = x->coll.mask;
         v->cyl = 0;
     }
-    x->hit_next = x->coll.next;
+    HIT_NEXT(x) = x->coll.next;
     return (uint32_t)(uintptr_t)x->coll.next;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004b1a10: sub 17 (the projectile) from its 26-dword spec, counted ([17]) — the spec copied to +0x160, +0x1BC / +0x1C4
  * zero, the frame (+0x20) the identity (.data 0x569ae0), the point the spec's (dwords); the effect's turn 0 and scale 1 —

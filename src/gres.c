@@ -20,6 +20,7 @@
 
 #ifdef DE_GAME_YSF   /* Felghana: the mirror and the ribbon with ggfx; the recursions are the port's own */
 gres_calls g_gres_calls = { .free_rec = coct_free, .load_rec = coct_load };
+gres_refs g_gres;
 #endif
 static uint32_t sat(uint64_t n) { return (n >> 32) ? 0xffffffffu : (uint32_t)n; }      /* mul; seto; neg; or */
 
@@ -86,10 +87,9 @@ void anim_ctl_reset(ranim_ctl *c)
     c->world._11 = 1.0f;
 }
 
-#ifndef DE_GAME_YSF
 /* ---------- the mirror's render target ---------- */
 
-/* FUN_004b9d00 (cdecl): IDirect3D9::CheckDeviceFormat (the adapter, the device type, the backbuffer's format,
+/* FUN_004b9d00 / YSF_00506eb0 (cdecl): IDirect3D9::CheckDeviceFormat (the adapter, the device type, the backbuffer's format,
  * D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, fmt) succeeded */
 int32_t mirror_fmt_ok(D3DFORMAT fmt)
 {
@@ -97,7 +97,7 @@ int32_t mirror_fmt_ok(D3DFORMAT fmt)
                                         g_rd->pp.BackBufferFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, fmt) >= 0;
 }
 
-/* FUN_004b9e00 (thiscall, retn 18h): the mirror's render target — RenderShadow off: E_FAIL. The size halved (signed,
+/* FUN_004b9e00 / YSF_00506ad0 (thiscall, retn 18h): the mirror's render target — RenderShadow off: E_FAIL. The size halved (signed,
  * toward zero) with LowResoShadow. +0x4C = 0; the first of A1R5G5B5 (0x19), R5G6B5 (0x17) — CheckDeviceFormat inline —
  * and A8R8G8B8 (0x15, through 0x4b9d00) the device takes as a render-target texture: +0x48 that format, +0x4C = 1; none:
  * the backbuffer's format (+0x4C stays 0). The renderer flags' bit 0x4000 = +0x4C. CreateTexture (w, h, 1 level,
@@ -130,6 +130,9 @@ int32_t mirror_target(gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, f
     uint32_t f = *g_gres.rflags & 0xffffbfffu;
     if (m->clear) f |= 0x4000u;
     *g_gres.rflags = f;
+#ifdef DE_GAME_YSF
+    *g_gres.rflags2 = (*g_gres.rflags2 & 0xffffbfffu) | (m->clear ? 0x4000u : 0u);
+#endif
     HRESULT hr = IDirect3DDevice9_CreateTexture(g_rd->dev, (UINT)w, (UINT)h, 1, D3DUSAGE_RENDERTARGET, (D3DFORMAT)m->fmt,
                                                 D3DPOOL_DEFAULT, (IDirect3DTexture9 **)&m->tex, NULL);   /* 0x4b9f18 */
     if (hr < 0) return hr;
@@ -151,6 +154,7 @@ void mirror_release(gxx_mirror *m)
         m->tex = 0;
     }
 }
+#ifndef DE_GAME_YSF
 
 /* ---------- the ribbon ---------- */
 

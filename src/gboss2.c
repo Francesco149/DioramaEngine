@@ -36,8 +36,11 @@
 #include "gscr_scene.h"
 #include "sysapi.h"
 #include "retail_data.h"
-
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#ifdef DE_GAME_YSF   /* Felghana: the mirror's pass (the rest: ysf/boss1.c ..) */
+bs2_refs g_bs2;
+#else
+
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword */
 static inline uint32_t trunc64(long double x) { return (uint32_t)(int64_t)x; }
 /* fild of a dword read unsigned (+ 2^32 below 0: .rdata 0x52dd58) */
@@ -139,7 +142,8 @@ void boss_award(const pstats *s)
     gold_add(crt_ftol(f));
 }
 
-/* FUN_004ba010: ctx drawn (tree flags 2, no morph) as seen from h below at, looking up at it (D3DXMatrixLookAtLH(eye (x,
+#endif
+/* FUN_004ba010 / YSF_00506cc0: ctx drawn (tree flags 2, no morph) as seen from h below at, looking up at it (D3DXMatrixLookAtLH(eye (x,
  * y − h, z), at, up); up given, else (−1, 0, 0) for up_x 1 and (0, 0, −1) otherwise: function statics), with proj as the
  * projection — the view, projection and their product set for it, then the saved view and projection back and their
  * product recomputed (not the saved one) */
@@ -175,6 +179,7 @@ void mirror_pass(const D3DMATRIX *proj, rmesh_ctx *ctx, const float *at, float h
     D3DXMatrixMultiply(&vp, (const D3DXMATRIX *)&save_view, (const D3DXMATRIX *)&save_proj);
     memcpy(&g_view->viewproj, &vp, 64);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00473240 (SEH: the static's guard): where the attack picked (+0x2F8) goes — t the flat unit from the player toward the
  * arena's centre (0, 0, 3) (0x41f810), len the player's flat distance (0x403940, y 0): 0 the player + 4 t at y 8 (a draw
@@ -903,3 +908,4 @@ gobj *boss2_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_BOSS2], o);
     return o;
 }
+#endif

@@ -32,7 +32,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `mapload-calls` | stub | `0x498350` | src/gload.c:56 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |
 | b | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:14 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's | plain build (rhost: gquitdev.c, hooked) |
 | b | `static-teardown` | stub | `0x529ed0` | src/gminit.c:476 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) | plain build (rhost: gteardown.c, hooked) |
-| b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:56 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
+| b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:55 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
 | b | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:63 | the message's text object (0x4df590: its texture and DC) is not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own | plain build (rhost: gcache.c, hooked) |
 | b | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1250 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records | plain build lacks the .rdata/.data transcriptions (rhost reads retail's) |

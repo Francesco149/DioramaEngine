@@ -27,12 +27,11 @@
 #include "rtext.h"
 #include "sysapi.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: main2_new so far */
-
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline float rdf(const int32_t *p) { float f; memcpy(&f, p, 4); return f; }
-static inline void *M(uint32_t off) { return g_rm_menu + off; }
 static inline void dies(gobj *o) { o->state |= 2; o->flags &= ~0x80u; }
+#ifndef DE_GAME_YSF   /* Felghana: main2_new, boss_script_cmd so far */
+static inline void *M(uint32_t off) { return g_rm_menu + off; }
 
 /* ---- the port's own build (rhost binds retail's) */
 #include <stdlib.h>
@@ -197,7 +196,8 @@ void script_dummy(gscr *s)
 
 /* ================================================================ the bosses' script queue */
 
-/* FUN_0048d520 (thiscall, retn 0Ch): a command d (n dwords) into a boss's queue q — by d[0]: 1 the boss dies; 2 on = d[1];
+#endif
+/* FUN_0048d520 / YSF_004b25a0 (thiscall, retn 0Ch): a command d (n dwords) into a boss's queue q — by d[0]: 1 the boss dies; 2 on = d[1];
  * 3 act, blend = d[1], d[2], ofs = d[3] (0 under 4 dwords), stop = d[4] (−1 under 5); 4 alpha_rate, alpha = d[1], d[2]
  * (floats); 5 to = d[2..4] (dwords), r = d[5], vel = to − the boss's position (each a float), normalized (0x4039a0), × d[1]
  * (a float; vel[0] and vel[2] as d[1] × v, vel[1] as v × d[1]: the same product); 6 yaw = deg_wrap_rad(d[1]) − π (.rdata
@@ -254,6 +254,7 @@ void boss_script_cmd(wg_bqueue *q, const int32_t *d, uint32_t n, gobj *boss)
         break;
     }
 }
+#ifndef DE_GAME_YSF
 
 /* ================================================================ the map change's start */
 

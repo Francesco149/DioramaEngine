@@ -768,7 +768,8 @@ gxx_mesh *mesh_find(const char *name)
     return NULL;
 }
 
-/* FUN_004b9f70 (thiscall on sub 26's target): no surface → E_FAIL; else render target 0 = it and no depth-stencil, then if
+#endif
+/* FUN_004b9f70 / YSF_00506c50 (thiscall on sub 26's target): no surface → E_FAIL; else render target 0 = it and no depth-stencil, then if
  * that took a clear of the target (transparent black with clear, else opaque; z 1, stencil 0); the first call's result */
 int32_t mirror_rt_begin(gxx_mirror *t)
 {
@@ -779,6 +780,7 @@ int32_t mirror_rt_begin(gxx_mirror *t)
     if (hr >= 0) IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET, t->clear ? 0u : 0xff000000u, 1.0f, 0);
     return hr;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004b9ff0: the projection's transpose back into VS c4..c7, then (its tail jump) 0x4dd840 */
 void mirror_rt_end(void)

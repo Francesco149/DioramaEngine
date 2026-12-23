@@ -1,6 +1,7 @@
 /* ysf/scrcmd2.c — see ysf/scrcmd2.h. A mesh is found by its script name (+0x25C, scene.c ymesh_find); without one a command does nothing. */
 #include "gscr_wnd.h"
 #include "ysf/scrcmd2.h"
+#include "ysf/boss.h"
 #include <d3dx9.h>
 #include <stdio.h>
 #include <string.h>
@@ -366,13 +367,13 @@ void yboss_cmd(const int32_t *d, uint32_t n)
         if (!b) return;
         if (k == 1) K.b2_cmd(d, b, n);
         else if (k == 2) K.b3_cmd(d, b, n);
-        else K.boss_cmd(b, n, b + queue[k], d);
+        else boss_script_cmd((wg_bqueue *)(void *)(b + queue[k]), d, n, (gobj *)(void *)b);
         return;
     }
     if (!b) {
         void *o = pool_alloc(&g_gobj.pool[GP_BOSS1 + k], 0);
         switch (k) {
-        case 0: K.b1_init(b = o ? yobj2_new(o) : 0); break;
+        case 0: yboss1_setup((yboss1 *)(void *)(b = o ? yobj2_new(o) : 0)); break;
         case 1: b = o ? K.b2_new(o) : 0; K.b2_init(b, b); break;
         case 2: b = o ? K.b3_new(o) : 0; K.b3_init(b, b); break;
         case 3: K.b4_init(b = o ? K.b4_new(o) : 0); break;
@@ -381,7 +382,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
             if (again) K.b7_init2(b = o ? K.b7_new2(o) : 0);
             else K.b7_init(b = o ? K.b7_new(o) : 0);
             break;
-        default: b = o ? K.b8_new(o) : 0; K.b8_init(b, b); break;
+        default: b = o ? K.b8_new(o) : 0; yboss8_setup((yboss8 *)(void *)b); break;
         }
     }
     memcpy(b + 0x50, d + 1, 12);

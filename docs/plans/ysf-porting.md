@@ -293,6 +293,13 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c` (the `rm_*` panels, their `*_reset`), each panel object folded in at a fixed address. `main2_open` (0x4c3da0; Ys VI `gmisc.c`) calls the
   resets in Ys VI's order: 0x4c4a00 the tabs (object 0x5ec4f8), 0x4c5c90 the first grid, .. : name the pages by it. `ysf/main2.c` has the window's update and end and the tab bar's draw. The menu's draw
   0x4c48d0 passes the stats (15 dwords, 0x5c437c) by value to 0x4cc6a0: `check` counts 6: port 0x4cc6a0 first, then no gate is needed.
+- **A boss, end to end** (`ysf/boss.h`): the head to +0x274 is one for bosses 1, 2, 4, 8 (3 and 7: another 0x10 of models before the controller; 5: + 4); the set-up, the end and
+  most of the update are its pieces (`yboss_models`, `_volumes`, `_part`, `_mirror`, `_free`, `_script`, `_ease`, `_glow`, `_points`, `_debris`, `_seen`, `_queue`, `_reflect`): retail has
+  them inlined in each. Own: the parts' tables, the AI, what a motion does at a frame, the draw. Which play: boss 1 `leg-03`, 2 `leg-15`, 3 `leg-19`, 4 / 5 / 7 `ta-bosses`; GoBoss8
+  (s_62\s_6298, 0x5c5838 set) none.
+- `symdis.py`'s field names are GoActor's: for another class clear `F` and put its own in; a call's arguments are printed in stack order, already right where the listing's pushes
+  mislead (the first boss's head turns by (0, y, y), Ys VI's by (y, 0, 0)).
+- `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 
 ## 8. Not yours
 

@@ -41,7 +41,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     void (*sub9_setup)(void *xx, const uint32_t *spec);                            /* 0x4ed060 */
     void (*mesh_hit)(void *m, int32_t a, float b, float c);                        /* 0x480990 */
     void (*pickups)(const int32_t *ids, int32_t n, int32_t count, const float *at, int32_t spin, int32_t c, int32_t d);   /* 0x4e56e0 */
-    void (*b1_init)(void *o);                                                      /* 0x47e4b0 */
     void *(*b2_new)(void *o);                                                      /* 0x480a30 */
     void (*b2_init)(void *o, void *o2);                                                 /* 0x480d00 */
     void (*b2_cmd)(const int32_t *d, void *o, uint32_t n);                         /* 0x4838f0 */
@@ -57,8 +56,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     void *(*b7_new2)(void *o);
     void (*b7_init2)(void *o);
     void *(*b8_new)(void *o);                                                      /* 0x4b13a0 */
-    void (*b8_init)(void *o, void *o2);                                                 /* 0x4b1670 */
-    void (*boss_cmd)(void *o, uint32_t n, void *queue, const int32_t *d);          /* 0x4b25a0 */
     void (*sky_layer)(uint32_t a, uint32_t b, void *sky, float c, float d, float e, float f, float g, float h);   /* 0x4beb50 */
     void (*pic_setup)(const void *spec, void *xx);                                 /* 0x4eb810 */
 } ycmd_calls;

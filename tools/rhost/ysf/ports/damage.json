@@ -67,6 +67,7 @@
   "g_ydmg.act_once": "0x606b64",
   "g_ydmg.act_one": "0x606b1c",
   "g_ydmg.new_id": "0x606628",
+  "g_ydmg_calls.parts": "port:yboss_parts_new",
   "g_ydmg.vt2": "0x55c4f8",
   "g_gdamage.players": "0x5945dc",
   "g_gdamage.crit_tab": "own",
@@ -128,8 +129,7 @@
   "g_ydmg_calls.aim": {"site": "0x47bd95", "in": "0x47bc80", "off": "8:0x84", "to": "0x4f4e90", "args": ["eax"]},
   "g_ydmg_calls.burst": {"site": "0x47c279", "in": "0x47bc80", "off": "8:0x84", "to": "0x4e8c30", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
   "g_ydmg_calls.kill_mark": {"site": "0x47c94e", "in": "0x47bc80", "off": "8:0x84", "to": "0x502980", "args": []},
-  "g_ydmg_calls.sweat": {"site": "0x47ad7f", "in": "0x47ace0", "off": "0xc", "to": "0x4e2fb0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]},
-  "g_ydmg_calls.parts": {"site": "0x47e1fa", "in": "0x47e1a0", "off": "0x1c", "to": "0x4b1470", "args": ["s0"]}
+  "g_ydmg_calls.sweat": {"site": "0x47ad7f", "in": "0x47ace0", "off": "0xc", "to": "0x4e2fb0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]}
  },
  "calls": {
   "0x479fe0": "_CIatan2: crt_atan2 is the port's",
