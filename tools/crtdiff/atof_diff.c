@@ -1,5 +1,5 @@
 /* atof_diff.c — differential test of the port's atof core (src/crt_fltin.c) against retail's own code, run under wine
- * (or Windows): the user's ys6_win_dx9.exe is mapped at its image base (0x400000; this exe lives at 0x10000000) and retail's
+ * (or Windows): the user's ys6_win_dx9.exe is mapped at its image base (0x400000: a hole of this program, retail_image.h) and retail's
  * functions are called by address beside the ports, on the same inputs, the same tables (the port's refs point into the
  * mapped .data). Nothing of retail's is in this source or the binary: the bytes come from the exe at run time.
  *
@@ -63,39 +63,7 @@ typedef double (__cdecl *atof_l_fn)(const char *, const void *);
 #define R_FLTIN2 ((fltin2_fn)0x50f425)
 #define R_ATOF_L ((atof_l_fn)0x4fbb5d)
 
-static int map_exe(const char *path)
-{
-    FILE *f = fopen(path, "rb");
-    if (!f) return -1;
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    uint8_t *d = malloc((size_t)n);
-    if (fread(d, 1, (size_t)n, f) != (size_t)n) return -1;
-    fclose(f);
-    const uint32_t pe = *(uint32_t *)(d + 0x3c);
-    const uint16_t nsec = *(uint16_t *)(d + pe + 6), opt = *(uint16_t *)(d + pe + 20);
-    const uint32_t base = *(uint32_t *)(d + pe + 24 + 28), size = *(uint32_t *)(d + pe + 24 + 56);
-    if (base != 0x400000u) return -2;
-    uint8_t *img = VirtualAlloc((void *)(uintptr_t)base, size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (img != (uint8_t *)(uintptr_t)base)   /* Windows keeps 0x400000 reserved in some processes: commit it */
-        img = VirtualAlloc((void *)(uintptr_t)base, size, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (img != (uint8_t *)(uintptr_t)base) {
-        MEMORY_BASIC_INFORMATION mi;
-        VirtualQuery((void *)(uintptr_t)base, &mi, sizeof mi);
-        fprintf(stderr, "0x%x taken: base %p alloc %p size %lx state %lx type %lx (err %lu)\n", base, mi.BaseAddress, mi.AllocationBase,
-                (unsigned long)mi.RegionSize, mi.State, mi.Type, GetLastError());
-        return -3;
-    }
-    memcpy(img, d, 0x1000);
-    for (int i = 0; i < nsec; i++) {
-        const uint8_t *s = d + pe + 24 + opt + 40 * i;
-        const uint32_t vs = *(uint32_t *)(s + 8), va = *(uint32_t *)(s + 12), rs = *(uint32_t *)(s + 16), ra = *(uint32_t *)(s + 20);
-        memcpy(img + va, d + ra, rs < vs ? rs : vs);
-    }
-    free(d);
-    return 0;
-}
+#include "retail_image.h"
 
 static uint64_t g_rs = 0x243f6a8885a308d3u;
 static uint64_t rnd(void) { g_rs ^= g_rs >> 12; g_rs ^= g_rs << 25; g_rs ^= g_rs >> 27; return g_rs * 0x2545f4914f6cdd1du; }

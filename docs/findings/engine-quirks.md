@@ -1069,7 +1069,7 @@ result stays 80-bit (64-bit precision whatever the caller's word). `_strnicmp` i
 returns the byte difference; `_strnicmp_l` returns 0 for n = 0 before validating anything, `_strnicmp`'s "C" path
 rejects NULL even then. Proven against retail by `tools/crtdiff/run_crt_special_diff.sh` (docs/findings/msvc-crt.md).
 
-Checked 2026-12-23: read in part (`__ascii_strnicmp`, the shift in `0x50eec5`); open: the handler table's results rest on the run against retail of 2026-11-30 (`run_crt_special_diff.sh`); its program does not start under wine (map_exe −3).
+Checked 2026-12-23: run (`run_crt_special_diff.sh`, now on the farm: retail's own code called beside the port, 1,829,400 pairs each and 9.9M string pairs, 0 differences; every value above printed by its `show`), read.
 
 ## 87. The profile path is the ANSI code page's: a user name it cannot hold leaves no settings and no saves
 

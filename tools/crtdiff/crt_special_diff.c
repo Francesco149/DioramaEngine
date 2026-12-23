@@ -1,9 +1,9 @@
 /* crt_special_diff.c — differential test of the port's _CIatan2 / _CIfmod (src/crt.c: the class dispatch, every handler,
  * cintrinexit, _87except, _handle_exc) and _strnicmp / _strnicmp_l / __ascii_strnicmp (src/crt_ctype.c) against retail's
- * own code: the user's ys6_win_dx9.exe mapped at its image base (0x400000; this exe lives at 0x10000000), retail's
+ * own code: the user's ys6_win_dx9.exe mapped at its image base (0x400000: a hole of this program, retail_image.h), retail's
  * functions called by address beside the ports on the same inputs. Nothing of retail's is in this source or the binary.
  *
- *   tools/crtdiff/run_crt_special_diff.sh [N] [NSTR]    (build + run on the Windows box; see there)
+ *   tools/crtdiff/run_crt_special_diff.sh [N] [NSTR]    (build + run on the farm; see there)
  *   crt_special_diff.exe <ys6_win_dx9.exe> [n_random_pairs_per_cw] [n_string_pairs]
  *   crt_special_diff.exe <ys6_win_dx9.exe> show <atan2|fmod> <cw hex> <st1 se:mant> <st0 se:mant> ...   (single cases)
  *
@@ -52,32 +52,7 @@ STUB(crt_strcat_s) STUB(crt_strcmp) STUB(crt_strcpy_s) STUB(crt_strcspn) STUB(cr
 STUB(crt_updatetmbcinfo) STUB(crt_fltin2)
 
 /* ---- retail's image ---- */
-static int map_exe(const char *path)
-{
-    FILE *f = fopen(path, "rb");
-    if (!f) return -1;
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    uint8_t *d = malloc((size_t)n);
-    if (fread(d, 1, (size_t)n, f) != (size_t)n) return -1;
-    fclose(f);
-    const uint32_t pe = *(uint32_t *)(d + 0x3c);
-    const uint16_t nsec = *(uint16_t *)(d + pe + 6), opt = *(uint16_t *)(d + pe + 20);
-    const uint32_t base = *(uint32_t *)(d + pe + 24 + 28), size = *(uint32_t *)(d + pe + 24 + 56);
-    if (base != 0x400000u) return -2;
-    uint8_t *img = VirtualAlloc((void *)(uintptr_t)base, size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (img != (uint8_t *)(uintptr_t)base) img = VirtualAlloc((void *)(uintptr_t)base, size, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (img != (uint8_t *)(uintptr_t)base) return -3;
-    memcpy(img, d, 0x1000);
-    for (int i = 0; i < nsec; i++) {
-        const uint8_t *s = d + pe + 24 + opt + 40 * i;
-        const uint32_t vs = *(uint32_t *)(s + 8), va = *(uint32_t *)(s + 12), rs = *(uint32_t *)(s + 16), ra = *(uint32_t *)(s + 20);
-        memcpy(img + va, d + ra, rs < vs ? rs : vs);
-    }
-    free(d);
-    return 0;
-}
+#include "retail_image.h"
 
 static uint8_t g_rptd[0x400] __attribute__((aligned(16)));
 static volatile int32_t g_rinv;
