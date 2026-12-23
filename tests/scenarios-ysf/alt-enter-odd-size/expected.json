@@ -1,0 +1,18 @@
+{
+ "frame": "648",
+ "mt": "231",
+ "state_sem": "7628b91dfd9afb4e",
+ "d3d": "e68eb02eb69fdcb5",
+ "profile": {
+  "ysf_00.nacci": "a29a86516ab9b722",
+  "ysf_01.nacci": "62f777978f3ba3dd",
+  "ysf_02.nacci": "298d326ad8d04926",
+  "ysf_03.nacci": "98334f40823b853d",
+  "ysf_04.nacci": "36bad8c87e444c68",
+  "ysf_win.ini": "562c0640b54f25e9"
+ },
+ "outbox": {
+  "createprocess.txt": "9b3f10752fbfdf70",
+  "messagebox.txt": "cc4074919a1fe539"
+ }
+}

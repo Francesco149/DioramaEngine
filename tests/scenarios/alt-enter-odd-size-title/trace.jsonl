@@ -1,0 +1,6 @@
+# as alt-enter-odd-size, Alt+Enter at the title: the next window ends the game (quirk 115)
+{"meta": {"edition": "dx9"}}
+{"headless": true}
+{"inputs": "@scenario:field-menus"}
+{"ini": {"kernel": {"HighResoText": 1}, "renderer": {"BackBufferWidth": 1000, "BackBufferHeight": 720}}}
+{"frame": 300, "post": "alt-enter"}

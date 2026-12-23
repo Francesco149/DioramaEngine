@@ -1,0 +1,7 @@
+# menus's start in a 1000x720 window (no full-screen mode of that size), Alt+Enter in play: the settings reset at the switch zeroes the aspect
+# factors, the next text buffer is 0 wide (CreateTexture INVALIDCALL), RuntimeError: the game ends. The original's own fault (quirk 115)
+{"meta": {"edition": "ysf"}}
+{"headless": true}
+{"inputs": "@scenario:menus"}
+{"ini": {"kernel": {"HighResoText": 1}, "renderer": {"BackBufferWidth": 1000, "BackBufferHeight": 720}}}
+{"frame": 640, "post": "alt-enter"}

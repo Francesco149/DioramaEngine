@@ -1279,3 +1279,22 @@ The translator of structured exceptions (Ys VI `0x4074a0`, Felghana `0x408800`; 
 failed" goes to a stdout a windowed program does not have. Read only. The game ends silently, `WinMain` returns -1.
 
 Checked 2026-12-23: read, both games; no crash was provoked.
+
+## 114. A second start while the game runs dies on a null pointer, and nobody is told
+
+The set-up (Ys VI `0x40a320`, Felghana `0x407ab0`) looks for a window of class `Falcom` (`FindWindowA` `0x40a5db` / `0x407d6e`), restores it if it is minimised and returns E_FAIL; the mutex (`0x40a649` / `0x407dda`,
+Felghana's `MutexYsFGame`) is asked only after that. `app_main` (`0x40aa50` / `0x4086c0`) calls the set-up at `0x40aae3` / `0x408753` and never looks at the result: the next call (`0x40ad10` -> `0x430270` / `0x40a8f0` -> `0x4153e0`) reads
+through the pool pointer nobody has set (`0x4302df` / `0x415419`). The translator of quirk 113 takes it, `WinMain` returns -1. The first game goes on. Felghana and Ys VI share the class name: the one also refuses to start beside the other.
+
+Checked 2026-12-23: run, both games, original and product live under wine (Ys VI's original: "CreateFile failed. Error: 32", exit code -1; the product: the same null read, logged); one game beside the other: read only.
+
+## 115. Alt+Enter from a window size the screen has no full-screen mode for: the next text ends the game
+
+Alt+Enter resets the device (`0x4d8560` / `0x513fd0`), and the validation in it (`0x4d8100` / `0x5138c0`) keeps the settings only if the adapter lists a mode of exactly the window's size: a window passes with any larger mode, the full
+screen does not. Else the whole block goes back to its defaults (quirk 4), and with it, never set again, the aspect factors (`0x5da370` / `0x596150`: 1.0 or more), which only the start computes (`0x4d6ff0` / `0x5130b0`): 0. The picture stays in the
+window's size in the corner. The next text buffer (`0x4df590` / `0x51d480`, with `HighResoText=1`, as shipped) is width x 0 = 0 wide, `CreateTexture` answers D3DERR_INVALIDCALL, a RuntimeError ends the game: "Font buffer generation failed.",
+`cSprite.cpp` (114 in Felghana) at the camp menu, a message window's (`go_wnddialog.cpp`, 204) from the title. With `HighResoText=0` the text is not scaled and the game goes on.
+Not wine's doing: the rule is in the game's code, and a texture 0 wide is refused by Direct3D 9 itself. With the mode list of a real Windows PC (20 sizes, 640 x 480 among them; headless runs) a 640 x 480 window switches and plays on, a 1000 x 720 one ends. The settings tool's sizes
+are normally in the list; another monitor or an edited file is what it takes. wine's virtual screen lists one mode: there every other size does it.
+
+Checked 2026-12-23: run, both games: `alt-enter`, `alt-enter-odd-size`, `alt-enter-odd-size-title` (original = hybrid = standalone); live under wine 640 x 480 and 1280 x 720 end, 1280 x 960 on a 1280 x 960 screen does not.

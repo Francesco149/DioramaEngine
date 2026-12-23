@@ -81,6 +81,9 @@ vi	device-lost-ta	screen	The device lost in a Time Attack.
 vi	focus-lost	screen	Another window in front, twice.	
 vi	window-modes	screen	Alt+Enter, minimised, maximised, moved.	
 vi	window-close	screen	The game ended by the window's close button.	
+vi	alt-enter	screen	Alt+Enter in the middle of play, then the menus in full screen.	
+vi	alt-enter-odd-size	screen	Alt+Enter from a window size the screen has no mode for: the game ends, as the original does.	
+vi	alt-enter-odd-size-title	screen	The same at the title.	
 vi	screenshot	screen	Print Screen, twice.	
 vi	field-menus	menus	Every page of the camp menu, played by a person.	
 vi	field-menus-mouse	menus	The same with a wild mouse on top.	
@@ -120,6 +123,9 @@ f	ta-bosses	bosses	Time Attack against the eight later bosses, Galbalan on Night
 f	menus	menus	Every page and every option of the camp menu.	
 f	shop	menus	The armoury: buying, refusals, the prices doubling, mirror and amulet used.	
 f	focus-lost	screen	Another window in front, three times.	
+f	alt-enter	screen	Alt+Enter in the middle of play, then the menus in full screen.	
+f	alt-enter-odd-size	screen	Alt+Enter from a window size the screen has no mode for: the game ends, as the original does.	
+f	alt-enter-odd-size-title	screen	The same at the title.	
 f	leg-01	story	New game: the first fights, Redmont, the first Raval ore, the sword tempered.	
 f	leg-02	story	Tigray Quarry and the storehouse key, the Ignis Bracelet.	Dularn
 f	leg-03	story	Sword, shield and armour tempered, the depths of the quarry.	Ellefale

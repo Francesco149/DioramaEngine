@@ -112,3 +112,5 @@ no	game	kind	seen	verified	how	plain	pic
 111	f	saves	rare	2026-12-23	read	If you finish the game faster than a set limit, the game takes you for a cheat and does not enter the time in the ranking. The limit is 75 minutes on Very Easy, 80 on Easy and Normal, 90 on Hard and 120 on Nightmare and Inferno.
 112	f	combat	no	2026-12-23	read	The seventh boss's many parts get their protection against the elements and lose it again at once, except in the time attack.
 113	both	startup	rare	2026-12-23	read	When the game crashes it means to leave a crash report file. It gets the file's name wrong, so there is no report and the game just closes.
+114	both	startup	rare	2026-12-23	run	If you start the game while it is already running, the second start is meant to step aside politely. It forgets to stop, crashes at once and closes without a word. The first one plays on.
+115	both	startup	rare	2026-12-23	run	If your window has a size that your monitor has no full-screen mode for, Alt+Enter still fills the screen, but the picture sits in a corner and the next menu or message closes the game.

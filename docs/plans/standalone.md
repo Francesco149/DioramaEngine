@@ -250,8 +250,8 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
   is one step of 107 MB, not growth: a minimise makes it in the original as well (239 -> 349 in the first, then flat over 30 of them; product 243 -> 354).
   **Found and fixed:** no `d3dx9_43.dll` = the product ended without a word (`need_d3dx`, `rh_product.c`); the DLL beside the game not found when the product lies elsewhere;
   a folder name outside the ANSI code page = `???` without a reason; the profile folder is Saved Games, not AppData (READMEs, `gpath.c`'s literal).
-  **The originals' own, kept:** a second start while Felghana runs ends in a null read (0x415419: `yapp_init`'s refusal is not looked at, the pools are not there); a 640x480 window put to a larger
-  full screen by Alt+Enter, then the menu: a RuntimeError ends Felghana; a folder name outside the code page: no start, no word; an error's box appears only when the settings tool is not there.
+  **The originals' own, kept:** a second start while the game runs ends in a null read (both games, quirk 114; Felghana 0x415419: `yapp_init`'s refusal is not looked at, the pools are not there); Alt+Enter from a window
+  size without a full-screen mode, then a menu or a message: a RuntimeError ends either game (quirk 115; the plays `alt-enter*`); a folder name outside the code page: no start, no word; an error's box appears only when the settings tool is not there.
 - **The user's environment** = Ys VI's table, its twins in `tests/scenarios-ysf/`: `ini-retail` `ini-config` `ini-alt` `ini-atof-a/b` `cmdline-args` `basedir` `profile-here` `profile-sjis` `profile-latin1`
   `profile-sjis-1252` `error-bgmdef` `error-bgmdef-sstp` (SSTP's send, so far unrun) `error-vorbisfile` `error-cmdline` `quit-title-sstp` `quit-title-reverb` `pad-play` `pad-play-ini` `screenshot`: standalone = pure on
   the first run, 20/20. No twin yet: the saves and records of a finished game (no play reaches the ending).

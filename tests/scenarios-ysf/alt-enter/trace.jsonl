@@ -1,0 +1,6 @@
+# menus's play, a 640x480 window put to the full screen by Alt+Enter in play: a size the screen's mode list holds, the menus follow as in a window
+{"meta": {"edition": "ysf"}}
+{"headless": true}
+{"inputs": "@scenario:menus"}
+{"ini": {"kernel": {"HighResoText": 1}, "renderer": {"BackBufferWidth": 640, "BackBufferHeight": 480}}}
+{"frame": 640, "post": "alt-enter"}

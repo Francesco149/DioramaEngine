@@ -1,0 +1,14 @@
+{
+ "frame": "1124",
+ "mt": "245",
+ "state_sem": "44588be8390a8d79",
+ "d3d": "d638e02e37bc1769",
+ "profile": {
+  "ys6_00.nacci": "dfe94f32e127159e",
+  "ys6_win.ini": "60dc071e17063ef0"
+ },
+ "outbox": {
+  "createprocess.txt": "bc03b2179f754056",
+  "messagebox.txt": "423b1a1025c644f8"
+ }
+}
