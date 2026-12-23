@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23): where the next leg starts
+## Handover (2026-12-23, after leg-20): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -68,19 +68,33 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-17 | leg-16 | mine 2502-2510: 8 chests, **Emerald**, Lv 22; save **No.20** (map 81 "Abandoned Mine") |
 | leg-18 | leg-17 | warp home, Plate Mail bought, shield + mail to Max, equipped, warp back; save **No.29** |
 | **leg-19** | leg-18 | **Istersiva beaten** (Lv 23), warp, Edgar told; save **No.30** (town road, map 36): HP 189, gold 380, Raval 1 |
+| leg-20 | leg-19 | branch roads (M540, M890), Elderm `S_4000` / `S_4001` (M300, M330, M520), Lv 24; save **No.31** (Mountain Road, map 39): HP 195, gold 1045, Raval 1 |
+| ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
+| ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
+| title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
+| wide-* (10) | their 4:3 namesake | 1920x1080 / 1280x800 (`HighResoText=0`) / 1280x720; leg-03 and leg-08 play out differently |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-20.** `ld R 29` = No.30 (page 4). Walkthrough leg 8: Elderm Mountains (Dogi), boss Ligaty (rec Lv 27, we are
-23). Before leaving: Anya's game (Raval 50, open now); Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all
-Max; next tier is Banded (16-24 k gold).
+**Next: leg-21.** `ld R 30` = No.31 (page 4). Walkthrough leg 8 from `S_4001` (map 132) on: it is a climb (y to 30) that
+`rd go` finds no path up; ice cave, `S_4500..`, monument "Midpoint" `S_4005`, boss Ligaty (rec Lv 27, we are 24; time attack's
+Lv 26 build beats it with `rd fight --boss`, then `--hover`, in ~4000 frames). Elderm pays ~1900 EXP a clear of `S_4000`
+(Lv 23 → 24 in one). Way up: from the branch roads `S_1003`, walk to (-22, 21), double jump west onto y 11. In `S_4000`
+the exit to `S_4001` needs jumps and one double jump from (62, 50). Walking back past respawned M520 / M300 cost 116 HP.
+Not done: Anya's game (Raval 50; we have 1), Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all Max; next
+tier is Banded (16-24 k gold).
 
 (leg-18's commit message says No.21: wrong, it is No.29 — the save list was left on page 4; `sv` writes row ROW of the page
 SHOWN. No.28 holds a stray leg-18 save.)
 
-**Not exercised:** M500 "Skull-Alnada" (map 80, x -155, 590 hp; two alive) — never fought. M630 died, its attack not observed.
+**What no scenario has entered:** `docs/game-ysf/unrun.md` (measured; `tools/xgame/unrun.py`). M500 (map 80, x -155) is still
+not fought; M630 died without its attack observed.
+
+**Time attack** (ini `[game] GameClearFlag=3` ..): a death's dialog → Return to Title lands back in the ranking, cursor kept;
+rows Boss Rush, then the 15 bosses, Cancel. `rd fight --boss` works where the boss is an actor (Gildias, Garland and Galbalan are
+not: fixed input patterns).
 
 **Ventus climbs [RD leg-13].** A plain jump rises 2.95; C (whirl, no charge) ~6 frames into the jump rises 3.85 and
 takes the +3 ledges of S_3505 (`vj`, ~900 of 3000 MP each). Stand back from the edge: a ledge overhead or a wall
@@ -119,6 +133,7 @@ scenario. Warp, V boost, double jump, Ventus glide: in leg-16..19. Dash in the f
   --magic`: heals drop). `rd fight` there can walk out of the room or into lava.
 - S_3505 down: `hop R 114 5 X Z` along (2,-15) (12,-20) (8,-26) (-2,-26) (-8,-25) (-16,-28) (-11,-34) (-2,-33)
   (-10,-40) (-18,-43) (-40,-43) (-43,-53) (-55,-55) (-68,-57): 5 HP lost in all.
+- Variants: `{"inputs": "@scenario:NAME"}` + `{"ini": {section: {key: value}}}` in a hand-written `trace.jsonl`, then `rd gate`.
 - Gyalva (map 130, 1200 HP, object pool 3; Lv 19 enough): walk the bridge to x 60. Rollout policies lose too much HP.
   He dives across the bridge, then hovers ~200 frames by it: jump attacks there (`bs R 3 180 20`, ysf.sh, five
   stretches, 140 HP lost). Guide's charged-Ventus tactic did ~40 a release: weaker than the sword.

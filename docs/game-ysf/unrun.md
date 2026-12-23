@@ -1,8 +1,13 @@
 # Felghana: what no scenario has entered
 
 Measured, not remembered: `DE_ED=ysf python3 tools/rhost/rhost.py coverage -j 3 --target farm` (~2 min), then `python3
-tools/xgame/unrun.py [--area A..] [--callers]`. 2026-12-23, 28 scenarios (leg-01..19 + side): **464 of 1850** game functions
-never entered (352,209 of 1,180,745 bytes; crt, platform left out; 206 of them ported).
+tools/xgame/unrun.py [UNION..] [--area A..] [--callers]`. Several unions merge.
+
+2026-12-23: **358 of 1850** game functions never entered (148,690 of 1,180,745 bytes; crt, platform left out; 186 of them
+ported). Before the time attack, title and Elderm scenarios: 464 (352,209 bytes).
+
+**Time attack = every boss from the title** (ini `[game] GameClearFlag=3`, + `GameClearFlagNightMare=1`,
+`GameClearFlagEasy=3`; scenarios `ta-ligaty`, `ta-bosses`, `title-difficulty`): no campaign needed for boss code.
 
 ## Monsters and bosses (by far the most bytes)
 
@@ -10,20 +15,19 @@ Placement = `CAST_Mxxx` in a map's `.SCT`; AI = state `rec+0x64` of the kind rec
 
 | never run | maps | how a player gets there |
 |---|---|---|
-| M300-M380, M520, M550 | 4000-4013 (M300 M330 M350 M360 M520), 4500-4513 (M310 M320 M370 M380 M520 M550) | Elderm Mountains, walkthrough leg 8 (next) |
-| M530, M570 (AI), M600, M640, M650, M670-M690 | 3xxx / 45xx / 5xxx | see `--callers`; M530 4505-4513 |
+| M310-M320, M340-M380 | 4000-4013 (M350 M360), 4500-4513 (M310 M320 M370 M380) | Elderm Mountains past `S_4001`, walkthrough legs 8-9 (next; M340 only in 9006) |
+| M530, M550, M560, M600, M640, M650 | 4505-4513, 5xxx, 6101-6102 | later |
 | M390-M490, M510 | 5001-5404 | castle and clock tower |
-| M740, M750, M770, M780, M800-M900 | 5xxx-6xxx, 1100-1103 (M860) | late game; 1100-1103 = the night roads |
-| boss4 (19/19), boss5 (15/16), boss7 (23/23), boss8 (7/10) | arenas `S_xx99` | Ligaty (S_4099) on: the bosses after Istersiva |
+| M800-M900 (M880, M890 run), state81, state84 | 1100-1103 (M860 run), 4003 (M870), 5103-5500, 6101-6106 | late game |
+| what is left of boss4, boss7 (6 each), boss8 (7/10, 4.3 kB) | arenas `S_xx99` | the parts no time-attack fight reached (boss8: whose it is is not known) |
 
 ## The rest, by how a player gets there
 
 | group (areas) | how |
 |---|---|
-| `ytitle_diff1/3/4/5`, `ytitle_back` (skybox) | title: New Game, another difficulty; Cancel |
-| `ytitle_ta`, `ytitle_ta_story`, `ytitle_ach`; title_extra 0x4e0b80, ta_end 0x4e2290.., ta*_records_save (title, scndata) | title: Time Attack (both), Achievements; a finished time attack saves records |
-| GoWndZzz 0x4df720.. 0x4dfa10 (title) | the screens behind title_extra's caller; ending / credits unverified |
-| sky (sky_new, `ysky_*`, 0x4be6e0..0x4bf180) | only `S_BATTLE0`, `S_HIDDEN0`, `S_TEST5` have a sky record in their `.SOB`: not the campaign (boss rush?) |
+| `ytitle_ta_story`, `ytitle_ach` | rows "View Steam Leaderboards" / Achievements: Steam's, whited out under rhost: unreachable |
+| 0x4df870, 0x4e23a0, `ta2_records_save` (title, scndata) | a finished boss rush (or a time attack variant not played) |
+| sky (sky_new, `ysky_*`, 0x4be6e0..0x4bf180) | only `S_BATTLE0`, `S_HIDDEN0`, `S_TEST5` have a sky record in their `.SOB`: not the campaign; Boss Rush uses the story arenas, so it does not reach them either |
 | xx1 / xx2 effect updaters (ribbon, glow, mirror, wakes, ripples, shade), 0x4f1640 | script-set effects of later maps; `xx_blow` / `xx_wade`: a motion's object in water / on snow |
 | `ywnd_text` + `yvoice_stop` (funcid 80 / 81) | 329 scripts; e.g. using an item that cannot be used (`S_NOTUSEITEM`), townspeople's further talks |
 | `ybank_volume`, `ycmd_bank_volume` (funcid 67) | one script: `S_4598:AFTER_BOSS` (after Ligaty) |
