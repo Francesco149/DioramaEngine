@@ -1,7 +1,7 @@
 # Boot-time data tables (`data\misc\*.dat`, the effect lists)
 
 Checked 2026-12-23: `tools/formats/tables.py --check` over every table and `.ef2` of both games; `castinfo` offsets against
-`actor_init` `FUN_00449d20`'s pseudocode. Open: the `enemyinfo` / `invinfo` / `eex` fields not named below (not traced, not
+`actor_init` `FUN_00449d20`'s pseudocode. Open: the `enemyinfo` / `invinfo` fields not named below (not traced, not
 claimed unread).
 
 The game's number tables: actor kinds, enemy stats, items and prices, level curves, and the effect (particle) lists.
@@ -17,10 +17,10 @@ RuntimeError `g_scn_data.cpp:100`, 0x80FF0003; missing file: the same line, 0x80
 | file | record | count | destination | record struct |
 |---|---|---|---|---|
 | `castinfo.dat` | 0x80 | 166 | `new[]` `0x578bf0`, count `0x577cec` | `gakind` `src/gactnew.h` (§2) |
-| `enemyinfo.dat` | 0x108 | 70 | `new[]` `0x578a9c`, count `0x577ce4` | `gai_rec` `src/gai.h` (+0x90 the move terms → `gai.mv`, +0xB0 the hover terms → `gai.hv`, `FUN_00453b00` / `FUN_00453b30`; the rest not traced here) |
+| `enemyinfo.dat` | 0x108 | 70 | `new[]` `0x578a9c`, count `0x577ce4` | `gai_rec` `src/gai.h` (+0x90 the move terms → `gai.mv`, +0xB0 the hover terms → `gai.hv`, `FUN_00453b00` / `FUN_00453b30`; stats, `0x42f5e0`: +0xC8 / +0xCC / +0xD0 / +0xDC f32 HP / STR / DEF / Exp exponents (the Lv1..60 curve × 2^((x − 50)/20)), +0xD8 likewise (another curve), +0xE8 i32 level; the rest not traced here) |
 | `invinfo.dat` | 0xB8 | 73 | copied over the static `0x57dc08` (no count kept, unbounded) | `pitem` `src/pstats.h` (+0x00 name, +0x20 price, +0x24 power, +0x28 param; the rest not traced here; +0x14..+0x1F, +0x2C..+0x33 zero) |
 | `gameinfo.dat` | 0x150 | 1 | copied over `0x578aa0` (unbounded) | `pcurve` `src/pstats.h` (the status curves) |
-| `eex.dat` | 0x40 | 18 | `new[]` `0x578a98`, count `0x577ce8` | 64-byte stat records (not traced here; +0x1C..+0x3F zero) |
+| `eex.dat` | 0x40 | 18 | `new[]` `0x578a98`, count `0x577ce8` | boss stats (`0x446af0`): f32 +0x00 HP, +0x04 STR, +0x08 DEF, +0x0C, +0x10, +0x14 Exp exponent; i32 +0x18 level; +0x1C..+0x3F zero. Hard / Nightmare factors in the exe (`0x530c34`..) |
 
 ## 2. `castinfo.dat` — the actor kinds (`gakind`, 128 bytes)
 
