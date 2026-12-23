@@ -1,4 +1,4 @@
-/* ysf/boss4.c — GoBoss4 (stone columns, the climb in the shaft), see ysf/boss.h. Its update (0x499300) is not ported yet. */
+/* ysf/boss4.c — GoBoss4 (stone columns, the climb in the shaft), see ysf/boss.h. Its update is boss4u.c. */
 #include "ysf/boss.h"
 #include <d3dx9math.h>
 #include <string.h>
@@ -56,8 +56,9 @@ void *yboss4_new(void *p)
     yboss_parts_new((uint8_t *)p + 0x160);
     memset(o->mirror + 0x40, 0, 16);
     memset((uint8_t *)p + 0x160, 0, 0x230);
-    o->unk_bdc = o->unk_be0 = 0;
-    o->unk_bd8 = 0;
+    o->ahead = 0;
+    o->unk_be0 = 0;
+    o->fresh = 0;
     o->close = 0;
     o->wish = 0;
     o->fx = 0;
@@ -124,18 +125,18 @@ void yboss4_setup(yboss4 *o)
     yboss_volumes(b, &o->nvol, &o->vols, o->contact, 0, 1.0f);
     o->unk_13594 = 0.0f;
     o->shown = 0.0f;
-    o->unk_13588 = 0.0f;
+    o->tick = 0.0f;
     o->flash = 0.0f;
-    o->unk_bd9 = 0;
-    o->unk_13590[0] = 0;
-    o->unk_37c = 1.0f;
-    o->unk_13570[0] = 0;
-    o->unk_380 = 1.0f;
+    o->asleep = 0;
+    o->rises = 0;
+    o->shade = 1.0f;
+    o->hurt_n = 0;
+    o->shade_to = 1.0f;
     o->turns = 0;
     o->dive = 0;
     o->climbs = 0;
     o->shaft = 0;
-    o->unk_135a8 = 0;
+    o->rise_fx = 0;
     o->was_idle = 0;
     o->close = 0;
     o->wish = 0;
@@ -147,7 +148,7 @@ void yboss4_setup(yboss4 *o)
     o->wish_n = 0;
     memset(o->late_t, 0, sizeof o->late_t);
     rocks_free(o);
-    o->unk_304 = o->unk_308 = -2.1991148f;
+    o->look_to = o->look = -2.1991148f;
     o->face_to = o->face = -0x1.921fb6p+0f;
     for (int32_t i = 0; i < 9; i++) {
         const uint8_t weak = i == 1 || i >= 7;
@@ -165,8 +166,8 @@ void yboss4_setup(yboss4 *o)
     }
     yboss_mirror((gxx_mirror *)(void *)o->mirror, 0.7529412f, 0.7529412f, 1.0f);
     o->flash = 0.0f;
-    o->unk_bd9 = 1;
-    o->unk_bd8 = 1;
+    o->asleep = 1;
+    o->fresh = 1;
     for (int k = 0; k < 17; k++) yfx_preload(s_se[k]);
 }
 

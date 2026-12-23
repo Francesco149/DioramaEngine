@@ -1,6 +1,6 @@
 {
  "title": "the bosses: what they share, the first and the last; the mirror's target",
- "sources": ["ysf/boss", "ysf/boss1", "ysf/boss2", "ysf/boss3", "ysf/boss3a", "ysf/boss3u", "ysf/boss4", "gboss2"],
+ "sources": ["ysf/boss", "ysf/boss1", "ysf/boss2", "ysf/boss3", "ysf/boss3a", "ysf/boss3u", "ysf/boss4", "ysf/boss4u", "gboss2"],
  "needs": ["gres", "gxx", "gxxnew", "gmisc", "gobj"],
  "headers": ["ysf/boss.h", "gboss2.h", "gres.h", "gxxnew.h", "gmisc.h"],
  "functions": {
@@ -56,6 +56,9 @@
   "yboss4_smash": {"va": "0x496e30", "args": ["s0", "s1", "s2", "s3", "s4"], "pops": 20},
   "yboss4_rocks_step": {"va": "0x496f30", "args": ["ecx"]},
   "yboss4_think": {"va": "0x497590", "args": ["s0"], "ret": "void", "pops": 4},
+  "yboss4_cos": {"va": "0x49ea60", "args": ["s0"]},
+  "yboss4_sin": {"va": "0x49ea80", "args": ["s0"]},
+  "yboss4_update": {"va": "0x499300", "args": ["ecx"]},
   "yboss4_draw": {"va": "0x49e870", "args": ["s0", "s1"]},
   "boss4_free": {"fn": "pool_free", "va": "0x49e9e0", "args": [], "call": "pool_free((gpool *)0x58ebf4, (void *)f->in.edi)"},
   "yboss8_delete": {"va": "0x4b1450", "args": ["ecx", "s0"], "pops": 4},
@@ -116,6 +119,7 @@
   "g_yboss.seq5": "0x606634", "g_yboss.fade": "0x5c3f28", "g_yboss.cam": "0x5c4008", "g_yboss.cam_on": "0x5c4078", "g_yboss.charge": "0x5c5ca8", "g_yboss.blur": "0x5c4258",
   "g_yboss.no_draw": "0x6064f0", "g_yboss.vt4": "0x55c974",
   "g_yboss.cb_draw3": "0x495460",
+  "g_yboss.cb_draw4": "0x49e870",
   "g_yboss.cb_draw8": "0x4b2410",
   "g_bs2.paused": "own",
   "g_bs2.whole": "own",
@@ -153,7 +157,7 @@
   "g_gres.rflags": "0x605a08",
   "g_gres.rflags2": "0x605a80"
  },
- "calls": {"0x498b1a": "the CRT's _CIatan2", "0x49e8f0": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x491339": "the CRT's _CIatan2", "0x491452": "the CRT's _CIatan2", "0x4915eb": "the CRT's _CIatan2", "0x4935f7": "the CRT's _CIatan2", "0x493656": "the CRT's _CIatan2", "0x493a59": "the CRT's _CIatan2", "0x493ab8": "the CRT's _CIatan2", "0x494c0c": "the CRT's _CIatan2", "0x494c30": "the CRT's _CIatan2", "0x495350": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x488345": "the CRT's _CIatan2", "0x4885b4": "the CRT's _CIatan2", "0x489f37": "the CRT's _CIatan2", "0x48cc5c": "the CRT's _CIatan2", "0x495512": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x48178a": "the CRT's _CIatan2", "0x48194c": "the CRT's _CIatan2", "0x4819e0": "the CRT's _CIatan2", "0x481d98": "the CRT's _CIatan2", "0x4826b9": "the CRT's _CIatan2", "0x4828ec": "the CRT's _CIatan2", "0x48297e": "the CRT's _CIatan2", "0x482a4b": "the CRT's _CIatan2", "0x482eeb": "the CRT's _CIatan2", "0x4852c9": "the CRT's _CIatan2", "0x486ea4": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x47f3b5": "the CRT's _CIatan2", "0x48076e": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x4b2494": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)"},
+ "calls": {"0x49a031": "the CRT's _CIatan2", "0x49a237": "the CRT's _CIatan2", "0x498b1a": "the CRT's _CIatan2", "0x49e8f0": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x491339": "the CRT's _CIatan2", "0x491452": "the CRT's _CIatan2", "0x4915eb": "the CRT's _CIatan2", "0x4935f7": "the CRT's _CIatan2", "0x493656": "the CRT's _CIatan2", "0x493a59": "the CRT's _CIatan2", "0x493ab8": "the CRT's _CIatan2", "0x494c0c": "the CRT's _CIatan2", "0x494c30": "the CRT's _CIatan2", "0x495350": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x488345": "the CRT's _CIatan2", "0x4885b4": "the CRT's _CIatan2", "0x489f37": "the CRT's _CIatan2", "0x48cc5c": "the CRT's _CIatan2", "0x495512": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x48178a": "the CRT's _CIatan2", "0x48194c": "the CRT's _CIatan2", "0x4819e0": "the CRT's _CIatan2", "0x481d98": "the CRT's _CIatan2", "0x4826b9": "the CRT's _CIatan2", "0x4828ec": "the CRT's _CIatan2", "0x48297e": "the CRT's _CIatan2", "0x482a4b": "the CRT's _CIatan2", "0x482eeb": "the CRT's _CIatan2", "0x4852c9": "the CRT's _CIatan2", "0x486ea4": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x47f3b5": "the CRT's _CIatan2", "0x48076e": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x4b2494": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)"},
  "gates": {
   "g_yboss_calls.ach_boss2": {"site": "0x486b30", "in": "0x484e70", "off": "8:0xa4", "to": "0x502980", "args": []},
   "g_yboss_calls.rain3": {"site": "0x4887ec", "in": "0x488400", "off": "0x5c0", "to": "0x4e7840", "args": ["s0", "s1", "s2"]},

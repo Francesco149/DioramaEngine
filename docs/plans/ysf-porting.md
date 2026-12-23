@@ -334,8 +334,12 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   (difficulty, rush) again every 20 frames: a death loads the save and puts them back. Hybrid of two such plays (Hard, Nightmare): under two minutes. Look at a counter in a dump that the act did run.
 - A `.rdata` row read as bytes: start at its address, not at the line's (0x55c798 begins in the middle of `objdump`'s row): the one fault in 18 KB.
 - **GoBoss4** (`yboss4`, 0x13684+ bytes; large heap, 0x300950f0 in `ta-bosses`): 512 rocks (GoMesh; +0x390, states +0xC50, matrices +0x2060, first turns +0xA060), 64 to come (+0x13060, +0x13470 by the clock +0x13574), the shaft
-  (+0x1366C, 1 .. 4: the fall between the hands). Left: its update 0x499300 (21.8 KB; `yboss4_grow` 40 times, 0x49ea60 / 0x49ea80 = _CIcos / _CIsin of a float); 0x49eab0 / 0x49eaf0 are the fifth boss's. `ta-bosses` fights it
-  only above 75 % HP: poke HP (+0xD8), `wish` (+0xBD4), `close` (+0xBD0), `turns` (+0x135A0) for the rest. `gxx_mirror` is 8 bytes longer than what a boss has: +0xC40 is its own field.
+  (+0x1366C, 1 .. 4: the fall between the hands). `ta-bosses` fights it only above 75 % HP: poke HP (+0xD8), `wish` (+0xBD4), `close` (+0xBD0), `turns` (+0x135A0) for the rest. Its update (`boss4u.c`): motion 8's
+  second sound comes from the node an earlier block left on the stack (`f_0037`, not its own `f_0017`); in motion 16 the stones' effects run past their 64 matrices when the cue does, into `late_at`.
+- **Every motion of a boss in one play** (the fourth's update: 15 motions x 3 difficulties, 3 laps, 6,000 frames, 4 minutes): the update takes the motion from `state` and the frame from the controller, so poke both: `state` = S,
+  `ctl.t` = F - 3 (floats), `ctl.last` = `ctl.stop` = 2000.0, `ctl.flags` = 0, `cue` = 0, for each frame F at which the motion does something; between them leave 2 calls a frame. The script's commands are pokes of `q.on`.
+  Pokes are dwords, aligned: two flag bytes go together. What was reached: a temporary `rh_log` in the port where `cue` changes, then `rhost.log` of the hybrid; the altered calls alone do not say what a play itself ran.
+  `gxx_mirror` is 8 bytes longer than what a boss has: +0xC40 is its own field.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
