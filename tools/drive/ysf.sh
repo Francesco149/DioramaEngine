@@ -230,7 +230,7 @@ bosshp() {
         ((${b%.*} <= 0)) && break
         timeout 100 ./rd search $r --goal "$B <= $((${b%.*} > ${CHUNK:-300} ? ${b%.*} - ${CHUNK:-300} : 0))" \
             --avoid "hp < $((${h%.*} > ${3:-40} ? ${h%.*} - ${3:-40} : 1)) or map != $m" --cell "(px // 3, pz // 3, $B // 40, frame // 60)" \
-            --score "-$B" --apply-best --time-limit ${4:-50} --shorten-time 8 \
+            --score "-$B + ${HPW:-0} * hp" --apply-best --time-limit ${4:-50} --shorten-time 8 --settle ${SETTLE:-0} \
             --actions "{$P}*12" "{$P}*4 C*3 .*20" "{$P}*4 C*30 .*20" "{$P|X}*12 {$P}*8 C*3 .*20" "(Z .*3)x5" "X*12 (Z .*3)x5" \
                       "{$P|X}*8 (Z .*3)x6" "L*12" "R*12" "D*12" ".*30" ${BX[@]+"${BX[@]}"} >/dev/null 2>&1
         echo "boss $b -> $(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')"
@@ -244,6 +244,57 @@ faleon() {
     BX=("1*2 .*2 {$P}*4 C*3 .*16" "2*2 .*2 {$P}*4 C*3 .*16" "3*2 .*2 {$P}*4 C*3 .*16" "1*2 .*2 {$P}*4 (Z .*3)x6" \
         "2*2 .*2 {$P}*4 (Z .*3)x6" "3*2 .*2 {$P}*4 (Z .*3)x6" "V*3 .*3 {$P}*4 (Z .*3)x6" "{X}*12 .*2 {$P | X}*12 {$P}*10 (Z .*3)x4" \
         "{X}*12 .*2 {X}*12 D*20" "U*12" "3*2 {$P}*4 C*60 .*10") bosshp "$@"
+}
+# greedy R ADDR [W [S [N]]]: N stretches for a boss phase where every way costs HP: no goal, the best path by W * hp - boss hp
+# (W = the boss HP one of Adol's is worth) after S s of search, judged 20 idle frames on
+greedy() {
+    local r=$1 A=$2 B="f32($2+0xd8)" P="pad(f32($2+0x50) - px, pz - f32($2+0x58))" i b h
+    for ((i = 0; i < ${5:-2}; i++)); do
+        b=$(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')
+        ((${b%.*} <= 0 || ${h%.*} <= 0)) && break
+        ./rd search $r --goal "$B <= 0" --avoid "hp <= 0 or map != $(mapof $r)" --cell "(px // 3, pz // 3, $B // 30, hp // 6, frame // 40)" \
+            --score "${3:-6} * hp - $B" --settle 20 --apply-best --time-limit ${4:-60} --shorten-time 8 \
+            --actions "1*2 .*2 {$P}*4 C*3 .*14" "2*2 .*2 {$P}*4 C*3 .*14" "3*2 .*2 {$P}*4 C*3 .*14" "1*2 .*2 {$P}*4 (Z .*3)x5" \
+                "2*2 .*2 {$P}*4 (Z .*3)x5" "3*2 .*2 {$P}*4 (Z .*3)x5" "(Z .*3)x5" "V*3 .*3 {$P}*4 (Z .*3)x6" "{$P}*12" "L*10" "R*10" "U*10" "D*10" \
+                "{X}*12 .*2 {$P | X}*12 {$P}*10 (Z .*3)x4" "{X}*12 .*2 {X}*12 L*20" "{X}*12 .*2 {X}*12 R*20" "{$P | X}*10 (Z .*3)x5" 2>&1 | grep -E "best score|PENDING" | cut -c1-60
+        echo "boss $b -> $(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')"
+    done
+}
+# dodge R N LOSS: N frames on, losing at most LOSS hp (walks and double jumps), by search
+dodge() {
+    local f h
+    f=$(./rd eval $1 frame | tail -1 | sed 's/.*= //;s/ .*//'); h=$(./rd eval $1 hp | tail -1 | sed 's/.*= //;s/ .*//')
+    ./rd search $1 --goal "frame >= $((f + $2))" --avoid "hp < $((${h%.*} > $3 ? ${h%.*} - $3 : 1))" --cell "(px // 3, pz // 3, py // 2, frame // 30)" \
+        --score "frame + 20 * hp" --apply-best --min-score $((f + 40 + 20 * ${h%.*} - 20 * $3)) --time-limit 30 --shorten-time 3 \
+        --actions ".*10" "L*12" "R*12" "U*12" "D*12" "UL*12" "UR*12" "DL*12" "DR*12" "{X}*12 .*2 {X}*12 L*24" "{X}*12 .*2 {X}*12 R*24" \
+                  "{X}*12 .*2 {X}*12 U*24" "{X}*12 .*2 {X}*12 D*24" 2>&1 | grep -E "found:|PENDING" | cut -c1-60
+}
+# fight R ADDR FLOOR [ROUNDS]: a colour-changing boss (Death Faleon) by turns: one search for any damage (all three weapons,
+# charged ones too; judged 20 frames on) losing at most `loss`, else a dodge (MP comes back meanwhile); `loss` grows while nothing
+# is found. Stops with hp <= FLOOR; a line per turn
+fight() {
+    local r=$1 A=$2 B="f32($2+0xd8)" P="pad(f32($2+0x50) - px, pz - f32($2+0x58))" i b h b1 h1 loss=0 f0
+    for ((i = 0; i < ${4:-30}; i++)); do
+        b=$(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')
+        ((${b%.*} <= 0 || ${h%.*} <= $3)) && break
+        ./rd ck $r save ft$((i % 6)) >/dev/null
+        ./rd search $r --goal "$B <= $((${b%.*} > 90 ? ${b%.*} - 90 : 0))" --avoid "hp < $((${h%.*} > loss ? ${h%.*} - loss : 1)) or map != $(mapof $r)" \
+            --cell "(px // 2, pz // 2, py // 2, $B // 25, mp // 600, frame // 60)" --score "-$B + 3 * hp + mp // 100" --settle 20 \
+            --apply-best --time-limit 40 --shorten-time 5 --actions "{$P}*10" "{$P}*4 (Z .*3)x6" "X*12 (Z .*3)x5" "{$P|X}*8 (Z .*3)x6" \
+            "1*2 .*2 {$P}*4 C*3 .*14" "2*2 .*2 {$P}*3 C*3 .*14" "3*2 .*2 {$P}*4 C*3 .*14" "1*2 {$P}*4 (Z .*3)x5" "2*2 {$P}*4 (Z .*3)x5" \
+            "3*2 {$P}*4 (Z .*3)x5" "C*90 .*10" "C*170" "{$P|X}*8 {$P|C}*3 {$P}*16" "V*3 .*3 {$P}*4 (Z .*3)x6" ".*30" "L*12" "R*12" "U*12" "D*12" \
+            "{X}*12 .*2 {$P | X}*12 {$P}*10 (Z .*3)x4" "{X}*12 .*4 {X}*12 L*16" >/dev/null 2>&1
+        b1=$(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//')
+        if [ "${b1%.*}" -ge "${b%.*}" ]; then
+            f0=$(./rd eval $r frame | tail -1 | sed 's/.*= //;s/ .*//'); dodge $r 120 $loss >/dev/null
+            [ "$(./rd eval $r frame | tail -1 | sed 's/.*= //;s/ .*//')" = "$f0" ] && dodge $r 90 45 >/dev/null   # (no clean way out: pay)
+            loss=$((loss < 28 ? loss + 7 : 28))
+        else
+            loss=$((loss > 14 ? loss - 14 : 0))
+        fi
+        h1=$(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')
+        echo "turn $i: boss $b -> $b1 hp $h -> $h1 mp $(./rd eval $r mp | tail -1 | sed 's/.*= //;s/ .*//') frame $(./rd eval $r frame | tail -1 | sed 's/.*= //;s/ .*//')"
+    done
 }
 # bs R POOL DMG LOSS [S]: one stretch of a boss fight by search: the boss (object pool POOL) -DMG hp, losing at most LOSS;
 # macros: jump attacks at where it is now, moves, waits. Call it in its hover windows, again until it is dead
