@@ -74,6 +74,8 @@ typedef struct yboss_refs {
     uint32_t *charge;                     /* 0x5c5ca8 [2] the player's */
     float *blur;                          /* 0x5c4258 [2] */
     int32_t *no_draw;                     /* 0x6064f0 a draw of the fourth boss left out, cleared by it */
+    uint32_t *seq7;                       /* 0x60663c class 7's */
+    const gobj_vt *vt7;                   /* 0x55cd9c */
     const gobj_vt *vt4;                   /* 0x55c974 */
     const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
     int32_t *cam_blend;                   /* 0x5c40b0 the camera's way back, */
@@ -432,6 +434,66 @@ float yboss4_sin(float a);                /* YSF_0049ea80 */
 void yboss4_update(yboss4 *o);            /* YSF_00499300: boss4u.c */
 void yboss4_draw(drawrec *r, yboss4 *o);  /* YSF_0049e870 */
 
+typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself, its two hands); its set-up 0x4a7940 names the rest */
+    struct {
+        uint8_t unk_000[0x20];
+        D3DMATRIX xform, local;           /* +0x020 */
+        gcoll coll;                       /* +0x0A0 */
+        uint32_t ncontact;
+        gcontact *contacts;
+        pstats stats;                     /* +0x0D4 */
+        uint8_t unk_110[0x50];
+    } h;                                  /* yboss's head */
+    rmesh_ctx *mdl[6];                    /* +0x160 the bodies, their mirrors' */
+    uint8_t unk_178[8];
+    ranim_ctl ctl[3];                     /* +0x180 */
+    float alpha;                          /* +0x360 */
+    float yaw;                            /* +0x364 */
+    uint8_t unk_368[8];
+    int32_t state[3];                     /* +0x370 the motions */
+    uint32_t atk_id;                      /* +0x37C */
+    wg_bqueue q[3];                       /* +0x380 the script's */
+    int32_t prev[3];                      /* +0x458 */
+    uint8_t unk_464[4];
+    int32_t act, step;                    /* +0x468 */
+    int32_t cue[3];                       /* +0x470 */
+    uint8_t unk_47c[0x74];
+    float turn_k;                         /* +0x4F0 */
+    uint8_t unk_4f4[0x8c];
+    float hand_alpha;                     /* +0x580 */
+    float hand_at[3];                     /* +0x584 */
+    uint8_t unk_590[0x2c];
+    float hand_yaw, hand_k;               /* +0x5BC */
+    uint8_t unk_5c4[0x180];
+    gcoll body[3];                        /* +0x744 each body's first volume */
+    uint32_t nvol[3];                     /* +0x7C8 */
+    gcoll *vols[3];                       /* +0x7D4 */
+    gcontact contact[10];                 /* +0x7E0 */
+    gxx *parts[35];                       /* +0x830 */
+    float face[6], face_to[6];            /* +0x8BC */
+    void *flame[16];                      /* +0x8EC the images data\image\flame\flame%03d.dds */
+    uint8_t unk_92c[0x74];
+    int32_t unk_9a0, unk_9a4;
+    uint8_t unk_9a8[0x3c];
+    uint8_t unk_9e4, unk_9e5;
+    uint8_t mute;                         /* +0x9E6 its last map (s_62\s_6298): it says nothing */
+    uint8_t unk_9e7[0x19];
+    uint8_t mirror[2][0x50];              /* +0xA00 a gxx_mirror up to its `clear` */
+} yboss7;
+#define Y7(m, o) _Static_assert(__builtin_offsetof(yboss7, m) == (o), "yboss7 " #m)
+Y7(h.stats, 0xd4); Y7(ctl, 0x180); Y7(alpha, 0x360); Y7(state, 0x370); Y7(q, 0x380); Y7(prev, 0x458); Y7(act, 0x468); Y7(cue, 0x470); Y7(turn_k, 0x4f0); Y7(hand_alpha, 0x580);
+Y7(hand_yaw, 0x5bc); Y7(body, 0x744); Y7(nvol, 0x7c8); Y7(contact, 0x7e0); Y7(parts, 0x830); Y7(face, 0x8bc); Y7(flame, 0x8ec); Y7(unk_9a0, 0x9a0); Y7(unk_9e4, 0x9e4);
+Y7(mirror, 0xa00);
+void yboss7_parts_new(void *m);           /* YSF_004a7600 */
+void yboss7_parts_dtor(void *m);          /* YSF_004a7660 */
+void yboss7_dtor(yboss7 *o);              /* YSF_004a76c0 */
+gobj *yboss7_delete(gobj *o, int32_t f);  /* YSF_004a75e0 */
+void yboss7_play(yboss7 *o, int32_t motion, uint8_t blend, int32_t body);   /* YSF_004a84a0 */
+void yboss7_rise(yboss7 *o);              /* YSF_004a8390 */
+int32_t yboss7_side(const yboss7 *o);     /* YSF_004a8410 */
+void yboss7_turn(yboss7 *o, int32_t ahead, float k);        /* YSF_004a8500 */
+void yboss7_turn_hand(yboss7 *o, int32_t ahead, float k);   /* YSF_004a85f0 */
+
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
     yboss b;
     uint8_t unk_274[4];
@@ -448,6 +510,7 @@ typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
 } yboss8;
 _Static_assert(__builtin_offsetof(yboss8, held) == 0x2d0 && __builtin_offsetof(yboss8, debris) == 0x2e0 && __builtin_offsetof(yboss8, flash) == 0x344 &&
                __builtin_offsetof(yboss8, mirror) == 0x360, "yboss8");
+void *yboss8_new(void *o);                /* YSF_004b13a0 */
 yboss8 *yboss8_setup(yboss8 *o);          /* YSF_004b1670 */
 void yboss8_dtor(yboss8 *o);              /* YSF_004b14e0 */
 gobj *yboss8_delete(gobj *o, int32_t f);  /* YSF_004b1450 */

@@ -1,6 +1,6 @@
 {
  "title": "the bosses: what they share, the first and the last; the mirror's target",
- "sources": ["ysf/boss", "ysf/boss1", "ysf/boss2", "ysf/boss3", "ysf/boss3a", "ysf/boss3u", "ysf/boss4", "ysf/boss4u", "gboss2"],
+ "sources": ["ysf/boss", "ysf/boss1", "ysf/boss2", "ysf/boss3", "ysf/boss3a", "ysf/boss3u", "ysf/boss4", "ysf/boss4u", "ysf/boss7", "gboss2"],
  "needs": ["gres", "gxx", "gxxnew", "gmisc", "gobj"],
  "headers": ["ysf/boss.h", "gboss2.h", "gres.h", "gxxnew.h", "gmisc.h"],
  "functions": {
@@ -67,6 +67,17 @@
   "yboss8_idle": {"va": "0x4b1bc0", "args": ["esi"]},
   "yboss8_update": {"va": "0x4b1c70", "args": ["ecx"]},
   "yboss8_draw": {"va": "0x4b2410", "args": ["s0", "s1"]},
+  "yboss7_parts_new": {"va": "0x4a7600", "args": ["s0"], "ret": "void", "pops": 4},
+  "yboss7_parts_dtor": {"va": "0x4a7660", "args": ["s0"], "ret": "void", "pops": 4},
+  "yboss7_dtor": {"va": "0x4a76c0", "args": ["s0"], "ret": "void", "pops": 4},
+  "yboss7_delete": {"va": "0x4a75e0", "args": ["ecx", "s0"], "pops": 4},
+  "yboss7_play": {"va": "0x4a84a0", "args": ["s0", "eax", "ecx", "esi"], "pops": 4},
+  "yboss7_rise": {"va": "0x4a8390", "args": ["edi"]},
+  "yboss7_side": {"va": "0x4a8410", "args": ["ecx"]},
+  "yboss7_turn": {"va": "0x4a8500", "args": ["esi", "eax", "s0"], "pops": 4},
+  "yboss7_turn_hand": {"va": "0x4a85f0", "args": ["esi", "eax", "s0"], "pops": 4},
+  "boss7_free": {"fn": "pool_free", "va": "0x4b12d0", "args": [], "call": "pool_free((gpool *)0x58ec3c, (void *)f->in.edi)"},
+  "yboss8_new": {"va": "0x4b13a0", "args": ["s0"], "pops": 4},
   "boss8_free": {"fn": "pool_free", "va": "0x4b2520", "args": [], "call": "pool_free((gpool *)0x58ec60, (void *)f->in.edi)"},
   "boss_script_cmd": {"va": "0x4b25a0", "args": ["s0", "s1", "edx", "eax"], "pops": 8},
   "yboss_parts_new": {"va": "0x4b1470", "args": ["s0"], "ret": "void", "pops": 4},
@@ -110,7 +121,7 @@
   "g_yboss.light_dir": "0x6065b0",
   "g_yboss.vt2": "0x55c64c",
   "g_yboss.cb_draw2": "0x486e20",
-  "g_yboss.seq8": "0x606640",
+  "g_yboss.seq8": "0x606640", "g_yboss.seq7": "0x60663c", "g_yboss.vt7": "0x55cd9c",
   "g_yboss.light_set": "0x606b80",
   "g_yboss.light_rec": "0x5914c8",
   "g_yboss.vt1": "0x55c4f8",
@@ -157,7 +168,7 @@
   "g_gres.rflags": "0x605a08",
   "g_gres.rflags2": "0x605a80"
  },
- "calls": {"0x49a031": "the CRT's _CIatan2", "0x49a237": "the CRT's _CIatan2", "0x498b1a": "the CRT's _CIatan2", "0x49e8f0": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x491339": "the CRT's _CIatan2", "0x491452": "the CRT's _CIatan2", "0x4915eb": "the CRT's _CIatan2", "0x4935f7": "the CRT's _CIatan2", "0x493656": "the CRT's _CIatan2", "0x493a59": "the CRT's _CIatan2", "0x493ab8": "the CRT's _CIatan2", "0x494c0c": "the CRT's _CIatan2", "0x494c30": "the CRT's _CIatan2", "0x495350": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x488345": "the CRT's _CIatan2", "0x4885b4": "the CRT's _CIatan2", "0x489f37": "the CRT's _CIatan2", "0x48cc5c": "the CRT's _CIatan2", "0x495512": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x48178a": "the CRT's _CIatan2", "0x48194c": "the CRT's _CIatan2", "0x4819e0": "the CRT's _CIatan2", "0x481d98": "the CRT's _CIatan2", "0x4826b9": "the CRT's _CIatan2", "0x4828ec": "the CRT's _CIatan2", "0x48297e": "the CRT's _CIatan2", "0x482a4b": "the CRT's _CIatan2", "0x482eeb": "the CRT's _CIatan2", "0x4852c9": "the CRT's _CIatan2", "0x486ea4": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x47f3b5": "the CRT's _CIatan2", "0x48076e": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x4b2494": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)"},
+ "calls": {"0x4a8543": "the CRT's _CIatan2", "0x4a8584": "the CRT's _CIatan2", "0x4a8639": "the CRT's _CIatan2", "0x4a8686": "the CRT's _CIatan2", "0x49a031": "the CRT's _CIatan2", "0x49a237": "the CRT's _CIatan2", "0x498b1a": "the CRT's _CIatan2", "0x49e8f0": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x491339": "the CRT's _CIatan2", "0x491452": "the CRT's _CIatan2", "0x4915eb": "the CRT's _CIatan2", "0x4935f7": "the CRT's _CIatan2", "0x493656": "the CRT's _CIatan2", "0x493a59": "the CRT's _CIatan2", "0x493ab8": "the CRT's _CIatan2", "0x494c0c": "the CRT's _CIatan2", "0x494c30": "the CRT's _CIatan2", "0x495350": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x488345": "the CRT's _CIatan2", "0x4885b4": "the CRT's _CIatan2", "0x489f37": "the CRT's _CIatan2", "0x48cc5c": "the CRT's _CIatan2", "0x495512": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x48178a": "the CRT's _CIatan2", "0x48194c": "the CRT's _CIatan2", "0x4819e0": "the CRT's _CIatan2", "0x481d98": "the CRT's _CIatan2", "0x4826b9": "the CRT's _CIatan2", "0x4828ec": "the CRT's _CIatan2", "0x48297e": "the CRT's _CIatan2", "0x482a4b": "the CRT's _CIatan2", "0x482eeb": "the CRT's _CIatan2", "0x4852c9": "the CRT's _CIatan2", "0x486ea4": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x47f3b5": "the CRT's _CIatan2", "0x48076e": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x4b2494": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)"},
  "gates": {
   "g_yboss_calls.ach_boss2": {"site": "0x486b30", "in": "0x484e70", "off": "8:0xa4", "to": "0x502980", "args": []},
   "g_yboss_calls.rain3": {"site": "0x4887ec", "in": "0x488400", "off": "0x5c0", "to": "0x4e7840", "args": ["s0", "s1", "s2"]},

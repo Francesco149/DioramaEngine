@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1708 game functions / 990,521 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (81.23% of bytes); + 0 library functions; 1705 with a row.
+**1719 game functions / 992,489 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (81.39% of bytes); + 0 library functions; 1716 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -810,6 +810,17 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x49ea60` | `sub_49EA60` | 18 | game | `boss`: `yboss4_cos` | src/ysf/boss.h, src/ysf/boss4u.c |
 | `0x49ea80` | `sub_49EA80` | 18 | game | `boss`: `yboss4_sin` | src/ysf/boss.h, src/ysf/boss4u.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4a75e0` | `GoBoss7__vf4` | 27 | game | `boss`: `yboss7_delete` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a7600` | `boss4_parts_dtor_4A7600` | 92 | game | `boss`: `yboss7_parts_new` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a7660` | `sub_4A7660` | 83 | game | `boss`: `yboss7_parts_dtor` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a76c0` | `boss4_dtor_4A76C0` | 636 | game | `boss`: `yboss7_dtor` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8390` | `sub_4A8390` | 116 | game | `boss`: `yboss7_rise` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8410` | `sub_4A8410` | 135 | game | `boss`: `yboss7_side` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a84a0` | `sub_4A84A0` | 96 | game | `boss`: `yboss7_play` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8500` | `sub_4A8500` | 236 | game | `boss`: `yboss7_turn` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a85f0` | `sub_4A85F0` | 254 | game | `boss`: `yboss7_turn_hand` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4b12d0` | `sub_4B12D0` | 118 | game | `boss`: `boss7_free` | src/ysf/boss7.c |
+| `0x4b13a0` | `boss4_new_4B13A0` | 175 | game | `boss`: `yboss8_new` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b1450` | `boss5_delete_4B1450` | 27 | game | `boss`: `yboss8_delete` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b1470` | `boss5_parts_new_4B1470` | 100 | game | `boss`: `yboss_parts_new` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b14e0` | `sub_4B14E0` | 399 | game | `boss`: `yboss8_dtor` | src/ysf/boss.c, src/ysf/boss.h |

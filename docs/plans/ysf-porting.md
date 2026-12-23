@@ -340,6 +340,10 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   `ctl.t` = F - 3 (floats), `ctl.last` = `ctl.stop` = 2000.0, `ctl.flags` = 0, `cue` = 0, for each frame F at which the motion does something; between them leave 2 calls a frame. The script's commands are pokes of `q.on`.
   Pokes are dwords, aligned: two flag bytes go together. What was reached: a temporary `rh_log` in the port where `cue` changes, then `rhost.log` of the hybrid; the altered calls alone do not say what a play itself ran.
   `gxx_mirror` is 8 bytes longer than what a boss has: +0xC40 is its own field.
+- **GoBoss7** (`yboss7`): three bodies (itself, two hands): 6 models +0x160, controllers +0x180, motions +0x370, script queues +0x380, `act` / `step` +0x468, volumes +0x744 / +0x7C8 / +0x7D4, 35 parts +0x830, 16 flame
+  images +0x8EC, two mirrors +0xA00 / +0xA50. Done: its end and the turns, motions (`boss7.c`). Left: the set-up 0x4a7940 (its parts' volumes: 1; 6 for 1, 2, 30, 33; 10 for 3, 29, 32; 3 for 5 .. 7, 15 .. 17, 23, 24,
+  26, 27; 2 for 8 .. 14; 4 for 18 .. 22; `quiet` but 4, 28 and up; resistances 0x559b70; outside the rush (0x5c5664 != 5 and 0x5c570c <= 0) DEF 999 and no +0x13C, so not `yboss_part`; 28 sounds 0x559e44), 0x4a86f0,
+  0x4a8970, 0x4a8b00, 0x4a8b30, the AI 0x4a8b90 (10 KB), the update 0x4ab440 (21 KB), the draws 0x4b08f0 / 0x4b0a10 / 0x4b0b60; in boss5's range its constructor 0x4a7510 and mirrors 0x4a7400 / 0x4a74a0.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes

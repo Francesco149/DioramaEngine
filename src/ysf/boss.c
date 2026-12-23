@@ -346,6 +346,18 @@ yboss8 *yboss8_setup(yboss8 *o)
     return o;
 }
 
+/* YSF_004b13a0 */
+void *yboss8_new(void *p)
+{
+    const uint32_t id = ++*g_yboss.seq8;
+    gobase_init(p, 8, (id & 0xffffffu) | 0x8000000u);
+    *(const void **)p = g_yboss.vt8;
+    yboss_parts_new((uint8_t *)p + 0x160);
+    memset((uint8_t *)p + 0x3a0, 0, 16);
+    memset((uint8_t *)p + 0x160, 0, 0x200);
+    return p;
+}
+
 /* YSF_004b14e0 */
 void yboss8_dtor(yboss8 *o)
 {
