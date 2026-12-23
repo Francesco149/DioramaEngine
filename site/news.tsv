@@ -1,4 +1,5 @@
 date	what
+2026-12-24	The developers' own menus start 257 scenes of both games. All of them end the same in our version, Felghana's ending and credits among them.
 2026-12-23	More than a hundred plays with settings no play had used, in both games. One mistake of ours, fixed: with the voices off, one line in Felghana was still spoken.
 2026-12-23	Both programs used by hand beside the originals, 40 minutes each. Fixed: without Microsoft's DirectX runtime ours closed without a word, now it says what is missing.
 2026-12-23	Felghana, three mistakes of ours found and fixed before its first build: dead function keys, a crash when a homing shot hits, a boss whose hands ignored their cue.

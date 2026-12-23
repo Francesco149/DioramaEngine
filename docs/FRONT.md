@@ -14,7 +14,7 @@ become the corpus the hybrid (and later the standalone) is gated on.
   144/144 PASS on the farm, proof PROVEN (2026-12-23, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  82 plays, standalone too (8f9be53). Story at leg-38 (boss 11 of 15, before Chester 2). Porting notes: `plans/ysf-porting.md` §7.
+  82 plays, standalone too (8f9be53); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-38 (boss 11 of 15, before Chester 2). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
