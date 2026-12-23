@@ -1,23 +1,25 @@
 /* ysf/menu.h — the camp menu's pages (GoWndMain2) and what the shop shares with them: Ys VI's rmenu.c / gmlist.c / gmitem.c, each
- * page an object of screen channels at a fixed address. Here: the draws (ysf/mendraw.c, ysf/shpdraw.c). */
+ * page an object of screen channels at a fixed address. The draws: ysf/mendraw.c, ysf/shpdraw.c; the set-ups: ysf/menreset.c. */
 #pragma once
 #include <stdint.h>
 #include "../rsprite.h"
 #include "ysf/gstats.h"
 
-typedef struct ysaveinfo {                /* 176 bytes (0x5948fc, 8 of them): a slot of the list */
-    int32_t level;
-    uint8_t unk_04[0x18];
-    int32_t difficulty;                   /* +0x1C */
-    uint8_t unk_20[4];
-    int32_t easy, very_easy, inferno;     /* +0x24 */
-    uint32_t frames;                      /* +0x30 the play time */
-    char date[11], time[0x39];            /* +0x34, +0x3F */
-    int32_t status;                       /* +0x78 0 none, 1 good, else broken */
-    char place[0x34];                     /* +0x7C */
+typedef struct ysaveinfo {                /* 176 bytes (0x5948f8, 8 of them): a slot of the list; ysv_info's 0x7c, then the menu's */
+    uint32_t unk_00;
+    int32_t level;                        /* +0x04 */
+    uint8_t unk_08[0x18];
+    int32_t difficulty;                   /* +0x20 */
+    uint8_t unk_24[4];
+    int32_t easy, very_easy, inferno;     /* +0x28 */
+    uint32_t frames;                      /* +0x34 the play time */
+    char date[11], time[9];               /* +0x38, +0x43 */
+    char raw[0x30];                       /* +0x4C the place */
+    int32_t status;                       /* +0x7C 0 none, 1 good, else broken */
+    char place[0x30];                     /* +0x80 … after the text substitutions */
 } ysaveinfo;
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(sizeof(ysaveinfo) == 176 && __builtin_offsetof(ysaveinfo, time) == 0x3f && __builtin_offsetof(ysaveinfo, status) == 0x78, "ysaveinfo");
+_Static_assert(sizeof(ysaveinfo) == 176 && __builtin_offsetof(ysaveinfo, raw) == 0x4c && __builtin_offsetof(ysaveinfo, status) == 0x7c, "ysaveinfo");
 #endif
 
 typedef int32_t ypic[3];                  /* a picture: the record, .., its text */
@@ -37,14 +39,14 @@ typedef struct ymenu_refs {               /* retail addresses in the comments */
     uint8_t *book;                        /* 0x5fa110 a picture's page */
     uint8_t *help;                        /* 0x5fc6a0 */
     uint8_t *top;                         /* 0x590988 the shade over all; off when +0xAC is set */
-    const int32_t *equip_slot;            /* 0x57d94c [30][10]: the item, its count, .. */
-    const int32_t *item_slot;             /* 0x57dd84 [45][9]: the item, its count, .. */
+    int32_t *equip_slot;                  /* 0x57d94c [30][10]: the item, its count, .. */
+    int32_t *item_slot;                   /* 0x57dd84 [45][9]: the item, its count, .. */
     const int32_t *flag_group;            /* 0x57e1dc [21][10] */
     const uint8_t *flag;                  /* 0x5c5c90 */
     const int32_t *orbs;                  /* 0x5c56e0 [3] the three powers' levels */
     const int32_t *key_n;                 /* 0x5c583c */
     void *const *key_tex;                 /* 0x594538 [4] */
-    const ysaveinfo *save;                /* 0x5948fc [8] */
+    ysaveinfo *save;                      /* 0x5948f8 [8] */
     const char *const *diff;              /* 0x55a2d4 the difficulties' names */
     const int32_t *raval;                 /* 0x5c5690 */
     const int32_t *pic_n, *pic_n2;        /* 0x559374, 0x5593e4 a chapter's pictures; when extra[8] is set */
@@ -53,8 +55,26 @@ typedef struct ymenu_refs {               /* retail addresses in the comments */
     const uint8_t *help_seen;             /* 0x5c5450 */
     uint8_t *sh_back, *sh_cmd, *sh_list, *sh_qty, *sh_up, *sh_ask;   /* 0x590ae0, 0x5fd8dc, 0x5fdce8, 0x5fec38, 0x5ff318, 0x5ff058 */
     const int32_t *up_slot;               /* 0x57d4dc [18][12]: the item, its count, the gold, the raval, .. */
+    const int32_t *tab_def;               /* 0x57d8c0 [][4]: .. +8 the x; +0x10 the sprite */
+    const int32_t *region;                /* 0x57e0e4 [6][10] a region's x, y (floats) */
+    const float *region_y;                /* 0x5590d8 [6] its first place's y */
+    const uint32_t *place_order;          /* 0x5590f0 [21] */
+    const float *place_mark;              /* 0x590a38 [21][2] */
+    IDirect3DBaseTexture9 *const *icon;   /* 0x594458 by item */
+    const uint32_t *bb_h;                 /* 0x5962c4 */
+    const uint8_t *save_slot;             /* 0x593737 */
+    const void *in_slots;                 /* 0x5b6430 [][52] */
+    const int32_t *in_idx;                /* 0x5b6498 */
 } ymenu_refs;
 extern ymenu_refs g_ym;
+
+typedef struct ymenu_calls {              /* pages whose set-up is not ported */
+    void (*config_reset)(void);           /* 0x4c3e6a -> 0x4d1340 */
+    void (*pics_reset)(void);             /* 0x4c3e79 -> 0x4d3e50 */
+    void (*book_reset)(void);             /* 0x4c3e7e -> 0x4d5490 */
+    void (*help_reset)(void);             /* 0x4c3e83 -> 0x4d7520 */
+} ymenu_calls;
+extern ymenu_calls g_ym_calls;
 
 static inline rchannel *ym_ch(void *o, uint32_t off) { return (rchannel *)(void *)((uint8_t *)o + off); }
 static inline void ym_draw(void *o, uint32_t off) { rs_channel_draw(ym_ch(o, off)); }
@@ -87,3 +107,23 @@ void ysh_draw(void *unused, const void *wnd);    /* YSF_004d9010 */
 void ysh_cmd_draw(void);                  /* YSF_004d9920 */
 void ysh_up_draw(void);                   /* YSF_004dc550 */
 void ysh_ask_draw(void);                  /* YSF_004dd430 */
+
+/* ysf/menreset.c */
+void ym_open(void *o, int32_t tab);       /* YSF_004c3da0 (ESI, ECX) */
+void ym_tabs_reset(void);                 /* YSF_004c4a00 */
+void ym_equip_reset(void);                /* YSF_004c5c90 */
+void ym_equip_tint(int32_t on, int32_t fade);   /* YSF_004c6fa0 (CL, s0) */
+void ym_items_reset(void);                /* YSF_004c7730 */
+void ym_items_tint(int32_t on, int32_t fade);   /* YSF_004c80d0 (CL, s0) */
+void ym_flags_reset(void);                /* YSF_004c8b60 */
+int ym_region_open(int32_t r);            /* YSF_004c9c90 (EAX; AL) */
+void ym_info_reset(void);                 /* YSF_004cb250 */
+void ysh_info_reset(void);                /* YSF_004cb4e0 */
+void ym_stats_reset(int32_t tex, int32_t x, int32_t y);   /* YSF_004cc420 (EAX, s0, s1) */
+void ym_saves_reset(int32_t last);        /* YSF_004cd690 (s0) */
+void ym_saves_tint(int32_t on, int32_t fade);   /* YSF_004ce000 (AL, s0) */
+void ym_ask_c_reset(int32_t ret);         /* YSF_004ceb80 (EDX) */
+void ym_ask_a_reset(void);                /* YSF_004cf3b0 */
+void ym_ask_b_reset(void);                /* YSF_004cfc90 */
+void ym_extra_reset(void);                /* YSF_004d2f10 */
+void ym_extra2_reset(void);               /* YSF_004d35b0 */

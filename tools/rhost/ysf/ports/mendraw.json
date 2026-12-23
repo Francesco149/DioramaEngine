@@ -1,6 +1,6 @@
 {
  "title": "the camp menu's and the shop's draws (yoshi/go_wndmain2.cpp, go_wndshop2.cpp)",
- "sources": ["ysf/mendraw", "ysf/shpdraw", "rshop"],
+ "sources": ["ysf/mendraw", "ysf/menreset", "ysf/shpdraw", "rshop"],
  "headers": ["ysf/menu.h", "rshop.h", "rmenu.h"],
  "functions": {
   "ym_draw_all": {"va": "0x4c48d0", "args": ["s0", "s1"], "not_args": {"edi": "read by no callee (saves)"}},
@@ -29,7 +29,25 @@
   "sh_list": {"va": "0x4d9ef0", "args": [], "call": "sh_list((void *)0x5fdce8)"},
   "sh_qty": {"va": "0x4db6b0", "args": [], "call": "sh_qty((void *)0x5fec38)"},
   "ysh_up_draw": {"va": "0x4dc550", "args": [], "not_args": {"edi": "saved and restored"}, "not_results": {"edi": "saved and restored"}},
-  "ysh_ask_draw": {"va": "0x4dd430", "args": []}
+  "ysh_ask_draw": {"va": "0x4dd430", "args": []},
+  "ym_open": {"va": "0x4c3da0", "args": ["esi", "ecx"], "no_shadow": "yspr_text_init makes GDI objects: the host's real handles (gdi_real) differ"},
+  "ym_tabs_reset": {"va": "0x4c4a00", "args": []},
+  "ym_equip_reset": {"va": "0x4c5c90", "args": []},
+  "ym_equip_tint": {"va": "0x4c6fa0", "args": ["ecx", "s0"], "pops": 4},
+  "ym_items_reset": {"va": "0x4c7730", "args": []},
+  "ym_items_tint": {"va": "0x4c80d0", "args": ["ecx", "s0"], "pops": 4},
+  "ym_flags_reset": {"va": "0x4c8b60", "args": []},
+  "ym_region_open": {"va": "0x4c9c90", "args": ["eax"], "ret": "al"},
+  "ym_info_reset": {"va": "0x4cb250", "args": []},
+  "ysh_info_reset": {"va": "0x4cb4e0", "args": []},
+  "ym_stats_reset": {"va": "0x4cc420", "args": ["eax", "s0", "s1"], "pops": 8},
+  "ym_saves_reset": {"va": "0x4cd690", "args": ["s0"], "pops": 4},
+  "ym_saves_tint": {"va": "0x4ce000", "args": ["eax", "s0"], "pops": 4},
+  "ym_ask_c_reset": {"va": "0x4ceb80", "args": ["edx"]},
+  "ym_ask_a_reset": {"va": "0x4cf3b0", "args": []},
+  "ym_ask_b_reset": {"va": "0x4cfc90", "args": []},
+  "ym_extra_reset": {"va": "0x4d2f10", "args": []},
+  "ym_extra2_reset": {"va": "0x4d35b0", "args": []}
  },
  "binds": {
   "g_rm_text": "0x5c8948",
@@ -38,10 +56,18 @@
   "g_ym.config": "0x5f6c78", "g_ym.extra": "0x5f8330", "g_ym.extra2": "0x5f85f0", "g_ym.pics": "0x5f88b0", "g_ym.book": "0x5fa110",
   "g_ym.help": "0x5fc6a0", "g_ym.top": "0x590988",
   "g_ym.equip_slot": "0x57d94c", "g_ym.item_slot": "0x57dd84", "g_ym.flag_group": "0x57e1dc", "g_ym.flag": "0x5c5c90",
-  "g_ym.orbs": "0x5c56e0", "g_ym.key_n": "0x5c583c", "g_ym.key_tex": "0x594538", "g_ym.save": "0x5948fc", "g_ym.diff": "0x55a2d4",
+  "g_ym.orbs": "0x5c56e0", "g_ym.key_n": "0x5c583c", "g_ym.key_tex": "0x594538", "g_ym.save": "0x5948f8", "g_ym.diff": "0x55a2d4",
   "g_ym.raval": "0x5c5690", "g_ym.pic_n": "0x559374", "g_ym.pic_n2": "0x5593e4", "g_ym.pic": "0x559578", "g_ym.pic2": "0x5596f8",
   "g_ym.rec": "0x5c43b8", "g_ym.help_seen": "0x5c5450",
   "g_ym.sh_back": "0x590ae0", "g_ym.sh_cmd": "0x5fd8dc", "g_ym.sh_list": "0x5fdce8", "g_ym.sh_qty": "0x5fec38", "g_ym.sh_up": "0x5ff318",
-  "g_ym.sh_ask": "0x5ff058", "g_ym.up_slot": "0x57d4dc"
+  "g_ym.sh_ask": "0x5ff058", "g_ym.up_slot": "0x57d4dc",
+  "g_ym.tab_def": "0x57d8c0", "g_ym.region": "0x57e0e4", "g_ym.region_y": "0x5590d8", "g_ym.place_order": "0x5590f0", "g_ym.place_mark": "0x590a38",
+  "g_ym.icon": "0x594458", "g_ym.bb_h": "0x5962c4", "g_ym.save_slot": "0x593737", "g_ym.in_slots": "0x5b6430", "g_ym.in_idx": "0x5b6498"
+ },
+ "gates": {
+  "g_ym_calls.config_reset": {"site": "0x4c3e6a", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d1340", "args": []},
+  "g_ym_calls.pics_reset": {"site": "0x4c3e79", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d3e50", "args": []},
+  "g_ym_calls.book_reset": {"site": "0x4c3e7e", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d5490", "args": []},
+  "g_ym_calls.help_reset": {"site": "0x4c3e83", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d7520", "args": []}
  }
 }
