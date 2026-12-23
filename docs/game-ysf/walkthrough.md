@@ -176,6 +176,8 @@ Before leaving (optional, `side-content.md`): Anya's game, Elena escort, Hugo / 
 ## Leg 13 — organ, dungeon, boss 11 (`S_5199` → `S_5304`)
 1. `S_5200` church: put **Ivory Key** (`UseKey00`), **Organ Pipe** (`01`), **Holy Cross** (`02`) → yes → hidden stairs.
 2. `S_5300` (**Battle Saber**; hard glide climb) → `S_5301` (sinking platforms) → `S_5302` → `S_5303` 💾 "Dungeon".
+   [RD] the Saber's chest is reached LAST: from `S_5302`'s y 12 exit into `S_5301`'s upper way, west across it, into `S_5300`'s
+   upper exit (`README.md` Handover).
 3. ⚔ **Zirduros** `S_5399` (`S_5398`) → bridge extends → `S_5304`: Elena (give the Silver Pendant), Bob, **Andre → Clock
    Tower Key** (`TALKANDRE`).
 4. Warp Redmont: talk **Aida** at the church (event) [A].

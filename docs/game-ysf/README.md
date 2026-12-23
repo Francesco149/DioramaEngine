@@ -84,6 +84,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-33 | leg-32 | warp Entrance, `S_5008`, church `S_5200` (Ivory Key placed), `S_5108`, `S_5110` (**Battle Shield**, STR item), `S_5109` (Raval 380), Lv 34; save **No.44** ("Castle - West Wing", S_5111, map 185) |
 | **leg-34** | leg-33 | warp to town, Battle Armor tempered, Battle Shield worn, warp back, **Schultiger beaten**, Holy Cross; save **No.45** ("Castle - West Wing"): Lv 36, HP 270, gold 3531, Raval 93 |
 | **leg-35** | leg-34 | warp Entrance, East Corridors, `S_5004` / `S_5008` / `S_5500`, organ (cross + pipe), `S_5300`..`S_5302`, Lv 37; save **No.46** ("Castle - Dungeon", `S_5303`, map 193): HP 276, gold 4499, Raval 93 |
+| **leg-36** | leg-35 | `S_5302` platforms → `S_5301` from above → `S_5300`: **Battle Saber** (worn), Lv 38; save **No.47** (`S_5303`): STR 220, gold 7752 |
+| **leg-37** | leg-36 | **Zirduros beaten** (Lv 40), `S_5304` (Elena, Bob, Andre: **Clock Tower Key**); save **No.48** (`S_5303`): HP 293, STR 226, gold 7752, Raval 93 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -93,24 +95,31 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-36** = Battle Saber, then boss 11 Zirduros. `ld R 45` = No.46 (page 6, row 5; `sv R 6` writes No.47). No.46 is at the
-`S_5303` monument (map 193): exit 0 → 192 (`S_5302`), exit 1 → 196 (`S_5399`, the boss), exit 2 → 197 (clock tower).
-Gear: Broad Sword, Battle Shield, Battle Armor Lv2, Stone Shoes; Adol STR 192 at Lv 37; Illusion Mirror x2, Amulet x3.
+**Next: leg-38** = the Clock Tower (`S_5400`..`S_5404`, `S_5501`) to the "Keep" save `S_5502`; leg-39 = Chester 2.
+`ld R 47` = No.48 (page 6, row 7: **the next save, No.49, is on page 7 row 0**: `R*3` in the save list before `sv R 0`).
+No.48 is at the `S_5303` monument (map 193): exit 2 → 197. Gear: Battle Saber Lv1, Battle Shield, Battle Armor Lv2, Stone
+Shoes; Adol Lv 40, HP 293, STR 226; Illusion Mirror x2, Amulet x3. No monument inside the tower: the leg is the whole climb.
 **Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
 
-**Zirduros needs the Battle Saber [RD, not filed].** Actor kind 79 (M750), HP 3300 = `f32(ADDR+0xd8)`, STR 218
-(`+0xe4`), DEF 210 (`+0xe8`), element resist `+0xf4`..`+0x100` = 0, -0.2, 0.1, 0.25. Adol's damage (`ydmg_roll`):
-`s^0.66 * (s - 0.98 def + 10 + atk_add) / 22.92`, at least 1. With the Broad Sword (STR 192) that is **1 a hit**; a
-Saber at about STR 220 gives about 37. Guard (`hurt_actor`, kind 79): a hit from within ±114° of its facing
-(`f32(ADDR+0x42c)`) does nothing: stand behind, `cos(atan2(pz - bz, px - bx) - yaw) < -0.6`. Intro: enter from 193,
-walk north to z 5; it takes 34 HP. From behind: sword -12 in ten strings, Ignis -2, Ventus / Terra / charged 0.
+**Clock Tower, begun [RD, not filed].** `S_5400` (197): `rd go 23 17.5`, Z, `pk R 1` (the key), walk (23, 23) → 198.
+`S_5401` (198) is a side-on shaft at z ~9 (`rd map` and `--side` are of little use; `gom R` in ysf.sh lists the live
+platforms: buckets move, gears turn; `rd look` for a picture). Exit 1 → 199 at (-6, y 48); ledges at y 8 / 12 / 20 / 28 / 36 /
+48; Ruby chest (-14, y 20); torch (22, y 17) to be lit with Ignis (guide). Got: clear the floor (`rd fight --radius 45 --dy
+3`), then by search: bucket (-10, y 4..8) → lower cog (y 8) → upper cog (y 12, 64 HP to its spikes). Run `r38`, checkpoint
+`cog2` (HP 199) stands there; next: the y 12 ledge x 8..20. Guide: GameFAQs 61642 `?page=2` (torches, weighted platforms:
+the four buckets x 6..18 y 46..50; four statues, one a room `S_5401`..`S_5404`).
 
-**Battle Saber = `S_5300` box001 (37, -56, 4), not taken.** The room has 4 plants (M400) and two ways in looked at:
-- from the lower room (`S_5300`'s own floor, south of it): no. A wall at z -11.175 (x 35..43) stops jumps, glides and
-  charged glides at any height reached (to y -49);
-- through its exit 2 = `S_5301`'s exit 1 at (-4, y 8..18, 20), the walkway `x -8..17, z 19..22` at y 8. From the floor
-  (y 0) a double jump rises 5.6: not enough. Untried (lead): climb `S_5302`'s platforms (z 3..10) to y 12, its exit 1
-  → `S_5301` (78, 12, 20), then glide west over the y 10 platforms (z 20) to the column (x 14..17) or the walkway.
+**Battle Saber [RD leg-36]** = `S_5300` box001 (x 37, y -56, z 4), reached only through `S_5301`'s upper way. From the
+`S_5303` monument: exit 0 → `S_5302`; `2`, then `gs R x z y` (ysf.sh) along (31,4,-8) (41,4,-4) (41,8,-2) (37.5,8,2)
+(45,8,4) (53,4,6) (57,8,10) (50,8,12), `gl R 33 8`, (21,7.5,14) (17,4,16); then from (16.5, z 3): `C*175 {DL|C|X}*14
+{L|C}*10 {L}*40 {L|C}*3 {L}*90` enters exit 1 → `S_5301` (78, y 12, 20). West along z 20.5: glide the gap x 65..56
+(`gl R 50 20.6`; kill the M410s first: they knock him off), one search `px < 13 and py ~ 9.1` across the sinking platforms,
+walk to exit 1 → `S_5300` (54, -52, 6); walk to the chest. The `fight` helper with the Saber kills the M490s in seconds.
+
+**Zirduros [RD leg-37, beaten at Lv 38].** `S_5399` = map 196: from 193 walk north to z 5 (intro, 34 HP). Actor kind 79 (M750),
+HP 3300 = `f32(ADDR+0xd8)`, STR 218, DEF 210; a hit from within ±114° of its facing (`f32(ADDR+0x42c)`) does nothing. Sword
+from behind: `zir R 0xADDR 8 150 25` (ysf.sh) over and over, `zir R 0xADDR 32 80 30` when nothing is found: ~25 stretches,
+~3200 frames, 175 HP lost; the boost helps. Ventus / Terra / charged do nothing, Ignis -2.
 
 **Organ [RD leg-35].** `S_5200` = map 189, three examine points on the upper floor (y 4), each one Z and Yes: cross at
 (-2.4, 38.7), pipe at (3.4, 39); the organ seat itself (0, 39) says nothing. The stairs are behind the panel under the
@@ -121,10 +130,10 @@ platform: exit 0 is taken by walking from (3, 29) on the ground floor to (3, 33)
 (`cross`, no damage) → 164 (`wps` over `rd go R exit 1 --plan`, 16 HP) → 168 (`S_5008`) → 202 (`S_5500`) → 189. From
 `S_5111`, `S_5109` eastward to west is a poor way (the floors drop under a search).
 
-**Dungeon [RD leg-35].** 190 `S_5300`: a stair shaft, out by exit 1 (bottom) to 191; M490 (493 HP) ~1000 EXP, M410
+**Dungeon [RD leg-35].** 190 `S_5300`: a stair shaft, out by exit 1 (bottom) to 191; M490 (493 HP) ~1000 EXP (leg-36: no way from its stairs to the chest), M410
 ~355, M390 0; `kl` kills them without damage. 191 `S_5301`: exit 2 of 191 (80..84, y 0, 20) → 192 (0, 0, 0); exit 3
 (y -12) → 192's floor -12. 192 `S_5302`: from its (0, 0, 0) the floor steps down east to exit 3 → 193; from the east
-floor there is no way back up to (0, 0), only west along y -12 (exit 2) into 191's bottom. M400 372 HP, M410, M490.
+floor the way back up is over the platforms at z 3..10 (leg-36, above); walking, only west along y -12 (exit 2) into 191. M400 372 HP, M410, M490.
 `rd go` walks into them until dead: use `wps` over `--plan`'s points (they are x,z,y) with a small LOSS.
 
 **West wing [RD leg-33, 34].**
@@ -165,8 +174,9 @@ Mirror used in the room, none); at (-0.2, -17.2, y 48) a gap: `rd search` with d
 Alice (C630, talk from (11.6, 2.2)) gives the Ivory Key; Elizabetha, Christof talk. No Topaz seen on the way.
 Cynthia: Katol Elixir 10000 G = +3 max HP.
 
-**Tool faults [leg-31, 32].** `rd search` ended the session twice, `exception c0000005 at eip 7ba7a414 (write 0)`,
-`esi 00917024 ebx 0000000c` (map 174, map 166); the run is unchanged and the same search worked on the next call.
+**Tool faults [leg-31, 32, 36, 38].** `rd search` ended the session, `exception c0000005 at eip 7ba7a414 (write 0)`,
+`esi 00917024 ebx 0000000c` (map 174, 166; map 192 and 198 with `esi 00958024`, frames 6863 / 6850); the run is unchanged and the
+same search worked on the next call. Logs: `$DIORAMA_EPHE/rd-crashes/`.
 `rd look` replays the whole movie: ~180 s at 40 k frames. `tools/job stop` of a helper leaves the `rd search` it started
 running; it applies its path (`rd wait ID` from the busy message).
 

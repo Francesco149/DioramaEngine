@@ -84,7 +84,7 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - [RD leg-34] Normal 2925 HP, map 188. Beaten at Lv 34, DEF 201, without damage (search turns: README Handover).
 
 ## 11 Zirduros `S_5399`
-- [RD] guards a 228° front arc on Normal (only hits from behind land); DEF 210: the Broad Sword at Lv 37 does 1 a hit, so take the Battle Saber first (`README.md` Handover).
+- [RD] guards a 228° front arc on Normal (only hits from behind land); DEF 210: the Broad Sword at Lv 37 does 1 a hit, so take the Battle Saber first. Beaten at Lv 38 by sword from behind, never the tail by name (`README.md` Handover).
 - Only the **tail** takes damage. Double jump over him → down-thrust tail → wind; or charged Terra tackle the tail.
 - Machine gun: rotate with him. Missiles: run; mines: keep away. Laser: stay behind.
 

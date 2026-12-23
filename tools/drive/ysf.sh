@@ -340,3 +340,46 @@ wps() {
         echo "$out" | grep -q 'goal holds' || break
     done
 }
+# gom R : the room's live GoMeshes, one a line: address, model, x y z (moving platforms, cogs, buckets)
+gom() {
+    local r=$1 n i a base
+    base=$(./rd eval $r "u32(0x58eb40+12*0x24+8)" | tail -1 | sed 's/.*= //;s/ .*//')
+    n=$(./rd eval $r "u32(0x58eb40+12*0x24+0xc)" | tail -1 | sed 's/.*= //;s/ .*//')
+    local ex=()
+    for ((i = 0; i < n; i++)); do ex+=("u32($base+4*$i)"); done
+    for a in $(./rd eval $r "${ex[@]}" | grep -oE '= [0-9]+ ' | grep -oE '[0-9]+'); do
+        echo "$a $(./rd eval $r "str($a+0x20c)" "f32($a+0x190)" "f32($a+0x194)" "f32($a+0x198)" | sed 's/.*= //;s/ *(0x.*//' | tr '\n' ' ')"
+    done
+}
+# gs R X Z Y [T [LOSS]]: onto the platform at (X, Z) with its top at Y, standing 24 idle frames later (double jumps, the Ventus
+# whirl; PYMIN = never below this height)
+gs() {
+    local r=$1 x=$2 z=$3 y=$4 h m d a
+    m=$(mapof $r); h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+    a=()
+    for d in L R U D UL UR DL DR; do a+=("$d*8" "{$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*4 {$d|C}*3 $d*30" "{X}*12 .*4 {X}*12 $d*24"); done
+    timeout 200 ./rd search $r --goal "map == $m and hypot(px - ($x), pz - ($z)) < ${TOL:-2.0} and abs(py - ($y) - 1.075) < 0.4" \
+        --avoid "hp < $((h - ${6:-40} > 1 ? h - ${6:-40} : 1)) or map != $m or py < ${PYMIN:--99}" --cell "(px // 1.5, pz // 1.5, py // 2, mp // 900)" \
+        --score "-(hypot(px - ($x), pz - ($z)) + abs(py - ($y) - 1.075) * 2)" --settle 24 --time-limit ${5:-90} --shorten-time 4 \
+        --apply-best --actions "${a[@]}" ".*30" 2>&1 | grep -E "found:|PENDING|bad expression" | cut -c1-90
+    ./rd eval $r map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp (target $x $z $y)"
+}
+# zir R ADDR [LOSS [CHUNK [S]]]: one search stretch on a boss that only takes hits from behind (Zirduros, kind 79: its facing
+# f32(ADDR+0x42c)): boss hp -CHUNK losing at most LOSS; V boost among the actions
+zir() {
+    local r=$1 A=$2 loss=${3:-30} chunk=${4:-150} b h B bx bz Y P Q BH
+    B="f32($A+0xd8)"; bx="f32($A+0x50)"; bz="f32($A+0x58)"; Y="f32($A+0x42c)"
+    P="pad($bx - px, pz - $bz)"
+    Q="pad($bx - 3.5 * cos($Y) - px, pz - ($bz - 3.5 * sin($Y)))"
+    BH="(cos(atan2(pz - $bz, px - $bx) - $Y) < -0.6)"
+    b=$(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')
+    ./rd search $r --goal "$B <= $((${b%.*} > chunk ? ${b%.*} - chunk : 0))" \
+        --avoid "hp < $((${h%.*} > loss ? ${h%.*} - loss : 1)) or map != $(mapof $r)" \
+        --cell "(px // 2, pz // 2, py // 2, $B // 40, frame // 45, $BH)" --score "-$B + 3 * hp + 30 * $BH" \
+        --settle 16 --apply-best --time-limit ${5:-60} --shorten-time 6 \
+        --actions "{$Q}*10" "{$Q}*20" "{$P}*4 (Z .*3)x6" "{$Q}*8 {$P}*2 (Z .*3)x5" "(Z .*3)x6" \
+            "{$P|X}*12 .*2 {$P|X}*12 {$P}*8 (Z .*3)x3" "{$P|X}*12 {$P}*8 (Z .*3)x5" "{$Q|X}*12 .*2 {$Q|X}*12 {$Q}*16" \
+            "{X}*12 .*2 {$P|X}*12 {$P}*14 (Z .*3)x4" "L*10" "R*10" "U*10" "D*10" ".*16" "V*3 .*3 {$P}*4 (Z .*3)x8" 2>&1 \
+        | grep -E "found:|best score|PENDING|applied NOTHING|rror" | cut -c1-90
+    echo "boss $b -> $(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')"
+}
