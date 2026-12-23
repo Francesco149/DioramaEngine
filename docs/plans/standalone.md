@@ -224,10 +224,11 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
 - ☑ **Platform with no DLL** (`ports/platform.json`): start-up and `platform_ach_get` shared (`src/gplatform.c`), 17 achievement functions + Galaxy's listeners in
   `src/ysf/platform.c`: back at the first test, both flags 0. Steam's side = PORT-DEBT(platform-glue). The leaderboards 0x506340 .. 0x506710 have no
   row: they dereference 0x595340, which only Steam makes.
-- ☐ **Left**, by who: app_main 0x4086c0 / WinMain 0x4089f0, the projectile 0x4f7fd0, boss5, boss7 (being ported); **the `__xc` initializers** (0x54eda0, 0x54f5e0,
-  0x54ea90, 0x54ffc0, 0x550190 / 1e0 / 230 …: twins in `src/gminit.c`) and element constructors they hand the vector iterator (0x401180); **the atexit
-  teardowns** (0x504560, 0x5502b0 .. 0x550470, 0x550570 / 580, 0x550610, 0x550700 / 710 / 720: `src/gteardown.c`); GoXx's banner 0x500d60, spin 0x501560,
-  image 0x500c80; SSTP's send 0x507190; the error paths (`_CxxThrowException` 0x5337db: app_main's catch; string / vector too long 0x50ccf0, 0x52ef07, 0x52ef3f).
+- ☑ **Start-up and the rest of the game's own** (2026-12-23): `__xc` initializers + atexit teardowns (`ports/statics.json`, ac9e854), WinMain 0x4089f0 /
+  app_main 0x4086c0 (`ysf/appmain.c`, 826bbc2), the projectile 0x4f7fd0 + GoXx's banner / spin / image (b512935), boss5 (4a1648b), boss7 (aa6b63a), SSTP's
+  send 0x507190 (ae5a3d2).
+- ☐ **Left**: the throws of string / vector too long and out of range (0x50ccf0, 0x52ef07, 0x52ef3f …: `docs/ysf-port/not-ours.md`); standalone runs past
+  WinMain (under way in another worktree, 2026-12-23; no result recorded here since ac9e854, where every play stopped at WinMain).
 - ☐ The gate: `corpus --check --standalone` with a record of its own (Ys VI's `tools/ci/standalone_gate.json` keeps its meaning: `standalone_record` must
   refuse `DE_ED=ysf` until then), `prove_no_retail_code.py` for the second exe.
 - Traps: the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);

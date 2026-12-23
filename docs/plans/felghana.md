@@ -22,12 +22,12 @@ Why this game and why here: `docs/findings/engine-overlap.md`. Tag everywhere: *
 
 ## Steps
 
-| | deliverable | accepted when |
-|---|---|---|
-| F0 | rhost runs Felghana: boot → logo → title, headless — **done 2026-12-22** (`docs/findings/ysf-boot.md`) | `farm.py scen --ed ysf boot --repeat 3`: one semantic hash |
-| F1 | the port bench: registry, generic shadow / replace, gates | one module of byte-identical twins: shadow 0 divergences, replaced run = pure |
-| F2 | names: the Ys VI knowledge pack carried over through the crosswalk | IDA export re-made with names as leads |
-| F3 | `rd` for Felghana, first scenarios: new game → town → first field, menus, a save | `corpus --check` green |
-| F4 | shared modules, in the crosswalk's order (runtime library first, then exact twins, then near twins) | hybrid = pure on the corpus |
-| F5 | Felghana's own modules, in the order the corpus reaches them | the same |
-| F6 | the campaign to its ending, by agents; the standalone; the proof | as Ys VI |
+| | deliverable | accepted when | state 2026-12-23 |
+|---|---|---|---|
+| F0 | rhost runs Felghana: boot → logo → title, headless (`docs/findings/ysf-boot.md`) | `farm.py scen --ed ysf boot --repeat 3`: one semantic hash | done 2026-12-22 |
+| F1 | the port bench: registry, generic shadow / replace, gates | one module of byte-identical twins: shadow 0 divergences, replaced run = pure | done |
+| F2 | names: the Ys VI knowledge pack carried over through the crosswalk | IDA export re-made with names as leads | not re-checked |
+| F3 | `rd` for Felghana, first scenarios: new game → town → first field, menus, a save | `corpus --check` green | done |
+| F4 | shared modules, in the crosswalk's order (runtime library first, then exact twins, then near twins) | hybrid = pure on the corpus | done, SSTP's send included (ae5a3d2); what has no port and why: `docs/ysf-port/not-ours.md` |
+| F5 | Felghana's own modules, in the order the corpus reaches them | the same | done: 2021 of 2103 game functions, 98.45 % of bytes (`docs/port-ledger-ysf.md`); hybrid SAME on all 51 plays filed then (8dd0901) |
+| F6 | the campaign to its ending, by agents; the standalone; the proof | as Ys VI | under way: story at leg-31 (Death Faleon beaten); standalone in another worktree (`standalone.md` §Felghana); gate record and proof not started |

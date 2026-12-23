@@ -3,6 +3,18 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-23 — Felghana: the rest of the functions, the standalone's start, legs 29 .. 31
+
+- Bosses: the fifth (4a1648b, f470ebf) and seventh (aa6b63a, c18ffe0) whole; the fourth earlier (33d0a75, 3586d7d).
+- Effects: xx1 whole (c1dddb8), the projectile's 40 behaviours, ripples, banner (b512935, b45ae73), the view shake (fde0165). Enemies: states 64, 67 .. 70,
+  all 84 shadowed (977b576, b7aa851, 705b581).
+- Start-up and library: 166 CRT functions by Ys VI's ports (4de9898), the platform without its DLLs (f04e052), 153 rows of static objects (ac9e854),
+  WinMain / app_main (826bbc2), 43 gates → direct binds, SSTP's send (ae5a3d2).
+- Proof of the unplayed: `blocks.py`, `consts.py`, `twindiff.py` (aa1e27d); second reading, three errors where no play goes (8dd0901).
+- Plays: leg-29 (72b9493), leg-30 (96cffe1), leg-31: Death Faleon beaten, save No.42 (7a5c196). `ysf.sh` helpers (3499957, f360dc1, 8bf6147).
+- Docs: what of the exe is not ours (aadc580); the porting manual split (`docs/ysf-port/`).
+- F4, F5 done: 2021 / 2103 game functions cited (98.45 % of bytes).
+
 ## 2026-12-23 — altered calls on Felghana's fresh port: the walk (`docs/findings/unrun-blocks.md`)
 
 - Every constant a field, a bit field or an entry register is compared with is tried first, each under the state that reaches the comparison; 3 times faster
