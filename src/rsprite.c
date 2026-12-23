@@ -81,7 +81,7 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
     return ftol(s);
 }
 
-/* FUN_004d74d0 / YSF_00513440 (a float; never `cover`) / FUN_004d74f0 */
+/* FUN_004d74d0 / YSF_00513440 (never `cover`) / FUN_004d74f0 */
 double rs_fit_x(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 0, mode, cover); }
 double rs_fit_y(double v, int32_t mode, uint8_t cover) { return rs_fit(v, 1, mode, cover); }
 

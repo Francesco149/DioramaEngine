@@ -20,7 +20,7 @@
   "make_dirs": {"va": "0x512da0", "args": ["s0"]},
   "rd_aspect": {"va": "0x5130b0", "args": []},
   "rs_fit": {"va": "0x5131d0", "args": ["s0", "ecx", "esi"], "call": "rs_fit(Y_ARG(double, &f->a[0]), (int32_t)f->in.ecx, (int32_t)f->in.esi, 0)", "nstk": 2},
-  "rs_fit_x": {"va": "0x513440", "args": ["s0", "esi"], "call": "rs_fit_x(Y_ARG(float, &f->a[0]), (int32_t)f->in.esi, 0)"},
+  "rs_fit_x": {"va": "0x513440", "args": ["esi"], "nstk": 2, "call": "rs_fit_x(Y_ARG(double, &f->a[0]), (int32_t)f->in.esi, 0)"},
   "rd_reset": {"va": "0x513fd0", "args": [], "call": "rd_reset(*(const uint8_t *)0x5b67c4)"},
   "dc_groups_free": {"va": "0x514390", "args": ["ecx"]},
   "roaming_app_data": {"va": "0x5281f0", "args": ["eax"]},
