@@ -4,6 +4,9 @@
  "needs": ["gmovie", "gshadow", "gfile", "rflush"],
  "headers": ["gshadow.h", "gshot.h", "gmovie.h", "gfile.h", "ysf/ggfx.h"],
  "functions": {
+  "yboss4_lost": {"va": "0x4957a0", "args": ["esi"]},
+  "yboss3_lost": {"va": "0x487050", "args": ["esi"]},
+  "yboss2_lost": {"va": "0x4809f0", "args": ["esi"]},
   "ytrails_load": {"va": "0x415310", "args": []},
   "ytex_rehook": {"va": "0x4153e0", "args": []},
   "ytex_lost": {"va": "0x415690", "args": []},
@@ -22,6 +25,9 @@
   "g_yggfx_calls.mk_xx": "port:mirror_target",
   "g_gshadow_calls.mesh": "port:mesh_decal",
   "g_yggfx_calls.lost1": "port:ycom_pair_free",
+  "g_yggfx_calls.lost4": "own",
+  "g_yggfx_calls.lost3": "own",
+  "g_yggfx_calls.lost2": "own",
   "g_yggfx.trails": "0x55a2ec",
   "g_yggfx.items": "0x5c8810",
   "g_yggfx.list_img": "0x55aaa4",
@@ -61,9 +67,6 @@
  "gates": {
   "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]},
   "g_yggfx_calls.mk_boss7": {"site": "0x4155c3", "in": "0x4153e0", "off": "0xc", "to": "0x4a7400", "args": ["edi"]},
-  "g_yggfx_calls.lost2": {"site": "0x4156bc", "in": "0x415690", "off": "0x8", "to": "0x4809f0", "args": ["esi"]},
-  "g_yggfx_calls.lost3": {"site": "0x4156cd", "in": "0x415690", "off": "0x8", "to": "0x487050", "args": ["esi"]},
-  "g_yggfx_calls.lost4": {"site": "0x4156dd", "in": "0x415690", "off": "0x8", "to": "0x4957a0", "args": ["esi"]},
   "g_yggfx_calls.lost5": {"site": "0x4156ee", "in": "0x415690", "off": "0x8", "to": "0x49eab0", "args": ["esi"]},
   "g_yggfx_calls.lost7": {"site": "0x4156ff", "in": "0x415690", "off": "0x8", "to": "0x4a74a0", "args": ["esi"]},
   "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]}

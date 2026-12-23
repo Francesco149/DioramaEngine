@@ -61,6 +61,17 @@ static void drop(void **p)
     *p = NULL;
 }
 
+/* a boss's mirror target (texture, then surface: the higher slot first) */
+static void lost(void *o, uint32_t off)
+{
+    void **p = (void **)(void *)((uint8_t *)o + off);
+    drop(&p[1]);
+    drop(&p[0]);
+}
+void yboss2_lost(void *o) { lost(o, 0x4500); }
+void yboss3_lost(void *o) { lost(o, 0x10f0); }
+void yboss4_lost(void *o) { lost(o, 0xc30); }
+
 /* FUN_00430370 / YSF_00415690: the pools built — the bosses' and the mirror effects' targets released before a reset */
 void ytex_lost(void)
 {
@@ -68,9 +79,9 @@ void ytex_lost(void)
     void *b;
     if (!*g_yggfx.built) return;
     if ((b = g_gobj.pool[GP_BOSS1].live[0])) c->lost1(b);
-    if ((b = g_gobj.pool[GP_BOSS2].live[0])) c->lost2(b);
-    if ((b = g_gobj.pool[GP_BOSS3].live[0])) c->lost3(b);
-    if ((b = g_gobj.pool[GP_BOSS4].live[0])) c->lost4(b);
+    if ((b = g_gobj.pool[GP_BOSS2].live[0])) yboss2_lost(b);
+    if ((b = g_gobj.pool[GP_BOSS3].live[0])) yboss3_lost(b);
+    if ((b = g_gobj.pool[GP_BOSS4].live[0])) yboss4_lost(b);
     if ((b = g_gobj.pool[GP_BOSS5].live[0])) c->lost5(b);
     if ((b = g_gobj.pool[GP_BOSS7].live[0])) c->lost7(b);
     if ((b = g_gobj.pool[GP_BOSS8].live[0])) c->lost8(b);

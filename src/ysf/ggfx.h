@@ -36,6 +36,9 @@ typedef struct yggfx_calls {
     void (*lost8)(void *o);                                 /* 0x41570f → 0x4b1360 */
 } yggfx_calls;
 extern yggfx_calls g_yggfx_calls;
+void yboss2_lost(void *o);                /* YSF_004809f0 */
+void yboss3_lost(void *o);                /* YSF_00487050 */
+void yboss4_lost(void *o);                /* YSF_004957a0 */
 
 void ytrails_load(void);                                    /* YSF_00415310 */
 void ytex_rehook(void);                                     /* YSF_004153e0 */
