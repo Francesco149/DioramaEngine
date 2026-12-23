@@ -52,6 +52,10 @@
   "sky_new": {"va": "0x4be5b0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ycmd_calls.free_pl2": "port:ypl_auras2",
+  "g_ycmd_calls.free_pl1": "port:ypl_auras",
+  "g_ycmd_calls.lock_pl": "port:ypl_auras2_off",
+  "g_ycmd_calls.auras_off": "port:ypl_auras_off",
   "g_ycmd_calls.kind_pre": "port:yact_preload",
   "g_ycmd.busy": "0x5948a0",
   "g_ycmd.busy_on": "0x5c56f0",
@@ -75,10 +79,6 @@
   "g_ycmd.v2_names": "0x558b48"
  },
  "gates": {
-  "g_ycmd_calls.auras_off": {"site": "0x4ba3bd", "in": "0x4ba300", "off": "0x14", "to": "0x433d40", "args": []},
-  "g_ycmd_calls.lock_pl": {"site": "0x4ba3c2", "in": "0x4ba300", "off": "0x14", "to": "0x433dd0", "args": []},
-  "g_ycmd_calls.free_pl1": {"site": "0x4ba41e", "in": "0x4ba3f0", "off": "0x0", "to": "0x433e60", "args": []},
-  "g_ycmd_calls.free_pl2": {"site": "0x4ba423", "in": "0x4ba3f0", "off": "0x0", "to": "0x434440", "args": []},
   "g_ycmd_calls.xx_held": {"site": "0x4bb3a6", "in": "0x4bb210", "off": "16:0xb4", "to": "0x4eb340", "args": ["s0", "s1"]},
   "g_ycmd_calls.img_fmt": {"site": "0x4bc084", "in": "0x4bc050", "off": "0x118", "to": "0x4eb750", "args": ["edi"]},
   "g_ycmd_calls.sub9_setup": {"site": "0x4bc1a7", "in": "0x4bc130", "off": "0x28", "to": "0x4ed060", "args": ["eax", "ecx"]},

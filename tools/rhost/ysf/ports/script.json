@@ -10,6 +10,10 @@
   "yscript_run": {"va": "0x4b63c0", "args": ["s0"], "pops": 4, "no_shadow": "it opens windows (gdi_real), loads maps and music: the hybrid proves it", "call": "({ uint16_t cw; yscript_run((gscr *)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"}
  },
  "binds": {
+  "g_ysvm_calls.lock_pl": "port:ypl_auras2_off",
+  "g_ysvm_calls.auras_off": "port:ypl_auras_off",
+  "g_ysvm_calls.free_pl2": "port:ypl_auras2",
+  "g_ysvm_calls.free_pl1": "port:ypl_auras",
   "g_ysvm.vt_script": "0x55d304",
   "g_ysvm.vt_base": "0x55a91c",
   "g_ysvm.paused": "0x59373b",
@@ -88,10 +92,6 @@
   "g_ysvm_calls.xx_283": {"site": "0x4b93e0", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4efb20", "args": ["eax", "ecx"]},
   "g_ysvm_calls.xx_293": {"site": "0x4b95a2", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4f15f0", "args": ["eax", "ecx"]},
   "g_ysvm_calls.xx_298": {"site": "0x4b97cd", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4f2180", "args": ["eax", "edx", "s0", "s1", "s2"]},
-  "g_ysvm_calls.free_pl1": {"site": "0x4b8d5e", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x433e60", "args": []},
-  "g_ysvm_calls.free_pl2": {"site": "0x4b8d63", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x434440", "args": []},
-  "g_ysvm_calls.auras_off": {"site": "0x4b8d6d", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x433d40", "args": []},
-  "g_ysvm_calls.lock_pl": {"site": "0x4b8d72", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x433dd0", "args": []},
   "g_ysvm_calls.items1": {"site": "0x4b8e1f", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},
   "g_ysvm_calls.items2": {"site": "0x4b8f0d", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},
   "g_ysvm_calls.items3": {"site": "0x4b91da", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},

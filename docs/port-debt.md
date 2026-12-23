@@ -19,7 +19,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `se-translator` | stub | `0x4074a0` | src/app.c:248 | structured-exception → C++ translation + crash report | app.c's shell only (see se-translator-port) |
 | b | `crt-plain-defaults` | scaffold | `0x52b47c` | src/crt_core.c:71 | the plain build has no retail image: image_base / the initializer tables / rterrs / | plain build scaffold (rhost binds the image's tables) |
 | b | `crt-locale-defaults` | scaffold | `0x56cd40` | src/crt_locale.c:42 | the plain port build — the defaults only give the refs valid storage; the "C" tables | plain build scaffold (rhost: retail's "C" tables) |
-| b | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:29 | a tint past 3 makes retail read the .rdata after its 4-entry table (the | rhost / product read the table at its VA (= retail's overread); the plain build's table is 0 past 3 |
+| b | `actor-tint-range` | simplified | `0x452f47` | src/gactdraw.c:36 | a tint past 3 makes retail read the .rdata after its 4-entry table (the | rhost / product read the table at its VA (= retail's overread); the plain build's table is 0 past 3 |
 | b | `gaudmgr-lock` | stub | `0x52a840` | src/gaudmgr.c:52 | the CRT initializer 0x529d80's InitializeCriticalSection; its atexit | plain build: atexit not registered (rhost / product: gteardown.c, hooked) |
 | b | `rc-calls` | stub | `0x4e7ff0` | src/gcache.c:48 | the model loader (0x4e7ff0 / 0x4e7fc0), the path helper 0x4c3c90 and the image | plain build: gcache.c's model / image stubs (rhost binds the ported loaders; survey: no gate left) |
 | b | `gdamage-calls` | stub | `0x42a260` | src/gdamage.c:48 | a particle's hit start (0x42a260) is not ported — the port's own build starts | plain build (rhost: gmisc2.c particle_hit_start, hooked) |
@@ -27,13 +27,13 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
 | b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:180 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
-| b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:333 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
-| b | `gload-calls` | stub | `0x4d54f0` | src/gload.c:42 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the | plain build (rhost: hooked ports) |
-| b | `mapload-calls` | stub | `0x498350` | src/gload.c:55 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |
+| b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:336 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
+| b | `gload-calls` | stub | `0x4d54f0` | src/gload.c:43 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the | plain build (rhost: hooked ports) |
+| b | `mapload-calls` | stub | `0x498350` | src/gload.c:56 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |
 | b | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:14 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's | plain build (rhost: gquitdev.c, hooked) |
 | b | `static-teardown` | stub | `0x529ed0` | src/gminit.c:476 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) | plain build (rhost: gteardown.c, hooked) |
 | b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:54 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
-| b | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:57 | the message's text object (0x4df590: its texture and DC) is not created — the | plain build (rhost: the text object's port, hooked) |
+| b | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:63 | the message's text object (0x4df590: its texture and DC) is not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `mi-calls` | stub | `0x4de640` | src/gmitem.c:27 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own | plain build (rhost: gcache.c, hooked) |
 | b | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1250 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records | plain build lacks the .rdata/.data transcriptions (rhost reads retail's) |
 | b | `ml-calls` | stub | `0x43c3d0` | src/gmlist.c:1267 | the save files (0x43ca80 load, 0x43c3d0 save, 0x43c2c0 delete) and the texture cache (0x4de640 / 0x4dc450) are not ported — the port's own build does nothing there | plain build (rhost: gsave.c / gcache.c, hooked) |
@@ -44,15 +44,15 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `scr-obj-calls` | stub | `0x4de640` | src/gscr_obj.c:46 | an image's texture (0x4de640: the loader 0x4dccd0) is not loaded — the port's | plain build (rhost: gcache.c, hooked) |
 | b | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:49 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | plain build: no_boss defaults (rhost / product bind the ported constructors / set-ups: gboss1..5, gboss7s / gboss8s 0x482bd0 0x48b0f0 0x482310 0x487e70, the command queue 0x48d520 — 2026-11-29 finale) |
 | b | `scr-sys-calls` | stub | `0x43dcb0` | src/gscr_sys.c:31 | the map change's start (0x43dcb0: the next map, Steam's rich presence) is not | plain build (rhost: hooked) |
-| b | `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:12 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and | plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked) |
-| b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:42 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
+| b | `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:13 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and | plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked) |
+| b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:45 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:28 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its | plain build (rhost: hooked ports) |
 | b | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:48 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers | plain build (rhost: gcache.c, hooked) |
 | b | `tables-calls` | stub | `0x440c00` | src/gtables.c:65 | the scenario data 0x440c00, the scene list 0x4418f0, the BGM table 0x443390, the | plain build (rhost: hooked ports) |
 | b | `demo-calls` | stub | `0x4f87fa` | src/gwnddemo.c:61 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to | plain build (rhost: hooked ports) |
-| b | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:19 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, | plain build (rhost: gmisc2.c dialog_pick, hooked) |
-| b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:24 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
+| b | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:34 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, | plain build (rhost: gmisc2.c dialog_pick, hooked) |
+| b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:27 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
 | b | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:31 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not | plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only) |
 | b | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:50 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file | plain build (rhost: hooked ports) |
 | b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:100 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
@@ -85,9 +85,9 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `gini-calls` | stub | `0x4093b0` | src/ginifile.c:27 | string::erase (self-assignment only) and the C++ throws are not ported — the | string::erase on a self-assignment and the CIniFile throws: only a malformed ini (hand-edited) — no shipped / tool-written ini reaches it |
 | c | `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:856 | retail's 1 KB stack buffer is unchecked (a longer line overruns | an ini line over 1 KB (hand-edited): retail overruns its frame |
 | c | `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:986 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the | a trailing '\' with escapes in an ini string (hand-edited): retail reads frame padding |
-| c | `diff-mul-range` | simplified | `0x440760` | src/gload.c:140 | a difficulty past 2 makes retail read the floats after the | difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway) |
-| c | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:255 | retail's EH frame frees a window's slot if its constructor throws; the | a window's constructor throwing (none does) |
-| c | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:334 | an unknown music throws RuntimeError in retail; the port | an unknown music id: never with the game's data |
+| c | `diff-mul-range` | simplified | `0x440760` | src/gload.c:141 | a difficulty past 2 makes retail read the floats after the | difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway) |
+| c | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:258 | retail's EH frame frees a window's slot if its constructor throws; the | a window's constructor throwing (none does) |
+| c | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:337 | an unknown music throws RuntimeError in retail; the port | an unknown music id: never with the game's data |
 | c | `profile-legacy` | stub | `0x4f1100` | src/gpath.c:10 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) | NT 4 / 5 and Win9x profile paths: the product needs NT 6+ |
 | c | `platform-galaxy-eh` | simplified | `0x408395` | src/gplatform.c:69 | Galaxy's two calls run in try blocks (the init's catch clears | Galaxy.dll present only: the product hides it (decision: not worth porting while hidden) |
 | c | `platform-glue` | stub | `0x4c1510` | src/gplatform.c:7 | the platform-present paths' glue (the stats object 0x4c1510, the achievements | steam_api.dll / Galaxy.dll present only: the product hides both (decision: not worth porting while hidden) |

@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1233 game functions / 420,211 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (34.46% of bytes); + 0 library functions; 1231 with a row.
+**1262 game functions / 450,063 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (36.91% of bytes); + 0 library functions; 1260 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -491,6 +491,34 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x431540` | `sweep_init_431540` | 180 | game | `mesh`: `sweep_init` | src/gactmove.c |
 | `0x431600` | `sub_431600` | 2880 | game | `acttick`: `act_push` | src/gactpush.c |
 | `0x432140` | `hit_start_432140` | 223 | game | `damage`: `hit_start` | src/ghit.c |
+| `0x432220` | `sub_432220` | 1027 | game | `player`: `yactor_die1` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x432630` | `state1_of_42E310_432630` | 174 | game | `player`: `yactor_state1` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x4326e0` | `act_hover_4326E0` | 229 | game | `player`: `act_hover` | src/gactidle.c |
+| `0x4327d0` | `act_idle_4327D0` | 85 | game | `player`: `act_idle` | src/gactidle.c |
+| `0x432830` | `act_motion_432830` | 3068 | game | `player`: `act_motion` | src/gactidle.c |
+| `0x433440` | `act_wander_433440` | 418 | game | `player`: `act_wander` | src/gactidle.c |
+| `0x4335f0` | `sub_4335F0` | 1155 | game | `player`: `pl_talk` | src/gplstate.c |
+| `0x433a90` | `sub_433A90` | 647 | game | `player`: `ypl_revive_item` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x433d20` | `status_cure_433D20` | 31 | game | `player`: `ypl_boosts_end` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x433d40` | `pl_auras_off_433D40` | 139 | game | `player`: `ypl_auras_off` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x433dd0` | `sub_433DD0` | 139 | game | `player`: `ypl_auras2_off` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x433e60` | `sub_433E60` | 1499 | game | `player`: `ypl_auras` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x434440` | `sub_434440` | 1150 | game | `player`: `ypl_auras2` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x4348c0` | `sub_4348C0` | 1194 | game | `player`: `ypl_status` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x434d70` | `sub_434D70` | 412 | game | `player`: `ypl_boost_tick` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x434f10` | `sub_434F10` | 1732 | game | `player`: `ypl_status_add` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x4355e0` | `sub_4355E0` | 1534 | game | `player`: `ypl_boost_add` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x435be0` | `sub_435BE0` | 326 | game | `player`: `ymot_locus` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x435d30` | `act_near_ground_435D30` | 235 | game | `player`: `act_near_ground` | src/gactidle.c |
+| `0x435e20` | `pl_skin_435E20` | 83 | game | `player`: `ypl_skin` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x435e80` | `sub_435E80` | 7578 | game | `player`: `ypl_state` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x437c40` | `pl_sword_pick_437C40` | 267 | game | `player`: `ypl_sword_pick` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x437d50` | `sub_437D50` | 607 | game | `player`: `ypl_gauge_add` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x437fb0` | `sub_437FB0` | 1351 | game | `player`: `ypl_magic` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x438500` | `sub_438500` | 51 | game | `player`: `ypl_magic_kind` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x438600` | `sub_438600` | 41 | game | `player`: `ypl_magic_lv` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x438630` | `sub_438630` | 75 | game | `player`: `ypl_mot_elem` | src/ysf/plstate.c, src/ysf/plstate.h |
+| `0x4386a0` | `sub_4386A0` | 1266 | game | `player`: `ypl_attack` | src/ysf/plstate.c, src/ysf/plstate.h |
 | `0x438bb0` | `Matrix44E__SetRotationY_438BB0` | 91 | game | `actai`: `act_rot_y` | src/gactidle.c |
 | `0x438c10` | `pl_reset_438C10` | 482 | game | `actai`: `pl_reset` | src/gscr_actor.c |
 | `0x438e00` | `sub_438E00` | 242 | game | `actai`: `yplayer_die` | src/ysf/actai.c, src/ysf/actai.h |
@@ -499,6 +527,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4390d0` | `actor_state0_4390D0` | 703 | game | `actai`: `yactor_state0` | src/ysf/actai.c, src/ysf/actai.h |
 | `0x439390` | `sub_439390` | 253 | game | `actai`: `alloc_locus` | src/gobj.c |
 | `0x439490` | `sub_439490` | 118 | game | `locus`: `free_locus` | src/gobj.c |
+| `0x439510` | `sub_439510` | 3339 | game | `actai`: `actor_draw_step` | src/gactdraw.c |
 | `0x43a220` | `actor_gauge_draw_43A220` | 271 | game | `actai`: `actor_gauge_draw` | src/gactdraw.c |
 | `0x43a330` | `sub_43A330` | 318 | game | `actai`: `yactor_spawn` | src/ysf/actai.c, src/ysf/actai.h |
 | `0x43a470` | `ai_reset_43A470` | 43 | game | `actai`: `ai_reset` | src/gai.c |
