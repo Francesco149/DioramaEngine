@@ -1,7 +1,7 @@
 # Bosses
 
 Checked 2026-12-23: every boss's HP N / H / NM recomputed from `eex.dat` / `enemyinfo.dat` and the exe's factors
-(`tools/formats/game_data.py bosses`): all hold (±1); open: patterns, damage, levels, rewards (guide / `[RD]` tags).
+(`tools/formats/game_data.py bosses`): all hold (±1); level / HP / STR / DEF of the enemy kinds named here (`.. enemies`); open: patterns, damage, levels, rewards (guide / `[RD]` tags).
 
 Order = [ABF]'s numbering (story order). HP = [ABF] N / H / NM (Normal / Hard / Nightmare); rec. level = [ABF]
 (Normal). Names = XSEED [ABF] + the [EXE] Time Attack list. [CS] (JP PC) gives attack damage at his stats; [F815]
@@ -184,7 +184,7 @@ Steam achievements: "Legendary Red-Haired Swordsman" = any boss with no damage t
   1–3 quiet (DEF 999). Models boss7 / s\boss7_s (a second alpha +0x464) / boss7_l (the mirror, +0x800).
 - [RD leg17] **Ernst** (map **204 "Throne Fight"**, N exit of 201 "Throne Exterior"; ~4,000 frames of scene first): a **plain actor,
   kind 72 CAST_M680** (live[1]; `ernst` / `ernst_hp` / `ernst_mot`), **Normal 2738 HP confirmed, STR 293, DEF 279, Exp 11,426**;
-  three fairies (kind 76: 407 HP; 77: 342 HP, DEF 999; 78: 484 HP). Won at **Lv50 / STR 288** in **~3,050 frames** (f19548 →
+  three fairies (kind 76: 407 HP; 77: 342 HP; 78: 484 HP; each takes nothing from one sword: 76 Ericcil, 77 Brillante, 78 Livart; DEF 255 in the table, 999 seen on 77 with Brillante). Won at **Lv50 / STR 288** in **~3,050 frames** (f19548 →
   f22600) with no HP lost: Explosion opener 2738 → 2191, then 8 searches (goal −200…300, avoid 30 HP lost, cell incl. `ernst_mot`,
   + `C*3 .*40`): combos, thrusts and dash jumps all hurt (~100 a hit). The **healing orb is real**: 16 → 116 at f22542. His HP
   stops at **1** on the kill (motion 5): flag **255** (0x579ec4, `ernst_dead`) that frame, Exp +11,426 (Lv50 → 51), boss_on 0

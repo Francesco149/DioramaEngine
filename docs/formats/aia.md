@@ -1,8 +1,7 @@
 # Sprite-animation archives — `data\ani\NAME.aia` (`.z`-packed)
 
 Checked 2026-12-23: `tools/formats/aia.py --check` over all 363 (Ys VI) and 355 (Felghana) `.aia`: every frame's stream
-decoded, rectangles, palettes, entries; path and lookups against the exe's pseudocode. Open: who reads the frames'
-+0x0C / +0x10.
+decoded, rectangles, palettes, entries; path, lookups and the frames' fields against the exe's pseudocode.
 
 2D sprite animations: palettes, RLE pictures and a table of which frames make which motion and direction.
 The dialogue faces (`f200`…) and the billboard sprites of characters and effects (`c_NNN`, `m_NNN`) are these.
@@ -43,7 +42,7 @@ Right after loading, archive 48's frames get `+0x08 = 0.3f` and archive 42's `+0
 | 0x18 | f32 | scale (the texture object's `w × scale`, `scale × h`) |
 | 0x1C | u32 | unread (no pattern) |
 | 0x20 | ent[nent] | 16 bytes: `{i32 id; u32 first frame; u32 directions; u32 frames per direction}` |
-| … | frame[nframe] | 32 bytes: `{u32 stream offset; u16 palette; u16 0/1; f32 +0x08; f32 +0x0C (-128..-8); f32 +0x10; f32 +0x14; u16 x0, y0, x1, y1}` |
+| … | frame[nframe] | 32 bytes: `{u32 stream offset; u16 palette; u16 bit 0: a second picture follows; f32 +0x08 depth bias; f32 +0x0C left edge (-128..-8); f32 +0x10 top edge; f32 +0x14 depth; u16 x0, y0, x1, y1}`. The billboard `0x4025b0` spans x = left .. left + texture width, y = top .. top − texture height, all × scale / 32 |
 | … | pal[npal] | 256 dwords each |
 | … | streams | RLE; the frames' offsets count from here, each a multiple of 4 (≤ 3 bytes of padding after a stream) |
 

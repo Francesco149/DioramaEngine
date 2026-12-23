@@ -1,7 +1,7 @@
 # Save files (`ys6_NN.nacci`; Felghana `ysf_NN.nacci`: last section)
 
 Checked 2026-12-23: 168 Ys VI and 43 Felghana saves (rhost profiles) decoded by this page, CRCs, header and summary
-fields; Felghana's header writer against `0x420d20`'s pseudocode. Open: version 3 files (none seen); Ys VI's offsets
+fields; Felghana's header writer against `0x420d20`'s pseudocode. Version 3 from the load `0x43ca80` (no such file seen). Open: Ys VI's offsets
 against the exe (port, hash-equal over the corpus); 5 older files in `$DIORAMA_EPHE/saves`, writer unknown, fail the header CRC.
 
 A save slot: one file holding the game's whole persistent block (level, flags, items, place), behind a header the save
@@ -18,7 +18,7 @@ Little-endian.
 | offset | content |
 |---|---|
 | 0x00 | magic `0x00367359` ("Ys6\0") |
-| 0x04 | version 4 (3 accepted: 0x954-byte files without the flags block +0x954..+0x96B; a load zeroes them and sets flag 0) |
+| 0x04 | version 4 (3 accepted; its body CRC is shorter, +0xA8). The size at +0x08 may be 0x96C or 0x954 with either version: 0x954 = no flags block +0x954..+0x96B, the load zeroes those flags and sets flag 0 |
 | 0x08 | size 0x96C (0x954 accepted) |
 | 0x0C | header seed |
 | 0x10 | header CRC-32 over the **enciphered** bytes 0x30..0x5F (0x30 bytes) |

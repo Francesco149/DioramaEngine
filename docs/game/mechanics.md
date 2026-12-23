@@ -73,7 +73,7 @@ Ericcil in Zemeth Sanctum after Ud-Meiyu [ABF].
 - Magic gauge ("MP"; ring/bar at the HUD's left [SNK][GAL]) fills from hitting enemies (and taking damage [GAL]);
   sword lv8 = auto-regeneration, lv11 = max regen speed [ABF][EXE]; Eldian Orb and Emelas Shield speed it.
 - Element matching: Ark of Napishtim phase 1 orbs must be hit with the same-colour sword [ABF]. PS2 Hard/NM add
-  colour-coded enemies only that sword can hurt [F815] — PC UNVERIFIED.
+  colour-coded enemies only that sword can hurt [F815]; not on PC: of all 70 kinds only Ernst's three fairies resist a sword [DATA].
 
 ### 2a. Upgrades — Emel at Leav's shack, Port Rimorge (SW, lumber building) [ABF][EXE]
 Emel = blue stones dropped by enemies; total shown under the gold counter [ABF]. Kishgal drops bigger Emel.

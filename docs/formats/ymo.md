@@ -1,7 +1,7 @@
 # Models (`.ymo`)
 
 Checked 2026-12-23: `tools/formats/ymo.py --check` parses all 424 (Ys VI) and 491 (Felghana) by this page to the last byte;
-header and section order against `FUN_004e7910`. Open: the insides of motions, materials, submeshes and keys (copied whole).
+header and section order against `FUN_004e7910`. Motions, materials and keys from their readers (`0x4e8850`, `0x4e3e80`, `0x4e3250`). Open: motion +0x14.., material +0x10 / +0x94 on after the names, submeshes.
 
 A model: a skeleton of nodes, meshes (vertex and index buffers), materials naming textures, animation tracks, attachment
 points. Characters, map rooms, map objects and effect meshes are all `.ymo`; a map's collision files are named in its
@@ -32,11 +32,11 @@ The loader reads nothing else. Values met: +0x08 0xFFFE0000 / 0xFFFE0101; +0x0C 
 
 | what | size | layout |
 |---|---|---|
-| motions | 64 each | copied whole (`ranim_seq`) |
-| materials | 0x184 each | copied whole (`rmaterial`); +0x94 char[80] × 3 texture names: one starting with `.` is kept whole, else its basename joins the model's directory (`rc_tex_load`) |
+| motions | 64 each | u32 first key, count; +0x08 i32 at the end: −1 hold, −2 from its other end again (a loop), else the next motion; +0x0C f32 speed, +0x10 blend rate |
+| materials | 0x184 each | +0x00 flags, +0x04 colour factor RGB, +0x08 render-mode bits, +0x0C f32 alpha, +0x18 f32[4] shader constant c2, +0x28 / +0x48 its waves (what each flag does: `docs/findings/renderer-state.md`); +0x94 char[80] × 3 texture names: one starting with `.` is kept whole, else its basename joins the model's directory (`rc_tex_load`) |
 | nodes | 240 each (0x170 in memory) | below |
 | models | variable | below |
-| tracks | variable | char[8] node name; u32 key counts at +0x08 combined, +0x0C scale, +0x10 rotation, +0x14 position, +0x18 matrix; 28 bytes. Then matrix keys (80 each); else combined (44); else scale (16), rotation (20), position (16), in that order. Matrix keys occur in no shipped file |
+| tracks | variable | char[8] node name; u32 key counts at +0x08 combined, +0x0C scale, +0x10 rotation, +0x14 position, +0x18 matrix; 28 bytes. Then matrix keys (80 each); else combined (44); else scale (16), rotation (20), position (16), in that order. A key: combined = f32 time, scale[3], quaternion x y z w, position[3]; the separate ones = the value, then the time; matrix: time at +0x40. Matrix keys occur in no shipped file |
 | points | 52 each | char[8] name; +0x08 u32 × 3; +0x14 f32 × 3 (the last two: pull, on); +0x20 u32 |
 | wave pair | 8, flag bit 0 | two f32 for the water shader |
 

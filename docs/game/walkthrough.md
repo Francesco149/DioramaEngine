@@ -1,7 +1,7 @@
 # Walkthrough — ordered main route (XSEED PC)
 
 Checked 2026-12-23: chest contents (`game_data.py chests`), map index ↔ directory / name pairs (scene list), shop prices:
-those tested hold; open: the route, positions, flags and everything else (guide / `[RD]` tags).
+those tested hold; the exits given as number (place) → map and the enemy stats named (`game_data.py exits`, `enemies`): all hold; open: the route, positions, flags and everything else (guide / `[RD]` tags).
 
 Spine = **[ABF]** (complete, PC names), cross-checked with **[CS]** (JP PC) for what is optional. Paraphrased.
 🔑 = progress-required · 💎 = optional loot worth taking · ⚔ = boss (details `bosses.md`) · 💾 = monument (heal +

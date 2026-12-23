@@ -1,7 +1,7 @@
 # Maps: the map table and how a room is assembled
 
 Checked 2026-12-23: `tools/formats/scene.py --check` over every map record and scene file of both games; the offsets of
-the `.sen` / `.sct` / `.sfo` / `.sef` loaders against the exe's pseudocode. Open: the `.scm` fields and the map record's
+the `.sen` / `.sct` / `.sfo` / `.sef` loaders against the exe's pseudocode. The camera spec's fields from `0x439ac0`. Open: the map record's
 readers (from the port); unread scenelist fields rest on the port having no reader.
 
 The map table (`scenelist.sl`) lists every map: directory, name, music, light set. Each map's directory holds its script
@@ -146,8 +146,8 @@ positioned zones (`fog_zone_new` `FUN_0043b370`, angle 0). Blend rate 0.02 fixed
 (`gcam`, `src/gregion.h`): +0x000 the look-at spec, +0x1D4 the eye spec (`gcam_spec`, 468 bytes: shape, +0x30 xform,
 +0x34 mode, +0x38 yaw / pitch / dist, +0x44 aim, +0x54 fixed point), +0x3A8 bit 0 keep, +0x3AC f32[3] offset, +0x3B8
 fovy, +0x3BC blend rate; the region's own shape from +0x3E0 / +0x3EC (corners), +0x3F8 (origin), +0x408 (angle). The
-camera update (`src/gregion.c`) reads those named fields; bytes the struct leaves `unk_*` have no named reader in the
-port (not claimed unread). Up to 64 regions.
+camera update (`src/gregion.c`) reads those named fields; the evaluator `0x439ac0` takes +0x30..+0x44 and +0x54 of a spec and its shape;
+spec bytes +0x48..+0x53 and +0x60.. have no reader found (not claimed unread). Up to 64 regions.
 
 ## 8. Actor kinds
 
