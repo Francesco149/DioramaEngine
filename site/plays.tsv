@@ -214,6 +214,7 @@ f	error-vorbisfile	limits	The sound decoder missing.
 f	ini-alt	limits	Every switch of the settings file away from its default.	
 f	ini-atof-a	limits	Oddly written numbers in the settings file.	
 f	ini-atof-b	limits	More oddly written numbers.	
+f	settings-voice-off	limits	The eight later bosses with the voices switched off.	
 f	ini-config	limits	The settings file as the config tool writes it.	
 f	ini-retail	limits	The settings file as the game itself writes it.	
 f	pad-play	menus	Playing with a game pad.	

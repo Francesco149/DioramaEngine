@@ -1,0 +1,4 @@
+# Felghana: ta-bosses with the voices off (PlayVoice=0): boss 7 arena line vo_11007_c must not be said (yboss7_setup, YSF_004a7940)
+{"meta": {"edition": "ysf"}}
+{"ini": {"audio": {"PlayVoice": 0}}}
+{"inputs": "@scenario:ta-bosses"}
