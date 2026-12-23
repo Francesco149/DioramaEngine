@@ -1,5 +1,7 @@
 # docs/game — player knowledge base (for driver agents)
 
+Checked 2026-12-23: what the game's data decides, by `tools/formats/game_data.py` (`[DATA]`); source URLs not re-fetched.
+
 Human-level game knowledge for agents driving RETAIL `ys6_win_dx9.exe` (Ys VI: The Ark of Napishtim, XSEED Steam
 2015 release, 2018 "gogfixes" build) under rhost, keyboard only. Goal: new game → full playthrough + exercise every
 system. NOT engine RE (that = `docs/findings/`). Facts here = community guides + strings read off the exe; **every
@@ -17,7 +19,7 @@ fact is a lead until confirmed in state** — check it in rhost before a trace d
 ## Source tags (used in every file)
 | tag | source | good for | URL |
 |---|---|---|---|
-| **[ABF]** | A_Backdated_Future, *Guide and Walkthrough* XS2.2 (GameFAQs #71412, 2015-05-04, ~90 KB). Explicitly re-revised for the **XSEED PC/Steam** release (names = XSEED's). Built on snkupo's PSP guide. | THE route spine: per-area checklists, shops + prices, boss HP N/H/NM + rec. level, sword table (STR + Emel per level), all equipment/items, Steam achievements, Catastrophe rules. **Best source.** | https://gamefaqs.gamespot.com/pc/918567-ys-vi-the-ark-of-napishtim/faqs/71412 (WebFetch = 403; `curl` with a browser UA works; `?single=1` = whole guide) |
+| **[ABF]** | A_Backdated_Future, *Guide and Walkthrough* XS2.2 (GameFAQs #71412, 2015-05-04, ~90 KB). Explicitly re-revised for the **XSEED PC/Steam** release (names = XSEED's). Built on snkupo's PSP guide. | THE route spine: per-area checklists, shops + prices, boss HP N/H/NM + rec. level, sword table (STR + Emel per level), all equipment/items, Steam achievements, Catastrophe rules. **Best source.** | https://gamefaqs.gamespot.com/pc/918567-ys-vi-the-ark-of-napishtim/faqs/71412 (load with `tools/web/fetch` from the work repo; `?single=1` = whole guide) |
 | **[CS]** | CrossSlasher, *Walkthrough and Partial Dialogue Translation* v1.2 (GameFAQs #30442, 2004) — **JP original PC** | miniboss status (which are optional), boss attack lists + damage, sidequest availability windows, level→HP/STR/DEF chart. Fan-translated names (Blirante, Ruins of Amnesia, Kapra's Elixir…) ≠ XSEED's | …/faqs/30442 |
 | **[F815]** | falcon815, *Guide and Walkthrough* v1.02 (GameFAQs #36802, 2005) — **Konami PS2** | move list (dash slash, dash jump, sword skills: how to trigger), status effects, Hard/Nightmare differences (PS2), Time Attack notes. PS2 has Alma's Trials + Crevia + cheat codes the PC lacks | …/faqs/36802 |
 | **[SNK]** | snkupo, *Guide and Walkthrough* v1.0 (GameFAQs #44682, 2013) — **Konami PSP** | attack list, FAQ (time-trial unlock per boss, Nightmare unlock). PSP has "Sealed Cavern" minigames the PC lacks | …/faqs/44682 |
@@ -44,7 +46,8 @@ content), Almar's Guides (PS2 cheat codes only), CheatCC (aggregator), XSEED/Mar
 - "N / H / NM" = Normal / Hard / Nightmare (boss HP columns in [ABF]).
 - `UNVERIFIED` = single weak source / inferred; `CONFLICT` = sources disagree (both given); `unknown — confirm in
   state` = matters for harness play, no source has it.
-- `[RD]` = verified in-game by a driver (none yet). When you verify or refute a fact, edit it in place and tag it.
+- `[DATA]` = read from the game's tables, scripts or exe (`tools/formats/game_data.py`).
+- `[RD]` = verified in-game by a driver. When you verify or refute a fact, edit it in place and tag it.
 
 ## PC-version differences (vs Konami PS2 / PSP — don't import console facts blindly)
 - PC = Falcom's original design (2003 JP PC) + XSEED retranslation + additions: **Catastrophe Mode**, **warp

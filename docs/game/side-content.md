@@ -1,5 +1,8 @@
 # Side content & completionism
 
+Checked 2026-12-23: prices, Rose's Influence (exe: the sale pays 3/4, else 1/2), the 4 accessory-slot chests, which
+accessories lie in chests (`game_data.py chests`): hold; open: quests, Time Attack, achievements, grinding (their tags).
+
 Sources [ABF] (PC) unless tagged; availability windows from [CS] (JP PC). Nothing here is required for the ending,
 but several rewards make the main route far easier (Emel Mallet, Bell of Silence is NOT optional — see walkthrough §11).
 

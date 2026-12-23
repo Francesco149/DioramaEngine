@@ -1,5 +1,7 @@
 # Exercise checklist — every system / screen / branch a test campaign should reach
 
+Checked 2026-12-23: the Emel sums it names exist in the chests / exe; open: it is a list of things to try, not of facts.
+
 Tick per campaign. "Where" = earliest point reachable. Sources per item in `mechanics.md` / `walkthrough.md`.
 (probe) = existence/behaviour UNVERIFIED on PC; confirm in rhost and update the doc. `corpus:` = already exercised by a
 recorded scenario (`tests/scenarios/`, per `docs/FRONT.md`) — still worth re-hitting in new states.

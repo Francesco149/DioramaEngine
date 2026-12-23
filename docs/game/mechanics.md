@@ -1,5 +1,8 @@
 # Mechanics — controls, moves, swords, progression, menus
 
+Checked 2026-12-23: sword STR, Emel costs, item / equipment prices and values, shop lists, stock cap, level curve against the
+game's tables and exe (`[DATA]`, `tools/formats/game_data.py`); open: keys, moves, patterns, flows (their own tags).
+
 Tags: see `README.md`. EN labels in `quotes` are verbatim [EXE] strings. Hero = **Adol** (only playable character;
 party members on the Romun Fleet are AI allies [ABF]).
 
@@ -88,7 +91,7 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 | 9 | 4,010 | 78 / 81 / 76 | |
 | 10 | 10,900 | 85 / 88 / 83 | `Increased <magic>'s power to maximum.` (Lv.3) |
 | 11 | 100,000 | 90 / 93 / 88 | `Increased regeneration speed to maximum.` |
-- Costs are per sword per level. PS2: lv11 costs 250,000 on Hard, 500,000 on Nightmare [F815] — PC UNVERIFIED.
+- Costs are per sword per level; lv11 costs 250,000 on Hard, 500,000 on Nightmare [DATA: exe `0x52da34`, `0x52da5c`].
 - Upgrade window labels [EXE]: `Select sword to strengthen.` → `Strengthening...` → `Sword strengthened.`;
   per-sword `Lv.%2d` / `Lv.Max`, `STR+%3d`; preview lines like `Maelstrom Lv.2 / Wind Element / Automatic Magic
   Regeneration`. Not enough Emel → `NotEnough` image. Window code `0x40e9b0` / `0x40d570` / `0x40cc20` — never run in
@@ -126,8 +129,9 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
   `<dir>*4–6 . Z*5` push-and-Z opened it every time.
 
 ## 3. Stats & levels
-- Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level. Lv1 ≈ 60 HP [CS].
-  Per level ≈ +6 HP, +3 STR, +3 DEF ([CS] chart, JP PC). Effective STR/DEF = base + sword/shield/armor/accessories.
+- Status screen fields [EXE]: `HP`, `STR`, `DEF`, `Exp`, `Next` (`Next Enough` = ?), level.
+  Base HP / STR / DEF run linearly from 60 / 25 / 30 at Lv1 to 400 / 215 / 210 at Lv60, floored; a level's Exp = 150 +
+  18,000 · l / 59 (l = level − 1) [DATA: `gameinfo.dat`]. Effective STR/DEF = base + sword/shield/armor/accessories.
 - [RD leg09] A level-up refills HP (Lv32 / 33 / 34: 122 → 239, → 248 / 249, → 252 / 255). Lv30 → 35 ≈ +5–6 max HP a
   level (232 → 260). Seed of Defense used from the Inventory (items index 28): DEF 206 → 207.
 - Seeds (permanent): Seed of Vitality Max HP +5, Seed of Power STR +1, Seed of Defense DEF +1 [ABF]. Use at once.
@@ -177,7 +181,7 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 - Consumables [ABF]: Chito Nut 20 HP (30G) · Honey 50 HP (100G) · Herb 100 HP (400G) · Wild Fowl Meat 180 HP
   (1,500G) · Blue Potion 300 HP (8,500G) · Capla Water = full HP + all status + full magic gauge (chests only; 6 in the
   game [CS]) · Kamio Flower poison (40G) · Orio Fruit heavy/confuse/curse (200G) · Limurian Shroom all status (300G).
-  Max stack per item: unknown — confirm in state ([ABF]: "afford 9 of everything" hints 9).
+  Max held per consumable: 9 Normal, 5 Hard, 3 Nightmare [DATA: exe `0x530b44`, `0x445990`].
 - Shields: Buckler 6 (start) · Round Shield 12 (410G) · Rehdan Shield 18 · Kite Shield 25 (4,600G) · Galba Shield
   30 +5 STR · Emelas Shield 40 + faster gauge. Armor: Hard Leather 8 (100G) · Ring Mail 16 (670G) · Banded Mail 24 +10%
   gold · Breast Plate 32 (6,200G) · Galba Armor 42 (poisons) · Emelas Armor 50 +10% HP, sometimes nullifies damage.
@@ -187,10 +191,12 @@ Upgrades open after reaching Port Rimorge (after boss 2 Geis) [ABF][REPO owner n
 ## 6. Shops [ABF][EXE]
 | shop | where | sells |
 |---|---|---|
-| Kevin's Wares | Rehdan Village, far SW across the west bridge | Chito Nut 30 · Honey 100 · Herb 400 · Kamio Flower 40 · Hard Leather 100; later Seed of Vitality 20,000 (after Romun Fleet) |
+| Kevin's Wares | Rehdan Village, far SW across the west bridge | Chito Nut 30 · Honey 100 · Herb 400 · Kamio Flower 40 · Hard Leather 100; later (after Romun Fleet) also Wild Fowl Meat 1,500 · Seed of Vitality 20,000 · Limurian Shroom 300 [DATA] |
 | Croix's Wares | Port Rimorge, near the stairs below the entrance | Chito Nut · Honey · Herb · Wild Fowl Meat 1,500 · Blue Potion 8,500 · Kamio Flower · Orio Fruit 200 · Limurian Shroom 300 |
 | Rose's Wares | Port Rimorge, castle-like building next to Croix | Round Shield 410 · Kite Shield 4,600 · Ring Mail 670 · Breast Plate 6,200 · Magic Talisman 1,300 · Silver Armlet 20,000 |
 | Leav (sword upgrades) | Port Rimorge, SW lumber shack | §2a |
+- Catastrophe lists [DATA: exe `0x568624`]: Kevin Hard Leather (later also Seed of Vitality); Croix Seeds of Vitality
+  20,000 · Power 25,000 · Defense 25,000; Rose unchanged.
 - Flow [EXE]: `Select transaction type.` (buy / sell) → `Select item to buy.` / `Select item to sell.` → quantity
   `(1-%d)` → confirm (`w_AskBuy` / `w_AskSell`). Bought-out rows show `---Sold Out---`; key items show `Priceless`;
   sell list shows `Sell Price`. Buying Rose out → Rose's Influence → Croix pays +50% on sales [ABF].
@@ -276,7 +282,7 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
 - Nightmare unlock: PSP = clear Normal [SNK]; PC: ini has `GameClearFlag`, `CLEAR_NIGHTMARE`, `CLEAR_CATASTROPHE`
   [EXE]; [4G] says all three selectable at start in the JP standard edition — unknown — confirm in state.
 - Harder = more boss HP (table in `bosses.md`), more boss attacks; PS2 adds colour-coded enemies, black unkillable
-  enemies, pricier lv11 and Seeds, enemy crits on NM [F815] — PC UNVERIFIED.
+  enemies, pricier lv11 and Seeds, enemy crits on NM [F815] — PC UNVERIFIED but for lv11 (§2a).
 
 ## 11. Title screen [EXE][REPO]
 - Boot: Falcom logo (`logo.avi`) → opening movie (`opening.avi`) → title (`title_000.dds`); title idles; f~450 to

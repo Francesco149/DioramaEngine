@@ -1,5 +1,8 @@
 # Bosses
 
+Checked 2026-12-23: every boss's HP N / H / NM recomputed from `eex.dat` / `enemyinfo.dat` and the exe's factors
+(`tools/formats/game_data.py bosses`): all hold (±1); open: patterns, damage, levels, rewards (guide / `[RD]` tags).
+
 Order = [ABF]'s numbering (story order). HP = [ABF] N / H / NM (Normal / Hard / Nightmare); rec. level = [ABF]
 (Normal). Names = XSEED [ABF] + the [EXE] Time Attack list. [CS] (JP PC) gives attack damage at his stats; [F815]
 (PS2) gives Time Attack setups. "Mini" = [CS] calls it a miniboss.

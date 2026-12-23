@@ -1,5 +1,8 @@
 # Walkthrough — ordered main route (XSEED PC)
 
+Checked 2026-12-23: chest contents (`game_data.py chests`), map index ↔ directory / name pairs (scene list), shop prices:
+those tested hold; open: the route, positions, flags and everything else (guide / `[RD]` tags).
+
 Spine = **[ABF]** (complete, PC names), cross-checked with **[CS]** (JP PC) for what is optional. Paraphrased.
 🔑 = progress-required · 💎 = optional loot worth taking · ⚔ = boss (details `bosses.md`) · 💾 = monument (heal +
 save + warp anchor) · ⚠ = danger. Directions = screen directions (up = "north"). Levels/Emel = [ABF]'s Normal-mode
