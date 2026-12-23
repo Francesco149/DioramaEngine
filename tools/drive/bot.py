@@ -556,16 +556,23 @@ class Nav:
                                     g[t], prev[t] = cost, cur
                                     heapq.heappush(openq, (cost + est(t), n, t))
                                 break
-                    if not ok and self.jump:
+                    if self.jump and (not ok or self.jump == 2):   # (2: also up onto a ledge that overhangs walkable floor)
                         up, far = (self.DJUMPUP, self.DJUMPLEN) if self.jump == 2 else (self.JUMPUP, self.JUMPLEN)
                         for k in range(1, int(far / ln) + 1):
                             c = (i + di * k, j + dj * k)
                             if self.blocked(c, h + up):
                                 break
                             for v in self.fl.get(c, ()):
+                                if ok and v <= h + self.UP:
+                                    continue
+                                if self.jump == 2 and any(max(h, v) + 0.8 < f < max(h, v) + 6.0 for m in range(1, k)
+                                                          for f in self.fl.get((i + di * m, j + dj * m), ())):
+                                    continue                 # (a platform in the way of the flight)
                                 if h - 6 <= v <= h + up and not self.blocked(c, v) and (k > 1 or v > h + self.UP or v < h - self.drop):
                                     t = (c[0], c[1], v)
-                                    cost = gc + ln * k + (12 if v > h + self.JUMPUP or ln * k > self.JUMPLEN else 6)
+                                    cost = gc + ln * k + 6
+                                    if self.jump == 2:       # short hops first: a stair of ledges is taken one at a time
+                                        cost += (ln * k / 2) ** 2 + max(0.0, v - h)
                                     if cost < g.get(t, 1e18):
                                         g[t], prev[t] = cost, cur
                                         heapq.heappush(openq, (cost + est(t), n, t))
@@ -638,17 +645,30 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
                 q = pts[i + 1]
                 hop = X if q[2] > pts[i][2] - 0.5 or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > 2.6 else 0   # else: walk off
                 dbl = nav.jump == 2 and hop and (q[2] - pts[i][2] > nav.JUMPUP or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > nav.JUMPLEN)
+                from_ = (w.x, w.z, w.y)
                 for _ in range(2):                               # line up on the take-off cell, facing the landing
                     w.step(pad(q[0] - w.x, q[1] - w.z, w.yaw), 2)
                 for t in range(32 if dbl else 18):
                     dq = math.hypot(q[0] - w.x, q[1] - w.z)
                     press = hop if (t < 4 or 5 <= t < 9 if dbl else t < 5) else 0      # (double: X 12 frames, up 3, 12 again)
-                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | press, 3)
+                    push = dq > 0.3 and (not dbl or q[2] - pts[i][2] < 1.5 or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > 2 or w.y - WM.FEET > q[2] - 0.6)  # (a face stops a jump pushed into it)
+                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if push else 0) | press, 3)
                     if w.map != m0 or w.locked or w.x is None or (t > (10 if dbl else 5) and dq < 0.5 and abs(w.y - WM.FEET - q[2]) < 0.3):
                         break
-                if w.map == m0 and w.x is not None and abs(w.y - WM.FEET - q[2]) > 1.0:
+                still = w.map == m0 and w.x is not None and math.hypot(w.x - from_[0], w.z - from_[1]) < 0.3 and abs(w.y - from_[2]) < 0.3
+                if still:                                        # (nothing moved: something the grid does not show)
+                    nav.bad[path[i + 1][:2]] = 1
                     fails += 1
-                    if fails > 6:
+                    if verbose:
+                        print(f"  [f{w.frame}: jump from ({pts[i][0]:.1f}, {pts[i][1]:.1f}, y{pts[i][2]:.1f}) to ({q[0]:.1f}, {q[1]:.1f}, y{q[2]:.1f}) did not move him]")
+                    if fails > 12:
+                        return "stuck"
+                if w.map == m0 and w.x is not None and abs(w.y - WM.FEET - q[2]) > 1.0 and not (
+                        pts[i][2] + 1.0 < w.y - WM.FEET < q[2]):     # (short but on a higher step: plan again from there)
+                    fails += 1
+                    if verbose:
+                        print(f"  [f{w.frame}: {'double ' if dbl else ''}jump from ({pts[i][0]:.1f}, {pts[i][1]:.1f}, y{pts[i][2]:.1f}) to ({q[0]:.1f}, {q[1]:.1f}, y{q[2]:.1f}) fell short: at ({w.x:.1f}, {w.z:.1f}, y{w.y - WM.FEET:.1f})]")
+                    if fails > 12:
                         return "jump failed"
                     nav.bad[path[i + 1][:2]] = 1
                 break
