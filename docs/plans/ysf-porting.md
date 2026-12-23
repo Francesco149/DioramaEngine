@@ -234,6 +234,10 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - The walk takes `push ecx` for a save when it is `sprintf`'s argument (all of `scene`'s loaders): `not_args` with the address.
 - `gobj.c` is in the host suite: no header with Direct3D in it.
 - The interpreter's commands (`ysf/scrcmd.c`) find their actor by +0x168 (`who`); most of what is left of that area does the same with meshes (+0x25C, `ymesh_find`).
+- `actor_init`'s C order is (actor, id, state, kind, .aso, side); a caller's stack order puts side before .aso and kind last, all `int32_t`: `port:` compiles and is wrong. Call it directly.
+- GoMesh's turns a frame are +0x408 / +0x40C / +0x410 (x, y, z, degrees); the ray's t is +0x54, its ground kind +0xB1. `__CIcos` / `__CIsin`: retail's by address (`gactmove.c` `ci1`).
+- **The actor's water height is +0x438**; +0x434 is the height it was placed at (Ys VI has none; a hovering enemy in states 0, 1 keeps to it). A field named after a single reader is a guess: correct the header, then every user of the name (`gai.c`): shadow of the new module alone was clean, the hybrid was not.
+- The farm runs a pure batch of its own after every new exe: with other agents' batches ahead even three scenarios take 15 min. Finish the area, then build.
 
 ## 8. Not yours
 

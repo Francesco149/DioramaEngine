@@ -1,6 +1,7 @@
 /* ysf/damage.c — see ysf/damage.h. x87 as gdamage.c: 24-bit, each retail `fstp dword` forced (xf32), compares as retail orders them. */
 #include "ysf/damage.h"
 #include "fild.h"
+#include "ysf/acttick.h"
 #include <math.h>
 #include <string.h>
 #include "crandom.h"
@@ -420,7 +421,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
     if (!who) return 0;
     if (who->kind == 13) {
         if (a->cls == 1 || a->cls == 11) {
-            if (!(t->flags16c & 0x10000000u)) C->stop(who);
+            if (!(t->flags16c & 0x10000000u)) yact_hold(who);
             own = 1;
             const int32_t i = crt_ftol((long double)who->heading * K256);
             const float sn = g_cos256[((uint32_t)i - 64u) & 0xff], cs = g_cos256[(uint32_t)i & 0xff];

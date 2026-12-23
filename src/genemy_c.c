@@ -17,6 +17,10 @@
 #include <math.h>
 #include <string.h>
 #include "retail_data.h"
+#ifdef DE_GAME_YSF
+#include "gacttick.h"
+#include "ysf/model.h"
+#endif
 
 #ifndef DE_GAME_YSF
 static gplayer *s_players[3];
@@ -366,16 +370,25 @@ void vec_xz_unit(float *out, const float *in)
     out[2] = xf32((long double)inv * in[2]);
 }
 
-/* FUN_0044a590 (thiscall, retn 8; EAX the last water ray's AL — a /GS frame, its cookie at entry ESP − 0x14): placed at p
+#endif
+/* FUN_0044a590 / YSF_0042e080 (thiscall, retn 8; EAX the last water ray's AL — a /GS frame, its cookie at entry ESP − 0x14): placed at p
  * facing yaw — ground_y p's y; a ray 50 down from p (0x429160, 0x437aa0) hitting within 1.5 (0.25 with coll.flags bit 3)
  * of it (|ground_y − hit y| as a float; fcompp: test 41h jz, NaN: p's y) puts ground_y on the hit; y = (unk_4d8 + …) +
  * unk_408 each way. spawn = (p x, y, p z), spawn_yaw, heading, yaw; unk_380 / unk_384 = unk_408 + ground_y; pos,
  * last_pos and the volume's centre (p x, y, p z) as dwords. Two water rays (0x437970) toward (p x, ground_y − 0.05, p z):
- * from pos (a hit: wading, water_y the hit y) and from pos + (0, 50, 0) (a hit: under, water_y) */
+ * from pos (a hit: wading, water_y the hit y) and from pos + (0, 50, 0) (a hit: under, water_y).
+ * Felghana: the second is cast only when the first hit: water_y the point 50 up (its end's start), under whatever it finds */
 uint8_t actor_place(gplayer *a, const float *p, float yaw)
 {
+#ifdef DE_GAME_YSF
+    const struct { const float *down, *probe; } R_ = { *g_ray_dir, g_gact_tick.probe }, *R = &R_;
+#else
     const genemy_c_refs *R = &g_genemy_c;
+#endif
     gray r1, r2, r3;                                                  /* var_184, var_244, var_C4 */
+#ifdef DE_GAME_YSF
+    a->unk_434 = xf32(p[1]);                                          /* 0x42e0b1 */
+#endif
     a->ground_y = xf32(p[1]);
     uint32_t py, px, pz;                                              /* var_268, ebx, ebp */
     memcpy(&py, &p[1], 4);
@@ -422,7 +435,12 @@ uint8_t actor_place(gplayer *a, const float *p, float yaw)
     d[1] = xf32((long double)gy5 - a->pos[1]);
     d[2] = xf32((long double)pz2 - a->pos[2]);
     ray_init(&r2, a->pos, d);
+#ifdef DE_GAME_YSF
+    const uint8_t wet = ray_cast_b(&r2);
+    if (wet) {
+#else
     if (ray_cast_b(&r2)) {
+#endif
         a->wading = 1;
         a->water_y = xf32(r2.hit[1]);
     }
@@ -434,13 +452,23 @@ uint8_t actor_place(gplayer *a, const float *p, float yaw)
     d2[1] = xf32((long double)gy5 - f[1]);
     d2[2] = xf32((long double)pz2 - f[2]);
     ray_init(&r3, f, d2);
+#ifdef DE_GAME_YSF
+    if (wet) {
+        a->water_y = xf32(r3.hit[1]);
+        ray_cast_b(&r3);
+        a->under = 1;
+    }
+    return wet;
+#else
     const uint8_t hit = ray_cast_b(&r3);
     if (hit) {
         a->under = 1;
         a->water_y = xf32(r3.hit[1]);
     }
     return hit;
+#endif
 }
+#ifndef DE_GAME_YSF
 
 /* the twins' routine (0x4563c0 / 0x456720, byte-alike but their globals, kind record, enemy record and other player):
  * nothing while unk_590; 0x577d05: stands (wait 1). State 0: stats (0x42f5e0, the kind record's +0x60 − 14), coll flags

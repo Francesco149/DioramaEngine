@@ -1,5 +1,7 @@
 /* ysf/scene.c — see ysf/scene.h. Ys VI's are gactnew.c, gscr_sys.c, gscr_scene.c, gscript.c: the same steps, other flags and kinds. */
 #include "ysf/scene.h"
+#include "ysf/acttick.h"
+#include "gactnew.h"
 #include <stdio.h>
 #include <string.h>
 #include "crt.h"
@@ -305,12 +307,12 @@ void yplayer_place(const float *pos, float yaw)
     memcpy(p, pos, 12);
     const int32_t id = actor_id(13);
     const gakind *k = kind_find("CAST_ADOL");
-    K.pl_init(a, id, CF(int32_t, k, 0x60), CF(int32_t, k, 0x64), CF(int32_t, k, 0x68), CF(int32_t, k, 0x6c));
+    actor_init(a, id, CF(int32_t, k, 0x64), CF(int32_t, k, 0x60), CF(int32_t, k, 0x68), CF(int32_t, k, 0x6c));
     if (*G.mode) {
         yaw = G.spawn[3];
         memcpy(p, G.spawn, 12);
     }
-    K.pl_at(a, p, yaw);
+    actor_place(a, p, yaw);
     ycursor_turn((rcursor *)(void *)G.cursor, yaw);
     const float d = xf32(__builtin_fabsl(ang_delta(g_rinput.slots[*g_rinput.idx].angle, yaw)));
     if (d > 0x1.cb91f4p+0) AF(uint8_t, a, 0x5f5) = 1;                  /* .rdata 0x564308 */
@@ -344,11 +346,11 @@ int32_t ymap_actors(const char *name)
         if (*G.spawn_arg != crt_ftol(r->when)) continue;
         void *o = pool_alloc(&g_gobj.pool[GP_ACTOR], 0);
         gplayer *a = o ? actor_new(o) : 0;
-        K.path_set(a, &r->pts[0][0], r->npts, p);
-        const float *pp = K.path_pick(a);
+        actor_path_set(a, &r->pts[0][0], r->npts, p);
+        const float *pp = yact_path_pick(a);
         if (pp) memcpy(p, pp, 12);
-        K.act_init(a, id, kind, CF(int32_t, k, 0x64), CF(int32_t, k, 0x68), CF(int32_t, k, 0x6c));
-        K.act_at(a, p, yaw);
+        actor_init(a, id, CF(int32_t, k, 0x64), kind, CF(int32_t, k, 0x68), CF(int32_t, k, 0x6c));
+        actor_place(a, p, yaw);
         if (AF(uint8_t, a, 0xa0) & 8u) enemy_stats(a, (uint32_t)(kind - 14), 0);
         AF(int32_t, a, 0x520) = r->stand != 0;
         AF(float, a, 0x544) = (float)r->box[0];

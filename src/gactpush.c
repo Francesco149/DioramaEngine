@@ -8,11 +8,20 @@
 #include "gmath.h"
 #include "rtext.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: only the volumes' test and the contact list so far */
+#ifdef DE_GAME_YSF
+static int32_t s_party[3];
+static gplayer *s_players[4];
+#else
 static int32_t s_party;
 static gplayer *s_players[3];
-gactpush_refs g_gactpush = { &s_party, s_players, g_cos256 };
 #endif
+gactpush_refs g_gactpush = {
+#ifdef DE_GAME_YSF
+    s_party,
+#else
+    &s_party,
+#endif
+    s_players, g_cos256 };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -105,7 +114,6 @@ uint8_t contact_seen(gplayer *a, const void *other, const gcoll *c)
     return 0;
 }
 
-#ifndef DE_GAME_YSF
 /* every GoBase's volume at +0xA0 */
 static inline gcoll *coll_of(void *o) { return (gcoll *)((uint8_t *)o + 0xa0); }
 
@@ -163,6 +171,67 @@ static void push_off_first(gplayer *a, int pool)
     if (o && touches(a, o, coll_of(o), &ang)) push_back_tab(a, ang);
 }
 
+#ifdef DE_GAME_YSF
+/* o a companion (players 1..3) while its flag (0x5c58e0 [3]) is on */
+static int companion(const gplayer *o)
+{
+    const gactpush_refs *g = &g_gactpush;
+    for (int k = 0; k < 3; k++)
+        if (g->party[k] && o == g->players[k + 1]) return 1;
+    return 0;
+}
+
+/* YSF_00431600 (ESI the actor; Ys VI 0x44c4b0): a companion counts for the player's side, and an actor of the player's side moves only
+ * them; one with flags16c bit 25 stays put off kinds 0x56, 0x6B, 0x90 (its push of them stands). The bosses: 1..4 and 7 (three volumes at
+ * +0x744) by the table, the fifth (once per set dword of four at +0x360) and the eighth (while +0x2D0) by the x87 */
+void act_push(gplayer *a)
+{
+    if (!(a->coll.flags & 0x80)) return;
+    float ang;
+    const uint32_t na = g_gobj.pool[GP_ACTOR].n;
+    void **actors = g_gobj.pool[GP_ACTOR].live;
+    for (uint32_t i = 0; i < na; i++) {
+        gplayer *o = actors[i];
+        if (o == a || !touches(a, o, &o->coll, &ang)) continue;
+        const float w = push_w(a, K07);
+        const float cx = xf32(x87_fcos(ang) * w);
+        const float sz = xf32(x87_fsin(ang) * w);
+        a->touch |= 8;
+        o->touch |= 8;
+        const int side = (a->coll.flags & 1) || companion(a);
+        if ((!side || companion(o)) && o->spr.id != 9) {
+            o->push_v[0] = xf32((long double)o->push_v[0] + cx);
+            o->push_v[2] = xf32((long double)o->push_v[2] + sz);
+        }
+        if (!side) {
+            if ((o->coll.flags & 1) || companion(o)) continue;
+            if ((a->flags16c & 0x2000000u) && (o->kind == 0x56 || o->kind == 0x6b || o->kind == 0x90)) continue;
+        }
+        if (a->spr.id != 9) {
+            a->push_v[0] = xf32((long double)a->push_v[0] - cx);
+            a->push_v[2] = xf32((long double)a->push_v[2] - sz);
+        }
+    }
+    const uint32_t nm = g_gobj.pool[GP_MESH].n;
+    void **meshes = g_gobj.pool[GP_MESH].live;
+    for (uint32_t i = 0; i < nm; i++)
+        if (touches(a, meshes[i], coll_of(meshes[i]), &ang)) push_back_tab(a, ang);
+    push_off_first(a, GP_BOSS1);
+    push_off_first(a, GP_BOSS2);
+    push_off_first(a, GP_BOSS3);
+    push_off_first(a, GP_BOSS4);
+    uint8_t *b = g_gobj.pool[GP_BOSS5].live[0];
+    if (b)
+        for (int k = 0; k < 4; k++)
+            if (((const int32_t *)(const void *)(b + 0x360))[k] && touches(a, b, coll_of(b), &ang)) push_back_trig(a, ang);
+    b = g_gobj.pool[GP_BOSS7].live[0];
+    if (b)
+        for (int k = 0; k < 3; k++)
+            if (touches(a, b, (const gcoll *)(const void *)(b + 0x744) + k, &ang)) push_back_tab(a, ang);
+    b = g_gobj.pool[GP_BOSS8].live[0];
+    if (b && *(const int32_t *)(const void *)(b + 0x2d0) && touches(a, b, coll_of(b), &ang)) push_back_trig(a, ang);
+}
+#else
 /* FUN_0044c4b0: a live actor (volume bit 7) against, in order: the other actors, the meshes, the first three bosses, the
  * fourth's two parts (unless off), the fifth boss once per set slot of nine, the seventh boss, the eighth's 34 parts
  * (present and on) — each volume it touches (touches) pushes it. Off an actor o, w = push_k × 0.7 (≥ 0.025) along the x87

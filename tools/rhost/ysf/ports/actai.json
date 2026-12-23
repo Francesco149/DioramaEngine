@@ -46,18 +46,9 @@
   "0x43a69b": "the CRT's _CIatan2", "0x43ab32": "the CRT's _CIatan2", "0x43b063": "the CRT's _CIatan2"
  },
  "gates": {
-  "g_yai_calls.move": {"site": "0x439131", "in": "0x4390d0", "off": "8:0x34", "to": "0x42e3a0", "args": ["s0"]},
-  "g_yai_calls.move_off": {"site": "0x43915b", "in": "0x4390d0", "off": "8:0x34", "to": "0x42e3a0", "args": ["s0"]},
-  "g_yai_calls.push": {"site": "0x439136", "in": "0x4390d0", "off": "8:0x34", "to": "0x431600", "args": ["esi"]},
-  "g_yai_calls.tick": {"site": "0x439153", "in": "0x4390d0", "off": "8:0x34", "to": "0x42fba0", "args": ["s0"]},
-  "g_yai_calls.land": {"site": "0x43918a", "in": "0x4390d0", "off": "8:0x34", "to": "0x430970", "args": ["esi", "eax"]},
   "g_yai_calls.draw": {"site": "0x439378", "in": "0x4390d0", "off": "8:0x34", "to": "0x439510", "args": ["s0"]},
   "g_yai_calls.hover": {"site": "0x43909f", "in": "0x439030", "off": "0x4", "to": "0x4326e0", "args": ["ecx"]},
   "g_yai_calls.ach_death": {"site": "0x438e6f", "in": "0x438e00", "off": "0x4", "to": "0x5036c0", "args": []},
-  "g_yai_calls.init": {"site": "0x43a3c2", "in": "0x43a330", "off": "0x34", "to": "0x42d730", "args": ["s0", "s1", "s2", "s3", "ecx", "edx"]},
-  "g_yai_calls.init_child": {"site": "0x43add2", "in": "0x43ad40", "off": "0x2c", "to": "0x42d730", "args": ["s0", "s1", "s2", "s3", "ecx", "edx"]},
-  "g_yai_calls.place": {"site": "0x43a3f0", "in": "0x43a330", "off": "0x34", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},
-  "g_yai_calls.place_child": {"site": "0x43ae06", "in": "0x43ad40", "off": "0x2c", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},
   "g_gactpl_calls.state": {"site": "0x439016", "in": "0x438f00", "off": "0x14", "to": "0x435e80", "args": ["ecx", "s0", "s1", "s2", "s3"]},
   "g_gactpl_calls.state1": {"site": "0x4390c6", "in": "0x439030", "off": "0x4", "to": "0x435e80", "args": ["ecx", "s0", "s1", "s2", "s3"]},
   "g_gactidle_calls.run_motion": {"site": "0x43b4d1", "in": "0x43b4b0", "off": "0x4", "to": "0x432830", "args": ["eax"]},

@@ -108,6 +108,17 @@ typedef struct gactmove_calls {           /* the unported callees, one per retai
     void (*mot_land_start)(void *mot, gplayer *a, int32_t k);         /* 0x44b54e → 0x405d30 */
 } gactmove_calls;
 extern gactmove_calls g_gactmove_calls;
+#ifdef DE_GAME_YSF
+typedef struct yactmove_refs {
+    const uint8_t *whole;                 /* 0x594761 */
+    const int32_t *busy;                  /* 0x5948a0 [2] */
+    gplayer *const *player;               /* 0x5945dc */
+    const uint32_t *equip;                /* 0x5c4324 the equipment's flags */
+    const int32_t *boss_on;               /* 0x5c5678 */
+    void *ci_cos, *ci_sin;                /* .text 0x5453c0 __CIcos, 0x545290 __CIsin (st0 in, st0 out) */
+} yactmove_refs;
+extern yactmove_refs g_yactmove;
+#endif
 
 float actor_fall_curve(float vy);                     /* FUN_00434b60 (cdecl; st0) */
 float actor_sqrt(const float *x);                     /* FUN_00402460 (cdecl; st0) */

@@ -124,7 +124,6 @@
   "g_ydmg_calls.spot_blood": {"site": "0x47b2f9", "in": "0x47aed0", "off": "8:0x84", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
   "g_ydmg_calls.pl_blood": {"site": "0x47da57", "in": "0x47d350", "off": "8:0x5c", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
   "g_ydmg_calls.aim": {"site": "0x47bd95", "in": "0x47bc80", "off": "8:0x84", "to": "0x4f4e90", "args": ["eax"]},
-  "g_ydmg_calls.stop": {"site": "0x47bdb9", "in": "0x47bc80", "off": "8:0x84", "to": "0x430b80", "args": ["ecx"]},
   "g_ydmg_calls.burst": {"site": "0x47c279", "in": "0x47bc80", "off": "8:0x84", "to": "0x4e8c30", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
   "g_ydmg_calls.kill_mark": {"site": "0x47c94e", "in": "0x47bc80", "off": "8:0x84", "to": "0x502980", "args": []},
   "g_ydmg_calls.status_add": {"site": "0x47d813", "in": "0x47d350", "off": "8:0x5c", "to": "0x434f10", "args": ["s0"]},

@@ -1006,3 +1006,7 @@ The guard's blend there is (255, 255, 0): the third store takes the 0 left under
 
 `0x4bb420` alone of the interpreter's actor commands does not test what its search found: with no such script id it reads +0x47C / +0x498 of
 NULL and faults. The game over on map 142 (`0x41a510`) says two lines at once when kind 72 is the last one alive (`vo_35014`, then `vo_35214`).
+
+## 100. Felghana: an actor with several patrol points always starts at the first
+
+`0x4308f0`: draws a random point other than the last (+0x5B4), then sets +0x5B4 to 0 and returns the first point: only the draws from the random stream remain.

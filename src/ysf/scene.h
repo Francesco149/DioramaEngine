@@ -36,12 +36,6 @@ typedef struct yscene_calls {             /* the unported callees by call site *
     void (*sky_setup)(void *sky, const char *rec);                                 /* 0x4be6e0 */
     struct gxx *(*xx_new)(void *o);                                                /* 0x4e25a0 */
     struct gxx *(*xx_new2)(void *o);
-    void (*pl_init)(gplayer *a, int32_t id, int32_t kind, int32_t v64, int32_t v68, int32_t v6c);    /* 0x42d730 */
-    void (*act_init)(gplayer *a, int32_t id, int32_t kind, int32_t v64, int32_t v68, int32_t v6c);
-    void (*pl_at)(gplayer *a, const float *p, float yaw);                          /* 0x42e080 */
-    void (*act_at)(gplayer *a, const float *p, float yaw);
-    void (*path_set)(gplayer *a, const float *pts, uint32_t n, const float *extra);   /* 0x430890 */
-    const float *(*path_pick)(gplayer *a);                                         /* 0x4308f0 */
     void (*script_setup)(void *s, const char *path, const char *name, uint32_t n, const uint32_t *args);   /* 0x4b61e0 */
     void (*script_run)(void *s);                                                   /* 0x4b63c0 */
 } yscene_calls;

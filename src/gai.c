@@ -152,8 +152,8 @@ void ai_hover(gplayer *a, int32_t unused)
     if (a->ai.stun) return;
 #endif
     if (t->on_ground) a->ai.ground = t->ground_y;
-#ifdef DE_GAME_YSF                        /* up to state 1 (unsigned) over the water */
-    const float h = (uint32_t)a->ai.state <= 1u ? a->water_y : a->ground_y < a->ai.ground ? a->ai.ground : a->ground_y;
+#ifdef DE_GAME_YSF                        /* up to state 1 (unsigned) over the height it was placed at */
+    const float h = (uint32_t)a->ai.state <= 1u ? a->unk_434 : a->ground_y < a->ai.ground ? a->ai.ground : a->ground_y;
 #else
     const float h = a->ground_y < a->ai.ground ? a->ai.ground : a->ground_y;
 #endif

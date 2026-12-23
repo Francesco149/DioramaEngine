@@ -31,6 +31,13 @@ typedef struct gact_tick_refs {           /* its inputs (retail addresses in the
     const int32_t *alt_steps;             /* 0x579c08 (script flag 80; the map load clears it): sounds from 0x2C up + 8 */
 } gact_tick_refs;
 extern gact_tick_refs g_gact_tick;
+#ifdef DE_GAME_YSF
+typedef struct gact_tick_yrefs {
+    const int32_t *yaw_off;               /* 0x5c5900 the footprints without the view's yaw */
+    uint8_t *flash_w;                     /* 0x5c4298 gact_tick_refs.flash, cleared */
+} gact_tick_yrefs;
+extern gact_tick_yrefs g_gact_tick_y;
+#endif
 
 typedef void *gact_fx_fn(int32_t id, const float *pos, const float *rot, const float *scale, int32_t e, int32_t f,
                          const void *g, float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x429a20 (cdecl): an effect */

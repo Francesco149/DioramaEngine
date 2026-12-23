@@ -18,19 +18,10 @@ typedef struct yai_refs {
 extern yai_refs g_yai;
 
 typedef struct yai_calls {                /* the unported callees */
-    void (*move)(gplayer *a);             /* 0x439131 -> 0x42e3a0 (actor_move) */
-    void (*move_off)(gplayer *a);         /* 0x43915b */
-    void (*push)(gplayer *a);             /* 0x439136 -> 0x431600 (act_push) */
-    void (*tick)(gplayer *a);             /* 0x439153 -> 0x42fba0 (act_tick) */
-    void (*land)(gplayer *a, int32_t k);  /* 0x43918a -> 0x430970 (act_step_se) */
     void (*draw)(gplayer *a);             /* 0x439378 -> 0x439510 (the actor's draw) */
     void (*hover)(gplayer *a);            /* 0x43909f -> 0x4326e0 (act_hover) */
     void (*ach_death)(void);              /* 0x438e6f -> 0x5036c0 (platform) */
     void (*game_over)(void);              /* 0x438ede -> 0x41a510 */
-    int32_t (*init)(gplayer *a, int32_t id, int32_t w64, int32_t w6c, int32_t w68, int32_t kind);        /* 0x43a3c2 -> 0x42d730 (actor_init) */
-    int32_t (*init_child)(gplayer *a, int32_t id, int32_t w64, int32_t w6c, int32_t w68, int32_t kind);  /* 0x43add2 */
-    void (*place)(gplayer *a, const float *p, float yaw);         /* 0x43a3f0 -> 0x42e080 (actor_place) */
-    void (*place_child)(gplayer *a, const float *p, float yaw);   /* 0x43ae06 */
 } yai_calls;
 extern yai_calls g_yai_calls;
 

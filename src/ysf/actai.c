@@ -1,5 +1,9 @@
 /* ysf/actai.c — see ysf/actai.h. x87: each retail `fstp dword` forced (xf32); compares as retail orders them. */
 #include "ysf/actai.h"
+#include "gactnew.h"
+#include "gactpush.h"
+#include "gactmove.h"
+#include "gacttick.h"
 #include "gactidle.h"
 #include "gactpl.h"
 #include "gactdraw.h"
@@ -67,14 +71,14 @@ void yactor_state0(gplayer *a)
         if (*g->whole) {
             if (1.0f > a->stats.hp) yplayer_die(a);                   /* fcomp: test 41h jnz (NaN alive) */
             else player_live(a);
-            c->move(a);
-            c->push(a);
+            actor_move(a);
+            act_push(a);
             hit_test(0, a, a->pos, a->yaw);
-            c->tick(a);
-        } else c->move_off(a);
+            act_tick(a);
+        } else actor_move(a);
         if (a->touch & 1) {
             a->touch = 0;
-            if (!a->wading && !a->under) c->land(a, a->unk_584);
+            if (!a->wading && !a->under) act_step_se(a, a->land_kind);
             memset((uint8_t *)&a->spr + 0xf4, 0, 8);                             /* +0x9A4 */
             int32_t fx = 0;
             if (a->unk_677 && a->mot_class == 2) fx = a->unk_734 ? 9 : 12;
@@ -127,11 +131,11 @@ gplayer *yactor_spawn(int32_t kind, uint32_t x, uint32_t y, uint32_t z, int32_t 
     void *o = pool_alloc(&g_gobj.pool[GP_ACTOR], 0);
     gplayer *a = o ? actor_new(o) : 0;
     if (!a) return 0;
-    g_yai_calls.init(a, id, w64, rec_i(r, 0x6c), w68, rec_i(r, 0x60));
+    actor_init(a, id, w64, rec_i(r, 0x60), w68, rec_i(r, 0x6c));
     const uint32_t p[3] = { x, y, z };
     float at[3];
     memcpy(at, p, 12);
-    g_yai_calls.place(a, at, ang_from_deg(deg));
+    actor_place(a, at, ang_from_deg(deg));
     enemy_stats(a, (uint32_t)rec_i(r, 0x60) - 14u, level);
     a->wander.box[2] = -3.0f;
     a->wander.box[0] = -3.0f;
@@ -154,12 +158,12 @@ gplayer *yactor_child(gplayer *w, int32_t kind, float dx, float dy, float dz, ui
     const uint8_t *r = *g_yai.kinds + ((uint32_t)kind << 9);
     const int32_t w6c = rec_i(r, 0x6c), w64 = rec_i(r, 0x64);
     const int32_t id = actor_id(kind);
-    g_yai_calls.init_child(a, id, w64, w6c, rec_i(r, 0x68), rec_i(r, 0x60));
+    actor_init(a, id, w64, rec_i(r, 0x60), rec_i(r, 0x68), w6c);
     float at[3];
     at[0] = xf32((long double)w->pos[0] + dx);
     at[1] = xf32((long double)w->pos[1] + dy);
     at[2] = xf32((long double)w->pos[2] + dz);
-    g_yai_calls.place_child(a, at, xf32(w->heading));
+    actor_place(a, at, xf32(w->heading));
     enemy_stats(a, (uint32_t)rec_i(r, 0x60) - 14u, level);
     a->wander.stand = w->wander.stand;
     a->wander.box[2] = xf32(w->wander.box[2]);

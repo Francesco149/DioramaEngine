@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1129 game functions / 370,124 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (30.35% of bytes); + 0 library functions; 1127 with a row.
+**1144 game functions / 387,555 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (31.78% of bytes); + 0 library functions; 1142 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -464,15 +464,29 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x42d4e0` | `mot_value_42D4E0` | 64 | game | `textsub`: `mot_value` | src/gactmove.c |
 | `0x42d520` | `obj_dec_counts_42D520` | 47 | game | `textsub`: `obj_dec_counts` | src/gupdate.c |
 | `0x42d560` | `actor_new_42D560` | 158 | game | `textsub`: `actor_new` | src/gactnew.c |
+| `0x42d600` | `GoActor__vf4` | 27 | game | `acttick`: `yactor_delete` | src/ysf/acttick.c, src/ysf/acttick.h |
+| `0x42d620` | `actor_dtor_42D620` | 177 | game | `acttick`: `yactor_dtor` | src/ysf/acttick.c, src/ysf/acttick.h |
 | `0x42d6e0` | `actor_kill_42D6E0` | 72 | game | `acttick`: `actor_kill` | src/gobj.c |
+| `0x42d730` | `sub_42D730` | 2050 | game | `acttick`: `actor_init` | src/ysf/acttick.c |
+| `0x42e080` | `actor_place_42E080` | 642 | game | `acttick`: `actor_place` | src/genemy_c.c |
 | `0x42e320` | `gcam_subject_42E320` | 114 | game | `region`: `gcam_subject` | src/gregion.c |
+| `0x42e3a0` | `actor_move_42E3A0` | 6132 | game | `acttick`: `actor_move` | src/gactmove.c |
+| `0x42fba0` | `act_tick_42FBA0` | 3089 | game | `acttick`: `act_tick` | src/gacttick.c |
+| `0x4307c0` | `sub_4307C0` | 200 | game | `acttick`: `yemotion_new` | src/ysf/acttick.c, src/ysf/acttick.h |
 | `0x430890` | `actor_path_set_430890` | 92 | game | `acttick`: `actor_path_set` | src/gactnew.c |
+| `0x4308f0` | `sub_4308F0` | 123 | game | `acttick`: `yact_path_pick` | src/ysf/acttick.c, src/ysf/acttick.h |
+| `0x430970` | `act_step_se_430970` | 304 | game | `acttick`: `act_step_se` | src/gacttick.c |
 | `0x430aa0` | `sub_430AA0` | 222 | game | `motion`: `yact_se` | src/ysf/motion.c, src/ysf/motion.h |
+| `0x430b80` | `sub_430B80` | 78 | game | `acttick`: `yact_hold` | src/ysf/acttick.c, src/ysf/acttick.h |
+| `0x430bd0` | `sub_430BD0` | 120 | game | `acttick`: `yact_anim_init` | src/ysf/acttick.c, src/ysf/acttick.h |
+| `0x430c50` | `sub_430C50` | 1222 | game | `acttick`: `yact_preload` | src/ysf/acttick.c, src/ysf/acttick.h |
+| `0x4312e0` | `PoolManager4496D0__Alloc_4312E0` | 253 | game | `acttick`: `alloc_emotion` | src/ysf/acttick.c |
 | `0x4313e0` | `sub_4313E0` | 118 | game | `locus`: `free_emotion` | src/gobj.c |
 | `0x431460` | `sub_431460` | 61 | game | `acttick`: `rand_dir_xz` | src/gxxnew.c |
 | `0x4314a0` | `sub_4314A0` | 91 | game | `acttick`: `rand_ring_xz` | src/gxxnew.c |
 | `0x431500` | `Vec3_Equal_431500` | 52 | game | `acttick`: `actor_vec3_eq` | src/gactmove.c |
 | `0x431540` | `sweep_init_431540` | 180 | game | `mesh`: `sweep_init` | src/gactmove.c |
+| `0x431600` | `sub_431600` | 2880 | game | `acttick`: `act_push` | src/gactpush.c |
 | `0x432140` | `hit_start_432140` | 223 | game | `damage`: `hit_start` | src/ghit.c |
 | `0x438bb0` | `Matrix44E__SetRotationY_438BB0` | 91 | game | `actai`: `act_rot_y` | src/gactidle.c |
 | `0x438c10` | `pl_reset_438C10` | 482 | game | `actai`: `pl_reset` | src/gscr_actor.c |
@@ -529,6 +543,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x47e1a0` | `sub_47E1A0` | 175 | game | `damage`: `yobj2_new` | src/ysf/damage.c, src/ysf/damage.h |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4b2720` | `sub_4B2720` | 134 | game | `acttick`: `yemotion_ctor` | src/ysf/acttick.c, src/ysf/acttick.h |
 | `0x4b27b0` | `emotion_delete_4B27B0` | 93 | game | `locus`: `yemotion_delete` | src/ysf/locus.c, src/ysf/locus.h |
 | `0x4b2810` | `emotion_update_4B2810` | 854 | game | `locus`: `emotion_update` | src/gemotion.c |
 | `0x4b2b70` | `emotion_ctor_4B2B70` | 134 | game | `locus`: `locus_new` | src/gmotobj.c |
