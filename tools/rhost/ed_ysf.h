@@ -38,5 +38,14 @@
 #define ED_IID_IDirectSoundBuffer8    ED_GUID_LIT(0x6825A449, 0x7524, 0x4D82, { 0x92, 0x0F, 0x50, 0xE3, 0x6A, 0xB3, 0xAB, 0x1E })
 #define ED_IID_IDirectSound3DBuffer   ED_GUID_AT(0x553da8u)
 #define ED_IID_IDirectSound3DListener ED_GUID_AT(0x553d98u)
+/* the product (rh_product.c, docs/reference/vendor-exe.md): the one supported file, and how its messages name things */
+#define ED_EXE_SIZE    1782784u
+#define ED_EXE_SHA256  "94e33171740a94896fffde4c20a9c6c3ea43de69aa7fdf0b69a69e2002f7d393"
+#define ED_EXE_BUILD   "Steam, 2020-02-19"
+#define ED_EXE_RELEASE "the Steam release (app 207320, exe of 2020-02-19)"
+#define ED_GAME_TITLE  "Ys: The Oath in Felghana"
+#define ED_GAME_DIR    "Ys The Oath in Felghana"
+#define ED_PRODUCT     "diorama-standalone-felghana"
+#define ED_PRODUCT_LAD "standalone-felghana"
 #define iat_override_ed iat_try          /* Felghana does not import: RegCreateKeyExA, GetTimeZoneInformation, FindFirstFileA,
                                           * TerminateThread, timeSetEvent, timeKillEvent */

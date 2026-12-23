@@ -14,7 +14,7 @@
   rhost.py coverage [--only RE]           first-hit coverage of every IDA function over the corpus
   rhost.py corpus --check --standalone    the standalone gate: zero retail code (data sections only), = pure retail; a
                                           FULL pass on a clean tree proves the product (prove_no_retail_code.py) and
-                                          writes tools/ci/standalone_gate.json (commit it; --no-record: don't)
+                                          writes tools/ci/standalone_gate.json (Felghana: _ysf.json; commit it; --no-record: don't)
   rhost.py standalone-survey [--only RE]  the standalone's worklist: hybrid + every other retail entry trapped/counted
                                           → $DIORAMA_EPHE/standalone/worklist.tsv, gates.tsv
   rhost.py diff A.rhs B.rhs               classify the differences between two dumps
@@ -931,7 +931,7 @@ def cmd_corpus(a):
             print(f"  NOTE {n} started from {ref[len('@scenario:'):]}'s previous profile: bless again")
     if a.check:
         print(f"CHECK: {'PASS' if not bad else 'FAIL'} ({bad} scenario(s) differ from expected.json)")
-        if getattr(a, "standalone", False) and not bad and done == len(names) and ED != "ysf":   # the record is Ys VI's
+        if getattr(a, "standalone", False) and not bad and done == len(names):
             standalone_record(a, names, bdir)
         return 1 if bad else 0
     return 0 if done == len(names) else 1
@@ -964,16 +964,17 @@ def state_regression_hint(n, bdir, exp, got):
 def standalone_record(a, names, bdir):
     """the release gate's record (tools/ci/standalone_ready): after a FULL-corpus standalone PASS on a clean INPUTS tree,
     prove the product (tools/standalone/prove_no_retail_code.py: the game exe + every run's audit) and write
-    tools/ci/standalone_gate.json — PASS with the proof's verdict; standalone_ready is ready only when it says PROVEN"""
+    tools/ci/standalone_gate.json (Felghana: standalone_gate_ysf.json) — PASS with the proof's verdict; standalone_ready is ready only when it says PROVEN"""
+    scen = os.path.relpath(SCEN, ROOT)
     if a.only or getattr(a, "no_record", False) or os.environ.get("RHOST_DROP_HOOKS"):
         print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "RHOST_DROP_HOOKS: a reduced hook set"
                                          if os.environ.get("RHOST_DROP_HOOKS") else "--no-record") + ")")
         return
-    ready = [sys.executable, os.path.join(ROOT, "tools", "ci", "standalone_ready")]
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "tools/rhost", "tools/standalone", "tests/scenarios"],
+    ready = [sys.executable, os.path.join(ROOT, "tools", "ci", "standalone_ready"), "--ed", "ysf" if ED == "ysf" else "dx9"]
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "tools/rhost", "tools/standalone", scen],
                            cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if dirty:
-        print(f"RECORD: not written — uncommitted src / tools/rhost / tools/standalone / tests/scenarios changes (commit, then "
+        print(f"RECORD: not written — uncommitted src / tools/rhost / tools/standalone / {scen} changes (commit, then "
               f"re-run the check):\n{dirty[:1500]}")
         return
     audits = [os.path.join(bdir, n, "standalone_audit.txt") for n in names]
@@ -981,7 +982,7 @@ def standalone_record(a, names, bdir):
     if len(audits) != len(names):
         print(f"RECORD: not written — {len(names) - len(audits)} run(s) without a standalone_audit.txt")
         return
-    pr = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "standalone", "prove_no_retail_code.py"), "--require-game"]
+    pr = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "standalone", "prove_no_retail_code.py"), "--ed", "ysf" if ED == "ysf" else "dx9", "--require-game"]
                         + [x for p in audits for x in ("--audit", p)], cwd=ROOT, capture_output=True, text=True)
     open(os.path.join(bdir, "proof.txt"), "w").write(pr.stdout + pr.stderr)
     verdict = "PROVEN" if pr.returncode == 0 else "NOT PROVEN"

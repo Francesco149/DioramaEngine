@@ -1,7 +1,9 @@
-/* rh_product.c — diorama-standalone.exe only (build.sh: every host file -DRH_PRODUCT; docs/plans/standalone.md step 5,
+/* rh_product.c — diorama-standalone.exe / diorama-standalone-felghana.exe only (build.sh: every host file -DRH_PRODUCT; docs/plans/standalone.md step 5,
  * tools/standalone/README.md). The standalone on the real platform: rhost.c main maps the user's exe DATA-ONLY (retail_map.h
  * has no other path in this build), installs the hook set's entry thunks, seals + audits, and enters the port's CRT start.
  * This file: where the game is, whether it is the supported build, and the few overrides the live platform needs.
+ *
+ * Names below are Ys VI's; Felghana's product (DE_GAME_YSF): ysf_win_dx9.exe, diorama-standalone-felghana.ini, everything from ed_ysf.h.
  *
  * Finding the exe (first that applies):
  *   1. the command line: a path to ys6_win_dx9.exe, or to the folder holding it (`--exe F` / `--game D` also work);
@@ -24,11 +26,7 @@
 #include "rhost.h"
 #include <shlobj.h>
 
-/* docs/reference/vendor-exe.md: ys6_win_dx9.exe, Steam app 312540 build 2683341 (1,510,400 bytes) */
-#define RH_EXE_NAME   "ys6_win_dx9.exe"
-#define RH_EXE_SIZE   1510400u
-#define RH_EXE_SHA256 "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef"
-#define PRODUCT_TITLE "DioramaEngine (Ys VI standalone)"
+#define PRODUCT_TITLE "DioramaEngine (" ED_GAME_TITLE " standalone)"
 
 /* ---- sha256 (FIPS 180-4) ---- */
 typedef struct { uint32_t h[8]; uint64_t n; uint8_t b[64]; uint32_t k; } sha256_t;
@@ -117,7 +115,7 @@ static void trim(char *s)
 static void read_ini(char *exe, char *game)
 {
     char p[MAX_PATH], line[MAX_PATH + 16];
-    snprintf(p, sizeof p, "%s\\diorama-standalone.ini", g_self_dir);
+    snprintf(p, sizeof p, "%s\\" ED_PRODUCT ".ini", g_self_dir);
     FILE *f = fopen(p, "r");
     if (!f) return;
     while (fgets(line, sizeof line, f)) {
@@ -144,9 +142,9 @@ static int writable_dir(const char *d)
     return 1;
 }
 static const char USAGE[] =
-    "diorama-standalone.exe [PATH] [--exe FILE] [--game DIR] [--run DIR] [--frames N] [--shot-at F,..] [--shot-every N]\n"
-    "  PATH: your ys6_win_dx9.exe, or the folder that holds it (default: the folder this exe is in, or exe= in\n"
-    "  diorama-standalone.ini beside it). --frames / --shot-*: test runs (stop after N frames; back-buffer PNGs).";
+    ED_PRODUCT ".exe [PATH] [--exe FILE] [--game DIR] [--run DIR] [--frames N] [--shot-at F,..] [--shot-every N]\n"
+    "  PATH: your " ED_EXE ", or the folder that holds it (default: the folder this exe is in, or exe= in\n"
+    "  " ED_PRODUCT ".ini beside it). --frames / --shot-*: test runs (stop after N frames; back-buffer PNGs).";
 static void parse_frames_list(const char *s, uint32_t *out, int *n, int max)
 {
     char b[512]; snprintf(b, sizeof b, "%s", s);
@@ -182,12 +180,12 @@ void rh_product_paths(int argc, char **argv)
     read_ini(ini_exe, ini_game);
     if (pos) {
         char p[MAX_PATH]; full(pos, p, sizeof p);
-        if (is_dir(p)) snprintf(g_exe, sizeof g_exe, "%s\\" RH_EXE_NAME, p); else snprintf(g_exe, sizeof g_exe, "%s", p);
+        if (is_dir(p)) snprintf(g_exe, sizeof g_exe, "%s\\" ED_EXE, p); else snprintf(g_exe, sizeof g_exe, "%s", p);
     }
     else if (a_exe) full(a_exe, g_exe, sizeof g_exe);
     else if (*ini_exe) snprintf(g_exe, sizeof g_exe, "%s", ini_exe);
-    else if (a_game || *ini_game) snprintf(g_exe, sizeof g_exe, "%s\\" RH_EXE_NAME, a_game ? a_game : ini_game);
-    else snprintf(g_exe, sizeof g_exe, "%s\\" RH_EXE_NAME, g_self_dir);
+    else if (a_game || *ini_game) snprintf(g_exe, sizeof g_exe, "%s\\" ED_EXE, a_game ? a_game : ini_game);
+    else snprintf(g_exe, sizeof g_exe, "%s\\" ED_EXE, g_self_dir);
     if (a_game) full(a_game, g_game, sizeof g_game);
     else if (*ini_game) snprintf(g_game, sizeof g_game, "%s", ini_game);
     else dir_of(g_exe, g_game, sizeof g_game);
@@ -199,16 +197,16 @@ void rh_product_paths(int argc, char **argv)
             char la[MAX_PATH];
             if (SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, la) != S_OK) GetTempPathA(sizeof la, la);
             char d[MAX_PATH]; snprintf(d, sizeof d, "%s\\DioramaEngine", la); CreateDirectoryA(d, NULL);
-            snprintf(g_run, sizeof g_run, "%s\\standalone", d);
+            snprintf(g_run, sizeof g_run, "%s\\" ED_PRODUCT_LAD, d);
         }
     }
     CreateDirectoryA(g_run, NULL);
     snprintf(g_logpath, sizeof g_logpath, "%s\\rhost.log", g_run);
     O.exe = g_exe; O.gamedir = g_game; O.rundir = g_run;
     if (!is_file(g_exe))
-        die("Cannot find the game's " RH_EXE_NAME ":\n%s\n\nCopy diorama-standalone.exe into your Ys VI folder (Steam: "
-            "steamapps\\common\\Ys VI, beside " RH_EXE_NAME "), or pass the exe's path, or put exe=PATH into "
-            "diorama-standalone.ini beside diorama-standalone.exe.", g_exe);
+        die("Cannot find the game's " ED_EXE ":\n%s\n\nCopy " ED_PRODUCT ".exe into your " ED_GAME_TITLE " folder (Steam: "
+            "steamapps\\common\\" ED_GAME_DIR ", beside " ED_EXE "), or pass the exe's path, or put exe=PATH into "
+            ED_PRODUCT ".ini beside " ED_PRODUCT ".exe.", g_exe);
     if (!is_dir(g_game)) die("The game folder does not exist:\n%s", g_game);
 }
 
@@ -224,12 +222,12 @@ void rh_product_verify(const char *exe_abs)
     CloseHandle(f);
     char hex[65]; sha_hex(&s, hex);
     rh_log("product: %s — %llu bytes, sha256 %s\n", exe_abs, (unsigned long long)total, hex);
-    if (strcmp(hex, RH_EXE_SHA256))
-        die("%s is not the build this port supports.\n\nFound: %llu bytes, sha256\n%s\n\nSupported: " RH_EXE_NAME " of "
-            "the Steam release (app 312540, build 2683341), %u bytes, sha256\n" RH_EXE_SHA256 "\n\nThe port reads the "
+    if (strcmp(hex, ED_EXE_SHA256))
+        die("%s is not the build this port supports.\n\nFound: %llu bytes, sha256\n%s\n\nSupported: " ED_EXE " of "
+            ED_EXE_RELEASE ", %u bytes, sha256\n" ED_EXE_SHA256 "\n\nThe port reads the "
             "data of exactly that file; use an unmodified copy from the Steam install.", exe_abs, (unsigned long long)total,
-            hex, RH_EXE_SIZE);
-    rh_log("product: the supported build (Steam 2683341) — its data sections only (no code is mapped)\n");
+            hex, ED_EXE_SIZE);
+    rh_log("product: the supported build (" ED_EXE_BUILD ") — its data sections only (no code is mapped)\n");
 }
 
 /* ---- the live platform's overrides ---- */

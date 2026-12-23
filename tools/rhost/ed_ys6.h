@@ -32,4 +32,13 @@
 #define ED_IID_IDirectSoundBuffer8    ED_GUID_AT(0x548398u)
 #define ED_IID_IDirectSound3DBuffer   ED_GUID_AT(0x5483c8u)
 #define ED_IID_IDirectSound3DListener ED_GUID_AT(0x5483b8u)
+/* the product (rh_product.c, docs/reference/vendor-exe.md): the one supported file, and how its messages name things */
+#define ED_EXE_SIZE    1510400u
+#define ED_EXE_SHA256  "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef"
+#define ED_EXE_BUILD   "Steam 2683341"
+#define ED_EXE_RELEASE "the Steam release (app 312540, build 2683341)"
+#define ED_GAME_TITLE  "Ys VI"
+#define ED_GAME_DIR    "Ys VI"             /* steamapps\common\… */
+#define ED_PRODUCT     "diorama-standalone"
+#define ED_PRODUCT_LAD "standalone"        /* the log's folder under LOCALAPPDATA\DioramaEngine */
 #define iat_override_ed iat_override     /* imports the other game lacks */

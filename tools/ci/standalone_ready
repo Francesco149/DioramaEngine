@@ -25,6 +25,10 @@ clean INPUTS tree (it runs the prover first; --no-record: don't):
   tools/ci/standalone_ready --record fail                  # a red check: the record says FAIL → not ready
 then commit tools/ci/standalone_gate.json with the work it certifies.
 
+The second game (Ys: The Oath in Felghana) has a record of its own: `--ed ysf` (or DE_ED=ysf) with any of these = tools/ci/standalone_gate_ysf.json,
+over src/, tools/rhost/, tools/standalone/, tests/scenarios-ysf/. Neither answer looks at the other's record: a stale or red Felghana never holds
+up Ys VI's nightly (no caller passes --ed: they ask for Ys VI), and Felghana is never ready on Ys VI's pass.
+
   tools/ci/standalone_ready            # exit 0 ready / 1 not ready (one line on stdout saying why)
   tools/ci/standalone_ready --built    # + the product exe exists in build/
 """
@@ -37,11 +41,14 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PRODUCT = "build/rhost/diorama-standalone.exe"
 PRODUCT_BUILDER = "tools/rhost/build.sh"
-RECORD = "tools/ci/standalone_gate.json"
-INPUTS = ("src", "tools/rhost", "tools/standalone", "tests/scenarios")
-GATE = "rhost.py corpus --check --standalone"
+EDS = {   # game: product, record, inputs, gate
+    "dx9": ("build/rhost/diorama-standalone.exe", "tools/ci/standalone_gate.json",
+            ("src", "tools/rhost", "tools/standalone", "tests/scenarios"), "rhost.py corpus --check --standalone"),
+    "ysf": ("build/rhost-ysf/diorama-standalone-felghana.exe", "tools/ci/standalone_gate_ysf.json",
+            ("src", "tools/rhost", "tools/standalone", "tests/scenarios-ysf"), "DE_ED=ysf rhost.py corpus --check --standalone --target farm"),
+}
+PRODUCT, RECORD, INPUTS, GATE = EDS["dx9"]
 
 
 def git(*args):
@@ -94,13 +101,16 @@ def record(result, scenarios, proof=None, proof_note=""):
 
 
 def main():
+    global PRODUCT, RECORD, INPUTS, GATE
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--built", action="store_true", help="also require the product exe in build/")
     ap.add_argument("--record", choices=("pass", "fail"), help="write the gate record (rhost.py corpus --check --standalone)")
     ap.add_argument("--scenarios", type=int, default=0)
     ap.add_argument("--proof", choices=("PROVEN", "NOT PROVEN"), help="prove_no_retail_code.py's verdict (with --record)")
     ap.add_argument("--proof-note", default="", help="its failing checks, one line")
+    ap.add_argument("--ed", choices=EDS, default=os.environ.get("DE_ED") or "dx9", help="the game (default $DE_ED, else dx9: Ys VI)")
     a = ap.parse_args()
+    PRODUCT, RECORD, INPUTS, GATE = EDS[a.ed]
     if a.record:
         if a.record == "pass" and not a.proof:
             print("standalone_ready: --record pass needs --proof (tools/standalone/prove_no_retail_code.py's verdict)")

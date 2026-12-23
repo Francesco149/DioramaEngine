@@ -72,3 +72,28 @@ bytes from the user's exe and the dead transcription is dropped by the compiler;
 `tests/`) keep the literal, and `check_retail_tables.py` checks every one against the user's exe (registry: section `.rtab`
 of the host exe). Host-only (rhost) code reads its few retail-identical GUIDs at their VAs too. Result: **check 3's data
 half passes** (0 spans; before: 348 spans, 70,299 B).
+
+## Felghana (`ED=ysf` / `DE_ED=ysf` / `--ed ysf`)
+| | Ys VI | Felghana |
+|---|---|---|
+| product | `build/rhost/diorama-standalone.exe` | `build/rhost-ysf/diorama-standalone-felghana.exe` (`ED=ysf build.sh`; on the farm `DE_ED=ysf farm.py build`) |
+| beside | `ys6_win_dx9.exe`, `diorama-standalone.ini` | `ysf_win_dx9.exe`, `diorama-standalone-felghana.ini` |
+| what differs in `rh_product.c` | `ed_ys6.h` | `ed_ysf.h`: name, sha256, size, title, folder. No other branch |
+| hook spec | the list of `standalone_hooks()` | `replace:*` = every row of `tools/rhost/ysf/ports/*.json`; the prover looks for each name in the exe and in every audit |
+| gate | `rhost.py corpus --check --standalone` | the same with `DE_ED=ysf … --target farm` |
+| record | `tools/ci/standalone_gate.json` over `tests/scenarios/` | `tools/ci/standalone_gate_ysf.json` over `tests/scenarios-ysf/`; `standalone_ready --ed ysf` |
+| reader's text | `RELEASE-README.txt` | `RELEASE-README-felghana.txt` |
+
+- The two records never look at each other: `standalone_ready` without `--ed` (daily_build.py, nightly.yml) = Ys VI alone.
+- **Felghana's own tables** (`src/ysf/`): `YSF_TABLE(va, T, name, dims) = { … };` (`src/retail_data.h`), file or block scope: retail's bytes at the VA, the literal dropped.
+  Checked by `check_retail_tables.py --ed ysf` (compiles them with `-DRD_KEEP_LITERALS`; its docstring has the farm's command). A new table of 16 bytes or more with
+  retail's bytes = a red proof: declare it so from the start. A string in Shift-JIS counts as data.
+- A pooled pair of constants can equal retail's pool by itself (a float 48.0 before a double 21.8, `boss4.c`): one of them read at its VA.
+- gdtoa's `fivesbits[]` (in our exe through mingw's `strtod`) holds 35, 38, 40, 42 as retail's achievement table does: the prover computes that table and sets it aside by content.
+- **Live** (`live.py`, Ys VI too): the product on the farm under wine, a folder and a prefix of its own, `UserProfileHere=1`, real key presses, a null-sink sound server, pictures.
+  `setup`, `start --fresh`, `keys "z Up:1500"`, `shot NAME`, `log`, `stop`, `clean`.
+
+**To ship it (the owner's decision; nothing does today)**, in `nightly.yml`: a guard `standalone_ready --ed ysf` whose failure only leaves Felghana out (`if:` on its steps, never the job's);
+`ED=ysf bash tools/rhost/build.sh`; `prove_no_retail_code.py --ed ysf --no-game` and `no_proprietary_bytes.py` on the exe; the exe and its README appended to `FILES`
+(the asset clean-up drops whatever `FILES` lacks: an unready Felghana disappears from the release instead of going stale); a paragraph in the notes. Its record has to be fresh at the
+commit shipped: a second corpus run a day beside Ys VI's.
