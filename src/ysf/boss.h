@@ -109,7 +109,6 @@ typedef struct yboss8 yboss8_fwd;
 typedef struct yboss_calls {              /* the unported callees */
     void (*bolt1)(gxx *x, const gmo_aim_spec *s);                            /* → 0x4f4ee0 */
     void (*mark2)(const float *at, int32_t n, float r);   /* → 0x4e9d40 a mark on the ground where a ball is to fall */
-    void (*mirrors7)(void *o);            /* → 0x4a7400 its two mirrors' targets */
     void (*ach_boss7)(void);
     void (*ach_boss2)(void);
     void (*ach_boss3)(void);

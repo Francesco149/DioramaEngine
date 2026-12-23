@@ -82,9 +82,7 @@
   "g_ycmd.v2_names": "0x558b48"
  },
  "gates": {
-  "g_ycmd_calls.pickups": {"site": "0x4bc683", "in": "0x4bc630", "off": "0xc", "to": "0x4e56e0", "args": ["s0", "edx", "s1", "ecx", "s2", "s3", "s4"]},
-  "g_ycmd_calls.b7_init": {"site": "0x4bcc7d", "in": "0x4bca00", "off": "0x18", "to": "0x4a7940", "args": ["s0"]},
-  "g_ycmd_calls.b7_init2": {"site": "0x4bcd53", "in": "0x4bca00", "off": "0x18", "to": "0x4a7940", "args": ["s0"]}
+  "g_ycmd_calls.pickups": {"site": "0x4bc683", "in": "0x4bc630", "off": "0xc", "to": "0x4e56e0", "args": ["s0", "edx", "s1", "ecx", "s2", "s3", "s4"]}
  },
  "calls": {
   "0x4bd63e": "a window's class (its vtable's first): gobj_cls reads the byte it returns",

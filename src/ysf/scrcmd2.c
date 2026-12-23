@@ -360,8 +360,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
     while (crt_stricmp(dir, maps[i].dir))
         if (++i == sizeof maps / sizeof *maps) return;
     int k = maps[i].k;
-    const int again = k == 6;
-    if (again && !*G.boss4_on) k = 5;
+    if (k == 6 && !*G.boss4_on) k = 5;
     uint8_t *b = g_gobj.pool[GP_BOSS1 + k].live[0];
     if (d[0]) {
         if (!b) return;
@@ -379,8 +378,8 @@ void yboss_cmd(const int32_t *d, uint32_t n)
         case 3: b = o ? yboss4_new(o) : 0; yboss4_setup((yboss4 *)(void *)b); break;
         case 4: b = o ? yboss5_new(o) : 0; yboss5_setup((yboss5 *)(void *)b); break;
         case 5:
-            if (again) K.b7_init2(b = o ? yboss7_new(o) : 0);
-            else K.b7_init(b = o ? yboss7_new(o) : 0);
+            b = o ? yboss7_new(o) : 0;
+            yboss7_setup((yboss7 *)(void *)b);
             break;
         default: b = o ? yboss8_new(o) : 0; yboss8_setup((yboss8 *)(void *)b); break;
         }

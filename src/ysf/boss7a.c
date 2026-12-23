@@ -55,13 +55,6 @@ static void fade(float alpha, float target, uint32_t rgb, float speed)
     G.fade->rgb2 = 0;
     G.fade->speed = speed;
 }
-static void shake(int32_t t, float x, float y, float z)
-{
-    *G.shake_t = t;
-    G.shake[0] = x;
-    G.shake[1] = y;
-    G.shake[2] = z;
-}
 static void say(const yboss7 *o, const char *name)
 {
     if (0.0f < g_ps->stats.hp && !o->mute) yvoice_say(name, 1024);
@@ -135,7 +128,7 @@ static void a0_blows(yboss7 *o)
         }
         o->hurt = 0;
         o->blows = 0;
-        shake(16, 0.25f, 0.25f, 0.15f);
+        yboss_shake(16, 0.25f, 0.25f, 0.15f);
         drop(&o->ball);
         gs_play_at(211, pos(o));
     }
@@ -227,7 +220,7 @@ static void a1_hands(yboss7 *o)
         o->t3 = 1;
         o->t = 0;
         gs_play_at(216, pos(o));
-        shake(400, 0.1f, 0.1f, 0.1f);
+        yboss_shake(400, 0.1f, 0.1f, 0.1f);
         return;
     }
     if (o->t3 < 1) return;

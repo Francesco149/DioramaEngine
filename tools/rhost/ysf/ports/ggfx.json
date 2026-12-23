@@ -17,6 +17,7 @@
  },
  "binds": {
   "g_yggfx_calls.lost7": "port:yboss7_mirrors_free",
+  "g_yggfx_calls.lost8": "port:yboss8_lost",
   "g_yggfx_calls.lost5": "port:yboss5_mirror_free",
   "g_yggfx_calls.mk_boss7": "port:yboss7_mirrors",
   "g_yggfx_calls.mk_boss1": "port:mirror_target",
@@ -68,7 +69,6 @@
   "0x4159b2": "vt[0], img_reset (gmovie.c)"
  },
  "gates": {
-  "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]},
-  "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]}
+  "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]}
  }
 }

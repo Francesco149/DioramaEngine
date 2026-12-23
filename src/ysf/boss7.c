@@ -230,7 +230,7 @@ void yboss7_setup(yboss7 *o)
         }
     }
     for (int32_t i = 0; i < 35; i++) part(o, i);
-    g_yboss_calls.mirrors7(o);
+    yboss7_mirrors(o);
     o->flash = 0.0f;
     if (*g_dp3bump) {
         G.light[0] = 1.0f;

@@ -53,13 +53,6 @@ static void play_on(int32_t id, const float *m)
     const float at[3] = { m[12], m[13], m[14] };
     gs_play_at(id, at);
 }
-static void shake(int32_t t, float x, float y, float z)
-{
-    *G.shake_t = t;
-    G.shake[0] = x;
-    G.shake[1] = y;
-    G.shake[2] = z;
-}
 /* a motion's frame, once */
 static uint8_t first(yboss7 *o, int32_t i, int32_t f)
 {
@@ -268,7 +261,7 @@ static void at_body(yboss7 *o, int32_t f)
             const float *m = node(o, 0, "f_0113"), at[3] = { m[12], m[13], m[14] };
             fx_on(o, 346, m, s_h_ray[g_ps->difficulty], 2, s_o, 2);
             gs_play_at(215, at);
-            shake(20, 0.35f, 0.35f, 0.25f);
+            yboss_shake(20, 0.35f, 0.35f, 0.25f);
         } else if (f == 276 && first(o, 0, f)) fx(o, 230, s_o, s_h_ray[g_ps->difficulty], 2);
         break;
     case 8:
@@ -311,7 +304,7 @@ static void throws(yboss7 *o, int32_t i)
     for (int k = 0; k < 3; k++) d[k] = xf32((long double)PL->pos[k] - at[k]);
     vec3_normalize(d, d);
     shot(o, 2, 241, at, d, xf32((long double)k_v[diff] * 0.2f), xf32((long double)k_v[diff] * 0.014f), 0.0f, 1.0f, 0, 0, 1, 0.10471976f, 0.0f, xf32(5 - diff), xf32(diff + 19));
-    shake(6, 0.095f, 0.095f, 0.095f);
+    yboss_shake(6, 0.095f, 0.095f, 0.095f);
     gs_play_at(200, at);
 }
 /* motion 12: both hands down */
@@ -322,7 +315,7 @@ static void stamps(yboss7 *o, int32_t i)
     static const float k_up[3] = { 0.0f, 0.1f, 0.0f };
     for (int k = 0; k < 5; k++) fx_on(o, 245, node(o, i, k_a[k]), 10.0f, 2, k_up, 2);
     for (int k = 0; k < 6; k++) fx_on(o, 397, node(o, i, k_b[k]), 10.0f, 2, s_o, 1);
-    shake(60, 0.1f, 0.1f, 0.0f);
+    yboss_shake(60, 0.1f, 0.1f, 0.0f);
     if (i == 1) gs_play(209, 1024);
 }
 /* YSF_00501170 (EDI x, the spec): GoXx sub 15, a spinning shot: gboss1.c xx_spin_setup */
@@ -412,7 +405,7 @@ static void rains(yboss7 *o, int32_t i, int32_t f)
 static void strikes(yboss7 *o, int32_t i)
 {
     play_on(214, node(o, i, "f_0006"));
-    shake(8, 0.3f, 0.3f, 0.0f);
+    yboss_shake(8, 0.3f, 0.3f, 0.0f);
 }
 static void slams(yboss7 *o, int32_t i)
 {
@@ -471,7 +464,7 @@ static void pounds(yboss7 *o, int32_t f)
     const float *m = node(o, 1, "f_0016"), at[3] = { m[12], 0.0f, m[14] };
     fx(o, 326, at, k_h[g_ps->difficulty], 0);
     play_on(208, node(o, 1, "f_0006"));
-    shake(20, 0.25f, 0.25f, 0.0f);
+    yboss_shake(20, 0.25f, 0.25f, 0.0f);
 }
 /* 0x4ae349: motion 11: back to the body */
 static void returns(yboss7 *o, int32_t f)
