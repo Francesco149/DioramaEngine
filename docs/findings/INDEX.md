@@ -23,4 +23,6 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
 | [`unreached.md`](unreached.md) | every ported game function no scenario has run (114), each with the proof that nothing asks for it; none open | coverage 2026-12-22 |
 | [`unrun-blocks.md`](unrun-blocks.md) | basic blocks no run has executed: classes, rules, the open ones; other frame rates; full object pools | coverage 2026-12-22 |
+| [`../ysf-port/`](../plans/ysf-porting.md) | **Felghana** porting notes by task (traps, layouts, probes, enemies, bosses, effects, menus): index = the manual's §7 | split 2026-12-23 |
+| [`../ysf-port/not-ours.md`](../ysf-port/not-ours.md) | **Felghana**: what of the exe is not ours (functions by group, who reaches them); the start-up, a throw | counted 2026-12-23 |
 | [`ysf-script-funcs.md`](ysf-script-funcs.md) | **Felghana**: script functions no scenario has run, the scripts that call them (generated) | hybrid 2026-12-23 |

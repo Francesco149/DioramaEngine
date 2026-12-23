@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""probe.py — plays an enemy state no scenario has: a filed play whose monsters run other states' updates (Felghana; docs/plans/ysf-porting.md §7).
+"""probe.py — plays an enemy state no scenario has: a filed play whose monsters run other states' updates (Felghana; docs/ysf-port/probes.md).
 
   tools/port/probe.py make BASE OLD=NEW [OLD=NEW ..]    tests/scenarios-ysf/tmp-probe-BASE-NEW-NEW..: BASE's trace + one poke a pair at frame 2, retail's
                                                         table of updates (.data 0x591350) at OLD = the VA of NEW's (docs/findings/ysf-enemy-states.tsv)
   tools/port/probe.py cast NAME BASE END OLD=NEW@FRAME .. [FRAME:VA=V ..]    tmp-probe-NAME: BASE cut at END; from FRAME on (before the map with them loads)
                                                         kind OLD's record names kind NEW: its sprite, its state, its number; and any pokes (.data, the
-                                                        heap: hex VA; what a dump shows is the same in every run). `ysf-porting.md` has an example
+                                                        heap: hex VA; what a dump shows is the same in every run). `docs/ysf-port/probes.md` has an example
   tools/port/probe.py expect        after `pb hybrid --only '^tmp-probe'`: each probe's expected.json = its pure run (`pb perturb` compares with it)
   tools/port/probe.py rm            every tmp-probe- gone (never commit one)
 

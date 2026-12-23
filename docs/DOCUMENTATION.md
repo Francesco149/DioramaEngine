@@ -10,7 +10,7 @@ Every document belongs to one class.
 | Entry/policy | `CLAUDE.md`, `AGENT-WORKFLOW.md`, this file | describes current practice; updated with the practice |
 | Current front | `FRONT.md` | only open/forward work; the one hand-edited status source |
 | Derived status | `STATUS.md`, `port-ledger.*`, `port-debt.*` (once generators exist) | generated; never hand-edit |
-| Active plans | `plans/*.md` | stable IDs, status header, acceptance, dependencies |
+| Active plans | `plans/*.md`, `ysf-port/*.md` (Felghana porting notes) | stable IDs, status header, acceptance, dependencies |
 | Reference | `reference/` | identity / toolchain facts with a verification date |
 | Formats | `formats/` | file-format specs; every field cites the retail VA that reads it |
 | Durable findings | `findings/` | evidence and conclusions; no live priority |
