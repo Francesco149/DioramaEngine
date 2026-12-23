@@ -86,4 +86,29 @@ no	game	kind	seen	verified	how	plain
 85	both	math	no	2026-12-23	read	When the game turns written numbers into values, exact halves are rounded down and very long numbers are cut after 24 digits.
 86	both	math	no		read	A few of the built-in maths functions give unusual answers for infinite or vanishingly small numbers.
 87	both	saves	rare	2026-12-23	read	If the Windows user name has letters that the system's language setting cannot express, the game can neither keep its settings nor save, and says nothing about it.
-88	vi	startup	no	2026-12-23	read	The game can report a start-up failure to a Japanese desktop mascot program. The part that says which figure should speak is overwritten before it is sent.
+88	both	startup	no	2026-12-23	read	The game can report a start-up failure to a Japanese desktop mascot program. The part that says which figure should speak is overwritten before it is sent.
+89	f	graphics	rare	2026-12-23	read	When the picture is blurred outwards from a point, the middle of the blur is almost see-through, while its rings have full strength.
+90	f	combat	no	2026-12-23	read	Every rumble of the gamepad after the first is started twice.
+91	f	sound	no	2026-12-23	read	If the sound card refuses the game's music memory twice in a row, the music goes silent and does not come back by itself.
+92	f	graphics	no	2026-12-23	read	Some shadows and marks on the ground are drawn with size zero, and their picture is then placed by leftover memory. They are fully transparent, so nothing shows.
+93	f	math	no	2026-12-23	read	When the game tests a movement against the map, the result for the very first object is not turned back into map coordinates. That is only right for an object that stands unmoved at the origin.
+94	f	menus	no	2026-12-23	data	The game prepares to load special menu icons for screens with full colour and then puts the normal name back over it. The special icons are not in the game at all.
+95	f	startup	no		read	(withdrawn)
+96	f	effects	no	2026-12-23	read	The game finds its effects by their place in two lists. If the first list were shorter than expected, it would read the wrong names.
+97	f	combat	rare	2026-12-23	read	The extra damage from a bracelet's level is only in the number that pops up. The enemy loses the smaller amount without the bonus.
+98	f	input	no	2026-12-23	read	If the settings file does not say which gamepad to use, the game asks for one with a nonsense number.
+99	f	sound	rare	2026-12-23	read	If you die in one particular boss fight against three enemies and only the second of them is still standing, two spoken lines start at the same moment.
+100	both	ai	rare	2026-12-23	read	The game rolls dice for the point where a patrolling character starts, then ignores the result and takes the first point every time.
+101	f	combat	no	2026-12-23	read	When the magic is fully charged, the charge is set to a number that belongs to another table. The charge level stays right.
+102	f	text	no	2026-12-23	read	In a text window without a speaker's name the marks for the letter size are put in twice. The text looks the same.
+103	f	menus	rare	2026-12-23	read	As long as Very Easy is not on the list of the story ranking, the word Cancel is drawn over the line for Nightmare and does not light up when you point at it.
+104	f	ai	no	2026-12-23	read	One enemy that climbs walls checks for a ceiling before it jumps, but looks sideways instead of up.
+105	f	ai	rare	2026-12-23	read	When Adol dies against the first boss, the boss should calm down. It checks his maximum health instead of his health, so it goes on attacking.
+106	f	combat	rare		read	In the fight against three enemies at once the third starts the great joint attack even while the others stand. When one of them is hurt, two spoken lines can start at once.
+107	f	math	no		read	An enemy in the air can be tested for standing on ice with leftover data from an earlier test. It has never been seen to matter.
+108	f	ai	rare	2026-12-23	read	The hidden boss was meant to wait a random time after each strike. A slip makes the wait the same every time.
+109	f	menus	no		read	The shop has a small box with the commands Buy and Leave whose sizes are mixed up. No shop opens with it, so it is never seen.
+110	f	effects	no	2026-12-23	read	The marker that shows where you made a quick save stands a little to one side of the spot where Adol stood.
+111	f	saves	rare		read	If you finish the game faster than a set limit (75 to 120 minutes, depending on the mode), your save is marked as cheated and the time is not entered in the ranking.
+112	f	combat	no	2026-12-23	read	The seventh boss's many parts get their protection against the elements and lose it again at once, except in the time attack.
+113	both	startup	rare	2026-12-23	read	When the game crashes it means to leave a crash report file. It gets the file's name wrong, so there is no report and the game just closes.

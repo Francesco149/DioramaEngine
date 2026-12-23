@@ -1135,21 +1135,27 @@ fail the check (`__security_check_cookie` → the CRT's report): a text near 1 K
 bytes in one piece. Evidence: scenario `error-bgmdef-sstp` (outbox `sstp.txt`: `Script: Couldn't open file.(80ff0009h)\r\n
 ->release\\music\\bgmdef.txt\ng_sound.cpp(34)\n\e`); the port keeps a 0x401-byte buffer and skips the 200th byte's NUL.
 
-Checked 2026-12-23: read (both functions). It needs the hidden SSTP setting and a mascot program.
+Checked 2026-12-23: read (both functions). It needs the hidden SSTP setting and a mascot program. Felghana the same (`0x507190`, `0x506ef0`).
 
 ## 89. Felghana: the radial blur's centre vertex has diffuse 0x0fffffff
 
 `rs_flush` (0x518818) writes seven F's where Ys VI (0x4dd9b0) has 0xffffffff: the fan's centre goes out with alpha 15, its rings with the quad's own. Seen in leg-03,
 frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
 
+Checked 2026-12-23: read, both games.
+
 ## 90. Felghana: the rumble cue is started twice; a failed `data_us` mount does not stop the start-up
 
 `0x50e4c0`: when a cue was played before, the new cue's effect is started twice (once in the branch that stopped the old one, once
   after it). `0x50f880`: a failed `data_us` mount writes its error text and goes on (every other failure returns).
 
+Checked 2026-12-23: read (both functions). Ys VI starts its rumble twice in another place (#50).
+
 ## 91. Felghana: the Ogg refill, a failed Lock
 
 `0x52a450`: when the buffer's second Lock fails too, the stream is silenced and stopped, but `busy` (+0x2e) stays 1 and the half is not marked refilled.
+
+Checked 2026-12-23: read. It needs a sound buffer that cannot be locked twice in a row.
 
 ## 92. Felghana: a decal of size 0 is scaled by stack garbage
 
@@ -1157,24 +1163,34 @@ frames 33742-33771 (the D3D stream). Port: `src/rflush.c` `draw_blur`.
 stack, `0x415fa0` multiplies u, v by it and drops triangles by their sign. Seen in leg-06, frames 12906–19666: colour 0x0000001e, alpha 0, so the player sees nothing; the
 D3D stream and the triangle list's bytes differ. Every run zeroes the dead stack at the entry (`dead_stack`, `base.json`): the port writes 0 there.
 
+Checked 2026-12-23: read (the division, the stack fields); the frames of leg-06 not looked at again.
+
 ## 93. Felghana: the first live mesh's sweep result stays in its local space
 
 `0x41cc00` / `0x41ced0`: the mesh at index 0 of the live list is swept, but its result is neither taken back to world space nor made the next end (`test ebx, ebx; jbe` past both);
 a later mesh's counts only when its push is shorter than the one before it, index 0's local one included. Right only while mesh 0 has the identity matrix.
 
+Checked 2026-12-23: read (`0x41cc00`; `0x41ced0` only its loop's shape).
+
 ## 94. Felghana: the 32-bit back buffer's icon prefix is written over
 
 `0x42a870`: with the back buffer's 32-bit flag (`0x59613c`) `sprintf(dir, "%sz_", "data\menu\icon\")`, then (`0x42a904`) the plain name's 16 bytes, NUL included, over it:
-the `z_` icons are never named (Ys VI has the plain copy in the other branch).
+the `z_` icons are never named (Ys VI has the plain copy in the other branch). Felghana's archives hold no `z_` icon, so nothing is lost.
 
-## 95. Felghana: the SSTP address is no address
+Checked 2026-12-23: read; data (names in the archives).
 
-`0x406090` (engine_ini, with SSTPEnable and a "sakura" / "ssp" mutex): the dword 0x2649 goes over the sockaddr's family and port (family 9801, port 0), and the text "127.0.0.1"
-with its NUL is copied where the four address bytes belong (0x593274). Nothing can be connected with it.
+## 95. (withdrawn) Felghana: the SSTP address is no address
+
+Wrong: `0x593270` is no sockaddr but {port 9801, host text}, as in Ys VI (`0x56ec88`); only its first text byte is read again (`0x408670`: is there a mascot?). The send `0x506ef0` builds its own address from
+the constants "127.0.0.1" (`0x5551b4`) and `htons(0x2649)`, and can connect.
+
+Checked 2026-12-23: read, both games: withdrawn.
 
 ## 96. Felghana: the effect table goes by place in the list, not by id
 
 `0x411220`: `eftlist2`'s records are read as `place - 256` whatever `eftlist`'s length: a first list shorter than 256 would read before the block.
+
+Checked 2026-12-23: read; the length of the shipped `eftlist` not looked up.
 
 ## 97. Felghana: an element's bonus is only in the number shown (damage)
 
@@ -1182,46 +1198,67 @@ with its NUL is copied where the four address bytes belong (0x593274). Nothing c
 a weak spot or a mesh (`0x47aed0`) multiplies first. `0x47a740`: element 255 (none) still reads "the resistance" 255 floats on (+0x4F0 of the target) for the least damage of 1.
 The guard's blend there is (255, 255, 0): the third store takes the 0 left under the 255 on the x87 stack; the player's ward (`0x47d350`) is white.
 
+Checked 2026-12-23: read: the last store to the HP is at `0x47c79b`, the three bracelets' levels (`0x5c56e0` / e4 / e8) are read only after it; the weak spot's product, both blends.
+
 ## 98. Felghana: without GamePadID the pad asked for is a stack address
 
 `0x406ae0`: the variable `GamePadID` is read into last held the loop's pointer over the 34 actions; with the key absent, `0x5b6760` gets that address (its entry's ESP - 0x240).
+
+Checked 2026-12-23: read. The configuration program normally writes the key.
 
 ## 99. Felghana: "is the actor still walking" of an actor that is not there
 
 `0x4bb420` alone of the interpreter's actor commands does not test what its search found: with no such script id it reads +0x47C / +0x498 of
 NULL and faults. The game over on map 142 (`0x41a510`) says two lines at once when kind 72 is the last one alive (`vo_35014`, then `vo_35214`).
 
+Checked 2026-12-23: read. Ys VI's twin `0x494b90` lacks the same test (#62).
+
 ## 100. Felghana: an actor with several patrol points always starts at the first
 
 `0x4308f0`: draws a random point other than the last (+0x5B4), then sets +0x5B4 to 0 and returns the first point: only the draws from the random stream remain.
+
+Checked 2026-12-23: read. Ys VI does the same (#59).
 
 ## 101. Felghana: the magic at full charge is held to the next table's first number
 
 `0x437fb0`: the two thresholds of a level lie at `0x55a278` (300, 3000; held 1, 3000) and are read by the level without a bound: at level 2 the charge is set to the entry
 past the pair + 1, 2 (or 271: the first motion of `0x55a280`). Nothing shows: the level stays 2.
 
+Checked 2026-12-23: read; data (the table: 300, 3000, 1, 3000, 270).
+
 ## 102. Felghana: the text window's tags
 
 `0x4df090`: a line without a speaker's name has its leading `<scale:..>` tags twice (moved over one by one, then the whole text appended to them); with a name the rest alone
 follows. A `<narration:N>` tag's number is copied 4 bytes too long (`'>' - tag - 7` from tag + 11): with a name its 8-byte buffer overflows by one for 5 digits, into a dead local.
 
+Checked 2026-12-23: read.
+
 ## 103. Felghana: the story's leaderboard list without Very Easy
 
 `0x4e0fae`: "Cancel" is placed by the count of the lines drawn, not by their numbers: over Nightmare's line, and it never lights (the row is 10, compared with 2 x 4).
+
+Checked 2026-12-23: read (the row and the comparison).
 
 ## 104. Felghana: a climbing runner's third probe goes sideways, and walls it never cast at
 
 State 48 (`0x454380`, kind 0x3b). Before a hop it looks for a ceiling with the ray (0, 0, h + 0.4): along z, not up (`0x4545e9`, `0x454c21`). At a wall it reads the normals of three rays
 in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x4549f9`): the others' normals are what an earlier ray of the call, or an earlier call, left in the slot.
 
+Checked 2026-12-23: read (both ceiling rays, the three normals).
+
 ## 105. Felghana: the first boss asks for the player's maximum HP, not his HP
 
 `0x47ea90`: with the player dead a boss is meant to fall back to motion 2; the test (`0x47ebd7`) reads the maximum (0x5c437c; the one 0x47edc3 at its death reads the HP,
 0x5c4380), never under 1: it goes on drawing its attacks. Its head (`0x47f0a0`) turns by D3DX's (yaw, pitch, roll) = (0, y, y), one angle twice.
 
+Checked 2026-12-23: read (both tests, the head's rotation).
+
 ## 106. Felghana: the three of states 60 .. 62: who may do what
-0x45fdd0 (the third) makes the great attack's ring (effect 188) and starts the rain at its 65th call whether or not the others stand; the first two do it only when none before them lives. Hurt, each
+0x45fdd0 (the third) makes the great attack's ring (effect 188) and starts the rain at its 65th call whether or not the others stand; the first (`0x45c0b0`) has nobody before it, the second
+(`0x45dec0`) does it only when the first no longer stands. Hurt, each
 says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x45d92e).
+
+Checked 2026-12-23: read (the ring's conditions in all three, the two lines); the rain's own start not read again.
 
 ## 107. Felghana: the ice test reads the ground kind of a ray that hit nothing
 
@@ -1229,15 +1266,21 @@ says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x4
 left there; its normal, by which it would slide, likewise. In 48 plays retail never found a 10. The port sets the kind to 0 before the cast: no ice. (Found by a build whose stack happened to hold a 10: newgame-boot,
 frame 3347, an enemy of state 52.)
 
+Checked 2026-12-23: read (the test); that only a hit writes the byte, and the 48 plays, not checked again.
+
 ## 108. Felghana: the hidden fight's waits, a partner's walk, a caster's dice
 `0x477570` (state 83, kind 0xb0): the calls after each strike are reckoned as rnd % 40 + 110 less one while it rages, and the sum used only as non-zero or not (`neg; sbb; and 0x32`): always 50
 (60 after motion 8, 30 after 300); the dice are drawn for nothing. `0x4706e0` (state 72, the partners): two of them get their walk slowed (0.8, 0.9) before the kind's record is copied over it: all walk
 alike. `0x473730` (state 76): the time to the first rock is a macro's min(120, rnd % 240): below 120 the dice are thrown again, so it can be up to 239.
 
+Checked 2026-12-23: read (the three places).
+
 ## 109. Felghana: the shop's two command rows are set up with their size in the wrong places
 
 `0x4d9170`: buy / leave get the rectangle (172, 3, 0, 318 + 32 i) and the *anchors* 80 and 32: x, y and the size moved by two arguments. The command box is state 0 of the window, which no shop opens on (a
 merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.
+
+Checked 2026-12-23: read (the rows, the set-up's 1 and 4); that the shop's step never sets 0 not followed through its pointer.
 
 ## 110. Felghana: the mist before the eye keeps writing to its particle
 
@@ -1245,22 +1288,30 @@ merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.
 whether it lives: a full pool would be a write through NULL, a particle deleted first a write into a free (or another object's) slot. Both end at the same count, so play does not show it. Ported as it is.
 The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: the sprite stands a little to the right of where the actor stood.
 
+Checked 2026-12-23: read (both).
+
 ## 111. Felghana: three slips in the effect objects
 
 - The boosts' pickup (`0x4e3810`, items 34 .. 39): the large STR and DEF ones add 2, the small ones 1; for the MP pair (38, 39) retail asks for id 36 again, so both add 2.
 - The third boss's homing shots (`0x4e61f0`) test their trail against the player as segments; the point nearest to him comes from (p . a + p . b) / |ab|^2, a sum where the projection needs a difference
   and an offset: away from the origin it is nearly always beyond 1 or below 0, and only the segment's end counts.
-- The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes) marks the save as cheated instead of writing a record. Ported as they are.
+- The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes, `0x4f2738`) marks the save as cheated instead of writing a record. Ported as they are.
 - Felghana's projectile (`0x4f7fd0`): behaviour 36 (the seventh boss's ball) without its boss ends the effect and then clears the boss's two fields at the addresses 0x9b8 / 0x9d0: a fault (`0x4ffdb0`; the port leaves the two
   stores out); 35 and 36 homing without him aim at a place never written.
+
+Checked 2026-12-23: read (the pickups, the sum, the minutes, the two stores); behaviours 35 / 36 homing without him not read again.
 
 ## 112. Felghana: outside the rush the seventh boss's parts lose their resistances as they get them
 
 `GoBoss7`'s set-up (`0x4a7940`), sword not 5 and no time attack: each of the 35 parts gets +0xF4 .. +0x100 = 1.0 (`0x4a8039`), then the boss's 15 dwords of stats are copied to +0xD4 .. +0x10F (`0x4a8064`), over them:
 what stays is the boss's own +0xF4 .. +0x100, 0. In the time attack the copy comes first and the table `0x559b70` stands. No time-attack play shows it: altered calls did (`0x5c570c` 1 > 0).
 
+Checked 2026-12-23: read. The parts' DEF is set to 999 right after, so nothing of it was seen by a player outside altered calls.
+
 ## 113. A crash never writes its own minidump: the file's name goes to `printf`
 
 The translator of structured exceptions (Ys VI `0x4074a0`, Felghana `0x408800`; without Steam) prints `_%8d_crash_%d_%d_%d_%02d%02d%02d.mdmp` where it means to put it over the module path's `.exe`: the call at
 `0x40757d` / `0x4088dd` goes to `printf` (`0x4f8675` / `0x5303f8`), with the destination as its format. `CreateFileA` then gets the running exe's own path (write, no sharing, `CREATE_ALWAYS`), Windows refuses, "CreateFile
 failed" goes to a stdout a windowed program does not have. Read only. The game ends silently, `WinMain` returns -1.
+
+Checked 2026-12-23: read, both games; no crash was provoked.
