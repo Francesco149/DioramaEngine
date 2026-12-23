@@ -10,16 +10,17 @@
 become the corpus the hybrid (and later the standalone) is gated on.
 
 **State 2026-12-23** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
-- **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check` and `--check --standalone`
-  132/132 PASS on the farm (2026-12-22, `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
+- **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check --standalone`
+  144/144 PASS on the farm, proof PROVEN (2026-12-23, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
-- **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all 51
-  plays filed then (8dd0901). Story at leg-31. Porting notes: `plans/ysf-porting.md` §7.
+- **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all 54
+  plays (8dd0901). Story at leg-31. Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone --target farm`, ~22 min), commit it alone.
 
 ## Open: Felghana
-1. ★ Standalone, under way in another worktree (`plans/standalone.md` §Felghana); then its own gate record and `prove_no_retail_code.py` for the second exe.
+1. ★ Standalone (`plans/standalone.md` §Felghana): 52 plays run without retail's code in a worktree, merge due after the nightly; then its own gate record,
+   `prove_no_retail_code.py` for the second exe, the product exe. Shipping it with the nightly: the owner's decision.
 2. Story after leg-31 to the ending (`game-ysf/README.md` §Handover, written after leg-29).
 3. Unproven: 346,263 of 1,139,164 function bytes never entered by the 51 filed plays, 251,206 left after altered calls (overstates: probe batches deleted);
    never-entered functions 351 of 1850 (after leg-22) (`game-ysf/unrun.md`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
