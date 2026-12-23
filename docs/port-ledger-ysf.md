@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1667 game functions / 939,335 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (77.04% of bytes); + 0 library functions; 1665 with a row.
+**1691 game functions / 953,219 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (78.17% of bytes); + 0 library functions; 1688 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -1138,22 +1138,46 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4e2420` | `sub_4E2420` | 375 | game | `title`: `yta_next` | src/ysf/tamenu.h |
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
+| `0x4e2a80` | `particle_quad_4E2A80` | 249 | game |  | src/rfx.c |
+| `0x4e2b80` | `xx_puff_update_4E2B80` | 462 | game | `xx1`: `xx_drift_update` | src/gxx.c |
+| `0x4e2d50` | `sub_4E2D50` | 605 | game | `xx1`: `fx_particle_draw` | src/rfx.c |
 | `0x4e2fb0` | `xx_dust_4E2FB0` | 1098 | game | `boss`: `yxx_dust` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4e3400` | `xx_sparkle_4E3400` | 512 | game | `xx1`: `xx_sparkle` | src/gxxnew.c |
 | `0x4e3600` | `xx_item_setup_4E3600` | 515 | game | `xx1`: `xx_item_setup` | src/gxxnew.c |
+| `0x4e4ee0` | `sub_4E4EE0` | 583 | game | `xx1`: `fx_bill_draw` | src/rfx.c |
+| `0x4e5130` | `sub_4E5130` | 418 | game | `xx1`: `fx_bill_shadow_draw` | src/rfx.c |
 | `0x4e52e0` | `xx_items_4E52E0` | 1024 | game | `xx1`: `xx_items` | src/gxxnew.c |
 | `0x4e56e0` | `xx_pickups_4E56E0` | 161 | game | `xx1`: `xx_pickups` | src/gxxnew.c |
 | `0x4e5790` | `xx_pickups_rgb_4E5790` | 149 | game | `xx1`: `xx_pickups_rgb` | src/gxxnew.c |
 | `0x4e5830` | `xx_item_drop_4E5830` | 235 | game | `xx1`: `xx_item_drop` | src/gscr_xx.c |
+| `0x4e7ed0` | `sub_4E7ED0` | 484 | game | `xx1`: `xx_trail_setup` | src/gxxnew.c |
+| `0x4e80c0` | `xx_trail_update_4E80C0` | 1415 | game | `xx1`: `xx_trail_update` | src/gxx.c |
+| `0x4e8650` | `sub_4E8650` | 1496 | game | `xx1`: `goxx_trail_draw` | src/rgoxx.c |
 | `0x4e9130` | `sub_4E9130` | 1208 | game | `xx1`: `xx_decal_tris` | src/gxxnew.c |
 | `0x4e95f0` | `xx_floor_setup_4E95F0` | 838 | game | `xx1`: `xx_floor_setup` | src/gxxnew.c |
+| `0x4e9940` | `sub_4E9940` | 1009 | game | `xx1`: `xx_floor_update` | src/gxx.c |
 | `0x4e9d40` | `xx_scorch_4E9D40` | 218 | game | `xx1`: `yxx_scorch` | src/gxx17.c, src/ysf/xx1.h |
 | `0x4e9e20` | `xx_splash_4E9E20` | 827 | game | `xx1`: `xx_splash` | src/gxxnew.c |
 | `0x4ea160` | `xx_blood_4EA160` | 550 | game | `xx1`: `yxx_blood` | src/gxxnew.c, src/ysf/xx1.h |
 | `0x4ea390` | `xx_drip_4EA390` | 374 | game | `xx1`: `yxx_drip` | src/gxxnew.c, src/ysf/xx1.h |
 | `0x4ea510` | `xx_footprint_4EA510` | 219 | game | `xx1`: `xx_footprint` | src/gxxnew.c |
+| `0x4ea5f0` | `sub_4EA5F0` | 124 | game | `xx1`: `xx_flare_setup` | src/gscr_xx.c |
+| `0x4ea670` | `xx_flare_update_4EA670` | 678 | game | `xx1`: `xx_flare_update` | src/gxx.c |
+| `0x4ea920` | `sub_4EA920` | 1622 | game | `xx1`: `goxx_flare_draw` | src/rgoxx.c |
+| `0x4eb920` | `xx_pic_update_4EB920` | 521 | game | `xx1`: `xx_pic_update` | src/gxx.c |
+| `0x4ed060` | `xx_sub9_setup_4ED060` | 258 | game | `xx1`: `xx_sub9_setup` | src/gscr_obj.c |
+| `0x4eda00` | `sub_4EDA00` | 375 | game | `xx1`: `xx_puff_setup` | src/gxxnew.c |
+| `0x4edb80` | `sub_4EDB80` | 450 | game | `xx1`: `xx_puff_update` | src/gxx.c |
+| `0x4edd50` | `sub_4EDD50` | 489 | game | `xx1`: `yxx_fan` | src/ysf/xx1.h |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
-| `0x4f2180` | `sub_4F2180` | 54 | game | `enemy`: `yxx_spout` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x4edfa0` | `sub_4EDFA0` | 465 | game | `xx1`: `xx_light_update` | src/gxx.c |
+| `0x4ee970` | `sub_4EE970` | 132 | game | `xx1`: `xx_climb_setup` | src/gscr_xx.c |
+| `0x4eea00` | `sub_4EEA00` | 982 | game | `xx1`: `xx_climb_update` | src/gxx.c |
+| `0x4eede0` | `xx_wakes_setup_4EEDE0` | 90 | game | `xx1`: `xx_wakes_setup` | src/gscr_obj.c |
+| `0x4eee40` | `xx_wakes_update_4EEE40` | 805 | game | `xx1`: `xx_wakes_update` | src/gxx.c |
+| `0x4ef170` | `sub_4EF170` | 94 | game | `xx1`: `xx_s24_setup` | src/gscr_xx.c |
+| `0x4f15f0` | `sub_4F15F0` | 78 | game | `xx1`: `yxx_s36_setup` | src/ysf/xx1.h |
+| `0x4f2180` | `sub_4F2180` | 54 | game | `xx1`: `yxx_s37_setup` | src/ysf/xx1.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x4f2f60` | `mat_axis_angle_4F2F60` | 226 | game | `xx1`: `mat_axis_angle` | src/gxxnew.c |
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |

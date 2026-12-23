@@ -1,5 +1,6 @@
 /* ysf/enemy5.c — the AIs of the states 65 .. 69 (0x464fa0 .. 0x469500); 65, 66: the two parts of state 64's (kinds 0x4c, 0x4d). Left here: 64, 70. See ysf/enemy.h. */
 #include "ysf/enemy.h"
+#include "ysf/xx1.h"
 #include "crandom.h"
 #include "crt.h"
 #include "fild.h"
@@ -73,18 +74,6 @@ void yen_ai65(gplayer *a) { part_ai(a, 62); }
 void yen_ai66(gplayer *a) { part_ai(a, 63); }
 
 /* ---- state 67 ---- */
-/* YSF_004f2180: sub 37, a spout: n, its place */
-void yxx_spout(int32_t n, gxx *x, float px, float py, float pz)
-{
-    uint8_t *b = (uint8_t *)x;
-    x->sub = 37;
-    g_fxnew.xx_live[37] += 1;
-    memcpy(b + 0x16c, &px, 4);
-    memcpy(b + 0x160, &n, 4);
-    memcpy(b + 0x170, &py, 4);
-    memcpy(b + 0x174, &pz, 4);
-}
-
 typedef struct waves {                    /* ai + 0xCC (vel on): two rings of spouts that spread about where it stood */
     int32_t far_t, near_t;                /* their calls, 0 none: the second motion's (4 spouts, 90 calls), the shots' (10, or 5; 49 calls) */
     uint8_t unk_08[4];
@@ -121,7 +110,7 @@ static void ring(gplayer *a, int32_t n, long double step, float drop)        /* 
         if (!ray_cast_a(&ray)) continue;
         void *slot = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
         gxx *x = slot ? xx_new(slot) : 0;
-        if (x) yxx_spout(11, x, at[0], xf32((long double)at[1] - drop), at[2]);
+        if (x) yxx_s37_setup(x, 11, at[0], xf32((long double)at[1] - drop), at[2]);
     }
 }
 

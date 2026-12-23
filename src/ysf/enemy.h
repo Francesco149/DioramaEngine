@@ -88,7 +88,6 @@ void yen_keeps_off(gplayer *a, float dist, float *v);
 void yen_leaps_off(gplayer *a, float vx, float vz);
 void yen_wakes(gplayer *a, int32_t m);
 
-void yxx_spout(int32_t n, struct gxx *x, float px, float py, float pz);   /* YSF_004f2180 GoXx's sub 37 set up (enemy5.c) */
 
 typedef struct yen_trio {                 /* the states 60 .. 62: the three that live, their AIs */
     gai *x[3];

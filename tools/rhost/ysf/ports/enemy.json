@@ -123,7 +123,6 @@
   "yen_ai66": {"va": "0x465340", "args": ["s0"], "pops": 4},
   "yenemy_67": {"fn": "yenemy_update", "va": "0x466e00", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 67)"},
   "yen_ai67": {"va": "0x4656f0", "args": ["s0"], "pops": 4},
-  "yxx_spout": {"va": "0x4f2180", "args": ["edx", "eax", "s0", "s1", "s2"], "pops": 12},
   "yenemy_68": {"fn": "yenemy_update", "va": "0x469200", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 68)"},
   "yen_ai68": {"va": "0x466f40", "args": ["s0"], "pops": 4},
   "yenemy_69": {"fn": "yenemy_update", "va": "0x46bb40", "args": [], "call": "yenemy_update((gplayer *)f->in.ecx, 69)"},

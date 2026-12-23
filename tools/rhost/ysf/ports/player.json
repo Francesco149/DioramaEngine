@@ -34,7 +34,7 @@
   "ymot_locus": {"va": "0x435be0", "args": [], "nstk": 1, "pops": 4, "call": "ymot_locus(0, (gplayer *)f->a[0], (const int32_t *)f->in.esi)"}
  },
  "binds": {
-  "g_ypl_calls.pickup": "port:yxx_spout",
+  "g_ypl_calls.pickup": "port:yxx_s37_setup",
   "g_ypl_calls.items": "port:xx_items",
   "g_ypl_calls.blood": "port:yxx_blood",
   "g_ypl.player": "0x5945dc",
