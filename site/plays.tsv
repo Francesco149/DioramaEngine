@@ -1,0 +1,198 @@
+game	play	group	what	boss
+vi	boss-1	story	The opening and the first boss, played by a person: Rehdan Village, the Woods of Quatera.	Demi-Galba
+vi	leg-02-mythos	story	The sword Livart, the Mythos Path, the duel with Geis, down to the coast.	Geis
+vi	leg-03-rimorge	story	Port Rimorge: Livart strengthened for the first time, armour bought, the map of Canaan, one refusal for lack of Emel.	
+vi	leg-04a	story	Up into Grana-Vallis.	
+vi	leg-04b	story	The rest of Grana-Vallis, the red sword Brillante, the boy rescued.	Zonplas
+vi	leg-05a	story	The Ruins of Lost Time: bracelet, belt and Galba gear, Brillante's Explosion.	
+vi	leg-05b	story	Deeper into the ruins, four levels gained, the statue at Zemeth, the yellow sword Ericcil.	Ud-Meiyu
+vi	leg-06-quatera	story	Back through the Woods of Quatera to Rehdan Village.	
+vi	leg-07a	story	The maze on Grave Road.	
+vi	leg-07b	story	The north-west woods and Windseeker Heights, a Seed of Power, Brillante at level 7.	Gaposdhala
+vi	leg-08	story	Limewater Cave: Galba Armor and shield, a poisoning cured, the Bell of Silence.	Piana-Pius
+vi	leg-09a	story	The middle of the cave: the bell against the shelled bats, the Gold Tabula.	
+vi	leg-09b	story	The second accessory slot, a dash jump, the lake in the cave.	Noodollon
+vi	leg-10	story	Brillante at level 8, the beast of the lake, the pirate ship.	Orjugan
+vi	leg-11	story	Terra's Seed, the Gold Locket, the Black Tabula, the Zemeth Sanctum and its film.	
+vi	leg-12a	story	Terra, and aboard the Romun fleet with the Admiral's Key.	Lanaluna
+vi	leg-12b	story	The admiral searched, the Romun Key, the Starlight Medal, 32,000 Emel richer.	
+vi	leg-13	story	The four lost Pikkards, the Daylight Stone, the altar on Windseeker Heights, into Kishgal.	
+vi	leg-14	story	The ruined city: the same guardian twice, the White Tabula.	Kishcarin
+vi	leg-15	story	The Emelas Shield, the fifth tabula, the four crystals and the bridge.	
+vi	leg-16a	story	Levels 43 to 47 before the end.	
+vi	leg-16b	story	The Emelas Armor, three Seeds of Vitality, Olha and the Mirror of Zeme; the save at the foot of the Ark.	Piana-Pullus
+vi	leg-17a	story	The Ark, first half.	Galba-Roa, Ernst
+vi	leg-17b	story	The Ark itself, the ending, the credits, Time Attack unlocked.	The Ark of Napishtim
+vi	leg-18	story	Before the Ark, the optional bosses of the caves and the woods.	Gaposasura, Deadollon
+vi	leg-19	story	The hidden boss under the ruins. The one leg that starts from an edited save: level 60, all swords at 11.	Majunun
+vi	newgame-intro	start	A new game from the title through the opening, played by a person.	
+vi	newgame-nightmare	start	A new game on Nightmare, the first four monsters.	
+vi	title-modes	start	The title's rows: game modes and difficulties.	
+vi	title-mouse	start	The title and the Time Attack rows by mouse.	
+vi	quit-title	start	Start, look at the title, quit.	
+vi	quit-menu	start	Quit from the camp menu.	
+vi	save-delete	start	Saves deleted, from the title and from the camp menu.	
+vi	long-game-title	start	The title with the 38 saves of a whole game.	
+vi	long-game-title-cata	start	The same with Catastrophe mode's clear times present.	
+vi	game-over-retry	start	Die, retry.	
+vi	game-over-title	start	Die, back to the title.	
+vi	boss-rush	bosses	Boss Rush from the first boss to the last.	
+vi	boss-rush-lost	bosses	Boss Rush with the graphics device lost in six of the fights.	
+vi	time-attack	bosses	Time Attack against Demi-Galba, the record entered.	
+vi	majunun-ta	bosses	Time Attack against Majunun, beaten.	
+vi	bikini-hard	bosses	The reward scene after Boss Rush on Hard.	
+vi	bikini-nightmare	bosses	The reward scene after Boss Rush on Nightmare.	
+vi	ark-core-beam	bosses	The Ark's core beam hits Adol.	
+vi	ark-core-beam-l2	bosses	The same beam from the lower ring.	
+vi	galba-roa-hard	bosses	Galba-Roa on Hard, his leap.	
+vi	galba-roa-hard-death	bosses	Galba-Roa on Hard, his end.	
+vi	lanaluna-hard	bosses	Lanaluna on Hard.	
+vi	lanaluna-nightmare	bosses	Lanaluna on Nightmare.	
+vi	ta-game-over	bosses	A lost Time Attack, retry, then back to the title.	
+vi	ta-records	bosses	The table of Time Attack records.	
+vi	ta-records-cata	bosses	The same table with Catastrophe mode's records.	
+vi	ta-catastrophe	bosses	Time Attack in Catastrophe mode.	
+vi	catastrophe-field	modes	Catastrophe mode in the field.	
+vi	catastrophe-shop	modes	Catastrophe mode in the shops.	
+vi	nightmare-bridge	modes	The monsters only Nightmare puts on the bridge in Grana-Vallis.	
+vi	nightmare-extras	modes	More monsters only Nightmare places.	
+vi	enemy-rare-moth	modes	A moth that appears once in a hundred kills.	
+vi	ericcil-lightning	modes	Ericcil's lightning.	
+vi	field-combat	modes	Fighting in the field, played by a person.	
+vi	field-combat-5x4	screen	The same at 1280 x 1024.	
+vi	field-combat-720p	screen	The same at 1280 x 720.	
+vi	menus-wide	screen	The menus at 1280 x 720.	
+vi	fps144-leg-16b	screen	A stretch of the story at 144 frames a second.	
+vi	fps144-ta-n17	screen	A Time Attack at 144 frames a second.	
+vi	fps45-ta-h15	screen	A Time Attack on a slow PC: 45 frames a second.	
+vi	fps50-leg-15	screen	A stretch of the story at 50 frames a second.	
+vi	settings-high	screen	1920 x 1080 with everything turned up.	
+vi	settings-low	screen	16 bit colour, half size textures, everything off.	
+vi	settings-low-2	screen	Low settings on other maps, without sound effects.	
+vi	noshader-leg-08	screen	Limewater Cave with the vertex shader options off.	
+vi	noshader-leg-17b	screen	The Ark with the vertex shader options off.	
+vi	device-lost	screen	The graphics device lost and restored three times.	
+vi	device-lost-ark	screen	The device lost in the Ark's fight.	
+vi	device-lost-galba	screen	The device lost while Galba-Roa leaps.	
+vi	device-lost-lanaluna	screen	The device lost around Lanaluna's fight.	
+vi	device-lost-mirror	screen	The device lost beside a mirroring fountain.	
+vi	device-lost-ta	screen	The device lost in a Time Attack.	
+vi	focus-lost	screen	Another window in front, twice.	
+vi	window-modes	screen	Alt+Enter, minimised, maximised, moved.	
+vi	window-close	screen	The game ended by the window's close button.	
+vi	screenshot	screen	Print Screen, twice.	
+vi	field-menus	menus	Every page of the camp menu, played by a person.	
+vi	field-menus-mouse	menus	The same with a wild mouse on top.	
+vi	mouse-menus	menus	The camp menu by mouse alone.	
+vi	menus-mouse-late	menus	A wild mouse in the camp menu late in the game.	
+vi	menus-mouse-catastrophe	menus	A wild mouse in Catastrophe mode's menu.	
+vi	menus-mouse-catastrophe-2	menus	The same from a later save.	
+vi	dialog-mash	menus	Dialogs clicked away as fast as possible.	
+vi	town-shop	menus	The shops of the first town, played by a person.	
+vi	town-shop-2	menus	More shopping, played by a person.	
+vi	shop-mouse	menus	The shop by mouse.	
+vi	numpad-numlock	menus	Playing on the number pad with NumLock on.	
+vi	pad-play	menus	Playing with a game pad.	
+vi	pad-play-ini	menus	The game pad with other dead zones.	
+vi	ini-keys	menus	Every key, pad and mouse button assigned to something else.	
+vi	pools-full-leg-15	limits	What the game does when it runs out of room for objects.	
+vi	pools-full-ta	limits	The same in a boss fight.	
+vi	error-bgmdef	limits	The music list missing: the error message.	
+vi	error-bgmdef-sstp	limits	The same message sent to a desktop mascot program.	
+vi	error-cmdline	limits	A command line the game rejects.	
+vi	error-vorbisfile	limits	The sound decoder missing.	
+vi	settings-names	limits	Another player name.	
+f	newgame-boot	start	A new game on Very Easy through the opening.	
+f	title-difficulty	start	The title's difficulties, Inferno among them.	
+f	quit-title	start	Start, look at the title, quit.	
+f	quit-title-fps1	start	The same with the frame counter on.	
+f	quit-menu	start	Back to the title from the camp menu, then out of the game.	
+f	save-load	start	Saves overwritten, loaded, deleted.	
+f	game-over	start	Die, retry, die, back to the title.	
+f	ta-ligaty	bosses	Time Attack against Ligaty, won.	
+f	ta-bosses	bosses	Time Attack against the eight later bosses, Galbalan on Nightmare among them.	
+f	menus	menus	Every page and every option of the camp menu.	
+f	shop	menus	The armoury: buying, refusals, the prices doubling, mirror and amulet used.	
+f	focus-lost	screen	Another window in front, three times.	
+f	leg-01	story	New game: the first fights, Redmont, the first Raval ore, the sword tempered.	
+f	leg-02	story	Tigray Quarry and the storehouse key, the Ignis Bracelet.	Dularn
+f	leg-03	story	Sword, shield and armour tempered, the depths of the quarry.	Ellefale
+f	leg-04	story	Errands in town, the bishop's key, the road to the Illburns Ruins.	
+f	leg-05	story	Into the ruins, the Small Shield.	
+f	leg-06	story	Four levels in the ruins, Long Sword and Chain Mail.	
+f	leg-07	story	The torch puzzle, the way to the Ritual Area.	
+f	leg-08	story	The white knight in the Ritual Area, the fall into the lava.	Chester
+f	leg-09	story	The Lava Zone, the Firewyrm's Amulet.	
+f	leg-10	story	A side trip into the heat without the better sword.	
+f	leg-11	story	The Broad Sword, the long slope.	
+f	leg-12	story	The Ventus Bracelet, the fire eater.	Guilen
+f	leg-13	story	Out of the depths with the wind bracelet.	
+f	leg-14	story	Level 19, the gliding jumps, the Brocia Serum: Adol dashes.	
+f	leg-15	story	The dragon, back to town, the Wing Talisman.	Gyalva
+f	leg-16	story	Edgar and Sister Nell, the Abandoned Mine, the double jump.	
+f	leg-17	story	Eight chests in the mine, an Emerald.	
+f	leg-18	story	Home for Plate Mail, everything tempered to the end.	
+f	leg-19	story	The mistress of the mine.	Istersiva
+f	leg-20	story	The branch roads, the foot of the Elderm Mountains.	
+f	leg-21	story	The climb, the ice cave, the save half way up.	
+f	leg-22	story	Three harpies with one bar of life.	Ligaty
+f	leg-23	story	The upper paths, the Terra Bracelet. A side branch.	
+f	leg-24	story	Terra again, the Stone Shoes.	
+f	leg-25	story	Inside the mountain.	
+f	leg-26	story	Up the shaft to the Icebound Cave.	
+f	leg-27	story	The beast of the ice, the cabin, home.	Gildias
+f	leg-28	story	Soldiers in Redmont, the mayor's study, the road to Valestein Castle.	
+f	leg-29	story	The castle's hall and east corridors, the Battle Armor.	
+f	leg-30	story	Mirrors and amulets bought, one level more.	
+f	leg-31	story	The bird of the east tower, the Organ Pipe.	Death Faleon
+vi	basedir	limits	The game's folder named in common.ini.	
+vi	cmdline-args	limits	Started the way Steam starts it.	
+vi	ini-alt	limits	Every switch of the settings file away from its default.	
+vi	ini-atof-a	limits	Oddly written numbers in the settings file.	
+vi	ini-atof-b	limits	More oddly written numbers.	
+vi	ini-config	limits	The settings file as the config tool writes it.	
+vi	ini-device	limits	The settings of a chosen graphics card.	
+vi	ini-device-changed	limits	The settings of a card that was taken out.	
+vi	ini-dictionary	limits	A dictionary that rewrites the game's texts.	
+vi	ini-first-run	limits	The first start after installing.	
+vi	ini-retail	limits	The settings file as the game itself writes it.	
+vi	ini-title-rows	limits	The title's remembered rows.	
+vi	profile-here	limits	Saves kept in the game's folder.	
+vi	profile-here-sjis	limits	The same for a user with a Japanese name.	
+vi	profile-latin1	limits	A user name with accents.	
+vi	profile-sjis	limits	A Japanese user name on a Japanese Windows.	
+vi	profile-sjis-1252	limits	A Japanese user name on a Western Windows: no settings, no saves.	
+vi	quit-title-fps1	limits	The frame counter on.	
+vi	quit-title-fps2	limits	The frame counter with the card's name.	
+vi	quit-title-reverb	limits	Reverb asked for.	
+vi	quit-title-sstp	limits	The desktop mascot messages asked for.	
+vi	nightmare-leg-02-mythos	modes	The Mythos Path with Nightmare's monsters.	
+vi	nightmare-leg-04b	modes	Grana-Vallis with Nightmare's monsters.	
+vi	nightmare-leg-05b	modes	Ud-Meiyu's fight with Nightmare's monsters.	
+vi	nightmare-leg-08	modes	Limewater Cave with Nightmare's monsters.	
+vi	nightmare-leg-09b	modes	Orjugan's room with Nightmare's monsters.	
+vi	nightmare-leg-12a	modes	Lanaluna's fight with Nightmare's monsters.	
+vi	nightmare-leg-14	modes	Kishgal with Nightmare's monsters.	
+vi	nightmare-leg-17a	modes	The Ark's first half with Nightmare's monsters.	
+vi	nightmare-leg-17b	modes	The Ark's summit with Nightmare's monsters.	
+vi	nightmare-leg-18	modes	The optional bosses with Nightmare's monsters.	
+vi	ta-lightning-08	bosses	Time Attack, row 8: Ericcil's lightning against the boss.	
+vi	ta-lightning-11	bosses	Time Attack, row 11: Ericcil's lightning against the boss.	
+vi	ta-lightning-13	bosses	Time Attack, row 13: Ericcil's lightning against the boss.	
+vi	ta-lightning-15	bosses	Time Attack, row 15: Ericcil's lightning against the boss.	
+vi	ta-monkey-h12	bosses	Time Attack on Hard, row 12: random key presses.	
+vi	ta-monkey-h14	bosses	Time Attack on Hard, row 14: random key presses.	
+vi	ta-monkey-h15	bosses	Time Attack on Hard, row 15: random key presses.	
+vi	ta-monkey-n08	bosses	Time Attack on Nightmare, row 8: random key presses.	
+vi	ta-monkey-n16	bosses	Time Attack on Nightmare, row 16: random key presses.	
+vi	ta-monkey-n17	bosses	Time Attack on Nightmare, row 17: random key presses.	
+f	wide-leg-03	screen	The quarry at 1280 x 800. The play parts from the 4:3 one: the original's monsters sleep outside the picture.	
+f	wide-leg-08	screen	Chester at 1920 x 1080. He wins this time.	
+f	wide-menus	screen	The camp menu at 1920 x 1080.	
+f	wide-menus-1280	screen	The camp menu at 1280 x 800.	
+f	wide-menus-720	screen	The camp menu at 1280 x 720.	
+f	wide-newgame-boot	screen	The opening at 1920 x 1080.	
+f	wide-quit-title	screen	The title at 1920 x 1080.	
+f	wide-save-load	screen	The save list at 1920 x 1080.	
+f	wide-shop	screen	The armoury at 1920 x 1080.	
+f	wide-ta-ligaty	screen	Ligaty at 1920 x 1080.	

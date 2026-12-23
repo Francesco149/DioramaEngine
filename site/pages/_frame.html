@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DioramaEngine: {{title}}</title>
+<meta name="description" content="A new engine in C for Ys VI and Ys: The Oath in Felghana, checked against the originals. Status, quirks, hidden content.">
+<link rel="stylesheet" href="style.css"></head><body><div id="f">
+<div id="b"><a href="index.html"><img class="nm" src="name.png" width="291" height="27" alt="DIORAMA ENGINE"></a>
+<div class="sub">A new engine for <b>Ys VI</b> and <b>Ys: The Oath in Felghana</b>, written in C, checked against the originals</div>
+<table><tr><td>Playable build<td>Ys VI, nightly<tr><td>Recorded plays<td>{{n_all}}, {{time_all}}<tr><td>Last full check<td>{{checked}}<tr><td>Bosses beaten<td>{{bosses_vi}} + {{bosses_f}}<tr><td>Quirks found<td>{{quirk_n}}</table></div>
+<div id="t">{{tabs}}</div>
+<div id="m"><div id="l">
+<div class="box"><h2>Contents</h2><div class="in"><ul>{{menu}}</ul></div></div>
+<div class="box"><h2>At a glance</h2><div class="in"><table class="kv">
+<tr><th colspan="2">Ys VI
+<tr><td>Code ours<td>{{vi_pct}}<tr><td>of it run by plays<td>{{vi_run}}<tr><td>Plays<td>{{vi_n}}<tr><td>Story<td>to the credits<tr><td>Build<td>nightly
+<tr><th colspan="2">The Oath in Felghana
+<tr><td>Code ours<td>{{f_pct}}<tr><td>of it run by plays<td>{{f_run}}<tr><td>Plays<td>{{f_n}}<tr><td>Story<td>boss {{bosses_f}} of {{bosses_f_all}}<tr><td>Build<td>{{f_build}}
+</table></div></div>
+<div class="box"><h2>Downloads</h2><div class="in"><ul>
+<li><i class="gem m-run"></i><a href="{{nightly}}">Ys VI, nightly build</a><li>{{f_download}}
+<li><i class="gem m-run"></i><a href="{{repo}}">Source code (MIT)</a></ul></div></div>
+<div class="box"><h2>Buttons</h2><div class="in btns">
+<a class="btn b1" href="index.html">DIORAMA<b>ENGINE</b></a><a class="btn b2" href="{{nightly}}">GET THE<b>NIGHTLY</b></a><a class="btn b3" href="{{repo}}">SOURCE<b>IN PLAIN C</b></a><a class="btn b4" href="quirks.html">{{quirk_n}}<b>QUIRKS</b></a></div></div>
+</div>
+{{body}}
+</div>
+<div id="e">DioramaEngine is an independent fan project, not connected with Nihon Falcom or XSEED Games. It contains none of their code or files: you need your own copy of the game. All names belong to their owners. Our source: <a href="{{repo}}/blob/master/LICENSE">MIT</a>.<br>Page built from <a href="{{repo}}/commit/{{commit}}">{{commit}}</a> of {{date}}.</div>
+</div><script src="sort.js"></script></body></html>

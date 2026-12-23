@@ -1,0 +1,10 @@
+file	ext	what	who
+archive.md	.ni .na .z	The two archive files: an index with hashed names, the packed data, and how one entry is unpacked.	everything
+map.md	.sen	The table of maps and how a room is put together: model, collision, exits, camera, light, music.	maps
+sob.md	.sob	Objects placed in a room: which model, where, turned how, how large.	maps
+yco.md	.yco	What Adol walks on and bumps into: triangles in a tree, one set each for ground, water and camera.	collision
+ymo.md	.ymo	Models: parts, points, materials, movement tracks.	models
+xso.md	.xso	Event scripts and the little machine that runs them, with the list of its commands.	events
+aia.md	.aia	Sprite animations: the pictures of Adol, people and most monsters.	sprites
+tables.md	.dat	The tables read at the start: monsters, items, experience, effects.	values
+save.md	.nacci	Save files of both games, field by field, with their cipher and checks.	saves

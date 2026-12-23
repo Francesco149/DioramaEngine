@@ -1,0 +1,23 @@
+# source file (regular expression on its name without folder and extension, first match wins)	area of the engine, as the pages call it
+^(crt|crtm|crtx|msvc|gminit|gteardown|statics|stl|strutil|mbcs|gdtor|pools|gobj|corefile|crandom|sysapi|u32sort|rterror)	Objects, memory, start-up helpers
+^(gboss|boss)	Bosses
+^(genemy|enemy|gai|actai|aistep|gaim|later)	Monsters: behaviour
+^(gact|acttick|gidle|ractor|gcast|cast|update|gupdate)	Characters: movement and states
+^(gdamage|damage|ghit|gshot|gstats|pstats|gplitem|gplstate|plstate|pstate|gtables|gtabs)	Hits, damage, player's values
+^(gscr|scrcmd|script|gscript|gmisc|gmisc2)	Event scripts
+^(gxx|xx|rgoxx|geffect|effect|gparticle|rparticles|gbolt|glocus|rlocus|locus|gpopup|gemotion|proj|rfx)	Effects, projectiles, particles
+^(gmenu|gmgrid|gmpanel|gmlist|gmitem|rmenu|menu|men|main2|mendraw|menreset|menstep)	Camp menu
+^(gshop|rshop|shp)	Shops
+^(gwnd|rwnd|rdialog|title|rtitle|tamenu|gtarec|gcredits|rcredits|rpicture|bootwin)	Title, windows, dialogs, credits
+^(rtext|rfont|textsub)	Text and fonts
+^(rhud|hud)	The display in play
+^(gaud|audio|ogg|sound|gsound|geax)	Sound and music
+^(gmovie|movie)	Films
+^(gload|gdata|scene|rscene|gregion|region|gfade|gframe|frame|gstate|gdispatch|gquit)	Maps and the frame loop
+^(gsave|ysave|gscrini|ini|ginifile|engcfg|gengine)	Saves and settings
+^(gmesh|mesh|rmesh|gmodel|model|gmotion|motion|gmotobj|anim|ranim|gmath|geom|xform|rxform|gshadow|skybox)	Models, motion, shadows, sky
+^(ani|rani|image|imgview|rsprite|sprite)	Pictures and sprites
+^(nnk|unpack|inflate|zinflate|gres|gcache|cache|entrio|gfile|gpath)	Archives and files
+^(d3d|rdevice|gdevice|rstate|rshader|rflush|drawlist|rview|gdraw|ggfx|pacer)	Direct3D, drawing, pacing
+^(rinput|input|rcursor|cursor)	Keyboard, mouse, pad
+^(app|gapp|gboot|gwndproc|sysboot|system|gcpu|gplatform|platform|gsstp|ysf)	Window, start-up, platform
