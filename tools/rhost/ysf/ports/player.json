@@ -34,6 +34,7 @@
   "ymot_locus": {"va": "0x435be0", "args": [], "nstk": 1, "pops": 4, "call": "ymot_locus(0, (gplayer *)f->a[0], (const int32_t *)f->in.esi)"}
  },
  "binds": {
+  "g_ypl_calls.pickup": "port:yxx_spout",
   "g_ypl_calls.items": "port:xx_items",
   "g_ypl_calls.blood": "port:yxx_blood",
   "g_ypl.player": "0x5945dc",
@@ -98,7 +99,6 @@
  },
  "gates": {
   "g_ypl_calls.ach_spot": {"site": "0x4328ff", "in": "0x432830", "off": "0x5c", "to": "0x503ad0", "args": []},
-  "g_ypl_calls.ach_level": {"site": "0x436fda", "in": "0x435e80", "off": "8:0x6c", "to": "0x503600", "args": ["esi"]},
-  "g_ypl_calls.pickup": {"site": "0x4370a3", "in": "0x435e80", "off": "8:0x6c", "to": "0x4f2180", "args": ["edx", "eax", "s0", "s1", "s2"]}
+  "g_ypl_calls.ach_level": {"site": "0x436fda", "in": "0x435e80", "off": "8:0x6c", "to": "0x503600", "args": ["esi"]}
  }
 }
