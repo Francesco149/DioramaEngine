@@ -170,3 +170,13 @@ bs() {
                   "L*8 X*12 (Z .*3)x4" "R*8 X*12 (Z .*3)x4" "X*6 C*3 .*12" "{$P}*30" 2>&1 | grep -E "applied|PENDING" | cut -c1-60
     echo "boss $b -> $(./rd eval $r "$B" | sed 's/.*= //;s/ .*//')  hp $h -> $(./rd eval $r hp | sed 's/.*= //;s/ .*//')"
 }
+# vs R GOAL X Y [L|R] [T]   double jump + Ventus whirl by search (Ventus selected, `2`): until GOAL, scored toward (X, Y =
+#                  Adol's height). Crosses the mine's ~10-unit gaps; a whirl costs ~900 of 3000 MP
+vs() {
+    local d=${5:-L}
+    ./rd search "$1" --goal "$2" --avoid "map != $(mapof "$1") or hp < 20" --cell "(px // 1, py // 2)" \
+        --score "-hypot(px - ($3), py - ($4))" --settle 30 --time-limit ${6:-80} --apply-best \
+        --actions "$d*10" "{$d|X}*12 $d*8" "{$d|X}*12 $d*4 {$d|X}*12 $d*12" "{$d|X}*12 $d*4 {$d|X}*12 $d*2 {$d|C}*3 $d*30" \
+                  "{X}*12 .*2 {X}*12 .*2 {C}*3 $d*24" ".*20" 2>&1 | grep -E "found:|PENDING|holds" | cut -c1-100
+    ./rd eval "$1" map px py hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py hp mp"
+}
