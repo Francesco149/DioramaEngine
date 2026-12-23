@@ -50,6 +50,7 @@
   "d3dibuf_release": {"va": "0x51a630", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_rc_calls.too_long": "port:stl_vec_xlen", "g_gboot_calls.rc_too_long": "port:stl_vec_xlen",
   "g_rc.lists": "0x5b8a28",
   "g_rc.seq": "0x5b8a20",
   "g_rc.hr": "0x5b8a2c",
@@ -78,8 +79,6 @@
   "g_rc_calls.model_load": "own"
  },
  "gates": {
-  "g_rc_calls.too_long": {"site": "0x519c84", "in": "0x519c00", "off": "0xcc", "to": "0x50ccf0", "args": []},
-  "g_gboot_calls.rc_too_long": {"site": "0x519838", "in": "0x519800", "off": "0x50", "to": "0x50ccf0", "args": []}
  },
  "calls": {
   "0x519754": "0x42cf80: the proxy's allocation, inside rc_list_init",

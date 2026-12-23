@@ -224,12 +224,17 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
 - ☑ **Platform with no DLL** (`ports/platform.json`): start-up and `platform_ach_get` shared (`src/gplatform.c`), 17 achievement functions + Galaxy's listeners in
   `src/ysf/platform.c`: back at the first test, both flags 0. Steam's side = PORT-DEBT(platform-glue). The leaderboards 0x506340 .. 0x506710 have no
   row: they dereference 0x595340, which only Steam makes.
-- ☑ **Start-up and the rest of the game's own** (2026-12-23): `__xc` initializers + atexit teardowns (`ports/statics.json`, ac9e854), WinMain 0x4089f0 /
-  app_main 0x4086c0 (`ysf/appmain.c`, 826bbc2), the projectile 0x4f7fd0 + GoXx's banner / spin / image (b512935), boss5 (4a1648b), boss7 (aa6b63a), SSTP's
-  send 0x507190 (ae5a3d2).
-- ☐ **Left**: the throws of string / vector too long and out of range (0x50ccf0, 0x52ef07, 0x52ef3f …: `docs/ysf-port/not-ours.md`); standalone runs past
-  WinMain (under way in another worktree, 2026-12-23; no result recorded here since ac9e854, where every play stopped at WinMain).
+- ☑ **Static objects** (`ports/statics.json`, `src/ysf/statics.c`; pages' constructors `menreset.c`): the 81 entries of `__xc` (0x5513f4 .. 0x551534) and what they
+  register with `_atexit` (0x5502b0 .. 0x550730). A row per VA, the constructor and `yst_atexit(callback)` put together in its `call`. IDA made no function of 100 of
+  them: the survey does not see such entries (it traps IDA's), the standalone does; `tools/port/static.py` `init_starts` walks the table. 0x4213d0 (`ret`, the save
+  dialog's OK) likewise: `gates-ysf.tsv`'s `inside` lines name such targets.
+- ☑ **Start-up**: `WinMain`, `app_main`, the crash translator (`ports/appmain.json`). **Throws**: `_CxxThrowException` 0x5337db = `rt_cxx_throw`; string / vector too long,
+  bad position 0x52ef07, 0x50ccf0, 0x52ef3f (`ysf/stl.c`); SSTP 0x507190, 0x506ef0 (`gsstp.c`): read against the disassembly, **unexercised** (no play fails).
+- ☑ **All plays of `tests/scenarios-ysf` = pure** without retail's code (2026-12-23; `farm.py scen --ed ysf '.*' --standalone --compare`).
+- No row, never reached without Steam / Galaxy: the leaderboards 0x506340 .. 0x506710 behind 0x595340 (guards: `ysf/platform.c`), the wrappers 0x5019a0 .. 0x506a80; the
+  bad_alloc's teardown 0x550744 (registered when `operator new` fails).
 - ☐ The gate: `corpus --check --standalone` with a record of its own (Ys VI's `tools/ci/standalone_gate.json` keeps its meaning: `standalone_record` must
   refuse `DE_ED=ysf` until then), `prove_no_retail_code.py` for the second exe.
-- Traps: the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);
+- The CRT's rows run under shadow too (`pb shadow crt`): 149 of 169; not the locks, threads, exits, the control word, `HeapCreate` (the next heap's handle): `crtmap.py` `ONCE`.
+- Traps: `job ls` shows few lines: keep the id; the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);
   Felghana's `__xi` table is in another order than Ys VI's (pair by bytes, never by position); DSOUND is imported by ordinal: `init` lines read the slots 0x551020 / 0x55101c.

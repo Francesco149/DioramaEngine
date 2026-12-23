@@ -2,7 +2,9 @@
  * 0x407770 sets). Every function here begins with the same test, both flags zero: return; no state is touched before it. That
  * path is exact. The other one (statistics through the DLLs' interfaces, ~5 KB) does nothing here: PORT-DEBT(platform-glue,
  * simplified, 0x502900), Ys VI's answer too: the port runs with both DLLs hidden (docs/plans/standalone.md, Felghana).
- * The leaderboards (0x506340 .. 0x506710) have no port: their callers ask for the board object 0x595340 first, which only Steam makes. */
+ * The leaderboards (0x506340 .. 0x506710) have no port: their callers ask for the board object 0x595340 first, which only Steam makes
+ * (written at 0x4078bc alone): the guards are 0x421ed7 (0x506340), 0x4df884 (0x506400, 0x506340), 0x4dfa53 (0x506340), 0x4e0bbb (0x506710),
+ * 0x4e2357 (0x506520), 0x4e23d9 (0x5065f0), 0x4f27e6 (0x506520). */
 #include "ysf/platform.h"
 static uint8_t s_no;
 yplat_refs g_yplat = { &s_no, &s_no, &s_no };

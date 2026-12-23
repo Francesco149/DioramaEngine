@@ -266,6 +266,11 @@ def asked():
     return out
 
 
+# rows that cannot run twice from one state: locks, threads, exits, the control word
+ONCE = set("""crt_entry crt__exit crt_beginthreadex crt_threadstartex crt_endthreadex crt_lock crt_unlock crt_lockexit crt_unlockexit crt_lock_file crt_unlock_file
+crt_lock_file2 crt_unlock_file2 crt_lock_fhandle crt_unlock_fhandle crt_invalid_parameter crt_callnewh crt_freefls crt_control87 crt_controlfp_s""".split())
+
+
 def ports(va):
     """crt.json: a row per ported CRT function, its body = rep_msvccrt's case (rh_msvccrt.inc) under Ys VI's address"""
     inc = open(os.path.join(ROOT, USERS[0]), encoding="utf-8").read()
@@ -282,6 +287,10 @@ def ports(va):
         fns[m[1]] = {"va": hex(va[x]), "args": (["ecx"] if "MC_ECX" in body else []) + [f"s{k}" for k in range(n)], "ret": "st0" if m[5] == "1" else "eax" if re.search(r"\bR\(", body) else "void",
                      "pops": int(m[3], 0), "nstk": n, "fn": "rep_msvccrt", "call": f"rep_msvccrt(f, {hex(x)}u)" + ("; (void)f->r_eax" if m[5] != "1" else "; (void)f->r_st"),
                      "no_shadow": "the C runtime: the hybrid proves it"}
+        if m[1] == "crt_heap_init":
+            fns[m[1]]["no_shadow"] = "HeapCreate: a second run makes the next heap (the one dword that differs, 0x593024)"
+        elif m[1] not in ONCE:
+            del fns[m[1]]["no_shadow"]
     return fns
 
 

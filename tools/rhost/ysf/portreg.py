@@ -152,6 +152,15 @@ def is_float(t):
     return re.sub(r"\bconst\b", "", t).strip() in FLOATS
 
 
+def once(pairs, path):
+    """a JSON object; a key written twice would lose the first row without a word"""
+    d = dict(pairs)
+    if len(d) != len(pairs):
+        ks = [k for k, _ in pairs]
+        sys.exit(f"portreg: {path}: twice: {', '.join(sorted({k for k in ks if ks.count(k) > 1}))}")
+    return d
+
+
 def place(s):
     """'s3' | 'ecx' | 'st0' | '=0x5' (a constant the C side does not see) | '-' (the C side's own: retail passes nothing)"""
     if not isinstance(s, str) or not (re.fullmatch(r"s\d+|st[0-7]|-", s) or s in REGS):
@@ -281,7 +290,7 @@ class Module:
     def __init__(self, path):
         self.name = os.path.basename(path)[:-5]
         try:
-            d = json.load(open(path, encoding="utf-8"))
+            d = json.load(open(path, encoding="utf-8"), object_pairs_hook=lambda kv, path=path: once(kv, path))
             odd = set(d) - MOD_KEYS
             if odd:
                 raise Bad(f"unknown keys {sorted(odd)}")

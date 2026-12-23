@@ -4,6 +4,10 @@
  "needs": ["ginifile", "gwndproc", "gapp"],
  "headers": ["ysf/stl.h", "ginifile.h", "gwndproc.h", "gapp.h"],
  "functions": {
+  "rt_cxx_throw": {"va": "0x5337db", "args": ["s0", "s1"], "pops": 8, "no_shadow": "throws: no return; no play reaches it"},
+  "stl_xlen": {"va": "0x52ef07", "args": [], "not_args": {"ebp": "__EH_prolog3 sets it"}, "no_shadow": "throws: no return; no play reaches it"},
+  "stl_xran": {"va": "0x52ef3f", "args": [], "not_args": {"ebp": "__EH_prolog3 sets it"}, "no_shadow": "throws: no return; no play reaches it"},
+  "stl_vec_xlen": {"va": "0x50ccf0", "args": [], "no_shadow": "throws: no return; no play reaches it"},
   "ms_erase": {"va": "0x409b70", "args": ["ecx", "s0", "s1"], "pops": 8, "not_args": {"ebp": "saved at 0x409b99, restored at 0x409bea"}},
   "ms_init_cstr": {"va": "0x409b00", "args": ["ecx", "s0"], "pops": 4},
   "stl_move": {"va": "0x409b40", "args": ["s0", "s1", "s2", "s3"], "not_results": {"ebx": "never touched"}},
@@ -55,7 +59,8 @@
   "g_stl_calls.memmove_s": "0x5315b5",
   "g_stl_calls.op_new": "0x52fee5",
   "g_stl_calls.op_delete": "0x52f0b2",
-  "g_stl_calls.xran": "0x52ef3f",
+  "g_stl.vt_range": "0x551880",
+  "g_stl_calls.xran": "port:stl_xran",
   "g_gwndproc.active": "0x57c7df",
   "g_gwndproc.windowed": "0x593376",
   "g_gwndproc.pump_flags": "0x59348c",
@@ -76,6 +81,7 @@
   "g_gwndproc.in_slots": "0x5b6430"
  },
  "calls": {
+  "0x52ef63": "out_of_range's constructor: logic_init and its table, in stl_xran",
   "0x409b7e": "throws (std::out_of_range / length_error): no return",
   "0x409f23": "throws (std::out_of_range / length_error): no return",
   "0x409f5f": "throws (std::out_of_range / length_error): no return",

@@ -8,7 +8,7 @@ typedef struct stl_exc { const void *vt; char *what; uint32_t owned; } stl_exc; 
 typedef struct stl_logic { stl_exc e; ms_string msg; } stl_logic;                              /* std::logic_error / length_error (40) */
 
 typedef struct stl_refs {
-    const void *vt_bad_alloc, *vt_logic, *vt_length;   /* .rdata 0x55185c, 0x551868, 0x551874 */
+    const void *vt_bad_alloc, *vt_logic, *vt_length, *vt_range;   /* .rdata 0x55185c, 0x551868, 0x551874, 0x551880 */
     gi_items *vec;                                     /* 0x5c2140: a static vector (its elements need no destructor) */
 } stl_refs;
 extern stl_refs g_stl;
@@ -42,5 +42,8 @@ void logic_free(stl_logic *e);                                        /* YSF_004
 stl_logic *logic_del(stl_logic *e, uint32_t flags);                   /* YSF_0040a070 */
 stl_logic *length_init(stl_logic *e, const ms_string *msg);           /* YSF_0040a180 */
 stl_logic *length_copy(stl_logic *e, const stl_logic *r);             /* YSF_00409940 */
+void stl_xlen(void);                                                  /* YSF_0052ef07 _Xlen: throws (as the next two) */
+void stl_xran(void);                                                  /* YSF_0052ef3f _Xran */
+void stl_vec_xlen(void);                                              /* YSF_0050ccf0 vector<T>::_Xlen */
 void length_free(stl_logic *e);                                       /* YSF_004098f0 */
 stl_logic *length_del(stl_logic *e, uint32_t flags);                  /* YSF_0040a110 */

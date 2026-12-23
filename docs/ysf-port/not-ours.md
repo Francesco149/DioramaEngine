@@ -6,7 +6,7 @@ Rows + `YSF_` citations cover 2,070 of the 2,617; the other 547 (85,334 bytes):
 | what | functions, bytes | who reaches it | port |
 |---|---|---|---|
 | 0x506ef0 0x507190 SSTP's send | 2, 956 | `yreport_error`: a failure's text with `SSTPEnable` = 1 and a "ghost" running | ported after the count: `bootwin.json` `sstp_post` / `sstp_send`, `src/gsstp.c` (unexercised: a socket) |
-| 0x50ccf0 0x42cf10 0x52ef07 0x52ef3f 0x52eeb8 0x52eed5 0x52eee0 0x52ef77 string / vector too long, out of range | 8, 442 | a length past 2^30, an index past the end: `std::length_error` thrown, no `RuntimeError`: ends in WinMain's `catch (...)` | no (the gates `too_long`, `*_xlen`, `*_xran`: `ysf-sa`) |
+| 0x50ccf0 0x42cf10 0x52ef07 0x52ef3f 0x52eeb8 0x52eed5 0x52eee0 0x52ef77 string / vector too long, out of range | 8, 442 | a length past 2^30, an index past the end: `std::length_error` thrown, no `RuntimeError`: ends in WinMain's `catch (...)` | 0x50ccf0 0x52ef07 0x52ef3f ported after the count (`ysf/stl.c`, thrown through `rt_cxx_throw`; unexercised); the rest no: the C has no such path |
 | 0x544f10 .. 0x544ff0 `_com_issue_error` | 5, 259 | the movie's smart pointers: an interface refused with anything but `E_NOINTERFACE` | no: a throw as above |
 | 0x506340 .. 0x506a80 Steam's leaderboards | 16, 1,634 | seven callers, each behind `0x595340` != 0 (0x421ed7, 0x4df884, 0x4dfa53, 0x4e0bbb, 0x4e2357, 0x4e23d9, 0x4f27e6), which only 0x4078bc sets, Steam present | Steam only |
 | 0x5060a0 their object's constructor; 0x4059b0 0x405bc0 0x405be0 0x4bf3d0 0x4bf410 Steam's interfaces by version | 1, 662 + 5 outside the table | 0x4078ac, Steam present | Steam only |

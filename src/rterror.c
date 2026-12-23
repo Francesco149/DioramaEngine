@@ -13,7 +13,7 @@ static rt_handler_t g_handler;
 
 void rt_set_handler(rt_handler_t h) { g_handler = h; }
 
-/* FUN_004f69fe (_CxxThrowException): the record template .rdata 0x53bfbc (0xE06D7363, EXCEPTION_NONCONTINUABLE, 3
+/* FUN_004f69fe / YSF_005337db (_CxxThrowException): the record template .rdata 0x53bfbc (0xE06D7363, EXCEPTION_NONCONTINUABLE, 3
  * arguments: 0x19930520, the object, the throw info); a throw info with its attribute bit 8 (a pure / WinRT throw) gets the
  * magic 0x1994000 — retail's own never has it. RaiseException straight from the port (rhost: not through retail's IAT
  * slot — its thunk would leave the hook stack for the system stack, and the catch's longjmp would strand that) */

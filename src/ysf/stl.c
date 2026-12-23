@@ -1,5 +1,6 @@
 /* ysf/stl.c — see ysf/stl.h. */
 #include "ysf/stl.h"
+#include "rterror.h"
 #include <string.h>
 
 #define C g_stl_calls
@@ -161,4 +162,30 @@ stl_logic *length_del(stl_logic *e, uint32_t flags)
     length_free(e);
     if (flags & 1) C.op_delete(e);                                               /* 0x40a153 */
     return e;
+}
+
+/* ---- the library's throws: no return (nothing in the game catches a logic_error; app_main's catch takes RuntimeError and bad_alloc) */
+#define TI_LENGTH 0x56f048u                                                      /* .rdata _TI3?AVlength_error@std@@ */
+#define TI_RANGE 0x56e7e4u                                                       /* .rdata _TI3?AVout_of_range@std@@ */
+static void too_long(const char *what)
+{
+    ms_string m;
+    stl_logic e;
+    ms_init_cstr(&m, what);
+    length_init(&e, &m);
+    rt_cxx_throw(&e, TI_LENGTH);
+}
+/* YSF_0052ef07 (FUN_004f5d11) */
+void stl_xlen(void) { too_long("string too long"); }
+/* YSF_0050ccf0 (FUN_004c94d0) */
+void stl_vec_xlen(void) { too_long("vector<T> too long"); }
+/* YSF_0052ef3f (FUN_004f5d49; the exception's constructor 0x52eeb8 is logic_init with its own table) */
+void stl_xran(void)
+{
+    ms_string m;
+    stl_logic e;
+    ms_init_cstr(&m, "invalid string position");
+    logic_init(&e, &m);
+    e.e.vt = g_stl.vt_range;
+    rt_cxx_throw(&e, TI_RANGE);
 }
