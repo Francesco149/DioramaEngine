@@ -159,7 +159,7 @@ Before leaving (optional, `side-content.md`): Anya's game, Elena escort, Hugo / 
 1. Warp `S_1000`: talk Gardner; fight the soldiers in town (`BATTLE_ADOL` → `AFTER_BATTLE`; Terra helps [G]) → Mayor's Study.
 2. `…S_1103`→`S_1004` 💾 → Fran / Andre → `S_5000` → `S_5001` (spears) → `S_5002` (glide off the stairs: Raval 200)
    → `S_5003` (ice + swinging balls; Stone Shoes) → `S_5004` (East Tower Base, hub).
-3. Up: `S_5005` (**Topaz**) → `S_5006` → `S_5007`: Elizabetha, Christof, **Alice → Ivory Key** (talk twice).
+3. Up: `S_5005` (**Topaz** [1src; none seen, leg-32]) → `S_5006` (Ventus glide over the hole) → `S_5007`: Elizabetha, Christof, **Alice → Ivory Key** [RD leg-32].
 4. Down: `S_5010` basement → **Battle Armor**. West of hub: `S_5009` (Raval 500) → `S_5011` 💾 → ⚔ **Death Faleon** `S_5099`
    (`S_5098`) → **Organ Pipe** (`STATUE`); doors unlock.
 - Rec Lv **34**. Enemies: Ishguest, Selnade, Falan, Halvaiger, Kratica, Ishknight, Farighva, Xenovaiger.

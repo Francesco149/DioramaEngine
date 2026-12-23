@@ -40,7 +40,7 @@ Maps [D: chest scripts]; effects [A][G].
 
 ## Town, shop, smith (S_0110 Armory: Cynthia sells, Adonis tempers)
 [RD shop] Armory actors: Adonis = npc 84 `CAST_C350` (by the forge), Cynthia = `CAST_C360`; Cynthia's first talk is the bracelet event.
-Her rows: Talk / Buy Equipment / Buy Items / Leave. Items (Mirror, Amulet 50 G, x2 each purchase of that item) cannot be used indoors.
+Her rows: Talk / Buy Equipment / Buy Items / Leave. Items (Mirror, Amulet 50 G, x2 each purchase of that item): guides say not indoors; a Mirror was taken in `S_5011` and `S_5005` [RD-no], its shield did not carry into `S_5099`; the camp menu does not open in a boss fight [RD].
 Adonis works only after Gardner's message (leg 2) [A]. Cynthia first asks to see the bracelet (`TALK_BANGLE`) [D][A].
 
 | item | stat | price G | from | 

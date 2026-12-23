@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-29): where the next leg starts
+## Handover (2026-12-23, after leg-32): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -78,6 +78,9 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-27** | leg-26 | camp pages (accessory, monster book, manual), **Gildias beaten** (Lv 30), cave-in, cabin, warp home; save **No.38** (town road, map 36): HP 233, gold 9501, Raval 13 |
 | leg-28 | leg-27 | Gardner, **the town fight** (five M420), Mayor's Study, road to Valestein; save **No.39** ("Castle - Entrance", S_1004), Lv 31 |
 | **leg-29** | leg-28 | Castle Hall, East Corridors, S_5010 (**Battle Armor**, worn; 1500 G), S_5009's trap floor; save **No.40** ("Castle - East Wing", S_5011): Lv 31, HP 238, gold 12706, Raval 13 |
+| leg-30 | leg-29 | Wing home, Katol Elixir, Mirror x3 + Amulet x3, East Corridors farm to Lv 32; save **No.41** ("Castle - Entrance"): HP 247, gold 6606, Raval 13 |
+| **leg-31** | leg-30 | **Death Faleon beaten** (Lv 33, HP 253), Organ Pipe; save **No.42** ("Castle - East Wing") |
+| leg-32 | leg-31 | East Tower Stairs / Top, **Alice's Ivory Key**; save **No.43** ("Castle - East Wing", S_5011): Lv 33, HP 253, exp 165257 (Lv 34 at 166034), gold 6606, Raval 13 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -87,16 +90,33 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-30, Death Faleon.** `ld R 39` = No.40 (page 5, row 7). `ex R 1` → map 174, `U*60` + `adv` = the intro.
-Walkthrough leg 11's rest after him; unvisited upstairs: `S_5005`..`S_5007` (hub exit 0; **Topaz**, Alice's **Ivory Key**,
-needed for the organ), chest TAKARA_01 / Raval 500 unconfirmed. Lv 32 at exp 146514.
-**Death Faleon [RD, not beaten]**: actor kind 78 (M740), HP 2712 = `f32(ADDR+0xd8)`. First ~1800 cheap (search
-stretches: all of `1`/`2`/`3` + `C`, sword strings, moves; 2712→917 cost 126 HP), then homing / whirl attacks: best state
-reached ~450 left with 35 HP. Stretches that allow 24-45 HP a time kill you; arrivals need `--settle 30`+ or the hit lands
-right after. `rd fight --boss --magic`: ~200 dmg per 57 HP, and it applies a losing rollout too. Unattended search loop:
-~100 boss HP per 2-3 min, stalled at 1008 / 98 HP. Not tried: boost (`V`, gauge `f32(0x5c5d18)` of 30000), tempering
-Battle Armor at Adonis (Wing from No.40; Raval 13), Lv 33-34 first (rec 34). Likely the last two: go do them.
+**Next: leg-33** = walkthrough leg 12 (west wing, boss 10). `ld R 42` = No.43 (page 6, row 2; `sv R 3` writes No.44 there).
+The hub `S_5004` (164): East Wing → S_5009's trap floor (26 `leg`s), or warp Entrance → 160 → 161 → 162 → 163 → 164
+(taken in leg-32). From the hub: exit 2 → `S_5008` (168, east), exit 0 → the East Tower (done), exit 3 → `S_5009`.
 **Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
+
+**Death Faleon [RD leg-31, beaten at Lv 32].** Actor kind 78 (M740), HP 2712 = `f32(ADDR+0xd8)`. `ex R 1` from map 171,
+`U*60` + `adv`, then `fight R ADDR 30 40` (ysf.sh): ~18 k frames, HP never under 112. What makes it: one short search per
+turn judged 20 frames on (`--settle 20`), a dodge when nothing is found, Ventus charged shots in its green phase (sword,
+Ignis and Terra did nothing there), time for MP to come back. Its spear ring = colour change. The camp menu does not open
+in the fight; an Illusion Mirror used in `S_5011` was not there any more in `S_5099` (two full hits); the boost gauge
+`f32(0x5c5d18)` (full 30000) is emptied by the intro.
+
+**East Corridors [RD leg-30, 32].** `cross R M HP X Z` takes 161 ↔ 162 ↔ 163 without damage (walking = spears, 24 a hit).
+`S_5003` (163) → 164: `wps R 40 ..` over `rd go R exit 1 --plan`'s points (x,z,y), swinging balls ~80 HP; `rd go` alone
+dies. Farm (`corr R LV`): ~1200 EXP a room at Lv 31, ~500 a round of 3 min at Lv 32: not worth it past a level.
+**East Tower [RD leg-32].** `S_5005` (165): 29-point spiral by `wps` (first two thirds lose ~120 HP; with an Illusion
+Mirror used in the room, none); at (-0.2, -17.2, y 48) a gap: `rd search` with double-jump macros, `--settle 30`.
+`S_5006` (166): the exit (y 8) is on the east stairs over a hole in the middle: up the west stairs from (-18, 0) to
+(-9, 0), Ventus, `gl R 9 0 30`, walk east. Its ring floor hides a fall (exit 2): go round the rim. `S_5007` (167):
+Alice (C630, talk from (11.6, 2.2)) gives the Ivory Key; Elizabetha, Christof talk. No Topaz seen on the way.
+Temper of Battle Armor: 3750 G **300 Raval** (tier 5), out of reach. Cynthia: Katol Elixir 10000 G = +3 max HP.
+
+**Tool faults [leg-31, 32].** `rd search` ended the session twice, `exception c0000005 at eip 7ba7a414 (write 0)`,
+`esi 00917024 ebx 0000000c` (map 174, map 166); the run is unchanged and the same search worked on the next call.
+`rd look` replays the whole movie: ~180 s at 40 k frames. `tools/job stop` of a helper leaves the `rd search` it started
+running; it applies its path (`rd wait ID` from the busy message).
+
 **Castle [RD leg-28, 29].** Town fight: M420 can be searched to death without damage; keep off the exit to the town
 road (rotated box: stay at `px - pz < 7.6`), its message costs a hit each time. `kl R 0xADDR..` (ysf.sh) kills M420 /
 M430 / M470 / M480 at no HP cost. S_5009: the floor is platforms over a fall into S_5010 (the way to Battle Armor:

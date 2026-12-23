@@ -76,6 +76,7 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Colour = only damaging weapon: none → anything; green wind; red fire; yellow earth; white sword.
 - Spear ring + aura = colour change. Charge slash (×1, later ×3-4): double jump. Yo-yo fireball: double jump the ball.
   Homing blades: stay close (mind spikes).
+- [RD leg-31] Green phase: only Ventus (C, charged) hurt. Method and numbers: README Handover.
 
 ## 10 Schultiger `S_5199`
 - Fire while he stands; sword while the gauge refills. Lunge/breath: jump. Ball-roll attack: walk around, he is dazed after
