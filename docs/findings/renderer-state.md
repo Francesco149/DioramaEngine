@@ -2,7 +2,7 @@
 
 > **Status:** layout from data xrefs + the functions cited (read in the exe, 2026-10-14/15);
 > **Checked 2026-12-23** against the disassembly: flush, sorts, buffers, shadow table, invalidate / defaults, shader loader, constants, camera,
-> model trees; open: the material's flag → shader choice, the mode id's bits past 4–5 / 20, the 241 `.vso` files.
+> model trees, the mode id's bits, the mesh material; every `.vso` of the archives against the loader's table. Open: nothing named.
 > Draw lists + buffers ported and verified (`src/drawlist.c`, `src/d3dbuf.c`); the state shadow,
 > the render-mode select and the device defaults ported (`src/rstate.c`, `src/rdevice.h`; hybrid
 > gate). Leads (ys6-decomp names) marked as such.
@@ -29,13 +29,23 @@ Thiscall on the draw context (`+0x1b4` textured, `+0x1d4` morph pair, `+0x1d8` c
 `+0x64` 32-byte vertex streams, `+0x68` index buffer), the material (`+0` flags, `+4` factor RGB,
 `+8` render-mode bits, `+0xc` alpha, `+0x18` c2, `+0x88/8c/90` textures), the record's flag byte
 and the alpha. Stream 0 + indices always; untextured contexts take the flat pass (mode 0x3d00,
-pixel shader 0, shader 2 / 3 / 17 by the stream's FVF or the skinned base + 101 / 161). Otherwise
-the vertex shader comes from the light-count tables `0x538e78..0x539044` by model kind (26, 73,
-skinned with or without morph targets; any other kind is itself the shader index) and flags:
-cover map (c3, stage-1 cover texture), the second-texture path (`0x5e2788`, `id_bits2`), `0x400`
-(texture `0x5e27a8`), water (c32..c35 from `0x56a0d0`: time × 0.05, the context's wave, × 0.75)
-and wind (`0x56a090`: time) shaders when the config enables them. An alpha ≠ 1 becomes the
-texture factor's alpha (mode bit 0x1000); flags 0/3 blend; the combiner picks the stage textures.
+pixel shader 0, shader 2 / 3 / 17 by the stream's FVF or the skinned base + 101 / 161). Otherwise the vertex shader comes from
+tables of five (0–4 lights, `0x5e6298`) at `0x538e78..0x539044`; names = the `.vso` files:
+
+| model | plain | flag 0x100: sphere map `0x5e2788` | cover (`c3.z`) | record 0x400 (texture `0x5e27a8`) |
+|---|---|---|---|---|
+| kind 26 | `b_ndst1_l*`; `_s*` when `0x5e62a0` | `_sphere_l*` | `_cover_l*` | – |
+| kind 73 | `b_ndt1_l*`; `_s*` when `0x5e62a0` | `_sphere_l*` | `_cover_l*` | `_stealth_l*`, `_sphere_stealth_l*` |
+| skinned / with morph pair (at most 2 lights) | `s_base_l*` / `st_base_l*` | `_sphere_l*` | – | `_stealth_l*`, `_sphere_stealth_l*` |
+| any other kind | the kind is the shader's index | – | – | – |
+
+`0x5e62a0` wins over the sphere map, that over the cover map; an additive material (flag 0x80, or record bit 1) takes no
+lit shader (kind 73: shader 2). Skinned: shader + the model's base − 1; record 0x200 without 0x400 = the dot3 layouts 4 / 5
+(shaders `sb_base` 154 / `stb_base` 214, with the sphere map 158 / 218), additive = 102 / 162. Kind 26 only: flag 0x20 + config `+0x3f` = water
+(`_water_*`; c32..c35 from `0x56a0d0`: time × 0.05, the context's wave, its second value × 0.75), flag 0x40 + config `+0x40` =
+wind (`_wind_*`; c32..c35 from `0x56a090`: time; stream 1). An alpha ≠ 1 becomes the texture factor's alpha (mode bit 0x1000)
+and blends; so do an additive mode, flag 3, and flag 0 with sorted alpha (config `+0x3b`); everything else writes depth
+(0x800) with alpha ref index 2. The combiner layout picks the stage textures.
 Callers: the flush, `0x4e4aa0`, `0x4e4800`, `0x4e4b10`, `0x4f1330`.
 
 ## Model trees `0x4e4e70` / `0x4e4ee0` (`src/rmesh.c`)
@@ -102,11 +112,12 @@ VS / PS / streams only. Cached setters: `0x424aa0` texture, `0x442750` TSS, `0x4
 ## The render mode `0x4e1880`
 
 One packed id (the current one at `0x5d95c0`; `0x424a80` skips an unchanged id) sets the whole
-fixed-function pipeline through the shadow: bits 0–2 pick one of 8 combiner layouts (untextured;
-1 texture; 2 textures; texture colour × factor alpha; dot3 on 3 / 4 stages; vertex colour; alpha
-replicate), bits 24–27 / 28–31 two colour ops (table `0x539300`), bits 12 / 13 stage-0 second
-arguments (`0x539358`), bits 16–19 addressing, bit 20 anisotropy, then cull (bits 8 / 15),
-multisample (off when blended, only with `D3DPRASTERCAPS_MULTISAMPLE_TOGGLE`), z test / write
+fixed-function pipeline through the shadow: bits 0–2 pick one of 8 combiner layouts (0 untextured;
+1 one texture; 2 two textures; 3 texture colour, the factor's alpha; 4 / 5 dot3 on 3 / 4 stages; 6 the second argument's
+colour; 7 the texture's alpha as colour), bits 24–27 / 28–31 two colour ops (table `0x539300`), bits 12 / 13 stage-0 second
+arguments of alpha / colour (`0x539358`: diffuse or factor), bits 16–17 / 18–19 addressing of two samplers (wrap, 1 mirror,
+2 clamp), bit 20 anisotropy, 21–23 unused, then cull (bit 8 CCW, 15 CW, else none),
+multisample (off when blended and in layout 6, only with `D3DPRASTERCAPS_MULTISAMPLE_TOGGLE`), z test / write
 (10 / 11), alpha blend / test (6 / 14), blend factors (bit 7 additive, bit 3 ZERO·INVSRCCOLOR,
 else SRCALPHA·INVSRCALPHA), alpha ref (4–5, `0x539348`), fog (9) with the colour by blend (bit 7:
 `0x5da314`, black). Full bit map: `src/rstate.c`. Tables `0x5392d0..0x539360` are one block
@@ -120,7 +131,8 @@ each of the 221 named records of `0x56a190` (`{bytecode block, name, declaration
 record 0 empty) `"%sdata\vs_dx9\%s.vso"` with the prefix `0x5da520` — never written, so `""`;
 the exe path the loader fetches first (`GetModuleFileNameA` + `_strlwr`) is never used — opened
 through the VFS (the index stores `VS_DX9\NAME.VSO`), read into a `new[]` block of the size
-rounded down to whole dwords (all 241 shipped `.vso` are whole dwords), `CreateVertexShader` into
+rounded down to whole dwords (all 241 files of `VS_DX9` are whole dwords, `vs_1_1`; the 221 records name 220 of them, 21 are
+never loaded: `EDGE_*`, `B__*`, `B_NDST1_WATER_COVER*`, `B_DST2`), `CreateVertexShader` into
 `shader[k].vs`, paired with `decl[rec.decl]` (AddRef'd, stored even when creation failed), then
 96 zeroed VS constants. Errors throw `RuntimeError` (lines 750 / 774 / 789). The release frees the
 pairs and blocks, the declarations, the 3 pixel shaders.
