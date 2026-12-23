@@ -75,7 +75,7 @@ pic: f-cheat.jpg
 
 Finish The Oath in Felghana on Hard and on Nightmare, and four keys come alive in the story: F2 raises Adol by one level, F3 gives 10,000 gold, F4 gives 1,000 Raval ore, F5 drops a pick-up. They do nothing in the time attack.
 
-In our run each key was pressed once: level 26 became 27, gold 4,249 became 14,249, ore 1 became 1,001. With only Hard cleared the same keys changed nothing. Japanese players have known the keys for years; we saw it doubted whether the Steam release still has them. It has.
+In our run each key was pressed once: level 26 became 27, gold 4,249 became 14,249, ore 1 became 1,001. With only Hard cleared the same keys changed nothing. Guides know the keys from the Japanese release and leave open whether the Steam release still has them. It has.
 
 They cost something. After the first use the game marks the session, and a marked clear sets no record and no leaderboard time.
 
@@ -222,7 +222,7 @@ kind: unused
 
 179 of the numbered voice files are asked for by nothing we could find. The whole first block, from 01001 to 01059, is among them, and 41 files of the second; the rest are scattered.
 
-Twenty-four of them are Garland's, 06104 to 06127, most of what he should shout in battle. [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)/Unused_Voicelines) describes them: "You can run but you can't hide!", "Taste my pain, partake of my suffering!" The PSP version plays them. Every line on that page is in our count; the other 155 are not on it.
+Twenty-four of them are Garland's, 06104 to 06127, most of what he should shout in battle. [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)/Unused_Voicelines) describes 22 of them: "You can run but you can't hide!", "Taste my pain, partake of my suffering!" The PSP version plays them. Every line on that page is in our count; the other 157 are not on it.
 
 proof: 1,934 numbers `vo_NNNNN` in `release\vo`, less 1,626 numbers in `<voice:N>` tags of all .XSO, less the exe's 133 names. A number the exe calculates would escape this count.
 
