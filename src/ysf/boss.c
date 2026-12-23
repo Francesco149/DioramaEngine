@@ -26,6 +26,7 @@
 #include "rview.h"
 #include "rxform.h"
 #include "sysapi.h"
+#include "ysf/effect.h"
 #include "ysf/gstats.h"
 
 yboss_refs g_yboss;
@@ -50,13 +51,13 @@ void yboss_models(yboss *o, const char *const *names, uint32_t n, int line, cons
     }
 }
 
-/* the motion 0 started, the script's fields 0, the body's points as volumes */
-void yboss_volumes(yboss *o, uint32_t *nvol, gcoll **vols, gcontact *contact)
+/* the first motion started, the script's fields 0, the body's points as volumes, k their radii's factor */
+void yboss_volumes(yboss *o, uint32_t *nvol, gcoll **vols, gcontact *contact, int32_t first, float k)
 {
-    o->state = 0;
+    o->state = first;
     anim_ctl_init(&o->ctl, o->mdl[0], 13);
     anim_set(&o->ctl, o->state, 0, 0, 0xffffffffu);
-    o->prev = 0;
+    o->prev = first;
     memset(&o->q, 0, sizeof o->q);
     o->q.act = 0;
     o->ncontact = 10;
@@ -77,8 +78,17 @@ void yboss_volumes(yboss *o, uint32_t *nvol, gcoll **vols, gcontact *contact)
         c->flags = o->coll.flags;
         c->mask = o->coll.mask;
         c->cyl = 0;
-        c->r = pt->on;
+        c->r = xf32((long double)pt->on * k);
     }
+}
+
+/* YSF_00480990 (ECX m, EDX to): a mesh sent to a place */
+void ymesh_send(uint8_t *m, const float *to, float reach, float speed)
+{
+    if (speed > reach) reach = speed;
+    memcpy(&F(float, m, 0x3f0), to, 12);
+    F(float, m, 0x3fc) = reach;
+    F(float, m, 0x400) = speed;
 }
 
 /* a weak spot / an attack area with the boss's stats, its HP × hp */
@@ -142,23 +152,31 @@ void yboss_script(yboss *o)
 }
 
 /* toward what the script asked for: the alpha, the place, the yaw */
-void yboss_ease(yboss *o)
+void yboss_ease_alpha(yboss *o)
 {
     const float *dt = g_yboss.step;
-    float *p = yboss_pos(o);
     if (!(o->q.alpha == o->alpha)) {
         if (1.0f <= o->q.alpha_rate) o->alpha = o->q.alpha;
         else approach(&o->alpha, o->q.alpha, xf32((long double)*dt * o->q.alpha_rate));
     }
+}
+void yboss_ease_yaw(yboss *o)
+{
+    if (o->q.yaw == o->yaw) return;
+    o->yaw = ang_turn(xf32((long double)*g_yboss.step * o->q.f_3c), o->yaw, o->q.yaw);
+    D3DXMatrixRotationY((D3DXMATRIX *)&o->local, o->yaw);
+}
+void yboss_ease(yboss *o)
+{
+    const float *dt = g_yboss.step;
+    float *p = yboss_pos(o);
+    yboss_ease_alpha(o);
     if (!(0.0f == o->q.r)) {
         for (int k = 0; k < 3; k++) p[k] = xf32((long double)*dt * o->q.vel[k] + p[k]);
         const float dx = xf32((long double)o->q.to[0] - p[0]), dy = xf32((long double)o->q.to[1] - p[1]), dz = xf32((long double)o->q.to[2] - p[2]);
         if ((long double)dy * dy + (long double)dx * dx + (long double)dz * dz <= (long double)o->q.r * o->q.r) o->q.r = 0.0f;
     }
-    if (!(o->q.yaw == o->yaw)) {
-        o->yaw = ang_turn(xf32((long double)*dt * o->q.f_3c), o->yaw, o->q.yaw);
-        D3DXMatrixRotationY((D3DXMATRIX *)&o->local, o->yaw);
-    }
+    yboss_ease_yaw(o);
 }
 
 void yboss_glow(yboss *o)
@@ -183,25 +201,64 @@ void yboss_points(yboss *o)
     for (gcoll *c = &o->coll; c; c = c->next, pt++) memcpy(c->at, pt, 12);
 }
 
-/* dead: by volume, once, 1 in 32 a call: sweat (1 in 8) or an effect of a drawn size. The draws in retail's order */
-void yboss_debris(yboss *o, uint8_t *done, int32_t fx, yboss_dust_fn *dust)
+/* YSF_004e2fb0: xx_dust with one image */
+void yxx_dust(int32_t n, uint32_t rgba, int32_t add, const float *at, float size, float spread, float speed, float drag, int32_t under)
+{
+    xx_dust((uint32_t)n, 458, rgba, add, 2, 1, at, size, spread, speed, drag, under);
+}
+
+/* dead: by volume (the first n), at most max times, 1 in one_in a call: sweat (1 in 8) or an effect of a drawn size. The draws in retail's order */
+void yboss_debris(yboss *o, uint8_t *done, int32_t n, uint8_t max, int32_t one_in, int32_t fx)
 {
     int32_t k = 0;
     for (gcoll *c = &o->coll; c; c = c->next, k++) {
-        if (random_u15() % 32) continue;
-        if (done[k] || k >= 36) continue;
+        if ((int32_t)random_u15() % one_in) continue;
+        if (done[k] >= max || k >= n) continue;
         const uint32_t rz = random_u15(), ry = random_u15(), rx = random_u15();
         if (random_u15() % 8 == 0) {
             const float size = xf32((long double)(int32_t)(random_u15() % 100) * x87_rt(0.005f) + 0.55f);
-            dust(7, 0xc0bda684u, 0, c->at, size, 0.32f, 0.012f, 0.0f, 0);
+            yxx_dust(7, 0xc0bda684u, 0, c->at, size, 0.32f, 0.012f, 0.0f, 0);
         } else {
             const float rot[3] = { 0.0f, 0.0f, 0.0f };
             const float scale[3] = { xf32((long double)(int32_t)(rx % 50) * 0.01f + 0.3f), xf32((long double)(int32_t)(ry % 50) * 0.01f + 0.3f),
                                      xf32((long double)(int32_t)(rz % 50) * 0.01f + 0.3f) };
             fx_spawn(fx, c->at, rot, scale, 0, 1, &o->stats, 0.0f, 1.0f, 255, 0, -1);
         }
-        done[k] = 1;
+        done[k]++;
     }
+}
+
+/* a light at its place. The record's end is a function static of retail's (its guard's bit 0): two radii, two times */
+void yboss_light(yboss *o, uint32_t *set, uint8_t *r, float r1, uint32_t n0, uint32_t n1)
+{
+    void *slot = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
+    gxx *x = slot ? xx_new(slot) : 0;
+    if (!x) return;
+    if (!(*set & 1)) {
+        *set |= 1;
+        F(float, r, 0x24) = 10.0f;
+        F(float, r, 0x28) = r1;
+        F(float, r, 0x2c) = 10.0f;
+        F(float, r, 0x30) = 10.0f;
+        F(float, r, 0x34) = r1;
+        F(float, r, 0x38) = 10.0f;
+        F(uint32_t, r, 0x3c) = n0;
+        F(uint32_t, r, 0x40) = n1;
+        F(int32_t, r, 0x44) = 1;
+        F(int32_t, r, 0x48) = 0;
+    }
+    memcpy(x->pos, yboss_pos(o), 12);
+    yxx_light_init(x, r);
+}
+
+/* turned to the player from (x, z) away: the speed 0.1 or, slow, 0.075 of what is left */
+void yboss_face(yboss *o, float dx, float dz, int32_t slow)
+{
+    const float a = xf32(x87_rt(-0x1.921fb6p+0) - xf32(crt_atan2(dz, dx)));
+    o->q.yaw = a;
+    if (a == o->yaw) return;
+    const float d = xf32(__builtin_fabsl(ang_delta(a, o->yaw)));
+    o->q.f_3c = slow ? xf32((long double)d * 0.05f * 1.5f) : xf32((long double)d * 0.05f + (long double)d * 0.05f);
 }
 
 uint8_t yboss_seen(const yboss *o)
@@ -282,7 +339,7 @@ yboss8 *yboss8_setup(yboss8 *o)
         b->stats.def = xf32((long double)b->stats.def - k);
         b->stats.hp = b->stats.max_hp;
     }
-    yboss_volumes(b, &o->nvol, &o->vols, o->contact);
+    yboss_volumes(b, &o->nvol, &o->vols, o->contact, 0, 1.0f);
     yboss_mirror(&o->mirror, 1.0f, 0x1.919192p-1f, 0x1.818182p-1f);
     o->flash = 0.0f;
     return o;
@@ -328,7 +385,7 @@ void yboss8_update(yboss8 *o)
         yboss_glow(b);
         anim_ctl_pose(&b->ctl, &b->xform, &b->local);
         *g_yboss.faded = 1;
-        if (1.0f > b->stats.hp) yboss_debris(b, o->debris, 64, g_yboss_calls.dust8);
+        if (1.0f > b->stats.hp) yboss_debris(b, o->debris, 36, 1, 32, 64);
     }
     if (!*g_yboss.drawn || !yboss_seen(b)) return;
     yboss_queue(b, g_yboss.cb_draw8);

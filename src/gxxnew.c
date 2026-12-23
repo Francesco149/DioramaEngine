@@ -91,7 +91,14 @@ static inline void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 
 #else
 #define K256 0x1.45f306p+5
+#define TWO_PI 0x1.921fb6p+2
+#define HALF_PI 0x1.921fb6p+0
 gxxnew_refs g_gxxnew;
+static gxx *xx_alloc(void)
+{
+    void *o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
+    return o ? xx_new(o) : 0;
+}
 #endif
 /* FUN_004a12e0 / YSF_004e25a0: GoXx's constructor — GoBase class 19, id (++0x5b902c & 0xFFFFFF) | 0x13000000; its vtable; +0x160..+0x25F
  * zero */
@@ -462,6 +469,7 @@ void xx_item_setup(gxx *x, const gxx_item_spec *s)
     it->v[0].color = 0xffffffffu;
     if (it->kind == 1 || !(it->drop_arg & 0xffffffu) || *g_gxxnew.blood < 2) it->drop_arg = 0;
 }
+#endif
 
 /* FUN_004a7dd0: n drifting particles (dust; sub 0, 0x4a1390) — the image texture tex, mode 0x46C1 when add else 0x4641,
  * layer 9 under water (else 11), colour rgba, depth −0.25 × size, keys 5 / 18, sizes size/2, size, 0.75 size, size/2, alpha
@@ -517,6 +525,7 @@ void *xx_dust(uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t step,
     }
     return ret;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a80b0: a sparkle (sub 0, 0x4a1390) — image texture 0x1D0 (.data 0x5787a0), mode 0x46C1, colour 0xFFFFFF80, layer
  * 9 under water (else 11), depth −0.09, keys 5 / 12, sizes 0.18, 0.36, 0.27, 0.18, alpha keys 0.5, 1, 0.5, drag 0.001; the

@@ -251,7 +251,7 @@ void ysm_hit(const char *name, int32_t a, float b, float c)
                 break;
             }
     }
-    K.mesh_hit(m, a, b, c);
+    ymesh_send(m, (const float *)(uintptr_t)(uint32_t)a, b, c);
 }
 
 /* YSF_004bc5c0 (EAX name; 3 floats): the vector at +0x408, half of it on Very Easy */
@@ -365,7 +365,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
     uint8_t *b = g_gobj.pool[GP_BOSS1 + k].live[0];
     if (d[0]) {
         if (!b) return;
-        if (k == 1) K.b2_cmd(d, b, n);
+        if (k == 1) yboss2_cmd(d, (yboss2 *)b, n);
         else if (k == 2) K.b3_cmd(d, b, n);
         else boss_script_cmd((wg_bqueue *)(void *)(b + queue[k]), d, n, (gobj *)(void *)b);
         return;
@@ -374,7 +374,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
         void *o = pool_alloc(&g_gobj.pool[GP_BOSS1 + k], 0);
         switch (k) {
         case 0: yboss1_setup((yboss1 *)(void *)(b = o ? yobj2_new(o) : 0)); break;
-        case 1: b = o ? K.b2_new(o) : 0; K.b2_init(b, b); break;
+        case 1: b = o ? yboss2_new(o) : 0; yboss2_setup((yboss2 *)(void *)b); break;
         case 2: b = o ? K.b3_new(o) : 0; K.b3_init(b, b); break;
         case 3: K.b4_init(b = o ? K.b4_new(o) : 0); break;
         case 4: K.b5_init(b = o ? K.b5_new(o) : 0); break;

@@ -54,22 +54,28 @@ typedef struct yboss_refs {
     int32_t *ta_run;                      /* 0x5c5710 the time attack's clock */
     const int32_t *solid;                 /* 0x5c5778 not 0: the first boss's second body is not drawn */
     int32_t *won;                         /* 0x5c577c, */
-    uint8_t *won_b;                       /* 0x5c4460: 1 at a boss's end */
+    uint8_t *won_b;                       /* 0x5c4460: 1 at a boss's end (the first [0], the second [10] / [0x18]) */
     uint32_t *atk_seq;                    /* 0x593268 */
-    uint32_t *seq2, *seq8;                /* 0x606628 / 0x606640 class 2's and 8's numbers, their attacks' too */
+    uint32_t *seq2, *seq3, *seq8;         /* 0x606628 / 0x60662c / 0x606640 class 2's, 3's and 8's numbers, their attacks' too */
     uint32_t *light_set;                  /* 0x606b80 bit 0: … */
     uint8_t *light_rec;                   /* 0x5914c8 … the first boss's light record's end filled */
-    const gobj_vt *vt1, *vt8;             /* 0x55c4f8, 0x55ce08 */
+    uint32_t *light_set2;                 /* 0x606b68, */
+    uint8_t *light_rec2;                  /* 0x591530: the second's */
+    const float *perch;                   /* 0x58fe90 [7][3] where it hovers */
+    float *route;                         /* 0x58fee8 [40][3] eight ways of five points, from */
+    const float *routes[2];               /* 0x5900c8 (Very Easy) / 0x5902a8 */
+    const float *up3;                     /* 0x590f1c */
+    const gobj_vt *vt1, *vt2, *vt8;       /* 0x55c4f8, 0x55c64c, 0x55ce08 */
     void (*cb_draw1)(drawrec *r, uint32_t arg);   /* 0x4806e0 */
+    void (*cb_draw2)(drawrec *r, uint32_t arg);   /* 0x486e20 */
     void (*cb_draw8)(drawrec *r, uint32_t arg);   /* 0x4b2410 */
 } yboss_refs;
 extern yboss_refs g_yboss;
 
-typedef void yboss_dust_fn(int32_t n, uint32_t rgba, int32_t b, const float *at, float size, float d, float e, float f, int32_t under);
 typedef struct yboss_calls {              /* the unported callees */
     void (*bolt1)(gxx *x, const gmo_aim_spec *s);                            /* → 0x4f4ee0 */
-    void (*dust1)(int32_t n, uint32_t rgba, int32_t b, const float *at, float size, float d, float e, float f, int32_t under);   /* → 0x4e2fb0 */
-    void (*dust8)(int32_t n, uint32_t rgba, int32_t b, const float *at, float size, float d, float e, float f, int32_t under);
+    void (*mark2)(const float *at, int32_t n, float r);   /* → 0x4e9d40 a mark on the ground where a ball is to fall */
+    void (*ach_boss2)(void);
     void (*ach_boss1)(void);              /* → 0x502980 the platform's kill count */
 } yboss_calls;
 extern yboss_calls g_yboss_calls;
@@ -77,16 +83,22 @@ extern yboss_calls g_yboss_calls;
 /* boss.c: the shared pieces (o: any boss with the head above) */
 float *yboss_pos(yboss *o);
 void yboss_models(yboss *o, const char *const *names, uint32_t n, int line, const char *file);
-void yboss_volumes(yboss *o, uint32_t *nvol, gcoll **vols, gcontact *contact);
+void yboss_volumes(yboss *o, uint32_t *nvol, gcoll **vols, gcontact *contact, int32_t first, float k);
+void ymesh_send(uint8_t *m, const float *to, float reach, float speed);   /* YSF_00480990 */
 gxx *yboss_part(yboss *o, int32_t boss, int32_t one, float r, int32_t quiet, uint32_t nvol, float hp);
 void yboss_mirror(gxx_mirror *m, float r, float g, float b);
 void yboss_free(yboss *o, uint32_t nmdl, gcoll **vols, gxx **parts, uint32_t nparts, gxx_mirror *m);
 void yboss_script(yboss *o);
 void yboss_ease(yboss *o);
+void yboss_ease_alpha(yboss *o);
+void yboss_ease_yaw(yboss *o);
+void yboss_face(yboss *o, float dx, float dz, int32_t slow);
+void yboss_light(yboss *o, uint32_t *set, uint8_t *r, float r1, uint32_t n0, uint32_t n1);
 void yboss_glow(yboss *o);
 void yboss_hud(yboss *o);
 void yboss_points(yboss *o);
-void yboss_debris(yboss *o, uint8_t *done, int32_t fx, yboss_dust_fn *dust);
+void yboss_debris(yboss *o, uint8_t *done, int32_t n, uint8_t max, int32_t one_in, int32_t fx);
+void yxx_dust(int32_t n, uint32_t rgba, int32_t add, const float *at, float size, float spread, float speed, float drag, int32_t under);   /* YSF_004e2fb0 */
 uint8_t yboss_seen(const yboss *o);
 void yboss_queue(yboss *o, void (*fn)(drawrec *, uint32_t));
 int32_t yboss_reflect(yboss *o, gxx_mirror *m, rmesh_ctx *x, float h);
@@ -122,6 +134,92 @@ gobj *yboss1_delete(gobj *o, int32_t f);  /* YSF_0047e250 */
 void yboss1_think(yboss1 *o);             /* YSF_0047ea90 */
 void yboss1_update(yboss1 *o);            /* YSF_0047f0a0 */
 void yboss1_draw(drawrec *r, yboss1 *o);  /* YSF_004806e0 */
+
+typedef struct yboss2 {                   /* GoBoss2 */
+    yboss b;
+    uint32_t cue;                         /* +0x274 how often the motion acted */
+    uint32_t nmove;                       /* +0x278 the route's points left */
+    int32_t act;                          /* +0x27C what it does: 5 to a perch, 9 a route over the floor, 6 / 7 / 8 a shot, 1 / 2 between */
+    uint32_t path, last;                  /* +0x280 the point it flies to, the last perch */
+    uint32_t wait;                        /* +0x288 calls until the next act */
+    float turn_t;                         /* +0x28C 0 .. 1 from where it looks to where it is to go */
+    float speed;                          /* +0x290 */
+    float turn_k;                         /* +0x294 */
+    float slow;                           /* +0x298 the speed's factor near the point */
+    uint32_t slow_n;                      /* +0x29C */
+    uint32_t puff_n;                      /* +0x2A0 */
+    float puff, puff_v, puff_up, puff_down;   /* +0x2A4 the dust of its wings: the peak, the size, its rates */
+    float top, accel;                     /* +0x2B4 */
+    uint32_t nfly;                        /* +0x2BC */
+    uint32_t delay;                       /* +0x2C0 calls until it gets faster */
+    uint32_t nvol;                        /* +0x2C4 */
+    gcoll *vols;                          /* +0x2C8 */
+    gcontact contact[10];                 /* +0x2CC */
+    gxx *parts[2];                        /* +0x31C */
+    uint8_t unk_324[4];
+    float face_to, face;                  /* +0x328 */
+    uint8_t dead;                         /* +0x330 */
+    uint8_t debris[0x67];                 /* +0x331 */
+    float flash;                          /* +0x398 */
+    uint8_t unk_39c[8];
+    int32_t cue_se;                       /* +0x3A4 the frame a sound was at */
+    int32_t shut;                         /* +0x3A8 */
+    int32_t was_on;                       /* +0x3AC */
+    uint32_t on_n;                        /* +0x3B0 */
+    uint8_t ended;                        /* +0x3B4 */
+    uint8_t unk_3b5[0xb];
+    int32_t scripted;                     /* +0x3C0 command 125: its own flight in a scene */
+    gobj *tile[128];                      /* +0x3C4 the floor */
+    int32_t ntile;                        /* +0x5C4 */
+    void *ball_fx[128];                   /* +0x5C8 */
+    float ball_v[128][3];                 /* +0x7C8 */
+    float ball_at[128][3];                /* +0xDC8 */
+    int32_t ball_id[128];                 /* +0x13C8 the effect: 92 turns every tile, 96 shows where, 98 */
+    int32_t used[128];                    /* +0x15C8 */
+    int32_t ball_quiet[128];              /* +0x17C8 it hangs in the air */
+    uint8_t unk_19c8[8];
+    float ball_m[128][16];                /* +0x19D0 their matrices */
+    float vy[128], turn[128];             /* +0x39D0 */
+    int32_t st[128];                      /* +0x3DD0 */
+    float life[128];                      /* +0x3FD0 */
+    int32_t fixed[128];                   /* +0x41D0 the ends */
+    int32_t shot, shot_n;                 /* +0x43D0 */
+    int32_t wave_kind;                    /* +0x43D8 */
+    float wave, wave_at[3];               /* +0x43DC how far it has come, from */
+    float beat_t;                         /* +0x43EC */
+    int32_t beat, beat_seen;              /* +0x43F0 */
+    int32_t aimed;                        /* +0x43F8 */
+    int32_t dead_f, dead_n;               /* +0x43FC */
+    int32_t nhit;                         /* +0x4404 */
+    float hurt_t;                         /* +0x4408 */
+    int32_t side;                         /* +0x440C */
+    float unk_4410[3];
+    float aim[3];                         /* +0x441C */
+    float look[3];                        /* +0x4428 */
+    int32_t odd;                          /* +0x4434 1 / 2: every other tile stays */
+    int32_t diff;                         /* +0x4438 */
+    uint8_t *wing[6];                     /* +0x443C the nodes' matrices */
+    uint8_t unk_4454[0x6c];
+    gxx_mirror mirror;                    /* +0x44C0 */
+} yboss2;
+_Static_assert(__builtin_offsetof(yboss2, vols) == 0x2c8 && __builtin_offsetof(yboss2, parts) == 0x31c && __builtin_offsetof(yboss2, flash) == 0x398 &&
+               __builtin_offsetof(yboss2, scripted) == 0x3c0 && __builtin_offsetof(yboss2, ntile) == 0x5c4 && __builtin_offsetof(yboss2, used) == 0x15c8 &&
+               __builtin_offsetof(yboss2, ball_m) == 0x19d0 && __builtin_offsetof(yboss2, vy) == 0x39d0 && __builtin_offsetof(yboss2, shot) == 0x43d0 &&
+               __builtin_offsetof(yboss2, look) == 0x4428 && __builtin_offsetof(yboss2, wing) == 0x443c && __builtin_offsetof(yboss2, mirror) == 0x44c0, "yboss2");
+void *yboss2_new(void *o);                /* YSF_00480a30 */
+yboss2 *yboss2_setup(yboss2 *o);          /* YSF_00480d00 */
+void yboss2_dtor(yboss2 *o);              /* YSF_00480b10 */
+gobj *yboss2_delete(gobj *o, int32_t f);  /* YSF_00480af0 */
+void yboss2_cmd(const int32_t *d, yboss2 *o, uint32_t n);   /* YSF_004838f0 */
+void yboss2_scene(yboss2 *o);             /* YSF_00481720 */
+void yboss2_think(yboss2 *o);             /* YSF_00482380 */
+void yboss2_ball(yboss2 *o, int32_t id, float x, float y, float z, float vx, float vy, float vz, int32_t quiet);   /* YSF_004836f0 */
+void yboss2_wave0(yboss2 *o, float x, float y, float z);    /* YSF_00483aa0 */
+void yboss2_wave1(yboss2 *o, float x, float y, float z);    /* YSF_00483af0 */
+void yboss2_balls(yboss2 *o);             /* YSF_00484b00 */
+void yboss2_floor(yboss2 *o);             /* YSF_00483b40 */
+void yboss2_update(yboss2 *o);            /* YSF_00484e70 */
+void yboss2_draw(drawrec *r, yboss2 *o);  /* YSF_00486e20 */
 
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
     yboss b;

@@ -55,7 +55,7 @@ void yboss1_setup(yboss1 *o)
             b->stats.def = xf32((long double)b->stats.def - k);
         }
     }
-    yboss_volumes(b, &o->nvol, &o->vols, o->contact);
+    yboss_volumes(b, &o->nvol, &o->vols, o->contact, 0, 1.0f);
     for (int32_t i = 0; i < 6; i++) {
         o->parts[i] = yboss_part(b, 0, i, 0.5f, i == 2 || i == 3, s_nvol[i], 10.0f);
         o->armed = 0;
@@ -224,31 +224,10 @@ static void parts(yboss1 *o)
     }
 }
 
-/* a fight's light, every 240th call. The record's end is a function static of retail's */
+/* a fight's light, every 240th call */
 static void light(yboss1 *o)
 {
-    if (o->light_n % 240 == 0) {
-        void *slot = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
-        gxx *x = slot ? xx_new(slot) : 0;
-        if (x) {
-            uint8_t *r = G.light_rec;
-            if (!(*G.light_set & 1)) {
-                *G.light_set |= 1;
-                F(float, r, 0x24) = 10.0f;
-                F(float, r, 0x28) = 11.0f;
-                F(float, r, 0x2c) = 10.0f;
-                F(float, r, 0x30) = 10.0f;
-                F(float, r, 0x34) = 11.0f;
-                F(float, r, 0x38) = 10.0f;
-                F(int32_t, r, 0x3c) = 120;
-                F(int32_t, r, 0x40) = 120;
-                F(int32_t, r, 0x44) = 1;
-                F(int32_t, r, 0x48) = 0;
-            }
-            memcpy(x->pos, yboss_pos(&o->b), 12);
-            yxx_light_init(x, r);
-        }
-    }
+    if (o->light_n % 240 == 0) yboss_light(&o->b, G.light_set, G.light_rec, 11.0f, 120, 120);
     o->light_n++;
 }
 
@@ -351,7 +330,7 @@ void yboss1_update(yboss1 *o)
                 act(o, f);
             }
         }
-        if (1.0f > b->stats.hp && o->dead) yboss_debris(b, o->debris, 280, g_yboss_calls.dust1);
+        if (1.0f > b->stats.hp && o->dead) yboss_debris(b, o->debris, 36, 1, 32, 280);
     }
     if (!*G.drawn || !yboss_seen(b)) return;
     yboss_queue(b, G.cb_draw1);
