@@ -2,7 +2,12 @@
  * The menu's state (`mode`): 0 the tabs, 1 the equipment, 2 the items, 3 their answers and the places, 4 / 5 a save and its question, 6 / 7 a load,
  * 8 / 9 the title's load, 10 the deletion, 11 the settings (12 .. 14 a slider, 15 / 16 a question), 17 the title's settings, 18 / 19 the extras,
  * 20 the pictures, 21 a picture, 22 the help; −1 closes the menu. */
-#include "menstep.h"
+#include "menkit.h"
+#include "../gactnew.h"
+#include "../gai.h"
+#include "../gdata.h"
+#include "../genemy_c.h"
+#include "../gobj.h"
 #include <stdio.h>
 #include <string.h>
 #include "../crt.h"
@@ -19,60 +24,12 @@
 #include "sysboot.h"
 #include "ysave.h"
 
-#define G g_ym
-#define S g_yms
-#define I32(p, off) (*(int32_t *)(void *)((uint8_t *)(p) + (off)))
-#define WHITE 0xffffffffu
-#define GREY 0x808080u
-enum { CH = 0xac };
 ymstep_refs g_yms;
 ymstep_calls g_yms_calls;
 
-static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-static void rect(void *p, uint32_t off, float x, float y, float w, float h) { rs_channel_rect(ym_ch(p, off), x, y, w, h, 2, 0); }
-static void rect_as(void *p, uint32_t off, const rchannel *s) { rect(p, off, s->x, s->y, s->w, s->h); }
-static void fade(void *p, uint32_t off, uint32_t a, uint32_t b, float v) { rs_channel_fade(ym_ch(p, off), a, b, v); }
-static void fades(void *p, uint32_t off, int n, uint32_t a, uint32_t b, float v) { for (int i = 0; i < n; i++) fade(p, off + CH * (uint32_t)i, a, b, v); }
-static void colors(void *p, uint32_t off, int n, uint32_t a) { for (int i = 0; i < n; i++) rs_channel_colors(ym_ch(p, off + CH * (uint32_t)i), a, 0); }
-static void blink(void *p, uint32_t off, int on) { rs_channel_blink(ym_ch(p, off), (uint8_t)on, 8); }
-static void uv(void *p, uint32_t off, float u0, float v0, float u1, float v1) { rs_channel_uv(ym_ch(p, off), u0, v0, u1, v1); }
-static int step(void *p, uint32_t off, int n)
-{
-    int moved = 0;
-    for (int i = 0; i < n; i++) moved |= rs_channel_step(ym_ch(p, off + CH * (uint32_t)i)) != 0;
-    return moved;
-}
-static void glide(void *p, uint32_t off, float x, float y, float v)
-{
-    rchannel *c = ym_ch(p, off);
-    c->x0 = x;
-    c->y0 = y;
-    memcpy(c->unk_20, &v, 4);                              /* +0x20 the glide's speed */
-}
-static int hit(void *p, uint32_t off, const ginput *in) { return rs_channel_hit(ym_ch(p, off), in->cur_x - 16, in->cur_y - 16); }
-/* the first of n channels under the mouse, when it moved; else `sel` */
-static int32_t under(void *p, uint32_t off, int n, const ginput *in, int32_t sel)
-{
-    if (*g_ml.moved)
-        for (int32_t i = 0; i < n; i++)
-            if (hit(p, off + CH * (uint32_t)i, in)) return i;
-    return sel;
-}
-static int picked(void *p, uint32_t off, int32_t sel, const ginput *in)
-{
-    return (in->pressed & 0x2000) || ((in->pressed & 0x10000) && hit(p, off + CH * (uint32_t)sel, in));
-}
-static void play(int32_t id) { gs_play(id, 0x400); }
-
 static IDirect3DBaseTexture9 *tex_load(const char *path, int32_t keep, int line)
 {
-    IDirect3DBaseTexture9 *t = (IDirect3DBaseTexture9 *)rc_tex_load(path, 23, 1, keep, NULL, 1);
-    if (!t) {
-        char msg[300];
-        rt_format(msg, sizeof msg, (int32_t)0x80004005u, path, 0);
-        rt_throw(line, ".\\yoshi\\go_wndmain2.cpp", msg);
-    }
-    return t;
+    return tex_load_in(path, 23, keep, line, ".\\yoshi\\go_wndmain2.cpp");
 }
 
 /* the cursor put (the shade's follower and the saves' wheel) */
@@ -1152,6 +1109,101 @@ void ym_pics_step(ginput in, int32_t *mode)
         return;
     }
 }
+/* YSF_004d5430: the page's four pictures freed */
+void ym_book_free(void)
+{
+    static const uint16_t at[4] = { 0x968, 0x96c, 0x970, 0x974 };
+    for (int i = 0; i < 4; i++) {
+        IDirect3DBaseTexture9 **t = (IDirect3DBaseTexture9 **)(void *)(G.book + at[i]);
+        rc_release(*t, 0);
+        *t = NULL;
+    }
+}
+
+static void book_pic(uint8_t *p, uint32_t slot, uint32_t ch, const char *path, int line)
+{
+    IDirect3DBaseTexture9 **t = (IDirect3DBaseTexture9 **)(void *)(p + slot);
+    if (*t) {
+        rc_release(*t, 0);
+        *t = NULL;
+    }
+    *t = tex_load(path, 0, line);
+    ym_ch(p, ch)->tex = *t;
+    fade(p, ch, WHITE, 0, 24.0f);
+}
+/* an enemy's six values: an actor made for it and its stats read; the pool full: the curves alone */
+static void book_stats(char *v, uint32_t rec)
+{
+    float hp, str, def, exp, gold;
+    const uint8_t *r = (const uint8_t *)*g_gai.recs + 0x108u * (rec > 0x53 ? rec - 0x52 : rec);
+    const uint32_t lv = *(const uint32_t *)(const void *)(r + 0xe8);
+    void *o = pool_alloc(&g_gobj.pool[GP_ACTOR], 0);
+    gplayer *a = o ? actor_new(o) : NULL;
+    if (a) {
+        enemy_stats(a, rec, 0);
+        hp = a->stats.max_hp;
+        str = a->stats.str;
+        def = a->stats.def;
+        exp = a->stats.exp;
+        gold = xf32((long double)a->stats.gold);
+        actor_kill((gobj *)a);
+    } else {
+        float s[5];
+        enemy_sheet(r, s);
+        hp = s[0], str = s[1], def = s[2], exp = s[3], gold = s[4];
+    }
+    const float level = xf32(fild_u32(lv));
+    snprintf(v, 0x100, "%3d", (int)crt_ftol(hp));
+    snprintf(v + 0x100, 0x100, "%3d", (int)crt_ftol(str));
+    snprintf(v + 0x200, 0x100, "%4d", (int)crt_ftol(exp));
+    snprintf(v + 0x300, 0x100, "%2d", (int)crt_ftol(level));
+    snprintf(v + 0x400, 0x100, "%3d", (int)crt_ftol(def));
+    snprintf(v + 0x500, 0x100, "%4d", (int)crt_ftol(gold));
+}
+/* YSF_004d6690: a page's texts and pictures: two half pages (an enemy's with its values), or one page whose picture has a caption's sheet */
+void ym_book_fill(void)
+{
+    uint8_t *p = G.book;
+    const int swap = G.extra[8] != 0;
+    const int32_t dy = swap ? 24 : -24, pic = I32(G.pics, 4), odd = pic % 2;
+    for (uint32_t i = 0; i < 2; i++) {
+        rect(p, 0x408 + 0x158 * i, (float)(80 + 264 * (int)i), (float)(198 + dy), 32.0f, 32.0f);
+        rect(p, 0x4b4 + 0x158 * i, (float)(80 + 264 * (int)i), (float)(293 + dy), 32.0f, 32.0f);
+    }
+    int32_t at = (I32(G.pics, 8) ? ym_pic_first() : 0) + pic - odd;
+    I32(p, 0x2580) = at;
+    const ypic *t = swap ? G.pic2 : G.pic;
+    const int one = *(const char *)(uintptr_t)(uint32_t)t[at][2] != 0;
+    if (one) I32(p, 0x2580) = at += odd;
+    p[0x257c] = (uint8_t)one;
+    if (one) {
+        const char *k = (const char *)*g_dl.kinds + 512 * t[at][0];
+        rs_channel_tex_id(ym_ch(p, 0), 43);
+        strcpy((char *)p + 0x978, k + 0x78);
+        rs_channel_text(ym_ch(p, 0x810), (char *)p + 0x978, 0xffc0c0c0u);
+        strcpy((char *)p + 0xb78, k + 0x178);
+        rs_channel_text(ym_ch(p, 0x8bc), (char *)p + 0xb78, 0xffc0c0c0u);
+        book_pic(p, 0x974, 0x764, (const char *)(uintptr_t)(uint32_t)t[at][2], 10438);
+        book_pic(p, 0x970, 0x6b8, (const char *)(uintptr_t)(uint32_t)t[at][1], 10453);
+        for (int i = 0; i < 6; i++) memcpy(p + 0x1978 + 0x100 * i, "\x3f\x3f\x3f", 4);   /* ??? */
+        return;
+    }
+    rs_channel_tex_id(ym_ch(p, 0), swap ? 42 : 44);
+    for (uint32_t i = 0; i < 2; i++) {
+        const uint32_t kind = (uint32_t)t[at + (int32_t)i][0];
+        const char *k = (const char *)*g_dl.kinds + 512 * kind;
+        char *s = (char *)p + 0x978 + 0x400 * i, *v = (char *)p + 0x1978 + 0x600 * i;
+        strcpy(s, k + 0x78);
+        rs_channel_text(ym_ch(p, 0x408 + 0x158 * i), s, 0xffc0c0c0u);
+        strcpy(s + 0x200, k + 0x178);
+        rs_channel_text(ym_ch(p, 0x4b4 + 0x158 * i), s + 0x200, 0xffc0c0c0u);
+        book_pic(p, 0x968 + 4 * i, 0x2b0 + CH * i, (const char *)(uintptr_t)(uint32_t)t[at + (int32_t)i][1], 10343);
+        if ((kind < 14 || kind > 83) && kind - 166u > 10)
+            for (int j = 0; j < 6; j++) memcpy(v + 0x100 * j, "---", 4);
+        else book_stats(v, *(const uint32_t *)(const void *)(k + 0x60) - 14u);
+    }
+}
+
 /* YSF_004d6290: a picture's page: the one before, the next (two at a time where a leaf shows two) */
 void ym_book_step(ginput in, int32_t *mode)
 {
@@ -1166,7 +1218,7 @@ void ym_book_step(ginput in, int32_t *mode)
         *state = 1;
         fades(p, 0xac, 2, WHITE, 0, 16.0f);
         I32(p, 0x2578) = *mode;
-        g_yms_calls.book_fill(0);
+        ym_book_fill();
         return;
     case 1: {
         if (in.pressed & 0x4000) {
@@ -1199,7 +1251,7 @@ void ym_book_step(ginput in, int32_t *mode)
         if (n == 0) ym_pics_move(-d);
         else if (n == 1) ym_pics_move(d);
         play(0);
-        g_yms_calls.book_turn(0);
+        ym_book_fill();
         return;
     }
     case 2:
@@ -1330,7 +1382,7 @@ int32_t ym_step(wg_main2 *w)
                              AT(G.extra, 0xc, ym_i32(G.extra, 4)), AT(G.extra2, 0x8, ym_i32(G.extra2, 4)), AT(G.pics, 0xc8, ym_i32(G.pics, 4)),
                              AT(G.book, 0xac, ym_i32(G.book - 4, 0)), AT(G.help, 0x4, ym_i32(G.help - 4, 0)) };
 #undef AT
-    rm_menu_frame(G.top - 8, *mode, src);
+    rm_menu_frame(G.top - 8, &I32(G.top, -8), *mode, src);
     if (*mode != -1) return 1;
     const int32_t k = g_ps->sword;
     g_ps->unk_137c = k >= 1 && k <= 5 && g_ps->armor == 12 + k && g_ps->shield == 6 + k ? k : 0;
@@ -1345,5 +1397,5 @@ void ym_shade(const float *saves, int32_t mode, const float *const *a)
 {
     const float *src[23] = { a[0], a[1], a[2], a[3], saves, a[5], saves, a[4], saves, a[4], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[7],
                              a[13], a[14], a[15], a[16], a[17] };
-    rm_menu_frame(G.top - 8, mode, src);
+    rm_menu_frame(G.top - 8, &I32(G.top, -8), mode, src);
 }

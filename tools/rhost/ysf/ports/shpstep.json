@@ -1,0 +1,51 @@
+{
+ "title": "the shop (GoWndShop2, yoshi/go_wndshop2.cpp): the window, its step, its pages' set-ups and updates",
+ "sources": ["ysf/shpstep"],
+ "headers": ["ysf/shpstep.h"],
+ "functions": {
+  "ysh_new": {"va": "0x4d8030", "args": ["s0"], "pops": 4},
+  "ysh_delete": {"va": "0x4d8140", "args": ["ecx", "s0"], "pops": 4, "no_shadow": "DeleteDC", "call": "({ uint16_t cw; gobj *r = ysh_delete((gobj *)f->in.ecx, (int32_t)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); r; })", "note": "the music: vorbis_load's x87 word (ogg.json)"},
+  "ysh_dtor": {"va": "0x4d8160", "args": ["s0"], "pops": 4, "no_shadow": "DeleteDC", "call": "({ uint16_t cw; ysh_dtor((gobj *)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"},
+  "ysh_open": {"va": "0x4d82e0", "args": ["ecx", "s0"], "pops": 4, "no_shadow": "makes GDI objects (gdi_real), loads music", "call": "({ uint16_t cw; ysh_open((void *)f->in.ecx, (int32_t)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"},
+  "ysh_update": {"va": "0x4d8d30", "args": ["ecx"]},
+  "ysh_step": {"va": "0x4d8e10", "args": ["s0"], "pops": 4, "ret": "eax"},
+  "ysh_shade": {"va": "0x4d2ac0", "args": ["eax", "s0", "s1", "s2", "s3"], "pops": 16},
+  "ysh_cmd_reset": {"va": "0x4d9170", "args": []},
+  "ysh_cmd_step": {"va": "0x4d93f0", "args": ["eax"], "nstk": 13, "pops": 52, "call": "ysh_cmd_step(*(const ginput *)&f->a[0], (int32_t *)f->in.eax)"},
+  "ysh_list_reset": {"va": "0x4d9aa0", "args": ["eax", "s0"], "pops": 4},
+  "ysh_list_step": {"va": "0x4da1a0", "args": [], "nstk": 14, "pops": 56, "call": "ysh_list_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"},
+  "ysh_list_tint": {"va": "0x4da8a0", "args": ["ecx", "s0"], "pops": 4, "call": "ysh_list_tint((uint8_t)f->in.ecx, (uint8_t)f->a[0])"},
+  "ysh_qty_reset": {"va": "0x4daa90", "args": []},
+  "ysh_qty_step": {"va": "0x4dac40", "args": [], "nstk": 17, "pops": 68, "call": "ysh_qty_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13], (const float *)f->a[14], (int32_t)f->a[15], (int32_t *)f->a[16])"},
+  "ysh_up_reset": {"va": "0x4dba80", "args": []},
+  "ysh_up_step": {"va": "0x4dbe20", "args": [], "nstk": 14, "pops": 56, "call": "ysh_up_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"},
+  "ysh_up_tint": {"va": "0x4dc380", "args": ["ecx", "s0"], "pops": 4, "call": "ysh_up_tint((uint8_t)f->in.ecx, (uint8_t)f->a[0])"},
+  "ysh_up_rect": {"va": "0x4dcad0", "args": ["eax"]},
+  "ysh_ask_reset": {"va": "0x4dcbe0", "args": []},
+  "ysh_ask_step": {"va": "0x4dcd30", "args": [], "nstk": 15, "pops": 60, "call": "ysh_ask_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13], (const float *)f->a[14])"}
+ },
+ "binds": {
+  "g_ysh.seq": "0x6066b0",
+  "g_ysh.vt": "0x55f4f8",
+  "g_ysh.wheel_wait": "0x606668",
+  "g_ysh.back": "0x5c1f88",
+  "g_ysh.panel": "0x5c1f84",
+  "g_ysh.bar_tex": "0x5f55ec",
+  "g_ysh.item_tex": "0x5f56a0",
+  "g_ysh.path": "0x57d45c",
+  "g_ysh.n": "0x57cebc",
+  "g_ysh.goods": "0x57d32c",
+  "g_ysh.cap": "0x55ba74",
+  "g_ysh.bought23": "0x5c56f8",
+  "g_ysh.bought60": "0x5c565c",
+  "g_ysh.bought61": "0x5c5658",
+  "g_ysh.bought63": "0x5c56f4",
+  "g_ysh.whole": "0x594761",
+  "g_ysh.follow": "0x594760",
+  "g_ysh.cb_draw": "0x4d9010"
+ },
+ "not_addresses": {"0x404040": "a dark grey the pieces are lit by"},
+ "gates": {
+  "g_ysh_calls.forged": {"site": "0x4dd26a", "in": "0x4dcd30", "off": "0x48", "to": "0x5038b0", "args": []}
+ }
+}

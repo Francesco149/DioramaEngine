@@ -115,6 +115,24 @@ static float stat_curve(float k, const float *c, float t)
     return f32(floor(q));
 }
 
+/* the same five from the curves alone (inlined in 0x4d6690 only): max HP, STR, DEF, Exp, gold */
+void enemy_sheet(const void *rec, float *out)
+{
+    const gestat_rec *r = (const gestat_rec *)rec;
+    const gestat_curve *cv = (const gestat_curve *)(const void *)((const uint8_t *)g_ps_update.curve + 0x20);
+    const uint32_t lv = r->level;
+    const float t = f32(x87_rt(u2ld(lv - 1)) / 59.0);
+    out[0] = stat_curve(r->hp_k, cv->hp, t);
+    out[1] = stat_curve(r->str_k, cv->str, t);
+    out[2] = stat_curve(r->def_k, cv->def, t);
+    out[3] = stat_curve(r->exp_k, cv->exp, t);
+    volatile double g;                                                 /* fstp qword */
+    if (lv > 30u) g = (double)u2ld(lv * 10u - 200u);
+    else g = (double)((long double)f32(ci_pow(5.0L, u2ld(lv / 15u))) * 4.0);
+    const float pg = scale20(r->gold_k), gf = f32(g), q = f32((long double)pg * gf);
+    out[4] = f32(floor(q));
+}
+
 /* YSF_004142e0 (ESI a, EAX rec, stack level; Ys VI 0x42f5e0): an enemy's stats from record rec (above 83: rec − 82) and level (0: the record's),
  * unless flags170 has bit 2 — Ys VI's curves, resistances and gold; then by k = rec + 14: records 57..59, 64, 65, 66 (by unk_1398), 68 moved
  * (65, 66, 68: a fixed max HP); a difficulty: max HP × its factor (record 48 STR, DEF + 5 with unk_1394); in a rush the common ones STR, DEF

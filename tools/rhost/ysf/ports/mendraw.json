@@ -51,6 +51,12 @@
   "ym_config_reset": {"va": "0x4d1340", "args": []},
   "ym_pics_reset": {"va": "0x4d3e50", "args": []},
   "ym_book_reset": {"va": "0x4d5490", "args": []},
+  "ym_items_new": {"va": "0x4c7590", "args": []},
+  "ym_flags_new": {"va": "0x4c88f0", "args": []},
+  "ym_picker_new": {"va": "0x4d0460", "args": ["edi"]},
+  "ym_config_new": {"va": "0x4d11b0", "args": []},
+  "ym_pics_new": {"va": "0x4d3d10", "args": []},
+  "ym_book_new": {"va": "0x4d51c0", "args": []},
   "ym_help_reset": {"va": "0x4d7520", "args": []},
   "ym_help_load": {"va": "0x4d7dc0", "args": []}
  },

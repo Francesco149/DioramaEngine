@@ -336,7 +336,7 @@ float *rm_panel2_rect(const ml_panel *p, float *out) { return panel_rect(p, g_ml
  * speeds |Δxy| / 8 and |Δwh| / 8 (table roots), colours 0x80FFFFFF fading to 0x00FFFFFF (16); the mode kept, +0xB4 = 0.
  * Last, unless settled: with the mouse steering, the OS cursor warped to the frame's bottom-right corner */
 #ifdef DE_GAME_YSF
-void rm_menu_frame(void *self, int32_t mode, const float *const *src)
+void rm_menu_frame(void *self, int32_t *cur, int32_t mode, const float *const *src)
 #else
 void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *list, const float *grid15, const float *grid20,
                    const float *cgrid12, const float *cgrid, const float *flags, const float *saves, const float *p3a,
@@ -345,7 +345,9 @@ void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *lis
 #endif
 {
     uint8_t *o = self;
+#ifndef DE_GAME_YSF
     int32_t *cur = (int32_t *)o;
+#endif
     rchannel *c = (rchannel *)(o + 8);
     uint8_t *settled = o + 0xb4;
     if (!rs_channel_step(c)) *settled = 1;

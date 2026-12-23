@@ -45,8 +45,6 @@ extern ymstep_refs g_yms;
 typedef struct ymstep_calls {
     void *(*fopen)(const char *path, const char *mode);   /* 0x52fdc0 (the CRT's) */
     int (*fclose)(void *f);               /* 0x52fe4e */
-    void (*book_fill)(int32_t saved_edi); /* 0x4d635f -> 0x4d6690 the pages' texts and pictures */
-    void (*book_turn)(int32_t saved_edi); /* 0x4d65f7 -> 0x4d6690 */
 } ymstep_calls;
 extern ymstep_calls g_yms_calls;
 
@@ -73,5 +71,7 @@ void ym_pics_open(void);                                    /* YSF_004d3e00 */
 void ym_pics_chapter(int32_t d);                            /* YSF_004d48c0 (s0) */
 void ym_pics_move(int32_t d);                               /* YSF_004d4bd0 (s0) */
 void ym_pics_step(ginput in, int32_t *mode);                /* YSF_004d4380 */
+void ym_book_free(void);                                    /* YSF_004d5430 */
+void ym_book_fill(void);                                    /* YSF_004d6690 */
 void ym_book_step(ginput in, int32_t *mode);                /* YSF_004d6290 (mode ECX) */
 void ym_help_step(ginput in, int32_t *mode);                /* YSF_004d7a10 */

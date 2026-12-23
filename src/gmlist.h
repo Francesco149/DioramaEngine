@@ -173,7 +173,7 @@ float *rm_cgrid24_rect(const void *p, float *out);   /* FUN_0041a9c0 */
 
 /* the dispatcher's object (RM_TOP): +0 the mode shown, +8 the highlight channel, +0xB4 settled (the channel stopped) */
 #ifdef DE_GAME_YSF
-void rm_menu_frame(void *self, int32_t mode, const float *const *src);   /* YSF_004d2450 */
+void rm_menu_frame(void *self, int32_t *cur, int32_t mode, const float *const *src);   /* YSF_004d2450 */
 #else
 void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *list, const float *grid15, const float *grid20,
                    const float *cgrid12, const float *cgrid, const float *flags, const float *saves, const float *p3a,

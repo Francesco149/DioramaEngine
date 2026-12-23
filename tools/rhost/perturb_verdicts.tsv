@@ -65,3 +65,5 @@
 4dee10	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: as 4df090: a text cut behind its backslash, read on past the copy
 4cb770	:4@004cb8(?:44|fd) \S+>f\S+ 	retail-ub	Felghana: the open tab -1 / -2 (0..7): the tabs' line read before its table
 4d2450	:4@004d24(?:7f|84) 8>f\S+ 	retail-ub	Felghana: the menu's state -1 / -2 as the light's old or new page (0..22): its stack copy of the rectangles read before its start
+4d2ac0	:4@004d2a(?:ec|f1) 4>\S+ 	retail-ub	Felghana: a state no shop has (0, 10) as the light's old or new page: its stack copy of the rectangles is filled from page 1 to 5 only
+4d8e10	:4@004d8fcc 4>f\S+ 	retail-ub	Felghana: as 4d2ac0: the state -2

@@ -127,6 +127,14 @@ void ym_config_reset(void);               /* YSF_004d1340 */
 void ym_pics_reset(void);                 /* YSF_004d3e50 */
 void ym_book_reset(void);                 /* YSF_004d5490 */
 
+void ym_sides(void *p, uint32_t l, uint32_t r, uint32_t tex);
+void ym_items_new(void);                  /* YSF_004c7590 */
+void ym_flags_new(void);                  /* YSF_004c88f0 */
+void ym_picker_new(void *p);              /* YSF_004d0460 (EDI) */
+void ym_config_new(void);                 /* YSF_004d11b0 */
+void ym_pics_new(void);                   /* YSF_004d3d10 */
+void ym_book_new(void);                   /* YSF_004d51c0 */
+
 /* ysf/menstep.c */
 void ym_warp(int32_t x, int32_t y);
 void ym_pics_sheet(int line);

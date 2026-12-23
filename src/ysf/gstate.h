@@ -18,8 +18,6 @@ extern ygstate_refs g_ygstate;
 typedef struct ygstate_calls {            /* the unported callees */
     struct wg_main2 *(*main2_new)(void *o);                                                  /* 0x4c3b90 */
     void (*main2_open)(void *o, int32_t mode);                                     /* 0x4c3da0 */
-    void *(*shop_new)(void *o);                                                    /* 0x4d8030 */
-    void (*shop_open)(void *o, int32_t mode);                                      /* 0x4d82e0 */
     int32_t (*pl_reset)(gplayer *p, uint8_t place);                                       /* 0x438c10 */
     /* yitem_use */
     void *(*popup_new)(void *o);                                                   /* 0x4b5680 */

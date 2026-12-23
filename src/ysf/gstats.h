@@ -41,5 +41,6 @@ typedef struct ygstats_calls {            /* the unported callees */
 extern ygstats_calls g_ygstats_calls;
 
 enum { YG_BLOCK = 0x1c28 };
+void enemy_sheet(const void *rec, float *out);
 void ystats_by_kind(int32_t k, pstats *s);                             /* YSF_0042ba40 */
 void ygame_reset(void);                                                /* YSF_00413e70 */

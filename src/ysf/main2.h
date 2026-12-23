@@ -18,7 +18,6 @@ extern ym2_refs g_ym2;
 
 typedef struct ym2_calls {                /* the pages, not ported */
     int32_t (*step)(wg_main2 *w);            /* 0x4c3ef8 -> 0x4c3f80 (0: closed) */
-    void (*load_free)(void);              /* 0x4c3d51 -> 0x4d5430 */
 } ym2_calls;
 extern ym2_calls g_ym2_calls;
 

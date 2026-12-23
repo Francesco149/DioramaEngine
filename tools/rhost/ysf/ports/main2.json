@@ -22,8 +22,5 @@
   "g_ym2.whole": "0x594761",
   "g_ym2.follow": "0x594760",
   "g_ym2.cb_draw": "0x4c48d0"
- },
- "gates": {
-  "g_ym2_calls.load_free": {"site": "0x4c3d51", "in": "0x4c3c50", "off": "0x24", "to": "0x4d5430", "args": []}
  }
 }

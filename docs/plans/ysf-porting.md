@@ -326,10 +326,11 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
   later than `gxx.h` says (`hit_next` +0x138, `atk_add` +0x13C; DEF +0xE8): go through `gplayer`'s fields. Boss parts by pool: BOSS1 +0x2D8 x 4, BOSS2 +0x31C x 2, BOSS3 +0x554 x 6, BOSS4 +0x2D4 x 4,
   BOSS5 +0x360 x 4, BOSS7 +0x830 x 35, BOSS8 +0x2D0.
-- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c`, each page an object at a fixed address: **`ysf/menu.h` names them all** (`g_ym.*`). Done: the draws (`mendraw.c`, `shpdraw.c`), the opening and
-  the set-ups (`menreset.c`), the input and every page's update (`menstep.c`; its head lists the menu's states 0 .. 22). Left: the book's fill 0x4d6690 (3.4 KB, two gates `g_yms_calls.book_*`), the static
-  constructors 0x4c7590, 0x4c88f0, 0x4d0460, 0x4d11b0, 0x4d3d10, 0x4d51c0, 0x4d5430 (the book's pictures freed), the shop's 0x4d2ac0 and the shop. Its updates have the same shape: write them with `under` /
-  `picked` / `fades` / `step` of `menstep.c`.
+- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c`, each page an object at a fixed address: **`ysf/menu.h` names them all** (`g_ym.*`). Whole since 2026-12-23: the draws (`mendraw.c`, `shpdraw.c`),
+  the opening, the set-ups and the static constructors (`menreset.c`), the input and the updates (`menstep.c`; its head lists the menu's states 0 .. 22), the shop (`shpstep.c`, its states 0 .. 5).
+  Another page of that kind (the title's): `menkit.h` (`under`, `picked`, `fades`, `step`, ..) is what they are written with.
+- The light over all keeps its state in 0x590980 for the camp menu and in 0x590984 for the shop: same code, one dword apart (`rm_menu_frame`'s `cur`): every other function of the shop was clean at the first build.
+- `chanreset.py` prints a rectangle with its size in the anchors (`anc(80, 32)`, the shop's command rows): retail's own slip, written as it is.
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
   it pops (0x4d6290): port the callee. `portreg` cannot read a member `T (*name)[2]`: typedef the row.

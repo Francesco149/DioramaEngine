@@ -52,6 +52,8 @@ static void sides(void *p, uint32_t l, uint32_t r, uint32_t tex)
     rs_channel_tex_id(b, wide ? tex : tex + 1);
 }
 
+void ym_sides(void *p, uint32_t l, uint32_t r, uint32_t tex) { sides(p, l, r, tex); }
+
 /* YSF_004c4a00: the tab bar: the open tab the one asked for */
 void ym_tabs_reset(void)
 {
@@ -618,4 +620,78 @@ void ym_open(void *o, int32_t tab)
     G.top[0xac] = 1;
     ym_ch(G.top, 0)->mode = MODE;
     w->steps = 0;
+}
+
+/* the pages' static constructors (Ys VI: gminit.c): every channel off the screen, what they hold cleared */
+static void chans(void *p, uint32_t off, int n) { for (int i = 0; i < n; i++) rs_channel_reset(ym_ch(p, off + 0xacu * (uint32_t)i)); }
+static void zero(void *p, uint32_t off, int n) { memset((uint8_t *)p + off, 0, 4u * (uint32_t)n); }
+/* YSF_004c7590 */
+void ym_items_new(void)
+{
+    chans(G.items, 0x10, 2);
+    chans(G.items, 0x168, 48);
+    chans(G.items, 0x21a8, 1);
+    chans(G.items, 0x2254, 4);
+    zero(G.items, 4, 1);
+}
+/* YSF_004c88f0 */
+void ym_flags_new(void)
+{
+    chans(G.flags, 0x10, 2);
+    chans(G.flags, 0x168, 2);
+    chans(G.flags, 0x2c0, 1);
+    chans(G.flags, 0x384, 1);
+    chans(G.flags, 0x440, 6);
+    chans(G.flags, 0x848, 1);
+    chans(G.flags, 0x8f4, 21);
+    chans(G.flags, 0x1710, 1);
+    chans(G.flags, 0x17bc, 21);
+    chans(G.flags, 0x25d8, 1);
+    chans(G.flags, 0x268c, 2);
+    zero(G.flags, 0x438, 1);
+}
+/* YSF_004d0460 (EDI): a picker's */
+void ym_picker_new(void *p)
+{
+    chans(p, 0x14, 2);
+    chans(p, 0x16c, 2);
+}
+/* YSF_004d11b0 */
+void ym_config_new(void)
+{
+    chans(G.config, 8, 1);
+    chans(G.config, 0xb4, 11);
+    chans(G.config, 0x818, 3);
+    chans(G.config, 0xa1c, 4);
+    chans(G.config, 0xcec, 2);
+    chans(G.config, 0xe60, 2);
+    chans(G.config, 0xfd4, 2);
+    ym_picker_new(G.config + 0x112c);
+    ym_picker_new(G.config + 0x13f0);
+    zero(G.config, 4, 1);
+}
+/* YSF_004d3d10 */
+void ym_pics_new(void)
+{
+    chans(G.pics, 0x1c, 1);
+    chans(G.pics, 0xc8, 32);
+    chans(G.pics, 0x1648, 3);
+    zero(G.pics, 4, 6);
+    zero(G.pics, 0x184c, 1);
+}
+/* YSF_004d51c0 */
+void ym_book_new(void)
+{
+    uint8_t *p = G.book;
+    chans(p, 0, 1);
+    chans(p, 0xac, 2);
+    chans(p, 0x204, 1);
+    chans(p, 0x2b0, 2);
+    chans(p, 0x408, 4);
+    chans(p, 0x6b8, 2);
+    chans(p, 0x810, 2);
+    zero(p - 4, 0, 1);
+    zero(p, 0x968, 4);
+    for (uint32_t i = 0; i < 8; i++) p[0x978 + 0x200 * i] = 0;
+    for (uint32_t i = 0; i < 12; i++) p[0x1978 + 0x100 * i] = 0;
 }

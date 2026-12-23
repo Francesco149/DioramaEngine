@@ -11,6 +11,7 @@
 #include "../rtext.h"
 #include "../rxform.h"
 #include "sysboot.h"
+#include "menstep.h"
 
 #define G g_ym2
 #define K g_ym2_calls
@@ -41,7 +42,7 @@ void ymain2_dtor(gobj *o)
     tex_free(G.infobar_tex);
     tex_free(G.page_tex);
     tex_free(G.flags_tex);
-    K.load_free();
+    ym_book_free();
     if (*G.load_tex) tex_free(G.load_tex);
     o->vt = g_fxnew.vt_base;
 }

@@ -1,4 +1,5 @@
 /* ysf/gstate.c — see ysf/gstate.h. */
+#include "ysf/shpstep.h"
 #include "ysf/gstate.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,8 +55,8 @@ void yshop_toggle(int32_t mode)
     wnd_close(GP_WNDMAIN2);
     *S->flags &= ~1u;
     void *o = pool_alloc(&g_gobj.pool[GP_WNDSHOP2], 0);
-    if (o) o = C->shop_new(o);
-    if (o) C->shop_open(o, mode);
+    if (o) o = ysh_new(o);
+    if (o) ysh_open(o, mode);
     *S->flags |= 2u;
 }
 

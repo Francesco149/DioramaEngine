@@ -30,6 +30,8 @@
   "ym_marks_uv": {"va": "0x4d1a70", "args": []},
   "ym_config_step": {"va": "0x4d1b20", "args": [], "nstk": 14, "pops": 56, "call": "({ uint16_t cw; ym_config_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"},
   "ym_pics_step": {"va": "0x4d4380", "args": [], "nstk": 14, "pops": 56, "call": "ym_pics_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"},
+  "ym_book_free": {"va": "0x4d5430", "args": []},
+  "ym_book_fill": {"va": "0x4d6690", "args": [], "not_args": {"edi": "saved, then the loop's"}},
   "ym_book_step": {"va": "0x4d6290", "args": ["ecx"], "nstk": 13, "pops": 52, "call": "ym_book_step(*(const ginput *)&f->a[0], (int32_t *)f->in.ecx)"},
   "ym_help_step": {"va": "0x4d7a10", "args": [], "nstk": 14, "pops": 56, "call": "ym_help_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"},
   "ym_pics_open": {"va": "0x4d3e00", "args": []},
@@ -123,8 +125,6 @@
   "g_mi_calls.pic_load": "own"
  },
  "gates": {
-  "g_yms_calls.book_fill": {"site": "0x4d635f", "in": "0x4d6290", "off": "8:0x20", "to": "0x4d6690", "args": ["edi"]},
-  "g_yms_calls.book_turn": {"site": "0x4d65f7", "in": "0x4d6290", "off": "8:0x20", "to": "0x4d6690", "args": ["edi"]}
  },
  "init": ["g_yms.no_text = 0x555baa;"],
  "calls": {

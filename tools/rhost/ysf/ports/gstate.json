@@ -13,7 +13,7 @@
   "yitem_use": {"va": "0x42b190", "args": ["ecx"]},
   "frame_pre": {"va": "0x42ae20", "args": [], "call": "({ uint16_t cw; int32_t r = frame_pre(); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); r; })", "note": "the map change (0x4220d0) loads music: vorbis_load leaves the x87 word changed (ogg.json)"},
   "ypause_toggle": {"va": "0x42afa0", "args": ["s0"], "no_shadow": "the window's constructor makes a DC (0x4c3b90 / 0x4d8030): shadow differs in gdi_real only (the host's real handle); the hybrid proves it"},
-  "yshop_toggle": {"va": "0x42b0a0", "args": ["s0"], "no_shadow": "the window's constructor makes a DC (0x4c3b90 / 0x4d8030): shadow differs in gdi_real only (the host's real handle); the hybrid proves it"},
+  "yshop_toggle": {"va": "0x42b0a0", "args": ["s0"], "call": "({ uint16_t cw; yshop_toggle((int32_t)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })", "no_shadow": "the window's constructor makes a DC (0x4c3b90 / 0x4d8030): shadow differs in gdi_real only (the host's real handle); the hybrid proves it"},
   "ang_from_deg": {"va": "0x42b950", "args": ["s0"]},
   "deg_wrap_rad": {"va": "0x42b9f0", "args": ["s0"]},
   "ystats_by_kind": {"va": "0x42ba40", "args": ["s0", "esi"], "not_args": {"ebx": "saved (0x42ba49) and restored (0x42bbb3)", "edi": "saved (0x42ba4d) and restored (0x42bbaf)"}, "not_results": {"ebx": "the caller's own, restored", "edi": "as ebx", "edx": "no call site: a bare VA in the walk (0x0)"}},
@@ -102,10 +102,6 @@
   "g_ygstate.col_100": "0x606b90",
   "g_ygstate.scale_8": "0x606b84",
   "g_ygstate.made": "0x606b9c"
- },
- "gates": {
-  "g_ygstate_calls.shop_new": {"site": "0x42b124", "in": "0x42b0a0", "off": "0x18", "to": "0x4d8030", "args": ["s0"]},
-  "g_ygstate_calls.shop_open": {"site": "0x42b140", "in": "0x42b0a0", "off": "0x18", "to": "0x4d82e0", "args": ["ecx", "s0"]}
  },
  "calls": {
   "0x42b6ad": "as 0x42b5e3, the second effect: the same member",
