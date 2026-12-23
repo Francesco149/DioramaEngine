@@ -1,0 +1,10 @@
+{
+ "gate": "DE_ED=ysf rhost.py corpus --check --standalone --target farm",
+ "result": "PASS",
+ "scenarios": 73,
+ "proof": "PROVEN",
+ "proof_note": "",
+ "inputs": "aebef2656d640c777603684e8745ef7d4cf5289dcb7e2d2d130ab18e2279a9ca",
+ "commit": "2ec45a99e29a7a4950194a5e56225e1ceff6d5b9",
+ "date": "2026-12-23 15:32 UTC"
+}

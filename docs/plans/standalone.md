@@ -233,8 +233,20 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
 - ☑ **All plays of `tests/scenarios-ysf` = pure** without retail's code (2026-12-23; `farm.py scen --ed ysf '.*' --standalone --compare`).
 - No row, never reached without Steam / Galaxy: the leaderboards 0x506340 .. 0x506710 behind 0x595340 (guards: `ysf/platform.c`), the wrappers 0x5019a0 .. 0x506a80; the
   bad_alloc's teardown 0x550744 (registered when `operator new` fails).
-- ☐ The gate: `corpus --check --standalone` with a record of its own (Ys VI's `tools/ci/standalone_gate.json` keeps its meaning: `standalone_record` must
-  refuse `DE_ED=ysf` until then), `prove_no_retail_code.py` for the second exe.
+- ☑ **The gate**: `DE_ED=ysf rhost.py corpus --check --standalone --target farm` → `tools/ci/standalone_gate_ysf.json` (`standalone_ready --ed ysf`); Ys VI's record, inputs and answer untouched.
+- ☑ **The proof**: `prove_no_retail_code.py --ed ysf`. Found at first: 47 spans, 1,843 B of retail `.rdata` in ours (`src/ysf/`'s tables, `gbolt.c`'s): read at their VAs since
+  (`YSF_TABLE`, `src/retail_data.h`).
+- ☑ **The product**: `build/rhost-ysf/diorama-standalone-felghana.exe`; how it differs, what shipping it would take: `tools/standalone/README.md` §Felghana. Not in the nightly: the owner's decision.
+- ☑ **Live** (2026-12-23, `tools/standalone/live.py`: wine on the farm, real clock, key presses, null-sink sound): logo movie, title, New Game, first fights, the opening movie, Redmont (11.6 min, closed by
+  Alt+F4); a second start with leg-03's saves: load, save to No.06 / No.62, focus lost and back (device reset), menus; a third: No.06 loaded; title → Exit. No trap, no fatal.
+- **Ys VI's live findings, one by one:** strtok's token (`crt_getptd()`: shared row) ✓ live; alt-tab ✓ live + `focus-lost`; quitting ✓ live (Alt+F4, title) + `quit-*`; Print Screen: `screenshot`, live it
+  waits for `config_dx9.exe` (retail's own endless loop when the tool is missing; not in the farm's copy); the ini a shutdown wrote (atof): ✓ live + `ini-retail`; the entry-stub page: Felghana's hooks take
+  their own allocation; full screen (no ini) + Alt+Enter ✓ live, which Ys VI's table lists as never run.
+- **The user's environment** = Ys VI's table, its twins in `tests/scenarios-ysf/`: `ini-retail` `ini-config` `ini-alt` `ini-atof-a/b` `cmdline-args` `basedir` `profile-here` `profile-sjis` `profile-latin1`
+  `profile-sjis-1252` `error-bgmdef` `error-bgmdef-sstp` (SSTP's send, so far unrun) `error-vorbisfile` `error-cmdline` `quit-title-sstp` `quit-title-reverb` `pad-play` `pad-play-ini` `screenshot`: standalone = pure on
+  the first run, 20/20. No twin yet: the saves and records of a finished game (no play reaches the ending).
+- Quirk, retail's too: a boot error's message box under the mouse → `WM_SETCURSOR` with no device yet → a null read (0x4092f9); logged as an exception, the box stays, OK ends the game.
+- ☐ **Open:** a run on real Windows (real D3D9, DirectSound, codec: wine only so far); a real pad; the story after Death Faleon; Steam's side (PORT-DEBT platform-glue).
 - The CRT's rows run under shadow too (`pb shadow crt`): 149 of 169; not the locks, threads, exits, the control word, `HeapCreate` (the next heap's handle): `crtmap.py` `ONCE`.
 - Traps: `job ls` shows few lines: keep the id; the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);
   Felghana's `__xi` table is in another order than Ys VI's (pair by bytes, never by position); DSOUND is imported by ordinal: `init` lines read the slots 0x551020 / 0x55101c.

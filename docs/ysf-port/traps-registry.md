@@ -54,3 +54,4 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
   it pops (0x4d6290): port the callee. `portreg` cannot read a member `T (*name)[2]`: typedef the row.
+- A table of retail's in `src/ysf/` as a literal: 16 equal bytes = a red static proof. `YSF_TABLE(0x55c4a0, const int8_t, s_chain, [36]) = { … };` instead of `static const` (`tools/standalone/README.md` §Felghana).
