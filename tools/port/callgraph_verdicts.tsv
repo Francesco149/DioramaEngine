@@ -1,0 +1,71 @@
+# callgraph.py's lines settled by hand: ed, list, A, B (comma lists; * = every one), class, why. Class: inline (one side has the other's body in place), dead (retail does it without effect
+# or never gets there), steam (Steam / Galaxy, hidden on purpose), crt (compiler or library), bound (the port reaches it by a way the net does not read), wrong (an error: fix it, then delete the line).
+ysf	2	*	5456da	crt	the CRT's atan2: the same function of the same library in both exes, one C function
+ysf	2	*	405930	inline	random_f() * x, a float
+ysf	2	40c5c0,40c7c0	51d280	inline	an image's destructor, one C function for both games (img32_fini)
+ysf	2	416d60	416ff0,41de00	inline	the decal's box and ray, in decal_set
+ysf	2	419ee0	4a73b0	inline	fcos (cursor_fcos)
+ysf	2	50c1a0,50d560	50c360,50d5a0	inline	std::vector, one C function for both games
+ysf	2	522c10	412110	inline	SetVertexShaderConstantF(3, c3, 1): vsc()
+ysf	2,1	407770	405c00	steam	the start-up's system version test
+ysf	3	401750	401bc0,401cc0,51d280	inline	the image view on the stack, its constructor and destructor
+ysf	3	*	412130	crt	floor: the C library's
+ysf	3	4a0290	41a0c0	inline	atan2, stored as a float: xf32(crt_atan2())
+ysf	3	404d50,404de0,404ec0,4285a0	4a73b0,501960	dead	cos and sin of the direction, both dropped (fstp st)
+ysf	3	40d070,4f12c0	405960	inline	random_range: random_f() * (b - a) + a
+ysf	3	40fc40	40bf90	inline	DrawPrimitiveUP's wrapper
+ysf	3	41f9d0	41f950	inline	the first free entry
+ysf	3	41f4b0	41f9a0	inline	gentry_reset over the 32
+ysf	3	4bad20	4255a0	inline	the actor by script id: who()
+ysf	3	4b3b70	4b3ca0	inline	the part's constructor: anim_ctl_new
+ysf	3	4c19f0	40bfe0	dead	the text's destructor, handed to the vector constructor for its unwinding only
+ysf	3	4f6090	4f6070	dead	qsort's comparison: the list it sorts has one record
+ysf	3	50abc0	50ad50	inline	an ini line
+ysf	3	514930,515d30,518ce0	514390,516160,519790	dead	destructors for a vector constructor's unwinding
+ysf	3	524680	42a810,523dc0,523de0,523f20	inline	element constructors (memset) and destructors handed to the vector constructor; the latter for its unwinding only
+ysf	3	487160,4871c0,487220,4a7600,4a7660,4a76c0	480980	inline	a jump to anim_ctl's constructor / destructor
+ysf	3	40c010,40ca20,40caa0,40cb20,40cbf0	544f10	crt	_com_issue_error: a COM failure thrown (gmovie.c says where)
+ysf	3	54ea90	409690,5502b0	bound	the static constructor's list and its atexit entry: a variable of the port's own, atexit is retail's
+ysf	3	550190,5501e0,550230	550700,550710,550720	bound	atexit entries: entered at their VA
+ysf	3	*	409690,4097d0,409c00,40a270,40a2a0,40a350,40a400,42ce50,42cf10,42cf80,42d320,50c240,50cf70,50e7d0,50e830,519930,519950	inline	std::vector / std::string pieces (allocation, iterators, debug lists, the unwinding of a copy)
+ysf	3	*	4059d0,5019a0,5019c0,5019e0,5022a0,5023a0,502470,502560,5026c0,502800,502900,5045c0,5060a0,506340,506400,506520,5065f0,506710	steam	behind the two platform flags, both zero (platform.c); the leaderboards behind their object, never made
+ysf	1	*	401bc0,40bf90,41f950,4255a0,42ce50,412110,4b3ca0,51d1f0	inline	see list 2 / 3: its callers' C has it in place
+ysf	1	*	4097d0,409830,40a270,42cf80,42d320,50c240,50c360,50cf70,50d5a0,50e7d0,50e830,50e890,50e900,519930,519950	inline	std::vector / std::string pieces
+ysf	1	*	4120b0	inline	the billboard matrix moved and uploaded
+ysf	1	*	427b40	inline	the flash's quad
+ysf	1	*	4c3a50	inline	the index buffer's lock and unlock
+ysf	1	*	4d2450	inline	the panel's shade
+ysf	1	*	504560	steam	Galaxy's listeners, one C function for both
+ysf	4	*	517b90	inline	a record of a draw queue (0x5bda78 + 16 k): the exe has it in place with k constant
+ysf	4	*	513440	inline	rs_fit for a float: the exe calls rs_fit itself
+ysf	4	*	40b480	inline	a channel's rectangle, eight stores
+ysf	4	*	51a1b0,51a5b0,521790,412900	inline	a buffer's release, unlock, append
+ysf	4	*	52a2d0	bound	the voice's table, slot close: a virtual call in the exe
+ysf	4	451a50	4107b0	inline	yen_start's effect: its third argument is 1 here, the branch is other enemies'
+ysf	4	411e50	4053c0	bound	one C function for a pool's leaf and its box: only the leaf runs
+ysf	4	*	40a3a0,401dc0,405960,40a330,41d860,423400,4025e0,4213d0,428670,42d520,431460,5082f0,515320,51d430,51f650,525ec0	inline	in place in the exe
+dx9	1,3	49a050	499cb0,425a60,425ab0,425e00,498940,4d3bc0,4dd6b0	bound	b_demo_state: 0x499a80 / 0x499cb0 by the state, a conditional the net does not read; the others are 0x499a80's, a piece of A in IDA
+dx9	1,3	429a00	428790	inline	a jump
+dx9	1,3	4390c0	436200	inline	the input state put back
+dx9	1,3	438230	49bb30,49c890	inline	the state's bit 0 cleared
+dx9	3	401540	4c1da0	inline	the file's destructor
+dx9	3	401ef0	401340,4013f0,4014f0,401440	inline	the image views on the stack
+dx9	3	403530,4035e0,403ec0,443e10	4025a0,402590,443190,443180	dead	cos and sin of the direction, both dropped (fstp st)
+dx9	3	46c450	46c3d0	inline	fcos
+dx9	3	43df10	4c3f70,4c4420	bound	the throw of a missing music file: g_gbgm_calls.missing
+dx9	3	440e90,441130,4413e0,441670	4c72b0	bound	g_dl's path member, a gate a macro makes
+dx9	3	46fab0,478810,478f80,48b090	46f600	inline	a jump to anim_ctl_reset
+dx9	3	472170,482310	4baf80	dead	the ribbons' destructor, handed to the vector constructor for its unwinding only
+dx9	3	473600	473090	bound	the record's callback: retail's address, entered there
+dx9	3	476860	429a20	bound	b_bs3_fx_idle, a gate a macro makes
+dx9	3	426380,426450,426520,4265b0,426640	522350	crt	_com_issue_error: a COM failure thrown (gmovie.c says where)
+dx9	3	*	4d49e0,4d6900,4e6170	dead	destructors for a vector constructor's unwinding
+dx9	3	*	4011d0	crt	the vector constructor iterator
+dx9	3	*	406550,409cf0,409ff0,40a150,40a1c0,4ca340,4dc530,4dd3d0,4dd450,446fc0,447d90,4480b0,447900,448640,4476a0	inline	std:: pieces (vector, string, sort)
+dx9	3	*	498650,49ebe0,4c1230,4c12c0,4c17b0	steam	the overlay, the leaderboards: the object is never made
+dx9	3	4d8800	4ef410,4ef330	inline	the registry key's read and close
+dx9	3	*	4dd3d0,4dd450	inline	std::sort's
+dx9	4	*	402160	inline	in place in the exe
+dx9	4	41f720,487ab0	439140	inline	fsin
+dx9	4	4f2fe0,4f4d60	4f3dc0	bound	z->check: a pointer in the exe too
+dx9	3	*	529ed0,529f20,529f70,529fc0,52a010,52a060,52a0b0,52a100,52a150,52a1a0,52a1f0,52a240,52a290,52a2e0,52a330,52a380,52a3d0,52a420,52a470,52a4c0,52a510,52a560,52a5b0,52a600,52a650,52a6c0,52a6d0,52a6e0,52a780,52a880,52a890,52a8c0,52a8d0,52a8e0,52a8f0,52a900,52a910,52a920,52a930,52a940,52a950	bound	atexit entries: registered as retail's addresses, entered there

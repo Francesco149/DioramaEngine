@@ -27,8 +27,10 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
   lines for the whole game, most of them divisions and masks; `tools/port/twindiff.py [RE]` = where a shared C function differs from its Ys VI twin there. Every image index is another in Felghana: `g_imgtex[371]` was 427.
 - **Pointers nobody sets**: `tools/port/ownnull.py` (`--args`, `--views`; 5 s, after `pb build`): a `g_x` member left `"own"` whose default is NULL and that ported code follows. 11 lines left, all explained
   (the platform's DLL table, a text file read as UTF-8, `mot_value`'s deliberate 0). It named the homing shot's crash (0x4e61f0: an enemy's shot that hits the player) at once; run it after every new row.
-- **A callee the C never names**: `tools/port/callmiss.py F` on `consts.py --all`'s output (~130 lines, most of them inlined): the wrong twin called (the window procedure's Ys VI key handler). Next step, not written: the port's own
-  call edges from the linked exe against retail's, both games (a row nothing but the registry refers to; an edge A -> B whose C calls the other game's twin).
+- **Who calls whom** (both games): `tools/port/callgraph.py [--ed dx9]` (`--build` first: every call of the C kept, on the farm, 2 min; then 25 s here): the exe's call graph against the port's own, from
+  its objects and the host's binds. A ported function nobody calls; a caller that calls the other game's twin; a callee missing under the C, or too many. It names 0x408c70 twice on the tree before 3463399 (F1 .. F12 dead:
+  shadow and hybrid equal). Rules explain most lines, `callgraph_verdicts.tsv` the rest: a line it prints is new, look at both sides (`--of VA`). Not covered: how often or in which order a callee is called, a right callee
+  on the wrong path, a call only a table or a gate's list can explain (class `table`).
 - **Altered calls**: straight from the shell `RHOST_TARGET=farm DE_ED=ysf python3 tools/rhost/perturb.py --run PLAY --only VA,VA ..`: functions by coverage (which play calls the most that never had any; -j 1 each, three plays at once,
   2 .. 6 minutes a play). An entry with a relative jump or call in its first five bytes is hooked too since 2026-12-23 (~100 functions never were: `xx_pool_free`, `yen_ai64` ..); a `no_shadow` row with `--force NAME` (`yscript_run`, `dialog_update`).
 - **A script command no play runs**: a script's code lies at the same heap address in every run: `--dump-at`, look for an instruction with as many operands (`0x02000000 | funcid << 12 | dwords`), poke the funcid:
