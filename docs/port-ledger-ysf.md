@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**2021 game functions / 1,199,712 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (98.39% of bytes); + 170 library functions; 2187 with a row.
+**2021 game functions / 1,200,478 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (98.45% of bytes); + 169 library functions; 2186 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -82,6 +82,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x408300` | `gq_shutdown_408300` | 552 | game | `engcfg`: `yapp_shutdown` | src/ysf/engcfg.c, src/ysf/engcfg.h |
 | `0x408530` | `crash_report_408530` | 313 | game | `engcfg`: `crash_report` | src/gsstp.c |
 | `0x408670` | `sub_408670` | 66 | game | `engcfg`: `yreport_error` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x4086c0` | `app_main_4086C0` | 310 | game | `appmain`: `yapp_main` | src/ysf/appmain.c, src/ysf/appmain.h |
+| `0x408800` | `sub_408800` | 495 | game | `appmain`: `ycrash_dump` | src/ysf/appmain.c, src/ysf/appmain.h |
+| `0x4089f0` | `app_winmain_4089F0` | 186 | game | `appmain`: `yapp_winmain` | src/ysf/appmain.c, src/ysf/appmain.h |
 | `0x408ab0` | `app_set_active_408AB0` | 441 | game | `frame`: `app_set_active` | src/gwndproc.c |
 | `0x408c70` | `sub_408C70` | 1410 | game | `frame`: `ykey_down` | src/ysf/frame.c, src/ysf/frame.h |
 | `0x409230` | `wndproc_409230` | 832 | game | `frame`: `wndproc` | src/gwndproc.c |
@@ -1442,7 +1445,6 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50c660` | `sub_50C660` | 830 | game | `ini`: `items_insert_n` | src/ginifile.c |
 | `0x50c9a0` | `std__allocator_Item56___allocate_50C9A0` | 75 | game | `ini`: `items_alloc` | src/ginifile.c |
 | `0x50c9f0` | `secs_insert_n_50C9F0` | 760 | game | `ini`: `secs_insert_n` | src/ginifile.c |
-| `0x50ccf0` | `std__string__basic_string_copy_50CCF0` | 115 | game | `stl`: `stl_vec_xlen` | src/ysf/stl.c, src/ysf/stl.h |
 | `0x50cd70` | `secs_alloc_50CD70` | 63 | game | `ini`: `secs_alloc` | src/ginifile.c |
 | `0x50cdb0` | `sec_copy_50CDB0` | 117 | game | `ini`: `sec_copy` | src/ginifile.c |
 | `0x50ce30` | `items_init_copy_50CE30` | 305 | game | `ini`: `items_init_copy` | src/ginifile.c |
@@ -1878,8 +1880,6 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x52e770` | `zi_flush_52E770` | 302 | game | `zinflate`: `zi_flush` | src/zinflate.c |
 | `0x52e8a0` | `zi_fast_52E8A0` | 970 | game | `zinflate`: `zi_fast` | src/zinflate.c |
 | `0x52eead` | `??_U@YAPAXI@Z` | 11 | lib | `crt`: `crt_new_arr` | src/crt_heap.c |
-| `0x52ef07` | `sub_52EF07` | 55 | game | `stl`: `stl_xlen` | src/ysf/stl.c, src/ysf/stl.h |
-| `0x52ef3f` | `std___Xran_52EF3F` | 55 | game | `stl`: `stl_xran` | src/ysf/stl.c, src/ysf/stl.h |
 | `0x52efaf` | `??_V@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete_arr` | src/crt_heap.c |
 | `0x52f00b` | `_sprintf` | 125 | lib | `crt`: `crt_sprintf` | src/crt_stdio.c |
 | `0x52f0b2` | `??3@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete` | src/crt_heap.c |
@@ -1961,7 +1961,6 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x533680` | `_strstr` | 134 | lib | `crtx`: `ycrt_strstr` | src/ysf/crtx.c, src/ysf/crtx.h |
 | `0x533706` | `_calloc` | 64 | lib | `crt`: `crt_calloc` | src/crt_heap.c |
 | `0x533750` | `_strlen` | 139 | lib | `crt`: `crt_strlen` | src/crt_mem.c |
-| `0x5337db` | `__CxxThrowException@8` | 76 | lib | `stl`: `rt_cxx_throw` | src/rterror.c |
 | `0x533df0` | `_strcmp` | 136 | lib | `crt`: `crt_strcmp` | src/crt_mem.c |
 | `0x534c1a` | `__get_errno_from_oserr` | 66 | lib | `crt`: `crt_errno_from_oserr` | src/crt_core.c |
 | `0x534c5c` | `__errno` | 19 | lib | `crt`: `crt_errno` | src/crt_core.c |

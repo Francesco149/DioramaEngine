@@ -409,22 +409,47 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   `probe.py cast s9 newgame-boot 7000 1500:20d9b9f4=34652164` turns `ysa_place` (130) into sub 9 (268) at frame 2961; + 4 is its first operand.
 - Two constraints at once in altered calls (a kind in EDX *and* a global): a copy of `perturb.Dict.sites` that returns only `S` lines of those sites (`S VA 4 r 2 8 1 0 12 e47 e48` = register EDX at the entry, `e` = that very value).
 
-### What needs no port
+### What of the exe is not ours (2026-12-23)
 
-What a build without retail's code does not miss, though `pb modules` counts it (outside crt, platform and the bosses still in work):
+The exe's code: 2,617 functions in `functions_ida.tsv` (1,316,873 bytes) + what IDA has no function for (199 stretches: 103 of them jump tables, the exception handlers' funclets, ~100 initializers / teardowns / callbacks).
+Rows + `YSF_` citations cover 2,070 of the 2,617; the other 547 (85,334 bytes):
 
-| VA | what it is | why |
-|---|---|---|
-| 0x401e40 0x40ce40 0x40ce50 0x413e60 0x41a100 0x41a3f0 0x41f4a0 0x421c80 0x421c90 0x421ca0 0x421cb0 0x42a850 0x42a860 0x42d4d0 0x42d550 0x433a80 0x4809e0 0x47e150 0x487000 0x495790 0x4bd620 0x4bf430 | `jmp` to a pool's free (0x42d4d0: `chan_release`), for the unwinder | targets ported; C has no unwinder |
-| 0x529d60 0x529d90 0x529da0 | `jmp` to the CRT's fread, fclose, ftell | the ogg callbacks: the port's own CRT |
-| 0x40ce00 0x40ce10 | GoBase's class byte (`mov al, [ecx+10h]; ret`), its vtable put back | the C reads the byte; `g_fxnew.vt_base` |
-| 0x401180 | `ani_file`'s constructor: eight fields | no caller in the exe; the C sets them where it makes one |
-| 0x42cf10 0x50ccf0 | `std::length_error` thrown by a vector / a string | a length past 2^30: the C has no such path |
-| 0x480980 0x486fc0 | `anim_ctl_reset` by another name (array constructors), `sqrt` of a float through `_CIsqrt` | the C calls the first in a loop; the second belongs to the next line |
-| 0x51f610 0x51f630 0x51f6a0 0x51f6d0 | SSE `sqrt`, `1 / sqrt` and their first-call dispatch | nobody calls through the two pointers (0x57c708, 0x57c70c) but the dispatchers themselves: dead code |
-| 0x408800 | the minidump written at a crash (`SetUnhandledExceptionFilter`) | a tool of the maker's, no game state |
+| what | functions, bytes | who reaches it | port |
+|---|---|---|---|
+| 0x506ef0 0x507190 SSTP's send | 2, 956 | `yreport_error`: a failure's text with `SSTPEnable` = 1 and a "ghost" running | **open**: `ysf-sa` |
+| 0x50ccf0 0x42cf10 0x52ef07 0x52ef3f 0x52eeb8 0x52eed5 0x52eee0 0x52ef77 string / vector too long, out of range | 8, 442 | a length past 2^30, an index past the end: `std::length_error` thrown, no `RuntimeError`: ends in WinMain's `catch (...)` | no (the gates `too_long`, `*_xlen`, `*_xran`: `ysf-sa`) |
+| 0x544f10 .. 0x544ff0 `_com_issue_error` | 5, 259 | the movie's smart pointers: an interface refused with anything but `E_NOINTERFACE` | no: a throw as above |
+| 0x506340 .. 0x506a80 Steam's leaderboards | 16, 1,634 | seven callers, each behind `0x595340` != 0 (0x421ed7, 0x4df884, 0x4dfa53, 0x4e0bbb, 0x4e2357, 0x4e23d9, 0x4f27e6), which only 0x4078bc sets, Steam present | Steam only |
+| 0x5060a0 their object's constructor; 0x4059b0 0x405bc0 0x405be0 0x4bf3d0 0x4bf410 Steam's interfaces by version | 1, 662 + 5 outside the table | 0x4078ac, Steam present | Steam only |
+| 0x5022a0 0x5023a0 0x502470 0x5026c0 0x502800 a statistic, an achievement set / asked | 5, 1,235 | the 17 `yach_*` past their first test (both flags 0: back) | Steam / Galaxy only (PORT-DEBT platform-glue) |
+| 0x501970 .. 0x505690 Galaxy's listeners, their handlers | 63, 6,427 | 0x5045c0 from the start-up (0x407970: `galaxy_on`) and Galaxy's own calls | Galaxy only |
+| 0x5019a0 0x5019c0 0x5019e0 0x5056f0 .. 0x506080 a string stream for them | 11, 4,687 | the two lines above | with them |
+| 24 of 5 bytes (0x40ce40 .. 0x4bf430) | 24, 120 | `jmp` to a pool's free, for the unwinder | targets ported; C has no unwinder |
+| 0x40ce00 | 1, 4 | GoBase's class byte (24 vtables) | the C reads the byte |
+| 0x401cb0 0x40a170 | 2, 20 | the CRT's (`_RTC_NumErrors`, an exception's `what`) | no |
+| 0x480980 0x486fc0 | 2, 39 | `anim_ctl_reset` for array constructors; `sqrt` of a float through `_CIsqrt` (no caller) | the C calls the first in a loop |
+| 0x51f610 0x51f630 0x51f6a0 0x51f6d0 | 4, 140 | SSE `sqrt`, `1 / sqrt`, their first-call dispatch: only through 0x57c708 / 0x57c70c, which nobody but they reads | dead code |
+| import thunks (0x52ef94, 0x52ef9a, 0x544e62 .. 0x544f0a: D3DX9, DirectSound, DirectInput, Imm, dbghelp) | 31, 186 | everybody | the port imports the same functions |
+| the C runtime | 372, 68,523 | below | below |
 
-**Still missing** there: 0x407770 (the platform's start), 0x4086c0 `app_main`, 0x4089f0 `app_winmain` (Ys VI: `gplatform.c`, `gapp.c`: the standalone's own entry).
+- **The C runtime's rest** (FLIRT's names; `docs/findings/msvc-crt.md` for the same library in Ys VI): `crt.json` + `crtx.json` have every one a play or a port calls with state behind it; helpers of those are inlined in their C (`_setlocale_nolock`,
+  `_output_l`, `_doexit` ..). Left: what gcc / mingw brings itself (`_ftol2_sse`, 64-bit division, `_alloca_probe`, the /GS check, `atan2`, `acos`, `atan`, `fmod`, `sqrt`, `ceil`, `floor`, `strncpy`, `strtok`, `qsort`), the V6 small-block
+  heap (never chosen), C++'s exception machinery (`rterror.c` does app_main's catch), `_invalid_parameter` / `terminate` paths, Galaxy's and Steam's delay loader (0x52ec70, 573 bytes, tables 0x575f30 / 0x575f50).
+- **Outside IDA's table** (found by a walk over every byte no function covers): the 12 menus' constructors 0x4c59e0 .. 0x4dcb30, 0x419400, 0x50a4d0, the teardowns 0x54ea90 .. 0x550730: rows or citations (`statics.json`). 0x50e390 (the input slot
+  cleared) is a tail of `GoWndText`'s update: inlined there. 0x4213d0 (`ret`): the save dialog's OK and enemy state 2, a callback. The destructors 0x401c80, 0x401d60, 0x409820 .. 0x529a10 only the exception handlers' funclets jump to.
+- **By address, not by name:** every bind, gate and `init` of `ports/*.json` that names code without a row: SSTP, the leaderboards, the throws above, 0x4213d0; every function pointer in `.data` / `.rdata` to code without a row: Galaxy's and
+  Steam's vtables, the CRT's, 0x40ce00, the dead pair. A build without retail's code has nothing else of it to call. The proof is the standalone's (INT3 over the code, the audit), not this walk's.
+- **Without a port a player can reach without Steam: SSTP's send only.** A crash (an access violation) ends the process by itself instead of silently through WinMain's `catch (...)` (PORT-DEBT se-translator-ysf).
+
+### The start-up, a throw, the speed
+
+- `ysf/appmain.c`: WinMain, app_main (its registration on retail's own slot, entry ESP - 0x10; `hooks.c` `rt_slot`, `rt_save`), the crash translator. The port's frames pass retail's ESP down (`yapp_init(err, esp - 0x234)`).
+  A local with a destructor in a port frame a throw may cross: `rt_unwind_push` / `_pop` where retail's state changes (`yapp_init`).
+- A throw at boot, two plays not filed (`pb hybrid` calls a MessageBox trouble): `tmp-NAME/trace.jsonl` = Ys VI's `error-bgmdef` / `error-cmdline` with `"edition": "ysf"` and Felghana's exe in the command line; `farm.py scen
+  tmp-NAME --ed ysf`, the same with `"--extra=--hook replace:*"`: equal ends, `rt catch: app_main caught a RuntimeError` in `rhost.log`.
+- **Speed** (`leg-29`, alone on 1 of the farm's threads, headless, 24,257 frames): pure 1,330 frames a second (0.75 ms), hybrid 623 (1.6 ms). 63 % of the hybrid's time is the bench: `zero_dead` (`rh_scrub_gate`: the dead stack
+  zeroed at each of ~310 gate calls a frame); without it ~0.6 ms. No port function stands out: `vec3_normalize` 1.8 %, `particle_step` 1.5 %, `zi_fast` 1.3 %, `cbox_ends_in` 0.8 %. How: `nix shell nixpkgs#perf -c perf record -p PID` on the
+  farm, `perf script -F ip`, the addresses against `nm` of `build/rhost-ysf/rhost.exe`.
 
 ## 8. Not yours
 

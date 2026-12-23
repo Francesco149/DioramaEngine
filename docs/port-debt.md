@@ -5,9 +5,9 @@
 > flow), `hardcode` (a constant where retail computes/sources it), `scaffold` (host plumbing with
 > no engine counterpart). Retire them; never let one silently cap parity.
 
-**94 open debts** — stub 64, simplified 27, hardcode 1, scaffold 2
+**95 open debts** — stub 65, simplified 27, hardcode 1, scaffold 2
 
-Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 0 (affects the standalone / hybrid on a reachable path), **b** 54 (the port's own legacy build only), **c** 40 (unreachable in the shipped product, or cosmetic)
+Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA): **a** 0 (affects the standalone / hybrid on a reachable path), **b** 54 (the port's own legacy build only), **c** 41 (unreachable in the shipped product, or cosmetic)
 
 | class | tag | kind | retail | where | what's missing | path (who reaches it) — coverage |
 |---|---|---|---|---|---|---|
@@ -105,6 +105,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `rs-filter-range` | simplified | `0x4e1880` | src/rstate.c:164 | TextureFilter >= 9 (a hand-edited ini) makes | ini TextureFilter ≥ 9 (hand-edited; the config tool writes 0..8) |
 | c | `rs-lights-range` | simplified | `0x4dae80` | src/rxform.c:121 | a light count past the block (retail reads | a light count past the block: never |
 | c | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:181 | a lead byte last in the string makes retail | a text ending in a lone SJIS lead byte: not in the game's data |
+| c | `se-translator-ysf` | stub | `0x4089f0` | src/ysf/appmain.c:69 | no catch (...) around the port's frames, so nobody calls the translator: a crash ends the | Felghana: WinMain's catch (...): only after an access violation / hardware exception (a crash) |
 
 ## Decisions (hand-maintained: `docs/port-debt-notes.md`, appended by the generator)
 
