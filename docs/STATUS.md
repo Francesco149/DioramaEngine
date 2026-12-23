@@ -24,8 +24,8 @@ become the corpus the hybrid (and later the standalone) is gated on.
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone --target farm`, ~22 min), commit it alone.
 
 ## Open: Felghana
-1. ★ Standalone (`plans/standalone.md` §Felghana): 52 plays run without retail's code in a worktree, merge due after the nightly; then its own gate record,
-   `prove_no_retail_code.py` for the second exe, the product exe. Shipping it with the nightly: the owner's decision.
+1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
+   (record both on the day, `plans/standalone.md`). Open: a run on real Windows, a real pad, `config_dx9.exe`.
 2. Story after leg-31 to the ending (`game-ysf/README.md` §Handover, written after leg-29).
 3. Unproven: 346,263 of 1,139,164 function bytes never entered by the 51 filed plays, 251,206 left after altered calls (overstates: probe batches deleted);
    never-entered functions 351 of 1850 (after leg-22) (`game-ysf/unrun.md`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.

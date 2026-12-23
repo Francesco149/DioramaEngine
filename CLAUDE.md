@@ -104,7 +104,9 @@ hash. Runs on the farm (`--target farm`) or on Windows through the `de-rhost-run
 - **Releases (owner 2026-11-28):** rolling `nightly` pre-release, ONLY once the standalone passes
   `tools/ci/standalone_ready` (product exe + a fresh `corpus --check --standalone` PASS in
   `tools/ci/standalone_gate.json`, keyed to a hash of src/ tools/rhost/ tools/standalone/ tests/scenarios/).
-  Felghana's product goes along only on its own record (`standalone_gate_ysf.json`, `standalone_ready --ed ysf`).
+  Felghana's exe ships in the same nightly (owner 2026-12-23), only on its own fresh record (`standalone_gate_ysf.json`, `standalone_ready --ed ysf`); a stale one never blocks Ys VI.
+- **Web page** (owner 2026-12-23): https://francesco149.github.io/DioramaEngine/ = `site/` + ledgers, gate records, scenarios, `docs/findings/engine-quirks.md` + `site/quirks.tsv`,
+  `docs/findings/hidden-content.md`, built by `tools/site/build.py --check`, deployed by a push of master. A new play: a line in `site/plays.tsv`; a new quirk: a line in `site/quirks.tsv`.
   Then `tools/git-hooks/post-commit` → `tools/ci/daily_build.py` (bg, flock, `.git/daily-build.log`): master
   changed + last nightly > 24 h + build_all green → ff push → `gh workflow run nightly.yml`. Not ready = no-op.
 - **Game data** for tools on maximus: `$DIORAMA_GAME` (default `/mnt/ephemeral/ys6-decomp/game`).
