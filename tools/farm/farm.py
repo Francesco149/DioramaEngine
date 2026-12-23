@@ -46,6 +46,8 @@ REF_DLLS = (("d3dx9_43.dll", "d3dx9_43.dll", D3DX_SHA), ("msvcrt.dll", "msvcrt_r
 
 
 def ssh(cmd, **kw):
+    if "input" not in kw:
+        kw.setdefault("stdin", subprocess.DEVNULL)      # a caller's stdin is not for the farm: `nix develop` there once left with a bare 255
     return subprocess.run(SSH + [HOST, cmd], **kw)
 
 
@@ -289,7 +291,7 @@ def scen(a):
 
 
 def sh_(a):
-    sys.exit(ssh(f"bash {R}/remote.sh env bash -c {shlex.quote(' '.join(a.cmd))}").returncode)
+    sys.exit(ssh(f"bash {R}/remote.sh env bash -c {shlex.quote(' '.join(a.cmd))}", stdin=None).returncode)
 
 
 def gc(a):
