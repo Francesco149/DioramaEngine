@@ -13,6 +13,7 @@ typedef struct yggfx_refs {
 } yggfx_refs;
 extern yggfx_refs g_yggfx;
 
+struct yboss5;
 struct gxx_mirror;                                             /* +0x40 its texture, +0x44 its depth surface */
 typedef int32_t ymirror_make(struct gxx_mirror *m, int32_t w, int32_t h, float vw, float vh, float zn, float zf);
 typedef struct yggfx_calls {
@@ -31,7 +32,7 @@ typedef struct yggfx_calls {
     void (*lost2)(void *o);                                 /* 0x4156bc → 0x4809f0 */
     void (*lost3)(void *o);                                 /* 0x4156cd → 0x487050 */
     void (*lost4)(void *o);                                 /* 0x4156dd → 0x4957a0 */
-    void (*lost5)(void *o);                                 /* 0x4156ee → 0x49eab0 */
+    void (*lost5)(struct yboss5 *o);                           /* 0x4156ee → 0x49eab0 */
     void (*lost7)(void *o);                                 /* 0x4156ff → 0x4a74a0 */
     void (*lost8)(void *o);                                 /* 0x41570f → 0x4b1360 */
 } yggfx_calls;

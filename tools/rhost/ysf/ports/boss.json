@@ -104,6 +104,7 @@
   "xx_attack_setup": {"va": "0x501720", "args": ["esi", "s0"], "pops": 4}
  },
  "binds": {
+  "g_yboss_calls.parts7": "port:yboss7_parts_new",
   "g_yboss_calls.rain3": "own",
   "g_yboss_calls.bolt1": "port:xx_aim_setup",
   "g_yboss_calls.blood3b": "port:yxx_blood",
@@ -192,7 +193,6 @@
   "g_yboss_calls.ach_boss2": {"site": "0x486b30", "in": "0x484e70", "off": "8:0xa4", "to": "0x502980", "args": []},
   "g_yboss_calls.ach_boss3": {"site": "0x490b6a", "in": "0x488400", "off": "0x5c0", "to": "0x502980", "args": []},
   "g_yboss_calls.ach_boss5": {"site": "0x4a3e7b", "in": "0x4a0290", "off": "16:0xc4", "to": "0x502980", "args": []},
-  "g_yboss_calls.parts7": {"site": "0x4a756a", "in": "0x4a7510", "off": "0x1c", "to": "0x4a7600", "args": ["s0"]},
   "g_yboss_calls.ach_boss4": {"site": "0x498e86", "in": "0x497590", "off": "8:0x5c", "to": "0x502980", "args": []},
   "g_yboss_calls.ach_boss1": {"site": "0x47eded", "in": "0x47ea90", "off": "0x14", "to": "0x502980", "args": []}
  }

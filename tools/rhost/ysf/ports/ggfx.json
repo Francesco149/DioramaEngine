@@ -16,6 +16,9 @@
   "shadow_decal": {"va": "0x416d60", "args": ["s0", "edx", "ecx", "s1", "s2", "s3"]}
  },
  "binds": {
+  "g_yggfx_calls.lost7": "port:yboss7_mirrors_free",
+  "g_yggfx_calls.lost5": "port:yboss5_mirror_free",
+  "g_yggfx_calls.mk_boss7": "port:yboss7_mirrors",
   "g_yggfx_calls.mk_boss1": "port:mirror_target",
   "g_yggfx_calls.mk_boss2": "port:mirror_target",
   "g_yggfx_calls.mk_boss3": "port:mirror_target",
@@ -66,9 +69,6 @@
  },
  "gates": {
   "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]},
-  "g_yggfx_calls.mk_boss7": {"site": "0x4155c3", "in": "0x4153e0", "off": "0xc", "to": "0x4a7400", "args": ["edi"]},
-  "g_yggfx_calls.lost5": {"site": "0x4156ee", "in": "0x415690", "off": "0x8", "to": "0x49eab0", "args": ["esi"]},
-  "g_yggfx_calls.lost7": {"site": "0x4156ff", "in": "0x415690", "off": "0x8", "to": "0x4a74a0", "args": ["esi"]},
   "g_yggfx_calls.lost8": {"site": "0x41570f", "in": "0x415690", "off": "0x8", "to": "0x4b1360", "args": ["esi"]}
  }
 }

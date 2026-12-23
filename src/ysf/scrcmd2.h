@@ -40,15 +40,10 @@ typedef struct ycmd_calls {               /* the unported callees */
     void (*xx_held)(struct gxx *xx, const struct gxx_sprite7 *spec);                                   /* 0x4eb340 */
     void (*kind_pre)(int32_t kind);                                                /* 0x430c50 */
     int32_t (*img_fmt)(const char *path);                                          /* 0x4eb750 */
-    void (*sub9_setup)(void *xx, const uint32_t *spec);                            /* 0x4ed060 */
+    uint32_t (*sub9_setup)(struct gxx *xx, const uint32_t *spec);                     /* 0x4ed060 */
     void (*pickups)(const int32_t *ids, int32_t n, int32_t count, const float *at, int32_t spin, int32_t c, int32_t d);   /* 0x4e56e0 */
-    void *(*b5_new)(void *o);                                                      /* 0x49eaf0 */
-    void (*b5_init)(void *o);                                                      /* 0x49ef30 */
-    void *(*b7_new)(void *o);                                                      /* 0x4a7510 */
     void (*b7_init)(void *o);                                                      /* 0x4a7940 */
-    void *(*b7_new2)(void *o);
     void (*b7_init2)(void *o);
-    void *(*b8_new)(void *o);                                                      /* 0x4b13a0 */
     void (*sky_layer)(uint32_t a, uint32_t b, void *sky, float c, float d, float e, float f, float g, float h);   /* 0x4beb50 */
     void (*pic_setup)(const void *spec, void *xx);                                 /* 0x4eb810 */
 } ycmd_calls;
