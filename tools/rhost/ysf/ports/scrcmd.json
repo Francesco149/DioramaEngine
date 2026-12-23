@@ -55,6 +55,7 @@
   "ysa_tint": {"va": "0x4bbea0", "args": ["esi", "s0"], "pops": 4}
  },
  "binds": {
+  "g_yscr_calls.xx_image": "port:yxx_image_setup",
   "g_yscr_calls.pl_skin": "port:ypl_skin",
   "g_yscr_calls.kill": "port:actor_kill",
   "g_yscr_calls.xx_new": "port:xx_new",
@@ -63,7 +64,6 @@
   "g_yscr.subject": "0x5945d8"
  },
  "gates": {
-  "g_yscr_calls.xx_image": {"site": "0x4ba914", "in": "0x4ba880", "off": "0x74", "to": "0x500c80", "args": ["esi", "eax"]}
  },
  "calls": {
   "0x4baf96": "the CRT's atan2: crt_atan2, the port"

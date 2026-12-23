@@ -36,8 +36,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
-#ifndef DE_GAME_YSF   /* Felghana: the flash and the transition */
-/* FUN_004b7b10: a quad facing the camera at the effect's position (the billboard matrix's translation),
+/* FUN_004b7b10 / YSF_00501560: a quad facing the camera at the effect's position (the billboard matrix's translation),
  * render mode 0x44C1, spun by `angle` with half-diagonal 3 (sin / cos through 0x4b73b0 / 0x4b73c0), its
  * vertex colours black with alpha fade / 10 (the float-bits factor) or white past 10; one strip from VB 1 */
 void fx_spin_draw(drawrec *r, rfx_spin *e)
@@ -78,6 +77,7 @@ void fx_spin_draw(drawrec *r, rfx_spin *e)
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
+#ifndef DE_GAME_YSF   /* Felghana: the spinning shot, the flash and the transition */
 /* FUN_004bb280: a ribbon — render mode 0x56C1, the texture factor's alpha from `alpha` (white), an image
  * texture, the camera constants; 3n + 2 vertices into VB 1 and 12n indices into IB 0, one triangle list */
 void fx_ribbon_draw(drawrec *r, rfx_ribbon *e)

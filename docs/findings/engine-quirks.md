@@ -1067,6 +1067,8 @@ The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: 
 - The third boss's homing shots (`0x4e61f0`) test their trail against the player as segments; the point nearest to him comes from (p . a + p . b) / |ab|^2, a sum where the projection needs a difference
   and an offset: away from the origin it is nearly always beyond 1 or below 0, and only the segment's end counts.
 - The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes) marks the save as cheated instead of writing a record. Ported as they are.
+- Felghana's projectile (`0x4f7fd0`): behaviour 36 (the seventh boss's ball) without its boss ends the effect and then clears the boss's two fields at the addresses 0x9b8 / 0x9d0: a fault (`0x4ffdb0`; the port leaves the two
+  stores out); 35 and 36 homing without him aim at a place never written.
 
 ## 112. Felghana: outside the rush the seventh boss's parts lose their resistances as they get them
 

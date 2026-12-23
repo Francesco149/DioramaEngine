@@ -109,12 +109,12 @@
   "0x4e6d4c": "crt_atan2","0x4f4ed3": "crt_atan2", "0x4f5997": "the class number (slot 0): cls_of", "0x4e2e2d": "particle_quad, static in rfx.c", "0x4ef055": "crt_atan2", "0x4ef1b1": "crt_atan2"},
  "tables": {"0x534100": ["0x558b68", "0x480"]},
  "gates": {
-  "g_yxx4_calls.proj": {"site": "0x4f2d51", "in": "0x4f2c70", "off": "8:0x8", "to": "0x4f7fd0", "args": ["s0"]},
   "g_yxx4_calls.ach_clear": {"site": "0x4f273d", "in": "0x4f21c0", "off": "8:0x29c", "to": "0x5039e0", "args": []},
   "g_yxx4_calls.ach_time": {"site": "0x4f27de", "in": "0x4f21c0", "off": "8:0x29c", "to": "0x502e30", "args": ["s0"]},
   "g_yxx4_calls.lb_time": {"site": "0x4f27fd", "in": "0x4f21c0", "off": "8:0x29c", "to": "0x506520", "args": ["s0", "s1"]}
  },
  "binds": {
+  "g_yxx4_calls.proj": "port:yxx_proj_update",
   "g_yxx4.counted": "0x5c5618",
   "g_yxx4.cam_blend": "0x5c40b0",
   "g_yxx4.cam_rate": "0x5c40b4",

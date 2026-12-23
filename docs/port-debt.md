@@ -96,7 +96,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `script-missing` | stub | `0x43ea52` | src/gscript.c:18 | a missing script throws RuntimeError in retail (its handler up the stack); | a missing script file: never with the game's data |
 | c | `svm-calls` | stub | `0x4c03c0` | src/gscript_vm.c:820 | the interpreter's unported callee — Steam / Galaxy's stats report 0x4c03c0 (155 158 | the interpreter's Steam / Galaxy stats report (hidden; rhost: whited out) |
 | c | `ctor-unwind` | simplified | `0x499520` | src/gwnddemo.c:400 | retail's EH frame frees the slot if GoMesh's constructor throws | GoMesh's constructor throwing (it never does) |
-| c | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:526 | a difficulty past 3 makes retail read the .rdata after its | difficulty past 3: never (0..2) |
+| c | `proj-caps-range` | simplified | `0x4b409d` | src/gxx17.c:561 | a difficulty past 3 makes retail read the .rdata after its | difficulty past 3: never (0..2) |
 | c | `price-difficulty-range` | simplified | `0x445973` | src/pstats.c:100 | a difficulty past 2 makes retail read the | difficulty past 2: never |
 | c | `cap-difficulty-range` | simplified | `0x445995` | src/pstats.c:112 | a difficulty outside 0..2 makes retail read unrelated .rdata | difficulty outside 0..2: never |
 | c | `models-range` | simplified | `0x4287be` | src/ractor.c:16 | a model id of 200 or more makes retail read past its table | a model id ≥ 200: fixed data stays below |

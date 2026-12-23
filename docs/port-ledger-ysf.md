@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1855 game functions / 1,156,336 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (94.83% of bytes); + 169 library functions; 2020 with a row.
+**1860 game functions / 1,193,715 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (97.90% of bytes); + 169 library functions; 2025 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -1304,9 +1304,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |
 | `0x4f6070` | `aim_rank_4F6070` | 23 | game | `xx1`: `aim_rank` | src/glocus.c |
 | `0x4f6090` | `sub_4F6090` | 7967 | game | `xx2`: `yxx_proj_setup` | src/ysf/xx2.c, src/ysf/xx2.h |
+| `0x4f7fd0` | `sub_4F7FD0` | 35541 | game | `xx5`: `yxx_proj_update` | src/ysf/xx5.c, src/ysf/xx5.h |
+| `0x500b50` | `sub_500B50` | 289 | game | `xx5`: `xx_proj_waterline` | src/gxx17.c |
+| `0x500c80` | `sub_500C80` | 73 | game | `xx5`: `yxx_image_setup` | src/ysf/xx5.c, src/ysf/xx5.h |
 | `0x500cd0` | `sub_500CD0` | 136 | game | `xx1`: `xx_banner_update` | src/gxx.c |
+| `0x500d60` | `sub_500D60` | 1030 | game | `xx5`: `banner_draw` | src/rhud.c |
 | `0x501170` | `xx_spin_setup_501170` | 372 | game | `boss`: `yxx_spin_setup` | src/ysf/boss.h, src/ysf/boss7u.c |
 | `0x5012f0` | `sub_5012F0` | 609 | game | `xx1`: `xx_spin_update` | src/gxx.c |
+| `0x501560` | `sub_501560` | 446 | game | `xx5`: `fx_spin_draw` | src/rfx.c |
 | `0x501720` | `xx_attack_setup_501720` | 426 | game | `boss`: `xx_attack_setup` | src/gxxnew.c |
 | `0x5018d0` | `sub_5018D0` | 135 | game | `xx1`: `xx_attack_update` | src/gxx.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |

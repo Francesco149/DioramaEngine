@@ -30,6 +30,9 @@ typedef struct gxx17_refs {               /* retail addresses in the comments */
     const float *up;                      /* .data 0x569a88 [3] (0, 1, 0) */
     const float *fwd;                     /* .data 0x569aac [3] (0, 0, −1): the frame's axis turned toward d (0x41fad0) */
     const float *last_row;                /* .data 0x569b10 [4] (0, 0, 0, 1): sub 30's second matrix's last row */
+#ifdef DE_GAME_YSF
+    const int8_t *caps;                   /* .rdata 0x5600b8 by the difficulty */
+#endif
 } gxx17_refs;
 extern gxx17_refs g_gxx17;
 

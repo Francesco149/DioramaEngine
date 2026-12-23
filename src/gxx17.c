@@ -29,9 +29,23 @@
 #include "rfx.h"
 #include "rgoxx.h"
 #include "rtext.h"
+#ifdef DE_GAME_YSF        /* the pieces and most behaviours are Felghana's too (sub 17's update there: ysf/xx5.c), under the names of ysf/proj17.h */
+#include "ysf/proj17.h"
+#else
+#define G17 static
+#define G17_SIDE(p) 1                     /* the effects' side */
+#define G17_DOWN03 2u                     /* the statics' guard bits */
+#define G17_GROW 4u
+#define G17_DUST 0x192                    /* the dust's image */
+#define G17_SKIM 20                       /* what the burst's sixteen do */
+#define G17_WATER 0x1.29999ap+2f          /* the ripples' height */
+#define G17_TINT 22                       /* the behaviour that tints instead of healing */
+#define G17_HEAL 88                       /* the heal's sound */
+#define G17_LIGHT(p)                      /* kind 133 there brakes less */
+#define G17_LATER 0                       /* an actor's fields past its volume */
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF   /* Felghana: mat_rot_y */
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 /* `fldcw | 0C00h; fistp qword`: truncated toward 0, the low dword (the values here fit) */
 static inline uint32_t trunc64(long double x) { return (uint32_t)(int64_t)x; }
@@ -77,7 +91,7 @@ static const float s_ones3[3] = { 1.0f, 1.0f, 1.0f };   /* .rdata 0x537380 */
 static void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 static float *frame(gxx *o) { return (float *)((uint8_t *)o + 0x20); }
 /* the frame the identity (.data 0x569ae0), its point the projectile's (dword copies) */
-static void frame_at(gxx *o)
+G17 void frame_at(gxx *o)
 {
     memcpy(frame(o), g_identity, 64);
     memcpy(o->pos, o->u.proj.at, 12);
@@ -86,7 +100,7 @@ static gplayer *player(void) { return g_gxx17.players[0]; }
 static const void *owner_stats(const gxx_proj *p) { return (const uint8_t *)p->owner + 0xd4; }
 
 /* v = d × f10 (s a float), v.y − f12; f10 = |v| (0x403940); d = v / |v| (1 / |v| a float; 0 when |v| is 0) */
-static void fall(gxx_proj *p, float *v)
+G17 void fall(gxx_proj *p, float *v)
 {
     const float s = p->f10;
     v[0] = xf32((long double)s * p->d[0]);
@@ -106,26 +120,26 @@ static void fall(gxx_proj *p, float *v)
     memcpy(p->d, u, 12);
 }
 /* v = d × f10 (s a float) */
-static void step_v(const gxx_proj *p, float *v)
+G17 void step_v(const gxx_proj *p, float *v)
 {
     const float s = p->f10;
     v[0] = xf32((long double)s * p->d[0]);
     v[1] = xf32((long double)p->d[1] * s);
     v[2] = xf32((long double)s * p->d[2]);
 }
-static void at_add(gxx_proj *p, const float *v)
+G17 void at_add(gxx_proj *p, const float *v)
 {
     p->at[0] = xf32((long double)p->at[0] + v[0]);
     p->at[1] = xf32((long double)p->at[1] + v[1]);
     p->at[2] = xf32((long double)p->at[2] + v[2]);
 }
 /* a hit's n · v, retail's grouping at every cast (x87: (n.x v.x + n.y v.y) + n.z v.z), a float */
-static float hit_dot(const gray *r, const float *v)
+G17 float hit_dot(const gray *r, const float *v)
 {
     return xf32(((long double)r->n[0] * v[0] + (long double)r->n[1] * v[1]) + (long double)r->n[2] * v[2]);
 }
 /* a hit from behind (dot < 0): the point 99.5 % of the way to the hit; v += n × (dot × −2) (each a float); d = unit(v) */
-static void reflect(gxx_proj *p, const gray *r, float *v, float dot)
+G17 void reflect(gxx_proj *p, const gray *r, float *v, float dot)
 {
     p->at[0] = xf32(((long double)r->hit[0] - p->at[0]) * C995 + p->at[0]);
     p->at[1] = xf32(((long double)r->hit[1] - p->at[1]) * C995 + p->at[1]);
@@ -138,7 +152,7 @@ static void reflect(gxx_proj *p, const gray *r, float *v, float dot)
     vec3_normalize(p->d, v);
 }
 /* f10 × factor (a float), v = d × it */
-static void slow(gxx_proj *p, float *v, long double factor)
+G17 void slow(gxx_proj *p, float *v, long double factor)
 {
     const float s = xf32((long double)p->f10 * factor);
     p->f10 = s;
@@ -148,7 +162,7 @@ static void slow(gxx_proj *p, float *v, long double factor)
 }
 /* the corkscrew's turn (b 3 11 16 18): a = (n × trunc(f19) + 90) mod 360 (unsigned); c = cos256[(−64 − ftol(a × π / 180 ×
  * −256 / 2π)) & 255]; k = ftol(c × f20 × 256 / 2π); the yaw matrix by k (cos256 / sin from the table) turning d → out */
-static void corkscrew(const gxx_proj *p, D3DXVECTOR4 *out)
+G17 void corkscrew(const gxx_proj *p, D3DXVECTOR4 *out)
 {
     float m[16];
     memcpy(m, g_identity, 64);
@@ -163,7 +177,7 @@ static void corkscrew(const gxx_proj *p, D3DXVECTOR4 *out)
 }
 /* the weave (b 4 / 10): w = unit(d × up); its amplitude f20 × sin(((n × trunc(f19)) mod 360) × π / 180) (the angle a float;
  * fsin: 0x4b19a0); the frame the identity at the point + w (each a float) */
-static void weave(gxx *o)
+G17 void weave(gxx *o)
 {
     gxx_proj *p = &o->u.proj;
     const float *up = g_gxx17.up;
@@ -186,7 +200,7 @@ static void weave(gxx *o)
     memcpy(o->pos, w, 12);
 }
 /* b 9 / 17: the frame turned about d by f21 degrees (back, a float), then f21 += 8 (qword 0x52dad0) */
-static void tumble(gxx *o)
+G17 void tumble(gxx *o)
 {
     gxx_proj *p = &o->u.proj;
     const float zero[3] = { 0.0f, 0.0f, 0.0f };
@@ -201,7 +215,7 @@ static void tumble(gxx *o)
     p->f21 = xf32((long double)p->f21 + 8.0);
 }
 /* the bomb (b 7 / 8): its sub-16 GoXx (+0x160) follows: its point, its volume's centre 0.3 above (each a float), radius 0.5 */
-static void bomb_volume(gxx_proj *p)
+G17 void bomb_volume(gxx_proj *p)
 {
     gxx *h = (gxx *)p->owner;
     memcpy(h->pos, p->at, 12);
@@ -283,7 +297,7 @@ static void bomb_hatch(gxx_proj *p, gplayer *(*spawn)(int32_t, uint32_t, uint32_
 }
 
 /* the behaviours (each ends at the tail unless it returns 0: retail's jumps past the frame's turn are the tail's own tests) */
-static void b_fall_bounce(gxx *o, int homing)           /* b 1 / 2 (0x4b2603 / 0x4b254d) */
+G17 void b_fall_bounce(gxx *o, int homing)           /* b 1 / 2 (0x4b2603 / 0x4b254d) */
 {
     gxx_proj *p = &o->u.proj;
     if (homing) {
@@ -301,17 +315,27 @@ static void b_fall_bounce(gxx *o, int homing)           /* b 1 / 2 (0x4b2603 / 0
         gray r;
         ray_init(&r, p->at, v);
         if (ray_cast_c(&r)) {
+#ifdef DE_GAME_YSF
+            if (p->i15 == 73) lands73(p);
+            else {
+#endif
             const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
                 reflect(p, &r, v, dot);
                 slow(p, v, 0.75);                                         /* .rdata 0x52f928 */
             }
+#ifdef DE_GAME_YSF
+            }
+#endif
         }
     }
+#ifdef DE_GAME_YSF
+    if (p->kind == 20 || p->kind == 21) fire_spreads(p, v);
+#endif
     at_add(p, v);
     frame_at(o);
 }
-static void b_corkscrew(gxx *o)                         /* b 3 (0x4b288a) */
+G17 void b_corkscrew(gxx *o)                         /* b 3 (0x4b288a) */
 {
     gxx_proj *p = &o->u.proj;
     D3DXVECTOR4 w;
@@ -321,7 +345,7 @@ static void b_corkscrew(gxx *o)                         /* b 3 (0x4b288a) */
     at_add(p, v);
     frame_at(o);
 }
-static void b_weave(gxx *o)                             /* b 4 (0x4b2a21) */
+G17 void b_weave(gxx *o)                             /* b 4 (0x4b2a21) */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -330,6 +354,7 @@ static void b_weave(gxx *o)                             /* b 4 (0x4b2a21) */
     weave(o);
     fall(p, v);
 }
+#ifndef DE_GAME_YSF   /* Felghana's own: ysf/xx5.c */
 static void b_hug(gxx *o)                               /* b 5 (0x4b2cbc): along the floor, bursting where it rises */
 {
     gxx_proj *p = &o->u.proj;
@@ -417,7 +442,8 @@ static void b_lob(gxx *o)                               /* b 6 (0x4b3017): out, 
     }
     }
 }
-static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): bounces, carried by the player's attack, hatches */
+#endif
+G17 void b_bomb(gxx *o)                               /* b 7 (0x4b3209): bounces, carried by the player's attack, hatches */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -438,9 +464,12 @@ static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): boun
         if (ray_cast_c(&r)) {
             const float dot = hit_dot(&r, v);
             if (dot < 0.0f) {
-                xx_dust(7, 0x192, 0xc0bda684u, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
+#ifdef DE_GAME_YSF
+                if (p->kind != 133)
+#endif
+                xx_dust(7, G17_DUST, 0xc0bda684u, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
                 reflect(p, &r, v, dot);
-                slow(p, v, p->phase ? (long double)0x1.99999ap-3f : (long double)0x1.333334p-1f);   /* 0.2 / 0.6 (.rdata 0x531350
+                slow(p, v, G17_LIGHT(p) p->phase ? (long double)0x1.99999ap-3f : (long double)0x1.333334p-1f);   /* 0.2 / 0.6 (.rdata 0x531350
                                                                          * / 0x5313f4) */
                 if ((long double)p->f10 < 0x1.99999ap-4) {                /* qword 0x52fde0 */
                     p->f10 = 0.0f;
@@ -449,8 +478,8 @@ static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): boun
                     const float q0 = xf32((long double)f[0] * C03), q1 = xf32((long double)f[1] * C03), q2 = xf32(C03 * f[2]);
                     const float q[3] = { xf32((long double)p->at[0] + q0), xf32((long double)p->at[1] + q1),
                                          xf32((long double)p->at[2] + q2) };
-                    if (!(*g_gxx17.guard & 2)) {
-                        *g_gxx17.guard |= 2;
+                    if (!(*g_gxx17.guard & G17_DOWN03)) {
+                        *g_gxx17.guard |= G17_DOWN03;
                         g_gxx17.down03[0] = 0.0f;
                         g_gxx17.down03[1] = -0.3f;                        /* .rdata 0x534dcc */
                         g_gxx17.down03[2] = 0.0f;
@@ -476,12 +505,14 @@ static void b_bomb(gxx *o)                               /* b 7 (0x4b3209): boun
     bomb_volume(p);
     gplayer *pl = player();
     if (pl->hit_left && g_gxx17_calls.hit_bomb7((ghit_src *)pl, (ghit_tgt *)p->owner, 0)) {
+#ifndef DE_GAME_YSF
         gs_play(113, 0x400);
+#endif
         bomb_throw(o, C03, 15.0, C03, 15.0, 40);                          /* qword 0x52bf50 */
     }
     return;
 }
-static void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the boss's bomb: rests, then hatches if room */
+G17 void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the boss's bomb: rests, then hatches if room */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -522,15 +553,22 @@ static void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the 
     }
     if (trunc64(p->f19) == p->n && p->f10 < 0x1.111112p-3f && crt_ftol(p->f20) >= 0) {   /* .rdata 0x533288: 0.13333334 */
         const uint32_t kind = trunc64(p->f20);
+#ifdef DE_GAME_YSF
+        const uint8_t *rec = *g_gobj.actor_kinds + 512u * kind;
+        const int32_t cap = g_gxx17.caps[*g_yxx.difficulty];
+#else
         const uint8_t *rec = *g_gobj.actor_kinds + 128u * kind;
         /* PORT-DEBT(proj-caps-range, simplified, 0x4b409d): a difficulty past 3 makes retail read the .rdata after its
          * 4-byte table (movsx) */
         const int32_t cap = (uint32_t)g_ps->difficulty < 4u ? (int32_t)(int8_t)g_gxx17_caps[g_ps->difficulty] : 0;
+#endif
         if (*(const int32_t *)(rec + 0x70) < cap) {
+#ifndef DE_GAME_YSF
             gs_play(112, 0x400);
+#endif
             bomb_hatch(p, g_gxx17_calls.spawn8, 0x15);
             const float q[3] = { o->pos[0], xf32((long double)o->pos[1] + C03), o->pos[2] };
-            xx_dust(7, 0x192, 0x80800080u, 0, 2, 1, q, 0.5f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
+            xx_dust(7, G17_DUST, 0x80800080u, 0, 2, 1, q, 0.5f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
         }
     }
     if (!p->owner) return;
@@ -538,11 +576,13 @@ static void b_bomb8(gxx *o)                              /* b 8 (0x4b3c21): the 
     gplayer *pl = player();
     if (!pl->hit_left || !g_gxx17_calls.hit_bomb8((ghit_src *)pl, (ghit_tgt *)p->owner, 0)) return;
     p->phase = 1;
+#ifndef DE_GAME_YSF
     gs_play(113, 0x400);
+#endif
     bomb_throw(o, 0x1.99999ap-2, 25.0, 0.25, 21.0, 20);                /* qwords 0x52fee0 / 0x52dd18; 0x52ec78 / 0x52db28 */
     return;
 }
-static void b_skip(gxx *o)                              /* b 9 (0x4b44ee): bounces three times, then lies still */
+G17 void b_skip(gxx *o)                              /* b 9 (0x4b44ee): bounces three times, then lies still */
 {
     gxx_proj *p = &o->u.proj;
     if (p->phase >= 3) {
@@ -568,14 +608,14 @@ static void b_skip(gxx *o)                              /* b 9 (0x4b44ee): bounc
             reflect(p, &r, v, dot);
             slow(p, v, 0.75);
             p->phase++;
-            xx_dust(7, 0x192, 0xc0bda684u, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
+            xx_dust(7, G17_DUST, 0xc0bda684u, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
         }
     }
     at_add(p, v);
     frame_at(o);
     tumble(o);
 }
-static void b_weave_pull(gxx *o)                        /* b 10 (0x4b48d9): weaves; near the attacking player, drawn to it */
+G17 void b_weave_pull(gxx *o)                        /* b 10 (0x4b48d9): weaves; near the attacking player, drawn to it */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -629,7 +669,7 @@ static void grow(gxx *o)
     m[5] = p->f21;
     m[10] = p->f21;
 }
-static void b_spiral(gxx *o)                            /* b 11 (0x4b4d97): the chain's head, widening, slowing its turn */
+G17 void b_spiral(gxx *o)                            /* b 11 (0x4b4d97): the chain's head, widening, slowing its turn */
 {
     gxx_proj *p = &o->u.proj;
     p->fx->check = 0;
@@ -650,7 +690,7 @@ static void b_spiral(gxx *o)                            /* b 11 (0x4b4d97): the 
                 dz = xf32((long double)pl->pos[2] - p->at[2]);
     if (xf32((long double)dx * dx + (long double)dy * dy + (long double)dz * dz) < 9.0f) p->i17 = 0;   /* .rdata 0x5308f0 */
 }
-static void b_chain(gxx *o)                             /* b 12 (0x4b5027): follows the chain's head */
+G17 void b_chain(gxx *o)                             /* b 12 (0x4b5027): follows the chain's head */
 {
     gxx_proj *p = &o->u.proj;
     p->fx->check = 0;
@@ -667,7 +707,7 @@ static void b_chain(gxx *o)                             /* b 12 (0x4b5027): foll
         if (p->n % k == 0) aim_turn(p->d, p->at, p->d, p->prev->pos, p->f20);
     }
 }
-static void b_crack(gxx *o)                             /* b 13 (0x4b5209): falls, bursts on the floor, shrinks sinking */
+G17 void b_crack(gxx *o)                             /* b 13 (0x4b5209): falls, bursts on the floor, shrinks sinking */
 {
     gxx_proj *p = &o->u.proj;
     if (p->phase) {
@@ -699,17 +739,17 @@ static void b_crack(gxx *o)                             /* b 13 (0x4b5209): fall
     p->at[2] = xf32(C995 * ((long double)r.hit[2] - p->at[2]) + p->at[2]);
     const float a = xf32(crt_atan2(p->d[2], p->d[0]));
     const float rot[3] = { 0.0f, xf32(NEG_HALF_PI - (long double)a), 0.0f };
-    if (!(*g_gxx17.guard & 4)) {
-        *g_gxx17.guard |= 4;
+    if (!(*g_gxx17.guard & G17_GROW)) {
+        *g_gxx17.guard |= G17_GROW;
         g_gxx17.grow[0] = 1.5f;                                           /* .rdata 0x52c0b8 */
         g_gxx17.grow[1] = 1.0f;
         g_gxx17.grow[2] = 1.5f;
     }
-    g_gxx17_calls.fx_crack(145, o->pos, rot, g_gxx17.grow, 0, 1, owner_stats(p), 0.0f, 0.0f, 0, 0, -1);
+    g_gxx17_calls.fx_crack(145, o->pos, rot, g_gxx17.grow, 0, G17_SIDE(p), owner_stats(p), 0.0f, 0.0f, 0, 0, -1);
     p->f19 = 1.0f;
     p->phase = 1;
 }
-static void b_face(gxx *o)                              /* b 14 (0x4b5572): stays, facing the player */
+G17 void b_face(gxx *o)                              /* b 14 (0x4b5572): stays, facing the player */
 {
     gxx_proj *p = &o->u.proj;
     const gplayer *pl = player();
@@ -718,7 +758,7 @@ static void b_face(gxx *o)                              /* b 14 (0x4b5572): stay
     p->d[2] = xf32((long double)pl->pos[2] - p->at[2]);
     vec_xz_unit(p->d, p->d);
 }
-static void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9): a pickup homing on its owner or the player */
+G17 void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9): a pickup homing on its owner or the player */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -746,11 +786,13 @@ static void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9):
         q2 = xf32((long double)pl->pos[2] - p->at[2]);
         if (!(xf32((long double)q0 * q0 + (long double)q1 * q1 + (long double)q2 * q2) < 1.0f)) return;
         if (g_ps->stats.hp >= 1.0f) {
-            if (p->b == 22) {
+            if (p->b == G17_TINT) {
+#ifndef DE_GAME_YSF
                 gs_play_at(211, o->pos);
+#endif
                 pl->tint_n = (uint16_t)trunc32(p->f21);
             } else {
-                gs_play_at(88, pl->pos);
+                gs_play_at(G17_HEAL, pl->pos);
                 g_gxx17_calls.num_pl(crt_ftol(p->f21), pl->pos, (int32_t)0xff00ff00u);
                 if (hp_add(p->f21)) {
                     hp_hud();
@@ -760,14 +802,16 @@ static void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9):
             }
         }
     } else if (ow->stats.hp >= 1.0f) {
-        if (p->b == 22) {
+        if (p->b == G17_TINT) {
+#ifndef DE_GAME_YSF
             gs_play_at(211, o->pos);
+#endif
             if (((const ghit_src *)ow)->cls == 1) {                       /* vtable slot 0 (0x426bf0, every class): +0x10 */
-                const uint8_t tint = ((const uint8_t *)ow)[0x105];
+                const uint8_t tint = ((const uint8_t *)ow)[0x105 + G17_LATER];
                 if (tint == 0xff || tint == 3) ow->tint_n = (uint16_t)trunc32(p->f20);
             }
         } else {
-            gs_play_at(88, o->pos);
+            gs_play_at(G17_HEAL, o->pos);
             g_gxx17_calls.num_own(crt_ftol(p->f20), o->pos, (int32_t)0xff00ff00u);
             ow->stats.hp = xf32((long double)p->f20 + ow->stats.hp);
             if ((long double)ow->stats.hp > ow->stats.max_hp) ow->stats.hp = ow->stats.max_hp;
@@ -776,7 +820,7 @@ static void b_heal(gxx *o)                              /* b 15 / 22 (0x4b55d9):
     p->fx->check = 1;
     xx_dies(o);
 }
-static void b_burst(gxx *o)                             /* b 16 (0x4b5a29): a corkscrew that bursts into 16 at its time */
+G17 void b_burst(gxx *o)                             /* b 16 (0x4b5a29): a corkscrew that bursts into 16 at its time */
 {
     gxx_proj *p = &o->u.proj;
     D3DXVECTOR4 w;
@@ -804,14 +848,14 @@ static void b_burst(gxx *o)                             /* b 16 (0x4b5a29): a co
             q[2] = (float)((int32_t)random_u15() % 40 - 20);
             q[1] = (float)((int32_t)random_u15() % 40 - 20);
             vec3_normalize(q, q);
-            g_gxx17_calls.shot((gplayer *)p->owner, 20, 111, p->at[0], p->at[1], p->at[2], q[0], q[1], q[2], 0x1.555556p-3f,
+            g_gxx17_calls.shot((gplayer *)p->owner, G17_SKIM, 111, p->at[0], p->at[1], p->at[2], q[0], q[1], q[2], 0x1.555556p-3f,
                                -0.001f, 0x1.3cc1ep-8f, 0.0f, 1.0f, 0, 0, 0, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f);   /* .rdata 0x534d64 /
                                                                          * 0x531450 / 0x534d68 */
         }
     }
     xx_proj_waterline(o, v);
 }
-static void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lob splashing in water, bursting on the floor */
+G17 void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lob splashing in water, bursting on the floor */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -839,8 +883,10 @@ static void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lo
             p->f11 = 0.0f;
             if (1.0f == p->f19) {
                 if (p->phase == 0 && p->fx->check != 1) {
+#ifndef DE_GAME_YSF
                     gs_play_at(120, p->at);
-                    g_gxx17_calls.fx_burst(crt_ftol(p->f20), p->at, s_zero3, s_ones3, 0, 1, owner_stats(p), 0.0f, 1.0f, -1, 0, -1);
+#endif
+                    g_gxx17_calls.fx_burst(crt_ftol(p->f20), p->at, s_zero3, s_ones3, 0, G17_SIDE(p), owner_stats(p), 0.0f, 1.0f, -1, 0, -1);
                     const uint8_t *pt = particle_find(p->fx);
                     if (pt) {
                         void *slot = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
@@ -867,7 +913,7 @@ static void b_splash(gxx *o)                            /* b 17 (0x4b5f3a): a lo
     frame_at(o);
     if (1.0f == p->f19) tumble(o);
 }
-static void b_pop(gxx *o)                               /* b 18 (0x4b657b): a corkscrew to the player, then a falling pop */
+G17 void b_pop(gxx *o)                               /* b 18 (0x4b657b): a corkscrew to the player, then a falling pop */
 {
     gxx_proj *p = &o->u.proj;
     if (p->phase) {
@@ -885,8 +931,10 @@ static void b_pop(gxx *o)                               /* b 18 (0x4b657b): a co
                 p->f10 = 0.0f;
                 p->f11 = 0.0f;
                 if (p->fx->check != 1) {
+#ifndef DE_GAME_YSF
                     gs_play_at(145, p->at);
-                    g_gxx17_calls.fx_pop(crt_ftol(p->f21), p->at, s_zero3, s_ones3, 0, 1, owner_stats(p), 0.0f, 1.0f, -1, 0, -1);
+#endif
+                    g_gxx17_calls.fx_pop(crt_ftol(p->f21), p->at, s_zero3, s_ones3, 0, G17_SIDE(p), owner_stats(p), 0.0f, 1.0f, -1, 0, -1);
                 }
                 p->fx->check = 1;
             }
@@ -908,7 +956,7 @@ static void b_pop(gxx *o)                               /* b 18 (0x4b657b): a co
     }
     frame_at(o);
 }
-static void b_seek(gxx *o)                              /* b 19 (0x4b69af): straight, homing a while when ahead of it */
+G17 void b_seek(gxx *o)                              /* b 19 (0x4b69af): straight, homing a while when ahead of it */
 {
     gxx_proj *p = &o->u.proj;
     if (p->i17) p->phase = (uint32_t)p->i17;
@@ -934,7 +982,7 @@ static void b_seek(gxx *o)                              /* b 19 (0x4b69af): stra
     p->at[2] = xf32((long double)p->at[2] + v[2]);
     frame_at(o);
 }
-static void b_skim(gxx *o)                              /* b 20 (0x4b22b2): bounces, rippling at the water line */
+G17 void b_skim(gxx *o)                              /* b 20 (0x4b22b2): bounces, rippling at the water line */
 {
     gxx_proj *p = &o->u.proj;
     float v[3];
@@ -956,7 +1004,7 @@ static void b_skim(gxx *o)                              /* b 20 (0x4b22b2): boun
     frame_at(o);
     xx_proj_waterline(o, v);
 }
-static void b_grab(gxx *o)                              /* b 21 (0x4b6b35): a spinning ring that closes on the player, holds it */
+G17 void b_grab(gxx *o)                              /* b 21 (0x4b6b35): a spinning ring that closes on the player, holds it */
 {
     gxx_proj *p = &o->u.proj;
     const gplayer *pl = player();
@@ -967,14 +1015,18 @@ static void b_grab(gxx *o)                              /* b 21 (0x4b6b35): a sp
         const float t = xf32((long double)q0 * q0 + (long double)q1 * q1 + (long double)q2 * q2);
         if (t >= 12.25f || p->phase != 0 || pl->on_ground == 0) {        /* .rdata 0x534d60 */
             if (t < 0.25f && p->phase == 1) {
+#ifndef DE_GAME_YSF
                 gs_play_at(279, pl->pos);
+#endif
                 p->phase = 2;
                 p->fx->check = 1;
             }
         } else p->phase = 1;
     }
     if (p->phase == 2) {
+#ifndef DE_GAME_YSF
         *g_gxx17.held = 1;
+#endif
         const float s = xf32((long double)p->f19 - 0x1.89374cp-9);         /* qword 0x534d58 */
         p->i17 = 0;
         memcpy(p->at, pl->pos, 12);
@@ -1012,6 +1064,7 @@ static void b_grab(gxx *o)                              /* b 21 (0x4b6b35): a sp
     memcpy(o->pos, p->at, 12);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004b2150: frozen → only the shadow; the effect gone (+0x178 0) → it dies (b 7 / 8: the sub-16 GoXx too; b 21: the
  * player let go), nothing more; a whole sub-step → the behaviour, then the tail: the homing turn toward its target (b 15 /
  * 22 the owner's point; 18 / 19 the player's at its own height; else the player's, 21 at height 0) every i17 whole
@@ -1089,7 +1142,7 @@ void xx_proj_update(gxx *o)
                     g_gxx17_calls.fx_trail(p->i15, o->pos, rot, s_ones3, 0, 1, owner_stats(p), 0.0f, 0.0f, 0, 0, -1);
                 }
                 if (!(0.0f == p->f22) && !(n & 1))
-                    xx_dust(7, 0x192, 0xc0ffffffu, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
+                    xx_dust(7, G17_DUST, 0xc0ffffffu, 0, 2, 1, o->pos, 0x1.666666p-2f, 0x1.47ae14p-2f, 0x1.89374cp-7f, 0.0f, 0);
             }
             const int32_t b = p->b;
             if (b != 8 && b != 7 && b != 17 && b != 21) {
@@ -1104,7 +1157,8 @@ void xx_proj_update(gxx *o)
         g_gxx17_calls.shadow(3, 0xa0000000u, p->at, 0.4f, 0.1f, 1, g->up, 0);   /* .rdata 0x530f90 / 0x530fa0 */
 }
 
-/* FUN_004b1ea0: a wait (+0x1B8) counted down; else within 0.35 of the water line (y 4.5: .rdata 0x53132c, qword 0x531408;
+#endif
+/* FUN_004b1ea0 / YSF_00500b50: a wait (+0x1B8) counted down; else within 0.35 of the water line (y 4.5: .rdata 0x53132c, qword 0x531408;
  * the distance a float, fabs, .rdata 0x52c658): wait 8; a point 0..0.6 off it (0x449c30) at y 4.65 (.rdata 0x534d50); its
  * side of the line changed (y ≥ 4.5, NaN under): ripples (1.5, 0x43bcf0); always turned ripples by atan2(v.z, v.x) (2.25,
  * 0x43bbc0) */
@@ -1123,7 +1177,7 @@ void xx_proj_waterline(gxx *o, const float *v)
     rand_ring_xz(&pt[0], &pt[2], 0.0f, 0x1.333334p-1f);                 /* .rdata 0x5313f4 */
     pt[0] = xf32((long double)p->at[0] + pt[0]);
     pt[2] = xf32((long double)p->at[2] + pt[2]);
-    pt[1] = 0x1.29999ap+2f;
+    pt[1] = G17_WATER;
     if (p->side != above) {
         p->side = above;
         ripple_spawn(pt, 1.5f, 0x100);
@@ -1132,14 +1186,6 @@ void xx_proj_waterline(gxx *o, const float *v)
     ripple_spawn_turned(pt, 2.25f, a, 0x100);
 }
 
-#else
-static inline long double u2ld(uint32_t u)
-{
-    long double v = (long double)(int32_t)u;
-    if ((int32_t)u < 0) v += 0x1p32L;
-    return v;
-}
-#endif
 /* FUN_004aa610 / YSF_004e9d40: a scorch decal (a sub-4 GoXx: list 9, mode 0x24641, the colour, keep, 0.25 above the point (qword
  * 0x52ec78), turn 0, the radius, ending at `frames` (unsigned → float)) */
 void xx_scorch(uint32_t rgba, uint32_t frames, float radius, const float *at, uint8_t keep)
@@ -1205,6 +1251,3 @@ void mat_rot_y(float *m, float a)
     m[10] = c;
     m[15] = 1.0f;
 }
-#ifndef DE_GAME_YSF
-
-#endif

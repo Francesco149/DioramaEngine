@@ -453,7 +453,8 @@ void hud_task(void *rec, uint32_t arg)
     if (o[2].on) hud_bar(&o[2]);
 }
 
-/* FUN_004b7780: the banner — 512 × 128 at (15.5, 15.5) (`alt`: (63.5, 111.5)), white with the float-bits alpha of
+#endif
+/* FUN_004b7780 / YSF_00500d60 (Felghana: one render mode): the banner — 512 × 128 at (15.5, 15.5) (`alt`: (63.5, 111.5)), white with the float-bits alpha of
  * count / 45 below 46 and of (150 − count) / 45 from 105 (between: opaque), render mode 0x40C1 / 0x4042, the camera
  * constants; screen-scaled, then x re-fitted (mode 1, `alt` 2) and y re-fitted (mode 0) where the aspect factors are
  * not 1 — y as y0, y0, y1, y1: vertices 1 and 2 swapped as the channels' (quirk #16, 0x4b7a95); VB 5, one strip */
@@ -461,11 +462,15 @@ void banner_draw(void *rec, rbanner *b)
 {
     (void)rec;
     rs_upload_camera();
+#ifdef DE_GAME_YSF
+    if (g_rs->mode != 0x40c1u) rs_select(0x40c1u);
+#else
     if (!b->blend2) {
         if (g_rs->mode != 0x40c1u) rs_select(0x40c1u);
     } else if (g_rs->mode != 0x4042u) {
         rs_select(0x4042u);
     }
+#endif
     if (g_rs->tex[0] != (uint32_t)(uintptr_t)b->tex) {
         g_rs->tex[0] = (uint32_t)(uintptr_t)b->tex;
         IDirect3DDevice9_SetTexture(DEV, 0, b->tex);
@@ -503,7 +508,6 @@ void banner_draw(void *rec, rbanner *b)
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-#endif
 static inline float hf32(long double x) { volatile float v = (float)x; return v; }
 
 /* FUN_00444190 / YSF_00428a00: the bar's colour — color_lo's low three bytes moved toward color_hi's by hp / max_hp, each difference × the

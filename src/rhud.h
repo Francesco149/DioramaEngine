@@ -104,10 +104,17 @@ typedef struct rbanner {                  /* a screen banner (its update 0x4b7d0
     uint32_t count;                       /* +0x160 150 → 0: fading in over 150..105, out over 45..0 */
     uint8_t unk_164[4];
     uint32_t alt;                         /* +0x168 non-zero: at (63.5, 111.5) and x fitted centred */
+#ifndef DE_GAME_YSF
     uint32_t blend2;                      /* +0x16c non-zero: render mode 0x4042 (else 0x40C1) */
+#endif
     IDirect3DBaseTexture9 *tex;           /* +0x170 */
 } rbanner;
+#ifdef DE_GAME_YSF
+#define RBANNER_TEX 0x16c
+#else
+#define RBANNER_TEX 0x170
+#endif
 #if UINTPTR_MAX == 0xffffffffu
-_Static_assert(__builtin_offsetof(rbanner, count) == 0x160 && __builtin_offsetof(rbanner, tex) == 0x170, "rbanner");
+_Static_assert(__builtin_offsetof(rbanner, count) == 0x160 && __builtin_offsetof(rbanner, tex) == RBANNER_TEX, "rbanner");
 #endif
 void banner_draw(void *rec, rbanner *b);                                          /* FUN_004b7780 (a draw callback) */

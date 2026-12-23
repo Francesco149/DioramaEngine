@@ -382,9 +382,14 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   (+0x160 ..), the position, then the dword +0x10 = `sub << 16 | 0x13`. An owner = the player 0x300030e0, a channel = his + 0x8b0, a quad = the object's own +0x1f0. Thirteen subs in one play of 25 seconds, then `pb perturb` over it.
 - **xx1 whole, the dispatcher (fourth batch, `ysf/xx4.c`)**: the items' update is `gxx.c`'s with a pickup of its own; the homing shots `gxx2.c`'s with a second kind (`aimed`, +0x1C0: the third boss's; the dword
   `unk_494` of GoBoss3 is its tally), the maker `yxx_homing_shots`; subs 36 (floes), 37 (`yxx_cue_update`: 17 timed commands of the scripts), the picture's draw, the destructor, subs 14 .. 16's updates.
-  Left of GoXx: the projectile's update 0x4f7fd0 (gate `g_yxx4_calls.proj`; its ripples 0x500b50), the banner's draw 0x500d60 and set-up 0x500c80 (gates in `update`, `scrcmd`; Ys VI `rhud.c` `banner_draw`,
-  `gplitem.c`), the spinning shot's draw 0x501560 and set-up 0x501170 (`rfx.c` `fx_spin_draw`, `gboss1.c` `xx_spin_setup`: one address fits them all but for the hit's height and the seventh boss's stats).
+  The projectile and the banner: the next entry. The spinning shot's set-up 0x501170 came with the seventh boss.
   `symdis.py` lists a switch's *sound or colour* only in the `phi` behind it: read that line for each case (the boosts' sounds 7, 13, 14 were missed so; the end state named it: two 3D voices, `4e6e6b28` = their default range).
+- **The projectile whole (`ysf/xx5.c`, `ports/xx5.json`)**: 40 behaviours (`gxx_proj.b`), Ys VI's 23 under other numbers (`xx5.h` has the table). What the two share is `gxx17.c`'s: its statics are `G17`
+  (`static` in Ys VI, a `g17_` name here through `ysf/proj17.h`, which only those two files include), the differing constants `G17_*` macros. Three of those constants the reading missed, the plays named: the dust's image
+  (458, `yxx_dust`'s: a texture pointer in the new GoXx's +0x160), the behaviour of the burst's sixteen shots (22), the ripples' height (4.8). Look at every literal of a body you open, ids of images and of behaviours too.
+- A jump into the middle of another case's test: `cmp eax, 32h; jmp 4fdb84` lands on that case's `jb`, `symdis.py` prints the other case's constant (90 for 50). List the targets that lie behind a `cmp` before you believe a shared tail.
+- **Every behaviour of the projectile in 25 seconds** (as the subs above): leg-08's spring 0x302b1740 made a sub-17 at frame 3000 (all fields, then + 0x10 = 0x110013), its effect one of the looping 0x300a9b60 + 0x1e0 i
+  (+0x194 := 0x1ff0000), its owner the townsman 0x30003aa0. One behaviour a play, 300 frames: an effect that has ended frees the object, and what is made next in its place takes the pokes.
 - `g_imgtex` lies one image further on for the flare (38, Ys VI 37): `IMGTEX_FLARE` in `rgoxx.h`; the fan's puffs 29.
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than

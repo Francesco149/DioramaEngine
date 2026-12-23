@@ -15,6 +15,7 @@
  },
  "init": ["g_gobj.destroy = yobjs_destroy;"],
  "binds": {
+  "g_yupd_calls.xx_image": "port:yxx_image_setup",
   "g_yupd_calls.xx_new": "port:xx_new",
   "g_yupd.open": "0x594768",
   "g_yupd.paused": "0x59373b",
@@ -66,8 +67,7 @@
   "g_yupd_calls.update": {"site": "0x41ab47", "in": "0x41aa10", "off": "8:0x48", "to": "arg0.vt+0x8", "args": ["ecx"]},
   "g_yupd_calls.del_sweep": {"site": "0x41bbaa", "in": "0x41bb70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
   "g_yupd_calls.del_reset": {"site": "0x41bfd5", "in": "0x41bf70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
-  "g_yupd_calls.del_reset2": {"site": "0x41c538", "in": "0x41bf70", "off": "0xc", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
-  "g_yupd_calls.xx_image": {"site": "0x41a925", "in": "0x41a510", "off": "0x84", "to": "0x500c80", "args": ["esi", "eax"]}
+  "g_yupd_calls.del_reset2": {"site": "0x41c538", "in": "0x41bf70", "off": "0xc", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]}
  },
  "calls": {
   "0x41aa9e": "the device's BeginScene",

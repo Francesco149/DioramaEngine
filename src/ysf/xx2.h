@@ -13,7 +13,7 @@ typedef struct yxx_proj {                 /* sub 17's block: the spec copied who
     int32_t side;                         /* +0x1C8 its effect's: 1; 0 of an owner whose volume lacks flag 8 (the player's party) */
     struct gxx_aim_rec *aim;              /* +0x1CC kinds 20, 21: the target (new[]), or NULL */
     float y0;                             /* +0x1D0 the party's: the height it starts at */
-    uint8_t unk_74[4];
+    uint32_t spread;                      /* +0x1D4 they have burst */
     gxx *light;                           /* +0x1D8 kind 21's */
 } yxx_proj;
 _Static_assert(sizeof(yxx_proj_spec) == 0x7c && __builtin_offsetof(yxx_proj, side) == 0x68 && __builtin_offsetof(yxx_proj, light) == 0x78, "yxx_proj");
