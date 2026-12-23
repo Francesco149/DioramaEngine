@@ -143,7 +143,7 @@ const str_subst *str_subst_find(const char *s, int32_t n)
 
 /* FUN_00447270 / YSF_0042cab0: rewrite `s` in place through the substitutions — at each SJIS lead byte the first
  * matching source becomes its replacement (else the two bytes stay), other bytes stay; the output
- * takes at most `cap` − 1 bytes (cap 0: none, `s` emptied all the same): a piece that does not fit is dropped, later smaller ones still go in.
+ * takes at most `cap` − 1 bytes (cap 0: Ys VI leaves `s`, Felghana empties it): a piece that does not fit is dropped, later smaller ones still go in.
  * 0 when the table is not loaded (s untouched). */
 int str_subst_apply(char *s, uint32_t cap)
 {
@@ -151,6 +151,7 @@ int str_subst_apply(char *s, uint32_t cap)
     if (!*g_str_substs_on) return 0;
 #else
     if (!g_str_substs->on) return 0;
+    if (!cap) return 1;                                               /* 0x4472a2; Felghana's copy has no such test */
 #endif
     uint32_t len = (uint32_t)strlen(s), left = len;
     char *copy = malloc(len + 1), *o = s;
