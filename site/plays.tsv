@@ -249,3 +249,6 @@ f	leg-38	story	Adol climbs the Clock Tower by its cogs, weights and torches, tak
 f	epilogue	modes	The end of the game, reached through the developers' menu: the harbour, the credits, the thank-you picture, the title, the window closed.	
 f	epilogue-cleared	modes	The start after the end, with the files it left: Time Attack's lists, Inferno unlocked and picked, the opening again.	
 f	last-boss	modes	After the last fight (the boss's health set to zero in memory): the platform, the island's destruction, Redmont again.	
+f	tower-gears	modes	The clock tower's entrance, started from the developers' menu: the gears and what lives among them.	
+f	escort	modes	The escort mission with Christof, started from the developers' menu.	
+f	boss-test-ligaty	modes	The developers' own Boss Test: Ligaty, in the story's arena.	
