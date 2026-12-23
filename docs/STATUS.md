@@ -3,8 +3,8 @@
 > **DERIVED** by `tools/gen_port_ledger.py` — counts from the source, the front from
 > `docs/FRONT.md`. Do not edit.
 
-- Port: **2162 game functions** cited (851,336 of 958,891 game bytes, 88.78%) + 314 library (CRT) functions (68,524 B), 1616 with an rhost hook — `docs/port-ledger.md`.
-- Felghana: **2021 game functions** cited (1,200,478 of 1,219,354 game bytes, 98.45%), 2186 with a row in the bench — `docs/port-ledger-ysf.md`.
+- Port: **2165 game functions** cited (851,563 of 958,891 game bytes, 88.81%) + 314 library (CRT) functions (68,524 B), 1616 with an rhost hook — `docs/port-ledger.md`.
+- Felghana: **2024 game functions** cited (1,200,703 of 1,219,354 game bytes, 98.47%), 2190 with a row in the bench — `docs/port-ledger-ysf.md`.
 - PORT-DEBT: **95** open — `docs/port-debt.md`.
 
 ## Current front
