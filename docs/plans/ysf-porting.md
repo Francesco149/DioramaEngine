@@ -288,7 +288,8 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   before the map loads, so its real `.ani` is there and the marks come in play; heap addresses are the same in every run, so an actor's HP, phase, place, the player's can be poked too (a dump:
   `farm.py scen NAME --ed ysf "--extra=--dump-at F,F" --fetch 'state_*.rhs'`, `rhs.py`). `game-over` (kinds 15, 16 from frame 720, their map loaded at 797, actors at 0x30003aa0 + 0x9c0 i) is short:
   the three of states 60 .. 62 met each of their ten attacks, their deaths and the last one's in 14 plays of 25 seconds together: `cast t game-over 5000 15=71@720 16=72@720 801:300045c0=62 801:300045c4=73 801:30004b0c=0`.
-- **Enemies: all 84 states done** (`enemy1.c` .. `enemy7.c`, `entrio.c`). `enemy5.c`'s `ring`, `stones`, `two_shots`, `waves` (ai + 0xCC .. + 0xEB, spare fields used as a block of the state's own) are the
+- **Enemies: all 84 states done** (`enemy1.c` .. `enemy7.c`, `entrio.c`). Shadowed whole on 2026-12-23: the filed plays, and `probe.py make leg-03 ..` (its states 3, 4, 5) for the 27 states
+  none of them has: no divergence. `enemy5.c`'s `ring`, `stones`, `two_shots`, `waves` (ai + 0xCC .. + 0xEB, spare fields used as a block of the state's own) are the
   pattern. State 64 owns nine parts (0x59487c, kinds 0x4c x 8, 0x4d the tail): only the last but one can be hurt; `[7]` dies, the tail moves up, `[6]` is next. A poke that kills one further up crashes
   retail itself (0x46445b reads the slot it has just cleared).
 - `yfx_setup`'s mode 11 is `fx_spawn`'s `under` **0**, 9 is 1 (`((b)a.under e 0) * 2 + 9` in `symdis.py`): the one fault in states 64 and 70.
