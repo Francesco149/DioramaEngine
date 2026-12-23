@@ -1,5 +1,7 @@
 # Constant folding vs the x87 control word
 
+> Checked 2026-12-23: every retail instruction and constant cited; open: gcc's side and the counts (the check was not re-run).
+
 Retail runs under cw 007f: every `+ - * /` and `fsqrt` rounds to 24 bits. gcc folds a constant operation in the type's own
 precision (53 / 64 bits). Where a port expression has two operands gcc knows — literals, or a count / flag value known after a
 branch, inlining, unrolling — the fold can differ from what retail computes. First seen: Ernst's 9-ring (2a6b362). Audit closed

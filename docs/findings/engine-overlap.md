@@ -1,19 +1,20 @@
 # Engine overlap: Ys VI ↔ Felghana ↔ Origin
 
 > **Status:** measured 2026-12-22 (`tools/xgame/crosswalk.py`, IDA 9.4 exports of all three by `tools/ida/ida.py export dx9 ysf yso`).
-> Every pair is a **lead** for porting, never evidence.
+> Every pair is a **lead** for porting, never evidence. Checked 2026-12-23: the binaries' table, function and `__usercall` counts;
+> open: the twin percentages (the crosswalk was not re-run).
 
 ## The three binaries
 
 | | Ys VI (`dx9`) | Felghana (`ysf`) | Origin (`yso`) |
 |---|---|---|---|
-| exe | `ys6_win_dx9.exe`, 2018-04-12 | `ysf_win_dx9.exe`, 2020-02-19 | `yso_win.exe`, 2024-01-09 |
+| exe | `ys6_win_dx9.exe`, 2018-04-12 | `ysf_win_dx9.exe`, 2020-02-18 | `yso_win.exe`, 2024-01-09 |
 | toolchain | MSVC 2008 (linker 9.0), x87, `/MT` | **the same** | MSVC 2017 (linker 14.16), SSE2, UCRT |
 | imports | d3d9, d3dx9_43, dinput8, dsound, … | **the same** minus OLEAUT32 | + COMDLG32, COMCTL32 (config UI built in) |
 | relocations | stripped, base 0x400000 | stripped, base 0x400000 | stripped, base 0x400000 |
 | `.text` | 1.22 MB | 1.37 MB | 2.59 MB |
 | source tree | `sara\src` (`game\g_scene.cpp`, `object\go_*.cpp`, `yoshi\*`, `gfx\ani_script.cpp`, `lowlv\d3d\*`) | `SRC\ys3`: **the same files, same names** | the same families, moved (`main\object`, `lib\core`), bosses rewritten (`go_mesh_boss01..08`) |
-| classes (RTTI) | GoActor, GoBoss1–8, GoWnd*, GoXx, GoEffect, … | the same set, one for one | the Go* core, no GoBoss*; + WndMain / WndTP_* (config), PNGFile |
+| classes (RTTI) | GoActor, GoBoss1–5, 7, 8, GoWnd*, GoXx, GoEffect, … (86) | every Go* class, one for one; no RegionBase, CCallbackBase, 4 of `std::` (80) | the Go* core, no GoBoss*; + WndMain / WndTP_* (config), PNGFile |
 
 ## Function twins (≥ 8 B, no thunks)
 

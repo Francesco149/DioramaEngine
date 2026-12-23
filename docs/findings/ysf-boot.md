@@ -1,7 +1,7 @@
 # Felghana inside rhost — boot, config, RNG, pacing (`ysf_win_dx9.exe`)
 
 > **Status:** verified (disassembly / IDA reading + rhost runs on the Windows box, real device and headless, = the farm)  \
-> **Last verified:** 2026-12-22 (exe md5 `ce30313ea706dba1c974fbf29af03e8b`)  \
+> **Checked 2026-12-23:** every function address, the ini keys, the pacer's floats; open: the runs' hashes and counts of 2026-12-22 (exe md5 `ce30313ea706dba1c974fbf29af03e8b`)  \
 > Tool: `tools/rhost/README.md` §Editions. The Ys VI side: `in-process-retail-host.md`. `A ← B` = Felghana VA ← its Ys VI twin.
 
 ## Results
@@ -51,7 +51,7 @@ the harbour; Dogi's dialogs; the first fight with the HUD.
   Fallbacks on older Windows: `0x528070` (← `0x4f1100`: fsetup.dll walk, SHGetSpecialFolderLocation), `0x5282a0` (← `0x4f0f40`).
 - `ysf_win.ini` there: same format and `IniVersion` = 259 (0x103) as Ys VI; without it the window / `[kernel]` / `[game]` keys are not applied (`0x406090`,
   `0x406180`). Written at shutdown: `0x408290` (version, window position), `0x407fd0`: `[game]` BloodyEffectLevel, SaveFileNo, TitleCursorIndex,
-  TitleGameDifficulty, GameFirstPlay, GameClearFlag / …NightMare / …Easy, PikaLove, TitleTimeAttackIndex, PlayerName, TextFilter_*;
+  TitleGameDifficulty, GameFirstPlay, GameClearFlag / …NightMare / …Easy, PikaLove, TitleTimeAttackIndex, PlayerName, AlternateNameSeparator, TextFilter_*;
   `[renderer]` ShowFPS; `[audio]` BgmVolume, EffectVolume, VoiceVolume, BGMPack; `[input]` PadAnalog, DashControl, AtkBtnMagic, AlwaysDashOK.
 - Same folder: saves `ysf_%02d.nacci` (`0x4c3f80`, `0x4cd690`, `0x4ce2c0`), records `record.ta`, `record.ta2` (opened at frame 1).
 - Single instance: `FindWindowA("Falcom")`, mutex `MutexYsFGame` unless `[kernel] Don'tUseMutex`. SSTP (`SSTPEnable`): mutex `sakura`, or `ssp`.

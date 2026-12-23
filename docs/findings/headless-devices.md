@@ -1,7 +1,9 @@
 # rhost on a fake Direct3D 9, and the host properties retail reads (2026-11-18)
 
+> Checked 2026-12-23: addresses and movie files; open: every measured count (census, probes: runs not repeated).
+
 How Ys VI becomes an rd target (step + snapshot + search) — the sibling method (`../OpenSummoners/docs/findings/headless-devices.md`,
-`../openrecet/docs/findings/headless-savestates.md`) on a D3D9 engine. Plan: `docs/plans/rd-agent-play.md`.
+`../openrecet/docs/findings/headless-savestates.md`) on a D3D9 engine.
 
 ## 1. Host properties in retail state (found 2026-11-18)
 
@@ -11,7 +13,7 @@ dwords, 29 already masked, the rest three host properties:
 
 | retail | what | was | fix (rhost) |
 |---|---|---|---|
-| `0x5e6c1c` .. `0x5e6be6` | CPUID results of `0x4ece20` (leaves 0, 1, 2, 0x80000000..6 via `0x4ed790` / `0x4ecea0` / `0x4ed520`): max leaf, brand string, cache words; leaf 1 EBX = the APIC id of the core the thread is on | 13 → 16 (a BIOS / microcode update of the box) | the helper's `mov eax,[ebp+0Ch]; cpuid` → a register-only table lookup on the stub page (`rh_cpuid_ref.h`: the box's Ryzen 9 5900X, measured by `--d3d-probe`); misses run the real cpuid, counted |
+| `0x5e6be6` .. `0x5e6c1c` | CPUID results of `0x4ece20` (leaves 0, 1, 2, 0x80000000..6 via `0x4ed790` / `0x4ecea0` / `0x4ed520`): max leaf, brand string, cache words; leaf 1 EBX = the APIC id of the core the thread is on | 13 → 16 (a BIOS / microcode update of the box) | the helper's `mov eax,[ebp+0Ch]; cpuid` → a register-only table lookup on the stub page (`rh_cpuid_ref.h`: the box's Ryzen 9 5900X, measured by `--d3d-probe`); misses run the real cpuid, counted |
 | `0x5e7084` .. `0x5e7090` | the CRT's `EncodePointer`ed `FlsAlloc` / `FlsGetValue` / `FlsSetValue` / `FlsFree` (fetched by `GetProcAddress`) | kernel32 moves at every reboot: the corpus was blessed within one boot | every by-name `GetProcAddress` returns a `jmp [slot]` thunk on the fixed stub page (also Ogg Vorbis' 20 `wu_ov_*` entries, `IsProcessorFeaturePresent`) |
 | `0x56c514` | the CRT's TLS index (`TlsAlloc`) | 14 → 15 (one more slot taken by a DLL) | masked (`volatile.dx9.txt`): an OS handle |
 
