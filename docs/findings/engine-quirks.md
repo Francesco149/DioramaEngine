@@ -1074,3 +1074,9 @@ The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: 
 
 `GoBoss7`'s set-up (`0x4a7940`), sword not 5 and no time attack: each of the 35 parts gets +0xF4 .. +0x100 = 1.0 (`0x4a8039`), then the boss's 15 dwords of stats are copied to +0xD4 .. +0x10F (`0x4a8064`), over them:
 what stays is the boss's own +0xF4 .. +0x100, 0. In the time attack the copy comes first and the table `0x559b70` stands. No time-attack play shows it: altered calls did (`0x5c570c` 1 > 0).
+
+## 113. A crash never writes its own minidump: the file's name goes to `printf`
+
+The translator of structured exceptions (Ys VI `0x4074a0`, Felghana `0x408800`; without Steam) prints `_%8d_crash_%d_%d_%d_%02d%02d%02d.mdmp` where it means to put it over the module path's `.exe`: the call at
+`0x40757d` / `0x4088dd` goes to `printf` (`0x4f8675` / `0x5303f8`), with the destination as its format. `CreateFileA` then gets the running exe's own path (write, no sharing, `CREATE_ALWAYS`), Windows refuses, "CreateFile
+failed" goes to a stdout a windowed program does not have. Read only. The game ends silently, `WinMain` returns -1.

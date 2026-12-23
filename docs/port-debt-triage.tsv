@@ -96,3 +96,4 @@ rs-filter-range	0x4e1880	c	ini TextureFilter ≥ 9 (hand-edited; the config tool
 rs-lights-range	0x4dae80	c	a light count past the block: never
 subst-lone-lead	0x447270	c	a text ending in a lone SJIS lead byte: not in the game's data
 new-handler	0x4cfc00	b	plain build (rhost: gsystem port, hooked)
+se-translator-ysf	0x4089f0	c	Felghana: WinMain's catch (...): only after an access violation / hardware exception (a crash)

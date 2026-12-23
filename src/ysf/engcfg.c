@@ -13,6 +13,7 @@
 #include "rcursor.h"
 #include "rdevice.h"
 #include "rscene.h"
+#include "rterror.h"
 #include "ysf/audio.h"
 #include "ysf/bootwin.h"
 #include "ysf/cache.h"
@@ -252,8 +253,10 @@ static void cloud_sync(void *const *cloud, int has, int get, const char *name)
  * UserProfileHere); the ini's engine part (IniVersion 0x103); another "Falcom" window: brought up, E_FAIL; the mutex; the command line,
  * the pools, the IME off, the clouds' inis; the window, the engine, a black frame; the game's keys, the tables, the cursor, the fade.
  * The tables' strtok leaves an address of its own frame behind: esp gives it retail's (0x407f88: ((esp - 4) & ~7) - 0x2C0) */
+static void unw_ini(void *f) { gini_free(f); }     /* its unwind map: 0x54e910 common.ini, 0x54e91d the game's */
 int32_t yapp_init(char *err, uint32_t esp)
 {
+    rt_unwind u;
     char path[264];
     K.co_init(NULL);
     K.platform();
@@ -264,6 +267,7 @@ int32_t yapp_init(char *err, uint32_t esp)
     strcpy((char *)mbcs_rchr((const unsigned char *)path, '\\') + 1, "common.ini");
     cini f;
     gini_init(&f, path);
+    rt_unwind_push(&u, unw_ini, &f);                                               /* state 0, 0x407b83 */
     gini_load(&f);
     gini_get_str(&f, "BaseDir", A.basedir, 0x104, 0);
     int32_t v = 0;
@@ -278,12 +282,14 @@ int32_t yapp_init(char *err, uint32_t esp)
         gini_save(&f);
     } else *A.here = v != 0;
     if (A.basedir[0]) K.cwd(A.basedir);
+    rt_unwind_pop(&u);
     gini_free(&f);
 
     char prof[260];
     yini_path(prof);
     cini y;
     gini_init(&y, prof);
+    rt_unwind_push(&u, unw_ini, &y);                                               /* state 1, 0x407d25 */
     gini_load(&y);
     int32_t ver = 0;
     gini_get_int(&y, "IniVersion", &ver);
@@ -291,6 +297,7 @@ int32_t yapp_init(char *err, uint32_t esp)
     HWND other = K.find("Falcom", NULL);
     if (other) {
         if (K.iconic(other)) K.show(other, SW_RESTORE);
+        rt_unwind_pop(&u);
         gini_free(&y);
         return E_FAIL_;
     }
@@ -299,6 +306,7 @@ int32_t yapp_init(char *err, uint32_t esp)
     if (gini_get_int(&y, "Don'tUseMutex", &v) < 0 || !(uint8_t)v) {
         *A.mutex = K.mutex_new(NULL, TRUE, "MutexYsFGame");
         if (!*A.mutex || K.last_error() == ERROR_ALREADY_EXISTS) {
+            rt_unwind_pop(&u);
             gini_free(&y);
             return E_FAIL_;
         }
@@ -327,6 +335,7 @@ int32_t yapp_init(char *err, uint32_t esp)
             flash_layout(A.flash);
         }
     }
+    rt_unwind_pop(&u);
     gini_free(&y);
     return r;
 }

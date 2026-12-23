@@ -441,8 +441,19 @@ static const yname NAMES[] = {
 };
 static const int NAMES_N = (int)(sizeof NAMES / sizeof *NAMES) - 1;
 #include "port_iat.inc"       /* WINAPI imports behind cdecl members */
+/* app_main's catch (rterror.h RT_TRY): its registration where retail's own lies, [ebp - 0xc] of 0x4086c0, and what a throw from below leaves
+ * behind (calls in flight, the hook stack's top, the gates' side stack) put back */
+static void **rt_slot(void)
+{
+    if (g_yamain_esp < RETAIL_STACK_LO || g_yamain_esp >= RETAIL_STACK_HI) rh_fatal("rt catch: app_main entered at esp %08x, not on retail's stack", g_yamain_esp);
+    return (void **)(uintptr_t)(g_yamain_esp - 0x10u);
+}
+static void rt_save(uint32_t *s) { s[0] = (uint32_t)g_hd[0]; s[1] = ysf_hook_top; s[2] = ysf_hostn; }
+static void rt_restore(const uint32_t *s) { g_hd[0] = (int)s[0]; ysf_hook_top = s[1]; ysf_hostn = s[2]; }
+static void rt_caught(int k) { rh_log("rt catch: app_main caught a %s (frame %u)\n", k == 1 ? "RuntimeError" : "std::bad_alloc", g_frame); }
 static void bind_all(void)
 {
+    g_rt_catch_host = (rt_catch_host){ rt_slot, rt_save, rt_restore, (uint32_t *)(uintptr_t)0x57a474u, rt_caught };   /* __NLG_Destination + 4 */
 #include "port_binds.inc"
 }
 

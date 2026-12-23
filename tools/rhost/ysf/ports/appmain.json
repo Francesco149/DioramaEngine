@@ -1,0 +1,32 @@
+{
+ "title": "WinMain and app_main (app_main.cpp)",
+ "sources": ["ysf/appmain"],
+ "needs": ["rterror"],
+ "headers": ["rterror.h", "ysf/appmain.h"],
+ "functions": {
+  "yapp_main": {"va": "0x4086c0", "args": [], "nstk": 1, "ret": "eax", "no_shadow": "the whole run",
+   "call": "({ uint16_t cw; int32_t r = yapp_main((HINSTANCE)f->a[0], f->in.esp); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2);  Y_RET(int32_t, r); })"},
+  "yapp_winmain": {"va": "0x4089f0", "args": [], "nstk": 4, "pops": 16, "ret": "eax", "no_shadow": "the whole run",
+   "call": "({ uint16_t cw; int32_t r = yapp_winmain((HINSTANCE)f->a[0], f->in.esp); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2);  Y_RET(int32_t, r); })"},
+  "ycrash_dump": {"va": "0x408800", "args": ["s0", "s1"], "no_shadow": "writes a crash's dump"}
+ },
+ "binds": {
+  "g_yamain.hinst": "0x593484",
+  "g_yamain.in_pump": "0x5b67c7",
+  "g_yamain.quitting": "0x593375",
+  "g_yamain.steam_on": "0x5bdc90",
+  "g_yamain.steam_off": "0x5bdc92",
+  "g_yamain.steam_comment": "0x592764",
+  "g_yamain.steam_dump": "0x592768",
+  "g_yamain_calls.module": "iat:GetModuleFileNameA",
+  "g_yamain_calls.create": "iat:CreateFileA",
+  "g_yamain_calls.thread_id": "iat:GetCurrentThreadId",
+  "g_yamain_calls.process_id": "iat:GetCurrentProcessId",
+  "g_yamain_calls.dump": "iat:MiniDumpWriteDump",
+  "g_yamain_calls.close": "iat:CloseHandle",
+  "g_yamain_calls.process": "iat:GetCurrentProcess",
+  "g_yamain_calls.ws_set": "iat:SetProcessWorkingSetSize",
+  "g_yamain_calls.sleep": "iat:SleepEx",
+  "g_yamain_calls.debugger": "iat:IsDebuggerPresent"
+ }
+}
