@@ -197,6 +197,7 @@ void enemy_stats(gplayer *a, uint32_t rec, uint32_t level)
             break;
         case 76: case 77:
             s->def = f32((long double)s->def - 12.5);
+            s->unk_18[0] = 0xbf000000u;                               /* 0x414842 joins 75's store */
             break;
         case 78:
             s->def = f32((long double)s->def - 9.0);
