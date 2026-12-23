@@ -244,7 +244,7 @@ static uint32_t unit_byte(float x)
     return (uint32_t)b >> 15;
 }
 
-/* FUN_00416da0: two ARGB colours multiplied channel by channel; a channel strictly between 0 and 255
+/* FUN_00416da0 / YSF_004d7ee0 (b 0xFFD0D000): two ARGB colours multiplied channel by channel; a channel strictly between 0 and 255
  * ORs 0x7F into the next one up (quirk #22) */
 uint32_t rs_color_mul(uint32_t a, uint32_t b)
 {

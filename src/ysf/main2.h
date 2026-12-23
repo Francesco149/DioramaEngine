@@ -1,5 +1,5 @@
 /* ysf/main2.h — GoWndMain2, the camp menu (yoshi/go_wndmain2.cpp): its update, its end, the tab bar (Ys VI: gmisc.c, rmenu.c
- * rm_tabs, gdtor.c main2_dtor). Its input (0x4c3f80), its draw (0x4c48d0) and the pages are not ported. */
+ * rm_tabs, gdtor.c main2_dtor). Its draw: menu.h. Its input (0x4c3f80) is not ported. */
 #pragma once
 #include <stdint.h>
 #include "../gmisc.h"

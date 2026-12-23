@@ -8,6 +8,7 @@
 #include "rxform.h"
 #include "pstats.h"
 
+#ifndef DE_GAME_YSF
 static uint8_t s_sh[SH_SIZE] __attribute__((aligned(16)));
 uint8_t *g_sh = s_sh;
 /* PORT-DEBT(shop-grids, stub, 0x559960): the shop's counted grids' .data (0x559960..0x559ba0, beside the
@@ -23,12 +24,21 @@ sh_sword *g_sh_swords = s_swords;
  * port shows none) */
 static const char *const s_results[40] = { [0 ... 39] = "" };
 const char *const *g_sh_results = s_results;
+/* the list's rows, scroll marks, first row, entries, rows shown */
+enum { L_ROW = 0x6c0, L_UP = 0xc20, L_DOWN = 0xccc, L_NAME = 0xd78, L_TOP = 0x1328, L_N = 0x132c, L_SHOWN = 0x1330 };
+#define PRICE ps_item_price
+#else                                     /* Felghana: seven rows (Ys VI eight); the rest of the shop: ysf/shpdraw.c */
+#include "ysf/gstate.h"
+enum { L_ROW = 0x614, L_UP = 0xac8, L_DOWN = 0xb74, L_NAME = 0xc20, L_TOP = 0xf40, L_N = 0xf44, L_SHOWN = 0xf48 };
+#define PRICE yitem_price
+#endif
 
 static void draw(void *o, uint32_t off) { rs_channel_draw((rchannel *)((uint8_t *)o + off)); }
 static int shown(void *o, uint32_t off) { return (((rchannel *)((uint8_t *)o + off))->diffuse & 0xff000000u) != 0; }
 static int32_t i32(const void *o, uint32_t off) { return *(const int32_t *)((const uint8_t *)o + off); }
 static rchannel *ch(void *o, uint32_t off) { return (rchannel *)((uint8_t *)o + off); }
 
+#ifndef DE_GAME_YSF
 /* a counted grid of what the player holds: the frame +8; per slot (cells from +0x160) the cell unless
  * the slot is empty, its count in the system font at the cell's 32×32 bottom-right (red 0, none below
  * 0); the cursor +0xB4 in state 1 */
@@ -55,7 +65,8 @@ void sh_cgrid12(void *p) { held_grid(p, g_sh_held12, 12); }
 /* FUN_00423b70 (thiscall): the Catastrophe-mode 4-slot grid */
 void sh_cgrid4(void *p) { held_grid(p, g_sh_held4, 4); }
 
-/* FUN_00421ef0 (thiscall): the item list — the scroll marks +0xC20 / +0xCCC when entries lie above /
+#endif
+/* FUN_00421ef0 / YSF_004d9ef0 (thiscall): the item list — the scroll marks +0xC20 / +0xCCC when entries lie above /
  * below; per shown row (+0x6C0, its back +0x160) the entry's name as the text of the channel +0xD78
  * (placed at the row's (38, 10), in the back's colour), the price right-aligned in the row tinted
  * 0xFFD0D000 and a system-font "G", "---Sold Out---" in the row's red for an entry without stock; the
@@ -64,29 +75,30 @@ void sh_list(void *p)
 {
     char buf[32];
     float sz[2];
-    if (i32(p, 0x1328) > 0) draw(p, 0xc20);
-    if (i32(p, 0x1330) + i32(p, 0x1328) < i32(p, 0x132c)) draw(p, 0xccc);
-    rchannel *name = ch(p, 0xd78);
+    if (i32(p, L_TOP) > 0) draw(p, L_UP);
+    if (i32(p, L_SHOWN) + i32(p, L_TOP) < i32(p, L_N)) draw(p, L_DOWN);
+    rchannel *name = ch(p, L_NAME);
     const sh_entry *ent = (const sh_entry *)((const uint8_t *)p + 0xe28);
-    for (int32_t i = 0; i < i32(p, 0x1330); i++) {
-        rchannel *row = ch(p, 0x6c0 + 0xac * (uint32_t)i), *back = ch(p, 0x160 + 0xac * (uint32_t)i);
+    for (int32_t i = 0; i < i32(p, L_SHOWN); i++) {
+        rchannel *row = ch(p, L_ROW + 0xac * (uint32_t)i), *back = ch(p, 0x160 + 0xac * (uint32_t)i);
         rs_channel_draw(row);
         rs_channel_draw(back);
         rs_channel_rect(name, row->x + 38.0, row->y + 10.0, 32.0f, 32.0f, 2, 0);
-        rs_channel_text(name, ent[i32(p, 0x1328) + i].name, back->diffuse);
+        rs_channel_text(name, ent[i32(p, L_TOP) + i].name, back->diffuse);
         rs_channel_draw(name);
-        snprintf(buf, sizeof buf, "%d", ps_item_price(ent[i32(p, 0x1328) + i].id));
+        snprintf(buf, sizeof buf, "%d", PRICE(ent[i32(p, L_TOP) + i].id));
         rf_measure(buf, g_rm_font, sz);
         uint32_t tint = rs_color_mul(back->diffuse, 0xffd0d000u);
         rf_draw(buf, 2, 0, ((row->w + row->x) - sz[0]) - 14.0, ((row->y + row->h) - sz[1]) - 2.0, tint, g_rm_font, NULL, 1, 1.0f);
         rf_sys_draw("G", 2, 0, (row->w + row->x) - 14.0, (row->y + row->h) - 15.0, back->diffuse, NULL);
-        if (ent[i32(p, 0x1328) + i].stock == 0)
+        if (ent[i32(p, L_TOP) + i].stock == 0)
             rf_draw("---Sold Out---", 2, 0, row->x + 64.0, row->y + 18.0, row->diffuse & 0xffff0000u, g_rm_font, NULL, 1, 1.0f);
     }
     if (i32(p, 0) == 1) draw(p, 8);
     if (shown(p, 0xb4)) draw(p, 0xb4);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004243f0 (thiscall): +0xB4, +8, three channels from +0x20C, +0x410 when shown, +0x160 when +4 is set */
 void sh_panel(void *p)
 {
@@ -102,7 +114,8 @@ void sh_panel2(void *p) { rm_panel_2rows(p); }
 /* FUN_0040d570 (thiscall): byte-identical to the menus' two-row panel 0x40ee70 */
 void sh_upanel(void *p) { rm_panel_2rows(p); }
 
-/* FUN_00420da0 (thiscall): the quantity box, when +8 is shown — +8, +0x2B8, +0x364; when the box +0x160
+#endif
+/* FUN_00420da0 / YSF_004db6b0 (thiscall): the quantity box, when +8 is shown — +8, +0x2B8, +0x364; when the box +0x160
  * is shown: it, +0x20C, the quantity left of it, the total (the item's price × the quantity) and a
  * system-font "G" 123 to its right, "(1-N)" centred 66 to its left; then +0xB4 */
 void sh_qty(void *p)
@@ -120,7 +133,7 @@ void sh_qty(void *p)
         snprintf(buf, sizeof buf, "%d", i32(p, 0x414));
         rf_measure(buf, g_rm_font, sz);
         rf_draw(buf, 2, 0, (c->x - sz[0]) - 12.0, c->y + 2.0, c->diffuse, g_rm_font, NULL, 1, 1.0f);
-        int32_t price = ps_item_price(i32(p, 0x410));
+        int32_t price = PRICE(i32(p, 0x410));
         snprintf(buf, sizeof buf, "%d", (int32_t)((uint32_t)price * (uint32_t)i32(p, 0x414)));
         rf_measure(buf, g_rm_font, sz);
         rf_draw(buf, 2, 0, (c->x - sz[0]) + 123.0, c->y + 2.0, c->diffuse, g_rm_font, NULL, 1, 1.0f);
@@ -132,6 +145,7 @@ void sh_qty(void *p)
     draw(p, 0xb4);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0040e9b0 (thiscall): the upgrade list — the highlight +0x6C0 in the selected sword's (+0) row
  * colour; per listed sword (rows from +8, a second channel 0x204 on) "Lv.NN" / "Lv.Max", "STR+NNN" and,
  * below the top level, the next level's cost with "Next" tinted 0xFF00D0D0; +0x410 in state 2, +0x568,
@@ -295,3 +309,4 @@ void sh_icon_reset(void *p)
     rs_channel_colors(b, 0xffffffu, 0);
     memset(o + 0xa68, 0, 4);
 }
+#endif
