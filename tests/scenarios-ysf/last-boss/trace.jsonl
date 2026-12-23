@@ -1,5 +1,5 @@
 {"meta": {"edition": "ysf"}}
-# The last fight and what follows: the developers' event menu (tools/rhost/evmenu.py) > Main 6 > Last Boss - Galbalan. His HP poked to 0
+# The last fight and what follows: the developers' event menu (tools/drive/evmenu.py) > Main 6 > Last Boss - Galbalan. His HP poked to 0
 # at f1800 (0x20017f88), Adol's HP / DEF held up while he lives; after the scene, the walk down the stairs (f4400), the platform, the
 # island's destruction and Redmont again.
 {"frame": 0, "keys": []}

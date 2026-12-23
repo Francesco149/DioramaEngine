@@ -122,7 +122,7 @@ def trace(ed, idx, after, pokes=(), pause=None, holds=(), posts=()):
         g, name = p.split(":")
         ev.append((int(g), {"frame": int(g), "post": name}))
     ev.sort(key=lambda x: x[0])
-    head = ['{"meta": {"edition": "%s"}}' % ed, f"# tools/rhost/evmenu.py: the developers' event menu, row {'-'.join(map(str, idx))} (picked by f{picked})"]
+    head = ['{"meta": {"edition": "%s"}}' % ed, f"# tools/drive/evmenu.py: the developers' event menu, row {'-'.join(map(str, idx))} (picked by f{picked})"]
     return "\n".join(head + [json.dumps(e) for _, e in ev]) + "\n", picked
 
 

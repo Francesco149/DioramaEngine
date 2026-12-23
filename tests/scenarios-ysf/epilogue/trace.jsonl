@@ -1,5 +1,5 @@
 {"meta": {"edition": "ysf"}}
-# The end of the game, on Normal: the developers' event menu (poke 5c5640, tools/rhost/evmenu.py) > Epilogue > The true parting > Parting
+# The end of the game, on Normal: the developers' event menu (poke 5c5640, tools/drive/evmenu.py) > Epilogue > The true parting > Parting
 # as-is (f1346): the harbour, the credits (the movie im03a.dt, black headless), "Thank you for playing!", Z at f13000, the title, and the
 # window closed there (f14800): the ini is written with GameClearFlag. epilogue-cleared starts from it.
 {"frame": 0, "keys": []}
