@@ -375,7 +375,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x422730` | `sub_422730` | 2252 | game | `save`: `ymap_load` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x423030` | `scene_file_load_423030` | 518 | game | `scene`: `yscene_load` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423240` | `sub_423240` | 436 | game | `scene`: `ybgm_play` | src/ysf/scene.c, src/ysf/scene.h |
-| `0x423400` | `sub_423400` | 109 | game | `scene`: `yvoice_say` | src/ysf/scene.c, src/ysf/scene.h |
+| `0x423400` | `sub_423400` | 109 | game | `scene`: `yvoice_say` | src/ysf/boss7.c, src/ysf/scene.c, src/ysf/scene.h |
 | `0x423470` | `bgm_stop_423470` | 25 | game | `scene`: `ybgm_stop` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423490` | `scene_chain_423490` | 192 | game | `scene`: `yscene_chain` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423550` | `sub_423550` | 1257 | game | `scene`: `ymap_objs` | src/ysf/scene.c, src/ysf/scene.h |

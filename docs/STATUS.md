@@ -19,20 +19,20 @@ become the corpus the hybrid (and later the standalone) is gated on.
   144/144 PASS on the farm, proof PROVEN (2026-12-23, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  78 plays, standalone too (91ff0d3). Story at leg-35 (boss 10 of 15, before Zirduros). Porting notes: `plans/ysf-porting.md` §7.
+  78 plays, standalone too (91ff0d3). Story at leg-37 (boss 11 of 15, before the clock tower). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
 ## Open: Felghana
 1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
    (record both on the day, `plans/standalone.md`). Open: a run on real Windows, a real pad, `config_dx9.exe`.
-2. Story after leg-35 to the ending (`game-ysf/README.md` §Handover).
+2. Story after leg-37 to the ending (`game-ysf/README.md` §Handover).
 3. Unproven: 369,491 function bytes never entered by 53 plays, 224,153 left after altered calls (`game-ysf/unrun.md`). Being looked for: ported functions nobody calls
    (the function keys were such a case, 3463399). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked
-1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,506 of 31,380 never run, 1,254 compared by altered calls, 638 read, **697 open** (9 KB). Next: two plays (mouse; lightning on bosses 1, 2, 5: §Third part);
+1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,506 of 31,380 never run, 1,254 compared by altered calls, 607 read, **693 open** (9 KB);
    `perturb.py --open` on more plays; `nightmare-leg-17a` died in `rs_flush`. Never-run functions: 114 (14.1 KB), none open
    (`findings/unreached.md`; `tools/formats/reach.py --check`).
 2. Box flakes, cause unknown: two on 2026-11-29 under load (standalone menus-wide state; hybrid leg-06-quatera d3d, perhaps since fixed); box RAM clean since
