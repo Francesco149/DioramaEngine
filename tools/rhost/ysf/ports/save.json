@@ -3,6 +3,7 @@
  "sources": ["gload"],
  "headers": ["gload.h", "ysf/ysave.h"],
  "functions": {
+  "ysv_ok": {"va": "0x4213d0", "args": []},
   "ysv_delete": {"va": "0x4212d0", "args": ["ecx"]},
   "ysv_load": {"va": "0x4213e0", "args": ["ecx"]},
   "ysv_info": {"va": "0x4218c0", "args": ["s0", "s1"]},

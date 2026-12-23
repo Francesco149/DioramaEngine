@@ -39,6 +39,9 @@
 ysave_refs g_ysave;
 ysave_calls g_ysave_calls;
 
+/* YSF_004213d0: the dialog's OK does nothing */
+void ysv_ok(void) {}
+
 /* YSF_00420b40 (ECX buffer, EAX count, stack): n 24-byte vertices into the ring, 0: no lock */
 uint8_t vb24_put(d3dvbuf *vb, uint32_t n, const void *v, uint32_t *start)
 {

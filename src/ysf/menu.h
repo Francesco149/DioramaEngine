@@ -129,6 +129,20 @@ void ym_book_reset(void);                 /* YSF_004d5490 */
 
 void ym_sides(void *p, uint32_t l, uint32_t r, uint32_t tex);
 void ym_items_new(void);                  /* YSF_004c7590 */
+void ym_equip_new(void);                  /* YSF_004c59e0 */
+void ym_info_new(void);                   /* YSF_004cb1d0 */
+void ym_saves_new(void);                  /* YSF_004cd580 */
+void ym_ask_a_new(void);                  /* YSF_004cf300 */
+void ym_ask_b_new(void);                  /* YSF_004cfbe0 */
+void ym_ask_c_new(void);                  /* YSF_004cead0 */
+void ym_extra_new(void);                  /* YSF_004d2e60 */
+void ym_extra2_new(void);                 /* YSF_004d3500 */
+void ym_help_new(void);                   /* YSF_004d73f0 */
+void ysh_cmd_new(void);                   /* YSF_004d90b0 */
+void ysh_list_new(void);                  /* YSF_004d9960 */
+void ysh_qty_new(void);                   /* YSF_004da9d0 */
+void ysh_ask_new(void);                   /* YSF_004dcb30 */
+void ysh_up_new(void);                    /* YSF_004db900 */
 void ym_flags_new(void);                  /* YSF_004c88f0 */
 void ym_picker_new(void *p);              /* YSF_004d0460 (EDI) */
 void ym_config_new(void);                 /* YSF_004d11b0 */

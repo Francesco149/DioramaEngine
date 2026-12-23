@@ -1426,7 +1426,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4bb5b0` | `TrivialStub_4BB5B0` | 1 | game | `store_stub` | src/gwnddemo.c, src/gwnddemo.h |
 | `0x4bef20` | `sub_4BEF20` | 162 | game |  | src/gteardown.c, src/gteardown.h |
 | `0x4bfc80` | `sub_4BFC80` | 363 | game | `platform_ach_get` | src/gplatform.c, src/gplatform.h |
-| `0x4bff70` | `sub_4BFF70` | 94 | game |  | src/gteardown.c, src/gteardown.h |
+| `0x4bff70` | `sub_4BFF70` | 94 | game |  | src/gteardown.c, src/gteardown.h, src/ysf/statics.c |
 | `0x4c0150` | `sub_4C0150` | 55 | game | `achv_rank` | src/gscr_sys.c, src/gscr_sys.h |
 | `0x4c01c0` | `sub_4C01C0` | 82 | game | `ach_hp` | src/gscr_env.c, src/gscr_env.h |
 | `0x4c0220` | `sub_4C0220` | 36 | game | `achv_0` | src/gscr_sys.c, src/gscr_sys.h |
@@ -2409,7 +2409,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x529c10` | `rdata_ref_00529c10` | 10 | game |  | src/gminit.c |
 | `0x529c20` | `rdata_ref_00529c20` | 12 | game |  | src/gminit.c |
 | `0x529c30` | `rdata_ref_00529c30` | 22 | game | `vfs_static_init` | src/gminit.c, src/gminit.h |
-| `0x529c50` | `rdata_ref_00529c50` | 33 | game |  | src/gminit.c, src/gminit.h |
+| `0x529c50` | `rdata_ref_00529c50` | 33 | game |  | src/gminit.c, src/gminit.h, src/ysf/statics.c |
 | `0x529c80` | `rdata_ref_00529c80` | 110 | game |  | src/gminit.c, src/gminit.h |
 | `0x529cf0` | `rdata_ref_00529cf0` | 110 | game |  | src/gminit.c, src/gminit.h |
 | `0x529d60` | `rdata_ref_00529d60` | 22 | game | `thread_static_init` | src/gminit.c, src/gminit.h |
@@ -2471,7 +2471,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x52a7b0` | `DeallocInstance_52A7B0` | 61 | game |  | src/gteardown.c, src/gteardown.h |
 | `0x52a7f0` | `DeallocInstance_52A7F0` | 61 | game |  | src/gteardown.c, src/gteardown.h |
 | `0x52a830` | `TC2_52A830` | 10 | game |  | src/gminit.c, src/gminit.h, src/gteardown.c, src/gteardown.h |
-| `0x52a840` | `ShutdownGlobalLock_52A840` | 42 | game |  | src/gteardown.c, src/gteardown.h |
+| `0x52a840` | `ShutdownGlobalLock_52A840` | 42 | game |  | src/gteardown.c, src/gteardown.h, src/ysf/statics.c |
 | `0x52a870` | `TC2_52A870` | 10 | game |  | src/gminit.c, src/gminit.h, src/gteardown.c, src/gteardown.h |
 | `0x52a880` | `TC2_52A880` | 10 | game |  | src/gteardown.c, src/gteardown.h |
 | `0x52a890` | `TC2_52A890` | 10 | game |  | src/gteardown.c, src/gteardown.h |

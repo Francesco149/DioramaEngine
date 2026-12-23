@@ -288,12 +288,37 @@ def cites():
     return _cites
 
 
+_starts = None
+def init_starts():
+    """entries IDA made no function of: the C++ initializers (.rdata 0x5513f4 .. 0x551534), what they register at exit or jump to, and those callbacks' own jumps"""
+    global _starts
+    if _starts is None:
+        _starts, todo = set(), [struct.unpack("<I", peek("ysf", va, 4))[0] for va in range(0x5513f4, 0x551538, 4)]
+        while todo:
+            va = todo.pop()
+            if va in _starts:
+                continue
+            _starts.add(va)
+            b = peek("ysf", va, 80)
+            if b[0] == 0xE9:
+                todo.append(va + 5 + struct.unpack("<i", b[1:5])[0])
+            for k in range(75):          # push imm32 of a teardown, _atexit's argument
+                if b[k] == 0x68 and 0x5502B0 <= struct.unpack("<I", b[k + 1:k + 5])[0] < 0x550740:
+                    todo.append(struct.unpack("<I", b[k + 1:k + 5])[0])
+                    break
+    return _starts
+
+
 def check_fn(f, m, facts, err, note):
     t = facts.get(f.va)
     say = lambda s: err(f"{m.name}: {f.name} 0x{f.va:x}: {s}")
     if not any(f"YSF_{f.va:08x}" in text for text in cites()):
         say(f"src/ does not cite YSF_{f.va:08x} (in the function's leading comment, beside its FUN_…: the ledger counts it from there)")
     if f.cfn == "rep_msvccrt" or f.name.startswith("yach_"):   # the C runtime: the bodies equal Ys VI's (tools/xgame/crtmap.py); the achievements: back at once
+        return
+    if not t and f.va in init_starts():
+        return
+    if not t and f.va == 0x4213D0:   # `ret`: a callback only pointed to
         return
     if not t:
         return say(f"no function starts there (inside 0x{inside(facts, f.va) or 0:x})")

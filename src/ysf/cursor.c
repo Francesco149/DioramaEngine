@@ -31,6 +31,25 @@ void ycursor_limits(rcursor *o)
     o->hi[1] = f32(((long double)o->clip[3] + o->clip[1]) / o->scale[1]);
 }
 
+/* YSF_00419400 (the object folded in; Ys VI: rcursor.c cursor_ctor): the static constructor; the scale is still 0: the limits are infinite */
+rcursor *ycursor_ctor(rcursor *o)
+{
+    const ginput *in = &g_rcursor.in_slots[*g_rcursor.in_idx];
+    o->alpha2 = o->alpha = o->angle = o->angle_scr = o->spin = 0.0f;
+    o->rect[2] = o->rect[3] = 40.0f;
+    o->idle = o->aim_t = 0;
+    o->moved = o->shown = o->aim = 0;
+    o->clip[0] = o->clip[1] = -48.0f;
+    o->clip[2] = 736.0f;
+    o->clip[3] = 576.0f;
+    ycursor_limits(o);
+    o->m[0] = f32((long double)in->cur_x);
+    o->m[1] = f32((long double)in->cur_y);
+    cursor_place(o);
+    o->menu = 0;
+    return o;
+}
+
 /* YSF_0041a0c0: atan2 as a float */
 float yatan2(float y, float x) { return f32(crt_atan2(y, x)); }
 

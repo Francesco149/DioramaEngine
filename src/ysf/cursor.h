@@ -14,5 +14,6 @@ extern ycursor_calls g_ycursor_calls;
 
 void ycursor_turn(rcursor *o, float yaw);                   /* YSF_00419c90 */
 void ycursor_limits(rcursor *o);                            /* YSF_00419d80 */
+rcursor *ycursor_ctor(rcursor *o);                          /* YSF_00419400 */
 float yatan2(float y, float x);                             /* YSF_0041a0c0 */
 void yflash_colors(uint32_t a, uint32_t b);                 /* YSF_0041a0e0 */

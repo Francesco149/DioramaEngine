@@ -87,5 +87,6 @@ typedef struct ygl_calls {
     void (*demo_start)(gwnddemo *w, const char *dir, int32_t k);       /* 0x422aab .. 0x422c03 -> 0x4c0f60 */
 } ygl_calls;
 extern ygl_calls g_ygl_calls;
+void ysv_ok(void);                                                      /* YSF_004213d0: `ret` */
 int32_t ygload(void);                                                  /* YSF_004220d0 */
 int32_t ymap_load(void);                                               /* YSF_00422730 */

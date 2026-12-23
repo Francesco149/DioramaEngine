@@ -7,6 +7,7 @@
   "cursor_update": {"va": "0x4194c0", "args": [], "call": "cursor_update((rcursor *)0x5c2260)"},
   "ycursor_turn": {"va": "0x419c90", "args": [], "nstk": 1, "pops": 4, "call": "ycursor_turn((rcursor *)0x5c2260, Y_ARG(float, &f->a[0]))"},
   "cursor_scale": {"va": "0x419d20", "args": [], "call": "cursor_scale((rcursor *)0x5c2260, *(HWND *)0x593488)"},
+  "ycursor_ctor": {"va": "0x419400", "args": [], "call": "ycursor_ctor((rcursor *)0x5c2260)"},
   "ycursor_limits": {"va": "0x419d80", "args": [], "call": "ycursor_limits((rcursor *)0x5c2260)"},
   "cursor_place": {"va": "0x419de0", "args": [], "call": "cursor_place((rcursor *)0x5c2260)"},
   "cursor_draw": {"va": "0x419ee0", "args": ["s0", "s1"]},

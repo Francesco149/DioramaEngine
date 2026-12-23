@@ -695,3 +695,47 @@ void ym_book_new(void)
     for (uint32_t i = 0; i < 8; i++) p[0x978 + 0x200 * i] = 0;
     for (uint32_t i = 0; i < 12; i++) p[0x1978 + 0x100 * i] = 0;
 }
+
+/* the pages Ys VI's kin leave to the CRT's initializers alone (entered by their tail jumps; no IDA function) */
+/* YSF_004c59e0 */
+void ym_equip_new(void) { chans(G.equip, 0x10, 70); zero(G.equip, 4, 1); }
+/* YSF_004cb1d0: the texts' first bytes too */
+void ym_info_new(void)
+{
+    chans(G.info, 0, 4);
+    chans(G.info, 0xb70, 1);
+    chans(G.info, 0xc24, 1);
+    zero(G.info, 0xc1c, 2);
+    zero(G.info, 0xcd0, 2);
+    for (uint32_t t = 0x5f0; t <= 0x8b0; t += 0x2c0) G.info[t] = G.info[t + 0x80] = G.info[t + 0xa0] = G.info[t + 0xc0] = 0;
+}
+/* YSF_004cd580 */
+void ym_saves_new(void) { chans(G.saves, 4, 18); }
+/* YSF_004cf300 */
+void ym_ask_a_new(void) { chans(G.ask_a, 0x10, 5); }
+/* YSF_004cfbe0 */
+void ym_ask_b_new(void) { chans(G.ask_b, 0x10, 5); }
+/* YSF_004cead0 */
+void ym_ask_c_new(void) { chans(G.ask_c, 0x10, 4); }
+/* YSF_004d2e60 */
+void ym_extra_new(void) { chans(G.extra, 0xc, 4); zero(G.extra, 4, 1); }
+/* YSF_004d3500 */
+void ym_extra2_new(void) { chans(G.extra2, 8, 4); *(uint32_t *)(void *)(G.extra2 + 4) = 1; }
+/* YSF_004d73f0 */
+void ym_help_new(void)
+{
+    chans(G.help, 4, 27);
+    zero(G.help - 4, 0, 2);
+    zero(G.help, 0x1228, 1);
+    zero(G.help, 0x1230, 1);
+}
+/* YSF_004d90b0: the shop's commands (from here on the shop's pages) */
+void ysh_cmd_new(void) { chans(G.sh_cmd, 4, 6); }
+/* YSF_004d9960 */
+void ysh_list_new(void) { chans(G.sh_list, 8, 21); }
+/* YSF_004da9d0 */
+void ysh_qty_new(void) { chans(G.sh_qty, 8, 6); }
+/* YSF_004dcb30 */
+void ysh_ask_new(void) { chans(G.sh_ask, 0x10, 4); }
+/* YSF_004db900 */
+void ysh_up_new(void) { chans(G.sh_up, 0x10, 43); zero(G.sh_up, 4, 1); }

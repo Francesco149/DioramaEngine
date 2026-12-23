@@ -10,6 +10,7 @@ static inline rchannel *CH(void *o, uint32_t off) { return (rchannel *)((uint8_t
 static inline uint32_t *U32(void *o, uint32_t off) { return (uint32_t *)((uint8_t *)o + off); }
 static inline void RUN(void *o, uint32_t off, int32_t n) { for (int32_t i = 0; i < n; i++) rs_channel_reset(CH(o, off + 0xacu * (uint32_t)i)); }
 
+#ifndef DE_GAME_YSF
 /* ---- port defaults */
 /* PORT-DEBT(gminit-calls, stub, 0x4eddd0): the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's
  * destructor (0x4d6480) are not ported; the port's EAXListener vtable is a placeholder (retail .rdata 0x538c78) */
@@ -557,7 +558,8 @@ gminit2_calls g_gminit2_calls = { atexit, port_new, port_vec_ctor, no_init_cs };
 
 /* ---- the element constructors */
 
-/* FUN_004010a0 (thiscall): ArchiveFile's — +0 = −1, +4..+0x18 = 0, the byte +0x1C = 0 */
+#endif
+/* FUN_004010a0 / YSF_00401180 (thiscall): ArchiveFile's — +0 = −1, +4..+0x18 = 0, the byte +0x1C = 0 */
 void *ani_file_ctor(void *p)
 {
     *U32(p, 0x0) = 0xffffffffu;
@@ -566,6 +568,7 @@ void *ani_file_ctor(void *p)
     return p;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00432cd0 (thiscall): a hit-record pool's — +0..+0x14 = 0, +0x1C = 16, +0x20 = 0 (+0x18 left) */
 void *hit_pool_ctor(void *p)
 {
@@ -770,3 +773,4 @@ int gi_trilists(void)
 void gi_rng(void) { crandom_init(R2->rng, R2->rng_seed); }
 #undef K2
 #undef R2
+#endif
