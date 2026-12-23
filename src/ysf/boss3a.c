@@ -1261,22 +1261,21 @@ static void act2_next(yboss3 *o)
     o->unk_400 = 0.0f;
     o->q[1].r = 0.0f;
     if (-10000.0f < pos2(o)[0]) o->n = 0;
-    const float d = dist2(pos2(o));
     switch (was) {
     case 2:
-        if (rnd(100) < 40 && d < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
+        if (rnd(100) < 40 && dist2(pos2(o)) < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
         else o->act2 = rnd(100) >= 70 || FOES >= 6 || o->act2_was == 0 ? 3 : 1;
         break;
     case 3:
-        if (rnd(100) < 40 && d < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
+        if (rnd(100) < 40 && dist2(pos2(o)) < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
         else o->act2 = rnd(100) < 50 && FOES < 6 ? 1 : 6;
         break;
     case 1:
     case 4:
     case 5:
-        if (rnd(100) < 35 && d < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
+        if (rnd(100) < 35 && dist2(pos2(o)) < 64.0f) o->act2 = yboss3_ahead(o) ? 4 : 5;
         else if (FOES < 6 && (rnd(100) < 10 || (o->act != 1 && rnd(100) < 50))) o->act2 = 1;
-        else o->act2 = rnd(100) < 10 && d > 64.0f ? 3 : 6;
+        else o->act2 = rnd(100) < 10 && dist2(pos2(o)) > 64.0f ? 3 : 6;
         break;
     case 6:
     case 8:
@@ -1331,7 +1330,7 @@ static void act_next(yboss3 *o)
     halt(o);
     o->step = 0;
     o->t = 0.0f;
-    const float d = dist2(pos1(o));
+    float d;
     int32_t r;
     switch (was) {
     case 0: o->t = 300.0f; break;
@@ -1343,17 +1342,20 @@ static void act_next(yboss3 *o)
     case 16: o->act = 26; break;
     case 17:
         r = rnd(200);
+        d = dist2(pos1(o));
         if (d < 16.0f) o->act = r < 50 ? 20 : r < 150 ? 23 : 19;
         else o->act = r < 100 ? 19 : r < 180 ? 20 : 16;
         break;
     case 19:
     case 21:
+        d = dist2(pos1(o));
         r = rnd(200);
         if (64.0f < d && rnd(100) < 70) o->act = r < 100 ? 20 : r >= 140 ? 19 : 16;
         else if (16.0f > d && rnd(100) < 60) o->act = r < 90 ? 20 : r < 140 ? 23 : r >= 190 ? 19 : 16;
         else o->act = r < 50 ? 20 : r < 100 ? 16 : r < 150 ? 23 : 19;
         break;
     case 20:
+        d = dist2(pos1(o));
         r = rnd(200);
         if (64.0f < d && rnd(100) < 70) o->act = r < 60 ? 20 : r < 80 ? 23 : r >= 150 ? 19 : 16;
         else if (16.0f > d && rnd(100) < 60) o->act = r < 60 ? 20 : r < 120 ? 23 : r >= 180 ? 19 : 16;
@@ -1367,12 +1369,14 @@ static void act_next(yboss3 *o)
     case 23:
     case 24:
         open_up(o, 0);
+        d = dist2(pos1(o));
         if (d < 16.0f && rnd(100) < (was == 23 ? 40 : 60)) o->act = 23;
         else if (was == 23 && rnd(100) < 30) o->act = 20;
         else if (rnd(100) < 30) o->act = 19;
         else o->act = rnd(100) >= 30 ? 17 : 16;
         break;
     case 26:
+        d = dist2(pos1(o));
         r = rnd(200);
         if (d < 16.0f) o->act = r < 40 ? 20 : r < 80 ? 16 : r < 160 ? 23 : 19;
         else if (d > 81.0f) o->act = r < 50 ? 19 : r < 100 ? 20 : r >= 160 ? 17 : 16;

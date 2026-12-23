@@ -313,6 +313,9 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - Reading a function that large: `briefs/bd2.py` (`symdis` + every store to a stack slot a later block reads, + the tables built on the stack) — plain `symdis.py` drops both: a flag that ends a state (`mov byte [esp+2F], 1`)
   is invisible in it. After an x87 depth it got wrong it names 0.0 `0.25f`, `0.015f`, `F5_…`: look at the `fldz`. A setcc before a `jmp` into a shared tail has a constant of its own a path: read each `cmp`.
 - `(n % 15)` printed as an argument after `if (n % 15) != 0 goto` is 0 (effect 215's side): list the calls whose `side` push is a register. The thinned shadow (296 of 20,227) and 2,807 altered calls missed it; `--every 7` found it.
+- Blocks behind three fields at once (act 21 + step 2 + `n` = 34) the altered calls do not find by chance: a scratch copy of `perturb.py` whose `S` lines keep only the act's sites, column 9 = 12 and
+  the wanted values as `eHEX` (`e15` for +0x384, `e2` for +0x398, `e22 e2c e44 ..` for +0x390) reached the whole barrage in 72 s. Started without `pb` the play ends on another hash (no `glyph_*` in its
+  RESULT line), the same one whatever the attempts did. A `poke` in a trace reaches retail's .data only, not an object.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
