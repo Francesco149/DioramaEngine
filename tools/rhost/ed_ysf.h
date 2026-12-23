@@ -46,6 +46,9 @@
 #define ED_GAME_TITLE  "Ys: The Oath in Felghana"
 #define ED_GAME_DIR    "Ys The Oath in Felghana"
 #define ED_PRODUCT     "diorama-standalone-felghana"
+#define ED_OTHER_EXE     "ys6_win_dx9.exe"
+#define ED_OTHER_TITLE   "Ys VI"
+#define ED_OTHER_PRODUCT "diorama-standalone"
 #define ED_PRODUCT_LAD "standalone-felghana"
 #define iat_override_ed iat_try          /* Felghana does not import: RegCreateKeyExA, GetTimeZoneInformation, FindFirstFileA,
                                           * TerminateThread, timeSetEvent, timeKillEvent */

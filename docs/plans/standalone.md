@@ -236,7 +236,7 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
 - ☑ **The gate**: `DE_ED=ysf rhost.py corpus --check --standalone --target farm` → `tools/ci/standalone_gate_ysf.json` (`standalone_ready --ed ysf`); Ys VI's record, inputs and answer untouched.
 - ☑ **The proof**: `prove_no_retail_code.py --ed ysf`. Found at first: 47 spans, 1,843 B of retail `.rdata` in ours (`src/ysf/`'s tables, `gbolt.c`'s): read at their VAs since
   (`YSF_TABLE`, `src/retail_data.h`).
-- ☑ **The product**: `build/rhost-ysf/diorama-standalone-felghana.exe`; how it differs, what shipping it would take: `tools/standalone/README.md` §Felghana. Not in the nightly: the owner's decision.
+- ☑ **The product**: `build/rhost-ysf/diorama-standalone-felghana.exe`; how it differs, how it gets into the nightly (owner, 2026-12-23: on its own record only): `tools/standalone/README.md` §Felghana.
 - ☑ **Live** (2026-12-23, `tools/standalone/live.py`: wine on the farm, real clock, key presses, null-sink sound): logo movie, title, New Game, first fights, the opening movie, Redmont (11.6 min, closed by
   Alt+F4); a second start with leg-03's saves: load, save to No.06 / No.62, focus lost and back (device reset), menus; a third: No.06 loaded; title → Exit. No trap, no fatal.
 - **Ys VI's live findings, one by one:** strtok's token (`crt_getptd()`: shared row) ✓ live; alt-tab ✓ live + `focus-lost`; quitting ✓ live (Alt+F4, title) + `quit-*`; Print Screen: `screenshot`, live it

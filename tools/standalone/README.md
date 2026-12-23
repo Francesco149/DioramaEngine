@@ -93,7 +93,8 @@ half passes** (0 spans; before: 348 spans, 70,299 B).
 - **Live** (`live.py`, Ys VI too): the product on the farm under wine, a folder and a prefix of its own, `UserProfileHere=1`, real key presses, a null-sink sound server, pictures.
   `setup`, `start --fresh`, `keys "z Up:1500"`, `shot NAME`, `log`, `stop`, `clean`.
 
-**To ship it (the owner's decision; nothing does today)**, in `nightly.yml`: a guard `standalone_ready --ed ysf` whose failure only leaves Felghana out (`if:` on its steps, never the job's);
-`ED=ysf bash tools/rhost/build.sh`; `prove_no_retail_code.py --ed ysf --no-game` and `no_proprietary_bytes.py` on the exe; the exe and its README appended to `FILES`
-(the asset clean-up drops whatever `FILES` lacks: an unready Felghana disappears from the release instead of going stale); a paragraph in the notes. Its record has to be fresh at the
-commit shipped: a second corpus run a day beside Ys VI's.
+**In the nightly** (owner, 2026-12-23): further assets of the same `nightly` release, only on Felghana's own record. `tools/ci/nightly_felghana.sh` (a step of `nightly.yml` that never fails) =
+`standalone_ready --ed ysf`, the build, `prove_no_retail_code.py --ed ysf --no-game`, the asset scan; any "no": `ship=false`, Ys VI goes out alone, `nightly_notes.sh` says so in a line, the
+asset clean-up removes an older Felghana build. Ys VI's record stale = no nightly at all, as before. `daily_build.py` logs which go out. Both records go stale with every change of
+`src/`, `tools/rhost/`, `tools/standalone/`: two corpus runs (22 min + 11 min at -j 4).
+- The wrong product in a folder, or given the other game's exe: a message naming the right one (`rh_product.c` `other_game`).

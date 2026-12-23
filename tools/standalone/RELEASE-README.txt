@@ -15,6 +15,9 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Ys VI\).
 2. Run diorama-standalone.exe.
 
+For Ys: The Oath in Felghana there is a program of its own, diorama-standalone-felghana.exe (when a nightly has it); each
+refuses the other game with a message.
+
 Elsewhere: run it with the path of your ys6_win_dx9.exe (or of its folder) as its argument, or put a file
 diorama-standalone.ini beside it containing one line:   exe=C:\path\to\Ys VI\ys6_win_dx9.exe
 

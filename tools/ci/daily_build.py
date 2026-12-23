@@ -11,6 +11,10 @@ Then DUE when master differs from the sha the newest nightly run built AND that 
 DAILY_BUILD_MAX_AGE_H hours ago (default 24): `tools/ci/build_all.sh` → fast-forward push of master →
 `gh workflow run nightly.yml` (re-checks the gate, builds, asset gate, clobbers the `nightly` release assets).
 
+What goes out: Ys VI always (its gate is the one above); Ys: The Oath in Felghana beside it only when its own record is ready
+(standalone_ready --ed ysf; nightly.yml's tools/ci/nightly_felghana.sh decides again there). It never makes a build due nor holds one up;
+the log says which of the two.
+
 Called by tools/git-hooks/post-commit in the background after every commit (flock; log .git/daily-build.log).
 Idempotent and cheap when nothing is due.
 
@@ -43,6 +47,11 @@ def sh(*args, check=True, capture=True):
 def log(msg):
     stamp = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
     print(f"[{stamp}] daily-build: {msg}", flush=True)
+
+
+def what():
+    r = sh(sys.executable, "tools/ci/standalone_ready", "--ed", "ysf", check=False)
+    return "Ys VI + Felghana" if r.returncode == 0 else f"Ys VI alone ({(r.stdout or r.stderr).strip()[:300]})"
 
 
 def main():
@@ -90,10 +99,11 @@ def main():
         return 1
     ahead = int(sh("git", "rev-list", "--count", "origin/master..master").stdout.strip())
     if a.dry_run:
-        log(f"would run build_all, push master ({ahead} commits ahead, {head[:8]}) and dispatch {WORKFLOW}")
+        log(f"would run build_all, push master ({ahead} commits ahead, {head[:8]}) and dispatch {WORKFLOW}: {what()}")
         return 0
 
-    log(f"due: build_all for {head[:8]}")
+    goes = what()
+    log(f"due: build_all for {head[:8]}; to go out: {goes}")
     b = sh("nix", "develop", "--command", "bash", "tools/ci/build_all.sh", check=False)
     if b.returncode != 0:
         log(f"build_all RED (rc {b.returncode}); not pushing:\n{(b.stdout + b.stderr)[-3000:]}")
@@ -105,7 +115,7 @@ def main():
         sh("git", "push", "origin", "master:master")
         log(f"pushed master ({ahead} commits, {head[:8]})")
     sh("gh", "workflow", "run", WORKFLOW, "--ref", "master")
-    log(f"dispatched {WORKFLOW} for {head[:8]}; release: https://github.com/Francesco149/DioramaEngine/releases/tag/nightly")
+    log(f"dispatched {WORKFLOW} for {head[:8]}: {goes}; release: https://github.com/Francesco149/DioramaEngine/releases/tag/nightly")
     return 0
 
 

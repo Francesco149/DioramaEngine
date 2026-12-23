@@ -150,6 +150,13 @@ static void parse_frames_list(const char *s, uint32_t *out, int *n, int max)
     char b[512]; snprintf(b, sizeof b, "%s", s);
     for (char *t = strtok(b, ","); t && *n < max; t = strtok(NULL, ",")) out[(*n)++] = !strcmp(t, "end") ? 0xffffffffu : strtoul(t, 0, 0);
 }
+/* the wrong product for the folder (or for the exe it was given): which one is right */
+static const char *base_of(const char *p) { const char *b = strrchr(p, '\\'), *f = strrchr(p, '/'); if (f > b) b = f; return b ? b + 1 : p; }
+static void other_game(const char *exe)
+{
+    die("This is the wrong program for this game.\n\n%s\nis " ED_OTHER_TITLE ". " ED_PRODUCT ".exe plays " ED_GAME_TITLE " only; for " ED_OTHER_TITLE
+        " use " ED_OTHER_PRODUCT ".exe.", exe);
+}
 void rh_product_paths(int argc, char **argv)
 {
     O.standalone = O.live = 1;
@@ -203,10 +210,16 @@ void rh_product_paths(int argc, char **argv)
     CreateDirectoryA(g_run, NULL);
     snprintf(g_logpath, sizeof g_logpath, "%s\\rhost.log", g_run);
     O.exe = g_exe; O.gamedir = g_game; O.rundir = g_run;
-    if (!is_file(g_exe))
+    if (!_stricmp(base_of(g_exe), ED_OTHER_EXE) && is_file(g_exe)) other_game(g_exe);
+    if (!is_file(g_exe)) {
+        char d[MAX_PATH], other[MAX_PATH + 32];
+        dir_of(g_exe, d, sizeof d);
+        snprintf(other, sizeof other, "%s\\" ED_OTHER_EXE, d);
+        if (is_file(other)) other_game(other);
         die("Cannot find the game's " ED_EXE ":\n%s\n\nCopy " ED_PRODUCT ".exe into your " ED_GAME_TITLE " folder (Steam: "
             "steamapps\\common\\" ED_GAME_DIR ", beside " ED_EXE "), or pass the exe's path, or put exe=PATH into "
             ED_PRODUCT ".ini beside " ED_PRODUCT ".exe.", g_exe);
+    }
     if (!is_dir(g_game)) die("The game folder does not exist:\n%s", g_game);
 }
 

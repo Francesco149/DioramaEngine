@@ -1,5 +1,5 @@
-DioramaEngine — Ys: The Oath in Felghana, standalone (test build, unsigned)
-============================================================================
+DioramaEngine — Ys: The Oath in Felghana, standalone (nightly build, unsigned)
+===============================================================================
 
 diorama-standalone-felghana.exe runs Ys: The Oath in Felghana with NONE of the original game's code. It reads only the
 DATA of your own copy (the data sections of ysf_win_dx9.exe and the archives in release\); every instruction it executes
@@ -17,12 +17,14 @@ Install
    C:\Program Files (x86)\Steam\steamapps\common\Ys The Oath in Felghana\).
 2. Run diorama-standalone-felghana.exe.
 
+For Ys VI there is a program of its own, diorama-standalone.exe; each refuses the other game with a message.
+
 Elsewhere: run it with the path of your ysf_win_dx9.exe (or of its folder) as its argument, or put a file
 diorama-standalone-felghana.ini beside it containing one line:   exe=C:\path\to\the game\ysf_win_dx9.exe
 
 Settings and saves are the game's own: the same ysf_win.ini and save files the original uses (in %APPDATA%\FALCOM\
 ysf_win, or the game folder's user\ when common.ini says UserProfileHere=1). Change settings with the game's own
-config_dx9.exe. Keep backups of your saves while this is a test build.
+config_dx9.exe. Keep backups of your saves while this is a nightly.
 
 Log
 ---

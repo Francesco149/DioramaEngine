@@ -10,6 +10,10 @@
 # standalone exists this workflow fails at the guard, so a manual dispatch cannot publish a build that runs
 # retail code.
 #
+# FELGHANA (owner, 2026-12-23) rides along: its product and README are further assets of the same release, only when its OWN
+# record is ready (tools/ci/nightly_felghana.sh: gate, build, proof, asset scan). Anything short of that = the nightly goes out
+# with Ys VI alone, a line of the notes says so, and the asset clean-up takes an older Felghana build down.
+#
 # Cross-compiles with mingw in the lean `.#ci` Nix shell (NO game assets: the port reads the user's own files
 # at runtime), gates on the no-embedded-assets scan, then clobbers ONE long-lived pre-release tagged `nightly`.
 #
@@ -66,37 +70,18 @@ jobs:
           # shellcheck disable=SC2086  # $FILES: a word list on purpose
           nix develop .#ci --command python3 tools/ci/no_proprietary_bytes.py $FILES build/diorama.exe
 
+      # never fails: ship=true|false + why in its outputs, the files to add in EXTRA_FILES (empty: Ys VI alone)
+      - name: Felghana — built and proven on its own record, or left out
+        id: felghana
+        continue-on-error: true
+        run: bash tools/ci/nightly_felghana.sh
+
       # 'nightly' still points at the previous build here (repointed below), so the notes list exactly what
       # this build adds
       - name: Compose release notes
         run: |
           prev=$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)
-          {
-            echo "Automated nightly build — unsigned, **bring your own game**."
-            echo
-            echo "Source commit: \`${GITHUB_SHA}\`"
-            echo "Built: $(date -u '+%Y-%m-%d %H:%M UTC')"
-            echo
-            echo "Ships **no game assets**: it reads your own legitimately-owned files at runtime."
-            echo "- **diorama-standalone.exe** — the port: runs the Ys VI: The Ark of Napishtim Steam release"
-            echo "  with none of the original's code, only the data in your own files. Copy it into the game"
-            echo "  folder (beside \`ys6_win_dx9.exe\`) and run it. It checks that the exe is the supported Steam"
-            echo "  build (sha256 \`8f759b02…\`) and refuses anything else."
-            echo "- **diorama-standalone-README.txt** — how to install and run it, where its log goes, what is not done yet."
-            echo
-            if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
-              n=$(git rev-list --count "$prev..HEAD")
-              echo "### Changes since the previous nightly (\`${prev:0:7}\` → \`${GITHUB_SHA:0:7}\`, $n commits)"
-              echo "[Full diff](https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_SHA})"
-              echo
-              if [ "$n" -eq 0 ]; then echo "- (none: a rebuild of the same commit)"; fi
-              git log -60 --pretty='- %s (%h)' "$prev..HEAD"
-              if [ "$n" -gt 60 ]; then echo "- … and $((n - 60)) more"; fi
-            else
-              echo "### Recent changes"
-              git log -15 --pretty='- %s (%h)'
-            fi
-          } > release-notes.md
+          PREV="$prev" FELGHANA="${{ steps.felghana.outputs.ship }}" bash tools/ci/nightly_notes.sh > release-notes.md
 
       # Repoint 'nightly' onto the built commit so the release links to fresh source
       - name: Repoint 'nightly' tag to the built commit
@@ -119,8 +104,8 @@ jobs:
               --title Nightly --notes-file release-notes.md --target "$GITHUB_SHA"
           fi
           # shellcheck disable=SC2086  # $FILES: a word list on purpose
-          retry gh release upload nightly --clobber $FILES
-          keep=" $(for f in $FILES; do printf '%s ' "$(basename "$f")"; done)"
+          retry gh release upload nightly --clobber $FILES ${EXTRA_FILES:-}
+          keep=" $(for f in $FILES ${EXTRA_FILES:-}; do printf '%s ' "$(basename "$f")"; done)"
           for a in $(gh release view nightly --json assets -q '.assets[].name'); do
             case "$keep" in *" $a "*) ;; *) echo "removing stale asset $a"; retry gh release delete-asset nightly "$a" -y ;; esac
           done

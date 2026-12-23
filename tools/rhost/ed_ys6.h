@@ -40,5 +40,8 @@
 #define ED_GAME_TITLE  "Ys VI"
 #define ED_GAME_DIR    "Ys VI"             /* steamapps\common\… */
 #define ED_PRODUCT     "diorama-standalone"
+#define ED_OTHER_EXE     "ysf_win_dx9.exe"   /* the other game, whose folder a player may have put this product into */
+#define ED_OTHER_TITLE   "Ys: The Oath in Felghana"
+#define ED_OTHER_PRODUCT "diorama-standalone-felghana"
 #define ED_PRODUCT_LAD "standalone"        /* the log's folder under LOCALAPPDATA\DioramaEngine */
 #define iat_override_ed iat_override     /* imports the other game lacks */
