@@ -816,7 +816,7 @@ static void state_tick(gplayer *a, int32_t locked)
         ch[3] = 0;
         void *o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
         gxx *x = o ? xx_new(o) : 0;
-        if (x) g_ypl_calls.pickup(12, x, 0, 0, 0);
+        if (x) g_ypl_calls.pickup(12, x, 0.0f, 0.0f, 0.0f);
         *g_ypl.cheated = 1;
     }
 }

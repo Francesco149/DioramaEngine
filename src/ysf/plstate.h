@@ -42,13 +42,14 @@ typedef struct ypl_refs {
 } ypl_refs;
 extern ypl_refs g_ypl;
 
+struct gxx;
 typedef struct ypl_calls {                /* the unported callees */
     void (*blood)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* 0x4ea160 */
     void (*items)(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at,
                   float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);   /* 0x4e52e0 */
     void (*ach_spot)(void);               /* 0x503ad0 (platform) */
     void (*ach_level)(int32_t level);     /* 0x503600 (platform) */
-    void (*pickup)(int32_t id, void *x, uint32_t a, uint32_t b, uint32_t c);   /* 0x4f2180 (area xx2) */
+    void (*pickup)(int32_t n, struct gxx *x, float px, float py, float pz);   /* 0x4f2180 (enemy5.c yxx_spout) */
 } ypl_calls;
 extern ypl_calls g_ypl_calls;
 
