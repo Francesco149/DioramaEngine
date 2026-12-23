@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -9,18 +9,12 @@ typedef struct yen_refs {
     const float *step;                    /* 0x57c774 (gdraw's pacer: added to state 5's ai.unk_730 a call) */
     const int32_t *rush, *difficulty;     /* 0x5c5644, 0x5c5648 */
     const float *speed_by;                /* .data 0x5914a4 by the difficulty: state 11's speed */
+    const int32_t *alone;                 /* 0x5c5654 state 35 never loses its target */
+    const int32_t *guard_wait;            /* .rdata 0x55a22c by the difficulty: its calls between two guards */
     int32_t *shake_t;                     /* 0x5c428c the view shaken: calls, */
     float *shake;                         /* 0x5c4274 [3] by how much */
 } yen_refs;
 extern yen_refs g_yen;
-
-typedef struct yen_calls {                /* the unported callees: 0x4f5ee0, a shot (its place, its velocity, …) */
-    void (*shot13)(gplayer *a, int32_t side, int32_t id, float x, float y, float z, float vx, float vy, float vz, float r, float a10, float a11, float a12,
-                   float a13, int32_t a14, int32_t a15, int32_t a16, float a17, float a18, float a19, float a20, float a21);     /* 0x441bbd */
-    void (*shot15)(gplayer *a, int32_t side, int32_t id, float x, float y, float z, float vx, float vy, float vz, float r, float a10, float a11, float a12,
-                   float a13, int32_t a14, int32_t a15, int32_t a16, float a17, float a18, float a19, float a20, float a21);     /* 0x442f10 */
-} yen_calls;
-extern yen_calls g_yen_calls;
 
 typedef void yen_ai_fn(gplayer *a);
 void yenemy_update(gplayer *a, int32_t state);   /* the states' updates (YSF_ citations in enemy.c) */
@@ -37,6 +31,7 @@ uint8_t *yen_fx(gplayer *a, int32_t id);
 void yen_rides(gplayer *a, uint8_t *fx);
 void yen_turn_away(gplayer *a, float ang);
 void yen_hop_up(gplayer *a, float v);
+void yen_egg(gplayer *a);                 /* state 25's bomb on its way down, at the end of the update */
 
 void yen_ai4(gplayer *a);                 /* YSF_0043d600 */
 void yen_ai5(gplayer *a);                 /* YSF_0043dff0 */
@@ -52,3 +47,22 @@ void yen_ai14(gplayer *a);                /* YSF_004421d0 */
 void yen_ai15(gplayer *a);                /* YSF_00442d40 */
 void yen_ai16(gplayer *a);                /* YSF_00443370 */
 void yen_ai17(gplayer *a);                /* YSF_00443f10 */
+void yen_ai18(gplayer *a);                /* YSF_00444b80 */
+void yen_ai19(gplayer *a);                /* YSF_004451a0 */
+void yen_ai20(gplayer *a);                /* YSF_00445db0 */
+void yen_ai21(gplayer *a);                /* YSF_00446970 */
+void yen_ai22(gplayer *a);                /* YSF_00446fb0 */
+void yen_ai23(gplayer *a);                /* YSF_004474d0 */
+void yen_ai24(gplayer *a);                /* YSF_00447df0 */
+void yen_ai25(gplayer *a);                /* YSF_00448b30 */
+void yen_ai26(gplayer *a);                /* YSF_00449510 */
+void yen_ai27(gplayer *a);                /* YSF_00449bb0 */
+void yen_ai28(gplayer *a);                /* YSF_0044a250 */
+void yen_ai29(gplayer *a);                /* YSF_0044a8d0 */
+void yen_ai30(gplayer *a);                /* YSF_0044adf0 */
+void yen_ai31(gplayer *a);                /* YSF_0044b3b0 */
+void yen_ai32(gplayer *a);                /* YSF_0044ba80 */
+void yen_ai33(gplayer *a);                /* YSF_0044c4a0 */
+void yen_ai34(gplayer *a);                /* YSF_0044cf10 */
+void yen_ai35(gplayer *a);                /* YSF_0044d660 */
+void yen_ai36(gplayer *a);                /* YSF_0044ddc0 */

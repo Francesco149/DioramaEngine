@@ -155,7 +155,7 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     int32_t phase;                        /* +0x6A8 a state's phase (state 4: 0 mounts the parent, 1 rides it; the rider drops when
                                            * the parent's phase is 1) */
 #ifdef DE_GAME_YSF
-    uint8_t unk_6e8[4];                   /* (the actor's offsets: ysf/gplayer.h) */
+    int32_t phase_was;                    /* +0x6E8 state 36: its last call's phase (the actor's offsets: ysf/gplayer.h) */
 #endif
     uint8_t unk_6ac[4];
     float vec[3];                         /* +0x6B0 a direction (0x453d40 2, 3) */
@@ -180,7 +180,7 @@ typedef struct gai {                      /* GoActor +0x670 (0x160 bytes): an en
     float turn0;                          /* +0x728 mv.turn at init (0x4663c0's state 0) */
     float def0;                           /* +0x72C stats.def at init (0x4663c0's state 0) */
     float unk_730;                        /* +0x730 (0x462250 zeroes it) */
-    uint8_t unk_734[4];
+    float unk_734;                        /* +0x734 (a fourth spare field) */
     float vel[3];                         /* +0x738 a thrown one's velocity (0x41fdc0's aim: 0x462250's own, 0x465eb0's
                                            * child's) */
 #ifdef DE_GAME_YSF

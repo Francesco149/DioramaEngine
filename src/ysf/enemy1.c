@@ -13,6 +13,7 @@
 #include "gmotion.h"
 #include "gobj.h"
 #include "gsound.h"
+#include "gxxnew.h"
 #include "rgoxx.h"
 #include "rinput.h"
 #include "ysf/actai.h"
@@ -601,7 +602,7 @@ void yen_ai13(gplayer *a)
     if (a->spr.id != 7 && a->spr.id != 4 && a->spr.id != 315 && !(a->ai.clock & 3u)) ai_attack(a, 2, 1.0f, 0.0f, 1.0f, 0.48f, 0.0f, 0.1f, 0.0f, 0, 0);
     if (!(a->ai.clock & 63u) && a->spr.id != 315 && a->spr.id != 4) yen_rides(a, yen_fx(a, 170));
     if (!(a->ai.clock % 20u) && a->spr.id == 7)
-        g_yen_calls.shot13(a, 1, 170, a->pos[0], a->pos[1], a->pos[2], a->vel[0], a->vel[1], a->vel[2], 0.35f, 0.0f, 0.0f, 0.0f, 1.0f, 0, 0, 0, 0.0f, 0.0f, 0.0f,
+        xx_projectile(a, 1, 170, a->pos[0], a->pos[1], a->pos[2], a->vel[0], a->vel[1], a->vel[2], 0.35f, 0.0f, 0.0f, 0.0f, 1.0f, 0, 0, 0, 0.0f, 0.0f, 0.0f,
                            0.0f, 0.0f);
     if (a->ai.state == 0) {
         yen_start(a, 10, 1);
@@ -779,7 +780,7 @@ void yen_ai15(gplayer *a)
     if (a->unk_590) return;
     if (!(a->ai.timer & 63)) yen_rides(a, yen_fx(a, 170));
     if ((a->spr.id == 7 || a->spr.id == 8) && !((uint32_t)a->ai.timer % 10u))
-        g_yen_calls.shot15(a, 1, 170, a->pos[0], a->pos[1], a->pos[2], a->vel[0], a->vel[1], a->vel[2], 0.1f, 0.0f, 0.0f, 0.0f, 1.0f, 0, 0, 0, 0.0f, 0.0f, 0.0f,
+        xx_projectile(a, 1, 170, a->pos[0], a->pos[1], a->pos[2], a->vel[0], a->vel[1], a->vel[2], 0.1f, 0.0f, 0.0f, 0.0f, 1.0f, 0, 0, 0, 0.0f, 0.0f, 0.0f,
                            0.0f, 0.0f);
     if (a->spr.id != 4 && a->spr.id != 315) a->ai.timer = (a->ai.timer + 1) & 255;
     else if (!((uint32_t)a->ai.timer % 10u) || !(a->ai.timer & 63)) a->ai.timer++;

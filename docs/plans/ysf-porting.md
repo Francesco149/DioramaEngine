@@ -278,6 +278,12 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   `enemy.json`. `symdis.py` prints a float's own literal for a double of the same value: write `0.15f`; hex where no float has it.
 - Two errors the first build had, both of reading: `d > 10.56` taken for `<` in the second of two equal-looking tests, and `fsin` / `fcos` rounded to a float before the product (they give 64 bits
   whatever the control word; retail multiplies st0 as it is: keep them `long double`).
+- **A state no scenario has is proven by a probe play** (`tools/port/probe.py`): a filed play + one `poke` a pair at frame 2, retail's table 0x591350 at the state its monsters run = the
+  VA of the new state's update. `make leg-02 4=23 5=24`, `pb hybrid --only '^tmp-probe'`, `probe.py expect`, `pb perturb enemy --only '^tmp-probe'`, `probe.py rm`. Pure, hybrid and altered calls
+  as for any play: 14 states in a build and 8 minutes, no wait for the campaign. The monsters keep their own sprite: a motion it lacks is refused as in retail, its marks come from the altered
+  calls; what stays unreached there (`blocks not reached`) is read twice. Works for bosses' and any other function reached through a .data table; a hook at the entry sees the call.
+- `hframe.a` (the bench's copy of the stack arguments) had 16 dwords: a row with 22 read junk without a word (0x4f5ee0). 24 now, more is refused by `portreg.py`.
+- `yen_wants` / `yen_strike` cover most strikes: near (0.75) without the dice, far with; `rnd % n + m + t` is what every `((1 - q) * 15) * 2 + rnd` form comes to.
 - A Python script beside `capstone` must not be called `dis.py`; `tools/cap` expands `$1` in an awk program (systemd-run): put it in a file.
 
 ## 8. Not yours

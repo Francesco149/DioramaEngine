@@ -1,0 +1,12 @@
+{
+ "title": "GoXx, second half: the projectile's maker (its set-up 0x4f6090 is retail's)",
+ "sources": ["ysf/xx2"],
+ "needs": ["gxxnew", "gobj"],
+ "headers": ["gxxnew.h", "ysf/xx2.h"],
+ "functions": {
+  "xx_projectile": {"va": "0x4f5ee0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"], "ret": "void"}
+ },
+ "gates": {
+  "g_yxx_calls.proj_setup": {"site": "0x4f604a", "in": "0x4f5ee0", "off": "0x9c", "to": "0x4f6090", "args": ["s0", "s1"]}
+ }
+}

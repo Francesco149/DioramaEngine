@@ -36,9 +36,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     void (*free_pl1)(void);                                                        /* 0x433e60 */
     void (*free_pl2)(void);                                                        /* 0x434440 */
     void (*xx_held)(void *xx, const void *spec);                                   /* 0x4eb340 */
-    void (*shot)(gplayer *a, uint32_t v0, uint32_t v1, uint32_t v2, uint32_t v3, uint32_t v4, uint32_t v5, uint32_t v6, uint32_t v7,
-                 uint32_t v8, uint32_t v9, uint32_t v10, uint32_t v11, uint32_t v12, uint32_t v13, uint32_t v14, uint32_t v15, uint32_t v16,
-                 uint32_t v17, uint32_t v18, uint32_t v19, uint32_t v20);          /* 0x4f5ee0 */
     void (*kind_pre)(int32_t kind);                                                /* 0x430c50 */
     int32_t (*img_fmt)(const char *path);                                          /* 0x4eb750 */
     void (*sub9_setup)(void *xx, const uint32_t *spec);                            /* 0x4ed060 */

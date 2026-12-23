@@ -13,6 +13,8 @@ difference as instructions: `tools/cap python3 tools/port/enemystates.py show ST
 - `ran` / `ran_ai`: the scenarios (01 = leg-01) whose run entered the update / the AI (`rhost.py coverage`, 2026-12-23; 17 and 18 from the playing agent's tree).
 - `states`, `events`: the literals the AI writes to `ai.state`, `ai.unk_690`; `motions`, `sounds`: the literal ids it asks for (`?`: computed, or the compiler merged two calls);
   `effects`: its effect sites (`fx_spawn` inlined: the pool, the constructor, the place, the set-up); `unported`: its callees without a row; `constants`: the floats it reads.
+- `ran` empty but ported (states 23 .. 36): proven by probe plays (`tools/port/probe.py`: leg-02's and game-over's monsters given these updates, hybrid = pure, and altered calls), not by
+  a play that meets them.
 - An AI with 0x41fbb0 (`gentry_at`) three times starts with one block, `keep_out` in `src/ysf/enemy.c`: past its first call, a step into a map exit is taken back, x or z alone
   where that is enough; then `ai.floor` (+0x798, only here) = the place.
 - Reading an AI: `tools/cap python3 tools/port/symdis.py VA` = its body as statements (registers, stack slots and the x87 stack followed), a fifth of the listing.

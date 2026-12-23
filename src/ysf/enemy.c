@@ -26,7 +26,6 @@
 #include <string.h>
 
 yen_refs g_yen;
-yen_calls g_yen_calls;
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* ---- what the AIs share (retail has each inlined) ---- */
@@ -137,7 +136,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -155,6 +154,25 @@ static const yen_row s_rows[85] = {
     [15] = { YF_STD, yen_ai15 },          /* YSF_00443250 */
     [16] = { YF_STD, yen_ai16 },          /* YSF_00443df0 */
     [17] = { YF_STD, yen_ai17 },          /* YSF_00444a60 */
+    [18] = { YF_STD, yen_ai18 },          /* YSF_00445080 */
+    [19] = { YF_STD, yen_ai19 },          /* YSF_00445c90 */
+    [20] = { YF_STD, yen_ai20 },          /* YSF_00446850 */
+    [21] = { YF_STD, yen_ai21 },          /* YSF_00446e90 */
+    [22] = { YF_STD, yen_ai22 },          /* YSF_004473b0 */
+    [23] = { YF_STD, yen_ai23 },          /* YSF_00447cd0 */
+    [24] = { YF_CHILD, yen_ai24 },        /* YSF_00448980 */
+    [25] = { YF_EGG, yen_ai25 },          /* YSF_00449060 */
+    [26] = { YF_STD, yen_ai26 },          /* YSF_00449a90 */
+    [27] = { YF_NOSHADOW, yen_ai27 },     /* YSF_0044a120 */
+    [28] = { YF_STD, yen_ai28 },          /* YSF_0044a7b0 */
+    [29] = { YF_STD, yen_ai29 },          /* YSF_0044acd0 */
+    [30] = { YF_STD, yen_ai30 },          /* YSF_0044b290 */
+    [31] = { YF_STD, yen_ai31 },          /* YSF_0044b960 */
+    [32] = { YF_STD, yen_ai32 },          /* YSF_0044c380 */
+    [33] = { YF_STD, yen_ai33 },          /* YSF_0044cdf0 */
+    [34] = { YF_STD, yen_ai34 },          /* YSF_0044d540 */
+    [35] = { YF_STD, yen_ai35 },          /* YSF_0044dca0 */
+    [36] = { YF_STD, yen_ai36 },          /* YSF_0044ec10 */
 };
 
 /* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from
@@ -233,6 +251,7 @@ void yenemy_update(gplayer *a, int32_t state)
             act_push(a);
             hit_test(1, a, a->pos, a->yaw);
             act_tick(a);
+            if (r->form == YF_EGG) yen_egg(a);
         } else actor_move(a);
     }
     if (a == *g_yai.subject && !*g_yai.paused) {

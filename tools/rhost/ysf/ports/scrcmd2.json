@@ -106,8 +106,7 @@
   "g_ycmd_calls.wt_new": {"site": "0x4bd714", "in": "0x4bd680", "off": "0x1c", "to": "0x4dd480", "args": ["s0"]},
   "g_ycmd_calls.wt_init": {"site": "0x4bd72c", "in": "0x4bd680", "off": "0x1c", "to": "0x4dd6a0", "args": ["s0"]},
   "g_ycmd_calls.wt_set": {"site": "0x4bd830", "in": "0x4bd680", "off": "0x1c", "to": "0x4df090", "args": ["ecx", "edx", "s0"]},
-  "g_ycmd_calls.pic_setup": {"site": "0x4be310", "in": "0x4bdeb0", "off": "0x80", "to": "0x4eb810", "args": ["edx", "s0"]},
-  "g_ycmd_calls.shot": {"site": "0x4bbc90", "in": "0x4bbbb0", "off": "0x8", "to": "0x4f5ee0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"]}
+  "g_ycmd_calls.pic_setup": {"site": "0x4be310", "in": "0x4bdeb0", "off": "0x80", "to": "0x4eb810", "args": ["edx", "s0"]}
  },
  "calls": {
   "0x4bd63e": "a window's class (its vtable's first): gobj_cls reads the byte it returns",

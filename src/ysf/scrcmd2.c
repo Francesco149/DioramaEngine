@@ -17,6 +17,7 @@
 #include "gscr_scene.h"
 #include "gscr_xx.h"
 #include "gsound.h"
+#include "gxxnew.h"
 #include "ranimstep.h"
 #include "rdevice.h"
 #include "rdialog.h"
@@ -129,8 +130,10 @@ void ysa_shot(int32_t sid, const uint32_t *v)
 {
     gplayer *a = who(sid);
     if (!a) return;
-    K.shot(a, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15], v[16], v[17], v[18],
-           v[19], v[20]);
+    float f[21];
+    memcpy(f, v, sizeof f);
+    xx_projectile(a, (int32_t)v[0], (int32_t)v[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11], f[12], (int32_t)v[13], (int32_t)v[14],
+                  (int32_t)v[15], f[16], f[17], f[18], f[19], f[20]);
 }
 
 /* YSF_004bbee0 (ECX sid; rgb, text): a popup over the actor */
