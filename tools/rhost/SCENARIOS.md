@@ -52,6 +52,9 @@ pad, users and code pages, variants, profiles. Recording and filing one: `README
 {"numlock": 1}                               NumLock is on at the start (default off; DIK 0x45 toggles it): a numpad digit
                                              (Shift up) then posts WM_KEYDOWN VK_NUMPADn → 0x407690's keybd_events, which turn
                                              it off; F1 always posts its WM_KEYDOWN (Shift + F1: the FPS readout 0x5676ae)
+                                             Function keys are DIKs in "keys" like any other: F1 0x3b, F2..F5 0x3c..0x3f, F11 0x57, F12 0x58. A
+                                             Felghana run posts those WM_KEYDOWNs too (0x408c70: F2..F5 cheats, F11 / F12 the quick
+                                             save), so its trace needs no line of its own: {"frame": 850, "keys": [60]} = F2 down
 {"headless": true}                           no real device (rh_dev.c): for a start that goes fullscreen
 {"common": {"BaseDir": "\"../dx9\""}}         the run's common.ini = the game's with these keys (the overlay serves it)
 {"profile_copy": {"recordc.ta": "record.ta"}}   files copied inside the staged FALCOM\ys6_win before the run

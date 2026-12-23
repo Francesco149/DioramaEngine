@@ -14,7 +14,7 @@
  * rhost otherwise drops) reads GetAsyncKeyState / GetKeyboardState and injects keybd_event: a virtual keyboard state here —
  * Shift = the trace's level, NumLock = the {"numlock": 1} header, toggled by DIK_NUMLOCK (0x45) or an injected VK_NUMLOCK. A
  * numpad digit pressed with NumLock on and Shift up (Windows sends VK_NUMPADn then, VK_HOME … otherwise) and F1 post their
- * WM_KEYDOWN; every other key's is a no-op in retail (0x407690 looks at no other) and is not posted. An injected key's
+ * WM_KEYDOWN (Felghana's 0x408c70: F2..F5, F11, F12 too); every other key's is a no-op in retail (0x407690 looks at no other) and is not posted. An injected key's
  * device events join the keyboard's buffer (GetDeviceData; its down / up fall inside one frame: no level).
  * --record: the level comes from the real keyboard (GetAsyncKeyState while the game window is
  * foreground), sampled once per frame boundary and written to the trace — the game is fed
@@ -120,6 +120,10 @@ static void post_presses(const uint8_t next[256])
     #define PRESS(sc) ((next[sc] & 0x80) && !(g_level[sc] & 0x80))
     if (PRESS(0x45)) g_numlock = !numlock();
     if (PRESS(0x3b)) { g_vk_down++; rh_post_keydown(VK_F1, 0x3b); }
+    if (!strcmp(g_ed->tag, "ysf")) {                /* Felghana's 0x408c70 also looks at F2..F5 (the cheat keys), F11, F12 (the quick save) */
+        for (int sc = 0x3c; sc <= 0x3f; sc++) if (PRESS(sc)) { g_vk_down++; rh_post_keydown(VK_F2 + sc - 0x3c, sc); }
+        for (int sc = 0x57; sc <= 0x58; sc++) if (PRESS(sc)) { g_vk_down++; rh_post_keydown(VK_F11 + sc - 0x57, sc); }
+    }
     if (numlock() && !((next[0x2a] | next[0x36]) & 0x80))
         for (int sc = 0x47; sc <= 0x52; sc++)
             if (PRESS(sc) && pad_vk[sc - 0x47]) { g_vk_down++; rh_post_keydown(pad_vk[sc - 0x47], sc); }

@@ -1,0 +1,53 @@
+# Felghana's cheat keys after a clear on Hard and one on Nightmare (0x408c70, 0x435e80): F2 a level, F3 10,000 gold, F4 1,000 Raval, F5 the HP filled one a frame (30 HP poked at 1220); the camp menu; F1 on Normal (nothing), Shift + F1 the FPS readout
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:leg-22"}
+{"ini": {"game": {"GameClearFlag": "3", "GameClearFlagNightMare": "1"}}}
+{"frame": 1, "keys": []}
+{"frame": 445, "keys": [208]}
+{"frame": 448, "keys": []}
+{"frame": 468, "keys": [44]}
+{"frame": 471, "keys": []}
+{"frame": 541, "keys": [205]}
+{"frame": 544, "keys": []}
+{"frame": 584, "keys": [205]}
+{"frame": 587, "keys": []}
+{"frame": 627, "keys": [205]}
+{"frame": 630, "keys": []}
+{"frame": 670, "keys": [205]}
+{"frame": 673, "keys": []}
+{"frame": 716, "keys": [44]}
+{"frame": 719, "keys": []}
+{"frame": 770, "keys": [44]}
+{"frame": 773, "keys": []}
+{"frame": 900, "keys": [60]}
+{"frame": 903, "keys": []}
+{"frame": 910, "keys": [61]}
+{"frame": 913, "keys": []}
+{"frame": 920, "keys": [62]}
+{"frame": 923, "keys": []}
+{"frame": 950, "keys": [1]}
+{"frame": 953, "keys": []}
+{"frame": 1040, "keys": [1]}
+{"frame": 1043, "keys": []}
+{"frame": 1100, "keys": [205]}
+{"frame": 1190, "keys": []}
+{"frame": 1220, "poke": "5c4380=1106247680"}
+{"frame": 1240, "keys": [63]}
+{"frame": 1243, "keys": []}
+{"frame": 1520, "keys": [59]}
+{"frame": 1523, "keys": []}
+{"frame": 1550, "keys": [42, 59]}
+{"frame": 1553, "keys": []}
+{"frame": 1580, "keys": [42, 59]}
+{"frame": 1583, "keys": []}
+{"frame": 1610, "keys": [42, 59]}
+{"frame": 1613, "keys": []}
+{"frame": 1640, "keys": [42, 59]}
+{"frame": 1643, "keys": []}
+{"frame": 1690, "keys": [60]}
+{"frame": 1693, "keys": []}
+{"frame": 1700, "keys": [1]}
+{"frame": 1703, "keys": []}
+{"frame": 1790, "keys": [1]}
+{"frame": 1793, "keys": []}
+{"end": 1860}
