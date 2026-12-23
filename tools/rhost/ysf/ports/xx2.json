@@ -1,12 +1,36 @@
 {
- "title": "GoXx, second half: the projectile's maker (its set-up 0x4f6090 is retail's)",
+ "title": "GoXx, second half: the projectile's maker and set-up, the hit volume's set-up",
  "sources": ["ysf/xx2"],
  "needs": ["gxxnew", "gobj"],
  "headers": ["gxxnew.h", "ysf/xx2.h"],
  "functions": {
-  "xx_projectile": {"va": "0x4f5ee0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"], "ret": "void"}
+  "xx_projectile": {"va": "0x4f5ee0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"], "ret": "void"},
+  "yxx_attack_setup": {"va": "0x501720", "args": ["esi", "s0"], "pops": 4},
+  "yxx_proj_setup": {"va": "0x4f6090", "args": ["s0", "s1"], "pops": 8}
  },
- "gates": {
-  "g_yxx_calls.proj_setup": {"site": "0x4f604a", "in": "0x4f5ee0", "off": "0x9c", "to": "0x4f6090", "args": ["s0", "s1"]}
+ "binds": {
+  "g_yxx.difficulty": "0x5c5648",
+  "g_yxx.player": "0x5945dc",
+  "g_yxx.zneg": "0x590f1c",
+  "g_yxx.light_once": "0x6068b8",
+  "g_yxx.light": "0x591878"
+ },
+ "calls": {
+  "0x4f6504": "the CRT's _CIatan2",
+  "0x4f6527": "the CRT's _CIatan2",
+  "0x4f6732": "the CRT's _CIatan2",
+  "0x4f6755": "the CRT's _CIatan2",
+  "0x4f6a96": "the CRT's _CIatan2",
+  "0x4f6ab9": "the CRT's _CIatan2",
+  "0x4f6d75": "the CRT's _CIatan2",
+  "0x4f6d98": "the CRT's _CIatan2",
+  "0x4f7054": "the CRT's _CIatan2",
+  "0x4f7077": "the CRT's _CIatan2",
+  "0x4f7333": "the CRT's _CIatan2",
+  "0x4f7356": "the CRT's _CIatan2",
+  "0x4f7612": "the CRT's _CIatan2",
+  "0x4f7635": "the CRT's _CIatan2",
+  "0x4f78ed": "the CRT's _CIatan2",
+  "0x4f7910": "the CRT's _CIatan2"
  }
 }
