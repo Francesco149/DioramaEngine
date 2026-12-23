@@ -3575,23 +3575,25 @@ def cmd_go(a):
         return 0 if path else 1
     why = B.go(w, geo, goal, est, avoid=[b[0] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw, djump=ED == "ysf")
     if why == "there" and box:
-        n0 = w.map
+        n0, warped = w.map, False                               # warped: an exit into its own map moves Adol, the map stays
         for side in (0, 5, -10, 15, -20):                       # on into the box until the map changes; a door ajar of the line: aside
             if side and w.x is not None:
                 dx, dz = gx - w.x, gz - w.z
                 w.step(B.pad(-dx, -dz, w.yaw), 4)
                 w.step(B.pad(-dz * side, dx * side, w.yaw), abs(side))
             for _ in range(26):
+                was = (w.x, w.z)
                 w.step(B.pad(gx - w.x, gz - w.z, w.yaw), 4)
-                if w.locked or w.x is None or w.map != n0 or math.hypot(gx - w.x, gz - w.z) < 0.4:
+                warped = w.x is not None and math.hypot(w.x - was[0], w.z - was[1]) > 4
+                if warped or w.locked or w.x is None or w.map != n0 or math.hypot(gx - w.x, gz - w.z) < 0.4:
                     break
-            if w.locked or w.x is None or w.map != n0:
+            if warped or w.locked or w.x is None or w.map != n0:
                 break
         for _ in range(60):                                     # the next map's load and its fade
             if not w.locked and w.x is not None and _ > 5:
                 break
             w.step(0, 4)
-        why = f"map {w.map}" + (" (still here)" if w.map == n0 else "")
+        why = f"map {w.map}" + (" (warped)" if warped else " (still here)" if w.map == n0 else "")
     elif why == "there" and what in ("actor", "chest", "save"):  # face it
         p0 = al[int(a.to[1]) if len(a.to) > 1 else 0][0] if what == "actor" else None
         for k in range(6 if a.talk else 1):
