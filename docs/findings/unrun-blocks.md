@@ -4,8 +4,8 @@
 + ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
 `tools/rhost/blocks_verdicts.tsv`.
 
-**State 2026-12-23 evening: not finished.** 1,056 blocks (16 KB) are `open`: neither run, compared nor explained
-(2,578 before the altered calls below, 1,668 before §Second part). The table is the state of 2026-12-22; `blocks.py` prints today's.
+**State 2026-12-23 night: not finished.** 697 blocks (9.1 KB) are `open`: neither run, compared nor explained
+(2,578 before the altered calls below, 1,668 before §Second part, 1,056 before §Third part). The table is the state of 2026-12-22; `blocks.py` prints today's.
 
 | class | before | after | meaning |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Retail and the port on a play's state with a few fields changed (`tools/rhost/HO
 - 9 plays with all functions: 1,214 tried, 1.01 M attempts, 900 K compared (44 a second with four runs at once; 200-400 for a small function).
 - **Port bugs:** an unsigned dword went into x87 exactly, retail's `fild` + `fadd` 2^32 rounds at 24 bits (`src/fild.h`; swept through both games); the pacer's
   quantum loop and the submesh alpha kept in a register (0x4dd060, 0x4e4baf); Felghana's `str_subst_apply` with no room (0x42cab0). None occurs in a play.
-- Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. **Open:** `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1: 289 dwords differ).
+- Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1): §Third part.
 - Not coverable: what reaches the host before it returns (start-up, windows, files written, threads, movies: ~40 functions), functions whose state no play enters.
 
 **Felghana (2026-12-23), the walk over every compared constant** (`tools/rhost/HOOKS.md` §Perturbed calls): 774 of 1,193 ported functions tried on 20 plays, 1,050 K comparisons,
@@ -131,6 +131,24 @@ to retail, a token past 1,024 bytes runs over the tokenizer's stack buffer (0x4c
 | rng | 29 | 28 |
 
 Open: 1668 blocks (31193 bytes) → **1056 (16552 bytes)**. The largest left: 0x4f1bd0 `sub_4F1BD0` 644 B, 0x4b0680 `xx_aim_setup` 621 B, 0x4e3250 `anim_track_sample_4E3250` 475 B, 0x4ca790 `sub_4CA790` 439 B, 0x4e1880 `rs_select` 436 B, 0x4a20d0 `xx_mirror_update` 379 B, 0x4cbab0 `sub_4CBAB0` 361 B, 0x4b2150 `xx_proj_update` 284 B, 0x40e250 `sh_upgrade_update` 246 B, 0x47f040 `boss5_think` 228 B, 0x4ee320 `ga_ogg_refill` 206 B, 0x487e70 `sub_487E70` 203 B, 0x40a320 `app_init` 197 B, 0x49d960 `str_escapes` 190 B.
+
+## Third part (2026-12-23 night): read by what a player can meet — no port error found
+
+Reading only (disassembly against the C line, one line per function in `blocks_verdicts.tsv`): **no block of this part was run or compared by a machine**, no play was filed, `src/` is unchanged.
+1,056 blocks (16,552 B) → **697 (9,135 B)**; `read` 282 → 638, `dead` 74 → 96, `ysf-twin` 66 → 43, `null` 47 → 51; the other classes as before.
+
+- **What a player meets there:** the chain lightning on bosses 1, 2 and 5 (`xx_aim_setup`), boss 8's bomb thrown back (`xx_proj_update`), the upgrade shop's "max" notice, bosses 3, 5, 7 and 8 in rare
+  states, 23 enemies' far / near / stunned branches, the big hits' rounding, item 22's price on Hard and Nightmare (table equal), the warp page, the shop's arrows and the volume knob **by mouse**,
+  the music's loop past its end, moving textures on meshes of 4 or more materials.
+- **The four without a name:** 0x4f1bd0 = `mdl_dds_texture` (a DDS to a texture; open: 24-bit pictures with 16-bit textures set, a locked pitch other than the row: reachable by the config tool or a driver); 0x4e3250 =
+  `anim_track_sample` (matrix keys; no search for a shipped model that has them); 0x4ca790 / 0x4cbab0 = the ini vectors' `_Insert_n`: one caller chain each, one element at the end of a full
+  vector, so the branch with room is dead. What is still open in them are the handlers after a throw.
+- **`anim_ctl_init` 0x4e8b10 closed:** one attempt of 2,697 differs (leg-07a), a material count of 8 over an array of 1. Both copy past the array into the block they are writing; retail's `memcpy`
+  (0x4f6600) copies overlapping blocks backwards, the port's forwards. The count and the array come from the same field (0x4e7910). `perturb_verdicts.tsv`.
+- **Weakest lines:** 0x46af10, 0x48b190, 0x4d7570, 0x4dfcd0, 0x4df680, 0x4e3e80, 0x4a5f50, 0x49dbc0 were seen in the disassembly but not compared: still open.
+- **Not looked at:** nine of the 11 functions `consts.py` now lists without code of their name (0x4ca790 and 0x4cbab0 are done; left: `wndproc`, `app_winmain`, `credits_tick`, `ds_enum_dev`, 0x4ef610 and the ini containers);
+  `rs_select`, `particle_step`, 0x4a89f0, 0x4de6e0, `col_load`, the pools' and tables' one-block rows, start-up, devices, files.
+- **Better than reading, not done:** a mouse play that drags a volume knob, takes a warp target and uses the shop's arrows; the chain lightning on bosses 1, 2, 5 in a time attack (as `ta-lightning-*`).
 
 ## Go on
 

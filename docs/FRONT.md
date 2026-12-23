@@ -27,8 +27,8 @@ just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, 
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked
-1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,643 of 31,380 never run, 1,254 compared by altered calls, **1,056 open** (16.5 KB): being read,
-   what a player can meet first; `anim_ctl_init` 0x4e8b10's difference unread. Never-run functions: 114 (14.1 KB), none open
+1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,506 of 31,380 never run, 1,254 compared by altered calls, 638 read, **697 open** (9 KB). Next: two plays (mouse; lightning on bosses 1, 2, 5: §Third part);
+   `perturb.py --open` on more plays; `nightmare-leg-17a` died in `rs_flush`. Never-run functions: 114 (14.1 KB), none open
    (`findings/unreached.md`; `tools/formats/reach.py --check`).
 2. Box flakes, cause unknown: two on 2026-11-29 under load (standalone menus-wide state; hybrid leg-06-quatera d3d, perhaps since fixed); box RAM clean since
    2026-11-30. A d3d flake keeps nothing: next tool step = per-call hashes against a reference stream. Also a loss while fullscreen: Windows and wine give

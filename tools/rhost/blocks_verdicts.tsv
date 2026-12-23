@@ -50,3 +50,103 @@ va:418300	.	read	the 32-slot grid: the same, the healing items with both compani
 va:4af1c0	.	read	ripples where the owner wades: compared with wade_ripples
 va:49d0a0	0x579bc8	read	item 64 held, the shop buying at 3/4: compared with sh_step
 va:420da0	.	dead	the "how many" box (state 5): nothing in the game writes 5, the list goes to 6 (gshopp.c: one at a time); drawing compared with sh_qty all the same
+va:4b0680	.	read	the chain lightning with boss 1, 2 or 5 alive (pool .live[0], HP 1 or more): their 4 / 1 / 9 parts as candidates: compared with aim_parts (glocus.c), whose loop runs for bosses 7 and 8
+va:4a20d0	.	read	a mirror mesh of 4 or more materials (retail unrolled by 4), the player below the mirror, the ground mark's list full: compared with xx_mirror_update
+va:4b2150	.	read	boss 8's bomb resting farther than 9.6 from (0, 0, 3), thrown back by a blow without a cylinder (heading), its second bounce; a splash that ends its effect: compared with b_bomb8, bomb_throw, b_splash, b_pop (gxx17.c)
+va:40e250	.	read	the upgrade list: a level 11 sword chosen ("max"), a row under the mouse, a channel still moving: compared with sh_upgrade_update
+va:47f040	.	read	boss 5's motion changed before the last one ended (blended), the pick at a swell of 0.4, kagoatari left out of the wall ray, z clamped: compared with boss5_think, set_motion, leap
+va:487e70	0x6c,1	read	boss 8's body with more than one point: compared with boss8s_setup
+va:487e70	lea	dead	part 11..32 or 33: every other number was taken before 0x488426
+va:487e70	5a1330	dead	the orbs' effects are zeroed earlier in the same function
+va:4f1bd0	.	read	24-bit textures with 16-bit ones asked for (mode 6), a locked pitch other than the row, no levels, a pair of formats without a conversion: compared with mdl_dds_texture (mode 5, 24-bit to R5G6B5, is dead: 0x4f1bf2 only makes 21 or 25 of 20)
+va:4e3250	.	read	matrix keys; separate keys blended, with scale and rotation both: compared with anim_track_sample (key_search, pose_scale, pose_rot)
+va:4ca790	.	dead	_Insert_n: its one caller chain (0x4cad20 < 0x4caeb0) inserts one element, at the end, only when size = capacity; else 76 million elements
+va:4cbab0	.	dead	as above: 0x4cbe70 < 0x4cbf40
+va:461520	.	dead	nearer than 0.9 asked after 2.25 or more was found
+va:42f5e0	phi|,ff	dead	the tint is a number modulo n (1..3), never 255
+va:46e930	ebx,1|,1$|,3$	dead	damage under 1 inside `damage > 0`
+va:465160	.	read	the parent in phase 4: let go beside it: compared with enemy_ai27
+va:457400	.	read	compared with enemy50_ai / watch
+va:463c50	.	read	compared with enemy_ai23
+va:457e70	.	read	idle, the player within 10; farther than 20: compared with enemy55_ai
+va:458ab0	.	read	fewer than three fairies in formation 6: compared with formation6
+va:4663c0	.	read	the player within 0.75: compared with enemy_ai30
+va:465eb0	.	read	no room for its child: compared with enemy_ai29
+va:464c50	.	read	the first motion at its mark 1 (wait 1): compared with enemy_ai26
+va:464680	.	read	as above, enemy_ai25
+va:45dc50	.	read	as above, warden
+va:4657f0	.	read	as above, warden
+va:467d10	.	read	state 4: compared with enemy_ai38
+va:45f270	.	read	the player farther than 15; its first jump spot: compared with enemy5_ai
+va:458170	.	read	the player farther than 15: compared with spinner
+va:4680e0	.	read	the player farther than 20: compared with enemy_ai39
+va:455d20	.	read	the player farther than 15: compared with enemy_ai33
+va:468910	.	read	a target of its own: compared with summoner
+va:4696d0	.	read	thirty rays without a wall: compared with enemy_ai45
+va:469bb0	.	read	a quarter of its HP or less, five shots: compared with enemy_ai46
+va:454f10	.	read	stunned (its motion) and the stun's end: compared with ai_prestep
+va:476860	.	read	boss 3 killed in motion 1 or 6: compared with boss3_think
+va:475580	.	read	the player outside the floor's 17 x 14 tiles: compared with boss3_aim
+va:4779b0	.	read	damage on its spots 1..4 in one step; its alpha at once: compared with spots_place, boss3_update
+va:473600	.	read	under 0.3 / 0.2 / 0.1 of its HP; the turn: compared with boss2_update (the fractions only; 0x474d4a not read)
+va:480af0	.	read	its alpha at once, the push reached its point, dying without a mirror target: compared with boss5_update
+va:4a2460	.	read	no room for its effect: compared with boss5_glob
+va:482c80	.	read	no throw reaches the point: compared with boss7_leap
+va:482e50	.	read	0.6..0.9 of its HP, far and not facing: compared with boss7_think
+va:4831c0	eax,9|,9$	dead	only motions 9, 17, 18 get to the ribbons
+va:4831c0	.	read	motion 16's speed, a motion's end in 16, the ground mark's list full: compared with boss7_update (0x484161, the pitch's swing, read in retail only)
+va:48ce10	.	read	a part's damage over its HP: compared with take
+va:48a570	.	read	the electric floor kills: compared with boss8_floor
+va:488b30	.	read	state 5 with part 0 down: the glow: compared with boss8_pose
+va:46db80	.	read	a guarded blow by an actor: compared with hurt_actor
+va:46d370	cl,e|,e$	read	a particle hit: compared with hit_object's tail
+va:46ce00	.	read	STR under 5 with status 0x20: compared with dmg_roll
+va:46cfd0	.	read	DEF below 0: compared with dmg_player
+va:4ae7a0	.	read	compared with xx_aim
+va:44b650	.	read	two or more path points: compared with actor_path_pick
+va:448fb0	.	read	compared with actor_path_set
+va:44d380	.	read	a target straight above; the player's own heading: compared with act_motion
+va:44cfd0	.	read	above its height; the step's cap: compared with act_hover
+va:44e9c0	.	read	compared with pl_auras_off
+va:446d90	.	read	compared with pl_revive_all
+va:44e520	.	read	a wall in the way: compared with actor_state73
+va:48d730	.	read	compared with emotion_expire
+va:445750	.	read	compared with ps_equipped
+va:445960	.	read	item 22 on Hard / Nightmare, 80,000 / 200,000: compared with ps_item_price and the table 0x530b3c
+va:450ad0	.	read	poisoned with nothing to cure: compared with pl_state
+va:452c10	.	read	red over 255: compared with actor_draw_step
+va:449050	.	read	kind 45: its row of s_preload against 0x530e04
+va:402980	.	read	the jumps on a negative / positive / non-zero register: compared with mot_frames
+va:411910	.	read	the warp page by mouse: compared with rm_flags_update
+va:413110	.	read	an accessory worn in another slot: swapped; an empty slot; the mouse: compared with rm_grid20_update
+va:416480	.	read	no sword / shield worn; the mouse with no section: compared with rm_grid15_update
+va:4156d0	.	read	shield or armour changed; HP over the new maximum: compared with g36_update
+va:414a90	.	read	HP over the new maximum: compared with g36_update
+va:4137c0	.	read	set at once: compared with rm_cgrid12_tint
+va:4144b0	.	read	set at once: compared with g36_tint
+va:415120	.	read	set at once: compared with g36_tint
+va:4201c0	.	read	set at once: compared with sh_qty_tint
+va:41f340	.	read	a knob dragged with the mouse: compared with rm_slider_update
+va:420520	.	read	compared with sh_qty_update
+va:421b20	.	read	more than 32 / 8 rows: compared with sh_list_reset
+va:422190	.	read	the arrows by mouse: compared with sh_list_update
+va:446490	.	read	a shop opened over the camp menu: compared with shop_toggle
+fn:rm_panel2_update	424940	read	an entry under the mouse: compared with its loop
+fn:rm_panel3a_update	424940	read	as above
+fn:rm_panel3b_update	424940	read	as above
+fn:rm_cgrid12_update	424940	read	as above
+fn:rm_pick_update	424940	read	as above
+fn:sh_cgrid4_update	424940	read	as above
+fn:sh_upanel_update	424940	read	as above
+src:gmpanel.c	424ee0	read	a channel still moving: one flag, compared
+src:gshopp.c	424ee0	read	as above
+src:gshopu.c	424ee0	read	as above
+va:4e0720	.	read	text anchored in y on a screen narrower than 4:3: the four corners compared with rt_draw
+va:4e5480	.	read	as above: compared with rs_quad
+va:425500	.	read	as above: compared with rs_channel_draw
+va:4df100	.	read	a rotated glyph: compared with rt_mat2
+va:49d960	.	read	the names' escapes \c, \x4, \x2, \x0: compared with str_escapes
+va:4e7750	.	read	a track with matrix keys read (80 bytes each): compared with the track reader (gmodel.c)
+va:4ee320	.	read	the stream past its loop's end, a lost sound buffer, a lock that fails, an effect's stream that ends inside a half: compared with ga_ogg_refill
+va:428790	.	read	a moving texture on a mesh of 4 or more materials (unrolled by 4): compared with the draw's loop (ractor.c)
+va:42a370	.	read	an effect that is another effect's child under a particle: compared with fx_child
