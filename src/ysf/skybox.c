@@ -1,4 +1,5 @@
 /* ysf/skybox.c — see skybox.h. */
+#include "../gwndzzz.h"
 #include "skybox.h"
 #include <string.h>
 #include "../gcache.h"
@@ -334,7 +335,6 @@ void ysky_draw(void *rec, ysky *s)
 
 /* ---- the title and the movies in GoWndDemo (Ys VI: gwnddemo.c) */
 static void die(void *o) { ((gobj *)o)->state |= 2; ((gobj *)o)->flags &= ~0x80u; }
-void title_rank(const void *w) { K.rank(w); }                          /* until rtitle.c's is ported (0x4e1f20) */
 
 /* YSF_004bf5f0: the window's update, by its state */
 void ydemo_update(gwnddemo *w)
@@ -483,8 +483,8 @@ void ytitle_step(gwnddemo *w)
             if (*G.title_mode == 2) {
                 if (!g_gobj.pool[GP_WNDZZZ].n) {
                     void *z = pool_alloc((gpool *)&g_gobj.pool[GP_WNDZZZ], 0);
-                    if (z) z = K.zzz_new(z);
-                    if (z) K.zzz_open(z);
+                    if (z) z = wndzzz_new(z);
+                    if (z) wndzzz_open(z);
                 }
             } else if (*G.title_mode == 1) {
                 static const int32_t ys[2][5] = { { 340, 340, 340, 320, 300 }, { 320, 320, 320, 300, 280 } };

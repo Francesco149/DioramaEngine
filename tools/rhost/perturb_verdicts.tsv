@@ -61,3 +61,4 @@
 40fc40	:4@004101(cb|d0) \S+>[0-9] 	value-range	Felghana: a sprite size below the smallest normal float: retail stores it (rounded), the port keeps it in a register
 47bc80	005c5648:4@0047c33c \S+>[0-9a-f]{2,} 	retail-ub	Felghana: the difficulty (0..2) past its table
 526150	:4@005261f2 1>	retail-ub	Felghana: the skeleton's bone count above what its arrays were allocated for: the poses run over the blocks behind them
+4df090	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: a text cut behind its backslash (or a lead byte): 0x4dee10 copies the NUL and reads on past its own copy, stale frame bytes

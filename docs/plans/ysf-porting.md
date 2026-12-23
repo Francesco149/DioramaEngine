@@ -285,6 +285,9 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - `hframe.a` (the bench's copy of the stack arguments) had 16 dwords: a row with 22 read junk without a word (0x4f5ee0). 24 now, more is refused by `portreg.py`.
 - `yen_wants` / `yen_strike` cover most strikes: near (0.75) without the dice, far with; `rnd % n + m + t` is what every `((1 - q) * 15) * 2 + rnd` form comes to.
 - A Python script beside `capstone` must not be called `dis.py`; `tools/cap` expands `$1` in an awk program (systemd-run): put it in a file.
+- **GoWndText (`rwndtext`), GoWndZzz (`gwndzzz`) and Steam's board (`gleaderboard`) have Ys VI's layout**; the text window one byte more (`voiced`, +0x2B6; the text +0x2B7). Time attack's records are 3 x 16 at
+  0x5934c8, the story's best times six pairs at 0x593498; what the title has beyond Ys VI's: `ysf/tamenu.c`. A class made elsewhere needs its `seq` / `vt` bound in the module that has the refs struct
+  (`g_gscr_wnd.wt_*` in `dialog.json`): left `own`, the first line of talk crashed.
 
 ## 8. Not yours
 

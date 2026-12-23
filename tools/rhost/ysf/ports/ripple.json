@@ -14,6 +14,7 @@
   "ysv_save": {"va": "0x420d20", "args": ["s0"], "no_shadow": "writes the save file"}
  },
  "binds": {
+  "g_ymapgo_calls.find": "port:yzzz_find",
   "g_ymapgo.here": "0x5c4238",
   "g_ymapgo.next": "0x5c423c",
   "g_ymapgo.fell": "0x5c5678",
@@ -72,7 +73,6 @@
   "g_ysave_calls.MessageBoxA": "iat:MessageBoxA"
  },
  "gates": {
-  "g_ymapgo_calls.find": {"site": "0x421f1a", "in": "0x421e70", "off": "8:0xd0", "to": "0x4df870", "args": ["esi"]},
   "g_ymapgo_calls.presence": {"site": "0x422044", "in": "0x421e70", "off": "8:0xd0", "to": "0x506340", "args": ["s0"]}
  },
  "calls": {

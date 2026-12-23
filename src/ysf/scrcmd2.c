@@ -1,4 +1,5 @@
 /* ysf/scrcmd2.c — see ysf/scrcmd2.h. A mesh is found by its script name (+0x25C, scene.c ymesh_find); without one a command does nothing. */
+#include "gscr_wnd.h"
 #include "ysf/scrcmd2.h"
 #include <d3dx9.h>
 #include <stdio.h>
@@ -430,8 +431,8 @@ void ywnd_text(gscr *s, int32_t sid, int32_t expr, const char *name, const char 
         s->wnd = g_gobj.pool[GP_WNDTEXT].live[0];
         if (!s->wnd) {
             void *o = pool_alloc(&g_gobj.pool[GP_WNDTEXT], 0);
-            s->wnd = o ? K.wt_new(o) : 0;
-            K.wt_init(s->wnd);
+            s->wnd = o ? (gobj *)(void *)wndtext_new(o) : 0;
+            wndtext_init((rwndtext *)(void *)s->wnd);
         }
         if (s->lock == -1) yscr_lock(s, 0);
     }
@@ -453,7 +454,7 @@ void ywnd_text(gscr *s, int32_t sid, int32_t expr, const char *name, const char 
     }
     w->expr = kind ? expr : -1;
     w->face = face;
-    K.wt_set(text, name, w);
+    ywndtext_set(text, name, w);
 }
 
 /* YSF_004bd850 (ESI; AL; Ys VI wnd_wait): the script's wait on its window; none: an advance press (its last argument -99: without a sound) */

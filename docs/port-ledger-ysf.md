@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1380 game functions / 560,798 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (45.99% of bytes); + 0 library functions; 1378 with a row.
+**1404 game functions / 584,985 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (47.97% of bytes); + 0 library functions; 1402 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -868,9 +868,33 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c1fc0` | `dialog_layout_4C1FC0` | 560 | game | `dialog`: `dialog_layout` | src/gwnddialognew.c |
 | `0x4c2200` | `dialog_pick_4C2200` | 56 | game | `dialog`: `dialog_pick` | src/gmisc2.c |
 | `0x4c2240` | `dialog_update_4C2240` | 1937 | game | `dialog`: `dialog_update` | src/gwnddialog.c |
+| `0x4c29e0` | `sub_4C29E0` | 4205 | game | `dialog`: `dialog_draw` | src/rdialog.c |
+| `0x4c3a50` | `sub_4C3A50` | 83 | game | `drawlist`: `yibuf_put` | src/ysf/drawlist.c, src/ysf/drawlist.h |
 | `0x4c3ab0` | `sub_4C3AB0` | 216 | game | `skybox`: `ymenu_sprites_init` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4c3b90` | `main2_new_4C3B90` | 146 | game | `dialog`: `main2_new` | src/gmisc.c |
+| `0x4dd480` | `wndtext_new_4DD480` | 269 | game | `title`: `wndtext_new` | src/gscr_wnd.c |
+| `0x4dd590` | `shop2_delete_4DD590` | 27 | game | `title`: `wndtext_delete` | src/gdtor.c |
+| `0x4dd5b0` | `sub_4DD5B0` | 227 | game | `title`: `wndtext_dtor` | src/gdtor.c |
+| `0x4dd6a0` | `wndtext_init_4DD6A0` | 174 | game | `title`: `wndtext_init` | src/gscr_wnd.c |
+| `0x4dd750` | `GoWndText__vf8` | 965 | game | `title`: `wndtext_update` | src/gwndtext.c |
+| `0x4ddb20` | `sub_4DDB20` | 1235 | game | `title`: `dialog_cue_draw` | src/rdialog.c |
+| `0x4de000` | `sub_4DE000` | 3592 | game | `title`: `wndtext_draw` | src/rwndtext.c |
 | `0x4dee10` | `str_escapes_4DEE10` | 638 | game | `dialog`: `ystr_escapes` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x4df090` | `sub_4DF090` | 1678 | game | `title`: `ywndtext_set` | src/gscr_wnd.c, src/gscr_wnd.h |
+| `0x4df720` | `wndzzz_new_4DF720` | 146 | game | `title`: `wndzzz_new` | src/gwndzzz.c |
+| `0x4df7c0` | `GoWndZzz___GoWndZzz_4DF7C0` | 93 | game | `title`: `wndzzz_delete` | src/gwndzzz.c |
+| `0x4df820` | `wndzzz_open_4DF820` | 80 | game | `title`: `wndzzz_open` | src/gwndzzz.c |
+| `0x4df870` | `sub_4DF870` | 410 | game | `title`: `yzzz_find` | src/ysf/tamenu.h |
+| `0x4dfa10` | `GoWndZzz__vf8` | 3055 | game | `title`: `wndzzz_update` | src/gwndzzz.c, src/ysf/tamenu.h |
+| `0x4e0630` | `sub_4E0630` | 1179 | game | `title`: `wndzzz_draw` | src/rtitle.c |
+| `0x4e0ad0` | `ta_fmt_time_4E0AD0` | 161 | game | `title`: `ta_fmt_time` | src/rtitle.c |
+| `0x4e0b80` | `title_extra_4E0B80` | 5010 | game | `title`: `title_extra` | src/ysf/tamenu.c |
+| `0x4e1f20` | `title_rank_4E1F20` | 818 | game | `title`: `title_rank` | src/ysf/tamenu.c |
+| `0x4e2260` | `sub_4E2260` | 35 | game | `title`: `ta_clear_new` | src/gwndzzz.c |
+| `0x4e2290` | `ta_end_4E2290` | 140 | game | `title`: `yta_end` | src/ysf/tamenu.h |
+| `0x4e2320` | `sub_4E2320` | 114 | game | `title`: `yta_rec_stage` | src/ysf/tamenu.h |
+| `0x4e23a0` | `sub_4E23A0` | 116 | game | `title`: `yta_rec_run` | src/ysf/tamenu.h |
+| `0x4e2420` | `sub_4E2420` | 375 | game | `title`: `yta_next` | src/ysf/tamenu.h |
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |

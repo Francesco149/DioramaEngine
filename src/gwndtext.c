@@ -7,7 +7,14 @@
 #include "pacer.h"
 #include "rflush.h"
 #include "rinput.h"
+#ifdef DE_GAME_YSF
+#include "ysf/audio.h"
+#endif
 
+#ifdef DE_GAME_YSF
+gwndtext_refs g_gwndtext;
+gwndtext_calls g_gwndtext_calls;
+#else
 static void wndtext_cb(drawrec *r, uint32_t arg) { wndtext_draw(r, (rwndtext *)(uintptr_t)arg); }
 static uint8_t s_paused, s_whole, s_follow;
 static int32_t s_hide_on;
@@ -15,6 +22,7 @@ static float s_hud_dim;                   /* (not gupdate.c's: the port's own bu
 gwndtext_refs g_gwndtext = { &s_paused, &s_whole, &s_follow, &s_hide_on, &rinput_idx, rinput_slots, &s_hud_dim,
                               wndtext_cb };
 gwndtext_calls g_gwndtext_calls = { gs_play, gs_play, gs_play };
+#endif
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 
@@ -52,6 +60,9 @@ static int open_step(rwndtext *w)
     if (at < w->glyphs) {                                              /* (signed) */
         if (++w->tick > 4) {
             w->tick = 0;
+#ifdef DE_GAME_YSF
+            if (!w->voiced)
+#endif
             g_gwndtext_calls.se_tick(12, 0x400);
         }
         w->reveal += w->fast ? 0x30000u : 0x7000u;
@@ -62,11 +73,17 @@ static int open_step(rwndtext *w)
     const uint8_t wait = w->wait;
     w->shown = 1;
     if (wait) w->cue_t++;
-    if (w->dismiss || (wait && ((in->repeat & 0x4000) || (rel && (in->pressed & 0x12000))))) w->done = 1;
+    if (w->dismiss || (wait && ((in->repeat & 0x4000) || (rel && (in->pressed & 0x12000))))) {
+        w->done = 1;
+#ifdef DE_GAME_YSF
+        yvoice_stop(200);
+        w->voiced = 0;
+#endif
+    }
     return 0;
 }
 
-/* FUN_0049e700: unfrozen — not ended (+0x2B1): the fade toward 1 (+= 0.075 × the step while below; at 1 or past: 1, and
+/* FUN_0049e700 / YSF_004dd750 (Felghana: a voiced line has no tick sound, its end fades the voice out over 200 ms): unfrozen — not ended (+0x2B1): the fade toward 1 (+= 0.075 × the step while below; at 1 or past: 1, and
  * a whole sub-step steps the open window: fast (let go, or button 0x4000 repeating), released (0x12000 up), the hide
  * toggle (0x579d04 on: 0x4000 pressed flips it with sound 0; hidden, 0x12000 pressed shows it with sound 0; either way
  * hidden or the toggle: the input cleared and nothing more), then the reveal (+7/16 or +3 glyphs, sound 12 every 5th

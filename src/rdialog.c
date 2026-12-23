@@ -42,7 +42,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
-/* FUN_0049dde0: the advance cue — a 23×21 strip at (x, y) from the template 0x5687d0 (facewin0.dds), VB 6; t × 12
+/* FUN_0049dde0 / YSF_004ddb20: the advance cue — a 23×21 strip at (x, y) from the template 0x5687d0 (facewin0.dds), VB 6; t × 12
  * below 255 is its alpha (else `color`'s), the specular a pulse 0xFF'q'q'k>>4, k the triangle wave of t × 6 over
  * 0..256, q = k / 3. `fit`: x by the 4:3 fit (mode 2) where the aspect factor is not 1 (0x49def9 / 0x49df0d). */
 void dialog_cue_draw(int32_t t, uint32_t color, float x, float y, uint8_t fit)
@@ -109,7 +109,7 @@ static void strip4(rtlvert1 *v, float x0, float y0, float x1, float y1)
     }
 }
 
-/* FUN_0049a9f0: render mode 0x24041, VB 5, every vertex coloured (fade's float-bits alpha | focus ? white : 0x7F7F7F).
+/* FUN_0049a9f0 / YSF_004c29e0: render mode 0x24041, VB 5, every vertex coloured (fade's float-bits alpha | focus ? white : 0x7F7F7F).
  * The text origin (x − 0.5, y − 0.5); the frame's columns left − 32, left, left + w, left + w + 32 with left the origin
  * less floor(w / 2), rows top − 48, top, top + h, top + h + 16; u 0, 1/8, 7/8, 1, v 0, 3/8, 7/8, 1; unless frameless,
  * dialog0.dds through IB 0. An icon (not −1): the origin moves to `left`; a 32² icon 12 right of it, centred in h

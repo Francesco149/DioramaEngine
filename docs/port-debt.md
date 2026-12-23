@@ -45,7 +45,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `scr-obj-calls` | stub | `0x46fb10` | src/gscr_obj.c:49 | the bosses' constructors / set-ups (0x46fb10 0x473180 0x476700 0x478fe0 0x47e8a0 | plain build: no_boss defaults (rhost / product bind the ported constructors / set-ups: gboss1..5, gboss7s / gboss8s 0x482bd0 0x48b0f0 0x482310 0x487e70, the command queue 0x48d520 — 2026-11-29 finale) |
 | b | `scr-sys-calls` | stub | `0x43dcb0` | src/gscr_sys.c:31 | the map change's start (0x43dcb0: the next map, Steam's rich presence) is not | plain build (rhost: hooked) |
 | b | `scrwin-calls` | stub | `0x49a0f0` | src/gscr_win.c:13 | the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and | plain build (rhost: gmisc2.c dialog_msg / gshop.c, hooked) |
-| b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:45 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
+| b | `dialog-new-calls` | stub | `0x4df590` | src/gscr_wnd.c:50 | GoWndText's text object's texture and DC (0x4df590) are not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `scrxx-calls` | stub | `0x4e7f80` | src/gscr_xx.c:28 | the floor shadow's model (0x4e7f80) and the mirror's render target (0x4b9e00: its | plain build (rhost: hooked ports) |
 | b | `script-calls` | stub | `0x490b30` | src/gscript.c:13 | GoScript's constructor and set-up (0x490bf0) are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `shop3-calls` | stub | `0x4de640` | src/gshopu.c:48 | the texture cache's load 0x4de640 / release 0x4dc450 and the text object's buffers | plain build (rhost: gcache.c, hooked) |
@@ -53,8 +53,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `demo-calls` | stub | `0x4f87fa` | src/gwnddemo.c:61 | operator new 0x4f87fa (the movie object's block: the movie, gmovie.c, never comes to | plain build (rhost: hooked ports) |
 | b | `dialog-calls` | stub | `0x49a750` | src/gwnddialog.c:34 | the pick (0x49a750: the line's callback; its label's script started by 0x43e070, | plain build (rhost: gmisc2.c dialog_pick, hooked) |
 | b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:27 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
-| b | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:31 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not | plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only) |
-| b | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:50 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file | plain build (rhost: hooked ports) |
+| b | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:40 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not | plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only) |
+| b | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:59 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file | plain build (rhost: hooked ports) |
 | b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:100 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
 | b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:103 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
 | b | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:15 | the lag notification is not ported yet | plain build (rhost: hooked port) |

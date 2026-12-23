@@ -27,10 +27,17 @@ RETAIL_GLOBAL(0x5686f0, const rtlvert1, wndtext_band_tmpl, [8]) = {
     { 639.5f, 339.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 1.0f, 0.0f },
 };
 RETAIL_GLOBAL(0x568680, const rtlvert1, wndtext_face_tmpl, [4]) = {
+#ifdef DE_GAME_YSF
+    { 15.5f, 326.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 0.21875f },
+    { 159.5f, 326.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.78125f, 0.21875f },
+    { 15.5f, 470.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 0.78125f },
+    { 159.5f, 470.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.78125f, 0.78125f },
+#else
     { 15.5f, 342.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 0.0f },
     { 159.5f, 342.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.78125f, 0.0f },
     { 15.5f, 470.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.21875f, 1.0f },
     { 159.5f, 470.5f, 0.0f, 1.0f, 0xFFFFFFFFu, 0.78125f, 1.0f },
+#endif
 };
 static uint32_t s_dialog_count;
 uint32_t *g_dialog_count = &s_dialog_count;
@@ -54,7 +61,12 @@ static void place(rtlvert1 *v, const rtlvert1 *tmpl, int32_t n)
         for (int32_t k = 0; k < n; k++) v[k].x = (float)rs_fit_x(tmpl[k].x, 2, 0);
 }
 
-/* FUN_0049e040: render mode 0x20041; colour c = the fade's float-bits alpha | white. The band: facewin0.dds, VB 5,
+#ifdef DE_GAME_YSF
+#define THROW_LINE 312
+#else
+#define THROW_LINE 306
+#endif
+/* FUN_0049e040 / YSF_004de000: render mode 0x20041; colour c = the fade's float-bits alpha | white. The band: facewin0.dds, VB 5,
  * 8 vertices as a 6-triangle strip. The cue (cue_t, no GoWndDialog up) at (569.5, 439.5), fitted. A face (≠ −1): with an
  * entry (≠ −1) a face change loads archive 154 + face (0x401cd0) and, the first time only, creates the texture from
  * that archive's header (32-bit or A4R4G4B4 by 0x5da31b; a failure throws, line 306; paired archives a second
@@ -95,7 +107,7 @@ void wndtext_draw(drawrec *r, rwndtext *w)
                     if (hr < 0) {
                         char msg[300];
                         rt_format(msg, sizeof msg, hr, "GoWndText::OnCreate(2)", 0);   /* 0x4c3f70 */
-                        rt_throw(306, ".\\object\\go_wndtext.cpp", msg);
+                        rt_throw(THROW_LINE, ".\\object\\go_wndtext.cpp", msg);
                     }
                     h = (const ani_hdr *)f->data;
                     if (h->flags & 1) anitex_create(&w->tex[1], h->tex_w, h->tex_h, fmt, h->scale);

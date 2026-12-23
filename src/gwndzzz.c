@@ -17,6 +17,15 @@
 #include "gwnddialognew.h"
 #include "geffect.h"
 
+#ifdef DE_GAME_YSF
+#include "ysf/skybox.h"
+#include "ysf/tamenu.h"
+gwndzzz_refs g_gwndzzz;
+gwndzzz_calls g_gwndzzz_calls;
+gwndzzz_class_refs g_gwndzzz_class;
+enum { STAGES = 16, TA_RECS = 48, MODE_BACK = 1, MODE_RUN = 3, MX = 124, MY = 64 };
+#else
+enum { STAGES = 18, TA_RECS = 54, MODE_BACK = 5, MODE_RUN = 6, MX = 0xe0, MY = 0x54 };
 static uint8_t s_whole, s_follow, s_title_mode, s_story_flag;
 static int8_t s_stage;
 static gleaderboard *s_lb;                /* the port's own build: no Steam */
@@ -53,6 +62,7 @@ static void no_upload(void *lb, uint32_t ms, int32_t *zero) {}
 static const uint16_t *no_map(const char *dir, int32_t b) { return 0; }
 static void no_go(int32_t map, int32_t b) {}
 gta_calls g_gta_calls = { ta_rec_stage, ta_rec_run, no_map, no_go, no_call, no_call, no_upload, no_upload };
+#endif
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
@@ -93,8 +103,8 @@ static void key_row(gwndzzz *w, const ginput *in, int32_t n)
  * 0x52fbd8), else −1. 400: .rdata 0x534030 (double) */
 static void mouse_row(gwndzzz *w, const ginput *in, long double lim)
 {
-    const float x = wf32((long double)(int32_t)((uint32_t)in->cur_x - 0xe0u));
-    const float y = wf32((long double)(int32_t)((uint32_t)in->cur_y - 0x54u));
+    const float x = wf32((long double)(int32_t)((uint32_t)in->cur_x - (uint32_t)MX));
+    const float y = wf32((long double)(int32_t)((uint32_t)in->cur_y - (uint32_t)MY));
     if (!(x >= 0.0f) || !((long double)x < 400.0) || !(y >= 0.0f) || !((long double)y < lim)) w->row = -1;
     else w->row = crt_ftol((long double)y / 20.0);
 }
@@ -169,10 +179,13 @@ static int step(gwndzzz *w, gleaderboard *lb, uint8_t steam)
     const gwndzzz_refs *g = &g_gwndzzz;
     const gwndzzz_calls *c = &g_gwndzzz_calls;
     const ginput *in = &g->in_slots[*g->in_idx];
+#ifdef DE_GAME_YSF
+    if (lb && *g_gwndzzz_class.story && w->level == 1 && (in->pressed & 0x12000)) return yzzz_story_pick(w) ? Z_END : Z_BACK;
+#endif
     if (lb && w->level == 2 && (in->pressed & 0x12000)) return pick_entry(w, lb);
     const int32_t lv = w->level;
     if (lv == 1 && (in->pressed & 0x12000)) {                          /* a leaderboard's stage */
-        if (w->row >= 18) w->row = -1;
+        if (w->row >= STAGES) w->row = -1;
         if (w->row == -1) return Z_BACK;
         c->se_lbstage(0, 0x400);
         *g->stage = (int8_t)(uint8_t)w->row;
@@ -187,21 +200,25 @@ static int step(gwndzzz *w, gleaderboard *lb, uint8_t steam)
     if (lv == 0 && (in->pressed & 0x12000)) {                          /* a stage */
         c->se_stage(0, 0x400);
         if (steam) {
-            if (w->row == 18) w->row = -2;                             /* the leaderboards */
-            else if (w->row >= 19) w->row = -1;
-        } else if (w->row >= 18) w->row = -1;
+            if (w->row == STAGES) w->row = -2;                             /* the leaderboards */
+            else if (w->row >= STAGES + 1) w->row = -1;
+        } else if (w->row >= STAGES) w->row = -1;
         const int32_t r = w->row;
-        if (r == 18 || r == -1) return Z_BACK;
+        if (r == STAGES || r == -1) return Z_BACK;
         if (r == -2) {
             w->level = 1;
             w->row = 0;
             return Z_END;
         }
-        *g->title_mode = 6;
+        *g->title_mode = MODE_RUN;
         const int8_t s = (int8_t)(uint8_t)w->row;
         *g->stage = s;
         void *demo = g_gobj.pool[GP_WNDDEMO].live[0];                  /* 0x559fa4 */
+#ifdef DE_GAME_YSF
+        if (demo) ydemo_map_set(demo, g->stage_map[s]);
+#else
         if (demo) c->demo_map(demo, g->stage_map[s]);
+#endif
         ta_clear_new();                                                /* 0x49eeb0 */
         c->ta_begin();
         die(w);
@@ -213,12 +230,16 @@ static int step(gwndzzz *w, gleaderboard *lb, uint8_t steam)
         const int32_t n = got > 15 ? rows + 4 : rows + 2;
         if (*g->mouse == 1) mouse_row(w, in, (long double)(int32_t)((uint32_t)n * 20u));   /* (fild) */
         else key_row(w, in, n);
+#ifdef DE_GAME_YSF
+    } else if (lb && *g_gwndzzz_class.story && lv == 1) {
+        yzzz_story_row(w, in);
+#endif
     } else if (lv == 1 || !steam) {                                    /* the leaderboards' stages, or no Steam: 19 rows */
-        if (*g->mouse == 1) mouse_row(w, in, 380.0f);                  /* .rdata 0x534028 */
-        else key_row(w, in, 19);
+        if (*g->mouse == 1) mouse_row(w, in, (STAGES + 1) * 20.0f);                  /* .rdata 0x534028 */
+        else key_row(w, in, STAGES + 1);
     } else {                                                           /* the stages with Steam (any level but 1, 2): 20 */
-        if (*g->mouse == 1) mouse_row(w, in, 400.0);                   /* .rdata 0x534030 */
-        else key_row(w, in, 20);
+        if (*g->mouse == 1) mouse_row(w, in, (STAGES + 2) * 20.0);                   /* .rdata 0x534030 */
+        else key_row(w, in, STAGES + 2);
     }
     return Z_END;
 }
@@ -229,16 +250,24 @@ static int back(gwndzzz *w)
 {
     const gwndzzz_refs *g = &g_gwndzzz;
     const gwndzzz_calls *c = &g_gwndzzz_calls;
+#ifdef DE_GAME_YSF
+    const int story = *g_gwndzzz_class.story;
+    switch (w->level == 1 && story ? 0 : w->level) {
+#else
     switch (w->level) {
+#endif
     case 0:
         c->se_back0(1, 0x400);
-        *g->title_mode = 5;
+        *g->title_mode = MODE_BACK;
+#ifdef DE_GAME_YSF
+        if (story) yzzz_story_back();
+#endif
         die(w);
         return Z_GONE;
     case 1:
         c->se_back1(1, 0x400);
         w->level = 0;
-        w->row = 18;
+        w->row = STAGES;
         break;
     case 2:
         c->se_back2(1, 0x400);
@@ -249,7 +278,7 @@ static int back(gwndzzz *w)
     return Z_END;
 }
 
-/* FUN_004a0ad0: a whole sub-step — level 2 with Steam and 0x12000 pressed: the leaderboard's pick; level 1 and 0x12000: a
+/* FUN_004a0ad0 / YSF_004dfa10 (Felghana: 16 stages; from the story the leaderboards are by difficulty, ysf/tamenu.c): a whole sub-step — level 2 with Steam and 0x12000 pressed: the leaderboard's pick; level 1 and 0x12000: a
  * row past 17 is back, else sound 0, the stage (0x578c12), level 2, page 0, its leaderboard found (0x49ebe0), row 0; level
  * 0 and 0x12000: sound 0, then (Steam) row 18 the leaderboards (level 1, row 0), past it back; (no Steam) row 18 back; a
  * stage: the title's mode 6, the stage, GoWndDemo's map (0x498440), the records' new-best flags cleared, the time attack's
@@ -276,16 +305,19 @@ void wndzzz_update(gwndzzz *w)
     r->arg = (uint32_t)(uintptr_t)w;
 }
 
-/* FUN_0049eeb0: the time attack's records' new-best flags (+0xA) cleared, the 54 of each table (record by record: the
+/* FUN_0049eeb0 / YSF_004e2260: the time attack's records' new-best flags (+0xA) cleared, the 54 of each table (record by record: the
  * normal one's, then Catastrophe's) */
 void ta_clear_new(void)
 {
     const gwndzzz_refs *g = &g_gwndzzz;
-    for (int k = 0; k < 54; k++) {
+    for (int k = 0; k < TA_RECS; k++) {
         g->rec[k].fresh = 0;
+#ifndef DE_GAME_YSF
         g->rec_cat[k].fresh = 0;
+#endif
     }
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a0980: the run is over — the music faded out over 3000 ms (0x43d430), the fade toward 1 (its value kept), black, to
  * the title's map with a zero entrance record (as "Return to Title" 0x436480, without its time resets); the records' file
@@ -403,7 +435,9 @@ static const gobj_vt s_vt_zzz = { vt_get10_zzz, wndzzz_delete, vt_up_zzz };
 static uint32_t s_zzz_seq;
 gwndzzz_class_refs g_gwndzzz_class = { &s_zzz_seq, &s_vt_zzz, &s_story_flag };
 
-/* FUN_0049ead0: GoWndZzz's constructor — GoBase class 25, id (++0x5b8e88 & 0xFFFFFF) | 0x19000000; its vtable; +0x160..+0x177
+#endif
+
+/* FUN_0049ead0 / YSF_004df720: GoWndZzz's constructor — GoBase class 25, id (++0x5b8e88 & 0xFFFFFF) | 0x19000000; its vtable; +0x160..+0x177
  * zero (the row, the level, the page's state) */
 gwndzzz *wndzzz_new(void *o)
 {
@@ -420,14 +454,18 @@ gwndzzz *wndzzz_new(void *o)
     return w;
 }
 
-/* FUN_0049ebb0: the menu opened — the row on the stage last run (0x578c12), or 0 after a story run (0x577cf6); the stages */
+/* FUN_0049ebb0 / YSF_004df820: the menu opened — (Felghana: after a story run 0, or 2 without the demo window's +0x2BB) the row on the stage last run (0x578c12), or 0 after a story run (0x577cf6); the stages */
 void wndzzz_open(gwndzzz *w)
 {
+#ifdef DE_GAME_YSF
+    w->row = *g_gwndzzz_class.story ? (yzzz_extra() ? 0 : 2) : *g_gwndzzz.stage;
+#else
     w->row = *g_gwndzzz_class.story ? 0 : *g_gwndzzz.stage;
+#endif
     w->level = 0;
 }
 
-/* FUN_0049f040: the scalar deleting destructor — the vtable GoWndZzz's then GoBase's (0x52f810); bit 0: freed to its pool
+/* FUN_0049f040 / YSF_004df7c0: the scalar deleting destructor — the vtable GoWndZzz's then GoBase's (0x52f810); bit 0: freed to its pool
  * (0x55a050, the pool's free 0x4985e0) */
 gobj *wndzzz_delete(gobj *o, int32_t f)
 {

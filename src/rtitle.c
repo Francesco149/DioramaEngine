@@ -118,6 +118,7 @@ void title_rank(const void *wnd)
 #else
 #define DEV (g_rd->dev)
 rtitle_refs g_title;
+rtitle_extra_refs g_title_extra;
 #endif
 /* a texture size's power of two (the size's lowest set bit doubled until it reaches the size) */
 static uint32_t pow2_up(uint32_t v)
@@ -235,11 +236,10 @@ void title_preview_draw(void *rec, const rtitle_load *l)
     uint32_t start;
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }
-#ifndef DE_GAME_YSF
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
-/* FUN_0049ee00: milliseconds as "h:mm:ss:mmm" (hours at most 9999), without the hours under an hour ("mm:ss:mmm"); 0 as
+/* FUN_0049ee00 / YSF_004e0ad0: milliseconds as "h:mm:ss:mmm" (hours at most 9999), without the hours under an hour ("mm:ss:mmm"); 0 as
  * the bitmap font's dashed placeholder (the same 37 bytes as fmt_time's) */
 void ta_fmt_time(char *buf, uint32_t ms)
 {
@@ -257,6 +257,7 @@ void ta_fmt_time(char *buf, uint32_t ms)
     sprintf(buf, "%d:%02d:%02d:%03d", (int)h, (int)min, (int)sec, (int)msec);
 }
 
+#ifndef DE_GAME_YSF
 /* the menus' bitmap font at (x, y), anchor (2, 0), screen-scaled, scale 1 (0x40c330 is this with a size pointer) */
 static void text(const char *str, float x, float y, uint32_t col) { rf_draw(str, 2, 0, x, y, col, g_rm_font, NULL, 1, 1.0f); }
 
@@ -450,7 +451,8 @@ void title_extra(const void *wnd)
     text("Cancel", 212.0f, 432.0f, row != 18 ? white : yellow);
 }
 
-/* FUN_0049f0b0: GoWndZzz's cursor bar — a 16-pixel-wide quad at x 191.5..207.5 beside its row: y from 20 × row + 80 − 0.5
+#endif
+/* FUN_0049f0b0 / YSF_004e0630: GoWndZzz's cursor bar — a 16-pixel-wide quad at x 191.5..207.5 beside its row: y from 20 × row + 80 − 0.5
  * (stored as a float), −8 / +16; texture 0x57894c (set before the mode, unlike the overlays), mode 0x24041, screen-scaled,
  * on a wide screen each x through the 4:3 fit */
 void wndzzz_draw(void *rec, const void *wnd)
@@ -463,23 +465,31 @@ void wndzzz_draw(void *rec, const void *wnd)
         IDirect3DDevice9_SetTexture(DEV, 0, tx);
     }
     if (g_rs->mode != 0x24041u) rs_select(0x24041u);
+#ifdef DE_GAME_YSF
+    const float y0 = xf32((long double)(20 * w->row) + 42.0L - 0.5L);
+    const float y1 = xf32((long double)y0 + 16.0L);
+#define ZX0 91.5
+#define ZX1 107.5
+#else
     const float y = xf32((long double)(20 * w->row) + 80.0L - 0.5L);
     const float y1 = xf32((long double)y + 16.0L);
     const float y0 = xf32((long double)y - 8.0L);
+#define ZX0 191.5
+#define ZX1 207.5
+#endif
     rtlvert1 q[4] = {
-        { 191.5f, y0, 0.0f, 1.0f, 0xffffffffu, 0.0f, 0.0f },
-        { 191.5f, y1, 0.0f, 1.0f, 0xffffffffu, 0.0f, 1.0f },
-        { 207.5f, y0, 0.0f, 1.0f, 0xffffffffu, 1.0f, 0.0f },
-        { 207.5f, y1, 0.0f, 1.0f, 0xffffffffu, 1.0f, 1.0f } };
+        { (float)ZX0, y0, 0.0f, 1.0f, 0xffffffffu, 0.0f, 0.0f },
+        { (float)ZX0, y1, 0.0f, 1.0f, 0xffffffffu, 0.0f, 1.0f },
+        { (float)ZX1, y0, 0.0f, 1.0f, 0xffffffffu, 1.0f, 0.0f },
+        { (float)ZX1, y1, 0.0f, 1.0f, 0xffffffffu, 1.0f, 1.0f } };
     rs_screen_scale(4, &q[0].x, sizeof *q);
     if (rs_aspect_x(0) != 1.0) {
-        q[0].x = rs_fit_x(191.5, 2, 0);
-        q[1].x = rs_fit_x(191.5, 2, 0);
-        q[2].x = rs_fit_x(207.5, 2, 0);
-        q[3].x = rs_fit_x(207.5, 2, 0);
+        q[0].x = rs_fit_x(ZX0, 2, 0);
+        q[1].x = rs_fit_x(ZX0, 2, 0);
+        q[2].x = rs_fit_x(ZX1, 2, 0);
+        q[3].x = rs_fit_x(ZX1, 2, 0);
     }
     d3dvbuf *vb = rs_bind_vb_tl_d_t1();
     uint32_t start = 0;
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
-#endif

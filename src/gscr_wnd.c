@@ -16,6 +16,11 @@
 #include "rsprite.h"
 #include "rterror.h"
 #include "strutil.h"
+#ifdef DE_GAME_YSF
+#include <stdlib.h>
+#include "gres.h"
+#include "ysf/scene.h"
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline long double u2ld(uint32_t u)
@@ -358,8 +363,7 @@ char *str_escapes(char *s)
     return e;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0049d800: GoWndText's constructor — GoBase class 22, id (++0x5b8e84 & 0xFFFFFF) | 0x16000000; its vtable; its text
+/* FUN_0049d800 / YSF_004dd480: GoWndText's constructor — GoBase class 22, id (++0x5b8e84 & 0xFFFFFF) | 0x16000000; its vtable; its text
  * object constructed (0x4df220); +0x274..+0x53B and the face's textures (+0x21C, 0x58 bytes) zero; the face, the texture's
  * face and entry −1 */
 rwndtext *wndtext_new(void *o)
@@ -377,21 +381,30 @@ rwndtext *wndtext_new(void *o)
     return w;
 }
 
-/* FUN_0049d700 (thiscall): its text object's texture, 512 × 112 in the channels' first font (0x577790), sized for the
+/* FUN_0049d700 / YSF_004dd6a0 (thiscall): its text object's texture, 512 × 112 in the channels' first font (0x577790), sized for the
  * backbuffer by HighResoText (0x4df590); a failure: RuntimeError (go_wndtext.cpp line 79, the code's text). EAX the HRESULT */
 int32_t wndtext_init(rwndtext *w)
 {
+#ifdef DE_GAME_YSF
+    const int32_t hr = rt_setup(&w->text, g_rs_channel_fonts[0], 0x200, 0x70, *g_gwnddialognew.hires);
+#else
     const int32_t hr = g_gscr_wnd_calls.text_init(&w->text, g_rs_channel_fonts[0], 0x200, 0x70, *g_gwnddialognew.hires);
+#endif
     if (hr < 0) {
         char msg[300];
         rt_format(msg, sizeof msg, hr, 0, 0);
+#ifdef DE_GAME_YSF
+        rt_throw(80, ".\\object\\go_wndtext.cpp", msg);
+#else
         rt_throw(79, ".\\object\\go_wndtext.cpp", msg);              /* .rdata 0x533b48 */
+#endif
     }
     return hr;
 }
 
 static const char s_wt_fmt[] = "<nocount><scale:.8><y:-4><color:0xfff0e0c0>%s<count>\n<y:8><scale:1.0><y:0><color:0xffffffff>";
                                           /* .rdata 0x533b78 */
+#ifndef DE_GAME_YSF
 
 /* FUN_0049dbc0 (thiscall, retn 8): a new line — the text's alpha 1, its flags and counts cleared, the next layout clears the
  * texture; a non-empty text in an open window (fade 1: fcomp, test ah, 44h) revealed from its first glyph (0x10000). The
@@ -443,5 +456,85 @@ uint32_t wndtext_set(rwndtext *w, const char *text, const char *name)
     w->glyphs = (int32_t)l.done;
     w->grew = 1;
     return r;
+}
+#endif
+#ifdef DE_GAME_YSF
+
+/* the number of a <voice:N> / <narration:N> tag at t (its digits from t + skip) said, once a line; 0: no '>' */
+static int say_tag(rwndtext *w, const char *t, uint32_t skip)
+{
+    const char *g = strchr(t, '>');
+    if (!g) return 0;
+    char num[256] = { 0 }, name[64] = { 0 };   /* retail: 8 or 24 bytes, a byte short for a narration of 5 digits */
+    const size_t n = (size_t)(g - t) - 7;     /* (for a narration too: four too many, atoi stops at the '>') */
+    strncpy(num, t + skip, n < sizeof num ? n : sizeof num - 1);
+    snprintf(name, sizeof name, "vo_%05d", atoi(num));
+    yvoice_say(name, 0x400);
+    w->voiced = 1;
+    return 1;
+}
+
+/* YSF_004df090 (ECX text, EDX name, s0 the window): a new line, as Ys VI's 0x49dbc0. The text's leading tags: <scale:..> moved
+ * over one by one, the first <voice:N> or <narration:N> said (vo_%05d) with the voices on and left in the text; the rest after
+ * them. With a name the text goes in brackets (0x8175 / 0x8176) unless the game is Japanese (nothing but tags: the closing one alone). Without
+ * one the leading tags are there twice: the whole text is appended to them. */
+void ywndtext_set(const char *text, const char *name, rwndtext *w)
+{
+    w->text_alpha = 1.0f;
+    w->released = 0;
+    w->wait = 0;
+    w->done = 0;
+    w->shown = 0;
+    w->fast = 0;
+    w->reveal = 0;
+    w->tick = 0;
+    w->cue_t = 0;
+    w->clear = 1;
+    if (text[0] && w->fade == 1.0f) w->reveal = 0x10000;
+    char *str = w->str;
+    str[0] = 0;
+    sprintf(str, s_wt_fmt, name ? name : "");
+    char *e = strchr(str, 0);
+    const char *t = text;
+    int rest = 0;                                                      /* 1 a break at a plain character, 2 a tag without its '>' */
+    if (!*t) *e = 0;
+    while (*t) {
+        if (*t != '<') { rest = 1; break; }
+        if (!str_prefix_nocase(t + 1, "scale:")) {
+            const char *g = strchr(t, '>');
+            if (!g) { rest = 2; break; }
+            const size_t n = (size_t)(g - t) + 1;
+            memcpy(e, t, n);
+            e += n;
+            t += n;
+            *e = 0;
+            continue;
+        }
+        const int on = !w->voiced && *g_yscene.voice_vol && *g_yscene.voice_on;
+        if (!str_prefix_nocase(t + 1, "voice:") && on) {
+            if (!say_tag(w, t, 7)) { rest = 2; break; }
+        } else if (!str_prefix_nocase(t + 1, "narration:") && on) {
+            if (!say_tag(w, t, 11)) { rest = 2; break; }
+        } else { rest = 1; break; }
+    }
+    if (name) {
+        if (rest == 1 && *g_gscr_wnd.lang != 1) strcat(e, "\x81\x75");
+        if (rest) strcat(e, t);
+        ystr_escapes(str, 1);
+        if (*g_gscr_wnd.lang != 1) strcat(str, "\x81\x76");
+    } else {
+        if (rest == 2) strcat(e, t);
+        strcat(str, text);
+        ystr_escapes(str, 0);
+    }
+    str_subst_apply(str, 0x280);
+    if (!w->text.font) ((gobj *)(void *)w)->state &= ~1u;
+    rtextline l;
+    memset(&l, 0, sizeof l);
+    l.str = str;
+    l.gap = 8;
+    rt_measure(&w->text, &l);
+    w->glyphs = (int32_t)l.done;
+    w->grew = 1;
 }
 #endif

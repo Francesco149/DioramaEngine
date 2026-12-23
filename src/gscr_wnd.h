@@ -60,4 +60,5 @@ uint32_t wndtext_set(rwndtext *w, const char *text, const char *name);   /* FUN_
                                            * measure's) */
 #ifdef DE_GAME_YSF
 char *ystr_escapes(char *s, int32_t sp);  /* YSF_004dee10 (cdecl) */
+void ywndtext_set(const char *text, const char *name, rwndtext *w);   /* YSF_004df090 */
 #endif

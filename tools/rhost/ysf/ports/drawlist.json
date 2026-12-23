@@ -4,6 +4,7 @@
  "needs": ["gxx"],
  "headers": ["drawlist.h", "rstate.h", "pacer.h", "rscene.h", "gxx.h", "rflush.h", "rxform.h", "ysf/drawlist.h"],
  "functions": {
+  "yibuf_put": {"va": "0x4c3a50", "args": ["s0", "s1", "ecx", "eax"], "pops": 8},
   "pacer_init": {"va": "0x517450", "args": ["ecx", "eax"], "ret": "void"},
   "pacer_measure": {"va": "0x517530", "args": [], "ret": "al"},
   "pacer_substep": {"va": "0x517790", "args": [], "ret": "al"},

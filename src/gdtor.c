@@ -423,7 +423,8 @@ gobj *shop2_delete(gobj *o, int32_t flags)
     return o;
 }
 
-/* FUN_0049d8c0 (thiscall): GoWndText's destructor — its vtable (.rdata 0x533b64); the face textures +0x21C / +0x248 (0x2C
+#endif
+/* FUN_0049d8c0 / YSF_004dd5b0 (thiscall): GoWndText's destructor — its vtable (.rdata 0x533b64); the face textures +0x21C / +0x248 (0x2C
  * apart) each Released ([vt+8], depth 0x24) and zeroed; its text object +0x160 released (0x4df270), then again as the
  * member's destructor; GoBase's */
 void wndtext_dtor(rwndtext *w)
@@ -440,7 +441,7 @@ void wndtext_dtor(rwndtext *w)
     ((gobj *)(void *)w)->vt = g_fxnew.vt_base;
 }
 
-/* FUN_0049ddc0 (thiscall, retn 4): 0x49d8c0; flags bit 0: its pool (0x55a02c, the free 0x497100) */
+/* FUN_0049ddc0 / YSF_004dd590 (thiscall, retn 4): 0x49d8c0; flags bit 0: its pool (0x55a02c, the free 0x497100) */
 gobj *wndtext_delete(gobj *o, int32_t flags)
 {
     wndtext_dtor((rwndtext *)(void *)o);
@@ -448,6 +449,7 @@ gobj *wndtext_delete(gobj *o, int32_t flags)
     return o;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a47a0 (thiscall, retn 4; no SEH): GoXx's deleting destructor — 0x4a2a00 (gmisc.c xx_dtor, depth 0x4); flags bit 0:
  * its pool (0x559f78, the free 0x403770, depth 0x8) */
 gobj *xx_delete(gobj *o, int32_t flags)

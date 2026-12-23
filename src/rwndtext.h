@@ -36,7 +36,12 @@ typedef struct rwndtext {                 /* GoWndText (ctor 0x49d800: tex zeroe
     uint8_t released;                     /* +0x2B3 the advance buttons (0x12000) seen up since the text was set */
     uint8_t clear;                        /* +0x2B4 the next layout clears the text's texture (reset after it) */
     uint8_t hidden;                       /* +0x2B5 hidden by button 0x4000 (while 0x579d04): no record, the input taken */
+#ifdef DE_GAME_YSF
+    uint8_t voiced;                       /* +0x2B6 the line's voice was started: no tick sound; its end fades it out */
+    char str[0x285];                      /* +0x2B7 the marked-up text */
+#else
     char str[0x286];                      /* +0x2B6 the marked-up text (SJIS), to the object's end */
+#endif
 } rwndtext;
 
 #if UINTPTR_MAX == 0xffffffffu
@@ -46,7 +51,11 @@ _Static_assert(__builtin_offsetof(rwndtext, cue_t) == 0x2a4 && __builtin_offseto
 _Static_assert(__builtin_offsetof(rwndtext, glyphs) == 0x290 && __builtin_offsetof(rwndtext, tick) == 0x2a8, "rwndtext");
 _Static_assert(__builtin_offsetof(rwndtext, shown) == 0x2ac && __builtin_offsetof(rwndtext, dismiss) == 0x2b0, "rwndtext");
 _Static_assert(__builtin_offsetof(rwndtext, released) == 0x2b3 && __builtin_offsetof(rwndtext, hidden) == 0x2b5, "rwndtext");
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(rwndtext, str) == 0x2b7 && sizeof(rwndtext) == 0x53c, "rwndtext");
+#else
 _Static_assert(__builtin_offsetof(rwndtext, str) == 0x2b6 && sizeof(rwndtext) == 0x53c, "rwndtext");
+#endif
 #endif
 
 #define WNDTEXT_FACE_ANI 154              /* the faces' first archive (f200 …) */

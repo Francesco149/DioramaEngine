@@ -1277,8 +1277,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x49efa0` | `sub_49EFA0` | 148 | game | `ta_rec_run` | src/gwndzzz.c, src/gwndzzz.h |
 | `0x49f040` | `GoWndZzz__VectorDeletingDestructor_49F040` | 99 | game | `wndzzz_delete` | src/gwndzzz.c, src/gwndzzz.h |
 | `0x49f0b0` | `sub_49F0B0` | 579 | game | `wndzzz_draw` | src/gwndzzz.c, src/rtitle.c, src/rtitle.h |
-| `0x49f300` | `sub_49F300` | 4751 | game | `title_extra` | src/rtitle.c, src/rtitle.h |
-| `0x4a0590` | `title_rank_4A0590` | 995 | game | `title_rank` | src/rtitle.c, src/rtitle.h |
+| `0x49f300` | `sub_49F300` | 4751 | game | `title_extra` | src/rtitle.c, src/rtitle.h, src/ysf/tamenu.c |
+| `0x4a0590` | `title_rank_4A0590` | 995 | game | `title_rank` | src/rtitle.c, src/rtitle.h, src/ysf/tamenu.c |
 | `0x4a0980` | `sub_4A0980` | 150 | game |  | src/gwndzzz.c, src/gwndzzz.h |
 | `0x4a0a20` | `sub_4A0A20` | 175 | game | `ta_start` | src/gupdate.c, src/gwndzzz.c, src/gwndzzz.h |
 | `0x4a0ad0` | `method_GoWndZzz_virtual_8_4A0AD0` | 1943 | game | `wndzzz_update` | src/gwndzzz.c, src/gwndzzz.h |

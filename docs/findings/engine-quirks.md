@@ -1015,3 +1015,12 @@ NULL and faults. The game over on map 142 (`0x41a510`) says two lines at once wh
 
 `0x437fb0`: the two thresholds of a level lie at `0x55a278` (300, 3000; held 1, 3000) and are read by the level without a bound: at level 2 the charge is set to the entry
 past the pair + 1, 2 (or 271: the first motion of `0x55a280`). Nothing shows: the level stays 2.
+
+## 102. Felghana: the text window's tags
+
+`0x4df090`: a line without a speaker's name has its leading `<scale:..>` tags twice (moved over one by one, then the whole text appended to them); with a name the rest alone
+follows. A `<narration:N>` tag's number is copied 4 bytes too long (`'>' - tag - 7` from tag + 11): with a name its 8-byte buffer overflows by one for 5 digits, into a dead local.
+
+## 103. Felghana: the story's leaderboard list without Very Easy
+
+`0x4e0fae`: "Cancel" is placed by the count of the lines drawn, not by their numbers: over Nightmare's line, and it never lights (the row is 10, compared with 2 x 4).

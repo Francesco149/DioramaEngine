@@ -67,9 +67,6 @@ typedef struct ysky_calls {
     int (*fclose)(void *f);               /* 0x52fe4e */
     void *(*op_new)(uint32_t n);          /* 0x52fee5 */
     void (*pics_free)(void);              /* 0x4c05bd -> 0x4eb7e0 */
-    void *(*zzz_new)(void *o);            /* 0x4c0740 -> 0x4df720 */
-    void (*zzz_open)(void *o);            /* 0x4c0759 -> 0x4df820 */
-    void (*rank)(const void *w);          /* 0x4c0f4c -> 0x4e1f20 */
     void (*m2_a)(void);                   /* 0x4bfacd -> 0x4c4a00; the pages' set-ups, one call site each */
     void (*m2_b)(void);                   /* -> 0x4c5c90 */
     void (*m2_c)(void);                   /* -> 0x4c7730 */

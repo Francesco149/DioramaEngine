@@ -55,6 +55,7 @@
   "g_yupd.lang": "0x57e7ec",
   "g_yupd.t_retry": "0x55ac0c",
   "g_yupd.t_title": "0x55ac14",
+  "g_yupd_calls.ta_end": "port:yta_next",
   "g_yupd.cb_retry": "0x41a400",
   "g_yupd.cb_title": "0x41a490",
   "g_yupd.cb_lantern": "0x41d570",
@@ -62,7 +63,6 @@
   "g_yupd.cb_fps": "0x41d1b0"
  },
  "gates": {
-  "g_yupd_calls.ta_end": {"site": "0x41ab11", "in": "0x41aa10", "off": "8:0x48", "to": "0x4e2420", "args": []},
   "g_yupd_calls.update": {"site": "0x41ab47", "in": "0x41aa10", "off": "8:0x48", "to": "arg0.vt+0x8", "args": ["ecx"]},
   "g_yupd_calls.del_sweep": {"site": "0x41bbaa", "in": "0x41bb70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},
   "g_yupd_calls.del_reset": {"site": "0x41bfd5", "in": "0x41bf70", "off": "0x10", "to": "arg0.vt+0x4", "args": ["ecx", "s0"]},

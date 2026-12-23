@@ -18,6 +18,7 @@
   "dialog_layout": {"va": "0x4c1fc0", "args": ["ecx"], "no_shadow": "makes a DC a line (gdi_real)"},
   "dialog_pick": {"va": "0x4c2200", "args": ["ecx", "eax"], "no_shadow": "its script opens windows: their DCs (gdi_real, the only difference in 7 of 20 calls)"},
   "dialog_update": {"va": "0x4c2240", "args": ["ecx"], "no_shadow": "its picks open windows (gdi_real; shadowed once: 1,476 calls, 4 differ, in that alone)"},
+  "dialog_draw": {"va": "0x4c29e0", "args": ["s0", "s1"], "ret": "void"},
   "ystr_escapes": {"va": "0x4dee10", "args": ["s0", "s1"], "not_results": {"ebx": "saved and restored", "esi": "as ebx", "edi": "as ebx"}}
  },
  "binds": {
@@ -36,7 +37,7 @@
   "g_gwnddialog.paused": "0x59373b", "g_gwnddialog.whole": "0x594761", "g_gwnddialog.follow": "0x594760",
   "g_gwnddialog.in_idx": "0x5b6498", "g_gwnddialog.in_slots": "0x5b6430", "g_gwnddialog.mouse": "0x5c226c",
   "g_gwnddialog.moved": "0x5c2270", "g_gwnddialog.label": "0x5948a8", "g_gwnddialog.cb": "0x4c29e0",
-  "g_gscr_wnd.menu_page": "own", "g_gscr_wnd.wt_seq": "own", "g_gscr_wnd.wt_vt": "own",
+  "g_gscr_wnd.menu_page": "own", "g_gscr_wnd.wt_seq": "0x6066ac", "g_gscr_wnd.wt_vt": "0x55f5c8",
   "g_gscr_wnd.name_full": "0x57ef64", "g_gscr_wnd.name_first": "0x57d8bc", "g_gscr_wnd.name_last": "0x57e59c",
   "g_gscr_wnd.name_x4": "0x57e634", "g_gscr_wnd.lang": "0x57e7ec"
  },

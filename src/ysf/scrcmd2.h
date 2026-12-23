@@ -60,9 +60,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     void (*b8_init)(void *o, void *o2);                                                 /* 0x4b1670 */
     void (*boss_cmd)(void *o, uint32_t n, void *queue, const int32_t *d);          /* 0x4b25a0 */
     void (*sky_layer)(uint32_t a, uint32_t b, void *sky, float c, float d, float e, float f, float g, float h);   /* 0x4beb50 */
-    void *(*wt_new)(void *o);                                                      /* 0x4dd480 */
-    void (*wt_init)(void *w);                                                      /* 0x4dd6a0 */
-    void (*wt_set)(const char *text, const char *name, void *w);                   /* 0x4df090 */
     void (*pic_setup)(const void *spec, void *xx);                                 /* 0x4eb810 */
 } ycmd_calls;
 extern ycmd_calls g_ycmd_calls;
