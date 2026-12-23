@@ -1132,7 +1132,15 @@ void xx_proj_waterline(gxx *o, const float *v)
     ripple_spawn_turned(pt, 2.25f, a, 0x100);
 }
 
-/* FUN_004aa610: a scorch decal (a sub-4 GoXx: list 9, mode 0x24641, the colour, keep, 0.25 above the point (qword
+#else
+static inline long double u2ld(uint32_t u)
+{
+    long double v = (long double)(int32_t)u;
+    if ((int32_t)u < 0) v += 0x1p32L;
+    return v;
+}
+#endif
+/* FUN_004aa610 / YSF_004e9d40: a scorch decal (a sub-4 GoXx: list 9, mode 0x24641, the colour, keep, 0.25 above the point (qword
  * 0x52ec78), turn 0, the radius, ending at `frames` (unsigned → float)) */
 void xx_scorch(uint32_t rgba, uint32_t frames, float radius, const float *at, uint8_t keep)
 {
@@ -1150,8 +1158,13 @@ void xx_scorch(uint32_t rgba, uint32_t frames, float radius, const float *at, ui
     s.at[2] = at[2];
     s.keep = keep & 1;
     s.radius = radius;
+#ifdef DE_GAME_YSF
+    xx_floor_setup(x, &s);
+#else
     g_gxx17_calls.floor(x, &s);
+#endif
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a2650: sub 30 (+0x12), counted ([30]); +0x160 / +0x164 the spec's third / fourth dwords; the frame (+0x20) and
  * +0x60 its two matrices */

@@ -67,3 +67,5 @@
 4d2450	:4@004d24(?:7f|84) 8>f\S+ 	retail-ub	Felghana: the menu's state -1 / -2 as the light's old or new page (0..22): its stack copy of the rectangles read before its start
 4d2ac0	:4@004d2a(?:ec|f1) 4>\S+ 	retail-ub	Felghana: a state no shop has (0, 10) as the light's old or new page: its stack copy of the rectangles is filled from page 1 to 5 only
 4d8e10	:4@004d8fcc 4>f\S+ 	retail-ub	Felghana: as 4d2ac0: the state -2
+4e52e0	:4@004e(?:536b|569f) \S+>0 	retail-ub	Felghana: no id to drop (n 0): the id read from the word under its empty copy (as Ys VI 0x4a8460)
+4e5790	:4@004e57cb \S+>0 	retail-ub	Felghana: as 4e52e0

@@ -331,6 +331,10 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   Another page of that kind (the title's): `menkit.h` (`under`, `picked`, `fades`, `step`, ..) is what they are written with.
 - The light over all keeps its state in 0x590980 for the camp menu and in 0x590984 for the shop: same code, one dword apart (`rm_menu_frame`'s `cur`): every other function of the shop was clean at the first build.
 - `chanreset.py` prints a rectangle with its size in the anchors (`anc(80, 32)`, the shop's command rows): retail's own slip, written as it is.
+- **xx1, first batch** (`ports/xx1.json`): the ground decals and their triangles, blood, drip, footprint, scorch, splash, the dropped items, the sparkle, `mat_axis_angle`: the bodies are `gxxnew.c`'s, `gxx17.c`'s,
+  `gscr_xx.c`'s, opened by moving the `#ifndef` pairs; what has fewer arguments in Felghana goes through `ysf/xx1.c`. `g_gxx` (`gxx.c`'s inputs) exists now, `own` but for two: bind the rest with the first update.
+  Gates still on `xx_items` / `xx_pickups` / `yxx_blood` though their callee is ported (they run it through the hook): `script`'s items1 .. 3, `motion`'s fx_a / fx_b, `scrcmd2`'s and `aistep`'s pickups, `enemy`'s blood:
+  the members' types differ. Next: `xx_puff_update` 0x4e2b80, `xx_flare_update`, `xx_glow_update`, `xx_ripples_update` (twins in `gxx.c`, `gxx2.c`), then 0x4e3810 (the items' update, 5.8 KB, no twin).
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
   it pops (0x4d6290): port the callee. `portreg` cannot read a member `T (*name)[2]`: typedef the row.

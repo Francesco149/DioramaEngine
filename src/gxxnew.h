@@ -198,7 +198,11 @@ uint32_t xx_floor_setup(gxx *x, const gxx_floor_spec *s);      /* FUN_004aa2c0 (
 const float *xx_puff_setup(gxx *x, const gxx_puff_spec *s);    /* FUN_004a1d30 (thiscall, retn 4; EAX the spec's uv) */
 void *xx_dust(uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t step, int32_t life, const float *at, float size,
               float spread, float speed, float drag, int32_t under);   /* FUN_004a7dd0 (cdecl, 12) */
+#ifdef DE_GAME_YSF
+void xx_sparkle(const float *at, float ang, float speed, int32_t water, int32_t item);
+#else
 void xx_sparkle(const float *at, float ang, float speed, int32_t water);   /* FUN_004a80b0 (cdecl) */
+#endif
 void *xx_bounce_burst(uint32_t n, int32_t step, int32_t life, int32_t tex, float width, const float *at, float sp_lo, float sp_hi,
                       float vy_lo, float vy_hi, float a_lo, float a_hi);   /* FUN_004a9f90 (cdecl, 12) */
 uint8_t xx_splash(uint32_t n, uint32_t rgba, int32_t step, int32_t life, float lo, float hi, const float *at, float r);   /* FUN_004aa710
@@ -207,9 +211,14 @@ uint8_t xx_blood(uint32_t n, uint32_t rgb, int32_t step, int32_t life, float lo,
                  int32_t white);          /* FUN_004aaa60 (cdecl, 10; AL) */
 uint8_t xx_drip(uint32_t rgb, int32_t life, float lo, float hi, const float *at);   /* FUN_004aace0 (cdecl; AL) */
 void xx_footprint(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t keep);   /* FUN_004aae70 (cdecl) */
+#ifdef DE_GAME_YSF
+void xx_items(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at,
+              float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);
+#else
 void xx_items(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at,
               float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb,
               const int32_t *slots);      /* FUN_004a8460 (cdecl, 18) */
+#endif
 void xx_pickups(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t spin, int32_t c, int32_t d);   /* FUN_004a87a0
                                            * (cdecl) */
 void xx_pickups_rgb(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t spin, int32_t c, int32_t d,

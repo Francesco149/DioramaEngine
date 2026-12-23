@@ -76,9 +76,9 @@ typedef struct ysvm_calls {               /* the CRT, the unported callees */
     void (*free_pl2)(void);                                                        /* 0x434440 */
     void (*auras_off)(void);                                                       /* 0x433d40 */
     void (*lock_pl)(void);                                                         /* 0x433dd0 */
-    void (*items1)(const int32_t *ids, int32_t n, int32_t img, int32_t count, int32_t a, int32_t b, int32_t c, const float *at, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, int32_t d);   /* 0x4e52e0 */
-    void (*items2)(const int32_t *ids, int32_t n, int32_t img, int32_t count, int32_t a, int32_t b, int32_t c, const float *at, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, int32_t d);
-    void (*items3)(const int32_t *ids, int32_t n, int32_t img, int32_t count, int32_t a, int32_t b, int32_t c, const float *at, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, int32_t d);
+    void (*items1)(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at, float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);   /* 0x4e52e0 */
+    void (*items2)(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at, float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);
+    void (*items3)(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at, float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);
     void (*blood)(const float *at, int32_t n, uint32_t rgb, int32_t t, float f1, float f2, float f3, int32_t a, int32_t b);   /* 0x4ea160 */
 } ysvm_calls;
 extern ysvm_calls g_ysvm_calls;

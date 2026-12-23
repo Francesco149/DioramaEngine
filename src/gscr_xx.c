@@ -180,7 +180,15 @@ void xx_node_sprite(int32_t sid, const char *mesh, const char *node)
     g_gscr_xx_calls.nd_setup(x, &s);
 }
 
-/* FUN_004a88f0 (cdecl): item `item` dropped at `at` 0.3 up (qword 0x5311d8; a float) — a GoXx (0x4a12e0) set up as sub 1
+#else
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+static gxx *xx_make(void)
+{
+    void *o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);                 /* 0x403680 */
+    return o ? xx_new(o) : 0;
+}
+#endif
+/* FUN_004a88f0 / YSF_004e5830 (cdecl): item `item` dropped at `at` 0.3 up (qword 0x5311d8; a float) — a GoXx (0x4a12e0) set up as sub 1
  * (0x4a8250): its icon (0x578940), mode 0x14641, white, no slot, kind 2 (water: bits | 0x28), size 0.9, end 210 */
 void xx_item_drop(int32_t item, int32_t water, const float *at)
 {
@@ -202,6 +210,7 @@ void xx_item_drop(int32_t item, int32_t water, const float *at)
     s.pos[2] = at[2];
     xx_item_setup(x, &s);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a1730 (thiscall): sub 5, a flare — following the spec's object (its position) or the spec's point, frames, the
  * occlusion test; the object's position and velocity from the spec */

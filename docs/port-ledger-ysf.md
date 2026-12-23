@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1614 game functions / 829,106 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (68.00% of bytes); + 0 library functions; 1612 with a row.
+**1658 game functions / 894,998 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (73.40% of bytes); + 0 library functions; 1656 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -769,6 +769,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x484e70` | `GoBoss2__vf8` | 8022 | game | `boss`: `yboss2_update` | src/ysf/boss.h, src/ysf/boss2.c |
 | `0x486e20` | `boss1_draw_486E20` | 286 | game | `boss`: `yboss2_draw` | src/ysf/boss.h, src/ysf/boss2.c |
 | `0x486f40` | `sub_486F40` | 118 | game | `boss`: `boss2_free` | src/ysf/boss2.c |
+| `0x486fe0` | `sub_486FE0` | 23 | game | `boss`: `yboss3_cam` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x487010` | `sub_487010` | 17 | game | `boss`: `yboss3_seq` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x487030` | `sub_487030` | 21 | game | `boss`: `yboss3_paced` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x487090` | `sub_487090` | 175 | game | `boss`: `yboss3_new` | src/ysf/boss.h, src/ysf/boss3.c |
@@ -780,6 +781,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x488050` | `sub_488050` | 446 | game | `boss`: `yboss3_cmd` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x488210` | `sub_488210` | 244 | game | `boss`: `yboss3_touch` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x488310` | `sub_488310` | 227 | game | `boss`: `yboss3_ahead` | src/ysf/boss.h, src/ysf/boss3.c |
+| `0x488400` | `sub_488400` | 34876 | game | `boss`: `yboss3_think` | src/ysf/boss.h, src/ysf/boss3a.c |
 | `0x495460` | `sub_495460` | 682 | game | `boss`: `yboss3_draw` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x495710` | `sub_495710` | 118 | game | `boss`: `boss3_free` | src/ysf/boss3.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
@@ -1003,11 +1005,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c6fa0` | `sub_4C6FA0` | 811 | game | `mendraw`: `ym_equip_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c72d0` | `sub_4C72D0` | 595 | game | `mendraw`: `ym_equip_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4c7530` | `sub_4C7530` | 96 | game | `menstep`: `ym_equip_rect` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4c7590` | `sub_4C7590` | 414 | game | `mendraw`: `ym_items_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c7730` | `sub_4C7730` | 1073 | game | `mendraw`: `ym_items_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c7b70` | `sub_4C7B70` | 1359 | game | `menstep`: `ym_items_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c80d0` | `sub_4C80D0` | 1309 | game | `mendraw`: `ym_items_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c85f0` | `sub_4C85F0` | 670 | game | `mendraw`: `ym_items_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4c8890` | `sub_4C8890` | 94 | game | `menstep`: `ym_items_rect` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4c88f0` | `sub_4C88F0` | 623 | game | `mendraw`: `ym_flags_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c8b60` | `sub_4C8B60` | 4200 | game | `mendraw`: `ym_flags_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c9bd0` | `sub_4C9BD0` | 186 | game | `menstep`: `ym_wing` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c9c90` | `sub_4C9C90` | 234 | game | `mendraw`: `ym_region_open` | src/ysf/menreset.c, src/ysf/menu.h |
@@ -1037,22 +1041,26 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4cfc90` | `sub_4CFC90` | 382 | game | `mendraw`: `ym_ask_b_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cfe10` | `sub_4CFE10` | 1514 | game | `menstep`: `ym_ask_b_step` | src/gmlist.c |
 | `0x4d0410` | `sub_4D0410` | 66 | game | `mendraw`: `ym_ask_b_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d0460` | `sub_4D0460` | 165 | game | `mendraw`: `ym_picker_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d0510` | `sub_4D0510` | 821 | game | `menstep`: `rm_pick_reset` | src/gmitem.c |
 | `0x4d0850` | `sub_4D0850` | 991 | game | `menstep`: `rm_pick_update` | src/gmitem.c |
 | `0x4d0c40` | `sub_4D0C40` | 281 | game | `menstep`: `rm_slider_set` | src/gmitem.c |
 | `0x4d0d60` | `sub_4D0D60` | 665 | game | `menstep`: `ym_slider_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d1000` | `sub_4D1000` | 417 | game | `menstep`: `ym_slider_default` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d11b0` | `sub_4D11B0` | 398 | game | `mendraw`: `ym_config_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d1340` | `sub_4D1340` | 1826 | game | `mendraw`: `ym_config_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d1a70` | `sub_4D1A70` | 174 | game | `menstep`: `ym_marks_uv` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d1b20` | `sub_4D1B20` | 1994 | game | `menstep`: `ym_config_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d2320` | `sub_4D2320` | 302 | game | `mendraw`: `ym_config_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d2450` | `sub_4D2450` | 1642 | game | `menstep`: `ym_shade` | src/gmlist.c, src/gmlist.h |
+| `0x4d2ac0` | `sub_4D2AC0` | 918 | game | `shpstep`: `ysh_shade` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d2f10` | `sub_4D2F10` | 671 | game | `mendraw`: `ym_extra_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d31b0` | `sub_4D31B0` | 761 | game | `menstep`: `ym_extra_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d34c0` | `sub_4D34C0` | 49 | game | `mendraw`: `ym_extra_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d35b0` | `sub_4D35B0` | 759 | game | `mendraw`: `ym_extra2_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d38b0` | `sub_4D38B0` | 49 | game | `mendraw`: `ym_extra2_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d38f0` | `sub_4D38F0` | 1035 | game | `menstep`: `ym_extra2_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d3d10` | `sub_4D3D10` | 230 | game | `mendraw`: `ym_pics_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d3e00` | `sub_4D3E00` | 68 | game | `menstep`: `ym_pics_open` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d3e50` | `sub_4D3E50` | 1236 | game | `mendraw`: `ym_pics_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d4330` | `sub_4D4330` | 69 | game | `mendraw`: `ym_pics_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
@@ -1061,19 +1069,41 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4d4bd0` | `sub_4D4BD0` | 1369 | game | `menstep`: `ym_pics_move` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d5130` | `sub_4D5130` | 47 | game | `mendraw`: `ym_pic_first` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d5160` | `sub_4D5160` | 85 | game | `mendraw`: `ym_pic_rec` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d51c0` | `sub_4D51C0` | 624 | game | `mendraw`: `ym_book_new` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4d5430` | `sub_4D5430` | 89 | game | `menstep`: `ym_book_free` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d5490` | `sub_4D5490` | 1708 | game | `mendraw`: `ym_book_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d5b40` | `sub_4D5B40` | 1862 | game | `mendraw`: `ym_book_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d6290` | `sub_4D6290` | 999 | game | `menstep`: `ym_book_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d6690` | `sub_4D6690` | 3412 | game | `menstep`: `ym_book_fill` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d7520` | `sub_4D7520` | 1157 | game | `mendraw`: `ym_help_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d79b0` | `sub_4D79B0` | 91 | game | `mendraw`: `ym_help_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d7a10` | `sub_4D7A10` | 932 | game | `menstep`: `ym_help_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d7dc0` | `sub_4D7DC0` | 280 | game | `mendraw`: `ym_help_load` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d7ee0` | `rs_color_mul_4D7EE0` | 323 | game | `mendraw`: `rs_color_mul_m` | src/rsprite.c |
+| `0x4d8030` | `sh_wnd_new_4D8030` | 271 | game | `shpstep`: `ysh_new` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d8140` | `GoWndShop2__vf4` | 27 | game | `shpstep`: `ysh_delete` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d8160` | `sub_4D8160` | 379 | game | `shpstep`: `ysh_dtor` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d82e0` | `sub_4D82E0` | 2629 | game | `shpstep`: `ysh_open` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d8d30` | `GoWndShop2__vf8` | 213 | game | `shpstep`: `ysh_update` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d8e10` | `sh_step_4D8E10` | 500 | game | `shpstep`: `ysh_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9010` | `sub_4D9010` | 154 | game | `mendraw`: `ysh_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d9170` | `sub_4D9170` | 640 | game | `shpstep`: `ysh_cmd_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d93f0` | `sub_4D93F0` | 1297 | game | `shpstep`: `ysh_cmd_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9920` | `sub_4D9920` | 59 | game | `mendraw`: `ysh_cmd_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d9aa0` | `sub_4D9AA0` | 1100 | game | `shpstep`: `ysh_list_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9ef0` | `sh_list_4D9EF0` | 675 | game | `mendraw`: `sh_list` | src/rshop.c |
+| `0x4da1a0` | `sub_4DA1A0` | 1765 | game | `shpstep`: `ysh_list_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4da8a0` | `sub_4DA8A0` | 304 | game | `shpstep`: `ysh_list_tint` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4daa90` | `sub_4DAA90` | 426 | game | `shpstep`: `ysh_qty_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dac40` | `sub_4DAC40` | 2579 | game | `shpstep`: `ysh_qty_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4db6b0` | `sh_qty_4DB6B0` | 578 | game | `mendraw`: `sh_qty` | src/rshop.c |
+| `0x4dba80` | `sub_4DBA80` | 926 | game | `shpstep`: `ysh_up_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dbe20` | `sub_4DBE20` | 1360 | game | `shpstep`: `ysh_up_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dc380` | `sub_4DC380` | 454 | game | `shpstep`: `ysh_up_tint` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dc550` | `sub_4DC550` | 1406 | game | `mendraw`: `ysh_up_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4dcad0` | `sub_4DCAD0` | 89 | game | `shpstep`: `ysh_up_rect` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dcbe0` | `sub_4DCBE0` | 333 | game | `shpstep`: `ysh_ask_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dcd30` | `sub_4DCD30` | 1772 | game | `shpstep`: `ysh_ask_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dd430` | `sub_4DD430` | 66 | game | `mendraw`: `ysh_ask_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
 | `0x4dd480` | `wndtext_new_4DD480` | 269 | game | `title`: `wndtext_new` | src/gscr_wnd.c |
 | `0x4dd590` | `shop2_delete_4DD590` | 27 | game | `title`: `wndtext_delete` | src/gdtor.c |
@@ -1101,8 +1131,22 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4e2fb0` | `xx_dust_4E2FB0` | 1098 | game | `boss`: `yxx_dust` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4e3400` | `xx_sparkle_4E3400` | 512 | game | `xx1`: `xx_sparkle` | src/gxxnew.c |
+| `0x4e3600` | `xx_item_setup_4E3600` | 515 | game | `xx1`: `xx_item_setup` | src/gxxnew.c |
+| `0x4e52e0` | `xx_items_4E52E0` | 1024 | game | `xx1`: `xx_items` | src/gxxnew.c |
+| `0x4e56e0` | `xx_pickups_4E56E0` | 161 | game | `xx1`: `xx_pickups` | src/gxxnew.c |
+| `0x4e5790` | `xx_pickups_rgb_4E5790` | 149 | game | `xx1`: `xx_pickups_rgb` | src/gxxnew.c |
+| `0x4e5830` | `xx_item_drop_4E5830` | 235 | game | `xx1`: `xx_item_drop` | src/gscr_xx.c |
+| `0x4e9130` | `sub_4E9130` | 1208 | game | `xx1`: `xx_decal_tris` | src/gxxnew.c |
+| `0x4e95f0` | `xx_floor_setup_4E95F0` | 838 | game | `xx1`: `xx_floor_setup` | src/gxxnew.c |
+| `0x4e9d40` | `xx_scorch_4E9D40` | 218 | game | `xx1`: `yxx_scorch` | src/gxx17.c, src/ysf/xx1.h |
+| `0x4e9e20` | `xx_splash_4E9E20` | 827 | game | `xx1`: `xx_splash` | src/gxxnew.c |
+| `0x4ea160` | `xx_blood_4EA160` | 550 | game | `xx1`: `yxx_blood` | src/gxxnew.c, src/ysf/xx1.h |
+| `0x4ea390` | `xx_drip_4EA390` | 374 | game | `xx1`: `yxx_drip` | src/gxxnew.c, src/ysf/xx1.h |
+| `0x4ea510` | `xx_footprint_4EA510` | 219 | game | `xx1`: `xx_footprint` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
+| `0x4f2f60` | `mat_axis_angle_4F2F60` | 226 | game | `xx1`: `mat_axis_angle` | src/gxxnew.c |
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |
 | `0x4f6090` | `sub_4F6090` | 7967 | game | `xx2`: `yxx_proj_setup` | src/ysf/xx2.c, src/ysf/xx2.h |
 | `0x501720` | `xx_attack_setup_501720` | 426 | game | `boss`: `xx_attack_setup` | src/gxxnew.c |

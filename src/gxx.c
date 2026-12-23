@@ -14,6 +14,7 @@
 #include "rview.h"
 #include <string.h>
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+gxx_refs g_gxx;
 #else
 #include "retail_data.h"
 #include "crandom.h"

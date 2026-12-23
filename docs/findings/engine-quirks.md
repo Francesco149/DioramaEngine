@@ -1049,3 +1049,8 @@ frame 3347, an enemy of state 52.)
 `0x477570` (state 83, kind 0xb0): the calls after each strike are reckoned as rnd % 40 + 110 less one while it rages, and the sum used only as non-zero or not (`neg; sbb; and 0x32`): always 50
 (60 after motion 8, 30 after 300); the dice are drawn for nothing. `0x4706e0` (state 72, the partners): two of them get their walk slowed (0.8, 0.9) before the kind's record is copied over it: all walk
 alike. `0x473730` (state 76): the time to the first rock is a macro's min(120, rnd % 240): below 120 the dice are thrown again, so it can be up to 239.
+
+## 109. Felghana: the shop's two command rows are set up with their size in the wrong places
+
+`0x4d9170`: buy / leave get the rectangle (172, 3, 0, 318 + 32 i) and the *anchors* 80 and 32: x, y and the size moved by two arguments. The command box is state 0 of the window, which no shop opens on (a
+merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.

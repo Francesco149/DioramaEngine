@@ -26,6 +26,7 @@
   "actor_place": {"va": "0x42e080", "args": ["esi", "ecx", "s0"], "pops": 4, "ret": "void"}
  },
  "binds": {
+  "g_gact_tick_calls.print": "port:xx_footprint",
   "g_yact.vt_emotion": "0x55cfac",
   "g_yact.emo_seq": "0x6066b8",
   "g_yact.players": "0x5945dc",
@@ -64,7 +65,6 @@
  "calls": {"0x4302ac": "the CRT's _CIatan2", "0x42e964": "the CRT's, by its address (ci1)", "0x42e971": "the CRT's, by its address (ci1)", "0x42ea6e": "the CRT's, by its address (ci1)", "0x42ea7b": "the CRT's, by its address (ci1)", "0x42eb72": "the CRT's, by its address (ci1)", "0x42eb7f": "the CRT's, by its address (ci1)"},
  "not_addresses": {"0x40ff00": "a colour"},
  "gates": {
-  "g_gact_tick_calls.print": {"site": "0x430552", "in": "0x42fba0", "off": "0x110", "to": "0x4ea510", "args": ["s0", "s1", "s2", "esi", "s3", "-"]},
   "g_gact_tick_calls.dust": {"site": "0x430709", "in": "0x42fba0", "off": "0x110", "to": "0x4e2fb0", "args": ["s0", "-", "s1", "s2", "-", "-", "s3", "s4", "s5", "s6", "s7", "s8"]}
  },
  "tables": {

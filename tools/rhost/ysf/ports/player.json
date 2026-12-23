@@ -34,6 +34,8 @@
   "ymot_locus": {"va": "0x435be0", "args": [], "nstk": 1, "pops": 4, "call": "ymot_locus(0, (gplayer *)f->a[0], (const int32_t *)f->in.esi)"}
  },
  "binds": {
+  "g_ypl_calls.items": "port:xx_items",
+  "g_ypl_calls.blood": "port:yxx_blood",
   "g_ypl.player": "0x5945dc",
   "g_ypl.busy_a": "0x5948a0",
   "g_ypl.busy_b": "0x5948a4",
@@ -95,8 +97,6 @@
   "0x4339bb": "the kill count's (platform): g_ydmg_calls.kill_mark, damage's gate; an alloca frame has no fixed depth"
  },
  "gates": {
-  "g_ypl_calls.blood": {"site": "0x432539", "in": "0x432220", "off": "8:0x54", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
-  "g_ypl_calls.items": {"site": "0x4325af", "in": "0x432220", "off": "8:0x54", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},
   "g_ypl_calls.ach_spot": {"site": "0x4328ff", "in": "0x432830", "off": "0x5c", "to": "0x503ad0", "args": []},
   "g_ypl_calls.ach_level": {"site": "0x436fda", "in": "0x435e80", "off": "8:0x6c", "to": "0x503600", "args": ["esi"]},
   "g_ypl_calls.pickup": {"site": "0x4370a3", "in": "0x435e80", "off": "8:0x6c", "to": "0x4f2180", "args": ["edx", "eax", "s0", "s1", "s2"]}

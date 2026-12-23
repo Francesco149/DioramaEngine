@@ -164,6 +164,8 @@
   "yen_ai16": {"va": "0x443370", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_yen_calls.blood": "port:yxx_blood",
+  "g_yen_calls.items": "port:xx_items",
   "g_yen.frozen": "0x59373a",
   "g_yen.idle": "0x5c5614",
   "g_yen.step": "0x57c774",
@@ -194,10 +196,6 @@
   "g_yen.held": "0x593739",
   "g_yen.follows": "0x5c564c",
   "g_yen.partner_hp": "0x5c5d1c"
- },
- "gates": {
-  "g_yen_calls.items": {"site": "0x4759d2", "in": "0x475370", "off": "0x70", "to": "0x4e52e0", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16"]},
-  "g_yen_calls.blood": {"site": "0x44fd08", "in": "0x44f8a0", "off": "0x38", "to": "0x4ea160", "args": ["esi", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]}
  },
  "dead_stack": {"0x454380": "the walls' normals: a ray that was made but not cast keeps what the slot held (0x454985, 0x4549f9)"},
  "calls": {

@@ -93,7 +93,13 @@ static inline void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 #define K256 0x1.45f306p+5
 #define TWO_PI 0x1.921fb6p+2
 #define HALF_PI 0x1.921fb6p+0
+#define PI_D 0x1.921fb6p+1
+#define QUARTER_PI 0x1.921fb6p-1
+#define RSQRT2 0x1.6a09e6p-1
+#define K035 0x1.666666p-2
 gxxnew_refs g_gxxnew;
+gxxnew_calls g_gxxnew_calls;
+static inline void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 static gxx *xx_alloc(void)
 {
     void *o = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
@@ -126,9 +132,8 @@ void rand_dir_xz(float *x, float *z, float r)
 /* FUN_00449c30 / YSF_004314a0: 0x449bb0 at random_range(lo, hi) (0x429130's arithmetic inlined: the difference, product and sum each a
  * float) */
 void rand_ring_xz(float *x, float *z, float lo, float hi) { rand_dir_xz(x, z, random_range(lo, hi)); }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a2720: the rotation by ang about the unit axis (c = fcos, s = fsin, each a float; t = 1 − c kept in st): rows
+/* FUN_004a2720 / YSF_004f2f60: the rotation by ang about the unit axis (c = fcos, s = fsin, each a float; t = 1 − c kept in st): rows
  * (x·t·x + c, x·t·y + s·z, x·t·z − y·s, 0), (x·t·y − s·z, y·t·y + c, x·s − y·t·z, 0), (y·s − x·t·z, y·t·z − s·x, t·z·z + c,
  * 0), (0, 0, 0, 1) — each product left to right as retail's fmuls, each element a float */
 void mat_axis_angle(float *m, const float *a, float ang)
@@ -154,7 +159,6 @@ void mat_axis_angle(float *m, const float *a, float ang)
     m[15] = 1.0f;
 }
 
-#endif
 /* FUN_004a1390 / YSF_004e28e0: sub 0 (the drift) from its spec, counted ([0]) — the point and velocity (dwords), key / mode / layer, the
  * colour's low 24 bits, the delay, t 0, drag / depth / end, the turn's cos / sin (the angle × 256 / 2π through ftol), the
  * keys, the alpha keys × the colour's alpha byte (a float), the sizes, the strip's uv from the spec's rectangle (its NULL:
@@ -274,7 +278,8 @@ const float *xx_puff_setup(gxx *x, const gxx_puff_spec *s)
     return s->uv;
 }
 
-/* FUN_004aa2c0: sub 4 (a ground decal) from its spec, counted ([4]) — a ray from the spec's point down 5 (the function
+#endif
+/* FUN_004aa2c0 / YSF_004e95f0: sub 4 (a ground decal) from its spec, counted ([4]) — a ray from the spec's point down 5 (the function
  * static 0x5b9040, set once under the guard 0x5b904c) cast at the meshes' col_c (0x437bd0); none: dead (state bit 1, flags
  * bit 7 cleared). Else at the hit: list / mode / colour / delay / keep / white / hits, end, the ground's normal; alpha the
  * colour's alpha byte / 255 (.rdata 0x5373d0); a new[] block of 0xEC4 (135 24-byte vertices, then 135 weights), radius.
@@ -368,7 +373,7 @@ static float decal_weight(float y, float y0, float k)
     return xf32((long double)w * k);
 }
 
-/* FUN_004a2dd0 (cdecl; the decal query's callback, x = 0x4aa2c0's GoXx): with room for 3 vertices (cap − nvert, signed),
+/* FUN_004a2dd0 / YSF_004e9130 (cdecl; the decal query's callback, x = 0x4aa2c0's GoXx): with room for 3 vertices (cap − nvert, signed),
  * every listed triangle's mark cleared, then each one not yet marked marked and kept when (pos y + 0.75, a float) − its
  * centre's y lies in [−2, 2] (fcom test 5 jnp / test 41h jz: NaN kept) and its corners through the decal's frame (D3DX; x, z
  * its u, v) are neither all u < 0 nor all u > 1, nor all v (each compare jnz / jp on unordered: a NaN never culls): at nvert
@@ -417,7 +422,7 @@ void xx_decal_tris(const gcpair *pairs, uint32_t n, void *user)
     }
 }
 
-/* FUN_004a8250: sub 1 (a dropped item) from its spec, counted ([1]) and airborne (0x5b8fa0) — the point (dwords); the
+/* FUN_004a8250 / YSF_004e3600: sub 1 (a dropped item) from its spec, counted ([1]) and airborne (0x5b8fa0) — the point (dwords); the
  * velocity: the angle × 256 / 2π through ftol, cos / sin × speed, vy; tex / mode, shadow colour 0, the colour's low 24 bits,
  * delay / bits / drop colour / id / slot, end, ground 0, spin, size × 0.315; kind — 1 (swaying): the velocity's x / z × 0.35;
  * bits 0x10: landed; a 15-bit draw: bit 14 spin × −1, the blink phase its bits 8..9; base and prev the point; the strip
@@ -469,8 +474,6 @@ void xx_item_setup(gxx *x, const gxx_item_spec *s)
     it->v[0].color = 0xffffffffu;
     if (it->kind == 1 || !(it->drop_arg & 0xffffffu) || *g_gxxnew.blood < 2) it->drop_arg = 0;
 }
-#endif
-
 /* FUN_004a7dd0: n drifting particles (dust; sub 0, 0x4a1390) — the image texture tex, mode 0x46C1 when add else 0x4641,
  * layer 9 under water (else 11), colour rgba, depth −0.25 × size, keys 5 / 18, sizes size/2, size, 0.75 size, size/2, alpha
  * keys 0.5, 1, 0.5, 0, drag. Each: an angle random_f × 2π − π/2 (each a float) through ftol into the table (c, s); a
@@ -525,24 +528,34 @@ void *xx_dust(uint32_t n, int32_t tex, uint32_t rgba, int32_t add, int32_t step,
     }
     return ret;
 }
-#ifndef DE_GAME_YSF
-
-/* FUN_004a80b0: a sparkle (sub 0, 0x4a1390) — image texture 0x1D0 (.data 0x5787a0), mode 0x46C1, colour 0xFFFFFF80, layer
+/* FUN_004a80b0 / YSF_004e3400: a sparkle (sub 0, 0x4a1390) — image texture 0x1D0 (.data 0x5787a0), mode 0x46C1, colour 0xFFFFFF80, layer
  * 9 under water (else 11), depth −0.09, keys 5 / 12, sizes 0.18, 0.36, 0.27, 0.18, alpha keys 0.5, 1, 0.5, drag 0.001; the
  * velocity (fcos(ang), 0, fsin(ang)) × speed; at, y + 0.3; the turn random_f × 2π; end 18 */
+#ifdef DE_GAME_YSF
+void xx_sparkle(const float *at, float ang, float speed, int32_t water, int32_t item)   /* its colour by the item's number */
+#else
 void xx_sparkle(const float *at, float ang, float speed, int32_t water)
+#endif
 {
     gxx *x = xx_alloc();
     if (!x) return;
     gxx_drift_spec sp;                                                  /* var_78 */
     memset(&sp, 0, sizeof sp);
     sp.depth = -0.09f;                                                  /* .rdata 0x534c34 */
+#ifdef DE_GAME_YSF
+    sp.key = (uint32_t)(uintptr_t)g_imgtex[0x208];
+#else
     sp.key = (uint32_t)(uintptr_t)g_imgtex[0x1d0];
+#endif
     sp.k1 = 5.0f;                                                       /* .rdata 0x5312dc */
     sp.k2 = 12.0f;                                                      /* .rdata 0x52faa8 */
     sp.size[0] = 0.18f;                                                 /* .rdata 0x531088 */
     sp.mode = 0x46c1u;
+#ifdef DE_GAME_YSF
+    sp.rgba = (uint32_t)item - 24u <= 5 ? 0xff96e164u : (uint32_t)item - 30u <= 3 ? 0xffdcdcffu : (uint32_t)item - 34u <= 5 ? 0xff78ffffu : 0xffffff80u;
+#else
     sp.rgba = 0xffffff80u;
+#endif
     sp.size[1] = 0.36f;                                                 /* .rdata 0x534c30 */
     sp.size[2] = 0.27f;                                                 /* .rdata 0x534c2c */
     sp.size[3] = 0.18f;
@@ -561,6 +574,7 @@ void xx_sparkle(const float *at, float ang, float speed, int32_t water)
     xx_drift_setup(x, &sp);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a9f90: n bouncing trails (sub 3, 0x4a1540) — mode 0x146C1, colour 0xFFFFFFFF, width; each: the image texture tex,
  * end random_mod(life + 1) + 35, at, the angle / speed / vy random_range(a_lo, a_hi) / (sp_lo, sp_hi) / (vy_lo, vy_hi) in
  * that order, then the delay byte + step. Stops at a full pool. EAX: the last 0x4a1540's, 0 at a full pool; with n 0
@@ -589,7 +603,8 @@ void *xx_bounce_burst(uint32_t n, int32_t step, int32_t life, int32_t tex, float
     return ret;
 }
 
-/* FUN_004aa710: a splash where `at` is over the map's water — only with the map's water (0x579944 == 1): a ray from at
+#endif
+/* FUN_004aa710 / YSF_004e9e20: a splash where `at` is over the map's water — only with the map's water (0x579944 == 1): a ray from at
  * (y + 20.05) down 50 (.data 0x5677cc) at col_b (0x437970); no hit: AL 0. The same ray at col_c (0x437bd0): a hit above
  * the water's (the col_b hit's y below col_c's — fcompp test 5 jp: equal / NaN still splash): AL 0. Else n drifting
  * particles (sub 0, 0x4a1390): image texture 0x192 (.data 0x5786a8), mode 0x4641, layer 9, colour rgba; each a size s =
@@ -613,7 +628,11 @@ uint8_t xx_splash(uint32_t n, uint32_t rgba, int32_t step, int32_t life, float l
     gxx_drift_spec sp;                                                  /* var_1FC */
     memset(&sp, 0, sizeof sp);
     const float r2 = xf32((long double)r + r);                          /* arg_1C */
+#ifdef DE_GAME_YSF
+    sp.key = (uint32_t)(uintptr_t)g_imgtex[0x1ca];
+#else
     sp.key = (uint32_t)(uintptr_t)g_imgtex[0x192];
+#endif
     sp.mode = 0x4641u;
     sp.layer = 9;
     const uint32_t m = (uint32_t)life * 4u + 1u;                        /* ebp */
@@ -650,7 +669,7 @@ uint8_t xx_splash(uint32_t n, uint32_t rgba, int32_t step, int32_t life, float l
     return res;
 }
 
-/* FUN_004aaa60: blood — first the splash 0x4aa710 (n, rgb, step, life, lo, hi, at, r): it made one (AL): that. Else n
+/* FUN_004aaa60 / YSF_004ea160: blood — first the splash 0x4aa710 (n, rgb, step, life, lo, hi, at, r): it made one (AL): that. Else n
  * decals (sub 4, 0x4aa2c0): mode 0x24641, colour rgb, keep / white (bit 0 of each); each: list (the next word >> 16) % 3,
  * end random_mod(life + 1) + 250; white: list 0, end + 450, hits; else hits for list < 3 with rgb & 0xF0F0F0 and blood
  * above 1, and blood ≥ 2: end + 120; at + 0x449bb0's direction × random_range(0, r) (inlined), y + 0.25; the turn random_f
@@ -676,7 +695,9 @@ uint8_t xx_blood(uint32_t n, uint32_t rgb, int32_t step, int32_t life, float lo,
         sp.end = xf32(u2ld(random_mod((uint32_t)life + 1u)) + 250.0);  /* .rdata 0x52ebc8 */
         if (sp.white) {
             sp.list = 0;
+#ifndef DE_GAME_YSF
             sp.end = xf32((long double)sp.end + 450.0);                /* .rdata 0x534ca0 */
+#endif
             sp.hits = 1;
         } else {
             const uint8_t b = *g_gxxnew.blood;
@@ -697,7 +718,7 @@ uint8_t xx_blood(uint32_t n, uint32_t rgb, int32_t step, int32_t life, float lo,
     return (uint8_t)n;
 }
 
-/* FUN_004aace0: a drip of blood — the splash 0x4aa710 (1, rgb, 0, life, lo, hi, at, 0.2): AL. Else a decal (sub 4,
+/* FUN_004aace0 / YSF_004ea390: a drip of blood — the splash 0x4aa710 (1, rgb, 0, life, lo, hi, at, 0.2): AL. Else a decal (sub 4,
  * 0x4aa2c0): list 1 + bit 16 of the next word, mode 0x24641, colour rgb, end (random_mod(life + 1) + 250, + 120 with blood
  * ≥ 2) × 0.75, at, the turn random_f × 2π − π, radius random_range(lo, hi). AL 0 at a full pool; after the decal retail's
  * is 0x4aa2c0's EAX (here its low byte; callers ignore it) */
@@ -722,7 +743,7 @@ uint8_t xx_drip(uint32_t rgb, int32_t life, float lo, float hi, const float *at)
     return (uint8_t)g_gxxnew_calls.drip_floor(x, &sp);
 }
 
-/* FUN_004aae70: a footprint (sub 4, 0x4aa2c0): keep bit 0 of `keep`; list foot + 5, mode 0x24641, colour rgba, end 250, at
+/* FUN_004aae70 / YSF_004ea510: a footprint (sub 4, 0x4aa2c0): keep bit 0 of `keep`; list foot + 5, mode 0x24641, colour rgba, end 250, at
  * pos (+ 0, + 0.25, + 0: each a float), the turn angle + π/2, radius scale */
 void xx_footprint(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t keep)
 {
@@ -743,7 +764,7 @@ void xx_footprint(int32_t foot, uint32_t rgba, float scale, const float *pos, fl
     g_gxxnew_calls.print_floor(x, &sp);
 }
 
-/* FUN_004a8460: `count` dropped items (sub 1, 0x4a8250) of the ids[0..n) — mode 0x14641, colour white, bits, drop colour
+/* FUN_004a8460 / YSF_004e52e0 (no slots; 49 swaying images; no faster ids): `count` dropped items (sub 1, 0x4a8250) of the ids[0..n) — mode 0x14641, colour white, bits, drop colour
  * rgb, slot −1, spin, size; the end's base 90 (bits 4: 690; else blood ≥ 2: 105). The ids copied onto the stack (alloca) and
  * shuffled each time the cursor is back at 0: n swaps of [r % n] with [(r % n >> 16) % n] (r the next word: the second
  * index derived from the first, 0 below 65536 ids). Each item: id = the next id, its image texture base + id, kind 1 when
@@ -752,8 +773,12 @@ void xx_footprint(int32_t foot, uint32_t rgba, float scale, const float *pos, fl
  * speed × 3, y + 0.35 —; then the delay byte + step, the cursor wrapped at n. Stops at a full pool. (With n 0 retail reads
  * the stack word under its empty copy, its EH cookie, as the id; the port's buffer holds a 0 there.) */
 void xx_items(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at,
+#ifdef DE_GAME_YSF
+              float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb)
+#else
               float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb,
               const int32_t *slots)
+#endif
 {
     gxx_item_spec sp;                                                   /* var_64 */
     memset(&sp, 0, sizeof sp);
@@ -790,8 +815,12 @@ void xx_items(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int3
         sp.tex = g_imgtex[tx];
         sp.id = (uint32_t)id;
         sp.kind = 0;
+#ifdef DE_GAME_YSF
+        for (int k = 0; k < 49; k++)
+#else
         if (slots) sp.slot = slots[i];
         for (int k = 0; k < 27; k++)
+#endif
             if (tx == g_gxxnew.sway_tex[k]) {
                 sp.kind = 1;
                 break;
@@ -804,17 +833,19 @@ void xx_items(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int3
         sp.angle = random_range(a_lo, a_hi);
         sp.speed = random_range(sp_lo, sp_hi);
         sp.vy = random_range(vy_lo, vy_hi);
+#ifndef DE_GAME_YSF
         if ((uint32_t)id - 0x10eu <= 4u) {
             sp.speed = xf32((long double)sp.speed * 3.0);              /* .rdata 0x52ddc0 */
             sp.pos[1] = xf32((long double)sp.pos[1] + K035);
         }
+#endif
         xx_item_setup(x, &sp);
         sp.delay += (uint8_t)step;
         if (cur >= n) cur = 0;
     }
 }
 
-/* FUN_004a87a0: `count` pickups of ids[0..n) at `at` (0x4a8460: image textures from 0x238, delay step 2, life 1, bits 5 —
+/* FUN_004a87a0 / YSF_004e56e0 (from 0x270): `count` pickups of ids[0..n) at `at` (0x4a8460: image textures from 0x238, delay step 2, life 1, bits 5 —
  * 0xD with c — | 0x10 with d, size 0.9, spin 0.45 with `spin` (else 0), speed 0.01..0.045, vy 0.04..0.065, angle −π..π,
  * no drop colour, no slots) */
 void xx_pickups(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t spin, int32_t c, int32_t d)
@@ -822,19 +853,28 @@ void xx_pickups(const int32_t *ids, uint32_t n, uint32_t count, const float *at,
     int32_t bits = c ? 0xd : 5;
     if (d) bits |= 0x10;
     const float s = spin ? 0.45f : 0.0f;                                /* .rdata 0x52c0bc, written over arg_14 */
+#ifdef DE_GAME_YSF
+    xx_items(ids, n, 0x270, count, 2, 1, bits, at, 0.9f, s, 0.01f, 0.045f, 0.04f, 0.065f, -0x1.921fb6p+1f, 0x1.921fb6p+1f, 0);
+#else
     xx_items(ids, n, 0x238, count, 2, 1, bits, at, 0.9f, s, 0.01f, 0.045f, 0.04f, 0.065f, -0x1.921fb6p+1f, 0x1.921fb6p+1f, 0, 0);
+#endif
 }
 
-/* FUN_004a8850: the same from image textures 0x35 (bits 8 with c, | 0x10 with d; size 1, speed 0.02..0.09, vy 0.04..0.09) with
+/* FUN_004a8850 / YSF_004e5790 (from 0x31): the same from image textures 0x35 (bits 8 with c, | 0x10 with d; size 1, speed 0.02..0.09, vy 0.04..0.09) with
  * the drop colour rgb */
 void xx_pickups_rgb(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t spin, int32_t c, int32_t d, uint32_t rgb)
 {
     int32_t bits = c ? 8 : 0;
     if (d) bits |= 0x10;
     const float s = spin ? 0.45f : 0.0f;                                /* .rdata 0x52c0bc, written over arg_14 */
+#ifdef DE_GAME_YSF
+    xx_items(ids, n, 0x31, count, 2, 1, bits, at, 1.0f, s, 0.02f, 0.09f, 0.04f, 0.09f, -0x1.921fb6p+1f, 0x1.921fb6p+1f, rgb);
+#else
     xx_items(ids, n, 0x35, count, 2, 1, bits, at, 1.0f, s, 0.02f, 0.09f, 0.04f, 0.09f, -0x1.921fb6p+1f, 0x1.921fb6p+1f, rgb, 0);
+#endif
 }
 
+#ifndef DE_GAME_YSF
 /* 0x4ab970's shared spec: colour, depth −1 × size, keys, sizes size/2, size, 0.75 size, size/2, alpha keys 0.5, 1, 0.5, 0,
  * drag; flip (modes 0 / 1): its static toggled */
 static void puffs_spec(gxx_puff_spec *sp, int32_t rgba, float size, float drag, float k1, float k2, int32_t *flip)
