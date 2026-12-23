@@ -18,6 +18,7 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 | [`in-process-retail-host.md`](in-process-retail-host.md) | boot path, pacing, threads, config, x87 CW | verified 2026-10-14 |
 | [`headless-devices.md`](headless-devices.md) | host properties retail reads, the headless D3D9 / movie fakes, savestates, what the farm (wine) pins to equal the Windows box | corpus = `expected.json` on the farm 2026-12-22 |
 | [`ysf-boot.md`](ysf-boot.md) | **Felghana** (`ysf_win_dx9.exe`): boot path beside its Ys VI twins, config / profile, RNG, pacing, every address of `ed_ysf.h` | measured headless on the farm 2026-12-22 |
+| [`ysf-enemy-states.md`](ysf-enemy-states.md) | **Felghana**: the 85 updates by state of 0x591350 against one template, their AIs, kinds, maps, scenarios (`.tsv`) | `tools/port/enemystates.py`, `rhost.py coverage` 2026-12-23 |
 | [`msvc-crt.md`](msvc-crt.md) | the MSVC 2008 CRT: system heap, start-up order, setlocale("jpn"), stdio for Vorbis | ported 2026-11-29 |
 | [`renderer-state.md`](renderer-state.md) | draw lists, dynamic VB/IB, the D3D state shadow 0x5d9568.. | layout from xrefs 2026-10-14; partly ported |
 | [`unreached.md`](unreached.md) | every ported game function no scenario has run (114), each with the proof that nothing asks for it; none open | coverage 2026-12-22 |
