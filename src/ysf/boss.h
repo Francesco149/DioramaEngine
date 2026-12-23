@@ -67,17 +67,26 @@ typedef struct yboss_refs {
     const float *up3;                     /* 0x590f1c */
     float *light_dir;                     /* 0x6065b0 [4] the models' light, turned for the third's draw */
     const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
+    int32_t *cam_blend;                   /* 0x5c40b0 the camera's way back, */
+    float *cam_rate;                      /* 0x5c40b4 */
+    int32_t *shake_t;                     /* 0x5c428c */
+    float *shake;                         /* 0x5c4274 [3] */
     void (*cb_draw1)(drawrec *r, uint32_t arg);   /* 0x4806e0 */
     void (*cb_draw2)(drawrec *r, uint32_t arg);   /* 0x486e20 */
     void (*cb_draw8)(drawrec *r, uint32_t arg);   /* 0x4b2410 */
 } yboss_refs;
 extern yboss_refs g_yboss;
 
+typedef struct yboss3 yboss3_fwd;
 typedef struct yboss_calls {              /* the unported callees */
     void (*bolt1)(gxx *x, const gmo_aim_spec *s);                            /* → 0x4f4ee0 */
     void (*mark2)(const float *at, int32_t n, float r);   /* → 0x4e9d40 a mark on the ground where a ball is to fall */
     void (*ach_boss2)(void);
+    void (*ach_boss3)(void);
     void (*ach_boss1)(void);              /* → 0x502980 the platform's kill count */
+    void (*rain3)(int32_t n, yboss3_fwd *o, const float *at);   /* → 0x4e7840 homing shots */
+    void (*blood3a)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* → 0x4ea160 */
+    void (*blood3b)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);
 } yboss_calls;
 extern yboss_calls g_yboss_calls;
 
@@ -224,7 +233,9 @@ void yboss2_draw(drawrec *r, yboss2 *o);  /* YSF_00486e20 */
 
 typedef struct yboss3 {                   /* GoBoss3: two bodies ([2]: the first, the second) */
     struct {
-        uint8_t unk_000[0x20];
+        uint8_t unk_000[0x14];
+        int32_t id;                       /* +0x014 */
+        uint8_t unk_018[8];
         D3DMATRIX xform, local;           /* +0x020 */
         gcoll coll;                       /* +0x0A0 its chain: body[0] .., body[1] .. */
         uint32_t ncontact;
@@ -239,7 +250,7 @@ typedef struct yboss3 {                   /* GoBoss3: two bodies ([2]: the first
     ranim_ctl ctl[2];                     /* +0x180 */
     float alpha[2];                       /* +0x2C0 */
     float glow_a, glow_b;                 /* +0x2C8 of the first body's materials */
-    float unk_2d0;
+    float yaw;                            /* +0x2D0 */
     float yaw2;                           /* +0x2D4 where the second body looks */
     float glow;                           /* +0x2D8 a hit's flash */
     float hud_hp;                         /* +0x2DC */
@@ -247,18 +258,34 @@ typedef struct yboss3 {                   /* GoBoss3: two bodies ([2]: the first
     uint32_t atk_id;                      /* +0x2E8 */
     wg_bqueue q[2];                       /* +0x2EC the script's */
     int32_t prev[2];                      /* +0x37C */
-    uint8_t unk_384[4];
-    int32_t unk_388;
-    float unk_38c;
-    uint8_t unk_390[0x34];
+    uint32_t act;                         /* +0x384 what the first body does: 13 .. 26 (0 the start) */
+    uint32_t act_next;                    /* +0x388 … after 22 (it gets up) */
+    float t;                              /* +0x38C the act's time, up by the pace */
+    uint32_t n, n2;                       /* +0x390 calls counted (n: both bodies' acts) */
+    int32_t step;                         /* +0x398 the act's */
+    float unk_39c;
+    float speed;                          /* +0x3A0 */
+    float turn, turn_acc, turn_max;       /* +0x3A4 how fast it turns, by what that grows, up to */
+    uint8_t unk_3b0[4];
+    float brake;                          /* +0x3B4 */
+    int32_t unk_3b8;
+    float speed_max, speed_acc;           /* +0x3BC */
     int32_t unk_3c4;
     float unk_3c8[3];
-    int32_t unk_3d4;
-    float unk_3d8;
-    int32_t unk_3dc, unk_3e0;
-    uint8_t unk_3e4[0x2c];
+    uint32_t act2;                        /* +0x3D4 what the second body does: 0 .. 12 */
+    float t2;                             /* +0x3D8 */
+    int32_t unk_3dc;
+    uint32_t act2_was;                    /* +0x3E0 */
+    int32_t point;                        /* +0x3E4 the place the first goes to (-1 none), an act's once */
+    int32_t on2;                          /* +0x3E8 the second body's in its hole: 1 up */
+    float unk_3ec;
+    float speed2, turn2_max, speed2_max, speed2_acc;   /* +0x3F0 */
+    float unk_400;
+    int32_t unk_404;
+    uint8_t unk_408[8];
     float xform2[16], local2[16];         /* +0x410 the second body's place and yaw */
-    int32_t unk_490[2];
+    uint32_t since;                       /* +0x490 acts since 24 */
+    int32_t unk_494;
     float unk_498;
     gcoll body[2];                        /* +0x49C each body's first volume */
     uint32_t nvol[2];                     /* +0x4F4 */
@@ -270,19 +297,22 @@ typedef struct yboss3 {                   /* GoBoss3: two bodies ([2]: the first
     float unk_588, unk_58c;
     uint8_t unk_590[0x64];
     float flash;                          /* +0x5F4 */
-    int32_t unk_5f8[2];
-    uint8_t unk_600[0x28];
-    float unk_628[10];
-    uint8_t unk_650[0x4b0];
-    uint8_t unk_b00[0x168];
-    uint8_t unk_c68[0x448];
+    void *fx[2];                          /* +0x5F8 each body's effect */
+    void *bolt_fx[10];                    /* +0x600 */
+    float bolt_t[10];                     /* +0x628 */
+    float bolt_v[10][3];                  /* +0x650 */
+    float drop_at[90][3];                 /* +0x6C8 */
+    float drop_t[90];                     /* +0xB00 */
+    float drop_v[90][3];                  /* +0xC68 */
+    uint8_t ended;                        /* +0x10A0 */
+    uint8_t unk_10a1[0xf];
     gxx_mirror mirror;                    /* +0x10B0 */
 } yboss3;
 _Static_assert(__builtin_offsetof(yboss3, h.stats) == 0xd4 && __builtin_offsetof(yboss3, pace) == 0x160 && __builtin_offsetof(yboss3, ctl) == 0x180 &&
-               __builtin_offsetof(yboss3, alpha) == 0x2c0 && __builtin_offsetof(yboss3, q) == 0x2ec && __builtin_offsetof(yboss3, unk_388) == 0x388 &&
-               __builtin_offsetof(yboss3, unk_3d4) == 0x3d4 && __builtin_offsetof(yboss3, xform2) == 0x410 && __builtin_offsetof(yboss3, body) == 0x49c &&
+               __builtin_offsetof(yboss3, alpha) == 0x2c0 && __builtin_offsetof(yboss3, q) == 0x2ec && __builtin_offsetof(yboss3, act_next) == 0x388 &&
+               __builtin_offsetof(yboss3, act2) == 0x3d4 && __builtin_offsetof(yboss3, xform2) == 0x410 && __builtin_offsetof(yboss3, body) == 0x49c &&
                __builtin_offsetof(yboss3, contact) == 0x504 && __builtin_offsetof(yboss3, parts) == 0x554 && __builtin_offsetof(yboss3, unk_588) == 0x588 &&
-               __builtin_offsetof(yboss3, flash) == 0x5f4 && __builtin_offsetof(yboss3, unk_628) == 0x628 && __builtin_offsetof(yboss3, unk_b00) == 0xb00 &&
+               __builtin_offsetof(yboss3, flash) == 0x5f4 && __builtin_offsetof(yboss3, bolt_t) == 0x628 && __builtin_offsetof(yboss3, drop_t) == 0xb00 && __builtin_offsetof(yboss3, drop_v) == 0xc68 && __builtin_offsetof(yboss3, unk_404) == 0x404 &&
                __builtin_offsetof(yboss3, mirror) == 0x10b0, "yboss3");
 void yboss3_parts_new(void *m);           /* YSF_00487160 */
 void yboss3_parts_dtor(void *m);          /* YSF_004871c0 */
@@ -295,6 +325,8 @@ gobj *yboss3_delete(gobj *o, int32_t f);  /* YSF_00487140 */
 void yboss3_cmd(const int32_t *d, yboss3 *o, uint32_t n);   /* YSF_00488050 */
 void yboss3_touch(yboss3 *o, uint8_t one);   /* YSF_00488210 */
 uint8_t yboss3_ahead(const yboss3 *o);    /* YSF_00488310 */
+void yboss3_cam(float rate);              /* YSF_00486fe0 */
+void yboss3_think(yboss3 *o);             /* YSF_00488400: boss3a.c */
 void yboss3_draw(drawrec *r, yboss3 *o);  /* YSF_00495460 */
 
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */

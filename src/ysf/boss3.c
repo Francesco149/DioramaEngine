@@ -1,4 +1,4 @@
-/* ysf/boss3.c — GoBoss3 (two bodies: the second waits aside), see ysf/boss.h. Its AI (0x488400) and its update (0x490d80) are not ported yet. */
+/* ysf/boss3.c — GoBoss3 (two bodies: the second waits aside), see ysf/boss.h. Its AI is boss3a.c; its update (0x490d80) is not ported yet. */
 #include "ysf/boss.h"
 #include <d3dx9math.h>
 #include <string.h>
@@ -139,7 +139,7 @@ yboss3 *yboss3_setup(yboss3 *o)
     o->alpha[0] = 1.0f;
     o->alpha[1] = 1.0f;
     o->unk_588 = o->unk_58c = 0.0f;
-    o->unk_2d0 = 0.0f;
+    o->yaw = 0.0f;
     pstats *s = &o->h.stats;
     ystats_by_kind(2, s);
     const int32_t n = g_ps->tries;
@@ -171,20 +171,22 @@ yboss3 *yboss3_setup(yboss3 *o)
     o->xform2[13] = -5.5f;
     o->xform2[14] = 5.0f;
     D3DXMatrixRotationY((D3DXMATRIX *)(void *)o->local2, 1.5708f);
-    o->unk_3d4 = 7;
-    memset(o->unk_628, 0, sizeof o->unk_628);
-    memset(o->unk_b00, 0, sizeof o->unk_b00);
-    o->unk_3d8 = 0.0f;
-    o->unk_38c = 0.0f;
+    o->act2 = 7;
+    memset(o->bolt_t, 0, sizeof o->bolt_t);
+    memset(o->drop_t, 0, sizeof o->drop_t);
+    o->t2 = 0.0f;
+    o->t = 0.0f;
     o->unk_498 = 1.0f;
     o->glow_a = 1.0f;
-    o->unk_3dc = o->unk_3e0 = 0;
-    o->unk_5f8[0] = o->unk_5f8[1] = 0;
+    o->unk_3dc = 0;
+    o->act2_was = 0;
+    o->fx[0] = o->fx[1] = 0;
     o->glow_b = 0.0f;
-    o->unk_490[0] = o->unk_490[1] = 0;
+    o->since = 0;
+    o->unk_494 = 0;
     o->pace = 0.0f;
     o->unk_164 = 0.0f;
-    o->unk_388 = 0;
+    o->act_next = 0;
     o->unk_3c4 = 0;
     memset(o->unk_3c8, 0, sizeof o->unk_3c8);
     memset(o->unk_590, 0, sizeof o->unk_590);
@@ -221,6 +223,13 @@ gobj *yboss3_delete(gobj *o, int32_t f)
     yboss3_dtor((yboss3 *)(void *)o);
     if (f & 1) pool_free(&g_gobj.pool[GP_BOSS3], o);
     return o;
+}
+
+/* YSF_00486fe0 */
+void yboss3_cam(float rate)
+{
+    *G.cam_blend = -2;
+    *G.cam_rate = rate;
 }
 
 /* YSF_00488050 (ECX d, EDI o): a command of the script: 127 / 126 the elephant's place and way, the rest every boss's */

@@ -307,7 +307,12 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   a slot rewritten between two inlined `fx_spawn`s (`&L3c` printed without its values = look at the stores before it), `0.020000001f` typed as 0.02f (copy `symdis`'s literals as they are),
   `% 50` for `% 32`. `phi st0: A | B` is in the order the paths arrive, not `? :`: read the jump (the second boss's 0.9 / 0). The draws skip a body at alpha <= 0.12 (boss 2), < 0.01 (boss 3).
 - **GoBoss3** (`yboss3`): two bodies: two controllers (+0x180, +0x220), alphas, motions (+0x2E0), script queues (+0x2EC, +0x334), chains (+0x49C); the second's place +0x410, its yaw matrix
-  +0x450, angle +0x2D4. Its helpers have rows (`_seq`, `_paced`, `_touch`, `_ahead`); left: the AI 0x488400 (`leg-19`), the update 0x490d80, `0x486fe0` (writes 0x5c40b0 / 0x5c40b4).
+  +0x450, angle +0x2D4. Its helpers have rows (`_seq`, `_paced`, `_touch`, `_ahead`); left: the update 0x490d80 (`leg-19`).
+- **The third boss's AI (`ysf/boss3a.c`, 35 KB) is a function an act**: `act` (+0x384, 13 .. 26, its time `t`, `step`) for the first body, `act2` (+0x3D4, 0 .. 12, `t2`) for the second; then each
+  motion's end, `act2_next`, `act_next` (dice of 200 by distance and HP). `n` (+0x390) serves both. It took one build and one fix.
+- Reading a function that large: `briefs/bd2.py` (`symdis` + every store to a stack slot a later block reads, + the tables built on the stack) — plain `symdis.py` drops both: a flag that ends a state (`mov byte [esp+2F], 1`)
+  is invisible in it. After an x87 depth it got wrong it names 0.0 `0.25f`, `0.015f`, `F5_…`: look at the `fldz`. A setcc before a `jmp` into a shared tail has a constant of its own a path: read each `cmp`.
+- `(n % 15)` printed as an argument after `if (n % 15) != 0 goto` is 0 (effect 215's side): list the calls whose `side` push is a register. The thinned shadow (296 of 20,227) and 2,807 altered calls missed it; `--every 7` found it.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
