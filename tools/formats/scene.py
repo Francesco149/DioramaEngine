@@ -102,8 +102,8 @@ def check_family(A, ms):
     kinds = set()
     ck = A.get("MISC\\CASTINFO.DAT")
     if ck:
-        n = struct.unpack_from("<I", ck, 12)[0]
-        kinds = {gamefs.cstr(ck[16 + 0x80 * i:16 + 0x80 * i + 0x30], "latin1") for i in range(n)}   # kind_find: strcmp
+        size, n = struct.unpack_from("<II", ck, 8)                 # (Ys VI 0x80, Felghana 0x200)
+        kinds = {gamefs.cstr(ck[16 + size * i:16 + size * i + 0x30], "latin1") for i in range(n)}   # kind_find: strcmp
     sen = collections.Counter()
     for fn, (ext, magic, size, _ok) in sorted(FILES.items()):
         for nm in A.names(ext):

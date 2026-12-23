@@ -1,11 +1,14 @@
 # Maps: the map table and how a room is assembled
 
-> **Status:** every field below cites the port function that reads it (each ported function verified against the exe
-> by rhost shadow / hybrid; see `docs/port-ledger.md`). Unread = no reader in the port and none in IDA's data xrefs to
-> the table (`$DIORAMA_EPHE/decompiled-ida/dx9/data_xrefs.tsv`, target `0x578bfc`).  \
-> **Last verified:** 2026-11-29 against every map record and scene file of the shipped archives
-> (`python3 tools/formats/scene.py --check`; results at the end).  \
-> **Leads:** `tools/drive/walkmap.py` (cross-checked below), `../ys-rendering/docs/FORMAT_SPECS.md` (§ errors).
+Checked 2026-12-23: `tools/formats/scene.py --check` over every map record and scene file of both games; the offsets of
+the `.sen` / `.sct` / `.sfo` / `.sef` loaders against the exe's pseudocode. Open: the `.scm` fields and the map record's
+readers (from the port); unread scenelist fields rest on the port having no reader.
+
+The map table (`scenelist.sl`) lists every map: directory, name, music, light set. Each map's directory holds its script
+and its scene files (`.sen` exits, `.sct` actors, `.sfo` fog, `.scm` cameras, `.sef` effects, `.sob` objects).
+The engine loads the table at boot and the files on every map change. Unread = no reader in the port.
+
+**Leads:** `tools/drive/walkmap.py` (cross-checked below), `../ys-rendering/docs/FORMAT_SPECS.md` (§ errors).
 > Related: [`sob.md`](sob.md) (placed objects), [`yco.md`](yco.md) (collision), [`xso.md`](xso.md) (scripts),
 > [`ymo.md`](ymo.md) (models), [`archive.md`](archive.md) (the VFS: every path below is looked up `"%s.z"` first).
 
@@ -114,27 +117,28 @@ compared with `"continue"` / `"load"` / `"timeattack_init"` (`gload`); non-empty
 | +0x000 | char[0x20] | actor kind name — `kind_find` (`strcmp`, case-sensitive) in `castinfo.dat` (§8); unknown: skipped | `map_place` |
 | +0x108 | i32 | yaw, script degrees (`ang_from_deg`) | `map_place` |
 | +0x10C | f32[3] | position | `map_place` |
-| +0x118 | u32 | patrol point count (8 at most) | `actor_path_set` `FUN_00448fb0` |
+| +0x104 | i32 | the kind's index in `castinfo.dat` (all 1,324 records) — **unread** (the name is looked up) | — |
+| +0x118 | u32 | patrol point count (8 at most; 0 in every record) | `actor_path_set` `FUN_00448fb0` |
 | +0x120 | f32[8][3] | patrol points (the position appended while fewer than 7) | `actor_path_set` |
 | +0x184 | f32 | placed only when it truncates to the visit's spawn argument (§3 +0x240) | `map_place` |
 | +0x188 | i32 | script id (0: `actor_id` `FUN_0043ec30` picks one) | `map_place` |
 | +0x2A0 | i16[4] | wander box min z, min x, max x, max z | `map_place` |
 | +0x2A8 | i32 | non-zero: the wander stands | `map_place` |
-| other | | **unread** by `map_place` | — |
+| other | | **unread** by `map_place`; non-zero in data: +0x180 (f32 1 / 4 / 5 in 165 records) | — |
 
 Kind 13 (`CAST_ADOL`, the player) places the player instead (`player_place`); 227 of the 229 files hold one.
 
 ## 5. Map effects — `.sef` (funcid 41)
 
 `map_fx_load` (`FUN_0043f110`), 0x5C bytes: +0x00 i32 effect id (198 skipped), +0x04 f32[3] position, +0x10 f32[3]
-rotation in degrees (× π/180), → `fx_spawn` with unit scale. +0x1C..+0x5B **unread**.
+rotation in degrees (× π/180), → `fx_spawn` with unit scale. +0x1C..+0x5B **unread** (zero in every record).
 
 ## 6. Fog zones — `.sfo` (funcid 42)
 
 `map_sfo` (`FUN_0043f2e0`), `sfo_rec` (`src/gscr_sys.c`), 0x40 bytes; only the first 16 records: +0x00 f32[3] origin,
 +0x0C / +0x18 f32[3] box corners, +0x24 / +0x28 f32 fog start / end, +0x2C u32 colour, +0x30 i32 keep (record 0's value
 used for every zone: quirk), +0x34..+0x3F **unread**. Record 0 = the map's default fog (`fog_put`); the rest
-positioned zones (`fog_zone_new` `FUN_0043b370`, angle 0). Blend rate 0.02 fixed.
+positioned zones (`fog_zone_new` `FUN_0043b370`, angle 0). Blend rate 0.02 fixed. Unread bytes: zero.
 
 ## 7. Camera regions — `.scm` (funcid 43)
 
@@ -149,7 +153,7 @@ port (not claimed unread). Up to 64 regions.
 
 The `.sct` kind names resolve in `data\misc\castinfo.dat`: [`tables.md`](tables.md) §2.
 
-## 9. Results over the shipped data (2026-11-29, `python3 tools/formats/scene.py --check`)
+## 9. Results over the shipped data (`python3 tools/formats/scene.py --check`)
 
 - scenelist: header 0, 236 records, 54,760 bytes = 8 + 232 × 236; ids = indices; light sets {0 2 4 9 10 12 13 15 17};
   music ids 0..31; +0x84 set in 91 records (4 directories, all resolve); marker (999, 999) once, (0, 0) 45 times.
@@ -158,6 +162,10 @@ The `.sct` kind names resolve in `data\misc\castinfo.dat`: [`tables.md`](tables.
   `.sen` 210 / 576, `.sef` 60 / 336, `.sbe` 0. Every header and size matches its loader.
 - `.sen`: 2 records without a target (skipped); every target resolves; kind 0 × 380, 2 × 194 (2 = walk out, as 0);
   5 kill zones; every unread range zero.
+
+Felghana (same record sizes and headers): 241 maps, 231 rooms; `s_hidden1` and `s_battle1` have no script; 2 rooms take
+another map's model; no +0x84 scene set; `.sen` kinds 0 / 1 / 2 / 3, 23 kill zones; 3 `.sbe` files (5 records); `.sef`
++0x1C / +0x20 non-zero in 120 records; `castinfo.dat` records are 0x200 bytes ([`tables.md`](tables.md)).
 
 ## 10. Against the leads
 
