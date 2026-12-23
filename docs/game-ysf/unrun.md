@@ -40,3 +40,57 @@ Placement = `CAST_Mxxx` in a map's `.SCT`; AI = state `rec+0x64` of the kind rec
 | textsub, stl, ini, corefile, `rt_error`, crash_report | text-substitution lists and error paths: not by play |
 | input_pad / pad_enum / stick, coreimg img16, movie mv_cf, `rs_fit` | a joystick, 16-bit colour, narrow text: not under rhost |
 | transition_draw 0x427510, cursor_draw 0x419ee0, actor_gauge_draw 0x43a220, hud_time 0x428800 | by pointer; hud_time = a timer on screen (time attack) |
+
+## Blocks inside the ported functions (2026-12-23, 51 filed plays)
+
+`tools/port/blocks.py` (its docstring: list, coverage run, map, top, show): 1,805 functions, 44,626 blocks. **346,263 of 1,139,164 bytes never entered by a filed play**, 95,057 of them
+compared equal in altered calls whose batch is still on disk; 251,206 left. *left* overstates where the probe plays' batches are deleted: boss 3, 4, 5, 7, xx1, xx2 and the enemies were proven by probes
+(their commits). Areas from 2,000 bytes left; crt and platform left out:
+
+| area | functions | bytes | never entered | left after altered calls | functions never entered whole |
+|---|---|---|---|---|---|
+| all | 1805 | 1139164 | 346263 | 251206 | 286 |
+| boss7 | 22 | 39998 | 22774 | 22754 | 5 |
+| xx1 | 82 | 65950 | 22379 | 21176 | 28 |
+| boss5 | 15 | 34966 | 19814 | 12746 | 1 |
+| enemy6 | 17 | 24896 | 20561 | 9107 | 13 |
+| enemy4 | 23 | 45388 | 11171 | 8941 | 5 |
+| script | 5 | 15530 | 8014 | 8014 | 0 |
+| boss3 | 14 | 58762 | 19149 | 7966 | 2 |
+| enemy7 | 11 | 18979 | 15869 | 7589 | 6 |
+| enemy5 | 15 | 50355 | 8670 | 7459 | 0 |
+| boss4 | 18 | 37374 | 7581 | 7005 | 2 |
+| xx2 | 22 | 21112 | 7135 | 6933 | 7 |
+| title | 23 | 20395 | 9258 | 6580 | 2 |
+| enemy3 | 38 | 34407 | 15190 | 6315 | 14 |
+| scrcmd | 97 | 16368 | 6169 | 5768 | 28 |
+| skybox | 39 | 13019 | 5147 | 5006 | 10 |
+| geom | 11 | 8472 | 4613 | 4613 | 3 |
+| enemy2 | 38 | 41029 | 11787 | 4324 | 8 |
+| boss8 | 10 | 4850 | 4483 | 4268 | 7 |
+| menu2 | 58 | 47167 | 8315 | 3947 | 1 |
+| input | 37 | 9024 | 3922 | 3922 | 8 |
+| motion | 32 | 13016 | 7074 | 3798 | 4 |
+| textsub | 21 | 4723 | 3719 | 3719 | 9 |
+| ini | 52 | 11818 | 3605 | 3605 | 11 |
+| scndata | 19 | 7136 | 3737 | 3602 | 3 |
+| scene | 16 | 9447 | 2742 | 2687 | 3 |
+| d3dcore | 15 | 5646 | 2452 | 2452 | 1 |
+| corefile | 24 | 4492 | 2398 | 2398 | 9 |
+| engcfg | 8 | 8590 | 2312 | 2312 | 1 |
+| enemy1 | 28 | 29817 | 2872 | 2287 | 0 |
+| zinflate | 21 | 9787 | 2270 | 2270 | 0 |
+| rtext | 36 | 11317 | 2251 | 2251 | 4 |
+| menu1 | 32 | 32543 | 3661 | 2214 | 0 |
+| d3denum | 18 | 5904 | 2193 | 2193 | 7 |
+| cache | 41 | 6131 | 2157 | 2157 | 6 |
+| cpu | 13 | 3965 | 2123 | 2123 | 2 |
+| ogg | 35 | 6458 | 2083 | 2083 | 6 |
+| wndproc | 3 | 2683 | 2063 | 2063 | 1 |
+| shop | 25 | 19987 | 5064 | 2003 | 0 |
+
+**Read again from the disassembly** (~26 KB): `yscript_run` (every never-run funcid and opcode), `yxx_proj_setup`, sub 9 / 22 / 23 / 24's set-ups, `actor_init`, `ypl_status_add`, `ypl_auras`, `ym_book_fill`,
+GoBoss8's set-up and update, `yen_ai81`, `yen_rise_after`, `ysky_layers`, `yboss_cmd` (its last two arms), `mot_cut` (motions 16, 17). Errors: sub 9's two textures (Ys VI's indices), `actor_init`'s kinds 71 .. 73 (a jump
+past the difficulty's test); a third by altered calls: `ypl_magic_kind` (items 0x4b .. 0x4d). `mot_step`, `mot_frames`: against Ys VI's twin only (`twindiff.py`).
+**Not read again**: `rs_select`, `title_extra`, `wndzzz_update`'s board rows, `ytextsub_load`, `mdl_dds_texture`, `ykey_down`, `ysky_setup`, `yscript_start`, `ysh_qty_step`, `ysh_cmd_step`, `ym_flags_step`, the start-up.
+Open: `ymesh_setup` 0x4b3e40, one altered call of leg-26 (a material's flag byte 0xa0 > 3): six dwords of a heap block differ; not attributed.

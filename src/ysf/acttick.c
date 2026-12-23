@@ -265,7 +265,7 @@ int32_t actor_init(gplayer *a, int32_t id, int32_t state, int32_t kind, int32_t 
     case 60: f |= 0x10000000u; break;
     case 62: case 71: case 72: case 73:
         f |= kind == 62 ? 0x4000000u : 0x80000u;
-        if (g_ps->difficulty > 0 && g_ps->unk_1394) f |= 0x1000000u;
+        if ((kind != 62 || g_ps->difficulty > 0) && g_ps->unk_1394) f |= 0x1000000u;   /* 0x42de52 jumps past the difficulty's test */
         break;
     case 64: a->coll.flags = 8; a->coll.mask = 0x2f; f |= 0x2a1c41u; break;
     case 69: case 166: case 174: f |= 0x20000000u; break;

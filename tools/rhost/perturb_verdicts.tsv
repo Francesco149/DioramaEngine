@@ -75,3 +75,5 @@
 4965f0	:4@00496646 \S+>ffffffff 	retail-ub	Felghana: the late rocks' ring at -1 (0..63): its times' slot -1 is the ring's own index, read again by the next store
 497590	:4@0049(?:773d|783f|7cf7|858c) \S+>(?![012] )[0-9a-f]+ 	retail-ub	Felghana: a difficulty past 2: the stack table of three read behind its end (0x49773d; the wishes' limits 0, 1, 2)
 4e7840	0058eb4c:4@	retail-ub	Felghana: no live actor to choose from (the player is always one): the key read from the dead stack
+4386a0	005c5698:4@004389(?:74|bc) \S+>(?![0123] )[0-9a-f]+ 	retail-ub	Felghana: a sword level past 3: the combo tables' pointers 0x57d3c4 and the finishers 0x55a294 read behind their four
+435e20	005c5660:4@\S+ \S+>(?![012345] )[0-9a-f]+ 	retail-ub	Felghana: an armour's number past 5: the skins' tables 0x55be30 / 0x55be3c read outside their six

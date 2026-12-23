@@ -402,6 +402,13 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   it: `tools/port/hookbisect.py PLAY FRAMES [NAMES]` (which function), `tools/port/firstdiff.py PLAY LAST NAME` (which frame), then `--dump-at` both + `rhost.py diff`, `--watch-write ADDR@FRAME-1` → the port's `eip`
   → `build/rhost-ysf/rhost.map`. Give the field a fixed value; never move locals about until it passes.
 
+- **Three cheap nets before reading** (each needs `blocks.py map`): `tools/port/consts.py [RE]` = floats, immediates, strings, callees of never-entered blocks the compiled port has nowhere (`--off`: field offsets): 145
+  lines for the whole game, most of them divisions and masks; `tools/port/twindiff.py [RE]` = where a shared C function differs from its Ys VI twin there. Every image index is another in Felghana: `g_imgtex[371]` was 427.
+- A `jmp` out of one case into the middle of another's test (0x42de52): the C had the two cases as one, with the whole test. Look at where the jump lands, not at which block it joins.
+- **A script command no play runs**: a script's code lies at the same heap address in every run: `--dump-at`, look for an instruction with as many operands (`0x02000000 | funcid << 12 | dwords`), poke the funcid:
+  `probe.py cast s9 newgame-boot 7000 1500:20d9b9f4=34652164` turns `ysa_place` (130) into sub 9 (268) at frame 2961; + 4 is its first operand.
+- Two constraints at once in altered calls (a kind in EDX *and* a global): a copy of `perturb.Dict.sites` that returns only `S` lines of those sites (`S VA 4 r 2 8 1 0 12 e47 e48` = register EDX at the entry, `e` = that very value).
+
 ### What needs no port
 
 What a build without retail's code does not miss, though `pb modules` counts it (outside crt, platform and the bosses still in work):

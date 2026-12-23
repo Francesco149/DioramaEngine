@@ -257,6 +257,13 @@ void sx_sub9(int32_t id, const float *at)
  * 1.25, +0x180 0.125, +0x174 90, +0x188 1, +0x18C image texture 371, the four −1; flag 1: 0.85, 0.09, 112, 0.75, texture 482,
  * −96 (another flag: the spec's address — unreached); then +0x1C4 +0x1DC +0x1F8 +0x1FC 1 with the dwords +0x1F0 +0x1D4 +0x1B8
  * +0x19C; +0x170 the sub's live count & 3. EAX 9 */
+#ifdef DE_GAME_YSF
+#define S9_TEX0 427                       /* .data 0x594144 */
+#define S9_TEX1 538                       /* .data 0x594300 */
+#else
+#define S9_TEX0 371                       /* .data 0x57862c */
+#define S9_TEX1 482                       /* .data 0x5787e8 */
+#endif
 uint32_t xx_sub9_setup(gxx *x, const uint32_t *spec)
 {
     x->sub = 9;
@@ -266,14 +273,14 @@ uint32_t xx_sub9_setup(gxx *x, const uint32_t *spec)
     if (spec[3] == 0) {
         AF(float, x, 0x17c) = 1.25f;                                  /* .rdata 0x531084 */
         v = -1;
-        AF(uint32_t, x, 0x18c) = (uint32_t)(uintptr_t)g_imgtex[371];   /* 0x57862c */
+        AF(uint32_t, x, 0x18c) = (uint32_t)(uintptr_t)g_imgtex[S9_TEX0];
         AF(float, x, 0x180) = 0.125f;                                 /* .rdata 0x52d670 */
         AF(int32_t, x, 0x174) = 90;
         AF(float, x, 0x188) = 1.0f;
     } else if (spec[3] == 1) {
         AF(float, x, 0x17c) = 0x1.b33334p-1f;                         /* .rdata 0x53166c 0.85f */
         v = -96;
-        AF(uint32_t, x, 0x18c) = (uint32_t)(uintptr_t)g_imgtex[482];   /* 0x5787e8 */
+        AF(uint32_t, x, 0x18c) = (uint32_t)(uintptr_t)g_imgtex[S9_TEX1];
         AF(float, x, 0x180) = 0x1.70a3d8p-4f;                         /* .rdata 0x5313dc 0.09f */
         AF(int32_t, x, 0x174) = 112;
         AF(float, x, 0x188) = 0.75f;                                  /* .rdata 0x52dd54 */

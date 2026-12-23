@@ -528,7 +528,7 @@ void ypl_magic(float v, int32_t scaled, int32_t held)
 int32_t ypl_magic_kind(void)
 {
     const uint32_t k = (uint32_t)*acc2() - SWORD0;
-    return k < 3 ? (int32_t)k : 3;
+    return k < 6 ? (int32_t)(k % 3u) : 3;                             /* the bytes 0x438548: the items 0x4b .. 0x4d count as 0x48 .. 0x4a */
 }
 int32_t ypl_magic_lv(void)
 {
