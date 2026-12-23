@@ -288,8 +288,13 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   before the map loads, so its real `.ani` is there and the marks come in play; heap addresses are the same in every run, so an actor's HP, phase, place, the player's can be poked too (a dump:
   `farm.py scen NAME --ed ysf "--extra=--dump-at F,F" --fetch 'state_*.rhs'`, `rhs.py`). `game-over` (kinds 15, 16 from frame 720, their map loaded at 797, actors at 0x30003aa0 + 0x9c0 i) is short:
   the three of states 60 .. 62 met each of their ten attacks, their deaths and the last one's in 14 plays of 25 seconds together: `cast t game-over 5000 15=71@720 16=72@720 801:300045c0=62 801:300045c4=73 801:30004b0c=0`.
-- **Enemies done: states 1 .. 63, 65 .. 69, 71 .. 84** (`enemy1.c` .. `enemy7.c`, `entrio.c`). Left: 64 (0x4628f0, 9.6 KB, the parts' owner: its `cnt3` arms them, standard update 0x464e80), 70 (0x46bd50, 12 KB, own update
-  0x46ecd0: z bounded; dying, first frame: the kinds 0x3a, 0x3f killed). `enemy5.c`'s `ring`, `stones`, `two_shots`, `waves` (ai + 0xCC .. + 0xEB, spare fields used as a block of the state's own) are the pattern.
+- **Enemies: all 84 states done** (`enemy1.c` .. `enemy7.c`, `entrio.c`). `enemy5.c`'s `ring`, `stones`, `two_shots`, `waves` (ai + 0xCC .. + 0xEB, spare fields used as a block of the state's own) are the
+  pattern. State 64 owns nine parts (0x59487c, kinds 0x4c x 8, 0x4d the tail): only the last but one can be hurt; `[7]` dies, the tail moves up, `[6]` is next. A poke that kills one further up crashes
+  retail itself (0x46445b reads the slot it has just cleared).
+- `yfx_setup`'s mode 11 is `fx_spawn`'s `under` **0**, 9 is 1 (`((b)a.under e 0) * 2 + 9` in `symdis.py`): the one fault in states 64 and 70.
+- **A probe's player dies at the first blow and the play stands still from there** (the camera, no AI's target): his HP is the actor's, 0x300030e0 + 0xd8 (game-over's map); 0x5c4380 alone does nothing. Poke
+  it and his DEF (+ 0xe8) every 10 frames. A step no dice reach: poke `phase`, `phase_was`, `spr.id`, `spr.mark` (+0x6e4, +0x6e8, +0x928, +0x950) together, the place too. A poke's value is
+  a signed decimal: a negative float as an unsigned one saturates to 0x7fffffff, a NaN place that runs on without a word.
 - **Probe casts that end early in retail itself**: a motion the sprite lacks, poked into `spr.id` (E_FAIL, the game quits at the next frame); state 69 below half HP on game-over's map (it looks for ground near the player for
   ever: no Present); two of state 67 there (its spouts' effect 120 is NULL, 0x4f2a45): one is enough. A poke before the map load (797) into 0x5c5610 / 0x5c567c / 0x5c5648 is undone by it: poke at 801.
 - `symdis.py` more: a comparison whose jump is shared by several cases (`jmp` to a common `jbe`) shows only the first case's constant (state 84: 2, 8, 10 shots by the attack); `(-(X) & 50)` after `neg; sbb` is
