@@ -114,8 +114,8 @@ static void halt(yboss3 *o)
     o->q[0].r = 0.0f;
     o->speed_max = 0.0f;
     o->speed_acc = 0.0f;
-    o->unk_3b8 = 0;
-    o->unk_39c = 0.0f;
+    o->brake_n = 0;
+    o->lag = 0.0f;
     o->brake = 0.0f;
 }
 static void vel_scale(yboss3 *o)
@@ -323,8 +323,8 @@ static uint8_t act_ring(yboss3 *o)
             o->speed_acc = 0.001f;
             o->speed_max = pace_of(2.5f);
             o->brake = 0.0f;
-            o->unk_3b8 = 0;
-            o->unk_39c = 0.0f;
+            o->brake_n = 0;
+            o->lag = 0.0f;
             turning(o, 10.0f, 0.00075f);
         }
         if (o->point != -1) {
@@ -507,8 +507,8 @@ static uint8_t act_barrage(yboss3 *o)
             o->speed_acc = 0.005f;
             o->speed_max = pace_of(2.5f);
             o->brake = 0.0f;
-            o->unk_3b8 = 0;
-            o->unk_39c = 0.0f;
+            o->brake_n = 0;
+            o->lag = 0.0f;
             turning(o, 30.0f, 0.0023f);
             o->step = 0;
         }
@@ -641,9 +641,9 @@ static uint8_t act_whirl(yboss3 *o)
         q->r = reach_of(0.1f);
         o->speed_acc = 0.005f;
         o->speed_max = pace_of(0.1f);
-        o->unk_39c = 0.0f;
+        o->lag = 0.0f;
         o->brake = 0.0f;
-        o->unk_3b8 = 0;
+        o->brake_n = 0;
         o->turn_max = by_diff(0.5f);
         o->turn_acc = 0.0f;
         o->turn = by_diff(0.5f);
@@ -850,8 +850,8 @@ static uint8_t act_down(yboss3 *o)
     wg_bqueue *q = &o->q[0];
     if (1.0f > o->t) {
         q->r = reach_of(0.1f);
-        o->unk_3b8 = 0;
-        o->unk_39c = 0.0f;
+        o->brake_n = 0;
+        o->lag = 0.0f;
         o->speed = pace_of(0.5f);
         o->speed_max = pace_of(0.5f);
         o->turn = by_diff(2.0f);
@@ -910,7 +910,7 @@ static uint8_t act2_leap(yboss3 *o)
         o->fx[1] = fx_plain(o, 134, at);
         o->t2 = t_start(o, 1.0f, 1.0f);
         memcpy(q->to, p, 12);
-        o->unk_3ec = 0.5f;
+        o->lag2 = 0.5f;
         o->speed2 = 0.0f;
         o->turn2_max = by_diff(1.0f);
         o->speed2_acc = 0.01f;
@@ -933,8 +933,8 @@ static uint8_t act2_leap(yboss3 *o)
     if (0.0f < p[1]) {
         p[1] = 0.0f;
         q->r = 0.0f;
-        o->unk_400 = 0.0f;
-        o->unk_404 = 0;
+        o->brake2 = 0.0f;
+        o->brake2_n = 0;
         memset(q->vel, 0, 12);
     }
     if (p[1] < -0.2f && 18.0f < o->t2) {
@@ -961,7 +961,7 @@ static uint8_t act2_wait(yboss3 *o)
     if (rnd(100) < 35 && dist2(pos2(o)) < 64.0f) {
         o->act2 = yboss3_ahead(o) ? 4 : 5;
         o->t2 = t_start(o, 0.0f, 1.0f);
-        o->unk_3dc = 0;
+        o->struck = 0;
         return 0;
     }
     return 150.0f < o->t2 && over(&o->ctl[1]);
@@ -1009,7 +1009,7 @@ static uint8_t act2_dive(yboss3 *o)
         fx_plain(o, 210, at);
         o->t2 = t_start(o, 1.0f, 1.0f);
         memcpy(q->to, p, 12);
-        o->unk_3ec = 0.5f;
+        o->lag2 = 0.5f;
         o->speed2 = 0.0f;
         o->speed2_acc = 0.01f;
         o->speed_max = 0.0f;
@@ -1061,7 +1061,7 @@ static uint8_t act2_slam(yboss3 *o)
         set2(o, 5, 0);
         o->t2 = t_start(o, 1.0f, 1.0f);
         memcpy(q->to, p, 12);
-        o->unk_3ec = 0.5f;
+        o->lag2 = 0.5f;
         o->speed2 = pace_of(2.0f);
         o->turn2_max = by_diff(1.0f);
         o->speed2_acc = 0.0f;
@@ -1146,7 +1146,7 @@ static uint8_t act2_move(yboss3 *o)
         q->to[0] = xf32((long double)(rnd(110) + 165) / 10.0f);
         q->to[1] = p[1];
         q->to[2] = xf32((long double)(rnd(100) - 55) / 10.0f);
-        o->unk_3ec = 0.2f;
+        o->lag2 = 0.2f;
         o->speed2 = pace_of(2.0f);
         o->turn2_max = by_diff(1.0f);
         o->speed2_acc = 0.001f;
@@ -1256,9 +1256,9 @@ static void act2_next(yboss3 *o)
 {
     const uint32_t was = o->act2;
     o->t2 = 0.0f;
-    o->unk_3dc = 0;
-    o->unk_404 = 0;
-    o->unk_400 = 0.0f;
+    o->struck = 0;
+    o->brake2_n = 0;
+    o->brake2 = 0.0f;
     o->q[1].r = 0.0f;
     if (-10000.0f < pos2(o)[0]) o->n = 0;
     switch (was) {
@@ -1479,7 +1479,7 @@ void yboss3_think(yboss3 *o)
     if (!*G.whole) return;
     if (1.0f <= s->hp) {
         if (!g_ps->unk_1394) return;
-        if (s->hp < (long double)s->max_hp * 0.5f) o->unk_498 = xf32(2.0f - s->hp / ((long double)s->max_hp * 0.5f));
+        if (s->hp < (long double)s->max_hp * 0.5f) o->accel_k = xf32(2.0f - s->hp / ((long double)s->max_hp * 0.5f));
         uint8_t done = 0, done2 = 0;
         switch (o->act) {
         case 13: done = act_rain(o); break;

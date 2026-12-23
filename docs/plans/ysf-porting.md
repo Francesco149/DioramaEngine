@@ -312,7 +312,7 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   a slot rewritten between two inlined `fx_spawn`s (`&L3c` printed without its values = look at the stores before it), `0.020000001f` typed as 0.02f (copy `symdis`'s literals as they are),
   `% 50` for `% 32`. `phi st0: A | B` is in the order the paths arrive, not `? :`: read the jump (the second boss's 0.9 / 0). The draws skip a body at alpha <= 0.12 (boss 2), < 0.01 (boss 3).
 - **GoBoss3** (`yboss3`): two bodies: two controllers (+0x180, +0x220), alphas, motions (+0x2E0), script queues (+0x2EC, +0x334), chains (+0x49C); the second's place +0x410, its yaw matrix
-  +0x450, angle +0x2D4. Its helpers have rows (`_seq`, `_paced`, `_touch`, `_ahead`); left: the update 0x490d80 (`leg-19`).
+  +0x450, angle +0x2D4. Its helpers have rows (`_seq`, `_paced`, `_touch`, `_ahead`); its update is `boss3u.c`.
 - **The third boss's AI (`ysf/boss3a.c`, 35 KB) is a function an act**: `act` (+0x384, 13 .. 26, its time `t`, `step`) for the first body, `act2` (+0x3D4, 0 .. 12, `t2`) for the second; then each
   motion's end, `act2_next`, `act_next` (dice of 200 by distance and HP). `n` (+0x390) serves both. It took one build and one fix.
 - Reading a function that large: `briefs/bd2.py` (`symdis` + every store to a stack slot a later block reads, + the tables built on the stack) — plain `symdis.py` drops both: a flag that ends a state (`mov byte [esp+2F], 1`)
@@ -321,6 +321,10 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - Blocks behind three fields at once (act 21 + step 2 + `n` = 34) the altered calls do not find by chance: a scratch copy of `perturb.py` whose `S` lines keep only the act's sites, column 9 = 12 and
   the wanted values as `eHEX` (`e15` for +0x384, `e2` for +0x398, `e22 e2c e44 ..` for +0x390) reached the whole barrage in 72 s. Started without `pb` the play ends on another hash (no `glyph_*` in its
   RESULT line), the same one whatever the attempts did. A `poke` in a trace reaches retail's .data only, not an object.
+- **What a fight's play does not do, its probe does** (the third boss's update: 100 blocks behind the difficulty, two acts, the scene): an object's address is the same in every run (`FIRST: call 1 … ecx 200118b0`
+  in a shadow's log; `--dump-at F,F` + `rhs.py` for its fields), so `probe.py cast NAME leg-19 9000 F:VA=V ..` puts `act`, `t`, `step`, HP there mid-fight (floats as dwords), the player's HP and 0x5c5648 / 0x5c5644
+  (difficulty, rush) again every 20 frames: a death loads the save and puts them back. Hybrid of two such plays (Hard, Nightmare): under two minutes. Look at a counter in a dump that the act did run.
+- A `.rdata` row read as bytes: start at its address, not at the line's (0x55c798 begins in the middle of `objdump`'s row): the one fault in 18 KB.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes

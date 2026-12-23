@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1666 game functions / 921,205 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (75.55% of bytes); + 0 library functions; 1664 with a row.
+**1667 game functions / 939,335 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (77.04% of bytes); + 0 library functions; 1665 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -789,6 +789,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x488210` | `sub_488210` | 244 | game | `boss`: `yboss3_touch` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x488310` | `sub_488310` | 227 | game | `boss`: `yboss3_ahead` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x488400` | `sub_488400` | 34876 | game | `boss`: `yboss3_think` | src/ysf/boss.h, src/ysf/boss3a.c |
+| `0x490d80` | `GoBoss3__vf8` | 18130 | game | `boss`: `yboss3_update` | src/ysf/boss.h, src/ysf/boss3u.c |
 | `0x495460` | `sub_495460` | 682 | game | `boss`: `yboss3_draw` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x495710` | `sub_495710` | 118 | game | `boss`: `boss3_free` | src/ysf/boss3.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |

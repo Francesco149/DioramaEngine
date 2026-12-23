@@ -270,11 +270,12 @@ uint8_t yboss_seen(const yboss *o)
     return rs_frustum_sphere(c, F(const float, m, 0xa0));
 }
 
-void yboss_queue(yboss *o, void (*fn)(drawrec *, uint32_t))
+void yboss_queue(yboss *o, void (*fn)(drawrec *, uint32_t)) { yboss_queue_at(o, o->alpha, yboss_pos(o), fn); }
+void yboss_queue_at(void *o, float alpha, const float *p, void (*fn)(drawrec *, uint32_t))
 {
-    if (!(0.0f < o->alpha)) return;
-    const float *e = g_view->eye, *p = yboss_pos(o);
-    const uint32_t layer = 1.0f == o->alpha && !*g_yboss.faded ? 6 : 11;
+    if (!(0.0f < alpha)) return;
+    const float *e = g_view->eye;
+    const uint32_t layer = 1.0f == alpha && !*g_yboss.faded ? 6 : 11;
     const float dx = xf32((long double)e[0] - p[0]), dy = xf32((long double)e[1] - p[1]), dz = xf32((long double)e[2] - p[2]);
     drawrec_cb *r = draw_alloc(layer, 0, 36);
     if (!r) return;
