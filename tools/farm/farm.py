@@ -60,9 +60,19 @@ def rsync(args, what="rsync"):
     rc(subprocess.run(["rsync", "-a", "--no-owner", "--no-group", "-e", " ".join(SSH)] + args), what)
 
 
-def cap(gb, cmd):
+def held(cmd, **kw):
+    """CMD there, its stdin held open by this process: remote.sh batch / hold end their work when it closes (this process or its ssh
+    gone: tools/job stop, a kill, a crash)"""
+    return subprocess.Popen(SSH + [HOST, cmd], stdin=subprocess.PIPE, **kw)
+
+
+def cap(gb, cmd, unit=None):
     # a unit name of our own: resmon (work repo, tools/resmon/rules.toml) knows de-* on ampere's GPU, not an anonymous run-p….scope
-    return f"systemd-run --scope --quiet --unit=de-rhost-{os.getpid()}-{time.time_ns() // 1000000} -p MemoryMax={gb}G -p MemorySwapMax=0 -- bash -c {shlex.quote(cmd)}"
+    return f"systemd-run --scope --quiet --unit={unit or unit_name()} -p MemoryMax={gb}G -p MemorySwapMax=0 -- bash -c {shlex.quote(cmd)}"
+
+
+def unit_name():
+    return f"de-rhost-{os.getpid()}-{time.time_ns() // 1000000}"
 
 
 def wt():
@@ -151,7 +161,10 @@ def build(a):
     sync()
     ed = "ED=ysf " if os.environ.get("DE_ED") == "ysf" else ""
     cmd = shlex.join(a.cmd) if a.cmd else ed + "bash tools/rhost/build.sh"
-    rc(ssh(cap(12, f"cd {wt()} && nix develop {shell_env()} --command bash -c {shlex.quote(cmd)}")), "build")
+    u = unit_name()
+    p = held(cap(12, f"cd {wt()} && bash {remote()} hold {u} nix develop {shell_env()} --command bash -c {shlex.quote(cmd)}", u))
+    p.wait()
+    rc(p, "build")
     subprocess.run(["rsync", "-a", "-m", "--no-owner", "--no-group", "-e", " ".join(SSH), "--include=rhost*/", "--include=*.exe", "--include=*.map",
                     "--exclude=*", f"{HOST}:{wt()}/build/", os.path.join(ROOT, "build") + "/"])
 
@@ -197,8 +210,7 @@ def run_batch(bdir, exe=None, jobs=6, limit=3600, fetch=(), quiet=False, keep=Fa
         words = [win] + json.load(open(os.path.join(bdir, n, "argv.json")))
         open(os.path.join(bdir, n, "cmd.txt"), "w").write("".join(w.encode("utf-8").hex() + "\n" for w in words))
     rsync([bdir, f"{HOST}:{R}/de-rhost/runs/"], "send batch")
-    p = subprocess.Popen(SSH + [HOST, cap(4 + 3 * jobs, f"bash {remote()} batch {shlex.quote(b)} {jobs} {limit}")], stdout=subprocess.PIPE, text=True,
-                         errors="replace")
+    p = held(cap(4 + 3 * jobs, f"bash {remote()} batch {shlex.quote(b)} {jobs} {limit}"), stdout=subprocess.PIPE, text=True, errors="replace")
     out = []
     for line in p.stdout:
         out.append(line)

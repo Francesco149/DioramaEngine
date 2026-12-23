@@ -5,7 +5,23 @@
 #                                  smaller screen clamps a 1280×1024 window (wine's max track size: its client read 1007)
 #   remote.sh run RUNDIR           one rhost run (RUNDIR/cmd.txt = the argument words, one per line, hex) in a global slot
 #   remote.sh batch BATCH J LIMIT  every run dir of runs/BATCH, J at once, each under LIMIT seconds; '=== name rc secs' lines
+#   remote.sh hold UNIT CMD..      CMD, ended with everything in the systemd scope UNIT (this call's own) once the caller is gone
+# batch, hold: stdin is the caller's hold on the work (farm.py keeps its end open): it closes when farm.py or its ssh dies, however
+# they die, and the work here ends with it.
 ROOT=${DE_FARM_ROOT:-/data/diorama}
+held() {   # PID END..: wait for PID; when the caller's end of fd 3 closes first, END
+    local work=$1 rc; shift
+    ( while IFS= read -r -u 3 _; do :; done; trap '' TERM; "$@" ) < /dev/null > /dev/null 2>&1 &
+    local watch=$!
+    wait "$work"; rc=$?
+    kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null   # (once it has begun to END, that kill does nothing: END ends PID first, and is finished here)
+    return $rc
+}
+if [ "$1" = hold ]; then   # (before the exports: CMD keeps the caller's own environment)
+    exec 3<&0 < /dev/null
+    "${@:3}" 3<&- &
+    held $! systemctl kill --signal=KILL "$2.scope"; exit
+fi
 # d3dx9_43=n: Microsoft's, staged beside the exe by farm.py (wine's own computes other low bits)
 export WINEPREFIX=$ROOT/prefix-1080 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=;d3dx9_43=n" HOME=$ROOT/home DISPLAY=:91 DE_FARM_ROOT=$ROOT
 export PATH=$ROOT/wine/bin:$ROOT/xorg/bin:$PATH LIBGL_ALWAYS_SOFTWARE=1
@@ -42,12 +58,26 @@ run1() {   # RUNDIR LIMIT
     grep -aE 'FATAL|DIVERGE|diverged=[1-9]|^STATE-MISMATCH|^STANDALONE-HIT|STALL|SNAP-TEST' "$r/rhost.log" 2>/dev/null | head -${DE_FARM_LINES:-8}
     grep -aE '^RESULT' "$r/rhost.log" 2>/dev/null | tail -1
 }
+batch_pids() {   # the processes of batch $1 (its run directories in their command lines: run1's shells, timeout, wine's); the patterns
+    # come by a pipe, or grep would find itself
+    grep -alF -f <(printf '%s\n' "\\runs\\$1\\" "/runs/$1/") /proc/[0-9]*/cmdline 2>/dev/null | tr -dc '0-9\n'
+}
+end_batch() {   # BATCH XARGS_PID: by name, never the whole scope: a wineserver this batch started serves the other batches too
+    local i p
+    kill -KILL "$2" 2>/dev/null                    # first: it starts no further run
+    for i in $(seq 40); do
+        p=$(batch_pids "$1"); [ -n "$p" ] || break
+        kill -KILL $p 2>/dev/null; sleep 0.25
+    done
+}
 case "$1" in
 env) shift; display; prefix; nodebugger; exec "$@" ;;
 display) display ;;
 run) display; prefix; nodebugger; run1 "$2" "${3:-3600}" ;;
 batch)
+    exec 3<&0 < /dev/null
     display; prefix; nodebugger; mkdir -p "$ROOT/slots"
     export -f run1; export ROOT SLOTS
-    for d in "$ROOT/de-rhost/runs/$2"/*/; do printf '%s\0' "${d%/}"; done | xargs -0 -P "$3" -I{} bash -c 'run1 "$1" "$2"' _ {} "${4:-3600}" ;;
+    xargs -0 -P "$3" -I{} bash -c 'run1 "$1" "$2"' _ {} "${4:-3600}" < <(for d in "$ROOT/de-rhost/runs/$2"/*/; do printf '%s\0' "${d%/}"; done) 3<&- &
+    held $! end_batch "$2" $! ;;
 esac
