@@ -14,6 +14,7 @@ import collections
 import json
 import os
 import re
+import shlex
 import struct
 import sys
 
@@ -385,6 +386,9 @@ def run(a):
     for _ in range(a.retry + 1):
         ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=",".join("perturb:" + h for h in (["%s.*" % m for m in a.module or []] or ["*"] if rhost.ED == "ysf" else rhost.REPLACE_HOOKS)), dump_at=None, d3d=True,
                                 extra="--headless", standalone=False, funcs_file=None, coverage_file=None)
+        gf = rhost.glyph_file(rhost.ED)                          # the reference machine's letters: expected.json is made with them
+        if os.path.exists(gf):
+            ns.extra += " --glyphs " + shlex.quote(farm.stage_glyphs(gf))
         batch, b = rhost.make_batch(ns, rhost.resolve_runs(dead), "perturb")
         cache = {}
         for n in dead:
