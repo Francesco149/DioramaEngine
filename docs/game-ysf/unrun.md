@@ -3,8 +3,8 @@
 Measured, not remembered: `DE_ED=ysf python3 tools/rhost/rhost.py coverage -j 3 --target farm` (~2 min), then `python3
 tools/xgame/unrun.py [UNION..] [--area A..] [--callers]`. Several unions merge.
 
-2026-12-23: **358 of 1850** game functions never entered (148,690 of 1,180,745 bytes; crt, platform left out; 186 of them
-ported). Before the time attack, title and Elderm scenarios: 464 (352,209 bytes).
+2026-12-23 (after leg-22): **351 of 1850** game functions never entered (140,667 of 1,180,745 bytes; crt, platform left out;
+190 of them ported). After leg-20: 358 (148,690). Before the time attack, title and Elderm scenarios: 464 (352,209 bytes).
 
 **Time attack = every boss from the title** (ini `[game] GameClearFlag=3`, + `GameClearFlagNightMare=1`,
 `GameClearFlagEasy=3`; scenarios `ta-ligaty`, `ta-bosses`, `title-difficulty`): no campaign needed for boss code.
@@ -15,7 +15,7 @@ Placement = `CAST_Mxxx` in a map's `.SCT`; AI = state `rec+0x64` of the kind rec
 
 | never run | maps | how a player gets there |
 |---|---|---|
-| M310-M320, M340-M380 | 4000-4013 (M350 M360), 4500-4513 (M310 M320 M370 M380) | Elderm Mountains past `S_4001`, walkthrough legs 8-9 (next; M340 only in 9006) |
+| M320, M340, M360-M380 (M310, M350 run: leg-21) | 4000-4013 (M360), 4500-4513 (M320 M370 M380) | Elderm Mountains past `S_4099`, walkthrough leg 9 (next; M340 only in 9006) |
 | M530, M550, M560, M600, M640, M650 | 4505-4513, 5xxx, 6101-6102 | later |
 | M390-M490, M510 | 5001-5404 | castle and clock tower |
 | M800-M900 (M880, M890 run), state81, state84 | 1100-1103 (M860 run), 4003 (M870), 5103-5500, 6101-6106 | late game |

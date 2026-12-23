@@ -133,6 +133,9 @@ Before leaving (optional, `side-content.md`): Anya's game, Elena escort, Hugo / 
 `…S_1102`→`S_1003` 💾 → double jump up → `S_4000`→`S_4001` (Berm Leaf 1, Raval 90) →`S_4002` (ice cave) →`S_4500`→`S_4501`
 (Berm 2) →`S_4502` (ice floor, Raval 50) · `S_4501`→`S_4503` (Berm 3 behind ice: fire; Raval 70) →`S_4003`→`S_4004`
 (Raval 40) →`S_4005` 💾 "Midpoint" → ⚔ **Ligaty** `S_4099` (`S_4098`).
+- [RD leg-21, leg-22] Route as above by `S_4001`→`S_4002`→`S_4500`→`S_4501`→`S_4503`→`S_4003`→`S_4004`→`S_4005`
+  (`S_4501`→`S_4503` is the top exit, y 54). Chest of `S_4002`: 1000 G. No monument between `S_1003` and `S_4005`. Ligaty
+  fell at Lv 25. Kinds seen: M300 M310 M330 M350 M520 M870.
 - Rec Lv **27**. Enemies: Kradel, Jigel, Halick, Zolmie, Pashhow, Ilba shell/core (fire on the shell), Salada (down-thrust).
 
 ## Leg 9 — Berhardt, Dogi, Terra Bracelet (`S_4099` → `S_4514`)

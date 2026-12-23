@@ -3557,6 +3557,22 @@ def cmd_go(a):
             x, z = nav0.pos(n)
             return max(0.0, math.hypot(x - gx, z - gz) - tol)
     kw = dict(tries=a.tries, magic=a.magic)
+    if a.plan:                                                  # the planned way as waypoints x,z,floor (ysf.sh wps); nothing walked
+        st = nav0.near(w.x, w.y - WM.FEET, w.z)
+        for drop, jump in [s for s in B.LADDER if ED == "ysf" or s[1] != 2]:
+            nav = B.Nav(WM, g, drop, jump, [b[0] for b in boxes.values()])
+            path = nav.path(st, goal, est)
+            if path:
+                break
+        out, last = [], None
+        for k, n in enumerate(path or ()):
+            x, z = nav.pos(n)
+            if last is None or math.hypot(x - last[0], z - last[1]) > 7 or abs(n[2] - last[2]) >= 3 or k == len(path) - 1:
+                last = (x, z, n[2])
+                out.append(f"{x:.1f},{z:.1f},{n[2]:.1f}")
+        print(" ".join(out[1:]) if path else "no path")
+        r.close()
+        return 0 if path else 1
     why = B.go(w, geo, goal, est, avoid=[b[0] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw, djump=ED == "ysf")
     if why == "there" and box:
         n0 = w.map
@@ -4845,7 +4861,7 @@ def main():
     p.set_defaults(fn=cmd_fight)
     p = sp.add_parser("go", help="walk a planned path: X Z | exit N (index or next map) | actor I | chest I | save [I]"); p.add_argument("run"); p.add_argument("to", nargs="+")
     p.add_argument("--talk", action="store_true", help="actor / chest / save: Z once there, until something opens")
-    p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--drop", type=float, help="ledge drops up to this (default: none, then 2.3, jumps, 4.5, 9 as the way needs)")
+    p.add_argument("--fight", type=float, default=0.0, metavar="D"); p.add_argument("--jump", action="store_true"); p.add_argument("--plan", action="store_true", help="print the planned way as waypoints x,z,floor and walk nothing"); p.add_argument("--drop", type=float, help="ledge drops up to this (default: none, then 2.3, jumps, 4.5, 9 as the way needs)")
     p.add_argument("--tol", type=float, default=0.6); p.add_argument("--y", type=float, help="the target's floor height"); p.add_argument("--max", type=int, default=6000)
     p.add_argument("--tries", type=int, default=10); p.add_argument("--magic", action="store_true"); p.set_defaults(fn=cmd_go)
     p = sp.add_parser("gate", help="farm: a filed scenario twice, equal → expected.json"); p.add_argument("names", nargs="+"); p.add_argument("--bless", action="store_true")

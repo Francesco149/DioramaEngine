@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-20): where the next leg starts
+## Handover (2026-12-23, after leg-22): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -69,6 +69,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-18 | leg-17 | warp home, Plate Mail bought, shield + mail to Max, equipped, warp back; save **No.29** |
 | **leg-19** | leg-18 | **Istersiva beaten** (Lv 23), warp, Edgar told; save **No.30** (town road, map 36): HP 189, gold 380, Raval 1 |
 | leg-20 | leg-19 | branch roads (M540, M890), Elderm `S_4000` / `S_4001` (M300, M330, M520), Lv 24; save **No.31** (Mountain Road, map 39): HP 195, gold 1045, Raval 1 |
+| leg-21 | leg-20 | climb S_4000..S_4004, ice cave S_4500 / S_4501 / S_4503, M310 + M350 killed, Katol Elixir, warp map; save **No.32** (S_4005 "Midpoint", map 136), Lv 25 |
+| **leg-22** | leg-21 | **Ligaty beaten** (Lv 26); save **No.33** (S_4005): HP 210, gold 4249, Raval 1 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -78,13 +80,17 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-21.** `ld R 30` = No.31 (page 4). Walkthrough leg 8 from `S_4001` (map 132) on: it is a climb (y to 30) that
-`rd go` finds no path up; ice cave, `S_4500..`, monument "Midpoint" `S_4005`, boss Ligaty (rec Lv 27, we are 24; time attack's
-Lv 26 build beats it with `rd fight --boss`, then `--hover`, in ~4000 frames). Elderm pays ~1900 EXP a clear of `S_4000`
-(Lv 23 → 24 in one). Way up: from the branch roads `S_1003`, walk to (-22, 21), double jump west onto y 11. In `S_4000`
-the exit to `S_4001` needs jumps and one double jump from (62, 50). Walking back past respawned M520 / M300 cost 116 HP.
-Not done: Anya's game (Raval 50; we have 1), Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all Max; next
-tier is Banded (16-24 k gold).
+**Next: leg-23.** `ld R 32` = No.33 (page 5, row 0; `sv` now writes page 5). Exit 0 of S_4005 leads back down, exit 1 to the
+arena `S_4099` (map 142, empty after the fight); its exit 1 → `S_4006` (map 137): walkthrough leg 9 (`S_4007` cabin, Berhardt,
+`S_4008`, `S_4009`, `S_4504`, save at `S_4505`; Terra Bracelet). New kinds to come: M320 M360 M370 M380 M340, then M530+.
+Left behind: M870 (228 HP, maps 134 / 135, not watched), chest box001 of `S_4503` (-36.7, y26) and two of `S_4004`, the
+spurs `S_4502`, level 27. Not done: Anya's game, Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all Max;
+next tier Banded (16-24 k gold).
+**Climbing [RD leg-21].** `rd go` takes double jumps itself (rise 5.8, plain 2.95). Where foes kill on the way: `rd go R exit N
+--plan` prints the way as waypoints, `wps R LOSS x,z,y ..` (ysf.sh) searches each without damage (S_4004: 20 legs, 0 HP).
+Spike pits (floor below the start) can sit on a planned way (S_4503): search to the far side first. A level up heals fully.
+Katol Elixir (Inventory, Z, Z) raised max HP by 3. M350 stands still until Adol is near; M310 is a closed rock (class npc)
+until an **Ignis** shot opens it. The warp map (seen before S_4005 was opened) listed Redmont, Ruins, Quarry only.
 
 (leg-18's commit message says No.21: wrong, it is No.29 — the save list was left on page 4; `sv` writes row ROW of the page
 SHOWN. No.28 holds a stray leg-18 save.)

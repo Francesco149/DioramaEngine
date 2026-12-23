@@ -87,6 +87,7 @@ rd search R --goal EXPR [--avoid EXPR] [--cell "(a, b)"] [--actions SPEC ..] [--
             [--score EXPR [--apply-best [--min-score X]] [--greed G]] [--hold N [--hold-actions SPEC ..]] [--settle N]
             [--no-shorten] [--shorten-time 30]   # --apply / --apply-best first SHORTEN the path (loops, stray Z / X /
                                                  # waits cut, each cut re-checked: goal / score, avoid, hold still hold)
+rd go R exit N --plan                                                       # the planned way as waypoints x,z,floor; walks nothing
 rd look R [--at F,F]        rd strip R --from F --to F [--every N]      # PNGs (real device) → Read them (each frame's
                                                  # full-size path printed, + a sheet of several)
 rd wait JOB                                                                # the rest of a PENDING command

@@ -180,3 +180,22 @@ vs() {
                   "{X}*12 .*2 {X}*12 .*2 {C}*3 $d*24" ".*20" 2>&1 | grep -E "found:|PENDING|holds" | cut -c1-100
     ./rd eval "$1" map px py hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py hp mp"
 }
+# wps R LOSS X,Z,Y ..   a climb past foes by search, waypoint by waypoint (`rd go R exit N --plan` prints them), losing at most
+#                      LOSS hp a leg, never leaving the map; stops at the first leg it cannot reach (double jumps in the actions)
+wps() {
+    local r=$1 loss=$2 m w h x z y d a out
+    shift 2
+    m=$(mapof "$r")
+    for w in "$@"; do
+        IFS=, read -r x z y <<<"$w"
+        h=$(./rd eval "$r" hp | sed 's/.*= //;s/ .*//')
+        a=()
+        for d in L R U D UL UR DL DR; do a+=("$d*8" "{$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*16" "{X}*12 .*4 {X}*12 $d*24"); done
+        out=$(timeout 100 ./rd search "$r" --goal "hypot(px - ($x), pz - ($z)) < 2.2 and abs(py - ($y) - 1.075) < 1.8" \
+            --avoid "hp < $((h - loss > 1 ? h - loss : 1)) or py < -3 or map != $m" --cell "(px // 1.5, pz // 1.5, py // 2)" \
+            --score "-(abs(px - ($x)) + abs(pz - ($z)) + abs(py - ($y) - 1.075) * 2)" --settle 16 --time-limit 50 --shorten-time 3 \
+            --apply-best --actions "${a[@]}" ".*16" 2>&1)
+        echo "$w: $(echo "$out" | grep -oE 'found: false|goal holds|PENDING' | head -1) $(./rd eval "$r" hp px py pz | sed 's/.*= //;s/ .*//' | tr '\n' ' ')"
+        echo "$out" | grep -q 'goal holds' || break
+    done
+}
