@@ -513,12 +513,12 @@ def build(out):
     hy = data["felghana_hybrid"]
     ok = gate["result"] == "PASS" and gate["proof"] == "PROVEN"
     fok = bool(fgate and fgate["result"] == "PASS" and fgate["proof"] == "PROVEN")
-    fexe = fok if fgate else data["felghana_exe"]
+    fexe = fok and data["felghana_exe"]   # set by hand once a nightly with the exe is out
     pq, ph = picks(data, Q, H)
     seen = Counter(q["seen"] for q in Q)
     news = tsv("site/news.tsv")
     if fok:
-        news.append({"date": fgate["date"][:10], "what": f"The Oath in Felghana passes its own check: all {fgate['scenarios']} plays end the same without the original's code. Its exe comes with the nightly build."})
+        news.append({"date": fgate["date"][:10], "what": f"The Oath in Felghana passes its own check: all {fgate['scenarios']} plays end the same without the original's code. Its exe comes with the {'nightly build' if fexe else 'next nightly build'}."})
         news.sort(key=lambda r: r["date"], reverse=True)
     vr, vt = P["vi"]["rest"], P["vi"]["total_b"]
     share = lambda k: f"{100 * vr[k] / vt:.1f} %"
@@ -532,8 +532,8 @@ def build(out):
          "vi_same": f'<i class="gem m-{"run" if ok else "red"}"></i> {gate["scenarios"]} of {n["vi"]}, {gate["date"][:10]}', "f_same": f'<i class="gem m-{"run" if fok or not fgate else "red"}"></i> {fgate["scenarios"] if fgate else hy["plays"]} of {n["f"]}, {fgate["date"][:10] if fgate else hy["date"]}',
          "vi_alone": f'<i class="gem m-{"run" if ok else "red"}"></i> ' + (f'yes: all {gate["scenarios"]} plays, exe proven free of the original' if ok else "the last check failed"),
          "f_alone": '<i class="gem m-run"></i> ' + f'yes: all {fgate["scenarios"]} plays, exe proven free of the original' if fok else '<i class="gem m-red"></i> its last check failed' if fgate else '<i class="gem m-nev"></i> in work: it runs, its own full check is not passed yet',
-         "vi_build": f'<i class="gem m-run"></i> <a href="{data["nightly"]}">nightly</a>', "f_build": '<i class="gem m-run"></i> <a href="%s">nightly</a>' % data["nightly"] if fexe else '<i class="gem m-red"></i> none yet',
-         "f_download": f'<a href="{data["nightly"]}">Felghana: in the same nightly</a>' if fexe else "Felghana: not yet. Its exe joins this download as soon as it passes its own check.",
+         "vi_build": f'<i class="gem m-run"></i> <a href="{data["nightly"]}">nightly</a>', "f_build": '<i class="gem m-run"></i> <a href="%s">nightly</a>' % data["nightly"] if fexe else '<i class="gem m-nev"></i> next nightly' if fok else '<i class="gem m-red"></i> none yet',
+         "f_download": f'<a href="{data["nightly"]}">Felghana: in the same nightly</a>' if fexe else "Felghana: ready, in the next nightly." if fok else "Felghana: not yet. Its exe joins this download as soon as it passes its own check.",
          "news": "".join(f'<dt>{r["date"]}<dd>{esc(r["what"])}' for r in news[:9]),
          "pick_quirks": pq, "pick_hidden": ph, "seen_yes": seen["yes"], "seen_rare": seen["rare"], "seen_no": seen["no"] + seen[""],
          "vi_rest": f"The rest is not missing: {share('d')} nothing ever calls, {share('s')} is for Steam and Galaxy, {share('x')} is error handling and helpers no play reaches.",

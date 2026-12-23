@@ -202,3 +202,23 @@ f	wide-save-load	screen	The save list at 1920 x 1080.
 f	wide-shop	screen	The armoury at 1920 x 1080.	
 f	wide-ta-ligaty	screen	Ligaty at 1920 x 1080.	
 f	leg-32	story	The stairs and the top of the east tower, a glide over the gap, the Ivory Key.	
+f	basedir	limits	The game's folder named in common.ini.	
+f	cmdline-args	limits	Started the way Steam starts it.	
+f	error-bgmdef	limits	The music list missing: the error message.	
+f	error-bgmdef-sstp	limits	The same message sent to a desktop mascot program.	
+f	error-cmdline	limits	A command line the game rejects.	
+f	error-vorbisfile	limits	The sound decoder missing.	
+f	ini-alt	limits	Every switch of the settings file away from its default.	
+f	ini-atof-a	limits	Oddly written numbers in the settings file.	
+f	ini-atof-b	limits	More oddly written numbers.	
+f	ini-config	limits	The settings file as the config tool writes it.	
+f	ini-retail	limits	The settings file as the game itself writes it.	
+f	pad-play	menus	Playing with a game pad.	
+f	pad-play-ini	menus	The game pad with other dead zones.	
+f	profile-here	limits	Saves kept in the game's folder.	
+f	profile-latin1	limits	A user name with accents.	
+f	profile-sjis	limits	A Japanese user name on a Japanese Windows.	
+f	profile-sjis-1252	limits	A Japanese user name on a Western Windows: no settings, no saves.	
+f	quit-title-reverb	limits	Reverb asked for.	
+f	quit-title-sstp	limits	The desktop mascot messages asked for.	
+f	screenshot	screen	Print Screen, twice.	
