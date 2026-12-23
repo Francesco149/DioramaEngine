@@ -63,3 +63,5 @@
 526150	:4@005261f2 1>	retail-ub	Felghana: the skeleton's bone count above what its arrays were allocated for: the poses run over the blocks behind them
 4df090	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: a text cut behind its backslash (or a lead byte): 0x4dee10 copies the NUL and reads on past its own copy, stale frame bytes
 4dee10	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: as 4df090: a text cut behind its backslash, read on past the copy
+4cb770	:4@004cb8(?:44|fd) \S+>f\S+ 	retail-ub	Felghana: the open tab -1 / -2 (0..7): the tabs' line read before its table
+4d2450	:4@004d24(?:7f|84) 8>f\S+ 	retail-ub	Felghana: the menu's state -1 / -2 as the light's old or new page (0..22): its stack copy of the rectangles read before its start

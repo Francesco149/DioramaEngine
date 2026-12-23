@@ -313,12 +313,18 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
   later than `gxx.h` says (`hit_next` +0x138, `atk_add` +0x13C; DEF +0xE8): go through `gplayer`'s fields. Boss parts by pool: BOSS1 +0x2D8 x 4, BOSS2 +0x31C x 2, BOSS3 +0x554 x 6, BOSS4 +0x2D4 x 4,
   BOSS5 +0x360 x 4, BOSS7 +0x830 x 35, BOSS8 +0x2D0.
-- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c`, each page an object at a fixed address: **`ysf/menu.h` names them all** (`g_ym.*`). Done: every draw (`mendraw.c`, `shpdraw.c`),
-  the opening and the set-ups (`menreset.c`) but the settings' 0x4d1340, the pictures' 0x4d3e50, the book's 0x4d5490. Left: the input 0x4c3f80 and the pages' updates it calls (0x4c5360 tabs, 0x4c6530
-  equipment, 0x4c7b70 items, 0x4c9dd0 places, 0x4ce2c0 saves, 0x4cecf0 / 0x4cf530 / 0x4cfe10 questions = `gmlist.c`'s panels with other addresses, 0x4d1b20, 0x4d31b0, 0x4d38f0, 0x4d4380, 0x4d6290,
-  0x4d7a10; 14 stack dwords = the input slot by value), the shade 0x4d2450 (Ys VI `rm_menu_frame`) and the shop's 0x4d2ac0. 0x5fc69c is the help's chosen number, 0x5fc6a0 the page shown.
+- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c`, each page an object at a fixed address: **`ysf/menu.h` names them all** (`g_ym.*`). Done: the draws (`mendraw.c`, `shpdraw.c`), the opening and
+  the set-ups (`menreset.c`), the input and every page's update (`menstep.c`; its head lists the menu's states 0 .. 22). Left: the book's fill 0x4d6690 (3.4 KB, two gates `g_yms_calls.book_*`), the static
+  constructors 0x4c7590, 0x4c88f0, 0x4d0460, 0x4d11b0, 0x4d3d10, 0x4d51c0, 0x4d5430 (the book's pictures freed), the shop's 0x4d2ac0 and the shop. Its updates have the same shape: write them with `under` /
+  `picked` / `fades` / `step` of `menstep.c`.
+- IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
+- An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
+  it pops (0x4d6290): port the callee. `portreg` cannot read a member `T (*name)[2]`: typedef the row.
 - **A page's set-up = constant stores: do not read them, run them**: `tools/port/chanreset.py` (its docstring) prints each channel's rectangle, uv, sprite, colours. Read the pseudocode for the conditions
   only (arguments, tables, `count`). 18 functions, 16 KB, no divergence at the first build.
+- **A play that differs only in one build, its functions' shadows clean**: the port reads its own uninitialized stack where retail reads its (quirk 107: a ray that hit nothing, its `kind`). Find
+  it: `main-scratch`-style bisect by `replace:NAME`, the first differing frame (`--frames N`, pure vs. replaced), `--dump-at` both + `rhost.py diff`, `--watch-write ADDR@FRAME-1` → the port's `eip`
+  → `build/rhost-ysf/rhost.map`. Give the field a fixed value; never move locals about until it passes.
 
 ## 8. Not yours
 

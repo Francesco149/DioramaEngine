@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1547 game functions / 742,535 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (60.90% of bytes); + 0 library functions; 1545 with a row.
+**1582 game functions / 783,378 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (64.25% of bytes); + 0 library functions; 1580 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -961,20 +961,32 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c3c50` | `sub_4C3C50` | 323 | game | `main2`: `ymain2_dtor` | src/ysf/main2.h |
 | `0x4c3da0` | `sub_4C3DA0` | 275 | game | `mendraw`: `ym_open` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c3ed0` | `GoWndMain2__vf8` | 164 | game | `main2`: `ymain2_update` | src/ysf/main2.h |
+| `0x4c3f80` | `sub_4C3F80` | 2376 | game | `menstep`: `ym_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c48d0` | `sub_4C48D0` | 259 | game | `mendraw`: `ym_draw_all` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4c4a00` | `sub_4C4A00` | 2395 | game | `mendraw`: `ym_tabs_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c5360` | `sub_4C5360` | 1482 | game | `menstep`: `ym_tabs_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c5950` | `sub_4C5950` | 130 | game | `main2`: `ym2_tabs_draw` | src/ysf/main2.h |
 | `0x4c5c90` | `sub_4C5C90` | 2199 | game | `mendraw`: `ym_equip_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c6530` | `sub_4C6530` | 2651 | game | `menstep`: `ym_equip_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c6fa0` | `sub_4C6FA0` | 811 | game | `mendraw`: `ym_equip_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c72d0` | `sub_4C72D0` | 595 | game | `mendraw`: `ym_equip_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c7530` | `sub_4C7530` | 96 | game | `menstep`: `ym_equip_rect` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c7730` | `sub_4C7730` | 1073 | game | `mendraw`: `ym_items_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c7b70` | `sub_4C7B70` | 1359 | game | `menstep`: `ym_items_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c80d0` | `sub_4C80D0` | 1309 | game | `mendraw`: `ym_items_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c85f0` | `sub_4C85F0` | 670 | game | `mendraw`: `ym_items_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c8890` | `sub_4C8890` | 94 | game | `menstep`: `ym_items_rect` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c8b60` | `sub_4C8B60` | 4200 | game | `mendraw`: `ym_flags_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c9bd0` | `sub_4C9BD0` | 186 | game | `menstep`: `ym_wing` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c9c90` | `sub_4C9C90` | 234 | game | `mendraw`: `ym_region_open` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c9da0` | `sub_4C9DA0` | 33 | game | `menstep`: `ym_map_free` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4c9dd0` | `sub_4C9DD0` | 4689 | game | `menstep`: `ym_flags_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4cb060` | `sub_4CB060` | 365 | game | `mendraw`: `ym_flags_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cb250` | `sub_4CB250` | 652 | game | `mendraw`: `ym_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cb4e0` | `sub_4CB4E0` | 648 | game | `mendraw`: `ysh_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4cb770` | `sub_4CB770` | 550 | game | `menstep`: `ym_info_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4cb9c0` | `sub_4CB9C0` | 259 | game | `menstep`: `ysh_info_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4cbae0` | `sub_4CBAE0` | 1433 | game | `menstep`: `ym_info_item` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4cc0a0` | `rm_infobar_draw_4CC0A0` | 894 | game | `mendraw`: `ym_info_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cc420` | `sub_4CC420` | 632 | game | `mendraw`: `ym_stats_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cc6a0` | `sub_4CC6A0` | 3120 | game | `mendraw`: `ym_stats_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
@@ -983,23 +995,46 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4cd690` | `sub_4CD690` | 943 | game | `mendraw`: `ym_saves_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cda40` | `sub_4CDA40` | 1459 | game | `mendraw`: `ym_saves_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4ce000` | `sub_4CE000` | 693 | game | `mendraw`: `ym_saves_tint` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4ce2c0` | `sub_4CE2C0` | 2044 | game | `menstep`: `ym_saves_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4ceb80` | `sub_4CEB80` | 363 | game | `mendraw`: `ym_ask_c_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4cecf0` | `sub_4CECF0` | 1453 | game | `menstep`: `ym_ask_c_step` | src/gmlist.c |
 | `0x4cf2b0` | `sub_4CF2B0` | 66 | game | `mendraw`: `ym_ask_c_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cf3b0` | `sub_4CF3B0` | 382 | game | `mendraw`: `ym_ask_a_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4cf530` | `sub_4CF530` | 1603 | game | `menstep`: `ym_ask_a_step` | src/gmlist.c |
 | `0x4cfb90` | `sub_4CFB90` | 66 | game | `mendraw`: `ym_ask_a_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cfc90` | `sub_4CFC90` | 382 | game | `mendraw`: `ym_ask_b_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4cfe10` | `sub_4CFE10` | 1514 | game | `menstep`: `ym_ask_b_step` | src/gmlist.c |
 | `0x4d0410` | `sub_4D0410` | 66 | game | `mendraw`: `ym_ask_b_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d0510` | `sub_4D0510` | 821 | game | `menstep`: `rm_pick_reset` | src/gmitem.c |
+| `0x4d0850` | `sub_4D0850` | 991 | game | `menstep`: `rm_pick_update` | src/gmitem.c |
+| `0x4d0c40` | `sub_4D0C40` | 281 | game | `menstep`: `rm_slider_set` | src/gmitem.c |
+| `0x4d0d60` | `sub_4D0D60` | 665 | game | `menstep`: `ym_slider_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d1000` | `sub_4D1000` | 417 | game | `menstep`: `ym_slider_default` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d1340` | `sub_4D1340` | 1826 | game | `mendraw`: `ym_config_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4d1a70` | `sub_4D1A70` | 174 | game | `menstep`: `ym_marks_uv` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d1b20` | `sub_4D1B20` | 1994 | game | `menstep`: `ym_config_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d2320` | `sub_4D2320` | 302 | game | `mendraw`: `ym_config_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d2450` | `sub_4D2450` | 1642 | game | `menstep`: `ym_shade` | src/gmlist.c, src/gmlist.h |
 | `0x4d2f10` | `sub_4D2F10` | 671 | game | `mendraw`: `ym_extra_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4d31b0` | `sub_4D31B0` | 761 | game | `menstep`: `ym_extra_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d34c0` | `sub_4D34C0` | 49 | game | `mendraw`: `ym_extra_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d35b0` | `sub_4D35B0` | 759 | game | `mendraw`: `ym_extra2_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d38b0` | `sub_4D38B0` | 49 | game | `mendraw`: `ym_extra2_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d38f0` | `sub_4D38F0` | 1035 | game | `menstep`: `ym_extra2_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d3e00` | `sub_4D3E00` | 68 | game | `menstep`: `ym_pics_open` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d3e50` | `sub_4D3E50` | 1236 | game | `mendraw`: `ym_pics_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d4330` | `sub_4D4330` | 69 | game | `mendraw`: `ym_pics_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d4380` | `sub_4D4380` | 1321 | game | `menstep`: `ym_pics_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d48c0` | `sub_4D48C0` | 781 | game | `menstep`: `ym_pics_chapter` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d4bd0` | `sub_4D4BD0` | 1369 | game | `menstep`: `ym_pics_move` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d5130` | `sub_4D5130` | 47 | game | `mendraw`: `ym_pic_first` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d5160` | `sub_4D5160` | 85 | game | `mendraw`: `ym_pic_rec` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d5490` | `sub_4D5490` | 1708 | game | `mendraw`: `ym_book_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d5b40` | `sub_4D5B40` | 1862 | game | `mendraw`: `ym_book_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d6290` | `sub_4D6290` | 999 | game | `menstep`: `ym_book_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d7520` | `sub_4D7520` | 1157 | game | `mendraw`: `ym_help_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d79b0` | `sub_4D79B0` | 91 | game | `mendraw`: `ym_help_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d7a10` | `sub_4D7A10` | 932 | game | `menstep`: `ym_help_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d7dc0` | `sub_4D7DC0` | 280 | game | `mendraw`: `ym_help_load` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d7ee0` | `rs_color_mul_4D7EE0` | 323 | game | `mendraw`: `rs_color_mul_m` | src/rsprite.c |
 | `0x4d9010` | `sub_4D9010` | 154 | game | `mendraw`: `ysh_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
