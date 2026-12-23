@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """consts.py — constants of a retail function's never-entered blocks that its port does not have: a wrong literal, texture index, string or callee
-in code no play proves (Felghana; needs `pb build` and `blocks.py map`).
+in code no play proves (Felghana: needs `pb build` and `blocks.py map`; --ed dx9: Ys VI, needs `farm.py build`, the blocks are those of
+tools/rhost/blocks.py whose class is `open`, or --cls CLASS,..).
 
-  tools/cap python3 tools/port/consts.py [RE] [--all] [--off]     RE on name / module / area; --all: every block, not only what is left; --off: field offsets too
+  tools/cap python3 tools/port/consts.py [RE] [--ed dx9] [--all] [--off]     RE on name / module / area; --all: every block, not only what is left; --off: field offsets too
 
 Retail's side: floats by value, immediates from 10 up, strings, callees that have a row, block by block. The port's: everything the compiled function in
 build/rhost-ysf/rhost.exe has or points to, through helpers without a row of their own, and (lines with ~) through the rows it calls. Folded arithmetic, a range test
@@ -62,8 +63,8 @@ def floats(b):
 
 
 class Port:
-    def __init__(self, md):
-        exe = os.path.join(ROOT, "build", "rhost-ysf", "rhost.exe")
+    def __init__(self, md, ed="ysf"):
+        exe = os.path.join(ROOT, "build", "rhost-ysf" if ed == "ysf" else "rhost", "rhost.exe")
         self.pe, self.md, self.memo = Pe(exe), md, {}
         nm = subprocess.run(["i686-w64-mingw32-nm", "-n", exe], capture_output=True, text=True, check=True).stdout
         rows = [l.split() for l in nm.splitlines() if len(l.split()) == 3]
@@ -138,30 +139,68 @@ class Port:
         return F, N, S, rows
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("re", nargs="?", default=".")
-    ap.add_argument("--all", action="store_true")
-    ap.add_argument("--off", action="store_true")
-    a = ap.parse_args()
-    g = pb.graph()
-    import perturb
-    P = Port(perturb.blocks.capstone.Cs(perturb.blocks.capstone.CS_ARCH_X86, perturb.blocks.capstone.CS_MODE_32))
-    P.md.detail = True
-    row = {}                                                          # Felghana's VA → the port's address
+def felghana(P):
+    """graph, {VA: the port's address}, {function: its blocks no play and no altered call entered}"""
+    g, row = pb.graph(), {}
     d = os.path.join(ROOT, "tools", "rhost", "ysf", "ports")
     for m in sorted(os.listdir(d)):
         for n, f in json.load(open(os.path.join(d, m))).get("functions", {}).items() if m.endswith(".json") else ():
             c = [f.get("fn", n)] + re.findall(r"\b([a-z_]\w+)\s*\(", f.get("call", ""))
             row[int(str(f["va"]), 16)] = next((P.name[x] for x in c if x in P.name), None)
+    return g, row, {int(r[0], 16): {int(z.split("+")[0], 16) for z in r[10].split()} for r in pb.rows()}
+
+
+def ys6(P, cls):
+    import blocks
+    g = blocks.Graph(blocks.read_vas(os.path.join(blocks.DATA, "hitblocks.txt")))
+    g.blk, left = {}, {}
+    for b in sorted(g.ins):
+        if g.ins[b]:
+            g.blk.setdefault(g.fn[b], []).append((b, g.end[b] - b))
+    for b, k in blocks.classes(g).items():
+        if k in cls:
+            left.setdefault(g.fn[b], set()).add(b)
+    g.led = {f: (t, n, src.rsplit("/", 1)[-1]) for f, (t, n, src) in g.led.items()}
+    g.area = {f: "" for f in g.blk}
+    cited = {}                                       # the ledger has no name for a function that shares its C: the definition behind the comment that cites it
+    for n in sorted(os.listdir(os.path.join(ROOT, "src"))):
+        if n.endswith(".c"):
+            t = open(os.path.join(ROOT, "src", n), encoding="utf-8").read()
+            for m in re.finditer(r"/\*(?:[^*]|\*(?!/))*\*/", t):
+                d = re.search(r"^[a-zA-Z][^;{}=]*?\b(\w+)\([^;{}]*\)\s*\{", t[m.end():m.end() + 1500], re.M)
+                for v in re.findall(r"FUN_00([0-9a-f]{6})", m[0]) if d and d[1] in P.name else ():
+                    cited.setdefault(int(v, 16), []).append(d[1])
+    row = {}
+    for f, v in g.led.items():
+        row[f] = P.name.get(v[1]) or next((P.name[n] for n in cited.get(f, ())), None)
+        if not v[1] and row[f]:
+            g.led[f] = (v[0], cited[f][0], v[2])
+    return g, row, left
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("re", nargs="?", default=".")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--off", action="store_true")
+    ap.add_argument("--ed", choices=("ysf", "dx9"), default="ysf")
+    ap.add_argument("--cls", default="open")
+    a = ap.parse_args()
+    import capstone
+    P = Port(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32), a.ed)
+    P.md.detail = True
+    g, row, left = felghana(P) if a.ed == "ysf" else ys6(P, a.cls.split(","))
     stop = {v for v in row.values() if v}
-    left = {int(r[0], 16): {int(z.split("+")[0], 16) for z in r[10].split()} for r in pb.rows()}
     exe = g.exe
     txt, rd, da = exe.sec[0], exe.sec[1], exe.sec[2]
     byte = lambda v, n: exe.b[exe.off(v):exe.off(v) + n] if exe.off(v) else b""
     for f in sorted(g.blk):
         nm = g.led[f][1]
-        if not re.search(a.re, f"{nm} {g.led[f][2]} {g.area[f]}") or not row.get(f):
+        if not re.search(a.re, f"{nm} {g.led[f][2]} {g.area[f]}"):
+            continue
+        if not row.get(f):
+            if f in left:
+                print(f"{f:x} {nm} ({g.led[f][2]}): no code under this name in the build, not looked at")
             continue
         bl = [b for b, _ in g.blk[f] if a.all or b in left.get(f, ())]
         if not bl:

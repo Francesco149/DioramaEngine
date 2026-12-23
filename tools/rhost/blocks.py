@@ -29,6 +29,8 @@ take the class of the cut. The rules, each decided from the disassembly:
   unwind    no way in, outside the function's body: an exception handler
 A never-run block that altered calls entered with the port equal to retail (tools/rhost/perturb.py, gaps/perturbed.tsv: block, compared
 attempts, 3 counted per run) is `perturbed` whatever a rule says of it: compared, but on states no play reached.
+An open block whose counterpart in Felghana's exe ran there, from the same C with no DE_GAME_YSF in it (ysftwin.py, gaps/ysf-twin.tsv), is `ysf-twin`: weaker
+than run, the state it needs here was never built.
 blocks_verdicts.tsv: verdicts by reading (dead, hardware, library, steam, read = compared with the port line by line, …); a line that
 fits no edge any more is reported."""
 import argparse
@@ -530,6 +532,11 @@ def classes(g):
         b = int(l.split()[0], 16)
         if b in k:
             k[b] = "perturbed"
+    pt = os.path.join(DATA, "ysf-twin.tsv")
+    for l in open(pt) if os.path.exists(pt) else ():
+        b = int(l.split()[0], 16)
+        if k.get(b) == "open":
+            k[b] = "ysf-twin"
     return k
 
 
