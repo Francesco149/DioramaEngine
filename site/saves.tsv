@@ -1,0 +1,56 @@
+game	play	slot	level	hp	maxhp	exp	gold	place
+vi	leg-02-mythos	8	8	105	105	7539	200	Port Rimorge - Coast
+vi	leg-03-rimorge	9	8	105	105	9049	95	Port Rimorge - Plains
+vi	leg-04a	11	15	145	145	32285	906	Grana-Vallis - Midpoint
+vi	leg-04b	13	19	168	168	52693	824	Port Rimorge - Coast
+vi	leg-05a	16	19	168	168	54791	34	Ruins - Depths
+vi	leg-05b	17	23	191	191	78232	694	Ruins - Depths
+vi	leg-06-quatera	18	24	197	197	85564	854	Rehdan Village
+vi	leg-07a	19	25	203	203	91565	2870	Ruins - Entrance
+vi	leg-07b	20	27	214	214	107721	1220	Rehdan Village
+vi	leg-08	21	29	226	226	123798	2199	Limewater C. - Entrance
+vi	leg-09a	23	34	255	255	173514	15379	Limewater C. - Midpoint
+vi	leg-09b	24	35	260	260	179944	19247	Limewater C. - Lake
+vi	leg-10	25	36	266	266	196169	6697	Port Rimorge - Plains
+vi	leg-11	26	36	266	266	196174	6817	Port Rimorge - Plains
+vi	leg-12a	28	38	278	278	213507	7027	Romun Flagship - Hold
+vi	leg-12b	29	39	283	283	224259	40387	Port Rimorge - Plains
+vi	leg-13	30	39	288	288	224264	20469	Kishgal - Entrance
+vi	leg-14	31	43	312	312	281255	36367	Kishgal - Midpoint
+vi	leg-15	32	43	312	312	281836	7920	Kishgal - Wyv. Corridor
+vi	leg-16a	33	47	335	335	336406	31093	Limewater C. - Entrance
+vi	leg-16b	35	50	403	403	366194	4555	Ark of Napishtim - Base
+vi	leg-17a	38	51	410	410	383220	4608	The Ark - Throne
+vi	leg-18	36	50	587	587	366686	5306	Ruins - Entrance
+vi	leg-19	37	60	680	680	531457	5766	Ruins - Entrance
+f	leg-01	2	1	60	60	56	50	Town of Redmont
+f	leg-02	3	7	94	94	5873	220	Quarry - Storehouse
+f	leg-03	5	8	100	100	8551	437	Town of Redmont
+f	leg-04	6	8	100	100	8560	445	Ruins - Outside
+f	leg-05	8	9	106	106	11250	580	Town of Redmont
+f	leg-06	9	13	129	129	22802	23	Town of Redmont
+f	leg-07	10	14	137	137	25909	1099	Ruins - Ritual Area
+f	leg-08	11	14	137	137	28046	1099	Lava Zone - Drop-Off
+f	leg-09	12	15	143	143	30987	1263	Lava Zone - Drop-Off
+f	leg-10	13	15	143	143	31286	1332	Lava Zone - Depths
+f	leg-11	14	16	149	149	35736	2407	Lava Zone - Depths
+f	leg-12	15	17	155	155	43222	2407	Lava Zone - Depths
+f	leg-13	16	17	155	155	43481	2504	Lava Zone - Drop-Off
+f	leg-14	17	19	166	166	49483	3352	Lava Zone - Topside
+f	leg-15	18	19	166	166	51592	372	Town of Redmont
+f	leg-16	19	20	172	172	56215	608	Quarry - Storehouse
+f	leg-17	20	22	184	184	71195	4335	Abandoned Mine
+f	leg-18	29	22	184	184	71195	235	Abandoned Mine
+f	leg-19	30	23	189	189	79233	380	Town of Redmont
+f	leg-20	31	24	195	195	81421	1045	Mountains - Base
+f	leg-21	32	25	204	204	92828	4249	Mountains - Midpoint
+f	leg-22	33	26	210	210	101894	4249	Mountains - Midpoint
+f	leg-23	34	27	215	215	109306	5686	Mountains - Within
+f	leg-24	35	28	221	221	112174	6655	Mountains - Within
+f	leg-25	36	28	221	221	112903	6995	Mountains - Within
+f	leg-26	37	29	227	227	119803	9501	Icebound Cave
+f	leg-27	38	30	233	233	135969	9501	Town of Redmont
+f	leg-28	39	31	238	238	138482	10001	Castle - Entrance
+f	leg-29	40	31	238	238	142364	12706	Castle - East Wing
+f	leg-30	41	32	247	247	150129	6606	Castle - Entrance
+f	leg-31	42	33	253	253	165257	6606	Castle - East Wing
