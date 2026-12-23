@@ -243,9 +243,11 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
   waits for `config_dx9.exe` (retail's own endless loop when the tool is missing; not in the farm's copy); the ini a shutdown wrote (atof): ✓ live + `ini-retail`; the entry-stub page: Felghana's hooks take
   their own allocation; full screen (no ini) + Alt+Enter ✓ live, which Ys VI's table lists as never run.
 - ☑ **Beside the originals** (2026-12-23, `live.py --original`: both original exes start live under wine without Steam; same folder, settings, keys, pictures compared):
-  equal in both games: F1..F12, Print Screen (`screenshot\imgNN.png` by the settings tool), Pause, Windows key, numpad, Alt+Enter, minimise; Alt+F4 / the close button in play and
+  equal in both games: F1..F12, Print Screen (`screenshot\imgNN.png` by the settings tool), Pause, Windows key, numpad, a German layout, keys held at start, Alt+Enter (also in the logo movie), minimise, drag; the maximise button does nothing; Alt+F4 / the close button in play and
   menus (Felghana: also title, logo movie, dialogue), the ini written at the end byte for byte; full-screen start without an ini; saves loaded crosswise (Felghana);
-  the settings tool's file taken over and written back unchanged (Felghana); folder with blanks, read-only folder, full path, `UserProfileHere=0`; no `release\`: the same box.
+  the settings tool's file taken over and written back the same; folder with blanks, read-only folder, full path, `UserProfileHere=0`; no `release\`: the same box.
+  40 minutes live, 162 map loads, a minimise every tenth: private memory 245 -> 366 MB / 247 -> 362 (Felghana, original / product), 231 -> 292 / 235 -> 405 (Ys VI); handles, threads flat. Ys VI's
+  is one step of 107 MB, not growth: a minimise makes it in the original as well (239 -> 349 in the first, then flat over 30 of them; product 243 -> 354).
   **Found and fixed:** no `d3dx9_43.dll` = the product ended without a word (`need_d3dx`, `rh_product.c`); the DLL beside the game not found when the product lies elsewhere;
   a folder name outside the ANSI code page = `???` without a reason; the profile folder is Saved Games, not AppData (READMEs, `gpath.c`'s literal).
   **The originals' own, kept:** a second start while Felghana runs ends in a null read (0x415419: `yapp_init`'s refusal is not looked at, the pools are not there); a 640x480 window put to a larger
