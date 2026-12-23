@@ -121,9 +121,12 @@ script opens another way. S_3502 → S_3501: keep north of the pit. After Guilen
    Tablet** + **double jump** (`ADOLAWAKEN`). Required from here on.
 6. Down: `S_2502`→`S_2504` (Raval 50) · `S_2502`→`S_2505`→`S_2506` (Raval 25) →`S_2507` (**Emerald**; double jump + glide)
    →`S_2508`→`S_2509` (Katol, Raval 40) →`S_2510` (Raval 65) →`S_2511` 💾 → north ⚔ **Istersiva** `S_2599` → **Darkness Statue**.
-   (`S_2506..S_2510` have no exit record into the next map: drops / climbs [D].)
-7. Warp home; tell Edgar.
+   [RD leg-17] Every map from `S_2500` to `S_2599` has an exit record into the next (`S_2507` also a fall exit); the way is
+   jumps, drops and glides. Chests seen: 2504 Raval 50 + 1000 G, 2505 500 G, 2506 Raval 25, 2507 Emerald, 2509 700 G +
+   Katol + Raval 40, 2508 one (opening it gave nothing seen), 2510 not opened.
+7. Warp home; tell Edgar. [RD leg-19] Edgar + Father Pierre: Dogi left for the Elderm Mountains.
 - Rec Lv **23**; gear tempered to Lv.3 [A]. Enemies: Fozen, Robal, Geld, Barlen, Duradel, Gel-Grad.
+- [RD leg-16, leg-17] kinds in the mine: M140, M150, M160, M170 (flies), M190, M500 (2510), M630. Edgar is in the Mayor's Study.
 
 ## Leg 8 — Elderm Mountains to the Harpies, boss 7 (`S_1003` → `S_4099`)
 Before leaving (optional, `side-content.md`): Anya's game, Elena escort, Hugo / Antonio talk.

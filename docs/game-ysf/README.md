@@ -64,23 +64,32 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-13** | leg-12 | up out of the Depths (Ventus), save No.16 (S_3500) |
 | **leg-14** | leg-13 | S_3501 swarm to Lv 19, S_3511 glides, Brocia Serum used (Dash); save No.17 (S_3514 "Topside") |
 | **leg-15** | leg-14 | **Gyalva beaten**, ruins exit, town, Broad Sword + Chain Mail tempered, Large Shield (worn), Wing Talisman; save **No.18** (town road, map 36): Lv 19, HP 166, gold 372, Raval 12 |
+| leg-16 | leg-15 | Edgar, Sister Nell, temper, **Wing Talisman** warp, mine 2500-2503 (**double jump**); save No.19 (map 55) |
+| leg-17 | leg-16 | mine 2502-2510: 8 chests, **Emerald**, Lv 22; save **No.20** (map 81 "Abandoned Mine") |
+| leg-18 | leg-17 | warp home, Plate Mail bought, shield + mail to Max, equipped, warp back; save **No.29** |
+| **leg-19** | leg-18 | **Istersiva beaten** (Lv 23), warp, Edgar told; save **No.30** (town road, map 36): HP 189, gold 380, Raval 1 |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-16.** `ld R 17` = No.18 (page 3). Walkthrough leg 7: Edgar (Raval 20), Sister Nell, Dewey's invitation
-(given on the return) → Abandoned Mine `S_25xx`, boss Istersiva. The Wing Talisman (warp) is unused: no scenario yet; it
-and V boost / Dash in the field are the next cheap wishes. Dash is learnt (double-tap a direction).
+**Next: leg-20.** `ld R 29` = No.30 (page 4). Walkthrough leg 8: Elderm Mountains (Dogi), boss Ligaty (rec Lv 27, we are
+23). Before leaving: Anya's game (Raval 50, open now); Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all
+Max; next tier is Banded (16-24 k gold).
+
+(leg-18's commit message says No.21: wrong, it is No.29 — the save list was left on page 4; `sv` writes row ROW of the page
+SHOWN. No.28 holds a stray leg-18 save.)
+
+**Not exercised:** M500 "Skull-Alnada" (map 80, x -155, 590 hp; two alive) — never fought. M630 died, its attack not observed.
 
 **Ventus climbs [RD leg-13].** A plain jump rises 2.95; C (whirl, no charge) ~6 frames into the jump rises 3.85 and
 takes the +3 ledges of S_3505 (`vj`, ~900 of 3000 MP each). Stand back from the edge: a ledge overhead or a wall
 face stops a jump started under it. `gl` = charged glide (~20 units level); `2` selects Ventus first (rollouts leave
 Ignis on). Emerald (S_3505 box001, -47): from the -43 floor kill the M290 by the -48 ledge, then glide from that ledge.
 
-Wish list still unhit: 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw, 0x401eb0 act_blend_col,
-0x404ec0 mot_fx_b, 0x404740, 0x4051d0, 0x41ced0, 0x41d570. F11 / F12 (not in `rd`'s 32-key table), Wing Talisman,
-V boost: no scenario.
+Wish list, not measured by coverage since: 0x514c70 0x515570 0x515320 (sound fades), 0x427510 transition_draw, 0x401eb0
+act_blend_col, 0x404ec0 mot_fx_b, 0x404740, 0x4051d0, 0x41ced0, 0x41d570. F11 / F12 (not in `rd`'s 32-key table): no
+scenario. Warp, V boost, double jump, Ventus glide: in leg-16..19. Dash in the field: not used on purpose.
 
 ## Driving [RD]
 `. tools/drive/ysf.sh` (adv, tk, ex, to, pk, sv, ld, armory, temper, here; comments there). `tools/drive/ysf_items.py R` = inventory.
@@ -134,3 +143,14 @@ V boost: no scenario.
 - `ram dwords 0x5c5484 1` (f32) = EXP of the next level: Lv10 12333, 11 15229, 12 18430, 13 21936, 14 25747. Over-levelled foes give ~0.
 - After a load, wait ~60 frames before `sp` (ignored earlier: the next arrows walk).
 - `rd look` at 30-45 k frames took 7-10 min on a loaded farm: check state by `rd eval` there.
+- **Warp** (Wing Talisman): wait ~60 frames after a load, then `sp R Z` (Inventory grid), `R` (the feather), `Z`, `Z`
+  (Yes): the map. `main2_state` 2 = grid, 3 = question. The camp remembers its tab and item cursor (later: `sp Z Z Z`;
+  `s32(0x5ecdcc)` = grid cursor, feather = 1). Cursor starts on the current area; R/L = area, Z, D = monument, Z, Z.
+  Quarry list: Entrance, Storehouse, Depths, Aban. Mine.
+- **Stacked rooms** (mine 2502, 2505-2510): `rd map R --side` first. `rd go` finds no way down / across: `rd search` with
+  jump macros, `vs` (ysf.sh) for gaps; walking off a ledge is how one goes down. Glide: `gl`.
+- **Istersiva** (map 83, walk to (24, 0)): HP holder = pool 4 (2000, fixed at (24, -5, 16)). Phase 1: Ignis, `rd fight
+  --boss --magic --target 62 --radius 60` (kills the spat crystals, M580, too); ~1000 HP in 12 chunks of 1000 frames, no
+  HP lost. Phase 2 (below ~1000): Ventus, `--boss --hover`, 600 HP in 3000 frames; the last ~230 HP by `rd search` with
+  jump attacks toward (24, 9). Lv 22, DEF 140.
+- A long scene or a 40 k movie: `rd look` takes 5-6 min (PENDING: `rd wait`). Prefer state.

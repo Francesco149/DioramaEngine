@@ -55,6 +55,8 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Crystal: damage window when the shell crystals turn pink/red and spread: run in, charged wind / Terra. Green shield: small
   damage from behind only.
 - Eggs/bombs: stay away. Light balls / streams: Ventus hover over them. Expanding barrier: walk away.
+- [RD leg-19] 2000 HP (Normal). Phase 1: Ignis shots + killing the crystals. Phase 2: Ventus jump attacks did ~600 HP
+  in 3000 frames unharmed; the sword alone ~1/3 of that.
 
 ## 7 Ligaty `S_4099`
 - Red weak to fire (only fire of the magics), green to wind, blue to sword. Shared HP bar. They power up as each dies:
