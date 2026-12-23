@@ -50,8 +50,10 @@ typedef struct {
     uint8_t pure;                   /* no memory effect: the result of every call is compared */
     int mode; uint32_t every; void *stub; uint8_t orig[5];
     uint32_t body;                  /* perturb: retail's body past the entry patch (a copy of the covered bytes) */
-    long calls, compared, diverge, skipped, results; const char *skipwhy; char first[768];
+    long calls, compared, diverge, skipped, results; const char *skipwhy;
 } hook_t;
+static char *first_of(const hook_t *h);   /* its first divergence; in .bss: 768 bytes a row in .data pushed the host past 0x400000 (build.sh) */
+enum { FIRST_N = 768 };
 struct hframe {
     hook_t *h; yregs in; uint32_t ret, a[24];        /* portreg.py NARG */
     uint32_t r_eax, r_edx; long double r_st;         /* the port's result */
@@ -120,11 +122,12 @@ static void diverged(hframe *f, const char *fmt, ...)
 {
     hook_t *h = f->h;
     if (h->diverge++) return;
-    int k = snprintf(h->first, sizeof h->first, "call %ld from %08x (args", h->calls, f->ret);
-    for (int i = 0; i < h->nstk && i < 6; i++) k += snprintf(h->first + k, sizeof h->first - (size_t)k, " %x", f->a[i]);
-    k += snprintf(h->first + k, sizeof h->first - (size_t)k, "; ecx %x edx %x eax %x esi %x edi %x): ", f->in.ecx, f->in.edx, f->in.eax, f->in.esi, f->in.edi);
-    va_list ap; va_start(ap, fmt); vsnprintf(h->first + k, sizeof h->first - (size_t)k, fmt, ap); va_end(ap);
-    rh_log("DIVERGE %s @%08x frame %u: %s\n", h->name, h->va, g_frame, h->first);
+    char *w = first_of(h);
+    int k = snprintf(w, FIRST_N, "call %ld from %08x (args", h->calls, f->ret);
+    for (int i = 0; i < h->nstk && i < 6; i++) k += snprintf(w + k, FIRST_N - (size_t)k, " %x", f->a[i]);
+    k += snprintf(w + k, FIRST_N - (size_t)k, "; ecx %x edx %x eax %x esi %x edi %x): ", f->in.ecx, f->in.edx, f->in.eax, f->in.esi, f->in.edi);
+    va_list ap; va_start(ap, fmt); vsnprintf(w + k, FIRST_N - (size_t)k, fmt, ap); va_end(ap);
+    rh_log("DIVERGE %s @%08x frame %u: %s\n", h->name, h->va, g_frame, w);
 }
 static void skip(hook_t *h, const char *why) { h->skipped++; h->skipwhy = why; }
 
@@ -412,6 +415,8 @@ static hook_t H[] = {
     { 0 }
 };
 static const int H_N = (int)(sizeof H / sizeof *H) - 1;
+static char s_first[sizeof H / sizeof *H][FIRST_N];
+static char *first_of(const hook_t *h) { return s_first[h - H]; }
 static const yname NAMES[] = {
 #include "port_names.inc"
     { 0, 0 }
@@ -511,7 +516,7 @@ void rh_hooks_report(void)
         const hook_t *h = &H[i];
         if (h->mode == 1)
             rh_log("hook-result shadow %s calls=%ld diverge=%ld skipped=%ld compared=%ld results=%ld%s%s%s%s\n", h->name, h->calls, h->diverge, h->skipped, h->compared,
-                   h->results, h->no_shadow ? " no-shadow: " : h->skipwhy ? " skip: " : "", h->no_shadow ? h->no_shadow : h->skipwhy ? h->skipwhy : "", h->diverge ? " first: " : "", h->diverge ? h->first : "");
+                   h->results, h->no_shadow ? " no-shadow: " : h->skipwhy ? " skip: " : "", h->no_shadow ? h->no_shadow : h->skipwhy ? h->skipwhy : "", h->diverge ? " first: " : "", h->diverge ? first_of(h) : "");
         else if (h->mode == 2) rh_log("hook-result replace %s calls=%ld\n", h->name, h->calls);
     }
     if (g_exact + g_loose) rh_log("hook-note gates: %ld at retail's ESP, %ld loose\n", g_exact, g_loose);

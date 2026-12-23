@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1582 game functions / 783,378 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (64.25% of bytes); + 0 library functions; 1580 with a row.
+**1600 game functions / 808,556 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (66.31% of bytes); + 0 library functions; 1598 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -686,6 +686,24 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x461c00` | `sub_461C00` | 473 | game | `enemy`: `yen_shock` | src/ysf/enemy.h |
 | `0x461de0` | `sub_461DE0` | 2402 | game | `enemy`: `yen_ai63` | src/ysf/enemy.h, src/ysf/enemy4.c |
 | `0x462750` | `state63_of_42E310_462750` | 405 | game | `enemy`: `yenemy_63` | src/ysf/enemy.c |
+| `0x46ee50` | `sub_46EE50` | 5826 | game | `enemy`: `yen_ai71` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x470540` | `state71_of_42E310_470540` | 412 | game | `enemy`: `yenemy_71` | src/ysf/enemy.c |
+| `0x4706e0` | `sub_4706E0` | 714 | game | `enemy`: `yen_ai72` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x4709b0` | `Update_4709B0` | 362 | game | `enemy`: `yenemy_72` | src/ysf/enemy.c |
+| `0x470b20` | `sub_470B20` | 3934 | game | `enemy`: `yen_ai73` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x471a90` | `state73_of_42E310_471A90` | 282 | game | `enemy`: `yenemy_73` | src/ysf/enemy.c |
+| `0x471bb0` | `sub_471BB0` | 4082 | game | `enemy`: `yen_ai74` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x472bb0` | `rdata_ref_00467be0_472BB0` | 282 | game | `enemy`: `yenemy_74` | src/ysf/enemy.c |
+| `0x472cd0` | `sub_472CD0` | 2354 | game | `enemy`: `yen_ai75` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x473610` | `Update_473610` | 283 | game | `enemy`: `yenemy_75` | src/ysf/enemy.c |
+| `0x473730` | `sub_473730` | 980 | game | `enemy`: `yen_ai76` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x473b10` | `state76_of_42E310_473B10` | 490 | game | `enemy`: `yenemy_76` | src/ysf/enemy.c |
+| `0x473f00` | `sub_473F00` | 1792 | game | `enemy`: `yen_ai77` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x474600` | `Update_474600` | 282 | game | `enemy`: `yenemy_77` | src/ysf/enemy.c |
+| `0x474720` | `sub_474720` | 1924 | game | `enemy`: `yen_ai78` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x474ec0` | `Update_474EC0` | 282 | game | `enemy`: `yenemy_78` | src/ysf/enemy.c |
+| `0x474fe0` | `sub_474FE0` | 615 | game | `enemy`: `yen_ai79` | src/ysf/enemy.h, src/ysf/enemy6.c |
+| `0x475250` | `Update_475250` | 282 | game | `enemy`: `yenemy_79` | src/ysf/enemy.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
