@@ -35,8 +35,8 @@ PSP-only features in [A] (bonus points, weapon level 4-9, double boost, Gallery,
 | Prev / Next Bracelet | `KEY_SWORD_REVD` / `REVU` | **S** / **D** (agrees [G]) |
 | Bracelet 1 / 2 / 3 (Ignis / Ventus / Terra order) | `KEY_SWORD0..2` | **1** / **2** / **3** |
 | Move (8-way) | `KEY_UP`.. `KEY_DOWNRIGHT` | table holds **numpad 8/2/4/6/7/9/1/3**; guides play on **arrows** [G] — arrows-always-work is unknown, confirm |
-| No-Fall toggle | — | **F1** ("No-Fall (F1): ON/OFF") |
-| Quick Save / delete in save list | — | **F12** / **F11** (labels only; behaviour unknown) |
+| No-Fall toggle (Easy, Very Easy) | — | **F1** ("No-Fall (F1): ON/OFF"): one fall into a pit exit starts the same map again, then it is off |
+| Quick Save (Very Easy, 18 maps) | — | **F12** the position saved / gone back to, **F11** forgotten (play `very-easy-keys`; `0x408c70`) |
 
 Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exist too.
 

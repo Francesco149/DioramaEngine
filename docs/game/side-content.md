@@ -160,7 +160,7 @@ screens before Midpoint; one-hit kills, frequent Emel; Emel Mallet + Starlight M
 - Catastrophe Mode (mechanics §7): "Bag of No Tricks" = clear in Catastrophe. Title shows a Catastrophe variant of the
   inventory/save labels (`%s (Catastrophe)`) [EXE].
 - NG+ / carry-over: no source mentions one for PC — assume none (UNVERIFIED).
-- Ini `OldAlmaWing`, `BloodyEffectLevel`, `PlayerName`, `AlternateNameSeparator` exist [EXE] — meaning unknown.
+- Ini `OldAlmaWing=1`: the Wing goes to the map record's own return place, no map (`docs/findings/hidden-content.md`). `BloodyEffectLevel` (0..2: blood), `PlayerName`, `AlternateNameSeparator` exist [EXE] — meaning unknown.
 
 ## 8. Steam achievements (16) [ABF]
 Calamity Slain (Demi-Galba) · Duels are Cool (Geis) · "Nonplased" (Zonplas) · Forgetting Sera's Marshal (Ud-Meiyu) · It's Never

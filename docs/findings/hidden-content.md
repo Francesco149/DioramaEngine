@@ -68,20 +68,90 @@ Her figure and her name are known from [TCRF](https://tcrf.net/Ys_VI:_The_Ark_of
 
 proof: `S_9100.XSO` places kind 162 at z = 84; `TALKKIIRO.XSO`, strings 0 to 40; `S_9100.SCT`: M280, M450, M100, M530. `s_9100` is named only by the scene list, kind 162 by no other script or cast file. `CASTINFO.DAT` kind 162 = "Bikini Olha". Runs: map index 225, frame 1455; Adol's position (0x30002ff4, 0x30002ff8) set to 4, 80 at 860, talk at 1700.
 
+## Ys VI can have its old Wing of Alma back
+game: vi
+kind: hidden
+pic: vi-old-wing.jpg
+
+In the PC release the Wing of Alma opens a map, and you fly to any monument you have touched. The game still knows another Wing. With one line in its settings file there is no map: Adol lands back at the entrance of the dungeon he is in.
+
+We used the Wing at the same spot deep in the Ruined City of Kishgal, once with each setting. On the left the map we know, on the right the arrival at the entrance.
+
+To see it: `OldAlmaWing=1` under `[game]` in `ys6_win.ini`. The configuration tool knows the line, but we found no box for it there. A [Chinese page](https://www.233leyuan.com/post-detail/2037243275897237504) gives the same tip and says this was how the Wing worked in the Chinese release.
+
+proof: 0x578c0c, read in `0x411910` (item 57) and by the script functions 245 / 246 (`0x491660`), which then take the map record's own return place (+0x84). Runs: `leg-14` with `OldAlmaWing` 0 and 1, picture at 52400: map 50 to 95 (chosen), map 50 to 40 (entrance).
+
+## Take one small file away, and two difficulties are gone
+game: f
+kind: hidden
+pic: f-data-no.jpg
+
+Beside the big archives in the `release` folder lies a file of one kilobyte, `data.no`. Whenever the title screen opens, the game looks whether it is there. If not, Very Easy and Inferno vanish from the list, and from the ranking above it.
+
+What the file contains does not matter: the game opens it and closes it again. An empty file of that name should do as well, though we did not try one. It looks like the mark of an update that brought the two difficulties; that is our guess.
+
+To see it: rename `release\data.no` and start a new game.
+
+proof: `0x4bfd30`, the only user of the string "Release\data.no": fopen, fclose, a flag in the title window. Runs: a fresh profile with all clears in the ini, with and without the file, New Game at 680.
+
+## Very Easy has a ghost to come back to
+game: f
+kind: hidden
+pic: f-help-keys.jpg
+
+On Very Easy small print stands at the top right of the screen, and it is worth reading. On eighteen maps with nasty jumps, in the mine, the ruins, the castle and on the last island, F12 leaves a pale copy of Adol where he stands. Press F12 again and he is back at that spot, with the HP he has now. F11 takes the copy away.
+
+"No-Fall (F1)", on Easy and Very Easy, is a safety net for a single fall. Switch it on, and the next drop into a pit puts you back at the start of the same map instead of on the floor below. Then it switches itself off. We found no guide that explains these keys.
+
+proof: `0x408c70` (F1: 0x5c5644 = 1; F11, F12: 0x5c5738 and 0x5c5734), the list of 18 maps in `0x4220d0` (`S_2502` `2509` `2510` `3101` `3106` `5005` `5105` `5010` `5110` `5301` `5302` `5401` to `5404` `6101` `6105` `6106`), the pit exits in `0x41f740`, No-Fall back to 0 in `0x422730`. Run: `very-easy-keys` (a Normal save set to Very Easy; Adol put over the pit in memory). The picture: `S_2502`, the same way.
+
+## Farracyat, the one Farighva in 256
+game: f
+kind: hidden
+pic: f-farracyat.jpg
+
+In the west wing of Valestein Castle you fight the Farighva, the one that is so quick to escape. Each time the game creates one, it rolls a die with 256 sides. On one of them something else stands there: Farracyat, with a blue helmet, long blond hair and ringed weapons in both hands.
+
+It is one level higher than the Farighva, 35 instead of 34, moves the same way, and carries far more. It drops up to four large sums of gold (75 percent each) and two still larger ones (50 percent each), and has a 15 percent chance each of an Illusion Mirror and an Amulet, before any bonus. The character log has no page for it, so the game never tells you what you met, and a short search on the web found no one who had.
+
+We have not waited for one in play. The picture is from a test room of the developers, the only place where it always stands. We sent the thirteen other monsters away.
+
+proof: `0x42d730`: kind 166 (`CAST_M800`) with `rand & 0xff` = 0 becomes 174 (`CAST_M880`), port `src/ysf/acttick.c`. Farighva: `.SCT` of `S_5103` to `5106`, `5108` to `5110`, `S_5500`. `ENEMYINFO.DAT` rows 70 and 78 (item +0x50, chance +0x70, level +0xE8). `CAST_M880` is named only by `S_9007.SCT`. Run: leg-31's save No.42 with map index 238 (file offset 0x120), the others moved off in memory at 850, picture at 862.
+
+## "The kind of person who hits his little sister"
+game: f
+kind: leftover
+
+The character log's file still holds two early notes in Japanese. They are not in Chester's or Dularn's own entry but behind two objects, an organ pipe and a statue, where the English text did not write over them.
+
+The one behind the pipe is about Chester: "Chester Stoddart. White knight burning for revenge. His feelings are so strong that he joins McGuire's men. The kind of person who hits his little sister." The word for revenge is misspelt: it says he burns for "review", as in homework. The other can only mean Dularn: "Mysterious sorcerer who comes and goes like a ghost. Acts in the shadows on someone's orders. Seems to be watching Adol."
+
+proof: `CASTINFO.DAT` (`data_us`) records 142 (`CAST_C760`, "Organ Pipe") and 136 (`CAST_C700`, "Darkness Statue"), offset 0x78 on, the first character overwritten in both. That the game never shows them we take from their place: neither object is a page of the log.
+
+## The sound crew's own list, Galick Gun included
+game: both
+kind: leftover
+
+Both games carry the list of their sound effects as a plain text file, with the crew's remarks. Every line has a mark for its state: done, temporary, scrapped or not yet made. In the finished games every single one, 304 in Ys VI and 484 in Felghana, is marked "temporary".
+
+Felghana's bosses are described with a fan's heart. Galbalan's great beam is his "Galick Gun", Vegeta's attack in Dragon Ball, and it lands with "ka-BOOOOOM". Garland turns into a "Wave Rider", as a Gundam does, and swallows Adol with "Another Dimension", which sounds like Saint Seiya. Lines with a cross name sounds that were given up. Two of Garland's are "false death" and "absorbs, comes back to life".
+
+proof: `WAVE\EFFECT\EFFECTDEF.TXT` in both archives; Felghana's ids 171, 178, 181, 182, 192, 201, 202; the legend is in its second and third line. The game reads the file for names and numbers only; the remarks stand behind a semicolon.
+
 ## Cheat keys that a double clear unlocks
 game: f
 kind: hidden
 pic: f-cheat.jpg
 
-Finish The Oath in Felghana on Hard and on Nightmare, and four keys come alive in the story: F2 raises Adol by one level, F3 gives 10,000 gold, F4 gives 1,000 Raval ore, F5 drops a pick-up. They do nothing in the time attack.
+Finish The Oath in Felghana on Hard and on Nightmare, and four keys come alive in the story: F2 raises Adol by one level, F3 gives 10,000 gold, F4 gives 1,000 Raval ore, F5 heals Adol, one point after the other until he is full. They do nothing in the time attack.
 
-In our run each key was pressed once: level 26 became 27, gold 4,249 became 14,249, ore 1 became 1,001. With only Hard cleared the same keys changed nothing. Guides know the keys from the Japanese release and leave open whether the Steam release still has them. It has.
+In our run each key was pressed once: level 26 became 27, gold 4,249 became 14,249, ore 1 became 1,001, and 30 HP grew by one a frame, sixty a second, to 215. With only Hard cleared the same keys changed nothing. Guides know the keys from the Japanese release and leave open whether the Steam release still has them. It has.
 
 They cost something. After the first use the game marks the session, and a marked clear sets no record and no leaderboard time.
 
 To see it: the two clears are the lines `GameClearFlag=3` and `GameClearFlagNightMare=1` under `[game]` in `ysf_win.ini`.
 
-proof: key handler `0x408c70` (F2 to F5: 0x5bdc95 > 0, 0x5bdc94 = 3, no time attack), effects in `src/ysf/plstate.c`, mark 0x5c5724. Runs: leg-22's save with the two ini lines, F2 F3 F4 F5 from frame 850, menu at 1190; control with `GameClearFlagNightMare=0`: unchanged. F5's drop we did not see in the picture.
+proof: key handler `0x408c70` (F2 to F5: 0x5bdc95 > 0, 0x5bdc94 = 3, no time attack), effects in `src/ysf/plstate.c`, mark 0x5c5724. Runs: leg-22's save with the two ini lines, F2 F3 F4 F5 from frame 850, menu at 1190; control with `GameClearFlagNightMare=0`: unchanged. F5 = command 12 of `0x4f21c0`. The play `cheat-keys` repeats all four keys, with the HP set to 30 in memory first.
 
 ## Six seconds to reach the beach
 game: vi
@@ -102,11 +172,11 @@ kind: cut
 
 After the three bracelets, the item list goes on with three more pieces of the same family. The Power Ring "raises attack while active", the Shield Ring raises defense, and both slowly use up magic. Clear Magic says: "When equipped, this will disable your magic." Rings of this kind were the magic of the original Ys III, so an early plan may have been to bring them back. That is our guess.
 
-No chest, shop or person gives the Power Ring or Clear Magic. The Shield Ring is odder: the script that takes Adol off Genos Island near the end puts one in his bag without a word. You cannot see it. With all three in the bag the equipment screen showed none of them.
+No chest, shop or person gives the Power Ring. Clear Magic is odder: every new game puts one in Adol's bag before the story starts, and never mentions it. The Shield Ring comes at the other end: the script that takes Adol off Genos Island near the end puts one in his bag without a word. You cannot see it. With all three in the bag the equipment screen showed none of them.
 
 Their icons are still Ys VI's emelas crystals; [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)) shows them.
 
-proof: `INVINFO.DAT` 75 to 77 (icons `ma_03` to `ma_05`); all writes to those slots in all .XSO: the developers' menu (`S_1112`) and `S_6001\DETH_ISLAND.XSO` 0:528, started by `S_6001.XSO` 0:57. Run: 0x5c55bc, 0x5c55c0, 0x5c55c4 = 1, menu at 1240 to 1540. That the exe gives none we did not search for beyond the shops.
+proof: `INVINFO.DAT` 75 to 77 (icons `ma_03` to `ma_05`); all writes to those slots in all .XSO: the developers' menu (`S_1112`) and `S_6001\DETH_ISLAND.XSO` 0:528, started by `S_6001.XSO` 0:57. Run: 0x5c55bc, 0x5c55c0, 0x5c55c4 = 1, menu at 1240 to 1540. The exe: `0x413e70` (a new game) sets slots 0, 6, 12 and 77 = Clear Magic to 1; no instruction names slot 75 or 76 (`data_xrefs.tsv`), and what is left writes a slot by the number a shop, a pick-up or a script gives it (`0x4dac40`, `0x4e3810`, `0x4b63c0`).
 
 ## Yumina, Hugo and Cybele, who never got a part
 game: vi
@@ -132,19 +202,23 @@ proof: strings 0x52cc48 (Ys VI), 0x555a90 (Felghana); `0x4486f0` loads the list,
 game: f
 kind: hidden
 
-Beat the Black Pikkard, the hidden fight at the end of the time attack, and the game notes it in `ysf_win.ini` as `PikaLove=71519`. The number is a fixed password: with any other value the line is not written back. As long as the note is there, the Time Attack entry stays open on the title screen even without a cleared game.
+Beat the Black Pikkard, the hidden fight at the end of the time attack, and the game notes it in `ysf_win.ini` as `PikaLove=71519`. As long as the note is there, Time Attack stays open on the title screen even without a cleared game.
+
+We tried it: with that line written by hand into the settings of a fresh game, Time Attack is on the title screen at once. Without it, it is not. The number is a kind of password, but a weak one: `PikaLove=1` opens the entry just as well. Only the game does not write a wrong number back when it saves its settings, so that one works once.
 
 The victory does not count if you used the cheat keys.
 
-proof: read, not tried in a run: `0x4f21c0` sets 0x5c1f74 = 0x1175f unless 0x5c5724; `0x406180` reads, `0x407fd0` writes it; `0x414170` is the title's test.
+proof: `0x4f21c0` sets 0x5c1f74 = 0x1175f unless 0x5c5724; `0x406180` reads, `0x407fd0` writes it if it is 71519; `0x414170`, the title's test, takes any value but 0. Runs: a fresh profile with `PikaLove` = 0, 1, 71519, title at 440. The fight itself and the writing back we only read.
 
 ## Too fast to be true
 game: f
 kind: hidden
 
-The Oath in Felghana does not believe every clear time. If the game is finished sooner than a set limit, the clear is treated as cheated: no best time, no leaderboard. The limits are 75, 80, 80, 90, 120 and 120 minutes, one for each difficulty, the shortest at the easy end.
+The Oath in Felghana does not believe every clear time. If the game is finished sooner than a set limit, the clear is treated as cheated: no best time, no leaderboard. The limits are 75 minutes on Very Easy, 80 on Easy and Normal, 90 on Hard, 120 on Nightmare and Inferno.
 
-proof: read, not tried in a run: the table in `0x4f21c0` (4,500,000 to 7,200,000 ms), port `src/ysf/xx4.c`. That the rows run from the easiest up we take from their order and from the length of the times.
+We set the game's clock in memory and had it count the game as cleared, on Normal. At 79 minutes and 58 seconds it marked the session as cheated and kept no time. At 80 minutes it noted a best time of 80:00.
+
+proof: the table in `0x4f21c0` (4,500,000 to 7,200,000 ms), port `src/ysf/xx4.c`. Runs: `cheat-keys` cut at 1243; at 1250 the clock 0x5c5728 = 287,900 or 288,000 frames, the mark 0x5c5724 = 0, and F5's object turned into the clear command (12 to 6). After it: mark 1, best time 0; mark 0, best time 4,800,016 ms. We did not play the ending itself.
 
 ## The Frog Game, and other names nobody was meant to read
 game: vi
@@ -181,7 +255,7 @@ Four places in Felghana's item list are called "Reserved". Behind the first one'
 
 The list also has each of the four statues twice. The second set reads "Its power has been completely drained", and no script ever hands one out.
 
-proof: `INVINFO.DAT` 68 to 71 and 56 to 59; no .XSO reads or writes slots 56 to 59. Whether the exe swaps them in we did not search.
+proof: `INVINFO.DAT` 68 to 71 and 56 to 59; no .XSO reads or writes slots 56 to 59, and no instruction of the exe names one of them (`data_xrefs.tsv`).
 
 ## The room with the pin-ups
 game: both
