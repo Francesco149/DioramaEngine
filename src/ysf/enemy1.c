@@ -829,6 +829,25 @@ static void guard_strike(gplayer *a)
     a->ai.unk_680 = yen_rnd(30) + a->ai.unk_694;
 }
 
+void yen_reflect(gplayer *a, float reach, float r2, uint32_t first, uint32_t last)
+{
+    if (a->spr.id == 7 && a->spr.frame >= first && a->spr.frame <= last && !(a->ai.tick % 5u)) {
+        const long double c = input_fcos(a->heading), s = input_fsin(a->heading);
+        const float at[3] = { xf32((long double)a->pos[0] + xf32(c * reach)), a->pos[1], xf32((long double)a->pos[2] + xf32(s * reach)) };
+        const gpool *q = &g_gobj.pool[GP_PARTICLE];
+        for (int32_t i = 0; i < (int32_t)q->n; i++) {
+            uint8_t *o = q->live[i];
+            if (o[0x11] || !o[0x250]) continue;
+            uint16_t id;
+            memcpy(&id, *(uint8_t **)(void *)(o + 0x160) + 0x198, 2);
+            if (id != 20 && id != 21) continue;
+            const float *v = (const float *)(const void *)(o + 0x90);
+            const float dx = xf32((long double)v[0] - at[0]), dy = xf32((long double)v[1] - at[1]), dz = xf32((long double)v[2] - at[2]);
+            if (xf32(((long double)dy * dy + (long double)dx * dx) + (long double)dz * dz) < r2) yparticle_hit0(o, 1);
+        }
+    }
+}
+
 /* YSF_00443370: state 16. It walks up, backs off within 3 (timer 1: aim 3), strikes; the player's bracelets (motions 270, 273) face to face it answers at once, and its
  * strike's frames 3 .. 6 put out his effects 20, 21; turns away where it gets stuck */
 void yen_ai16(gplayer *a)
@@ -892,21 +911,7 @@ void yen_ai16(gplayer *a)
             }
         }
     }
-    if (a->spr.id == 7 && a->spr.frame > 2 && a->spr.frame < 7 && !(a->ai.tick % 5u)) {
-        const long double c = input_fcos(a->heading), s = input_fsin(a->heading);
-        const float at[3] = { xf32((long double)a->pos[0] + xf32(c + c)), a->pos[1], xf32((long double)a->pos[2] + xf32(s + s)) };
-        const gpool *q = &g_gobj.pool[GP_PARTICLE];
-        for (int32_t i = 0; i < (int32_t)q->n; i++) {
-            uint8_t *o = q->live[i];
-            if (o[0x11] || !o[0x250]) continue;
-            uint16_t id;
-            memcpy(&id, *(uint8_t **)(void *)(o + 0x160) + 0x198, 2);
-            if (id != 20 && id != 21) continue;
-            const float *v = (const float *)(const void *)(o + 0x90);
-            const float dx = xf32((long double)v[0] - at[0]), dy = xf32((long double)v[1] - at[1]), dz = xf32((long double)v[2] - at[2]);
-            if (xf32(((long double)dy * dy + (long double)dx * dx) + (long double)dz * dz) < 4.0f) yparticle_hit0(o, 1);
-        }
-    }
+    yen_reflect(a, 2.0f, 4.0f, 3, 6);
     if (a->ai.cnt3) a->ai.cnt3--;
     if (a->ai.unk_690 != 1 && a->ai.unk_690 != 2 && !a->ai.unk_680) {
         const float dx = xf32((long double)a->pos[0] - a->ai.floor[0]), dz = xf32((long double)a->pos[2] - a->ai.floor[2]);

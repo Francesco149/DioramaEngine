@@ -284,6 +284,11 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   calls; what stays unreached there (`blocks not reached`) is read twice. Works for bosses' and any other function reached through a .data table; a hook at the entry sees the call.
 - `symdis.py` prints a store before the test that reads it: `x = (x - 1)`, then `if x != 1` is a test for 0 (`add [x], -1; jne`). `ai_attack` takes a seventh number in ECX (its contact mode;
   state 48: 2): shadow of one play named it, the hybrid did not. Sister states (14 / 54, 9 / 56): diff their `symdis.py` outputs with the labels stripped, port the difference.
+- **A kind no map has, with its own sprite and motions** (`probe.py cast NAME BASE END OLD=NEW@FRAME .. FRAME:VA=V ..`): the record of a kind the map places is rewritten to the new kind's
+  before the map loads, so its real `.ani` is there and the marks come in play; heap addresses are the same in every run, so an actor's HP, phase, place, the player's can be poked too (a dump:
+  `farm.py scen NAME --ed ysf "--extra=--dump-at F,F" --fetch 'state_*.rhs'`, `rhs.py`). `game-over` (kinds 15, 16 from frame 720, their map loaded at 797, actors at 0x30003aa0 + 0x9c0 i) is short:
+  the three of states 60 .. 62 met each of their ten attacks, their deaths and the last one's in 14 plays of 25 seconds together: `cast t game-over 5000 15=71@720 16=72@720 801:300045c0=62 801:300045c4=73 801:30004b0c=0`.
+- An argument's stack slot is reused: `[esp+0x54]` was the third argument until 0x45b1d1, then a count. `symdis.py` shows it in a `phi` as `L-c: 3 | edx`: a name `L-n` in a phi is no longer the argument.
 - `hframe.a` (the bench's copy of the stack arguments) had 16 dwords: a row with 22 read junk without a word (0x4f5ee0). 24 now, more is refused by `portreg.py`.
 - `yen_wants` / `yen_strike` cover most strikes: near (0.75) without the dice, far with; `rnd % n + m + t` is what every `((1 - q) * 15) * 2 + rnd` form comes to.
 - A Python script beside `capstone` must not be called `dis.py`; `tools/cap` expands `$1` in an awk program (systemd-run): put it in a file.

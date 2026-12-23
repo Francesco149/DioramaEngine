@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 58; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -15,6 +15,14 @@ typedef struct yen_refs {
     int32_t *shake_t;                     /* 0x5c428c the view shaken: calls, */
     float *shake;                         /* 0x5c4274 [3] by how much */
     const uint32_t *equip;                /* 0x5c4324 the equipment's flags: bit 15, the states 43, 44 do not rise again */
+    int32_t *trio;                        /* 0x5c5684 the three's number (entrio.c) */
+    const float *hp;                      /* 0x5c4380 the player's HP */
+    const int32_t *boss_on;               /* 0x5c5610 (damage.h) */
+    uint8_t *const *actors;               /* 0x594750 the actors' records, 0x200 bytes a kind */
+    float *shell, *shock;                 /* 0x6068dc, 0x6068cc [4] the statics of its two effects' size, [3] their guard */
+    const int32_t *shell_wait;            /* .rdata 0x55a238 by the difficulty */
+    const float *up;                      /* 0x590ef8 */
+    struct rhud *bar;                     /* 0x57f054 the boss's HP bar */
     const int32_t *half;                  /* 0x5c5738 (pstate.h) */
 } yen_refs;
 extern yen_refs g_yen;
@@ -43,6 +51,21 @@ void yen_egg(gplayer *a);                 /* state 25's bomb on its way down, at
 void yen_burst(gplayer *a);               /* state 42's death, */
 void yen_rise_before(gplayer *a, uint8_t veil), yen_rise_after(gplayer *a, uint8_t veil);   /* 43's, 44's (veil): what their updates do about yai_die */
 void yen_hop_back(gplayer *a, float range);   /* the states 18, 46: ready again, now and then a hop back from a player who moves within range */
+
+void yen_reflect(gplayer *a, float reach, float r2, uint32_t first, uint32_t last);   /* the frames of its strike that put his effects 20, 21 out */
+
+void yen_shell(gplayer *a);               /* YSF_00461a10 the state 63's (and 71's) closed form's effect, */
+void yen_shock(gplayer *a);               /* YSF_00461c00 the shock as it opens or goes */
+
+typedef struct yen_trio {                 /* the states 60 .. 62: the three that live, their AIs */
+    gai *x[3];
+    gplayer *t[3];
+} yen_trio;
+void yen_trio_turn(gai **xs, gplayer **ts, gai *x, gplayer *a, int32_t who);
+void yen_trio_dies(yen_trio *w, gplayer *a, int32_t who);
+void yen_trio_strike(gai *x, gai *const *xs, gplayer *a, gplayer *const *t, int32_t who);
+void yen_trio_fall(gplayer *a, int32_t who, gai *x, gplayer *const *t);
+uint8_t yen_trio_last(gai *x, gplayer *a, int32_t who);
 
 void yen_ai4(gplayer *a);                 /* YSF_0043d600 */
 void yen_ai5(gplayer *a);                 /* YSF_0043dff0 */
@@ -99,3 +122,8 @@ void yen_ai55(gplayer *a);                /* YSF_004571f0 */
 void yen_ai56(gplayer *a);                /* YSF_004577b0 */
 void yen_ai57(gplayer *a);                /* YSF_00458430 */
 void yen_ai58(gplayer *a);                /* YSF_004586b0 */
+void yen_ai59(gplayer *a);                /* YSF_00458c10 */
+void yen_ai60(gplayer *a);                /* YSF_0045c0b0 */
+void yen_ai61(gplayer *a);                /* YSF_0045dec0 */
+void yen_ai62(gplayer *a);                /* YSF_0045fdd0 */
+void yen_ai63(gplayer *a);                /* YSF_00461de0 */

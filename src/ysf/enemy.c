@@ -22,6 +22,7 @@
 #include "ysf/actai.h"
 #include "ysf/aistep.h"
 #include "ysf/damage.h"
+#include "ysf/plstate.h"
 #include "ysf/region.h"
 #include <string.h>
 
@@ -137,7 +138,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2 };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -196,6 +197,11 @@ static const yen_row s_rows[85] = {
     [56] = { YF_STD, yen_ai56 },          /* YSF_00458310 */
     [57] = { YF_STD, yen_ai57 },          /* YSF_00458590 */
     [58] = { YF_STD, yen_ai58 },          /* YSF_00458af0 */
+    [59] = { YF_STD, yen_ai59 },          /* YSF_00459940 */
+    [60] = { YF_TRIO, yen_ai60 },         /* YSF_0045dbd0 */
+    [61] = { YF_TRIO, yen_ai61 },         /* YSF_0045fad0 */
+    [62] = { YF_TRIO, yen_ai62 },         /* YSF_00461720 */
+    [63] = { YF_SHELL, yen_ai63 },        /* YSF_00462750 */
 };
 
 /* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from
@@ -244,10 +250,17 @@ static void fall(gplayer *a)
 void yenemy_update(gplayer *a, int32_t state)
 {
     const yen_row *r = &s_rows[state];
+    if (r->form == YF_SHELL && !*g_yen.boss_on) {
+        yactor_state1(a);
+        return;
+    }
     if (!*g_yen.frozen) {
         if (r->form == YF_STEP) a->ai.unk_730 = xf32((long double)a->ai.unk_730 + *g_yen.step);
         if (*g_yai.whole) {
+            yen_trio w = { { NULL }, { NULL } };
+            if (r->form == YF_TRIO && a->ai.state) yen_trio_turn(w.x, w.t, &a->ai, a, state - 60);
             if (1.0f > a->stats.hp) {
+                if (r->form == YF_TRIO) yen_trio_dies(&w, a, state - 60);
                 if (r->form == YF_NOSHADOW) a->flags16c |= 1u;
                 if (r->form == YF_FALL) fall(a);
                 else {
@@ -285,6 +298,15 @@ void yenemy_update(gplayer *a, int32_t state)
             if (-4.0f > a->pos[2]) a->pos[2] = -4.0f;
         } else if (r->form == YF_ZMIN && *g_yen.ring) {
             if (-2.75f > a->pos[2]) a->pos[2] = -2.75f;
+        } else if (r->form == YF_TRIO) {
+            if (24.5f > a->pos[0]) a->pos[0] = 24.5f;
+            else if (a->pos[0] > 53.0f) a->pos[0] = 53.0f;
+        } else if (r->form == YF_SHELL && *g_yen.ring) {              /* he and it kept inside */
+            gplayer *p = g_ydmg.players[0];
+            if (9.325f < p->pos[0]) p->pos[0] = 9.325f;
+            if (-3.825f > p->pos[2]) p->pos[2] = -3.825f;
+            if (9.325f < a->pos[0]) a->pos[0] = 9.325f;
+            if (a->pos[2] < -3.825f) a->pos[2] = -3.825f;
         } else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
     }
     if (a == *g_yai.subject && !*g_yai.paused) {

@@ -1034,3 +1034,7 @@ in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x454
 
 `0x47ea90`: with the player dead a boss is meant to fall back to motion 2; the test (`0x47ebd7`) reads the maximum (0x5c437c; the one 0x47edc3 at its death reads the HP,
 0x5c4380), never under 1: it goes on drawing its attacks. Its head (`0x47f0a0`) turns by D3DX's (yaw, pitch, roll) = (0, y, y), one angle twice.
+
+## 106. Felghana: the three of states 60 .. 62: who may do what
+0x45fdd0 (the third) makes the great attack's ring (effect 188) and starts the rain at its 65th call whether or not the others stand; the first two do it only when none before them lives. Hurt, each
+says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x45d92e).
