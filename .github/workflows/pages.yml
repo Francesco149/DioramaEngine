@@ -1,0 +1,41 @@
+# The web page: built from master's own ledgers, records and texts by tools/site/build.py (standard library only)
+name: pages
+on:
+  push:
+    branches: [master]
+    paths: ["site/**", "tools/site/**", "docs/**", "tests/scenarios*/**", "tools/ci/*.json", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/site/build.py --check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+  # a job of its own and a second try: right after an upload GitHub's list of artifacts can still be empty ("Found 0 artifact(s)")
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - run: sleep 10
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4

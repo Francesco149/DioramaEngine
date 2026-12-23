@@ -2,5 +2,5 @@
  "repo": "https://github.com/Francesco149/DioramaEngine",
  "nightly": "https://github.com/Francesco149/DioramaEngine/releases/tag/nightly",
  "felghana_exe": false,
- "felghana_hybrid": {"plays": 54, "commit": "8dd0901", "date": "2026-12-23"}
+ "felghana_hybrid": {"plays": 52, "commit": "51c1839", "date": "2026-12-23"}
 }

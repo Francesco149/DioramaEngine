@@ -1,81 +1,40 @@
 # DioramaEngine
 
-An open-source C reimplementation of the engine behind **Ys VI: The Ark of Napishtim** (Nihon Falcom, 2003 / XSEED
-Games, 2015 Steam release), aiming at a drop-in replacement for `ys6_win_dx9.exe` that behaves exactly like the original
-for people who own a legitimate copy of the game.
+A C reimplementation of the engine behind **Ys VI: The Ark of Napishtim** and **Ys: The Oath in Felghana** (Nihon Falcom; XSEED's Steam
+releases). It is meant to behave exactly like the original programs, their mistakes included, for people who own the games.
 
-The name is a nod to how the Napishtim engine stages its worlds: hand-built 3D sets seen from a fixed three-quarter
-camera, like a diorama.
+**[The web page](https://francesco149.github.io/DioramaEngine/)**: a map of both programs, the quirks of the originals, cut and hidden content, every recorded play.
+**[Nightly build](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**: Ys VI, playable.
 
-This is an **educational reverse-engineering and game-preservation project**. It ships **no game assets, no decompiled
-binary and no copyrighted content**: you bring your own copy of the game. MIT licensed (our code only; no rights to the
-original game are granted).
+![The core of the Ark, drawn by the port](site/img/vi-ark.jpg)
 
-![Orjugan takes an Explosion to its core (leg 10)](docs/img/leg10-orjugan-explosion.jpg)
+The name is a nod to how the engine stages its worlds: hand-built 3D sets seen from a fixed camera, like a diorama. This is an educational
+reverse-engineering and preservation project. It ships **no game assets and no decompiled code**; you bring your own copy.
 
-| | | |
-|---|---|---|
-| ![Piana-Pius at 11 HP (leg 8)](docs/img/leg08-piana-pius.jpg) | ![Gaposdhala (leg 7)](docs/img/leg07b-gaposdhala.jpg) | ![Ud-Meiyu (leg 5)](docs/img/leg05b-ud-meiyu.jpg) |
-| ![Ericcil's lightning dash (leg 11)](docs/img/leg11-ericcil-lightning-dash.jpg) | ![The Zemeth Sanctum's movie (leg 11)](docs/img/leg11-zemeth-im01.jpg) | |
+## Status (2026-12-23)
 
-*Frames from the agent-played campaign, captured from the verification host replaying the recorded runs. **Video clips,
-the route so far and the surprises found along the way: [the campaign showcase](https://claude.ai/artifact/B2F5T2fEG7m6FqUptBAoLH).***
+- **Ys VI** runs without any of the original's code. All 144 recorded plays, the whole story included, end exactly like the original.
+- **Ys VI** can be played: put the nightly's `diorama-standalone.exe` beside your `ys6_win_dx9.exe` and start it.
+- **Felghana** is almost all ported (98.45 % of its code's bytes) and matches the original while running inside it.
+- **Felghana** has no build to download yet: its program without the original's code still has to pass its own full check. The story is played to the ninth of fifteen bosses.
+- **Not done:** Steam's achievements, leaderboards and cloud saves in either game; branches no play has reached are read, not all compared.
 
-## Status (2026-11-29): the game played to the end; the standalone runs, nightly builds are out
+Current numbers, generated from the source: [`docs/STATUS.md`](docs/STATUS.md). Also: every ported function ([Ys VI](docs/port-ledger.md),
+[Felghana](docs/port-ledger-ysf.md)), [known shortcuts](docs/port-debt.md), [dated log](docs/PROGRESS.md), [quirks](docs/findings/engine-quirks.md), [file formats](docs/formats/).
 
-- **A standalone exe that runs none of the original's code.** `diorama-standalone.exe` takes only the data sections of
-  your own `ys6_win_dx9.exe` (the Steam build, checked by hash) and the archives; every instruction it executes is the
-  port. Download the rolling **[nightly](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**, drop it
-  beside your `ys6_win_dx9.exe`, run it. It is verified test by test: the main story is covered to the
-  ending; content the tests don't reach (optional bosses, Nightmare, Time Attack runs) may stop with "reached retail code at …"; please report the address with the log.
-- **Agents played the whole game.** Driver agents played retail Ys VI from the first boss to the ending with no
-  human input, picking the route and upgrades from walkthroughs: legs 2–17, 1,162,659 frames (about 5 h 23 min of play),
-  through Lanaluna, Kishcarin, Galba-Roa, Ernst and the Ark of Napishtim to the credits and the Time Attack unlock, Adol at
-  level 51. Every leg is a regression test.
-- **42 tests, three ways, one result.** Each replays to exactly the same end state (frame count, random-number state,
-  memory state hash, every Direct3D call) under pure retail, under the *hybrid* (1,854 port functions swapped into the
-  original) and under the standalone (zero original code), all 42 of them, the ending included. A static proof checks the shipped binary carries no window
-  of the original's code or data.
+## How it is verified
 
-**Single source of truth for the port's status: [`docs/STATUS.md`](docs/STATUS.md)**. It is generated from the source
-(function and byte coverage, open shortcuts) together with the current front of work. Supporting pages:
-[`docs/port-ledger.md`](docs/port-ledger.md) (every ported function), [`docs/port-debt.md`](docs/port-debt.md) (every
-known shortcut), [`docs/PROGRESS.md`](docs/PROGRESS.md) (the dated log),
-[`docs/findings/engine-quirks.md`](docs/findings/engine-quirks.md) (the original's bugs and oddities, reproduced on purpose).
+The original is the judge, not the eye.
 
-## How it's verified
+1. A test host (`tools/rhost/`) runs the original exe inside our own process with a fixed clock (1/60 s per frame), fixed memory addresses,
+   scripted input and a silent sound device. The same input always gives the same game, bit for bit.
+2. AI agents play the games through that host. Each finished play is kept as a test: its inputs, and hashes of how it ended.
+3. Each C function names the original function it replaces. With all of them swapped into the original, every play must end the same: frame,
+   memory, random numbers, saves and the full Direct3D call stream.
+4. The standalone program runs with a stop instruction in place of every byte of the original's code and must pass the same plays. A static
+   check ([`prove_no_retail_code.py`](tools/standalone/prove_no_retail_code.py)) shows the exe carries none of that code.
 
-Correctness is measured as **behavioural parity with the original binary**, not by eye.
-
-1. **rhost**, an in-process host, runs the original exe inside our own process with a virtual clock (exactly 1/60 s per
-   frame), a fixed-address heap, scripted input, a silent sound device and hermetic file access. The same input script
-   always produces the same game, bit for bit.
-2. **Agents play.** A driver agent gets a task (a start save, steps, the guide sections to follow) and plays through
-   `rd`: it presses keys, searches input sequences for a goal, and reads game state by address. A finished run is filed
-   as a test: its inputs are replayed three times to prove determinism, and its end state is recorded.
-3. **Port, then prove.** Each C function cites the original function it replaces. Under rhost the port replaces the
-   original function by function, and the whole port swapped in at once (the *hybrid*) must reproduce every test's
-   recorded end state, including the full Direct3D call stream. Code a new leg reaches for the first time is ported next.
-
-The method comes from the sibling projects [OpenSummoners](https://github.com/Francesco149/OpenSummoners) and
-[OpenRecet](https://github.com/Francesco149/openrecet).
-
-## Where it's going
-
-- **A fully standalone exe that runs no original code**, as OpenSummoners does for Fortune Summoners. The plan is the
-  same: the original exe supplies data only (its data sections and resources, read from your copy at run time), its code
-  is never loaded, and every function the game reaches is ours. The test corpus is the gate: every test must replay with
-  zero original code. Plan: [`docs/plans/standalone.md`](docs/plans/standalone.md).
-- **Documented data.** The file formats (archives, models, maps, scripts, saves) are written up in
-  [`docs/formats/`](docs/formats/) as they are verified against the exe, and the goal is to document as much of the
-  game's data as possible.
-- **Builds:** a rolling `nightly` pre-release (the standalone exe + a README) is published automatically whenever master
-  has changed and the last build is more than a day old — once the release gate passes: the full test corpus replayed
-  with zero original code, and the exe proven free of the original's code and data
-  ([`tools/standalone/prove_no_retail_code.py`](tools/standalone/prove_no_retail_code.py)).
-
-Ys VI comes first. The same engine also runs *Ys: The Oath in Felghana* and *Ys Origin*; supporting them later is a
-possibility the code keeps open, not a current goal.
+The method comes from the sibling projects [OpenSummoners](https://github.com/Francesco149/OpenSummoners) and [OpenRecet](https://github.com/Francesco149/openrecet).
 
 ## Building
 
@@ -83,6 +42,7 @@ possibility the code keeps open, not a current goal.
 nix develop                                 # dev shell: mingw-w64 32-bit cross compiler + tooling
 make -C src -j16                            # build/diorama.exe (+ diorama-debug.exe)
 bash tools/rhost/build.sh                   # build/rhost/rhost.exe (verification host) + build/rhost/diorama-standalone.exe
+ED=ysf bash tools/rhost/build.sh            # the same host for Felghana: build/rhost-ysf/
 make -C tests run                           # host unit tests (ASan/UBSan)
 bash tools/ci/build_all.sh                  # everything CI checks (port, rhost + standalone, asset gate, proof, host suite)
 ```
@@ -100,7 +60,8 @@ verification host needs a Windows machine with the game installed (`tools/rhost/
 ```
 docs/     status, plans, file-format specs, RE findings, the game guide notes the agents keep
 src/      the C reimplementation (cross-compiled with mingw32)
-tests/    host unit tests; tests/scenarios/ = the recorded runs (inputs + expected end-state hashes only)
+tests/    host unit tests; tests/scenarios/ = tests/scenarios-ysf/ = the recorded plays (inputs + expected end-state hashes only)
+site/     the web page's texts and pictures (built by tools/site/build.py)
 tools/    IDA export, the in-process host (rhost), the agent driver (rd), CI helpers
 ```
 
@@ -113,7 +74,5 @@ trusted.
 ## Legal
 
 DioramaEngine is an independent, unofficial project and is **not affiliated with or endorsed by Nihon Falcom or XSEED
-Games**. It contains none of the original game's code or assets and requires you to own a legitimate copy of Ys VI: The
-Ark of Napishtim (Steam App ID 312540). The screenshots above are frames of the original game, shown to illustrate the
-project's progress. All trademarks belong to their respective owners. DioramaEngine's own source is released under the
+Games**. It contains none of the original games' code or assets and requires you to own them. The screenshots are frames drawn by the port from the owner's copy, shown to illustrate the project. All trademarks belong to their respective owners. DioramaEngine's own source is released under the
 [MIT license](LICENSE).
