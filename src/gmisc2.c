@@ -33,6 +33,12 @@
 #include "sysapi.h"
 #include "retail_data.h"
 
+#ifdef DE_GAME_YSF   /* Felghana: GoWndDialog's two so far */
+#include "gres.h"
+#include "ysf/scene.h"
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+#else
+
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline float rdf(const void *p) { float f; memcpy(&f, p, 4); return f; }
 
@@ -264,16 +270,22 @@ void demo_map_set(gwnddemo *w, const char *map)
 
 /* ================================================================ GoWndDialog */
 
-/* FUN_0049a750: a line picked — its callback (+0x100, a retail address; call eax with ECX the dialog), then its label
+#endif
+/* FUN_0049a750 / YSF_004c2200: a line picked — its callback (+0x100, a retail address; call eax with ECX the dialog), then its label
  * (non-empty) started as a script (0x43e070(label, 0, 0, 0, 0)). The line index unchecked */
 void dialog_pick(rdialog *w, int32_t line)
 {
     rdialog_line *l = &w->line[line];
+#ifdef DE_GAME_YSF
+    if (l->fn) ((void (*)(void))(uintptr_t)l->fn)();                   /* 0x4c2214 */
+    if (l->label[0]) yscript_start(l->label, 0, 0, 0, 0);
+#else
     if (l->fn) g_gmisc2_calls.pick_fn(l->fn, w);                       /* 0x49a768 */
     if (l->label[0]) g_gmisc2_calls.pick_script(l->label, 0, 0, 0, 0); /* 0x49a783 */
+#endif
 }
 
-/* FUN_0049a0f0: a script's message — no choices (no_select 1); the first line's text (empty for NULL) with its escapes
+/* FUN_0049a0f0 / YSF_004c1bb0: a script's message — no choices (no_select 1); the first line's text (empty for NULL) with its escapes
  * (0x49d960) and the text substitutions (0x447270, cap 0x100); one line, the text area at `at`, the icon; the first line's
  * text object (0x4df590: font 0x577790 [0], 256 × 60, HighResoText; failed: RuntimeError, go_wnddialog.cpp:93, the status's
  * text) measured (0x4df680: gap 8): glyphs (0x7FFF0000 for an empty text), grew 1, clear 1; the cursor's width = the width
@@ -287,8 +299,12 @@ void dialog_msg(rdialog *w, const float *at, int32_t icon, const char *s)
     if (s) {
         char *d = str;
         while ((*d++ = *s++)) {}
+#ifdef DE_GAME_YSF
+        ystr_escapes(str, 0);
+#else
         str_escapes(str);                                              /* 0x49a13e → 0x49d960 (ported; (str, 0): the 0 unread;
                                                                         * depth 0x578) */
+#endif
         str_subst_apply(str, 0x100);                                   /* 0x49a149 → 0x447270 (ported; depth 0x580) */
     }
     w->x = xf32(at[0]);                                                /* fld / fstp dword */
@@ -296,7 +312,11 @@ void dialog_msg(rdialog *w, const float *at, int32_t icon, const char *s)
     w->y = xf32(at[1]);
     w->icon = icon;
     rtext *t = &w->text[0];
+#ifdef DE_GAME_YSF
+    const int32_t hr = rt_setup(t, g_rs_channel_fonts[0], 0x100, 0x3c, *g_gwnddialognew.hires);
+#else
     const int32_t hr = g_gmisc2_calls.text_init(t, g_rs_channel_fonts[0], 0x100, 0x3c, *g_gwnddialognew.hires);   /* 0x49a192 */
+#endif
     if (hr < 0) {
         char msg[300];
         rt_format(msg, sizeof msg, hr, 0, 0);                          /* 0x4c3f70: the code alone */
@@ -328,6 +348,7 @@ void dialog_msg(rdialog *w, const float *at, int32_t icon, const char *s)
     w->line[0].y = xf32(((long double)h - (long double)l.vh) * 0.5L);  /* fisub; fmul qword */
 }
 
+#ifndef DE_GAME_YSF
 /* ================================================================ GoSkyBox */
 
 /* FUN_00497bd0: GoSkyBox's set-up (its arguments unread) — +0x290 "data\map\b_010\b_010.ymo" with its extension ".sbx"
@@ -540,3 +561,4 @@ void boss2_draw(drawrec *r, bs2_boss *o)
 /* FUN_0049bb30 / FUN_0049c890: the state's bit 0 cleared (+0x11) */
 void main2_clear0_a(gobj *o) { o->state &= (uint8_t)~1u; }
 void main2_clear0_b(gobj *o) { o->state &= (uint8_t)~1u; }
+#endif

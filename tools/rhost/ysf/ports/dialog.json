@@ -1,0 +1,34 @@
+{
+ "title": "GoWndDialog, the message and choice window (object/go_wnddialog.cpp)",
+ "sources": ["gwnddialog", "gmisc2", "gscr_win", "gscr_wnd"],
+ "needs": ["gwnddialognew", "gdtor"],
+ "headers": ["gwnddialog.h", "gwnddialognew.h", "gmisc2.h", "gscr_win.h", "gscr_wnd.h", "gdtor.h"],
+ "functions": {
+  "dialog_input": {"va": "0x4c19d0", "args": [], "call": "dialog_input((rdialog *)f->in.eax, 1)"},
+  "dialog_pick_label": {"va": "0x4c1970", "args": ["s0"], "pops": 4},
+  "dialog_new": {"va": "0x4c19f0", "args": ["s0"], "pops": 4},
+  "dialog_delete": {"va": "0x4c1ad0", "args": ["ecx", "s0"], "pops": 4},
+  "dialog_dtor": {"va": "0x4c1af0", "args": ["s0"], "pops": 4},
+  "dialog_msg": {"va": "0x4c1bb0", "args": ["ecx", "s0", "s1", "s2"], "pops": 12, "no_shadow": "makes a DC (gdi_real)"},
+  "dialog_setup": {"va": "0x4c1db0", "args": ["ecx", "edi", "eax", "s0"], "pops": 4, "ret": "void"},
+  "dialog_cancel_label": {"va": "0x4c1e20", "args": ["s0", "s1"], "pops": 8},
+  "dialog_entry": {"va": "0x4c1e90", "args": ["esi", "ecx", "edi"], "not_args": {"edi": "the label: tested at 0x4c1f20"}, "not_results": {"ebx": "the caller's own, untouched"}},
+  "dialog_add": {"va": "0x4c1f60", "args": ["ecx", "edx", "s0"], "pops": 4},
+  "dialog_layout": {"va": "0x4c1fc0", "args": ["ecx"], "no_shadow": "makes a DC a line (gdi_real)"},
+  "dialog_pick": {"va": "0x4c2200", "args": ["ecx", "eax"], "no_shadow": "its script opens windows: their DCs (gdi_real, the only difference in 7 of 20 calls)"},
+  "dialog_update": {"va": "0x4c2240", "args": ["ecx"], "no_shadow": "its picks open windows (gdi_real; shadowed once: 1,476 calls, 4 differ, in that alone)"},
+  "ystr_escapes": {"va": "0x4dee10", "args": ["s0", "s1"], "not_results": {"ebx": "saved and restored", "esi": "as ebx", "edi": "as ebx"}}
+ },
+ "binds": {
+  "g_gwnddialognew.seq": "0x60665c", "g_gwnddialognew.vt": "0x55d6f8", "g_gwnddialognew.hires": "0x57d4cc",
+  "g_gwnddialog.paused": "0x59373b", "g_gwnddialog.whole": "0x594761", "g_gwnddialog.follow": "0x594760",
+  "g_gwnddialog.in_idx": "0x5b6498", "g_gwnddialog.in_slots": "0x5b6430", "g_gwnddialog.mouse": "0x5c226c",
+  "g_gwnddialog.moved": "0x5c2270", "g_gwnddialog.label": "0x5948a8", "g_gwnddialog.cb": "0x4c29e0",
+  "g_gscr_wnd.menu_page": "own", "g_gscr_wnd.wt_seq": "own", "g_gscr_wnd.wt_vt": "own",
+  "g_gscr_wnd.name_full": "0x57ef64", "g_gscr_wnd.name_first": "0x57d8bc", "g_gscr_wnd.name_last": "0x57e59c",
+  "g_gscr_wnd.name_x4": "0x57e634", "g_gscr_wnd.lang": "0x57e7ec"
+ },
+ "calls": {
+  "0x4c2214": "the line's callback, called by its address"
+ }
+}

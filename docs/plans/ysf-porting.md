@@ -246,6 +246,9 @@ farm's game files changed: stop, tell the orchestrator.
 - The interpreter (`ysf/script.c`, 0x4b63c0): funcids 40 .. 279 are Ys VI's numbers, many bodies are not; 280 .. 301 are new. Two script areas, two files: `scrcmd` (actors), `scrcmd2`
   (locks, meshes, bosses, windows, pictures). `P rows` prints its frame depth right (`8:0x413c`) though it says `NOT BALANCED`; one site (0x4b7c19) is 4 short: the callee pops.
 - A gate has no `not_args`: a register the checker reads wrongly in the callee is passed as an extra argument (`ysf/scrcmd2.h` `b2_init`).
+- **GoWndDialog (`rdialog`) and GoWndDemo (`gwnddemo`) have Ys VI's layout to the byte.** What differs is the code: the mouse row is always fitted with mode 2, a changed selection plays
+  sound 3, the title's picks are six difficulties (`ysf/skybox.c`). `dialog_pick_label` (0x4c1970) is Ys VI's 0x49a0a0; `g_gload.label` = 0x5948a8.
+- `P build` syncs the tree the farm's hybrid reads: no build while one runs. A `no_shadow` for `gdi_real` hides the rest: shadow it once without, see that nothing else differs, then mark it.
 
 ## 8. Not yours
 

@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1195 game functions / 413,754 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (33.93% of bytes); + 0 library functions; 1193 with a row.
+**1233 game functions / 420,211 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (34.46% of bytes); + 0 library functions; 1231 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -357,7 +357,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x420bb0` | `GlobalObj55A074__Alloc_420BB0` | 253 | game | `ripple`: `ripple_alloc` | src/gobj.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x421cc0` | `map_dir_421CC0` | 77 | game | `save`: `map_dir` | src/gload.c |
+| `0x421d10` | `GetResourceType_421D10` | 118 | game | `save`: `ystage_of` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x421e70` | `map_change_start_421E70` | 560 | game | `ripple`: `ymap_change` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x4220a0` | `bgm_find_4220A0` | 46 | game | `save`: `bgm_find` | src/gload.c |
 | `0x423030` | `scene_file_load_423030` | 518 | game | `scene`: `yscene_load` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423240` | `sub_423240` | 436 | game | `scene`: `ybgm_play` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423400` | `sub_423400` | 109 | game | `scene`: `yvoice_say` | src/ysf/scene.c, src/ysf/scene.h |
@@ -687,6 +690,41 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4be430` | `PoolManager497100__Alloc_4BE430` | 253 | game | `scrcmd2`: `alloc_wndtext` | src/ysf/scrcmd2.c |
 | `0x4be530` | `sub_4BE530` | 118 | game | `scrcmd2`: `free_wndtext` | src/ysf/scrcmd2.c |
 | `0x4be5b0` | `sky_new_4BE5B0` | 134 | game | `scrcmd2`: `sky_new` | src/gscr_scene.c |
+| `0x4be640` | `GoSkyBox__vf4` | 27 | game | `skybox`: `ysky_delete` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4be660` | `sub_4BE660` | 120 | game | `skybox`: `ysky_dtor` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf3f0` | `sub_4BF3F0` | 17 | game | `skybox`: `ysteam_first` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf440` | `demo_new_4BF440` | 201 | game | `skybox`: `ydemo_new` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf510` | `GoWndDemo__vf4` | 27 | game | `skybox`: `ydemo_delete` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf530` | `sub_4BF530` | 179 | game | `skybox`: `ydemo_dtor` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf620` | `demo_map_set_4BF620` | 25 | game | `skybox`: `ydemo_map_set` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf640` | `sub_4BF640` | 159 | game | `skybox`: `ydemo_end` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf6e0` | `sub_4BF6E0` | 98 | game | `skybox`: `ytitle_run` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf750` | `sub_4BF750` | 66 | game | `skybox`: `ytitle_diff0` | src/ysf/skybox.c |
+| `0x4bf7a0` | `sub_4BF7A0` | 65 | game | `skybox`: `ytitle_diff1` | src/ysf/skybox.c |
+| `0x4bf7f0` | `sub_4BF7F0` | 63 | game | `skybox`: `ytitle_diff2` | src/ysf/skybox.c |
+| `0x4bf830` | `sub_4BF830` | 65 | game | `skybox`: `ytitle_diff3` | src/ysf/skybox.c |
+| `0x4bf880` | `sub_4BF880` | 65 | game | `skybox`: `ytitle_diff4` | src/ysf/skybox.c |
+| `0x4bf8d0` | `sub_4BF8D0` | 67 | game | `skybox`: `ytitle_diff5` | src/ysf/skybox.c |
+| `0x4bf920` | `title_back_4BF920` | 18 | game | `skybox`: `ytitle_back` | src/ysf/skybox.c |
+| `0x4bf940` | `title_pick_new_4BF940` | 25 | game | `skybox`: `ytitle_new` | src/ysf/skybox.c |
+| `0x4bf960` | `title_pick_ta_4BF960` | 42 | game | `skybox`: `ytitle_ta` | src/ysf/skybox.c |
+| `0x4bf990` | `sub_4BF990` | 41 | game | `skybox`: `ytitle_ta_story` | src/ysf/skybox.c |
+| `0x4bf9c0` | `sub_4BF9C0` | 69 | game | `skybox`: `ytitle_ach` | src/ysf/skybox.c |
+| `0x4bfd10` | `sub_4BFD10` | 19 | game | `skybox`: `ytitle_quit` | src/ysf/skybox.c |
+| `0x4c1970` | `sub_4C1970` | 86 | game | `dialog`: `dialog_pick_label` | src/gscr_win.c |
+| `0x4c19d0` | `sub_4C19D0` | 29 | game | `dialog`: `dialog_input` | src/gwnddialognew.c |
+| `0x4c19f0` | `dialog_new_4C19F0` | 223 | game | `dialog`: `dialog_new` | src/gwnddialognew.c |
+| `0x4c1ad0` | `demo_delete_4C1AD0` | 27 | game | `dialog`: `dialog_delete` | src/gdtor.c |
+| `0x4c1af0` | `sub_4C1AF0` | 191 | game | `dialog`: `dialog_dtor` | src/gdtor.c |
+| `0x4c1bb0` | `dialog_msg_4C1BB0` | 511 | game | `dialog`: `dialog_msg` | src/gmisc2.c |
+| `0x4c1db0` | `dialog_setup_4C1DB0` | 100 | game | `dialog`: `dialog_setup` | src/gwnddialognew.c |
+| `0x4c1e20` | `dialog_cancel_label_4C1E20` | 112 | game | `dialog`: `dialog_cancel_label` | src/gscr_win.c |
+| `0x4c1e90` | `dialog_entry_4C1E90` | 193 | game | `dialog`: `dialog_entry` | src/gscr_wnd.c |
+| `0x4c1f60` | `dialog_add_4C1F60` | 95 | game | `dialog`: `dialog_add` | src/gwnddialognew.c |
+| `0x4c1fc0` | `dialog_layout_4C1FC0` | 560 | game | `dialog`: `dialog_layout` | src/gwnddialognew.c |
+| `0x4c2200` | `dialog_pick_4C2200` | 56 | game | `dialog`: `dialog_pick` | src/gmisc2.c |
+| `0x4c2240` | `dialog_update_4C2240` | 1937 | game | `dialog`: `dialog_update` | src/gwnddialog.c |
+| `0x4dee10` | `str_escapes_4DEE10` | 638 | game | `dialog`: `ystr_escapes` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |

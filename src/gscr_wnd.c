@@ -27,6 +27,9 @@ static inline long double u2ld(uint32_t u)
 static inline uint8_t wnd_class(const gobj *w) { return ((const uint8_t *)w)[0x10]; }
 enum { WND_DIALOG = 21, WND_TEXT = 22 };
 
+#ifdef DE_GAME_YSF   /* Felghana: a choice's set-up and the escapes so far */
+gscr_wnd_refs g_gscr_wnd;
+#else
 /* the port's own GoWndText vtable (rhost binds retail's): slot 0 0x426bf0 returns +0x10; the deleting destructor 0x49ddc0
  * (gdtor.c wndtext_delete); the update 0x49e700 (gwndtext.c) */
 static uint8_t vt_get10(gobj *o) { return gobj_get10(o); }
@@ -251,14 +254,19 @@ void menu_open(const char *page)
     g_gscr_wnd_calls.menu(1);
 }
 
-/* FUN_0049a3d0 (thiscall, retn 8): below 17 lines: the next line's text (copied; its escapes 0x49d960, the substitutions
+#endif
+/* FUN_0049a3d0 / YSF_004c1e90 (thiscall, retn 8): below 17 lines: the next line's text (copied; its escapes 0x49d960, the substitutions
  * 0x447270 at most 0x100), no callback, its label (empty, or copied); one line more */
 void dialog_entry(rdialog *w, const char *text, const char *label)
 {
     if (w->lines >= RDIALOG_LINES) return;
     rdialog_line *l = &w->line[w->lines];
     strcpy(l->str, text);
+#ifdef DE_GAME_YSF
+    ystr_escapes(l->str, 0);
+#else
     str_escapes(l->str);
+#endif
     str_subst_apply(l->str, 0x100);
     l->fn = 0;
     l->label[0] = 0;
@@ -266,12 +274,16 @@ void dialog_entry(rdialog *w, const char *text, const char *label)
     w->lines++;
 }
 
-/* FUN_0049d960 (cdecl): s rewritten in place from a copy (alloca) by the game's lead bytes (a pair copied whole; a lead
+/* FUN_0049d960 / YSF_004dee10 (cdecl; Felghana: with `sp`, a space after an LF unless the game is Japanese): s rewritten in place from a copy (alloca) by the game's lead bytes (a pair copied whole; a lead
  * byte last ends it — retail reads past the end): \r → CR, \n → LF, \t → a space, \a the first name, \c the last; \x / \f
  * then 4 the fourth name (0x5676f4), 3 the full name, 1 the first, 2 the last, 0 the first name's first character then a NUL
  * (the rest written after it); any other escape: its character alone. Then the trailing CR / LF / spaces cleared (never the
  * first byte). EAX where the trim stopped */
+#ifdef DE_GAME_YSF
+char *ystr_escapes(char *s, int32_t sp)
+#else
 char *str_escapes(char *s)
+#endif
 {
     const gscr_wnd_refs *R = &g_gscr_wnd;
     char c0[strlen(s) + 1];
@@ -298,7 +310,14 @@ char *str_escapes(char *s)
         }
         const char d = *++p;
         if (d == 'r') *o++ = '\r';
+#ifdef DE_GAME_YSF
+        else if (d == 'n') {
+            *o++ = '\n';
+            if (*R->lang != 1 && sp) *o++ = ' ';
+        }
+#else
         else if (d == 'n') *o++ = '\n';
+#endif
         else if (d == 't') *o++ = ' ';
         else if (d == 'x' || d == 'f') {
             const char *nm = 0;
@@ -339,6 +358,7 @@ char *str_escapes(char *s)
     return e;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0049d800: GoWndText's constructor — GoBase class 22, id (++0x5b8e84 & 0xFFFFFF) | 0x16000000; its vtable; its text
  * object constructed (0x4df220); +0x274..+0x53B and the face's textures (+0x21C, 0x58 bytes) zero; the face, the texture's
  * face and entry −1 */
@@ -424,3 +444,4 @@ uint32_t wndtext_set(rwndtext *w, const char *text, const char *name)
     w->grew = 1;
     return r;
 }
+#endif

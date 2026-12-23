@@ -344,7 +344,8 @@ gobj *demo_delete(gobj *o, int32_t flags)
     return o;
 }
 
-/* FUN_0049a8c0 (thiscall): GoWndDialog's destructor — its vtable (.rdata 0x5339f8); the 17 text objects +0x18DC (0xBC
+#endif
+/* FUN_0049a8c0 / YSF_004c1af0 (thiscall): GoWndDialog's destructor — its vtable (.rdata 0x5339f8); the 17 text objects +0x18DC (0xBC
  * apart) released in order (0x4df270, depth 0x24), then the member array's destructor: the CRT's `eh vector destructor
  * iterator` (0x4fb2c2: (+0x18DC, 0xBC, 17, 0x424ae0), depth 0x34) — 0x424ae0 on each from the last to the first (all
  * already released: nothing); GoBase's */
@@ -352,17 +353,20 @@ void dialog_dtor(rdialog *w)
 {
     ((gobj *)(void *)w)->vt = g_gwnddialognew.vt;
     for (int i = 0; i < RDIALOG_LINES; i++) rt_release(&w->text[i]);    /* 0x49a908 */
+#ifndef DE_GAME_YSF   /* (released already: nothing) */
     for (int i = RDIALOG_LINES; i-- > 0;) rt_release_thunk(&w->text[i]);   /* 0x49a929 → 0x4fb2c2 (inlined) */
+#endif
     ((gobj *)(void *)w)->vt = g_fxnew.vt_base;
 }
 
-/* FUN_0049a9d0 (thiscall, retn 4): 0x49a8c0; flags bit 0: its pool (0x559fc0, the free 0x435e10) */
+/* FUN_0049a9d0 / YSF_004c1ad0 (thiscall, retn 4): 0x49a8c0; flags bit 0: its pool (0x559fc0, the free 0x435e10) */
 gobj *dialog_delete(gobj *o, int32_t flags)
 {
     dialog_dtor((rdialog *)(void *)o);
     if (flags & 1) pool_free(&g_gobj.pool[GP_WNDDIALOG], o);
     return o;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0049baa0 (thiscall): GoWndMain2's destructor — its vtable (.rdata 0x533a84); the cursor back to where the open found
  * it (0x434c00(+0x168, +0x16C, 2, 0) on 0x578c18); the sprite textures (0x424eb0), the channels' text object (0x4245b0),

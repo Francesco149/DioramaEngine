@@ -53,12 +53,6 @@ typedef struct yupd_calls {               /* the unported callees */
     void (*del_reset2)(gobj *o, int32_t f);                                        /* its last seven */
     struct gxx *(*xx_new)(void *o);                                               /* 0x4e25a0 */
     void (*xx_image)(void *xx, const void *spec);                                  /* 0x500c80 */
-    void *(*dlg_new)(void *o);                                                     /* 0x4c19f0 */
-    void (*dlg_setup)(void *d, const char *text, const float *at, int32_t a);      /* 0x4c1db0 */
-    void (*dlg_add1)(void *d, const char *text, ydlg_cb *cb);                 /* 0x4c1f60 */
-    void (*dlg_add1b)(void *d, const char *text, ydlg_cb *cb);
-    void (*dlg_add2)(void *d, const char *text, ydlg_cb *cb);
-    void (*dlg_layout)(void *d);                                                   /* 0x4c1fc0 */
 } yupd_calls;
 extern yupd_calls g_yupd_calls;
 

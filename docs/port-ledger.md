@@ -1198,20 +1198,20 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x497f80` | `GoSkyBox__GoSkyBox_497F80` | 132 | game | `sky_new` | src/gscr_scene.c, src/gscr_scene.h |
 | `0x498010` | `sky_draw_498010` | 387 | game | `sky_draw` | src/rfx.c, src/rfx.h |
 | `0x4981a0` | `sky_update_4981A0` | 231 | game | `sky_update` | src/rfx.c, src/rfx.h |
-| `0x498350` | `GoWndDemo__GoWndDemo_498350` | 204 | game | `demo_new` | src/gwnddemo.c, src/gwnddemo.h |
-| `0x498440` | `sub_498440` | 35 | game | `demo_map_set` | src/gmisc2.c, src/gmisc2.h |
-| `0x498470` | `sub_498470` | 18 | game | `title_back` | src/gmisc2.c, src/gmisc2.h |
-| `0x498490` | `sub_498490` | 25 | game | `title_pick_new` | src/gmisc2.c, src/gmisc2.h |
-| `0x4984b0` | `sub_4984B0` | 32 | game | `title_pick_ta` | src/gmisc2.c, src/gmisc2.h |
-| `0x4984d0` | `sub_4984D0` | 19 | game |  | src/gquit.c, src/gquit.h |
+| `0x498350` | `GoWndDemo__GoWndDemo_498350` | 204 | game | `demo_new` | src/gwnddemo.c, src/gwnddemo.h, src/ysf/skybox.c |
+| `0x498440` | `sub_498440` | 35 | game | `demo_map_set` | src/gmisc2.c, src/gmisc2.h, src/ysf/skybox.c |
+| `0x498470` | `sub_498470` | 18 | game | `title_back` | src/gmisc2.c, src/gmisc2.h, src/ysf/skybox.c |
+| `0x498490` | `sub_498490` | 25 | game | `title_pick_new` | src/gmisc2.c, src/gmisc2.h, src/ysf/skybox.c |
+| `0x4984b0` | `sub_4984B0` | 32 | game | `title_pick_ta` | src/gmisc2.c, src/gmisc2.h, src/ysf/skybox.c |
+| `0x4984d0` | `sub_4984D0` | 19 | game |  | src/gquit.c, src/gquit.h, src/ysf/skybox.c |
 | `0x4984f0` | `PoolManager4985E0__Alloc_4984F0` | 234 | game | `pool_alloc` | src/gobj.c |
 | `0x4985e0` | `PoolManager4985E0__Remove_4985E0` | 100 | game | `pool_free` | src/gobj.c |
 | `0x498670` | `GetFieldC_498670` | 18 | game | `steam_stats` | src/gwnddemo.c, src/gwnddemo.h |
-| `0x4986b0` | `GoWndDemo___GoWndDemo_4986B0` | 182 | game | `demo_dtor` | src/gdtor.c, src/gdtor.h |
+| `0x4986b0` | `GoWndDemo___GoWndDemo_4986B0` | 182 | game | `demo_dtor` | src/gdtor.c, src/gdtor.h, src/ysf/skybox.c |
 | `0x4987d0` | `sub_4987D0` | 137 | game | `title_pick_load` | src/gmisc2.c, src/gmisc2.h |
 | `0x498860` | `sub_498860` | 189 | game | `title_pick_opt` | src/gmisc2.c, src/gmisc2.h |
-| `0x498920` | `GoWndDemo__VectorDeletingDestructor_498920` | 32 | game | `demo_delete` | src/gdtor.c, src/gdtor.h |
-| `0x498940` | `sub_498940` | 158 | game | `demo_end` | src/gwnddemo.c, src/gwnddemo.h |
+| `0x498920` | `GoWndDemo__VectorDeletingDestructor_498920` | 32 | game | `demo_delete` | src/gdtor.c, src/gdtor.h, src/ysf/skybox.c |
+| `0x498940` | `sub_498940` | 158 | game | `demo_end` | src/gwnddemo.c, src/gwnddemo.h, src/ysf/skybox.c |
 | `0x4989e0` | `sub_4989E0` | 54 | game | `ta_stage_begin` | src/gmisc2.c, src/gmisc2.h |
 | `0x498a20` | `title_draw_498A20` | 888 | game | `title_draw` | src/rtitle.c, src/rtitle.h |
 | `0x498da0` | `sub_498DA0` | 620 | game | `demo_start` | src/gwnddemo.c, src/gwnddemo.h |

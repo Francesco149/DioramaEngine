@@ -33,6 +33,8 @@
 #include "ysf/scene.h"
 #include "ysf/scrcmd.h"
 #include "ysf/scrcmd2.h"
+#include "../gscr_wnd.h"
+#include "../gscr_win.h"
 
 #define G g_ysvm
 #define K g_ysvm_calls
@@ -285,7 +287,7 @@ void yscript_run(gscr *s)
         case 82: ywnd_dialog(s, (const uint32_t *)d, len, (const uint32_t *)(const void *)e); continue;
         case 83: yscr_msg(s, &FL(0), d[2], STR(3)); continue;
         case 84: yscr_ask(s); continue;
-        case 85: if (gobj_cls(s->wnd) == 0x15) K.dlg_entry(s->wnd, STR(0), STR(1)); continue;
+        case 85: if (gobj_cls(s->wnd) == 0x15) dialog_entry((rdialog *)(void *)s->wnd, STR(0), STR(1)); continue;
         case 86: ywnd_msg(s, STR(0)); continue;
         case 87: yshop_toggle(d[0]); continue;
         case 88: ypause_toggle(0); continue;
@@ -455,7 +457,7 @@ void yscript_run(gscr *s)
         case 215: v = VAR(1); s->reg = (int32_t)(VAR(0) | v); continue;
         case 216: v = (uint32_t)d[3] == VAR(2); s->reg = (int32_t)(((uint32_t)d[1] == VAR(0)) & v); continue;
         case 217: v = (uint32_t)d[3] == VAR(2); s->reg = (int32_t)(((uint32_t)d[1] == VAR(0)) | v); continue;
-        case 218: if (gobj_cls(s->wnd) == 0x15) K.dlg_pick(s->wnd); continue;
+        case 218: if (gobj_cls(s->wnd) == 0x15) dialog_pick_label((rdialog *)(void *)s->wnd); continue;
         case 219: strcpy(G.label, STR(0)); continue;
         case 220: ysa_new_1(d[0], &FL(1)); continue;
         case 221: WAIT(ysm_still(STR(0)));
@@ -463,7 +465,7 @@ void yscript_run(gscr *s)
         case 223: ysa_ramp(d[0], (uint32_t)d[3], FL(1), FL(2)); continue;
         case 224: {
             const char *l = STR(0);
-            if (gobj_cls(s->wnd) == 0x15) K.dlg_cancel(s->wnd, l);
+            if (gobj_cls(s->wnd) == 0x15) dialog_cancel_label((rdialog *)(void *)s->wnd, l);
             continue;
         }
         case 225: *G.tint_on = d[0] != 0; if (*G.tint_on) *G.tint = d[1]; continue;

@@ -9,6 +9,7 @@
 #include "gwnddialognew.h"
 #include "rwndtext.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: the two label searches */
 /* PORT-DEBT(scrwin-calls, stub, 0x49a0f0): the message's set-up (0x49a0f0: its text substituted, the text object 0x4df590 and
  * the layout) and the shop window (0x446490) are not ported — the port's own build opens an empty window and no shop (the
  * script's busy lock 0x491020: gscr_wnd.c scr_lock) */
@@ -27,7 +28,8 @@ uint8_t scr_wnd_opening(const gscr *s)
     return 1;
 }
 
-/* (0x49a0a0, GoWndDialog's: the tail of 0x496f60) with a label in 0x5a1d50: the first choice (lines 1..) whose label it is
+#endif
+/* (0x49a0a0 / YSF_004c1970, GoWndDialog's: the tail of 0x496f60) with a label in 0x5a1d50: the first choice (lines 1..) whose label it is
  * (_stricmp) selected */
 void dialog_pick_label(rdialog *w)
 {
@@ -40,6 +42,7 @@ void dialog_pick_label(rdialog *w)
         }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00496f60 (thiscall): the script's window a GoWndDialog: the choice by the label (its tail 0x49a0a0) — quirk: no check
  * for a missing window (retail faults on NULL) */
 void scr_wnd_pick(gscr *s)
@@ -47,7 +50,8 @@ void scr_wnd_pick(gscr *s)
     if (gobj_cls(s->wnd) == 0x15) dialog_pick_label((rdialog *)(void *)s->wnd);
 }
 
-/* FUN_0049a360 (thiscall): the first choice (lines 1..) whose label is `label` (strcmp) the cancel line */
+#endif
+/* FUN_0049a360 / YSF_004c1e20 (thiscall): the first choice (lines 1..) whose label is `label` (strcmp) the cancel line */
 void dialog_cancel_label(rdialog *w, const char *label)
 {
     for (uint32_t i = 1; i < w->lines; i++)
@@ -57,6 +61,7 @@ void dialog_cancel_label(rdialog *w, const char *label)
         }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_00496f90 (thiscall): the script's window a GoWndDialog: its cancel line by the label (0x49a360) — no check for a missing
  * window (as 0x496f60) */
 void scr_wnd_cancel(gscr *s, const char *label)
@@ -109,3 +114,4 @@ void scr_shop(int32_t k) { g_gscr_win_calls.shop(k); }
 
 /* FUN_00496fd0: the main menu toggled (0x446380(0)) */
 void scr_menu(void) { g_gscr_win_calls.menu(0); }
+#endif

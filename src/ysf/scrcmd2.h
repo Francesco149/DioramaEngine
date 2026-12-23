@@ -66,15 +66,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     void *(*wt_new)(void *o);                                                      /* 0x4dd480 */
     void (*wt_init)(void *w);                                                      /* 0x4dd6a0 */
     void (*wt_set)(const char *text, const char *name, void *w);                   /* 0x4df090 */
-    void *(*dlg_new1)(void *o);                                                    /* 0x4c19f0 */
-    void *(*dlg_new2)(void *o);
-    void *(*dlg_new3)(void *o);
-    void (*dlg_msg)(void *w, const float *at, int32_t icon, const char *text);     /* 0x4c1bb0 */
-    void (*dlg_setup1)(void *w, const char *text, const float *at, int32_t tick);  /* 0x4c1db0 */
-    void (*dlg_setup2)(void *w, const char *text, const float *at, int32_t tick);
-    void (*dlg_entry)(void *w, const char *text, const char *label);               /* 0x4c1e90 */
-    void (*dlg_layout1)(void *w);                                                  /* 0x4c1fc0 */
-    void (*dlg_layout2)(void *w);
     void (*pic_setup)(const void *spec, void *xx);                                 /* 0x4eb810 */
 } ycmd_calls;
 extern ycmd_calls g_ycmd_calls;

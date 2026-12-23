@@ -25,6 +25,9 @@
 #include "ysf/audio.h"
 #include "ysf/damage.h"
 #include "ysf/scene.h"
+#include "../gwnddialognew.h"
+#include "../gscr_wnd.h"
+#include "../gmisc2.h"
 
 #define G g_ycmd
 #define K g_ycmd_calls
@@ -494,46 +497,46 @@ uint8_t yse_idle(int32_t window, int32_t id)
 }
 
 /* the script's window let go and a new dialog its window; lock 0 when it holds none */
-static void dialog_open(gscr *s, void *(*make)(void *o))
+static void dialog_open(gscr *s)
 {
     if (s->wnd) let_go(s);
     void *o = pool_alloc(&g_gobj.pool[GP_WNDDIALOG], 0);
-    s->wnd = o ? make(o) : 0;
+    s->wnd = o ? (gobj *)(void *)dialog_new(o) : 0;
     if (s->lock == -1) yscr_lock(s, 0);
 }
 
 /* YSF_004bda10 (ESI s; at, icon, text; Ys VI scr_msg) */
 void yscr_msg(gscr *s, const float *at, int32_t icon, const char *text)
 {
-    dialog_open(s, K.dlg_new1);
+    dialog_open(s);
     s->wnd_wait = 0;
-    K.dlg_msg(s->wnd, at, icon, text);
+    dialog_msg((rdialog *)(void *)s->wnd, at, icon, text);
 }
 
 /* YSF_004bdb00 (ECX ops; s, n, e; Ys VI wnd_dialog): a dialog at (x, y) with its message and (n - 3) / 2 choices (text, label) */
 void ywnd_dialog(gscr *s, const uint32_t *ops, uint32_t n, const uint32_t *e)
 {
-    dialog_open(s, K.dlg_new2);
-    void *d = s->wnd;
+    dialog_open(s);
+    rdialog *d = (rdialog *)(void *)s->wnd;
     s->wnd_wait = 0;
     const float y = f32(fild_u32(ops[1])), x = f32(fild_u32(ops[0]));
     const float at[2] = { x, y };
-    K.dlg_setup1(d, (const char *)xso_ptr(s->file, e, (int32_t)ops[2]), at, 1);
+    dialog_setup(d, at, (const char *)xso_ptr(s->file, e, (int32_t)ops[2]), 1);
     const uint32_t *p = ops + 3;
     for (uint32_t i = (n - 3) >> 1; i; i--, p += 2) {
         const char *label = (const char *)xso_ptr(s->file, e, (int32_t)p[1]);
-        K.dlg_entry(d, (const char *)xso_ptr(s->file, e, (int32_t)p[0]), label);
+        dialog_entry(d, (const char *)xso_ptr(s->file, e, (int32_t)p[0]), label);
     }
-    K.dlg_layout1(d);
+    dialog_layout(d);
 }
 
 /* YSF_004bdce0 (ESI; Ys VI scr_ask): the prompt */
 void yscr_ask(gscr *s)
 {
-    dialog_open(s, K.dlg_new3);
+    dialog_open(s);
     const float at[2] = { 320.0f, 176.0f };                           /* .rdata 0x562cc0, 0x56306c */
     s->wnd_wait = 0;
-    K.dlg_setup2(s->wnd, "\\p", at, 1);
+    dialog_setup((rdialog *)(void *)s->wnd, at, "\\p", 1);
 }
 
 /* YSF_004bdde0 (EAX s, EDI text; Ys VI wnd_msg): a dialog's message (none: as it is), laid out in the middle, taking input */
@@ -542,7 +545,7 @@ void ywnd_msg(gscr *s, const char *text)
     if (gobj_cls(s->wnd) != WND_DIALOG) return;
     rdialog *d = (rdialog *)(void *)s->wnd;
     if (text) strcpy((char *)d + 0x160, text);
-    K.dlg_layout2(d);
+    dialog_layout(d);
     d->x = 320.0f;
     d->y = f32((480.0 - (long double)d->h) * 0.5);                     /* .rdata 0x562cb8, 0x562ca0 */
     take_input(d);

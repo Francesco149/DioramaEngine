@@ -23,6 +23,9 @@ typedef struct gscr_wnd_refs {            /* retail addresses in the comments */
     const gobj_vt *wt_vt;                 /* .rdata 0x533b64 its vtable (0x426bf0, 0x49ddc0, 0x49e700) */
     char *name_full, *name_first, *name_last, *name_x4;   /* .data 0x5676b4 "Adol Christin" [32], 0x5676d4 "Adol" [12],
                                            * 0x5676e0 "Christin" [20], 0x5676f4 " " [4]: the escapes' names */
+#ifdef DE_GAME_YSF
+    const int32_t *lang;                  /* 0x57e7ec 1: Japanese */
+#endif
 } gscr_wnd_refs;
 extern gscr_wnd_refs g_gscr_wnd;
 
@@ -55,3 +58,6 @@ rwndtext *wndtext_new(void *o);           /* FUN_0049d800 (thiscall: GoWndText's
 int32_t wndtext_init(rwndtext *w);        /* FUN_0049d700 (thiscall: its text object; RuntimeError when that fails) */
 uint32_t wndtext_set(rwndtext *w, const char *text, const char *name);   /* FUN_0049dbc0 (thiscall, retn 8; EAX the
                                            * measure's) */
+#ifdef DE_GAME_YSF
+char *ystr_escapes(char *s, int32_t sp);  /* YSF_004dee10 (cdecl) */
+#endif

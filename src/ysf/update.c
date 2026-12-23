@@ -26,6 +26,7 @@
 #include "ysf/motion.h"
 #include "ysf/region.h"
 #include "ysf/scene.h"
+#include "../gwnddialognew.h"
 
 #define G g_yupd
 #define K g_yupd_calls
@@ -183,18 +184,18 @@ void ygame_over(void)
         }
     }
     void *o = pool_alloc(&g_gobj.pool[GP_WNDDIALOG], 0);
-    rdialog *d = o ? K.dlg_new(o) : 0;
+    rdialog *d = o ? dialog_new(o) : 0;
     if (!d) return;
     const float at[2] = { 320.0f, 320.0f };                            /* .rdata 0x562cc0 */
-    K.dlg_setup(d, " ", at, 0);
+    dialog_setup(d, at, " ", 0);
     if (*G.lang == 1) {
-        K.dlg_add1(d, "Retry", G.cb_retry);
-        K.dlg_add2(d, "Return to Title", G.cb_title);
+        dialog_add(d, "Retry", (uint32_t)(uintptr_t)G.cb_retry);
+        dialog_add(d, "Return to Title", (uint32_t)(uintptr_t)G.cb_title);
     } else {
-        K.dlg_add1b(d, G.t_retry, G.cb_retry);
-        K.dlg_add2(d, G.t_title, G.cb_title);
+        dialog_add(d, G.t_retry, (uint32_t)(uintptr_t)G.cb_retry);
+        dialog_add(d, G.t_title, (uint32_t)(uintptr_t)G.cb_title);
     }
-    K.dlg_layout(d);
+    dialog_layout(d);
     if (d->input != 1) {
         d->input = 1;
         d->t_open = g_pacer->last_ms;

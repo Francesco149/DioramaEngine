@@ -1,0 +1,65 @@
+{
+ "title": "the sky and the title / movie window (object/go_skybox.cpp)",
+ "sources": ["ysf/skybox"],
+ "needs": ["gscr_scene", "gmovie", "gobj"],
+ "headers": ["ysf/skybox.h"],
+ "functions": {
+  "ysky_delete": {"va": "0x4be640", "args": ["ecx", "s0"], "pops": 4},
+  "ysky_dtor": {"va": "0x4be660", "args": ["s0"], "pops": 4},
+  "ysteam_first": {"va": "0x4bf3f0", "args": []},
+  "ydemo_new": {"va": "0x4bf440", "args": ["s0"], "pops": 4},
+  "ydemo_delete": {"va": "0x4bf510", "args": ["ecx", "s0"], "pops": 4},
+  "ydemo_dtor": {"va": "0x4bf530", "args": ["s0"], "pops": 4},
+  "ydemo_map_set": {"va": "0x4bf620", "args": ["s0", "ecx"], "pops": 4},
+  "ydemo_end": {"va": "0x4bf640", "args": ["ecx"], "not_results": {"ebx": "the caller's own, untouched", "edi": "saved (0x4bf6a3) and restored (0x4bf6ce)"}},
+  "ytitle_run": {"va": "0x4bf6e0", "args": [], "not_results": {"ebx": "the caller's own, untouched", "edi": "as ebx"}},
+  "ytitle_diff0": {"va": "0x4bf750", "args": []},
+  "ytitle_diff1": {"va": "0x4bf7a0", "args": []},
+  "ytitle_diff2": {"va": "0x4bf7f0", "args": []},
+  "ytitle_diff3": {"va": "0x4bf830", "args": []},
+  "ytitle_diff4": {"va": "0x4bf880", "args": []},
+  "ytitle_diff5": {"va": "0x4bf8d0", "args": []},
+  "ytitle_back": {"va": "0x4bf920", "args": []},
+  "ytitle_new": {"va": "0x4bf940", "args": []},
+  "ytitle_ta": {"va": "0x4bf960", "args": []},
+  "ytitle_ta_story": {"va": "0x4bf990", "args": []},
+  "ytitle_ach": {"va": "0x4bf9c0", "args": []},
+  "ytitle_quit": {"va": "0x4bfd10", "args": []}
+ },
+ "binds": {
+  "g_ysky.demo_seq": "0x606658",
+  "g_ysky.vt_demo": "0x55d654",
+  "g_ysky.vt_base": "0x55a91c",
+  "g_ysky.demo_on": "0x5c4248",
+  "g_ysky.fx": "0x593734",
+  "g_ysky.flash": "0x5c3f28",
+  "g_ysky.story": "0x59372a",
+  "g_ysky.title_mode": "0x59372b",
+  "g_ysky.diff": "0x5bdc97",
+  "g_ysky.rush": "0x5c1f78",
+  "g_ysky.very_easy": "0x5c1f79",
+  "g_ysky.inferno": "0x5c1f7a",
+  "g_ysky.attack": "0x5c1f7b",
+  "g_ysky.row": "0x5c1f7c",
+  "g_ysky.ps_rush": "0x5c5644",
+  "g_ysky.ps_half": "0x5c5738",
+  "g_ysky.ps_inferno": "0x5c5730",
+  "g_ysky.steam_on": "0x5bdc90",
+  "g_ysky.galaxy_on": "0x5bdc91",
+  "g_ysky.steam_off": "0x5bdc92",
+  "g_ysky.steam_key": "0x5916bc",
+  "g_ysky.steam_ctx": "0x592750",
+  "g_ysky.hwnd": "0x593488",
+  "g_ysky_calls.op_delete": "0x52f0b2",
+  "g_ysky_calls.PostMessageA": "iat:PostMessageA"
+ },
+ "gates": {
+  "g_ysky_calls.achieve": {"site": "0x4bf719", "in": "0x4bf6e0", "off": "0x4", "to": "0x502900", "args": ["s0"]}
+ },
+ "dead_stack": {
+  "0x4bf640": "the entrance's record: +0 .. +0xB, +0x15 .. +0x63 of its own frame, never written, copied to 0x5c3fa0"
+ },
+ "calls": {
+  "0x4bf9ec": "Steam's interface, called through its table"
+ }
+}

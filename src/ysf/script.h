@@ -62,9 +62,6 @@ typedef struct ysvm_calls {               /* the CRT, the unported callees */
     void (*ach_elena)(void);                                                       /* 0x503050 */
     void (*ach_jewels)(void);                                                      /* 0x5037a0 */
     void (*ach_kills)(void);                                                       /* 0x502980 */
-    void (*dlg_entry)(void *w, const char *text, const char *label);               /* 0x4c1e90 */
-    void (*dlg_cancel)(void *w, const char *label);                                /* 0x4c1e20 */
-    void (*dlg_pick)(void *w);                                                     /* 0x4c1970 */
     void (*item_drop)(int32_t item, int32_t a, const float *at);                   /* 0x4e5830 */
     void (*xx_climb)(void *xx, const void *spec);                                  /* 0x4ee970 */
     void (*xx_wakes)(void *xx);                                                    /* 0x4eede0 */
