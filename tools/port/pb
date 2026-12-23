@@ -9,7 +9,7 @@
   tools/port/pb tables FILE..              the RETAIL_* tables of src/FILE.c at Felghana's addresses ("tables" entries, bytes compared)
   tools/port/pb check [MODULE..]           static checks against the disassembly and the exe (no run, no build)
   tools/port/pb build                      the Felghana host with every module, on the farm
-  tools/port/pb perturb MODULE.. [--only RE] [--k N]    the same on altered states of a few plays: branches no play takes (rhost README §Perturbed calls)
+  tools/port/pb perturb MODULE.. [--only RE] [--k N]    the same on altered states of a few plays: branches no play takes (tools/rhost/HOOKS.md §Perturbed calls)
   tools/port/pb shadow MODULE.. [--only RE] [--frames N] [--every N]    the module's functions against retail, call by call
   tools/port/pb hybrid [MODULE..] [--only RE] [--frames N]              retail with every ported function (or those) replaced = pure retail
   tools/port/pb same [REV]                 Ys VI's objects unchanged by this tree's edits of shared sources (compiled both ways, on the farm)

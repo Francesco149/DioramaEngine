@@ -32,7 +32,7 @@
 
 rhost's clock gave exactly 60 Presents a second, so the pacer (0x4dd060) dealt one step of 1.0 per Present, always. With another display
 rate or a slower machine it deals partial steps (above 60: 60 / fps; actors think only when `0x578c01` is set, every 60th) or several per
-Present (only the last one draws, `0x578c00`). The trace line `{"frame": N, "fps": F}` does that now (README §Scenarios). Compared pure vs hybrid,
+Present (only the last one draws, `0x578c00`). The trace line `{"frame": N, "fps": F}` does that now (`tools/rhost/SCENARIOS.md`). Compared pure vs hybrid,
 end state and D3D stream: 46 plays (legs, bosses, towns up to frame 32,000 of the original) at 144 or 50 fps, 4 more at 144 / 45: **all equal**.
 Filed: `fps50-leg-15`, `fps144-leg-16b`, `fps45-ta-h15`, `fps144-ta-n17`; `pools-full-leg-15` mixes 144, 40, 240, 25, 75.
 
@@ -86,7 +86,7 @@ Retail and the port on a play's state with a few fields changed (`tools/rhost/HO
 - Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. **Open:** `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1: 289 dwords differ).
 - Not coverable: what reaches the host before it returns (start-up, windows, files written, threads, movies: ~40 functions), functions whose state no play enters.
 
-**Felghana (2026-12-23), the walk over every compared constant** (README §Perturbed calls): 774 of 1,193 ported functions tried on 20 plays, 1,050 K comparisons,
+**Felghana (2026-12-23), the walk over every compared constant** (`tools/rhost/HOOKS.md` §Perturbed calls): 774 of 1,193 ported functions tried on 20 plays, 1,050 K comparisons,
 10,091 blocks entered and equal. The known hole (act_tick 0x430339 without f461168) is found in every play tried, at attempt 80-85, a 20 s run.
 - **Port bugs:** `enemy_stats` 0x414842: in the boss rush kinds 76 and 77 get 75's resistance 0 = -0.5 (1.5 times the damage of that element; the port left the
   record's value); `gini_get_str` 0x50be0c: no room asked for is no error in Felghana (no caller does). Everything else: `perturb_verdicts.tsv`.
