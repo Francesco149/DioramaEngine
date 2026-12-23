@@ -102,19 +102,19 @@ to retail, a token past 1,024 bytes runs over the tokenizer's stack buffer (0x4c
 
 ## Second part (2026-12-23 evening): nets, then reading — no port error found
 
-- **Constants** (`tools/port/consts.py --ed dx9 [--cls CLASS,..] [--off]`): the immediates, floats, strings and callees of the open blocks against the build. Every line read:
-  inlined callees, unrolled loops, folded masks; no wrong literal. (Felghana's same net had found a wrong texture pair.)
+- **Constants** (`tools/port/consts.py --ed dx9 [--cls CLASS,..] [--off]`): the immediates, floats, strings and callees of the open blocks against the build. No wrong literal:
+  about 25 lines checked in the disassembly or the C, the rest (CRT / pool callees, `crandom_reload`) taken for inlined callees by their pattern. 13 functions have no code of their name in the build: not looked at. (Felghana's same net had found a wrong texture pair.)
 - **Twins** (`tools/rhost/ysftwin.py BATCH..`): open blocks whose Felghana counterpart ran from the same C without a `DE_GAME_YSF` in it: class `ysf-twin`, weaker than run.
 - **Resolutions no play had**: 16:10 (aspect factor 1.2, below retail's 1.21: other side strips and pictures), 21:9, more menus at 5:4. 36 one-time plays, pure = hybrid, state and D3D
   stream. **A full bag** (one of every item 0..72, 999,999 gold: `save_patch` item0..item72, gold): 9 plays, all equal.
   Filed: `res16x10-shop-mouse`, `res16x10-newgame-intro`, `res21x9-ark-core-beam`, `bag-leg-15`, `bag-shop-mouse`.
 - **Altered calls again, with the walk over compared constants** (the first part ran before it existed): 18 plays, `--open --k 6 --states 1`, all end as the pure run
   (window-close, catastrophe-field, ark-core-beam, save-delete, time-attack, title-modes, ericcil-lightning, lanaluna-nightmare, bikini-hard, shop-mouse;
-  leg-10, leg-15, leg-17a, leg-04b, nightmare-leg-05b, -02-mythos, -18, -12a): 209 K comparisons, no port bug, two verdicts. `ini-keys` left the game at frame 0: not counted, cause not looked for.
+  leg-10, leg-15, leg-17a, leg-04b, nightmare-leg-05b, -02-mythos, -18, -12a): 209 K comparisons (`ini-keys`' included), no port bug, two verdicts. A first run of three of them without the glyphs is in `perturbed.tsv` too. `ini-keys` left the game at frame 0: not counted, cause not looked for.
   `perturb.py` had lost the reference glyphs (`--glyphs`), so every play ended with another hash: fixed.
 - **Read against the disassembly** (class `read`, one line each in `blocks_verdicts.tsv`): boss 4's left arm and both-arms cases, the bosses' marks without a mirror target, the healer
   (0x46b910), an actor thrown back at an edge (0x44add0), the slide along parallel planes (0x4ce4d0), both big item grids, wading ripples, an old or corrupt save, the ending's difficulties, item 64
-  in the shop. Dead: the shop's "how many" box (state 5 is never written).
+  in the shop. Dead: the shop's "how many" box (no function of the port's shop writes state 5; the exe was not searched).
 - **Corrected:** 0x4486f0's open part is not a second load: it is `TextFilter_Dictionary` (`ini-dictionary` runs it).
 
 | class | before | after |
