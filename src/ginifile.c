@@ -979,7 +979,9 @@ int32_t gini_get_str(cini *f, const char *key, char *out, int32_t n, int32_t esc
 {
     gi_item *it = gini_find(f, key);                                             /* 0x4c8cb5 (no gates) */
     if (!it) return GINI_E_NOKEY;
+#ifndef DE_GAME_YSF                     /* 0x4c8cca; Felghana does not ask (0x50be0c): out[0] = 0, 0 */
     if (!n) return GINI_E_FAIL;
+#endif
     const char *v = ms_cstr(&it->value);
     const size_t len = strlen(v + 1);
     (void)C.alloca_extra(0x14, (uint32_t)len + 1);                               /* 0x4c8cfa _alloca(len + 1) */
