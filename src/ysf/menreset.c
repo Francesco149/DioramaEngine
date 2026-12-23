@@ -5,6 +5,8 @@
 #include "../fild.h"
 #include "../gmisc.h"
 #include "../strutil.h"
+#include "../gcache.h"
+#include "../rterror.h"
 #include "sprite.h"
 #include "ysave.h"
 
@@ -403,6 +405,64 @@ void ym_extra2_reset(void)
     blink(p, 0x20c);
 }
 
+/* YSF_004d7dc0: the help's picture (the last one kept: the pointer to its path), faded in */
+void ym_help_load(void)
+{
+    uint8_t *p = G.help;
+    const char *path = G.help_pic[ym_i32(p, 0)];
+    const char **last = (const char **)(void *)(p + 0x1228);
+    if (*last != path || !*G.help_tex) {
+        *last = path;
+        rc_release(*G.help_tex, 0);
+        *G.help_tex = NULL;
+        *G.help_tex = rc_tex_load(path, 25, 1, 0, NULL, 1);
+        if (!*G.help_tex) {
+            char msg[300];
+            rt_format(msg, sizeof msg, (int32_t)0x80004005u, path, 0);
+            rt_throw(10937, ".\\yoshi\\go_wndmain2.cpp", msg);
+        }
+        ym_ch(p, 0x117c)->tex = (IDirect3DBaseTexture9 *)*G.help_tex;
+    }
+    rs_channel_fade(ym_ch(p, 0x117c), 0xffffffffu, 0, 16.0f);
+}
+/* YSF_004d7520: the help: twelve numbers with their marks (a page seen; the first three from the start), the picture. The light
+ * goes to the number chosen (0x5fc69c), the picture is the page shown (0x5fc6a0) */
+void ym_help_reset(void)
+{
+    uint8_t *p = G.help;
+    const int32_t sel = ym_i32(p, 0);
+    for (int32_t i = 0; i < 12; i++) {
+        const uint32_t c = 0x4 + 0xac * (uint32_t)i;
+        const double u = (double)i * 40.0;
+        rect(p, c, (float)(76 + 40 * i), 428.0f, 40.0f, 40.0f);
+        skin(p, c, 0x2f, xf32(u * 0.001953125), 0.0f, xf32((u + 40.0) * 0.001953125), 0.625f);
+        tint(p, c, 0xff808080u, 1);
+    }
+    tint(p, 0x4 + 0xac * (uint32_t)sel, 0xffffffffu, 1);
+    if (!G.help_seen[0]) G.help_seen[0] = G.help_seen[1] = G.help_seen[2] = 1;
+    for (int32_t i = 0; i < 12; i++) {
+        const uint32_t c = 0x814 + 0xac * (uint32_t)i;
+        const double u = (double)i * 40.0;
+        rect(p, c, (float)(76 + 40 * i), 428.0f, 40.0f, 16.0f);
+        skin(p, c, 0x2f, xf32(u * 0.001953125), 0.625f, xf32((u + 40.0) * 0.001953125), 0.875f);
+        tint(p, c, G.help_seen[i] ? 0xff808080u : 0, 1);
+    }
+    if (G.help_seen[sel]) tint(p, 0x814 + 0xac * (uint32_t)sel, 0xffffffffu, 1);
+    rect(p, 0x10d0, 64.0f, 40.0f, 512.0f, 390.0f);
+    skin(p, 0x10d0, 0x2e, 0.0f, 0.0f, 1.0f, 0.76171875f);
+    rect(p, 0x117c, 64.0f, 40.0f, 512.0f, 512.0f);
+    skin(p, 0x117c, 0, 0.0f, 0.0f, 1.0f, 1.0f);
+    ym_ch(p, 0x117c)->tex = (IDirect3DBaseTexture9 *)*G.help_tex;
+    rs_channel_fade(ym_ch(p, 0x117c), 0xffffffffu, 0, 16.0f);
+    *(int32_t *)(void *)(p + 0x1228) = 0;
+    const rchannel *s = ym_ch(p, 0x4 + 0xac * (uint32_t)ym_i32(p - 4, 0));
+    rect(p, 0x1024, s->x, s->y, s->w, s->h);
+    skin(p, 0x1024, 0x1d, 0.0f, 0.0f, 1.0f, 1.0f);
+    colors(p, 0x1024, 0x66ffffffu);
+    blink(p, 0x1024);
+    ym_help_load();
+}
+
 /* YSF_004c3da0 (Ys VI: main2_open): the menu opened on a tab (0, 1, 2, 4: its page 0, 4, 8, 17); any other keeps the page, and the sprites'
  * set is what lay on retail's stack (no caller does) */
 void ym_open(void *o, int32_t tab)
@@ -437,7 +497,7 @@ void ym_open(void *o, int32_t tab)
     ym_extra2_reset();
     g_ym_calls.pics_reset();
     g_ym_calls.book_reset();
-    g_ym_calls.help_reset();
+    ym_help_reset();
     *(int32_t *)(void *)(G.top - 8) = w->state;
     G.top[0xac] = 1;
     ym_ch(G.top, 0)->mode = MODE;

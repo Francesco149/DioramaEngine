@@ -47,7 +47,9 @@
   "ym_ask_a_reset": {"va": "0x4cf3b0", "args": []},
   "ym_ask_b_reset": {"va": "0x4cfc90", "args": []},
   "ym_extra_reset": {"va": "0x4d2f10", "args": []},
-  "ym_extra2_reset": {"va": "0x4d35b0", "args": []}
+  "ym_extra2_reset": {"va": "0x4d35b0", "args": []},
+  "ym_help_reset": {"va": "0x4d7520", "args": []},
+  "ym_help_load": {"va": "0x4d7dc0", "args": []}
  },
  "binds": {
   "g_rm_text": "0x5c8948",
@@ -62,12 +64,11 @@
   "g_ym.sh_back": "0x590ae0", "g_ym.sh_cmd": "0x5fd8dc", "g_ym.sh_list": "0x5fdce8", "g_ym.sh_qty": "0x5fec38", "g_ym.sh_up": "0x5ff318",
   "g_ym.sh_ask": "0x5ff058", "g_ym.up_slot": "0x57d4dc",
   "g_ym.tab_def": "0x57d8c0", "g_ym.region": "0x57e0e4", "g_ym.region_y": "0x5590d8", "g_ym.place_order": "0x5590f0", "g_ym.place_mark": "0x590a38",
-  "g_ym.icon": "0x594458", "g_ym.bb_h": "0x5962c4", "g_ym.save_slot": "0x593737", "g_ym.in_slots": "0x5b6430", "g_ym.in_idx": "0x5b6498"
+  "g_ym.icon": "0x594458", "g_ym.bb_h": "0x5962c4", "g_ym.save_slot": "0x593737", "g_ym.in_slots": "0x5b6430", "g_ym.in_idx": "0x5b6498", "g_ym.help_tex": "0x5fd8d0", "g_ym.help_pic": "0x559abc"
  },
  "gates": {
   "g_ym_calls.config_reset": {"site": "0x4c3e6a", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d1340", "args": []},
   "g_ym_calls.pics_reset": {"site": "0x4c3e79", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d3e50", "args": []},
-  "g_ym_calls.book_reset": {"site": "0x4c3e7e", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d5490", "args": []},
-  "g_ym_calls.help_reset": {"site": "0x4c3e83", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d7520", "args": []}
+  "g_ym_calls.book_reset": {"site": "0x4c3e7e", "in": "0x4c3da0", "off": "8:0x8", "to": "0x4d5490", "args": []}
  }
 }

@@ -52,7 +52,7 @@ typedef struct ymenu_refs {               /* retail addresses in the comments */
     const int32_t *pic_n, *pic_n2;        /* 0x559374, 0x5593e4 a chapter's pictures; when extra[8] is set */
     const ypic *pic, *pic2;               /* 0x559578, 0x5596f8 */
     uint8_t *rec;                         /* 0x5c43b8 [][24] the enemies' records */
-    const uint8_t *help_seen;             /* 0x5c5450 */
+    uint8_t *help_seen;                   /* 0x5c5450 */
     uint8_t *sh_back, *sh_cmd, *sh_list, *sh_qty, *sh_up, *sh_ask;   /* 0x590ae0, 0x5fd8dc, 0x5fdce8, 0x5fec38, 0x5ff318, 0x5ff058 */
     const int32_t *up_slot;               /* 0x57d4dc [18][12]: the item, its count, the gold, the raval, .. */
     const int32_t *tab_def;               /* 0x57d8c0 [][4]: .. +8 the x; +0x10 the sprite */
@@ -65,6 +65,8 @@ typedef struct ymenu_refs {               /* retail addresses in the comments */
     const uint8_t *save_slot;             /* 0x593737 */
     const void *in_slots;                 /* 0x5b6430 [][52] */
     const int32_t *in_idx;                /* 0x5b6498 */
+    void **help_tex;                      /* 0x5fd8d0 */
+    const char *const *help_pic;          /* 0x559abc [12] the paths */
 } ymenu_refs;
 extern ymenu_refs g_ym;
 
@@ -72,7 +74,6 @@ typedef struct ymenu_calls {              /* pages whose set-up is not ported */
     void (*config_reset)(void);           /* 0x4c3e6a -> 0x4d1340 */
     void (*pics_reset)(void);             /* 0x4c3e79 -> 0x4d3e50 */
     void (*book_reset)(void);             /* 0x4c3e7e -> 0x4d5490 */
-    void (*help_reset)(void);             /* 0x4c3e83 -> 0x4d7520 */
 } ymenu_calls;
 extern ymenu_calls g_ym_calls;
 
@@ -127,3 +128,5 @@ void ym_ask_a_reset(void);                /* YSF_004cf3b0 */
 void ym_ask_b_reset(void);                /* YSF_004cfc90 */
 void ym_extra_reset(void);                /* YSF_004d2f10 */
 void ym_extra2_reset(void);               /* YSF_004d35b0 */
+void ym_help_reset(void);                 /* YSF_004d7520 */
+void ym_help_load(void);                  /* YSF_004d7dc0 */
