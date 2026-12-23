@@ -62,7 +62,7 @@
 47bc80	005c5648:4@0047c33c \S+>[0-9a-f]{2,} 	retail-ub	Felghana: the difficulty (0..2) past its table
 526150	:4@005261f2 1>	retail-ub	Felghana: the skeleton's bone count above what its arrays were allocated for: the poses run over the blocks behind them
 4df090	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: a text cut behind its backslash (or a lead byte): 0x4dee10 copies the NUL and reads on past its own copy, stale frame bytes
-4dee10	:1@[0-9a-f]* 6e>0	retail-ub	Felghana: as 4df090: a text cut behind its backslash, read on past the copy
+4dee10	:1@[0-9a-f]* (?:6e|61)>0	retail-ub	Felghana: as 4df090: a text cut behind its backslash, read on past the copy
 4cb770	:4@004cb8(?:44|fd) \S+>f\S+ 	retail-ub	Felghana: the open tab -1 / -2 (0..7): the tabs' line read before its table
 4d2450	:4@004d24(?:7f|84) 8>f\S+ 	retail-ub	Felghana: the menu's state -1 / -2 as the light's old or new page (0..22): its stack copy of the rectangles read before its start
 4d2ac0	:4@004d2a(?:ec|f1) 4>\S+ 	retail-ub	Felghana: a state no shop has (0, 10) as the light's old or new page: its stack copy of the rectangles is filled from page 1 to 5 only
@@ -82,3 +82,10 @@
 4e8b10	:4@004e8b9e 	retail-ub	a material count above the context's own array (0x4e7910 allocates it by that count): both read past it, into the block they write; retail's memcpy then runs backwards like memmove, the port's forwards
 427ed0	:4@00427f94 \S+>ffffffff	retail-ub	Felghana: the size -1 of effectdef.txt: an _alloca of 0 bytes, the text read over the stack
 469500	005c5648:4@	retail-ub	Felghana: the difficulty past 2 (0..2): indexes the .rdata tables 0x55c310, 0x55c31c past their end
+4f7fd0	:4@004f80c6 \S+>2[34] 	retail-ub	Felghana: behaviours 35, 36 with no seventh boss alive (only it fires them): the place aimed at read from the dead stack
+40fc40	:4@0040fdbe 	value-range	Felghana: the identity matrix 0x590f50 altered (a constant, the port has its own)
+40fc40	:4@004101(?:cb|d3) 3f800000>80000001 	value-range	Felghana: a scale of 1.0 turned into a denormal
+43e7a0	3d23d70a>80000001 	value-range	Felghana: the turn rate a denormal: a product of 1e-45 rounded one step apart
+406180	0057e634:1@004065a4 	value-range	Felghana: the separator string 0x57e634 altered (a constant)
+4f7fd0	:4@004fd7db 0>ffffffff	value-range	Felghana: behaviour 23 at step -1 (written: 0, 1, 2): signed in the port
+47bc80	005c5648:4@0047c5cb \S+>[0-9a-f]{2,} 	retail-ub	Felghana: the difficulty (0..2) past its table

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """perturb.py — the port against retail on states no play reaches: calls of a running play repeated with a few dwords changed
-(rh_perturb.c; README §Perturbed calls), on the farm.
+(rh_perturb.c; HOOKS.md §Perturbed calls), on the farm.
 
   perturb.py --run NAME|RE.. [--only FN,..] [--k N] [--states N] [-j N]   the runs, then their summary; every function with a `replace` hook,
                                      or the named ones (port names); --k attempts per entry state, --states entry states per function and play

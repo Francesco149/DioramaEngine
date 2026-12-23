@@ -1,4 +1,4 @@
-/* rh_perturb.c — --perturb FILE + `--hook perturb:NAME`: the port against retail on states no play reaches (README §Perturbed calls).
+/* rh_perturb.c — --perturb FILE + `--hook perturb:NAME`: the port against retail on states no play reaches (tools/rhost/HOOKS.md §Perturbed calls).
  *
  * At a chosen hook entry of a running play (pure retail otherwise): savestate S (rh_snap.c + the retail stack, the x87 state, the
  * port's and the glue's own statics, the SEH head); then up to K attempts: S with a few dwords changed → retail's body → its outcome
