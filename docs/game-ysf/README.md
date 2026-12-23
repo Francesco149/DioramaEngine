@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-32): where the next leg starts
+## Handover (2026-12-23, after leg-34): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -81,6 +81,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-30 | leg-29 | Wing home, Katol Elixir, Mirror x3 + Amulet x3, East Corridors farm to Lv 32; save **No.41** ("Castle - Entrance"): HP 247, gold 6606, Raval 13 |
 | **leg-31** | leg-30 | **Death Faleon beaten** (Lv 33, HP 253), Organ Pipe; save **No.42** ("Castle - East Wing") |
 | leg-32 | leg-31 | East Tower Stairs / Top, **Alice's Ivory Key**; save **No.43** ("Castle - East Wing", S_5011): Lv 33, HP 253, exp 165257 (Lv 34 at 166034), gold 6606, Raval 13 |
+| leg-33 | leg-32 | warp Entrance, `S_5008`, church `S_5200` (Ivory Key placed), `S_5108`, `S_5110` (**Battle Shield**, STR item), `S_5109` (Raval 380), Lv 34; save **No.44** ("Castle - West Wing", S_5111, map 185) |
+| **leg-34** | leg-33 | warp to town, Battle Armor tempered, Battle Shield worn, warp back, **Schultiger beaten**, Holy Cross; save **No.45** ("Castle - West Wing"): Lv 36, HP 270, gold 3531, Raval 93 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -90,10 +92,34 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-33** = walkthrough leg 12 (west wing, boss 10). `ld R 42` = No.43 (page 6, row 2; `sv R 3` writes No.44 there).
-The hub `S_5004` (164): East Wing → S_5009's trap floor (26 `leg`s), or warp Entrance → 160 → 161 → 162 → 163 → 164
-(taken in leg-32). From the hub: exit 2 → `S_5008` (168, east), exit 0 → the East Tower (done), exit 3 → `S_5009`.
+**Next: leg-35** = walkthrough leg 13: organ → `S_5300` (Battle Saber) → `S_5303` 💾 "Dungeon". `ld R 44` = No.45 (page 6, row 4;
+`sv R 5` writes No.46). Gear: Broad Sword, Battle Shield, Battle Armor Lv2, Stone Shoes, Terra; DEF 201; Illusion Mirror x2,
+Amulet x3 (items); Holy Cross, Organ Pipe, Silver Pendant in the inventory.
 **Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
+Way to the organ: 185 (exit 0) → 183 → 178 → 182 → 202 → 189 (church; walk up to the organ, (0, 39), Z: "Replace the missing
+key?" → Yes. The first Yes (leg-33) took the Ivory Key only: expect one Z per item — lead). Stairs down = exit 0 (map 190),
+closed until all three are in. Rooms: `cross R M HP X Z` (ysf.sh). Filing = `rd file R NAME "note"`, then `rd gate NAME`.
+
+**West wing [RD leg-33, 34].**
+- `S_5109` (183, dark, without the Nightfire Gem): fake floors are `fallyuka_*` GoMesh that drop when stepped on; `rd map`
+  draws them until they have fallen, so `rd go` / `wps` walk into holes. One `rd search` over the room works (from the west end
+  to 185 in one call of ~60 s): `--goal "map == 185" --avoid "py < 0.6 or hp < 40" --cell "(map, px // 1.5, pz // 1.5)"
+  --score "-hypot(px - 126, pz)"`, walk and jump macros. box001 (10, 15) = Raval 380.
+- `S_5110` (184): the ramp up from the door runs through the exit box; go by the floor (`rd go 17 5`). East end chest
+  (83.8, 3) = STR item. Battle Shield: `wps` (x, z, y) (74,3,4.1) (72,8,4.1) (70,14,4.1) (66,16,4.1) (58,11,4.1) (50,10,4.1)
+  (43,10,4.1) (42,13,8.5) (43,16,12.1) (58,15,12.1), Terra C at the cracked wall (north), Z. Back: walk off south.
+- `rd go` finds no path through the doors 40 → 160 and 202 → 182: `rd walk` (-1, 70) resp. (-32, 9) → (-32, 16).
+- `rd fight --radius` not needed: kills in 182 gave the two levels' worth at Lv 33; `rd go` past foes cost 100+ HP a room.
+
+**Schultiger [RD leg-34].** `S_5199` = map 188 (walk to (0, -10): intro), a side-view bridge. Actor kind 81 (M770), HP 2925 =
+`f32(ADDR+0xd8)`. `fight R 0xADDR 0 14` (ysf.sh), a few times over: **no damage taken**, ~95 a turn, ~18 k frames at Lv 34.
+`rd fight --boss --magic` is poor (63 HP for 87). Kill: Lv 36, Holy Cross.
+
+**Warp map [RD leg-33].** R / L cycle Redmont, Ruins, Quarry only; the other areas are reached by U / D too: from Redmont
+`U R` = Valestein Castle (rows Entrance, East Wing, West Wing; D moves). The Wing does not work indoors (leave the armory
+first). The camp remembers its tab (`sp` may open on Load: X, `sp`, L / R to Inventory).
+**Temper [RD leg-34].** Battle Armor / Battle Shield: 3750 G 300 Raval for **DEF +1**. Adonis's grid and camp Equip: column 3
+is empty, the Battle pieces are column 4 (`R` x4).
 
 **Death Faleon [RD leg-31, beaten at Lv 32].** Actor kind 78 (M740), HP 2712 = `f32(ADDR+0xd8)`. `ex R 1` from map 171,
 `U*60` + `adv`, then `fight R ADDR 30 40` (ysf.sh): ~18 k frames, HP never under 112. What makes it: one short search per
@@ -110,7 +136,7 @@ Mirror used in the room, none); at (-0.2, -17.2, y 48) a gap: `rd search` with d
 `S_5006` (166): the exit (y 8) is on the east stairs over a hole in the middle: up the west stairs from (-18, 0) to
 (-9, 0), Ventus, `gl R 9 0 30`, walk east. Its ring floor hides a fall (exit 2): go round the rim. `S_5007` (167):
 Alice (C630, talk from (11.6, 2.2)) gives the Ivory Key; Elizabetha, Christof talk. No Topaz seen on the way.
-Temper of Battle Armor: 3750 G **300 Raval** (tier 5), out of reach. Cynthia: Katol Elixir 10000 G = +3 max HP.
+Cynthia: Katol Elixir 10000 G = +3 max HP.
 
 **Tool faults [leg-31, 32].** `rd search` ended the session twice, `exception c0000005 at eip 7ba7a414 (write 0)`,
 `esi 00917024 ebx 0000000c` (map 174, map 166); the run is unchanged and the same search worked on the next call.
@@ -145,7 +171,7 @@ Left behind: M870 (maps 134 / 135), chests of `S_4503`, `S_4004`, `S_4508` / `S_
 --plan` prints the way as waypoints, `wps R LOSS x,z,y ..` (ysf.sh) searches each without damage (S_4004: 20 legs, 0 HP).
 Spike pits (floor below the start) can sit on a planned way (S_4503): search to the far side first. A level up heals fully.
 Katol Elixir (Inventory, Z, Z) raised max HP by 3. M350 stands still until Adol is near; M310 is a closed rock (class npc)
-until an **Ignis** shot opens it. The warp map (seen before S_4005 was opened) listed Redmont, Ruins, Quarry only.
+until an **Ignis** shot opens it.
 
 (leg-18's commit message says No.21: wrong, it is No.29 — the save list was left on page 4; `sv` writes row ROW of the page
 SHOWN. No.28 holds a stray leg-18 save.)

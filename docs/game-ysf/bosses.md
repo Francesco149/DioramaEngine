@@ -81,6 +81,7 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 ## 10 Schultiger `S_5199`
 - Fire while he stands; sword while the gauge refills. Lunge/breath: jump. Ball-roll attack: walk around, he is dazed after
   → punish. Howl (~1000 HP [G]) calls wolves: double jump + glide, or Terra through.
+- [RD leg-34] Normal 2925 HP, map 188. Beaten at Lv 34, DEF 201, without damage (search turns: README Handover).
 
 ## 11 Zirduros `S_5399`
 - Only the **tail** takes damage. Double jump over him → down-thrust tail → wind; or charged Terra tackle the tail.
