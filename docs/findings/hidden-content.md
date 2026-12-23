@@ -12,7 +12,7 @@ pic: vi-dev-menu.jpg, vi-boss-menu.jpg
 
 The first map of a new game, the beach at night, starts by looking at one switch. If it is on, the story does not begin: a menu opens, "Select a choice", with "Start from the beginning", Main 1 to 6, Quatera Sub, Rimorge Sub, Tres Mares Sub, Enemy Balance and Boss Balance. Behind them lie further menus with story scenes by name: "*Isha flees 1", "*Ord at the broken bridge", "*Receiving blue emelas sword".
 
-Nothing in the game turns that switch on. We turned it on in memory while a new game was starting, and the menu came up at once. It was translated into English with the rest, although no player should ever see it. We opened two of the lists behind it and started one row in each. Boss Balance names its fights in plain words, among them "Flower", "Bee", "Slime Boss" and "Door", and drops Adol in the boss's room; Enemy Balance does the same for eleven regions, with Adol's strength set to suit. The other rows we have not tried.
+Nothing in the game turns that switch on. We turned it on in memory while a new game was starting, and the menu came up at once. It was translated into English with the rest, although no player should ever see it. Since then we have started every row of every list, 139 of them, in the original and in our port, and both did the same. Boss Balance names its fights in plain words, among them "Flower", "Bee", "Slime Boss" and "Door", and drops Adol in the boss's room; Enemy Balance does the same for eleven regions, with Adol's strength set to suit.
 
 To see it: hold the 32-bit value at `0x579c24` at 1 while you start a new game. TCRF's pages on the game do not mention the menu.
 
@@ -27,7 +27,7 @@ The same trick is in The Oath in Felghana, on the island road by night where the
 
 The pages behind it list the story scene by scene. Boss Test has fifteen rows, from "* Dularn 1" to "* Galbalan", and its scripts set Adol's level to suit. Escort Event offers both escort missions, General Messaging the townspeople's talk at fourteen points of the story.
 
-To see it: hold the 32-bit value at `0x5c5640` at 1 while a new game starts. In our run Boss Test > Galbalan began the last fight at once, with 342 HP. "*Event Skip" set two switches and went on with the opening. The other pages we read in the scripts.
+To see it: hold the 32-bit value at `0x5c5640` at 1 while a new game starts. In our run Boss Test > Galbalan began the last fight at once, with 342 HP. "*Event Skip" set two switches and went on with the opening. We have since started every row of every page, 118 of them, in the original and in our port, and both did the same. The Epilogue's last rows run on to the credits and the title.
 
 proof: `MAP\S_11\S_1112\S_1112.XSO` 0:19 tests flag 108 (flags at 0x5c5490, so 0x5c5640); no .XSO sets it, no instruction refers to the address. Sub-menus `MAIN1`, `BOSSBALLANCE`, `GENERALMESS`, `GUARD_EVENT`. Levels: funcids 240 / 241, called by 32 scripts, among them `S_1112`'s boss rows (`ysf-script-funcs.md`). Run: `newgame-boot` cut at 650, poke `5c5640=1` from 481, picture at 1190; Boss Test > Galbalan at 1700; `SKIPPLO.XSO` sets flags 191 and 171.
 
