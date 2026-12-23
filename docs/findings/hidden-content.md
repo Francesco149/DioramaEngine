@@ -73,7 +73,7 @@ game: both
 kind: hidden
 pic: vi-room.jpg, f-room.jpg
 
-"Hidden 0" is a small stage floating in a blue sky. Its walls are papered with a blue-haired girl, its floor with writing. In Ys VI sacks, a chest, rocks and pieces of ruin stand around it, and a monster attacks at once. Felghana took the room over as it is, except for the monster.
+"Hidden 0" is a small stage floating in a blue sky. Its walls are papered with a blue-haired girl, its floor with writing. In Ys VI sacks, a chest, rocks and pieces of ruin stand around it, and a monster attacks at once. Felghana took the room over, with a monster of its own.
 
 It was a place to try things: the people in it have scripts that shake the screen and start effects no other script of the game uses. The one line of talk left in it, about what the Eresians did on Canaan Island, is the same in Felghana, a game with neither.
 
@@ -105,7 +105,7 @@ proof: list of `release\vo`; "utake" is neither in the exe nor in any .XSO; the 
 game: f
 kind: unused
 
-179 of the numbered voice files are asked for by nothing we could find. The whole first block, from 01001 to 01059, is among them. All other blocks are used line by line.
+179 of the numbered voice files are asked for by nothing we could find. The whole first block, from 01001 to 01059, is among them, and 41 files of the second; the rest are scattered.
 
 [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)/Unused_Voicelines) has a page on unused lines. We did not compare our count with it.
 
@@ -180,11 +180,11 @@ proof: `MAP\S_02\S_0202\TALKORUHA3.XSO`, 32 Japanese strings; attached by `S_020
 game: f
 kind: leftover
 
-If Elena is spoken to at a point of the story where she has nothing to say, one script has an answer ready: a Japanese line that says, roughly, "This is a bug. Please report the map and the character's name. Flag: 3, start of the second quarry event." It was a note to the testers, and nobody translated or removed it.
+If you speak to Elena in one house at a point of the story when she should not be there, a script has an answer ready: a Japanese line that says, roughly, "This is a bug. Please report the map and the character's name. Flag: 3, start of the second quarry event." It was a note to the testers. Aida has one too, and hers was translated: "Bug. Report map/chara name."
 
-The game shows it only if a certain story flag is not set when it should be. We know of no way to get there in normal play.
+You will not hear Elena's by playing normally: the line waits for a story flag, and once that flag is set the house no longer puts her in the room. For Aida we did not trace the conditions.
 
-proof: `MAP\S_01\S_0140\TALKELENA3.XSO` string 0, shown at 0:13 behind the test of flag 198 at 0:8.
+proof: `MAP\S_01\S_0140\TALKELENA3.XSO` string 0, shown at 0:13 when flag 198 is 1 (test at 0:8); `S_0140.XSO` 0:91 skips the lines that place Elena when it is. `S_0130\TALKAIDA.XSO` 0:485 on.
 
 ## Farewells in Redmont that stayed Japanese
 game: f
@@ -216,7 +216,7 @@ proof: `engine-quirks.md` 68: mode 5 of the box at `0x420520` is never written.
 game: f
 kind: leftover
 
-Felghana was built on Ys VI, and it shows. Ten title pictures of places in Ys VI are still in its archive, numbered on from its own. TCRF has [pictures of them](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)), with many item icons of the older game and early models of five bosses.
+Felghana was built on Ys VI, and it shows. Ten title pictures of places in Ys VI are still in its archive. TCRF has [pictures of them](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)), with many item icons of the older game and early models of five bosses.
 
 Those models are still called `CHECK_BOSS`. The program names none of them.
 
