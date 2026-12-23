@@ -1024,6 +1024,8 @@ FULL_STATE_HOOKS = ("pacer_measure", "pacer_substep")
 
 
 def cmd_verify(a):
+    if ED == "ysf":
+        raise SystemExit("verify: Ys VI's list of shadow hooks; Felghana's functions: tools/port/pb shadow MODULE")
     names = all_scenarios(a.only) or ["boot"]
     a.hook = ",".join("shadow:" + h + (f"@{a.pacer_every}" if h in FULL_STATE_HOOKS and a.pacer_every > 1 else "")
                       for h in VERIFY_HOOKS)
@@ -1403,7 +1405,7 @@ def cmd_hybrid(a):
     skip = set(filter(None, (a.except_ or "").split(",")))
     if skip - set(REPLACE_HOOKS):
         raise SystemExit(f"--except: not replace hooks: {', '.join(sorted(skip - set(REPLACE_HOOKS)))}")
-    hooks = [h for h in REPLACE_HOOKS if h not in skip]
+    hooks = standalone_hooks() if ED == "ysf" else [h for h in REPLACE_HOOKS if h not in skip]   # Felghana: "*", its own registry
     a.hook = ",".join("replace:" + h for h in hooks)
     a.d3d = True
     runs = resolve_runs(names)
@@ -1422,7 +1424,7 @@ def cmd_hybrid(a):
         if diff:
             bad += 1
             print(f"  HYBRID DIFFERS {n}: " + ", ".join(f"{k} {e}→{g}" for k, (e, g) in diff.items()))
-    print(f"HYBRID ({len(hooks)} port functions replacing retail{f', except {len(skip)}' if skip else ''}): {'PASS' if not bad else 'FAIL'} — {len(names) - bad}/{len(names)} scenarios equal pure retail")
+    print(f"HYBRID ({'all' if hooks == ['*'] else len(hooks)} port functions replacing retail{f', except {len(skip)}' if skip else ''}): {'PASS' if not bad else 'FAIL'} — {len(names) - bad}/{len(names)} scenarios equal pure retail")
     return 1 if bad else 0
 
 
