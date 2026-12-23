@@ -566,7 +566,7 @@ def main():
     ap.add_argument("--limit", type=int, default=3000)
     ap.add_argument("-j", type=int, default=4)
     a = ap.parse_args()
-    if os.environ.get("DE_ED") == "ysf" and a.run and rhost.TARGET != "farm":
+    if os.environ.get("DE_ED") == "ysf" and a.run and os.environ.get("RHOST_TARGET", "farm") != "farm":
         raise SystemExit("perturb: on the farm only (its default): elsewhere the runs get no reference glyphs and end differently")
     if a.run:
         show(run(a))
