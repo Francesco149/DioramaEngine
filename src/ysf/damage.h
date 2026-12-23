@@ -5,6 +5,7 @@
 #include "gdamage.h"
 #include "ghit.h"
 
+struct gxx;
 typedef struct ydmg_refs {
     gplayer *const *players;              /* 0x5945dc [4] */
     const uint32_t *status;               /* 0x5c5cc0 bit 5: STR, DEF - 5 */
@@ -39,7 +40,7 @@ typedef struct ydmg_calls {               /* the unported callees by call site *
     void (*spot_blood)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* 0x4ea160 */
     void (*pl_blood)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);
     void (*particle)(void *o, int32_t a); /* 0x4b53f0 */
-    float (*aim)(const void *o);          /* 0x4f4e90 */
+    float (*aim)(const struct gxx *o);          /* 0x4f4e90 */
     void (*burst)(float a, const float *at, float b, float c, float d, float e, float f, float g);   /* 0x4e8c30 */
     void (*kill_mark)(void);              /* 0x502980 */
     void (*status_add)(int32_t bit);      /* 0x434f10 */

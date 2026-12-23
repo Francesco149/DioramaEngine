@@ -41,19 +41,40 @@ static inline long double u2ld(uint32_t u)    /* fild of a dword, + 2^32 below 0
 #define HALF_PI 0x1.921fb6p+0             /* qword 0x52c0a8: (double)(float)(π/2) */
 #define TWO_PI 0x1.921fb6p+2              /* qword 0x52c0a0: (double)(float)(2π) */
 #define K256 0x1.45f306p+5                /* qword 0x52f8c0: (double)(float)(256 / 2π) */
+#ifdef DE_GAME_YSF
+#define IMGTEX_MIST 42                    /* .data 0x593b40 */
+#else
 #define IMGTEX_MIST 47                    /* .data 0x57811c: sub 28's mist texture */
+#endif
+#ifdef DE_GAME_YSF
+#define WATER_UP 0x1.333334p-2            /* (double)0.3f */
+#else
+#define WATER_UP 0x1.333334p-3            /* (double)0.15f */
+#endif
 #define DEV (g_rd->dev)
+#ifdef DE_GAME_YSF
+#define SPR_SKEW (*g_gactdraw.skew)
+#else
+#define SPR_SKEW (g_view->unk_664)
+#endif
 
 /* sub 25's record callback (rhost binds retail's 0x4a44e0, its entry hook the port) */
 static void shade_cb(drawrec *r, uint32_t arg) { xx_shade_draw(r, (gxx *)(uintptr_t)arg); }
+#ifndef DE_GAME_YSF
 /* sub 2's record callback (rhost binds retail's 0x4a4dd0, its entry hook the port) */
 static void homing_cb(drawrec *r, uint32_t arg) { xx_homing_draw(r, (gxx *)(uintptr_t)arg); }
+#endif
 static uint32_t s_blow_guard;
 static float s_blow_down[3];
 static int32_t s_ripples_n;
 static void fade_cb(drawrec *r, uint32_t arg) { xx_fade_draw(r, (gxx *)(uintptr_t)arg); }
+#ifdef DE_GAME_YSF
+gxx2_refs g_gxx2 = { 0, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
+gxx2_calls g_gxx2_calls = { 0, 0, xx_floor_setup, fx_spawn, xx_blood };
+#else
 gxx2_refs g_gxx2 = { homing_cb, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
 gxx2_calls g_gxx2_calls = { hit_player, fx_spawn, xx_floor_setup, fx_spawn, xx_blood };
+#endif
 
 static void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 
@@ -68,9 +89,15 @@ static gxx *xx_alloc(void)
  * on vel +0x90): what subs 9 / 7 build for their quads */
 static D3DMATRIX *frame20(gxx *o) { return (D3DMATRIX *)(void *)((uint8_t *)o + 0x20); }
 static D3DMATRIX *frame60(gxx *o) { return (D3DMATRIX *)(void *)((uint8_t *)o + 0x60); }
+#ifdef DE_GAME_YSF
+#define KNOCK 0x144
+#else
+#define KNOCK 0x13c
+#endif
 /* GoBase +0x13C (gregion.h gplayer unk_13c: the knock-back's factor) */
-static float knock(const gxx *o) { float f; memcpy(&f, (const uint8_t *)o + 0x13c, 4); return f; }
+static float knock(const gxx *o) { float f; memcpy(&f, (const uint8_t *)o + KNOCK, 4); return f; }
 
+#ifndef DE_GAME_YSF
 /* the type-0 record's plain depth key: 10000 × the squared distance to the eye, each axis through ftol (32-bit products,
  * wrapping) */
 static int32_t depth_key(const float *pos)
@@ -320,9 +347,10 @@ void xx_homing_draw(drawrec *r, gxx *o)
     IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, nv >> 1);
 }
 
+#endif
 /* ---- sub 7 ---- */
 
-/* FUN_004a3980 (sub 7: an actor's sprite frozen at a mesh's node; `and esp, ~0Fh`): with the mesh (0x43eba0) and its node
+/* FUN_004a3980 / YSF_004eb4f0 (sub 7: an actor's sprite frozen at a mesh's node; `and esp, ~0Fh`): with the mesh (0x43eba0) and its node
  * (0x48eda0), its position the node's matrix × at (D3DXVec3Transform); drawing, q = (x, y − base + spr_y, z) pulled toward
  * the eye by the channel's depth bias + unk_184 along the view's forward (view_t row 2) — within the frustum (a 3.0 sphere,
  * 0x427720): the frame at +0x60 = the view's yaw rotation × translation(q), the channel faced by its yaw (0x403a70) and
@@ -362,7 +390,7 @@ void xx_sprite_update(gxx *o)
     D3DXMatrixMultiply((D3DXMATRIX *)world, (const D3DXMATRIX *)&g_view->yaw_rot, &T);
     chan_face(s->chan, s->yaw);
     chan_upload(s->chan);
-    chan_quad(s->chan, s->verts, g_view->unk_664, 0xffffffffu, 0, 0, 1.0f);
+    chan_quad(s->chan, s->verts, SPR_SKEW, 0xffffffffu, 0, 0, 1.0f);
     const float dx = xf32((long double)g_view->eye[0] - o->pos[0]);
     const uint32_t seq = g_rspecial->seq;
     const float dy = xf32((long double)g_view->eye[1] - o->pos[1]);
@@ -424,7 +452,7 @@ static void glow_test(gxx_glow *g)
     if (ray_cast_c(&ray)) g->hidden = 1;
 }
 
-/* FUN_004ab420 (sub 9: a lamp's halo; `and esp, ~0Fh`, a /GS cookie): unfrozen — on a whole sub-step tick + 1 (signed; 0 at
+/* FUN_004ab420 / YSF_004ed170 (sub 9: a lamp's halo; `and esp, ~0Fh`, a /GS cookie): unfrozen — on a whole sub-step tick + 1 (signed; 0 at
  * period) and the visibility test (glow_test); hidden, vis down 0.065 × the step to 0 (0 < vis first, NaN none), shown up
  * 0.15 × the step to 1 (1 > vis first) —; drawing, u = tick / (period / 2) (the halving toward zero; above 1: 2 − u), r =
  * (pulse × u + size) × vis, the quad's corners (± c ± s, c / s = fcos / fsin(2 × the eye distance × 2π/256) × r), the
@@ -511,7 +539,7 @@ void xx_glow_update(gxx *o)
 
 /* ---- sub 10 ---- */
 
-/* FUN_00426eb0 (thiscall on a GoEffect, retn 8): +0x168 = owner, +0x17C = id (its hit id) */
+/* FUN_00426eb0 (Felghana: inlined; thiscall on a GoEffect, retn 8): +0x168 = owner, +0x17C = id (its hit id) */
 void fx_owner_set(void *fx, void *owner, uint32_t id)
 {
     const uint32_t a = (uint32_t)(uintptr_t)owner;
@@ -593,7 +621,7 @@ static int blow_step(gxx *o)
     if (water) {
         float q[3];                                                     /* var_2BC (body + 0x28) */
         q[0] = rb.hit[0];
-        q[1] = xf32((long double)rb.hit[1] + 0x1.333334p-3);            /* .rdata 0x52fe98 (double)0.15f */
+        q[1] = xf32((long double)rb.hit[1] + WATER_UP);                 /* .rdata 0x52fe98 */
         q[2] = rb.hit[2];
         ripple_spawn(q, xf32((long double)b->f7 * 0x1.5555c6p-1), 0x100);   /* .rdata 0x534d00 (double)0.66667f */
         ripple_spawn_turned(q, xf32((long double)b->f7 * 1.75), b->ang, 0x100);   /* .rdata 0x531458 */
@@ -625,7 +653,7 @@ static int blow_step(gxx *o)
     return 0;
 }
 
-/* FUN_004af3e0 (sub 10: a blow running along the ground; an SEH frame for its function static, a /GS cookie): unfrozen — on
+/* FUN_004af3e0 / YSF_004f36b0 (sub 10: a blow running along the ground; an SEH frame for its function static, a /GS cookie): unfrozen — on
  * a whole sub-step its count down (dead at ≤ 0, signed), then blow_step (dead: nothing more) —; it moves by f3 × the step
  * along (c, vy, s) (s a float); drawing, its light (sub 20) follows it */
 void xx_blow_update(gxx *o)
@@ -666,13 +694,13 @@ static void wade_ripples(gxx *o)
     rand_ring_xz(&p[0], &p[2], 0.0f, 0x1.333334p-1f);                   /* .rdata 0x5313f4 0.6f */
     p[0] = xf32((long double)p[0] + r.hit[0]);
     p[2] = xf32((long double)p[2] + r.hit[2]);
-    p[1] = xf32((long double)r.hit[1] + 0x1.333334p-3);                 /* .rdata 0x52fe98 (double)0.15f */
+    p[1] = xf32((long double)r.hit[1] + WATER_UP);                      /* .rdata 0x52fe98 */
     ripple_spawn(p, 2.5f, 0x100);                                       /* .rdata 0x530cb8 */
     const float a = xf32((long double)random_f() * TWO_PI);             /* var_D0 */
     ripple_spawn_turned(p, 3.25f, a, 0x100);                            /* .rdata 0x534d28 */
 }
 
-/* FUN_004af1c0 (sub 12: ripples where its owner wades; a /GS cookie): unfrozen — on a whole sub-step dead past frames
+/* FUN_004af1c0 / YSF_004f32b0 (sub 12: ripples where its owner wades; a /GS cookie): unfrozen — on a whole sub-step dead past frames
  * (unsigned); n + 1, from the 7th its owner's position, and each 7th after (cool) with the owner under water (+0x46E) the
  * ripples (wade_ripples) —; drawing, its light (sub 20) follows it */
 void xx_wade_update(gxx *o)
@@ -696,7 +724,7 @@ void xx_wade_update(gxx *o)
 
 /* ---- sub 25 ---- */
 
-/* FUN_004a7980 (sub 25: the floor shadow under a mesh): drawing, its scale 0.95 — with the mesh (0x43eba0) 1 − 0.1 × its
+/* FUN_004a7980 / YSF_004ef3f0 (sub 25: the floor shadow under a mesh): drawing, its scale 0.95 — with the mesh (0x43eba0) 1 − 0.1 × its
  * height over the mesh's — kept within [0.4, 0.95] (NaN kept), its record on layer 9 (keys 0, the callback 0x4a44e0) */
 void xx_shade_update(gxx *o)
 {
@@ -715,7 +743,7 @@ void xx_shade_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a44e0 (cdecl: sub 25's record callback): the camera's second upload (0x4a2990); its model's first material's mode
+/* FUN_004a44e0 / YSF_004ef4b0 (cdecl: sub 25's record callback): the camera's second upload (0x4a2990); its model's first material's mode
  * (mode & ~4) | 3, the model's alpha its scale; posed at the identity (0x4e3b80: t 0, all keys) and drawn (0x4e4ee0, no
  * flags, no morph); the camera's upload back (0x43bb30, a tail jump) */
 void xx_shade_draw(drawrec *r, gxx *o)
@@ -734,7 +762,7 @@ void xx_shade_draw(drawrec *r, gxx *o)
 
 /* ---- sub 27 ---- */
 
-/* FUN_004acbb0 (sub 27: a falling glob carrying effect 71; a /GS cookie): unfrozen — its effect dead (alive 0): it dies;
+/* FUN_004acbb0 / YSF_004ef980 (sub 27: a falling glob carrying effect 71; a /GS cookie): unfrozen — its effect dead (alive 0): it dies;
  * landed: nothing —; it moves by v × the step (each product a float); on a whole sub-step vy − 0.0025, the ray from prev
  * along 2 × (pos − prev) (cast 0x437aa0) hitting lands it back at prev with a blood decal (0x4aaa60: 1, 0x8040FF00, 2,
  * 0x11C, 3.5, 4.5, 0.25, white); prev = pos */
@@ -790,7 +818,11 @@ static void ripples_mist(void)
     sp.key = (uint32_t)(uintptr_t)g_imgtex[IMGTEX_MIST];
     sp.mode = 0x46c1;
     sp.layer = 11;
+#ifdef DE_GAME_YSF
+    sp.rgba = 0x80ffffffu;
+#else
     sp.rgba = 0x40ffffffu;
+#endif
     sp.k2 = 5.0f;                                                       /* .rdata 0x5312dc */
     sp.size[0] = 4.0f;                                                  /* .rdata 0x52fbc8 */
     sp.size[1] = 4.0f;
@@ -820,7 +852,7 @@ static void ripples_mist(void)
     }
 }
 
-/* FUN_004acd60 (sub 28: ripples over the water about a point; an SEH frame, a /GS cookie): on whole unfrozen sub-steps a
+/* FUN_004acd60 / YSF_004efb70 (Felghana: eight points about the player a call, not the record's one) (sub 28: ripples over the water about a point; an SEH frame, a /GS cookie): on whole unfrozen sub-steps a
  * delay counts down; then dead once count runs out (n ≥ count, unsigned); n + 1; with a live GoMesh (its model kept at
  * +0x180), the ray from 25 above the point down 50 (.data 0x5677cc; cast 0x437970) hitting: nrip ripples (0.5) at random
  * points of the 0..8 ring about the hit, 0.15 above it; each 4th the mist (ripples_mist) */
@@ -836,6 +868,28 @@ void xx_ripples_update(gxx *o)
     w->n++;
     gxx_mesh *const *live = (gxx_mesh *const *)g_gobj.pool[GP_MESH].live;   /* 0x559ef0 */
     if (!live[0]) return;
+#ifdef DE_GAME_YSF
+    w->model = live[0]->model;
+    for (int k = 0; k < 8; k++) {
+        float p[3];
+        p[0] = random_range(-12.5f, 12.5f);
+        p[2] = random_range(-12.5f, 12.5f);
+        const gplayer *pl = g_gxx.players[0];
+        p[0] = xf32((long double)p[0] + pl->pos[0]);
+        p[1] = xf32((long double)pl->pos[1] + 25.0);
+        p[2] = xf32((long double)p[2] + pl->pos[2]);
+        gray ray;
+        ray_init(&ray, p, g_gxx.down);
+        if (!ray_cast_c(&ray)) continue;
+        for (uint32_t i = 0; i < w->nrip; i++) {
+            rand_ring_xz(&p[0], &p[2], 0.0f, 0.75f);
+            p[0] = xf32((long double)p[0] + ray.hit[0]);
+            p[2] = xf32((long double)p[2] + ray.hit[2]);
+            p[1] = xf32((long double)ray.hit[1] + WATER_UP);
+            ripple_spawn(p, 0.5f, 0x100);
+        }
+    }
+#else
     float p[3];                                                         /* var_150 (body + 0x10) */
     p[0] = w->at[0];
     p[1] = xf32((long double)w->at[1] + 25.0);                          /* .rdata 0x52dd18 */
@@ -851,11 +905,12 @@ void xx_ripples_update(gxx *o)
             p[1] = xf32((long double)ray.hit[1] + 0x1.333334p-3);       /* .rdata 0x52fe98 (double)0.15f */
             ripple_spawn(p, 0.5f, 0x100);                               /* .rdata 0x52c64c */
         }
+#endif
     if (w->n & 3) return;
     ripples_mist();
 }
 
-/* FUN_004a2600: sub 28 (+0x12), the set-ups' count (0x5b9018) up, the record's 6 dwords to +0x160 (EAX the last) */
+/* FUN_004a2600 / YSF_004efb20: sub 28 (+0x12), the set-ups' count (0x5b9018) up, the record's 6 dwords to +0x160 (EAX the last) */
 uint32_t xx_ripples_setup(gxx *o, const uint32_t rec[6])
 {
     o->sub = 28;
@@ -868,7 +923,7 @@ uint32_t xx_ripples_setup(gxx *o, const uint32_t rec[6])
  * run, the fade (the draw's alpha) */
 typedef struct gxx_fade30 { uint32_t model, life; float t, fade; } gxx_fade30;
 
-/* FUN_004a7a90: unfrozen — t += the sub-step (a float), past its life (truncated, unsigned: jb) dead (+0x11 bit 1, +0xA0 bit 7
+/* FUN_004a7a90 / YSF_004f10e0 (sub 34 there): unfrozen — t += the sub-step (a float), past its life (truncated, unsigned: jb) dead (+0x11 bit 1, +0xA0 bit 7
  * off); else with the sub-step drawing: fade 1 − t / life (fild, + 2^32 when negative), a layer-11 record (36 bytes): key0
  * the model's first material's texture, key1 10000 × the squared distance to the eye by components truncated to even
  * (ftol, then /2·2), the callback 0x4a4750 on it */
@@ -878,7 +933,12 @@ void xx_fade_update(gxx *o)
     if (!*g_gxx.paused) {
         const float t = xf32((long double)s->t + (long double)g_pacer_cfg->step);   /* fadd m32 0x56a030; fstp m32 */
         s->t = t;
-        if ((uint32_t)crt_ftol(t) >= s->life) {                         /* fnstcw / or 0C00h / fistp: truncation */
+#ifdef DE_GAME_YSF
+        const uint32_t whole = (uint32_t)(int64_t)t;                    /* fistp qword: the low half */
+#else
+        const uint32_t whole = (uint32_t)crt_ftol(t);
+#endif
+        if (whole >= s->life) {                         /* fnstcw / or 0C00h / fistp: truncation */
             o->state |= 2;
             o->flags &= ~0x80u;
             return;
@@ -901,7 +961,7 @@ void xx_fade_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a4750: the model posed at the object's matrices (+0x20 world, +0x60 local; t 0, every track), its alpha the fade,
+/* FUN_004a4750 / YSF_004f1250: the model posed at the object's matrices (+0x20 world, +0x60 local; t 0, every track), its alpha the fade,
  * drawn (the morphed tree, flags 0) */
 void xx_fade_draw(drawrec *r, gxx *o)
 {
@@ -916,7 +976,7 @@ void xx_fade_draw(drawrec *r, gxx *o)
 
 /* ---- sub 24 ---- */
 
-/* FUN_004aca30 (sub 24: ripples along a line; set up by 0x4a1f90, gscr_xx.c xx_s24_setup — script funcid 256): unfrozen on
+/* FUN_004aca30 / YSF_004ef1d0 (Felghana: random_range, half as wide) (sub 24: ripples along a line; set up by 0x4a1f90, gscr_xx.c xx_s24_setup — script funcid 256): unfrozen on
  * a whole sub-step, each of the n sources (n re-read each pass) counts its wait down, or at 0 waits base + random_u32 %
  * range (an unsigned div) and spawns ripples (0x43bbc0, turned; alpha 0x80) at v = (i + 1) / (n + 1) of the way a → b (fild
  * signed / fild unsigned, a float; each lerp (b − a) × v + a a float): size the lerp of a[3] → b[3] + (random_f × 0.3 −
@@ -935,10 +995,15 @@ void xx_line_update(gxx *o)
         at[1] = xf32(((long double)d->b[1] - d->a[1]) * v + d->a[1]);
         at[2] = xf32(((long double)d->b[2] - d->a[2]) * v + d->a[2]);
         const float w = xf32(((long double)d->b[3] - d->a[3]) * v + d->a[3]);   /* var_4 */
+#ifdef DE_GAME_YSF
+        const float s0 = random_range(-0.15f, 0.15f);
+        const float a0 = random_range(-0.2f, 0.2f);
+#else
         const float r1 = xf32((long double)random_f() * 0x1.333334p-2);  /* .rdata 0x5311d8 (double)0.3f */
         const float s0 = xf32((long double)r1 - 0x1.333334p-3);          /* .rdata 0x52fe98 (double)0.15f */
         const float r2 = xf32((long double)random_f() * 0x1.99999ap-2);  /* .rdata 0x52fee0 (double)0.4f */
         const float a0 = xf32((long double)r2 - 0x1.99999ap-3);          /* .rdata 0x52feb8 (double)0.2f */
+#endif
         const float a = xf32((long double)d->yaw + a0);
         const float s = xf32((long double)s0 + w);
         ripple_spawn_turned(at, s, a, 0x80);
@@ -947,7 +1012,7 @@ void xx_line_update(gxx *o)
 
 /* ---- sub 29 ---- */
 
-/* FUN_004a45a0 (sub 29: a light following an actor; set up by 0x4ad1c0, geffect.c xx_target_init — effect 240's): unfrozen
+/* FUN_004a45a0 / YSF_004f0ee0 (sub 29: a light following an actor; set up by 0x4ad1c0, geffect.c xx_target_init — effect 240's): unfrozen
  * — dead at 480 ≤ t (fcomp the qword 480 kept on the x87 stack: test ah, 1; NaN lives) — t + the step, ang + 0.075 × the step
  * (a float); the actor dead (state bit 1): dropped, else pos = its pos + (cos k, 3, sin k), k = ftol(yaw × 256/2π) (the
  * 256-step table, sin = cos (k − 64)). Drawing, point light 1 (0x436240) at pos, colour (0.4, 0.12, 0.4, 0), a 0, b 10 × the
@@ -985,6 +1050,7 @@ void xx_aura_update(gxx *o)
     rs_light_set(1, o->pos, rgba, 0.0f, xf32((long double)v * 10.0));  /* .rdata 0x52eb30 */
 }
 
+#ifndef DE_GAME_YSF
 /* ---- sub 32 ---- */
 
 /* FUN_004a26e0 (sub 32: unfrozen on a whole sub-step it dies; its set-up 0x4a26c0 has no caller: no retail path makes one) */
@@ -992,3 +1058,4 @@ void xx_expire_update(gxx *o)
 {
     if (!*g_gxx.paused && *g_gxx.whole) xx_dies(o);
 }
+#endif

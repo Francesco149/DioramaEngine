@@ -377,7 +377,11 @@ typedef struct gxx {                      /* GoXx */
     };
     uint32_t ncontact;                    /* +0x0CC the contact list's slots (0x46ca80; sub 16: 10) */
     gcontact *contacts;                   /* +0x0D0 */
+#ifdef DE_GAME_YSF
+    uint8_t unk_0d4[0x14];                /* (two more stats: everything to hit_left 8 further on) */
+#else
     uint8_t unk_0d4[0xc];
+#endif
     float def;                            /* +0x0E0 (GoBase's stats: ghit.h ghit_tgt def; the projectile's sub-16 GoXx 999) */
     uint8_t unk_0e4[0x2c];
     float hit_r;                          /* +0x110 the hit sphere (0x46f0a0): its radius, */
@@ -388,7 +392,11 @@ typedef struct gxx {                      /* GoXx */
     float atk_add;                        /* +0x134 (ghit.h ghit_src; sub 10: its spec's f5) */
     uint8_t unk_138[0x18];
     int32_t hit_left;                     /* +0x150 the hit test's calls left (0x46f0a0: −1 forever, 0 none) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_15c[4];
+#else
     uint8_t unk_154[0xc];
+#endif
     union {
         gxx_drift drift;
         gxx_floor floor;
@@ -418,10 +426,19 @@ typedef struct gxx {                      /* GoXx */
 } gxx;
 
 #if UINTPTR_MAX == 0xffffffffu
+#ifdef DE_GAME_YSF
+#define GXX_LATER 1
+#else
+#define GXX_LATER 0
+#endif
 _Static_assert(__builtin_offsetof(gxx, vel) == 0x90 && __builtin_offsetof(gxx, flags) == 0xa0 && __builtin_offsetof(gxx, fa8) == 0xa8,
                "gxx");
+#ifdef DE_GAME_YSF
+_Static_assert(__builtin_offsetof(gxx, def) == 0xe8 && __builtin_offsetof(gxx, atk_add) == 0x13c && __builtin_offsetof(gxx, hit_left) == 0x158, "gxx");
+#else
 _Static_assert(__builtin_offsetof(gxx, hit_r) == 0x110 && __builtin_offsetof(gxx, hit_d) == 0x120 && __builtin_offsetof(gxx, hit_left) == 0x150,
                "gxx");
+#endif
 _Static_assert(__builtin_offsetof(gxx, u) == 0x160 && sizeof(gxx) == 0x260, "gxx");
 _Static_assert(__builtin_offsetof(gxx_drift, end) == 0x2c && __builtin_offsetof(gxx_floor, list) == 0x40, "gxx subs");
 _Static_assert(__builtin_offsetof(gxx_floor, verts) == 0x58 && __builtin_offsetof(gxx_floor, ntri) == 0x7c, "gxx_floor");
@@ -445,7 +462,7 @@ _Static_assert(__builtin_offsetof(gxx_item, id) == 0x18 && __builtin_offsetof(gx
                "gxx_item");
 _Static_assert(__builtin_offsetof(gxx_wakes, alpha) == 0x4 && __builtin_offsetof(gxx_mirror, surf) == 0x44 &&
                __builtin_offsetof(gxx_mirror, clear) == 0x4c && __builtin_offsetof(gxx_mirror, h) == 0x54, "gxx subs");
-_Static_assert(__builtin_offsetof(gxx, atk_add) == 0x134 && __builtin_offsetof(gxx_drift, depth) == 0x20 &&
+_Static_assert(__builtin_offsetof(gxx, atk_add) == 0x134 + 8 * GXX_LATER && __builtin_offsetof(gxx_drift, depth) == 0x20 &&
                __builtin_offsetof(gxx_drift, k1) == 0x30 && __builtin_offsetof(gxx_drift, alpha) == 0x38 &&
                __builtin_offsetof(gxx_drift, v) == 0x58 && sizeof(gxx_drift) == 0xc8, "gxx_drift");
 _Static_assert(__builtin_offsetof(gxx_floor, mode) == 0x44 && __builtin_offsetof(gxx_floor, block) == 0x54 &&
@@ -459,8 +476,8 @@ _Static_assert(__builtin_offsetof(gxx_blow, owner) == 0x20 && __builtin_offsetof
                __builtin_offsetof(gxx_blow, s) == 0x40 && __builtin_offsetof(gxx_blow, at) == 0x4c &&
                __builtin_offsetof(gxx_blow, light) == 0x58, "gxx_blow");
 _Static_assert(__builtin_offsetof(gxx, coll) == 0xa0 && __builtin_offsetof(gxx, fa8) == 0xa8 && __builtin_offsetof(gxx, ncontact) == 0xcc &&
-               __builtin_offsetof(gxx, contacts) == 0xd0 && __builtin_offsetof(gxx, def) == 0xe0 &&
-               __builtin_offsetof(gxx, hit_next) == 0x130, "gxx");
+               __builtin_offsetof(gxx, contacts) == 0xd0 && __builtin_offsetof(gxx, def) == 0xe0 + 8 * GXX_LATER &&
+               __builtin_offsetof(gxx, hit_next) == 0x130 + 8 * GXX_LATER, "gxx");
 _Static_assert(__builtin_offsetof(gxx_floor, faint) == 0x4d && __builtin_offsetof(gxx_floor, weight) == 0x5c, "gxx_floor");
 _Static_assert(__builtin_offsetof(gxx_attack, nvol) == 0x8 && __builtin_offsetof(gxx_attack, arg) == 0xc &&
                __builtin_offsetof(gxx_attack, quiet) == 0x14 && __builtin_offsetof(gxx_attack, vols) == 0x18 &&
@@ -630,7 +647,12 @@ void xx_mirror_update(gxx *o);            /* FUN_004a20d0 (thiscall: sub 26) */
 void ripple_spawn_turned(const float *at, float s, float a, uint16_t alpha);   /* FUN_0043bbc0 (cdecl) */
 void ripple_spawn(const float *at, float s, uint16_t alpha);                    /* FUN_0043bcf0 (cdecl) */
 uint32_t color_pack_alpha(const float *a);                                      /* FUN_00427500 (cdecl) */
+#ifdef DE_GAME_YSF
+struct gobj *ymesh_find(const char *name);                                   /* YSF_00425550 (ysf/scene.c) */
+#define mesh_find(name) ((gxx_mesh *)ymesh_find(name))
+#else
 gxx_mesh *mesh_find(const char *name);                                          /* FUN_0043eba0 (cdecl) */
+#endif
 int32_t mirror_rt_begin(gxx_mirror *t);                                         /* FUN_004b9f70 (thiscall) */
 void mirror_rt_end(void);                                                       /* FUN_004b9ff0 */
 void rs_rt_restore(void);                                                       /* FUN_004dd840 */

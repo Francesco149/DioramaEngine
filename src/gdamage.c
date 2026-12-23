@@ -262,7 +262,8 @@ void hit_stop(gplayer *a, int32_t d)
     }
 }
 
-/* FUN_004ae7a0 (thiscall; st0): GoXx sub 11's aim — its fixed angle (+0x184) when +0x17D, else atan2 toward its current
+#endif
+/* FUN_004ae7a0 / YSF_004f4e90 (thiscall; st0): GoXx sub 11's aim — its fixed angle (+0x184) when +0x17D, else atan2 toward its current
  * point (+0x168 [+0x164], 28-byte records: x +4, z +0xC), each difference a float */
 float xx_aim(const gxx *o)
 {
@@ -272,6 +273,7 @@ float xx_aim(const gxx *o)
     const float dx = xf32((long double)*(const float *)(rec + 4) - o->pos[0]);
     return xf32(crt_atan2(dz, dx));
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004edb50 / FUN_004edb70 (thiscall on a cue's record): its effect's Start(1, 0) / Stop(), when it has one */
 static void pad_fx_start(gpad_fx *f) { if (f->fx) IDirectInputEffect_Start(f->fx, 1, 0); }

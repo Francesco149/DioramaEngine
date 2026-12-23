@@ -68,6 +68,7 @@
 4d2ac0	:4@004d2a(?:ec|f1) 4>\S+ 	retail-ub	Felghana: a state no shop has (0, 10) as the light's old or new page: its stack copy of the rectangles is filled from page 1 to 5 only
 4d8e10	:4@004d8fcc 4>f\S+ 	retail-ub	Felghana: as 4d2ac0: the state -2
 4e52e0	:4@004e(?:536b|569f) \S+>0 	retail-ub	Felghana: no id to drop (n 0): the id read from the word under its empty copy (as Ys VI 0x4a8460)
+4f4ee0	:4@004f50b9 \S+>ffffffff 	retail-ub	Felghana: the lane -1 (written: 0..4, the first boss's loop): the word before the five on the stack
 4e5790	:4@004e57cb \S+>0 	retail-ub	Felghana: as 4e52e0
 466f40	005c5648:4@\S+ \S+>ffffffff	retail-ub	the difficulty -1 (0..2): indexes the .rdata tables 0x55c1e0 .. 0x55c1f8 before their start
 469320	005c5648:4@	retail-ub	the difficulty past 2 (0..2): indexes the .rdata tables 0x55c22c, 0x55c238 past their end

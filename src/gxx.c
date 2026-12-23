@@ -7,6 +7,8 @@
 #include "crt.h"
 #include "gcast.h"
 #include "gframe.h"
+#include "gshadow.h"
+#include "gboss2.h"
 #include "gmath.h"
 #include "gobj.h"
 #include "pacer.h"
@@ -802,16 +804,14 @@ int32_t mirror_rt_begin(gxx_mirror *t)
     if (hr >= 0) IDirect3DDevice9_Clear(g_rd->dev, 0, NULL, D3DCLEAR_TARGET, t->clear ? 0u : 0xff000000u, 1.0f, 0);
     return hr;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004b9ff0: the projection's transpose back into VS c4..c7, then (its tail jump) 0x4dd840 */
+/* FUN_004b9ff0 (Felghana: inlined): the projection's transpose back into VS c4..c7, then (its tail jump) 0x4dd840 */
 void mirror_rt_end(void)
 {
     IDirect3DDevice9_SetVertexShaderConstantF(g_rd->dev, 4, (const float *)&g_view->proj_t, 4);
     rs_rt_restore();
 }
 
-#endif
 /* FUN_004dd840 / YSF_00517d20: the frame's targets back by the batches' target state — 4: the overlay target / depth (0x5e279c / 0x5e27a0)
  * and the view's viewport; else the special target / depth (0x5e278c / 0x5e2794) and the overlay's viewport (0x4dd770's
  * two cases, no clear, the state kept) */
@@ -1278,8 +1278,7 @@ void xx_wakes_update(gxx *o)
     }
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004a20d0 (sub 26: a mirror): drawing, with the mesh "kagami123" (else "kagami0") live and colliding — the height taken
+/* FUN_004a20d0 / YSF_004ef5e0 (sub 26: a mirror): drawing, with the mesh "kagami123" (else "kagami0") live and colliding — the height taken
  * from the mesh at the first draw (h below 0; NaN kept), placed at the mesh 0.25 lower; its target bound (0x4b9f70; failing:
  * nothing more), every material of the mesh's model reset (m4 −1, m8 0x5076, mc 1), the reflection drawn into it (0x4ba010,
  * 5), the frame's targets back (0x4b9ff0); then with d = the model's frame height − h in [0, 1] (NaN kept), at its position
@@ -1304,7 +1303,11 @@ void xx_mirror_update(gxx *o)
         t->m4 = -1;
         t->m8 = 0x5076;
     }
+#ifdef DE_GAME_YSF
+    mirror_pass((const D3DMATRIX *)(const void *)m, (rmesh_ctx *)(void *)k->model, k->pos, 5.0f, 0, NULL);
+#else
     g_gxx_calls.mirror_draw(m, k->model, k->pos, 5.0f, 0, NULL);        /* .rdata 0x5312dc */
+#endif
     mirror_rt_end();
     const gxx_model *md = k->model;
     const float top = *(const float *)(md->frames + (int32_t)((uint32_t)md->frame * 0x170u - 0xfcu));
@@ -1313,7 +1316,11 @@ void xx_mirror_update(gxx *o)
     else if (0.0f > d) d = 0.0f;                                        /* fcom 0, d: test ah, 41h; jnz (NaN: kept) */
     const uint32_t a = (0xffffff80u - (uint32_t)(int64_t)((long double)d * 64.0)) << 24;   /* .rdata 0x52dac0 */
     const float h = m->h;                                               /* var_C */
+#ifdef DE_GAME_YSF
+    if (!shadow_decal(4, a, o->pos, 1.25f, h, 1)) return;
+    shadow_blob(4, a, o->pos, 1.25f, h, 1, g_rview.up);
+#else
     if (!g_gxx_calls.act_table(4, a, o->pos, 1.25f, h, 1)) return;      /* .rdata 0x531084 */
     g_gxx_calls.act_setup(4, a, o->pos, 1.25f, h, 1, g_rview.up);       /* .data 0x569a88 */
-}
 #endif
+}

@@ -38,6 +38,8 @@
   "actor_sqrt": {"va": "0x405540", "args": ["eax"]}
  },
  "binds": {
+  "g_gmotobj_calls.aim_setup": "port:xx_aim_setup",
+  "g_ymo_calls.aim": "port:xx_aim", "g_ymo_calls.blow": "port:xx_blow_setup",
   "g_gmotion_calls.locus": "port:ymot_locus",
   "g_ymot_calls.sword": "port:ypl_mot_elem",
   "g_ymo_calls.sword": "port:ypl_mot_elem",
@@ -62,9 +64,6 @@
   "g_gmotion_calls.se": "own", "g_gmotion_calls.se_at": "own"
  },
  "gates": {
-  "g_ymo_calls.blow": {"site": "0x4049b9", "in": "0x404740", "off": "0x54", "to": "0x4f34c0", "args": ["s0", "s1"]},
-  "g_ymo_calls.aim": {"site": "0x4048e1", "in": "0x404740", "off": "0x54", "to": "0x4f4e90", "args": ["eax"]},
-  "g_gmotobj_calls.aim_setup": {"site": "0x4048cd", "in": "0x404740", "off": "0x54", "to": "0x4f4ee0", "args": ["s0", "s1"]},
   "g_gmotobj_calls.tie_setup": {"site": "0x4047b9", "in": "0x404740", "off": "0x54", "to": "0x4f3140", "args": ["esi", "ecx"]},
   "g_gmotion_calls.fx_a": {"site": "0x404ea8", "in": "0x404de0", "off": "0x8", "to": "0x4e5790", "args": ["s0", "s1", "s2", "edx", "s3", "s4", "s5", "ecx"]},
   "g_gmotion_calls.fx_b": {"site": "0x404f20", "in": "0x404ec0", "off": "0x8", "to": "0x4e56e0", "args": ["s0", "s1", "edx", "ecx", "s2", "s3", "s4"]}

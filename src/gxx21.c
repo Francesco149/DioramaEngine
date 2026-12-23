@@ -16,8 +16,11 @@
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
-#ifndef DE_GAME_YSF                       /* Felghana so far: spr_point (motion) */
+#ifdef DE_GAME_YSF
+#define IMGTEX_RIBBON 29                  /* .data 0x593b0c */
+#else
 #define IMGTEX_RIBBON 28                  /* .data 0x5780d0 (g_imgtex[28]): the ribbon's texture */
+#endif
 #define DEV (g_rd->dev)
 
 /* .rdata 0x534100..0x534580: by the channel's motion id (+0x78) — 0 [8 × 8], 1 [8 × 8], 2 and 3 [8 × 8], 4 [8 × 4], 7
@@ -69,7 +72,6 @@ RETAIL_GLOBAL(0x534100, const uint32_t, g_xx21_pts, [XX21_PTS_N]) = {
 
 static void draw_cb(drawrec *r, uint32_t arg) { xx_ribbon_draw(r, (gxx *)(uintptr_t)arg); }
 gxx21_refs g_gxx21 = { g_xx21_pts, draw_cb };
-#endif
 gxx21_calls g_gxx21_calls = { ani_get };
 
 /* FUN_004040d0 / YSF_004051d0 (cdecl): the point (px, py) of the actor's sprite texture (its archive's header tex_w × tex_h) on screen —
@@ -108,7 +110,6 @@ uint8_t spr_point(float *out, const gplayer *a, float px, float py, float push)
     return 1;
 }
 
-#ifndef DE_GAME_YSF
 /* block b of the ribbon */
 static gxx21_strip *strip(const gxx_ribbon *s, uint32_t b) { return (gxx21_strip *)(void *)(s->block + 0x1f94u * b); }
 
@@ -151,7 +152,7 @@ static int aim_points(gxx *o, gxx_ribbon *s)
     return 0;
 }
 
-/* FUN_004abff0 (thiscall: GoXx sub 21; sub esp, 40h, 4 pushes): unfrozen on a whole sub-step — arg 0: the points
+/* FUN_004abff0 / YSF_004ee180 (thiscall: GoXx sub 21; sub esp, 40h, 4 pushes): unfrozen on a whole sub-step — arg 0: the points
  * (aim_points; the owner dead ends it here) —; each block's point on screen (0x4040d0, its sprite point, 0.25 toward the
  * eye: .rdata 0x5311b8 −0.25); the first time every vertex of each block takes it; on a whole sub-step (re-read) the 12
  * groups of 6 segments shift one back; segment 0 = the point (not bare: corners 0..3 at (−h, −h), (−h, +h), (+h, −h),
@@ -229,7 +230,7 @@ void xx_ribbon_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a7860 (cdecl: sub 21's record callback): stage 0 the image slot 28 (retail's inline compare-then-set), the
+/* FUN_004a7860 / YSF_004ee890 (cdecl: sub 21's record callback): stage 0 the image slot 28 (retail's inline compare-then-set), the
  * render mode 0x4C1, VB 5 (XYZRHW | DIFFUSE | TEX1, 0x4d9680); each block its nvert vertices ring-locked, copied, unlocked,
  * index buffer 2 (0x4d99c0: quads as triangle pairs) and DrawIndexedPrimitive(TRIANGLELIST, start, 0, nvert, 0, nvert / 2)
  * (a failed lock: nothing for the block) */
@@ -256,4 +257,3 @@ void xx_ribbon_draw(drawrec *r, gxx *o)
         IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, (UINT)nv, 0, (UINT)(nv / 2));
     }
 }
-#endif

@@ -346,9 +346,14 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   the members' types differ. Next: the ones named below as equal (open `gxx2.c`, `gxx21.c`), then 0x4e3810 (the items' update, 5.8 KB; `gxx.c` `xx_item_update` is its half).
 - **GoXx's subs have Ys VI's numbers up to 28** (the dispatcher 0x4f2c70; Ys VI's table `gdispatch.c` `s_xx_subs`): look a "none" up by its sub, not by the matcher (0x4e2b80 is `xx_drift_update`, not the puff's; the puff's is
   0x4edb80). 0x21 = `xx_aura_update` (29 there), 0x23 = the plunge (31). Felghana's own: 6 (0x4eb0e0, the marker), 0x1d .. 0x20, 0x22, 0x24, 0x25. `tools/port/sigdiff.py FVA:VIVA ..` prints what constants, offsets, globals and callees
-  only one of the two has: empty = the C is Ys VI's as it is (24 functions so, no divergence at the first build). Checked with it, still to open (Felghana's constants in brackets):
-  `xx_glow_update` 0x4ed170, `xx_glob_update` 0x4ef980, `xx_aura_update` 0x4f0ee0, `xx_ribbon_update` / `_draw` 0x4ee180 / 0x4ee890, 0x4f4d20 `bolt_push` equal; `xx_line_update` 0x4ef1d0 (`random_range(-0.15, 0.15)`, `(-0.2, 0.2)`);
-  `xx_ripples_update` 0x4efb70 (8 points a call at the player ± 12.5, `rand_ring` 0 .. 0.75, height + 0.3, mist 0x80ffffff, sizes ×4 the same); homing 0x4e61f0 / 0x4e7310 / 0x4e7840 and the pictures' draw 0x4ebb30 are not Ys VI's.
+  only one of the two has: empty = the C is Ys VI's as it is (24 functions so, no divergence at the first build). `sigdiff` equal still is no proof: read every call site's
+  *missing* moves too (0x4f5810 is Ys VI's `xx_aim_update` but for one copy: the mark does not follow its object; the shadow of leg-03, the first boss's lightning, named it).
+- **xx1 / xx2, third batch** (`ysf/xx3.c` = Felghana's own: marker 6, spring 18, mists 29 .. 32, the pictures' set-up; the rest opened in `gxx2.c`, `gxx21.c`, `gbolt.c`, `glocus.c`, `gmisc.c`, `gscr_xx.c`, `gxx.c`).
+  `gxx.h`'s fields from the DEF on now have Felghana's offsets. Its sub 30 (Ys VI) is 34, 31 is 35, 29 is 33. **Left**: the items' update 0x4e3810 (5.8 KB), homing 0x4e7840 (the maker: targets ranked by
+  distance, an inlined generator, 0x494 of the seventh boss) / 0x4e5920 / 0x4e61f0 / 0x4e7310 with 0x4f3050, the picture's draw 0x4ebb30 (5.4 KB), 36 0x4f1640, 37 0x4f21c0 (their set-ups are done), sparks 0x4e8c30 (gate
+  `g_ydmg_calls.burst`) / 0x4e8f20 (`g_glocus_calls.sparks`, near `spark_burst`), the destructor 0x4e2650 (calls 0x4ef5a0 `yxx_mirror_release`), the dispatcher 0x4f2c70, the projectile's update 0x4f7fd0.
+- **A GoXx sub no play has is proven by poking a live one** (`probe.py cast NAME leg-08 5100 F:VA=V ..`): leg-08's spring 0x302b1740 and light 0x302b19a0 live from before frame 3000 to its end; write the sub's fields
+  (+0x160 ..), the position, then the dword +0x10 = `sub << 16 | 0x13`. An owner = the player 0x300030e0, a channel = his + 0x8b0, a quad = the object's own +0x1f0. Thirteen subs in one play of 25 seconds, then `pb perturb` over it.
 - `g_imgtex` lies one image further on for the flare (38, Ys VI 37): `IMGTEX_FLARE` in `rgoxx.h`; the fan's puffs 29.
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than

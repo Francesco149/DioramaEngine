@@ -445,7 +445,7 @@ int32_t hurt_actor(ghit_src *a, gplayer *t, gcoll_hit *h)
             who->move_v[0] = xf32((long double)who->move_v[0] - bx);
             who->move_v[2] = xf32((long double)who->move_v[2] - bz);
         } else if (a->cls == 19 && a->sub == 11)
-            h->ang = xf32(C->aim(a));
+            h->ang = xf32(C->aim((const struct gxx *)(const void *)a));
         (*g_ydmg.hits)++;
     }
     const float kx = xf32(x87_fcos(h->ang) * knock);

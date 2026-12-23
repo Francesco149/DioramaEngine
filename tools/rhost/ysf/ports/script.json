@@ -10,6 +10,7 @@
   "yscript_run": {"va": "0x4b63c0", "args": ["s0"], "pops": 4, "no_shadow": "it opens windows (gdi_real), loads maps and music: the hybrid proves it", "call": "({ uint16_t cw; yscript_run((gscr *)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"}
  },
  "binds": {
+  "g_ysvm_calls.xx_shade": "port:xx_shade_setup", "g_ysvm_calls.xx_s26": "port:xx_mirror_setup", "g_ysvm_calls.xx_283": "port:xx_ripples_setup",
   "g_ysvm_calls.xx_298": "port:yxx_s37_setup",
   "g_ysvm_calls.xx_293": "port:yxx_s36_setup",
   "g_ysvm_calls.items3": "port:xx_items",
@@ -92,10 +93,7 @@
   "g_ysvm_calls.xx_climb": {"site": "0x4b7fe3", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ee970", "args": ["eax", "edx"]},
   "g_ysvm_calls.xx_wakes": {"site": "0x4b8024", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4eede0", "args": ["esi"]},
   "g_ysvm_calls.xx_s24": {"site": "0x4b8122", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ef170", "args": ["eax", "edx"]},
-  "g_ysvm_calls.xx_shade": {"site": "0x4b817a", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ef340", "args": ["esi", "s0"]},
-  "g_ysvm_calls.xx_s26": {"site": "0x4b81b9", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ef540", "args": ["eax"]},
-  "g_ysvm_calls.xx_flare": {"site": "0x4b8272", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ea5f0", "args": ["eax", "ecx"]},
-  "g_ysvm_calls.xx_283": {"site": "0x4b93e0", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4efb20", "args": ["eax", "ecx"]}
+  "g_ysvm_calls.xx_flare": {"site": "0x4b8272", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ea5f0", "args": ["eax", "ecx"]}
      },
  "calls": {
   "0x4b6b43": "a window's class (its vtable's first): gobj_cls reads the byte it returns",

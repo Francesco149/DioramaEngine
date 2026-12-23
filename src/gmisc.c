@@ -299,12 +299,13 @@ int32_t map_change_start(int32_t map, int32_t force)
     return 0;
 }
 
+#endif
 /* ================================================================ GoXx sub 31 */
 
 #define K256 0x1.45f306p+5                /* .rdata 0x52f8c0 (double)(float)(256 / 2π) */
 #define TWO_PI 0x1.921fb6p+2              /* .rdata 0x52c0a0 (double)(float)2π */
 
-/* FUN_004ad210 (thiscall): GoXx sub 31, the plunge attack's trail (+0x160 the player, 0x4a26a0). Unfrozen (0x577d07) on a
+/* FUN_004ad210 / YSF_004f12c0 (thiscall): GoXx sub 31 (35 there), the plunge attack's trail (+0x160 the player, 0x4a26a0). Unfrozen (0x577d07) on a
  * whole sub-step: the player on the ground — it dies; else one drifting particle (sub 0, 0x4a1390): image texture 373
  * (0x578634), mode 0x46C1, layer 9 under water (+0x46E) else 11, colour 0xFFFFFFFF, keys 5 / 14, alpha keys 0.5, 1, 0.5,
  * 0; the point half a unit out along the yaw (the 256-step table by ftol(yaw × 256/2π)) from the player, 0.85 lower
@@ -323,7 +324,11 @@ void xx_plunge_update(gxx *o)
     gxx_drift_spec sp;                                                /* [esp+0x1C], 0x6C bytes */
     memset(&sp, 0, sizeof sp);                                        /* 0x4ad290 _memset */
     const int32_t k = crt_ftol((long double)p->yaw * K256);           /* 0x4ad2e6 __ftol2_sse */
+#ifdef DE_GAME_YSF
+    sp.key = (uint32_t)(uintptr_t)g_imgtex[429];                     /* 0x59414c */
+#else
     sp.key = (uint32_t)(uintptr_t)g_imgtex[373];                     /* 0x578634 = 0x578060 + 4·373 */
+#endif
     sp.mode = 0x46c1u;
     sp.rgba = 0xffffffffu;
     sp.layer = p->under ? 9u : 11u;                                   /* 2·(under == 0) + 9 */
@@ -342,7 +347,11 @@ void xx_plunge_update(gxx *o)
         sp.k2 = 14.0f;                                                /* .rdata 0x532a40 */
         const float h = wf32(0.5 * (long double)q);
         sp.size[0] = h;
+#ifdef DE_GAME_YSF
+        sp.size[1] = wf32((long double)q * 5.0);
+#else
         sp.size[1] = q;
+#endif
         sp.size[2] = wf32((long double)q * 0.75);                     /* .rdata 0x52f928 */
         sp.size[3] = h;
         sp.alpha[0] = 0.5f;                                           /* .rdata 0x52c64c */
@@ -374,6 +383,7 @@ void xx_plunge_update(gxx *o)
         xx_drift_setup(x, &sp);                                       /* 0x4ad4ff → 0x4a1390 */
     }
 }
+#ifndef DE_GAME_YSF
 
 /* ================================================================ GoXx's destructor body */
 

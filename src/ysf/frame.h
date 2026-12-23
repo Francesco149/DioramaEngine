@@ -8,6 +8,7 @@
 #include "gfade.h"
 #include "rcursor.h"
 
+struct gxx;
 typedef struct yxx_spec {                 /* 0x4eaf80's: the marker of a quick-saved position */
     uint32_t pos[3], yaw, v90c, v910, act, v94c, v3a0, v3a4, v43c, v430, v184;
 } yxx_spec;
@@ -48,7 +49,7 @@ typedef struct yframe_calls {
     void (*step)(void);                                                            /* 0x41bb30 */
     void (*sweep)(void);                                                           /* 0x41bb70 */
     void (*ach)(int32_t id);                                                       /* 0x502900 (the stores' glue) */
-    void (*xx_mark)(void *x, const yxx_spec *s);                                   /* 0x4eaf80 */
+    void (*xx_mark)(struct gxx *x, const void *s);                                   /* 0x4eaf80 */
 } yframe_calls;
 extern yframe_calls g_yframe_calls;
 

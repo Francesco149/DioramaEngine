@@ -4,6 +4,7 @@
 #include "gobj.h"
 #include "gscr_flow.h"
 
+struct gxx;
 typedef struct ysvm_refs {
     const gobj_vt *vt_script, *vt_base;   /* .rdata 0x55d304, 0x55a91c */
     const uint8_t *paused, *run_on;       /* 0x59373b, 0x594761 */
@@ -66,10 +67,10 @@ typedef struct ysvm_calls {               /* the CRT, the unported callees */
     void (*xx_climb)(void *xx, const void *spec);                                  /* 0x4ee970 */
     void (*xx_wakes)(void *xx);                                                    /* 0x4eede0 */
     void (*xx_s24)(void *xx, const void *spec);                                    /* 0x4ef170 */
-    void (*xx_shade)(void *xx, const char *name);                                  /* 0x4ef340 */
-    void (*xx_s26)(void *xx);                                                      /* 0x4ef540 */
+    void (*xx_shade)(struct gxx *xx, const char *name);                                  /* 0x4ef340 */
+    int32_t (*xx_s26)(struct gxx *xx);                                                      /* 0x4ef540 */
     void (*xx_flare)(void *xx, const void *spec);                                  /* 0x4ea5f0 */
-    void (*xx_283)(void *xx, const void *spec);                                    /* 0x4efb20 */
+    uint32_t (*xx_283)(struct gxx *xx, const uint32_t *spec);                                    /* 0x4efb20 */
     void (*xx_293)(void *xx, const void *spec);                                    /* 0x4f15f0 */
     void (*xx_298)(void *xx, int32_t id, float x, float y, float z);               /* 0x4f2180 */
     void (*free_pl1)(void);                                                        /* 0x433e60 */

@@ -953,7 +953,15 @@ void xx_puffs(int32_t mode, uint32_t n, int32_t tex, int32_t rgba, int32_t step,
     }
 }
 
-/* FUN_004ae9d0: sub 10 (a blow) from genemy_e.h's 13-dword spec, counted ([10]) — the spec copied to +0x160, the point,
+#endif
+#ifdef DE_GAME_YSF
+void yxx_light_init(void *x, const void *rec);      /* YSF_004edf40 (ysf/effect.c) */
+#define xx_light_init yxx_light_init
+#define WADE_MOTION 0x10d
+#else
+#define WADE_MOTION 0x105
+#endif
+/* FUN_004ae9d0 / YSF_004f34c0: sub 10 (a blow) from genemy_e.h's 13-dword spec, counted ([10]) — the spec copied to +0x160, the point,
  * c / s = fcos / fsin(ang) (floats), n = i10 · i12 + 1, atk_add = f5, the owner's stats (+0xD4, 0x34) when there is one;
  * then the point + (i12 >> 1) × f3 along (c, s) (a float), y − 0.75, kept at +0x1AC. The owner (no NULL check) in motion
  * 0x10C: a light GoXx (sub 20, 0x4a1ec0) at the point from the static keys .data 0x568d60 — set only on the first call
@@ -971,19 +979,28 @@ void *xx_blow_setup(void *xx, const struct gee_xspec *spec)
     b->s = xf32(x87_fsin(b->ang));
     b->n = (uint32_t)b->i10 * (uint32_t)b->i12 + 1u;
     x->atk_add = xf32(b->f5);
+#ifdef DE_GAME_YSF
+    if (b->owner) memcpy((uint8_t *)x + 0xd4, (const uint8_t *)b->owner + 0xd4, 0x3c);
+#else
     if (b->owner) memcpy((uint8_t *)x + 0xd4, (const uint8_t *)b->owner + 0xd4, 0x34);
+#endif
     const float h = xf32(u2ld((uint32_t)b->i12 >> 1) * b->f3);         /* arg_0 */
     x->pos[0] = xf32((long double)b->c * h + x->pos[0]);
     x->pos[2] = xf32((long double)h * b->s + x->pos[2]);
     x->pos[1] = xf32((long double)x->pos[1] - 0.75);                   /* .rdata 0x52f928 */
     memcpy(b->at, x->pos, 12);
     const gplayer *own = spec->owner;
+#ifdef DE_GAME_YSF
+    if (own->spr.id != 0x10c) return (void *)own;
+    float v = 0.0f;                                                     /* (no sword levels here) */
+#else
     if (own->spr.id != 0x10c) return (void *)own;
     float v = 0.0f;                                                     /* arg_0 */
     const int32_t lv = g_ps_update.sword_lv[2];
     if (lv >= 2) v = 0.75f;                                             /* .rdata 0x52dd54 */
     if (lv >= 6) v = 1.5f;                                              /* .rdata 0x52c0b8 */
     if (lv >= 10) v = 5.0f;                                             /* .rdata 0x5312dc */
+#endif
     gxx *l = xx_alloc();
     if (!l) return 0;
     b->light = l;
@@ -1007,7 +1024,7 @@ void *xx_blow_setup(void *xx, const struct gee_xspec *spec)
     return (uint8_t *)l + 0x160;
 }
 
-/* FUN_004ae810: sub 12 (ripples where its owner wades) from its 1-dword spec, the owner, counted ([12]) — h 2.25, the
+/* FUN_004ae810 / YSF_004f3140: sub 12 (ripples where its owner wades) from its 1-dword spec, the owner, counted ([12]) — h 2.25, the
  * owner, frames 37, n 0, the owner's point (dwords). The owner in motion 0x105: h 10, frames 110, and a light GoXx (sub 20,
  * 0x4a1ec0) at the point from the static keys .data 0x568d10 — set only on the first call (guard 0x5b9058): a = b = (v,
  * 1 + v, v) with v 0 / 3 / 4 / 5 by the second sword's level (0x579cc8: ≥ 2 / 6 / 10), durations 25 and 40, light 0, no
@@ -1025,16 +1042,18 @@ void *xx_wade_setup(gxx *x, gplayer *const *owner)
     memcpy(x->pos, o->pos, 12);
     uint32_t z;
     memcpy(&z, &o->pos[2], 4);
-    if (w->owner->spr.id != 0x105) return (void *)(uintptr_t)z;
+    if (w->owner->spr.id != WADE_MOTION) return (void *)(uintptr_t)z;
     w->h = 10.0f;                                                       /* .rdata 0x52ec60 */
     w->frames = 0x6e;
     gxx *l = xx_alloc();
     if (!l) return 0;
     float v = 0.0f;                                                     /* arg_0 */
+#ifndef DE_GAME_YSF
     const int32_t lv = g_ps_update.sword_lv[1];
     if (lv >= 2) v = 3.0f;                                              /* .rdata 0x531298 */
     if (lv >= 6) v = 4.0f;                                              /* .rdata 0x52fbc8 */
     if (lv >= 10) v = 5.0f;                                             /* .rdata 0x5312dc */
+#endif
     w->light = l;
     if (!(*g_gxxnew.wade_guard & 1)) {
         *g_gxxnew.wade_guard |= 1;
@@ -1056,7 +1075,6 @@ void *xx_wade_setup(gxx *x, gplayer *const *owner)
     return (uint8_t *)l + 0x160;
 }
 
-#endif
 /* FUN_0041fad0 / YSF_0040ac60: the rotation turning `axis` toward to − from — d = to − from (each a float), c = d × axis (each a float),
  * both normalised (0x4039a0); the angle acos(axis · d) (__CIacos: crtm.h; the dot and angle floats), s / c its fsin / fcos
  * (FUN_0041f710 / FUN_0041f720 inlined, floats), t = 1 − c kept in st; about c: rows (x·x·t + c, y·x·t − z·s, y·s + z·x·t, 0), (y·x·t + z·s,

@@ -4,6 +4,14 @@
  * throw here (as gxxnew.c's). Blocks from g_sys.new_arr (rhost: retail's CRT new[]; its operator new 0x4f5c68 is a jmp to
  * the scalar one). D3DX math: the system DLL's (CLAUDE.md). */
 #include "gscr_xx.h"
+#ifdef DE_GAME_YSF
+#include "gactnew.h"
+#include "gmodel.h"
+#include "gres.h"
+#include "ranim.h"
+#include "sysapi.h"
+gscr_xx_refs g_gscr_xx;
+#endif
 #include "fild.h"
 #include <stdio.h>
 #include <string.h>
@@ -98,15 +106,14 @@ void *model_node(void *model, const char *name)
     return 0;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0048eda0 (thiscall on a GoMesh): its model's node named name (0x4e67d0) — its matrix (+0x40); NULL: none */
+/* FUN_0048eda0 (Felghana: inlined; thiscall on a GoMesh): its model's node named name (0x4e67d0) — its matrix (+0x40); NULL: none */
 void *mesh_node(void *mesh, const char *name)
 {
     uint8_t *n = model_node(((gxx_mesh *)mesh)->model, name);
     return n ? n + 0x40 : 0;
 }
 
-/* FUN_004a3810 (thiscall): sub 7 — the spec's 0x3C bytes; at the mesh's node (0x43eba0, 0x48eda0) its position the node's
+/* FUN_004a3810 / YSF_004eb340 (thiscall): sub 7 — the spec's 0x3C bytes; at the mesh's node (0x43eba0, 0x48eda0) its position the node's
  * matrix × at (D3DXVec3Transform); its quad (new[] 0x70) and channel (new 0x108, zeroed); a channel without a motion table
  * (always): its init from the actor's .aso (0x4042c0), its script state zeroed (+0xA0, 0x60 bytes), no stop mark, the motion
  * (0x402930), frame and archive set, its quad built (0x4025b0: skew 1, white, scale 1) */
@@ -132,7 +139,11 @@ void xx_sprite_setup(gxx *x, const gxx_sprite7 *s)
     if (c) memset(c, 0, 0x108);
     d->chan = c;
     if (c->tab) return;
+#ifdef DE_GAME_YSF
+    chan_init(c, d->aso);
+#else
     g_gscr_xx_calls.sp_chan(c, d->aso);
+#endif
     memset(&d->chan->mark, 0, 0x60);
     d->chan->stop = -1;
     chan_set(d->chan, d->mot);
@@ -140,6 +151,7 @@ void xx_sprite_setup(gxx *x, const gxx_sprite7 *s)
     d->chan->ani = d->ani;
     chan_quad(d->chan, d->verts, 1.0f, 0xffffffffu, 0, 0, 1.0f);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_00495730 (stdcall): the actor sid's sprite frozen at a mesh's node — a GoXx (0x4a12e0) set up as sub 7 (0x4a3810) from a
  * spec: the actor's position through the node's inverse (D3DXMatrixInverse, D3DXVec3Transform; no mesh / node: 0), its yaw,
@@ -241,15 +253,18 @@ void xx_s24_setup(gxx *x, const float *spec)
     d->yaw = xf32((long double)a + 0x1.921fb60000000p+1);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004a1ff0 (thiscall): sub 25, the floor shadow — its model "…10_yukakage.ymo" (.rdata 0x534a58; 0x4e7f80(15, 2)), scale
+/* FUN_004a1ff0 / YSF_004ef340 (thiscall): sub 25, the floor shadow — its model "…10_yukakage.ymo" (.rdata 0x534a58; 0x4e7f80(15, 2)), scale
  * 1, the mesh's name kept (strcpy); at the mesh (0x43eba0) its position */
 void xx_shade_setup(gxx *x, const char *mesh)
 {
     gxx_shade25 *d = (gxx_shade25 *)(void *)&x->u;
     x->sub = 25;
     g_fxnew.xx_live[25]++;
+#ifdef DE_GAME_YSF
+    const uint32_t mdl = (uint32_t)(uintptr_t)mdl_get("data\\map\\mapobj\\10_yukakage\\10_yukakage.ymo", 15, 2);
+#else
     const uint32_t mdl = g_gscr_xx_calls.s25_model("data\\map\\mapobj\\10_yukakage\\10_yukakage.ymo", 15, 2);
+#endif
     d->scale = 1.0f;
     d->model = mdl;
     strcpy(d->mesh, mesh);
@@ -257,7 +272,6 @@ void xx_shade_setup(gxx *x, const char *mesh)
     if (m) memcpy(x->pos, m->pos, 12);
 }
 
-#endif
 /* FUN_004a4070 / YSF_004ee970 (thiscall): sub 22, a climb — 44 bytes from the spec; rate 0.05 (qword 0x52fea0) / |b − a| (each a float;
  * 0x403940); the angle and the yaw from degrees (truncated, 0x446eb0) */
 void xx_climb_setup(gxx *x, const float *spec)
@@ -274,9 +288,8 @@ void xx_climb_setup(gxx *x, const float *spec)
     c->angle = xf32(ang_from_deg(crt_ftol(c->angle)));
     c->yaw = xf32(ang_from_deg(crt_ftol(c->yaw)));
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a7a30 (thiscall): sub 26, the mirror — its height −100 (.rdata 0x5315a0) until drawn; its render target (+0x160,
+/* FUN_004a7a30 / YSF_004ef540 (thiscall): sub 26, the mirror — its height −100 (.rdata 0x5315a0) until drawn; its render target (+0x160,
  * 0x4b9e00: 64 × 64, 2.5, 2.5, 0.01, 128); made: its texture → 0x5e6190; EAX the target's HRESULT */
 int32_t xx_mirror_setup(gxx *x)
 {
@@ -284,13 +297,16 @@ int32_t xx_mirror_setup(gxx *x)
     x->sub = 26;
     g_fxnew.xx_live[26]++;
     mr->h = -100.0f;
+#ifdef DE_GAME_YSF
+    const int32_t r = mirror_target(mr, 64, 64, 2.5f, 2.5f, 0x1.47ae14p-7f, 128.0f);
+#else
     const int32_t r = g_gscr_xx_calls.s26_target(&x->u, 64, 64, 2.5f, 2.5f, 0x1.47ae14p-7f, 128.0f);   /* .rdata 0x530cb8,
                                                                                                       * 0x52fe50, 0x52da70 */
+#endif
     if (r >= 0) *g_gscr_xx.mirror_tex = (uint32_t)(uintptr_t)mr->tex;
     return r;
 }
 
-#endif
 /* FUN_00497860 / YSF_004bde60 (cdecl): the newest live GoXx (pool 16, from the end) of sub 8 whose file is name (_stricmp); NULL: none */
 gxx *pic_find(const char *name)
 {

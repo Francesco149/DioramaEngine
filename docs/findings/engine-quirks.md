@@ -1054,3 +1054,9 @@ alike. `0x473730` (state 76): the time to the first rock is a macro's min(120, r
 
 `0x4d9170`: buy / leave get the rectangle (172, 3, 0, 318 + 32 i) and the *anchors* 80 and 32: x, y and the size moved by two arguments. The command box is state 0 of the window, which no shop opens on (a
 merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.
+
+## 110. Felghana: the mist before the eye keeps writing to its particle
+
+`0x4f0010` (GoXx sub 29) makes one particle on its first sub-step, sets its "made" byte before it knows whether the pool had room, and from then on writes the particle's place each sub-step without asking
+whether it lives: a full pool would be a write through NULL, a particle deleted first a write into a free (or another object's) slot. Both end at the same count, so play does not show it. Ported as it is.
+The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: the sprite stands a little to the right of where the actor stood.

@@ -1164,22 +1164,25 @@ void xx_scorch(uint32_t rgba, uint32_t frames, float radius, const float *at, ui
     g_gxx17_calls.floor(x, &s);
 #endif
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a2650: sub 30 (+0x12), counted ([30]); +0x160 / +0x164 the spec's third / fourth dwords; the frame (+0x20) and
+/* FUN_004a2650 / YSF_004f10a0 (sub 34 there): sub 30 (+0x12), counted ([30]); +0x160 / +0x164 the spec's third / fourth dwords; the frame (+0x20) and
  * +0x60 its two matrices */
 gxx *xx_sub30_setup(gxx *x, const void *const *spec)
 {
+#ifdef DE_GAME_YSF
+    x->sub = 34;
+    g_fxnew.xx_live[34] += 1;
+#else
     x->sub = 30;
     g_gxx17.xx_live[30] += 1;
+#endif
     memcpy(&x->u.raw[0], &spec[2], 4);
     memcpy(&x->u.raw[4], &spec[3], 4);
-    memcpy(frame(x), spec[0], 64);
+    memcpy((uint8_t *)x + 0x20, spec[0], 64);
     memcpy((uint8_t *)x + 0x60, spec[1], 64);
     return x;
 }
 
-#endif
 /* FUN_00420050 / YSF_0040aeb0: the y rotation by a (fcos / fsin of the float: 0x41f720 / 0x41f710, each kept a float) */
 void mat_rot_y(float *m, float a)
 {

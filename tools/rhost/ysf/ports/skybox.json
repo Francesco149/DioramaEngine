@@ -44,6 +44,7 @@
  },
  "init": ["{ extern volatile int rh_movie_lock; g_ysky.movie_lock = &rh_movie_lock; }"],
  "binds": {
+  "g_ysky_calls.pics_free": "port:yxx_pics_free",
   "g_ysky_calls.m2_a": "port:ym_tabs_reset",
   "g_ysky_calls.m2_b": "port:ym_equip_reset",
   "g_ysky_calls.m2_c": "port:ym_items_reset",
@@ -139,7 +140,6 @@
   "g_ysky_calls.PostMessageA": "iat:PostMessageA"
  },
  "gates": {
-  "g_ysky_calls.pics_free": {"site": "0x4c05bd", "in": "0x4bfd30", "off": "0x15c", "to": "0x4eb7e0", "args": []},
   "g_ysky_calls.achieve": {"site": "0x4bf719", "in": "0x4bf6e0", "off": "0x4", "to": "0x502900", "args": ["s0"]}
  },
  "dead_stack": {

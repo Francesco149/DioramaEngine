@@ -433,8 +433,7 @@ dies:
     o->flags &= ~0x80u;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004afa30 (cdecl; AL; a function static, an SEH frame for it): a ray from 10 above p (stored) down the static
+/* FUN_004afa30 / YSF_004f3d00 (cdecl; AL; a function static, an SEH frame for it): a ray from 10 above p (stored) down the static
  * (0, −10.25, 0) (0x5b9070, set on the first call: guard 0x5b907c bit 0) cast at the meshes' col_b (0x437970) */
 uint8_t aim_ground(const float *p)
 {
@@ -453,7 +452,7 @@ uint8_t aim_ground(const float *p)
     return ray_cast_b(&ray);
 }
 
-/* FUN_004ae7f0 (cdecl): the visits, then the distances, each a wrapping difference */
+/* FUN_004ae7f0 / YSF_004f6070 (cdecl): the visits, then the distances, each a wrapping difference */
 int aim_rank(const void *a, const void *b)
 {
     const gxx_aim_rec *x = a, *y = b;
@@ -462,6 +461,14 @@ int aim_rank(const void *a, const void *b)
     return (int32_t)((uint32_t)x->dist - (uint32_t)y->dist);
 }
 
+#ifdef DE_GAME_YSF
+#define AIM_STATS 0x3c
+#undef IMGTEX_BOLT
+#define IMGTEX_BOLT 27
+#include "gbolt.h"
+#else
+#define AIM_STATS 0x34
+#endif
 /* one candidate (0x4b0680's loops): (int)(100 × the squared distance to the point c) (the differences and the sum stored) */
 static int32_t aim_dist(const long double *c, const float *pos)
 {
@@ -495,7 +502,7 @@ static uint32_t aim_parts(gxx_aim_rec *rec, uint32_t cnt, const long double *c, 
     return cnt;
 }
 
-/* FUN_004b0680 (thiscall, retn 4: sub 11 from gmotobj.h's 13-dword spec; a /GS cookie, an SEH frame, __alloca_probe_16 of
+/* FUN_004b0680 / YSF_004f4ee0 (Felghana: a boss's bolt at a mark on the floor, no chain) (thiscall, retn 4: sub 11 from gmotobj.h's 13-dword spec; a /GS cookie, an SEH frame, __alloca_probe_16 of
  * 20 records; EAX unread): counted ([11]); its point, n = d3 (to 1..20, unsigned), delay d5, atk_add d1 (stored), the
  * owner's stats (+0xD4, 0x34) when there is one, fixed = d4 bit 0, element 2. Candidates about c = the point + 2 fcos(the
  * heading) in x AND z (quirk: no fsin) — unless d4, the live actors (state bit 0 clear, flags bit 7 and 3 / 4; hp ≥ 1,
@@ -517,11 +524,15 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
     memcpy(&a->n, &s->d3, 4);
     memcpy(&a->delay, &s->d5, 4);
     x->atk_add = fl(&s->d1);
-    if (s->owner) memcpy((uint8_t *)x + 0xd4, (const uint8_t *)s->owner + 0xd4, 0x34);
+    if (s->owner) memcpy((uint8_t *)x + 0xd4, (const uint8_t *)s->owner + 0xd4, AIM_STATS);
     a->fixed = (uint8_t)s->d4 & 1u;
     if (a->n > 20u) a->n = 20;
     else if (!a->n) a->n = 1;
+#ifndef DE_GAME_YSF
     hs->element = 2;
+#else
+    hs->element = 0;
+#endif
     long double c[3];                                                  /* st1..st3 (st0 100.0) */
     {
         float base[3];                                                 /* var_40 */
@@ -537,6 +548,26 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
     gxx_aim_rec rec[20];                                               /* the alloca'd 0x230 bytes */
     uint32_t cnt = 0;
     if (!s->d4) {
+#ifdef DE_GAME_YSF
+        /* one mark on the floor beside the player: `aim` a lane of five, x from the middle of the hall */
+        static const float lane[5] = { 0.0f, 3.0f, -3.0f, 6.0f, -6.0f };
+        gplayer *p = *g_glocus.player;
+        const int32_t k = aim_dist(c, p->pos);
+        const float z = p->pos[2];
+        rec[0].obj = p;
+        const float ox = random_range(-0.5f, 0.5f);
+        rec[0].pos[0] = xf32((long double)ox + lane[s->aim]);
+        const float oz = random_range(-0.25f, 0.25f);
+        rec[0].pos[2] = xf32((long double)oz + z);
+        rec[0].pos[1] = 0.1f;
+        memcpy(&rec[0].id, (const uint8_t *)p + 0x14, 4);
+        rec[0].visits = 0;
+        rec[0].dist = k;
+        cnt = 1;
+        const float zero[3] = { 0.0f, 0.0f, 0.0f }, one[3] = { 1.0f, 1.0f, 1.0f };
+        fx_spawn(111, rec[0].pos, zero, one, 0, 1, (const uint8_t *)p + 0xd4, 0.0f, 0.0f, 3, 0, -1);
+    }
+#else
         const gpool *ap = &g_gobj.pool[GP_ACTOR];
         const uint32_t na = ap->n;
         for (uint32_t i = 0; i < na; i++) {
@@ -568,6 +599,7 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
     cnt = aim_parts(rec, cnt, c, GP_BOSS5, 0x314, 9, 0);
     cnt = aim_parts(rec, cnt, c, GP_BOSS7, 0x358, 6, 0);
     cnt = aim_parts(rec, cnt, c, GP_BOSS8, 0x2178, 34, 0x2bc8);
+#endif
     if (!cnt) {
         a->n = 0;
         gxx_bolt_spec t;                                               /* var_84 */
@@ -595,7 +627,11 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
             const float r3 = xf32((long double)r3a - 0x1.99999ap-3);  /* qword 0x52feb8 (double)0.2f */
             t.b[1] = xf32((long double)r3 + t.b[1]);
             t.i2c = (int32_t)((crandom_next(g_crandom) >> 21) & 1u) + 1;   /* the draw inlined: (y >> 17) / 16 % 2 + 1 */
+#ifdef DE_GAME_YSF
+            xx_bolt_setup(b, &t);
+#else
             g_glocus_calls.bolt_ahead(b, &t);
+#endif
         }
         x->atk_add = -2.0f;                                            /* .rdata 0x532360 */
         a->fixed = 1;
@@ -643,6 +679,10 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
         t.b[1] = xf32((long double)t.a[1] + 1.0);                      /* qword 0x52c080 */
         t.b[2] = xf32((long double)t.a[2] + t.b[2]);
         t.f24 = 0x1.333334p-3f;                                        /* .rdata 0x531440 0.15f */
+#ifdef DE_GAME_YSF
+        t.w0 = 0.75f;
+        t.w1 = 0x1.333334p-3f;
+#else
         if (g_ps_update.sword_lv[2] < 4) {                             /* 0x579ccc; jl */
             t.w0 = 0.25f;                                              /* .rdata 0x52d66c */
             t.w1 = 0x1.99999ap-5f;                                     /* .rdata 0x5307f4 0.05f */
@@ -650,6 +690,7 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
             t.w0 = 0.5f;                                               /* .rdata 0x52c64c */
             t.w1 = 0x1.99999ap-4f;                                     /* .rdata 0x530fa0 0.1f */
         }
+#endif
         t.tex = (uint32_t)(uintptr_t)g_imgtex[IMGTEX_BOLT];
         t.f30 = 1.0f;
         t.segs = 25;
@@ -657,9 +698,12 @@ void xx_aim_setup(gxx *x, const gmo_aim_spec *s)
         t.i2c = 0;
         t.i34 = 7;
         t.b3c = 1;
+#ifdef DE_GAME_YSF
+        xx_bolt_setup(b, &t);
+#else
         g_glocus_calls.bolt_chain(b, &t);
+#endif
         gobj *bo = (gobj *)a->bolt[i];
         bo->hold = (int32_t)((uint32_t)bo->hold + 1u);
     }
 }
-#endif

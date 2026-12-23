@@ -8,6 +8,9 @@
  * retail's catch (the pool's free 0x403a60) cannot run. Read from the asm (show.py --raw); no corpus scenario casts the
  * Lightning (FRONT: Ericcil's gauge never full) — reviewed instruction by instruction, unrun. */
 #include "gbolt.h"
+#ifdef DE_GAME_YSF
+#include "ysf/xx2.h"
+#endif
 #include <string.h>
 #include "crandom.h"
 #include "crt.h"
@@ -39,8 +42,11 @@ static inline long double u2ld(uint32_t u)
     return v;
 }
 
-#ifndef DE_GAME_YSF
+#ifdef DE_GAME_YSF
+#define IMGTEX_BOLT 27                    /* .data 0x593b04 */
+#else
 #define IMGTEX_BOLT 26                    /* .data 0x5780c8: the bolts' */
+#endif
 #define DEV (g_rd->dev)
 
 static void draw_cb(drawrec *r, uint32_t arg) { xx_bolt_draw(r, (gxx *)(uintptr_t)arg); }
@@ -61,7 +67,6 @@ static gxx *xx_alloc(void)
     return o ? xx_new(o) : 0;
 }
 
-#endif
 /* FUN_004c6fd0 / YSF_0050a1a0 (cdecl; AL): the ray from `from` along the unit `dir` against the sphere (c, r) — v = c − from, t = dir · v,
  * L = |v|² (each stored), r² stored over r: behind (t < 0) and outside (L > r²): 0; the squared miss h = L − t² past r²: 0
  * (NaN goes on); else out (when given) = from + dir × k, k = t − √(r² − h) from outside (r² < L), s + t from inside (or NaN)
@@ -89,9 +94,8 @@ uint8_t ray_sphere(float *out, const float *from, const float *dir, const float 
     out[2] = xf32((long double)from[2] + q2);
     return 1;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004aec40 (thiscall: sub 11's fixed aim each whole sub-step of its 19): every live actor (the pool's list and count
+/* FUN_004aec40 / YSF_004f56b0 (thiscall: sub 11's fixed aim each whole sub-step of its 19): every live actor (the pool's list and count
  * taken once; flags 0x88 both set, hp ≥ 1 — NaN too) the ray from the point along the aim hits within its volume's radius
  * + 0.4 (0x4c6fd0), the hit point within 5 (squared < 25, ordered), not yet in its contact list (0x46ca80): hurt (0x46db80;
  * the record: that squared distance, the aim's angle, the two volumes) */
@@ -122,7 +126,7 @@ void aim_sweep(gxx *x)
     }
 }
 
-/* FUN_004af9b0 (thiscall, retn 4): the segment's drift (fcos, 0, fsin) × 0.01 of the angle; the angle turned ± (r × 0.9 +
+/* FUN_004af9b0 / YSF_004f3c70 (thiscall, retn 4): the segment's drift (fcos, 0, fsin) × 0.01 of the angle; the angle turned ± (r × 0.9 +
  * 0.45) */
 void bolt_drift(gxx *x, gxx_bolt_seg *g)
 {
@@ -135,7 +139,7 @@ void bolt_drift(gxx *x, gxx_bolt_seg *g)
     b->ang = xf32((long double)b->turn * k + b->ang);
 }
 
-/* FUN_004b0510 (thiscall, retn 8; EAX the block, unread): segments n − 1 .. 1 each the one before (32 bytes; its own
+/* FUN_004b0510 / YSF_004f4d20 (thiscall, retn 8; EAX the block, unread): segments n − 1 .. 1 each the one before (32 bytes; its own
  * width kept, through fld / fstp; retail unrolled by 4), segment 0 at p (dwords), drifting anew (0x4af9b0), shown, its
  * pass `dim` */
 void bolt_push(gxx *x, const float *p, uint8_t dim)
@@ -153,7 +157,7 @@ void bolt_push(gxx *x, const float *p, uint8_t dim)
     b->segs[0].dim = dim;
 }
 
-/* FUN_004afb30 (thiscall, retn 4: sub 13 from the 17-dword spec; a /GS cookie, an SEH frame, __alloca_probe_16; EAX
+/* FUN_004afb30 / YSF_004f3e00 (thiscall, retn 4: sub 13 from the 17-dword spec; a /GS cookie, an SEH frame, __alloca_probe_16; EAX
  * unread): counted ([13]); its point a; life i28, n = segs (2 at least), new[] n segments (32 · n, the multiply's overflow
  * 0xFFFFFFFF) zeroed, branches i2c, cool 3, their reach f30 and segments i34, kept b3c, the texture; segment 0 at a with
  * w0, segment n − 1 at b with w1; the drift's angle random × (float)2π (+ 0), its turn ±1 (the generator's bit 14). Then
@@ -249,7 +253,7 @@ void xx_bolt_setup(gxx *x, const gxx_bolt_spec *s)
         for (uint32_t i = 0; i < b->n; i++) b->segs[i].off = 1;
 }
 
-/* FUN_004b1350 (thiscall: GoXx sub 11; an SEH frame for its light's static, a /GS cookie): a delay counts down on whole
+/* FUN_004b1350 / YSF_004f5810 (Felghana: no hit test on the target: effect 110 at it, from the first boss) (thiscall: GoXx sub 11; an SEH frame for its light's static, a /GS cookie): a delay counts down on whole
  * unfrozen sub-steps first. Frozen: nothing. On a whole sub-step — the fixed aim: 0x4aec40 for its frames (then it dies,
  * no light this step either way); else, past the chain's end (the last record's hold run out; at cur 0 record 0's) its two
  * bolts are released (kept 0, life 12, unheld) and it dies; each record whose object is still there (id +0x14 the same, hp
@@ -303,7 +307,9 @@ void xx_aim_update(gxx *x)
                 seen++;
                 if (memcmp(o + 0x14, &r->id, 4)) { r->obj = 0; continue; }   /* (no hold count either) */
                 if (1.0f > *(const float *)(o + 0xd8)) { r->obj = 0; continue; }   /* fld1; fcomp: test ah, 41h; jne */
+#ifndef DE_GAME_YSF                       /* (the mark stays where it was made) */
                 memcpy(r->pos, o + 0x50, 12);
+#endif
                 if (cls_of(o) == 13) {                                   /* a GoMesh */
                     const uint8_t *m = *(const uint8_t *const *)(o + 0x1e0);
                     if (m)
@@ -347,10 +353,21 @@ void xx_aim_update(gxx *x)
             float d2 = xf32((long double)r->pos[2] - x->pos[2]);
             float D = xf32(((long double)d1 * d1 + (long double)d0 * d0) + (long double)d2 * d2);   /* var_24 */
             if (!(0x1.71eb86p-1f < D)) {                                 /* fcomp .rdata 0x534d4c 0.7225f: test ah, 1; jne */
+#ifdef DE_GAME_YSF
+                gobj *const boss = ((gobj *const *)g_gobj.pool[GP_BOSS1].live)[0];
+                if (r->obj && boss) {
+                    static const float k[8] = { 0x1.99999ap-1f, 0x1.ccccccp-1f, 1.0f, 0x1.1eb852p-2f, 0x1.28f5c2p-2f, 0x1.333334p-2f, 0.75f };   /* .rdata 0x55c1ec by the difficulty */
+                    const float z[3] = { 0.0f, 0.0f, 0.0f };
+                    float sc[3];
+                    sc[0] = sc[1] = sc[2] = xf32((long double)k[*g_yxx.difficulty] * 1.5);
+                    fx_spawn(110, x->pos, z, sc, 0, 1, (const uint8_t *)boss + 0xd4, 10.0f, 1.5f, 2, 0, -1);
+                }
+#else
                 if (r->obj) {
                     if (cls_of(r->obj) == 1) g_gbolt_calls.hit_actor((ghit_src *)x, r->obj, 1);   /* 0x4b17f8 */
                     else g_gbolt_calls.hit_object((ghit_src *)x, r->obj, 1);                      /* 0x4b1806 */
                 }
+#endif
                 a->recs[a->cur].visits = 5;
                 r = &a->recs[a->cur];
                 memcpy(x->pos, r->pos, 12);
@@ -380,9 +397,15 @@ void xx_aim_update(gxx *x)
     if (!*g_gxx.follow) return;
     if (!(*g_gbolt.light_guard & 1u)) {
         *g_gbolt.light_guard |= 1u;
+#ifdef DE_GAME_YSF
+        g_gbolt.light_rgba[0] = 0.0f;
+        g_gbolt.light_rgba[1] = 0x1.666666p-2f;                          /* 0.35f */
+        g_gbolt.light_rgba[2] = 0x1.b33334p-1f;                          /* 0.85f */
+#else
         g_gbolt.light_rgba[0] = 0.75f;                                   /* .rdata 0x52dd54 */
         g_gbolt.light_rgba[1] = 0.75f;
         g_gbolt.light_rgba[2] = 0.0f;
+#endif
         g_gbolt.light_rgba[3] = 0.0f;
     }
     rs_light_set(0, x->pos, g_gbolt.light_rgba, 1.0f, 1.0f);
@@ -398,7 +421,7 @@ static int32_t eye_key(const float *p, float *d)
     return crt_ftol((((long double)d[1] * d[1] + (long double)d[0] * d[0]) + (long double)d[2] * d[2]) * 10000.0L);   /* qword 0x531250 */
 }
 
-/* FUN_004b00e0 (thiscall: GoXx sub 13; an SEH frame, a /GS cookie): unfrozen — on a whole sub-step, unless kept, the life
+/* FUN_004b00e0 / YSF_004f44d0 (thiscall: GoXx sub 13; an SEH frame, a /GS cookie): unfrozen — on a whole sub-step, unless kept, the life
  * down (below 0: it dies, no draw); a branch due (kids, the cool out: kids − 1, cool 3) from segment k = rnd % s + n / 8
  * (s = 2n / 3 unsigned, rnd the generator's 15 bits, the remainder signed) when it is shown: a new bolt (none: nothing) from
  * it to (2 + 1.5 × rnd % s / s) × the reach out in x / z (0x449bb0) and + 0 up, kid_segs segments, life 20, widths 0.125 /
@@ -496,7 +519,7 @@ void xx_bolt_update(gxx *x)
     r->arg = (uint32_t)(uintptr_t)x;
 }
 
-/* FUN_004aed90 (cdecl: sub 13's record callback; a /GS cookie, __alloca_probe_16 of 96 · (n − 1) bytes; AL unread): the
+/* FUN_004aed90 / YSF_004f4910 (cdecl: sub 13's record callback; a /GS cookie, __alloca_probe_16 of 96 · (n − 1) bytes; AL unread): the
  * record's flag bit 0 the pass; the colour (pass: 0x7F7F7F, else 0xFFFFFF) | the alpha (life × 0x15000000 below 12, else
  * 0xFF000000); u = the scroll and + 1. Each segment i < n − 1 on the pass and shown: d = p[i] − p[i + 1], the side n = d ×
  * the view's forward (view_t row 3, 0x5da7a0), made unit by the table root (unless it is ≤ 0 or NaN: then × it); a quad —
@@ -588,4 +611,3 @@ void xx_bolt_draw(drawrec *r, gxx *x)
     rs_set_indices_2();
     IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, prims);
 }
-#endif

@@ -28,7 +28,7 @@ struct gxx;
 struct geffect;
 struct gee_xspec;
 typedef struct ymo_calls {                                  /* the object handlers' (gmotobj.c) callees, one site stands for all of a kind */
-    void (*blow)(struct gxx *x, const struct gee_xspec *s); /* 0x4049b9 -> 0x4f34c0 (xx_blow_setup) */
+    void *(*blow)(void *x, const struct gee_xspec *s); /* 0x4049b9 -> 0x4f34c0 (xx_blow_setup) */
     float (*aim)(const struct gxx *x);                      /* 0x4048e1 -> 0x4f4e90 (xx_aim) */
     uint8_t (*attach)(struct geffect *fx, const void *parent, const float *at, const float *rot, const float *scale, uint8_t attach);
                                                             /* 0x404d46 -> 0x4119f0 (fx_attach) */

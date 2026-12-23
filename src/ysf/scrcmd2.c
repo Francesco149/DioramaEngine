@@ -124,7 +124,7 @@ void ysa_held(int32_t sid, const char *mname, const char *node)
     s.s30 = F(float, a, 0x184);
     s.mesh = mname;
     s.node = node;
-    K.xx_held(x, &s);
+    K.xx_held(x, (const struct gxx_sprite7 *)(const void *)&s);
 }
 
 /* YSF_004bbbb0 (ESI sid; 21 dwords): a projectile of the actor's */

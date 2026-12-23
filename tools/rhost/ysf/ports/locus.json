@@ -22,12 +22,12 @@
  "binds": {
   "g_ylocus.vt_emotion": "0x55cfac",
   "g_glocus.paused": "0x59373b", "g_glocus.whole": "0x594761", "g_glocus.follow": "0x594760", "g_glocus.cb": "0x4b3b00",
-  "g_glocus.boss4_slots": "own", "g_glocus.ground_guard": "own", "g_glocus.ground_down": "own",
+  "g_glocus.boss4_slots": "own", "g_glocus.ground_guard": "0x606884", "g_glocus.ground_down": "0x606878",
   "g_glocus.player": "0x5945dc", "g_glocus.boosts": "0x5c5cfc",
   "g_glocus_calls.hit": "port:hit_test", "g_glocus_calls.bolt_ahead": "own", "g_glocus_calls.bolt_chain": "own",
   "g_items52": "0x5c8810", "g_map_z": "0x5c424c",
   "g_gxxnew.xx_seq": "0x60666c", "g_gxxnew.vt_xx": "0x5600ac", "g_gxxnew.uv_full": "0x590f28",
-  "g_gxxnew.blood": "0x57c7de", "g_gxxnew.floor_guard": "0x606894", "g_gxxnew.floor_down": "0x606888", "g_gxxnew.floor_tris": "0x4e9130", "g_gxxnew.light_guard": "own", "g_gxxnew.light_rec": "own", "g_gxxnew.flip_a": "own", "g_gxxnew.flip_b": "own", "g_gxxnew.sway_tex": "0x591770", "g_gxxnew.proj_head": "own", "g_gxxnew.zneg": "own", "g_gxxnew.wade_guard": "own", "g_gxxnew.wade_rec": "own",
+  "g_gxxnew.blood": "0x57c7de", "g_gxxnew.floor_guard": "0x606894", "g_gxxnew.floor_down": "0x606888", "g_gxxnew.floor_tris": "0x4e9130", "g_gxxnew.light_guard": "0x606870", "g_gxxnew.light_rec": "0x591828", "g_gxxnew.flip_a": "own", "g_gxxnew.flip_b": "own", "g_gxxnew.sway_tex": "0x591770", "g_gxxnew.proj_head": "own", "g_gxxnew.zneg": "own", "g_gxxnew.wade_guard": "0x606874", "g_gxxnew.wade_rec": "0x5917d8",
   "g_gemotion.paused": "0x59373b",
   "g_gemotion.whole": "0x594761",
   "g_gemotion.follow": "0x594760"

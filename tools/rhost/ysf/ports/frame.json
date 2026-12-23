@@ -19,6 +19,7 @@
   "yinput_slot": {"va": "0x40a9a0", "args": []}
  },
  "binds": {
+  "g_yframe_calls.xx_mark": "port:yxx_mark_setup",
   "g_yframe_calls.sweep": "port:objs_sweep",
   "g_yframe_calls.step": "port:ygstep_update",
   "g_gwndproc_calls.show": "iat:ShowWindow",
@@ -131,8 +132,7 @@
   "g_yframe.steam_run": "0x59276c"
  },
  "gates": {
-  "g_yframe_calls.ach": {"site": "0x408da2", "in": "0x408c70", "off": "0x158", "to": "0x502900", "args": ["s0"]},
-  "g_yframe_calls.xx_mark": {"site": "0x40913c", "in": "0x408c70", "off": "0x158", "to": "0x4eaf80", "args": ["s0", "edx"]}
+  "g_yframe_calls.ach": {"site": "0x408da2", "in": "0x408c70", "off": "0x158", "to": "0x502900", "args": ["s0"]}
  },
  "calls": {
   "0x408b3b": "a stream's stop, inside ysnd_pause(0) (0x5144d0's body, inlined)",
