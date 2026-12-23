@@ -1024,3 +1024,8 @@ follows. A `<narration:N>` tag's number is copied 4 bytes too long (`'>' - tag -
 ## 103. Felghana: the story's leaderboard list without Very Easy
 
 `0x4e0fae`: "Cancel" is placed by the count of the lines drawn, not by their numbers: over Nightmare's line, and it never lights (the row is 10, compared with 2 x 4).
+
+## 104. Felghana: a climbing runner's third probe goes sideways, and walls it never cast at
+
+State 48 (`0x454380`, kind 0x3b). Before a hop it looks for a ceiling with the ray (0, 0, h + 0.4): along z, not up (`0x4545e9`, `0x454c21`). At a wall it reads the normals of three rays
+in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x4549f9`): the others' normals are what an earlier ray of the call, or an earlier call, left in the slot.

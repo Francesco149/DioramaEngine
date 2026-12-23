@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53, not 39, 40, 42 .. 44, 48, 51; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -14,8 +14,15 @@ typedef struct yen_refs {
     const int32_t *guard_wait;            /* .rdata 0x55a22c by the difficulty: its calls between two guards */
     int32_t *shake_t;                     /* 0x5c428c the view shaken: calls, */
     float *shake;                         /* 0x5c4274 [3] by how much */
+    const uint32_t *equip;                /* 0x5c4324 the equipment's flags: bit 15, the states 43, 44 do not rise again */
+    const int32_t *half;                  /* 0x5c5738 (pstate.h) */
 } yen_refs;
 extern yen_refs g_yen;
+
+typedef struct yen_calls {                /* the unported callees */
+    void (*blood)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* 0x4ea160 (state 39) */
+} yen_calls;
+extern yen_calls g_yen_calls;
 
 typedef void yen_ai_fn(gplayer *a);
 void yenemy_update(gplayer *a, int32_t state);   /* the states' updates (YSF_ citations in enemy.c) */
@@ -33,6 +40,8 @@ void yen_rides(gplayer *a, uint8_t *fx);
 void yen_turn_away(gplayer *a, float ang);
 void yen_hop_up(gplayer *a, float v);
 void yen_egg(gplayer *a);                 /* state 25's bomb on its way down, at the end of the update */
+void yen_burst(gplayer *a);               /* state 42's death, */
+void yen_rise_before(gplayer *a, uint8_t veil), yen_rise_after(gplayer *a, uint8_t veil);   /* 43's, 44's (veil): what their updates do about yai_die */
 void yen_hop_back(gplayer *a, float range);   /* the states 18, 46: ready again, now and then a hop back from a player who moves within range */
 
 void yen_ai4(gplayer *a);                 /* YSF_0043d600 */
@@ -70,11 +79,18 @@ void yen_ai35(gplayer *a);                /* YSF_0044d660 */
 void yen_ai36(gplayer *a);                /* YSF_0044ddc0 */
 void yen_ai37(gplayer *a);                /* YSF_0044ed30 */
 void yen_ai38(gplayer *a);                /* YSF_0044f440 */
+void yen_ai39(gplayer *a);                /* YSF_0044f8a0 */
+void yen_ai40(gplayer *a);                /* YSF_0044fe40 */
 void yen_ai41(gplayer *a);                /* YSF_00450a30 */
+void yen_ai42(gplayer *a);                /* YSF_004510c0 */
+void yen_ai43(gplayer *a);                /* YSF_00451a50 */
+void yen_ai44(gplayer *a);                /* YSF_00452430 */
 void yen_ai45(gplayer *a);                /* YSF_00452f60 */
 void yen_ai46(gplayer *a);                /* YSF_004536b0 */
 void yen_ai47(gplayer *a);                /* YSF_00453db0 */
+void yen_ai48(gplayer *a);                /* YSF_00454380 */
 void yen_ai49(gplayer *a);                /* YSF_00455160 */
 void yen_ai50(gplayer *a);                /* YSF_00455690 */
+void yen_ai51(gplayer *a);                /* YSF_00455980 */
 void yen_ai52(gplayer *a);                /* YSF_00456060 */
 void yen_ai53(gplayer *a);                /* YSF_004564a0 */

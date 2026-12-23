@@ -26,6 +26,7 @@
 #include <string.h>
 
 yen_refs g_yen;
+yen_calls g_yen_calls;
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 
 /* ---- what the AIs share (retail has each inlined) ---- */
@@ -136,7 +137,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2 };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -175,12 +176,19 @@ static const yen_row s_rows[85] = {
     [36] = { YF_STD, yen_ai36 },          /* YSF_0044ec10 */
     [37] = { YF_CLAMPZ, yen_ai37 },       /* YSF_0044f2e0 */
     [38] = { YF_STD, yen_ai38 },          /* YSF_0044f780 */
+    [39] = { YF_STD, yen_ai39 },          /* YSF_0044fd20 */
+    [40] = { YF_STD, yen_ai40 },          /* YSF_00450910 */
     [41] = { YF_STD, yen_ai41 },          /* YSF_00450fa0 */
+    [42] = { YF_BURST, yen_ai42 },        /* YSF_00451610 */
+    [43] = { YF_RISE, yen_ai43 },         /* YSF_004521b0 */
+    [44] = { YF_RISE2, yen_ai44 },        /* YSF_00452c60 */
     [45] = { YF_STD, yen_ai45 },          /* YSF_00453590 */
     [46] = { YF_ZMIN, yen_ai46 },         /* YSF_00453c70 */
     [47] = { YF_YAW, yen_ai47 },          /* YSF_00454250 */
+    [48] = { YF_STD, yen_ai48 },          /* YSF_00455040 */
     [49] = { YF_STD, yen_ai49 },          /* YSF_00455570 */
     [50] = { YF_STD, yen_ai50 },          /* YSF_00455860 */
+    [51] = { YF_STD, yen_ai51 },          /* YSF_00455f40 */
     [52] = { YF_STD, yen_ai52 },          /* YSF_00456380 */
     [53] = { YF_STD, yen_ai53 },          /* YSF_00456520 */
 };
@@ -238,8 +246,12 @@ void yenemy_update(gplayer *a, int32_t state)
                 if (r->form == YF_NOSHADOW) a->flags16c |= 1u;
                 if (r->form == YF_FALL) fall(a);
                 else {
+                    const uint8_t rises = r->form == YF_RISE || r->form == YF_RISE2;
+                    if (rises) yen_rise_before(a, r->form == YF_RISE2);
                     yai_die(a);
                     mot_step(&a->spr, a);
+                    if (rises) yen_rise_after(a, r->form == YF_RISE2);
+                    else if (r->form == YF_BURST) yen_burst(a);
                 }
                 if (r->form == YF_CHILD && (a->touch & 0x1200u) && !a->ai.timer2) {      /* its shell breaks off */
                     a->ai.timer2 = 1;
