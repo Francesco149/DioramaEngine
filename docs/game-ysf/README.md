@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-27): where the next leg starts
+## Handover (2026-12-23, after leg-29): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -76,6 +76,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-25 | leg-24 | `S_4511`, `S_4512`, into `S_4513`, warp back; save **No.36** ("Within"): HP 221, gold 6995, Raval 13 |
 | leg-26 | leg-25 | `S_4513` (snipe farm on the way) → `S_4514` monument, Lv 29; save **No.37** ("Icebound Cave"): HP 227 |
 | **leg-27** | leg-26 | camp pages (accessory, monster book, manual), **Gildias beaten** (Lv 30), cave-in, cabin, warp home; save **No.38** (town road, map 36): HP 233, gold 9501, Raval 13 |
+| leg-28 | leg-27 | Gardner, **the town fight** (five M420), Mayor's Study, road to Valestein; save **No.39** ("Castle - Entrance", S_1004), Lv 31 |
+| **leg-29** | leg-28 | Castle Hall, East Corridors, S_5010 (**Battle Armor**, worn; 1500 G), S_5009's trap floor; save **No.40** ("Castle - East Wing", S_5011): Lv 31, HP 238, gold 12706, Raval 13 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -85,13 +87,24 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-28.** `ld R 37` = No.38 (page 5, row 5; `sv R 6` next). Walkthrough leg 11: warp state is town road `S_1000`:
-Gardner, the town fight, Mayor's Study, then `S_1004` → `S_5000`.. to Death Faleon (rec Lv 34, now 30; 1.2 k EXP to 31).
-Banded pieces (16-24 k) still out of reach (gold 9501).
-**Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.** `rd` uses whatever `build/rhost-ysf/rhost.exe` lies
-there: one older than the last merges replayed leg-26's inputs differently in pure retail (one RNG call at a fight frame,
-then everything), so `rd gate` passed and `corpus --check` failed. Same result on four builds made after the merges; cause
-not attributed (retail reading memory the binary's layout reaches is a guess).
+**Next: leg-30, Death Faleon.** `ld R 39` = No.40 (page 5, row 7). `ex R 1` → map 174, `U*60` + `adv` = the intro.
+Walkthrough leg 11's rest after him; unvisited upstairs: `S_5005`..`S_5007` (hub exit 0; **Topaz**, Alice's **Ivory Key**,
+needed for the organ), chest TAKARA_01 / Raval 500 unconfirmed. Lv 32 at exp 146514.
+**Death Faleon [RD, not beaten]**: actor kind 78 (M740), HP 2712 = `f32(ADDR+0xd8)`. First ~1800 cheap (search
+stretches: all of `1`/`2`/`3` + `C`, sword strings, moves; 2712→917 cost 126 HP), then homing / whirl attacks: best state
+reached ~450 left with 35 HP. Stretches that allow 24-45 HP a time kill you; arrivals need `--settle 30`+ or the hit lands
+right after. `rd fight --boss --magic`: ~200 dmg per 57 HP, and it applies a losing rollout too. Unattended search loop:
+~100 boss HP per 2-3 min, stalled at 1008 / 98 HP. Not tried: boost (`V`, gauge `f32(0x5c5d18)` of 30000), tempering
+Battle Armor at Adonis (Wing from No.40; Raval 13), Lv 33-34 first (rec 34). Likely the last two: go do them.
+**Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
+**Castle [RD leg-28, 29].** Town fight: M420 can be searched to death without damage; keep off the exit to the town
+road (rotated box: stay at `px - pz < 7.6`), its message costs a hit each time. `kl R 0xADDR..` (ysf.sh) kills M420 /
+M430 / M470 / M480 at no HP cost. S_5009: the floor is platforms over a fall into S_5010 (the way to Battle Armor:
+walk `rd go exit 1` and fall); to cross to the monument use `leg R X Z` on each `rd go R exit 1 --plan` waypoint. S_5010:
+spear traps (instant death if walked blindly; search with `hp` in `--avoid`), box001 (y 12) = Battle Armor.
+Camp Equip: armour row is `D D`; Battle Armor is two `R` past Plate Mail (an empty cell between).
+`nearest()` scans 8 pool slots only (`first()` 16); `pad()` toward a `first()` / `nearest()` is over the VM's token limit:
+put the actor's address in.
 **`S_4513` (156) [RD leg-26]** is a side-view shaft at z -16, floors stacked from y 0 to -74; exit 1 (map 157) at x 34,
 y -33. In from 155: kill the M530 / M370 with Ignis, climb by the eastern floor (y -70 → -64 → -57 → -48 → -40), end with one
 search `map == 157`. From 157 you arrive next to the exit. ~470 EXP a kill, ~18 foes, monument next door: the best farm so far.
@@ -105,8 +118,8 @@ idle in the fight. Kill: Lv 30, +16 k EXP. After it: walk down to (0, -3), Terra
 The way up to `S_4514` (legs 25-26): `S_4505` exit 3, jump north through the broken wall at (101.9, 32), `S_4508` →
 `S_4511` → `S_4512` → `S_4513`; `rd go exit N --plan` + `wps` work everywhere but broken walls and `S_4513`.
 Left behind: M870 (maps 134 / 135), chests of `S_4503`, `S_4004`, `S_4508` / `S_4511` / `S_4512` / `S_4513` (TAKARA_00 at
-(-52.6, -6), box001 at (4.8, -60)), `S_4502`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk, the smith's page
-(0x4dc550: no play opens it; the shop window's state 4 / 5).
+(-52.6, -6), box001 at (4.8, -60)), `S_4502`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk. The smith's page (0x4dc550: shop mode 4, state
+4 / 5) is not listed in `unrun.md`: measure before chasing it.
 
 **Climbing [RD leg-21].** `rd go` takes double jumps itself (rise 5.8, plain 2.95). Where foes kill on the way: `rd go R exit N
 --plan` prints the way as waypoints, `wps R LOSS x,z,y ..` (ysf.sh) searches each without damage (S_4004: 20 legs, 0 HP).
