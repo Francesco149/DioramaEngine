@@ -57,7 +57,7 @@ a read replaces it with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`
 
 ## Felghana (`ysf_NN.nacci`)
 
-> Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22.
+> Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22. Port: `src/ysf/ysave.c`.
 
 Exactly **0x1C28 bytes** = the game block `0x5c4118`; file offset + 0x5c4118 = the global. Cipher, CRC-32 and `random_bits(11, 21)` as
 Ys VI. Header 0xBC bytes; **CRC and seed swapped against Ys VI** (0x0C / 0x10). One version, one size.
