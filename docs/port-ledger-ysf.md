@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1658 game functions / 894,998 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (73.40% of bytes); + 0 library functions; 1656 with a row.
+**1666 game functions / 921,205 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (75.55% of bytes); + 0 library functions; 1664 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -690,6 +690,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x465220` | `state65_of_42E310_465220` | 282 | game | `enemy`: `yenemy_65` | src/ysf/enemy.c |
 | `0x465340` | `sub_465340` | 647 | game | `enemy`: `yen_ai66` | src/ysf/enemy.h, src/ysf/enemy5.c |
 | `0x4655d0` | `Update_4655D0` | 282 | game | `enemy`: `yenemy_66` | src/ysf/enemy.c |
+| `0x4656f0` | `sub_4656F0` | 5902 | game | `enemy`: `yen_ai67` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x466e00` | `Update_466E00` | 305 | game | `enemy`: `yenemy_67` | src/ysf/enemy.c |
+| `0x466f40` | `sub_466F40` | 8890 | game | `enemy`: `yen_ai68` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x469200` | `Update_469200` | 282 | game | `enemy`: `yenemy_68` | src/ysf/enemy.c |
+| `0x469320` | `sub_469320` | 472 | game | `enemy`: `yen_throws` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x469500` | `sub_469500` | 9781 | game | `enemy`: `yen_ai69` | src/ysf/enemy.h, src/ysf/enemy5.c |
+| `0x46bb40` | `state69_of_42E310_46BB40` | 521 | game | `enemy`: `yenemy_69` | src/ysf/enemy.c |
 | `0x46ee50` | `sub_46EE50` | 5826 | game | `enemy`: `yen_ai71` | src/ysf/enemy.h, src/ysf/enemy6.c |
 | `0x470540` | `state71_of_42E310_470540` | 412 | game | `enemy`: `yenemy_71` | src/ysf/enemy.c |
 | `0x4706e0` | `sub_4706E0` | 714 | game | `enemy`: `yen_ai72` | src/ysf/enemy.h, src/ysf/enemy6.c |
@@ -1145,6 +1152,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4ea390` | `xx_drip_4EA390` | 374 | game | `xx1`: `yxx_drip` | src/gxxnew.c, src/ysf/xx1.h |
 | `0x4ea510` | `xx_footprint_4EA510` | 219 | game | `xx1`: `xx_footprint` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
+| `0x4f2180` | `sub_4F2180` | 54 | game | `enemy`: `yxx_spout` | src/ysf/enemy.h, src/ysf/enemy5.c |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x4f2f60` | `mat_axis_angle_4F2F60` | 226 | game | `xx1`: `mat_axis_angle` | src/gxxnew.c |
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |

@@ -1,8 +1,10 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy5.c (65, 66), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy5.c (65 .. 69), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
+struct gxx;
+struct gxx_lightrec;
 typedef struct yen_refs {
     const uint8_t *frozen;                /* 0x59373a the enemies stand still */
     const int32_t *idle;                  /* 0x5c5614 all of them idle */
@@ -32,6 +34,10 @@ typedef struct yen_refs {
     int32_t *no_drops;                    /* 0x5c5bc8 */
     const float *part_reach;              /* .rdata 0x55a25c by the difficulty: the states 65, 66 */
     const int32_t *alive;                 /* 0x5c5618 the counted enemies alive */
+    float *tint4;                         /* 0x606a60 state 67's function statics: four colours, [12] the guard's bits; */
+    struct gxx_lightrec *tint_light;      /* 0x6065d0 its light (the colour of the first one for good) */
+    const int32_t *duel;                  /* 0x5c567c state 69's fight: 1, 2 */
+    float *sway;                          /* 0x5c4258 [2] beside the shake (state 68's motion 7) */
 } yen_refs;
 extern yen_refs g_yen;
 
@@ -81,6 +87,8 @@ void yen_circles(gplayer *a);
 void yen_keeps_off(gplayer *a, float dist, float *v);
 void yen_leaps_off(gplayer *a, float vx, float vz);
 void yen_wakes(gplayer *a, int32_t m);
+
+void yxx_spout(int32_t n, struct gxx *x, float px, float py, float pz);   /* YSF_004f2180 GoXx's sub 37 set up (enemy5.c) */
 
 typedef struct yen_trio {                 /* the states 60 .. 62: the three that live, their AIs */
     gai *x[3];
@@ -154,6 +162,10 @@ void yen_ai62(gplayer *a);                /* YSF_0045fdd0 */
 void yen_ai63(gplayer *a);                /* YSF_00461de0 */
 void yen_ai65(gplayer *a);                /* YSF_00464fa0 */
 void yen_ai66(gplayer *a);                /* YSF_00465340 */
+void yen_ai67(gplayer *a);                /* YSF_004656f0 */
+void yen_ai68(gplayer *a);                /* YSF_00466f40 */
+void yen_ai69(gplayer *a);                /* YSF_00469500 */
+void yen_throws(gplayer *a);              /* YSF_00469320 its shots as it vanishes */
 void yen_ai71(gplayer *a);                /* YSF_0046ee50 */
 void yen_ai72(gplayer *a);                /* YSF_004706e0 */
 void yen_ai73(gplayer *a);                /* YSF_00470b20 */

@@ -69,3 +69,4 @@
 4d8e10	:4@004d8fcc 4>f\S+ 	retail-ub	Felghana: as 4d2ac0: the state -2
 4e52e0	:4@004e(?:536b|569f) \S+>0 	retail-ub	Felghana: no id to drop (n 0): the id read from the word under its empty copy (as Ys VI 0x4a8460)
 4e5790	:4@004e57cb \S+>0 	retail-ub	Felghana: as 4e52e0
+466f40	005c5648:4@\S+ \S+>ffffffff	retail-ub	the difficulty -1 (0..2): indexes the .rdata tables 0x55c1e0 .. 0x55c1f8 before their start

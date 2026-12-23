@@ -138,7 +138,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL, YF_SHELL2, YF_PARTNER, YF_RAIN, YF_LANDS };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL, YF_SHELL2, YF_PARTNER, YF_RAIN, YF_LANDS, YF_ZMIN17, YF_DUEL };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -204,6 +204,9 @@ static const yen_row s_rows[85] = {
     [63] = { YF_SHELL, yen_ai63 },        /* YSF_00462750 */
     [65] = { YF_STD, yen_ai65 },          /* YSF_00465220 */
     [66] = { YF_STD, yen_ai66 },          /* YSF_004655d0 */
+    [67] = { YF_ZMIN17, yen_ai67 },       /* YSF_00466e00 */
+    [68] = { YF_STD, yen_ai68 },          /* YSF_00469200 */
+    [69] = { YF_DUEL, yen_ai69 },         /* YSF_0046bb40 */
     [71] = { YF_SHELL2, yen_ai71 },       /* YSF_00470540 */
     [72] = { YF_PARTNER, yen_ai72 },      /* YSF_004709b0 */
     [73] = { YF_STD, yen_ai73 },          /* YSF_00471a90 */
@@ -273,7 +276,7 @@ static uint8_t stays(const gplayer *a)
 void yenemy_update(gplayer *a, int32_t state)
 {
     const yen_row *r = &s_rows[state];
-    const uint8_t still = r->form == YF_SHELL ? !*g_yen.boss_on : r->form == YF_SHELL2 ? !*g_yen.boss_on && !a->ai.parent : r->form == YF_PARTNER && stays(a);
+    const uint8_t still = r->form == YF_SHELL || r->form == YF_DUEL ? !*g_yen.boss_on : r->form == YF_SHELL2 ? !*g_yen.boss_on && !a->ai.parent : r->form == YF_PARTNER && stays(a);
     if (still) {
         yactor_state1(a);
         return;
@@ -339,6 +342,21 @@ void yenemy_update(gplayer *a, int32_t state)
             if (56.925f > p->pos[2]) p->pos[2] = 56.925f;
             if (79.3f < a->pos[2]) a->pos[2] = 79.3f;
             if (a->pos[2] < 56.925f) a->pos[2] = 56.925f;
+        } else if (r->form == YF_DUEL && *g_yen.ring) {
+            gplayer *p = g_ydmg.players[0];
+            if (*g_yen.duel == 1) {
+                if (30.675f > p->pos[0]) p->pos[0] = 30.675f;
+                if (13.062f < p->pos[2]) p->pos[2] = 13.062f;
+                if (a->pos[0] < 30.675f) a->pos[0] = 30.675f;
+                if (a->pos[2] > 13.062f) a->pos[2] = 13.062f;
+            } else if (*g_yen.duel == 2) {
+                if (16.225f > p->pos[2]) p->pos[2] = 16.225f;
+                if (33.775f < p->pos[2]) p->pos[2] = 33.775f;
+                if (16.225f > a->pos[2]) a->pos[2] = 16.225f;
+                if (33.775f < a->pos[2]) a->pos[2] = 33.775f;
+            }
+        } else if (r->form == YF_ZMIN17) {
+            if (-17.0f > a->pos[2]) a->pos[2] = -17.0f;
         } else if (r->form == YF_LANDS) yen_lands(a);
         else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
     }
