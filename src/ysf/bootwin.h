@@ -4,7 +4,7 @@
 #include <windows.h>
 
 typedef struct ybootwin_refs {
-    void *sstp_addr;                      /* 0x593270 sockaddr_in's first 14 bytes: AF_INET, port 9801, "127.0.0.1" as text */
+    void *sstp_addr;                      /* 0x593270: a port (9801) and the host as text ("127.0.0.1"), no sockaddr */
     HANDLE (WINAPI *open_mutex)(DWORD access, BOOL inherit, LPCSTR name);          /* OpenMutexA */
     BOOL (WINAPI *close)(HANDLE h);                                                /* CloseHandle */
 } ybootwin_refs;
