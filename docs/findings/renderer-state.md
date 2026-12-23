@@ -1,7 +1,9 @@
 # Renderer: draw lists, buffers, the D3D state shadow (dx9)
 
 > **Status:** layout from data xrefs + the functions cited (read in the exe, 2026-10-14/15);
-> draw lists + buffers ported and verified (`src/drawlist.c`, `src/d3dbuf.c`); the state shadow,
+> **Checked 2026-12-23** against the disassembly: flush, sorts, buffers, shadow table, invalidate / defaults, shader loader, constants, camera,
+> model trees; open: the material's flag → shader choice, the mode id's bits past 4–5 / 20, the 241 `.vso` files.
+> Draw lists + buffers ported and verified (`src/drawlist.c`, `src/d3dbuf.c`); the state shadow,
 > the render-mode select and the device defaults ported (`src/rstate.c`, `src/rdevice.h`; hybrid
 > gate). Leads (ys6-decomp names) marked as such.
 
@@ -15,10 +17,10 @@ most 128, staged at `0x5e2930`, VB 2 + the quad index pattern); 3 a run of mesh 
 equal key0 (indices staged at `0x5dd780`, 682 slots — the triangle that fills the last slot is not
 counted and starts the next batch — through the dynamic IB). After layer 5: the scene's 10
 triangle lists (`0x5e6130`, VB 1, the second projection; list 9 with shader 17). After layer 12:
-stage 1 unbound, MSAA and anisotropic / mip filtering off, then the overlay quad into its own
-target, the fade quad (mode 0x1041) and the radial blur fan (mode 0x5041, ≤ 8 rings scaled about
+stage 1 unbound, MSAA off, anisotropic min / mag → linear, mip → point; if an overlay is pending the back buffer
+and its depth surface (`0x5e279c` / `0x5e27a0`) become the target again and the overlay quad is drawn onto them (mode 1); the fade quad (mode 0x1041) and the radial blur fan (mode 0x5041, ≤ 8 rings scaled about
 a centre; u, v by the power-of-two back buffer); the texture factor's alpha comes from the
-mantissa bits of strength + 1. Everything restored after; the flush clears `0x5e62a4..0x5e62ab`.
+mantissa bits of strength + 1. MSAA and the three filters restored after; the flush clears `0x5e62a4..0x5e62ab`.
 
 ## The mesh material `0x4e3e80` (`src/rmesh.c`)
 
@@ -90,7 +92,7 @@ Every D3D state set goes through a compare-then-set cache in `.data`:
 
 `0x4e2cd0` (after CreateDevice / Reset) invalidates the shadow: render states ← `0x7F7FFFFF`, TSS ←
 `0x7FFFFFFF`, VS / PS ← 0, streams ← `0x7FFFFFFF`, textures ← 0 (with `SetTexture(i, NULL)`);
-then `0x4e1220` writes the defaults unconditionally (30 render states, multisample = config
+then `0x4e1220` writes the defaults unconditionally (32 render states, multisample = config
 `+0x6d`, dither = back buffer R5G6B5; stage 0 modulate texture × diffuse, stages 1–3 disabled;
 samplers MIRROR-addressed, mip / min / mag / anisotropy from the TextureFilter row). Both run
 from `0x4d8800` (create) and `0x4d8560` (reset), each followed by `mode = -1`. `0x4e11f0` resets

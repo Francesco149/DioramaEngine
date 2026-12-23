@@ -107,7 +107,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `subst-lone-lead` | simplified | `0x447270` | src/strutil.c:181 | a lead byte last in the string makes retail | a text ending in a lone SJIS lead byte: not in the game's data |
 | c | `se-translator-ysf` | stub | `0x4089f0` | src/ysf/appmain.c:69 | no catch (...) around the port's frames, so nobody calls the translator: a crash ends the | Felghana: WinMain's catch (...): only after an access violation / hardware exception (a crash) |
 
-## Decisions (hand-maintained: `docs/port-debt-notes.md`, appended by the generator)
+## Decisions (checked 2026-12-23: tags, scenarios, files, addresses exist; hand-maintained: `docs/port-debt-notes.md`, appended by the generator)
 
 **The SEH rows (crt-seh-*) — does anything rely on SEH at run time? No.** Each `__try` / `__except` / `__finally` the
 port leaves out fires only on a fault or a throw that never happens on the product's platform: NT 5's critical-section
@@ -116,7 +116,7 @@ throwing element constructor (crt-seh-vec), an unhandled exception around `main`
 -thread: retail registers no `signal()` handler — no caller of the CRT's signal in functions_ida.tsv — so `_XcptFilter`
 passes every exception on, i.e. the same crash as no frame). The game's own C++ `try` / `catch` (RuntimeError in
 app_main 0x40aa50) is ported (2026-11-30, rterror.h RT_TRY: a real SEH frame, throws as retail's _CxxThrowException;
-scenarios error-bgmdef / -sstp / error-vorbisfile / error-cmdline). WinMain's catch (...) and the SE translator 0x4074a0
+scenarios error-bgmdef / error-bgmdef-sstp / error-vorbisfile / error-cmdline). WinMain's catch (...) and the SE translator 0x4074a0
 (se-translator rows) are what is left of the C++ EH.
 
 **Steam / Galaxy (platform-glue, platform-galaxy-eh): not worth porting now.** The product hides steam_api.dll /
