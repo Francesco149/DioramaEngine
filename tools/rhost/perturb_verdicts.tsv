@@ -40,3 +40,16 @@
 5284e0	005923e8:4@	const	Felghana: retail's own table of display formats changed; the port has its copy
 529570	:4@005296d9 	retail-ub	Felghana: a shader's length cut: the token stream ends nowhere
 *	zi_[a-z_]+ 	library	zlib on a broken stream
+407c70	005676f4:1@00407e40 20>0 	retail-ub	no separator between the names (never: a space or a double-byte one): the search for a NUL succeeds, the last name is read past the string's end
+41c330	00579c2c:4@	retail-ub	the difficulty (0..3) past its table
+49d960	:1@0049db90 	retail-ub	a string that ends in a lone backslash / lead byte: retail walks past its copy's end (0x49d9c7)
+4dae80	005e6298:4@	retail-ub	the light count (0..4) past the shader tables
+429c80	005c5478:4@\S+ 0>4f800000 	value-range	Felghana: HP of 2^32
+47bc80	005c5648:4@0047c45e 0>3 	retail-ub	Felghana: the difficulty (0..2) past the table 0x55a220
+50ce30	:4@0050ce75 	retail-ub	Felghana: the copied vector's begin past its end
+517db0	00605b30:4@	retail-ub	Felghana: the light count past the shader tables
+51cbd0	00605b30:4@	retail-ub	Felghana: the light count past the shader tables
+473600	:4@004740dc 	retail-ub	the boss's side (0 / 1) as 2: retail's store lands on the index itself, which it reads again
+4a8460	:4@004a84eb \S+>0 	retail-ub	no items asked for: retail links an unset local
+4c8ca0	:4@004c8cdf 	retail-ub	a std::string's capacity changed under its short buffer
+4e0720	0057db5[04]:4@	value-range	a glyph texture's size from 2^24 on: the int no longer fits a float

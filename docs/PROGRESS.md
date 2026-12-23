@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-23 — altered calls: the port against retail on states no play reaches (`rh_perturb.c`, `perturb.py`)
+
+- At a hook's entry in a running play: savestate, a few fields changed, retail's body, the same change, the port, every dword compared, all put back.
+  The play must end as the pure run. Ys VI: open blocks 2,578 → 1,668, 1,043 compared this way. Felghana: `pb perturb MODULE..`.
+- Port bugs: unsigned → x87 conversions exact where retail rounds (both games), two values kept in a register, `str_subst_apply` with no room.
+- **Mistake 1:** an attempt opened `common.ini` with flags ~0 (FILE_FLAG_DELETE_ON_CLOSE) and deleted the farm's shared Felghana copy: every Felghana run there
+  between 23:50 and 00:53 differs from `expected.json` for that reason. Only plain reads pass now; `perturb.py` lists the game directories around each batch.
+- **Mistake 2:** 5ec9985 took Felghana's `str_subst_apply` (cap 0 empties the string) for Ys VI's too, whose copy returns first (0x4472a2). Found by the
+  next Ys VI batch, put right the same night. No play passes 0.
+
 ## 2026-12-22 — Ys VI: basic blocks no run has executed, first part (`docs/findings/unrun-blocks.md`)
 
 - `tools/rhost/blocks.py`: control flow graph of every ported game function, never-run blocks classed by the edge in front of them. 5,033 → 4,676

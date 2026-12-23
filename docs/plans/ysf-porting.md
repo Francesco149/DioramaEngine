@@ -81,6 +81,7 @@ Your file only; nobody edits a shared list (`base.json` = what every module lean
 P check                   static: every row, gate, bind, table, citation against the disassembly. 0 errors before you build
 P build                   on the farm; errors come back digested
 P shadow AREA [--only SCENARIO_RE] retail runs, the port re-runs each call from the same state; every byte, register, D3D call compared
+P perturb AREA [--only SCENARIO_RE] [--k N]   the same calls on ALTERED states (a few fields the body reads, changed): branches no play takes
 P hybrid [--only SCENARIO_RE]      retail with EVERY ported function replaced; end state = the pure run of the same exe
 python3 tools/farm/farm.py build make -C tests run        host tests, when you touched shared C
 ```
@@ -88,6 +89,11 @@ python3 tools/farm/farm.py build make -C tests run        host tests, when you t
 **Done** = `P check` 0 errors · `P shadow AREA` 0 divergences over all of `tests/scenarios-ysf` and the shadowed run = pure · `P hybrid` SAME on all · every function the
 scenarios never called is named in the commit as *unexercised* (read twice, host test if pure) · Ys VI unchanged: every shared file you touched compiles to the same object without
 `DE_GAME_YSF` (`P same`). One commit per proven piece, `rhost: Felghana — <area>: …`, evidence line in the body. The ledger page regenerates in the hook.
+
+**`P perturb`** (`tools/rhost/README.md` §Perturbed calls): retail and the port on a play's state with one to a few dwords changed, the change reduced to
+the fewest that still differ. A `D` line is a lead, not a verdict: read who writes the field. A value the code can write = a port bug, fix it. One it cannot (an
+index past a table, a string with no end) = a line in `tools/rhost/perturb_verdicts.tsv`. The run must say *the play ends as the pure run*. If it says the
+farm's game files changed: stop, tell the orchestrator.
 
 ## 6. When it fails
 

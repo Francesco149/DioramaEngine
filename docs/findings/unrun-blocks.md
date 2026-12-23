@@ -4,8 +4,8 @@
 + ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
 `tools/rhost/blocks_verdicts.tsv`.
 
-**State: not finished.** 2,578 blocks (48 KB, 8 % of the blocks of the ported game functions) are `open`: neither run nor explained. No
-divergence was found in anything newly run.
+**State 2026-12-23: not finished.** 1,668 blocks (31 KB, 5 % of the blocks of the ported game functions) are `open`: neither run, compared nor explained
+(2,578 before the altered calls below). The table is the state of 2026-12-22; `blocks.py` prints today's.
 
 | class | before | after | meaning |
 |---|---|---|---|
@@ -71,8 +71,28 @@ By file: gmlist 144, ginifile 129, strutil 109, gobj 89, rfont 66, genemy_f 61, 
 `ginifile` / `strutil` / `gobj` are mostly parsers of the ini and containers: a list of odd ini files, or host tests, reach them cheaper
 than plays.
 
+## Altered calls (2026-12-23): `perturbed`, 1,043 blocks
+
+Retail and the port on a play's state with a few fields changed (`tools/rhost/README.md` §Perturbed calls; `perturb.py --run`, `--open`, `--show`, `--add`).
+**Compared, but on states no play reached**: a class of its own, never counted as run.
+
+- 13 plays that end as the pure run (state + D3D stream): galba-roa-hard, leg-07a, leg-12b, leg-15, leg-19, menus-mouse-catastrophe, nightmare-extras,
+  shop-mouse, ta-monkey-n17, time-attack, title-mouse, ini-dictionary, town-shop (field-combat too, with an older build).
+- **Without that proof:** `boss-rush` (stopped by hand at frame 100,243 of 102,075) and `nightmare-leg-17a` (died in `rs_flush`'s attempts at frame 1,000, cause
+  not looked for): their comparisons are counted (each is made on a state put back and checked by itself), their ends are not known.
+- 9 plays with all functions: 1,214 tried, 1.01 M attempts, 900 K compared (44 a second with four runs at once; 200-400 for a small function).
+- **Port bugs:** an unsigned dword went into x87 exactly, retail's `fild` + `fadd` 2^32 rounds at 24 bits (`src/fild.h`; swept through both games); the pacer's
+  quantum loop and the submesh alpha kept in a register (0x4dd060, 0x4e4baf); Felghana's `str_subst_apply` with no room (0x42cab0). None occurs in a play.
+- Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. **Open:** `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1: 289 dwords differ).
+- Not coverable: what reaches the host before it returns (start-up, windows, files written, threads, movies: ~40 functions), functions whose state no play enters.
+
+**Odd ini files** (one-time, 120 seeded `ys6_win.ini` on `quit-title`: long and empty names, open quotes, lone lead bytes, GUIDs; pure vs hybrid, the written ini too):
+33 blocks run for the first time. LF / CRLF files, 111: 109 end equal, 2 die in both (0x4d408f, a division by a zero from the ini). CR-only files, 9: one line
+to retail, a token past 1,024 bytes runs over the tokenizer's stack buffer (0x4c7ac9) and retail dies every time; the port cuts it and starts.
+
 ## Go on
 
+0. `perturb.py --open --run PLAY..` on plays that call the functions left (201 of them were called by none of the nine).
 1. `blocks.py --src gboss4.c` (…); find what sets the state; a play or one verdict line in `blocks_verdicts.tsv` (a line that fits no
    edge any more is reported).
 2. `blocks.py --run NAME --add`: coverage on the farm; `--add` keeps the hits in `$DIORAMA_EPHE/gaps/hitblocks.txt` (not in git; from zero:
