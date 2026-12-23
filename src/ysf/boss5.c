@@ -30,6 +30,7 @@
 #include "ysf/plstate.h"
 #include "ysf/scene.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -39,7 +40,7 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 static const float s_o[3] = { 0.0f, 0.0f, 0.0f }, s_i[3] = { 1.0f, 1.0f, 1.0f };
 
 static const char *const s_mdl[2] = { "data\\enemy\\boss5\\boss5.ymo", "data\\enemy\\boss5\\l\\boss5_l.ymo" };     /* .rdata 0x55c9bc */
-static const uint16_t s_se[22] = { 170, 171, 172, 173, 174, 176, 177, 178, 194, 180, 185, 186, 187, 188, 189, 177, 191, 192, 193, 194, 195, 196 };   /* 0x559e7c */
+YSF_TABLE(0x559e7c, const uint16_t, s_se, [22]) = { 170, 171, 172, 173, 174, 176, 177, 178, 194, 180, 185, 186, 187, 188, 189, 177, 191, 192, 193, 194, 195, 196 };   /* 0x559e7c */
 
 /* YSF_0049eaf0 */
 void *yboss5_new(void *p)

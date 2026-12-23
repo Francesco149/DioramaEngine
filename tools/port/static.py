@@ -452,7 +452,7 @@ def check(mods, every):
             if v.startswith("0x") and not 0x401000 <= int(v, 16) < 0x62b000:
                 err(f"{m.name}: bind {k}: {v} is outside Felghana's image")
         for s in m.sources:
-            txt = re.sub(r"\bRETAIL_(?:STATIC|GLOBAL)\w*\s*\(\s*0x[0-9a-fA-F]+", "", ysf_text(os.path.join(SRC, s + ".c")))
+            txt = re.sub(r"\b(?:RETAIL_(?:STATIC|GLOBAL)\w*|YSF_TABLE)\s*\(\s*0x[0-9a-fA-F]+", "", ysf_text(os.path.join(SRC, s + ".c")))
             for i, l in enumerate(txt.split("\n"), 1):
                 for x in re.findall(r"\b0x[0-9a-fA-F]{6,8}\b", l):
                     if 0x401000 <= int(x, 16) < 0x62b000 and int(x, 16) not in m.not_addresses:

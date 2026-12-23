@@ -9,6 +9,7 @@
 #include "rterror.h"
 #include "sysapi.h"
 #include "ysf/audio.h"
+#include "../retail_data.h"
 
 #define C g_yogg_calls
 yogg_refs g_yogg;
@@ -351,11 +352,11 @@ gm_eaxl *eaxl_new(void)
  * without one or with EAX 1.0 of the buffer (refused: E_FAIL); no EAX, no buffer: E_FAIL */
 int32_t eax_query(IDirectSoundBuffer *b, IDirectSound3DBuffer *b3d, yo_eaxsrc *x)
 {
-    static const GUID propset = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };   /* 0x553db8 */
+    YSF_TABLE(0x553db8, const GUID, propset, [1]) = { { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } } };
     if (!*g_geax.level) return E_FAIL_;
-    if (b3d && *g_geax.level != 0x100) return IDirectSound3DBuffer_QueryInterface(b3d, &propset, &x->props);
+    if (b3d && *g_geax.level != 0x100) return IDirectSound3DBuffer_QueryInterface(b3d, propset, &x->props);
     if (!b) return E_FAIL_;
-    return IDirectSoundBuffer_QueryInterface(b, &propset, &x->props) ? E_FAIL_ : 0;
+    return IDirectSoundBuffer_QueryInterface(b, propset, &x->props) ? E_FAIL_ : 0;
 }
 
 /* YSF_0052ac80 (ESI w; Ys VI 0x4ef110): a WAVE file of the archive read whole (new[]), the buffer's description cleared but for its format

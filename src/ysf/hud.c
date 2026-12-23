@@ -8,6 +8,7 @@
 #include "rmesh.h"
 #include "rsprite.h"
 #include "rstate.h"
+#include "../retail_data.h"
 
 yhud_refs g_yhud;
 yhud_calls g_yhud_calls;
@@ -62,9 +63,9 @@ static void digits(rtlvert1 *out, int32_t *n, float *q, int32_t v, double u, int
  * the second counter (4) */
 void yhud_main(const rhud *h, rtlvert1 *out, int32_t *n)
 {
-    static const float plate[4][4] = { { -0.5f, 423.5f, 60.0f, 57.0f }, { 0.0f, 0.46875f, 0.234375f, 0.22265625f },
+    YSF_TABLE(0x55b824, const float, plate, [4][4]) = { { -0.5f, 423.5f, 60.0f, 57.0f }, { 0.0f, 0.46875f, 0.234375f, 0.22265625f },
                                        { 51.5f, 453.5f, 144.0f, 17.0f }, { 0.0f, 0.6875f, 0.5625f, 0.06640625f } };
-    static const float label[4][4] = { { 114.5f, 471.5f, 12.0f, 8.0f }, { 0.8125f, 0.0f, 0.046875f, 0.03125f },
+    YSF_TABLE(0x55b864, const float, label, [4][4]) = { { 114.5f, 471.5f, 12.0f, 8.0f }, { 0.8125f, 0.0f, 0.046875f, 0.03125f },
                                        { 52.5f, 471.5f, 12.0f, 8.0f }, { 0.859375f, 0.0f, 0.046875f, 0.03125f } };
     static const float bar_y[4] = { 393.5f, 401.5f, 409.5f, 417.5f }, bar_v[4] = { 0.765625f, 0.796875f, 0.828125f, 0.859375f };
     float rect[4], uv[4];

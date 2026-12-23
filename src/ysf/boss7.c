@@ -27,6 +27,7 @@
 #include "ysf/gstats.h"
 #include "ysf/scene.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define G g_yboss
@@ -132,7 +133,7 @@ void yboss7_turn_hand(yboss7 *o, int32_t ahead, float k) { turn(o->hand_at, ahea
 /* ---- the set-up ---- */
 static const char *const s_mdl[6] = { "data\\enemy\\boss7\\boss7.ymo", "data\\enemy\\boss7\\boss7r.ymo", "data\\enemy\\boss7\\boss7l.ymo",
                                       "data\\enemy\\boss7\\l\\boss7_l.ymo", "data\\enemy\\boss7\\l\\boss7r_l.ymo", "data\\enemy\\boss7\\l\\boss7l_l.ymo" };   /* .rdata 0x55cbe8 */
-static const uint16_t s_se[28] = { 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 212, 213, 214, 215, 218, 219, 220, 221, 222, 223, 224, 210, 211,
+YSF_TABLE(0x559e44, const uint16_t, s_se, [28]) = { 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 212, 213, 214, 215, 218, 219, 220, 221, 222, 223, 224, 210, 211,
                                    216, 217, 225, 226, 227 };       /* 0x559e44 */
 
 /* 0x4a7e20 .. 0x4a7fca: a part's volumes */

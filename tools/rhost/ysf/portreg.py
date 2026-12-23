@@ -385,6 +385,10 @@ def rva_s(mods):
             out.append(f".globl _{name}\n.set _{name}, 0x{tab[va]:x}")
     for k, v in sorted(tab.items()):
         out.append(f".globl __rva_0x{k:x}\n.set __rva_0x{k:x}, 0x{v:x}")
+    own = set()   # YSF_TABLE(0x…, …): a table of Felghana's own, the VA is its own
+    for s in linked(mods):
+        own |= {int(x, 16) for x in re.findall(r"\bYSF_TABLE\s*\(\s*(0x[0-9a-f]+)\s*,", strip_c(open(os.path.join(SRC, s + ".c"), encoding="utf-8").read()))}
+    out += [f".globl __yva_0x{v:x}\n.set __yva_0x{v:x}, 0x{v:x}" for v in sorted(own)]
     return "\n".join(out) + "\n"
 
 

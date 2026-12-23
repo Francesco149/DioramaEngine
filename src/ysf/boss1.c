@@ -24,6 +24,7 @@
 #include "ysf/gstats.h"
 #include "ysf/plstate.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -31,10 +32,10 @@ static inline float xf32(long double x) { volatile float v = (float)x; return v;
 #define NPI2 (-0x1.921fb6p+0f)
 
 static const char *const s_mdl[3] = { "data\\enemy\\boss1\\boss1.ymo", "data\\enemy\\boss1\\l\\boss1_l.ymo", "data\\enemy\\boss1\\s\\boss1_s.ymo" };   /* .rdata 0x55c460 */
-static const uint16_t s_se[10] = { 292, 113, 116, 115, 117, 120, 118, 264, 114, 119 };   /* .rdata 0x55a194 */
+YSF_TABLE(0x55a194, const uint16_t, s_se, [10]) = { 292, 113, 116, 115, 117, 120, 118, 264, 114, 119 };   /* .rdata 0x55a194 */
 static const uint8_t s_nvol[6] = { 1, 5, 14, 14, 4, 4 };                /* a part's volumes, */
 static const uint8_t s_at[6] = { 3, 1, 15, 29, 35, 39 };                /* the volume its place and its hit are at, */
-static const int8_t s_chain[36] = { 0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 12, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37,
+YSF_TABLE(0x55c4a0, const int8_t, s_chain, [36]) = { 0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 12, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37,
                                     38, 39 };                          /* .rdata 0x55c4a0: the volumes its chain follows (0: the first), all six in turn */
 
 /* YSF_0047e4b0: the models, the stats (0; in a rush by the tries), the volumes, six parts (2 and 3 can not be hurt), the mirror, its sounds */
@@ -152,7 +153,7 @@ static void dying(yboss1 *o)
 /* YSF_0047ea90 (EDI) */
 void yboss1_think(yboss1 *o)
 {
-    static const float k_part[6][4] = { { 1.0f, 0.5f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f },
+    YSF_TABLE(0x55a1a8, const float, k_part, [6][4]) = { { 1.0f, 0.5f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f },
                                          { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.75f, 1.0f, 1.0f }, { 1.0f, 0.75f, 1.0f, 1.0f } };   /* .rdata 0x55a1a8: the parts' resistances in the fight */
     yboss *b = &o->b;
     if (!*G.whole) return;
@@ -245,8 +246,9 @@ static void drawn(float more, float more2, float by, float *speed, float *turn)
 static void act(yboss1 *o, int32_t f)
 {
     static const int32_t k_wait[3] = { 300, 150, 0 }, k_late[3] = { -20, -10, 0 };          /* .rdata 0x55a214, 0x55c4c4 by the difficulty */
-    static const float k_beam[3] = { 2.0f, 6.0f, 10.0f }, k_low[3] = { 0.7f, 0.85f, 1.0f },   /* 0x55c4d0, 0x55c4dc */
-                       k_high[3] = { 0.8f, 0.9f, 1.0f }, k_bolt[3] = { 5.0f, 10.0f, 15.0f };   /* 0x55c1ec, 0x55c4e8 */
+    YSF_TABLE(0x55c4dc, const float, k_low, [3]) = { 0.7f, 0.85f, 1.0f };
+    YSF_TABLE(0x55c1ec, const float, k_high, [3]) = { 0.8f, 0.9f, 1.0f };
+    static const float k_beam[3] = { 2.0f, 6.0f, 10.0f }, k_bolt[3] = { 5.0f, 10.0f, 15.0f };   /* 0x55c4d0, 0x55c4e8 */
     yboss *b = &o->b;
     const float *p = yboss_pos(b);
     const int32_t d = g_ps->difficulty;

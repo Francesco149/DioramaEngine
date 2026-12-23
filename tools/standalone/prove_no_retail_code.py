@@ -28,7 +28,9 @@ the C side (OpenSummoners' tools/standalone/prove_no_retail_code.py, adapted):
                 instruction: verdict OK, only data copied, every non-thunk code byte INT3, no retail .text window in
                 memory, nothing executable outside the code range; the thunks = the gate's hook set
 
-  nix develop --command python3 tools/standalone/prove_no_retail_code.py [--game-exe F] [--audit A ..] [--no-game]
+  nix develop --command python3 tools/standalone/prove_no_retail_code.py [--ed ysf] [--game-exe F] [--audit A ..] [--no-game]
+--ed ysf (or DE_ED=ysf): the second game — ysf_win_dx9.exe and build/rhost-ysf/diorama-standalone-felghana.exe (names above: Ys VI's). Its
+hook spec is `replace:*` = every row of tools/rhost/ysf/ports/*.json: check 1 looks for each row's name in the product.
 --no-game (CI, tools/ci/build_all.sh): only the checks that need no game file (1, and 4 with --audit); the others are
 skipped with a note. Without --no-game a missing game exe is a skip too (noted), unless --require-game.
 Exit 0 = every check that ran PASSES. One line per check (+ details on FAIL)."""
@@ -44,11 +46,23 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
-IDA = os.path.join(os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida")), "dx9")
-GAME = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
-PRODUCT = os.path.join(ROOT, "build", "rhost", "diorama-standalone.exe")
-RETAIL_SHA256 = "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef"   # docs/reference/vendor-exe.md
-RETAIL_LO, RETAIL_HI = 0x400000, 0x5ed000
+_eds = [b for a, b in zip(sys.argv, sys.argv[1:]) if a == "--ed"] + [a[5:] for a in sys.argv if a.startswith("--ed=")]
+ED = (_eds or [os.environ.get("DE_ED") or "dx9"])[-1]
+if ED not in ("dx9", "ysf"):
+    sys.exit(f"edition {ED}? (dx9 | ysf)")
+os.environ["DE_ED"] = ED   # rhost.py's standalone_hooks()
+IDA = os.path.join(os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida")), ED)
+RETAIL_LO = 0x400000
+if ED == "ysf":
+    GAME, EXE = os.path.join(EPHE, "game", "ysf"), "ysf_win_dx9.exe"
+    PRODUCT = os.path.join(ROOT, "build", "rhost-ysf", "diorama-standalone-felghana.exe")
+    RETAIL_SHA256 = "94e33171740a94896fffde4c20a9c6c3ea43de69aa7fdf0b69a69e2002f7d393"   # docs/reference/vendor-exe.md
+    RETAIL_HI = 0x62b000
+else:
+    GAME, EXE = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game"), "ys6_win_dx9.exe"
+    PRODUCT = os.path.join(ROOT, "build", "rhost", "diorama-standalone.exe")
+    RETAIL_SHA256 = "8f759b0238796d5eb978c2dd347b711ea9ac4087bde9e67732a01445e116b7ef"   # docs/reference/vendor-exe.md
+    RETAIL_HI = 0x5ed000
 SCN_CODE, SCN_EXEC, SCN_UNINIT = 0x20, 0x20000000, 0x80
 WIN = 16
 MAXRUN = 128
@@ -138,6 +152,15 @@ def standalone_spec():
     return rhost.standalone_hooks()
 
 
+def spec_names():
+    """the names the spec stands for: Felghana's `*` = every row of its registry"""
+    if ED == "ysf":
+        standalone_spec()
+        import rhost   # noqa: E402
+        return sorted(rhost.ysf_rows())
+    return standalone_spec()
+
+
 # ------------------------------------------------------------------ 1. the product exe
 def check_product(path):
     if not os.path.exists(path):
@@ -158,17 +181,22 @@ def check_product(path):
     check(f"product: retail's range {RETAIL_LO:08x}..{RETAIL_HI:08x} is our uninitialized .bss hole (no file bytes, not "
           "executable): the exe brings nothing there; the user's data sections are copied in at run time", ok,
           "; ".join(f"{s['name']} {s['va']:08x}+{s['vs']:x} raw {s['rs']} ch {s['ch']:08x}" for s in over))
-    m = re.search(rb'(replace:[A-Za-z0-9_@]+(?:,replace:[A-Za-z0-9_@]+)*)\0', img["data"])
+    m = re.search(rb'(replace:[A-Za-z0-9_@*]+(?:,replace:[A-Za-z0-9_@*]+)*)\0', img["data"])
     spec = m.group(1).decode().split(",") if m else []
     want = ["replace:" + h for h in standalone_spec()]
     check(f"product: the built-in hook spec is the gate's ({len(spec)} hooks = rhost.py standalone_hooks() {len(want)})",
           spec == want, "rebuild (tools/rhost/build.sh) after a hook-set change" if spec != want else "")
+    if ED == "ysf":
+        names = spec_names()
+        no = [n for n in names if b"\0" + n.encode() + b"\0" not in img["data"]]
+        check(f"product: `*` = the registry: each of its {len(names)} rows is in the product", names and not no, f"absent: {no[:12]}")
     bsh = open(os.path.join(ROOT, "tools", "rhost", "build.sh")).read()
     rmap = open(os.path.join(ROOT, "tools", "rhost", "retail_map.h")).read()
     full_copy = re.search(r"#ifndef RH_PRODUCT\s*\n\s*else \{\s*/\* pure / hybrid: the whole image", rmap)
     forced = re.search(r"#ifdef RH_PRODUCT\s*\n\s*data_only = 1;", rmap)
     check("product: no path that maps retail code — build.sh compiles every host object -DRH_PRODUCT; under it retail_map.h "
-          "forces data_only and compiles the full-image copy out", bool(full_copy and forced and "-DRH_PRODUCT -c" in bsh))
+          "forces data_only and compiles the full-image copy out", bool(full_copy and forced and (re.search(r'\$CC "\$\{HFLAGS\[@\]\}" -DRH_PRODUCT\n', bsh) if ED == "ysf"
+                                                                                else "-DRH_PRODUCT -c" in bsh)))
     return img
 
 
@@ -176,9 +204,9 @@ def check_product(path):
 def check_image(exe, funcs):
     text = [s for s in exe["secs"] if is_code(s)]
     copied = [s for s in exe["secs"] if not is_code(s)]
-    info(f"ys6_win_dx9.exe: copied {', '.join(s['name'] for s in copied)} (+ headers); never copied: "
+    info(f"{EXE}: copied {', '.join(s['name'] for s in copied)} (+ headers); never copied: "
          f"{', '.join(s['name'] for s in text)}")
-    check("image: every copied section of ys6_win_dx9.exe is non-executable data", all(not is_code(s) for s in copied))
+    check(f"image: every copied section of {EXE} is non-executable data", all(not is_code(s) for s in copied))
     if funcs is None:
         skip(f"image: IDA functions not found ({IDA}): the function-in-a-copied-section test (python3 tools/ida/ida.py fetch)")
     else:
@@ -239,6 +267,11 @@ def texty(w):
     if p >= WIN - 3 and sum(1 for c in w if 0x41 <= c <= 0x5a or 0x61 <= c <= 0x7a) >= 4:
         return True
     return p == len(w) and sum(1 for c in w if c) >= WIN // 2
+
+
+def fivesbits():
+    """gdtoa's fivesbits[] (mingw's strtod, libmingwex): the bit lengths of 5^n, n = 0..: [0, 3, 5, 7, 10, ..] as int32"""
+    return b"".join(struct.pack("<i", (5 ** n).bit_length() if n else 0) for n in range(23))
 
 
 def check_bytes(exe, funcs, paths, spans_out=None):
@@ -308,6 +341,11 @@ def check_bytes(exe, funcs, paths, spans_out=None):
                 while o - k > 0 and t[1] - k > 0 and raw[o - k - 1] == rs[t[1] - k - 1]:
                     k += 1
                 sp = (s["va"] + o - k, t[0], secs[t[0]]["va"] + t[1] - k, n + k)
+                at = raw.find(fivesbits())   # a table of the toolchain's own library, computed here: Felghana's achievement ids 35, 38, 40, 42 lie beside each other too
+                if at >= 0 and s["va"] + at <= sp[0] and sp[0] + sp[3] <= s["va"] + at + 92:
+                    info(f"  {sp[3]} B at ours {sp[0]:08x} = retail {sp[2]:08x}: inside gdtoa's fivesbits[] (the bit lengths of 5^n, computed here): not retail's")
+                    o += n
+                    continue
                 # code: retail's side is .text and either IDA has a function there or ours is executable too (code
                 # against code: IDA's function list has gaps, e.g. 0x4c20c5); else data (a switch table in .text)
                 (code if t[0] == ".text" and (is_code(s) or code_bytes(sp[2], sp[3])) else data).append(sp)
@@ -378,7 +416,7 @@ def check_audit(path, funcs):
     check("audit: nothing executable outside the code range", kv.get("exec_outside_code_range") == ["0"])
     info("audit: dep " + " ".join(kv.get("dep", [])) + "; exe " + " ".join(kv.get("exe", [])[:1]))
     names = {n for _, n in thunks}
-    want = set(standalone_spec())
+    want = set(spec_names())
     missing = sorted(want - names)
     # a template's copies share one name (one row each): names are compared, not counts
     check(f"audit: the thunks are the gate's hook set ({len(names)} names / {len(thunks)} thunks; spec {len(want)})",
@@ -392,7 +430,8 @@ def check_audit(path, funcs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--game-exe", default=os.path.join(GAME, "ys6_win_dx9.exe"), help="the user's ys6_win_dx9.exe")
+    ap.add_argument("--game-exe", default=os.path.join(GAME, EXE), help="the user's exe")
+    ap.add_argument("--ed", choices=("dx9", "ysf"), default=ED, help="the game (default $DE_ED, else dx9: Ys VI)")
     ap.add_argument("--product", default=PRODUCT)
     ap.add_argument("--binaries", nargs="*", help="exes for the bytes check (default: the product)")
     ap.add_argument("--audit", action="append", default=[], help="a run's standalone_audit.txt (repeatable)")
@@ -403,10 +442,10 @@ def main():
     check_product(a.product)
     funcs = ida_functions()
     if a.no_game:
-        skip("image / bytes: --no-game (they need the user's ys6_win_dx9.exe; run without --no-game where the game is)")
+        skip(f"image / bytes: --no-game (they need the user's {EXE}; run without --no-game where the game is)")
     elif not os.path.exists(a.game_exe):
         (check if a.require_game else lambda n, ok, d="": skip(n))(
-            f"image / bytes: the game exe {a.game_exe} is absent ($DIORAMA_GAME): checks skipped", False)
+            f"image / bytes: the game exe {a.game_exe} is absent: checks skipped", False)
     else:
         import hashlib
         h = hashlib.sha256(open(a.game_exe, "rb").read()).hexdigest()

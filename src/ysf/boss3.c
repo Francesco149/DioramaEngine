@@ -25,6 +25,7 @@
 #include "ysf/gstats.h"
 #include "ysf/scene.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -34,7 +35,7 @@ static const float s_o[3] = { 0.0f, 0.0f, 0.0f }, s_i[3] = { 1.0f, 1.0f, 1.0f };
 
 static const char *const s_mdl[4] = { "data\\enemy\\boss3\\boss3.ymo", "data\\enemy\\boss3\\boss3s.ymo", "data\\enemy\\boss3\\l\\boss3_l.ymo",
                                       "data\\enemy\\boss3\\l\\boss3s_l.ymo" };                                    /* .rdata 0x55c6d0 */
-static const uint16_t s_se[26] = { 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 86, 140, 141, 142, 143, 144, 145, 146, 147, 148, 449,
+YSF_TABLE(0x55a138, const uint16_t, s_se, [26]) = { 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 86, 140, 141, 142, 143, 144, 145, 146, 147, 148, 449,
                                    150, 151, 152 };                                                              /* 0x55a138 */
 
 /* YSF_00487160, YSF_004871c0: the members' constructor and destructor (o + 0x160): two controllers */
@@ -109,7 +110,7 @@ static void volumes(yboss3 *o)
 static void part(yboss3 *o, int32_t i)
 {
     static const uint8_t k_n[6] = { 51, 4, 4, 5, 2, 8 };
-    static const float k_res[6][4] = { { 0.5f, 0.5f, 0.5f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.8f, 0.75f },
+    YSF_TABLE(0x55a0d8, const float, k_res, [6][4]) = { { 0.5f, 0.5f, 0.5f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.75f, 0.8f, 0.8f, 0.75f },
                                        { 0.0f, 0.2f, 0.4f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } };                  /* .rdata 0x55a0d8 */
     static const float k_rush[4] = { -1.75f, -1.7f, -1.7f, -1.75f };
     o->part_n[i] = k_n[i] - 1;

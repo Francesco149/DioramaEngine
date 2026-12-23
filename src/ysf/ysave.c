@@ -35,6 +35,7 @@
 #include "ysf/plstate.h"
 #include "ysf/scene.h"
 #include "ysf/skybox.h"
+#include "../retail_data.h"
 
 ysave_refs g_ysave;
 ysave_calls g_ysave_calls;
@@ -270,8 +271,8 @@ int32_t ysv_load(const char *name)
     if (w) w = dialog_new(w);
     if (w) {
         const float at[2] = { 320.0f, 236.0f };
-        dialog_setup(w, at, *g_ygl.lang == 1 ? "Data is corrupt."
-                            : "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x88\xd9\x8f\xed\x82\xc5\x82\xb7", 0);
+        YSF_TABLE(0x55adb8, const char, jp_corrupt, [17]) = "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x88\xd9\x8f\xed\x82\xc5\x82\xb7";
+        dialog_setup(w, at, *g_ygl.lang == 1 ? "Data is corrupt." : jp_corrupt, 0);
         dialog_add(w, "OK", (uint32_t)(uintptr_t)g_ygl.ok_fn);
         dialog_layout(w);
         if (w->input != 1) {
@@ -288,10 +289,10 @@ int32_t ysv_load(const char *name)
  * status first: 1 good, 0 no file, else the error, its text at +0x4c. A cloud's copy: the whole file read (the buffer leaks), its header taken */
 int32_t ysv_info(const char *name, uint8_t *out)
 {
-    static const char jp_none[] = "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42";   /* 0x55ade4 */
-    static const char jp_bad[] = "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x94\x6a\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae10 */
-    static const char jp_data[] = "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x94\x6a\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae58 */
-    static const char jp_ver[] = "\x83\x6f\x81\x5b\x83\x57\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae40 */
+    YSF_TABLE(0x55ade4, const char, jp_none, [23]) = "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42";   /* 0x55ade4 */
+    YSF_TABLE(0x55ae10, const char, jp_bad, [27]) = "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x94\x6a\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae10 */
+    YSF_TABLE(0x55ae58, const char, jp_data, [25]) = "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x94\x6a\x91\xb9\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae58 */
+    YSF_TABLE(0x55ae40, const char, jp_ver, [23]) = "\x83\x6f\x81\x5b\x83\x57\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\x81\x42";   /* 0x55ae40 */
     const int en = *g_ygl.lang == 1;
     char *text = (char *)out + 0x4c;
     uint8_t hdr[YSV_HDR];

@@ -26,6 +26,7 @@
 #include "ysf/gstats.h"
 #include "ysf/plstate.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -248,7 +249,7 @@ static const gcoll *volume(const yboss4 *o, int32_t i) { return i ? &o->vols[i -
 static void parts(yboss4 *o)
 {
     static const uint8_t k_at[9] = { 1, 7, 10, 17, 24, 27, 42, 45, 54 };   /* .rdata 0x55c8f8 */
-    static const uint8_t k_chain[53] = { 0,  2,  3,  4,  5,  6,  8,  9,  11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 25, 26, 28, 29, 30, 31, 32,
+    YSF_TABLE(0x55c910, const uint8_t, k_chain, [53]) = { 0,  2,  3,  4,  5,  6,  8,  9,  11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 25, 26, 28, 29, 30, 31, 32,
                                          33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 55, 56, 57, 58, 59, 60, 61 };   /* 0x55c910 */
     pstats *s = &o->b.stats;
     const int32_t st = o->b.state;

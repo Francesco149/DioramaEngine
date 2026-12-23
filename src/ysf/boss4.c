@@ -32,6 +32,7 @@
 #include "ysf/mesh.h"
 #include "ysf/plstate.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -44,7 +45,7 @@ static const float s_o[3] = { 0.0f, 0.0f, 0.0f }, s_i[3] = { 1.0f, 1.0f, 1.0f };
 static int32_t rnd(int32_t n) { return (int32_t)random_u15() % n; }
 
 static const char *const s_mdl[2] = { "data\\enemy\\boss4\\boss4.ymo", "data\\enemy\\boss4\\l\\boss4_l.ymo" };     /* .rdata 0x55c87c */
-static const uint16_t s_se[17] = { 167, 154, 156, 157, 158, 159, 160, 161, 162, 163, 164, 166, 134, 328, 125, 349, 134 };   /* 0x55c89c */
+YSF_TABLE(0x55c89c, const uint16_t, s_se, [17]) = { 167, 154, 156, 157, 158, 159, 160, 161, 162, 163, 164, 166, 134, 328, 125, 349, 134 };   /* 0x55c89c */
 
 /* YSF_004957e0 */
 void *yboss4_new(void *p)
@@ -177,7 +178,8 @@ int32_t yboss4_room(float x, float z)
 {
     if (x > 28.0 && x < 42.2 && z > 16.1 && z < 42.1) return 1;
     if (x > 25.9 && x < 44.9 && z > 16.6 && z < 33.6) return 1;
-    if (x > 21.8 && x < 48.0 && z > 18.5 && z < 38.5) return 1;
+    YSF_TABLE(0x562d08, const double, k_x, [1]) = { 21.8 };
+    if (x > k_x[0] && x < 48.0 && z > 18.5 && z < 38.5) return 1;
     return x > 19.2 && x < 51.0 && z > 23.6 && z < 29.9;
 }
 

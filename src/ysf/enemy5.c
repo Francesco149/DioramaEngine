@@ -27,6 +27,7 @@
 #include "ysf/damage.h"
 #include "ysf/effect.h"
 #include <string.h>
+#include "../retail_data.h"
 
 #define QUARTER 0x1.921fb6p-1f                                       /* 45 degrees */
 #define DEG 0x1.1df46ap-6f
@@ -600,7 +601,8 @@ static void turns_67(gplayer *a)
 
 static void six_shots(gplayer *a)
 {
-    static const float deg[6] = { 150.0f, 170.0f, 130.0f, 190.0f, 210.0f, 230.0f }, up[6] = { 3.0f, 3.5f, 2.5f, 3.5f, 3.0f, 2.0f };
+    static const float deg[6] = { 150.0f, 170.0f, 130.0f, 190.0f, 210.0f, 230.0f };
+    YSF_TABLE(0x55c1c8, const float, up, [6]) = { 3.0f, 3.5f, 2.5f, 3.5f, 3.0f, 2.0f };
     for (int32_t i = 0; i < 6; i++) {
         const float an = xf32((long double)deg[i] * DEG + a->yaw), c = xf32(input_fcos(an)), s = xf32(input_fsin(an));
         const float y = xf32((long double)up[i] + a->pos[1]), x = xf32(input_fcos(an) * 0.5 + a->pos[0]), z = xf32(input_fsin(an) * 0.5 + a->pos[2]);
@@ -796,7 +798,8 @@ static void acts_68(gplayer *a)
 /* YSF_00466f40: state 68 */
 void yen_ai68(gplayer *a)
 {
-    static const float turn_by[3] = { 0.9f, 0.95f, 1.0f }, walk_by[3] = { 0.8f, 0.9f, 1.0f }, turn_7[3] = { 0.28f, 0.29f, 0.3f };
+    YSF_TABLE(0x55c1ec, const float, walk_by, [3]) = { 0.8f, 0.9f, 1.0f };
+    static const float turn_by[3] = { 0.9f, 0.95f, 1.0f }, turn_7[3] = { 0.28f, 0.29f, 0.3f };
     gai *x = &a->ai;
     const int32_t hard = *g_yen.difficulty;
     if (a->unk_590) return;

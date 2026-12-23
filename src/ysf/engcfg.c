@@ -29,14 +29,15 @@
 #include "mbcs.h"
 #include "strutil.h"
 #include "ysf/ini.h"
+#include "../retail_data.h"
 
 yecfg_refs g_yecfg;
 yecfg_calls g_yecfg_calls;
 #define R g_yecfg
 
 /* 0x55541c, 0x555404: "Adol Christin" in Shift-JIS (full width), and what a wrong code page made of it */
-static const char s_name_sjis[] = "\x83\x41\x83\x68\x83\x8b\x81\x81\x83\x4e\x83\x8a\x83\x58\x83\x65\x83\x42\x83\x93";
-static const char s_name_q[] = "?A?h?????N???X?e?B?\x81g";
+YSF_TABLE(0x55541c, const char, s_name_sjis, [21]) = "\x83\x41\x83\x68\x83\x8b\x81\x81\x83\x4e\x83\x8a\x83\x58\x83\x65\x83\x42\x83\x93";
+YSF_TABLE(0x555404, const char, s_name_q, [22]) = "?A?h?????N???X?e?B?\x81g";
 #define PIKA 0x1175f
 
 static void get_u8(cini *f, const char *key, uint8_t *out)
@@ -186,9 +187,8 @@ void ycfg_save_game(cini *f)
     const int had = gini_find(f, "TextFilter_Dictionary") != 0;
     gini_set_str(f, "TextFilter_Delimiter", R.delim, 1);
     gini_set_str(f, "TextFilter_Dictionary", R.dict, 0);
-    if (!had)
-        gini_set_str(f, NULL, *R.lang == 1 ? "; use osaka.exe for dictionary"
-                                           : "; osaka.exe\x82\xcc\x8e\xab\x8f\x91\x82\xe2\x8a\xdb\x92J\x8cN\x82\xc8\x82\xc7", 0);
+    YSF_TABLE(0x555ab0, const char, jp_dict, [30]) = "; osaka.exe\x82\xcc\x8e\xab\x8f\x91\x82\xe2\x8a\xdb\x92J\x8cN\x82\xc8\x82\xc7";
+    if (!had) gini_set_str(f, NULL, *R.lang == 1 ? "; use osaka.exe for dictionary" : jp_dict, 0);
     gini_select(f, "renderer");
     gini_set_int(f, "ShowFPS", *R.show_fps != 0, 10);
     gini_set_gamma(f, *R.gamma);
@@ -230,11 +230,14 @@ yapp_calls g_yapp_calls;
 #define E_FAIL_ ((int32_t)0x80004005u)
 
 /* the comments of a new common.ini (0x555928, 0x555970; 0x5559b8, 0x555a10) */
-static const char *const s_here_doc[2][2] = {
-    { " \x8a\xc2\x8b\xab\x90\xdd\x92\xe8\x82\xe2\x83Z\x81[\x83u\x83" "f\x81[\x83^\x82\xcc\x88\xca\x92u: 0=\"%userprofile%\\Application Data\" 1=exe"
-      "\x82\xc6\x93\xaf\x82\xb6\x8f\xea\x8f\x8a",
+YSF_TABLE(0x5559b8, const char, s_here_jp0, [82]) =
+      " \x8a\xc2\x8b\xab\x90\xdd\x92\xe8\x82\xe2\x83Z\x81[\x83u\x83" "f\x81[\x83^\x82\xcc\x88\xca\x92u: 0=\"%userprofile%\\Application Data\" 1=exe"
+      "\x82\xc6\x93\xaf\x82\xb6\x8f\xea\x8f\x8a";
+YSF_TABLE(0x555a10, const char, s_here_jp1, [69]) =
       "\x8e\xe8\x93\xae\x82\xc5\x90\xdd\x92\xe8\x82\xf0\x8f\x89\x8a\xfa\x89\xbb\x82\xb7\x82\xe9\x82\xc9\x82\xcd user\\\x83\x86\x81[\x83U\x96\xbc\\ "
-      "\x88\xc8\x89\xba\x82\xcc\x83t\x83@\x83" "C\x83\x8b\x82\xf0\x8f\xc1\x8b\x8e\x82\xb7\x82\xe9\x81" "B" },
+      "\x88\xc8\x89\xba\x82\xcc\x83t\x83@\x83" "C\x83\x8b\x82\xf0\x8f\xc1\x8b\x8e\x82\xb7\x82\xe9\x81" "B";
+static const char *const s_here_doc[2][2] = {
+    { s_here_jp0, s_here_jp1 },
     { " Location of save data: 0=\"%userprofile%\\Application Data\" 1=EXE folder",
       "To delete data, find the folder under the user\\(username)\\ folder." } };
 

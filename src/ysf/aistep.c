@@ -24,6 +24,7 @@
 #include "ysf/scene.h"
 #include "ysf/update.h"
 #include <string.h>
+#include "../retail_data.h"
 
 yaistep_refs g_yaistep;
 yaistep_calls g_yaistep_calls;
@@ -187,8 +188,9 @@ typedef struct yrec {                     /* a kind's record (0x108 bytes) as th
  * three sizes */
 static void drops(const gplayer *a, const gplayer *t, const yrec *rec, const float *at)
 {
-    static const uint32_t lim[3] = { 1200, 2000, 1600 };              /* 0x55bfac */
-    static const int32_t id_a[3] = { 34, 36, 38 }, id_b[3] = { 35, 37, 39 };
+    YSF_TABLE(0x55bfac, const uint32_t, lim, [3]) = { 1200, 2000, 1600 };
+    YSF_TABLE(0x55bfb8, const int32_t, id_a, [3]) = { 34, 36, 38 };
+    YSF_TABLE(0x55bfc4, const int32_t, id_b, [3]) = { 35, 37, 39 };
     const yaistep_calls *C = &g_yaistep_calls;
     for (int i = 0; i < 8; i++) {
         if (rec->drop[i] == -1) continue;

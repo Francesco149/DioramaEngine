@@ -29,6 +29,7 @@
 #include "ysf/gdraw.h"
 #include "ysf/sysboot.h"
 #include <string.h>
+#include "../retail_data.h"
 
 ypl_refs g_ypl;
 ypl_calls g_ypl_calls;
@@ -81,7 +82,8 @@ void ypl_ach_spot(const gplayer *a)
 /* YSF_00432220 (Ys VI 0x44d0e0 actor_die1): state 1's death: the pickups thrown otherwise, another sound */
 void yactor_die1(gplayer *a)
 {
-    static const int32_t drops[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 1, 2, 3 }, drops_b[15] = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 1, 2, 3 };
+    YSF_TABLE(0x55bde8, const int32_t, drops, [15]) = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 12, 13, 14, 1, 2, 3 };
+    YSF_TABLE(0x55bdac, const int32_t, drops_b, [15]) = { 1, 2, 3, 4, 5, 6, 5, 8, 9, 0, 13, 14, 1, 2, 3 };
     if (a->death_t == 0) {
         a->death_t = 1;
         a->unk_5ac = 0.0f;
@@ -476,7 +478,10 @@ void ypl_gauge_add(float v)
 void ypl_magic(float v, int32_t scaled, int32_t held)
 {
     static const int16_t need[5] = { 300, 3000, 1, 3000, 270 };       /* 0x55a278, held 0x55a27c: at level 2 the next table's first */
-    static const int32_t fx1[4] = { 28, 29, 30, 0 }, fx2[4] = { 5, 7, 6, 0 }, glow1[4] = { 221, 222, 223, 0 }, glow2[4] = { 259, 258, 257, 0 };
+    YSF_TABLE(0x55be64, const int32_t, fx1, [4]) = { 28, 29, 30, 0 };
+    YSF_TABLE(0x55be74, const int32_t, fx2, [4]) = { 5, 7, 6, 0 };
+    YSF_TABLE(0x55be84, const int32_t, glow1, [4]) = { 221, 222, 223, 0 };
+    YSF_TABLE(0x55be94, const int32_t, glow2, [4]) = { 259, 258, 257, 0 };
     if (g_ps->sword == -1 || no_boost() || busy()) return;
     gplayer *p = *g_ypl.player;
     const int32_t k = ypl_magic_kind();
@@ -755,7 +760,7 @@ static void dash_tap(gplayer *a, const ginput *in, const ginput *prev)
 }
 
 static const int16_t s_cost[4] = { 300, 900, 600, 0 };                /* 0x55a270 a bracelet's MP */
-static const int16_t s_lv_mp[8] = { 2, 4, 6, 8, 300, 900, 600, 0 };   /* 0x55a268 by its level */
+YSF_TABLE(0x55a268, const int16_t, s_lv_mp, [8]) = { 2, 4, 6, 8, 300, 900, 600, 0 };   /* 0x55a268 by its level */
 static uint8_t mp_left(int32_t cost) { return (long double)g_ps->stats.mp - cost >= 0.0L; }   /* fsubp; fcomp 0: test 1 jne */
 static void heal_60th(const gplayer *a)
 {

@@ -26,6 +26,7 @@
 #include "ysf/gplayer.h"
 #include "ysf/gstats.h"
 #include "ysf/sound.h"
+#include "../retail_data.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 #define F(T, p, off) (*(T *)(void *)((uint8_t *)(p) + (off)))
@@ -209,9 +210,9 @@ static const gcoll *volume(const yboss7 *o, int32_t part, int32_t v)
 }
 static float parts(yboss7 *o)
 {
-    static const int8_t k_own[35] = { 0, 6, 12, 23, 22, 25, 28, 31, 33, 35, 37, 39, 43, 45, 47, 50, 53, 56, 58, 62, 66, 70, 74, 78, 81, 84, 85, 88, 91, 0, 10, 16,
+    YSF_TABLE(0x55cc98, const int8_t, k_own, [35]) = { 0, 6, 12, 23, 22, 25, 28, 31, 33, 35, 37, 39, 43, 45, 47, 50, 53, 56, 58, 62, 66, 70, 74, 78, 81, 84, 85, 88, 91, 0, 10, 16,
                                       0, 10, 16 };                         /* .rdata 0x55cc98 */
-    static const int8_t k_more[91] = { 1,  2,  3,  4,  5,  7,  8,  9,  10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 26, 27, 29, 30, 32, 34, 36, 38, 40, 41, 42,
+    YSF_TABLE(0x55cce0, const int8_t, k_more, [91]) = { 1,  2,  3,  4,  5,  7,  8,  9,  10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 26, 27, 29, 30, 32, 34, 36, 38, 40, 41, 42,
                                        44, 46, 48, 49, 51, 52, 54, 55, 57, 59, 60, 61, 63, 64, 65, 67, 68, 69, 71, 72, 73, 75, 76, 77, 79, 80, 82, 83, 86, 87, 89,
                                        90, 1,  2,  3,  4,  5,  6,  7,  8,  9,  11, 12, 13, 14, 15, 1,  2,  3,  4,  5,  6,  7,  8,  9,  11, 12, 13, 14, 15 };   /* 0x55cce0 */
     for (int32_t i = 0; i < 3; i++) anim_points(o->mdl[i]);
