@@ -100,6 +100,9 @@ def patch_bytes(raw, fields):
     p = decode(raw)
     known = ED[edition(p)]["fields"]
     for k, v in fields.items():
+        if k.startswith("@"):               # "@118" / "@f0b4": the dword / float at that file offset (a map no play leads to: hidden-content.md)
+            struct.pack_into("<f" if k[1] == "f" else "<i", p, int(k[2:] if k[1] == "f" else k[1:], 16), v)
+            continue
         if k not in known:
             raise ValueError(f"save_patch: unknown field {k!r} (known: {', '.join(known)})")
         off, soff, bias, t, more = known[k]
