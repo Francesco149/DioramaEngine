@@ -3,6 +3,78 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-23 — `tools/rhost/README.md` split
+- By task: `README.md` (use), `SCENARIOS.md`, `HOOKS.md`, `INTERNALS.md`; the per-function table → `docs/findings/rhost-hook-evidence.md`. The dated
+  results that stood between them, as written then (2026-10-14/15; the standalone failed at once on 2026-11-28, `0x4fc75b`, and passed 24/24
+  on 2026-11-29):
+
+**Measured 2026-10-14 (Windows 11, en-US):** boot → Falcom logo movie → title, 600 frames:
+one semantic hash across runs and rebuilds (`5d89abd26e867a7a`; `7640eeab…` before the
+EncodePointer thunks moved to fixed addresses); `det` PASS with 0 non-pointer differing dwords.
+
+**Measured 2026-10-14, `newgame-intro` (26,754 frames):** `det -n 2 --d3d` PASS — one semantic
+hash (`c7fd890b69980627`) and the whole D3D9 call stream identical frame by frame
+(`d3d=b59a23a9872a0316`).
+
+`rhost.py verify` (2026-10-15, 9 scenarios, 57 shadow hooks): 0 divergences — `vec3_length` 55.1 M and `vec3_normalize`
+49.3 M compared (in place included), the 2:1 fits 31,412 each (under retail's title preview), draw_sort_depth 44.8 M,
+rs_fit 12.7 M.
+
+`rhost.py verify` over `boss-1` (2026-10-15, 134,239 frames, 55 shadow hooks, the pacer's full-state shadows
+every 1000th call — the default since: 162 s instead of ~76 min): 0 divergences, end state = pure; draw_sort_depth
+20.9 M, rs_fit 8.4 M, draw_alloc 3.3 M, rs_quad 1.9 M compared.
+
+`rhost.py verify` over `newgame-intro` (2026-10-14, 26,754 frames, all 18 shadow hooks in one run,
+~25 min at 18 fps — the pacer's full-state shadows dominate): 0 divergences, and the run ends on the
+pure run's state hash and D3D stream (neutral): nnk_hash / nnk_find 5,868, pacer_measure 26,771,
+pacer_substep 53,507, random_u32 47,289, draw_alloc 458,641, draw_sort_depth 1,576,856.
+
+`rhost.py hybrid` (2026-10-15, GoXx's trail and flare, the vector helpers): 186 port functions over 9 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the dialog window, the ripples): 182 port functions over 9 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the 2:1 fit, the title preview, the flash, the banner, the sword trail): 179 port functions
+over 9 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the pose chain, the actor draw, the particle / popup / standing sprite draws): 172 port
+functions over 9 scenarios → PASS; `hybrid --except NAME,..` leaves hooks out (169 without the pose users → PASS).
+
+`rhost.py hybrid` (2026-10-15, the boss / effect / sky draws): 165 port functions over 9 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15): 64 port functions replacing retail at once, the draw-list flush
+and the mesh material included → PASS (frame, mt=330, state_sem `eb65bdbe082c0627`, d3d `1d5d4865127afef1` — blessed with
+data pointers as DATA markers and the uninit-fix sites), ~1,100 fps.
+
+`rhost.py hybrid` (2026-10-15, the HUD overlay): 134 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the pause menu's draw): 127 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the status panel + stat calculation): 126 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the save list): 120 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the flags panel; replace hands back ECX / EDX): 119 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the counted grids): 117 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the item description bar): 113 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the system font): 109 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the town-shop scenarios): 107 port functions over 7 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the menu's leaf drawers): 107 port functions over 5 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the bitmap fonts): 92 port functions over 5 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, the text pass): 88 port functions (the measure pass included) over 5 scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, field-menus): 74 port functions (+ the text quads, the snap, the VB put) over 5
+scenarios → PASS.
+
+`rhost.py hybrid` (2026-10-15, later): 71 port functions (+ the 2D screen channel, the screen scale, the 4:3 fit)
+over 4 scenarios (2 resolution variants) → PASS, profiles included.
+
 ## 2026-12-23 — two finished plans closed
 - **Phase 0** (adopted 2026-10-14): identity, IDA export, archives, rhost, the first shadow / replace proof, CI done 2026-10-14; first
   recorded scenarios 2026-10-15. Its port skeleton (`build/diorama.exe`, P0-5) was overtaken by the retail-exact boot chain

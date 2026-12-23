@@ -73,7 +73,7 @@ than plays.
 
 ## Altered calls (2026-12-23): `perturbed`, 1,043 blocks
 
-Retail and the port on a play's state with a few fields changed (`tools/rhost/README.md` §Perturbed calls; `perturb.py --run`, `--open`, `--show`, `--add`).
+Retail and the port on a play's state with a few fields changed (`tools/rhost/HOOKS.md` §Perturbed calls; `perturb.py --run`, `--open`, `--show`, `--add`).
 **Compared, but on states no play reached**: a class of its own, never counted as run.
 
 - 13 plays that end as the pure run (state + D3D stream): galba-roa-hard, leg-07a, leg-12b, leg-15, leg-19, menus-mouse-catastrophe, nightmare-extras,

@@ -7,6 +7,7 @@ short entry in [`engine-quirks.md`](engine-quirks.md).
 |---|---|---|
 | [`engine-quirks.md`](engine-quirks.md) | all | living list |
 | [`engine-overlap.md`](engine-overlap.md) | Ys VI ↔ Felghana ↔ Origin: how much is the same engine, and what follows | measured 2026-12-22 |
+| [`rhost-hook-evidence.md`](rhost-hook-evidence.md) | what each hook row was checked with when it was ported | as written 2026-10-14 .. 11-30 |
 | [`../formats/archive.md`](../formats/archive.md) | VFS: `.ni`/`.na`/`.Z`, mount order, lookup | verified 2026-10-14 |
 | [`../formats/aia.md`](../formats/aia.md) | sprite-animation archives: table, load, lookups, RLE frames | verified 2026-10-15 |
 | [`../formats/map.md`](../formats/map.md) | the map table (scenelist.sl), map load, room assembly, `.sen` exits, `.sct` / `.sef` / `.sfo` / `.scm` | port-cited, all files checked 2026-11-29 |

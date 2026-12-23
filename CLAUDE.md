@@ -46,7 +46,7 @@ Dense on purpose; auto-loads every session.
 deterministically — one virtual clock stepping exactly 1/60 s per Present, the sound thread as
 a fiber, fixed heap/stacks/handles/ids, scripted DInput8, silent virtual-cursor DSound8,
 hermetic files (AppData / Steam / Galaxy whited out). Same save + input ⇒ the same retail state
-hash. Runs on the farm (`--target farm`) or on Windows through the `de-rhost-runner` queue.
+hash. Runs on the farm (default) or, `--target win`, on Windows through the `de-rhost-runner` queue.
 
 **Porting loop (per function):**
 1. **Read:** IDA pseudocode + disasm: `$DIORAMA_EPHE/decompiled-ida/dx9/all_ida.c`,
@@ -61,7 +61,7 @@ hash. Runs on the farm (`--target farm`) or on Windows through the `de-rhost-run
    globals uses retail-layout structs behind pointers (rhost binds them to retail's addresses);
    OS time and heap blocks retail also sees (`g_sys.new_arr`: retail's CRT `new[]` under rhost)
    go through `src/sysapi.h`; calls into still-retail code (unported callees, callbacks) go through
-   one pointer per retail call site, which rhost gates (README: retail call gates). A port fn must
+   one pointer per retail call site, which rhost gates (`HOOKS.md`: retail call gates). A port fn must
    never call its own retail VA. Pure
    functions: host tests too.
 4. **Commit with an evidence line** (`rhost shadow: N calls, 0 divergences; replace: end state
@@ -92,8 +92,8 @@ hash. Runs on the farm (`--target farm`) or on Windows through the `de-rhost-run
 - **IDA:** `python3 tools/ida/ida.py export|fetch|status [dx9|dx8|ysf|yso] [--kb] [--fresh]`;
   one function: `python3 tools/ida/show.py <va|name> [--asm|--raw|--xrefs]` (`--raw`: objdump of the exe's bytes).
 - **rhost:** `python3 tools/rhost/rhost.py boot|run|det|verify|corpus|record|coverage|diff`
-  (auto build + stage; `DE_ED=ysf` = Felghana; results in `$DIORAMA_EPHE/rhost-runs/`). `--target farm`: the same on wine (ampere), same
-  `expected.json` (README §Target farm) — prefer it to the Windows box. Gates: `det boot -n 3`
+  (auto build + stage; `DE_ED=ysf` = Felghana; results in `$DIORAMA_EPHE/rhost-runs/`). Runs on the farm (wine, ampere), same
+  `expected.json` as the Windows box (`--target win`, only when needed). Traces: `SCENARIOS.md`; hooks: `HOOKS.md`. Gates: `det boot -n 3`
   (only `volatile.dx9.txt` slots may differ), `verify` (0 divergences).
 - **Port on the desktop:** `python3 tools/rhost/rhost.py port --frames N` (own game dir with
   `UserProfileHere=1`, never the user's profile; prints the `DIORAMA_LOG` milestones).
