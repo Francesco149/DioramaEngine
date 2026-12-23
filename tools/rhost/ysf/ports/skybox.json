@@ -56,6 +56,9 @@
   "g_ysky_calls.m2_j": "port:ym_ask_c_reset",
   "g_ysky_calls.m2_l": "port:ym_extra_reset",
   "g_ysky_calls.m2_m": "port:ym_extra2_reset",
+  "g_ysky_calls.m2_k": "port:ym_config_reset",
+  "g_ysky_calls.m2_n": "port:ym_pics_reset",
+  "g_ysky_calls.m2_o": "port:ym_book_reset",
   "g_ysky_calls.m2_p": "port:ym_help_reset",
   "g_ysky.movie_lock": "own",
   "g_ysky.whole": "0x594761",
@@ -136,9 +139,6 @@
   "g_ysky_calls.PostMessageA": "iat:PostMessageA"
  },
  "gates": {
-  "g_ysky_calls.m2_k": {"site": "0x4bfb10", "in": "0x4bfa10", "off": "8:0x1c", "to": "0x4d1340", "args": []},
-  "g_ysky_calls.m2_n": {"site": "0x4bfb1f", "in": "0x4bfa10", "off": "8:0x1c", "to": "0x4d3e50", "args": []},
-  "g_ysky_calls.m2_o": {"site": "0x4bfb24", "in": "0x4bfa10", "off": "8:0x1c", "to": "0x4d5490", "args": []},
   "g_ysky_calls.pics_free": {"site": "0x4c05bd", "in": "0x4bfd30", "off": "0x15c", "to": "0x4eb7e0", "args": []},
   "g_ysky_calls.achieve": {"site": "0x4bf719", "in": "0x4bf6e0", "off": "0x4", "to": "0x502900", "args": ["s0"]}
  },

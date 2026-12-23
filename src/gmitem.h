@@ -41,11 +41,12 @@ enum {
     MI_BAR_PIC = 0xa68                    /* … and its file name (a .rdata 0x52e668 entry; the pointer compared) */
 };
 
+typedef int32_t mi_uv[2];
 typedef struct mi_refs {                  /* retail globals and .rdata tables (retail addresses in the comments); also g_rd
                                            * (rdevice.h: the gamma 0x5da358 = cfg.gamma), g_ps_items 0x57dc08 and
                                            * g_ps_catastrophe 0x57a014 (pstats.h) */
     const int32_t *moved;                 /* 0x578c28 the cursor moved this update (rcursor +0x10) */
-    const int32_t (*row_uv)[2];           /* .rdata 0x52ead0 [8] the status rows' texture corner (u, v pixels) */
+    const mi_uv *row_uv;           /* .rdata 0x52ead0 [8] the status rows' texture corner (u, v pixels) */
     const int32_t *vol_music;             /* 0x569dcc the music volume (0..1024) */
     const int32_t *vol_se;                /* 0x569e10 the sound effects' volume */
     rflash *flash;                        /* 0x579628 the transition's fade (rfx.h; gfade.h) */

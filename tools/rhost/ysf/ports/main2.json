@@ -6,10 +6,11 @@
  "functions": {
   "ymain2_delete": {"va": "0x4c3c30", "args": ["ecx", "s0"], "pops": 4},
   "ymain2_dtor": {"va": "0x4c3c50", "args": ["s0"], "pops": 4},
-  "ymain2_update": {"va": "0x4c3ed0", "args": ["ecx"]},
+  "ymain2_update": {"va": "0x4c3ed0", "args": ["ecx"], "call": "({ uint16_t cw; ymain2_update((wg_main2 *)f->in.ecx); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })", "note": "vorbis_load's x87 word (ogg.json)"},
   "ym2_tabs_draw": {"va": "0x4c5950", "args": []}
  },
  "binds": {
+  "g_ym2_calls.step": "port:ym_step",
   "g_ym2.cursor_at": "0x5c22b4",
   "g_ym2.infobar_tex": "0x5f55ec",
   "g_ym2.page_tex": "0x5f56a0",
@@ -23,7 +24,6 @@
   "g_ym2.cb_draw": "0x4c48d0"
  },
  "gates": {
-  "g_ym2_calls.step": {"site": "0x4c3ef8", "in": "0x4c3ed0", "off": "0x8", "to": "0x4c3f80", "args": ["s0"]},
   "g_ym2_calls.load_free": {"site": "0x4c3d51", "in": "0x4c3c50", "off": "0x24", "to": "0x4d5430", "args": []}
  }
 }

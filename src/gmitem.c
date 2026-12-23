@@ -17,6 +17,14 @@ static inline float wf32(long double x) { volatile float v = (float)x; return v;
 static inline int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
 static inline rchannel *CH(void *o, uint32_t off) { return (rchannel *)((uint8_t *)o + off); }
 
+#ifdef DE_GAME_YSF
+#include "ysf/scene.h"
+#define bgm_stop ybgm_stop
+enum { ID_BACK = 11, ID_TITLE = 15, ID_QUIT = 16, PICK_TEX = 0x14, SLIDER_TEX = 0x13 };
+mi_refs g_mi;
+mi_calls g_mi_calls;
+#else
+enum { ID_BACK = 24, ID_TITLE = 28, ID_QUIT = 29, PICK_TEX = 0x17, SLIDER_TEX = 0x16 };
 /* the port's own build: placeholders (rhost binds retail's) */
 static int32_t s_moved, s_vol_music = 1024, s_vol_se = 1024, s_title_map;
 static const int32_t s_row_uv[8][2];
@@ -33,6 +41,7 @@ static IDirect3DBaseTexture9 *no_pic_load(const char *path, int32_t fmt, int32_t
     return NULL;
 }
 mi_calls g_mi_calls = { PostMessageA, no_pic_free, no_pic_load };
+#endif
 
 /* ============================== the pickers ============================== */
 
@@ -47,7 +56,7 @@ static void pick_cursor(mi_picker *p)
     rs_channel_rect(&p->cursor, x, y, 70.0f, 22.0f, 2, 0);
 }
 
-/* FUN_0041abc0 (thiscall, ret 0xC): a picker set up at (x, y) for the menu state id: the choice 1 (no); the frame 256 × 96
+/* YSF_004d0510 / FUN_0041abc0 (thiscall, ret 0xC): a picker set up at (x, y) for the menu state id: the choice 1 (no); the frame 256 × 96
  * (texture 23; v 0..0.375 for 28, 0.375..0.75 for 29, else the uv kept), the options at (x + 56, y + 68) / (x + 136, y + 68)
  * 64 × 16, the cursor on the choice (blinking, rate 8); all four transparent (colours 0, 0). EAX: the last 0x4247c0's */
 uint32_t rm_pick_reset(mi_picker *p, int32_t x, int32_t y, int32_t id)
@@ -58,21 +67,21 @@ uint32_t rm_pick_reset(mi_picker *p, int32_t x, int32_t y, int32_t id)
     p->choice = 1;
     rs_channel_rect(&p->frame, (float)x, (float)y, 256.0f, 96.0f, 2, 0);   /* 0x52d5fc / 0x52ddd4 */
     rs_channel_mode(&p->frame, 0x24041);
-    rs_channel_tex_id(&p->frame, 0x17);
-    if (id == 28) rs_channel_uv(&p->frame, 0.0f, 0.0f, 1.0f, 0.375f);        /* 0x52eacc */
-    else if (id == 29) rs_channel_uv(&p->frame, 0.0f, 0.375f, 1.0f, 0.75f);  /* 0x52dd54 */
+    rs_channel_tex_id(&p->frame, PICK_TEX);
+    if (id == ID_TITLE) rs_channel_uv(&p->frame, 0.0f, 0.0f, 1.0f, 0.375f);        /* 0x52eacc */
+    else if (id == ID_QUIT) rs_channel_uv(&p->frame, 0.0f, 0.375f, 1.0f, 0.75f);  /* 0x52dd54 */
     const float oy = (float)add32(y, 68);
     rs_channel_rect(&p->opt[0], (float)add32(x, 56), oy, 64.0f, 16.0f, 2, 0);   /* 0x52d668 / 0x52ce58 */
     rs_channel_mode(&p->opt[0], 0x24041);
-    rs_channel_tex_id(&p->opt[0], 0x17);
+    rs_channel_tex_id(&p->opt[0], PICK_TEX);
     rs_channel_uv(&p->opt[0], 0.2734375f, 0.9375f, 0.5234375f, 1.0f);       /* 0x52eac4 / 0x52d67c / 0x52eac8 */
     rs_channel_rect(&p->opt[1], (float)add32(x, 136), oy, 64.0f, 16.0f, 2, 0);
     rs_channel_mode(&p->opt[1], 0x24041);
-    rs_channel_tex_id(&p->opt[1], 0x17);
+    rs_channel_tex_id(&p->opt[1], PICK_TEX);
     rs_channel_uv(&p->opt[1], 0.5234375f, 0.9375f, 0.7734375f, 1.0f);       /* 0x52eac0 */
     pick_cursor(p);
     rs_channel_mode(&p->cursor, 0x24041);
-    rs_channel_tex_id(&p->cursor, 0x17);
+    rs_channel_tex_id(&p->cursor, PICK_TEX);
     rs_channel_uv(&p->cursor, 0.0f, 0.9140625f, 0.2734375f, 1.0f);          /* 0x52dcdc */
     rs_channel_blink(&p->cursor, 1, 8);
     rs_channel_colors(&p->frame, 0, 0);
@@ -81,7 +90,7 @@ uint32_t rm_pick_reset(mi_picker *p, int32_t x, int32_t y, int32_t id)
     return rs_channel_colors(&p->opt[1], 0, 0);
 }
 
-/* FUN_0041aea0 (thiscall, ret 0x38): a picker's step. The input cleared unless *st is its id. moved: any of its 4 channels
+/* YSF_004d0850 / FUN_0041aea0 (thiscall, ret 0x38): a picker's step. The input cleared unless *st is its id. moved: any of its 4 channels
  * moving (0x424ee0 on each, in order). 0: on *st == id → 1, all four fade in (white, 64). 1: 0x4000: back to the panel (*st
  * 24, sound 1), all four fade out (0, 64), → 0. Else the choice flips on the repeat's x (any non-zero), a moved mouse over
  * an option takes it (0x424940 at the cursor − 16); a new choice: sound 3, the cursor on it; 0x2000 (or 0x10000 over the
@@ -107,7 +116,7 @@ void rm_pick_update(mi_picker *p, ginput in, int32_t *st)
         return;
     case 1: {
         if (in.pressed & 0x4000) {
-            *st = 24;
+            *st = ID_BACK;
             gs_play(1, 0x400);
             rs_channel_fade(&p->frame, 0, 0, 64.0f);
             rs_channel_fade(&p->cursor, 0, 0, 64.0f);
@@ -133,13 +142,13 @@ void rm_pick_update(mi_picker *p, ginput in, int32_t *st)
             if (!(in.pressed & 0x10000)) return;
             if (!rs_channel_hit(&p->opt[p->choice], in.cur_x - 16, in.cur_y - 16)) return;
         }
-        *st = 24;
+        *st = ID_BACK;
         gs_play(0, 0x400);
         p->state = 2;
         rs_channel_fade(&p->opt[p->choice], 0xffffffffu, 0x808080u, 64.0f);
         if (p->choice != 0) return;
         *st = -1;
-        if (p->id == 28) {
+        if (p->id == ID_TITLE) {
             const mi_refs *R = &g_mi;
             uint8_t rec[0x64];                    /* zeroed on the stack, then copied (rep movs 0x19 dwords) */
             bgm_stop(3000);                       /* 0x41b1e6 → 0x43d430 */
@@ -150,7 +159,7 @@ void rm_pick_update(mi_picker *p, ginput in, int32_t *st)
             R->flash->pending_map = *R->title_map;   /* 0x57969c ← 0x577cdc */
             memcpy(R->flash->spawn, rec, sizeof rec);   /* 0x5796a0 */
         }
-        if (p->id == 29) g_mi_calls.post_close(*g_mi.hwnd, WM_CLOSE, 0, 0);
+        if (p->id == ID_QUIT) g_mi_calls.post_close(*g_mi.hwnd, WM_CLOSE, 0, 0);
         return;
     }
     case 2:
@@ -175,7 +184,7 @@ void rm_pick_update(mi_picker *p, ginput in, int32_t *st)
 
 /* ============================== the status panel's set-up ============================== */
 
-/* FUN_0041f220 (thiscall, ret 0x14): a slider set up: (x, y), value / max, its menu state id, not held; the knob 10 × 32 at
+/* YSF_004d0c40 / FUN_0041f220 (thiscall, ret 0x14): a slider set up: (x, y), value / max, its menu state id, not held; the knob 10 × 32 at
  * x + ftol(118 × value / max) (`fild; fidiv dword`, the product an int), the bar 128 × 32 at x (both texture 22, mode
  * 0x24041). EAX: the last 0x424880's */
 uint32_t rm_slider_set(rm_slider *s, int32_t x, int32_t y, int32_t value, int32_t max, int32_t id)
@@ -190,12 +199,13 @@ uint32_t rm_slider_set(rm_slider *s, int32_t x, int32_t y, int32_t value, int32_
     const int32_t kx = add32(crt_ftol((long double)(int32_t)(118u * (uint32_t)value) / (long double)max), x);
     rs_channel_rect(&s->knob, (float)kx, yf, 10.0f, 32.0f, 2, 0);   /* .rdata 0x52ec60 / 0x52d608 */
     rs_channel_mode(&s->knob, 0x24041);
-    rs_channel_tex_id(&s->knob, 0x16);
+    rs_channel_tex_id(&s->knob, SLIDER_TEX);
     rs_channel_rect(&s->bar, (float)x, yf, 128.0f, 32.0f, 2, 0);    /* 0x52da70 */
     rs_channel_mode(&s->bar, 0x24041);
-    return rs_channel_tex_id(&s->bar, 0x16);
+    return rs_channel_tex_id(&s->bar, SLIDER_TEX);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0041b4e0 (thiscall): the status panel set up: state 0; the frame (96, 24) 512 × 416 (texture 21, v 0..0.8125); the 8
  * rows 256 × 32 (texture 22) at x 144 (row 3: 288; rows 4..7: 224), y 48 + 48 i (+8 from row 4), uv from .rdata 0x52ead0
  * (u x .. x + 256 of 512, v y .. y + 32 of 256); the cursor on the row (texture 22, uv (0, 0.875)..(0.5, 1), blinking 8;
@@ -331,3 +341,4 @@ int32_t rm_infobar_item(rm_infobar *b, int32_t item)
     }
     return (int32_t)rs_channel_fade(&b->box, 0xffffffffu, 0, 16.0f);
 }
+#endif

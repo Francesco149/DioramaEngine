@@ -15,6 +15,26 @@
 #include "gplitem.h"
 #include "pstats.h"
 
+#ifdef DE_GAME_YSF
+#include "ysf/menu.h"
+#include "ysf/ysave.h"
+ml_refs g_ml;
+#define rm_panel3a_reset(p) ym_ask_a_reset()
+#define rm_panel3b_reset(p) ym_ask_b_reset()
+#define rm_panel2_reset(p, ret) ym_ask_c_reset(ret)
+#define LOAD_FILE ysv_load
+#define SAVE_FILE ysv_save
+#define DELETE_FILE ysv_delete
+#define CURSOR_WARP(x, y) ym_warp(x, y)
+enum { M_SAVE = 4, M_SAVE_ASK = 5, M_LOAD = 6, M_LOAD_ASK = 7, M_TLOAD = 8, M_TLOAD_ASK = 9, M_DELETE = 10, N_RECTS = 23 };
+#else
+#define LOAD_FILE g_ml_calls.p3a_pick
+#define SAVE_FILE g_ml_calls.p3b_pick
+#define DELETE_FILE g_ml_calls.p2_pick
+#define CURSOR_WARP(x, y) g_ml_calls.cursor_warp(g_ml.cursor, x, y, 2, 0)
+enum { M_SAVE = 17, M_SAVE_ASK = 18, M_LOAD = 19, M_LOAD_ASK = 20, M_TLOAD = 21, M_TLOAD_ASK = 22, M_DELETE = 23, N_RECTS = 31 };
+#endif
+
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
 
@@ -116,24 +136,24 @@ static void panel_keys3(ml_panel *p, const ginput *in, int32_t old)
     if (in->rep_y) p->sel = (p->sel != 2) + 1;
 }
 
-/* FUN_0040f8d0: the load confirm panel (mode 20: row 1 first; 22: row 0 first; any other mode zeroes the input) —
+/* YSF_004cf530 / FUN_0040f8d0: the load confirm panel (mode 20: row 1 first; 22: row 0 first; any other mode zeroes the input) —
  * 0x4000 backs out (20 → 19, 22 → 21; sound 1; reset); a pick: row 0 the slot into 0x577d03, 0x43ca80(name), mode −1 (the
  * menu closes); row 1 back (20 → 19, 22 → 21); row 2 mode 23 */
 void rm_panel3a_update(ml_panel *p, ginput in, int32_t *mode, const float *anchor, const char *name, int32_t slot)
 {
-    if (*mode != 20 && *mode != 22) memset(&in, 0, sizeof in);
+    if (*mode != M_LOAD_ASK && *mode != M_TLOAD_ASK) memset(&in, 0, sizeof in);
     const int moved = panel_step(p, 3);
     switch (p->state) {
     case 0:
-        if (*mode == 20) p->sel = 1;
-        else if (*mode == 22) p->sel = 0;
+        if (*mode == M_LOAD_ASK) p->sel = 1;
+        else if (*mode == M_TLOAD_ASK) p->sel = 0;
         else return;
         panel_open(p, anchor, g_ml.p3a_rows, 3);
         break;
     case 1: {
         if (in.pressed & 0x4000) {
-            if (*mode == 20) *mode = 19;
-            else if (*mode == 22) *mode = 21;
+            if (*mode == M_LOAD_ASK) *mode = M_LOAD;
+            else if (*mode == M_TLOAD_ASK) *mode = M_TLOAD;
             gs_play(1, 0x400);
             rm_panel3a_reset(p);
             return;
@@ -149,13 +169,13 @@ void rm_panel3a_update(ml_panel *p, ginput in, int32_t *mode, const float *ancho
         panel_pick_fx(p);
         if (p->sel == 0) {
             *g_ml.save_slot = (uint8_t)slot;
-            g_ml_calls.p3a_pick(name);
+            LOAD_FILE(name);
             *mode = -1;
         } else if (p->sel == 1) {
-            if (*mode == 20) *mode = 19;
-            else if (*mode == 22) *mode = 21;
+            if (*mode == M_LOAD_ASK) *mode = M_LOAD;
+            else if (*mode == M_TLOAD_ASK) *mode = M_TLOAD;
         } else {
-            *mode = 23;
+            *mode = M_DELETE;
         }
         break;
     }
@@ -167,21 +187,21 @@ void rm_panel3a_update(ml_panel *p, ginput in, int32_t *mode, const float *ancho
     }
 }
 
-/* FUN_004101b0: the save confirm panel (mode 18; row 1 first; else the input zeroed) — 0x4000: mode 17, sound 1, reset; a
+/* YSF_004cfe10 / FUN_004101b0: the save confirm panel (mode 18; row 1 first; else the input zeroed) — 0x4000: mode 17, sound 1, reset; a
  * pick: mode 17, then row 0 the slot into 0x577d03 and 0x43c3d0(name); row 2 mode 23 */
 void rm_panel3b_update(ml_panel *p, ginput in, int32_t *mode, const float *anchor, const char *name, int32_t slot)
 {
-    if (*mode != 18) memset(&in, 0, sizeof in);
+    if (*mode != M_SAVE_ASK) memset(&in, 0, sizeof in);
     const int moved = panel_step(p, 3);
     switch (p->state) {
     case 0:
-        if (*mode != 18) break;
+        if (*mode != M_SAVE_ASK) break;
         p->sel = 1;
         panel_open(p, anchor, g_ml.p3b_rows, 3);
         break;
     case 1: {
         if (in.pressed & 0x4000) {
-            *mode = 17;
+            *mode = M_SAVE;
             gs_play(1, 0x400);
             rm_panel3b_reset(p);
             return;
@@ -195,12 +215,12 @@ void rm_panel3b_update(ml_panel *p, ginput in, int32_t *mode, const float *ancho
         }
         if (!panel_picked(p, &in)) break;
         panel_pick_fx(p);
-        *mode = 17;
+        *mode = M_SAVE;
         if (p->sel == 0) {
             *g_ml.save_slot = (uint8_t)slot;
-            g_ml_calls.p3b_pick(name);
+            SAVE_FILE(name);
         } else if (p->sel == 2) {
-            *mode = 23;
+            *mode = M_DELETE;
         }
         break;
     }
@@ -212,15 +232,15 @@ void rm_panel3b_update(ml_panel *p, ginput in, int32_t *mode, const float *ancho
     }
 }
 
-/* FUN_0040f090: the two-row panel (mode 23; row 1 first; else the input zeroed) — 0x4000: mode = ret (+0x2C0), sound 1,
+/* YSF_004cecf0 / FUN_0040f090: the two-row panel (mode 23; row 1 first; else the input zeroed) — 0x4000: mode = ret (+0x2C0), sound 1,
  * reset(ret); rep_x: signed (sel + rep_x + 2) % 2; a pick: mode = ret, then row 0 0x43c2c0(name) after the fades */
 void rm_panel2_update(ml_panel *p, ginput in, int32_t *mode, const float *anchor, const char *name)
 {
-    if (*mode != 23) memset(&in, 0, sizeof in);
+    if (*mode != M_DELETE) memset(&in, 0, sizeof in);
     const int moved = panel_step(p, 2);
     switch (p->state) {
     case 0:
-        if (*mode != 23) break;
+        if (*mode != M_DELETE) break;
         p->sel = 1;
         panel_open(p, anchor, g_ml.p2_rows, 2);
         break;
@@ -241,7 +261,7 @@ void rm_panel2_update(ml_panel *p, ginput in, int32_t *mode, const float *anchor
         if (!panel_picked(p, &in)) break;
         *mode = ML_PANEL2_RET(p);
         panel_pick_fx(p);
-        if (p->sel == 0) g_ml_calls.p2_pick(name);
+        if (p->sel == 0) DELETE_FILE(name);
         break;
     }
     case 2: case 3:
@@ -252,6 +272,7 @@ void rm_panel2_update(ml_panel *p, ginput in, int32_t *mode, const float *anchor
     }
 }
 
+#ifndef DE_GAME_YSF
 /* the resets: state 0, every channel's colours cleared, then mode 0x24041, sprite texture `tex` and the uv rects: the frame
  * (0, 0)–(0.9375, 0.8125), the cursor (0.328125, 0.828125)–(0.46484375, 1) with its blink on (8), the rows 0.109375 wide
  * from (0, 0.875) */
@@ -303,20 +324,25 @@ float *rm_panel3b_rect(const ml_panel *p, float *out) { return panel_rect(p, g_m
 /* FUN_0040f570: the two-row panel's (.rdata 0x52db6c) */
 float *rm_panel2_rect(const ml_panel *p, float *out) { return panel_rect(p, g_ml.p2_rows_get, out); }
 
+#endif
 /* ======================================================================================================================
  * the action dispatcher 0x40b1f0
  * ==================================================================================================================== */
 
-/* FUN_0040b1f0: the highlight frame (RM_TOP +8) — stepped (stopped: +0xB4 = 1); a new mode (not −1): the 31 rects (by
+/* YSF_004d2450 (its rectangles by mode, 23) / FUN_0040b1f0: the highlight frame (RM_TOP +8) — stepped (stopped: +0xB4 = 1); a new mode (not −1): the 31 rects (by
  * mode: 0 the tabs, 1 the list, 2–4 the 15-grid, 5–9 the 20-grid, 10–14 the 12-grid, 15 the 32/24-grid, 16 the flags,
  * 17 / 19 / 21 the saves, 18 the save panel, 20 / 22 the load panel, 23 the two-row panel, 24–29 the status rects
  * (0x41bf20 24..29), 30 = 24's) snapshotted; the frame placed on the old mode's rect, then gliding to the new one with
  * speeds |Δxy| / 8 and |Δwh| / 8 (table roots), colours 0x80FFFFFF fading to 0x00FFFFFF (16); the mode kept, +0xB4 = 0.
  * Last, unless settled: with the mouse steering, the OS cursor warped to the frame's bottom-right corner */
+#ifdef DE_GAME_YSF
+void rm_menu_frame(void *self, int32_t mode, const float *const *src)
+#else
 void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *list, const float *grid15, const float *grid20,
                    const float *cgrid12, const float *cgrid, const float *flags, const float *saves, const float *p3a,
                    const float *p3b, const float *p2, const float *st24, const float *st25, const float *st26,
                    const float *st27, const float *st28, const float *st29)
+#endif
 {
     uint8_t *o = self;
     int32_t *cur = (int32_t *)o;
@@ -324,11 +350,13 @@ void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *lis
     uint8_t *settled = o + 0xb4;
     if (!rs_channel_step(c)) *settled = 1;
     if (*cur != mode && mode != -1) {
+#ifndef DE_GAME_YSF
         const float *src[31] = { tabs, list, grid15, grid15, grid15, grid20, grid20, grid20, grid20, grid20,
                                  cgrid12, cgrid12, cgrid12, cgrid12, cgrid12, cgrid, flags, saves, p3b, saves,
                                  p3a, saves, p3a, p2, st24, st25, st26, st27, st28, st29, st24 };
-        float t[31][4];                   /* retail's stack copy (all 31 copied before any is read) */
-        for (int i = 0; i < 31; i++) memcpy(t[i], src[i], 16);
+#endif
+        float t[N_RECTS][4];                   /* retail's stack copy (all 31 copied before any is read) */
+        for (int i = 0; i < N_RECTS; i++) memcpy(t[i], src[i], 16);
         /* REVIEW: retail indexes the copy unchecked by the old and the new mode (0..30); past 30 it reads its own stack */
         const float *a = t[*cur], *b = t[mode];
         rs_channel_rect(c, a[0], a[1], a[2], a[3], 2, 0);
@@ -352,10 +380,11 @@ void rm_menu_frame(void *self, int32_t mode, const float *tabs, const float *lis
     if (!*settled && *g_ml.mouse) {
         const int32_t y = crt_ftol((long double)c->h + c->y);
         const int32_t x = crt_ftol((long double)c->w + c->x);
-        g_ml_calls.cursor_warp(g_ml.cursor, x, y, 2, 0);
+        CURSOR_WARP(x, y);
     }
 }
 
+#ifndef DE_GAME_YSF
 /* ======================================================================================================================
  * the flags panel 0x411910 (RM_FLAGS): a two-row confirm for the selected counted-grid item (row 0 use, row 1 back);
  * item 57 (the Wing) opens a map — 7 regions (state 3), then a region's destinations (state 4)
@@ -1274,3 +1303,4 @@ static void *no_make(void *exc, int32_t line, const char *file, const char *msg)
 static void no_throw(void *exc, const void *ti) {}
 #define NO_CG { no_rel, no_load, no_fmt, no_make, no_throw, no_rel, no_load, no_fmt, no_make, no_throw, no_rel }
 ml_calls g_ml_calls = { warp, no_file, no_file, no_file, no_rel, NO_CG, NO_CG, script_start, script_start, item_use };
+#endif

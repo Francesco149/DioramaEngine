@@ -70,13 +70,6 @@ typedef struct ymenu_refs {               /* retail addresses in the comments */
 } ymenu_refs;
 extern ymenu_refs g_ym;
 
-typedef struct ymenu_calls {              /* pages whose set-up is not ported */
-    void (*config_reset)(void);           /* 0x4c3e6a -> 0x4d1340 */
-    void (*pics_reset)(void);             /* 0x4c3e79 -> 0x4d3e50 */
-    void (*book_reset)(void);             /* 0x4c3e7e -> 0x4d5490 */
-} ymenu_calls;
-extern ymenu_calls g_ym_calls;
-
 static inline rchannel *ym_ch(void *o, uint32_t off) { return (rchannel *)(void *)((uint8_t *)o + off); }
 static inline void ym_draw(void *o, uint32_t off) { rs_channel_draw(ym_ch(o, off)); }
 static inline int ym_shown(void *o, uint32_t off) { return (ym_ch(o, off)->diffuse & 0xff000000u) != 0; }
@@ -130,3 +123,11 @@ void ym_extra_reset(void);                /* YSF_004d2f10 */
 void ym_extra2_reset(void);               /* YSF_004d35b0 */
 void ym_help_reset(void);                 /* YSF_004d7520 */
 void ym_help_load(void);                  /* YSF_004d7dc0 */
+void ym_config_reset(void);               /* YSF_004d1340 */
+void ym_pics_reset(void);                 /* YSF_004d3e50 */
+void ym_book_reset(void);                 /* YSF_004d5490 */
+
+/* ysf/menstep.c */
+void ym_warp(int32_t x, int32_t y);
+void ym_pics_sheet(int line);
+void ym_shade(const float *saves, int32_t mode, const float *const *a);

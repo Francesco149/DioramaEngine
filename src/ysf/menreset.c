@@ -9,10 +9,11 @@
 #include "../rterror.h"
 #include "sprite.h"
 #include "ysave.h"
+#include "../crt.h"
+#include "menstep.h"
 
 #define G g_ym
 #define MODE 0x24041u
-ymenu_calls g_ym_calls;
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static void rect(void *p, uint32_t off, float x, float y, float w, float h) { rs_channel_rect(ym_ch(p, off), x, y, w, h, 2, 0); }
@@ -463,6 +464,121 @@ void ym_help_reset(void)
     ym_help_load();
 }
 
+/* YSF_004d1340: the settings: eleven rows (the ninth's text by the music's set), the switches' marks, the three sliders, the two questions */
+void ym_config_reset(void)
+{
+    uint8_t *p = G.config;
+    const int32_t pack = *g_yms.bgm_pack, sel = ym_i32(p, 4);
+    *(int32_t *)(void *)p = 0;
+    rect(p, 0x8, 64.0f, 36.0f, 512.0f, 404.0f);
+    skin(p, 0x8, 0x12, 0.0f, 0.0f, 1.0f, 0.7890625f);
+    int32_t y = 60;
+    for (int32_t i = 0; i < 11; i++) {
+        const uint32_t c = 0xb4 + 0xac * (uint32_t)i;
+        const int32_t k = i == 8 && pack > 0 ? (pack >= 3 ? 13 : 10 + pack) : i;
+        const int32_t u = g_yms.row_uv[2 * k + 0], v = g_yms.row_uv[2 * k + 1];
+        rect(p, c, i < 7 ? 112.0f : i == 7 ? 256.0f : 192.0f, (float)y, 256.0f, 32.0f);
+        skin(p, c, 0x13, xf32(u * 0.001953125), xf32(v * 0.001953125), xf32((u + 256) * 0.001953125), xf32((v + 32) * 0.001953125));
+        y += i == 6 ? 36 : i == 7 || i == 8 ? 30 : 34;
+    }
+    const rchannel *r = ym_ch(p, 0xb4 + 0xac * (uint32_t)sel);
+    rect(p, 0x818, r->x, r->y, r->w, r->h);
+    skin(p, 0x818, 0x13, 0.0f, 0.4375f, 0.5f, 0.5f);
+    blink(p, 0x818);
+    if (sel == 7) rect(p, 0x818, r->x, r->y, 112.0f, r->h);
+    else if (sel == 8) rect(p, 0x818, xf32((long double)r->x + 32.0), r->y, xf32((long double)r->w - 64.0), r->h);
+    rect(p, 0x8c4, 576.0f, 144.0f, 64.0f, 256.0f);
+    skin(p, 0x8c4, 0x22, 0.0f, 0.0f, 1.0f, 1.0f);
+    rect(p, 0x970, 0.0f, 144.0f, 64.0f, 256.0f);
+    skin(p, 0x970, 0x23, 0.0f, 0.0f, 1.0f, 1.0f);
+    rm_slider *sl = (rm_slider *)(void *)(p + 0xcd0);
+    const int32_t vol[3] = { *g_yms.vol_music, *g_yms.vol_se, *g_yms.vol_voice };
+    for (int32_t i = 0; i < 3; i++) {
+        r = ym_ch(p, 0xb4 + 0xac * (uint32_t)i);
+        rm_slider_set(&sl[i], crt_ftol((long double)r->x + 296.0), crt_ftol(r->y), vol[i], 1024, 12 + i);
+    }
+    rm_pick_reset((mi_picker *)(void *)(p + 0x112c), crt_ftol(ym_ch(p, 0x6c0)->x), 188, 15);
+    rm_pick_reset((mi_picker *)(void *)(p + 0x13f0), crt_ftol(ym_ch(p, 0x76c)->x), 188, 16);
+    for (uint32_t i = 0; i < 4; i++) {
+        const uint32_t c = 0xa1c + 0xac * i;
+        rect(p, c, 458.0f, (float)(162 + 34 * (int32_t)i), 32.0f, 32.0f);
+        rs_channel_mode(ym_ch(p, c), MODE);
+        rs_channel_tex_id(ym_ch(p, c), 0x13);
+    }
+    ym_marks_uv();
+    for (uint32_t i = 0; i < 11; i++) colors(p, 0xb4 + 0xac * i, 0xff808080u);
+    for (uint32_t i = 0; i < 4; i++) colors(p, 0xa1c + 0xac * i, 0xff808080u);
+}
+
+/* YSF_004d3e50: a chapter's pictures: 32 names, the light on the one picked */
+void ym_pics_reset(void)
+{
+    uint8_t *p = G.pics;
+    *(int32_t *)(void *)p = 0;
+    rect(p, 0x1c, 20.0f, 40.0f, 600.0f, 400.0f);
+    skin(p, 0x1c, 0x25, 0.0f, 0.0f, 0.5859375f, 0.78125f);
+    ym_pics_sheet(9169);
+    for (uint32_t i = 0; i < 32; i++) {
+        const uint32_t c = 0xc8 + 0xac * i;
+        rs_channel_mode(ym_ch(p, c), MODE);
+        rect(p, c, (float)(g_yms.pic_uv[2 * i + 0] + 64), (float)(g_yms.pic_uv[2 * i + 1] + 80), 126.0f, 32.0f);
+    }
+    const int32_t sel = ym_i32(p, 4);
+    const rchannel *r = ym_ch(p, 0xc8 + 0xac * (uint32_t)sel);
+    const uint8_t *seen = ym_pic_rec(sel);
+    rect(p, 0x16f4, r->x, r->y, r->w, r->h);
+    skin(p, 0x16f4, 8, 0.0f, 0.0f, 0.75f, 0.5f);
+    colors(p, 0x16f4, seen && *seen ? 0xffffffffu : 0x60ffffffu);
+    rect(p, 0x17a0, r->x, r->y, r->w, r->h);
+    skin(p, 0x17a0, 0x1d, 0.0f, 0.0f, 1.0f, 1.0f);
+    colors(p, 0x17a0, 0x66ffffffu);
+    blink(p, 0x17a0);
+    colors(p, 0x1c, 0xff808080u);
+    for (uint32_t i = 0; i < 32; i++) colors(p, 0xc8 + 0xac * i, 0xff808080u);
+}
+
+/* YSF_004d5490: a picture's page: the two buttons, the two sides' lines (24 lower on the second table's pages, 24 higher on the first's) */
+void ym_book_reset(void)
+{
+    uint8_t *p = G.book;
+    const int swap = G.extra[8] != 0, dy = swap ? 24 : -24;
+    const int32_t sel = ym_i32(p - 4, 0);
+    *(int32_t *)(void *)(p - 8) = 0;
+    rect(p, 0, 20.0f, 40.0f, 600.0f, 400.0f);
+    skin(p, 0, swap ? 0x2a : 0x2c, 0.0f, 0.0f, 0.5859375f, 0.78125f);
+    rect(p, 0xac, 192.0f, 420.0f, 85.0f, 32.0f);
+    skin(p, 0xac, 0x2d, 0.0f, sel == 0 ? 0.5f : 0.0f, 0.3333f, sel == 0 ? 1.0f : 0.5f);
+    rect(p, 0x158, 362.0f, 420.0f, 85.0f, 32.0f);
+    skin(p, 0x158, 0x2d, 0.6666f, sel == 1 ? 0.5f : 0.0f, 1.0f, sel == 1 ? 1.0f : 0.5f);
+    for (int32_t i = 0; i < 2; i++) {
+        const uint32_t a = 0x408 + 0x158 * (uint32_t)i, b = 0x2b0 + 0xac * (uint32_t)i;
+        rect(p, a, (float)(80 + 264 * i), (float)(198 + dy), 32.0f, 32.0f);
+        rect(p, a + 0xac, (float)(80 + 264 * i), (float)(293 + dy), 32.0f, 32.0f);
+        rect(p, b, (float)(68 + 264 * i), 52.0f, 240.0f, 128.0f);
+        rs_channel_mode(ym_ch(p, b), MODE);
+        rs_channel_uv(ym_ch(p, b), 0.0f, 0.0f, 0.9375f, 1.0f);
+        colors(p, b, 0xffffffffu);
+    }
+    rect(p, 0x810, 344.0f, 150.0f, 32.0f, 32.0f);
+    rect(p, 0x8bc, 344.0f, 245.0f, 32.0f, 32.0f);
+    rect(p, 0x6b8, 68.0f, 128.0f, 240.0f, 216.0f);
+    rs_channel_mode(ym_ch(p, 0x6b8), MODE);
+    rs_channel_uv(ym_ch(p, 0x6b8), 0.0f, 0.0f, 0.9375f, 0.84375f);
+    colors(p, 0x6b8, 0xffffffffu);
+    rect(p, 0x764, 90.0f, 56.0f, 184.0f, 72.0f);
+    rs_channel_mode(ym_ch(p, 0x764), MODE);
+    rs_channel_uv(ym_ch(p, 0x764), 0.0f, 0.0f, 0.71875f, 0.5625f);
+    colors(p, 0x764, 0xffffffffu);
+    const rchannel *s = ym_ch(p, 0xac + 0xac * (uint32_t)sel);
+    rect(p, 0x204, s->x, s->y, s->w, s->h);
+    skin(p, 0x204, 0x1d, 0.0f, 0.0f, 1.0f, 1.0f);
+    colors(p, 0x204, 0x66ffffffu);
+    blink(p, 0x204);
+    colors(p, 0, 0xff808080u);
+    colors(p, 0xac, 0xff808080u);
+    colors(p, 0x158, 0xff808080u);
+}
+
 /* YSF_004c3da0 (Ys VI: main2_open): the menu opened on a tab (0, 1, 2, 4: its page 0, 4, 8, 17); any other keeps the page, and the sprites'
  * set is what lay on retail's stack (no caller does) */
 void ym_open(void *o, int32_t tab)
@@ -492,11 +608,11 @@ void ym_open(void *o, int32_t tab)
     ym_ask_a_reset();
     ym_ask_b_reset();
     ym_ask_c_reset(w->state);
-    g_ym_calls.config_reset();
+    ym_config_reset();
     ym_extra_reset();
     ym_extra2_reset();
-    g_ym_calls.pics_reset();
-    g_ym_calls.book_reset();
+    ym_pics_reset();
+    ym_book_reset();
     ym_help_reset();
     *(int32_t *)(void *)(G.top - 8) = w->state;
     G.top[0xac] = 1;
