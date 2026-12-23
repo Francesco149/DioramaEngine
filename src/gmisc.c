@@ -27,6 +27,8 @@
 #include "rtext.h"
 #include "sysapi.h"
 
+#ifndef DE_GAME_YSF   /* Felghana: main2_new so far */
+
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline float rdf(const int32_t *p) { float f; memcpy(&f, p, 4); return f; }
 static inline void *M(uint32_t off) { return g_rm_menu + off; }
@@ -67,7 +69,10 @@ wg_calls g_wg_calls = { sh_sprite_load, sh_chantext_init, infobar_reset, top_set
 
 /* ================================================================ GoWndMain2 */
 
-/* FUN_0049ba10 (thiscall): GoWndMain2's constructor — GoBase class 23, id (++0x5a1da4 & 0xFFFFFF) | 0x17000000; its vtable
+#else
+wg_refs g_wg;
+#endif
+/* FUN_0049ba10 / YSF_004c3b90 (thiscall; Felghana: stdcall): GoWndMain2's constructor — GoBase class 23, id (++0x5a1da4 & 0xFFFFFF) | 0x17000000; its vtable
  * (.rdata 0x533a84); +0x160..+0x177 zero (+0x178..+0x17F untouched) */
 wg_main2 *main2_new(void *o)
 {
@@ -83,6 +88,7 @@ wg_main2 *main2_new(void *o)
     w->steps = 0;
     return w;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0049bb60 (thiscall, retn 4): opened on `tab` — +0x164 tab, the cursor from the input slot ([0] [1]); the panels'
  * state by the tab: 0 → 0, 1 → 17, 2 → 21, 4 → 30 (3 and others: unchanged); the sprite set `tab` (0x424af0: retail's
@@ -485,3 +491,4 @@ uint32_t top_set0(void *top, int32_t st)
     t[0xb4] = 1;
     return rs_channel_mode((rchannel *)(t + 8), 0x24041);
 }
+#endif

@@ -13,6 +13,8 @@
   "bgm_find": {"va": "0x4220a0", "args": ["esi"]}
  },
  "binds": {
+  "g_ygl_calls.demo_start": "port:ymovie_start",
+  "g_ygl_calls.title_start": "port:ytitle_start",
   "g_ysave_calls.DeleteFileA": "iat:DeleteFileA",
   "g_ygl.ckpt": "0x5c2300",
   "g_ygl.kept_sword": "0x593729",
@@ -43,8 +45,6 @@
   "g_gbgm.music_on": "own", "g_gbgm.nbgm": "0x5945ec", "g_gbgm.bgms": "0x5945f4"
  },
  "gates": {
-  "g_ygl_calls.title_start": {"site": "0x422a67", "in": "0x422730", "off": "0x13c", "to": "0x4bfd30", "args": ["esi"]},
-  "g_ygl_calls.demo_start": {"site": "0x422aab", "in": "0x422730", "off": "0x13c", "to": "0x4c0f60", "args": ["s0", "ecx", "s1"]}
  },
  "calls": {
   "0x4212f7": "the cloud's object, called through its table",

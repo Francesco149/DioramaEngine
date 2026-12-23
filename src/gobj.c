@@ -62,7 +62,7 @@ gobj_refs g_gobj = { s_pools, &s_no_kinds, &s_counted, call_destroy };
  * FUN_00403680 FUN_00426f80 FUN_004270e0 FUN_0042eb20 FUN_00435d20 FUN_0043ab50 FUN_0043b9e0 FUN_0043d5f0 FUN_0043d750
  * FUN_0043d8b0 FUN_0043da10 FUN_00445a40 FUN_00445ba0 FUN_004495e0 FUN_0044ede0 FUN_0048fb60 FUN_00495df0 FUN_00495ee0
  * FUN_00495fd0 FUN_004960c0 FUN_004961b0 FUN_004962a0 FUN_00496390 FUN_00497010 FUN_004984f0 YSF_00415190 YSF_00425640
- * YSF_0042c060 YSF_0041fc40 YSF_00420bb0 YSF_004257c0 YSF_00425940 YSF_00425ac0 (mempool.h's alloc, one
+ * YSF_0042c060 / YSF_004c17f0 YSF_0041fc40 YSF_00420bb0 YSF_004257c0 YSF_00425940 YSF_00425ac0 (mempool.h's alloc, one
  * per pool type): the slot at n goes live; full, 0 — or with flags bit 0, RuntimeError("capa:<cap>") at line 137 */
 void *pool_alloc(gpool *p, uint32_t size)
 {
@@ -87,7 +87,7 @@ void *pool_alloc(gpool *p, uint32_t size)
  * FUN_00403770 FUN_00427070 FUN_004271d0 FUN_00427240 FUN_0042ec10 FUN_00435c70 FUN_00435e10 FUN_0043ac40 FUN_0043d6e0
  * FUN_0043d840 FUN_0043d9a0 FUN_0043db00 FUN_00445b30 FUN_00445c90 FUN_004496d0 FUN_0044eed0 FUN_0046f870 FUN_00472be0
  * FUN_004758b0 FUN_004789f0 FUN_0047dd00 FUN_00482290 FUN_00487df0 FUN_00497100 FUN_004985e0 YSF_00415290 YSF_00425740
- * YSF_0042c160 YSF_0041fd40 YSF_004258c0 YSF_00425a40 YSF_00425bc0 YSF_004313e0 YSF_00439490 (mempool.h's free): o
+ * YSF_0042c160 / YSF_004c18f0 YSF_0041fd40 YSF_004258c0 YSF_00425a40 YSF_00425bc0 YSF_004313e0 YSF_00439490 (mempool.h's free): o
  * found among the first n − 1 live closes its gap (not found: taken to be the last); the last live slot cleared, o the
  * free slot at the new n. 0 is ignored. */
 void pool_free(gpool *p, void *o)

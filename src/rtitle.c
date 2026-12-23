@@ -115,6 +115,10 @@ void title_rank(const void *wnd)
     }
 }
 
+#else
+#define DEV (g_rd->dev)
+rtitle_refs g_title;
+#endif
 /* a texture size's power of two (the size's lowest set bit doubled until it reaches the size) */
 static uint32_t pow2_up(uint32_t v)
 {
@@ -123,7 +127,7 @@ static uint32_t pow2_up(uint32_t v)
     return p;
 }
 
-/* FUN_00498a20: the title — on a wide screen the window's side channels (+0x160, +0x20C) and the picture fitted
+/* FUN_00498a20 / YSF_004c0b10: the title — on a wide screen the window's side channels (+0x160, +0x20C) and the picture fitted
  * to the 4:3 area (else over the whole backbuffer, half-pixel offset); the window's texture +0x2C4 at its size
  * (640×480, or 1024×768 when +0x2C8 is 1 and the screen is 4:3) in its power-of-two texture; then the two
  * overlays' fades step toward their flags by 0.05 × the pacer's step, each drawn while not 0 */
@@ -187,20 +191,37 @@ static uint32_t pow2_from(uint32_t v)
     return p;
 }
 
-/* FUN_00499010: the load window's preview — the selected save's picture across the whole backbuffer width, between
+/* FUN_00499010 / YSF_004c1420: the load window's preview — the selected save's picture across the whole backbuffer width, between
  * the 2:1 area's y of 0 and of 320 (0x4d7850, centred), uv up to its size in its power-of-two texture; render mode
  * 1, VB 5, one pre-transformed strip */
 void title_preview_draw(void *rec, const rtitle_load *l)
 {
     (void)rec;
+#ifdef DE_GAME_YSF   /* the whole back buffer; off 4:3 the 4:3 area */
+    const float H = fild_u32(g_rd->pp.BackBufferHeight);
+    const long double sy = (long double)H / x87_rt(480.0L);
+    float x0 = -0.5f, y0 = (float)(sy * x87_rt(0.0L) * 0.5 - 0.5);
+    float W = (float)((long double)fild_u32(g_rd->pp.BackBufferWidth) / x87_rt(640.0L) * x87_rt(640.0L) - 0.5);
+    float y1 = (float)(x87_rt(480.0L) * sy + y0);
+    if (rs_aspect_x(0) != 1.0) {
+        x0 = rs_fit_x(0.0, 2, 0);
+        y0 = 0.0f;
+        W = rs_fit_x(640.0, 2, 0);
+        y1 = H;
+    }
+#else
     const float W = (uint32_t)g_rd->pp.BackBufferWidth;
+#endif
     const float u = (double)(int32_t)l->w / (double)pow2_from(l->w);
     const float v = (double)(int32_t)l->h / (double)pow2_from(l->h);
+#ifndef DE_GAME_YSF
     const float y0 = rs_fit_wide_y(0.0, 2, 0);
     const float y1 = rs_fit_wide_y(320.0, 2, 0);
+    const float x0 = 0.0f;
+#endif
     rtlvert1 q[4] = {
-        { 0.0f, y0, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, 0.0f },
-        { 0.0f, y1, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, v },
+        { x0, y0, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, 0.0f },
+        { x0, y1, 0.0f, 1.0f, 0xFFFFFFFFu, 0.0f, v },
         { W, y0, 0.0f, 1.0f, 0xFFFFFFFFu, u, 0.0f },
         { W, y1, 0.0f, 1.0f, 0xFFFFFFFFu, u, v },
     };
@@ -214,6 +235,7 @@ void title_preview_draw(void *rec, const rtitle_load *l)
     uint32_t start;
     if (d3dvbuf_put(vb, q, 4, &start)) IDirect3DDevice9_DrawPrimitive(g_rd->dev, D3DPT_TRIANGLESTRIP, start, 2);
 }
+#ifndef DE_GAME_YSF
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 

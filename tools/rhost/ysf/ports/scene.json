@@ -22,6 +22,7 @@
   "ymesh_find": {"va": "0x425550", "args": ["s0"]}
  },
  "binds": {
+  "g_yscene_calls.sky_setup": "port:ysky_setup",
   "g_yscene_calls.xx_new2": "port:xx_new",
   "g_yscene_calls.sky_new": "port:sky_new",
   "g_yscene_calls.script_setup": "port:yscript_setup",
@@ -55,7 +56,6 @@
   "g_yscene.z_far2": "0x596104"
  },
  "gates": {
-  "g_yscene_calls.sky_setup": {"site": "0x4236b8", "in": "0x423550", "off": "0x174", "to": "0x4be6e0", "args": ["s0", "s1"]}
  },
  "dead_stack": {"0x424050": "the exits' template lies in the frame: what no set-up writes goes into every entry"}
 }

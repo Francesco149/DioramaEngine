@@ -1,9 +1,10 @@
 {
  "title": "GoWndDialog, the message and choice window (object/go_wnddialog.cpp)",
- "sources": ["gwnddialog", "gmisc2", "gscr_win", "gscr_wnd"],
+ "sources": ["gmisc", "gwnddialog", "gmisc2", "gscr_win", "gscr_wnd"],
  "needs": ["gwnddialognew", "gdtor"],
- "headers": ["gwnddialog.h", "gwnddialognew.h", "gmisc2.h", "gscr_win.h", "gscr_wnd.h", "gdtor.h"],
+ "headers": ["gwnddialog.h", "gwnddialognew.h", "gmisc2.h", "gscr_win.h", "gscr_wnd.h", "gdtor.h", "gmisc.h"],
  "functions": {
+  "main2_new": {"va": "0x4c3b90", "args": ["s0"], "pops": 4},
   "dialog_input": {"va": "0x4c19d0", "args": [], "call": "dialog_input((rdialog *)f->in.eax, 1)"},
   "dialog_pick_label": {"va": "0x4c1970", "args": ["s0"], "pops": 4},
   "dialog_new": {"va": "0x4c19f0", "args": ["s0"], "pops": 4},
@@ -20,6 +21,17 @@
   "ystr_escapes": {"va": "0x4dee10", "args": ["s0", "s1"], "not_results": {"ebx": "saved and restored", "esi": "as ebx", "edi": "as ebx"}}
  },
  "binds": {
+  "g_wg.main2_seq": "0x606660",
+  "g_wg.main2_vt": "0x55f374",
+  "g_wg.in_idx": "own",
+  "g_wg.in_slots": "own",
+  "g_wg.script_seq": "own",
+  "g_wg.script_vt": "own",
+  "g_wg.steam_on": "own",
+  "g_wg.steam_off": "own",
+  "g_wg.steam_key": "own",
+  "g_wg.lb": "own",
+  "g_wg.ta_mode": "own",
   "g_gwnddialognew.seq": "0x60665c", "g_gwnddialognew.vt": "0x55d6f8", "g_gwnddialognew.hires": "0x57d4cc",
   "g_gwnddialog.paused": "0x59373b", "g_gwnddialog.whole": "0x594761", "g_gwnddialog.follow": "0x594760",
   "g_gwnddialog.in_idx": "0x5b6498", "g_gwnddialog.in_slots": "0x5b6430", "g_gwnddialog.mouse": "0x5c226c",

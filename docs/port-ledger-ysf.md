@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1270 game functions / 458,175 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (37.58% of bytes); + 0 library functions; 1268 with a row.
+**1292 game functions / 476,103 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (39.05% of bytes); + 0 library functions; 1290 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -357,10 +357,15 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x420bb0` | `GlobalObj55A074__Alloc_420BB0` | 253 | game | `ripple`: `ripple_alloc` | src/gobj.c |
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x4212d0` | `sv_delete_4212D0` | 250 | game | `save`: `ysv_delete` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x4213e0` | `sv_load_4213E0` | 1238 | game | `save`: `ysv_load` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x4218c0` | `sub_4218C0` | 958 | game | `save`: `ysv_info` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x421cc0` | `map_dir_421CC0` | 77 | game | `save`: `map_dir` | src/gload.c |
 | `0x421d10` | `GetResourceType_421D10` | 118 | game | `save`: `ystage_of` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x421e70` | `map_change_start_421E70` | 560 | game | `ripple`: `ymap_change` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4220a0` | `bgm_find_4220A0` | 46 | game | `save`: `bgm_find` | src/gload.c |
+| `0x4220d0` | `sub_4220D0` | 1627 | game | `save`: `ygload` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x422730` | `sub_422730` | 2252 | game | `save`: `ymap_load` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x423030` | `scene_file_load_423030` | 518 | game | `scene`: `yscene_load` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423240` | `sub_423240` | 436 | game | `scene`: `ybgm_play` | src/ysf/scene.c, src/ysf/scene.h |
 | `0x423400` | `sub_423400` | 109 | game | `scene`: `yvoice_say` | src/ysf/scene.c, src/ysf/scene.h |
@@ -729,10 +734,15 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4be5b0` | `sky_new_4BE5B0` | 134 | game | `scrcmd2`: `sky_new` | src/gscr_scene.c |
 | `0x4be640` | `GoSkyBox__vf4` | 27 | game | `skybox`: `ysky_delete` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4be660` | `sub_4BE660` | 120 | game | `skybox`: `ysky_dtor` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4be6e0` | `sub_4BE6E0` | 1131 | game | `skybox`: `ysky_setup` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4beb50` | `sub_4BEB50` | 1190 | game | `skybox`: `ysky_layers` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf000` | `sky_update_4BF000` | 371 | game | `skybox`: `ysky_update` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf180` | `sub_4BF180` | 589 | game | `skybox`: `ysky_draw` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf3f0` | `sub_4BF3F0` | 17 | game | `skybox`: `ysteam_first` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf440` | `demo_new_4BF440` | 201 | game | `skybox`: `ydemo_new` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf510` | `GoWndDemo__vf4` | 27 | game | `skybox`: `ydemo_delete` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf530` | `sub_4BF530` | 179 | game | `skybox`: `ydemo_dtor` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bf5f0` | `GoWndDemo__vf8` | 33 | game | `skybox`: `ydemo_update` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf620` | `demo_map_set_4BF620` | 25 | game | `skybox`: `ydemo_map_set` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf640` | `sub_4BF640` | 159 | game | `skybox`: `ydemo_end` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bf6e0` | `sub_4BF6E0` | 98 | game | `skybox`: `ytitle_run` | src/ysf/skybox.c, src/ysf/skybox.h |
@@ -747,7 +757,17 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4bf960` | `title_pick_ta_4BF960` | 42 | game | `skybox`: `ytitle_ta` | src/ysf/skybox.c |
 | `0x4bf990` | `sub_4BF990` | 41 | game | `skybox`: `ytitle_ta_story` | src/ysf/skybox.c |
 | `0x4bf9c0` | `sub_4BF9C0` | 69 | game | `skybox`: `ytitle_ach` | src/ysf/skybox.c |
+| `0x4bfa10` | `sub_4BFA10` | 341 | game | `skybox`: `ytitle_load` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4bfb70` | `sub_4BFB70` | 411 | game | `skybox`: `ytitle_options` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4bfd10` | `sub_4BFD10` | 19 | game | `skybox`: `ytitle_quit` | src/ysf/skybox.c |
+| `0x4bfd30` | `sub_4BFD30` | 2378 | game | `skybox`: `ytitle_start` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4c0680` | `sub_4C0680` | 1162 | game | `skybox`: `ytitle_step` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4c0b10` | `sub_4C0B10` | 1096 | game | `skybox`: `title_draw` | src/rtitle.c |
+| `0x4c0f60` | `sub_4C0F60` | 850 | game | `skybox`: `ymovie_start` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4c12c0` | `sub_4C12C0` | 351 | game | `skybox`: `ymovie_step` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4c1420` | `sub_4C1420` | 967 | game | `skybox`: `title_preview_draw` | src/rtitle.c |
+| `0x4c17f0` | `PoolManager4985E0__Alloc_4C17F0` | 253 | game | `skybox`: `alloc_zzz` | src/gobj.c |
+| `0x4c18f0` | `sub_4C18F0` | 118 | game | `skybox`: `free_zzz` | src/gobj.c |
 | `0x4c1970` | `sub_4C1970` | 86 | game | `dialog`: `dialog_pick_label` | src/gscr_win.c |
 | `0x4c19d0` | `sub_4C19D0` | 29 | game | `dialog`: `dialog_input` | src/gwnddialognew.c |
 | `0x4c19f0` | `dialog_new_4C19F0` | 223 | game | `dialog`: `dialog_new` | src/gwnddialognew.c |
@@ -761,6 +781,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c1fc0` | `dialog_layout_4C1FC0` | 560 | game | `dialog`: `dialog_layout` | src/gwnddialognew.c |
 | `0x4c2200` | `dialog_pick_4C2200` | 56 | game | `dialog`: `dialog_pick` | src/gmisc2.c |
 | `0x4c2240` | `dialog_update_4C2240` | 1937 | game | `dialog`: `dialog_update` | src/gwnddialog.c |
+| `0x4c3ab0` | `sub_4C3AB0` | 216 | game | `skybox`: `ymenu_sprites_init` | src/ysf/skybox.c, src/ysf/skybox.h |
+| `0x4c3b90` | `main2_new_4C3B90` | 146 | game | `dialog`: `main2_new` | src/gmisc.c |
 | `0x4dee10` | `str_escapes_4DEE10` | 638 | game | `dialog`: `ystr_escapes` | src/gscr_wnd.c, src/gscr_wnd.h |
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |

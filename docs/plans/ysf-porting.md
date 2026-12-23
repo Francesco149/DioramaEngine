@@ -264,6 +264,12 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - A stun is state 3 of the AI with motion 0x13b (Ys VI 0x133), ended by `chan_set(4)`; `ai.fx_on` = an effect rides `a->rot`, freed at its end and at the death. Four AIs call `yai_hit` themselves
   (from 0x44d660, 0x45c0b0, 0x45dec0, 0x45fdd0): not only the pre-step.
 - Draw order and count decide everything after it: `random_u15() % n` is signed there (`cdq; idiv`), a `div` or `and 0x80000001` elsewhere. A wrong count shows as `rng` / `mt=` in the hybrid, not in shadow.
+- The game block (0x5c4118, 0x1c28 bytes) through one bound pointer: offsets, not addresses (`ysf/ysave.c` `GI(off)`): `P check` takes 0x5c.... in code for an address of Ys VI.
+- The map change and load are `ysf/ysave.c` `ygload` / `ymap_load`, shadowed whole (405 calls). An inlined `4 * bb_h / 3` block with 640.0 is `rs_fit_x` (mode 2 centred,
+  3 stretched right), its `1.0 !=` test `rs_aspect_x(0)`.
+- A dialog line's or a draw record's callback: bind retail's address (`g_ysky.cb_*`), never the C function.
+- `rh_movie_lock` flags *every* texture locked while it is raised: only around `mv_open` / `mv_upload` (`g_ysky.movie_lock`, set by `skybox.json`'s `init`). Raised by a row around a whole
+  update or map load: shadow clean, D3D hash different in all 25 hybrids.
 
 ## 8. Not yours
 

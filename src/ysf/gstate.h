@@ -16,7 +16,7 @@ typedef struct ygstate_refs {
 } ygstate_refs;
 extern ygstate_refs g_ygstate;
 typedef struct ygstate_calls {            /* the unported callees */
-    void *(*main2_new)(void *o);                                                   /* 0x4c3b90 */
+    struct wg_main2 *(*main2_new)(void *o);                                                  /* 0x4c3b90 */
     void (*main2_open)(void *o, int32_t mode);                                     /* 0x4c3da0 */
     void *(*shop_new)(void *o);                                                    /* 0x4d8030 */
     void (*shop_open)(void *o, int32_t mode);                                      /* 0x4d82e0 */
