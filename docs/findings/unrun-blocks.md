@@ -78,13 +78,23 @@ Retail and the port on a play's state with a few fields changed (`tools/rhost/RE
 
 - 13 plays that end as the pure run (state + D3D stream): galba-roa-hard, leg-07a, leg-12b, leg-15, leg-19, menus-mouse-catastrophe, nightmare-extras,
   shop-mouse, ta-monkey-n17, time-attack, title-mouse, ini-dictionary, town-shop (field-combat too, with an older build).
-- **Without that proof:** `boss-rush` (stopped by hand at frame 100,243 of 102,075) and `nightmare-leg-17a` (died in `rs_flush`'s attempts at frame 1,000, cause
-  not looked for): their comparisons are counted (each is made on a state put back and checked by itself), their ends are not known.
+- **Without that proof:** `boss-rush` (stopped by hand at frame 100,243 of 102,075) and `nightmare-leg-17a` (died in `rs_flush`'s attempts at frame 1,000; probably
+  what broke Felghana's leg-13: below; not run again): their comparisons are counted (each is made on a state put back and checked by itself), their ends are not known.
 - 9 plays with all functions: 1,214 tried, 1.01 M attempts, 900 K compared (44 a second with four runs at once; 200-400 for a small function).
 - **Port bugs:** an unsigned dword went into x87 exactly, retail's `fild` + `fadd` 2^32 rounds at 24 bits (`src/fild.h`; swept through both games); the pacer's
   quantum loop and the submesh alpha kept in a register (0x4dd060, 0x4e4baf); Felghana's `str_subst_apply` with no room (0x42cab0). None occurs in a play.
 - Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. **Open:** `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1: 289 dwords differ).
 - Not coverable: what reaches the host before it returns (start-up, windows, files written, threads, movies: ~40 functions), functions whose state no play enters.
+
+**Felghana (2026-12-23), the walk over every compared constant** (README §Perturbed calls): 849 of 1,193 ported functions tried on 39 plays, 1,101 K comparisons,
+12,133 blocks entered and equal. The known hole (act_tick 0x430339 without f461168) is found in every play tried, at attempt 80-85, a 20 s run.
+- **Port bugs:** `enemy_stats` 0x414842: in the boss rush kinds 76 and 77 get 75's resistance 0 = -0.5 (1.5 times the damage of that element; the port left the
+  record's value); `gini_get_str` 0x50be0c: no room asked for is no error in Felghana (no caller does). Everything else: `perturb_verdicts.tsv`.
+- **Proven beyond the plays:** the motion scripts' interpreter 0x403180: 170 of its 197 blocks, the opcodes' operands taken from other opcodes.
+- **Not tried:** functions no play tried calls (the summary's `never called:`; pools' constructors, `scrcmd` / `scrcmd2`, start-up), `no_shadow` ones. The script
+  interpreter 0x4b63c0: `ysf-script-funcs.md` instead (129 of 145 script functions run, 16 never).
+- **Thin:** what depends on geometry (0x431600), on a chain of pointers (0x41bf70, 0x41bb70), on several fields at once with no block between them.
+- **Trap:** an altered draw record made `rs_flush` call data; it reached a system DLL and the play broke frames later (45 in leg-13). Its two fields stay (`KEEP`).
 
 **Odd ini files** (one-time, 120 seeded `ys6_win.ini` on `quit-title`: long and empty names, open quotes, lone lead bytes, GUIDs; pure vs hybrid, the written ini too):
 33 blocks run for the first time. LF / CRLF files, 111: 109 end equal, 2 die in both (0x4d408f, a division by a zero from the ini). CR-only files, 9: one line

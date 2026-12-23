@@ -3,6 +3,12 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-23 — altered calls on Felghana's fresh port: the walk (`docs/findings/unrun-blocks.md`)
+
+- Every constant a field, a bit field or an entry register is compared with is tried first, each under the state that reaches the comparison; 3 times faster
+  (the savestates' copies stay read-only). The hole one play in 26 showed (Adol's dash, 0x430339) is now found in leg-12, -15 and -16 within 100 attempts each.
+- 849 functions, 1,101 K comparisons: two port bugs (`enemy_stats` in the boss rush, `gini_get_str`). Script functions never run: 16, `ysf-script-funcs.md`.
+
 ## 2026-12-23 — altered calls: the port against retail on states no play reaches (`rh_perturb.c`, `perturb.py`)
 
 - At a hook's entry in a running play: savestate, a few fields changed, retail's body, the same change, the port, every dword compared, all put back.
