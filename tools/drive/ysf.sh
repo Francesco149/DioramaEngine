@@ -383,3 +383,15 @@ zir() {
         | grep -E "found:|best score|PENDING|applied NOTHING|rror" | cut -c1-90
     echo "boss $b -> $(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')"
 }
+# up R GOAL SCORE CELL [T [LOSS [PYMIN]]]: a climb by search among moving platforms: your own GOAL and SCORE, CELL = what else
+# tells states apart (a platform's f32(OBJ+0x194) // 1, mp // 900); double jumps and whirls; holds SETTLE (60) idle frames
+up() {
+    local r=$1 goal=$2 score=$3 cell=$4 T=${5:-100} L=${6:-40} PM=${7:--99} h a d m
+    h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//'); m=$(mapof $r)
+    a=()
+    for d in L R U D UL UR DL DR; do a+=("$d*8" "{$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*4 {$d|C}*3 $d*30" "{X}*12 .*4 {X}*12 $d*24"); done
+    ./rd search $r --goal "$goal" --avoid "hp < $((h - L > 1 ? h - L : 1)) or map != $m or py < $PM" \
+        --cell "(px // 1.5, pz // 1.5, py // 2, $cell)" --score "$score" --settle ${SETTLE:-60} --time-limit $T --shorten-time 4 \
+        --apply-best --actions "${a[@]}" ".*30" ".*60" 2>&1 | grep -E "found:|PENDING|bad expression|WARN|rror" | cut -c1-110
+    ./rd eval $r map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
+}

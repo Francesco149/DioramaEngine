@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-35): where the next leg starts
+## Handover (2026-12-24, after leg-38): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -86,6 +86,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-35** | leg-34 | warp Entrance, East Corridors, `S_5004` / `S_5008` / `S_5500`, organ (cross + pipe), `S_5300`..`S_5302`, Lv 37; save **No.46** ("Castle - Dungeon", `S_5303`, map 193): HP 276, gold 4499, Raval 93 |
 | **leg-36** | leg-35 | `S_5302` platforms → `S_5301` from above → `S_5300`: **Battle Saber** (worn), Lv 38; save **No.47** (`S_5303`): STR 220, gold 7752 |
 | **leg-37** | leg-36 | **Zirduros beaten** (Lv 40), `S_5304` (Elena, Bob, Andre: **Clock Tower Key**); save **No.48** (`S_5303`): HP 293, STR 226, gold 7752, Raval 93 |
+| **leg-38** | leg-37 | the Clock Tower `S_5400`..`S_5404`, `S_5501` (four statues), Lv 41; save **No.49** (`S_5502` "Castle - Keep", map 204): HP 299, gold 11252 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -95,19 +96,30 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-38** = the Clock Tower (`S_5400`..`S_5404`, `S_5501`) to the "Keep" save `S_5502`; leg-39 = Chester 2.
-`ld R 47` = No.48 (page 6, row 7: **the next save, No.49, is on page 7 row 0**: `R*3` in the save list before `sv R 0`).
-No.48 is at the `S_5303` monument (map 193): exit 2 → 197. Gear: Battle Saber Lv1, Battle Shield, Battle Armor Lv2, Stone
-Shoes; Adol Lv 40, HP 293, STR 226; Illusion Mirror x2, Amulet x3. No monument inside the tower: the leg is the whole climb.
+**Next: leg-39** = Chester 2 from the `S_5502` monument (map 204; `ld R 48` = No.49, page 7 row 0; the next save is No.50,
+page 7 row 1). Walk west and north: exit 1 → map 206, the scene, `S_5599` (read `bosses.md`: Time Attack beat him with other
+gear), then the unwinnable Garland fight (HP stays 1) and town. Then Dularn 2, Garland, the island, Galbalan.
 **Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
 
-**Clock Tower, begun [RD, not filed].** `S_5400` (197): `rd go 23 17.5`, Z, `pk R 1` (the key), walk (23, 23) → 198.
-`S_5401` (198) is a side-on shaft at z ~9 (`rd map` and `--side` are of little use; `gom R` in ysf.sh lists the live
-platforms: buckets move, gears turn; `rd look` for a picture). Exit 1 → 199 at (-6, y 48); ledges at y 8 / 12 / 20 / 28 / 36 /
-48; Ruby chest (-14, y 20); torch (22, y 17) to be lit with Ignis (guide). Got: clear the floor (`rd fight --radius 45 --dy
-3`), then by search: bucket (-10, y 4..8) → lower cog (y 8) → upper cog (y 12, 64 HP to its spikes). Run `r38`, checkpoint
-`cog2` (HP 199) stands there; next: the y 12 ledge x 8..20. Guide: GameFAQs 61642 `?page=2` (torches, weighted platforms:
-the four buckets x 6..18 y 46..50; four statues, one a room `S_5401`..`S_5404`).
+**Climbing a shaft [RD leg-38].** `rd map R --side` draws every ledge and moving platform: look at it first. `gom R` =
+the live platforms (object addresses; x y z at +0x190; a platform's y = its floor, Adol stands at `py` = y + 1.075).
+`gs` for fixed ledges; on moving ones `up R GOAL SCORE CELL` (ysf.sh) with the platforms' positions in CELL and
+`abs(px - X) < 1.7 and abs(py - f32(OBJ+0x194) - 1.075) < 0.2` as GOAL, one platform per call. A "found" that is mid-air
+(look at `py` against the platform) is redone with a longer SETTLE. **After a torch, press `2` again**: with Ignis
+selected `C` shoots instead of whirling and every long gap fails.
+- Torches: a jump shot; the fireball leaves ~11 frames after the press, about 1 above Adol (`.*30 X*6 .*2 C*3` lit
+  `S_5404`'s second one from 3.5 away). A lit torch shows in `rd look`; in play, the platforms move.
+- `S_5401`: east over the cogs to the y 12 ledge, torch at (22, y17), rising platform → y20 → y28 → y36 → the locked
+  door (y48). Weights (x 6 / 10 / 14 / 18, pairs 1-2 and 3-4): stand on 1 to y 43, then 3 to 42, back over 1 to the
+  ledge, 2, double jump onto 4 and again at once to the statue (26, y56); back through the door at (-6, 48).
+- `S_5402`: `gs` alone: y16, y32, y50, the statue (23, y57), the door (-10, y64).
+- `S_5403`: torch (-24, y4.5) from (-19, 10); platforms to the y8 ledge; the torch at x 0; buckets to y44, ledges to
+  y60, the cog at (3, y76), y80 right, a charged Ventus glide with a double jump to y80 left, the statue (-32, y84);
+  the same way back over a y76 foothold to the door (6, y84).
+- `S_5404`: torch (36, y4.5, z 2.25) from the floor's east end, torch (8, y13) from the y8 ledge; footholds → y20 →
+  bucket (20) → y32 → bucket (36) → bucket (28) → y56; the statue is at (0, y41) below the west end. Back up the same
+  way (nothing leads up from y40). Weights: onto the moving bucket (x 24), 3rd (x 16), 1st (x 8), 2nd (x 12) until its
+  y ≤ 72.3, back to the 1st, the door ledge (y80).
 
 **Battle Saber [RD leg-36]** = `S_5300` box001 (x 37, y -56, z 4), reached only through `S_5301`'s upper way. From the
 `S_5303` monument: exit 0 → `S_5302`; `2`, then `gs R x z y` (ysf.sh) along (31,4,-8) (41,4,-4) (41,8,-2) (37.5,8,2)
@@ -174,9 +186,9 @@ Mirror used in the room, none); at (-0.2, -17.2, y 48) a gap: `rd search` with d
 Alice (C630, talk from (11.6, 2.2)) gives the Ivory Key; Elizabetha, Christof talk. No Topaz seen on the way.
 Cynthia: Katol Elixir 10000 G = +3 max HP.
 
-**Tool faults [leg-31, 32, 36, 38].** `rd search` ended the session, `exception c0000005 at eip 7ba7a414 (write 0)`,
-`esi 00917024 ebx 0000000c` (map 174, 166; map 192 and 198 with `esi 00958024`, frames 6863 / 6850); the run is unchanged and the
-same search worked on the next call. Logs: `$DIORAMA_EPHE/rd-crashes/`.
+**Tool faults [leg-31..38].** `rd search` ending the session (`c0000005 at eip 7ba7a414`) is fixed (`92d36d9`); a run
+keeps its old binary: `rd new NEW --from OLD` after a build. `gs` / `up` with a time limit over ~150 s outlive the rd
+call and print PENDING (`rd wait ID`).
 `rd look` replays the whole movie: ~180 s at 40 k frames. `tools/job stop` of a helper leaves the `rd search` it started
 running; it applies its path (`rd wait ID` from the busy message).
 
