@@ -1067,3 +1067,8 @@ The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: 
 - The third boss's homing shots (`0x4e61f0`) test their trail against the player as segments; the point nearest to him comes from (p . a + p . b) / |ab|^2, a sum where the projection needs a difference
   and an offset: away from the origin it is nearly always beyond 1 or below 0, and only the segment's end counts.
 - The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes) marks the save as cheated instead of writing a record. Ported as they are.
+
+## 112. Felghana: outside the rush the seventh boss's parts lose their resistances as they get them
+
+`GoBoss7`'s set-up (`0x4a7940`), sword not 5 and no time attack: each of the 35 parts gets +0xF4 .. +0x100 = 1.0 (`0x4a8039`), then the boss's 15 dwords of stats are copied to +0xD4 .. +0x10F (`0x4a8064`), over them:
+what stays is the boss's own +0xF4 .. +0x100, 0. In the time attack the copy comes first and the table `0x559b70` stands. No time-attack play shows it: altered calls did (`0x5c570c` 1 > 0).

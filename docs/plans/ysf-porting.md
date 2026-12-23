@@ -335,15 +335,11 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - A `.rdata` row read as bytes: start at its address, not at the line's (0x55c798 begins in the middle of `objdump`'s row): the one fault in 18 KB.
 - **GoBoss4** (`yboss4`, 0x13684+ bytes; large heap, 0x300950f0 in `ta-bosses`): 512 rocks (GoMesh; +0x390, states +0xC50, matrices +0x2060, first turns +0xA060), 64 to come (+0x13060, +0x13470 by the clock +0x13574), the shaft
   (+0x1366C, 1 .. 4: the fall between the hands). `ta-bosses` fights it only above 75 % HP: poke HP (+0xD8), `wish` (+0xBD4), `close` (+0xBD0), `turns` (+0x135A0) for the rest. Its update (`boss4u.c`): motion 8's
-  second sound comes from the node an earlier block left on the stack (`f_0037`, not its own `f_0017`); in motion 16 the stones' effects run past their 64 matrices when the cue does, into `late_at`.
+  second sound comes from the node an earlier block of the same call left on the stack (`f_0037`, not its own `f_0017`; 0x499bf8 writes that slot in every call that gets there: no dead stack, no `dead_stack` line); in motion 16 the stones' effects run past their 64 matrices when the cue does, into `late_at`.
 - **Every motion of a boss in one play** (the fourth's update: 15 motions x 3 difficulties, 3 laps, 6,000 frames, 4 minutes): the update takes the motion from `state` and the frame from the controller, so poke both: `state` = S,
   `ctl.t` = F - 3 (floats), `ctl.last` = `ctl.stop` = 2000.0, `ctl.flags` = 0, `cue` = 0, for each frame F at which the motion does something; between them leave 2 calls a frame. The script's commands are pokes of `q.on`.
   Pokes are dwords, aligned: two flag bytes go together. What was reached: a temporary `rh_log` in the port where `cue` changes, then `rhost.log` of the hybrid; the altered calls alone do not say what a play itself ran.
   `gxx_mirror` is 8 bytes longer than what a boss has: +0xC40 is its own field.
-- **GoBoss7** (`yboss7`): three bodies (itself, two hands): 6 models +0x160, controllers +0x180, motions +0x370, script queues +0x380, `act` / `step` +0x468, volumes +0x744 / +0x7C8 / +0x7D4, 35 parts +0x830, 16 flame
-  images +0x8EC, two mirrors +0xA00 / +0xA50. Done: its end and the turns, motions (`boss7.c`). Left: the set-up 0x4a7940 (its parts' volumes: 1; 6 for 1, 2, 30, 33; 10 for 3, 29, 32; 3 for 5 .. 7, 15 .. 17, 23, 24,
-  26, 27; 2 for 8 .. 14; 4 for 18 .. 22; `quiet` but 4, 28 and up; resistances 0x559b70; outside the rush (0x5c5664 != 5 and 0x5c570c <= 0) DEF 999 and no +0x13C, so not `yboss_part`; 28 sounds 0x559e44), 0x4a86f0,
-  0x4a8970, 0x4a8b00, 0x4a8b30, the AI 0x4a8b90 (10 KB), the update 0x4ab440 (21 KB), the draws 0x4b08f0 / 0x4b0a10 / 0x4b0b60; in boss5's range its constructor 0x4a7510 and mirrors 0x4a7400 / 0x4a74a0.
 - **GoBoss5** (`yboss5`, `boss5.c` / `boss5u.c`; 0x200148c0 in `ta-bosses`, frames 49869 .. 53444): the 4 bytes more are a float at +0x220, its way's pace: the motion +0x224, the script's queue +0x22C, all
   behind `hud_hp` later; `boss.c`'s pieces up to there take it (`HEAD(o)`). An act (+0x29C, clock `t` +0x284, count `cue` +0x278) beside each motion; what comes next +0x2A4 (motion) / +0x2A8 (act), 255: drawn. The play wins in
   the first half: `half` 2 (HP < 50 %), the dark (act 19), the end only by probes. Poke `next_state`, `next_act`, `again` 0, `hold` 0 and the controller's flag (+0x200 = 1): it starts any act at that frame; HP to 0.5 only in half 2
@@ -353,6 +349,15 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **Shadow two functions, not a module**: `farm.py scen NAMES --ed ysf "--extra=--hook shadow:NAME@3,shadow:NAME2@3 --stall-wall 900000"`, then `DIVERGE` / `hook-result shadow` in each `rhost.log`: 100 s for eight plays; `pb shadow boss --every 1`
   compares boss 4's rocks too (0.8 M calls) and does not end. `tools/job stop` leaves the farm's processes running: end your own there by PID (`farm.py sh`).
 - What the plays and probes together never enter: `farm.py scen .. --coverage FILE` takes any instruction's address, not only functions': every jump target of a big function in a file, `sort -u` over the runs.
+- **GoBoss7** (`yboss7`; `boss7.c`, its AI `boss7a.c`, its update `boss7u.c`): three bodies (itself, two hands): 6 models +0x160, controllers +0x180, motions +0x370, script queues +0x380, `act` / `step`
+  +0x468, two ways to a place (`yboss7_way` +0x4C4, the hands' +0x590), six orbs on its nodes (+0x5C4 .. +0x741), volumes +0x744 / +0x7C8 / +0x7D4, 35 parts +0x830 (outside the rush, 0x5c5664 != 5 and 0x5c570c <= 0, DEF
+  999 and no +0x13C: not `yboss_part`), 16 flame images +0x8EC, two mirrors +0xA00 / +0xA50. Every `goto` out of the AI's acts ends in one call of 0x4b0b60 (`yboss7_next`: a motion over, the next one).
+- **A set-up whose shadow differs in heap pointers only** (N x 3 of them: a part's block at +0xC8, +0x138, +0x178) allocated another *size* before: part 11 has 4 volumes, this page said 2. It is no host effect: every
+  other function was clean at every call (`@1`) and the hybrid was not; `hookbisect.py` with the new functions' names found it in 9 minutes.
+- **The seventh boss's acts in one play** (`probe.py cast`, `ta-bosses`, boss 0x200183b0, set up at frame 54009; drop the trace's keys after 54250, they restart the fight): max HP 10,000; `hurt` (+0x464) = 2 every 10 frames opens it
+  (act 0 step 1) and ends step 4; HP 6,000 = act 1; `taken` (+0x9AC) = 700 ends the hands' step 2; HP 900 = act 2; the hole by itself on Easy / Normal, `unk_9d4` = 1 on the difficulty 0; HP 0. The set-up outside the rush: 0x5c570c = 0 at 54000 .. 54030.
+- **A few functions at every call**: `farm.py scen PLAY --ed ysf "--extra=--hook shadow:F@1,shadow:G@1 --stall-wall 900000" --fetch rhost.log`, then `grep 'DIVERGE\|hook-result'` (20,000 calls of the seventh boss: 8
+  minutes); `pb shadow boss --every 7` compares every boss of the play and takes an hour.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes

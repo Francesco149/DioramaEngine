@@ -373,6 +373,9 @@ gobj *yboss8_delete(gobj *o, int32_t f)
     return o;
 }
 
+/* YSF_004b1360 (ESI): the device lost: its mirror goes */
+void yboss8_lost(yboss8 *o) { mirror_release(&o->mirror); }
+
 /* YSF_004b1bc0 (ESI): its motion again and again, the HUD */
 void yboss8_idle(yboss8 *o)
 {

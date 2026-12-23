@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1804 game functions / 1,107,410 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (90.82% of bytes); + 0 library functions; 1801 with a row.
+**1855 game functions / 1,156,336 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (94.83% of bytes); + 169 library functions; 2020 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -74,6 +74,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x406090` | `sub_406090` | 236 | game | `frame`: `engine_ini` | src/gapp.c |
 | `0x406180` | `sub_406180` | 2391 | game | `engcfg`: `ygame_config` | src/ysf/engcfg.c, src/ysf/engcfg.h |
 | `0x406ae0` | `engine_config_406AE0` | 3213 | game | `engcfg`: `yengine_config` | src/ysf/engcfg.c, src/ysf/engcfg.h |
+| `0x407770` | `platform_startup_407770` | 818 | game | `platform`: `platform_startup` | src/gplatform.c |
 | `0x407ab0` | `sub_407AB0` | 1310 | game | `engcfg`: `yapp_init` | src/ysf/engcfg.c, src/ysf/engcfg.h |
 | `0x407fd0` | `sub_407FD0` | 698 | game | `engcfg`: `ycfg_save_game` | src/ysf/engcfg.c, src/ysf/engcfg.h |
 | `0x408290` | `gq_cfg_kernel_408290` | 98 | game | `engcfg`: `ycfg_save_kernel` | src/ysf/engcfg.c, src/ysf/engcfg.h |
@@ -837,12 +838,23 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4a7600` | `boss4_parts_dtor_4A7600` | 92 | game | `boss`: `yboss7_parts_new` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a7660` | `sub_4A7660` | 83 | game | `boss`: `yboss7_parts_dtor` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a76c0` | `boss4_dtor_4A76C0` | 636 | game | `boss`: `yboss7_dtor` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a7940` | `sub_4A7940` | 2636 | game | `boss`: `yboss7_setup` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a8390` | `sub_4A8390` | 116 | game | `boss`: `yboss7_rise` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a8410` | `sub_4A8410` | 135 | game | `boss`: `yboss7_side` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a84a0` | `sub_4A84A0` | 96 | game | `boss`: `yboss7_play` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a8500` | `sub_4A8500` | 236 | game | `boss`: `yboss7_turn` | src/ysf/boss.h, src/ysf/boss7.c |
 | `0x4a85f0` | `sub_4A85F0` | 254 | game | `boss`: `yboss7_turn_hand` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a86f0` | `sub_4A86F0` | 618 | game | `boss`: `yboss7_go` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8970` | `sub_4A8970` | 398 | game | `boss`: `yboss7_go_hand` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8b00` | `sub_4A8B00` | 47 | game | `boss`: `yboss7_hands_idle` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8b30` | `sub_4A8B30` | 91 | game | `boss`: `yboss7_hands_down` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4a8b90` | `sub_4A8B90` | 10357 | game | `boss`: `yboss7_think` | src/ysf/boss.h, src/ysf/boss7a.c |
+| `0x4ab440` | `GoBoss7__vf8` | 21490 | game | `boss`: `yboss7_update` | src/ysf/boss.h, src/ysf/boss7u.c |
+| `0x4b08f0` | `sub_4B08F0` | 280 | game | `boss`: `yboss7_draw` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4b0a10` | `sub_4B0A10` | 324 | game | `boss`: `yboss7_draw_hands` | src/ysf/boss.h, src/ysf/boss7.c |
+| `0x4b0b60` | `sub_4B0B60` | 1772 | game | `boss`: `yboss7_next` | src/ysf/boss.h, src/ysf/boss7a.c |
 | `0x4b12d0` | `sub_4B12D0` | 118 | game | `boss`: `boss7_free` | src/ysf/boss7.c |
+| `0x4b1360` | `sub_4B1360` | 57 | game | `boss`: `yboss8_lost` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b13a0` | `boss4_new_4B13A0` | 175 | game | `boss`: `yboss8_new` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b1450` | `boss5_delete_4B1450` | 27 | game | `boss`: `yboss8_delete` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b1470` | `boss5_parts_new_4B1470` | 100 | game | `boss`: `yboss_parts_new` | src/ysf/boss.c, src/ysf/boss.h |
@@ -1293,14 +1305,35 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4f6070` | `aim_rank_4F6070` | 23 | game | `xx1`: `aim_rank` | src/glocus.c |
 | `0x4f6090` | `sub_4F6090` | 7967 | game | `xx2`: `yxx_proj_setup` | src/ysf/xx2.c, src/ysf/xx2.h |
 | `0x500cd0` | `sub_500CD0` | 136 | game | `xx1`: `xx_banner_update` | src/gxx.c |
+| `0x501170` | `xx_spin_setup_501170` | 372 | game | `boss`: `yxx_spin_setup` | src/ysf/boss.h, src/ysf/boss7u.c |
 | `0x5012f0` | `sub_5012F0` | 609 | game | `xx1`: `xx_spin_update` | src/gxx.c |
 | `0x501720` | `xx_attack_setup_501720` | 426 | game | `boss`: `xx_attack_setup` | src/gxxnew.c |
 | `0x5018d0` | `sub_5018D0` | 135 | game | `xx1`: `xx_attack_update` | src/gxx.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
+| `0x502560` | `platform_ach_get_502560` | 352 | game | `platform`: `platform_ach_get` | src/gplatform.c |
+| `0x502900` | `sub_502900` | 127 | game | `platform`: `yach_unlock` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x502980` | `sub_502980` | 958 | game | `platform`: `yach_kills` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x502d40` | `sub_502D40` | 235 | game | `platform`: `yach_play_time` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x502e30` | `sub_502E30` | 99 | game | `platform`: `yach_clear_time` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x502ea0` | `sub_502EA0` | 427 | game | `platform`: `yach_chris` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x503050` | `sub_503050` | 427 | game | `platform`: `yach_elena` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x503200` | `sub_503200` | 187 | game | `platform`: `yach_36` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5032c0` | `sub_5032C0` | 247 | game | `platform`: `yach_kill` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5033c0` | `sub_5033C0` | 284 | game | `platform`: `yach_3d` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5034e0` | `sub_5034E0` | 281 | game | `platform`: `yach_34` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x503600` | `sub_503600` | 186 | game | `platform`: `yach_level` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5036c0` | `sub_5036C0` | 224 | game | `platform`: `yach_death` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5037a0` | `sub_5037A0` | 258 | game | `platform`: `yach_jewels` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5038b0` | `sub_5038B0` | 301 | game | `platform`: `yach_forged` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x5039e0` | `sub_5039E0` | 239 | game | `platform`: `yach_clear` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x503ad0` | `sub_503AD0` | 27 | game | `platform`: `yach_spot` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x503af0` | `sub_503AF0` | 68 | game | `platform`: `yach_rush` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x504870` | `gt_listeners_clear_504870` | 191 | game | `platform`: `ygalaxy_clear` | src/ysf/platform.c, src/ysf/platform.h |
 | `0x506ad0` | `sub_506AD0` | 382 | game | `boss`: `mirror_target` | src/gres.c |
 | `0x506c50` | `mirror_rt_begin_506C50` | 112 | game | `boss`: `mirror_rt_begin` | src/gxx.c |
 | `0x506cc0` | `mirror_pass_506CC0` | 488 | game | `boss`: `mirror_pass` | src/gboss2.c |
 | `0x506eb0` | `mirror_fmt_ok_506EB0` | 50 | game | `boss`: `mirror_fmt_ok` | src/gres.c |
+| `0x5072b0` | `sl2_load_5072B0` | 285 | game | `platform`: `sl2_load` | src/gmisc2.c |
 | `0x5073d0` | `locus_key_5073D0` | 238 | game | `locus`: `locus_key` | src/glocus.c |
 | `0x5074c0` | `sub_5074C0` | 1602 | game | `locus`: `locus_trail` | src/rlocus.c |
 | `0x507b10` | `rt_format_507B10` | 805 | game | `corefile`: `rt_format` | src/rterror.c |
@@ -1761,7 +1794,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x529b50` | `SoundStream__vf0` | 30 | game | `ogg`: `ystream_del` | src/ysf/ogg.c, src/ysf/ogg.h |
 | `0x529b70` | `SoundStream_OggVorbis__vf20` | 6 | game | `ogg`: `yogg_ext` | src/ysf/ogg.c, src/ysf/ogg.h |
 | `0x529b80` | `gam_vorbis_load_529B80` | 468 | game | `ogg`: `vorbis_load` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529d60` | `j__fread` | 5 | game | `crtx`: `yogg_cb_read` | src/ysf/crtx.c |
 | `0x529d70` | `Forward_529D70` | 24 | game | `ogg`: `yogg_cb_seek` | src/ysf/ogg.c, src/ysf/ogg.h |
+| `0x529d90` | `j__fclose` | 5 | game | `crtx`: `yogg_cb_close` | src/ysf/crtx.c |
+| `0x529da0` | `j__ftell` | 5 | game | `crtx`: `yogg_cb_tell` | src/ysf/crtx.c |
 | `0x529db0` | `sub_529DB0` | 100 | game | `ogg`: `yogg_init` | src/ysf/ogg.c, src/ysf/ogg.h |
 | `0x529e20` | `SoundStream_OggVorbis__vf0` | 31 | game | `ogg`: `yogg_del` | src/ysf/ogg.c, src/ysf/ogg.h |
 | `0x529e40` | `sub_529E40` | 92 | game | `ogg`: `yogg_free` | src/ysf/ogg.c, src/ysf/ogg.h |
@@ -1814,3 +1850,187 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x52e740` | `zi_trees_fixed_52E740` | 46 | game | `zinflate`: `zi_trees_fixed` | src/zinflate.c |
 | `0x52e770` | `zi_flush_52E770` | 302 | game | `zinflate`: `zi_flush` | src/zinflate.c |
 | `0x52e8a0` | `zi_fast_52E8A0` | 970 | game | `zinflate`: `zi_fast` | src/zinflate.c |
+| `0x52eead` | `??_U@YAPAXI@Z` | 11 | lib | `crt`: `crt_new_arr` | src/crt_heap.c |
+| `0x52efaf` | `??_V@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete_arr` | src/crt_heap.c |
+| `0x52f00b` | `_sprintf` | 125 | lib | `crt`: `crt_sprintf` | src/crt_stdio.c |
+| `0x52f0b2` | `??3@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete` | src/crt_heap.c |
+| `0x52f0bd` | `_atol` | 22 | lib | `crt`: `crt_atol` | src/crt_ctype.c |
+| `0x52f0d3` | `_atoi` | 11 | lib | `crtx`: `ycrt_atoi` | src/ysf/crtx.c |
+| `0x52f0de` | `__atoi64` | 22 | lib | `crtx`: `ycrt_atoi64` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x52f190` | `__lockexit` | 9 | lib | `crt`: `crt_lockexit` | src/crt_core.c |
+| `0x52f199` | `__unlockexit` | 9 | lib | `crt`: `crt_unlockexit` | src/crt_core.c |
+| `0x52f3aa` | `__exit` | 22 | lib | `crt`: `crt__exit` | src/crt_core.c |
+| `0x52f60e` | `___onexitinit` | 49 | lib | `crt`: `crt_initonexit` | src/crt_core.c |
+| `0x52f63f` | `__onexit` | 60 | lib | `crt`: `crt_onexit` | src/crt_core.c |
+| `0x52f67b` | `_atexit` | 23 | lib | `crt`: `crt_atexit` | src/crt_core.c |
+| `0x52f7c0` | `__control87` | 783 | lib | `crt`: `crt_control87` | src/crt_start.c |
+| `0x52facf` | `??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z` | 135 | lib | `crt`: `crt_locale_update` | src/crt_locale.c |
+| `0x52fb56` | `__mbschr_l` | 188 | lib | `crt`: `crt_mbschr_l` | src/crt_mbcs.c |
+| `0x52fc12` | `__mbschr` | 23 | lib | `crt`: `crt_mbschr` | src/crt_mbcs.c |
+| `0x52fc29` | `__mbsrchr_l` | 188 | lib | `crt`: `crt_mbsrchr_l` | src/crt_mbcs.c |
+| `0x52fce5` | `__mbsrchr` | 23 | lib | `crt`: `crt_mbsrchr` | src/crt_mbcs.c |
+| `0x52fcfc` | `__fsopen` | 196 | lib | `crt`: `crt_fsopen` | src/crt_stdio.c |
+| `0x52fdc0` | `_fopen` | 23 | lib | `crt`: `crt_fopen` | src/crt_stdio.c |
+| `0x52fdd7` | `__fclose_nolock` | 119 | lib | `crt`: `crt_fclose_nolock` | src/crt_stdio.c |
+| `0x52fe4e` | `_fclose` | 124 | lib | `crt`: `crt_fclose` | src/crt_stdio.c |
+| `0x52fee5` | `??2@YAPAXI@Z` | 101 | lib | `crt`: `crt_new` | src/crt_heap.c |
+| `0x52ff4a` | `___ascii_stricmp` | 57 | lib | `crt`: `crt_ascii_stricmp` | src/crt_ctype.c |
+| `0x52ff83` | `__stricmp_l` | 213 | lib | `crt`: `crt_stricmp_l` | src/crt_ctype.c |
+| `0x530058` | `__stricmp` | 82 | lib | `crt`: `crt_stricmp` | src/crt_ctype.c |
+| `0x5301cc` | `___initstdio` | 177 | lib | `crt`: `crt_initstdio` | src/crt_stdio.c |
+| `0x53027d` | `?` | 0 | game | `crt`: `crt_endstdio` | src/crt_stdio.c |
+| `0x53029d` | `__lock_file` | 65 | lib | `crt`: `crt_lock_file` | src/crt_stdio.c |
+| `0x5302de` | `__lock_file2` | 50 | lib | `crt`: `crt_lock_file2` | src/crt_stdio.c |
+| `0x530310` | `__unlock_file` | 60 | lib | `crt`: `crt_unlock_file` | src/crt_stdio.c |
+| `0x53034c` | `__unlock_file2` | 47 | lib | `crt`: `crt_unlock_file2` | src/crt_stdio.c |
+| `0x53037b` | `_memcpy_s` | 125 | lib | `crt`: `crt_memcpy_s` | src/crt_mem.c |
+| `0x5312ff` | `_setlocale` | 323 | lib | `crt`: `crt_setlocale` | src/crt_locale.c |
+| `0x53146f` | `?_set_se_translator@@YAP6AXIPAU_EXCEPTION_POINTERS@@@ZP6AXI0@Z@Z` | 36 | lib | `crt`: `crt_set_se_translator` | src/crt_core.c |
+| `0x531493` | `Reset4F72E7_531493` | 17 | game | `crtx`: `ycrt_exc_init` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x5314a4` | `??0exception@std@@QAE@ABQBD@Z` | 83 | lib | `crtx`: `ycrt_exc_msg` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x531514` | `??0exception@std@@QAE@ABV01@@Z` | 93 | lib | `crtx`: `ycrt_exc_copy` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x531571` | `Exception4FF0AF__sub_531571` | 22 | game | `crtx`: `ycrt_exc_free` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x5315b5` | `_memmove_s` | 93 | lib | `crtx`: `ycrt_memmove_s` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x531620` | `_strrchr` | 45 | lib | `crt`: `crt_strrchr` | src/crt_mem.c |
+| `0x53164d` | `??_L@YGXPAXIHP6EX0@Z1@Z` | 101 | lib | `crt`: `crt_vec_ctor` | src/crt_mem.c |
+| `0x531710` | `??_M@YGXPAXIHP6EX0@Z@Z` | 99 | lib | `crt`: `crt_vec_dtor` | src/crt_mem.c |
+| `0x531773` | `_srand` | 18 | lib | `crt`: `crt_srand` | src/crt_core.c |
+| `0x531785` | `_rand` | 34 | lib | `crt`: `crt_rand` | src/crt_core.c |
+| `0x5317f6` | `_malloc` | 202 | lib | `crt`: `crt_malloc` | src/crt_heap.c |
+| `0x5318c0` | `crt_aligned_offset_malloc_5318C0` | 174 | game | `crt`: `crt_aligned_offset_malloc` | src/crt_heap.c |
+| `0x53196e` | `__aligned_free` | 26 | lib | `crt`: `crt_aligned_free` | src/crt_heap.c |
+| `0x531988` | `sub_531988` | 23 | game | `crt`: `crt_aligned_malloc` | src/crt_heap.c |
+| `0x53199f` | `_free` | 142 | lib | `crt`: `crt_free` | src/crt_heap.c |
+| `0x531b39` | `__itoa` | 42 | lib | `crt`: `crt_itoa` | src/gplitem.c |
+| `0x531b80` | `_strchr` | 190 | lib | `crt`: `crt_strchr` | src/crt_mem.c |
+| `0x531cff` | `__atof_l` | 171 | lib | `crt`: `crt_atof_l` | src/crt_ctype.c |
+| `0x531daa` | `_atof` | 19 | lib | `crt`: `crt_atof` | src/crt_ctype.c |
+| `0x531dde` | `__mbstok` | 23 | lib | `crt`: `crt_mbstok` | src/crt_mbcs.c |
+| `0x532244` | `__invalid_parameter` | 38 | lib | `crt`: `crt_invalid_parameter` | src/crt_core.c |
+| `0x5325f4` | `start` | 10 | lib | `crt`: `crt_entry` | src/crt_start.c |
+| `0x5325fe` | `?strtoxl@@YAKPAUlocaleinfo_struct@@PBDPAPBDHH@Z` | 559 | lib | `crt`: `crt_strtoxl` | src/crt_ctype.c |
+| `0x53282d` | `_strtol` | 43 | lib | `crt`: `crt_strtol` | src/crt_ctype.c |
+| `0x532867` | `?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z` | 54 | lib | `crt`: `crt_set_new_handler` | src/crt_core.c |
+| `0x53289d` | `__callnewh` | 40 | lib | `crt`: `crt_callnewh` | src/crt_heap.c |
+| `0x5328c5` | `?_set_new_mode@@YAHH@Z` | 63 | lib | `crt`: `crt_set_new_mode` | src/crt_core.c |
+| `0x532a2e` | `__tolower_l` | 277 | lib | `crt`: `crt_tolower_l` | src/crt_ctype.c |
+| `0x532b43` | `_tolower` | 44 | lib | `crt`: `crt_tolower` | src/crt_fltcvt.c |
+| `0x532c61` | `__strnicmp` | 94 | lib | `crtx`: `crt_strnicmp_x` | src/ysf/crtx.c |
+| `0x532cbf` | `__freea` | 32 | lib | `crt`: `crt_freea` | src/crt_heap.c |
+| `0x532cdf` | `?_strupr_s_l_stat@@YAHPADIPAUlocaleinfo_struct@@@Z` | 382 | lib |  | src/ysf/crtx.c |
+| `0x532e92` | `__strupr` | 101 | lib | `crtx`: `ycrt_strupr` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x532ef7` | `__endthreadex` | 60 | lib | `crt`: `crt_endthreadex` | src/crt_thread.c |
+| `0x532f75` | `__threadstartex@4` | 130 | lib | `crt`: `crt_threadstartex` | src/crt_thread.c |
+| `0x532ff8` | `__beginthreadex` | 176 | lib | `crt`: `crt_beginthreadex` | src/crt_thread.c |
+| `0x5330a8` | `__fread_nolock_s` | 522 | lib | `crt`: `crt_fread_nolock_s` | src/crt_stdio.c |
+| `0x5332b2` | `_fread_s` | 150 | lib | `crt`: `crt_fread_s` | src/crt_stdio.c |
+| `0x533348` | `_fread` | 29 | lib | `crt`: `crt_fread` | src/crt_stdio.c |
+| `0x533365` | `__fseek_nolock` | 138 | lib | `crt`: `crt_fseek_nolock` | src/crt_stdio.c |
+| `0x5333ef` | `_fseek` | 133 | lib | `crt`: `crt_fseek` | src/crt_stdio.c |
+| `0x533474` | `__ftell_nolock` | 413 | lib | `crt`: `crt_ftell_nolock` | src/crt_stdio.c |
+| `0x533611` | `_ftell` | 110 | lib | `crt`: `crt_ftell` | src/crt_stdio.c |
+| `0x533680` | `_strstr` | 134 | lib | `crtx`: `ycrt_strstr` | src/ysf/crtx.c, src/ysf/crtx.h |
+| `0x533706` | `_calloc` | 64 | lib | `crt`: `crt_calloc` | src/crt_heap.c |
+| `0x533750` | `_strlen` | 139 | lib | `crt`: `crt_strlen` | src/crt_mem.c |
+| `0x533df0` | `_strcmp` | 136 | lib | `crt`: `crt_strcmp` | src/crt_mem.c |
+| `0x534c1a` | `__get_errno_from_oserr` | 66 | lib | `crt`: `crt_errno_from_oserr` | src/crt_core.c |
+| `0x534c5c` | `__errno` | 19 | lib | `crt`: `crt_errno` | src/crt_core.c |
+| `0x534c6f` | `___doserrno` | 19 | lib | `crt`: `crt_doserrno` | src/crt_core.c |
+| `0x534c82` | `__dosmaperr` | 35 | lib | `crt`: `crt_dosmaperr` | src/crt_core.c |
+| `0x534fc1` | `__encode_pointer` | 114 | lib | `crt`: `crt_encode_pointer` | src/crt_core.c |
+| `0x535033` | `__encoded_null` | 9 | lib | `crt`: `crt_encoded_null` | src/crt_core.c |
+| `0x53503c` | `__decode_pointer` | 114 | lib | `crt`: `crt_decode_pointer` | src/crt_core.c |
+| `0x5350b7` | `___fls_getvalue@4` | 26 | lib | `crt`: `crt_fls_getvalue` | src/crt_core.c |
+| `0x5350d1` | `sub_5350D1` | 6 | game | `crt`: `crt_get_flsindex` | src/crt_core.c |
+| `0x5350d7` | `___set_flsgetvalue` | 52 | lib | `crt`: `crt_set_flsgetvalue` | src/crt_core.c |
+| `0x53510b` | `___fls_setvalue@8` | 29 | lib | `crt`: `crt_fls_setvalue` | src/crt_core.c |
+| `0x535165` | `__initptd` | 231 | lib | `crt`: `crt_initptd` | src/crt_core.c |
+| `0x53524c` | `__getptd_noexit` | 121 | lib | `crt`: `crt_getptd_noexit` | src/crt_core.c |
+| `0x5352c5` | `__getptd` | 26 | lib | `crt`: `crt_getptd` | src/crt_core.c |
+| `0x5352df` | `__freefls@4` | 303 | lib | `crt`: `crt_freefls` | src/crt_core.c |
+| `0x535afb` | `__unlock` | 23 | lib | `crt`: `crt_unlock` | src/crt_core.c |
+| `0x535b12` | `__mtinitlocknum` | 195 | lib | `crt`: `crt_mtinitlocknum` | src/crt_core.c |
+| `0x535bd5` | `__lock` | 51 | lib | `crt`: `crt_lock` | src/crt_core.c |
+| `0x535c2e` | `sub_535C2E` | 38 | game | `crt`: `crt_rtc_terminate` | src/crt_core.c |
+| `0x5363e2` | `___crtInitCritSecAndSpinCount` | 96 | lib | `crt`: `crt_init_critsec` | src/crt_core.c |
+| `0x536442` | `__malloc_crt` | 69 | lib | `crt`: `crt_malloc_crt` | src/crt_heap.c |
+| `0x536487` | `__calloc_crt` | 76 | lib | `crt`: `crt_calloc_crt` | src/crt_heap.c |
+| `0x5364d3` | `__realloc_crt` | 78 | lib | `crt`: `crt_realloc_crt` | src/crt_heap.c |
+| `0x536521` | `__msize` | 163 | lib | `crt`: `crt_msize` | src/crt_heap.c |
+| `0x5365c4` | `__controlfp_s` | 108 | lib | `crt`: `crt_controlfp_s` | src/crt_start.c |
+| `0x5366e2` | `crt_init_sse2_available_5366E2` | 13 | game | `crt`: `crt_init_sse2_available` | src/crt_start.c |
+| `0x536d59` | `__setmbcp` | 362 | lib | `crt`: `crt_setmbcp` | src/crt_mbcs.c |
+| `0x536ef3` | `___initmbctable` | 30 | lib | `crt`: `crt_initmbctable` | src/crt_mbcs.c |
+| `0x536f11` | `__openfile` | 713 | lib | `crt`: `crt_openfile` | src/crt_stdio.c |
+| `0x5371da` | `__getstream` | 312 | lib | `crt`: `crt_getstream` | src/crt_stdio.c |
+| `0x537467` | `__close_nolock` | 156 | lib | `crt`: `crt_close_nolock` | src/crt_lowio.c |
+| `0x537503` | `__close` | 205 | lib | `crt`: `crt_close` | src/crt_lowio.c |
+| `0x5375d0` | `__fileno` | 50 | lib | `crt`: `crt_fileno` | src/crt_stdio.c |
+| `0x537602` | `__freebuf` | 49 | lib | `crt`: `crt_freebuf` | src/crt_stdio.c |
+| `0x537633` | `__flush` | 104 | lib | `crt`: `crt_flush` | src/crt_stdio.c |
+| `0x53769b` | `__fflush_nolock` | 72 | lib | `crt`: `crt_fflush_nolock` | src/crt_stdio.c |
+| `0x5376e3` | `_flsall` | 218 | lib | `crt`: `crt_flsall` | src/crt_stdio.c |
+| `0x5377bd` | `sub_5377BD` | 9 | game | `crt`: `crt_flushall` | src/crt_stdio.c |
+| `0x537896` | `__ioinit` | 596 | lib | `crt`: `crt_ioinit` | src/crt_lowio.c |
+| `0x537aea` | `__fcloseall` | 159 | lib | `crt`: `crt_fcloseall` | src/crt_stdio.c |
+| `0x537b90` | `_memset` | 122 | lib | `crt`: `crt_memset` | src/crt_mem.c |
+| `0x537c10` | `_memcpy` | 869 | lib | `crt`: `crt_memcpy` | src/crt_mem.c |
+| `0x538ea3` | `_strcat_s` | 116 | lib | `crt`: `crt_strcat_s` | src/crt_mem.c |
+| `0x538f20` | `_strcspn` | 70 | lib | `crt`: `crt_strcspn` | src/crt_mem.c |
+| `0x538f66` | `_strncpy_s` | 181 | lib | `crt`: `crt_strncpy_s` | src/crt_mem.c |
+| `0x53901b` | `_strcpy_s` | 104 | lib | `crt`: `crt_strcpy_s` | src/crt_mem.c |
+| `0x5391fc` | `_CountryEnumProc@4` | 152 | lib | `crt`: `crt_country_enum_proc` | src/crt_locale.c |
+| `0x539308` | `_LangCountryEnumProc@4` | 466 | lib | `crt`: `crt_langcountry_enum_proc` | src/crt_locale.c |
+| `0x5394da` | `_LanguageEnumProc@4` | 193 | lib | `crt`: `crt_language_enum_proc` | src/crt_locale.c |
+| `0x53982f` | `_memcmp` | 5632 | lib | `crt`: `crt_memcmp` | src/crt_mem.c |
+| `0x53bfd9` | `__heap_init` | 48 | lib | `crt`: `crt_heap_init` | src/crt_heap.c |
+| `0x53c009` | `__cfltcvt_init` | 96 | lib | `crt`: `crt_cfltcvt_init` | src/crt_stdio.c |
+| `0x53c975` | `__fltin2` | 167 | lib | `crt`: `crt_fltin2` | src/crt_fltin.c |
+| `0x53ca1c` | `__isctype_l` | 184 | lib | `crt`: `crt_isctype_l` | src/crt_ctype.c |
+| `0x53cad4` | `___strgtold12_l` | 1736 | lib | `crt`: `crt_strgtold12_l` | src/crt_fltin.c |
+| `0x53d653` | `__sse2_mathfcns_init` | 20 | lib | `crt`: `crt_sse2_mathfcns_init` | src/crt_start.c |
+| `0x53d77e` | `crt_init_cxx_uef_53D77E` | 14 | game | `crt`: `crt_init_cxx_uef` | src/crt_start.c |
+| `0x53e0f2` | `__isleadbyte_l` | 56 | lib | `crt`: `crt_isleadbyte_l` | src/crt_ctype.c |
+| `0x53e1dc` | `__filbuf` | 299 | lib | `crt`: `crt_filbuf` | src/crt_stdio.c |
+| `0x53e307` | `__read_nolock` | 1474 | lib | `crt`: `crt_read_nolock` | src/crt_lowio.c |
+| `0x53e8c9` | `__read` | 253 | lib | `crt`: `crt_read` | src/crt_lowio.c |
+| `0x53e9c6` | `__lseek_nolock` | 117 | lib | `crt`: `crt_lseek_nolock` | src/crt_lowio.c |
+| `0x53ea3b` | `__lseek` | 220 | lib | `crt`: `crt_lseek` | src/crt_lowio.c |
+| `0x53eb17` | `__calloc_impl` | 286 | lib | `crt`: `crt_calloc_impl` | src/crt_heap.c |
+| `0x5402e9` | `__getbuf` | 73 | lib | `crt`: `crt_getbuf` | src/crt_stdio.c |
+| `0x540724` | `_isdigit` | 46 | lib | `crt`: `crt_isdigit` | src/crt_ctype.c |
+| `0x54094d` | `_realloc` | 539 | lib | `crt`: `crt_realloc` | src/crt_heap.c |
+| `0x541353` | `__sopen_s` | 32 | lib | `crt`: `crt_sopen_s` | src/crt_lowio.c |
+| `0x541873` | `__set_osfhnd` | 129 | lib | `crt`: `crt_set_osfhnd` | src/crt_lowio.c |
+| `0x5418f4` | `__free_osfhnd` | 134 | lib | `crt`: `crt_free_osfhnd` | src/crt_lowio.c |
+| `0x54197a` | `__get_osfhandle` | 119 | lib | `crt`: `crt_get_osfhandle` | src/crt_lowio.c |
+| `0x5419f1` | `___lock_fhandle` | 160 | lib | `crt`: `crt_lock_fhandle` | src/crt_lowio.c |
+| `0x541a91` | `__unlock_fhandle` | 39 | lib | `crt`: `crt_unlock_fhandle` | src/crt_lowio.c |
+| `0x541ab8` | `__alloc_osfhnd` | 410 | lib | `crt`: `crt_alloc_osfhnd` | src/crt_lowio.c |
+| `0x541c52` | `__commit` | 225 | lib | `crt`: `crt_commit` | src/crt_lowio.c |
+| `0x542060` | `__itoa_s` | 42 | lib | `crt`: `crt_itoa_s` | src/crt_stdio.c |
+| `0x542287` | `__forcdecpt_l` | 115 | lib | `crt`: `crt_forcdecpt_l` | src/crt_fltcvt.c |
+| `0x5422fa` | `__cropzeros_l` | 130 | lib | `crt`: `crt_cropzeros_l` | src/crt_fltcvt.c |
+| `0x54237c` | `__positive` | 28 | lib | `crt`: `crt_positive` | src/crt_fltcvt.c |
+| `0x542413` | `__forcdecpt` | 19 | lib | `crt`: `crt_forcdecpt` | src/crt_fltcvt.c |
+| `0x542426` | `__cropzeros` | 19 | lib | `crt`: `crt_cropzeros` | src/crt_fltcvt.c |
+| `0x5425a8` | `__cftoe_l` | 208 | lib | `crt`: `crt_cftoe_l` | src/crt_fltcvt.c |
+| `0x542678` | `__cftoe` | 32 | lib | `crt`: `crt_cftoe` | src/crt_fltcvt.c |
+| `0x542698` | `__cftoa_l` | 883 | lib | `crt`: `crt_cftoa_l` | src/crt_fltcvt.c |
+| `0x542b02` | `__cftof_l` | 187 | lib | `crt`: `crt_cftof_l` | src/crt_fltcvt.c |
+| `0x542bbd` | `__cftog_l` | 250 | lib | `crt`: `crt_cftog_l` | src/crt_fltcvt.c |
+| `0x542cb7` | `__cfltcvt_l` | 136 | lib | `crt`: `crt_cfltcvt_l` | src/crt_fltcvt.c |
+| `0x542d3f` | `__cfltcvt` | 35 | lib | `crt`: `crt_cfltcvt` | src/crt_fltcvt.c |
+| `0x542dc9` | `crt_ld12tod_542DC9` | 1348 | game | `crt`: `crt_ld12tod` | src/crt_fltin.c |
+| `0x543851` | `___mtold12` | 462 | lib | `crt`: `crt_mtold12` | src/crt_fltin.c |
+| `0x543a8b` | `__ismbblead` | 24 | lib | `crt`: `crt_ismbblead` | src/crt_mbcs.c |
+| `0x544055` | `crt_get_fmode_544055` | 57 | game | `crt`: `crt_get_fmode` | src/crt_lowio.c |
+| `0x5441de` | `__fptostr` | 191 | lib | `crt`: `crt_fptostr` | src/crt_fltcvt.c |
+| `0x54429d` | `crt_dtold_54429D` | 184 | game | `crt`: `crt_dtold` | src/crt_fltcvt.c |
+| `0x544355` | `__fltout2` | 144 | lib | `crt`: `crt_fltout2` | src/crt_fltcvt.c |
+| `0x54450e` | `?` | 0 | game | `crt`: `crt_termconout` | src/crt_lowio.c |
+| `0x54453b` | `crt_i10_output_54453B` | 2343 | game | `crt`: `crt_i10_output` | src/crt_fltcvt.c |
+| `0x545090` | `__CIlog10` | 79 | lib | `crtx`: `crt_ci_log10` | src/ysf/crtx.h |
+| `0x545290` | `__CIsin` | 79 | lib | `crtx`: `crt_ci_sin` | src/ysf/crtx.h |
+| `0x5453c0` | `__CIcos` | 79 | lib | `crtx`: `crt_ci_cos` | src/ysf/crtx.h |
+| `0x545730` | `__CIpow` | 84 | lib | `crtx`: `crt_ci_pow` | src/ysf/crtx.c |

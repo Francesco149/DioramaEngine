@@ -41,6 +41,7 @@ _Static_assert(__builtin_offsetof(yboss, stats) == 0xd4 && __builtin_offsetof(yb
                __builtin_offsetof(yboss, alpha) == 0x210 && __builtin_offsetof(yboss, q) == 0x228 && __builtin_offsetof(yboss, prev) == 0x270 &&
                sizeof(wg_bqueue) == 0x48, "yboss");
 
+typedef float yboss_spot[3];
 typedef struct yboss_refs {
     const uint8_t *paused;                /* 0x59373b */
     const uint8_t *whole;                 /* 0x594761 */
@@ -80,6 +81,13 @@ typedef struct yboss_refs {
     uint32_t *mirror_tex2;                /* 0x605a88 */
     void (*cb_draw5)(drawrec *r, uint32_t arg);   /* 0x4a6ec0 */
     int32_t *no_draw;                     /* 0x6064f0 a draw of the fourth boss left out, cleared by it */
+    yboss_spot *spots;                    /* 0x606758 [6][3] the seventh's places, */
+    uint32_t *spots_set;                  /* 0x6067a0: filled at the first use, */
+    yboss_spot *spots_h;                  /* 0x606724 [4][3] its hands', */
+    uint32_t *spots_h_set;                /* 0x606754 */
+    yboss_spot *rain[2];                  /* 0x606b00, 0x606ae8 [2][3] where motion 16's shots fall in act 1, by hand, */
+    uint32_t *rain_set;                   /* 0x606b18 bits 0, 1: filled at the first use */
+    const int16_t *mp_cost;               /* 0x559b5c by the magic's level */
     const gobj_vt *vt4;                   /* 0x55c974 */
     const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
     int32_t *cam_blend;                   /* 0x5c40b0 the camera's way back, */
@@ -90,14 +98,19 @@ typedef struct yboss_refs {
     void (*cb_draw2)(drawrec *r, uint32_t arg);   /* 0x486e20 */
     void (*cb_draw3)(drawrec *r, uint32_t arg);   /* 0x495460 */
     void (*cb_draw4)(drawrec *r, uint32_t arg);   /* 0x49e870 */
+    void (*cb_draw7)(drawrec *r, uint32_t arg);   /* 0x4b08f0 */
+    void (*cb_draw7h)(drawrec *r, uint32_t arg);  /* 0x4b0a10 */
     void (*cb_draw8)(drawrec *r, uint32_t arg);   /* 0x4b2410 */
 } yboss_refs;
 extern yboss_refs g_yboss;
 
 typedef struct yboss3 yboss3_fwd;
+typedef struct yboss8 yboss8_fwd;
 typedef struct yboss_calls {              /* the unported callees */
     void (*bolt1)(gxx *x, const gmo_aim_spec *s);                            /* → 0x4f4ee0 */
     void (*mark2)(const float *at, int32_t n, float r);   /* → 0x4e9d40 a mark on the ground where a ball is to fall */
+    void (*mirrors7)(void *o);            /* → 0x4a7400 its two mirrors' targets */
+    void (*ach_boss7)(void);
     void (*ach_boss2)(void);
     void (*ach_boss3)(void);
     void (*ach_boss4)(void);
@@ -525,9 +538,16 @@ void *yboss7_new(void *o);                /* YSF_004a7510 */
 void yboss7_mirrors(void *o);             /* YSF_004a7400 */
 void yboss7_mirrors_free(void *o);        /* YSF_004a74a0 */
 
-typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself, its two hands); its set-up 0x4a7940 names the rest */
+typedef struct yboss7_way {               /* how a body goes to a place: at `v0` + `v`, that up by `acc` until `top` */
+    float to[3], v[3];
+    float r;                              /* +0x18 from how near it is there (then 0: it stands) */
+    float v0, top, acc, more;             /* +0x1C */
+} yboss7_way;
+typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself, its two hands), six orbs (its nodes) */
     struct {
-        uint8_t unk_000[0x20];
+        uint8_t unk_000[0x14];
+        int32_t id;                       /* +0x014 */
+        uint8_t unk_018[8];
         D3DMATRIX xform, local;           /* +0x020 */
         gcoll coll;                       /* +0x0A0 */
         uint32_t ncontact;
@@ -540,22 +560,48 @@ typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself,
     ranim_ctl ctl[3];                     /* +0x180 */
     float alpha;                          /* +0x360 */
     float yaw;                            /* +0x364 */
-    uint8_t unk_368[8];
+    float glow;                           /* +0x368 a hit's flash */
+    float hud_hp;                         /* +0x36C */
     int32_t state[3];                     /* +0x370 the motions */
     uint32_t atk_id;                      /* +0x37C */
     wg_bqueue q[3];                       /* +0x380 the script's */
     int32_t prev[3];                      /* +0x458 */
-    uint8_t unk_464[4];
-    int32_t act, step;                    /* +0x468 */
+    int32_t hurt;                         /* +0x464 bit 1: hit where it hurts in the last call (cleared by the update) */
+    int32_t act, step;                    /* +0x468 0 the hands hold it, 1 the hands alone / the body before them, 2 the last quarter */
     int32_t cue[3];                       /* +0x470 */
-    uint8_t unk_47c[0x74];
+    uint32_t blows;                       /* +0x47C act 0's since the hands' beam */
+    uint32_t hand_blows[2];               /* +0x480 a hand's blows left */
+    uint32_t hand_n[2];                   /* +0x488 its motion 14 run */
+    uint32_t hand_wait;                   /* +0x490 0 .. 19 more of them */
+    uint32_t rounds[2];                   /* +0x494 */
+    int32_t unk_49c;
+    uint32_t blows1;                      /* +0x4A0 act 1's since the waves */
+    uint8_t unk_4a4[4];
+    void *ray_fx;                         /* +0x4A8 the hand's effect 331 */
+    uint32_t nloop;                       /* +0x4AC motion 6 run */
+    uint32_t spot, hand_spot;             /* +0x4B0 where they are, of six */
+    float home[3];                        /* +0x4B8 */
+    yboss7_way way;                       /* +0x4C4 */
     float turn_k;                         /* +0x4F0 */
-    uint8_t unk_4f4[0x8c];
+    uint8_t unk_4f4[0xc];
+    D3DMATRIX hand_xform, hand_local;     /* +0x500 */
     float hand_alpha;                     /* +0x580 */
     float hand_at[3];                     /* +0x584 */
-    uint8_t unk_590[0x2c];
+    yboss7_way hand_way;                  /* +0x590 */
     float hand_yaw, hand_k;               /* +0x5BC */
-    uint8_t unk_5c4[0x180];
+    void *trail[6];                       /* +0x5C4 the orbs' effects 339 */
+    void *orb_fx[6];                      /* +0x5DC 239 */
+    uint32_t orbs;                        /* +0x5F4 0 at their nodes, 1 out, 2 they fly, 3 back */
+    uint32_t orb_kind, orb_t;             /* +0x5F8 the flight, 0 .. 2, its time */
+    float orb_home[6][3];                 /* +0x600 where the motion has them, */
+    float orb_at[6][3];                   /* +0x648 are, */
+    float orb_to[6][3];                   /* +0x690 go */
+    float orb_v[6][3];                    /* +0x6D8 */
+    float orb_r[6];                       /* +0x720 0: there */
+    float orb_speed, orb_speed2;          /* +0x738 */
+    uint8_t orb_free;                     /* +0x740 the next flight begins where they are */
+    uint8_t orb_again;                    /* +0x741 another flight after this one */
+    uint8_t unk_742[2];
     gcoll body[3];                        /* +0x744 each body's first volume */
     uint32_t nvol[3];                     /* +0x7C8 */
     gcoll *vols[3];                       /* +0x7D4 */
@@ -563,27 +609,65 @@ typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself,
     gxx *parts[35];                       /* +0x830 */
     float face[6], face_to[6];            /* +0x8BC */
     void *flame[16];                      /* +0x8EC the images data\image\flame\flame%03d.dds */
-    uint8_t unk_92c[0x74];
-    int32_t unk_9a0, unk_9a4;
-    uint8_t unk_9a8[0x3c];
-    uint8_t unk_9e4, unk_9e5;
+    uint8_t dead;                         /* +0x92C its last motion over: it bursts */
+    uint8_t burst[0x67];                  /* +0x92D by volume */
+    float flash;                          /* +0x994 */
+    uint8_t unk_998[8];
+    uint32_t t, t2, t3;                   /* +0x9A0 the step's calls */
+    float taken;                          /* +0x9AC what act 1 cost it */
+    void *aura;                           /* +0x9B0 240, turned as it is */
+    void *ball;                           /* +0x9B4 345 */
+    void *orbit;                          /* +0x9B8 the projectile 36 (it writes it) */
+    void *hole;                           /* +0x9BC 344, on the floor: who stands in it falls */
+    float fall_at[3];                     /* +0x9C0 the player's place in it */
+    float fall_v;                         /* +0x9CC */
+    int32_t orbit_n;                      /* +0x9D0 */
+    int32_t unk_9d4, unk_9d8;
+    uint32_t hole_t;                      /* +0x9DC */
+    int32_t unk_9e0;
+    uint8_t floored;                      /* +0x9E4 its HP stop at 1000 */
+    uint8_t safe;                         /* +0x9E5 its HP stay */
     uint8_t mute;                         /* +0x9E6 its last map (s_62\s_6298): it says nothing */
-    uint8_t unk_9e7[0x19];
+    uint8_t unk_9e7;
+    uint32_t clock;                       /* +0x9E8 */
+    uint32_t dead_n;                      /* +0x9EC */
+    uint8_t ended;                        /* +0x9F0 */
+    uint8_t unk_9f1[0xf];
     uint8_t mirror[2][0x50];              /* +0xA00 a gxx_mirror up to its `clear` */
 } yboss7;
 #define Y7(m, o) _Static_assert(__builtin_offsetof(yboss7, m) == (o), "yboss7 " #m)
 Y7(h.stats, 0xd4); Y7(ctl, 0x180); Y7(alpha, 0x360); Y7(state, 0x370); Y7(q, 0x380); Y7(prev, 0x458); Y7(act, 0x468); Y7(cue, 0x470); Y7(turn_k, 0x4f0); Y7(hand_alpha, 0x580);
-Y7(hand_yaw, 0x5bc); Y7(body, 0x744); Y7(nvol, 0x7c8); Y7(contact, 0x7e0); Y7(parts, 0x830); Y7(face, 0x8bc); Y7(flame, 0x8ec); Y7(unk_9a0, 0x9a0); Y7(unk_9e4, 0x9e4);
-Y7(mirror, 0xa00);
+Y7(hand_yaw, 0x5bc); Y7(body, 0x744); Y7(nvol, 0x7c8); Y7(contact, 0x7e0); Y7(parts, 0x830); Y7(face, 0x8bc); Y7(flame, 0x8ec); Y7(t, 0x9a0); Y7(floored, 0x9e4);
+Y7(blows1, 0x4a0); Y7(spot, 0x4b0); Y7(way, 0x4c4); Y7(hand_xform, 0x500); Y7(hand_way, 0x590); Y7(trail, 0x5c4); Y7(orbs, 0x5f4); Y7(orb_at, 0x648); Y7(orb_r, 0x720);
+Y7(orb_free, 0x740); Y7(flash, 0x994); Y7(hole, 0x9bc); Y7(fall_v, 0x9cc); Y7(clock, 0x9e8); Y7(ended, 0x9f0); Y7(mirror, 0xa00);
 void yboss7_parts_new(void *m);           /* YSF_004a7600 */
 void yboss7_parts_dtor(void *m);          /* YSF_004a7660 */
 void yboss7_dtor(yboss7 *o);              /* YSF_004a76c0 */
 gobj *yboss7_delete(gobj *o, int32_t f);  /* YSF_004a75e0 */
+void yboss7_setup(yboss7 *o);             /* YSF_004a7940 */
 void yboss7_play(yboss7 *o, int32_t motion, uint8_t blend, int32_t body);   /* YSF_004a84a0 */
 void yboss7_rise(yboss7 *o);              /* YSF_004a8390 */
 int32_t yboss7_side(const yboss7 *o);     /* YSF_004a8410 */
 void yboss7_turn(yboss7 *o, int32_t ahead, float k);        /* YSF_004a8500 */
 void yboss7_turn_hand(yboss7 *o, int32_t ahead, float k);   /* YSF_004a85f0 */
+void yboss7_go(yboss7 *o, uint32_t spot, float k);          /* YSF_004a86f0 */
+void yboss7_go_hand(yboss7 *o, uint32_t spot);              /* YSF_004a8970 */
+void yboss7_hands_idle(yboss7 *o);        /* YSF_004a8b00 */
+void yboss7_hands_down(yboss7 *o);        /* YSF_004a8b30 */
+void yboss7_think(yboss7 *o);             /* YSF_004a8b90: boss7a.c */
+void yboss7_next(yboss7 *o);              /* YSF_004b0b60: boss7a.c */
+void yboss7_update(yboss7 *o);            /* YSF_004ab440: boss7u.c */
+void yboss7_draw(drawrec *r, yboss7 *o);        /* YSF_004b08f0 */
+void yboss7_draw_hands(drawrec *r, yboss7 *o);  /* YSF_004b0a10 */
+void yboss8_lost(yboss8_fwd *o);          /* YSF_004b1360 */
+
+typedef struct yxx_spin_spec {            /* GoXx sub 15's */
+    float at[3];
+    float ang, speed, vy;                 /* +0x0C its way */
+    float rot, spin, scale;               /* +0x18 */
+    uint32_t id;                          /* +0x24 the attack's */
+} yxx_spin_spec;
+void yxx_spin_setup(gxx *x, const yxx_spin_spec *s);   /* YSF_00501170 */
 
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
     yboss b;
