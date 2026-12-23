@@ -1,5 +1,9 @@
 # The MSVC 2008 C runtime (VC9 /MT libcmt) — retail's, ported (`src/crt_*.c`; docs/plans/standalone.md step 3)
 
+> Checked 2026-12-23: every address with its function, the start-up, exit, heap, locale, stack depths and special-value tables read in the
+> disassembly; atof, atan2 / fmod, _strnicmp run against retail's code again (farm); open: what setlocale returns ("Japanese_Japan.932",
+> the lead-byte ranges: Windows' answers), the printf run of 2026-11-29 (its program is not in the repo).
+
 Ported 2026-11-28/29 (drafted, then integrated: `tools/rhost/rh_msvccrt.inc` binds + rows, `rh_msvccrt_rows.h`). Model:
 OpenSummoners `src/msvc_crt.{c,h}`. Every OS effect through one `*_calls` field per retail call site (rhost binds the fields
 to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into game code through the retail VA / a gate.
@@ -17,7 +21,7 @@ to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into ga
 | `crt_stdio.{c,h}`, `crt_lowio.c` | (stdio sub-draft) _iob / __piob, fopen / _fsopen / _openfile / _getstream, fread / _filbuf / _read (text mode, CRLF, ^Z, UTF-8 / UTF-16LE), fseek / ftell / _lseek, fclose / _close / _freebuf / _flush, the osfhnd table, _ioinit, _sopen_s chain, sprintf / _output_l, _itoa_s; the exit's _endstdio / _flushall / _flsall / _fflush_nolock / _fcloseall / _commit / __termconout |
 | `crt_fltcvt.c` | printf's floats: the _cfltcvt_tab entries, _cftoe / _cftof / _cftog / _cftoa (+ `_l`, the `2_l` layouts), _fltout2 / _fptostr / __dtold, $I10_OUTPUT (with __multtenpow12 / __ld12mul inlined), _cropzeros / _forcdecpt, _positive, tolower |
 | `crt_fltin.c`, `crt_ld12.h` (+ `crt_ctype.c` atof / _atof_l) | atof: _fltin2, __strgtold12_l (__multtenpow12 / __ld12mul inlined: `crt_ld12.h`, shared with $I10_OUTPUT), __mtold12, _ld12tod (_ld12cvt on the double format, inlined) |
-| `tools/rhost/rh_msvccrt.inc`, `rh_msvccrt_rows.h` | the binds (`sa` = --standalone), the gates (WinMain, the initializer tables), the 136 rows |
+| `tools/rhost/rh_msvccrt.inc`, `rh_msvccrt_rows.h` | the binds (`sa` = --standalone), the gates (WinMain, the initializer tables), the rows (174 on 2026-12-23) |
 
 ## Coverage of the worklist's lib=1 rows (202 functions, 44,650 B)
 - **Drafted: 196 functions, 44,176 B.** Each one is cited as `FUN_00xxxxxx` in a leading comment.
@@ -49,7 +53,7 @@ to retail's IAT slots), CRT state at retail's VAs behind `*_refs`, calls into ga
 
 ## The heap
 Retail's heap is the **system heap**, not the small-block heap:
-- `_heap_init` 0x50e45f (48 B) is `HeapCreate(mt == 0, 0x1000, 0)` → `_crtheap` 0x5e759c, then `__active_heap` 0x5e780c = 1 unconditionally. VC9's `__heap_select` / `_GetLinkerVersion` / V6 checks are not in the exe, and nothing else writes 0x5e780c (data_xrefs).
+- `_heap_init` 0x50e45f (48 B) is `HeapCreate(mt == 0, 0x1000, 0)` → `_crtheap` 0x5e759c, then `__active_heap` 0x5e780c = 1 unconditionally. VC9's `__heap_select` / `_GetLinkerVersion` / V6 checks are not in the exe; the only other writer (3 = the small-block heap) is `__set_sbh_threshold` 0x50e0c7, which nothing calls.
 - So, all through retail's IAT slots:
   - malloc: `HeapAlloc(_crtheap, 0, n ? n : 1)`
   - calloc: `HeapAlloc(_crtheap, HEAP_ZERO_MEMORY, total or 1)`, unrounded
@@ -65,7 +69,7 @@ Retail's heap is the **system heap**, not the small-block heap:
   - __initstdio's __piob + stream locks;
   - the onexit table `calloc_crt(32, 4)`;
   - the setlocale("jpn") blocks.
-- To verify: `replace:` rows for malloc / free / new / delete under rhost. The state hash covers the heap.
+
 - Error details kept:
   - free's failure sets errno only, not doserrno.
   - realloc failure: errno from GetLastError, at two sites (0x51c640 without _newmode, 0x51c5b3 when the new handler declines).
@@ -81,7 +85,7 @@ Retail's heap is the **system heap**, not the small-block heap:
    - TlsAlloc; the TLS slot holds FlsGetValue.
    - `__init_pointers`: every hook = the encoded NULL; the terminate hook; `_exit` encoded into 0x56c080.
    - The four Fls pointers encoded.
-   - `_mtinitlocks`: the 16 preallocated CSs from 0x5e73d0, spin 4000.
+   - `_mtinitlocks`: the 14 preallocated CSs (locks 0, 1, 3, 4, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18 of the 36 in 0x56c6e0) from 0x5e73d0, spin 4000.
    - `FlsAlloc(_freefls)`; the main thread's ptd (`_initptd`: _XcptActTab, holdrand 1, cached Encode / DecodePointer, ownlocale 1, 'C' caches, __initialmbcinfo + 1, __ptlocinfo + ref); tid, handle −1.
    - Failure is R6016.
 5. `_RTC_Initialize`: empty table.
@@ -116,7 +120,7 @@ Retail's heap is the **system heap**, not the small-block heap:
   - `__lc_codepage` 932, `__mb_cur_max` 2;
   - `_pctype` rebuilt for cp932, with lead bytes 0x81–0x9F / 0xE0–0xFC flagged `_LEADBYTE` (0x8000) only;
   - `__locale_changed` = 1.
-- The heap allocations come in a fixed order: ctype ×5, lconv, the time strings, a 0x355 block for the combined name (freed again).
+- The heap allocations come in a fixed order: the new locinfo (0xD8), ctype ×5, lconv, the time strings, a 0x355 block for the combined name (freed again: all categories have the same name).
 - **`setlocale` has no path to `_setmbcp`:** the mbc tables keep `__initmbctable`'s GetACP() code page. This confirms src/mbcs.h and engine-quirks #1.
 - On a 1252 box `_mbschr` / `_mbsrchr` = strchr / strrchr. `_stricmp_l` → `_tolower_l` lowers only A..Z (= `__ascii_stricmp`, all 256 bytes tested). strtol / atol use the cp932 `_pctype`; lead bytes are not spaces.
 
@@ -159,8 +163,8 @@ Retail's heap is the **system heap**, not the small-block heap:
   underflow); below min − precision → 0; ≤ min → a denormal (the unrounded mantissa shifted by min − the exponent before the
   carry, rounded again); ≥ max → INF. Integer arithmetic only: the result does not depend on the x87 control word (the
   callers' `fstp dword` does: the ini's float and the tables' distances are rounded to single by the FPU, as retail's).
-- Verified (2026-11-29, `tools/crtdiff/run_atof_diff.sh`): retail's image mapped at 0x400000 in a test process on the
-  Windows box (wine maps a file view over 0x3c0000..0x443000 before main), its functions called beside the ports: 2M strings
+- Verified (2026-11-29, `tools/crtdiff/run_atof_diff.sh`): retail's image mapped at 0x400000 in a test process
+  (since 2026-12-23 on the farm; the same counts), its functions called beside the ports: 2M strings
   (whitespace, signs, junk, long digit runs, invalid / huge exponents, '.' and ',' locales, mb_cur_max 1 and 2, the exact
   decimal midpoints between adjacent doubles — normal and denormal — and printed doubles of every exponent), 4M random
   _LDBL12 values (denormal / zero / overflow edges, ties) through `_ld12tod`, 1M digit strings through `__mtold12`: **0
@@ -187,13 +191,13 @@ Retail's heap is the **system heap**, not the small-block heap:
   (× 2^1536, × 0 when still < DBL_MIN), 0x7FF = _OVERFLOW (× 2^−1536); 1 / 7 → that type. An error: fstp qword retval,
   `_87except` 0x51e77f (7 → _DOMAIN without flags; 1 / 5 invalid, 2 zero divide, 3 overflow | inexact, 4 underflow | inexact,
   8 inexact → `_handle_exc` 0x50eec5 under the caller's word: masked → `_set_statfp` 0x504393 raises the flag, overflow
-  ±inf / ±DBL_MAX by RC, underflow `_decomp` 0x50eaea + a right shift that truncates (quirk #86); unmasked → `_raise_exc`,
+  ±inf / ±DBL_MAX by RC, underflow `_decomp` 0x50eaea + a right shift that truncates (quirk #86); unmasked → `_raise_exc` 0x50ee7f,
   not ported: PORT-DEBT crt-fpieee-raise), `_ctrlfp` 0x50436a(cw, 0xFFFF), errno by `_set_errno_from_matherr` 0x50f0a7
   (_DOMAIN EDOM 33, _SING / _OVERFLOW ERANGE 34, _UNDERFLOW none); fld qword retval (the 80-bit result is gone: a NaN keeps
   only the double's payload). Finally fldcw the caller's word.
 - Port: every step as retail's x87 instruction (inline asm; the ambiguous AT&T reverse ops as bytes), so the sticky flags
   match too. Callers pass floats / doubles loaded by fld (game: all finite in the corpus, the zero vector reaches 0x50e585).
-- Verified (2026-11-30, `tools/crtdiff/run_crt_special_diff.sh 300000 1000000 --mutate`, box win-wifi): 70 special
+- Verified (2026-11-30, `tools/crtdiff/run_crt_special_diff.sh 300000 1000000 --mutate`; 2026-12-23 on the farm: the same): 70 special
   80-bit values (±0, 80-bit denormals / pseudo-denormals, double / float denormal / normal / max edges, ±inf, quiet /
   signalling NaNs with payloads, pseudo-NaN / pseudo-inf / unnormals, the 80-bit extremes) × 70, plus 300k random pairs per
   word (80-bit edge exponents, doubles / floats as loaded by fld, exponent-gap pairs for fpatan's double underflow and
@@ -229,7 +233,7 @@ Hard; arena 0x20000018 = the ptd's errno). Found: `--dump-at` + `rhs.py` → `--
   the difference.
 
 ## PORT-DEBT (the derived rows: docs/port-debt.md)
-- `crt-seh`: retail's `__try` / `__except` / `__finally` frames are not reproduced. Affected:
+- `crt-seh-*` (critsec, image, daz, vec, start, thread): retail's `__try` / `__except` / `__finally` frames are not reproduced. Affected:
   - __crtInitCritSecAndSpinCount's STATUS_NO_MEMORY catch;
   - _IsNonwritableInCurrentImage's fault → FALSE;
   - __set_fpsr_sse2's DAZ fault;
@@ -241,11 +245,11 @@ Hard; arena 0x20000018 = the ptd's errno). Found: `--dump-at` + `rhs.py` → `--
 - `crt-fdiv`: `_ms_p5_test_fdiv` (the no-IsProcessorFeaturePresent fallback) is taken as 0.
 - `crt-plain-defaults` / `crt-locale-defaults`: the plain build has no retail image. The initializer tables, rterrs, _XcptActTab, the "C" locale tables and lc_time stay NULL / empty until rhost binds them. test_core gives the initial locinfo an lc_time.
 - `crt-stdio-write`: see the stdio notes above. `crt-cfltcvt` retired 2026-11-29 (crt_fltcvt.c); `crt-fassign`: scanf's `_fassign(_l)` left (unreached).
-- `crt-fpieee-raise`: `_87except`'s unmasked path (`_raise_exc` 0x50eba3: the _FPIEEE_RECORD and RaiseException) is not ported; every word the game sets masks all exceptions.
+- `crt-fpieee-raise`: `_87except`'s unmasked path (`_raise_exc` 0x50ee7f → `__raise_exc_ex` 0x50eba3: the _FPIEEE_RECORD and RaiseException) is not ported; every word the game sets masks all exceptions.
 
 ## Doubts
 1. **The x87 / SSE2 abstract-word tables are transcribed from the asm, not the pseudocode** (IDA mangled `_control87`). Open edge: `(mxcsr & 0x8040) == 0x8040` maps to `_DN_FLUSH` 0x1000000, matching the asm's third `sub 0x40` case. The common words are host-tested.
-2. **Through retail's GetProcAddress'd EncodePointer**, the encoded values are per-process. rhost presumably makes them deterministic or ignores them, which matters because the onexit table and hook slots live in hashed .data.
+2. **Through retail's GetProcAddress'd EncodePointer**, the encoded values are per-process; rhost answers GetProcAddress with an encoder of its own and a fixed key (`rh_files.c`), so the onexit table and the hook slots in hashed .data repeat.
 3. **`_initptd` uses `GetModuleHandleW(L"KERNEL32.DLL")` through the IAT;** in the standalone that is the real kernel32.
 4. **The gate depths** in `*_calls` comments come from spdelta. SEVERAL sites are marked: SetLastError in `_getptd_noexit`, `_mtterm`'s TlsFree, `_freeptd`'s TlsSetValue, `__crt_waiting_on_module_handle`'s Sleep. Calls through register-loaded IAT slots are one field per load.
 5. **doexit's walk is retail's exactly**, including the restart when a callback re-registers (the table grew).
