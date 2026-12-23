@@ -1,4 +1,4 @@
-"""bisect.py SCENARIO FRAMES [A,B,.. = function names alone, or MODULE.*] - which module's (or function's) replacement changes the end state; farm, Felghana"""
+"""hookbisect.py SCENARIO FRAMES [A,B,.. = function names alone, or MODULE.*] - which module's (or function's) replacement changes the end state; farm, Felghana"""
 import subprocess, sys, json, glob, os, re, concurrent.futures as cf
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sc, frames = sys.argv[1], sys.argv[2]

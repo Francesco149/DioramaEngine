@@ -323,7 +323,7 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **A page's set-up = constant stores: do not read them, run them**: `tools/port/chanreset.py` (its docstring) prints each channel's rectangle, uv, sprite, colours. Read the pseudocode for the conditions
   only (arguments, tables, `count`). 18 functions, 16 KB, no divergence at the first build.
 - **A play that differs only in one build, its functions' shadows clean**: the port reads its own uninitialized stack where retail reads its (quirk 107: a ray that hit nothing, its `kind`). Find
-  it: `tools/port/bisect.py PLAY FRAMES [NAMES]` (which function), `tools/port/firstdiff.py PLAY LAST NAME` (which frame), then `--dump-at` both + `rhost.py diff`, `--watch-write ADDR@FRAME-1` → the port's `eip`
+  it: `tools/port/hookbisect.py PLAY FRAMES [NAMES]` (which function), `tools/port/firstdiff.py PLAY LAST NAME` (which frame), then `--dump-at` both + `rhost.py diff`, `--watch-write ADDR@FRAME-1` → the port's `eip`
   → `build/rhost-ysf/rhost.map`. Give the field a fixed value; never move locals about until it passes.
 
 ## 8. Not yours
