@@ -1,4 +1,4 @@
-# Felghana: menus's play at 1920x1080 (16:9), the code behind rs_aspect_x(0) != 1.0; HighResoText=0: the font stays at the recorded 20 (h=20*H/480 is not in the glyph recording at this size)
+# Felghana: menus's play at 1920x1080 (16:9), the code behind rs_aspect_x(0) != 1.0; HighResoText=1 as shipped: the text's cells 20 x lines / 480 (1080: 45:18, 800: 33:14)
 {"meta": {"edition": "ysf"}}
 {"inputs": "@scenario:menus"}
-{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"BackBufferWidth": 1920, "BackBufferHeight": 1080}}}
+{"ini": {"kernel": {"HighResoText": 1}, "renderer": {"BackBufferWidth": 1920, "BackBufferHeight": 1080}}}

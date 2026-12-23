@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1449 game functions / 616,474 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (50.56% of bytes); + 0 library functions; 1447 with a row.
+**1488 game functions / 651,077 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (53.40% of bytes); + 0 library functions; 1486 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -687,8 +687,24 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x47dc90` | `sub_47DC90` | 1155 | game | `damage`: `hit_test` | src/ysf/damage.c |
 | `0x47e160` | `sub_47E160` | 57 | game | `damage`: `ycom_pair_free` | src/ysf/damage.c, src/ysf/damage.h |
 | `0x47e1a0` | `sub_47E1A0` | 175 | game | `damage`: `yobj2_new` | src/ysf/damage.c, src/ysf/damage.h |
+| `0x47e250` | `GoBoss1__vf4` | 27 | game | `boss`: `yboss1_delete` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x47e270` | `sub_47E270` | 567 | game | `boss`: `yboss1_dtor` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x47e4b0` | `sub_47E4B0` | 1496 | game | `boss`: `yboss1_setup` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x47ea90` | `sub_47EA90` | 1542 | game | `boss`: `yboss1_think` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x47f0a0` | `GoBoss1__vf8` | 5646 | game | `boss`: `yboss1_update` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x4806e0` | `sub_4806E0` | 403 | game | `boss`: `yboss1_draw` | src/ysf/boss.h, src/ysf/boss1.c |
+| `0x480880` | `sub_480880` | 118 | game | `boss`: `boss1_free` | src/ysf/boss1.c |
 | `0x480900` | `ang_norm_480900` | 125 | game | `gmath`: `ang_norm` | src/gmath.c |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
+| `0x4b1450` | `boss5_delete_4B1450` | 27 | game | `boss`: `yboss8_delete` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b1470` | `boss5_parts_new_4B1470` | 100 | game | `boss`: `yboss_parts_new` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b14e0` | `sub_4B14E0` | 399 | game | `boss`: `yboss8_dtor` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b1670` | `sub_4B1670` | 1355 | game | `boss`: `yboss8_setup` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b1bc0` | `sub_4B1BC0` | 170 | game | `boss`: `yboss8_idle` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b1c70` | `GoBoss8__vf8` | 1939 | game | `boss`: `yboss8_update` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b2410` | `boss8s_draw_4B2410` | 269 | game | `boss`: `yboss8_draw` | src/ysf/boss.c, src/ysf/boss.h |
+| `0x4b2520` | `sub_4B2520` | 118 | game | `boss`: `boss8_free` | src/ysf/boss.c |
+| `0x4b25a0` | `boss_script_cmd_4B25A0` | 348 | game | `boss`: `boss_script_cmd` | src/gmisc.c |
 | `0x4b2720` | `sub_4B2720` | 134 | game | `acttick`: `yemotion_ctor` | src/ysf/acttick.c, src/ysf/acttick.h |
 | `0x4b27b0` | `emotion_delete_4B27B0` | 93 | game | `locus`: `yemotion_delete` | src/ysf/locus.c, src/ysf/locus.h |
 | `0x4b2810` | `emotion_update_4B2810` | 854 | game | `locus`: `emotion_update` | src/gemotion.c |
@@ -888,22 +904,40 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c3b90` | `main2_new_4C3B90` | 146 | game | `dialog`: `main2_new` | src/gmisc.c |
 | `0x4c3c30` | `main2_delete_4C3C30` | 27 | game | `main2`: `ymain2_delete` | src/ysf/main2.h |
 | `0x4c3c50` | `sub_4C3C50` | 323 | game | `main2`: `ymain2_dtor` | src/ysf/main2.h |
+| `0x4c3da0` | `sub_4C3DA0` | 275 | game | `mendraw`: `ym_open` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c3ed0` | `GoWndMain2__vf8` | 164 | game | `main2`: `ymain2_update` | src/ysf/main2.h |
 | `0x4c48d0` | `sub_4C48D0` | 259 | game | `mendraw`: `ym_draw_all` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c4a00` | `sub_4C4A00` | 2395 | game | `mendraw`: `ym_tabs_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c5950` | `sub_4C5950` | 130 | game | `main2`: `ym2_tabs_draw` | src/ysf/main2.h |
+| `0x4c5c90` | `sub_4C5C90` | 2199 | game | `mendraw`: `ym_equip_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c6fa0` | `sub_4C6FA0` | 811 | game | `mendraw`: `ym_equip_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c72d0` | `sub_4C72D0` | 595 | game | `mendraw`: `ym_equip_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c7730` | `sub_4C7730` | 1073 | game | `mendraw`: `ym_items_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c80d0` | `sub_4C80D0` | 1309 | game | `mendraw`: `ym_items_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c85f0` | `sub_4C85F0` | 670 | game | `mendraw`: `ym_items_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c8b60` | `sub_4C8B60` | 4200 | game | `mendraw`: `ym_flags_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4c9c90` | `sub_4C9C90` | 234 | game | `mendraw`: `ym_region_open` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cb060` | `sub_4CB060` | 365 | game | `mendraw`: `ym_flags_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cb250` | `sub_4CB250` | 652 | game | `mendraw`: `ym_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4cb4e0` | `sub_4CB4E0` | 648 | game | `mendraw`: `ysh_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cc0a0` | `rm_infobar_draw_4CC0A0` | 894 | game | `mendraw`: `ym_info_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cc420` | `sub_4CC420` | 632 | game | `mendraw`: `ym_stats_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cc6a0` | `sub_4CC6A0` | 3120 | game | `mendraw`: `ym_stats_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cd2d0` | `sub_4CD2D0` | 416 | game | `mendraw`: `ym_stats_equip` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cd470` | `sub_4CD470` | 236 | game | `mendraw`: `ym_stats_shop` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cd690` | `sub_4CD690` | 943 | game | `mendraw`: `ym_saves_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cda40` | `sub_4CDA40` | 1459 | game | `mendraw`: `ym_saves_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4ce000` | `sub_4CE000` | 693 | game | `mendraw`: `ym_saves_tint` | src/ysf/menreset.c, src/ysf/menu.h |
+| `0x4ceb80` | `sub_4CEB80` | 363 | game | `mendraw`: `ym_ask_c_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cf2b0` | `sub_4CF2B0` | 66 | game | `mendraw`: `ym_ask_c_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cf3b0` | `sub_4CF3B0` | 382 | game | `mendraw`: `ym_ask_a_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cfb90` | `sub_4CFB90` | 66 | game | `mendraw`: `ym_ask_a_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cfc90` | `sub_4CFC90` | 382 | game | `mendraw`: `ym_ask_b_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d0410` | `sub_4D0410` | 66 | game | `mendraw`: `ym_ask_b_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d2320` | `sub_4D2320` | 302 | game | `mendraw`: `ym_config_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d2f10` | `sub_4D2F10` | 671 | game | `mendraw`: `ym_extra_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d34c0` | `sub_4D34C0` | 49 | game | `mendraw`: `ym_extra_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d35b0` | `sub_4D35B0` | 759 | game | `mendraw`: `ym_extra2_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d38b0` | `sub_4D38B0` | 49 | game | `mendraw`: `ym_extra2_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d4330` | `sub_4D4330` | 69 | game | `mendraw`: `ym_pics_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d5130` | `sub_4D5130` | 47 | game | `mendraw`: `ym_pic_first` | src/ysf/mendraw.c, src/ysf/menu.h |
@@ -945,7 +979,12 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |
+| `0x501720` | `xx_attack_setup_501720` | 426 | game | `boss`: `xx_attack_setup` | src/gxxnew.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
+| `0x506ad0` | `sub_506AD0` | 382 | game | `boss`: `mirror_target` | src/gres.c |
+| `0x506c50` | `mirror_rt_begin_506C50` | 112 | game | `boss`: `mirror_rt_begin` | src/gxx.c |
+| `0x506cc0` | `mirror_pass_506CC0` | 488 | game | `boss`: `mirror_pass` | src/gboss2.c |
+| `0x506eb0` | `mirror_fmt_ok_506EB0` | 50 | game | `boss`: `mirror_fmt_ok` | src/gres.c |
 | `0x5073d0` | `locus_key_5073D0` | 238 | game | `locus`: `locus_key` | src/glocus.c |
 | `0x5074c0` | `sub_5074C0` | 1602 | game | `locus`: `locus_trail` | src/rlocus.c |
 | `0x507b10` | `rt_format_507B10` | 805 | game | `corefile`: `rt_format` | src/rterror.c |

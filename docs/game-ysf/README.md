@@ -74,7 +74,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
-| wide-* (10) | their 4:3 namesake | 1920x1080 / 1280x800 (`HighResoText=0`) / 1280x720; leg-03 and leg-08 play out differently |
+| wide-* (10) | their 4:3 namesake | 1920x1080 / 1280x800 / 1280x720; sharp text (`HighResoText=1`, shipped) in menus, menus-1280, ta-ligaty, menus-720, off in the others; leg-03 and leg-08 play out differently |
 | menus, shop, save-load, quit-menu | leg-03 | every camp page and option; Cynthia + Mirror / Amulet used; slots written, loaded, deleted; title and exit |
 | game-over | leg-02 | die in map 57, Retry, die, Return to Title |
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
