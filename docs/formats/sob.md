@@ -1,8 +1,12 @@
 # Placed objects (`.sob`)
 
-> **Status:** every field cites the port function that reads it (ported, rhost-verified; `docs/port-ledger.md`).  \
-> **Last verified:** 2026-11-29 over all 229 `.sob` files / 542 records (`python3 tools/formats/sob.py --check`, §4).  \
-> **Lead:** `../ys-rendering/docs/FORMAT_SPECS.md` §4 (header, model path, position, radians rotation, scale: confirmed).
+Checked 2026-12-23: `tools/formats/sob.py --check` over every `.sob` of both games; record offsets against
+`map_objs_load` `FUN_0043ecd0`'s pseudocode. Open: what `mesh_setup` and `pl_talk` do with them rests on the port.
+
+The objects placed in a map: the room itself (record 0), doors, chests, platforms, switches, the sky box. Each record
+names a model, where it stands and the script a check of it starts. Loaded by the map's script on every map change.
+
+**Lead:** `../ys-rendering/docs/FORMAT_SPECS.md` §4 (header, model path, position, radians rotation, scale: confirmed).
 
 Loaded by the map script's funcid 40 (`map_objs_load`, `src/gscr_scene.c`, `FUN_0043ecd0`) from
 `data\map\<map dir><name>.sob.z` through `scene_file_load` (`src/gactnew.c` `FUN_0043d210`); absent: RuntimeError
@@ -49,7 +53,7 @@ Each GoMesh loads its own model's `__S` / `__W` / `__C` ([`yco.md`](yco.md) §1)
 chests, switches collide like the room. Without a `__C` (the model names none, or the file is absent) actors pass
 through it; without `__S`, shadows and effects ignore it.
 
-## 4. Results over the shipped data (2026-11-29, `python3 tools/formats/sob.py --check`)
+## 4. Results over the shipped data (`python3 tools/formats/sob.py --check`)
 
 - 229 files, 542 records, 0 structural failures; every header `SOB\0` / 0 / 0x2A8; sizes = 16 + 0x2A8 n.
 - Types: 0 × 255, 1 × 281, 2 × 6. Flags: 0 × 288, 0x100 × 139, 4 × 113, 0xA4 × 1, 2 × 1. +0x180: 0 everywhere.
@@ -58,3 +62,6 @@ through it; without `__S`, shadows and effects ignore it.
 - Models: one missing (`s_hidden1` #1, `data\map\b_000\b_000.ymo`: RuntimeError if loaded — a debug map). `__S` named
   277 times, all present; `__C` 290, 17 absent (all `mapobj\asiba_02*`: its name is a bare `".yco"`); `__W` 290, 196
   absent (normal: no water).
+- Felghana: 231 files, 799 records, same header and record size; types 0 × 430, 1 × 366, 2 × 3; more flag bits (0x10,
+  0x20, 0x200, 0x400); +0x150 1..11; +0x160 non-zero in 1 record, +0x180 in 3, +0x184 in 1; all models present; 6 talk
+  scripts absent.
