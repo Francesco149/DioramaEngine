@@ -14,7 +14,7 @@
   tools/port/pb hybrid [MODULE..] [--only RE] [--frames N]              retail with every ported function (or those) replaced = pure retail
   tools/port/pb same [REV]                 Ys VI's objects unchanged by this tree's edits of shared sources (compiled both ways, on the farm)
 
-Runs are the farm's (tools/farm/farm.py, wine, headless) over tests/scenarios-ysf; exit 0 = proven, 1 = not. Longer than ~3 min:
+Runs are the farm's (tools/farm/farm.py, wine, headless; PB_J = how many at once, 6) over tests/scenarios-ysf; exit 0 = proven, 1 = not. Longer than ~3 min:
 tools/job run -- tools/port/pb … . The build must be the current tree's: shadow / hybrid build first unless --no-build.
 """
 import argparse
@@ -79,7 +79,7 @@ def runs(hook, only, frames, tag, extra=""):
     ns = argparse.Namespace(jobs=1, coverage_file=None, shot_at=None, shot_every=None, edition=None, frames=frames or (3000 if boot else None), hook=hook, dump_at=None, d3d=True,
                             extra="--headless" + extra, standalone=False, funcs_file=None)
     _, bdir = rhost.make_batch(ns, boot + (rhost.resolve_runs(names) if names else []), tag)
-    farm.run_batch(bdir, EXE, 6, 3600, quiet=True)
+    farm.run_batch(bdir, EXE, int(os.environ.get("PB_J", 6)), 3600, quiet=True)
     out = {}
     for n in ["boot"] * bool(boot) + names:
         p = os.path.join(bdir, n, "rhost.log")
@@ -261,7 +261,7 @@ def perturb(a):
     """altered calls (tools/rhost/perturb.py): retail and the port on states of a play with a few fields changed"""
     if not a.no_build:
         build()
-    return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "rhost", "perturb.py"), "--run", a.only, "--module", *a.module, "--k", str(a.k)],
+    return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "rhost", "perturb.py"), "--run", a.only, "--module", *a.module, "--k", str(a.k), "--states", str(a.states), "-j", str(a.j)],
                            env={**os.environ, "DE_ED": "ysf"})
 
 
@@ -284,7 +284,9 @@ def main():
     p = s.add_parser("perturb")
     p.add_argument("module", nargs="+", help="ports/<module>.json")
     p.add_argument("--only", default=r"^leg-0[126]$|^shop$", help="scenarios matching this expression")
-    p.add_argument("--k", type=int, default=40)
+    p.add_argument("--k", type=int, default=12, help="random attempts per state, after the walk over every constant")
+    p.add_argument("--states", type=int, default=4, help="calls per function and play: the 1st, 10th, 100th, 1000th ..")
+    p.add_argument("-j", type=int, default=4)
     p.add_argument("--no-build", action="store_true")
     p.set_defaults(f=perturb)
     try:

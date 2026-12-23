@@ -105,10 +105,10 @@ static void imports_install(void)
 /* ---- FILE ---- */
 typedef struct { uint32_t va, c0; int32_t disp; uint8_t sz, base, idx, scale, kind, nc, w; } site_t;   /* base / idx: 0..7 = eax ecx edx ebx esp ebp esi edi, 8 none */
 typedef struct { uint32_t va, end, c0; uint16_t nc, steal; int s0, ns, call0, ncall; int states, k; int tried; uint32_t mask; uint8_t mask_set, off;
-                 long calls, att, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96]; } fn_t;
+                 long calls, att, walked, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96]; } fn_t;
 typedef struct { uint32_t va; uint8_t len; } call_t;
-typedef struct { char k; uint32_t v; } cst_t;                                                 /* 'i' integer, 'x' bits, 'f' float */
-static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint32_t NK;
+typedef struct { char k; uint32_t v; } cst_t;                                                 /* 'i' integer (an order), 'e' integer (equal or not), 'x' bits, 'f' float */
+static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint8_t *K_done; static uint32_t NK;
 static uint32_t *O_va, *O_n, *O_bad; static uint8_t *O_org, *O_seen; static int NO;
 static uint32_t (*g_ro)[2]; static int g_nro;                                      /* .data nothing writes: tables, not state */
 static FILE *g_out; static uint32_t g_errno; static int g_check, g_local;   /* g_local (L line): the O blocks only while their own function is tried */
@@ -142,6 +142,7 @@ static void load(const char *path)
         (void)g; (void)h;
     }
     fclose(f);
+    K_done = calloc(NK + 1, 1);
     O_n = calloc(NO + 1, 4); O_bad = calloc(NO + 1, 4); O_org = calloc(NO + 1, 1); O_seen = calloc(NO + 1, 1);
     rh_log("perturb: %d functions, %d sites, %d calls, %u constants, %d never-run blocks\n", NF, NS, NCL, NK, NO);
 }
@@ -152,7 +153,11 @@ typedef struct { uint32_t ea; int site; uint16_t used, bad; } cand_t;
 typedef struct { uint32_t ea, v; uint8_t sz; int site; } mut_t;
 #define MAXM 8
 typedef struct { mut_t m[MAXM]; int nm, nc; cand_t c[MAXC]; } parent_t;
-#define MAXP 24
+#define MAXP 200
+/* the walk: every site a trace passed × every constant its value is compared with, each once per play (K_done), under the parent that reached it */
+typedef struct { uint32_t ea; int site, parent; } walk_t;
+#define MAXW 6000
+static walk_t *W; static int NW;
 static parent_t *P; static int NP;
 static struct { int on, steps; fn_t *f; parent_t *p; uint32_t tmp; uint8_t torg; uint32_t esp; } T;
 static int g_hit[256], g_nhit;
@@ -209,9 +214,16 @@ static void step(CONTEXT *x)                                                    
     for (int i = s; i < s + n; i++) {
         const site_t *q = &S[i];
         uint32_t ea = (uint32_t)q->disp + (q->base < 8 ? reg_of(x, q->base) : 0) + (q->idx < 8 ? reg_of(x, q->idx) * q->scale : 0);
-        if (T.p->nc >= MAXC || !in_state(ea, q->sz) || constant(ea)) continue;
+        if (!in_state(ea, q->sz) || constant(ea)) continue;
+        if (q->nc && NW < MAXW) {
+            int w = NW - 1; while (w >= 0 && W[w].parent == (int)(T.p - P) && W[w].site != i) w--;
+            if (w < 0 || W[w].parent != (int)(T.p - P)) {
+                uint32_t u = 0; while (u < q->nc && K_done[q->c0 + u] == 7) u++;
+                if (u < q->nc) W[NW++] = (walk_t){ ea, i, (int)(T.p - P) };
+            }
+        }
         int k = 0; while (k < T.p->nc && T.p->c[k].ea != ea) k++;
-        if (k == T.p->nc) T.p->c[T.p->nc++] = (cand_t){ ea, i, 0, 0 };
+        if (k == T.p->nc) { if (k < MAXC) T.p->c[T.p->nc++] = (cand_t){ ea, i, 0, 0 }; }
         else if (S[T.p->c[k].site].nc < q->nc || S[T.p->c[k].site].w < q->w) T.p->c[k].site = i;
     }
     int l = call_len(T.f, ip);
@@ -295,7 +307,7 @@ static uint32_t g_pr[2]; static double g_pst;
 /* a read an ended attempt left behind: its completion routine (retail's) runs now, before the state goes back, never inside the play */
 static void __cdecl drain(void) { while (SleepEx(0, TRUE) == WAIT_IO_COMPLETION); for (int i = 0; g_nfly && i < 50; i++) SleepEx(1, TRUE); }
 static void __cdecl port_tramp(void) { g_cl->port(g_cl->ctx, g_pr, &g_pst); }
-void rh_snap_seal(int ro);
+void rh_snap_seal(void);
 static void go(int who, res_t *r)
 {
     uint32_t here; __asm__ volatile("movl %%esp,%0" : "=r"(here));
@@ -308,12 +320,12 @@ static void go(int who, res_t *r)
     __asm__ volatile("fxsave %0" : "=m"(g_fh));
     g_end = E_OK; g_why[0] = 0; g_commit = 0; g_soft = 0; g_lim = who == 1 ? g_rlim : 25 * g_rlim; if (T.on) g_lim = 4000;
     g_t0 = GetTickCount(); InterlockedIncrement(&g_seq);
-    rh_snap_seal(1);
+    rh_snap_seal();
     rh_pt_run = who;
     rh_pt_go();
     __asm__ volatile("fxrstor %0" : : "m"(g_fh));
     __writefsdword(0, g_seh);
-    *g_cl->hook_top = top; rh_snap_seal(0);
+    *g_cl->hook_top = top;
     if (g_end == E_TIME) snprintf(g_why, sizeof g_why, "no return after %u ms, at %08x", g_tms, g_tip);
     r->end = g_end; memcpy(r->why, g_why, sizeof r->why);
     if (r->end != E_OK) {
@@ -436,10 +448,25 @@ static int choose(const fn_t *f, parent_t *p, mut_t *o)                         
     o->v = v;
     return 1;
 }
+/* value n (0..2) of constant k for a field that holds cur: 1, or 0 = none such */
+static int walk_value(const site_t *s, const cst_t *k, int n, uint32_t cur, uint32_t *o)
+{
+    const int sz = s->sz > 4 ? 4 : s->sz; uint32_t v = k->v;
+    const int fl = s->kind == 'f';
+    if (sz == 4 && !fl && is_ptr(cur) && (n || v)) return 0;
+    if (k->k == 'e') { if (n > 1 || (n && v)) return 0; v += (uint32_t)n; }                /* (zero or not: 0, 1) */
+    else if (k->k == 'i') v += n == 1 ? 1u : n == 2 ? 0xffffffffu : 0;
+    else if (k->k == 'x') { if (n > 1) return 0; v = n ? cur & ~v : cur | v; }
+    else { float q = u2f(v); if (n) q = nextafterf(q, n == 1 ? 1e30f : -1e30f); v = f2u(q); }
+    if (fl && k->k != 'f') v = f2u((float)(int32_t)v);
+    if (sz < 4) v &= (1u << (8 * sz)) - 1;
+    *o = v;
+    return v != cur;
+}
 static void say(const fn_t *f, char kind, const mut_t *m, int nm, const char *txt)
 {
     put_back();
-    fprintf(g_out, "%c %08x %s f%u from %08x |", kind, f->va, g_cl->name, g_frame, G32(g_cl->esp));
+    fprintf(g_out, "%c %08x %s f%u #%ld from %08x |", kind, f->va, g_cl->name, g_frame, f->att, G32(g_cl->esp));
     for (int i = 0; i < nm; i++) fprintf(g_out, " %08x:%u@%08x %x>%x", m[i].ea, m[i].sz, S[m[i].site].va, rd(m[i].ea, m[i].sz), m[i].v);
     fprintf(g_out, " |%s\n", txt); fflush(g_out);
 }
@@ -461,6 +488,57 @@ __asm__(".text\n.globl _rh_pt_tfgo\n_rh_pt_tfgo:\n pushfl\n orl $0x100,(%esp)\n 
 
 static uint32_t g_seen_d[4096]; static int g_nseen;                              /* (function, site) of the divergences told */
 static int told(uint32_t key) { for (int i = 0; i < g_nseen; i++) if (g_seen_d[i] == key) return 1; if (g_nseen < 4096) g_seen_d[g_nseen++] = key; return 0; }
+
+/* one attempt and what follows from it: new blocks, the divergence reduced and told, a parent for the attempts to come → attempt()'s verdict */
+static int judge(fn_t *f, parent_t *p, mut_t *m, int nm, dif_t *d, int *kmax, int walk)
+{
+    res_t r; int x = attempt(f, m, nm, d, &r, 0), nh = g_nhit, fresh = 0; int hit[256]; memcpy(hit, g_hit, sizeof hit);
+    if (x < 0 && !walk) { for (int k = p->nm; k < nm; k++) for (int j = 0; j < p->nc; j++) if (p->c[j].ea == m[k].ea) p->c[j].bad += r.end == E_TIME ? 8 : 1; }
+    for (int k = 0; k < nh; k++) {
+        const int i = hit[k];
+        if (x < 0) { arm(i); if (!O_seen[i]) O_seen[i] = 1; continue; }    /* retail did not come back: seen, not compared */
+        if (x) O_bad[i]++; else O_n[i]++;
+        if (O_n[i] + O_bad[i] == 1) fresh = 1;
+        if (O_n[i] < 3 && O_bad[i] < 8) arm(i);
+    }
+    if (x > 0) {
+        f->div++;
+        for (int k = 0; k < nm && nm > 1; ) {                            /* fewer changes that still differ */
+            mut_t t[MAXM]; int nt = 0; for (int j = 0; j < nm; j++) if (j != k) t[nt++] = m[j];
+            dif_t *e = malloc(sizeof *e); res_t r3;
+            if (attempt(f, t, nt, e, &r3, 1) > 0) { memcpy(m, t, sizeof t); nm = nt; *d = *e; } else k++;
+            for (int j = 0; j < g_nhit; j++) arm(g_hit[j]);
+            free(e);
+        }
+        uint32_t key = f->va; for (int k = 0; k < nm; k++) { key = key * 16777619u ^ S[m[k].site].va; if (walk) key = key * 16777619u ^ m[k].v; }
+        if (f->div < 400 && !told(key)) { char t[760]; snprintf(t, sizeof t, " %d:%s", d->n, d->s); say(f, 'D', m, nm, t); }
+    }
+    if (fresh && x == 0 && nm > p->nm && NP < MAXP && nm < MAXM) {
+        parent_t *c = &P[NP++]; memset(c, 0, sizeof *c); memcpy(c->m, m, (size_t)nm * sizeof *m); c->nm = nm; trace(f, c);
+        if (kmax && *kmax < 4 * f->k) *kmax += f->k / 4;
+    }
+    return x;
+}
+static void walk(fn_t *f, dif_t *d, DWORD b0)
+{
+    for (int w = 0; w < NW && GetTickCount() - b0 < 9000; w++) {
+        const site_t *s = &S[W[w].site]; const int sz = s->sz > 4 ? 4 : s->sz; parent_t *p = &P[W[w].parent];
+        for (uint32_t c = s->c0; c < s->c0 + s->nc; c++)
+            for (int n = 0; n < 3; n++) {
+                if (K_done[c] & 1 << n) continue;
+                mut_t m[MAXM], o; int nm = p->nm, j = 0; memcpy(m, p->m, sizeof m);
+                put_back(); poke(m, nm);
+                o.ea = W[w].ea; o.sz = (uint8_t)sz; o.site = W[w].site;
+                if (!walk_value(s, &K[c], n, rd(o.ea, sz), &o.v)) { K_done[c] |= (uint8_t)(1 << n); continue; }
+                while (j < nm && m[j].ea != o.ea) j++;
+                if (j == MAXM) continue;
+                m[j] = o; if (j == nm) nm++;
+                f->walked++;
+                if (judge(f, p, m, nm, d, NULL, 1) >= 0) K_done[c] |= (uint8_t)(1 << n);
+                if (GetTickCount() - b0 > 9000) return;
+            }
+    }
+}
 
 int rh_pt_wants(uint32_t va, uint32_t esp)
 {
@@ -512,7 +590,9 @@ void rh_pt_call_hook(const rh_pt_call *cl)
         if (b > 0) say(f, 'U', NULL, 0, d->s); else say(f, 'U', NULL, 0, r.why);
         if (b > 0) f->off = 1;
     } else {
-        NP = 1; memset(&P[0], 0, sizeof P[0]); trace(f, &P[0]);
+        if (g_local) for (int i = 0; i < g_nhit; i++) O_n[g_hit[i]]++;                 /* the play's own blocks: every block is an O line */
+        NP = 1; NW = 0; memset(&P[0], 0, sizeof P[0]); trace(f, &P[0]);
+        walk(f, d, b0);
         const long was = f->att; int kmax = f->k; long tries = 0;
         while (f->att - was < kmax && ++tries < 8l * kmax && P[0].nc && GetTickCount() - b0 < 12000) {
             parent_t *p = &P[NP > 1 && rnd(3) ? NP - 1 - (int)rnd(NP < 4 ? (uint32_t)NP : 4) : (int)rnd((uint32_t)NP)];
@@ -525,31 +605,7 @@ void rh_pt_call_hook(const rh_pt_call *cl)
                 m[j] = o; if (j == nm) nm++;
             }
             if (nm == p->nm && !memcmp(m, p->m, sizeof m)) continue;
-            int x = attempt(f, m, nm, d, &r, 0), nh = g_nhit, fresh = 0; int hit[256]; memcpy(hit, g_hit, sizeof hit);
-            if (x < 0) { for (int k = p->nm; k < nm; k++) for (int j = 0; j < p->nc; j++) if (p->c[j].ea == m[k].ea) p->c[j].bad += r.end == E_TIME ? 8 : 1; }
-            for (int k = 0; k < nh; k++) {
-                const int i = hit[k];
-                if (x < 0) { arm(i); if (!O_seen[i]) O_seen[i] = 1; continue; }    /* retail did not come back: seen, not compared */
-                if (x) O_bad[i]++; else O_n[i]++;
-                if (O_n[i] + O_bad[i] == 1) fresh = 1;
-                if (O_n[i] < 3 && O_bad[i] < 8) arm(i);
-            }
-            if (x > 0) {
-                f->div++;
-                for (int k = 0; k < nm && nm > 1; ) {                            /* fewer changes that still differ */
-                    mut_t t[MAXM]; int nt = 0; for (int j = 0; j < nm; j++) if (j != k) t[nt++] = m[j];
-                    dif_t *e = malloc(sizeof *e); res_t r3;
-                    if (attempt(f, t, nt, e, &r3, 1) > 0) { memcpy(m, t, sizeof m); nm = nt; *d = *e; } else k++;
-                    for (int j = 0; j < g_nhit; j++) arm(g_hit[j]);
-                    free(e);
-                }
-                uint32_t key = f->va; for (int k = 0; k < nm; k++) key = key * 16777619u ^ S[m[k].site].va;
-                if (f->div < 400 && !told(key)) { char t[760]; snprintf(t, sizeof t, " %d:%s", d->n, d->s); say(f, 'D', m, nm, t); }
-            }
-            if (fresh && x == 0 && nm > p->nm && NP < MAXP && nm < MAXM) {
-                parent_t *c = &P[NP++]; memset(c, 0, sizeof *c); memcpy(c->m, m, sizeof m); c->nm = nm; trace(f, c);
-                if (kmax < 4 * f->k) kmax += f->k / 4;
-            }
+            judge(f, p, m, nm, d, &kmax, 0);
         }
     }
     put_back();
@@ -576,7 +632,7 @@ void rh_pt_install(const char *file)
     /* guards behind the retail stack and the device region: a copy run wild there would reach the savestates' own memory */
     if (!VirtualAlloc((void *)(uintptr_t)ST_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS)) rh_log("perturb: no guard above the stack (err %lu)\n", GetLastError());
     VirtualAlloc((void *)(uintptr_t)RH_DEV_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS);
-    P = calloc(MAXP, sizeof *P);
+    P = calloc(MAXP, sizeof *P); W = calloc(MAXW, sizeof *W);
     size_t st = 0;
     for (int i = 0; i < 3; i++) {
         if (g_st[i].hi < g_st[i].lo) rh_fatal("perturb: the statics' marks are out of order (%d)", i);
@@ -596,7 +652,7 @@ void rh_pt_report(void)
     long att = 0, cmp = 0, div = 0, bl = 0; double ms = 0; int nf = 0;
     for (int i = 0; i < NF; i++) {
         fn_t *f = &F[i]; if (!f->tried) continue;
-        fprintf(g_out, "F %08x states=%d att=%ld cmp=%ld fault=%ld throw=%ld time=%ld host=%ld nan=%ld div=%ld off=%d ms=%.0f mask=%x %s\n", f->va, f->tried, f->att, f->cmp,
+        fprintf(g_out, "F %08x states=%d att=%ld walk=%ld cmp=%ld fault=%ld throw=%ld time=%ld host=%ld nan=%ld div=%ld off=%d ms=%.0f mask=%x %s\n", f->va, f->tried, f->att, f->walked, f->cmp,
                 f->fault, f->thrown, f->timeout, f->host, f->nan, f->div, f->off, f->ms, f->mask, f->why);
         att += f->att; cmp += f->cmp; div += f->div; ms += f->ms; nf++;
     }

@@ -41,6 +41,9 @@ class Dict:
     def __init__(self, g):
         self.g = g
         self.rd = g.exe.sec[1]
+        self.imm, self.by = {}, collections.defaultdict(list)
+        for b in g.ins:
+            self.by[g.fn[b]].append(b)
 
     def fconst(self, o):
         """a float / double constant of .rdata as float bits, or None"""
@@ -56,36 +59,104 @@ class Dict:
         except (OverflowError, struct.error):
             return None
 
+    def eq(self, b, i):
+        """the flags of instruction i of block b: read by je / jne only ('e'), or by an order ('i'); the cases of a jump table behind it"""
+        g, L = self.g, self.g.ins[b]
+        for x in L[i + 1:]:
+            if x.mnemonic in ("je", "jne", "sete", "setne", "cmove", "cmovne"):
+                return "e", False
+            if x.mnemonic[0] == "j" or x.mnemonic.startswith(("set", "cmov")):
+                return "i", any(len(g.succ[v]) > 2 for v, _ in g.succ[b])
+        return "i", False
+
+    def regs(self, f):
+        """{register family: the constants function f loads into it} (cmp eax, edi with edi = 1)"""
+        if f not in self.imm:
+            m = collections.defaultdict(set)
+            for b in self.by[f]:
+                for x in self.g.ins[b]:
+                    o = x.operands
+                    if x.mnemonic == "mov" and o[0].type == x86.X86_OP_REG and o[1].type == x86.X86_OP_IMM and not 0x401000 <= o[1].imm & 0xFFFFFFFF < 0x700000:
+                        m[FAM.get(x.reg_name(o[0].reg))].add(o[1].imm & 0xFFFFFFFF)
+                    elif x.mnemonic == "xor" and o[0].type == x86.X86_OP_REG == o[1].type and o[0].reg == o[1].reg:
+                        m[FAM.get(x.reg_name(o[0].reg))].add(0)
+            self.imm[f] = {r: v for r, v in m.items() if r and len(v) <= 6}
+        return self.imm[f]
+
+    def against(self, b, i, o, add=0):
+        """the constants operand o is compared with by instruction i of block b"""
+        k, table = self.eq(b, i)
+        if o.type == x86.X86_OP_IMM:
+            v = (o.imm - add) & 0xFFFFFFFF
+            return {"%s%x" % (k, v)} | ({"e%x" % ((n - add) & 0xFFFFFFFF) for n in range(o.imm + 1)} if table and 0 < o.imm < 220 else set())
+        if o.type == x86.X86_OP_REG:
+            r = FAM.get(self.g.ins[b][i].reg_name(o.reg))
+            return {"%s%x" % (k, (v - add) & 0xFFFFFFFF) for v in self.regs(self.g.fn[b]).get(r, ())}
+        return set()
+
     def held(self, b, i, fam):
-        """the constants register family `fam` is compared with after instruction i of block b, a few blocks on"""
+        """the constants the value in register family `fam` is compared with after instruction i of block b, some blocks on, through copies in other
+        registers and on the stack"""
         g, out, seen = self.g, set(), set()
-        work = [(b, i + 1, 0, 0)]
+        work = [(b, i + 1, {fam: 0}, 0)]
+
+        def name(x, o):
+            if o.type == x86.X86_OP_REG:
+                return FAM.get(x.reg_name(o.reg))
+            if o.type == x86.X86_OP_MEM and o.mem.base and not o.mem.index and x.reg_name(o.mem.base) == "esp":
+                return o.mem.disp
+            return None
         while work:
-            b, i, add, depth = work.pop()
-            L, dead = g.ins[b], False
-            for x in L[i:]:
-                o = x.operands
-                r0 = FAM.get(x.reg_name(o[0].reg)) if o and o[0].type == x86.X86_OP_REG else None
-                if x.mnemonic == "cmp" and r0 == fam and o[1].type == x86.X86_OP_IMM:
-                    out.add("i%x" % ((o[1].imm - add) & 0xFFFFFFFF))
-                elif x.mnemonic == "test" and r0 == fam:
-                    out.add("x%x" % (o[1].imm & 0xFFFFFFFF) if o[1].type == x86.X86_OP_IMM else "i0")
-                elif x.mnemonic == "and" and r0 == fam and o[1].type == x86.X86_OP_IMM:
+            b, i, al, depth = work.pop()
+            L, al = g.ins[b], dict(al)
+            for n in range(i, len(L)):
+                x = L[n]
+                o, m = x.operands, x.mnemonic
+                r0 = name(x, o[0]) if o else None
+                r1 = name(x, o[1]) if len(o) > 1 else None
+                if m == "cmp":
+                    if r0 in al:
+                        out |= self.against(b, n, o[1], al[r0])
+                    elif r1 in al:
+                        out |= self.against(b, n, o[0], al[r1])
+                elif m == "test":
+                    if r0 in al:
+                        k = self.eq(b, n)[0]
+                        out.add("x%x" % (o[1].imm & 0xFFFFFFFF) if o[1].type == x86.X86_OP_IMM else "%s%x" % (k, -al[r0] & 0xFFFFFFFF))
+                elif m == "and" and r0 in al and o[1].type == x86.X86_OP_IMM:
                     out.add("x%x" % (o[1].imm & 0xFFFFFFFF))
-                elif x.mnemonic in ("sub", "add") and r0 == fam and o[1].type == x86.X86_OP_IMM:
-                    add += o[1].imm if x.mnemonic == "add" else -o[1].imm
-                    out.add("i%x" % (-add & 0xFFFFFFFF))
-                elif x.mnemonic in ("dec", "inc") and r0 == fam:
-                    add += 1 if x.mnemonic == "inc" else -1
-                    out.add("i%x" % (-add & 0xFFFFFFFF))
-                elif x.mnemonic == "call" and fam in "acd" or r0 == fam and x.mnemonic not in ("push", "cmp", "test"):
-                    dead = True
+                    del al[r0]
+                elif m in ("sub", "add") and r0 in al and o[1].type == x86.X86_OP_IMM:
+                    al[r0] += o[1].imm if m == "add" else -o[1].imm
+                    out.add("%s%x" % (self.eq(b, n)[0], -al[r0] & 0xFFFFFFFF))
+                elif m in ("dec", "inc") and r0 in al:
+                    al[r0] += 1 if m == "inc" else -1
+                    out.add("%s%x" % (self.eq(b, n)[0], -al[r0] & 0xFFFFFFFF))
+                elif m == "lea" and r0 is not None:
+                    q = o[1].mem
+                    s = FAM.get(x.reg_name(q.base)) if q.base and not q.index else None
+                    if s in al and s != "sp":
+                        al[r0] = al[s] + q.disp
+                    else:
+                        al.pop(r0, None)
+                elif m in ("mov", "movzx", "movsx") and r0 is not None:
+                    if r1 in al:
+                        al[r0] = al[r1]
+                    else:
+                        al.pop(r0, None)
+                elif m == "call":
+                    for r in "acd":
+                        al.pop(r, None)
+                elif m != "push" and r0 in al:
+                    del al[r0]
+                if not al:
                     break
-            if not dead and depth < 5:
+            if al and depth < 14:
                 for v, _ in g.succ[b]:
-                    if (v, add) not in seen and len(seen) < 24:
-                        seen.add((v, add))
-                        work.append((v, 0, add, depth + 1))
+                    key = (v, tuple(sorted(al.items(), key=str)))
+                    if key not in seen and len(seen) < 90:
+                        seen.add(key)
+                        work.append((v, 0, al, depth + 1))
         return out
 
     def sites(self, f, bl):
@@ -117,9 +188,7 @@ class Dict:
                         continue
                     m, cs = q.mem, set()
                     if x.mnemonic == "cmp":
-                        r = o[1 - k]
-                        if r.type == x86.X86_OP_IMM:
-                            cs.add("i%x" % (r.imm & 0xFFFFFFFF))
+                        cs |= self.against(b, i, o[1 - k])
                     elif x.mnemonic == "test" and o[1].type == x86.X86_OP_IMM:
                         cs.add("x%x" % (o[1].imm & 0xFFFFFFFF))
                     elif x.mnemonic in ("mov", "movzx", "movsx") and o[0].type == x86.X86_OP_REG:
@@ -144,7 +213,7 @@ class Dict:
                         continue
                     w = (6 if near else 3 if near2 else 1) * (2 if cs else 1)
                     S.append((x.address, "S %x %d %s %d %d %d %x %d %s" % (x.address, min(q.size, 4), kind, base, idx, m.scale, m.disp & 0xFFFFFFFF, w,
-                                                                         " ".join(sorted(cs)[:40]))))
+                                                                         " ".join(sorted(cs, key=lambda c: (len(c), c))[:240]))))
         S.sort()
         C.sort(key=lambda l: int(l.split()[1], 16))
         return [s for _, s in S], C, sorted(pool)[:200]
@@ -249,9 +318,8 @@ def dictionary(path, only=None, k=60, states=2, skip=(), check=False, mods=None)
         blocks.IDA = YIDA
     ysf = blocks.IDA == YIDA
     g = YsfGraph(mods) if ysf else blocks.Graph(blocks.read_vas(os.path.join(DATA, "hitblocks.txt")))
-    d, by = Dict(g), collections.defaultdict(list)
-    for b in g.ins:
-        by[g.fn[b]].append(b)
+    d = Dict(g)
+    by = d.by
     size = {f[0]: f[1] for f in g.F}
     out, n = [], []
     for f in sorted(by):
@@ -364,7 +432,10 @@ def gather(batches):
                 elif l[0] == "O":
                     O[int(c[1], 16)] += int(c[2])
                 elif l[0] == "D":
-                    D.setdefault((int(c[1], 16), c[2], " ".join(re.findall(r"@([0-9a-f]+)", l.split("|")[1]))), n + ": " + l)
+                    k = (int(c[1], 16), c[2], " ".join(re.findall(r"@([0-9a-f]+)", l.split("|")[1])))
+                    v = " ".join(re.findall(r">([0-9a-f]+)", l.split("|")[1]))
+                    if sum(q[:3] == k for q in D) < 12:           # a field's other values: other cases of the same switch
+                        D.setdefault(k + (v,), n + ": " + l)
                 elif l[0] == "U":
                     U.setdefault((int(c[1], 16), c[2]), l)
                 elif l[0] == "X":
@@ -374,6 +445,32 @@ def gather(batches):
     return F, O, D, U, P
 
 
+def thin(batches, F, O):
+    """Felghana (every block is a target): the functions whose blocks the altered calls reached least"""
+    size, blk = {}, collections.defaultdict(set)
+    for b in batches:
+        b = b if os.path.isdir(b) else os.path.join(EPHE, "rhost-runs", b)
+        for n in sorted(os.listdir(b)):
+            L = read(os.path.join(b, n, "perturb_in.txt"))
+            if not L:
+                continue
+            if "L" not in L:
+                return
+            for l in L:
+                if l[0] == "F":
+                    size[int(l.split()[1], 16)] = int(l.split()[2], 16)
+            k = sorted(size)
+            for l in L:
+                if l[0] == "O" and (i := bisect.bisect_right(k, int(l[2:], 16)) - 1) >= 0 and k[i] + 20 <= int(l[2:], 16) < size[k[i]]:
+                    blk[k[i]].add(int(l[2:], 16))
+    g = {f: len([b for b in blk[f] if O.get(b)]) for f in F}
+    print(f"blocks compared in the functions tried: {sum(g.values())} of {sum(len(blk[f]) for f in F)}; never called: "
+          + (" ".join("%x" % f for f in sorted(set(size) - set(F))) or "none"))
+    for f in sorted(F, key=lambda f: g[f] - len(blk[f]))[:12]:
+        if len(blk[f]) > g[f]:
+            print(f"  {f:08x} {len(blk[f]) - g[f]:4d} of {len(blk[f]):4d} blocks not reached: " + " ".join("%x" % b for b in sorted(blk[f]) if not O.get(b))[:150])
+
+
 def show(batches):
     F, O, D, U, P = gather(batches)
     t = sum(F.values(), collections.Counter())
@@ -381,6 +478,7 @@ def show(batches):
           f"{t['fault']} faults, {t['throw']} throws, {t['time']} timeouts, {t['host']} would reach the host; {t['div']} divergent")
     print(f"{sum(v > 0 for v in O.values())} never-run blocks entered and equal, {sum(v == 0 for v in O.values())} entered only without a comparison; "
           f"{len(P)} run by the play itself")
+    thin(batches, F, O)
     print(f"not judged ({len(U)} functions):")
     for (f, n), l in sorted(U.items()):
         print("  " + l[:260])

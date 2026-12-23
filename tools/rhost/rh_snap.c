@@ -45,6 +45,7 @@ static uint8_t g_zero[PGSZ];
 #define MAX_CHUNKS 96u
 static uint8_t *g_chunk[MAX_CHUNKS]; static uint16_t *g_ref[MAX_CHUNKS]; static uint32_t g_nchunk;
 static uint32_t *g_free; static uint32_t g_nfree, g_capfree, g_live_slabs, g_slab_cap = 60 * CHUNK_SLABS;
+static uint64_t g_crw[MAX_CHUNKS]; static uint32_t g_bro;     /* rh_snap_seal: a chunk's writable granules (64 slabs a bit); base chunks sealed */
 static uint8_t *slab_ptr(uint32_t i) { return g_chunk[i / CHUNK_SLABS] + (size_t)(i % CHUNK_SLABS) * PGSZ; }
 static uint32_t slab_new(void)
 {
@@ -52,13 +53,15 @@ static uint32_t slab_new(void)
         if (g_nchunk >= MAX_CHUNKS || g_nchunk * CHUNK_SLABS >= (O.perturb ? 8 * CHUNK_SLABS : g_slab_cap)) return 0;
         uint8_t *c = VirtualAlloc(NULL, CHUNK_SLABS * PGSZ, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!c) return 0;
-        g_chunk[g_nchunk] = c; g_ref[g_nchunk] = calloc(CHUNK_SLABS, sizeof(uint16_t));
+        g_chunk[g_nchunk] = c; g_ref[g_nchunk] = calloc(CHUNK_SLABS, sizeof(uint16_t)); g_crw[g_nchunk] = ~0ull;
         if (g_capfree < (g_nchunk + 1) * CHUNK_SLABS) { g_capfree = (g_nchunk + 1) * CHUNK_SLABS; g_free = realloc(g_free, g_capfree * 4); }
         for (uint32_t k = CHUNK_SLABS; k-- > 0; ) g_free[g_nfree++] = g_nchunk * CHUNK_SLABS + k;
         g_nchunk++;
     }
     uint32_t i = g_free[--g_nfree];
     g_ref[i / CHUNK_SLABS][i % CHUNK_SLABS] = 1; g_live_slabs++;
+    const uint32_t gr = i % CHUNK_SLABS / 64;
+    if (!(g_crw[i / CHUNK_SLABS] >> gr & 1)) { DWORD o; VirtualProtect(slab_ptr(i & ~63u), 64 * PGSZ, PAGE_READWRITE, &o); g_crw[i / CHUNK_SLABS] |= 1ull << gr; }
     return i + 1;
 }
 static void slab_ref(uint32_t h) { g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_SLABS]++; }
@@ -234,12 +237,18 @@ static int tracked_ranges(uint32_t (*r)[2])
     return n;
 }
 
-/* the savestates' copies read-only / writable (rh_perturb.c: while an altered call runs, whose wild writes would hit them) */
-void rh_snap_seal(int ro)
+/* the savestates' copies read-only (rh_perturb.c: before an altered call, whose wild writes would hit them); slab_new and the next anchor open
+ * what they write. (All of it closed and opened around every call took 4/5 of the time.) */
+void rh_snap_seal(void)
 {
     DWORD o;
-    for (uint32_t c = 0; c < g_nchunk; c++) VirtualProtect(g_chunk[c], CHUNK_SLABS * PGSZ, ro ? PAGE_READONLY : PAGE_READWRITE, &o);
-    for (uint32_t c = 0; c < g_nbchunk; c++) VirtualProtect(g_bchunk[c], BCHUNK, ro ? PAGE_READONLY : PAGE_READWRITE, &o);
+    for (uint32_t c = 0; c < g_nchunk; c++)
+        for (uint32_t k = 0; g_crw[c]; k++)
+            if (g_crw[c] >> k & 1) {
+                uint32_t e = k; while (e < 64 && g_crw[c] >> e & 1) g_crw[c] &= ~(1ull << e++);
+                VirtualProtect(g_chunk[c] + k * 64 * PGSZ, (e - k) * 64 * PGSZ, PAGE_READONLY, &o);
+            }
+    for (; g_bro < g_nbchunk; g_bro++) VirtualProtect(g_bchunk[g_bro], BCHUNK, PAGE_READONLY, &o);
 }
 /* pages taken for unwritten since the anchor that differ from its copy (a hole in the write watch): how many, the first one */
 uint32_t rh_snap_audit(uint32_t *first)
@@ -459,6 +468,7 @@ int rh_snap_anchor(void)
         if (!g_pst || !g_gone || !g_base || !g_snap || !g_last) rh_fatal("rh_snap: tables");
         AddVectoredExceptionHandler(1, snap_veh);
     }
+    while (g_bro) { DWORD o; VirtualProtect(g_bchunk[--g_bro], BCHUNK, PAGE_READWRITE, &o); }
     int n = tracked_ranges(r);
     size_t tot = 0;
     for (int i = 0; i < n; i++) tot += r[i][1] - r[i][0];

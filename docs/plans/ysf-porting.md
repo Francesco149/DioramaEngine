@@ -90,10 +90,11 @@ python3 tools/farm/farm.py build make -C tests run        host tests, when you t
 scenarios never called is named in the commit as *unexercised* (read twice, host test if pure) · Ys VI unchanged: every shared file you touched compiles to the same object without
 `DE_GAME_YSF` (`P same`). One commit per proven piece, `rhost: Felghana — <area>: …`, evidence line in the body. The ledger page regenerates in the hook.
 
-**`P perturb`** (`tools/rhost/README.md` §Perturbed calls): retail and the port on a play's state with one to a few dwords changed, the change reduced to
-the fewest that still differ. A `D` line is a lead, not a verdict: read who writes the field. A value the code can write = a port bug, fix it. One it cannot (an
-index past a table, a string with no end) = a line in `tools/rhost/perturb_verdicts.tsv`. The run must say *the play ends as the pure run*. If it says the
-farm's game files changed: stop, tell the orchestrator.
+**`P perturb AREA --only '^leg-(08|12|15|16)$|^shop$'`** (< 5 min; after the shadow; choose plays that call your functions, `never called:` names the ones they do not):
+retail and the port on a play's states with one to a few dwords changed, every constant the code compares with walked first (README §Perturbed calls).
+A `D` line = lead, reduced to the fewest changes: read who writes the field. A value the code can write = port bug, fix it. One it cannot (an index past a
+table) = a line in `tools/rhost/perturb_verdicts.tsv`. `blocks not reached` = what is still only read, not proven: read those twice.
+It must say *the play ends as the pure run*; if it says the farm's game files changed: stop, tell the orchestrator. `no_shadow` functions are not tried.
 
 ## 6. When it fails
 

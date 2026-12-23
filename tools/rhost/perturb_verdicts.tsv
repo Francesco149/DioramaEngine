@@ -53,3 +53,5 @@
 4a8460	:4@004a84eb \S+>0 	retail-ub	no items asked for: retail links an unset local
 4c8ca0	:4@004c8cdf 	retail-ub	a std::string's capacity changed under its short buffer
 4e0720	0057db5[04]:4@	value-range	a glyph texture's size from 2^24 on: the int no longer fits a float
+*	00590f[5-8][0-9a-f]:4@	const	Felghana: the identity matrix 0x590f50 (written once, at start); the port has its own constant
+52b540	:4@0052b571 1>	retail-ub	Felghana: more mip levels than the image holds: the copies run past its end into other blocks

@@ -579,7 +579,12 @@ every function with a `replace` hook, `--perturb FILE` (`perturb_in.txt`, writte
   port's and the glue's statics (between `rh_mark.c`'s marks). Then K attempts: S + changes → retail's body → outcome kept; S + the same changes →
   the row's `rep` → every tracked dword, the host variables (`px_fh` = the D3D stream), the caller's stack, eax / st0, popped bytes compared.
   Last S again; the real call goes on. **Gate of the mode itself:** the play ends with `expected.json`'s state and D3D stream (`perturb.py` says so per run).
-- **What changes:** one single-stepped run of retail's body records the state its own instructions read (no pointers off a pointer needed: the addresses
+- **First the walk** (2026-12-23): every site a trace passed × every constant its value is held against (`cmp` / `test` immediates, constants kept in
+  registers, the numbers of a jump table; followed through register and stack copies, 14 blocks on): `e` = equality → the value, `i` = an order → value, ± 1,
+  `x` bits set / cleared, `f` value and its neighbours. Each once per play, under the state that first reached the site; a change that enters a new block
+  becomes a parent, traced, its new sites walked with it: pairs (kind == 13, then motion == 0x10A) come out of the control flow, not of luck. Known hole
+  (f461168 taken out): before, 1 play of 3 after 15,000 attempts; now 3 of 3, the first at attempt 84. Then `--k` random attempts per state.
+- **What changes at random:** one single-stepped run of retail's body records the state its own instructions read (no pointers off a pointer needed: the addresses
   are concrete); values from the constants each field is compared with (disassembly), ± 1, a neighbour field's, 0 / −1 / …; pointers only become 0.
   An attempt that enters a never-run block (INT3s) is kept as a parent, traced again and changed further.
 - **Every way in** goes through a `jmp` at the entry; the covered bytes run from a copy (68 functions cannot take one: their call sites are redirected).
@@ -590,6 +595,8 @@ every function with a `replace` hook, `--perturb FILE` (`perturb_in.txt`, writte
 - **Wild writes** outlive a savestate: retail's code, .rdata, the thunks are read-only during such runs, guards stand behind its image, its stack and the
   device region. `--check` hashes everything tracked before and after each function (`NOT PUT BACK`).
 - Never the state of a play: a divergence is a lead. Read which field changed and what values the code that writes it can produce.
+- Speed: the savestates' copies stay read-only between attempts (`rh_snap_seal`; closing and opening them was 4/5 of the time): 135-170 attempts a second with
+  4 runs. `#N` in a `D` line = the attempt. Felghana's summary names the functions never called and the blocks not reached.
 - Memory: savestate slabs capped at 128 MB in this mode; a play that dies is run again without the function it died in.
 
 ## Standalone — no retail code (`--standalone`, `standalone-survey`; `rh_sa.c`, docs/plans/standalone.md)
