@@ -554,8 +554,8 @@ GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0", "ysf": "0.8,0.9,1.1,1.2,1.
 # W = 8 × height / 480 rounded up to even (FUN_00445db0). dx9 has the sizes the corpus uses: 720, 1024, 1080 (45:18) lines.
 # Left out (the box's other mode heights, ~700 MB more): 576, 600, 664, 768, 800, 864, 900, 960, 1050 — and above 1080
 # (not in the box's mode list). Another size = glyph_miss: add it (--fonts) and record again
-# Felghana's one CreateFontW (0x42a870) has the same rule: 20, or 20 × height / 480 with HighResoText
-GLYPH_FONTS = {"dx9": "30:0,42:0,45:18", "ysf": "30:0,42:0,45:18,33:14"}
+# Felghana's one CreateFontW (0x42a870) has the same height, 20 × height / 480 with HighResoText, but its W is always 0 (1080: 45:0, 800: 33:0)
+GLYPH_FONTS = {"dx9": "30:0,42:0,45:18", "ysf": "30:0,42:0,45:0,33:0"}
 
 
 def glyph_file(ed):
@@ -902,11 +902,16 @@ def cmd_corpus(a):
     for n in names:
         ep = os.path.join(SCEN, n, "expected.json")
         got = {k: res.get(n, {}).get(k) for k in keys}
+        if a.bless and glyph_misses(res, n):   # wine's font stood in for the reference's: no outcome to keep
+            print(f"  NOT BLESSED {n}: glyph_miss={glyph_misses(res, n)} (a size or letter the recording lacks: its rhost.log, rhost.py glyphs --fonts)")
+            bad += 1
+            continue
         if a.bless and ended_ok(res.get(n, {})):
             old = json.load(open(ep)) if os.path.exists(ep) else {}
             if old.get("profile") != got["profile"]:
                 changed.add(n)
-            json.dump(got, open(ep, "w"), indent=1)
+            with open(ep, "w") as f:
+                f.write(json.dumps({k: v for k, v in got.items() if v is not None}, indent=1) + "\n")
             store_profile(n, os.path.join(bdir, n, END_PROFILE_REL))
             continue
         if a.check and os.path.exists(ep):
