@@ -1,12 +1,14 @@
 # Sprite-animation archives — `data\ani\NAME.aia` (`.z`-packed)
 
-> **Status:** verified against `ys6_win_dx9.exe` (IDA, dx9 VAs) and against every shipped `.aia`
-> (`tests/test_ani.c`; rhost shadows of the loader and the decoder on the corpus)  \
-> **Last verified:** 2026-10-15  \
-> **Lead:** none (ys-rendering does not cover it). Port: `src/ani.c` (load, lookups), `src/image.c`
-> (RLE decoders, clears), `src/rani.c` (the texture object).
+Checked 2026-12-23: `tools/formats/aia.py --check` over all 363 (Ys VI) and 355 (Felghana) `.aia`: every frame's stream
+decoded, rectangles, palettes, entries; path and lookups against the exe's pseudocode. Open: who reads the frames'
++0x0C / +0x10.
 
-Retail source file name (assert string): `.\gfx\ani_dat.cpp`. Users: GoWndText's face (`0x49e040`),
+2D sprite animations: palettes, RLE pictures and a table of which frames make which motion and direction.
+The dialogue faces (`f200`…) and the billboard sprites of characters and effects (`c_NNN`, `m_NNN`) are these.
+Stored in the archives as `data\ani\NAME.aia.z`, decoded a frame at a time into a texture.
+
+Port: `src/ani.c` (load, lookups), `src/image.c` (RLE decoders, clears), `src/rani.c` (the texture object). Retail source file name (assert string): `.\gfx\ani_dat.cpp`. Users: GoWndText's face (`0x49e040`),
 ChannelSubObj's sprites (`0x4023c0` …), actor / entity animation setup (`0x4042c0`, `0x449b20`, …).
 
 ## Names and the table — `FUN_00401cd0`
@@ -20,8 +22,9 @@ Right after loading, archive 48's frames get `+0x08 = 0.3f` and archive 42's `+0
 
 ## Load — `FUN_00401540` (thiscall on the record, `retn 4`)
 - Path: with `renderer.LowResoTexture` (`0x5da362`) first `data\ani\l\NAME.aia.z` if the OS file
-  exists (`0x4c1cf0`: `CreateFileA` on the real file system, not the archives — inside the archives it
-  never does), else `data\ani\NAME.aia.z`; unpacked by `0x4c1f00` (`.Z`, `archive.md`).
+  exists (`0x4c1cf0`: `CreateFileA` on the real file system, not the archives), else `data\ani\NAME.aia.z`;
+  unpacked by `0x4c1f00` (`.Z`, `archive.md`). The archives hold 153 `ANI\L\` files beside the 210 `ANI\` ones; a stock
+  install has no loose copy, so they are not used.
 - Not found: `0x80FF0009`. The bytes are copied into a `new[]` block (kept in the record), the scratch
   block released.
 - `version != 0x140`: `0x80FF0003` (the block stays allocated, unreferenced on the throw path).
@@ -30,22 +33,22 @@ Right after loading, archive 48's frames get `+0x08 = 0.3f` and archive 42's `+0
 
 | off | type | field |
 |---|---|---|
-| 0x00 | u32 | unread |
+| 0x00 | char[4] | `"AIA\0"` in every file — unread |
 | 0x04 | u16 | version `0x140` |
 | 0x06 | u16 | flags — bit 0: paired frames (two per step, `0x401120`; GoWndText creates a second texture) |
 | 0x08 | u32 | `npal` — palettes, 256 ARGB dwords (1 KiB) each |
 | 0x0C | u32 | `nent` — entries |
 | 0x10 | u32 | `nframe` — frames |
-| 0x14 | u16 × 2 | the texture's width, height (every face: 256 × 128) |
+| 0x14 | u16 × 2 | the texture's width, height (every face: 256 × 128; 16 × 16 .. 256 × 256 elsewhere) |
 | 0x18 | f32 | scale (the texture object's `w × scale`, `scale × h`) |
-| 0x1C | u32 | unread |
+| 0x1C | u32 | unread (no pattern) |
 | 0x20 | ent[nent] | 16 bytes: `{i32 id; u32 first frame; u32 directions; u32 frames per direction}` |
-| … | frame[nframe] | 32 bytes: `{u32 stream offset; u16 palette; u16; f32 +0x08; u32; u32; f32 +0x14; u16 x0, y0, x1, y1}` |
+| … | frame[nframe] | 32 bytes: `{u32 stream offset; u16 palette; u16 0/1; f32 +0x08; f32 +0x0C (-128..-8); f32 +0x10; f32 +0x14; u16 x0, y0, x1, y1}` |
 | … | pal[npal] | 256 dwords each |
-| … | streams | RLE, addressed by the frames' offsets |
+| … | streams | RLE; the frames' offsets count from here, each a multiple of 4 (≤ 3 bytes of padding after a stream) |
 
-The record's fallback entry (`+0x18`): the first entry with id 0; an archive without one (1 shipped)
-keeps the record's 0 (entry 0).
+The record's fallback entry (`+0x18`): the first entry with id 0; an archive without one (`m_682`)
+keeps the record's 0 (entry 0). Ids are unique in a file and every frame belongs to some entry.
 
 ## Lookups
 - `FUN_004010e0` (thiscall, `retn 4`): the entry with `id`, else the fallback. **Callers keep ECX
@@ -57,7 +60,7 @@ keeps the record's 0 (entry 0).
 Decoded into the frame's rectangle `[x0, x1) × [y0, y1)` of the texture (`0x401ef0`, after clearing the
 previous frame's rectangle: `0x4c24c0` / `0x4c4750`). Per row, big-endian u16 run headers until the row's
 pixel count reaches the width (signed compare; a run may overshoot — the next row then starts at the
-next pitch regardless):
+next pitch regardless; no shipped frame does):
 
 | header | run |
 |---|---|
@@ -66,4 +69,8 @@ next pitch regardless):
 | else | `n` (14 bits) pixels skipped (left as cleared) |
 
 The 16-bit literal pairs are stored as one dword `(pal[second] << 16) + pal[first]`. Empty frames
-(8,391 of 46,184; zero-width or zero-height) may point at the streams' end.
+(8,391 of the 46,184 in `ANI\`; zero-width or zero-height) may point at the streams' end.
+
+## Felghana
+
+Same layout and version: 194 `ANI\` + 161 `ANI\L\` files; faces 256 × 256; directions 1, 2 or 8 (Ys VI: 1, 7, 8, 16).
