@@ -57,10 +57,11 @@ figcaption{padding:1px 0}.side{float:right;width:240px;height:auto;margin:0 0 4p
 .q{margin-bottom:5px;padding:0 6px 1px;background:#f7f9fc;border:1px solid var(--line);overflow:hidden}
 .q:target{border-color:var(--red);outline:1px solid var(--red)}
 .q h4{margin:0 -6px 4px;padding:1px 6px;background:#d3dfee;border-bottom:1px solid var(--line)}
+.q h4 em .gem{margin-left:4px}
 .q h4 span{display:inline-block;min-width:24px;color:#17469c;font-family:"Lucida Console","Courier New","DejaVu Sans Mono",monospace}
 .q h4 em{float:right;margin-left:10px;font-weight:normal;font-style:normal;font-size:11px;color:#44587a}
-.plain{font-size:12px;line-height:16px}.tech{margin:3px 0 4px;padding:4px 6px 0;background:#eaf0f8;border:1px solid #a9bcd8;color:#2b3a55}
-summary{color:#17469c;cursor:pointer;margin-bottom:3px}.proof{color:#44587a;border-top:1px dotted #9db3d2;padding-top:2px}
+.plain{font-size:13px;line-height:18px}.tech{margin:3px 0 4px;padding:4px 6px 0;background:#eaf0f8;border:1px solid #a9bcd8;color:#2b3a55}
+summary{font-size:11px;color:#17469c;cursor:pointer;margin-bottom:3px}.proof{color:#44587a;border-top:1px dotted #9db3d2;padding-top:2px}
 .tech,.q p,.tech li{overflow-wrap:anywhere}
 #e{padding:4px 8px 5px;background:var(--bar);color:#c3d3ea}#e a{color:var(--gold)}
 @media(max-width:760px){
@@ -70,5 +71,5 @@ summary{color:#17469c;cursor:pointer;margin-bottom:3px}.proof{color:#44587a;bord
  #t{height:auto;flex-wrap:wrap;padding-top:4px}#t a{padding:5px 9px}#t a.on{padding:6px 10px}
  #m{flex-direction:column}#l,#c,#r{width:100%}#c{order:-1}
  .btns{display:flex;flex-wrap:wrap;gap:6px}.btn{margin:0 0 5px}.pics figure{flex-basis:45%}.side{float:none;width:100%;margin:0 0 6px}
- .cap{display:block}.legend{min-width:640px}.plain{font-size:14px;line-height:20px}#l li{padding:4px 0}
+ .cap b{display:block}.cap{display:block}.legend td:nth-child(2),.legend th:nth-child(2){display:none}.legend td,.legend th{padding:1px 3px}.plain{font-size:14px;line-height:20px}#l li{padding:4px 0}
 }

@@ -24,13 +24,13 @@ LEDGER = {"vi": "docs/port-ledger.md", "f": "docs/port-ledger-ysf.md"}
 PLAYS = {"vi": "tests/scenarios", "f": "tests/scenarios-ysf"}
 CELL, COLS, CW, CH = 512, 96, 6, 7
 # the map's states: key, name, what it says
-STATES = (("run", "Ours, run by a play", "our code, compared with the original while the game was played"),
-          ("alt", "Ours, altered states only", "no play gets there; compared by calling both with changed values"),
-          ("nev", "Ours, never run", "written and read, not yet compared by running it"),
-          ("crt", "C runtime", "Microsoft's library inside the exe"),
-          ("not", "Not needed", "Steam and Galaxy, and code nothing calls"),
-          ("red", "Not ours yet", "small helpers and error handling, mostly"),
-          ("gap", "No function", "tables and padding between functions"))
+STATES = (("run", "Ours, run by a play", "compared with the original in play"),
+          ("alt", "Ours, altered calls", "compared on changed values only"),
+          ("nev", "Ours, never run", "read, not compared by running"),
+          ("crt", "C runtime", "Microsoft's library"),
+          ("not", "Not needed", "Steam, Galaxy, dead code"),
+          ("red", "Not ours yet", "helpers, error handling"),
+          ("gap", "No function", "tables and padding"))
 GROUPS = (("start", "Title, saves, game over"), ("bosses", "Bosses, Time Attack, Boss Rush"), ("modes", "Difficulties, modes, rare monsters"), ("menus", "Menus, shops, controls"),
           ("screen", "Screens, speeds, graphics settings"), ("limits", "Settings files, odd installations, errors"))
 KINDS = ("graphics", "effects", "camera", "sound", "input", "menus", "ai", "combat", "items", "saves", "scripts", "text", "math", "memory", "startup")
@@ -167,10 +167,10 @@ def program(g):
 
 
 def legend(P):
-    out = ['<table class="d legend"><tr><th>Colour<th>State<th>What it says<th class="n">Ys VI blocks<th class="n">bytes<th class="n">Felghana blocks<th class="n">bytes']
+    out = ['<table class="d legend"><tr><th>State<th>Meaning<th class="n">Ys VI<th class="n">bytes<th class="n">Felgh.<th class="n">bytes']
     for k, n, w in STATES:
-        out.append(f'<tr><td><i class="gem m-{k}"></i><td class="nw">{n}<td>{w}' + "".join(f'<td class="n">{num(P[g]["cells"][k])}<td class="n">{num(P[g]["sbytes"][k])}' for g in GAMES))
-    out.append('<tr class="sum"><td><td>All<td>1 block = 512 bytes, coloured by the larger part of them' + "".join(f'<td class="n">{num(P[g]["ncells"])}<td class="n">{num(P[g]["size"])}' for g in GAMES) + "</table>")
+        out.append(f'<tr><td class="nw"><i class="gem m-{k}"></i>{n}<td class="nw">{w}' + "".join(f'<td class="n">{num(P[g]["cells"][k])}<td class="n">{num(P[g]["sbytes"][k])}' for g in GAMES))
+    out.append('<tr class="sum"><td>All blocks<td class="nw">colour = the larger part' + "".join(f'<td class="n">{num(P[g]["ncells"])}<td class="n">{num(P[g]["size"])}' for g in GAMES) + "</table>")
     return "\n".join(out)
 
 
@@ -316,15 +316,33 @@ def quirks(repo):
         Q.append({"no": int(n), "title": title.replace("`", ""), "body": body.strip(), "game": r.get("game") or ("f" if f else "vi"), **{k: r.get(k, "") for k in ("kind", "seen", "verified", "how", "plain")}})
     if not Q:
         sys.exit("build: no quirks")
-    SEEN, HOW = {"yes": ("run", "yes"), "rare": ("nev", "rare"), "no": ("not", "no")}, {"run": "by running it", "read": "in the code", "data": "in the data"}
+    gone = [q for q in Q if q["title"].startswith("(withdrawn)")]
+    one = []
+    for q in Q:                                          # the same quirk entered once for each game: one row, both numbers
+        q["nos"] = [q["no"]]
+        twin = next((o for o in one if q["game"] == "both" and q["plain"] and (o["game"], o["plain"]) == ("both", q["plain"])), None)
+        if twin:
+            twin["nos"].append(q["no"])
+            twin["body"] += f"\n\n**No. {q['no']}: {q['title']}**\n\n{q['body']}"
+        elif q not in gone:
+            one.append(q)
+    Q = one
+    RANK = {"yes": 0, "rare": 1, "no": 2, "": 3}
+    SEEN, HOW = {"yes": ("run", "yes"), "rare": ("nev", "rarely"), "no": ("not", "no")}, {"run": "by running it", "read": "in the code", "data": "in the data"}
 
-    def checked(q):
-        return f'{q["verified"]}, {HOW.get(q["how"], q["how"])}' if q["verified"] else "not checked again yet"
-    idx = ['<div class="scroll"><table class="d sort"><tr><th class="n">No.<th>Game<th>Kind<th>Can you see it<th>What<th>Checked']
+    def mark(q, long):
+        if q["verified"]:
+            return '<i class="gem m-run"></i>' + (f'checked again {q["verified"]}, {HOW.get(q["how"], q["how"])}' if long else HOW.get(q["how"], q["how"]))
+        return '<i class="gem m-alt"></i>' + ("read again in part" if long else "in part") if q["how"] else '<i class="gem m-nev"></i>' + ("not checked again yet" if long else "not yet")
+    nos = lambda q: ", ".join(map(str, q["nos"]))
+    idx = ['<div class="scroll"><table class="d sort"><tr><th class="n">No.<th>Game<th>Kind<th>Seen in play<th>What<th>Checked']
     for q in Q:
         s = SEEN.get(q["seen"])
-        idx.append(f'<tr><td class="n">{q["no"]}<td class="nw">{NAME[q["game"]]}<td class="nw">{KIND.get(q["kind"], q["kind"])}<td class="nw">' + (f'<i class="gem m-{s[0]}"></i> {s[1]}' if s else "")
-                   + f'<td><a href="#q{q["no"]}">{esc(q["title"])}</a><td class="nw">{q["verified"] or "not yet"}')
+        # for the player; the technical title where there is none
+        what = re.match(r".*?[.](?= [A-Z]|$)|.*", q["plain"])[0] or q["title"]
+        what = q["plain"] if len(what) < 90 and q["plain"] else what      # a short first sentence is often only the set-up
+        idx.append(f'<tr><td class="n"><a href="#q{q["no"]}">{nos(q)}</a><td class="nw">{NAME[q["game"]]}<td class="nw">{KIND.get(q["kind"], q["kind"])}<td class="nw">' + (f'<i class="gem m-{s[0]}"></i>{s[1]}' if s else "")
+                   + f'<td>{esc(what)}<td class="nw">{mark(q, False)}')
     groups = defaultdict(list)
     for q in Q:
         groups[q["kind"]].append(q)
@@ -334,9 +352,15 @@ def quirks(repo):
             continue
         name = KIND.get(k, k) or "not sorted yet"
         ent.append(f'<h3 id="k-{k or "none"}">{name[0].upper() + name[1:]} <b>{len(groups[k])}</b></h3>')
-        for q in groups[k]:
-            ent.append(f'<div class="q" id="q{q["no"]}"><h4><span>{q["no"]}</span>{esc(q["title"])}<em>{NAME[q["game"]]}. {checked(q)}</em></h4>' + (f'<p class="plain">{esc(q["plain"])}' if q["plain"] else "")
-                       + f'<details{"" if q["plain"] else " open"}><summary>From our notes</summary><div class="tech">{md(q["body"], repo)}</div></details></div>')
+        for q in sorted(groups[k], key=lambda q: (RANK[q["seen"]], q["no"])):
+            also = "".join(f'<i id="q{x}"></i>' for x in q["nos"][1:])
+            seen = {"yes": "You can see it. ", "rare": "Rarely seen. ", "no": "Not visible. "}.get(q["seen"], "")
+            head = f'<h4><span>{nos(q)}</span>{NAME[q["game"]] if q["game"] != "both" else "Both games"}<em>{seen}{mark(q, True)}</em></h4>'
+            ent.append(f'<div class="q" id="q{q["no"]}">{also}{head}' + (f'<p class="plain">{esc(q["plain"])}' if q["plain"] else "")
+                       + f'<details open><summary>From our notes: {esc(q["title"])}</summary><div class="tech">{md(q["body"], repo)}</div></details></div>')
+    for q in gone:
+        why = re.split(r"\n\s*\n", re.sub(r"^Wrong: ", "", q["body"]))[0]
+        ent.append(f'<p class="proof" id="q{q["no"]}">1 withdrawn: {q["no"]}, "{esc(re.sub(r"^.withdrawn. (Felghana: )?", "", q["title"]))}". Our mistake: {inline(why, repo)}')
     return Q, "\n".join(idx) + "</table></div>", "\n".join(ent)
 
 
@@ -421,7 +445,7 @@ def frame(key, title, body, v):
     tabs = "".join(f'<a href="{k}.html"{" class=on" if k == key else ""}>{t}</a>' for k, t in PAGES)
     menu = "".join(f'<li><i class="gem {c}"></i><a href="{k}.html">{t}</a>' for (k, _), t, c in zip(PAGES, ("Status of the ports", "Quirks of the originals", "Cut, hidden, unused", "The recorded plays", "How it is checked", "File formats", "The code by area"), ("m-run", "m-nev", "m-red", "m-run", "m-run", "m-nev", "m-nev")))
     t = read("site/pages/_frame.html")
-    return fill(t, {**v, "title": title, "tabs": tabs, "menu": menu, "body": fill(body, v, key)}, "_frame")
+    return fill(t, {**v, "title": title, "tabs": tabs, "menu": menu, "body": fill(body, v, key), "left": read("site/pages/_left.html") if key == "index" else "<!-- -->"}, "_frame")
 
 
 def fill(t, v, where=""):
@@ -458,7 +482,7 @@ def build(out):
     v = {"repo": repo, "nightly": data["nightly"], "date": git("%cd"), "commit": git("%h"), "checked": gate["date"][:10], "map_date": max(P[g]["measured"] for g in GAMES),
          "n_all": num(len(ps)), "time_all": clock(new), "frames_all": num(new), "bosses_f_all": fb_all, "bosses_f": len(bosses["f"]), "bosses_vi": len(bosses["vi"]), "f_place": last["save"]["place"], "f_level": last["save"]["level"],
          "f_boss": bosses["f"][-1], "legend": legend(P), "vi_gate_n": gate["scenarios"], "f_hybrid_n": hy["plays"], "f_hybrid_date": hy["date"], "vi_story_time": clock(sum(p["frames"] for p in story["vi"])),
-         "f_story_time": clock(sum(p["frames"] for p in story["f"])), "quirk_n": len(Q), "quirk_checked": sum(bool(q["verified"]) for q in Q) or "0", "quirk_index": qidx, "quirk_entries": qent,
+         "f_story_time": clock(sum(p["frames"] for p in story["f"])), "quirk_n": len(Q), "quirk_checked": sum(bool(q["verified"]) for q in Q) or "0", "quirk_part": sum(not q["verified"] for q in Q) or "0", "quirk_index": qidx, "quirk_entries": qent,
          "quirk_kinds": " ".join(f'<a href="#k-{k}">{KIND.get(k, k)}</a>' for k in KINDS if any(q["kind"] == k for q in Q)) or "they are being sorted", "hidden_n": len(H), "hidden_entries": hent,
          "story_vi": story_table(ps, "vi"), "story_f": story_table(ps, "f"), "boss_table": boss_table(ps), "themes": theme_tables(ps), "code_table": ctab, "shared": f"{shared:.0f}", "formats_table": formats_table(repo),
          "vi_same": f'<i class="gem m-{"run" if ok else "red"}"></i> {gate["scenarios"]} of {n["vi"]}, {gate["date"][:10]}', "f_same": f'<i class="gem m-run"></i> {hy["plays"]} of {n["f"]}, {hy["date"]}',
