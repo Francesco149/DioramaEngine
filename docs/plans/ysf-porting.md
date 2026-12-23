@@ -288,6 +288,11 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **GoWndText (`rwndtext`), GoWndZzz (`gwndzzz`) and Steam's board (`gleaderboard`) have Ys VI's layout**; the text window one byte more (`voiced`, +0x2B6; the text +0x2B7). Time attack's records are 3 x 16 at
   0x5934c8, the story's best times six pairs at 0x593498; what the title has beyond Ys VI's: `ysf/tamenu.c`. A class made elsewhere needs its `seq` / `vt` bound in the module that has the refs struct
   (`g_gscr_wnd.wt_*` in `dialog.json`): left `own`, the first line of talk crashed.
+- `rs_fit_x`'s row (0x513440) took its value as a float; retail loads a qword (`fld QWORD PTR [esp+8]`): a whole number's low half is 0, the event pictures' left and right were 0 off 4:3. No 4:3 run and no
+  shadow of them calls it. A D3D-only difference in a `wide-*` play: `--hook replace:MODULE.*` for each module, then each function (10 s a run) names it.
+- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c` (the `rm_*` panels, their `*_reset`), each panel object folded in at a fixed address. `main2_open` (0x4c3da0; Ys VI `gmisc.c`) calls the
+  resets in Ys VI's order: 0x4c4a00 the tabs (object 0x5ec4f8), 0x4c5c90 the first grid, .. : name the pages by it. `ysf/main2.c` has the window's update and end and the tab bar's draw. The menu's draw
+  0x4c48d0 passes the stats (15 dwords, 0x5c437c) by value to 0x4cc6a0: `check` counts 6: port 0x4cc6a0 first, then no gate is needed.
 
 ## 8. Not yours
 

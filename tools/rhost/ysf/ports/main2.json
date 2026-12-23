@@ -1,0 +1,29 @@
+{
+ "title": "GoWndMain2, the camp menu: the window (yoshi/go_wndmain2.cpp)",
+ "sources": ["ysf/main2"],
+ "needs": ["gmisc", "gdtor"],
+ "headers": ["ysf/main2.h"],
+ "functions": {
+  "ymain2_delete": {"va": "0x4c3c30", "args": ["ecx", "s0"], "pops": 4},
+  "ymain2_dtor": {"va": "0x4c3c50", "args": ["s0"], "pops": 4},
+  "ymain2_update": {"va": "0x4c3ed0", "args": ["ecx"]},
+  "ym2_tabs_draw": {"va": "0x4c5950", "args": []}
+ },
+ "binds": {
+  "g_ym2.cursor_at": "0x5c22b4",
+  "g_ym2.infobar_tex": "0x5f55ec",
+  "g_ym2.page_tex": "0x5f56a0",
+  "g_ym2.flags_tex": "0x5fa0fc",
+  "g_ym2.load_tex": "0x5fd8d0",
+  "g_ym2.tab": "0x5ec504",
+  "g_ym2.tabs": "0x5ec508",
+  "g_ym2.dirty": "0x5c5488",
+  "g_ym2.whole": "0x594761",
+  "g_ym2.follow": "0x594760",
+  "g_ym2.cb_draw": "0x4c48d0"
+ },
+ "gates": {
+  "g_ym2_calls.step": {"site": "0x4c3ef8", "in": "0x4c3ed0", "off": "0x8", "to": "0x4c3f80", "args": ["s0"]},
+  "g_ym2_calls.load_free": {"site": "0x4c3d51", "in": "0x4c3c50", "off": "0x24", "to": "0x4d5430", "args": []}
+ }
+}
