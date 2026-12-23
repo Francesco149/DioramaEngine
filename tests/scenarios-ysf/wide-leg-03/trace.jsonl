@@ -1,0 +1,5 @@
+# Felghana: leg-03's play at 1280x800 (16:10), the code behind rs_aspect_x(0) != 1.0; HighResoText=0: the font stays at the recorded 20 (h=20*H/480 is not in the glyph recording at this size)
+# The play parts from leg-03's (ends in the quarry, map 56, not the town): retail's play depends on the view's aspect.
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:leg-03"}
+{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 800}}}

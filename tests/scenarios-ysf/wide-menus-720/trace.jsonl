@@ -1,0 +1,4 @@
+# Felghana: menus's play at 1280x720 (16:9), the code behind rs_aspect_x(0) != 1.0; HighResoText as shipped (font 30, recorded)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:menus"}
+{"ini": {"renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 720}}}

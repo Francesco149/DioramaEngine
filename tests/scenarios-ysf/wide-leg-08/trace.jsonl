@@ -1,0 +1,5 @@
+# Felghana: leg-08's play at 1920x1080 (16:9), the code behind rs_aspect_x(0) != 1.0; HighResoText=0: the font stays at the recorded 20 (h=20*H/480 is not in the glyph recording at this size)
+# The play parts from leg-08's: Chester wins (f4222 game over), the later inputs reload and end in the save menu. Still a boss, game over and menus, wide.
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:leg-08"}
+{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"BackBufferWidth": 1920, "BackBufferHeight": 1080}}}

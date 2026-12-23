@@ -1,0 +1,4 @@
+# Felghana: ta-ligaty's play at 1920x1080 (16:9), the code behind rs_aspect_x(0) != 1.0; HighResoText=0: the font stays at the recorded 20 (h=20*H/480 is not in the glyph recording at this size)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:ta-ligaty"}
+{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"BackBufferWidth": 1920, "BackBufferHeight": 1080}}}
