@@ -86,8 +86,8 @@ Retail and the port on a play's state with a few fields changed (`tools/rhost/RE
 - Everything else read so far is retail outside its own data: `perturb_verdicts.tsv`. **Open:** `anim_ctl_init` 0x4e8b10 (+0x54 = 8 for 1: 289 dwords differ).
 - Not coverable: what reaches the host before it returns (start-up, windows, files written, threads, movies: ~40 functions), functions whose state no play enters.
 
-**Felghana (2026-12-23), the walk over every compared constant** (README §Perturbed calls): 849 of 1,193 ported functions tried on 39 plays, 1,101 K comparisons,
-12,133 blocks entered and equal. The known hole (act_tick 0x430339 without f461168) is found in every play tried, at attempt 80-85, a 20 s run.
+**Felghana (2026-12-23), the walk over every compared constant** (README §Perturbed calls): 774 of 1,193 ported functions tried on 20 plays, 1,050 K comparisons,
+10,091 blocks entered and equal. The known hole (act_tick 0x430339 without f461168) is found in every play tried, at attempt 80-85, a 20 s run.
 - **Port bugs:** `enemy_stats` 0x414842: in the boss rush kinds 76 and 77 get 75's resistance 0 = -0.5 (1.5 times the damage of that element; the port left the
   record's value); `gini_get_str` 0x50be0c: no room asked for is no error in Felghana (no caller does). Everything else: `perturb_verdicts.tsv`.
 - **Proven beyond the plays:** the motion scripts' interpreter 0x403180: 170 of its 197 blocks, the opcodes' operands taken from other opcodes.
