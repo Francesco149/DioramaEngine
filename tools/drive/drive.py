@@ -3138,6 +3138,12 @@ def walk_map(r, lv, a, cur, f32, u32):
         out = a.png or os.path.join(r.dir, "view", f"map-{int(m)}-f{r.movie.frame}.png")
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         print(f"  png: {WM.png(geo, (px, py, pz), acts, exits, out, scale=a.scale)}  (Read it: colour = absolute height, legend top left)")
+    if a.side is not None:
+        out = a.side or os.path.join(r.dir, "view", f"side-{int(m)}-f{r.movie.frame}.png")
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        ex = [(org[0] + box[0], org[0] + box[3], org[1] + box[1], org[1] + box[4], f"{i}>{nxt}")
+              for i, on, nxt, kind, kill, org, box, ang, land in map_exits(lv, f32, u32) or [] if on and not kill]
+        print(f"  side: {WM.side_png(geo, (px, py, pz), acts, ex, out, scale=a.scale)}  (Read it: x right, height up; magenta = exits)")
 
 
 VIEW_YAW = VA["yaw"]     # rview.h g_view->yaw (f32): the camera's yaw; 0 = U raises pz, π/4 in the fleet's S rooms
@@ -4899,6 +4905,7 @@ def main():
     p.add_argument("--center", help="floor: X,Z the window is centred on (default Adol)")
     p.add_argument("--width", type=int, default=120, help="floor: at most this many columns")
     p.add_argument("--png", nargs="?", const="", default=None, help="floor: also a PNG (default the run's view/map-M-fF.png)")
+    p.add_argument("--side", nargs="?", const="", default=None, help="floor: also a SIDE view PNG (x / height): stacked rooms, shafts")
     p.add_argument("--scale", type=float, default=8.0, help="floor: PNG pixels per unit")
     p.add_argument("--level", type=float, help="floor: draw heights relative to this floor y (default: the floor under Adol)")
     p.add_argument("--file-pos", action="store_true", help="floor: .SOB objects at their file places (not the live GoMeshes')")

@@ -539,6 +539,51 @@ def png(geo, player, actors, exits, path, scale=8.0):
     return path
 
 
+def side_png(geo, player, actors, exits, path, scale=9.0):
+    """a side view for stacked rooms (shafts): x right, height up; every floor under the z lines within ±1.5 of the player's,
+    with the same actor / chest markers, exit boxes (x0, x1, y0, y1, label) and a 5-unit grid. None: no floor at all"""
+    from PIL import Image, ImageDraw
+    T = [t for t in geo["tris"] if t[3][1] >= FLOOR_NY]
+    if not T:
+        return None
+    xs = [v[0] for t in T for v in t[:3]]
+    ys = [v[1] for t in T for v in t[:3]]
+    x0, x1, y0, y1 = min(xs) - 2, max(xs) + 2, min(ys) - 4, max(ys) + 6
+    W, H = int((x1 - x0) * scale) + 1, int((y1 - y0) * scale) + 1
+    im = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+
+    def tp(x, y):
+        return ((x - x0) * scale, (y1 - y) * scale)
+    for g in range(int(math.floor(x0 / 5)) * 5, int(x1) + 1, 5):
+        d.line([tp(g, y0), tp(g, y1)], fill=(220, 220, 220))
+        d.text(tp(g + 0.3, y1 - 0.3), str(g), fill=(0, 0, 0))
+    for g in range(int(math.floor(y0 / 5)) * 5, int(y1) + 1, 5):
+        d.line([tp(x0, g), tp(x1, g)], fill=(220, 220, 220))
+        d.text(tp(x0 + 0.3, g + 1.5), str(g), fill=(0, 0, 0))
+    zs = [player[2] + dz for dz in (-1.5, -0.75, 0.0, 0.75, 1.5)]
+    x = x0
+    while x <= x1:
+        for z in zs:
+            for h in floors_at(geo, x, z):
+                a, b = tp(x, h)
+                d.rectangle([a, b, a + 2, b + 2], fill=(30, 30, 30))
+        x += 2.0 / scale
+    for ex0, ex1, ey0, ey1, lab in exits:
+        d.rectangle([tp(ex0, ey1), tp(ex1, ey0)], outline=(200, 0, 200), width=2)
+        d.text(tp(ex0 + 0.3, ey1 - 0.3), lab, fill=(200, 0, 200))
+    for cx, cy, cz, lab in geo["chests"]:
+        a, b = tp(cx, cy)
+        d.rectangle([a - 4, b - 4, a + 4, b + 4], fill=(255, 215, 0), outline=(0, 0, 0))
+    for ax, ay, az, cls, lab in actors:
+        a, b = tp(ax, ay - FEET)
+        d.ellipse([a - 4, b - 8, a + 4, b], fill={"M": (200, 0, 0), "A": (0, 90, 230)}.get(cls, (0, 160, 0)))
+    a, b = tp(player[0], player[1] - FEET)
+    d.ellipse([a - 5, b - 10, a + 5, b], fill=(0, 120, 255), outline=(0, 0, 0), width=2)
+    im.save(path)
+    return path
+
+
 def check_rooms(game=GAME):
     """every map record of the scene list (data\\map\\scenelist.sl: u32 0, count, 232-byte records, the directory +4, the
     name +0x54) through room_files: → [(index, dir, name, model, note)] — note '' when retail's pick is the record's own
