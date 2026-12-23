@@ -14,27 +14,27 @@ no	game	kind	seen	verified	how	plain	pic
 13	both	graphics	no	2026-12-23	read	The texture filter setting is not checked: a number above 2 typed into the settings file makes the game use unrelated data as the filter.
 14	both	memory	no	2026-12-23	read	While unpacking files the game stores a few bytes of leftover memory in its tables. They are never used.
 15	vi	memory	no	2026-12-23	read	The game's list of loaded pictures and models carries some leftover bytes with every entry. They are never used.
-16	vi	graphics	rare	2026-12-23	read	On a screen taller than 4:3, such as 1280 by 1024, two corners of the area name banner are swapped, so it should be drawn slanted.
+16	vi	graphics	rare	2026-12-23	run	On a screen taller than 4:3, such as 1280 by 1024, the names of areas and bosses never appear. Their corners are mixed up so that nothing is left to draw. Left: 1280 by 720, right: 1280 by 1024, the same moment.	q-16.jpg
 17	vi	text	rare	2026-12-23	read	The drop shadow behind the text is not placed evenly: some text sits a hair further left and down than other text, depending on how it is lined up on the screen.
 18	both	text	no	2026-12-23	read	The reader for formatting marks in the dialogue text clears only every other number it did not find. The rest keeps the value of the mark before.
 19	both	text	no	2026-12-23	read	If Windows fails to draw a letter while the game's store of letters is full, two letters can end up sharing one picture.
-20	both	ai	rare	2026-12-23	read	Characters outside the picture freeze their animation and make no footsteps. A wider screen shows more of them, so the same play can turn out differently on another screen shape.
+20	both	ai	rare	2026-12-23	run	Characters outside the picture freeze their animation and make no footsteps. A wider screen shows more of them, so the same play can turn out differently on another screen shape. Left 4:3, right 16:9, the same moment: only one of them shows the girl at the edge.	q-20.jpg
 21	both	text	no	2026-12-23	read	For its small built-in font the game counts a line break as extra width instead of extra height.
-22	both	graphics	rare	2026-12-23	read	When the game tints a colour, part of one colour channel spills into the next. The yellow used for prices comes out stronger than intended.
-23	vi	graphics	rare	2026-12-23	read	One event picture of Ernst fills the whole width of a wide screen and is cut off at the bottom, while the other event pictures keep their 4:3 size.
+22	both	graphics	rare	2026-12-23	run	When the game tints a colour, part of one colour channel spills into the next. The yellow used for prices was meant to be duller: its red comes out at full strength.	q-22.jpg
+23	vi	graphics	rare	2026-12-23	run	One event picture of Ernst fills the whole width of a wide screen and is cut off at the bottom, while the other event pictures keep the size they have on a 4:3 screen, like the one of Ernst standing.	q-23.jpg
 24	both	math	no	2026-12-23	read	The game does not calculate most square roots: it looks them up in a table, which is quick and very slightly off.
 25	both	graphics	rare	2026-12-23	read	The low resolution texture setting does nothing for the characters. The small versions are in the game's archives, but it looks for them only as loose files, which are not there.
 26	both	startup	no	2026-12-23	read	At the start the game examines every graphics device to choose the best one, but the mark it looks for is never set. It always ends up with the first.
 27	both	memory	no	2026-12-23	read	When a scene is cleared, one window is checked in place of another, so that other window is removed a frame later.
-28	both	input	rare	2026-12-23	read	If the game loses the gamepad while you play, it reads the pad as if the direction pad were held up.
+28	both	input	rare	2026-12-23	run	If the game loses the gamepad while you play, it reads the pad as if the direction pad were held up: Adol walks up by himself, even through the next exit.	q-28.jpg
 29	both	input	rare	2026-12-23	read	The arrow that shows the way when you steer with the mouse draws its picture turned over compared with the normal pointer.
-30	vi	menus	rare	2026-12-23	read	Where a scene allows it, the text window can be hidden with a button. The press that brings it back does only that and does not move the text on.
+30	vi	menus	rare	2026-12-23	run	In the scene with Olha on the beach, the reward for Boss Rush on the harder settings, the cancel button hides the text window so that you see the whole picture. The press that brings it back does only that and does not move the text on. No other scene allows it.	q-30.jpg
 31	vi	menus	no	2026-12-23	read	A choice window swallows all input while it is open, and it fades at a fixed speed while the normal text window follows the game's speed.
-32	vi	effects	rare	2026-12-23	read	One kind of dust puff counts its age in one place, but its picture looks in another, so it does not fade with its age.
+32	both	effects	rare	2026-12-23	read	One kind of dust puff counts its age in one place, but its picture looks in another, so it does not fade with its age.
 33	vi	combat	no	2026-12-23	read	When characters push each other apart, the game notes down the pusher itself instead of the one it touched. Some later pushes are skipped because of that.
 34	vi	combat	no	2026-12-23	read	Where a round body touches the top edge of an upright one, the hit area is worked out with a wrong formula and is not quite as large as it should be.
-35	vi	graphics	rare	2026-12-23	read	The faint copies drawn over a character are darkened once more after they have been handed over for drawing, so the next frame can start from a copy that is too dark.
-36	vi	effects	rare	2026-12-23	read	While the footprints left by certain glowing floors last, everybody leaves the same green ones.
+35	vi	graphics	rare	2026-12-23	read	When a character is drawn half see-through, darker copies are laid over it. One of them is darkened twice, so it comes out half as bright as the other.
+36	vi	effects	rare	2026-12-23	read	In the fight against Lanaluna, standing in one of the green puddles makes everybody leave green footprints for about a second, not only the one who stepped in.
 37	vi	combat	no	2026-12-23	read	Even with a critical rate of zero, about two hits out of a hundred are critical.
 38	vi	ai	rare	2026-12-23	read	Enemies that float over water add their bobbing on top of the last frame's bobbing, so it builds up. Hovering enemies on land take the old bobbing out first.
 39	vi	math	no	2026-12-23	read	The quick test for whether a line crosses a part of the map looks at a mirrored point, so now and then it skips a part it should have checked.
@@ -45,16 +45,16 @@ no	game	kind	seen	verified	how	plain	pic
 44	vi	ai	no	2026-12-23	read	Flying enemies were meant to hover at slightly different heights. A rounding slip makes the difference zero every time.
 45	vi	ai	no	2026-12-23	read	A random starting angle for some enemies always comes out as zero, although a random number is drawn for it.
 46	vi	combat	rare	2026-12-23	read	Some defeated bosses run their ending again on every frame they lie there, and two kinds stop fading out almost at once.
-47	vi	combat	yes	2026-12-23	read	Each of the three floating heads cannot be hurt by one of Adol's three swords. It checks the sword you are holding all the time, so switching swords is enough.
+47	vi	combat	yes	2026-12-23	run	In the fight against Ernst each of his three fairies cannot be hurt by the sword of its own colour: Livart does nothing to the white one, Brillante to the red one, Ericcil to the yellow one. Left: Livart, 0. Right: Brillante, 92.	q-47.jpg
 48	vi	ai	rare	2026-12-23	read	One enemy's homing bomb does not aim at Adol: it flies to a fixed point of the map.
 49	vi	effects	no	2026-12-23	read	Rings of particles are drawn about 1.4 times as wide as their size says, because of the way the circle is worked out.
-50	vi	combat	rare	2026-12-23	read	The gamepad's rumble is started twice if another rumble was still running.
-51	vi	items	no		read	Dropped items look for the ground in a fixed way when they land late, whatever their own setting says.
+50	vi	combat	rare	2026-12-23	read	If the gamepad is still rumbling when a new rumble starts, the new one is started twice.
+51	vi	items	no	2026-12-23	read	If your purse of Emel is full, Emel stays on the ground. While Adol stands within reach of it, the game goes through its Steam or Galaxy achievements again on every frame.
 52	vi	ai	no	2026-12-23	read	The cone in which enemies can see you gets wider with distance, because the game takes one square root too many.
 53	vi	items	no	2026-12-23	read	The shuffle that should mix the items an enemy drops only ever swaps with the first item.
-54	vi	math	no		read	The maths library the game was built with gives a slightly different result for a few extreme numbers, depending on the precision the game runs at.
-55	vi	graphics	no		read	If there is no room left for a normal shadow, a simple round one should be drawn instead. It needs even more room, so it never appears.
-56	vi	input	no		read	When Adol turns, he does so at a fixed speed, while other characters use their own turning speed.
+54	vi	math	no	2026-12-23	run	The maths library the game was built with gives a slightly different result for a few extreme numbers, depending on the precision the game runs at.
+55	vi	graphics	no	2026-12-23	read	If there is no room left for a normal shadow, a simple round one should be drawn instead. It needs even more room, so it never appears.
+56	vi	input	no	2026-12-23	read	When Adol turns, he does so at a fixed speed, while other characters use their own turning speed.
 57	vi	effects	rare	2026-12-23	read	One kind of shot starts two effects but keeps hold of only the second. The first is left to itself.
 58	vi	combat	rare	2026-12-23	read	If an attack brings two ailments at once and you already have one of them, the new one gets no glow and no sound.
 59	both	ai	rare	2026-12-23	read	The game rolls dice for the point where a patrolling character starts, then ignores the result and takes the first point every time.
@@ -77,12 +77,12 @@ no	game	kind	seen	verified	how	plain	pic
 76	vi	items	no	2026-12-23	read	When Lanaluna scatters items, the order is mixed by swapping only ever with the first one. And the shadow under the dying boss slides sideways where it was perhaps meant to rise.
 77	both	startup	rare	2026-12-23	read	Print Screen does not save the picture itself: the game hands it to its configuration program, which writes the file. If that program is missing from the game's folder, the game hangs.
 78	vi	effects	no	2026-12-23	data	The glow of a save point is not turned along with the save point. In the whole game only one save point is turned at all.
-79	vi	graphics	yes	2026-12-23	read	The boss Kishcarin is drawn facing only a few fixed directions and jumps from one to the next, although the fight itself knows the exact angle.
+79	vi	graphics	yes	2026-12-23	run	The boss Kishcarin is drawn facing only a few fixed directions and jumps from one to the next, although the fight itself knows the exact angle. The two pictures are three frames apart.	q-79.jpg
 80	both	graphics	no	2026-12-23	read	After one grey fade between two maps the game puts a wrong value back into one graphics setting. It is overwritten before it can do harm.
 81	vi	math	no	2026-12-23	read	In the final boss a small piece of code only works because the sine calculation it calls happens to leave a certain value alone.
 82	vi	memory	no	2026-12-23	read	Four of the final boss's turrets take their first direction from the wrong place in memory, and the fight leaves some memory unreturned when it ends.
-83	vi	combat	yes	2026-12-23	read	Each of the Ark's orbs can only be hurt by one of Adol's three swords, and only while you are holding it. With another sword its defence is 999.
-84	vi	ai	no		read	While Galba-Roa has more than nine tenths of his health, the choice of a move meant for a player standing close is always overwritten by another.
+83	vi	combat	yes	2026-12-23	run	Each of the Ark's orbs can only be hurt by the sword of its own colour, and only while you are holding it. With another sword its defence is 999. The yellow orb, left hit with Livart: 0, right with Ericcil: 178.	q-83.jpg
+84	vi	ai	no	2026-12-23	read	While Galba-Roa has more than nine tenths of his health, the choice of a move meant for a player standing close is always overwritten by another.
 85	both	math	no	2026-12-23	read	When the game turns written numbers into values, exact halves are rounded down and very long numbers are cut after 24 digits.
 86	both	math	no		read	A few of the built-in maths functions give unusual answers for infinite or vanishingly small numbers.
 87	both	saves	rare	2026-12-23	read	If the Windows user name has letters that the system's language setting cannot express, the game can neither keep its settings nor save, and says nothing about it.
@@ -95,7 +95,7 @@ no	game	kind	seen	verified	how	plain	pic
 94	f	menus	no	2026-12-23	data	The game prepares to load special menu icons for screens with full colour and then puts the normal name back over it. The special icons are not in the game at all.
 95	f	startup	no		read	(withdrawn)
 96	f	effects	no	2026-12-23	read	The game finds its effects by their place in two lists. If the first list were shorter than expected, it would read the wrong names.
-97	f	combat	rare	2026-12-23	read	The extra damage from a bracelet's level is only in the number that pops up. The enemy loses the smaller amount without the bonus.
+97	f	combat	yes	2026-12-23	run	The extra damage from a bracelet's level is only in the number that pops up. Left the fire bracelet at its first level, right at a high one: the numbers grow, but both times the enemies lose the same.	q-97.jpg
 98	f	input	no	2026-12-23	read	If the settings file does not say which gamepad to use, the game asks for one with a nonsense number.
 99	f	sound	rare	2026-12-23	read	If you die in one particular boss fight against three enemies and only the second of them is still standing, two spoken lines start at the same moment.
 100	both	ai	rare	2026-12-23	read	The game rolls dice for the point where a patrolling character starts, then ignores the result and takes the first point every time.
@@ -103,12 +103,12 @@ no	game	kind	seen	verified	how	plain	pic
 102	f	text	no	2026-12-23	read	In a text window without a speaker's name the marks for the letter size are put in twice. The text looks the same.
 103	f	menus	rare	2026-12-23	read	As long as Very Easy is not on the list of the story ranking, the word Cancel is drawn over the line for Nightmare and does not light up when you point at it.
 104	f	ai	no	2026-12-23	read	One enemy that climbs walls checks for a ceiling before it jumps, but looks sideways instead of up.
-105	f	ai	rare	2026-12-23	read	When Adol dies against the first boss, the boss should calm down. It checks his maximum health instead of his health, so it goes on attacking.
-106	f	combat	rare		read	In the fight against three enemies at once the third starts the great joint attack even while the others stand. When one of them is hurt, two spoken lines can start at once.
-107	f	math	no		read	An enemy in the air can be tested for standing on ice with leftover data from an earlier test. It has never been seen to matter.
+105	f	ai	yes	2026-12-23	run	When Adol dies against Ellefale, she should calm down. The game checks his maximum health instead of his health, so she goes on attacking behind the words Game Over.	q-105.jpg
+106	f	combat	rare	2026-12-23	read	In the fight against Ligaty and her sisters the third starts the great joint attack even while the others stand. When one of them is hurt, two spoken lines can start at once.
+107	f	math	no	2026-12-23	read	An enemy in the air can be tested for standing on ice with leftover data from an earlier test. It has never been seen to matter.
 108	f	ai	rare	2026-12-23	read	The hidden boss was meant to wait a random time after each strike. A slip makes the wait the same every time.
-109	f	menus	no		read	The shop has a small box with the commands Buy and Leave whose sizes are mixed up. No shop opens with it, so it is never seen.
+109	f	menus	no	2026-12-23	read	The shop has a small box with the commands Buy and Leave whose sizes are mixed up. No shop opens with it, so it is not seen.
 110	f	effects	no	2026-12-23	read	The marker that shows where you made a quick save stands a little to one side of the spot where Adol stood.
-111	f	saves	rare		read	If you finish the game faster than a set limit (75 to 120 minutes, depending on the mode), your save is marked as cheated and the time is not entered in the ranking.
+111	f	saves	rare	2026-12-23	read	If you finish the game faster than a set limit, the game takes you for a cheat and does not enter the time in the ranking. The limit is 75 minutes on Very Easy, 80 on Easy and Normal, 90 on Hard and 120 on Nightmare and Inferno.
 112	f	combat	no	2026-12-23	read	The seventh boss's many parts get their protection against the elements and lose it again at once, except in the time attack.
 113	both	startup	rare	2026-12-23	read	When the game crashes it means to leave a crash report file. It gets the file's name wrong, so there is no report and the game just closes.

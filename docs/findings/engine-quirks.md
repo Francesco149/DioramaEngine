@@ -219,20 +219,19 @@ a pointer a system DLL had left there — a different address every run (2 state
 
 Checked 2026-12-23: read. Felghana: twin `0x519370`, its padding not read.
 
-## 16. A y-anchored screen channel swaps two vertices on tall screens
+## 16. A y-anchored screen channel, and every area name, vanishes on tall screens
 
 `FUN_00425500` (draw a 2D screen channel) builds its strip as x0/y0, x0/y1, x1/y0, x1/y1. When
 the channel is anchored on y (`+0xA8` ≠ 0, ≠ 573) and the backbuffer is taller than 4:3 (the
 aspect factor `0x5da378` ≠ 1, e.g. 1280×1024), it re-fits the four y values through `0x4d74f0`
 and stores them as y0, y0, y1, y1 (`0x425767` / `0x425786` / `0x4257a5` / `0x4257c1` → `Src[1]`,
-`Src[9]`, `Src[17]`, `Src[25]`): vertices 1 and 2 get each other's y, so the quad draws as a
-sheared triangle pair. The x path stores x0, x0, x1, x1 into the right slots. Read in the exe;
-not yet seen at runtime (no y-anchored channel in the corpus, `field-combat-5x4` included).
+`Src[9]`, `Src[17]`, `Src[25]`): vertices 1 and 2 get each other's y, and with x0, x0, x1, x1 the strip
+has only two different corners: no area, nothing is drawn. The x path stores x0, x0, x1, x1 into the right slots. No y-anchored channel in the corpus.
 `src/rsprite.c` reproduces it. The screen banner's draw `FUN_004b7780` (an area name, 512 × 128; its update
 `0x4b7d00` — no function in IDA's export) does the same: with the y aspect factor ≠ 1 it re-fits y0, y0, y1, y1
-(`0x4b7a7b` / `0x4b7a95` / `0x4b7aaf` / `0x4b7ac9`) after re-fitting x correctly; `src/rhud.c` reproduces it.
+(`0x4b7a7b` / `0x4b7a95` / `0x4b7aaf` / `0x4b7ac9`) after re-fitting x correctly: on a 5:4 screen no area or boss name ever appears; `src/rhud.c` reproduces it.
 
-Checked 2026-12-23: read (both sites); not seen at run time. Felghana's channel draw (`0x40baf0`) not decided.
+Checked 2026-12-23: run (`leg-17a`, Ernst's name at f19610: there at 1280×720, never at 1280×1024 from f19560 to f19940); corrected (nothing is drawn, not a slanted quad). Felghana's channel draw (`0x40baf0`) not decided.
 
 ## 17. The text quads' shadow and anchors are offset inconsistently
 
@@ -281,14 +280,14 @@ sphere against the view frustum (`FUN_00427720`). Inside, it advances the actor'
 `0x44b810`) need `+0x3ac == 0` and draw a random addition to the frames until the next step (`+0x582`; `0x40cfa0`, an RNG
 draw; the sound's variant is a plain alternation, `+0x583`). The frustum's
 width follows the backbuffer's aspect ratio, so a 16:9 window sees, animates and hears actors a 4:3 one
-does not: in `field-combat` an enemy (`0x30003920`) enters the 1280×720 frustum at f6356 and walks — four
+does not: in `field-combat` one of the two sisters on the beach (`0x30003920`) enters the 1280×720 frustum at f6356 and walks — four
 footsteps by f6593 — while at 640×480 it stays frozen until f6588. The RNG position then drifts (+3 at
 720p, −1 at 1280×1024 by f6600) and the plays part ways. Measured with rhost (`--watch-write` on the RNG
 index 0x5e6a9c and the actor, `--trap 0x44b7ea`, state dumps at f6545). A faithful port must reproduce
 the frustum (projection from the backbuffer size) exactly; resolution variants are separate plays
 (`tests/scenarios/field-combat-720p`, `-5x4`).
 
-Checked 2026-12-23: read; corrected (what the random number is for); the plays not run again. Felghana: the same tests (`0x430970`, `+0x3bc`).
+Checked 2026-12-23: run (`field-combat` and `-720p`, f6588: she stands in the 16:9 picture, not in the 4:3 one; the step counts and the generator's drift are the older measurement); corrected (what the random number is for). Felghana: the same tests (`0x430970`, `+0x3bc`).
 
 ## 21. The system font measures a line break as width, and leaks a block without glyphs
 
@@ -302,7 +301,7 @@ the table's value + 1 (its pen moves by the value). The draw takes a `new[]` ver
 control bytes leaks the block (`0x42cee1` jumps past the `delete[]`; the bitmap font's `0x42e360`
 always frees). The port mirrors all three (`src/rfont.c`).
 
-Checked 2026-12-23: read (the measure); the draw's leak not read again. Felghana: twin `0x412800`.
+Checked 2026-12-23: read (measure and draw: the block is freed only when a cell was emitted). Felghana: twin `0x412800`.
 
 ## 22. The colour multiply leaks 0x7F into the next channel
 
@@ -311,10 +310,10 @@ Checked 2026-12-23: read (the measure); the draw's leak not read again. Felghana
 from 2.0 up → 255, up to 1.0 → 0, else `bits >> 15` — without the `& 0xFF`, so a product strictly
 between 0 and 1 yields `0x7F00 | m` (m = its top mantissa byte), and the shift-or packing ORs the
 `0x7F` into the next channel up (red's into alpha, green's into red, blue's into green): any partial
-channel makes its neighbour ≥ 0x7F. Callers: the item description's price tint (`0x417200`, by
+channel makes its neighbour ≥ 0x7F. The prices are meant 0xD0D000 and come out 0xFFD000: D0 | 7F. Callers: the item description's price tint (`0x417200`, by
 `0xFFD0D000`) and the shop (`0x421ef0`). The port mirrors it (`src/rsprite.c rs_color_mul`).
 
-Checked 2026-12-23: read. Felghana: `0x4d7ee0`, with the tint built in (208 / 255).
+Checked 2026-12-23: run (`shop-mouse` f3260: the price's text is FFD000 on the screen). Felghana: `0x4d7ee0`, with the tint built in (208 / 255).
 
 ## 23. One event picture covers the wide screen and hangs from its top
 
@@ -326,7 +325,7 @@ width (× 2 instead of × 1.5 at 1280×720); but the x fit has no vertical centr
 (960 − 720) / 2), so the enlarged 4:3 area starts at the screen's top and all of the overflow is cut at the bottom.
 Used by the shipped scripts `S_90\S_9000\TALKERUNSUTO` and `S_70\S_7499\BATTLEBOSSEVENT`. The port mirrors it (`src/rpicture.c`).
 
-Checked 2026-12-23: read, data; corrected (title and effect: an even enlargement, not a 4:3 fit). Felghana has no such picture.
+Checked 2026-12-23: run (`leg-17a` f19050, beside the standing Ernst of f16600), data; corrected (title and effect: an even enlargement, not a 4:3 fit). Felghana has no such picture.
 
 ## 24. The square root is a lookup table
 
@@ -393,7 +392,7 @@ Checked 2026-12-23: read. Felghana: the same slip (`0x41bf70`).
   dead-zoned, scaled value (so a diagonal reads short of 1).
 - The key repeat beats on the 1st and 28th poll held, then every 5th (33 → 28); Escape always adds bit 0x10.
 
-Checked 2026-12-23: read (the poll, the pad read, the stick); the key repeat not read again. Felghana: twins `0x50dae0`, `0x50da00`.
+Checked 2026-12-23: read; run (`pad-play` from f9430 with the two answers of a pulled-out pad forced into `0x4d0940`: Adol walks up by himself, through the next exit too). Felghana: twins `0x50dae0`, `0x50da00`.
 
 ## 29. The cursor: a summed busy flag, a discarded stick, a transposed upright quad
 
@@ -418,7 +417,7 @@ Checked 2026-12-23: read. Felghana: twins `0x4194c0`, `0x419ee0`.
 ## 30. The text window's hide toggle swallows its sub-step; the emotion balloon's kind is unchecked
 
 From the asm (2026-10-17):
-- GoWndText's update `FUN_0049e700` (`src/gwndtext.c`): while 0x579d04 (script flag 143 of 0x579ac8; every map load clears it) is set, button 0x4000 pressed (the window ending
+- GoWndText's update `FUN_0049e700` (`src/gwndtext.c`): while 0x579d04 (script flag 143 of 0x579ac8; every map load clears it; the only shipped script that sets it is `S_05\S_0550\BIKINI.XSO`, the reward scene after Boss Rush) is set, button 0x4000 pressed (the window ending
   hidden), or any sub-step while hidden, tail-jumps to the input clear `0x4d3bc0`: that sub-step stores no HUD dim
   (0x57a10c) and queues no record — including the 0x12000 press that un-hides it. The fade-in takes no input until the
   fade reaches 1; the reveal ticks sound 12 on every 5th sub-step (`++tick > 4`, signed).
@@ -427,7 +426,7 @@ From the asm (2026-10-17):
   whole sub-step it still draws with the last alpha and uv; only x, the top y, the colour and the uv of its four
   vertices are written (the rest stays the constructor's zeros).
 
-Checked 2026-12-23: read; corrected (what the switch is).
+Checked 2026-12-23: data (all scripts); run (`bikini-hard`, X at f5000 hides the window, Z at f5100 only brings it back); corrected (what the switch is).
 
 ## 31. The dialog clears the input on every sub-step it runs, and fades at a fixed rate
 
@@ -450,7 +449,7 @@ moves the clock its draw reads. Sub 19's depth key is the plain one (each axis f
 Sub 4 (the floor pattern) clamps its triangle count to the scene list's room, so its "no room" branch (a memcpy to NULL)
 never runs; at none left it dies.
 
-Checked 2026-12-23: read (clock, draw, depth key); sub 4 not read again. Felghana: twin `0x4e2b80`, not compared.
+Checked 2026-12-23: read (clock, draw, depth key, sub 4's room). Felghana has it too: sub 19 `0x4edb80` ages +0x170, its draw `0x4e2d50` (sub 0's as well) reads +0x178.
 
 ## 33. The push-apart's contact list is keyed on the pushing actor's own volume
 
@@ -462,7 +461,7 @@ writes the id into the first free slot, which stays free. Off another actor both
 ftol(angle × (float)(128/π)) (× 1.05), its velocity's x and z zeroed — except the fifth boss (x87 cos / sin), whose single
 volume is tested once per set slot of nine.
 
-Checked 2026-12-23: read; the fifth boss's branch not read again.
+Checked 2026-12-23: read (the fifth boss's branch too).
 
 ## 34. The volumes' overlap test adds a bare cosine to a radius
 
@@ -476,24 +475,23 @@ Checked 2026-12-23: read (`fabs`, `fadd` radius, square). Felghana: twin `0x479e
 
 GoActor's draw step `FUN_00452c10` (`src/gactdraw.c`): the half-colour copy on layer 6 is made only when its record allocates,
 but the paired frame's copy is then copied from it whether or not (stale when the first allocation failed), queued, and
-halved again together with the paired quad after both are queued (a quarter-colour copy the next frame sees); that copy's
+halved again together with the paired quad after both are queued; the queue holds pointers and is drawn later, so that copy is drawn at a quarter in the same frame; that copy's
 key0 is also the main sprite's (its own sequence number is drawn first). The added colour (the floor's tone, the blend,
 the tint's pulse) is clamped only above 255: a negative channel ORs its sign bits over the others. The shadow is cast when
 the sprite is culled too, with the previous frame's alpha.
 
-Checked 2026-12-23: read (the copies, the clamps); the culled shadow not read again.
+Checked 2026-12-23: read; corrected (the quarter-colour copy is this frame's, not the next one's: it is copied anew each time).
 
 ## 36. 0x579984 / 0x579988 are the footprints', and a splash is silent in one map
 
 The actors' upkeep `FUN_0044b810` (`src/gacttick.c`, from the asm 2026-10-17): while 0x579984 counts (a white GoXx floor sets
 it to 55) every actor's ground kind is 10 and it leaves 2 × 0x579984 footprints in 0x40ff00 — overwriting the floor's own
-0xffffff in 0x579988, the footprints' colour (also 0x101820 when an actor walks out of water, a coloured floor's rgb). The
-water (0x579944 == 1): a probe 50 up from the feet less 0.25 sets wading (0.35..2 deep) and under (over 1.1); a splash's
+0xffffff in 0x579988, the footprints' colour (also 0x101820 when an actor walks out of water, a coloured floor's rgb). The puddles that set it are the green ones of Lanaluna (`0x47f040`, `0x480af0`) and of its falling globs (`0x4acbb0`: the only callers of `0x4aaa60` with the white bit). In the water (0x579944 == 1) a splash's
 sound is skipped in the map named "s_05\s_0550\" (looked up by name on every splash, 0x440b30) unless 0x579d1c or 0x579cd0
 (script flags 149 / 130); mode 2 (everything under water) has no writer in this build (0x579944 is only ever set to 0 and 1). A push along the heading (+0x4C4 calls) is in view space only
-for the player. GoXx sub 18 (the spring, `FUN_004a19d0`) heals the partners to full whenever the player stands in it.
+for the player.
 
-Checked 2026-12-23: read (the footprints, the writers); the spring and the wading depths not read again.
+Checked 2026-12-23: read (the footprints, the writers, who makes the puddles); the puddles looked at in `lanaluna-hard`, the footprints not told apart from them.
 
 ## 37. Every object hit draws the critical roll; the fifth boss's guard reads the player's yaw
 
@@ -501,12 +499,9 @@ The hit test's object branch `FUN_0046d370` (`src/ghit.c`, from the asm 2026-10-
 for the critical on every new contact before the damage is known — zero-damage hits, mesh hits and hits whose owner can't
 crit all advance the generator. The critical threshold is floor(0x579a78) + 1 compared signed (≤), so a rate of 0 still
 crits 2 %. The fifth boss's parts ignore an actor's or a sword trail's hit while the boss's +0x254 and players[0]'s yaw are
-π/3 or more apart (`FUN_004e5b90`), whoever the hitter is. GoXx sub 3 (`FUN_004a9a20`, a bouncing trail) casts its bounce
-ray on every whole sub-step with up to 12 live sub-3 objects, every second above 12, every third above 20 — the bounce
-depends on the object count; sub 5 (`FUN_004aaf70`, the lens flare) raises its peak twice per whole sub-step over its first 20 frames (+ 0.05,
-then + 0.05 × the step, capped at 1).
+π/3 or more apart (`FUN_004e5b90`), whoever the hitter is.
 
-Checked 2026-12-23: read (critical, guard, bounce); the lens flare only in part.
+Checked 2026-12-23: read.
 
 ## 38. The turn snaps from a rate of π; the floating AI never takes its bob out
 
@@ -519,7 +514,7 @@ skips the taking out, so each frame's step starts from a bobbed height. `FUN_004
 `0x4537e0` keeping ECX and EDX (LTCG): it stores EDX = 0 after the call. The wander `FUN_004554b0` defaults its box to
 ±3 only when all four x / z bounds are exactly 0; its pause / walk timer is 90 + (rand / 256) % 240 frames.
 
-Checked 2026-12-23: read (turn, hover, float); `0x455c10` and the wander not read again. Felghana: the hover's twin `0x43ab80`.
+Checked 2026-12-23: read. Felghana: the hover's twin `0x43ab80`.
 
 ## 39. The octree's segment test mirrors its crossing point and inverts one face
 
@@ -528,10 +523,9 @@ p → q points at, and only when p and q straddle its plane; its parameter is (p
 checks against the face's rectangle lies mirrored behind p, and the z max face's check is inverted (a hit when the point is
 outside both the x and the y ranges). The octree can thus skip a node the segment crosses or accept one it misses; the end
 point test `FUN_004e8d10` runs first. The triangle cast `FUN_004cd0e0` resets t to FLT_MAX on every mesh but keeps the
-earlier record and hit point when the mesh has no hit; after a cast the ray's ends and direction stay in the last mesh's
-local space. A degenerate triangle's normal is (0, 1, 0); each triangle is tested once per cast (its mark byte).
+earlier record and hit point when the mesh has no hit; each triangle is tested once per cast (its mark byte).
 
-Checked 2026-12-23: read (`0x4e9090`); the triangle cast not read again. Felghana: twin `0x526c30`, not compared.
+Checked 2026-12-23: read (both functions). Felghana: twin `0x526c30`, not compared.
 
 ## 40. The yaw's turn wraps upward twice; a hover's sine is thrown away
 
@@ -543,29 +537,27 @@ once and discards the result.
 
 Checked 2026-12-23: read (the double wrap, unk_478). Felghana: twin `0x523af0`.
 
-## 41. AniScript: the dry run tests a flag's index for zero; script locals are unchecked
+## 41. AniScript: the dry run tests a flag's index for zero
 
 The motion channel's AniScript (`src/gmotion.c`, from the asm 2026-10-17): in the dry run `FUN_00402980` the divide /
 modulo by a flag (funcids 197 / 199) tests the flag's index, not its value — index 0 throws, a zero value faults on idiv;
-the step `FUN_00404790` tests the value. Funcids 31..34 address the locals at chan + 0xC0 + 4i unchecked, and `FUN_00402220`
+the step `FUN_00404790` tests the value. `FUN_00402220`
 maps flags above 0x17F to chan + 4i − 0x540. The point effects `FUN_00403530` / `FUN_004035e0` and the sound
 `FUN_00403ec0` compute the cos / sin of (operand degrees + yaw) and discard both. The start `FUN_00405d30` throws "AniScript
 infinite loop? … CurMark%d" (no colon) on its 102nd step.
 
-Checked 2026-12-23: read (dry run, step, flag map, message). Felghana: the dry run is the same code (`0x4027a0`).
+Checked 2026-12-23: read. Felghana: the dry run is the same code (`0x4027a0`).
 
 ## 42. The sweep: one mesh's push feeds the next; a long move can skip a leaf
 
 The collision sweep `FUN_00437020` (`src/gcast.c`) sweeps every live mesh from the original world start along the previous
 mesh's push (each mesh overwrites the result; live[0] is never distance-culled); AL is 1 only when the final push is exactly
 (0, 0, 0). Its octree walk `FUN_004e9620` only asks whether either end lies in the leaf's box grown by r (no crossing test
-as the ray's has), so a long move can pass through a leaf unseen. In the slide `FUN_004ce4d0` the crease case uses the
-componentwise product |B × A| ⊙ move, not a projection onto the crease (a degenerate crease slides straight up by |move|);
-`FUN_004cca70` scales a triangle's len (twice its area) by s, not s²; `FUN_004ccdb0` returns (edge start, the corner off
+as the ray's has), so a long move can pass through a leaf unseen. `FUN_004cca70` scales a triangle's len (twice its area) by s, not s²; `FUN_004ccdb0` returns (edge start, the corner off
 the edge), so the edge contact builds on the other side at that start vertex; `FUN_004cc6f0` clamps to b when the
 segment's length is below d² (a length against a squared projection).
 
-Checked 2026-12-23: read (the leaf test, `0x4cc6f0`); the slide and `0x4cca70` / `0x4ccdb0` not read again.
+Checked 2026-12-23: read.
 
 ## 43. The chase keeps a pending breadcrumb on the target
 
@@ -575,7 +567,7 @@ the moment the ray to the target is blocked the count goes up, committing that s
 and reports the target lost. A clear ray straight from the actor drops every crumb. The first crumb is consumed once the
 actor's position less its hover offset is within 1.25 of it (1.5625 squared). Its last three arguments are unread.
 
-Checked 2026-12-23: read in part (count, slot, the drop at the fifth, the clearing).
+Checked 2026-12-23: read (all of `0x454310`).
 
 ## 44. The enemies' hover jitter always adds 0 but draws a number
 
@@ -584,23 +576,20 @@ Per-enemy AI routines (`src/genemy_a.c`, `src/genemy_b.c`, from the asm 2026-10-
 a generator draw and turns a −0 offset into +0. 0x461520's "within 0.9, no roll" lunge is dead code (the 2.25 test before
 it always returns). 0x457400's riding state toggles flags16c bit 24 when it drops off (its twin 0x461d80 clears it on
 entry); the boss 0x45f270 hops on two hard-coded arena points ((0.234, −9.825), (1.474, −10.206)) or when the player stands
-0.75 above it. Several kinds come in byte-identical pairs differing only in constants (0x461b30 / 0x469480,
-0x466890 / 0x466d70); every routine's enemy record index is its template state − 3.
+0.75 above it.
 
-Checked 2026-12-23: read (the jitter, `0x461520`, `0x457400`, `0x45f270`); the pairs and the record index not.
+Checked 2026-12-23: read.
 
 ## 45. Enemy AIs: dead rolls, a dead turn, a NULL target, a self-kill that keeps running
 
 From the per-enemy AI routines `src/genemy_c.c` / `src/genemy_d.c` (from the asm 2026-10-17): the "random" script angle
 `FUN_00446eb0` is 45 × ((u15 >> 16) % 7) — always 0 — yet draws a number; 0x464360's phase 1 sets the turn's wait to 1
 right before `FUN_00453770`, so it only counts down and never turns; 0x464360 / 0x468450 start a new attack (a new id from
-0x56ec80) every frame; 0x464680 kills itself on touch bit 5 and keeps running on the dead actor; twin 72 (kind 0x53) gets a
-NULL target from `FUN_004540b0` and dereferences it when player slot 1 is empty; 0x4663c0 / 0x467250 aim with y = own y −
+0x56ec80) every frame; 0x464680 kills itself on touch bit 5 and keeps running on the dead actor; 0x4663c0 / 0x467250 aim with y = own y −
 own y (every shot horizontal) and 0x4663c0's defence is 999.9 except while attacking; 0x4632e0 normalizes the constant
-(0, −1, 0). The enemy stats `FUN_0042f5e0` index the difficulty tables from 1 (entry [0] belongs to the previous group) and
-compare the tint against −1 dead.
+(0, −1, 0).
 
-Checked 2026-12-23: read (`0x446eb0`, `0x464680`, the 999.9, the constant normal); the rest not.
+Checked 2026-12-23: read.
 
 ## 46. Enemy deaths: endings that rerun every frame, a stalled fade, drop odds
 
@@ -613,46 +602,43 @@ the first; the death counter of kinds 73 and 74 is reset to 2 every frame after 
 (the target's stats +0x10 × 0.1 + 1) × the record's rate > rand % 100. A state change whose ray back to the spawn point is
 blocked moves the spawn point to the actor for good.
 
-Checked 2026-12-23: read (the endings of 72..78 and 82 / 83, the counter); corrected (kind 73 too); the drop formula not read again.
+Checked 2026-12-23: read; corrected (kind 73 too). Kinds 76..78 are Ernst's fairies.
 
-## 47. Each of the three heads is invulnerable to one sword; thieves carry their loot
+## 47. Each of Ernst's three fairies is invulnerable to one sword; thieves carry their loot
 
-From batch C1 (`src/genemy_e.c`, from the asm 2026-10-17): the three heads (0x45beb0 / 0x45c560 / 0x45cc60) set their DEF
-to 999 on every call while one certain sword is worn (65: sword 2, 66: sword 1, 67: sword 0) and to their own value under any other; 67's turn attack tests a double
-π/4 where 65 / 66 test a float π/12, and its heal shot is owned by the healed ally. The two thieves (0x45b670 / 0x45fa20,
-byte-alike) take a quarter of the gold and Emel when touched and keep it in gai +0x790 / +0x794, which their death pays
+From batch C1 (`src/genemy_e.c`, from the asm 2026-10-17): the three fairies (0x45beb0 / 0x45c560 / 0x45cc60) set their DEF
+to 999 on every call while one certain sword is worn (65: sword 2, 66: sword 1, 67: sword 0) and to their own value under any other. They are Ernst's three fairies: states 65 / 66 / 67 = kinds 76 (yellow) / 77 (red) / 78 (white), and
+each is safe from the sword of its own colour, the reverse of the Ark's orbs (#83). The two thieves (0x45b670 / 0x45fa20,
+alike but for the purse) take a quarter when they touch Adol: the first of the Emel (kept in gai +0x794), the second of the gold (+0x790); their death pays it
 back. The bomb's fuse is 200 / 175 / 150 frames by difficulty.
 
-Checked 2026-12-23: read; corrected: the first text had it the wrong way round. The thieves and the bomb not read again.
+Checked 2026-12-23: run (`leg-17a` with the fairies pinned before Adol: kind 78 takes 0 from sword 0, 92 from sword 1; kind 77 has DEF 999 with sword 1 in the dump); read (the thieves, the fuse); corrected (they are no heads; which sword; one thief takes Emel, the other gold).
 
-## 48. The last enemies: a hard-coded homing point, a boolean timer; sounds load once and leak
+## 48. The last enemies: a hard-coded homing point, a boolean timer; sounds: a restore that never gives up
 
 Batch C2 (`src/genemy_f.c`, from the asm 2026-10-17): the homing bomb 0x462250 homes on the fixed map point (0, 6.5, 96.5)
 and takes its blast effect's 0.0 argument from a leftover x87 zero; the summoner 0x45d3d0 writes a boolean (d ≥ 8 or NaN)
 into its second ring's timer, so that ring fires only after the motion-3 path, and its AI state 1 calls the state-2 reset
 0x453730; the wardens (0x45dc50 / 0x4657f0) keep their initial DEF in gai +0x728 (others' turn0) and are DEF 999.9 while
-any kind 36 lives; the spinner bosses compare their kind count unsigned, the summoner signed; the healer 0x46b910 indexes
-.rdata 0x531634 / 0x531628 by difficulty unchecked and its heal shot is owned by the healed ally.
+any kind 36 lives.
 
-The sound effects (`src/gsound.c`): an effect loads once — its record's name is overwritten by the wave's path and flags
-0x80 / 0x8000 stop a second attempt; both loaders `memset` their wave object with size 0, so a missing file makes the
-cleanup `delete[]` stack garbage; 0x4d5370 marks the bank pending even when no slot was free (0x4d53f0 doesn't); the
+The sound effects (`src/gsound.c`): 0x4d5370 marks the bank pending even when no slot was free (0x4d53f0 doesn't); the
 restore loop retries forever on any non-zero Restore result and re-uploads only voice 0; 0x4d69b0 never frees an earlier
-voice array; with hardware 3D for static buffers only every effect buffer turns static and loses CTRLFX.
+voice array.
 
-Checked 2026-12-23: read (the homing point, the boolean timer); the sound half not decided.
+Checked 2026-12-23: read (both halves).
 
 ## 49. The effect spawner: a scale that reads 1, the wrong pool's limit, a √2 ring
 
 The effect spawner `FUN_00429a20` and its setup (`src/geffect.c`, from the asm 2026-10-17): the placement `FUN_004281f0`
 copies the scale to +0x16C and the setup `FUN_0042a680` then overwrites it with (1, 1, 1) — the matrix keeps the real
 scale, anything reading +0x16C (a GoXx's k, a GoParticle's hit radius) sees 1. The spawner refuses when GoParticle's pool
-is full, not GoEffect's. `FUN_0042a680` compares ids 0x5E / 0x3B on the low byte but indexes the table with the whole int.
+is full, not GoEffect's.
 The particle ring `FUN_00427c80` places x = r(cos − sin), z = r(cos + sin): a circle scaled by √2 and turned 45°.
 `FUN_0042a370` keeps trying allocations on a full pool and counts only the particles made. `FUN_00429440` turns a negative
 scale into its reciprocal. The id 12 / 60 GoXx spec writes pos.y and overwrites it with 0.25.
 
-Checked 2026-12-23: read (scale, ring, reciprocal, pool limit); the rest not. Felghana: the ring's twin `0x40d390`.
+Checked 2026-12-23: read. Felghana: the ring's twin `0x40d390`.
 
 ## 50. Damage: the HP copy gets the max, the gauge cap reads one row on, a doubled rumble
 
@@ -660,24 +646,19 @@ The combat damage chain (`src/gdamage.c`, from the asm 2026-10-17): `FUN_0046c7a
 HP, into players[0]'s stats copy whenever HP changes (the stats update hides it later); the boost gauge `FUN_0044fea0` caps
 at the level table's [n] + 1 — one entry past the sword's row, 3000 — while the HUD shows [n − 1] + 1, 3001; the rumble
 `FUN_004d3dc0` starts the new effect twice when one was already playing; the player's damage roll `FUN_0046cfd0` never
-reads its minimum and, with a tint byte (stats +0x31) other than 0xFF, forces the roll to 0.5 (a 50 % 0 or 1); a player
-hit's knock-back angle is measured from a point 65535 × the distance behind him along his heading — effectively his
-heading. The damage itself: pow(STR, 0.66) × (STR − DEF × 0.98 + 10 + atk) / 22.92 (crit +10 STR, status bit 5 −5), the
+reads its minimum and, with a tint byte (stats +0x31) other than 0xFF, forces the roll to 0.5 (a 50 % 0 or 1). The damage itself: pow(STR, 0.66) × (STR − DEF × 0.98 + 10 + atk) / 22.92 (crit +10 STR, status bit 5 −5), the
 resistance, the minimum, a floor with a chance of +1, at least 1 on Hard / Nightmare while DEF < 999, × 2 on a crit.
 
-Checked 2026-12-23: read (HP copy, gauge cap, rumble, formula, forced 0.5). Felghana: the HP routine is the same (`0x47a390`).
+Checked 2026-12-23: read. Felghana: the HP routine is the same (`0x47a390`).
 
-## 51. Dropped items: a fixed ground cast, a stats call every sub-step at the Emel cap
+## 51. Dropped items: a stats call every sub-step at the Emel cap
 
-GoXx subs 1 / 23 / 26 (`src/gxx.c`, from the asm 2026-10-17): an item that lands after skipping its ground ray always casts
-the late ground ray at col_a whatever its bit 1 says; in Catastrophe mode the instant-use items set count[slot] = 0 even
+GoXx sub 1 (`src/gxx.c`, from the asm 2026-10-17): in Catastrophe mode the instant-use items set count[slot] = 0 even
 for slot −1 (pstate +0xF4); with Emel at its cap the item isn't taken but the Steam / Galaxy stats call 0x4c03c0 still runs
 every whole sub-step while the player is in reach; the player's reach is an ellipsoid (Δy × 0.66667) and the sword check
-stops at the player's first GoLocusSword; kind 2 builds its move ray every whole sub-step and never casts it. The river's
-wakes (sub 23) sit at a hard-wired height −1.25 on a map-specific 82-point table, the second wake's z lerped from the
-already shifted z and shifted again. The mirror (sub 26) writes material +8 = 0 and at once 0x5076.
+stops at the player's first GoLocusSword.
 
-Checked 2026-12-23: not decided: only the constant 0.66667 was found again.
+Checked 2026-12-23: read (`0x4ad530`: the reach, the sword, the two calls); shortened: what was not read again is out.
 
 ## 52. The view cone takes the root of a length
 
@@ -685,10 +666,9 @@ The enemies' view-cone test `FUN_00456210` (`src/rview.c`, from the asm 2026-10-
 camera's eye, direction, distance and fovy · 0.7778): it takes d = p − eye's length through the table root (`FUN_00403940`,
 already |d|), compares that length with r² (inside when not above, NaN too), then takes the table root again and divides
 dir · d by √|d| × the camera's distance before the acos — the "cosine" is not one, and the cone's width grows with the
-distance (past a cosine of 1 the acos is NaN: outside); its r / √|d| feeds the atan. The player's live step `FUN_00452550` compares the input slot's angle with the heading
-to drop a reversing walk but passes the cursor's angle on when the mouse steers.
+distance (past a cosine of 1 the acos is NaN: outside); its r / √|d| feeds the atan.
 
-Checked 2026-12-23: read (`0x456210`).
+Checked 2026-12-23: read.
 
 ## 53. GoXx creation: a shuffle that isn't, a blow's light frozen at the first, decals counted before they exist
 
@@ -699,7 +679,7 @@ brightness and duration. The puffs `FUN_004ab970` toggle 0x5b9050 in mode 1 and 
 still splashes when the col_b and col_c hits are at equal heights (or NaN). The decal set-up `FUN_004aa2c0` counts the
 decal live (+1 in sub 4's count) before its ground ray; without a hit the decal dies but stays counted.
 
-Checked 2026-12-23: read (shuffle, first-blow guard, toggle, decal count); the equal-height splash not. Felghana: `0x4e52e0`, not compared.
+Checked 2026-12-23: read. Felghana: `0x4e52e0`, not compared.
 
 ## 54. The C runtime's math: SSE2 under every control word, atan's float π/2, EDOM on NaN
 
@@ -712,71 +692,56 @@ rounded to 24 bits. Any NaN operand sets errno EDOM in all five; pow(NaN, ±0) a
 1), pow(±1, ±∞) 1 with EDOM, pow(±0, ±0) 1 without the error handler; underflow leaves errno; log(−0) is −∞ with ERANGE.
 errno lives in the CRT's per-thread block on the heap — no game code reads it.
 
-Checked 2026-12-23: not read again; rests on `rhost.py crtcheck` of 2026-10-17.
+Checked 2026-12-23: run (`rhost.py crtcheck --target farm`: 60.9M inputs, results and errno the same as retail's, both control words).
 
-## 55. The shadows: a dead blob fallback, a squared alpha, a skewed tilt
+## 55. The shadows: a dead blob fallback, a squared alpha
 
 The ground shadows (`src/gshadow.c`, from the asm 2026-10-17): `FUN_00431990`'s decal fails only when its triangle list is
 full, and the blob `FUN_004307e0` then needs two more triangles — so the fallback never draws. The blob squares the
 colour's alpha (alpha² × fade) unless the list's mode bit 3 is set, and advances the list's count by 2 before testing the
-vertex pointer (a NULL buffer leaves the count moved). The tilted blob is a skewed quad: x from A.x only, z from B.z only, y
-from A.y ± B.y. The decal's height window undoes only the mesh's y translation, not its rotation or scale; its u / v come
-from local-space corners, its alpha from world y (mirrored above 1, its byte from the float bits of a + 1). Every gathered
-triangle is marked, the ones the window rejects too.
+vertex pointer (a NULL buffer leaves the count moved). 
 
-Checked 2026-12-23: read in part (the room test, the mode bit); the blob's corners not. Felghana: twins `0x416d60`, `0x415bd0`, not compared.
+Checked 2026-12-23: read; shortened. Felghana: twins `0x416d60`, `0x415bd0`, not compared.
 
-## 56. The player controller: fixed turn rates, a per-call walk clock, an alloca'd talk sort
+## 56. The player controller: fixed turn rates, an unstable talk sort
 
 The player state `FUN_00450ad0` and its subtree (`src/gplstate.c`, from the asm 2026-10-17): turning uses fixed rates 0.35 /
-0.18, not × turn_rate as the actors' motion select does; walk_t grows by 1.0 a call, not by the step; in dash phase 1 a
-timeout resets to 0 but a released stick on the same call bumps it back to 1; the sword switch's effect yaw snaps to 45°
-sectors; item 21 checks the status timers only at full HP; an airborne run is × 0.6 unless attacking, locked or in one of 14
-listed motions; 0x450ad0 and 0x4501a0 store into their own argument slots. The talk `FUN_0044dea0` sorts candidates by
+0.18, not × turn_rate as the actors' motion select does; the sword switch's effect yaw snaps to 45°
+sectors; an airborne run is × 0.6 unless attacking, locked or in one of 14
+listed motions. The talk `FUN_0044dea0` sorts candidates by
 ftol(d²a − d²b) (squared distances within 1 compare equal: qsort's instability decides) and, once a script start fails,
 starts the rest anyway and returns 0. The statuses `FUN_004506b0` test the floor with % 30 then % 10 (the second always
 passes) and never count status 0x20's timer down. The skin `FUN_0044eb00` reads 0x531150 for sword −1: 13, the swordless
 archive.
 
-Checked 2026-12-23: read in part (the skin's table, the swordless 13); the turn rates and the talk sort not.
+Checked 2026-12-23: read.
 
-## 57. Projectiles and particles: an orphaned effect, a helper's stats, life that counts away from 0
+## 57. Projectiles: an orphaned effect, a helper's stats
 
 GoXx's projectile set-up `FUN_004b1a10` (`src/gxxnew.c`, from the asm 2026-10-17): with kind b 14 its first effect is
 spawned, then never attached or stored; with b 7 / 8 +0x160 (the owner) is replaced by the sub-16 helper, so the effect takes
-the helper's stats (GoBase defaults, DEF 999), not the shooter's. Sub 16's set-up `FUN_004b75f0` with more than one volume
-starts its chain loop at its own volume, overwriting the spec's radius with 0.5. The floor decal's clip `FUN_004a2dd0` reads
-+0x1AD, which no code writes (its 0.4824 weight is dead).
-GoParticle's step `FUN_0042a760` (`src/gparticle.c`): on the flag-bit-1 path most curves use their first two keys inline,
-whatever their key count; homing mode 2 moves by f64 × speed × (1 + def+0x8C4) without the step; a particle whose life went
-negative (the signed random draw in `FUN_004294c0`) counts away from 0 and never dies of age; the jitter clamp is symmetric
-only for a positive limit; a homing period of 0 faults retail's idiv.
+the helper's stats (GoBase defaults, DEF 999), not the shooter's. 
 
-Checked 2026-12-23: read (the kind 14 effect; no store to +0x1AD by displacement); the rest not.
+Checked 2026-12-23: read; shortened to what was.
 
 ## 58. Items and statuses: a mask tested whole, a capped heal shown uncapped, a game over shown once
 
 The player's statuses and items (`src/gplitem.c`, from the asm 2026-10-17): `FUN_0044f620` tests the whole inflicted mask
 against the active statuses, not each bit — inflicting two at once while one is on skips the other's aura and sound. An
 item's use `FUN_00446590` shows the item's full power as the heal number even when the heal is capped (a companion at full HP
-gets 0; the player 0 only when `hp_add` fails); item 21 fills every sword's boost gauge by switching `pstate.sword` 0..3
-around `boost_add`, and outside Catastrophe mode heals max HP and cures every status. The game over `FUN_00437790` dims toward
-0x3eaaaa9f (not 1/3) at 0.01 a step and shows once: it reuses the exits-off flag 0x577d05. GoWndDialog's layout counts only
-lines 1.. (each + 4) plus 8, leaving the message line's height out. GoPopup's vertices keep new[]'s garbage y and colour until
-the draw writes them. The revival's effect 251 is attached at (0, −1, 0) in the player's frame.
+gets 0; the player 0 only when `hp_add` fails). The game over `FUN_00437790` dims toward
+0x3eaaaa9f (not 1/3) at 0.01 a step and shows once: it reuses the exits-off flag 0x577d05.
 
-Checked 2026-12-23: read (the whole-mask test, the game over's flag); the heal number not.
+Checked 2026-12-23: read; shortened to what was.
 
 ## 59. Actor creation: a speed computed then overwritten, a patrol pick that always returns 0
 
 GoActor's creation and placement (`src/gactnew.c`, from the asm 2026-10-17): the init `FUN_00449d20` computes the enemy
 record's walk × base into the speed and overwrites it at once with the kind's (only the record's hover test survives); the
 patrol pick `FUN_0044b650` draws random numbers until one differs from the last pick, then discards it and returns point 0
-(the draws only advance the generator); the spawn `FUN_00453bf0` stores its wander box inverted on x (min 3, max −3); the map's
-placement `FUN_0043f670` never checks its pool slot (a full actor pool faults in `FUN_00448fb0`) and the player's placement
-never checks that "CAST_ADOL" was found; both spawns pass the kind number to the id allocator as the wished script id.
+(the draws only advance the generator); the spawn `FUN_00453bf0` stores its wander box inverted on x (min 3, max −3).
 
-Checked 2026-12-23: read (the patrol pick, the wander box). Felghana: the patrol pick has it too (#100).
+Checked 2026-12-23: read. Felghana: the patrol pick has it too (#100).
 
 ## 60. Skeletal animation: a chained motion blends at the old rate, a one-key "loop" that sticks
 
@@ -1029,7 +994,7 @@ precision control that is −3.14159274 (the float −π), so a yaw of exactly (
 `snap8`). Its falling rocks (AI frame 70) grow with the damage taken: 4 above 80 % HP, one more for each 10 % lost, 12 above 0, and 3
 at 0 or NaN. Each rock starts at a random point whose downward ray hits the map's meshes; a miss draws again.
 
-Checked 2026-12-23: read; corrected (the steps are 25° wide). The 53-bit value not measured again.
+Checked 2026-12-23: run (`leg-14`: the yaw passes −80° between f3237 and f3238, the picture turns by one step); corrected (the steps are 25° wide). The 53-bit value not measured again.
 
 ## 80. The map transition's grey tint puts stage 1's ALPHAARG1 back from stage 0's COLOROP
 The transition's draw `FUN_00442af0` (script funcid 225 on: gvisit unk_981; used once, `MAP\S_90\S_9000\TALKKAMARA.XSO`) saves
@@ -1069,18 +1034,17 @@ each whole sub-step orb k's DEF = +0x28E8 + 4k only while the sword in hand (0x5
 its row of the boss's per-part stats. Flag 256 (0x579ec8) is set by the AI's state 2 (the phase change) and again 100 frames
 after the core dies (only if the player still has HP ≥ 1): rd's `ark_dead` must guard it with the state.
 
-Checked 2026-12-23: read (the floor's window, the orbs' DEF, the three stores to `0x579ec8`).
+Checked 2026-12-23: run (`leg-17b` f15400: the yellow orb takes 178 from Ericcil, 0 from Livart); read (the floor's window, the three stores to `0x579ec8`).
 
 ## 84. Galba-Roa (GoBoss7): the fight camera renormalises with the target's y; dead stores
 In the update `FUN_004831c0` (`src/gboss7.c`) the camera's turned eye direction (after `aim_turn`) is renormalised with the
 target vector's y (var_244), not its own. `FUN_00482ab0` computes a point's y and stores 0. In the pick `FUN_00482e50` (phase 0,
-HP above 90 %) the move-5 write for d² < 16 is always overwritten. The breath's i17 argument is a truncating `fistp` of a float
-holding 1 or 0; spot 0's damage is summed as dmg + 0.0; the dying shake's amp[2] = 0 × alpha. A path at 0x484a03 (garbage
+HP above 90 %) the move-5 write for d² < 16 is always overwritten. A path at 0x484a03 (garbage
 ribbon nodes) cannot be reached. All kept. Its set-up `FUN_00482310` (`src/gboss7s.c`) flags the materials of all three models
 (boss7 / s\boss7_s / boss7_l), where bosses 1–5 flag only the first; the mirror 0x481dd0 / 0x482090 is GoBoss7's (+0x800, IDA's
 "GoBoss8" name is wrong; `src/gdevice.c` renamed).
 
-Checked 2026-12-23: read (the camera's y, the pick, `0x484a03`: its two outer tests already exclude the third case, the flags); the dying shake and spot 0's sum not read again.
+Checked 2026-12-23: read; shortened to what was.
 
 ## 85. atof rounds an exact tie down, and with 25 digits bumps the 24th
 VC9's atof (`_fltin2` → `__strgtold12_l` / `_ld12tod`, `src/crt_fltin.c`) is not correctly rounded: the 80-bit intermediate's
@@ -1105,7 +1069,7 @@ result stays 80-bit (64-bit precision whatever the caller's word). `_strnicmp` i
 returns the byte difference; `_strnicmp_l` returns 0 for n = 0 before validating anything, `_strnicmp`'s "C" path
 rejects NULL even then. Proven against retail by `tools/crtdiff/run_crt_special_diff.sh` (docs/findings/msvc-crt.md).
 
-Checked 2026-12-23: read in part (`__ascii_strnicmp`, the shift in `0x50eec5`); the handler table's results rest on the run against retail of 2026-11-30 (`run_crt_special_diff.sh`), not repeated.
+Checked 2026-12-23: read in part (`__ascii_strnicmp`, the shift in `0x50eec5`); open: the handler table's results rest on the run against retail of 2026-11-30 (`run_crt_special_diff.sh`); its program does not start under wine (map_exe −3).
 
 ## 87. The profile path is the ANSI code page's: a user name it cannot hold leaves no settings and no saves
 
@@ -1198,7 +1162,7 @@ Checked 2026-12-23: read; the length of the shipped `eftlist` not looked up.
 a weak spot or a mesh (`0x47aed0`) multiplies first. `0x47a740`: element 255 (none) still reads "the resistance" 255 floats on (+0x4F0 of the target) for the least damage of 1.
 The guard's blend there is (255, 255, 0): the third store takes the 0 left under the 255 on the x87 stack; the player's ward (`0x47d350`) is white.
 
-Checked 2026-12-23: read: the last store to the HP is at `0x47c79b`, the three bracelets' levels (`0x5c56e0` / e4 / e8) are read only after it; the weak spot's product, both blends.
+Checked 2026-12-23: run (`leg-03` f14286 with the fire bracelet's level at 0 and at 3: the numbers 34 / 37 become 44 / 48, the enemies lose the same); read (the last store to the HP `0x47c79b`, the levels `0x5c56e0` / e4 / e8 read after it, the weak spot's product, both blends).
 
 ## 98. Felghana: without GamePadID the pad asked for is a stack address
 
@@ -1246,27 +1210,27 @@ in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x454
 
 Checked 2026-12-23: read (both ceiling rays, the three normals).
 
-## 105. Felghana: the first boss asks for the player's maximum HP, not his HP
+## 105. Felghana: Ellefale asks for the player's maximum HP, not his HP
 
-`0x47ea90`: with the player dead a boss is meant to fall back to motion 2; the test (`0x47ebd7`) reads the maximum (0x5c437c; the one 0x47edc3 at its death reads the HP,
+GoBoss1 is Ellefale (`S_2099`), the second fight of the story. `0x47ea90`: with the player dead a boss is meant to fall back to motion 2; the test (`0x47ebd7`) reads the maximum (0x5c437c; the one 0x47edc3 at its death reads the HP,
 0x5c4380), never under 1: it goes on drawing its attacks. Its head (`0x47f0a0`) turns by D3DX's (yaw, pitch, roll) = (0, y, y), one angle twice.
 
-Checked 2026-12-23: read (both tests, the head's rotation).
+Checked 2026-12-23: run (`leg-03`, Adol's HP set to 0 at f34810: she attacks on behind the Game Over; with the maximum at 0 too she rests); read (the head's rotation); corrected (which boss).
 
 ## 106. Felghana: the three of states 60 .. 62: who may do what
-0x45fdd0 (the third) makes the great attack's ring (effect 188) and starts the rain at its 65th call whether or not the others stand; the first (`0x45c0b0`) has nobody before it, the second
+The three are Ligaty's harpies (kinds 71 .. 73, `S_4099`). 0x45fdd0 (the third) makes the great attack's ring (effect 188) and moves the shared counter 0x5c5684 on at its 65th call, as long as she lives, whether or not the others stand; the first (`0x45c0b0`) has nobody before it, the second
 (`0x45dec0`) does it only when the first no longer stands. Hurt, each
 says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x45d92e).
 
-Checked 2026-12-23: read (the ring's conditions in all three, the two lines); the rain's own start not read again.
+Checked 2026-12-23: read (the ring's conditions in all three, the counter, the two lines).
 
 ## 107. Felghana: the ice test reads the ground kind of a ray that hit nothing
 
 `0x42e792` (the motion step, `actor_move`): an actor on its feet with no floor under it within the ray is tested for ice (kind 10) by `[esp+261h]`, which only a hit writes: what an earlier call
-left there; its normal, by which it would slide, likewise. In 48 plays retail never found a 10. The port sets the kind to 0 before the cast: no ice. (Found by a build whose stack happened to hold a 10: newgame-boot,
+left there; its normal, by which it would slide, likewise. The port sets the kind to 0 before the cast: no ice. (Found by a build whose stack happened to hold a 10: newgame-boot,
 frame 3347, an enemy of state 52.)
 
-Checked 2026-12-23: read (the test); that only a hit writes the byte, and the 48 plays, not checked again.
+Checked 2026-12-23: read (the test; `0x4121b0` never writes the byte, `0x41c870` copies it from a triangle hit); shortened.
 
 ## 108. Felghana: the hidden fight's waits, a partner's walk, a caster's dice
 `0x477570` (state 83, kind 0xb0): the calls after each strike are reckoned as rnd % 40 + 110 less one while it rages, and the sum used only as non-zero or not (`neg; sbb; and 0x32`): always 50
@@ -1278,9 +1242,9 @@ Checked 2026-12-23: read (the three places).
 ## 109. Felghana: the shop's two command rows are set up with their size in the wrong places
 
 `0x4d9170`: buy / leave get the rectangle (172, 3, 0, 318 + 32 i) and the *anchors* 80 and 32: x, y and the size moved by two arguments. The command box is state 0 of the window, which no shop opens on (a
-merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.
+merchant 1, the smith 4); we found nothing that sets it. Ported as it is.
 
-Checked 2026-12-23: read (the rows, the set-up's 1 and 4); that the shop's step never sets 0 not followed through its pointer.
+Checked 2026-12-23: read (the rows, the set-up's 1 and 4).
 
 ## 110. Felghana: the mist before the eye keeps writing to its particle
 
@@ -1295,11 +1259,11 @@ Checked 2026-12-23: read (both).
 - The boosts' pickup (`0x4e3810`, items 34 .. 39): the large STR and DEF ones add 2, the small ones 1; for the MP pair (38, 39) retail asks for id 36 again, so both add 2.
 - The third boss's homing shots (`0x4e61f0`) test their trail against the player as segments; the point nearest to him comes from (p . a + p . b) / |ab|^2, a sum where the projection needs a difference
   and an offset: away from the origin it is nearly always beyond 1 or below 0, and only the segment's end counts.
-- The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes, `0x4f2738`) marks the save as cheated instead of writing a record. Ported as they are.
+- The game cleared (`0x4f21c0`, command 6): a time under the mode's least (`0x4f2738`: 75 minutes Very Easy, 80 Easy and Normal, 90 Hard, 120 Nightmare and Inferno) sets the cheated flag 0x5c5724, the one three tests in `0x435e80` set, instead of writing a record. Ported as they are.
 - Felghana's projectile (`0x4f7fd0`): behaviour 36 (the seventh boss's ball) without its boss ends the effect and then clears the boss's two fields at the addresses 0x9b8 / 0x9d0: a fault (`0x4ffdb0`; the port leaves the two
-  stores out); 35 and 36 homing without him aim at a place never written.
+  stores out).
 
-Checked 2026-12-23: read (the pickups, the sum, the minutes, the two stores); behaviours 35 / 36 homing without him not read again.
+Checked 2026-12-23: read; not run: no play reaches the ending yet.
 
 ## 112. Felghana: outside the rush the seventh boss's parts lose their resistances as they get them
 
