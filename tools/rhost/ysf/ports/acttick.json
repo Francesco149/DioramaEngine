@@ -3,6 +3,7 @@
  "sources": ["ysf/acttick", "gacttick"],
  "needs": ["gxxnew", "gobj", "gactnew", "gactmove", "gactpush", "genemy_c", "gemotion"],
  "headers": ["gxxnew.h", "gobj.h", "gactnew.h", "gactmove.h", "ysf/acttick.h", "gacttick.h", "gactpush.h", "genemy_c.h"],
+ "dead_stack": {"0x42e3a0": "the ice test 0x42e792 reads the ground kind of the fall ray even when it hit nothing (quirk 107); the port: 0"},
  "functions": {
   "actor_kill": {"va": "0x42d6e0", "args": ["eax"]},
   "actor_path_set": {"va": "0x430890", "args": ["esi", "ecx", "eax", "edi"]},
