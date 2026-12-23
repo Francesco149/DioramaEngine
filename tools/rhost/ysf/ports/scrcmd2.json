@@ -52,6 +52,7 @@
   "sky_new": {"va": "0x4be5b0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ycmd_calls.kind_pre": "port:yact_preload",
   "g_ycmd.busy": "0x5948a0",
   "g_ycmd.busy_on": "0x5c56f0",
   "g_ycmd.nearer": "0x5c5708",
@@ -79,7 +80,6 @@
   "g_ycmd_calls.free_pl1": {"site": "0x4ba41e", "in": "0x4ba3f0", "off": "0x0", "to": "0x433e60", "args": []},
   "g_ycmd_calls.free_pl2": {"site": "0x4ba423", "in": "0x4ba3f0", "off": "0x0", "to": "0x434440", "args": []},
   "g_ycmd_calls.xx_held": {"site": "0x4bb3a6", "in": "0x4bb210", "off": "16:0xb4", "to": "0x4eb340", "args": ["s0", "s1"]},
-  "g_ycmd_calls.kind_pre": {"site": "0x4bbff5", "in": "0x4bbfd0", "off": "0x4", "to": "0x430c50", "args": ["eax"]},
   "g_ycmd_calls.img_fmt": {"site": "0x4bc084", "in": "0x4bc050", "off": "0x118", "to": "0x4eb750", "args": ["edi"]},
   "g_ycmd_calls.sub9_setup": {"site": "0x4bc1a7", "in": "0x4bc130", "off": "0x28", "to": "0x4ed060", "args": ["eax", "ecx"]},
   "g_ycmd_calls.mesh_hit": {"site": "0x4bc5a0", "in": "0x4bc3d0", "off": "0x10c", "to": "0x480990", "args": ["ecx", "edx", "s0", "s1"]},

@@ -15,6 +15,7 @@
 #include "gscr_scene.h"
 #include "pstats.h"
 #include "rinput.h"
+#include "ysf/acttick.h"
 #include "ysf/effect.h"
 #include "ysf/gstate.h"
 #include "ysf/ysave.h"
@@ -149,8 +150,8 @@ void ysa_new_1(int32_t sid, const float *at)
     if (!a) return;
     if (!sid) sid = actor_id(1);
     const uint8_t *k = *g_gobj.actor_kinds + 0x200;
-    K.init1(a, sid, F(const int32_t, k, 0x60), F(const int32_t, k, 0x64), F(const int32_t, k, 0x68), F(const int32_t, k, 0x6c));
-    K.place1(a, at, 0.0f);
+    actor_init(a, sid, F(const int32_t, k, 0x64), F(const int32_t, k, 0x60), F(const int32_t, k, 0x68), F(const int32_t, k, 0x6c));
+    actor_place(a, at, 0.0f);
 }
 
 /* YSF_004bab40 (ECX kind; sid, at, deg): an actor of a kind; the player's becomes the player, an enemy gets its stats */
@@ -161,8 +162,8 @@ void ysa_new(int32_t kind, int32_t sid, const float *at, float deg)
     if (!sid) sid = actor_id(kind);
     const float yaw = yaw_of(deg);
     const uint8_t *k = *g_gobj.actor_kinds + 0x200 * (uint32_t)kind;
-    K.init2(a, sid, F(const int32_t, k, 0x60), F(const int32_t, k, 0x64), F(const int32_t, k, 0x68), F(const int32_t, k, 0x6c));
-    K.place2(a, at, yaw);
+    actor_init(a, sid, F(const int32_t, k, 0x64), F(const int32_t, k, 0x60), F(const int32_t, k, 0x68), F(const int32_t, k, 0x6c));
+    actor_place(a, at, yaw);
     F(uint32_t, a, 0x16c) &= ~0x10u;
     const int32_t id = F(const int32_t, k, 0x60);
     if (id == 13) {
@@ -256,7 +257,7 @@ void ysa_jump(int32_t sid, float v)
 }
 
 /* YSF_004bb040 (EAX sid; at) */
-void ysa_place(int32_t sid, const float *at) { ACTOR(sid); K.place3(a, at, F(float, a, 0x420)); }
+void ysa_place(int32_t sid, const float *at) { ACTOR(sid); actor_place(a, at, F(float, a, 0x420)); }
 
 /* YSF_004bb0a0 (ESI sid; on) */
 void ysa_shadow(int32_t sid, int32_t on) { ACTOR(sid); bits(a, 0x16c, 1u, !on); }
@@ -349,7 +350,7 @@ void ysa_motion(int32_t sid, int32_t id)
 }
 
 /* YSF_004bb7d0 (ESI sid; rgb, t) */
-void ysa_blend(int32_t sid, int32_t rgb, float t) { ACTOR(sid); K.blend(a, rgb, t); }
+void ysa_blend(int32_t sid, int32_t rgb, float t) { ACTOR(sid); yemotion_new(a, rgb, t); }
 
 /* YSF_004bb820, YSF_004bb870, YSF_004bb8d0 (ESI sid; on: the bits off) */
 void ysa_flag40(int32_t sid, int32_t on) { ACTOR(sid); bits(a, 0x16c, 0x40u, !on); }

@@ -63,13 +63,7 @@
  },
  "gates": {
   "g_yscr_calls.xx_image": {"site": "0x4ba914", "in": "0x4ba880", "off": "0x74", "to": "0x500c80", "args": ["esi", "eax"]},
-  "g_yscr_calls.init1": {"site": "0x4bab0a", "in": "0x4baa00", "off": "0x20", "to": "0x42d730", "args": ["s0", "s1", "edx", "s2", "ecx", "s3"]},
-  "g_yscr_calls.init2": {"site": "0x4bac03", "in": "0x4bab40", "off": "0x20", "to": "0x42d730", "args": ["s0", "s1", "edx", "s2", "ecx", "s3"]},
-  "g_yscr_calls.place1": {"site": "0x4bab19", "in": "0x4baa00", "off": "0x20", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},
-  "g_yscr_calls.place2": {"site": "0x4bac14", "in": "0x4bab40", "off": "0x20", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},
-  "g_yscr_calls.place3": {"site": "0x4bb08b", "in": "0x4bb040", "off": "0x8", "to": "0x42e080", "args": ["esi", "ecx", "s0"]},
-  "g_yscr_calls.pl_skin": {"site": "0x4bb742", "in": "0x4bb700", "off": "0x10", "to": "0x435e20", "args": ["edi"]},
-  "g_yscr_calls.blend": {"site": "0x4bb80b", "in": "0x4bb7d0", "off": "0x4", "to": "0x4307c0", "args": ["s0", "s1", "s2"]}
+  "g_yscr_calls.pl_skin": {"site": "0x4bb742", "in": "0x4bb700", "off": "0x10", "to": "0x435e20", "args": ["edi"]}
  },
  "calls": {
   "0x4baf96": "the CRT's atan2: crt_atan2, the port"

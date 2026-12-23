@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1144 game functions / 387,555 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (31.78% of bytes); + 0 library functions; 1142 with a row.
+**1190 game functions / 398,224 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (32.66% of bytes); + 0 library functions; 1188 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -585,6 +585,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4b6050` | `xso_ptr_4B6050` | 42 | game | `mesh`: `xso_ptr` | src/gscr_flow.c |
 | `0x4b6080` | `sub_4B6080` | 27 | game | `mesh`: `scr_var` | src/gscr_flow.c |
 | `0x4b60a0` | `script_new_4B60A0` | 139 | game | `mesh`: `yscript_new` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4ba300` | `sub_4BA300` | 240 | game | `scrcmd2`: `yscr_lock` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4ba3f0` | `scr_unlock_4BA3F0` | 101 | game | `scrcmd2`: `yscr_unlock` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4ba460` | `sub_4BA460` | 77 | game | `scrcmd`: `yscr_idle` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4ba4b0` | `map_goto_4BA4B0` | 25 | game | `scrcmd`: `ymap_goto` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4ba4d0` | `set_5797b0_4BA4D0` | 45 | game | `scrcmd`: `ycams_to` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
@@ -610,6 +612,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4bb0a0` | `sa_shadow_4BB0A0` | 78 | game | `scrcmd`: `ysa_shadow` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bb0f0` | `sa_walk_to_4BB0F0` | 115 | game | `scrcmd`: `ysa_walk_to` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bb170` | `sa_walk3_to_4BB170` | 148 | game | `scrcmd`: `ysa_walk3_to` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
+| `0x4bb210` | `sub_4BB210` | 435 | game | `scrcmd2`: `ysa_held` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4bb3d0` | `sa_alive_4BB3D0` | 75 | game | `scrcmd`: `ysa_alive` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bb420` | `scr_actor_walking_4BB420` | 81 | game | `scrcmd`: `ysa_walking` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bb480` | `sub_4BB480` | 153 | game | `scrcmd`: `ysa_near` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
@@ -629,13 +632,56 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4bba60` | `sa_wander_4BBA60` | 139 | game | `scrcmd`: `ysa_wander` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbaf0` | `sa_solid_4BBAF0` | 114 | game | `scrcmd`: `ysa_solid` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbb70` | `sub_4BBB70` | 59 | game | `scrcmd`: `ysa_484` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
+| `0x4bbbb0` | `sa_shot_4BBBB0` | 237 | game | `scrcmd2`: `ysa_shot` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4bbca0` | `sub_4BBCA0` | 142 | game | `scrcmd`: `ysa_ramp` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbd30` | `sub_4BBD30` | 137 | game | `scrcmd`: `ysa_color` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbdc0` | `scr_actor_mode400_4BBDC0` | 84 | game | `scrcmd`: `ysa_mode400` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbe20` | `sub_4BBE20` | 59 | game | `scrcmd`: `ysa_3a4` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbe60` | `sub_4BBE60` | 62 | game | `scrcmd`: `ysa_vanish` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
 | `0x4bbea0` | `sa_tint_4BBEA0` | 63 | game | `scrcmd`: `ysa_tint` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
+| `0x4bbee0` | `sub_4BBEE0` | 231 | game | `scrcmd2`: `ysa_popup` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bbfd0` | `scr_kind_preload_4BBFD0` | 115 | game | `scrcmd2`: `yscr_preload` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc050` | `img_bind_4BC050` | 224 | game | `scrcmd2`: `yimg_bind` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc130` | `sx_sub9_4BC130` | 140 | game | `scrcmd2`: `yxx_sub9` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4bc1c0` | `sub_4BC1C0` | 114 | game | `region`: `box_test` | src/gmath.c |
+| `0x4bc240` | `scr_mesh_fade_4BC240` | 60 | game | `scrcmd2`: `ysm_fade` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc280` | `sm_anim_4BC280` | 129 | game | `scrcmd2`: `ysm_anim` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc310` | `sub_4BC310` | 184 | game | `scrcmd2`: `ysm_node_fx` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc3d0` | `sub_4BC3D0` | 496 | game | `scrcmd2`: `ysm_hit` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc5c0` | `sub_4BC5C0` | 100 | game | `scrcmd2`: `ysm_408` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc630` | `sub_4BC630` | 97 | game | `scrcmd2`: `ysm_pickup` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc6a0` | `sub_4BC6A0` | 58 | game | `scrcmd2`: `ysm_still` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc6e0` | `sub_4BC6E0` | 58 | game | `scrcmd2`: `ysm_dead` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc720` | `sub_4BC720` | 114 | game | `scrcmd2`: `ysm_near` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc7a0` | `sub_4BC7A0` | 239 | game | `scrcmd2`: `ysm_in_box` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc890` | `sub_4BC890` | 187 | game | `scrcmd2`: `yboss_done` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bc950` | `scr_mesh_still_4BC950` | 162 | game | `scrcmd2`: `yboss_still` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bca00` | `sub_4BCA00` | 1186 | game | `scrcmd2`: `yboss_cmd` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bceb0` | `sub_4BCEB0` | 109 | game | `scrcmd2`: `ysky_layer` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bcf20` | `MempoolAlloc_4BCF20` | 253 | game | `scrcmd2`: `alloc_boss0` | src/ysf/scrcmd2.c |
+| `0x4bd020` | `MempoolAlloc_4BD020` | 253 | game | `scrcmd2`: `alloc_boss1` | src/ysf/scrcmd2.c |
+| `0x4bd120` | `MempoolAlloc_4BD120` | 253 | game | `scrcmd2`: `alloc_boss2` | src/ysf/scrcmd2.c |
+| `0x4bd220` | `MempoolAlloc_4BD220` | 253 | game | `scrcmd2`: `alloc_boss3` | src/ysf/scrcmd2.c |
+| `0x4bd320` | `MempoolAlloc_4BD320` | 253 | game | `scrcmd2`: `alloc_boss4` | src/ysf/scrcmd2.c |
+| `0x4bd420` | `MempoolAlloc_4BD420` | 253 | game | `scrcmd2`: `alloc_boss5` | src/ysf/scrcmd2.c |
+| `0x4bd520` | `MempoolAlloc_4BD520` | 253 | game | `scrcmd2`: `alloc_boss6` | src/ysf/scrcmd2.c |
+| `0x4bd630` | `wnd_drop_4BD630` | 73 | game | `scrcmd2`: `ywnd_drop` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bd680` | `wnd_text_4BD680` | 458 | game | `scrcmd2`: `ywnd_text` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bd850` | `wnd_wait_4BD850` | 207 | game | `scrcmd2`: `ywnd_wait` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bd920` | `sub_4BD920` | 147 | game | `scrcmd2`: `ywnd_opening` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bd9c0` | `no_window_4BD9C0` | 26 | game | `scrcmd2`: `no_window` | src/gscr_flow.c |
+| `0x4bd9e0` | `sub_4BD9E0` | 48 | game | `scrcmd2`: `yse_idle` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bda10` | `scr_msg_4BDA10` | 233 | game | `scrcmd2`: `yscr_msg` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bdb00` | `wnd_dialog_4BDB00` | 473 | game | `scrcmd2`: `ywnd_dialog` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bdce0` | `scr_ask_4BDCE0` | 249 | game | `scrcmd2`: `yscr_ask` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bdde0` | `sub_4BDDE0` | 121 | game | `scrcmd2`: `ywnd_msg` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4bde60` | `pic_find_4BDE60` | 79 | game | `scrcmd2`: `pic_find` | src/gscr_xx.c |
+| `0x4bdeb0` | `sub_4BDEB0` | 1155 | game | `scrcmd2`: `ypic_new` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4be340` | `sub_4BE340` | 173 | game | `scrcmd2`: `ypic_move` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4be3f0` | `sx_colors_4BE3F0` | 49 | game | `scrcmd2`: `ypic_colors` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
+| `0x4be430` | `PoolManager497100__Alloc_4BE430` | 253 | game | `scrcmd2`: `alloc_wndtext` | src/ysf/scrcmd2.c |
+| `0x4be530` | `sub_4BE530` | 118 | game | `scrcmd2`: `free_wndtext` | src/ysf/scrcmd2.c |
+| `0x4be5b0` | `sky_new_4BE5B0` | 134 | game | `scrcmd2`: `sky_new` | src/gscr_scene.c |
 | `0x4e25a0` | `xx_new_4E25A0` | 134 | game | `locus`: `xx_new` | src/gxxnew.c |
 | `0x4e28e0` | `xx_drift_setup_4E28E0` | 409 | game | `locus`: `xx_drift_setup` | src/gxxnew.c |
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |

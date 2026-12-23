@@ -11,14 +11,8 @@ extern yscr_refs g_yscr;
 typedef struct yscr_calls {               /* the unported callees */
     struct gxx *(*xx_new)(void *o);                                               /* 0x4e25a0 */
     void (*xx_image)(void *xx, const void *spec);                                  /* 0x500c80 */
-    void (*init1)(gplayer *a, int32_t id, int32_t kind, int32_t v64, int32_t v68, int32_t v6c);   /* 0x42d730 */
-    void (*init2)(gplayer *a, int32_t id, int32_t kind, int32_t v64, int32_t v68, int32_t v6c);
-    void (*place1)(gplayer *a, const float *p, float yaw);                         /* 0x42e080 */
-    void (*place2)(gplayer *a, const float *p, float yaw);
-    void (*place3)(gplayer *a, const float *p, float yaw);
     void (*kill)(gobj *a);                                                         /* 0x42d6e0 */
     void (*pl_skin)(gplayer *a);                                                   /* 0x435e20 */
-    void (*blend)(gplayer *a, int32_t rgb, float t);                               /* 0x4307c0 */
 } yscr_calls;
 extern yscr_calls g_yscr_calls;
 
