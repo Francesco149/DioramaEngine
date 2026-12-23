@@ -13,7 +13,10 @@
 #include "pacer.h"
 #include "rtext.h"
 #include "rview.h"
-#ifndef DE_GAME_YSF   /* Felghana: only ang_toward so far (the rest with its own area) */
+#ifdef DE_GAME_YSF
+#include "gactpl.h"
+#include "ysf/plstate.h"
+#endif
 
 static gplayer *s_players[3];
 static const float s_zero3[3];
@@ -22,10 +25,6 @@ gactidle_refs g_gactidle = { s_players, s_zero3 };
 static void p_start(gchan *c, gplayer *a, int32_t k) { mot_start(c, a, k); }   /* EAX unread */
 static void p_step(gchan *c, gplayer *a) { mot_step(c, a); }
 gactidle_calls g_gactidle_calls = { p_start, p_start, p_step, act_motion, act_motion, act_motion, act_motion };
-
-#else
-gactidle_calls g_gactidle_calls;
-#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 /* −1.0 for retail's `fmul` by the qword 0x52ff68: kept opaque, as gcc folds `x * -1.0` into a sign flip (a NaN keeps its
  * sign under the fmul) */
@@ -33,15 +32,24 @@ static inline long double neg1(void) { long double m = -1.0L; __asm__("" : "+t"(
 #define STEP ((long double)g_pacer_cfg->step)   /* flt_56A030 */
 #define PI_F 0x1.921fb6p+1                      /* qword 0x5311f8 (double)(float)π */
 #define TWO_PI_F 0x1.921fb6p+2                  /* qword 0x52c0a0 */
+#ifdef DE_GAME_YSF
+#define WET_KEEP 0x1.e66666p-1                  /* (double)0.95f */
+#define WET_NEW 0x1.99999ap-5
+#define RAND_1() random_scaled(1.0f)
+#define VIEW_YAW (*g_ypl.view_yaw)
+#else
+#define WET_KEEP 0x1.f33334p-1
+#define WET_NEW 0x1.99999ap-6
+#define RAND_1() random_f()
+#define VIEW_YAW (g_view->yaw)
+#endif
 
-#ifndef DE_GAME_YSF
 /* .rdata 0x5310cc: the motion by mode (0 still, 1 walk, 2 run, 3 airborne) */
 static const uint16_t s_mode_mot[4] = { 2, 0, 1, 3 };
 
 /* FUN_0044cf40 / FUN_0044cf50: this function's sine / cosine wrappers (stdcall: fld the float, fsin / fcos, retn 4; st0 at
  * full precision) — gmath.h's x87_fsin / x87_fcos */
 
-#endif
 /* FUN_0044ec80 / YSF_00438bb0: the object matrix's rotation about y by yaw — i = ftol((3π/2 − yaw) · 128/π) (fsubr / fmul qword 0x531160,
  * 0x52f8c0; __ftol2_sse), c = cos256[i & 0xff], s = cos256[(i − 64) & 0xff]: _11 c, _13 −s, _22 1, _31 s, _33 c (in that
  * order). Retail stores c into its own argument's slot (entry ESP + 4); EAX: (i − 64) & 0xff */
@@ -89,8 +97,7 @@ float ang_toward(float rate, float cur, float target, uint8_t snap)
     return v;
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_0044fdb0 (AL): near the ground — 1 within 0.7 radius of the last ground position (the height difference doubled;
+/* FUN_0044fdb0 / YSF_00435d30 (AL): near the ground — 1 within 0.7 radius of the last ground position (the height difference doubled;
  * fmul qword 0x530fe8 (double)0.7f; the sum (Δx² + (2Δy)²) + Δz² stored, against r² unstored), else falling (vy < 0) with
  * the height over the ground (pos y − unk_408 − ground_y, stored) within 0.01 (under water) or 0.4 */
 uint8_t act_near_ground(const gplayer *a)
@@ -109,7 +116,7 @@ uint8_t act_near_ground(const gplayer *a)
     return lim >= __builtin_fabsf(h);                                 /* fcompp: test 1 jne (below / NaN: 0) */
 }
 
-/* FUN_0044cfd0: the hover (flying actors, unk_46f) — walking to a point (unk_448 non-zero; NaN too), the height eased
+/* FUN_0044cfd0 / YSF_004326e0: the hover (flying actors, unk_46f) — walking to a point (unk_448 non-zero; NaN too), the height eased
  * toward (unk_4d8 + ground_y) + unk_408 (stored) by d = pos y − it (stored): beyond 0.35 by min(|d| × 0.05, 0.016) (fmul
  * qword 0x52fea0, both stored; 0x531008), up × 2.1 (qword 0x531000), down × 1; always the sprite's bob sin(bob_t) × 0.15
  * (qword 0x52fe98), bob_t up 0.065 (qword 0x530ff8). Retail calls 0x44cf40 once more (after the target) and drops its
@@ -133,7 +140,7 @@ void act_hover(gplayer *a)
     a->bob_t = xf32((long double)a->bob_t + 0x1.0a3d70p-4);
 }
 
-/* FUN_0044e320: the wander (flags16c bit 4; wander not 1) in turns of 90..329 calls (random_u15 / 256 % 240 + 90, signed):
+/* FUN_0044e320 / YSF_00433440: the wander (flags16c bit 4; wander not 1) in turns of 90..329 calls (random_u15 / 256 % 240 + 90, signed):
  * a new turn toggles wander_on; walking (wander_on 1) with wander 0 it picks a point (home's, x and z random in the box:
  * (max − min) · random_f + min, each stored), moving; other wander values move on that call only; standing, still. Within a
  * walking turn of wander 0: toward the point (heading atan2, speed unk_44c × 0.035, qword 0x5310d8) until within 0.3
@@ -155,10 +162,10 @@ void act_wander(gplayer *a)
             return;
         }
         memcpy(a->wander.to, a->spawn, 12);                            /* dwords */
-        const float u1 = xf32(random_f());                                  /* E − 4 */
+        const float u1 = xf32(RAND_1());                                  /* E − 4 */
         const float lo = a->wander.box2[0];                            /* E − 8 */
         a->wander.to[0] = xf32(((long double)a->wander.box2[3] - lo) * u1 + lo);
-        const float u2 = xf32(random_f());                                  /* E − 8 */
+        const float u2 = xf32(RAND_1());                                  /* E − 8 */
         a->moving = 1;
         const float lo2 = a->wander.box2[2];                           /* E − 4 */
         a->wander.to[2] = xf32(((long double)a->wander.box2[5] - lo2) * u2 + lo2);
@@ -178,7 +185,8 @@ void act_wander(gplayer *a)
     a->moving = 1;
 }
 
-/* FUN_0044d380: see gactidle.h. Frame: sub esp 4Ch, push ebx, ebp, esi (entry ESP − 0x58); edi pushed from 0x44d407 to
+/* FUN_0044d380 / YSF_00432830: see gactidle.h. Felghana: an achievement's spots on two maps first; the flash's kind 10 lasts 60 calls
+ * more (flash_in) and flags16c bit 29 is safe from it. Frame: sub esp 4Ch, push ebx, ebp, esi (entry ESP − 0x58); edi pushed from 0x44d407 to
  * 0x44d88a (− 0x5C) — every call site's depth is in gactidle_calls. Locals (entry ESP −): 0x4B run, 0x4A spd, 0x49 fell /
  * wet, 0x48 blend / the yaw's target, 0x44 accel, 0x40 mode, 0x3C scale / h, 0x38 pitch / nb, 0x34 vx_t, 0x30 vz_t /
  * sp, 0x2C vscale / k, 0x28 vy_t / L / the turn's factor, 0x24 p, 0xC vel's x, y, z on entry. x87: retail keeps a zero
@@ -190,6 +198,9 @@ void act_motion(gplayer *a)
     gchan *ch = &a->spr;
     int32_t sel = 0;                                                  /* ebp: the channel's mode */
     int32_t mode = 0;                                                 /* the moving mode: 0 still, 1 walk, 2 run */
+#ifdef DE_GAME_YSF
+    ypl_ach_spot(a);
+#endif
     const uint8_t spd = ch->speed != 0.0f;                           /* fcom 0: test 44h jp (unequal / NaN: 1) */
     uint8_t jump = ch->can_jump;                                      /* bl */
     uint8_t fell = 0;
@@ -322,11 +333,24 @@ void act_motion(gplayer *a)
     uint8_t wet = 0;
     float vx_t = 0.0f, vy_t = 0.0f, vz_t = 0.0f;
     int walk = 1;
+#ifdef DE_GAME_YSF
+    const uint8_t lit = a->ground_kind == 10 && (!(a->flags16c & 0x20000000) || *g_gactpl.busy_a + *g_gactpl.busy_b);
+    if (lit) a->flash_in = 60;
+    else if (a->ground_kind != 10 && a->flash_in) {
+        a->flash_in--;
+        wet = 1;
+    } else if (gnd && !a->unk_46f && !spd) walk = 0;
+    if (lit) {
+#else
     if (a->ground_kind == 10) {
+#endif
         blend = 0x1.666666p-2f;                                       /* 0x52c658 0.35f */
         wet = 1;
-    } else if (gnd && !a->unk_46f && !spd)
+    }
+#ifndef DE_GAME_YSF
+    else if (gnd && !a->unk_46f && !spd)
         walk = 0;
+#endif
     if (walk) {
         if (mode) {
             const float sp = xf32((long double)a->speed * scale * ch->speed);
@@ -394,9 +418,9 @@ void act_motion(gplayer *a)
     a->vel[2] = xf32((long double)p[2] + a->vel[2]);
     if (wet) {                                                        /* the velocity eased from its entry value (qword
                                                                        * 0x52fd50 (double)0.025f, 0x531090 (double)0.975f) */
-        const float x = xf32((long double)ovx * 0x1.f33334p-1 + (long double)a->vel[0] * 0x1.99999ap-6);
+        const float x = xf32((long double)ovx * WET_KEEP + (long double)a->vel[0] * WET_NEW);
         a->move_x = x;
-        const float z = xf32((long double)a->vel[2] * 0x1.99999ap-6 + (long double)ovz * 0x1.f33334p-1);
+        const float z = xf32((long double)a->vel[2] * WET_NEW + (long double)ovz * WET_KEEP);
         a->move_z = z;
         a->vel[2] = z;
         a->vel[0] = x;
@@ -413,7 +437,7 @@ void act_motion(gplayer *a)
     float tgt = a->heading;                                           /* the yaw's target */
     const uint8_t look = a->look;
     if (look == 0) {
-        if (a == *R->players) tgt = xf32((long double)tgt - g_view->yaw);
+        if (a == *R->players) tgt = xf32((long double)tgt - VIEW_YAW);
     } else if (look == 3) {
         tgt = a->look_yaw;
     } else {
@@ -434,7 +458,7 @@ void act_motion(gplayer *a)
     act_rot_y(a, a->yaw);
 }
 
-/* FUN_0044e4c0: the idle — not moving, the wander (0x44e320); with look set none of it (moving, +0x5AC, ai_req, ai_flags
+/* FUN_0044e4c0 / YSF_004327d0: the idle — not moving, the wander (0x44e320); with look set none of it (moving, +0x5AC, ai_req, ai_flags
  * cleared); flying (unk_46f) the hover (0x44cfd0); walking (ai_flags bit 5); then the motion select (a tail jump) */
 void act_idle(gplayer *a)
 {
@@ -452,7 +476,6 @@ void act_idle(gplayer *a)
     C->idle_motion(a);                                                /* jmp */
 }
 
-#endif
 /* FUN_00453b60 / YSF_0043b4b0: the AI's move by ai_move — 2 running, 1 walking (ai_flags bit 5), else still; the requests cleared; then the
  * motion select (a tail jump each) */
 void act_ai_move(gplayer *a)

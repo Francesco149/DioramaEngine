@@ -18,6 +18,9 @@
   "yhud_draw": {"va": "0x429c80", "args": ["s0"], "pops": 4, "not_args": {"edi": "0x429d12 loads it in all four cases (ebx 0..3)"}, "not_results": {"edi": "restored: saved at 0x429ca5"}}
  },
  "binds": {
+  "g_yhud_calls.magic_kind_b": "port:ypl_magic_kind",
+  "g_yhud_calls.magic_kind_a": "port:ypl_magic_kind",
+  "g_yhud_calls.magic_kind": "port:ypl_magic_kind",
   "g_yhud_calls.time_text": "port:fmt_time",
   "g_rm_font": "0x58f688",
   "g_hud.hidden_a": "0x58edf8",
@@ -77,9 +80,6 @@
  },
  "init": ["static const uint32_t w_[4] = { 0x5c5664, 0x5c566c, 0x5c5668, 0x5c4328 }, t_[4] = { 0x5c5d00, 0x5c5d04, 0x5c5d08, 0x5c5d14 }; for (int i_ = 0; i_ < 4; i_++) { g_yhud.worn[i_] = (const int32_t *)w_[i_]; g_yhud.timer[i_] = (const int32_t *)t_[i_]; }"],
  "gates": {
-  "g_yhud_calls.magic_kind": {"site": "0x4295ed", "in": "0x4295d0", "off": "0x38", "to": "0x438500", "args": []},
-  "g_yhud_calls.magic_kind_a": {"site": "0x4297d8", "in": "0x4297c0", "off": "0x3c", "to": "0x438500", "args": []},
-  "g_yhud_calls.magic_kind_b": {"site": "0x4299bd", "in": "0x4297c0", "off": "0x3c", "to": "0x438500", "args": []},
   "g_yhud_calls.play_stat": {"site": "0x42a2c2", "in": "0x429c80", "off": "0x260", "to": "0x502d40", "args": ["s0"]}
  },
  "tables": {"0x530aa0": "0x55b814"}

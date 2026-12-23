@@ -86,7 +86,7 @@ void yactor_state0(gplayer *a)
             a->unk_724 = 0;
             a->unk_734 = 0;
             a->unk_738 = 6;
-            a->floor_kind = 0;
+            a->floor_t = 0;
             if (fx) {
                 float at[3], zero[3] = { 0.0f, 0.0f, 0.0f };
                 at[0] = a->pos[0];

@@ -4,6 +4,7 @@
  "needs": ["gactidle", "gscr_actor", "gactdraw", "genemy_c", "gactnew", "gactmove", "gcast"],
  "headers": ["gai.h", "gactidle.h", "gactpl.h", "gactdraw.h", "genemy_c.h", "gscr_actor.h", "ysf/actai.h"],
  "functions": {
+  "actor_draw_step": {"va": "0x439510", "args": ["s0"], "pops": 4},
   "act_rot_y": {"va": "0x438bb0", "args": ["esi", "s0"], "pops": 4},
   "pl_reset": {"va": "0x438c10", "args": ["eax", "s0"], "pops": 4},
   "yplayer_die": {"va": "0x438e00", "args": [], "no_shadow": "its 100th call, the game over, makes a DC (gdi_real, the host's handle); the other 110 compared were equal, the hybrid runs it", "call": "({ uint16_t cw; yplayer_die((gplayer *)f->in.eax); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })", "not_results": {"ebx": "untouched: the caller's own", "edi": "untouched"}, "note": "the game over (0x41a510) may load music: the x87 word"},
@@ -31,6 +32,22 @@
   "act_ai_move": {"va": "0x43b4b0", "args": ["eax"]}
  },
  "binds": {
+  "g_yai_calls.draw": "port:actor_draw_step",
+  "g_gactdraw.subject": "0x5945d8",
+  "g_gactdraw.players": "0x5945dc",
+  "g_gactdraw.cursor_scr": "0x5c2260",
+  "g_gactdraw.gauge_on": "0x5c58e4",
+  "g_gactdraw.gauge_kinds": "0x5c58e8",
+  "g_gactdraw.tint": "0x55bea8",
+  "g_gactdraw.tint_magic": "0x55bee8",
+  "g_gactdraw.skew": "0x5b6328",
+  "g_gactdraw.cb_gauge": "0x43a220",
+  "g_gactidle_calls.still_motion": "own",
+  "g_gactidle_calls.walk_motion": "own",
+  "g_gactidle_calls.run_motion": "own",
+  "g_gactpl_calls.state1": "port:ypl_state",
+  "g_gactpl_calls.state": "port:ypl_state",
+  "g_yai_calls.hover": "port:act_hover",
   "g_yai_calls.game_over": "port:ygame_over",
   "g_yai.paused": "0x59373b", "g_yai.whole": "0x594761", "g_yai.follow": "0x594760", "g_yai.subject": "0x5945d8",
   "g_yai.clamp_on": "0x5c5700", "g_yai.clamp": "0x5c42d0", "g_yai.fx_guard": "0x606bcc", "g_yai.fx_scale": "0x606bc0",
@@ -46,13 +63,6 @@
   "0x43a69b": "the CRT's _CIatan2", "0x43ab32": "the CRT's _CIatan2", "0x43b063": "the CRT's _CIatan2"
  },
  "gates": {
-  "g_yai_calls.draw": {"site": "0x439378", "in": "0x4390d0", "off": "8:0x34", "to": "0x439510", "args": ["s0"]},
-  "g_yai_calls.hover": {"site": "0x43909f", "in": "0x439030", "off": "0x4", "to": "0x4326e0", "args": ["ecx"]},
-  "g_yai_calls.ach_death": {"site": "0x438e6f", "in": "0x438e00", "off": "0x4", "to": "0x5036c0", "args": []},
-  "g_gactpl_calls.state": {"site": "0x439016", "in": "0x438f00", "off": "0x14", "to": "0x435e80", "args": ["ecx", "s0", "s1", "s2", "s3"]},
-  "g_gactpl_calls.state1": {"site": "0x4390c6", "in": "0x439030", "off": "0x4", "to": "0x435e80", "args": ["ecx", "s0", "s1", "s2", "s3"]},
-  "g_gactidle_calls.run_motion": {"site": "0x43b4d1", "in": "0x43b4b0", "off": "0x4", "to": "0x432830", "args": ["eax"]},
-  "g_gactidle_calls.walk_motion": {"site": "0x43b4f7", "in": "0x43b4b0", "off": "0x4", "to": "0x432830", "args": ["eax"]},
-  "g_gactidle_calls.still_motion": {"site": "0x43b512", "in": "0x43b4b0", "off": "0x4", "to": "0x432830", "args": ["eax"]}
+  "g_yai_calls.ach_death": {"site": "0x438e6f", "in": "0x438e00", "off": "0x4", "to": "0x5036c0", "args": []}
  }
 }

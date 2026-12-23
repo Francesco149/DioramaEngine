@@ -21,7 +21,14 @@
 #include "rtext.h"
 #include "rview.h"
 
-#ifndef DE_GAME_YSF   /* Felghana: only the channel's helpers so far (the rest with its own area) */
+#ifdef DE_GAME_YSF
+#include "ysf/plstate.h"
+gactdraw_refs g_gactdraw;
+#define DRAW_SKEW (*g_gactdraw.skew)
+#define SHADOW shadow_put
+#else
+#define DRAW_SKEW (g_view->unk_664)
+#define SHADOW g_gactdraw_calls.shadow
 /* .rdata 0x531258: the tints by the stats' byte +0x105 (0xFF: none), r, g, b, 0 */
 RETAIL_STATIC_PART(0x531258, 0, 64, const float, s_tint, [255][4]) = {
     { 0.0f, 80.0f, 128.0f, 0.0f }, { 112.0f, 0.0f, 16.0f, 0.0f }, { 80.0f, 80.0f, 0.0f, 0.0f }, { 160.0f, 160.0f, 160.0f, 0.0f },
@@ -41,11 +48,9 @@ gactdraw_calls g_gactdraw_calls = { shadow_v };
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
-#ifndef DE_GAME_YSF
 /* the float-bits factor: the bits of 1 + a (a stored float) → a × 255 in the top byte (bits << 9 | −(bits >> 30)) */
 static inline uint32_t fbits_alpha(float a1) { const uint32_t b = fbits(a1); return b << 9 | (0u - (b >> 30)); }
 static inline uint32_t halve(uint32_t c) { return (c & 0xff000000u) | (c >> 1 & 0x7f7f7fu); }
-#endif
 
 /* a frame's float at `off` (ani.h types +0x0C / +0x10 as dwords: the frame's origin x, y) */
 static inline float frame_f(const ani_frame *fr, uint32_t off) { float v; memcpy(&v, (const uint8_t *)fr + off, 4); return v; }
@@ -185,7 +190,6 @@ void rs_screen_unscale(int32_t n, float *xy, int32_t stride)
     }
 }
 
-#ifndef DE_GAME_YSF
 /* one channel's tone (+0x57E): below 0 the diffuse 2v + 257 and nothing added, else 255 and 2v added */
 static void tone(int8_t t, int32_t *mul, int32_t *add)
 {
@@ -233,6 +237,18 @@ static void sprite_draw(gplayer *a, const float *P)
         if (ga > 255) ga = 255;
         if (ba > 255) ba = 255;
     }
+#ifdef DE_GAME_YSF
+    if (!(0.0f == a->col_rate)) {                                      /* the diffuse's own blend */
+        const float t = a->col_k;
+        const float k = t >= 1.0f ? 1.0f : t;
+        rm = crt_ftol(xf32(((long double)a->col_to[0] - a->col_from[0]) * k + a->col_from[0]));
+        gm = crt_ftol(xf32(((long double)a->col_to[1] - a->col_from[1]) * k + a->col_from[1]));
+        bm = crt_ftol(xf32((long double)k * ((long double)a->col_to[2] - a->col_from[2]) + a->col_from[2]));
+        if (rm > 255) rm = 255;
+        if (gm > 255) gm = 255;
+        if (bm > 255) bm = 255;
+    }
+#endif
     const uint8_t tint = ((const uint8_t *)&a->stats.unk_30)[1];     /* +0x105 */
     if (tint != 0xff) {
         const float *c = g->tint + 4u * tint;
@@ -244,6 +260,18 @@ static void sprite_draw(gplayer *a, const float *P)
         if (ga > 255) ga = 255;
         if (ba > 255) ba = 255;
     }
+#ifdef DE_GAME_YSF
+    if (*g_ypl.busy_a + *g_ypl.busy_b == 0 && a == g->players[0] && *g_ypl.charge_lv == 2) {   /* the magic charged */
+        const float *c = g->tint_magic + 4 * ypl_magic_kind();
+        const float w = xf32((long double)g_cos256[(uint32_t)(a->pulse2 - 0x40) & 0xff] * 0.5 + 0.5);
+        ra += crt_ftol((long double)w * c[0]);
+        ga += crt_ftol((long double)c[1] * w);
+        ba += crt_ftol((long double)w * c[2]);
+        if (ra > 255) ra = 255;
+        if (ga > 255) ga = 255;
+        if (ba > 255) ba = 255;
+    }
+#endif
     if (!(0.0f == a->unk_388)) {                                       /* fcomp (the fldz kept since the blend's test) */
         ra = 0x6b;
         ga = 0x37;
@@ -254,7 +282,7 @@ static void sprite_draw(gplayer *a, const float *P)
     const uint32_t d0 = (A & 0xff000000u) | ((uint32_t)rm << 8 | (uint32_t)gm) << 8 | (uint32_t)bm;
     a->d1 = d1;
     a->d0 = d0;
-    chan_quad(&a->spr, a->quad, g_view->unk_664, d0, d1, 0, a->spr_scale);
+    chan_quad(&a->spr, a->quad, DRAW_SKEW, d0, d1, 0, a->spr_scale);
     const float dx = xf32((long double)g_view->eye[0] - a->pos[0]);
     const float dy = xf32((long double)g_view->eye[1] - a->pos[1]);
     const float dz = xf32((long double)g_view->eye[2] - a->pos[2]);
@@ -305,7 +333,7 @@ static void sprite_draw(gplayer *a, const float *P)
         r->verts = a->quad;
     }
     if (a->spr.paired) {
-        chan_quad(&a->spr, a->quad2, g_view->unk_664, a->d0, a->d1, 1, a->spr_scale);
+        chan_quad(&a->spr, a->quad2, DRAW_SKEW, a->d0, a->d1, 1, a->spr_scale);
         const uint32_t tex1 = (uint32_t)(uintptr_t)a->spr.tex[1].tex;
         const int32_t k2 = (int32_t)(g_rspecial->seq++ & 0xffffffu);
         drawrec_quad *r2 = draw_alloc(layer, 2, 28);
@@ -359,10 +387,10 @@ static void shadow_cast(gplayer *a, float *Q)
     const uint32_t c = a->shadow_rgba;
     const float m = xf32((long double)g_u8f[c >> 24] * g_u8f[a->d0 >> 24]);
     const uint32_t A = fbits_alpha(xf32((long double)m + 1.0));        /* .rdata 0x52c080 */
-    g_gactdraw_calls.shadow(a->shadow_list, ((A ^ c) & 0xffffffu) ^ A, Q, a->shadow_size, a->ground_y, fade, a->ground_n, blob);
+    SHADOW(a->shadow_list, ((A ^ c) & 0xffffffu) ^ A, Q, a->shadow_size, a->ground_y, fade, a->ground_n, blob);
 }
 
-/* FUN_00452c10: GoActor's draw step. The sprite's point P = its base (pos y − unk_408) + spr_y, pulled toward the eye by
+/* FUN_00452c10 / YSF_00439510: GoActor's draw step (Felghana: a gauge for the partners alone). The sprite's point P = its base (pos y − unk_408) + spr_y, pulled toward the eye by
  * the frame's depth bias (along pos − eye normalized); outside the frustum (radius cull_r) culled, else drawn
  * (sprite_draw); the shadow (shadow_cast, from the base Q); the player: its screen point (the cursor's scr: Q at the
  * ground's height clamped to the base when below it, or to 2.75 under it when above; 0x4d9300); a partner while 0x579c10
@@ -407,6 +435,11 @@ void actor_draw_step(gplayer *a)
         D3DXVec3TransformCoord((D3DXVECTOR3 *)g->cursor_scr, (const D3DXVECTOR3 *)S, (const D3DXMATRIX *)&g_view->m880);
         rs_screen_unscale(1, g->cursor_scr, 8);
     }
+#ifdef DE_GAME_YSF
+    if (!*g->gauge_on && !*g->gauge_kinds) return;
+    if (a != g->players[2] && a != g->players[3]) return;
+    const float lift = 2.0f;
+#else
     float lift = 0.0f;
     uint8_t partner = 0;
     if (*g->gauge_on && (a == g->players[2] || a == g->players[1])) {
@@ -415,6 +448,7 @@ void actor_draw_step(gplayer *a)
     }
     if (*g->gauge_kinds && (a->kind == 76 || a->kind == 77 || a->kind == 78)) lift = 1.0f;
     else if (!partner) return;
+#endif
     Q[1] = xf32((long double)lift + Q[1]);
     D3DXVec3TransformCoord((D3DXVECTOR3 *)a->scr, (const D3DXVECTOR3 *)Q, (const D3DXMATRIX *)&g_view->m880);
     rs_screen_unscale(1, a->scr, 8);
@@ -426,7 +460,6 @@ void actor_draw_step(gplayer *a)
     r->arg = (uint32_t)(uintptr_t)a;
 }
 
-#endif
 /* FUN_00452b00 / YSF_0043a220: the gauge record's callback — render mode 0x4041, image texture 52 (.data 0x578130), one quad (rs_quad:
  * colour −1) at the screen point: x − 0.5 − 20, y − 0.5, width 40 × hp / max_hp, height 4, uv (0, 0, 0.625 × hp / max_hp,
  * 0.25); a strip in VB 5 (when the ring takes it) */

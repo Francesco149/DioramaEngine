@@ -127,7 +127,13 @@ aso_file *aso_get(int32_t k)
     }
     return f;
 }
-#ifndef DE_GAME_YSF
+#ifdef DE_GAME_YSF
+#include "gactpl.h"
+#include "ysf/damage.h"
+#include "ysf/scene.h"
+static inline float xf32(long double x) { volatile float v = (float)x; return v; }
+void pl_combo_clear(gplayer *a) { a->combo = 0; a->atk_req = 0; a->unk_675 = 0; }
+#else
 
 /* FUN_0044eb00 (thiscall): the player's sprite archive by sword (.rdata 0x531152 [sword] — sword −1 reads 0x531150's 13 —
  * or 13 with no_boost) into .aso 12's data +0xC, and the channel's archive while the motion is below 0x100 */
@@ -369,6 +375,7 @@ void pl_attack(gplayer *a, int32_t boost)
         a->unk_675 = 0;
     }
 }
+#endif
 
 /* FUN_0044d0c0 (cdecl): the talk candidates' order — ftol(a's squared distance − b's): within 1 they compare equal */
 typedef struct pls_cand {
@@ -400,7 +407,7 @@ _Static_assert(__builtin_offsetof(pls_mesh, pos) == 0x50 && __builtin_offsetof(p
                __builtin_offsetof(pls_mesh, talk_on) == 0x2d4, "pls_mesh");
 #endif
 
-/* FUN_0044dea0 (thiscall; AL): talking — none while busy (0x5a1d38 + 0x5a1d3c), a GoWndText or a GoWndDialog live. The point
+/* FUN_0044dea0 / YSF_004335f0 (thiscall; AL): talking — none while busy (0x5a1d38 + 0x5a1d3c), a GoWndText or a GoWndDialog live. The point
  * 0.5 ahead of the player (cos / sin of its yaw, 0x44cf50 / 0x44cf40; y its own); candidates within (radius + 1.5)² of it
  * (squared distance as a float; the bound unrounded) and turned less than 70° from the player's yaw (|0x4e5b90(yaw,
  * atan2(Δz, Δx))|, the differences from the player's position, < .rdata 0x5310d4): the live actors (not dead, flags bit 2,
@@ -409,11 +416,20 @@ _Static_assert(__builtin_offsetof(pls_mesh, pos) == 0x50 && __builtin_offsetof(p
  * the class from the virtual slot 0, 0x426bf0 for every class: +0x10 read directly — else +0x27C); the first start that runs
  * (non-null, +0x1FC not negative) stops an actor's move_v and nudge, clears the player's chain (0x44eb50), move_v and nudge:
  * AL 1. A failed start (null or negative) spoils the rest: later candidates still get their scripts started, AL 0 (quirk).
- * Retail's candidate array lives on its stack (alloca 8 × (actors + meshes), __alloca_probe_16) */
+ * Retail's candidate array lives on its stack (alloca 8 × (actors + meshes), __alloca_probe_16). Felghana: no kinds left out; a talk
+ * script's id 0 marks the kind as talked to, an achievement's count */
 uint8_t pl_talk(gplayer *a)
 {
+#ifdef DE_GAME_YSF
+    const gactpl_refs *R = &g_gactpl;
+#define TALK_NPC yscript_start
+#define TALK_OBJ yscript_start
+#else
     const gplstate_refs *R = &g_gplstate;
     const gplstate_calls *C = &g_gplstate_calls;
+#define TALK_NPC C->talk_npc
+#define TALK_OBJ C->talk_obj
+#endif
     if (*R->busy_a + *R->busy_b || g_gobj.pool[GP_WNDTEXT].n || g_gobj.pool[GP_WNDDIALOG].n) return 0;
     const uint32_t na = g_gobj.pool[GP_ACTOR].n, nm = g_gobj.pool[GP_MESH].n;
     pls_cand list[na + nm + 1];
@@ -424,7 +440,9 @@ uint8_t pl_talk(gplayer *a)
     void *const *live = g_gobj.pool[GP_ACTOR].live;
     for (uint32_t i = 0; i < na; i++) {
         const gplayer *o = live[i];
+#ifndef DE_GAME_YSF
         if (g_ps->count[PLS_PARTY] && (o->kind == 82 || o->kind == 83)) continue;
+#endif
         if (((const gobj *)o)->state || !(o->coll.flags & 4)) continue;
         if (!(1.0f <= o->stats.hp) || o == a) continue;               /* fcomp: test 41h jp (above / NaN: skipped) */
         const float dx = xf32((long double)o->pos[0] - px);
@@ -470,7 +488,7 @@ uint8_t pl_talk(gplayer *a)
         const uint8_t *s;
         if (o[0x10] == 1) {
             gplayer *t = (gplayer *)(uintptr_t)o;
-            s = C->talk_npc(t->talk, 1, 0, 0, 0);
+            s = TALK_NPC(t->talk, 1, 0, 0, 0);
             if (!s || *(const int32_t *)(const void *)(s + 0x1fc) < 0) {
                 ok = 0;
                 continue;
@@ -480,8 +498,14 @@ uint8_t pl_talk(gplayer *a)
             t->move_v[1] = 0.0f;
             t->move_v[2] = 0.0f;
             t->nudge = 0;
+#ifdef DE_GAME_YSF
+            if (*(const int32_t *)(const void *)(s + 0x1fc) == 0) {
+                g_ydmg.killed[t->kind * 24] = 1;
+                g_ydmg_calls.kill_mark();
+            }
+#endif
         } else {
-            s = C->talk_obj(((const pls_mesh *)o)->talk, 1, 0, 0, 0);
+            s = TALK_OBJ(((const pls_mesh *)o)->talk, 1, 0, 0, 0);
             if (!s || *(const int32_t *)(const void *)(s + 0x1fc) < 0) {
                 ok = 0;
                 continue;
@@ -498,6 +522,7 @@ uint8_t pl_talk(gplayer *a)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* the motions that keep the run's full factor in the air (0x451de8) */
 static int pls_run_full(int32_t m)
 {

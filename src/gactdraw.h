@@ -20,6 +20,10 @@ typedef struct gactdraw_refs {            /* its inputs (retail addresses in the
     const int32_t *gauge_kinds;           /* 0x579bf4 kinds 76..78's gauges (lifted 1) */
     const float *tint;                    /* .rdata 0x531258 [4][4] by the stats' tint byte (+0x105): r, g, b (16 bytes apart) */
     void (*cb_gauge)(drawrec *r, uint32_t arg);   /* the gauge record's callback: retail 0x452b00 (actor_gauge_draw) */
+#ifdef DE_GAME_YSF
+    const float *tint_magic;              /* .rdata 0x55bee8 [3][4] by the bracelet, its magic charged */
+    const float *skew;                    /* 0x5b6328 */
+#endif
 } gactdraw_refs;
 extern gactdraw_refs g_gactdraw;
 typedef struct gactdraw_calls {           /* the ported callee whose gates need its context (rhost: its entry), one per retail call
