@@ -1293,7 +1293,8 @@ Checked 2026-12-23: run, both games, original and product live under wine (Ys VI
 Alt+Enter resets the device (`0x4d8560` / `0x513fd0`), and the validation in it (`0x4d8100` / `0x5138c0`) keeps the settings only if the adapter lists a mode of exactly the window's size: a window passes with any larger mode, the full
 screen does not. Else the whole block goes back to its defaults (quirk 4), and with it, never set again, the aspect factors (`0x5da370` / `0x596150`: 1.0 or more), which only the start computes (`0x4d6ff0` / `0x5130b0`): 0. The picture stays in the
 window's size in the corner. The next text buffer (`0x4df590` / `0x51d480`, with `HighResoText=1`, as shipped) is width x 0 = 0 wide, `CreateTexture` answers D3DERR_INVALIDCALL, a RuntimeError ends the game: "Font buffer generation failed.",
-`cSprite.cpp` (114 in Felghana) at the camp menu, a message window's (`go_wnddialog.cpp`, 204) from the title. With `HighResoText=0` the text is not scaled and the game goes on.
+`cSprite.cpp` (114 in Felghana) at the camp menu, a message window's (`go_wnddialog.cpp`, 204) from the title. With `HighResoText=0` the text is not scaled and the game goes on. In a running dialogue the speaker stays and the text window is gone
+(Felghana, seen live, both programs; which use of the factors hides it was not followed).
 Not wine's doing: the rule is in the game's code, and a texture 0 wide is refused by Direct3D 9 itself. With the mode list of a real Windows PC (20 sizes, 640 x 480 among them; headless runs) a 640 x 480 window switches and plays on, a 1000 x 720 one ends. The settings tool's sizes
 are normally in the list; another monitor or an edited file is what it takes. wine's virtual screen lists one mode: there every other size does it.
 
