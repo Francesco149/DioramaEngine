@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-34): where the next leg starts
+## Handover (2026-12-23, after leg-35): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -83,6 +83,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-32 | leg-31 | East Tower Stairs / Top, **Alice's Ivory Key**; save **No.43** ("Castle - East Wing", S_5011): Lv 33, HP 253, exp 165257 (Lv 34 at 166034), gold 6606, Raval 13 |
 | leg-33 | leg-32 | warp Entrance, `S_5008`, church `S_5200` (Ivory Key placed), `S_5108`, `S_5110` (**Battle Shield**, STR item), `S_5109` (Raval 380), Lv 34; save **No.44** ("Castle - West Wing", S_5111, map 185) |
 | **leg-34** | leg-33 | warp to town, Battle Armor tempered, Battle Shield worn, warp back, **Schultiger beaten**, Holy Cross; save **No.45** ("Castle - West Wing"): Lv 36, HP 270, gold 3531, Raval 93 |
+| **leg-35** | leg-34 | warp Entrance, East Corridors, `S_5004` / `S_5008` / `S_5500`, organ (cross + pipe), `S_5300`..`S_5302`, Lv 37; save **No.46** ("Castle - Dungeon", `S_5303`, map 193): HP 276, gold 4499, Raval 93 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -92,13 +93,39 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-35** = walkthrough leg 13: organ → `S_5300` (Battle Saber) → `S_5303` 💾 "Dungeon". `ld R 44` = No.45 (page 6, row 4;
-`sv R 5` writes No.46). Gear: Broad Sword, Battle Shield, Battle Armor Lv2, Stone Shoes, Terra; DEF 201; Illusion Mirror x2,
-Amulet x3 (items); Holy Cross, Organ Pipe, Silver Pendant in the inventory.
+**Next: leg-36** = Battle Saber, then boss 11 Zirduros. `ld R 45` = No.46 (page 6, row 5; `sv R 6` writes No.47). No.46 is at the
+`S_5303` monument (map 193): exit 0 → 192 (`S_5302`), exit 1 → 196 (`S_5399`, the boss), exit 2 → 197 (clock tower).
+Gear: Broad Sword, Battle Shield, Battle Armor Lv2, Stone Shoes; Adol STR 192 at Lv 37; Illusion Mirror x2, Amulet x3.
 **Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
-Way to the organ: 185 (exit 0) → 183 → 178 → 182 → 202 → 189 (church; walk up to the organ, (0, 39), Z: "Replace the missing
-key?" → Yes. The first Yes (leg-33) took the Ivory Key only: expect one Z per item — lead). Stairs down = exit 0 (map 190),
-closed until all three are in. Rooms: `cross R M HP X Z` (ysf.sh). Filing = `rd file R NAME "note"`, then `rd gate NAME`.
+
+**Zirduros needs the Battle Saber [RD, not filed].** Actor kind 79 (M750), HP 3300 = `f32(ADDR+0xd8)`, STR 218
+(`+0xe4`), DEF 210 (`+0xe8`), element resist `+0xf4`..`+0x100` = 0, -0.2, 0.1, 0.25. Adol's damage (`ydmg_roll`):
+`s^0.66 * (s - 0.98 def + 10 + atk_add) / 22.92`, at least 1. With the Broad Sword (STR 192) that is **1 a hit**; a
+Saber at about STR 220 gives about 37. Guard (`hurt_actor`, kind 79): a hit from within ±114° of its facing
+(`f32(ADDR+0x42c)`) does nothing: stand behind, `cos(atan2(pz - bz, px - bx) - yaw) < -0.6`. Intro: enter from 193,
+walk north to z 5; it takes 34 HP. From behind: sword -12 in ten strings, Ignis -2, Ventus / Terra / charged 0.
+
+**Battle Saber = `S_5300` box001 (37, -56, 4), not taken.** The room has 4 plants (M400) and two ways in looked at:
+- from the lower room (`S_5300`'s own floor, south of it): no. A wall at z -11.175 (x 35..43) stops jumps, glides and
+  charged glides at any height reached (to y -49);
+- through its exit 2 = `S_5301`'s exit 1 at (-4, y 8..18, 20), the walkway `x -8..17, z 19..22` at y 8. From the floor
+  (y 0) a double jump rises 5.6: not enough. Untried (lead): climb `S_5302`'s platforms (z 3..10) to y 12, its exit 1
+  → `S_5301` (78, 12, 20), then glide west over the y 10 platforms (z 20) to the column (x 14..17) or the walkway.
+
+**Organ [RD leg-35].** `S_5200` = map 189, three examine points on the upper floor (y 4), each one Z and Yes: cross at
+(-2.4, 38.7), pipe at (3.4, 39); the organ seat itself (0, 39) says nothing. The stairs are behind the panel under the
+platform: exit 0 is taken by walking from (3, 29) on the ground floor to (3, 33), then `R*60`. Up: waypoints (-10, 20),
+(-13.5, 24), (-11, 33), (-8, 38); down: `rd search --goal "py < 1.2"` (`rd walk` refuses the ledges).
+
+**Way there from a save [RD leg-35].** Wing → Valestein Entrance (map 40) → `rd walk` (-1, 70) → 160 → 161 → 162 → 163
+(`cross`, no damage) → 164 (`wps` over `rd go R exit 1 --plan`, 16 HP) → 168 (`S_5008`) → 202 (`S_5500`) → 189. From
+`S_5111`, `S_5109` eastward to west is a poor way (the floors drop under a search).
+
+**Dungeon [RD leg-35].** 190 `S_5300`: a stair shaft, out by exit 1 (bottom) to 191; M490 (493 HP) ~1000 EXP, M410
+~355, M390 0; `kl` kills them without damage. 191 `S_5301`: exit 2 of 191 (80..84, y 0, 20) → 192 (0, 0, 0); exit 3
+(y -12) → 192's floor -12. 192 `S_5302`: from its (0, 0, 0) the floor steps down east to exit 3 → 193; from the east
+floor there is no way back up to (0, 0), only west along y -12 (exit 2) into 191's bottom. M400 372 HP, M410, M490.
+`rd go` walks into them until dead: use `wps` over `--plan`'s points (they are x,z,y) with a small LOSS.
 
 **West wing [RD leg-33, 34].**
 - `S_5109` (183, dark, without the Nightfire Gem): fake floors are `fallyuka_*` GoMesh that drop when stepped on; `rd map`
