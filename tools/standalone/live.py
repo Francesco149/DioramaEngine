@@ -113,7 +113,7 @@ def log(a):
 
 
 def stop(a):
-    remote(a, 'systemctl stop $U de-live-pulse de-live-x 2>/dev/null; sleep 1; systemctl list-units "de-live*" --no-legend')
+    remote(a, 'for u in $U de-live-pulse de-live-x; do systemctl stop $u 2>/dev/null; done; sleep 1; systemctl list-units "de-live*" --no-legend')
 
 
 def clean(a):
