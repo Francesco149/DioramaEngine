@@ -33,7 +33,7 @@ rebuilt by replaying it.
 Every command runs detached and no call blocks longer than $RD_CALL_BUDGET (default 110 s: an agent's prompt cache
 lives ~5 min): past it rd prints `PENDING … rd wait JOB` and exits 75; the command keeps going (tools/job.py).
 
-Hosts (RD_HOST, fixed per run at `rd new`): win (default; ssh $RHOST_WIN, default win-wifi; sessions WMI-started in
+Hosts (RD_HOST, fixed per run at `rd new`): win (default without RHOST_TARGET=farm; ssh $RHOST_WIN, default win-wifi; sessions WMI-started in
 session 0) | wine (local, exploration only: wine's D3DX / glyphs differ from Windows). Method and the full reference:
 tools/drive/README.md; the one-page card for a driving agent: tools/drive/DRIVER.md.
 """
@@ -105,7 +105,7 @@ EXE = os.path.join(ROOT, "build", "rhost-ysf" if ED == "ysf" else "rhost", "rhos
 SCEN_SAVES = os.path.join(RH.SCEN, "_saves")
 WIN_SESS = f"{RH.WROOT}\\runs\\drive"
 WIN_GAME = f"{RH.WROOT}\\game\\{ED}"
-RD_HOST = os.environ.get("RD_HOST", "farm" if ED == "ysf" else "win")
+RD_HOST = os.environ.get("RD_HOST", "farm" if ED == "ysf" or os.environ.get("RHOST_TARGET") == "farm" else "win")
 HOSTS = ("win", "wine", "farm")
 FARM_MAX_SESSIONS = int(os.environ.get("RD_FARM_MAX_SESSIONS", "6"))
 FARM_SESS_GB = int(os.environ.get("RD_FARM_SESS_GB", "5"))   # one session's memory cap (a 32-bit process: savestates included)
