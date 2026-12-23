@@ -59,3 +59,18 @@ no	game	kind	seen	verified	how	plain
 58	vi	combat	rare	2026-12-23	read	If an attack brings two ailments at once and you already have one of them, the new one gets no glow and no sound.
 59	both	ai	rare	2026-12-23	read	The game rolls dice for the point where a patrolling character starts, then ignores the result and takes the first point every time.
 60	both	graphics	no	2026-12-23	read	When one model animation leads straight into the next, the blend still uses the speed of the old one.
+61	both	graphics	no	2026-12-23	read	The Lightning magic looks for its targets around a point a little to the side of where it should. It only matters for an enemy at the very edge of its reach.
+62	both	memory	no	2026-12-23	read	A few small helpers behind the event scripts are careless. One of them forgets to give back some memory if a map has more exits than the game has room for.
+63	both	scripts	no	2026-12-23	read	Some helpers behind the event scripts contain slips, such as portrait numbers below zero for speakers who have no portrait. None of it can be seen.
+64	vi	effects	rare	2026-12-23	read	When one kind of homing shot reaches Adol, every enemy of two certain kinds on the map is treated as the one that hit him, and each gets its own hit effect.
+65	vi	memory	no	2026-12-23	read	When a new game or a time attack starts, the game notes down where Adol enters. Part of that note is leftover memory, which even ends up in the save file, where nothing uses it.
+66	vi	menus	rare	2026-12-23	read	On the online time attack ranking, going past the last page can show an empty page if the number of entries is an exact multiple of 15.
+67	vi	menus	no	2026-12-23	read	If the online ranking cannot be loaded, the word Cancel is drawn twice in the same place.
+68	vi	menus	no	2026-12-23	read	The shops have a finished window for choosing how many of an item to buy, but nothing ever opens it. You always buy one at a time.
+69	vi	math	no	2026-12-23	read	When certain particles look for a wall or a floor, the game measures the distance to the later objects of the map from a wrong starting point and may skip one.
+70	vi	combat	rare	2026-12-23	read	One kind of enemy shot is pulled towards Adol while he attacks. How strongly depends on the shot's own height above zero, not on its height compared with Adol.
+71	both	graphics	no	2026-12-23	read	If an object's position turns into an impossible number, its lighting is computed from leftover memory. Such an object is invisible anyway.
+72	both	menus	rare	2026-12-23	read	While a menu or display element fades from one colour to another, its blue part is replaced by a copy of the red. The final colour is right again.
+73	both	saves	no	2026-12-23	read	Loading a save also copies some leftover memory along with the place where you continue. It can travel into your next save, where nothing uses it.
+74	both	startup	no	2026-12-23	read	At the start the game examines the processor in detail, partly in the wrong places, and then never uses what it found.
+75	vi	graphics	no	2026-12-23	read	In the fight against Lanaluna part of every picture is drawn twice: once for a see-through effect and once for the screen. The boss's own drawing step ends the first pass.

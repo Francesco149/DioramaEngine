@@ -792,10 +792,14 @@ Checked 2026-12-23: read (both loop branches, the rate taken once). Felghana: th
 
 GoXx sub 11's set-up `FUN_004b0680` (`src/glocus.c`, from the asm 2026-10-17): its targeting point is pos + 2·(cos h, 0,
 cos h) — `fcos` twice, so z uses the cosine; boss 4's parts are tested through .rdata 0x534d3c {0, 1, 13} but measured and
-recorded as slots 0, 1, 2 (slot 13 live with slot 2 empty reads a NULL object); each chain pass stops at the first record
-within reach and leaves the later ones' distances from the previous step, and very far candidates (100·d² ≥ 2³¹ → INT_MIN)
-count as within reach. GoLocusSword's update `FUN_0048dfd0` returns at once when the GoXx pool fills during its drifting
+recorded as slots 0, 1, 2 (slot 13 live with slot 2 empty reads a NULL object); that point only
+decides who is on the list (actors with +0x3AC set: 100·d² < 0x3840, 12 units; the bosses' parts whatever their distance); the
+chain itself measures from where it stands. Each chain pass stops at the first record it already stands on (100·d² = 0 as an
+integer), rules it out (INT_MAX) and leaves the later ones' distances from the previous step. A candidate so far that 100·d² ≥
+2³¹ becomes INT_MIN: on the list, and taken for one it stands on. GoLocusSword's update `FUN_0048dfd0` returns at once when the GoXx pool fills during its drifting
 sparks: the trail isn't drawn that frame and its point isn't updated.
+
+Checked 2026-12-23: read; corrected: what the shifted point and "within reach" mean. Felghana has the aim (`0x4f4ee0`, `fcos` twice through `0x4a73b0`; one candidate, the player) and the sword's early return (`0x4b2e40`).
 
 ## 62. The interpreter's helpers (half B): missing NULL checks, a level-0 loop of 2³²−1, a leaked record
 
@@ -804,6 +808,8 @@ actor / window without a NULL check; boss 3's motion-done test reuses boss 2's c
 wipes its own animation controller's identity matrix; the exits' load 0x4402c0 leaks its record copy when the entry table is
 full; setting level 0 (0x42f310) loops 2³²−1 times; 0x495cb0 sets reach to max(reach, speed); the HP achievement 0x4c01c0
 reuses 0x57a020 (the stats update's level-up HP) as a flag.
+
+Checked 2026-12-23: read (each function named). Felghana has the leak (`0x424050`, the same code).
 
 ## 63. The interpreter's helpers (half A): a negative face, one fog zone's flag for all, a table read past its end
 
@@ -816,9 +822,11 @@ camera regions taken 0x439200 writes the new one at index −1; 0x443e10 compute
 0x446d90 passes the integer 1 as a float argument (read as a byte flag); 0x494c50 compares the script id, not the kind,
 against 13; the .sbe loader 0x43f980 loads its file and discards it unread.
 
+Checked 2026-12-23: read; data: none of the 26 `.sfo` files with several zones mixes the flag, so that slip shows nowhere.
+
 ## 64. GoXx subs (part 1): a wrapping wait, a blame for everyone, matrices over GoBase's fields
 
-GoXx's sub updates (`src/gxx2.c`, from the asm 2026-10-17; none runs in the corpus): sub 2 (homing) counts its wait byte
+GoXx's sub updates (`src/gxx2.c`, from the asm 2026-10-17): sub 2 (homing) counts its wait byte
 +0x190 — never set — down every whole step it doesn't home (wrapping), walks back over its trail ring n times discarding
 the result, and on reaching the player attributes the hit to every kind-72 / 57 actor (one effect each); sub 10 stores the
 drop as vy, then −0.75, then 0 (the clamp dead); subs 9 and 7 write their D3D matrix over GoBase fields (9 at +0x20: its
@@ -826,10 +834,13 @@ translation lands on pos and +0x5C becomes 1.0; 7 at +0x60: onto vel); sub 27 ca
 displacement; sub 28's mist spawns between the camera and its look-at point, and +0x180 is written but never read; sub 9
 takes the draw sequence number only when its record allocates, sub 7 before allocating.
 
+Checked 2026-12-23: read; the wait byte +0x190 is not written by sub 2's set-up `0x4a89f0` either.
+
 ## 65. A map start's entrance record is mostly stack garbage
 
-`FUN_00498940` (thiscall on a title / demo window; callers: new game `0x499cb0`, load `0x4989e0`, the demo `0x49a050`,
-`0x498da0` / `0x499200` / `0x499250`; the time attack's start through `0x4989e0`) writes only `+0xC` (yaw 0.0), `+0x10`
+`FUN_00498940` (thiscall on a title / demo window, its end; callers: the title's step `0x499cb0`, a movie's set-up `0x498da0` and
+step `0x499a80`, the two time-attack modes `0x499200` / `0x499250`, and `0x4989e0`, called by the time attack's overlay `0x4a0ad0` alone; a
+save's load is #73) writes only `+0xC` (yaw 0.0), `+0x10`
 (0) and the byte `+0x14` (mode "" ) of its 100-byte local, then copies all 100 bytes to the entrance record `0x5796a0`.
 The map change copies the record into the visit block `0x5798cc` (spawn xyz, yaw, arg, mode[0x50]) and the checkpoint
 `0x578cb8` enciphers that: stack garbage (pointers, `0x400`, stack addresses — `0x58ff…` from retail's stack, `0x587e…` when
@@ -837,6 +848,8 @@ port code ran at that depth) sits in spawn z and the mode string's tail. Measure
 frame and RNG equal; at f830 the visit's tail differs, at the end only ten dwords of the checkpoint's cipher text
 (`0x578d70..`). rhost zeroes
 the local after `push esi` (`0x49894f`; uninit-fix).
+
+Checked 2026-12-23: read (the function, the callers: corrected); the measured values not measured again.
 
 ## 66. The time attack's leaderboard pages past its end; the stage advance's records
 
@@ -848,6 +861,8 @@ single boss's run (`0x578c12` non-zero) records its stage (`0x49eef0`) then ends
 music out over 3000 ms, the title's map, a zeroed entrance record) without the time resets `0x436480` does, then writes the
 records' file; `0x49eef0` is entered with the caller's ECX as its scratch slot (`push ecx`).
 
+Checked 2026-12-23: read.
+
 ## 67. The time attack's overlay: Cancel drawn twice, two difficulty sources, a 64-bit divide for milliseconds
 
 The title's time-attack overlay `0x49f300` (`src/rtitle.c` title_extra, from the asm 2026-11-19): with Steam, a leaderboard
@@ -858,7 +873,10 @@ title's pick `0x578c0f`, while the records it writes (`0x49eef0` / `0x49efa0`) i
 `_aulldiv` (`0x4fa530`), truncated to 32 bits. The records' time format `0x49ee00` drops the hours field under an hour
 (`mm:ss:mmm`), unlike `fmt_time` `0x4459a0` (`h:mm:ss:mmm` always). The overlay's gradient quad is its own function-static
 copy (`0x5b8e90`, guard `0x5b8f00`) of the ranking's (`0x5b8f08`). The mode picker `0x499bb0` returns `0x49a7b0`'s AL (its
-upper bits whatever EAX held), read by none of its five callers (three are tail jumps from the difficulty picks).
+upper bits whatever EAX held), read by neither of its two callers that go on (`0x4995d8`, `0x499e95`; four more are tail
+jumps from the difficulty picks).
+
+Checked 2026-12-23: read; corrected: six callers. The "Unknown error." state draws Cancel twice too. Felghana's overlay (`0x4e0b80`) not compared.
 
 ## 68. The shop's quantity box is never asked for
 
@@ -868,6 +886,8 @@ quantity mode (5: the count with "(1-N)" and price × count) beside its Yes/No m
 functions (`0x49d0a0` `0x422190` `0x420520` `0x422ad0` `0x423560` `0x4212c0`; decompile and raw asm) and in play (rd
 leg-03, 2026-11-19: Croix's stall, every buy a Yes/No). The count path and the box's `+0x160` channel are dead in this
 build; the port keeps them (retail parity) unverifiable by any scenario.
+
+Checked 2026-12-23: read: no instruction from `0x420000` to `0x424500` or in `0x49d0a0` .. `0x49e000` loads a 5 to store; `0x4226e9` is the only 6.
 
 ## 69. col_c's sweep keeps the last mesh's space; a rider's state hides its shadow before dying
 
@@ -880,9 +900,11 @@ but for one instruction: a dying actor first sets flags16c bit 0 (no shadow) —
 0.1 along the heading through doubles stored and reloaded (`fstp qword`), and bounces off col_c three times at most (the
 counter `+0x718` past 2), × 0.3 per bounce.
 
+Checked 2026-12-23: read (both sweeps side by side; state 27 against state 0x460160's update, one instruction apart).
+
 ## 70. The projectile: a pull toward the player's own height, a burst's axes drawn out of order
 
-GoXx sub 17's update `0x4b2150` (`src/gxx17.c`, read from the asm 2026-11-19; only b 5 and 6 run in the corpus): b 10's pull
+GoXx sub 17's update `0x4b2150` (`src/gxx17.c`, read from the asm 2026-11-19): b 10's pull
 toward an attacking player measures its offset as (x − player x, its own y, z − player z) — the y never subtracts the
 player's, so the pull's strength depends on the projectile's height; b 2 computes the player's offset and discards it; b 21
 reads the player's y into its offset and overwrites it with 0 − its own; b 18's distance adds a constant 0 × 0; b 16's
@@ -890,6 +912,8 @@ burst draws its sixteen directions x, z, then y; b 6's stop stores the dispatche
 bombs (b 7 / 8) hatch their actor facing the player by atan2(dx, dz) in degrees (the actors' heading), the rest of the update
 turning by atan2(z, x) in radians; b 15 / 22 test the class by the vtable's slot 0 (`0x426bf0`, +0x10) before b 22 tints
 its owner.
+
+Checked 2026-12-23: read (b 2, 6, 7, 8, 10, 16, 18, 21; b 15 / 22 the virtual call only).
 
 ## 71. A NaN world's lights come from stack garbage
 
@@ -902,6 +926,8 @@ all-NaN world — identical in retail and port, so the state hash agrees — who
 `ffffffff` from the port's hook stack. The draw is invisible (NaN positions); only the D3D stream sees it. rhost's
 uninit-fix zeroes the local after the prologue in every run (`0x4da029`); the port zeroes its `inv`.
 
+Checked 2026-12-23: read; Felghana the same (`0x51a970`). What D3DX leaves unwritten was measured 2026-11-20, not again.
+
 ## 72. The screen channels' colour fade writes A R G R and measures by a fourth root
 
 `FUN_00424ee0` (the channel step, every menu / HUD / shop channel each frame) fades the diffuse toward +0x30 and the
@@ -912,6 +938,8 @@ distance). The diffuse's distance goes through the table root (`0x535f68`): it c
 by `speed / s^¼` (the inverse root of the root); the specular's uses `s` itself (`s > speed²`, `speed / √s`). A fade's
 last step lands exactly on the target (target written whole), so a fade that ends shows the right blue; mid-fade frames
 carry red in the blue byte. Port: `src/rsprite.c` `rs_channel_step` / `fade_toward`.
+
+Checked 2026-12-23: read; Felghana the same (`0x40b4c0`).
 
 ## 73. A save's load builds its entrance record from stack garbage
 
@@ -924,6 +952,8 @@ uninit-fix zeroes +0x19..+0x63 just before the copy (`0x43ce42`) in every run; t
 rhost note (2026-11-24): the uninit-fix stubs live on the fixed stub page, allocated in order with the hooks' stubs after
 them — and retail keeps some of those addresses (the CRT caches EncodePointer's thunk per thread), so a new stub on the
 shared cursor moved every pure state hash. Sites added after a corpus is blessed take the page's own area (`.own`).
+
+Checked 2026-12-23: read; Felghana the same (`0x4213e0`, 0x5c3fa0).
 
 ## 74. The CPU detection reads the wrong leaves and keeps nothing it reads
 
@@ -938,6 +968,8 @@ leaf number, not on the max extended leaf; on the reference Ryzen 0x80000006's E
 calls through; D3DX and the CRT detect for themselves. Port: `src/gcpu.c` (hybrid 2026-11-28: 20/20 = pure under rhost's
 pinned CPUID).
 
+Checked 2026-12-23: read; Felghana the same in the leaf 0x80000000 part (`0x5270e0`).
+
 ## 75. The resolve pass draws the frame's layers 0..11 twice, and the toad's draw is what stops it
 
 When the scene's resolve flag `0x5e634c` is set (`rs_scene_reset` 0x4d9110 copies it from `0x5e62a8` each scene), the flush
@@ -951,6 +983,8 @@ sorted before its record is drawn into the resolve target first, then the whole 
 it (the actors' HP gauges `0x452b00`, …) runs twice a frame. Without the toad's record a set flag would re-draw all twelve
 layers. The pass keeps the quads' vertex upload through `0x428720` (byte-identical to `0x42c970`), unlike the flush's
 lock-and-copy. Port: `src/rflush.c` (`rs_resolve`, `rs_resolve_flush`); leg-12a hybrid = pure on the D3D stream.
+
+Checked 2026-12-23: read; `0x47e2e0` is the only code besides the scene reset and the flush that touches the flag. No other map was looked for that sets it.
 
 ## 76. Lanaluna's drop "shuffle" only swaps with the first slot; its dying shadow slides along z
 
