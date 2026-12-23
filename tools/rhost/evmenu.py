@@ -5,7 +5,7 @@ A new game with the menu's switch held (Felghana flag 108 = 0x5c5640, Ys VI flag
 scene's own questions too: the rows are the funcid-85 calls of the menu map's scripts), then Z at a fixed beat with a short walk now and then.
 
   evmenu.py [--ed ysf|dx9] list
-  evmenu.py [--ed ..] gen  [--only RE] [--after N] [--poke F[-L/S]:VA=V]..   tests/scenarios[-ysf]/tmp-ev-<row>/trace.jsonl (never commit them; `rm`)
+  evmenu.py [--ed ..] gen  [--only RE] [--after N] [--poke F[-L/S]:VA=V].. [--pause F-L --hold F:DIK:N.. --post F:NAME]   tests/scenarios[-ysf]/tmp-ev-<row>/trace.jsonl (never commit them; `rm`)
   evmenu.py [--ed ..] run  [--only RE] [-j N] [--modes pure,hybrid,standalone] [--extra ARGS] [--tsv FILE] [--coverage FILE]
   evmenu.py [--ed ..] rm
 RE matches the row's key "04-02 Main4 > Speaking with Berhardt". `run` needs a farm build (farm.py build); results → --tsv (appended).
@@ -71,7 +71,7 @@ def scen_name(ed, idx):
     return f"tmp-ev-{'f' if ed == 'ysf' else 'v'}-" + "-".join(f"{n:02d}" for n in idx)
 
 
-def trace(ed, idx, after, pokes=()):
+def trace(ed, idx, after, pokes=(), pause=None, holds=(), posts=()):
     E = ED[ed]
     ev = [(0, {"frame": 0, "keys": []})]
 
@@ -94,9 +94,12 @@ def trace(ed, idx, after, pokes=()):
         f += 6
     picked, end = f, f + after
     f, walks = f + 90, 0
+    p0, p1 = map(int, pause.split("-")) if pause else (end, end)
     next_walk = picked + 900
     while f < end:
-        if f >= next_walk:
+        if p0 <= f < p1:
+            f, next_walk = p1, p1 + 900
+        elif f >= next_walk:
             d = (UP, RIGHT, DOWN, LEFT)[walks % 4]
             tap(f, d, 90)
             f += 120
@@ -111,6 +114,13 @@ def trace(ed, idx, after, pokes=()):
         last, _, step = rest.partition("/")
         for g in range(int(first), int(last or first) + 1, int(step or 1)):
             ev.append((g, {"frame": g, "poke": what}))
+    for h in holds:                       # FRAME:DIK:FRAMES, a key held: the walk a scene waits for (in --pause)
+        g, k, n = map(int, h.split(":"))
+        tap(g, k, n)
+    ev.append((end, {"frame": end, "keys": []}))
+    for p in posts:                       # FRAME:NAME (SCENARIOS.md "post": close = the player closes the window, the ini is written)
+        g, name = p.split(":")
+        ev.append((int(g), {"frame": int(g), "post": name}))
     ev.sort(key=lambda x: x[0])
     head = ['{"meta": {"edition": "%s"}}' % ed, f"# tools/rhost/evmenu.py: the developers' event menu, row {'-'.join(map(str, idx))} (picked by f{picked})"]
     return "\n".join(head + [json.dumps(e) for _, e in ev]) + "\n", picked
@@ -126,7 +136,7 @@ def gen(a):
         d = os.path.join(ROOT, ED[a.ed]["scen"], scen_name(a.ed, idx))
         os.makedirs(d, exist_ok=True)
         after = a.after or (45000 if re.search(LONG[a.ed], key) else 9000)
-        open(os.path.join(d, "trace.jsonl"), "w").write(trace(a.ed, idx, after, a.poke or ())[0])
+        open(os.path.join(d, "trace.jsonl"), "w").write(trace(a.ed, idx, after, a.poke or (), a.pause, a.hold or (), a.post or ())[0])
     return sel
 
 
@@ -151,7 +161,7 @@ def run(a):
     for mode in a.modes.split(","):
         cmd = [sys.executable, os.path.join(ROOT, "tools", "farm", "farm.py"), "scen", rx, "--ed", a.ed, "-j", str(a.j), "--extra=" + extra]
         cmd += ["--" + mode] if mode != "pure" else []
-        cmd += ["--coverage", a.coverage + "." + mode] if a.coverage else []
+        cmd += ["--coverage", a.coverage] if a.coverage else []      # the VAs to watch; each run's coverage.txt lands in its batch
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for l in p.stdout.splitlines():
             m = re.match(rf"\[{mode}: (.*)\]$", l)
@@ -192,6 +202,9 @@ def main():
     ap.add_argument("-j", type=int, default=3)
     ap.add_argument("--modes", default="pure,hybrid,standalone")
     ap.add_argument("--extra")
+    ap.add_argument("--post", action="append", help="FRAME:NAME, a window message (close, alt-enter, ..)")
+    ap.add_argument("--pause", help="FIRST-LAST: no generated presses or walks in these frames")
+    ap.add_argument("--hold", action="append", help="FRAME:DIK:FRAMES, a key held")
     ap.add_argument("--poke", action="append", help="FRAME[-LAST/STEP]:VA=VALUE, a state the play did not make (a boss at 0 HP)")
     ap.add_argument("--tsv")
     ap.add_argument("--coverage")

@@ -246,3 +246,6 @@ f	screenshot	screen	Print Screen, twice.
 f	leg-36	story	Adol climbs the dungeon, glides to the Battle Saber in the stair shaft and saves again.	
 f	leg-37	story	Zirduros is cut down from behind, Elena gets her pendant and Andre hands over the Clock Tower Key.	Zirduros
 f	leg-38	story	Adol climbs the Clock Tower by its cogs, weights and torches, takes the four statues and saves at the Keep.	
+f	epilogue	modes	The end of the game, reached through the developers' menu: the harbour, the credits, the thank-you picture, the title, the window closed.	
+f	epilogue-cleared	modes	The start after the end, with the files it left: Time Attack's lists, Inferno unlocked and picked, the opening again.	
+f	last-boss	modes	After the last fight (the boss's health set to zero in memory): the platform, the island's destruction, Redmont again.	
