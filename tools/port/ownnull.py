@@ -34,7 +34,7 @@ def main():
     cs = perturb.blocks.capstone
     md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
     dx9 = "--dx9" in sys.argv                                          # Ys VI: no registry in JSON: every function counts, binds are code (rh_hooks.c) or tables
-    P = K.Port(md, next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--exe=")), os.path.join(ROOT, "build", "rhost", "rhost.exe") if dx9 else None))
+    P = K.Port(md, exe=next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--exe=")), os.path.join(ROOT, "build", "rhost", "rhost.exe") if dx9 else None))
     md.detail = True
     data = [(a, a + n) for s, a, n, _, _ in P.pe.sec if s in (b".data", b".bss")]
     inside = lambda v: any(p <= v < q for p, q in data)

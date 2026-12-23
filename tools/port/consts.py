@@ -63,15 +63,15 @@ def floats(b):
 
 
 class Port:
-    def __init__(self, md, ed="ysf"):
-        exe = os.path.join(ROOT, "build", "rhost-ysf" if ed == "ysf" else "rhost", "rhost.exe")
+    def __init__(self, md, ed="ysf", exe=None):
+        self.exe = exe = exe or os.path.join(ROOT, "build", "rhost-ysf" if ed == "ysf" else "rhost", "rhost.exe")
         self.pe, self.md, self.memo = Pe(exe), md, {}
         nm = subprocess.run(["i686-w64-mingw32-nm", "-n", exe], capture_output=True, text=True, check=True).stdout
         rows = [l.split() for l in nm.splitlines() if len(l.split()) == 3]
         self.sym = sorted({int(a, 16): n for a, _, n in rows if n[0] != "."}.items())
         self.va, self.name = [a for a, _ in self.sym], {}
         for a, n in self.sym:
-            self.name.setdefault(n[1:] if n[0] == "_" else n, a)
+            self.name.setdefault(re.sub(r"@\d+$", "", n[1:] if n[0] == "_" else n), a)   # (a stdcall callback: _wndproc@16)
 
     def span(self, a):
         i = bisect.bisect_right(self.va, a)

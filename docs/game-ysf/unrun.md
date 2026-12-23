@@ -89,8 +89,15 @@ compared equal in altered calls whose batch is still on disk; 251,206 left. *lef
 | wndproc | 3 | 2683 | 2063 | 2063 | 1 |
 | shop | 25 | 19987 | 5064 | 2003 | 0 |
 
+**The nets over the whole port (2026-12-23 evening, 1,814 functions, 53 plays):** 369,491 bytes never entered, 224,153 left after the altered calls on disk (before: 274,984 of the same 369,491). Functions a play calls: 1,317; with
+altered calls compared (batches on disk) 1,283 (before: 770). Left, most first: xx1 18.6 KB, xx2 16.1, boss7 15.3, boss5 11.5, enemy6 8.7, script 7.6, enemy7 7.6, boss3 7.5, boss4 6.7, title 6.5 (Steam's boards), enemy4 6.2.
+Errors they found: the homing shot's hit (0x4e61f0: a NULL constant, a crash), the seventh boss's hands under a script's command (0x4ab4c0), the key handler (0x40928c, found by a play at the same time), a script file with no entries (0x4b6442).
+Read again too, no error: `ysh_qty_step`, `ysh_cmd_step`, `sh_qty`, `ym_flags_step`, `yscript_start` (its 31 names compared by a script), `ysky_setup`, `ytextsub_load`, `ykey_down`, `title_extra` with its board page, the wakes' / climb's / ribbon's / mirror's /
+glob's / ripples' / wade's / blow's / line's set-ups and updates. `rs_select`: its never-entered blocks equal Ys VI's twin (`twindiff.py`), `mdl_dds_texture` too but for its returns.
+Still only read: `mdl_dds_texture`, the ribbon, wakes (retail faults: no map s_05\s_0551), climb; the start-up, `reg_dword`, the cpu, a joystick, the platform's DLL paths.
+
 **Read again from the disassembly** (~26 KB): `yscript_run` (every never-run funcid and opcode), `yxx_proj_setup`, sub 9 / 22 / 23 / 24's set-ups, `actor_init`, `ypl_status_add`, `ypl_auras`, `ym_book_fill`,
 GoBoss8's set-up and update, `yen_ai81`, `yen_rise_after`, `ysky_layers`, `yboss_cmd` (its last two arms), `mot_cut` (motions 16, 17). Errors: sub 9's two textures (Ys VI's indices), `actor_init`'s kinds 71 .. 73 (a jump
 past the difficulty's test); a third by altered calls: `ypl_magic_kind` (items 0x4b .. 0x4d). `mot_step`, `mot_frames`: against Ys VI's twin only (`twindiff.py`).
-**Not read again**: `rs_select`, `title_extra`, `wndzzz_update`'s board rows, `ytextsub_load`, `mdl_dds_texture`, `ykey_down`, `ysky_setup`, `yscript_start`, `ysh_qty_step`, `ysh_cmd_step`, `ym_flags_step`, the start-up.
-Open: `ymesh_setup` 0x4b3e40, one altered call of leg-26 (a material's flag byte 0xa0 > 3): six dwords of a heap block differ; not attributed.
+**Not read again**: `wndzzz_update`'s board rows, the start-up.
+Open: `ymesh_setup` 0x4b3e40, one altered call of leg-26 (material 0's flag byte 0xa0 > 3, 0x20a218e0): six dwords differ, 0x134 .. 0x26c behind it (0 in retail, leftovers in the port); the same every time (6 states, 1,439 compared, no other); not attributed.
