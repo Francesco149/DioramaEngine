@@ -442,14 +442,14 @@ void ytitle_start(gwnddemo *w)
     if (f) K.fclose(f);
     if (rs_aspect_x(0) != 1.0) {
         yspr_load(0);
-        const uint32_t tex = rs_aspect_x(0) < 1.21 ? 0x27 : 0x26;
+        const uint32_t tex = rs_aspect_x(0) < 1.21 ? 0x39 : 0x38;   /* 0x5bdd7c, 0x5bdd78 */
         const float h = fild_u32(g_rd->pp.BackBufferHeight);
         rs_channel_rect(&w->side_l, 0.0f, 0.0f, yf32(rs_fit_x(0.0, 2, 0)), h, 573, 0);
-        side_look(&w->side_l, 0.0f, tex == 0x27 ? 0.1015625f : 0.16796875f, tex);
+        side_look(&w->side_l, 0.0f, tex == 0x39 ? 0.1015625f : 0.16796875f, tex);
         const double a = rs_fit_x(640.0, 3, 0);
         const float rw = yf32((long double)a - rs_fit_x(640.0, 2, 0)), rx = yf32(rs_fit_x(640.0, 2, 0));
         rs_channel_rect(&w->side_r, rx, 0.0f, rw, h, 573, 0);
-        side_look(&w->side_r, tex == 0x27 ? 0.8984375f : 0.83203125f, 1.0f, tex);
+        side_look(&w->side_r, tex == 0x39 ? 0.8984375f : 0.83203125f, 1.0f, tex);
     }
     K.pics_free();
     mem_trim();

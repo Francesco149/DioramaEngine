@@ -270,6 +270,8 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - A dialog line's or a draw record's callback: bind retail's address (`g_ysky.cb_*`), never the C function.
 - `rh_movie_lock` flags *every* texture locked while it is raised: only around `mv_open` / `mv_upload` (`g_ysky.movie_lock`, set by `skybox.json`'s `init`). Raised by a row around a whole
   update or map load: shadow clean, D3D hash different in all 25 hybrids.
+- **All 25 scenarios run at 640 x 480**: every branch behind `rs_aspect_x(0) != 1.0` is unseen, also with the hybrid SAME on all. Twenty seconds: a `tmp-` scenario = `quit-title`'s trace + a line
+  `{"ini": {"renderer": {"BackBufferWidth": "1280", "BackBufferHeight": "720"}}}` (800: the narrow strips). It found the title's side sprites at Ys VI's indices (0x26 / 0x27; Felghana 0x38 / 0x39).
 
 ## 8. Not yours
 
