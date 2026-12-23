@@ -1,0 +1,73 @@
+# the Wing of Alma by mouse: the item, Yes, regions hovered and opened, a destination taken (leg-18's end, 640x480)
+{"savefile": "@scenario:leg-18"}
+{"ini": {"renderer": {"BackBufferWidth": 640, "BackBufferHeight": 480}}}
+{"save_patch": {"ys6_35.nacci": {"item57": 1, "level": 60}}}
+{"frame": 1, "keys": []}
+{"frame": 468, "keys": [44]}
+{"frame": 469, "keys": []}
+{"frame": 480, "keys": [44]}
+{"frame": 481, "keys": []}
+{"frame": 496, "keys": [205]}
+{"frame": 497, "keys": []}
+{"frame": 504, "keys": [205]}
+{"frame": 505, "keys": []}
+{"frame": 512, "keys": [205]}
+{"frame": 513, "keys": []}
+{"frame": 520, "keys": [205]}
+{"frame": 521, "keys": []}
+{"frame": 528, "keys": [208]}
+{"frame": 529, "keys": []}
+{"frame": 536, "keys": [208]}
+{"frame": 537, "keys": []}
+{"frame": 544, "keys": [208]}
+{"frame": 545, "keys": []}
+{"frame": 552, "keys": [44]}
+{"frame": 553, "keys": []}
+{"frame": 564, "keys": [44]}
+{"frame": 565, "keys": []}
+{"frame": 950, "keys": [1]}
+{"frame": 952, "keys": []}
+{"frame": 1100, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 1140, "mouse": {"x": 56, "y": 126, "buttons": []}}
+{"frame": 1152, "mouse": {"x": 56, "y": 126, "buttons": [0]}}
+{"frame": 1158, "mouse": {"x": 56, "y": 126, "buttons": []}}
+{"frame": 1218, "mouse": {"x": 303, "y": 123, "buttons": []}}
+{"frame": 1230, "mouse": {"x": 303, "y": 123, "buttons": [0]}}
+{"frame": 1236, "mouse": {"x": 303, "y": 123, "buttons": []}}
+{"frame": 1296, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 1308, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 1314, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 1434, "mouse": {"x": 282, "y": 99, "buttons": []}}
+{"frame": 1448, "mouse": {"x": 379, "y": 175, "buttons": []}}
+{"frame": 1462, "mouse": {"x": 207, "y": 273, "buttons": []}}
+{"frame": 1476, "mouse": {"x": 341, "y": 309, "buttons": []}}
+{"frame": 1490, "mouse": {"x": 327, "y": 359, "buttons": []}}
+{"frame": 1504, "mouse": {"x": 263, "y": 334, "buttons": []}}
+{"frame": 1518, "mouse": {"x": 101, "y": 63, "buttons": []}}
+{"frame": 1532, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1544, "mouse": {"x": 431, "y": 232, "buttons": [0]}}
+{"frame": 1550, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1610, "mouse": {"x": 431, "y": 232, "buttons": [], "wheel": 1}}
+{"frame": 1620, "mouse": {"x": 431, "y": 232, "buttons": [], "wheel": -1}}
+{"frame": 1630, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1642, "mouse": {"x": 431, "y": 232, "buttons": [1]}}
+{"frame": 1648, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1698, "mouse": {"x": 263, "y": 334, "buttons": []}}
+{"frame": 1710, "mouse": {"x": 263, "y": 334, "buttons": [0]}}
+{"frame": 1716, "mouse": {"x": 263, "y": 334, "buttons": []}}
+{"frame": 1776, "mouse": {"x": 263, "y": 334, "buttons": [], "wheel": 1}}
+{"frame": 1786, "mouse": {"x": 263, "y": 334, "buttons": [], "wheel": -1}}
+{"frame": 1796, "mouse": {"x": 263, "y": 334, "buttons": []}}
+{"frame": 1808, "mouse": {"x": 263, "y": 334, "buttons": [1]}}
+{"frame": 1814, "mouse": {"x": 263, "y": 334, "buttons": []}}
+{"frame": 1864, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1876, "mouse": {"x": 431, "y": 232, "buttons": [0]}}
+{"frame": 1882, "mouse": {"x": 431, "y": 232, "buttons": []}}
+{"frame": 1942, "mouse": {"x": 431, "y": 249, "buttons": []}}
+{"frame": 1956, "mouse": {"x": 431, "y": 262, "buttons": []}}
+{"frame": 1970, "mouse": {"x": 431, "y": 249, "buttons": []}}
+{"frame": 1984, "mouse": {"x": 431, "y": 249, "buttons": [], "wheel": 1}}
+{"frame": 1994, "mouse": {"x": 431, "y": 262, "buttons": []}}
+{"frame": 2006, "mouse": {"x": 431, "y": 262, "buttons": [0]}}
+{"frame": 2012, "mouse": {"x": 431, "y": 262, "buttons": []}}
+{"frame": 2492, "keys": []}

@@ -1,0 +1,4 @@
+# field-menus with music and sound effects both off: no audio at all (engine_config's silent flag)
+{"meta": {"edition": "dx9"}}
+{"ini": {"audio": {"PlayBgm": 0, "PlayEffect": 0}}}
+{"inputs": "@scenario:field-menus"}

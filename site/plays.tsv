@@ -65,6 +65,7 @@ vi	menus-wide	screen	The menus at 1280 x 720.
 vi	fps144-leg-16b	screen	A stretch of the story at 144 frames a second.	
 vi	fps144-ta-n17	screen	A Time Attack at 144 frames a second.	
 vi	fps45-ta-h15	screen	A Time Attack on a slow PC: 45 frames a second.	
+vi	fps20-clamped	screen	20 frames a second with the frame-rate limits of the settings file narrowed.	
 vi	fps50-leg-15	screen	A stretch of the story at 50 frames a second.	
 vi	settings-high	screen	1920 x 1080 with everything turned up.	
 vi	settings-low	screen	16 bit colour, half size textures, everything off.	
@@ -84,6 +85,9 @@ vi	screenshot	screen	Print Screen, twice.
 vi	field-menus	menus	Every page of the camp menu, played by a person.	
 vi	field-menus-mouse	menus	The same with a wild mouse on top.	
 vi	mouse-menus	menus	The camp menu by mouse alone.	
+vi	mouse-options	menus	The options page by mouse: every knob dragged past both ends, the help pages and the questions.	
+vi	mouse-warp	menus	The Wing of Alma by mouse, to a destination on the map.	
+vi	mouse-equip	menus	A full bag by mouse: double clicks and the wheel on equipment and items.	
 vi	menus-mouse-late	menus	A wild mouse in the camp menu late in the game.	
 vi	menus-mouse-catastrophe	menus	A wild mouse in Catastrophe mode's menu.	
 vi	menus-mouse-catastrophe-2	menus	The same from a later save.	
@@ -102,6 +106,8 @@ vi	error-bgmdef-sstp	limits	The same message sent to a desktop mascot program.
 vi	error-cmdline	limits	A command line the game rejects.	
 vi	error-vorbisfile	limits	The sound decoder missing.	
 vi	settings-names	limits	Another player name.	
+vi	settings-silent	limits	Music and sound effects both switched off.	
+vi	settings-lowres	screen	Half-size textures on an otherwise normal installation.	
 f	newgame-boot	start	A new game on Very Easy through the opening.	
 f	title-difficulty	start	The title's difficulties, Inferno among them.	
 f	quit-title	start	Start, look at the title, quit.	
@@ -180,6 +186,9 @@ vi	ta-lightning-08	bosses	Time Attack, row 8: Ericcil's lightning against the bo
 vi	ta-lightning-11	bosses	Time Attack, row 11: Ericcil's lightning against the boss.	
 vi	ta-lightning-13	bosses	Time Attack, row 13: Ericcil's lightning against the boss.	
 vi	ta-lightning-15	bosses	Time Attack, row 15: Ericcil's lightning against the boss.	
+vi	ta-lightning-01	bosses	Time Attack: chain lightning on the first boss.	
+vi	ta-lightning-03	bosses	Time Attack: chain lightning on the second boss.	
+vi	ta-lightning-09	bosses	Time Attack: chain lightning on the fifth boss.	
 vi	ta-monkey-h12	bosses	Time Attack on Hard, row 12: random key presses.	
 vi	ta-monkey-h14	bosses	Time Attack on Hard, row 14: random key presses.	
 vi	ta-monkey-h15	bosses	Time Attack on Hard, row 15: random key presses.	

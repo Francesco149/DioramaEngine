@@ -1,0 +1,544 @@
+# a full bag by mouse (save_patch): double clicks and the wheel over the equipment and item pages
+{"savefile": "@scenario:field-combat"}
+{"save_patch": {"ys6_00.nacci": {"item0": 1, "item1": 1, "item2": 1, "item3": 1, "item4": 1, "item5": 1, "item6": 1, "item7": 1, "item8": 1, "item9": 1, "item10": 1, "item11": 1, "item12": 1, "item13": 1, "item14": 1, "item15": 1, "item16": 3, "item17": 1, "item18": 1, "item19": 1, "item20": 1, "item21": 1, "item22": 1, "item23": 1, "item24": 1, "item25": 1, "item26": 1, "item27": 1, "item28": 1, "item29": 1, "item30": 1, "item31": 1, "item32": 1, "item33": 1, "item34": 1, "item35": 1, "item36": 1, "item37": 1, "item38": 1, "item39": 1, "item40": 1, "item41": 1, "item42": 1, "item43": 1, "item44": 1, "item45": 1, "item46": 1, "item47": 1, "item48": 1, "item49": 1, "item50": 1, "item51": 1, "item52": 1, "item53": 1, "item54": 1, "item55": 1, "item56": 1, "item57": 1, "item58": 1, "item59": 1, "item60": 1, "item61": 1, "item62": 1, "item63": 1, "item64": 1, "item65": 1, "item66": 1, "item67": 1, "item68": 1, "item69": 1, "item70": 1, "item71": 1, "item72": 1, "gold": 999999, "sword1": 11, "sword2": 11, "sword3": 11, "level": 60}}}
+{"frame":0,"keys":[]}
+{"frame":555,"keys":[44]}
+{"frame":556,"keys":[]}
+{"frame":623,"keys":[44]}
+{"frame":628,"keys":[]}
+{"frame":702,"keys":[44]}
+{"frame":704,"keys":[]}
+{"frame":773,"keys":[80,208]}
+{"frame":781,"keys":[75,80,203,208]}
+{"frame":782,"keys":[75,203]}
+{"frame":832,"keys":[72,75,200,203]}
+{"frame":839,"keys":[75,203]}
+{"frame":868,"keys":[72,75,200,203]}
+{"frame":876,"keys":[75,203]}
+{"frame":907,"keys":[72,200]}
+{"frame":910,"keys":[]}
+{"frame":917,"keys":[77,205]}
+{"frame":939,"keys":[77,80,205,208]}
+{"frame":944,"keys":[77,205]}
+{"frame":977,"keys":[77,80,205,208]}
+{"frame":989,"keys":[77,205]}
+{"frame":1013,"keys":[77,80,205,208]}
+{"frame":1021,"keys":[77,205]}
+{"frame":1065,"keys":[72,77,200,205]}
+{"frame":1101,"keys":[72,200]}
+{"frame":1102,"keys":[]}
+{"frame":1111,"keys":[72,200]}
+{"frame":1116,"keys":[]}
+{"frame":1124,"keys":[44]}
+{"frame":1129,"keys":[]}
+{"frame":1292,"keys":[44]}
+{"frame":1296,"keys":[]}
+{"frame":1435,"keys":[45]}
+{"frame":1547,"keys":[]}
+{"frame":1559,"keys":[75,203]}
+{"frame":1562,"keys":[75,80,203,208]}
+{"frame":1564,"keys":[80,208]}
+{"frame":1569,"keys":[75,80,203,208]}
+{"frame":1586,"keys":[75,203]}
+{"frame":1598,"keys":[75,80,203,208]}
+{"frame":1616,"keys":[75,203]}
+{"frame":1670,"keys":[72,75,200,203]}
+{"frame":1707,"keys":[75,203]}
+{"frame":1730,"keys":[72,75,200,203]}
+{"frame":1744,"keys":[75,203]}
+{"frame":1773,"keys":[72,75,200,203]}
+{"frame":1787,"keys":[75,203]}
+{"frame":1850,"keys":[75,80,203,208]}
+{"frame":1863,"keys":[75,203]}
+{"frame":1909,"keys":[75,80,203,208]}
+{"frame":1919,"keys":[75,203]}
+{"frame":1940,"keys":[]}
+{"frame":2127,"keys":[75,203]}
+{"frame":2147,"keys":[75,80,203,208]}
+{"frame":2159,"keys":[75,203]}
+{"frame":2178,"keys":[75,80,203,208]}
+{"frame":2199,"keys":[75,203]}
+{"frame":2207,"keys":[75,80,203,208]}
+{"frame":2249,"keys":[75,203]}
+{"frame":2283,"keys":[72,75,200,203]}
+{"frame":2292,"keys":[75,203]}
+{"frame":2329,"keys":[44]}
+{"frame":2334,"keys":[]}
+{"frame":2364,"keys":[75,203]}
+{"frame":2405,"keys":[]}
+{"frame":2427,"keys":[75,203]}
+{"frame":2434,"keys":[]}
+{"frame":2471,"keys":[45]}
+{"frame":2474,"keys":[]}
+{"frame":2486,"keys":[45]}
+{"frame":2493,"keys":[]}
+{"frame":2519,"keys":[75,203]}
+{"frame":2538,"keys":[44,75,203]}
+{"frame":2544,"keys":[75,203]}
+{"frame":2550,"keys":[]}
+{"frame":2573,"keys":[77,205]}
+{"frame":2598,"keys":[44,77,205]}
+{"frame":2601,"keys":[44]}
+{"frame":2604,"keys":[]}
+{"frame":2625,"keys":[75,203]}
+{"frame":2667,"keys":[]}
+{"frame":2696,"keys":[1]}
+{"frame":2697,"keys":[]}
+{"frame": 2780, "keys": []}
+{"frame": 2800, "mouse": {"x": 57, "y": 92, "buttons": []}}
+{"frame": 2812, "mouse": {"x": 57, "y": 92, "buttons": [0]}}
+{"frame": 2818, "mouse": {"x": 57, "y": 92, "buttons": []}}
+{"frame": 2858, "mouse": {"x": 137, "y": 128, "buttons": []}}
+{"frame": 2870, "mouse": {"x": 137, "y": 128, "buttons": [0]}}
+{"frame": 2873, "mouse": {"x": 137, "y": 128, "buttons": []}}
+{"frame": 2876, "mouse": {"x": 137, "y": 128, "buttons": [0]}}
+{"frame": 2879, "mouse": {"x": 137, "y": 128, "buttons": []}}
+{"frame": 2895, "mouse": {"x": 137, "y": 128, "buttons": [], "wheel": 1}}
+{"frame": 2905, "mouse": {"x": 137, "y": 128, "buttons": [], "wheel": -1}}
+{"frame": 2915, "mouse": {"x": 207, "y": 128, "buttons": []}}
+{"frame": 2927, "mouse": {"x": 207, "y": 128, "buttons": [0]}}
+{"frame": 2930, "mouse": {"x": 207, "y": 128, "buttons": []}}
+{"frame": 2933, "mouse": {"x": 207, "y": 128, "buttons": [0]}}
+{"frame": 2936, "mouse": {"x": 207, "y": 128, "buttons": []}}
+{"frame": 2952, "mouse": {"x": 207, "y": 128, "buttons": [], "wheel": 1}}
+{"frame": 2962, "mouse": {"x": 207, "y": 128, "buttons": [], "wheel": -1}}
+{"frame": 2972, "mouse": {"x": 277, "y": 128, "buttons": []}}
+{"frame": 2984, "mouse": {"x": 277, "y": 128, "buttons": [0]}}
+{"frame": 2987, "mouse": {"x": 277, "y": 128, "buttons": []}}
+{"frame": 2990, "mouse": {"x": 277, "y": 128, "buttons": [0]}}
+{"frame": 2993, "mouse": {"x": 277, "y": 128, "buttons": []}}
+{"frame": 3009, "mouse": {"x": 277, "y": 128, "buttons": [], "wheel": 1}}
+{"frame": 3019, "mouse": {"x": 277, "y": 128, "buttons": [], "wheel": -1}}
+{"frame": 3029, "mouse": {"x": 137, "y": 176, "buttons": []}}
+{"frame": 3041, "mouse": {"x": 137, "y": 176, "buttons": [0]}}
+{"frame": 3044, "mouse": {"x": 137, "y": 176, "buttons": []}}
+{"frame": 3047, "mouse": {"x": 137, "y": 176, "buttons": [0]}}
+{"frame": 3050, "mouse": {"x": 137, "y": 176, "buttons": []}}
+{"frame": 3066, "mouse": {"x": 137, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 3076, "mouse": {"x": 137, "y": 176, "buttons": [], "wheel": -1}}
+{"frame": 3086, "mouse": {"x": 172, "y": 176, "buttons": []}}
+{"frame": 3098, "mouse": {"x": 172, "y": 176, "buttons": [0]}}
+{"frame": 3101, "mouse": {"x": 172, "y": 176, "buttons": []}}
+{"frame": 3104, "mouse": {"x": 172, "y": 176, "buttons": [0]}}
+{"frame": 3107, "mouse": {"x": 172, "y": 176, "buttons": []}}
+{"frame": 3123, "mouse": {"x": 172, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 3133, "mouse": {"x": 172, "y": 176, "buttons": [], "wheel": -1}}
+{"frame": 3143, "mouse": {"x": 207, "y": 176, "buttons": []}}
+{"frame": 3155, "mouse": {"x": 207, "y": 176, "buttons": [0]}}
+{"frame": 3158, "mouse": {"x": 207, "y": 176, "buttons": []}}
+{"frame": 3161, "mouse": {"x": 207, "y": 176, "buttons": [0]}}
+{"frame": 3164, "mouse": {"x": 207, "y": 176, "buttons": []}}
+{"frame": 3180, "mouse": {"x": 207, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 3190, "mouse": {"x": 207, "y": 176, "buttons": [], "wheel": -1}}
+{"frame": 3200, "mouse": {"x": 242, "y": 176, "buttons": []}}
+{"frame": 3212, "mouse": {"x": 242, "y": 176, "buttons": [0]}}
+{"frame": 3215, "mouse": {"x": 242, "y": 176, "buttons": []}}
+{"frame": 3218, "mouse": {"x": 242, "y": 176, "buttons": [0]}}
+{"frame": 3221, "mouse": {"x": 242, "y": 176, "buttons": []}}
+{"frame": 3237, "mouse": {"x": 242, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 3247, "mouse": {"x": 242, "y": 176, "buttons": [], "wheel": -1}}
+{"frame": 3257, "mouse": {"x": 277, "y": 176, "buttons": []}}
+{"frame": 3269, "mouse": {"x": 277, "y": 176, "buttons": [0]}}
+{"frame": 3272, "mouse": {"x": 277, "y": 176, "buttons": []}}
+{"frame": 3275, "mouse": {"x": 277, "y": 176, "buttons": [0]}}
+{"frame": 3278, "mouse": {"x": 277, "y": 176, "buttons": []}}
+{"frame": 3294, "mouse": {"x": 277, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 3304, "mouse": {"x": 277, "y": 176, "buttons": [], "wheel": -1}}
+{"frame": 3314, "mouse": {"x": 137, "y": 224, "buttons": []}}
+{"frame": 3326, "mouse": {"x": 137, "y": 224, "buttons": [0]}}
+{"frame": 3329, "mouse": {"x": 137, "y": 224, "buttons": []}}
+{"frame": 3332, "mouse": {"x": 137, "y": 224, "buttons": [0]}}
+{"frame": 3335, "mouse": {"x": 137, "y": 224, "buttons": []}}
+{"frame": 3351, "mouse": {"x": 137, "y": 224, "buttons": [], "wheel": 1}}
+{"frame": 3361, "mouse": {"x": 137, "y": 224, "buttons": [], "wheel": -1}}
+{"frame": 3371, "mouse": {"x": 337, "y": 130, "buttons": []}}
+{"frame": 3383, "mouse": {"x": 337, "y": 130, "buttons": [0]}}
+{"frame": 3386, "mouse": {"x": 337, "y": 130, "buttons": []}}
+{"frame": 3389, "mouse": {"x": 337, "y": 130, "buttons": [0]}}
+{"frame": 3392, "mouse": {"x": 337, "y": 130, "buttons": []}}
+{"frame": 3408, "mouse": {"x": 337, "y": 130, "buttons": [], "wheel": -1}}
+{"frame": 3418, "mouse": {"x": 372, "y": 130, "buttons": []}}
+{"frame": 3430, "mouse": {"x": 372, "y": 130, "buttons": [0]}}
+{"frame": 3433, "mouse": {"x": 372, "y": 130, "buttons": []}}
+{"frame": 3436, "mouse": {"x": 372, "y": 130, "buttons": [0]}}
+{"frame": 3439, "mouse": {"x": 372, "y": 130, "buttons": []}}
+{"frame": 3455, "mouse": {"x": 372, "y": 130, "buttons": [], "wheel": -1}}
+{"frame": 3465, "mouse": {"x": 407, "y": 130, "buttons": []}}
+{"frame": 3477, "mouse": {"x": 407, "y": 130, "buttons": [0]}}
+{"frame": 3480, "mouse": {"x": 407, "y": 130, "buttons": []}}
+{"frame": 3483, "mouse": {"x": 407, "y": 130, "buttons": [0]}}
+{"frame": 3486, "mouse": {"x": 407, "y": 130, "buttons": []}}
+{"frame": 3502, "mouse": {"x": 407, "y": 130, "buttons": [], "wheel": -1}}
+{"frame": 3512, "mouse": {"x": 337, "y": 172, "buttons": []}}
+{"frame": 3524, "mouse": {"x": 337, "y": 172, "buttons": [0]}}
+{"frame": 3527, "mouse": {"x": 337, "y": 172, "buttons": []}}
+{"frame": 3530, "mouse": {"x": 337, "y": 172, "buttons": [0]}}
+{"frame": 3533, "mouse": {"x": 337, "y": 172, "buttons": []}}
+{"frame": 3549, "mouse": {"x": 337, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3559, "mouse": {"x": 372, "y": 172, "buttons": []}}
+{"frame": 3571, "mouse": {"x": 372, "y": 172, "buttons": [0]}}
+{"frame": 3574, "mouse": {"x": 372, "y": 172, "buttons": []}}
+{"frame": 3577, "mouse": {"x": 372, "y": 172, "buttons": [0]}}
+{"frame": 3580, "mouse": {"x": 372, "y": 172, "buttons": []}}
+{"frame": 3596, "mouse": {"x": 372, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3606, "mouse": {"x": 407, "y": 172, "buttons": []}}
+{"frame": 3618, "mouse": {"x": 407, "y": 172, "buttons": [0]}}
+{"frame": 3621, "mouse": {"x": 407, "y": 172, "buttons": []}}
+{"frame": 3624, "mouse": {"x": 407, "y": 172, "buttons": [0]}}
+{"frame": 3627, "mouse": {"x": 407, "y": 172, "buttons": []}}
+{"frame": 3643, "mouse": {"x": 407, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3653, "mouse": {"x": 442, "y": 172, "buttons": []}}
+{"frame": 3665, "mouse": {"x": 442, "y": 172, "buttons": [0]}}
+{"frame": 3668, "mouse": {"x": 442, "y": 172, "buttons": []}}
+{"frame": 3671, "mouse": {"x": 442, "y": 172, "buttons": [0]}}
+{"frame": 3674, "mouse": {"x": 442, "y": 172, "buttons": []}}
+{"frame": 3690, "mouse": {"x": 442, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3700, "mouse": {"x": 477, "y": 172, "buttons": []}}
+{"frame": 3712, "mouse": {"x": 477, "y": 172, "buttons": [0]}}
+{"frame": 3715, "mouse": {"x": 477, "y": 172, "buttons": []}}
+{"frame": 3718, "mouse": {"x": 477, "y": 172, "buttons": [0]}}
+{"frame": 3721, "mouse": {"x": 477, "y": 172, "buttons": []}}
+{"frame": 3737, "mouse": {"x": 477, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3747, "mouse": {"x": 511, "y": 172, "buttons": []}}
+{"frame": 3759, "mouse": {"x": 511, "y": 172, "buttons": [0]}}
+{"frame": 3762, "mouse": {"x": 511, "y": 172, "buttons": []}}
+{"frame": 3765, "mouse": {"x": 511, "y": 172, "buttons": [0]}}
+{"frame": 3768, "mouse": {"x": 511, "y": 172, "buttons": []}}
+{"frame": 3784, "mouse": {"x": 511, "y": 172, "buttons": [], "wheel": -1}}
+{"frame": 3794, "mouse": {"x": 337, "y": 213, "buttons": []}}
+{"frame": 3806, "mouse": {"x": 337, "y": 213, "buttons": [0]}}
+{"frame": 3809, "mouse": {"x": 337, "y": 213, "buttons": []}}
+{"frame": 3812, "mouse": {"x": 337, "y": 213, "buttons": [0]}}
+{"frame": 3815, "mouse": {"x": 337, "y": 213, "buttons": []}}
+{"frame": 3831, "mouse": {"x": 337, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 3841, "mouse": {"x": 372, "y": 213, "buttons": []}}
+{"frame": 3853, "mouse": {"x": 372, "y": 213, "buttons": [0]}}
+{"frame": 3856, "mouse": {"x": 372, "y": 213, "buttons": []}}
+{"frame": 3859, "mouse": {"x": 372, "y": 213, "buttons": [0]}}
+{"frame": 3862, "mouse": {"x": 372, "y": 213, "buttons": []}}
+{"frame": 3878, "mouse": {"x": 372, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 3888, "mouse": {"x": 407, "y": 213, "buttons": []}}
+{"frame": 3900, "mouse": {"x": 407, "y": 213, "buttons": [0]}}
+{"frame": 3903, "mouse": {"x": 407, "y": 213, "buttons": []}}
+{"frame": 3906, "mouse": {"x": 407, "y": 213, "buttons": [0]}}
+{"frame": 3909, "mouse": {"x": 407, "y": 213, "buttons": []}}
+{"frame": 3925, "mouse": {"x": 407, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 3935, "mouse": {"x": 442, "y": 213, "buttons": []}}
+{"frame": 3947, "mouse": {"x": 442, "y": 213, "buttons": [0]}}
+{"frame": 3950, "mouse": {"x": 442, "y": 213, "buttons": []}}
+{"frame": 3953, "mouse": {"x": 442, "y": 213, "buttons": [0]}}
+{"frame": 3956, "mouse": {"x": 442, "y": 213, "buttons": []}}
+{"frame": 3972, "mouse": {"x": 442, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 3982, "mouse": {"x": 477, "y": 213, "buttons": []}}
+{"frame": 3994, "mouse": {"x": 477, "y": 213, "buttons": [0]}}
+{"frame": 3997, "mouse": {"x": 477, "y": 213, "buttons": []}}
+{"frame": 4000, "mouse": {"x": 477, "y": 213, "buttons": [0]}}
+{"frame": 4003, "mouse": {"x": 477, "y": 213, "buttons": []}}
+{"frame": 4019, "mouse": {"x": 477, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 4029, "mouse": {"x": 511, "y": 213, "buttons": []}}
+{"frame": 4041, "mouse": {"x": 511, "y": 213, "buttons": [0]}}
+{"frame": 4044, "mouse": {"x": 511, "y": 213, "buttons": []}}
+{"frame": 4047, "mouse": {"x": 511, "y": 213, "buttons": [0]}}
+{"frame": 4050, "mouse": {"x": 511, "y": 213, "buttons": []}}
+{"frame": 4066, "mouse": {"x": 511, "y": 213, "buttons": [], "wheel": -1}}
+{"frame": 4076, "mouse": {"x": 137, "y": 128, "buttons": []}}
+{"frame": 4088, "mouse": {"x": 137, "y": 128, "buttons": [0]}}
+{"frame": 4094, "mouse": {"x": 137, "y": 128, "buttons": []}}
+{"frame": 4114, "mouse": {"x": 137, "y": 128, "buttons": [], "wheel": 1}}
+{"frame": 4124, "mouse": {"x": 337, "y": 130, "buttons": []}}
+{"frame": 4136, "mouse": {"x": 337, "y": 130, "buttons": [0]}}
+{"frame": 4142, "mouse": {"x": 337, "y": 130, "buttons": []}}
+{"frame": 4162, "mouse": {"x": 337, "y": 130, "buttons": [], "wheel": 1}}
+{"frame": 4172, "mouse": {"x": 137, "y": 176, "buttons": []}}
+{"frame": 4184, "mouse": {"x": 137, "y": 176, "buttons": [0]}}
+{"frame": 4190, "mouse": {"x": 137, "y": 176, "buttons": []}}
+{"frame": 4210, "mouse": {"x": 137, "y": 176, "buttons": [], "wheel": 1}}
+{"frame": 4220, "mouse": {"x": 372, "y": 130, "buttons": []}}
+{"frame": 4232, "mouse": {"x": 372, "y": 130, "buttons": [0]}}
+{"frame": 4238, "mouse": {"x": 372, "y": 130, "buttons": []}}
+{"frame": 4258, "mouse": {"x": 372, "y": 130, "buttons": [], "wheel": 1}}
+{"frame": 4268, "mouse": {"x": 137, "y": 224, "buttons": []}}
+{"frame": 4280, "mouse": {"x": 137, "y": 224, "buttons": [0]}}
+{"frame": 4286, "mouse": {"x": 137, "y": 224, "buttons": []}}
+{"frame": 4306, "mouse": {"x": 137, "y": 224, "buttons": [], "wheel": 1}}
+{"frame": 4316, "mouse": {"x": 337, "y": 172, "buttons": []}}
+{"frame": 4328, "mouse": {"x": 337, "y": 172, "buttons": [0]}}
+{"frame": 4334, "mouse": {"x": 337, "y": 172, "buttons": []}}
+{"frame": 4354, "mouse": {"x": 337, "y": 172, "buttons": [], "wheel": 1}}
+{"frame": 4364, "mouse": {"x": 290, "y": 263, "buttons": []}}
+{"frame": 4376, "mouse": {"x": 290, "y": 263, "buttons": [1]}}
+{"frame": 4382, "mouse": {"x": 290, "y": 263, "buttons": []}}
+{"frame": 4422, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4434, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 4440, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4480, "mouse": {"x": 56, "y": 126, "buttons": []}}
+{"frame": 4492, "mouse": {"x": 56, "y": 126, "buttons": [0]}}
+{"frame": 4498, "mouse": {"x": 56, "y": 126, "buttons": []}}
+{"frame": 4548, "mouse": {"x": 157, "y": 123, "buttons": []}}
+{"frame": 4560, "mouse": {"x": 157, "y": 123, "buttons": [0]}}
+{"frame": 4563, "mouse": {"x": 157, "y": 123, "buttons": []}}
+{"frame": 4566, "mouse": {"x": 157, "y": 123, "buttons": [0]}}
+{"frame": 4569, "mouse": {"x": 157, "y": 123, "buttons": []}}
+{"frame": 4583, "mouse": {"x": 157, "y": 123, "buttons": [], "wheel": -1}}
+{"frame": 4589, "mouse": {"x": 193, "y": 123, "buttons": []}}
+{"frame": 4601, "mouse": {"x": 193, "y": 123, "buttons": [0]}}
+{"frame": 4604, "mouse": {"x": 193, "y": 123, "buttons": []}}
+{"frame": 4607, "mouse": {"x": 193, "y": 123, "buttons": [0]}}
+{"frame": 4610, "mouse": {"x": 193, "y": 123, "buttons": []}}
+{"frame": 4624, "mouse": {"x": 193, "y": 123, "buttons": [], "wheel": 1}}
+{"frame": 4630, "mouse": {"x": 230, "y": 123, "buttons": []}}
+{"frame": 4642, "mouse": {"x": 230, "y": 123, "buttons": [0]}}
+{"frame": 4645, "mouse": {"x": 230, "y": 123, "buttons": []}}
+{"frame": 4648, "mouse": {"x": 230, "y": 123, "buttons": [0]}}
+{"frame": 4651, "mouse": {"x": 230, "y": 123, "buttons": []}}
+{"frame": 4665, "mouse": {"x": 230, "y": 123, "buttons": [], "wheel": -1}}
+{"frame": 4671, "mouse": {"x": 266, "y": 123, "buttons": []}}
+{"frame": 4683, "mouse": {"x": 266, "y": 123, "buttons": [0]}}
+{"frame": 4686, "mouse": {"x": 266, "y": 123, "buttons": []}}
+{"frame": 4689, "mouse": {"x": 266, "y": 123, "buttons": [0]}}
+{"frame": 4692, "mouse": {"x": 266, "y": 123, "buttons": []}}
+{"frame": 4706, "mouse": {"x": 266, "y": 123, "buttons": [], "wheel": 1}}
+{"frame": 4712, "mouse": {"x": 384, "y": 123, "buttons": []}}
+{"frame": 4724, "mouse": {"x": 384, "y": 123, "buttons": [0]}}
+{"frame": 4727, "mouse": {"x": 384, "y": 123, "buttons": []}}
+{"frame": 4730, "mouse": {"x": 384, "y": 123, "buttons": [0]}}
+{"frame": 4733, "mouse": {"x": 384, "y": 123, "buttons": []}}
+{"frame": 4747, "mouse": {"x": 384, "y": 123, "buttons": [], "wheel": 1}}
+{"frame": 4753, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 4765, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 4771, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 4801, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4813, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 4819, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4835, "mouse": {"x": 421, "y": 123, "buttons": []}}
+{"frame": 4847, "mouse": {"x": 421, "y": 123, "buttons": [0]}}
+{"frame": 4850, "mouse": {"x": 421, "y": 123, "buttons": []}}
+{"frame": 4853, "mouse": {"x": 421, "y": 123, "buttons": [0]}}
+{"frame": 4856, "mouse": {"x": 421, "y": 123, "buttons": []}}
+{"frame": 4870, "mouse": {"x": 421, "y": 123, "buttons": [], "wheel": -1}}
+{"frame": 4876, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 4888, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 4894, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 4924, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4936, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 4942, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 4958, "mouse": {"x": 457, "y": 123, "buttons": []}}
+{"frame": 4970, "mouse": {"x": 457, "y": 123, "buttons": [0]}}
+{"frame": 4973, "mouse": {"x": 457, "y": 123, "buttons": []}}
+{"frame": 4976, "mouse": {"x": 457, "y": 123, "buttons": [0]}}
+{"frame": 4979, "mouse": {"x": 457, "y": 123, "buttons": []}}
+{"frame": 4993, "mouse": {"x": 457, "y": 123, "buttons": [], "wheel": 1}}
+{"frame": 4999, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5011, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 5017, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5047, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5059, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 5065, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5081, "mouse": {"x": 157, "y": 155, "buttons": []}}
+{"frame": 5093, "mouse": {"x": 157, "y": 155, "buttons": [0]}}
+{"frame": 5096, "mouse": {"x": 157, "y": 155, "buttons": []}}
+{"frame": 5099, "mouse": {"x": 157, "y": 155, "buttons": [0]}}
+{"frame": 5102, "mouse": {"x": 157, "y": 155, "buttons": []}}
+{"frame": 5116, "mouse": {"x": 157, "y": 155, "buttons": [], "wheel": 1}}
+{"frame": 5122, "mouse": {"x": 193, "y": 155, "buttons": []}}
+{"frame": 5134, "mouse": {"x": 193, "y": 155, "buttons": [0]}}
+{"frame": 5137, "mouse": {"x": 193, "y": 155, "buttons": []}}
+{"frame": 5140, "mouse": {"x": 193, "y": 155, "buttons": [0]}}
+{"frame": 5143, "mouse": {"x": 193, "y": 155, "buttons": []}}
+{"frame": 5157, "mouse": {"x": 193, "y": 155, "buttons": [], "wheel": -1}}
+{"frame": 5163, "mouse": {"x": 230, "y": 155, "buttons": []}}
+{"frame": 5175, "mouse": {"x": 230, "y": 155, "buttons": [0]}}
+{"frame": 5178, "mouse": {"x": 230, "y": 155, "buttons": []}}
+{"frame": 5181, "mouse": {"x": 230, "y": 155, "buttons": [0]}}
+{"frame": 5184, "mouse": {"x": 230, "y": 155, "buttons": []}}
+{"frame": 5198, "mouse": {"x": 230, "y": 155, "buttons": [], "wheel": 1}}
+{"frame": 5204, "mouse": {"x": 266, "y": 155, "buttons": []}}
+{"frame": 5216, "mouse": {"x": 266, "y": 155, "buttons": [0]}}
+{"frame": 5219, "mouse": {"x": 266, "y": 155, "buttons": []}}
+{"frame": 5222, "mouse": {"x": 266, "y": 155, "buttons": [0]}}
+{"frame": 5225, "mouse": {"x": 266, "y": 155, "buttons": []}}
+{"frame": 5239, "mouse": {"x": 266, "y": 155, "buttons": [], "wheel": -1}}
+{"frame": 5245, "mouse": {"x": 303, "y": 155, "buttons": []}}
+{"frame": 5257, "mouse": {"x": 303, "y": 155, "buttons": [0]}}
+{"frame": 5260, "mouse": {"x": 303, "y": 155, "buttons": []}}
+{"frame": 5263, "mouse": {"x": 303, "y": 155, "buttons": [0]}}
+{"frame": 5266, "mouse": {"x": 303, "y": 155, "buttons": []}}
+{"frame": 5280, "mouse": {"x": 303, "y": 155, "buttons": [], "wheel": 1}}
+{"frame": 5286, "mouse": {"x": 384, "y": 155, "buttons": []}}
+{"frame": 5298, "mouse": {"x": 384, "y": 155, "buttons": [0]}}
+{"frame": 5301, "mouse": {"x": 384, "y": 155, "buttons": []}}
+{"frame": 5304, "mouse": {"x": 384, "y": 155, "buttons": [0]}}
+{"frame": 5307, "mouse": {"x": 384, "y": 155, "buttons": []}}
+{"frame": 5321, "mouse": {"x": 384, "y": 155, "buttons": [], "wheel": -1}}
+{"frame": 5327, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5339, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 5345, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5375, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5387, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 5393, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5409, "mouse": {"x": 421, "y": 155, "buttons": []}}
+{"frame": 5421, "mouse": {"x": 421, "y": 155, "buttons": [0]}}
+{"frame": 5424, "mouse": {"x": 421, "y": 155, "buttons": []}}
+{"frame": 5427, "mouse": {"x": 421, "y": 155, "buttons": [0]}}
+{"frame": 5430, "mouse": {"x": 421, "y": 155, "buttons": []}}
+{"frame": 5444, "mouse": {"x": 421, "y": 155, "buttons": [], "wheel": 1}}
+{"frame": 5450, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5462, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 5468, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5498, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5510, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 5516, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5532, "mouse": {"x": 457, "y": 155, "buttons": []}}
+{"frame": 5544, "mouse": {"x": 457, "y": 155, "buttons": [0]}}
+{"frame": 5547, "mouse": {"x": 457, "y": 155, "buttons": []}}
+{"frame": 5550, "mouse": {"x": 457, "y": 155, "buttons": [0]}}
+{"frame": 5553, "mouse": {"x": 457, "y": 155, "buttons": []}}
+{"frame": 5567, "mouse": {"x": 457, "y": 155, "buttons": [], "wheel": -1}}
+{"frame": 5573, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5585, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 5591, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5621, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5633, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 5639, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5655, "mouse": {"x": 157, "y": 187, "buttons": []}}
+{"frame": 5667, "mouse": {"x": 157, "y": 187, "buttons": [0]}}
+{"frame": 5670, "mouse": {"x": 157, "y": 187, "buttons": []}}
+{"frame": 5673, "mouse": {"x": 157, "y": 187, "buttons": [0]}}
+{"frame": 5676, "mouse": {"x": 157, "y": 187, "buttons": []}}
+{"frame": 5690, "mouse": {"x": 157, "y": 187, "buttons": [], "wheel": -1}}
+{"frame": 5696, "mouse": {"x": 193, "y": 187, "buttons": []}}
+{"frame": 5708, "mouse": {"x": 193, "y": 187, "buttons": [0]}}
+{"frame": 5711, "mouse": {"x": 193, "y": 187, "buttons": []}}
+{"frame": 5714, "mouse": {"x": 193, "y": 187, "buttons": [0]}}
+{"frame": 5717, "mouse": {"x": 193, "y": 187, "buttons": []}}
+{"frame": 5731, "mouse": {"x": 193, "y": 187, "buttons": [], "wheel": 1}}
+{"frame": 5737, "mouse": {"x": 230, "y": 187, "buttons": []}}
+{"frame": 5749, "mouse": {"x": 230, "y": 187, "buttons": [0]}}
+{"frame": 5752, "mouse": {"x": 230, "y": 187, "buttons": []}}
+{"frame": 5755, "mouse": {"x": 230, "y": 187, "buttons": [0]}}
+{"frame": 5758, "mouse": {"x": 230, "y": 187, "buttons": []}}
+{"frame": 5772, "mouse": {"x": 230, "y": 187, "buttons": [], "wheel": -1}}
+{"frame": 5778, "mouse": {"x": 266, "y": 187, "buttons": []}}
+{"frame": 5790, "mouse": {"x": 266, "y": 187, "buttons": [0]}}
+{"frame": 5793, "mouse": {"x": 266, "y": 187, "buttons": []}}
+{"frame": 5796, "mouse": {"x": 266, "y": 187, "buttons": [0]}}
+{"frame": 5799, "mouse": {"x": 266, "y": 187, "buttons": []}}
+{"frame": 5813, "mouse": {"x": 266, "y": 187, "buttons": [], "wheel": 1}}
+{"frame": 5819, "mouse": {"x": 303, "y": 187, "buttons": []}}
+{"frame": 5831, "mouse": {"x": 303, "y": 187, "buttons": [0]}}
+{"frame": 5834, "mouse": {"x": 303, "y": 187, "buttons": []}}
+{"frame": 5837, "mouse": {"x": 303, "y": 187, "buttons": [0]}}
+{"frame": 5840, "mouse": {"x": 303, "y": 187, "buttons": []}}
+{"frame": 5854, "mouse": {"x": 303, "y": 187, "buttons": [], "wheel": -1}}
+{"frame": 5860, "mouse": {"x": 384, "y": 187, "buttons": []}}
+{"frame": 5872, "mouse": {"x": 384, "y": 187, "buttons": [0]}}
+{"frame": 5875, "mouse": {"x": 384, "y": 187, "buttons": []}}
+{"frame": 5878, "mouse": {"x": 384, "y": 187, "buttons": [0]}}
+{"frame": 5881, "mouse": {"x": 384, "y": 187, "buttons": []}}
+{"frame": 5895, "mouse": {"x": 384, "y": 187, "buttons": [], "wheel": 1}}
+{"frame": 5901, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5913, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 5919, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 5949, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5961, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 5967, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 5983, "mouse": {"x": 421, "y": 187, "buttons": []}}
+{"frame": 5995, "mouse": {"x": 421, "y": 187, "buttons": [0]}}
+{"frame": 5998, "mouse": {"x": 421, "y": 187, "buttons": []}}
+{"frame": 6001, "mouse": {"x": 421, "y": 187, "buttons": [0]}}
+{"frame": 6004, "mouse": {"x": 421, "y": 187, "buttons": []}}
+{"frame": 6018, "mouse": {"x": 421, "y": 187, "buttons": [], "wheel": -1}}
+{"frame": 6024, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6036, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 6042, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6072, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6084, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6090, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6106, "mouse": {"x": 457, "y": 187, "buttons": []}}
+{"frame": 6118, "mouse": {"x": 457, "y": 187, "buttons": [0]}}
+{"frame": 6121, "mouse": {"x": 457, "y": 187, "buttons": []}}
+{"frame": 6124, "mouse": {"x": 457, "y": 187, "buttons": [0]}}
+{"frame": 6127, "mouse": {"x": 457, "y": 187, "buttons": []}}
+{"frame": 6141, "mouse": {"x": 457, "y": 187, "buttons": [], "wheel": 1}}
+{"frame": 6147, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6159, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 6165, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6195, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6207, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6213, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6229, "mouse": {"x": 157, "y": 218, "buttons": []}}
+{"frame": 6241, "mouse": {"x": 157, "y": 218, "buttons": [0]}}
+{"frame": 6244, "mouse": {"x": 157, "y": 218, "buttons": []}}
+{"frame": 6247, "mouse": {"x": 157, "y": 218, "buttons": [0]}}
+{"frame": 6250, "mouse": {"x": 157, "y": 218, "buttons": []}}
+{"frame": 6264, "mouse": {"x": 157, "y": 218, "buttons": [], "wheel": 1}}
+{"frame": 6270, "mouse": {"x": 193, "y": 218, "buttons": []}}
+{"frame": 6282, "mouse": {"x": 193, "y": 218, "buttons": [0]}}
+{"frame": 6285, "mouse": {"x": 193, "y": 218, "buttons": []}}
+{"frame": 6288, "mouse": {"x": 193, "y": 218, "buttons": [0]}}
+{"frame": 6291, "mouse": {"x": 193, "y": 218, "buttons": []}}
+{"frame": 6305, "mouse": {"x": 193, "y": 218, "buttons": [], "wheel": -1}}
+{"frame": 6311, "mouse": {"x": 230, "y": 218, "buttons": []}}
+{"frame": 6323, "mouse": {"x": 230, "y": 218, "buttons": [0]}}
+{"frame": 6326, "mouse": {"x": 230, "y": 218, "buttons": []}}
+{"frame": 6329, "mouse": {"x": 230, "y": 218, "buttons": [0]}}
+{"frame": 6332, "mouse": {"x": 230, "y": 218, "buttons": []}}
+{"frame": 6346, "mouse": {"x": 230, "y": 218, "buttons": [], "wheel": 1}}
+{"frame": 6352, "mouse": {"x": 266, "y": 218, "buttons": []}}
+{"frame": 6364, "mouse": {"x": 266, "y": 218, "buttons": [0]}}
+{"frame": 6367, "mouse": {"x": 266, "y": 218, "buttons": []}}
+{"frame": 6370, "mouse": {"x": 266, "y": 218, "buttons": [0]}}
+{"frame": 6373, "mouse": {"x": 266, "y": 218, "buttons": []}}
+{"frame": 6387, "mouse": {"x": 266, "y": 218, "buttons": [], "wheel": -1}}
+{"frame": 6393, "mouse": {"x": 303, "y": 218, "buttons": []}}
+{"frame": 6405, "mouse": {"x": 303, "y": 218, "buttons": [0]}}
+{"frame": 6408, "mouse": {"x": 303, "y": 218, "buttons": []}}
+{"frame": 6411, "mouse": {"x": 303, "y": 218, "buttons": [0]}}
+{"frame": 6414, "mouse": {"x": 303, "y": 218, "buttons": []}}
+{"frame": 6428, "mouse": {"x": 303, "y": 218, "buttons": [], "wheel": 1}}
+{"frame": 6434, "mouse": {"x": 384, "y": 218, "buttons": []}}
+{"frame": 6446, "mouse": {"x": 384, "y": 218, "buttons": [0]}}
+{"frame": 6449, "mouse": {"x": 384, "y": 218, "buttons": []}}
+{"frame": 6452, "mouse": {"x": 384, "y": 218, "buttons": [0]}}
+{"frame": 6455, "mouse": {"x": 384, "y": 218, "buttons": []}}
+{"frame": 6469, "mouse": {"x": 384, "y": 218, "buttons": [], "wheel": -1}}
+{"frame": 6475, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6487, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 6493, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6523, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6535, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6541, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6557, "mouse": {"x": 421, "y": 218, "buttons": []}}
+{"frame": 6569, "mouse": {"x": 421, "y": 218, "buttons": [0]}}
+{"frame": 6572, "mouse": {"x": 421, "y": 218, "buttons": []}}
+{"frame": 6575, "mouse": {"x": 421, "y": 218, "buttons": [0]}}
+{"frame": 6578, "mouse": {"x": 421, "y": 218, "buttons": []}}
+{"frame": 6592, "mouse": {"x": 421, "y": 218, "buttons": [], "wheel": 1}}
+{"frame": 6598, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6610, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 6616, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6646, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6658, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6664, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6680, "mouse": {"x": 457, "y": 218, "buttons": []}}
+{"frame": 6692, "mouse": {"x": 457, "y": 218, "buttons": [0]}}
+{"frame": 6695, "mouse": {"x": 457, "y": 218, "buttons": []}}
+{"frame": 6698, "mouse": {"x": 457, "y": 218, "buttons": [0]}}
+{"frame": 6701, "mouse": {"x": 457, "y": 218, "buttons": []}}
+{"frame": 6715, "mouse": {"x": 457, "y": 218, "buttons": [], "wheel": -1}}
+{"frame": 6721, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6733, "mouse": {"x": 357, "y": 118, "buttons": [0]}}
+{"frame": 6739, "mouse": {"x": 357, "y": 118, "buttons": []}}
+{"frame": 6769, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6781, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6787, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6803, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6815, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6821, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6851, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6863, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6869, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6899, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 6911, "mouse": {"x": 275, "y": 263, "buttons": [1]}}
+{"frame": 6917, "mouse": {"x": 275, "y": 263, "buttons": []}}
+{"frame": 7067, "keys": []}

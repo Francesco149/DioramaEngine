@@ -1,0 +1,5 @@
+# field-menus at 20 frames a second with the pacer clamped to 30..120 (ClampInternalFrameRateMin / Max)
+{"meta": {"edition": "dx9"}}
+{"ini": {"kernel": {"ClampInternalFrameRateMin": 30, "ClampInternalFrameRateMax": 120}}}
+{"inputs": "@scenario:field-menus"}
+{"frame": 2, "fps": 20}

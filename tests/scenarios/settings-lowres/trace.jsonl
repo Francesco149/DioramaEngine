@@ -1,0 +1,4 @@
+# field-menus with half-size textures and the config tool's other defaults (compressed textures on): rc_tex_loader's l\ paths
+{"meta": {"edition": "dx9"}}
+{"ini": {"renderer": {"LowResoTexture": 1}}}
+{"inputs": "@scenario:field-menus"}
