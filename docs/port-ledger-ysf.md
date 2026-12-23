@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1404 game functions / 584,985 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (47.97% of bytes); + 0 library functions; 1402 with a row.
+**1408 game functions / 585,629 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (48.03% of bytes); + 0 library functions; 1406 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -872,6 +872,10 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c3a50` | `sub_4C3A50` | 83 | game | `drawlist`: `yibuf_put` | src/ysf/drawlist.c, src/ysf/drawlist.h |
 | `0x4c3ab0` | `sub_4C3AB0` | 216 | game | `skybox`: `ymenu_sprites_init` | src/ysf/skybox.c, src/ysf/skybox.h |
 | `0x4c3b90` | `main2_new_4C3B90` | 146 | game | `dialog`: `main2_new` | src/gmisc.c |
+| `0x4c3c30` | `main2_delete_4C3C30` | 27 | game | `main2`: `ymain2_delete` | src/ysf/main2.h |
+| `0x4c3c50` | `sub_4C3C50` | 323 | game | `main2`: `ymain2_dtor` | src/ysf/main2.h |
+| `0x4c3ed0` | `GoWndMain2__vf8` | 164 | game | `main2`: `ymain2_update` | src/ysf/main2.h |
+| `0x4c5950` | `sub_4C5950` | 130 | game | `main2`: `ym2_tabs_draw` | src/ysf/main2.h |
 | `0x4dd480` | `wndtext_new_4DD480` | 269 | game | `title`: `wndtext_new` | src/gscr_wnd.c |
 | `0x4dd590` | `shop2_delete_4DD590` | 27 | game | `title`: `wndtext_delete` | src/gdtor.c |
 | `0x4dd5b0` | `sub_4DD5B0` | 227 | game | `title`: `wndtext_dtor` | src/gdtor.c |
