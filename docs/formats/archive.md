@@ -1,13 +1,15 @@
 # Archive format — `.ni` index + `.na` payload (+ `.Z` entries)
 
-> **Status:** verified against `ys6_win_dx9.exe` (IDA, dx9 VAs) and against every entry of
-> the shipped archives  \
-> **Last verified:** 2026-10-14  \
-> **Lead:** `../ys-rendering/docs/FORMAT_SPECS.md` §1 — header, cipher and record layout
-> confirmed; its `file_id` is the name hash below, and its `.Z` "CRC32" is real but unread.
-> Port: `src/nnk.c` (index, merge, lookup), `src/unpack.c` (`.Z`), `src/inflate.c`.
+Checked 2026-12-23: `tools/formats/gamefs.py --check` over every record of Ys VI's and Felghana's archives (every `.na` byte
+in exactly one record, every `.Z` inflated); mount, lookup, read and unpack against the exe's pseudocode. Open: `FUN_004d3660`'s
+path collapsing and the `.nu` files' purpose (no shipped name exercises the first; no reader for the second).
 
-Retail source file names (from assert strings): `.\core\nnk_file.cpp`, `.\core\unpack.cpp`.
+All of the game's files (maps, models, textures, scripts, sounds) sit in `release\*.na`, one blob per archive.
+`*.ni` beside it indexes them: name, size, offset, the index enciphered. Most entries are zlib-packed (`.Z`).
+The engine mounts them at start-up and every loader asks it for files by name.
+
+Port: `src/nnk.c` (index, merge, lookup), `src/unpack.c` (`.Z`), `src/inflate.c`. Lead `../ys-rendering` §1: confirmed, but
+its `file_id` is the name hash below and its `.Z` "CRC32" is unread. Retail source file names (from assert strings): `.\core\nnk_file.cpp`, `.\core\unpack.cpp`.
 
 ## Mount sequence — `FUN_004cff00` (engine subsystem startup)
 
@@ -24,8 +26,8 @@ At most **4 slots** (`this+420` counter; `FUN_004d3850` returns `E_FAIL` at ≥4
 object is a singleton at `DAT_005db118` (set by `FUN_004d3450`).
 
 `.nu` files (`data.nu`, …) are **never opened by the exe** (no format string or path builds
-one): 20-byte records `{u32 hash; u16 year, month, ?, day, hour, minute, second, ms}` —
-build-time file timestamps (2003–2004). Ignore.
+one): 20-byte records `{u32 hash; SYSTEMTIME}` (year, month, weekday, day, hour, minute, second, ms) —
+one per `.ni` record, the same hashes; file timestamps (years 1998..2015). Ignore.
 
 ## `.ni` file — `FUN_004d2d80` (LoadNNKFile)
 
@@ -59,8 +61,9 @@ for (p = begin; p < end; p++) { s *= 15625; *p -= (uint8_t)(s >> 16); }   /* see
 Stored names are already normalized (upper case, `\` separators, no leading `DATA\`);
 compressed entries carry a `.Z` suffix (e.g. `MAP\S_55\S_5525\H\_C_A_TUNO.DDS.Z`).
 
-Measured on the shipped files: `data` 13,402 records, `data_us` 1,343, `data_1201` 7,
-`data_a00` 1 — every stored hash = hash(stored name), every table sorted, flags 0.
+Measured on the shipped files: `data` 13,402 records, `data_us` 1,343 (1,288 of them replace a `data` entry),
+`data_1201` 7, `data_a00` 1 (all replace) — every stored hash = hash(stored name), every table sorted, flags 0, no name
+twice in one index, records tile each `.na` with no gap and no overlap.
 
 ## Overlay merge — `FUN_004d3850`
 
@@ -131,6 +134,12 @@ preallocated block only when it is free and `usize` fits its capacity, else NULL
 `0x5c9568` (in) / `0x5b9568` (out). Any read/inflate error throws
 `"%s read error.\r\nArchive is corrupt.\r\nPlease reinstall the game."`.
 
-Measured: 13,951 `.Z` entries inflate to exactly `usize` with CRC-32 = header dword; 801
-entries are stored raw (`.VSO`, `.WAV`, `.SL2`, a few `.DDS`/`.BMP`/`.TXT`); one entry is
-all zeros (see quirks).
+Measured: 13,951 `.Z` entries inflate to exactly `usize` with CRC-32 = header dword, nothing after the stream; 801
+entries are stored raw (`.VSO` 482, `.WAV` 304, `.SL2` 8, `.DDS` 5, `.BMP`, `.TXT`); one entry is
+all zeros (`MAP\S_90\S_9021\S_9021__W.YCO.Z`, see quirks).
+
+## Felghana
+
+Same `.ni` / `.na` / `.Z` / `.nu` layout and cipher seed. Two archives: `data` (13,383 records) and `data_us` (1,785, all
+replace a `data` entry), the second mounted only if `release\data_us.na` opens (`0x50f880`). 14,198 `.Z` entries, all clean;
+970 raw (`.SFK` 3 besides Ys VI's kinds); no all-zero entry.
