@@ -168,6 +168,38 @@ snipe() {
         2>&1 | grep -E "found:|PENDING" | cut -c1-90
     ./rd eval $r level exp hp mp "f32($A+0xd8)" | sed 's/.*= //;s/ .*//' | tr '\n' ' '; echo " <- level exp hp mp foe-hp"
 }
+# kl R ADDR.. [-- LOSS 0 by default]: each foe (0xADDR = first column of `rd map R actors`) killed by repeated search stretches,
+# losing at most ${LOSS:-0} hp a stretch (M420 / M480 / M470 die without any damage); PYMIN=0.9 SETTLE=30 on platforms
+kl1() {
+    local r=$1 A=$2 B="f32($2+0xd8)" P="pad(f32($2+0x50) - px, pz - f32($2+0x58))" b h m t0=$SECONDS
+    while ((SECONDS - t0 < ${3:-100})); do
+        b=$(./rd eval $r "$B" | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//'); m=$(mapof $r)
+        [ "${b%.*}" -le 0 ] && break
+        [ "$(./rd eval $r pl_locked | sed 's/.*= //;s/ .*//')" = 1 ] && break
+        timeout 90 ./rd search $r --goal "$B <= $((${b%.*} > 200 ? ${b%.*} - 200 : 0))" \
+            --avoid "py < ${PYMIN:--99} or hp < $((${h%.*} > ${LOSS:-0} ? ${h%.*} - ${LOSS:-0} : 1)) or map != $m" \
+            --cell "(px // 2, py // 2, pz // 2, $B // 50, frame // 45)" --score "-$B + 4 * hp - hypot(px - f32($A+0x50), pz - f32($A+0x58))" \
+            --apply-best --time-limit 30 --shorten-time 4 --settle ${SETTLE:-0} \
+            --actions "{$P}*10" "(Z .*3)x5" "{$P}*4 (Z .*3)x6" "X*12 (Z .*3)x5" "{$P|X}*8 (Z .*3)x6" "C*3 .*20" "C*150 .*30" \
+                      "L*12" "R*12" "U*12" "D*12" "{X}*12 {$P}*8" ".*16" >/dev/null 2>&1
+        echo "$A $b -> $(./rd eval $r "$B" | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | sed 's/.*= //;s/ .*//')"
+        [ "$(./rd eval $r "$B >= $b and hp == $h" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+    done
+}
+kl() { local r=$1 a; shift; for a in "$@"; do ((SECONDS > ${MOBT:-150})) && break; kl1 $r $a; done; }
+# leg R X Z [TOL]: onto the platform at (X, Z) over gaps (S_5009's trap floor), standing (py 1.075) after 30 idle frames,
+# no damage; take the waypoints of `rd go R exit N --plan` one by one (26 of them cross S_5009)
+leg() {
+    local r=$1 x=$2 z=$3 m h P
+    m=$(mapof $r); h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+    P="pad($x - px, pz - ($z))"
+    timeout 100 ./rd search $r --goal "hypot(px - ($x), pz - ($z)) < ${4:-1.8} and abs(py - 1.075) < 0.2" \
+        --avoid "py < -2 or map != $m or hp < $h" --cell "(px // 1, pz // 1, py // 1)" --score "-hypot(px - ($x), pz - ($z))" \
+        --apply-best --settle 30 --time-limit 50 --shorten-time 4 \
+        --actions "{$P}*4" "{$P}*10" "{$P}*3 {$P | X}*12 {$P}*14" "{$P | X}*6 {$P}*18" "{$P | X}*14 {$P}*3 {$P | X}*12 {$P}*16" \
+                  "{$P}*8 {$P | X}*14 {$P}*3 {$P | X}*12 {$P}*16" "D*5" "L*5" "R*5" "U*5" "DL*5" "UL*5" ".*16" 2>&1 | grep -E "found:|PENDING" | cut -c1-80
+    ./rd eval $r map px py pz hp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp  (leg $x $z)"
+}
 # bosshp R ADDR [LOSS [S]]: a boss that is not an actor (HP = f32(ADDR+0xd8), position +0x50 / +0x58; Gildias 0x300950f0):
 # stretches of -300 by search (moves, C tackles, sword strings), each losing at most LOSS hp, for ~2 min; call again
 bosshp() {
