@@ -63,7 +63,7 @@ typedef struct rt_catch_host {
     void (*restore)(const uint32_t *s);   /* … put back when a throw lands in the catch */
     uint32_t *nlg;                        /* the CRT's __NLG_Destination + 4 (0x56d414: destination, code, frame), which
                                            * retail's catch leaves at { its continuation, 2, the frame's EBP } */
-    void (*caught)(int kind);             /* a note (rhost: the log) */
+    void (*caught)(int kind, const char *text);   /* a note (rhost: the log); text: the RuntimeError's, else NULL */
 } rt_catch_host;
 extern rt_catch_host g_rt_catch_host;
 void rt_try_enter(rt_catch *c, char *text, uint32_t cont_rt, uint32_t cont_ba);

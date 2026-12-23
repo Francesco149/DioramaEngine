@@ -464,7 +464,11 @@ static void **rt_slot(void)
 }
 static void rt_save(uint32_t *s) { s[0] = (uint32_t)g_hd[0]; s[1] = ysf_hook_top; s[2] = ysf_hostn; }
 static void rt_restore(const uint32_t *s) { g_hd[0] = (int)s[0]; ysf_hook_top = s[1]; ysf_hostn = s[2]; }
-static void rt_caught(int k) { rh_log("rt catch: app_main caught a %s (frame %u)\n", k == 1 ? "RuntimeError" : "std::bad_alloc", g_frame); }
+static void rt_caught(int k, const char *text)
+{
+    rh_log("rt catch: app_main caught a %s (frame %u)\n", k == 1 ? "RuntimeError" : "std::bad_alloc", g_frame);
+    if (text) rh_log("rt catch: its text: %.511s\n", text);
+}
 static void bind_all(void)
 {
     g_rt_catch_host = (rt_catch_host){ rt_slot, rt_save, rt_restore, (uint32_t *)(uintptr_t)0x57a474u, rt_caught };   /* __NLG_Destination + 4 */

@@ -112,7 +112,7 @@ static EXCEPTION_DISPOSITION __cdecl rt_seh(EXCEPTION_RECORD *er, void *frame, C
         g_rt_catch_host.nlg[2] = (uint32_t)(uintptr_t)c->reg + 0xc;   /* 0x40aa50's EBP: its registration is [ebp - 0xc] */
     }
     if (g_rt_catch_host.restore) g_rt_catch_host.restore(c->host);
-    if (g_rt_catch_host.caught) g_rt_catch_host.caught(k);
+    if (g_rt_catch_host.caught) g_rt_catch_host.caught(k, k == 1 ? c->text : NULL);
     __builtin_longjmp(c->jb, 1);
 }
 #endif

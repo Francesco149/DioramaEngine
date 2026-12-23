@@ -81,7 +81,7 @@ static char g_logpath[MAX_PATH];
 void rh_product_error(const char *text)
 {
     char b[2048];
-    snprintf(b, sizeof b, "%s%s%s", text, *g_logpath ? "\n\nLog: " : "", g_logpath);
+    snprintf(b, sizeof b, "%s%s%s", text, g_log ? "\n\nLog: " : "", g_log ? g_logpath : "");   /* before the log is open: no file to name */
     MessageBoxA(NULL, b, PRODUCT_TITLE, MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
 }
 static void die(const char *fmt, ...)
@@ -213,6 +213,9 @@ void rh_product_paths(int argc, char **argv)
     if (!_stricmp(base_of(g_exe), ED_OTHER_EXE) && is_file(g_exe)) other_game(g_exe);
     if (!is_file(g_exe)) {
         char d[MAX_PATH], other[MAX_PATH + 32];
+        if (strchr(g_exe, '?'))   /* the ANSI calls' stand-in: the original has the same limit and ends without a word */
+            die("The path of the game has characters this Windows cannot give to older programs (shown as ?):\n%s\n\nMove or copy the "
+                "game into a folder with plain letters only, for example C:\\Games. The original game does not start from this folder either.", g_exe);
         dir_of(g_exe, d, sizeof d);
         snprintf(other, sizeof other, "%s\\" ED_OTHER_EXE, d);
         if (is_file(other)) other_game(other);
@@ -221,6 +224,19 @@ void rh_product_paths(int argc, char **argv)
             ED_PRODUCT ".ini beside " ED_PRODUCT ".exe.", g_exe);
     }
     if (!is_dir(g_game)) die("The game folder does not exist:\n%s", g_game);
+}
+
+/* d3dx9_43.dll (Microsoft's DirectX runtime, not part of Windows): the original's import, so without it Windows itself says so and nothing
+ * starts. Here the image is mapped by hand (retail_map stubs what is missing) and ours is delay-loaded: asked for first, the game's
+ * folder before the system, as the original finds it (this exe may lie elsewhere) */
+static void need_d3dx(void)
+{
+    char p[MAX_PATH + 16];
+    snprintf(p, sizeof p, "%s\\d3dx9_43.dll", g_game);
+    if ((is_file(p) && LoadLibraryA(p)) || LoadLibraryA("d3dx9_43.dll")) return;
+    die("d3dx9_43.dll is missing (error %lu). The game needs it, and so does the original: it is part of Microsoft's DirectX runtime.\n\n"
+        "Start the original game once from Steam (Steam installs the runtime then), or install Microsoft's \"DirectX End-User Runtimes "
+        "(June 2010)\". Then start " ED_PRODUCT ".exe again.", GetLastError());
 }
 
 /* the supported build only: the port binds to this build's addresses (every hook row, every global) */
@@ -241,6 +257,7 @@ void rh_product_verify(const char *exe_abs)
             "data of exactly that file; use an unmodified copy from the Steam install.", exe_abs, (unsigned long long)total,
             hex, ED_EXE_SIZE);
     rh_log("product: the supported build (" ED_EXE_BUILD ") — its data sections only (no code is mapped)\n");
+    need_d3dx();
 }
 
 /* ---- the live platform's overrides ---- */

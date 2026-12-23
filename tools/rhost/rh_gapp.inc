@@ -199,10 +199,11 @@ static void rt_host_restore(const uint32_t *s)
     for (int i = (int)s[0]; i < g_hd; i++) { free(g_hf[i].buf); g_hf[i].buf = NULL; }
     g_hd = (int)s[0]; g_hook_top = s[1]; g_gc_n = (int)s[2];
 }
-static void rt_host_caught(int k)
+static void rt_host_caught(int k, const char *text)
 {
     g_rt_caught++;
     rh_log("rt catch: app_main caught a %s (frame %u)\n", k == 1 ? "RuntimeError" : "std::bad_alloc", g_frame);
+    if (text) rh_log("rt catch: its text: %.511s\n", text);
 }
 static void gapp_init_bind(void)
 {
