@@ -248,8 +248,7 @@ void yboss7_setup(yboss7 *o)
     memcpy(o->hand_at, &o->h.xform._41, 12);
     for (int k = 0; k < 28; k++) yfx_preload(s_se[k]);
     if (o->mute) return;
-    yvoice_stop(3500);
-    yvoice_play("vo_11007_c", 1024);
+    yvoice_say("vo_11007_c", 1024);                                   /* YSF_00423400 inlined: nothing with the voices off */
 }
 
 /* ---- its places ---- */
