@@ -4,8 +4,8 @@
 + ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
 `tools/rhost/blocks_verdicts.tsv`.
 
-**State 2026-12-23: not finished.** 1,668 blocks (31 KB, 5 % of the blocks of the ported game functions) are `open`: neither run, compared nor explained
-(2,578 before the altered calls below). The table is the state of 2026-12-22; `blocks.py` prints today's.
+**State 2026-12-23 evening: not finished.** 1,056 blocks (16 KB) are `open`: neither run, compared nor explained
+(2,578 before the altered calls below, 1,668 before §Second part). The table is the state of 2026-12-22; `blocks.py` prints today's.
 
 | class | before | after | meaning |
 |---|---|---|---|
@@ -59,7 +59,7 @@ one-time sweeps. The mouse ones are seeded random clicks over a play's start.
 | `0x4a0ad0` | `wndzzz_update` | 29 | 456 | time attack records window, the parts not Steam's |
 | `0x4b2150` | `xx_proj_update` | 24 | 1251 | +0x1c4, +0x124, kind 0x16 |
 | `0x4e1880` | `rs_select` | 46 | 1160 | a render state already set as wanted (`ne` on the cached value) |
-| `0x4486f0` | `text_subst_load` | 55 | 1136 | 0x5a08a0 non-zero on entry: loaded a second time |
+| `0x4486f0` | `text_subst_load` | 55 | 1136 | `TextFilter_Dictionary` set (`ini-dictionary`) |
 | `0x4ab970` | `xx_puffs` | 19 | 1025 | its count argument 0 / 1 |
 | `0x4a5f50` | `pic_draw` | 25 | 871 | a name whose 4th byte is not `3`; flag 1 |
 | `0x411910` | `rm_flags_update` | 33 | 834 | the warp page by mouse |
@@ -99,6 +99,38 @@ Retail and the port on a play's state with a few fields changed (`tools/rhost/RE
 **Odd ini files** (one-time, 120 seeded `ys6_win.ini` on `quit-title`: long and empty names, open quotes, lone lead bytes, GUIDs; pure vs hybrid, the written ini too):
 33 blocks run for the first time. LF / CRLF files, 111: 109 end equal, 2 die in both (0x4d408f, a division by a zero from the ini). CR-only files, 9: one line
 to retail, a token past 1,024 bytes runs over the tokenizer's stack buffer (0x4c7ac9) and retail dies every time; the port cuts it and starts.
+
+## Second part (2026-12-23 evening): nets, then reading — no port error found
+
+- **Constants** (`tools/port/consts.py --ed dx9 [--cls CLASS,..] [--off]`): the immediates, floats, strings and callees of the open blocks against the build. Every line read:
+  inlined callees, unrolled loops, folded masks; no wrong literal. (Felghana's same net had found a wrong texture pair.)
+- **Twins** (`tools/rhost/ysftwin.py BATCH..`): open blocks whose Felghana counterpart ran from the same C without a `DE_GAME_YSF` in it: class `ysf-twin`, weaker than run.
+- **Resolutions no play had**: 16:10 (aspect factor 1.2, below retail's 1.21: other side strips and pictures), 21:9, more menus at 5:4. 36 one-time plays, pure = hybrid, state and D3D
+  stream. **A full bag** (one of every item 0..72, 999,999 gold: `save_patch` item0..item72, gold): 9 plays, all equal.
+  Filed: `res16x10-shop-mouse`, `res16x10-newgame-intro`, `res21x9-ark-core-beam`, `bag-leg-15`, `bag-shop-mouse`.
+- **Altered calls again, with the walk over compared constants** (the first part ran before it existed): 18 plays, `--open --k 6 --states 1`, all end as the pure run
+  (window-close, catastrophe-field, ark-core-beam, save-delete, time-attack, title-modes, ericcil-lightning, lanaluna-nightmare, bikini-hard, shop-mouse;
+  leg-10, leg-15, leg-17a, leg-04b, nightmare-leg-05b, -02-mythos, -18, -12a): 209 K comparisons, no port bug, two verdicts. `ini-keys` left the game at frame 0: not counted, cause not looked for.
+  `perturb.py` had lost the reference glyphs (`--glyphs`), so every play ended with another hash: fixed.
+- **Read against the disassembly** (class `read`, one line each in `blocks_verdicts.tsv`): boss 4's left arm and both-arms cases, the bosses' marks without a mirror target, the healer
+  (0x46b910), an actor thrown back at an edge (0x44add0), the slide along parallel planes (0x4ce4d0), both big item grids, wading ripples, an old or corrupt save, the ending's difficulties, item 64
+  in the shop. Dead: the shop's "how many" box (state 5 is never written).
+- **Corrected:** 0x4486f0's open part is not a second load: it is `TextFilter_Dictionary` (`ini-dictionary` runs it).
+
+| class | before | after |
+|---|---|---|
+| perturbed | 1043 | 1254 |
+| open | 1668 | 1056 |
+| steam | 294 | 340 |
+| read | 28 | 282 |
+| idiom | 180 | 176 |
+| data | 257 | 153 |
+| dead | 66 | 74 |
+| ysf-twin | 0 | 66 |
+| null | 48 | 47 |
+| rng | 29 | 28 |
+
+Open: 1668 blocks (31193 bytes) → **1056 (16552 bytes)**. The largest left: 0x4f1bd0 `sub_4F1BD0` 644 B, 0x4b0680 `xx_aim_setup` 621 B, 0x4e3250 `anim_track_sample_4E3250` 475 B, 0x4ca790 `sub_4CA790` 439 B, 0x4e1880 `rs_select` 436 B, 0x4a20d0 `xx_mirror_update` 379 B, 0x4cbab0 `sub_4CBAB0` 361 B, 0x4b2150 `xx_proj_update` 284 B, 0x40e250 `sh_upgrade_update` 246 B, 0x47f040 `boss5_think` 228 B, 0x4ee320 `ga_ogg_refill` 206 B, 0x487e70 `sub_487E70` 203 B, 0x40a320 `app_init` 197 B, 0x49d960 `str_escapes` 190 B.
 
 ## Go on
 

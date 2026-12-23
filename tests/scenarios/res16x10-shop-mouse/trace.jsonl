@@ -1,0 +1,4 @@
+# shop-mouse's play at 1280x800 (16:10): the narrow side strips of menus, shop and Catastrophe grids (aspect factor 1.2, below retail's 1.21)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:shop-mouse"}
+{"ini": {"renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 800}}}

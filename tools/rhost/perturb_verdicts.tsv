@@ -77,3 +77,5 @@
 4e7840	0058eb4c:4@	retail-ub	Felghana: no live actor to choose from (the player is always one): the key read from the dead stack
 4386a0	005c5698:4@004389(?:74|bc) \S+>(?![0123] )[0-9a-f]+ 	retail-ub	Felghana: a sword level past 3: the combo tables' pointers 0x57d3c4 and the finishers 0x55a294 read behind their four
 435e20	005c5660:4@\S+ \S+>(?![012345] )[0-9a-f]+ 	retail-ub	Felghana: an armour's number past 5: the skins' tables 0x55be30 / 0x55be3c read outside their six
+4a8460	:4@004a8756 \S+>0 	retail-ub	as above: no items asked for, seen at the loop's end
+4e0720	:4@004e075d \S+>[89a-f][0-9a-f]{7} 	value-range	a glyph texture's height below -2^24: the int no longer fits a float

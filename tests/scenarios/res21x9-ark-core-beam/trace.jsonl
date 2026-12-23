@@ -1,0 +1,4 @@
+# ark-core-beam's play at 2560x1080 (21:9)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:ark-core-beam"}
+{"ini": {"renderer": {"BackBufferWidth": 2560, "BackBufferHeight": 1080}}}

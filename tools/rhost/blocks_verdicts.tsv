@@ -25,3 +25,28 @@ fn:sv_load	(367359|96c|,4$|sub_4E5030)	file	as above
 4a0ed9>4a0ee1	.	steam	as above
 fn:rt_measure	case	data	a text tag other than <color> / <scale>: in no shipped text (reach.py --check)
 fn:rt_layout	case	data	as above
+src:gapp.c	0x5b955[48]	steam	Steam cloud objects: null without Steam
+src:gdata.c	0x5b955[48]	steam	as above
+src:gcredits.c	0x5b955c	steam	Steam's leaderboard object
+src:gframe.c	0x56eea[cd]	steam	a store client is up (Steam / Galaxy)
+src:gmisc.c	0x56eeac	steam	as above
+src:gmisc2.c	0x56eeac	steam	as above
+va:4700a0	phi\{f.*,(0|6|13|1f|15|18)$	dead	the hit height is lifted for volume 17 or 29 only; the unrolled parts hold 0, 6, 19, 31, 21, 24
+va:4700a0	movsx	dead	as above: none of the table's volumes 8..12 is 17 or 29
+va:4700a0	sub_4B9F70|Monster_CreateActionTable	read	the mirror's render target could not be made / the ground mark not drawn: 0x471fb5..0x472153 compared with boss1_update
+va:473600	sub_4B9F70|Monster_CreateActionTable	read	as above, 0x475311..0x475446
+va:4779b0	sub_4B9F70|Monster_CreateActionTable	read	as above, 0x4784a1..0x47865d
+va:47ac50	.	read	the left arm's flight and return, both arms' slam while the other is broken: compared with arm_fly, arm_back, update_whole
+va:4795c0	.	read	both arms broken, the player's x clamp, the start line: compared with boss4_think
+va:46b910	.	read	the healer's two searches, unrolled by 4: compared with enemy_ai49 / nearest
+va:44a810	.	read	stuck at an edge, thrown back: 0x44add0..0x44afbe compared with actor_move
+va:449780	.	read	actor_vec3_eq
+va:43ca80	.	read	a version 3 save, gold past 999,999, a save whose data is corrupt: compared with sv_load
+va:40bda0	.	read	the ending on Easy / Hard / in Catastrophe mode, the roll's timer still inside: compared with credits_end
+va:4ce4d0	.	read	the slide along two parallel planes, a head's unit not cached: compared with sweep_slide
+src:gcast.c	0x2c,(0|\('phi',\))$	read	a segment's unit not cached yet: seg_unit_ok, whose computing path runs at its other callers
+va:419b20	.	read	Catastrophe's item grid: the Map item, the five pictures' items (texture ids both ways of the aspect), the message: compared with cg_update
+va:418300	.	read	the 32-slot grid: the same, the healing items with both companions along, the cures: compared with cg_update / cg32_usable
+va:4af1c0	.	read	ripples where the owner wades: compared with wade_ripples
+va:49d0a0	0x579bc8	read	item 64 held, the shop buying at 3/4: compared with sh_step
+va:420da0	.	dead	the "how many" box (state 5): nothing in the game writes 5, the list goes to 6 (gshopp.c: one at a time); drawing compared with sh_qty all the same

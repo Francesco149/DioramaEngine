@@ -6,7 +6,7 @@ Retail functions the port cites as `FUN_<va>` (src/). *rhost hook* = the functio
 replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run).
 
 <!-- game: 4254 functions, 958891 bytes -->
-**2162 game functions / 851,336 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.78% of bytes); + 314 library (CRT, FLIRT) functions / 68,524 bytes; 1616 with an rhost hook.
+**2165 game functions / 851,563 bytes** cited, of 4,254 non-library functions / 958,891 bytes in `ys6_win_dx9.exe` (88.81% of bytes); + 314 library (CRT, FLIRT) functions / 68,524 bytes; 1616 with an rhost hook.
 
 | VA | IDA name | bytes | kind | rhost hook | port source |
 |---|---|---|---|---|---|
@@ -1517,6 +1517,7 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4c9250` | `sub_4C9250` | 125 | game |  | src/ginifile.c |
 | `0x4c92d0` | `sub_4C92D0` | 184 | game |  | src/ginifile.c, src/ginifile.h |
 | `0x4c9420` | `sub_4C9420` | 170 | game |  | src/ginifile.c |
+| `0x4c94d0` | `sub_4C94D0` | 117 | game |  | src/ysf/stl.c |
 | `0x4c95d0` | `sub_4C95D0` | 177 | game |  | src/ginifile.c, src/ginifile.h |
 | `0x4c96e0` | `sub_4C96E0` | 162 | game |  | src/ginifile.c |
 | `0x4c9790` | `CopyBackwardItem56Array_4C9790` | 70 | game |  | src/ginifile.c |
@@ -2007,6 +2008,8 @@ replace hook in `tools/rhost/rh_hooks.c` (`rhost.py verify` is the evidence run)
 | `0x4f4d60` | `sub_4F4D60` | 302 | game | `z_flush` | src/zinflate.c, src/zinflate.h |
 | `0x4f4e90` | `sub_4F4E90` | 970 | game | `z_fast` | src/zinflate.c, src/zinflate.h |
 | `0x4f5c68` | `??_U@YAPAXI@Z` | 11 | lib |  | src/crt_core.h, src/crt_heap.c |
+| `0x4f5d11` | `sub_4F5D11` | 55 | game |  | src/ysf/stl.c |
+| `0x4f5d49` | `std___Xran_4F5D49` | 55 | game |  | src/ysf/stl.c |
 | `0x4f5e66` | `??_V@YAXPAX@Z` | 11 | lib |  | src/crt_core.h, src/crt_heap.c |
 | `0x4f5f4d` | `??3@YAXPAX@Z` | 11 | lib |  | src/crt_core.h, src/crt_heap.c |
 | `0x4f6444` | `_sprintf` | 125 | lib |  | src/crt_stdio.c, src/crt_stdio.h |

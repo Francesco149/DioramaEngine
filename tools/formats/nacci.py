@@ -10,6 +10,8 @@ Ys VI's patchable fields (block offsets = the game block 0x579818 + off; each on
   level       the player's level (pstate stats +0x2C) — summary +0x34; with exp ≥ the level's total (gameinfo's curve:
               Lv60 = 530850) the load (dirty 0x75) keeps it
   exp         the player's Exp (a float, pstate stats +0x14) — summary +0x40
+  gold        0x579a90 (block +0x278) — summary +0x44; past 999,999 the load cuts it
+  item0..72   how many of each item are held (0x579ac8 + 4 n, -1: never had)
   sword1..3   the three swords' levels (pstate equip sword[k] +0xC) and their last-applied copy 0x579cc4 [k] (1..11)
 The load (gload.c 0x42f... diff_mul) derives the difficulty's damage factor 0x57a144 from +0x414 itself.
 
@@ -26,6 +28,8 @@ F_YS6 = {"difficulty": (0x414, 0x48, 1, "i", ()), "catastrophe": (0x7FC, 0x50, 0
           "level": (0x1B8 + 0x98 + 0x2C, 0x34, 0, "i", ()), "exp": (0x1B8 + 0x98 + 0x14, 0x40, 0, "f", ()),
           "sword1": (0x1B8 + 0x58 + 0x0C, None, 0, "i", (0x4AC,)), "sword2": (0x1B8 + 0x68 + 0x0C, None, 0, "i", (0x4B0,)),
           "sword3": (0x1B8 + 0x78 + 0x0C, None, 0, "i", (0x4B4,))}
+F_YS6["gold"] = (0x278, 0x44, 0, "i", ())
+F_YS6.update({f"item{n}": (0x2B0 + 4 * n, None, 0, "i", ()) for n in range(73)})
 
 
 F_YSF = {"level": (0x298, 0x34, 0, "i", ()), "exp": (0x280, 0x48, 0, "f", ()), "gold": (0x294, 0x4C, 0, "i", ()),

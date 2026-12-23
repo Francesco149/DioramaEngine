@@ -1,0 +1,4 @@
+# newgame-intro's play at 1280x800 (16:10): the title's and the opening pictures' 16:10 sides
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:newgame-intro"}
+{"ini": {"renderer": {"BackBufferWidth": 1280, "BackBufferHeight": 800}}}
