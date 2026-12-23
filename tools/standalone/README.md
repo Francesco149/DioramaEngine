@@ -95,6 +95,7 @@ half passes** (0 spans; before: 348 spans, 70,299 B).
 - gdtoa's `fivesbits[]` (in our exe through mingw's `strtod`) holds 35, 38, 40, 42 as retail's achievement table does: the prover computes that table and sets it aside by content.
 - **Live** (`live.py`, Ys VI too): the product on the farm under wine, a folder and a prefix of its own, `UserProfileHere=1`, real key presses, a null-sink sound server, pictures.
   `setup`, `start --fresh`, `keys "z Up:1500"`, `shot NAME`, `log`, `stop`, `clean`.
+  `--original` = the user's own exe the same way, beside the product (folder, prefix, display, units of its own): the comparison for whatever a play cannot show. `wm`, `sh -`.
 
 **In the nightly** (owner, 2026-12-23): further assets of the same `nightly` release, only on Felghana's own record. `tools/ci/nightly_felghana.sh` (a step of `nightly.yml` that never fails) =
 `standalone_ready --ed ysf`, the build, `prove_no_retail_code.py --ed ysf --no-game`, the asset scan; any "no": `ship=false`, Ys VI goes out alone, `nightly_notes.sh` says so in a line, the

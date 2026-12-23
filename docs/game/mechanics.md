@@ -252,8 +252,8 @@ inventory uses a separate Catastrophe grid (`cMenuInventCtrlCata` [EXE]). Achiev
   `R`/`L` flips the page (No.09 = page 2 slot 1); the page is remembered. An occupied slot asks a confirm whose cursor
   starts on No (`Overwrite this save file?`): `L` then Z overwrites. The save screen closes itself right after writing.
 - Files: `ys6_NN.nacci` = slot NN+1; title probes 64 names; slot rows `No.%02d`, empty `-- No Data --`,
-  `-- Broken Data --`; `Delete this data?` [EXE][REPO]. Location: retail = `%APPDATA%\FALCOM\ys6_win\` (exe code,
-  [REPO]) — CONFLICT [PCGW] says `%USERPROFILE%\Saved Games\FALCOM\ys6_win\`; under rhost the profile dir is hermetic.
+  `-- Broken Data --`; `Delete this data?` [EXE][REPO]. Location: `%USERPROFILE%\Saved Games\FALCOM\ys6_win\` [PCGW]
+  [REPO] (the exe's GUID at 0x53a8cc = FOLDERID_SavedGames; seen live); under rhost the profile dir is hermetic.
   Steam/GOG cloud strings exist (`Failed to write save to the Steam Cloud.`) — whited out under rhost.
 - Load errors [EXE]: `Version mismatch.`, `File is corrupted.`, `File doesn't exist.`.
 - Corpus saves: slots 1–7 written by field-combat … boss-1 (slot 7 = after boss 1) [REPO FRONT].

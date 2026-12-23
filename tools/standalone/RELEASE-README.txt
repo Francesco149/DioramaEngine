@@ -14,6 +14,8 @@ Install
    (Steam: right-click Ys VI > Manage > Browse local files; usually
    C:\Program Files (x86)\Steam\steamapps\common\Ys VI\).
 2. Run diorama-standalone.exe.
+A PC on which the original game already runs needs nothing more. If a box says that d3dx9_43.dll is missing, start the
+original once from Steam, which installs it, or install Microsoft's "DirectX End-User Runtimes (June 2010)".
 
 For Ys: The Oath in Felghana there is a program of its own, diorama-standalone-felghana.exe (when a nightly has it); each
 refuses the other game with a message.
@@ -21,8 +23,9 @@ refuses the other game with a message.
 Elsewhere: run it with the path of your ys6_win_dx9.exe (or of its folder) as its argument, or put a file
 diorama-standalone.ini beside it containing one line:   exe=C:\path\to\Ys VI\ys6_win_dx9.exe
 
-Settings and saves are the game's own: the same ys6_win.ini and save files the original uses (in %APPDATA%\FALCOM\
-ys6_win, or the game folder's user\ when common.ini says UserProfileHere=1). Change settings with the game's own
+Settings and saves are the game's own: the same ys6_win.ini and save files the original uses. They are in your user
+folder under Saved Games\FALCOM\ys6_win (or in the game folder's user\ when common.ini says UserProfileHere=1).
+Without a settings file the game starts in full screen; Alt+Enter switches to a window. Change settings with the game's own
 config_dx9.exe. Keep backups of your saves while this is a nightly.
 
 Log

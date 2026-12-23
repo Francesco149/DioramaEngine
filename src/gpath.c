@@ -4,7 +4,7 @@
 #include <string.h>
 
 static const uint8_t s_legacy;
-static const GUID s_roaming = { 0x3EB685DB, 0x65F9, 0x4CF6, { 0xA0, 0x3A, 0xE3, 0xEF, 0x65, 0x72, 0x9F, 0x3D } };
+static const GUID s_roaming = { 0x4C5C32FF, 0xBB9D, 0x43B0, { 0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4 } };
 gpath_refs g_gpath = { &s_legacy, &s_roaming };
 
 /* PORT-DEBT(profile-legacy, stub, 0x4f1100): the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk)
@@ -51,7 +51,7 @@ int32_t app_data_dir(char *out, const char *user, const char *sub, char *a4)
     return 0;
 }
 
-/* FUN_004f1050 / YSF_005281f0: shell32's SHGetKnownFolderPath (looked up by name) for FOLDERID_RoamingAppData (KF_FLAG_CREATE 0x8000),
+/* FUN_004f1050 / YSF_005281f0: shell32's SHGetKnownFolderPath (looked up by name) for FOLDERID_SavedGames (KF_FLAG_CREATE 0x8000),
  * converted to the ANSI code page (256 bytes) + "\FALCOM\"; the wide string freed (CoTaskMemFree), the library too */
 int32_t roaming_app_data(char *out)
 {

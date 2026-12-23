@@ -98,5 +98,5 @@ entry `0x4dc414`. Sections `.text 0x401000+0x1239be`, `.rdata 0x525000`, `.data 
 | `logo.avi`, `opening.avi` | 5.7 / 40.5 MB | MPEG-1 system streams despite the name (DirectShow; `xvid.ax` is loaded, decodes nothing) |
 | `music\ys6_NN.ogg`, `music\bgmdef.txt` | | BGM + its definition table |
 
-Config: `common.ini` (`BaseDir`, `UserProfileHere` 0 = `%APPDATA%`-style profile dir,
+Config: `common.ini` (`BaseDir`, `UserProfileHere` 0 = `%USERPROFILE%\Saved Games\FALCOM\<game>_win\`,
 1 = `user\` next to the exe) → `ys6_win.ini`; saves under `user\<name>\`.

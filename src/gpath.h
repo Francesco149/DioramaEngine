@@ -1,7 +1,7 @@
 /* gpath.h — the profile's directories (retail `.\core\`): the save directory 0x4c72b0 ("user\<user name>\" with
  * common.ini UserProfileHere, else the per-user application data folder + "ys6_win\"), the folder pick 0x4d8b40 (by
  * GetVersionExA: NT 6+ SHGetKnownFolderPath 0x4f1050 unless the legacy flag 0x5dd76c; NT 4 / 5 and that flag: the shell's
- * special folder 0x4f1100; Win9x 0x4f0f40 — those two unported) and the known-folder query 0x4f1050 ("<RoamingAppData>
+ * special folder 0x4f1100; Win9x 0x4f0f40 — those two unported) and the known-folder query 0x4f1050 ("<Saved Games>
  * \FALCOM\"). Every Win32 call one gpath_calls field per retail call site (tools/rhost binds retail's IAT: rh_files.c's
  * hermetic overrides — its LoadLibraryA / GetProcAddress hand out the fake AppData root). */
 #pragma once
@@ -10,7 +10,7 @@
 
 typedef struct gpath_refs {               /* retail addresses in the comments */
     const uint8_t *legacy;                /* 0x5dd76c NT 6+: the special-folder path 0x4f1100 instead of the known folder */
-    const GUID *roaming;                  /* .rdata 0x53a8cc FOLDERID_RoamingAppData */
+    const GUID *roaming;                  /* .rdata 0x53a8cc FOLDERID_SavedGames (both exes; the names here say roaming) */
 } gpath_refs;
 extern gpath_refs g_gpath;
 

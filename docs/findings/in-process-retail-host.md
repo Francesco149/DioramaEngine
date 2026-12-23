@@ -58,7 +58,7 @@ direct : same under `_set_se_translator(0x4074a0)` (via `0x40abd0`).
 ## Config facts (`ys6_win.ini`)
 
 - Parser starts in the unnamed section: `IniVersion=0x103` (259) must precede any `[section]`.
-- Profile dir: `SHGetKnownFolderPath(FOLDERID_RoamingAppData)` + `\FALCOM\` + `ys6_win\`
+- Profile dir: `SHGetKnownFolderPath(FOLDERID_SavedGames)` + `\FALCOM\` + `ys6_win\`
   (`FUN_004f1050`, Windows 6.0+; older: `0x4f1100`, `SHGetSpecialFolderLocation`) — or `user\<GetUserName>\` with `common.ini` `UserProfileHere=1`.
 - The D3D config struct (0x88 bytes, copied to `0x5da328` by `FUN_004d8710`): `+0x04` behavior
   flags, `+0x08` `[renderer] Device` (−1 = unset), `+0x0C` `Adapter`, `+0x10/14` back-buffer

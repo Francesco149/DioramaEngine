@@ -47,7 +47,7 @@ the harbour; Dogi's dialogs; the first fight with the HUD.
 ## Config and profile
 
 - `0x407ab0`: `common.ini` beside the exe: `BaseDir`, `UserProfileHere`; the directory `0x50a520` (← `0x4c72b0`): `user\<user>\` when
-  `UserProfileHere`, else `0x512cc0` (← `0x4d8b40`): roaming AppData + `\FALCOM\` (`0x5281f0` ← `0x4f1050`, SHGetKnownFolderPath) + `ysf_win\`.
+  `UserProfileHere`, else `0x512cc0` (← `0x4d8b40`): Saved Games + `\FALCOM\` (`0x5281f0` ← `0x4f1050`, SHGetKnownFolderPath) + `ysf_win\`.
   Fallbacks on older Windows: `0x528070` (← `0x4f1100`: fsetup.dll walk, SHGetSpecialFolderLocation), `0x5282a0` (← `0x4f0f40`).
 - `ysf_win.ini` there: same format and `IniVersion` = 259 (0x103) as Ys VI; without it the window / `[kernel]` / `[game]` keys are not applied (`0x406090`,
   `0x406180`). Written at shutdown: `0x408290` (version, window position), `0x407fd0`: `[game]` BloodyEffectLevel, SaveFileNo, TitleCursorIndex,

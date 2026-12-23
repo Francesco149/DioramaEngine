@@ -1073,7 +1073,7 @@ Checked 2026-12-23: run (`run_crt_special_diff.sh`, now on the farm: retail's ow
 
 ## 87. The profile path is the ANSI code page's: a user name it cannot hold leaves no settings and no saves
 
-Retail asks the shell for the roaming AppData folder in UTF-16 (`SHGetKnownFolderPath`, `FUN_004f1050`) and converts it
+Retail asks the shell for the Saved Games folder in UTF-16 (`SHGetKnownFolderPath`, `FUN_004f1050`) and converts it
 with `WideCharToMultiByte(CP_ACP, 0, …, 256, NULL, NULL)` — every later use is an A function (`CreateFileA`,
 `GetFileAttributesA` / `CreateDirectoryA` in the directory walk `FUN_004c7740`). On a Japanese Windows (ANSI 932) the
 name becomes SJIS and works: the walk splits with `_mbschr` / `_mbsrchr`, whose mbctype the CRT start-up builds from

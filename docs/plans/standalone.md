@@ -242,6 +242,14 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
 - **Ys VI's live findings, one by one:** strtok's token (`crt_getptd()`: shared row) ✓ live; alt-tab ✓ live + `focus-lost`; quitting ✓ live (Alt+F4, title) + `quit-*`; Print Screen: `screenshot`, live it
   waits for `config_dx9.exe` (retail's own endless loop when the tool is missing; not in the farm's copy); the ini a shutdown wrote (atof): ✓ live + `ini-retail`; the entry-stub page: Felghana's hooks take
   their own allocation; full screen (no ini) + Alt+Enter ✓ live, which Ys VI's table lists as never run.
+- ☑ **Beside the originals** (2026-12-23, `live.py --original`: both original exes start live under wine without Steam; same folder, settings, keys, pictures compared):
+  equal in both games: F1..F12, Print Screen (`screenshot\imgNN.png` by the settings tool), Pause, Windows key, numpad, Alt+Enter, minimise; Alt+F4 / the close button in play and
+  menus (Felghana: also title, logo movie, dialogue), the ini written at the end byte for byte; full-screen start without an ini; saves loaded crosswise (Felghana);
+  the settings tool's file taken over and written back unchanged (Felghana); folder with blanks, read-only folder, full path, `UserProfileHere=0`; no `release\`: the same box.
+  **Found and fixed:** no `d3dx9_43.dll` = the product ended without a word (`need_d3dx`, `rh_product.c`); the DLL beside the game not found when the product lies elsewhere;
+  a folder name outside the ANSI code page = `???` without a reason; the profile folder is Saved Games, not AppData (READMEs, `gpath.c`'s literal).
+  **The originals' own, kept:** a second start while Felghana runs ends in a null read (0x415419: `yapp_init`'s refusal is not looked at, the pools are not there); a 640x480 window put to a larger
+  full screen by Alt+Enter, then the menu: a RuntimeError ends Felghana; a folder name outside the code page: no start, no word; an error's box appears only when the settings tool is not there.
 - **The user's environment** = Ys VI's table, its twins in `tests/scenarios-ysf/`: `ini-retail` `ini-config` `ini-alt` `ini-atof-a/b` `cmdline-args` `basedir` `profile-here` `profile-sjis` `profile-latin1`
   `profile-sjis-1252` `error-bgmdef` `error-bgmdef-sstp` (SSTP's send, so far unrun) `error-vorbisfile` `error-cmdline` `quit-title-sstp` `quit-title-reverb` `pad-play` `pad-play-ini` `screenshot`: standalone = pure on
   the first run, 20/20. No twin yet: the saves and records of a finished game (no play reaches the ending).
