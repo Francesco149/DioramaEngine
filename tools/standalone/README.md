@@ -1,5 +1,8 @@
 # tools/standalone — the product exe and its proof
 
+> Checked 2026-12-23: the prover's `--no-game` half (5/5), the options and files named, both gates' readers; open: the full proof (runs with the
+> gate), the counts of tables and spans, anything on the Windows desktop, `live.py` (help only).
+
 The standalone (docs/plans/standalone.md) is rhost in a data-only mode: the user's `ys6_win_dx9.exe` supplies its data
 sections, its code range is INT3 except a 5-byte `jmp` into the port at every hooked entry. Two binaries, one host:
 
@@ -80,7 +83,7 @@ half passes** (0 spans; before: 348 spans, 70,299 B).
 | beside | `ys6_win_dx9.exe`, `diorama-standalone.ini` | `ysf_win_dx9.exe`, `diorama-standalone-felghana.ini` |
 | what differs in `rh_product.c` | `ed_ys6.h` | `ed_ysf.h`: name, sha256, size, title, folder. No other branch |
 | hook spec | the list of `standalone_hooks()` | `replace:*` = every row of `tools/rhost/ysf/ports/*.json`; the prover looks for each name in the exe and in every audit |
-| gate | `rhost.py corpus --check --standalone` | the same with `DE_ED=ysf … --target farm` |
+| gate | `rhost.py corpus --check --standalone` | the same with `DE_ED=ysf` |
 | record | `tools/ci/standalone_gate.json` over `tests/scenarios/` | `tools/ci/standalone_gate_ysf.json` over `tests/scenarios-ysf/`; `standalone_ready --ed ysf` |
 | reader's text | `RELEASE-README.txt` | `RELEASE-README-felghana.txt` |
 
