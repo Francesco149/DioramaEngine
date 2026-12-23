@@ -28,6 +28,11 @@
 #include "rview.h"
 #include "ractor.h"
 #include "rxform.h"
+#ifdef DE_GAME_YSF
+#include "gdamage.h"
+#include "ysf/xx4.h"
+#include "ysf/ysave.h"
+#endif
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
@@ -60,21 +65,14 @@ static inline long double u2ld(uint32_t u)    /* fild of a dword, + 2^32 below 0
 
 /* sub 25's record callback (rhost binds retail's 0x4a44e0, its entry hook the port) */
 static void shade_cb(drawrec *r, uint32_t arg) { xx_shade_draw(r, (gxx *)(uintptr_t)arg); }
-#ifndef DE_GAME_YSF
 /* sub 2's record callback (rhost binds retail's 0x4a4dd0, its entry hook the port) */
 static void homing_cb(drawrec *r, uint32_t arg) { xx_homing_draw(r, (gxx *)(uintptr_t)arg); }
-#endif
 static uint32_t s_blow_guard;
 static float s_blow_down[3];
 static int32_t s_ripples_n;
 static void fade_cb(drawrec *r, uint32_t arg) { xx_fade_draw(r, (gxx *)(uintptr_t)arg); }
-#ifdef DE_GAME_YSF
-gxx2_refs g_gxx2 = { 0, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
-gxx2_calls g_gxx2_calls = { 0, 0, xx_floor_setup, fx_spawn, xx_blood };
-#else
 gxx2_refs g_gxx2 = { homing_cb, shade_cb, &s_blow_guard, s_blow_down, fade_cb, &s_ripples_n };
 gxx2_calls g_gxx2_calls = { hit_player, fx_spawn, xx_floor_setup, fx_spawn, xx_blood };
-#endif
 
 static void xx_dies(gxx *o) { o->state |= 2; o->flags &= ~0x80u; }
 
@@ -97,7 +95,6 @@ static D3DMATRIX *frame60(gxx *o) { return (D3DMATRIX *)(void *)((uint8_t *)o + 
 /* GoBase +0x13C (gregion.h gplayer unk_13c: the knock-back's factor) */
 static float knock(const gxx *o) { float f; memcpy(&f, (const uint8_t *)o + KNOCK, 4); return f; }
 
-#ifndef DE_GAME_YSF
 /* the type-0 record's plain depth key: 10000 × the squared distance to the eye, each axis through ftol (32-bit products,
  * wrapping) */
 static int32_t depth_key(const float *pos)
@@ -198,7 +195,7 @@ static void homing_reach(gxx *o)
     }
 }
 
-/* FUN_004a90a0 (sub 2: a homing shot leaving a trail; a /GS cookie): unfrozen it ages by the step — dead once end ≤ t (NaN:
+/* FUN_004a90a0 / YSF_004e61f0 (sub 2: a homing shot leaving a trail; a /GS cookie): unfrozen it ages by the step — dead once end ≤ t (NaN:
  * alive) —; on a whole sub-step the trail points' counts go down, the ring turns (the new head's count n − 1), a target
  * below 1 HP is dropped (NaN kept) or its point followed into aim, the ray pos → pos + v (0x429160, cast 0x437bd0) bounces
  * it (homing_bounce), with a target and no wait it homes (homing_steer), else the wait counts down (a byte: wraps), it moves
@@ -211,7 +208,13 @@ void xx_homing_update(gxx *o)
     if (!*g_gxx.paused) {
         const float t = xf32((long double)h->t + g_pacer_cfg->step);
         h->t = t;
-        if (h->end <= t) { xx_dies(o); return; }                       /* fcompp end, t: test ah, 41h; jp */
+        if (h->end <= t) {                                              /* fcompp end, t: test ah, 41h; jp */
+#ifdef DE_GAME_YSF
+            if (h->aimed == 1) yxx_chase_ends(o);
+#endif
+            xx_dies(o);
+            return;
+        }
         if (*g_gxx.whole) {
             for (uint32_t i = 0; i < h->n; i++)
                 if (h->ring[i].left) h->ring[i].left--;
@@ -220,7 +223,11 @@ void xx_homing_update(gxx *o)
             h->head = k >= n ? k - n : k;
             h->ring[h->head].left = n - 1;
             if (h->target) {
+#ifdef DE_GAME_YSF
+                if (1.0f > h->target->stats.hp && h->target != g_gxx.players[0]) {
+#else
                 if (1.0f > h->target->stats.hp) {                       /* fld1; fcomp hp: test ah, 41h; jne */
+#endif
                     h->target = NULL;
                     h->target_at = NULL;
                 } else {
@@ -229,7 +236,15 @@ void xx_homing_update(gxx *o)
             }
             gray ray;                                                   /* var_C4 */
             ray_init(&ray, o->pos, o->vel);
-            if (ray_cast_c(&ray)) homing_bounce(o, &ray);
+            const uint8_t met = ray_cast_c(&ray);
+#ifdef DE_GAME_YSF
+            if (h->aimed == 1) {
+                yxx_chase(o, met);
+                if (!h->hit) yxx_chase_reach(o);
+                goto head;
+            }
+#endif
+            if (met) homing_bounce(o, &ray);
             if (h->target && !h->wait) homing_steer(o);
             else h->wait--;
             o->pos[0] = xf32((long double)o->vel[0] + o->pos[0]);
@@ -237,6 +252,9 @@ void xx_homing_update(gxx *o)
             o->pos[2] = xf32((long double)o->vel[2] + o->pos[2]);
             if (!h->hit) homing_reach(o);
         }
+#ifdef DE_GAME_YSF
+    head:
+#endif
         memcpy(h->ring[h->head].pos, o->pos, 12);
     }
     if (!*g_gxx.follow) return;
@@ -248,7 +266,7 @@ void xx_homing_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a2890 (cdecl): the view's unit-quad corners (rview.h g_view->corners [4][3], 0x5daac0) × s into dst, corner i at
+/* FUN_004a2890 / YSF_004f3050 (cdecl): the view's unit-quad corners (rview.h g_view->corners [4][3], 0x5daac0) × s into dst, corner i at
  * byte offset i × stride (each product a float); EAX the last corner */
 float *view_corners_scaled(float *dst, int32_t stride, float s)
 {
@@ -273,7 +291,16 @@ static void homing_quad(rvert24 *v, const float *c, const float *at, uint32_t co
     }
 }
 
-/* FUN_004a4dd0 (cdecl: sub 2's record callback; frame 0x7C, ebx esi edi ebp): the camera upload (0x43bb30), its render mode
+static uint32_t homing_color(const gxx_homing *h, float a)
+{
+#ifdef DE_GAME_YSF
+    if (h->aimed == 1) return (rs_alpha_factor(a) & 0xff000000u) | (h->color & 0xffffffu);
+#endif
+    (void)h;
+    return rs_alpha_factor(a);
+}
+
+/* FUN_004a4dd0 / YSF_004e7310 (cdecl: sub 2's record callback; frame 0x7C, ebx esi edi ebp): the camera upload (0x43bb30), its render mode
  * (+0x164, 0x4e1880 unless current), its texture on stage 0 (retail's inline compare-then-set); the view's quad corners ×
  * radius (0x4a2890, var_30); the fade k = 1, or (end − t) / 30 once end − 30 ≤ t (fcompp test ah, 41h; jp: NaN keeps 1).
  * The ring walked from the head back (wrapping below 0: jns), n points; a point with whole sub-steps left: k × left / 40 at
@@ -313,6 +340,12 @@ void xx_homing_draw(drawrec *r, gxx *o)
         if (left) {
             const float k0 = k;                                         /* fst var_60 */
             start = fbits(k0);
+#ifdef DE_GAME_YSF
+            if (h->aimed == 1) {                                        /* one fade for the whole trail */
+                k = 1.0f;
+                if ((long double)h->end - 60.0 <= h->t) k = xf32(((long double)h->end - h->t) * 0x1.111112p-6);
+            } else
+#endif
             if ((int32_t)left <= 40)                                    /* cmp 28h; jg (signed) */
                 k = xf32((long double)k * ((long double)(int32_t)left * 0x1.99999ap-6));   /* .rdata 0x52fd50 */
             if (prev && h->segs) {
@@ -325,11 +358,11 @@ void xx_homing_draw(drawrec *r, gxx *o)
                     at[1] = xf32(((long double)prev->pos[1] - p->pos[1]) * t + p->pos[1]);
                     at[2] = xf32(((long double)prev->pos[2] - p->pos[2]) * t + p->pos[2]);
                     const float a = xf32((long double)dk * t + k);      /* var_6C */
-                    homing_quad(&verts[nv], c, at, rs_alpha_factor(a)); /* + 1.0 (.rdata 0x52c080) a float, its bits */
+                    homing_quad(&verts[nv], c, at, homing_color(h, a)); /* + 1.0 (.rdata 0x52c080) a float, its bits */
                     nv += 4;
                 }
             }
-            homing_quad(&verts[nv], c, p->pos, rs_alpha_factor(k));     /* fld qword 1.0; fadd k */
+            homing_quad(&verts[nv], c, p->pos, homing_color(h, k));     /* fld qword 1.0; fadd k */
             nv += 4;
             prevk = k0;                                                 /* var_60 → var_6C */
             prev = p;
@@ -339,15 +372,18 @@ void xx_homing_draw(drawrec *r, gxx *o)
     }
     if (!nv) return;
     d3dvbuf *vb = rs_bind_vb_tris_vs17();
+#ifdef DE_GAME_YSF
+    if (!vb24_put(vb, nv, h->verts, &start)) return;
+#else
     void *dst = d3dvbuf_lock_ring(vb, nv, &start, 24u * vb->pos, 24u * nv);
     if (!dst) return;
     memcpy(dst, h->verts, 24u * nv);
     d3dvbuf_unlock(vb);
+#endif
     rs_set_indices_2();
     IDirect3DDevice9_DrawIndexedPrimitive(DEV, D3DPT_TRIANGLELIST, (INT)start, 0, nv, 0, nv >> 1);
 }
 
-#endif
 /* ---- sub 7 ---- */
 
 /* FUN_004a3980 / YSF_004eb4f0 (sub 7: an actor's sprite frozen at a mesh's node; `and esp, ~0Fh`): with the mesh (0x43eba0) and its node

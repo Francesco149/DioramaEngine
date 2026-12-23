@@ -76,3 +76,25 @@ void yxx_fan(const float *at, float yaw, float size, float speed, float drag)
         s.delay += 2;
     }
 }
+/* three bouncing trails, one sub-step apart, level speed, rise and angle each drawn from its range */
+void yxx_burst(float width, const float *at, float lo, float hi, float vy0, float vy1, float a0, float a1)
+{
+    gxx_trail_spec s;
+    memset(&s, 0, sizeof s);
+    s.width = width;
+    s.mode = 0x146c1u;
+    s.rgb = 0xffffffffu;
+    for (uint32_t i = 0; i < 3; i++) {
+        void *m = pool_alloc(&g_gobj.pool[GP_XX], 0x260);
+        gxx *x = m ? xx_new(m) : NULL;
+        if (!x) return;
+        s.tex = (uint32_t)(uintptr_t)g_imgtex[26];
+        s.end = xf32((long double)random_mod(21) + 35.0);
+        memcpy(s.pos, at, 12);
+        s.angle = random_range(a0, a1);
+        s.speed = random_range(lo, hi);
+        s.vy = random_range(vy0, vy1);
+        xx_trail_setup(x, &s);
+        s.delay++;
+    }
+}

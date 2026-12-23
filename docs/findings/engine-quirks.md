@@ -1060,3 +1060,10 @@ merchant 1, the smith 4) and no code sets, so nobody sees it. Ported as it is.
 `0x4f0010` (GoXx sub 29) makes one particle on its first sub-step, sets its "made" byte before it knows whether the pool had room, and from then on writes the particle's place each sub-step without asking
 whether it lives: a full pool would be a write through NULL, a particle deleted first a write into a free (or another object's) slot. Both end at the same count, so play does not show it. Ported as it is.
 The quick-save marker (`0x4eb0e0`) adds the sprite's lift to x as well as to y: the sprite stands a little to the right of where the actor stood.
+
+## 111. Felghana: three slips in the effect objects
+
+- The boosts' pickup (`0x4e3810`, items 34 .. 39): the large STR and DEF ones add 2, the small ones 1; for the MP pair (38, 39) retail asks for id 36 again, so both add 2.
+- The third boss's homing shots (`0x4e61f0`) test their trail against the player as segments; the point nearest to him comes from (p . a + p . b) / |ab|^2, a sum where the projection needs a difference
+  and an offset: away from the origin it is nearly always beyond 1 or below 0, and only the segment's end counts.
+- The game cleared (`0x4f21c0`, command 6): a time under the mode's least (75, 80, 90 or 120 minutes) marks the save as cheated instead of writing a record. Ported as they are.

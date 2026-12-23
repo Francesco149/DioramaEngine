@@ -125,6 +125,9 @@ typedef struct gxx_homing_spec {          /* 17 dwords: 0x4a89f0's (sub 2), fill
     float p[3];                           /* +0x30 → +0x1A8 (0x4a96e0: a point about the shooter when it has no target) */
     const struct gplayer *target;         /* +0x3C → +0x194 */
     const float *target_at;               /* +0x40 → +0x198 */
+#ifdef DE_GAME_YSF
+    int32_t aimed;                        /* +0x44 */
+#endif
 } gxx_homing_spec;
 
 #if UINTPTR_MAX == 0xffffffffu
@@ -140,7 +143,7 @@ _Static_assert(sizeof(gxx_puff_spec) == 0x64 && __builtin_offsetof(gxx_puff_spec
 _Static_assert(sizeof(gxx_proj_spec) == 0x68 && __builtin_offsetof(gxx_proj_spec, i15) == 0x38, "gxx_proj_spec");
 _Static_assert(sizeof(gxx_lightrec) == 0x4c && __builtin_offsetof(gxx_lightrec, dur) == 0x3c, "gxx_lightrec");
 _Static_assert(sizeof(gxx_atk_spec) == 0x14 && __builtin_offsetof(gxx_atk_spec, nvol) == 0x10, "gxx_atk_spec");
-_Static_assert(sizeof(gxx_homing_spec) == 0x44 && __builtin_offsetof(gxx_homing_spec, pos) == 0x24 &&
+_Static_assert(__builtin_offsetof(gxx_homing_spec, target_at) == 0x40 && __builtin_offsetof(gxx_homing_spec, pos) == 0x24 &&
                __builtin_offsetof(gxx_homing_spec, target) == 0x3c, "gxx_homing_spec");
 #endif
 
@@ -234,7 +237,7 @@ void *xx_wade_setup(gxx *x, struct gplayer *const *owner);      /* FUN_004ae810 
 void *xx_projectile(struct gplayer *owner, int32_t b, int32_t kind, float x, float y, float z, float dx, float dy, float dz, float f10,
                     float f11, float f12, float f13, float f14, int32_t i15, int32_t i16, int32_t i17, float f18, float f19, float f20,
                     float f21, float f22);   /* FUN_004b1fd0 (cdecl, 22) */
-uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s);    /* FUN_004a89f0 (thiscall, retn 4: sub 2; EAX the spec's
+uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s);    /* FUN_004a89f0 / YSF_004e5920 (thiscall, retn 4: sub 2; EAX the spec's
                                            * +0x40) */
 int xx_homing_key_cmp(const void *a, const void *b);            /* FUN_004a1530 (cdecl: crt_qsort's, *a − *b) */
 void xx_homing_shots(uint32_t n, struct gplayer *from);         /* FUN_004a96e0 (cdecl; a caller's third dword unread) */

@@ -104,7 +104,10 @@ float *locus_key(const ritem52 *it, float *out, float frame, float scale)
     return out;
 }
 
-#ifndef DE_GAME_YSF
+#ifdef DE_GAME_YSF
+#include "ysf/xform.h"
+#define rand_chord(v, axis, ang) xf_cone_dir(axis, v, ang)
+#else
 /* FUN_004def10 (cdecl): out = the unit vector of axis + a random offset — k = ftol(ang × 256 / 2π) (from st0), the chord
  * (1 − cos k, 0 − sin k) (each stored) and its length r (the squares summed, stored, the table root); the generator's top
  * byte n (the draw inlined; the tempering's last step leaves it alone), t = sin n × r (stored): (r cos n (stored) + x,
@@ -125,8 +128,9 @@ void rand_chord(float *out, const float *axis, float ang)
     v[0] = xf32((long double)u + axis[0]);
     vec3_normalize(out, v);
 }
+#endif
 
-/* FUN_004aa130 (cdecl, 10; EAX unread — its one caller drops it): n bouncing trails (sub 3, 0x4a1540; a full pool ends
+/* FUN_004aa130 / YSF_004e8f20 (cdecl, 10; EAX unread — its one caller drops it): n bouncing trails (sub 3, 0x4a1540; a full pool ends
  * it) of image texture `tex`, mode 0x146C1, white, width as given, each at `at`, the velocity a random chord about `axis`
  * (0x4def10) × a speed lo + random × (hi − lo) (the difference and the product stored), life 35 + random(m + 1); the
  * delay (a byte) up by step after each */
@@ -159,7 +163,6 @@ void spark_burst(uint32_t n, int32_t step, int32_t m, int32_t tex, float width, 
     }
 }
 
-#endif
 /* FUN_0048dfd0 / YSF_004b2e40 (thiscall: GoLocusSword's virtual update; a /GS cookie, an SEH frame for the sparks' new). Unfrozen:
  * k = (int)floor(frame) (stored, __ftol2_sse) and its key frame's advance (the rate × the step, stored); held by a hit stop
  * (+0x1C0: down on whole sub-steps) the frame stays, else it advances — past k + 1 (ordered) the excess rescaled to k + 1's
@@ -275,7 +278,7 @@ void locus_update(glocus *l)
                 refl[1] = xf32((long double)dy + ry);
                 refl[2] = xf32((long double)rz + dz);
 #ifdef DE_GAME_YSF
-                g_glocus_calls.sparks(ray.hit, 0x1.c28f5cp-4f, refl, 0x1.0c1524p-2f, 0x1.47ae14p-5f, 0x1.3d70a4p-3f);
+                spark_burst(2, 1, 20, 26, 0x1.c28f5cp-4f, ray.hit, refl, 0x1.0c1524p-2f, 0x1.47ae14p-5f, 0x1.3d70a4p-3f);
 #else
                 spark_burst(2, 1, 20, 25, 0x1.c28f5cp-4f, ray.hit, refl, 0x1.0c1524p-2f, 0x1.47ae14p-5f, 0x1.3d70a4p-3f);   /* .rdata
                                            * 0x5312ac 0.11f, 0x531358 (float)(π/12), 0x5313b0 0.04f, 0x5334bc 0.155f */

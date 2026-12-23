@@ -26,6 +26,11 @@
 #include "rterror.h"
 #include "rtext.h"
 #include "sysapi.h"
+#ifdef DE_GAME_YSF
+#include "gcache.h"
+#include "ysf/stl.h"
+#include "ysf/xx3.h"
+#endif
 
 static inline float wf32(long double x) { volatile float v = (float)x; return v; }
 static inline float rdf(const int32_t *p) { float f; memcpy(&f, p, 4); return f; }
@@ -383,8 +388,6 @@ void xx_plunge_update(gxx *o)
         xx_drift_setup(x, &sp);                                       /* 0x4ad4ff → 0x4a1390 */
     }
 }
-#ifndef DE_GAME_YSF
-
 /* ================================================================ GoXx's destructor body */
 
 static inline void *ptr_at(gxx *o, uint32_t off) { void *p; memcpy(&p, (uint8_t *)o + off, sizeof p); return p; }
@@ -399,7 +402,17 @@ static void free_arr(gxx *o, uint32_t off)
     }
 }
 
-/* FUN_004a2a00 (thiscall): GoXx's destructor — its vtable (.rdata 0x534584); by the sub (.text 0x4a2c70 index bytes →
+#ifdef DE_GAME_YSF
+#define DTOR_DELETE(p) g_stl_calls.op_delete(p)
+#define DTOR_RELEASE(m, p, l) rc_release(p, l)
+#define DTOR_BANNER 0x16c
+#else
+#define DTOR_DELETE(p) g_wg_calls.op_delete(p)
+#define DTOR_RELEASE(m, p, l) g_wg_calls.m(p, l)
+#define DTOR_BANNER 0x170
+#endif
+
+/* FUN_004a2a00 / YSF_004e2650 (thiscall): GoXx's destructor — its vtable (.rdata 0x534584); by the sub (.text 0x4a2c70 index bytes →
  * 0x4a2a4f's table): 1 not landed (+0x186 zero): the airborne count (0x5b8fa0) down; 2 the blocks +0x1B4, +0x1B8 freed; 4
  * +0x1B4; 7 the channel +0x19C released (0x402390) — and, re-read, released again and deleted — then +0x1A0 freed; 8 the
  * texture +0x1B8 released (0x4dc450, list 0); 11 the block +0x168 freed, the two objects +0x16C / +0x170 their +0x18 hold
@@ -408,7 +421,9 @@ static void free_arr(gxx *o, uint32_t off)
  * count (0x5b8fa8 [sub]) down, GoBase's vtable (.rdata 0x52f810). EAX the sub (movzx) */
 uint32_t xx_dtor(gxx *o)
 {
+#ifndef DE_GAME_YSF
     const wg_calls *c = &g_wg_calls;
+#endif
     ((gobj *)o)->vt = g_gxxnew.vt_xx;
     switch (o->sub) {
     case 1:
@@ -428,7 +443,7 @@ uint32_t xx_dtor(gxx *o)
             gchan *ch2 = ptr_at(o, 0x19c);                            /* (re-read) */
             if (ch2) {
                 chan_release(ch2);                                    /* 0x4a2ae5: a second time */
-                c->op_delete(ch2);                                    /* 0x4a2aeb */
+                DTOR_DELETE(ch2);                                    /* 0x4a2aeb */
                 ptr_clear(o, 0x19c);
             }
         }
@@ -438,7 +453,7 @@ uint32_t xx_dtor(gxx *o)
     case 8: {
         void *t = ptr_at(o, 0x1b8);
         if (t) {
-            c->release8(t, 0);                                        /* 0x4a2b2b */
+            DTOR_RELEASE(release8, t, 0);                                        /* 0x4a2b2b */
             ptr_clear(o, 0x1b8);
         }
         break;
@@ -460,10 +475,10 @@ uint32_t xx_dtor(gxx *o)
         free_arr(o, 0x160);                                           /* 0x4a2b89 */
         break;
     case 14: {
-        void *t = ptr_at(o, 0x170);
+        void *t = ptr_at(o, DTOR_BANNER);
         if (t) {
-            c->release14(t, 0);                                       /* 0x4a2ba5 */
-            ptr_clear(o, 0x170);
+            DTOR_RELEASE(release14, t, 0);                                       /* 0x4a2ba5 */
+            ptr_clear(o, DTOR_BANNER);
         }
         break;
     }
@@ -476,13 +491,17 @@ uint32_t xx_dtor(gxx *o)
     case 25: {
         void *t = ptr_at(o, 0x160);
         if (t) {
-            c->release25(t, 1);                                       /* 0x4a2bf8 */
+            DTOR_RELEASE(release25, t, 1);                                       /* 0x4a2bf8 */
             ptr_clear(o, 0x160);
         }
         break;
     }
     case 26:
+#ifdef DE_GAME_YSF
+        yxx_mirror_release(o);
+#else
         c->mirror_free(o->u.raw);                                     /* 0x4a2c0e */
+#endif
         break;
     default:
         break;
@@ -492,6 +511,7 @@ uint32_t xx_dtor(gxx *o)
     ((gobj *)o)->vt = g_fxnew.vt_base;                                /* 0x52f810 */
     return sub;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0040b180 (thiscall, retn 4): the top frame's state (+0) set, its dirty flag (+0xB4) 1; its channel (+8) mode 0x24041
  * (a tail jmp into 0x4248b0) */

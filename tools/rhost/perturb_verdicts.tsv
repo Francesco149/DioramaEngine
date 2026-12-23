@@ -74,3 +74,4 @@
 469320	005c5648:4@	retail-ub	the difficulty past 2 (0..2): indexes the .rdata tables 0x55c22c, 0x55c238 past their end
 4965f0	:4@00496646 \S+>ffffffff 	retail-ub	Felghana: the late rocks' ring at -1 (0..63): its times' slot -1 is the ring's own index, read again by the next store
 497590	:4@0049(?:773d|783f|7cf7|858c) \S+>(?![012] )[0-9a-f]+ 	retail-ub	Felghana: a difficulty past 2: the stack table of three read behind its end (0x49773d; the wishes' limits 0, 1, 2)
+4e7840	0058eb4c:4@	retail-ub	Felghana: no live actor to choose from (the player is always one): the key read from the dead stack

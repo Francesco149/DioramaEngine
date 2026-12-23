@@ -363,11 +363,14 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   only one of the two has: empty = the C is Ys VI's as it is (24 functions so, no divergence at the first build). `sigdiff` equal still is no proof: read every call site's
   *missing* moves too (0x4f5810 is Ys VI's `xx_aim_update` but for one copy: the mark does not follow its object; the shadow of leg-03, the first boss's lightning, named it).
 - **xx1 / xx2, third batch** (`ysf/xx3.c` = Felghana's own: marker 6, spring 18, mists 29 .. 32, the pictures' set-up; the rest opened in `gxx2.c`, `gxx21.c`, `gbolt.c`, `glocus.c`, `gmisc.c`, `gscr_xx.c`, `gxx.c`).
-  `gxx.h`'s fields from the DEF on now have Felghana's offsets. Its sub 30 (Ys VI) is 34, 31 is 35, 29 is 33. **Left**: the items' update 0x4e3810 (5.8 KB), homing 0x4e7840 (the maker: targets ranked by
-  distance, an inlined generator, 0x494 of the seventh boss) / 0x4e5920 / 0x4e61f0 / 0x4e7310 with 0x4f3050, the picture's draw 0x4ebb30 (5.4 KB), 36 0x4f1640, 37 0x4f21c0 (their set-ups are done), sparks 0x4e8c30 (gate
-  `g_ydmg_calls.burst`) / 0x4e8f20 (`g_glocus_calls.sparks`, near `spark_burst`), the destructor 0x4e2650 (calls 0x4ef5a0 `yxx_mirror_release`), the dispatcher 0x4f2c70, the projectile's update 0x4f7fd0.
+  `gxx.h`'s fields from the DEF on now have Felghana's offsets. Its sub 30 (Ys VI) is 34, 31 is 35, 29 is 33. The rest of xx1 is in the fourth batch below.
 - **A GoXx sub no play has is proven by poking a live one** (`probe.py cast NAME leg-08 5100 F:VA=V ..`): leg-08's spring 0x302b1740 and light 0x302b19a0 live from before frame 3000 to its end; write the sub's fields
   (+0x160 ..), the position, then the dword +0x10 = `sub << 16 | 0x13`. An owner = the player 0x300030e0, a channel = his + 0x8b0, a quad = the object's own +0x1f0. Thirteen subs in one play of 25 seconds, then `pb perturb` over it.
+- **xx1 whole, the dispatcher (fourth batch, `ysf/xx4.c`)**: the items' update is `gxx.c`'s with a pickup of its own; the homing shots `gxx2.c`'s with a second kind (`aimed`, +0x1C0: the third boss's; the dword
+  `unk_494` of GoBoss3 is its tally), the maker `yxx_homing_shots`; subs 36 (floes), 37 (`yxx_cue_update`: 17 timed commands of the scripts), the picture's draw, the destructor, subs 14 .. 16's updates.
+  Left of GoXx: the projectile's update 0x4f7fd0 (gate `g_yxx4_calls.proj`; its ripples 0x500b50), the banner's draw 0x500d60 and set-up 0x500c80 (gates in `update`, `scrcmd`; Ys VI `rhud.c` `banner_draw`,
+  `gplitem.c`), the spinning shot's draw 0x501560 and set-up 0x501170 (`rfx.c` `fx_spin_draw`, `gboss1.c` `xx_spin_setup`: one address fits them all but for the hit's height and the seventh boss's stats).
+  `symdis.py` lists a switch's *sound or colour* only in the `phi` behind it: read that line for each case (the boosts' sounds 7, 13, 14 were missed so; the end state named it: two 3D voices, `4e6e6b28` = their default range).
 - `g_imgtex` lies one image further on for the flare (38, Ys VI 37): `IMGTEX_FLARE` in `rgoxx.h`; the fan's puffs 29.
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
@@ -377,6 +380,23 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **A play that differs only in one build, its functions' shadows clean**: the port reads its own uninitialized stack where retail reads its (quirk 107: a ray that hit nothing, its `kind`). Find
   it: `tools/port/hookbisect.py PLAY FRAMES [NAMES]` (which function), `tools/port/firstdiff.py PLAY LAST NAME` (which frame), then `--dump-at` both + `rhost.py diff`, `--watch-write ADDR@FRAME-1` → the port's `eip`
   → `build/rhost-ysf/rhost.map`. Give the field a fixed value; never move locals about until it passes.
+
+### What needs no port
+
+What a build without retail's code does not miss, though `pb modules` counts it (outside crt, platform and the bosses still in work):
+
+| VA | what it is | why |
+|---|---|---|
+| 0x401e40 0x40ce40 0x40ce50 0x413e60 0x41a100 0x41a3f0 0x41f4a0 0x421c80 0x421c90 0x421ca0 0x421cb0 0x42a850 0x42a860 0x42d4d0 0x42d550 0x433a80 0x4809e0 0x47e150 0x487000 0x495790 0x4bd620 0x4bf430 | `jmp` to a pool's free (0x42d4d0: `chan_release`), for the unwinder | targets ported; C has no unwinder |
+| 0x529d60 0x529d90 0x529da0 | `jmp` to the CRT's fread, fclose, ftell | the ogg callbacks: the port's own CRT |
+| 0x40ce00 0x40ce10 | GoBase's class byte (`mov al, [ecx+10h]; ret`), its vtable put back | the C reads the byte; `g_fxnew.vt_base` |
+| 0x401180 | `ani_file`'s constructor: eight fields | no caller in the exe; the C sets them where it makes one |
+| 0x42cf10 0x50ccf0 | `std::length_error` thrown by a vector / a string | a length past 2^30: the C has no such path |
+| 0x480980 0x486fc0 | `anim_ctl_reset` by another name (array constructors), `sqrt` of a float through `_CIsqrt` | the C calls the first in a loop; the second belongs to the next line |
+| 0x51f610 0x51f630 0x51f6a0 0x51f6d0 | SSE `sqrt`, `1 / sqrt` and their first-call dispatch | nobody calls through the two pointers (0x57c708, 0x57c70c) but the dispatchers themselves: dead code |
+| 0x408800 | the minidump written at a crash (`SetUnhandledExceptionFilter`) | a tool of the maker's, no game state |
+
+**Still missing** there: 0x407770 (the platform's start), 0x4086c0 `app_main`, 0x4089f0 `app_winmain` (Ys VI: `gplatform.c`, `gapp.c`: the standalone's own entry).
 
 ## 8. Not yours
 

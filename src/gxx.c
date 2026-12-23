@@ -20,6 +20,21 @@
 #include "rscene.h"
 #include "rtext.h"
 #include "rview.h"
+#include "genemy_c.h"
+#include "genemy_d.h"
+#include "gdamage.h"
+#include "gpopup.h"
+#include "gsound.h"
+#include "rlocus.h"
+#include "gxxnew.h"
+#include "ysf/effect.h"
+#include "ysf/gdraw.h"
+#include "ysf/gstate.h"
+#include "ysf/mesh.h"
+#include "ysf/plstate.h"
+#include "ysf/xform.h"
+#include "ysf/xx1.h"
+#include <stdio.h>
 #include <string.h>
 gxx_refs g_gxx;
 #else
@@ -281,8 +296,7 @@ void xx_floor_update(gxx *o)
     memcpy(dst, f->verts, 72u * n);
 }
 
-#ifndef DE_GAME_YSF
-/* FUN_004b7d00 (sub 14): on whole unfrozen sub-steps its count goes down (held at 45 while hold; dead at 0); drawing, its
+/* FUN_004b7d00 / YSF_00500cd0 (sub 14): on whole unfrozen sub-steps its count goes down (held at 45 while hold; dead at 0); drawing, its
  * record on layer 13 (key 0x06800000, 0) */
 void xx_banner_update(gxx *o)
 {
@@ -301,7 +315,7 @@ void xx_banner_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004b7d80 (sub 15): on whole unfrozen sub-steps its count goes down (dead at 0) — over the first 20 the hit sphere's
+/* FUN_004b7d80 / YSF_005012f0 (sub 15): on whole unfrozen sub-steps its count goes down (dead at 0) — over the first 20 the hit sphere's
  * radius grows from scale to 1.75 (diameter 2r), its centre 1.5 below it, the players hit-tested —; unfrozen it moves
  * (pos += vel × step, at least 2.5 high) and spins; drawing and within the depth range (0x4c5720), its record on layer 11
  * (a first or seventh boss: the texture from the boss's table by the count; the even depth key) */
@@ -315,15 +329,27 @@ void xx_spin_update(gxx *o)
             s->frames = c - 1;
             if (c - 1 > 50) {
                 const float base = s->scale;
+#ifdef DE_GAME_YSF
+                const float k = xf32(fild_u32(85u - (c - 1)) * 0x1.99999ap-5);
+                const float r = xf32((long double)k * (1.4f - (long double)base) + base);
+                o->hit_r = r;
+                o->hit_d = xf32((long double)r * 0.5);
+#else
                 const uint32_t m = 70u - (c - 1);
                 const float k = xf32(fild_u32(m) * 0x1.99999ap-5);   /* fild (+2^32 below 0); .rdata 0x52fea0 */
                 const float r = xf32((long double)k * (1.75L - base) + base);   /* .rdata 0x531458 1.75 */
                 o->hit_r = r;
                 o->hit_d = xf32((long double)r + r);
+#endif
             }
             memcpy(o->hit_at, o->pos, 12);
+#ifdef DE_GAME_YSF
+            o->hit_at[1] = xf32((long double)o->hit_at[1] - 0.75);
+            hit_test(1, o, NULL, 0.0f);
+#else
             o->hit_at[1] = xf32((long double)o->hit_at[1] - 1.5);       /* .rdata 0x52fde8 */
             g_gxx_calls.hit_spin(1, o, NULL, 0.0f);
+#endif
         }
         const float step = g_pacer_cfg->step;
         o->pos[0] = xf32((long double)o->vel[0] * step + o->pos[0]);
@@ -333,19 +359,29 @@ void xx_spin_update(gxx *o)
         const float da = xf32((long double)s->spin * step);
         s->angle = xf32((long double)da + s->angle);
     }
+#ifdef DE_GAME_YSF
+    if (!*g_gxx.follow || !xf_in_depth(o->pos)) return;
+#else
     if (!*g_gxx.follow || !rv_depth_in(o->pos)) return;
+#endif
     drawrec_cb *r = draw_alloc(11, 0, 36);
     if (!r) return;
+#ifdef DE_GAME_YSF
+    const uint8_t *b7 = g_gobj.pool[GP_BOSS7].live[0];
+    s->tex = 0;
+    if (b7) s->tex = ((const uint32_t *)b7)[586u - 15u * s->frames / 85u];
+#else
     const uint8_t *b1 = g_gobj.pool[GP_BOSS1].live[0], *b7 = g_gobj.pool[GP_BOSS7].live[0];
     if (b1) s->tex = ((const uint32_t *)b1)[267u - 15u * s->frames / 70u];
     if (b7) s->tex = ((const uint32_t *)b7)[507u - 15u * s->frames / 70u];
+#endif
     r->h.key0 = (int32_t)s->tex;
     r->h.key1 = depth_key(o->pos, DK_EVEN);
     r->fn = g_gxx.cb_spin;
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004b73d0 (sub 16): on whole unfrozen sub-steps its counts go down (0x448da0); kind 1 attacks — its first time the
+/* FUN_004b73d0 / YSF_005018d0 (sub 16): on whole unfrozen sub-steps its counts go down (0x448da0); kind 1 attacks — its first time the
  * attack's start (0x44c3c0), then the hit test runs twice more each sub-step… (its count set to 2), the players tested —,
  * else the count is 0. No record. */
 void xx_attack_update(gxx *o)
@@ -355,10 +391,13 @@ void xx_attack_update(gxx *o)
     if (o->u.attack.kind != 1) { o->hit_left = 0; return; }
     if (!o->hit_left) hit_start(o, 1, 2, 30, 0.0f, 1.0f, o->fa8, o->u.attack.arg, 2, 0, -1);
     o->hit_left = 2;
+#ifdef DE_GAME_YSF
+    hit_test(1, o, NULL, 0.0f);
+#else
     g_gxx_calls.hit_attack(1, o, NULL, 0.0f);
+#endif
 }
 
-#endif
 /* FUN_004a3eb0 / YSF_004edfa0 (sub 20): on whole sub-steps (frozen or not) its count goes up — reaching end[0] the second phase, end[1]
  * back to the start when looping, else dead —; drawing, the light's colour, terms a and b at s = (n − start) / dur of the
  * phase (unsigned) from key k to k + 1 (0x436240) */
@@ -827,7 +866,6 @@ void rs_rt_restore(void)
         IDirect3DDevice9_SetViewport(g_rd->dev, g_rs_overlay_vp);
     }
 }
-#ifndef DE_GAME_YSF
 
 /* sub 1's sparkle trail's angle: random_f × 2π, then − π/2, each a float */
 static float spark_angle(void)
@@ -899,7 +937,11 @@ static int item_rise(gxx *o)
     if (hit) it->ground = xf32((long double)ground.hit[1] + 0x1.47ae14p-6);   /* .rdata 0x52ff80 (double)0.02f */
     memcpy(it->prev, o->pos, 12);
     if (it->sinking || (it->tick++ & 1)) return 0;
+#ifdef DE_GAME_YSF
+    xx_sparkle(o->pos, spark_angle(), 0.016f, it->water, (int32_t)it->id);
+#else
     g_gxx_calls.spark_rise(o->pos, spark_angle(), 0.016f, it->water);   /* .rdata 0x531008 */
+#endif
     return 0;
 }
 
@@ -951,7 +993,11 @@ static void item_bounce(gxx *o, const gray *mv, gray *down, uint32_t noground)
         }
     }
     if (it->drop_arg && 8.0f < it->t && it->drops < 2) {               /* fcomp 8, t: test ah, 5; jp (NaN: none) */
+#ifdef DE_GAME_YSF
+        yxx_drip(o->pos, it->drop_arg, 0.75f, 0.9f);
+#else
         g_gxx_calls.drop(it->drop_arg, 0x24, 0.75f, 0.9f, o->pos);
+#endif
         it->drops++;
     }
 }
@@ -964,7 +1010,11 @@ static int item_near(const gxx *o, const gplayer *p)
     float dy = xf32((long double)p->pos[1] - o->pos[1]);
     const float dz = xf32((long double)p->pos[2] - o->pos[2]);
     dy = xf32((long double)dy * 0x1.5555c6p-1);                         /* .rdata 0x534d00 (double)0.66667f */
+#ifdef DE_GAME_YSF
+    if (dist2(dx, dy, dz) < 3.2399998f) return 1;                       /* .rdata 0x564728 */
+#else
     if (dist2(dx, dy, dz) < 0x1.1fa43ep+0f) return 1;                  /* .rdata 0x534cf8: test ah, 5; jnp */
+#endif
     const uint32_t n = g_gobj.pool[GP_LOCUS].n;                         /* 0x559ed0 */
     gxx_sword *const *live = (gxx_sword *const *)g_gobj.pool[GP_LOCUS].live;   /* 0x559ecc */
     for (uint32_t i = 0; i < n; i++) {
@@ -978,6 +1028,7 @@ static int item_near(const gxx *o, const gplayer *p)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* sub 1's pickup (0x4ae037..0x4ae1db): in Catastrophe (0x57a014 > 0) items 0x10..0x14 and 0x19..0x1b are used at once
  * (0x446590(id, 0)), the slot's count 0 (−1: pstate +0xF4), dead; Emel (0x44..0x48) adds floor(power × pstate +0x18)
  * (emel_add; taken only if that changed it), else pstate.count[id] + 1 (−1 → 1) below the cap (ps_item_cap); each way the
@@ -1023,8 +1074,101 @@ static int item_take(gxx *o)
     xx_dies(o);
     return 1;
 }
+#else
+static void take_text(void *w, const char *text, const float *at, uint32_t rgb, float scale)
+{
+    float *pos = (float *)(void *)((uint8_t *)w + 0x50);
+    pos[0] = at[0];
+    pos[1] = xf32((long double)at[1] + 0.5);
+    pos[2] = at[2];
+    ypopup_set(w, text, rgb, scale);
+}
 
-/* FUN_004ad530 (sub 1: a dropped item; a /GS cookie): a delay counts down on whole unfrozen sub-steps; unfrozen it ages by
+/* sub 1's pickup, Felghana's (0x4e430a..0x4e49f9): gold (ids 78..89: power x the gold's multiplier) and Emel (30..33) with their figure over
+ * the item; a potion (24..29) once the player has found one and lacks HP, used at once; the boosts (34..39: STR, DEF, MP: effect 100 on the
+ * player, a line over him; both sizes of the last add 2, retail asks for id 36 there); the rest one to its count below the difficulty's cap
+ * (60, 61: 3). A purse that is full leaves gold and Emel lying, the figure's object made and never shown. 1: dead */
+static int item_take(gxx *o)
+{
+    gxx_item *it = &o->u.item;
+    int32_t *cnt = g_ps->count;
+    const uint32_t id = it->id;
+    int32_t se = 68;
+    char text[32];
+    if (id >= 78 && id <= 89) {
+        void *w = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);
+        if (w) w = popup_new(w);
+        const gplayer *p = g_gxx.players[0];
+        se = 69;
+        const int32_t n = crt_ftol(yfloor(xf32((long double)g_ps_items[id].power * ((const pequip_fx *)(const void *)&g_ps->equip)->mul[0])));
+        if (!gold_add(n)) return 0;
+        if (w && p) {
+            sprintf(text, "%d", (int)n);
+            take_text(w, text, o->pos, 0xffff80u, 0.75f);
+        }
+    } else if (id >= 24 && id <= 29) {
+        if (!cnt[id] || !(crt_ftol(g_ps->stats.max_hp) > crt_ftol(g_ps->stats.hp))) return 0;
+        yitem_use((int32_t)id);
+    } else if (id >= 30 && id <= 33) {
+        void *w = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);
+        if (w) w = popup_new(w);
+        const gplayer *p = g_gxx.players[0];
+        const int32_t n = g_ps_items[id].power;
+        se = 69;
+        if (!emel_add(n)) return 0;
+        if (w && p) {
+            sprintf(text, "%d", (int)n);
+            take_text(w, text, o->pos, 0xcdacd0u, 0.9f);
+        }
+    } else if (id >= 34 && id <= 39) {
+        void *w = pool_alloc(&g_gobj.pool[GP_POPUP], 0x2a0);
+        if (w) w = popup_new(w);
+        const gplayer *p = g_gxx.players[0];
+        if (!(*g_gxx.take_guard & 1)) {
+            *g_gxx.take_guard |= 1;
+            g_gxx.take_at[0] = 0.0f;
+            g_gxx.take_at[1] = -1.0f;
+            g_gxx.take_at[2] = 0.0f;
+        }
+        const float ones[3] = { 1.0f, 1.0f, 1.0f }, zeros[3] = { 0.0f, 0.0f, 0.0f };
+        void *fx = fx_spawn(100, g_gxx.take_at, zeros, ones, 0, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+        if (fx) yfx_attach(fx, p->rot, g_gxx.take_at, zeros, ones, 2);
+        uint32_t rgb;
+        if (id <= 35) {
+            ypl_boost_add(1, id == 34 ? 1.0f : 2.0f);
+            strcpy(text, "str +");
+            rgb = 0xff6060u;
+            se = 7;
+        } else if (id <= 37) {
+            ypl_boost_add(8, id == 36 ? 1.0f : 2.0f);
+            strcpy(text, "def +");
+            rgb = 0x6060ffu;
+            se = 13;
+        } else {
+            ypl_boost_add(16, 2.0f);
+            strcpy(text, "mp +");
+            rgb = 0xffff60u;
+            se = 14;
+        }
+        hp_hud();
+        g_ps->dirty |= 0x75;
+        ps_update();
+        if (w && p) take_text(w, text, p->pos, rgb, 1.0f);
+    } else {
+        const int32_t n = cnt[id];
+        if (n >= (id == 60 || id == 61 ? 3 : g_gxx.take_cap[g_ps->difficulty])) return 0;
+        cnt[id] = n + (n == -1) + 1;
+    }
+    if (it->slot != -1) cnt[it->slot]++;
+    const float ones[3] = { 1.0f, 1.0f, 1.0f }, zeros[3] = { 0.0f, 0.0f, 0.0f };
+    fx_spawn(0xa4, o->pos, zeros, ones, it->water, 0, NULL, 0.0f, 1.0f, 0, 0, -1);
+    gs_play_at(se, o->pos);
+    xx_dies(o);
+    return 1;
+}
+#endif
+
+/* FUN_004ad530 / YSF_004e3810 (sub 1: a dropped item; a /GS cookie): a delay counts down on whole unfrozen sub-steps; unfrozen it ages by
  * the step — dead once end ≤ t (NaN: alive) unless bits 8 —; kind 2 rises (item_rise); else on a whole sub-step, not at
  * rest: unless skipped (more than 12 live sub-1 objects: 1, more than 20: 2 — a pickup never, its ground ray off past 20)
  * the ground ray from 0.05 above (0x429160; cast at col_a with bits 1, else col_c: the shadow's height), into the map's
@@ -1088,9 +1232,15 @@ void xx_item_update(gxx *o)
                     if (ray_cast_b(&up)) {
                         float rp[3];                                    /* var_250 */
                         memcpy(rp, up.hit, 12);
+#ifdef DE_GAME_YSF
+                        rp[1] = xf32((long double)up.hit[1] + 0.3f);
+                        it->water = 1;
+                        ripple_spawn(rp, 0.75f, 0x100);
+#else
                         rp[1] = xf32((long double)up.hit[1] + 0x1.333334p-3);   /* .rdata 0x52fe98 (double)0.15f */
                         it->water = 1;
                         ripple_spawn(rp, 0.75f, 0x100);
+#endif
                         o->vel[0] = xf32((long double)o->vel[0] * 0x1.99999ap-3);   /* .rdata 0x52feb8 (double)0.2f */
                         o->vel[2] = xf32(0x1.99999ap-3 * (long double)o->vel[2]);
                         o->vel[1] = -0.03f;                             /* .rdata 0x531780 */
@@ -1118,7 +1268,11 @@ void xx_item_update(gxx *o)
                 memcpy(it->prev, o->pos, 12);
             }
             if ((it->bits & 4) && !(it->tick++ & 1))
+#ifdef DE_GAME_YSF
+                xx_sparkle(o->pos, spark_angle(), 0.016f, it->water, (int32_t)it->id);
+#else
                 g_gxx_calls.spark(o->pos, spark_angle(), 0.016f, it->water);   /* .rdata 0x531008 */
+#endif
         }
         if ((long double)it->t > 50.0 && (it->bits & 4)) {             /* .rdata 0x52fbe0: test ah, 41h; jnz (NaN: none) */
             it->grey = 0;
@@ -1146,7 +1300,11 @@ void xx_item_update(gxx *o)
                 o->vel[1] = xf32((long double)o->vel[1] - g);
                 if ((long double)o->vel[1] < -0x1.a9fbe8p-6) o->vel[1] = -0.026f;   /* .rdata 0x534ce8 / 0x534ce0: test ah, 5; jp */
             } else {
+#ifdef DE_GAME_YSF
+                memset(o->vel, 0, 12);
+#else
                 memcpy(o->vel, g_gxx.zero3, 12);                        /* .rdata 0x537390 */
+#endif
             }
             const int32_t n = crt_ftol((long double)it->angle * 0x1.45f306p+5);   /* .rdata 0x52f8c0 */
             int32_t e = (n / 6) & 0xff;                                 /* imul 2AAAAAABh: toward zero */
@@ -1212,11 +1370,15 @@ draw:
         s->fn = g_gxx.cb_bill_shadow;
         s->arg = (uint32_t)(uintptr_t)o;
         if (0x1.818182p-2f < sh) sh = 0x1.818182p-2f;                   /* .rdata 0x534cd0: test ah, 5; jp (NaN: kept) */
+#ifdef DE_GAME_YSF
+        const uint32_t sb = fbits(xf32((long double)sh + 1.0));
+        it->shadow_color = (sb << 9 | (uint32_t)-(int32_t)(sb >> 30)) & 0xff000000u;
+#else
         it->shadow_color = color_pack_alpha(&sh);
+#endif
     }
 }
 
-#endif
 /* FUN_004ac700 / YSF_004eee40 (sub 23: wakes along a river; `and esp, ~7`): unfrozen, with the first live GoMesh's model holding at least
  * 24 materials (unsigned), each of the 82 path points: cooling it counts down; else when materials 22 / 23's phase gives
  * frac(phase + 0.525 − z / 10 − x / 200) (fmod 1, + 1 below 0) under 0.075 for either — a turned ripple at (x, −1.25, z),

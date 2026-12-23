@@ -32,7 +32,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `mapload-calls` | stub | `0x498350` | src/gload.c:56 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |
 | b | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:14 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's | plain build (rhost: gquitdev.c, hooked) |
 | b | `static-teardown` | stub | `0x529ed0` | src/gminit.c:476 | the static objects' teardowns these register (.text 0x529ed0 …, run at exit) | plain build (rhost: gteardown.c, hooked) |
-| b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:55 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
+| b | `wg-calls` | stub | `0x4c03c0` | src/gmisc.c:60 | Steam's stat (0x4c03c0) is not ported; the port has no Steam (its presence calls never run); the mirror's release 0x4b9cc0 is not | plain build (rhost: gplatform.c platform_stats, hooked; Steam hidden) |
 | b | `gmisc2-calls` | stub | `0x4df590` | src/gmisc2.c:63 | the message's text object (0x4df590: its texture and DC) is not created — the | plain build (rhost: the text object's port, hooked) |
 | b | `mi-calls` | stub | `0x4de640` | src/gmitem.c:35 | the item picture's load 0x4de640 / release 0x4dc450 are not ported — the port's own | plain build (rhost: gcache.c, hooked) |
 | b | `ml-tables` | stub | `0x52db58` | src/gmlist.c:1281 | the panels' row tables (.rdata 0x52db58..0x52dd88), the Wing map's records | plain build lacks the .rdata/.data transcriptions (rhost reads retail's) |
@@ -55,8 +55,8 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `dialog-new-calls` | stub | `0x4df590` | src/gwnddialognew.c:27 | a text object's texture and DC (0x4df590: D3D CreateTexture, its clear | plain build (rhost: the text object's port, hooked) |
 | b | `wndzzz-calls` | stub | `0x498440` | src/gwndzzz.c:40 | the demo window's map (0x498440) and the time attack's start (0x4989e0) are not | plain build (rhost: hooked; the Steam overlay / leaderboard parts: Steam only) |
 | b | `ta-calls` | stub | `0x440b30` | src/gwndzzz.c:59 | the map lookup (0x440b30), the map change's start (0x43dcb0) and the records' file | plain build (rhost: hooked ports) |
-| b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:108 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
-| b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:111 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
+| b | `xx1-calls` | stub | `0x4c03c0` | src/gxx.c:123 | sub 1's Steam / Galaxy stats (0x4c03c0) are not ported — the port's own build keeps | plain build (rhost: gplatform.c, hooked; Steam hidden) |
+| b | `xx26-calls` | stub | `0x4ba010` | src/gxx.c:126 | the mirror's reflection draw (0x4ba010) is not ported — the port's own build clears | plain build (rhost: gboss1.c mirror pass, hooked) |
 | b | `pacer-lag-hook` | stub | `0x4d3bf0` | src/pacer.c:15 | the lag notification is not ported yet | plain build (rhost: hooked port) |
 | b | `effect-calls` | stub | `0x426e10` | src/rfx.c:479 | an effect's one-time check (0x426e10; its id 0x9B spawns 0x4aaa60, gxxnew.c | plain build (rhost: gdtor.c effect_check, hooked) |
 | b | `input-setup` | stub | `0x4d0670` | src/rinput.c:25 | the devices' creation and the key config (0x4d3e60) are not ported — the port's | plain build (rhost: gboot.c devices, hooked) |

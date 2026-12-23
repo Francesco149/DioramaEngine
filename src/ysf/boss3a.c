@@ -30,6 +30,7 @@
 #include "ysf/gplayer.h"
 #include "ysf/gstats.h"
 #include "ysf/plstate.h"
+#include "ysf/xx4.h"
 #include "ysf/scene.h"
 #include "ysf/sound.h"
 
@@ -191,7 +192,7 @@ static uint8_t act_rain(yboss3 *o)
     if (!(o->t < 30.0f)) return 0;
     const float *m = (const float *)(const void *)model_node_world(o->mdl[0], "f_0011");
     const float at[3] = { xf32((long double)m[12] + 0.0f), xf32((long double)m[13] + 1.0f), xf32((long double)m[14] - 2.3f) };
-    g_yboss_calls.rain3(FOES / (DIFF == 0 ? 6 : DIFF == 1 ? 5 : 4) + 1, o, at);
+    yxx_homing_shots(FOES / (DIFF == 0 ? 6 : DIFF == 1 ? 5 : 4) + 1, (gplayer *)(void *)o, at);
     fx_plain(o, 132, at);
     gs_play_at(139, at);
     return 1;

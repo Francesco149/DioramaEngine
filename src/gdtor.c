@@ -450,7 +450,8 @@ gobj *wndtext_delete(gobj *o, int32_t flags)
 }
 
 #ifndef DE_GAME_YSF
-/* FUN_004a47a0 (thiscall, retn 4; no SEH): GoXx's deleting destructor — 0x4a2a00 (gmisc.c xx_dtor, depth 0x4); flags bit 0:
+#endif
+/* FUN_004a47a0 / YSF_004e2630 (thiscall, retn 4; no SEH): GoXx's deleting destructor — 0x4a2a00 (gmisc.c xx_dtor, depth 0x4); flags bit 0:
  * its pool (0x559f78, the free 0x403770, depth 0x8) */
 gobj *xx_delete(gobj *o, int32_t flags)
 {
@@ -458,4 +459,3 @@ gobj *xx_delete(gobj *o, int32_t flags)
     if (flags & 1) pool_free(&g_gobj.pool[GP_XX], o);                   /* 0x4a47b5 */
     return o;
 }
-#endif

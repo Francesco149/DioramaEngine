@@ -20,6 +20,7 @@
   "xx_drift_setup": {"va": "0x4e28e0", "args": ["esi", "eax"]}
  },
  "binds": {
+  "g_glocus_calls.sparks": "own",
   "g_ylocus.vt_emotion": "0x55cfac",
   "g_glocus.paused": "0x59373b", "g_glocus.whole": "0x594761", "g_glocus.follow": "0x594760", "g_glocus.cb": "0x4b3b00",
   "g_glocus.boss4_slots": "own", "g_glocus.ground_guard": "0x606884", "g_glocus.ground_down": "0x606878",
@@ -31,9 +32,6 @@
   "g_gemotion.paused": "0x59373b",
   "g_gemotion.whole": "0x594761",
   "g_gemotion.follow": "0x594760"
- },
- "gates": {
-  "g_glocus_calls.sparks": {"site": "0x4b3476", "in": "0x4b2e40", "off": "16:0x234", "to": "0x4e8f20", "args": ["esi", "s0", "s1", "s2", "s3", "s4"]}
  },
  "calls": {
   "0x4b3752": "random_f x 0.1, inline in the port", "0x4b37a2": "random_f x 0.25, inline in the port", "0x4b3aea": "the /GS cookie", "0x4b34a3": "the CRT's _CIatan2", "0x507a99": "the vertex buffer's Lock (+0x2c)"

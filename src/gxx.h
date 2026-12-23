@@ -315,6 +315,9 @@ typedef struct gxx_homing {               /* sub 2: a homing shot leaving a trai
     void *verts;                          /* +0x1B4 the draw's new[] block (24 · nverts) */
     gxx_trailpt *ring;                    /* +0x1B8 new[] [n] */
     int32_t hit;                          /* +0x1BC it reached the player */
+#ifdef DE_GAME_YSF
+    int32_t aimed;                        /* +0x1C0 1: the third boss's, after the actors about him (ysf/xx4.c) */
+#endif
 } gxx_homing;
 
 typedef struct gxx_glow {                 /* sub 9: a lamp's halo (set up by 0x4a18b0, not ported; the update 0x4ab420: gxx2.c
@@ -493,7 +496,7 @@ _Static_assert(sizeof(gxx_trailpt) == 0x10 && __builtin_offsetof(gxx_homing, t) 
                __builtin_offsetof(gxx_homing, turn) == 0x28 && __builtin_offsetof(gxx_homing, wait) == 0x30 &&
                __builtin_offsetof(gxx_homing, target) == 0x34 && __builtin_offsetof(gxx_homing, aim) == 0x3c &&
                __builtin_offsetof(gxx_homing, verts) == 0x54 && __builtin_offsetof(gxx_homing, hit) == 0x5c &&
-               sizeof(gxx_homing) == 0x60, "gxx_homing");
+               sizeof(gxx_homing) == 0x60 + 4 * (GXX_LATER != 0), "gxx_homing");
 _Static_assert(__builtin_offsetof(gxx_glow, hidden) == 0x18 && __builtin_offsetof(gxx_glow, vis) == 0x24 &&
                __builtin_offsetof(gxx_glow, tex) == 0x2c && __builtin_offsetof(gxx_glow, v) == 0x30 && sizeof(gxx_glow) == 0xa0,
                "gxx_glow");
@@ -534,9 +537,15 @@ typedef struct gxx_mesh {                 /* GoMesh as subs 23 / 26 read it (gup
 } gxx_mesh;
 
 typedef struct gxx_sword {                /* GoLocusSword as sub 1 reads it (rlocus.h rlocus) */
+#ifdef DE_GAME_YSF
+    uint8_t unk_000[0x11c];
+    float hit_at[3];
+    uint8_t unk_128[0x38];
+#else
     uint8_t unk_000[0x114];
     float hit_at[3];                      /* +0x114 its hit sphere's centre */
     uint8_t unk_120[0x40];
+#endif
     const void *owner;                    /* +0x160 the actor swinging it */
 } gxx_sword;
 
@@ -553,7 +562,7 @@ _Static_assert(__builtin_offsetof(gxx_model, nmat) == 0x54 && __builtin_offsetof
                __builtin_offsetof(gxx_model, mats) == 0x1b4 && __builtin_offsetof(gxx_model, frames) == 0x1bc, "gxx_model");
 _Static_assert(__builtin_offsetof(gxx_mesh, model) == 0x1e0 && __builtin_offsetof(gxx_mesh, name) == 0x25c &&
                __builtin_offsetof(gxx_mesh, collides) == 0x2bc, "gxx_mesh");
-_Static_assert(__builtin_offsetof(gxx_sword, hit_at) == 0x114 && __builtin_offsetof(gxx_sword, owner) == 0x160, "gxx_sword");
+_Static_assert(__builtin_offsetof(gxx_sword, hit_at) == 0x114 + 8 * GXX_LATER && __builtin_offsetof(gxx_sword, owner) == 0x160, "gxx_sword");
 _Static_assert(sizeof(gxx_wake) == 12 && __builtin_offsetof(gxx_wake, cool) == 9, "gxx_wake");
 #endif
 
@@ -584,6 +593,11 @@ typedef struct gxx_refs {                 /* their inputs (retail addresses in t
     gxx_wake *wakes;                      /* .data 0x5688e8 [82] sub 23's path */
     void (*cb_bill)(drawrec *r, uint32_t arg);          /* the records' callbacks: 0x4a4a00 (rfx.c fx_bill_draw), */
     void (*cb_bill_shadow)(drawrec *r, uint32_t arg);   /* 0x4a4c20 (fx_bill_shadow_draw) */
+#ifdef DE_GAME_YSF
+    uint32_t *take_guard;                 /* 0x606bac bit 0: the boost's effect point set */
+    const int32_t *take_cap;              /* .rdata 0x55ba74 [3] the items at most, by difficulty */
+    float *take_at;                       /* 0x606ba0 [3] (0, -1, 0) */
+#endif
 } gxx_refs;
 extern gxx_refs g_gxx;
 typedef struct gxx_calls {                /* the unported callees, one per retail call site (rhost: retail call gates) */
@@ -640,7 +654,7 @@ void xx_trail_update(gxx *o);             /* FUN_004a9a20 (thiscall: sub 3) */
 void xx_flare_update(gxx *o);             /* FUN_004aaf70 (thiscall: sub 5) */
 void xx_pic_update(gxx *o);               /* FUN_004ab220 (thiscall: sub 8) */
 void xx_climb_update(gxx *o);             /* FUN_004a4100 (thiscall: sub 22) */
-void xx_item_update(gxx *o);              /* FUN_004ad530 (thiscall: sub 1) */
+void xx_item_update(gxx *o);              /* FUN_004ad530 / YSF_004e3810 (thiscall: sub 1) */
 void xx_wakes_update(gxx *o);             /* FUN_004ac700 (thiscall: sub 23) */
 void xx_mirror_update(gxx *o);            /* FUN_004a20d0 (thiscall: sub 26) */
 /* their leaves */

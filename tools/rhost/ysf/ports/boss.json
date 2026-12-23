@@ -88,6 +88,7 @@
   "xx_attack_setup": {"va": "0x501720", "args": ["esi", "s0"], "pops": 4}
  },
  "binds": {
+  "g_yboss_calls.rain3": "own",
   "g_yboss_calls.bolt1": "port:xx_aim_setup",
   "g_yboss_calls.blood3b": "port:yxx_blood",
   "g_yboss_calls.blood3u": "port:yxx_blood",
@@ -171,7 +172,6 @@
  "calls": {"0x4a8543": "the CRT's _CIatan2", "0x4a8584": "the CRT's _CIatan2", "0x4a8639": "the CRT's _CIatan2", "0x4a8686": "the CRT's _CIatan2", "0x49a031": "the CRT's _CIatan2", "0x49a237": "the CRT's _CIatan2", "0x498b1a": "the CRT's _CIatan2", "0x49e8f0": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x491339": "the CRT's _CIatan2", "0x491452": "the CRT's _CIatan2", "0x4915eb": "the CRT's _CIatan2", "0x4935f7": "the CRT's _CIatan2", "0x493656": "the CRT's _CIatan2", "0x493a59": "the CRT's _CIatan2", "0x493ab8": "the CRT's _CIatan2", "0x494c0c": "the CRT's _CIatan2", "0x494c30": "the CRT's _CIatan2", "0x495350": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x488345": "the CRT's _CIatan2", "0x4885b4": "the CRT's _CIatan2", "0x489f37": "the CRT's _CIatan2", "0x48cc5c": "the CRT's _CIatan2", "0x495512": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x48178a": "the CRT's _CIatan2", "0x48194c": "the CRT's _CIatan2", "0x4819e0": "the CRT's _CIatan2", "0x481d98": "the CRT's _CIatan2", "0x4826b9": "the CRT's _CIatan2", "0x4828ec": "the CRT's _CIatan2", "0x48297e": "the CRT's _CIatan2", "0x482a4b": "the CRT's _CIatan2", "0x482eeb": "the CRT's _CIatan2", "0x4852c9": "the CRT's _CIatan2", "0x486ea4": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x47f3b5": "the CRT's _CIatan2", "0x48076e": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)", "0x4b2494": "IDirect3DDevice9::SetVertexShaderConstantF (+0x178)"},
  "gates": {
   "g_yboss_calls.ach_boss2": {"site": "0x486b30", "in": "0x484e70", "off": "8:0xa4", "to": "0x502980", "args": []},
-  "g_yboss_calls.rain3": {"site": "0x4887ec", "in": "0x488400", "off": "0x5c0", "to": "0x4e7840", "args": ["s0", "s1", "s2"]},
   "g_yboss_calls.ach_boss3": {"site": "0x490b6a", "in": "0x488400", "off": "0x5c0", "to": "0x502980", "args": []},
   "g_yboss_calls.ach_boss4": {"site": "0x498e86", "in": "0x497590", "off": "8:0x5c", "to": "0x502980", "args": []},
   "g_yboss_calls.ach_boss1": {"site": "0x47eded", "in": "0x47ea90", "off": "0x14", "to": "0x502980", "args": []}

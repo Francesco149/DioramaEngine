@@ -33,6 +33,7 @@
   "yobj2_new": {"va": "0x47e1a0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ydmg_calls.burst": "port:yxx_burst",
   "g_ydmg_calls.aim": "port:xx_aim",
   "g_ydmg_calls.pl_blood": "port:yxx_blood",
   "g_ydmg_calls.spot_blood": "port:yxx_blood",
@@ -128,7 +129,7 @@
   "g_gdamage_calls.boost_fx": "own"
  },
  "gates": {
-  "g_ydmg_calls.burst": {"site": "0x47c279", "in": "0x47bc80", "off": "8:0x84", "to": "0x4e8c30", "args": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]},
+  
   "g_ydmg_calls.kill_mark": {"site": "0x47c94e", "in": "0x47bc80", "off": "8:0x84", "to": "0x502980", "args": []}
  },
  "calls": {

@@ -1299,7 +1299,8 @@ void *xx_projectile(gplayer *owner, int32_t b, int32_t kind, float x, float y, f
     return (void *)(uintptr_t)g_gxxnew_calls.proj_setup(o, &sp);
 }
 
-/* FUN_004a89f0: sub 2 (a homing shot leaving a trail) from its 17-dword spec, counted ([2]) — pos, n, segs, the texture,
+#endif
+/* FUN_004a89f0 / YSF_004e5920: sub 2 (a homing shot leaving a trail) from its 17-dword spec, counted ([2]) — pos, n, segs, the texture,
  * +0x164, the colour (dwords); end, radius, speed (floats); turn 0.075 (.rdata 0x531540); +0x1A8.. the spec's point. The
  * ring new[] (16 · n; mul, seto: −1 on overflow) zeroed (n << 4), its points at pos, z from pos z up by 1.5 a point (each
  * a float; .rdata 0x52fde8); nverts 4 · n · (segs + 1), the vertices new[] (24 · nverts, the same) zeroed, each quad's
@@ -1352,6 +1353,27 @@ uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s)
         e[2].color = h->color; e[2].u = 1.0f; e[2].v = 0.0f;
         e[3].color = h->color; e[3].u = 1.0f; e[3].v = 1.0f;
     }
+#ifdef DE_GAME_YSF
+    h->aimed = s->aimed;
+    if (h->aimed == 1) {                                                /* level towards the target's point; on it: no speed */
+        const float *t = s->target_at;
+        const float ax = xf32((long double)t[0] - s->pos[0]), az = xf32((long double)t[2] - s->pos[2]);
+        const float l = sqrt_tab(xf32((long double)ax * ax + 0.0L + (long double)az * az));
+        float vx = 0.0f, vy = 0.0f, vz = 0.0f;
+        if (!(l == 0.0f)) {
+            const float inv = xf32(1.0L / (long double)l);
+            vx = xf32((long double)inv * ax);
+            vy = xf32((long double)inv * 0.0f);
+            vz = xf32((long double)inv * az);
+        }
+        x->vel[0] = xf32((long double)h->speed * vx);
+        x->vel[1] = xf32((long double)h->speed * vy);
+        x->vel[2] = xf32((long double)h->speed * vz);
+        h->target_at = s->target_at;
+        h->target = s->target;
+        return (uint32_t)(uintptr_t)s->target_at;
+    }
+#endif
     const long double r0 = random_f();
     const float dx = xf32((long double)xf32(r0 + r0) - 1.0);           /* .rdata 0x52c080 */
     const long double r1 = random_f();
@@ -1383,6 +1405,7 @@ uint32_t xx_homing_setup(gxx *x, const gxx_homing_spec *s)
     return r;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a1530 (cdecl): qsort's comparator — *a − *b (dwords, wrapping) */
 int xx_homing_key_cmp(const void *a, const void *b)
 {
